@@ -302,7 +302,7 @@ export class Gesti {
     return this.scrivi(dt)
   }
   scrivi(dt) {
-    const p = this.K.p, o = this.out, U = this.umore, t = this.fase + this.t; this.fiato += dt * 6.283 * (0.235 + 0.05 * Math.sin(t * 0.11 + 1) + (this.detto ? 0.06 : 0)); const f = Math.sin(this.fiato), onda = (n, x = 0) => { const q = this.onde[n]; return q && q.C.p[0] ? q.C.p[0] * Math.sin(6.283 * q.f * q.t + 0.35 * Math.sin(q.t * 1.7) + x) : 0 }, lenta = (k) => 0.62 * Math.sin(t * (0.43 + 0.05 * k) + k * 2.1) + 0.38 * Math.sin(t * (1.13 + 0.07 * k) + k * 5.3)
+    const p = this.K.p, o = this.out, U = this.umore, t = this.fase + this.t; this.fiato += dt * 6.283 * (0.235 + 0.05 * Math.sin(t * 0.11 + 1) + (this.detto ? 0.06 : 0)); const f = Math.sin(this.fiato); o.fiato = 0.5 + 0.5 * f; const onda = (n, x = 0) => { const q = this.onde[n]; return q && q.C.p[0] ? q.C.p[0] * Math.sin(6.283 * q.f * q.t + 0.35 * Math.sin(q.t * 1.7) + x) : 0 }, lenta = (k) => 0.62 * Math.sin(t * (0.43 + 0.05 * k) + k * 2.1) + 0.38 * Math.sin(t * (1.13 + 0.07 * k) + k * 5.3)
     const trema = onda('trema'), sf = onda('sfrega'), ba = this.onde.batte ? this.onde.batte.C.p[0] * (0.5 - 0.5 * Math.cos(6.283 * this.onde.batte.f * this.onde.batte.t)) : 0, ri = onda('ride')
     for (const [j, l] of ['D', 'S'].entries()) {
       const s = j ? -1 : 1; let a1 = p[I['a1' + l]] + 0.010 * lenta(j + 1), a2 = p[I['a2' + l]] + 0.008 * f, f1 = p[I['f1' + l]] + 0.016 * lenta(j + 3) + onda('saluta' + l) + 0.3 * trema * 0.05 * s, f2 = p[I['f2' + l]] + 0.014 * lenta(j + 5) + 0.008 * f + sf * s + 0.35 * onda('saluta' + l, 1.57) * 0.3 + onda('gratta' + l) + onda('tira' + l)
