@@ -205,9 +205,9 @@ export class GentePaese {
   pulmino() { return this.paese.traffico.auto.find((a) => a.bus) }
   /** Dove ci si ferma attorno a una meta: il primo punto dove non c'è già qualcuno fermo o in arrivo. Prima tre gruppetti finivano uno dentro l'altro. */
   posto(p, u, v, largo) {
-    let meglio = null, voto = -1; const L = this.gruppo.gente, io = L.indexOf(p)
+    let meglio = null, voto = -1; const L = this.gruppo.gente, io = L.indexOf(p), qui = [0, 2, 3].includes(this.P.tipo(u, v)) ? 5 : this.P.tipo(u, v)
     for (let i = 0; i < 14; i++) {
-      const a = p.seme * 2.4 + i * 2.4, r = largo * (0.7 + 0.12 * (i >> 1)), q = [u + Math.cos(a) * r, v + Math.sin(a) * r * 0.5]; if ([0, 2].includes(this.P.tipo(...q))) continue
+      const a = p.seme * 2.4 + i * 2.4, r = largo * (0.7 + 0.12 * (i >> 1)), q = [u + Math.cos(a) * r, v + Math.sin(a) * r * 0.5]; const t = this.P.tipo(...q); if (t !== 5 && t !== 4 && t !== qui) continue
       let d = 2.4; for (const o of L) { if (o === p || o.d.capo === io || o.rif.stato !== 'festa') continue; const f = o.m.posto; d = Math.min(d, (o.m.v ?? 0) < 0.3 ? Math.hypot(o.corpo.x + this.ox - q[0], o.corpo.z + this.oz - q[1]) : 9, f ? Math.hypot(f[0] - q[0], f[1] - q[1]) : 9) }
       if (d > voto) { voto = d; meglio = q } if (d >= 2.4) break
     }

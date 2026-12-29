@@ -23,7 +23,7 @@ export class Giornata {
     const cerca = (x, z, buono, r = 14) => { let m = 1e9, o = null; for (let a = -r; a <= r; a++) for (let b = -5; b <= 5; b++) if (Math.hypot(a, b) < m && buono(x + a, z + b)) { m = Math.hypot(a, b); o = [x + a, z + b] } return o }
     const orlo = (n, x, z, verso, su) => { const q = cerca(x, z, (a, b) => { for (let i = 0; i <= 6; i++) { const u = a + i * verso; if (P.tipo(u, b) !== 5 || P.tipo(u, b + su) !== 1 || !giu(u, b, 0)) return false } return true }); if (q) this.zone[n] = { x: q[0], z: q[1], giro: verso * Math.PI / 2, lungo: 6.2, lato: verso * su > 0 ? -1 : 1, su, fatto: 0, mucchi: [0, 1, 2].map((i) => ({ x: q[0] + verso * (1.2 + i * 2), z: q[1] + su * 1.25, k: 0 })) } }
     orlo('nord', 263, -1341, 1, 1); orlo('sud', 238, -1345, -1, -1)
-    const l = cerca(233, -1342, (a, b) => P.tipo(a, b) === 5 && giu(a, b, 1), 8) ?? [233, -1343] /* di fianco alla porta della sala, fuori da dove si sale e si scende */, q = cerca(230, -1338, (a, b) => P.tipo(a, b) === 5 && giu(a, b, 2), 12) ?? [230, -1340]; this.lavagna = { mx: l[0], mz: l[1], giro: Math.PI + 0.25, fuori: false, apre: 1, storta: 0 }
+    const l = cerca(239, -1343, (a, b) => P.tipo(a, b) === 5 && giu(a, b, 1), 6) ?? [239, -1343] /* di fianco alla porta della sala, fuori da dove si sale e si scende; non sul cortile dello Stub'n, che è più alto della pianta e mangia i piedi */, q = cerca(275, -1343, (a, b) => P.tipo(a, b) === 5 && giu(a, b, 2), 12) ?? [272, -1343]; this.lavagna = { mx: l[0], mz: l[1], giro: Math.PI + 0.25, fuori: false, apre: 1, storta: 0 }
     const m = { lavagna: [l[0] - 0.1, l[1] - 0.75], legge: [l[0] + 0.3, l[1] - 1.25], angolo: q }; for (const n in this.zone) m[n] = [this.zone[n].x - Math.sign(this.zone[n].giro) * 0.4, this.zone[n].z]; return m
   }
   /** Le persone sono appena nate: le coordinate passano al gruppo, e la giornata riprende da dove l'ora dice. */
@@ -55,7 +55,7 @@ export class Giornata {
     // chi scia: la mattina si sale, a pranzo qualcuno entra a mangiare, la sera si scende, ci si stira e si va via. Dopo le quattro non si compra più niente.
     const sale = [a('cassa'), { k: 'fila' }, a('scala'), { k: 'scala', su: true }], scende = (t) => [{ ...via, da: 'scala', t }, { k: 'scala', su: false }], casa = p.d.ruolo === 'auto' ? [a('auto'), { k: 'sale' }] : uno([[a('fermata', { largo: 2.2 }), { k: 'bus' }, { ...via, da: 'bus', t: fra(10, 30) }], [a(uno(['ovest', 'est'])), { ...via, da: 'bordo', t: fra(10, 30) }]])
     if (r === 'parla' || r === 'con') return null
-    if (o === 'sera' || o === 'notte') return [...scende(fra(4, 40)), a(uno(['piazza', 'lavagna']), { largo: 2.6 }), { k: 'stiracchia', t: fra(4, 6) }, sta(fra(5, 14)), ...casa]
+    if (o === 'sera' || o === 'notte') return [...scende(fra(4, 40)), a(uno(['piazza', 'angolo']), { largo: 3.4 }), { k: 'stiracchia', t: fra(4, 6) }, sta(fra(5, 14)), ...casa]
     if (o === 'pranzo' && r !== 'auto' && Math.random() < 0.6) return [...scende(fra(6, 25)), a('legge'), { k: 'legge', t: 8 }, ...dentro(fra(35, 70)), a('scala'), { k: 'scala', su: true }]
     void sale; return null // la mattina e il pomeriggio vanno bene com'erano
   }
@@ -101,12 +101,14 @@ export class Giornata {
     for (let a = 0; a < 8; a++) if ([0, 2, 3].includes(G.P.tipo(x + Math.sin(a * Math.PI / 4) * 1.8, z + Math.cos(a * Math.PI / 4) * 1.8))) return false
     return !G.gruppo.gente.some((o) => !chi.includes(o) && o.rif.stato === 'festa' && (o.m.v ?? 0) < 0.3 && Math.hypot(o.corpo.x - c.x, o.corpo.z - c.z) < 2.2)
   }
+  /** A metà strada fra due c'è una piazza, non un sentiero fra la neve: lì ci si abbraccia, e gli amici restano attorno. */
+  spazio(a, b) { const G = this.G, x = (a.x + b.x) / 2 + G.ox, z = (a.z + b.z) / 2 + G.oz; for (let k = 0; k < 8; k++) if (G.P.tipo(x + Math.sin(k * Math.PI / 4) * 1.6, z + Math.cos(k * Math.PI / 4) * 1.6) !== 5) return false; return true }
   /** Una storia per volta, dove può vederla chi gioca, mai la stessa due volte di fila. */
   regia(dt) {
     const g = this.G.gruppo, S = this.storia; if (S) { S.t += dt; if (S.chi.some((p) => p.rif.stato !== 'festa' || p.allarme || p.m.riparo || p.m.storia !== S) || S.t > 75) this.finisce(); return }
     if ((this.prossima -= dt) > 0 || g.calma < 24) return; this.prossima = 1.5; const E = g.eroe, L = g.gente, vicino = (p) => Math.hypot(p.corpo.x - E.x, p.corpo.z - E.z) < 45, compagno = (p) => L.find((q) => q.d.capo === L.indexOf(p) && q.rif.stato === 'festa' && !q.rif.bambino)
     const prove = { lite: () => { for (const p of L) { if (p.d.ruolo !== 'amici' && p.d.ruolo !== 'parla' || !this.libero(p) || p.m.piano[p.m.n].k !== 'sta' || !vicino(p) || p.m.f < 4) continue; const q = compagno(p); if (q && Math.hypot(q.corpo.x - p.corpo.x, q.corpo.z - p.corpo.z) < 1.5 && this.largo(p, q)) return this.comincia('lite', [p, q]) } },
-      ritrovo: () => { const F = L.filter((p) => p.d.capo === undefined && this.libero(p) && vicino(p) && this.suQualcosa(p.corpo)); for (const p of F) for (const q of F) { if (p === q || L.indexOf(q) < L.indexOf(p)) continue; const d = Math.hypot(p.corpo.x - q.corpo.x, p.corpo.z - q.corpo.z); if (d > 5 && d < 19 && this.sgombra(p.corpo, q.corpo) && this.largo(p) && this.largo(q)) return this.comincia('ritrovo', [p, q]) } },
+      ritrovo: () => { const F = L.filter((p) => p.d.capo === undefined && this.libero(p) && vicino(p) && this.suQualcosa(p.corpo)); for (const p of F) for (const q of F) { if (p === q || L.indexOf(q) < L.indexOf(p)) continue; const d = Math.hypot(p.corpo.x - q.corpo.x, p.corpo.z - q.corpo.z); if (d > 5 && d < 19 && this.sgombra(p.corpo, q.corpo) && this.largo(p) && this.largo(q) && this.spazio(p.corpo, q.corpo)) return this.comincia('ritrovo', [p, q]) } },
       guanto: () => { for (const p of L) { if (!['passeggia', 'spalatore', 'oste'].includes(p.d.ruolo) || !cosaDi(p, 'guantosolo') || !this.libero(p) || !vicino(p) || p.m.piano[p.m.n].k !== 'vai' || (p.m.v ?? 0) < 0.6 || !this.suQualcosa(p.corpo) || (p.m.via?.length ?? 0) - (p.m.k ?? 0) < 9 || !this.largo(p)) continue; let q = null, m = 16; for (const o of L) { if (o === p || o.d.capo !== undefined || !this.libero(o)) continue; const d = Math.hypot(o.corpo.x - p.corpo.x, o.corpo.z - p.corpo.z); if (d < m && d > 2 && this.sgombra(o.corpo, p.corpo)) { m = d; q = o } } return this.comincia('guanto', q ? [p, q] : [p]) } } }
     for (const n of ['guanto', 'ritrovo', 'lite'].filter((n) => n !== this.ultima && !this.solo || n === this.solo).sort((a, b) => (this.fatte[a] ?? 0) - (this.fatte[b] ?? 0))) if (prove[n]()) return
   }
