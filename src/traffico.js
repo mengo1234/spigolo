@@ -176,7 +176,7 @@ export class Traffico {
         this.metti(c, dt)
       })
     }
-    const finto = !this.allarme && this.auto.some((c) => c.pilota); if (finto) this.allarme = { x, z, stelle: 0 } // la pattuglia che insegue in auto ha scritta e lampeggianti anche senza l'allarme in paese
+    const finto = !this.allarme && this.auto.some((c) => c.pilota && c.servizio); if (finto) this.allarme = { x, z, stelle: 0 } // la pattuglia che insegue in auto ha scritta e lampeggianti anche senza l'allarme in paese
     colonna(this,macchine,x,z,t); if (finto) this.allarme = null; this.dopo?.(t)
     macchine.muovi(this.auto.filter((c) => !c.nascosta).map((c) => c.posa), x, z) // nascosta: al suo posto c'è l'auto che si apre (guida-auto.js)
   }

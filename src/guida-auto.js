@@ -23,6 +23,7 @@ import { disegnabile } from './guardia.js'
 import * as Riparte from './riparte-auto.js'
 import { StradeVive } from './strade-vive.js'
 import { InseguimentoAuto } from './inseguimento-auto.js'
+import { Lavori } from './strade-missioni.js'
 
 const R = Math.PI / 180, limita = (v, a, b) => Math.min(b, Math.max(a, v)), V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), caso = (a, b) => a + Math.random() * (b - a), gira = (a) => Math.atan2(Math.sin(a), Math.cos(a))
 const NOMI = { compatta: 'Utilitaria', 'due-volumi': 'Due volumi', berlina: 'Berlina', familiare: 'Familiare', suv: 'Suv', furgoncino: 'Furgoncino', pickup: 'Pick-up', fuoristrada: 'Fuoristrada' }
@@ -130,7 +131,7 @@ export class GuidaAuto {
 
   // ───────── Ogni fotogramma
   passo(dt, S, A) {
-    this.S = S; this.A = A; this.ora += dt; const d = S.d, G = this.G; if (!this.P || !d) return; if (!this.vive && this.M.paese?.traffico?.nasciSpazza) this.vive = new StradeVive(this); this.vive?.passo(dt, d, S, A); if (this.vive) (this.insegue ??= new InseguimentoAuto(this)).passo(dt, d, S, A)
+    this.S = S; this.A = A; this.ora += dt; const d = S.d, G = this.G; if (!this.P || !d) return; if (!this.vive && this.M.paese?.traffico?.nasciSpazza) this.vive = new StradeVive(this); this.vive?.passo(dt, d, S, A); if (this.vive) { (this.insegue ??= new InseguimentoAuto(this)).passo(dt, d, S, A); (this.lavori ??= new Lavori(this)).passo(dt, d, S, A) }
     if (!this.filtrata) { this.filtrata = true; const P = this.P, era = P.vicine.bind(P); P.vicine = (x, z, r, L = []) => { const n = L.length; era(x, z, r, L); for (let i = L.length - 1; i >= n; i--) if (L[i].aBordo) L.splice(i, 1); return L } } // chi è seduto in macchina non è per strada
     { const P = this.M.pedone; if (P && this.calca !== P) { this.calca = P; const era = P.rialzo; P.rialzo = (x, z) => { const r = era?.(x, z) ?? 0; if (!this.via(x, z)) return r; const h = this.M.altezza(x, z); return Math.max(r, this.sopra(x, z, h) - h) } } } // anche a piedi si cammina sull'asfalto, non sotto
     if (!G.q && (this.guarda -= dt) < 0) { this.guarda = 0.2; this.cerca(d) } if (this.cand) this.segui(this.cand, dt, d)
@@ -142,7 +143,7 @@ export class GuidaAuto {
   cerca(d) {
     const K = this.M.paese?.macchine, T = this.M.paese?.traffico; if (!K?.modelli || !d.piedi) { if (this.cand && !this.cand.va && !this.cand.sgrida) this.lascia(this.cand); return } let meglio = null, min = REGOLE_AUTO.cerca
     const prova = (o, p, x, z) => { const l = Math.hypot(x - d.x, z - d.z) - (this.cand && (this.cand.c === o || this.cand.p === o) ? 2.5 : 0); if (l < min) { min = l; meglio = [o, p] } }
-    for (const c of T?.auto ?? []) if (!c.bus && !c.servizio && !c.spazza && !c.esce && this.bordo(c.posa, c.seme, c)) prova(c, c.posa, c.x, c.z)
+    for (const c of T?.auto ?? []) if (!c.bus && !c.servizio && !c.pilota && !c.spazza && !c.esce && this.bordo(c.posa, c.seme, c)) prova(c, c.posa, c.x, c.z)
     for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const p of K.celle.get((Math.floor(d.x / 16) + i) * 8192 + Math.floor(d.z / 16) + j) ?? []) prova(p, p, p.x, p.z)
     const C = this.cand; if (C?.va || C?.sgrida && Math.hypot(C.posa.x - d.x, C.posa.z - d.z) < 40) return; if (C && (!meglio || (C.c ?? C.p) !== meglio[0]) && (meglio || Math.hypot(C.posa.x - d.x, C.posa.z - d.z) > REGOLE_AUTO.molla)) this.lascia(C); if (!this.cand && meglio) this.prendi(...meglio)
   }
@@ -151,7 +152,7 @@ export class GuidaAuto {
   mis(m) { return (this.misura ??= new Map()).get(m) ?? (this.misura.set(m, misure(m, m.dentro)), this.misura.get(m)) }
   prendi(o, p) {
     const traffico = !!o.posa, seme = traffico ? o.seme : Math.round(p.x * 7.3 + p.z * 13.7), m = this.M.paese.macchine.modelli[p.k], B = this.bordo(p, seme, traffico ? o : null); if (!B) return; const M = this.mis(m)
-    const C = this.cand = { auto: true, id: 9000 + this.n++, T: { di: 'auto', nome: NOMI[m.nome] ?? 'Auto', tipo: 'auto', pezzi: [] }, c: traffico ? o : null, p: traffico ? null : p, posa: p, m, M, B, seme, serra: B.vuota && !traffico ? serratura(seme) : 'aperta', attesa: 0, stanca: 0 }; C.lavoro = this.monta(C)
+    const C = this.cand = { auto: true, id: 9000 + this.n++, T: { di: 'auto', nome: NOMI[m.nome] ?? 'Auto', tipo: 'auto', pezzi: [] }, c: traffico ? o : null, p: traffico ? null : p, posa: p, m, M, B, seme, serra: B.vuota && !traffico && !p.prestata ? serratura(seme) : 'aperta', attesa: 0, stanca: 0 }; C.lavoro = this.monta(C)
   }
   V(C, lato) { return { vuota: C.B.vuota, come: C.B.vuota ? 'vuota' : C.B.guida.come === 'riparte' ? 'strattone' : C.B.guida.come, lato, aperta: C.serra === 'accostata' && lato > 0 ? 0.35 : 0 } }
   *monta(C) {
@@ -233,7 +234,7 @@ export class GuidaAuto {
     avanza(s, dt, T, vuota); q.vera.porta(q.lato > 0 ? 's' : 'd', porta(s.t, q.M, q.V, T)); const nome = q.lato > 0 ? 's' : 'd'; q.porte[nome] = 0
     if (s.verso > 0) {
       this.una(q, 'scatto', T.maniglia, () => this.suona('metallo', 0.2, f.x, f.z)); this.una(q, 'botto', T.chiude - 0.05, () => this.suona('metallo', 0.42, f.x, f.z))
-      if (!vuota) { this.una(q, 'grida', T.maniglia + 0.35, () => this.parla(q.g, 0, q.V.come)); this.una(q, 'reato', T.afferra, () => this.reato(q, 1.5)); this.una(q, 'fuori', T.spinge, () => this.caccia(q)) } else if (!q.mia) this.una(q, 'reato', T.siede, () => this.reato(q, 0.7))
+      if (!vuota) { this.una(q, 'grida', T.maniglia + 0.35, () => this.parla(q.g, 0, q.V.come)); this.una(q, 'reato', T.afferra, () => this.reato(q, 1.5)); this.una(q, 'fuori', T.spinge, () => this.caccia(q)) } else if (!q.mia && !q.p?.prestata) this.una(q, 'reato', T.siede, () => this.reato(q, 0.7))
     }
     this.mettiIo(q); if (!s.esito) return
     if (s.esito === 'dentro') { q.mia = q.presa = true; q.vera.porta(nome, 0); G.fase = 'guida'; G.t = 0; q.motore = q.vita > 0.12; G.motore = q.motore ? new MotoreAuto(this.A?.suono, f) : null; q.luci = true; q.vera.luci = true; q.parte = null; q.stato = 'mia'; this.conti.furti++; if (!q.motore) this.A?.avviso?.('Non parte più: è distrutta', 'occhio', 2000); return }
