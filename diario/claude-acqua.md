@@ -92,3 +92,6 @@ Visto bene: spruzzi e scia credibili (`dopo-surf-1_5`), tonfo, testa fuori e bra
 
 **Queste ultime correzioni, se qui sotto non c'è altro, NON sono state viste in partita.**
 Restano: polso staccato alla vista quando la mano passa sotto il pelo dell'acqua (`dopo-nuoto-6`), motoslitta che plana un po' alta sull'acqua.
+
+## Dopo il voto 6 della regia
+Anelli bianchi quasi tolti; al loro posto onde vere nel riflesso del lago (`uOnde` in `acqua.js`, le accende `Lago.onda` in `sull-acqua.js`): partono dalle mani a ogni bracciata e dai tonfi. Giro Mac `dopo` lanciato su questa versione.
