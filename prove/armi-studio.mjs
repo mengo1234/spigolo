@@ -18,6 +18,8 @@ const SCENE = {
   biathlonAperto: { armi: [['biathlon', 0]], muovi: { otturatore: 1, caricatore: 0.6 }, viste: { lato: [[0.5, 0.12, 0.02], [0, 0.01, -0.06], 42] } },
   neveAperta: { armi: [['neve', 0]], muovi: { tamburo: 1, munizione: 0.4 }, viste: { lato: [[1.0, 0.4, 0.3], [0, 0.12, -0.08], 44] } },
   pistolaAperta: { armi: [['pistola', 0]], muovi: { otturatore: 1, caricatore: 0.6 }, viste: { lato: [[0.42, 0.1, -0.03], [0, -0.01, -0.02], 40] } },
+  granate: { armi: [['fumogena', 0]], viste: { fumogena: [[-0.16, 0.12, 0.26], [0, 0.005, 0], 34] } },
+  granateOggi: { armi: [['granata', 0]], viste: { granata: [[-0.14, 0.11, 0.24], [0, 0.01, 0], 34] } },
   confronto: { armi: [['pompa', 0.42], ['lanciavernice', 0.14], ['caccia', -0.04], ['doppietta', -0.27]], viste: { fianco: [[2.3, 0.2, -0.22], [0, 0.03, -0.22], 34] } },
 }
 const porta = +(E.PORTA_STUDIO ?? 5474), server = await createServer({ server: { port: porta, strictPort: true, host: '127.0.0.1', fs: { strict: false }, hmr: false, watch: null }, logLevel: 'error' }); await server.listen()
@@ -30,5 +32,6 @@ try {
     const m = await p.evaluate((L) => window.metti(L), S.armi); if (S.muovi) await p.evaluate((L) => window.muovi(0, L), S.muovi); if (S.gira) await p.evaluate((L) => window.gira(0, ...L), S.gira); if (S.vernice) await p.evaluate((L) => window.vernice(0, ...L), S.vernice); await p.evaluate((g) => window.gelo(...g), S.gelo ?? [0, 0])
     let k = 0; for (const [q, v] of Object.entries(S.viste)) { await p.evaluate((v) => window.scatta(...v), v); writeFileSync(`${dir}/${n}-${q}.jpg`, Buffer.from(await p.evaluate((v) => window.scatta(...v), v), 'base64')); if (!k++) console.log(n, JSON.stringify(m), 'costo ms', await p.evaluate(() => window.costo())) }
   }
+  if (!chiesti.length || chiesti.includes('fumo')) { await p.evaluate(() => window.metti([])); for (const t of [2, 8, 16]) { const n = await p.evaluate((t) => window.fumo(t), t), v = [[0, 1.4, 12], [1, 1.2, -9], 50]; await p.evaluate((v) => window.scatta(...v), v); writeFileSync(`${dir}/fumo-${t}s.jpg`, Buffer.from(await p.evaluate((v) => window.scatta(...v), v), 'base64')); const fuori = await p.evaluate(() => window.costoFumo()); await p.evaluate(() => window.scatta([3, 1.3, -6], [3, 1.2, -12], 60)); console.log('fumo', t, 's volute', n, 'costo da fuori', fuori, 'dentro', await p.evaluate(() => window.costoFumo())) } }
 } catch (e) { errori.push(String(e.stack ?? e).slice(0, 700)) } finally { await b.close(); await server.close() }
 console.log(errori.length ? 'ERRORI\n' + errori.join('\n') : `nessun errore, ${((Date.now() - t0) / 1000).toFixed(0)} s`); process.exit(errori.length ? 1 : 0)
