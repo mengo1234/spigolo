@@ -1,0 +1,1 @@
+[{"dove":"ubuntu","nome":"sarto","fai":"for p in inpiedi curva seduto; do node strumenti/sarto-nedo/simula.mjs $p 14 > prove/uscite/nuvola/$p.txt 2>&1 & done; wait; cp prove/uscite/sarto-nedo/*.json prove/uscite/sarto-nedo/*.png prove/uscite/nuvola/; grep -hv Warn prove/uscite/nuvola/*.txt"}]
