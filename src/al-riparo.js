@@ -52,10 +52,11 @@ function dallaTesta(c, p, w) {
 const ORLO_SU = .704, TIRA = [.26, .76], DITO = new THREE.Vector3(), SPINA = new THREE.Vector3(), TESTA = new THREE.Vector3() // a questa salita l'orlo è già sulla fronte: dopo si stende solo la tela dietro
 /** Quanto è su la stoffa: la portano le dita. Fra le posizioni appena più avanti sceglie quella in cui l'orlo sta più vicino a dove le mani sono davvero; il resto della tela segue da solo. */
 export function segue(c, su, f, giu, dt, libere, forma = 'guscio', testa = 0) {
+  if (giu && su > ORLO_SU && f < TIRA[0] + .06) return Math.min(su, 1 - (1 - ORLO_SU) * liscio(.05, TIRA[0] + .04, f)) // mentre le mani vanno a prenderlo la tela dietro si allenta
   if (f < TIRA[0] - .02) return su; const P = c.posa, b = INDICE.Spine2 * 3, h = INDICE.Head * 3; let meglio = su, voto = 1e9
   if (giu && su > ORLO_SU) return Math.max(ORLO_SU, su - dt / .30)
-  if (f > TIRA[1] + .06) return giu ? Math.max(0, su - dt / .25) : Math.min(1, su + dt / .30) // le mani sono arrivate: si assesta
-  for (let n = 0; n <= 12; n++) { const q = giu ? Math.max(0, su - n * .006) : Math.min(ORLO_SU, su + n * .006), w = liscio(.05, .7, q); let d = 0
+  if (f > TIRA[1] + .06) return giu ? Math.max(0, su - dt / .25) : su + Math.min(1.6 * dt, Math.max(0, ORLO_SU + (1 - ORLO_SU) * liscio(TIRA[1] + .06, .97, f) - su)) // le mani sono arrivate: la tela dietro si stende piano
+  for (let n = 0; n <= 7; n++) { const q = giu ? Math.max(0, su - n * .006) : Math.min(ORLO_SU, su + n * .006), w = liscio(.05, .7, q); let d = 0
     for (const i of [0, 1]) { if (!libere[i]) continue; const p = orlo(forma, q, PRESA[i], testa, QUI); P.punto(SPINA, 'Spine2', p[0] - P.r[b], p[1] - P.r[b + 1], p[2] - P.r[b + 2]); P.punto(TESTA, 'Head', p[0] - P.r[h], p[1] - P.r[h + 1], p[2] - P.r[h + 2]); P.punto(DITO, i ? 'R_Finger1' : 'L_Finger1'); d += SPINA.lerp(TESTA, w).distanceToSquared(DITO) }
     if (d < voto - 1e-7) { voto = d; meglio = q } }
   return meglio

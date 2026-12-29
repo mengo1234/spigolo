@@ -49,7 +49,7 @@ void copre(inout vec4 p, inout vec3 n, inout vec4 a, inout vec4 b, inout vec4 c)
     vec4 fo = texelFetch(tinteT, ivec2(58, y), 0); // donna e bambino: la testa di ognuno ha la sua misura
     float fr = K.w - portato, testa = clamp(fr / .22, 0., 1.) + smoothstep(.4, .6, fr); int forma = mod(chi.w, 32.) == 15. ? 1 : 0, passo = chi.w > 31.5 ? 4 : 1;
     ivec2 q0 = ivec2(s * ${M}. + .5, t * ${N}. + .5); vec3 Pu = alzato(q0, forma, testa), P0 = dove(s, t, giu, K.x, Pu);
-    vec3 nn = cross(alzato(q0 + ivec2(0, passo), forma, testa) - alzato(q0 - ivec2(0, passo), forma, testa), alzato(q0 + ivec2(passo, 0), forma, testa) - alzato(q0 - ivec2(passo, 0), forma, testa));
+    vec3 nn = cross(alzato(q0 + ivec2(passo, 0), forma, testa) - alzato(q0 - ivec2(passo, 0), forma, testa), alzato(q0 + ivec2(0, passo), forma, testa) - alzato(q0 - ivec2(0, passo), forma, testa));
     float l = length(nn); vec3 fuori = normalize(Pu - vec3(0., 1.66, -.01)); nn = l > 1e-8 ? nn / l : fuori; // il verso lo dà la griglia: nelle pieghe non è quello che va via dalla testa
     float k = smoothstep(.25, .9, K.x); P0 += nn * (dentro ? -1. : 1.) * (forma == 1 ? .0046 : .0020 + .0018 * smoothstep(.07, 0., t)) * smoothstep(0., .06, min(min(s, 1. - s) * 2., 1. - t)) * k; vCopre.z = K.x * (dentro ? .5 : 1.);
     float kb = 1. + .24 * fo.y, w = smoothstep(.05, .7, K.x); vec3 q = P0; q.x *= 1. - .045 * fo.x; q.y = 1.66 + (q.y - 1.66) * (1. - .035 * fo.x); q.xz *= kb; q.y = 1.55 + (q.y - 1.55) * kb - .05 * fo.y;
