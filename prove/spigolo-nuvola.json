@@ -1,1 +1,1 @@
-[{"dove":"ubuntu","nome":"sarto","fai":"for p in inpiedi curva seduto; do node strumenti/sarto-nedo/simula.mjs $p 14 > prove/uscite/nuvola/$p.txt 2>&1 & done; wait; cp prove/uscite/sarto-nedo/*.json prove/uscite/sarto-nedo/*.png prove/uscite/nuvola/; grep -hv Warn prove/uscite/nuvola/*.txt"}]
+[{"dove":"ubuntu","nome":"media","fai":"PIEGA=.012 PESO=.4 bash strumenti/sarto-nedo/nuvola.sh 14 -m inpiedi curva seduto"},{"dove":"ubuntu","nome":"dura","fai":"PIEGA=.03 PESO=.5 TIRO=80 AREA=120 bash strumenti/sarto-nedo/nuvola.sh 14 -d inpiedi curva seduto"}]

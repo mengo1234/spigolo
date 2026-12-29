@@ -2,7 +2,7 @@
 // Il corpo per gli urti sono pezzi chiusi e pieni: capsule per braccia e cosce, un tronco a fette che segue la schiena. Sui gusci aperti la stoffa si incastra.
 import * as T from 'three'
 import { tu, posaIdeale } from '../../prove/giocatore-nodo.mjs'
-import { SEDUTO } from './pose.mjs'
+import { pose } from './pose.mjs'
 export { tu }
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z)
 const A = tu.atleta, M = A.maglia, OSSA = M.skeleton.bones, INV = M.skeleton.boneInverses, SCALA = A.scala
@@ -55,6 +55,9 @@ export function corpo({ manica = .036 } = {}) {
 
 // ---- le pose
 const mat = () => OSSA.map((b, i) => new T.Matrix4().multiplyMatrices(b.matrixWorld, INV[i]).multiply(M.bindMatrix))
+/** L'osso del braccio gira su se stesso come vuole il gomito (torsione() in giunti.js): per gli urti gli si toglie quel giro, se no trascina la manica. g: i due angoli. */
+export const dritte = (R, g) => { ['L', 'R'].forEach((l, i) => { const { S, k } = snodi[l], m = new T.Matrix4().makeTranslation(S.x, S.y, S.z).multiply(new T.Matrix4().makeRotationAxis(k, g[i])).multiply(new T.Matrix4().makeTranslation(-S.x, -S.y, -S.z)), o = I[l + '_UpperArm']; R[o] = R[o].clone().multiply(m) }); return R }
+export const giri = () => A.giri.slice()
 const foto = () => OSSA.concat(A.radice, OSSA[0].parent).map((b) => ({ b, q: b.quaternion.clone(), p: b.position.clone() }))
 tu.gruppo.updateMatrixWorld(true)
 const tutte = []; A.gruppo.traverse((o) => { if (o.isBone) tutte.push(o) })
@@ -62,16 +65,11 @@ const scatta = () => { tu.gruppo.updateMatrixWorld(true); return tutte.map((b) =
 const piano = { altezza: () => 0, normale: () => V(0, 1, 0) }
 /** Lo scheletro com'è cucito: braccia aperte a 45 gradi. */
 const RIPOSO = tutte.map((b) => ({ q: A.legame[b.name].l.clone(), p: null }))
-const B = (o, s) => ({ sopraS: [-o[0], o[1], o[2]], sottoS: [-s[0], s[1], s[2]], sopraD: o, sottoD: s })
-export const POSE = {
-  inpiedi: { ...posaIdeale(0), rotta: 0, scalzo: 1, piega: 10, bustoAvanti: 4, braccia: B([.20, -.97, .04], [.06, -.95, .28]) },
-  curva: { ...posaIdeale(0), rotta: 0, piega: 96, bustoAvanti: 54, braccia: B([.34, -.52, .78], [-.10, .10, .98]) },
-  seduto: { ...posaIdeale(0), rotta: 0, scalzo: 1, piega: 98, bustoAvanti: 4, sede: { w: 1, ...SEDUTO }, braccia: B([.20, -.80, .55], [-.12, -.18, .97]) },
-}
+export const POSE = pose(posaIdeale)
 export function posa(nome) { tu.applica(POSE[nome]); tu.colloca(0, 0, piano, 0); return scatta() }
 /** Le matrici (riposo → mondo) mentre dallo scheletro cucito si va alla posa Q. u: 0…1 */
 export function verso(Q, u) {
-  const s = u * u * (3 - 2 * u); tutte.forEach((b, i) => { b.quaternion.slerpQuaternions(RIPOSO[i].q, Q[i].q, s); b.position.copy(Q[i].p) }); tu.gruppo.updateMatrixWorld(true); return mat()
+  const s = u * u * (3 - 2 * u); tutte.forEach((b, i) => { b.quaternion.slerpQuaternions(RIPOSO[i].q, Q[i].q, s); b.position.copy(Q[i].p) }); tu.gruppo.updateMatrixWorld(true); const R = mat(); R.giri = A.giri.map((g) => g * s); return R
 }
 export const adesso = mat
 /** Applica le matrici a una lista di punti a riposo. */
