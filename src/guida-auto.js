@@ -94,7 +94,8 @@ class MotoreAuto {
 
 const C_X = (q) => q.M.X + 0.5 // dove si mette chi rivuole la sua auto: accanto alla portiera di guida
 /** Nelle auto piccole chi guida tiene ginocchio e gomito lontani dalla portiera. */
-const stretto = (M) => limita((0.42 - (M.X - M.siede.o)) / 0.12, 0, 1)
+/** Quanto chi siede alla guida deve tenere ginocchia e gomito lontani dalla portiera: 1 nelle auto piccole. */
+export const stretto = (M) => limita((0.42 - (M.X - M.siede.o)) / 0.12, 0, 1)
 const TOCCA = ['L_Hand', 'R_Hand', 'L_Foot', 'R_Foot', 'L_Forearm', 'R_Forearm', 'Head']
 const SPAZIO = 0.7 // metri liberi fra la fiancata e chi è a terra: si rialza senza toccare l'auto
 const DURO = 0.045 // la caduta di cadere.js è fatta per la neve, dove il corpo entra di qualche centimetro
