@@ -6,7 +6,7 @@ import puppeteer from 'puppeteer-core'
 import { spawn, spawnSync } from 'node:child_process'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
-const E = process.env, PORTA = E.PORTA ??= '5445'; E.SPIA ??= '9345'; E.APRE = 'ultra'; E.LIVELLO = 'ultra'; E.SU = 'spento'; E.MISURA = '1920x1080'; E.ANGOLO ??= 'd3d11'
+const E = process.env, PORTA = E.PORTA ??= '5445'; E.SPIA ??= '9345'; E.APERTURA ??= '480'; E.APRE = 'ultra'; E.LIVELLO = 'ultra'; E.SU = 'spento'; E.MISURA = '1920x1080'; E.ANGOLO ??= 'd3d11'
 const [nome, ...fasi] = process.argv.slice(2), POSTI = (E.POSTI ?? 'saxner,bosco,stazione,festa').split(','), GIRI = +(E.GIRI ?? 12), SECONDI = +(E.SECONDI ?? 10), DOVE = 'prove/uscite/fluido45'; mkdirSync(DOVE, { recursive: true })
 const dormi = (ms) => new Promise((f) => setTimeout(f, ms)), esito = { nome, quando: new Date().toISOString(), righe: [] }, scrivi = (o) => { esito.righe.push(o); writeFileSync(`${DOVE}/${nome}.json`, JSON.stringify(esito, null, 1)) }
 // un errore di scrittura nelle leve costa un turno intero: si scopre prima di aprire il gioco
