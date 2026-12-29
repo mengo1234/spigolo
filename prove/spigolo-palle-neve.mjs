@@ -30,7 +30,7 @@ try {
       let t = 0; const vai = () => {
         t += dt; if (!io) { A.passo(dt, d); for (const o of A.lista) if (o !== n) { o.vivo = false; o.g.visible = false } if (!n.azione && !n.giu && v) { n.vc = v; if (nome === 'aria') { n.alto = 0.7; n.g.position.y = altezza(n.x, n.z) + 0.7 } } P.passo(S, dt, 1) }
         if (io) { if (d.caduta) aTerra(d, dt); d.x += Math.sin(d.rotta) * d.v * dt; d.z -= Math.cos(d.rotta) * d.v * dt; if (nome === 'curva' && !d.caduta) d.spigolo = 38; const su = altezza(d.x, d.z); if (nome === 'aria' && !d.caduta) { d.aria = 0.4; d.y = su + 0.8 } else { d.y = Math.max(su, (d.y ?? su) - (d.y > su + 0.01 ? 5 * dt : 0)); if (d.y <= su + 0.01) d.aria = 0 } d.torce = (d.torce ?? 0) * Math.exp(-dt * 5) }
-        cubi.passo(dt, S, { corpo: null }, G); fx.sp.passo?.(dt, cam); fx.zolle.passo?.(dt, 0.3)
+        cubi.passo(dt, S, { corpo: null }, G); fx.sp.aggiorna(dt, cam.position); fx.zolle.aggiorna(dt, 0.3)
         if (io) { const q = { ...posaIdeale(d.spigolo), rotta: 0, spigolo: d.spigolo, tempo: t, vento: 0 }; d.posaCubi?.(q); tu.applica(posaCaduta(q, d.caduta)); tu.gruppo.rotation.order = 'XYZ'; tu.colloca(d.x, d.z, mondo, d.rotta, d.y); if (nome === 'aria' && !d.caduta) tu.gruppo.position.y = d.y }
         else if (!n.corpoVero) A.corpi.veste(n, n.stoffa, 3, dt)
       }
