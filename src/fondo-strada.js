@@ -2,7 +2,7 @@
 // Una carta sola, a un metro per punto, che la fisica legge e lo shader dell'asfalto disegna: dove si vede ghiaccio si scivola, e da nessun'altra parte.
 //   rosso: ghiaccio 0…1 · verde: pulita dallo spazzaneve 0…1
 import * as THREE from 'three'
-const N = 1024, caso = (a, b = 0) => { const n = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return n - Math.floor(n) }, liscio = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }
+const N = 512, caso = (a, b = 0) => { const n = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return n - Math.floor(n) }, liscio = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }
 const onda = (s, k) => { const i = Math.floor(s), u = s - i, w = u * u * (3 - 2 * u); return caso(i, k) * (1 - w) + caso(i + 1, k) * w }
 export const FONDO = { uCarta: { value: null }, uCartaDove: { value: new THREE.Vector4(0, 0, 1 / N, 0) } } // x, z dell'angolo, scala, accesa
 const DURA = 420 // secondi perché la strada pulita torni come prima, mentre nevica; col sereno resta
@@ -14,7 +14,7 @@ export function lastra(t, s, l, m) {
 }
 export class FondoStrada {
   /** tratti di traffico.js; salva(x, z): vero dove il ghiaccio non ci va (fermata, strisce, piazzali). */
-  constructor(tratti, salva = () => false) { this.tratti = tratti; this.salva = salva; this.D = new Uint8Array(N * N * 4); this.x0 = this.z0 = NaN; this.pulite = new Map(); this.t = 0; this.scritte = 0; const v = FONDO.uCarta; this.T = new THREE.DataTexture(this.D, N, N); this.T.magFilter = this.T.minFilter = THREE.LinearFilter; this.T.needsUpdate = true; v.value = this.T; this.posata = 0 }
+  constructor(tratti, salva = () => false) { this.tratti = tratti; this.salva = salva; this.D = new Uint8Array(N * N * 2); this.x0 = this.z0 = NaN; this.pulite = new Map(); this.t = 0; this.scritte = 0; const v = FONDO.uCarta; this.T = new THREE.DataTexture(this.D, N, N, THREE.RGFormat); this.T.magFilter = this.T.minFilter = THREE.LinearFilter; this.T.needsUpdate = true; v.value = this.T; this.posata = 0 }
   /** Prepara la carta attorno a (x, z): solo quando ci si è allontanati dal centro, un tratto per volta. */
   *rifai(x, z) {
     this.x0 = Math.round(x - N / 2); this.z0 = Math.round(z - N / 2); const D = this.D; D.fill(0); let n = 0
@@ -26,21 +26,21 @@ export class FondoStrada {
     } }
     this.scritte = 1; FONDO.uCartaDove.value.set(this.x0, this.z0, 1 / N, 1)
   }
-  segna(x, z, canale, v) { const i = Math.floor(x - this.x0), j = Math.floor(z - this.z0); if (i < 0 || j < 0 || i >= N || j >= N) return; const h = (j * N + i) * 4 + canale; this.D[h] = canale ? Math.round(v * 255) : Math.max(this.D[h], Math.round(v * 255)) }
-  riga(p, tx, tz, m, q) { const v = this.quanto(q); for (let l = -m; l <= m; l += 0.5) { this.segna(p[0] - tz * l, p[2] + tx * l, 1, v); if (q.g > 0) { const i = Math.floor(p[0] - tz * l - this.x0), j = Math.floor(p[2] + tx * l - this.z0); if (i >= 0 && j >= 0 && i < N && j < N) this.D[(j * N + i) * 4] *= 0.25 } } }
+  segna(x, z, canale, v) { const i = Math.floor(x - this.x0), j = Math.floor(z - this.z0); if (i < 0 || j < 0 || i >= N || j >= N) return; const h = (j * N + i) * 2 + canale; this.D[h] = canale ? Math.round(v * 255) : Math.max(this.D[h], Math.round(v * 255)) }
+  riga(p, tx, tz, m, q) { const v = this.quanto(q); for (let l = -m; l <= m; l += 0.5) { if (l > 0.3 ? !(q.lato & 1) : l < -0.3 ? !(q.lato & 2) : false) continue; this.segna(p[0] - tz * l, p[2] + tx * l, 1, v); if (q.g > 0) { const i = Math.floor(p[0] - tz * l - this.x0), j = Math.floor(p[2] + tx * l - this.z0); if (i >= 0 && j >= 0 && i < N && j < N) this.D[(j * N + i) * 2] *= 0.25 } } }
   quanto(q) { return Math.max(0, 1 - q.neve / DURA) }
   /** Lo spazzaneve è passato di qui: strada pulita, sale sul ghiaccio. */
-  pulisci(i, k) {
-    const T = this.tratti[i], P = T?.P; if (!P || !P[k]) return; const h = i * 65536 + k; this.pulite.set(h, { neve: 0, g: 1 }); if (!(this.x0 === this.x0)) return
+  pulisci(i, k, verso = 0) {
+    const T = this.tratti[i], P = T?.P; if (!P || !P[k]) return; const h = i * 65536 + k, era = this.pulite.get(h); this.pulite.set(h, { neve: 0, g: 1, lato: (era?.lato ?? 0) | (T.stretta || !verso ? 3 : verso > 0 ? 1 : 2) }); if (!(this.x0 === this.x0)) return
     const a = P[Math.max(0, k - 1)], b = P[Math.min(P.length - 1, k + 1)], L = Math.hypot(b[0] - a[0], b[2] - a[2]) || 1; this.riga(P[k], (b[0] - a[0]) / L, (b[2] - a[2]) / L, T.m, this.pulite.get(h)); this.scritte++
   }
   passo(dt, x, z, posata = 0, cade = 0) {
     this.posata = posata; this.t += dt; if (cade > 0.02) for (const q of this.pulite.values()) q.neve += dt * cade
-    if (!this.lavoro && !(Math.max(Math.abs(x - this.x0 - N / 2), Math.abs(z - this.z0 - N / 2)) < N / 2 - 230)) this.lavoro = this.rifai(x, z); if (this.lavoro) { for (let n = 0; n < 6; n++) if (this.lavoro.next().done) { this.lavoro = null; break } }
+    if (!this.lavoro && !(Math.max(Math.abs(x - this.x0 - N / 2), Math.abs(z - this.z0 - N / 2)) < 110)) this.lavoro = this.rifai(x, z); if (this.lavoro) { for (let n = 0; n < 6; n++) if (this.lavoro.next().done) { this.lavoro = null; break } }
     if (cade > 0.02 && !this.lavoro && (this.ogni = (this.ogni ?? 0) - dt) < 0) { this.ogni = 25; if (this.pulite.size) this.lavoro = this.rifai(x, z) }
     if (this.scritte && !this.lavoro && (this.manda = (this.manda ?? 0) - dt) < 0) { this.manda = 0.5; this.scritte = 0; this.T.needsUpdate = true } // alla scheda al massimo due volte al secondo
   }
-  legge(x, z) { const i = Math.floor(x - this.x0), j = Math.floor(z - this.z0); if (!(i >= 0 && j >= 0 && i < N && j < N)) return [0, 0]; const h = (j * N + i) * 4; return [this.D[h] / 255, this.D[h + 1] / 255] }
+  legge(x, z) { const i = Math.floor(x - this.x0), j = Math.floor(z - this.z0); if (!(i >= 0 && j >= 0 && i < N && j < N)) return [0, 0]; const h = (j * N + i) * 2; return [this.D[h] / 255, this.D[h + 1] / 255] }
   /** 'ghiaccio', 'battuta' (neve sull'asfalto) o 'asfalto'. */
   che(x, z) { const [g, p] = this.legge(x, z); return g > 0.5 ? 'ghiaccio' : this.posata * (1 - p) > 0.35 ? 'battuta' : 'asfalto' }
 }

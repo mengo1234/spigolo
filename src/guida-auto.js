@@ -21,6 +21,7 @@ import { dice } from './gente-pista.js'
 import { vivo } from './vivo.js'
 import { disegnabile } from './guardia.js'
 import * as Riparte from './riparte-auto.js'
+import { StradeVive } from './strade-vive.js'
 
 const R = Math.PI / 180, limita = (v, a, b) => Math.min(b, Math.max(a, v)), V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), caso = (a, b) => a + Math.random() * (b - a), gira = (a) => Math.atan2(Math.sin(a), Math.cos(a))
 const NOMI = { compatta: 'Utilitaria', 'due-volumi': 'Due volumi', berlina: 'Berlina', familiare: 'Familiare', suv: 'Suv', furgoncino: 'Furgoncino', pickup: 'Pick-up', fuoristrada: 'Fuoristrada' }
@@ -112,7 +113,7 @@ export class GuidaAuto {
   asfalto(x, z) { return !!this.M.paese?.asfalto?.has(Math.floor(x / 4) * 8192 + Math.floor(z / 4)) }
   fondo(x, z) { // si chiede centinaia di volte al secondo quasi nello stesso punto: basta ogni mezzo metro
     const k = Math.round(x * 2) * 65536 + Math.round(z * 2); for (const c of this.celle) if (c.k === k) return c.v; const p = this.dove ??= {}, m = this.M; let v = 'battuta'
-    if (this.G.peso.dentro(x, z) > 0) v = 'ghiaccio'; else if (this.asfalto(x, z)) v = 'asfalto'; else if (ghiaccio(m, x, z, m.piste.vicina(x, z, p).margine) > 0.5) v = 'ghiaccio'
+    if (this.G.peso.dentro(x, z) > 0) v = 'ghiaccio'; else if (this.asfalto(x, z)) { v = this.vive?.fondo.che(x, z) ?? 'asfalto'; if (v === 'asfalto' && this.vive?.fondo.lavoro) return v } else if (ghiaccio(m, x, z, m.piste.vicina(x, z, p).margine) > 0.5) v = 'ghiaccio'
     const c = this.celle[this.gc = 1 - (this.gc ?? 0)]; c.k = k; c.v = v; return v
   }
 
@@ -128,7 +129,7 @@ export class GuidaAuto {
 
   // ───────── Ogni fotogramma
   passo(dt, S, A) {
-    this.S = S; this.A = A; this.ora += dt; const d = S.d, G = this.G; if (!this.P || !d) return
+    this.S = S; this.A = A; this.ora += dt; const d = S.d, G = this.G; if (!this.P || !d) return; if (!this.vive && this.M.paese?.traffico?.nasciSpazza) this.vive = new StradeVive(this); this.vive?.passo(dt, d, S, A)
     if (!this.filtrata) { this.filtrata = true; const P = this.P, era = P.vicine.bind(P); P.vicine = (x, z, r, L = []) => { const n = L.length; era(x, z, r, L); for (let i = L.length - 1; i >= n; i--) if (L[i].aBordo) L.splice(i, 1); return L } } // chi è seduto in macchina non è per strada
     { const P = this.M.pedone; if (P && this.calca !== P) { this.calca = P; const era = P.rialzo; P.rialzo = (x, z) => { const r = era?.(x, z) ?? 0; if (!this.via(x, z)) return r; const h = this.M.altezza(x, z); return Math.max(r, this.sopra(x, z, h) - h) } } } // anche a piedi si cammina sull'asfalto, non sotto
     if (!G.q && (this.guarda -= dt) < 0) { this.guarda = 0.2; this.cerca(d) } if (this.cand) this.segui(this.cand, dt, d)
@@ -138,11 +139,11 @@ export class GuidaAuto {
   }
   /** L'auto più vicina che si può prendere: in strada, o parcheggiata. */
   cerca(d) {
-    const K = this.M.paese?.macchine, T = this.M.paese?.traffico; if (!K?.modelli || !d.piedi) { if (this.cand && !this.cand.va) this.lascia(this.cand); return } let meglio = null, min = REGOLE_AUTO.cerca
+    const K = this.M.paese?.macchine, T = this.M.paese?.traffico; if (!K?.modelli || !d.piedi) { if (this.cand && !this.cand.va && !this.cand.sgrida) this.lascia(this.cand); return } let meglio = null, min = REGOLE_AUTO.cerca
     const prova = (o, p, x, z) => { const l = Math.hypot(x - d.x, z - d.z) - (this.cand && (this.cand.c === o || this.cand.p === o) ? 2.5 : 0); if (l < min) { min = l; meglio = [o, p] } }
-    for (const c of T?.auto ?? []) if (!c.bus && !c.servizio && !c.esce && this.bordo(c.posa, c.seme, c)) prova(c, c.posa, c.x, c.z)
+    for (const c of T?.auto ?? []) if (!c.bus && !c.servizio && !c.spazza && !c.esce && this.bordo(c.posa, c.seme, c)) prova(c, c.posa, c.x, c.z)
     for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const p of K.celle.get((Math.floor(d.x / 16) + i) * 8192 + Math.floor(d.z / 16) + j) ?? []) prova(p, p, p.x, p.z)
-    const C = this.cand; if (C?.va) return; if (C && (!meglio || (C.c ?? C.p) !== meglio[0]) && (meglio || Math.hypot(C.posa.x - d.x, C.posa.z - d.z) > REGOLE_AUTO.molla)) this.lascia(C); if (!this.cand && meglio) this.prendi(...meglio)
+    const C = this.cand; if (C?.va || C?.sgrida && Math.hypot(C.posa.x - d.x, C.posa.z - d.z) < 40) return; if (C && (!meglio || (C.c ?? C.p) !== meglio[0]) && (meglio || Math.hypot(C.posa.x - d.x, C.posa.z - d.z) > REGOLE_AUTO.molla)) this.lascia(C); if (!this.cand && meglio) this.prendi(...meglio)
   }
   /** Chi c'è a bordo; null se non si può rubare (bambino a bordo: il comando non compare e nessuno viene toccato). */
   bordo(p, seme, c) { const m = this.M.paese.macchine.modelli[p.k]; p.cose ??= cose(p.s * 977 + p.k, m.dentro, { ferma: !p.chi, accanto: p.chi?.[1] > 0 }); const via = c?.sta > 0, B = aBordo({ seme, chi: via ? null : p.chi, cose: p.cose, s: p.s, dietro: !!this.mis(m).dietro, ladro: this.ricordi.ladro(seme, this.ora) }); return rubabile(B) ? B : null }
@@ -171,6 +172,7 @@ export class GuidaAuto {
       const vicina = this.G.puo === C || (d.piedi && l < 2.9); C.stanca = Math.max(0, C.stanca - dt); if (vicina && c.v < 0.8 && !C.stanca && !C.B.vuota) { c.trattenuta = true; C.attesa += dt; const parte = C.B.guida.come === 'riparte'; if (C.attesa > (parte ? PAZIENZA.riparte : PAZIENZA.altri)) { C.attesa = 0; C.stanca = 6; c.trattenuta = false; c.davanti = undefined; c.passa = 2; if (parte) this.parla(C.g, 0, this.ricordi.ladro(C.seme, this.ora) ? 'ancora' : 'riparte') } else if (C.attesa > 0.5 && !C.saluto && C.montata) { C.saluto = true; if (!parte) this.parla(C.g, 0, 'saluto') } } else { c.trattenuta = false; if (!vicina) C.attesa = Math.max(0, C.attesa - dt) }
     }
     if (C.fatto && !C.montata && l < REGOLE_AUTO.monta && (C.B.vuota || C.g?.gruppo.pronto) && (this.pronti(C) || (C.aspetta = (C.aspetta ?? 0) + dt) > REGOLE_AUTO.aspetta)) { C.montata = true; C.vera.g.visible = true; this.nascondi(C, true); if (C.serra === 'accostata') C.vera.porta('s', 0.35) }
+    if (c && C.montata && C.g?.gruppo.pronto) Riparte.sgrida(this, C, dt, d, l)
     if (C.montata) { C.vera.posa(C.posa.m); C.vera.muovi(...C.posa.moto); C.vera.g.updateMatrixWorld(true) } if (C.g) { C.g.palco.matrix.copy(C.posa.m); C.g.palco.updateMatrixWorld(true) }
   }
   /** L'auto vera prende il posto di quella del traffico solo quando la scheda grafica sa già disegnarla tutta: se no restavano per qualche secondo le persone sedute per aria. */
@@ -199,7 +201,7 @@ export class GuidaAuto {
   }
   scegli() {
     const G = this.G, S = this.S, d = this.d; if (!S || !d) return; if (this.cand?.va) { G.puo = this.cand; return } if (G.puo?.auto) G.puo = null; if (G.q || G.puo || !d.piedi || G.giro.salita || G.giro.stacco || d.caduta || d.aria || d.scena || d.v > 5 || S.R.extra.azione?.occupato || S.R.extra.gare.attiva || d.trattieni) return
-    const C = this.cand; let o = null; if (C?.montata && !C.lavoro && (!C.c || C.c.v < REGOLE_AUTO.ferma) && (C.lato = this.da(C))) o = C; else for (const q of this.mie) if (!q.perso && !q.ripresa && Math.abs(q.f.v) < 0.5 && Math.hypot(q.f.x - d.x, q.f.z - d.z) < 3.4 && (q.lato = this.da(q))) { o = q; break } if (o) { G.puo = o; G.spara = null }
+    const C = this.cand; let o = null; if (C?.montata && !C.sgrida && !C.lavoro && (!C.c || C.c.v < REGOLE_AUTO.ferma) && (C.lato = this.da(C))) o = C; else for (const q of this.mie) if (!q.perso && !q.ripresa && Math.abs(q.f.v) < 0.5 && Math.hypot(q.f.x - d.x, q.f.z - d.z) < 3.4 && (q.lato = this.da(q))) { o = q; break } if (o) { G.puo = o; G.spara = null }
   }
   cartello() {
     const G = this.G, q = G.q?.auto ? G.q : !G.q && G.puo?.auto ? G.puo : null; if (!q || G.cannone.e || !G.box) return false; const dentro = G.q === q, ruba = !dentro && !q.f && !q.B.vuota, cosa = `auto${q.id}${dentro ? G.fase : 'fuori'}${q.va ? 'va' : ''}${q.s?.molla ? 'm' : ''}${document.body.dataset.leva}`; if (cosa === G.scritto) return true
@@ -293,14 +295,15 @@ export class GuidaAuto {
   }
 
   // ───────── Le persone
-  parla(g, i, che) { const q = g?.chi[i], p = g?.gruppo.gente[i]; if (!p) return; const n = q.voce ??= { g: new THREE.Group(), x: 0, z: 0, t: 0 }; if (!n.g.parent) this.M.scena.add(n.g); this.segueVoce(q, p); n.t = 3; dice(n, frase(che, q.seme + (q.parole = (q.parole ?? 0) + 1)), 2.6, q.stato === 'siede' ? 1.75 : 2.2) }
+  parla(g, i, che) { const q = g?.chi[i]; if (q) this.dici(g, i, frase(che, q.seme + (q.parole = (q.parole ?? 0) + 1)), 2.6) }
+  dici(g, i, testo, dura = 3.4) { const q = g?.chi[i], p = g?.gruppo.gente[i]; if (!p) return; const n = q.voce ??= { g: new THREE.Group(), x: 0, z: 0, t: 0 }; if (!n.g.parent) this.M.scena.add(n.g); this.segueVoce(q, p); n.t = dura + 0.4; dice(n, testo, dura, q.stato === 'siede' ? 1.75 : 2.2) }
   segueVoce(q, p) { const n = q.voce; if (!n) return; p.corpo.posa.punto(P1, 'Pelvis'); P1.applyMatrix4(p.gruppo.G.matrixWorld); n.g.position.set(P1.x, this.suolo(P1.x, P1.z), P1.z); n.x = P1.x; n.z = P1.z }
   persone(g, dt, d) {
     const G = g.gruppo, C = g.C, q = g.auto; if (!G.pronto) { if (q && !G.monta) this.togli(g); return } const v = q ? Math.abs(q.f.v) : 0, vivo_ = !!q; if (vivo_) { g.t += dt; g.ferma = g.parte !== null && v < 0.5 ? g.ferma + dt : 0; if (g.ferma === 0 && g.parte !== null) g.corsa = true }
     if (q) { if (q === this.G.q && this.G.fase === 'guida') this.poggia(q); else q.vera.g.updateMatrixWorld(true) } const nel = q ? M2.copy(g.palco.matrixWorld).invert().multiply(q.vera.telaio.matrixWorld).clone() : null, T = q?.Ts; let dentro = 0
     G.gente.forEach((p, i) => {
-      const o = g.chi[i], c = p.corpo; if (!o) return; if (o.voce) { this.segueVoce(o, p); if ((o.voce.t -= dt) < 0 && o.voce.fum) o.voce.fum.visible = false } if (o.stato === 'fuori') { const st = p.rif.stato; if (st === 'giu') o.giu = true; else if (o.capo && st !== 'via' && st !== 'festa' && (o.dopo === 'riprende' || o.giu)) { p.rif.stato = 'festa'; p.reaz = p.fuga = null; p.vero = p.rientra = 0; o.giu = false } /* chi si rialza da una spinta di suo scappa: questo invece vuole la sua auto */ if (o.dopo === 'riprende') p.allarme = null; return } dentro++; p.rif.aBordo = true; p.allarme = null; p.rientra = 0; if (p.rif.stato !== 'festa') p.rif.stato = 'festa'
-      let b, viso = {}; if (o.risale !== undefined && q) { b = Riparte.siede(this, g, o, dt); viso = { broncio: 0.7 } } else if (o.capo) { const s = q?.s, V = q?.V && !q.V.vuota ? q.V : this.V(C, 1), t = s && q.V && !q.V.vuota ? Math.min(s.t, T.spinge) : 0, l = V.lato; b = specchio(scena(t, C.M, V).lui, l); if (!s || t < 0.4) { const e = this.vicino(g, d); if (e) b.guarda = e } viso = t > 0.6 ? { stupore: V.come === 'reagisce' ? 0.1 : 0.8, bocca: 0.35 + 0.3 * Math.sin(t * 9), broncio: 0.7 } : {} }
+      const o = g.chi[i], c = p.corpo; if (!o) return; if (o.voce) { this.segueVoce(o, p); if ((o.voce.t -= dt) < 0 && o.voce.fum) o.voce.fum.visible = false } if (o.stato === 'fuori') { const st = p.rif.stato; if (st === 'giu') o.giu = true; else if (o.capo && st !== 'via' && st !== 'festa' && (o.dopo === 'riprende' || o.dopo === 'sgrida' || o.giu)) { p.rif.stato = 'festa'; p.reaz = p.fuga = null; p.vero = p.rientra = 0; o.giu = false } /* chi si rialza da una spinta di suo scappa: questo invece vuole la sua auto */ if (o.dopo === 'riprende') p.allarme = null; return } dentro++; p.rif.aBordo = true; p.allarme = null; p.rientra = 0; if (p.rif.stato !== 'festa') p.rif.stato = 'festa'
+      let b, viso = {}; if (o.capo && !q && o.esce !== undefined && o.risale === undefined) { if (o.esce >= USCITA) { this.fuori(g, o, p); o.dopo = 'sgrida'; o.t = 0; return } b = Riparte.scende(this, g, o, p, dt); viso = { broncio: 0.6 } } else if (o.risale !== undefined && (q || g.C.sgrida)) { b = Riparte.siede(this, g, o, dt); viso = { broncio: 0.7 } } else if (o.capo) { const s = q?.s, V = q?.V && !q.V.vuota ? q.V : this.V(C, 1), t = s && q.V && !q.V.vuota ? Math.min(s.t, T.spinge) : 0, l = V.lato; b = specchio(scena(t, C.M, V).lui, l); if (!s || t < 0.4) { const e = this.vicino(g, d); if (e) b.guarda = e } viso = t > 0.6 ? { stupore: V.come === 'reagisce' ? 0.1 : 0.8, bocca: 0.35 + 0.3 * Math.sin(t * 9), broncio: 0.7 } : {} }
       else {
         const e = q ? passeggero(o, g.t, { afferra: q.V.vuota ? 1e9 : tempi(q.V).afferra, siede: tempi(q.V).siede, parte: g.parte, ferma: g.corsa ? g.ferma : 0 }) : { fase: 'siede', u: 0 }, u = e.fase === 'siede' ? 0 : Math.min(e.u, USCITA)
         if (e.fase === 'fuori') { q.porte[o.posto] = scendeDa(USCITA, C.M, o.dietro).porta; this.fuori(g, o, p); return } if (e.fase === 'scende' && !o.detto) { o.detto = true; this.parla(g, i, o.fa) } if (q && g.parte !== null && e.fase === 'siede' && (o.urla = (o.urla ?? 1) - dt) < 0) { o.urla = 7; this.parla(g, i, 'resta') }
@@ -324,6 +327,11 @@ export class GuidaAuto {
     if (suaAuto?.ripresa && !suaAuto.autista && (o.capo || suaAuto.ripresa.chiama) && !o.perde && this.G.q !== suaAuto) { // risale, ognuno al suo posto
       if (o.risale === undefined && o.capo && !suaAuto.ripresa.chiama && suaAuto.ripresa.t > 0.4) { suaAuto.ripresa.chiama = true; if (g.chi.length > 1) this.parla(g, 0, 'sali') } if (!o.capo && !o.torna) { o.torna = true; this.parla(g, g.chi.indexOf(o), 'torna') }
       const m2 = Riparte.sale(this, g, o, p); if (m2) { if (suaAuto.ripresa.t > 20 && o.capo) { suaAuto.ripresa = null; o.perde = true; return } vai(m2.x, m2.z, m2.l > 2 ? 2.9 : m2.l > 0.8 ? 1.5 : 0.9); if (m2.l > 2) AZIONI.corre(c, p.t, m); else AZIONI.cammina(c, p.t, m) } return
+    }
+    if (fa === 'sgrida' && g.C.sgrida) { // è sceso a protestare: ti viene davanti, te le dice tutte e torna in macchina
+      const s = g.C.sgrida; if (s.torna) { const v = Riparte.sale(this, g, o, p); if (v) { vai(v.x, v.z, v.l > 0.8 ? 1.5 : 0.9); AZIONI.cammina(c, p.t, m) } return }
+      if (l > 2.1 && o.t < 9 && !s.n) { vai(dx / l, dz / l, 1.6); AZIONI.cammina(c, p.t, m); T[B.broncio] = 0.6; return } if (!s.n) { s.n = 1; s.da = o.t; this.dici(g, 0, s.testi[0]) } else if (s.n < 3 && o.t - s.da > 3.6 * s.n) { this.dici(g, 0, s.testi[s.n]); s.n++ } else if (o.t - s.da > 10.6) s.fine = true
+      fermo(); verso(Math.atan2(dx, dz), 5); AZIONI.sta(c, p.t, m); c.guarda(e.x, e.y + 1.5, e.z, 0.9); const b = Math.sin(p.t * 6), a = Math.sin(p.t * 1.1 + o.seme); if (a > 0) { c.mano(0, 0.34, 1.12 + 0.07 * b, 0.34); c.palmo(0, 0.3, 0.3, 0.9, 0, 1, 0.2); c.dita(0, 0.1); c.mano(1, -0.34, 1.12 + 0.07 * b, 0.34); c.palmo(1, -0.3, 0.3, 0.9, 0, 1, 0.2); c.dita(1, 0.1) } else { c.mano(1, -0.42, 1.22 + 0.05 * b, 0.40); c.palmo(1, -0.4, 0.2, 0.9, 0, 0, 1); c.dita(1, 0.8, 0.3) } T[B.bocca] = 0.25 + 0.25 * Math.sin(p.t * 9); T[B.broncio] = 0.7; return
     }
     if (fa === 'riprende') { // rincorre la sua auto; se la raggiunge ferma batte sul vetro e tira la portiera, finché non riparti
       const q = g.auto, f = q?.f; o.rincorre = (o.rincorre ?? 0) + dt; if (!f || q.perso || o.perde || o.rincorre > 45) fa = 'telefona'; else {
