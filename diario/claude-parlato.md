@@ -136,10 +136,14 @@ Muove solo il viso: spalle, busto e mani restano a chi chiama (`umori.js` di pro
 
 **Denti col sole in faccia.** Lo smalto degli attori si bruciava (bianco): ora la luce in bocca ha un tetto.
 
-## Facce della gente rifatte (29/12, NON ancora su main)
+## Facce della gente rifatte (29/12)
 Fabio ha visto le prime (su main con `b4cd298e`): i sorrisi fanno paura. Causa: si muovevano solo gli angoli della bocca. Ora, nel ramo `claude/spigolo-facce-gente`:
 - `src/muscoli-viso.js`: zigomi, guance, palpebre di sotto, labbra, fronte; una tabella sola per shader e prove. La forma di `faccia()` non cambia.
 - bambini con occhi più grandi, naso corto e mento piccolo (`deforma` in `persone-corpo.js`).
 - bocca di Codex (già su main): angoli in ombra, lingua più stretta e scura (`bocca-parla.js`).
 - `prove/visi-disegno.mjs`: disegna i visi senza browser. `prove/facce-gente.mjs` passa.
-**Visto solo nel disegno di prova, non nello studio né in partita: lo shader nuovo non è mai stato compilato.** Prossimo passo: foto del giro Mac 52520467135 (`gente-1m`, `gente-3m`, `bocche-20`); se vanno, `su-main.mjs`. Limite noto: angolo della bocca dei bambini un po' a uncino. Da controllare: `prove/gesti-vivi.mjs` e `prove/persone.mjs` non passano su questo ramo; la prima non passava già prima, la seconda non è stata confrontata con main.
+**Visto nello studio del Mac (giro 52520467135), non in partita:** stima, diffidenza e paura sono naturali a 1 metro. L'allegria aveva la bocca come un buco scuro: ora mandibola quasi chiusa (0,14), denti di sopra in vista e più chiari.
+- Bocca di Codex a 20 e 50 cm: Greta, Toni, Milo e Sepp bene. Bomba: la lingua non tocca più l'angolo delle labbra, resta grande nei suoni aperti.
+- `identita-voci` e `voci-fuori` fallivano su main perché chiedevano una bocca esattamente lineare: ora segue la cadenza della voce, con uno scarto massimo dello 0,5% della frase. Corretta la prova, non il codice.
+- `persone.mjs` vuole il gioco servito in locale: senza, non parte. `gesti-vivi.mjs` non passa per la velocità delle mani prima degli accenti: falliva già prima, è della chat dei gesti.
+- Limite noto: angolo della bocca dei bambini un po' a uncino da vicino.
