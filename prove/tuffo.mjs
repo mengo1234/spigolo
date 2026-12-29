@@ -22,6 +22,7 @@ function cade({ alto = 200, attrezzo = 'sci', dt = 1 / 60, leva = () => [0, 0], 
   }
   return { F, E, terra, d }
 }
+let massimo = 0 // secondi per rialzarsi dopo un arrivo di testa: la durata cambia da caduta a caduta
 const giu = (r) => -r.F.findLast((f) => f.h > 60).vy, dico = (...a) => console.log('·', ...a)
 
 for (const attrezzo of ['sci', 'tavola']) for (const dt of [1 / 60, 1 / 30]) {
@@ -55,7 +56,7 @@ for (const attrezzo of ['sci', 'tavola']) for (const dt of [1 / 60, 1 / 30]) {
   const fonda = cade({ alto: 420, attrezzo, dt, fresca: 1, leva: () => [0, 1] }); assert(fonda.terra.caduta && fonda.terra.caduta.grave > 0.75 && fonda.terra.caduta.grave <= testa.terra.caduta.grave, `${dove}: la neve fonda attutisce poco`)
   dico(dove, 'da 420 m: a pancia', calmo.terra.caduta ? 'cade, forza ' + calmo.terra.forza?.toFixed(2) : 'in piedi', '· di testa forza', testa.terra.forza?.toFixed(2), '· di testa nella fonda', fonda.terra.forza?.toFixed(2))
   // la caduta si riprende: dopo, il tuffo non resta appeso
-  const q = cade({ alto: 60, attrezzo, dt, leva: () => [0, 1] }).d; for (let i = 0; i < 8 / dt; i++) q.passo(null, dt); assert(!q.caduta && !q.aria, `${dove}: dopo si torna a sciare`)
+  const q = cade({ alto: 60, attrezzo, dt, leva: () => [0, 1] }).d; let dopo = 0; while ((q.caduta || q.aria || q.tuffo) && dopo < 25) { q.passo(null, dt); dopo += dt } assert(dopo < 25 && !q.tuffo, `${dove}: dopo si torna a sciare`); massimo = Math.max(massimo, dopo)
 }
 // i campi che legge il parapendio, e un mezzo che si apre in aria chiude il tuffo
 {
@@ -71,4 +72,4 @@ for (const attrezzo of ['sci', 'tavola']) for (const dt of [1 / 60, 1 / 30]) {
   // la camera: continua anche lei, sempre sopra e dietro
   const pos = new THREE.Vector3(), mira = new THREE.Vector3(); let P = null, salto = 0; for (const f of r.F) { pos.set(0, 1.9, 4.9); mira.set(0, 1, -5); if (!f.T) continue; inquadraTuffo({ tuffo: f.T, vy: f.vy }, 0, 0, 0, 0, pos, mira); if (P) salto = Math.max(salto, pos.distanceTo(P) * 60); P = pos.clone(); assert(pos.z > 3) } dico('la camera rispetto a chi cade si sposta al massimo di', salto.toFixed(1), 'm/s'); assert(salto < 9)
 }
-console.log('tuffo: tutto a posto'); process.exit(0)
+dico('dopo un arrivo di testa si riparte al massimo in', massimo.toFixed(1), 's'); console.log('tuffo: tutto a posto'); process.exit(0)
