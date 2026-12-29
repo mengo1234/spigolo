@@ -36,3 +36,9 @@ Le missioni usano ancora `Slavina` come prima: impostano `f` e `v` e chiamano `a
 - `prove/valanga.mjs`: sei modi di scendere a 30, 60 e 120 passi al secondo, stessi esiti; 48 ricerche su 48 riuscite.
 - `prove/valanga-via.mjs`: cinque discese intere col filo vero dei percorsi. Mai «lasciato», mai rimesso in pista, una caduta al massimo.
 - Costo della logica e della forma del fronte, in Node su questo PC: 1,2–1,4 ms a metà classifica, contro 1,2–1,6 di prima. Il costo sulla scheda video si misura nel gioco.
+
+## Crepe rifatte
+
+Da vicino, nello studio nuovo (`prove/crepe-studio.html` e `.mjs`), le crepe erano nastri azzurri dipinti e metà cambiava tinta. Ora sono spaccature: labbro chiaro, parete in ombra, fondo scuro, orlo basso rotto, e i bordi sfumano nella neve. Mentre si aprono chiedono al massimo 110 altezze del terreno a fotogramma, contro le circa 270 di prima: si calcola solo la punta che avanza.
+
+Conflitto noto con `claude/spigolo-unito` in `src/percorsi-segreti.js`: si tengono entrambe le parti.
