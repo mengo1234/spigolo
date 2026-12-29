@@ -31,6 +31,7 @@ export function unaCopia(r, ogni = 1000) {
   }
   gl.bufferData = (dove, dati, uso, ...altro) => {
     const s = dati && typeof dati === 'object' ? finti.get(dati) : null
+    if (s && gl.isContextLost()) { ultima = SALITA; return } // scheda persa: non c'è né da dove copiare né dove
     if (s) { const b = gl.getParameter(gl.ARRAY_BUFFER_BINDING), era = gl.getParameter(gl.COPY_READ_BUFFER_BINDING), n = s.n * s.Tipo.BYTES_PER_ELEMENT, a = s.di.deref(); carica(dove, n, uso); gl.bindBuffer(gl.COPY_READ_BUFFER, s.buffer); gl.copyBufferSubData(gl.COPY_READ_BUFFER, dove, 0, 0, n); gl.bindBuffer(gl.COPY_READ_BUFFER, era === s.buffer ? null : era); finite.unregister(s); butta(s.buffer); s.buffer = b; s.orfano = false; tolte.set(b, { a: new WeakRef(a), s }); COPIA.risalite++; ultima = SALITA; return }
     carica(dove, dati, uso, ...altro); ultima = dove === gl.ARRAY_BUFFER && ArrayBuffer.isView(dati) ? { dati, buffer: gl.getParameter(gl.ARRAY_BUFFER_BINDING) } : null }
   gl.deleteBuffer = (b) => { // una forma buttata può servire ancora: due forme si dividono gli stessi vertici, o torna in scena dopo. I vertici passano in un posto loro, senza aspettare la scheda
@@ -43,13 +44,13 @@ export function unaCopia(r, ogni = 1000) {
   }
   const da = BufferGeometry.prototype.setAttribute; BufferGeometry.prototype.setAttribute = function (nome, a) { if (a && (nome === 'position' || nome === 'strato' || nome === 'gobba')) posizioni.add(a.data ?? a); return da.call(this, nome, a) }
   const salita = function () { // la chiama three.js appena mandati i vertici; se non sono passati di qui è un altro disegnatore
-    const u = ultima; ultima = null; if (u === SALITA) return; const v = this.array; if (COPIA.spento || u?.dati !== v || posizioni.has(this) || this.usage !== StaticDrawUsage || this.isInstancedBufferAttribute || v.byteLength < COPIA.minimo || v.byteLength !== v.buffer.byteLength) return
+    const u = ultima; ultima = null; if (u === SALITA || u && !u.buffer) return; /* a scheda persa three.js crede di mandare i vertici, ma il posto non c'è */ const v = this.array; if (COPIA.spento || u?.dati !== v || posizioni.has(this) || this.usage !== StaticDrawUsage || this.isInstancedBufferAttribute || v.byteLength < COPIA.minimo || v.byteLength !== v.buffer.byteLength) return
     fila.push({ a: new WeakRef(this), buffer: u.buffer, versione: this.version, t: performance.now() })
   }
   BufferAttribute.prototype.onUploadCallback = InterleavedBuffer.prototype.onUploadCallback = salita
   // chi è stato buttato lo si segna da soli: chiederlo alla scheda (isBuffer) ferma il gioco finché lei non risponde, e alla festa costava 6 ms per fotogramma
-  const passo = () => { const ora = performance.now(); for (let n = 0; n < 200 && fila.length && ora - fila[0].t >= COPIA.aspetta; n++) { const f = fila.shift(), a = f.a.deref(); if (a && !COPIA.spento && a.version === f.versione && !morti.has(f.buffer) && !tolte.has(f.buffer) && !posizioni.has(a)) togli(a, f.buffer) } }
-  r.domElement.addEventListener?.('webglcontextrestored', () => { if (COPIA.tolte) location.reload() }) // persa la scheda, i vertici non ci sono più: si riapre
+  const passo = () => { if (gl.isContextLost()) { fila.length = 0; return } /* quello che c'era sulla scheda non c'è più: le copie rimaste si tengono */ const ora = performance.now(); for (let n = 0; n < 200 && fila.length && ora - fila[0].t >= COPIA.aspetta; n++) { const f = fila.shift(), a = f.a.deref(); if (a && !COPIA.spento && a.version === f.versione && !morti.has(f.buffer) && !tolte.has(f.buffer) && !posizioni.has(a)) togli(a, f.buffer) } }
+  // persa la scheda, i vertici tolti non ci sono più: si riapre il gioco (src/scheda-persa.js)
   if (r.render) { const vero = r.render; r.render = function (...q) { disegna++; try { return vero.apply(this, q) } finally { disegna-- } } }
   const giro = setInterval(passo, ogni); return { passo, ferma: () => clearInterval(giro) }
 }
