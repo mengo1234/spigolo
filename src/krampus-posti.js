@@ -44,6 +44,8 @@ export const POSTI = {
   partenza: { x: 212, z: 1311, giro: PI, via: [[212, 1311], [207.5, 1290], [206, 1266], [211, 1233]] },
   /** Da dove si torna: si lascia la pista qui e si scende nella conca. Al ritorno ci si ferma ad `arrivo`. */
   entrata: { x: 330, z: 1262, giro: -0.93, via: [[330, 1262], [314, 1274], [303, 1292], [286, 1305], [262, 1312], [240, 1314], [224, 1314]] },
+  /** L'imbocco nord, quello nascosto: si stacca dalla pista e passa la palizzata sette metri dopo il primo punto. Da qui si esce anche. */
+  imbocco: { x: 208, z: 1258, giro: 0, via: [[209.5, 1246], [206, 1266], [207.5, 1290]] },
   arrivo: { x: 224, z: 1314, giro: -PI / 2 },
 }
 
