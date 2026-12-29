@@ -22,4 +22,4 @@ Ramo `claude/spigolo-palle-neve`. Chiesto da Fabio: presa mentre si scia fa cade
 ## 29 dicembre 2026, sera: in partita
 - Visto in partita sui Mac (giro 52604287943, ramo 7bbba061): chi viene preso in corsa va giù in avanti, si sporca e si rialza; chi gioca cade e in meno di tre secondi è di nuovo in piedi; da fermi non si cade.
 - **Difetto trovato lì:** per circa 100 ms dopo il colpo uno sciatore restava casco, zaino e sci senza corpo. Quando uno è colpito si cuce la maglia fine e arrivano stoffe più grandi: finché la scheda non le ha prese la guardia salta il disegno. `subito()` in `src/corpi-pista.js` ora lo chiede a ogni quadro: maglia fine, se no media, se no figura leggera. Da rivedere in partita.
-- **Aperto:** `prove/giochi.mjs`, palla di neve 0 su 8 dopo l'unione con main delle 20:22 (prima 8 su 8), con la distanza che non è un numero. La prova adesso scrive le posizioni.
+- `prove/giochi.mjs`, palla di neve: 0 su 8 sul Mac (7bbba061, con una distanza che non è un numero), poi 8 su 8 sul PC (df1349e8, dopo l'unione con main). Causa non trovata: si guarda il giro Mac 52620960339, e la prova adesso scrive le posizioni.
