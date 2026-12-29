@@ -1,8 +1,8 @@
 # Tute, attrezzi, divise e vestiti (ramo `claude/spigolo-tute-attrezzi`)
 
-**PRONTO PER MAIN, terzo ingresso: `8cbc9d2a`** (il commit dopo cambia solo questo diario). Bastoncini, scia sulla neve e piccoli difetti; contiene anche i primi due ingressi. La spinta su main la fa la regia.
-- `PROVA=1 su-main` verde: unione con main 3b429621, costruzione, bastoni-corpo, bastoni-corpo-tu, nevicata, scie-lamina, gesti-pista, cambio-presa, appoggi-pista, bastoni, presa-bastoni, figure-giunture, gambe-pista, protetti-urti.
-- Giro Node dopo l'unione e prima dell'ultimo ritocco agli sbuffi: 618 prove, 157 rosse (erano 164). Sei erano verdi nel giro di prima: cinque (mondo-deriva-puntali, mondo-ik-puntali, mondo-profilo-leggero, mondo-rilascio-puntali, mondo-sostegno-puntali) sono rosse uguali su main senza questo lavoro; sussulto da sola è verde.
+**PRONTO PER MAIN, terzo ingresso: `2f8a9dde`** (sostituisce `8cbc9d2a`) (il commit dopo cambia solo questo diario). Bastoncini, scia sulla neve e piccoli difetti; contiene anche i primi due ingressi. La spinta su main la fa la regia.
+- `PROVA=1 su-main` verde: unione con main 7758e7c2, costruzione, bastoni-corpo, bastoni-corpo-tu, gesti-pista, cambio-presa, appoggi-pista, bastoni, figure-giunture, gambe-pista, strati-gambe, tagli-vestiti, gamba-viva, rifiniture-pista, giacche-pista, orlo-atleta, protetti-urti. Nel giro di `8cbc9d2a` anche nevicata, scie-lamina e presa-bastoni: neve e presa di chi gioca da allora non sono cambiate qui.
+- Giro Node completo prima degli ultimi ritocchi (sbuffi, saluto, calzoni da seduti): 618 prove, 157 rosse (erano 164). Sei erano verdi nel giro di prima: cinque (mondo-deriva-puntali, mondo-ik-puntali, mondo-profilo-leggero, mondo-rilascio-puntali, mondo-sostegno-puntali) sono rosse uguali su main senza questo lavoro; sussulto da sola è verde.
 - Foto rifatte nel gioco vero dopo l'unione, in pista e in fuoripista.
 
 ## Bastoncini e scia (terzo ingresso)
@@ -12,8 +12,8 @@ Chiesto da Fabio: piccoli difetti, bastoncini mai dentro il corpo, scia per terr
 3. **Il puntale non striscia più**: in piega gli esperti lo tenevano 1,5 cm sotto la neve e scorreva fino a 3 metri (`prove/misura-bastoni-npc.mjs`, livello 2). Adesso, fuori dalla battuta, resta 4 cm sopra: zero. Al livello 1 resta un caso di 3,6 cm a 120 Hz, c'era già.
 4. **Scia di chi gioca** (`src/solchi.js`, `src/aperto.js`, `src/tracce.js`, `src/spruzzi.js`): via l'orlo ritagliato; neve smossa a grumi, pareti che franano, cresta fra i due sci, coda che si spegne nella neve, raccordo con le buche, raschiate della frenata con l'orlo rotto. I granelli dello spruzzo hanno 16 disegni, non uno ripetuto; lo sbuffo si scioglie seguendo la pendenza, prima il pendio lo tagliava in basso con una riga dritta (da vicino può restarne una traccia).
 5. **Bambino**: via il pezzetto di giacca fra le gambe visto da dietro a 15 m.
-- **Costo della scia**: da 0,030 a 0,115 ms a fotogramma sul processore di questa macchina; il canale passa da 15 960 a 26 400 triangoli, in una scena di circa 3,7 milioni. **Sul PC di Fabio non è misurato.**
 6. **Seduti con le cosce al petto** (`src/accosciato.js`, foglio `tute-orlo-seduti.jpg`): il dietro dei calzoni entra sotto la giacca invece di sporgere come una coppa vuota, via le schegge ai fianchi e la piega viva all'interno coscia. Solo nel vertice, zero triangoli.
+- **Costo della scia**: da 0,030 a 0,115 ms a fotogramma sul processore di questa macchina; il canale passa da 15 960 a 26 400 triangoli, in una scena di circa 3,7 milioni. **Sul PC di Fabio non è misurato.**
 - **Restano**: i trattini neri sulla cintura dello zaino, visti due volte in curva, non li ho più ritrovati: causa ignota. Bastoncini contro i propri sci: 18 contatti su circa 31 500 pose.
 
 **Secondo ingresso, già consegnato: `acac03e8`** (il commit dopo cambia solo questo diario). Gambe e pantaloni; contiene anche il primo ingresso `9b5dde9d`. La spinta su main la fa la regia.
