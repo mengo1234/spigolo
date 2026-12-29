@@ -1,3 +1,4 @@
+import { FAMIGLIA } from './abiti-npc-famiglia.js'
 import { PERSONALE } from './abiti-npc-personale.js'
 import { deposita } from './manto-gente.js'
 import { U0, V0, LARGO, FONDO } from './cappuccio-stoffa.js'
@@ -63,6 +64,7 @@ ${PERSONALE}
       // originale, così la cerniera e gli inserti seguono la stessa curva.
       vec3 bacino = osso(0,int(chi.y+.5),p);
       t = mix(t,bacino,bordo * (.29 + .31 * piega + .32 * fronte));
+${FAMIGLIA}
       w *= .40; giro *= .52; onda = .58; dentro = .002;
     }
   }
