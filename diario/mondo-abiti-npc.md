@@ -1,0 +1,27 @@
+# Abiti NPC · Ampere
+
+Ramo codex/mondo-abiti-npc nella copia C:/Progetti/Spigolo/.claude/worktrees/codex-mondo-abiti-npc. Main dcc095d2, poi a4143035 per i modelli, senza rami Mac. Assegnazione nel cantiere del coordinatore. Solo editing e Node seriale. Nessun voto locale.
+
+## 1 · Giacca e piumino vicini
+
+Riferimento recuperabile a4143035. Giro 52406851604, dopo-turchese-corpo-12-diritta-2m, profilo-45 e moto-135. Vita stretta, bordo a mensola e punte sotto il bordo. In src/sartoria.js e src/abiti-npc-giacca.js il pannello posteriore scavalca la vita, si ripiega al fianco e lascia la coda più lunga. Meno trazione dalle cosce dietro, invariata davanti alle tasche. Nessun intervento su pantaloni, molle, palette o shader. Stessi indici di partenza e quantità di vertici (11907 e 14975), una passata a fettine alla preparazione.
+
+Node 24, node prove/mondo-abiti-npc.mjs --pezze. Forma sciatrice seme 304 della 43, posa di figurante-pista con le stesse proporzioni, velocità 9, carico .55, curve 0 / −.7 / +.7. Matrici del gioco e parte del GLSL orla riprodotta su CPU. Massimo incremento di lunghezza degli spigoli campionati sul dorso basso in mm.
+
+| Capo | Prima | Dopo |
+| --- | --- | --- |
+| Giacca | 10,54 / 10,43 / 8,96 | 5,84 / 6,47 / 6,08 |
+| Piumino | 7,68 / 7,62 / 6,50 | 6,15 / 6,61 / 5,54 |
+
+Apertura fra duplicati campionati 0,00 mm. Semilarghezza misurata nella fascia posteriore della vita da 153,80 a 160,02 e da 162,95 a 178,89 mm. Campioni selezionati per posizione, non necessariamente identici. Scartata alzata uguale per entrambi, sul piumino in curva positiva il picco saliva a 6,89 mm. Pezze ricalcolate in memoria identiche alla rigenerazione su a4143035. Nel binario distribuito le posizioni coincidono ma ci sono già differenze negli indici ossei e nei pesi, verificare paraspruzzi e polsi in moto prima di valutare una rigenerazione coordinata.
+
+### Ripresa Mac
+
+Confrontare con a4143035 a camera e rollio bloccati, copione prove/mondo-turchese.mjs aggiornato dal coordinatore. Taglia 2, vestito 217, fotogrammi 0, 45, 135 e sequenza completa di 181 quadri. Dietro, profilo e tre quarti, 0,85/2/4/8/20 m, ore 12 e 16, Ultra nativo. Aggiungere dettaglio a 20 cm, controluce e passaggio di livello. Controllare punte, stabilità del bordo rispetto alle cosce, eventuale vuoto dietro, tasche, cintura delle divise e zaino. Node non verifica compenetrazioni finali, snoda, vento, inerzia, visibilità né costo GPU. Se persistono punte confrontare posizione prima e dopo orla e scarto di profondità che protegge i calzoni in persone-corpo.js. Proposta da concordare solo se confermata la causa, sfumare la spinta laterale di orla sotto il fianco mantenendo la risalita davanti.
+
+## Censimento operativo
+
+- Pista, sci e tavola, adulti e bambini. corpi-pista e persone-guardaroba per guscio e trapunta, dorso-sagome e maniche-sagome per le figure leggere. Verificare anche maestro, gruppi scuola, fermata, spinta, caduta e rialzo. Nessun bambino come bersaglio.
+- Rifugi e abitanti. Guardaroba con maglione, dirndl, cuoio, quadri, lana, servizio, DJ, anziani, clienti, abiti da festa e costumi. Controllare strati, grembiuli, colletti e polsini su seduta, rotazione e presa. Conservare C:/Users/Fabio/Documents/Codex/2026-12-28/new-chat/work/52410185403/immagini/dopo-gioco-panca-giorno-120.jpg. Parti assenti sullo sfondo ancora da attribuire, attendere verifica copione e ossa del coordinatore.
+- Divise di carabinieri, militari e soccorso. Preservare tinte e funzioni, provare dotazione, zip, cuciture, tasche e cinturone con la giacca deformata. Accessori da controllare anche con cappuccio e spallacci.
+- Gambe e ghette a Mencius e coordinatore. Confrontare anche, ginocchia, sedute e scarponi fra livelli, senza cambiare i loro moduli. Per materiali e inerzia confrontare riflessi di nylon, lana, imbottiti e pelle, neve e pieghe dopo accelerazione e caduta. Concordare estensioni oltre i file assegnati. Nessun asset esterno o installazione.

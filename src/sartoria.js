@@ -1,3 +1,4 @@
+import { tagliaGiacca, presaOrlo } from './abiti-npc-giacca.js'
 // La sartoria: prende un capo liscio e, solo per chi è vicino, lo infittisce, ci scolpisce le pieghe, dà spessore ai bordi e ci cuce zip, cursori e linguette.
 // Tutto sta nelle misure a riposo del corpo: le ossa e la corporatura arrivano dopo, come per gli altri pezzi.
 const PASSO = 22, S = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }, G = (x, c, l) => { const q = (x - c) / l; return Math.exp(-q * q) }
@@ -272,6 +273,12 @@ export function* cuciCapo(B, z, nome, scala, aggiunte) {
   const cav = new Float32Array(V.length)
   if (c.f) {
     const verso = Math.sign(somma(facce).reduce((s, f, g) => s, 0) || 1); { let k = 0; for (const q of V) { if (k++ % 300 === 0) yield; q.p = più(q.p, q.n, q.h ?? c.f(q.p)) } }
+    if (nome === 'giacca' || nome === 'piumino') {
+      for (let i = 0; i < V.length; i++) {
+        if (i % 500 === 0) yield
+        tagliaGiacca(V[i].p, nome === 'piumino')
+      }
+    }
     if (nome === 'calzoni') {
       for (let i = 0; i < V.length; i++) {
         if (i % 500 === 0) yield
@@ -292,7 +299,9 @@ export function* cuciCapo(B, z, nome, scala, aggiunte) {
     const ossa = new Uint8Array(8), pesi = new Float64Array(8)
     for (let i = 0; i < V.length; i++) {
       if (i % 500 === 0) yield
-      raccorda(V[i], ossa, pesi, pendenza, presaCosce)
+      const p = V[i].p
+      const orlo = p[1] < .96 && (nome === 'giacca' || nome === 'piumino')
+      raccorda(V[i], ossa, pesi, pendenza, orlo ? presaOrlo(p, presaCosce, nome === 'piumino') : presaCosce)
     }
   }
   yield; const X = [], agg = (q, p, nn, extra) => { V.push({ ...q, p, n: nn, ...extra }); return V.length - 1 }
