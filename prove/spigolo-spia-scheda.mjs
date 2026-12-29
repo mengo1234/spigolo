@@ -1,0 +1,13 @@
+// Dentro la pagina: chi chiede memoria alla scheda, quanto le si manda, e che cosa succede quando si stacca. Va messa dopo orologio.js e libro-memoria.js. Scrive righe «SPIA …» nella console.
+export const SPIA = () => {
+  const P = WebGL2RenderingContext.prototype, vera = () => Math.round(performance.now.vero?.() ?? performance.now()), n = { MBmandati: 0, disegni: 0, programmi: 0, nonValidi: 0 }; let gl = null, persa = 0, ultima = 0
+  const M = (b) => Math.round(b / 1048576), di = (...q) => console.log('SPIA', vera(), ...q)
+  const conta = (nome, f) => { const v = P[nome]; P[nome] = function (...a) { gl ??= this; f(a, this); return v.apply(this, a) } }, peso = (x) => (typeof x === 'number' ? 0 : x?.byteLength ?? (x?.width ? x.width * x.height * 4 : 0))
+  conta('bufferData', (a) => { n.MBmandati += peso(a[1]) / 1048576 }); conta('bufferSubData', (a) => { n.MBmandati += (a[4] ? a[4] * (a[2].BYTES_PER_ELEMENT ?? 1) : peso(a[2])) / 1048576 }); for (const k of ['texSubImage2D', 'texImage2D', 'texSubImage3D', 'compressedTexSubImage2D', 'compressedTexSubImage3D']) conta(k, (a) => { n.MBmandati += peso(a.findLast((x) => x && typeof x === 'object')) / 1048576 })
+  for (const k of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced']) conta(k, () => { n.disegni++ }); conta('linkProgram', () => { n.programmi++ })
+  const v = P.getProgramParameter; P.getProgramParameter = function (p, q) { const r = v.call(this, p, q); if (q === 0x8B82 && !r && n.nonValidi++ < 12) di('PROGRAMMA NON VALIDO', 'persa', this.isContextLost(), 'errore', this.getError(), 'testo', JSON.stringify(String(this.getProgramInfoLog(p)).slice(0, 300))); return r }
+  const campione = window.__campione = (che) => { if (!gl) return null; const L = window.__libro, c = L?.conto(), f = L?.contoFogli(), i = window.__s?.scena?.r?.info; return { che, ms: vera(), persa: gl.isContextLost(), MB: c?.totale, generi: c?.generi, fogli2D: f?.totale, js: M(performance.memory?.usedJSHeapSize ?? 0), mandati: Math.round(n.MBmandati), disegni: n.disegni, programmi: n.programmi, forme: i?.memory.geometries, immagini: i?.memory.textures } }
+  window.__primi = (k = 45) => window.__libro?.conto().righe.slice(0, k)
+  const corri = window.corri; window.corri = (s, ogni) => corri(s, (d, t, i) => { const o = vera(); if (o - ultima > 2500) { ultima = o; di('mentre corre', t.toFixed(0) + '/' + s + ' s', JSON.stringify(campione(''))) } return ogni?.(d, t, i) })
+  addEventListener('webglcontextlost', (e) => { persa++; di('SCHEDA PERSA', persa, JSON.stringify(e.statusMessage), JSON.stringify(campione('persa'))) }, true); addEventListener('webglcontextrestored', () => di('SCHEDA TORNATA'), true)
+}
