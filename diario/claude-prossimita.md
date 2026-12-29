@@ -157,10 +157,10 @@ Panca, bastoncini, posto negato, sorso e allegria: **visti nello studio** (giri 
 **Giro in partita** (Mac 52580516881, Saxnerhütte, ultra, scheda grafica mai caduta):
 - Visti: posto negato con la mano, uno che si alza ed entra dalla porta, scusa (0,95 → 0,65), da bere pagato (0,65 → 0,30), chi ti tradisce indicandoti. La pattuglia riceve la tua posizione, ma nei secondi ripresi non si è avvicinata.
 - **Sorso: NO.** Fra te e chi offriva c'era una panca: camminavi sul posto contro il legno e il bicchiere non arrivava. Corretto: te lo offre, e il tasto compare, solo se c'è strada fino a un braccio da lei; chi si scusa o paga da dietro una panca resta lì e si gira.
-- **Caschi sui tavoli: zero.** Si mettevano quando il gruppo nasceva e nessuno era ancora seduto. Corretto: si aspetta che siano seduti.
-- **«Sei ore dopo non te ne vuole più»: NO**, causa non accertata. Nella foto la persona alza il bicchiere: la prova contava come rancore ogni reazione diversa dal sorriso. Ora accetta anche brindisi, posto e offerta, e scrive che cosa ha fatto davvero; da rifare in partita.
+- **Caschi sui tavoli: zero**, anche dopo aver aspettato che siano seduti (secondo giro). Causa non ancora trovata: in partita chi nega il posto lo fa con la mano.
+- **«Sei ore dopo non te ne vuole più»:** sbagliava la prova. Una rissa si dimezza in 25 ore di gioco: dopo sei ore il rancore va da 0,30 a 0,25, come deve. Ora la prova aspetta tre giorni.
 - **Maestro:** la classe era già raccolta prima del tuo arrivo e la distanza minima è stata 27 m: non dimostra che raduni per te.
 - **Gara:** un bambino c'era (7 · Kalcher Alm), ma le foto finiscono a 16 m, a 12,4 m/s: la frenata comincia, la fine non è ripresa.
 - Costo: 4,1 → 4,4 ms a metà classifica, 10,4 → 13,3 nel 5% peggiore.
 
-Le due correzioni (sorso e caschi) sono provate in Node (`favori.mjs`), non ancora viste in partita.
+**Secondo giro** (Mac 52591945987): il sorso ora funziona, **visto in partita**: preso di mano, bevuto, restituito, scalda. Chi non ha strada fino a te tiene il posto invece di offrire. Provato anche in Node (`favori.mjs`).
