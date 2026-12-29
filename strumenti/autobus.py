@@ -59,7 +59,7 @@ def dietro(a,b,c,d,r=.07): return prismaz(rett(a,b,c,d),-4.7,-3.6,r)
 PEZZI={}
 class Parte:
     def __init__(s,nome,origine=(0,0,0)): s.P={}; s.o=origine; PEZZI[nome]=s
-    def metti(s,mat,o,spigolo=.6,fitta=0,pelle=False,interno=None,copie=((0,0,0),),specchio=False,orienta=True,verso=None):
+    def metti(s,mat,o,spigolo=.6,fitta=0,pelle=False,interno=None,copie=((0,0,0),),specchio=False,orienta=True,verso=None,rovescia=False):
         """pelle: le normali le dà la forma, non i triangoli del taglio. interno: il materiale delle facce che guardano dentro."""
         bpy.context.view_layer.update(); me=bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get())); bm=bmesh.new(); bm.from_mesh(me); bm.transform(o.matrix_world); bmesh.ops.remove_doubles(bm,verts=bm.verts,dist=.00004); bmesh.ops.triangulate(bm,faces=bm.faces)
         for _ in range(9):
@@ -71,6 +71,7 @@ class Parte:
             bm.normal_update(); w=B(*verso)
             for f in bm.faces:
                 if (f.calc_center_median()-w).dot(f.normal)<0 and abs(f.normal.x)<.8 or abs(f.normal.x)>=.8 and f.normal.x*(f.calc_center_median().x)>0: f.normal_flip()
+        if rovescia: bmesh.ops.reverse_faces(bm,faces=bm.faces)
         bm.normal_update(); bmesh.ops.split_edges(bm,edges=[e for e in bm.edges if len(e.link_faces)==2 and e.calc_face_angle(0)>spigolo]); bm.normal_update(); bm.verts.index_update()
         N0=[Vector() for _ in bm.verts]
         for f in bm.faces:
@@ -88,7 +89,7 @@ class Parte:
             m=mat
             if interno:
                 c=f.calc_center_median(); n=f.normal
-                if c.z>.34 and c.z<2.9 and (Vector((n.x,n.z,-n.y)).dot(normale(c.x,c.z,-c.y))<-.3): m=interno
+                if c.z>.34 and c.z<2.9 and (c.z>2.5 and n.z<-.3 or Vector((n.x,n.z,-n.y)).dot(normale(c.x,c.z,-c.y))<-.3): m=interno
             gruppi.setdefault(m,[]).append(f)
         for m,FF in gruppi.items():
             V,N,I=s.P.setdefault(m,([],[],[]))
@@ -144,7 +145,7 @@ for s in (1,-1):
     for y,z in ASSI:
         P=[(z+math.cos(a)*(R+.112),y+math.sin(a)*(R+.112)) for a in np.linspace(-.30,math.pi+.30,46)]; C.metti('plastica',lungo([(s*(fianco(q,h)+.002),h,q,.030,.016,.7) for q,h in P if h>.29],70,12))
         # il parafango dentro: un guscio nero, e la parete verso il telaio
-        V=[(x,y+math.sin(a)*(R+.104),z+math.cos(a)*(R+.104)) for x in (s*.70,s*1.155) for a in np.linspace(-.38,math.pi+.38,40)]; o=nuovo(V,[(i,i+1,41+i,40+i) for i in range(39)]); C.metti('buio',o,spigolo=1.5); C.metti('buio',cilindro((s*.69,y,z),(s*.70,y,z),R+.104,40,0))
+        V=[(x,y+math.sin(a)*(R+.104),z+math.cos(a)*(R+.104)) for x in (s*.70,s*1.155) for a in np.linspace(-.38,math.pi+.38,40)]; o=nuovo(V,[(i,i+1,41+i,40+i) for i in range(39)]); C.metti('plastica',o,spigolo=1.5,orienta=False,verso=(0,y,z),rovescia=True); C.metti('buio',cilindro((s*.69,y,z),(s*.70,y,z),R+.104,40,0))
         a0=math.asin((.62-y)/(R+.125)); g=[(y+math.sin(a)*(R+.125),z+math.cos(a)*(R+.125)) for a in np.linspace(a0,math.pi-a0,44)]; o=nuovo([(x,h,q) for x in (s*.655,s*.675,s*1.15) for h,q in ([(h+(-.02 if x==s*.655 else 0),q) for h,q in g])],[(i+k*44,i+1+k*44,45+i+k*44,44+i+k*44) for k in (0,1) for i in range(43)]+[tuple(range(44))]); D.metti('rivesti',o,spigolo=.9,orienta=False,verso=(0,y,z)); C.metti('ferro',cilindro((s*.35,y,z),(s*.80,y,z),.085,18,.004))
     # il faro: fondo nero, due proiettori nella loro conca, la striscia di giorno, la freccia
     V=[];
@@ -152,7 +153,7 @@ for s in (1,-1):
         z=muso(x,.715)-.045; C.metti('cromo',tornito([(z-.055,.03),(z-.045,r*.75),(z-.010,r),(z+.002,r*1.06),(z+.002,r*1.12),(z-.02,r*1.12)],40,(s*x,.715))); C.metti('faro',tornito([(z-.05,.052),(z-.022,.050),(z-.006,.038),(z+.002,.020),(z+.004,.001)],32,(s*x,.715)))
     o=nuovo([(s*x,h,muso(x,h)-.10) for h in (.58,.85) for x in np.linspace(.57,1.10,16)],[(i,i+1,17+i,16+i) for i in range(15)]); C.metti('buio',o,spigolo=2)
     C.metti('giorno',lungo([(s*x,.807-.002*k,muso(x,.807)-.030,.009,.006,.6) for k,x in enumerate(np.linspace(.625,1.045,10))],24,8)); C.metti('freccia',lungo([(s*x,.622,muso(x,.622)-.030,.009,.007,.6) for x in np.linspace(.74,1.045,8)],20,8))
-    C.metti('nero',lungo([(s*x,.765,muso(x,.765)-.07,.006,.004,.5) for x in np.linspace(.62,1.05,8)],16,6)); z=muso(.80,.47); C.metti('nero',tornito([(z-.03,.05),(z+.006,.055),(z+.010,.050),(z+.004,.044),(z-.02,.040)],36,(s*.80,.475))); C.metti('faro',tornito([(z-.02,.042),(z-.004,.038),(z+.002,.001)],28,(s*.80,.475)))
+    C.metti('nero',lungo([(s*x,.765,muso(x,.765)-.07,.006,.004,.5) for x in np.linspace(.62,1.05,8)],16,6)); xf=.56; z=muso(xf,.475)+.004; C.metti('nero',tornito([(z-.03,.05),(z+.006,.055),(z+.010,.050),(z+.004,.044),(z-.02,.040)],36,(s*xf,.475))); C.metti('cromo',tornito([(z-.026,.001),(z-.022,.020),(z-.004,.043)][::-1],36,(s*xf,.475))); C.metti('bianca',tornito([(z-.020,.017),(z-.010,.015),(z-.006,.001)],28,(s*xf,.475)))
     # la coda: quattro luci tonde una sull'altra
     for y,m in ((.72,'stop'),(.88,'freccia'),(1.04,'stop'),(1.18,'bianca')):
         z=coda(1.10,y); r=.066 if m!='bianca' else .048; x=s*1.085
@@ -214,10 +215,11 @@ print('fuori',round(time.time()-T0),'s',flush=True)
 # ───────── Dentro
 PIANO=.65
 def pavimento():
+    def ruote_(o): return taglia(o,unisci([cilindro((s*.68,y,z),(s*1.3,y,z),R+.112,48,0) for s in (1,-1) for y,z in ASSI])) # il piano si ferma ai passaruota
     # piano con i due vani dei gradini, bordo giallo sul ciglio
-    pezzi=[(-.93,1.13,-4.18,4.05)]; x0,x1,z0,z1=pezzi[0]; D.metti('piano',scatola(((x0+x1)/2,PIANO-.03,(z0+z1)/2),(x1-x0,.06,z1-z0),.002),fitta=.3)
+    pezzi=[(-.93,1.13,-4.18,4.05)]; x0,x1,z0,z1=pezzi[0]; D.metti('piano',ruote_(scatola(((x0+x1)/2,PIANO-.03,(z0+z1)/2),(x1-x0,.06,z1-z0),0)),fitta=.3)
     da=-4.18
-    for z,w in sorted(PORTE): D.metti('piano',scatola((-1.03,PIANO-.03,(da+z-w/2)/2),(.21,.06,z-w/2-da),.002),fitta=.3); da=z+w/2; D.metti('piano',scatola((-1.04,.345,z),(.23,.03,w-.01),.002),fitta=.2); D.metti('rivesti',scatola((-.925,.50,z),(.012,.28,w),.002)); D.metti('giallo',scatola((-.918,PIANO-.004,z),(.045,.012,w-.02),.003)); D.metti('giallo',scatola((-1.135,.358,z),(.030,.010,w-.04),.003)); [D.metti('rivesti',scatola((-1.03,.50,z+t*(w/2-.004)),(.21,.29,.008),0)) for t in (1,-1)]
+    for z,w in sorted(PORTE): D.metti('piano',ruote_(scatola((-1.03,PIANO-.03,(da+z-w/2)/2),(.21,.06,z-w/2-da),0)),fitta=.3); da=z+w/2; D.metti('piano',scatola((-1.04,.345,z),(.23,.03,w-.01),.002),fitta=.2); D.metti('rivesti',scatola((-.925,.50,z),(.012,.28,w),.002)); D.metti('giallo',scatola((-.918,PIANO-.004,z),(.045,.012,w-.02),.003)); D.metti('giallo',scatola((-1.135,.358,z),(.030,.010,w-.04),.003)); [D.metti('rivesti',scatola((-1.03,.50,z+t*(w/2-.004)),(.21,.29,.008),0)) for t in (1,-1)]
 pavimento()
 def sedile(x,z,y=.98,verso=1,coppia=False):
     """Scocca di plastica, seduta e schienale imbottiti, maniglia in cima, piede a sbalzo."""
@@ -227,11 +229,22 @@ def sedile(x,z,y=.98,verso=1,coppia=False):
     D.metti('stoffa',lungo(f([(0,.055,-.165,.160,.012,.7),(0,.095,-.170,.182,.030,.7),(0,.26,-.205,.186,.032,.7),(0,.44,-.238,.178,.030,.7),(0,.60,-.262,.160,.030,.7),(0,.665,-.276,.135,.014,.7)]),24,22),spigolo=1.2)
     if x*1.0<.5 and x>-.5: D.metti('giallo',lungo(f([(-.12 if x>0 else .12,.66,-.300,.011,.011,0),(-.13 if x>0 else .13,.735,-.315,.011,.011,0),(0,.755,-.320,.011,.011,0),(.10 if x>0 else -.10,.735,-.315,.011,.011,0),(.10 if x>0 else -.10,.66,-.300,.011,.011,0)]),26,10))
 POSTI=[]
-for x,Z in ((.80,(2.0,1.15,.3,-.55,-1.4,-3.1,-3.75)),(.38,(2.0,1.15,.3,-.55,-1.4,-3.1,-3.75)),(-.80,(-.75,-1.6,-3.1,-3.75)),(-.38,(-1.6,-3.1,-3.75))):
+for x,Z in ((.80,(1.15,.3,-.55,-1.4,-3.75)),(.38,(2.0,1.15,.3,-.55,-1.4,-3.1,-3.75)),(-.80,(-.75,-1.6,-3.75)),(-.38,(-1.6,-3.1,-3.75))):
     for z in Z: sedile(x,z,1.07); POSTI.append((x,1.07,z))
-for x,Z in ((.60,(2.0,1.15,.3,-.55,-1.4,-3.1,-3.75)),(-.60,(-.75,-1.6,-3.1,-3.75))): # le traverse che escono dal fianco
+for x,Z in ((.60,(1.15,.3,-.55,-1.4,-3.75)),(-.60,(-.75,-1.6,-3.75))): # le traverse che escono dal fianco
     for z in Z: s=1 if x>0 else -1; D.metti('ferro',scatola((s*.74,.985,z+.02),(.86,.035,.10),.012)); D.metti('ferro',lungo([(s*.40,.97,z+.02,.022,.022,.4),(s*.42,.83,z+.0,.022,.022,.4),(s*.44,.655,z-.02,.024,.030,.4)],12,10)); D.metti('ferro',scatola((s*.44,.656,z-.02),(.10,.010,.14),.004))
-for x,z in ((-.55,1.02),(-.55,-.31),(.12,1.5),(.12,-1.0),(-.50,2.88),(.12,-2.72)):
+# sopra i passaruota: il cassone col ripiano per borse e zaini, la sponda gialla
+for s in (1,-1):
+    for y,z in ASSI:
+        D.metti('rivesti',scatola((s*.665,.845,z),(.030,.40,1.20),.010)); D.metti('plastica',scatola((s*.90,1.052,z),(.50,.026,1.22),.010)); [D.metti('rivesti',scatola((s*.90,.845,z+t*.600),(.48,.40,.026),.010)) for t in (1,-1)]
+        D.metti('giallo',lungo([(s*q,h,z+t,.0125,.0125,0) for q,h,t in ((1.10,1.20,.585),(.72,1.20,.585),(.675,1.20,.54),(.675,1.20,0),(.675,1.20,-.54),(.72,1.20,-.585),(1.10,1.20,-.585))],48,12)); [D.metti('giallo',cilindro((s*.677,1.06,z+t),(s*.677,1.20,z+t),.010,12,0)) for t in (.5,0,-.5)]
+def borsa(x,z,l,mat,h=.15): # un borsone coi manici e la tasca
+    b=1.066; D.metti(mat,corpo([(z-l,x,b+h*.9,.05,.05,.3),(z-l+.02,x,b+h*.95,.125,h*.85,.45),(z-l*.5,x,b+h,.140,h,.45),(z,x,b+h*.97,.146,h*.97,.45),(z+l*.5,x,b+h,.140,h,.45),(z+l-.02,x,b+h*.95,.125,h*.85,.45),(z+l,x,b+h*.9,.05,.05,.3)],36,32),spigolo=1.2)
+    for t in (-.45,.45): D.metti('nero',lungo([(x+.145,b+.03,z+l*t,.004,.017,.6),(x+.142,b+h,z+l*t,.004,.017,.6),(x+.09,b+h*1.85,z+l*t,.012,.017,.6),(x,b+h*2.0,z+l*t,.004,.017,.6),(x-.09,b+h*1.85,z+l*t,.012,.017,.6),(x-.142,b+h,z+l*t,.004,.017,.6)],30,8))
+    D.metti('nero',lungo([(x+.05,b+h*1.96,z-l*.42,.010,.010,0),(x+.03,b+h*2.35,z-l*.25,.012,.012,0),(x+.02,b+h*2.45,z,.013,.013,0),(x+.03,b+h*2.35,z+l*.25,.012,.012,0),(x+.05,b+h*1.96,z+l*.42,.010,.010,0)],26,8)); D.metti('acciaio',lungo([(x,b+h*2.005,z-l*.8,.004,.003,.4),(x,b+h*2.01,z,.004,.003,.4),(x,b+h*2.005,z+l*.8,.004,.003,.4)],12,6))
+borsa(.90,2.40,.27,'rosso'); borsa(.90,-2.55,.30,'morbida',.14); borsa(-.90,-2.20,.25,'stoffa'); borsa(-.90,2.05,.24,'morbida',.13)
+for x,z in ((.38,2.0),(.38,-3.1),(-.38,-3.1)): D.metti('ferro',scatola((x,.985,z+.02),(.34,.035,.10),.012)); D.metti('ferro',cilindro((x,.655,z),(x,.98,z),.030,18,0)); D.metti('ferro',cilindro((x,.650,z),(x,.662,z),.075,24,.003))
+for x,z in ((-.55,1.02),(-.55,-.31),(.150,.835),(.150,-1.715),(-.50,2.88),(.150,-3.415)):
     D.metti('giallo',filo([(x,.65,z),(x,1.6,z),(x,2.70,z)],.0165,4,14)); [D.metti('nero',tornito([(y-.022,.030),(y-.018,.034),(y+.018,.034),(y+.022,.030)],20,(x,z),'y')) for y in (.672,2.655)]
     D.metti('nero',scatola((x+.004,1.42,z+.028),(.046,.085,.034),.008)); D.metti('rosso',tornito([(z+.044,.0135),(z+.050,.0125),(z+.051,.001)],20,(x+.004,1.425)))
 for x in (.34,-.34):

@@ -133,7 +133,7 @@ export class ViaggioAutobus {
   /** Fermi in piedi ci si tiene: al palo più vicino, se no a una maniglia. La mano lascia quando si cammina. */
   reggi(F, o, verso, dt) {
     const fermo = this.stato === 'piedi' && o.v < 0.2; if (!fermo) this.presa = null
-    else if (!this.presa && (this.sta = (this.sta ?? 0) + dt) > 0.35) { let m = null, voto = 0.62; for (const [L, y, peso] of [[PALI, 1.98, 0], [MANIGLIE, 2.155, 0.14]]) for (const [x, z] of L) { const [a, b] = verso(x - this.x, z - this.z), l = Math.hypot(a, b) + peso + (b > 0.12 ? 0.3 : 0); if (l < voto) { voto = l; m = { x, z, y, i: a > 0 ? 1 : 0, palo: !peso } } } this.presa = m } if (o.v > 0.2) this.sta = 0
+    else if (!this.presa && (this.sta = (this.sta ?? 0) + dt) > 0.35) { let m = null, voto = 0.74; for (const [L, y, peso] of [[PALI, 1.98, 0], [MANIGLIE, 2.155, 0.14]]) for (const [x, z] of L) { const [a, b] = verso(x - this.x, z - this.z), l = Math.hypot(a, b) + peso + (b > 0.22 ? 0.3 : 0); if (l < voto) { voto = l; m = { x, z, y, i: a > 0 ? 1 : 0, palo: !peso } } } this.presa = m } if (o.v > 0.2) this.sta = 0
     if (this.presa) this.ultima = this.presa; const G = this.ultima; for (const i of [0, 1]) this.tiene[i] = limita(this.tiene[i] + (this.presa?.i === i ? dt / 0.45 : -dt / 0.3), 0, 1); if (!G) return
     const i = G.i, k = liscio(0, 1, this.tiene[i]); if (k <= 0) return; const [a, b] = verso(G.x - this.x, G.z - this.z), l = i ? 1 : -1, spalla = [F.a[0] + l * 0.18, F.a[1] + 0.46, F.a[2]], p = [a, G.y - this.quota, b], v = p.map((q, j) => q - spalla[j]), n = Math.hypot(...v) || 1
     misto(F.m[i], p.map((q, j) => q - v[j] / n * 0.08), k); misto(F.g[i], [l * 0.75, -0.75, 0.15], k)

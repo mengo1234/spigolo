@@ -9,6 +9,9 @@ const [{ z: DAVANTI }, { z: MEZZO }] = PORTE, LATO = -AUTOBUS.largo / 2, CODA = 
 /** Quanto è alto il pavimento sopra la strada in un punto a bordo; 0 fuori. */
 export const pavimento = (X, Z) => sotto(X, Z) ?? 0
 
+/** La mezzeria del corridoio: davanti c'è posto a destra, dietro si passa in mezzo ai sedili. */
+const asse = (Z) => (Z > -0.9 ? -0.18 : -0.05)
+
 export class Bordo {
   constructor(io) { this.io = io; this.dentro = []; this.fila = []; this.bus = null; this.posti = []; this.saliti = this.scesi = 0; this.rastrelliera = 0 }
   // ───────── Dove
@@ -55,7 +58,7 @@ export class Bordo {
   /** Si gira con calma: parte piano e finisce piano, mai di scatto. */
   volta(c, a, dt) { const e = gira(a - c.giro), w = Math.max(-2.8, Math.min(2.8, e * 4.5)); c.wg = (c.wg ?? 0) + Math.max(-14 * dt, Math.min(14 * dt, w - (c.wg ?? 0))); c.giro += Math.abs(c.wg * dt) > Math.abs(e) ? e : c.wg * dt }
   /** Il corpo sale e scende con una molla: i piedi trovano il gradino da soli, il busto li segue senza strappi. */
-  alza(p, dt) { const c = p.corpo, y = c.suolo(c.x, c.z), m = p.m; m.vy = (m.vy ?? 0) + ((y - c.y) * 70 - (m.vy ?? 0) * 15) * dt; c.y += m.vy * dt; if (Math.abs(y - c.y) > 0.6) { c.y = y; m.vy = 0 } }
+  alza(p, dt) { const c = p.corpo, y = c.suolo(c.x, c.z), m = p.m; m.vy = (m.vy ?? 0) + ((y - c.y) * 70 - (m.vy ?? 0) * 15) * dt; m.vy = Math.max(-1.35, Math.min(1.35, m.vy)); c.y += m.vy * dt; if (Math.abs(y - c.y) > 0.6) { c.y = y; m.vy = 0 } }
   /** Un passo verso (X, Z) a bordo: la direzione gira con garbo, la velocità cresce e cala. Vero quando è arrivato. */
   verso(p, c, X, Z, dt, { v = p.d.passo * 0.82, ultimo = true, soglia = ultimo ? 0.07 : 0.24 } = {}) {
     const b = p.corpo, m = p.m, G = this.G, [tx, tz] = this.fuori(c, X, Z), dx = tx - b.x - G.ox, dz = tz - b.z - G.oz, l = Math.hypot(dx, dz); if (l < soglia) return true
@@ -78,16 +81,16 @@ export class Bordo {
     }
     if (b.f === 'sale') { // su per il gradino, un cenno a chi guida, poi il corridoio
       const q = b.posto; if (!b.pagato) { if (this.verso(p, c, -0.52, DAVANTI - 0.06, dt)) { b.f2 ??= b.t; this.sta(p, dt, dentro + Math.PI - 0.12); const u = b.t - b.f2; if (u < 1.1) { const k = liscio(u / 0.35) * (1 - liscio((u - 0.75) / 0.3)); corpo.mano(1, -0.22 + 0.04 * k, 0.98 + 0.34 * k, 0.12 + 0.26 * k); corpo.dita(1, 0.3) } else { b.pagato = true; b.k = 0 } } return }
-      b.via ??= [[-0.26, 2.95], [-0.10, 2.35], [-0.10, 1.45], [0, q.z + 0.34]].filter(([, z], i) => i === 3 || z > q.z + 0.6); if ((b.k ?? 0) > 1) b.oltre = true
+      b.via ??= [[-0.22, 2.95], [-0.12, 2.35], [-0.18, 1.45], [asse(q.z + 0.34), q.z + 0.34]].filter(([, z], i) => i === 3 || z > q.z + 0.6); if ((b.k ?? 0) > 1) b.oltre = true
       const [, Z] = this.nel(c, corpo.x + G.ox, corpo.z + G.oz); if (Z > 1.1 && Z < 1.9 && q.z < 1 && this.dentro.some((o) => o.m.bus.f === 'alza' || o.m.bus.f === 'scende') || this.davanti(p, c)) return this.sta(p, dt); if (this.strada(p, c, dt, b.via)) { b.f = 'siede'; b.t = 0; b.da = [corpo.x, corpo.z] } return
     }
     if (b.f === 'siede' || b.f === 'alza') { // un passo di lato davanti al sedile e giù; e il contrario
-      const giu = b.f === 'siede', T = 2.3, u = Math.min(1, b.t / T), w = giu ? u : 1 - u, q = b.posto, s = Math.sign(q.x), X = s * 0.40 * liscio(w / 0.5) + (q.x - s * 0.40) * liscio((w - 0.4) / 0.5), Z = q.z + 0.34 - 0.30 * liscio((w - 0.42) / 0.5), [x, z] = this.fuori(c, X, Z), o = (b.off ??= [corpo.x - x + G.ox, corpo.z - z + G.oz]), r = 1 - liscio(u / 0.45), nx = x - G.ox + o[0] * r, nz = z - G.oz + o[1] * r; corpo.vx = (nx - corpo.x) / Math.max(dt, 1e-3); corpo.vz = (nz - corpo.z) / Math.max(dt, 1e-3); corpo.x = nx; corpo.z = nz; this.volta(corpo, avanti, dt); this.alza(p, dt)
+      const giu = b.f === 'siede', T = 2.3, u = Math.min(1, b.t / T), w = giu ? u : 1 - u, q = b.posto, s = Math.sign(q.x), A = asse(q.z + 0.34), X = A + (s * 0.40 - A) * liscio(w / 0.5) + (q.x - s * 0.40) * liscio((w - 0.4) / 0.5), Z = q.z + 0.34 - 0.30 * liscio((w - 0.42) / 0.5), [x, z] = this.fuori(c, X, Z), o = (b.off ??= [corpo.x - x + G.ox, corpo.z - z + G.oz]), r = 1 - liscio(u / 0.45), nx = x - G.ox + o[0] * r, nz = z - G.oz + o[1] * r; corpo.vx = (nx - corpo.x) / Math.max(dt, 1e-3); corpo.vz = (nz - corpo.z) / Math.max(dt, 1e-3); corpo.x = nx; corpo.z = nz; this.volta(corpo, avanti, dt); this.alza(p, dt)
       if (w > 0.5) this.seduta(p); else { corpo.vx = corpo.vz = 0; AZIONI.sta(corpo, p.t, m.posa ?? {}) } if (u === 1) { b.t = 0; b.k = 0; b.f = giu ? 'seduto' : 'scende'; b.off = undefined; m.v = 0; if (giu) corpo.y = corpo.suolo(corpo.x, corpo.z) } return
     }
     if (b.f === 'seduto') { const q = b.posto, [x, z] = this.fuori(c, q.x, q.z + 0.04); corpo.x = x - G.ox; corpo.z = z - G.oz; if (c.v > 0.05) corpo.giro = avanti; else this.volta(corpo, avanti, dt); corpo.y = corpo.suolo(corpo.x, corpo.z); corpo.vx = corpo.vz = 0; m.v = 0; this.seduta(p); if (c.v > 0.05 || corpo.nuovo) corpo.pianta?.(); return }
     if (b.f === 'scende') { // il corridoio fino alla porta di mezzo, il gradino, e un paio di metri sul marciapiede
-      if (b.fuori === undefined) { b.via ??= [[0, b.posto.z + 0.34], [0, MEZZO + 0.12 * Math.sign(b.posto.z - MEZZO)], [-0.62, MEZZO], [LATO - 0.62, MEZZO], [LATO - 1.55, MEZZO - 0.35 + 0.7 * ((p.seme * 0.37) % 1)]]; if (b.posto.chi === p && (b.k ?? 0) > 0) b.posto.chi = null; if (this.davanti(p, c, 0.8) && (b.k ?? 0) < 3) return this.sta(p, dt); if (!this.strada(p, c, dt, b.via)) return; b.fuori = true; b.k = 0; b.t = 0; this.scesi++ }
+      if (b.fuori === undefined) { b.via ??= [[asse(b.posto.z + 0.34), b.posto.z + 0.34], [asse(MEZZO), MEZZO + 0.12 * Math.sign(b.posto.z - MEZZO)], [-0.62, MEZZO], [LATO - 0.62, MEZZO], [LATO - 1.55, MEZZO - 0.35 + 0.7 * ((p.seme * 0.37) % 1)]]; if (b.posto.chi === p && (b.k ?? 0) > 0) b.posto.chi = null; if (this.davanti(p, c, 0.8) && (b.k ?? 0) < 3) return this.sta(p, dt); if (!this.strada(p, c, dt, b.via)) return; b.fuori = true; b.k = 0; b.t = 0; this.scesi++ }
       if (p.d.sci && b.senzaSci && Math.hypot(c.v ?? 0) < 0.1 && c.porte) { const P = [[LATO - 0.9, CODA + 0.3], [LATO - 0.55, CODA - 0.62], [-0.55, CODA - 0.78]]; if (!b.la) { if (this.strada(p, c, dt, P)) { b.la = true; b.t = 0 } return } this.sta(p, dt, avanti); this.posa(p, liscio(b.t / 0.6)); if (b.t < 0.9) return; b.senzaSci = false; b.torna = [[LATO - 0.55, CODA - 0.62], [LATO - 1.0, CODA + 0.4]]; b.k = 0 } b.senzaSci = false
       if (b.torna) { if (!this.strada(p, c, dt, b.torna)) return } m.bus = null; m.via = null; m.uscita = null; this.dentro = this.dentro.filter((q) => q !== p); if (m.piano?.[m.n]?.k === 'bordo') G.avanti(p)
     }

@@ -29,7 +29,9 @@ export function forma(E, nome, vetri, tinte = {}) {
 }
 const RUMORE = `
   float hB(vec3 p){ p=fract(p*.3183099+.1); p*=17.; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
-  float nB(vec3 p){ vec3 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(mix(hB(i),hB(i+vec3(1,0,0)),f.x),mix(hB(i+vec3(0,1,0)),hB(i+vec3(1,1,0)),f.x),f.y),mix(mix(hB(i+vec3(0,0,1)),hB(i+vec3(1,0,1)),f.x),mix(hB(i+vec3(0,1,1)),hB(i+vec3(1,1,1)),f.x),f.y),f.z); }`
+  float nB(vec3 p){ vec3 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(mix(hB(i),hB(i+vec3(1,0,0)),f.x),mix(hB(i+vec3(0,1,0)),hB(i+vec3(1,1,0)),f.x),f.y),mix(mix(hB(i+vec3(0,0,1)),hB(i+vec3(1,0,1)),f.x),mix(hB(i+vec3(0,1,1)),hB(i+vec3(1,1,1)),f.x),f.y),f.z); }
+  // tre grane storte una sull'altra: non si vede la griglia
+  float sB(vec3 p){ const mat3 M=mat3(.36,.48,-.8,-.8,.6,0.,.48,.64,.6); vec3 q=M*p; float a=nB(q); q=M*q*2.03+7.; a=a*.52+nB(q)*.30; q=M*q*2.11+3.; return a+nB(q)*.18; }`
 /** `dentro`: di sera lo illuminano le strisce del soffitto. */
 function materia(u, dentro = false) {
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 1 }); m.name = 'autobus'
@@ -39,16 +41,16 @@ function materia(u, dentro = false) {
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
       varying vec4 vCosa; varying vec3 vB; varying vec3 vNB; uniform vec4 uAcceso; uniform float uFrena; float velB=0.; ${RUMORE}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
-        float cheB=floor(vCosa.z+.001), subB=vCosa.z-cheB, fuB=1.-smoothstep(1.5,7.,length(vViewPosition)), n1=nB(vB*2.3+3.), n2=nB(vB*11.), n3=mix(.5,nB(vB*vec3(70.,70.,70.)),fuB), ruvB=vCosa.x;
+        float cheB=floor(vCosa.z+.001), subB=vCosa.z-cheB, fuB=1.-smoothstep(1.5,7.,length(vViewPosition)), n1=sB(vB*2.3+3.), n2=sB(vB*9.), n3=mix(.5,nB(vB*vec3(70.,70.,70.)),fuB), ruvB=vCosa.x;
         if(cheB==1.){ // la livrea: bianco, onda petrolio che sale verso la coda, filetto sabbia, fascia alta
           float zz=vB.z+.35*abs(vB.x)*step(3.4,abs(vB.z)), onda=.80+.30*smoothstep(1.4,-3.9,zz)+.05*sin(zz*.9), w=max(fwidth(vB.y),.0012);
           float giu=1.-smoothstep(onda-w,onda+w,vB.y), fil=smoothstep(onda+.030-w,onda+.030+w,vB.y)*(1.-smoothstep(onda+.062-w,onda+.062+w,vB.y)), su=smoothstep(2.44-w,2.44+w,vB.y);
           vec3 petr=vec3(.012,.135,.165), cr=vec3(.80,.79,.745), sab=vec3(.72,.36,.045); diffuseColor.rgb=mix(cr,petr,max(giu,su*(1.-smoothstep(2.70,2.74,vB.y)))); diffuseColor.rgb=mix(diffuseColor.rgb,sab,fil);
-          velB=(.62*smoothstep(1.15,.30,vB.y+.35*(n1-.5))+.16*smoothstep(.5,.8,n1))*(.6+.55*n2); // sale e fango di strada, più in basso e dietro le ruote
+          velB=(.62*smoothstep(1.15,.30,vB.y+.35*(n1-.5))+.10*smoothstep(.5,.8,n1))*(.78+.16*n2+.18*sB(vB*vec3(34.,9.,34.))); // sale e fango di strada, più in basso e dietro le ruote
           for(int i=0;i<2;i++){ float zr=i==0?2.2:-2.35, d=vB.z-zr; velB+=.30*smoothstep(-1.5,-.5,d)*(1.-smoothstep(-.5,-.2,d))*smoothstep(1.15,.45,vB.y)*n1; }
           velB+=vB.z<-4.?.34*smoothstep(2.3,.8,vB.y)*(.5+.6*n1):0.;
         } else if(cheB==2.){ velB=.20+.34*n2*vCosa.w; } else if(cheB==3.){ velB=(.18+.4*n1)*smoothstep(1.4,.3,vB.y); if(length(vB)<.62&&abs(vB.y)<.6) velB=.22+.30*n1; }
-        else if(cheB==4.){ vec2 q=abs(vNB.y)>.6?vB.xz:vB.xy; vec2 t=q*vec2(26.,26.); float a=step(.86,fract(t.x+.5*floor(t.y)))*step(.55,fract(t.y)); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.55,.31,.05),a*.75)*(.80+.35*n3); }
+        else if(cheB==4.){ vec2 q=abs(vNB.y)>.6?vB.xz:vB.xy; vec2 t=q*vec2(26.,26.); float a=step(.86,fract(t.x+.5*floor(t.y)))*step(.55,fract(t.y))*step(abs(vNB.x),.6); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.55,.31,.05),a*.75)*(.80+.35*n3); }
         else if(cheB==5.){ diffuseColor.rgb*=.75+.5*step(.72,n3)*fuB+.25*n1; velB=.35*smoothstep(.45,.8,n2)*smoothstep(1.2,.2,abs(vB.x+.35)); ruvB=mix(ruvB,.25,smoothstep(.62,.7,n1)*.8); }
         else if(cheB==7.){ diffuseColor.rgb*=.92+.1*n2; } else if(cheB==8.){ diffuseColor.rgb*=.80+.30*n1+.12*(n3-.5); }
         velB=clamp(velB,0.,.78); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.30,.285,.262)*(.72+.5*n2),velB); if(cheB==2.) diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.72,.76,.82),smoothstep(.62,.40,vCosa.w)*smoothstep(.45,.62,n2)*.8);`)
@@ -57,11 +59,11 @@ function materia(u, dentro = false) {
         if(cheB==6.){ float on=subB<.15?uAcceso.x*3.2:subB<.25?.9+2.*uAcceso.x:subB<.35?uAcceso.w*2.4:subB<.45?uAcceso.y*.35+uFrena*2.6:subB<.55?uAcceso.z*1.15:0.; totalEmissiveRadiance+=diffuseColor.rgb*on; if(subB>.55){ vec2 q=vB.xy*vec2(60.,90.); totalEmissiveRadiance+=vec3(.10,.42,.55)*step(.55,hB(vec3(floor(q),1.)))*step(.3,fract(q.y))*.35; } }`)
       .replace('#include <lights_fragment_begin>', `#include <lights_fragment_begin>
         #ifdef DENTRO
-        reflectedLight.indirectDiffuse+=diffuseColor.rgb*vec3(1.,.93,.80)*uAcceso.z*(.10+.22*clamp(.5+.5*vNB.y,0.,1.));
+        reflectedLight.indirectDiffuse+=diffuseColor.rgb*vec3(1.,.93,.80)*uAcceso.z*(.20+.50*clamp(.5+.5*vNB.y,0.,1.));
         #endif`)
       .replace('#include <aomap_fragment>', '#include <aomap_fragment>\nfloat occB=vCosa.w; reflectedLight.indirectDiffuse*=occB; reflectedLight.indirectSpecular*=occB*occB; reflectedLight.directDiffuse*=mix(.55,1.,occB); reflectedLight.directSpecular*=mix(.3,1.,occB);')
   }
-  if (dentro) m.defines = { ...m.defines, DENTRO: '' }; m.customProgramCacheKey = () => 'autobus-1' + dentro; return m
+  if (dentro) m.defines = { ...m.defines, DENTRO: '' }; m.customProgramCacheKey = () => 'autobus-2' + dentro; return m
 }
 /** I vetri: appena bruniti, più opachi di taglio, sporchi in basso; di sera si vede dentro. */
 function cristallo() {
