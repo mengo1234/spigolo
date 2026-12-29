@@ -67,6 +67,12 @@ async function fila(p, v, foto) {
   await p.evaluate(() => { document.querySelector('#dialogo').className = '' }); await dorme(700); await passo(3, (t) => t.includes('curve'), 'finita la voce arriva il premio')
   await p.waitForFunction(() => !document.querySelector('#avviso').classList.contains('su'), { timeout: 6000, polling: 100 }).catch(() => guai.push('avvisi in fila: il premio non se ne va')); return { ...misure[0], guai }
 }
+/** Un dialogo vero della storia, col viso di chi parla e la frase sotto: la camera, la luce e il velo sono quelli del gioco. */
+async function vero(p, v, E) {
+  const ok = await p.evaluate(async () => { const S = __s.S, H = S.R.extra.vivi.H, url = performance.getEntriesByType('resource').map((r) => r.name).filter((u) => u.includes('/src/trama.js')).pop() ?? '/src/trama.js', { MISSIONI } = await import(url), m = MISSIONI.find((q) => q.id === 'brodo'), t = m.tappe.find((t) => t.scena); S.d.v = 0; H.interrompi?.(); H.comparse.length = 0; H.apri(t.scena.filter((b) => Array.isArray(b)), H.storia.cast(t.chi ?? [m.chi], t.posa), {}, () => {}); return !!H.dialogo })
+  const visto = ok && await p.waitForFunction(() => { const X = __s.S.R.extra.vivi, o = X.regia.montaggio?.ora, D = X.H.dialogo; return D && o?.piano === 'primo' && o.chi !== 'tu' && X.compagnia.attori.get(D.persone[o.chi]?.chi.id)?.pronto && document.querySelector('#dialogo.scena .riga span')?.textContent }, { timeout: 45000, polling: 100 }).then(() => true, () => false)
+  if (visto) await new Promise((r) => setTimeout(r, 500)); await p.screenshot({ path: `${USCITE}/${FASE}-${v}-vero.png` }); await p.evaluate(() => __s.S.R.extra.vivi.H.interrompi?.()); if (!visto) { difetti++; E.errori.push('il dialogo vero non parte') } console.log(`${visto ? 'ok ' : 'NO '} ${v} dialogo vero`)
+}
 /** Dentro la pagina: i rettangoli di quello che si vede, chi si tocca, chi è tagliato, chi è troppo piccolo per un dito. */
 const MISURA = () => {
   const COSE = ['#avviso', '#impresa', '#dialogo .riga', '#dialogo .scelte button', '.cartello', '#garaBox', '#compito', '#trickCarta', '#trickOra', '#guidaBox', '#cuboBox', '#ricercato', '#locanda .fai button', '#locanda .giostra .carta[style*="scale(1)"]', '#sacca3 .che b', '#sacca3 .fai button', '#minimappa', '#nomePista', '.tachimetro', '.pillole > span', '#fps', '#armaBox', '#sci > .chiudi', '#leve .tasto', '#leve .l-sin', '.peso', '.piega', '#specchio'], MIE = COSE.slice(0, 16), W = innerWidth, H = innerHeight, L = [], tagli = [], dita = []
@@ -80,7 +86,7 @@ const MISURA = () => {
   return { coperto: +(area / W / H * 100).toFixed(1), urti, tagli: [...new Set(tagli)], dita, cose: L.map((q) => `${q.nome} ${q.r}`) }
 }
 for (const q of Object.values(SCENE)) { q.figura = figuraScelta('aiuto'); q.scelte = q.scelte?.map((s) => [...s, figuraScelta(s[2])]) }
-const quali = process.env.VISTE?.split(',') ?? Object.keys(VISTE), scene = process.env.SCENE?.split(',') ?? Object.keys(SCENE), esiti = {}; let difetti = 0
+const quali = process.env.VISTE?.split(',') ?? Object.keys(VISTE), scene = process.env.SCENE?.split(',') ?? ['vero', ...Object.keys(SCENE)], esiti = {}; let difetti = 0
 const b = await puppeteer.launch({ executablePath: process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, args: ['--enable-gpu', `--use-angle=${process.env.ANGOLO ?? 'default'}`, '--ignore-gpu-blocklist', '--no-sandbox'] })
 const ATTESE = [['avviso', '#avviso'], ['premio', '#avviso'], ['medaglia', '#avviso'], ['radio', '#dialogo'], ['riga', '#dialogo'], ['scelte', 'scelta'], ['cartello', '.cartello'], ['gara', '#garaBox'], ['compito', '#compito'], ['trick', '#trickCarta'], ['volo', '#trickOra'], ['cubo', '#cuboBox'], ['mezzo', '#guidaBox'], ['stelle', '#ricercato'], ['parla', '.t-parla'], ['banco', '#locanda'], ['zaino', '#sacca3'], ['chiudi', '#sci > .chiudi']] // quello che deve esserci: una foto vuota è un difetto
 const ATTESA = +(process.env.ATTESA ?? 90) * 1000, t0 = Date.now(), dopo = () => `${((Date.now() - t0) / 1000).toFixed(0)} s`
@@ -94,9 +100,10 @@ async function gruppo(viste) {
     await p.evaluate(() => { const S = __s.S; S.passi = null; S.R.extra.gare.tregua = 900; const g = S.R.extra.gare.lista[0], P = S.R.extra.gare.posto(g, 60); S.giro.vai(P.x, P.z, Math.atan2(P.tx, -P.tz)); S.d.v = 9; corri(1.5) })
     await p.waitForFunction('document.getElementById("dialogo") && document.getElementById("impresa")', { timeout: 20000, polling: 250 })
     for (const v of viste) {
-      ora = v; const V = VISTE[v], E = esiti[v]; await p.setViewport({ width: V.w, height: V.h, hasTouch: dita, isMobile: dita }); await new Promise((r) => setTimeout(r, 700))
+      ora = v; const V = VISTE[v], E = esiti[v]; await p.evaluate(() => { __s.S.fase = 'scia' }); /* in pausa il quadro, cambiando formato, restava nero */ await p.setViewport({ width: V.w, height: V.h, hasTouch: dita, isMobile: dita }); await new Promise((r) => setTimeout(r, 700))
       if (V.modo === 'corpo') await p.evaluate(() => { document.body.classList.remove('leva'); document.body.dataset.leva = 'tocco' }) // senza fotocamera: le misure sono quelle del corpo
-      for (const n of scene) {
+      if (['pc', 'piedi'].includes(v) && scene.includes('vero')) await vero(p, v, E)
+      for (const n of scene) { if (n === 'vero') continue
         if (n === 'fila') { await p.evaluate(ACCENDI, SCENE[n]); await quieta(p); const q = E[n] = await fila(p, v, (x) => p.screenshot({ path: `${USCITE}/${FASE}-${v}-${x}.png` })); difetti += q.guai.length; console.log(`${q.guai.length ? 'NO ' : 'ok '} ${v} fila${q.guai.length ? `\n     ${q.guai.join('\n     ')}` : ''}`); continue }
         await p.evaluate(ACCENDI, SCENE[n]); await quieta(p); let q = E[n] = await p.evaluate(MISURA); const manca = () => ATTESE.filter(([k, s]) => SCENE[n][k] && (k !== 'parla' || dita && V.modo === 'joystick') && !q.cose.some((x) => x.startsWith(s))).map(([, s]) => s); if (manca().length) { await p.evaluate(ACCENDI, SCENE[n]); await quieta(p); q = E[n] = await p.evaluate(MISURA) } await p.screenshot({ path: `${USCITE}/${FASE}-${v}-${n}.png` })
         const guai = [...manca().map((s) => `${s} non si vede`), ...q.urti, ...q.tagli, ...q.dita.map((x) => `piccolo per il dito: ${x}`)]; difetti += guai.length; console.log(`${guai.length ? 'NO ' : 'ok '} ${v} ${n} · copre ${q.coperto}%${guai.length ? `\n     ${guai.join('\n     ')}` : ''}`)
