@@ -16,10 +16,10 @@ const TEMPIE = new Map()
 export function posaSuTesta(P, testa, c, M) {
   if (!M) return; const A = 31, H = 22, Y0 = 1.585, DY = .01
   if (!TEMPIE.has(testa)) { const b = Array.from({ length: A * H }, () => []); for (const v of M.V) { if (v.fermo) continue; const u = [v.p[0] - CX, v.p[1] - CY, v.p[2] - CZ], l = Math.hypot(...u), j = Math.round((v.p[1] - Y0) / DY), i = Math.round(angolo(v.p) / 6); if (j < 0 || j >= H || i >= A) continue; for (let a = -1; a < 2; a++) for (let d = -1; d < 2; d++) if (i + a >= 0 && i + a < A && j + d >= 0 && j + d < H) b[i + a + A * (j + d)].push(l - raggio(u.map((x) => x / l), c)) }
-    let F = b.map((e) => { e.sort((x, y) => x - y); return e.length ? lim(e[e.length >> 1], -.013, 0) : 0 }); for (let g = 0; g < 2; g++) F = F.map((_, k) => { const i = k % A, j = (k - i) / A; let s = 0, n = 0; for (let a = -1; a < 2; a++) for (let d = -1; d < 2; d++) if (i + a >= 0 && i + a < A && j + d >= 0 && j + d < H) { s += F[i + a + A * (j + d)]; n++ } return s / n }); TEMPIE.set(testa, F) }
+    let F = b.map((e) => { e.sort((x, y) => x - y); return e.length ? lim(e[e.length >> 1], -.013, .005) : 0 }); for (let g = 0; g < 2; g++) F = F.map((_, k) => { const i = k % A, j = (k - i) / A; let s = 0, n = 0; for (let a = -1; a < 2; a++) for (let d = -1; d < 2; d++) if (i + a >= 0 && i + a < A && j + d >= 0 && j + d < H) { s += F[i + a + A * (j + d)]; n++ } return s / n }); TEMPIE.set(testa, F) }
   const F = TEMPIE.get(testa)
-  for (let k = 0; k < P.length; k += 3) { const p = [P[k], P[k + 1], P[k + 2]]; if (p[1] < Y0 || p[1] > 1.79) continue; const u = [p[0] - CX, p[1] - CY, p[2] - CZ], l = Math.hypot(...u), via = l - raggio(u.map((x) => x / l), c), w = 1 - S(.008, .030, via); if (w <= 0) continue
-    const x = Math.min(A - 1.001, angolo(p) / 6), y = lim((p[1] - Y0) / DY, 0, H - 1.001), i = x | 0, j = y | 0, f = x - i, g = y - j, z = (a, b) => F[a + A * b], e = (mis(mis(z(i, j), z(i + 1, j), f), mis(z(i, j + 1), z(i + 1, j + 1), f), g) + .0006) * w; if (e < 0) for (let a = 0; a < 3; a++) P[k + a] += u[a] / l * e }
+  for (let k = 0; k < P.length; k += 3) { const p = [P[k], P[k + 1], P[k + 2]]; if (p[1] < Y0 || p[1] > 1.80) continue; const u = [p[0] - CX, p[1] - CY, p[2] - CZ], l = Math.hypot(...u), via = l - raggio(u.map((x) => x / l), c), w = 1 - S(.008, .030, via); if (w <= 0) continue
+    const x = Math.min(A - 1.001, angolo(p) / 6), y = lim((p[1] - Y0) / DY, 0, H - 1.001), i = x | 0, j = y | 0, f = x - i, g = y - j, z = (a, b) => F[a + A * b], e = (mis(mis(z(i, j), z(i + 1, j), f), mis(z(i, j + 1), z(i + 1, j + 1), f), g) + .0006) * w; for (let a = 0; a < 3; a++) P[k + a] += u[a] / l * e }
 }
 
 /** Una guida con la sua terna a ogni passo: lungo il capello, di traverso, in fuori. */
