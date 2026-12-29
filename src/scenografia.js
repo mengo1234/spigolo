@@ -59,12 +59,12 @@ function camoscio() {
   corpo.add(tronco, collo, ...zampe); corpo.userData = { collo, zampe, k: 0 }; return corpo
 }
 
-const CODA = 6 // in quanti pezzetti si piega il cavo fra la neve e il fianco
+const CODA = 10 // in quanti pezzetti si piega il cavo fra la neve e il fianco
 export class Scenografia {
   constructor(mondo) { this.mondo = mondo; this.G = new THREE.Group(); this.G.name = 'missioni'; mondo.scena.add(this.G); this.notturna = new Notturna(mondo); this.fatte = new Map(); this.forme = {}; this.palle = []; this.fumo = new Nevischio(this.G, mondo, 160); this.t = 0; this.fari = []; this.notte = 0; this.tex = alone(); this.provini() }
   /** Cavo, lucina e segno nascono già con la montagna, nascosti: così la scheda grafica li prepara dietro il sipario. Fatti al momento, la guardia (src/guardia.js) li teneva invisibili per un bel pezzo. */
-  provini() { this.matCavo = new THREE.MeshStandardMaterial({ roughness: 0.55 }); const g = new THREE.Group(), spia = new THREE.Mesh(new THREE.SphereGeometry(0.045, 12, 8), new THREE.MeshBasicMaterial({ color: '#ffb52e' })); g.visible = false; g.add(this.filo(2), spia); this.G.add(g); this.faiFreccia() }
-  filo(max) { const o = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.016, 0.016, 1, 6), this.matCavo, max); for (let i = 0, C = new THREE.Color(); i < max; i++) o.setColorAt(i, C.set(i % 2 ? '#14181f' : '#ff6a00')); o.count = 0; o.frustumCulled = false; o.castShadow = true; return o }
+  provini() { this.matCavo = new THREE.MeshStandardMaterial({ color: '#ff5a00', roughness: 0.6 }); const g = new THREE.Group(), spia = new THREE.Mesh(new THREE.SphereGeometry(0.045, 12, 8), new THREE.MeshBasicMaterial({ color: '#ffb52e' })); g.visible = false; g.add(this.filo(2), spia); this.G.add(g); this.faiFreccia() }
+  filo(max) { const o = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.012, 0.012, 1, 6), this.matCavo, max); o.count = 0; o.frustumCulled = false; o.castShadow = true; return o }
   segno(k) { return ((this.segni ??= {})[k] ??= Object.assign(new THREE.CanvasTexture(disegnaSegno(k)), { colorSpace: THREE.SRGBColorSpace })) }
   faiFreccia() { this.freccia = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.segno('segui'), depthWrite: false, fog: false })); this.freccia.visible = false; this.G.add(this.freccia) }
   forma(nome, c) { const k = nome + (c ?? ''); return (this.forme[k] ??= FORME[nome](c)) }
@@ -125,15 +125,15 @@ export class Scenografia {
     for (const [c, g] of this.fatte) if (!vive.has(c) && !H.cose.includes(c)) { this.G.remove(g); if (c.D) for (const { o } of c.D.B) o.dispose(); if (c.fuochi) for (const f of c.fuochi) f.isMesh && f.geometry.dispose(); if (c.filo) { c.filo.geometry.dispose(); c.filo.dispose() } if (c.spia) { c.spia.geometry.dispose(); c.spia.material.dispose() } this.fatte.delete(c) }
     this.neve(dt, d); this.valanga(H.aria.valanga, dt, d); this.colonne(H, camera, d); this.fumo.passo(dt, d)
   }
-  /** Il cavo: quello già posato resta sulla neve, l'ultimo pezzo sale fino alla vita di chi lo tira. Pezzi arancio e neri: si legge al sole e in ombra. Da lontano si ingrossa quanto basta per non sparire. */
+  /** Il cavo: quello già posato resta sulla neve, l'ultimo pezzo sale fino alla vita di chi lo tira. Tutto arancio: a strisce era uguale ai paletti e sembrava un'asta. Da lontano si ingrossa quanto basta per non sparire. */
   stendi(c, d, camera) {
     const P = c.punti, M = this.mondo, Z = c.pezzi, a = this.capoA ??= new THREE.Vector3(), b = this.capoB ??= new THREE.Vector3(), e = camera.position
     const pezzo = (i, x0, y0, z0, x1, y1, z1) => { a.set(x0, y0, z0); b.set(x1, y1, z1); const l = a.distanceTo(b) || 0.001, q = Z[i] ??= { m: new THREE.Vector3(), g: new THREE.Quaternion(), l: 0 }; q.m.addVectors(a, b).multiplyScalar(0.5); q.g.setFromUnitVectors(SU, b.sub(a).divideScalar(l)); q.l = l + 0.02 }
     const F = this.capoF ??= new THREE.Vector3(), cx = Math.cos(d.rotta ?? 0), cz = Math.sin(d.rotta ?? 0) // esce dal fianco destro e resta di lato: in mezzo alle gambe sembrava un palo
-    for (const p of P.slice(c.messi)) if (p.y === undefined) { p.fx = p.x + cx * 0.42; p.fz = p.z + cz * 0.42; p.y = M.altezza(p.fx, p.fz) + 0.03 }
+    for (const p of P.slice(c.messi)) if (p.y === undefined) { const l = 0.42 + 0.13 * (1 - limita(c.tensione * 2, 0, 1)) * Math.sin((c.onda = (c.onda ?? 0) + 1.35)); p.fx = p.x + cx * l; p.fz = p.z + cz * l; /* lento si posa a onde, teso va dritto */ p.y = M.altezza(p.fx, p.fz) + 0.03 }
     for (; c.messi < P.length - 2 && c.messi < c.max - CODA - 1; c.messi++) { const p = P[c.messi], q = P[c.messi + 1]; pezzo(c.messi, p.fx, p.y, p.fz, q.fx, q.y, q.fz) }
     if (P.length) { // la coda: dalla neve al fianco, morbida, e più è tesa più è dritta
-      const p = P[c.messi], tira = 1 + 1.6 * (1 - limita(c.tensione, 0, 1)); F.set(d.x + cx * 0.27, (d.aria ? Math.max(d.y ?? 0, M.altezza(d.x, d.z)) : M.altezza(d.x, d.z)) + 0.86, d.z + cz * 0.27) // d.y è la quota vera, non l'altezza dalla neve
+      const p = P[c.messi], tira = 1 + 2.4 * (1 - limita(c.tensione, 0, 1)); F.set(d.x + cx * 0.27, (d.aria ? Math.max(d.y ?? 0, M.altezza(d.x, d.z)) : M.altezza(d.x, d.z)) + 0.86, d.z + cz * 0.27) // d.y è la quota vera, non l'altezza dalla neve
       let x0 = p.fx, y0 = p.y, z0 = p.fz; for (let k = 1; k <= CODA; k++) { const u = k / CODA, x = p.fx + (F.x - p.fx) * u, z = p.fz + (F.z - p.fz) * u, y = Math.max(p.y + (F.y - p.y) * u ** tira, k < CODA ? M.altezza(x, z) + 0.03 : -1e9); pezzo(c.messi + k - 1, x0, y0, z0, x, y, z); x0 = x; y0 = y; z0 = z }
     }
     const n = c.filo.count = P.length ? c.messi + CODA : 0; for (let i = 0; i < n; i++) { const q = Z[i], k = limita(q.m.distanceTo(e) / 12, 1, 7); c.filo.setMatrixAt(i, M4.compose(q.m, q.g, S3.set(k, q.l, k))) }
