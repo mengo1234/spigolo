@@ -232,7 +232,7 @@ posaSci({ spigolo: 34, piega: 52, avanti: 22 })                          // e lo
 posaSci({ piega: 26, avanti: 13, /* il resto uguale */ })                // era 32, 22
 ```
 
-A chi tiene `src/scena.js`, `passo`: chi riceve un «bravo» e cade subito dopo resta tinto di verde mentre è a terra (foglio `neve-incrocio`, 0,2–0,8 s). Prima di `this.tu.evidenzia(…)`:
+A chi tiene `src/scena.js`, `passo`: la tuta si tinge di verde, il segno del «bravo», a chi è a terra. Nei fogli della neve si accende a 2,6 s mentre ci si rialza in `spigolo` e dura fino a 0,8 s nella caduta dopo, `incrocio`. `main.js` fa già tacere il maestro in caduta (riga 382): chi manda la lode non l'ho trovato. Prima di `this.tu.evidenzia(…)`:
 
 ```js
 if (this.d?.caduta) this.evid.f = 0
@@ -242,7 +242,7 @@ Riga non provata in partita.
 
 # Giro Mac 52413461016 (`9e216019`): quello che si vede
 
-Guardati i fogli del banco, i bastoncini e cinque fogli della neve su sette. Il giro è finito rosso per un solo controllo: `urto` durava 0,158 s in più a 120 Hz che a 30 (limite 0,15). Causa: l'attesa a terra è un tratto brevissimo del tempo della caduta, e a 30 Hz un fotogramma ne saltava una parte. Ora `aTerra` avanza a passi di 1/240: **4,200 / 4,200 / 4,192 s**. Il limite è rimasto quello.
+Guardati tutti i fogli: sette del banco, i bastoncini e sette della neve. Il giro è finito rosso per un solo controllo: `urto` durava 0,158 s in più a 120 Hz che a 30 (limite 0,15). Causa: l'attesa a terra è un tratto brevissimo del tempo della caduta, e a 30 Hz un fotogramma ne saltava una parte. Ora `aTerra` avanza a passi di 1/240: **4,200 / 4,200 / 4,192 s**. Il limite è rimasto quello.
 
 Voti miei, severi; quello che conta lo dà la regia.
 
@@ -256,6 +256,6 @@ Voti miei, severi; quello che conta lo dà la regia.
 | salto | 0,48: in verticale sulla testa, composto come un ginnasta | 7 |
 | scivolata | 0,48–0,70: fianco un po' sollevato; 3,08–3,37: sci aperti a V, è il passo per girarsi | 7 |
 | bastoncini | la punta tocca a 0,23 e resta dietro al corpo che passa: giusto. Il richiamo è un po' rigido | 8 |
-| neve | solco, impronta (7,5 cm) e sbuffi al posto giusto; in `lungo` 0,2 il corpo esce dall'inquadratura | 7,5 |
+| neve, tutti e sette | tuta verde in `spigolo` 2,6–3,2 e `incrocio` 0,2–0,8; solco, impronta (7,5 cm) e sbuffi al posto giusto; in `lungo` 0,2 il corpo esce dall'inquadratura | 7,5 |
 
 Non passano in Node già su `main`, senza le mie modifiche: `flessione-pista`, `snodi-folla`, `presa-pista`. `gente-diversa` e `gente-umana` vogliono un browser.
