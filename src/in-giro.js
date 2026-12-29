@@ -227,6 +227,6 @@ export class InGiro {
       if (!colpo) s.soffio(s.grani, 'lowpass', 900 * r, 0.42 * k, 0.09)
     } else if (che === 'legno') { s.nota(310 * r, 0.05, 0.12 * k); s.nota(170 * r, 0.09, 0.14 * k); s.soffio(s.grani, 'bandpass', 1500 * r, 0.22 * k, 0.12) } else if (che === 'posa') { s.nota(190 * r, 0.09, 0.14 * k); s.soffio(s.grani, 'lowpass', 1100, 0.3 * k, 0.24) } else if (che === 'salto') s.soffio(s.grani, 'bandpass', 1200, 0.16, 0.12)
   }
-  mappa(tela, mappa, x, z) { this.lasciati.piccola(tela, mappa, x, z) }
-  cartina(tela, mappa, x, z) { this.lasciati.grande(tela, mappa, x, z) }
+  mappa(tela, mappa, x, z) { this.scorte.mappa(tela, mappa, x, z); this.lasciati.piccola(tela, mappa, x, z) }
+  cartina(tela, mappa, x, z) { this.scorte.cartina(tela, mappa); this.lasciati.grande(tela, mappa, x, z) }
 }

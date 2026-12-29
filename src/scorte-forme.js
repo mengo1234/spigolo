@@ -5,24 +5,39 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { tavola } from './scorza.js'
 import { fondi, metti, scatola, tinto, tubo } from './oggetti.js'
 
-const ferro = 0x344452, acciaio = 0x9caab1, oro = 0xffc138, buio = 0x17232b
+const pi2 = Math.PI/2, ferro = 0x344452, acciaio = 0x9caab1, oro = 0xffc138, buio = 0x17232b
 const smusso = (w,h,d,col,p,r) => tinto(metti(new RoundedBoxGeometry(w,h,d,1,r),p),col)
 const assi = [0x966041,0xaa7450,0x915836,0xa66b3e,0x885230]
 const vite = (x,y,z) => tubo([x,y,z],[x,y,z+.009],.012,acciaio,6)
-let parete, baule
+let baule
+const pareti = new Map()
+// Dove stanno i due ganci e a che altezza li tocca l'arma: le lunghe poggiano
+// a ±34 cm, le corte su ganci fatti per la loro sagoma.
+const LUNGHE = [[-.34,-.118],[.34,-.118]]
+const GANCI = { pistola:[[.07,.023],[-.06,-.070]], mitraglietta:[[.12,.048],[-.10,-.138]] }
+export const ganci = (id) => GANCI[id] ?? LUNGHE
 
-function muro() {
+function muro(id) {
+  const mensola = id === 'mensola'
   const parti = [smusso(1.48,.78,.085,ferro,[0,0,.038],.028)]
   for(let i=0;i<5;i++) parti.push(tavola(1.39,.132,.029,assi[i],[0,(i-2)*.137,.092],31+i,false))
   for(const s of [-1,1]) {
     parti.push(scatola(.054,.76,.045,buio,[s*.68,0,.114]))
     for(const y of [-.3,.3]) parti.push(vite(s*.68,y,.136))
-    // Ganci con manicotto e fine corsa.
-    const x = s*.34
-    parti.push(scatola(.049,.18,.025,ferro,[x,-.075,.122]),vite(x,-.027,.135),
-      tubo([x,-.134,.129],[x,-.134,.355],.016,acciaio,8),
-      tubo([x,-.134,.35],[x,-.043,.35],.017,oro,8))
     parti.push(scatola(.096,.028,.021,oro,[s*.55,.29,.12]))
+  }
+  // Ganci con manicotto e fine corsa.
+  if (!mensola) for(const [x,h] of ganci(id)) {
+    const y=h-.016
+    parti.push(scatola(.049,.18,.025,ferro,[x,y+.059,.122]),vite(x,y+.107,.135),
+      tubo([x,y,.129],[x,y,.355],.016,acciaio,8),
+      tubo([x,y,.35],[x,y+(GANCI[id] ? .035 : .091),.35],.017,oro,8))
+  } else {
+    // Un'asse con l'orlo davanti e due mensoline: le granate stanno in piedi.
+    parti.push(tavola(1.3,.25,.028,assi[1],[0,0,0],47,false).rotateX(-pi2).translate(0,-.174,.235),
+      scatola(1.3,.045,.016,ferro,[0,-.152,.366]))
+    for(const s of [-1,1]) parti.push(scatola(.03,.16,.028,ferro,[s*.5,-.262,.127]),
+      scatola(.03,.028,.2,ferro,[s*.5,-.202,.222]))
   }
   parti.push(smusso(1.56,.055,.34,ferro,[0,.406,.135],.018),
     smusso(1.58,.055,.35,0xeaf5ff,[0,.453,.135],.023))
@@ -87,47 +102,109 @@ function cassa() {
   return lod
 }
 
+/** `muroFisso`: l'arma che ci va, 'mensola' per le granate, niente per la cassa. */
 export function costruisciScorta(muroFisso) {
-  const g = new T.Group()
-  g.add((muroFisso ? (parete ??= muro()) : (baule ??= cassa())).clone())
+  const g = new T.Group(), k = muroFisso === 'mensola' || GANCI[muroFisso] ? muroFisso : 'lunghe'
+  if (muroFisso && !pareti.has(k)) pareti.set(k,muro(k))
+  g.add((muroFisso ? pareti.get(k) : (baule ??= cassa())).clone())
   g.name = muroFisso ? 'Armeria a muro' : 'Cassa sorpresa'
   return g
 }
 
-const APPOGGI = {
-  biathlon:[-.17955,-.10513], neve:[.06362,-.0392],
-  doppietta:[-.08762,-.13295], caccia:[-.23107,-.08171],
+/** Un pezzo del modello, coi suoi pezzi mobili fermi al loro posto. */
+function copia(originale) {
+  const g = new T.Group()
+  for (const o of originale.children) if (o.name !== 'munizione' && (o.isMesh || originale.userData?.pezzi?.[o.name] === o)) {
+    const c = o.clone(true); c.visible = true; g.add(c)
+  }
+  return g
+}
+/** Il profilo di sotto dell'arma attorno a un gancio, un punto ogni due millimetri. */
+function sotto(g,x0) {
+  const N=41, passo=.002, da=x0-.04, P=new Float32Array(N).fill(9), a=new T.Vector3(), b=new T.Vector3()
+  g.updateWorldMatrix(true,true)
+  g.traverse(o=>{
+    if (!o.isMesh) return
+    const p=o.geometry.attributes.position, I=o.geometry.index, n=I?.count ?? p.count
+    for(let i=0;i<n;i++) {
+      a.fromBufferAttribute(p,I ? I.getX(i) : i).applyMatrix4(o.matrixWorld)
+      const j=i%3===2 ? i-2 : i+1
+      b.fromBufferAttribute(p,I ? I.getX(j) : j).applyMatrix4(o.matrixWorld)
+      const l=Math.min(a.x,b.x), r=Math.max(a.x,b.x)
+      if (r<da || l>da+(N-1)*passo || r===l) continue
+      for(let k=Math.max(0,Math.ceil((l-da)/passo));k<=Math.min(N-1,Math.floor((r-da)/passo));k++)
+        P[k]=Math.min(P[k],a.y+(b.y-a.y)*(da+k*passo-a.x)/(b.x-a.x))
+    }
+  })
+  return Array.from(P,(y,k)=>[da+k*passo,y]).filter(q=>q[1]<9)
+}
+const appoggi = new WeakMap()
+/** Quanto si inclina e quanto si alza perché tocchi tutti e due i ganci. Si
+ * misura una volta per modello: se il modello cambia, il conto lo segue. */
+function appoggio(originale,v,id) {
+  if (appoggi.has(originale)) return appoggi.get(originale)
+  const G=ganci(id), S=G.map(([x])=>sotto(v,x)), quota=(L,a,x)=>{
+    let y=9
+    for(let k=1;k<L.length;k++) {
+      const [[p,q],[r,s]]=[L[k-1],L[k]], c=Math.cos(a), n=Math.sin(a), X=p*c-q*n, Z=r*c-s*n
+      if ((X-x)*(Z-x)>0 || X===Z) continue
+      const A=p*n+q*c, B=r*n+s*c
+      y=Math.min(y,A+(B-A)*(x-X)/(Z-X))
+    }
+    return y
+  }
+  let a=0
+  if (!GANCI[id]) for(let k=0;k<12;k++) {
+    const d=(quota(S[1],a,G[1][0])-quota(S[0],a,G[0][0]))/(G[1][0]-G[0][0])
+    if (!Number.isFinite(d) || Math.abs(d)>1) break
+    a-=d
+  }
+  const e=[a,Math.max(...G.map(([x,h],i)=>h-quota(S[i],a,x)).filter(y=>y>-1))]
+  if (!Number.isFinite(e[1])) e[1]=0
+  appoggi.set(originale,e)
+  return e
 }
 
 /** I figli condividono geometria e materiali col modello di Armi. Il gruppo
  * originale resta libero per la schiena e le mani del giocatore. */
 export function esposizione(originale,id) {
-  const v = new T.Group(), g = new T.Group()
-  for (const o of originale.children) if (o.isMesh) g.add(o.clone(false))
+  const v = new T.Group(), g = copia(originale)
   const box = new T.Box3().setFromObject(g)
   g.position.copy(box.getCenter(new T.Vector3())).negate()
   v.add(g); v.rotation.y = -Math.PI / 2
-  // Incidenza e quota ricavate dalle due sezioni della mesh in x=±34 cm.
-  // Evitiamo di rileggere decine di migliaia di triangoli sul telefono.
   if (id) {
-    const [a,y] = APPOGGI[id] ?? [0,0]
+    const [a,y] = appoggio(originale,v,id)
     v.rotation.order='ZYX'; v.rotation.z=a
     v.userData.quota=y
   }
   return v
 }
 
+/** Le granate in vendita, in piedi sulla mensola: quante ce ne stanno, al massimo cinque. */
+export function fila(originale) {
+  const v = new T.Group(), prima = copia(originale), box = new T.Box3().setFromObject(prima)
+  const c = box.getCenter(new T.Vector3()), d = box.getSize(new T.Vector3()), n = Math.max(2,Math.min(5,Math.floor(1.2/(d.x+.09))))
+  for(let i=0;i<n;i++) {
+    const g = i ? copia(originale) : prima, posto = new T.Group()
+    g.position.set(-c.x,-box.min.y,-c.z); posto.add(g)
+    posto.position.set((i-(n-1)/2)*Math.min(.26,1.2/n),-.16,0); posto.rotation.y=(i*1.7%1-.5)*.5
+    v.add(posto)
+  }
+  return v
+}
+
 // Targhetta in scena, leggibile anche prima di entrare nel raggio del tasto.
 const targhe = new Map()
-export function cartellino(nome, costo) {
-  const chiave = nome + costo
+export function cartellino(nome, costo, sotto = '') {
+  const chiave = nome + costo + sotto
   if (!targhe.has(chiave)) {
     const tela = document.createElement('canvas'); tela.width = 768; tela.height = 144
     const c = tela.getContext('2d')
     c.fillStyle = '#152539'; c.beginPath(); c.roundRect(2,2,764,140,35); c.fill()
     c.strokeStyle = '#e8b44e'; c.lineWidth = 6; c.stroke()
     c.textAlign = 'center'; c.textBaseline = 'middle'
-    c.fillStyle = '#fff'; c.font = 'bold 55px system-ui'; c.fillText(nome,297,69,538)
+    c.fillStyle = '#fff'; c.font = 'bold 55px system-ui'; c.fillText(nome,297,sotto?52:69,538)
+    if (sotto) { c.fillStyle = '#b9cbe0'; c.font = '600 40px system-ui'; c.fillText(sotto,297,107,538) }
     c.fillStyle = '#ffc031'; c.beginPath(); c.arc(603,72,24,0,Math.PI*2); c.fill()
     c.fillStyle = '#fff0b0'; c.font = 'bold 70px system-ui'; c.fillText(costo,686,71)
     const t = new T.CanvasTexture(tela); t.colorSpace = T.SRGBColorSpace

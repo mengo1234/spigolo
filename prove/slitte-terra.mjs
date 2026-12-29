@@ -55,10 +55,30 @@ export async function suoli() {
     fondo.add(piazza)
     fondo.updateMatrixWorld()
     const r = new T.Raycaster(), giu = new T.Vector3(0, -1, 0)
-    return (u, v) => {
+    /** Tutte le quote insieme, a caselle di `C` metri: per chi ne vuole migliaia un raggio per volta è lento. */
+    const caselle = (C) => {
+      const H = new Map(), k = Math.cos(rot), s = Math.sin(rot), P = [new T.Vector3(), new T.Vector3(), new T.Vector3()]
+      fondo.traverse(o => {
+        if (!o.isMesh) return
+        const A = o.geometry.attributes.position, I = o.geometry.index, n = I?.count ?? A.count
+        for (let i = 0; i < n; i += 3) {
+          const [a, b, c] = P.map((p, j) => { p.fromBufferAttribute(A, I ? I.getX(i + j) : i + j).applyMatrix4(o.matrixWorld); const X = p.x - x, Z = p.z - z; return [(X * k - Z * s) / C, (X * s + Z * k) / C, p.y - y] })
+          const det = (b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1])
+          if (Math.abs(det) < 1e-9) continue
+          for (let u = Math.max(-240, Math.ceil(Math.min(a[0], b[0], c[0]))); u <= Math.min(240, Math.max(a[0], b[0], c[0])); u++) for (let v = Math.max(-240, Math.ceil(Math.min(a[1], b[1], c[1]))); v <= Math.min(240, Math.max(a[1], b[1], c[1])); v++) {
+            const p = ((u - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (v - a[1])) / det, q = ((b[0] - a[0]) * (v - a[1]) - (u - a[0]) * (b[1] - a[1])) / det
+            if (p < -1e-6 || q < -1e-6 || p + q > 1 + 1e-6) continue
+            const h = a[2] + p * (b[2] - a[2]) + q * (c[2] - a[2]), w = u * 4096 + v
+            if (h < 3 && h > (H.get(w) ?? -1e9)) H.set(w, h)
+          }
+        }
+      })
+      return (u, v) => Math.max(ap.altezza(x + u * C * k + v * C * s, z - u * C * s + v * C * k) - y, H.get(u * 4096 + v) ?? -1e9)
+    }
+    return Object.assign((u, v) => {
       const X = x + u * Math.cos(rot) + v * Math.sin(rot), Z = z - u * Math.sin(rot) + v * Math.cos(rot)
       r.set(new T.Vector3(X, y + 3, Z), giu)
       return Math.max(ap.altezza(X, Z), r.intersectObject(fondo)[0]?.point.y ?? -Infinity) - y
-    }
+    }, { caselle })
   }
 }
