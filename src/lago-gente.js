@@ -34,7 +34,7 @@ export class GenteLago {
   constructor(vita) {
     this.vita = vita; this.voce = new Voce(vita); this.t = 0; this.persone = []; const G = this.G = radice(vita, 396, 484, 'lago: chi pattina'), q = (x, z) => ({ x: x - 396, z: z - 484 }), recita = (f) => (p, dt) => f.call(this, p, dt)
     this.gruppo = vita.M.persone.gruppo({ G, nome: 'lago', seme: 401, suolo: () => 0, scene: { nasce: (g) => this.nasce(g), muore: () => { this.persone = [] }, dopo: () => vita.dopoGente(this.gruppo) }, gente: [
-      { tipo: 'sciatrice', ...q(ANELLO.x + ANELLO.a - 3, ANELLO.z), giro: 0, fa: 'sta', recita: recita(this.gira) }, { tipo: 'montanaro', ...q(ANELLO.x - 6, ANELLO.z + 6), giro: 1, fa: 'sta', recita: recita(this.gira) }, { tipo: 'piumino', ...q(ANELLO.x - 8, ANELLO.z + 5), giro: 1, fa: 'sta', recita: recita(this.gira) },
+      { tipo: 'sciatrice', ...q(ANELLO.x + ANELLO.a - 3, ANELLO.z), giro: 0, fa: 'sta', gioca: true, recita: recita(this.gira) }, { tipo: 'montanaro', ...q(ANELLO.x - 6, ANELLO.z + 6), giro: 1, fa: 'sta', gioca: true, recita: recita(this.gira) }, { tipo: 'piumino', ...q(ANELLO.x - 8, ANELLO.z + 5), giro: 1, fa: 'sta', gioca: true, recita: recita(this.gira) },
       { tipo: 'bambina', ...q(PICCOLI.x + 1.5, PICCOLI.z), giro: 0, fa: 'sta', recita: recita(this.piccolo) }, { tipo: 'bambino', ...q(PICCOLI.x - 1.5, PICCOLI.z + 1), giro: 2, fa: 'sta', recita: recita(this.piccolo) }, { tipo: 'sciatore', ...q(PICCOLI.x - 1.2, PICCOLI.z - 2.4), giro: 0.4, fa: 'sta', recita: recita(this.veglia) },
       { tipo: 'nonno', ...q(379.6, 472), giro: 1.6, fa: 'parla', m: { mani: 'tasche' }, vicini: [7], cose: [] }, { tipo: 'nonna', ...q(380.4, 473.2), giro: 2.6, fa: 'parla', vicini: [6], cose: [] }] })
   }

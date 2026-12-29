@@ -19,7 +19,7 @@ export class HockeyLago {
   constructor(vita) {
     this.vita = vita; this.persone = []; this.tu = null; this.voce = new Voce(vita); this.esulta = 0; this.partita = new Partita((che, x, z, forza, o) => this.fatto(che, x, z, forza, o)); const G = this.G = radice(vita, CAMPO.x, CAMPO.z, 'lago: hockey'), q = (x, z) => ({ x: x - CAMPO.x, z: z - CAMPO.z })
     const tifo = (p, dt) => this.tifa(p, dt); this.gruppo = vita.M.persone.gruppo({ G, nome: 'lago hockey', seme: 409, suolo: () => 0, scene: { nasce: (g) => this.nasce(g), muore: () => { this.persone = [] }, dopo: () => vita.dopoGente(this.gruppo) }, gente: [
-      ...this.partita.G.map((g, i) => ({ tipo: CORPI[i][0], seme: CORPI[i][1], ...q(...g.casa()), giro: g.squadra ? Math.PI : 0, fa: 'sta', recita: (p, dt) => this.gioca(p, dt) })),
+      ...this.partita.G.map((g, i) => ({ tipo: CORPI[i][0], seme: CORPI[i][1], ...q(...g.casa()), giro: g.squadra ? Math.PI : 0, fa: 'sta', gioca: true, recita: (p, dt) => this.gioca(p, dt) })),
       { tipo: 'piumino', ...q(384.7, 450.2), giro: 1.5, fa: 'sta', recita: tifo }, { tipo: 'sciatrice', ...q(384.6, 454.3), giro: 1.7, fa: 'sta', recita: tifo }, { tipo: 'nonno', ...q(384.8, 446.5), giro: 1.4, fa: 'sta', m: { mani: 'tasche' }, recita: tifo }] })
   }
   nasce(g) { this.persone = g.gente.slice(0, 6).map((p, i) => { const L = new Lame(this.vita, this.partita.G[i].S, this.G); L.g = this.partita.G[i]; L.p = p; L.W = {}; L.e = new Float32Array(16); p.lagoL = L; const [a, b] = TINTE[L.g.squadra]; for (const q of [POSTO.sopra, POSTO.cappuccio]) { tingi(p.riga, q, a); tingi(p.riga, q + 1, b) } tingi(p.riga, POSTO.sopra + 2, 0xe9e7e0); return L }) }
@@ -32,7 +32,7 @@ export class HockeyLago {
 
   // ───────── Tu
   offerta(x, z) {
-    const m = this.vita.tuoi; if (!m || Math.hypot(x - VARCO.x, z - VARCO.z) > (this.tu ? 2.6 : 3.4)) return null; if (this.tu) return { x: VARCO.x, z: VARCO.z, r: 1.5, nome: 'Esci dalla partita', figura: 'gara', fai: () => this.esce() }
+    const m = this.vita.tuoi; if (!m || Math.hypot(x - VARCO.x, z - VARCO.z) > 3.4) return null; if (this.tu) return { x: VARCO.x, z: VARCO.z, r: 1.5, nome: 'Esci dalla partita', figura: 'gara', fai: () => this.esce() }
     return { x: VARCO.x, z: VARCO.z, r: 3.4, prima: 1, nome: 'Entra in partita', figura: 'gara', fai: () => this.entra(m) }
   }
   entra(m) {

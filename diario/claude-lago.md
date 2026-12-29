@@ -50,3 +50,12 @@ Giro Mac 52517606362. **Visto in partita:** birilli dall'inizio alla fine (4 man
 - Schermo nero nel giro 52512230444: è la scheda grafica virtuale dei Mac («Metal command buffer»), non il lago. `prove/spigolo-lago.mjs` apre un browser per scena e rifà quella in cui la scheda cede.
 - Costo nella baia, sul Mac virtuale: 121 ms senza le cose del lago, 126,3 con. Serve solo a confrontare, non sono gli fps del PC.
 - Limiti: il riflesso del sole basso ha ancora un punto bianco vicino alla camera; la schiuma dietro la motoslitta a volte si legge a celle.
+
+### Hockey nel gioco
+Giri Mac 52524717593 e 52527210937. **Visto in partita:** ingresso dal varco, ingaggio, tiro, gol tuoi, esultanza, fine (5 a 4), uscita, pattini tolti. Costo: 38,4 ms senza le cose del lago, 39,7 con (Mac virtuale).
+- A metà partita tutti scappavano. Non erano le spallate: il lago contava come «fuori pista a lungo» e arrivava il branco di lupi. Ora sul lago il branco non compare, e se c'era se ne va (`inPiazza` in `lago-ghiaccio.js`, usata da `animali.js`).
+- Chi smette di giocare non lascia più le lame sul ghiaccio; spallate e risse non fanno scappare gli adulti che giocano. Spari e botti sì.
+- La mazza passava attraverso le sponde: ora la lama si ferma 6 cm prima e si porta di fianco. `prove/lago.mjs`: 0 volte su 64.793.
+- Limite: chi gioca, da fermo, si muove ancora poco.
+- Giro 52529940370: nessuno spavento in tutta la partita (0 persone uscite). I birilli però si fermavano alla prima mano: «la gente si scansa da te» (`prossimita.js`, unita da main) tratteneva chi doveva tirare. Chi sta giocando ha `gioca: true` e resta nel suo copione; per i bambini non cambia nulla.
+- `A Claude prossimita:` una riga in `recita()` di `src/prossimita.js`: `if (p.d.gioca && !p.rif.bambino) … return copione(P, p, dt)`.
