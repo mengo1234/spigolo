@@ -5,7 +5,8 @@
 import puppeteer from 'puppeteer-core'
 import { mkdirSync, writeFileSync } from 'node:fs'
 
-async function confronto({ posto, moto, livello, su, attesa, campioni }) {
+// TRATTO62=1 confronta il filtro direzionale con il giro 55.
+async function confronto({ neve62, tratto62, posto, moto, livello, su, attesa, campioni }) {
   const F = window.__giro, s = window.__s.scena, R = s.r, N = s.nitida
   const gl = R.getContext(), T = R.domElement, X = gl.getExtension('EXT_disjoint_timer_query_webgl2')
   const pausa = ms => new Promise(f => setTimeout(f,ms))
@@ -14,6 +15,8 @@ async function confronto({ posto, moto, livello, su, attesa, campioni }) {
     const d = Object.getOwnPropertyDescriptor(o,k)
     return () => { if (d) Object.defineProperty(o,k,d); else delete o[k] }
   }
+  const neve = neve62 && (await import('/prove/neve62.js')).primaNeve62
+  const filtro = tratto62 && (await import('/prove/tratto62.js')).tratto62
   const ripristinaPrima = ripristina(s,'contrastoPrima')
   const torna = ripristina(s,'ritrae'), ritrae = s.ritrae
   const richieste = [], terne = [], foto = []
@@ -41,7 +44,9 @@ async function confronto({ posto, moto, livello, su, attesa, campioni }) {
     }
     const misure = []
     const disegna = (a,v) => {
-      s.contrastoPrima = a; s.conta = conta
+      if (neve && !neve(s.ap,a)) throw Error('Nessun tassello da confrontare')
+      if (filtro) filtro(s,a)
+      s.contrastoPrima = !tratto62 && !neve62 && a; s.conta = conta
       if (misure.length) for (const ripetiPasso of ripeti) ripetiPasso()
       const n = R.info.render.calls, q = gpu && gl.createQuery(), dati = { gpu: null }
       if (q) { richieste.push([q,dati]); gl.beginQuery(X.TIME_ELAPSED_EXT,q) }
@@ -77,6 +82,8 @@ async function confronto({ posto, moto, livello, su, attesa, campioni }) {
       return { t:s.t, velocita:window.__s.S.d.v, pos, rot, prima, dopo, variazione, rumore, misure }
     } finally {
       for (const f of tornaPassi) f()
+      if (neve) neve(s.ap,false)
+      if (filtro) filtro(s,false)
       tornaOra(); s.contrastoPrima = prima; R.setRenderTarget(bersaglio)
     }
   }
@@ -173,7 +180,7 @@ try {
     await cd.send('Emulation.setDeviceMetricsOverride',{ width,height,deviceScaleFactor:1,mobile:false })
     await new Promise(f=>setTimeout(f,400))
     for (const su of modi) for (const posto of posti) for (const moto of [false,true]) {
-      const { foto, ...r }=await p.evaluate(confronto,{ posto,moto,livello,su,attesa,campioni })
+      const { foto, ...r }=await p.evaluate(confronto,{ neve62:E.NEVE62==='1', tratto62:E.TRATTO62==='1', posto,moto,livello,su,attesa,campioni })
       const nome='contrasto55-'+misura+'-'+posto+'-'+su+'-'+(moto?'moto':'fermo')
       const media=f=>r.terne.reduce((a,t)=>a+f(t),0)/r.terne.length
       const gpu=i=>{
