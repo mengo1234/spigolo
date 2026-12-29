@@ -248,6 +248,8 @@ const fissa = (P, i, w) => { const p = K.PADRE[i], R = P.R; if (p >= 0) q2.set(-
 const preso = (n) => !!(n.azione && (n.azione.terra || n.azione.urto || n.azione.fer))
 
 
+/** La maglia si disegna davvero in questo fotogramma? Si chiede ogni volta: chi viene colpito fa arrivare le stoffe fini, e finché la scheda non le ha prese il corpo mancava per un decimo di secondo (casco e zaino per aria). Se manca la maglia fine resta la media; se manca anche quella resta la figura leggera. */
+const subito = (m) => { m.userData.disegnabile = false; return disegnabile(m) }
 export class CorpiPista {
   /** persone: () => la folla delle feste (src/persone.js), per dividere con lei le righe delle ossa e i materiali; senza, se li fa da solo. */
   constructor({ persone = () => null, livello = livelloDi() } = {}) { this.persone = persone; this.Q = {}; this.qualita(livello); qualita.suCambio(() => this.qualita(livelloDi())); this.pronti = new Map(); this.usati = 0; this.lavoro = null; this.attesa = null; this.vicino = 1e9; this.guasti = 0 }
@@ -285,8 +287,8 @@ export class CorpiPista {
   anima(n, o, dist, dt) {
     const cambio = cambioInPista(n)
     o.mix = Math.min(1, Math.max(0, o.mix + (o.esce ? -dt : dt) * (cambio ? 3 : 5))); if (o.esce && !o.mix) return this.svesti(n)
-    const Q = this.Q, L = o.maglie[0] && dist < this.daVicino(o) * (o.L ? 0.9 : 1.1) && disegnabile(o.maglie[0]) /* finché la scheda non ha pronta la maglia da vicino resta quella media: se no per due fotogrammi si vedevano casco e zaino senza corpo */ ? 0 : 1, D = K.datiOssa, k = o.riga * K.RIGA + LIV, cose = cambio ? o.mix >= fineDissolvenza : o.mix > 0.5
-    const copertura = cambio ? Math.min(1,o.mix/fineDissolvenza) : o.mix
+    const Q = this.Q, L = o.maglie[0] && dist < this.daVicino(o) * (o.L ? 0.9 : 1.1) && subito(o.maglie[0]) ? 0 : 1, nudo = !subito(o.maglie[L]), D = K.datiOssa, k = o.riga * K.RIGA + LIV, cose = !nudo && (cambio ? o.mix >= fineDissolvenza : o.mix > 0.5)
+    const copertura = nudo ? 0 : cambio ? Math.min(1,o.mix/fineDissolvenza) : o.mix
     o.L = L; o.visto = this.giro; o.g.visible = true; D[k] = L; D[k + 1] = -5; D[k + 2] = copertura; D[k + 3] = 1; if (o.maglie[0]) o.maglie[0].visible = !L; o.maglie[1].visible = !!L; if (!L) { const punti = this.persone?.()?.punti; if (punti) fascia(o.maglie[0].geometry, punti / Math.max(.3, dist - .6)) } n.maglie[0].parent.visible = copertura < 1
     for (const m of o.ferri) { m.visible = cose; m.geometry = formaAttrezzo(m, dist, Q.fine) } o.teste[0].visible = cose && dist < Q.fine * 1.2; o.teste[1].visible = cose && !o.teste[0].visible; if (o.zaini) { o.zaini[0].visible = cose && dist < Q.fine * 1.2; o.zaini[1].visible = cose && !o.zaini[0].visible }
     const ombra = n.ombra !== false; if (o.ombra !== ombra) { o.ombra = ombra; for (const m of o.maglie) if (m) m.castShadow = ombra }
