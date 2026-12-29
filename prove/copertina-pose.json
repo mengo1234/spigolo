@@ -15,5 +15,7 @@
 "g-cameriera": {"gente": {"tipo": "cameriera", "fa": "vassoio", "seme": 18, "cose": [["L", "vassoio"]]}, "giro": 20, "alta": 2.2, "basso": 0.25, "largo": 1.05, "sole": 45},
 "g-montanaro": {"gente": {"tipo": "montanaro", "fa": "sta", "seme": 14}, "giro": -20, "alta": 2.2, "basso": 0.25, "largo": 1.05},
 "g-sciatrice": {"gente": {"tipo": "sciatrice", "fa": "sta", "seme": 27, "cose": [["T", "casco1"]], "casco": true}, "giro": 26, "alta": 2.2, "basso": 0.25, "largo": 1.05, "sole": 45},
-"g-maresciallo": {"chi": "cardamone", "giro": 24, "riposo": "conserte", "umore": {}, "sguardo": [2, 1.7, 5], "alta": 2.1, "basso": 0.25, "largo": 1.05, "sole": 45}
+"g-maresciallo": {"chi": "cardamone", "giro": 24, "riposo": "conserte", "umore": {}, "sguardo": [2, 1.7, 5], "alta": 2.1, "basso": 0.25, "largo": 1.05, "sole": 45},
+"k-capo": {"krampus": "capo", "giro": -14, "alta": 2.75, "basso": 0.2, "largo": 1.0},
+"k-destro": {"krampus": "destro", "giro": 16, "alta": 2.75, "basso": 0.2, "largo": 1.0, "mani": [[0.62, 1.75, 0.3], [-0.5, 1.2, 0.4]], "sole": 45}
 }
