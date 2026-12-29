@@ -1,0 +1,42 @@
+# Tute, attrezzi, divise e vestiti (ramo `claude/spigolo-tute-attrezzi`)
+
+Base: `codex-corpi` 8524082. Chiesto da Fabio: gli sciatori in pista sembravano di plastica accanto al protagonista; poi più modelli di tute, pantaloni meno grezzi, la forma dello sciatore piegato, e divise, camerieri e après-ski.
+
+## Che cosa mancava agli sciatori di pista
+Orlo vero ai calzoni e alla giacca, pattina sulla lampo, tasconi con patta, automatici, cordini, filetti, skipass, spallacci fuori dalla giacca; scarponi con ganci e suola veri; attacchi con ski-stopper che si apre; tutti con la stessa giacca ricolorata.
+
+## Che cosa c'è adesso
+- **Attrezzi** (`attrezzi-forme.js`, `attacchi.js`, `attrezzi-gente.js`): sci, attacchi, tavola, attacco da tavola, scarponi e boot rifatti, uguali per protagonista e gente. Lo ski-stopper si apre quando lo scarpone esce; nella caduta lo sci perso ha la talloniera ribaltata (`sganciato()` in `corpi-pista.js`).
+- **Rifiniture cucite** (`strumenti/tute-rifiniture.mjs` → `public/gente/rifiniture.bin`, 200 KB): ogni persona ne ha una combinazione sua. Solo da vicino.
+- **14 giacche** (`giacche-pista.js`): i 7 modelli di prima, ognuno anche stampato: schegge, righe rétro, zig-zag, curve di livello, profilo di monti, sbieco, trapunta a rombi. Campo `stampa` in `folla.js`.
+- **7 tagli di calzoni** (`calzoni-pista.js`): fianco a contrasto, ginocchio scuro, carré, due toni, righe, schegge, tinta unita. Su tutti: cuciture ribattute, riprese al ginocchio, carré dietro, tassello, pieghe sopra lo scarpone, ginocchio e seduta lisi. I tagli 1, 4 e 5 si vedono anche nella figura lontana.
+- **Chi scia piegato** (`accosciato.js`): rotula senza bulbo, sedere pieno, orlo della giacca accostato dietro. Lavora nel vertice con gli angoli che ci sono già. Nessuna posa toccata.
+- **Divise e feste** (`capi-gente.js`): mimetica per l'esercito; per tutte e due le divise mostrine, nastro col nome (illeggibile apposta), gomiti e spalle trapuntati, strisce rifrangenti; camerieri con camicia, gilet, farfallino e cuoio ricamato; camicie a quadri con taschini e bottoni; felpa del DJ; giacche e calzoni delle feste con gli stessi tagli della pista. Il dirndl delle cameriere era già ricco e non è cambiato.
+
+## Conti
+| | prima | dopo |
+|---|---|---|
+| sciatore da vicino (npc 0) | 118 376 tri, 4,49 MB | 126 924 tri, 4,75 MB |
+| sciatore da vicino (npc 3) | 81 511 tri, 1,98 MB | 87 087 tri, 2,12 MB |
+| snowboarder/zaino (npc 10) | 84 048 tri, 2,54 MB | 91 352 tri, 3,27 MB |
+| sci «cresta», finezza massima | 15 990 tri | 30 384 tri |
+| sci della gente oltre 4,5 m | 14 700 tri | circa 9 000 tri |
+| scena del protagonista | 575 552 tri, 41 chiamate | 660 664 tri, 41 chiamate |
+| carabiniere, esercito, camerieri, DJ, feste | uguale | uguale |
+
+Le stampe, i calzoni, le divise e i vestiti delle feste sono disegno: zero triangoli e zero chiamate in più, ma un po' di conto per ogni punto dello schermo. Le cuciture dei calzoni si fermano a 11 metri. **I fps sul PC di Fabio non sono misurati.**
+
+## Visto e non visto
+- Visto in studio, prima e dopo: fogli 1-12 (sciatori, attrezzi, curva, caduta, gambe piegate, calzoni, modelli, divise, feste).
+- Non visto: vedi in fondo, «Partita vera». Mai visto sul PC di Fabio.
+
+## Chi altri lavora qui
+- `claude/spigolo-storie` (f9127cfb, 7f92d0a1) ha tolto «l'ala» sotto le braccia e «la gonna» fra le gambe. Non l'ho rifatto né copiato: qui c'è solo ciò che mancava. Provata l'unione dei due rami: nessun conflitto, e i calzoni piegati si vedono bene insieme.
+- `codex/mondo-pantaloni-vicini` è già dentro la base.
+
+## Difetti rimasti
+- Bordo un po' seghettato alla cucitura spalla-ascella nella piega forte (npc 0).
+- Colletto della camicia disegnato, non in rilievo vero: di profilo non sporge.
+
+## Prove
+`node prove/rifiniture-pista.mjs`, `node prove/tagli-vestiti.mjs`.

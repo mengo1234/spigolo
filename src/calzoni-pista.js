@@ -2,7 +2,7 @@
 // riprese che modellano il ginocchio, carré dietro, tassello al cavallo, stoffa che si ammucchia sopra lo scarpone, ginocchio e seduta lisi.
 // Tutto nel disegno, nello spazio di riposo (vRest, metri): nessun triangolo e nessuna immagine. La casella è gambe + 4: colore d'accento e modello.
 export const TAGLI_CALZONI = 7
-/** Il taglio dei calzoni della persona numero n: 0 tinta unita, 1 fianco a contrasto, 2 ginocchio scuro, 3 carré, 4 due toni, 5 righe rétro, 6 schegge tono su tono. */
+/** Il taglio dei calzoni della persona numero n: 0 tinta unita, 1 fianco a contrasto, 2 ginocchio scuro, 3 filetto a spirale, 4 due toni, 5 righe rétro, 6 schegge tono su tono. */
 export const taglioCalzoni = (n) => { const x = Math.sin(n * 37.719 + 11.3) * 43758.5453; return Math.floor((x - Math.floor(x)) * TAGLI_CALZONI) }
 const rgb = (h) => [1, 3, 5].map((k) => parseInt(h.slice(k, k + 2), 16))
 /** Il colore d'accento, '#rrggbb'. */
@@ -16,7 +16,7 @@ export function coloriCalzoni(s, persona, posto) {
   s.num.push([posto.gambe + 4, ...rgb(accentoCalzoni(persona)).map((x) => x / 255), (persona.calzone + 1) / 255])
 }
 export const CALZONI = /* glsl */`
-float caso(vec2 p); float onde(vec2 p); // definite più sotto in persone-corpo.js
+float caso(vec2 p); float onde(vec2 p); vec4 cella(int x); // definite più sotto in persone-corpo.js
 // Una fila di cucitura: distanza in mm dalla linea, metri lungo la linea. Torna (filo, solco).
 vec2 filaCalzone(float d, float lungo, float pmm){
   float vede = 1. - smoothstep(.8, 2.2, pmm), a = abs(d);
@@ -35,7 +35,7 @@ vec3 taglioCalzone(vec3 col, vec3 acc, int modello, float px, out float bordo){
   bordo = 1e3;
   if (modello == 1) { float w = .030 + .020 * smoothstep(.30, .80, y), d = abs(dF) - w; col = mix(col, acc, smoothstep(px, -px, d)); bordo = d; }
   else if (modello == 2) { float d = max(abs(y - .485 - .02 * cos(an * 2.)) - .135, (aa - 1.02) * r); col = mix(col, scuro, smoothstep(px, -px, d) * .85); bordo = d; }
-  else if (modello == 3) { float d = .775 + .060 * smoothstep(.2, 2.6, aa) - .035 * smoothstep(1.2, 1.9, an) - y; col = mix(col, acc, smoothstep(px, -px, d)); bordo = d; }
+  else if (modello == 3) { float d = abs((an - mix(.30, 1.62, smoothstep(.76, .44, y))) * r) - .0042; col = mix(col, acc, smoothstep(px, -px, d) * step(y, .80)); float w = (an - mix(.30, 1.62, smoothstep(.76, .44, y))) * r; col = mix(col, scuro, smoothstep(-px, px, w - .0042) * smoothstep(px, -px, dF) * .8); } // un filetto che gira dalla tasca davanti al ginocchio di fuori, col fianco scuro
   else if (modello == 4) { float d = y - .430 - .050 * sin(an * .5 + .5); col = mix(col, scuro, smoothstep(px, -px, d) * .9); col = mix(col, acc, smoothstep(px, -px, abs(d - .009) - .0045)); bordo = d; }
   else if (modello == 5) { float d = abs(abs(dF - .006) - .013) - .0062; col = mix(col, acc, smoothstep(px, -px, d) * smoothstep(.19, .20, y)); bordo = d; }
   else if (modello == 6) { vec2 g = vec2(an * r + p.x * .3, y) * 13.; g += .5 * vec2(onde(g * .5), onde(g * .5 + 7.)); vec2 i = floor(g), f = fract(g); float t = step(f.x * (caso(i) > .5 ? 1. : -1.) + (caso(i) > .5 ? 0. : 1.), f.y), k = caso(i + t * 17.); col = mix(col, tono, step(.45, k) * .75 + step(.82, k) * .25); }
@@ -52,18 +52,23 @@ void calzoniNeve(inout vec3 col, vec3 base, vec3 acc, int modello, float pmm, fl
   cuciCalzone(col, -dD * 1000., y, pmm, vic * gamba);
   if (abs(bordo) < .012 && modello != 5) cuciCalzone(col, bordo * 1000., modello == 1 ? y : an * r, pmm, vic);
   // il carré dietro scende al centro; il tassello a rombo sotto il cavallo
-  if (aa > 1.5 && modello != 3) cuciCalzone(col, (.846 - .030 * smoothstep(.10, .0, ax) - y) * 1000., p.x, pmm, vic);
+  if (aa > 1.5) cuciCalzone(col, (.846 - .030 * smoothstep(.10, .0, ax) - y) * 1000., p.x, pmm, vic);
   float ro = (abs(y - .715) * .55 + max(0., abs(p.z + .01) - .0) * 1. - .058) * 1000.; if (ax < .062 && abs(ro) < 12.) cuciCalzone(col, ro, p.z + y, pmm, vic);
   // le riprese: due per lato, partono dalle cuciture e muoiono prima della rotula
   for (int k = 0; k < 2; k++) { float s = k == 0 ? 1. : -1., t = (1.62 - aa) / .72; if (t < 0. || t > 1.) continue; float d = (y - .490 - s * (.052 - .026 * t)) * 1000. * s; float viv = 1. - smoothstep(.75, 1., t); vec2 c = filaCalzone(d - 2.4, aa * r, pmm); float g = smoothstep(1.2 + pmm, .1, abs(d)) * viv * (1. - smoothstep(2.5, 9., pmm)); col *= 1. - .36 * g; col = mix(col, min(vec3(.8), col * 1.5 + .035), c.x * viv * .75); gAlt += (-.0004 * g + .0011 * exp(-d * d * .006) * viv * step(0., -d)) * vic; }
+  // la cucitura del sedere, al centro, e l'ombra del solco quando ci si accoscia
+  float piegato = smoothstep(.25, 1.1, cella(p.x < 0. ? 195 : 194).w), seduto = smoothstep(.35, 1.45, cella(p.x < 0. ? 213 : 212).w);
+  if (p.z < 0. && y > .68) { if (ax < .012) cuciCalzone(col, p.x * 1000., y, pmm, vic); float o = seduto * exp(-ax * ax / .00045) * smoothstep(.69, .74, y); col *= 1. - .42 * o; gOcc *= 1. - .35 * o; }
+  { float sg = seduto * exp(-(y - .640 + .10 * (ax - .10)) * (y - .640 + .10 * (ax - .10)) / .00015) * smoothstep(2.0, 2.6, aa); col *= 1. - .20 * sg; } // la piega sotto il gluteo
   // la stoffa si ammucchia sopra lo scarpone e nel cavo del ginocchio: crinali storti, uno lungo e uno corto
   float st = onde(vec2(an * 2.1 + p.x * 9., y * 9.)), pi = (y + .020 * sin(an * 1.7 + st * 4.) + .016 * st) * 1.;
-  float c1 = pow(.5 + .5 * sin(pi * 205. + st * 5.), 2.2) * smoothstep(.215, .255, y) * smoothstep(.385, .29, y) * smoothstep(.25, .6, onde(vec2(an * 1.3 + 3., y * 26.)) + .25 * die);
-  float c2 = pow(.5 + .5 * sin(pi * 240. + st * 6.), 2.4) * smoothstep(.10, .0, abs(y - .485)) * die;
-  float c3 = pow(.5 + .5 * sin((y - ax * 1.1) * 150. + st * 5.), 2.6) * smoothstep(.645, .70, y) * smoothstep(.80, .75, y) * dav * smoothstep(.17, .10, ax);
-  float cr = c1 * .8 + c2 + c3 * .8, lontano = 1. - smoothstep(4., 14., pmm); gAlt += cr * .0021 * vic; col *= 1. + (.11 * cr - .055 * (c1 + c2 + c3 > .02 ? 1. : 0.) * smoothstep(.3, .0, cr)) * lontano;
+  float c1 = pow(.5 + .5 * sin(pi * 104. + st * 2.6), 1.7) * smoothstep(.215, .255, y) * smoothstep(.385, .29, y) * smoothstep(.25, .6, onde(vec2(an * 1.3 + 3., y * 26.)) + .25 * die);
+  float c2 = pow(.5 + .5 * sin((y + .10 * abs(an - 3.14 * sign(an)) * r * sign(y - .485)) * 118. + st * 1.6), 1.8) * smoothstep(.085, .01, abs(y - .485)) * die * piegato;
+  float c3 = pow(.5 + .5 * sin((y - ax * 1.1) * 92. + st * 2.2), 1.9) * smoothstep(.645, .70, y) * smoothstep(.80, .75, y) * dav * smoothstep(.17, .10, ax);
+  float c4 = pow(.5 + .5 * sin(atan(ax - .012, y - .690) * 9. + st * 1.6), 2.) * smoothstep(1.9, 2.5, aa) * smoothstep(.16, .05, length(vec2(ax, y - .70))) * seduto; // dal cavallo si aprono a raggiera sul gluteo
+  float cr = c4 * .7 + c1 * .8 + c2 + c3 * .8, lontano = 1. - smoothstep(4., 14., pmm); gAlt += cr * .0021 * vic; col *= 1. + (.11 * cr - .055 * (c1 + c2 + c3 + c4 > .02 ? 1. : 0.) * smoothstep(.3, .0, cr)) * lontano;
   // liso su rotula e seduta: più chiaro e più liscio; polvere di neve nelle trame basse
-  float liso = max(exp(-dot(vec2(an * r, y - .50), vec2(an * r, y - .50)) / .0032) * step(aa, 1.4), exp(-pow((y - .74) / .06, 2.)) * die * .8) * (.4 + .6 * grana);
+  float liso = max(exp(-dot(vec2(an * r, y - .50), vec2(an * r, y - .50)) / .0032) * step(aa, 1.4), exp(-(y - .74) * (y - .74) / .0036) * die * .8) * (.4 + .6 * grana);
   col = mix(col, col * 1.18 + .008, liso * .55); gRuvido = clamp(gRuvido - .09 * liso, .55, .95);
 }
 `
