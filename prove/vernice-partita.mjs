@@ -2,7 +2,7 @@
 //   PORTA=5410 USCITE=cartella LIVELLO=ultra node prove/vernice-partita.mjs   (sui Mac la chiama prove/spigolo-vernice.mjs)
 import puppeteer from 'puppeteer-core'
 import { mkdirSync, writeFileSync } from 'node:fs'
-const E = process.env, dir = (E.USCITE ?? 'prove/uscite/spigolo') + '/vernice', LIV = E.LIVELLO ?? 'ultra'; L = +(E.LENTO ?? 1); mkdirSync(dir, { recursive: true }); let male = 0; const dico = (si, che, d = '') => { if (!si) male++; console.log(`${si ? 'ok ' : 'NO '} ${che}${d !== '' ? ' · ' + d : ''}`) }
+const E = process.env, dir = (E.USCITE ?? 'prove/uscite/spigolo') + '/vernice', LIV = E.LIVELLO ?? 'ultra', L = +(E.LENTO ?? 1); mkdirSync(dir, { recursive: true }); let male = 0; const dico = (si, che, d = '') => { if (!si) male++; console.log(`${si ? 'ok ' : 'NO '} ${che}${d !== '' ? ' · ' + d : ''}`) }
 const b = await puppeteer.launch({ executablePath: E.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 600000 * L, args: ['--enable-gpu', `--use-angle=${E.ANGOLO ?? 'd3d11'}`, '--ignore-gpu-blocklist', '--enable-unsafe-swiftshader', '--no-sandbox', '--autoplay-policy=no-user-gesture-required'] }), p = await b.newPage()
 await p.evaluateOnNewDocument((l) => { localStorage.setItem('spigolo', JSON.stringify({ pratico: true, scelto: true, modo: 'joystick', attrezzo: 'sci', qualita: l })) }, LIV); await p.setViewport({ width: 1280, height: 800 })
 p.on('pageerror', (e) => { male++; console.log('ERR', (e.stack ?? e.message).split('\n').slice(0, 5).join(' | ')) }); p.on('console', (m) => { if (/context lost|CONTEXT_LOST|Shader Error|vernice:/i.test(m.text())) { male++; console.log('SCHEDA', m.text().slice(0, 700)) } })
