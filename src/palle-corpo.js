@@ -1,5 +1,6 @@
 // La palla di neve contro una persona: dove tocca davvero, che cosa le fa, la neve che resta, la voce, e chi te ne rende una. Per la gente in pista, per quella dei rifugi e per te.
 // I conti stanno in impatto-neve.js, la neve addosso in neve-attaccata.js. Le cadute sono quelle di sempre: caduta.js per te, panico.js con cedimento.js per gli altri.
+import { disegnabile } from './guardia.js'
 import * as THREE from 'three'
 import { INDICE } from './persone-corpo.js'
 import { protetto } from './armi.js'
@@ -57,7 +58,7 @@ class Addosso {
 }
 
 export class PalleCorpo {
-  constructor(cubi) { this.cubi = cubi; this.t = 0; this.mem = new WeakMap(); this.attivi = new Set(); this.dopo = []; this.io = new Colpo(); this.colpo = [0, 0, 0, 0, 0, 0]; this.ultima = null; this.neve = new NeveAttaccata(cubi.scena, () => cubi.mondo?.fx) }
+  constructor(cubi) { this.cubi = cubi; this.t = 0; this.mem = new WeakMap(); this.viste = new WeakMap(); this.attivi = new Set(); this.dopo = []; this.io = new Colpo(); this.colpo = [0, 0, 0, 0, 0, 0]; this.ultima = null; this.neve = new NeveAttaccata(cubi.scena, () => cubi.mondo?.fx) }
   get panico() { return this.S?.R?.extra?.azione?.panico ?? this.panicoProva }
   get tu() { return this.S?.R?.extra?.azione?.scena?.tu ?? this.tuProva }
   ricordo(n) { let r = this.mem.get(n); if (!r) this.mem.set(n, (r = { volte: 0, t: -99, fatte: [] })); return r }
@@ -69,7 +70,7 @@ export class PalleCorpo {
     for (let i = this.dopo.length - 1; i >= 0; i--) if (this.dopo[i].t <= this.t) this.dopo.splice(i, 1)[0].fa()
     if (this.io.gesto && this.io.g > 0.85 && !this.ioPulita) { this.ioPulita = true; this.neve.scuoti(this, 0.6) }
     if (d.caduta && !this.ioGiu) this.dopo.push({ t: this.t + 0.35, fa: () => this.neve.scuoti(this, 0.8) }); this.ioGiu = !!d.caduta
-    this.cerca = this.cerca > this.t ? this.cerca : 0; this.nevePistola(dt); this.neve.passo(dt); this.scossa(dt); this.inseguono(dt)
+    this.cerca = this.cerca > this.t ? this.cerca : 0; this.nevePistola(dt); this.neve.passo(dt); this.scossa(dt); this.inseguono(dt); this.scalda(dt)
   }
 
   // ───────── Dove tocca
@@ -102,10 +103,20 @@ export class PalleCorpo {
     vivo.manda('colpito', { chi: 'gente', rif: n, x: h.x, y: h.y, z: h.z, vx: v[0] * 0.2, vy: 0, vz: v[2] * 0.2, come: 'palla', forza: E.forza, giu: come === 'cade', da }); return prot ? 'ride' : come
   }
   osso(o, h) { let m = null, d = 1e9; for (const c of capsuleVere(o)) { const t = limita(((h.x - c[1]) * (c[4] - c[1]) + (h.y - c[2]) * (c[5] - c[2]) + (h.z - c[3]) * (c[6] - c[3])) / ((c[4] - c[1]) ** 2 + (c[5] - c[2]) ** 2 + (c[6] - c[3]) ** 2 || 1), 0, 1), l = Math.abs(Math.hypot(h.x - c[1] - (c[4] - c[1]) * t, h.y - c[2] - (c[5] - c[2]) * t, h.z - c[3] - (c[6] - c[3]) * t) - c[7]); if (l < d) { d = l; m = c[8] } } return m }
+  /** La figura con cui si cade è un'altra: finché la scheda grafica non l'ha pronta la guardia la tiene nascosta, e chi è colpito spariva. Falso: non ancora, e intanto è in fila. Col corpo vero addosso non serve. */
+  siVede(n) {
+    if (n.corpoVero?.mix > 0.5 || n.ossuto?.mix > 0.5) return true; const G = this.S.gente, paura = G?.forme?.paura; if (!paura || !G.F?.figura || this.viste.get(n) === paura) return true
+    const si = disegnabile({ userData: {}, traverse: (f) => n.maglie.forEach((o, k) => f(Object.create(o, { geometry: { value: G.F.figura(n.i, k, n.taglia, paura)[0] } }))) }); if (si) this.viste.set(n, paura); return si
+  }
+  /** Chi ti sta attorno si prepara prima, uno ogni tanto: il più vicino che manca. */
+  scalda(dt) {
+    if ((this.poi = (this.poi ?? 0) - dt) > 0) return; this.poi = 0.2; const d = this.S.d, P = this.panico, paura = this.S.gente?.forme?.paura; if (!P || !paura) return; let n = null, m = 45
+    for (const q of this.S.gente.lista) if (q.vivo && !q.servizio && this.viste.get(q) !== paura) { const l = Math.hypot(q.x - d.x, q.z - d.z); if (l < m && !protetto(q) && P.haForma(q)) { m = l; n = q } } if (n) this.siVede(n)
+  }
   /** Giù in avanti, nel verso della corsa: la spinta va in alto sul busto e la velocità che aveva resta. */
   butta(n, E) {
     const y = n.yaw ?? 0, fs = Math.sin(y), fc = Math.cos(y), fianco = E.verso === 'fianco', av = fianco ? 0.5 : 1.7 + 0.5 * E.forza, la = fianco ? E.lato * 2.4 : E.sx * 0.7, vx = fs * av + fc * la, vz = fc * av - fs * la, P = this.panico
-    if (P?.haForma(n) && !n.servizio) {
+    if (P?.haForma(n) && !n.servizio && this.siVede(n)) {
       const U = { grado: 'cade', zona: E.parte === 'testa' ? 'testa' : E.parte === 'gambe' ? 'bacino' : 'busto', come: fianco ? 'fianco' : 'avanti', male: 0, danno: 0.3, lato: 'fianco', lui: E.lato, giro: E.sx * 0.8, rotoli: E.corre > 11 ? 1 : 0, ribalta: 0, parte: null, spinta: [vx, vz], palla: true }
       if (P.colpito(n, { vx, vy: 0.5, vz, come: 'scontro', forza: E.forza, k: 0.4, urto: U, corre: E.corre }, this.S)) { n.alto = 0; n.salto = null; /* preso a mezz'aria: la caduta sa già da che altezza parte, contarla due volte lo faceva scattare in su */ this.prestaSgrida(P); return true }
     }
