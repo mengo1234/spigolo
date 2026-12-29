@@ -5,6 +5,21 @@
 - Prove Node, prima dell'ultima unione e della strisciolina: 618, di cui 159 rosse; 158 sono rosse uguali anche in main da solo, l'altra (`suono-luoghi`) misura il tempo e da sola è verde. Dopo: solo le prove dette sopra.
 - Il lavoro nuovo su gambe e pantaloni è a parte e arriva con un secondo ingresso.
 
+## Gambe e pantaloni di chi scia (secondo ingresso)
+Fogli prima/dopo: `tute-pantaloni-pose.jpg` (in piedi, conduzione, piega, salto, seduto, caduta), `tute-pantaloni-giro.jpg` (davanti, lato, dietro; 1, 4, 15 m), `tute-pantaloni-atleta.jpg` (chi gioca). Uomo, donna, bambino. `tute-orlo.jpg` è di prima dell'ultimo orlo.
+1. **Ginocchio**: rotula che si legge, pieghe dietro che si aprono e si chiudono con l'angolo, riga laterale che gira. I buchini erano la tela che bucava toppe e ghette, cucite con una maglia più rada: ora seguono la stessa tela e stanno davanti.
+2. **Coscia in alto e cavallo**: tolto il bordo a denti; nella piega la coscia gira tonda.
+3. **Forma** (`src/gamba-viva.js`): coscia, rotula, polpaccio. Larghezza diversa per persona, da uomo, da donna, da bambino e da tavola (`tagliaGamba` in `corpi-pista.js`).
+4. **Fondo**: due o tre pieghe sullo scarpone e ghetta che le segue, anche nell'ombra.
+5. **Carico e vento**: segue l'angolo vero del ginocchio, quindi esterna tesa e interna morbida. Il vento era già in `orli.js`.
+6. **Materiale**: trama, cuciture, zip, tasche e liso c'erano già; il due toni da dietro non fa più lo scalino.
+7. **Spalle rosso/nero**: confine dritto con la sua cucitura.
+- **Chi gioca** (`atleta.js`) ha la stessa forma di gamba; tolti il ricciolo di stoffa sul fianco del ginocchio e le schegge di ghetta dietro.
+- **Da lontano**: la figura leggera ha la stessa sagoma; via le macchie di pantalone sull'orlo dei bambini oltre i 10 m.
+- **Neve dopo una caduta (per la chat acqua)**: chi gioca ce l'ha già (`neve-addosso.js`). Per gli altri: una funzione in `GANCI` (`persone-corpo.js`) e una casella libera fra 198 e 206 della riga delle ossa. Nel colore, dove `strato == 3` e `vChi.x` fra 24.5 e 29.5: ginocchia a `vRest.y` .42-.58 con `vRest.z > .02`, fondo a `vRest.y < .30`. Toppe e ghette sono lo strato 13 e hanno le stesse quote.
+- **Costo**: zero triangoli in più (7 031 384 prima e dopo, quattro sciatori vicini). Il tempo è misurato solo col disegno fatto dal processore: minimo uguale (1773 e 1777 ms), mediana fra +0,6% e +4,7%, cioè dentro il rumore. **Il millisecondo sulla scheda di Fabio non è misurato.**
+- **Restano**: qualche grinza grigia nel cavallo della tuta bianca da seduti; un puntino di giacca fra le gambe del bambino visto da dietro a 15 m. Mai visti in partita vera.
+
 Base: `codex-corpi` 8524082. Chiesto da Fabio: gli sciatori in pista sembravano di plastica accanto al protagonista; poi più modelli di tute, pantaloni meno grezzi, la forma dello sciatore piegato, e divise, camerieri e après-ski.
 
 ## Che cosa mancava agli sciatori di pista
@@ -13,7 +28,7 @@ Orlo vero ai calzoni e alla giacca, pattina sulla lampo, tasconi con patta, auto
 ## Che cosa c'è adesso
 - **Attrezzi** (`attrezzi-forme.js`, `attacchi.js`, `attrezzi-gente.js`): sci, attacchi, tavola, attacco da tavola, scarponi e boot rifatti, uguali per protagonista e gente. Lo ski-stopper si apre quando lo scarpone esce; nella caduta lo sci perso ha la talloniera ribaltata (`sganciato()` in `corpi-pista.js`).
 - **Rifiniture cucite** (`strumenti/tute-rifiniture.mjs` → `public/gente/rifiniture.bin`, 200 KB): ogni persona ne ha una combinazione sua. Solo da vicino.
-- **14 giacche** (`giacche-pista.js`): i 7 modelli di prima, ognuno anche stampato: schegge, righe rétro, zig-zag, curve di livello, profilo di monti, sbieco, trapunta a rombi. Campo `stampa` in `folla.js`.
+- **14 giacche** (`giacche-pista.js`): i 7 modelli di prima, ognuno anche stampato: schegge, righe rétro, zig-zag, curve di livello, due colori con confine dritto (prima era un profilo di monti: faceva i denti sulle spalle), sbieco, trapunta a rombi. Campo `stampa` in `folla.js`.
 - **7 tagli di calzoni** (`calzoni-pista.js`): fianco a contrasto, ginocchio scuro, filetto a spirale, due toni, righe, schegge, tinta unita. Su tutti: cuciture ribattute, riprese al ginocchio, carré dietro, tassello, pieghe sopra lo scarpone, ginocchio e seduta lisi. I tagli 1, 4 e 5 si vedono anche nella figura lontana.
 - **Chi scia piegato** (`accosciato.js`): rotula senza bulbo, due glutei col solco e la cucitura in mezzo, coscia tonda, cintola che non tocca la giacca da dentro. La giacca appoggia sul sedere solo se il bacino è chinato in avanti (nella curva bassa sulla tavola il busto è dritto: spingerla lì apriva un buco davanti). L'orlo davanti si raccoglie sui fianchi. Lavora nel vertice con gli angoli che ci sono già. Nessuna posa toccata, zero triangoli.
   Guardato da dietro, di lato e davanti in: curva a destra e a sinistra, uovo, spazzaneve, conduzione, frenata, distensione, tavola sui due lati, caduta.
