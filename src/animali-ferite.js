@@ -5,15 +5,15 @@ import * as THREE from 'three'
 import { N_OSSA } from './animali-corpo.js'
 import { FERITE_GLSL } from './ferite.js'
 import { battito, forma, pezzo } from './carne.js'
-import { SCHEGGIA, VAPORE } from './spari.js'
+import { CORONA, GOCCIA, NEBBIA, SCHEGGIA, VAPORE } from './spari.js'
 
-export const QUANTE = 6, CASELLE = QUANTE * 4 + 1, DA = N_OSSA * 3, APERTI = 3
+export const QUANTE = 6, CASELLE = QUANTE * 4 + 2, DA = N_OSSA * 3, APERTI = 3
 const limita = (x, a, b) => (x < a ? a : x > b ? b : x), fra = (a, b) => a + Math.random() * (b - a), liscio = (x) => x * x * (3 - 2 * x)
 const M = new Float32Array(N_OSSA * 12), Pm = new Map(), v3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z)
 /** Le penne che volano via: più chiare e più scure, secondo la specie. */
 const PENNE = { aquila: [[0.20, 0.13, 0.08], [0.42, 0.32, 0.20]], gracchio: [[0.03, 0.03, 0.035], [0.07, 0.07, 0.08]] }
 
-/** Le ferite di un animale: posto e raggio · quanto si è bagnato, seme, 0, tipo (0 entra, 1 esce, 2 rosa di pallini) · due rivoli (verso e lunghezza): in piedi e poi a terra. */
+/** Le ferite di un animale: posto e raggio · quanto si è bagnato, seme, 0, tipo (0 entra, 1 esce, 2 rosa di pallini) · due rivoli (verso e lunghezza): in piedi e poi a terra. In fondo il fianco aperto: centro e raggio, verso fuori. */
 export const nuove = () => ({ D: new Float32Array(CASELLE * 4), n: 0, L: [], apre: null, t: 0, su: null })
 
 // ───────── Dove passa il colpo
@@ -76,29 +76,37 @@ export class FeriteAnimali {
     const S = b.S, h = b.C.O.anca * b.k, uccello = !!b.X.F.uccello, E = giudica({ forza: e.forza ?? 1, rosa: e.rosa, dist: e.dist, come: e.come, k: e.k, peso: S.peso ?? 1, uccello, parte: e.parteVera ?? 'corpo', spesso: T.spesso, largo: (uccello ? 0.6 : 0.42) * h, striscio: T.striscio }), F = b.ferite ??= nuove(), cola = (uccello ? 0.03 : 0.45 * h) * fra(0.7, 1.2)
     const r = E.raggio / b.k; segna(F, T.entra, r, e.rosa ? 2 : 0, cola / b.k); if (E.passa && T.esce) segna(F, T.esce, r * 1.35, 1, cola * 1.3 / b.k); this.vivi.add(b)
     const fuori = (q) => ({ x: q.m.x + q.n.x * 0.006, y: q.m.y + q.n.y * 0.006, z: q.m.z + q.n.z * 0.006 }), entra = fuori(T.entra), esce = E.passa && T.esce ? fuori(T.esce) : { x: entra.x - d.x * 0.01 + T.entra.n.x * 0.02, y: entra.y + 0.02, z: entra.z - d.z * 0.01 + T.entra.n.z * 0.02 }
-    const via = E.passa ? d : v3(-d.x, 0.25, -d.z).lerp(T.entra.n, 0.45).normalize() // non è uscito: il sangue torna fuori da dove è entrato
-    sangue.schizzo(entra.x, entra.y, entra.z, via.x, via.y, via.z, E.schizzo * (E.passa ? 1 : 0.6), 'testa', { entra, esce }) // 'testa': lì non vola il piumino della giacca
+    if (E.taglia > 0.85 && E.passa) sangue.schizzo(entra.x, entra.y, entra.z, d.x, d.y, d.z, E.schizzo, 'testa', { entra, esce }) // 'testa': lì non vola il piumino della giacca
+    else { this.spruzza(sangue, entra, T.entra.n, d, E, -1); if (E.passa && T.esce) this.spruzza(sangue, esce, T.esce.n, d, E, 1) }
     if (E.penne) this.penne(b, entra, d, sangue); if (E.apre) this.apri(b, T.entra, d, sangue); else if (E.schizzo > 0.8) sangue.getto(entra, T.entra.n, 0.8, 5); return true
+  }
+  /** Lo schizzo a misura di chi è colpito: da una lepre non esce il sangue di un uomo. verso 1: dove il colpo esce, tirato dalla corsa della palla; -1: dove entra, poco e corto. */
+  spruzza(sangue, p, n, d, E, verso) {
+    const K = sangue.spari, t = E.taglia, f = E.schizzo, R = [0.40, 0.014, 0.016], V = [0.34, 0.028, 0.030], u = verso > 0 ? v3(d.x, d.y, d.z).lerp(n, 0.25) : v3().copy(n), corsa = (verso > 0 ? 1 : 0.42) * (0.55 + 0.6 * t), quante = f * (verso > 0 ? 1 : 0.55) * (0.45 + 0.8 * t); u.normalize()
+    const via = (tipo, v, l, su, dim, dura, c, a, o) => K.lancia(tipo, p.x, p.y, p.z, u.x * v + fra(-l, l), u.y * v + su, u.z * v + fra(-l, l), dim, dura, c, a, { bagnato: 1, ...o })
+    via(CORONA, 0, 0, 0, 0.10 * t * (0.7 + 0.3 * f), 0.11, R, 0.85); for (let k = K.quanti(2 + 5 * t); k--;) via(NEBBIA, fra(0.2, 3.2) * corsa, 0.35 * t, fra(0, 0.5), fra(0.03, 0.075) * t * 1.3, fra(0.3, 0.75), V, fra(0.2, 0.38), { attrito: 6, cresce: 2.6, peso: 0.4 })
+    for (let k = K.quanti(70 * quante); k--;) { const v = fra(0.5, 7) * corsa; via(GOCCIA, v, v * fra(0.1, 0.3), fra(-0.3, 1.7), (0.0012 + 0.006 * Math.random() ** 3) * (0.6 + 0.5 * t), fra(0.5, 1.2), R, 1, { peso: 9.81, attrito: 0.6 }) }
+    for (let k = 0; k < 9 * quante + 1; k++) { const v = fra(0.8, 4.5) * corsa; sangue.versa({ x: p.x, y: p.y, z: p.z, vx: u.x * v + fra(-0.2, 0.2) * v, vy: u.y * v + fra(0, 1.3), vz: u.z * v + fra(-0.2, 0.2) * v, r: fra(0.5, 1.4) * (0.5 + 0.5 * t), segna: true, piccola: t < 0.7 || k % 3 > 0 }) }
   }
   penne(b, p, d, sangue) { const K = sangue.spari, C = PENNE[b.nome] ?? PENNE.gracchio, s = (b.S.raggio ?? 0.2) / 0.16; for (let k = K.quanti(16 + 8 * s); k--;) K.lancia(SCHEGGIA, p.x + fra(-0.04, 0.04) * s, p.y + fra(-0.03, 0.05), p.z + fra(-0.04, 0.04) * s, d.x * fra(0.3, 3.4) + fra(-1, 1), fra(0.1, 1.7), d.z * fra(0.3, 3.4) + fra(-1, 1), fra(0.008, 0.020) * Math.sqrt(s), fra(1.6, 4), C[k % 2], 0.96, { attrito: 4.2, peso: 0.9, cresce: 0.8, lungo: fra(2, 6), dopo: k * 0.004 }) }
 
   /** Il fianco si apre: costole e polmoni davanti all'ultima costola, il ventre dietro. Le costole stanno di traverso alla spina, in ogni specie. */
   apri(b, T, d, sangue) {
     const F = b.ferite, C = b.C, O = C.O, h = O.anca; if (F.apre) { return sangue.getto(T.m, T.n, 1, 6) } this.scalda()
-    const r = O.r, spalla = r[2 * 3 + 2], anca = r[0 * 3 + 2], q = (T.r.z - anca) / ((spalla - anca) || 1), ventre = q < 0.48, peso = b.S.peso ?? 30, raggio = h * (peso > 60 ? 0.125 : peso > 12 ? 0.135 : 0.17) * (ventre ? 1.08 : 1)
+    const r = O.r, spalla = r[2 * 3 + 2], anca = r[0 * 3 + 2], q = (T.r.z - anca) / ((spalla - anca) || 1), ventre = q < 0.48, peso = b.S.peso ?? 30, raggio = h * (peso > 60 ? 0.125 : peso > 12 ? 0.13 : 0.14) * (ventre ? 1.08 : 1), cy = Math.max(T.r.y, r[1 * 3 + 1] - 0.24 * h), c = v3(T.r.x, cy, T.r.z) // sul fianco, mai sotto la pancia
     // nel corpo a riposo: su = fuori dal fianco, Z = lungo la spina (nella gente è l'alto), X = di traverso
-    const lato = Math.sign(T.r.x) || 1, su = v3(lato, limita(T.r.y - r[1], -0.4, 0.4) * 0.5 / h, 0).normalize(), Z = v3(0, 0, 1), X = v3().crossVectors(su, Z).normalize(); Z.crossVectors(X, su)
+    const lato = Math.sign(T.r.x) || 1, su = v3(lato, limita(cy - r[1 * 3 + 1] + 0.12 * h, -0.2 * h, 0.2 * h) / h, 0).normalize(), Z = v3(0, 0, 1), X = v3().crossVectors(su, Z).normalize(); Z.crossVectors(X, su)
     // più la specie è piccola più il petto è stretto e lungo: costole fitte; il ventre della lepre è quasi tutto intestino, quello del cervo ha il rumine largo
     const stretto = ventre ? (peso > 60 ? 1.12 : 0.92) : 0.9, lungo = ventre ? (peso > 60 ? 1.1 : 1.2) : (peso > 60 ? 1.12 : 1), fondo = peso > 60 ? 0.95 : 0.75, o = pezzo(ventre ? 'ventre' : 'torace'); o.matrixAutoUpdate = false; o.userData.senzaPiede = true
-    const riposo = new THREE.Matrix4().makeBasis(X, su, Z).scale(v3(raggio * stretto, raggio * fondo, raggio * lungo)).setPosition(T.r.x - su.x * 0.035 * h, T.r.y - su.y * 0.035 * h, T.r.z), osso = T.osso < 3 ? T.osso : ventre ? 1 : 2
-    const A = F.apre = { b, o, riposo, osso, t: 0, r: v3().copy(T.r), raggio, ventre, su, pozza: 0, p: v3(), d: v3() }; F.D.set([T.r.x, T.r.y, T.r.z, raggio], F.D.length - 4)
-    this.scena.add(o); this.aperti.push(A); if (this.aperti.length > APERTI) this.chiudi(this.aperti[0]); this.segui(A); sangue.getto(A.p, { x: A.d.x, y: 0.35, z: A.d.z }, 1 + 0.4 * h, 10); if (peso > 12) sangue.brandelli(A.p, d.x * 2 + A.d.x * 2, 0.8, d.z * 2 + A.d.z * 2, peso > 60 ? 6 : 3)
+    const riposo = new THREE.Matrix4().makeBasis(X, su, Z).scale(v3(raggio * stretto * 1.32, raggio * fondo * 1.2, raggio * lungo * 1.32)).setPosition(c.x - su.x * 0.030 * h, c.y - su.y * 0.030 * h, c.z), osso = T.osso < 3 ? T.osso : ventre ? 1 : 2
+    const A = F.apre = { b, o, riposo, osso, t: 0, r: v3().copy(T.r), raggio, ventre, su, pozza: 0, p: v3(), d: v3() }; F.D.set([c.x, c.y, c.z, raggio, su.x, su.y, su.z, 0], F.D.length - 8)
+    this.scena.add(o); this.aperti.push(A); if (this.aperti.length > APERTI) this.chiudi(this.aperti[0]); this.segui(A); sangue.getto(A.p, { x: A.d.x, y: 0.35, z: A.d.z }, 0.5 + 0.8 * h, 3 + 7 * h); if (peso > 12) sangue.brandelli(A.p, d.x * 2 + A.d.x * 2, 0.8, d.z * 2 + A.d.z * 2, peso > 60 ? 6 : 3)
   }
   segui(A) {
     const C = A.b.C, R = C.R, P = C.P, r = C.O.r, i = A.osso * 3, w = A.osso * 9, k = C.k, m = A.o.matrix, a = r[i], b = r[i + 1], c = r[i + 2], f = (j) => [R[w + j] * k, R[w + 3 + j] * k, R[w + 6 + j] * k], [x0, x1, x2] = f(0), [y0, y1, y2] = f(1), [z0, z1, z2] = f(2)
     m.set(x0, x1, x2, P[i] - x0 * a - x1 * b - x2 * c, y0, y1, y2, P[i + 1] - y0 * a - y1 * b - y2 * c, z0, z1, z2, P[i + 2] - z0 * a - z1 * b - z2 * c, 0, 0, 0, 1).multiply(A.riposo); A.o.matrixWorldNeedsUpdate = true; A.p.setFromMatrixPosition(m); A.d.setFromMatrixColumn(m, 1).normalize()
   }
-  chiudi(A) { A.o.removeFromParent(); const i = this.aperti.indexOf(A); if (i >= 0) this.aperti.splice(i, 1); const F = A.b.ferite; if (F?.apre === A) { F.apre = null; F.D.fill(0, F.D.length - 4) } }
+  chiudi(A) { A.o.removeFromParent(); const i = this.aperti.indexOf(A); if (i >= 0) this.aperti.splice(i, 1); const F = A.b.ferite; if (F?.apre === A) { F.apre = null; F.D.fill(0, F.D.length - 8) } }
   /** Sangue spento, o l'animale non c'è più. */
   lava(b) { if (b.ferite?.apre) this.chiudi(b.ferite.apre); b.ferite = null; this.vivi.delete(b) }
   via() { for (const b of [...this.vivi]) this.lava(b); for (const A of [...this.aperti]) this.chiudi(A) }
@@ -113,7 +121,7 @@ export class FeriteAnimali {
         const j = terra ? 1 : 0; if (!q.g?.[j]) { (q.g ??= [])[j] = giu(b.C, q.osso); q.da ??= []; q.da[j] = q.t; F.D.set(q.g[j], o + j * 4) } F.D[o + j * 4 + 3] = q.cola * (j ? 0.6 : 1) * (1 - Math.exp(-Math.max(0, q.t - q.da[j] - 0.3) / 4)) }
       const A = F.apre, p = this.p; if (A) { A.t += dt; const vede = A.o.visible = !b.nascosto && !b.fuoriVista && b.D < 60; if (vede) { this.segui(A); p.copy(A.p) } else continue } else if (F.n) nelMondo(b.C, F.L[0].r, F.L[0].osso, p)
       const h = p.y - quota(p.x, p.z), caldo = Math.exp(-F.t / 14), fred = b.D < 16
-      if (A && A.t < 14 && Math.random() < dt * (3 + 26 * Math.exp(-A.t / 3))) S.getto(p, A.d, 0.25 + 0.7 * Math.exp(-A.t / 3), 1) // cola a battiti, sempre meno
+      if (A && A.t < 14 && Math.random() < dt * (2 + 24 * Math.exp(-A.t / 3)) * limita(b.C.O.anca * b.k, 0.12, 1)) S.getto(p, A.d, 0.25 + 0.7 * Math.exp(-A.t / 3), 1) // cola a battiti, sempre meno
       if (fred && Math.random() < dt * (A ? 7 : 2.2) * caldo) S.spari.lancia(VAPORE, p.x, p.y + 0.02, p.z, fra(-0.05, 0.05), fra(0.12, 0.3), fra(-0.05, 0.05), (A ? 0.07 : 0.035) * fra(0.7, 1.3), fra(1.2, 2.4), [0.86, 0.90, 0.95], (A ? 0.16 : 0.09) * caldo, { attrito: 0.8, cresce: 3.2 }) // il caldo che fuma nel freddo
       if (terra && b.D < 90) { const l = Math.max(0.12, b.C.O.anca * b.k), v = b.crollo?.andatura ?? 0; if (v > 0.5 && h < 0.5) S.striscia(F, p.x, p.z, Math.min(0.8, 0.25 + v / 9)); else if (v < 0.3 && !F.pozza && F.t > 1.2) { F.pozza = 1; const w = A ? 1 : 0.6; S.macchia(p.x, p.z, 0, l * 1.1 * w, l * 0.95 * w, undefined, 1, 14) } else if (A && F.pozza === 1 && F.t > 9 && v < 0.3) { F.pozza = 2; S.macchia(p.x, p.z, 0, l * 1.6, l * 1.4, undefined, 0.9, 26) } }
     }
@@ -136,9 +144,9 @@ vec4 ferAni(vec3 P,float h){ vec4 o=vec4(0.);
     if(T.w>1.5&&d<R0){ vec3 e=P/(R0*.42)+s,p0=floor(e),x=fract(e)-.5-.36*(vec3(fH(p0+1.),fH(p0+2.),fH(p0+5.))-.5); float lp=length(x),si=step(.35,fH(p0+8.))*(1.-smoothstep(R0*.7,R0,d)); m=max(m,si*(1.-smoothstep(.20,.36,lp))); w=max(w,si*(1.-smoothstep(.09,.17,lp))); c=max(c,m); b=max(b,m); }
     o=max(o,vec4(b,c,m,w)); } return o; }
 // il fianco aperto: orlo strappato, il resto non si disegna
-float apertAni(vec3 P,out float orlo){ vec4 a=texelFetch(uOssa,ivec2(${DA + QUANTE * 4},vRiga),0); orlo=0.; if(a.w<=0.) return 1.; vec3 d=P-a.xyz; float l=length(d)/a.w+(fN(P*3.1/a.w)-.5)*.34+(fN(P*11./a.w)-.5)*.16; if(sign(P.x)!=sign(a.x)) return 1.; orlo=1.-smoothstep(0.,.75,l-1.); return l; }`
+float apertAni(vec3 P,out float orlo){ vec4 a=texelFetch(uOssa,ivec2(${DA + QUANTE * 4},vRiga),0); orlo=0.; if(a.w<=0.) return 1.; vec3 d=P-a.xyz,su=texelFetch(uOssa,ivec2(${DA + QUANTE * 4 + 1},vRiga),0).xyz; float dn=dot(d,su),l=length(d-su*dn)/a.w+max(0.,abs(dn)/a.w-.75)+(fN(P*3.1/a.w)-.5)*.34+(fN(P*11./a.w)-.5)*.16; if(sign(P.x)!=sign(a.x)) return 1.; orlo=1.-smoothstep(0.,.75,l-1.); return l; }`
 /** tipo: '' la pelle, 'guscio' o 'ciuffo' il pelo. Va dopo il colore del mantello; `umido` è quello di animali-disegno.js. */
 export const COLORE = (tipo) => `if(vRiga>=0){ float orlo; if(apertAni(vQui,orlo)<1.) discard; vec4 fe=ferAni(vQui,0.); fe.x=max(fe.x,smoothstep(.05,.45,orlo)); fe.y=max(fe.y,orlo); float osso_=1.-eOcchio; fe*=osso_;
   ${tipo ? `if(fe.z>.35||orlo>.72) discard; if(fe.x>.05){ float ciocca=.55+.45*cio.b; if(hG>mix(1.,.34+.5*ciocca,fe.x*(.45+.55*fe.y))) discard; }` : ''} // bagnato, il pelo si incolla a ciocche e si abbassa
-  float lu=dot(diffuseColor.rgb,vec3(.3,.5,.2)); vec3 velo=mix(diffuseColor.rgb*vec3(.60,.06,.05),vec3(.27,.008,.010),.55+.25*lu); diffuseColor.rgb=mix(diffuseColor.rgb,mix(velo,vec3(.080,.0016,.0025),fe.y)*(.72+.5*cio.g),fe.x);
-  ${tipo ? '' : 'diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.30,.030,.028)*(.6+.8*fN(vQui*260.)),fe.z*(1.-fe.w)); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.012,.0008,.001),fe.w);'} umido=max(umido,max(fe.x*.8,fe.z)); }`
+  float lu=dot(diffuseColor.rgb,vec3(.3,.5,.2)); vec3 velo=mix(diffuseColor.rgb*vec3(.60,.06,.05),vec3(.20,.006,.008),.6+.3*lu); diffuseColor.rgb=mix(diffuseColor.rgb,mix(velo,vec3(.080,.0016,.0025),fe.y)*(.72+.5*cio.g),fe.x);
+  ${tipo ? '' : 'diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.30,.030,.028)*(.6+.8*fN(vQui*260.)),fe.z*(1.-fe.w)); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.012,.0008,.001),fe.w);'} umido=max(umido,max(fe.x*${tipo ? '.18' : '.4'},fe.z*.8)); }`
