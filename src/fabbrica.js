@@ -25,21 +25,26 @@ export const materiale = (tipo) => (veri[tipo] ??= (pronti(), FAI[tipo]()))
 // ───────── Il lavoratore
 let operaio, conto = 0
 const attese = new Map()
+function risposta({ data: d }) {
+  if (d.che === 'trama') return void accoda(() => foglioArrivato(d.k, d.c, d.r))
+  if (d.che === 'errore') console.warn('[fabbrica]', d.testo)
+  const f = attese.get(d.id + (d.che === 'errore' ? 'monta' : d.che)) ?? attese.get(d.id + 'fini'); if (f) f(d.che === 'errore' ? null : d)
+}
+/** Il villaggio dei Krampus ha un lavoratore suo, che dopo si congeda: prepara anche le copie leggere, e le case non devono aspettarlo. */
+let diKrampus = null
+const aParte = () => { if (!diKrampus) { diKrampus = new Worker(new URL('./krampus.worker.js', import.meta.url), { type: 'module' }); diKrampus.onmessage = risposta; diKrampus.onerror = (e) => { console.warn('[krampus]', e.message); for (const f of [...attese.values()]) f(null) } } return diKrampus }
+export const congeda = () => { diKrampus?.terminate(); diKrampus = null }
 function chiama() {
   if (operaio !== undefined) return operaio
   try {
     operaio = new Worker(new URL('./fabbrica.worker.js', import.meta.url), { type: 'module' })
-    operaio.onmessage = ({ data: d }) => {
-      if (d.che === 'trama') return void accoda(() => foglioArrivato(d.k, d.c, d.r))
-      if (d.che === 'errore') console.warn('[fabbrica]', d.testo)
-      const f = attese.get(d.id + (d.che === 'errore' ? 'monta' : d.che)) ?? attese.get(d.id + 'fini'); if (f) f(d.che === 'errore' ? null : d)
-    }
+    operaio.onmessage = risposta
     operaio.onerror = (e) => { console.warn('[fabbrica]', e.message); operaio = null; for (const f of [...attese.values()]) f(null) }
     const lato = fissa(); operaio.postMessage({ che: 'trame', dove: new URL(lato > 1024 ? 'muri/2k/' : 'muri/', document.baseURI).href, lato })
   } catch { operaio = null }
   return operaio
 }
-const chiedi = (m) => new Promise((fine) => { const k = m.id + m.che; attese.set(k, (d) => { attese.delete(k); fine(d) }); if (chiama()) operaio.postMessage(m); else attese.get(k)(null) })
+const chiedi = (m) => new Promise((fine) => { const k = m.id + m.che; attese.set(k, (d) => { attese.delete(k); fine(d) }); if (chiama()) (m.lavoro?.tipo === 'krampus' ? aParte() : operaio).postMessage(m); else attese.get(k)(null) })
 if (typeof document !== 'undefined') quandoSiSa(() => { scalda(); chiama() }) // i disegni e le trame si preparano mentre si guarda la schermata di casa
 
 // Quello che resta da fare nella pagina, un pezzetto per volta fra un fotogramma e l'altro
@@ -124,7 +129,7 @@ class Edificio {
     attesa.then((e) => { if (!e) return; const vecchie = this.basi; this.basi = []; const nuove = e.dati.maglie.map((m) => () => { this.metti(m).visible = false }); for (const f of nuove) accoda(f); accoda(() => { if (this.buttato) return; for (const o of vecchie) { this.R.remove(o); o.geometry.dispose() } for (const o of this.basi) o.visible = true; this.finita(e.dati); this.prima = null }) })
     return this.R
   }
-  metti(m) { const o = maglia(m, geometria(m), true); this.basi.push(o); this.R.add(o); return o }
+  metti(m) { const o = maglia(m, geometria(m), true); if (m.parti) { o.userData.parti = m.parti; o.userData.lontana = m.lontana } this.basi.push(o); this.R.add(o); return o }
   finita({ box }) { this.box = box; EDIFICI.add(this) }
   /** Da lontano spariscono telai, ghiaccioli, tazze e tavoli: a quella distanza sono meno di un punto. Da vicino (x, z nel mondo) si accendono i pezzi veri. */
   distanza(d, x, z) {

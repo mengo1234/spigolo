@@ -91,9 +91,9 @@ export class KrampusScena {
   /** Uno sparo o un botto vicino al villaggio. Da lontano lo sentono, ma non è affar loro. */
   botta(x, z, r) { if (this.K.tu && Math.hypot(x - OX, z - OZ) < 260) this.K.lite.sparo(x, z, r) }
   /** Un colpo di chi gioca su uno di loro: danno su 100, arma 'mani' | 'palla' | 'fucile'… Torna false se non si può (bambini vicini, dorme, è già a terra), 'para' se l'ha preso lo slittino. */
-  /** La porta per chi fa i danni: const e = { id, danno, arma }; vivo.manda('krampus:colpisci', e); poi si legge e.esito. Senza id si dà { x, z, r } e vale il più vicino in piedi. */
-  colpisci({ id, x, z, r = 1.2, danno, arma }) {
-    if (id == null) { let m = r; for (const k of this.K.L) { const l = Math.hypot(k.x - x, k.z - z); if (l < m && !k.nascosto && !k.capanna && !(k.lite?.giu > 0)) { m = l; id = k.id } } } return id == null ? false : this.colpito(id, danno, { arma })
+  /** La porta per chi fa i danni: const e = { id, danno, arma }; vivo.manda('krampus:colpisci', e); poi si legge e.esito. Senza id si dà { x, z, r } e vale il più vicino in piedi. botta: la stessa e di prende(e) in reazione.js; torna uguale in 'krampus:preso'. */
+  colpisci({ id, x, z, r = 1.2, danno, arma, botta }) {
+    if (id == null) { let m = r; for (const k of this.K.L) { const l = Math.hypot(k.x - x, k.z - z); if (l < m && !k.nascosto && !k.capanna && !(k.lite?.giu > 0)) { m = l; id = k.id } } } return id == null ? false : this.colpito(id, danno, { arma, botta })
   }
   colpito(id, danno, che) { return this.K.lite.colpito(id, danno, che) }
 
@@ -113,9 +113,12 @@ export class KrampusScena {
       if (!v.vero) continue; if (su && !v.corpo.gruppo.visible) v.guida.torna(); v.corpo.gruppo.visible = su; if (su) v.passo(dt, l, this.tuM)
     }
   }
-  /** Il villaggio: un pezzo per quadro, e si vede solo quando è pronto. */
+  /** Il villaggio: un po' per quadro, e si vede solo quando è pronto. */
   monta(d, lont) {
-    if (!this.casa) { if (lont > LONTANO.villaggio) return; this.lavori ??= villaggio((x, z) => this.M.altezza(x, z)); const q = this.lavori.next(); if (!q.done) return; this.casa = q.value; this.casa.visible = false; this.M.scena.add(this.casa); compilaPrima(this.casa).catch(() => {}).then(() => { this.casa.visible = true; this.pronto = true; this.M.krampus = this.casa /* da qui i muri e i pavimenti valgono anche a piedi: calpestio.js */ }); return }
+    if (!this.casa) { if (lont > LONTANO.villaggio) return; this.lavori ??= villaggio((x, z) => this.M.altezza(x, z)); const Q = this.montaggio ??= { passi: 0, quadri: 0, pezzo: '' }, t0 = performance.now(); let q, vuoti = 0; Q.quadri++
+      // tre millesimi per quadro, non un pezzetto per quadro: sono migliaia. Tre pezzetti a vuoto di fila vogliono dire che si aspetta il lavoratore, e allora basta così
+      do { const a = performance.now(); q = this.lavori.next(); if (q.done) break; Q.passi++; Q.pezzo = q.value; vuoti = performance.now() - a < .03 ? vuoti + 1 : 0 } while (vuoti < 3 && performance.now() - t0 < 3)
+      if (!q.done) return; this.casa = q.value; this.casa.visible = false; this.M.scena.add(this.casa); compilaPrima(this.casa).catch(() => {}).then(() => { this.casa.visible = true; this.pronto = true; this.M.krampus = this.casa /* da qui i muri e i pavimenti valgono anche a piedi: calpestio.js */ }); return }
     if (this.pronto && ((this.giro = (this.giro ?? 0) + 1) % 10 === 0)) this.casa.userData.distanza(this.camera.position.x, this.camera.position.z)
   }
 }

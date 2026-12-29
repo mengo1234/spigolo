@@ -40,7 +40,7 @@ export function posti(V = POSTI) {
   // lavori: { id: posto o elenco di posti }. Chi non ce l'ha non lavora. visite: dove si passa quando si va in giro
   const lavori = Object.fromEntries(Object.entries(V.lavori ?? {}).map(([k, p]) => [k, [p].flat().map(G)])), accanto = (q) => ({ x: q.x + Math.cos(q.giro) * 1.5, z: q.z + Math.sin(q.giro) * 1.5, giro: gira(q.giro - Math.PI / 3) })
   return { lavori, visite: [...Object.values(V.porte).map((p) => G(p.fuori)), ...Object.values(lavori).map((L) => accanto(L[0])), ...V.spalti.map(G).map((q) => accanto(q)), ...(V.luoghi ?? []).map(G)], muri: [...(V.capanne ?? []).map((c) => ({ ...c, m: 0.5 })), { x: V.fuoco.x, z: V.fuoco.z, giro: 0, w: 1.9, d: 1.9, m: 0.35, o: 1.7 }, { ...T, m: 0.3, o: 1.1 }, ...[...(V.ingombri ?? []), ...(V.altre ?? []).filter((q) => !q.vuoto)].map((c) => ({ m: 0.4, w: 2 * (c.r ?? 0), d: 2 * (c.r ?? 0), ...c }))],
-    letti: suoi(V.letti).map((l) => ({ ...G(l), sponda: G(l.sponda) })), porte: Object.fromEntries(Object.entries(V.porte).map(([k, p]) => [k, { dentro: { ...G(p.dentro), stretto: true }, fuori: { ...G(p.fuori), stretto: true } }])), fuoco: suoi(V.fuoco.sedute).map(G),
+    letti: suoi(V.letti).map((l) => ({ ...G(l), sponda: G(l.sponda) })), porte: Object.fromEntries(Object.entries(V.porte).map(([k, p]) => [k, { dentro: { ...G(p.dentro), stretto: true, giusto: true }, fuori: { ...G(p.fuori), stretto: true, giusto: true } }])), fuoco: suoi(V.fuoco.sedute).map(G),
     // una sedia in meno: la cuoca serve, e sta in piedi a capotavola
     tavolo: [...V.tavolo.sedute.map(G), { ...G(nelMondo(T, T.w / 2 + 0.6, 0, -Math.PI / 2)), piedi: true }], spalti: V.spalti.map(G), rampe: V.rampe.map((r) => ({ ...r, giro: gira(Math.PI - r.giro), ingresso: G(r.ingresso), uscita: G(r.uscita) })), partenza: G(V.partenza), scende: via(V.partenza.via), arrivo: G(V.arrivo), entra: via(V.entrata.via) }
 }
@@ -71,6 +71,7 @@ export class Banda {
   /** tempo: { luce 0…1, freddo 0…1 (0 = mite), bufera 0…1 }. La luce non è un orario: col buio non si scia e viene sonno. */
   passo(dt, { luce = 1, freddo = 0.4, bufera = 0 } = {}) {
     this.t += dt; this.aria = { luce, freddo, bufera }
+    if ((this.scaldato ??= 0) < this.spigoli.length) this.guardano(this.spigoli[this.scaldato++]) // la mappa si prepara uno spigolo per quadro
     for (const k of this.L) { this.sente(k, dt); if (k.fermo) continue; /* lo tiene krampus.js: sfida, rissa, stordito */ k.tempo += dt; this.fa(k, dt); if ((k.pensa -= dt) <= 0) { k.pensa = 1.5 + 2.5 * this.caso(); this.decide(k) } }
     this.conta(dt)
   }
@@ -134,10 +135,37 @@ export class Banda {
     L = L.flatMap((q) => (T.includes(q) && !q.piedi ? [dietro(q), q] : [q])); if (k.sta && T.includes(k.sta) && !k.sta.piedi) { const q = dietro(k.sta); L = [q, ...this.strade(q, L)] } else L = this.strade(k, L)
     k.strada = L.slice(1); k.meta = L[0]; k.dopo = dopo; k.sta = null }
   /** Non si passa attraverso muri, fuoco e tavola: dove la linea retta li taglia si gira attorno allo spigolo più comodo. */
-  aggira(da, L) {
-    const R = [], taglia = (a, b, m, mm = m.m) => { const [ax, az] = versoLocale(m, a.x, a.z), [bx, bz] = versoLocale(m, b.x, b.z), W = m.w / 2 + mm, D = m.d / 2 + mm, w = m.w / 2, d = m.d / 2; if (Math.abs(ax) < w && Math.abs(az) < d || Math.abs(bx) < w && Math.abs(bz) < d) return false /* chi ci sta entrando o uscendo passa dalla porta */; let t0 = 0, t1 = 1; for (const [p, d, h] of [[ax, bx - ax, W], [az, bz - az, D]]) { if (Math.abs(d) < 1e-6) { if (Math.abs(p) > h) return false; continue } const u = (-h - p) / d, v = (h - p) / d; t0 = Math.max(t0, Math.min(u, v)); t1 = Math.min(t1, Math.max(u, v)) } return t0 < t1 }
-    const va = (a, b, n) => { const m = n > 0 && this.P.muri.filter((q) => taglia(a, b, q)).sort((p, q) => dist(a, p) - dist(a, q))[0]; if (!m) return [b]; const S = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => { const q = nelMondo(m, i * (m.w / 2 + m.m + (m.o ?? 0.7)), j * (m.d / 2 + m.m + (m.o ?? 0.7))); return { x: q.x, z: q.z, stretto: true } }), libero = (p, q) => !taglia(p, q, m, mm); let best = null, w = 1e9, mm = m.m; for (; !best && mm > 0; mm -= 0.2) for (let i = 0; i < 4; i++) for (const V of [[S[i]], [S[i], S[(i + 1) % 4]], [S[i], S[(i + 3) % 4]]]) { const T = [a, ...V, b]; if (T.some((q, j) => j && !libero(T[j - 1], q))) continue; const l = T.reduce((x, q, j) => x + (j ? dist(q, T[j - 1]) : 0), 0); if (l < w) { w = l; best = V } } if (!best) return [b]; const F = []; let da_ = a; for (const q of [...best, b]) { F.push(...va(da_, q, n - 1)); da_ = q } return F }
-    let p = da; for (const q of L) { R.push(...va(p, q, 6)); p = q } return R
+  aggira(da, L) { const R = []; let p = da; for (const q of L) { R.push(...this.sentiero(p, q)); p = q } return R }
+  /** Gli spigoli di tutto quello che non si attraversa, uno largo e uno raso per i vicoli stretti. Chi vede chi si calcola una volta sola, un po' per quadro. */
+  get spigoli() {
+    if (this.spigoli_) return this.spigoli_; const M = this.scatole = this.P.muri.map((m) => ({ x: m.x, z: m.z, c: Math.cos(m.giro ?? 0), s: Math.sin(m.giro ?? 0), w: m.w / 2, d: m.d / 2, m: m.m, r: Math.hypot(m.w / 2 + m.m, m.d / 2 + m.m) })), N = []
+    this.P.muri.forEach((m, n) => { for (const o of [m.o ?? 0.7, 0.15]) for (const [i, j] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const q = nelMondo(m, i * (m.w / 2 + m.m + o), j * (m.d / 2 + m.m + o)); if (!M.some((k, u) => u !== n && this.spazio(k, q) < k.m)) N.push({ x: q.x, z: q.z, stretto: true, ...(o < 0.2 ? { giusto: true } : {}), raso: o < 0.2, vede: null }) } })
+    return this.spigoli_ = N
+  }
+  /** Quanto si è lontani da una scatola: sotto zero ci si è dentro. */
+  spazio(m, q) { const [a, b] = this.locale(m, q); return Math.max(Math.abs(a) - m.w, Math.abs(b) - m.d) }
+  /** La linea fra due punti è libera? strette: per chi parte o arriva a ridosso di un muro, il suo margine vero. */
+  sgombra(p, q, strette) {
+    const ex = q.x - p.x, ez = q.z - p.z, ll = ex * ex + ez * ez || 1
+    for (let n = 0; n < this.scatole.length; n++) {
+      const m = this.scatole[n], u = lim(((m.x - p.x) * ex + (m.z - p.z) * ez) / ll, 0, 1), hx = p.x + ex * u - m.x, hz = p.z + ez * u - m.z; if (hx * hx + hz * hz > m.r * m.r) continue
+      const g = strette?.get(n) ?? m.m; if (g === null) continue; const [ax, az] = this.locale(m, p), [bx, bz] = this.locale(m, q), W = m.w + g, D = m.d + g; let t0 = 0, t1 = 1, via = false
+      for (let k = 0; k < 2; k++) { const a = k ? az : ax, d = (k ? bz : bx) - a, h = k ? D : W; if (Math.abs(d) < 1e-6) { if (Math.abs(a) >= h) via = true; continue } const e = (-h - a) / d, f = (h - a) / d; t0 = Math.max(t0, Math.min(e, f)); t1 = Math.min(t1, Math.max(e, f)) } if (!via && t0 < t1) return false
+    } return true
+  }
+  locale(m, q) { const x = q.x - m.x, z = q.z - m.z; return [x * m.c - z * m.s, x * m.s + z * m.c] }
+  guardano(a) { if (a.vede) return a.vede; const N = this.spigoli; a.vede = []; for (let j = 0; j < N.length; j++) { const l = dist(a, N[j]); if (N[j] !== a && l < 45 && this.sgombra(a, N[j])) a.vede.push([j, l]) } return a.vede }
+  /** La strada più corta fra due punti, di spigolo in spigolo. */
+  sentiero(a, b) {
+    const N = this.spigoli, strette = new Map(); this.scatole.forEach((m, n) => { const s = Math.min(this.spazio(m, a), this.spazio(m, b)); if (s < 0) strette.set(n, null) /* chi ci sta entrando o uscendo passa dalla porta */; else if (s < m.m) strette.set(n, Math.max(0, s - 0.03)) })
+    if (this.sgombra(a, b, strette)) return [b]; const n = N.length, C = new Float64Array(n).fill(1e9), S = new Float64Array(n), H = new Float64Array(n), da = new Int16Array(n).fill(-1), fatto = new Uint8Array(n); let best = 1e9, fine = -1
+    for (let j = 0; j < n; j++) { const l = dist(a, N[j]); S[j] = l < 60 ? l + (N[j].raso ? 0.6 : 0) : 1e9; H[j] = dist(N[j], b) } // dal punto di partenza si dà per buono, e si controlla solo se serve
+    for (;;) {
+      let i = -1, w = best; for (let j = 0; j < n; j++) if (!fatto[j]) { const v = Math.min(C[j], S[j]) + H[j]; if (v < w) { w = v; i = j } } if (i < 0) break
+      if (S[i] <= C[i]) { if (!this.sgombra(a, N[i], strette)) { S[i] = 1e9; continue } C[i] = S[i]; da[i] = -1 } fatto[i] = 1
+      if (this.sgombra(N[i], b, strette)) { best = w; fine = i; continue } for (const [j, l] of this.guardano(N[i])) { const c = C[i] + l + (N[j].raso ? 0.6 : 0); if (c < C[j]) { C[j] = c; da[j] = i } }
+    }
+    if (fine < 0) return [b]; const R = [b]; for (let i = fine; i >= 0; i = da[i]) R.unshift({ x: N[i].x, z: N[i].z, stretto: true, ...(N[i].giusto ? { giusto: true } : {}) }); return R
   }
   /** Un salto alla volta: chi trova la rampa occupata guarda dagli spalti. La Schiena e La Lingua si incrociano, quindi contano come una sola. */
   rampa(k) {
