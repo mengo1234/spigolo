@@ -4,6 +4,11 @@ J=json.load(open(sys.argv[1])); r=np.random.default_rng(J.get('seme',1)); G=gnm.
 w=gnm.persona(J['seme'],J.get('sesso',0),0,J.get('forza',.75),{int(a):b for a,b in J.get('etnia',{'2':1}).items()})+(S6['F']-S6['M'])*J.get('donna',0); w=tratti.ritocca(w,**J.get('mm',{})); V=gnm.forma(w).astype(float)
 NE=['surprise','disgust','suck','compress','stretch','happy','squint','platysma','blow','funneler','smile_wide','corners_down','pucker','wink_l','wink_r','mouth_l','mouth_r','lips_in','snarl','tongue']
 if 'posa' in J: V=V+np.tensordot(sum(np.load('espressioni.npy')[NE.index(k)]*v for k,v in J['posa'].items()),gnm.A('expression_basis'),1)
+if J.get('eta'): # gli anni nella forma: borse, solchi, guance che scendono, tempie scavate (millimetri, sul disegno della pelle a 1100)
+    uvv_=K['uv']*1100; X_=abs(uvv_[:,0]-549); Y_=uvv_[:,1]; gb=lambda x,y,a,b:np.exp(-((X_-x)/a)**2-((Y_-y)/b)**2)*est; e_=J['eta']; F_=T[(G['skin']>.5)[T].all(1)]; n_=np.cross(V[F_[:,1]]-V[F_[:,0]],V[F_[:,2]]-V[F_[:,0]]); N_=np.zeros_like(V); [np.add.at(N_,F_[:,i],n_) for i in range(3)]; N_/=np.maximum(np.linalg.norm(N_,axis=1,keepdims=True),1e-12)
+    seg=lambda P,w:np.max([np.exp(-(((X_-x)**2+(Y_-y)**2)/w**2)) for x,y in zip(np.interp(np.linspace(0,1,14),np.linspace(0,1,len(P)),[p[0] for p in P]),np.interp(np.linspace(0,1,14),np.linspace(0,1,len(P)),[p[1] for p in P]))],0)*est
+    h_=1.5*gb(76,331,28,7)-1.0*gb(76,346,34,7)-1.7*seg([(37,390),(56,412),(70,438),(76,460)],8)+1.3*seg([(58,392),(76,415),(90,440)],11)-1.2*seg([(64,462),(70,500)],7)+3.0*gb(104,508,26,24)-2.2*gb(132,432,30,34)-1.6*gb(150,270,24,34)-.5*gb(0,447,60,16)
+    V=V+N_*(h_*e_*1e-3)[:,None]; V[:,1]-=e_*1e-3*(2.2*gb(96,480,50,55)+1.1*gb(92,282,34,16))
 print(J['nome'],tratti.misura(w))
 def normali(V,F):
     n=np.cross(V[F[:,1]]-V[F[:,0]],V[F[:,2]]-V[F[:,0]]); N=np.zeros_like(V); [np.add.at(N,F[:,i],n) for i in range(3)]; return N/np.maximum(np.linalg.norm(N,axis=1,keepdims=True),1e-12)
