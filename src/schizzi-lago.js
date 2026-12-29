@@ -37,7 +37,7 @@ export class Gocce {
         float d=length(vQ), a; vec3 c;
         if(vTipo<.5){ a=smoothstep(1.,.45,d)*.92; float luce=smoothstep(.55,.0,length(vQ-vec2(-.1,.35))); c=mix(vec3(.50,.64,.74),vec3(1.05,1.05,1.03),.35+.65*luce); }
         else if(vTipo<1.5){ float n=fb_(vQ*vec2(3.1,4.6)+vSeme*40.)*.62+ru_(vQ*vec2(11.,15.)+vSeme*90.)*.38; vec2 h=vQ*vec2(12.,12.)+vSeme*70.; float g=cs_(floor(h))*smoothstep(.5,.2,length(fract(h)-.5))*1.02; float s=mix(.34,.72,vK)+.34*d*d; a=smoothstep(s,s+.20,n)*.5+smoothstep(.78,.9,g)*(1.-d)*.8; a*=smoothstep(1.,.75,d)*(1.-vK*vK); c=mix(vec3(.60,.72,.80),vec3(.98,1.,1.01),smoothstep(s,s+.35,n)); }
-        else if(vTipo<2.5){ float n=ru_(vQ*5.+vSeme*30.); a=smoothstep(.07,.0,abs(d-.90-.04*(n-.5)))*(1.-vK)*(1.-vK)*.26*(.4+.6*n); c=vec3(.90,.95,.98); }
+        else if(vTipo<2.5){ float n=ru_(vQ*5.+vSeme*30.); a=smoothstep(.07,.0,abs(d-.90-.04*(n-.5)))*(1.-vK)*(1.-vK)*.09*(.4+.6*n); c=vec3(.90,.95,.98); }
         else { float n=fb_(vQ*2.4+vSeme*50.), s=.18+.62*vK; a=smoothstep(s,s+.3,n*(1.15-d*d))*mix(1.,rete_(vQ*7.+vSeme*20.),.35+.6*vK)*(1.-vK)*.85; c=vec3(.88,.93,.96); }
         a*=smoothstep(-.03,.03,vSu); if(a<.015) discard; gl_FragColor=vec4(ariaNeve(c),min(a,1.));
       }` }))
@@ -53,7 +53,7 @@ export class Gocce {
   /** Un tonfo: la corona che si apre, le gocce che la bucano, gli anelli e la schiuma che restano. */
   corona(x, y, z, vx, vz, n, forza, larga = 0.35, piatta = true) {
     for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, s = Math.sin(a), c = Math.cos(a), f = forza * caso(0.5, 1.15), r = larga * caso(0.5, 1.2); if (i % 3 === 0) this.lembo(x + s * r, y + 0.03, z + c * r, s * f * 1.3 + vx * 0.35, f * 2.5, c * f * 1.3 + vz * 0.35, caso(0.12, 0.24) * (0.7 + 0.5 * forza), y - 0.04); else this.goccia(x + s * r, y + 0.03, z + c * r, s * f * 1.8 + vx * 0.35, f * caso(1.8, 4), c * f * 1.8 + vz * 0.35, caso(0.005, 0.02), y - 0.04) }
-    if (piatta && n > 8) { for (let i = 0; i < 3; i++) this.anello(x, y, z, (0.7 + 0.6 * i) * (0.6 + 0.6 * forza) * (larga + 0.5), 1.2 + 0.6 * i); for (let i = 0; i < Math.min(9, n / 5); i++) this.chiazza(x + caso(-1, 1) * larga * 1.6, y, z + caso(-1, 1) * larga * 1.6, vx * 0.3 + caso(-0.4, 0.4), vz * 0.3 + caso(-0.4, 0.4), larga * caso(0.7, 1.5), caso(2.2, 4.2)) }
+    if (piatta) this.onda?.(x, z, 0.5 + 0.5 * forza); if (piatta && n > 8) { this.anello(x, y, z, 0.5 * (0.6 + 0.6 * forza) * (larga + 0.5), 0.8); for (let i = 0; i < Math.min(9, n / 5); i++) this.chiazza(x + caso(-1, 1) * larga * 1.6, y, z + caso(-1, 1) * larga * 1.6, vx * 0.3 + caso(-0.4, 0.4), vz * 0.3 + caso(-0.4, 0.4), larga * caso(0.7, 1.5), caso(2.2, 4.2)) }
   }
   passo(dt) {
     this.t += dt; if (!(this.m.visible = this.t < this.fino)) { if (this.t > 600) { this.t = 0; this.fino = 0; for (let i = 0; i < this.n; i++) this.D[i * PASSO + 3] = -99; this.da = 0; this.a = this.n - 1 } if (this.a < 0) return } // l'orologio riparte: coi secondi grandi i numeri perdono finezza

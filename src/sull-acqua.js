@@ -105,7 +105,9 @@ export class Lago {
      const quanti = (70 + 26 * v) * (0.6 + 2 * z) * MIE.spruzzi * dt, piega = limita(d.spigolo / 45, -1, 1)
     for (let i = quanti + Math.random(); i >= 1; i--) { const l = Math.random() < 0.5 + 0.35 * piega ? 1 : -1, lembo = Math.random() < 0.3, f = v * caso(0.12, 0.3) + 0.6; sp[lembo ? 'lembo' : 'goccia'](d.x + c * l * C.larga * 0.6 - s * caso(-0.5, 0.7), y + 0.03, d.z + s * l * C.larga * 0.6 + c * caso(-0.5, 0.7), s * v * caso(0.25, 0.6) + c * l * f, caso(0.5, 1.3) + v * caso(0.05, 0.21), -c * v * caso(0.25, 0.6) + s * l * f, lembo ? caso(0.1, 0.2) + v * 0.007 : caso(0.005, 0.017), y - 0.04) }
   }
-  get gocce() { return this.acqua ??= new Gocce(this.M.scena) }
+  get gocce() { return this.acqua ??= Object.assign(new Gocce(this.M.scena), { onda: (x, z, f) => this.onda(x, z, f) }) }
+  /** Un'increspatura vera nel riflesso del lago: parte da qui e si allarga (acqua.js, `uOnde`). */
+  onda(x, z, forza = 1) { const O = this.M.paesaggio.onde; if (!O || (this.ondaDa ?? 9) < 0.14 && forza < 1.2) return; this.ondaDa = 0; O[this.ondaI = ((this.ondaI ?? -1) + 1) % O.length].set(x, z, 0, Math.min(1.6, forza)) }
   schizza(q, n, forza) { this.peso.schizzi({ x: q.x, y: this.livello, z: q.z, vx: q.vx ?? 0, vz: q.vz ?? 0 }, Math.round(n * MIE.spruzzi), forza) }
 
   // ───────── In acqua
@@ -138,7 +140,7 @@ export class Lago {
   // ───────── Ogni fotogramma, da Peso.sciatore
   mondo(d, dt, S, A) {
     const F = this.galleggia; if (F) { F.t += dt; const u = limita(F.t / F.dura, 0, 1), k = u * u * (3 - 2 * u), x = F.da[0] + (F.a[0] - F.da[0]) * k, z = F.da[1] + (F.a[1] - F.da[1]) * k; F.G.position.set(x, 0.025 * Math.sin(F.t * 1.7), z); F.G.rotation.y = 0.5 * Math.sin(F.t * 0.35); if (u >= 1 || this.dentro(x, z) <= 0.5 || Math.hypot(d.x - F.a[0], d.z - F.a[1]) < 6 || !F.I.esiste(F.q)) this.approda() }
-    this.acqua?.passo(dt); if (this.nastro) { if (!this.nastro.fresco) this.nastro.passo(dt, 0, 0, 0, 0); this.nastro.fresco = false }
+    this.acqua?.passo(dt); this.ondaDa = (this.ondaDa ?? 9) + dt; for (const o of this.M.paesaggio.onde ?? []) o.z = Math.min(99, o.z + dt); if (this.nastro) { if (!this.nastro.fresco) this.nastro.passo(dt, 0, 0, 0, 0); this.nastro.fresco = false }
     if (this.su && (d.piedi || d.mezzo || this.dentro(d.x, d.z) <= 0)) { this.su = false; d.plana = null; this.s.z = 0 } // portati altrove dalla cartina
     this.gelo.passo(dt, d, S)
   }

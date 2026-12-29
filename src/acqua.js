@@ -39,11 +39,11 @@ export const ACQUA = {
     for (let a = 0; a + 1 < anelli.length; a++) for (let i = 0; i < n; i++) { const p = a * n + i, q = a * n + (i + 1) % n, r = p + n, s = q + n; idx.push(p, r, q, q, r, s) }
     for (let i = 0; i < n; i++) idx.push((anelli.length - 1) * n + i, pos.length / 3 - 1, (anelli.length - 1) * n + (i + 1) % n)
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('riva', new THREE.Float32BufferAttribute(riva, 1)); g.setAttribute('normal', new THREE.Float32BufferAttribute(pos.map((_, i) => (i % 3 === 1 ? 1 : 0)), 3)); g.setIndex(idx)
-    const m = new THREE.MeshStandardMaterial({ color: new THREE.Color(0.006, 0.034, 0.042), roughness: 0.06, metalness: 0, envMapIntensity: 1, side: THREE.DoubleSide }); m.userData.insieme = [0, 0]; const specchio = { value: this.specchio() }
+    const m = new THREE.MeshStandardMaterial({ color: new THREE.Color(0.006, 0.034, 0.042), roughness: 0.06, metalness: 0, envMapIntensity: 1, side: THREE.DoubleSide }); m.userData.insieme = [0, 0]; const specchio = { value: this.specchio() }, onde = this.onde = Array.from({ length: 12 }, () => new THREE.Vector4(0, 0, 99, 0)) // x, z, età, forza: le onde vere di chi nuota o cade (sull-acqua.js)
     m.onBeforeCompile = (s) => {
-      s.uniforms.uSpecchio = specchio; s.uniforms.uRumore = this.U.uRumore; s.uniforms.uTempo = this.U.uTempo; s.uniforms.uNeve = { value: tramaNeve() }; s.uniforms.uNeveFine = NEVE_FINE
+      s.uniforms.uOnde = { value: onde }; s.uniforms.uSpecchio = specchio; s.uniforms.uRumore = this.U.uRumore; s.uniforms.uTempo = this.U.uTempo; s.uniforms.uNeve = { value: tramaNeve() }; s.uniforms.uNeveFine = NEVE_FINE
       s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float riva; varying float vR; varying vec3 vM;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvR=riva; vM=position;')
-      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uRumore, uSpecchio; uniform float uTempo; varying float vR; varying vec3 vM;' + GLSL_NEVE)
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uRumore, uSpecchio; uniform float uTempo; uniform vec4 uOnde[12]; varying float vR; varying vec3 vM;' + GLSL_NEVE)
         .replace('#include <lights_fragment_maps>', '#include <lights_fragment_maps>' + RIFLESSO)
         .replace('#include <color_fragment>', `#include <color_fragment>
           vec4 r1=texture2D(uRumore,vM.xz/61.), r2=texture2D(uRumore,vM.xz/15.);
@@ -59,6 +59,7 @@ export const ACQUA = {
         .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(mix(roughnessFactor,.32,ghiaccio),.9,orlo);')
         .replace('#include <normal_fragment_maps>', `
           { vec2 w=(texture2D(uRumore,vM.xz/17.+uTempo*vec2(.011,.008)).rg+texture2D(uRumore,vM.xz/7.-uTempo*vec2(.009,.015)).ba-1.)*.050*(1.-ghiaccio);
+            for(int i=0;i<12;i++){ vec4 o=uOnde[i]; if(o.z<4.5){ vec2 v=vM.xz-o.xy; float l=length(v), s=l-.2-.85*o.z, q=s/(.32+.16*o.z); if(abs(q)<2.5) w+=v/max(l,.05)*(sin(s*13.)*exp(-q*q)*exp(-o.z*.75)/(1.+.45*l)*o.w*.42*(1.-ghiaccio)); } } // le increspature piegano il riflesso, non sono cerchi disegnati
             w-=neveTrama(vM.xz,13.,0.)*.35*orlo; normal=normalize(normal+(viewMatrix*vec4(w.x,0.,w.y,0.)).xyz); }`)
     }
     const acqua = new THREE.Mesh(g, m); acqua.receiveShadow = true; this.ap.scena.add(acqua)
