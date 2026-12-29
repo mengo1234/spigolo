@@ -69,7 +69,7 @@ export class Manto {
       if (tavola) { const no = lis(0.36, 0.52, s), ta = lis(0.36, 0.52, -s), fr = 1 - lis(0.10, 0.19, Math.abs(s)); k0 = q[0] * no + q[4] * ta + q[1] * fr + q[2] * Math.max(0, 1 - no - ta - fr) }
       else { const sp = lis(0.48, 0.74, s), pu = lis(0.08, 0.15, s) * (1 - lis(0.24, 0.32, s)), ta = lis(0.09, 0.15, -s) * (1 - lis(0.31, 0.39, -s)), da = lis(0.24, 0.32, s) * (1 - sp), di = lis(0.31, 0.39, -s); k0 = q[0] * sp + q[1] * da + q[2] * pu + q[3] * ta + q[4] * di + 0.3 * (q[2] + q[3]) * Math.max(0, 1 - sp - pu - ta - da - di) }
       for (let i = 0; i < nx; i++) {
-        const a = j * nx + i, k1 = k0 * (1 + 0.6 * q[5] * lim(X[a] / (tavola ? 0.12 : 0.045), -1, 1)), k = lim(k1 * tra(0.42 + 1.02 * L[a], 1, lis(0.72, 1, k1)), 0, 1), g = G[a], cop = g - (1.0 - 0.95 * k - 0.30 * lis(0, 0.3, k))
+        const a = j * nx + i, k1 = k0 * (1 + 0.6 * q[5] * lim(X[a] / (tavola ? 0.12 : 0.045), -1, 1)), k = lim(k1 * tra(0.52 + 0.80 * L[a], 1, lis(0.30, 1, k1)), 0, 1), g = G[a], cop = g - (1.0 - 0.95 * k - 0.30 * lis(0, 0.3, k))
         H[a] = via[a] ? -0.02 : k < 0.02 ? -0.004 : lim(cop * 0.022, -0.004, 0.0026) + lis(-0.05, 0.07, cop) * (0.0078 * k * k * (0.35 + 1.1 * g) * bordo[a] + C[a] * lis(0.12, 0.8, k) * (0.62 + 0.6 * g)) * (1 - 0.3 * crosta) - 0.003 * (1 - bordo[a]); V[a * 3 + 1] = Y[a] + H[a]
       }
     }
