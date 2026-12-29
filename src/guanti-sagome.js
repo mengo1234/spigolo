@@ -118,6 +118,12 @@ function opponente(P,semplice) {
     }
     const a=TAU*j/(semplice ? 6:8)
     v.copy(p).addScaledVector(fascia,r*cos(a)).addScaledVector(fianco,r*sin(a))
+    // L'imbottitura si prolunga verso l'unghia. Lato del manico, radice
+    // e polpastrello restano sui campioni di presa, anche con due aste.
+    if (semplice && i===4 && j%6<=3) {
+      v.addScaledVector(asse,j%3===0 ? 2 : 3.5)
+      v.addScaledVector(fascia,1.5*cos(a))
+    }
     P.punto(v,v.x,v.y,v.z)
   }
 }
@@ -133,8 +139,19 @@ export function guantoSagoma(B,P,griglia,zona,lod) {
     },zona)
     return
   }
-  griglia(B,5,8,(k,j,v)=>muffolaVicina(P,v,k,j),zona)
-  griglia(B,3,6,opponente(P,true),zona,null,.56)
+  // Tela opaca sulla muffola, rinforzo satinato sul pollice. La seconda
+  // tinta del guanto sfuma dal palmo fino al risvolto alle estremità delle
+  // dita. Usiamo gli indici dei quadri per non sdoppiare vertici e normali.
+  griglia(B,5,8,(k,j,v)=>muffolaVicina(P,v,k,j),zona,null,.25)
+  if (B) {
+    const inizio=B.I.length-5*8*6
+    // Tre campioni sul palmo, poi i due anelli dell’estremità.
+    for (let k=1;k<4;k++) for (let j=1;j<=3;j++) {
+      B.Z[B.I[inizio+6*(8*k+j)]]=zona+1
+    }
+    for (let q=inizio+4*8*6;q<B.I.length;q++) B.Z[B.I[q]]=zona+1
+  }
+  griglia(B,3,6,opponente(P,true),zona,null,.45)
 }
 
 // Le cinque dita sono riservate alla fila vicina. Zone e triangoli
