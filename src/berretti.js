@@ -23,11 +23,11 @@ export const QUALITA_CAPPELLI = { giri: [224, 112, 48], file: [44, 22, 9], pelur
 
 /** disegno: lo schema dei punti (vedi SCHEMI); alto: quanto resta morbido in cima; risvolto: altezza in metri; pompon: raggio. */
 export const CAPPELLI = {
-  pompon: { nome: 'berretto col pompon', maglia: true, disegno: 'righe', cima: 0.012, alto: 0.012, risvolto: 0.062, pompon: 0.036 },
-  trecce: { nome: 'berretto alto a trecce', maglia: true, disegno: 'liscio', cima: 0.016, alto: 0.03, trecce: 14, risvolto: 0.058, pompon: 0.038 },
+  pompon: { nome: 'berretto col pompon', maglia: true, disegno: 'righe', cima: 0.009, alto: 0.006, risvolto: 0.062, pompon: 0.036 },
+  trecce: { nome: 'berretto alto a trecce', maglia: true, disegno: 'liscio', cima: 0.011, alto: 0.017, trecce: 14, risvolto: 0.058, pompon: 0.038 },
   marinaio: { nome: 'berretto da marinaio', maglia: true, disegno: 'liscio', cima: 0.006, risvolto: 0.052, corto: 0.022 },
-  morbido: { nome: 'berretto morbido', maglia: true, disegno: 'melange', cima: 0.008, alto: 0.014, dietro: 0.022, risvolto: 0 },
-  norvegese: { nome: 'berretto norvegese', maglia: true, disegno: 'fiocchi', cima: 0.014, risvolto: 0, orecchie: true, pompon: 0.026 },
+  morbido: { nome: 'berretto morbido', maglia: true, disegno: 'melange', cima: 0.007, alto: 0.006, dietro: 0.022, risvolto: 0 },
+  norvegese: { nome: 'berretto norvegese', maglia: true, disegno: 'fiocchi', cima: 0.008, risvolto: 0, orecchie: true, pompon: 0.026 },
   cappellino: { nome: 'cappellino' },
   fascia: { nome: 'fascia di maglia', maglia: true, disegno: 'greca' },
   cappuccio: { nome: 'cappuccio' },
@@ -71,7 +71,7 @@ export const versoY = (a, y) => { // gli stessi conti di raggio(): la direzione 
 }
 export const davanti = (a) => Math.abs(Math.atan2(Math.sin(a), Math.cos(a)))
 /** L'orlo dei berretti: sopra le sopracciglia, giù fino a metà orecchio, poi la nuca. */
-export const orlo = (a, su = 0) => { const q = davanti(a); return 0.017 + su - 0.052 * sfuma(0.55, 1.45, q) - 0.014 * sfuma(1.7, 2.9, q) }
+export const orlo = (a, su = 0) => { const q = davanti(a); return su * (.6 + .2 * Math.cos(q)) - .0065 + .0235 * Math.cos(q) }
 
 // ───────── La maglia
 const PUNTI = 112, FERRI = 64, FASCIA = 48 // punti in un giro, righe dello schema; dalla riga FASCIA in giù c'è il risvolto
@@ -141,11 +141,11 @@ function berretto(G, T, C, d, seme) {
     const p = v === 0 ? suTesta(0, 0, lento(0, 0) + e) : suTesta(a, v * lungo(angoli, a), lana - schiacciata + e)
     // La tensione del filato arrotonda la salita dalla tempia alla sommità.
     // Una cupola ellittica raccoglie la lana al di sopra delle ossa parietali.
-    const sommo = .109 + T.cima + (T.alto ?? 0)
+    const sommo = .1045 + T.cima + (T.alto ?? 0)
     const ascissa = p[0]/.111, ordinata = (p[2]-.005)/.133
     const calotta = sommo * Math.sqrt(Math.max(0, 1-ascissa*ascissa-ordinata*ordinata))
     const oltre = sfuma(.024,.092,p[1]) * sfuma(.96,.54,v)
-    p[1] += Math.max(-.002,Math.min(.012,calotta-p[1])) * oltre * .82
+    p[1] += Math.max(-.002,Math.min(.005,calotta-p[1])) * oltre * .82
     // La cima del modello morbido ricade sulla nuca. La piega laterale cambia
     // con chi lo porta, lasciando ferme la fronte e l'imboccatura.
     const cede = T.dietro ?? 0
@@ -268,7 +268,7 @@ function etichetta(B, p, n = 0) {
 
 // ───────── La fascia: due strati di maglia, più alta sulle orecchie
 function fascia(G, T, C, d, seme) {
-  const P = new Pelle(), Q = QUALITA_CAPPELLI, mezzo = (a) => 0.036 - 0.052 * sfuma(0.5, 1.5, davanti(a)) + 0.004 * sfuma(1.9, 2.9, davanti(a)), alto = (a) => 0.027 + 0.017 * Math.exp(-(((davanti(a) - 1.6) / 0.62) ** 2)), nv = [30, 18, 8][d]
+  const P = new Pelle(), Q = QUALITA_CAPPELLI, mezzo = (a) => -.008 + .024 * Math.cos(davanti(a)), alto = (a) => .021 + .014 * Math.exp(-(((davanti(a) - 1.6) / .8) ** 2)), nv = [30, 18, 8][d]
   P.stendi(Q.giri[d], nv, (u, v) => {
     const a = (u - .5) * PI2, g = v * PI2, c = Math.cos(g), s = Math.sin(g)
     const h = Math.sign(c) * Math.abs(c) ** .42, k = Math.sign(s) * Math.abs(s) ** .6

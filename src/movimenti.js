@@ -203,12 +203,18 @@ export function vivo(c, t) {
 }
 /** Porta una mano (quanto k 0..1) verso una posa: p posto, d verso delle dita, q palmo, [chiuse, pollice], g gomito. x e i versi laterali sono «dalla sua parte». */
 function posa1(c, i, k, p, d, q, f, g) { const s = i ? -1 : 1, T = c.T, o = i ? B.R : B.L, L = [s * p[0], p[1], p[2], s * g[0], g[1], g[2], s * d[0], d[1], d[2], s * q[0], q[1], q[2], f[0], f[1]]; for (let j = 0; j < 14; j++) T[o + j] = lerp(T[o + j], L[j], k) }
+/** Braccia conserte: gli avambracci uno sull'altro appoggiati al petto. La mano di sotto sparisce fra il petto e il braccio opposto, quella di sopra avvolge il bicipite. Chi ha il seme dispari le incrocia al contrario. */
+export function conserte(c, k) {
+  const su = c.seme & 1, giu = 1 - su
+  posa1(c, giu, k, [-.030, 1.232, .125], [-.66, .52, -.54], [-.52, .10, -.85], [.05, .10], [.62, -1, .12])
+  posa1(c, su, k, [-.078, 1.220, .232], [-.76, .44, -.60], [-.52, -.10, -.85], [.46, .34], [.62, -1, .38])
+}
 // come tiene le mani chi non ha niente da fare: cambia ogni tanto, e ognuno ha le sue abitudini
 const RIPOSI = [
   () => {},
   (c, k) => { for (const i of [0, 1]) posa1(c, i, k, [.212, .978, .055], [-.25, -.8, .5], [-.8, 0, -.4], [.25, .2], [1, -.1, -.8]) },          // in tasca tutte e due
   (c, k) => posa1(c, c.seme & 1, k, [.212, .978, .055], [-.25, -.8, .5], [-.8, 0, -.4], [.25, .2], [1, -.1, -.8]),                              // una sola
-  (c, k) => { posa1(c, 0, k, [-.10, 1.21, .22], [-1, .05, 0], [0, 0, -1], [.35, .2], [1, -.7, .3]); posa1(c, 1, k, [-.11, 1.17, .245], [-1, .15, -.15], [0, 0, -1], [.35, .2], [1, -.7, .3]) }, // conserte
+conserte, // conserte
   (c, k) => { const i = c.seme >> 1 & 1; posa1(c, i, k, [.185, 1.045, .035], [-.35, -.5, .75], [-.9, 0, -.3], [.3, .1], [1, .05, -.75]); c.T[B.brz] += (i ? -1 : 1) * 2 * k }, // una mano sul fianco
   (c, k) => { posa1(c, 0, k, [.03, .985, .185], [-.75, -.5, .3], [-.1, 0, -1], [.35, .3], [.9, -.8, 0]); posa1(c, 1, k, [.0, .96, .215], [-.75, -.5, .3], [-.1, 0, -1], [.4, .3], [.9, -.8, 0]) }, // una nell'altra, davanti
   (c, k) => { for (const i of [0, 1]) posa1(c, i, k, [.05, .955, -.165], [-.7, -.6, -.1], [0, 0, -1], [.35, .3], [1, .05, -.6]); c.T[B.sx] -= 2 * k },                        // dietro la schiena
