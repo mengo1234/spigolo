@@ -47,9 +47,13 @@ Su main da `d72d403e`. In orizzontale la riga della frase è larga al massimo 46
 Su main da `834d5611`: riga nelle impostazioni (`src/impostazioni.js`), da 0 a 1, di serie 1, scrive `volumi.fischio`. Il suono che la legge lo porta la sessione dell'audio.
 
 ## La schermata di caricamento
-Fabio ha mandato la registrazione del caricamento di GTA VI e la vuole uguale nel ritmo e nella composizione, ma con le nostre cose. Di quel gioco non c'è nessuna immagine, scritta o musica: misurati solo tempi e misure.
+Fabio ha mandato la registrazione del caricamento di un altro gioco e vuole quel ritmo, ma con le nostre cose. Di quel gioco non c'è nessuna immagine, scritta o musica: misurati solo tempi e misure.
 - **Come è fatta:** fondo ardesia, una striscia storta col luogo dentro, davanti il personaggio che esce dal bordo in alto. Otto secondi a quadro: viene su in 1,4, resta, si spegne in 1,7. Figura e luogo scorrono piano uno contro l'altro. In basso a destra «Spigolo» e che cosa sta facendo il gioco.
 - **I cinque quadri:** Bomba alla Kalcheralm, Toni alla Flecknerhütte, Greta alla Enzianhütte, Volpe al Rinneralm, Milo sopra la valle. Sul telefono tre per volta, a turno.
 - **Da dove vengono i disegni:** foto del gioco (`prove/spigolo-luoghi.mjs`, `prove/spigolo-pose.mjs`) ridipinte da `strumenti/caricamento-disegni.py`. Per rifarne uno basta rifare la foto.
 - **Perché solo CSS:** mentre carica il filo principale è fermo; trasparenza e posizione le porta avanti la scheda grafica (`src/caricamento.css`, scelta dei quadri in `index.html`). Le vecchie regole sono uscite da `stile.css` e `spigolo.css`.
 - **Prova:** `prove/spigolo-caricamento.mjs`, sette formati; con `GIOCO=1` anche dentro il caricamento vero.
+
+## La pagina iniziale
+Stessa mano dei quadri (`src/copertina.css`): striscia storta con la cresta al tramonto, davanti Bomba che scia e la gente del paese con un krampus, sotto il nome e un tasto solo, Entra. Al posto della vecchia foto della scena.
+**Il nome è staccato dal disegno:** `strumenti/nome-gioco.py` disegna `src/caricamento/nome.svg` e lo scrive in `index.html` e nel manifesto. Si cambia con un comando, i disegni non si toccano. Aspetta la scelta di Fabio.
