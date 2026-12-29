@@ -23,6 +23,7 @@ import { arrivati } from './chi-sale.js'
 import { ingombro, spazio, stacca, uscita } from './spazio.js'
 import { terreno, lastra, NEVE } from './neve-gente.js'
 import { latoSolitario, passoSolitario } from './linee-sciatori.js'
+import { gusto, velocita } from './fisica-sci.js'
 import { avanza, caso, fermo, istante, momento, tecnica, vaga } from './tecnica.js'
 import { indole } from './persona.js'
 import { bisogni, eAncora, inPosa, linea, panorama, siFerma } from './voglie.js'
@@ -258,7 +259,7 @@ export class AltriSciatori {
     const C = indole(n); this.mente.sveglia(n); if (C.liv === liv) Object.assign(n, { v: C.v[0] + (C.v[1] - C.v[0]) * (0.75 * caso(n.i * 4.7) + 0.25 * Math.random()), amp: Math.min(P.w * 0.32, amp * C.ampia), onda: onda * C.corta, basso: n.tipo === 'velocista' ? 0.95 : n.basso })
     n.amp = Math.min(n.amp, n.onda * (n.liv === 0 ? 0.18 : 0.15))
     n.di = n.v; n.finito = false; n.linea = 0; n.tetto = null; n.verso = null; n.meta = null; n.scopo = null; n.debito = n.rientro = 0; n.va = null; n.rx = n.rz = n.ry = n.ox = n.oz = n.conTe = 0; n.la = null
-    n.corpo.scale.x = 1; if (n.fum) n.fum.visible = false; n.svolte = null; n.sbaglio_ = n.sbilico = null; n.regge = null; n.strada = n.stanco = 0; n.vera = null; n.slancio = 1; n.diverbio = null; n.ripensa_ = 0; n.rimessa = n.daTerra = false; n.ferma_ = 0; n.decide = 1 + 3 * Math.random(); this.piede(n)
+    n.corpo.scale.x = 1; if (n.fum) n.fum.visible = false; n.svolte = null; n.sbaglio_ = n.sbilico = null; n.regge = null; n.strada = n.stanco = 0; n.vera = n.fase_ = n.piega_ = null; n.lato_g = 0; n.diverbio = null; n.ripensa_ = 0; n.rimessa = n.daTerra = false; n.ferma_ = 0; n.decide = 1 + 3 * Math.random(); this.piede(n)
   }
   /** Chi va in tavola col destro davanti è allo specchio: la figura leggera si gira qui, il corpo da vicino in corpi-pista.js. */
   piede(n) { n.maglie[0].parent.scale.x = n.tavola && n.forma !== 'paura' && tecnica(n).goffo ? -1 : 1 }
@@ -505,7 +506,7 @@ export class AltriSciatori {
     if (n.ruolo === 'allievo') return this.inFila(n, dt, d, dist)
     const [ax, az, tx, tz] = this.dove(n, n.s), x = ax, z = az
     const su = (this.altezza(x + tx, z + tz) - this.altezza(x - tx, z - tz)) / 2, discesa = Math.max(0, -su)
-    let cede = n.v * (n.liv === 0 ? 1 : 0.8 + Math.min(0.45, discesa * 1.5)), plow = n.liv === 0 ? 1 : 0, meta = 0
+    let cede = n.v * gusto(n.liv, discesa), plow = n.liv === 0 ? 1 : 0, meta = 0
     if (n.fuori_) { const u = n.fuori_; u.t -= dt; if (n.blend > 0) n.latoPosto += u.v * Math.max(0.5, n.vc) * dt; if (u.t < 0 || n.blend <= 0) n.fuori_ = null }
     if (n.blend > 0 && n.stato === 'scia') n.blend = Math.max(0, n.blend - dt * Math.max(0.12, n.vc / 26))
 
@@ -549,7 +550,7 @@ export class AltriSciatori {
     if (n.gruppo?.lezione && n.stato === 'scia') plow = n.gruppo.lezione.spazzaneve(n, plow)
     cede = T.cede; plow = Math.max(plow, T.plow)
     if (n.di !== n.v) { n.di = n.v; n.vc = Math.min(n.v, n.vc + 6) } // chi gli cambia il passo da fuori (le prove delle palle di neve) lo vede subito
-    { const a = (cede - n.vc) * Math.min(1 / dt, cede < n.vc ? 2.4 : 0.9); n.acc = (n.acc ?? 0) + (a - (n.acc ?? 0)) * Math.min(1, dt * 8); n.vc = Math.max(0, n.vc + n.acc * dt) } // anche accelerare e frenare hanno un inizio e una fine
+    velocita(n, dt, cede, -su, m.storta * (1 - n.blend), m.gira * (1 - n.blend), n.basso + I.uovo, n.fuga > 0 ? 1 : 0) // pendio, neve, aria e lamine: src/fisica-sci.js
     { // chi va a fermarsi al bordo taglia in diagonale: più è di traverso, meno scende
       let t = n.classe ? 0 : m.storta * (1 - n.blend); if (n.stato === 'arriva' || n.stato === 'frena') { const D = Math.max(1, n.posto.s - n.da - 3), u = Math.min(1, Math.max(0, (n.s - n.da) / D)); if (n.blend < 1) t += (n.latoPosto - (this.lat(n, n.s) - n.latoPosto * n.blend) / (1 - n.blend)) * 6 * u * (1 - u) / D }
       n.s += n.vc * (n.classe ? 1 / Math.sqrt(1 + t * t) : avanza(n, dt, t)) * dt
@@ -570,8 +571,8 @@ export class AltriSciatori {
     if (n.daYaw != null) { n.resto = verso(yaw, n.daYaw); n.daYaw = null }
     if (n.resto) { yaw += n.resto; n.resto *= 1 - Math.min(1, dt * 2.5); if (Math.abs(n.resto) < 0.01) n.resto = 0 }
     // la curva va con la curvatura della traiettoria (il seno): piena all'apice, piatta al cambio di spigolo
-    const X = tecnica(n), resta = 1 - n.blend, fase = momento(n, this).fase; n.forza = (n.forza ?? 0) + (Math.min(1, m.forza * n.v * [0.16, 0.2, 0.24][n.liv]) * (1 - n.blend * 0.8) - (n.forza ?? 0)) * Math.min(1, dt * 5); const forza = n.forza
-    const curva = Math.max(-1.1, Math.min(1.1, Math.sin(fase + X.anticipo) * forza * Math.min(1, n.vc / 3) + T.curva))
+    const X = tecnica(n), resta = 1 - n.blend, fase = n.fase_ = momento(n, this).fase; n.forza = (n.forza ?? 0) + (Math.min(1, m.forza * n.vc * [0.16, 0.2, 0.24][n.liv]) * (1 - n.blend * 0.8) - (n.forza ?? 0)) * Math.min(1, dt * 5); const forza = n.forza
+    const piega = Math.max(-1.1, Math.min(1.1, Math.sin(fase + X.anticipo) * forza * Math.min(1, n.vc / 3) + T.curva)), curva = n.piega_ = n.piega_ == null || dt > 0.2 ? piega : n.piega_ + Math.max(-dt * 4.2, Math.min(dt * 4.2, (piega - n.piega_) * Math.min(1, dt * 11))) // un corpo ci mette mezzo secondo a passare da una lamina all'altra
     // gli sci non puntano sempre dove si va: chi derapa li tiene più di traverso, chi scende sui talloni di traverso del tutto
     yaw += (I.gira - (X.derapa * (1 + 1.4 * (n.gelo ?? 0)) + 0.14 * (n.gelo ?? 0)) * Math.sin(fase - 0.55) * Math.min(1, forza * 1.6)) * resta * Math.min(1, n.vc / 2.5) + (X.foglia ? X.foglia * (X.goffo ? -1 : 1) * (1.05 + 0.3 * Math.cos(fase)) * resta * (1 - meta) : 0)
     n.gira_ = n.gira_ === undefined || n.vera == null ? yaw : n.gira_ + verso(n.gira_, yaw) * Math.min(1, dt * 14); n.vera = 1; yaw = n.gira_
