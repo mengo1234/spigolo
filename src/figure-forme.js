@@ -33,11 +33,11 @@ export function sulCorpo(p, capo) {
   p[0] *= 1 + (v(0) - 1) * w; const k = p[2] > 0 ? v(1) : v(2), c = S(0, .05, Math.abs(p[2])); p[2] *= 1 + (k - 1) * w * c
 }
 /** La corporatura di un adulto: vita, fianchi, sedere, petto e pancia da 0 a 1, ognuno per conto suo. d è un dado solo per questo, così il resto della persona non cambia. */
-export function corporatura(d, donna, vecchio) {
+export function corporatura(d, donna, vecchio, dirndl = false) {
   if (donna) {
-    const q = vecchio ? d.uno(['morbida', 'morbida', 'media', 'minuta']) : d.uno(['minuta', 'atletica', 'atletica', 'media', 'media', 'formosa', 'formosa', 'formosa', 'morbida', 'pera'])
-    const [petto, vita, fianchi, sedere, robusto] = { minuta: [.12, .45, .12, .22, -.22], atletica: [.32, .55, .28, .55, -.08], media: [.48, .55, .42, .48, .06], formosa: [.90, .95, .85, .86, .04], morbida: [.80, .30, .78, .68, .50], pera: [.36, .70, .95, .88, .14] }[q], v = (x, a) => Math.min(1, Math.max(0, x + d.fra(-a, a)))
-    return { tipo: q, petto: v(petto, .10), vita: v(vita, .08) * (vecchio ? .55 : 1), fianchi: v(fianchi, .09), sedere: v(sedere, .09), robusto: robusto + d.fra(-.08, .08), pancia: (q === 'morbida' ? d.fra(.15, .4) : 0) + (vecchio ? .12 : 0), cala: vecchio ? 1 : 0 }
+    const q = vecchio ? d.uno(['morbida', 'morbida', 'media', 'minuta']) : dirndl ? d.uno(['media', 'formosa', 'formosa', 'morbida']) : d.uno(['minuta', 'atletica', 'atletica', 'media', 'media', 'formosa', 'formosa', 'formosa', 'morbida', 'pera'])
+    const [petto, vita, fianchi, sedere, robusto] = { minuta: [.12, .45, .12, .22, -.22], atletica: [.32, .55, .28, .55, -.08], media: [.48, .55, .42, .48, .06], formosa: [1, 1, .95, .95, .02], morbida: [.80, .30, .78, .68, .50], pera: [.36, .70, .95, .88, .14] }[q], v = (x, a) => Math.min(1, Math.max(0, x + d.fra(-a, a)))
+    return { tipo: q, petto: v(petto, .10), vita: v(vita, .08) * (vecchio ? .55 : 1), fianchi: v(fianchi, .09), sedere: v(sedere, .09), robusto: robusto + d.fra(-.08, .08), pancia: (q === 'morbida' ? d.fra(.15, .4) : 0) + (vecchio ? .12 : 0), cala: vecchio ? 1 : 0, spalle: d.fra(-.45, .20) - (q === 'formosa' || q === 'pera' ? .25 : 0) }
   }
   const q = vecchio ? d.uno(['pancia', 'pancia', 'largo', 'asciutto', 'medio']) : d.uno(['asciutto', 'asciutto', 'medio', 'medio', 'medio', 'atletico', 'atletico', 'largo', 'pancia'])
   const [robusto, spalle, pancia] = { asciutto: [-.24, -.25, 0], medio: [.06, 0, .05], atletico: [.12, .75, 0], largo: [.52, .60, .18], pancia: [.42, .05, .85] }[q]

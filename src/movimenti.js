@@ -219,8 +219,9 @@ export function vivo(c, t) {
 function posa1(c, i, k, p, d, q, f, g) { const s = i ? -1 : 1, T = c.T, o = i ? B.R : B.L, L = [s * p[0], p[1], p[2], s * g[0], g[1], g[2], s * d[0], d[1], d[2], s * q[0], q[1], q[2], f[0], f[1]]; for (let j = 0; j < 14; j++) T[o + j] = lerp(T[o + j], L[j], k) }
 /** Braccia conserte: gli avambracci uno sull'altro appoggiati al petto. La mano di sotto sparisce fra il petto e il braccio opposto, quella di sopra avvolge il bicipite. Chi ha il seme dispari le incrocia al contrario. */
 export function conserte(c, k) {
-  const su = c.seme & 1, giu = 1 - su
-  posa1(c, giu, k, [-.030, 1.232, .125], [-.66, .52, -.54], [-.52, .10, -.85], [.05, .10], [.62, -1, .12])
+  const su = c.seme & 1, giu = 1 - su, f = c.posa.forma ?? {}
+  if (f.donna && !f.bambino) posa1(c, giu, k, [-.030, 1.232, .125], [-.66, .52, -.54], [-.52, .10, -.85], [.05, .10], [.62, -1, .12]) // col seno sotto non c'è posto: si posa anche lei sul braccio
+  else posa1(c, giu, k, [-.045, 1.218, .085], [-.78, .10, -.62], [-.52, .10, -.85], [.05, .10], [.62, -1, .12])
   posa1(c, su, k, [-.078, 1.220, .232], [-.76, .44, -.60], [-.52, -.10, -.85], [.46, .34], [.62, -1, .38])
 }
 // come tiene le mani chi non ha niente da fare: cambia ogni tanto, e ognuno ha le sue abitudini

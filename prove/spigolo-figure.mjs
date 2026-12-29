@@ -13,7 +13,7 @@ const pagina = async (nome) => {
   await p.exposeFunction('salva', (n, foto) => { writeFileSync(join(DOVE, `${versione}-${n}.jpg`), Buffer.from(foto, 'base64')); console.log(versione, n) })
   await p.goto(`http://127.0.0.1:${E.PORTA ?? 5410}/prove/${nome}.html`); await p.waitForFunction('window.pronto'); return p
 }
-const ORA = ['tre'] // senza argomenti (i giri sui Mac) solo quello che si sta rifacendo; vuoto = tutto
+const ORA = ['tre', 'donne'] // senza argomenti (i giri sui Mac) solo quello che si sta rifacendo; vuoto = tutto
 const vuole = (n) => parti.length ? parti.includes(n) : !ORA.length || ORA.includes(n)
 try {
   if (vuole('pista')) await (await pagina('gente')).evaluate(async () => {
@@ -63,6 +63,14 @@ try {
       ST.pulisci(); const q = ST.aggiungi(tipo, seme, 0, 0, 0, 0, { cappello: true }), P = q.posa, l = P.L.braccio + P.L.avambraccio, metti = (b) => { P.azzera(); P.avanti(); for (const [L, s] of [['L', 1], ['R', -1]]) { const a = P.M[L].braccio * 3; P.mano(L, P.P[a] + s * b[0][0] * l, P.P[a + 1] + b[0][1] * l, P.P[a + 2] + b[0][2] * l, s * b[1][0], b[1][1], b[1][2]) } P.avanti(); P.scrivi(q.riga) }
       for (const [posa, b] of Object.entries(B)) { metti(b); for (const [v, az, d] of [['fronte', 10, 2.4], ['lato', 80, 2.4], ['dietro', 170, 2.4], ['vicino', 55, 1.2]]) await foto(`giunture-${nome}-${posa}-${v}`, 1.27 * q.spec.scala, az, d, d > 2 ? 30 : 32) }
       if (nome !== 'maglione') for (let i = 0; i <= 7; i++) { metti(tra(B.giu, B.alto, i / 7)); await foto(`moto-${nome}-${i}`, 1.35 * q.spec.scala, 25, 2.4, 34) }
+    }
+  }, LANA)
+  // otto donne adulte e quattro uomini, a 2 e a 5 metri: si devono distinguere anche con la giacca
+  if (vuole('donne')) await (await pagina('persone-studio')).evaluate(async (prendi) => {
+    const { K } = ST, lana = await (0, eval)(prendi), { Corpo } = await import('/src/movimenti.js'), foto = async (n, y, az, d, campo) => { ST.scatta([0, y, 0], az, d, .06, campo); await window.salva(n, ST.r.domElement.toDataURL('image/jpeg', .93).split(',')[1]) }
+    for (const [nome, tipo, seme] of [['sciatrice-1', 'sciatrice', 1], ['sciatrice-14', 'sciatrice', 14], ['sciatrice-10', 'sciatrice', 10], ['sciatrice-4', 'sciatrice', 4], ['sciatrice-6', 'sciatrice', 6], ['cameriera-3', 'cameriera', 3], ['cameriera-13', 'cameriera', 13], ['piumino-6', 'piumino', 6], ['cameriere-1', 'cameriere', 1], ['cameriere-3', 'cameriere', 3], ['sciatore-3', 'sciatore', 3], ['nonno-3', 'nonno', 3]]) {
+      ST.pulisci(); const q = ST.aggiungi(tipo, seme), c = new Corpo(q.posa, seme); c.suolo = () => 0; for (let i = 0; i <= 90; i++) { K.aria(i / 60, 0, 0, 0); c.riposo(); c.quadro(1 / 60, q.riga) } const D = lana(q)
+      for (const [v, az] of [['fronte', 5], ['trequarti', 45], ['lato', 90], ['dietro', 175]]) { await foto(`figura-${nome}-2m-${v}`, 1.12 * q.spec.scala, az, 2, 40); if (v !== 'dietro') await foto(`figura-${nome}-5m-${v}`, .92 * q.spec.scala, az, 5, 23) } if (D) ST.s.remove(D)
     }
   }, LANA)
   // le tre cose bocciate da Fabio: braccia che salgono (60-180 gradi), braccia conserte, orlo di berretti e fascia
