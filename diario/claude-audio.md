@@ -103,7 +103,10 @@ Fotogramma più caro di tutta la sequenza: 4,9 → 6,8 ms. `scia()` in questo gi
 ## Partita guidata
 La parte `guidata` di `prove/spigolo-audio.mjs` sale su motoslitta e gatto coi tasti, spara, sveglia lo yeti e scia mentre passano i fatti di aereo ed eventi. L'aereo vero sta sul suo ramo: qui i suoi fatti sono mandati a mano sul bus. 
 - Giro 52408636278: **prova sbagliata, non i suoni.** Partiva dal giro dimostrativo, dove il gioco non lascia guidare, sparare né svegliare lo yeti, e la musica tace apposta. Valgono solo aereo (52 fatti su 52 suonati, -20,0/-3,2) ed eventi (tutti suonati, -28,7/-2,7), senza saturazione né scatti.
-- Ora parte con le levette, e ci sono anche una sciata e un inseguimento per la musica. Giro 52410179257, in attesa.
+- Ora parte con le levette, e ci sono anche una sciata e un inseguimento per la musica. 
+- **Giro 52410179257, prima partita guidata vera (171 s).** Ha trovato un difetto che la sequenza preparata nascondeva: col gatto a tutto gas, un urto e la musica insieme si arrivava a fondo scala (+0,7 dB, 16 campioni, a 77,4 s). Rimedi: freno morbido all'uscita (`argine` in `suono.js`, sotto -3 dB non tocca niente), gatto -2 dB, musica -3 dB. Da riprovare nel giro 52416174245.
+- Riusciti: sciata, gatto, due spari, inseguimento a cinque stelle, 48 fatti dell'aereo su 48, tutti gli eventi. Falliti nella prova, non nei suoni verificati: salita sulla slitta e risveglio dello yeti. Ora la prova dice perché.
+- La musica segue la partita: aria e cetra sciando, tensione appena rubi il mezzo, tensione piena e spazzole con cinque stelle, poi si scioglie.
 
 ## Storia nuova: 447 battute da incidere (29/12)
 - Elenco della trama: `diario/battute-da-incidere.json` sul ramo `claude/spigolo-trama` (visto a 3d2012e1), 39.244 lettere. Prima avevano la voce 149 battute su 324, ora 4 su 400: le altre le legge la voce del dispositivo.
@@ -119,6 +122,22 @@ La parte `guidata` di `prove/spigolo-audio.mjs` sale su motoslitta e gatto coi t
 - Misurato: nessun campione saturo. Prima le nove stavano fra -20,2 e -18,7 dB, ora fra -22,5 (Toni sottovoce) e -16,1 (Milo che urla). L'altezza mediana di Milo sale da 153 a 178 Hz, quella dello speaker da 175 a 216.
 - Da giudicare a orecchio: pronuncia, naturalezza, stacchi fra i pezzi, accento di Bomba. Le code nuove sono corte (20-80 ms contro 80-140): sentire se la fine della parola è tagliata.
 - **Nessuna voce del gioco è cambiata.** Si sostituisce solo dopo la scelta di Fabio.
+
+## Voci: 27 timbri diversi, scelti (29/12)
+- Giro 52404292771: parole capite, ma gli uomini si somigliavano fino a 0,89 (1 = stessa voce). Giro 52409626568: 800 timbri provati su cinque macchine, 549 buoni, scelti i 27 più lontani fra loro. Somiglianza massima misurata nelle prese con accento: **0,63**; fra i timbri di serie è 0,69.
+- I timbri sono fissati in `strumenti/cast-timbri.json`: rifarli dà la stessa voce. Alternative di Bomba in `cast-alternative.json`.
+- Whisper capisce 26 personaggi su 27 con errore sotto 0,09. Jonas era a 0,16: rifatto più lento, giro 52416072019.
+- Scena di prova: «ronzio» della trama, 25 battute fra Bomba, Sepp e Thea (`strumenti/scena-prova.json`), con gli umori tradotti in ritmo, forza e pause (`UMORI` in `timbri.py`). Stesso giro.
+- Da giudicare a orecchio: naturalezza, emozione, accenti rispettosi. **Nessuna voce del gioco è cambiata.**
+
+## Agganci del parlato (messi)
+`src/incisioni.js`, `src/regia.js` e `prove/voci.mjs`, da `strumenti/agganci-parlato.mjs` di 0bd2fde4. `prove/voci.mjs` ora accetta sia la bocca di oggi sia quella nuova: riuscita con tutte e due.
+
+## Fischio, accendino, sbuffo (`src/fumo-suoni.js`)
+- Cinque varianti ciascuno. Il calcolo gira in disparte (`fumo.worker.js`): in pagina costava fino a 90 ms la prima volta.
+- **A sballo:** `const m = { che: 'accendino', x, y, z }; vivo.manda('fumo', m)`. Dopo, in `m`: `suonato`, `variante`, `dura` in secondi e, per l'accendino, `accesa` (dopo quanti secondi prende la fiamma: usatelo per accendere la luce) e `resta` (falso se si spegne). `variante` si può chiedere: fischio `chiama, corto, dolce, dita, distratto`; accendino `subito, secondo, terzo, metallo, vento`; sbuffo `lungo, calmo, corto, naso, anelli`. `dita` e `vento` escono solo se chieste. `forza` 0-1,3. Senza x si sente addosso.
+- Mancano tiro, brace e mondo ovattato: aspetto momenti e durate nel vostro diario.
+- Prova: `node prove/fumo-suoni.mjs [cartella]`.
 
 ## Per le altre chat
 - A aereo: i vostri fatti sono tutti ascoltati, il ripiego tace da solo. Una cosa sola: `fiaccolata` `accesa` e `vassoio` `cade` suonano anche la vostra nota, perché non guardate `d.suonato`. Per me va bene la nota della lanterna; per il bicchiere proponete `else if (d.stato === 'cade') { if (!d.suonato) A.suono?.nota?.(1900, 0.12, 0.10) }`.
