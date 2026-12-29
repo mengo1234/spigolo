@@ -9,6 +9,7 @@ import { misuraCapo } from './persone.js'
 import { protetto } from './armi.js'
 import { ferisci } from './male.js'
 import { dice } from './gente-pista.js'
+import { passa } from './reazione-punti.js'
 import { Reazione } from './reazione.js'
 import { perLivello } from './qualita.js'
 import { misura } from './sfuse.js'
@@ -141,7 +142,7 @@ export class Tu extends Colpito {
   fine() { this.finito = true; return true }
   /** Dopo il passo del pedone: il corpo con i muscoli dice dove sei. */
   passo(dt) {
-    const P = this.L.P, d = P.d, R = this.R, c = this.c; if (!this.attivo) { this.tregua = Math.max(0, (this.tregua ?? 0) - dt); if (!this.tregua) R.vita = Math.min(R.pieno, R.vita + dt * 0.12); return } if (!P.attivo || d.caduta) return this.smetti(true)
+    const P = this.L.P, d = P.d, R = this.R, c = this.c; if (!this.attivo) { this.tregua = Math.max(0, (this.tregua ?? 0) - dt); if (!this.tregua) R.vita = Math.min(R.pieno, R.vita + dt * 0.12); passa(R.mali, dt); return } if (!P.attivo || d.caduta) return this.smetti(true)
     if (!this.finito) { P.legato = 0.12; P.mira = null; c.x += d.x - (this.ux ?? d.x); c.z += d.z - (this.uz ?? d.z); if (R.lev || c.leva) R.ritmo = Math.max(R.ritmo, 1.35); R.passo(dt); d.x = this.ux = c.x + this.x0; d.z = this.uz = c.z + this.z0; d.y = P.neve(d.x, d.z); d.rotta = PI - c.giro; P.vx = P.vz = 0; d.v = 0; this.k = Math.min(1, this.k + dt * 14); c.quadro(dt, -1) } else { this.k -= dt * 5; c.x = d.x - this.x0; c.z = d.z - this.z0; c.quadro(dt, -1); if (this.k <= 0) return this.smetti() /* da qui i piedi sono già del passo */ }
     if (!this.finito) for (const i of [0, 1]) { // steso o mentre si rialza nessun piede è piantato
       const f = P.passi.p[i], g = c.piedi[i], era = f.giu; f.x = g.x + this.x0; f.z = g.z + this.z0; f.r = PI - g.g; f.giu = g.t >= 1 && !R.giu; f.t = 1; f.su = R.giu ? 0 : Math.max(0, g.y - c.terra(g.x, g.z)); f.becco = 0; if (f.giu && !era) P.posato(i, f, Math.hypot(c.vx, c.vz))
