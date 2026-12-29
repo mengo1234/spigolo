@@ -66,18 +66,57 @@ export function dotazione(z, fine = 0) {
   // Una sezione in tre punti segue la svasatura della giacca. I due risvolti
   // rientrano nella stoffa, sul lato esterno corrono le nervature in pelle.
   const Y=VITA, n=fine ? 26 : 52, interno=fine ? -.017 : -.009
-  const H=[[-.0225,interno,-1],[-.0225,.003,-.85],[-.0205,.006,0],[0,.006,0],[.0205,.006,0],[.0225,.003,.85],[.0225,interno,1]]
+  const H=[[-.0225,interno,-1],[-.0225,.005,-.85],[-.0205,.006,0],[0,.006,0],[.0205,.006,0],[.0225,.005,.85],[.0225,interno,1]]
   const raggi=[-.0205,0,.0205].map(dy=>Array.from({length:n},(_,i)=>fuori(Y+dy,i*2*Math.PI/n)))
+  // Le corde fra sezioni possono tagliare una piega anche se i due
+  // estremi poggiano bene. Campioniamo la stoffa dentro ciascun arco
+  // solo alla costruzione della cintura intermedia.
+  const ponte=fine ? new Float32Array(n) : null
+  if(fine){
+    const passo=2*Math.PI/n
+    for(let i=0;i<n;i++){
+      const j=(i+1)%n
+      let extra=0
+      for(let k=1;k<8;k++){
+        const a=passo*k/8
+        const u=Math.sin(passo-a)/Math.sin(passo), v=Math.sin(a)/Math.sin(passo)
+        for(let l=0;l<3;l++){
+          const corda=1/(u/raggi[l][i]+v/raggi[l][j])
+          extra=Math.max(extra,fuori(Y+(l-1)*.0205,i*passo+a)-corda)
+        }
+      }
+      const agio=Math.min(.011,Math.max(0,extra-.003)*1.45)
+      ponte[i]=Math.max(ponte[i],agio)
+      ponte[j]=Math.max(ponte[j],agio)
+    }
+  }
   for (let i=0;i<=n;i++) {
     const a=i*2*Math.PI/n, s=Math.sin(a), c=Math.cos(a)
     const r=raggi.map(q=>{
       const v=q[i%n], media=(q[(i+n-1)%n]+v*2+q[(i+1)%n])/4
       return Math.max(fine ? v+.0005 : v-.002, Math.min(v+.002,media)) // nella versione da lontano la giacca ha facce larghe: il cinturone non scende mai sotto la stoffa
     })
-    const w=vicino(V(s*r[1],Y,c*r[1]))
+    let w=vicino(V(s*r[1],Y,c*r[1]))
+    // Un peso comune per tutta la sezione mantiene la larghezza del
+    // cuoio. Nella curva il bordo alto segue di più la torsione del busto.
+    if(fine){
+      const sotto=raccordo(w,vicino(V(s*r[0],Y-.0205,c*r[0])),.90)
+      const sopra=raccordo(w,vicino(V(s*r[2],Y+.0205,c*r[2])),.90)
+      w=raccordo(sotto,sopra,.62)
+    }
+    // Il bordo della tasca attraversa la fascia in diagonale tra due
+    // sezioni. Scavalcalo solo sul cuoio esterno, lasciando i risvolti
+    // dentro la giacca e i pesi sul punto di appoggio originale.
+    const angolo=Math.min(a,2*Math.PI-a)
+    const agio=fine ? ponte[i%n] : .0026*THREE.MathUtils.smoothstep(angolo,.48,.71)
+                          *(1-THREE.MathUtils.smoothstep(angolo,.93,1.10))
     const pendenza=(r[0]-r[2])/(fine ? .068 : .048)
     for (let k=0;k<H.length;k++) {
-      const [h,d,b]=H[k], R=r[k<3 ? 0 : k===3 ? 1 : 2]+d
+      const [h,d,b]=H[k], livello=k<3 ? 0 : k===3 ? 1 : 2
+      // Non lasciare che la media fra sezioni schiacci il cuoio sulle
+      // creste della giacca. Solo i due risvolti scendono nella stoffa.
+      const esterno=Math.max(r[livello],raggi[livello][i%n])
+      const R=d+(d>0 ? esterno+agio : r[livello])
       // I bordi smussati hanno una normale propria. Su una giacca
       // svasata quella della faccia centrale può puntare sotto lo smusso.
       const ny=b||(k===2?-.21:k===4?.21:pendenza/Math.hypot(pendenza,1)), nx=Math.sqrt(1-ny*ny)
@@ -293,4 +332,16 @@ function pannelli(F,fuori,vicino,sommo,fine) {
     pezza([[VITA,A,.14,-.003],[1.055,A,.135,.014],[1.10,A,.14,.012],[1.145,p+s*.50,.17,.013],[RADIO,p+s*.62,.18,.011],[1.205,p+s*.74,.17,.009],[1.23,p+s*.81,.14,-.006]],0,2)
   }
   pezza([[1.10,p,.42,-.004],[1.145,p,.56,.018],[RADIO,p,.61,.017],[1.205,p,.62,-.003]],2,0)
+  // Patta sul soffietto lombare. Stesse sezioni e pesi della borsa
+  // sottostante, il bordo inferiore le passa sopra poi rientra.
+  if (!fine) {
+    pezza([[1.145,p,.54,.016],[RADIO,p,.588,.025],[1.205,p,.59,-.005]],0,2)
+    // Due passanti con fermatura rossa. La presa si chiude alle
+    // estremità dentro la borsa, anche quando il busto ruota.
+    for (const s of [-1,1]) {
+      const angolo = p+s*.255
+      pezza([[1.10,angolo,.045,-.004],[1.145,angolo,.057,.024],
+        [RADIO,angolo,.057,.031],[1.205,angolo,.045,-.004]],2,3)
+    }
+  }
 }
