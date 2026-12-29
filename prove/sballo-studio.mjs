@@ -6,12 +6,12 @@ const E = process.env, DOVE = E.USCITE ?? 'prove/uscite/sballo-studio', voglio =
 const FOGLI = {
   facce: ['larice', 'mirte'].map((id) => ['facce', { id, a: 0, viste: [['lui', 215, 0.62, 0.02, 30], ['lui', 190, 0.62, 0.02, 30], ['lui', 270, 0.62, 0.02, 30], ['lui', 215, 2.2, 0.05, 40, 0.5], ['lui', 215, 3.6, 0.2, 38, 0.75], ['lui', 215, 10, 1, 18, 0.75]] }]),
   scambio: [['scambio', { id: 'larice', a: 5.6, ogni: 0.2, w: 400, h: 500, colonne: 8, viste: [['insieme', 100, 2.5, 0.35, 42]] }], ['scambio', { id: 'mirte', lato: -1, a: 5.6, ogni: 0.2, w: 400, h: 500, colonne: 8, viste: [['insieme', -100, 2.5, 0.35, 42]] }]],
-  mani: [['scambio', { id: 'larice', da: 1.2, a: 3.4, ogni: 0.1, w: 400, h: 400, colonne: 8, viste: [['mani', 110, 0.62, 0.42, 40]] }], ['scambio', { id: 'mirte', lato: -1, da: 1.2, a: 3.4, ogni: 0.1, w: 400, h: 400, colonne: 8, viste: [['mani', -110, 0.62, 0.42, 40]] }]],
-  zaino: [['scambio', { id: 'larice', da: 2.9, a: 5.6, ogni: 0.12, w: 400, h: 500, colonne: 8, viste: [['testa', 60, 1.7, 0.15, 42, 0.2]] }]],
+  mani: [['scambio', { id: 'larice', da: 1.2, a: 3.4, ogni: 0.1, w: 400, h: 400, colonne: 8, viste: [['mani', 110, 1.05, 0.7, 24]] }], ['scambio', { id: 'mirte', lato: -1, da: 1.2, a: 3.4, ogni: 0.1, w: 400, h: 400, colonne: 8, viste: [['mani', -110, 1.05, 0.7, 24]] }]],
+  zaino: [['scambio', { id: 'larice', da: 2.9, a: 5.6, ogni: 0.12, w: 400, h: 500, colonne: 8, viste: [['testa', 120, 1.8, 0.1, 42, 0.3]] }]],
   accende: [['fuma', { a: 7.6, ogni: 0.2, w: 400, h: 500, colonne: 8, viste: [['testa', 50, 1.6, 0.05, 42, 0.25]] }]],
   bocca: [['fuma', { da: 3, a: 7.4, ogni: 0.14, w: 400, h: 400, colonne: 8, viste: [['bocca', 62, 0.48, 0.03, 36]] }], ['fuma', { da: 3, a: 7.4, ogni: 0.14, w: 400, h: 400, colonne: 8, viste: [['bocca', -45, 0.5, 0.03, 38]] }]],
   tiri: [['fuma', { da: 9, a: 21, ogni: 0.3, w: 400, h: 500, colonne: 8, viste: [['bocca', 45, 0.95, 0.02, 42, 0.1]] }]],
-  parla: [['parla', { id: 'larice', a: 44, ogni: 1.4, w: 400, h: 500, colonne: 8, scelte: ['parla', 'si'], viste: [['lui', 200, 1.5, 0.02, 40, 0.25]] }], ['parla', { id: 'mirte', lato: -1, a: 44, ogni: 1.4, w: 400, h: 500, colonne: 8, scelte: ['parla', 'si'], viste: [['lui', 160, 1.5, 0.02, 40, 0.25]] }]],
+  parla: [['parla', { id: 'larice', a: 44, ogni: 1.4, w: 400, h: 500, colonne: 8, scelte: ['parla', 'si'], viste: [['lui', 262, 1.4, 0.02, 40, 0.25]] }], ['parla', { id: 'mirte', lato: -1, a: 44, ogni: 1.4, w: 400, h: 500, colonne: 8, scelte: ['parla', 'si'], viste: [['lui', 98, 1.4, 0.02, 40, 0.25]] }]],
 }
 const b = await puppeteer.launch({ executablePath: E.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 280000, args: ['--no-sandbox', '--enable-gpu', '--use-angle=' + (E.ANGOLO ?? 'd3d11'), '--ignore-gpu-blocklist'] }); let male = 0
 try {
