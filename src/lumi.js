@@ -32,9 +32,11 @@ function scegli(camera) {
   for (const q of accesi) q.su = S.has(q.l); for (const l of S) if (accesi.length < POSTI && !accesi.some((q) => q.l === l)) accesi.push({ l, f: 0, su: true })
 }
 
+/** Chi è dentro una stanza (il negozio di sci) tiene accese le lampade anche di giorno: k da 0 a 1. */
+export const DENTRO = { k: 0 }
 /** Uno per fotogramma, da src/cielo.js. */
 export function passoLumi(dt, camera) {
-  const L = LUCE.uLumi.value, C = LUCE.uLumiC.value, notte = LUCE.uGiorno.value.w
+  const L = LUCE.uLumi.value, C = LUCE.uLumiC.value, su = LUCE.uCubo.value[2], notte = Math.max(LUCE.uGiorno.value.w, DENTRO.k * (su.x + su.y + su.z) / 3 * 0.9) // dentro valgono quanto il cielo di fuori
   if (notte <= 0.01) { if (accesi.length) { accesi.length = 0; for (const v of L) v.w = 0 } attesa = 0; return }
   tempo = (tempo + dt) % 1000; if ((attesa -= dt) <= 0) { attesa = 0.3; scegli(camera) }
   P.setFromMatrixPosition(camera.matrixWorld); let n = 0
