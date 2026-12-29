@@ -1,6 +1,9 @@
-pickup:specchio,dentro,davanti2
-fuoristrada:sinistra,dentro
-furgoncino:sinistra,davanti2
-familiare:dentro+sera,dentro,mani+curva
-compatta:mani+curva,fianco2
-gatto0:dentro,davanti10
+suv:faro50,faro50+sera,davanti2
+carabinieri:faro50+sera,davanti2+sera,fianco2
+berlina:faro50,faro50+sera
+familiare:faro50
+compatta:faro50,faro50+sera
+due-volumi:faro50,faro50+sera
+furgoncino:faro50,faro50+sera
+pickup:faro50,faro50+sera,specchio
+fuoristrada:faro50,faro50+sera,sinistra
