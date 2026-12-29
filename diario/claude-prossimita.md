@@ -137,3 +137,15 @@ Tutto **visto nello studio** (`amici-studio.mjs`, Mac), non in partita.
 - Chi si scusa ha il palmo sul petto; prima il pugno restava a mezz'aria. Chi beve lascia un dito nel bicchiere e tira su la testa.
 - Con due arrabbiati vicini il tasto parla a quello che guardi.
 - `favori.mjs` fa partire la bevuta con giocatore, Zaino e viso veri: rimettendo l'errore di `z.viso` diventa rossa.
+
+## Alzarsi dalla panca, posto negato, sorso, allegria (29 dicembre)
+- **Chi si alza** (`lascia-panca.js`): mani al tavolo, su, di lato fino in fondo alla panca, poi si volta e va; in testa al tavolo passa largo, perché lì ci sono i bastoncini. Vale anche per chi entra perché nevica. Chi è chiuso fra due vicini non sceglie di andarsene.
+- **Posto negato** (`nega` in `favori.js`): si sposta col sedere, prende il casco da sotto il tavolo e lo posa accanto, braccio aperto verso di te, testa che dice no. Il casco resta finché siede e tu sei vicino.
+- **Sorso**: il manico guarda di lato, quindi inclinando il bicchiere la mano non sale più sulla maschera. La cannuccia arrivava a 2 mm dagli occhiali: ora pende dall'altra parte, a 22 mm.
+- **Allegria**: mano o bicchiere in alto, busto indietro, spalle che ridono, si gira verso i vicini. Prima era uguale alla stima.
+
+Limiti: con la neve, chi è chiuso fra due vicini esce ancora in linea retta come prima. Il casco compare in mano sotto il piano del tavolo.
+
+Il controllo rosso dell'allegria nello studio: non era un difetto del gioco. Nei giri 9 e 11 la stessa persona, appena prima, aveva avuto paura e si era alzata per andare dentro (`alza`): al tavolo non c'era più nessuno. Lo studio ora in quella scena toglie la porta. Altri «non reagisce» venivano dalla pausa di 14-30 s fra due reazioni, che lo studio saltava male.
+
+Panca, bastoncini, posto negato, sorso e allegria: **visti nello studio** (giri 52547139461, 52548817036 e 52551222877, l'ultimo tutto verde), non in partita. L'uscita con la neve non è stata guardata.

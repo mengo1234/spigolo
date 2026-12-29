@@ -7,7 +7,7 @@ import { PorteVive } from './porta-viva.js'
 import { nevica, scuoti } from './manto-gente.js'
 import { copri, DISEGNO, INDICE, POSTO } from './persone-corpo.js'
 import { cambia } from './panico-piedi.js'
-import { lascia, lasciaPanca } from './lascia-panca.js'
+import { faiPosto, lascia, lasciaPanca } from './lascia-panca.js'
 
 export const DURA = { cappuccio: 1.65, giubbotto: 3.1, giu: 1.25, scrolla: 1.7 } // secondi dei gesti
 const TINTE = [[0x1d4a7a, 0x15304f], [0x7a1f24, 0x2a1418], [0x2c4a34, 0x1c2c22], [0x23262c, 0x23262c], [0xa8651c, 0x3a2a1c], [0x4a5866, 0x2a3038], [0x5a2f52, 0x2a1a2a], [0xb9b2a2, 0x3a3f49]]
@@ -103,13 +103,18 @@ export class AlRiparo {
     const porta = !occupato && !d.via && r < .42 && this.vicina(p); if (porta) { c.vuole = 'entra'; p.porta = porta; return }
     c.vuole = 'copre'
   }
+  /** Uno dei vicini di panca può alzarsi e andare dentro anche lui? */
+  puoAlzarsi(q) { const d = q.d; return !!q.cop && q.rif.stato === 'festa' && !q.allarme && !q.spec.bambino && !q.rif.bambino && !copioneFisso(d) && !d.sul && !d.via && !['dj', 'fisa', 'male', 'gioca', 'angelo', 'dorme', 'sdraio'].includes(d.fa) && !!q.corpo.siede && !!q.m.panca && !!this.vicina(q) }
   vicina(p) { let m = 20, q = null; for (const o of this.porte(p.gruppo)) { const l = Math.hypot(o[0] - p.d.x, o[1] - p.d.z); if (l < m) { m = l; q = o } } return q }
   /** Prima che il corpo si muova (persone.js, vive): decide e fa partire. Torna vero se la persona se ne va dal suo posto. */
   pensa(p, dt) {
     const c = p.cop; if (!c) return false; if (c.volta !== this.volta) { if (!this.volta) return false; this.decide(p) }
     if (!c.vuole || c.fa) return false; const via = this.nascosta(p); if ((c.fra -= dt * (via ? 4 : 1)) > 0) return false
     const v = c.vuole; if (p.saluta > 0 && !via) return false
-    if (v === 'entra') { c.vuole = null; p.lasciate = false; if (via || !lasciaPanca(this.P, p)) p.corpo.siede = 0; p.saluta = 0; p.tf = 0; if (via) { this.sparisce(p); return true } p.rif.stato = 'entra'; p.passa = 0; return true }
+    if (v === 'entra' && !via && p.corpo.siede && p.m.panca && !lasciaPanca(this.P, p)) { // chiuso sulla panca: si alza prima chi sta in fondo, e intanto si aspetta
+      const si = (c.attesa = (c.attesa ?? 0) + 1) < 60 && faiPosto(this.P, p, (q) => this.puoAlzarsi(q), (q) => { if (q.cop.vuole !== 'entra') { q.cop.vuole = 'entra'; q.cop.fra = .5 + .8 * caso(q.seme); q.porta = this.vicina(q) } }); if (si) c.fra = .5; else { c.attesa = 0; c.vuole = 'copre' } return false
+    }
+    if (v === 'entra') { c.vuole = null; c.attesa = 0; p.lasciate = false; if (via || !p.lascia) p.corpo.siede = 0; p.saluta = 0; p.tf = 0; if (via) { this.sparisce(p); return true } p.rif.stato = 'entra'; p.passa = 0; return true }
     if (via) { c.vuole = null; if (v === 'copre') { c.gi = 1; if (c.alza) c.su = 1 } else if (v === 'giu') { c.su = 0; if (p.spec.portato) c.gi = 0 } this.scrivi(p); return false }
     if (v === 'copre' && c.gi < 1) { if (!this.libere(p, 2) || p.d.via) { c.fra = 3; if (!p.d.via && !p.cose.some((q) => q.lato !== 'T' && q.lato !== 'Z' && !q.via)) c.vuole = null; return false } c.fa = 'giubbotto'; c.f = 0; return false }
     const posa = this.daPosare(p); if (posa === false && (v === 'giu' || c.alza && c.su < 1)) { c.fra = 2.5; return false } // mani piene e nessun tavolo: si aspetta

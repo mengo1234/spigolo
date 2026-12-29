@@ -15,7 +15,7 @@ let A = null // da dicerie-segni.js e prossimita.js: { mondo, sente, sussurra, p
 export const lega = (api) => { A = { ...A, ...api } }
 /** Gli inseguimenti in corso: carabinieri.js ci mette la sua Caccia (inseguimento.js). Da qui si leggono le pattuglie e le si manda dove dice la gente. */
 export const CACCE = new Set()
-const stato = (P) => { const W = A.mondo(P); return (W.F ??= { off: null, dentro: [], caschi: [], uc: 0, scuse: new Map(), pagato: new Map(), via: -99, visto: new Map(), sente: 0, pedone: null, q: null, qt: -1, u: -1 }) }
+const stato = (P) => { const W = A.mondo(P); return (W.F ??= { off: null, dentro: [], caschi: [], messi: new WeakMap(), uc: 0, scuse: new Map(), pagato: new Map(), via: -99, visto: new Map(), sente: 0, pedone: null, q: null, qt: -1, u: -1 }) }
 
 // ───────── Mani e posti
 export { mani }
@@ -46,27 +46,43 @@ export function alza(P, p) {
 function davvero(R) { if (R.davvero || !R.sparisce) return; R.davvero = true; const era = R.sparisce; R.sparisce = function (p) { era.call(this, p); p.liv = p.prima = 4; p.mix = 1 } }
 /** La mano sul posto accanto, «siediti»: due colpetti. */
 export function sulPosto(T, i, k, t) { const su = 0.05 * Math.abs(Math.sin(lim(t - 0.6, 0, 1.4) / 1.4 * 2 * Math.PI)); A.porta(T, i, k, 0.46, 0.56 + su, 0.06, 0.6, -0.15, 0.75, 0, -1, 0, 0.05, 0.9, 0.1, -0.5); T[B.sz] += (i ? 1 : -1) * 3 * k; T[B.tx] += 6 * Math.sin(lim((t - 0.5) / 0.7, 0, 1) * Math.PI) * k }
-/** Ti nega il posto con tutto il corpo: ci si sposta sopra col sedere, prende il casco da sotto il tavolo e ce lo pianta, tende il braccio aperto verso di te e la testa dice no. i: da che parte è il posto. a: dove sei. */
+/** Ti nega il posto con tutto il corpo: ci si sposta sopra col sedere, prende il suo casco dal tavolo e ce lo pianta (o ci mette la mano), tende il braccio aperto verso di te e la testa dice no. i: da che parte è il posto. a: dove sei. */
 export function nega(P, p, i, k, t, a, dt) {
-  const c = p.corpo, T = c.T, s = i ? -1 : 1, F = stato(P), M = mani(p), y0 = (p.m.quota ?? 0.472) / c.k; let q = F.caschi.find((q) => q.p === p); if (!q && k > 0.3 && t < 1 && P.cose.vasche) F.caschi.push(q = { p, i, h: null, fase: 0, M: new THREE.Matrix4(), t: P.t }); if (q && q.fase < 2) prendeCasco(P, q)
-  const va = sale(0.25, 0.8, t), gia = q?.fase === 2 && q.t < P.t - 6 /* il casco è lì da prima */, w = gia ? 1 : sale(1.25, 1.6, t); T[B.bx] += s * 0.17 * va * k; T[B.sz] += (i ? 1 : -1) * 7 * k * va
-  const j = a >= 0 ? 0 : 1, m = M[j] ? j : M[1 - j] ? 1 - j : -1, stessa = m === i, tende = sale(stessa ? 1.75 : 1.2, stessa ? 2.15 : 1.6, t) // la mano dalla tua parte; se è quella del casco, prima lo posa
-  { const giu = sale(0.35, 0.8, t) * (1 - w), su = sale(0.85, 1.25, t), x = lerp(0.42, 0.6, su), y = lerp(0.6, y0 + 0.42 - 0.08 * w, su), z = lerp(0.25, 0.02, su), n = gia ? sale(0.3, 0.7, t) : Math.max(giu, w, su), fermo = k * Math.min(1, n + sale(0.3, 0.7, t)) * (stessa ? 1 - tende : 1); A.porta(T, i, fermo, x, y, z, 0.25, -0.1, 0.95, 0, -1, 0, 0.3, 0.9, 0.2, -0.6); T[i ? B.mR : B.mL] = lerp(T[i ? B.mR : B.mL], 1, fermo) }
-  if (q && q.fase === 1 && t > 1.6) { q.fase = 2; q.t = P.t; const g = c.giro, x = c.x + Math.cos(g) * s * 0.6 * c.k + Math.sin(g) * 0.05, z = c.z - Math.sin(g) * s * 0.6 * c.k + Math.cos(g) * 0.05; q.fine = new THREE.Matrix4().makeRotationY(g + s * 0.35).setPosition(x, c.y + (p.m.quota ?? 0.472) + 0.15, z) }
+  const c = p.corpo, T = c.T, s = i ? -1 : 1, M = mani(p), y0 = (p.m.quota ?? 0.472) / c.k, F = stato(P), q = F.caschi.find((q) => q.p === p && q.i === i && q.fase > 0)
+  const va = sale(0.25, 0.8, t), gia = !q || q.fase === 3 && q.t < P.t - 6 /* il casco è lì da prima, o non ce l'ha: mette giù la mano */; T[B.bx] += s * 0.17 * va * k; T[B.sz] += (i ? 1 : -1) * 7 * k * va
+  const j = a >= 0 ? 0 : 1, m = M[j] ? j : M[1 - j] ? 1 - j : -1, stessa = m === i, tende = sale(stessa ? 1.95 : 1.2, stessa ? 2.35 : 1.6, t) // la mano dalla tua parte; se è quella del casco, prima lo posa
+  { // sul casco, su, oltre il bordo del tavolo, giù sulla panca: la mano sta sempre 17 cm sopra e 7 dietro
+    let x = 0.6, y = y0 + (q ? 0.32 / c.k : 0.07), z = -0.02, n = sale(0.3, 0.75, t); if (!gia) { const su = sale(0.92, 1.2, t), di = sale(1.08, 1.5, t), giu = sale(1.42, 1.8, t), yt = ((p.m.tavolo || 0.783) + 0.32) / c.k; x = lerp(q.x / c.k, 0.6, di); z = lerp(q.z / c.k - 0.07, z, di); y = lerp(yt + 0.1 * (1 - sale(0.45, 0.85, t)) + 0.13 * su, y, giu) }
+    const fermo = k * n * (stessa ? 1 - tende : 1); A.porta(T, i, fermo, x, y, z, 0.25, -0.1, 0.95, 0, -1, 0, gia ? 0.1 : 0.35, 0.9, 0.2, -0.6); T[i ? B.mR : B.mL] = lerp(T[i ? B.mR : B.mL], 1, fermo); T[B.sx] += 7 * k * sale(0.35, 0.8, t) * (1 - sale(1.1, 1.5, t))
+  }
+  if (q) { q.visto = P.t; if (q.fase === 1 && t > 0.88 && t < 1.2 && k > 0.6) { q.fase = 2; q.t = P.t } else if (q.fase === 2 && t > 1.82) { q.fase = 3; q.t = P.t } }
   if (m >= 0) { const l = m ? -1 : 1, b = lim(a * l, -0.5, 1.75), sx = Math.sin(b), cz = Math.cos(b), o = tende * k; A.porta(T, m, o, 0.17 + 0.5 * sx, 1.0 + 0.03 * Math.sin(t * 7.2) * sale(1.6, 2, t), Math.max(0.12, 0.52 * cz + 0.02), 0.3 * sx, 0.93, 0.3 * cz, sx, -0.25, cz, 0.03, 0.5, -0.85, -0.2); T[m ? B.mR : B.mL] = lerp(T[m ? B.mR : B.mL], 1, o) }
   const v = sale(0.9, 1.5, t) * k; T[B.sy] += lim(a, -1, 1) * 30 * v; T[B.sx] += 15 * v; T[B.ty] += 19 * Math.sin((t - 1.3) * 7.4) * sale(1.3, 1.6, t) * (1 - sale(3.4, 3.9, t)) * k; T[B.tx] += 5 * v; T[B.broncio] = Math.max(T[B.broncio], 0.8 * v)
 }
-const TIPI = ['casco0', 'casco1', 'casco2'], lerp = (a, b, k) => a + (b - a) * k
-/** Il modello del casco: se il rifugio ne ha già uno è subito pronto, se no si costruisce a passi mentre la persona si sposta. */
-function prendeCasco(P, q) { if (q.h) return; const S = P.cose, tipo = q.tipo ??= TIPI.find((n) => S.vasche.has(n)) ?? TIPI[Math.floor(q.p.seme) % 3]; if (!S.vasche.has(tipo)) { q.passi ??= S.vascaPiano?.(tipo); if (q.passi && !q.passi.next().done) return } q.h = S.prendi(tipo); q.fase = 1 }
-/** Il casco segue la mano finché non è sulla panca; poi resta lì finché chi l'ha messo sta seduto e tu sei in giro. */
+const TIPI = ['casco0', 'casco1', 'casco2'], CASCHI = 6, lerp = (a, b, k) => a + (b - a) * k
+/** Quando un rifugio si riempie, chi è a testa nuda e ha un posto vuoto accanto ha già il suo casco sul tavolo, dove non c'è altro. Così quando lo prende c'era. */
+function apparecchia(P, F) {
+  for (const g of P.gruppi ?? []) { if (!g.pronto || !g.posate || F.messi.get(g) === g.posate) continue; F.messi.set(g, g.posate); for (const q of F.caschi) if (q.p.gruppo === g && q.h) P.cose.lascia(q.h); F.caschi = F.caschi.filter((q) => q.p.gruppo !== g); const w = g.G.matrixWorld.elements; let n = 0
+    for (const p of g.gente) { if (n >= CASCHI) break; const c = p.corpo, tav = p.m.tavolo; if (p.rif.bambino || p.d.recita || !tav || !c.siede || !p.m.panca || p.cose?.some((q) => q.lato === 'T' && !q.via)) continue; const i = postoVuoto(p); if (i < 0) continue
+      const s = i ? -1 : 1, G = c.giro, z = p.m.panca.d < 0.6 ? 0.42 : 0.51, lungo = (p.m.panca.d < 0.6 ? 1.1 : 1) - 0.13, d = Math.sign(p.m.panca.v) || 1
+      for (const x of [0.5, 0.56, 0.44, 0.62, 0.38]) { const X = c.x + Math.cos(G) * s * x + Math.sin(G) * z, Z = c.z - Math.sin(G) * s * x + Math.cos(G) * z, wx = w[0] * X + w[8] * Z + w[12], wz = w[2] * X + w[10] * Z + w[14]
+        if (Math.abs(p.m.panca.u - d * s * x) > lungo || g.posate.some((q) => !q.via && Math.hypot(q.x - wx, q.z - wz) < 0.24) || g.lumi?.some((q) => Math.hypot(q[0] - X, q[2] - Z) < 0.24) || F.caschi.some((q) => q.p.gruppo === g && Math.hypot(q.sul[0] - X, q.sul[2] - Z) < 0.32)) continue
+        const v = s * 0.6 * c.k; F.caschi.push({ p, i, x, z, h: null, fase: 0, t: P.t, visto: -9, M: new THREE.Matrix4().makeRotationY(G + s * 0.35), sul: [X, c.y + tav + 0.15, Z], panca: [c.x + Math.cos(G) * v + Math.sin(G) * 0.05, c.y + (p.m.quota ?? 0.472) + 0.15, c.z - Math.sin(G) * v + Math.cos(G) * 0.05] }); n++; break } } }
+}
+/** Il modello del casco: se il rifugio ne ha già uno è subito pronto, se no si costruisce a passi, uno per volta. */
+function prendeCasco(P, q) { const S = P.cose, L = TIPI.filter((n) => S.vasche?.has(n)), tipo = q.tipo ??= L.length ? L[Math.floor(q.p.seme) % L.length] : TIPI[Math.floor(q.p.seme) % 3]; if (S.vasche && !S.vasche.has(tipo)) { q.passi ??= S.vascaPiano?.(tipo); if (q.passi && !q.passi.next().done) return true } q.h = S.prendi(tipo); q.fase = q.h ? 1 : -1; const e = q.M.elements; for (let j = 0; j < 3; j++) e[12 + j] = q.sul[j]; return false }
+/** 1 sul tavolo, 2 in mano, 3 sulla panca. Resta sempre dov'è stato messo; torna sul tavolo solo quando non lo vedi. */
 function disegnaCaschi(P, F) {
+  const dt = Math.min(0.1, P.t - F.uc); F.uc = P.t; let monta = false
   for (let n = F.caschi.length - 1; n >= 0; n--) {
-    const q = F.caschi[n], p = q.p, c = p.corpo, e = p.gruppo.eroe, V0 = q.fase === 2 && q.fine.elements; if (!p.gruppo.pronto || p.rif.stato !== 'festa' || !c.siede || Math.hypot(e.x - c.x, e.z - c.z) > 16 || P.t - q.t > 6 && q.fase < 2 || V0 && p.gruppo.gente.some((o) => o !== p && o.rif.stato !== 'via' && Math.hypot(o.corpo.x - V0[12], o.corpo.z - V0[14]) < 0.42)) { if (q.h) P.cose.lascia(q.h); F.caschi.splice(n, 1); continue }
-    if (!q.h || c.posa.x === undefined || q.fase === 1 && !(P.t - q.t > 0.95)) continue
-    if (q.fase === 1) { c.posa.punto(V, q.i ? 'R_Hand' : 'L_Hand'); q.M.makeRotationY(c.giro + (q.i ? -0.35 : 0.35)).setPosition(V.x + Math.sin(c.giro) * 0.07, V.y - 0.17, V.z + Math.cos(c.giro) * 0.07) } else { const k = 1 - Math.exp(-(P.t - F.uc) * 14); for (let j = 12; j < 15; j++) q.M.elements[j] += (q.fine.elements[j] - q.M.elements[j]) * k }
-    M1.multiplyMatrices(p.gruppo.G.matrixWorld, q.M); P.cose.metti(q.h, M1, 1); q.dove = q.M.elements
-  } F.uc = P.t
+    const q = F.caschi[n], p = q.p, c = p.corpo, e = q.M.elements; if (!p.gruppo.pronto || q.fase < 0 || F.messi.get(p.gruppo) !== p.gruppo.posate) { if (q.h) P.cose.lascia(q.h); F.caschi.splice(n, 1); continue }
+    if (q.fase === 0) { if (!monta) monta = prendeCasco(P, q); if (q.fase !== 1) continue }
+    if (q.fase === 3 && P.t - q.visto > 3 && (p.dist > 25 || p.davanti === false && p.dist > 6 || p.gruppo.gente.some((o) => o !== p && o.rif.stato !== 'via' && Math.hypot(o.corpo.x - q.panca[0], o.corpo.z - q.panca[2]) < 0.42))) { q.fase = 1; for (let j = 0; j < 3; j++) e[12 + j] = q.sul[j]; q.banda = -1 }
+    if (q.fase === 2 && P.t - q.visto > 0.1) q.fase = P.t - q.t > 0.55 ? 3 : 1 // interrotto a metà: lo posa dov'è più vicino
+    let mosso = false; if (q.fase === 2 && c.posa.x !== undefined) { c.posa.punto(V, q.i ? 'R_Hand' : 'L_Hand'); const f = sale(0, 0.22, P.t - q.t), m = [V.x + Math.sin(c.giro) * 0.07, V.y - 0.17, V.z + Math.cos(c.giro) * 0.07]; for (let j = 0; j < 3; j++) e[12 + j] = lerp(q.sul[j], m[j], f); mosso = true }
+    else { const D = q.fase === 3 ? q.panca : q.sul, f = 1 - Math.exp(-dt * 14); for (let j = 0; j < 3; j++) { const l = D[j] - e[12 + j]; if (Math.abs(l) > 1e-4) { e[12 + j] += l * f; mosso = true } } }
+    const banda = (p.dist > 9 ? 1 : 0) + (q.h.v?.inAttesa ? 2 : 0); if (!mosso && q.banda === banda) continue; q.banda = banda; M1.multiplyMatrices(p.gruppo.G.matrixWorld, q.M); P.cose.metti(q.h, M1, 1, p.dist > 9)
+  }
 }
 /** Il dito verso di te, che batte sulle parole. */
 export function dito(T, i, k, a, t, siede) { const s = i ? -1 : 1, x = lim(s * Math.sin(a), -0.5, 1), z = Math.max(0.35, Math.cos(a)), y = siede ? 0.98 : 1.27, q = 0.035 * Math.sin(t * 8.5) * sale(0.4, 0.7, t); A.porta(T, i, k, 0.14 + 0.28 * x, y + q, 0.16 + 0.27 * z, x, 0.12, z, 0.15, -0.95, 0.1, 0.3, 0.75, -0.9, -0.2); T[B.sx] += 9 * k; T[B.tx] += 2.5 * Math.sin(t * 8.5) * k }
@@ -166,7 +182,7 @@ export function chiedono(P, L, tu) {
 
 // ───────── Una volta per fotogramma
 export function passo(P) {
-  const W = A.mondo(P), D = P.mondo?.pedone; if (D?.offri && W.pedone !== D) { W.pedone = D; D.offri((x, z) => proposta(P, x, z)) } const F = W.F; if (!F || F.u === P.t) return; const dt = lim(P.t - F.u, 0, 0.1); F.u = P.t; if (BEVI.z) BEVI.passo(P, dt); if (F.off) disegna(P, F.off); if (F.caschi.length) disegnaCaschi(P, F); if (F.dopo && P.t > F.dopo.t) { const Q = F.dopo; F.dopo = null; A.sussurra(P, Q.p, Q.che, { peso: 3, forza: true, secondi: 2.6 }) }
+  const W = A.mondo(P), D = P.mondo?.pedone; if (D?.offri && W.pedone !== D) { W.pedone = D; D.offri((x, z) => proposta(P, x, z)) } const F = W.F ?? (P.gruppi?.some((g) => g.pronto && g.posate) ? stato(P) : null); if (!F || F.u === P.t) return; const dt = lim(P.t - F.u, 0, 0.1); F.u = P.t; if (BEVI.z) BEVI.passo(P, dt); if (F.off) disegna(P, F.off); apparecchia(P, F); if (F.caschi.length) disegnaCaschi(P, F); if (F.dopo && P.t > F.dopo.t) { const Q = F.dopo; F.dopo = null; A.sussurra(P, Q.p, Q.che, { peso: 3, forza: true, secondi: 2.6 }) }
   for (let i = F.dentro.length - 1; i >= 0; i--) { const Q = F.dentro[i], p = Q.p, s = p.rif.stato; if (!p.gruppo.pronto || s !== 'via' && s !== 'entra') { F.dentro.splice(i, 1); continue } if (s !== 'via') continue
     if (!Q.liv) { Q.liv = true; Q.t = P.t; p.dentro = true; p.dentroPaura = false; if (p.cop) { p.cop.vuole = null; p.cop.fra = 1e9; p.cop.volta = P.riparo.volta } } // è entrato davvero: non rispunta mentre sfuma
     const e = p.gruppo.eroe, q = p.porta; if (P.t - Q.t > FAVORI.ripensa && Math.hypot(e.x - q[0], e.z - q[1]) > 14 && !P.riparo.nevica && p.cop) { p.cop.volta = P.riparo.volta; p.cop.vuole = 'esce'; p.cop.fra = 0; F.dentro.splice(i, 1) } }
