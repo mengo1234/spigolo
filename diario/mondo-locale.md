@@ -2126,3 +2126,37 @@ Giro 52410185403 riuscito tecnicamente ma difetto grave in entrambe le versioni.
 - Ampere, copia codex-mondo-abiti-npc. Cerniere, tasche e divise, src/sartoria.js, divisa.js e dirndl.js. Mac 52428554817 riuscito. Ripresa ottica 52429907502 a 1,15 m con copertura piena in tutte e sette le viste. Mencius valuta collo sciatrice, piumino e divisa 6 → 6,5. Tasca sciatrice 7 → 7,5, piumino 7 → 7, divisa 6,5 → 7. Patta 5,5 → 7. Restano punte al collo e tiretto poco visibile. Spigolo-cerniere-01.html. Sulla tavola orlo 5,5 → 7,5, vista a 65° in parte coperta. Confronto Spigolo-abiti-02 e video.
 - Priorità alta, codex/mondo-gamba-vicina 6a9b2a08 su 01fb7b9e. Ampere fodera, Plato pesi ginocchio e Pascal ghetta. Su Mac 52430598683 da confrontare pose retro 90, 135, profilo 45 e orlo tavola a -35°. Persistono triangoli invertiti nel controllo geometrico del ginocchio. Plato prosegue, proposta shader separata riservata alla chat cloud.
 - Coordinatore su codex/mondo-manica-obliqua 17dcc200. In src/folla.js solo sei righe dell'atlante, in src/maniche-sagome.js piega a rilievo variabile con l'angolo del gomito. Prove mondo-manica-obliqua, mondo-abiti-npc-leggeri e mondo-gomiti passate. Confrontare anche piumino e braccio disteso nel prossimo giro con guanti di Pascal e zip di Ampere. Voto in attesa, nessuna di queste modifiche in main o sul sito.
+
+## Abiti, ciclo 4 e controllo degli ospiti
+
+# Giacca e guanti della folla
+
+Giro 52430598683 su 6a9b2a08, tre lavori Mac riusciti. Stessa posa e camera
+prima e dopo su 185 campioni del corpo e 211 della sagoma. I dati dei due
+giri separati 52428554817 e 52430598683 differiscono in alcuni campioni,
+perciò il foglio e il filmato confrontano solo la base e il candidato del
+secondo giro. Nomi Spigolo-abiti-03 e Spigolo-tavola-03.
+Maxwell sulle 15 foto assegna fodera 5 → 8, orlo 5,5 → 8,5,
+ginocchia 5 → 7,5, cosce 5,5 → 8, ghette 6 → 8. Restano cavità laterali
+e righe sul retro delle ginocchia. Caduta tavola da -35° ai tre livelli
+3,5 → 8,5 / 3,5 → 7,5 / 3 → 7. Maxwell prosegue sui raccordi del bacino,
+servirà un altro revisore. Le mediane di invio della sagoma e del corpo
+passano da 10,8 a 7 ms e da 10 a 6,3 ms. Le chiamate mediane aumentano
+da 229 a 235 e da 258 a 259. Il dato non isola il costo di un singolo
+vestito e non misura gli FPS della Radeon.
+
+Nuovo ramo codex/mondo-zip-maniche. Uniti i cursori di Ampere 34d0210e
+con la ghetta di Pascal conservando entrambi gli import in sartoria.js.
+Aggiunte le nocche eef6ea04 e la piega del gomito 17dcc200.
+La vecchia prova guanti-sagome misurava la distanza tridimensionale dal
+polso con limite 30 mm, irraggiungibile per una sezione già arretrata
+di 44 mm. Ora controlla quota, raggio e contenimento entro ogni lato
+del vero manicotto nella sezione di contatto nelle pose di sci e fermo.
+Minimo 7,478 mm di margine. Nessuna modifica alle verifiche sulle dita.
+Passano anche mondo-manica-obliqua, mondo-abiti-npc-cursore, mondo-zip-npc,
+mondo-abiti-npc-zip, mondo-abiti-npc-trama, mondo-nocche-leggere,
+mondo-modelli, mondo-ghetta-vicina e mondo-ginocchia.
+Verificare su Mac tutte le 23 viste e confrontare il movimento in pista.
+Nessun voto al nuovo ramo prima di vedere le immagini.
+
+Mac 52432982516, candidato 0eae5bc4, supporto c4709fdf. Terrazza 52432297544 su 69342775 con controllo della scena senza copione, confrontare anche le righe delle ossa. Jason ha inviato 2e6cfffc, verificare sorriso a entrambi i lati.

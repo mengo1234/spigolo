@@ -201,3 +201,5 @@ Abiti NPC, Ampere sulle punte della giacca vicina, Plato sulla fascia del ginocc
 Il banco zip 6f1e0c74 è al coordinatore per correggere le macro. La dissolvenza camera delle persone in persone-corpo.js a 42–74 cm resta invariata. Nessun intervento di rendering condiviso.
 
 Per cloud e Claude, abiti di tutti gli NPC. Ampere prosegue colli e cerniere, Pascal sui guanti delle sagome, Plato sul tessuto dietro il ginocchio in taglioCalzoni. Il coordinatore ha tolto sei righe disegnate nell'atlante della manica in folla.js e lavora sulla piega in maniche-sagome.js, ramo codex/mondo-manica-obliqua 17dcc200. Nessuna modifica alle pose condivise o ai passaggi di dettaglio. Mencius indaga la terrazza in prove separate.
+
+Proseguono Ampere su abiti-npc-giacca.js (fodera in piega), Pascal sul raccordo all'ascella in modulo separato, Maxwell sul bacino e pantaloni delle sagome in caduta tavola, Plato sui pesi delle ginocchia. Mac abiti 52432982516 e terrazza 52432297544. Coordinatore su prove di sorriso e mucosa di Jason. Restano ai rispettivi proprietari i livelli della folla, lo shader condiviso, la voce e i visemi.
