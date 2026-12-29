@@ -171,3 +171,11 @@ Permessi dati, solo per la correzione indicata: `scontro.js` e `urti.js` a pross
 - **Prossimità** (`1c0608c4`, solo studio): scusa 8, fumetti 8, facce 7, bevuta 7, chi si alza 5 (passava nello schienale), posto negato 4.
 - **Chi fa che cosa:** corpo, spalle, cappelli a `claude/spigolo-figure`; visi e capelli a `claude/spigolo-visi`, che entra dopo figure; vestiti nuovi alla chat gesti, solo dopo che `figure` e `tute-attrezzi` sono su main. Meta MHR non si scarica senza il sì di Fabio.
 - **Codex:** controllati 340 rami; resta da agganciare solo `src/braccia-seduta.js`.
+
+### Sera del 29 dicembre
+- **Versione da pubblicare:** `claude/spigolo-consegna` (`e75b54d3`). Il giro intero sui Mac è di `00a54a57` (52601468844): avventura, salite e 37 minuti di partita senza errori né schermi neri. Dopo sono entrati solo prove, sci appesi per aria (`108bec33`) e cosce che si avvitavano camminando (`e75b54d3`).
+- **Mancano:** joypad con la tavola (52611940931, tre volte prima e dopo) e memoria della partita lunga (52616694333).
+- **Senza scheda grafica** (Linux) la prova `comandi pad` non arriva in pista, uguale su main: non dà un verdetto. Le foto da studio invece lì funzionano.
+- **Voti:** tuffo a testa in giù 7,5 (mancano vita in volo e camera di lato), cervo colpito 8, lepre 7,5, gracchio 7, cincia 8, gipeto e pernice 7,5, corvo 6,5, pompa e mitraglietta 8, lanciavernice 7,5, galleria dell'Organo 8 (ma 11,5 ms sul PC: resta fuori da main).
+- **NeDO:** Fabio non lo vuole. Il ramo `claude/spigolo-tessuto-nedo` resta fermo e non si unisce.
+- **Chi fa che cosa:** `src/atleta.js` solo l'agente delle figure (giacca in curva, poi pancia e profilo delle donne); colletti a parlato.
