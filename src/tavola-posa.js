@@ -7,7 +7,7 @@ import { BRACCIA } from './sciatore.js'
 import { POLSO } from './mani-addosso.js'
 import { DURATA } from './caduta.js'
 import { piuForte } from './trick-leva.js'
-import { botta, CorpoTavola } from './volo-corpo.js'
+import { botta, CorpoTavola, gomitoPiano } from './volo-corpo.js'
 import { accompagnaPresa, guidaPresa, presaLamina } from './presa-tavola.js'
 import { guidaGinocchia } from './gambe-tavola.js'
 import { acciacchi, cadutaTavola } from './tavola-cade.js'
@@ -26,10 +26,11 @@ const Y = V(0, 1, 0), q1 = new THREE.Quaternion(), q2 = new THREE.Quaternion()
 const sfumaF = (a, b, k) => { const o = {}; for (const n of ['a', 'su', 'fr', 'c', 't', 'te']) o[n] = mischia(a[n], b[n], k); for (const n of ['m', 'g', 'gi']) o[n] = a[n].map((v, i) => mischia(v, b[n][i], k)); return o }
 
 /** Le prese: quale mano (0 avanti, 1 dietro), dove sulla tavola [verso le punte, lungo la tavola], e come si mette il corpo.
+    gomito: da che parte punta il gomito. lungo: quanto deve distare la spalla dal polso, se non basta quella di serie. sta: dove sta il bacino rispetto alla tavola [punte, su, coda], il verso del busto e del petto: nel METHOD le cosce scendono e la tavola sale dietro la schiena.
     t: assetto della tavola; dietro: metri verso i talloni; basso: quota minima del bacino; chino: busto in partenza; busto: quanto si china per arrivarci. */
 export const PRESE = {
   indy: { mano: 1, p: [0.13, 0.03], piega: 102, t: [6, 0, 10] }, melon: { mano: 0, p: [-0.13, -0.04], piega: 104, t: [-3, 0, -36], siede: 0.22, busto: 0.6, basso: 0.27, chino: 30 },
-  method: { mano: 0, p: [-0.13, -0.06], piega: 74, t: [0, -16, -50], inarca: 1, busto: 0.7, basso: 0.18, chino: -14, dietro: 0 }, nose: { mano: 0, p: [0.02, -0.7], piega: 90, t: [26, 0, 0], stende: 1 }, tail: { mano: 1, p: [0.02, 0.7], piega: 90, t: [-26, 0, 0], stende: 0 },
+  method: { mano: 0, p: [-0.13, -0.06], piega: 74, t: [0, -10, -69], inarca: 1, busto: 1.4, basso: 0.18, chino: -14, dietro: 0, lungo: 0.5, gomito: [-0.8, -0.15, -0.5], sta: { a: [0.35, 0.46, 0], su: [-0.48, 0.8, -0.4], fr: [1, 0.4, -0.3] } }, nose: { mano: 0, p: [0.02, -0.7], piega: 90, t: [26, 0, 0], stende: 1 }, tail: { mano: 1, p: [0.02, 0.7], piega: 90, t: [-26, 0, 0], stende: 0 },
 }
 
 export class Posa {
@@ -187,21 +188,23 @@ export class Posa {
       const rannicchia = P.p[0] > 0.1 || P.inarca, bacino = P.siede && f.molle ? 0.5 : rannicchia ? 0.45 : 0.29, busto = f.molle && P.busto !== undefined ? P.busto : rannicchia ? 0.8 : 1.3
       const da = [o.a.clone(), o.su.clone(), o.fr.clone()], pieno = this.volo.R.k > 0 || f.w >= 1 ? 1 : f.w // il corpo intero si calcola già sulla presa, poi ci si va col peso della mano: niente tuffi
       // la spalla vera (la clavicola la porta avanti e giù) e il polso vero: il braccio arriva quasi disteso, mai tirato
-      const E = (f.molle && this.spalle?.[j]) || [j ? 0.17 : -0.17, 0.46, 0], spalla = () => o.a.clone().addScaledVector(V().crossVectors(o.fr, o.su).normalize(), E[0]).addScaledVector(o.su, E[1]).addScaledVector(o.fr, E[2]), dovePolso = f.molle ? V(POLSO.x * (j ? 1 : -1), POLSO.y, POLSO.z).applyQuaternion(t.q).add(mira) : mira, lungo = f.molle ? 0.548 : 0.5, corto = f.molle ? 0.4 : 0.43
+      const E = (f.molle && this.spalle?.[j]) || [j ? 0.17 : -0.17, 0.46, 0], spalla = () => o.a.clone().addScaledVector(V().crossVectors(o.fr, o.su).normalize(), E[0]).addScaledVector(o.su, E[1]).addScaledVector(o.fr, E[2]), dovePolso = f.molle ? V(POLSO.x * (j ? 1 : -1), POLSO.y, POLSO.z).applyQuaternion(t.q).add(mira) : mira, lungo = f.molle ? P.lungo ?? 0.548 : 0.5, corto = f.molle ? 0.4 : 0.43
       if (f.molle) f.arriva = { t, spalla, dovePolso }
       if (P.siede && f.molle) { o.a.y -= P.siede; o.a.x += F * 0.03 } // ci si siede sui talloni invece di tuffarsi a testa in giù
+      if (P.sta) { o.a.lerp(S(P.sta.a).add(c), pieno); o.su.lerp(S(P.sta.su), pieno).normalize(); o.fr.lerp(S(P.sta.fr), pieno).addScaledVector(o.su, -o.fr.dot(o.su)).normalize(); su.copy(o.su) } // il corpo sta in un posto preciso rispetto alla tavola, e da lì cerca la lamina
       for (let n = 0; n < (f.molle ? 16 : 5); n++) { const sp = f.molle ? spalla() : o.a.clone().addScaledVector(su, 0.46).addScaledVector(x, j ? 0.17 : -0.17), v = dovePolso.clone().sub(sp), l = v.length() - lungo; if (l <= 0) break; v.normalize(); o.a.addScaledVector(v, l * bacino * pieno); if (f.molle) o.a.y = Math.max(o.a.y, c.y + (P.basso ?? 0.36)); su.addScaledVector(v, l * busto * pieno).normalize(); o.su.copy(su); o.fr.addScaledVector(su, -o.fr.dot(su)).normalize() }
       // La mano parte dal petto che sta già ruotando. Lasciarla ferma
       // nello spazio durante questa fase invertiva il piano del gomito.
       if (P.stende !== undefined) o.m[j].addScaledVector(centroPrima.sub(o.a).addScaledVector(o.su, -0.47), -0.6)
       { const v = spalla().sub(dovePolso), l = v.length(); if (l < corto) { v.divideScalar(l || 1); o.a.addScaledVector(v, (corto - l) * 0.75 * pieno); o.su.addScaledVector(v, (corto - l) * 0.6 * pieno).normalize(); o.fr.addScaledVector(o.su, -o.fr.dot(o.su)).normalize() } } // troppo vicina il gomito si chiuderebbe: ci si solleva
-      if (f.molle && (P.inarca || P.siede)) o.g[j].lerp(dovePolso.clone().sub(spalla()).multiplyScalar(0.5).add(sopra).normalize().addScaledVector(V(F * -0.75, 0.3, j === D ? -0.5 : 0.5), 0.6), f.w) // mano dietro, dalla parte dei talloni: l'avambraccio scende dritto sul polso, che non si piega
+      if (f.molle && (P.inarca || P.siede)) o.g[j].lerp(dovePolso.clone().sub(spalla()).multiplyScalar(0.5).add(sopra).normalize().addScaledVector(P.gomito ? S(P.gomito) : V(F * -0.75, 0.3, j === D ? -0.5 : 0.5), 0.6), f.w) // mano dietro, dalla parte dei talloni: l'avambraccio scende dritto sul polso, che non si piega
       if (pieno > f.w) { o.a.lerpVectors(da[0], o.a, f.w); o.su.lerpVectors(da[1], o.su, f.w).normalize(); o.fr.lerpVectors(da[2], o.fr, f.w).addScaledVector(o.su, -o.fr.dot(o.su)).normalize() }
       o.m[j].lerp(mira, f.w)
       if (P.inarca) o.m[1 - j].lerp(f.molle ? V(F * 0.28, o.a.y + 0.86, (P.mano ? -1 : 1) * 0.68) : V(F * 0.05, o.a.y + 1.05, P.mano ? -0.35 : 0.5), f.w)
     }
     if (f.molle) {
       this.volo.corpo(o, dt, f.mie && !f.w)
+      if (this.volo.R.k > 0 && this.tu.atleta && dt) for (const i of [0, 1]) { const b = this.tu.atleta.braccia[i], s = this.tu.atleta.W[i ? 'R_UpperArm' : 'L_UpperArm']?.p; if (b && s) gomitoPiano(o.g[i], b.gomito.clone().sub(s), b.polso.clone().sub(s), dt, f.arriva && d?.trick && !d.trick.giu && this.volo.mano.v[0] >= 0 ? 14 : 8) }
       if (this.anche) for (let n = 0; n < 2; n++) for (const i of [0, 1]) { const E = this.anche[i], x = V().crossVectors(o.fr, o.su).normalize(), h = o.a.clone().addScaledVector(x, E[0]).addScaledVector(o.su, E[1]).addScaledVector(o.fr, E[2]), v = piedi[i].clone().sub(h), l = v.length(); if (l > 0.862) o.a.addScaledVector(v, (l - 0.862) / l) } // le gambe non si staccano mai dagli attacchi
       if (f.arriva) { const { t, spalla, dovePolso } = f.arriva, v = spalla().sub(dovePolso), l = v.length(), M = 0.565, giusto = l > M ? M + 0.03 * (1 - Math.exp((M - l) / 0.03)) : l; t.p.addScaledVector(v, (l - giusto) / (l || 1)) } // il corpo non è ancora sceso: la mano aspetta, il braccio non si allunga e non si blocca
     }
