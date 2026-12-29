@@ -1,7 +1,7 @@
 // Gli abitacoli delle macchine (public/auto/abitacoli.bin): i modelli avevano un coperchio piatto all'altezza dei finestrini. Qui si misura ogni
 // carrozzeria e ci si costruisce dentro plancia, volante, sedili, porte, tappeti e le cose che la gente lascia in macchina; poi si cuoce, punto per
 // punto, quanta luce entra dai vetri. Il coperchio si toglie dalla maglia di primo piano di macchine.bin. Li disegna src/abitacolo.js.
-// node strumenti/abitacoli.mjs   (si può rifare quante volte si vuole: `aperta` in macchine.json dice che il coperchio non c'è già più)
+// node strumenti/abitacoli.mjs   (RAGGI=8 per una bozza veloce; si può rifare quante volte si vuole: `aperta` in macchine.json dice che il coperchio non c'è già più)
 import { readFileSync, writeFileSync } from 'node:fs'
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads'
 import { availableParallelism } from 'node:os'
@@ -64,7 +64,9 @@ const arco = (n, p) => Array.from({ length: n + 1 }, (_, i) => p(i / n))
 const posto = (x, y, z, rx = 0, ry = 0, rz = 0, s = 1) => { const [a, b, c, d, e, g] = [rx, ry, rz].flatMap((t) => [Math.cos(t), Math.sin(t)]); return (p) => { let [u, v, w] = p.map((q) => q * s); [v, w] = [a * v - b * w, b * v + a * w]; [u, w] = [c * u + d * w, -d * u + c * w]; [u, v] = [e * u - g * v, g * u + e * v]; return [u + x, v + y, w + z] } }
 
 class Dentro {
-  constructor() { this.P = []; this.N = []; this.U = []; this.C = []; this.M = []; this.I = []; this.L = null }
+  constructor() { this.P = []; this.N = []; this.U = []; this.C = []; this.M = []; this.I = []; this.fermi = new Set(); this.esterni = [] }
+  /** Quello che fai() aggiunge: `fermo` non si semplifica, `esterno` sta fuori dalla macchina e prende la luce piena. */
+  segna(come, fai) { const da = this.P.length; fai(); for (let k = da; k < this.P.length; k++) if (come === 'fermo') this.fermi.add(k); else { this.esterni.push(k); this.fermi.add(k) } }
   /** tinta: [r, g, b] da 0 a 1 già come si vede; veste: 0 com'è, 1 tessuto della macchina, 2 secondo tessuto, 3 fregio, 4 colore della cosa. uv: dove leggere nel foglio stampato, o metri per la grana. */
   metti(g, m, che, tinta, { cosa = 0, veste = 0, uv = null, spigolo = null } = {}) {
     const P = m ? g.P.map(m) : g.P, N = P.map(() => [0, 0, 0]), da = this.P.length; for (const [a, b, c] of g.I) { const n = croce(sub(P[b], P[a]), sub(P[c], P[a])); for (const i of [a, b, c]) for (let k = 0; k < 3; k++) N[i][k] += n[k] }
@@ -100,8 +102,8 @@ function abitacolo(m, C, D) {
     for (const x of [-0.36, -0.12, 0.12, 0.36]) D.metti(scatola(0.2, 0.004, 0.02, 0.0015, [3, 1, 1]), posto(x, yD + 0.0035 + 0.012 * campana(x - xV, 0.25), mix(fondo(x), zD, 0.26)), PLASTICA, G(0.012))
   }
   // ── volante: corona imbottita, razze, cuscino, leve
-  { const q = posto(xV, yV, zV, 0.42), R = 0.183; D.metti(tubo(arco(44, (t) => [Math.cos(t * 2 * PI) * R, Math.sin(t * 2 * PI) * R * (Math.sin(t * 2 * PI) < -0.75 ? 0.97 : 1), 0]).slice(0, -1), 0.0155, 0.0135, 9, true, [0, 0, 1]), q, STOFFA, (p) => G(Math.abs(p[1]) < 0.09 ? 0.05 : 0.066))
-    D.metti(scatola(0.15, 0.115, 0.05, 0.022, [6, 5, 2], (p) => [p[0] * (1 - 0.9 * Math.max(0, -p[1])), p[1] - 0.004, p[2] * (1 - 8 * (p[0] ** 2 + p[1] ** 2)) + 0.024]), q, PLASTICA, G(0.05)); D.metti(tubo(arco(22, (t) => [Math.cos(t * 2 * PI) * 0.021, Math.sin(t * 2 * PI) * 0.021, -0.0045]).slice(0, -1), 0.0018, 0.0018, 5, true, [0, 0, 1]), q, METALLO, G(0.6))
+  { const q = posto(xV, yV, zV, 0.42), R = 0.183; D.segna('fermo', () => D.metti(tubo(arco(56, (t) => [Math.cos(t * 2 * PI) * R, Math.sin(t * 2 * PI) * R * (Math.sin(t * 2 * PI) < -0.75 ? 0.97 : 1), 0]).slice(0, -1), 0.0155, 0.0135, 10, true, [0, 0, 1]), q, STOFFA, (p) => G(Math.abs(p[1]) < 0.09 ? 0.05 : 0.066)))
+    D.metti(scatola(0.15, 0.115, 0.05, 0.022, [6, 5, 2], (p) => [p[0] * (1 - 0.9 * Math.max(0, -p[1])), p[1] - 0.004, p[2] * (1 - 8 * (p[0] ** 2 + p[1] ** 2)) + 0.024]), q, PLASTICA, G(0.05)); D.segna('fermo', () => D.metti(tubo(arco(24, (t) => [Math.cos(t * 2 * PI) * 0.021, Math.sin(t * 2 * PI) * 0.021, -0.0045]).slice(0, -1), 0.0018, 0.0018, 4, true, [0, 0, 1]), q, METALLO, G(0.6)))
     for (const a of [0.12, PI - 0.12, -PI / 2]) { const u = [Math.cos(a), Math.sin(a)], w = a < 0 ? 0.021 : 0.018; D.metti(tubo(arco(5, (t) => { const r = mix(0.05, R - 0.006, t); return [u[0] * r, u[1] * r, mix(0.018, 0.001, t)] }), w, 0.007, 8, false, [0, 0, 1]), q, a < 0 ? METALLO : PLASTICA, a < 0 ? G(0.45) : G(0.07)); if (a >= 0) for (let i = 0; i < 3; i++) D.metti(scatola(0.013, 0.009, 0.006, 0.002, [1, 1, 1]), (p) => q([p[0] + u[0] * (0.088 + i * 0.017), p[1] + u[1] * 0.1, p[2] + 0.0005]), LISCIO, G(0.16)) }
     D.metti(tubo([[0, 0, 0.03], [0, 0, 0.1], [0, 0.01, 0.2]], 0.042, 0.036, 12), q, PLASTICA, G(0.045)); for (const s of [-1, 1]) D.metti(tubo([[s * 0.03, 0.012, 0.065], [s * 0.1, 0.024, 0.06], [s * 0.165, 0.036, 0.05]], 0.0085, 0.006, 7), q, PLASTICA, G(0.05))
   }
@@ -147,6 +149,18 @@ function abitacolo(m, C, D) {
     D.metti(tubo(arco(8, (t) => { const z = mix(zV - 0.02, zV + 0.1, t); return [s * (lato(z, yB - 0.055) - 0.066 - 0.012 * Math.sin(t * PI)), yB - 0.055, z] }), 0.009, 0.004, 6), null, METALLO, G(0.6)); for (let i = 0; i < 3; i++) D.metti(scatola(0.018, 0.006, 0.026, 0.002, [1, 1, 1]), posto(s * (lato(zV - 0.12 - i * 0.034, yB - 0.2) - 0.1), yB - 0.197, zV - 0.12 - i * 0.034), LISCIO, G(0.03))
     D.metti(tornio([[0.075, 0], [0.074, 0.006], [0.066, 0.008], [0.06, 0.004], [0.03, 0.009], [0, 0.011]], 20), (p) => { const z = zV + 0.08; return [s * (lato(z, yF + 0.2) - 0.075 - p[1]), yF + 0.19 + p[0], z + p[2] * s] }, PLASTICA, G(0.03))
   }
+  // ── le porte da toccare: la presa per tirarle a sé da dentro e, dove il modello ha solo la fossetta, la maniglia di fuori con la serratura
+  for (const [n, q] of Object.entries(C.porte)) { if (n === 'scorre') continue; const [, my, mz] = q.maniglia, sua = ['suv', 'pickup', 'furgoncino'].includes(m.nome) || (m.nome === 'familiare' && n === 's'), zg = Math.min(mz + 0.02, (n === 's' ? zD - 0.2 : 9)), yg = yB - 0.16, xg = (z) => W(stringi(yg, yF + 0.1, yB - 0.03), stringi(z, zR + 0.06, zP - 0.12)) - 0.055; q.tira = [xg(zg) - 0.034, yg, zg].map((x) => +x.toFixed(3))
+    for (const s of [-1, 1]) {
+      D.metti(tubo(arco(10, (t) => { const z = zg + (t - 0.5) * 0.2; return [s * (xg(z) - 0.034 * Math.sin(t * PI) ** 0.45), yg, z] }), 0.012, 0.008, 8, false, [s, 0, 0]), null, STOFFA, G(0.045))
+      if (sua) continue
+      const pel = (z) => C.pelle(my, z), a = pel(mz - 0.092), b = pel(mz + 0.092)
+      D.segna('esterno', () => { // una leva piatta che nasce dalla lamiera e passa davanti alla fossetta: dietro ci stanno le dita
+        D.metti(scatola(0.011, 0.025, 0.19, 0.0048, [1, 2, 14]), (p) => { const t = p[2] / 0.19 + 0.5, k = stringi(1 - (2 * t - 1) ** 6); return [s * (mix(a, b, t) - 0.004 + 0.03 * k ** 0.7 + p[0]), my + p[1] * (0.72 + 0.28 * k) - 0.002 * k, mz + p[2]] }, LISCIO, G(0.045))
+        if (n === 's') D.metti(tornio([[0, 0.0035], [0.0055, 0.0035], [0.0065, 0.0025], [0.0075, 0]].reverse(), 14), (p) => [s * (C.pelle(my, mz - 0.112) + p[1]), my + p[0], mz - 0.112 + p[2] * s], METALLO, G(0.4)) })
+    } if (!sua) q.maniglia[0] = +(C.pelle(my, mz + 0.092) + 0.026).toFixed(3) }
+  // l'angolo dei piedi: fra il pavimento che sale e il fianco non deve vedersi la strada
+  for (const s of [-1, 1]) D.metti(griglia(1, 16, (u, v) => { const z = mix(zA, zD - 0.1, v), y = yF + liscio(zD + 0.12, zA, z) * (yD - 0.36 - yF), a = largo(z) - 0.01, b = Math.max(a, Math.min(W(stringi(y, yF + 0.1, yB - 0.03), stringi(z, zR + 0.06, zP - 0.12)) - 0.04, C.dentro(y, z))); return [s * mix(a, b, s > 0 ? u : 1 - u), y + 0.001, z] }), null, TAPPETO, G(0.06))
   // ── davanti al parabrezza: alette parasole e specchietto
   for (const s of [-1, 1]) D.metti(scatola(0.36, 0.13, 0.014, 0.006, [4, 2, 1]), posto(s * 0.29, yS - 0.02 - 0.012, zS - 0.13, 1.42), STOFFA, G(0.5)); { const q = posto(0, Math.min(yS - 0.09, yT - 0.05), zS - 0.02, 0.05, -0.2); D.metti(scatola(0.225, 0.062, 0.026, 0.012, [6, 2, 1]), q, PLASTICA, G(0.02)); D.metti(griglia(8, 3, (u, v) => [(0.5 - u) * 0.206, (v - 0.5) * 0.047, -0.0136]), q, SPECCHIO, G(0.9)); D.metti(tubo([[0, Math.min(yS - 0.09, yT - 0.05), zS - 0.008], [0, yS - 0.03, zS + 0.03]], 0.008), null, PLASTICA, G(0.02)) }
   // ── dietro il divano: cappelliera o vano aperto
@@ -195,11 +209,32 @@ function abitacolo(m, C, D) {
 /** Via i triangoli che non cambiano la forma più di un millimetro; le cuciture e i colori contano come la forma. */
 function snellisci(D, specchi) {
   const n = D.P.length, A = new Float32Array(n * 7); for (let k = 0; k < n; k++) { A.set(D.N[k], k * 7); A.set(D.C[k].slice(0, 3), k * 7 + 3); A[k * 7 + 6] = D.U[k][0] + D.U[k][1] }
-  const [I] = MS.simplifyWithAttributes(new Uint32Array(D.I.flat()), new Float32Array(D.P.flat()), 3, A, 7, [0.004, 0.004, 0.004, 0.045, 0.045, 0.045, 0.01], null, 3 * 100, 0.0015, ['ErrorAbsolute'])
+  const [I] = MS.simplifyWithAttributes(new Uint32Array(D.I.flat()), new Float32Array(D.P.flat()), 3, A, 7, [0.004, 0.004, 0.004, 0.045, 0.045, 0.045, 0.01], Uint8Array.from({ length: n }, (_, k) => (D.fermi.has(k) ? 1 : 0)), 3 * 100, 0.0015, ['ErrorAbsolute'])
   const M = new Int32Array(n).fill(-1), X = { P: [], N: [], U: [], C: [], M: [] }, J = []; for (let k = 0; k < I.length; k += 3) J.push([0, 1, 2].map((c) => { const q = I[k + c]; if (M[q] < 0) { M[q] = X.P.length; for (const e in X) X[e].push(D[e][q]) } return M[q] })); Object.assign(D, X, { I: J })
-  for (const q of specchi) { const L = []; for (let k = q.da; k < q.a; k++) if (M[k] >= 0) L.push(M[k]); q.punti = L }
+  for (const q of specchi) { const L = []; for (let k = q.da; k < q.a; k++) if (M[k] >= 0) L.push(M[k]); q.punti = L } D.esterni = D.esterni.map((k) => M[k]).filter((k) => k >= 0)
 }
 await MS.ready
+// ───────── Le porte vere: la fessura è un solco nella lamiera, la si insegue da un punto noto in su e in giù
+// [z, quota] da cui partire: battuta e cerniera davanti, battuta e cerniera dietro; maniglie [z, quota] guardate una per una sulla forma
+const PORTE = {
+  compatta: { s: [[-0.307, 0.7], [0.664, 0.7], [-0.168, 0.765]], ds: [[-1.117, 0.7], [-1.045, 0.795]] },
+  'due-volumi': { s: [[-0.275, 0.7], [0.76, 0.7], [-0.153, 0.805]], ds: [[-1.142, 0.8], [-1.02, 0.83]] },
+  berlina: { s: [[-0.226, 0.7], [0.846, 0.7], [-0.088, 0.797]], ds: [[-1.052, 0.7], [-0.92, 0.795]] },
+  familiare: { s: [[-0.224, 0.7], [0.852, 0.7], [-0.12, 0.785]], ds: [[-1.055, 0.7], [-0.95, 0.797]] },
+  suv: { s: [[-0.197, 0.9], [0.923, 1], [0, 0.98]], ds: [[-1.096, 0.95], [-0.89, 1.005]] },
+  furgoncino: { s: [[0.193, 0.8], [1.151, 0.8], [0.345, 0.965]], ds: [[-0.883, 0.8], [0.03, 0.965]], scorre: true },
+  pickup: { s: [[0.061, 0.9], [1.207, 1], [0.263, 0.98]] }, fuoristrada: { s: [[-0.466, 0.9], [0.469, 0.7], [-0.365, 0.995]] },
+}
+/** battuta e cerniera: [[quota, z]…] dal basso in alto; maniglia: [x, quota, z] sulla lamiera, `presa` se il modello non ne aveva una. */
+function porte(m, R, alto) {
+  const pelle = (l, y, z) => { const t = R.tira([l * 1.4, y, z], [-l, 0, 0]); return t ? 1.4 - t[0] : 0 }
+  const segui = ([z0, y0]) => { const L = []; for (const s of [1, -1]) { let z = z0, dz = 0, persa = 0; for (let y = y0 + (s < 0 ? -0.004 : 0); y < alto && y > 0.2; y += s * 0.004) {
+    const H = []; for (let k = -26; k <= 26; k++) H.push(pelle(1, y, z + dz + k * 0.001)); let best = 0, dove = null; for (let k = 14; k <= 38; k++) { const giu = Math.min((H[k - 12] + H[k - 8]) / 2, (H[k + 12] + H[k + 8]) / 2) - H[k] - Math.abs(k - 26) * 0.00004; if (giu > best) { best = giu; dove = k - 26 } }
+    if (best > 0.0007 && best < 0.05) { const n = z + dz + dove * 0.001; dz = mix(dz, n - z, 0.35); z = n; persa = 0; L.push([y, z]) } else { persa++; z += dz; if (persa > 45) break } } }
+    L.sort((a, b) => a[0] - b[0]); const magra = (A) => { if (A.length < 3) return A; const [a, b] = [A[0], A.at(-1)]; let k = 0, d = 0; A.forEach((q, i) => { const e = Math.abs(q[1] - mix(a[1], b[1], (q[0] - a[0]) / (b[0] - a[0] || 1))); if (e > d) { d = e; k = i } }); return d < 0.003 ? [a, b] : [...magra(A.slice(0, k + 1)).slice(0, -1), ...magra(A.slice(k))] }; return magra(L).map((q) => q.map((x) => +x.toFixed(3))) }
+  const mano = ([z, y]) => [Math.max(...[-0.09, -0.07, 0.07, 0.09].map((d) => pelle(1, y, z + d))), y, z].map((x) => +x.toFixed(3)), P = PORTE[m.nome], out = { s: { battuta: segui(P.s[0]), cerniera: segui(P.s[1]), maniglia: mano(P.s[2]) } }
+  if (P.ds) out.ds = { battuta: segui(P.ds[0]), cerniera: out.s.battuta, maniglia: mano(P.ds[1]) }; if (P.scorre) out.scorre = 'ds'; return out
+}
 // ───────── Misure, coperchio e cottura della luce
 function lavora(m, o) {
   const fuori = [], nuovo = []; let indice
@@ -219,20 +254,27 @@ function lavora(m, o) {
     pezzi = [...Z.values()].filter((q) => q.lo[2] > Math.min(lb[2], lt[2]) - 0.05 && q.hi[2] < pb[2] + 0.02 && q.lo[1] > yV - 0.5 && q.hi[1] < alto + 0.02 && Math.max(-q.lo[0], q.hi[0]) < stretta(q)); for (const q of pezzi) for (const t of q.T) tolti.add(t)
     const [xv] = m.volante, montante = (y, z) => Math.min(...la.filter((v) => Math.abs(v[1] - y) < 0.12 && Math.abs(v[2] - z) < 0.2).map((v) => Math.abs(v[0])), 0.8); for (const t of L) if (!tolti.has(t) && t.every((k) => { const [x, y, z] = pt(k); return Math.hypot(x - xv, y - yV) < 0.26 && y > yV - 0.22 && Math.abs(z - zV - 0.05) < 0.24 && Math.abs(x) < montante(y, z) - 0.015 })) tolti.add(t)
   }
+  if (m.aperta) tolti.clear() // già aperta: la carrozzeria non si tocca più, a rifarla ogni volta perderebbe qualche triangolo buono
   const restano = T.filter((t) => !tolti.has(t)), Rf = new Raggi(restano.filter((t) => che(t[0]) !== NEVE && che(t[0]) !== TARGA).map((t) => [...t.map(pt), che(t[0]) === VETRO]))
   const tira = (a, d) => Rf.tira(a, d)?.[0], cW = new Map(), W = (y, z) => { const k = `${y.toFixed(2)},${z.toFixed(2)}`; if (!cW.has(k)) cW.set(k, Math.min(...[[1, 0, 0], [-1, 0, 0]].map((d) => tira([0, y, z], d) ?? m.largo / 2 - 0.12), m.largo / 2 - 0.04)); return cW.get(k) }
   const zR = -(tira([0, yB - 0.12, zV - 0.5], [0, 0, -1]) ?? 9) + zV - 0.5, giu = tira([0.1, yB - 0.1, zV - 0.4], [0, -1, 0]) ?? 0.6, sotto = yB - 0.1 - giu, su = tira([0.2, yB + 0.1, zV - 0.6], [0, 1, 0]) ?? 0.3
   // gli specchi: visti da dietro, quello che sporge dai fianchi all'altezza dei vetri
   const specchi = [-1, 1].map((l) => { const Q = [], zm = zV - 0.35; for (let x = m.largo / 2 - 0.26; x < m.largo / 2; x += 0.004) for (let y = yB - 0.12; y < yB + 0.3; y += 0.004) { const t = tira([l * x, y, zm], [0, 0, 1]); if (t && t < 0.6 && Math.abs(x) > W(y, zm) + 0.012) Q.push([l * x, y, zm + t]) } if (Q.length < 60) return null; const zz = Q.map((q) => q[2]).sort((a, b) => a - b)[Math.floor(Q.length * 0.3)], B0 = Q.filter((q) => Math.abs(q[2] - zz) < 0.035), righe = new Map(), riga = (q) => Math.round(q[1] / 0.004); for (const q of B0) righe.set(riga(q), (righe.get(riga(q)) ?? 0) + 1); const largaR = Math.max(...righe.values()), B = B0.filter((q) => righe.get(riga(q)) > largaR * 0.62), b = (k, s) => { const L = B.map((q) => q[k]).sort((a, c) => a - c); return L[Math.floor((L.length - 1) * s)] }; return { l, x0: b(0, 0.05), x1: b(0, 0.95), y0: b(1, 0.05), y1: b(1, 0.95), z: (x, y) => { const t = tira([x, y, zm], [0, 0, 1]); return t && t < 0.6 ? zm + t : zz } } }).filter(Boolean)
   const C = { W, yB, yF: Math.max(sotto + 0.05, yV - 0.76), yT: yB + 0.1 + su, zP: pb[2], yP: pb[1], zS: pa[2], yS: pa[1], zR, zRt: lt[2], specchi, vetro: (x, y) => { const t = tira([x, y + 0.02, zV - 0.1], [0, 0, 1]); return t ? Math.min(pb[2] + 0.02, zV - 0.1 + t) : pb[2] }, cinta: (z) => { const L = la.filter((q) => Math.abs(q[2] - z) < 0.16); return L.length ? Math.max(Math.min(...L.map((q) => q[1])), yB - 0.05) : yB }, dentro: (y, z) => Math.min(...[-0.1, -0.05, 0, 0.05, 0.1].map((d) => W(y, z + d)), ...[-0.02, 0.01].map((d) => W(y + d, z))) - 0.012, lunotto: (y) => { const t = tira([0, y + 0.02, zV - 0.75], [0, 0, -1]); return t ? zV - 0.75 - t : zR }, pianta: (y, z) => W(y + 0.02, z) }
-  const D = new Dentro(); abitacolo(m, C, D); const pieni = D.I.length; snellisci(D, specchi)
+  C.porte = porte(m, Rf, C.yT + 0.06); C.pelle = (y, z) => { const t = Rf.tira([1.4, y, z], [-1, 0, 0]); return t ? 1.4 - t[0] : m.largo / 2 }
+  const D = new Dentro(); abitacolo(m, C, D)
+  // il portellone è curvo e ha la nicchia della targa, il rivestimento dietro è una parete diritta: dove passerebbe la lamiera si tira dentro di quattro centimetri
+  if (COME[m.nome].coda === 'vano') { const fuori = new Set([...specchi.flatMap((q) => q.punti ?? []), ...D.esterni]), da = zV - 0.9; let spinti = 0; D.P.forEach((q, k) => { if (fuori.has(k) || D.C[k][3] % 32 || q[2] > zR + 0.35) return
+    for (let giro = 0; giro < 2; giro++) { const t = [-0.02, 0, 0.02].flatMap((d) => tira([q[0], q[1] + d, Math.max(da, zR + 0.4)], [0, 0, -1]) ?? []), z = t.length ? Math.max(da, zR + 0.4) - Math.min(...t) + 0.04 : -9; if (z > q[2] && z < q[2] + 0.3) { q[2] = z; spinti++ }
+      const w = W(q[1], q[2]) - 0.015; if (Math.abs(q[0]) > w && Math.abs(q[0]) < w + 0.2) { q[0] = Math.sign(q[0]) * w; spinti++ } } }); m.spinti = spinti }
+  const pieni = D.I.length; snellisci(D, specchi)
   // la luce che entra: raggi sull'emisfero di ogni punto, contro la carrozzeria (i vetri lasciano passare) e gli altri pezzi fissi
   const fissi = D.I.filter((t) => D.C[t[0]][3] % 32 === 0 && D.M[t[0]] !== SPECCHIO).map((t) => [...t.map((k) => D.P[k]), false]), R = new Raggi([...restano.filter((t) => che(t[0]) === 0).map((t) => [...t.map(pt), false]), ...fissi]), QN = +(process.env.RAGGI ?? 64), oro = PI * (3 - Math.sqrt(5)), AO = D.P.map((q, k) => {
     const N = D.N[k], a = nor(Math.abs(N[1]) < 0.9 ? croce(N, [0, 1, 0]) : croce(N, [1, 0, 0])), b = croce(N, a), da = q.map((x, j) => x + N[j] * 0.004); let s = 0; for (let j = 0; j < QN; j++) { const r = Math.sqrt((j + 0.5) / QN), g = j * oro + k, z = Math.sqrt(1 - r * r), d = [0, 1, 2].map((c) => a[c] * r * Math.cos(g) + b[c] * r * Math.sin(g) + N[c] * z); const h = R.tira(da, d, 4); s += h ? 0.1 * liscio(0, 0.35, h[0]) : 1 } return s / QN })
-  for (const q of specchi) for (const k of q.punti) AO[k] = 1
+  for (let k = 0; k < AO.length; k++) AO[k] = Math.min(AO[k], 0.98); for (const k of [...specchi.flatMap((q) => q.punti), ...D.esterni]) AO[k] = 1 // 1 tondo vuol dire fuori: lo shader non ci mette l'ombra dell'abitacolo
   if (D.P.length > 65535) throw new RangeError(m.nome)
-  { const nv = D.P.length, P16 = new Int16Array(nv * 4), N8 = new Int8Array(nv * 4), U16 = new Uint16Array(nv * 2), C8 = new Uint8Array(nv * 4), J = new Uint16Array(D.I.flat()); D.P.forEach((q, k) => { P16.set([...q.map((x) => Math.round(x * 1e4)), D.M[k]], k * 4); N8.set([...D.N[k].map((x) => Math.round(x * 127)), Math.round(stringi(AO[k]) * 127)], k * 4); U16.set(D.U[k].map((x) => Math.round(stringi(x) * 65535)), k * 2); C8.set([...D.C[k].slice(0, 3).map((x) => Math.round(Math.sqrt(stringi(x / 1.5)) * 255)), D.C[k][3]], k * 4) }); fuori.push(P16, N8, U16, C8, J, new Uint8Array(J.length % 2 * 2)); const q3 = (x) => +x.toFixed(3); (indice = { nome: m.nome, coda: COME[m.nome].coda, v: nv, i: J.length, cintura: q3(yB), tetto: q3(C.yT), fianco: q3(W(yB + 0.08, zV - 0.4)), parabrezza: [pb[2], pb[1], pa[2], pa[1]].map(q3), lunotto: [lb[2], lb[1], lt[2], lt[1]].map(q3), montanti: [q3(zV - 0.76)], cose: COME[m.nome].coda === 'cabina' || m.nome === 'berlina' ? ['sci'] : [] }) }
-  const detto = [m.nome.padEnd(12), 'via', coperchio, '+', tolti.size - coperchio, `(${pezzi.map((q) => `${q.T.length}:${q.lo.map((x) => x.toFixed(2))}/${q.hi.map((x) => x.toFixed(2))}`).join(' ')})`, '· dentro', pieni, '→', D.I.length, 'triangoli,', D.P.length, 'punti · cintura', yB.toFixed(2), 'pavimento', C.yF.toFixed(2), 'cielo', C.yT.toFixed(2), 'fianco', W(yB - 0.06, zV).toFixed(2), 'fondo', zR.toFixed(2), 'luce', (AO.reduce((a, b) => a + b) / AO.length).toFixed(2), 'specchi', specchi.length].join(' ')
+  { const nv = D.P.length, P16 = new Int16Array(nv * 4), N8 = new Int8Array(nv * 4), U16 = new Uint16Array(nv * 2), C8 = new Uint8Array(nv * 4), J = new Uint16Array(D.I.flat()); D.P.forEach((q, k) => { P16.set([...q.map((x) => Math.round(x * 1e4)), D.M[k]], k * 4); N8.set([...D.N[k].map((x) => Math.round(x * 127)), Math.round(stringi(AO[k]) * 127)], k * 4); U16.set(D.U[k].map((x) => Math.round(stringi(x) * 65535)), k * 2); C8.set([...D.C[k].slice(0, 3).map((x) => Math.round(Math.sqrt(stringi(x / 1.5)) * 255)), D.C[k][3]], k * 4) }); fuori.push(P16, N8, U16, C8, J, new Uint8Array(J.length % 2 * 2)); const q3 = (x) => +x.toFixed(3); (indice = { nome: m.nome, coda: COME[m.nome].coda, v: nv, i: J.length, cintura: q3(yB), tetto: q3(C.yT), fianco: q3(W(yB + 0.08, zV - 0.4)), parabrezza: [pb[2], pb[1], pa[2], pa[1]].map(q3), lunotto: [lb[2], lb[1], lt[2], lt[1]].map(q3), montanti: [q3(zV - 0.76)], porte: C.porte, cose: COME[m.nome].coda === 'cabina' || m.nome === 'berlina' ? ['sci'] : [] }) }
+  const spinti = m.spinti; delete m.spinti; const detto = [m.nome.padEnd(12), 'spinti', spinti ?? 0, 'via', coperchio, '+', tolti.size - coperchio, `(${pezzi.map((q) => `${q.T.length}:${q.lo.map((x) => x.toFixed(2))}/${q.hi.map((x) => x.toFixed(2))}`).join(' ')})`, '· dentro', pieni, '→', D.I.length, 'triangoli,', D.P.length, 'punti · cintura', yB.toFixed(2), 'pavimento', C.yF.toFixed(2), 'cielo', C.yT.toFixed(2), 'fianco', W(yB - 0.06, zV).toFixed(2), 'fondo', zR.toFixed(2), 'luce', (AO.reduce((a, b) => a + b) / AO.length).toFixed(2), 'specchi', specchi.length].join(' ')
   // la maglia di primo piano senza coperchio
   const nI = new Uint16Array(restano.flat()); nuovo.push(BIN.subarray(o, o + testa), Buffer.from(nI.buffer), Buffer.alloc(nI.length % 2 * 2), BIN.subarray(o + lungo0, o + tot)); l0.i = nI.length; m.aperta = true
   return { m, indice, detto, fuori: Buffer.concat(fuori.map((x) => Buffer.from(x.buffer, x.byteOffset, x.byteLength))), nuovo: Buffer.concat(nuovo) }
@@ -242,5 +284,5 @@ if (!isMainThread) parentPort.postMessage(lavora(MODELLI[workerData.k], workerDa
 else {
   let o = 0; const L = MODELLI.map((m, k) => { const q = { k, o }; o += grande(m); return q }); if (o !== BIN.length) throw new Error('il binario non torna')
   const E = [], coda = [...L]; await Promise.all(Array.from({ length: Math.min(L.length, availableParallelism()) }, async () => { for (let q; (q = coda.shift());) await new Promise((ok, no) => new Worker(new URL(import.meta.url), { workerData: q }).on('message', (r) => { E[q.k] = r; console.log(r.detto); ok() }).on('error', no)) }))
-  const B = Buffer.concat(E.map((e) => e.fuori)); writeFileSync(f('abitacoli.bin'), B); writeFileSync(f('abitacoli.json'), JSON.stringify(E.map((e) => e.indice))); writeFileSync(f('macchine.bin'), Buffer.concat(E.map((e) => e.nuovo))); writeFileSync(f('macchine.json'), JSON.stringify(E.map((e) => e.m))); console.log('in tutto', (B.length / 1024).toFixed(0), 'KB')
+  const B = Buffer.concat(E.map((e) => e.fuori)); writeFileSync(f('abitacoli.bin'), B); writeFileSync(f('abitacoli.json'), JSON.stringify(E.map((e) => e.indice))); if (MODELLI.some((m) => !m.aperta)) { writeFileSync(f('macchine.bin'), Buffer.concat(E.map((e) => e.nuovo))); writeFileSync(f('macchine.json'), JSON.stringify(E.map((e) => e.m))) } console.log('in tutto', (B.length / 1024).toFixed(0), 'KB')
 }

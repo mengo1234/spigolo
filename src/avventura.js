@@ -28,6 +28,7 @@ import { Urti } from './urti.js'
 import { neveCalpestata } from './neve-calpestata.js'
 import { deviaInPista } from './bambini-salvi.js'
 import { protetto } from './armi.js'
+import { calca, tempoGioco } from './tempo-gioco.js'
 
 const scarto = (t) => `${t < 0 ? '−' : '+'}${Math.abs(t).toFixed(1).replace('.', ',')}`
 const secondi = (t) => `${t.toFixed(1).replace('.', ',')} s`
@@ -50,7 +51,7 @@ export async function riempiRacines(mondo, mappa, stelleSalvate, uscita) {
   const percorsi = intere.filter((q) => q.lunga > 150).map((q) => Object.assign(percorso(q.punti, q.w), { c: q.c, nome: q.nome, punti: q.punti, larghi: q.larghi }))
   // ci si ferma a bordo pista dove spiana: non sui trampolini, sulle partenze, davanti a pupazzi e stazioni
   const evita = [...gare.lista.map((g) => [...g.a, 40]), ...sorprese.rampe.map((r) => [r.x, r.z, 30]), ...sorprese.pupazzi.map((p) => [p.x, p.z, 8])]
-  const gente = new AltriSciatori({ scena: mondo.scena, altezza, percorsi, affolla: true, impianti: mondo.impianti, rifugi: mondo.M.rifugi, clima: () => ({ ora: mondo.cielo.ora(), meteo: mondo.cielo.meteo() }), gelo: (x, z) => ghiaccio(mondo, x, z, mondo.piste.vicina(x, z).margine), persone: () => mondo.persone, scie: () => mondo.scie, soste: { vicina: (x, z) => mondo.piste.vicina(x, z), evita,
+  const gente = new AltriSciatori({ scena: mondo.scena, altezza, percorsi, affolla: true, impianti: mondo.impianti, rifugi: mondo.M.rifugi, clima: () => ({ ora: mondo.cielo.ora(), meteo: mondo.cielo.meteo(), calca: calca(mondo) }), gelo: (x, z) => ghiaccio(mondo, x, z, mondo.piste.vicina(x, z).margine), persone: () => mondo.persone, scie: () => mondo.scie, soste: { vicina: (x, z) => mondo.piste.vicina(x, z), evita,
     // né sulle vie segrete, né addosso a pedane e cubi (che a quel punto ci sono già: i posti si cercano dopo)
     libero: (x, z) => libero(x, z) && !giochi.percorsi.occupa(x, z, 6) && [...(giochi.pedane?.lista ?? []), ...(giochi.cubi?.lista ?? [])].every((q) => Math.hypot(x - q.x, z - q.z) > 9) } })
   mondo.sciatori = gente // chi va a piedi li guarda arrivare: src/gente-sentieri.js
@@ -142,6 +143,7 @@ export function incontri(S, dt, A) {
   if (!S.giro) return
   S.R.mondo.mezzi?.mondo(dt, S, A)
   VENTO.value += dt; { const v = SOFFIO.value, k = 1 - Math.exp(-dt * 1.8); v.x += (Math.min(1.1, ARIA.brezza ?? 0.3) - v.x) * k; v.y += (Math.min(1, ARIA.qui ?? 0) - v.y) * k }
+  tempoGioco(S, dt, A)
   S.R.mondo.animali?.passo(S, dt, A)
   const { gare, sorprese, festa } = S.R.extra
   const corsa = gare.griglia?.g ?? gare.attiva?.g ?? null

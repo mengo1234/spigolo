@@ -36,6 +36,18 @@ In più, misurato: **chi entra nella sala rispunta subito fuori.** Nel paese del
 - `prove/spigolo-giornata.mjs`: nel gioco vero, per il Mac.
 - `prove/giornata-banco.mjs`: paese e terrazze senza grafica, con un piccolo disegnatore per guardare le pose.
 
+- `prove/giornata-serve.mjs`: la mano del cameriere arriva a 13 cm o meno dal centro del boccale (30 servizi su 30, due terrazze); niente salti, nessun tavolo attraversato. Lo Stub'n non è coperto in Node: lì la prova si blocca su una coperta.
+- `prove/giornata-studio.html` e `.mjs`: **il pezzo guardato da solo**, a strisce: camerieri (tre terrazze), storie, lavagna, invito, Bomba e Toni che parlano. Sul Mac parte lui al posto del gioco intero (`INTERO=1` per quello).
+
+## Correzioni del 29 dicembre
+
+- **Nessuno si volta più di scatto.** I 1270 gradi al secondo visti dalla prossimità non erano il busto: era la persona intera. Decine di punti scrivono `giro += quanto manca * dt * 6`, e mezzo giro parte a 1080 gradi al secondo. Ora `voltati()` in `movimenti.js` dà alla rotazione una partenza graduale e un massimo (circa 300, di più per chi corre o balla). Nel paese, in circa 300.000 fotogrammi, quelli oltre 350 gradi al secondo passano da 609 a 0. Chi deve voltarsi si gira prima di camminare.
+- **Il ritrovo era coperto** perché chi accompagna si metteva 75 cm davanti al suo, cioè fra i due. Ora resta due passi indietro: 1,7 m dall'abbraccio in cinque prove su sei, 0,77 nella sesta.
+- **Mai uguali:** ogni palata ha altezza, ampiezza, carico e ritmo suoi; la scopa ha colpi corti e larghi e pause; il cameriere e chi è servito hanno tre modi ciascuno; l'oste invita in tre modi; ci si stiracchia in tre modi.
+- **Testa e busto seguono le mani** (`gesti-vivi.js`): un commento aveva inghiottito il codice dei cenni legati ai gesti, che non sono mai partiti. In più il busto prende la rincorsa, arriva con la mano e si assesta.
+- **Bomba** coi bastoncini: massimo 238 gradi al secondo (313 con la stessa misura prima), busto 3,8 di variazione (2,4), testa 3,5 (1,1), spalle 7,7 (3,8). **Toni**: la mano destra passa da 62 su 88 a 54 su 85; la fila più lunga con la stessa mano da 8 a 5.
+- Agganciati `gesti` in `palco.js` e `movimenti.js`. I turni variabili della folla acceleravano troppo i gesti (`conversazione.mjs` non passava): ammorbiditi.
+
 ## Agganci chiesti
 
 - **`al-riparo.js`, `sparisce(p)`**: aggiungere `p.liv = p.prima = 4; p.mix = 1`. Adesso lo mette `rifugi-ore.js` da fuori.
@@ -43,6 +55,16 @@ In più, misurato: **chi entra nella sala rispunta subito fuori.** Nel paese del
 
 ## Limiti
 
+- Gli agganci di `prossimita` li porta la sua chat: qui non ci sono.
+- Il cortile rialzato dello Stub'n in paese mangia ancora i piedi a chi ci passa.
+- La sera in piazza resta poca gente (3-4 persone in vista alle 16:36, visto in partita sul PC).
 - Se la gente scappa, l'attrezzo in mano sparisce invece di cadere.
 - I camerieri ci sono solo nelle tre terrazze di `terrazza.js`; negli altri rifugi i tavoli seguono le ore ma nessuno serve.
 - `prove/prossimita-folla.mjs`: il limite di 1 ms con 64 persone addosso è sul filo (1,001 e 1,283 ms in due giri sul PC, con altre prove accese nel secondo). Il codice della prossimità non è cambiato.
+
+## Visto nello studio, 29 dicembre (Mac 52510690383, codice 27144c09; cameriere anche sul PC)
+
+- **Bene:** l'abbraccio si vede tutto, la lite si legge, l'oste apre la lavagna, allo Stub'n il boccale arriva sul tavolo, Toni cambia mano.
+- **Corretto dopo, da rivedere nello studio:** il cameriere passava nello schienale (ora serve dalla testata; chi siede in mezzo non viene servito); la gente davanti all'oste si ammucchiava, corpi uno dentro l'altro (`discosta()` in `gente-paese.js`, tre posti per leggere la lavagna, l'oste di fianco); lo spalatore si fermava addosso a chi si abbraccia; la mano di Toni entrava nella giacca; Bomba muoveva solo le braccia.
+- Coppie più vicine di 45 cm, in media per istante, prima e dopo: alle 12:24 1,31 e 0,09; alle 10 0,27 e 0,08; alle 14:36 0,34 e 0,08; alle 16:36 0,59 e 0,09.
+- Restano: gli sci in spalla possono ancora toccare chi passa vicino; il volto cambia quando arriva il modello fine (visto nello studio, non controllato in partita).

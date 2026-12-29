@@ -610,3 +610,7 @@ Da 32 × 32 celle la visita percorre blocchi di 6 × 8 celle per riusare i verti
 - `prove/banco62.md` descrive il controllo su 890M a 1920 × 1080 in Ultra nativo con tre serie A/B/B/A. Isola ordine e filtro. La tabella condivisa è attiva in entrambe le versioni. La macchina cloud non ha la 890M. Restano da misurare fluidità effettiva, pause e prestazioni della festa sull'hardware reale.
 
 Sul [Mac del bosco](https://github.com/mengo1234/spigolo/actions/runs/52420108486) con il nuovo ordine degli indici, scarto medio del colore in movimento 0,01053 contro 0,01041 nella ripetizione del riferimento. Da fermo 0,00452 contro 0,00472. Nessuna differenza visibile sulla neve libera, senza equivalenza bit a bit dell'intero quadro. Solo quattro terne in movimento. Il delta GPU mediano di −5,07 ms è inferiore alla variabilità A/A di 21,11 ms. Il vantaggio verificato riguarda creazione e riuso dei dati sul processore. Sulla 890M verificare separatamente il tempo GPU.
+
+### Ultra 63
+
+Vedi [risultati e istruzioni](ultra63.md). Nel bosco meno triangoli e meno pause lunghe nei due confronti Mac. FPS medi senza un guadagno confermato. I risultati della festa hanno portato a conservare il percorso precedente vicino alla folla musicale. In attesa del riscontro sulla 890M.
