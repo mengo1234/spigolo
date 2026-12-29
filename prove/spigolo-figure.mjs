@@ -31,23 +31,28 @@ try {
       } A.spegni(n)
     }
   })
-  if (vuole('sala')) await (await pagina('persone-studio')).evaluate(async () => {
-    const { K, THREE: T } = ST, { CorpiVeri, divisa, puntiDi, COLORI_DIVISA } = await import('/src/corpo-vero.js'), { mosseServizio, P } = await import('/src/figure-azione.js'), { Corpo, AZIONI } = await import('/src/movimenti.js'), veri = new CorpiVeri({}), mosse = puntiDi(mosseServizio()), G = () => new T.Group()
+  // il berretto addosso a chi ce l'ha, come fa Persone nel gioco: nello studio la gente nasce senza
+  const LANA = String.raw`(async () => {
+    const { K, THREE: T } = ST, { cappello } = await import('/src/berretti.js'), { LANE } = await import('/src/persone-guardaroba.js'), { misuraCapo } = await import('/src/persone.js'), { calzaLana: calza } = await import('/src/figure-forme.js').catch(() => ({}))
+    const lana = (q) => { const L = q.spec.lana; if (!L) return; const [tipo, base, secondo, terzo, seme] = LANE[L], G = cappello(tipo, { base, secondo, terzo, seme: seme ?? 1 }, 0), D = new T.Group(), M = new T.Matrix4(), V = () => new T.Vector3(), P = q.posa, i = K.INDICE.Head, [su, k] = misuraCapo(q.spec.forma), o = V(), a = V(), b = V(), c = V(); D.add(G); G.rotation.y = Math.PI; G.position.set(0, .004, -.004)
+      P.punto(o, i, 0, su, .01 * k); P.punto(a, i, k, su, .01 * k); P.punto(b, i, 0, k + su, .01 * k); a.sub(o); b.sub(o); c.crossVectors(a, b).multiplyScalar(1 / (k * q.spec.scala)); const t = calza ? calza(q.spec.forma, K, su) : { x: k, y: k, z: k, dz: 0 }; o.addScaledVector(c, t.dz / k); D.matrixAutoUpdate = false; D.matrix.makeBasis(a.multiplyScalar(t.x / k), b.multiplyScalar(t.y / k), c.multiplyScalar(t.z / k)).setPosition(o); D.traverse((m) => { m.castShadow = m.receiveShadow = true }); ST.s.add(D); D.updateMatrixWorld(true); return D }
+    return lana
+  })()`
+  if (vuole('sala')) await (await pagina('persone-studio')).evaluate(async (prendi) => {
+    const { K, THREE: T } = ST, lana = await (0, eval)(prendi), { CorpiVeri, divisa, puntiDi, COLORI_DIVISA } = await import('/src/corpo-vero.js'), { mosseServizio, P } = await import('/src/figure-azione.js'), { Corpo, AZIONI } = await import('/src/movimenti.js'), veri = new CorpiVeri({}), mosse = puntiDi(mosseServizio()), G = () => new T.Group()
     const scatta = async (nome, y, l = 0) => { for (const [v, d, campo, su, az] of [['10m', 10, 13, 0, 28], ['2m', 2.4, 46, 0, 28], ['50cm-davanti', 1.2, 28, 0.2, 22], ['50cm-dietro', 1.2, 28, 0.08, 150]]) { ST.scatta([0, y + su, 0], az, d, 0.08, campo); await window.salva(`${nome}-${v}`, ST.r.domElement.toDataURL('image/jpeg', 0.93).split(',')[1]) } }
     for (const m of ['fermo', 'radio', 'destra']) {
       ST.pulisci(); const q = ST.aggiungi('sciatore', 5, 0, 0, 0), spec = divisa(5)(), riga = q.riga; q.o.geometry.dispose(); q.o.geometry = K.cuci([{ ...spec, riga }], 0); ST.tinteggia(spec, riga)
       const o = { spec, mosse, X: new Float32Array(mosse[0].length), P: new ST.Posa(spec.forma, spec.scala), riga, g: G(), mix: 1, L: 0, maglie: [{}, {}], sci: [G(), G()], aste: [G(), G()] }, w = new Float32Array(mosse.length); w[P[m]] = 1; veri.veste({ ossuto: o, maglie: [{ parent: {} }] }, { colori: COLORI_DIVISA }, w, 2, 1 / 60); await scatta('divisa-' + m, 0.95)
     }
-    for (const [nome, tipo, seme, fa, fa2] of [['cameriera', 'cameriera', 3, 'vassoio'], ['cameriere', 'cameriere', 1, 'vassoio'], ['cameriere-parla', 'cameriere', 123, 'parla'], ['nonna-seduta', 'nonna', 10107, 'siede', 'parla'], ['nonno-seduto', 'nonno', 10090, 'siede', 'parla'], ['sciatrice-seduta', 'sciatrice', 10141, 'siede', 'parla'], ['piumino-seduto', 'piumino', 10175, 'siede', 'ride']]) {
+    for (const [nome, tipo, seme, fa, fa2] of [['cameriera', 'cameriera', 3, 'vassoio'], ['cameriere', 'cameriere', 1, 'vassoio'], ['cameriere-parla', 'cameriere', 123, 'parla'], ['nonno-largo', 'nonno', 52636, 'parla'], ['sciatrice-formosa', 'sciatrice', 1, 'parla'], ['sciatrice-media', 'sciatrice', 2, 'parla'], ['sciatore-medio', 'sciatore', 3, 'parla'], ['nonna-in-piedi', 'nonna', 10107, 'parla'], ['nonna-seduta', 'nonna', 10107, 'siede', 'parla'], ['nonno-seduto', 'nonno', 10090, 'siede', 'parla'], ['sciatrice-seduta', 'sciatrice', 10141, 'siede', 'parla'], ['piumino-seduto', 'piumino', 10175, 'siede', 'ride']]) {
       ST.pulisci(); const q = ST.aggiungi(tipo, seme), c = new Corpo(q.posa, seme), m = { fa: fa2, bicchiere: -1, b: 0, quota: 0.472, tavolo: 0.783, centro: { x: 0, y: 1.25, z: 0.76 } }; c.suolo = () => 0; let panca; if (fa === 'siede') { panca = new T.Mesh(new T.BoxGeometry(1.8, 0.06, 0.32), new T.MeshStandardMaterial({ color: 0x9a6a42, roughness: 0.8 })); panca.position.set(0, 0.442, -0.04); panca.castShadow = panca.receiveShadow = true; ST.s.add(panca) }
-      for (let i = 0; i <= 120; i++) { K.aria(i / 60, 0, 0, 0); AZIONI[fa](c, 3 + i / 60, m); c.quadro(1 / 60, q.riga) } await scatta(nome, fa === 'siede' ? 0.8 : 0.95); if (panca) ST.s.remove(panca)
+      for (let i = 0; i <= 120; i++) { K.aria(i / 60, 0, 0, 0); AZIONI[fa](c, 3 + i / 60, m); c.quadro(1 / 60, q.riga) } const D = lana(q); await scatta(nome, fa === 'siede' ? 0.8 : 0.95); if (panca) ST.s.remove(panca); if (D) ST.s.remove(D)
     }
-  })
+  }, LANA)
   // teste e cappelli da vicino, poi spalle e gomiti in posa (le stesse pose di prove/figure-giunture.mjs) e il braccio che sale a strisce
-  if (vuole('teste')) await (await pagina('persone-studio')).evaluate(async () => {
-    const { K, THREE: T } = ST, { cappello } = await import('/src/berretti.js'), { LANE } = await import('/src/persone-guardaroba.js'), { misuraCapo } = await import('/src/persone.js'), { calzaLana: calza } = await import('/src/figure-forme.js').catch(() => ({})), { Corpo, AZIONI } = await import('/src/movimenti.js')
-    const lana = (q) => { const L = q.spec.lana; if (!L) return; const [tipo, base, secondo, terzo, seme] = LANE[L], G = cappello(tipo, { base, secondo, terzo, seme: seme ?? 1 }, 0), D = new T.Group(), M = new T.Matrix4(), V = () => new T.Vector3(), P = q.posa, i = K.INDICE.Head, [su, k] = misuraCapo(q.spec.forma), o = V(), a = V(), b = V(), c = V(); D.add(G); G.rotation.y = Math.PI; G.position.set(0, .004, -.004)
-      P.punto(o, i, 0, su, .01 * k); P.punto(a, i, k, su, .01 * k); P.punto(b, i, 0, k + su, .01 * k); a.sub(o); b.sub(o); c.crossVectors(a, b).multiplyScalar(1 / (k * q.spec.scala)); const t = calza ? calza(q.spec.forma, K, su) : { x: k, y: k, z: k, dz: 0 }; o.addScaledVector(c, t.dz / k); D.matrixAutoUpdate = false; D.matrix.makeBasis(a.multiplyScalar(t.x / k), b.multiplyScalar(t.y / k), c.multiplyScalar(t.z / k)).setPosition(o); D.traverse((m) => { m.castShadow = m.receiveShadow = true }); ST.s.add(D); D.updateMatrixWorld(true); return D }
+  if (vuole('teste')) await (await pagina('persone-studio')).evaluate(async (prendi) => {
+    const { K, THREE: T } = ST, lana = await (0, eval)(prendi), { Corpo, AZIONI } = await import('/src/movimenti.js')
     const foto = async (n, y, az, d, campo) => { ST.scatta([0, y, 0], az, d, 0.06, campo); await window.salva(n, ST.r.domElement.toDataURL('image/jpeg', 0.93).split(',')[1]) }
     for (const [nome, tipo, seme] of [['cameriera', 'cameriera', 3], ['cameriere', 'cameriere', 1], ['nonna', 'nonna', 10107], ['sciatrice', 'sciatrice', 10141], ['bambina', 'bambina', 5], ['berretto-marinaio', 'sciatore', 6], ['berretto-trecce', 'sciatrice', 14], ['berretto-morbido', 'sciatrice', 3], ['berretto-norvegese', 'sciatore', 9], ['berretto-pompon', 'sciatore', 30], ['fascia-uomo', 'sciatore', 10], ['fascia-donna', 'sciatrice', 30], ['cappellino', 'sciatore', 4], ['colbacco', 'montanaro', 3], ['tirolese', 'tirolese', 1]]) {
       ST.pulisci(); const q = ST.aggiungi(tipo, seme), c = new Corpo(q.posa, seme); c.suolo = () => 0; for (let i = 0; i <= 90; i++) { K.aria(i / 60, 0, 0, 0); c.riposo(); c.quadro(1 / 60, q.riga) } const D = lana(q), y = 1.68 * q.spec.scala * (q.spec.bambino ? .99 : 1); for (const [v, az] of [['fronte', 12], ['lato', 88], ['dietro', 168]]) await foto(`testa-${nome}-${v}`, y, az, 1, 24); if (D) ST.s.remove(D)
@@ -58,6 +63,6 @@ try {
       for (const [posa, b] of Object.entries(B)) { metti(b); for (const [v, az, d] of [['fronte', 10, 2.4], ['lato', 80, 2.4], ['dietro', 170, 2.4], ['vicino', 55, 1.2]]) await foto(`giunture-${nome}-${posa}-${v}`, 1.27 * q.spec.scala, az, d, d > 2 ? 30 : 32) }
       if (nome !== 'maglione') for (let i = 0; i <= 7; i++) { metti(tra(B.giu, B.alto, i / 7)); await foto(`moto-${nome}-${i}`, 1.35 * q.spec.scala, 25, 2.4, 34) }
     }
-  })
+  }, LANA)
 } finally { await b.close(); console.log(errori.length, 'errori', errori.slice(0, 6)) }
 if (errori.length) process.exit(1)
