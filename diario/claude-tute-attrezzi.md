@@ -46,7 +46,10 @@ Le stampe, i calzoni, le divise e i vestiti delle feste sono disegno: zero trian
 ## Difetti rimasti
 - Nella piega forte resta una punta piccola all'angolo davanti dell'orlo (npc 21), e dietro l'angolo dell'orlo è ancora un po' vivo.
 - Da seduti, sotto la coscia dell'npc 21 si vede ancora un pezzetto scuro della giacca.
-- Il colletto con le braccia alzate e la testa girata non l'ho visto.
+- A braccia alzate il colletto ora si alza intero (media delle ossa vicine, vela più stretta sulle spalle); resta una piega scura piccola sulla spalla. Con la testa girata o china è a posto.
+- A braccia alzate la manica si strozza alla spalla e si gonfia in mezzo: c'era già prima del colletto.
+
+Fogli prima e dopo: `prove/fogli/tute-orlo.jpg`, `tute-seduti.jpg`, `tute-ascella.jpg`, `tute-colletto.jpg` (anche braccia alzate e testa girata).
 
 ## Prove
 `node prove/rifiniture-pista.mjs`, `node prove/tagli-vestiti.mjs`, `node prove/colletto-camicia.mjs`.

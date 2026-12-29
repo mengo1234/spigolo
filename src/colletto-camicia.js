@@ -18,13 +18,15 @@ function camicia(B, z) {
   for (let k = 0; k < m; k += 3) { const t = [0, 1, 2].map((a) => p(B.i[i0 + k + a])); if (t.every((q) => q[1] > 1.32 && Math.abs(q[0]) < .24)) T.push([t[0], meno(t[1], t[0]), meno(t[2], t[0])]) }
   return {
     raggio(d) { let r = -1; for (const [a, e, f] of T) { const h = cro(d, f), det = pun(e, h); if (Math.abs(det) < 1e-12) continue; const s = meno(CENTRO, a), u = pun(s, h) / det; if (u < -1e-4 || u > 1.0001) continue; const q = cro(s, e), v = pun(d, q) / det; if (v < -1e-4 || u + v > 1.0001) continue; r = Math.max(r, pun(f, q) / det) } return r },
-    ossa(q) { let b = 9, o = 0; for (const [p, k] of V) { const d = (p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2 + (p[2] - q[2]) ** 2; if (d < b) { b = d; o = k } } return [[0, 1, 2, 3].map((a) => B.u8[o + 14 + a]), [0, 1, 2, 3].map((a) => B.u8[o + 18 + a])] }
+    ossa(q) { // la media dei punti di camicia lì attorno, non il più vicino: a braccio alzato la vela si alza intera e non si accartoccia
+      const M = new Map(); for (const [p, o] of V) { const d = ((p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2 + (p[2] - q[2]) ** 2) / .00050; if (d > 9) continue; const w = Math.exp(-d); for (let a = 0; a < 4; a++) { const c = B.u8[o + 18 + a]; if (c) M.set(B.u8[o + 14 + a], (M.get(B.u8[o + 14 + a]) ?? 0) + w * c) } }
+      const L = [...M].sort((a, b) => b[1] - a[1]).slice(0, 4); while (L.length < 4) L.push([0, 0]); const t = L.reduce((a, b) => a + b[1], 0) || 1, W = L.map(([, w]) => Math.round(w / t * 255)); W[0] += 255 - W.reduce((a, b) => a + b, 0); return [L.map(([o]) => o), W] }
   }
 }
 const verso = (gradi, alzo) => { const a = gradi * Math.PI / 180, e = alzo * Math.PI / 180; return [Math.sin(a) * Math.cos(e), Math.sin(e), Math.cos(a) * Math.cos(e)] }
 /** Una colonna: dove sta la piega, e la vela che da lì cade sulla camicia. g = gradi dal davanti. */
 function colonna(C, g) {
-  const a = Math.abs(g), s = Math.sign(g), punta = Math.max(0, 1 - a / 74), largo = .040 + .048 * punta ** 1.35, fino = s * (a + 27 * punta), quanti = 64
+  const a = Math.abs(g), s = Math.sign(g), punta = Math.max(0, 1 - a / 74), largo = .040 + .048 * punta ** 1.35 - .014 * Math.exp(-(((a - 86) / 30) ** 2)) /* sulle spalle è più stretta: non arriva al braccio che si alza */, fino = s * (a + 27 * punta), quanti = 64
   const P = []; for (let i = 0; i <= quanti; i++) { const e = 72 - i * 1.05, k = Math.min(1, P.length / 24), d = verso(g + (fino - g) * k, e), r = C.raggio(d); if (r > 0) { if (!P.length) { let su = e + 1.05, giu = e; for (let q = 0; q < 6; q++) { const m = (su + giu) / 2; C.raggio(verso(g, m)) > 0 ? giu = m : su = m } const d0 = verso(g, giu); P.push(piu(CENTRO, d0, C.raggio(d0))) } P.push(piu(CENTRO, d, r)) } }
   const via = [P[0]]; let l = 0; for (let i = 1; i < P.length && l < largo; i++) { const q = lung(meno(P[i], P[i - 1])); if (l + q >= largo) { via.push(mis(P[i - 1], P[i], (largo - l) / q)); l = largo } else { l += q; via.push(P[i]) } }
   const dir = [Math.sin(g * Math.PI / 180), 0, Math.cos(g * Math.PI / 180)]; return { g, dir, bordo: P[0], cima: [dir[0] * PIEGA_R(g), PIEGA_Y(g), -.03 + dir[2] * PIEGA_R(g)], via, largo: l }
