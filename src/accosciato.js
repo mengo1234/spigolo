@@ -33,7 +33,7 @@ void accoscia(vec4 a, vec4 b, vec4 c, inout vec3 nn, inout vec3 t){
     // rotula: la sporgenza si spiana e sotto la tela resta piena, se no il ginocchio è una palla infilata su un tubo
     float u = l / .060, v = (l + .115) / .055, eu = exp(-u * u), ev = exp(-v * v);
     d.z -= k * av * (.017 * eu - .010 * ev); g.y -= k * av * (-.017 * eu * u * 2. / .060 + .010 * ev * v * 2. / .055);
-    d.x -= k * n0.x * .013 * eu;
+    d.x -= k * n0.x * .013 * eu; d.z += k * (1. - n0.z * n0.z) * .030 * exp(-l * l / .0070); // sul fianco la stoffa gira larga: la cucitura fa una curva, non uno spigolo
     // polpaccio: la tela in eccesso si tende. Poco e solo sopra il gambale: più giù c'è lo scarpone e ci entrerebbe
     float q = (p.y - .372) / .052; d.z += k * di * .013 * exp(-q * q);
     // sedere: due glutei tondi col solco in mezzo, e il cavallo che sale fra le cosce invece di fare un ponte piatto

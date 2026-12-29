@@ -65,8 +65,7 @@ void giaccaNeve(inout vec3 col, vec3 base, vec3 spalla, vec3 filo, int modello, 
     // Colori di folla.tinta. Le fantasie 2, 4 e 5 cambiano al petto.
     float p = manica ? sp : t-.495+.102*curva;
     float q = manica ? .60-t+.066*x : t-.66+.13*curva;
-    // il modello 4 stampato: il confine fra i due colori è un profilo di monti, che alla lampo torna alla quota di sempre
-    if(stampa && modello==4 && !manica) { float g=abs(vRest.x)*15.+step(0.,-vRest.z)*7.+step(0.,vRest.x)*3.; q-=smoothstep(.0,.12,lato)*smoothstep(.72,.50,lato)*(.085*(.5-abs(fract(g)-.5)*(1.+.5*caso(vec2(floor(g),3.))))+.030*(.5-abs(fract(g*2.7+.3)-.5))); }
+    // il modello 4 stampato aveva il confine a profilo di monti: sulle spalle, da dietro, sembrava un bordo strappato. Va dritto, con la sua cucitura.
     float b = smoothstep(-px,px,p), c = smoothstep(-px,px,q);
     float taglio=lato-.60+.14*abs(t-.38)-.092*smoothstep(.15,.55,t);
     // Il quarto laterale si chiude a punta sotto l'ascella. Sopra la spalla
@@ -83,7 +82,7 @@ void giaccaNeve(inout vec3 col, vec3 base, vec3 spalla, vec3 filo, int modello, 
     if(modello==5) tela=manica?base:mix(mix(spalla,filo,b),base,c);
     if(modello==6) tela=mix(base,filo,bordo);
     if(stampa) stampaNeve(tela,base,spalla,filo,modello,manica,sp,p,q,lato,t,taglio,px,vic,millimetri);
-    if(!manica && (modello==2 || modello==4 && !stampa || modello==5))
+    if(!manica && (modello==2 || modello==4 || modello==5))
       d=min(d,modello==4 ? abs(q) : min(abs(p),abs(q)));
     if(modello==1 || modello==6)
       d=min(d,abs(sp+.043));
