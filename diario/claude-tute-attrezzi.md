@@ -14,6 +14,7 @@
 - **Bagnati nella tinozza** (`bagnata()` in `src/pelle-nuda.js`, foglio `tute-bagnati.jpg`): chi ha `acqua` fra i suoi dati (quota dell'acqua, casella 53 delle tinte) ha pelle e costume più scuri e lucidi, gocce ferme, gocce che colano, un filo d'acqua dove il corpo entra e la rete di luce subito sopra. Le gocce si spengono fra 2,5 e 6 m. Nessuna derivata in più.
 - **Acqua della tinozza** (`attornoAiCorpi()` in `src/terrazza.js`): cerchi attorno a chi è dentro, e il riflesso di corpi e legno calcolato con forme semplici, senza ridisegnare la scena; vale anche con la terrazza girata. Zero triangoli in più. Il riflesso è una sagoma color pelle: non ha viso, costume né boccale.
 - `tinteggia` azzera le caselle 53 e 54, perché una riga può venire da chi era in costume.
+- **Per chi unisce le chat dei visi** (dodici-meglio, visi-donne, gente-nuova, chiome-folte): conflitto in `src/persone-corpo.js`. Nel ramo `tipo == 7 || tipo == 9` tenere il loro `PELLE_K` e anche `bagnata(...)` in fondo a `tipo == 9`; nella riga del vertice tenere `vAlt = transformed.y;` dopo `transformed = vivo + soffia()`: se si perde, le gocce e il filo d'acqua finiscono alla quota sbagliata.
 - **Restano**: tempo della scheda e PC di Fabio non misurati.
 
 Sesto ingresso: `38fe0600` (sostituisce `be7f0bef`) (il commit dopo cambia solo questo diario). Sedere rifatto da capo, caduta con la gamba al petto, orlo della giacca; ora anche senza la puntina dell'orlo sui fianchi; contiene anche gli ingressi di prima. La spinta su main la fa la regia.
