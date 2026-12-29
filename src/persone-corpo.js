@@ -18,7 +18,7 @@ import { sulCorpo, chiomaPiena, orecchieSotto } from './figure-forme.js'
 import { BATTITO, SGUARDO, CORNEA } from './sguardo-gente.js'
 import { MIMICA } from './muscoli-viso.js'
 import { FIBRA } from './fibra-capelli.js'
-import { GIACCHE, taschePiumino } from './giacche-pista.js'
+import { GIACCHE, GIACCA_SVELTA, taschePiumino } from './giacche-pista.js'
 import { DETTAGLI_CAPI, DETTAGLI_DIVISA, ESERCITO } from './capi-gente.js'
 import { IMPUNTURE } from './tute-tessuto.js'
 import { atlante, caratteri, POSTI_ATLANTE } from './marche.js'
@@ -348,7 +348,7 @@ uniform highp sampler2D ossaT; uniform mediump sampler2DArray rilievo; uniform m
 varying vec2 vUvp; varying vec3 vRest; varying float vCav; flat varying vec4 vChi; flat varying float vDis; flat varying float vVia; float gStoffa; float gRuvido, gMetallo, gOcc, gVello; vec3 gNorm; float gAlt; float gDente = 0.;
 ${IMPUNTURE}
 ${LUCE_STOFFA}
-${GIACCHE}
+${GIACCHE}${GIACCA_SVELTA}
 ${DETTAGLI_CAPI}${DETTAGLI_DIVISA}
 ${FRAMMENTO}
 ${GRUMI}
@@ -583,7 +583,11 @@ const RIPIEGO = COLORE.slice(0, COLORE.indexOf('  if (strato == 13) {')) + /* gl
 ` + taglia('  else if (tipo == 20) {', '  else if (tipo == 6) {') + /* glsl */`
   else if (tipo == 6) { float m = texture(masch, vec3(vUvp, 7.)).r; col = tinta(0.).rgb * (.20 + 1.55 * m * m + .15 * m); gRuvido = .54; gVello = .35; }
   else { vec4 t0 = tinta(0.); if (muso) t0 = vec4(lin(grezza(35.)), .95); vec3 t1 = tinta(1.).rgb; col = t0.rgb; gRuvido = max(t0.a, strato < 6 ? .75 : 0.); gStoffa = tipo == 15 ? .62 : 1.; gVello = .2;
-    if (tipo == 2 || tipo == 3) col = mix(col, t1, .35); else if (strato < 6 && tipo != 4) col = mix(col, t1, smoothstep(.4, .6, texture(masch, vec3(vUvp, float(strato))).r)); if (tipo != 5) col *= .94;
+    vec2 m = smoothstep(vec2(.4), vec2(.6), texture(masch, vec3(vUvp, float(min(strato, 7)))).rg); if (sarto && strato < 2) m.y = 0.; int mo = int(grezza(59.).w * 255. + .5) - 1;
+    if (tipo == 2 || tipo == 3) col = mix(col, t1, .35); else if (strato < 6 && strato != 2 && tipo != 4 && tipo != 5 && tipo != 13 && tipo != 14) { col = mix(col, t1, m.x); if (strato != 5) col = mix(col, tinta(2.).rgb, m.y); }
+    if (strato < 2 && vChi.x == 15. && (tipo == 0 || tipo == 15)) giaccaSvelta(col, t0.rgb, t1, tinta(3.).rgb, mo, m.y);
+    if (strato == 3 && vChi.x == 25. && (tipo == 0 || tipo == 4 || tipo == 19)) { vec4 tg = grezza(29.); int ca = tipo == 0 ? int(tg.w * 255. + .5) - 1 : -1; float bo; if (ca < 7) col = taglioCalzone(col, lin(tg), ca, .001, bo); }
+    if (tipo != 5) col *= .94; if (vChi.x > 14.5 && vChi.x < 29.5 && tipo != 5) col = telaVera(col);
     if (vCav > 1.05) col *= .5; }
   if (tipo >= 7 && tipo <= 9) col = mix(col, vec3(dot(col, vec3(.3, .55, .15))), .16);
 ` + COLORE.slice(COLORE.lastIndexOf(BIANCO))
