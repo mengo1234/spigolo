@@ -26,7 +26,8 @@ try {
     const neve = tipo!=='dettaglio' && (await import('/prove/neve62.js')).primaNeve62
     if (tipo!=='neve') {
       if (!('prima62' in s.nitida && 'prima62' in s.finitura)) throw Error('Versione senza confronto del dettaglio')
-      s.nitida.prima62 = s.finitura.prima62 = prima
+      const { tratto62 } = await import('/prove/tratto62.js')
+      tratto62(s,prima)
     }
     if (tipo!=='dettaglio') neve(s.ap,prima)
   },tipo,prima)
@@ -64,7 +65,7 @@ try {
     await p.evaluate(async tipo=>{
       const s=window.__s?.scena
       if (!s) return
-      if (tipo!=='neve' && 'prima62' in s.nitida) s.nitida.prima62 = s.finitura.prima62 = false
+      if (tipo!=='neve' && 'prima62' in s.nitida) (await import('/prove/tratto62.js')).tratto62(s,false)
       if (tipo!=='dettaglio' && window.__giro) (await import('/prove/neve62.js')).primaNeve62(s.ap,false)
     },tipo)
   }
