@@ -23,6 +23,9 @@ for(const [gesto,angolo] of [['apre',0],['beve',35],['sorride',-25]])
   viste.push({nome:'labbra-'+gesto,luce:'interno',parte:'bocca',gesto,frame:35,angolo})
 for(const luce of ['radente','controluce','notte']) for(const angolo of [-38,38])
   viste.push({nome:'interno-'+luce+'-'+angolo,luce,parte:'bocca',gesto:'apre',frame:35,angolo})
+// Controllo speculare dei canini e delle guance, a pari apertura.
+for(const gesto of ['sorride','apre']) for(const frame of [12,25,35]) for(const angolo of [-25,25])
+  viste.push({nome:['lato',gesto,frame,angolo].join('-'),luce:'interno',parte:'bocca',gesto,frame,angolo})
 // Misura la forma indipendentemente dal diverso orologio dei battiti.
 for(const chiusura of [0,.5,1]) for(const angolo of [0,38])
   viste.push({nome:'bordo-'+angolo+'-'+chiusura,luce:'radente',parte:'occhi',gesto:'riposo',frame:0,angolo,chiusura})
@@ -31,9 +34,9 @@ const riprese = []
 if(film) for(let frame=60;frame<150;frame++)
   riprese.push({nome:'gesto-'+frame,luce:'interno',parte:'volto',gesto:'mastica',angolo:12,frame})
 const labbra = []
-if(film) for(const [gesto,angolo] of [['apre',0],['beve',35],['sorride',-25]])
+if(film) for(const [gesto,angolo] of [['apre',0],['beve',35],['sorride',-25],['sorride',25]])
   for(let frame=0;frame<60;frame++)
-    labbra.push({nome:'labbra-film-'+gesto+'-'+frame,luce:'interno',parte:'bocca',gesto,angolo,frame})
+    labbra.push({nome:'labbra-film-'+gesto+'-'+angolo+'-'+frame,luce:'interno',parte:'bocca',gesto,angolo,frame})
 assert.equal(new Set([...viste,...riprese,...labbra].map(q=>q.nome)).size,viste.length+riprese.length+labbra.length)
 if(process.argv.includes('--secco')) { console.log(viste.length,'viste',riprese.length+labbra.length,'fotogrammi'); process.exit(0) }
 const b=await puppeteer.launch({executablePath:process.env.CHROME,headless:true,protocolTimeout:300000,
@@ -71,7 +74,7 @@ try{
         const file = '-'+nome+'.jpg'
         writeFileSync(sequenze+versione+file,bytes)
         const pista=dettaglio ? bocca : coppie
-        pista.push({prima:sequenze+'prima'+file,dopo:sequenze+'dopo'+file,titolo:id+' · '+(dettaglio?vista.gesto:'masticazione')})
+        pista.push({prima:sequenze+'prima'+file,dopo:sequenze+'dopo'+file,titolo:id+' · '+(dettaglio?vista.gesto+' '+vista.angolo+'°':'masticazione')})
       } else writeFileSync(dir+'/'+nome+'.jpg',bytes)
       schede.push({nome,...dati})
       if(!dettaglio&&!vista.nome.startsWith('gesto-')) console.log(nome,dati.calls,dati.triangles)
@@ -81,7 +84,7 @@ try{
       assert.equal(traccia.length,riprese.length)
       assert(traccia.some(v=>v.morfologia[4]>.99) && traccia.at(-1).morfologia[4]<.01)
       const lento=coppie.slice(34,61).flatMap(q=>Array(4).fill({...q,titolo:id+' · rallentatore 4×'}))
-      assert.equal(bocca.length,180)
+      assert.equal(bocca.length,240)
       await affianca(p,bocca,'prove/uscite/mondo/'+id+'-labbra.ivf',60)
       await affianca(p,[...coppie,...lento],'prove/uscite/mondo/'+id+'-viso.ivf',60)
     }
