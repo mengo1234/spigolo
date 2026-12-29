@@ -37,16 +37,6 @@ button:focus-visible, summary:focus-visible { outline: 4px solid var(--oro); out
 .neve::after { animation-duration: 19s; opacity: .6; scale: 1.25 }
 @keyframes nevica { to { transform: translate3d(0, 320px, 0) } }
 
-/* ───── Caricamento ───── */
-#attesa { position: fixed; inset: 0; z-index: 40; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; padding: 24px; color: #fff; background: radial-gradient(120% 80% at 50% 30%, #6c84a9, #123f7c 55%, #172130); transition: opacity .5s, visibility 0s }
-#attesa b { font-size: clamp(64px, 19vmin, 150px); line-height: .9; text-transform: uppercase; -webkit-text-stroke: .1em var(--notte); paint-order: stroke fill; text-shadow: 0 .06em 0 var(--notte), 0 .14em .2em rgba(0, 0, 0, .4) }
-#attesaT { font: 600 clamp(24px, 5.4vmin, 40px)/1.2 var(--t); max-width: 22em; text-wrap: balance }
-.disco-sci { display: grid; place-items: center; width: clamp(120px, 34vmin, 240px); aspect-ratio: 1; border-radius: 50%; border: 6px solid #fff; background: linear-gradient(180deg, #ffb13b, #ec830a); box-shadow: 0 10px 0 #9e4b07, 0 22px 40px rgba(0, 0, 0, .35); font-size: clamp(60px, 17vmin, 120px); animation: dondola 1.3s ease-in-out infinite alternate }
-@keyframes dondola { from { transform: rotate(-13deg) translateY(4px) } to { transform: rotate(13deg) translateY(-6px) } }
-.puntini { display: flex; gap: 12px; margin-top: 8px } .puntini i { width: 16px; height: 16px; border-radius: 50%; background: #fff; animation: salta .9s ease-in-out infinite alternate } .puntini i:nth-child(2) { animation-delay: .18s } .puntini i:nth-child(3) { animation-delay: .36s }
-@keyframes salta { from { transform: translateY(6px); opacity: .45 } to { transform: translateY(-8px); opacity: 1 } }
-body:not([data-schermo=carica], .sipario) #attesa { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .5s, visibility 0s .5s }
-
 /* ───── Copertina: un solo tasto ───── */
 #casa::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(11, 56, 120, .55), transparent 30%, transparent 68%, rgba(22, 32, 46, .7)) }
 .logo { position: absolute; left: 0; right: 0; top: calc(var(--su) + 2vh); display: flex; flex-direction: column; align-items: center; pointer-events: none; animation: entra .7s cubic-bezier(.2, 1.5, .4, 1) both }

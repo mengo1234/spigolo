@@ -1,0 +1,18 @@
+<!doctype html><html lang="it"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><base href="../"><body data-schermo="casa">
+<script type="module">
+// Il caricamento da solo: il pezzo vero di index.html coi suoi fogli, senza il gioco. Si usa con prove/spigolo-caricamento.mjs
+import '../src/stile.css'
+import '../src/spigolo.css'
+import '../src/segnavia.css'
+import '../src/menu.css'
+import '../src/caricamento.css'
+const t = await fetch('/index.html').then((r) => r.text()), d = new DOMParser().parseFromString(t, 'text/html'), a = d.getElementById('attesa'), codice = [...d.scripts].find((s) => s.textContent.includes('spigolo-quadro')).textContent
+document.body.append(document.importNode(a, true)); const s = document.createElement('script'); s.textContent = codice; document.body.append(s); document.getElementById('attesa').classList.add('pronta')
+await document.fonts.ready
+const A = document.getElementById('attesa')
+/** Apre il caricamento e lo ferma al secondo t. */
+window.al = async (t, testo) => { if (testo) document.getElementById('attesaT').textContent = testo; document.body.dataset.schermo = 'carica'; await new Promise((r) => setTimeout(r, 60)); for (const m of document.getAnimations()) { m.pause(); m.currentTime = t * 1000 } await Promise.all([...A.querySelectorAll('.quadro')].filter((q) => getComputedStyle(q).display !== 'none').flatMap((q) => [getComputedStyle(q).getPropertyValue('--disegno'), getComputedStyle(q).getPropertyValue('--chi')]).map((u) => { const i = new Image(); i.src = u.match(/url\(["']?([^"')]+)/)?.[1]; return i.decode().catch(() => { (window.mancano ??= new Set()).add(i.src) }) })); await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))
+  const Q = [...A.querySelectorAll('.quadro')].map((q) => ({ chi: q.classList[1], luce: +getComputedStyle(q).opacity })).filter((q) => q.luce > 0.02), p = A.querySelector('p').getBoundingClientRect(); return { Q, fuori: p.left < 0 || p.right > innerWidth + 1 || p.bottom > innerHeight + 1 || p.top < 0, taglia: document.getElementById('attesaT').scrollWidth > document.getElementById('attesaT').clientWidth + 1, mancano: [...(window.mancano ?? [])] } }
+window.da = (n) => { document.body.dataset.schermo = 'casa'; localStorage.setItem('spigolo-quadro', n); location.reload() }
+window.pronto = true
+</script>
