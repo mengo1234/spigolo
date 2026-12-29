@@ -142,8 +142,8 @@ export class Corpo {
     const posato = this.va < .02 && !danza && this.piedi[0].t >= 1 && this.piedi[1].t >= 1 ? 1 : 0, fermo = this.posato = this.nuovo ? posato : posato ? Math.min(1, (this.posato || 0) + dt / .9) : Math.max(0, (this.posato || 0) - dt / .35), molle = MOLLE * (1 - .6 * fermo) // chi sta fermo in piedi ha le gambe quasi dritte, non accovacciate
     const lg = (P.L.coscia + P.L.stinco) * (.985 + .013 * fermo - .011 * danza), pel = I.Pelvis * 3; P.bx = X[B.bx]; P.bz = X[B.bz]; const giu = X[B.by] - X[B.ginocchia]; P.by = giu
     if (this.carico) bacino(this,P)
-    if (!this.siede) { let som = Math.exp(-P.by / molle); for (let i = 0; i < 2; i++) { const f = this.piedi[i], th = (i ? I.R_Thigh : I.L_Thigh) * 3, a = gira(f.g - this.giro), b = (f.punta + (this.punte || 0)) * PI / 180, h = P.L.caviglia; ruotaV(P.q, I.Pelvis * 4, P.r[th] - P.r[pel], P.r[th + 1] - P.r[pel + 1], P.r[th + 2] - P.r[pel + 2])
-        const ox = QX[i] + sin(a) * h * sin(b) - P.r[pel] - P.bx - VV[0], oz = QZ[i] + cos(a) * h * sin(b) - P.r[pel + 2] - P.bz - VV[2], max = Math.sqrt(Math.max(.04, lg * lg - ox * ox - oz * oz)) + QY[i] + h * cos(b) - P.r[pel + 1] - VV[1] + (f.t < 1 ? .08 * (f.t < .35 ? liscio(0, .35, f.t) : 1 - liscio(.35, 1, f.t)) * Math.max(.4, this.va) : 0); som += Math.exp(-max / molle) } P.by = this.scende(giu + molle * Math.log(som), dt, giu) } else this.cala = null
+    if (!this.siede) { const mio = Math.exp(-P.by / molle); let som = mio; for (let i = 0; i < 2; i++) { const f = this.piedi[i], th = (i ? I.R_Thigh : I.L_Thigh) * 3, a = gira(f.g - this.giro), b = (f.punta + (this.punte || 0)) * PI / 180, h = P.L.caviglia; ruotaV(P.q, I.Pelvis * 4, P.r[th] - P.r[pel], P.r[th + 1] - P.r[pel + 1], P.r[th + 2] - P.r[pel + 2])
+        const ox = QX[i] + sin(a) * h * sin(b) - P.r[pel] - P.bx - VV[0], oz = QZ[i] + cos(a) * h * sin(b) - P.r[pel + 2] - P.bz - VV[2], max = Math.sqrt(Math.max(.04, lg * lg - ox * ox - oz * oz)) + QY[i] + h * cos(b) - P.r[pel + 1] - VV[1] + (f.t < 1 ? .08 * (f.t < .35 ? liscio(0, .35, f.t) : 1 - liscio(.35, 1, f.t)) * Math.max(.4, this.va) : 0); som += Math.exp(-max / molle) } P.by = this.scende(giu + molle * Math.log(som), dt, giu, giu + molle * Math.log(Math.max(1e-30, som - mio))) } else this.cala = null
     // Quando il pericolo passa accompagna anche le mani in discesa.
     if (this.protegge) this.riparo = Math.min(1, (this.riparo || 0) + dt / .16) // le braccia salgono in fretta, ma non in un fotogramma solo
     else if (this.riparo) this.riparo = Math.max(0, this.riparo - dt / .46)
@@ -169,12 +169,12 @@ export class Corpo {
       this.gomitoLiscio(i, dt, x, y, z, X[o + 3], X[o + 4], X[o + 5]); P.mano(l, x, y, z, VV[0], VV[1], VV[2]); P.palmo(l, X[o + 6], X[o + 7], X[o + 8], X[o + 9], X[o + 10], X[o + 11]); this.polsoLiscio(i, dt) }
     this.va = 0; if (this.cade) this.cade.posa(this); if (this.leva) levata(this, dt); P.avanti(0, dividi ? estremita : ORDINE); if (riga >= 0) P.scrivi(riga)
   }
-  /** Quanto le gambe tengono giù il bacino (e metri). Quando un piede si stacca il limite sparisce di colpo: il corpo invece risale col suo peso. In giù comandano le gambe, con un dito di gioco. */
-  scende(e, dt, giu) {
+  /** Quanto le gambe tengono giù il bacino (e metri). Quando un piede si stacca il limite sparisce di colpo: il corpo invece risale col suo peso. In giù comandano le gambe, con un dito di gioco: gambe è il loro limite vero, sotto zero quando i piedi sono ancora sul gradino di sopra. */
+  scende(e, dt, giu, gambe) {
     const q = this.cala ??= [e, 0, this.y, 0], y = this.y - q[2]; q[2] = this.y; if (this.nuovo || this.cade || this.leva || this.crollo || y > .3 || y < -.3) { q[0] = e; q[1] = q[3] = 0; return giu - e }
     q[3] += (y / dt - q[3]) * (1 - Math.exp(-dt * 7)); q[0] += (y - q[3] * dt) / this.k // un gradino: i piedi ci sono già, il corpo ci arriva
     const w = 13 + 3.5 * Math.min(4, Math.sqrt(this.vx * this.vx + this.vz * this.vz)), d = q[0] - e, u = (q[1] + w * d) * dt, k = Math.exp(-w * dt); q[1] = (q[1] - w * u) * k; q[0] = e + (d + u) * k
-    if (q[0] < e - .004) { q[1] = Math.max(q[1], (e - .004 - q[0]) / dt * .5); q[0] = e - .004 } return giu - q[0]
+    const l = e - .004 - Math.min(.25, Math.max(0, e - gambe)) * liscio(.05, .4, abs(q[3])) /* solo mentre si sale o si scende */; if (q[0] < l) { q[1] = Math.max(q[1], (l - q[0]) / dt * .5); q[0] = l } return giu - q[0]
   }
   /** Il gomito gira attorno alla linea spalla-mano con una sua molla: quando un gesto lo vuole dall'altra parte ci arriva passando, non saltando. Lascia il verso in VV. */
   gomitoLiscio(i, dt, x, y, z, px, py, pz) {
