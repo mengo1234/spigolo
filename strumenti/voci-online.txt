@@ -17,4 +17,5 @@ case "$1" in
   provini-gente) mkdir -p trovati; python strumenti/timbri.py provini /tmp/modello uscita/provini trovati uscita/provini.json 5 "$(echo g1m,g2m,g3m,g1f,g2f g3f,nm,nf,tm,tf bm,bf,fermo-moroder,fermo-costa,fermo-pichler fermo-sanna,fermo-rinaldi,larice,mirte,luis,agnes | cut -d' ' -f$(($2 + 1)))" | tee "uscita/provini-$2.txt" ;;
   gente) python strumenti/timbri.py incidi /tmp/modello strumenti/battute-gente.json uscita/gente "$2" 20 | tee "uscita/gente-$2.txt" ;;
   due) python strumenti/timbri.py incidi /tmp/modello strumenti/battute-gente-due.json uscita/due "$2" 20 | tee "uscita/due-$2.txt"; python strumenti/timbri.py incidi /tmp/modello strumenti/battute-gente.json uscita/rifai "$2" 20 strumenti/battute-gente-rifai.json | tee "uscita/rifai-$2.txt" ;;
+  tre) python strumenti/timbri.py incidi /tmp/modello strumenti/battute-gente-tre.json uscita/tre "$2" 20 strumenti/battute-gente-tre-rifai.json | tee "uscita/tre-$2.txt" ;;
 esac

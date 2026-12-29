@@ -37,10 +37,10 @@ jobs:
           python -c "from huggingface_hub import snapshot_download as s; s('Supertone/supertonic-3', revision='3cadd1ee6394adea1bd021217a0e650ede09a323', local_dir='/tmp/modello', allow_patterns=['onnx/*','voice_styles/*','config.json','LICENSE'])"
           curl -sSfL -o "$MODELLO_VOCI" "https://github.com/k2-fsa/sherpa-onnx/releases/download/speaker-recongition-models/wespeaker_en_voxceleb_CAM++.onnx"
       - name: Voci
-        run: bash strumenti/voci-online.txt due ${{ matrix.parte }}
+        run: bash strumenti/voci-online.txt tre ${{ matrix.parte }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: due-${{ matrix.parte }}
+          name: tre-${{ matrix.parte }}
           path: uscita
           retention-days: 14
