@@ -2,7 +2,7 @@
 
 Chiesto da Fabio: «quando volo dall'alto, tipo da un precipizio, andare giù di testa come in GTA».
 
-- **Quando parte:** 1,2 secondi in aria, almeno 12 metri sotto e più di un secondo alla neve. Un salto fino a 13 metri resta quello di prima, con la stessa caduta.
+- **Quando parte:** 1,2 secondi in aria, 12 metri sotto e più di un secondo alla neve. Lungo una parete ripida la neve resta a 5-9 metri anche se si precipita: lì basta cadere già a 14 m/s (dieci metri di caduta). Un salto grande vero (2,7 secondi, 9 metri sopra la neve) non lo fa partire. Sulla mappa ci sono circa 1.600 cigli da cui si vola oltre 2,4 secondi.
 - **Comandi:** la levetta di sempre, cioè tastiera, pad e telefono. Avanti va di testa, indietro si apre e frena, di lato si piega e si sposta. Finché dura non si fanno trick.
 - **Velocità limite:** 34 m/s a pancia, 62 di testa, 25 aperto. I numeri sono in `TUFFO`, in cima a `src/tuffo.js`.
 - **Arrivo:** a 0,9 secondi dalla neve le gambe tornano sotto, se non si è di testa. Poi valgono le regole di caduta di sempre. Di testa si cade sempre e forte; la neve fonda toglie poco.

@@ -19,8 +19,8 @@ function ciglio(tipo) {
   for (let x = m.min[0] + 200; x < m.max[0] - 200; x += 16) for (let z = m.min[1] + 200; z < m.max[1] - 200; z += 16) for (let k = 0; k < 8; k++) {
     const r = k * Math.PI / 4, c = Math.sin(r), l = -Math.cos(r), h = m.altezza(x, z); if (h - m.altezza(x + c * 26, z + l * 26) < 22) continue
     const dietro = m.altezza(x - c * 14, z - l * 14) - h; if (dietro < -1.5 || dietro > 11) continue
-    let t = 0.1; for (; t < 9; t += 0.1) if (h + 4 * t - 4.9 * t * t <= m.altezza(x + c * 15 * t, z + l * 15 * t)) break
-    const X = x + c * 15 * t, Z = z + l * 15 * t, sasso = P.roccia(X, Z), mar = m.piste.vicina(X, Z, p).margine; trovati.push({ x, z, r, t, sasso, mar, buono: tipo === 'roccia' ? sasso > 0.5 : sasso < 0.15 && mar < -9 })
+    let t = 0.1, libero = true; for (; t < 9; t += 0.1) if (t > 0.2 && h + 4 * t - 4.9 * t * t - m.altezza(x + c * 15 * t, z + l * 15 * t) < 26 && m.urto(x + c * 15 * t, z + l * 15 * t)) { libero = false; break } else if (h + 4 * t - 4.9 * t * t <= m.altezza(x + c * 15 * t, z + l * 15 * t)) break
+    if (!libero) continue; const X = x + c * 15 * t, Z = z + l * 15 * t, sasso = P.roccia(X, Z), mar = m.piste.vicina(X, Z, p).margine; trovati.push({ x, z, r, t, sasso, mar, buono: tipo === 'roccia' ? sasso > 0.5 : sasso < 0.15 && mar < -9 })
   }
   trovati.sort((a, b) => b.t - a.t); console.warn(`cigli ${tipo}: ${trovati.length}, i più lunghi ${trovati.slice(0, 4).map((q) => q.t.toFixed(1) + ' s').join(', ')}; ${trovati.filter((q) => q.t > 2.4).length} oltre 2,4 s, buoni ${trovati.filter((q) => q.buono).length}`)
   return (cigli[tipo] = trovati.filter((q) => q.buono && !m.urto(q.x, q.z))[0] ?? trovati[0])
