@@ -267,9 +267,9 @@ function cembro(leggero, mezzo = false) {
   return F.chiudi()
 }
 
-/** La latifoglia spoglia: chioma larga e tonda, rami che si dividono in due. Lo scheletro sta in src/latifoglia.js; qui i rametti secchi del fusto e la neve al piede. */
+/** La latifoglia spoglia: chioma larga e tonda, rami che si dividono in due. Lo scheletro sta in src/latifoglia.js; qui la neve al piede. Niente rametti secchi sul fusto: quelli sono delle conifere. */
 function spoglia(quale) {
-  const F = new Forma(61); latifoglia(F, quale, SCORZA); if (quale !== 'mezzo') { secchi(F, 0.05, 0.25, 0.0135); F.colletto(FUSTO, 0.036, 0.011, quale === 'ricco' ? 18 : 14) } return F.chiudi()
+  const F = new Forma(61); latifoglia(F, quale, SCORZA); if (quale !== 'mezzo') F.colletto(FUSTO, 0.036, 0.011, quale === 'ricco' ? 18 : 14); return F.chiudi()
 }
 
 /** Gli alberelli, mezzi sepolti. */
