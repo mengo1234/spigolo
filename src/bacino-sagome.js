@@ -129,7 +129,9 @@ export function orloGiacca(J, C, t, a, v, c, e = 0) {
   const fondo = (1 - F.apertura) * (.028 + .016 * dietro * dietro) * dietro
   // Il lembo si raccoglie sopra la coscia interna e si distende fuori.
   // La seconda fila sale meno, così l'elastico si comprime senza scalini.
-  const carico = -(F.curva || 0) * Math.cos(a) * (1 - liscio(.05, .32, t))
+  // La piega laterale si esaurisce prima del pannello anteriore.
+  // Altrimenti la torsione solleva anche la parte sopra la cintura.
+  const carico = -(F.curva || 0) * Math.cos(a) * (1 - liscio(.05, .32, t)) * (1 - liscio(.25, .75, s))
   const presa = Math.abs(carico) * fianco
   const raccolto = carico * (.45 + .55 * fianco * fianco) * (.012 - .005 * bordo)
   const su = raccolto + sale * (1 - t / .62) - alto * (J.seduto ? 0 : fondo)

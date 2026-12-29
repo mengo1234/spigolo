@@ -71,6 +71,13 @@ if(postura){
     scatto('allaccio-'+m+'-'+l,8,m,1,l,65,.66,true)
 }
 
+const servizio=process.env.DIVISE==='1'
+if(servizio){
+  assert(!postura && process.env.SOLO_MACRO!=='1')
+  const {divise}=await import('./mondo-divise-sequenza.mjs')
+  divise(vista,viste)
+}
+
 // Identica funzione nel controllo Node e in sala di posa. Corpo intero
 // e mosse di servizio del gioco anche per la prova di torsione.
 function indossa(v,spec,K,Posa,T,corpi,azioni){
@@ -79,16 +86,21 @@ function indossa(v,spec,K,Posa,T,corpi,azioni){
   const mosse=puntiDi(azioni.mosseServizio())
   const gruppo=()=>new T.Group()
   const o={spec,mosse,X:new Float32Array(mosse[0].length),P:new Posa(spec.forma,spec.scala),
-    riga:0,g:gruppo(),mix:1,L:v.l,maglie:[{},{}],sci:[gruppo(),gruppo()],aste:[gruppo(),gruppo()]}
+    riga:0,g:gruppo(),mix:1,L:v.precedente??v.l,maglie:[{},{}],sci:[gruppo(),gruppo()],aste:[gruppo(),gruppo()]}
   const w=new Float32Array(mosse.length)
-  w[azioni.P[v.mossa]]=1
+  w[azioni.P[v.mossa]]=1-(v.peso??0)
+  if(v.verso)w[azioni.P[v.verso]]+=v.peso
+  if(Math.abs(w.reduce((a,b)=>a+b,0)-1)>1e-6)throw Error('Pesi non validi '+v.nome)
   const n={ossuto:o,maglie:[{parent:{}}]}
   new CorpiVeri({}).veste(n,{colori:COLORI_DIVISA},w,v.d,1/60)
-  if(o.L!==v.l || !o.maglie[v.l].visible || !w.includes(1) || !o.P.P.every(Number.isFinite))
+  if(o.L!==v.l || !o.maglie[v.l].visible || (!v.verso && !w.includes(1)) || !o.P.P.every(Number.isFinite))
     throw Error('Posa non valida '+v.nome)
   const retro=v.bersaglio==='dorso'
   const b=3*K.INDICE.Spine1, p=new T.Vector3()
   o.P.punto(p,'Spine1',-o.P.r[b],(retro?1.16:1.21)-o.P.r[b+1],(retro?-.166:.08)-o.P.r[b+2])
+  if(v.bersaglio==='vita')
+    o.P.punto(p,'Spine1',-o.P.r[b],1.005-o.P.r[b+1],-o.P.r[b+2])
+  if(v.verso && typeof window!=='undefined')window.bancoZip.pesi=Array.from(w)
   return p.toArray()
 }
 
@@ -324,7 +336,7 @@ async function scatta(v,mira,prima){
       await new Promise(ok=>setTimeout(ok,10))
     if(gl.isContextLost() || !gl.getQueryParameter(query,gl.QUERY_RESULT_AVAILABLE) ||
       !gl.getQueryParameter(query,gl.QUERY_RESULT)) throw Error('Nessun campione visibile '+v.nome)
-    return {png,copertura,terreno,pesi:film?Array.from(o.morphTargetInfluences):null,mira:bersaglio,centro:mira,camera:c.matrixWorld.toArray(),proiezione:c.projectionMatrix.toArray(),
+    return {png,copertura,terreno,pesi:film?(window.bancoZip.pesi??Array.from(o.morphTargetInfluences)):null,mira:bersaglio,centro:mira,camera:c.matrixWorld.toArray(),proiezione:c.projectionMatrix.toArray(),
       triangoli:o.geometry.index.count/3}
   } finally {
     o.onBeforeRender=inizio
@@ -341,9 +353,9 @@ async function confronta(a,b,dir){
   mkdirSync(dir)
   const salva=(nome,dati)=>writeFileSync(join(dir,nome),dati,{flag:'wx'})
   const campioni=process.env.SOLO_MACRO==='1'?viste.filter(v=>v.macro):viste
-  assert(campioni.length===(allaccio?99:postura?66:process.env.SOLO_MACRO==='1'?7:23))
+  assert(campioni.length===(servizio?139:allaccio?99:postura?66:process.env.SOLO_MACRO==='1'?7:23))
   const risultati={prima:{},dopo:{}}
-  if(allaccio)mkdirSync(join(dir,'sequenze'))
+  if(allaccio||servizio)mkdirSync(join(dir,'sequenze'))
   for(const [fase,porta] of [['prima',a],['dopo',b]]){
     const browser=await puppeteer.launch({executablePath:process.env.CHROME,headless:true,
       protocolTimeout:300000,args:['--use-angle='+(process.env.ANGOLO??'swiftshader'),
@@ -384,19 +396,20 @@ async function confronta(a,b,dir){
           if(riferimento){
             assert.deepEqual(dati.camera,riferimento.camera)
             assert.deepEqual(dati.proiezione,riferimento.proiezione)
+            assert.deepEqual(dati.pesi,riferimento.pesi)
           }
           const nome=fase+'-'+v.nome
           salva(v.fotogramma===undefined?nome+'.png':'sequenze/'+nome+'.jpg',Buffer.from(png,'base64'))
           risultati[fase][v.nome]=dati
         }
-        if(allaccio && fase==='dopo'){
+        if((allaccio||servizio) && fase==='dopo'){
           const {affianca}=await import('./mondo-video.mjs')
           const serie=campioni.filter(v=>v.fotogramma!==undefined).map(v=>{
             const file=f=>join(dir,'sequenze',f+'-'+v.nome+'.jpg')
-            return {prima:file('prima'),dopo:file('dopo'),titolo:'Tavola · allaccio e ripartenza'}
+            return {prima:file('prima'),dopo:file('dopo'),titolo:servizio?'Divisa · movimento e distanza':'Tavola · allaccio e ripartenza'}
           })
-          assert.equal(serie.length,90)
-          await affianca(page,serie,join(dir,'allaccio.ivf'),30)
+          assert.equal(serie.length,servizio?120:90)
+          await affianca(page,serie,join(dir,servizio?'servizio.ivf':'allaccio.ivf'),30)
         }
         await page.close()
       }
