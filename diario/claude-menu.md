@@ -56,7 +56,7 @@ Fabio ha mandato la registrazione del caricamento di un altro gioco e vuole quel
 
 ## La pagina iniziale
 Stessa mano dei quadri (`src/copertina.css`): striscia storta con la cresta al tramonto, davanti Bomba che scia e la gente del paese con un krampus, sotto il nome e un tasto solo, Entra. Al posto della vecchia foto della scena.
-**Il nome è staccato dal disegno:** `strumenti/nome-gioco.py` disegna `src/caricamento/nome.svg` e lo scrive in `index.html` e nel manifesto. Si cambia con un comando, i disegni non si toccano. Aspetta la scelta di Fabio.
+**Il nome è staccato dal disegno:** `strumenti/nome-gioco.py` disegna `src/caricamento/nome.svg` e lo scrive in `index.html` e nel manifesto. Si cambia con un comando, i disegni non si toccano. Fabio ha scelto: resta «Spigolo» (29 dicembre 2026).
 **La gente** è un disegno solo per lo schermo largo e uno per il telefono in piedi (`strumenti/copertina-gente.py`, pose in `prove/copertina-pose.json`): 15 persone dal guardaroba del gioco e il krampus capo. Bomba è attaccato al nome e ci scia sopra: `--bordo` lo scrive `nome-gioco.py`.
 **La neve** (`strumenti/copertina-neve.py`): tre strati, dietro, in mezzo e davanti alla gente, in diagonale e con le raffiche. Tolta la vecchia `.neve` a puntini da `stile.css`.
 **File d'altri toccati:** `src/main.js` (un import), `src/stile.css` (fondo e neve), `public/manifest.webmanifest`. Le vecchie `src/copertina-v.webp` e `-o.webp` non servono più ma restano lì.
