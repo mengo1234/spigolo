@@ -34,7 +34,7 @@ function pelame(chi, forma) {
 }
 /** Che cosa indossa: chi.veste = { sopra, disegno, robusto, spalle, guanti } e i colori dell'abito. */
 function guardaroba(chi, riga) {
-  const v = chi.veste ?? {}, sopra = v.sopra ?? 'giacca', forma = { donna: chi.donna ? 0.9 : 0, petto: v.petto ?? 0.4, robusto: v.robusto ?? 0, spalle: v.spalle ?? 0 }, capi = [{ n: sopra, posto: S.sopra, disegno: v.disegno ? D[v.disegno] : STOFFE[sopra] }, { n: 'calzoni', posto: S.gambe, disegno: v.disegno === 'banda' ? D.banda : D.liscio, taglia: 0.89, cavallo: 0.17, stringi: [0.8, 0.87, -0.024] }, v.guanti === false ? { n: 'mani', posto: S.pelle, disegno: D.mani } : { n: 'guanti', posto: S.guanti, disegno: D.liscio }, ...pelame(chi, forma)]
+  const v = chi.veste ?? {}, sopra = v.sopra ?? 'giacca', forma = { donna: chi.donna ? 0.9 : 0, petto: v.petto ?? 0.4, robusto: v.robusto ?? 0, spalle: v.spalle ?? 0 }, capi = [{ n: sopra, posto: S.sopra, disegno: v.disegno ? D[v.disegno] : STOFFE[sopra] }, { n: 'calzoni', posto: S.gambe, disegno: v.disegno === 'banda' ? D.banda : D.liscio, taglia: 0.89, stringi: [0.8, 0.87, -0.024], cavallo: 0.17 /* come tutta l'altra gente: senza, la stoffa univa le cosce fino a mezza gamba e a ogni passo faceva una gonna */ }, v.guanti === false ? { n: 'mani', posto: S.pelle, disegno: D.mani } : { n: 'guanti', posto: S.guanti, disegno: D.liscio }, ...pelame(chi, forma)]
   return { capi, riga, forma }
 }
 
@@ -60,7 +60,7 @@ export class CorpoAttore {
     s.zaino.visible = false; s.atleta.gruppo.add(this.g); for (const m of this.a.teste.vecchi ?? []) m.visible = false
   }
   tingi(abito) {
-    const r = this.riga, v = this.a.chi.veste ?? {}; K.numeri(r, S.viso + 4, ...(v.disegno === 'banda' ? [(POSTI_ATLANTE.indexOf('carabinieri') + 1) / 255, 0, 0, 3 / 255] : [0, 0, 0, 0])); const c = { giacca: '#394b63', spalle: '#2a2d31', pantaloni: '#23262c', filo: '#dfe1e2', ...this.a.chi.abito, ...abito }, cinque = (p, L, a) => L.forEach((x, i) => K.tingi(r, p + i, x, a)), lana = this.spec.capi[0].n === 'maglione'
+    const r = this.riga, v = this.a.chi.veste ?? {}; K.numeri(r, S.viso + 4, ...(v.disegno === 'banda' ? [(POSTI_ATLANTE.indexOf('carabinieri') + 1) / 255, 0, 0, 3 / 255] : [0, 0, 0, 0])); K.numeri(r, S.sopra + 4, 0, 0, 0, 0); K.numeri(r, S.gambe + 4, 0, 0, 0, 0); const c = { giacca: '#394b63', spalle: '#2a2d31', pantaloni: '#23262c', filo: '#dfe1e2', ...this.a.chi.abito, ...abito }, cinque = (p, L, a) => L.forEach((x, i) => K.tingi(r, p + i, x, a)), lana = this.spec.capi[0].n === 'maglione'
     cinque(S.sopra, [hex(c.giacca), hex(c.spalle), hex(c.filo), hex(c.filo)], lana ? 0.9 : 0.62); if (lana) K.tingi(r, S.sopra + 3, 0, 0); if (v.disegno === 'banda') { K.tingi(r, S.sopra + 1, scuro(c.giacca, 0.7), 0.62) } cinque(S.gambe, [hex(c.pantaloni), hex(c.pantaloni), v.disegno === 'banda' ? hex(c.filo) : scuro(c.pantaloni, 0.6), hex(c.pantaloni)], 0.7); K.tingi(r, S.gambe + 3, hex(c.pantaloni), 0)
     const g = this.a.chi.veste?.tintaGuanti ?? scuro(c.pantaloni, 0.8); cinque(S.guanti, [hex(g), hex(g), hex(g)], 0.7)
     { const b = this.a.chi.barba?.colore ?? this.a.chi.baffi?.colore ?? this.a.chi.capelli; for (let i = 0; i < 5; i++) { K.tingi(r, S.capelli + i, hex(this.a.chi.capelli), 0.5); K.tingi(r, S.barba + i, hex(b), 0.7) } K.tingi(r, S.capelli + 1, hex(this.a.chi.elastico ?? '#8c2a2a'), 0.5) }

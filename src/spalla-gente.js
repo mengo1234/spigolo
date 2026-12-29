@@ -4,25 +4,27 @@ const PERNO = [.2104, 1.4281, -.0254], ASSE = [.7035, -.6777, .0213] // la spall
 export const NOMI = ['Spine2', 'L_Clavicle', 'R_Clavicle', 'L_UpperArm', 'R_UpperArm']
 const FATTI = new Map()
 /** I pesi attorno alla spalla di un pezzo: una fascia larga e morbida al posto del taglio netto fra busto e braccio. Si calcolano una volta per pezzo e valgono per tutti quelli che lo indossano. z = il pezzo grezzo, sc = la sua scala, J = i numeri di NOMI. Torna { o, w } (quattro a punto) o niente se il pezzo non arriva alle spalle. */
-export function pesiSpalla(z, sc, J, sotto = false) {
-  let per = FATTI.get(z.i16); if (!per) FATTI.set(z.i16, per = new Map()); let r = per.get(z.v0); if (r === undefined) per.set(z.v0, r = calcola(z, sc, J, sotto)); return r
+/** Lo stesso tutto di seguito, per le prove. */
+export function pesiSpallaSubito(...a) { const g = pesiSpalla(...a); let q; do q = g.next(); while (!q.done); return q.value }
+export function* pesiSpalla(z, sc, J, sotto = false, tesi = null) {
+  let per = FATTI.get(z.i16); if (!per) FATTI.set(z.i16, per = new Map()); let r = per.get(z.v0); if (r === undefined) per.set(z.v0, r = yield* calcola(z, sc, J, sotto, tesi)); return r
 }
-function calcola(z, sc, J, sotto) {
+function* calcola(z, sc, J, sotto, tesi) {
   const { v0, n, i0, m } = z, o = new Uint8Array(n * 4), w = new Uint8Array(n * 4), wu = new Float32Array(n), P = (k, a) => z.i16[(v0 + k) * 11 + a] * sc
-  for (let k = 0; k < n; k++) { const q = (v0 + k) * 22; let t = 0, u = 0; for (let a = 0; a < 4; a++) { const O = o[k * 4 + a] = z.u8[q + 14 + a], W = w[k * 4 + a] = z.u8[q + 18 + a]; t += W; u += O === J[3] || O === J[4] || O === J[3] + 1 || O === J[4] + 1 ? W : O === 62 || O === 63 ? W * .5 : 0 } wu[k] = t ? u / t : 0 }
+  for (let k = 0; k < n; k++) { const q = (v0 + k) * 22; let t = 0, u = 0; for (let a = 0; a < 4; a++) { const O = o[k * 4 + a] = tesi ? tesi.oss[k * 4 + a] : z.u8[q + 14 + a], W = w[k * 4 + a] = tesi ? tesi.pes[k * 4 + a] : z.u8[q + 18 + a]; t += W; u += O === J[3] || O === J[4] || O === J[3] + 1 || O === J[4] + 1 ? W : O === 62 || O === 63 ? W * .5 : 0 } wu[k] = t ? u / t : 0 }
   // l'incavo dell'ascella, dove il busto finisce e comincia la manica: i punti dove il peso passa la metà, sotto la spalla
   const bordo = [[], []]; for (let k = 0; k < m; k++) { const a = z.i[i0 + k], b = z.i[i0 + (k % 3 === 2 ? k - 2 : k + 1)], A = wu[a], C = wu[b]; if ((A - .5) * (C - .5) >= 0) continue; const f = (.5 - A) / (C - A), x = P(a, 0) + (P(b, 0) - P(a, 0)) * f, y = P(a, 1) + (P(b, 1) - P(a, 1)) * f; if (Math.abs(x) < .34 && y > 1.12 && -(Math.abs(x) - PERNO[0]) * ASSE[1] + (y - PERNO[1]) * ASSE[0] < 0) bordo[x < 0 ? 1 : 0].push(x, y, P(a, 2) + (P(b, 2) - P(a, 2)) * f) }
   if (!bordo[0].length && !bordo[1].length) return null
   const basso = bordo.map((L) => { if (sotto) return 1.24; /* la pelle sotto il corpetto si muove come il corpetto, se no spunta */ let y = 2; for (let k = 1; k < L.length; k += 3) y = Math.min(y, L[k]); return y }) // la stoffa ha l'incavo più basso della pelle: la fascia è più larga
-  for (let k = 0; k < n; k++) pesa(P(k, 0), P(k, 1), P(k, 2), wu[k], bordo, basso, o, w, k * 4, J); return { o, w }
+  for (let k = 0; k < n; k++) { if (k % 400 === 399) yield; pesa(P(k, 0), P(k, 1), P(k, 2), wu[k], bordo, basso, o, w, k * 4, J, tesi) } return { o, w } // a fettine: chi cuce mentre si gioca non ferma niente
 }
-function pesa(x, y, z, wu, bordo, basso, ossa, pesi, i, J) {
+function pesa(x, y, z, wu, bordo, basso, ossa, pesi, i, J, tesi) {
   const ax = Math.abs(x); if (y < 1.10 || y > 1.60 || ax < .06 || ax > .46) return
   const s = x < 0 ? 1 : 0, B = J[3 + s], C = J[1 + s], T = J[0], AI = 62 + s, qx = ax - PERNO[0], qy = y - PERNO[1], qz = z - PERNO[2], dist = Math.hypot(qx, qy, qz)
   let tot = 0, altro = 0; for (let k = 0; k < 4; k++) { tot += pesi[i + k]; if (ossa[i + k] === B + 1) altro += pesi[i + k] } if (!tot || altro > tot * .02) return
   // sopra e davanti la fascia segue il braccio; sotto conta quanto si è lontani dall'incavo, di qua sul fianco o di là sul braccio
   const l = qx * ASSE[0] + qy * ASSE[1] + qz * ASSE[2], alto = -qx * ASSE[1] + qy * ASSE[0], L0 = bordo[s]; let d = 1; for (let k = 0; k < L0.length; k += 3) { const a = L0[k] - x, b = L0[k + 1] - y, c = L0[k + 2] - z, e = a * a + b * b + c * c; if (e < d) d = e } d = Math.sqrt(d)
-  const largo = 1 + .7 * S(1.33, 1.27, basso[s]), sotto = S(-.03, -.075, alto), v = (l + .002) * (1 - sotto) + (-.012 + (wu > .5 ? d : -d)) * sotto, vicino = 1 - S(.12 * largo, .20 * largo, Math.min(dist, d + .02)), w = wu + (S(-.072 * largo, .096 * largo, v) - wu) * vicino; if (vicino <= 0) return
+  const largo = 1 + .7 * S(1.33, 1.27, basso[s]), sotto = S(-.03, -.075, alto), v = (l + .002) * (1 - sotto) + (-.012 + (wu > .5 ? d : -d)) * sotto, vicino = 1 - S(.12 * largo, .20 * largo, Math.min(dist, d + .02)), fascia = (e) => S(-.072 * largo, .096 * largo, e), w = wu + ((tesi ? fascia(l + .002) * (1 - sotto) + wu * sotto /* sotto il braccio la stoffa è già stata distesa punto per punto (vestiti-tesi.js) */ : fascia(v)) - wu) * vicino; if (vicino <= 0) return
   // il resto del peso: fra clavicola e petto com'era, e dove c'era solo il braccio la clavicola sopra e il petto sotto
   const F = new Map(), R = []; let resto = 0; for (let k = 0; k < 4; k++) { const O = ossa[i + k], p = pesi[i + k] / tot; if (O !== B && O !== AI && p > .004) { R.push([O, p]); resto += p } }
   const manca = Math.max(0, .35 - resto) / .35, cl = .75 * S(-.07, .02, alto); for (const [O, p] of R) F.set(O, (F.get(O) ?? 0) + p / Math.max(resto, 1e-4) * (1 - manca))

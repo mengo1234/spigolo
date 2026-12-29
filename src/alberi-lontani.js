@@ -59,8 +59,7 @@ export function materialeLontano(foto, u, { SOGLIE, ARIA: VELO, LUCE, PUNTINI, V
         // Il fusto ha la stessa inclinazione su tutto il cartello.
         vLungi=clamp((lontananza-40.)/360.,0.,1.);
         if(vLungi<.2 && albero.w>5.) vLato.w=cos(vLato.w-vCaso.y);
-        if(specie.y<0.) vCaso.x=-.46-.013*vCaso.x;
-        vTinta=abs(specie.y); vVelo=0.; vMapUv=vec2(specie.x,0.);
+        vTinta=specie.y; vVelo=0.; vMapUv=vec2(specie.x,0.);
         ${SOGLIE} ${VELO}
         if(vSoglie.x<=0. || vSoglie.y>=1.) transformed=vec3(0.,-9999.,0.);`)
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
@@ -83,6 +82,6 @@ export function materialeLontano(foto, u, { SOGLIE, ARIA: VELO, LUCE, PUNTINI, V
         { vec4 t=texture2D(uNorm,doveA_); vec3 nb=t.rgb/max(t.a,.02)*2.-1.; normal=normalize((viewMatrix*vec4(vDestra*nb.x+vec3(0.,nb.y,0.)+vVerso*nb.z,0.)).xyz); if(fusto_) normal=normalize((viewMatrix*vec4(vDestra*vDove.x*62.+vVerso*.65,0.)).xyz); }`)
   }
   u.uLarghi = { value: foto.larghi }; u.uCarta = { value: new THREE.Vector2(foto.L * TIPI, foto.H * LATI) }; u.uLungi = { value: 0.42 } // da lontano fra un ramo e l'altro si vede il buio: il bosco si scurisce piano, in centinaia di metri
- ; m.customProgramCacheKey = () => 'lontani16'
+ ; m.customProgramCacheKey = () => 'lontani17'
   return m
 }

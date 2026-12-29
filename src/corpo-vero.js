@@ -23,6 +23,7 @@ import { misuraCapo } from './persone.js'
 import { smorfia, vivacizza } from './scontro-conti.js'
 import { sdraia } from './arti-fini.js'
 import { POSTI_ATLANTE } from './marche.js'
+import { coloriPista } from './giacche-pista.js'
 import { BARBE, CHIOME } from './capelli.js'
 
 const N = 76, LIV = 215 * 4, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), Q = () => new THREE.Quaternion(), Y = V(0, 1, 0), MEZZO = Q().setFromAxisAngle(Y, Math.PI), M4 = new THREE.Matrix4(), VICINI = 4
@@ -94,7 +95,8 @@ export class CorpiVeri {
   sciatore(n, P, C, w, dist, dt) {
     if (n.tavola || protetto(n)) return; const nome = `pista${C.donna ? 'D' : 'U'}${C.berretto ? 'b' : ''}`, h = (c) => c.getHex(), t = (parte, k = 0) => h(O.tinta(P, O.PARTE[parte] * 64 + k))
     this.veste(n, { nome, mosse: this.mosse ??= puntiDi(mosseSpavento()), spec: pista(C.donna, C.berretto), colori: C.berretto ? { ...COLORI_PISTA, casco: null } : COLORI_PISTA, tingi: (o) => {
-      const S = K.POSTO, A = t('busto', 10), B = t('busto', 4), c = t('busto', 8), g = t('gamba', 4), q = t('guanto'); [A, B, c, c].forEach((x, i) => K.tingi(o.riga, S.sopra + i, x, 0.6)); [g, g, t('gamba', 3), g].forEach((x, i) => K.tingi(o.riga, S.gambe + i, x, 0.68)); [q, q, q].forEach((x, i) => K.tingi(o.riga, S.guanti + i, x, 0.7)); if (C.berretto) [t('berretto', 0), t('berretto', 1)].forEach((x, i) => K.tingi(o.riga, S.cappello + i, x, 0.95)); for (const c of o.caschi ?? []) c.userData.vernice?.color.copy(O.tinta(P, O.PARTE.casco * 64))
+      const S = K.POSTO, A = t('busto', 10), B = t('busto', 4), c = t('busto', 8), g = t('gamba', 4), q = t('guanto'); [A, B, c, c].forEach((x, i) => K.tingi(o.riga, S.sopra + i, x, 0.6)); [g, g, t('gamba', 3), g].forEach((x, i) => K.tingi(o.riga, S.gambe + i, x, 0.68)); { const m = pista(C.donna, C.berretto)().num.filter(([q]) => q === S.viso + 4).map((q) => [...q]), suoi = { num: m, tinte: [] }; coloriPista(suoi, P, S); for (const q of suoi.tinte) K.tingi(o.riga, ...q); for (const q of suoi.num) K.numeri(o.riga, ...q) } // il taglio di giacca e calzoni è quello che aveva da lontano
+      [q, q, q].forEach((x, i) => K.tingi(o.riga, S.guanti + i, x, 0.7)); if (C.berretto) [t('berretto', 0), t('berretto', 1)].forEach((x, i) => K.tingi(o.riga, S.cappello + i, x, 0.95)); for (const c of o.caschi ?? []) c.userData.vernice?.color.copy(O.tinta(P, O.PARTE.casco * 64))
       // Un corpo libero può cambiare sci. Anche il piano d'appoggio segue il nuovo attacco.
       const id = sceltaGente(n.i * 5 + 2, C.bimbo).sci, suoi = attrezzi(id)
       o.quotaSuola = pianoSuola(id)

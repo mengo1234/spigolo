@@ -29,7 +29,7 @@ export class Colletti {
   * vicine(x, z) { // a fette: fra pali, cartelli e steccati i candidati sono migliaia
     const T = []; for (const [k, w] of this.tenuti) { const d = Math.hypot(w.q[1] - x, w.q[2] - z); if (d < 70) T.push([0, ...w.q.slice(1)]); else if (!w.t.size || w.t.size === 1 && w.t.has('canale')) this.tenuti.delete(k) } // chi è stato sfondato resta finché si vede il suo solco
     const { ap } = this, R = COLLETTI.raggio, R2 = R * R, L = [], qui = (a, b, r = R2) => (a - x) * (a - x) + (b - z) * (b - z) < r, metti = (a, b, r, albero, piede) => { if (qui(a, b)) L.push([Math.hypot(a - x, b - z), a, b, r, albero, piede]) }; let g = 0
-    const [buf, n] = ap.boschi.vicini; for (let k = 0; k < n; k++) { const o = k * 24, t = buf[o + 16], h = buf[o + 5]; if (t < 5 && h > 2.5) metti(buf[o + 17], buf[o + 18], (t === 4 ? 0.026 : 0.0165) * h, true) }
+    const [buf, n] = ap.boschi.vicini; for (let k = 0; k < n; k++) { const o = k * 24, t = buf[o + 16], h = buf[o + 5]; if (t < 6 && h > 2.5) metti(buf[o + 17], buf[o + 18], (t === 4 ? 0.026 : 0.0165) * h, true) }
     yield; for (const q of ap.segni?.pali ?? []) metti(q.x, q.z, 0.045, false)
     yield
     const S = ap.segni?.scorta, pianta = (P, X, Z, giro, y) => { const c = Math.cos(giro), s = Math.sin(giro); for (const p of P) { const a = X + p[0] * c + p[1] * s, b = Z - p[0] * s + p[1] * c; if (qui(a, b) && Math.abs(sotto(ap, a, b) - y) < 0.6 + Math.hypot(p[0], p[1]) * 0.6) metti(a, b, p[4], false, p) } }
