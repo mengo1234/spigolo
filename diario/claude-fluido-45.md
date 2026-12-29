@@ -193,3 +193,9 @@ Giro valido solo per le proporzioni: la scheda era lenta circa il doppio di `pro
 ## Memoria
 
 La chat degli oggetti ha corretto su main (`1f6efaca`) caschi, occhiali e visiere che non venivano buttati. `forme1` parte da lì e dice che cosa resta ancora.
+
+## Memoria che cresce: non sono le forme 3D
+
+- `forme1`, main `1f6efaca` (coi caschi corretti), tre giri degli stessi quattro posti: alla festa 2604 / 2707 / 2771 forme, nessuna senza padrone. Si ferma.
+- `crescita1`, main `d5292097`, quattro giri da 35 s per posto, dopo pulizia forzata: oggetti 191 / 244 / 254 / 262 MB, **dati nudi 2014 / 2333 / 2646 / 3002 MB**, cioè 320-350 MB a giro senza rallentare. Fra gli oggetti l'unica voce grossa è `quadretto` in `appoggi.js` (25 MB in tre giri).
+- Chi crea i dati nudi il campionatore di Chrome non lo dice. `prove/dati45.js` segna ogni blocco oltre i 48 KB con chi l'ha chiesto (vertici, suoni, immagini lette, risposte degli operai). Giro `dati1` in coda.
