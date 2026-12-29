@@ -135,3 +135,17 @@ for (const tipo of ['saluta','spinta']) {
   assert.equal(livelli.size,2)
 }
 console.log('Vicino e medio, 240 pose e aste identiche')
+
+// La sagoma lontana è più bassa delle sue pose (misure-sagome.js): quando entra la figura media il casco dev'essere alla stessa quota, coi piedi fermi, o nella dissolvenza si vedono due teste.
+{
+  const v = V(), base = mosse[0].testa.y; let peggio = 0, piedi = 0
+  for (const i of [4,8,13,21]) for (const c of [0,.5,.9]) {
+    const { n, o, vai } = sciatore(i,2,false,i % 2 ? 'sciatrice' : 'sciatore'), terra = []
+    n.vc = 9; n.curva = c; n.maglie[0].morphTargetInfluences[0] = c
+    const y = base+(mosse[1].testa.y-base)*c, testa = y+(1.5*o.P.scala-base)*(y-.38)/(base-.38)
+    for (const misura of [null,{ testa }]) { n.misura = misura; o.mix = 0; vai(1e-6,30); for (const b of ['L_Foot','R_Foot']) { o.P.punto(v,INDICE[b],0,0,0); terra.push(v.y) } }
+    o.P.punto(v,INDICE.Head,0,.09,0); peggio = Math.max(peggio,Math.abs(v.y-testa)); piedi = Math.max(piedi,Math.abs(terra[0]-terra[2]),Math.abs(terra[1]-terra[3]))
+  }
+  console.log(`Casco fra sagoma lontana e media: ${(peggio*1000).toFixed(0)} mm, piedi ${(piedi*1000).toFixed(0)} mm`)
+  assert.ok(peggio < .03 && piedi < .01)
+}
