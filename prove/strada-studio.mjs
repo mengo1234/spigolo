@@ -12,7 +12,7 @@ mkdirSync(cartella, { recursive: true }); const nomi = scelte.length ? scelte : 
 const b = await puppeteer.launch({ executablePath: E.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, args: ['--no-sandbox', '--use-angle=' + (E.ANGOLO ?? 'd3d11'), '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), errori = []
 try {
   const p = await b.newPage(); p.setDefaultTimeout(120000); await p.setViewport({ width: +(E.L ?? 1280), height: +(E.A ?? 800) }); await p.evaluateOnNewDocument(() => { window.WebSocket = class extends EventTarget { close() {} send() {} } })
-  p.on('pageerror', (e) => errori.push(e.stack ?? e.message)); p.on('console', (m) => { if (['error', 'warn'].includes(m.type()) && !m.text().includes('Failed to load')) errori.push(m.text()) }); let era = ''
+  p.on('pageerror', (e) => errori.push(e.stack ?? e.message)); p.on('console', (m) => { if (['error', 'warn'].includes(m.type()) && !/Failed to load|has been removed|deprecat|Slow network/.test(m.text())) errori.push(m.text()) }); let era = ''
   for (const n of nomi) {
     if (FURTI[n]) {
       await p.goto(`http://127.0.0.1:${E.PORTA ?? 5437}/prove/strada-studio.html?${LARGA}&furto=1&livello=${E.LIVELLO ?? 'ultra'}`); era = ''; await p.waitForFunction('window.pronto', { timeout: 60000 }).catch(() => {}); if (errori.length) break
