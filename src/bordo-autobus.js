@@ -16,7 +16,7 @@ export class Bordo {
   quota(c, X, Z, y) { const e = c.posa?.m?.elements; return e ? e[13] + e[1] * X + e[5] * y + e[9] * Z : (c.y ?? 0) + y }
   /** La gente del paese passa di qui: le mosse dell'autobus sono nostre, il resto della giornata è suo. */
   adatta(G) {
-    this.G = G; const giornata = G.giornata?.bind(G); if (giornata) G.giornata = (p) => { const L = []; for (const s of giornata(p)) if (s.k === 'assente' && s.da === 'bus') L.push({ k: 'bordo' }); else L.push(s); return L }
+    this.G = G; const piano = G.piano?.bind(G); if (piano) G.piano = (p) => { const L = []; for (const s of piano(p)) if (s.k === 'assente' && s.da === 'bus') L.push({ k: 'bordo' }); else L.push(s); return L }
     const bus = G.bus.bind(G), segue = G.segue?.bind(G), sci = G.sci?.bind(G), assente = G.assente?.bind(G), sgombera = G.sgombera?.bind(G)
     G.bus = (p, s, dt) => { const c = this.bus; if (p.m.bus || (c?.porte && c.v < 0.1 && this.accoglie(c))) { p.m.via = null; return this.passo(p, c, dt) } this.lascia(p); if (c?.porte) { p.m.via = null; return G.bus.fermo?.(p, dt) ?? this.sta(p, dt) } return bus(p, s, dt) }
     G.bordo = (p, s, dt) => (p.m.bus ? this.passo(p, this.bus, dt) : G.sparisce(p))
@@ -44,7 +44,7 @@ export class Bordo {
   /** Un autobus che arriva non è mai vuoto: chi era via torna in paese con quello, già seduto al suo posto. */
   porta(c) {
     const G = this.G, L = G.gruppo.gente.filter((p) => p.rif.stato === 'via' && p.d.capo === undefined && p.m.piano && !p.m.attende && ['bordo', 'assente'].includes(p.m.piano[p.m.n]?.k) && p.m.piano[p.m.n].da !== 'auto' && p.m.piano[p.m.n].da !== 'scala').sort((a, b) => (b.m.piano[b.m.n].k === 'bordo') - (a.m.piano[a.m.n].k === 'bordo')).slice(0, 5), S = [...this.posti].sort((a, b) => ((a.z * 7.3 + a.x * 3.1) % 1) - ((b.z * 7.3 + b.x * 3.1) % 1))
-    L.forEach((p, i) => { const q = S[i]; if (!q) return; if (p.m.piano[p.m.n].k !== 'bordo') { p.m.piano = [{ k: 'bordo' }, ...(G.giornata(p).filter((s) => s.k !== 'bus' && s.k !== 'bordo'))]; p.m.n = 0 } const [x, z] = this.fuori(c, q.x, q.z); G.appare(p, x, z, Math.atan2(c.fx, c.fz)); q.chi = p; p.m.bus = { f: 'seduto', t: 9, posto: q, arriva: i < 4, senzaSci: !!p.d.sci }; this.dentro.push(p) })
+    L.forEach((p, i) => { const q = S[i]; if (!q) return; if (p.m.piano[p.m.n].k !== 'bordo') { p.m.piano = [{ k: 'bordo' }, ...(G.piano(p).filter((s) => s.k !== 'bus' && s.k !== 'bordo'))]; p.m.n = 0 } const [x, z] = this.fuori(c, q.x, q.z); G.appare(p, x, z, Math.atan2(c.fx, c.fz)); q.chi = p; p.m.bus = { f: 'seduto', t: 9, posto: q, arriva: i < 4, senzaSci: !!p.d.sci }; this.dentro.push(p) })
   }
   prendi(p) { p.m.bus = { f: 'fila', t: 0 }; this.fila.push(p) }
   get sci() { return this.dentro.filter((p) => p.m.bus.senzaSci && p.d.sci).length + this.fila.filter((p) => p.m.bus.senzaSci && p.d.sci).length }

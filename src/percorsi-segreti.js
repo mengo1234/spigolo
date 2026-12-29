@@ -16,6 +16,8 @@ import { LUCE } from './luce.js'
 const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }
 const limita = (v, a, b) => Math.min(b, Math.max(a, v))
 
+/** Una casetta accanto alla via, [metri lungo la via, lato, scala]: dove sta e dove guarda la porta. */
+const postoCasetta = (V, [s, l, k]) => { const p = V.posto(s, l * (V.P.mezza + 3.6)); return { x: p.x, z: p.z, k, giro: Math.atan2(-l * p.tz - p.tx * 0.7, l * p.tx - p.tz * 0.7) } }
 /** mezza: metà della via, in metri. taglio: il fondo viene livellato (se no resta il pendio vero, solo più liscio). battuto: quanto la neve
  *  è già pestata (0–1). tieni: quanto la guida ti lascia dove sei di lato (1 = non ti porta in mezzo). sponda, conca, banca: la forma del solco. */
 const TIPI = {
@@ -35,7 +37,7 @@ export const VIE = [
   { id: 'slavina', tipo: 'slavina', nome: 'La Slavina', invito: 'Scappa dalla valanga!', colore: '#d81e5b' },
   { id: 'sassi', tipo: 'sassi', nome: 'I Giganti di Pietra', invito: 'Slalom fra i massi', colore: '#7a4a24' },
   { id: 'grotta', tipo: 'grotta', nome: 'Grotta dei Cristalli', invito: 'Dentro la montagna', colore: '#1287a8' },
-  { id: 'gnomi', tipo: 'bosco', nome: 'Sentiero degli Gnomi', invito: 'Fra gli alberi, piano piano', colore: '#2f7d32', dossi: [[132, 0.95], [282, 1.05]], tronco: 214 },
+  { id: 'gnomi', tipo: 'bosco', nome: 'Sentiero degli Gnomi', invito: 'Fra gli alberi, piano piano', colore: '#2f7d32', dossi: [[132, 0.95], [282, 1.05]], tronco: 214, casette: [[106, 1, 1], [182, -1, 1.15], [310, 1, 0.95]], soglie: [[310, 1, 0.95]] },
   { id: 'capriolo', tipo: 'bosco', nome: 'Bosco del Capriolo', invito: 'Zitto, che scappa', colore: '#a8641a', dossi: [[166, 1.05], [408, 0.95]], tronco: 232 },
   { id: 'serpentina', tipo: 'serpentina', nome: 'La Serpentina', invito: 'La pista da bob naturale', colore: '#5b2bc4', dossi: [] },
   { id: 'bivio', tipo: 'bivio', nome: 'Il Bivio della Ghiandaia', invito: 'Scegli tu la strada', colore: '#2f5fc4' },
@@ -116,22 +118,42 @@ export class Percorsi {
   /** Quanto comanda la via sul terreno in questo punto (0–1): svanisce ai lati, ai capi e verso la pista. */
   peso(e, margine) { const P = e.V.P; return (1 - smooth(P.mezza + 0.4, P.mezza + P.sfuma, e.a)) * smooth(0, 12, e.s) * smooth(0, 12, e.V.lunga - e.s) * smooth(-1.5, -7, margine) }
 
+  /** Lo spiazzo davanti a una casetta che guarda a monte (V.soglie: [s, lato, scala]): piano fino oltre i gradini, poi una rampa dolce verso il sentiero.
+   *  Senza, il pendio copriva i gradini e tagliava la porta. Quota decisa una volta sola sul terreno di prima, 45 cm sopra il centro della casa. */
+  spiazzo(e, x, z) {
+    let w = 0, q0 = null; if (!e?.V.soglie) return null
+    for (const q of e.V.piazze ??= (e.V.soglie ?? []).map((q) => ({ ...postoCasetta(e.V, q), y: null }))) {
+      const dx = x - q.x, dz = z - q.z; if (dx * dx + dz * dz > 50) continue
+      const u = (Math.cos(q.giro) * dx - Math.sin(q.giro) * dz) / q.k, v = (Math.sin(q.giro) * dx + Math.cos(q.giro) * dz) / q.k
+      const f = smooth(0.2, 0.9, v) * (1 - smooth(2, 6.2, v)) * (1 - smooth(1.7, 4.2, Math.abs(u))) * smooth(2.7, 4.6, e.a); if (f <= w) continue
+      w = f; q0 = q
+    }
+    return q0 && { w, q: q0 }
+  }
+
   /** Il terreno, il bosco e gli ostacoli del mondo sanno delle vie: prima che si costruisca la neve. */
   modella() {
     const M = this.M, altezza = M.altezza.bind(M), cunette = M.cunette.bind(M), bosco = M.bosco.bind(M), urto = M.urto.bind(M)
-    M.cunette = (x, z, margine) => {
-      const v = cunette(x, z, margine), e = this.dove(x, z); if (!e) return v
+    const liscia = (x, z, margine, e) => {
+      const v = cunette(x, z, margine); if (!e) return v
       const k = this.peso(e, margine), su = e.V.rete ? e.V.spalla(e.s, e.l) * smooth(-1.5, -7, margine) : 0; if (k <= 0) return v + su
       return e.V.P.taglio ? v * (1 - k) + (e.V.fondo(e.s, e.l) - M.grezza(x, z)) * k + su : v * (1 - 0.75 * k)
+    }
+    M.cunette = (x, z, margine) => {
+      const e = this.dove(x, z), v = liscia(x, z, margine, e), P = this.spiazzo(e, x, z); if (!P) return v
+      const q = P.q; q.y ??= M.grezza(q.x, q.z) + liscia(q.x, q.z, M.piste.vicina(q.x, q.z, {}).margine, this.dove(q.x, q.z)) + 0.45
+      return v + (q.y - M.grezza(x, z) - v) * P.w
     }
     M.altezza = (x, z) => { const e = this.dove(x, z); return altezza(x, z) + (e?.V.P.coperta ? e.V.sopra(e.s, e.l) : 0) }
     // un corridoio senza alberi, e gli alberi fitti subito accanto: così è davvero un sentiero nel bosco
     M.bosco = (x, z, h, margine) => {
       const v = bosco(x, z, h, margine), e = this.dove(x, z); if (!e) return v
+      if (this.spiazzo(e, x, z)?.w > 0.05) return 0
       if (e.a < e.V.P.albero || e.s < 6 && !(e.V.rete && e.a > 14) || e.V.rete && e.V.pulito(e.s, e.l)) return 0
       return (e.V.tipo === 'bosco' || e.V.tipo === 'lume') && e.a < e.V.P.albero + 6 && margine < -9 && v > 0.12 && e.s > 24 ? 1 : v
     }
-    M.battuto = (x, z) => { const e = this.dove(x, z); return e ? e.V.rete && (e.a < e.V.P.albero && (e.a > e.V.P.mezza + 1 || e.s < 4) || e.V.pulito(e.s, e.l)) ? 0.12 : e.V.P.battuto * (1 - smooth(e.V.P.mezza, e.V.P.mezza + 2, e.a)) * smooth(0, 10, e.s) : 0 }
+    M.casette = this.lista.flatMap((V) => (V.casette ?? []).map((q) => postoCasetta(V, q))) // il bosco lascia libere loro e le porte: src/pianta-libera.js
+    M.battuto = (x, z) => { const e = this.dove(x, z); if (this.spiazzo(e, x, z)?.w > 0.05) return 0.12 /* spalato: niente alberi davanti alla porta */; return e ? e.V.rete && (e.a < e.V.P.albero && (e.a > e.V.P.mezza + 1 || e.s < 4) || e.V.pulito(e.s, e.l)) ? 0.12 : e.V.P.battuto * (1 - smooth(e.V.P.mezza, e.V.P.mezza + 2, e.a)) * smooth(0, 10, e.s) : 0 }
     // le isole di bosco fra le linee di una rete: alberi come gli altri, stesso disegno e stessi urti
     const veri = M.alberiRilevati?.bind(M), isole = veri && this.lista.filter((V) => V.rete).map((V) => { const x = V.centro[0] - V.raggio, z = V.centro[1] - V.raggio, l = V.raggio * 2; return [x, z, l, V.piantati([...veri(x, z, l)].filter((a) => a[3] !== 5 && !(M.battuto(a[0], a[1]) > 0.1)))] })
     if (isole?.length) M.alberiRilevati = function* (x0, z0, lato) { yield* veri(x0, z0, lato); for (const [x, z, l, A] of isole) if (x0 < x + l && x0 + lato > x && z0 < z + l && z0 + lato > z) for (const a of A) if (a[0] >= x0 && a[1] >= z0 && a[0] < x0 + lato && a[1] < z0 + lato) yield a }

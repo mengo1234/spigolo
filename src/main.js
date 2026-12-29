@@ -69,6 +69,8 @@ import { sballa } from './sballo-scena.js' // UNITO: sballo
 import { Turno } from './turno.js'
 import { pulisci } from './pulito.js' // lo schermo pulito: per ultimo
 import './menu.css' // per ultimo: cartina, pausa e obiettivi, un disegno solo
+import './caricamento.css'
+import './copertina.css'
 
 const $ = (id) => document.getElementById(id)
 const ico = (nome, classe = '') => `<svg class="ico ${classe}" aria-hidden="true"><use href="#i-${nome}"/></svg>`
@@ -151,7 +153,7 @@ function mio(torna = casa, ancora = false) {
 }
 let vetrinaCapi = null
 const mioCarattere = (attrezzo) => carattere(...(attrezzo === 'tavola' ? ['tavola', 'morbidi'] : ['sci', 'scarponi']).map((f) => pro.capo(f).id))
-const vestiti = (cambiata = null) => (vesti(scena.tu, Object.fromEntries(['tuta', 'sci', 'scarponi', 'tavola', 'morbidi', 'testa', 'occhiali'].map((k) => [k, pro.capo(k)]))), sopraArmadio(scena.tu, cambiata))
+const vestiti = (cambiata = null) => (vesti(scena.tu, Object.fromEntries(['tuta', 'sci', 'scarponi', 'racchette', 'tavola', 'morbidi', 'testa', 'occhiali'].map((k) => [k, pro.capo(k)]))), sopraArmadio(scena.tu, cambiata))
 // Tutto quello che riguarda il gioco, e non la montagna, sta nella pausa: Cambia, Tu, Scuola sci, Impostazioni, Termina.
 $('scuola').onclick = () => casa(true)
 $('pausaImpo').onclick = () => { if (S?.fase === 'pausa') { S.auto = false; opzioni.apri(() => { if (S) scena.salta = true }) } }
@@ -478,7 +480,9 @@ const riquadro = { classList: scatola.classList, mostra({ nome, crono, dati, ben
   const c = bene === null ? 'dato' : bene ? 'dato davanti' : 'dato dietro'; if (caselle[3].className !== c) caselle[3].className = c
 } }
 const contaMonete = () => { $('monete').textContent = io.monete ?? 0 }
-const azioni = { sposta: (x, z, r) => { S.giro.vai(x, z, r); scena.salta = true; scena.trAp?.azzera?.(); scena.ap?.prepara?.(x, z) }, mano: (i) => scena.tu.punti.manine && scena.tu.gruppo.localToWorld(scena.tu.punti.manine[i].clone()), corpo: () => scena.tu, moneta: (n) => { io.monete = (io.monete ?? 0) + n; contaMonete(); memoria.scrivi(io) }, avviso, voce, suono, riquadro, record: io.record, salva, stelle: (v) => { io.stelle = v; coda.push(...pro.controlla()); contaMonete(); salva() }, fatto, sangue: () => io.sangue !== false, ombra: inCorsa, ancora: (g) => { S.ancora = { g, t: 9 } } }
+/** Il negozio di sci in paese (negozio.js): gli stessi capi e prezzi dell'armadio, pagati sul posto. */
+const negozio = { monete: () => io.monete ?? 0, capi: (f) => pro.capi(f), prendi(f, id) { const e = pro.prendi(f, id); if (e === 'comprato' || e === 'addosso') { vestiti(f); contaMonete(); if (S?.giro) S.d.carattere = mioCarattere(S.d.attrezzo); if (e === 'comprato') festa() } return e } }
+const azioni = { negozio, sposta: (x, z, r) => { S.giro.vai(x, z, r); scena.salta = true; scena.trAp?.azzera?.(); scena.ap?.prepara?.(x, z) }, mano: (i) => scena.tu.punti.manine && scena.tu.gruppo.localToWorld(scena.tu.punti.manine[i].clone()), corpo: () => scena.tu, moneta: (n) => { io.monete = (io.monete ?? 0) + n; contaMonete(); memoria.scrivi(io) }, avviso, voce, suono, riquadro, record: io.record, salva, stelle: (v) => { io.stelle = v; coda.push(...pro.controlla()); contaMonete(); salva() }, fatto, sangue: () => io.sangue !== false, ombra: inCorsa, ancora: (g) => { S.ancora = { g, t: 9 } } }
 /** Chi scende con te in gara: il tuo record, chiaro come il ghiaccio, o un rivale del colore della medaglia che porta. */
 const GHIACCIO = { giacca: 0xbfe4ff, spalle: 0xf4fbff, pantaloni: 0x9ccdf0, filo: 0xffffff }, METALLO = [0, 0xc77436, 0xc3ccd8, 0xf2b711]
 function inCorsa(rif) {
