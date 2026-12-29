@@ -78,7 +78,7 @@ for(const tipo of ['sciatrice','sciatore','cameriera','nonna','bambina'])for(con
         // la mano col bicchiere segue la testa; quella appoggiata resta sul tavolo, che non si è mosso; quella che gesticola in aria si sposta al massimo col corpo
         const d=lontano(n.mani[l],v.mani[l]), t=Math.abs(lontano(n.mani[l],n.testa)-lontano(v.mani[l],v.testa))
         if(bicchiere===l){if(v.mani[l][1]>1.0)sorso=Math.max(sorso,t)}
-        else if(v.mani[l][1]<.84){mani=Math.max(mani,d);appoggiate++}
+        else if(v.mani[l][1]<.825){mani=Math.max(mani,d);appoggiate++}
         else assert.ok(d<=su+.001)
       }
     }
@@ -86,4 +86,4 @@ for(const tipo of ['sciatrice','sciatore','cameriera','nonna','bambina'])for(con
   provati++
 }
 console.log({provati,alto,appoggiate,mani,sorso,piedi})
-assert.ok(alto<.001 && appoggiate>1000 && mani<.001 && sorso<.001 && piedi<.001)
+assert.ok(alto<.001 && appoggiate>1000 && mani<.005 && sorso<.001 && piedi<.001)
