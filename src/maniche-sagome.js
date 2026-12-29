@@ -25,7 +25,9 @@ export function manicaSagoma(J,C,i,lod,tab) {
   const lungo = omero.length(), corto = avambraccio.length()
   omero.normalize()
   avambraccio.normalize()
-  const flessione = sat((1 - omero.dot(avambraccio)) * .72)
+  const cosGomito = omero.dot(avambraccio)
+  const flessione = sat((1 - cosGomito) * .72)
+  const calo = -omero.dot(J.su)
   const curvaSpalla = J.assB ? lato*caricoDorso(J) : 0
   const tiro = sat(.32+.68*omero.dot(J.fr))
   const taglia = C.largo > 1 ? 1.08 : C.donna ? .94 : 1
@@ -92,13 +94,22 @@ export function manicaSagoma(J,C,i,lod,tab) {
     // del polsino. Identica sezione di contatto con il guanto.
     const raccolta = t===.76 ? .0038 : t===.82 ? -.0018 : t===.66 ? -.001 : 0
     const risvolto = raccolta * (.28+.72*flessione) * (C.piuma ? 1.25 : 1)
-    const carico = taglioManica(t,tiro,flessione,curvaSpalla,C.piuma,lod)
+    // Nel braccio che rientra sotto la spalla scarica la prima piega.
+    // Con il gomito chiuso riduci la trazione sul lato interno del passo.
+    const agio = t===.19 ? .14*sat((incrocio-.6)*5)*sat((calo-.7)*8)
+      : t===.47 ? .12*sat((-cosGomito-.6)*6) : 0
+    const carico = taglioManica(t,tiro,flessione,curvaSpalla,C.piuma,lod) * (1-agio)
     sezioni.set(t,{ carico, risvolto, teso:cupola*cupola, sx:delta.dot(asse), sz:delta.dot(fronte), asse, x:x*scala, z:z*scala, a:interno.dot(asse), b:interno.dot(fronte) })
   }
   // Il carré scende dal collo. Abbassa il colmo della calotta
   // e accompagna la discesa lungo l'omero, solo sul quadrante superiore.
   // La correzione sfuma se il braccio è sollevato o passa davanti al petto.
-  const appoggio = sat(-omero.dot(J.su)*2) * (1-incrocio) * (C.piuma ? .6 : 1)
+  // Con il braccio lungo il fianco gli anelli alti si avvicinano
+  // quando si interpola verso il segnale con le braccia sollevate.
+  const disteso = sat((calo-.78)/.16)
+  // Anche il ritorno della mano verso il petto tende il carré.
+  const rientro = sat((-avambraccio.dot(fuori)-.21)/.1)
+  const appoggio = sat(calo*2) * (1 - .66*Math.max(disteso,rientro)) * (1-incrocio) * (C.piuma ? .6 : 1)
   function posa(t,a,v,c) {
     if (!appoggio || !t || t>=.24) return
     const h = (v.x-c.x)*J.su.x + (v.y-c.y)*J.su.y + (v.z-c.z)*J.su.z
