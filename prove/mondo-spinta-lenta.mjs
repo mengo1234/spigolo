@@ -104,7 +104,12 @@ function serie(azione,v,hz=30,ritmo=1) {
     const q=anim.map(a=>a.passo(p,d,dt))
     const [A,B,C]=q
     assert.deepEqual({...anim[2]},{...anim[0]})
-    assert.deepEqual({...C,piega:A.piega,bustoAvanti:A.bustoAvanti},A)
+    // Durante il colpo lento anche l'arco delle braccia e la quota sono
+    // intenzionali. I vincoli di contatto, stato e caviglie restano gli stessi.
+    const {quotaAsta,...resto}=C
+    if(azione==='spinta' && r.rema && v<7) resto.braccia=A.braccia
+    else assert.equal(quotaAsta,undefined)
+    assert.deepEqual({...resto,piega:A.piega,bustoAvanti:A.bustoAvanti},A)
     if(uovo)assert.deepEqual(C,A)
     if(azione==='dritto' || (azione==='spinta' && v>=10))assert.deepEqual(C,B)
     let riferimento

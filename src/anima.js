@@ -143,11 +143,23 @@ export class Anima {
     const tasto = d.aria || d.caduta ? null : rematasto(d.racchette?.rema) // la racchettata col tasto: racchette.js
     // Nel ritorno il gomito si piega prima che l'omero torni avanti.
     // La spinta fisica resta su Racchette.passo, al 24% della corsa.
-    let avambraccio = tasto?.quanto
+    let avambraccio = tasto?.quanto, arcoTasto = tasto?.dietro, quotaAsta
     if (tasto && faseTasto) {
       const carica = sfuma(0, .20, faseTasto)
       tasto.dietro = corsa(.18, .62, faseTasto)
       tasto.quanto = carica * (1 - corsa(.59, 1, faseTasto))
+      // Riduci l'allungo iniziale delle braccia senza cambiare la fase fisica
+      // o il peso della remata. Il puntale scende alla fine della preparazione.
+      arcoTasto = tasto.dietro
+      if (this.gioco && posa.leva && d.attrezzo === 'sci' && d.v < 7 && uovo < 1) {
+        const lenta = (1 - uovo) * (1 - sfuma(6, 7, d.v))
+        const riduzione = misto(.32, .075, sfuma(3, 6, d.v))
+        arcoTasto = misto(arcoTasto, 1, riduzione * lenta * lenta)
+        // Arrivo morbido fino a 7 mm, poi gli ultimi 4 mm al morso del tasto.
+        const arrivo = 0.85 * sfuma(0, .20, faseTasto) + 0.15 * sfuma(.225, .24, faseTasto)
+        const carico = arrivo * (1 - sfuma(.45, .62, faseTasto))
+        if (carico > 0) quotaAsta = misto(.03, .003, carico * lenta)
+      }
       avambraccio = carica * (1 - corsa(.54, .99, faseTasto))
     }
     const onda = Math.sin(this.fase), remata = 0.5 - 0.5 * Math.cos(2 * this.fase - 0.7) // una spinta doppia per ogni passo: 0 mani avanti, 1 mani dietro
@@ -164,7 +176,7 @@ export class Anima {
       const rema = patt * w * (1 - Math.max(spinta, moto)) * (1 - this.dito) // solo le braccia che non stai muovendo
       if (rema > 0.01) { remare(braccia, l, remata, rema); pali = Math.max(pali, rema * sfuma(paliAutomatici ? -.42 : 0, paliAutomatici ? .61 : .25, Math.sin(2 * this.fase - 0.7))) }
       if (tasto) {
-        remare(braccia, l, tasto.dietro, tasto.quanto, avambraccio, !!faseTasto)
+        remare(braccia, l, arcoTasto, tasto.quanto, avambraccio, !!faseTasto)
         // Braccia larghe per lasciare passare la gamba che spinge.
         a[0] += fuori * .3 * patt * tasto.quanto
         s[0] += fuori * .12 * patt * avambraccio
@@ -215,7 +227,7 @@ export class Anima {
     // La spalla che accompagna la puntata avanza con il braccio.
     const accompagna = paliAutomatici ? 4 * (pianta[1] - pianta[0]) * (1 - spinta) : 0
     return {
-      ...posa, braccia, paliAutomatici, uovo, raccolta, tocca, giroSpalle: (posa.giroSpalle ?? 0) + petto + accompagna + avvita + 9 * patt * onda,
+      ...posa, ...(quotaAsta ? { quotaAsta } : {}), braccia, paliAutomatici, uovo, raccolta, tocca, giroSpalle: (posa.giroSpalle ?? 0) + petto + accompagna + avvita + 9 * patt * onda,
       beccheggio: aria * (7 * sfuma(0.02, 0.2, d.aria || 0) * sfuma(0.15, 0.6, tocca) - 5 * cerca), rollio: aria * 3.5 * Math.sin(this.t * 3.1) * raccolta,
       testaS: (posa.testaS ?? 0) - 16 * cerca + 13 * urlo + 15 * bocca, punta: this.gioco ? pianta : [0, 0], fasePunta: [...this.punta], spinge: Math.max(spinge, pali), pattina: patt ? { quanto: patt, fase: this.fase, fresca: d.fresca ?? 0, fondo: d.affondo ?? 0 } : null, fresca: d.aria ? 0 : d.fresca ?? 0,
       // il bacino entra per primo in curva e il busto resta calmo sopra; da fermo il peso passa da un piede all'altro

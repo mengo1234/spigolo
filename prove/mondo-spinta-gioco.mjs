@@ -52,7 +52,9 @@ function quadro(gioco,leva,attrezzo,extra={}) {
   const stato=structuredClone({...prima})
   const a=prima.passo(p,d,dt), b=dopo.passo(p,d,dt)
   assert.deepEqual({...prima},{...dopo},'stato al quadro '+f)
-  assert.deepEqual({...b,piega:a.piega,bustoAvanti:a.bustoAvanti},a)
+  const {quotaAsta,...corpo}=b
+  if(r.rema && gioco && leva && attrezzo==='sci' && !d.caduta && !d.raccolto) corpo.braccia=a.braccia
+  assert.deepEqual({...corpo,piega:a.piega,bustoAvanti:a.bustoAvanti},a)
   const ora=!!(gioco && leva && attrezzo==='sci' && !d.caduta && !d.raccolto)
   if(!ora) assert.deepEqual(b,a,'uscita o comando escluso al quadro '+f)
   if(ora!==attiva) {
