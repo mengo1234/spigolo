@@ -149,3 +149,24 @@ Avvii: 215 e 149 s per main, 140 e 260 s per il ramo pronto. Dipendono dal caric
 ## Unione con main del 29 dicembre, ore 13
 
 Main è avanzato di oltre 700 file. Un solo conflitto, `src/ordine-triangoli.js`: tenuti insieme i punti fermi della radio e il mio elenco per l'ombra, che ora rispetta gli stessi punti. Da qui le misure usano main `eca8b905` come «prima».
+
+## I tre cambi sono su main: `c9db85e3` (29 dicembre)
+
+Corpi non più disegnati quattro volte, alberi divisi per specie, folla corta. Giro `pronto1`, visto in partita: Ultra 1920×1080, gioco fermo, 16 coppie per posto, ms di scheda. La differenza è la mediana delle coppie [quartili].
+
+| Posto | Prima | Dopo | Differenza | Rumore | Processore |
+|---|---|---|---|---|---|
+| Stazione | 34,5 | 26,4 | −8,67 [−10,11…−7,98] | 0,47 | +1,3 |
+| Bosco | 27,7 | 24,0 | −3,64 [−4,19…−3,01] | −0,63 | +1,2 |
+| Festa | 59,6 | 56,9 | −2,95 [−4,19…−2,44] | 0,95 | +0,3 |
+| Saxner | 15,1 | 14,9 | 0,0 [−0,6…0,65] | 0,22 | +0,4 |
+
+- Nel bosco i soli alberi divisi danno −3,45 (erano −9,0 prima di Ultra 63: una parte l'ha già tolta `nelLivello`).
+- **Foto a gioco in moto**, 16 istanti: al massimo 16.466 punti diversi su 2.073.600 (festa). Ritagli in `prove/uscite/fluido45/pronto1-ritagli.png`: sfumature dell'ombra e orli. A Saxner l'interno di un pantalone si sposta di circa un punto e mezzo per una quindicina di righe: prima il profilo era la somma di quattro versioni del corpo sovrapposte.
+- Le sei pause a Saxner di `arrivi1` non sono tornate; alla festa e nel bosco una sola attesa ciascuno, 3,0 e 2,8 s, all'arrivo.
+
+## Ordine di disegno, da misurare (`ordine1`)
+
+three.js ordina gli oggetti opachi per numero del materiale, cioè per data di nascita, e solo dopo per distanza. La neve nasce fra i primi: probabilmente si colora anche dove poi la coprono gente e muri. Tre leve in `prove/ordine45.js`: neve per ultima, dal vicino, dal vicino a fasce (meno cambi di programma). L'immagine deve restare la stessa.
+
+In coda dopo: `vivo2` (fotogrammi veri su main, discesa veloce e finestra di Fabio), `pesi2` (bosco e stazione), `festa2` e `forme1`.
