@@ -10,6 +10,7 @@ try {
   p.on('pageerror', (e) => { male = 1; console.log('ERR', String(e.stack ?? e).slice(0, 500)) }); p.on('console', (m) => { const t = m.text(); if (/^foto|\[testa\]|\[corpo\]/.test(t)) console.log(t); if (/Shader Error|ERROR:/.test(t)) { male = 1; console.log('ERR', t.match(/ERROR:.*/g)?.slice(0, 6).join('\n') ?? t.slice(0, 400)) } })
   await p.goto(`http://127.0.0.1:${porta}/prove/testa-attore.html`); await p.waitForFunction('window.pronto', { timeout: 120000 }); console.log('pagina pronta')
   const DICE = 'Ma guarda chi si vede! Vieni qui, dai, fammi compagnia.', foglio = async (n, celle, col, w, h) => { const u = await p.evaluate((...a) => window.scene(...a), celle, col, w, h); writeFileSync(join(dove, n + '.jpg'), Buffer.from(u.split(',')[1], 'base64')); console.log(n) }
+  if (parti.includes('compila')) await p.evaluate((id) => window.compila(id), CHI[0])
   if (parti.includes('foto')) for (const id of CHI) {
     await foglio(id, [[id, 'serio', null, .8, 12, .75, .02], [id, 'felice', null, 1, 12, .75, .02], [id, 'felice', DICE, .55, 25, .75, .02], [id, 'felice', DICE, 1.05, 25, .75, .02], [id, 'arrabbiato', null, 1, 12, .75, .02], [id, 'stupito', null, .7, 12, .75, .02], [id, 'triste', null, 1, 12, .75, .02], [id, 'serio', null, .8, 90, .75, .02]], 4, 400, 480)
     await foglio(id + '-prima-dopo', [[id + '*', 'felice', null, 1, 15, 1.1, .12], [id, 'felice', null, 1, 15, 1.1, .12], [id + '*', 'felice', DICE, 1.05, 40, 1.1, .12], [id, 'felice', DICE, 1.05, 40, 1.1, .12]], 4, 450, 620) }
