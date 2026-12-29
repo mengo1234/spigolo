@@ -18,8 +18,8 @@ export function uscita(P, p, porta = p.porta) {
     const libero = (o) => { const dx = o.x - x0, dz = o.z - z0, u = dx * U[0] + dz * U[1], w = dx * W[0] + dz * W[1]; return l * u < 0.05 || l * u > l * (u1 - q.u) + 0.4 || w < -0.4 || w > 0.62 }
     if (p.gruppo.gente.some((o) => o !== p && o.rif.stato !== 'via' && !libero(o.corpo)) || p.gruppo.eroe && !libero(p.gruppo.eroe)) continue
     // la porta sta dietro la panca o oltre il tavolo: prima si gira attorno all'angolo
-    const dx = (porta?.[0] ?? fine.x) - x0, dz = (porta?.[1] ?? fine.z) - z0, u = q.u + dx * U[0] + dz * U[1], w = dx * W[0] + dz * W[1], angolo = l * u >= capo ? null : dove(l * (capo + 0.08), w > 0.3 ? dentro : -fuori)
-    if (angolo && P.chiuso?.(p, angolo.x, angolo.z, 0.1)) continue; const via = Math.abs(u1 - q.u) + (angolo ? Math.hypot(angolo.x - fine.x, angolo.z - fine.z) + Math.hypot(angolo.x - x0 - dx, angolo.z - z0 - dz) : Math.hypot(u - u1, w)); if (!m || via < m.via) m = { via, l, D: Math.abs(u1 - q.u), dir: [U[0] * l, U[1] * l], passo, indietro: stretto ? 0.075 : 0.03 /* il bacino sta sopra la panca, le cosce non toccano il bordo del tavolo */, angolo, mezzo: capo - 0.33 - l * q.u, ls: l * (v < 0 ? 1 : -1) }
+    const dx = (porta?.[0] ?? fine.x) - x0, dz = (porta?.[1] ?? fine.z) - z0, u = q.u + dx * U[0] + dz * U[1], w = dx * W[0] + dz * W[1], oltre = w > 0.3, angolo = l * u >= capo + 0.3 || l * u >= capo && !oltre ? null : dove(l * (capo + (oltre ? 0.34 : 0.08)), oltre ? dentro : -fuori), testa = oltre && angolo && dove(l * (capo + 0.34), passo + 0.12) /* in testa al tavolo ci stanno i bastoncini: si passa più larghi */
+    if (angolo && P.chiuso?.(p, angolo.x, angolo.z, 0.1)) continue; const via = Math.abs(u1 - q.u) + (angolo ? Math.hypot(angolo.x - fine.x, angolo.z - fine.z) + Math.hypot(angolo.x - x0 - dx, angolo.z - z0 - dz) : Math.hypot(u - u1, w)); if (!m || via < m.via) m = { via, l, D: Math.abs(u1 - q.u), dir: [U[0] * l, U[1] * l], passo, testa, indietro: stretto ? 0.075 : 0.03 /* il bacino sta sopra la panca, le cosce non toccano il bordo del tavolo */, angolo, mezzo: capo - 0.33 - l * q.u, ls: l * (v < 0 ? 1 : -1) }
   } return m
 }
 /** Comincia ad alzarsi. Torna falso se non c'è una via d'uscita. */
@@ -45,7 +45,7 @@ export function lascia(P, p, dt) {
     const k = 1 - sale(L.D - 0.35, L.D, s); appoggia(p, L, k, 0.24 / c.k, s); T[B.sx] += 13 * k; T[B.bz] -= L.indietro * k; T[B.ty] += L.ls * 26; T[B.tx] += 8; T[B.sy] += L.ls * 6; if (u < 1 || c.piedi.some((f) => f.t < 1)) return true; c.vx = c.vz = 0; L.fase = 'angolo'; L.t = 0
   }
   // fuori dalla panca ci si volta, e se serve si gira attorno all'angolo
-  const meta = L.angolo ?? { x: p.porta?.[0] ?? c.x, z: p.porta?.[1] ?? c.z }, g = gira(Math.atan2(meta.x - c.x, meta.z - c.z) - c.giro); if (L.fase === 'angolo') { if (Math.abs(g) > 0.35 && L.t < 1.4) { c.giro += g * Math.min(1, dt * 4); AZIONI.sta(c, p.t, p.m); return true } L.fase = 'gira'; L.t = 0; L.v = 0 }
-  if (L.angolo) { p.vero = L.v; const d = P.versoPunto(p, meta.x, meta.z, lim(0.45 + L.t, 0, 1.2), dt, true); L.v = p.vero; AZIONI.cammina(c, p.t, p.m); if (d > 0.2 && L.t < 6) return true
+  const meta = (L.testa || L.angolo) ?? { x: p.porta?.[0] ?? c.x, z: p.porta?.[1] ?? c.z }, g = gira(Math.atan2(meta.x - c.x, meta.z - c.z) - c.giro); if (L.fase === 'angolo') { if (Math.abs(g) > 0.35 && L.t < 1.4) { c.giro += g * Math.min(1, dt * 4); AZIONI.sta(c, p.t, p.m); return true } L.fase = 'gira'; L.t = 0; L.v = 0 }
+  if (L.angolo) { p.vero = L.v; const d = P.versoPunto(p, meta.x, meta.z, lim(0.45 + L.t, 0, 1.2), dt, !!L.testa); L.v = p.vero; AZIONI.cammina(c, p.t, p.m); if (d > 0.2 && L.t < 7) return true; if (L.testa) { L.testa = null; return true }
   } p.lascia = null; return false
 }
