@@ -5,7 +5,7 @@
 // Bambini, scuola sci e maestri: `protetti(x, z, r)` dà chi non si tocca. Il getto non parte verso di loro e quello che gli arriva vicino sparisce prima.
 import * as THREE from 'three'
 import { perLivello } from './qualita.js'
-import { formeVere, NOMI, PELLE_GLSL, TINTE } from './vernice-pelle.js'
+import { NOMI, PELLE_GLSL, TINTE } from './vernice-pelle.js'
 import { SangueMuri, TESTA_F, TESTA_V } from './sangue-muri.js'
 
 /** volo: pezzi in aria; neve: macchie tenute sulla neve; gocce: quante ne schizzano da una palla che batte. */
@@ -113,7 +113,7 @@ export function materiaMuri(U) {
 export class Vernice {
   /** quota(x, z): la neve com'è disegnata · mondo.brecce: i muri (breccia.js) · protetti(x, z, r): [{ x, y, z }] chi non si sporca mai · addosso(da, a, q): se il tratto batte su una persona la sporca e torna vero · vento(): [x, z] m/s. */
   constructor(scena, { quota, mondo = null, tronco = null, protetti = () => [], addosso = null, vento = () => [0, 0], scia = null }) {
-    Object.assign(this, { scena, quota, protetti, addosso, vento, scia, t: 0, volo: [], k: 0, zone: [], getto: 0, ultima: null, resto: 0 }); this.U = { uF: formeVere, uT: { value: 0 } }
+    Object.assign(this, { scena, quota, protetti, addosso, vento, scia, t: 0, volo: [], k: 0, zone: [], getto: 0, ultima: null, resto: 0 }); this.U = { uF: { value: null }, uT: { value: 0 } }
     const g = this.g = geometriaVolo(), attr = (geo, nome, n, l) => { const q = new THREE.InstancedBufferAttribute(new Float32Array(n * l), l); q.setUsage(THREE.DynamicDrawUsage); geo.setAttribute(nome, q); return q }
     this.A = attr(g, 'iA', POSTI, 4); this.B = attr(g, 'iB', POSTI, 4); this.C = attr(g, 'iC', POSTI, 4); this.D = attr(g, 'iU', POSTI, 4); this.E = attr(g, 'iV', POSTI, 4); g.instanceCount = 0
     this.m = new THREE.Mesh(g, materiaVolo()); this.m.frustumCulled = false; this.m.visible = false; scena.add(this.m)
