@@ -1,0 +1,57 @@
+// Il tuffo dall'alto, in Node: quando parte, quanto si va forte, quanto sono morbidi i passaggi, come si atterra. Fisica vera, sci e tavola, 30 e 60 fotogrammi.
+import assert from 'node:assert/strict'
+import { DiscesaLibera } from '../src/libero.js'
+import { misura } from '../src/comandi.js'
+import { posaTuffo, assetto, inquadraTuffo, TUFFO } from '../src/tuffo.js'
+import * as THREE from 'three'
+
+/** Un prato in cima, un precipizio di `alto` metri, sotto un pendio dolce. */
+function mondo(alto, fresca = 0) {
+  const altezza = (x, z) => (z > 0 ? alto + z * 0.25 : z > -4 ? alto + (alto * z) / 4 : (z + 4) * 0.3)
+  return { altezza, fresca, min: [-3000, -6000], max: [3000, 900], urto: () => null, gelo: () => 0, piste: { vicina: (x, z, o = {}) => Object.assign(o, { margine: fresca ? -20 : 5, tx: 0, tz: -1, lat: 0, w: 60 }) } }
+}
+function cade({ alto = 200, attrezzo = 'sci', dt = 1 / 60, leva = () => [0, 0], fresca = 0, v = 11, max = 30 } = {}) {
+  const M = mondo(alto, fresca), d = new DiscesaLibera(M); d.metti(0, 6, 0); d.trattieni = false; d.attrezzo = attrezzo; d.guardia = 'regular'; d.v = v; d.cade = true; d.immune = 0; d.aiuto = 0
+  const F = [], E = []; let terra = null
+  for (let t = 0; t < max; t += dt) {
+    const T = d.tuffo, a = d.aria, [x, y] = leva(T, d), m = misura({ x: a ? x : 0, y: a ? y : 0 }, d, { t: t * 1000, carica: 0 })
+    const vy = d.vy; d.passo(m, dt); for (const e of d.eventi.splice(0)) E.push(e.tipo)
+    if (d.aria) F.push({ t, aria: d.aria, vy: d.vy, a: (d.vy - vy) / dt, x: d.x, v: d.v, rotta: d.rotta, h: d.y - M.altezza(d.x, d.z), T: d.tuffo && { ...d.tuffo }, ass: d.tuffo ? assetto(d.tuffo) : 0 })
+    else if (a > 0.5) { terra = { vy, caduta: d.caduta && { ...d.caduta }, tuffo: d.tuffo, forza: d.caduta?.B?.forza }; break }
+  }
+  return { F, E, terra, d }
+}
+const giu = (r) => -r.F.findLast((f) => f.h > 60).vy, dico = (...a) => console.log('·', ...a)
+
+for (const attrezzo of ['sci', 'tavola']) for (const dt of [1 / 60, 1 / 30]) {
+  const dove = `${attrezzo} a ${Math.round(1 / dt)}`
+  // i salti di sempre non cambiano
+  for (const alto of [2, 5, 9, 13]) { const r = cade({ alto, attrezzo, dt }); assert(!r.E.includes('tuffo'), `${dove}: un salto di ${alto} m non è un tuffo`); for (const f of r.F) assert(Math.abs(f.a + 9.81) < 0.02, `${dove}: nei salti normali si cade come prima`) }
+  const calmo = cade({ alto: 420, attrezzo, dt }), testa = cade({ alto: 420, attrezzo, dt, leva: () => [0, 1] }), aperto = cade({ alto: 420, attrezzo, dt, leva: () => [0, -1] })
+  for (const r of [calmo, testa, aperto]) { assert(r.E.includes('tuffo') && r.terra, `${dove}: dal precipizio si va in tuffo e si arriva`); const f = r.F.find((q) => q.T); assert(f.aria >= TUFFO.aria && f.h >= TUFFO.sotto - 2, `${dove}: parte tardi e alto`) }
+  const [c, t, a] = [calmo, testa, aperto].map(giu); dico(dove, 'a 60 m dalla neve: pancia', c.toFixed(1), 'testa', t.toFixed(1), 'aperto', a.toFixed(1), 'm/s')
+  assert(c > 29 && c < 36 && t > 50 && t < 63 && a > 21 && a < 28, `${dove}: velocità fuori misura`)
+  // passaggi morbidi: né il corpo né la velocità scattano, anche cambiando idea di colpo
+  const cambi = cade({ alto: 420, attrezzo, dt, leva: (T) => (!T ? [0, 0] : [Math.sin(T.t * 1.1) > 0 ? 1 : -1, Math.floor(T.t / 1.6) % 2 ? -1 : 1]) }); let giro = 0, strappo = 0, acc = 0
+  for (let i = 2; i < cambi.F.length; i++) { const [p, q, s] = cambi.F.slice(i - 2, i + 1); giro = Math.max(giro, Math.abs(s.ass - q.ass) / dt); acc = Math.max(acc, Math.abs(s.ass - 2 * q.ass + p.ass) / dt / dt); strappo = Math.max(strappo, Math.abs(s.a - q.a) / dt) }
+  dico(dove, 'cambi di colpo: il corpo gira al massimo', giro.toFixed(0), '°/s,', acc.toFixed(0), '°/s², strappo', strappo.toFixed(0), 'm/s³'); assert(giro < 250 && acc < 2600 && strappo < 90, `${dove}: passaggi bruschi`)
+  // di lato
+  const [d, s] = [1, -1].map((k) => cade({ alto: 420, attrezzo, dt, leva: () => [k, 0] }).F.at(-1)); assert(d.x > 25 && s.x < -25 && Math.abs(d.x + s.x) < 2, `${dove}: destra e sinistra spostano uguale (${d.x.toFixed(1)}, ${s.x.toFixed(1)})`)
+  // atterraggio
+  assert(testa.terra.caduta?.causa === 'atterraggio' && testa.terra.caduta.grave > 0.9, `${dove}: di testa va male`)
+  const ultimo = calmo.F.at(-1); assert(ultimo.T.piedi > 0.8 && Math.abs(ultimo.ass) < 16, `${dove}: a pancia, prima della neve tornano sotto le gambe (${ultimo.T.piedi.toFixed(2)}, ${ultimo.ass.toFixed(0)}°)`)
+  const lascia = cade({ alto: 420, attrezzo, dt, leva: (T) => [0, T && T.manca > 2.2 ? 1 : 0] }); assert(lascia.F.at(-1).T.piedi > 0.6, `${dove}: chi lascia in tempo si raddrizza`)
+  const fonda = cade({ alto: 420, attrezzo, dt, fresca: 1, leva: () => [0, 1] }); assert(fonda.terra.caduta && fonda.terra.caduta.grave > 0.75 && fonda.terra.caduta.grave <= testa.terra.caduta.grave, `${dove}: la neve fonda attutisce poco`)
+  dico(dove, 'da 420 m: a pancia', calmo.terra.caduta ? 'cade, forza ' + calmo.terra.forza?.toFixed(2) : 'in piedi', '· di testa forza', testa.terra.forza?.toFixed(2), '· di testa nella fonda', fonda.terra.forza?.toFixed(2))
+  // la caduta si riprende: dopo, il tuffo non resta appeso
+  const q = cade({ alto: 60, attrezzo, dt, leva: () => [0, 1] }).d; for (let i = 0; i < 8 / dt; i++) q.passo(null, dt); assert(!q.caduta && !q.aria, `${dove}: dopo si torna a sciare`)
+}
+// la posa: niente salti fra un fotogramma e l'altro, numeri sempre buoni
+{
+  const r = cade({ alto: 420, leva: (T) => (T ? [Math.sin(T.t * 2), Math.sin(T.t)] : [0, 0]) }), p0 = { piega: 40, bustoAvanti: 20, base: 1, braccia: { sopraS: [-0.5, -0.8, 0.3], sottoS: [-0.3, 0, 0.95], sopraD: [0.5, -0.8, 0.3], sottoD: [0.3, 0, 0.95] } }; let prima = null, max = 0; for (const n in p0.braccia) p0.braccia[n] = p0.braccia[n].map((v, i, a) => v / Math.hypot(...a))
+  for (const f of r.F) { if (!f.T) continue; const p = posaTuffo({ ...p0, tempo: f.t }, { tuffo: f.T, vy: f.vy }); for (const n in p.braccia) { assert(Math.abs(Math.hypot(...p.braccia[n]) - 1) < 1e-6); if (prima) max = Math.max(max, Math.hypot(...p.braccia[n].map((v, i) => v - prima.braccia[n][i])) * 60) } prima = p }
+  dico('le braccia si muovono al massimo di', max.toFixed(1), 'lunghezze al secondo'); assert(max < 9)
+  // la camera: continua anche lei, sempre sopra e dietro
+  const pos = new THREE.Vector3(), mira = new THREE.Vector3(); let P = null, salto = 0; for (const f of r.F) { pos.set(0, 1.9, 4.9); mira.set(0, 1, -5); if (!f.T) continue; inquadraTuffo({ tuffo: f.T, vy: f.vy }, 0, 0, 0, 0, pos, mira); if (P) salto = Math.max(salto, pos.distanceTo(P) * 60); P = pos.clone(); assert(pos.z > 3) } dico('la camera rispetto a chi cade si sposta al massimo di', salto.toFixed(1), 'm/s'); assert(salto < 9)
+}
+console.log('tuffo: tutto a posto')

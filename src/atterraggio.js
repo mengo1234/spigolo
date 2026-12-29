@@ -4,6 +4,7 @@
 // Funzioni pure, provate in prove/atterraggi.mjs: niente orologi, niente scena, niente caso.
 import { limita } from './corpo.js'
 import { cadi } from './caduta.js'
+import { diTesta } from './tuffo.js'
 
 const g = 9.81, liscio = (a, b, v) => { const t = limita((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) }
 /** Quanto resiste la neve: metri al secondo quadrato persi per ogni metro di affondo. */
@@ -72,7 +73,7 @@ export function tocca(d, caduta, alto, piega) {
   if (!M || d.caduta) return T
   const G = M.gobbe, sn = Math.sin(d.rotta), cs = -Math.cos(d.rotta), muro = G?.k > 0.05 ? limita((G.alza(d.x + sn * 0.9, d.z + cs * 0.9) - G.alza(d.x - sn * 0.3, d.z - cs * 0.3)) / 0.35, 0, 1) : 0 // si atterra contro il fianco che sale della gobba: molto peggio che sul rovescio
   T.muro = muro; if (muro > 0) T.rischio += muro * liscio(1.8, 6, T.vn) * (1.25 - 0.75 * T.gambe)
-  const r = T.rischio - 0.25 * (d.aiuto ?? 0); if (r >= 1 && !d.trick && cadi(d, 'atterraggio')) { d.v *= 1 - 0.35 * T.frena; return T } // chi cade ci arriva con tutta la sua velocità: la perde ruzzolando
+  const testa = diTesta(d), r = testa !== null ? 9 : T.rischio - 0.25 * (d.aiuto ?? 0); if (r >= 1 && (!d.trick || testa !== null) && cadi(d, 'atterraggio', undefined, testa ?? undefined)) { d.v *= 1 - 0.35 * T.frena; return T } // chi cade ci arriva con tutta la sua velocità: la perde ruzzolando
   d.v *= 1 - T.frena; if (d.cade && !(d.immune > 0)) d.rischio = Math.max(d.rischio ?? 0, limita(r * 0.8, 0, 0.8)) // male ma in piedi: si barcolla
   return T
 }
