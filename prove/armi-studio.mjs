@@ -50,6 +50,11 @@ try {
   }
   if (chiesti.includes('fumoPeso')) { // solo il peso della nube a 8 secondi, sulla macchina scarica: tre giri, con e senza alternati
     await p.evaluate(() => window.metti([])); for (let g = 0; g < 3; g++) { await p.evaluate(() => window.via()); await p.evaluate(() => window.fumo(8)); const C = []; for (const [nome, ...w] of [['lontano', [0, 1.4, 12], [1, 1.2, -9], 50], ['bordo', [3, 1.3, -6], [3, 1.2, -12], 60], ['dentro', [4, 1.5, -9], [12, 1.5, -9], 60]]) { await p.evaluate((w) => { for (let k = 0; k < 40; k++) window.scatta(...w) }, w); C.push(nome, await p.evaluate(() => window.costoFumo(60))) } console.log('fumo a 8 s, giro', g + 1, ...C) } }
+  if (chiesti.includes('fumoPezzi')) { // di che cosa è fatto il costo della nube, a 8 secondi
+    await p.evaluate(() => window.metti([])); console.log('scheda', ...(await p.evaluate(() => window.scheda())))
+    for (const [nome, ...w] of [['bordo', [3, 1.3, -6], [3, 1.2, -12], 60], ['dentro', [4, 1.5, -9], [12, 1.5, -9], 60]]) { await p.evaluate((w) => { window.via(); window.fumo(8); for (let k = 0; k < 90; k++) window.scatta(...w) }, w)
+      const V = [['intero', 0, 0], ['foglio .4 due veli', 0.4, 2], ['foglio .4 un velo', 0.4, 1], ['foglio .4 senza veli', 0.4, 0], ['foglio .25 due veli', 0.25, 2], ['foglio .25 senza veli', 0.25, 0]], C = V.map(() => []); for (let g = 0; g < 2; g++) for (const [i, v] of V.entries()) { await p.evaluate((v, w) => { window.pezzo(v[1], v[2]); for (let k = 0; k < 6; k++) window.scatta(...w); window.pezzo(v[1], v[2]) }, v, w); C[i].push(await p.evaluate(() => window.costoFumo(30))) }
+      for (const [i, v] of V.entries()) console.log('pezzi', nome, v[0], 'ms', ...C[i]); console.log('pezzi', nome, 'conti ms', await p.evaluate(() => window.conti()), 'strati', await p.evaluate(() => window.foglio(true)[1])) } }
   if (!chiesti.length || chiesti.includes('fumoFoglio')) { // la stessa nube intera e sul foglio piccolo, con corpi e un'arma dentro: foto affiancabili e punti diversi
     await p.evaluate(() => window.metti([['pompa', 1.62]])); await p.evaluate(() => { window.cose(true); window.via(); window.fumo(8) })
     for (const [nome, ...w] of [['bordo', [0.5, 1.75, -3.4], [3, 1.2, -12], 60], ['dentro', [4, 1.5, -9], [12, 1.2, -9], 60], ['arma', [0.8, 1.75, 0.5], [0.3, 1.5, -6], 60]]) { const F = {}

@@ -55,7 +55,7 @@ const CORPO = {
   // il blocco di legno: anelli attorno a un cuore fuori dal calcio, pori allungati lungo la vena
   legno: /* glsl */`{ vec4 lu=texture2D(uUsa,vec2(vPu.z*.42+.1,(vPu.y+vPu.x*.6)*1.7)); float rg=length(vec2(vPu.x*.85+.014+(lu.g-.5)*.030,vPu.y+.062+vPu.z*.10+(lu.a-.5)*.034)), an=rg*190.+(lu.a-.5)*3.4+(bU.g-.5)*.5, fr=fract(an), ta=smoothstep(.0,.85,fr)*(1.-smoothstep(.86,1.,fr)), fo_=.25+.75*caldoU(floor(an));
     vec4 fi=texture2D(uUsa,vec2(vPu.z*2.6,vPu.y*31.))*wU.x+texture2D(uUsa,vec2(vPu.z*2.6,vPu.x*31.))*(wU.y+wU.z); float po=smoothstep(.62,.82,fi.a)*(.45+.55*ta)*vicS, olio=maU*(.55+.45*bU.g), tono=(.80+.40*lu.g+.10*(bU.a-.5))*(1.-.42*olio*uUso.y);
-    vec3 le=mix(diffuseColor.rgb,uFondo,clamp(ta*.42*fo_+(fi.b-.5)*.30,0.,.8))*tono; le*=1.-.42*po; float bo=smoothstep(.80,.88,aU.a*.85+bU.a*.15)*uUso.z; le=mix(le,uNudo,clamp(spU*smoothstep(.35,.6,aU.a)*uUso.z*.6+grU*.30,0.,1.)); le*=1.-bo*.4; diffuseColor.rgb=le;
+    vec3 le=mix(diffuseColor.rgb,uFondo,clamp(ta*.42*fo_+(fi.b-.5)*.30,0.,.8))*tono; le*=1.-.42*po; float bo=smoothstep(.80,.88,aU.a*.85+bU.a*.15)*uUso.z; le=mix(le,uNudo,clamp(spU*smoothstep(.35,.6,aU.a)*uUso.z*.6+grU*.30,0.,1.)); le*=1.-bo*.16; diffuseColor.rgb=le;
     ruS=po*.25+(fi.b-.5)*.16*vicS+bo*.1-olio*.16; altoS=-po*.00003-bo*.00012-aU.r*.00005*uUso.x; }`,
 }
 /**

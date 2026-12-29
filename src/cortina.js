@@ -101,7 +101,7 @@ export class Cortina extends Fumo {
 const FETTE = 4, FOGLIO = { scala: 0.4, accendi: 2.4, spegni: 1.5 } // quanto è piccolo · sopra quanti strati a tutto schermo si accende, e sotto quanti si spegne
 class Foglio {
   constructor(cortina) {
-    this.c = cortina; this.acceso = false; this.permesso = true; const g = (this.g = new THREE.InstancedBufferGeometry()), o = cortina.g, v = cortina.m.material; g.setIndex(o.index); for (const k in o.attributes) g.setAttribute(k, o.attributes[k])
+    this.c = cortina; this.acceso = false; this.permesso = true; this.scala = FOGLIO.scala; const g = (this.g = new THREE.InstancedBufferGeometry()), o = cortina.g, v = cortina.m.material; g.setIndex(o.index); for (const k in o.attributes) g.setAttribute(k, o.attributes[k])
     this.scena = new THREE.Scene(); this.uDa = { value: new THREE.Vector2(0, 1) }; this.uCella = { value: new THREE.Vector2(1, 1) }; this.uF = { value: null }; this.quadri = []; const UNO = THREE.OneFactor, MENO = THREE.OneMinusSrcAlphaFactor, piano = new THREE.PlaneGeometry(2, 2)
     for (let f = 0; f < FETTE; f++) { // 0 la più vicina: due per due sullo stesso foglio
       const cella = { value: new THREE.Vector2(f & 1, f >> 1) }
@@ -129,7 +129,7 @@ class Foglio {
   /** Dipinge le fette e dice a ognuna quale rettangolo dello schermo le serve. */
   stende(r, c, vista) {
     if (!r.extensions.has('EXT_color_buffer_float') && !r.extensions.has('EXT_color_buffer_half_float')) { this.permesso = false; return }
-    const w = Math.max(16, Math.ceil(vista.z * FOGLIO.scala)), h = Math.max(16, Math.ceil(vista.w * FOGLIO.scala)); if (!this.rt) { this.rt = new THREE.WebGLRenderTarget(w * 2, h * 2, { type: THREE.HalfFloatType, depthBuffer: false }); this.uF.value = this.rt.texture } else if (this.rt.width !== w * 2 || this.rt.height !== h * 2) this.rt.setSize(w * 2, h * 2)
+    const w = Math.max(16, Math.ceil(vista.z * this.scala)), h = Math.max(16, Math.ceil(vista.w * this.scala)); if (!this.rt) { this.rt = new THREE.WebGLRenderTarget(w * 2, h * 2, { type: THREE.HalfFloatType, depthBuffer: false }); this.uF.value = this.rt.texture } else if (this.rt.width !== w * 2 || this.rt.height !== h * 2) this.rt.setSize(w * 2, h * 2)
     const Q = this.c.occhi, n = this.c.quante ?? 0, e = c.projectionMatrix.elements; let m = 1e3, M = 0; for (let i = 0; i < n; i++) { const a = i * 5, d = Q[a + 2]; if (Q[a + 4] < 0.05 || d < 0.1) continue; m = Math.min(m, d); M = Math.max(M, d) }
     m = Math.max(0.8, m); M = Math.max(m * 1.8, M); const D = this.uDa.value, dopo = [Math.log(m), Math.log(M / m) / (FETTE - 1)], q = this.steso ? 0.12 : 1; this.steso = true; D.x += (dopo[0] - D.x) * q; D.y += (dopo[1] - D.y) * q // le fette seguono la nube senza scatti
     for (let j = 0; j < this.quadri.length; j += 2) { const f = this.quadri[j].userData.fetta, R = this.quadri[j].material.uniforms.uRett.value.set(1, 1, -1, -1)
