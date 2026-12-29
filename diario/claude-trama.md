@@ -485,3 +485,13 @@ Parole sue: «battute senza voce incisa non va bene, ognuna incisa con la tonali
 - **Su main: 54fd3e75** (storie, voci, annunci, riprese), portato con `strumenti/su-main.mjs`, tutte le prove Node passate.
 - **Fabio ha approvato anche le 67 voci nuove** (18 battute rifatte, 23 annunci, 26 riprese): «Vanno bene», 29/12. Nessuno ha sentito le voci della storia in partita.
 - **Rossa, difetto piccolo della bocca (misura di audio, segnalata a parlato):** `parlato`, passaggio «cadenza svelta 1,09»: 40 ms contro una soglia di 40. Con le frasi come sono incise la storia sta a 33-38 ms; accelerate del 9% arriva a 38-50 ms.
+
+### Giro Mac 52547859415 (main 88814d69 più il diario): visto in partita
+- `testi`: 783 battute per formato, **nessuna sotto la X** (erano 33 di traverso). Il difetto è chiuso.
+- `otto-proposta` riuscita: l'errore `window.__foto` non si è ripresentato, la causa non è stata cercata.
+- Di notte Bomba con Otto si legge bene: lo scuro era solo dello studio.
+- La guardia ha il segno rosso ed è in quadro nei tre formati.
+- **Samuel seduto sta 11 cm sopra la neve**, come tutti quelli che parlano da seduti: bacino a 17 cm, contatto a 6. Lo studio non me l'aveva fatto notare. Pezza per parlato con la sua prova: `diario/agganci/parlato-con-trama.patch` (`src/attori.js`, `prove/seduti.mjs`).
+- **Fiato bianco di notte davanti alla faccia:** `SCURO` (`src/spruzzi.js`) lo cambia solo `notturna.js:28`, e solo se manca il cielo nuovo. Vale anche per la polvere degli sci. Non è un file mio: segnalato.
+- **Scelte al computer:** tre righe di testo in alto coprono gli occhi di Milo (`milo-corda`). Segnalato a schermo.
+- `segno-toni`: Toni fuori quadro per colpa della camera della prova, messa di lato. Ora la scena usa quella del gioco.
