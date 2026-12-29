@@ -8,7 +8,7 @@ import { DENTRO } from './lumi.js'
 import { tacche } from './carattere.js'
 import { limita } from './corpo.js'
 import { Scelta, togliBollini, rimettiBollini } from './scelta-corpo.js'
-import { NOME_CASA, POSTO, STANZA } from './negozio-misure.js'
+import { NOME_CASA, POSTO, STANZA, DENTRO_NEGOZIO } from './negozio-misure.js'
 import { REPARTI } from './negozio-reparti.js'
 import { NEGOZIO } from './negozio-merce.js'
 import { scatoleNegozio } from './negozio-urti.js'
@@ -63,7 +63,7 @@ export class Negozio {
     const P = S.d.piedi, I = this.qui = nelNegozio(this.rifugio, S.d.x, S.d.z, S.d.rotta, this.qui), dentro = !!P && Math.abs(I.x) < STANZA.W && I.z < -0.1 && I.z > -STANZA.D
     if (P && this.offreA !== P) { this.offreA = P; P.offri((x, z) => this.davanti(x, z)) }
     this.luce = limita((this.luce ?? 0) + (dentro ? dt : -dt) / 0.5, 0, 1); DENTRO.k = this.luce; if (dentro) { this.S = S; this.A = A } else if (I.z > 6 || !P) this.salutato = false
-    if (dentro && !this.salutato && I.z < -0.8) { this.salutato = true; A.voce.di('Griaß di! Guarda pure con calma', { ambiente: 'rifugio' }) } this.aPiedi = dentro; return !!P
+    if (dentro && !this.salutato && I.z < -0.8) { this.salutato = true; A.voce.di('Griaß di! Guarda pure con calma', { ambiente: 'rifugio' }) } this.aPiedi = dentro; DENTRO_NEGOZIO.io = dentro ? I : null; return !!P
   }
   /** Il pezzo più vicino fra quelli che si hanno davanti. */
   davanti(x, z) {

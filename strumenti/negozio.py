@@ -15,9 +15,9 @@ APERTURE = [(-4.35, 3.1, .32, 1.98), (0, 2.1, 0, 2.3), (4.35, 3.1, .32, 1.98)]; 
 q = dict(X=W, Y=D, Z=H); pi = math.pi; R0 = random.Random(9)
 FONT = {k: bpy.data.fonts.load(os.path.join(os.environ['FONT'], f)) for k, f in (('n', 'bc-600-normal.ttf'), ('c', 'bc-800-italic.ttf'))}
 # ───────── Materie
-rovere = mat('rovere', '#d8b584', .46, tipo='legno', col2='#c9a272'); rovereS = mat('rovereS', '#a97a4a', .5, tipo='legno', col2='#94683e'); bianco = mat('muro', '#f1efe9', .9, tipo='intonaco', col2='#e7e4dc'); soff = mat('soffitto', '#f4f3ef', .95)
-gres = mat('gres', '#8b8a86', .3, tipo='intonaco', col2='#74736f'); nero = mat('ferroN', '#1d2023', .5); fondo = mat('fondoN', '#24272b', .85); acc = mat('posate', '#c9ccd0', .22, 1); ott = mat('ottone', '#b08a48', .28, 1); blu = mat('blu', '#173a78', .42); giallo = mat('giallo', '#f5c02c', .45)
-pietra = mat('piano', '#e9e6df', .16, tipo='intonaco', col2='#d9d5cb'); carta = mat('carta', '#f7f5ef', .8); testo = mat('testo', '#1c2430', .7); rosso = mat('rossoP', '#a8322c', .7); led = mat('led', '#fff0d8', em=5); ledF = mat('ledF', '#fff6e8', em=11); lana = mat('passatoia', '#8e2a28', .97, tipo='stoffa', col2='#742020'); bordoL = mat('passatoiaB', '#d8cdb8', .97, tipo='stoffa', col2='#c5b89f')
+rovere = mat('rovere', '#c39c6c', .44, tipo='legno', col2='#8f6740'); rovereS = mat('rovereS', '#80603f', .48, tipo='legno', col2='#523a26'); bianco = mat('muro', '#ebe6db', .9, tipo='intonaco', col2='#ddd6c8'); soff = mat('soffitto', '#f4f3ef', .95)
+gres = mat('gres', '#8b8a86', .3, tipo='intonaco', col2='#74736f'); nero = mat('ferroN', '#1d2023', .5); fondo = mat('fondoN', '#24272b', .85); acc = mat('posate', '#c9ccd0', .22, 1); ott = mat('ottone', '#a98a55', .34, 1); blu = mat('blu', '#2c302e', .80); lettera = mat('lettera', '#f1eadb', .5); feltro = mat('feltro', '#55585a', .95, tipo='stoffa', col2='#3f4244'); giallo = mat('giallo', '#f5c02c', .45)
+pietra = mat('piano', '#e9e6df', .16, tipo='intonaco', col2='#d9d5cb'); carta = mat('carta', '#f7f5ef', .8); testo = mat('testo', '#1c2430', .7); rosso = mat('rossoP', '#a8322c', .7); led = mat('led', '#fff0d8', em=5); ledF = mat('ledF', '#fff6e8', em=11); lana = mat('passatoia', '#6b3230', .97, tipo='stoffa', col2='#4c2324'); bordoL = mat('passatoiaB', '#8d8069', .97, tipo='stoffa', col2='#6f6451')
 cuoio = mat('cuoio', '#8a4b2c', .52); gomma = mat('gomma', '#191a1c', .8); specchio = mat('specchio', '#e8edf0', .02, 1); laguna = mat('laguna', '#0f8f86', .35); verdeM = mat('verdeM', '#2f8f5a', .35); vetroB = mat('vetroB', '#ffffff', .05, trans=1)
 
 # ───────── Attrezzi: `Parete` è un piano appoggiato a un muro. u a destra di chi lo guarda, v verso chi guarda, z in su
@@ -40,12 +40,13 @@ def faretto(x, y, z, ax, ay, az, watt, angolo=62, r=.05):
     l = bpy.data.lights.new('l', 'SPOT'); l.energy = watt; l.color = lin('#ffe9cf')[:3]; l.shadow_soft_size = r; l.spot_size = math.radians(angolo); l.spot_blend = .75; s = bpy.data.objects.new('l', l); s.matrix_world = Matrix.Translation(a+d*.075) @ d.to_track_quat('-Z', 'Y').to_matrix().to_4x4(); bpy.context.collection.objects.link(s)
 def cartellino(P, u, v, z, costa, w=.105):
     """Il cartellino col prezzo del gioco: la monetina e il numero; senza prezzo, un filo."""
-    P.box(u, v, z, w, .003, .05, carta, .001, 0)
+    P.box(u, v-.004, z-.004, w+.01, .004, .058, fondo, .001, 0); P.box(u, v, z, w, .003, .05, carta, .001, 0)
     if costa: tornito(0, 0, 0, [(0, 0), (.0125, 0), (.0125, .0015), (0, .0015)], giallo, 14).matrix_world = Matrix.Translation(P.p(u-w/2+.022, v+.002, z+.025)) @ Matrix.Rotation(P.g, 4, 'Z') @ Matrix.Rotation(pi/2, 4, 'X'); P.scritta(str(costa), u+.014, v+.0018, z+.0245, .028, testo, sp=.0008)
     else: P.scritta('di serie', u, v+.0018, z+.0245, .017, testo, sp=.0008)
 def titolo(P, u, z, w, a, b):
-    """La fascia azzurra sopra un reparto, staccata dal muro, col filo di luce che le scende dietro."""
-    P.box(u, .07, z, w, .05, .3, blu, .006); P.box(u, .03, z-.004, w-.06, .02, .012, led, 0); P.scritta(a, u-w/2+.16, .095, z+.152, .15, giallo, 'c', .014, 'LEFT'); P.scritta(b, u+w/2-.16, .095, z+.145, .08, carta, 'n', .006, 'RIGHT')
+    """La fascia sopra un reparto: lamiera verniciata opaca a pannelli, staccata dal muro, le lettere su distanziali, il filo di luce che le scende dietro."""
+    n = max(1, round(w/1.3)); [P.box(u-w/2+(k+.5)*w/n, .07, z, w/n-.003, .05, .3, blu, .003) for k in range(n)]; P.box(u, .066, z, w-.01, .046, .3, nero, 0)
+    P.box(u, .03, z-.004, w-.06, .02, .012, led, 0); P.scritta(a, u-w/2+.16, .106, z+.152, .15, lettera, 'c', .012, 'LEFT'); P.scritta(b, u+w/2-.16, .099, z+.145, .075, ott, 'n', .005, 'RIGHT')
     P.box(u, .068, z+.3, w+.01, .062, .014, nero, .002); P.box(u, .068, z-.014, w+.01, .062, .014, nero, .002)
 def listelli(P, u0, u1, z0, z1):
     """Listelli di rovere in piedi su un fondo nero: la parete dove si appende."""
@@ -124,26 +125,26 @@ while u < -.6:
 
 # ───────── L'isola delle racchette e, dietro, i guanti; l'isola degli occhiali con lo specchio
 I = Parete(-2.35, 2.55, 0); I.box(0, 0, PIANO, 2.34, .62, .1, nero, .008); I.box(0, 0, PIANO+.1, 2.36, .64, .03, rovere, .005); [I.box(l*1.13, 0, PIANO+.13, .05, .06, 1.72, nero, .004, 2) for l in (-1, 1)]; I.box(0, 0, PIANO+.17, 2.2, .03, 1.62, rovere, .003, 0); I.box(0, 0, PIANO+1.85, 2.36, .1, .05, nero, .005)
-I.box(0, .05, 1.92, 2.3, .03, .16, blu, .004); I.scritta('RACCHETTE', 0, .068, 2.0, .085, giallo, 'c', .008); I.box(0, .07, 1.655, 2.16, .05, .022, nero, .004); I.box(0, .09, 1.63, 2.1, .006, .006, led, 0)
+I.box(0, .05, 1.92, 2.3, .03, .16, blu, .004); I.scritta('RACCHETTE', 0, .073, 2.0, .085, lettera, 'c', .008); I.box(0, .07, 1.655, 2.16, .05, .022, nero, .004); I.box(0, .09, 1.63, 2.1, .006, .006, led, 0)
 for c in MERCE['racchette']: cartellino(I, c['p'][0]+2.35, .325, PIANO+.112, c['costa'], .1)
-B = Parete(-2.35, 2.55, pi); B.box(0, .05, 1.92, 2.3, .03, .16, blu, .004); B.scritta('GUANTI', 0, .068, 2.0, .085, giallo, 'c', .008)
+B = Parete(-2.35, 2.55, pi); B.box(0, .05, 1.92, 2.3, .03, .16, blu, .004); B.scritta('GUANTI', 0, .073, 2.0, .085, lettera, 'c', .008)
 cuoioG = mat('guantoC', '#2a2623', .62); tinte = [('guantoN', '#2b2d31'), ('guantoR', '#7f2c27'), ('guantoB', '#33506e'), ('guantoG', '#b08436'), ('guantoV', '#44584a')]
 for j, z in enumerate((1.68, 1.27, .86)): [guanto(B, -.9+k*.3, z, mat(*tinte[(k+j*2) % 5], .82), mat(*tinte[0 if (k+j) % 5 else 1], .9), cuoioG) for k in range(7)]
 O = Parete(3.12, 2.75, 0); O.box(0, 0, PIANO, 2.36, .56, .08, nero, .004); O.box(0, 0, PIANO+.08, 2.4, .6, .76, bianco, .01); [O.box(-.9+k*.6, .306, PIANO+.12, .58, .014, .68, rovere, .004, 2) for k in range(4)]; [O.box(-.9+k*.6, .322, PIANO+.68, .16, .016, .012, nero, .003) for k in range(4)]
-O.box(0, .02, PIANO+.84, 2.46, .68, .03, pietra, .006); O.box(0, -.03, 1.06, 2.4, .04, .84, fondo, .003); O.box(0, -.02, 1.9, 2.44, .1, .05, nero, .005); O.box(0, .02, 1.72, 2.36, .03, .17, blu, .004); O.scritta('OCCHIALI', 0, .038, 1.805, .09, giallo, 'c', .008); O.box(0, .035, 1.7, 2.3, .008, .008, led, 0)
-for z in (1.425, 1.125): O.box(0, .11, z-.012, 2.34, .24, .014, vetroB, .001); O.box(0, .232, z-.016, 2.34, .008, .022, nero, .001); O.box(0, 0, z-.02, 2.3, .012, .008, led, 0)
-for c in MERCE['occhiali']: cartellino(O, c['p'][0]-3.12, .238, c['p'][1]-.108, c['costa'], .085)
+O.box(0, .02, PIANO+.84, 2.46, .68, .03, pietra, .006); O.box(0, -.03, 1.06, 2.4, .04, .84, fondo, .003); O.box(0, -.02, 1.9, 2.44, .1, .05, nero, .005); O.box(0, .02, 1.72, 2.36, .03, .17, blu, .004); O.scritta('OCCHIALI', 0, .043, 1.805, .09, lettera, 'c', .008); O.box(0, .035, 1.7, 2.3, .008, .008, led, 0)
+for z in (1.425, 1.125): O.box(0, .15, z-.02, 2.34, .32, .022, rovere, .003, 0); O.box(0, .314, z-.024, 2.34, .008, .028, fondo, .001); O.box(0, 0, z-.02, 2.3, .012, .008, led, 0)
+for c in MERCE['occhiali']: cartellino(O, c['p'][0]-3.12, .324, c['p'][1]-.116, c['costa'], .085); sostegno(O, c)
 S2 = Parete(3.12, 2.75, pi); S2.box(0, .035, 1.1, 2.3, .016, .74, specchio, .003); S2.box(0, .03, 1.08, 2.36, .014, .78, nero, .003)
 
 # ───────── Il banco, chi ci sta dietro, il laboratorio
 K = Parete(0, 4.35, 0); K.box(0, 0, PIANO, 2.42, .5, .1, nero, .003); K.box(0, .262, PIANO+.03, 2.3, .006, .01, led, 0); K.box(0, 0, PIANO+.1, 2.5, .58, .72, rovereS, .004)
 for k in range(42): K.box(-1.23+k*.06, .285, PIANO+.11, .055, .05, .7, rovere, .022, 2)
 [K.box(l*1.245, -.24+k*.06, PIANO+.11, .05, .055, .7, rovere, .022, 2) for l in (-1, 1) for k in range(9)]
-K.box(0, .02, PIANO+.82, 2.66, .74, .045, pietra, .008); K.scritta('LAMINA', 0, .318, .62, .26, blu, 'c', .022)
+K.box(0, .02, PIANO+.82, 2.66, .74, .045, pietra, .008); K.scritta('LAMINA', 0, .325, .62, .24, ott, 'c', .014)
 T = PIANO+.865; K.box(-.72, -.08, T, .2, .16, .012, nero, .004); K.box(-.72, -.1, T+.01, .03, .02, .13, nero, .004); K.box(-.72, -.07, T+.1, .34, .016, .225, nero, .006, 0); K.box(-.72, -.079, T+.112, .315, .002, .2, mat('schermo', '#4f9bd6', .3, em=.9), 0); K.box(-.33, .1, T, .08, .15, .02, nero, .006, giro=.3); K.box(-.33, .1, T+.02, .064, .06, .004, mat('schermoP', '#cfe8ff', .3, em=.8), .001, giro=.3)
 cassetta(K, .68, .12, T); campanello(K, 1.08, .14, T)
 tornito(*K.p(.1, .02, T), [(0, 0), (.04, 0), (.043, .1), (.038, .1), (.036, .01), (0, .008)], blu, 22); [asse(K.p(.1+.012*math.cos(a), .02+.012*math.sin(a), T+.01), K.p(.1+.036*math.cos(a), .02+.036*math.sin(a), T+.16), .0035, m) for a, m in ((.3, rosso), (2.1, giallo), (4.2, testo))]; K.box(.12, .22, T, .21, .148, .004, carta, .001, giro=-.2)
-for x in (-.75, 0, .75): asse((x, 4.3, H-.16), (x, 4.3, 2.18), .003, nero); tornito(x, 4.3, 2.03, [(.0, .15), (.02, .15), (.03, .13), (.09, .1), (.125, .04), (.13, 0), (.124, 0), (.118, .038), (.084, .092), (.02, .12)], mat('bluL', '#24509c', .4, em=.22), 34); tornito(x, 4.3, 2.045, [(0, 0), (.03, .012), (.034, .035), (.02, .06), (0, .07)], ledF, 16); luce(x, 4.3, 2.04, .05, 9, '#ffdcae')
+for x in (-.75, 0, .75): asse((x, 4.3, H-.16), (x, 4.3, 2.18), .003, nero); tornito(x, 4.3, 2.03, [(.0, .15), (.02, .15), (.03, .13), (.09, .1), (.125, .04), (.13, 0), (.124, 0), (.118, .038), (.084, .092), (.02, .12)], mat('bluL', '#2c3f4c', .4, em=.04), 34); tornito(x, 4.3, 2.045, [(0, 0), (.03, .012), (.034, .035), (.02, .06), (0, .07)], ledF, 16); luce(x, 4.3, 2.04, .05, 9, '#ffdcae')
 # a sinistra gli scaffali delle scatole, a destra la macchina per le lamine sotto il pannello degli attrezzi
 L = Parete(-1.05, D, 0); [L.box(x, .19, PIANO, .025, .36, 2.2, nero, .002, 2) for x in (-.93, 0, .93)]
 for j in range(6):
@@ -174,7 +175,7 @@ for l in (-1, 1): cubo(l*4.35-l*.05, .68, PIANO, 2.9, .72, .28, bianco, sm=.01);
 for x, g, a, b in ((-5.0, .25, '#c8452f', '#26364a'), (-3.75, -.2, '#e0a92e', '#2a2d33'), (3.7, .2, '#2d7f8d', '#1f3140'), (4.95, -.25, '#f0eee6', '#8c2f2b')): piumino(x, .72, 1.02, g, a, b)
 neve = mat('neveF', '#f4f7fb', .85, tipo='intonaco', col2='#e6ecf4')
 for x0, x1, s in ((-5.82, -2.98, 3.1), (2.88, 5.72, 8.4)): neveVetrina(x0, x1, .33, 1.02, PIANO+.3, neve, s)
-for x in (-4.38, 4.32): P = Parete(x, .5, 0); P.box(0, .06, PIANO+.36, .44, .03, .24, blu, .004); P.scritta('STAGIONE NUOVA', 0, .076, PIANO+.52, .043, carta, 'n', .003); P.scritta('Neue Saison', 0, .076, PIANO+.45, .034, giallo, 'n', .003)
+for x in (-4.38, 4.32): P = Parete(x, .5, 0); P.box(0, .06, PIANO+.36, .44, .03, .24, blu, .004); P.scritta('STAGIONE NUOVA', 0, .076, PIANO+.52, .043, carta, 'n', .003); P.scritta('Neue Saison', 0, .076, PIANO+.45, .034, ott, 'n', .003)
 for g in (pi,): # le stesse targhe lette dalla strada
     for x in (-4.38, 4.32): P = Parete(x, .43, 0); P.scritta('STAGIONE NUOVA', 0, .005, PIANO+.52, .05, carta, 'c', .003)
 
@@ -184,14 +185,15 @@ def ombra(p, giro, w, d, h, z=0):
 for c in MERCE['sci']: [ombra((c['p'][0], c['p'][1], c['p'][2]+l*.082), pi/2, .1, .03, 1.7) for l in (-1, 1)]
 for c in MERCE['tavola']: ombra(c['p'], 0, .28, .05, 1.5)
 for c in MERCE['racchette']: [ombra((c['p'][0]+l*.055, .5, c['p'][2]), 0, .02, .02, 1.1) for l in (-1, 1)]
-for f, w, d, h in (('testa', .22, .27, .22), ('occhiali', .17, .1, .09)): [ombra(c['p'], 0, w, d, h) for c in MERCE[f]]
+for f, w, d, h in (('testa', .22, .27, .22),): # gli occhiali no: sotto hanno il loro sostegno, che fa ombra da sé
+    [ombra(c['p'], 0, w, d, h) for c in MERCE[f]]
 for f in ('scarponi', 'morbidi'): [ombra((c['p'][0], c['p'][1], c['p'][2]+l*.085), 0, .3, .1, .3) for c in MERCE[f] for l in (-1, 1)]
 POSTI.append(dict(n=0, posa=6, x=0, z=-2.2, giro=0)); POSTI.append(dict(n=0, posa=6, x=-4.6, z=-3, giro=0)); POSTI.append(dict(n=0, posa=6, x=4.9, z=-2, giro=0)); POSTI.append(dict(n=0, posa=6, x=.35, z=-5.05, giro=0))
 
 # ───────── Il finale di stubn.py, con le misure di qui
 spigola(); _f = _t[_b:]
-_f = _f.replace("elif n.startswith(('pav',)): cl = 11", "elif n == 'gres': cl = 12\n    elif n == 'specchio': cl = 13\n    elif n.startswith(('led', 'schermo')): cl = 14\n    elif n.startswith(('vernice', 'manico', 'forato', 'ferroN', 'blu', 'plexiA', 'tasto', 'tappoB')): cl = 15\n    elif n.startswith(('lamiera', 'posate', 'limaS', 'ottone')): cl = 16\n    elif n.startswith(('guantoC', 'gomma', 'cuoio', 'tuboB')): cl = 18\n    elif n.startswith(('guanto', 'piuma', 'strac')): cl = 17\n    elif n.startswith(('mola', 'sughero', 'setola', 'scatola', 'cera')): cl = 19")
-_f = _f.replace("    d = max(o.dimensions)\n", "    d = max(o.dimensions)\n    if n.startswith(('testo', 'carta', 'giallo', 'led', 'manif', 'ott', 'schermo', 'fondoN')) or o.name.startswith('s') and d < 1: return .4\n    if n == 'gres': return .125\n    if n in ('muro', 'soffitto') and d > 1.5: return .15\n    if n in ('rovere', 'rovereS', 'ferroN', 'blu', 'gomma', 'fondoC', 'forato'): return .2 if d > .6 else .4\n    if n.startswith(('piuma', 'scatola', 'guanto', 'manico', 'cera', 'mola', 'setola', 'sughero', 'neveF', 'soletta', 'schermo', 'tasto', 'tuboB', 'plexi')): return .26\n    if n.startswith(('vernice', 'lamiera')): return .05 if d > .25 else .1\n    return .16\n")
+_f = _f.replace("elif n.startswith(('pav',)): cl = 11", "elif n == 'gres': cl = 12\n    elif n in ('rovere', 'rovereS', 'faggio'): cl = 20\n    elif n == 'muro': cl = 21\n    elif n.startswith('passatoia'): cl = 22\n    elif n == 'feltro': cl = 24\n    elif n == 'piano': cl = 23\n    elif n == 'specchio': cl = 13\n    elif n.startswith(('led', 'schermo')): cl = 14\n    elif n.startswith(('vernice', 'manico', 'forato', 'ferroN', 'blu', 'lettera', 'plexiA', 'tasto', 'tappoB')): cl = 15\n    elif n.startswith(('lamiera', 'posate', 'limaS', 'ottone')): cl = 16\n    elif n.startswith(('guantoC', 'gomma', 'cuoio', 'tuboB')): cl = 18\n    elif n.startswith(('guanto', 'piuma', 'strac')): cl = 17\n    elif n.startswith(('mola', 'sughero', 'setola', 'scatola', 'cera')): cl = 19")
+_f = _f.replace("    d = max(o.dimensions)\n", "    d = max(o.dimensions)\n    if n.startswith(('testo', 'carta', 'giallo', 'lettera', 'led', 'manif', 'ott', 'schermo', 'fondoN')) or o.name.startswith('s') and d < 1: return .4\n    if n == 'gres': return .085\n    if n in ('rovere', 'blu', 'fondoN') and sorted(o.dimensions)[1] > .25: return .06\n    if n in ('muro', 'soffitto') and d > 1.5: return .15\n    if n in ('rovere', 'rovereS', 'ferroN', 'blu', 'gomma', 'fondoC', 'forato'): return .2 if d > .6 else .4\n    if n.startswith(('piuma', 'scatola', 'guanto', 'manico', 'cera', 'mola', 'setola', 'sughero', 'neveF', 'soletta', 'schermo', 'tasto', 'tuboB', 'plexi')): return .26\n    if n.startswith(('vernice', 'lamiera')): return .05 if d > .25 else .1\n    return .16\n")
 _f = _f.replace("f'stubn-{QUALE}.bin'", "'negozio.bin'").replace("n == 'pav'", "n == 'gres'")
 _f = _f.replace('S.cycles.samples = 48', 'S.cycles.samples = 20').replace('= 1200, 800', '= 960, 640')
 exec(compile(_f, 'finale', 'exec'), globals())
