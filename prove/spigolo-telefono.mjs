@@ -20,6 +20,8 @@ const MISURA = () => {
   if (minimo < 14) guai.push(`scritta di ${minimo.toFixed(1)} pixel`)
   if (main.scrollWidth > main.clientWidth + 1) guai.push(`si scorre di lato: ${main.scrollWidth} in ${main.clientWidth}`)
   const T = V.querySelector('.tasca').getBoundingClientRect(), C = V.querySelector('.cresta'), B = [...V.querySelectorAll('header > *')]; for (const e of B) if (vede(e)) { const r = e.getBoundingClientRect(); if (Math.min(r.right, T.right) - Math.max(r.left, T.left) > 1 && Math.min(r.bottom, T.bottom) - Math.max(r.top, T.top) > 1) guai.push(`${e.className} sotto «In tasca»`) }
+  { const h = V.querySelector('.tasca').getBoundingClientRect().height; if (h > 90) guai.push(`«In tasca» alto ${Math.round(h)} pixel`) }
+  { const s = getComputedStyle(V, '::before'); if (!['none', 'normal'].includes(s.content) && +s.opacity > .05) guai.push('il lampo bianco copre il vetro') }
   if (M.height < 90) guai.push(`schermata schiacciata: ${Math.round(M.height)} pixel`)
   if (V.dataset.app === 'mappa') { const m = V.querySelector('.grande-m').getBoundingClientRect(), p = V.querySelector('.posti').getBoundingClientRect(); if (m.height < 100 || m.width < 140) guai.push(`mappa piccola ${Math.round(m.width)}×${Math.round(m.height)}`); if (p.height < 60) guai.push(`posti schiacciati ${Math.round(p.height)}`) }
   return { guai: [...new Set(guai)], minimo, app: V.dataset.app }
@@ -38,6 +40,7 @@ async function gruppo(viste) {
     await ev(() => { const S = __s.S; S.passi = null; S.R.extra.gare.tregua = 900; const g = S.R.extra.gare.lista[0], P = S.R.extra.gare.posto(g, 60); S.giro.vai(P.x, P.z, Math.atan2(P.tx, -P.tz)); S.d.v = 6; corri(2) })
     for (const v of viste) {
       ora = v; guai = []; const V = VISTE[v]; await p.setViewport({ width: V.w, height: V.h, hasTouch: dita, isMobile: dita }); await dorme(700)
+      await ev(() => { const S = __s.S, g = S.R.extra.gare.lista[0], P = S.R.extra.gare.posto(g, 60); S.d.caduta = null; S.giro.vai(P.x, P.z, Math.atan2(P.tx, -P.tz)); S.d.v = 6; corri(2) }) // ogni formato parte dallo stesso punto: chi è già all'impianto scelto non può vederlo arrivare
       if (V.modo === 'corpo') await ev(() => { document.body.classList.remove('leva'); document.body.dataset.leva = 'tocco' })
       if (FASE === 'prima') { await ev(() => document.getElementById('minimappa').onclick()); await dorme(500); await scatta('cartina'); await ev(() => document.getElementById('chiudiCartina').click()); await dorme(200); await ev(() => __s.pausa('')); await dorme(400); await scatta('pausa'); await ev(() => document.getElementById('riprendi').onclick()); console.log(`ok  ${v}`); esiti[v] = guai; continue }
       const T = 'window.__s.telefono', tocca = async (sel) => { const e = await p.$(sel); if (!e) { no(`manca ${sel}`); return false } await e.evaluate((x) => x.scrollIntoView({ block: 'nearest' })); if (dita) await e.tap(); else await e.click(); await dorme(140); return true }

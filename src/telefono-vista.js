@@ -32,7 +32,7 @@ export class Schermo {
     dove.innerHTML = `<div class="apparecchio" role="dialog" aria-label="Il telefono"><i class="fianco"></i><div class="vetro"><header><b class="ora"></b><span class="campo" role="img"><i></i><i></i><i></i><i></i></span><span class="batt" role="img"><i></i></span><b class="quanta"></b></header><div class="cresta"><button type="button" data-fa="indietro" aria-label="Indietro">${ico('indietro')}</button><h2></h2></div><main></main><button type="button" class="tasca" data-fa="tasca">${ico('via')}In tasca</button></div></div>`
     this.v = dove.querySelector('.vetro'); this.m = dove.querySelector('main'); this.a = dove.firstElementChild
     dove.addEventListener('click', (e) => { const b = e.target.closest('[data-fa]'); if (b) this.fai(b.dataset.fa, b.dataset.q, b); else if (e.target === dove) this.fai('tasca') })
-    addEventListener('resize', () => { if (this.fuori) this.mappa() })
+    addEventListener('resize', () => { if (!this.fuori) return; const c = this.m.querySelector('.mirino'); if (c && c.height > c.width !== this.dritta) this.disegna(); else this.mappa() })
   }
   get qui() { return this.pila.at(-1) }
 
@@ -60,7 +60,7 @@ export class Schermo {
     const titolo = { casa: '', chi: chiScrive(q)?.nome, amico: chiScrive(q)?.nome, album: 'Album', scatto: 'La foto', dagli: 'Quale mandi?' }[app] ?? TITOLI[app]; this.el.querySelector('h2').textContent = titolo
     this.m.className = app; this.m.innerHTML = app === 'mappa' ? '' : this[app](q) ?? ''; this.m.scrollTop = app === 'chi' ? 1e6 : 0
     if (app === 'casa' || app === 'mappa') this.mappa(); if (app === 'foto') this.mirino(); if (['album', 'scatto', 'dagli'].includes(app)) this.sviluppa(app, q)
-    if (tasti && document.body.dataset.leva !== 'tocco') (da && this.m.querySelector(`[data-q="${CSS.escape(da.split(':').pop())}"]`) || this.m.querySelector('button:not(:disabled)'))?.focus({ focusVisible: true })
+    if (tasti && document.body.dataset.leva !== 'tocco') (da && this.m.querySelector(`[data-q="${CSS.escape(da.split(':').pop())}"]`) || this.m.querySelector('.scatto') || this.m.querySelector('button:not(:disabled)'))?.focus({ focusVisible: true })
   }
   casa() {
     const T = this.T, sf = this.gioco.sfida(), P = T.previsto
@@ -104,9 +104,11 @@ export class Schermo {
     const x = this.gioco.storia(), c = this.T.contatti(x, this.gioco.missioni, x.cerca).find((q) => q.chi.id === id); if (!c) return ''
     return `<section class="scheda-amico b${Math.sign(c.b)}">${ritratto(c.chi)}<b>${c.umore}</b><p>${pulito(c.ricordo)}</p></section><div class="rispondi">${c.cerca ? `<button type="button" class="forte" data-fa="mostra" data-q="${pulito(c.cerca.id)}">${fig('mappa')}${pulito(c.cerca.titolo)}</button>` : ''}${this.T.chiacchiere().some((q) => q.chi.id === id) ? `<button type="button" data-fa="vai" data-q="chi:${id}">${fig('parla')}Messaggi</button>` : ''}</div>`
   }
+  /** Col telefono in piedi la foto è in piedi, come con un telefono vero. */
+  get dritta() { return innerHeight > innerWidth }
   foto() {
     if (this.T.risparmio) return `<p class="vuoto">Batteria troppo scarica per le foto. Al chiuso, in un rifugio, si ricarica.</p><div class="rispondi"><button type="button" data-fa="vai" data-q="album">Album</button></div>`
-    return `<canvas class="mirino" width="960" height="720"></canvas><div class="scatti"><button type="button" data-fa="gira" data-q="-1" aria-label="Gira a sinistra">${ico('indietro')}</button><button type="button" data-fa="lente">${ico('persona')}${this.lente === 'selfie' ? 'Davanti' : 'Selfie'}</button><button type="button" class="scatto" data-fa="scatta" aria-label="Scatta"></button><button type="button" data-fa="vai" data-q="album">${fig('foto')}Album</button><button type="button" data-fa="gira" data-q="1" aria-label="Gira a destra">${ico('via')}</button></div>`
+    return `<canvas class="mirino" ${this.dritta ? 'width="720" height="960"' : 'width="960" height="720"'}></canvas><div class="scatti"><button type="button" data-fa="gira" data-q="-1" aria-label="Gira a sinistra">${ico('indietro')}</button><button type="button" data-fa="lente">${ico('persona')}${this.lente === 'selfie' ? 'Davanti' : 'Selfie'}</button><button type="button" class="scatto" data-fa="scatta" aria-label="Scatta"></button><button type="button" data-fa="vai" data-q="album">${fig('foto')}Album</button><button type="button" data-fa="gira" data-q="1" aria-label="Gira a destra">${ico('indietro')}</button></div>`
   }
   album() { return '<div class="stampe"></div>' }
   dagli() { return '<div class="stampe"></div>' }
@@ -124,7 +126,7 @@ export class Schermo {
     const t = this.m.querySelector('.grande-m canvas'); if (!t) return; const f = this.gioco.grande(t), q = (this.posti?.[this.fila] ?? []).find((p) => p.id === this.scelto), c = t.getContext('2d'), k = Math.min(devicePixelRatio, 2)
     if (!q?.p || !f) return; const [x, y] = f(q.p); c.lineWidth = 9 * k; c.strokeStyle = '#0f151f'; c.beginPath(); c.arc(x, y, 21 * k, 0, 7); c.stroke(); c.lineWidth = 5 * k; c.strokeStyle = '#ffc531'; c.stroke()
   }
-  mirino() { if (this.T.risparmio) return; const c = this.m.querySelector('canvas'); requestAnimationFrame(() => { if (!c.isConnected) return; try { const f = this.scattata = this.gioco.inquadra(inquadra, { lente: this.lente, gira: this.gira }); c.getContext('2d').drawImage(f, 0, 0) } catch (e) { console.error('foto', e); this.scattata = null } }) }
+  mirino() { if (this.T.risparmio) return; const c = this.m.querySelector('canvas'); requestAnimationFrame(() => { if (!c.isConnected) return; try { const f = this.scattata = this.gioco.inquadra(inquadra, { lente: this.lente, gira: this.gira, largo: c.width, alto: c.height }); c.getContext('2d').drawImage(f, 0, 0) } catch (e) { console.error('foto', e); this.scattata = null } }) }
   async sviluppa(app, q) {
     const qui = this.qui, L = await foto(); if (!this.fuori || this.qui !== qui) return; const url = (f) => { const u = URL.createObjectURL(f.blob); (this.urli ??= []).push(u); return u }
     if (app === 'scatto') { const f = L.find((x) => x.id === q); if (f) this.m.querySelector('figure').innerHTML = `<img src="${url(f)}" alt="Foto: ${pulito(f.dove)}"><figcaption>${pulito(f.dove)} · ${orario(f.h ?? 10)}</figcaption>`; return }

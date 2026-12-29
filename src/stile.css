@@ -216,6 +216,8 @@ body:has(#compito.su) :is(#avviso:not(.caduta), .pillole, #trickCarta) { opacity
 .gesto svg { animation: saluta 1s ease-in-out infinite alternate } @keyframes saluta { from { transform: translateY(5px) scale(.94) } to { transform: translateY(-4px) } }
 #pausa h2 { font-size: clamp(58px, 16vmin, 116px); line-height: .9; text-transform: uppercase; color: var(--notte) } #pausa p { font: 700 clamp(26px, 6.4vmin, 40px)/1.1 var(--t); color: var(--tenue); text-wrap: balance }
 #pausa .grande { min-height: 86px; font-size: 40px; background: linear-gradient(180deg, #35d17c, #128746); box-shadow: 0 7px 0 #085a2e, inset 0 3px 0 rgba(255, 255, 255, .35) } #pausa .grande .ico { width: .7em; height: .7em }
+#pausa :is(#opzMio, #scuola) { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; font-size: 24px; color: var(--tenue) } #pausa :is(#opzMio, #scuola)[hidden] { display: none } #pausa :is(#opzMio, #scuola) .ico { width: 24px; height: 24px; color: var(--notte) }
+@media (orientation: landscape) and (max-height: 520px) { body #pausa .scheda > #opzMio { grid-column: -2 / -1 } body #pausa .scheda > #scuola { grid-column: -3 / -2 } }
 #finisci, #ricomincia { font-size: 26px; color: var(--tenue); width: 100% } #ricomincia { color: var(--rossa); background: #fff; box-shadow: 0 4px 0 #bfc7d4; border-radius: 20px } [hidden] { display: none !important }
 @media (orientation: landscape) and (max-height: 520px) {
   .scheda { display: grid; grid-template-columns: auto 1fr; width: min(720px, 100%); column-gap: 26px; padding: 20px 28px } .gesto { grid-row: 1 / 5; width: 180px; height: 180px } .scheda > :not(.gesto) { grid-column: 2; justify-self: stretch } #finisci { min-height: 44px }
