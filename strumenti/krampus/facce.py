@@ -70,6 +70,6 @@ FACCE=dict(
   burga=dict(fa=faccia,seme=71,ringhio=.55,ira=-1.3,arco=.95,rughe=1.0,cranio=(.86,.94,1.06,1.17),naso=.42,gote=1.02,mento=.72,bocca=1.45,apre=.5,storta=.40,fase=.2,corno=(6.8,10.8,3.6),orecchio=(17.4,-3.4,-1.5),bozzi=[],
     solchi=[([(1.4,11.2),(4.2,10.4),(7.4,11.6)],.32,.42),([(3.2,-5.2),(5.6,-6.2),(7.6,-8.6)],.3,.42)],
     sopra=[(.75,2.1,.92),(2.35,2.2,.95),(3.95,2.1,.9),(5.35,1.8,.78),(6.4,1.4,.6)],sotto=[(.72,1.6,.82),(2.2,1.7,.86),(3.7,1.7,.82),(5.0,1.5,.7)],legno=((.58,.38,.22),(.38,.22,.115)),patina=(.050,.024,.014),velo=(.115,.060,.022),labbra=(.27,.028,.024)),
-  # Luis e' il vecchio: viso stretto, palpebre che cadono, naso a patata, quasi senza denti, legno grigio di stalla
-  luis=dict(fa=faccia,seme=83,ringhio=-.1,ira=-1.45,arco=1.25,rughe=1.6,cranio=(1.10,1.12,.88,.84),naso=1.25,gote=.84,mento=.95,mentoz=.8,bocca=-1.05,storta=.85,fase=2.9,corno=(5.8,12.0,2.4),orecchio=(18.4,-1.0,-2.0),manca=(.6,-1.9,1.9,-3.1,-4.4,4.4,1.6,-1.6,-2.6),bozzi=[(-1.2,-6.6,18.4,.8,1),(.9,-5.6,18.2,.7,1),(6.0,-6.8,12.4,.45,1)],
+  # Vigil e' il vecchio: viso stretto, palpebre che cadono, naso a patata, quasi senza denti, legno grigio di stalla
+  vigil=dict(fa=faccia,seme=83,ringhio=-.1,ira=-1.45,arco=1.25,rughe=1.6,cranio=(1.10,1.12,.88,.84),naso=1.25,gote=.84,mento=.95,mentoz=.8,bocca=-1.05,storta=.85,fase=2.9,corno=(5.8,12.0,2.4),orecchio=(18.4,-1.0,-2.0),manca=(.6,-1.9,1.9,-3.1,-4.4,4.4,1.6,-1.6,-2.6),bozzi=[(-1.2,-6.6,18.4,.8,1),(.9,-5.6,18.2,.7,1),(6.0,-6.8,12.4,.45,1)],
     solchi=[([(6.4,-7.6),(8.0,-12.0)],.34,.5),([(5.0,-8.6),(6.4,-12.0)],.30,.45),([(0,11.8),(3.4,11.2),(6.4,12.0)],.32,.45),([(7.7,-3.4),(9.4,-5.4)],.26,.4)],legno=((.44,.385,.31),(.26,.215,.165)),patina=(.040,.032,.026),velo=None,labbra=(.13,.05,.042)))
