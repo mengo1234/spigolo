@@ -192,8 +192,8 @@ export class BoccaParla {
   metti(viso, umore, attiva) {
     const C = this.F, X = this.volto?.x, apri = Math.min(1, C.mascella * (1.12 - 0.34 * Math.min(1, C.mascella))) /* le vocali brevi aprono quanto basta per vederle, quelle larghe come prima */, chiuse = limita(C.chiuse, 0, 1), morde = limita(C.morso, 0, 1) * (1 - chiuse), aperte = 1 - Math.max(chiuse, morde), v = viso, sorriso = Math.min(1, v?.[MOSSE.sorriso] ?? 0)
     const pesi = this.pesi ??= new Float32Array(8); this.attiva = attiva; pesi[0] = apri * Math.max(chiuse, 0.86 * morde); pesi[1] = Math.max(chiuse * (1 + 1.3 * this.riposa), this.riposa * liscio(0.05, 0, apri + 0.4 * C.scopre + morde + sorriso * 0.2 + (v?.[MOSSE.apri] ?? 0))); pesi[2] = morde; pesi[3] = C.largo * (1 - 0.75 * sorriso); pesi[4] = (C.scopre - 0.35 * C.tondo) * aperte
-    pesi[5] = X ? X.mezzo * (1 - 0.6 * C.tondo * attiva) * (1 - 0.3 * chiuse * attiva) : 0; pesi[6] = X?.socchiude ?? 0; pesi[7] = X?.interne ?? 0
-    this.uFuori.value = limita(apri * aperte * 4 + pesi[4] * 0.35 + 0.5 * morde + sorriso * 0.5 + (v ? 3 * v[MOSSE.apri] : 0), 0, 1)
+    pesi[5] = X ? Math.max(X.mezzo, 0.45 * sorriso) /* nessuno sorride pari */ * (1 - 0.6 * C.tondo * attiva) * (1 - 0.3 * chiuse * attiva) : 0; pesi[6] = X?.socchiude ?? 0; pesi[7] = X?.interne ?? 0
+    this.uFuori.value = limita(apri * aperte * 4 + pesi[4] * 0.35 + 0.5 * morde + sorriso * 1.3 + (v ? 3 * v[MOSSE.apri] : 0), 0, 1)
     if (v && attiva) {
       // Chi parla ha la bocca della voce; quello che il viso voleva (sorriso, broncio) resta sotto, più piano sulle labbra chiuse.
       v[MOSSE.apri] = v[MOSSE.apri] * (1 - attiva) + apri * attiva; v[MOSSE.stretta] = v[MOSSE.stretta] * (1 - attiva) + 0.92 * C.tondo * attiva; v[MOSSE.sorriso] *= 1 - 0.55 * C.tondo * attiva - 0.3 * chiuse * attiva

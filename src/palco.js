@@ -9,7 +9,7 @@ import { BombaParla } from './bocca-parla.js'
 import { umoreDi } from './volto-vivo.js'
 import { labbra } from './labbra-voce.js'
 import { dentro } from './sopravvivi.js'
-import { alito } from './alito.js'
+import { Alito } from './alito.js'
 import { Tuo } from './gesti-vivi.js'
 import { Scenografia } from './scenografia.js'
 import { vie } from './vie.js'
@@ -75,7 +75,7 @@ export class Palco {
     this.compagnia.voceTua = mia; this.compagnia.gelo = gelo; this.ascolto = C?.detto ? { detto: C.detto, voce: labbra(C.detto), umore: C.umore, x: C.x, z: C.z } : null
     this.scenografia.passo(dt, { cose: this.tutte(H), aria: H.aria, storia: H.storia, dialogo: H.dialogo, attivo: H.attivo && !su }, camera, d); this.compagnia.passo(dt, L, H.dialogo && this.regia.fov ? this.regia.vista : camera /* mentre si parla conta la camera della scena: quella di gioco sta dietro di te, e chi parla restava in versione semplice */, tu, H.dialogo ? 4 : 3); this.inMano(d)
     pulsanteInvito(this, camera, A); this.bomba.passo(dt, mia, mia?.umore, { scena: !!D, riga: this.ascolto, freddo: gelo, fatica: dentro()?.fiato.stanco ?? 0 })
-    const F = this.scenografia.fumo; for (const a of this.compagnia.attori.values()) if (a.volto && a.s.gruppo.visible && a.s.gruppo.position.distanceToSquared(camera.position) < 120) alito(F, dt, a.s.testa, a.volto.out, a.volto.gelo); if (D) alito(F, dt, this.scena.tu.testa, this.bomba.volto.out, gelo)
+    const F = this.alito ??= new Alito(this.mondo.scena); for (const a of this.compagnia.attori.values()) if (a.volto && a.s.gruppo.visible && a.s.gruppo.position.distanceToSquared(camera.position) < 120) F.da(a.s.testa, a.volto.out, a.volto.gelo, dt); if (D) F.da(this.scena.tu.testa, this.bomba.volto.out, gelo, dt); F.passo(dt)
     if (H.dialogo) { this.regia.inquadra(camera, H.dialogo, this.compagnia, this.mondo, tu, dt); this.primaD = true; this.scena.tu.gruppo.visible = true } else if (this.primaD) { this.primaD = false; this.regia.inquadra(camera, null); this.scena.dimensiona() }
   }
   /** Chi gioca, mentre parla, si tira su e abbassa le braccia: così non copre chi ha davanti. */
