@@ -48,12 +48,13 @@ export class Pennuto {
       this.osso(o, 0, d * (this.indietro * 0.35 + 0.22 * risale - 0.10 * Math.max(0, spinta) + piega * 0.98), 0.16 * spinta - 0.28 * freno, d * radice, estesa)
       this.osso(o + 1, o, d * (-this.indietro * 0.75 - 0.45 * risale - piega * 1.82), 0, d * (-this.diedro * 0.5 + amp * 0.42 * Math.sin(this.w - 0.5) - 0.32 * risale), 1)
       this.osso(o + 2, o + 1, d * (this.indietro * 0.95 + 0.62 * risale + piega * 1.96), -0.14 * spinta, d * (this.diedro * 0.5 + amp * 0.5 * Math.sin(this.w - 1.05) - 0.20 * risale + 0.04), 1)
+      this.osso(l ? K.orecchioD : K.orecchioS, o + 2, d * (0.24 * risale - 0.14 * Math.max(0, spinta)), 0.10 * spinta, d * (0.13 * aperte + 0.62 * Math.max(0, spinta) - 0.42 * risale), 1) // le punte delle remiganti: si aprono e si piegano in su quando l'ala spinge, cadono quando risale
       this.osso(l ? K.metaAD : K.metaAS, 0, d * piega * (1 - raccolta) * 0.25, 0, 0, raccolta)
       // la zampa: due ossa che arrivano dove poggia il piede; in volo si raccolgono sotto la coda
       const anca = l ? K.femoreD : K.femoreS, fa = (this.passi + l * 0.5) % 1, terra = fa < 0.62, q = terra ? fa / 0.62 : (fa - 0.62) / 0.38, avanti = this.falcata / k * (terra ? 0.5 - q : q * q * (3 - 2 * q) - 0.5), sale = terra ? 0 : Math.sin(q * Math.PI) * Math.min(0.34 * -g0.y, Math.abs(this.falcata) / k * 0.5)
       const ty = g0.y + sale + (cala + this.quote[l]) / k, tz = g0.z + avanti, D = limita(Math.hypot(ty, tz), Math.abs(g0.l1 - g0.l2) * 1.05, (g0.l1 + g0.l2) * 0.9995), at = Math.atan2(tz, ty), a1 = at + Math.acos(limita((g0.l1 * g0.l1 + D * D - g0.l2 * g0.l2) / (2 * g0.l1 * D), -1, 1)), hy = Math.cos(at) * D - Math.cos(a1) * g0.l1, hz = Math.sin(at) * D - Math.sin(a1) * g0.l1, a2 = Math.atan2(hz, hy)
       const giro = (a) => a > Math.PI ? a - TAU : a < -Math.PI ? a + TAU : a, x1 = giro(a1 - g0.a1), x2 = giro(a2 - g0.a2) - x1, v = 1 - z
-      this.osso(anca, 0, 0, (x1 - china) * z + 1.25 * v, 0, 1); this.osso(anca + 1, anca, 0, x2 * z + 0.55 * v, 0, 1); this.osso(anca + 3, anca + 1, 0, (-x1 - x2 - (terra ? 0 : 0.55 * Math.sin(q * Math.PI))) * z - 1.0 * v, 0, 1)
+      this.osso(anca, 0, 0, (x1 - china) * z + 1.42 * v, 0, 1); this.osso(anca + 1, anca, 0, x2 * z + 0.32 * v, 0, 1); this.osso(anca + 3, anca + 1, 0, (-x1 - x2 - (terra ? 0 : 0.55 * Math.sin(q * Math.PI))) * z + 0.85 * v, 0, 1)
       const stringe = limita(this.presa * z + 0.75 * v, 0, 1.2); this.osso(anca + 2, anca + 3, 0, 1.15 * stringe, 0, 1); this.osso(l ? K.piedeAD : K.piedeAS, anca + 3, 0, -1.15 * stringe, 0, 1)
     }
     if (this.parete > 0.001) this.appendi()
