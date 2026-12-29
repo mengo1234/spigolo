@@ -20,7 +20,8 @@ function mondo({ k = 0, dove = new THREE.Matrix4().makeRotationY(0.4).setPositio
 }
 /** Si va accanto alla portiera e si preme; poi la camminata finisce subito. */
 function ruba(W, dt, lato = 1) {
-  const m = W.c.posa.m, M = misure(W.c.posa.modello, W.c.posa.modello.dentro), p = new THREE.Vector3(lato * (M.X + 0.9), 0, M.z0).applyMatrix4(m); W.d.x = p.x; W.d.z = p.z; for (let i = 0; i < 10 / dt && !W.G.puo; i++) { W.passo(dt); if (i > 200 && !W.auto.cand) break }
+  const m = W.c.posa.m, M = misure(W.c.posa.modello, W.c.posa.modello.dentro), p = new THREE.Vector3(lato * (M.X + 0.9), 0, M.z0).applyMatrix4(m); W.d.x = p.x; W.d.z = p.z; for (let i = 0; (i < 10 / dt || (W.auto.cand?.lavoro && i < 40000)) && !W.G.puo; i++) { // l'auto si monta a tempo vero: col PC carico servono più passi
+    W.passo(dt); if (i > 200 && !W.auto.cand) break }
   if (!W.G.puo?.auto) return false; W.G.usa(); const P = W.M.pedone.porta; if (!P) return false; W.d.x = P.x; W.d.z = P.z; W.d.rotta = P.rotta; P.fine(); W.M.pedone.porta = null; return W.G.fase === 'furto'
 }
 const semeDi = (come, k, s = 0.6) => { const c = cose(s * 977 + k, modelli[k].dentro, { ferma: false, accanto: false }); if (c & SEGGIOLINO) return null; for (let n = 5000; n < 9000; n++) { const B = aBordo({ seme: n, chi: [0, -1], cose: c, s, dietro: true, ladro: false }); if (B.guida.come === come) return n } return null }
