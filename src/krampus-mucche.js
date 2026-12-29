@@ -6,7 +6,7 @@ import { vivo } from './vivo.js'
 import { cadi } from './caduta.js'
 import { POSTI } from './krampus-posti.js'
 import { SPECIE } from './animali-specie.js'
-import { scaricaAnimale } from './animali-disegno.js'
+import { QUANTI, scaricaAnimale } from './animali-disegno.js'
 import { GRANELLO, NUVOLA } from './spruzzi.js'
 import { giro, limita, liscio } from './animali-corpo.js'
 import { IMPRONTA } from './animali-tracce.js'
@@ -18,7 +18,8 @@ export const STALLE = [-0.75, 0.75, 2.25, 3.75], STALLO = -2.15, FIENO = 0.44
 const BORDO = 1.22, FONDO = -2.25, CORTILE = -0.25, META = 0.72, GROSSA = 0.40 // quanto sta il centro dalla staccionata; il punto più vicino alla mangiatoia; da dove si può girare; i due cerchi di ogni mucca
 export const GRADI = { attenta: 0.25, infuriata: 0.70, passa: 0.42, calma: 0.15 }
 /** Le quattro mucche: tinta del pelo (la sua texture), quanto è grande, chiaro o scuro; una ha il corno destro cresciuto storto. La targhetta è la i-esima del modello. */
-const MANDRIA = [{ manto: 'mucca', k: 1.06, tinta: 0.03 }, { manto: 'mucca-bruna', k: 0.97, tinta: 0 }, { manto: 'mucca-pezzata', k: 1, tinta: 0.04 }, { manto: 'mucca', k: 0.94, tinta: -0.16, storto: true }], nomeDi = (i) => (i ? `mucca${i}` : 'mucca')
+export const MANDRIA = [{ manto: 'mucca', k: 1.06, tinta: 0.03 }, { manto: 'mucca-bruna', k: 0.97, tinta: 0 }, { manto: 'mucca-pezzata', k: 1, tinta: 0.04 }, { manto: 'mucca', k: 0.94, tinta: -0.16, storto: true }]
+export const nomeDi = (i) => (i ? `mucca${i}` : 'mucca')
 const fuoriX = (a, b) => R.x + a * CS + b * SN, fuoriZ = (a, b) => R.z - a * SN + b * CS
 const dentroX = (x, z) => (x - R.x) * CS - (z - R.z) * SN, dentroZ = (x, z) => (x - R.x) * SN + (z - R.z) * CS
 const tra = (a, b) => a + (b - a) * Math.random()
@@ -26,7 +27,7 @@ const tra = (a, b) => a + (b - a) * Math.random()
 const volta = (b, a, r) => { b.verso = b.rotta + limita(giro(a - b.rotta), -r / 5, r / 5) }
 
 /** La i-esima mucca dallo stesso modello: tiene solo la sua targhetta (il verso delle quattro sta a croce) e, se ce l'ha, il corno storto. */
-function sua(F, i, mappa) {
+export function sua(F, i, mappa) {
   const A = { ...F.attributi }, { position: p, pelo: m, verso: d } = A, targa = (j) => m.getY(j) * 12.75 > 11.5 && Math.round(Math.atan2(d.getY(j), d.getX(j)) / (PI / 2)) !== (i === 3 ? -1 : i) // materia 12
   const I = F.indici[0].array, tieni = []; for (let k = 0; k < I.length; k += 3) if (!targa(I[k])) tieni.push(I[k], I[k + 1], I[k + 2])
   if (MANDRIA[i].storto && F.corno) {
@@ -36,11 +37,16 @@ function sua(F, i, mappa) {
   }
   return { ...F, nome: nomeDi(i), mappa, attributi: A, indici: [new THREE.BufferAttribute(new Uint16Array(tieni), 1), ...F.indici.slice(1)] }
 }
-/** Il modello una volta sola, poi quattro mucche diverse, una per volta: preparare i ciuffi di pelo costa qualche millisecondo. */
+/** Il modello una volta sola, poi quattro mucche diverse, una per volta. I ciuffi di pelo, la parte che costa, si seminano solo per la prima: le altre usano gli stessi. */
 export async function mandria(disegno, base = `${import.meta.env.BASE_URL}animali/`) {
   const mappe = {}, tinte = [...new Set(MANDRIA.map((q) => q.manto))].slice(1), carica = new THREE.TextureLoader()
   const [F] = await Promise.all([scaricaAnimale('mucca', base), ...tinte.map(async (n) => { const t = mappe[n] = await carica.loadAsync(`${base}${n}.webp`); t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; t.anisotropy = 4 })]); mappe.mucca = F.mappa
-  for (let i = 3; i >= 0; i--) { disegno.aggiungi(sua(F, i, mappe[MANDRIA[i].manto]), SPECIE.mucca); if (i) await new Promise((f) => setTimeout(f, 30)) } // `mucca` per ultima: da lì in poi possono nascere
+  let primi = null; const quanti = QUANTI.ciuffi
+  for (let i = 3; i >= 0; i--) {
+    let X; try { if (primi) QUANTI.ciuffi = 0; X = disegno.aggiungi(sua(F, i, mappe[MANDRIA[i].manto]), SPECIE.mucca) } finally { QUANTI.ciuffi = quanti }
+    if (!primi) primi = X.ciuffi?.g ?? null; else if (X.ciuffi) { for (const n of ['position', 'normal', 'verso', 'pelo', 'uv', 'osso', 'peso', 'nastro']) X.ciuffi.g.setAttribute(n, primi.getAttribute(n)); X.ciuffi.g.setIndex(primi.index) }
+    if (i) await new Promise((f) => setTimeout(f, 30)) // `mucca` per ultima: da lì in poi possono nascere
+  }
 }
 
 /** Quello che una mucca ha in testa. */
@@ -144,8 +150,8 @@ export class Mucche {
       case 'va': this.va(q, b, dt); giu = 0.12; if (q.grado === 1 && q.t > 1.5 && !q.dritta) q.passaA('guarda'); break
       case 'guarda': giu = -0.26; if (b.D > 3 && Math.abs(giro(Math.atan2(m.x - b.x, m.z - b.z) - b.rotta)) > 1.5 && dentroZ(b.x, b.z) > CORTILE - 0.6) { volta(b, Math.atan2(m.x - b.x, m.z - b.z), 0.5); b.vuole = 0.04 } break
       case 'sbuffa': giu = 0.42 + 0.05 * Math.sin(q.t * 6); rabbia = 0.9; this.sbuffa(q, b, dt); break
-      case 'carica': giu = b.D < 5 ? 0.50 : 0.42; rabbia = 1; this.carica(q, b, dt); break
-      case 'incorna': giu = q.t < 0.16 ? 0.56 : -0.34; rabbia = 1; b.vuole = q.t < 0.3 ? 1.6 : 0; C.bruca += (giu - C.bruca) * Math.min(1, dt * 9); if (q.t > 0.9) { q.umore = Math.max(q.umore - 0.22 * (q.colpita ? 0.5 : 1), 0); q.passaA('sbuffa', tra(2.6, 4)) } break // la testa su di scatto: è quella che ti alza
+      case 'carica': giu = b.D < 5 ? 0.68 : 0.58; rabbia = 1; this.carica(q, b, dt); break
+      case 'incorna': giu = q.t < 0.16 ? 0.72 : -0.34; rabbia = 1; b.vuole = q.t < 0.3 ? 1.6 : 0; C.bruca += (giu - C.bruca) * Math.min(1, dt * 9); if (q.t > 0.9) { q.umore = Math.max(q.umore - 0.22 * (q.colpita ? 0.5 : 1), 0); q.passaA('sbuffa', tra(2.6, 4)) } break // la testa su di scatto: è quella che ti alza
       case 'frena': giu = 0.2; if (b.v < 0.25) { if (q.grado === 2) this.versoLoro(q); else if (q.fuori) q.passaA('torna', 40); else q.passaA('guarda') } break
       case 'esce': giu = 0.35; this.varco(q, b, 1); break
       case 'torna': giu = 0.1; this.varco(q, b, -1); break
