@@ -80,7 +80,7 @@ function pezziCorpo(g, spec, P) {
     // ossa: si sommano i pesi che finiscono sullo stesso osso corto, e si tengono i tre più grandi
     const pesi = {}; let conDita = 0; for (let k = 0; k < 4; k++) { const u = A.pesi4.array[c + k]; if (!u) continue; const os = A.ossa4.array[c + k]; pesi[verso[os]] = (pesi[verso[os]] ?? 0) + u; if (dito(os)) conDita += u }
     if (conDita) { somma.set(0, 0, 0); versoN.set(0, 0, 0); let t = 0; for (let k = 0; k < 4; k++) { const u = A.pesi4.array[c + k], os = A.ossa4.array[c + k]; if (!u || os >= K.NOSSA) continue; t += u; q.fromArray(R, os * 4); d.set(x - r[os * 3], y - r[os * 3 + 1], w - r[os * 3 + 2]).applyQuaternion(q); d.x += W[os * 3]; d.y += W[os * 3 + 1]; d.z += W[os * 3 + 2]; somma.addScaledVector(d, u); versoN.addScaledVector(d.copy(N3).applyQuaternion(q), u) } if (t) { V3.copy(somma).multiplyScalar(1 / t); N3.copy(versoN).normalize() } }
-    if (posto >= S.cappuccio && posto < S.cappuccio + 5) V3.addScaledVector(N3, .004) // posato sulla schiena: ridotto ci affonderebbe
+    if (dis === K.DISEGNO.ciocche) V3.addScaledVector(N3, .006); else if (posto >= S.cappuccio && posto < S.cappuccio + 5) V3.addScaledVector(N3, .004) // posato sulla schiena: ridotto ci affonderebbe
     V3.toArray(z.pos, i * 3); N3.toArray(z.nor, i * 3); z.uv[i * 2] = A.uvp.getX(i); z.uv[i * 2 + 1] = A.uvp.getY(i)
     const L = Object.entries(pesi).sort((a, b) => b[1] - a[1]).slice(0, 3); let t = 0; for (const [, u] of L) t += u; L.forEach(([o, u], k) => { z.oss[c + k] = +o; z.pes[c + k] = Math.round(u / t * 255) })
     // che cos'è: giacca e calzoni si tagliano nel disegno, sugli stessi confini di quelli veri; il resto porta il suo colore
@@ -139,8 +139,9 @@ ${LUCE_STOFFA}
 ${GIACCHE}
 `
 const COLORE = /* glsl */`
-  { float n = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))); if (vCop >= 0. ? n > vCop : n < -vCop) discard; }
-  int strato = int(vTipo / 16. + .01), tipo = int(mod(vTipo + .1, 16.)); vec3 col = pow(vTinta.rgb, vec3(2.2)), gNorm = vec3(.5, .5, 1.); gStoffa = 0.; gVello = 0.; gAlt = 0.; gOcc = 1.; gRuvido = .8; gLente = vec3(0.);
+  // sul bordo, con l'antialias, i valori interpolati escono dai limiti: senza la stretta qui sotto una potenza di un numero negativo lasciava puntini neri
+  { float n = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))); bool sue = vCop < -1.5; if (vCop >= 0. ? n > vCop : vTipo > 239. ? sue : n < -(sue ? vCop + 2. : vCop)) discard; } // casco, sci e zaino del corpo vero arrivano di colpo: i miei restano fino a quel momento
+  int strato = int(vTipo / 16. + .01), tipo = int(mod(vTipo + .1, 16.)); vec4 tin = clamp(vTinta, 0., 1.); vec3 col = pow(tin.rgb, vec3(2.2)), gNorm = vec3(.5, .5, 1.); gStoffa = 0.; gVello = 0.; gAlt = 0.; gOcc = 1.; gRuvido = .8; gLente = vec3(0.);
   float pmm = length(fwidth(vRest)) * 600.;
   if (tipo == 1) { vec4 a = suo(4), b = suo(5), c = suo(6); gRuvido = .8; col = a.rgb; giaccaNeve(col, a.rgb, b.rgb, c.rgb, int(floor(a.w + .5)), b.w > .5, false, max(pmm, 12.), 0., .5, .5, 0.); }
   else if (tipo == 2) { vec4 a = suo(7); float bo; int mo = int(floor(a.w + .5)); if (mo >= 0 && mo < 7) col = taglioCalzone(col, a.rgb, mo, max(.0004, pmm * .0006), bo); float pw = max(fwidth(vRest.y), .001); col = mix(col, vec3(.03, .034, .043), .8 * smoothstep(.262 + pw, .262 - pw, vRest.y)); gStoffa = 1.; gRuvido = .84; gVello = .25; }
@@ -152,7 +153,7 @@ const COLORE = /* glsl */`
   else if (tipo == 8) { gStoffa = 1.; gVello = .25; }
   if (gStoffa > 0. && strato < 6) { gNorm = texture(rilievo, vec3(vUvp, float(strato)), -.6).xyz; float o = clamp(1. - (1. - gNorm.z) * 1.35, 0., 1.); gOcc = tipo == 8 ? 1. : mix(1., o, .75); }
   if (gStoffa > 0.) col = telaVera(col);
-  gOcc *= vTinta.a; col *= mix(1., gOcc, .5); diffuseColor.rgb = col;
+  gOcc *= tin.a; col *= mix(1., gOcc, .5); diffuseColor.rgb = col;
 `
 const LUCE = /* glsl */`
   luceStoffa(reflectedLight, normal, vViewPosition, gStoffa, roughnessFactor, gVello); reflectedLight.indirectDiffuse *= gOcc; reflectedLight.indirectSpecular *= gOcc * gOcc;
@@ -166,7 +167,7 @@ function materiali(uniformi) {
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, uniformi, { rilievo: K.comune.rilievo, pelli: K.comune.pelli, seraLume: sera }); testa(s)
     s.vertexShader = s.vertexShader.replace('#include <beginnormal_vertex>', DOVE + ' vec3 objectNormal = nPosata; vTinta = tinta; vUvp = uvp; vRest = pR.xyz; vTipo = ossa4.w; vRiga = pesi4.w; vCop = mt(' + (MONDO + 3) + ').x;')
-      .replace('#include <begin_vertex>', `vec3 transformed = posato; if (abs(che - 7.) < .4) { float l = distance(cameraPosition, vec3(w0.w, w1.w, w2.w)); transformed += normalize(nPosata) * max(0., .55 * uPunto * l - .006); } // un bastone più stretto di un punto si spezzava in trattini`)
+      .replace('#include <begin_vertex>', `vec3 transformed = posato; if (abs(che - 7.) < .4) { float l = distance(cameraPosition, vec3(w0.w, w1.w, w2.w)); transformed += normalize(nPosata) * max(0., .42 * uPunto * l - .006); } // un bastone più stretto di un punto si spezzava in trattini`)
       .replace('#include <project_vertex>', `#include <project_vertex>
       if (abs(che - 2.) < .4) { float k = clamp(.05 - mvPosition.z * .001, .05, .11) * smoothstep(.56, .72, pR.y); vec4 q = projectionMatrix * (mvPosition - vec4(0., 0., k, 0.)); gl_Position.z = q.z / q.w * gl_Position.w; } // la coscia passa dietro l'orlo della giacca, come nel corpo vero`)
       .replace('#include <shadowmap_vertex>', THREE.ShaderChunk.shadowmap_vertex.replace(/shadowNormalBias/g, 'shadowNormalBias * 2.5'))
@@ -227,7 +228,7 @@ export class GenteMedia {
     for (let l = 0; l < 3; l++) { const da = k; parti.forEach((q, j) => { const I = q.livelli[l]; for (let i = 0; i < I.length && k + 3 <= indici; i += 3) { const a = basi[j] + I[i], b = basi[j] + I[i + 1], c = basi[j] + I[i + 2]; if (Math.max(a, b, c) >= vertici) continue; this.I.array[i0 + k++] = v0 + a; this.I.array[i0 + k++] = v0 + b; this.I.array[i0 + k++] = v0 + c } }); L.push([i0 + da, k - da]) }
     for (const q of Object.values(A)) { q.addUpdateRange(v0 * q.itemSize, vertici * q.itemSize); q.needsUpdate = true } this.I.addUpdateRange(i0, indici); this.I.needsUpdate = true; return Object.assign(L, { vertici: n })
   }
-  togli(n) { const o = this.di.get(n); if (!o) return; this.di.delete(n); n.media = null; this.libere.push(o.riga) }
+  togli(n) { const o = this.di.get(n); if (!o) return; this.di.delete(n); n.media = null; this.libere.push(o.riga); const lod = n.maglie?.[0]?.parent; if (lod && !(n.corpoVero?.copre >= 1)) lod.visible = true } // senza di me torna la figura leggera: se no, cambiando qualità, la gente spariva
 
   /** Quanto è lontano per l'occhio: metri veri, corretti da cannocchiale, mirino o cinepresa. Fuori dall'inquadratura conta di più. */
   apparente(n, dist) { const o = this.occhio; if (!o.c) return dist; const p = n.g.position, l = Math.hypot(p.x - o.x, p.y - o.y, p.z - o.z); return Math.max(.1, Math.min(dist, l) * 1272 / o.ppm) }
@@ -241,7 +242,7 @@ export class GenteMedia {
       if (!o) { if (n.stoffa && l < vicino && !n.ossuto) { vicino = l; attesa = n } continue }
       const strano = n.ossuto || n.azione && (n.azione.monco || n.azione.aperto || n.azione.perso), c = vero ? vero.copre ?? 1 : 0 // ferite e pezzi persi li sa mostrare solo il corpo vero, o la figura leggera
       if (strano) { o.cop = 0; if (!vero && !n.ossuto) lod.visible = true; continue }
-      o.nasce = Math.min(1, (o.nasce ?? 0) + dt * 4); o.cop = c > 0 ? (c >= 1 ? 0 : -c) : o.nasce >= 1 ? 2 : o.nasce; lod.visible = !c && o.nasce < 1; o.l = l; if (!o.cop) { o.quando = -1; continue }
+      o.nasce = Math.min(1, (o.nasce ?? 0) + dt * 4); o.cop = c > 0 ? (c >= 1 ? 0 : -c - (vero.cose ? 2 : 0)) : o.nasce >= 1 ? 2 : o.nasce; lod.visible = !c && o.nasce < 1; o.l = l; if (!o.cop) { o.quando = -1; continue }
       PALLA.center.set(n.g.position.x, n.g.position.y + .9, n.g.position.z); o.dentro = !O.c || TRONCO.intersectsSphere(PALLA); const ppm = O.ppm / Math.max(1, l)
       // quanto passa fra una posa e l'altra: chi è grande a ogni quadro, chi è piccolo quattro volte al secondo
       const vuole = o.dentro ? ppm > 60 ? 0 : ppm > 30 ? .045 : ppm > 17 ? .08 : ppm > 8 ? .16 : .25 : .5; const eta = this.ora - o.quando; if (o.quando < 0 || eta >= vuole * .98) fila.push([o.quando < 0 ? 1e6 : (eta + dt) / (vuole + .012) * (o.dentro ? 1 : .2), o, vuole])
