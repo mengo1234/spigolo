@@ -69,13 +69,15 @@ export class ViaggioAutobus {
     const P = this.P, d = P.d; this.c = c; this.stato = 'sale'; [this.x, this.z] = this.locale(c, d.x, d.z); this.volta = this.gira0(c); this.r = giro(d.rotta - this.volta); this.vx = this.vz = this.w = this.manca = 0; this.arrivo = this.chiesta = this.arriva = false; this.t = 0; this.k = 0; this.tiene = [0, 0]; this.scossa = [0, 0]; this.v0 = 0; this.yy = null; this.viaggi++; this.attesa = 0
     const z = PORTE[0].z; this.tappe = this.z < z - 1 && this.x > -1.6 ? [[-1.95, this.z + 0.4]] : []; this.tappe.push([-1.75, z], [-1.04, z], [-0.62, z], [-0.42, 2.45]); this.passi.metti(this.stato_()); P.volo = P.vy = P.carico = 0; P.porta = null; this.suona(0)
   }
+  /** La quota della terra. Mentre i pavimenti si preparano terreno() ridà la y che riceve: con null, in un paese sotto lo zero, ridava null e chi scendeva finiva in cielo. */
+  terra(x, z) { const P = this.P, a = P.attesa; P.attesa = 0; const h = P.terreno(x, z, null); P.attesa = a; return h }
   /** Si può mettere piede in (x, z)? Niente muri, e la terra all'altezza della strada `y`. */
-  libero(x, z, y) { const M = this.io.M; return Math.abs(this.P.terreno(x, z, null) - y) < 0.45 && !M.paese.muro?.(x, z) && !M.paese.macchine?.urto?.(x, z) }
+  libero(x, z, y) { const M = this.io.M; return Math.abs(this.terra(x, z) - y) < 0.45 && !M.paese.muro?.(x, z) && !M.paese.macchine?.urto?.(x, z) }
   /** Oltre il ciglio la terra resta più o meno alla quota della strada: dove sale o scende di molto c'è un muro o un parapetto (strade.js). */
   piano(x, z, y) { const h = this.io.M.altezza(x, z) - y; return h > -1.4 && h < 1.8 }
   /** Davanti alle due porte c'è posto, se l'autobus si ferma in `s`? */
   largo(c, s) {
-    const a = this.T.su(c, s - 0.5), b = this.T.su(c, s + 0.5), l = Math.hypot(b.x - a.x, b.z - a.z); if (l < 0.3) return true; const fx = (b.x - a.x) / l, fz = (b.z - a.z) / l, X = (a.x + b.x) / 2, Z = (a.z + b.z) / 2, y = this.P.terreno(X, Z, null)
+    const a = this.T.su(c, s - 0.5), b = this.T.su(c, s + 0.5), l = Math.hypot(b.x - a.x, b.z - a.z); if (l < 0.3) return true; const fx = (b.x - a.x) / l, fz = (b.z - a.z) / l, X = (a.x + b.x) / 2, Z = (a.z + b.z) / 2, y = this.terra(X, Z)
     return [-4.3, 0, 4.3].every((q) => this.piano(X + fx * q - fz * 9.3, Z + fz * q + fx * 9.3, y)) && PORTE.every((p) => [-1.75, -2.35].every((q) => this.libero(X + fx * p.z + fz * q, Z + fz * p.z - fx * q, y)))
   }
   /** Fuori dal bordo, coi piedi per terra accanto alla porta. */
@@ -83,14 +85,14 @@ export class ViaggioAutobus {
     const P = this.P, d = P.d, c = this.c, r = this.r + this.volta; let yaw = P.yaw; if (!c) return; const y = c.posa.m.elements[13], X = Math.min(this.x, -1.75); let [x, z] = this.mondo(c, X, this.z)
     const lato = this.piano(...this.mondo(c, -9.3, this.z), y); if (!lato || !this.libero(x, z, y)) for (const [a, b] of [...(lato ? [[-1.55, 0], ...[1, -1, 2, -2, 3, -3, 4.5, -4.5].map((q) => [-1.6, q])] : []), [0, 5.6 - this.z], [0, -5.8 - this.z], [2, 0], [2, 2], [2, -2]]) { const [u, v] = this.mondo(c, a, this.z + b); if (this.libero(u, v, y)) { x = u; z = v; break } } // contro un muro: il primo punto buono attorno all'autobus
     { const f = giro(yaw - this.volta), s = Math.sin(f); if (s < 0.2) yaw = this.volta + (Math.cos(f) > 0 ? 0.2 : Math.PI - 0.2) } // la camera sta alle spalle: guardando via dall'autobus ci finirebbe dentro, allora si guarda lungo la fiancata
-    this.lascia(); P.ultimo = null; d.x = x; d.z = z; P.scendi(giro(r)); P.yaw = yaw; P.d.immune = 1.5
+    this.lascia(); P.ultimo = { x, z, y: this.terra(x, z) }; d.x = x; d.z = z; P.scendi(giro(r)); P.yaw = yaw; P.d.immune = 1.5
   }
   lascia() { if (!this.c) return; this.c = null; this.P.porta = null; this.libera(); this.stato = null; this.dice(null); this.occhio(this.sc, false) }
 
   // ───────── Un passo, nelle coordinate dell'autobus
   gira0(c) { const e = c.posa.m.elements; return Math.atan2(-e[8], e[10]) }
   stato_() { return Object.assign(this.ora ??= {}, { x: this.x, z: this.z, rotta: this.r, vx: this.vx, vz: this.vz, v: Math.hypot(this.vx, this.vz), alza: 0, guardia: 0, w: this.w, manca: this.manca }) }
-  suolo(x, z) { const p = pavimento(x, z); if (p !== null) return p; const [a, b] = this.mondo(this.c, x, z); return limita(this.P.terreno(a, b, null) - this.c.posa.m.elements[13], -0.4, 0.4) }
+  suolo(x, z) { const p = pavimento(x, z); if (p !== null) return p; const [a, b] = this.mondo(this.c, x, z); return limita(this.terra(a, b) - this.c.posa.m.elements[13], -0.4, 0.4) }
   cammina(m, dt) {
     const P = this.P, d = P.d, c = this.c; dt = Math.min(dt, 0.05); this.t += dt; P.t += dt; d.immune = Math.max(d.immune ?? 0, 0.6); d.derapata = d.sbando = d.giro = d.piega = d.spazza = d.spigolo = d.raccolto = d.aria = d.vy = 0; d.corsa = undefined; d.fresca = d.affondo = d.gelo = 0; d.caduta = null; P.corto = Math.max(0, P.corto - dt / 8)
     const legato = d.trattieni || d.scena; d.trattieni = false; const L = legato ? null : m?.passo ?? (m?.leva ? null : P.marcia.leggi(m, dt)), volta = this.gira0(c), dv = giro(volta - this.volta); this.volta = volta; P.yaw += dv; if (L?.gira) P.yaw += L.gira * 1.9 * dt

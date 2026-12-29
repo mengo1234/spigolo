@@ -36,4 +36,7 @@ ok(!B.c && P.attivo, 'di nuovo per strada'); { const [x] = B.locale(c, d.x, d.z)
   const S = (z) => { const [x, z1] = B.mondo(c, 0, 3 + z); return T.libero(c, [{ x, z: z1, r: 4.6, piedi: true, strisce: true }]) }; ok(S(-4.2) > 90 && S(-2) > 90 && S(4.3) < 3, 'le strisce già passate non fermano più, quelle davanti sì')
   const a = { }, e = { chi: a }, f2 = { chi: e }; ok(!T.giro(f2) && !T.giro(e), 'chi è in coda non passa attraverso chi è fermo'); a.chi = e; ok(T.giro(e) && T.giro(a), 'due che si aspettano a vicenda si sbloccano')
 }
+{ // il paese sta sotto lo zero e i pavimenti non sono pronti: si scende lo stesso coi piedi per terra, non in cielo
+  const era = M.altezza, calp = P.calp; M.altezza = () => -506; P.calp = Object.create(calp, { pronto: { value: false } }); P.attesa = 1; ok(B.terra(0, 0) === -506, 'la terra c’è anche mentre i pavimenti si preparano'); B.c = c; B.x = -1.85; B.z = PORTE[1].z; B.giu(); ok(d.y === -506, 'e chi scende la trova subito', String(d.y)); M.altezza = era; P.calp = calp
+}
 console.log(male ? `${male} cose non vanno` : 'tutto bene'); process.exit(male ? 1 : 0)
