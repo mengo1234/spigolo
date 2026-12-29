@@ -94,7 +94,8 @@ export class Storia {
   propone(g) {
     const { H, T } = this, M = g.M, riprende = T.ora?.id === M.id && T.ora.tappa > 0; this.x = this.ricordi(M); this.x.accetta = false
     const copione = riprende ? [[M.chi, 'Riprendiamo da dove eravamo?', { g: 'annuisce' }], { scelte: [['no', 'Dopo', 'no'], ['via', 'Riprendo', 'si']], muto: 'no' }, '#si', { fa: 'accetta' }, '>fine', '#no', [M.chi, 'Quando vuoi. Sono qui.', { g: 'spalle' }]] : M.proposta
-    H.apri(copione, { [M.chi]: g.C }, this.x, () => { if (this.x.accetta) this.parte(g, riprende ? T.ora.tappa : 0); else this.no.set(g.chiave, { via: false }) }, { giraTi: g })
+    if (M.notte) H.aria.notte = 1 // chi fa il turno di notte te lo racconta di notte
+    H.apri(copione, { [M.chi]: g.C }, this.x, () => { if (M.notte) H.aria.notte = 0; if (this.x.accetta) this.parte(g, riprende ? T.ora.tappa : 0); else this.no.set(g.chiave, { via: false }) }, { giraTi: g })
   }
   ricordi(M) { const T = this.T, S = this; return { scelte: T.scelte, fatte: T.fatte, tecnica: T.tecnica, fine: T.fine, epilogo: T.epilogo, errori: 0, volte: T.volte, tu: this.H.tu, arrivo: T.ora?.arrivo ?? null, fa(che, q) { if (che === 'accetta') this.accetta = true; else if (che === 'ricorda') { T.scelte[q.cosa] = q.vale; S.H.salva() } else if (che === 'finisci') this.finisci = q.come } } }
   parte(g, i = 0) {
