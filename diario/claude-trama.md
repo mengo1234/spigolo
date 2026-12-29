@@ -406,3 +406,31 @@ Fermi per la registrazione, salvo correzioni di Fabio. Umore «neutro» vuol dir
 - **A parlato:** al primo incontro un personaggio può comparire tardi. Nella prova di notte la prima guardia non era pronta dopo 120 secondi (due giri su due), Ilse dopo 63. Il passo che resta in attesa sembra `compilaPrima` in `Compagnia.di` (`src/attori.js`), non verificato: la prova disegna di continuo mentre aspetta, quindi in partita può essere molto meno. Da misurare a gioco vivo.
 - `guardie-buio` resta segnata rossa in `esiti.json` solo per quel caricamento sul telefono in piedi; steso e computer sono pronti.
 - Finale «Una riga per volta» e proposta di Ilse: visti, a posto. Testi già incisi non toccati.
+
+## 29 dicembre: le quattro storie personali
+Ramo `claude/spigolo-storie`. Dodici missioni, tre per storia, fuori dai capitoli: la storia grande finisce anche senza. Testi in `src/trama-storie.js`, prove di gioco in `src/imprese-storie.js`, oggetti in `src/scenografia-storie.js`.
+
+| Storia | Si apre dopo | Che cosa si fa | La scelta | Che cosa resta sulla montagna |
+|---|---|---|---|---|
+| **Gli occhi di Toni** | la Discesa | lo pedini e lui ti guarda senza vederti; lo guidi fuori dalla bufera; fermi Marta prima dell'incrocio | dire che non ci vede, o prendersi la colpa | «Scuola a orecchio», oppure Marta con le stampelle |
+| **Secondo posto** (Rudi) | la Discesa | impari a perdere senza frenare; porti Jonas sulla slitta che tira a sinistra; la gara, decisa dagli sci | arrivare primo o secondo | negozio di Volpe chiuso e slitta nuova, oppure negozio aperto e slitta vecchia |
+| **Il turno di Otto** | Uno dei nostri | metti bandierine sulle buche restando nei fari del gatto; cerchi il palo nove al buio | chiudere la strada che serve a Rosa, o scrivere zero | sbarra e gatto di Luis, oppure strada aperta con la neve caduta a sei metri |
+| **Fuori campo** (Milo) | Tutti sul versante | riprendi Samuel; lo cerchi con l'Artva, sonda e pala; pedini Milo | consegnare il video o cancellarlo | Milo che monta le corde, oppure Samuel senza lavoro sotto il manifesto «Senza corde» |
+
+- **La Valquieta da dentro** è Otto: ci crede perché da sei inverni la strada non chiude, e sua moglie deve arrivare in ospedale tre volte la settimana.
+- **Bomba non è sempre dalla parte giusta.** Ride e dice «viene bene» prima della valanga; può coprire Toni e far male a Marta; può perdere i soldi di tutta la valle.
+- **La gente ne parla.** Un incontro nuovo, `voce`: un passante commenta quello che hai deciso. Mai chi c'entra.
+- **Tutti adulti** nelle parti pericolose. Sotto la neve nessuno muore: se tardi, arriva prima la squadra.
+- **Voci:** solo testi. Le frasi incise non sono toccate.
+
+### Prove
+- `node prove/trama-storie.mjs`: 37 su 37. Nove percorsi, tutti gli esiti, corpo e levette; ogni prova si perde e poi si passa; 23 tappe lasciate e riprese; tremila salvataggi rovinati; nessuna battuta irraggiungibile.
+- **Durata**, con le battute lette per intero e un pilota che non sbaglia: 11,3 minuti Toni, 10-10,2 Rudi, 10,2-10,3 Otto, 10,2-10,5 Milo, più la strada per arrivarci. È il minimo della forchetta chiesta.
+- Le prove vecchie restano verdi: `storia` 39+8+2, `trama-firma` 26, `compagni` 20, `inquadrature` 536 righe.
+
+### Agganci
+- **A strade:** `fari` è una prova sugli sci. Se arriva la guida vera di notte, la terza missione di Otto può diventare un viaggio con Rosa: basta cambiare la tappa.
+- **A valanga:** `artva` è mia e piccola, per funzionare anche senza il vostro ramo. Se unite prima, potete sostituirla con `Ricerca`.
+- **A meteo:** la storia chiede `meteo('bufera', 5)` e alla fine rimette il tempo di prima. Nella bufera di Toni alzo `LUCE.uAria.x` da `scenografia-storie.js`: si vede a 60-100 metri. Il vostro velo riscrive il suo quando smetto.
+- **A telefono:** messaggi utili dopo le scelte `occhi`, `gara`, `sbarra`, `video` (0 o 1 in `trama.scelte`).
+- **A schermo:** `testi` col telefono steso resta rosso: 33 battute con la scelta finiscono sotto la X, comprese le nuove. È la correzione 7cef1c0a, non ancora qui.
