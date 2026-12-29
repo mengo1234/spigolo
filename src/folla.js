@@ -894,7 +894,7 @@ const mosseSci = () => [
   ...CADUTA_ALTRI.map((t) => () => cadutaSci(t)), () => protesta([[-0.5, 0.45, 0.74], [0.1, 1, 0.15]]), () => protesta([[-0.62, 0.3, 0.72], [0.45, 0.75, 0.48]]),
   () => posaSci({ piega: 42, avanti: 17, punta: 0 }), () => posaSci({ piega: 42, avanti: 17, punta: 1 }), () => spazzaneve(),
   // 14-15 la conduzione dell'esperto: tanto angolo, molto giù; 16 la distensione fra una curva e l'altra
-  () => posaSci({ spigolo: 50, piega: 70, avanti: 36, braccia: [[0.54, -0.66, 0.5], [0.14, 0.02, 1]] }), () => posaSci({ spigolo: -50, piega: 70, avanti: 36, braccia: [[0.54, -0.66, 0.5], [0.14, 0.02, 1]] }),
+  () => posaSci({ spigolo: 50, piega: 70, avanti: 32, braccia: [[0.54, -0.66, 0.5], [0.14, 0.02, 1]] }), () => posaSci({ spigolo: -50, piega: 70, avanti: 32, braccia: [[0.54, -0.66, 0.5], [0.14, 0.02, 1]] }),
   () => posaSci({ piega: 26, avanti: 13, braccia: [[0.42, -0.82, 0.4], [0.05, -0.24, 0.97]] }),
   // 17-18 il busto girato a destra e a sinistra (contro-rotazione), 19-20 lo spazzaneve che gira, 21-22 la frenata a sci di traverso
   () => posaSci({ ...SPORT, torsione: -30 }), () => posaSci({ ...SPORT, torsione: 30 }), () => spazzaneve(1), () => spazzaneve(-1),
