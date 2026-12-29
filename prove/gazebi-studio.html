@@ -5,14 +5,14 @@ import * as THREE from 'three'
 import '../src/scena.js'
 import { luceStudio } from '/prove/luce-studio.js'
 import { ricco, fondiMaterie } from '../src/scultura.js'
-import { costruisci, foglio, vetroTinto, LAMPADE, SPINA, STILI, leva } from '../src/chiosco.js'
+import { costruisci, foglio, vetroTinto, chiarori, SPINA, STILI, leva } from '../src/chiosco.js'
 const r = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), antialias: true, preserveDrawingBuffer: true }); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.toneMapping = THREE.CustomToneMapping; r.toneMappingExposure = 0.76
 const A = { r, scena: new THREE.Scene() }; luceStudio(A); const s = A.scena, c = new THREE.PerspectiveCamera(30, 1, 0.05, 500), SOLE = new THREE.Vector3(0.62, 0.55, 0.5).normalize()
 Object.assign(A.sole.shadow.camera, { left: -5, right: 5, top: 5, bottom: -5 }); A.sole.shadow.camera.updateProjectionMatrix(); A.sole.position.copy(SOLE).multiplyScalar(80); A.sole.shadow.normalBias = 0.01
 const neve = new THREE.Mesh(new THREE.PlaneGeometry(60, 60).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xe9eef6, roughness: 0.9 })); neve.receiveShadow = true; s.add(neve)
 const G = new THREE.Group(); s.add(G); window.quanti = STILI.length
 /** Un gazebo intero, come lo monta src/bancone.js. Torna triangoli e millisecondi per costruirlo. */
-window.metti = (n, nome, fine = 0.7) => { G.clear(); const t = performance.now(), U = {}; for (const _ of costruisci(n, U, fine)); const ms = performance.now() - t, ric = ricco({ lampade: [...LAMPADE.map((l) => [...l, 0.13]), [0, 2.1, -0.55, 0.16]] }); let tri = 0
+window.metti = (n, nome, fine = 0.7) => { G.clear(); const t = performance.now(), U = {}; for (const _ of costruisci(n, U, fine)); const ms = performance.now() - t, ric = ricco({ lampade: chiarori() }); let tri = 0
   const fai = (g, m, om = true, ord = 0) => { if (!g) return; const o = new THREE.Mesh(g, m); o.castShadow = om; o.receiveShadow = true; o.renderOrder = ord; G.add(o); tri += g.index.count / 3 }
   fai(fondiMaterie([U.casa, U.neve]), ric); fai(U.dentro, ric); fai(U.vetri, vetroTinto(), false, 2); fai(U.carte, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, side: THREE.DoubleSide, map: foglio(n, nome) }), false); fai(U.luci, new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }), false)
   if (U.stile.cose.includes('spina')) { const l = new THREE.Mesh(leva(), ric); l.position.set(SPINA.x - 0.085, SPINA.y + 0.335, SPINA.z - 0.062); l.rotation.x = -0.25; G.add(l) } return { stile: U.stile.nome, tri: Math.round(tri), ms: Math.round(ms) } }
