@@ -1,5 +1,5 @@
 # I disegni del caricamento, dalle nostre foto: la figura resa a pennellate con l'inchiostro, il luogo in poche tinte della sera.
-#   python -I strumenti/caricamento-disegni.py figura entra.png esce.webp [alta]
+#   python -I strumenti/caricamento-disegni.py figura entra.png esce.webp [alta] [apre: meno di 0,82 schiarisce i mezzi toni]
 #   python -I strumenti/caricamento-disegni.py luogo entra.jpg esce.webp tinte [largo] [specchia]
 # Le foto si fanno con prove/spigolo-pose.mjs e prove/spigolo-luoghi.mjs. Serve solo numpy, scipy e Pillow.
 import sys
@@ -36,13 +36,14 @@ def inchiostro(L, s, forza, soglia):
     """Dove la luce cambia di colpo passa una linea scura, più spessa dove cambia di più."""
     d = sfuma(L, s) - .985 * sfuma(L, s * 1.7); return np.clip((soglia - d) * forza, 0, 1)
 
-def figura(entra, esce, alta=1500):
+def figura(entra, esce, alta=1500, apre=.82):
     im = Image.open(entra).convert('RGBA'); A = np.asarray(im, float) / 255; a, al = A[..., :3], A[..., 3]; k = im.height / 2000
     # il fondo prende il colore del bordo, così il pennello non ci porta dentro il nero
     p = sfuma(al, 6 * k) + 1e-4; fuori = np.stack([sfuma(a[..., c] * al, 6 * k) / p for c in range(3)], -1); a = np.where(al[..., None] > .98, a, fuori)
     b = pennello(pennello(a, int(9 * k) | 1), int(7 * k) | 1); L = luce(b); dentro = al > .5
-    lo, hi = np.percentile(L[dentro], [1.5, 98.5]); T = np.clip((L - lo) / (hi - lo), 0, 1) ** .82; G = gradini(T, 6, .3)
-    c = b / np.maximum(L, .03)[..., None]; c = 1 + (c - 1) * 1.12; T2 = (.04 + .96 * (.72 * G + .28 * T))
+    lo, hi = np.percentile(L[dentro], [1.5, 98.5]); hi = max(hi, .74) # chi è vestito di scuro resta scuro: se no la pelle si brucia
+   ; T = np.clip((L - lo) / (hi - lo), 0, 1) ** apre; G = gradini(T, 6, .3)
+    c = b / np.maximum(L, .03)[..., None]; c = 1 + (c - 1) * .9; T2 = (.04 + .96 * (.72 * G + .28 * T))
     o = np.clip(c, .1, 3.2) * T2[..., None]
     ombra, chiaro = np.clip(1 - G * 2.3, 0, 1)[..., None], np.clip(G * 2.2 - 1.2, 0, 1)[..., None]
     o = o * (1 - .42 * ombra) + esa('#38215e') * .42 * ombra * (.45 + G[..., None]); o = o * (1 - .16 * chiaro) + esa('#ffe7b8') * .16 * chiaro
@@ -61,5 +62,5 @@ def luogo(entra, esce, tinte, largo=1920, specchia=False):
 
 if __name__ == '__main__':
     che, entra, esce, *q = sys.argv[1:]
-    if che == 'figura': figura(entra, esce, *(int(x) for x in q[:1]))
+    if che == 'figura': figura(entra, esce, *([int(q[0])] if q else []), *(float(x) for x in q[1:2]))
     else: luogo(entra, esce, q[0], int(q[1]) if len(q) > 1 else 1920, 'specchia' in q)

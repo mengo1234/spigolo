@@ -1,10 +1,10 @@
 // Le figure del caricamento in posa, col fondo trasparente (prove/caricamento-studio.html). Accende il suo server e lo spegne. Un minuto.
-// node strumenti/turno-pc.mjs menu --minuti 5 -- node prove/spigolo-pose.mjs dopo [nome,nome]      GRANDE=1 per i disegni veri, senza per provare le pose
+// node strumenti/turno-pc.mjs menu --minuti 5 -- node prove/spigolo-pose.mjs dopo [nome,nome]      PICCOLE=1 per provare le pose in fretta
 import puppeteer from 'puppeteer-core'
 import { mkdirSync, writeFileSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { createServer } from 'vite'
-const E = process.env, [quando = 'dopo', solo = ''] = process.argv.slice(2), dove = join(E.USCITE ?? 'prove/uscite/pose', quando), H = E.GRANDE ? 2000 : 700; mkdirSync(dove, { recursive: true })
+const E = process.env, [quando = 'dopo', solo = ''] = process.argv.slice(2), dove = join(E.USCITE ?? 'prove/uscite/pose', quando), H = E.PICCOLE ? 700 : 2000; mkdirSync(dove, { recursive: true })
 const POSE = JSON.parse(readFileSync(E.POSE ?? 'prove/caricamento-pose.json', 'utf8'))
 const server = await createServer({ root: process.cwd(), logLevel: 'error', server: { port: +(E.PORTA_MIA ?? 5463), strictPort: true, host: '127.0.0.1', watch: null, hmr: false } }); await server.listen(); let b = null, no = 0
 try {
