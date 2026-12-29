@@ -49,6 +49,9 @@ void giaccaNeve(inout vec3 col, vec3 base, vec3 spalla, vec3 filo, int modello, 
     float q = manica ? .60-t+.066*x : t-.66+.13*curva;
     float b = smoothstep(-px,px,p), c = smoothstep(-px,px,q);
     float taglio=lato-.60+.14*abs(t-.38)-.092*smoothstep(.15,.55,t);
+    // Il quarto laterale si chiude a punta sotto l'ascella. Sopra la spalla
+    // le due isole UV hanno un bordo a denti: lì la pezza non deve arrivare.
+    taglio-=.9*smoothstep(.66,.80,t);
     float fianco = smoothstep(-px,px,taglio);
     if(modello==1) tela=mix(mix(base,filo,bordo),spalla,carre);
     if(modello==2) {
@@ -99,7 +102,7 @@ void giaccaNeve(inout vec3 col, vec3 base, vec3 spalla, vec3 filo, int modello, 
   float fascia = (1.-smoothstep(2.,11.,millimetri))*(1.-zip);
   // Polsino e orlo hanno una trama più spessa. Nei quarti laterali
   // la stoffa è rinforzata, con luce diffusa sul dritto e ombra al bordo.
-  float telaFitta = max(orlo, manica?0.:smoothstep(.72,.955,lato));
+  float telaFitta = max(orlo, manica?0.:smoothstep(.72,.955,lato)*(1.-smoothstep(.64,.74,t)));
   float coste = orlo*abs(fract(lungo/3.8)-.5)*filtro;
   float filoInLuce = .00034*punto-.00056*costa-.00022*solco*filtro+.00039*coste;
   gAlt += filoInLuce*fascia*vic;
