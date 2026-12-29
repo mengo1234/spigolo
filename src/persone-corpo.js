@@ -149,7 +149,7 @@ export function deforma(p, f) {
     if (f.cade || f.gonna) z -= di * d * (f.gonna ? (.004 + .018 * SE) * S(1.03, .74, y) : (.008 + .036 * SE) * TONDO((y - .872) / .200) * (1 - .30 * S(.872, .78, y))) * (1 - S(.085, .235, x)) * (1 - .10 * Math.exp(-((x / .03) ** 2)))
     else if (y > .56) z -= di * d * (.015 + .056 * SE) * (1 - .4 * cade) * Math.pow(1 - S(.0, 1.12, Math.hypot((x - .076) / (x < .076 ? .100 : .108), (y - .872) / (y < .872 ? .270 : .165))), .85) * (1 - .7 * S(.17, .25, -z))
   }
-  if (gam > 0) { const t = Math.max(0, Math.min(1, (.895 - y) / .8)), ax = .088 + .029 * t, k = 1 + gam * (S(.12, .4, y)) * (-.06 * d + .13 * r + (.05 + .13 * FI) * d * S(.52, .80, y)); x = ax + (x - ax) * k; z *= k }
+  if (gam > 0) { const t = Math.max(0, Math.min(1, (.895 - y) / .8)), ax = f.gonna ? 0 /* la gonna è una sola: allargata attorno alle due gambe, in mezzo i lati si scavalcavano */ : .088 + .029 * t, k = 1 + gam * (S(.12, .4, y)) * (-.06 * d + .13 * r + (.05 + .13 * FI) * d * S(.52, .80, y)); x = ax + (x - ax) * k; z *= k }
   if (y > 1.44 && x < .2 && br < 1) {   // collo e viso
     const c = C(y, 1.52, .06) * (1 - br); x *= 1 + c * (-.12 * dv - .05 * d + .14 * r); z = .0 + z * (1 + c * (-.10 * dv - .03 * d + .10 * r)); const k = S(1.545, 1.58, y); if (k) {
       const g = -.045 * dv + .02 * r; x *= 1 + k * g; y = 1.66 + (y - 1.66) * (1 + k * (y < 1.66 ? -.075 * dv : -.030 * dv)); const av = S(.0, .06, z)
