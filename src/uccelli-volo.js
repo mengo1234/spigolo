@@ -40,7 +40,7 @@ export class Pennuto {
     this.osso(K.testa, K.collo1, yaw * 0.55, oriz * 0.58 + alza * 0.6 + O.china * giu * 0.14 + 0.22 * posato * (1 - giu), -this.rollio * 0.5, 1)
     this.osso(K.mascella, K.testa, 0, 0.30 * (this.bocca ?? 0), 0, 1); this.osso(K.corna, K.testa, 0, -0.42 * this.cresta, 0, 1)
 
-    const s = Math.sin(this.w), vel = Math.cos(this.w), spinta = vel * b, risale = Math.max(0, -spinta), amp = b * S.ampiezza, freno = this.coda * aperte, apre = (S.coda * 0.5 + 0.55 * freno) * aperte - 0.13 * piega - 0.12 * this.indietro + 0.06 * Math.abs(this.rollio)
+    const s = Math.sin(this.w), vel = Math.cos(this.w), spinta = vel * b, risale = Math.max(0, -spinta), amp = b * S.ampiezza, freno = this.coda * aperte, apre = (S.coda * 0.5 + 0.55 * freno) * aperte - (S.chiudeCoda ?? 0.13) * piega - 0.12 * this.indietro + 0.06 * Math.abs(this.rollio)
     this.osso(K.coda1, 0, -0.10 * this.rollio, 0.16 * freno + 0.05 * spinta + (this.scodinzola ?? 0), -this.rollio * 0.4, 1); this.osso(K.coda2, K.coda1, -apre, 0, 0, 1); this.osso(K.coda3, K.coda1, apre, 0, 0, 1)
     const estesa = liscio(0.03, 0.86, aperte), raccolta = 1 - liscio(0.16, 0.68, aperte), trema = (1 - b) * 0.012 * Math.sin(this.t * 6.1)
     for (let l = 0; l < 2; l++) { // giù ad ala distesa e in avanti, su col polso raccolto: così l'aria spinge solo scendendo

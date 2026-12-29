@@ -139,7 +139,9 @@ class Uccello:
     def coda(u):
         C = u.S['coda']; r0 = A3(C['radice']); n = C['quante'] // 2
         for i in range(n): # dal centro in fuori; l'altra metà è lo specchio
-            t = (i + .5) / n; a = np.radians(C['apre']) * t; Lu = np.interp(t, np.linspace(0, 1, len(C['lunghe'])), C['lunghe']); u.penna(r0 + [t * C['stretta'], -.0013 * i * u.S['scala'], 0], (np.sin(a), -.04 - .05 * t, -np.cos(a)), Lu, C['larga'], lambda X, t=t: u.pesi(len(X), dict(coda1=1 - t + 1e-6, coda2=t + 1e-6)), 'timoniera', i, asim=.48 - .14 * t, cade=C.get('cade', .02), su=(.30 * t, 1, 0), lira=np.interp(i, np.arange(len(C['lira'])), C['lira']) if 'lira' in C else 0.)
+            t = (i + .5) / n; a = np.radians(C['apre']) * t; Lu = np.interp(t, np.linspace(0, 1, len(C['lunghe'])), C['lunghe']); u.penna(r0 + [t * C['stretta'], -.0013 * i * u.S['scala'], 0], (np.sin(a), -.04 - .05 * t - C.get('giu', 0.) * t ** 1.5, -np.cos(a)), Lu, C['larga'], lambda X, t=t: u.pesi(len(X), dict(coda1=1 - t + 1e-6, coda2=t + 1e-6)), 'timoniera', i, asim=.48 - .14 * t, cade=C.get('cade', .02), su=((.30 + C.get('rotola', 0.)) * t, 1, 0), lira=np.interp(i, np.arange(len(C['lira'])), C['lira']) if 'lira' in C else 0.)
+        for i, (x, y, Lu) in enumerate(C.get('sottocoda', [])): u.penna(r0 + [x, y, .030], (.10 + 2.2 * x, -.10, -1), Lu, Lu * .42, lambda X: u.pesi(len(X), dict(coda1=1)), 'sottocoda', i, su=(1.2 * x / .03, 1, 0), cade=-.06, salti=((1, 1), (3, 1), None)) # le piume bianche sotto la coda
+        assert u.striscia <= 72, u.striscia
         u.J.update({k: r0 for k in ('coda1', 'coda2', 'coda3')}, codaF=r0 + [0, 0, -C['lunghe'][0]])
     def zampe(u):
         Z = u.S['zampa']; a, g, p = (A3(Z[k]) for k in ('anca', 'garretto', 'piede')); G = Z['grossa']; calze = Z.get('calze', False); u.J.update(femoreS=a, tibiaS=g, piedePS=p, metaPS=p + [0, 0, Z['dita'][1] * .45], piedeAS=p + [0, 0, -Z['dita'][3] * .45])
@@ -188,9 +190,13 @@ class Uccello:
         for k, (z, a, L_, g, x) in enumerate(u.S.get('cresta', [])):
             p, _ = u.punto(z, a); d = A3([x, np.sin(np.radians(g)), -np.cos(np.radians(g))]); u.penna(p, d, L_, L_ * u.S.get('crestaLarga', .30), lambda X: u.pesi(len(X), dict(corna=1)), 'cresta', k, su=(.35, .3, 1) if u.S.get('crestaLarga') else (0, 1, .3), cade=.12 if u.S.get('crestaLarga') else .02, sp=.0004, salti=((1, 1), (3, 1), (11, 1)))
         u.J['corna'] = u.punto(*u.S['cresta'][0][:2])[0] * [0, 1, 1] if u.S.get('cresta') else A3([0, *u.S['testa']])
+    def caruncola(u):
+        """Il sopracciglio rosso del forcello: un rilievo vero sopra l'occhio, a grani."""
+        zo, ao = u.S['occhio'][:2]; Lz, su, r = u.S['caruncola']; t = np.linspace(-1, 1, 12); ws = np.sqrt(np.clip(1 - t ** 2, .004, 1)); P = A3([u.punto(zo + q * Lz, ao - su + .05 * q * q)[0] for q in t]); X0, Y0, w, h = 908, 62, 40, 16; assert not u.img[Y0:Y0 + h, X0:X0 + w].any(); i, j = np.meshgrid(np.arange(w), np.arange(h), indexing='ij'); u.dipingi(X0, Y0, (A3((.62, .020, .012)) * (.62 + .75 * rumore(i / 1.6, j / 1.6))[..., None]).transpose(1, 0, 2), rumore(i / 1.6, j / 1.6).T)
+        rr = r * ws * (1 + .16 * np.sin(np.arange(12) * 2.4)); u.tubo(np.column_stack([P, rr * .55, rr, rr]), 8, lambda s, t: u.uv(X0, Y0, w, h, s, t), u.pesi(96, dict(testa=1)), 0, (0, 0, 1), ((1, 1), (2, 2), (4, 3)))
     def fai(u):
         S = u.S; u.corpo(); u.J.update(bacino=A3([0, 0, 0]), lombi=A3([0, 0, 0]), torace=A3([0, 0, 0]), collo1=A3([0, *S['collo']]), collo2=A3([0, *S['collo']]), testa=A3([0, *S['testa']]), orecchioS=A3([0, *S['testa']]), orecchioD=A3([0, *S['testa']]))
-        u.becco(); u.occhi(); u.ali(); u.coda(); u.cresta(); u.zampe(); u.piume()
+        u.becco(); u.occhi(); u.ali(); u.coda(); u.cresta(); u.zampe(); u.piume(); 'caruncola' in S and u.caruncola()
         for k in [k for k in u.J if k[-1] == 'S']: u.J[k[:-1] + 'D'] = u.J[k] * [-1, 1, 1]
         u.scrivi(); return u
     def scrivi(u):
