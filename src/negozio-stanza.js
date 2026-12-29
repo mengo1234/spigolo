@@ -2,15 +2,15 @@
 // La luce è già nei punti (Cycles); i riflessi di pavimento, metalli e specchi vengono da una foto della stanza stessa, fatta una volta dal suo centro e
 // raddrizzata sulle pareti. Di giorno e di notte segue la luce del gioco, come le lampade di lumi.js. Muri e mobili fermano chi cammina: scatole semplici.
 import * as THREE from 'three'
-import { FRAMMENTO, VERTICE, leggi } from './stubn-viva.js'
+import { FRAMMENTO, STUBN, VERTICE, leggi } from './stubn-viva.js'
 import { LUCE } from './luce.js'
 import { DENTRO } from './lumi.js'
 import { POSTO, STANZA } from './negozio-misure.js'
 import { urtoNegozio } from './negozio-urti.js'
 
-const CARICA = 85, SPARISCE = 100, LONTANO = 150, CENTRO = [0, 1.55, -1.95]
+const GENTE = 30, CARICA = 85, SPARISCE = 100, LONTANO = 150, CENTRO = [0, 1.55, -1.95]
 /** Quanto è chiara la stanza rispetto alla luce del cielo: da fuori un po' meno, che è giorno. */
-export const NEGOZIO_LUCE = { fuori: 0.8, dentro: 0.95 }
+export const NEGOZIO_LUCE = { fuori: 0.52, dentro: 0.7 }
 
 const cambia = (s, a, b) => { if (!s.includes(a)) throw new Error('negozio: manca nello shader ' + a.slice(0, 40)); return s.replace(a, () => b) }
 function materiali({ materie, lampade, cubo }, comuni) {
@@ -28,6 +28,11 @@ function materiali({ materie, lampade, cubo }, comuni) {
   Object.assign(vetro, { transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor }); return [pieno, vetro]
 }
 
+/** Chi c'è nel negozio: chi vende dietro al banco e chi chiede consiglio. Si parlano, coi tempi loro. */
+const CHI = [
+  { tipo: 'tirolese', seme: 4, camicia: '#2f5f92', energia: 0.5, x: 0.3, y: STANZA.piano, z: -5.02, giro: 0, fa: 'parla', vicino: 1 },
+  { tipo: 'montanaro', seme: 23, x: 0.42, y: STANZA.piano, z: -3.62, giro: Math.PI - 0.1, fa: 'parla', vicino: 0 },
+]
 export class NegozioStanza {
   constructor(casa) {
     this.G = new THREE.Group(); this.G.name = 'Stanza del negozio'; this.G.position.set(POSTO.x, POSTO.y, POSTO.z); this.G.rotation.y = POSTO.giro; this.G.visible = false; casa.add(this.G); this.inv = new THREE.Matrix4()
@@ -36,7 +41,7 @@ export class NegozioStanza {
   }
   distanza(d) {
     if (d < CARICA && !this.lavoro && !this.o && !this.rotta) this.lavoro = this.prepara().catch((e) => { console.warn('[negozio]', e); this.rotta = true }).finally(() => { this.lavoro = null })
-    this.G.visible = !!this.o && d < SPARISCE; if (d > LONTANO && this.o) this.via()
+    this.G.visible = !!this.o && d < SPARISCE; if (d < GENTE) this.popola(); else if (d > GENTE * 2) this.vuota(); if (d > LONTANO && this.o) this.via()
   }
   async prepara() {
     const r = await fetch(`${import.meta.env?.BASE_URL ?? '/'}interni/negozio.bin`); if (!r.ok) throw new Error('manca la stanza del negozio'); let b = await r.arrayBuffer(); const t = new Uint8Array(b, 0, 2)
@@ -59,5 +64,7 @@ export class NegozioStanza {
       const era = this.comuni.foto.value; this.comuni.foto.value = null; K.update(R, S); this.comuni.foto.value = T.texture ?? era; this.comuni.fotoSi.value = 1; R.shadowMap.autoUpdate = ombre; if (lin !== undefined) LUCE.uLineare.value = lin; this.scatta = false
     })
   }
-  via() { this.o.geometry.dispose(); for (const m of this.o.material) m.dispose(); this.o.removeFromParent(); this.o = null; this.foto?.dispose(); this.foto = null; this.comuni.foto.value = null; this.comuni.fotoSi.value = 0; this.G.visible = false }
+  popola() { const P = STUBN.mondo?.persone; if (this.gruppo || !P || !this.o) return; this.capo = P; this.gruppo = P.gruppo({ G: this.G, nome: 'negozio', suolo: () => STANZA.piano, seme: 57, gente: CHI.map((q) => ({ ...q })) }) }
+  vuota() { const g = this.gruppo, P = this.capo; if (!g) return; const i = P.gruppi.indexOf(g); if (i >= 0) P.gruppi.splice(i, 1); g.via = true; if (g.pronto) g.spegni(); this.gruppo = null }
+  via() { this.vuota(); this.o.geometry.dispose(); for (const m of this.o.material) m.dispose(); this.o.removeFromParent(); this.o = null; this.foto?.dispose(); this.foto = null; this.comuni.foto.value = null; this.comuni.fotoSi.value = 0; this.G.visible = false }
 }

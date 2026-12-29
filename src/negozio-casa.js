@@ -1,5 +1,6 @@
 // I muri e i mobili del negozio di sci, guardati nelle vetrine vere sotto le arcate: stanza bianca e bassa, colonne tonde, pavimento grigio coi tappeti
 // rossi, doghe di larice coi ganci, banco. La merce la appende negozio-merce.js. Il nome è inventato.
+import { rastrelliera } from './edile.js'
 import { STANZA, APERTURE } from './negozio-misure.js'
 
 const PI = Math.PI
@@ -33,12 +34,35 @@ export function negozioCasa(C, M) {
     C.entro(l + 0.05, 0, zv, 0, () => anta('Aperto')); C.entro(r - 0.05, 0, zv, PI - 1.32, () => anta('Offen'))
     C.in(1, () => { C.scatola(0.24, 0.05, 0.06, telaio, 0, y1 - 0.075, zv + 0.02); C.scatola(a.w - 0.1, 0.022, 0.24, M.inox, a.x, piano - 0.004, -0.13) }) // l'occhio della porta e la soglia
   }
-  C.entro(0, 0, -4.35, 0, () => C.persona(0.35, piano, -0.72, 433, false, 0.08))
   // le lampade del gioco, per la merce e per chi sta dentro: la stanza ha già la sua luce
   for (const z of [-1.5, -4.3]) for (const x of [-4.2, 0, 4.2]) C.lume(x, H - 0.55, z, 3.4, '#fff1dc', { giu: 1, forza: 1.15 })
 }
-/** Fuori: la tavola azzurra col nome giallo sulla trave dell'arcata di mezzo, il tappeto e il cavalletto coi prezzi. */
+/** Fuori: le tavole azzurre coi nomi sulle travi delle tre arcate, la bandiera a disco, le lampade, il pavimento di lastre, la soglia, gli sci a noleggio. */
 export function insegnaNegozio(C, M) {
-  const blu = M.T('tinta', 0x173a78, { neve: 0.1, mosso: 0 }), giallo = '#ffd23f'
-  C.scatola(3.3, 0.4, 0.05, blu, 0, 2.62, 1.54); C.scritta('Lamina', 1.25, -0.95, 2.63, 1.57, { colore: giallo, alto: 0.24 }); C.scritta('Sport · Skiverleih · Noleggio', 1.75, 0.65, 2.63, 1.57, { colore: '#ffffff', alto: 0.1 })
+  const N = (h, b = 'tinta', o = {}) => M.T(b, h, { neve: 0, mosso: 0, ...o }), blu = N(0x173a78), scuro = N(0x23272b, 'metallo'), rovere = N(0xc99a63, 'legno', { mosso: 0.06 }), giallo = '#ffd23f', z = 1.545, piano = STANZA.piano
+  // le tavole: cornice di metallo, lettere spesse, sotto il filo di luce che di notte bagna la vetrina
+  const tavola = (x, w, scrivi) => C.entro(x, 2.6, z, 0, () => {
+    C.scatola(w, 0.46, 0.05, blu, 0, 0, 0); for (const l of [-1, 1]) { C.scatola(w + 0.05, 0.026, 0.085, scuro, 0, l * 0.243, 0.004); C.scatola(0.026, 0.46, 0.085, scuro, l * (w / 2 + 0.012), 0, 0.004) }
+    C.scatola(w - 0.2, 0.014, 0.03, M.luce, 0, -0.262, -0.005); C.lume(0, -0.5, 0.1, 2.6, '#ffe6bd', { giu: 1, forza: 0.7 }); scrivi()
+    C.in(1, () => { for (const a of [-1, 1]) for (const b of [-1, 1]) C.tondo([a * (w / 2 - 0.06), b * 0.17, 0.02], [a * (w / 2 - 0.06), b * 0.17, 0.034], 0.013, M.inox, 10) })
+  })
+  tavola(0, 3.36, () => { C.scritta('Lamina', 1.7, -0.68, 0.005, 0.028, { colore: giallo, alto: 0.2, spesso: 0.16 }); C.scritta('Sport · Noleggio', 1.3, 0.92, 0.075, 0.028, { colore: '#ffffff', alto: 0.115 }); C.scritta('Skiverleih', 1.3, 0.92, -0.095, 0.028, { colore: '#ffffff', alto: 0.115 }) })
+  tavola(-4.35, 3.36, () => C.scritta('Sci · Ski · Tavole', 2.5, 0, 0, 0.028, { colore: '#ffffff', alto: 0.105, spesso: 0.13 })); tavola(4.35, 3.36, () => C.scritta('Scarponi · Schuhe', 2.5, 0, 0, 0.028, { colore: '#ffffff', alto: 0.105, spesso: 0.13 }))
+  // il disco che sporge dal pilastro, letto da chi arriva lungo la strada
+  C.entro(2.175, 2.05, 1.62, 0, () => {
+    C.scatola(0.12, 0.34, 0.02, scuro, 0, 0.2, 0.01); C.tondo([0, 0.32, 0.01], [0, 0.32, 0.78], 0.014, scuro, 12); C.tondo([0, 0.06, 0.02], [0, 0.32, 0.3], 0.009, scuro, 10)
+    C.tondo([-0.03, -0.06, 0.48], [0.03, -0.06, 0.48], 0.3, blu, 40); C.tondo([-0.036, -0.06, 0.48], [0.036, -0.06, 0.48], 0.014, M.inox, 12); for (const u of [0.3, 0.66]) C.tondo([0, 0.2, u], [0, 0.31, u], 0.006, scuro, 8)
+    for (const l of [-1, 1]) { C.tondo([l * 0.028, -0.06, 0.48], [l * 0.034, -0.06, 0.48], 0.312, scuro, 40, 0.3); C.entro(l * 0.036, -0.06, 0.48, l * PI / 2, () => { C.scritta('Lamina', 0.46, 0, 0.045, 0, { colore: giallo, alto: 0.24 }); C.scritta('Ski', 0.3, 0, -0.11, 0, { colore: '#ffffff', alto: 0.32 }) }) }
+  })
+  // attorno a porta e vetrine una cornice di rovere, e ai lati della porta due lampade
+  for (const a of APERTURE) { const l = a.x - a.w / 2, r = a.x + a.w / 2, y1 = a.y + a.h, y0 = a.porta ? piano - 0.05 : a.y; for (const x of [l - 0.045, r + 0.045]) C.smussa([x, y0, 0.035], [x, y1 + 0.09, 0.035], 0.09, 0.1, rovere, 0.008); C.smussa([l, y1 + 0.045, 0.035], [r, y1 + 0.045, 0.035], 0.1, 0.09, rovere, 0.008) }
+  for (const l of [-1, 1]) C.entro(l * 1.42, 1.86, 0.01, 0, () => { C.scatola(0.09, 0.2, 0.02, scuro, 0, 0, 0.01); C.tondo([0, 0, 0.02], [0, 0, 0.09], 0.012, scuro, 10); C.tondo([0, -0.13, 0.1], [0, 0.13, 0.1], 0.042, scuro, 24, 0.042, false); C.tondo([0, -0.128, 0.1], [0, -0.12, 0.1], 0.038, M.luce, 20); C.tondo([0, 0.12, 0.1], [0, 0.128, 0.1], 0.038, M.luce, 20); C.lume(0, -0.35, 0.22, 2.2, '#ffdca8', { giu: 1, forza: 0.8 }) })
+  // gli orari accanto alla porta
+  C.in(1, () => C.entro(1.42, 1.25, 0.02, 0, () => { C.scatola(0.3, 0.4, 0.014, scuro, 0, 0, 0); C.scatola(0.27, 0.37, 0.006, N(0xf4f1e8), 0, 0, 0.009); C.scritta('Orari', 0.22, 0, 0.115, 0.014, { colore: '#173a78', alto: 0.34 }); C.scritta('8:00 – 18:30', 0.23, 0, 0.0, 0.014, { colore: '#23272b', alto: 0.17 }); C.scritta('ogni giorno', 0.2, 0, -0.07, 0.014, { colore: '#23272b', alto: 0.17 }) }))
+  // il portico: lastre di pietra posate a corsi sfalsati, spazzate dalla neve, e lo zerbino davanti alla porta
+  const tinte = [0xa9a59c, 0x9c9a94, 0xb3ada1, 0x959289, 0xa39c92].map((h) => N(h, 'conci', { mosso: 0.05 })); C.scatola(12.4, 0.2, 2.3, N(0x5b5954, 'intonaco'), 0, piano - 0.135, 1.13)
+  for (let k = 0, zz = 0.03; zz < 2.25; k++) { const d = 0.44; for (let x = -6.2 - (k % 2) * 0.35; x < 6.2;) { const w = 0.62 + 0.3 * Math.abs(Math.sin(x * 7.1 + k * 3.7)), a = Math.max(-6.2, x), b = Math.min(6.2, x + w); if (b - a > 0.08) C.smussa([a + 0.006, piano - 0.045, zz + d / 2], [b - 0.006, piano - 0.045, zz + d / 2], 0.05, d - 0.012, tinte[Math.floor(Math.abs(Math.sin(x * 13 + k * 5)) * 4.99)], 0.006, [0, 1, 0], true); x = b } zz += d }
+  C.in(1, () => { C.scatola(1.5, 0.018, 0.8, N(0x23262a, 'tessuto'), 0, piano - 0.012, 0.62); for (let k = 0; k < 19; k++) C.scatola(1.44, 0.008, 0.018, N(0x34383d, 'tessuto'), 0, piano, 0.27 + k * 0.039) })
+  // gli sci a noleggio appoggiati fra la porta e la vetrina degli scarponi
+  C.entro(-1.45, piano - 0.02, 0.4, 0, () => rastrelliera(C, M, 0, 0, 0.66, 4))
 }
