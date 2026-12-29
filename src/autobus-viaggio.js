@@ -34,7 +34,8 @@ export class ViaggioAutobus {
     if (!this.T.auto.includes(c)) return void this.giu(); if (!P.attivo) return void this.lascia()
     if (this.stato === 'sale' || this.stato === 'scende') { if (c.ferma) c.ferma.t = Math.min(c.ferma.t, 6); c.porte = true } // con te sul gradino non si parte
     if (c.via && c.v < 0.2 && !this.arrivo) { this.arrivo = true; c.porte = true; this.dice('CAPOLINEA') } if (this.arrivo) c.porte = true
-    if (this.chiesta && !c.ferma && !c.fine && !c.dare) { c.ferma = { s: c.s + Math.max(7, c.v * c.v / 3.2 + 4), t: 0 }; this.chiesta = false; this.arriva = true } if (this.arriva && c.porte) { this.arriva = false; this.dice(null) }
+    const qua = c.s + Math.max(7, c.v * c.v / 3.2 + 4); if (this.chiesta && !c.ferma && !c.fine && !c.dare && this.largo(c, qua)) { c.ferma = { s: qua, t: 0 }; this.chiesta = false; this.arriva = true } // ci si ferma dove le porte non danno su un muro
+    if (this.arriva && c.porte) { this.arriva = false; this.dice(null) }
   }
   dice(t) { this.mezzo?.scrive?.(t) }
   suona(n) { const s = this.vive.A?.suono; if (s?.nota) { s.nota(n ? 1245 : 988, 0.22, 0.10); s.nota(n ? 988 : 784, 0.34, 0.09, 0.2) } }
@@ -68,9 +69,20 @@ export class ViaggioAutobus {
     const P = this.P, d = P.d; this.c = c; this.stato = 'sale'; [this.x, this.z] = this.locale(c, d.x, d.z); this.volta = this.gira0(c); this.r = giro(d.rotta - this.volta); this.vx = this.vz = this.w = this.manca = 0; this.arrivo = this.chiesta = this.arriva = false; this.t = 0; this.k = 0; this.tiene = [0, 0]; this.scossa = [0, 0]; this.v0 = 0; this.yy = null; this.viaggi++; this.attesa = 0
     const z = PORTE[0].z; this.tappe = this.z < z - 1 && this.x > -1.6 ? [[-1.95, this.z + 0.4]] : []; this.tappe.push([-1.75, z], [-1.04, z], [-0.62, z], [-0.42, 2.45]); this.passi.metti(this.stato_()); P.volo = P.vy = P.carico = 0; P.porta = null; this.suona(0)
   }
+  /** Si può mettere piede in (x, z)? Niente muri, e la terra all'altezza della strada `y`. */
+  libero(x, z, y) { const M = this.io.M; return Math.abs(this.P.terreno(x, z, null) - y) < 0.45 && !M.paese.muro?.(x, z) && !M.paese.macchine?.urto?.(x, z) }
+  /** Oltre il ciglio la terra resta più o meno alla quota della strada: dove sale o scende di molto c'è un muro o un parapetto (strade.js). */
+  piano(x, z, y) { const h = this.io.M.altezza(x, z) - y; return h > -1.4 && h < 1.8 }
+  /** Davanti alle due porte c'è posto, se l'autobus si ferma in `s`? */
+  largo(c, s) {
+    const a = this.T.su(c, s - 0.5), b = this.T.su(c, s + 0.5), l = Math.hypot(b.x - a.x, b.z - a.z); if (l < 0.3) return true; const fx = (b.x - a.x) / l, fz = (b.z - a.z) / l, X = (a.x + b.x) / 2, Z = (a.z + b.z) / 2, y = this.P.terreno(X, Z, null)
+    return [-4.3, 0, 4.3].every((q) => this.piano(X + fx * q - fz * 9.3, Z + fz * q + fx * 9.3, y)) && PORTE.every((p) => [-1.75, -2.35].every((q) => this.libero(X + fx * p.z + fz * q, Z + fz * p.z - fx * q, y)))
+  }
   /** Fuori dal bordo, coi piedi per terra accanto alla porta. */
   giu() {
-    const P = this.P, d = P.d, c = this.c, yaw = P.yaw, r = this.r + this.volta; if (!c) return; const [x, z] = this.mondo(c, Math.min(this.x, -1.75), this.z); this.lascia(); P.ultimo = null; d.x = x; d.z = z; P.scendi(giro(r)); P.yaw = yaw; P.d.immune = 1.5
+    const P = this.P, d = P.d, c = this.c, yaw = P.yaw, r = this.r + this.volta; if (!c) return; const y = c.posa.m.elements[13], X = Math.min(this.x, -1.75); let [x, z] = this.mondo(c, X, this.z)
+    const lato = this.piano(...this.mondo(c, -9.3, this.z), y); if (!lato || !this.libero(x, z, y)) for (const [a, b] of [...(lato ? [[-1.55, 0], ...[1, -1, 2, -2, 3, -3, 4.5, -4.5].map((q) => [-1.6, q])] : []), [0, 5.6 - this.z], [0, -5.8 - this.z], [2, 0], [2, 2], [2, -2]]) { const [u, v] = this.mondo(c, a, this.z + b); if (this.libero(u, v, y)) { x = u; z = v; break } } // contro un muro: il primo punto buono attorno all'autobus
+    this.lascia(); P.ultimo = null; d.x = x; d.z = z; P.scendi(giro(r)); P.yaw = yaw; P.d.immune = 1.5
   }
   lascia() { if (!this.c) return; this.c = null; this.P.porta = null; this.libera(); this.stato = null; this.dice(null); this.occhio(this.sc, false) }
 
@@ -162,7 +174,7 @@ export class ViaggioAutobus {
   inquadra(sc, dt, W) {
     const P = this.P, d = P.d, a = this.occhi(), e = limita(-0.10 + P.alza, -0.85, 0.6), ce = Math.cos(e), f = [Math.sin(a) * ce, Math.sin(e), -Math.cos(a) * ce], fuori = this.x < -1.05, k = liscio(0.35, 0.95, this.k)
     // in piedi: il punto sopra la spalla, e quanto ci si può allontanare senza bucare lamiera, tetto e sedili
-    const alto = (this.yy ?? PIANO) + 1.50, C = [fuori ? this.x : limita(this.x + 0.2 * Math.cos(a), -0.8, 0.8), alto, this.z + 0.2 * Math.sin(a)]; let l = 0.25; const D = fuori ? 2.6 : 1.7; for (let q = 0.25; q <= D; q += 0.05) { const x = C[0] - f[0] * q, y = C[1] - f[1] * q, z = C[2] - f[2] * q; if (fuori ? x > -1.35 || y < 0.6 : Math.abs(x) > 0.98 || y > 2.60 || y < 1.75 || z < -3.95 || z > 3.45 || (z > 2.5 && x > 0.05)) break; l = q }
+    const alto = (this.yy ?? PIANO) + 1.50, C = [limita(this.x + 0.2 * Math.cos(a), Math.min(-0.8, this.x), 0.8), alto, this.z + 0.2 * Math.sin(a)]; let l = 0.25; const D = this.x < -0.5 ? 2.6 : 1.7, aperte = this.c.porte; for (let q = 0.25; q <= D; q += 0.05) { const x = C[0] - f[0] * q, y = C[1] - f[1] * q, z = C[2] - f[2] * q; if (x < -1.34 ? y < 0.6 : x < -0.98 ? !aperte || y > 2.28 || y < 0.7 || !PORTE.some((p) => Math.abs(z - p.z) < p.l - 0.1) : x > 0.98 || y > 2.60 || y < (x < -0.5 && aperte ? 1.2 : 1.75) || z < -3.95 || z > 3.45 + (x < -0.5 ? 0.4 : 0) || (z > 2.5 && x > 0.05)) break; l = q } // la porta aperta lascia passare anche la camera
     this.l = this.l == null || l < this.l ? l : this.l + (l - this.l) * (1 - Math.exp(-dt * 4)); const pos = A.set(C[0] - f[0] * this.l, C[1] - f[1] * this.l, C[2] - f[2] * this.l)
     if (k > 0) { M2.copy(W).invert(); const o = sc.tu.testa.getWorldPosition(B).applyMatrix4(M2), O = this.vista ??= o.clone(); O.lerp(o, 1 - Math.exp(-dt * 14)); pos.lerp(B.set(O.x + f[0] * 0.05, O.y + 0.03, O.z + f[2] * 0.05), k) } else this.vista = null
     const testa = k > 0.55 || this.l < 0.55; pos.y += 0.0012 * Math.min(1, this.c.v / 4) * Math.sin(sc.t * 47); const mira = B.set(pos.x + f[0] * 4, pos.y + f[1] * 4, pos.z + f[2] * 4).applyMatrix4(W).clone(); pos.applyMatrix4(W); const p = pos.clone()

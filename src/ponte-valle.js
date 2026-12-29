@@ -86,32 +86,27 @@ function passerella(C, bx, zf, scatola) {
   C.minuto(fili, C.dentro(C.chiaro)); C.minuto(bulloni, C.pannello2)
 }
 
-// Pavé e grigliato in asse con le due scale mobili di SALA. Un'unica geometria
-// per i masselli, alternati e con i mezzi pezzi di chiusura lungo il bordo.
+// Cubetti di porfido e grigliato in asse con le due scale mobili di SALA. Un'unica geometria per tutti i cubetti.
 function piazzale(C, ax, z0) {
   const x0 = ax + SALA.x0, x1 = ax + SALA.x1
   const p = 0.165 / 3, centro = (x0 + x1) / 2, largo = x1 - x0
   C.add([[box(largo, 0.4, 3.1), centro, 0.026, z0 + 7.75],
     [inclina(box(largo, 0.4, 3), p), centro, 0.1085, z0 + 10.8]], C.dentro(C.asfalto), false)
-  const pos = [], col = [], ind = [], pietre = [0x9e9d99, 0xb7b6af, 0xaaa8a1, 0x98989a, 0xaba9a6].map(c => new THREE.Color(c))
-  const da = x0 + 4.3, a = ax + SALA.xs - 0.4
-  for (let j = 0; j < 20; j++) {
-    const z = j < 10 ? SALA.muro + j * 0.31 : 9.3 + (j - 10) * 0.3, d = j < 10 ? 0.31 : 0.3
-    for (let i = 0; i < 50 + (j % 2); i++) {
-      const u = x0 + (i - 0.5 * (j % 2)) * (largo / 50)
-      const l = Math.max(x0, u) + 0.004, r = Math.min(x1, u + largo / 50) - 0.004
-      if (l > da && r < a && z >= 8.06 && z < 11.7) continue
-      const k = pos.length / 3, graffio = Math.sin(i * 19.8 + j * 72.2), c = pietre[Math.floor(2.49 + 2.49 * graffio)]
-      for (const [x, v] of [[l, z + 0.004], [l, z + d - 0.004], [r, z + d - 0.004], [r, z + 0.004]]) {
-        pos.push(x, hPiazza(v) + 0.001 * graffio, z0 + v)
-        col.push(c.r, c.g, c.b)
-      }
-      ind.push(k, k + 1, k + 2, k, k + 2, k + 3)
-    }
+  // Cubetti di porfido da dieci centimetri posati ad archi, come nel piazzale vero: ogni fascia larga un metro e venti è un arco, e gli archi si toccano sulle cuspidi.
+  const pos = [], nor = [], col = [], ind = [], pietre = [0x8f8583, 0x9c908a, 0x827c7e, 0xa5978e, 0x8a8280, 0x776f71, 0xb0a39a].map(c => new THREE.Color(c))
+  const da = x0 + 4.3, a = ax + SALA.xs - 0.4, caso = (i, j) => { const v = Math.sin(i * 127.1 + j * 311.7) * 43758.5453; return v - Math.floor(v) }
+  const fasce = Math.round(largo / 1.2), F = largo / fasce, N = 12, q = F / N, freccia = 0.24, zFine = 12.3
+  for (let b = 0; b < fasce; b++) for (let i = 0; i < N; i++) for (let j = -3; j < (zFine - SALA.muro) / q; j++) {
+    const t = (i + 0.5) / N * 2 - 1, x = x0 + b * F + (i + 0.5) * q, z = SALA.muro + (j + 0.5) * q + freccia * (1 - t * t), s = i + b * N
+    if (z < SALA.muro + 0.05 || z > zFine - 0.05 || (x + 0.05 > da && x - 0.05 < a && z + 0.05 > 8.06 && z - 0.05 < 11.7)) continue
+    const giro = Math.atan(2 * t * freccia * 2 / F) + (caso(s, j) - 0.5) * 0.1, m = 0.0455 + 0.003 * caso(j, s), c = Math.cos(giro), e = Math.sin(giro), y = hPiazza(z) + 0.004 * caso(s + 3, j), k = pos.length / 3, C0 = pietre[Math.floor(caso(s * 1.7, j * 2.3) * pietre.length)], l = 0.86 + 0.28 * caso(j + 5, s), px = (caso(s, j + 9) - 0.5) * 0.09, pz = (caso(s + 9, j) - 0.5) * 0.09
+    // la faccia appena bombata, coi bordi consumati che scendono nel giunto
+    for (const [r, h, n] of [[0.8, 0, 0], [1, -0.011, 0.75]]) for (const [u, v] of [[-1, -1], [-1, 1], [1, 1], [1, -1]]) { const X = (u * c + v * e) * m * r, Z = (-u * e + v * c) * m * r; pos.push(x + X, y + h, z0 + z + Z); const N1 = [px + (u * c + v * e) * n, 1, pz + (-u * e + v * c) * n], w = Math.hypot(...N1); nor.push(N1[0] / w, N1[1] / w, N1[2] / w); const o = n ? l * 0.72 : l; col.push(C0.r * o, C0.g * o, C0.b * o) }
+    ind.push(k, k + 1, k + 2, k, k + 2, k + 3); for (let v = 0; v < 4; v++) { const o = (v + 1) % 4; ind.push(k + v, k + 4 + v, k + 4 + o, k + v, k + 4 + o, k + o) }
   }
   const g = new THREE.BufferGeometry()
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3))
-  g.setIndex(ind); g.computeVertexNormals(); C.minuto([[g]], C.dentro(C.asfalto))
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setIndex(ind); C.minuto([[g]], C.dentro(C.asfalto))
   const listelli = [], bordo = [], xc = (da + a) / 2
   for (const [inizio, fine, inclinazione] of [[8.06, 9.3, 0], [9.3, 11.7, p]]) {
     const z = (inizio + fine) / 2, h = hPiazza(z), d = fine - inizio
@@ -121,25 +116,6 @@ function piazzale(C, ax, z0) {
     for (let v = inizio; v < fine - 0.01; v += 0.1) listelli.push([piano(a - da, 0.014), xc, hPiazza(v) + 0.016, z0 + v])
   }
   C.minuto(listelli, C.dentro(C.pannello2)); C.add(bordo, C.grigio, false)
-  // Rastrelliere in legno a cavalletto, ai lati del corridoio d'accesso agli sportelli.
-  const legno = [], regge = [], viti = []
-  for (const x of [ax - 1.94, ax + 5.86]) {
-    const z = z0 + 10.85, y = hPiazza(10.85)
-    for (const l of [-1, 1]) {
-      const u = x + l * 1.04
-      for (const v of [-1, 1]) {
-        legno.push([box(0.082, 1.22 - v * 0.025, 0.075), u, y + 0.577 + v * 0.012, z + v * 0.23, -v * 0.38])
-        viti.push([new THREE.CylinderGeometry(0.016, 0.016, 0.024, 6), u + l * 0.055, y + 1.11, z + v * 0.029, 0, 0, Math.PI / 2])
-      }
-      regge.push([box(0.012, 0.13, 0.2), u + l * 0.044, y + 1.105, z])
-      legno.push([box(0.08, 0.075, 0.92), u, y + 0.135, z],
-        [box(2.35, 0.066, 0.054), x, y + 0.5, z + l * 0.323])
-    }
-    legno.push([box(2.48, 0.094, 0.124), x, y + 1.19, z])
-    for (let k = -5; k <= 5; k++) legno.push([box(0.035, 0.04, 0.19), x + k * 0.185, y + 1.202, z])
-    C.G.userData.muri.push({ p: [[x - 1.14, z - 0.39], [x + 1.14, z - 0.39], [x + 1.14, z + 0.39], [x - 1.14, z + 0.39]], tipo: 'legno', alto: 1.24, chiuso: true })
-  }
-  C.add(legno, C.larice2); C.minuto(regge, C.grigio); C.minuto(viti, C.scuro)
 }
 
 export function ponteValle(C, D, ax, zf, scatola) {
@@ -151,7 +127,7 @@ export function ponteValle(C, D, ax, zf, scatola) {
   const x0 = ax + SALA.x0, x1 = ax + SALA.x1, a = D.x - D.w / 2, b = D.x + D.w / 2
   for (const [l, r] of [[a - 7, x0], [x1, b + 7], [x0, x1]]) {
     const inSala = l === x0, x = (l + r) / 2, w = r - l
-    const inizio = inSala ? 12.3 : 9.3
+    const inizio = inSala ? 12.3 : 8.9 // fin sotto le vetrate: più in là spuntava una lingua di neve
     C.add([[box(w, 0.6, 16.3 - inizio), x, 0.1, D.z + (16.3 + inizio) / 2]], C.dentro(C.asfalto), false)
     const da = Math.max(l, a - 0.05), fino = Math.min(r, b + 0.05)
     C.add([[scatola(fino - da, 0.6, D.d + 0.1), (da + fino) / 2, inSala ? -0.13 : 0.2, D.z]], C.cemento)
