@@ -228,3 +228,6 @@ Visto in partita nel giro 52583791453 (3670cbab, riuscito): grigi non più viola
 
 ## 29 dicembre, 20:45: unione di main e girocollo
 Visto nello studio (`n8`): fronti di Rudi e Kassian pulite, colletti delle giacche a posto; Greta aveva ancora l'orlo seghettato e, in posa, un lembo di pelle dietro la spalla. Ora la pelle coperta prende i pesi della stoffa e il maglione ha un girocollo a coste (`colletto()` in `testa-nuova.js`). `scollo-misure.mjs` prova anche testa girata, spalle su e busto curvo: 0 punti fuori. **Girocollo da vedere.** Unito main (cd533d6f); la mascherina si adatta alla testa nuova (`calzaSciatore` in `corpo-attore.js`), da vedere.
+
+## 29 dicembre, 21:10: «scollo di greta regolare deve essere»
+La prima versione del girocollo non andava: ai lati la pelle passava sopra il bordo, e la prova non lo vedeva. Ora la pelle entra dentro l'anello (raggio e altezza lisciati, `anello()`), e `scollo-misure.mjs` controlla anche che nessun punto lo passi e che il bordo non faccia gradini (0,28 mm). Forma vista in Blender da quattro lati; **nel gioco ancora da vedere**.
