@@ -13,7 +13,7 @@ const fra = (a, b) => a + (b - a) * Math.random(), O = new THREE.Vector3(), D = 
 export function vernicia(s) {
   s.uniforms.vernOra = ora; s.uniforms.vernTinte = tinteVere
   s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nflat varying float vVern;').replace('vRest = position;', 'vRest = position; vVern = texelFetch(ossaT, ivec2(224, int(chi.y + .5)), 0).x;')
-  s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nflat varying float vVern;\n#ifdef CON_FERITE\n#define VERN(k) texelFetch(ossaT, ivec2(225 + (k), riga), 0)\n' + GLSL + '\n#endif\n')
+  s.fragmentShader = s.fragmentShader.replace('uniform highp sampler2D ossaT;', 'uniform highp sampler2D ossaT;\nflat varying float vVern;\n#ifdef CON_FERITE\n#define VERN(k) texelFetch(ossaT, ivec2(225 + (k), riga), 0)\n' + GLSL + '\n#endif\n')
     .replace('col *= mix(1., gOcc, .35); diffuseColor.rgb = col;', `col *= mix(1., gOcc, .35); diffuseColor.rgb = col;
 #ifdef CON_FERITE
   if (vVern > .5) { vernAddosso(vRest, int(vChi.y + .5)); float k = vernColora.a; if (k > .003) { diffuseColor.rgb = mix(diffuseColor.rgb, vernPanno(vernColora.rgb, vernAltezza, vernVecchia), k); gRuvido = mix(gRuvido, vernRuvida(vernVecchia, vernAltezza), k); gMetallo *= 1. - k; gStoffa *= 1. - k; gVello *= 1. - k; gOcc = mix(gOcc, 1., k * .25); gNorm.xy = mix(gNorm.xy, vec2(.5), k * .4); gAlt = mix(gAlt, gAlt * .6 + vernAltezza * .0046, k); /* le pieghe si vedono ancora sotto */ } }
