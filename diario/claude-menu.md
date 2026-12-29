@@ -25,3 +25,7 @@ Misure: gomito 69–75°, polso 3–23° guardando e al massimo 48° nel gesto, 
 **Visto nello studio:** i sette formati per dieci schermate, prima e dopo (giro Mac 52529144857: 70 schermate, 0 difetti); il gesto da fermo (giro 52524944611). Pista e curva: solo misure, i filmati non li ho guardati.
 **Difetti piccoli rimasti:** alla tasca le dita si appoggiano alla giacca, non ci entrano; nei formati bassi, quando scegli un posto, qualche nome sulla cartina si sposta lontano dalla sua stazione.
 **Non provato:** gamepad vero.
+
+## In partita
+I Mac di prova hanno «riduci movimento» acceso: lì il gesto non si fa, ed è voluto. La prova `spigolo-telefono` ora lo spegne, aspetta che il telefono sia fuori prima di toccarlo e scrive quale condizione ferma il gesto. **Visto in partita** (giro 52534363155): il braccio arriva in fondo e nel selfie si vede Bomba che regge il telefono e lo guarda; menu, cartina e obiettivi nuovi su computer.
+**Difetto piccolo:** nel selfie il telefono si vede in mano, anche se è lui che scatta.
