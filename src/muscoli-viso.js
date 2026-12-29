@@ -36,7 +36,7 @@ vec3 spinta(vec3 p, vec4 e, vec3 m){ p *= vec3(m.x, 1., m.y); p.y = 1.619 + (p.y
   ${MUSCOLI.map(riga).join('\n  ')}
   return d * k * .001; }
 void mimica(inout vec3 p, inout vec3 n){
-  if (chi.w > 63.5 || p.y < 1.5 || p.z < .03) return; float tipo = mod(chi.w + .1, 32.); if (tipo > 8. && tipo < 9. && uvp.x < .36 && uvp.y > .6) return; if (!(tipo > 8. && tipo < 9. || tipo > 20. && tipo < 21.)) return;
+  if (chi.w > 63.5 || p.y < 1.5 || p.z < .03) return; float tipo = mod(chi.w + .1, 32.); if (tipo > 8. && tipo < 9. && uvp.x < .36 && uvp.y > .6) { if (p.y < 1.65) p.z -= .0025; return; } /* denti un filo più indietro: quelli di sotto bucavano il labbro */ if (!(tipo > 8. && tipo < 9. || tipo > 20. && tipo < 21.)) return;
   int y = int(chi.y + .5); vec4 e = texelFetch(ossaT, ivec2(218, y), 0); if (dot(e, e) < 1e-4) return; vec3 m = texelFetch(ossaT, ivec2(219, y), 0).xyz, d = spinta(p, e, m); if (dot(d, d) < 1e-11) return;
   if (chi.w < 31.5) { vec3 t = normalize(abs(n.y) < .9 ? vec3(n.z, 0., -n.x) : vec3(1., 0., 0.)), b = cross(n, t); vec3 q = cross(t + (spinta(p + t * .0015, e, m) - d) / .0015, b + (spinta(p + b * .0015, e, m) - d) / .0015); n = normalize(q); }
   p += d; }
