@@ -8,12 +8,19 @@ assert(['9851413d','8c3e85d3'].includes(rev))
 const git=(...args)=>execFileSync('git',args,{encoding:'utf8'})
 const files=git('diff','--name-only',rev,'--','src').trim().split('\n').filter(Boolean)
 assert(files.every(f=>['src/divisa.js','src/abiti-npc-lombare.js','src/dorso-sagome.js','src/bacino-sagome.js','src/fianco-leggero.js'].includes(f)))
-assert.equal(git('diff','--name-only',rev,'--','public/gente','prove/divisa.mjs'),'')
+assert.equal(git('diff','--name-only',rev,'--','public/gente'),'')
+// Comparare le prove storiche tra loro. La copia contiene la verifica aggiornata.
+assert.equal(git('diff','--name-only',rev,'8c3e85d3','--','prove/divisa.mjs'),'')
 const hook=registerHooks({load(url,c,next){
  const f=files.find(f=>url.endsWith('/'+f))
  if(f)return {shortCircuit:true,format:'module',source:git('show',rev+':'+f)}
  return next(url,c)
 }})
+if(process.argv[3]==='--verifica'){
+  try { await import('./divisa.mjs') } finally { hook.deregister() }
+} else await diagnostica()
+
+async function diagnostica(){
 const {readFile}=await import('node:fs/promises')
 const T=await import('three')
 const K=await import('../src/persone-corpo.js')
@@ -95,7 +102,8 @@ for(const seme of [5,12,23]){
   }else{
     const conti=[600,220,130,60].map(k=>{fascia(g,k);return g.drawRange.count/3})
     assert.deepEqual(conti,diagnostica.map(q=>q[0]))
-    console.log('Una fascia alla volta',conti,'esito originale riga 90',g.index.count/3<=limite)
+    console.log('Una fascia alla volta',conti,'esito storico riga 90',g.index.count/3<=limite)
   }
  }
+}
 }
