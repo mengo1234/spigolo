@@ -5,8 +5,8 @@ import { Fumo, FUMO } from './fumo.js'
 import { GLSL_ARIA } from './luce.js'
 import { ARIA_VIVA } from './spruzzi.js'
 import { VISTA } from './vista-fumo.js'
-const BORDI = [[0, 0], [0.7, 0], [-0.7, 0], [0, 0.7], [0, -0.7]], S = 13, caso = (a, b) => a + Math.random() * (b - a), limita = (v, a, b) => Math.min(b, Math.max(a, v))
-export const CORTINA = { dura: 9, volute: 11, vita: [13, 18], largo: [1.9, 3.1] } // secondi che soffia · volute al secondo · quanto resta ognuna · raggio da grande
+const BORDI = [[0, 0], [0.7, 0], [-0.7, 0], [0, 0.7], [0, -0.7], [0.5, 0.5], [-0.5, 0.5], [0.5, -0.5], [-0.5, -0.5]], S = 13, caso = (a, b) => a + Math.random() * (b - a), limita = (v, a, b) => Math.min(b, Math.max(a, v))
+export const CORTINA = { dura: 9, volute: 8, vita: [13, 18], largo: [1.9, 3.1] } // secondi che soffia · volute al secondo · quanto resta ognuna · raggio da grande
 
 /** Quanto resta di una voluta a d metri davanti agli occhi: quelle che hai addosso si sciolgono. Lo stesso conto sta nel disegno. */
 export const vicina = (d, r) => { const t = limita((d + r * 0.15 - 0.25) / 1.25, 0, 1); return t * t * (3 - 2 * t) }
@@ -43,7 +43,7 @@ export class Cortina extends Fumo {
   }
   /**
    * Le volute dietro abbastanza altro fumo non si vedono: si spengono piano e non si disegnano. Conta solo il fumo disegnato davvero e più vicino all'occhio,
-   * guardato al centro e verso i quattro bordi: basta un bordo scoperto e la voluta resta. Un ottavo per quadro; la regola di chi ti vede (spessore) non lo sa.
+   * guardato al centro e in otto punti verso i bordi: basta un bordo scoperto e la voluta resta. Un ottavo per quadro; la regola di chi ti vede (spessore) non lo sa.
    * m: la matrice della vista (matrixWorldInverse); lx, ly: mezza larghezza e mezza altezza di ciò che si vede a un metro. Quello che resta fuori dallo schermo non conta.
    */
   nasconde(m, lx = 9, ly = 9) {
@@ -52,12 +52,12 @@ export class Cortina extends Fumo {
     this.turno = ((this.turno ?? 0) + 1) % 8
     for (let i = this.turno; i < n; i += 8) {
       const a = i * 5, d = Q[a + 2], r = Q[a + 3]; let meno = 99
-      if (d > 0.3) for (let b = 0; b < 5 && meno > 0; b++) { // il punto della voluta e quanto fumo gli passa davanti
+      if (d > 0.3) for (let b = 0; b < BORDI.length && meno > 0; b++) { // il punto della voluta e quanto fumo gli passa davanti
         const px = limita((Q[a] + BORDI[b][0] * r) / d, -lx, lx), py = limita((Q[a + 1] + BORDI[b][1] * r) / d, -ly, ly); let t = 0
         for (let j = 0; j < n; j++) { const c = j * 5, e = Q[c + 2]; if (e >= d || e < 0.1 || Q[c + 4] < 0.01) continue; const u = px * e - Q[c], v = py * e - Q[c + 1], q = Math.sqrt(u * u + v * v) / Q[c + 3]; if (q < 1) t -= Math.log(1 - Math.min(0.95, Q[c + 4] * Math.min(1, (1 - q) * 1.5))); if (t > 5) break }
         if (t < meno) meno = t
       }
-      const w = this.chi[i], q = meno === 99 ? 1 : 1 - limita((meno - 2.1) / 0.8, 0, 1), v = T[w] ?? 1; T[w] = D[i * 4 + 3] = Math.abs(q - v) < 0.02 ? q : v + (q - v) * 0.45
+      const w = this.chi[i], q = meno === 99 ? 1 : 1 - limita((meno - 1.75) / 0.8, 0, 1), v = T[w] ?? 1; T[w] = D[i * 4 + 3] = Math.abs(q - v) < 0.02 ? q : v + (q - v) * 0.45
     }
     let area = 0; for (let i = 0; i < n; i++) { const a = i * 5, d = Q[a + 2], r = Q[a + 3]; if (d < 0.2 || Q[a + 4] < 0.01) continue; const x = Q[a] / d, y = Q[a + 1] / d, k = r / d; area += Math.max(0, Math.min(lx, x + k) - Math.max(-lx, x - k)) * Math.max(0, Math.min(ly, y + k) - Math.max(-ly, y - k)) }
     this.strati = area * 0.785 / (4 * lx * ly); this.D.needsUpdate = true // quante volte la nube ricopre lo schermo
@@ -78,7 +78,7 @@ export class Cortina extends Fumo {
       s[k + 3] += (vx + Math.cos(giro) * 0.35 - s[k + 3]) * f; s[k + 5] += (vz + Math.sin(giro) * 0.35 - s[k + 5]) * f; const suolo = h + r * 0.42 // il fondo della voluta sta sulla neve
       s[k] += s[k + 3] * dt; s[k + 2] += s[k + 5] * dt; s[k + 4] = s[k + 4] * Math.exp(-dt * 1.6) + (0.10 - 0.25 * e) * dt; s[k + 1] += (s[k + 4] + s[k + 3] * gx + s[k + 5] * gz) * dt
       if (s[k + 1] < suolo) { s[k + 1] += (suolo - s[k + 1]) * Math.min(1, dt * 5); s[k + 4] = Math.max(0, s[k + 4]) }
-      const a = Math.min(1, e * 22) * (1 - limita((e - 0.45) / 0.55, 0, 1) ** 1.5) * 0.62; this.P.setXYZW(n, s[k], s[k + 1], s[k + 2], r); this.C.setXYZW(n, s[k + 9], s[k + 10], s[k + 11], a); if (e < 0.02) (this.tappa ??= [])[i] = 1; (this.chi ??= [])[n] = i; this.D.setXYZW(n++, h, i * 1.7 + e * (i % 2 ? 1.5 : -1.5), sfila(e, s[k + 1] - h), this.tappa?.[i] ?? 1)
+      const a = Math.min(1, e * 22) * (1 - limita((e - 0.45) / 0.55, 0, 1) ** 1.5) * 0.76; this.P.setXYZW(n, s[k], s[k + 1], s[k + 2], r); this.C.setXYZW(n, s[k + 9], s[k + 10], s[k + 11], a); if (e < 0.02) (this.tappa ??= [])[i] = 1; (this.chi ??= [])[n] = i; this.D.setXYZW(n++, h, i * 1.7 + e * (i % 2 ? 1.5 : -1.5), sfila(e, s[k + 1] - h), this.tappa?.[i] ?? 1)
     }
     this.giro = ((this.giro ?? 0) + 1) % 4; this.vivi = ultimo; this.quante = n; this.g.instanceCount = this.foglio?.acceso ? 0 : n; this.m.visible = n > 0; if (n) for (const a of [this.P, this.C, this.D]) { a.clearUpdateRanges(); a.addUpdateRange(0, n * 4); a.needsUpdate = true }
   }
