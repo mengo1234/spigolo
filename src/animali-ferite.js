@@ -150,7 +150,8 @@ vec4 ferAni(vec3 P,float h){ vec4 o=vec4(0.);
     vec3 u=P*62.*z*.6+s,k=floor(u); float sp=step(fH(k+3.7),.22*(1.-d/(R0*2.8)))*(1.-smoothstep(.16,.30,length(fract(u)-.5))); b=max(b,sp*tr); c=max(c,sp*.3*tr);
     float foro=T.w>1.5?0.:T.w>.5?R0*.30:R0*.17,m=T.w>1.5?0.:1.-smoothstep(foro*1.5,foro*2.6,d+(n-.5)*foro*1.6),w=T.w>1.5?0.:1.-smoothstep(foro*.55,foro,d+(n-.5)*foro*.8);
     if(T.w>1.5&&d<R0){ vec3 e=P/(R0*.42)+s,p0=floor(e),x=fract(e)-.5-.36*(vec3(fH(p0+1.),fH(p0+2.),fH(p0+5.))-.5); float lp=length(x),si=step(.35,fH(p0+8.))*(1.-smoothstep(R0*.7,R0,d)); m=max(m,si*(1.-smoothstep(.20,.36,lp))); w=max(w,si*(1.-smoothstep(.09,.17,lp))); c=max(c,m); b=max(b,m); }
-    o=max(o,vec4(b,c,m*tr,w*tr)); } return o; }
+    if(R0<.045) m*=.34; // nei piccoli il pelo resta sopra il foro, intriso: rasandolo affiorava la pelle pulita della coscia
+    o=max(o,vec4(b,max(c,w),m*tr,w*tr)); } return o; }
 // il fianco aperto: orlo strappato, il resto non si disegna
 float apertAni(vec3 P,out float orlo){ vec4 a=texelFetch(uOssa,ivec2(${DA + QUANTE * 4},vRiga),0); orlo=0.; if(a.w<=0.||sign(P.x)!=sign(a.x)) return 9.; vec4 b=texelFetch(uOssa,ivec2(${DA + QUANTE * 4 + 1},vRiga),0); vec3 d=P-a.xyz,su=b.xyz; if(dot(d,d)>a.w*a.w*9.) return 9.; float dn=dot(d,su),t=atan(d.z,dot(d,vec3(su.y,-su.x,0.)));
     float l=length(d-su*dn)/a.w/${STRAPPO_GLSL}+max(0.,abs(dn)/a.w-.75)+(fN(P*13./a.w)-.5)*.07; l+=1.6*smoothstep(.25,.6,1.-vTronco); /* zampe e coscia stanno lì accanto a riposo, ma poi si muovono: la loro pelle resta intera */
