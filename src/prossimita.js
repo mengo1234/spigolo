@@ -177,7 +177,7 @@ function sguardi(P, p, S, t, noto, comodo) {
   const q = S.P; if (S.modo !== 'vita' && S.modo !== 'discosta' || S.occhiata > 0 || (S.pausa.occhiata ?? 0) > 0) return
   const arriva = !S.incontro && q.dist < (noto > 0.3 ? 5.2 : 3.4), passa = q.dist < 2.2 && q.stringe > 0.5; if (!arriva && !passa && !(q.dist < 2.6)) return
   if (t.assorto > 0.4 && q.dist > comodo * 1.25) { S.pausa.occhiata = 2.5; return } // parla, o ha la testa altrove
-  S.incontro = true; S.occhiata = 0.55 + 0.9 * t.socievole + (noto > 0.3 ? 1 : 0) + (q.dist < comodo * 1.4 ? 0.8 : 0); S.pausa.occhiata = S.occhiata + (q.dist < comodo * 1.4 ? 0.6 + 1.3 * caso(p.seme + Math.floor(P.t)) : 3 + 5 * caso(p.seme + Math.floor(P.t))); cambia(P, p, S, 'guarda', noto > 0.3 ? 'ti riconosce: prima l’hai infastidita' : arriva ? 'ti ha visto arrivare' : 'le passi accanto')
+  S.incontro = true; S.occhiata = 0.55 + 0.9 * t.socievole + (noto > 0.3 ? 1 : 0) + (q.dist < comodo * 1.15 ? 1.7 : q.dist < Math.max(1.5, comodo * 1.4) ? 0.8 : 0); S.pausa.occhiata = S.occhiata + (q.dist < Math.max(1.5, comodo * 1.4) ? 0.5 + 1.1 * caso(p.seme + Math.floor(P.t)) : 3 + 5 * caso(p.seme + Math.floor(P.t))); cambia(P, p, S, 'guarda', noto > 0.3 ? 'ti riconosce: prima l’hai infastidita' : arriva ? 'ti ha visto arrivare' : 'le passi accanto')
   if (arriva && noto < 0.15 && S.tensione < 0.15 && t.socievole > 0.5 && t.eta !== 'bambino' && q.parte === 'fronte' && q.stringe < 2.6) gesto(S, 'cenno', 0.9, 60)
 }
 /** Chi cammina: ti vede e scarta per tempo; se le sbarri la strada si ferma, ti guarda, chiede il passo con la mano, poi gira dalla parte libera. Se è chiuso aspetta. */
@@ -208,7 +208,7 @@ function strada(P, p, S) {
   const V = p.m.via, v = p.gruppo.nome === 'paese' ? P.mondo?.paese?.gente : null, c = p.corpo; if (!V?.length || !v) return S.rotta
   for (let k = p.m.k ?? 0; k < V.length; k++) { const dx = V[k][0] - v.ox - c.x, dz = V[k][1] - v.oz - c.z; if (Math.hypot(dx, dz) > 1.1) return Math.atan2(dx, dz) } return S.rotta
 }
-function riprende(P, p, S, perche) { S.ritmo = 1; S.pausa.occhiata = Math.max(S.pausa.occhiata ?? 0, S.P.dist < (S.comodo ?? 1) * 1.4 ? 0.7 : 2.5); S.meta = null; // finché le stai accanto ti tiene d'occhio
+function riprende(P, p, S, perche) { S.ritmo = 1; S.pausa.occhiata = S.P.dist < Math.max(1.5, (S.comodo ?? 1) * 1.4) ? 0.7 + 1.1 * caso(p.seme + Math.floor(P.t)) : Math.max(S.pausa.occhiata ?? 0, 2.5); S.meta = null; // finché le stai accanto ti tiene d'occhio
   if (S.modo !== 'vita') cambia(P, p, S, S.casa ? 'discosta' : 'vita', perche) }
 /** Smetti e ti allontani: ancora uno sguardo, poi torna dov'era. */
 function torna(P, p, S, dt, va) {
@@ -229,11 +229,11 @@ function testimoni(P, p, S) {
 // ───────── Muoversi
 /** Qualche decimetro in più o in meno, mai dentro un muro, un altro o te. (x0, z0, a0): dov'era prima del suo copione. */
 function sposta(P, p, S, dt, x0, z0, a0) {
-  const c = p.corpo, q = S.P, tu = motoTuo(P, p.gruppo); let ux = 0, uz = 0
-  if (S.meta) { const dx = S.meta.x - c.x, dz = S.meta.z - c.z, l = Math.hypot(dx, dz), v = Math.min(S.modo === 'torna' ? 0.62 : S.corre || 0.72 + 0.4 * S.tensione, Math.sqrt(2 * 1.6 * l)); if (l > 0.03) { ux = dx / l * v; uz = dz / l * v } else if (S.modo !== 'torna') S.meta = null }
+  const c = p.corpo, q = S.P, tu = motoTuo(P, p.gruppo), calmo = !S.corre && /^(scosta|discosta|chiusa|torna)$/.test(S.modo); let ux = 0, uz = 0 // calmo: per due palmi fa passi corti, non una falcata
+  if (S.meta) { const dx = S.meta.x - c.x, dz = S.meta.z - c.z, l = Math.hypot(dx, dz), v = Math.min(S.modo === 'torna' ? 0.62 : S.corre || 0.72 + 0.4 * S.tensione, Math.sqrt(2 * (calmo ? 0.22 + 3 * S.tensione : 1.6) * l)); if (l > 0.03) { ux = dx / l * v; uz = dz / l * v } else if (S.modo !== 'torna') S.meta = null }
   else if ((S.modo === 'scarta' || S.modo === 'aggira') && S.lato) { const h = Math.cos(S.dir), s = Math.sin(S.dir), fi = q.dx * h - q.dz * s, manca = (conSci(p) && S.lato > 0 ? 1.05 : 0.8) + fi * S.lato, v = lim(manca * 1.6, 0, S.modo === 'aggira' ? 0.75 : 0.55); ux = h * S.lato * v; uz = -s * S.lato * v } // manca: quanti metri per passarti accanto con le braccia
   if (q.dist < MISURE.corpo && Math.abs(tu.y - c.y) < 1.6) { const l = q.dist || 1, v = Math.min(1.4, 5 * (MISURE.corpo - q.dist) + 0.3); ux -= (q.dist > 0.02 ? q.dx / l : Math.sin(c.giro)) * v; uz -= (q.dist > 0.02 ? q.dz / l : Math.cos(c.giro)) * v }
-  const ax = ux - S.vx, az = uz - S.vz, l = Math.hypot(ax, az), k = l > 1e-6 ? Math.min(1, MISURE.accelera * dt / l) : 1; S.vx += ax * k; S.vz += az * k
+  const ax = ux - S.vx, az = uz - S.vz, l = Math.hypot(ax, az), k = l > 1e-6 ? Math.min(1, (S.meta && calmo && q.dist > MISURE.corpo ? 1.1 + 2 * S.tensione : MISURE.accelera) * dt / l) : 1; S.vx += ax * k; S.vz += az * k
   const suoX = c.x, suoZ = c.z
   if (Math.hypot(S.vx, S.vz) > 0.004) { // metà passo di qua e metà di là: a 30 e a 120 fotogrammi si va uguale
     let nx = c.x + S.vx * dt, nz = c.z + S.vz * dt; const v = Math.hypot(S.vx, S.vz), px = c.x + S.vx / v * 0.12, pz = c.z + S.vz / v * 0.12
