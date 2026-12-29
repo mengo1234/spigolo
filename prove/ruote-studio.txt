@@ -1,11 +1,6 @@
-suv:dietro2
-berlina:dietro2,dietro2+sera
-compatta:dietro2,ruota50
-due-volumi:dietro2,dietro2+sera
-furgoncino:dietro2
-pickup:dietro2
-fuoristrada:dietro2,ruota50
-familiare:dietro2,fianco2
 suv:ruota50
-berlina:ruota50
-pickup:faro50
+familiare:ruota50,dietro2
+compatta:ruota50
+fuoristrada:ruota50+curva,davanti2
+pickup:ruota50,fianco2
+furgoncino:fianco2,ruota50+sera

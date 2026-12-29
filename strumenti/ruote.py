@@ -9,10 +9,10 @@ W=.62 # quanto è larga la gomma rispetto al raggio nel disegno: serve solo a te
 PEZZI={}
 class Parte:
     def __init__(s,nome): s.P={}; PEZZI[nome]=s
-    def metti(s,mat,o,spigolo=.5,giri=1,sfasa=0.):
+    def metti(s,mat,o,spigolo=.5,giri=1,sfasa=0.,orienta=True):
         """giri: quante copie attorno all'asse."""
         bpy.context.view_layer.update(); me=bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get())); bm=bmesh.new(); bm.from_mesh(me); bm.transform(o.matrix_world); bmesh.ops.remove_doubles(bm,verts=bm.verts,dist=.0001)
-        bmesh.ops.triangulate(bm,faces=bm.faces); bmesh.ops.recalc_face_normals(bm,faces=bm.faces); bm.normal_update(); bmesh.ops.split_edges(bm,edges=[e for e in bm.edges if len(e.link_faces)==2 and e.calc_face_angle(0)>spigolo]); bm.normal_update(); bm.verts.index_update()
+        bmesh.ops.triangulate(bm,faces=bm.faces); orienta and bmesh.ops.recalc_face_normals(bm,faces=bm.faces); bm.normal_update(); bmesh.ops.split_edges(bm,edges=[e for e in bm.edges if len(e.link_faces)==2 and e.calc_face_angle(0)>spigolo]); bm.normal_update(); bm.verts.index_update()
         N0=[Vector() for _ in bm.verts]
         for f in bm.faces:
             a=f.calc_area()
@@ -47,7 +47,8 @@ def gomma():
         bm=bmesh.new(); bm.from_mesh(me); bmesh.ops.triangulate(bm,faces=bm.faces); V=[tuple(v.co) for v in bm.verts]; bm.verts.index_update(); F=[tuple(v.index for v in f.verts) for f in bm.faces]; bm.free(); O=[]
         for x,y,z in V:
             r=r0+y; a=a0-x/(r0+h/2); fianco=np.interp(r,[rc+.075,rc+.13,rc+.17,rc+.225],[L*.985,L,L,L*.975]); O.append((fianco+z,r*math.cos(a),r*math.sin(a)))
-        P.metti('gomma',volta(nuovo(O,F)),spigolo=.4)
+        su=[f for f in F if all(V[i][2]>0 for i in f)]; n=sum((B(*O[f[1]])-B(*O[f[0]])).cross(B(*O[f[2]])-B(*O[f[0]])).dot(B(1,0,0)) for f in su) # le facce del testo sono già coerenti fra loro: si girano tutte o nessuna
+        F=F if n>0 else [f[::-1] for f in F]; giuste=sum((B(*O[f[1]])-B(*O[f[0]])).cross(B(*O[f[2]])-B(*O[f[0]])).dot(B(1,0,0))>-1e-12 for f in [q if n>0 else q[::-1] for q in su]); print('scritta',t,giuste,'facce giuste su',len(su)); P.metti('gomma',nuovo(O,F),spigolo=.4,orienta=False)
     for g in (0,math.pi): scritta('RACINES  NEVE',g,rc+.123,.062); scritta('205/55 R16  91T',g+math.pi/2,rc+.130,.036); scritta('M+S  TUBELESS',g+math.pi/2+.62,rc+.130,.026); scritta('RADIALE',g+math.pi/2-.60,rc+.130,.026)
     # i tasselli: due file di centro a V e le spalle, con le lamelle scavate
     n=52; p=2*math.pi/n
