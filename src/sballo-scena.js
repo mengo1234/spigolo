@@ -14,6 +14,7 @@ import { Mano } from './mani.js'
 import { compilaPrima } from './ombre.js'
 import { dalMuro } from './appoggio.js'
 import { dice } from './gente-pista.js'
+import { RIPOSI } from './gesti-vivi.js'
 import { Venditore, Sospetto, memoria, sano, vietato, REGOLE, GRAMMI, fermoVero, rivolto, POSTI, LONTANO } from './spaccio.js'
 import { VENDITORI, copione, frase, CorpoVenditore } from './spacciatori.js'
 import { Fumata, partituraFumo, partituraScambio, partituraFretta, morbida } from './fumata.js'
@@ -192,7 +193,7 @@ export class Sballata {
         const [r, su] = v.stato === 'zitto' && W.pattuglia ? [Math.atan2(W.pattuglia.x - v.x, -(W.pattuglia.z - v.z)), 0] : U.chiama || arriva || l < 7 && d.v < 3 ? [Math.atan2(d.x - v.x, -(d.z - v.z)), 0] : v.sguardo, g = U.guarda, q = 1 - Math.exp(-dt * 6), X = v.x + Math.sin(r) * 6, Z = v.z - Math.cos(r) * 6; if (lontani(g, v) > 14) { g.x = X; g.z = Z } g.x += (X - g.x) * q; g.z += (Z - g.z) * q; const giu = this.M.altezza(g.x, g.z) - this.M.altezza(v.x, v.z), vero = arriva || U.chiama ? limita(M0(this.M, d) - M0(this.M, v), -0.35 * l, 0.35 * l) * 6 / Math.max(6, l) : 0; g.y += (1.62 + 6 * su - 0.35 - g.y) * q; g.alto = g.y; C.guarda = { x: g.x, z: g.z, y: g.y - giu + vero } } // sul pendio lo sguardo resta all'altezza di chi guarda, non segue la neve che sale
       // le mani
       let gesto = tratta ? (C.detto ? null : 'tasche') : v.stato === 'zitto' ? 'tasche' : v.stato === 'via' ? 'tasche' : v.stato === 'corre' ? null : o?.gesto ?? 'tasche'; const conosce = o?.conoscente && this.conoscente(U); if (o?.conoscente && !conosce) gesto = 'tasche'; if (U.chiama) gesto = U.chiama.t < 0 ? gesto : U.chiama.come === 'voce' ? null : U.chiama.come; if (scambio) gesto = scambio.t < 1.5 ? 'tascaDentro' : null
-      const mia = MIEI.has(gesto); C.riposo = !gesto || mia || C.detto ? null : gesto; if (corpo) { corpo.passo(dt, { gesto: mia ? gesto : null, v: v.v ?? 0, molla: o?.molla && v.stato === 'lavora' ? 1 : 0 }); if (o?.calcia && v.stato === 'lavora' && (U.calcio = (U.calcio ?? 0) - dt) < 0) { U.calcio = 0.8 + 1.4 * this.caso(); corpo.calcia() } corpo.sceso = corpo.giu; C.y = this.M.altezza(C.x, C.z) - corpo.giu; corpo.tiene.telefono = gesto === 'telefono' && corpo.mani[1].k > 0.6; this.daVicino(U, scambio, dt) }
+      const mia = MIEI.has(gesto); const fa = !gesto || mia || C.detto ? null : gesto; C.riposo = RIPOSI[fa] ? fa : null; if (fa && !C.riposo && U.fatto !== o) { U.fatto = o; C.fai(fa, 2.6) } /* fianchi e conserte sono riposi; orologio e testa grattata si fanno una volta */ if (corpo) { corpo.passo(dt, { gesto: mia ? gesto : null, v: v.v ?? 0, molla: o?.molla && v.stato === 'lavora' ? 1 : 0 }); if (o?.calcia && v.stato === 'lavora' && (U.calcio = (U.calcio ?? 0) - dt) < 0) { U.calcio = 0.8 + 1.4 * this.caso(); corpo.calcia() } corpo.sceso = corpo.giu; C.y = this.M.altezza(C.x, C.z) - corpo.giu; corpo.tiene.telefono = gesto === 'telefono' && corpo.mani[1].k > 0.6; this.daVicino(U, scambio, dt) }
       if (U.chiama) this.fischia(U, dt)
     }
   }

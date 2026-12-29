@@ -1,6 +1,7 @@
 // Le due persone che vendono: chi sono, come parlano, come stanno in piedi. Tutte inventate, tutte adulte, come chi compra. Che cosa decidono sta in spaccio.js.
 // Il corpo è quello delle comparse (attori.js): qui si aggiungono gambe che fanno passi veri, mani in tasca, telefono, fischio e lo scambio di mano in mano,
 // correggendo le ossa un istante prima che vengano scritte. Nessun file altrui cambia.
+import { SUOLA_SCI } from './scarponi.js' // senza sci attori.js abbassa il corpo dello spessore dell'attacco
 import * as THREE from 'three'
 import { INDICE } from './persone-corpo.js'
 import { morbida } from './fumata.js'
@@ -107,7 +108,7 @@ export class CorpoVenditore {
       if (q.x === null) continue; const l = i ? 'R' : 'L', boot = s.piedi[i], fi = P.M[l].piede * 3, M = this.mondo
       // Il corpo è inclinato col pendio e sta a più di mille metri: il punto va portato nel suo spazio con la quota vera, altrimenti un grado sposta il piede di metri.
       // boot è nello spazio dello sciatore (−z avanti): la persona ha x e z rovesciate. In altezza conta quanto la neve sotto il piede sta sopra o sotto il piano del corpo, già sceso di suo.
-      W.set(q.x, M.altezza(q.x, q.z) + (q.su ?? 0), q.z); g.worldToLocal(W); const dx = limita(W.x + boot.position.x, -0.75, 0.75), dz = limita(W.z + boot.position.z, -0.75, 0.75), alza = limita(W.y, -0.25, 0.4), punta = q.u < 1 ? 9 * Math.sin(Math.PI * Math.min(1, q.u * 1.5)) * (q.u < 0.66 ? 1 : 0) : 0
+      W.set(q.x, M.altezza(q.x, q.z) + (q.su ?? 0), q.z); g.worldToLocal(W); const dx = limita(W.x + boot.position.x, -0.75, 0.75), dz = limita(W.z + boot.position.z, -0.75, 0.75), alza = limita(W.y - (this.C.sci === false ? SUOLA_SCI : 0), -0.25, 0.4), punta = q.u < 1 ? 9 * Math.sin(Math.PI * Math.min(1, q.u * 1.5)) * (q.u < 0.66 ? 1 : 0) : 0
       P.due(P.M[l].coscia, P.M[l].stinco, P.M[l].piede, P.P[fi] + dx / k, P.P[fi + 1] + alza / k, P.P[fi + 2] + dz / k, 0.12 * q.s, 0.1, 1); boot.position.x -= dx; boot.position.z -= dz; boot.position.y += alza; const giro = Math.atan2(Math.sin(q.r - this.C.rotta), Math.cos(q.r - this.C.rotta)); boot.rotateY(-giro); if (punta) boot.rotateX(-punta * Math.PI / 180)
     }
     // ── le mani
