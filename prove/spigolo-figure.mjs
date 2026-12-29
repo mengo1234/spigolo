@@ -14,7 +14,7 @@ const pagina = async (nome, porta = E.PORTA ?? 5410) => {
   await p.exposeFunction('salva', (n, foto) => { writeFileSync(join(DOVE, `${versione}-${n}.jpg`), Buffer.from(foto, 'base64')); console.log(versione, n) })
   await p.goto(`http://127.0.0.1:${porta}/prove/${nome}.html`); for (let k = 0; ; k++) try { await p.waitForFunction('window.pronto', { timeout: 60000 }); break } catch (e) { if (k > 2) throw e; errori.length = 0; await p.reload() } return p
 }
-const ORA = ['teste'] // senza argomenti (i giri sui Mac) solo quello che si sta rifacendo; vuoto = tutto
+const ORA = ['teste', 'gamba'] // senza argomenti (i giri sui Mac) solo quello che si sta rifacendo; vuoto = tutto
 const vuole = (n) => parti.length ? parti.includes(n) : !ORA.length || ORA.includes(n)
 try {
   if (vuole('pista')) await (await pagina('gente')).evaluate(async () => {
@@ -29,6 +29,24 @@ try {
         for (const [v, d, dc, campo, q, az] of [['10m', 10, 10, 13, 0.85, 145], ['2m', 2.4, 2.4, 46, 0.85, 145], ['50cm-dietro', 1.2, 1.2, 28, 0.93, 150], ['50cm-davanti', 1.2, 1.2, 28, 1.1, 25], ['50cm-gambe', 1.2, 1.2, 28, 0.42, 130], ['leggera', 16, 10, 11.5, 0.85, 145]]) {
           if (v !== 'leggera') { for (let j = 0; j < 30; j++) { C.veste(n, c, d, 1 / 60); C.fine() } if (!n.corpoVero) throw Error('senza corpo ' + nome) } else { C.svesti(n); n.maglie[0].parent.visible = true }
           const a = az / 57.2958, y = y0 + q * k; S.r.setPixelRatio(1); S.r.setSize(720, 800, false); S.c.fov = campo; S.c.near = 0.04; S.c.aspect = 0.9; S.c.updateProjectionMatrix(); S.c.up.set(0, 1, 0); S.c.position.set(x0 + Math.sin(a) * dc, y + dc * 0.1, z0 + Math.cos(a) * dc); S.c.lookAt(x0, y, z0); S.mondo.aggiorna(S.c, S.casa, S.t); n.g.updateWorldMatrix(true, true); S.r.render(S.s, S.c); S.r.render(S.s, S.c); await window.salva(`${nome}-${posa}-${v}`, S.r.domElement.toDataURL('image/jpeg', 0.93).split(',')[1])
+        }
+      } A.spegni(n)
+    }
+  })
+  // la gamba interna in curva, normale e in conduzione, a destra e a sinistra, da davanti, di lato e da dietro. La tavola non usa questa posa: è il controllo
+  if (vuole('gamba')) await (await pagina('gente')).evaluate(async () => {
+    const { A, F, S, x0, y0, z0 } = window.palestra, C = A.corpi, K = await import('/src/persone-corpo.js'), { QUALITA } = await import('/src/persone.js'); S.scegli('ultra'); C.qualita('ultra'); K.misure(QUALITA.ultra); await Promise.all([K.caricaTrame(), K.carica()]); for (const n of A.lista) A.spegni(n)
+    const di = (n) => F.corporatura(n.i, n.taglia), uno = (numeri, f) => A.lista.find((n) => numeri.includes(n.i) && f(di(n))) ?? A.lista.find((n) => f(di(n))), adulto = (c) => !c.tavola && !c.bimbo
+    const chi = { corpo2: uno([4, 7, 16, 27], (c) => adulto(c) && c.donna && !c.piuma), corpo5: uno([10, 19, 24, 1], (c) => adulto(c) && c.donna && c.piuma && c.casco), largo: uno([5, 46, 117, 113], (c) => adulto(c) && !c.donna), bambino: uno([], (c) => c.bimbo && !c.tavola), tavola: uno([], (c) => c.tavola && !c.bimbo) }
+    for (const [nome, n] of Object.entries(chi)) if (n) {
+      const c = di(n), k = c.bimbo ? .73 : 1; console.log('gamba', nome, n.i)
+      for (const [posa, m, w] of [['destra', 0, .63], ['sinistra', 1, .63], ['conduce-destra', 14, 1], ['conduce-sinistra', 15, 1]]) {
+        const pesi = n.maglie[0].morphTargetInfluences; if (c.tavola && m > 1) continue
+        A.parte(n, 0, 10, A.livello(n)); n.vivo = n.g.visible = true; Object.assign(n, { giu: 0, fai: 'riposa', vc: 8, v: 8, x: x0, z: z0, alto: 0, curva: 0, spinta: 0, plow: 0, frenata: 0 }); A.posa(n, x0, z0, 0); n.corpo.rotation.set(0, 0, 0); n.corpo.scale.x = 1; A.muovi(n, 0, 0, 0, 0); C.giro = 0; n.stoffa = c
+        if (m >= pesi.length) throw Error('mossa ' + m); if (!C.pronti.has(n)) await C.cuci(n); await C.pronti.get(n).rifinisci()
+        for (let j = 0; j < 60; j++) { for (const g of n.maglie) { g.morphTargetInfluences.fill(0); g.morphTargetInfluences[m] = w } C.veste(n, c, 2, 1 / 60); C.fine() } if (!n.corpoVero) throw Error('senza corpo ' + nome)
+        for (const [v, az] of [['davanti', 8], ['lato', m % 2 ? 78 : -78], ['dietro', 172]]) {
+          const a = az / 57.2958, y = y0 + .62 * k, dc = 2.8 * k; S.r.setPixelRatio(1); S.r.setSize(720, 800, false); S.c.fov = 36; S.c.near = .04; S.c.aspect = .9; S.c.updateProjectionMatrix(); S.c.up.set(0, 1, 0); S.c.position.set(x0 + Math.sin(a) * dc, y + dc * .1, z0 + Math.cos(a) * dc); S.c.lookAt(x0, y, z0); S.mondo.aggiorna(S.c, S.casa, S.t); n.g.updateWorldMatrix(true, true); S.r.render(S.s, S.c); S.r.render(S.s, S.c); await window.salva(`gamba-${nome}-${posa}-${v}`, S.r.domElement.toDataURL('image/jpeg', .93).split(',')[1])
         }
       } A.spegni(n)
     }
