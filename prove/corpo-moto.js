@@ -16,7 +16,7 @@ export const SCENE = {}
 for (const [n, O] of [['sci', { attrezzo: 'sci' }], ['tavola', { attrezzo: 'tavola' }], ['goofy', { attrezzo: 'tavola', guardia: 'goofy' }]]) {
   SCENE[`${n}-curve`] = { ...O, v: 11, leva: slalom, da: 1, dura: 7 }
   SCENE[`${n}-frena`] = { ...O, v: 12, leva: (t) => ({ x: 0, y: t > 1.2 ? -1 : 0 }), traversa: true, da: 1.1, dura: 4 }
-  SCENE[`${n}-gobbe`] = { ...O, v: 8, leva: dritto, gobbe: 0.28, da: 1, dura: 5 }
+  SCENE[`${n}-gobbe`] = { ...O, v: 8, leva: dritto, gobbe: 0.15, da: 1, dura: 5 }
   SCENE[`${n}-lancio`] = { ...O, v: 9, leva: dritto, tiro: 1.5, da: 1.4, dura: 3.2 }
   SCENE[`${n}-lancio-curva`] = { ...O, v: 10, leva: slalom, tiro: 2.2, da: 2.1, dura: 3.8 }
 }

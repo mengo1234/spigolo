@@ -17,7 +17,7 @@ const MIRA = [[-0.34, 0.12, 0.93], [0.08, 0.16, 0.98]], TIRA = [[-0.72, -0.64, -
 export function tempi(u) {
   if (!(u > 0) || u >= TIRO.fine) return null
   const dopo = 1 - dolce(0.54, TIRO.fine, u), c = dolce(0, TIRO.carico, u) * (1 - dolce(TIRO.carico, 0.28, u))
-  return { u, c, anca: dolce(0.14, 0.26, u) * dopo, spalla: dolce(0.17, 0.33, u) * dopo, via: dolce(0.2, 0.33, u) * dopo, giu: dolce(0.3, 0.52, u) * dopo, k: dolce(0, 0.15, u) * (1 - dolce(0.58, TIRO.fine, u)), mira: dolce(0, 0.15, u) * (1 - dolce(0.16, 0.32, u)), tira: dolce(0.16, 0.34, u) * (1 - dolce(0.45, 0.95, u)) }
+  return { u, c, anca: dolce(0.14, 0.26, u) * dopo, spalla: dolce(0.17, 0.33, u) * dopo, via: dolce(0.2, 0.33, u) * dopo, giu: dolce(0.3, 0.52, u) * dopo, k: dolce(0, 0.165, u) * (1 - dolce(0.58, TIRO.fine, u)), mira: dolce(0, 0.15, u) * (1 - dolce(0.16, 0.32, u)), tira: dolce(0.16, 0.34, u) * (1 - dolce(0.45, 0.95, u)) }
 }
 /** Quello che il gioco chiama: sci o tavola, la stessa persona. */
 export function lanciaInPista(p, d, T) { if (!T) return; if (d.attrezzo === 'tavola') { braccia(p, T, true, d.guardia === 'goofy' !== !!d.fakie ? 0.08 : 0.8); p.lancio = T } else lanciaSci(p, T) }
