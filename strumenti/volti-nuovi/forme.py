@@ -6,7 +6,7 @@ DOVE=sys.argv[1]; G=gnm.G; T=gnm.A('triangles'); V0=gnm.V0.astype(float); est=G[
 M4=np.array(json.load(open('fatti/ponte.json'))).reshape(4,4).T; ks=np.linalg.norm(M4[:3,0]); R=M4[:3,:3]; pt=lambda p:p@R.T+M4[:3,3]; vr=lambda d:d@R.T
 leggi=lambda q:np.frombuffer(CB,'<'+q['t'],q['n'],q['o']); PE=CO['pezzi']; dap=leggi(PE['pelle0']['da']).astype(int)
 _,spe=KD(V0).query(V0*[-1,1,1]); pari=lambda D:(D+D[spe]*[-1,1,1])/2 # i due lati uguali: le asimmetrie le mette il gioco, persona per persona
-# ---- otto forme: seme, sesso, origini (0..3 del modello), quanto si scosta dalla media, quanto e' donna, ritocchi in millimetri
+# ---- sedici forme: seme, sesso, origini (0..3 del modello), quanto si scosta dalla media, quanto e' donna, ritocchi in millimetri
 FORME=dict(
  chiara=dict(seme=301,etnia={0:.5,2:.5},forza=.9,donna=1.05,mm=dict(mandibola=-11,naso_largo=-3,occhi_alti=.9,occhi_larghi=1.2,labbro_su=.8,labbro_giu=1,zigomi=1)),
  nora=dict(seme=302,etnia={2:1},forza=1.05,donna=1.,mm=dict(mandibola=-9,naso_largo=-1.5,naso_fuori=1.5,zigomi=2,bocca=1.5,labbro_su=.5,labbro_giu=.7,occhi_alti=.8,mento_giu=1.5)),
@@ -15,9 +15,17 @@ FORME=dict(
  piero=dict(seme=411,sesso=1,etnia={2:1},forza=1.05,donna=0,mm=dict(mandibola=-12,naso_fuori=2.5,naso_largo=-1.5,occhi_alti=.9,mento_giu=2,labbro_giu=.5)),
  luca=dict(seme=423,sesso=1,etnia={2:.7,0:.3},forza=.95,donna=.15,mm=dict(mandibola=-13,mento_giu=1,zigomi=1,occhi_alti=1.,occhi_larghi=.8,labbro_giu=.6,naso_largo=-2)),
  omar=dict(seme=431,sesso=1,etnia={3:1},forza=.95,donna=0,mm=dict(mandibola=-10,naso_largo=.5,labbro_su=1.2,labbro_giu=1.6,occhi_alti=.7,mento_giu=1.5)),
- hannes=dict(seme=447,sesso=1,etnia={2:1},forza=1.1,donna=-.25,mm=dict(mandibola=-7,mento_fuori=2,zigomi=2,occhi_alti=.7,naso_largo=-1)))
+ hannes=dict(seme=447,sesso=1,etnia={2:1},forza=1.1,donna=-.25,mm=dict(mandibola=-7,mento_fuori=2,zigomi=2,occhi_alti=.7,naso_largo=-1)),
+ giulia=dict(seme=512,etnia={2:.8,0:.2},forza=1.,donna=1.1,mm=dict(mandibola=-13,naso_largo=-2,naso_fuori=-.5,zigomi=2.5,labbro_su=1.2,labbro_giu=1.4,occhi_larghi=1.4,occhi_alti=1.)),
+ irene=dict(seme=523,etnia={2:1},forza=1.1,donna=.9,mm=dict(mandibola=-6,naso_largo=-1,naso_fuori=1,occhi_alti=.5,labbro_giu=.4,mento_fuori=1)),
+ elena=dict(seme=537,etnia={0:.4,2:.6},forza=1.05,donna=1.,mm=dict(mandibola=-9,naso_largo=-1.5,zigomi=.5,labbro_su=.6,labbro_giu=.8,occhi_alti=.7,mento_giu=2)),
+ sari=dict(seme=541,etnia={1:.55,3:.2,2:.25},forza=1.,donna=1.05,mm=dict(mandibola=-10,labbro_su=1.,labbro_giu=1.2,occhi_larghi=1.2,occhi_alti=.6,zigomi=1.5)),
+ marco=dict(seme=612,sesso=1,etnia={2:.6,0:.4},forza=1.05,donna=0,mm=dict(mandibola=-9,naso_fuori=1.5,mento_giu=1.5,occhi_alti=.8,labbro_giu=.8,zigomi=1.5)),
+ kenji=dict(seme=623,sesso=1,etnia={1:1},forza=.95,donna=.1,mm=dict(mandibola=-10,occhi_alti=.5,occhi_larghi=.6,mento_giu=1,labbro_giu=.4)),
+ toni=dict(seme=634,sesso=1,etnia={2:1},forza=1.15,donna=-.15,mm=dict(mandibola=-5,naso_largo=1,naso_fuori=2,occhi_alti=.4,mento_fuori=1)),
+ rafael=dict(seme=645,sesso=1,etnia={2:.45,0:.35,3:.2},forza=1.,donna=.05,mm=dict(mandibola=-12,naso_largo=-.5,labbro_su=.8,labbro_giu=1.1,occhi_alti=1.,occhi_larghi=.8,zigomi=1.5,mento_giu=1)))
 def pesi(f): return tratti.ritocca(gnm.persona(f['seme'],f.get('sesso',0),0,f['forza'],f['etnia'])+(S6['F']-S6['M'])*f['donna'],**f['mm'])
-W={n:pesi(f) for n,f in FORME.items()}; w0=np.mean(list(W.values()),0); piega=lambda w:np.tensordot(w,gnm.BI.astype(float),1); BASE=V0+pari(piega(w0))
+W={n:pesi(f) for n,f in FORME.items()}; w0=np.mean(list(W.values()),0); piega=lambda w:np.tensordot(w,gnm.BI.astype(float),1); w0=np.mean([W[n] for n in list(W)[:8]],0); BASE=V0+pari(piega(w0)) # la media resta quella delle prime otto
 # a riposo gli angoli della bocca stanno in piano: un filo della mossa del sorriso
 MO=np.load('mosse.npz'); BASE=BASE+pari((MO['sorrisoS']+MO['sorrisoD'])*.16)
 D={n:pari(piega(w-w0)) for n,w in W.items()}
@@ -32,6 +40,13 @@ E=N*(h*1e-3)[:,None]; E[:,1]-=1e-3*(2.2*gb(96,480,50,55)+1.1*gb(92,282,34,16)); 
 h=3.4*gb(118,440,52,52)+2.6*gb(96,520,60,30)+2.2*gb(0,575,120,26)+1.2*gb(110,340,40,28); D['peso']=pari(N*(h*1.5e-3)[:,None])
 D['gobba']=pari(N*(1.7*gb(0,322,11,20)*1e-3)[:,None])
 or_=G['ears']; b=np.sign(V0[:,0]); lon=np.clip((np.abs(V0[:,0])-.066)/.018,0,1)*(or_>.02); D['orecchie']=np.stack([b*lon*.0045,lon*0,lon*.001],1)
+# un bambino non e' un adulto piccolo: occhi grandi, naso corto, mento e mandibola piccoli, guance piene, fronte tonda
+Zb=pt(BASE); x_,y_,z_=(Zb*1000).T; y_=y_-1600; ax=abs(x_); s_=np.sign(x_); gg=lambda x,y,a,b:np.exp(-((ax-x)/a)**2-((y_-y)/b)**2); sl=lambda a,b,x:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1)); av=sl(40,75,z_); d=np.zeros_like(Zb)
+ex,ey=ax-31,y_-83; e=.17*np.exp(-((ex*ex)/520+(ey*ey)/380)**2)*sl(60,80,z_); d[:,0]+=s_*ex*e; d[:,1]+=ey*e*1.15
+n=gg(0,0,16,1e9)*sl(100,126,z_); d[:,2]-=n*np.exp(-((y_-54)/21)**2)*8.; d[:,0]-=x_*.24*gg(0,45,20,15)*sl(92,116,z_); d[:,1]+=gg(0,45,24,16)*sl(92,116,z_)*2.8
+giu=sl(12,-32,y_)*sl(-10,30,z_); d[:,1]+=giu*7.5; d[:,0]-=x_*giu*.085; d[:,2]-=giu*3.5*av
+d[:,0]+=s_*gg(44,32,20,20)*3.6*av; d[:,2]+=gg(42,32,22,20)*4.2*av; d[:,0]+=s_*gg(58,-2,16,20)*1.4*av; d[:,2]+=gg(0,135,46,24)*3.*av; d[:,2]-=gg(34,102,24,9)*2.4*av; d[:,0]-=x_*.10*gg(0,17,30,12)*av
+D['bambino']=pari(d*1e-3@np.linalg.inv(R.T))
 SK=(G['skin']>.5); 
 def segue(Dv): # occhi, denti e lingua: gli spostamenti a mano toccano solo la pelle
     return Dv

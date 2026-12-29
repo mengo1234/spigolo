@@ -18,7 +18,7 @@ try {
   const V = { vero: v !== 'prima' }
   if (parti.includes('caso')) for (let i = 0; i < 4; i++) { const Q = GENTE.slice(i * 6, i * 6 + 6); await foglio('caso-1m-' + (i + 1), Q, { ...V, dist: 1, nuda: false, lato: [340, 400], giu: .03, angoli: [8, 50] }); await foglio('caso-3m-' + (i + 1), Q, { ...V, dist: 3, nuda: false, lato: [340, 400], giu: .3, angoli: [20] }) }
   // le stesse otto persone col viso cucito e con la testa da vicino, senza cappello: la faccia non deve cambiare
-  const OTTO = [['sciatrice', 12], ['piumino', 31], ['dirndl', 44], ['nonna', 5], ['sciatore', 21], ['piumino', 8], ['cameriere', 17], ['nonno', 9]]
+  const OTTO = [['sciatrice', 12], ['piumino', 31], ['dirndl', 44], ['nonna', 5], ['sciatore', 21], ['piumino', 8], ['bambina', 7], ['nonno', 9]]
   if (parti.includes('forme')) for (const [n, vero] of [['cucita', false], ['vera', true]]) await foglio('forme-' + n, OTTO, { vero, dist: .55, nuda: true, lato: [300, 370], angoli: [0, 45, 90] })
   if (parti.includes('facce')) { const F = ['', 'stima', 'diffida', 'paura', 'allegria']; await foglio('facce-lei', F.map((f) => ['sciatrice', 12, f]), { ...V, dist: .55, lato: [320, 400], angoli: [15] }); await foglio('facce-lui', F.map((f) => ['sciatore', 21, f]), { ...V, dist: .55, lato: [320, 400], angoli: [15] }) }
 } catch (e) { errori.add(String(e.stack ?? e).slice(0, 500)) } finally { await b?.close().catch(() => {}); rmSync(segno, { force: true }); await server?.close() }

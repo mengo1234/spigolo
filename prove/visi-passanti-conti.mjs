@@ -6,7 +6,7 @@ const K = await import('../src/persone-corpo.js'), { vesti } = await import('../
 await K.caricaCorpi(); const F = await caricaForme(); let male = 0; const vuole = (si, che) => { console.log(si ? 'bene ' : 'MALE ', che); if (!si) male++ }
 const fino = (g) => { let r; do r = g.next(); while (!r.done); return r.value }
 const testa = (s) => { const c = s.capi.find((c) => c.disegno === K.DISEGNO.testa); return fino(cuciViso(F, { ricetta: s.forma.tratti.ricetta, testa: s.forma.maestra ? 'maestro' : 'tu', forma: s.forma, capo: { n: c.n, lana: c.lana, taglia: c.taglia } })) }
-const T = [['sciatrice', 12], ['piumino', 31], ['nonna', 5], ['sciatore', 21], ['piumino', 8], ['nonno', 9], ['cameriere', 17], ['montanaro', 3]], tempi = [], q = (a, p) => a.sort((x, y) => x - y)[Math.floor((a.length - 1) * p)]
+const T = [['sciatrice', 12], ['piumino', 31], ['nonna', 5], ['sciatore', 21], ['piumino', 8], ['nonno', 9], ['cameriere', 17], ['montanaro', 3], ['bambino', 4], ['bambina', 7]], tempi = [], q = (a, p) => a.sort((x, y) => x - y)[Math.floor((a.length - 1) * p)]
 for (const [tipo, seme] of T) {
   const s = vesti(tipo, seme, { cappello: true }), t0 = performance.now(), v = testa(s); tempi.push(performance.now() - t0); const sola = { ...s, capi: s.capi.filter((c) => c.disegno === K.DISEGNO.testa), riga: 0 }, g = K.cuci([sola], 0), P = g.attributes.position.array, W = g.attributes.chi.array, UV = g.attributes.uvp.array
   // distanza dei punti del viso cucito dai triangoli (qui: dal punto più vicino, nella direzione della luce) della testa nuova
@@ -17,5 +17,5 @@ for (const [tipo, seme] of T) {
 }
 const a = testa(vesti('piumino', 31)), b = testa(vesti('piumino', 31)); vuole(a.pos.every((x, i) => x === b.pos[i]), 'la stessa persona è sempre uguale')
 { const V = [...Array(24)].map((_, i) => testa(vesti('sciatore', 40 + i, { cappello: true })).pos); let m = 9, chi = ''; for (let i = 0; i < 24; i++) for (let j = 0; j < i; j++) { let s = 0; for (let k = 0; k < 12532 * 3; k += 21) s += (V[i][k] - V[j][k]) ** 2; s = Math.sqrt(s / 1791); if (s < m) { m = s; chi = `${40 + j} e ${40 + i}` } } vuole(m > .0006, `ventiquattro sciatori: i due più simili (${chi}) differiscono di ${(m * 1000).toFixed(2)} mm in media quadratica`) }
-{ let n = 0; for (let i = 0; i < 200; i++) if (vesti('bambino', i).forma.tratti.ricetta) n++; vuole(n === 0, 'i bambini non prendono le forme da adulti') }
+{ let n = 0; for (let i = 0; i < 200; i++) for (const t of ['bambino', 'bambina']) { const s = vesti(t, i), f = s.forma.tratti.ricetta.f; if (!(f.bambino >= .85) || f.gobba || f.eta || s.capi.some((c) => /barba|baffi|pizzetto|ricrescita/.test(c.n))) n++ } vuole(n === 0, 'quattrocento bambini: tutti con proporzioni da bambino, niente barba, gobba o rughe') }
 console.log('una testa', q(tempi, .5).toFixed(0), 'ms in mezzo'); console.log(male ? 'NON riuscita' : 'riuscita'); process.exit(male ? 1 : 0)

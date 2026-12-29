@@ -11,20 +11,24 @@ export function caricaCampo(cartella) {
 export const campoPronto = () => !!C
 
 /** Le basi, nell'ordine del file. Se il file ne ha altre in più, chi non le nomina non le usa. */
-export const DONNE = ['chiara', 'nora', 'marta', 'amina'], UOMINI = ['piero', 'luca', 'omar', 'hannes']
+export const DONNE = ['chiara', 'nora', 'marta', 'amina', 'giulia', 'irene', 'elena', 'sari'], UOMINI = ['piero', 'luca', 'omar', 'hannes', 'marco', 'kenji', 'toni', 'rafael']
 /** Da dove viene: la pelle, i capelli e gli occhi vanno d'accordo coi lineamenti. */
-const ORIGINE = { marta: 'asia', amina: 'africa', omar: 'africa' }
+const ORIGINE = { marta: 'asia', amina: 'africa', omar: 'africa', sari: 'latina', kenji: 'asia', rafael: 'latina' }
 export const TINTE = {
   asia: { pelle: [0xd4ab8a, 0xc79a78, 0xb98a68], capelli: [0x15100c, 0x1c1410, 0x2a1a10], iride: [0x3a2616, 0x2c1c12] },
+  latina: { pelle: [0xc29077, 0xb0806a, 0x9c6e54], capelli: [0x15100c, 0x2a1a10, 0x3d2616], iride: [0x3a2616, 0x5b3d22] },
   africa: { pelle: [0x8e6450, 0x74503d, 0x63402e, 0x523425], capelli: [0x15100c, 0x1a120d], iride: [0x3a2616, 0x2a1a10] },
 }
 const TRATTI = { naso_largo: .8, naso_fuori: .9, naso_su: .8, mandibola: .7, zigomi: .8, mento_giu: .8, mento_fuori: .7, occhi_larghi: .55, occhi_alti: .6, mandorla: .5, labbra: .8, bocca: .7, fronte: .5, gobba: .8, orecchie: .7 }
 const STORTI = { naso_fuori: 0, mandibola: .30, zigomi: .35, occhi_alti: .40, mandorla: .30, bocca: .30, orecchie: .5, mento_giu: 0 }
 /** La ricetta di una persona: { f: { nome: quanto }, s: { nome: quanto di più a sinistra e di meno a destra }, origine }. r: un dado suo. */
-export function ricetta(r, { donna, vecchio, robusto = 0 }) {
+export function ricetta(r, { donna, vecchio, robusto = 0, bambino = false }) {
   const L = donna ? DONNE : UOMINI, g = () => (r() + r() + r() - 1.5) * 1.35, dado = r(), f = {}, s = {} // g: a campana, quasi sempre fra -1.5 e 1.5
   const nostre = L.filter((n) => !ORIGINE[n]), altre = L.filter((n) => ORIGINE[n]), prima = dado < .84 || !altre.length ? nostre[r() * nostre.length | 0] : altre[r() * altre.length | 0], resto = (ORIGINE[prima] ? altre.concat(nostre) : nostre).filter((n) => n !== prima), seconda = resto[r() * resto.length | 0], k = seconda && ORIGINE[seconda] === ORIGINE[prima] ? r.fra(-.25, .5) : r.fra(-.1, .2)
   f[prima] = 1 - k; if (seconda) f[seconda] = k; const terza = L[r() * L.length | 0]; f[terza] = (f[terza] ?? 0) + r.fra(-.12, .12)
+  if (bambino) { // i lineamenti dei grandi a metà, e sopra le proporzioni da bambino
+    for (const n in f) f[n] *= .6; f.bambino = r.fra(.85, 1.1); for (const n of ['naso_largo', 'naso_su', 'zigomi', 'occhi_larghi', 'mandorla', 'labbra', 'bocca', 'orecchie']) f[n] = g() * .5 * TRATTI[n]; f.peso = r.fra(-.1, .4); for (const n of ['zigomi', 'occhi_alti', 'bocca']) s[n] = g() * .15
+    return { f, s, origine: ORIGINE[prima] ?? null } }
   for (const n in TRATTI) f[n] = g() * TRATTI[n]
   if (donna) { f.mandibola -= .35; f.naso_fuori -= .2; f.gobba = Math.min(f.gobba, .5); f.occhi_alti += .25; f.orecchie = Math.min(f.orecchie, .4) }
   f.peso = Math.max(-.7, Math.min(1.25, robusto * 1.1 + g() * .3)); f.eta = vecchio ? r.fra(.75, 1.15) : Math.max(0, g() * .12)

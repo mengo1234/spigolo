@@ -1,6 +1,7 @@
 // Il corpo con le ossa (persone-corpo.js) per chi scia vicino a te: carabinieri, chi scappa, chi cade. Le mosse sono le stesse della gente in pista
 // (figure-azione.js, folla.js): di ognuna si tengono i punti — bacino, mani, piedi, sci, bastoni — e il corpo ci arriva con la cinematica inversa.
 // Da lontano resta il corpo leggero di folla.js: si passa dall'uno all'altro sciogliendo.
+import { propone } from './visi-vicini.js'
 import { baseDivisa, calzaDivisa, ripristinaPiedi } from './appoggi-divisa.js'
 import { vola } from './casco-via.js'
 import * as THREE from 'three'
@@ -77,6 +78,7 @@ export class CorpiVeri {
     const o = n.ossuto, L = dist < (o.L ? 6.5 : 7.5) ? 0 : 1, D = K.datiOssa, k = o.riga * K.RIGA + LIV; o.L = L; o.g.visible = true; D[k] = L; D[k + 1] = -5; D[k + 2] = o.mix; D[k + 3] = 1; o.maglie[0].visible = !L; o.maglie[1].visible = !!L; if (!L && this.persone?.punti) fascia(o.maglie[0].geometry, this.persone.punti / Math.max(0.3, dist - 0.6)); n.maglie[0].parent.visible = o.mix < 1; const cose = o.mix > 0.5; for (const m of [...o.sci, ...o.aste]) m.visible = cose; if (n.azione?.perso) { o.sci[0].visible &&= !n.azione.perso.sci; for (const i of [0, 1]) if (n.azione.perso.via?.[i]) o.sci[i].visible = false; o.aste[1].visible &&= !n.azione.perso.asta } /* volati via nell'urto: src/urti.js */ if (o.caschi) o.caschi.forEach((c, i) => { c.visible = cose && i === L && n.azione?.perso?.casco !== 'via' })
     o.az = n.azione; this.posa(o, w, chi); if (n.azione?.perso?.casco === 'vuole' && o.caschi && o.mix > 0.9) this.saltaCasco(n, o, L); if (o.caschi && o.mix > 0.5) this.viso(n, o, o.caschi)
     if (o.nato) { o.nato = false; this.eredita(n, o) }
+    if (!L && o.mix >= 1 && dist < 12 && !n.azione?.monco && !n.azione?.aperto) { const q = o.primoPiano ??= { chi: o, spec: o.spec, posa: o.P, riga: o.riga, maglia: null, dist: 0 }; q.maglia = o.maglie[0]; q.dist = dist; propone(q) } // il viso da vicino: src/visi-vicini.js
   }
   /** Botta in faccia: la lente si crepa o parte (sfuse.js). Resta così per tutta la partita, anche se il corpo passa a un altro e poi torna. */
   viso(n, o, T) { const F = this.persone?.sfuse, p = n.azione?.perso; if (!F) return; F.porta(T, n); if (!p?.lente) return; const k = p.lente; p.lente = 0; F.viso(T, k, [(n.azione.vx ?? 0) * 0.8, 0, (n.azione.vz ?? 0) * 0.8], n) }
