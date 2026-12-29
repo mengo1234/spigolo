@@ -112,7 +112,7 @@ export const FORME = {
 }
 /** Gli zaini di src/zaini.js, cuciti sulla giacca della gente e portati con l'origine sull'osso della schiena. */
 let giacca = null
-function schiena() {
+export function schiena() {
   if (giacca) return giacca; let capo = null; for (let i = 1; !capo; i++) capo = vesti('sciatore', i).capi.find((c) => c.n === 'giacca')
   const g = cuci([{ capi: [capo], forma: {}, riga: 0 }], 0), n = g.attributes.position.count, w = g.attributes.pesi4, p = new Float32Array(n * 4); for (let i = 0; i < n * 4; i++) p[i] = w.array[i] / 255
   giacca = new THREE.BufferGeometry(); for (const [k, a] of [['position', g.attributes.position], ['normal', g.attributes.normal], ['skinWeight', new THREE.BufferAttribute(p, 4)], ['skinIndex', new THREE.BufferAttribute(new Uint16Array(g.attributes.ossa4.array), 4)]]) giacca.setAttribute(k, a); return giacca
