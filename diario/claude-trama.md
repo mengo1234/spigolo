@@ -398,3 +398,11 @@ Fermi per la registrazione, salvo correzioni di Fabio. Umore «neutro» vuol dir
 - Kassian: il dubbio cresce se scappi (lui arriva a 47 km/h), gli stai alla larga o resti piantato più di 9 secondi. Cadere non è sospetto.
 - Prova: `node prove/compagni.mjs` (0, 10, 17, 34, 40 e 80 km/h, cadute, soste, curve larghe). **Non ancora visto in gioco.**
 - Preso il segno nuovo di schermo (ccd80733), più grande in `punta`. Da vedere in gioco con cavo nuovo, finale «tutti», proposta di Ilse e `guardie-buio`: `SCENE=filo,fianco,fine-tutti,ilse-proposta,guardie-buio`.
+
+### Visti in gioco (quarto passaggio, PC, qualità Ultra)
+- Kassian era sempre fuori campo, a 37-70 gradi di lato. Ora scende poco davanti a te, a 2,5 metri di lato: in simulazione si vede il 98% del tempo anche col telefono in piedi, e nelle foto c'è sui tre schermi.
+- Il cavo a strisce sembrava un paletto e finiva a mezz'aria accanto alla gamba. Ora è tutto arancio, a onde quando è lento, ed entra nella giacca all'altezza del fianco, anche in curva. Visto.
+- **A schermo:** di notte, se freni, la guardia sta proprio dietro di te e il segno restava nascosto da te, dalle monete e da un fumetto. Ora si disegna davanti a tutto (`depthTest: false`). Visto di giorno (`fianco`) e di notte (`guardie-buio`), in giallo; il rosso di «ti guarda» non è ancora stato fotografato.
+- **A parlato:** al primo incontro un personaggio può comparire tardi. Nella prova di notte la prima guardia non era pronta dopo 120 secondi (due giri su due), Ilse dopo 63. Il passo che resta in attesa sembra `compilaPrima` in `Compagnia.di` (`src/attori.js`), non verificato: la prova disegna di continuo mentre aspetta, quindi in partita può essere molto meno. Da misurare a gioco vivo.
+- `guardie-buio` resta segnata rossa in `esiti.json` solo per quel caricamento sul telefono in piedi; steso e computer sono pronti.
+- Finale «Una riga per volta» e proposta di Ilse: visti, a posto. Testi già incisi non toccati.
