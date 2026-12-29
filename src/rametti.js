@@ -40,7 +40,7 @@ class Rametto {
   }
   chiudi() { const g = new THREE.BufferGeometry(), f = (a, n) => new THREE.Float32BufferAttribute(a, n); g.setAttribute('position', f(this.pos, 3)); g.setAttribute('normal', f(this.nor, 3)); g.setAttribute('color', f(this.col, 3)); g.setAttribute('piega', f(this.t, 1)); g.setIndex(this.idx); return g }
 }
-const VERDE = [0.082, 0.140, 0.082], GIOVANE = [0.112, 0.182, 0.098], LEGNO = [0.135, 0.082, 0.047], CEMBRO = [0.105, 0.150, 0.098], PAGLIA = [0.235, 0.170, 0.105]
+const VERDE = [0.082, 0.140, 0.082], GIOVANE = [0.112, 0.182, 0.098], LEGNO = [0.135, 0.082, 0.047], CEMBRO = [0.105, 0.150, 0.098], PAGLIA = [0.235, 0.170, 0.105], GRIGIO = [0.150, 0.122, 0.100]
 
 /** Abete rosso: l'asse, i rametti ai lati che stanno quasi in piano ma non del tutto, ognuno uno scovolino di aghi corti e fitti. */
 function abete(seme) {
@@ -70,10 +70,24 @@ function larice(seme) {
   for (let k = 0; k < 2; k++) { const u = 0.42 + 0.3 * k + 0.1 * F.r(), A = asse(u); F.legno((v) => V(A.x, A.y + 0.008 + 0.048 * v, A.z), 0.014, 0.005, 2, 5, [0.135, 0.092, 0.062], u, u) }
   return F.chiudi()
 }
-const SPECIE = { abete, cembro, larice }, SEMI = [3, 8]
+/** Latifoglia spoglia: ogni rametto si divide in due, coi getti che salgono e le gemme in punta e ai nodi. */
+function foglia(seme) {
+  const F = new Rametto(seme), gemma = (A, d, c = 1) => F.legno((v) => A.clone().addScaledVector(d, 0.019 * v), 0.0052, 0.0020, 1, 4, [0.165 * c, 0.098 * c, 0.076 * c], 1, 1)
+  const cresce = (A, d, L, r, g, t) => { // d: il verso; g: quante volte si è già diviso
+    const via = V(0, F.r() - 0.5, F.r() - 0.5).multiplyScalar(0.24), P = (v) => A.clone().addScaledVector(d, L * v).addScaledVector(via, L * v * v), t1 = Math.min(1, t + L), B = P(1), W = B.clone().sub(P(0.85)).normalize()
+    F.legno(P, r, r * 0.66, 3, 4, GRIGIO.map((x) => x * (1 + 0.14 * g)), t, t1)
+    for (let k = 1; k < 4; k++) { const e = V(0.5, Math.sin(k * 2.4 + g), Math.cos(k * 2.4 + g)).normalize(); if (g && k & 1) gemma(P(k * 0.25), e, 0.9) }
+    if (g === 3 || L < 0.09) { gemma(B, W); return }
+    const a = F.r() * 6.283, x = V(0, 1, 0).cross(W).normalize(), y = W.clone().cross(x), e = x.multiplyScalar(Math.cos(a)).addScaledVector(y, Math.sin(a)), apri = (q, l) => W.clone().multiplyScalar(Math.cos(q)).addScaledVector(e, l * Math.sin(q)).add(V(0.12, 0, 0)).normalize()
+    cresce(B, apri(0.24, 1), L * (0.76 + 0.12 * F.r()), r * 0.68, g + 1, t1); cresce(B, apri(0.62, -1), L * (0.60 + 0.16 * F.r()), r * 0.56, g + 1, t1)
+    if (g < 2) for (const [u, l] of [[0.42, 1], [0.70, -1]]) { const b = a + 1.57, k = V(0, 1, 0).cross(W).normalize(), f = k.clone().multiplyScalar(Math.cos(b)).addScaledVector(W.clone().cross(k), Math.sin(b)); cresce(P(u), W.clone().multiplyScalar(0.72).addScaledVector(f, 0.69 * l).normalize(), L * 0.56, r * 0.46, g + 2, t + L * u) }
+  }
+  cresce(V(0, 0, 0), V(1, 0.02, 0.02).normalize(), 0.33, 0.0115, 0, 0); return F.chiudi()
+}
+const SPECIE = { abete, cembro, larice, foglia }, SEMI = [3, 8]
 /** Quanto è largo ogni rametto (mezza larghezza, vista per vista) e dove comincia e finisce: le lame sono tagliate su misura. */
-export const TAGLIE = { abete: { mezza: [0.39, 0.27, 0.27], da: -0.03, a: 1.07 }, cembro: { mezza: [0.40, 0.40, 0.40], da: -0.03, a: 1.0 }, larice: { mezza: [0.40, 0.30, 0.30], da: -0.03, a: 1.04 } }
-export const VISTE = 3, RIGHE = ['abete', 'larice', 'cembro'], COLONNE = VISTE * 2
+export const TAGLIE = { abete: { mezza: [0.39, 0.27, 0.27], da: -0.03, a: 1.07 }, cembro: { mezza: [0.40, 0.40, 0.40], da: -0.03, a: 1.0 }, larice: { mezza: [0.40, 0.30, 0.30], da: -0.03, a: 1.04 }, foglia: { mezza: [0.41, 0.41, 0.41], da: -0.02, a: 1.06 } }
+export const VISTE = 3, RIGHE = ['abete', 'larice', 'cembro', 'foglia'], COLONNE = VISTE * 2
 const LATO = 0.42 // mezza larghezza di una foto; in lungo va da −0,04 a 1,08
 /** Il riquadro della foto: specie, quale dei due rametti, vista. */
 export const riquadro = (specie, quale, vista) => [(quale * VISTE + vista) / COLONNE, RIGHE.indexOf(specie) / RIGHE.length, 1 / COLONNE, 1 / RIGHE.length]
@@ -93,7 +107,7 @@ export function fotografaRametti(r) {
     rt.scissorTest = true
     RIGHE.forEach((specie, j) => { for (let q = 0; q < 2; q++) { const g = SPECIE[specie](SEMI[q] + j * 20), o = new THREE.Mesh(g, mat); o.frustumCulled = false; s.add(o)
       for (let k = 0; k < VISTE; k++) { const a = k * Math.PI / VISTE, su = V(0, Math.cos(a), Math.sin(a)); c.position.copy(su).multiplyScalar(2); c.up.set(1, 0, 0); c.lookAt(0, 0, 0); c.updateMatrixWorld()
-        const x = (q * VISTE + k) * W; rt.viewport.set(x, j * H, W, H); rt.scissor.set(x, j * H, W, H); r.setRenderTarget(rt); const f = specie === 'larice' ? PAGLIA : specie === 'cembro' ? CEMBRO : VERDE; r.setClearColor(new THREE.Color(...f.map((v) => v * 0.8)), 0); r.clear(); r.render(s, c) }
+        const x = (q * VISTE + k) * W; rt.viewport.set(x, j * H, W, H); rt.scissor.set(x, j * H, W, H); r.setRenderTarget(rt); const f = specie === 'larice' ? PAGLIA : specie === 'cembro' ? CEMBRO : specie === 'foglia' ? GRIGIO : VERDE; r.setClearColor(new THREE.Color(...f.map((v) => v * 0.8)), 0); r.clear(); r.render(s, c) }
       s.remove(o); g.dispose() } })
     r.setRenderTarget(null); rt.scissorTest = false; r.autoClear = auto; r.toneMapping = tono; r.shadowMap.autoUpdate = ombre; r.setClearColor(fondo, alfa); mat.dispose()
   }

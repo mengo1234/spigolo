@@ -222,13 +222,13 @@ export class Pedone {
     if (this.volo) { const s = o.suola ?? 0.074; F.p[0] = [-0.11, s, 0.055]; F.p[1] = [0.11, s, 0.055]; F.a[1] = 0.97; inAria(F, { volo: this.volo, vy: this.vy, slancio: this.slancio }) }
     const p = { ...posaIdeale(0), rotta: 0, spigolo: 0, tempo: scena.t, vento: 0, braccia: BRACCIA, sparisce: [1, 1], mani: ['sciolta', 'sciolta'], scalzo: 1 }; { const R = this.raccordo; if (R) { const w = 1 - dolce(0, 0.4, R.t += dt); if (w <= 0 || d.caduta || this.volo) this.raccordo = null; else for (const k of ['m', 'g', 'p', 'gi', 'sc']) for (const i of [0, 1]) misto(F[k][i], R.F[k][i], w) } /* appena usciti dall'acqua */ const G = M.lago?.gelo; if (G?.tremore > 0.02 && !d.caduta) G.trema(F, 1 - liscio(0.2, 1.4, o.v), !this.pugni && !this.fuso && !this.raccordo, dt) } this.sopra?.(F, p, dt)
     F.fusi = null; if (this.fuso) this.riparte(F, tu, o, dt)
-    d.vesti?.(p); d.posaCubi?.(p); p.sparisce = [1, 1]; if (p.mani) p.mani = p.mani.map((q) => (q === 'bastone' && !this.pugni ? 'sciolta' : q ?? 'sciolta'))
+    d.vesti?.(p); d.posaCubi?.(p); if (d.caduta || this.volo) scena.gesto?.via(); scena.gesto?.posa(p, F); p.sparisce = [1, 1]; if (p.mani) p.mani = p.mani.map((q) => (q === 'bastone' && !this.pugni ? 'sciolta' : q ?? 'sciolta'))
     F.libere = !!p.tiene; let q = p; const mangia = scena.d === d && (d.avantiPetto = null, d.ritocca)
     if (d.caduta) { q = posaCaduta(p, d.caduta); if (q.caduto) { q.caduto.sganci = [1, 1]; q.caduto.cadute = [0, 0]; q.caduto.nascosta = true } }
     else if (this.semplice?.()) { // si mangia, o ci sono le manette: comandano le braccia di chi le muove
       const w = liscio(0.05, 1, o.v); q = { ...p, base: 0.62, piega: 9 + 8 * w, bustoAvanti: Math.min(16, p.bustoAvanti ?? 9), passi: F.p.map((f) => -f[2] + F.a[2]), alzaS: Math.max(0, F.p[0][1] - (o.suola ?? 0.074)), alzaD: Math.max(0, F.p[1][1] - (o.suola ?? 0.074)), caduto: null }; if (mangia) q = d.ritocca(q, dt) ?? q
     } else { if (mangia) d.ritocca({ ...p, caduto: F }, dt); q.caduto = F }
-    tu.applica(q); if (T) { const c = this.sotto ??= { aperti: [1, 1], centro: V(0, -9, 0), q: new THREE.Quaternion(), z: [-0.27, 0.27], gira: [0, 0] }; T.segui(c) }
+    tu.applica(q); scena.gesto?.segui(tu); if (T) { const c = this.sotto ??= { aperti: [1, 1], centro: V(0, -9, 0), q: new THREE.Quaternion(), z: [-0.27, 0.27], gira: [0, 0] }; T.segui(c) }
     tu.colloca(d.x, d.z, d.caduta ? M : DRITTO, d.rotta, (d.caduta ? y : o.quota) - (d.affondo ?? 0)); tu.gruppo.updateMatrixWorld(true); this.dopo?.(tu, dt)
     const fx = scena.fxAp; fx.trAp?.azzera?.(); if (d.caduta) fx.strisci?.(d); fx.solchi?.azzera?.(); fx.tr?.azzera?.(); fx.zolle.aggiorna(dt, d.fresca ?? 0); fx.impronta?.aggiorna(); fx.sp.scorre?.(); fx.scrolla?.(dt, d, tu); this.inquadra(scena, dt)
   }
