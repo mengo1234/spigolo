@@ -35,3 +35,8 @@ Ruote in Blender (`strumenti/ruote.py`, `src/ruote-vere.js`): montate sull'auto 
 Fanali di dietro: colore dal foglio sfocato, prismi e riflettore nello shader.
 Studio: `prove/abitacoli-studio.txt` va scritto solo quando serve lo studio e tolto prima di main, altrimenti il giro `abitacoli` non prova il gioco.
 Ruote viste nello studio (otto modelli) e nel gioco sulle auto parcheggiate (suv, berlina, compatta, fuoristrada). In prima persona si spengono anche i denti di chi guida (`vista-dentro.js`): sono una maglia a parte. Da fare: ms sul PC, motoslitta e gatto da dentro in partita.
+
+## Autobus tripla A e viaggio a bordo (ramo claude/spigolo-autobus, NON su main)
+- Modello nuovo da Blender (`strumenti/autobus.py` → `public/auto/autobus.*`), `src/autobus.js`, persone vere sedute `src/autobus-gente.js`.
+- `src/autobus-viaggio.js`: il giocatore sale dalla porta davanti, cammina nel corridoio, si tiene ai pali, si siede (vista dagli occhi), prenota la fermata, scende. Provato solo senza grafica: `node prove/autobus-viaggio.mjs`.
+- Da fare: foto nello studio dopo l'ultima cottura (la scocca rifatta non è ancora stata vista) e nel gioco con `prove/spigolo-autobus.mjs` (mai lanciata); poi correzioni e `strumenti/su-main.mjs`.

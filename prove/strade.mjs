@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs'
 import * as THREE from 'three'
 import { AZIONI } from '../src/movimenti.js'
-const finto = () => new Proxy(function () {}, { get: (t, n) => (n === Symbol.toPrimitive ? () => 10 : n === 'width' || n === 'height' ? 64 : finto()), set: () => true, apply: () => finto() }); globalThis.document = { createElement: () => finto() }
+const finto = () => new Proxy(function () {}, { get: (t, n) => (n === Symbol.toPrimitive ? () => 10 : n === 'width' || n === 'height' ? 64 : finto()), set: () => true, apply: () => finto() }); globalThis.document = { createElement: () => finto(), fonts: { load: () => Promise.resolve() } }
 const { Traffico } = await import('../src/traffico.js'), { Rete, Pilota, davanti } = await import('../src/pilota.js'), { Auto } = await import('../src/fisica-auto.js'), { FondoStrada, lastra } = await import('../src/fondo-strada.js'), { Caccia } = await import('../src/inseguimento.js'), { InseguimentoAuto } = await import('../src/inseguimento-auto.js'), { StradeVive } = await import('../src/strade-vive.js'), { LUCE } = await import('../src/luce.js')
 let male = 0; const ok = (si, che, d = '') => { if (!si) male++; console.log(`${si ? 'ok ' : 'NO '} ${che}${d ? ' · ' + d : ''}`) }
 let seme = 7; const dado = () => ((seme = (seme * 16807) % 2147483647) - 1) / 2147483646; Math.random = dado

@@ -5,6 +5,7 @@ import { AUTOBUS, autobus, SPAZZANEVE, spazzaneve } from './mezzi-strada.js'
 import { FondoStrada } from './fondo-strada.js'
 import { LUCE } from './luce.js'
 import { AZIONI } from './movimenti.js'
+import { ViaggioAutobus } from './autobus-viaggio.js'
 const gira = (a) => Math.atan2(Math.sin(a), Math.cos(a))
 const caso = (a, b) => a + Math.random() * (b - a), GRADINO = 0.36, PIANO = 0.65
 const posa = (modello) => ({ k: 5, m: new THREE.Matrix4(), moto: [0, 0, 1, 0], x: 0, z: 0, s: 0.4, c: new THREE.Color(1, 1, 1), modello, chi: null })
@@ -12,6 +13,7 @@ const posa = (modello) => ({ k: 5, m: new THREE.Matrix4(), moto: [0, 0, 1, 0], x
 export class StradeVive {
   constructor(io) {
     this.io = io; const T = this.T = io.M.paese.traffico, F = T.bus; this.fondo = new FondoStrada(T.tratti, (x, z) => !!F && Math.hypot(x - F.x, z - F.z) < 34); this.mezzi = {}; this.t = 0; this.gente = 5; this.sci = 3; this.dentro = null; this.pausa = 6
+    this.viaggio = new ViaggioAutobus(this)
     T.proprio = { bus: () => posa(AUTOBUS), spazza: () => posa(SPAZZANEVE) }; T.prudenza = (c) => { const f = this.fondo.che(c.x + c.fx * 5, c.z + c.fz * 5); return f === 'ghiaccio' ? 0.62 : f === 'battuta' ? 0.74 : 1 }
   }
   mezzo(che) { let m = this.mezzi[che]; if (!m) { m = this.mezzi[che] = che === 'bus' ? autobus() : spazzaneve(); m.g.matrixAutoUpdate = false; m.g.visible = false; this.io.M.scena.add(m.g) } return m }
@@ -20,11 +22,11 @@ export class StradeVive {
     // uno alla volta, e solo quando servono: costruirli tutti e due insieme si sentirebbe
     const bus = T.auto.find((c) => c.bus && c.proprio), sp = T.auto.find((c) => c.spazza); if (!this.mezzi.bus) this.mezzo('bus'); else if (!this.mezzi.spazza) this.mezzo('spazza')
     if (T.vive?.length && !sp && (this.pausa -= dt) < 0) { this.pausa = 8; if (U.z > 0.02 || U.x > 0.12 || Math.random() < 0.22) T.nasciSpazza?.(d.x, d.z) }
-    this.disegna('bus', bus, dt, d); this.disegna('spazza', sp, dt, d); if (bus) this.fermata(bus, dt); if (sp) this.pulisce(sp, dt, d, U)
+    this.disegna('bus', bus, dt, d); this.disegna('spazza', sp, dt, d); this.viaggio.passo(dt); if (bus) this.fermata(bus, dt); if (sp) this.pulisce(sp, dt, d, U)
   }
   disegna(che, c, dt, d) {
-    const m = this.mezzi[che]; if (!m) return; const si = !!c && Math.hypot(c.x - d.x, c.z - d.z) < 330; m.g.visible = si; if (!si) return
-    m.g.matrix.copy(c.posa.m); m.g.matrixWorldNeedsUpdate = true; if (che === 'bus') { const era = this.aperte ?? 0; this.aperte = m.muovi(c, dt, { porte: !!c.porte, gente: this.gente, sci: this.sci }); if (c.porte && era === 0 || !c.porte && era === 1) this.sbuffo(c, d) } else m.muovi(c, dt, { giu: true, t: this.t, porta: this.carico ?? 0 })
+    const m = this.mezzi[che]; if (!m) return; const si = !!c && Math.hypot(c.x - d.x, c.z - d.z) < 330; m.g.visible = si; if (!si) { if (che === 'bus') m.viaggiano(this.io.M.persone, dt, 1e9, 0, 0); return }
+    m.g.matrix.copy(c.posa.m); m.g.matrixWorldNeedsUpdate = true; if (che === 'bus') { const era = this.aperte ?? 0; this.aperte = m.muovi(c, dt, { porte: !!c.porte, gente: this.gente, sci: this.sci }); m.viaggiano(this.io.M.persone, dt, Math.hypot(c.x - d.x, c.z - d.z), this.gente, c.sterzo); if (c.porte && era === 0 || !c.porte && era === 1) this.sbuffo(c, d) } else m.muovi(c, dt, { giu: true, t: this.t, porta: this.carico ?? 0 })
   }
   /** L'aria compressa delle porte. */
   sbuffo(c, d) { const s = this.A?.suono, l = Math.hypot(c.x - d.x, c.z - d.z), v = 0.35 / (1 + (l / 9) ** 2); if (s?.soffio && s.buf && v > 0.01) s.soffio(s.buf, 'bandpass', 2600, v, 0.55) }

@@ -4,6 +4,7 @@
 import * as THREE from 'three'
 import { officina } from './telone.js'
 import { segnalatori } from './equipaggiamento-mezzi.js'
+import { AutobusVero } from './autobus.js'
 const GOMMA = 0x1d2023, FERRO = 0x3a4045, LEGA = 0xa9aeb0, SCURO = 0x24282c, BIANCO = 0xe8e6df, PETROLIO = 0x1f6f78, SABBIA = 0xd9a441, ARANCIO = 0xd9651a, caso = (a, b = 0) => { const n = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return n - Math.floor(n) }
 export const AUTOBUS = { nome: 'autobus', largo: 2.4, alto: 2.98, lungo: 8.6, assi: [[0.45, 2.2, 0.45], [0.45, -2.35, 0.45]] }
 export const SPAZZANEVE = { nome: 'spazzaneve', largo: 2.4, alto: 3.0, lungo: 7.0, assi: [[0.5, 1.75, 0.5], [0.5, -1.95, 0.5]] }
@@ -52,8 +53,8 @@ export function autobus() {
   // le porte: due ante per vano, col perno al bordo; si ripiegano in fuori
   const ante = []; for (const [z, w] of PORTE) for (const s of [1, -1]) { const p = new THREE.Group(), A = officina(), l = w / 2 - 0.01; p.position.set(-X + 0.03, 0, z + s * w / 2); for (const [y, h, d, o] of [[0.36, 0.10, l, 0], [2.30, 0.08, l, 0], [1.33, 2.0, 0.05, -1], [1.33, 2.0, 0.05, 1]]) A.pezzo(0, y, -s * (l / 2) + o * (l / 2 - 0.03), 0.05, h, d, SCURO, 0.012); A.pezzo(0, 0.62, -s * l / 2, 0.03, 0.50, l - 0.08, PETROLIO, 0.01); A.tubo([0.05, 1.0, -s * (l - 0.1)], [0.05, 1.55, -s * (l - 0.1)], 0.014, SABBIA); p.add(A.chiudi('Anta', 0.5), vetro('Vetro anta', [[0, 1.58, -s * l / 2, 0.012, 1.40, l - 0.06]])); g.add(p); ante.push({ p, s }) }
   const gira = ruote(g, m, 0.28), dentro = POSTI.map(([x, y, z], i) => [caso(i, 12), i, x, y, z]).sort((a, b) => a[0] - b[0]).map(([, i, x, y, z]) => { const o = seduto(i + 3); o.position.set(x, y, z); o.visible = false; g.add(o); return o }), autista = seduto(77); autista.position.set(0.62, 0.98, 3.08); g.add(autista); let aperte = 0
-  g.traverse((o) => { if (o.isMesh) o.userData.condivisa = false })
-  return { g, modello: m, muovi(c, dt, { porte = false, gente = 0, sci: n = 0 } = {}) { aperte += Math.sign((porte ? 1 : 0) - aperte) * Math.min(dt / 1.1, Math.abs((porte ? 1 : 0) - aperte)); const k = aperte * aperte * (3 - 2 * aperte); for (const { p, s } of ante) { p.rotation.y = -s * 1.42 * k; p.position.x = -1.17 - 0.05 * k } gira(c.giro, c.sterzo); dentro.forEach((o, i) => (o.visible = i < gente)); sci.forEach((o, i) => (o.visible = i < n)); S.material.color.setHex(c.frena ? 0xff3020 : 0x7a1410); return aperte } }
+  g.traverse((o) => { if (o.isMesh) o.userData.condivisa = false }); const semplice = [...g.children], vero = new AutobusVero(g, m); let cambiato = false // il modello di Blender prende il posto di questo quando è pronto
+  return { g, modello: m, posti: () => vero.posti, scrive: (t) => vero.scrive(t), viaggiano: (P, dt, dist, gente, sterzo) => vero.viaggiano(P, dt, dist, gente, sterzo), muovi(c, dt, { porte = false, gente = 0, sci: n = 0 } = {}) { aperte += Math.sign((porte ? 1 : 0) - aperte) * Math.min(dt / 1.1, Math.abs((porte ? 1 : 0) - aperte)); const k = aperte * aperte * (3 - 2 * aperte); vero.muovi(c, dt, { k, gente, sci: n }); if (vero.radice && !cambiato) { vero.radice.visible = true; if (vero.pronto()) { cambiato = true; for (const o of semplice) { o.removeFromParent(); o.traverse((q) => { q.geometry?.dispose() }) } } } if (cambiato) return aperte; for (const { p, s } of ante) { p.rotation.y = -s * 1.42 * k; p.position.x = -1.17 - 0.05 * k } gira(c.giro, c.sterzo); dentro.forEach((o, i) => (o.visible = i < gente)); sci.forEach((o, i) => (o.visible = i < n)); S.material.color.setHex(c.frena ? 0xff3020 : 0x7a1410); return aperte } }
 }
 
 export function spazzaneve() {

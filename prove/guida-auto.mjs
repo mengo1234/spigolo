@@ -17,6 +17,7 @@ if (!process.argv[2]) { // quattro processi indipendenti: stessi controlli, un q
 const SOLO = process.argv[2], resto = SOLO === 'resto'
 let male = 0; const ok = (si, che, d = '') => { if (!si) male++; console.log(`${si ? 'ok ' : 'NO '} ${che}${d ? ' · ' + d : ''}`) }
 const finto = () => new Proxy(function () {}, { get: (t, n) => (n === Symbol.toPrimitive ? () => 10 : n === 'width' || n === 'height' ? 64 : n === 'dataset' ? {} : finto()), set: () => true, apply: () => finto() })
+await import('../src/sciatore.js') // prima del documento finto: cercherebbe caratteri e modelli
 globalThis.document = { createElement: () => finto(), body: { append() {}, dataset: {}, classList: { add() {}, remove() {}, toggle() {} } }, head: { append() {} }, getElementById: () => null }
 const rete = globalThis.fetch; globalThis.fetch = async (f) => new Response(readFileSync('public' + String(f).replace(/^.*?(?=\/(corpi|persone|gente|modelli))/, ''))); try { await caricaCorpi() } finally { globalThis.fetch = rete }
 const buf = (n) => { const b = readFileSync((process.env.AUTO_DATI ?? 'public/auto') + '/' + n); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length) }, MM = JSON.parse(readFileSync((process.env.AUTO_DATI ?? 'public/auto') + '/macchine.json')), D = forme(JSON.parse(readFileSync((process.env.AUTO_DATI ?? 'public/auto') + '/abitacoli.json')), buf('abitacoli.bin')), bin = buf('macchine.bin'); let o = 0
