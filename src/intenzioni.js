@@ -2,7 +2,7 @@
 // partono quando servono, durano ogni volta un po' diverso, poi c'è una pausa vera, e nessuno rifà subito quello che ha appena fatto.
 // Chi è vicino si divide la parola: uno racconta, gli altri lo guardano, annuiscono, ridono della battuta ognuno col suo ritardo.
 // Qui si decide soltanto, e di rado: le pose restano in movimenti.js, gesto-sorso.js e gesto-tavola.js. Chi non ha una mente (paese, sentieri, prove) si muove come prima.
-import { B, liscio } from './movimenti.js'
+import { B, canta, daFermo, liscio } from './movimenti.js'
 
 const TAU = Math.PI * 2, frac = (x) => x - Math.floor(x), caso = (n) => frac(Math.sin(n * 127.1 + 311.7) * 43758.5453), lerp = (a, b, k) => a + (b - a) * k
 const angolo = (a) => Math.atan2(Math.sin(a), Math.cos(a))
@@ -101,7 +101,13 @@ export function pensa(p, t, dt) {
     if (v === 'chiacchiera' && M.con) { const q = M.con, primo = p.seme < q.seme ? p : q; D = primo.duetto ??= { gente: [], chi: null, prima: null, fino: 0, da: 0, rideDa: -99, n: 0, seme: primo.seme * 1.7 }; D.gente[0] = p; D.gente[1] = q; D.gente.length = 2; if (q.mente?.vuole !== 'chiacchiera' && !q.mente?.chiamato || !presente(q)) M.fine = Math.min(M.fine, t + .8) } else D = null
   }
   if (D && g.musica !== undefined) { parola(D, t); chi = D.chi; ridi = t - D.rideDa; zitto = v === 'aspetta' || v === 'cerca' || M.inCorso('sorso', p.t) || m.fa === 'mangia' && M.boccone }
-  M.zitto = zitto
+  M.zitto = zitto; discorso(p, M, D, chi, ridi, zitto, t, dt)
+  // i piedi per ultimi: chi parla a lungo con uno si gira verso di lui
+  if (v === 'chiacchiera' && M.con) { if (!M.gira_) M.gira_ = t; if (t - M.gira_ > .55) { const q = M.con.corpo, a = Math.atan2(q.x - c.x, q.z - c.z); c.giroVoluto = c.giro + angolo(a - c.giro) * .8 } } else if (balla && M.gira_) { M.gira_ = 0; c.giroVoluto = (d.giro ?? 0) + M.dado(-.5, .5) }
+}
+/** La parte di uno in un discorso: la voce e le mani se tocca a lui, il riso, i cenni, gli occhi. */
+function discorso(p, M, D, chi, ridi, zitto, t, dt) {
+  const G = M.gesto
   // la voce e le mani di chi racconta
   const mio = chi === p && t > D.da && !zitto; M.voce += ((mio ? 1 : 0) - M.voce) * (1 - Math.exp(-dt * 7));
   if (t >= G.a) { if (mio && t > G.a + G.pausa && t < D.fino - .8) { G.n += 1 + (M.dado() < .4 ? 1 : 0); G.da = t; G.a = t + M.dado(2.6, 5.2); G.pausa = M.dado(.3, 4) }}
@@ -113,10 +119,8 @@ export function pensa(p, t, dt) {
   if (chi && chi !== p && !zitto) { const q = M.giro('cenno', t, 1, 1, 2.5, 13), n = 1 + (M.giri.cenno.n * 7 + p.seme) % 3; M.cenno = q < 1 ? Math.sin(q * n * TAU * .5) ** 2 * (1 - .5 * q) : 0 } else M.cenno = 0
   // gli occhi: di chi parla; chi parla li passa dall'uno all'altro
   let su = null; if (zitto) su = null; else if (mio) { if (t > M.cambia) { M.cambia = t + M.dado(1.4, 4.5); const L = D.gente; let q = L[M.dado(0, L.length) | 0]; if (q === p) q = L[(L.indexOf(p) + 1) % L.length]; M.scelto = q === p || M.dado() < .2 ? null : q } su = M.scelto } else if (chi) { if (t > M.svaga) { const via = M.dado() < .3; M.guardaVia = via; M.svaga = t + (via ? M.dado(.8, 3) : M.dado(3, 9)) } su = M.guardaVia ? null : chi }
-  if (su !== M.su) { if (M.occhio < .04) M.su = su } // si stacca da uno prima di guardare l'altro
+  if (su && !su.corpo) su = null; if (su !== M.su) { if (M.occhio < .04) M.su = su } // si stacca da uno prima di guardare l'altro
   M.occhio = M.su ? M.occhio + ((su && su === M.su ? .92 : 0) - M.occhio) * (1 - Math.exp(-dt * (su === M.su ? 4 : 9))) : 0
-  // i piedi per ultimi: chi parla a lungo con uno si gira verso di lui
-  if (v === 'chiacchiera' && M.con) { if (!M.gira_) M.gira_ = t; if (t - M.gira_ > .55) { const q = M.con.corpo, a = Math.atan2(q.x - c.x, q.z - c.z); c.giroVoluto = c.giro + angolo(a - c.giro) * .8 } } else if (balla && M.gira_) { M.gira_ = 0; c.giroVoluto = (d.giro ?? 0) + M.dado(-.5, .5) }
 }
 /** Che cosa fa davvero in questo momento chi ha il posto da ballerino, da cantante a tavola, da brindisi. */
 export function adesso(p, fa) {
@@ -136,6 +140,46 @@ export function rifinisci(p, dt) {
     T[B.tx] += 7 * M.cenno; T[B.sx] += 1.2 * M.cenno
   }
   M.raccorda(c, dt)
+}
+
+// ───────── Chi segue un copione suo: il paese e i sentieri
+// Il copione (gente-paese.js, giornata.js, gente-sentieri.js) dice dove andare e che cosa fare; qui si aggiunge quello che ci mette la persona: il passaggio da una posa all'altra,
+// le mani di chi aspetta, le chiacchiere di chi va insieme. Si chiama dopo il copione e prima delle molle (persone.js); prepara anche la voce e le mani del quadro dopo.
+const MURO = { rif: { stato: 'festa' }, saluta: 0, mente: null, corpo: null } // l'altra metà di un discorso con chi non è una persona del gioco (il vetro della biglietteria)
+const SALTO = [B.L, B.L + 1, B.L + 2, B.R, B.R + 1, B.R + 2], PIEGHE = [B.sx, B.sy, B.sz, B.tx, B.tz], RIPOSO = .10
+const nuovoDiscorso = (seme) => ({ gente: [], chi: null, prima: null, fino: 0, da: 0, rideDa: -99, n: 0, seme })
+/** Con chi sta parlando: chi lo accompagna in paese, la sua comitiva sul sentiero, chi sta dietro al vetro. */
+function compagnia(p, M, c, t) {
+  const { d, gruppo: g, m } = p; let D = null
+  if (d.ruolo) {
+    const q = d.capo !== undefined ? g.gente[d.capo] : p.accanto === undefined ? (p.accanto = g.gente.find((o) => o.d.capo !== undefined && g.gente[o.d.capo] === p) ?? null) : p.accanto
+    if (q && !m.storia && !q.m.storia && presente(q) && Math.hypot(q.corpo.x - c.x, q.corpo.z - c.z) < 1.9) { const primo = d.capo !== undefined ? q : p; D = primo.duetto ??= nuovoDiscorso(primo.seme * 1.7); D.gente[0] = p; D.gente[1] = q; D.gente.length = 2; return D }
+  } else if (p.u?.com && c.parlava > p.t - .2) { D = p.u.com.discorso_ ??= nuovoDiscorso(p.seme * 1.3); D.gente = D.gente.filter((q) => q !== p && q !== MURO && presente(q) && q.corpo.parlava > q.t - .3); D.gente.push(p); if (D.gente.length > 1) return D }
+  if (c.parlava > p.t - .2) { D = M.solo ??= nuovoDiscorso(p.seme * 2.3); D.gente[0] = p; D.gente[1] = MURO; return D }
+  return null
+}
+export function strada(p, t, dt) {
+  const { corpo: c, m, gruppo: g } = p, T = c.T; let M = p.mente
+  if (!M) { M = p.mente = c.mente = new Mente(p.seme); M.libera = true; M.t = t; M.poi = t + .08 * caso(p.seme * 6.1); M.grezza = new Float32Array(57); M.nuda = 0 }
+  if (m.riparo || g.spaventati || c.nuovo || c.cade || c.leva || M.nuda < 2) { M.nuda = m.riparo || g.spaventati || c.nuovo ? 0 : M.nuda + 1; M.tra = 1; M.voce = M.rido = M.cenno = M.occhio = 0; M.su = null; c.calmo = false; M.grezza.set(T); return } // chi ha paura non fa complimenti
+  c.calmo = true
+  // il copione ha cambiato posa di colpo: ci si passa come fa un corpo
+  const R = M.grezza, q = Math.max(1, dt * 60), va = Math.hypot(c.vx, c.vz); let salta = 0
+  for (const i of SALTO) salta = Math.max(salta, Math.abs(T[i] - R[i]) / (.075 * q)); for (const i of PIEGHE) salta = Math.max(salta, Math.abs(T[i] - R[i]) / (9 * q)); if (c.siede !== M.sedeva) { M.sedeva = c.siede; salta = 0; M.tra = 1 }
+  R.set(T); if (salta > 1) M.svolta(c, va > .5 ? .55 : .95)
+  // fermo e con le mani libere: tasche, braccia conserte, una mano sul fianco, e ogni tanto un gesto da niente
+  const libera = (o, s) => Math.abs(T[o] - s * .262) < RIPOSO && T[o + 1] < .985 && T[o + 1] > .82 && Math.abs(T[o + 2] - .06) < RIPOSO
+  if (p.d.ruolo && va < .05 && !c.siede && M.voce < .05) { const a = libera(B.L, 1), b = libera(B.R, -1); M.ozio = Math.min(1, (M.ozio ?? 0) + dt / .6); if (a || b) { if (M.ozio >= 1 || c.fermata) daFermo(c, p.t, a && b ? -1 : a ? 0 : 1) } } else M.ozio = 0
+  if (M.voce > .03 && va > .05) { canta(c, p.t * 2.1 + c.s, .5 * M.voce); T[B.tx] += 2 * M.voce * Math.sin(p.t * 3.1 + c.s) } // chi cammina parlando
+  if (t >= M.poi) {
+    const h = Math.min(.25, t - M.t); M.t = t; M.poi = t + .08; const D = compagnia(p, M, c, t); let chi = null, ridi = -99
+    if (D) { parola(D, t); chi = D.chi; ridi = t - D.rideDa } const sorseggia = M.vuole === 'aspetta'; if (t > M.fine) { M.vuole = M.scegli(SEGUE_SECCO); const [a, b] = DURA[M.vuole]; M.fine = t + M.dado(a, b); if (M.vuole !== 'segue') M.ricorda(M.vuole); if (M.vuole === 'cerca') M.presto('cerca', p.t, .1) }
+    M.zitto = sorseggia; discorso(p, M, D, chi === MURO ? null : chi, ridi, false, t, h)
+  } else { const G = M.gesto; M.fase = t < G.a ? G.n + .5 * (t - G.da) / (G.a - G.da) : G.n + .75 }
+  // gli occhi: camminando si dà un'occhiata a chi parla, da fermi lo si guarda
+  if (M.occhio > .02 && M.su?.corpo) { const o = M.su.corpo; c.guarda(o.x, o.y + 1.6 * o.k, o.z, M.occhio * (va > .3 ? .55 : .85)) }
+  else if (M.vuole === 'cerca' && va < .05 && p.d.ruolo) { const u = M.giro('cerca', p.t, 5.5, 1, 30, 60); if (u < 1) { const e = liscio(0, .12, u) * (1 - liscio(.88, 1, u)), s = (M.giri.cerca.n + p.seme) & 1 ? 1 : -1, y = s * (liscio(.02, .22, u) * 44 - liscio(.42, .66, u) * 80); T[B.ty] = lerp(T[B.ty], y, e); T[B.sy] += y * .2 * e } }
+  T[B.tx] += 7 * M.cenno; M.raccorda(c, dt)
 }
 
 // ───────── Le cose che si fanno insieme davvero: i brindisi e lo sci dei bicchierini

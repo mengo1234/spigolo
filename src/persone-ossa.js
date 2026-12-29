@@ -5,7 +5,11 @@ import { misura } from './pieghe.js'
 import { molleggia } from './orli.js'
 import { NOSSA, ORDINE, PADRE, INDICE, scheletro, datiOssa, RIGA, comune } from './persone-corpo.js'
 const T = new Float64Array(64)
-export const qAsse = (o, i, x, y, z, a) => { const s = Math.sin(a / 2); o[i] = x * s; o[i + 1] = y * s; o[i + 2] = z * s; o[i + 3] = Math.cos(a / 2) }
+// Seno e coseno degli angoli piccoli (sotto 46°): dita, viso e schiena ne chiedono più di cento a persona per quadro. Errore sotto un decimiliardesimo, meno di quanto tiene un Float32.
+const PICCOLO = .8
+const seno = (a) => { if (a > PICCOLO || a < -PICCOLO) return Math.sin(a); const q = a * a; return a * (1 - q / 6 * (1 - q / 20 * (1 - q / 42 * (1 - q / 72 * (1 - q / 110))))) }
+const coseno = (a) => { if (a > PICCOLO || a < -PICCOLO) return Math.cos(a); const q = a * a; return 1 - q / 2 * (1 - q / 12 * (1 - q / 30 * (1 - q / 56 * (1 - q / 90 * (1 - q / 132))))) }
+export const qAsse = (o, i, x, y, z, a) => { const s = seno(a / 2); o[i] = x * s; o[i + 1] = y * s; o[i + 2] = z * s; o[i + 3] = coseno(a / 2) }
 export function qPer(o, i, a, ia, b, ib) { const ax = a[ia], ay = a[ia + 1], az = a[ia + 2], aw = a[ia + 3], bx = b[ib], by = b[ib + 1], bz = b[ib + 2], bw = b[ib + 3]; o[i] = aw * bx + ax * bw + ay * bz - az * by; o[i + 1] = aw * by - ax * bz + ay * bw + az * bx; o[i + 2] = aw * bz + ax * by - ay * bx + az * bw; o[i + 3] = aw * bw - ax * bx - ay * by - az * bz }
 export function ruota(o, i, q, k, x, y, z) { const a = q[k], b = q[k + 1], c = q[k + 2], w = q[k + 3], tx = 2 * (b * z - c * y), ty = 2 * (c * x - a * z), tz = 2 * (a * y - b * x); o[i] = x + w * tx + b * tz - c * ty; o[i + 1] = y + w * ty + c * tx - a * tz; o[i + 2] = z + w * tz + a * ty - b * tx }
 // qui la radice e non Math.hypot: stesso risultato a meno dell'ultima cifra, e costa un decimo (sono venti chiamate a persona per quadro)
@@ -87,7 +91,7 @@ export class Posa {
     for (const { i, k: f, g, asse } of M.f) { const o = i * 4; qAsse(q, o, asse[0], asse[1], asse[2], (f ? P[(f - 1) * 3 + g] : P[18 + g]) * k); if (g) continue; const { apre: a, contro: c } = M; qAsse(T, 0, a[0], a[1], a[2], (f ? P[11 + f] : P[17]) * k); qPer(T, 4, T, 0, q, o); if (f) for (let z = 0; z < 4; z++) q[o + z] = T[4 + z]; else { qAsse(T, 0, c[0], c[1], c[2], P[16] * k); qPer(T, 8, T, 0, T, 4); for (let z = 0; z < 4; z++) q[o + z] = T[8 + z] } }
   }
   /** Rotazione locale di un osso da tre angoli in gradi (piega x, giro y, lato z), senza sommarsi a quella di prima. */
-  metti(osso, x, y, z) { const i = typeof osso === 'number' ? osso * 4 : INDICE[osso] * 4, k = Math.PI / 360, a = Math.sin(x * k), b = Math.cos(x * k), c = Math.sin(y * k), d = Math.cos(y * k), e = Math.sin(z * k), f = Math.cos(z * k), q = this.q; q[i] = a * d * f + b * c * e; q[i + 1] = b * c * f - a * d * e; q[i + 2] = b * d * e - a * c * f; q[i + 3] = b * d * f + a * c * e }
+  metti(osso, x, y, z) { const i = typeof osso === 'number' ? osso * 4 : INDICE[osso] * 4, k = Math.PI / 360, a = seno(x * k), b = coseno(x * k), c = seno(y * k), d = coseno(y * k), e = seno(z * k), f = coseno(z * k), q = this.q; q[i] = a * d * f + b * c * e; q[i + 1] = b * c * f - a * d * e; q[i + 2] = b * d * e - a * c * f; q[i + 3] = b * d * f + a * c * e }
   /** Il viso: tutto 0..1 tranne sguardo (gradi). */
   viso({ bocca = 0, sorriso = 0, occhi = 0, stupore = 0, broncio = 0, sx = 0, sy = 0 }) {
     const q = this.q, I = INDICE, r = (o, x, y = 0, z = 0) => { const i = I[o] * 4; q[i] = q[i + 1] = q[i + 2] = 0; q[i + 3] = 1; this.gira(o, x, y, z) }; r('Mandibola', bocca * 21); const s = this.sposta ??= new Float32Array(NOSSA * 3); const m = (o, x, y, z) => { const i = I[o] * 3; s[i] = x; s[i + 1] = y; s[i + 2] = z }

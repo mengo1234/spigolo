@@ -17,7 +17,7 @@ import { cuciFuori } from './sarto-fuori.js'
 import { Posa, manda, spegni } from './persone-ossa.js'
 import { vesti, tinteggia, dado } from './persone-guardaroba.js'
 import { fotoRicordo } from './foto-ricordo.js'
-import { adesso, pensa, rifinisci } from './intenzioni.js'
+import { adesso, pensa, rifinisci, strada } from './intenzioni.js'
 import { LanciNeve } from './neve-npc.js'
 import { OrmeGente } from './orme-gente.js'
 import { serviBoccone } from './boccone-tavola.js'
@@ -144,6 +144,11 @@ function agisce(p, dt, de) {
   const fa = !g.musica && suo === 'balla' ? 'sta' : p.senzaVetro && (suo === 'beve' || suo === 'brinda') ? 'parla' : suo; if (fa === 'balla') m.sul = !!d.sul; AZIONI[p.fa_ = !g.spaventati && c.mente ? adesso(p, fa) : fa](c, t, m)
   if (de < 9 && !m.davanti && !seduto && suo !== 'sdraio' && fa !== 'balla' && fa !== 'male') { const q = (1 - (c.mente?.occhio ?? 0)) * liscio(9, 5, de) * liscio(.1, .5, Math.sin(t * .7 + p.seme) * .5 + .6); if (q > .05) c.guarda(HERO.x, HERO.y, HERO.z, q * .8) }
   if (c.fumo && this.fumo && p.dist < 30 && Math.random() < dt * 7) { c.posa.punto(VA, 'Head', 0, .02, .12); this.nelMondo(g, VA); this.fumo.sbuffa(V.x, V.y, V.z, .045, .13, 2.2, .14, Math.sin(c.giro + g.angolo) * .5, Math.cos(c.giro + g.angolo) * .5) }
+}
+/** Chi scappa, se ha già ridato un metro al pericolo, non si scansa ancora verso di lui: meglio aspettare che si liberi il passo. */
+function senzaIncontro(p, da, dx, dz, l) {
+  const x = da.x - p.corpo.x, z = da.z - p.corpo.z, D = Math.hypot(x, z) || 1, F = p.fuga; if (!(F.lontano > D)) { F.lontano = D; return l }
+  return l * (1 - .9 * liscio(.6, 1.2, F.lontano - D) * liscio(.05, .6, (x * dz - z * dx) * Math.sign(l) / D))
 }
 export class Persone {
   constructor(mondo, livello = livelloDi()) {
@@ -277,6 +282,7 @@ export class Persone {
     this.riparo.gesto(p, h)
     const voce = st === 'festa' && labbra(rif)
     if (voce) c.T[B.bocca] = .74 * voce.apertura
+    if (p.d.assente && st === 'festa') strada(p, this.t, h) // il paese e i sentieri: src/intenzioni.js
     c.mente?.ultima.set(c.T); if (st !== 'festa') c.calmo = false
     c.quadro(h, -1)
   }
@@ -284,6 +290,7 @@ export class Persone {
   vive(p, dt) {
     const { corpo: c, m, gruppo: g, d } = p, t = p.t; c.calmo = false
     const alPosto = p.rientra > 0 && !d.via && !d.recita && d.fa === 'siede'
+    if (d.assente && c.nuovo) p.rientra = 0 // è appena uscito da una porta: il posto di prima non lo tira più
     if (!alPosto && p.rientra > 0) { p.rientra -= dt; const k = 1 - Math.exp(-dt * 6); c.x += (d.x - c.x) * k; c.z += (d.z - c.z) * k; c.y += ((d.y ?? 0) - c.y) * k; c.giro += gira((d.giro ?? 0) - c.giro) * k }
     if (p.allarme) { if ((p.allarme.fra -= dt) <= 0) { this.reagisce(p); return this.scappa(p, dt) } }
     if ((alPosto || p.arrivoTavola && !p.rientra && d.fa === 'siede') && rientroTavola(p, dt)) return
@@ -342,7 +349,7 @@ export class Persone {
     if (!passa) {
       const corre = v > 2.2, L = this.attorno(p), R = traLaGente({ x: c.x, z: c.z, pri: p.seme }, dx, dz, v, L, (l) => this.chiuso(p, c.x + dx * .55 + dz * l, c.z + dz * .55 - dx * l), { fine: d, corre }), l = p.piegato = (p.piegato ?? 0) + (R.lato - (p.piegato ?? 0)) * Math.min(1, dt * 5)
       p.fila = R.v < .12 ? (p.fila ?? 0) + dt : 0; v = p.fila > 3.5 ? Math.min(v, .5) : corre ? Math.max(R.v, v * .22) : R.v /* chi aspetta da troppo chiede permesso e passa piano */
-      const a = dx + dz * l * 1.5, b = dz - dx * l * 1.5, m = Math.hypot(a, b) || 1; dx = a / m; dz = b / m; const [sx, sz] = addosso(c, L), s = Math.hypot(sx, sz); if (s > 1e-3) { const k = Math.min(1, (corre ? 2.6 : 1.3) * dt / s); c.x += sx * k; c.z += sz * k }
+      const h = p.fuga && g.da ? senzaIncontro(p, g.da, dx, dz, l) : l, a = dx + dz * h * 1.5, b = dz - dx * h * 1.5, m = Math.hypot(a, b) || 1; dx = a / m; dz = b / m; const [sx, sz] = addosso(c, L), s = Math.hypot(sx, sz); if (s > 1e-3) { const k = Math.min(1, (corre ? 2.6 : 1.3) * dt / s); c.x += sx * k; c.z += sz * k }
     }
     const F = p.fuga?.spinta && !passa ? p.fuga : null; if (F) { const era = p.vero ?? 0, va = Math.atan2(dx, dz); if (era < .5 || p.dir === undefined) p.dir = va; const storta = gira(va - p.dir), w = (7.5 - Math.min(4.2, era)) * dt; p.dir += Math.max(-w, Math.min(w, storta * Math.min(1, dt * 10))); dx = Math.sin(p.dir); dz = Math.cos(p.dir); v *= Math.max(.12, liscio(.1, .9, Math.cos(gira(p.dir - c.giro)))) * (1 - .45 * liscio(.5, 1.6, Math.abs(storta))); p.vero = era + Math.max(-7.5 * dt, Math.min(F.spinta * (1 - .45 * Math.min(1, era / 5)) * dt, v - era)) } /* chi scappa ha peso: spinge, piega in curva, frena; e prima di correre si gira */
     else p.vero = (p.vero ?? 0) + (v - (p.vero ?? 0)) * Math.min(1, dt * (v < (p.vero ?? 0) ? 7 : 4)); let nx = c.x + dx * p.vero * dt, nz = c.z + dz * p.vero * dt

@@ -20,13 +20,21 @@ export const TERRAZZE = { stubn: ["Ratschingser Stub'n", 15.5, 12.5], saxner: ['
 /** Lo stesso orologio per la musica (battito legge performance.now) e per le persone. */
 let ora = 1e6; export const vero = performance.now.bind(performance); export const orologio = (si) => { performance.now = si ? () => ora : vero }
 const no = () => {}
+/** La macchina delle persone senza niente da disegnare. I gruppi che nascono da soli (paese, sentieri) sono subito pronti. */
+export function monta() { const Q = QUALITA.ultra
+  const P = Object.assign(Object.create(Persone.prototype), { Q, mondo: {}, scena: new THREE.Scene(), t: 0, lanciNeve: { passo: no, lascia: () => true }, riparo: { passo: no, gesto: no, pensa: no, nasce: no }, cose: { guarda: no, metti: no, nascondi: no }, orme: { passo: no, piedi: no }, sfuse: { M: {}, passo: no, portaAddosso: no }, schizzi: { passo: no, butta: no }, fumo: { passo: no, sbuffa: no }, ordine: [], conti: [0, 0, 0, 0], coda: [], righe: [], costruisci: no })
+  P.gruppi = []; P.posaCose = no
+  P.gruppo = (o) => { const g = new Gruppo(P, o); o.gente.forEach((d, i) => { const p = new Persona(g, d, d.seme ?? g.seme * 131 + i * 17 + 3); p.riga = i + 200 * P.gruppi.length; p.maglie = [{ geometry: new THREE.BufferGeometry() }, {}]; p.cose = (d.cose ?? []).map(([lato, tipo]) => ({ h: { v: {} }, lato, tipo })); g.gente.push(p) }); g.pronto = true; g.maglia[2] = {}; g.maglia[3] = {}; P.gruppi.push(g); return g }
+  return { P }
+}
+export const avanza = (dt) => { ora += dt * 1000 }
 /** Monta una terrazza con la sua gente. vicino = da dove guarda chi gioca, nel sistema della pedana. */
 export function festa(quale, { vicino = [0, 1.65, 9], piu = [] } = {}) {
   const [nome, W, D] = TERRAZZE[quale], suolo = () => -.36, { G, S } = terrazza(nome, W, D, suolo), Q = QUALITA.ultra
   G.updateMatrixWorld(true)
   if (quale !== 'kalcher') riempi(S, W, D, { nome, grande: quale === 'stubn' }, quale === 'stubn' ? Q.folla : Q.folla >> 1) // la gente in più, come fa festa.js
   const dentro = (x, z) => Math.abs(x) <= W / 2 + .02 && Math.abs(z) <= D / 2 + .02
-  const P = Object.assign(Object.create(Persone.prototype), { Q, mondo: {}, scena: new THREE.Scene(), t: 0, lanciNeve: { passo: no, lascia: () => true }, riparo: { passo: no, gesto: no, pensa: no, nasce: no }, cose: { guarda: no, metti: no, nascondi: no }, orme: { passo: no, piedi: no }, sfuse: { M: {}, passo: no, portaAddosso: no }, schizzi: { passo: no, butta: no }, fumo: { passo: no, sbuffa: no }, ordine: [], conti: [0, 0, 0, 0], coda: [], righe: [], costruisci: no })
+  const { P } = monta()
   const brindisi = S.gente.map((p, i) => (p.fa === 'brinda' ? i : -1)).filter((i) => i >= 0), male = -1
   const g = new Gruppo(P, { G, nome, gente: S.gente, ostacoli: S.ostacoli, musica: true, seme: nome.length * 7, piani: S.piani,
     suolo: (x, z, p) => (p?.d.suolo ? p.d.suolo(x, z, p) : p?.d.sul || p?.d.fa === 'dj' || p?.d.fa === 'fisa' ? (p.m?.giu ? 0 : p.d.y ?? 0) : p?.d.fa === 'siede' ? p.d.y ?? 0 : dentro(x, z) ? 0 : suolo(x, z)),
