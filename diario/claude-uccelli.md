@@ -12,7 +12,7 @@ Fabio ha chiesto più uccelli e più specie. Primo gruppo: corvo imperiale, gipe
 - **Gipeto**: uno solo in tutta la montagna. Plana, qualche volta porta un osso e lo lascia cadere sulle rocce.
 - **Pernice**: gruppi da tre a cinque, sopra il bosco. Sta ferma e si fida del bianco, poi parte tutta insieme a circa dieci metri e si riposa più in là. In bufera e di notte sta nella buca.
 - **Cincia**: da due a quattro, sui rami veri delle conifere, in voli corti.
-- In bufera e di notte stanno tutti fermi. Versi: la chiamata c'è già, ma tacciono finché quelli dell'audio non sono su main.
+- In bufera e di notte stanno tutti fermi. Versi: quelli della chat audio (`src/uccelli-versi.js`), pochi e al momento giusto. Il becco si apre finché dura il verso.
 - Colpi: `mira` e `colpito` hanno la stessa forma di quelli degli animali, ma le armi non li chiamano ancora.
 
 ## Prove
