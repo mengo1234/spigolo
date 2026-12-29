@@ -1,1 +1,1 @@
-[{"dove":"ubuntu","nome":"strisce","fai":"ANGOLO=swiftshader FOTO=prove/uscite/nuvola node prove/strisce-calzoni.mjs"},{"dove":"ubuntu","nome":"porta","fai":"ANGOLO=swiftshader FOTO=prove/uscite/nuvola node prove/mezzi-studio.mjs x autobus:porta1alto+porte,porta1+porte,porta1+meta,muso10"},{"dove":"ubuntu","nome":"fianchi","fai":"ANGOLO=swiftshader FOTO=prove/uscite/nuvola node prove/mezzi-studio.mjs x autobus:davanti10,fianco10,specchio50,porta1"}]
+[{"dove":"ubuntu","nome":"strisce","fai":"ANGOLO=swiftshader FOTO=prove/uscite/nuvola node prove/strisce-calzoni.mjs"}]
