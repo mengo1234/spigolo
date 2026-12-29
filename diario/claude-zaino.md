@@ -12,3 +12,5 @@
 **Prove Node dopo l'unione con main:** folla-corta, figurante-pista, corpi-buttati, protetti-urti, zaino-gente-misure (tre parti).
 
 **Resta.** Cucire uno zaino costa 0,1–1,9 s in tutto, a pezzetti: da guardare se si sente. `src/persone.js`: chi sta al rifugio usa ancora lo zaino rigido, possibile stesso difetto.
+
+**Ramo.** Le foto dei giri sopra vengono da `claude/spigolo-zaino`, che partiva dalla consegna. Per main c'è `claude/spigolo-zaini`: gli stessi pezzi rifatti da main, senza i lavori della consegna che main non ha ancora. La correzione della tavola invisibile resta nella consegna; qui c'è solo la sua prova, che su main fallisce apposta finché la correzione non arriva.
