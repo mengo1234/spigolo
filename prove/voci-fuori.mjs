@@ -57,7 +57,7 @@ for(const [,domanda,risposta] of [...SCAMBI.amici,...SCAMBI.coppia]){
     assert.equal(f.s.da,primo[1])
     assert.equal(v.prossima.n,b)
     c.currentTime+=.2
-    assert.ok(Math.abs(labbra(a).fase-.2/f.durata)<1e-5)
+    assert.ok(Math.abs(labbra(a).fase-.2/f.durata)<.005) // non esatta: la bocca segue la cadenza della voce
     v.fumetto({...b},risposta)
     assert.equal(v.avviso,null,'nessun altro può intromettersi')
     c.currentTime+=2.2
@@ -125,7 +125,7 @@ const corpo={x:2,z:3}, rif={x:2343,z:838,stato:'festa'}
 const ospite={corpo,rif,spec:{}}
 const gruppo={G,pronto:true,gente:[ospite]}
 S.R.extra.festa={persone:{gruppi:[{G:{},gente:[{corpo,rif:{x:0,z:0},spec:{}}]},gruppo]}}
-const tavolo=testi.filter(t=>t.chiave?.startsWith('festa/'))
+const tavolo=testi.filter(t=>t.chiave?.startsWith('festa/') && !t.pacco.startsWith('storia26-'))
 assert.equal(tavolo.length,12)
 for(const [id,donna,ruolo] of [[0,false,'tavolo-M5'],[1,false,'tavolo-M4'],[2,true,'festa'],[3,true,'tavolo-F1']]){
   rif.id=id;ospite.spec.donna=donna

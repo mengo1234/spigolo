@@ -61,8 +61,7 @@ body:not([data-leva=tocco]) #leve :is(.leva, .bottoni) { display: none }
   .leva[data-leva=tocco] #cuboBox { bottom: auto; top: calc(14px + var(--su)); right: calc(33vmin + 44px + var(--dx)) }
 }
 /* la pausa con le levette: i tasti al posto dell'omino con le mani su, e tutto sta nello schermo */
-.leva #pausa .gesto { display: none } .leva #pausa .scheda { display: flex; width: min(520px, 100%); gap: 14px } .leva #pausa .scheda > * { align-self: stretch } .leva #pausa h2 { font-size: clamp(50px, 11vmin, 84px) } .leva #pausa p:empty { display: none } .leva #pausa .grande { min-height: clamp(64px, 12vmin, 96px); font-size: clamp(38px, 6vmin, 50px) }
-#pausaScelta { font-size: 28px; color: var(--notte); background: #fff; box-shadow: 0 4px 0 #bfc7d4; border-radius: 20px } .leva #finisci { font-size: 26px; min-height: 44px }
+ 
 #legenda span { white-space: nowrap; justify-content: flex-start } #legenda .segno, #cuboBox .segno { flex: none; width: auto; white-space: nowrap; justify-self: center }
 #gIco[href="#i-fianco"] { fill: #fff }
 

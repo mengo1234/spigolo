@@ -2,7 +2,7 @@
 // node prove/atterraggi-film.mjs cartella [pista fresca tavola curva frenata caduta valanga ...]   → prove/uscite/<cartella>/<nome>-NN.jpg
 import puppeteer from 'puppeteer-core'
 import { mkdirSync, writeFileSync } from 'node:fs'
-const E = process.env, [cartella = 'atterraggi', ...voglio] = process.argv.slice(2), dir = `prove/uscite/${cartella}`; mkdirSync(dir, { recursive: true })
+const E = process.env, [cartella = 'atterraggi', ...voglio] = process.argv.slice(2), dir = E.CARTELLA || `prove/uscite/${cartella}`; mkdirSync(dir, { recursive: true })
 const t0 = Date.now(), ora = (q) => console.log(`${((Date.now() - t0) / 1000).toFixed(0)} s`, q)
 const b = await puppeteer.launch({ executablePath: E.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 600000, args: ['--enable-gpu', `--use-angle=${E.ANGOLO ?? 'd3d11'}`, '--ignore-gpu-blocklist'] })
 try {
@@ -17,6 +17,7 @@ try {
   await p.goto(`http://127.0.0.1:${E.PORTA ?? 5410}/`); await p.waitForFunction('document.body.dataset.vivo'); ora('pagina')
   await p.evaluate(() => document.getElementById('giretto').click()); await p.waitForFunction("window.__s && __s.S?.fase === 'scia'"); ora('in pista')
   await p.addScriptTag({ type: 'module', url: '/prove/atterraggi-scene.js' }); await p.waitForFunction('window.SCENE')
+  if (E.SCENE_IN_PIU) { await p.addScriptTag({ type: 'module', url: E.SCENE_IN_PIU }); await p.waitForFunction('window.TRICK_PRONTI') }
   if (E.LIVELLO) await p.evaluate((l) => { __s.scena.scegli(l) }, E.LIVELLO)
   await p.evaluate(() => { ferma(); prepara() }); ora('pronti')
   for (const nome of voglio.length ? voglio : ['pista', 'fresca']) {
