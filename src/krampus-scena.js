@@ -6,6 +6,7 @@ import { Krampus } from './krampus.js'
 import { pistaDi, posti } from './krampus-giornata.js'
 import { KrampusCorpo, KRAMPUS } from './krampus-corpo.js'
 import { Mosse } from './krampus-mosse.js'
+import { Guida } from './krampus-guida.js'
 import { Corpo, B } from './movimenti.js'
 import { villaggio, POSTI, CENTRO, quotaPark, versoLocale, pavimento } from './krampus-villaggio.js'
 import { protetti } from './bambini-salvi.js'
@@ -41,37 +42,21 @@ function sci(k) {
 /** Uno di loro col suo corpo. La giornata dice dove va; qui ci va lui, coi suoi passi. */
 class Vivo {
   constructor(S, k, corpo) {
-    this.S = S; this.k = k; this.corpo = corpo; this.vero = true; const c = this.c = new Corpo(corpo.P, k.i * 7 + 3, .6); c.suolo = (x, z) => S.suolo(x + OX, z + OZ); this.M = new Mosse(c, { seme: k.i * 7 + 3, evento: (n, d) => this.succede(n, d), indole: { coraggio: k.chi.reazione === 'timido' ? .3 : .75, robusto: lim((k.chi.statura ?? 1) - .4, .3, 1), nervi: .5 } }); this.M.riga = -1
-    this.sci = [sci(corpo.P.scala), sci(corpo.P.scala)]; for (const s of this.sci) { s.visible = false; corpo.gruppo.add(s) } this.scia = 0; this.punta = [0, 0]; this.qui(); this.pianta = true
+    this.S = S; this.k = k; this.corpo = corpo; this.vero = true; const c = this.c = new Corpo(corpo.P, k.i * 7 + 3, .6); c.suolo = (x, z) => S.suolo(x + OX, z + OZ); this.M = new Mosse(c, { seme: k.i * 7 + 3, evento: (n, d) => this.succede(n, d), indole: { coraggio: k.chi.reazione === 'timido' ? .3 : .75, robusto: lim((k.chi.statura ?? 1) - .4, .3, 1), nervi: .5 } }); this.M.riga = -1; this.guida = new Guida(this.M, k, { banda: S.K.banda, origine: { x: OX, z: OZ }, vede: (x, z) => S.vede(x, z) })
+    this.sci = [sci(corpo.P.scala), sci(corpo.P.scala)]; for (const s of this.sci) { s.visible = false; corpo.gruppo.add(s) } this.scia = 0; this.punta = [0, 0]
     // la camera dei dialoghi lo cerca fra gli attori (inquadrature.js)
     this.attore = { chi: k.chi, pronto: true, s: { gruppo: { get visible() { return corpo.gruppo.visible }, set visible(_) {}, position: new THREE.Vector3() }, dettaglio() {} }, occhio: (v = V()) => this.osso(v, 'Head', .07, .10), petto: (v = V()) => this.osso(v, 'Spine2', .05, .1), fronte: (v = V()) => { const a = this.osso(V(), 'Head', .07, 0); return this.osso(v, 'Head', .07, .3).sub(a).normalize() }, volto: null, g: null }
   }
   osso(v, n, su, av) { this.c.posa.punto(v, n, 0, su, av); return v.set(v.x + OX, v.y, v.z + OZ) }
-  /** Subito al suo posto: alla nascita, o se è rimasto troppo indietro. */
-  qui() { const k = this.k, c = this.c; c.x = k.x - OX; c.z = k.z - OZ; c.giro = PI - k.rotta; c.y = c.suolo(c.x, c.z); c.nuovo = true; this.M.g = c.giro; this.M.v = 0 }
   succede(n, d) { this.S.succede(this, n, d) }
   passo(dt, lontano, tu) {
-    const k = this.k, c = this.c, M = this.M, scia = k.stato === 'scia' && !k.perso || k.salta_ && k.pronto_ >= 1 || k.alto > 0 || !!k.sci && k.v > 2.4
-    if (scia) this.scivola(dt); else { if (this.scia) this.scende(); this.cammina(dt, tu) }
+    const { k, c, M } = this, era = this.scia; if (era) { c.fermi = false; c.aria = 0 } const scia = !this.guida.passo(dt, { tu, vicini: this.S.bimbiQui }); if (scia) this.scivola(dt); else if (era) this.scende() // a piedi lo porta la guida (krampus-guida.js)
+    if (!scia) { if (M.stare !== 'piedi' && k.meta && !k.fase) k.aspetta = Math.max(k.aspetta ?? 0, .1) /* la giornata aspetta che si sia alzato davvero */; if (k.gesto && k.gesto !== this.era) { this.era = k.gesto; if (GESTO[k.gesto.nome]) M.chiedi(GESTO[k.gesto.nome], { tu }) } }
     this.corpo.passo(dt, lontano, { detto: k.detto }); if (scia) this.calza()
-  }
-  cammina(dt, tu) {
-    const k = this.k, c = this.c, M = this.M, P = this.S.K.banda.P, x = k.x - OX, z = k.z - OZ, dx = x - c.x, dz = z - c.z, l = Math.hypot(dx, dz), fermo = !k.meta && !k.fermo, giro = PI - k.rotta
-    if (l > 7) { M.smetti(); if (M.stare !== 'piedi') { M.stare = M.voglia = 'piedi'; M.posto = M.letto = null; M.q = 0 } this.qui() }
-    const come = !fermo ? null : k.stato === 'dorme' ? 'dorme' : k.stato === 'mangia' && !this.S.K.banda.sedia(k).piedi ? 'mangia' : k.stato === 'siede' || k.stato === 'parla' ? 'stravacca' : null
-    if (come && l < 1.2) { // al suo posto: si siede, o si mette a letto
-      if (this.come !== come) { this.come = come; const s = come === 'dorme' ? P.letti[k.i] : come === 'mangia' ? this.S.K.banda.sedia(k) : P.fuoco[k.i], q = { x: s.x - OX, z: s.z - OZ, giro: PI - s.giro, quota: s.alto ?? .45, y: c.suolo(s.x - OX, s.z - OZ) }; if (come === 'dorme') { const b = s.sponda; M.sdraia({ ...q, giro: q.giro, lato: b && ((b.x - s.x) * Math.cos(q.giro) - (b.z - s.z) * Math.sin(q.giro)) < 0 ? -1 : 1 }) } else M.siedi(come === 'mangia' ? { ...q, tavolo: { alto: POSTI.tavolo.alto } } : q, come) }
-    } else {
-      if (this.come) { this.come = null; M.alza() }
-      if (M.stare !== 'piedi') k.aspetta = Math.max(k.aspetta ?? 0, .1) // la giornata aspetta che si sia alzato davvero
-      else if (l > .22 || Math.abs(gira(giro - c.giro)) > .3 && !k.fase) { const u = k.v > .3 ? .5 / Math.max(.5, l) : 0; M.vai(x + dx * u, z + dz * u, { v: lim(k.v + 1.1 * l, .5, 3), giro: k.v < .1 ? giro : null }) }
-      if (k.fase === 'faccia' || k.fase === 'fissa') M.meta = null
-    }
-    M.passo(dt, { tu, vicini: this.S.bimbiQui }); if (k.gesto && k.gesto !== this.era) { this.era = k.gesto; if (GESTO[k.gesto.nome]) M.chiedi(GESTO[k.gesto.nome], { tu }) }
   }
   /** Sugli sci. Posa provvisoria: ginocchia piegate, mani avanti, il busto dentro la curva; nei salti si raccoglie e si distende per toccare. */
   scivola(dt) {
-    const k = this.k, c = this.c, T = c.T; if (!this.scia) { this.M.smetti(); this.M.stare = this.M.voglia = 'piedi'; this.come = null; for (const s of this.sci) s.visible = true } this.scia = Math.min(1, this.scia + dt * 3)
+    const k = this.k, c = this.c, T = c.T; if (!this.scia) { for (const s of this.sci) s.visible = true } this.scia = Math.min(1, this.scia + dt * 3)
     const x = k.x - OX, z = k.z - OZ, g = PI - k.rotta, sx = Math.sin(g), cx = Math.cos(g), w = lim(-(k.w ?? 0) * (k.v || 0) / 9.81, -.7, .7); this.w = (this.w ?? 0) + (w - (this.w ?? 0)) * Math.min(1, dt * 6); const aria = k.alto > .05 ? 1 : 0; this.su = (this.su ?? 0) + (aria - (this.su ?? 0)) * Math.min(1, dt * 7); if (aria) this.botta = 1; else this.botta = Math.max(0, (this.botta ?? 0) - dt * 2.2)
     const y = c.suolo(x, z) + quotaPark(k.x, k.z) + (k.alto || 0) + .03; c.x = x - sx * .02; c.z = z - cx * .02; c.y = y; c.giro = c.giroPrima = g; c.vx = c.vz = 0; c.riposo(); c.fermi = true; c.aria = 1
     const giu = .10 + .07 * this.su + .16 * (aria ? 0 : this.botta); T[B.ginocchia] = giu; T[B.bz] = -.05 - .6 * giu * .5; T[B.sx] = 24 + 30 * giu; T[B.tx] = -16; T[B.sz] = this.w * 26; T[B.bx] = -this.w * .16; T[B.tz] = -this.w * 18
@@ -80,7 +65,7 @@ class Vivo {
     c.voltato = true; c.quadro(dt, -1); this.M.g = g
   }
   calza() { const g = this.c.giro; for (const i of [0, 1]) { const f = this.c.piedi[i], s = this.sci[i]; s.position.set(f.x, f.y - .025, f.z); s.rotation.set(-this.punta[i], g, -(this.w ?? 0) * .7, 'YXZ') } }
-  scende() { this.scia = 0; const c = this.c; c.fermi = false; c.aria = 0; for (const s of this.sci) s.visible = false; this.M.v = Math.min(1.2, this.k.v); c.y = c.suolo(c.x, c.z); for (const f of c.piedi) f.punta = 0 }
+  scende() { this.scia = 0; for (const s of this.sci) s.visible = false; for (const f of this.c.piedi) f.punta = 0 }
 }
 
 export class KrampusScena {
@@ -104,8 +89,7 @@ export class KrampusScena {
   }
   /** Quello che decide krampus.js diventa un gesto; il resto (campane, voci) lo ascolta chi vuole da vivo.js. */
   sente(tipo, d) {
-    vivo.manda(tipo, d); const v = this.vivi.get(d.chi), che = tipo.slice(8), tu = this.tuM; if (!v?.vero) return; const M = v.M, fa = { fissa: 'fissa', viene: 'avanza', spinge: 'spintone', ruba: 'berretto', rende: 'rende', stordito: 'resa', inchino: 'inchino', saluta: 'rispetto', rissa: 'testata' }[che]
-    if (fa) M.chiedi(fa, { tu }); else if (che === 'lascia' || che === 'faccia') M.smetti(); if (che === 'rissa') this.rissa = { id: d.chi, t: 0, n: 0 }
+    vivo.manda(tipo, d); const v = this.vivi.get(d.chi), che = tipo.slice(8), tu = this.tuM; if (!v?.vero) return; if (che !== 'dice') v.guida.sente(che, { ...d, tu }); if (che === 'stordito') v.M.chiedi('resa', { tu }); if (che === 'rissa') this.rissa = { id: d.chi, t: 0, n: 0 }
   }
   succede(v, n, d) {
     vivo.manda('krampus:corpo', { chi: v.k.id, che: n, x: v.k.x, z: v.k.z, ...d }); const S = this.H.S, q = S?.d; if (!q) return
@@ -131,7 +115,7 @@ export class KrampusScena {
     const p = camera.position; for (const k of this.K.L) {
       const l = Math.hypot(k.x - p.x, k.z - p.z), v = this.vivi.get(k.id), su = !k.nascosto && l < (v?.corpo.gruppo.visible ? LONTANO.via : LONTANO.corpo)
       if (!v) { if (su && !this.nasce && this.M.persone?.righe?.length > 4) { this.nasce = true; const segno = { vero: false, corpo: { gruppo: {} } }; this.vivi.set(k.id, segno); KrampusCorpo.nasce(KRAMPUS[k.id] ?? VESTE[k.id], this.M).then(async (c) => { if (!c) { this.vivi.delete(k.id); return } c.suona = (i, forza, q) => { if (k.campane) vivo.manda('krampus:campana', { chi: k.id, i, forza, quale: q.nome, x: k.x, z: k.z }) }; c.gruppo.visible = false; this.G.add(c.gruppo); await compilaPrima(c.gruppo).catch(() => {}); this.vivi.set(k.id, new Vivo(this, k, c)) }).catch((e) => console.error('krampus', k.id, e)).finally(() => { this.nasce = false }) } continue }
-      if (!v.vero) continue; if (su && !v.corpo.gruppo.visible) v.qui(); v.corpo.gruppo.visible = su; if (su) v.passo(dt, l, this.tuM)
+      if (!v.vero) continue; if (su && !v.corpo.gruppo.visible) v.guida.torna(); v.corpo.gruppo.visible = su; if (su) v.passo(dt, l, this.tuM)
     }
   }
   /** Il villaggio: un pezzo per quadro, e si vede solo quando è pronto. */
