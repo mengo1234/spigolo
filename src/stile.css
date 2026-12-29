@@ -80,8 +80,6 @@ body:not(.aScuola) #casa .foglio { position: absolute; left: 0; right: 0; bottom
 .tasti button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 10px 2px 8px; border-radius: 20px; background: linear-gradient(180deg, #fff, #eceff4); box-shadow: 0 5px 0 #bfc7d4; color: var(--notte) }
 .tasti button:active { translate: 0 4px; box-shadow: 0 1px 0 #bfc7d4 } .tasti .ico { width: 34px; height: 34px } .tasti small { font: 700 16px/1 var(--t) }
 
-
-
 /* ───── Preparazione: la guida all'inquadratura ───── */
 #prepara { background: var(--fondo) }
 [data-schermo=prepara] #prepara { display: grid; grid-template-rows: minmax(0, 1fr) auto; grid-template-columns: minmax(0, 1fr) }
@@ -171,12 +169,8 @@ body:not(.aScuola) #casa .foglio { position: absolute; left: 0; right: 0; bottom
 .coriandoli i { position: absolute; top: -24px; width: 12px; height: 20px; border-radius: 3px; animation: cade 2.6s cubic-bezier(.3, .5, .6, 1) both }
 @keyframes cade { 0% { transform: translate3d(0, 0, 0) rotate(0) } 85% { opacity: 1 } 100% { transform: translate3d(var(--x), 105vh, 0) rotate(var(--r)); opacity: 0 } }
 
-/* Chiudi e menu */
-#menu { display: none } .libero #menu { display: grid; place-content: center; position: absolute; z-index: 5; right: calc(80px + var(--dx)); top: calc(12px + var(--su)); width: 58px; height: 58px; min-height: 0; border-radius: 50%; background: var(--lastra); border: 3px solid rgba(255, 255, 255, .85); box-shadow: var(--rilievo); padding: 0 }
-#menu i, #menu i::before, #menu i::after { display: block; width: 26px; height: 5px; border-radius: 3px; background: #fff } #menu i { position: relative } #menu i::before, #menu i::after { content: ""; position: absolute; left: 0 } #menu i::before { top: -9px } #menu i::after { top: 9px }
-
 /* ───── Mondo aperto ───── */
-#minimappa, #nomePista, #salta, #cartina { display: none }
+#minimappa, #nomePista, #salta { display: none }
 .libero #minimappa { display: block; position: absolute; z-index: 4; right: calc(12px + var(--dx)); top: calc(86px + var(--su)); width: clamp(132px, 35vmin, 270px); aspect-ratio: 1; border-radius: 50%; border: 5px solid #fff; box-shadow: 0 0 0 3px var(--notte), 0 8px 0 rgba(14, 20, 30, .5), 0 12px 24px rgba(24, 34, 50, .4) }
 .libero #nomePista { display: flex; flex-direction: column; align-items: center; gap: 5px; position: absolute; left: 50%; translate: -50% 0; bottom: calc(max(122px, 13.5vmin + 8px) + var(--giu)); max-width: 92vw; white-space: nowrap; font: 700 clamp(23px, 5.4vmin, 36px)/1 var(--t); color: #fff; background: var(--lastra); border: 2px solid rgba(255, 255, 255, .75); border-radius: 30px; padding: 8px 18px 10px; box-shadow: var(--rilievo) }
 #nomePista small { display: flex; align-items: center; gap: 10px; max-width: 100%; font: inherit }
@@ -192,36 +186,28 @@ body:not(.aScuola) #casa .foglio { position: absolute; left: 0; right: 0; bottom
 body:has(#garaBox.su) #nomePista { visibility: hidden }
 
 /* I primi passi: una figurina che fa il gesto, tre parole, sei punti */
-body:has(#compito.su) :is(#avviso:not(.caduta), .pillole, #trickCarta) { opacity: 0 } /* mentre si impara: solo il gesto e lo sciatore */
+body:has(#compito.su) :is(#avviso:not(.caduta), .pillole, #trickCarta) { opacity: 0 }
 
-/* In seggiovia: a che punto sei */
-
-/* ───── Cartina ───── */
-.cartina #cartina { display: grid; position: absolute; inset: 0; z-index: 7; grid-template-rows: minmax(0, 1fr) auto auto auto; grid-template-columns: minmax(0, 1fr); gap: 14px; padding: calc(12px + var(--su)) 12px calc(16px + var(--giu)); background: linear-gradient(180deg, #133f78, #172130); animation: compare .25s ease-out }
 @keyframes compare { from { opacity: 0; transform: scale(1.04) } }
-.mappa { position: relative; min-height: 0; border-radius: 28px; border: 5px solid #fff; overflow: hidden; background: #e5e9ef; box-shadow: 0 7px 0 rgba(0, 0, 0, .35) }
-.mappa canvas { position: absolute; inset: 0; width: 100%; height: 100% }
-#striscia { position: absolute; left: 50%; top: 8px; translate: -50% 0; display: flex; align-items: center; gap: 9px; max-width: 94%; white-space: nowrap; padding: 6px 16px 8px; border-radius: 30px; border: 3px solid #fff; color: #fff; background: linear-gradient(180deg, #ffb13b, #ec830a); box-shadow: 0 4px 0 #9e4b07; font: 700 clamp(20px, 4.8vmin, 32px)/1 var(--t) }
-#partenze { display: flex; flex-direction: column; gap: 10px; min-width: 0 }
+
 .fila { display: flex; gap: 10px; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; margin: 0 -12px; padding: 2px 12px 7px }
 .fila button { flex: 0 0 clamp(144px, 35.5vw, 180px); scroll-snap-align: start; scroll-margin-left: 12px; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 3px; padding: 8px 8px 10px; border-radius: 22px; background: #fff; color: var(--notte); box-shadow: 0 5px 0 #9eaabc; text-align: center }
 .fila button:active { translate: 0 4px; box-shadow: 0 1px 0 #9eaabc }
 .fila button .ico { width: 34px; height: 34px; color: var(--stoffa) } .fila button span { font-size: 20px; line-height: 1; min-height: 2em; display: flex; align-items: center; justify-content: center; text-wrap: balance; overflow-wrap: break-word; max-width: 100% } .fila button small { font: 700 16px/1.1 var(--t); color: var(--tenue); white-space: nowrap }
 .fila button.gara { background: linear-gradient(180deg, #fff, #ffeceb) } .fila button.gara .ico { color: var(--rossa) } .fila button.gara small b { color: var(--bene); font-size: 17px }
 .fila button.parco { background: linear-gradient(180deg, #8d55f0, #5423b8); color: #fff; box-shadow: 0 5px 0 #2c0f6e } .fila button.parco .ico { color: #ffd94d } .fila button.parco small { color: #e6dbff }
-#cartina .tasti { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px 6px } #cartina .tasti button { min-height: 76px; padding-inline: 2px } #cartina .tasti small { font-size: clamp(12.5px, 3.3vw, 16px) }
+
 .fila button.oro .ico { color: #f0a800 } .fila button.argento .ico { color: #9aa2af } .fila button.bronzo .ico { color: #c9753a }
-#chiudiCartina { min-height: 76px; font-size: 34px } #chiudiCartina .ico { width: .7em; height: .7em }
+
 @media (orientation: landscape) {
-  .cartina #cartina { grid-template-columns: minmax(0, 1fr) minmax(330px, 46%); grid-template-rows: minmax(0, 1fr) auto auto; gap: 10px 16px; padding: 10px calc(12px + var(--dx)) 14px calc(12px + var(--sx)) }
-  .mappa { grid-area: 1 / 1 / -1 / 2 } #partenze { grid-area: 1 / 2; overflow-y: auto; scrollbar-width: none; justify-content: safe center; gap: 8px } #cartina .tasti { grid-area: 2 / 2 } #chiudiCartina { grid-area: 3 / 2 }
+
   .fila { margin: 0; padding-inline: 2px }
 }
 @media (orientation: landscape) and (max-height: 520px) {
   .fila button { flex-basis: 122px; padding-block: 5px } .fila button .ico { display: none } .fila button span { font-size: 19px }
-  #cartina .tasti { gap: 10px 6px } #cartina .tasti button { flex-direction: row; min-height: 44px; padding: 4px; border-radius: 16px } #cartina .tasti .ico { width: 22px; height: 22px } #cartina .tasti small { font-size: 14px } #partenze .fila { flex-shrink: 0 } #chiudiCartina { min-height: 58px; font-size: 28px }
+
 }
-@media (min-width: 700px) and (min-height: 1000px) { .fila { flex-wrap: wrap; justify-content: center; overflow: visible } .fila button { flex-basis: 126px; padding-inline: 4px } .cartina #cartina { padding-inline: 24px; gap: 18px } .fila { margin: 0 -10px } }
+@media (min-width: 700px) and (min-height: 1000px) { .fila { flex-wrap: wrap; justify-content: center; overflow: visible } .fila button { flex-basis: 126px; padding-inline: 4px } .fila { margin: 0 -10px } }
 
 /* ───── Pausa ───── */
 #pausa { position: absolute; inset: 0; z-index: 9; display: none; place-items: center; padding: 20px; background: rgba(22, 32, 46, .72) } .inPausa #pausa { display: grid }
@@ -311,7 +297,7 @@ details dt { font: 700 20px/1.2 var(--t); margin-top: 12px } details dd { margin
   .scelta button { font-size: 30px; min-height: 64px }
   #elenco { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px } #elenco h3 { font-size: 26px } .lez { padding: 20px 10px 16px; gap: 10px } .lez b { font-size: 30px } .disco { width: 84px; height: 84px; font-size: 44px } .stelline { font-size: 34px }
   .aScuola #casa .foglio { top: calc(var(--su) + 20vh) } .tasti small { font-size: 22px } .tasti .ico { width: 44px; height: 44px }
-  .fila button { flex-basis: 156px } .fila button span { font-size: 24px } .fila button small { font-size: 19px } #cartina .tasti button { min-height: 96px } #chiudiCartina { min-height: 96px; font-size: 44px }
+  .fila button { flex-basis: 156px } .fila button span { font-size: 24px } .fila button small { font-size: 19px }
   .scheda { width: min(640px, 100%); gap: 22px; padding: 38px 40px 22px } #pausa .grande { min-height: 116px; font-size: 56px } #finisci { font-size: 36px }
   #intoppo .foglio { width: min(640px, 100%); gap: 20px; padding: 40px 36px 34px } #intoppo p { font-size: 32px } #intoppo .coppia button { font-size: 32px; min-height: 76px }
   #avanti { min-height: 100px; font-size: 42px } #fine .coppia button:not(.grande) { font-size: 32px; min-height: 66px } .primo p, details dd { font-size: 22px } details > summary { font-size: 30px; min-height: 64px } .barra span { font-size: 26px } #esito h3.t { font-size: 34px }
@@ -320,8 +306,7 @@ details dt { font: 700 20px/1.2 var(--t); margin-top: 12px } details dd { margin
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important } .neve, .coriandoli { display: none } }
 
 @media (min-width: 700px) and (min-height: 1000px) { #mio .fila { flex-wrap: nowrap; gap: 8px } #mio .fila .capo { flex: 1 1 0; min-width: 92px; max-width: 150px; padding-inline: 4px } }
-.seggiovia #garaBox { display: none !important } /* si sale: la gara è lasciata */
-@media (min-width: 1200px) and (orientation: landscape) { #cartina .tasti { grid-template-columns: repeat(8, minmax(0, 1fr)) } }
+.seggiovia #garaBox { display: none !important }
 
 /* La vetrina dell'armadio: un attrezzo grande, le sue tacche e un pulsante (src/vetrina.js) */
 #mio.guarda { touch-action: none } #mio .foglio { transition: top .35s cubic-bezier(.2, .8, .2, 1); touch-action: pan-y }

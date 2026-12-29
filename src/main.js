@@ -35,6 +35,9 @@ import { clac } from './stacco.js'
 import { InGiro } from './in-giro.js'
 import { vivi, affamato, smetti, dentro } from './sopravvivi.js'
 import { Cinema, inOnda } from './cinema.js'
+import { Schermo as SchermoTelefono } from './telefono-vista.js'
+import { MISSIONI } from './trama.js'
+import { vivo } from './vivo.js'
 import { Palco } from './palco.js'
 import { ARMADIO, Progressi, MEDAGLIE, giornoDi } from './progressi.js'
 import { Aiuto } from './aiuto.js'
@@ -148,15 +151,14 @@ function mio(torna = casa, ancora = false) {
 let vetrinaCapi = null
 const mioCarattere = (attrezzo) => carattere(...(attrezzo === 'tavola' ? ['tavola', 'morbidi'] : ['sci', 'scarponi']).map((f) => pro.capo(f).id))
 const vestiti = (cambiata = null) => (vesti(scena.tu, Object.fromEntries(['tuta', 'sci', 'scarponi', 'tavola', 'morbidi', 'testa', 'occhiali'].map((k) => [k, pro.capo(k)]))), sopraArmadio(scena.tu, cambiata))
-// La Scuola sci e le impostazioni stanno nel menu del gioco, insieme alla cartina.
+// Tutto quello che riguarda il gioco, e non la montagna, sta nella pausa: Cambia, Tu, Scuola sci, Impostazioni, Termina.
 $('scuola').onclick = () => casa(true)
-$('impo').onclick = $('pausaImpo').onclick = () => { if (S?.fase === 'pausa') { S.auto = false; opzioni.apri(() => { if (S) scena.salta = true; if (document.body.classList.contains('cartina')) disegnaCartina() }) } }
+$('pausaImpo').onclick = () => { if (S?.fase === 'pausa') { S.auto = false; opzioni.apri(() => { if (S) scena.salta = true }) } }
 $('impoCasa').onclick = () => opzioni.apri(() => casa())
 $('indietro').onclick = () => casa()
-$('menu').onclick = () => $('minimappa').onclick()
 $('demo').onclick = () => avvia(LEZIONI.find((l) => l.id === 'spigolo'), true)
 for (const b of document.querySelectorAll('[data-esci]')) b.onclick = () => { if (S?.fase === 'scia' && S.tempo > 12) termina(); else casa(S?.lezione.tipo !== 'libero') }
-$('riprendi').onclick = () => riprendi(); $('finisci').onclick = $('esci').onclick = () => (S?.tempo > 8 ? termina() : casa())
+$('riprendi').onclick = () => riprendi(); $('finisci').onclick = () => (S?.tempo > 8 ? termina() : casa())
 $('aCasa').onclick = () => casa(true); $('iCasa').onclick = () => casa()
 
 const posa = new Posa({ suPosa: vista }), fps = new Fps(posa, () => scena?.crono?.ms)
@@ -171,9 +173,9 @@ function cambia() {
   scena.vaiCasa(); scelta.apri((prima) => {
     salva(); if (io.modo === 'corpo' && prima.modo !== 'corpo') { const giu = !s.giro.salita; avvia(LIBERO).catch(() => {}); if (giu && S) S.qui = qui; return } // per il corpo serve la fotocamera: ci si inquadra di nuovo
     rientra(); if (prima.modo !== io.modo) { posa.spegni(); levette(true) } if (prima.attrezzo !== io.attrezzo && io.modo === 'corpo') { avvia(LIBERO).catch(() => {}); if (!s.giro.salita && S) S.qui = qui; return } if (prima.attrezzo !== io.attrezzo || prima.guardia !== io.guardia) { S.R?.extra.inGiro.roba.casa(); equipaggia(); if (!s.giro.salita) { d.metti(...qui); d.caduta = null } } riprendi()
-  }, () => { rientra(); if (document.body.classList.contains('cartina')) disegnaCartina() })
+  }, rientra)
 }
-$('opzScelta').onclick = $('pausaScelta').onclick = () => { if (S?.fase === 'pausa' && S.giro) cambia() }
+$('pausaScelta').onclick = () => { if (S?.fase === 'pausa' && S.giro) cambia() }
 const equipaggia = () => { const T = S.fianco && (S.fianco.F > 0 ? ['Talloni', 'Punte'] : ['Punte', 'Talloni']); $('peso').children[0].textContent = T?.[0] ?? 'SX'; $('peso').children[2].textContent = T?.[1] ?? 'DX'; S.d.attrezzo = io.attrezzo ?? 'sci'; S.d.guardia = io.guardia ?? 'regular'; S.d.fakie = false; S.d.carattere = mioCarattere(S.d.attrezzo); trick.togli(S.d); scena.inPiedi = io }
 const levette = (si) => { S.leva = si; comandi.accendi(si); scena.libera = si ? comandi.camera : null; S.R.extra.giochi.cubi.segna = () => comandi.segna(); if (si) S.salto = S.fianco = null }
 const comandi = new Comandi({
@@ -181,6 +183,7 @@ const comandi = new Comandi({
   che(k, q) {
     if (k === 'segni') return // la leggenda della pausa la scrive comandi.js
     const s = document.body.dataset.schermo
+    if (telefono.fuori && s === 'sci' && (k === 'indietro' || k === 'pausa')) { if (!telefono.indietro()) riprendi(); return } // un passo per volta, poi in tasca
     if (k === 'indietro') { if (s === 'impostazioni') opzioni.chiudi(); else if (s === 'scelta') scelta.torna(); else if (s === 'mio') $('mioChiudi').click(); else if (s === 'sci' && S?.fase === 'pausa') riprendi(); else if (s === 'fine' || s === 'intoppo') casa(); else if (s === 'casa') casa(); return }
     if (!S || s !== 'sci') return
     if (k === 'rifai' && comandi.torna) return comandi.torna()
@@ -228,7 +231,7 @@ let blocco = null
 async function veglia() { try { blocco = await navigator.wakeLock?.request('screen') } catch { /* lo schermo si spegnerà da solo */ } }
 document.addEventListener('visibilitychange', () => { if (document.hidden) { if (S?.fase === 'scia') pausa('Hai lasciato l’app', false, 'pausa') } else if (S) veglia() })
 const cinema = new Cinema($('sci'))
-function chiudi() { cinema.via(); smetti(); comandi.accendi(false); if (scena) scena.libera = null; ombra?.esci(); S?.R?.extra.gare.lascia(); S?.R?.extra.vivi.esci(); S?.R?.extra.azione.azzera(); S?.R?.extra.inGiro.azzera(); compito.className = ''; coda.length = 0; document.getElementById('piegaOra')?.classList.remove('su'); trick.togli(); prova.metti(false); document.body.classList.remove('libero', 'seggiovia', 'cartina'); S = null; posa.spegni(); voce.zitto(); suono.ferma(); document.body.classList.remove('inPausa', 'profilo', 'gara'); turno.svuota(); $('avviso').className = ''; blocco?.release?.().catch(() => {}); blocco = null }
+function chiudi() { cinema.via(); smetti(); if (telefono.fuori) telefono.chiudi(); comandi.accendi(false); if (scena) scena.libera = null; ombra?.esci(); S?.R?.extra.gare.lascia(); S?.R?.extra.vivi.esci(); S?.R?.extra.azione.azzera(); S?.R?.extra.inGiro.azzera(); compito.className = ''; coda.length = 0; document.getElementById('piegaOra')?.classList.remove('su'); trick.togli(); prova.metti(false); document.body.classList.remove('libero', 'seggiovia', 'cartina'); S = null; posa.spegni(); voce.zitto(); suono.ferma(); document.body.classList.remove('inPausa', 'profilo', 'gara'); turno.svuota(); $('avviso').className = ''; blocco?.release?.().catch(() => {}); blocco = null }
 
 // ───────── Preparazione: inquadratura e calibrazione, senza toccare lo schermo
 // `segno` sceglie la freccia sopra l'immagine e la figurina nell'anello.
@@ -406,7 +409,7 @@ function manoSu(g, dt) {
   return q >= 0 || persa ? k + dt : 0
 }
 function pausa(testo, auto = false, figura = auto ? 'persa' : 'mani') { if (!S || S.fase !== 'scia') return; S.fase = 'pausa'; S.auto = auto; S.tornato = 0; $('pausaT').textContent = testo; $('pausaIco').setAttribute('href', `#i-${figura}`); document.body.classList.add('inPausa'); suono.ferma(); $('ricomincia').hidden = !S.giro || !(S.R.extra.gare.attiva || S.ancora); voce.di(auto ? 'Non ti vedo più. Torna davanti alla fotocamera' : 'Pausa') }
-function riprendi() { if (S?.fase !== 'pausa') return; S.fase = 'scia'; S.ultimaPosa = performance.now(); document.body.classList.remove('inPausa', 'cartina'); suono.nota(784, 0.2); voce.di('Si riparte') }
+function riprendi() { if (S?.fase !== 'pausa') return; S.fase = 'scia'; S.ultimaPosa = performance.now(); if (telefono.fuori) { telefono.chiudi(); vivo.manda('telefono', { fuori: false }) } document.body.classList.remove('inPausa', 'cartina'); suono.nota(784, 0.2); voce.di('Si riparte') }
 
 /** Dalle misure alla posa dello sciatore 3D. */
 const posaDa = (m) => ({ leva: m.leva, spigolo: m.leva ? spigoloDa(m) : 0, piega: m.piegaPosa ?? (m.piegaS + m.piegaD) / 2, angolazione: m.angolazione, bustoAvanti: m.bustoAvanti * (m.leva || m.fianco ? 1 : 1.4) /* le spalle dello sciatore si chinano meno del numero che gli si dà */, giroSpalle: m.giroSpalle, avanti: 0, base: limita(m.base / 0.85, 0.6, 1.4), braccia: m.braccia ?? BRACCIA, testaG: m.testaGiro, testaS: m.testaSu, testaL: m.testaLato, alzaS: m.alzaS, alzaD: m.alzaD })
@@ -583,7 +586,7 @@ $('salta').onclick = () => { if (S?.giro?.salita) saltaSalita(S.giro.salita) }
 /** Nome della pista, quota e cartina: cinque volte al secondo bastano. */
 function racconta(dt) {
   if ((S.ogni -= dt) > 0) return
-  S.ogni = 0.2; if (S.leva) pulisci(S, comandi.el)
+  S.ogni = 0.2; tasca(0.2); if (S.leva) pulisci(S, comandi.el)
   const sal = S.giro.salita, p = !sal && S.giro.pista(), t = $('nomePista'), M = scena.ap
   const x = sal ? M.puntoFune(sal.imp, sal.s) : [S.d.x, S.d.z], quota = Math.round((sal ? M.quotaFune(sal.imp, sal.s) : M.altezza(S.d.x, S.d.z)) + M.M.h0)
   const qui = t.lastElementChild; metti('tinta', p ? '#' + TINTA[p.c].toString(16).padStart(6, '0') : 'transparent', (c) => { qui.firstChild.style.background = c })
@@ -602,30 +605,41 @@ function racconta(dt) {
   c.strokeStyle = '#ffc62b'; c.lineWidth = 7; c.lineCap = c.lineJoin = 'round'; c.setLineDash([1, 13]); c.beginPath(); c.moveTo(L / 2, L / 2); for (const q of V.punti) { const [u, v] = S.R.mappa.P(q); c.lineTo(L / 2 + (u - a) * k, L / 2 + (v - b) * k) } c.stroke(); c.setLineDash([])
 }
 
-const disegnaCartina = () => { const t = $('cartina').querySelector('canvas'); S.R.mappa.grande(t, S.d.x, S.d.z, S.d.rotta); S.R.extra.inGiro.cartina(t, S.R.mappa, S.d.x, S.d.z) }
-addEventListener('resize', () => { if (S?.giro && document.body.classList.contains('cartina')) disegnaCartina() })
-/** Un posto dove andare: figurina, nome e una riga piccola. */
-function meta(classe, figura, nome, sotto, vai) {
-  const b = document.createElement('button'); b.className = classe
-  b.innerHTML = `${ico(figura)}<span></span><small>${sotto}</small>`; b.children[1].textContent = nome; b.onclick = vai
-  return b
+/** Il telefono: src/telefono-vista.js. Qui c'è solo quello che gli serve sapere del gioco, e i posti dove si può andare. */
+const arriva = () => { document.body.classList.remove('seggiovia'); scena.salta = true; scena.trAp.azzera(); scena.ap.prepara(S.d.x, S.d.z); riprendi() }
+const dovePista = () => { const s = S.giro.salita, p = !s && S.giro.pista(); return s ? s.imp.nome : p ? [p.r, p.n || 'Pista'].filter(Boolean).join(' ') : 'Fuori pista' }
+function posti() {
+  const X = S.R.extra, M = scena.ap, H = X.vivi.H, T = io.trama, gare = X.gare, parco = X.sorprese.parco[0], decimo = (t) => t.toFixed(1).replace('.', ','), ora = H.storia.ora, chilometri = (m) => (m > 995 ? `${(m / 1000).toFixed(1).replace('.', ',')} km` : `${Math.round(m / 10) * 10} m`)
+  const molla = () => { gare.lascia?.(); X.giochi.percorsi.lascia?.() }, segui = (g) => { H.storia.scelto = g.chiave; H.storia.no.delete(g.chiave); X.vivi.basta = null; S.meta = 0 }
+  return {
+    storia: ora ? [{ id: 'ora', nome: ora.M.titolo, sotto: 'La stai facendo adesso', figura: ora.M.figura, verbo: 'Lascia la missione', vai: () => { H.storia.lascia(); arriva() } }] : [...H.storia.datori].sort((a, q) => (q.storia ? 1 : 0) - (a.storia ? 1 : 0)).map((g) => { const n = T.fatte[g.M.id]; return { id: g.chiave, missione: g.M.id, chi: g.C.chi, storia: !!g.storia, nome: g.M.titolo, figura: g.M.figura, p: [g.x, g.z], sotto: `${pulisciNome(g.C.chi.nome)}${n ? ` · ${'★'.repeat(n)}` : T.ora?.id === g.M.id ? ' · da riprendere' : ''}`, vai: () => { molla(); segui(g); S.giro.vai(g.x - g.tx * 26, g.z - g.tz * 26, Math.atan2(g.tx, -g.tz)); arriva() }, segui: () => segui(g) } }),
+    impianti: M.impianti.map((i) => { const da = Math.round(M.grezza(...i.valle) + M.M.h0), a = Math.round(M.grezza(...i.monte) + M.M.h0); return { id: `i:${i.nome}`, nome: i.nome, figura: 'via', disegno: ico('impianto'), p: i.monte, sotto: `Arrivo a ${a} m`, salita: `da ${da} a ${a} m · ${chilometri(i.L)}`, vai: () => { S.giro.parti(i); io.partenza = i.nome; memoria.scrivi(io); arriva() } } }),
+    segreti: X.giochi.mete().map((q) => { const meglio = io.record[`segreto:${q.id}`]; return { id: `s:${q.id}`, nome: q.nome, disegno: ico('stella'), p: q.vai, sotto: meglio ? `★ ${decimo(meglio)} s` : chilometri(q.lunga), vai: () => { molla(); S.giro.vai(...q.vai); arriva() } } }),
+    gare: [...(parco ? [{ id: 'parco', nome: 'Snowpark', disegno: ico('salto'), p: [parco.x, parco.z], sotto: '5 salti', vai: () => { gare.lascia(); S.giro.vai(parco.x - parco.tx * 24, parco.z - parco.tz * 24, Math.atan2(parco.tx, -parco.tz)); arriva() } }] : []),
+      ...gare.lista.map((g) => { const meglio = io.record[`aperta:${g.nome}`], m = pro.p.gare[g.nome] ?? 0, [oro, argento] = gare.soglie(g), P = gare.posto(g, 0); return { id: `g:${g.nome}`, nome: g.nome.replace(/^Collegamento /, ''), disegno: ico(m ? 'coppa' : 'gara'), p: [P.x, P.z], sotto: `${meglio ? `Il tuo ${decimo(meglio)} s · ` : ''}${m >= 3 ? 'Oro preso' : `${m === 2 ? 'Oro' : 'Argento'} ${decimo(m === 2 ? oro : argento)} s`}`, vai: () => { allaPartenza(g); arriva() } } })],
+  }
+}
+const pulisciNome = (n) => n.replace(/^(Maresciallo|Rag\.) /, '')
+const telefono = new SchermoTelefono({ io, dove: $('telefono'), gioco: {
+  posti, missioni: MISSIONI, avviso, suono, salva, riprendi: () => riprendi(), sfida: () => pro.sfida(), dove: dovePista,
+  pausa() { S.fase = 'scia'; telefono.chiudi(); document.body.classList.remove('cartina'); pausa('', false, 'pausa') },
+  storia() { const H = S.R.extra.vivi.H, cerca = {}; if (!H.storia.ora) for (const g of H.storia.datori) if (!cerca[g.C.chi.id] && !(g.storia && io.trama.fatte[g.M.id])) cerca[g.C.chi.id] = { id: g.chiave, titolo: g.M.titolo }; return { ...io.trama, cerca } },
+  ricorda: (id, n) => S?.R?.extra.vivi.H.incontri.ricorda(id, n, ''),
+  piccola: (t) => S.R.mappa.piccola(t, S.d.x, S.d.z, S.d.rotta), grande: (t) => { S.R.mappa.grande(t, S.d.x, S.d.z, S.d.rotta); S.R.extra.inGiro.cartina(t, S.R.mappa, S.d.x, S.d.z); return S.R.mappa.schermo },
+  inquadra: (f, q) => f(scena, S.d, q),
+} })
+vivo.su('foto', ({ tela, nome }) => telefono.tieni(tela, nome))
+/** Ogni quinto di secondo, mentre si gioca: quanto prende, quanto è freddo, chi scrive. */
+function tasca(dt) {
+  const M = scena.ap, sal = S.giro.salita, [x, z] = sal ? M.puntoFune(sal.imp, sal.s) : [S.d.x, S.d.z], h = M.grezza(x, z), C = M.cielo, H = S.R.extra.vivi.H; if (S.demo || S.passi) return
+  let stazione = 1e9; for (const i of M.impianti) stazione = Math.min(stazione, Math.hypot(x - i.valle[0], z - i.valle[1]), Math.hypot(x - i.monte[0], z - i.monte[1]))
+  telefono.T.passo(dt, { stazione, bosco: sal ? 0 : M.bosco(x, z, h, S.d.dove?.margine ?? 0), alto: !!sal, caldo: !!dentro()?.locanda?.attiva, quota: Math.round((h + M.M.h0) / 10) * 10, h: C.h, meteo: C.nome, vento: C.T.vento, occupato: !!(H.dialogo || H.storia.ora || S.R.extra.gare.attiva || S.d.caduta || occupato() || S.tempo < 14), x: { ...io.trama, apre: (id) => H.storia.datori.some((g) => g.M.id === id) } }); telefono.segna()
 }
 $('minimappa').onclick = () => {
-  if (S?.fase !== 'scia' || !S.giro) return
-  S.fase = 'pausa'; S.auto = false; suono.ferma(); document.body.classList.add('cartina')
-  const M = scena.ap, gare = S.R.extra.gare, parco = S.R.extra.sorprese.parco[0], decimo = (t) => t.toFixed(1).replace('.', ',')
-  const arriva = () => { document.body.classList.remove('seggiovia'); scena.salta = true; scena.trAp.azzera(); M.prepara(S.d.x, S.d.z); riprendi() }
-  const fila = (nome, figli) => { const f = document.createElement('div'); f.className = 'fila'; f.role = 'group'; f.ariaLabel = nome; f.append(...figli); return f }
-  const impianti = M.impianti.map((i) => meta('', 'impianto', i.nome, `${Math.round(M.grezza(...i.monte) + M.M.h0)} m`, () => { S.giro.parti(i); io.partenza = i.nome; memoria.scrivi(io); arriva() }))
-  const salti = parco ? [meta('parco', 'salto', 'Snowpark', '5 salti', () => { gare.lascia(); S.giro.vai(parco.x - parco.tx * 24, parco.z - parco.tz * 24, Math.atan2(parco.tx, -parco.tz)); arriva() })] : []
-  const corse = gare.lista.map((g) => { const meglio = io.record[`aperta:${g.nome}`], m = pro.p.gare[g.nome] ?? 0, [oro, argento] = gare.soglie(g); return meta(`gara ${(MEDAGLIE[m] || 'niente').toLowerCase()}`, m ? 'coppa' : 'gara', g.nome.replace(/^Collegamento /, ''), `${meglio ? `<b>${decimo(meglio)}</b> · ` : ''}${m >= 3 ? 'Oro' : `${m === 2 ? 'Oro' : 'Argento'} ${decimo(m === 2 ? oro : argento)} s`}`, () => { allaPartenza(g); arriva() }) })
-  const sf = pro.sfida(); $('striscia').innerHTML = `${ico(sf.fatta ? 'coppa' : sf.figura)}<span>${sf.nome}</span><b>${sf.fatta ? '✓' : `${String(sf.n).replace('.', ',')}/${sf.fino}`}</b>`
-  const giochi = S.R.extra.giochi, segreti = giochi.mete().map((q) => { const meglio = io.record[`segreto:${q.id}`], b = meta('segreto', 'stella', q.nome, meglio ? `<b>★ ${decimo(meglio)} s</b>` : `${q.lunga} m`, () => { gare.lascia(); giochi.percorsi.lascia(); S.giro.vai(...q.vai); arriva() }); b.firstElementChild.replaceWith(q.icona()); return b })
-  $('partenze').replaceChildren(fila('Storia e lavoretti', S.R.extra.vivi.tasti(meta, arriva, S)), fila('Impianti', impianti), fila('Percorsi segreti', segreti), fila('Gare e snowpark', [...salti, ...corse]))
-  disegnaCartina()
+  if (S?.fase !== 'scia' || !S.giro || telefono.fuori) return
+  S.fase = 'pausa'; S.auto = false; suono.ferma(); document.body.classList.add('cartina'); vivo.manda('telefono', { fuori: true }); telefono.apri()
 }
-$('opzMio').onclick = () => { if (S?.fase === 'pausa') mio(() => { schermo('sci'); scena.libero(scena.ap, S.giro); scena.salta = true; disegnaCartina() }) }
-$('chiudiCartina').onclick = () => riprendi()
+$('opzMio').onclick = () => { if (S?.fase === 'pausa') mio(() => { schermo('sci'); if (S.giro) scena.libero(scena.ap, S.giro); scena.salta = true }) }
 
 /** Il maestro chiama le prime curve, finché il ritmo è tuo. */
 function chiama() {
@@ -731,7 +745,7 @@ try {
   const nuova = new Scena($('pista'), { ...opzioni.perScena, tacca: io.grafica?.tacca, adagio: true }); for (const _ of nuova.passi) await calma(4)
   nuova.vaiCasa(); scena = nuova; opzioni.grafica(); scena.suonoStacco = clac(suono); scena.inPiedi = io; vestiti(); await calma(4)
   if (io.grafica && io.grafica.gpu !== scena.macchina.gpu) { io.grafica = null; scena.regola.tacca = indovina(scena.macchina); scena.scegli(io.qualita ?? 'auto') } // stessa memoria, altra scheda grafica: si riparte da capo
-  if (import.meta.env.DEV) window.__s = { get S() { return S }, get scena() { return scena }, posa, avvia, avviso, guida, pausa, riquadro, pro, aiuto, mio, rifai, allaPartenza, incontri: azioni, get ombra() { return ombra }, LEZIONI, GARE, LIBERO, io, comandi, scelta, opzioni }
+  if (import.meta.env.DEV) window.__s = { get S() { return S }, get scena() { return scena }, posa, avvia, avviso, guida, pausa, riquadro, pro, aiuto, mio, rifai, allaPartenza, incontri: azioni, get ombra() { return ombra }, LEZIONI, GARE, LIBERO, io, comandi, scelta, opzioni, telefono }
   scena.suTacca = (tacca) => { io.grafica = { tacca, gpu: scena.macchina.gpu }; memoria.scrivi(io) }
   siApre(); await scena.copertina(); requestAnimationFrame((t) => { ciclo(t); document.body.dataset.vivo = 1 })
   // mentre guardi la copertina la montagna arriva; dove c'è forza da vendere si prepara già
