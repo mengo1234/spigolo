@@ -161,3 +161,28 @@ Fabio ha visto le prime (su main con `b4cd298e`): i sorrisi fanno paura. Causa: 
 - `capelli-vicini` e `ciocche-dialoghi` falliscono già su main `e419c40e`, agli stessi punti.
 - **Unito `claude/spigolo-figure` (`c99baa86`)**: questo ramo entra su main solo dopo quello. In `deforma()` il viso di chi ha i tratti lo fa `visi.js` (campo `forma.tratti`); `forma.viso` resta il numero dei corpi (quanto il viso è di donna, 0,35 per le bambine). `testaModello()` serve anche ad attaccatura e capelli dipinti. Il volume dei capelli lo dà `gonfia()`, al posto di `chiomaPiena()`.
 - `figure-cappelli`, `figure-misure` (600 minori senza forme da adulto), `figure-giunture`, `figure-lontane`, `facce-gente`, `chioma-lunga`, `volto-vivo`, `protetti-urti` passano. `capelli-berretti` falliva (9 invece di 7) anche su `c99baa86` da solo: ora anche la testa porta il segno `lana`, per schiacciare l'orecchio, e la prova la contava fra i capelli. Corretta la prova.
+
+## Fabio: i personaggi non sono tripla A, principali e gente (29/12). Proposta, aspetta il suo sì
+**Limite trovato:** principali e gente nascono da due sole teste da uomo Rocketbox (circa 10.000 triangoli) con foto di pelle da 1024 punti che contiene anche occhi, denti e collo. Scolpirle ancora non basta.
+**Da scaricare (niente è stato scaricato):**
+- Google GNM Head 4.0, `gnm_head.npz`, 53,8 MB, huggingface.co/google/gnm-v4, Apache 2.0; i due campionatori in github.com/google/GNM (`identity_decoder_model.npz` 1,2 MB, `expression_decoder_model.npz` 1,5 MB). Forme da scansioni di persone, occhi, denti, gengive e lingua veri. Senza foto di pelle.
+- Pelli dei Microsoft Rocketbox, github.com/microsoft/Microsoft-Rocketbox, MIT (la licenza che usiamo già): 2048 punti, colore, rilievo e rughe, circa 38 MB a persona.
+**Scartati:** MetaHuman (vuole Unreal, licenza ufficiale non leggibile da qui), scansioni Ten24 (non commerciali), Digital Reality Lab e Human Scan Repository (i file non si possono ridistribuire, e in un gioco nel browser si scaricano).
+
+## Teste nuove: la prova su due persone (29/12, sì di Fabio ai download)
+Scaricati GNM Head 4.0 (impronta uguale a quella pubblicata), i due campionatori e due pelli Rocketbox (f001, m002). Strumenti e ordine in `strumenti/volti-nuovi/LEGGIMI.md`.
+- La testa Google combacia con quella Rocketbox (mediana 0,4 mm, 99 su 100 entro 2,3 mm) e usa lo stesso disegno della pelle: ogni pelle Rocketbox ci va sopra senza lavoro a mano.
+- Lineamenti a millimetri (`tratti.py`: mandibola, naso, occhi, labbra, collo) ricavati dalle scansioni; capelli a strisce di ciocche che crescono dalla cute.
+- Triangoli da vicino: ragazza circa 73.000, uomo circa 63.000. Vanno fatte le versioni leggere per chi è lontano.
+**Visto solo in Blender.** La pagina con la luce del gioco (`prove/volto-nuovo.mjs`) è in coda sul PC; al primo tentativo si è fermata a 3 minuti senza foto. Non fatti: espressioni, parlato, ossa, costo in ms.
+- **Da fare, da trama:** il fiato di notte è una macchia bianca su bocca e naso (`otto-proposta`, `otto-rosa`): col cielo nuovo `SCURO` resta a 1. Si corregge in `src/alito.js`. I seduti sospesi (`parlato-con-trama.patch`) li porta trama.
+- **Confine coi gesti:** io testa, collo, pelle del viso e capelli; loro giacche e pieghe; corpi e spalle a figure. Proposto di tenere il taglio del collo di oggi.
+- **Fabio dice sì alla strada (29/12).** Prime foto **viste nello studio** (luce del gioco, scheda del PC): le due teste stanno sul corpo del gioco e nella giacca senza toccare i vestiti. Da correggere: capelli troppo pieni e gialli, luce che passa sotto la mascella, bianco degli occhi, petto di lei di un altro colore.
+- Undici mosse del viso dal modello Google (`mosse.py`): apri, sorriso, riso, stretta, tonda, stupore, ira, triste, sigilla, denti, chiudi. I denti di sopra restano fermi. In coda le foto.
+
+**Teste nuove, dodici personaggi principali.** `src/testa-nuova.js`, file in `public/gente/teste/` (16 MB), ricette in `strumenti/volti-nuovi/`.
+- Visti nello studio interi: solo Thea ed Egon (prima versione). Gli altri dieci visti solo in Blender. Niente ancora visto in partita.
+- Costo in studio, una misura: a 1 m 15,5 ms la testa nuova, 65,4 la vecchia; a 4 m 17,9 contro 30,2. Da rifare: numeri ballerini.
+- Corretti ma non ancora rivisti in foto: bordi dei peli, sopracciglia piu' leggere, capelli lunghi sopra la giacca (`appoggia`: punti dentro da 287 a 6), tinta di Thea, fiato di notte (`src/alito.js`).
+- La prova `testa-attore` passava l'umore come parola: le facce restavano serie. Corretta; le espressioni sui personaggi interi vanno riguardate.
+- In coda: foto di tutti e dodici e costo, poi espressioni di Thea, Toni e Cardamone. Poi: partita, gente comune (servono altre pelli, chiedere a Fabio), nonni e bambini, foglio per il voto.
