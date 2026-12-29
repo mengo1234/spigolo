@@ -50,13 +50,25 @@ for(const tipo of ['tu','maestro']) {
   const file=tipo==='tu'?[[909,917,924,1077],[903,904,916,1367,1483]]:[[928,933,1375,1502],[924,925,932,936,1499]]
   const mobili=new Set(file.flatMap(f=>f.slice(1,-1)))
   const nuovo=i=>i<n?i:i+7
+  // Il riferimento indipendente ricalcola l'intera maglia solo in prova.
+  // Fuori dai dodici punti resta il confronto esatto con la base.
+  const riferimento=b.clone()
+  riferimento.computeVertexNormals()
+  const locali=[...mobili,...Array.from({length:7},(_,i)=>n+i)]
+  assert.equal(new Set(locali).size,12)
+  for(const i of locali){
+    const u=new Vector3().fromBufferAttribute(b.attributes.normal,i)
+    const v=new Vector3().fromBufferAttribute(riferimento.attributes.normal,i)
+    assert(Math.abs(u.length()-1)<1e-6 && u.distanceTo(v)<1e-6,tipo+' normale '+i)
+  }
+  riferimento.dispose()
   assert.equal(b.attributes.position.count,a.attributes.position.count+7)
   assert.equal(b.index.count,a.index.count+42)
   assert(bytes(b)-bytes(a)<1600)
   for(const [k,A] of [...Object.entries(a.attributes),...a.morphAttributes.position.entries()]) {
     const B=typeof k==='number'?b.morphAttributes.position[k]:b.attributes[k]
     for(let i=0;i<A.count;i++) {
-      if((k==='position'||typeof k==='number')&&mobili.has(i))continue
+      if((k==='position'||k==='normal'||typeof k==='number')&&mobili.has(i))continue
       for(let h=0;h<A.itemSize;h++)assert.equal(A.getComponent(i,h),B.getComponent(nuovo(i),h))
     }
   }
@@ -115,6 +127,7 @@ for(const tipo of ['tu','maestro']) {
     for(const [f,h] of coppie) {
       const u=normale(f.map(A)),t=normale(h.map(B))
       assert(t.length()>1e-10 && u.dot(t)>0,nome)
+      for(const i of h)assert(t.dot(new Vector3().fromBufferAttribute(b.attributes.normal,i))>0,nome+' normale '+i)
       minimo=Math.min(minimo,t.length()/u.length())
     }
     for(const [j,f] of file.entries())for(const lato of [-1,1]) {

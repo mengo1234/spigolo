@@ -1,3 +1,4 @@
+import { normaliProfilo } from './normali-labbra.js'
 import { BufferAttribute } from 'three'
 import { arrotondaLabbra as prepara } from './labbra.js'
 
@@ -135,4 +136,5 @@ export function arrotondaLabbra(g) {
   for(const [nome,a] of Object.entries(g.attributes)) g.setAttribute(nome,estendi(a,nome))
   g.morphAttributes.position=g.morphAttributes.position.map(a=>estendi(a,'position'))
   g.setIndex(facce)
+  normaliProfilo(g,origine,sezioni)
 }
