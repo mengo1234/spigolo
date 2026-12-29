@@ -127,13 +127,15 @@ export function calzaturaPista(forma, scala, k, tavola) {
   return scarponiPista(forma, scala, tavola ? k : scala, tavola)
 }
 
+/** Aderente, dritto o largo: chi va in tavola porta la gamba larga, i bambini sempre un po' abbondante, gli altri come capita. */
+const tagliaGamba = (i, C) => { const x = Math.sin(i * 53.17 + 2.9) * 43758.5453, d = x - Math.floor(x); return C.tavola ? .5 + .5 * d : C.bimbo ? .1 + .4 * d : C.donna ? -.9 + 1.1 * d : -.6 + 1.2 * d }
 function abito(n, P, C) {
-  const s = vesti(C.bimbo ? (n.i % 2 ? 'bambina' : 'bambino') : C.donna ? 'sciatrice' : 'sciatore', n.i * 7 + 3, { cappello: true, casco: true }), S = K.POSTO, D = K.DISEGNO, chioma = C.capelli ?? (C.berretto && !C.donna ? 'corti' : null), piuma = C.piuma
+  const s = vesti(C.bimbo ? (n.i % 2 ? 'bambina' : 'bambino') : C.donna ? 'sciatrice' : 'sciatore', n.i * 7 + 3, { cappello: true, casco: true }), S = K.POSTO, D = K.DISEGNO, chioma = C.capelli ?? (C.berretto && !C.donna ? 'corti' : null), piuma = C.piuma, gamba = tagliaGamba(n.i, C)
   s.scala *= C.bimbo ? 1 : 0.96
-  s.capi = [...s.capi.filter((c) => c.n.startsWith('testa') || c.n === 'sopracciglia' || BARBE.includes(c.n)), { n: piuma ? 'piumino' : 'giacca', posto: S.sopra, disegno: piuma ? D.trapunta : D.liscio }, { n: 'calzoni', posto: S.gambe, disegno: D.liscio, stringi: [0.82, 0.87, -0.026], cima: 0.95 }, { n: 'guanti', posto: S.guanti, disegno: D.liscio }, calzaturaPista(s.forma, s.scala, C.bimbo ? .73 : 1, C.tavola)]
+  s.capi = [...s.capi.filter((c) => c.n.startsWith('testa') || c.n === 'sopracciglia' || BARBE.includes(c.n)), { n: piuma ? 'piumino' : 'giacca', posto: S.sopra, disegno: piuma ? D.trapunta : D.liscio }, { n: 'calzoni', posto: S.gambe, disegno: D.liscio, stringi: [0.82, 0.87, -0.026], cima: 0.95, gamba }, { n: 'guanti', posto: S.guanti, disegno: D.liscio }, calzaturaPista(s.forma, s.scala, C.bimbo ? .73 : 1, C.tavola)]
   if (chioma) s.capi.push({ n: chioma, posto: S.capelli, disegno: D.ciocche, testa: 'tu', seme: n.i % 6, lana: C.berretto ? 'berretto' : 'casco', ...(chioma === 'coda' && { cala: 1 }) })
   if (!C.zaino && !C.capelli && n.i % 3 !== 1) s.capi.push({ n: 'cappuccio', posto: S.cappuccio, disegno: piuma ? D.trapunta : D.liscio })
-  const R = scegliRifiniture(n.i, { piuma, zaino: C.zaino, bimbo: C.bimbo, tavola: C.tavola }), sotto = { stringi: [0.82, 0.87, -0.026], cima: 0.95 }
+  const R = scegliRifiniture(n.i, { piuma, zaino: C.zaino, bimbo: C.bimbo, tavola: C.tavola }), sotto = { stringi: [0.82, 0.87, -0.026], cima: 0.95, gamba }
   for (const g of R.busto) s.capi.push({ n: g, come: piuma ? 'piumino' : 'giacca', posto: S.sopra, disegno: piuma ? D.trapunta : D.liscio })
   for (const g of R.gambe) s.capi.push({ n: g, come: 'calzoni', posto: S.gambe, disegno: D.liscio, ...sotto })
   const t = (p, l, r) => l.forEach((h, k) => s.tinte.push([p + k, h, r])), A = hex(P, 'busto', 4), B = hex(P, 'busto', 10), c = hex(P, 'busto', 8), g = hex(P, 'gamba', 4), q = hex(P, 'guanto'), z = hex(P, 'scarpa', C.tavola ? 5 : 0), pelo = hex(P, 'capelli')
