@@ -92,7 +92,7 @@ def goccia(d, s0=.74, ls=.15, lt=.36): return np.exp(-((d['s'] - s0) / ls) ** 2 
 
 # ───────── Gallo forcello maschio: nero-blu, sopracciglio rosso, coda a lira, sottocoda e fascia dell'ala bianchi
 def col_forcello(u, parte, d):
-    nero = A3((.0150, .0155, .0185)); blu = A3((.0150, .0260, .0520)); bruno = A3((.034, .026, .021)); bianco = A3((.78, .78, .77))
+    nero = A3((.0150, .0155, .0185)); blu = A3((.0100, .0260, .0720)); bruno = A3((.034, .026, .021)); bianco = A3((.78, .78, .77))
     if parte in ('sopra', 'sotto'): return base(d, (.020, .019, .019)) * (1 + .4 * (rumore(d['s'] * 14, d['t'] * 5) - .5))[..., None]
     if parte == 'corpo':
         z, a = d['z'], d['a']; c = mescola(base(d, nero), blu, .85 * liscio(.02, .13, z) * liscio(.232, .20, z) + .45 * liscio(.0, -.10, z) * liscio(.45, .2, a)); c = mescola(c, bruno, .35 * liscio(.09, .02, z) * liscio(.45, .25, a)); c = penna_tinta(c, d['s'], d['t'], d['n'], 1.3)
@@ -103,17 +103,18 @@ def col_forcello(u, parte, d):
         if parte == 'chiusa': c = mescola(c, bianco, np.exp(-np.maximum(np.abs(d['i'] - .60 - .04 * d['j']) - .020, 0) ** 2 / .00010) * liscio(-.35, .05, d['j']) + np.exp(-((d['i'] - .13) / .035) ** 2 - ((d['j'] + .15) / .22) ** 2))
         return c
     if parte == 'coscia': return penna_tinta(mescola(base(d, bruno), bianco, .45), d['s'], d['t'], d['n'], .8)
+    if parte == 'sottocoda': return penna_tinta(base(d, bianco), d['s'], d['t'], d['s'] * 0, .5)
     if parte == 'timoniera':
         c = lunga(base(d, nero), d, 1.); return mescola(c, bianco, liscio(.90, .74, d['s']) * (d['k'] < 6)) if d['sotto'] else mescola(c, blu, .5 * liscio(.2, .8, d['s']))
     if parte == 'secondaria': return mescola(lunga(base(d, bruno * .8), d, 1.), bianco, liscio(.80, .70, d['s']))
     c = lunga(base(d, bianco * .55 if d['sotto'] else bruno), d, .9); return stelo(c, d, (.13, .11, .095), .09)
-SPECIE['galloForcello'] = dict(colore=col_forcello, ruvido=.60, lustro=(.015, .045, .18), opaco=.7, arruffa=lambda z, a: .30 * liscio(.10, .15, z) + .06, scala=.42, iride=(.030, .016, .010), palpebra=(.10, .02, .015), pelle=(.10, .085, .075), artigli=(.03, .027, .025), punta=.78, lungoPelo=.009, peloCosce=.55, brina=0,
-    corpo=[(-.170, .018, .020, .016, .020), (-.145, .012, .046, .036, .042), (-.090, .002, .078, .062, .072), (-.015, -.006, .096, .080, .092), (.060, -.002, .092, .078, .088), (.112, .014, .071, .063, .072), (.150, .036, .048, .044, .052), (.180, .056, .0355, .032, .036), (.205, .069, .0300, .0275, .028), (.227, .071, .0255, .0240, .0230), (.244, .067, .0175, .0175, .0165), (.252, .065, .009, .0100, .0100)],
-    passo=[(-.17, .017), (0, .015), (.11, .011), (.17, .0065), (.20, .0042), (.25, .003)], collo=(.022, .115), testa=(.060, .182), occhio=(.2215, .420, .0062), sguardo=(.95, .06, .30),
+SPECIE['galloForcello'] = dict(colore=col_forcello, ruvido=.60, lustro=(.018, .065, .30), opaco=.7, caruncola=(.0150, .150, .0062), arruffa=lambda z, a: .42 * liscio(.08, .14, z) + .30, scala=.42, iride=(.030, .016, .010), palpebra=(.10, .02, .015), pelle=(.10, .085, .075), artigli=(.03, .027, .025), punta=.78, lungoPelo=.009, peloCosce=.55, brina=0,
+    corpo=[(-.170, .018, .020, .016, .020), (-.145, .012, .046, .036, .042), (-.090, .002, .078, .062, .072), (-.015, -.006, .096, .080, .092), (.060, -.002, .096, .080, .096), (.108, .012, .073, .062, .078), (.145, .036, .044, .041, .049), (.178, .057, .0315, .0290, .0320), (.205, .069, .0300, .0275, .028), (.227, .071, .0255, .0240, .0230), (.244, .067, .0175, .0175, .0165), (.252, .065, .009, .0100, .0100)],
+    passo=[(-.17, .021), (0, .020), (.11, .014), (.17, .0065), (.20, .0042), (.25, .003)], collo=(.022, .115), testa=(.060, .182), occhio=(.2215, .420, .0062), sguardo=(.95, .06, .30),
     becco=dict(da=(0, .0630, .2385), giu=12, sopra=[(0, .0045, .0098, .0092, .0054), (.010, .0040, .0084, .0088, .0050), (.0185, .0010, .0058, .0068, .0038), (.0245, -.0052, .0020, .0030, .0020), (.0258, -.0092, .0005, .0007, .0007)], sotto=[(0, -.0050, .0084, .0025, .0060), (.010, -.0050, .0068, .0020, .0048), (.0195, -.0054, .0022, .0010, .0014)]),
     ala=dict(spalla=(.062, .030, .080), gomito=(.128, .042, .026), polso=(.198, .042, .080), punta=(.243, .037, .056), primarie=10, dita=5, ditaQuanto=.30, ventaglio=(20, 72), lunghe=(.128, .152, .160, .148, .126), larga=.032, secondarie=13, corte=.122, copre=.088, patagio=.030, spesso=.015, passo=.018,
         chiusa=dict(linea=[(.052, .026, .094, .030, .028), (.062, .016, .056, .038, .050), (.063, .006, .000, .040, .058), (.055, .000, -.062, .034, .048), (.039, .000, -.115, .020, .032), (.026, .002, -.152, .008, .013)], punte=.098, quante=6)),
-    coda=dict(radice=(0, .018, -.132), quante=16, apre=17, stretta=.018, lunghe=(.112, .112, .114, .118, .126, .142, .172, .198), lira=(0, 0, 0, 0, .05, .20, .46, .62), cade=.05, larga=.034), zampa=dict(anca=(.038, -.052, -.012), garretto=(.041, -.098, -.026), piede=(.044, -.150, -.003), grossa=.029, tarso=.0056, calze=True, dita=(.036, .047, .036, .016), artiglio=.014))
+    coda=dict(radice=(0, .018, -.132), quante=16, apre=20, stretta=.024, giu=.26, rotola=1.15, lunghe=(.112, .112, .114, .120, .132, .154, .190, .222), lira=(0, 0, 0, .03, .12, .34, .66, .86), cade=.06, larga=.036, sottocoda=[(.006, -.012, .105), (.016, -.010, .110), (.026, -.006, .105), (.034, .000, .092)]), zampa=dict(anca=(.038, -.052, -.012), garretto=(.041, -.098, -.026), piede=(.044, -.150, -.003), grossa=.029, tarso=.0056, calze=True, dita=(.036, .047, .036, .016), artiglio=.014))
 
 # ───────── Picchio nero: nero lucido, calotta rossa, becco avorio, occhio chiaro, coda rigida che fa da terzo piede
 def col_picchio(u, parte, d):
