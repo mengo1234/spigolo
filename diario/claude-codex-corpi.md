@@ -70,3 +70,10 @@ Rosse anche senza le mie modifiche: cappucci-giacca, panca-calzoni (i calzoni en
 - Adesso il confronto fra pantaloni si fa sulle pose di allora, scritte dentro la prova. I limiti assoluti si misurano sulle pose di oggi. Nessuna soglia è cambiata.
 - `mondo-bacino-curva` è verde. `mondo-bacino-43` resta rossa apposta per un solo punto: nella posa di oggi, a metà del passaggio (fotogramma 90), il solco fra le cosce è profondo 9,14 mm e il limite è 10. Era 9,14 anche coi pantaloni di prima, quindi dipende dalla posa.
 - Che cosa si vede: ho disegnato i due casi da dietro, senza luci vere. Nel solco non si nota differenza. Nella posa di oggi c'è una scheggia di stoffa grande pochi millimetri sul fianco sinistro, sotto il bordo del bacino: da guardare quando si riaprono i pantaloni, che sono della chat delle tute.
+
+## Tuffo: vivo in volo, camera di lato, testa nella neve fonda
+
+- In volo il corpo corregge di continuo: braccia, spalle, gambe, testa e inclinazione, più spesso quando va forte, e mai uguale a un altro tuffo. Giacca e lacci sbattono di più con la velocità, gli sci vibrano appena, e sterzando di testa ci si inclina.
+- Di testa la camera gira di lato di circa sessanta gradi e scende di quasi due metri, con calma. Sceglie la parte senza massi e alberi; se non ce n’è una resta dietro. Guarda sempre in basso, verso l’arrivo.
+- Chi arriva di testa nella neve fonda ci resta infilato, scalcia per circa un secondo e poi ricade. Sulla neve battuta cade come prima.
+- `prove/tuffo.mjs` controlla tutto questo.

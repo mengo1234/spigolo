@@ -2,7 +2,7 @@
 import { misura } from '/src/comandi.js'
 const { D, M, passi, via, posto, scatto, daQui } = SCENE
 const LEVE = {
-  testa: (t) => [0, t > 1.7 ? 1 : 0],
+  testa: (t) => [t > 3.4 && t < 4 ? 1 : t > 4 && t < 4.5 ? -1 : 0, t > 1.7 ? 1 : 0],
   apre: (t) => (t < 1.5 ? [0, 0] : t < 2.9 ? [0, 1] : t < 4.1 ? [0, -1] : t < 5.2 ? [1, 0] : [-1, 0]),
   piedi: () => [0, 0],
 }
@@ -54,5 +54,5 @@ function* fotografa(d, da, fino) {
   }
 }
 const giu = (t) => [0, t > 1.6 ? 1 : 0], frenata = (t) => [0, t > 1.5 && t < 2.2 ? 1 : t > 2.2 ? -1 : 0]
-Object.assign(SCENE.altre, { 'bordo-fonda': () => dalBordo(frenata, 'fonda'), 'bordo-roccia': () => dalBordo(giu, 'roccia'), 'salto-grande': () => tuffo('sci', 'testa', 9, 0.1), 'sci-testa': () => tuffo('sci', 'testa', 110), 'sci-apre': () => tuffo('sci', 'apre', 400, 1.4, 6.4), 'sci-piedi': () => tuffo('sci', 'piedi', 42, 1), 'tavola-testa': () => tuffo('tavola', 'testa', 110) })
+Object.assign(SCENE.altre, { 'bordo-fonda': () => dalBordo(frenata, 'fonda'), 'bordo-roccia': () => dalBordo(giu, 'roccia'), 'testa-fonda': () => dalBordo(giu, 'fonda'), 'salto-grande': () => tuffo('sci', 'testa', 9, 0.1), 'sci-testa': () => tuffo('sci', 'testa', 110), 'sci-apre': () => tuffo('sci', 'apre', 400, 1.4, 6.4), 'sci-piedi': () => tuffo('sci', 'piedi', 42, 1), 'tavola-testa': () => tuffo('tavola', 'testa', 110) })
 window.TRICK_PRONTI = true

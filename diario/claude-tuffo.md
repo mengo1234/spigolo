@@ -15,3 +15,9 @@ Campi che restano fermi in `d.tuffo`: `stato` ('pancia', 'testa', 'aperto', 'pie
 `d.tuffo` è `null` quando non si è in tuffo. Aprendo la vela basta mettere `d.mezzo`: il tuffo si chiude da solo.
 
 Prove: `node prove/tuffo.mjs` (velocità, passaggi, atterraggio, sci e tavola, 30 e 60 fotogrammi). `node prove/tuffo-tela.mjs file.png sci tutto` disegna la striscia senza browser in meno di un minuto. In partita: `prove/spigolo-tuffo-volo.mjs`, sui Mac.
+
+## Visto in partita (Mac, giro 52610229362)
+
+- Ciglio vero verso le rocce: pancia, testa in giù e arrivo di testa fra i massi, con la caduta «scorpione». Ciglio vero verso la neve fonda: pancia, testa in giù, braccia aperte che frenano, piedi sotto e arrivo in piedi dentro la conca. Salto grande normale (1,7 s d'aria): il tuffo non parte. Tavola di testa: bene.
+- La luce verde del maestro («bene») si accendeva addosso a chi precipitava: ora durante il tuffo resta spenta, come nelle cadute.
+- Le strisce sono in `prove/uscite/tuffo/fogli`.
