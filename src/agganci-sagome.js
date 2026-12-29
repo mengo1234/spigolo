@@ -71,23 +71,34 @@ export function ganasce(di,blocco,F,fine,alto,calzato) {
 
 // La fascia avvolge il collo del piede. Il dorso e i due
 // bordi hanno normali distinte e restano leggibili di profilo.
-function cinghia(di,z,larghezza,base,sommo,raggio) {
-  const n=8, giro=[], bordi=[]
+function cinghia(di,z,larghezza,base,sommo,raggio,piastra) {
+  const media=piastra!==undefined, n=8, giro=[], bordi=[]
   for(let i=0;i<=n;i++){
+    if(media && (i===3 || i===n-3))continue // tratto diretto dalla leva al colmo
     const a=Math.PI*(i/n-.5),f=Math.cos(a)
-    const x=Math.sin(a)*raggio,y=base+(sommo-base)*f
+    // La fibbia media è nel profilo del nastro, alle stesse quote della leva vicina.
+    const distanza=Math.abs(i-n/2)
+    const leva=media ? (distanza===2 ? .013 : distanza===3 ? .004 : 0) : 0
+    const x=Math.sin(a)*raggio+Math.sign(a)*leva*.86,y=base+(sommo-base)*f+leva*.55
     const l=larghezza*(.60+.40*f), d=z+.019*f
     const b=[[x,y-.006,d-l],[x,y,d-l],[x,y,d+l],[x,y-.006,d+l]]
+    // A media distanza il nastro scende direttamente fino alla piastra.
+    if(media && (i===0 || i===n)){
+      const bordo=[Math.sign(x)*.057,piastra,d-l], punta=[bordo[0],piastra,d+l]
+      const lato=[bordo,punta,b[2],b[1]]
+      di([i?lato.reverse():lato],1)
+    }
     if(i){
       const precedente=giro.at(-1)
       for(let j=0;j<3;j++){
         const f=[precedente[j],precedente[j+1],b[j+1],b[j]]
-        if(j===1)di([f],i===n/2||i===n/2+1?2:1)
-        else bordi.push(f)
+        if(j===1)di([f],i===n/2||i===n/2+(media?2:1)?2:1)
+        else if(!media)bordi.push(f)
       }
     }
     giro.push(b)
   }
+  if(media)return
   di(bordi,1)
   // Una leva segue il tratto inclinato, con la linguetta sopra il cricchetto.
   // La fascia resta visibile fra le due guide.
@@ -132,7 +143,11 @@ export function fasce(di,blocco,F,fine,p,chiuso) {
     a=b
   }
   di([[a[3],a[2],a[1],a[0]]],2)
-  if(fine)return
+  if(fine){
+    cinghia(di,.001,.025,p+.034,p+.126,.065,p)
+    cinghia(di,.088,.017,p+.015,p+.073,.061,p)
+    return
+  }
   for(const l of [1,-1]){
     // Sponda sagomata attorno al perno con profilo ribassato verso la punta.
     const sotto=[[ -.135,.023],[-.103,.026],[.012,.004],[.116,.007]]
