@@ -2,6 +2,7 @@
 // Un gruppo = una festa o una terrazza. Ogni persona ha una riga nella texture delle ossa; i livelli di dettaglio si danno il cambio sfumando.
 import { accogli, invita, tornaAlPosto } from './saluto-arrivo.js'
 import { rientroTavola } from './posate-rientro.js'
+import * as Prossimo from './prossimita.js'
 import { calza } from './scarpe-passo.js'
 import { posaSci } from './sci-spalla.js'
 import { posaCoperta } from './gesto-coperta.js'
@@ -260,7 +261,7 @@ export class Persone {
   gesto(p, h, b, coro, hey) {
     const { corpo: c, m, gruppo: g, rif } = p
     m.b = b; m.coro = coro && g.musica && !g.spaventati; m.hey = hey && g.musica && !g.spaventati; c.fermi = false; c.punte = 0; c.fretta = 1; if (!m.hey) c.aria = 0
-    const st = rif.stato; if (st === 'festa') { if (!this.riparo.pensa(p, h)) this.vive(p, h) } else if (st === 'entra') this.riparo.entra(p, h, AZIONI); else if (st === 'giu') Urto.giu(this, p, h); else this.scappa(p, h)
+    const st = rif.stato; if (st === 'festa') { if (!this.riparo.pensa(p, h)) { this.vive(p, h); Prossimo.presenza(this, p, h) } } else if (st === 'entra') this.riparo.entra(p, h, AZIONI); else if (st === 'giu') Urto.giu(this, p, h); else this.scappa(p, h)
     if (rif.stato === 'festa' && m.bicchiere >= 0 && p.d.fa !== 'siede' && !p.d.recita) gestoSorso(c, p.t, m, p, p.d.fa)
     this.riparo.gesto(p, h)
     const voce = st === 'festa' && labbra(rif)
@@ -274,7 +275,7 @@ export class Persone {
     if (!alPosto && p.rientra > 0) { p.rientra -= dt; const k = 1 - Math.exp(-dt * 6); c.x += (d.x - c.x) * k; c.z += (d.z - c.z) * k; c.y += ((d.y ?? 0) - c.y) * k; c.giro += gira((d.giro ?? 0) - c.giro) * k }
     if (p.allarme) { if ((p.allarme.fra -= dt) <= 0) { this.reagisce(p); return this.scappa(p, dt) } }
     if ((alPosto || p.arrivoTavola && !p.rientra && d.fa === 'siede') && rientroTavola(p, dt)) return
-    if (d.recita) { p.saluta = 0; d.recita(p, dt, this); return } // chi segue un copione suo (follie.js)
+    if (d.recita) { p.saluta = 0; Prossimo.recita(this, p, dt); return } // chi segue un copione suo (follie.js)
     if (d.via) this.cammina(p, dt); else { c.vx = c.vz = 0 }
     p.riposoSaluto -= dt; p.saluta -= dt; const dx = g.eroe.x - c.x, dz = g.eroe.z - c.z, de = Math.hypot(dx, dz), libero = d.fa !== 'selfie' && !d.via && !m.davanti && d.fa !== 'siede' && d.fa !== 'abbraccio' && d.fa !== 'sdraio' && d.fa !== 'male' && d.fa !== 'scigrappa' && d.fa !== 'fisa' && d.fa !== 'dj' && d.fa !== 'gioca' && d.fa !== 'brinda' && d.fa !== 'angelo' && !d.sul
     if (libero && de < 5.5 && p.riposoSaluto <= 0 && g.accolti < 4) invita(p, this.t)

@@ -9,7 +9,8 @@ export const RIFUGI = ['if (!this.riparo.pensa(p, h)) this.vive(p, h) }', 'if (!
 export let giaDentro = false
 registerHooks({ load(url, o, poi) {
   const r = poi(url, o); if (!url.endsWith('/src/persone.js')) return r; let s = r.source.toString()
-  if (/Prossimo\.recita/.test(s)) { giaDentro = true; return r }
+  if (/Prossimo\.recita/.test(s)) { giaDentro = true; const [a, b] = ['Prossimo.recita(this, p, dt)', 'Prossimo.presenza(this, p, h)']; if (!s.includes(a) || !s.includes(b)) throw new Error('in persone.js gli agganci sono cambiati')
+    return { ...r, source: s.replace(a, `(globalThis.__senza ? d.recita(p, dt, this) : ${a})`).replace(b, `if (!globalThis.__senza) ${b}`) } } // solo qui: per il confronto con com’era
   if (!s.includes(RIGA[0])) throw new Error('in persone.js la riga da agganciare è cambiata'); return { ...r, source: `import * as Prossimo from './prossimita.js'\n` + s.replace(RIGA[0], RIGA[1]).replace(RIFUGI[0], RIFUGI[1]) }
 } })
 const { Persone, Persona, Gruppo, QUALITA } = await import('../src/persone.js'), { GentePaese } = await import('../src/gente-paese.js'), { caricaCorpi } = await import('../src/persone-corpo.js')
