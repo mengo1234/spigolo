@@ -33,9 +33,9 @@ export const ACQUA = {
     const t = new THREE.DataTexture(d, GIRO, ALTI, THREE.RGBAFormat); t.wrapS = THREE.RepeatWrapping; t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true; return t
   },
   lago() {
-    const P = this.contorno, [cx, cz] = this.centro, anelli = [-2.5, 0, 2.5, 5.5, 10, 18, 30], n = P.length, pos = [], riva = [], idx = []
-    for (const d of anelli) for (const [x, z] of P) { const L = Math.hypot(cx - x, cz - z) || 1, t = Math.min(0.96, d / L); pos.push(x + (cx - x) * t, this.livello, z + (cz - z) * t); riva.push(d) }
-    pos.push(cx, this.livello, cz); riva.push(45)
+    const P = this.contorno, [cx, cz] = this.centro, anelli = [-2.5, 0, 2.5, 5.5, 8, 10, 12.5, 18, 30], n = P.length, pos = [], riva = [], idx = []
+    for (const d of anelli) for (const [x, z] of P) { const L = Math.hypot(cx - x, cz - z) || 1, t = Math.min(0.96, d / L); const X = x + (cx - x) * t, Z = z + (cz - z) * t; pos.push(X, this.livello, Z); riva.push(-this.riva(X, Z)) /* la distanza vera dalla riva, la stessa con cui il ghiaccio regge: verso il centro si contavano più metri del vero e il ghiaccio spariva sotto i piedi */ }
+    pos.push(cx, this.livello, cz); riva.push(-this.riva(cx, cz))
     for (let a = 0; a + 1 < anelli.length; a++) for (let i = 0; i < n; i++) { const p = a * n + i, q = a * n + (i + 1) % n, r = p + n, s = q + n; idx.push(p, r, q, q, r, s) }
     for (let i = 0; i < n; i++) idx.push((anelli.length - 1) * n + i, pos.length / 3 - 1, (anelli.length - 1) * n + (i + 1) % n)
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('riva', new THREE.Float32BufferAttribute(riva, 1)); g.setAttribute('normal', new THREE.Float32BufferAttribute(pos.map((_, i) => (i % 3 === 1 ? 1 : 0)), 3)); g.setIndex(idx)
@@ -48,7 +48,7 @@ export const ACQUA = {
         .replace('#include <color_fragment>', `#include <color_fragment>
           vec4 r1=texture2D(uRumore,vM.xz/61.), r2=texture2D(uRumore,vM.xz/15.);
           float ghiaccio=smoothstep(10.,8.6,vR+(r1.r-.5)*1.6+(r2.g-.5)*1.2) /* il ghiaccio si vede dove regge davvero (sull-acqua.js) */, orlo=smoothstep(3.4,1.6,vR+(r2.r-.5)*5.);
-          diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.27,.40,.49)*(.85+.3*r2.b),ghiaccio);
+          diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.36,.50,.59)*(.85+.3*r2.b),ghiaccio);
           // sul ghiaccio: neve portata dal vento a lingue, e le crepe chiare che corrono da una sponda all'altra
           vec2 ce=(texture2D(uRumore,vM.xz/83.+.4).rg-.5)*.5+(r2.ba-.5)*.10; float c1=abs(fract(dot(vM.xz,vec2(.031,.017))+ce.x)-.5), c2=abs(fract(dot(vM.xz,vec2(-.013,.037))+ce.y)-.5);
           float crepa=(1.-smoothstep(.002,.010,min(c1,c2)))*ghiaccio;
