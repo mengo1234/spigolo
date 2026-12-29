@@ -104,3 +104,10 @@ Corretto dopo quelle foto (02b517e8, nel giro 52412081990): fibre e solchi dello
 - `src/strade.js`: `sassi`, `muraglia`, `lastre`. Un programma grafico in più, compilato con glslang. Mappa 1024×512 con l'altezza nel quarto canale, circa 0,6 s al caricamento sul PC.
 - Costo in Node su 240 m di prova, muro dai due lati: 598 → 11.040 triangoli. Costo grafico della profondità: da misurare in partita (palina-50cm e palina-2m).
 - `strumenti/anteprima-muro.mjs`: vista e controllo del programma senza browser.
+
+## 29/12, resto delle foto del giro 52408182538
+- Finestre da vicino: le tende hanno il bordo a gradini (saxner, midls, 50 cm e 2 m) e le candele sono strisce piatte. Il disegno dietro il vetro è a punti grossi. Cerniere bianche lisce.
+- Vetrata Stubn: vetri neri, senza stanza né riflesso. Finestra Kalcher al sole: cornice quasi bruciata.
+- Cibi: grappa col fiore di plastica, speck del tagliere a scaglie rigide. Birra, brulé, canederli e strudel reggono.
+- Tavoli: posate piatte come adesivi, broccoli a palline. Parapetto, scandole e tavoli reggono.
+- Nel giro 52415865281 (eae47d4d, sostituisce il 52412081990 annullato in coda): banco, maniglie, pelli, tavolo, sedia, muretto e millisecondi.
