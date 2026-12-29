@@ -1,5 +1,6 @@
 // Pesi di b9c21c6b. Confronto con 065379db fuori cursori e risvolto
-// superiore, più impronte integrali dei nuovi indici e della stoffa.
+// superiore. Impronte aggiornate dopo fodera e giromanica, verificati
+// separatamente con mondo-fodera-vicina e mondo-ascella.
 // Nessun loader, sostituzione di sorgente o finto cursore.
 import assert from 'node:assert/strict'
 import { Vector3, Triangle } from 'three'
@@ -24,13 +25,13 @@ const prima={
   giacca:{
     n:11907,m:67497,prese:[10764,11058,11352,11637],
     pesi:'dd2f69c4bf889273a48530a5e11bdb80779b5bf2cacec47e8baa422a37bd961b',
-    resto:'e4c7aaf91580b4cc55639b033606075e7b5c1d343508de2c6cf112541411e119',
+    resto:'19b2bd8e3125bde0b9f8a71ab5a67b13aa073e7c8328bae938453c29adf7ba3f',
     indici:'4373a3d982dac8de4fdc3cbdfa3ad2ada39244b3799251cf3865e59a31c8d7a2',
   },
   piumino:{
     n:14975,m:86157,prese:[14327,14621,14915],
     pesi:'aec37794084abd148c00623cad2766c306dd4be1a4cacbeb67474543b175bbf1',
-    resto:'204e9e60670dd6aeb0266e6479766562fc244f473e4993d1ee6a1bb7c1c5cfe4',
+    resto:'9a9cfa84d20aff74971c6c436573925a0ae3ffb7fd55f435a1cc3e5bab91164e',
     indici:'c27f5d22c27b2a3f14a9835ef85094de673ab32f73e2381043b10562f1e5dfd9',
   },
 }
@@ -71,8 +72,8 @@ for(const [nome,base] of Object.entries(prima)){
   assert.equal(controlli,2658)
   h.update(q.i.filter(i=>!cursore(i)))
   assert.equal(h.digest('hex'),nome==='giacca'
-    ? 'ca67c155dd220830961d33ddd3012bd0d08207f1bdff7990c789438cd13f16fa'
-    : 'a6c3a0aa38ea5210ed4654802bcce90644e4e6e27cee60982f66db8e8c3b9461')
+    ? '0405c65499f8111e2b790cdd39e48cb42f253bdae5ab86f9f51846d4960d2dd2'
+    : 'e90f08ef8f61c42755917d8453ed1a7a9b874733cb1d94016270ca608ce837f5')
   for(const [k,a] of base.prese.entries()){
     const indici=q.i.filter(i=>i>=a && i<a+60)
     assert.equal(indici.length,324)

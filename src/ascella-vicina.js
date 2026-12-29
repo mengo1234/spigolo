@@ -31,7 +31,7 @@ export function* raccordaAscella(V, T, gr) {
       if (!q.anello.size) { q.nuovo = q.p; continue }
       const p = [0,0,0]
       for (const v of q.anello) for (let a=0; a<3; a++) p[a] += v.p[a]
-      q.nuovo = q.p.map((x,a) => x + (p[a]/q.anello.size-x)*.6*q.forza)
+      q.nuovo = q.p.map((x,a) => x + (p[a]/q.anello.size-x)*.35*q.forza)
     }
     for (const q of zona) q.p = q.nuovo
     yield

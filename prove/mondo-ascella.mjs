@@ -32,12 +32,13 @@ for(let i=0;i<base.n;i++){
   const h=i*11, b=i*22
   for(let k=9;k<22;k++) assert.equal(base.u8[b+k],nuova.u8[b+k])
   const delta=Math.hypot(...[0,1,2].map(k=>base.i16[h+k]-nuova.i16[h+k]))*base.scala
-  if(!delta)continue
-  mossi++
+  const cambiaNormale=[6,7,8].some(k=>base.i8[b+k]!==nuova.i8[b+k])
+  if(!delta && !cambiaNormale)continue
+  if(delta)mossi++
   max=Math.max(max,delta)
   const [x,y,z]=Array.from(base.i16.slice(h,h+3),v=>v*base.scala)
   assert(Math.abs(x)>.114 && Math.abs(x)<.306 && y>1.172 && y<1.358 && Math.abs(z)<.116)
-  verso+=[6,7,8].reduce((r,k)=>r+base.i8[b+k]*nuova.i8[b+k],0)/127**2
+  if(delta)verso+=[6,7,8].reduce((r,k)=>r+base.i8[b+k]*nuova.i8[b+k],0)/127**2
 }
 assert(mossi>400 && max<.012 && verso/mossi>.95)
 assert.deepEqual(base.str,nuova.str)

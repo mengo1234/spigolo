@@ -93,10 +93,10 @@ for(const nome of ['giacca','piumino']){
     const fodera=base.str[i]>=240 && A.position.getY(i)<.96
     h.update(base.u8.subarray(22*i+(fodera?9:0),22*i+22))
   }
-  // Da 0eae5bc4. Solo posizione e normale delle tre file interne
+  // Da 0eae5bc4 con il raccordo del giromanica. Solo posizione e normale delle tre file interne
   // sono libere. Anche lo spessore della prima fila resta identico.
   assert.equal(h.digest('hex'),nome==='giacca'
-    ? '4a57bc0ad6d3fe8f08b2615d00ad5d879141b598355454097c5dd5ad4015c805'
+    ? 'e48ad4d78e0fe7169a2831fbdf1f6a9aaf916651fc828b8477aa7ea0a76ff04a'
     : '3629720d8cc62ed02c280c475a7980fe619539f3d55a9352d2c23cb0551233c4')
   assert.equal(bordo.length,104)
   const punto=i=>V().fromArray(base.i16,11*i).multiplyScalar(base.scala)

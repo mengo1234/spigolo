@@ -1,3 +1,4 @@
+import { raccordaAscella } from './ascella-vicina.js'
 import { cursoreTecnico, risvoltoCollo, raccordaCollo } from './abiti-npc-trama.js'
 import { chiudiGhetta } from './ghetta-vicina.js'
 import { tagliaGiacca, presaOrlo, foderaGiacca, ripiegaGiacca } from './abiti-npc-giacca.js'
@@ -318,6 +319,7 @@ export function* cuciCapo(B, z, nome, scala, aggiunte) {
       raccorda(V[i], ossa, pesi, pendenza, orlo ? presaOrlo(p, presaCosce, nome === 'piumino') : presaCosce)
     }
   }
+  if (nome === 'giacca') yield* raccordaAscella(V, T, gr)
   yield; const X = [], agg = (q, p, nn, extra) => { V.push({ ...q, p, n: nn, ...extra }); return V.length - 1 }
   // l'orlo: la stoffa gira, ha uno spessore e dentro si vede la fodera
   { const E = new Map(); for (let k = 0; k < T.length; k++) { const a = T[k], b = T[k - k % 3 + (k + 1) % 3], ga = gr[a], gb = gr[b], w = ga < gb ? ga * 1e6 + gb : gb * 1e6 + ga; E.has(w) ? E.set(w, null) : E.set(w, [a, b, T[k - k % 3 + (k + 2) % 3]]) }
