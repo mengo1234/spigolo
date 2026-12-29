@@ -48,7 +48,7 @@ export function schiena(C, K, r, suolo, alza) {
   for (let b = -0.09; b > -r.lungo + 0.3; b -= 0.21) { const y = dentro(0, b) - 0.09, p = (dentro(0, b) - dentro(0, b - 0.2)) / 0.2, e = 0.16 * caso(n), f = 0.16 * caso(n * 3); C.smussa([-m - e, y, b], [m + f, y, b], 0.19, 0.035, K.assi[Math.floor(caso(n++) * 6)], 0.005, [0, 1 / Math.hypot(1, p), -p / Math.hypot(1, p)]) }
   manto(C, K, -m + 0.06, m - 0.06, -r.lungo - 1.4, 0, (a, b) => (b < -r.lungo ? suolo(a, b) + 0.02 : dentro(a, b)), { sp: 0.09, seme: 7 }); ciglio(C, K, r.largo - 0.2, (a) => dentro(a, 0), 0.1, 7)
   // la schiena vera e propria: costole di ferro sui due lati, il teschio al centro
-  gira(C, [0, su - 0.15, 0.62], [0.2, 0, 0], () => teschio(C, K, 1.9)); for (const [a, b] of [[m + 1.0, 0.8], [m + 1.35, 0.35], [-m - 0.8, 1.0]]) gira(C, [a, suolo(a, b) + 0.06, b], [0.12, a, 0.1], () => gomma(C, K, 0.33, 0.21, a)); gira(C, [-m - 1.2, suolo(-m - 1.2, 0.3) + 0.35, 0.3], [0, 0.5, -1.15], () => pallet(C, K, 90))
+  gira(C, [0, su - 1.12, 0.72], [0.12, 0, 0], () => teschio(C, K, 1.55)); for (const [a, b] of [[m + 1.0, 0.8], [m + 1.35, 0.35], [-m - 0.8, 1.0]]) gira(C, [a, suolo(a, b) + 0.06, b], [0.12, a, 0.1], () => gomma(C, K, 0.33, 0.21, a)); gira(C, [-m - 1.2, suolo(-m - 1.2, 0.3) + 0.35, 0.3], [0, 0.5, -1.15], () => pallet(C, K, 90))
   for (const l of [-1, 1]) segnale(C, K, l * (m + 0.45), -0.5, suolo(l * m, 0), 14 + l, 3.0)
 }
 /** Una vecchia porta: telaio, due specchi incassati, cerniere e maniglia. Coricata, al centro, la faccia in su. */

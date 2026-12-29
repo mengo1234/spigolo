@@ -1,0 +1,23 @@
+// I pezzi del villaggio dei Krampus pronti da costruire: gira nel lavoratore degli edifici (officina-case.js), quindi niente pagina e niente scena.
+import { Cantiere, materiali } from './edile.js'
+import { tinte } from './krampus-cose.js'
+import * as CASE from './krampus-capanne.js'
+import * as PARK from './krampus-park.js'
+import { POSTI, quotaPark, nelMondo, versoLocale, pavimento } from './krampus-posti.js'
+
+const QUALE = { est: 'dente', ovest: 'schiena', sud: 'lingua', tubo: 'costola', pallet: 'bara', seggiolino: 'forca' }
+/** Tutti i pezzi: { id, x, z, giro, y, fa(C, K) }. `alt(x, z)` è la neve del gioco senza il campo. */
+export function pezzi(alt) {
+  const L = [], nudo = (o, y) => (a, b) => { const p = nelMondo(o, a, b); return alt(p.x, p.z) - y }, alza = (o) => (a, b) => { const p = nelMondo(o, a, b); return quotaPark(p.x, p.z) }
+  const metti = (id, o, y, fa) => L.push({ id, x: o.x, z: o.z, giro: o.giro ?? 0, y, fa: (C, K) => fa(C, K, nudo(o, y), alza(o)) }), quiete = (o, p) => { const [a, b] = versoLocale(o, p.x, p.z); return { ...p, a, b, giro: p.giro - o.giro } }
+  for (const c of POSTI.capanne) metti(c.id, c, pavimento(c, alt), (C, K, s) => CASE[c.id](C, K, c, s))
+  for (const r of POSTI.rampe) metti(QUALE[r.id], r, alt(r.x, r.z), (C, K, s, q) => PARK[QUALE[r.id]](C, K, r, s, q))
+  const F = POSTI.fuoco, T = POSTI.tavolo, A = POSTI.attrezzi; metti('fuoco', F, alt(F.x, F.z), (C, K, s) => PARK.fuoco(C, K, F.sedute.map((p) => quiete(F, p)), s)); metti('tavolo', T, alt(T.x, T.z), (C, K, s) => PARK.tavolo(C, K, T, s)); metti('attrezzi', A, alt(A.x, A.z), (C, K, s) => PARK.attrezzi(C, K, s))
+  for (let k = 0; k < POSTI.spalti.length; k += 2) { const o = { x: POSTI.spalti[k].x, z: POSTI.spalti[k].z, giro: 0 }; metti('spalto' + k / 2, o, alt(o.x, o.z), (C, K, s) => PARK.spalto(C, K, POSTI.spalti.slice(k, k + 2).map((p) => quiete(o, p)), s, 11 + k * 9)) }
+  const E = { x: POSTI.entrata.via[0][0], z: POSTI.entrata.via[0][1], giro: 0 }; metti('imbocco', E, alt(E.x, E.z), (C, K, s) => PARK.imbocco(C, K, POSTI.entrata.via.map(([x, z]) => [x - E.x, z - E.z]), s)); return L
+}
+/** La neve del posto, campionata a un metro: è quella che va al lavoratore, che il terreno del gioco non ce l'ha. */
+export const X0 = 105, Z0 = 1222, NX = 246, NZ = 156
+export const suLaGriglia = (h) => (x, z) => { const u = Math.min(NX - 1.001, Math.max(0, x - X0)), v = Math.min(NZ - 1.001, Math.max(0, z - Z0)), i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j, k = j * NX + i; return (h[k] * (1 - a) + h[k + 1] * a) * (1 - b) + (h[k + NX] * (1 - a) + h[k + NX + 1] * a) * b }
+/** Un pezzo solo, chiuso e pronto da rifinire: lo chiama officina-case.js, nel lavoratore. */
+export function officina({ id, h }) { const C = new Cantiere(); pezzi(suLaGriglia(h)).find((p) => p.id === id).fa(C, tinte(materiali())); return C.chiudi({ lato: 0.75, voxel: 0.24, suolo: -60 }) }
