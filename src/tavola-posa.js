@@ -56,19 +56,19 @@ export class Posa {
     if (!volo) this.coda = limita(d?.carica ?? 0, 0, 1)
     const carica = (this.coda ?? 0) * (1 - dolce(0, 0.20, volo))
     const raccolta = p.raccolta ?? 0, sua = d?.trick?.libera ? piuForte(d.trick.figure) : null, trick = sua ? d.trick : d?.trick?.fatto && !d.trick.libera && d.trick.t.presa ? d.trick : null, chiesta = sua ? sua.t.presa : trick?.t.presa, w0 = trick ? (sua ? dolce(0.5, 1, sua.k) : dolce(0.0, 0.28, trick.aria - (trick.presaT ?? 0.02))) * (trick.giu ? Math.max(0, 1 - trick.giu / 0.18) : 1) * dolce(0, 0.32, p.tocca ?? 1) : 0
-    const w = !trick && !vivo ? 0 : vivo ? this.volo.afferra(chiesta, trick && !trick.giu && (p.tocca ?? 1) > 0.32 && d.aria ? (sua ? +(sua.k > 0.3 && (trick.fatto && trick.t === sua.t)) : 1) : 0, dt) : w0, nomePresa = vivo ? this.volo.quale : chiesta, presa = w > 0 || trick ? PRESE[nomePresa] ?? null : null, tiro = presa && trick?.presaT !== undefined ? dolce(0.15, 0.7, (d.trick?.aria ?? 0) - trick.presaT) * w : 0 // tiro: la presa tenuta si tira ancora
+    const w = !trick && !vivo ? 0 : vivo ? this.volo.afferra(chiesta, trick && !trick.giu && (p.tocca ?? 1) > 0.28 && d.aria ? (sua ? +(sua.k > 0.3 && (trick.fatto && trick.t === sua.t)) : 1) : 0, dt) : w0, nomePresa = vivo ? this.volo.quale : chiesta, presa = w > 0 || trick ? PRESE[nomePresa] ?? null : null, tiro = presa && trick?.presaT !== undefined ? dolce(0.15, 0.7, (d.trick?.aria ?? 0) - trick.presaT) * w : 0 // tiro: la presa tenuta si tira ancora
     // Anima riconosce i salti lunghi dopo 50 ms. Accompagna il solo
     // contributo automatico di distensione mentre la tavola si stacca.
     const scatto = p.dondolo && volo > 0.05 ? dolce(0.35, 0.75, volo + (p.tocca ?? 0)) * (1 - dolce(0.06, 0.26, volo)) * (1 - 0.50 * dolce(0.05, 0.19, volo)) : 0
-    const scende = gira && !volo ? gira.forza * 30 * botta(gira.dopo, 0.12) : 0
-    let piega = limita(p.piega + scende + (gira ? 12 * gira.gira * gira.pieno + 4 * gira.pop : 0) + 26 * scatto * (1 - (p.uovo ?? 0)) + 6 + 10 * tall + 14 * carica + 24 * raccolta, 12, 112); piega = tra(piega, presa?.piega ?? 0, w); piega = tra(piega, 30, spinge)
+    const scende = gira && !volo ? gira.forza * 21 * botta(gira.dopo, 0.12) : 0
+    let piega = limita(p.piega + scende + (gira ? 12 * gira.gira * gira.pieno + 6 * gira.pop : 0) + 26 * scatto * (1 - (p.uovo ?? 0)) + 6 + 10 * tall + 14 * carica + 24 * raccolta, 12, 112); piega = tra(piega, presa?.piega ?? 0, w); piega = tra(piega, 30, spinge)
     const tib = (4 + piega * 0.34) * R, cos = piega * R - tib, dritte = TIBIA * Math.cos(tib) + COSCIA * Math.cos(cos), h = Math.sqrt(Math.max(0.09, dritte * dritte - (PASSO * 0.62) ** 2)), dietro = -TIBIA * Math.sin(tib) + COSCIA * Math.sin(cos)
     // la tavola: sulla lamina si alza dall'altra parte; per l'ollie la coda si carica; in volo ci si gioca
     const sl = Math.sin(Math.abs(e) * R), su = sl * this.T.larga - 0.005 * Math.min(1, sl / 0.3), SOPRA = this.T.sopra, // la lamina incide mezzo centimetro
       pop = volo ? dolce(0, 0.12, volo) * (1 - dolce(0.12, 0.3, volo)) * dolce(0, 0.20, p.tocca ?? 1) : 0, tira = 0.2 * raccolta * (1 - w) + 0.16 * w
     const t = [10 * pop - 8 * raccolta * (1 - w), 0, -e]; if (w) for (let i = 0; i < 3; i++) t[i] = tra(t[i], presa.t[i] * (0.8 + 0.3 * tiro), w)
     const G = gira, spalle = G ? limita(G.guida, -1, 1) : 0, sotto = G ? G.barcolla : 0, verso = G?.verso ?? 1, piatta = d?.nollie ? -1 : 1
-    if (G) { t[0] += piatta * (6 * G.pop * dolce(0, 0.05, G.aria) - 7 * G.grande * dolce(0.16, 0.4, G.aria) * (1 - G.cerca) * (1 - w)) + piatta * 3 * G.carica; t[1] += 20 * F * spalle; t[2] += 7 * sotto * Math.sin(G.dopo * 7) * F } // la tavola resta indietro sulle spalle e poi le riprende
+    if (G) { t[0] += piatta * (6 * G.pop * dolce(0, 0.05, G.aria) - 4 * G.grande * dolce(0.16, 0.4, G.aria) * (1 - G.cerca) * (1 - w)) + piatta * 3 * G.carica; t[1] += 20 * F * spalle; t[2] += 7 * sotto * Math.sin(G.dopo * 7) * F } // la tavola resta indietro sulle spalle e poi le riprende
     const c = [0, su + tira, 0]
     // il bacino: sopra la tavola, verso le punte o seduto indietro; la caviglia sta un po' dietro il centro del piede
     const L = lean * R, sx = -TALLONE + 0.07 * punte - dietro * (0.62 + 0.3 * tall) - 0.02, avanti = -0.03 - 0.1 * carica * -1 + 0.05 * tr * 0 - 0.05 * dolce(6, 20, v) + 0.1 * (d?.fresca ?? 0) * dolce(2, 8, v) // in fresca il peso sta sul piede dietro
@@ -187,7 +187,7 @@ export class Posa {
       const E = (f.molle && this.spalle?.[j]) || [j ? 0.17 : -0.17, 0.46, 0], spalla = () => o.a.clone().addScaledVector(V().crossVectors(o.fr, o.su).normalize(), E[0]).addScaledVector(o.su, E[1]).addScaledVector(o.fr, E[2]), dovePolso = f.molle ? V(POLSO.x * (j ? 1 : -1), POLSO.y, POLSO.z).applyQuaternion(t.q).add(mira) : mira, lungo = f.molle ? 0.548 : 0.5, corto = f.molle ? 0.4 : 0.43
       if (f.molle) f.arriva = { t, spalla, dovePolso }
       if (P.siede && f.molle) { o.a.y -= P.siede; o.a.x += F * 0.03 } // ci si siede sui talloni invece di tuffarsi a testa in giù
-      for (let n = 0; n < (f.molle ? 16 : 5); n++) { const sp = f.molle ? spalla() : o.a.clone().addScaledVector(su, 0.46).addScaledVector(x, j ? 0.17 : -0.17), v = dovePolso.clone().sub(sp), l = v.length() - lungo; if (l <= 0) break; v.normalize(); o.a.addScaledVector(v, l * bacino * pieno); if (f.molle) o.a.y = Math.max(o.a.y, c.y + (P.inarca ? 0.315 : 0.36)); su.addScaledVector(v, l * busto * pieno).normalize(); o.su.copy(su); o.fr.addScaledVector(su, -o.fr.dot(su)).normalize() }
+      for (let n = 0; n < (f.molle ? 16 : 5); n++) { const sp = f.molle ? spalla() : o.a.clone().addScaledVector(su, 0.46).addScaledVector(x, j ? 0.17 : -0.17), v = dovePolso.clone().sub(sp), l = v.length() - lungo; if (l <= 0) break; v.normalize(); o.a.addScaledVector(v, l * bacino * pieno); if (f.molle) o.a.y = Math.max(o.a.y, c.y + (P.inarca ? 0.34 : 0.36)); su.addScaledVector(v, l * busto * pieno).normalize(); o.su.copy(su); o.fr.addScaledVector(su, -o.fr.dot(su)).normalize() }
       // La mano parte dal petto che sta già ruotando. Lasciarla ferma
       // nello spazio durante questa fase invertiva il piano del gomito.
       if (P.stende !== undefined) o.m[j].addScaledVector(centroPrima.sub(o.a).addScaledVector(o.su, -0.47), -0.6)
@@ -199,6 +199,7 @@ export class Posa {
     }
     if (f.molle) {
       this.volo.corpo(o, dt, f.mie && !f.w)
+      if (this.anche) for (let n = 0; n < 2; n++) for (const i of [0, 1]) { const E = this.anche[i], x = V().crossVectors(o.fr, o.su).normalize(), h = o.a.clone().addScaledVector(x, E[0]).addScaledVector(o.su, E[1]).addScaledVector(o.fr, E[2]), v = piedi[i].clone().sub(h), l = v.length(); if (l > 0.862) o.a.addScaledVector(v, (l - 0.862) / l) } // le gambe non si staccano mai dagli attacchi
       if (f.arriva) { const { t, spalla, dovePolso } = f.arriva, v = spalla().sub(dovePolso), l = v.length(), M = 0.565, giusto = l > M ? M + 0.03 * (1 - Math.exp((M - l) / 0.03)) : l; t.p.addScaledVector(v, (l - giusto) / (l || 1)) } // il corpo non è ancora sceso: la mano aspetta, il braccio non si allunga e non si blocca
     }
     if (!d?.caduta && !f.diritto) guidaGinocchia(o, piedi, fissi, 1 - dolce(0.1, 0.5, Math.max(f.avanti?.w ?? 0, f.libero?.w ?? 0)), this.tu.atleta)
@@ -211,7 +212,7 @@ export class Posa {
     if (this.fuso) this.sfuma(C)
     const tiene = presa ? (...arg) => { p.tiene?.(...arg); return presa } : p.tiene
     this.T.metti(true); this.tu.applica({ ...p, tiene, spigolo: 0, spazza: 0, apre: 0, raccolta: 0, presa: null, caduto: C })
-    if (f.molle && this.tu.atleta) { const x = V().crossVectors(o.fr, o.su).normalize(); this.spalle = ['L_UpperArm', 'R_UpperArm'].map((n, i) => { const v = this.tu.atleta.W[n].p.clone().sub(o.a), w = [v.dot(x), v.dot(o.su), v.dot(o.fr)], e = this.spalle?.[i]; return e ? e.map((q, z) => q + (w[z] - q) * 0.3) : w }) }
+    if (f.molle && this.tu.atleta) { const x = V().crossVectors(o.fr, o.su).normalize(); this.spalle = ['L_UpperArm', 'R_UpperArm'].map((n, i) => { const v = this.tu.atleta.W[n].p.clone().sub(o.a), w = [v.dot(x), v.dot(o.su), v.dot(o.fr)], e = this.spalle?.[i]; return e ? e.map((q, z) => q + (w[z] - q) * 0.3) : w }); this.anche = this.tu.atleta.gambe.map(({ anca }) => { const v = anca.clone().sub(o.a); return [v.dot(x), v.dot(o.su), v.dot(o.fr)] }) }
     // lasciata la lamina, la mano finisce di girarsi con calma
     const lui = presa?.[0].q ? 0 : 1; if (presa) { accompagnaPresa(this.tu, presa[lui], dt); this.lascia = f.molle ? { j: lui, da: this.tu.guanti[lui].mano.quaternion.clone() } : null }
     else if (this.lascia && f.molle && dt) { const l = this.lascia, q = this.tu.guanti[l.j].mano.quaternion.clone(); if (l.da.angleTo(q) < 0.05) this.lascia = null; else accompagnaPresa(this.tu, { k: 0, j: l.j, da: l.da, q }, dt) }
