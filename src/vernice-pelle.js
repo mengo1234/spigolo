@@ -3,13 +3,14 @@
 import * as THREE from 'three'
 
 /** Colori accesi, in luce lineare. Il rosso è un corallo da bomboletta: non deve mai sembrare sangue. */
-export const TINTE = { corallo: [1, 0.125, 0.115], arancio: [1, 0.24, 0.01], giallo: [0.98, 0.62, 0.012], lime: [0.30, 0.80, 0.03], menta: [0.02, 0.62, 0.36], celeste: [0.012, 0.36, 0.92], viola: [0.24, 0.05, 0.80], fucsia: [0.92, 0.03, 0.42] }
+export const TINTE = { corallo: [1, 0.33, 0.27], arancio: [1, 0.24, 0.01], giallo: [0.98, 0.62, 0.012], lime: [0.30, 0.80, 0.03], menta: [0.02, 0.62, 0.36], celeste: [0.012, 0.36, 0.92], viola: [0.24, 0.05, 0.80], fucsia: [0.92, 0.03, 0.42] }
 export const NOMI = Object.keys(TINTE)
 export const tinteVere = { value: NOMI.map((n) => new THREE.Vector3(...TINTE[n])) }, QUANTE = 6 // macchie per persona
 
 /** Fresca è uno specchio di smalto; col gelo si opacizza e fa la pelle. `eta` in secondi. Uguale dappertutto: neve, muri, scia, giacche. */
-export const PELLE_GLSL = /* glsl */`float vernRuvida(float eta,float alta){ return mix(.11,.46,1.-exp(-eta/55.))+.10*(1.-smoothstep(0.,.35,alta)); }
-  vec3 vernColore(vec3 c,float alta,float eta){ vec3 fina=mix(c,vec3(1.),.10), piena=c*mix(vec3(1.),c,.22); return mix(fina,piena,smoothstep(.05,.7,alta))*mix(1.,.90,1.-exp(-eta/90.)); }\n`
+export const PELLE_GLSL = /* glsl */`void vernLuce(inout ReflectedLight l,float k,float eta){ float f=k*(.35+.65*exp(-eta/60.)); l.indirectSpecular*=1.+1.6*f; l.directSpecular*=1.+.6*f; }
+  float vernRuvida(float eta,float alta){ return mix(.11,.46,1.-exp(-eta/55.))+.10*(1.-smoothstep(0.,.35,alta)); }
+  vec3 vernColore(vec3 c,float alta,float eta){ vec3 fina=mix(c,vec3(1.),.10), piena=c*mix(vec3(1.),c,.10); return mix(fina,piena,smoothstep(.05,.7,alta))*mix(1.,.90,1.-exp(-eta/90.)); }\n`
 
 export const ADDOSSO_GLSL = /* glsl */`uniform sampler2D vernT; uniform float vernOra; uniform vec3 vernTinte[${NOMI.length}];
 float vaH(vec3 p){ p=fract(p*.3183099+.1); p*=17.; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }

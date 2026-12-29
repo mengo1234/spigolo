@@ -11,3 +11,15 @@ Che cosa si può riusare, letto in main (bcbc0783):
 
 Da leggere ancora: `protetto()` e il giro del colpo in `armi.js`, `sangue.js`, `tracce.js`, le trame dei vestiti, i gesti di chi reagisce.
 Ordine: getto, macchie, scia, persone sporche con la prova sui bambini, misura (al massimo 1 ms in Ultra), foglio dallo studio.
+
+## 29 dicembre 2026 — il primo pezzo
+File: `vernice-pelle.js` (colori, lucido, macchie sui corpi, tuta di chi gioca), `vernice.js` (getto, neve, muri), `vernice-scia.js` (striscia in discesa), `vernice-addosso.js` (gente con le ossa), `vernice-gioco.js` (chi c'è, chi non si tocca, reazioni, sci che passano). Aggancio in `azione.js`: `azione.vernice`. Finché nessuno spara non si costruisce niente.
+
+A cadute: l'arma chiama `azione.vernice.spruzza(da, dt, forza, colore)` a ogni quadro col grilletto premuto e `azione.vernice.lascia()` quando si alza il dito. `da` = `{ x, y, z, dx, dy, dz, vx, vy, vz }`: bocca, verso unitario, velocità di chi scia. Un colpo solo: `azione.vernice.palla(da, colore)`. Torna falso se davanti c'è un bambino, la scuola o un maestro: allora niente suono e niente rinculo. Colori: nomi di `TINTE` o numero 0-7.
+A oggetti: la granata chiama `azione.vernice.scoppio({ x, y, z }, colore)` al posto di `botto`: niente paura, niente danni.
+A rifugi: per la gente dei rifugi mandiamo `ricordo` «spavento»; il gesto (pulirsi, arrabbiarsi) lo può mettere `persone.js` con `azione.vernice.rifugi = (rif, parte, volte) => …`.
+
+Prove: `node prove/vernice-protetti.mjs` (bambini, scuola, maestri, reazioni), `node prove/vernice-conti.mjs` (tempo del processore), `prove/vernice-studio.mjs` (foto).
+Il segno «ha vernice addosso» è la casella 224 della riga delle ossa: la riga è diventata larga 225.
+
+Manca: auto, reti e vetri dei mezzi non si sporcano; nel gioco intero non è ancora stata vista; la mano e il grilletto veri.
