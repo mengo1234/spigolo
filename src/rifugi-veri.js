@@ -17,7 +17,7 @@ import { capriataKalcher, portichettoKalcher, tendaKalcher } from './kalcher-fro
 import { zoccolatura, giunti } from './facciate.js'
 import { finestrePanorama, frontePanorama, segnaleGiovo } from './panorama-passo.js'
 import { padiglione } from './stubn-padiglione.js'
-import { Cantiere, caso, corpo, faccia, fila, balcone, parapetto, terrazza, tavolo, ombrellone, sciPiantati, rastrelliera, bandiera, lanterna, botte, legnaia, alberello, lavagna, lucine, inPiedi, tetto, tettoia, camino, coltre, cuscino, rami, menuMuro, festone, slitta, fungo, panca, steccato } from './edile.js'
+import { Cantiere, caso, corpo, faccia, fila, balcone, parapetto, terrazza, tavolo, ombrellone, sciPiantati, rastrelliera, bandiera, lanterna, botte, legnaia, alberello, lavagna, lucine, inPiedi, tetto, tettoia, camino, coltre, cuscino, rami, menuMuro, festone, slitta, fungo, panca, steccato, boccale } from './edile.js'
 
 const PI = Math.PI
 /** Un corpo col colmo parallelo alla facciata: `w` lungo il davanti, `d` la profondità; le facce si chiamano come sempre. */
@@ -112,7 +112,7 @@ function* kalcher(M) {
   yield
   corpo(C, M, { x: 9.9, z: 10.7, giro: -PI / 2, w: 2.6, d: 2.2, h: 2.05, pend: 0.4, quota: null, base: null, fasce: [{ m: M.T('legno', 0xe0a93c, { vert: true }) }], ap: { f: [{ x: 0, y: 0.95, w: 1.9, h: 0.95, tipo: 'buia', cornice: ocra }], s: [porta(0, { w: 0.8, h: 1.85, m: ocra, vetro: false })] }, copri: { manto: M.scandoleScure, sporto: 0.35, sf: 0.75, sfr: 0.25, sp: 0.24, seme: 9, legno: M.scuro, gronda: false, travetti: 0, saette: false, ghiaccio: 0 } })
   yield
-  C.entro(8.8, 0, 10.7, -PI / 2, () => { C.scatola(2.2, 0.07, 0.45, M.mieleP, 0, 1.5, 0.2); C.in(2, () => { for (let k = 0; k < 4; k++) C.tondo([-0.8 + k * 0.5, 1.54, 0.25], [-0.8 + k * 0.5, 1.7, 0.25], 0.045, M.birra, 7) }); C.scritta('Schirmbar', 1.5, 0, 2.62, 0.09, { stile: 'gotica', colore: '#5c2412', alto: 0.22 }) })
+  C.entro(8.8, 0, 10.7, -PI / 2, () => { C.scatola(2.2, 0.07, 0.45, M.mieleP, 0, 1.5, 0.2); C.in(2, () => { for (let k = 0; k < 4; k++) boccale(C, M, -0.8 + k * 0.5, 1.536, 0.25, 0.6 + k * 2.3, 0.95 - 0.17 * k) }); C.scritta('Schirmbar', 1.5, 0, 2.62, 0.09, { stile: 'gotica', colore: '#5c2412', alto: 0.22 }) })
   yield
   terrazza(C, M, { x0: -9.5, x1: 11.6, z0: 3.2, z1: 12.4, piano: 'lastre', recinto: { tipo: 'stanghe', m: M.grigio, legno: M.grigio }, accesso: { quota: 0 }, varchi: [[-1.4, 1.8]] })
   yield
@@ -717,7 +717,7 @@ function* stubn(M) {
   // il lato della strada, guardato in Street View: due piani di pietra chiara a mosaico con le arcate alte, l'insegna sul pilastro, il ballatoio lungo tutta la casa, il timpano intagliato con la bandiera
   C.entro(X, 0, R, PI, () => {
     const arc = [-6.7, -2.35, 2.0], L = 3.6, H = W / 2, alto = 4.07, colmo = alto + 0.4 * H
-    faccia(C, M, { w: W + 0.14, y0: F - 1.6, cima: [[-H - 0.07, 0.42], [H + 0.07, 0.42]], fasce: [{ a: null, m: chiara, sp: 0.12 }], ap: arc.map((x) => ({ x, y: F, w: L, h: 5.45, tipo: 'buia', arco: 0.62, p: 1.7, spalla: chiara })) })
+    faccia(C, M, { w: W + 0.14, y0: F - 1.6, cima: [[-H - 0.07, 0.42], [H + 0.07, 0.42]], fasce: [{ a: null, m: chiara, sp: 0.12 }], ap: arc.map((x) => ({ x, y: F, w: L, h: 5.45, tipo: 'buia', arco: 0.62, p: 2, spalla: chiara })) })
     C.scatola(5.2, 7, 0.4, chiara, 6.75, F + 2.75, 0.22); C.scatola(5.36, 0.12, 0.56, M.lastre, 6.75, 0.46, 0.24)
     for (const [k, x] of arc.entries()) C.entro(x, 0, -1.55, 0, () => {
       faccia(C, M, { w: L, y0: F, cima: [[-L / 2, -0.2], [L / 2, -0.2]], fasce: [{ a: null, m: M.panna }], ap: [k === 1 ? { x: 0, y: F, w: 1.9, h: 2.2, tipo: 'porta', doppia: true, m: M.scuro, cornice: M.scuro } : { x: 0, y: F + 0.35, w: 2.9, h: 1.85, tipo: 'vetrata', n: 3, telaio: M.bianco, luce: true }, { x: 0, y: F + 3.05, w: 2.5, h: 1.45, tipo: 'vetrata', n: 3, telaio: M.telaioLegno, luce: k !== 0 }] })
@@ -740,10 +740,12 @@ function* stubn(M) {
     })
     // davanti: il muretto curvo di pietra, il paletto del divieto di sosta, i vasi
     const curva = []; for (let k = 0; k <= 8; k++) { const t = k / 8; curva.push([4.1 - 9.2 * t, 0.5 + 4.6 * Math.sin(Math.min(1, t * 1.25) * PI / 2), 1.25 - 0.45 * t]) }
-    for (let k = 0; k < 8; k++) { const [a, b, h] = curva[k], [c, d, e] = curva[k + 1], n = [(d - b), -(c - a)], l = Math.hypot(...n), nx = -n[0] / l * 0.2, nz = -n[1] / l * 0.2, y = F - 0.7
-      const f = [[a - nx, b - nz], [c - nx, d - nz], [c + nx, d + nz], [a + nx, b + nz]], q = (i, j, hi, hj) => C.quad(chiara, [f[i][0], y, f[i][1]], [f[j][0], y, f[j][1]], [f[j][0], F + hj, f[j][1]], [f[i][0], F + hi, f[i][1]]); q(1, 0, e, h); q(3, 2, h, e); if (!k) q(0, 3, h, h); if (k === 7) q(2, 1, e, e)
+    const lati = curva.slice(1).map(([c, d], k) => { const n = [curva[k][1] - d, c - curva[k][0]], l = Math.hypot(...n); return [n[0] / l, n[1] / l] })
+    const giunti = curva.map((_, k) => { const p = lati[Math.max(0, k - 1)], q = lati[Math.min(7, k)], s = 0.4 / (1 + p[0] * q[0] + p[1] * q[1]) / 2; return [(p[0] + q[0]) * s, (p[1] + q[1]) * s] }) // il taglio a metà angolo, uguale per i due tratti vicini: niente spicchi aperti
+    for (let k = 0; k < 8; k++) { const [a, b, h] = curva[k], [c, d, e] = curva[k + 1], l = Math.hypot(c - a, d - b), [nx, nz] = giunti[k], [mx, mz] = giunti[k + 1], y = F - 0.7
+      const f = [[a - nx, b - nz], [c - mx, d - mz], [c + mx, d + mz], [a + nx, b + nz]], q = (i, j, hi, hj) => C.quad(chiara, [f[i][0], y, f[i][1]], [f[j][0], y, f[j][1]], [f[j][0], F + hj, f[j][1]], [f[i][0], F + hi, f[i][1]]); q(1, 0, e, h); q(3, 2, h, e); if (!k) q(0, 3, h, h); if (k === 7) q(2, 1, e, e)
       C.quad(M.lastre, [f[0][0], F + h, f[0][1]], [f[1][0], F + e, f[1][1]], [f[2][0], F + e, f[2][1]], [f[3][0], F + h, f[3][1]]); C.quad(M.lastre, [f[3][0], F + h, f[3][1]], [f[2][0], F + e, f[2][1]], [f[1][0], F + e, f[1][1]], [f[0][0], F + h, f[0][1]])
-      cuscino(C, M, l * 0.98, 0.17, 0.44, (a + c) / 2, F + (h + e) / 2 - 0.01, (b + d) / 2, Math.atan2(-(d - b), c - a)) }
+      cuscino(C, M, l * 1.04, 0.17, 0.44, (a + c) / 2, F + (h + e) / 2 - 0.01, (b + d) / 2, Math.atan2(-(d - b), c - a)) }
     C.in(1, () => { const x = 5.6, z = 1.6; C.tondo([x, F - 0.3, z], [x, F + 1.95, z], 0.03, M.zinco, 8); C.tondo([x, F + 1.75, z + 0.03], [x, F + 1.75, z + 0.05], 0.3, M.vermiglio, 18); C.tondo([x, F + 1.75, z + 0.05], [x, F + 1.75, z + 0.06], 0.24, M.azzurro, 18); C.lista([x - 0.17, F + 1.92, z + 0.07], [x + 0.17, F + 1.58, z + 0.07], 0.06, 0.02, M.vermiglio) })
     for (const x of [-4.52, -0.18]) { C.scatola(0.5, 0.5, 0.5, M.vecchio, x, F + 0.25, 0.42); C.in(1, () => rami(C, M, x - 0.24, x + 0.24, F + 0.6, 0.42)) }
   })
