@@ -38,7 +38,7 @@ export class VociIntorno {
   /** È comparso un fumetto. motivo: perché parla (parlata.js). */
   fumetto(n, testo, motivo = '') {
     const c = this.suono?.c; if (!c) return null; if (!this.indice) { this.prepara(); return null }
-    const p = n.ruolo === 'festa' && !n.persona ? alTavolo(n, this.S?.R?.extra?.festa) : n, voce = voceDi(p, this.sentiti), taglio = this.presa(voce, testo) ?? diPrima(this.prima, p, testo)
+    const p = n.ruolo === 'festa' && !n.persona ? alTavolo(n, this.S?.R?.extra?.festa) : n, voce = voceDi(p, this.sentiti), taglio = this.presa(voce, testo) ?? this.prima[voce + '/' + testo]?.[0] ?? diPrima(this.prima, p, testo)
     if (!taglio) { this.mute.push([voce, testo]); if (this.mute.length > 50) this.mute.shift(); return null }
     for (const v of [...this.vive]) if (v.n === n) this.ferma(v); this.attesa = this.attesa.filter((q) => q.n !== n)
     if (!this.sentiti.includes(p)) { this.sentiti.push(p); if (this.sentiti.length > 12) this.sentiti.shift() }
