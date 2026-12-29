@@ -17,15 +17,15 @@
 - `src/bocca-parla.js`: `BoccaParla` (labbra che si chiudono a mandibola aperta, denti sul labbro, lingua vera, ombra e saliva, sopracciglia, ciglia e cenni sugli accenti) e `BombaParla`.
 
 ## Agganci chiesti
-Tutti in `strumenti/agganci-parlato.mjs`; la regia li mette con `node strumenti/agganci-parlato.mjs --scrivi`. La prova in partita li mette da sola se mancano.
+Tutti in `strumenti/agganci-parlato.mjs`; si mettono con `node strumenti/agganci-parlato.mjs --scrivi <file> <file>`, solo i propri. La prova in partita li mette da sola se mancano.
 
 | File | Proprietario | Che cosa si aggiunge | Senza |
 |---|---|---|---|
-| `src/attori.js` | nessuno in `CANTIERE.md`; adesso lo modifica la chat gesti (S) | import di `BoccaParla`; `this.vuole` (il viso prima della voce); `this.bocca` montata dopo `daiVolto`; i cenni sommati alla testa; `this.bocca.passo(...)` in fondo a `faccia()` | **nel gioco non si vede niente della bocca nuova**: resta la lettera per lettera |
-| `src/incisioni.js` | nessuno in `CANTIERE.md`; è delle voci, quindi A audio (H) | `crea()` restituisce il taglio con `orologio` | dopo la cadenza i tempi preparati non si trovano: si stima dal testo |
-| `src/palco.js` | nessuno in `CANTIERE.md`; lo assegni la regia | `BombaParla` a ogni quadro, e i cenni di Bomba in `inPiedi()` | Bomba parla a bocca ferma |
-| `src/regia.js` | audio (H); ci lavora anche schermo (I) | `detto:C?.detto ?? riga` | la voce di Bomba, quando ci sarà, non guida la sua bocca |
-| `prove/voci.mjs` | audio (H) | sei controlli che volevano la bocca spalancata appena c'è suono | la prova fallisce |
+| `src/attori.js` | **gesti (S)**, sul suo ramo (deciso dalla regia) | import di `BoccaParla`; `this.vuole` (il viso prima della voce); `this.bocca` montata dopo `daiVolto`; i cenni sommati alla testa; `this.bocca.passo(...)` in fondo a `faccia()` | **nel gioco non si vede niente della bocca nuova**: resta la lettera per lettera |
+| `src/incisioni.js` | **audio (H)**, sul suo ramo (deciso dalla regia) | `crea()` restituisce il taglio con `orologio` | dopo la cadenza i tempi preparati non si trovano: si stima dal testo |
+| `src/palco.js` | **parlato (deciso dalla regia), già scritto** | `BombaParla` a ogni quadro, e i cenni di Bomba in `inPiedi()`; più `fermi()`, che rende solida la piadineria di Loris quando c'è `storia.presenze` | Bomba parla a bocca ferma |
+| `src/regia.js` | **audio (H)**; ci lavora anche schermo (I) | `detto:C?.detto ?? riga` | la voce di Bomba, quando ci sarà, non guida la sua bocca |
+| `prove/voci.mjs` | **audio (H)** | sei controlli che volevano la bocca spalancata appena c'è suono | la prova fallisce |
 
 Provati, senza scriverli, sulle versioni di main, audio, trama e gesti: si attaccano tutti. Festa, oste, pista e pattuglia non chiedono agganci: guadagnano già dal nuovo `apertura`.
 - A audio: Bomba non ha una voce incisa. Finché manca, la bocca segue il testo.
