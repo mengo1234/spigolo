@@ -111,3 +111,20 @@ Corretto dopo quelle foto (02b517e8, nel giro 52412081990): fibre e solchi dello
 - Cibi: grappa col fiore di plastica, speck del tagliere a scaglie rigide. Birra, brulé, canederli e strudel reggono.
 - Tavoli: posate piatte come adesivi, broccoli a palline. Parapetto, scandole e tavoli reggono.
 - Nel giro 52415865281 (eae47d4d, sostituisce il 52412081990 annullato in coda): banco, maniglie, pelli, tavolo, sedia, muretto e millisecondi.
+
+## 29/12, giro 52415865281 guardato (eae47d4d contro 158b1255)
+151 foto per versione, 0 errori. Triangoli medi per foto 3,66 → 3,83 milioni (+4,7%), chiamate 448 → 448. Aumento maggiore: terrazza del Rinneralm (sedia-10m 2,29 → 3,80 milioni). Le tre foto `costo-*` risultavano nere anche nella versione vecchia: falso allarme della prova, che leggeva la tela dopo una pausa. Corretto, ma i millisecondi di quel giro sono persi.
+
+| Pezzo | Prima | Proposto | Resta |
+|---|---|---|---|
+| Muretto | 3 | 7,5 | era scuro e macchiato da vicino: corretto dopo |
+| Retro del banco | 3 | 7,5 | quadro elettrico liscio |
+| Tetto e piano del banco | 4 | 7 | piano ancora sfocato a 50 cm |
+| Maniglia | 4 | 8 | niente di grave |
+| Tavolo tondo | 5 | 8 | bordo d'alluminio pulito |
+| Sedia | 6 | 7,5 | in ombra è molto scura |
+| Pelle | 4 | 4,5 | ciuffi come schegge: rifatta a riccioli dopo |
+| Lanterna | 5,5 | 7 | macchia quasi sparita, abbassata ancora dopo |
+| Focolare | 5 | 7 | braci giuste, alone viola della fiamma |
+| Alberello | 5 | 7 | neve ancora un po' a placche |
+| Steccato | 3,5 | 7,5 | niente di grave |
