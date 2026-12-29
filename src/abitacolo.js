@@ -84,10 +84,10 @@ export function materiaDentro(d, alto, riflessi, uniRiflessi) {
         float nD(vec3 p){ vec3 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(mix(aD(i),aD(i+vec3(1,0,0)),f.x),mix(aD(i+vec3(0,1,0)),aD(i+vec3(1,1,0)),f.x),f.y),mix(mix(aD(i+vec3(0,0,1)),aD(i+vec3(1,0,1)),f.x),mix(aD(i+vec3(0,1,1)),aD(i+vec3(1,1,1)),f.x),f.y),f.z); }`)
       .replace('#include <color_fragment>', `float chi=floor(vDi.x+.5), acceso=mod(vDi.w,2.), tipo=floor(vDi.w*.5+.01), lontano=length(vViewPosition), fino=1.-smoothstep(1.2,4.5,lontano), alta_=0., ruv=.72, met=0.; vec3 brilla=vec3(0.), tD=vTi, P1=vPd;
         float sp=nD(P1*31.)*.6+nD(P1*87.)*.4;
-        float gp=0., gf=0.; if(chi==0.){ gp=.9; ruv=.60+.08*sp; }
-        else if(chi==1.){ if(tipo>.5&&vDi.y>.5&&vDi.y<1.5){ gf=1.35; ruv=.40+.10*sp; } else { vec3 q=P1*1400.; float w=fwidth(q.x+q.z*.4)+fwidth(q.y+q.z*.7), nitida=1.-smoothstep(.7,2.4,w), tr=sin(q.x+q.z*.4)*sin(q.y+q.z*.7)*nitida; /* più lontano dei fili non si vede la quadrettatura */ alta_=tr*.00016; gp=.7; ruv=.94; tD*=.90+.16*tr*fino+.12*sp; } }
+        float gp=0., gf=0., fitta=1.; if(chi==0.){ gp=.9; ruv=.60+.08*sp; }
+        else if(chi==1.){ if(tipo>.5&&vDi.y>.5&&vDi.y<1.5){ gf=1.35; ruv=.40+.10*sp; } else { gp=1.25; fitta=2.6; ruv=.95; tD*=.92+.14*sp; } } // tessuto: la stessa grana, più fitta; una trama disegnata a righe da vicino faceva i quadretti
         else if(chi==2.) ruv=.16+.14*sp; else if(chi==3.){ ruv=.26+.1*sp; met=1.; } else if(chi==4.){ float pe=nD(P1*900.); alta_=pe*.0006; ruv=1.; tD*=.55+.7*pe*fino+.35*sp; }
-        else if(chi==5.){ ruv=.03; met=1.; } else if(chi==7.){ float co=abs(sin(atan(P1.x,P1.z+3.)*900.+P1.x*700.)); alta_=(co+nD(P1*800.))*.0007; ruv=1.; tD*=.62+.5*co*fino+.25*sp; }
+        else if(chi==5.){ ruv=.03; met=1.; } else if(chi==7.){ gp=1.9; fitta=1.5; ruv=1.; tD*=.8+.35*sp; }
         else if(chi==8.){ if(tipo<.5){ met=1.; ruv=.34+.12*nD(vec3(P1.x*18.,P1.y*900.,P1.z*900.)); } else if(tipo<1.5) ruv=.08+.08*sp; else { float ve=nD(vec3(P1.x*7.,P1.y*90.,P1.z*90.)+nD(P1*9.)*3.); tD*=.55+.8*ve; ruv=.3; } }
         else if(chi==9.) ruv=.78;
         if(chi==6.){ tD=texture2D(stampati,vUd).rgb; float vs=1.-step(.196,vUd.y), tasti=step(.74,vUd.y)*step(.468,vUd.x); if(vs>.5&&vUd.x<.915){ ruv=.12; brilla=tD*acceso*(vUd.x<.5?.55:.8); tD*=vUd.x<.5?mix(.55,.3,acceso):mix(.03,.15,acceso); } else if(tasti>.5){ brilla=tD*tD*acceso*.5; ruv=.5; } else ruv=vUd.y>.53?.95:.46; }
@@ -98,7 +98,7 @@ export function materiaDentro(d, alto, riflessi, uniRiflessi) {
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=ruv;').replace('#include <metalnessmap_fragment>', 'float metalnessFactor=met;')
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
         if(gp+gf>0.&&fino>0.){ // pelle e plastica: la trama di materie-dentro.js, stesa sul piano che guarda meglio
-          vec3 aY=cross(vAz,vAx), nC=abs(vec3(dot(normal,vAx),dot(normal,aY),dot(normal,vAz))), dX=dFdx(P1)*12.5, dY=dFdy(P1)*12.5, q=P1*12.5, Tt, Bt; vec4 t;
+          vec3 aY=cross(vAz,vAx), nC=abs(vec3(dot(normal,vAx),dot(normal,aY),dot(normal,vAz))), dX=dFdx(P1)*12.5*fitta, dY=dFdy(P1)*12.5*fitta, q=P1*12.5*fitta, Tt, Bt; vec4 t;
           if(nC.x>nC.y&&nC.x>nC.z){ t=textureGrad(tGrana,q.zy,dX.zy,dY.zy); Tt=vAz; Bt=aY; } else if(nC.y>nC.z){ t=textureGrad(tGrana,q.xz,dX.xz,dY.xz); Tt=vAx; Bt=vAz; } else { t=textureGrad(tGrana,q.xy,dX.xy,dY.xy); Tt=vAx; Bt=aY; }
           t=t-.5; vec2 k=t.xy*gf+t.zw*gp; normal=normalize(normal+(Tt*k.x+Bt*k.y)*fino); }
         if(fino>0.&&alta_!=0.){ vec3 sx=dFdx(-vViewPosition), sy=dFdy(-vViewPosition), r1=cross(sy,normal), r2=cross(normal,sx); float de=dot(sx,r1); vec2 dh=vec2(dFdx(alta_),dFdy(alta_)); normal=normalize(abs(de)*normal-sign(de)*(dh.x*r1+dh.y*r2)*fino); }`)
