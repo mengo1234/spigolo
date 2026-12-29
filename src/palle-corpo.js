@@ -107,7 +107,7 @@ export class PalleCorpo {
     const y = n.yaw ?? 0, fs = Math.sin(y), fc = Math.cos(y), fianco = E.verso === 'fianco', av = fianco ? 0.5 : 1.7 + 0.5 * E.forza, la = fianco ? E.lato * 2.4 : E.sx * 0.7, vx = fs * av + fc * la, vz = fc * av - fs * la, P = this.panico
     if (P?.haForma(n) && !n.servizio) {
       const U = { grado: 'cade', zona: E.parte === 'testa' ? 'testa' : E.parte === 'gambe' ? 'bacino' : 'busto', come: fianco ? 'fianco' : 'avanti', male: 0, danno: 0.3, lato: 'fianco', lui: E.lato, giro: E.sx * 0.8, rotoli: E.corre > 11 ? 1 : 0, ribalta: 0, parte: null, spinta: [vx, vz], palla: true }
-      if (P.colpito(n, { vx, vy: 0.5, vz, come: 'scontro', forza: E.forza, k: 0.4, urto: U, corre: E.corre }, this.S)) { this.prestaSgrida(P); return true }
+      if (P.colpito(n, { vx, vy: 0.5, vz, come: 'scontro', forza: E.forza, k: 0.4, urto: U, corre: E.corre }, this.S)) { n.alto = 0; n.salto = null; /* preso a mezz'aria: la caduta sa già da che altezza parte, contarla due volte lo faceva scattare in su */ this.prestaSgrida(P); return true }
     }
     const A = this.S.gente; if (!A?.butta) return false; A.butta(n, E.lato, n.x - vx * 1.3, n.z - vz * 1.3); this.dopo.push({ t: this.t + 3.4, fa: () => this.reagisci(n, { caduto: true }) }); return true
   }
