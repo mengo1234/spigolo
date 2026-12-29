@@ -6,15 +6,16 @@ import * as THREE from 'three'
 const RIGHE = 220, VICINI = 14, LARGA = VICINI + 2, FASCIA = 512, GOCCIA = 1024, fra = (a, b) => a + (b - a) * Math.random(), limita = (v, a, b) => Math.min(b, Math.max(a, v)), resto = (v) => v - Math.floor(v / 64) * 64
 
 export const FASCIA_GLSL = /* glsl */`uniform highp sampler2D uV;
-  float fascia(vec2 p,inout float eta){
-    int y=int(vCome.w+.5); vec4 o=texelFetch(uV,ivec2(0,y),0), g=texelFetch(uV,ivec2(1,y),0); int n=int(o.z+.5); bool goccia=vCome.x>${GOCCIA - 1}.;
+  float fascia(vec2 p,inout float eta){ // -1: lontano da quello che tocca a questo ritaglio, si butta subito senza altri conti
+    float orlo=.006+3.*max(fwidth(p.x),fwidth(p.y)); int y=int(vCome.w+.5); vec4 o=texelFetch(uV,ivec2(0,y),0), g=texelFetch(uV,ivec2(1,y),0); int n=int(o.z+.5); bool goccia=vCome.x>${GOCCIA - 1}.;
+    if(goccia&&(abs(p.x)>.034+orlo||p.y<-.03-orlo||p.y>g.x+.03+orlo)) return -1.;
     vec2 s=p+o.xy, m=p+vec2(sin(s.y*37.+1.3*sin(s.x*23.)),sin(s.x*31.+1.7*sin(s.y*29.)))*.0050+vec2(sin(s.y*97.+s.x*41.),sin(s.x*89.-s.y*37.))*.0016;
     float f=0., e=0., mio=9., altro=9.;
-    for(int i=0;i<${VICINI};i++){ if(i>=n) break; vec4 q=texelFetch(uV,ivec2(2+i,y),0); float t=max(0.,uT-q.w), r=q.z*(1.-.45*exp(-t/.06)), d=length(m-q.xy), w=max(0.,1.-d*d/(2.25*r*r)); w*=w; f+=w; e+=w*t; float v=length(p-q.xy); if(i==0) mio=v; else altro=min(altro,v); }
+    for(int i=0;i<${VICINI};i++){ if(i>=n) break; vec4 q=texelFetch(uV,ivec2(2+i,y),0); float t=max(0.,uT-q.w), r=q.z*(1.-.45*exp(-t/.06)), d=length(m-q.xy), w=max(0.,1.-d*d/(2.25*r*r)); w*=w; f+=w; e+=w*t; float v=length(p-q.xy); if(i==0) mio=v; else { altro=min(altro,v); if(!goccia&&v<mio-orlo) return -1.; } }
     float c=0.; // la colatura: parte in mezzo alla fascia, ondeggia, si assottiglia e finisce con una goccia
     if(goccia){ float t=max(0.,uT-g.z), L=g.x*(1.-exp(-t/g.w)), u=clamp(p.y/max(L,.001),0.,1.), x=p.x-(sin(p.y*19.+o.w)+.45*sin(p.y*47.+o.w*3.)-sin(o.w)-.45*sin(o.w*3.))*.0035, w=g.y*mix(1.15,.55,u), d=length(vec2(x,p.y-clamp(p.y,0.,L)))/(1.5*w), b=length(vec2(x,(p.y-L)*.7))/(1.5*g.y*1.12); c=max(0.,1.-d*d); b=max(0.,1.-b*b); c=max(c*c*(.75+.2*u),b*b); e+=c*t; }
     bool via=goccia?c<=0.:altro<mio-.005; // si esce solo in fondo: chi sta accanto ha bisogno dell'altezza anche qui, se no restano cuciture
-    f+=c; eta=e/max(f,.001); float a=clamp(fwidth(f)*.8,.03,.29), k=smoothstep(.30-a,.30+a,f), su=max(0.,f-.30), onda=.5+.5*sin(s.x*17.+2.*sin(s.y*13.))*sin(s.y*21.+1.4*sin(s.x*9.));
+    f+=c; if(f<.02) return -1.; eta=e/max(f,.001); float a=clamp(fwidth(f)*.8,.03,.29), k=smoothstep(.30-a,.30+a,f), su=max(0.,f-.30), onda=.5+.5*sin(s.x*17.+2.*sin(s.y*13.))*sin(s.y*21.+1.4*sin(s.x*9.));
     float alta=1.-exp(-su*mix(.55,1.25,onda)); spesso=smoothstep(0.,.55,alta+.12*k); rilievo=k*(.55*sqrt(min(1.,su/.28))+1.1*alta); return via?0.:k; }
 `
 
@@ -30,9 +31,9 @@ export class Fascia {
     if (v && dv < 0.5) { v.r = Math.min(v.max, Math.sqrt(v.r * v.r + 0.22 * r * r)); this.scrivi(v); for (const o of v.vic) this.scrivi(o); this.strada += 0.012 } // si insiste nello stesso punto: si allarga e cola di più
     else {
       let ux = n[2], uz = -n[0]; const l = Math.hypot(ux, uz); const u = su ? [1, 0, 0] : [ux / l, 0, uz / l], w = [u[1] * n[2] - u[2] * n[1], u[2] * n[0] - u[0] * n[2], u[0] * n[1] - u[1] * n[0]]; if (!su && w[1] > 0) for (let i = 0; i < 3; i++) w[i] = -w[i]
-      q = this.nuovo({ p, n, u, v: w, c, r, max: r * 1.45, nata: t, E: C.F.E, F: C.F.E ? null : M.zona.F.filter((f) => !f.E) }, L, r * 1.45 * 1.05, FASCIA, false, 0)
+      q = this.nuovo({ p, n, u, v: w, c, r, max: r * 1.32, nata: t, E: C.F.E, F: C.F.E ? null : M.zona.F.filter((f) => !f.E) }, L, r * 1.32 * 0.95, FASCIA, false, 0)
     }
-    if (!su && this.strada > this.poi) { this.strada = 0; this.poi = fra(0.10, 0.42); const lunga = 0.05 + 0.40 * Math.random() ** 2.4, fine = fra(0.0065, 0.0125), dopo = fra(0.25, 1.3); this.nuovo({ ...q, goccia: [lunga, fine, t + dopo, fra(1.2, 6)], seme: fra(0, 6.28) }, [q, ...q.vic].filter((o) => !o.goccia), 0.1, GOCCIA, true, dopo) }
+    if (!su && this.strada > this.poi) { this.strada = 0; this.poi = fra(0.10, 0.42); const lunga = 0.05 + 0.40 * Math.random() ** 2.4, fine = fra(0.0065, 0.0125), dopo = fra(0.25, 1.3); this.nuovo({ ...q, goccia: [lunga, fine, t + dopo, fra(1.2, 6)], seme: fra(0, 6.28) }, [q, ...q.vic].filter((o) => !o.goccia), 0.0905, GOCCIA, true, dopo) }
   }
   nuovo(o, vicini, R, segno, cola, dopo) {
     const M = this.muri, i = this.i, era = this.R[i]; this.i = (i + 1) % RIGHE; if (era) { for (const q of era.vic) q.vic.delete(era); M.togli(era.Q); M.L = M.L.filter((q) => q !== era.Q); const k = M.attese.indexOf(era.Q); if (k >= 0) M.attese.splice(k, 1) }
