@@ -75,6 +75,7 @@ window.luci = async (chi, { lato = [300, 300], ...come } = {}) => {
     for (const [i, n] of N.entries()) { window.luce(n); r.render(s, c); q.drawImage(r.domElement, i * W, j * H + 20); const pt = (x, y, z) => { const v = new THREE.Vector3(m.x + x, m.y + y, m.z + z).project(c); return [i * W + (v.x + 1) / 2 * W, j * H + 20 + (1 - v.y) / 2 * H] }, d = { tipo, seme, luce: n, viso: [lum(pt(-.042, -.02, .07)), lum(pt(.042, -.02, .07))], palla: [lum(pt(.165 - .028, 0, .06)), lum(pt(.165 + .028, 0, .06))] }
       if (n === 'spento') { const D = q.getImageData(i * W, j * H + 20, W, H).data; d.nero = 0; for (let e = 0; e < D.length; e++) if (e % 4 < 3) d.nero = Math.max(d.nero, D[e]) } dati.push(d); q.fillStyle = '#fff'; q.fillText(n, i * W + 6, 14) } }
   palla.visible = false; window.luce(''); s.fog = null; return { u: F.toDataURL('image/jpeg', .93), dati }
+}
 /** Le sei luci su gente comune: [tipo, seme]. Torna anche il massimo a luci spente. */
 window.luciBarbe = async (chi, w = 330, h = 400) => {
   const F = document.createElement('canvas'), q = F.getContext('2d'), dati = []; F.width = 6 * w; F.height = chi.length * h; q.font = '13px sans-serif'; q.fillStyle = '#fff'
