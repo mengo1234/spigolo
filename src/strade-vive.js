@@ -4,6 +4,8 @@ import * as THREE from 'three'
 import { AUTOBUS, autobus, SPAZZANEVE, spazzaneve } from './mezzi-strada.js'
 import { FondoStrada } from './fondo-strada.js'
 import { LUCE } from './luce.js'
+import { AZIONI } from './movimenti.js'
+const gira = (a) => Math.atan2(Math.sin(a), Math.cos(a))
 const caso = (a, b) => a + Math.random() * (b - a), GRADINO = 0.36, PIANO = 0.65
 const posa = (modello) => ({ k: 5, m: new THREE.Matrix4(), moto: [0, 0, 1, 0], x: 0, z: 0, s: 0.4, c: new THREE.Color(1, 1, 1), modello, chi: null })
 
@@ -32,11 +34,21 @@ export class StradeVive {
     const G = this.io.M.paese.gente; if (!G?.gruppo?.pronto || !G.portiera) return; if (this.G !== G) this.adatta(G)
     let n = 0, sci = 0; for (const p of G.gruppo.gente) { if (p.rif.stato !== 'via') p.pulito = false; else if (p.liv === 4 && p.mix >= 1 && !p.pulito) p.pulito = p.vista = true /* persone.js scordava in aria il berretto di chi sparisce */; const s = p.m?.piano?.[p.m.n]; if (p.rif.stato === 'via' && s?.da === 'bus') { n++; if (p.d.sci) sci++ } }
     if (this.dentro !== null && c.porte) { this.gente = Math.max(1, Math.min(18, this.gente + n - this.dentro)); this.sci = Math.max(0, Math.min(9, this.sci + sci - this.conSci)); if (n > this.dentro) this.saliti = (this.saliti ?? 0) + n - this.dentro; else if (n < this.dentro) this.scesi = (this.scesi ?? 0) + this.dentro - n } this.dentro = n; this.conSci = sci
-    if (!c.porte) return; const f = G.portiera(c, -1), q = this.accanto(c, -1.05); for (const p of G.gruppo.gente) { const V = p.m?.via; if (V?.length === 2 && Math.hypot(V[1][0] - f[0], V[1][1] - f[1]) < 0.05) V.splice(1, 0, q) } // prima davanti alla porta, poi il gradino
+    if (!c.porte) return; this.fila = (this.fila ?? []).filter((p) => p.rif.stato === 'festa' && p.m?.piano?.[p.m.n]?.k === 'bus'); const [fx, fz] = this.accanto(c, -0.5); let esce = false; for (const p of G.gruppo.gente) if (p.rif.stato === 'festa' && !this.fila.includes(p) && p.m?.piano?.[p.m.n]?.k !== 'bus' && Math.hypot(p.corpo.x + G.ox - fx, p.corpo.z + G.oz - fz) < 1.2) esce = true
+    this.esce = esce ? (this.esce ?? 0) + dt : 0; if (this.fila.length) c.trattieni = true; else if (this.eraFila) c.trattieni = false; this.eraFila = this.fila.length > 0
   }
-  accanto(c, fuori) { const l = -(AUTOBUS.largo / 2) + fuori * 1, z = 0.35; return [c.x + c.fx * z + c.fz * l, c.z + c.fz * z - c.fx * l] }
+  /** Alla porta uno per volta: prima chi scende, poi chi sale. Gli altri aspettano in fila lungo la fiancata, dietro la porta. Prima si spingevano tutti verso lo stesso punto e non saliva più nessuno. */
+  sale(p, c, dt, G) {
+    const L = (this.fila ??= []); if (!L.includes(p)) L.push(p); const n = L.indexOf(p), b = p.corpo, m = p.m, x = b.x + G.ox, z = b.z + G.oz, tocca = n === 0 && !(this.esce > 0 && this.esce < 5), davanti = this.accanto(c, -0.55), porta = this.accanto(c, 0.42)
+    if (tocca && !m.sulgradino && Math.hypot(davanti[0] - x, davanti[1] - z) < 0.22) m.sulgradino = true; const q = tocca ? (m.sulgradino ? porta : davanti) : this.accanto(c, -0.75 - 0.12 * (n % 2), -0.6 - 0.85 * (n + (n === 0 ? 1 : 0))), dx = q[0] - x, dz = q[1] - z, l = Math.hypot(dx, dz)
+    if (m.sulgradino && l < 0.15) { m.sulgradino = false; m.v = 0; L.splice(n, 1); G.avanti(p); return }
+    const v = l < 0.1 ? 0 : Math.min(p.d.passo, 0.3 + l * 1.4); m.v = (m.v ?? 0) + (v - (m.v ?? 0)) * Math.min(1, dt * 4); const u = Math.min(m.v * dt, l), y = () => { const s = b.suolo(b.x, b.z); b.y += Math.max(-3 * dt, Math.min(3 * dt, s - b.y)) }
+    if (l >= 0.1) { b.vx = dx / l * m.v; b.vz = dz / l * m.v; b.x += dx / l * u; b.z += dz / l * u; b.giro += gira(Math.atan2(dx, dz) - b.giro) * Math.min(1, dt * 6); y(); AZIONI.cammina(b, p.t, m) } else { b.vx = b.vz = 0; const w = this.accanto(c, 0.6); b.giro += gira(Math.atan2(w[0] - x, w[1] - z) - b.giro) * Math.min(1, dt * 3); y(); AZIONI.sta(b, p.t, (m.posa ??= { mani: p.d.sci ? undefined : ['tasche', 'conserte'][p.seme % 2] })) }
+  }
+  accanto(c, fuori, lungo = 0) { const l = -(AUTOBUS.largo / 2) + fuori * 1, z = 0.35 + lungo; return [c.x + c.fx * z + c.fz * l, c.z + c.fz * z - c.fx * l] }
   adatta(G) {
     this.G = G; const era = G.portiera.bind(G); G.portiera = (a, lato = 1, lungo) => (a.bus && a.proprio && lato < 0 ? this.accanto(a, 0.42) : era(a, lato, lungo))
+    const bus = G.bus?.bind(G); if (bus) G.bus = (p, s, dt) => { const c = G.pulmino(); if (c?.proprio && c.porte && c.v < 0.1) { p.m.via = null; return this.sale(p, c, dt, G) } p.m.sulgradino = false; return bus(p, s, dt) }
     for (const p of G.gruppo.gente) { const c = p.corpo, s = c.suolo; c.suolo = (x, z) => s(x, z) + this.gradino(x + G.ox, z + G.oz) }
   }
   /** Quanto si sta sollevati dentro la porta dell'autobus. */

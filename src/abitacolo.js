@@ -62,7 +62,7 @@ export const FINESTRE = /* glsl */`uniform vec4 parabrezza, lunotto, scatola_; /
 export const finestre = (d) => ({ parabrezza: { value: new THREE.Vector4(...d.parabrezza) }, lunotto: { value: new THREE.Vector4(...d.lunotto) }, scatola_: { value: new THREE.Vector4(d.cintura, d.tetto, d.fianco, d.montanti[0]) } })
 /** Un materiale solo per tutto quello che c'è dentro. `d`: la voce di abitacoli.json, `alto` la macchina, `specchiata` la funzione dei riflessi di src/auto.js. */
 export function materiaDentro(d, alto, riflessi, uniRiflessi) {
-  const m = new THREE.MeshStandardMaterial({ roughness: 0.8, metalness: 0, side: THREE.DoubleSide }), u = { ...finestre(d), ...uniRiflessi, stampati: { value: stampati() } }
+  const m = new THREE.MeshStandardMaterial({ roughness: 0.8, metalness: 0, side: THREE.DoubleSide, userData: { insieme: [1, 0, 0] } /* qui dentro non nevica */ }), u = { ...finestre(d), ...uniRiflessi, stampati: { value: stampati() } }
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, u)
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
