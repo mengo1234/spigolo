@@ -93,3 +93,8 @@ Corretto dopo quelle foto (02b517e8, nel giro 52412081990): fibre e solchi dello
 - Tavolo: doghe di larice con vena, fili smussati e viti dentro il cerchio d'alluminio, al posto del disco bianco di un solo colore.
 - Sedia: montanti e nodi alternati, bordo arrotolato, tubo più tondo, al posto delle losanghe piatte.
 - Costo: sedia 5.056 triangoli, tavolo circa 3.250. Rinneralm 301.150 → 352.354 (a inizio tema 181.830), Edelweiss 216.307 → 241.909 (a inizio tema 191.315); 14 rifugi e capanna 2.560.161. Quasi tutto sparisce oltre 95 m. Se `costo-rinner` pesa, la prima cosa da ridurre è l'intreccio.
+
+## 29/12, fermo in attesa di Fabio
+- Fatto: steccato, alberello, legnaia, lanterna, focolare, banco, maniglie, pelli, tavolo tondo e sedia, tutto spinto.
+- Non visto in partita: correzioni dopo il giro 52408182538, banco, maniglie, pelli (nel giro 52412081990, partito e non guardato); tavolo e sedia non sono in nessun giro. Millisecondi non letti.
+- Prossimo passo: scaricare il giro 52412081990, guardare foto e tempi `costo-*`, alleggerire l'intreccio se il Rinneralm pesa, poi un giro nuovo per tavolo e sedia.
