@@ -20,10 +20,12 @@ const stato = (P) => { const W = A.mondo(P); return (W.F ??= { off: null, dentro
 // ───────── Mani e posti
 export { mani }
 /** Il posto vuoto accanto a chi siede, dalla parte di una mano libera: 0 sinistra, 1 destra, -1 niente. */
-export function postoVuoto(p) {
+export function postoVuoto(p, mai = false) {
   if (!p.corpo.siede || !p.m.panca) return -1; const c = p.corpo, s = Math.sin(c.giro), k = Math.cos(c.giro), M = mani(p), u = p.m.panca.u, l0 = p.casco_ ?? (p.seme & 1) /* prima dalla parte del suo casco */
-  for (const i of [l0, 1 - l0]) { if (!M[i]) continue; const l = (i ? -1 : 1) * 0.62, x = c.x + k * l, z = c.z - s * l; if (u !== undefined && Math.abs(u) > 0.35 && !dentroPanca(p, x, z)) continue; if (!p.gruppo.gente.some((q) => q !== p && q.rif.stato !== 'via' && Math.hypot(q.corpo.x - x, q.corpo.z - z) < 0.45)) return i } return -1
+  for (const i of [l0, 1 - l0]) { if (!M[i] || mai && usa(p, i)) continue; const l = (i ? -1 : 1) * 0.62, x = c.x + k * l, z = c.z - s * l; if (u !== undefined && Math.abs(u) > 0.35 && !dentroPanca(p, x, z)) continue; if (!p.gruppo.gente.some((q) => q !== p && q.rif.stato !== 'via' && Math.hypot(q.corpo.x - x, q.corpo.z - z) < 0.45)) return i } return -1
 }
+/** Quella mano di solito tiene qualcosa (il bicchiere, la forchetta), anche se adesso è vuota: il casco va dall'altra parte. */
+const usa = (p, i) => p.m.bicchiere === i || p.d.m?.bicchiere === i || !!p.cose?.some((q) => q.lato === 'X' || q.lato === (i ? 'R' : 'L'))
 const dentroPanca = (p, x, z) => { const m = p.m.centro; return !m || Math.hypot(x - m.x, z - m.z) < Math.hypot(p.corpo.x - m.x, p.corpo.z - m.z) + 0.12 } // verso il centro del tavolo la panca continua
 const conBambino = (p) => p.gruppo.gente.some((q) => q.rif.bambino && Math.hypot(q.corpo.x - p.corpo.x, q.corpo.z - p.corpo.z) < 1.8)
 
@@ -63,7 +65,7 @@ const TIPI = ['casco0', 'casco1', 'casco2'], CASCHI = 6, lerp = (a, b, k) => a +
 /** Quando un rifugio si riempie, chi è a testa nuda e ha un posto vuoto accanto ha già il suo casco sul tavolo, dove non c'è altro. Così quando lo prende c'era. */
 function apparecchia(P, F) {
   for (const g of P.gruppi ?? []) { if (!g.pronto || !g.posate || F.messi.get(g) === g.posate) continue; F.messi.set(g, g.posate); for (const q of F.caschi) if (q.p.gruppo === g && q.h) P.cose.lascia(q.h); F.caschi = F.caschi.filter((q) => q.p.gruppo !== g); const w = g.G.matrixWorld.elements; let n = 0
-    for (const p of g.gente) { if (n >= CASCHI) break; const c = p.corpo, tav = p.m.tavolo; if (p.rif.bambino || p.d.recita || !tav || !c.siede || !p.m.panca || p.cose?.some((q) => q.lato === 'T' && !q.via)) continue; const i = postoVuoto(p); if (i < 0) continue
+    for (const p of g.gente) { if (n >= CASCHI) break; const c = p.corpo, tav = p.m.tavolo; if (p.rif.bambino || p.d.recita || !tav || !c.siede || !p.m.panca || p.cose?.some((q) => q.lato === 'T' && !q.via)) continue; const i = postoVuoto(p, true); if (i < 0) continue
       const s = i ? -1 : 1, G = c.giro, z0 = p.m.panca.d < 0.6 ? 0.42 : 0.51, lungo = (p.m.panca.d < 0.6 ? 1.1 : 1) - 0.13, d = Math.sign(p.m.panca.v) || 1
       for (const [x, z] of [0, 0.07, -0.05].flatMap((a) => [0.5, 0.56, 0.44, 0.62, 0.38, 0.67].map((x) => [x, z0 + a]))) { const X = c.x + Math.cos(G) * s * x + Math.sin(G) * z, Z = c.z - Math.sin(G) * s * x + Math.cos(G) * z, wx = w[0] * X + w[8] * Z + w[12], wz = w[2] * X + w[10] * Z + w[14]
         if (Math.abs(p.m.panca.u - d * s * x) > lungo || g.posate.some((q) => !q.via && Math.hypot(q.x - wx, q.z - wz) < 0.24) || g.lumi?.some((q) => Math.hypot(q[0] - X, q[2] - Z) < 0.24) || F.caschi.some((q) => q.p.gruppo === g && Math.hypot(q.sul[0] - X, q.sul[2] - Z) < 0.32)) continue
