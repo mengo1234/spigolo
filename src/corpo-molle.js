@@ -1,6 +1,6 @@
 // Il corpo che pesa: i fotogrammi di caduta.js dicono dove vorrebbero andare busto, mani e piedi; qui decidono peso, muscoli e neve.
 // Prima del colpo ci si irrigidisce, al colpo i muscoli mollano e gambe e braccia cadono, strisciano, restano indietro; poi la forza torna piano,
-// e quando ci si rialza ogni appoggio è di nuovo preciso. Lavora nel riferimento dello sciatore (x a destra, y su, −z avanti). Prova: node prove/corpo-molle.mjs
+// e quando ci si rialza ogni appoggio è di nuovo preciso. Lavora nel riferimento dello sciatore (x a destra, y su, −z avanti). Prova: node prove/misura-cadute.mjs
 const limita = (x, a, b) => Math.min(b, Math.max(a, x)), morbido = (x) => { const t = limita(x, 0, 1); return t * t * (3 - 2 * t) }
 const piu = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k], meno = (a, b) => piu(a, b, -1), punto = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
 const vetto = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], unita = (a) => { const l = Math.hypot(...a) || 1; return a.map((v) => v / l) }

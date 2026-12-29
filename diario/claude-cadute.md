@@ -2,6 +2,18 @@
 
 Ramo `claude/spigolo-cadute`.
 
+## Quinta consegna: peso, posa a terra, postura
+
+**Visto nello studio** (maglie vere disegnate in Node, luce semplice). **Non visto in partita.**
+
+- **Cadute di chi gioca** (`corpo-molle.js` nuovo, `caduta.js`): busto, mani e piedi hanno un peso e i muscoli mollano all'impatto; la schiena si piega e il bacino gira per conto suo. `salto` è una capriola sulla spalla che finisce seduta, non più in verticale sul casco. `urto` tiene la gamba piegata e bassa. `arresto` va giù di petto, poi il bacino, poi si alza dal ginocchio. `spigolo` striscia sull'anca, `scivolata` sulla schiena.
+- **Persona buttata a terra** (`rialzarsi.js`, serve anche a furto-auto): `rialzati(c, verso, { attesa })`. Fianco e ginocchia sulla neve, due mani che premono, un ginocchio, in piedi. `prove/rialzarsi.mjs`: 96 casi fra pendii, corpi e passi di tempo. Mani a meno di 1 cm dal punto d'appoggio e ferme. Lo scatto peggiore di un arto scende da 112 a 9 m/s.
+- **Postura**: righe messe in `anima.js`, `folla.js` (solo quelle che il ramo codex-corpi non aveva accettato: `SPORT` e le due curve) e `scena.js` (a terra niente verde). In `stile-pista.js` ogni carattere ha le sue braccia, col gomito sempre piegato: imbranato da 0,97 a 0,68 (1 = braccio dritto), prudente da 0,92 a 0,70. I due che si somigliano di più distano 10 cm alle mani, prima 4. Foto: `prove/postura-studio.mjs`.
+
+**Difetti che restano**: `lungo` ha ancora uno sci che sta su per tre decimi; in `spalla` e `tronco` la spalla entra 5 cm nella neve, come prima; a 19° di traverso, un piede di chi si rialza può spostarsi in fretta; i piedi scivolano 53 cm quando `scorpione` si raccoglie (prima 40).
+
+**A gente-viva**: `stile-pista.js` ora decide anche dove stanno le mani (`BRACCIA`); velocità e scie non sono toccate.
+
 ## Terza consegna: sci da calzare, rialzate diverse, neve vera
 
 **Che cosa ho guardato.** Nel gioco vero, livello Ultra controllato, su questo PC: `spigolo` e `salto` nella pista, con solco, impronta e sbuffi. Tutte le altre pose solo in disegni fatti in Node con le maglie vere. Niente è stato giocato a mano. Il voto finale lo dà un'altra chat.
