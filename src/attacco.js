@@ -105,7 +105,9 @@ function entra(K, t) {
 export function vesti(K, scena, da, dt) {
   const tu = scena.tu, s = K.verso > 0 ? K.u : 1 - K.u, F = K.F; if (K.verso > 0 && K.u === 0) { tu.applica(da); inizia(K, scena); return } if (!K.qui) inizia(K, scena)
   const o = K.verso > 0 ? esce(K, s * T_LASCIA) : entra(K, s * T_RIMETTI), dritto = (p) => [p[0] + K.lx * p[1], p[1], p[2] + K.lz * p[1]], A = tu.atleta
-  if (K.verso < 0) for (const i of [0, 1]) { const g = K.strofina?.(i); if (g) { const P = o.piedi[i]; P.p[2] += 0.032 * g[0] + 0.01 * g[1]; P.p[1] += 0.012 * g[1]; P.becco += 0.10 * g[1]; o.a[1] -= 0.012 * g[1] } } // la suola avanti e indietro sul puntale, tre volte
+  if (K.verso < 0) for (const i of [0, 1]) { const g = K.strofina?.(i); if (g) { // la suola appoggiata allo spigolo del puntale (a z −0,1765, 32 mm sopra il posto chiuso), punta un filo alta, avanti e indietro
+    const P = o.piedi[i], c = g.avanti + 0.04 * g.via - 0.04, l = i ? -1 : 1, B = 1 - i; P.p[2] -= g.avanti + 0.04 * g.via; P.p[1] = tra(P.p[1], 0.0335 - (0.3455 - c) * g.punta, g.su); P.becco = tra(P.becco, -g.punta, g.su)
+    o.a[0] += l * 0.025 * g.su; o.a[1] -= 0.014 * g.su; o.a[2] += 0.008 * g.s; o.av += 0.05 * g.su; o.la += l * 0.03 * g.su; for (const n of [0, 1]) o.grip[B][n] = tra(o.grip[B][n], o.tip[B][n * 2], 0.14 * g.su) } } // il peso sulla gamba ferma e sul bastone da quella parte
   F.k = o.k; F.a = dritto(o.a); F.su = [K.lx + o.la, 1, K.lz - o.av]; F.fr = [Math.sin(o.to), -o.av, -Math.cos(o.to)]; F.te = [o.te, o.tg]; F.fissi ??= [Q(), Q()]; F.sciolto = 1; F.fermi = true; F.sganci = [1, 1]; F.sciVia ??= [{}, {}]; F.astaVia ??= [{}, {}]; K.rolla ??= [0, 0]
   if (o.largo) for (const i of [0, 1]) K.S[i].p.x = tra(K.B[i], MEZZO, o.largo) * (i ? 1 : -1)
   for (const i of [0, 1]) {
