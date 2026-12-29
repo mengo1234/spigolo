@@ -74,7 +74,7 @@ export function creaBosco({ V, G, altezza, polvere }) {
 
   // gli abitanti
   if (V.id === 'gnomi') {
-    const case3 = [[106, 1, 1], [182, -1, 1.15], [310, 1, 0.95]]
+    const case3 = V.casette
     for (const [i, [s, l, k]] of case3.entries()) {
       const [x, y, z, p] = Y(s, l * (m + 3.6))
       const giro = Math.atan2(-l * p.tz - p.tx * 0.7, l * p.tx - p.tz * 0.7), spalato = V.soglie?.some((q) => q[0] === s) // c'è lo spiazzo (percorsi-segreti.js): la soglia sta un gradino sopra la neve
