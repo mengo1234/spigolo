@@ -52,3 +52,14 @@ La motoslitta a tutto gas da 14 m/s attraversa il lago; una delle 16 partenze a 
 - Nella prova la ricerca del varco a piedi e il nuoto usano comandi simulati, non quelli del corpo né un joystick vero.
 - Sulla riva ripida ci si arrampica entro 7 m dall'acqua anche dove altrove si scivolerebbe: è voluto, per non restare chiusi sotto l'argine.
 - Per sbaglio ho lanciato sul PC `prove/fiato.mjs` intera, che apre Chrome: si è fermata subito perché non c'era il server. La parte di soli conti (`fiato.mjs conti`) passa; quella in partita non è stata provata.
+
+## Giro Mac 52407499958 (commit f8c07959): voto dell'autore 4
+Prima volta vista in partita. Il giro vecchio conferma il teletrasporto; in quello nuovo si surfa per 51 m. Difetti visti e che cosa ho cambiato:
+- Gli spruzzi erano neve: nuvole tonde come fumo. Ora `src/schizzi-lago.js` (nuovo, del tema): gocce che cadono col loro peso, lembi d'acqua, corona al tonfo, anelli e schiuma.
+- La scia era un riquadro piatto dai bordi netti. Ora è schiuma stretta in punta, che si apre in due creste e si sfalda.
+- I bastoni stavano piantati in piedi sull'acqua: ora galleggiano di piatto.
+- Chi nuotava era un fagotto col viso in acqua: rana con la testa fuori, stile libero quando si spinge.
+- La motoslitta affondava solo nei conti: in partita `solchi-mezzi.js` riscrive `f.sotto` a ogni fotogramma. Ora scende la quota del mezzo intero.
+- I mezzi spruzzavano neve sull'acqua: tolto. Le lastre rotte comparivano anche al largo: ora solo dove c'è ghiaccio.
+- Il ghiaccio di riva si confondeva con l'acqua: ora in `acqua.js` si vede dove regge davvero.
+- Aperti: un salto di posto da spiegare con la tavola; la prova usciva dal lago nel verso lungo e non faceva in tempo a mostrare bordo e gelo (corretta).

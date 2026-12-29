@@ -13,6 +13,8 @@ const H = 1.5, giro = (a) => Math.atan2(Math.sin(a), Math.cos(a)), liscio = (a, 
 const PIATTO = { altezza: () => 0, normale: () => PIATTO.n, n: new THREE.Vector3(0, 1, 0) }
 // Il corpo che esce dall'acqua: secondo · metri dal bordo · bacino sull'acqua · quanto è steso (gradi) · piede sotto (0 dietro, 1 sotto il bacino)
 const ESCE = [[0, -0.42, -0.5, 14, 0], [0.5, -0.4, -0.58, 10, 0], [1.05, -0.2, -0.06, 42, 0], [1.55, 0.35, 0.17, 84, 0], [2.05, 0.8, 0.42, 58, 0.55], [2.7, 1.15, 0.975, 4, 1]]
+/** La bracciata a rana di chi ha addosso i vestiti zuppi: mani avanti insieme a pelo d'acqua, si aprono larghe, tornano sotto il mento. */
+const rana = (l, c, spalle) => { const a = Math.cos(c), b = Math.sin(c); return [l * (0.27 - 0.17 * a + 0.2 * Math.max(0, b)), spalle - 0.13 - 0.1 * Math.max(0, -b) - 0.05 * Math.max(0, b), -0.57 - 0.2 * a] }
 const chiave = (t) => { let i = 0; while (i < ESCE.length - 2 && ESCE[i + 1][0] < t) i++; const a = ESCE[i], b = ESCE[i + 1], k = liscio(a[0], b[0], t); return a.map((v, j) => tra(v, b[j], k)) }
 
 export class Nuoto {
@@ -34,12 +36,12 @@ export class Nuoto {
     let q = Math.min(1, Math.hypot(c?.x ?? 0, c?.y ?? 0)), verso = P.yaw + Math.atan2(c?.x ?? 0, c?.y ?? 0); if (q < 0.06) q = 0
     // su e giù: il tonfo porta sotto, i vestiti e l'aria riportano su
     const era = this.off; this.w += (-7.2 * this.off - 2.6 * this.w) * dt; this.off = Math.min(0.1, this.off + this.w * dt); const sotto = this.off < -0.3; if (sotto) this.sotto += dt; else if (era < -0.3) { L.schizza(d, 14, 0.6); vivo.manda('acqua', { che: 'riemerge', x: d.x, z: d.z, forza: 0.5 }) }
-    if (sotto && (this.bolle += dt * 40) > 1) { for (; this.bolle > 1; this.bolle--) { const a = Math.random() * 6.283, r = Math.random() * 0.45; L.M.spruzzi?.lancia(d.x + Math.cos(a) * r, L.livello + 0.01, d.z + Math.sin(a) * r, 0, caso(0.15, 0.5), 0, caso(0.015, 0.04), 0, L.livello) } }
+    if (sotto && (this.bolle += dt * 40) > 1) { for (; this.bolle > 1; this.bolle--) { const a = Math.random() * 6.283, r = Math.random() * 0.45; this.bolle > 1.5 || Math.random() < 0.7 ? L.gocce.goccia(d.x + Math.cos(a) * r, L.livello + 0.01, d.z + Math.sin(a) * r, 0, caso(0.15, 0.6), 0, caso(0.006, 0.016), L.livello - 0.03) : L.gocce.chiazza(d.x + Math.cos(a) * r, L.livello, d.z + Math.sin(a) * r, 0, 0, caso(0.15, 0.3), 1.6) } }
     // chi non tocca niente o è sfinito va piano verso l'uscita più vicina
     this.quieto = q ? 0 : this.quieto + dt; const auto = this.auto = !legato && (this.finito() || this.quieto > NUOTA.attesa); if (auto && !(q && !this.finito())) { const [a, b] = L.fuori(d.x, d.z); verso = Math.atan2(a, -b); q = 0.7 }
     const piena = this.stanco ? NUOTA.stanco : auto ? 0.7 : c?.corri ? NUOTA.forte : NUOTA.piano, e = q ? giro(verso - d.rotta) : 0; d.rotta += limita(e, -NUOTA.gira * dt, NUOTA.gira * dt); const va = sotto ? 0 : piena * q * (0.35 + 0.65 * Math.max(0, Math.cos(e))), onda = 1 + 0.22 * Math.sin(this.ciclo * 2) * liscio(0.3, 0.9, d.v)
     const k = 1 - Math.exp(-dt * 1.7), sx = Math.sin(d.rotta) * va * onda, sz = -Math.cos(d.rotta) * va * onda, v0 = Math.hypot(this.vx, this.vz), tira = 1 / (1 + 0.75 * Math.max(0, v0 - 1.6) * dt); this.vx = this.vx * tira + (sx - this.vx * tira) * k; this.vz = this.vz * tira + (sz - this.vz * tira) * k; d.v = Math.hypot(this.vx, this.vz)
-    this.forza += ((q ? Math.min(1, piena * q / NUOTA.piano) : 0) - this.forza) * Math.min(1, dt * 3); const corre = c?.corri && !this.stanco && q ? 1 : 0; this.stile += (corre - this.stile) * Math.min(1, dt * 1.8); this.ciclo += dt * tra(3.1, 4.3 + 1.3 * this.stile, this.forza); this.incl += (tra(10, 62 + 8 * corre, liscio(0.15, 0.9, d.v)) - this.incl) * Math.min(1, dt * 2.6)
+    this.forza += ((q ? Math.min(1, piena * q / NUOTA.piano) : 0) - this.forza) * Math.min(1, dt * 3); const corre = c?.corri && !this.stanco && q ? 1 : 0; this.stile += (corre - this.stile) * Math.min(1, dt * 1.8); this.ciclo += dt * tra(3.1, 4.3 + 1.3 * this.stile, this.forza); this.incl += (tra(8, 50 + 16 * corre, liscio(0.15, 0.9, d.v)) - this.incl) * Math.min(1, dt * 2.6)
     if (q && !auto) P.saltati = (P.saltati ?? 0) + dt * NUOTA.fatica * (1 + corre); this.spuma(dt)
     this.muovi(dt, q, verso)
     d.y = L.livello - H + Math.min(0, this.off)
@@ -69,7 +71,7 @@ export class Nuoto {
   finisci() { const { P, L } = this, d = P.d; P.nuoto = null; P.raccordo = { F: this.copia(P.F, H + 0.02), t: 0 }; d.aria = 0; d.y = L.quota(d.x, d.z, L.M.altezza(d.x, d.z)); P.vx = P.vz = P.vy = P.volo = P.w = P.manca = 0; d.v = 0; P.corpoY = d.y; P.attesa = 0; P.passi.metti(P.stato()); P.ultimo = { x: d.x, z: d.z, y: d.y }; vivo.manda('acqua', { che: 'fuori', x: d.x, z: d.z, forza: 0.5, secondi: this.t }) }
 
   spuma(dt) {
-    const { P, L } = this, d = P.d, sp = L.M.spruzzi; if (!sp || this.off < -0.3) return; const s = Math.sin(d.rotta), c = -Math.cos(d.rotta); if (Math.random() < dt * (3 + 26 * this.forza)) { const l = Math.random() < 0.5 ? 1 : -1, die = Math.random() < 0.45 ? -0.95 : 0.55; sp.lancia(d.x + s * die - c * l * 0.24, L.livello + 0.02, d.z + c * die + s * l * 0.24, this.vx * 0.5 - c * l * 0.4 + caso(-0.3, 0.3), caso(0.5, 1.5), this.vz * 0.5 + s * l * 0.4 + caso(-0.3, 0.3), Math.random() < 0.25 ? caso(0.08, 0.2) : caso(0.01, 0.03), Math.random() < 0.25 ? 1 : 0, L.livello - 0.04) }
+    const { P, L } = this, d = P.d, sp = L.gocce; if (this.off < -0.3) return; if (d.v > 0.5) L.solco(dt, d.x - Math.sin(d.rotta) * 0.35, d.z + Math.cos(d.rotta) * 0.35, 0.34, 0.5 + 0.3 * this.stile); if ((this.onda = (this.onda ?? 0) - dt) < 0) { this.onda = caso(0.7, 1.1); sp.anello(d.x + Math.sin(d.rotta) * 0.45, L.livello, d.z - Math.cos(d.rotta) * 0.45, caso(0.6, 0.9), 1.7) } const s = Math.sin(d.rotta), c = -Math.cos(d.rotta); if (Math.random() < dt * (3 + 26 * this.forza)) { const l = Math.random() < 0.5 ? 1 : -1, die = Math.random() < 0.45 ? -0.95 : 0.55; sp.goccia(d.x + s * die - c * l * 0.24, L.livello + 0.02, d.z + c * die + s * l * 0.24, this.vx * 0.5 - c * l * 0.4 + caso(-0.3, 0.3), caso(0.5, 1.5), this.vz * 0.5 + s * l * 0.4 + caso(-0.3, 0.3), caso(0.004, 0.011), L.livello - 0.04) }
   }
 
   // ───────── Il corpo
@@ -77,19 +79,19 @@ export class Nuoto {
   fotogramma(F) {
     F.fissi = F.fusi = null; F.libere = false; const T = this.L.gelo.t, trema = this.L.gelo.tremore; let bac, incl, avanti = 0
     if (this.fase === 'esce') { const [, , su, st, sotto] = chiave(this.te); const w = liscio(0, 0.4, this.te); bac = tra(this.da.bac, H + su, w); incl = tra(this.da.incl, st, w); this.sullOrlo(F, bac, incl, sotto) } else {
-      const f = this.forza, respira = 0.03 * Math.sin(this.t * 1.5), c = this.ciclo, k = liscio(20, 58, this.incl); bac = H - tra(0.46, 0.1, k) + Math.max(-1.5, this.off) + respira; incl = this.incl; const a = incl * Math.PI / 180, S = Math.sin(a), C = Math.cos(a), rolla = 0.3 * k * Math.sin(c), gambe = a * 0.92
+      const f = this.forza, respira = 0.03 * Math.sin(this.t * 1.5), c = this.ciclo, k = liscio(14, 48, this.incl); bac = H - tra(0.3, 0.03, k) + Math.max(-1.5, this.off) + respira; incl = this.incl; const a = incl * Math.PI / 180, S = Math.sin(a), C = Math.cos(a), rolla = 0.3 * k * this.stile * Math.sin(c), gambe = a * 0.92
       this.tronco(F, bac, a, rolla); const P = (u, l, da) => [l, bac + C * u - S * da, -S * u - C * da] // u lungo il busto, da: davanti al petto
       for (const i of [0, 1]) {
         const l = i ? 1 : -1, b = c + (i ? Math.PI : 0), su = Math.sin(b), av = Math.cos(b), via = c * 1.0 + (i ? 0.5 : -0.5)
-        const fermo = P(0.18 + 0.05 * Math.sin(via), l * (0.42 + 0.13 * Math.sin(via * 1)), 0.3 + 0.08 * Math.cos(via)), cane = P(0.5 + 0.2 * av, l * 0.18, 0.4 - 0.09 * su), stile = [l * (0.27 + 0.06 * Math.max(0, su)), bac + C * 0.45 + 0.08 + 0.36 * su, -S * 0.45 - 0.48 * av - 0.04]
-        const libera = misto(cane, stile, this.stile); F.m[i] = misto(fermo, libera, f); if (F.m[i][1] < 0.1) F.m[i][1] = 0.1; F.g[i] = [l * 0.8, tra(-0.6, 0.45 * Math.max(0, su), f), 0.4]
+        const fermo = P(0.18 + 0.05 * Math.sin(via), l * (0.42 + 0.13 * Math.sin(via * 1)), 0.3 + 0.08 * Math.cos(via)), cane = rana(l, c, bac + C * 0.45), stile = [l * (0.27 + 0.06 * Math.max(0, su)), bac + C * 0.45 + 0.08 + 0.36 * su, -S * 0.45 - 0.48 * av - 0.04]
+        const libera = misto(cane, stile, this.stile); { const q = 4 * this.stile * (1 - this.stile); libera[0] += l * 0.12 * q; libera[2] -= 0.12 * q } /* passando da una bracciata all'altra le mani restano lontane dal petto */ F.m[i] = misto(fermo, libera, f); if (F.m[i][1] < 0.1) F.m[i][1] = 0.1; F.g[i] = [l * 0.8, tra(-0.6, 0.45 * Math.max(0, su), f), 0.4]
         // le gambe: a rana lenta da fermi, a forbice corta coi scarponi pesanti mentre si va
         const g1 = Math.sin(c * 1.6 + (i ? Math.PI : 0)), lungo = 0.8 - 0.1 * Math.abs(g1), ap = 0.12 + 0.12 * (1 - f) * (0.5 + 0.5 * Math.sin(via)), an = gambe + 0.3 * g1 - 0.15; F.p[i] = [l * ap, Math.max(0.08, bac - Math.cos(an) * lungo), Math.sin(an) * lungo]; F.gi[i] = [l * 0.25, tra(0, -0.9, k), tra(-1, -0.45, k)]; F.sc[i] = [l * 0.15, tra(-0.35, -0.95, k), tra(-0.94, -0.1, k)]
       }
     }
     if (trema > 0.02) { for (const i of [0, 1]) for (let j = 0; j < 3; j++) F.m[i][j] += 0.006 * trema * brivido(T, i * 3 + j); F.te[0] += trema * brivido(T, 7) } F.k = 1; F.sganci = [1, 1]; F.cadute = [0, 0]; F.nascosta = true; return F
   }
-  tronco(F, y, a, rolla = 0) { const S = Math.sin(a), C = Math.cos(a), r = Math.sin(rolla); F.a = [0, y, 0]; F.su = [0, C, -S]; F.fr = [r, -S * Math.cos(rolla), -C]; F.te = [-limita(a * 57.3 * 0.72, 0, 48), rolla * 40] }
+  tronco(F, y, a, rolla = 0) { const S = Math.sin(a), C = Math.cos(a), r = Math.sin(rolla); F.a = [0, y, 0]; F.su = [0, C, -S]; F.fr = [r, -S * Math.cos(rolla), -C]; F.te = [-limita(a * 57.3 * 0.95, 0, 58), rolla * 40] }
   /** Sul bordo: le mani restano ferme sull'orlo finché il corpo non le ha passate. */
   sullOrlo(F, bac, gradi, sotto) {
     const a = gradi * Math.PI / 180, t = this.te, [, s] = chiave(t), S = Math.sin(a), C = Math.cos(a); this.tronco(F, bac, a); const orlo = H + 0.1, w = liscio(0, 0.4, t), passa = liscio(1.45, 1.9, t), fine = liscio(2.15, 2.7, t)

@@ -83,7 +83,7 @@ export class Peso {
     if (!D && !sul && v > 0.5 && !f.aria && this.torrente(f.x, f.z)) { f.bagnato = true; f.frena(f.v - Math.sign(f.v) * Math.min(v, (G ? 0.8 : 3.4) * dt)); this.schizzi(f, Math.random() < 0.6 ? 3 : 1, 0.7) }
     giu ??= sul || f.aria ? 0 : affonda(q.T.di, this.fresca(f.x, f.z), v); f.sotto = (f.sotto ?? 0) + (giu - (f.sotto ?? 0)) * (1 - Math.exp(-dt * 5)); return false
   }
-  canale(q, f, N, D) { const u = q.ultimoBuco; if (D < GHIACCIO.fino + 1 && (!u || Math.hypot(f.x - u[0], f.z - u[1]) > N.buco * 0.95) && !this.lago.buco(f.x, f.z)) { q.ultimoBuco = [f.x, f.z]; this.buco(f.x, f.z, N.buco); this.schizzi(f, 16, 1) } }
+  canale(q, f, N, D) { const u = q.ultimoBuco; if (D < 9.8 && (!u || Math.hypot(f.x - u[0], f.z - u[1]) > N.buco * 0.95) && !this.lago.buco(f.x, f.z)) { q.ultimoBuco = [f.x, f.z]; this.buco(f.x, f.z, N.buco); this.schizzi(f, 16, 1) } }
   /** Il ghiaccio, o la planata, non tiene più: da qui il mezzo galleggia un momento e poi si riempie. */
   cede(q, N, G, D, v) {
     const f = q.f; q.rotto = true; q.scosso = true; q.ultimoBuco = null; this.canale(q, f, N, D); this.schizzi(f, G ? 60 : 30, G ? 1.8 : 1.1)
@@ -98,7 +98,7 @@ export class Peso {
     const k = Math.exp(-dt * (G ? 2.2 : 1.6)), x = f.x + f.vx * dt, z = f.z + f.vz * dt; f.vx *= k; f.vz *= k; f.om = (f.om ?? 0) * k; f.rotta += f.om * dt; if (this.lago.aperta(x, z, G ? GATTO.massa : SLITTA.massa)) { f.x = x; f.z = z } else { f.vx *= 0.5; f.vz *= 0.5 } if (w.t < 3) this.canale(q, f, N, D)
     const molle = Math.sin(w.t * 1.9) * 0.05 * (1 - w.a), meta = fondo > N.pesca ? N.pesca + (fondo - N.pesca) * w.a * w.a : fondo, posa = limita((meta - fondo + 0.5) / 0.5, 0, 1), inc = Math.min(1, w.a * 1.7) * (1 - 0.65 * posa)
     w.pesca += (meta + molle - w.pesca) * (1 - Math.exp(-dt * 1.8)); w.becco += (w.punta * inc - w.becco) * (1 - Math.exp(-dt * 1.6)); w.rollio += (w.fianco * inc + molle * 0.6 - w.rollio) * (1 - Math.exp(-dt * 1.6))
-    f.y = livello + 0.02; f.vy = 0; f.aria = false; f.sotto = w.pesca; f.becco = w.becco; f.rollio = w.rollio; f.pende[0] = f.pende[1] = 0; if (Math.random() < dt * 14 * (1 - w.a)) this.schizzi(f, 2, 0.4)
+    f.y = livello + 0.02 - w.pesca; f.vy = 0; f.aria = false; f.sotto = 0; /* scende il mezzo intero, sedile compreso: `f.sotto` lo riscrive chi scava i solchi */ f.becco = w.becco; f.rollio = w.rollio; f.pende[0] = f.pende[1] = 0; if (Math.random() < dt * 14 * (1 - w.a)) this.schizzi(f, 2, 0.4)
     if (era < 0.3 && w.a >= 0.3) { if (q === this.G.q) { this.G.motore?.spegni(); this.G.motore = null } q.motore = false; this.G.danni?.spegni?.(q); vivo.manda('acqua', { che: 'motore', chi: q.T.di, x: f.x, z: f.z, forza: 0.5 }) }
     if (w.a >= 1 && w.pesca > fondo - 0.08) { q.perso = true; q.vita = 0; q.scosso = false; q.emerge = fondo < N.alto - 0.1; if (!q.emerge) q.visto.g.visible = false; vivo.manda('acqua', { che: 'fondo', chi: q.T.di, x: f.x, z: f.z, forza: 0.4 }) }
     return w.pesca > N.gola || w.a >= 1
@@ -112,7 +112,7 @@ export class Peso {
     }
   }
   torrente(x, z) { const P = this.M.paesaggio, g = P?.greti?.(); if (!g) return false; const i = Math.floor(z / 80), j = Math.floor(x / 80); for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) for (const [u, v, w] of g.get((i + a) * 4096 + j + b) ?? []) if (Math.hypot(u - x, v - z) < w * 0.9) return true; return false }
-  schizzi(f, n, forza) { const sp = this.M.spruzzi; if (!sp) return; for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, r = caso(0.4, 1.4); sp.lancia(f.x + Math.cos(a) * r, f.y + 0.1, f.z + Math.sin(a) * r, Math.cos(a) * caso(1, 3) * forza + f.vx * 0.3, caso(1.6, 5) * forza, Math.sin(a) * caso(1, 3) * forza + f.vz * 0.3, i % 3 ? 0.05 : caso(0.3, 0.7), i % 3 ? 0 : 1, f.y - 0.2) } }
+  schizzi(f, n, forza) { const lago = this.lago.dentro(f.x, f.z) > 0; this.lago.gocce.corona(f.x, lago ? this.M.paesaggio.livello : f.y + 0.03, f.z, f.vx || 0, f.vz || 0, n, forza, f.om === undefined ? 0.35 : 1.1, lago) } // gocce vere: src/schizzi-lago.js
 
   /** Il ghiaccio si apre: acqua nera, e le lastre che galleggiano storte. */
   buco(x, z, r) {

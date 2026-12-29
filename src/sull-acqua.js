@@ -10,6 +10,7 @@ import { spigoloDa, chinato, raccoltoDa } from './fisica.js'
 import { attrito, frenando, leggiFreno } from './frenata.js'
 import { Gelo } from './gelo.js'
 import { perLivello } from './qualita.js'
+import { Gocce, Scia } from './schizzi-lago.js'
 import { vivo } from './vivo.js'
 
 const g = 9.81, RAD = Math.PI / 180, SU = new THREE.Vector3(0, 1, 0), liscio = (a, b, v) => { const t = limita((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) }, giro = (a) => Math.atan2(Math.sin(a), Math.cos(a)), caso = (a, b) => a + Math.random() * (b - a)
@@ -34,25 +35,6 @@ export function plana(s, C, dt, assetto = 1, freno = 0) {
     s.v = Math.max(0, s.v - a * h)
   }
   return L / W
-}
-
-/** La scia: un nastro di schiuma steso sull'acqua, che si allarga e svanisce. */
-class Scia {
-  constructor(scena, y, n = 70) {
-    this.n = n; this.y = y; this.punti = []; const g = this.g = new THREE.BufferGeometry(), I = []; this.P = new Float32Array(n * 9); this.C = new Float32Array(n * 12).fill(1); for (let i = 0; i < n - 1; i++) for (const k of [0, 1]) { const a = i * 3 + k; I.push(a, a + 3, a + 1, a + 1, a + 3, a + 4) }
-    g.setAttribute('position', new THREE.BufferAttribute(this.P, 3).setUsage(THREE.DynamicDrawUsage)); g.setAttribute('color', new THREE.BufferAttribute(this.C, 4).setUsage(THREE.DynamicDrawUsage)); g.setIndex(I)
-    this.o = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: 0xe6f1f5, vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide })); this.o.frustumCulled = false; this.o.renderOrder = 2; this.o.visible = false; this.o.userData.senzaPiede = true; scena.add(this.o)
-  }
-  passo(dt, x, z, larga, forza) {
-    const L = this.punti; for (const p of L) { p.t += dt; p.l += dt * 0.55 * Math.exp(-p.t * 0.5) } while (L.length && L[L.length - 1].t > 5) L.pop()
-    if (forza > 0 && (!L.length || Math.hypot(L[0].x - x, L[0].z - z) > 0.45)) { L.unshift({ x, z, l: larga, k: forza, t: 0 }); if (L.length > this.n) L.pop() } else if (!forza && L.length && L[0].k) L.unshift({ ...L[0], k: 0 })
-    if (!(this.o.visible = L.length > 1)) return
-    for (let i = 0; i < this.n; i++) {
-      const p = L[Math.min(i, L.length - 1)], a = L[Math.max(0, Math.min(i, L.length - 1) - 1)], b = L[Math.min(L.length - 1, i + 1)], dx = b.x - a.x, dz = b.z - a.z, m = Math.hypot(dx, dz) || 1, nx = -dz / m, nz = dx / m, k = i < L.length ? p.k * Math.max(0, 1 - p.t / 5) ** 1.6 : 0
-      for (const q of [0, 1, 2]) { const u = (q - 1) * p.l; this.P.set([p.x + nx * u, this.y + 0.016, p.z + nz * u], (i * 3 + q) * 3); this.C[(i * 3 + q) * 4 + 3] = q === 1 ? k * 0.3 : k * 0.7 * (0.7 + 0.3 * Math.sin(i * 2.1 + q * 3)) }
-    }
-    this.g.attributes.position.needsUpdate = this.g.attributes.color.needsUpdate = true
-  }
 }
 
 export class Lago {
@@ -114,13 +96,16 @@ export class Lago {
   }
   lascia(d) { this.su = false; d.plana = null; this.s.z = 0; if (d.v > 2) vivo.manda('acqua', { che: 'riva', x: d.x, z: d.z, forza: limita(d.v / 20, 0, 1) }) }
 
+  /** Una riga di schiuma dietro a chi passa. */
+  solco(dt, x, z, larga, forza) { if (!MIE.scia) return; this.nastro ??= new Scia(this.M.scena, this.livello); this.nastro.fresco = true; this.nastro.passo(dt, x, z, larga, forza) }
   /** Le ali d'acqua ai lati, più larghe quanto più si va forte, e la schiuma dietro. */
   scia(d, dt, C) {
-    const sp = this.M.spruzzi, v = d.v, z = this.s.z, a = d.corsa ?? d.rotta, s = Math.sin(a), c = Math.cos(a), y = this.livello
-    if (MIE.scia) { this.nastro ??= new Scia(this.M.scena, y); this.nastro.fresco = true; this.nastro.passo(dt, d.x - s * 0.5, d.z + c * 0.5, 0.16 + C.larga * 0.5 + z * 0.8, limita(v / 9, 0.25, 1)) }
-    if (!sp) return; const quanti = (30 + 14 * v) * (0.6 + 2 * z) * MIE.spruzzi * dt, piega = limita(d.spigolo / 45, -1, 1)
-    for (let i = quanti + Math.random(); i >= 1; i--) { const l = Math.random() < 0.5 + 0.35 * piega ? 1 : -1, nube = Math.random() < 0.3, f = v * caso(0.12, 0.3) + 0.6; sp.lancia(d.x + c * l * C.larga * 0.6 - s * caso(-0.5, 0.7), y + 0.03, d.z + s * l * C.larga * 0.6 + c * caso(-0.5, 0.7), s * v * caso(0.25, 0.6) + c * l * f, caso(0.5, 1.1) + v * caso(0.05, 0.17), -c * v * caso(0.25, 0.6) + s * l * f, nube ? caso(0.12, 0.34) : caso(0.012, 0.045), nube ? 1 : 0, y - 0.05) }
+    const sp = this.gocce, v = d.v, z = this.s.z, a = d.corsa ?? d.rotta, s = Math.sin(a), c = Math.cos(a), y = this.livello
+    { this.solco(dt, d.x - s * 0.5, d.z + c * 0.5, 0.2 + C.larga * 0.7 + z * 0.9, limita(v / 7, 0.45, 1)) }
+     const quanti = (40 + 16 * v) * (0.6 + 2 * z) * MIE.spruzzi * dt, piega = limita(d.spigolo / 45, -1, 1)
+    for (let i = quanti + Math.random(); i >= 1; i--) { const l = Math.random() < 0.5 + 0.35 * piega ? 1 : -1, lembo = Math.random() < 0.34, f = v * caso(0.12, 0.3) + 0.6; sp[lembo ? 'lembo' : 'goccia'](d.x + c * l * C.larga * 0.6 - s * caso(-0.5, 0.7), y + 0.03, d.z + s * l * C.larga * 0.6 + c * caso(-0.5, 0.7), s * v * caso(0.25, 0.6) + c * l * f, caso(0.5, 1.1) + v * caso(0.05, 0.17), -c * v * caso(0.25, 0.6) + s * l * f, lembo ? caso(0.1, 0.2) + v * 0.007 : caso(0.005, 0.017), y - 0.04) }
   }
+  get gocce() { return this.acqua ??= new Gocce(this.M.scena) }
   schizza(q, n, forza) { this.peso.schizzi({ x: q.x, y: this.livello, z: q.z, vx: q.vx ?? 0, vz: q.vz ?? 0 }, Math.round(n * MIE.spruzzi), forza) }
 
   // ───────── In acqua
@@ -128,7 +113,7 @@ export class Lago {
   tuffa(d, { v = 0, da = 'piedi', giu = 0 } = {}) {
     const P = this.M.pedone, D = this.dentro(d.x, d.z); if (!P) return false
     const a = d.corsa ?? d.rotta, conSci = !d.piedi && !P.dentro, rotta = a, I = this.peso.G.S?.R?.extra?.inGiro; this.su = false; d.plana = null; this.s.z = 0; d.caduta = null; d.trick = null; d.aria = 0; d.corsa = undefined
-    if (D < 11.5 && !this.buco(d.x, d.z) && da !== 'mezzo') { this.peso.buco(d.x, d.z, 1.1); if (da === 'piedi') this.peso.G.A?.avviso?.('Il ghiaccio ha ceduto!', 'occhio', 1700) }
+    if (D < 9.8 && !this.buco(d.x, d.z) && da !== 'mezzo') { this.peso.buco(d.x, d.z, 1.1); if (da === 'piedi') this.peso.G.A?.avviso?.('Il ghiaccio ha ceduto!', 'occhio', 1700) }
     if (conSci) { if (I) { I.fase = I.mano = null; I.G.stacco = null } this.attrezzi(d, I) } else if (I?.mano) I.posa?.(1)
     const yaw = P.attivo ? P.yaw : rotta; if (!P.attivo) { P.ultimo = null; P.scendi(rotta) } P.yaw = yaw; P.scena ??= I?.scena; if (this.peso.G.giro) this.peso.G.giro.riposo = 2
     P.tuffa(this, { vx: Math.sin(a) * v, vz: -Math.cos(a) * v, giu: Math.max(giu, 0.8 + v * 0.18) }); this.gelo.bagna(0.7)
@@ -145,7 +130,7 @@ export class Lago {
     if (!I) return null; const { disteso } = I.P, tipo = d.attrezzo === 'tavola' ? 'tavola' : 'sci', id = I.addosso?.id ?? I.miei(tipo), lato = d.guardia === 'goofy' ? -1 : 1, [x, z] = this.posto(d.x, d.z), rotta = I.lungo(x, z, d.rotta), roba = I.addosso?.roba, mio = !I.addosso
     if (roba) roba.dove = 'fuori'; else if (I.roba.v) I.roba.v.mio = 'fuori'
     const q = I.lasciati.lascia({ x, z, rotta, tipo, id, lato, mio, furto: !mio, segnato: true, roba, g: disteso(id, x, z, rotta, this.M) }), y = this.livello
-    this.approda(); const o = disteso(id, d.x, d.z, d.rotta, { normale: () => SU.clone(), altezza: () => y - 0.03 }), G = new THREE.Group(); G.position.set(d.x, 0, d.z); o.position.set(-d.x, 0, -d.z); G.add(o); this.M.scena.add(G); for (const p of q.paio.tutti) p.o.visible = false
+    this.approda(); const o = disteso(id, d.x, d.z, d.rotta, { normale: () => SU.clone(), altezza: () => y - 0.03 }), G = new THREE.Group(); G.position.set(d.x, 0, d.z); o.position.set(-d.x, 0, -d.z); G.add(o); { const s = Math.sin(d.rotta), c = Math.cos(d.rotta); for (const [i, b] of o.children.slice(tipo === 'sci' ? 2 : 1).entries()) { const l = i ? -0.42 : 0.4, a = i ? -0.35 : 0.22; b.quaternion.setFromUnitVectors(SU, new THREE.Vector3(s * Math.cos(a) + c * Math.sin(a), 0.02, -c * Math.cos(a) + s * Math.sin(a)).normalize()); b.position.set(d.x + c * l, y + 0.005, d.z + s * l) } } /* i bastoni galleggiano di piatto, non stanno piantati */ this.M.scena.add(G); for (const p of q.paio.tutti) p.o.visible = false
     this.galleggia = { G, q, I, t: 0, da: [d.x, d.z], a: [x, z], dura: limita(Math.hypot(x - d.x, z - d.z) / 1.3, 4, 30) }; return q
   }
   approda() { const F = this.galleggia; if (!F) return; F.G.removeFromParent(); for (const p of F.q.paio?.tutti ?? []) p.o.visible = true; this.galleggia = null }
@@ -153,7 +138,7 @@ export class Lago {
   // ───────── Ogni fotogramma, da Peso.sciatore
   mondo(d, dt, S, A) {
     const F = this.galleggia; if (F) { F.t += dt; const u = limita(F.t / F.dura, 0, 1), k = u * u * (3 - 2 * u), x = F.da[0] + (F.a[0] - F.da[0]) * k, z = F.da[1] + (F.a[1] - F.da[1]) * k; F.G.position.set(x, 0.025 * Math.sin(F.t * 1.7), z); F.G.rotation.y = 0.5 * Math.sin(F.t * 0.35); if (u >= 1 || this.dentro(x, z) <= 0.5 || Math.hypot(d.x - F.a[0], d.z - F.a[1]) < 6 || !F.I.esiste(F.q)) this.approda() }
-    if (this.nastro) { if (!this.nastro.fresco) this.nastro.passo(dt, 0, 0, 0, 0); this.nastro.fresco = false }
+    this.acqua?.passo(dt); if (this.nastro) { if (!this.nastro.fresco) this.nastro.passo(dt, 0, 0, 0, 0); this.nastro.fresco = false }
     if (this.su && (d.piedi || d.mezzo || this.dentro(d.x, d.z) <= 0)) { this.su = false; d.plana = null; this.s.z = 0 } // portati altrove dalla cartina
     this.gelo.passo(dt, d, S)
   }

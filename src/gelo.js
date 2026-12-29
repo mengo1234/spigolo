@@ -38,8 +38,8 @@ export class Gelo {
   /** Sulla stoffa: la brina è la stessa neve di neve-addosso.js, il bagnato scurisce le tinte della tuta e gocciola. */
   addosso(sc, d, dt) {
     const tu = sc.tu, N = tu.neve, b = this.brina; if (N && b > 0.02) { for (let i = 0; i < 4; i++) { N.busto[i] = Math.max(N.busto[i], 0.62 * b); N.cosce[i] = Math.max(N.cosce[i], 0.7 * b) } N.gambe = Math.max(N.gambe, 0.8 * b); N.alta = Math.max(N.alta, 0.95 * Math.min(1, b * 3)); N.testa = Math.max(N.testa, 0.45 * b); N.mani = Math.max(N.mani, 0.65 * b) } if (N) N.bagnato = Math.max(N.bagnato, this.bagno)
-    this.colora(this.bagno, sc); const sp = this.L.M.spruzzi; this.gocce += dt * 26 * liscio(0.12, 0.8, this.bagno) * (this.L.nuoto ? 0 : 1)
-    if (!sp) return; for (; this.gocce > 1; this.gocce--) { const q = V.set(caso(-0.24, 0.24), caso(0.35, 1.3), caso(-0.16, 0.16)); tu.gruppo.localToWorld(q); sp.lancia(q.x, q.y, q.z, 0, -0.4, 0, caso(0.007, 0.014), 0, (d.y ?? q.y - 1) - 0.02) }
+    this.colora(this.bagno, sc); const sp = this.L.gocce; this.gocce += dt * 26 * liscio(0.12, 0.8, this.bagno) * (this.L.nuoto ? 0 : 1)
+    for (; this.gocce > 1; this.gocce--) { const q = V.set(caso(-0.24, 0.24), caso(0.35, 1.3), caso(-0.16, 0.16)); tu.gruppo.localToWorld(q); sp.goccia(q.x, q.y, q.z, 0, -0.4, 0, caso(0.004, 0.008), (d.y ?? q.y - 1) - 0.02) }
   }
   /** Le quattro tinte della tuta, più scure quanto più sono zuppe; se l'armadio le cambia si riparte da quelle nuove. */
   colora(k, sc = this.sc) {

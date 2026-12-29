@@ -47,7 +47,7 @@ export const ACQUA = {
         .replace('#include <lights_fragment_maps>', '#include <lights_fragment_maps>' + RIFLESSO)
         .replace('#include <color_fragment>', `#include <color_fragment>
           vec4 r1=texture2D(uRumore,vM.xz/61.), r2=texture2D(uRumore,vM.xz/15.);
-          float ghiaccio=smoothstep(9.5,5.5,vR+(r1.r-.5)*16.+(r2.g-.5)*4.), orlo=smoothstep(3.4,1.6,vR+(r2.r-.5)*5.);
+          float ghiaccio=smoothstep(10.4,7.4,vR+(r1.r-.5)*5.+(r2.g-.5)*2.5) /* il ghiaccio si vede dove regge davvero (sull-acqua.js) */, orlo=smoothstep(3.4,1.6,vR+(r2.r-.5)*5.);
           diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.27,.40,.49)*(.85+.3*r2.b),ghiaccio);
           // sul ghiaccio: neve portata dal vento a lingue, e le crepe chiare che corrono da una sponda all'altra
           vec2 ce=(texture2D(uRumore,vM.xz/83.+.4).rg-.5)*.5+(r2.ba-.5)*.10; float c1=abs(fract(dot(vM.xz,vec2(.031,.017))+ce.x)-.5), c2=abs(fract(dot(vM.xz,vec2(-.013,.037))+ce.y)-.5);
