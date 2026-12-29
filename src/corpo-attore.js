@@ -87,8 +87,8 @@ export class CorpoAttore {
   }
   /** Il collo del maglione scende davanti, quello delle giacche un poco: si abbassa la stoffa di tutte le misure, vicina e lontana. */
   scolla(N, maglione) {
-    const lana = (g) => { const c = g.attributes.chi, L = []; for (let i = 0; i < c.count; i++) if (c.getX(i) >= S.sopra && c.getX(i) < S.sotto) L.push(i); return L }, g0 = this.maglie[0].geometry, p0 = g0.attributes.position, pt = []; for (const i of lana(g0)) pt.push(p0.getX(i), p0.getY(i), p0.getZ(i)); const giu = N.scolla(pt, maglione)
-    for (const g of new Set(this.maglie.map((m) => m.geometry))) { const p = g.attributes.position; for (const i of lana(g)) giu(p.array, i * 3); p.needsUpdate = true }
+    const lana = (g, fino = S.sotto) => { const c = g.attributes.chi, L = []; for (let i = 0; i < c.count; i++) if (c.getX(i) >= S.sopra && c.getX(i) < fino) L.push(i); return L }, g0 = this.maglie[0].geometry, p0 = g0.attributes.position, pt = []; for (const i of lana(g0)) pt.push(p0.getX(i), p0.getY(i), p0.getZ(i)); const giu = N.scolla(pt, maglione)
+    for (const g of new Set(this.maglie.map((m) => m.geometry))) { const p = g.attributes.position; for (const i of lana(g, S.gambe)) giu(p.array, i * 3) /* anche la maglia di sotto: se resta su, buca le spalle della giacca */; p.needsUpdate = true }
   }
   /** Copia le ossa già calcolate dallo sciatore, poi apre e chiude le dita. */
   passo(dt, C, lontano = 0) {
