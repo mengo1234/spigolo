@@ -46,7 +46,7 @@ esito.luoghi = await p.evaluate(async () => {
   // il pilota: segue la pista a curve larghe con le stesse levette di chi gioca. fermo: resta dov'è e guarda a valle
   const tasto = (code, giu) => window.dispatchEvent(new KeyboardEvent(giu ? 'keydown' : 'keyup', { code, key: code, bubbles: true })); let tieni = null
   const premi = k => { if (k === tieni) return; if (tieni) tasto(tieni, false); tieni = k; if (k) tasto(k, true) }
-  window.__pilota = null; window.__tr = []; window.__scaletta = []; let era = ''; setInterval(() => { const R = __A.voce.radio; if (!R) return; const q = R.stato(), o = `${q.dove ?? '-'} ${q.st ?? '-'} ${q.onda.join('+')}`; if (o !== era) { era = o; window.__scaletta.push([+(performance.now() / 1000).toFixed(1), o]) } }, 200)
+  window.__pilota = null; window.__tr = []; window.__scaletta = []; let era = ''; setInterval(() => { const R = __A.voce.radio; if (!R) return; const q = R.stato(), o = `${q.dove ?? '-'} ${q.st ?? '-'} ${q.onda.join('+')}`; if (o !== era) { era = o; window.__scaletta.push([+((performance.now() - (window.__inizio ?? 0)) / 1000).toFixed(1), o]) } }, 200)
   setInterval(() => { const d = S.d, Q = window.__pilota; if (!d) return; window.__tr.push(+d.v.toFixed(1)); if (!Q) return premi(null); d.immune = 2; if (!Q.v) { d.v = 0; return premi(null) }
     const L = Q.L; let k = Q.k, t = 1e9; for (let i = Math.max(0, k - 2); i < Math.min(L.length, k + 12); i++) { const r = Math.hypot(L[i][0] - d.x, L[i][1] - d.z); if (r < t) { t = r; k = i } } Q.k = k; let m = 0, j = k; while (j < L.length - 1 && m < 24) { m += Math.hypot(L[j + 1][0] - L[j][0], L[j + 1][1] - L[j][1]); j++ }
     if (j >= L.length - 1 && t < 30) { const q = Q.da; Q.k = q.i; S.giro.vai(q.x, q.z, Q.rotta); d.v = Q.v; return }
@@ -60,7 +60,7 @@ const calma = async () => { await p.evaluate(() => { const S = __s.S, X = S.R.ex
 const tappa = async (nome, secondi, prepara, durante) => {
   if (solo && !solo.includes(nome)) return; let nota = null
   try { await prepara?.(); await calma() } catch (e) { nota = 'preparazione: ' + String(e.message ?? e).slice(0, 300) }
-  await p.evaluate(() => { __tr = []; for (const v of Object.values(__costo)) v.length = 0; const z = window.__pezzi = [], m = window.__reg = new MediaRecorder(__presa.stream, { audioBitsPerSecond: 192000 }); m.ondataavailable = e => z.push(e.data); m.start() })
+  await p.evaluate(() => { __tr = []; window.__inizio = performance.now(); { const z = __scaletta.at(-1); __scaletta.length = 0; if (z) __scaletta.push([0, z[1]]) } for (const v of Object.values(__costo)) v.length = 0; const z = window.__pezzi = [], m = window.__reg = new MediaRecorder(__presa.stream, { audioBitsPerSecond: 192000 }); m.ondataavailable = e => z.push(e.data); m.start() })
   const da = Date.now(); try { await durante?.() } catch (e) { nota = (nota ? nota + ' | ' : '') + String(e.message ?? e).slice(0, 300) } await dorme(Math.max(0, secondi * 1000 - (Date.now() - da)))
   const r = await p.evaluate(async () => {
     const m = __reg; await new Promise(f => { m.onstop = f; m.stop() }); const B = new Blob(__pezzi), a = await B.arrayBuffer(), y = await new OfflineAudioContext(2, 1, 48000).decodeAudioData(a.slice(0)), L = y.getChannelData(0), R = y.numberOfChannels > 1 ? y.getChannelData(1) : L
