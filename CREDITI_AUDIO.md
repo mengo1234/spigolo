@@ -480,3 +480,9 @@ Battute della storia incise su macchine di GitHub con [Supertonic 3](https://hug
 - `public/voci/storia26-finaletutti-0.ogg` e `public/voci/storia26-finaletutti-0.m4a`
 - `public/voci/storia26-dopolastoria-0.ogg` e `public/voci/storia26-dopolastoria-0.m4a`
 - `public/voci/storia26-dopolastoria-1.ogg` e `public/voci/storia26-dopolastoria-1.m4a`
+
+## I luoghi (29 dicembre 2026)
+
+Fondi e segni dei luoghi: cresta, bosco, conca, paese, interno del rifugio, stazione degli impianti, uccelli, rami, neve che cade, campana, cane, bandiera, fune e porta. **Tutti originali**, calcolati da `strumenti/incidi-luoghi.py` (rumori filtrati, modi risonanti, frequenze modulate): nessuna registrazione altrui, nessun campione scaricato. Il brusio della gente nel rifugio e in paese è fatto con le battute dei tavoli già presenti nel gioco (sintesi Supertonic 3, licenza e fonte sopra), sovrapposte e in gran parte rovesciate; non contiene le voci della storia né persone reali.
+
+- `public/voci/luoghi26-cresta`, `-bosco`, `-conca`, `-paese`, `-stube`, `-stazione`, `-segni`, ognuno in `.ogg` e `.m4a`

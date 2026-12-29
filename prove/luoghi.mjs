@@ -1,57 +1,56 @@
-// I luoghi veri: la camera del gioco negli stessi punti e versi di foto sferiche, Street View e foto pubbliche.
-// Le foto vere non sono qui dentro (si guardano soltanto): qui c'è dove stare e dove guardare.
-// node prove/luoghi.mjs cartella [nomi o prefissi separati da virgola] [misura]   (server acceso; PORTA per cambiare porta, CIME=1 scrive i nomi delle cime)
-import puppeteer from 'puppeteer-core'
-import { mkdirSync } from 'node:fs'
+// node prove/luoghi.mjs [cartella dei wav]
+// I luoghi suonati dal codice vero in Node, su un mondo finto: ognuno deve avere la sua impronta, l'eco deve arrivare quando dice la distanza,
+// le voci devono restare sopra il fondo, e il lavoro per fotogramma deve essere poco.
+import assert from 'node:assert/strict'
+import { mkdirSync, writeFileSync, readFileSync } from 'node:fs'
+import * as A from './audio-finto.js'
+const qui = new URL('../', import.meta.url), voci = new URL('public/voci', qui).pathname.replace(/^\/(\w:)/, '$1'), uscita = process.argv[2]; A.allestisci(voci, 11); if (uscita) mkdirSync(uscita, { recursive: true })
+const { Suono } = await import('../src/suono.js'), { Luoghi } = await import('../src/luoghi.js'), { Eco } = await import('../src/eco.js'), { VENTO } = await import('../src/vento.js'), { vivo } = await import('../src/vivo.js'), SR = 48000
+const dB = (x) => +(10 * Math.log10(x + 1e-12)).toFixed(1), aspetta = () => new Promise((f) => setImmediate(f)), dischi = {}
+Luoghi.prototype.apri = async (n, k) => dischi[n] ??= A.decodifica(readFileSync(`${voci}/luoghi26-${n}.ogg`), 24000, k)
 
-// nome: [lat, lon, metri sopra la neve, direzione della bussola, sguardo su/giù, campo verticale]
-export const LUOGHI = {
-  // sfera invernale dall'alto sopra la stazione a monte della cabinovia (la sua bussola è avanti di 49°)
-  'monte-ovest': [46.84782, 11.30487, 45, 266, 0, 80], 'monte-nord': [46.84782, 11.30487, 45, 341, 0, 80], 'monte-est': [46.84782, 11.30487, 45, 61, 0, 80], 'monte-sud': [46.84782, 11.30487, 45, 171, 0, 80],
-  // sfera di novembre dall'alto sopra la cima Rinneralm (bussola girata di 180°)
-  'rinner-nordovest': [46.84006, 11.31403, 40, 290, 0, 80], 'rinner-nord': [46.84006, 11.31403, 40, 10, 0, 80], 'rinner-est': [46.84006, 11.31403, 40, 80, 0, 80], 'rinner-sud': [46.84006, 11.31403, 40, 150, 0, 80],
-  // le stesse sfere, da vicino: pareti e bordi del bosco
-  'tele-parete': [46.84006, 11.31403, 40, 325, -3, 24], 'tele-botzer': [46.84006, 11.31403, 40, 312, 2, 20], 'tele-tribulaun': [46.84006, 11.31403, 40, 352, 1, 24], 'tele-valle': [46.84782, 11.30487, 45, 350, -6, 26], 'tele-hochwart': [46.84006, 11.31403, 40, 172, 1, 28], 'tele-dosso': [46.84574, 11.29638, 10, 292, 4, 20], 'tele-est': [46.84006, 11.31403, 40, 40, 0, 40],
-  // sfere e Street View ad altezza d'uomo
-  'kalcher': [46.85001, 11.32216, 2, 0, 0, 80], 'wasserfaller': [46.84574, 11.29638, 2, 290, 0, 80], 'saxner-cima': [46.8414, 11.2843, 2, 300, 0, 80], 'laghetto': [46.84846, 11.3107, 2, 330, 0, 80],
-  'statale-sud': [46.83909, 11.30442, 2.4, 190, 0, 80], 'statale-ovest': [46.83909, 11.30442, 2.4, 250, 0, 80], 'passo': [46.83985, 11.32191, 2.4, 340, 0, 80], 'paese-ovest': [46.86531, 11.31158, 2.4, 250, 5, 80], 'paese-nord': [46.86531, 11.31158, 2.4, 335, 10, 80],
-}
-const [, , cartella = 'prove/uscite', scelti = '', misura] = process.argv, PORTA = process.env.PORTA ?? 5410
-mkdirSync(cartella, { recursive: true })
-const CE = 675714, CN = 5191346 // il centro della zona (strumenti/aperto.py), UTM 32
-function utm32(lat, lon) {
-  const a = 6378137, f = 1 / 298.257223563, e2 = f * (2 - f), ep = e2 / (1 - e2), k = 0.9996, p = lat * Math.PI / 180, l = (lon - 9) * Math.PI / 180
-  const N = a / Math.sqrt(1 - e2 * Math.sin(p) ** 2), T = Math.tan(p) ** 2, C = ep * Math.cos(p) ** 2, A = l * Math.cos(p)
-  const M = a * ((1 - e2 / 4 - 3 * e2 ** 2 / 64 - 5 * e2 ** 3 / 256) * p - (3 * e2 / 8 + 3 * e2 ** 2 / 32 + 45 * e2 ** 3 / 1024) * Math.sin(2 * p) + (15 * e2 ** 2 / 256 + 45 * e2 ** 3 / 1024) * Math.sin(4 * p) - (35 * e2 ** 3 / 3072) * Math.sin(6 * p))
-  return [k * N * (A + (1 - T + C) * A ** 3 / 6 + (5 - 18 * T + T * T + 72 * C - 58 * ep) * A ** 5 / 120) + 500000, k * (M + N * Math.tan(p) * (A * A / 2 + (5 - T + 9 * C + 4 * C * C) * A ** 4 / 24 + (61 - 58 * T + T * T + 600 * C - 330 * ep) * A ** 6 / 720))]
-}
-// le cime principali (OpenStreetMap): [nome, est, sud, quota]
-const CIME = [['Botzer', -8397, -8509, 3251], ['Hohe Kreuzspitze', -6909, -77, 2743], ['Weißen', -7268, -2339, 2822], ['Zirmaid', -7465, -1781, 2793], ['Rinner Spitz', -8024, -3902, 2822], ['Moarer', -6204, -6785, 2808], ['Hochgewänd', -7699, -8807, 3189], ['Wilder Freiger', -9130, -12870, 3418], ['Hochwart', 1220, 6727, 2748], ['Alplerspitz', -39, 10069, 2750], ['Tribulaun', 2147, -14839, 3097], ['Weißwand', -782, -14558, 3016], ['Lorenzen', -3475, -11647, 2926], ['Ö.Feuerstein', -5009, -13119, 3267], ['Schwarzseesp.', -8148, -6635, 2988], ['Timmels', -8168, -7280, 3037], ['Kolbensp.', -11764, 9213, 2868], ['Königshof', -9286, -9121, 3133]]
+/** Un mondo da un tipo di posto: chiome, forma del terreno, case. */
+const mondo = (q) => ({ coperto: () => q.fitto ?? 0, grezza: (x, z) => (q.forma ?? 0) * Math.hypot(x, z) + 1500, urto: () => 0, foreste: new Map(), casella: () => 0, case: q.case ?? [], impianti: q.impianti ?? [], paese: { occupato: (x, z) => q.paese ? Math.abs(x - 520) > 9 && Math.abs(x - 520) < 20 : false }, cielo: { ora: () => q.ora ?? 11 } })
+const POSTI = { cresta: { forma: -.45, brezza: .5 }, bosco: { fitto: .8, brezza: .3 }, conca: { forma: .4, brezza: .1 }, paese: { paese: true, brezza: .15 }, stazione: { forma: 0, brezza: .1, impianti: [{ valle: [6, 4], monte: [900, 900], ux: .7, uz: .7, L: 1200, tipo: 'seggiovia' }] }, stube: { brezza: .4, dentro: true } }
 
-const b = await puppeteer.launch({ executablePath: process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 240000, args: ['--enable-gpu', `--use-angle=${process.env.ANGOLO ?? 'd3d11'}`, '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] })
-const p = await b.newPage(); await p.setViewport({ width: 1200, height: 900 })
-p.on('pageerror', (e) => console.log('ERR', e.message)); p.on('console', (m) => /error/i.test(m.type()) && !/404/.test(m.text()) && console.log('·', m.text().slice(0, 900)))
-p.setDefaultNavigationTimeout(90000); await p.goto(`http://127.0.0.1:${PORTA}/`); await p.waitForFunction("document.body.dataset.vivo", { timeout: 120000 })
-const t0 = Date.now(); await p.evaluate(() => document.getElementById('giretto').click()); await p.waitForFunction("document.body.dataset.schermo === 'sci'", { timeout: 200000 })
-await new Promise((r) => setTimeout(r, 2500)); await p.addStyleTag({ content: 'body > *:not(canvas):not(:has(canvas)) { visibility: hidden !important } .schermo, .schermo * { visibility: hidden !important }' })
-const prefissi = scelti.split(',').filter(Boolean), esiti = []
-for (const [nome, [lat, lon, su, dir, tilt, fov]] of Object.entries(LUOGHI)) {
-  if (prefissi.length && !prefissi.some((q) => nome.startsWith(q))) continue
-  const [E, N] = utm32(lat, lon), x = E - CE, z = CN - N
-  const r = await p.evaluate(async ([x, z, su, dir, tilt, fov, CIME, misura]) => {
-    const S = window.__s.S, sc = window.__s.scena, M = sc.ap, rad = Math.PI / 180; S.fase = 'foto'; sc.passo = () => {}; sc.tu.gruppo.visible = false
-    const dentro = x > M.min[0] && x < M.max[0] && z > M.min[1] && z < M.max[1], y = (dentro ? M.altezza(x, z) : M.paesaggio.quotaLontana(x, z)) + su
-    M.prepara(x, z); await M.pronto; M.prepara(x, z); M.paesaggio.filari?.aggiorna(x, z, true); sc.c.position.set(x, y, z); sc.c.up.set(0, 1, 0); sc.c.fov = fov; sc.c.near = 0.4; sc.c.far = 60000; sc.c.updateProjectionMatrix()
-    const v = [Math.sin(dir * rad) * Math.cos(tilt * rad), Math.sin(tilt * rad), -Math.cos(dir * rad) * Math.cos(tilt * rad)]; sc.c.lookAt(x + v[0] * 100, y + v[1] * 100, z + v[2] * 100)
-    for (let k = 0; k < 4 || (M.boschi?.coda?.length && k < 600); k++) { M.aggiorna(sc.c, { x: x + v[0] * 9, y: y + v[1] * 9, z: z + v[2] * 9 }, 3); if (k < 4 || !M.boschi?.coda?.length) sc.r.render(M.scena, sc.c) }
-    for (let k = 0; k < 2; k++) sc.r.render(M.scena, sc.c) // boschi tutti piantati
-    const out = { quota: Math.round(y + M.M.h0), tri: sc.r.info.render.triangles, chiamate: sc.r.info.render.calls }
-    if (misura) { const gl = sc.r.getContext(), px = new Uint8Array(4), giri = []; for (let k = 0; k < 24; k++) { const t = performance.now(); sc.r.render(M.scena, sc.c); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); giri.push(performance.now() - t) } giri.sort((a, b) => a - b); out.ms = +giri[12].toFixed(1) }
-    document.getElementById('cimeProva')?.remove()
-    if (CIME) { const d = document.createElement('div'); d.id = 'cimeProva'; d.style.cssText = 'position:fixed;inset:0;z-index:99999;visibility:visible!important'; const P = sc.c.position.clone()
-      for (const [n, a, c, q] of CIME) { P.set(a, q - M.M.h0, c).project(sc.c); if (P.z > 1 || Math.abs(P.x) > 1) continue; d.innerHTML += `<span style="visibility:visible!important;position:absolute;left:${(P.x + 1) * 50}%;top:${(1 - P.y) * 50}%;color:#f00;font:11px sans-serif;border-left:1px solid red;height:1px">${n}</span>` } document.body.append(d) }
-    return out
-  }, [x, z, su, dir, tilt, fov, process.env.CIME ? CIME : null, misura])
-  await p.screenshot({ path: `${cartella}/${nome}.jpg`, quality: 90 }); esiti.push(`${nome} x ${Math.round(x)} z ${Math.round(z)} quota ${r.quota} · ${(r.tri / 1e6).toFixed(2)} M triangoli, ${r.chiamate} chiamate${r.ms ? `, ${r.ms} ms` : ''}`)
+async function suona(nome, q, secondi, { v = 0, spigolo = 0, poi = () => {} } = {}) {
+  const s = new Suono(); s.avvia(); await s.effetti?.pronti; const L = new Luoghi(s), via = L.ascolta(vivo), d = { x: q.paese ? 520 : 0, z: q.paese ? -1400 : 0, v, spigolo, giro: spigolo / 80, aria: 0, caduta: null, corsa: 0 }, S = { d, giro: {}, R: { mondo: mondo(q) } }, n = Math.floor(secondi * SR / 128) * 128, a = new Float32Array(n), b = new Float32Array(n), g = new Float32Array(n), h = new Float32Array(n), us = []
+  VENTO.brezza = q.brezza ?? 0; VENTO.qui = 0; let f = 0; for (let i = 0; i < 6; i++) { L.passo(S, null, 1 / 60); await aspetta() } if (q.dentro) vivo.manda('rifugio', { dentro: true })
+  for (let i = 0; i < n; i += 128) { if (i >= f) { f += SR / 60; poi(i / SR, { s, L, d, S }); const p = performance.now(); L.passo(S, null, 1 / 60); us.push(performance.now() - p); s.scia(d.v, d.spigolo, 0, d); if (i % 6400 === 0) await aspetta() } s.c.passo(a, b, i, [[s.sotto, g, h]]) }
+  via?.(); us.sort((x, y) => x - y); if (uscita) writeFileSync(`${uscita}/${nome}.wav`, A.wav([a, b], SR)); return { a, b, g, h, L, us, s }
 }
-console.log(esiti.join('\n')); await b.close()
+const BANDE = [60, 150, 350, 800, 1800, 4000, 11000]
+function impronta(y) { const k = 1 << 15, P = new Float64Array(BANDE.length - 1), re = new Float64Array(k), im = new Float64Array(k); for (let i = 0; i + k <= y.length; i += k) { for (let j = 0; j < k; j++) { re[j] = y[i + j] * (.5 - .5 * Math.cos(2 * Math.PI * j / k)); im[j] = 0 } A.fft(re, im); for (let j = 1; j < k / 2; j++) { const f = j * SR / k, b = BANDE.findIndex((x, n) => f >= x && f < BANDE[n + 1]); if (b >= 0 && b < P.length) P[b] += re[j] ** 2 + im[j] ** 2 } } const t = P.reduce((x, y) => x + y); return [...P].map((x) => dB(x / t)) }
+
+const E = {}; for (const [n, q] of Object.entries(POSTI)) {
+  const r = await suona(n, q, 30), da = 6 * SR, y = r.a.subarray(da), z = r.b.subarray(da), m = A.misura(y, SR); let l = 0, rr = 0, lr = 0; for (let i = 0; i < y.length; i++) { l += y[i] ** 2; rr += z[i] ** 2; lr += y[i] * z[i] }
+  const w = A.inviluppo(y, SR, 50).map((x) => 20 * Math.log10(x + 1e-9)).sort((x, y) => x - y); E[n] = { ...m, largo: +(1 - lr / Math.sqrt(l * rr)).toFixed(2), bande: impronta(y), piano: +w[w.length * .1 | 0].toFixed(0), forte: +w[w.length * .95 | 0].toFixed(0), stato: r.L.stato(), us: +(r.us.reduce((x, y) => x + y) / r.us.length * 1000).toFixed(1), us99: +(r.us[r.us.length * .99 | 0] * 1000).toFixed(0) }
+  console.log(n.padEnd(9), JSON.stringify(E[n]))
+}
+for (const n of ['cresta', 'bosco', 'conca', 'paese']) { const P = E[n].stato; assert.ok(['cresta', 'bosco', 'conca', 'paese'].every((k) => k === n || P[k] < P[n]), n + ' non riconosciuto'); }
+const nomi = Object.keys(E); let vicini = [99]; for (const a of nomi) for (const b of nomi) if (a < b) { const x = Math.hypot(...E[a].bande.map((v, i) => Math.max(-30, v) - Math.max(-30, E[b].bande[i]))) / Math.sqrt(6) + Math.abs(E[a].rms - E[b].rms) / 3 + 6 * Math.abs(E[a].largo - E[b].largo); if (x < vicini[0]) vicini = [x, a, b] }
+// timbro, livello e larghezza: il motore di una stazione viene da un punto, il vento da tutte le parti
+console.log('i due posti più simili:', vicini[1], vicini[2], vicini[0].toFixed(1), 'dB'); assert.ok(vicini[0] > 3)
+for (const n of nomi) { assert.equal(E[n].saturi, 0, n); assert.ok(E[n].picco < -3, n); assert.ok(E[n].rms > -62 && E[n].rms < -24, n + ' ' + E[n].rms) } assert.ok(E.cresta.largo > .3 && E.bosco.largo > .3)
+console.log('ok  Ogni posto ha la sua impronta')
+
+{ // l'eco: un colpo secco, e il ritorno al tempo giusto
+  for (const m of [6, 20]) { const c = new A.ContestoFinto(), g = c.createGain(), e = new Eco(c, g, c.destination), n = 128 * 375 * 2, l = new Float32Array(n), r = new Float32Array(n); e.posto({ vicini: [{ m, forza: .3, lato: 0, scuro: 5000 }] }, true); const b = c.createBuffer(1, 48, SR); b.getChannelData(0).fill(0).forEach((_, i, d) => { d[i] = i % 8 < 4 ? 1 : -1 }); const s = c.createBufferSource(); s.buffer = b; s.connect(g); s.start(1)
+    for (let i = 0; i < n; i += 128) c.passo(l, r, i); let k = 0; for (let i = SR; i < n; i++) if (Math.abs(l[i]) > Math.abs(l[k])) k = i; const ms = (k / SR - 1) * 1000; console.log(`parete a ${m} m: ritorno dopo ${ms.toFixed(1)} ms (giusto ${(2000 * m / 343).toFixed(1)})`); assert.ok(Math.abs(ms - 2000 * m / 343) < 4) }
+  const c = new A.ContestoFinto(), g = c.createGain(), e = new Eco(c, g, c.destination), n = 128 * 375 * 4, l = new Float32Array(n), r = new Float32Array(n); e.posto({ coda: .5, lunga: .8 }, true); const s = c.createOscillator(); s.frequency.value = 900; s.connect(g); s.start(0); s.stop(1); for (let i = 0; i < n; i += 128) { if (i === 128 * 375 * 2) e.posto({}); c.passo(l, r, i) }
+  const w = (a, b) => A.misura(l.subarray(a * SR, b * SR), SR).rms; assert.ok(w(.5, 1) > -40 && w(2.2, 2.4) < w(1, 1.1) - 25, 'la coda deve spegnersi'); c.t = 9; e.posto({}); c.t = 12; e.posto({}); assert.equal(e.acceso, false); console.log('ok  L’eco dipende dalla distanza, si spegne e si stacca')
+}
+
+{ // la voce sopra il fondo a 19 m/s in curva: quanto si abbassa il mondo dove stanno le consonanti
+  const fascia = (y) => { const k = 1 << 14; let e = 0; for (let i = 0; i + k <= y.length; i += k) { const re = Float64Array.from(y.subarray(i, i + k)), im = new Float64Array(k); A.fft(re, im); for (let j = Math.ceil(1000 * k / SR); j < 4000 * k / SR; j++) e += re[j] ** 2 + im[j] ** 2 } return dB(e / y.length) }
+  const r = await suona('parla', POSTI.bosco, 16, { v: 19, spigolo: 40, poi: (t, { s }) => { if (t > 8 && !s.parla) s.sottoVoce(true) } }), prima = fascia(r.g.subarray(3 * SR, 8 * SR)), dopo = fascia(r.g.subarray(9 * SR, 16 * SR)); console.log('fondo fra 1 e 4 kHz quando qualcuno parla:', (dopo - prima).toFixed(1), 'dB'); assert.ok(dopo - prima < -8)
+}
+{ // il volo: il fondo si ritira e torna
+  const r = await suona('volo', POSTI.cresta, 14, { poi: (t, { d }) => { d.aria = t > 6 && t < 8 ? t - 6 : 0 } }), w = (a, b) => A.misura(r.g.subarray(a * SR, b * SR), SR).rms, giu = w(6.8, 8) - w(3, 6); console.log('fondo in volo:', giu.toFixed(1), 'dB, dopo:', (w(11, 14) - w(3, 6)).toFixed(1)); assert.ok(giu < -4 && w(11, 14) > w(6.8, 8) + 3)
+}
+{ // il lavoro del gioco, senza quello del contesto finto (che fa in JavaScript ciò che il browser fa altrove): un minuto di bosco a 60 fotogrammi
+  const s = new Suono(); s.avvia(); await s.effetti?.pronti; const L = new Luoghi(s), M = mondo(POSTI.bosco), d = { x: 0, z: 0, v: 12, aria: 0, corsa: 0 }, S = { d, giro: {}, R: { mondo: M } }, us = []; const f = []; for (let i = 0; i < 40; i++) f.push(Math.random() * 160 - 80, 0, Math.random() * 160 - 80, 12, 0); M.foreste.set(0, f)
+  for (let i = 0; i < 7200; i++) { s.c.t += 1 / 60; d.z -= .2; if (d.z < -80) d.z = 80; const p = performance.now(); L.passo(S, null, 1 / 60); if (i > 3600) us.push(performance.now() - p); if (i % 60 === 0) { s.c.tutti.length = 0; s.c.vive.clear(); await aspetta() } }
+  us.sort((x, y) => x - y); const m = us.reduce((x, y) => x + y) / us.length * 1000; console.log(`costo di luoghi ed eco: ${m.toFixed(1)} µs medi, ${(us[us.length * .99 | 0] * 1000).toFixed(0)} al 99%`); assert.ok(m < 50, 'costo')
+}
+console.log('ok  Voci sopra il fondo, silenzio in volo, poco lavoro per fotogramma')
