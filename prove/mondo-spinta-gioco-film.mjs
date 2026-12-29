@@ -29,11 +29,34 @@ async function installa(secco) {
     c.updateMatrixWorld()
   }
   // Le punte calcolate da Sciatore sono nel riferimento del genitore dei bastoni.
+  // Limita la misura alla punta metallica, escludendo rondella e lacciolo.
+  const estremita = new WeakMap()
   globalThis.appoggiSpinta = (mondo,precedente) => tu.punti.punte.map((p,i) => {
     const q = tu.bastoni[i].parent.localToWorld(p.clone())
     const h = mondo.altezza(q.x,q.z)
     const da = precedente?.[i]?.xyz
-    return { xyz:q.toArray(), localeMm:p.y*1000, neveMm:(q.y-h)*1000,
+    const asta=tu.bastoni[i].children[0]
+    const pos=asta.geometry.attributes.position
+    if(!asta.visible || !pos?.count) throw Error('Asta assente '+i)
+    asta.updateWorldMatrix(true,false)
+    const w=q.clone()
+    let indici=estremita.get(pos)
+    if(!indici){
+      indici=[]
+      for(let j=0;j<pos.count;j++){
+        w.fromBufferAttribute(pos,j).applyMatrix4(asta.matrixWorld)
+        if(w.distanceToSquared(q)<.035**2) indici.push(j)
+      }
+      if(!indici.length) throw Error('Nessuna punta vicino al riferimento '+i)
+      estremita.set(pos,indici)
+    }
+    let puntaMm=Infinity
+    for(const j of indici){
+      w.fromBufferAttribute(pos,j).applyMatrix4(asta.matrixWorld)
+      puntaMm=Math.min(puntaMm,(w.y-mondo.altezza(w.x,w.z))*1000)
+    }
+    if(!Number.isFinite(puntaMm)) throw Error('Quota della punta non finita')
+    return { xyz:q.toArray(), puntaMm, vertici:indici.length, localeMm:p.y*1000, neveMm:(q.y-h)*1000,
       passoXZmm:da ? Math.hypot(q.x-da[0],q.z-da[2])*1000 : null }
   })
   const dt = 1/60
@@ -112,7 +135,7 @@ if (secco) {
         assert(f ? Number.isFinite(p.passoXZmm) : p.passoXZmm === null)
       }
       precedente = punte
-      if (passo.impulso) console.log(modo,f,punte.map(p=>[p.neveMm,p.passoXZmm]))
+      if (passo.impulso) console.log(modo,f,punte.map(p=>[p.neveMm,p.passoXZmm,p.puntaMm,p.vertici]))
       const q = c.quaternion.toArray()
       assert(Math.abs(tu.gruppo.worldToLocal(c.position.clone()).z-(doppia ? 2.12 : -.18))<1e-6)
       c.up.set(.6,.8,0)
@@ -138,9 +161,12 @@ async function riprendi() {
     const p = await browser.newPage()
     const errori = []
     p.on('pageerror', e => { errori.push(e.message); console.error(e.message) })
+    p.on('error', e => console.error(versione,'pagina',e.message))
+    p.on('console',m=>{if(/WebGL|CONTEXT_LOST|GL_INVALID/i.test(m.text()))console.log(versione,m.text().slice(0,350))})
     p.setDefaultTimeout(300000)
     await p.setViewport({ width: 1600, height: 900, deviceScaleFactor: 1 })
     await p.evaluateOnNewDocument(() => {
+      document.addEventListener('webglcontextlost',e=>console.error('WebGL perso',e.statusMessage),true)
       localStorage.setItem('spigolo', JSON.stringify({
         pratico: true, scelto: true, modo: 'joystick', attrezzo: 'sci', voce: false,
         qualita: 'ultra', opz: { upscaling: 'spento' }
@@ -175,6 +201,11 @@ async function riprendi() {
       c.near = .03
       c.updateProjectionMatrix()
       const gl = r.getContext()
+      const verificaGL = fase => {
+        const perso=gl.isContextLost(), codice=gl.getError()
+        if(perso || codice) throw Error('WebGL '+JSON.stringify({fase,perso,codice}))
+      }
+      verificaGL('preparazione')
       const camera = () => ({
         posizione:c.position.toArray(), up:c.up.toArray(), quaternione:c.quaternion.toArray(),
         proiezione:c.projectionMatrix.toArray()
@@ -194,11 +225,13 @@ async function riprendi() {
         if (!f) {
           ap.aggiorna(c,tu.gruppo.position,sc.t)
           sc.ritrae()
+          gl.finish()
+          verificaGL('prima inquadratura '+doppia)
         }
         const inizioRender = performance.now()
         sc.ritrae()
         gl.finish()
-        if (gl.isContextLost() || gl.getError()) throw Error('WebGL ' + f)
+        verificaGL('render '+doppia+' '+f)
         const misura = { f, punte, posaMs, renderSincronoMs:performance.now()-inizioRender }
         return { passo, misura, prima, dopo:camera(), foto:r.domElement.toDataURL('image/jpeg',.95).split(',')[1] }
       }
@@ -221,6 +254,7 @@ async function riprendi() {
       for (let f=0; f<=fine; f++) {
         const {passo,misura,prima,dopo,foto} = await p.evaluate((d,n)=>window.fotoSpinta(d,n),modo===scene[1],f)
         assert.equal(misura.punte.length,2)
+        assert(misura.punte.every(p=>Number.isFinite(p.puntaMm) && p.vertici>0))
         assert(misura.punte.every(p=>Number.isFinite(p.neveMm) && (!f || Number.isFinite(p.passoXZmm))))
         misure[modo].push(misura)
         assert.deepEqual(prima.up,[0,1,0])
