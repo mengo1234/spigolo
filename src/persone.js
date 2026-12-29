@@ -185,7 +185,7 @@ export class Persone {
   dopoSpegni(g) { g.inOrdine = false; for (let i = this.ordine.length - 1; i >= 0; i--) if (this.ordine[i].gruppo === g) this.ordine.splice(i, 1); for (let i = this.coda.length - 1; i >= 0; i--) if (this.coda[i].p.gruppo === g) this.coda.splice(i, 1) }
 
   // ───────── A ogni quadro
-  passo(dt, camera, eroe) {
+  passo(dt, camera, eroe) { dt = Math.max(0, dt) // un orologio che torna indietro portava il tempo sotto zero, e chi chiacchierava fermava il gioco (intenzioni.js divide per la durata del gesto)
     this.punti = camera.projectionMatrix.elements[5] * VISTA.alto / 2 // quanti punti dello schermo fa un metro, a un metro
     this.lanciNeve.passo(this, dt); this.riparo.passo(dt)
     this.t += dt; const raf = NATURA.vento * (1.5 + 1.1 * Math.sin(this.t * .31) + .8 * Math.sin(this.t * .83 + 2)); const soffio = ARIA_VIVA.campo?.soffio(camera.position.x, camera.position.z, 1.4); if (soffio) K.aria(this.t, soffio[0] + raf * .25, 0, soffio[2] - raf * .2); else K.aria(this.t, raf * .8, 0, -raf * .6); /* l'aria di quel posto (flusso.js), con un filo di brezza */ this.cose.guarda(camera.position, this.Q.casco); const b = battito(), Q = this.Q, coro = eCoro(b), hey = eHey(b), e = camera.matrixWorld.elements, cp = camera.position; this.tocca = false

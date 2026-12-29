@@ -4,6 +4,7 @@
 import puppeteer from 'puppeteer-core'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { OROLOGIO } from './orologio.js'
+Error.stackTraceLimit = 80 // altrimenti di un errore del gioco si vedono solo le righe della prova
 // Prima lo studio (il lago da solo, strisce da vicino). SOLO_STUDIO: niente gioco intero, il giro dura pochi minuti.
 import { spawnSync } from 'node:child_process'
 const SOLO_STUDIO = false
