@@ -21,3 +21,9 @@ Tasto «cambia» (G, o LB) mentre si guida: si passa dentro, su auto, gatto e mo
 ## Interni in Blender (iniziato, non montato)
 Fabio: specchietto, schermo centrale e dettagli degli interni sono grezzi. `strumenti/interni.py` (Blender 5.3) modella otto pezzi: specchio, sensori sul vetro, schermo, bocca, clima, cambio, aletta, cielo (circa 76 mila triangoli, da alleggerire: il cambio da solo ne ha 24 mila). Non ancora guardati in foto, non ancora caricati dal gioco.
 Da fare: `src/interni-veri.js` che legge `interni.json/bin` e li monta con `materiaFine` solo nella vista da dentro; dare ai pezzi vecchi di `strumenti/abitacoli.mjs` un numero di cosa proprio, così spariscono quando ci sono quelli veri; scrivere nella cottura i punti di aggancio per modello; schermo davanti al ciglio della plancia (ora ci affonda, bordo di sotto tagliato) con una grafica più fitta; vetro dello specchio nuovo in `specchietti.js`; montanti davanti lisci (ora a facce).
+
+## Interni in Blender (montati, visti nello studio sui Mac il 29 dicembre)
+`src/interni-veri.js` monta gli otto pezzi nelle otto auto, solo mentre si guarda da dentro; quelli semplici si spengono col bit 20 di «cose». Dove vanno lo scrive la cottura (`pose` in `abitacoli.json`). Circa 75 mila triangoli in una chiamata sola.
+Schermo: cartina, radio, velocità, clima, 960×547, ristampato ogni 0,6 s. Montanti: la luce viene da una forma continua, non dai triangoli. Alette contro il cielo. Fiocchi sul vetro: strati girati e caselle vuote, niente più griglia. Specchio del pickup: era buio perché `new Vector4()` parte con w = 1.
+Lo studio gira anche sui Mac: le viste stanno in `prove/abitacoli-studio.txt` (se il file c'è, il giro fa solo quelle, 50 foto in un minuto).
+Piccoli difetti rimasti: nella compatta la manica sinistra passa un po' oltre il finestrino; chiazze di sporco sulla plancia del gatto.

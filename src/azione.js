@@ -12,6 +12,7 @@ import { CorpiVeri } from './corpo-vero.js'
 import { FestaColpita } from './festa-colpita.js'
 import { Mozzati } from './mozzato.js'
 import { Carabinieri } from './carabinieri.js'
+import { segnala } from './bambini-salvi.js' // UNITO: prossimità
 import { Fucile } from './gesti.js'
 import { cadi } from './caduta.js'
 import { limita } from './corpo.js'
@@ -117,6 +118,7 @@ export class Azione {
     if (this.gestiAccesi && S.m?.braccia && this.armi.arma && !this.giochi.cubi.ho?.gesto) for (const c of this.fucile.leggi(S.m)) { if (c.che === 'mira') { if (c.giu !== this.miraCorpo || c.giu) vivo.manda('comando', c); this.miraCorpo = c.giu } else vivo.manda('comando', c) }
     d.vesti ??= (p) => { this.armi.vesti(p); this.granate.vesti(p); this.carabinieri.vesti?.(p) }
     if (d.regia && !d.regia.azione) { const prima = d.regia; d.regia = (p, m) => { prima(p, m); this.armi.regia(d, p, m); this.carabinieri.regia?.(d, p, m) }; d.regia.azione = true; d.regia.palco = prima.palco }
+    if (this.armi.arma) segnala({ x: S.d.x, z: S.d.z, r: 18, dura: 1, tipo: 'arma', daTe: true }) // UNITO: con un'arma in mano i bambini vengono messi al sicuro, diario claude-prossimita
     if (this.fatto) { this.mozzati.scalda(); this.armi.bloccate = this.carabinieri.occupato; this.armi.passo(S, dt, this.scena, this.carabinieri.lista); this.granate.passo(S, dt, this.scena, this, (!this.armi.arma || this.armi.uso === 'lancio' || this.armi.kk < 0.05) && !this.giochi.cubi.ho); if (this.armi.mirino && this.granate.k > 0.3) this.armi.mirino.visible = false }
     d.zoom = this.armi.zoom + (this.carabinieri.zoom ?? 0)
     // le tue ferite: gocce mentre scii, poi il fiato torna

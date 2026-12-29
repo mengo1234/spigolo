@@ -33,7 +33,7 @@ export function senzaNiente(I) { let q = 0; for (let i = 0; i < I.length; i += 3
 // Un corpo da vicino ha oltre centomila triangoli; a quindici metri è alto duecento punti dello schermo, e se ne disegnavano decine per punto. Qui dagli stessi vertici si ricavano elenchi di triangoli più corti,
 // ognuno con un errore garantito in millimetri, e a ogni quadro si usa il più corto che sbaglia meno di un quarto di punto dello schermo. A schermi più fitti o avvicinandosi torna da solo quello pieno.
 // La riduzione è di meshoptimizer (MIT, Arseny Kapoulkine), che sta dentro three.js. La fa il sarto, una volta sola per capo.
-export const FASCE_MM = [0.8, 1.6, 3], QUARTO = 0.25, VISTA = { alto: 1440, piene: false } // alto: i punti dello schermo in altezza (li scrive scena.js); piene: per le prove
+export const FASCE_MM = [0.8, 1.6, 3], OMBRA_MM = 5, QUARTO = 0.25, VISTA = { alto: 1440, piene: false } // alto: i punti dello schermo in altezza (li scrive scena.js); piene: per le prove
 let M = null
 export async function raffina() { if (!M) { const m = (await import('three/examples/jsm/libs/meshopt_simplifier.module.js')).MeshoptSimplifier; await m.ready; M = m } }
 export const raffinato = () => !!M
@@ -41,7 +41,9 @@ export const raffinato = () => !!M
 const brevi = new WeakMap()
 export function semplici(z, dati, stretto = 1) { // stretto: quota dell'errore concesso (le ciocche sono strisce sottili: con tutto l'errore si assottigliano)
   let q = brevi.get(z.i); if (q) return q; const { P, A } = dati(), scala = M.getScale(P, 3); let I = z.i instanceof Uint32Array ? z.i : Uint32Array.from(z.i); q = []
-  for (const mm of FASCE_MM) { const [r] = M.simplifyWithAttributes(z.i, P, 3, A, 5, [0.3, 0.3, 0.3, 0.5, 0.5], null, 0, mm * stretto / 1000 / scala, []); if (r.length < I.length) I = ordina(r, 0, r.length, z.n); q.push(I) }
+  for (const mm of FASCE_MM) { const [r] = M.simplifyWithAttributes(z.i, P, 3, A, 5, [0.3, 0.3, 0.3, 0.5, 0.5], z.fermi ?? null, 0, mm * stretto / 1000 / scala, []); if (r.length < I.length) I = ordina(r, 0, r.length, z.n); q.push(I) }
+  // l'ultimo elenco è solo per l'ombra: normali e stoffa non contano, conta la sagoma
+  { const e = OMBRA_MM * stretto / 1000 / scala, [r] = z.fermi ? M.simplifyWithAttributes(I, P, 3, A, 5, [0, 0, 0, 0, 0], z.fermi, 0, e, []) : M.simplify(I, P, 3, 0, e, []); q.push(r.length < I.length ? ordina(r, 0, r.length, z.n) : I) }
   brevi.set(z.i, q); return q
 }
 const FASCE = new WeakMap()
@@ -55,7 +57,7 @@ export function fascia(g, perMetro) {
   const f = FASCE.get(g); if (!f) return; let k = 0; if (!VISTA.piene) for (let i = 1; i < f.length; i++) if (f[i][2] / 1000 * perMetro < QUARTO * (g.drawRange.start >= f[i][0] ? 1 : 0.92)) k = i // per tornare al pieno aspetta un filo: sul confine non fa avanti e indietro
   if (g.drawRange.start !== f[k][0]) g.setDrawRange(f[k][0], f[k][1])
 }
-/** Nell'ombra basta sempre la fascia più corta: un punto della carta delle ombre vicine è largo più di due centimetri, l'errore è di tre millimetri e lo scarto contro le macchie (normalBias) è di due centimetri. */
+/** Nell'ombra basta sempre l'ultimo elenco, che si usa solo qui (come distanza dichiara Infinity: fascia() non lo sceglie mai). Un punto della carta delle ombre vicine è largo più di due centimetri, l'errore è di cinque millimetri e lo scarto contro le macchie (normalBias) è di due centimetri. */
 export function ombraCorta(o) {
   const g = o.geometry, f = FASCE.get(g); if (!f) return o; let da = 0, n = 0; const u = f[f.length - 1]
   o.onBeforeShadow = () => { ({ start: da, count: n } = g.drawRange); if (!VISTA.piene && !VISTA.senzaOmbra) g.setDrawRange(u[0], u[1]) }

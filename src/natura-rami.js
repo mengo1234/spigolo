@@ -53,9 +53,12 @@ export function neveSulRamo(F, neve, caso, P, u0, u1, w, h, seme, tappe, lati, g
 export function ramettoLegno(F, scorza, A, B, r, luce) {
   const x = B[0] - A[0], y = B[1] - A[1], z = B[2] - A[2]
   const l = Math.hypot(x, z), d = Math.hypot(l, y)
-  if (l < 1e-8) return
-  const c = x / l, s = z / l, t = y / d, u = l / d
-  const punta = F.v(...B, scorza, .48, .98, -c * t, u, -s * t, luce, .5)
+  if (d < 1e-8) return
+  // Sul verticale scegli un azimut stabile per la sezione del legno.
+  const c = l ? x / l : 1, s = l ? z / l : 0, t = y / d, u = l / d
+  // La normale comune in punta segue la direzione del cono.
+  // Quella del dorso era rivolta verso il retro della faccia inferiore.
+  const punta = F.v(...B, scorza, .48, .98, x / d, t, z / d, luce, .5)
   for (let j = 0; j < 3; j++) {
     const a = j * Math.PI * 2 / 3, h = Math.cos(a), i = Math.sin(a)
     const vx = -s * i - c * t * h, vy = u * h, vz = c * i - s * t * h
