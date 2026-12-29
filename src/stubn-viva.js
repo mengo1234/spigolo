@@ -17,9 +17,8 @@ import { pallaDi } from './gente-campo.js'
 export const STUBN = { mondo: null, spenta: false, viva: null }
 export const NOME = "Ratschingser Stub'n"
 const VICINO = 24, FINO = 32, CARICA = 60, LARGO = 1920, PASSO = 128 // metri: fin qui solo la stanza vera, da qui solo l'immagine; quando si scarica; punti
-/** Le tre facciate: verso fuori, le stanze dietro (quale, pavimento al centro del vetro) e i vetri [x, y, z, largo, alto], nelle misure della casa. */
+/** Le due facciate (sulla strada, a piano terra, c'è il negozio di sci: negozio-casa.js): verso fuori, le stanze dietro (quale, pavimento al centro del vetro) e i vetri [x, y, z, largo, alto], nelle misure della casa. */
 export const FACCIATE = [
-  { nome: 'strada', giro: Math.PI, stanze: [[1, -1.6, -5.7, -13.59], [0, 7.1, -5.7, -13.59]], vetri: [[-1.6, -4.575, -13.59, 2.9, 1.85], [7.1, -4.575, -13.59, 2.9, 1.85]] },
   { nome: 'casa', giro: 0, stanze: [[0, -4.3, 0.55, -3.36]], vetri: [[-7, 2.05, -3.36, 1.15, 1.15], [-1.55, 2.05, -3.36, 1.05, 1.15]] },
   { nome: 'bar', giro: 0, stanze: [[1, 4.75, 0.55, 1.44]], vetri: [[1.75, 1.96, 1.44, 1.25, 0.88], [3.8, 1.96, 1.44, 1.25, 0.88], [8.35, 1.96, 1.44, 0.95, 0.88]] },
 ]

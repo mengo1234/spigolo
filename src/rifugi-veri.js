@@ -17,6 +17,7 @@ import { capriataKalcher, portichettoKalcher, tendaKalcher } from './kalcher-fro
 import { zoccolatura, giunti } from './facciate.js'
 import { finestrePanorama, frontePanorama, segnaleGiovo } from './panorama-passo.js'
 import { padiglione } from './stubn-padiglione.js'
+import { aperturaNegozio, insegnaNegozio, negozioCasa } from './negozio-casa.js'
 import { Cantiere, caso, corpo, faccia, fila, balcone, parapetto, terrazza, tavolo, ombrellone, sciPiantati, rastrelliera, bandiera, lanterna, botte, legnaia, alberello, lavagna, lucine, inPiedi, tetto, tettoia, camino, coltre, cuscino, rami, menuMuro, festone, slitta, fungo, panca, steccato, boccale } from './edile.js'
 
 const PI = Math.PI
@@ -722,10 +723,12 @@ function* stubn(M) {
     faccia(C, M, { w: W + 0.14, y0: F - 1.6, cima: [[-H - 0.07, 0.42], [H + 0.07, 0.42]], fasce: [{ a: null, m: chiara, sp: 0.12 }], ap: arc.map((x) => ({ x, y: F, w: L, h: 5.45, tipo: 'buia', arco: 0.62, p: 2, spalla: chiara })) })
     C.scatola(5.2, 7, 0.4, chiara, 6.75, F + 2.75, 0.22); C.scatola(5.36, 0.12, 0.56, M.lastre, 6.75, 0.46, 0.24)
     for (const [k, x] of arc.entries()) C.entro(x, 0, -1.55, 0, () => {
-      faccia(C, M, { w: L, y0: F, cima: [[-L / 2, -0.2], [L / 2, -0.2]], fasce: [{ a: null, m: M.panna }], ap: [k === 1 ? { x: 0, y: F, w: 1.9, h: 2.2, tipo: 'porta', doppia: true, m: M.scuro, cornice: M.scuro } : { x: 0, y: F + 0.35, w: 2.9, h: 1.85, tipo: 'vetrata', n: 3, telaio: M.bianco, luce: true, sala: [k ? 1 : 0, 0, 1, true] /* le stesse sale che da vicino sono vere: stubn-viva.js */ }, { x: 0, y: F + 3.05, w: 2.5, h: 1.45, tipo: 'vetrata', n: 3, telaio: M.telaioLegno, luce: k !== 0 }] })
+      faccia(C, M, { w: L, y0: F, cima: [[-L / 2, -0.2], [L / 2, -0.2]], fasce: [{ a: null, m: M.panna }], ap: [aperturaNegozio(k, F), { x: 0, y: F + 3.05, w: 2.5, h: 1.45, tipo: 'vetrata', n: 3, telaio: M.telaioLegno, luce: k !== 0 }] })
       C.scatola(L, 0.24, 1.5, M.scuro, 0, F + 2.62, 0.75); parapetto(C, M, [[-L / 2, 1.5], [L / 2, 1.5]], F + 2.74, { m: ambra, legno: ambra, alto: 0.95, taglio: 'fessure', neve: false })
+      if (k === 1) C.entro(0, F, 0, 0, () => insegnaNegozio(C, M))
       C.scatola(1.7, 0.2, 0.24, M.scuro, 0, F + 3.72, 1.66); rami(C, M, -0.8, 0.8, F + 3.84, 1.66)
     })
+    C.entro(arc[1], F, -1.55, 0, () => negozioCasa(C, M)) // il negozio di sci: tre arcate, una stanza sola
     // l'insegna bianca centinata col nome in gotico
     C.entro(6.75, -1.75, 0.44, 0, () => { C.scatola(4.5, 1.05, 0.06, crema, 0, 0, 0); C.metti(new THREE.CylinderGeometry(0.95, 0.95, 0.06, 20, 1, false, -PI / 2, PI).rotateX(-PI / 2).scale(1, 0.42, 1), crema, 0, 0.52, 0); C.scritta("Ratschingser Stub'n", 4.2, 0, -0.06, 0.045, { colore: '#5c1318', stile: 'gotica', alto: 0.2 }); C.in(1, () => { for (const [x, y] of [[-0.09, 0.62], [0.05, 0.66], [0.13, 0.58], [-0.02, 0.55]]) C.tondo([x, y, 0.03], [x, y, 0.05], 0.05, M.azzurro, 8); for (const l of [-1, 1]) C.tondo([l * 0.24, 0.6, 0.03], [l * 0.24, 0.6, 0.045], 0.07, M.abete, 6) }) })
     // l'ultimo piano bianco con le cornici sabbia e il timpano
