@@ -79,7 +79,7 @@ for (let j = 0; j < (festa63 ? 48 : 12); j++) {
     assert.equal(Buffer.compare(Buffer.from(A.blocco.buffer), Buffer.from(B.blocco.buffer)), 0, 'matrici diverse al giro ' + j)
   }
 }
-if (festa63) festa63.prima63 = false
+if (festa63) festa63.prima63 = true
 performance.now = ora
 Math.random = caso
 for (const v of [A, B]) if (v) {
