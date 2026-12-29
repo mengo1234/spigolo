@@ -140,6 +140,12 @@ void giaccaNeve(inout vec3 col, vec3 base, vec3 spalla, vec3 filo, int modello, 
 }
 `
 
+/** Solo il taglio e i colori di giaccaNeve, per il ripiego dell'inizio (persone-corpo.js): stesso testo, senza stampe, cuciture e trama. */
+export const GIACCA_SVELTA = (() => {
+  const da = GIACCHE.indexOf('  bool manica = vUvp.y > .645;', GIACCHE.indexOf('void giaccaNeve(')), a = GIACCHE.indexOf('    d=min(d,abs(linea));', da); if (da < 0 || a < 0) throw new Error('giacca svelta: non trovo il taglio')
+  return 'void giaccaSvelta(inout vec3 col, vec3 base, vec3 spalla, vec3 filo, int modello, float zip) {\n' + GIACCHE.slice(da, a).replace(/^.*stampaNeve\(.*$/m, '').replace(/^.*if\(stampa && modello==4 .*$/m, '') + '    col=mix(tela,col,zip);\n  }\n}\n'
+})()
+
 // Anche i modelli leggeri condividono la risposta del tessuto. Le
 // coordinate sono interne ai rettangoli dell'atlante (bordo di 2 px).
 // Giacca e piumino occupano la seconda riga, maniche e gambe la metà
