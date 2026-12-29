@@ -1,6 +1,7 @@
 // Il corpo di un uccello: ali a tre ossa che battono o planano, coda che si apre, zampe che si raccolgono. Si disegna come i quadrupedi:
 // stessa tabella d'ossa, altri movimenti. Non crea memoria mentre vola.
 import { N_OSSA, OSSO, limita, liscio, terna, per } from './animali-corpo.js'
+import { SPECIE } from './animali-specie.js'
 const A9 = new Float32Array(9), K = OSSO
 
 export class OssaturaAli {
@@ -34,8 +35,19 @@ export class Volatile {
     for (let i = 1; i < 31; i++) osso(i, 0, 0, 0, 0, 1)
     // In volo lo sguardo rimane sul bersaglio. A terra il collo porta
     // il becco alla neve e la mandibola si chiude subito prima del contatto.
-    const w = this.w, b = this.batte, amp = b * (S.ampiezza ?? .75)
-    const su = Math.sin(w), spinta = Math.cos(w) * b, risale = Math.max(0, spinta)
+    // Animali.vola porta il comando dell'aquila fra 0 e .8. Ai due
+    // estremi annulla la pendenza dell'ampiezza, senza ritardare la fase.
+    const aquila = S === SPECIE.aquila, w = this.w
+    const b = aquila && this.batte <= .8 ? .8 * liscio(0, .8, this.batte) : this.batte
+    const amp = b * (S.ampiezza ?? .75), su = Math.sin(w), velocita = Math.cos(w)
+    const spinta = velocita * b
+    let risale = Math.max(0, spinta)
+    // Fra -.5 e .5 raccorda la piega del polso e del gomito con
+    // velocità e accelerazione continue anche all'inversione dell'ala.
+    if (aquila && Math.abs(velocita) < .5) {
+      const u = velocita + .5
+      risale = b * u * u * u * (1 - .5 * u)
+    }
     const ritardo = Math.sin(w - .55), mano = Math.sin(w - 1.15)
     const trema = (1 - b) * .015 * Math.sin(this.t * 7.3)
     const cerca = (this.t * .31) % 1

@@ -3,6 +3,7 @@
 // Una maglia a istanze per modello e livello, per tutto il paese; colore, targa, quanta neve e quanto sale li mette lo shader.
 import * as THREE from 'three'
 import { ADESSO } from './edifici-livelli.js'
+import { disegnabile } from './guardia.js'
 import { modellata, officina as O } from './folla.js'
 import { DINTORNI } from './disegni.js'
 import { forme, materiaDentro, cose, finestre, FINESTRE } from './abitacolo.js'
@@ -193,6 +194,7 @@ aggiungi(posti) { for (const { m, seme } of posti) { const e = m.elements, p = {
   }
   /** Quando chi guarda si è mosso di qualche metro si rifanno i conti: vicino il modello pieno, poi due più leggeri, oltre VIA niente. */
   aggiorna(x, z) {
+    if (this.dentro) for (const o of this.dentro) if (o.count && !o.visible) o.visible = this.pronta(o)
     if (!this.posti.length || (Math.abs(x - this.da[0]) < 4 && Math.abs(z - this.da[1]) < 4)) return
     if (!this.maglie) { if (this.chiesto) return; if (!this.posti.some((p) => Math.hypot(p.x - x, p.z - z) < VIA + 250)) return; this.chiesto = true; return carica().then((M) => { this.monta(M); this.aggiorna(x, z) }).catch((e) => console.warn('[macchine]', e)) }
     this.da = [x, z]; const [pieno, quante, medio] = QUANTO[ADESSO.nome] ?? QUANTO.media, L = this.maglie.map((q) => q.map(() => [])), ombre = []
@@ -202,7 +204,9 @@ aggiungi(posti) { for (const { m, seme } of posti) { const e = m.elements, p = {
   }
   /** L'abitacolo della i-esima: la posa, che cosa c'è dentro, il seme dei colori, gli strumenti accesi. */
   arreda(o, i, p) { p.cose ??= cose(p.s * 977 + p.k, this.modelli[p.k].dentro, { ferma: !p.chi, accanto: p.chi?.[1] > 0 }); o.setMatrixAt(i, p.m); o.abita.setXYZW(i, p.cose, p.s, p.chi ? 1 : 0, 0) }
-  mostra(o, n) { o.count = n; o.visible = n > 0; o.instanceMatrix.needsUpdate = o.abita.needsUpdate = true }
+  /** La carrozzeria di questo abitacolo si può già disegnare? La guardia prepara un programma per volta: arrivando di colpo si vedeva prima l'interno da solo, un guscio nero senza macchina. */
+  pronta(o) { return disegnabile({ userData: {}, traverse: (f) => { for (const m of o.corpo.material) f(Object.create(o.corpo, { material: { value: m } })) } }) }
+  mostra(o, n) { o.count = n; o.visible = n > 0 && this.pronta(o); o.instanceMatrix.needsUpdate = o.abita.needsUpdate = true }
   scrivi(o, i, p) { o.setMatrixAt(i, p.m); o.setColorAt(i, p.c); o.neve.setXY(i, p.neve, p.banda ? -p.s : p.s); o.moto.setXYZW(i, ...p.moto) }
   riempi(o, lista) {
     o.ferme = Math.min(lista.length, o.posti); for (let i = 0; i < o.ferme; i++) this.scrivi(o, i, lista[i]); o.count = o.ferme; if (o.ferme) o.computeBoundingSphere(); else o.boundingSphere = new THREE.Sphere(new THREE.Vector3(), -1); o.base = o.boundingSphere.clone(); this.chiudi(o, o.ferme)
@@ -235,7 +239,7 @@ aggiungi(posti) { for (const { m, seme } of posti) { const e = m.elements, p = {
       const t = l ? n[k] : Math.min(n[k], 12), N = t + IN_MOTO, o = new THREE.InstancedMesh(g, materiali, N); o.posti = t; o.ferme = 0; o.base = new THREE.Sphere(new THREE.Vector3(), -1); o.setColorAt(0, new THREE.Color()); o.neve = new THREE.InstancedBufferAttribute(new Float32Array(N * 2), 2); o.moto = new THREE.InstancedBufferAttribute(new Float32Array(N * 4), 4); g.setAttribute('neve', o.neve); g.setAttribute('moto', o.moto)
       o.castShadow = o.ombra = l === 3; o.receiveShadow = true; if (l === 3) { o.onBeforeShadow = () => { o.count = o.quante }; o.onAfterShadow = () => { o.count = 0 } } o.count = 0; o.visible = false; this.gruppo.add(o); return o
     }))
-    this.dentro = M.map(({ dentro: d }, k) => { const t = Math.min(n[k], 12), N = t + IN_MOTO, o = new THREE.InstancedMesh(d.g, d.materiale, N); o.posti = t; o.ferme = 0; o.abita = new THREE.InstancedBufferAttribute(new Float32Array(N * 4), 4); d.g.setAttribute('abita', o.abita); o.frustumCulled = false; o.receiveShadow = true; o.userData.vetro = true; this.mostra(o, 0); this.gruppo.add(o); return o })
+    this.dentro = M.map(({ dentro: d }, k) => { const t = Math.min(n[k], 12), N = t + IN_MOTO, o = new THREE.InstancedMesh(d.g, d.materiale, N); o.posti = t; o.ferme = 0; o.corpo = this.maglie[k][0]; o.abita = new THREE.InstancedBufferAttribute(new Float32Array(N * 4), 4); d.g.setAttribute('abita', o.abita); o.frustumCulled = false; o.receiveShadow = true; o.userData.vetro = true; this.mostra(o, 0); this.gruppo.add(o); return o })
     this.sotto = new THREE.InstancedMesh(...sotto(), this.posti.length + IN_MOTO); this.sotto.frustumCulled = false; this.sotto.visible = false; this.sotto.renderOrder = 1; this.gruppo.add(this.sotto)
   }
 }

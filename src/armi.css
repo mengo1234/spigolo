@@ -1,3 +1,4 @@
+@import "./segnavia.css"; /* avvisi, obiettivo, premi, dialoghi: un linguaggio solo, dopo tutti gli altri fogli */
 /* Con un'arma in mano. Sul telefono il pollice destro sta sul rosso: grande, sempre nello stesso posto, e tutto il resto gli gira attorno. Si carica dopo pulito.css. */
 body.leva[data-leva=tocco] #leve { --filo: rgba(255, 255, 255, .62); --vetro: rgba(12, 16, 22, .42); --caldo: #ffb13b; --fuoco: #ff4433 }
 

@@ -2,7 +2,7 @@
 
 Indice generato con `node strumenti/censimento-3d.mjs`. Valutazioni in `diario/voti-3d.json` e `diario/voti-giro26.json`.
 
-**317 di 1436 modelli, parti e varianti esaminati.** Il trattino indica una verifica ancora da fare. Si contano anche componenti, varianti e impronte del paese. Un edificio può essere riposizionato o escluso dal gioco per lasciare libera la pista.
+**322 di 1443 modelli, parti e varianti esaminati.** Il trattino indica una verifica ancora da fare. Si contano anche componenti, varianti e impronte del paese. Un edificio può essere riposizionato o escluso dal gioco per lasciare libera la pista.
 
 Sono collegati 68 file pubblici di geometria e dati. Il gioco costruisce anche oggetti da codice. Le fonti accanto a ogni voce riuniscono descrizione, geometria e versioni da vicino. Una variante con geometria propria ha una voce distinta. Repliche, tinte e suddivisioni per materiale restano nella stessa voce.
 
@@ -172,6 +172,8 @@ Per le foto di studio la base è `2a2b8a8`. Gli oggetti della pista sono stati r
 | in mano | bastoncini0 | [persone-cose.js](../src/persone-cose.js) · [rastrelliera-vicina.js](../src/rastrelliera-vicina.js) · [sci-fermi.js](../src/sci-fermi.js) · [appoggio-rastrelliera.js](../src/appoggio-rastrelliera.js) | 8 | 8 | [Colori del paio su costole, fasce e rotella. I lacci sono ancora immobili.](../prove/fogli/recupero-rastrelliera.jpg) |
 | in mano | bastoncini1 | [persone-cose.js](../src/persone-cose.js) · [rastrelliera-vicina.js](../src/rastrelliera-vicina.js) · [sci-fermi.js](../src/sci-fermi.js) · [appoggio-rastrelliera.js](../src/appoggio-rastrelliera.js) | 8 | 8 | [Colori del paio su costole, fasce e rotella. I lacci sono ancora immobili.](../prove/fogli/recupero-rastrelliera.jpg) |
 | in mano | bastoncini2 | [persone-cose.js](../src/persone-cose.js) · [rastrelliera-vicina.js](../src/rastrelliera-vicina.js) · [sci-fermi.js](../src/sci-fermi.js) · [appoggio-rastrelliera.js](../src/appoggio-rastrelliera.js) | 8 | 8 | [Colori del paio su costole, fasce e rotella. I lacci sono ancora immobili.](../prove/fogli/recupero-rastrelliera.jpg) |
+| in mano | racchetta0 | [persone-cose.js](../src/persone-cose.js) | — | — | — |
+| in mano | racchetta1 | [persone-cose.js](../src/persone-cose.js) | — | — | — |
 | in mano | slitta | [persone-cose.js](../src/persone-cose.js) · [accessori-vicini.js](../src/accessori-vicini.js) | 5 | 8 | [Due manici forati e fondo nervato. Manca la neve nella seduta.](../prove/fogli/codex-slitta-guanti1.jpg) |
 | in mano | magnum | [persone-cose.js](../src/persone-cose.js) · [calici-vicini.js](../src/calici-vicini.js) | 4 | 8 | [Etichetta incurvata, vetro scuro e collo con capsula pieghettata.](../prove/fogli/codex-vassoio.jpg) |
 | in mano | coperta | [persone-cose.js](../src/persone-cose.js) · [tessili.js](../src/tessili.js) · [gesto-coperta.js](../src/gesto-coperta.js) | 4 | 8 | [Orlo jacquard e frange a piccoli gruppi seguono il drappeggio.](../prove/fogli/codex-tessili.jpg) |
@@ -1567,3 +1569,13 @@ Per le foto di studio la base è `2a2b8a8`. Gli oggetti della pista sono stati r
 | festa | lampadine e pali | [festa.js](../src/festa.js) | 4 | 8 | [Vetro dipinto col portalampada, pali di larice con la corteccia. Le lampadine non colorano ancora le assi sotto.](../prove/fogli/bandiere-vento.jpg) |
 | rifugi | finestre di notte | [lumi.js](../src/lumi.js) | 2 | 8.5 | [Stanze calde che si leggono da fuori, qualche finestra dorme. Prima spente o bruciate a macchie.](../prove/fogli/notte-lumi.jpg) |
 | rifugi | fuochi, lanterne e stufe | [focolare.js](../src/focolare.js) · [lanterne.js](../src/lanterne.js) · [fiamme.js](../src/fiamme.js) | 3 | 8 | [Schiariscono neve, muri e gente e il fuoco trema. Non fanno ombre proprie.](../prove/fogli/notte-lumi.jpg) |
+
+## Luci delle stazioni, alberghi e passo
+
+| Tipo | Modello | Fonte | Prima | Dopo | Verifica |
+|---|---|---|---:|---:|---|
+| stazioni di sera | luci | [stazioni.js](../src/stazioni.js) · [gusci.js](../src/gusci.js) · [officina-case.js](../src/officina-case.js) | 6 | 9 | [Le lampade illuminano davvero imbarchi, garitte, rimesse e salone. Nessuna fa ombre proprie.](../prove/fogli/stazioni-di-sera.jpg) |
+| stazioni di sera | tabellone e cartina | [stazioni.js](../src/stazioni.js) | 5 | 9 | [Il tabellone a led resta acceso e non riflette la luna; plafoniera sulla cartina.](../prove/fogli/stazioni-di-sera.jpg) |
+| paese | insegne degli alberghi | [case-segni.js](../src/case-segni.js) · [casa.js](../src/casa.js) | 4 | 8.5 | [Tutte leggibili di giorno e di sera, sul balcone o sulla torretta. Prima alcune erano nascoste o scure su scuro.](../prove/fogli/rifugi-alberghi-da-vicino.jpg) |
+| rifugi | massi Edelweiss | [edelweiss.js](../src/edelweiss.js) | 3 | 8 | [Massi spaccati con gli strati e la neve che segue il sasso. Prima plastilina.](../prove/fogli/rifugi-alberghi-da-vicino.jpg) |
+| strade | piazzale del passo | [strade.js](../src/strade.js) · [panorama-passo.js](../src/panorama-passo.js) | 3 | 8 | [Asfalto bagnato, neve battuta e ghiaino. Il bordo della strada resta un po' dritto.](../prove/fogli/rifugi-alberghi-da-vicino.jpg) |

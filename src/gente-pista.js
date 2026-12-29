@@ -27,6 +27,7 @@ import { avanza, caso, fermo, istante, momento, tecnica, vaga } from './tecnica.
 import { indole } from './persona.js'
 import { bisogni, eAncora, inPosa, linea, panorama, siFerma } from './voglie.js'
 import { parlata } from './parlata.js'
+import { fumetto, gemello } from './fumetto.js' // disegno e posto sullo schermo
 
 const liscio = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }
 const verso = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a))
@@ -73,23 +74,14 @@ const CADUTE = {
 let ultime = [] // le cadute appena viste: la prossima sarà un'altra
 const QUANTE_FERMO = Object.keys(FERMO).length, VOGLIO = new Array(QUANTE_FERMO).fill(0)
 
-export function fumetto(testo) {
-  const c = document.createElement('canvas'); c.width = 640; c.height = 130; const x = c.getContext('2d')
-  x.font = '700 46px "Barlow Condensed", sans-serif'; const w = Math.min(616, x.measureText(testo).width + 56), a = (640 - w) / 2
-  x.fillStyle = '#fff'; x.strokeStyle = '#10233c'; x.lineWidth = 5; x.beginPath(); x.roundRect(a, 6, w, 84, 26); x.fill(); x.stroke()
-  x.beginPath(); x.moveTo(306, 87); x.lineTo(320, 122); x.lineTo(346, 87); x.fill(); x.stroke(); x.fillRect(309, 80, 34, 9)
-  x.fillStyle = '#10233c'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(testo, 320, 50, 590)
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace
-  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthWrite: false, depthTest: true, sizeAttenuation: false })); s.scale.set(0.42, 0.085, 1); s.renderOrder = 9
-  return s
-}
+export { fumetto }
 const FUMETTI = new Map() // le frasi sono poche: una texture per frase, per sempre
 /** Un fumetto sopra la testa di n, per `secondi`, se può parlare adesso (parlata.js). peso: 4 carabinieri · 3 ce l'ha con te · 2 aiuta, risponde · 1 chiacchiera. */
 export function dice(n, testo, secondi = 3, alto = 2.35, peso = 2, motivo = '') {
   if (!testo || !parlata.chiede(n, testo, secondi, peso, motivo)) return false
   let f = FUMETTI.get(testo); if (!f) FUMETTI.set(testo, (f = fumetto(testo)))
-  if (!n.fum) { n.fum = new THREE.Sprite(f.material); n.fum.scale.copy(f.scale); n.fum.renderOrder = 9; n.g.add(n.fum) }
-  n.fum.material = f.material; n.fum.position.y = alto; n.fum.visible = true; n.parla = secondi
+  if (!n.fum) { n.fum = gemello(f); n.g.add(n.fum) }
+  n.fum.material = f.material; n.fum.position.y = alto; n.fum.userData.bocca = Math.max(0.42, alto - 1.65); n.fum.visible = true; n.parla = secondi
   vivo.manda('fumetto', { n, testo }); return true
 }
 presta(dice)

@@ -1,0 +1,5 @@
+# Spinta su pista · coordinamento
+
+Base aa689c19, variante 22f58f80. Prova aggiunta in prove/mondo-spinta-gioco-film.mjs. Le misure in *-spinta-misure.json restano fuori dalle tracce di equivalenza di comandi e camera. Da ogni puntale nominale di Sciatore salvo posizione nel mondo, altezza locale e quota verticale rispetto al terreno analitico, spazio planimetrico dal fotogramma precedente. Il tempo della posa include collocazione e camera. Il tempo di render comprende gl.finish, non equivale al frame rate in partita.
+
+Node --secco, mondo-spinta-gioco e mondo-spinta superati. Sul piano sintetico a 60 Hz al fotogramma 23 i passi orizzontali sono 222,8 e 134,6 mm, al 66 sono 136,1 e 134,9. Quote locali 32,83 e 30 mm poi 30 e 30 mm. Verificare anche i fotogrammi contigui per distinguere l'arrivo della punta dallo scivolamento durante l'appoggio. Non certifica neve visibile o aderenza. Riprendere profilo e recupero su Mac a velocità imposta, poi valutazione indipendente. Nessun cambio alla lettura del corpo.
