@@ -17,7 +17,7 @@ const PI = Math.PI, lim = (x, a, b) => Math.min(b, Math.max(a, x)), gira = (a) =
 /** Da che distanza c'è il villaggio, da che distanza chi ci vive ha un corpo, e quanti corpi insieme. */
 const LONTANO = { villaggio: 950, corpo: 95, via: 130, corpi: 7 }
 /** Hanno già il corpo ma non ancora la maschera scolpita: fuori finché non arriva. */
-const SENZA = new Set(['burga', 'vigil'])
+const SENZA = new Set(['vigil'])
 /** Quanta luce c'è a quell'ora: la giornata la sente così, non guarda l'orologio. */
 const luceDi = (h) => { const q = (a, b) => { const t = lim((h - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) }; return q(6.6, 8.2) * (1 - q(16.4, 17.9)) }
 const GESTO = { ride: 'ride', petto: 'vanto', accusa: 'fissa', saluta: 'rispetto', applaude: 'ride' }
