@@ -63,3 +63,13 @@ Non provata in partita.
 - **Masso e affioramento**: lo spessore c'è, ma l'orlo era venuto a frange e aghi, peggio di prima. Causa: il disegno dell'orlo era letto dall'alto e si stirava sulle facce ripide, e la normale nasceva dalle differenze fra punti vicini. Rifatto leggendolo di fronte alla faccia e piegando la normale secondo la forma. Da rivedere.
 
 Le correzioni sono provate solo con Node e col visore: il giro seguente le mostra in partita.
+
+## Giro 52412302943: correzioni, trampolino e box visti in partita
+152 foto, nessuna nera, nessun errore, 38 soggetti su 38. Codice f23cdafd. La prova coi riavvii ha retto.
+- **Masso e affioramento**: orlo irregolare e pulito, frange sparite. Da 50 cm il bordo è un po' lanoso.
+- **Pilone**: doppio filo su tutte le cuciture, cinghie tese. Regge.
+- **Trampolino**: pettinatura fitta, solchi di sci, base che sfuma. Regge.
+- **Box**: pannelli vissuti, reggono. Da 50 cm la scritta dello sponsor è a scalini: la stampa di `src/stampe-marche.js` è piccola.
+- **Materassi dell'arrivo**: sul ripido i blocchi fanno gradino e le cinghie scendevano storte. Corretto dopo il giro: cinghie alla stessa quota vera sui due blocchi, testate dei cuscini chiuse. Controllato col visore su un pendio del 20 %, **non ancora in partita**.
+
+Aperti: pedana delle Folate (il telaio è in `src/premi.js`), sedili lisci della seggiola (`sedile` in `src/veicoli.js`: servono cuciture e usura), bordo grigio dell'arco al piede, zaino, armi, cubo.

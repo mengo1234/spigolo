@@ -301,7 +301,7 @@ export function* materassi(B, punti, colori = ['#1c3f78', '#e9e7df'], guarda = 1
     const D = 0.185, giraSu = 2 * A + 2 * D, U = G > 1 ? [0, 0.012, 0.045, 0.14, 0.26, 0.315, 0.333, 0.351, 0.41, 0.5, 0.59, 0.649, 0.667, 0.685, 0.74, 0.86, 0.955, 0.988, 1] : [0, 0.04, 0.333, 0.5, 0.667, 0.96, 1]
     const V = G > 1 ? [0, 0.15, 0.36, 0.55, 0.59, 0.63, 0.85, 1.05, 1.13, A, A + 0.05, A + D, A + 2 * D - 0.05, A + 2 * D, A + 2 * D + 0.06, A + 2 * D + 0.3, A + 2 * D + 0.58, A + 2 * D + 0.85, giraSu] : [0, 0.59, 1.1, A + 0.03, A + 2 * D - 0.03, A + 2 * D + 0.07, giraSu]
     const pelle = (u, q, off = 0) => {
-      const dav = q <= A, su = !dav && q <= A + 2 * D, h = dav ? q : su ? A : giraSu - q, X = (u - 0.5) * L, e = Math.min(u, 1 - u) * L, capo = 0.30 + 0.70 * Math.sqrt(1 - (1 - Math.min(1, e / 0.11)) ** 2), alto = 1 - 0.32 * Math.max(0, 1 - (A - h) / 0.10) ** 2
+      const dav = q <= A, su = !dav && q <= A + 2 * D, h = dav ? q : su ? A : giraSu - q, X = (u - 0.5) * L, e = Math.min(u, 1 - u) * L, capo = e < 1e-4 ? 0 : 0.42 + 0.58 * Math.sqrt(1 - (1 - Math.min(1, e / 0.11)) ** 2), alto = 1 - 0.32 * Math.max(0, 1 - (A - h) / 0.10) ** 2
       const cv = Math.min(Math.abs(u - 0.333), Math.abs(u - 0.667)) * L, co = Math.abs(h - 0.59), solco = 0.030 * Math.max(Math.exp(-((cv / 0.035) ** 2)), su ? 0 : Math.exp(-((co / 0.035) ** 2))), gonfio = 0.028 * Math.min(1, cv / 0.2) * Math.min(1, co / 0.25) + 0.022 * Math.exp(-(((h - 0.12) / 0.16) ** 2)), piega = 0.006 * Math.sin(X * 11 + h * 7 + ph) + 0.005 * Math.sin(X * 5 - h * 13 + ph * 2)
       const p = (D * alto - solco + gonfio + piega) * capo + off
       if (su) { const t = (q - A) / (2 * D) * 2 - 1; return [X, A + (0.028 - solco * 0.6 + piega + 0.012 * Math.sin(X * 3 + ph)) * Math.sqrt(Math.max(0, 1 - t * t)) * capo - (1 - capo) * 0.03 + off - 0.03, -t * D * 0.68 * capo] }
@@ -313,12 +313,12 @@ export function* materassi(B, punti, colori = ['#1c3f78', '#e9e7df'], guarda = 1
       B.t.brina = 0.25 + 0.5 * Math.max(0, 1 - h / 0.35); B.rgb = [c0[0] * luce * (1 - t) + 40 * t, c0[1] * luce * (1 - t) + 38 * t, c0[2] * luce * (1 - t) + 36 * t]; return [(a - 0.5) * L, q] } })
     if (k % 2 === 0) B.con('#ffffff', 'pvc', 0.15).griglia(G > 1 ? 16 : 6, G > 1 ? 5 : 2, (u, v) => { const X = guarda * (u - 0.5) * 1.35, h = 0.40 + v * 0.4; return [X, h, guarda * (0.219 + 0.009 * Math.sin(u * PI) * Math.sin(v * PI) + 0.003 * Math.sin(u * 23 + v * 5))] }, { zona: sponsor(k / 2 | 0), metri: [1.35, 0.4] })
     if (G > 1 && Q[k + 1]) { // le cinghie che legano ogni blocco al seguente, davanti e dietro: aderiscono ai due cuscini e fra l'uno e l'altro sono tese
-      const V = Q[k + 1], g0 = giro + 0.05 * Math.sin(k * 3), g1 = V.giro + 0.05 * Math.sin((k + 1) * 3), dy = B.suolo(V.x, V.z) - y
+      const V = Q[k + 1], g0 = giro + 0.05 * Math.sin(k * 3), g1 = V.giro + 0.05 * Math.sin((k + 1) * 3), dy = B.suolo(V.x, V.z) - y, basso = Math.max(0.15, 0.15 + dy), cima = Math.min(1.0, 1.0 + dy), spazio = cima - basso // sul ripido i blocchi fanno gradino: le cinghie stanno dove i due cuscini si affacciano, orizzontali
       const qui = (X, h, f, piu) => { const p = pelle(X / L + 0.5, f > 0 ? h : giraSu - h); return [X, h - 0.03, f * (Math.abs(p[2]) + piu)] }
       const la = (X, h, f, piu) => { const [a, b, c] = qui(X, h, f, piu), wx = V.x - x + a * Math.cos(g1) + c * Math.sin(g1), wz = V.z - z - a * Math.sin(g1) + c * Math.cos(g1); return [wx * Math.cos(g0) - wz * Math.sin(g0), b + dy, wx * Math.sin(g0) + wz * Math.cos(g0)] }
-      for (const f of [-1, 1]) for (const h of [0.27, 0.88]) {
-        const a = qui(0.85, h, f, 0.012), d = la(-0.85, h, f, 0.012), sopra = (p) => { const t = Math.min(1, Math.max(0, (p[0] - a[0]) / (d[0] - a[0]))), c = a.map((q, i) => q + (d[i] - q) * t); return [p[0], c[1], f * Math.max(f * c[2], f * p[2])] } // sugli angoli in fuori scavalca lo spigolo
-        const C = [qui(0.70, h, f, 0.002), qui(0.77, h, f, 0.010), a, sopra(qui(0.92, h, f, 0.016)), sopra(qui(0.955, h, f, 0.022)), sopra(la(-0.955, h, f, 0.022)), sopra(la(-0.92, h, f, 0.016)), d, la(-0.77, h, f, 0.010), la(-0.70, h, f, 0.002)]
+      for (const f of [-1, 1]) for (const h of spazio > 0.4 ? [basso + spazio * 0.14, cima - spazio * 0.14] : spazio > 0.12 ? [(basso + cima) / 2] : []) {
+        const a = qui(0.85, h, f, 0.012), d = la(-0.85, h - dy, f, 0.012), sopra = (p) => { const t = Math.min(1, Math.max(0, (p[0] - a[0]) / (d[0] - a[0]))), c = a.map((q, i) => q + (d[i] - q) * t); return [p[0], c[1], f * Math.max(f * c[2], f * p[2])] } // sugli angoli in fuori scavalca lo spigolo
+        const C = [qui(0.70, h, f, 0.002), qui(0.77, h, f, 0.010), a, sopra(qui(0.92, h, f, 0.016)), sopra(qui(0.955, h, f, 0.022)), sopra(la(-0.955, h - dy, f, 0.022)), sopra(la(-0.92, h - dy, f, 0.016)), d, la(-0.77, h - dy, f, 0.010), la(-0.70, h - dy, f, 0.002)]
         B.con('#17191c', 'tessuto', 0.15).griglia(9, 1, (u, v) => { const c = C[Math.round(u * 9)]; return [c[0], c[1] + (v - 0.5) * 0.045, c[2]] }, { rovescia: f < 0, metri: [0.5, 0.045] }); B.con('#8b9297', 'zinco', 0.1).scatola([0.05, 0.062, 0.012], [0.81, h - 0.03, C[2][2] + f * 0.006], null, 0.003)
       }
     }
