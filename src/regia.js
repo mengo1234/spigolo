@@ -21,10 +21,11 @@ export class Regia {
     if (this.radio) this.radio = null; this.box.classList.remove('radio')
     if (D.riga && D.riga !== this.nuova) {
       const riga = this.nuova = D.riga, C = D.persone[riga.chi]
-      const interprete = C?.chi.id
+      // Bomba è chi gioca: parla ma non ha una comparsa in scena
+      const interprete = C?.chi.id ?? (riga.chi === 'bomba' ? 'bomba' : undefined)
       const testo = voce?.sottotitolo?.(interprete, riga) ?? riga.testo
       if (testo) this.scrivi({ ...riga, testo }, C?.chi.tinta)
-      if (riga.voce) this.parla(riga.suona, { ...riga.voce, detto:C?.detto, interprete }, voce)
+      if (riga.voce) this.parla(riga.suona, { ...riga.voce, detto:C?.detto ?? riga, interprete }, voce)
     }
     if (D.scelta !== this.nuove) {
       this.nuove = D.scelta; this.box.classList.toggle('conScelta', !!D.scelta); this.s.replaceChildren(...(D.scelta?.opzioni ?? []).map((o) => { const b = el('button', o.che, `<i>${figuraScelta(o.figura)}</i>`); b.append(o.parole); b.dataset.che = o.che; b.onclick = () => manda(o.che); return b }))

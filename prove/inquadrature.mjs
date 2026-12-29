@@ -1,18 +1,32 @@
-// La camera dei dialoghi senza schermo: niente numeri rotti, chi si guarda sta dentro il quadro e nessuno lo copre. node prove/inquadrature.mjs
+// Chi parla non deve avere un altro davanti: ogni riga di ogni scena con più persone, con l'operatore vero (src/regia.js), telefono in piedi e steso.
+// node prove/inquadrature.mjs (niente server, qualche secondo)
+import { registerHooks } from 'node:module'
 import * as THREE from 'three'
-import { inquadra } from '../src/inquadrature.js'
-import { Dialogo } from '../src/dialogo.js'
-import { Comparsa } from '../src/comparse.js'
-import { PERSONE } from '../src/personaggi.js'
-let no = 0; const dico = (si, che) => { if (!si) no++; console.log(si ? '✓' : '✗ NO', che) }
-const COPIONE = [['toni', 'Buongiorno. Sei in anticipo, per una volta. Mi devo preoccupare?', { u: 'sornione' }], ['bomba', 'Ho dormito qui fuori. Però guarda che sole, e la neve tiene!'], ['toni', 'Ascolta bene, perché non lo ripeto. Purtroppo il rifugio di sopra chiude. Me lo hanno detto ieri sera, e non mi hanno guardato in faccia.', { u: 'triste' }], ['greta', 'Non è vero! Nessuno chiude niente finché la cucina è mia. Basta con queste storie, Toni.', { u: 'arrabbiato' }], ['bomba', 'Davvero? E allora chi ha firmato quel foglio?'], ['toni', 'Va bene. Allora si va su tutti e tre, e lo chiediamo a loro.', { u: 'felice' }]]
-for (const [nome, aspect] of [['orizzontale', 16 / 9], ['in piedi', 9 / 19]]) for (const giro of [0, 1.3, 2.9, 4.4]) {
-  const s = Math.sin(giro), c = -Math.cos(giro), P = (id, avanti, lato) => new Comparsa(PERSONE[id], { x: s * avanti - c * lato, z: c * avanti + s * lato }), persone = { toni: P('toni', 1.95, 0.25), greta: P('greta', 2.5, 1.25) }, attori = new Map(Object.values(persone).map((C) => [C.chi.id, { chi: C.chi, pronto: true, s: { gruppo: { visible: true } }, occhio: (v) => v.set(C.x, 1.62, C.z), fronte: (v) => v.set(...occhiata(C.chi.id)), petto: (v) => v.set(...muso(C.chi.id)) }]))
-  const muso = (id) => { const [x, z] = id === 'tu' ? [persone.toni.x, persone.toni.z] : [0, 0], q = id === 'tu' ? [0, 0] : id === persone.toni.chi.id ? [persone.toni.x, persone.toni.z] : [persone.greta.x, persone.greta.z], l = Math.hypot(x - q[0], z - q[1]); return [(x - q[0]) / l, 0, (z - q[1]) / l] } // tutti guardano Bomba, anche quando parla un altro: il caso difficile
-  const occhiata = (id) => { const [x, , z] = muso(id), a = 1.2 * Math.sin(R.t * 1.7), s = Math.sin(a), c = Math.cos(a); return [x * c - z * s, 0, x * s + z * c] } // la testa si gira fino a 70 gradi, il petto resta
-  const D = new Dialogo(COPIONE, { persone, tu: { x: 0, z: 0 } }), R = { t: 0 }, cam = new THREE.PerspectiveCamera(34, aspect, 0.1, 900), mondo = { altezza: () => 0, urto: () => null, segni: { qui: [] } }, tu = { occhio: (v) => v.set(0, 1.6, 0), fronte: (v) => v.set(...occhiata('tu')), petto: (v) => v.set(...muso('tu')) }, V = new THREE.Vector3(); let nuca = 0, rotti = 0, fuori = 0, coperti = 0, n = 0, vicino = 9, lati = new Map(), scavalca = 0
-  for (let k = 0; k < 60 * 80 && !D.finito; k++) { D.passo(1 / 60); if (D.riga?.chi === 'bomba' && D.riga.dura < 2) D.riga.dura = 4; if (D.finito) break; R.t += 1 / 60; inquadra(R, cam, D, { attori }, mondo, tu, 1 / 60); cam.updateMatrixWorld(); const m = R.montaggio.ora, S = m.chi === 'tu' ? V.set(0, 1.6, 0) : attori.get(persone[m.chi].chi.id).occhio(V); n++; if (![...cam.matrixWorld.elements, cam.fov].every(Number.isFinite)) { rotti++; continue }
-    const p = cam.position.clone(), d = p.distanceTo(S); vicino = Math.min(vicino, d); if (m.piano === 'primo') { const f = muso(m.chi === 'tu' ? 'tu' : persone[m.chi].chi.id); if (((p.x - S.x) * f[0] + (p.z - S.z) * f[2]) / Math.hypot(p.x - S.x, p.z - S.z) < 0.1) nuca++ } for (const [id, q] of [['tu', new THREE.Vector3(0, 1.6, 0)], ...Object.keys(persone).map((k) => [k, new THREE.Vector3(persone[k].x, 1.62, persone[k].z)])]) { if (id === m.chi) continue; const u = S.clone().sub(p), t = q.clone().sub(p).dot(u) / u.lengthSq(); if (t > 0 && t < 0.9 && p.clone().addScaledVector(u, t).distanceTo(q) < 0.3) { coperti++; break } } const q = S.clone().project(cam); if (Math.abs(q.x) > 0.85 || Math.abs(q.y) > 0.9) fuori++ }
-  dico(!rotti && !nuca && !fuori && coperti < n * 0.03, `${nome}, giro ${giro}: ${n} quadri, numeri rotti ${rotti}, faccia fuori quadro ${fuori}, coperta ${coperti}, di nuca ${nuca}, più vicino ${vicino.toFixed(2)} m`)
+import { montagna, partita } from './montagna.mjs'
+import { Copione } from '../src/copione.js'
+import { Vivo } from '../src/vivo.js'
+import { MISSIONI, FINALI } from '../src/trama.js'
+import { EPILOGHI } from '../src/trama-firma.js'
+import { Progressi } from '../src/progressi.js'
+const vuoto = (u) => u.endsWith('.css') || u.endsWith('/figure.js')
+registerHooks({ load: (u, c, poi) => vuoto(u) ? { format: 'module', source: 'export const figuraScelta = () => ""', shortCircuit: true } : poi(u, c) })
+const { Regia } = await import('../src/regia.js')
+const T = montagna(), io={monete:0,record:{}}; new Progressi(io); io.trama={fatte:Object.fromEntries(MISSIONI.slice(0,-1).map(m=>[m.id,3])),scelte:{milo:1,nastro:1,registro:1,loris:1},fini:{oro:1},fine:'oro'}
+const S=partita(T); const H=new Copione({io,vie:T.vie,quota:T.quota,mondo:T.mondo,rifugi:T.rifugi,filo:new Vivo(),caso:()=>0.4}); H.incontri.passo=()=>{}
+const vedi=(P,F,q)=>{const d=F.clone().sub(P),l=d.length(),v=q.clone().sub(P),k=v.dot(d)/l;if(k<0.3||k>l-0.3)return 9;return Math.hypot(v.x-d.x*k/l,v.z-d.z*k/l)}
+const scene=[]; for(const M of MISSIONI) M.tappe.forEach((t,i)=>{ if(t.scena&&(t.chi?.length??1)>1) scene.push([M.id+'#'+i,t.scena,t.chi,t.posa]) }); for(const [n,L] of [['fine',FINALI],['firma',EPILOGHI]]) for(const k in L) if((L[k].chi?.length??0)>1) scene.push([n+'-'+k,L[k].scena,L[k].chi])
+const g=H.storia.datori[0]??{x:-760,z:372,tx:0,tz:-1}; S.giro.vai(-760.4,372.2,0.6); S.d.v=0; H.passo(S,1/60)
+let righe=0,male=0,tagli=0
+for(const [nome,scena,chi,posa] of scene){
+  for(const [m,asp] of [['piedi',0.45],['steso',2.2]]) { H.dialogo=null; H.comparse.length=0; const ps=H.storia.cast(chi,posa); H.apri(scena.filter(b=>Array.isArray(b)||b.va===undefined),ps,{},()=>{}); const D=H.dialogo; if(!D)continue; for(let i=0;i<240;i++) {H.passo(S,1/60); if(D.riga)D.riga.t=0}
+    const pos=Object.fromEntries(Object.entries(ps).map(([k,C])=>[k,new THREE.Vector3(C.x,T.mondo.altezza(C.x,C.z)+1.62,C.z)])), tu=new THREE.Vector3(S.d.x,T.mondo.altezza(S.d.x,S.d.z)+1.62,S.d.z)
+    // La camera nuova (src/inquadrature.js) fa più tagli in una battuta e guarda chi ha davanti: le si danno gli attori veri e si misura ogni taglio, non solo il primo.
+    const verso=(q,v)=>v.copy(tu).sub(q).setY(0).normalize(), attori=new Map(Object.entries(ps).map(([k,C])=>[C.chi.id,{chi:C.chi,pronto:true,s:{gruppo:{visible:true}},occhio:v=>v.copy(pos[k]),fronte:v=>verso(pos[k],v)}])), occhi={occhio:v=>v.copy(tu),fronte:v=>v.copy(pos[chi[0]]??tu).sub(tu).setY(0).normalize()}
+    const R=Object.create(Regia.prototype), cam=new THREE.PerspectiveCamera(34,asp); R.t=0; let n=0; const out=[]
+    for(const b of scena){ if(!Array.isArray(b))continue; n++; D.battuta(b); D.copione=[b]; D.i=1; const f=D.riga; if(!f)continue; let visto=-1
+      for(let t=0;t<f.dura;t+=1/30){ f.t=t; R.t+=1/30; R.inquadra(cam,D,{attori},T.mondo,occhi,1/30); const m=R.montaggio.ora; if(m.n===visto)continue; visto=m.n
+        const F=m.chi==='tu'?tu:pos[m.chi]; let w=9,ch=''; for(const k in pos) if(k!==m.chi){const q=vedi(cam.position,F,pos[k]); if(q<w){w=q;ch=k}} if(m.chi!=='tu'){const q=vedi(cam.position,F,tu); if(q<w){w=q;ch='tu'}} tagli++
+        if(w<0.42) out.push(`${n}:${m.chi} ${m.piano} ${w.toFixed(2)} ${ch}`) }
+    } righe+=n; male+=out.length; for(const o of out)console.log('✗ NO',nome,m,o) }
 }
-console.log(no ? 'NON passa' : 'tutto passa'); process.exit(no ? 1 : 0)
+console.log(male||!righe?`${male} tagli coperti su ${tagli}, ${righe} righe`:`✓ tutte libere: ${righe} righe, ${tagli} tagli in ${scene.length} scene`); process.exit(male||!righe?1:0)

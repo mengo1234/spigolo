@@ -77,7 +77,7 @@ export function occupato(mondo, p, m) {
 /** Dove è girato il petto di uno sciatore (sciatore.js), nel mondo. La testa si gira un attimo, il petto resta: la camera si sceglie su tutti e due. */
 export function pettoDi(s, v) { const a = s.punti?.assS; if (!a) return null; s.gruppo.updateWorldMatrix(true, false); return v.set(a.z, 0, -a.x).transformDirection(s.gruppo.matrixWorld) }
 /** Una faccia si guarda da davanti o di tre quarti: di profilo costa un po', di nuca tanto quanto averla coperta. */
-function diSpalle(F, faccia) { const x = P.x - faccia.x, z = P.z - faccia.z, k = (F.x * x + F.z * z) / ((Math.hypot(x, z) * Math.hypot(F.x, F.z)) || 1); return k > 0.5 ? 0 : 1.1 * (0.5 - k) + (k < 0 ? 2 : 0) }
+function diSpalle(F, faccia) { const x = P.x - faccia.x, z = P.z - faccia.z, k = (F.x * x + F.z * z) / ((Math.hypot(x, z) * Math.hypot(F.x, F.z)) || 1); return k > 0.75 ? 0 : 1.1 * (0.75 - k) + (k < 0 ? 2 : 0) }
 const O = V()
 /** Quanto quadro si prende la gente che sta fra l'obiettivo e chi si guarda: 0 niente, 1 tutto; molto di più se copre la faccia. io: gli occhi di chi gioca, o null se è lui il soggetto. */
 function ingombro(compagnia, chi, altro, io, faccia, fov, aspect) {
@@ -86,7 +86,7 @@ function ingombro(compagnia, chi, altro, io, faccia, fov, aspect) {
     const x = q.x - P.x, z = q.z - P.z, d = Math.hypot(x, z); if (d < largo + 0.12) return 5; if (d > l - 0.1 || x * mx + z * mz <= 0) return 0 // dietro l'obiettivo o dietro chi si guarda
     const c = Math.atan2(mx * z - mz * x, mx * x + mz * z), w = Math.asin(Math.min(1, largo / d)); return Math.max(0, Math.min(meta, c + w) - Math.max(-meta, c - w)) / (2 * meta) + (Math.abs(c - viso) < w + 0.1 / l ? 3 : 0)
   }
-  let s = io ? uno(io, 0.34) : 0; for (const a of compagnia.attori.values()) if (a.pronto && a.s.gruppo.visible && a.chi.id !== chi && a.chi.id !== altro) s += uno(a.occhio(O), 0.34)
+  let s = io ? uno(io, 0.4) : 0; for (const a of compagnia.attori.values()) if (a.pronto && a.s.gruppo.visible && a.chi.id !== chi && a.chi.id !== altro) s += uno(a.occhio(O), 0.4)
   for (const b of compagnia.piantati ?? []) if (b.visible) s += 0.6 * uno(b.position, 0.05) // i bastoni piantati nella neve
   return s
 }

@@ -74,7 +74,7 @@ if (voglio('denti') || voglio('scatti')) {
       for (const umore of [{}, { sorriso: 1 }, { rabbia: 1 }]) for (const [nome, f] of prove) {
         if (Object.keys(umore).length && nome.startsWith('frase')) continue
         M.v.fill(0); M.v[MOSSE.sorriso] = (umore.sorriso ?? 0) * 0.85; M.v[MOSSE.broncio] = (umore.rabbia ?? 0) * 0.37; Object.assign(M.b.F, f); M.b.arco = M.b.chiude = 0; M.b.metti(M.v, umore, 1)
-        for (const rot of nome.startsWith('frase') ? [0] : [0, 0.6]) { const [P, D, G] = M.tutte.map((o, i) => zeta(o, rot, i === 0)); const da = [], db = []
+        for (const rot of nome.startsWith('frase') ? [0] : [0, 0.6]) { const [P, D, G = new Float32Array(D.length).fill(-1)] = M.tutte.map((o, i) => zeta(o, rot, i === 0)); /* la bocca di Codex ha la lingua nella stessa maglia dei denti */ const da = [], db = []
           for (let k = 0; k < P.length; k++) { if (P[k] > 0.08) { const a = D[k] - P[k], b = G[k] - P[k]; if (a > 0.0004 && a < 0.004) da.push(a); if (b > 0.0004 && b < 0.004) db.push(b) } if (D[k] > 0.1 && G[k] > P[k] && G[k] > D[k] + 0.0004) traDenti = Math.max(traDenti, G[k] - D[k]) }
           // il quarto punto più sporgente: uno solo sul filo del contorno è la griglia, un dente vero ne copre un quarto di millimetro per volta
           for (const [L, che] of [[da, 0], [db, 1]]) { const z = L.sort((p, q) => q - p)[3] ?? 0; if (che) lingua = Math.max(lingua, z); else if (z > denti) { denti = z; quale = nome + JSON.stringify(umore) } }

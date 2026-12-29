@@ -131,7 +131,7 @@ function ombra(m, uFuori, chiave, bagnato) {
     era?.call(m, s, r); s.uniforms.uFuori = uFuori
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying float vDentro;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvDentro=smoothstep(.062,.1215,position.z);')
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vDentro; uniform float uFuori;')
-      .replace('#include <opaque_fragment>', `float luceBocca=mix(.13,mix(.42,.86,uFuori),vDentro*vDentro);\noutgoingLight=max(outgoingLight*luceBocca*vec3(1.05,.98,.90),vec3(.05,.015,.013)*uFuori);\n${bagnato ? 'outgoingLight+=vec3(.05,.045,.045)*uFuori*vDentro*pow(max(0.,dot(normal,normalize(normalize(vViewPosition)+vec3(-.2,.75,.5)))),42.);\n' : ''}#include <opaque_fragment>`)
+      .replace('#include <opaque_fragment>', `float luceBocca=mix(.13,mix(.42,.86,uFuori),vDentro*vDentro);\noutgoingLight=max(outgoingLight*luceBocca*vec3(1.05,.98,.90),vec3(.05,.015,.013)*uFuori); outgoingLight/=1.+1.5*max(outgoingLight.r,max(outgoingLight.g,outgoingLight.b)); // col sole in faccia lo smalto non si brucia: i denti non sono mai più chiari della pelle\n${bagnato ? 'outgoingLight+=vec3(.05,.045,.045)*uFuori*vDentro*pow(max(0.,dot(normal,normalize(normalize(vViewPosition)+vec3(-.2,.75,.5)))),42.);\n' : ''}#include <opaque_fragment>`)
   }
   m.customProgramCacheKey = () => chiave; m.needsUpdate = true
 }
