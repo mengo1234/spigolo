@@ -39,8 +39,8 @@ export function corporatura(d, donna, vecchio, dirndl = false) {
     const [petto, vita, fianchi, sedere, robusto] = { minuta: [.08, .42, .05, .18, -.34], atletica: [.28, .38, .16, .55, -.02], media: [.48, .58, .42, .46, .04], formosa: [1, 1, .95, .95, .02], morbida: [.85, .22, .80, .70, .60], pera: [.36, .70, .95, .88, .14] }[q], v = (x, a) => Math.min(1, Math.max(0, x + d.fra(-a, a)))
     return { tipo: q, petto: v(petto, .10), vita: v(vita, .08) * (vecchio ? .55 : 1), fianchi: v(fianchi, .09), sedere: v(sedere, .09), robusto: robusto + d.fra(-.08, .08), pancia: (q === 'morbida' ? d.fra(.15, .4) : 0) + (vecchio ? .12 : 0), cala: vecchio ? 1 : 0, spalle: Math.max(vecchio ? -.28 : -.36, d.fra(-.25, .15) + ({ minuta: -.20, atletica: .55, formosa: -.20, pera: -.25 }[q] ?? 0)), statura: { minuta: .965, atletica: 1.02, morbida: .985 }[q] ?? 1 }
   }
-  const q = vecchio ? d.uno(['pancia', 'pancia', 'largo', 'asciutto', 'medio']) : d.uno(['asciutto', 'asciutto', 'medio', 'medio', 'medio', 'atletico', 'atletico', 'largo', 'pancia'])
-  const [robusto, spalle, pancia] = { asciutto: [-.24, -.25, 0], medio: [.06, 0, .05], atletico: [.12, .75, 0], largo: [.52, .60, .18], pancia: [.42, .05, .85] }[q]
+  const q = vecchio ? d.uno(['pancia', 'robusto', 'massiccio', 'asciutto', 'medio']) : d.uno(['asciutto', 'asciutto', 'medio', 'medio', 'medio', 'atletico', 'atletico', 'robusto', 'pancia', 'massiccio'])
+  const [robusto, spalle, pancia] = { asciutto: [-.24, -.25, 0], medio: [.06, 0, .05], atletico: [.12, .75, 0], robusto: [.46, .25, .55], pancia: [.12, -.10, .88], massiccio: [.62, .95, .16] }[q]
   return { tipo: q, robusto: robusto + d.fra(-.08, .08), spalle: spalle + d.fra(-.25, .25), pancia: Math.max(0, pancia + d.fra(-.12, .15) * (pancia ? 1 : 0)), petto: 0, vita: 0, fianchi: 0, sedere: 0, cala: 0 }
 }
 /** Le chiome erano una calotta dipinta sul cranio: il volume cresce dietro la fronte e in cima, all'attaccatura resta zero. */
