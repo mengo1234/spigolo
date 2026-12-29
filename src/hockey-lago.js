@@ -32,8 +32,8 @@ export class HockeyLago {
 
   // ───────── Tu
   offerta(x, z) {
-    const m = this.vita.tuoi; if (!m || Math.hypot(x - VARCO.x, z - VARCO.z) > 2.6) return null; if (this.tu) return { x: VARCO.x, z: VARCO.z, r: 1.5, nome: 'Esci dalla partita', figura: 'gara', fai: () => this.esce() }
-    return { x: VARCO.x, z: VARCO.z, r: 2.6, prima: 1, nome: 'Entra in partita', figura: 'gara', fai: () => this.entra(m) }
+    const m = this.vita.tuoi; if (!m || Math.hypot(x - VARCO.x, z - VARCO.z) > (this.tu ? 2.6 : 3.4)) return null; if (this.tu) return { x: VARCO.x, z: VARCO.z, r: 1.5, nome: 'Esci dalla partita', figura: 'gara', fai: () => this.esce() }
+    return { x: VARCO.x, z: VARCO.z, r: 3.4, prima: 1, nome: 'Entra in partita', figura: 'gara', fai: () => this.entra(m) }
   }
   entra(m) {
     if (this.tu) return; this.dentro = false; this.via = 0; this.libero = false; const P = this.partita, g = P.G[4]; g.tu = true; this.tu = m; const L = this.persone.find((q) => q.g === g); if (L) { L.panca = new Pattinata(g.S.x, g.S.z, g.S.rotta); L.panca.vx = g.S.vx; L.panca.vz = g.S.vz; L.S = L.panca } g.S = m.S; g.tiro = null; g.lato = 1; m.W = {}; m.prende = 0; m.e = new Float32Array(16)

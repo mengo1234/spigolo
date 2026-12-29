@@ -43,7 +43,7 @@ export class GenteLago {
   gira(p, dt) {
     const { S } = p.lagoL, X = (S.x - ANELLO.x) / (ANELLO.a - 2.6), Z = (S.z - ANELLO.z) / (ANELLO.b - 2.4), a = Math.atan2(Z, X) - 0.38 / (1 + 0.05 * S.v), r = 1 + 0.16 * Math.sin(p.t * 0.21 + p.giro0), x0 = S.x, z0 = S.z; let tx = ANELLO.x + Math.cos(a) * (ANELLO.a - 2.6) * r, tz = ANELLO.z + Math.sin(a) * (ANELLO.b - 2.4) * r; { const dx = tx - PICCOLI.x, dz = tz - PICCOLI.z, m = Math.hypot(dx, dz) || 1, R = PICCOLI.r + 2; if (m < R) { tx = PICCOLI.x + dx / m * R; tz = PICCOLI.z + dz / m * R } } /* si gira al largo dal muretto dei piccoli */ const corre = Math.sin(p.t * 0.17 + p.giro0 * 2) > -0.62, e = p.gruppo.eroe, qx = e.x + 396 - S.x, qz = e.z + 484 - S.z, l = Math.hypot(qx, qz)
     let v = Math.atan2(tx - S.x, -(tz - S.z)), frena = false; if (l < 3 && l > 0.1) { const b = giro(Math.atan2(qx, -qz) - v); if (Math.abs(b) < 0.7) { v -= Math.sign(b || 1) * (0.8 - Math.abs(b)); frena = l < 1.1 && S.v > 1 } } for (const o of this.persone) if (o.S !== S && !o.p.rif.bambino) { const dx = S.x - o.S.x, dz = S.z - o.S.z, m = Math.hypot(dx, dz) || 1; if (m < 1) { S.x += dx / m * dt * 0.8; S.z += dz / m * dt * 0.8 } }
-    S.passo(dt, { verso: v, quanto: corre ? 0.85 : 0.26 /* anche chi si lascia andare passa il peso, piano */, frena, tetto: 2.9 + 0.9 * (p.seme % 3), calma: 0.55 }); fermaPiccoli(S, x0, z0, 0.35); p.lagoL.posa(p, dt)
+    S.passo(dt, { verso: v, quanto: corre ? 0.85 : 0.58 /* anche chi si lascia andare passa il peso, piano */, frena, tetto: 2.9 + 0.9 * (p.seme % 3), calma: 0.55 }); fermaPiccoli(S, x0, z0, 0.35); p.lagoL.posa(p, dt)
   }
   /** Passettini, braccia larghe: si va verso un punto lì vicino e si resta dentro il muretto. */
   piccolo(p, dt) {
