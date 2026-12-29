@@ -1,1 +1,1 @@
-[{"dove":"ubuntu","nome":"media","fai":"PIEGA=.012 PESO=.4 bash strumenti/sarto-nedo/nuvola.sh 14 -m inpiedi curva seduto"},{"dove":"ubuntu","nome":"dura","fai":"PIEGA=.03 PESO=.5 TIRO=80 AREA=120 bash strumenti/sarto-nedo/nuvola.sh 14 -d inpiedi curva seduto"}]
+[{"dove":"ubuntu","nome":"foto","fai":"bash strumenti/sarto-nedo/foto.sh -m -d"},{"dove":"ubuntu","nome":"sci","fai":"PIEGA=.012 PESO=.4 SUFFISSO=-m node strumenti/sarto-nedo/simula.mjs sci-curve 14; cp prove/uscite/sarto-nedo/sci* prove/uscite/nuvola/"}]
