@@ -261,3 +261,12 @@ Registrato in partita sui Mac (giri annotati sopra), **mai ascoltato da una pers
 - `src/profili-voci.js` non ritocca più tono e cadenza dei sei: la voce è già la loro. Movimenti della bocca riallineati per tutte.
 - **Difetto piccolo rimasto:** cinque numeri gridati da Otto e Jonas («Settantacinque all'ora!») il programma li riconosce quasi del tutto ma non perfettamente. Da giudicare a orecchio.
 - Mai sentite in partita.
+
+## Armi e granate: da dove si parte (29 dicembre 2026, ramo `claude/spigolo-armi-suoni`)
+Letto il codice e le regole della regia (`armi-regole.md`). **Nessun suono nuovo è ancora scritto.**
+- **Com'è adesso:** `src/armi-suoni.js` fa ogni colpo con tre soffi di rumore, un tono e sette ritorni a caso della valle, uguali in bosco, in paese e al chiuso. La ricarica è quattro scatti a tempi fissi. `bossolo()` esiste ma nessuno lo chiama. Fumo, accecante, colla e vernice non hanno suono.
+- **Il posto si sa già:** `src/luoghi.js`, `stato()` dà cresta, bosco, conca, paese, dentro, fitto e muro. La coda del colpo deve leggere da lì; `src/eco.js` aggiunge già riflessi a tutto quello che passa da `suono.g`, quindi attenzione a non contarli due volte.
+- **Chi chiama:** `armi.js` (254-275), `granate.js` (94-155), `carabinieri.js` (248-255), `risposta-pista.js`, `azione.js`, `disarmo.js`, `scorte-monte.js`. Le firme `sparo(id, d, pan)`, `botto(d)`, `ricarica(id)` e `ovatta(k)` devono continuare a funzionare.
+- **Ordine:** fucile a pompa, vernice, mitraglietta e altre armi, bossoli e ricarica (tempi da `ricarica-armi.js` della chat cadute), granate, livelli, pagina d'ascolto prima e dopo.
+- **Prove da allargare:** `prove/audio-mondo.mjs` (sparo, sparo_lontano, pistola, botto) misura già picco, coda e quanto due colpi si somigliano.
+- Solo sintesi nostra: niente da scaricare.
