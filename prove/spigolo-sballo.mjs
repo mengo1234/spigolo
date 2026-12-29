@@ -3,7 +3,7 @@
 // Ogni foglio sballo-<versione>-<scena>-<camera>-N.jpg è una sequenza da leggere come un testo, con l'istante sopra; poi due foto grandi per scena.
 // L'aggancio in main.js non c'è ancora: nel «dopo» lo mette questa pagina, come lo propone il diario, e lo scrive. Nel «prima» stesse scene, senza i venditori.
 import puppeteer from 'puppeteer-core'
-import { mkdirSync, writeFileSync, existsSync } from 'node:fs'
+import { mkdirSync, writeFileSync, existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 const versione = process.argv[2]; if (!['prima', 'dopo'].includes(versione)) { console.error('Scrivi prima o dopo'); process.exit(2) }
 const E = process.env, DOVE = E.USCITE ?? 'prove/uscite/sballo', solo = E.SCENE?.split(','), rapida = !!E.RAPIDA; mkdirSync(DOVE, { recursive: true })
@@ -13,6 +13,9 @@ const SCENE = {
   fumata: { ogni: 0.5, fogli: 5, camere: ['viso', 'gioco'], fuma: 1 }, accendino: { ogni: 0.1, fogli: 3, camere: ['bocca'], fuma: 1, da: 2.9 }, sballo: { ogni: 1.2, fogli: 2, camere: ['gioco'], su: 1, scia: 1 }, visioni: { visioni: 1 }, pattuglia: { ogni: 0.4, fogli: 2, camere: ['gioco', 'legge'], fuma: 1, pattuglia: 1, da: 8 },
 }
 const chrome = E.CHROME ?? ['C:/Program Files/Google/Chrome/Application/chrome.exe', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/google-chrome'].find((p) => existsSync(p))
+// il gioco servito è quello di questa cartella? Se la porta è di un'altra chat ci si ferma qui
+for (const f of ['src/main.js', 'src/scena.js', ...(versione === 'dopo' ? ['src/sballo-scena.js', 'src/spaccio.js'] : [])]) { const r = await fetch(`http://127.0.0.1:${E.PORTA ?? 5410}/${f}?raw`).then((q) => q.text()).catch((e) => e.message), m = r.match(/^export default (".*")/m); let suo = null; try { suo = JSON.parse(m[1]) } catch {} if (suo?.replaceAll('\r', '') !== readFileSync(f, 'utf8').replaceAll('\r', '')) { console.error(`${f}: sulla porta ${E.PORTA ?? 5410} non c'è il codice di questa cartella`); process.exit(3) } }
+if (E.SOLO_PORTA) { console.log('porta giusta'); process.exit(0) }
 const b = await puppeteer.launch({ executablePath: chrome, headless: true, protocolTimeout: 900000, args: ['--enable-gpu', `--use-angle=${E.ANGOLO ?? (process.platform === 'darwin' ? 'metal' : 'd3d11')}`, '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required', '--mute-audio'] })
 const errori = [], esiti = []; let no = 0
 async function apri() {
