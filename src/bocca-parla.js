@@ -136,6 +136,17 @@ function ombra(m, uFuori, chiave, bagnato) {
   m.customProgramCacheKey = () => chiave; m.needsUpdate = true
 }
 
+/** Nella bocca di Codex l'interno della guancia arriva fino all'angolo delle labbra: in piena luce, da vicino, sembrava una lingua di lato. Verso gli angoli si fa buio; lo smalto dei denti no. */
+function angoli(m) {
+  const era = m.onBeforeCompile
+  m.onBeforeCompile = (s, r) => {
+    era?.call(m, s, r)
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying float vAngolo;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvAngolo=abs(position.x);')
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vAngolo;').replace('#include <opaque_fragment>', 'outgoingLight*=mix(vec3(1.),vec3(.26,.20,.20),smoothstep(.005,.019,vAngolo)*(1.-smoothstep(.44,.74,diffuseColor.g/max(.001,diffuseColor.r))));\n#include <opaque_fragment>')
+  }
+  m.customProgramCacheKey = () => 'bocca-angoli'; m.needsUpdate = true
+}
+
 /** I denti di chi gioca hanno già la loro ombra (conBocca in volti.js), ma in fondo arrivava al nero: lo stesso minimo di rosso scuro degli altri. */
 function fondo(m, uFuori) {
   const era = m.onBeforeCompile
@@ -167,7 +178,7 @@ export class BoccaParla {
     this.lato = caso(seme + 11) < 0.5 ? -1 : 1; this.viva = new THREE.Vector2(); const loro = this.loro = linguaLoro(teste[1].geometry, this.lato)
     if (giocatore && !loro && !CUCITE.has(teste[0].geometry)) arrotondaLabbra(teste[0].geometry) // e non ha la parete interna: di lato ci si vedeva attraverso
     this.da = []; teste.forEach((o, i) => { if (i === 1 || !o.geometry.morphAttributes.position) return; this.da[i] = cuci(o.geometry, this.lato); this.aggiorna(o) }); pelleViva(teste[0].material, { value: this.viva })
-    if (loro) { this.aggiorna(teste[1]); return } // lingua, gola, guance e luce ci sono già
+    if (loro) { this.aggiorna(teste[1]); angoli(teste[1].material); return } // lingua, gola, guance e luce ci sono già
     const denti = teste[1], g = linguaPer(denti), M = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.34, side: THREE.DoubleSide, envMapIntensity: 0.5 })
     this.lingua = new THREE.SkinnedMesh(g, M); this.lingua.frustumCulled = false; this.lingua.name = 'lingua'; denti.parent.add(this.lingua); if (denti.skeleton) this.lingua.bind(denti.skeleton, denti.bindMatrix); this.lingua.updateMorphTargets()
     const p = parete(teste[0].geometry); if (p) { const c = new THREE.MeshStandardMaterial({ color: '#8f413e', roughness: 0.62, side: THREE.DoubleSide, envMapIntensity: 0.25 }); this.parete = new THREE.SkinnedMesh(p, c); this.parete.name = 'guancia-dentro'; this.parete.frustumCulled = false; denti.parent.add(this.parete); if (teste[0].skeleton) this.parete.bind(teste[0].skeleton, teste[0].bindMatrix); this.parete.updateMorphTargets(); ombra(c, this.uFuori, 'guancia-parla', false) }

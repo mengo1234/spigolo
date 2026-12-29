@@ -1,4 +1,4 @@
-<<<<<<< claude/spigolo-facce-gente
+<<<<<<< HEAD
 name: Mondo Windows su Mac
 run-name: Mondo ${{ github.event.head_commit.message }}
 on:
@@ -51,7 +51,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-<<<<<<< claude/spigolo-facce-gente
+<<<<<<< HEAD
       - id: base
         run: |
           read -r base tema < prove/mondo-mac.txt

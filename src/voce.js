@@ -147,6 +147,8 @@ export class Voce {
   intorno(S, camera, dt) {
     this.camera = camera
     if (!this.tracce && this.suono?.c?.state === 'running') { this.tracce = true; prepara(this.suono.c, [() => corde(this.suono.c)]); this.fumo?.prepara() }
+    this.radio?.passo(S, camera, dt, this.accesa) // con la voce spenta resta la musica delle stazioni
+    if (this.colonna) this.colonna.radio = this.radio?.livello ?? 0
     this.colonna?.passo(S, dt, this.accesa)
     this.luoghi?.passo(S, camera, dt) // i luoghi non sono voci: restano anche con la voce spenta
     if (!this.accesa || this.suono?.c?.state !== 'running') return this.vicine.ferma()
