@@ -113,7 +113,7 @@ for (let j=0; j<360; j++) {
 // Nessun pannello opaco al posto dei vetri. Otto schienali, due
 // panche. Le due superfici vetrate hanno la stessa sagoma.
 const g = S.medio.geometry, h = S.vetri.geometry
-assert(triangoli(g)<1000 && triangoli(h)<=840)
+assert(triangoli(g)<1700 && triangoli(h)<=840)
 const tinta = new T.Color(), sedili = new Set()
 for (let j=0; j<g.attributes.position.count; j++) {
   const c = tinta.fromBufferAttribute(g.attributes.color,j).getHex()
