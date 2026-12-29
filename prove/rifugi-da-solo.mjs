@@ -10,7 +10,7 @@ const [dir = 'prove/uscite/rifugi-da-solo', scena = 'muro', ...solo] = process.a
 const via = (x) => 14 * Math.sin((x + 120) / 4 / 13), m = (x, d) => [x, via(x) + d]
 const lungo = (x, d, y, x1, d1, y1, f) => { const [a, b] = m(x, d), [e, g] = m(x1, d1); return [[a, y, b], [e, y1, g], f] }
 const VISTE = {
-  muro: { 'valle-10m': lungo(-8, -5.5, 1.9, 2, 3.8, 0.5, 45), 'valle-2m': lungo(0, 1.9, 1.45, 1.2, 3.8, 0.45, 50), 'valle-50cm': lungo(0, 3.15, 0.75, 0.25, 3.75, 0.36, 50), 'valle-neve': lungo(-2.5, 2.6, 1.5, 3, 4, 0.72, 40), 'valle-sotto': lungo(-5, 10, -1.2, 1, 4.3, -1.6, 50), 'monte-10m': lungo(-8, 5.5, 1.9, 2, -4, 1.2, 45), 'monte-2m': lungo(0, -1.9, 1.5, 1.2, -4, 1.1, 50), 'monte-50cm': lungo(0, -3.35, 1.15, 0.2, -4.0, 1.0, 50) },
+  muro: { 'valle-10m': lungo(-8, -2.4, 1.9, 2, 3.8, 0.5, 45), 'valle-2m': lungo(0, 1.9, 1.45, 1.2, 3.8, 0.45, 50), 'valle-50cm': lungo(0, 3.15, 0.75, 0.25, 3.75, 0.36, 50), 'valle-neve': lungo(-2.5, 2.6, 1.5, 3, 4, 0.72, 40), 'valle-sotto': lungo(-5, 10, -1.2, 1, 4.3, -1.6, 50), 'monte-10m': lungo(-8, 5.5, 1.9, 2, -4, 1.2, 45), 'monte-2m': lungo(0, -1.9, 1.5, 1.2, -4, 1.1, 50), 'monte-50cm': lungo(0, -3.35, 1.15, 0.2, -4.0, 1.0, 50) },
   stubn: { 'sala-10m': [[-5.78, -3.38, -22.28], [-1.6, -4.58, -13.64], 40], 'sala-2m': [[-2.56, -4.18, -15.62], [-1.6, -4.68, -13.64], 55], 'sala-50cm': [[-1.75, -4.2, -14.1], [-1.2, -4.75, -10.5], 65], 'stube-10m': [[9.5, -3.38, -22.8], [7.1, -4.58, -13.64], 40], 'stube-2m': [[6.2, -4.18, -15.62], [7.1, -4.68, -13.64], 55], 'stube-50cm': [[7.2, -4.2, -14.1], [6.8, -4.75, -10.5], 65], 'casa-2m': [[-6.4, 2.2, -1.2], [-7, 2, -3.36], 50], 'casa-50cm': [[-7.05, 2.15, -2.86], [-6.6, 1.7, -6], 65], 'bar-2m': [[3.2, 2.1, 3.4], [3.8, 1.95, 1.44], 50], 'bar-50cm': [[3.75, 2.05, 1.94], [4.2, 1.6, -1.5], 65], 'passa-26m': [[1.7, -2.1, -39], [-1.6, -4.58, -13.64], 11], 'passa-30m': [[1.9, -2.0, -43], [-1.6, -4.58, -13.64], 10] },
   pelle: { '2m': [[0.7, 1.35, 1.7], [0, 0.5, 0.1], 45], '50cm': [[0.45, 0.85, 0.5], [0.33, 0.46, 0.1], 45], '10m': [[3, 1.7, 9], [0, 0.5, 0], 20] },
   civico: Object.fromEntries([0, 1, 2].flatMap((i) => [[`${i}-2m`, i], [`${i}-10m`, i]])),
@@ -22,7 +22,7 @@ try {
   b = await puppeteer.launch({ executablePath: E.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 280000, args: ['--no-sandbox', '--enable-gpu', '--use-angle=' + (E.ANGOLO || 'd3d11'), '--ignore-gpu-blocklist', '--enable-unsafe-swiftshader', '--mute-audio'] })
   const p = await b.newPage(), L = +(E.L || 1200), H = +(E.A || 800); await p.setViewport({ width: L, height: H })
   p.on('pageerror', (e) => { errori.push(e.message); console.log('ERR', e.message.slice(0, 600)) }); p.on('console', (q) => { const t = q.text(); if (q.type() === 'error' && !/Failed to load resource/.test(t) || /\[stubn\]|\[persone\]/.test(t)) { errori.push(t.slice(0, 1500)); console.log('  !', t.slice(0, 900)) } })
-  await p.goto(`http://127.0.0.1:${libera}/prove/rifugi-da-solo.html?scena=${scena}&livello=${E.LIVELLO || 'ultra'}${E.SERA ? '&sera' : ''}${solo.some((n) => /^(sala|stube|passa)/.test(n)) ? '&nord' : ''}`); await p.waitForFunction('window.pronto', { timeout: 200000 }); console.log('pronto', JSON.stringify(await p.evaluate(() => ST.triangoli ?? '')))
+  await p.goto(`http://127.0.0.1:${libera}/prove/rifugi-da-solo.html?scena=${scena}&livello=${E.LIVELLO || 'ultra'}${E.SERA ? '&sera' : ''}${solo.some((n) => /^(sala|stube|passa)/.test(n)) ? '&nord' : ''}`); for (let i = 0; !(await p.evaluate('window.pronto')); i++) { if (errori.length || i > 600) throw new Error('la pagina non è partita'); await new Promise((f) => setTimeout(f, 200)) }; console.log('pronto', JSON.stringify(await p.evaluate(() => ST.triangoli ?? '')))
   for (const [nome, v] of Object.entries(VISTE)) {
     if (solo.length && !solo.some((q) => nome.startsWith(q))) continue
     const q = await p.evaluate(async (v, scena, vicino, film, passo, ms) => {
@@ -37,5 +37,5 @@ try {
     if (q.manca) { mancano.push(nome); continue } if (q.nera) mancano.push(nome + ': nera'); if (!q.finita) mancano.push(nome + ': incompleta')
     const coda = E.SERA ? '-sera' : ''; writeFileSync(join(dir, `${scena}-${nome}${coda}.jpg`), Buffer.from(q.foto.split(',')[1], 'base64')); if (q.film) writeFileSync(join(dir, `${scena}-${nome}${coda}-film.jpg`), Buffer.from(q.film.split(',')[1], 'base64')); delete q.foto; delete q.film; console.log(nome, JSON.stringify(q))
   }
-} finally { await b?.close(); servo.kill() }
+} catch (e) { errori.push(e.message); console.log('ERR', e.message) } finally { await b?.close(); servo.kill() }
 console.log(errori.length, 'errori,', mancano.length, 'mancanze', mancano.join('; ')); if (errori.length || mancano.length) process.exitCode = 1

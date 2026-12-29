@@ -99,7 +99,7 @@ export function sassi(LX = 1024, LY = 512) {
   const ROCCE = [[127, 126, 122], [115, 117, 120], [136, 130, 120], [119, 111, 103], [150, 148, 142], [100, 100, 99]]
   const S = [], lontano = (o, x, y) => { const X = giro(o.x - x, 3.2), Y = giro(o.y - y, 1.6); return Math.sqrt(o.a * X * X + 2 * o.b * X * Y + o.c * Y * Y) }
   for (const [r0, r1, prove, basta] of [[0.125, 0.092, 60, 9], [0.082, 0.056, 420, 60], [0.054, 0.034, 1500, 999], [0.030, 0.019, 1600, 999]]) for (let k = 0, messe = 0; k < prove && messe < basta; k++) {
-    const s = S.length + k * 1.37 + r0 * 900, r = r1 + (r0 - r1) * caso(s, 1), x = caso(s, 2) * 3.2, y = caso(s, 3) * 1.6, lunga = 0.44 + 0.50 * caso(s, 4) ** 0.8, g = (caso(s, 5) - 0.5) * (r > 0.055 ? 0.55 : 1.5), co = Math.cos(g), se = Math.sin(g), l2 = lunga * lunga
+    const s = S.length + k * 1.37 + r0 * 900, r = r1 + (r0 - r1) * caso(s, 1), x = caso(s, 2) * 3.2, y = caso(s, 3) * 1.6, lunga = 0.36 + 0.50 * caso(s, 4), g = (caso(s, 5) - 0.5) * (r > 0.055 ? 0.35 : 1.1), co = Math.cos(g), se = Math.sin(g), l2 = lunga * lunga
     const o = { x, y, r, s: S.length * 3.7 + 1, a: l2 * co * co + se * se, b: (l2 - 1) * co * se, c: l2 * se * se + co * co }
     if (S.every((q) => Math.min(lontano(q, x, y), lontano(o, q.x, q.y)) > (q.r + r) * (r > 0.055 ? 0.72 : 0.78))) { S.push(o); messe++ }
   }
@@ -114,12 +114,12 @@ export function sassi(LX = 1024, LY = 512) {
     const { N } = L, M = N.length; let m = 1e9, z0 = 0; for (let z = 0; z < M; z += 6) { const dx = giro(x - N[z], 3.2), dy = giro(y - N[z + 1], 1.6), d = N[z + 3] * dx * dx + 2 * N[z + 4] * dx * dy + N[z + 5] * dy * dy - N[z + 2]; if (d < m) { m = d; z0 = z } }
     const P = L.L[z0 / 6], ux = giro(x - N[z0], 3.2), uy = giro(y - N[z0 + 1], 1.6), g0x = N[z0 + 3] * ux + N[z0 + 4] * uy, g0y = N[z0 + 4] * ux + N[z0 + 5] * uy
     let bordo = 1; for (let z = 0; z < M; z += 6) if (z !== z0) { const dx = giro(x - N[z], 3.2), dy = giro(y - N[z + 1], 1.6), v = N[z + 3] * dx * dx + 2 * N[z + 4] * dx * dy + N[z + 5] * dy * dy - N[z + 2] - m; if (v < bordo * 0.6) { const ex = N[z + 3] * dx + N[z + 4] * dy - g0x, ey = N[z + 4] * dx + N[z + 5] * dy - g0y, e = v / (2 * Math.sqrt(ex * ex + ey * ey) + 1e-6); if (e < bordo) bordo = e } }
-    const px = giro(x - P.x, 3.2), py = giro(y - P.y, 1.6), fuga = 0.0025 + 0.006 * caso(P.s, 7) * k * 2, su = lim((bordo - fuga) / (0.009 + 0.008 * caso(P.s, 8)))
+    const px = giro(x - P.x, 3.2), py = giro(y - P.y, 1.6), fuga = 0.0008 + 0.0035 * caso(P.s, 7) * k * 2, su = lim((bordo - fuga) / (0.009 + 0.008 * caso(P.s, 8)))
     let taglio = 0.12; for (const [u, v, h] of P.piani) taglio = Math.min(taglio, h - u * px - v * py)
     const rotta = 0.5 * n(fx, fy, 46, 23, 9) + 0.5 * w, strati = n(fx, (((fy + px * P.piega * 0.2) % 1) + 1) % 1, 10, 140, 6), faccia = P.alta + taglio * 0.95 + 0.06 * (strati - 0.5) + 0.16 * (rotta - 0.5) + 0.04 * Math.floor(rotta * 7 + strati * 0.8) / 3 + 0.05 * (g - 0.5)
-    const fondo = 0.06 + 0.10 * f + 0.06 * g, alto = lim(fondo * (1 - su) + faccia * su)
+    const fondo = 0.20 + 0.16 * f + 0.08 * g, alto = lim(fondo * (1 - su) + faccia * su)
     const sporco = lim((n(fx, fy, 14, 7, 7) - 0.48) * 3), ruggine = P.caldo * lim((f * 0.5 + k * 0.6 - 0.42) * 2.4), luce = P.tono * (0.80 + 0.20 * strati + 0.12 * g + 0.10 * f + 0.10 * (sale - 0.5)) * (1 - 0.20 * sporco) * (0.80 + 0.20 * lim(bordo / 0.03))
-    for (let z = 0; z < 3; z++) { const pietra = (P.roccia[z] * (1 - 0.5 * ruggine) + [140, 116, 90][z] * 0.5 * ruggine) * luce, malta = [84, 80, 74][z] * (0.70 + 0.35 * f + 0.2 * g); D[o + z] = Math.max(0, Math.min(255, malta * (1 - su) + pietra * su)) }
+    for (let z = 0; z < 3; z++) { const pietra = (P.roccia[z] * (1 - 0.5 * ruggine) + [140, 116, 90][z] * 0.5 * ruggine) * luce, malta = [118, 114, 106][z] * (0.70 + 0.35 * f + 0.2 * g); D[o + z] = Math.max(0, Math.min(255, malta * (1 - su) + pietra * su)) }
     D[o + 3] = alto * 255
   }
   const t = new THREE.DataTexture(D, LX, LY, THREE.RGBAFormat); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 8; t.needsUpdate = true; return t
@@ -142,11 +142,13 @@ const MURO_COLORE = /* glsl */`
     t=textureGrad(map,u,d0,d1); vec2 e=max(vec2(1.6/1024.,1.6/512.),.7*vec2(length(vec2(d0.x,d1.x)),length(vec2(d0.y,d1.y))));
     float hx=textureGrad(map,u+vec2(e.x,0.),d0,d1).a-textureGrad(map,u-vec2(e.x,0.),d0,d1).a, hy=textureGrad(map,u+vec2(0.,e.y),d0,d1).a-textureGrad(map,u-vec2(0.,e.y),d0,d1).a;
     muStorta=(gu*hx/(2.*e.x)+gv*hy/(2.*e.y))*${FONDO};
-    t.rgb*=mix(.40,1.55,smoothstep(.08,.50,t.a)); // in fondo ai giunti arriva poca luce
+    t.rgb*=mix(.62,1.45,smoothstep(.16,.56,t.a)); // in fondo ai giunti arriva poca luce
     #if NUM_DIR_LIGHTS > 0
       if(presso>.0){ vec3 L=directionalLights[0].direction; float su=dot(gN,L); if(su>.03){ vec3 W=(L-gN*su)/max(su,.22)*${FONDO}; vec2 v=vec2(dot(gu,W),dot(gv,W)); float om=0.; for(int i=1;i<=7;i++){ float k=float(i)/7.*(1.-t.a); om=max(om,(textureGrad(map,u+v*k,d0,d1).a-t.a-k)*(1.2-float(i)/14.)); } muSole=1.-presso*smoothstep(.02,.16,om)*.9; } }
     #endif
-  } else { float pezzo=muh(vec3(floor(u.y*.1),floor(u.y),3.)); t.rgb*=.80+.5*mun(vPmu*9.)*media+.25*larga; }
+  } else { float pezzo=muh(vec3(floor(u.y),7.,3.)), fine=mun(vPmu*31.), spacco=mun(vPmu*vec3(14.,46.,14.)); // le lastre: roccia a strati, ognuna del suo grigio, col filo scheggiato e i licheni
+    t.rgb=mix(vec3(.30,.295,.28),vec3(.37,.345,.30),pezzo)*(.72+.42*spacco+.30*(fine-.5)+.25*larga); float lichene=smoothstep(.62,.74,mun(vPmu*17.)*.6+media*.4); t.rgb=mix(t.rgb,vec3(.42,.41,.33),lichene*.55);
+    vec3 dl=vec3(mun(vPmu*31.+vec3(.3,0.,0.))-fine,mun(vPmu*31.+vec3(0.,.3,0.))-fine,mun(vPmu*31.+vec3(0.,0.,.3))-fine); muStorta+=mat3(viewMatrix)*(dl*.9+vec3(0.,(spacco-.5)*.35,0.))*presso; }
   if(vicino>0.){ // da vicino la grana della pietra, che la mappa non può tenere
     vec3 pg=vPmu*190.; float g1=mun(pg), g2=mun(vPmu*430.); t.rgb*=1.+vicino*((g1-.5)*.20+(g2-.5)*.24); vec3 dg=vec3(mun(pg+vec3(.35,0.,0.))-g1,mun(pg+vec3(0.,.35,0.))-g1,mun(pg+vec3(0.,0.,.35))-g1); muStorta+=mat3(viewMatrix)*dg*vicino*.26; }
   t.rgb*=mix(vec3(.80,.79,.78),vec3(1.12,1.10,1.06),larga)*(.90+.2*media); // le ripetizioni non si riconoscono più
