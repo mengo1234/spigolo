@@ -84,15 +84,35 @@ export function segniScarponi(v) {
 export const pancaIntera = (v) => [guscioPanca(v), ...[0, 1, 2, 3].map((k) => imbottitura(-0.6 + k * 0.4, v)), ...dietroGuscio(v), ...segniScarponi(v)]
 export const pancaMedia = (v) => [guscioPanca(v, true), ...[0, 1, 2, 3].map((k) => imbottitura(-0.6 + k * 0.4, v, true)), ...dietroGuscio(v, true)]
 
-/** Da lontano i vetri sono pieni e scuri: del retro del guscio resta la striscia chiara fra la scritta sul vetro e il corrimano, com'è da vicino. */
-export const RETRO_LONTANO = 0x77828a, RETRO_BASSO = -2.62, RETRO_ALTO = -2.505
+/** Da lontano i vetri sono pieni. Hanno i toni che da vicino si vedono attraverso il vetro: chiaro sopra, il guscio appena più chiaro, scuro solo il pannello della scritta.
+ *  Con tutto il vetro scuro il guscio diventava una riga chiara che lo tagliava, e al cambio la cabina saltava. */
+export const RETRO_LONTANO = 0x727e89, VETRO_LONTANO = 0x576779, SCRITTA_LONTANA = 0x1a2530, RETRO_BASSO = -2.62, RETRO_ALTO = -2.505
 
 /** Il guscio dietro i sedili di una seggiola larga `L`: una vasca sola da un fianco all'altro, dove i posti stanno incassati. */
 const VASCA = [[0.160, -3.012], [0.140, -2.998], [-0.150, -2.962], [-0.235, -2.905], [-0.262, -2.800], [-0.284, -2.600], [-0.300, -2.440], [-0.312, -2.372], [-0.330, -2.345], [-0.356, -2.336], [-0.384, -2.348], [-0.398, -2.384], [-0.402, -2.480], [-0.400, -2.640], [-0.378, -2.800], [-0.340, -2.920], [-0.262, -3.010], [-0.120, -3.034], [0.140, -3.026], [0.160, -3.012]]
-export function vascaSeggiola(L, base) {
-  const c = new THREE.Color(base).lerp(new THREE.Color(0x6b747c), 0.45), orlo = c.clone().lerp(new THREE.Color(LISO), 0.4).getHex(), scuro = c.clone().multiplyScalar(0.7).getHex()
-  const M = L / 2, X = [-M, -M + 0.004, -M + 0.02, 0, M - 0.02, M - 0.004, M]
-  const P = [[griglia(X.length - 1, VASCA.length - 1, (i, j) => { const [z, y] = VASCA[j], k = [1, 0.5, 0][Math.min(i, X.length - 1 - i)] ?? 0, zc = j < 3 || j > 16 ? z : -0.335, yc = j < 3 || j > 16 ? -3.012 : Math.max(-2.99, Math.min(-2.37, y)); return [X[i], y + (yc - y) * k, z + (zc - z) * k, j > 6 && j < 12 ? orlo : j < 7 ? scuro : c.getHex()] }), null]]
-  if (fine()) { const n = Math.max(2, Math.round(L / 0.5)); for (let k = 0; k <= n; k++) { const x = (k / n - 0.5) * (L - 0.16); P.push([asta([x, -2.43, -0.400], [x, -2.79, -0.380], 0.009, 6), scuro]) } } // le nervature del retro
+const dolce = (x, a, b) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x) }
+/** Il bordo segue le sedute: sale dietro ogni poggiatesta, scende fra l'uno e l'altro e gira tondo alle due estremità. */
+export function vascaSeggiola(L, base, posti = Math.max(2, Math.round(L / 0.5))) {
+  const ricca = fine(), c = new THREE.Color(base).lerp(new THREE.Color(0x6b747c), 0.45), tinta = (k, f) => c.clone().lerp(new THREE.Color(k), f).getHex(), orlo = tinta(LISO, 0.4), liso = tinta(LISO, 0.68), scuro = c.clone().multiplyScalar(0.7).getHex(), nervo = tinta(LISO, 0.2)
+  const M = L / 2, passo = L / posti, R = 0.15, per = ricca ? 12 : 4, X = [-M, -M + 0.004, -M + 0.012, -M + 0.03, -M + 0.06, -M + 0.1]; for (let k = 1; k < posti * per; k++) { const x = -M + k * passo / per; if (Math.abs(x) < M - 0.12) X.push(x) } X.push(...X.slice(0, 6).reverse().map((x) => -x))
+  const cresta = (x) => { const t = ((x + M) / passo) % 1; return (0.5 - 0.5 * Math.cos(2 * PI * t)) ** 0.7 }, angolo = (x) => { const e = 1 - Math.min(1, (M - Math.abs(x)) / R); return R * (1 - Math.sqrt(Math.max(0, 1 - e * e))) }
+  /** Il punto j del giro alla distanza x dal centro. */
+  const punto = (x, j) => { const [z, y] = VASCA[j], su = dolce(y, -2.80, -2.40), k = cresta(x), fuori = j > 9 && j < 16, giu = j > 2 && j < 17 ? 1 - su : 0; return [z - (fuori ? 0.014 * k * dolce(y, -2.95, -2.7) : j > 5 && j < 10 ? 0.022 * k : 0), y + su * (-0.05 + 0.155 * k - angolo(x)) + giu * dolce(-y, 2.75, 3.0) * 0.35 * angolo(x)] }
+  const P = [[griglia(X.length - 1, VASCA.length - 1, (i, j) => { const x = X[i], [z, y] = punto(x, j), k = [1, 0.5, 0.12][Math.min(i, X.length - 1 - i)] ?? 0, piede = j < 3 || j > 16, zc = piede ? z : -0.352, yc = piede ? -3.012 : y; return [x, y + (yc - y) * k, z + (zc - z) * k, j > 6 && j < 12 ? (j > 7 && j < 10 && Math.abs(Math.sin(x * 9.7) + 0.6 * Math.sin(x * 23 + 1)) > 0.75 ? liso : orlo) : j < 7 ? scuro : c.getHex()] }), null]]
+  /** Il retro a una quota: profondità della lamiera lì. */
+  const dietro = (x, y) => { for (let j = 11; j < 15; j++) { const a = punto(x, j), b = punto(x, j + 1); if (y <= a[1] && y >= b[1]) return a[0] + (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) } return punto(x, 12)[0] }
+  // due nervature per posto, larghe e smussate, che si perdono in alto e in basso
+  for (let n = 0; n < posti; n++) for (const d of [-0.21, 0.21]) { const x = -M + (n + 0.5 + d) * passo, alto = punto(x, 11)[1] - 0.035, ys = ricca ? [0, 0.06, 0.5, 0.92, 1] : [0, 0.5, 1], n4 = [[-0.5, 0], [-0.26, 1], [0.26, 1], [0.5, 0]]
+    P.push([griglia(3, ys.length - 1, (i, j) => { const [a, h] = n4[3 - i], y = alto + (-2.86 - alto) * ys[j], capo = j && j < ys.length - 1 ? 1 : 0; return [x + a * 0.045 * (capo ? 1 : 0.6), y, dietro(x, y) + 0.002 - h * capo * 0.015, h ? nervo : c.getHex()] }), null]) }
+  if (!ricca) return P
+  // gli attacchi: una piastra imbullonata fra un posto e l'altro col collare che stringe il tubo di dietro, e una mensola per lato fino all'anello
+  const sella = (x) => { const z = dietro(x, -2.62); P.push([smussata(0.085, 0.17, 0.009, 0.003), VITE, x, -2.62, z - 0.004], [tornito(0.041, 0.041, 0.055, 14), INCAVO, x, -2.62, -0.41, 0, 0, PI / 2], ...bulloni([[x - 0.026, -2.56, z - 0.009], [x + 0.026, -2.56, z - 0.009], [x - 0.026, -2.68, z - 0.009], [x + 0.026, -2.68, z - 0.009]], 'z', -1, 0.009, 0.008)) }
+  for (let n = 1; n < posti; n++) if (posti < 5 || n % 2) sella(-M + n * passo)
+  for (const s of [-1, 1]) { const x = s * (M - 0.075), z = dietro(x, -2.76); P.push([smussata(0.075, 0.12, 0.009, 0.003), VITE, x, -2.76, z - 0.004], [asta([x, -2.76, z - 0.012], [s * (M + 0.066), -2.76, -0.415], 0.017, 8), VITE], ...bulloni([[x, -2.72, z - 0.009], [x, -2.80, z - 0.009]], 'z', -1, 0.009, 0.008)) }
+  // l'uso: graffi di sci e racchette sul retro, neve rimasta negli avvallamenti del bordo
+  for (let n = 0; n < posti * 2; n++) { const x0 = -M + 0.12 + (L - 0.24) * ((n * 0.618 + 0.13) % 1), y0 = -2.46 - 0.36 * ((n * 0.383 + 0.2) % 1), l = 0.05 + 0.07 * ((n * 0.71) % 1), a = -0.7 + 1.6 * ((n * 0.47) % 1)
+    P.push([griglia(1, 1, (i, j) => { const t = 0.5 - i, X = x0 + Math.cos(a) * t * l - Math.sin(a) * (0.5 - j) * -0.0024, Y = y0 + Math.sin(a) * t * l + Math.cos(a) * (0.5 - j) * 0.0024; return [X, Y, dietro(X, Y) - 0.0015, liso] }), null]) }
+  for (let n = 1; n < posti; n++) { const x = -M + n * passo + 0.012 * Math.sin(n * 5), w = 0.055 + 0.02 * Math.sin(n * 3.1), alt = 0.014 + 0.006 * Math.sin(n * 7)
+    P.push([griglia(8, 4, (i, j) => { const u = i / 4 - 1, q = j / 2 - 1, X = x + u * w, [, y] = punto(X, 9), h = Math.max(0, 1 - u * u) ** 0.5 * Math.max(0, 1 - q * q) ** 0.6; return [X, y - 0.006 + h * alt, -0.352 - q * 0.036, h > 0.4 ? 0xeaf0f6 : 0xc3d0dc] }), null]) }
   return P
 }

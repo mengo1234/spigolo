@@ -1,6 +1,7 @@
 // node prove/cabine-deposito.mjs — primo fotogramma, passaggi e ordine
 // delle lastre nel salone. Le coordinate dei binari sono verificate anche
 // in salone-monte.mjs sull'annesso costruito sulla mappa.
+import { RETRO_LONTANO, SCRITTA_LONTANA, VETRO_LONTANO } from '../src/guscio-sedili.js'
 import assert from 'node:assert/strict'
 import * as T from 'three'
 import { cabina, morsa, sgrossata, materialiVeicoli, vetroCabina } from '../src/veicoli.js'
@@ -42,9 +43,10 @@ function salone(posti, gira = false) {
   const shader = { ...T.ShaderLib.standard, uniforms:{} }
   vetri.material.onBeforeCompile(shader)
   assert(shader.vertexShader.includes('vDeposito = smoothstep'))
-  assert(shader.fragmentShader.includes('mix(uFondo,uFascia,panca)'))
+  assert(shader.fragmentShader.includes('mix(mix(uFondo,uScritta,basso),uFascia,panca)'))
   assert(shader.fragmentShader.includes('float sporco'))
-  assert.equal(shader.uniforms.uFondo.value.getHex(),0x1a2530)
+  assert.equal(shader.uniforms.uFondo.value.getHex(),VETRO_LONTANO)
+  assert.equal(shader.uniforms.uScritta.value.getHex(),SCRITTA_LONTANA)
   assert.equal(m.vetro.side,T.DoubleSide)
 
   function inquadra(x,z,dx=0,dz=-1) {
@@ -117,7 +119,7 @@ assert(triangoli(g)<1700 && triangoli(h)<=840)
 const tinta = new T.Color(), sedili = new Set()
 for (let j=0; j<g.attributes.position.count; j++) {
   const c = tinta.fromBufferAttribute(g.attributes.color,j).getHex()
-  assert.notEqual(c,0x1a2530)
+  assert(![VETRO_LONTANO,SCRITTA_LONTANA,RETRO_LONTANO].includes(c))
   p.fromBufferAttribute(g.attributes.position,j)
   if (c===0x2b5290 && p.y > -2.62) sedili.add(Math.sign(p.z)+':'+Math.round((p.x+.6)/.4))
 }

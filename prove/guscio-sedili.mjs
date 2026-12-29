@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict'
 import * as T from 'three'
 import { cabina, giro, seggiola, sgrossata, STILI, colorati, largoPosto } from '../src/veicoli.js'
-import { pancaIntera, pancaMedia, RETRO_ALTO, RETRO_BASSO, RETRO_LONTANO } from '../src/guscio-sedili.js'
+import { pancaIntera, pancaMedia, RETRO_ALTO, RETRO_BASSO, RETRO_LONTANO, vascaSeggiola } from '../src/guscio-sedili.js'
 const raggi = new T.Raycaster(), p = new T.Vector3(), v = new T.Vector3(), mat = new T.MeshBasicMaterial({ side: T.DoubleSide }), tri = (g) => (g.index?.count ?? g.attributes.position.count) / 3
 const maglia = (g) => { g.computeBoundingSphere(); const o = new T.Mesh(g, mat); o.updateMatrixWorld(); return o }
 const spara = (o, da, verso) => { raggi.set(p.set(...da), v.set(...verso).normalize()); return raggi.intersectObject(o)[0] }
@@ -40,8 +40,13 @@ assert(conta.intera < 5200 && conta.media < 700, JSON.stringify(conta))
 for (const nome of Object.keys(STILI)) for (const posti of [2, 6, 8]) {
   const S = seggiola(posti, nome); if (S.semplice) continue
   const o = maglia(S.sedili), L = posti * largoPosto(posti)
-  for (const x of fitto(L / 2 - 0.03, Array.from({ length: posti - 1 }, (_, i) => (i + 1) * L / posti - L / 2), 0.4)) for (const y of [-2.9, -2.75, -2.6, -2.45, -2.36]) assert(spara(o, [x, y, 1], [0, 0, -1]), `${nome} ${posti}: fessura a x ${x.toFixed(2)} y ${y}`)
+  for (const x of fitto(L / 2 - 0.03, Array.from({ length: posti - 1 }, (_, i) => (i + 1) * L / posti - L / 2), 0.4)) for (const y of [-2.9, -2.75, -2.6, -2.45, -2.40]) if (y < -2.5 || Math.abs(x) < L / 2 - 0.12) assert(spara(o, [x, y, 1], [0, 0, -1]), `${nome} ${posti}: fessura a x ${x.toFixed(2)} y ${y}`)
   const vasca = spara(o, [0.013, -2.6, -2], [0, 0, 1]); assert(vasca && vasca.face.normal.z < 0, `${nome} ${posti}: retro girato`)
+  // il bordo segue le sedute: più alto dietro i posti che fra l'uno e l'altro, e gli angoli in alto sono tondi
+  const V = maglia(colorati([vascaSeggiola(L - 0.02, 0x20262d, posti)[0]])), orlo = (x) => { const s = spara(V, [x, -1.5, -0.36], [0, -1, 0]); return s ? s.point.y : -9 }, P = L / posti
+  if (posti > 2) for (let k = 1; k < posti - 2; k++) assert(orlo(-L / 2 + (k + 0.5) * P) > orlo(-L / 2 + (k + 1) * P) + 0.09, `${nome} ${posti}: bordo dritto al posto ${k}`)
+  assert(orlo(-L / 2 + 0.12) > orlo(-L / 2 + 0.035) + 0.05, `${nome} ${posti}: angolo vivo`)
+  conta[`${nome} ${posti}`] = tri(S.sedili)
 }
 
 console.log('guscio unico: nessuna fessura', conta)

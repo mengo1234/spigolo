@@ -6,7 +6,7 @@ import { gruppoDiGente } from './folla.js'
 import { piantato, portata, sceltaGente } from './attrezzi-gente.js'
 import { giogo, orliGiogo, staffa, fianco, poggiapiedi, soffietto, morsettiera, neveSopra, bulloni } from './pezzi-seggiola.js'
 import { unite } from './attrezzi-forme.js'
-import { RETRO_ALTO, RETRO_BASSO, RETRO_LONTANO, pancaIntera, vascaSeggiola } from './guscio-sedili.js'
+import { RETRO_ALTO, RETRO_BASSO, RETRO_LONTANO, SCRITTA_LONTANA, VETRO_LONTANO, pancaIntera, vascaSeggiola } from './guscio-sedili.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 
 const PI = Math.PI
@@ -261,7 +261,7 @@ export function seggiola(posti, nome) {
     for (let k = 0; k < 5; k++) sedili.push([box(L - 0.02, 0.028, 0.085), C.sedile, 0, -2.905 - 0.012 * Math.abs(k - 2), 0.17 - k * 0.095], [box(L - 0.02, 0.085, 0.028), C.sedile, 0, -2.76 + k * 0.095, -0.275 - k * 0.018, -0.18])
     for (const s of [-1, 1]) { const x = s * (M - 0.09); ferro.push([gomiti([[x, -2.932, 0.21], [x, -2.945, -0.2], [x, -2.86, -0.285], [x, -2.36, -0.375]], 0.014, 0.08, 8), F]); for (let k = 0; k < 5; k++) ferro.push([cil(0.012, 0.012, 0.012, 6), ACCIAIO, x, -2.888 - 0.012 * Math.abs(k - 2), 0.17 - k * 0.095], [cil(0.012, 0.012, 0.012, 6), ACCIAIO, x, -2.76 + k * 0.095, -0.258 - k * 0.018, PI / 2 - 0.18]) }
   } else { sedili.push([box(L - 0.03, 0.022, 0.47, 0.006), 0x101317, 0, -2.988, -0.05], [box(L - 0.03, 0.06, 0.03, 0.012), 0x101317, 0, -2.962, 0.178], [box(L - 0.03, 0.2, 0.024, 0.006), 0x101317, 0, -2.87, -0.295]); xs.forEach((x, i) => { const pieno = C.alterno && i % 2 === 0; sedili.push([sedile(P - 0.012, C.sedile, C.alterno && !pieno ? 0x1b2028 : C.inserto), null, x]) }) }
-  if (!C.semplice) sedili.push(...vascaSeggiola(L - 0.02, C.sedile)) // dietro e sotto ai posti un guscio solo, come nelle cabine
+  if (!C.semplice) sedili.push(...vascaSeggiola(L - 0.02, C.sedile, posti)) // dietro e sotto ai posti un guscio solo, come nelle cabine
   if (!C.semplice) { // un filo di neve sul tubo alto e sul giogo, e lo strato consumato sul bordo dei sedili
     const og = orliGiogo(M * 0.72, YG, C.alto), arcoG = (a, b) => Array.from({ length: 9 }, (_, i) => { const x = a + (b - a) * i / 8; return [x, og.su(x) + 0.006] })
     sedili.push([neveSopra([[-X + 0.42, YA + 0.036], [X - 0.42, YA + 0.036]], zA, 0.075, 0.035, posti), null], [neveSopra(arcoG(-M * 0.7, -0.17), -0.05, 0.1, 0.05, posti + 7), null], [neveSopra(arcoG(0.42, M * 0.7), -0.05, 0.1, 0.045, posti + 13), null])
@@ -461,7 +461,7 @@ export function cabina() {
     return [x, -1.668 + h * (0.118 + 0.022 * onda - scavo) + 0.018 * (1 - q * q), z, q > 0.95 ? 0xd3deeb : 0xf2f6fb] }), null])
   const vetro = lembo(SOTTO, SOPRA, ...VANO, -0.006)
   const numero = mergeGeometries([[2.38, 2.62], [6.38, 6.62], [4.42, 4.58]].map(([a, b]) => lembo(-3.4, -3.2, a, b, 0.006)))
-  const lontano = colorati([[cassa(0.32, 0.3, 0.32), 0x6f787f, 0.2, 0.05], [cassa(0.12, 0.03, 0.58), 0xc3c9ce, 0.18, 0.335], [asta([0.36, 0, 0], [0.38, -0.85, 0], 0.055, 4), 0x8d959d], [asta([0.38, -0.85, 0], [0, -1.5, 0], 0.055, 4), 0x8d959d], [lembo(-3.68, SOTTO, 0, 8, 0, 1), CHIARO], [lembo(SOTTO, SOPRA, 0, 8, -0.004, 1), 0x1a2530], ...[2, 6].map((c) => [lembo(RETRO_BASSO, RETRO_ALTO, c + 0.05, c + 0.95, 0.004, 1), RETRO_LONTANO]), [lembo(SOPRA, -1.585, 0, 8, 0, 1), CHIARO], [cassa(0.4, 0.006, 0.5), CHIARO, 0, -1.584],
+  const lontano = colorati([[cassa(0.32, 0.3, 0.32), 0x6f787f, 0.2, 0.05], [cassa(0.12, 0.03, 0.58), 0xc3c9ce, 0.18, 0.335], [asta([0.36, 0, 0], [0.38, -0.85, 0], 0.055, 4), 0x8d959d], [asta([0.38, -0.85, 0], [0, -1.5, 0], 0.055, 4), 0x8d959d], [lembo(-3.68, SOTTO, 0, 8, 0, 1), CHIARO], [lembo(SOTTO, SOPRA, 0, 8, -0.004, 1), VETRO_LONTANO], ...[2, 6].flatMap((c) => [[lembo(RETRO_BASSO, RETRO_ALTO, c + 0.05, c + 0.95, 0.004, 1), RETRO_LONTANO], [lembo(SOTTO, RETRO_BASSO, c + 0.05, c + 0.95, 0.004, 1), SCRITTA_LONTANA]]), [lembo(SOPRA, -1.585, 0, 8, 0, 1), CHIARO], [cassa(0.4, 0.006, 0.5), CHIARO, 0, -1.584],
     ...[1, 3, 5, 7].map((c) => [lembo(SOTTO, SOPRA, c - 0.05, c + 1.05, 0.012, 1), CHIARO]), ...[0, 4].flatMap((c) => [0.27, 0.73].map((u) => [lembo(SOTTO, SOPRA, c + u - 0.016, c + u + 0.016, 0.01, 1), CHIARO])), ...[-1, 1].map((s) => [cassa(0.12, 0.36, 1.5), 0x7d868e, s * 1.02, -3.25])])
   return { ferro: colorati(ferro), guscio: colorati(guscio), vetro, nero: colorati(nero), ante: ante.map(colorati), vetriAnte: ANTE.map(([a, b]) => lembo(SOTTO, SOPRA, a, b, -0.004)), numero, lontano }
 }

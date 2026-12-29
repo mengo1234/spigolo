@@ -3,9 +3,9 @@
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { colorati, griglia, sfoltisci } from './veicoli.js'
-import { RETRO_ALTO, RETRO_BASSO, RETRO_LONTANO, pancaMedia } from './guscio-sedili.js'
+import { RETRO_ALTO, RETRO_BASSO, RETRO_LONTANO, SCRITTA_LONTANA, VETRO_LONTANO, pancaMedia } from './guscio-sedili.js'
 
-const LIMITE = 24, VETRO_LONTANO = new THREE.Color(0x1a2530)
+const LIMITE = 24
 const sagome = new WeakMap()
 
 // Le sei sezioni dei vetri veri, con la loro bombatura. Usiamo il
@@ -53,7 +53,7 @@ function conSedili(F) {
     position.getY(i)>=-3.061 && position.getY(i)<=-1.799
   for (let i = 0; i < color.count; i += 3) {
     tinta.fromBufferAttribute(color,i)
-    if (tinta.getHex()===0x1a2530 || tinta.getHex()===RETRO_LONTANO || (barra(i) && barra(i+1) && barra(i+2))) continue
+    if ([VETRO_LONTANO, SCRITTA_LONTANA, RETRO_LONTANO].includes(tinta.getHex()) || (barra(i) && barra(i+1) && barra(i+2))) continue
     indici.push(i, i + 1, i + 2)
   }
   scocca.setIndex(indici)
@@ -94,22 +94,22 @@ function vetratura(m) {
     m.vetro.onBeforeCompile(s, r)
     // La brina e i riflessi restano quelli della cabina in linea. Fra 18
     // e 24 m il vetro si chiude sulla tinta della sagoma più distante.
-    s.uniforms.uFondo = { value: VETRO_LONTANO }
+    s.uniforms.uFondo = { value: new THREE.Color(VETRO_LONTANO) }; s.uniforms.uScritta = { value: new THREE.Color(SCRITTA_LONTANA) }
     s.uniforms.uFascia = { value: new THREE.Color(RETRO_LONTANO) } // il guscio dei sedili, come sulla sagoma lontana
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying float vDeposito; varying vec3 vPanca;')
       .replace('#include <project_vertex>', `#include <project_vertex>
         vec3 centro = (modelViewMatrix * vec4(instanceMatrix[3].xyz + vec3(0.,-2.6,0.), 1.)).xyz;
         vPanca = position;
         vDeposito = smoothstep(324., ${LIMITE * LIMITE}., dot(centro,centro));`)
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vDeposito; varying vec3 vPanca; uniform vec3 uFondo, uFascia;')
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vDeposito; varying vec3 vPanca; uniform vec3 uFondo, uFascia, uScritta;')
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
-        float panca = step(.88,abs(vPanca.z))*step(vPanca.y,${RETRO_ALTO})*step(${RETRO_BASSO},vPanca.y);
-        diffuseColor = mix(diffuseColor, vec4(mix(uFondo,uFascia,panca),1.), vDeposito);
+        float retro = step(.88,abs(vPanca.z)), panca = retro*step(vPanca.y,${RETRO_ALTO})*step(${RETRO_BASSO},vPanca.y), basso = retro*step(vPanca.y,${RETRO_BASSO});
+        diffuseColor = mix(diffuseColor, vec4(mix(mix(uFondo,uScritta,basso),uFascia,panca),1.), vDeposito);
         roughnessFactor = mix(roughnessFactor, ${m.scocca.roughness.toFixed(3)}, vDeposito);`)
       .replace('#include <metalnessmap_fragment>', `#include <metalnessmap_fragment>
         metalnessFactor = mix(metalnessFactor, ${m.scocca.metalness.toFixed(3)}, vDeposito);`)
   }
-  v.customProgramCacheKey = () => m.vetro.customProgramCacheKey() + '-deposito-2'
+  v.customProgramCacheKey = () => m.vetro.customProgramCacheKey() + '-deposito-3'
   return v
 }
 
