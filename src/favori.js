@@ -86,7 +86,7 @@ const BEVI = {
     const k = this.k(), t = this.t, m = (a, b) => a.map((v, j) => v + (b[j] - v) * k), via = (n, d) => { p.braccia[n] = m(p.braccia[n], d) }; p.braccia = { ...p.braccia, ...GIU }; z.peso = 1; /* si parte e si torna con le braccia lungo i fianchi, non in posa da sci */ p.uovo = (p.uovo ?? 0) * (1 - k)
     if (this.che === 'scusa') { const g = Math.sin(Math.PI * lim((t - 0.25) / 1.2, 0, 1)); p.testaS = (p.testaS ?? 0) - 24 * g; p.bustoAvanti = (p.bustoAvanti ?? 0) + 13 * g; via('sopraD', [0.34, -0.92, 0.16]); via('sottoD', [-0.76, 0.52, 0.36]); p.mani = [p.mani?.[0], 'tesa']; return p } // la mano sul petto, la testa giù
     if (this.che === 'paga') { via('sopraD', [0.2, -0.6, 0.78]); via('sottoD', [-0.05, -0.05, 1]); return p }
-    const su = this.su(); via('sopraD', [0.3, -0.6, 0.74]); via('sottoD', [-0.45, 0.45, 0.77]); p.testaS = (p.testaS ?? 0) + 15 * su; p.sparisce = [p.sparisce?.[0] ?? 0, Math.max(p.sparisce?.[1] ?? 0, k)]; p.ciondola = [0, k]; p.mani = [p.mani?.[0], t > 0.2 ? BERE : 'tesa']
+    const su = this.su(); via('sopraD', [0.3, -0.6, 0.74]); via('sottoD', [-0.45, 0.45, 0.77]); p.testaS = (p.testaS ?? 0) + (15 + 9 * sale(2, 3.6, this.t)) * su; p.sparisce = [p.sparisce?.[0] ?? 0, Math.max(p.sparisce?.[1] ?? 0, k)]; p.ciondola = [0, k]; p.mani = [p.mani?.[0], t > 0.2 ? BERE : 'tesa']
     const prima = p.tiene; p.tiene = (tu, ...a) => [prima?.(tu, ...a)?.[0] ?? { k: 0 }, this.tiene(tu, su, k)]; return p
   },
   su() { return sale(1.35, 1.8, this.t) * (1 - sale(3.9, 4.3, this.t)) },
@@ -100,7 +100,7 @@ const BEVI = {
   segui(tu) { const G = pezzi?.ora?.bicchiere; if (this.che !== 'beve' || !G) return; const mio = this.preso && this.t < RENDE; if (!mio) return G.removeFromParent(); if (G.parent !== tu.gruppo) tu.gruppo.add(G); tu.dita.dove(1, BERE, N1); N1.decompose(G.position, G.quaternion, G.scale); this.modello = G },
   passo(P, dt) {
     if (!this.z) return; const O = this.O, C = pezzi?.ora, t = (this.t += dt); if (this.che !== 'beve') { if (t > 2) this.via(); return } const viso = this.z.viso
-    if (!this.preso && t >= PRENDE) { this.preso = O.presa = true; C.riempi(C.bicchiere, 1); O.fase = 'beve' } viso?.fai(t < 0.7 ? null : t < 1.3 ? 'sorride' : t < 1.75 ? 'apre' : t < 3.9 ? 'beve' : 'sorride'); if (t > 1.7 && t < 4) C.riempi(C.bicchiere, 1 - 0.97 * sale(1.7, 3.9, t))
+    if (!this.preso && t >= PRENDE) { this.preso = O.presa = true; C.riempi(C.bicchiere, 1); O.fase = 'beve' } viso?.fai(t < 0.7 ? null : t < 1.3 ? 'sorride' : t < 1.75 ? 'apre' : t < 3.9 ? 'beve' : 'sorride'); if (t > 1.7 && t < 4) C.riempi(C.bicchiere, 1 - 0.8 * sale(1.7, 3.9, t) /* un dito resta: a svuotarlo la mano finiva davanti agli occhi */)
     if (t > RENDE - 0.6 && O.fase === 'beve') { O.fase = 'rende'; O.bevuto = true } if (t >= RENDE && O.presa) { O.presa = false; O.fase = 'torna'; const v = C.dentro(); v?.fiato.consuma(BERE); vivo.manda('consuma', { id: BERE, prezzo: 0 }); vivo.manda('bevuto', { p: O.p, rif: O.p.rif, t: O.P.t }) } if (t > DURA) this.via()
   },
 }

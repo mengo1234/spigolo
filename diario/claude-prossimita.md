@@ -129,3 +129,11 @@ Tolto un pezzo alla volta con `bambini-salvi.mjs`, cinque cause:
 - **mano lasciata vicino a un muro (0,70 m, prima non lo misurava nessuno)**: per slancio il bambino passava oltre il grande fermo. Ora il braccio lo trattiene (`trattiene`).
 - **muri**: chi accompagna andava a mettersi a filo del muro; `segue()` e `discosta()` (`gente-paese.js`) lasciano il posto per le spalle.
 Risultato: fra i polsi al massimo 0,12 m, testa 417°/s, muri mai. Misurato in Node, non guardato nello studio né in partita.
+
+## Bevuta, scuse e umori rivisti (29 dicembre)
+Tutto **visto nello studio** (`amici-studio.mjs`, Mac), non in partita.
+- Facce di `facce-gente.js`; qui resta il corpo. Via le braccia conserte e le due mani alzate: chi diffida si volta con le mani dov'erano, chi ha paura porta una mano al petto, chi ti stima si sporge con la mano aperta e bassa.
+- Il fumetto parte dalla bocca vera (`posa.punto('Head')`): prima copriva gli occhi di chi era seduto.
+- Chi si scusa ha il palmo sul petto; prima il pugno restava a mezz'aria. Chi beve lascia un dito nel bicchiere e tira su la testa.
+- Con due arrabbiati vicini il tasto parla a quello che guardi.
+- `favori.mjs` fa partire la bevuta con giocatore, Zaino e viso veri: rimettendo l'errore di `z.viso` diventa rossa.
