@@ -23,6 +23,12 @@ export function* forgiaFuori(T, come) {
   let r; const attesa = chiedi({ forma: { T: Float64Array.from(T), come } }).then((v) => { r = v }, (e) => { console.warn('[sarto]', e); r = null }); while (r === undefined) yield attesa
   return r ?? (yield* forgia(T, come))
 }
+/** La testa da vicino (visi-cuce.js), a passi come forgia. */
+export function* visoFuori(come) {
+  let r = null; if (aperto && !rotto) { r = undefined; const attesa = chiedi({ viso: come }).then((v) => { r = v }, (e) => { console.warn('[sarto]', e); r = null }); while (r === undefined) yield attesa }
+  if (r) return r; let F, no; const attesa = import('./visi-cuce.js').then(async (m) => { F = [m, await m.caricaForme()] }).catch((e) => { no = e }); while (!F && !no) yield attesa; if (no) throw no
+  return yield* F[0].cuciViso(F[1], come)
+}
 /** Quello che del capo si può mandare; la foggia è una funzione e resta qui. */
 const manda = (c) => { if (!c.foggia) return c; const { foggia, ...resto } = c; return { ...resto, foggiato: true } }
 /** Come cuciPiano, ma cuce l'operaio: finché non ha finito ogni passo torna la promessa da aspettare. */

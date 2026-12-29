@@ -1,6 +1,7 @@
 // I visi della gente comune. Le teste di partenza sono due, di uomo: qui diventano donne, nonne e bambini, uno diverso dall'altro.
 // Ogni tratto è una macchia morbida che sposta la pelle a riposo, prima della corporatura (deforma in persone-corpo.js). Passano di qui anche ossa del viso, capelli, ciglia e barba, quindi tutto resta al suo posto.
 // Misure in millimetri: x dal mezzo in fuori, Y da 1600 in su (bocca 17, punta del naso 50, occhi 86, sopracciglia 100, attaccatura 150, mento -20), z in avanti.
+import { ricetta, sposta } from './visi-forme.js'
 const S = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }, G = (x, c, l) => { const q = (x - c) / l; return Math.exp(-q * q) }
 /** I tratti: [x, Y, larghezza, altezza, dx, dy, dz, z minima della macchia]. Il lato destro è lo specchio; con x 0 la spinta dx vale in proporzione alla distanza dal mezzo. */
 const T = {
@@ -49,17 +50,18 @@ export const DONNE = [
   { nome: 'sportiva', occhi: .2, taglio: .1, distanza: .1, nasoLargo: 0, gobba: .1, punta: .1, labbra: 0, bocca: .3, zigomi: .6, guancePiene: -.4, mascella: .3, mento: .2, arcate: -.2, lentiggini: .55, trucco: 0, rosso: 0 },
 ]
 /** Sceglie i tratti di una persona. r: un dado suo, così il resto del guardaroba non cambia. */
-export function viso(r, i, { donna, bambino, vecchio }) {
+export function viso(r, i, { donna, bambino, vecchio, robusto }) {
   const v = { eta: vecchio ? r.fra(.75, 1) : 0 }, b = donna ? DONNE[i % DONNE.length] : null
   for (const k of ['occhi', 'taglio', 'distanza', 'nasoLargo', 'gobba', 'nasoLungo', 'punta', 'labbra', 'bocca', 'zigomi', 'guancePiene', 'mascella', 'mento', 'mentoStretto', 'arcate']) v[k] = bambino ? .30 * r.fra(-1, 1) : (b ? 1.5 * (b[k] ?? 0) : 0) + r.fra(-.2, .2) * (b ? 1 : 2)
   v.lentiggini = bambino ? (r.si(.35) ? r.fra(.4, .9) : 0) : b ? b.lentiggini * r.fra(.8, 1) : r.si(.15) ? .4 : 0; v.trucco = bambino || !b || vecchio ? 0 : b.trucco; v.rosso = b?.rosso ?? 0; v.tipo = b?.nome ?? null
-  if (vecchio) { v.labbra -= .8; v.occhi -= .5; v.nasoLungo += .3 } return v
+  if (vecchio) { v.labbra -= .8; v.occhi -= .5; v.nasoLungo += .3 } if (!bambino) v.ricetta = ricetta(r, { donna, vecchio, robusto }); return v
 }
 const O = [0, 0, 0]
 function macchie(L, k, x, y, z) { for (const [cx, cy, lx, ly, dx, dy, dz, zm] of L) { const zk = zm ? S(zm - 12, zm + 12, z) : 1; if (!zk) continue; const g = k * zk * G(y, cy, ly) * (cx ? G(x, cx, lx) : G(x, 0, lx)); if (Math.abs(g) < 1e-4) continue; O[0] += g * (cx ? dx * S(0, 8, x) : dx * x); O[1] += g * dy; O[2] += g * dz } }
 const SEMPLICI = Object.keys(T).filter((k) => !['donna', 'vecchia', 'uomo', 'occhi'].includes(k))
 /** Sposta un punto della testa a riposo. p in metri, x già positiva. d: quanto è donna, b: quanto è bambino. */
-export function scolpisciViso(p, v, d, b) {
+export function scolpisciViso(p, v, d, b, testa, lato) {
+  if (v.fatto || v.ricetta && sposta(p, v.ricetta, testa, lato)) return true
   const x = p[0] * 1000, y = (p[1] - 1.6) * 1000, z = p[2] * 1000; if (y < -110 || y > 175) return
   O[0] = O[1] = O[2] = 0
   if (z > -20 && y > -60) {

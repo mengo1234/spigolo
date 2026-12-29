@@ -10,18 +10,23 @@ import { vesti, tinteggia } from '/src/persone-guardaroba.js'
 import { Cose } from '/src/persone-cose.js'
 import { misuraCapo } from '/src/persone.js'
 import { faccia } from '/src/facce-gente.js'
+import * as VV from '/src/visi-vicini.js'
+VV.PROVA.subito = true; window.VV = VV
 const r = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), antialias: true, preserveDrawingBuffer: true }); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.toneMapping = THREE.CustomToneMapping; r.toneMappingExposure = 0.76; r.setPixelRatio(1)
 const A = { r, scena: new THREE.Scene() }; luceStudio(A); const s = A.scena, c = new THREE.PerspectiveCamera(30, 1, 0.05, 200)
 Object.assign(A.sole.shadow.camera, { left: -1.2, right: 1.2, top: 1.2, bottom: -1.2 }); A.sole.shadow.camera.updateProjectionMatrix(); A.sole.target.position.set(0, 1.4, 0); A.sole.target.updateMatrixWorld(); A.sole.position.copy(SOLE).multiplyScalar(80).add(A.sole.target.position); A.sole.position.x += 0
 const neve = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.MeshStandardMaterial({ color: 0xe8edf2, roughness: 0.95 })); neve.rotation.x = -Math.PI / 2; neve.receiveShadow = true; s.add(neve)
 await K.carica(); await K.caricaTrame(); const mat = K.materiale(), cose = new Cose(s, 8), M = new THREE.Matrix4(), O = new THREE.Vector3(), X = new THREE.Vector3(), Y = new THREE.Vector3(), Z = new THREE.Vector3(); let g = null, h = null
 /** Mette in scena una persona sola. nuda: senza cappello. */
-window.metti = async (tipo, seme, { nuda = true, faccia: f = '', liv = 0 } = {}) => {
+window.metti = async (tipo, seme, { nuda = true, faccia: f = '', liv = 0, vero = false, ombra = false } = {}) => {
+  VV.passoVisi(1, 'ultra'); VV.passoVisi(1, 'ultra'); A.sole.castShadow = true; A.sole.visible = !ombra
   if (g) { s.remove(g.o); g.o.geometry.dispose() } if (h) { cose.nascondi(h); cose.lascia(h); h = null }
   const spec = vesti(tipo, seme, nuda ? { cappello: true } : {}), t0 = performance.now(), geo = K.cuci([{ ...spec, riga: 0 }], liv), ms = performance.now() - t0, o = new THREE.Mesh(geo, mat.m); o.customDepthMaterial = mat.d; o.castShadow = o.receiveShadow = true; o.frustumCulled = false; s.add(o); tinteggia(spec, 0)
   const posa = new Posa(spec.forma, spec.scala), V = { bocca: 0, sorriso: 0.1, occhi: 0, stupore: 0, broncio: 0 }; faccia(V, f, 1); posa.azzera(); posa.viso(V); posa.avanti(); posa.scrivi(0); K.comune.ossaT.value.needsUpdate = true; g = { o, posa, spec }
   if (!nuda && spec.lana) { const p = cose.vascaPiano?.(spec.lana); if (p) while (!p.next().done); h = cose.prendi(spec.lana); const [su, k] = misuraCapo(spec.forma), i = K.INDICE.Head; posa.punto(O, i, 0, su, .01 * k); posa.punto(X, i, k, su, .01 * k); posa.punto(Y, i, 0, k + su, .01 * k); X.sub(O); Y.sub(O); Z.crossVectors(X, Y).setLength(X.length()); M.makeBasis(X, Y, Z).setPosition(O); if (h) cose.metti(h, M, 1, false) }
-  const q = new THREE.Vector3(); posa.punto(q, K.INDICE.Head, 0, .075, .03); g.mira = q; return { ms: Math.round(ms), triangoli: geo.index.count / 3, chioma: spec.chioma, eta: Math.round(spec.eta), donna: !!spec.donna, lana: spec.lana ?? null }
+  const q = new THREE.Vector3(); posa.punto(q, K.INDICE.Head, 0, .075, .03); g.mira = q
+  let testa = null; if (vero && !liv) { await VV.caricaVisi(); const io = { chi: g, spec, posa, riga: 0, maglia: o, dist: 1 }, t1 = performance.now(); let giri = 0; do { VV.propone(io); VV.passoVisi(.05, 'ultra', 50); await new Promise((r) => setTimeout(r, 0)) } while (giri++ < 400 && !(VV.teste().some((t) => t.chi === g && t.sua))); testa = { ms: Math.round(performance.now() - t1), giri, pronta: VV.teste().some((t) => t.chi === g && t.sua), memoria: VV.memoria() }; g.io = io }
+  return { testa, ms: Math.round(ms), triangoli: geo.index.count / 3, chioma: spec.chioma, eta: Math.round(spec.eta), donna: !!spec.donna, lana: spec.lana ?? null }
 }
 const scatta = (az, dist, giu = 0) => { const a = az * Math.PI / 180, m = g.mira; c.fov = 34; c.updateProjectionMatrix(); c.position.set(m.x + Math.sin(a) * dist, m.y + 0.015 - giu, m.z + Math.cos(a) * dist); c.lookAt(m.x, m.y - giu, m.z); r.render(s, c) }
 /** Un foglio: righe = angoli, colonne = persone. */
