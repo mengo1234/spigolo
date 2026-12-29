@@ -42,7 +42,7 @@ export const ASFALTO_GLSL = /* glsl */`uniform sampler2D uGrana, uMacchie;
     // rattoppi: rettangoli tagliati con la sega, bitume nuovo e più fine, orlo sigillato
     float toppa=0., sigillo=0.; { vec2 r=w>0.?vec2(s,l):vec2(q.x*.86+q.y*.5,q.y*.86-q.x*.5), z=vec2(w>5.?3.5:w>0.?2.25:4.3,9.), i=floor(r/z); float h0=hg(i+3.7), h1=hg(i+9.1), h2=hg(i+17.3); if(h0>.62){ vec2 meta=vec2(z.x*(.2+.26*h1),z.y*(.09+.3*h2)), centro=z*vec2(.5+(h2-.5)*(.92-2.*meta.x/z.x),.5), d=abs(r-(i)*z-centro)-meta; float e=max(d.x,d.y)+(m3.g-.5)*.05; float l2=.008+.0012*dc; toppa=1.-smoothstep(-l2,l2,e); sigillo=(1.-smoothstep(.018,.03+l2,abs(e)))*(1.-smoothstep(18.,40.,dc)); vec3 nuovo=h1>.5?vec3(.072,.074,.08):vec3(.15,.146,.14); c=mix(c,nuovo*(1.+(mix(.5,a.g,presso)-.5)*.6)*(.86+.28*m2.b),toppa*.86); } }
     // crepe lunghe, tappate col catrame
-    float cre=0.; { float d1=abs(m1.b-.5+(m3.b-.5)*.035), d2=abs(m2.a-.5+(m3.a-.5)*.06), g=.0011+.00012*dc; cre=max((1.-smoothstep(g,g*2.2,d1))*smoothstep(.42,.5,m1.a),(1.-smoothstep(g*2.2,g*4.4,d2))*smoothstep(.6,.66,m1.g)*.8)*(1.-toppa)*(1.-smoothstep(25.,60.,dc)); }
+    float cre=0.; { vec2 z=w>0.?vec2(s,l):vec2(q.x*.86+q.y*.5,q.y*.86-q.x*.5); /* una rampa più un tremolio: la riga va da un lato all'altro e non si chiude mai ad anello */ float d1=abs(fract(z.y/8.3+z.x*.035+(m1.b-.5)*.42+(m3.b-.5)*.030)-.5)*8.3, d2=abs(fract(z.x/3.1+.37+(m1.r-.5)*.40+(m2.a-.5)*.10+(m3.a-.5)*.035)-.5)*3.1, g=.0065+.0011*dc; cre=max((1.-smoothstep(g,g*2.2,d1))*smoothstep(.46,.52,m1.a+(m3.g-.5)*.12),(1.-smoothstep(g*.6,g*1.5,d2))*smoothstep(.52,.58,m2.b+(m1.g-.5)*.5)*.85)*(1.-toppa)*(1.-smoothstep(25.,60.,dc)); }
     float cat=max(sigillo,cre); c=mix(c,vec3(.034,.035,.038),cat*.9); asPiega*=1.-.8*cat;
     // il sale: un velo chiaro fuori dalle scie, a strisciate; si ferma sulle pietre alte
     float strie=w>0.?texture2D(uMacchie,vec2(s/1.3,l/31.)).g*.6+texture2D(uMacchie,vec2(s/.42,l/17.)).b*.4:m2.r;
@@ -58,4 +58,6 @@ export const ASFALTO_GLSL = /* glsl */`uniform sampler2D uGrana, uMacchie;
     vec3 neve=mix(vec3(.43,.42,.41),vec3(.74,.765,.80),clamp(spessa*1.1-sporco*(.35+.6*m3.b),0.,1.))*(.86+.22*g+(m3.r-.5)*.16);
     asNeve=max(asNeve,n*spessa); asLucido*=1.-n; asPiega=mix(asPiega,vec3(texture2D(uGrana,q/.37).ba-.5,0.).xzy*.6*presso,n); asAlto=mix(asAlto,.6+.4*g,n); return mix(c,neve,n*(.72+.28*spessa)); }
   // la neve rotta dalla lama: briciole di tre misure, prese dalla grana del pietrisco; x altezza, y grana fine
-  vec2 briciole_(vec3 p){ vec2 q=vec2(p.x*.83+p.z*.56+p.y*.21,p.y*.94+(p.z*.83-p.x*.56)*.34); float a=texture2D(uGrana,q/4.3).r, b=texture2D(uGrana,q.yx/1.55+.3).r, c=texture2D(uGrana,q/.62+.7).r; return vec2(a*.52+b*.31+c*.17,b*.4+c*.6); }`
+  vec2 briciole_(vec3 p){ vec2 q=vec2(p.x*.83+p.z*.56+p.y*.21,p.y*.94+(p.z*.83-p.x*.56)*.34); float a=texture2D(uGrana,q/4.3).r, b=texture2D(uGrana,q.yx/1.55+.3).r, c=texture2D(uGrana,q/.62+.7).r; return vec2(a*.52+b*.31+c*.17,b*.4+ c*.6); }
+  // la pendenza delle stesse briciole, letta dalla trama: con le derivate dello schermo verrebbe a blocchetti
+  vec3 pendio_(vec3 p,float fino){ vec3 ex=vec3(.83,.21,.56), ey=vec3(-.19,.94,.282); vec2 q=vec2(dot(p,ex),dot(p,ey)); vec2 a=texture2D(uGrana,q/4.3).ba-.5, b=texture2D(uGrana,q.yx/1.55+.3).ab-.5, c=texture2D(uGrana,q/.62+.7).ba-.5; vec2 g=a*2.3+b*2.1+c*1.5*fino; return ex*g.x+ey*g.y; }`

@@ -18,6 +18,15 @@
 - `node prove/guida-auto.mjs`: anche i tre lavori interi col copione vero (`lavori`).
 - In partita: `prove/spigolo-strade.mjs` (sette scene).
 
+## Bordo, asfalto e persona a terra (29 dicembre)
+- `argine-strada.js`: attorno a chi guarda il bordo è una maglia fitta tagliata dalla lama, con altezze diverse; i pezzi caduti poggiano su quella maglia. `asfalto.js`: grana, rattoppi, sale, scie e bagnato, per strade e piazzali.
+- Muri di `strade.js`: da un lato della strada le facce nascevano al rovescio e il muro restava nero anche al sole. Ora guardano tutte in fuori (A rifugi: la grana del muro è la vostra, ho girato solo i triangoli).
+- Autobus: non arrivava alla fermata se qualcuno aspettava vicino al ciglio, perché contava come persona in mezzo alla strada (`traffico.js`, `libero`). Riprodotto e corretto in Node.
+- Furto: chi guida un'auto piccola tiene ginocchio e gomito dentro la portiera; passeggeri mai a meno di 2,9 m dal proprietario; se l'auto non può ripartire il proprietario telefona.
+- Nei tornanti (aggancio `furto-auto.patch`) chi è già sull'asfalto ci resta anche se il terreno è molto più sotto.
+- Pagina di prova: `prove/strada-studio.mjs` (strada da sola e furto con l'auto vera), sui Mac con `giro-mac.sh strade-studio dopo`. `prove/furto-studio.mjs` disegna il furto in Node.
+- **Visto nello studio**: strada stretta, prima versione, bocciata (neve come vetro, ghiaino a puntini). Le correzioni e il furto sulla strada non sono ancora stati visti. **Visto in partita**: niente di questo blocco.
+
 ## Quota dei piedi e delle ruote
 - `guida-auto.js`, `sopra()`: strada, lastre del marciapiede e manto dei parcheggi (+10 cm) in una sola funzione; misurata nel gioco sulle maglie disegnate (scena `quote`): su 23.412 punti di mezzeria l'errore tipico è 5 mm.
 - A rifugi/stubn (`sopraAsfalto` in `paese.js`): stessa formula, prendo il maggiore dei due valori: non si sommano.

@@ -95,6 +95,7 @@ class MotoreAuto {
 const C_X = (q) => q.M.X + 0.5 // dove si mette chi rivuole la sua auto: accanto alla portiera di guida
 /** Nelle auto piccole chi guida tiene ginocchio e gomito lontani dalla portiera. */
 const stretto = (M) => limita((0.42 - (M.X - M.siede.o)) / 0.12, 0, 1)
+const SPAZIO = 0.7 // metri liberi fra la fiancata e chi è a terra: si rialza senza toccare l'auto
 const DURO = 0.045 // la caduta di cadere.js è fatta per la neve, dove il corpo entra di qualche centimetro
 export class GuidaAuto {
   constructor(G) {
@@ -260,7 +261,7 @@ export class GuidaAuto {
   }
   reato(q, gravita) { vivo.manda('reato', { tipo: 'furto', cosa: 'auto', x: q.f.x, z: q.f.z, gravita }); if (!q.B.vuota) this.ricordi.segna(q.seme, this.ora) }
   /** Chi guidava è fuori: cade o resta in piedi, e la strada se ne accorge. */
-  caccia(q) { const g = q.g, o = g?.chi[0], p = g?.gruppo.gente[0]; if (!p) return; this.fuori(g, o, p); if (o.cade) { const v = specchio({ p: [0, 0, 0], psi: 0, lean: 0, fianco: 0, piedi: [{ p: [0, 0, 0], psi: 0 }, { p: [0, 0, 0], psi: 0 }], mani: [{ p: [0, 0, 0] }, { p: [0, 0, 0] }], vel: [1.35, -1.75] }, q.lato).vel; P1.set(v[0], 0, v[1]).transformDirection(g.palco.matrixWorld).multiplyScalar(2.2); this.P.butta(p.rif, { vx: P1.x, vy: 0.3, vz: P1.z, come: 'scontro' }) } this.M.paese.traffico?.spavento(q.f.x, q.f.z, 38); vivo.manda('sfrattato-mezzo', { x: q.f.x, z: q.f.z }) }
+  caccia(q) { const g = q.g, o = g?.chi[0], p = g?.gruppo.gente[0]; if (!p) return; this.fuori(g, o, p); if (o.cade) { g.gruppo.ostacoli = [{ x: 0, z: 0, w: 2 * (q.M.X + SPAZIO), d: q.m.lungo, giro: 0 }] /* la caduta (cadere.js) sa dov'è l'auto */; const v = specchio({ p: [0, 0, 0], psi: 0, lean: 0, fianco: 0, piedi: [{ p: [0, 0, 0], psi: 0 }, { p: [0, 0, 0], psi: 0 }], mani: [{ p: [0, 0, 0] }, { p: [0, 0, 0] }], vel: [1.35, -1.75] }, q.lato).vel; P1.set(v[0], 0, v[1]).transformDirection(g.palco.matrixWorld).multiplyScalar(2.2); this.P.butta(p.rif, { vx: P1.x, vy: 0.3, vz: P1.z, come: 'scontro' }) } this.M.paese.traffico?.spavento(q.f.x, q.f.z, 38); vivo.manda('sfrattato-mezzo', { x: q.f.x, z: q.f.z }) }
   /** Ripensarci prima di toccare qualcuno: l'auto torna al suo guidatore, che se ne va. */
   restituisci(q) {
     const T = this.M.paese.traffico, i = this.mie.indexOf(q); if (i >= 0) this.mie.splice(i, 1); if (!q.c) return; q.f = null; q.c.trattenuta = false; q.c.davanti = undefined; q.c.v = 0; T.auto.push(q.c); q.c.paura = { t: 0, modo: 'scappa', s: q.c.s, fra: 0.4, dura: 9 }; if (q.g) q.g.auto = null; q.stanca = 9; this.cand = q; q.visto = null
