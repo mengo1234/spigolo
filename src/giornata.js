@@ -77,15 +77,7 @@ export class Giornata {
       if (o === 'pomeriggio') return [...dentro(r === 'oste' ? 7 : 24, 'scopa'), a(r === 'oste' ? 'lavagna' : 'piazza'), { k: 'scopa', t: fra(25, 40), verso: Math.PI / 2, lungo: 3 }, ...dentro(fra(20, 35)), a('piazza'), sta(fra(8, 14))]
       return [...(r === 'oste' && this.lavagna.fuori ? [a('lavagna'), { k: 'togliLavagna' }, a('sala'), { ...via, da: 'sala', t: 7 }] : []), a('piazza', { largo: 2.4 }), { k: 'stiracchia', t: 5.5 }, a(uno(['ovest', 'est'])), { ...via, da: 'bordo', t: fra(60, 120) }]
     }
-    if (r === 'amici') return [uno([a('angolo', { largo: 4.4 }), a('angolo', { largo: 4.4 }), a('lavagna', { largo: 2.4 }), a('parco', { largo: 2.4 })]), sta(fra(35, 70), 'parla'), a(o === 'pranzo' ? 'sala' : uno(['fermata', 'ovest'])), ...(o === 'pranzo' ? [{ ...via, da: 'sala', t: fra(25, 50) }] : [sta(fra(20, 40), 'parla')])]
-    if (r === 'passeggia' && (o === 'mattina' || o === 'pomeriggio')) { // ognuno ha la sua commissione, una diversa per volta
-      const n = (p.m.giri = (p.m.giri ?? Math.floor(4 * caso(p.seme))) + 1) % 4, bordo = uno(['ovest', 'est'])
-      if (n === 0) return [...dentro(fra(20, 45)), a('legge'), { k: 'legge', t: 8 }, a(bordo), { ...via, da: 'bordo', t: fra(8, 30) }] // il caffè, poi guarda che cosa c'è da mangiare
-      if (n === 1) return [a('scala', { largo: 3.2 }), sta(fra(14, 28)), { k: 'stiracchia', t: 4 }, a('piazza', { largo: 2.4 }), sta(fra(5, 12), 'parla')] // aspetta qualcuno che scende
-      if (n === 2) return [a('fermata', { largo: 2.2 }), { k: 'bus' }, { ...via, da: 'bus', t: fra(30, 70) }, ...dentro(fra(8, 16))] // giù in valle a fare la spesa e ritorno
-      return null // due passi
-    }
-    if (r === 'passeggia') return o === 'pranzo' ? [a('legge'), { k: 'legge', t: 8 }, ...dentro(fra(30, 60)), { k: 'stiracchia', t: 4 }, a(uno(['ovest', 'est'])), sta(fra(4, 9))] : o === 'sera' ? [a(uno(['piazza', 'legge'])), sta(fra(6, 14), 'parla'), a(uno(['ovest', 'est'])), { ...via, da: 'bordo', t: fra(20, 60) }] : null
+    if (r === 'amici' || r === 'passeggia') return null // mete-paese.js: secondo i bisogni
     // chi scia: la mattina si sale, a pranzo qualcuno entra a mangiare, la sera si scende, ci si stira e si va via. Dopo le quattro non si compra più niente.
     const sale = [a('cassa'), { k: 'fila' }, a('scala'), { k: 'scala', su: true }], scende = (t) => [{ ...via, da: 'scala', t }, { k: 'scala', su: false }], casa = p.d.ruolo === 'auto' ? [a('auto'), { k: 'sale' }] : uno([[a('fermata', { largo: 2.2 }), { k: 'bus' }, { ...via, da: 'bus', t: fra(10, 30) }], [a(uno(['ovest', 'est'])), { ...via, da: 'bordo', t: fra(10, 30) }]])
     if (r === 'parla' || r === 'con') return null
