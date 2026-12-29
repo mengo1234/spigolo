@@ -64,7 +64,7 @@ export class KrampusScena {
     this.K = new Krampus({ mondo: { quota: (x, z) => M.altezza(x, z), pista: pistaDi(H.vie), posti: posti(), chi: CHI.filter((c) => KRAMPUS[c.id] && !SENZA.has(c.id)) /* solo chi ha già un corpo */, vede: (x, z) => this.vede(x, z), libera: (a, b, x, z) => this.libera(a, b, x, z), bimbi: (x, z, r) => { for (const _ of protetti(M, this.gente(), x, z, r)) return true; return false } },
       gioco: { b: (id) => H.storia.T.gente?.[id]?.b ?? 0, ricorda: (id, n, che) => H.incontri.ricorda(id, n, che), apri: (...q) => this.apri(...q), manda: (tipo, d) => this.sente(tipo, d) } }); this.K.banda.leggi(H.io.trama?.krampus); this.K.lite.freddo = lim(+H.io.trama?.krampus?.freddo || 0, 0, 4000); this.salvato = 0
     // spari e botti si sentono; i colpi delle mani e delle armi li dà chi fa i danni con colpito()
-    this.orecchie = [vivo.su('sparo', (e) => { if (e?.da === 'tu') this.botta(e.x, e.z, 60) }), vivo.su('botto', (e) => { if (e && e.forza >= .4) this.botta(e.x, e.z, 75) })]
+    this.orecchie = [vivo.su('sparo', (e) => { if (e?.da === 'tu') this.botta(e.x, e.z, 60) }), vivo.su('botto', (e) => { if (e && e.forza >= .4) this.botta(e.x, e.z, 75) }), vivo.su('krampus:colpisci', (e) => { e.esito = this.colpisci(e) })]
   }
   gente() { return this.H.S?.gente?.lista ?? this.H.gente?.lista ?? [] }
   /** Il terreno coi salti e i pavimenti delle capanne: sulla soglia si sale in mezzo metro. */
@@ -91,6 +91,10 @@ export class KrampusScena {
   /** Uno sparo o un botto vicino al villaggio. Da lontano lo sentono, ma non è affar loro. */
   botta(x, z, r) { if (this.K.tu && Math.hypot(x - OX, z - OZ) < 260) this.K.lite.sparo(x, z, r) }
   /** Un colpo di chi gioca su uno di loro: danno su 100, arma 'mani' | 'palla' | 'fucile'… Torna false se non si può (bambini vicini, dorme, è già a terra), 'para' se l'ha preso lo slittino. */
+  /** La porta per chi fa i danni: const e = { id, danno, arma }; vivo.manda('krampus:colpisci', e); poi si legge e.esito. Senza id si dà { x, z, r } e vale il più vicino in piedi. */
+  colpisci({ id, x, z, r = 1.2, danno, arma }) {
+    if (id == null) { let m = r; for (const k of this.K.L) { const l = Math.hypot(k.x - x, k.z - z); if (l < m && !k.nascosto && !k.capanna && !(k.lite?.giu > 0)) { m = l; id = k.id } } } return id == null ? false : this.colpito(id, danno, { arma })
+  }
   colpito(id, danno, che) { return this.K.lite.colpito(id, danno, che) }
 
   // ───────── a ogni quadro
