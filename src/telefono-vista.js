@@ -39,7 +39,7 @@ export class Schermo {
   // ───────── fuori e dentro la tasca
   apri() {
     this.fuori = this.T.fuori = true; const A = this.annunciato, caldo = A && performance.now() - A.t < 9000; this.annunciato = this.posti = null
-    this.pila = caldo ? ['casa', 'messaggi', `chi:${A.da}`] : ['casa']; this.scelto = null; this.disegna(); this.orologio = setInterval(() => this.batti(), 500)
+    this.lente = 'davanti'; this.gira = 0; this.pila = caldo ? ['casa', 'messaggi', `chi:${A.da}`] : ['casa']; this.scelto = null; this.disegna(); this.orologio = setInterval(() => this.batti(), 500)
   }
   chiudi() { if (!this.fuori) return; this.fuori = this.T.fuori = false; clearInterval(this.orologio); this.libera(); this.m.replaceChildren(); this.segna() }
   /** Un passo indietro; false quando sei già alla prima schermata. */
@@ -55,7 +55,7 @@ export class Schermo {
 
   // ───────── le schermate
   disegna(da = null) {
-    const [app, q] = this.qui.split(':'), attivo = document.activeElement, tasti = this.el.contains(attivo) || da; this.libera()
+    const [app, q] = this.qui.split(':'), attivo = document.activeElement, tasti = this.el.contains(attivo) || da; this.libera(); this.v.querySelector('.dice')?.remove()
     this.v.dataset.app = app; this.a.classList.toggle('orizz', app === 'mappa' || app === 'foto'); this.stato()
     const titolo = { casa: '', chi: chiScrive(q)?.nome, amico: chiScrive(q)?.nome, album: 'Album', scatto: 'La foto', dagli: 'Quale mandi?' }[app] ?? TITOLI[app]; this.el.querySelector('h2').textContent = titolo
     this.m.className = app; this.m.innerHTML = app === 'mappa' ? '' : this[app](q) ?? ''; this.m.scrollTop = app === 'chi' ? 1e6 : 0
