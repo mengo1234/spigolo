@@ -19,14 +19,21 @@ float storto(vec3 p){ return .5 * sin(p.x * 31. + p.y * 19. + 1.) + .5 * sin(p.y
 float pSnodo(vec3 p, vec3 c, vec3 asse, vec3 dentro, float b, float raggio, float mor){
   vec3 q = p - c; float t = dot(q, asse); if (b < .06 || abs(t) > raggio * 3.2) return 0.;
   float in_ = dot(normalize(q - asse * t + 1e-5), dentro), k = smoothstep(.10, 1.5, b), giro = (1. - in_) * raggio, rag = length(vec2(t, giro)) / raggio, st = storto(p);
-  // Sul ginocchio due lembi si avvicinano nella parte concava.
-  // La stessa quota guida i vertici e le normali del materiale.
+  // Ginocchio. Le pieghe di coscia e polpaccio terminano su lati diversi.
+  // Il rilievo ampio nel cavo raccorda i due lembi senza incidere un solco
+  // sulla tela già compressa. Il verso di x resta quello della stoffa.
   if (raggio > .07) {
-    float u = (t + giro * .27) / (raggio * mor) + .065 * st;
-    float piega = .13 * (1. - smoothstep(.0,.48,abs(u + .52)))
-                + .10 * (1. - smoothstep(.0,.42,abs(u - .39)))
-                - .05 * (1. - smoothstep(.0,.32,abs(u)));
-    return k * raggio * smoothstep(-.18,.85,in_) * piega;
+    float x = q.x / raggio, u = t / (raggio * mor);
+    float sopra = 1. - smoothstep(0., .72, abs(u + .67 + .29*x + .13*st));
+    float sotto = 1. - smoothstep(0., .78, abs(u - .50 - .18*x + .12*st));
+    float cavo = 1. - smoothstep(0., .92, abs(u + .19*x - .13*st));
+    float piega = .046*sopra*(1. - smoothstep(-.36, .74, x))
+                + .066*sotto*smoothstep(-.67, .43, x) + .046*cavo;
+    // Rilascia più gradualmente il lembo interno verso la rotula.
+    // La sfumatura segue il perno e si annulla prima del cavo.
+    float interno = smoothstep(.32, .90, -x * sign(c.x));
+    float fianco = interno * smoothstep(-.40, -.20, q.z / raggio);
+    return k * raggio * smoothstep(.08 - .40*fianco, .85, in_) * piega;
   }
   float a = atan(t, giro + raggio * .62) / 3.14159, f = cresta(a * 5.4 / mor + .30 + .34 * st + .12 * rag), e = smoothstep(-.95, .45, in_) * exp(-rag * rag * .30) * (.72 + .55 * st);
   return k * smoothstep(3.2, 2.3, abs(t) / raggio) * raggio * (.30 * e * f + .035 * smoothstep(.2, 1., in_) * exp(-rag * rag * 1.4)); }

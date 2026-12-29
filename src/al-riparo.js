@@ -80,7 +80,7 @@ export class AlRiparo {
   constructor(persone) { this.vive = new PorteVive(); this.P = persone; this.nevica = false; this.t = 0; this.volta = 0 }
   passo(dt) {
     const n = this.P.mondo?.nevicata?.cade ?? 0; this.t += dt; nevica(n, dt); this.vive.passo(dt)
-    const era = this.nevica; if (n > .30) this.nevica = true; else if (n < .08) this.nevica = false; if (era !== this.nevica) this.volta++
+    const era = this.nevica; const C = this.P.mondo?.cielo, su = C?.fronte?.allarme(C.qui[0], C.qui[2]) ?? 0 /* si copre già quando il muro è vicino */; if (n > .30 || su > .75) this.nevica = true; else if (n < .08 && su < .1) this.nevica = false; if (era !== this.nevica) this.volta++
   }
   /** Le porte del rifugio a cui appartiene il gruppo, nel sistema del gruppo: [x, z, verso fuori x, z]. */
   porte(g) {

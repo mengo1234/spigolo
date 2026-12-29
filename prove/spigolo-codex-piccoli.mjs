@@ -1,12 +1,13 @@
-// I pezzi piccoli lasciati da Codex, visti in partita prima e dopo: PORTA=5410 USCITE=cartella node prove/spigolo-codex-piccoli.mjs prima|dopo [pezzo …]
+// I pezzi piccoli lasciati da Codex, visti in partita prima e dopo: PORTA=5410 USCITE=cartella node prove/spigolo-codex-piccoli.mjs prima|dopo [tutti | pezzo …]
 // Stesso metodo di prove/spigolo-oggetti.mjs: il mondo vero del gioco, Ultra senza ingrandimento, seme, ora, posto e camera uguali nelle due versioni.
 // Ogni pezzo da lontano, a 2 m e a 50 cm (più qualche vista sua). La camera non dipende mai da forme che cambiano fra prima e dopo.
-// Il gioco si riavvia ogni OGNI pezzi (5) e dopo una foto nera, che si rifà fino a tre volte. Quello che manca si annota e non ferma il resto.
+// Il gioco si riavvia ogni OGNI pezzi (5) e dopo una foto nera, che si rifà una volta. Quello che manca si annota e non ferma il resto.
 // In USCITE/codex-piccoli-<versione>: <pezzo>_<vista>.jpg, un foglio per pezzo e misure.json.
 import puppeteer from 'puppeteer-core'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-const [versione, ...scelti] = process.argv.slice(2), E = process.env
+const DA_RIVEDERE = ['stubn', 'latifoglia', 'terrazza'] // senza nomi si rifanno questi; «tutti» li fa tutti
+const [versione, ...nomi_] = process.argv.slice(2), E = process.env, scelti = nomi_.includes('tutti') ? [] : nomi_.length ? nomi_ : DA_RIVEDERE
 if (!['prima', 'dopo'].includes(versione)) { console.error('Uso: node prove/spigolo-codex-piccoli.mjs prima|dopo [pezzo …]'); process.exit(2) }
 const DOVE = join(E.USCITE ?? 'prove/uscite/spigolo', 'codex-piccoli-' + versione), L = +(E.L ?? 1280), A = +(E.A ?? 800)
 mkdirSync(DOVE, { recursive: true })
@@ -87,7 +88,7 @@ async function catalogo() {
   }
   T.stubn = async () => {
     const q = M.case.find((o) => o.n.startsWith('Ratsch')); await vai(q.p[0], q.p[1]); if (!q.o) throw Error('rifugio non pronto'); q.o.updateMatrixWorld(true)
-    const P = ([x, y, z]) => locale(q.o)([19.4 + x * Math.cos(.2) - z * Math.sin(.2), y, -4.9 + x * Math.sin(.2) + z * Math.cos(.2)])
+    const P = ([x, y, z]) => locale(q.o.children[0])([19.4 + x * Math.cos(.2) - z * Math.sin(.2), y, -4.9 + x * Math.sin(.2) + z * Math.cos(.2)])
     return [{ n: 'lontano', occhio: P([8, 2.6, 19]), mira: P([0, 5, 0]), fov: 46 }, { n: '2m', occhio: P([1.6, 2.1, 6.3]), mira: P([0, 2.25, 0]), fov: 53 }, { n: 'banco-2m', occhio: P([.12, 1.9, 3.8]), mira: P([0, 1.2, 1]), fov: 60 }, { n: 'banco-50cm', occhio: P([.3, 1.35, 2.45]), mira: P([0, 1.1, 1.7]), fov: 60, near: .03 }, { n: 'corona', occhio: P([-.7, 1.82, 3.55]), mira: P([0, 3.82, 0]), fov: 65 }, { n: 'guglia', occhio: P([3, 6, 11]), mira: P([0, 8, 0]), fov: 40 }]
   }
   T.terrazza = async () => {
@@ -110,7 +111,7 @@ async function catalogo() {
       const fx = Math.sin(kc.giro), fz = Math.cos(kc.giro), O = (a, su, d) => W([kc.x + fx * d + fz * a, y + su, kc.z + fz * d - fx * a])
       for (const [n, s] of [['panca-parla', 4], ['panca-ascolta', 8]]) viste.push({ n, occhio: O(1.5, .45, 1.5), mira: O(0, .1, 0), fov: 46, qui, fai: siede(s) })
     }
-    viste.push({ n: 'lontano', occhio: R([.35, 2.4, -5]), mira: R([.34, .31, .06]), fov: 48, qui, fai: fino(.5) }, { n: '2m', occhio: R([.35, 1.42, -1.95]), mira: R([.34, .31, .06]), fov: 48, qui, fai: fino(1) }, { n: '50cm', occhio: R([-.1, .75, -.45]), mira: R([-.05, .22, .15]), fov: 62, near: .03, qui, fai: fino(1.2) }, { n: 'ascolta-2m', occhio: R([.36, 2.36, -1.32]), mira: R([.32, .28, .05]), fov: 48, qui, fai: fino(4) }, { n: 'chiama-2m', occhio: R([.35, 1.42, -1.95]), mira: R([.34, .5, .06]), fov: 52, qui, fai: fino(6.2) }); void passo
+    viste.push({ n: 'lontano', occhio: R([.35, 2.4, -5]), mira: R([.34, .31, .06]), fov: 48, qui, fai: fino(.5) }, { n: '2m', occhio: R([.35, 1.42, -1.95]), mira: R([.34, .31, .06]), fov: 48, qui, fai: fino(1) }, { n: '50cm', occhio: R([-.1, .75, -.45]), mira: R([-.05, .22, .15]), fov: 62, near: .03, qui, fai: fino(1.2) }, { n: 'ascolta-2m', occhio: R([.36, 2.36, -1.32]), mira: R([.32, .28, .05]), fov: 48, qui, fai: fino(4) }, { n: 'chiama-2m', occhio: R([.35, 1.42, -1.95]), mira: R([.34, .5, .06]), fov: 52, qui, fai: fino(6.2) }, { n: 'chiama-faccia', occhio: R([1.5, 1.1, -1.1]), mira: R([.1, .7, .3]), fov: 52, qui, fai: fino(6.4) }); void passo
     return viste
   }
 
@@ -175,10 +176,10 @@ async function catalogo() {
   const alberi = async (x0, z0, buono) => {
     await vai(x0, z0); const vivi = new Set(), k = (x, z) => Math.fround(x) + ',' + Math.fround(z); for (const f of M.boschi.foreste.values()) for (let i = 0; i < f.length; i += 5) vivi.add(k(f[i], f[i + 2]))
     const L = [...M.alberiRilevati(x0 - 120, z0 - 120, 240)].filter(([x, z]) => vivi.has(k(x, z))).sort((a, b) => Math.hypot(a[0] - x0, a[1] - z0) - Math.hypot(b[0] - x0, b[1] - z0))
-    for (const [x, z, h, s] of L) { if (!buono(h, s)) continue; for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8, dx = Math.sin(a), dz = Math.cos(a); if (L.some(([u, v]) => { const t = (u - x) * dx + (v - z) * dz; return t > 1 && t < 42 && Math.abs((u - x) * dz - (v - z) * dx) < 2.6 })) continue; if ([8, 20, 40].every((d) => Math.abs(M.altezza(x + dx * d, z + dz * d) - M.altezza(x, z)) < d * .3)) return { x, z, h, a } } }
-    throw Error('nessun albero con la vista libera')
+    for (const lungo of [42, 22, 10]) for (const [x, z, h, s] of L) { if (!buono(h, s)) continue; for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8, dx = Math.sin(a), dz = Math.cos(a); if (L.some(([u, v]) => { const t = (u - x) * dx + (v - z) * dz; return t > 1 && t < lungo && Math.abs((u - x) * dz - (v - z) * dx) < 2.2 })) continue; if ([8, 20, 40].every((d) => d > lungo || Math.abs(M.altezza(x + dx * d, z + dz * d) - M.altezza(x, z)) < d * .5)) return { x, z, h, a } } }
+    throw Error('nessun albero con la vista libera: ' + L.length + ' vivi, ' + L.filter((q) => buono(q[2], q[3])).length + ' giusti')
   }
-  T.latifoglia = async () => { const { x, z, h, a } = await alberi(-687, -626, (h, s) => s === 3 && h > 9 && h < 16), y = M.altezza(x, z), P = (d) => [x + Math.sin(a) * d, z + Math.cos(a) * d]; return [[40, 'lontano'], [20, '20m'], [8, '8m']].map(([d, n]) => ({ n, occhio: terra(...P(d)), mira: [x, y + h * .46, z], fov: d > 30 ? 34 : 62 })).concat([[2, '2m'], [.75, '50cm']].map(([d, n]) => ({ n, occhio: terra(...P(d)), mira: [x, y + 1.9, z], fov: 60, near: .03 }))) }
+  T.latifoglia = async () => { const { x, z, h, a } = await alberi(-687, -626, (h, s) => s === 3 && h > 5), y = M.altezza(x, z), P = (d) => [x + Math.sin(a) * d, z + Math.cos(a) * d]; return [[40, 'lontano'], [20, '20m'], [8, '8m']].map(([d, n]) => ({ n, occhio: terra(...P(d)), mira: [x, y + h * .46, z], fov: d > 30 ? 34 : 62 })).concat([[2, '2m'], [.75, '50cm']].map(([d, n]) => ({ n, occhio: terra(...P(d)), mira: [x, y + 1.9, z], fov: 60, near: .03 }))) }
   T.radici = async () => { const { x, z, a } = await alberi(-445, -437, (h, s) => s !== 3 && h > 12), y = M.altezza(x, z), P = (d, g) => [x + Math.sin(a + g) * d, z + Math.cos(a + g) * d]; return [[12, 0, 'lontano', 1.7, 40], [2.4, 0, '2m', 1.4, 50], [.95, 0, '50cm', .6, 60], [2.4, 1.2, '2m-girando', 1.4, 50], [2.4, 2.4, '2m-dietro', 1.4, 50]].map(([d, g, n, su, fov]) => ({ n, occhio: terra(...P(d, g), su), mira: [x, y + (d > 5 ? 2 : .25), z], fov, near: .03 })) }
   T.casette = async () => {
     const V = X.giochi.percorsi.lista.find((v) => v.id === 'gnomi'), viste = []; V.gruppo.visible = true
@@ -210,8 +211,8 @@ async function catalogo() {
 
 const errori = [], scheda = [], mancano = {}, misure = {}, fatte = []; let b
 const apri = async () => {
-  await b?.close().catch(() => {}); b = await puppeteer.launch({ executablePath: E.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 600000, args: ['--enable-gpu', `--use-angle=${E.ANGOLO ?? 'd3d11'}`, '--ignore-gpu-blocklist', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] })
-  const p = await b.newPage(); await p.setViewport({ width: L, height: A }); p.setDefaultTimeout(400000)
+  await b?.close().catch(() => {}); b = await puppeteer.launch({ executablePath: E.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 180000, args: ['--enable-gpu', `--use-angle=${E.ANGOLO ?? 'd3d11'}`, '--ignore-gpu-blocklist', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] })
+  const p = await b.newPage(); await p.setViewport({ width: L, height: A }); p.setDefaultTimeout(170000)
   p.on('pageerror', (e) => errori.push(e.stack?.split('\n').slice(0, 4).join(' | ') ?? String(e)))
   p.on('console', (m) => m.type() === 'error' && !/404|Failed to load/.test(m.text()) && (/Metal command buffer|context lost/i.test(m.text()) ? scheda : errori).push(m.text().slice(0, 700)))
   await p.evaluateOnNewDocument(() => {
@@ -231,13 +232,13 @@ try {
     if (scelti.length && !scelti.includes(n)) continue
     if (daAvvio++ >= OGNI) { [p] = await apri(); daAvvio = 1 }
     const t0 = Date.now()
-    for (let volta = 1; volta < 4; volta++) try {
+    for (let volta = 1; volta < 3; volta++) try {
       misure[n] = {}; delete mancano[n]; const viste = await p.evaluate((n) => CP.apri(n), n)
       for (const [i, v] of viste.entries()) { const r = await p.evaluate((i) => CP.scatta(i), i); if (r.nera) throw Error('foto nera ' + v); writeFileSync(join(DOVE, `${n}_${v}.jpg`), Buffer.from(r.foto, 'base64')); misure[n][v] = r.info }
       await p.evaluate(() => CP.chiudi()); fatte.push([n, viste]); console.log(n, viste.length, 'viste', ((Date.now() - t0) / 1000).toFixed(1) + ' s'); break
     } catch (e) {
-      mancano[n] = e.message.split('\n').slice(0, 2).join(' ').slice(0, 400); console.log('manca', n, 'tentativo', volta, mancano[n]); await p.evaluate(() => CP.chiudi()).catch(() => {})
-      if (!/foto nera|closed|detached|crash/i.test(mancano[n])) break
+      mancano[n] = e.message.split('\n').slice(0, 2).join(' ').slice(0, 400); console.log('manca', n, 'tentativo', volta, mancano[n]); if (!/timed out/.test(mancano[n])) await p.evaluate(() => CP.chiudi()).catch(() => {})
+      if (!/foto nera|closed|detached|crash|timed out/i.test(mancano[n])) break
       ;[p] = await apri(); daAvvio = 1
     }
   }
