@@ -17,3 +17,7 @@ Tasto «cambia» (G, o LB) mentre si guida: si passa dentro, su auto, gatto e mo
 - `node prove/presa-volante.mjs`: contatto delle dita, polso e gomito su nove mezzi, dritti e girati.
 - `node strumenti/anteprima-guida.mjs uscita.png familiare 0 occhio mani sinistra`: foto senza browser (senza trame né colori veri).
 - In partita: `prove/spigolo-abitacoli.mjs`.
+
+## Interni in Blender (iniziato, non montato)
+Fabio: specchietto, schermo centrale e dettagli degli interni sono grezzi. `strumenti/interni.py` (Blender 5.3) modella otto pezzi: specchio, sensori sul vetro, schermo, bocca, clima, cambio, aletta, cielo (circa 76 mila triangoli, da alleggerire: il cambio da solo ne ha 24 mila). Non ancora guardati in foto, non ancora caricati dal gioco.
+Da fare: `src/interni-veri.js` che legge `interni.json/bin` e li monta con `materiaFine` solo nella vista da dentro; dare ai pezzi vecchi di `strumenti/abitacoli.mjs` un numero di cosa proprio, così spariscono quando ci sono quelli veri; scrivere nella cottura i punti di aggancio per modello; schermo davanti al ciglio della plancia (ora ci affonda, bordo di sotto tagliato) con una grafica più fitta; vetro dello specchio nuovo in `specchietti.js`; montanti davanti lisci (ora a facce).

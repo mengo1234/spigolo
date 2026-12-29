@@ -1,0 +1,11 @@
+familiare:dentro,destra,sinistra,specchio,mani+curva,dentro+sera,dentro+neve,davanti2,fianco2,ruota50
+compatta:dentro,destra,specchio,mani+curva,dentro+sera,davanti2,fianco2,ruota50
+suv:dentro,destra,mani+curva
+carabinieri:davanti2,davanti2+sera,faro50,faro50+sera,dietro2,targa50
+berlina:dentro,destra,davanti2,ruota50
+due-volumi:dentro,destra,davanti2,ruota50
+furgoncino:dentro,destra,davanti2,ruota50
+pickup:dentro,destra,davanti2,ruota50
+fuoristrada:dentro,destra,davanti2,ruota50
+gatto0:dentro,dentro+sera,dentro+neve
+motoslitta:dentro,davanti2

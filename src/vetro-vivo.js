@@ -88,8 +88,8 @@ const DISEGNO = GLSL_ARIA + /* glsl */`
     float t=acos(clamp(1.-2.*(a-uAngoli.x)/(uAngoli.y-uAngoli.x),-1.,1.))/3.14159265, m=999.; for(int i=0;i<3;i++){ float e=uPassate[i].x-(uPassate[i].y>0. ? t : 1.-t)*uPassate[i].z; if(e>=0.) m=min(m,e); } return m; }
   // i fiocchi: ogni casella ne riceve uno ogni tanto, bianco appena caduto e poi goccia
   vec2 fiocchi(vec2 p,float l,float periodo,float eta,float caldo,float seme){
-    vec2 i=floor(p/l); vec3 h=cB(i+seme); float t=uTempo+h.z*periodo, a=mod(t,periodo), giro=floor(t/periodo); if(a>eta) return vec2(0.); vec3 g=cB(i*1.7+giro*13.1+seme);
-    vec2 o=(p-(i+.5+(g.xy-.5)*.5)*l)/(l*(.20+.26*g.z*g.z)); float an=atan(o.y,o.x)+h.x*6., d=length(o)*(1.+.16*sin(an*6.)*(1.-smoothstep(.5,2.2,a))), k=smoothstep(1.,.45,d), via=smoothstep(.7,2.8+2.*h.y,a)*caldo;
+    vec2 i=floor(p/l); vec3 h=cB(i+seme); float t=uTempo+h.z*periodo, a=mod(t,periodo), giro=floor(t/periodo); if(a>eta) return vec2(0.); vec3 g=cB(i*1.7+giro*13.1+seme); if(fract(g.x*7.3+g.y*3.1)<.38) return vec2(0.); // qualche casella resta vuota
+    vec2 o=(p-(i+.5+(g.xy-.5)*.62)*l)/(l*(.13+.27*g.z*g.z*g.z)); float an=atan(o.y,o.x)+h.x*6., d=length(o)*(1.+.16*sin(an*6.)*(1.-smoothstep(.5,2.2,a))), k=smoothstep(1.,.45,d), via=smoothstep(.7,2.8+2.*h.y,a)*caldo;
     float bordo=smoothstep(.55,.95,d)*smoothstep(1.08,.95,d); return vec2(k*(1.-via)*.94, via*(bordo*.5+smoothstep(.5,0.,length(o-vec2(-.25,.3)))*.6)*step(d,1.08)*smoothstep(periodo,periodo*.6,a)); }
   void main(){
     float cade=uStato.x, posata=uStato.y, appanna=uStato.z, buio=uStato.w, davanti=step(.5,vO.x), b=vO.y; vec2 q=vec2(vP.x,(vP.y-uPerni.x)*uPerni.y); if(davanti<.5) q=vec2(vP.z+vP.x*.37,vP.y*1.02);
@@ -99,7 +99,7 @@ const DISEGNO = GLSL_ARIA + /* glsl */`
     if(arco){ float r=min(abs(length(q-vec2(uPerni.z,0.))),9.); sopra(vec3(.9),.016*smoothstep(.55,.95,nu(vec2(r*260.,4.)))); }
     if(cade>.01||posata>.01){
       float e=min(eta,uSalta), per=mix(34.,6.5,cade)*(davanti>.5?1.:3.2), caldo=arco?1.:.35;
-      if(cade>.01){ vec2 f=fiocchi(q,.021,per,e,caldo,0.)+fiocchi(q+.37,.013,per*1.25,e,caldo,19.)+fiocchi(q+.71,.034,per*1.6,e,caldo,47.); sopra(goccia,min(.55,f.y)); sopra(neve*(.93+.07*ru),min(.95,f.x)); }
+      if(cade>.01){ vec2 w=q+(vec2(nu(q*21.),nu(q*21.+7.7))-.5)*.013; /* ogni strato è girato per conto suo e un filo storto: se no le caselle si leggono come una rete */ vec2 f=fiocchi(mat2(.81,.59,-.59,.81)*w,.021,per,e,caldo,0.)+fiocchi(mat2(.33,.94,-.94,.33)*w+.37,.013,per*1.25,e,caldo,19.)+fiocchi(mat2(-.45,.89,-.89,-.45)*w+.71,.034,per*1.6,e,caldo,47.); sopra(goccia,min(.55,f.y)); sopra(neve*(.93+.07*ru),min(.95,f.x)); }
       if(arco&&eta<.35) sopra(goccia,.13*(1.-eta/.35)*smoothstep(.35,.8,nu(vec2(atan(q.y,q.x-uPerni.z)*3.,length(q-vec2(uPerni.z,0.))*190.)))); // il velo d'acqua dietro la gomma
       if(posata>.01){ // dove la spazzola non arriva la neve resta, e all'orlo dell'arco si ammucchia
         float ra=min(abs(length(q-vec2(uPerni.z,0.))-uR),abs(length(q-vec2(uPerni.w,0.))-uR)), orlo=davanti>.5?smoothstep(.05,0.,ra)*.32+smoothstep(.10,0.,q.y)*.5:0.; float s=(ru-.5)*.9+.5*(1.-smoothstep(0.,.16,b))+orlo, m=smoothstep(.86-posata*.95,1.02-posata*.95,s)*(arco?(eta>900.?1.:smoothstep(20.,60.,min(eta,uSalta))):1.)*(davanti>.5?1.:.8);

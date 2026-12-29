@@ -67,7 +67,7 @@ export function pelle(tinta = 0xc49a84, neve = { value: 0 }) {
   const m = new THREE.MeshPhysicalMaterial({ color: tinta, roughness: 0.55, specularIntensity: 0.55, sheen: 0.12, sheenRoughness: 0.5, sheenColor: new THREE.Color(0xff8a66) })
   return innevabile(m, neve, function pelleMano(q) {
     vertici(q); cambia(q, [['#include <common>', '#include <common>\n' + COMUNE], ['#include <color_fragment>', PELLE], ['#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=liscio;'], ['#include <normal_fragment_maps>', RILIEVO],
-      ['#include <opaque_fragment>', `{ float vis=max(0.,dot(normal,normalize(vViewPosition))); outgoingLight*=mix(vec3(1.),om,.85); outgoingLight+=diffuseColor.rgb*diffuseColor.rgb*vec3(.30,.09,.06)*(.3+.7*pow(1.-vis,2.))*om; }
+      ['#include <opaque_fragment>', `{ float vis=max(0.,dot(normal,normalize(vViewPosition))); outgoingLight*=mix(vec3(1.),om,.85); float quanta=dot(outgoingLight,vec3(.3,.5,.2))/max(dot(diffuseColor.rgb,vec3(.3,.5,.2)),.02); /* quanta luce arriva: di notte la pelle non deve brillare da sola */ outgoingLight+=diffuseColor.rgb*diffuseColor.rgb*vec3(.30,.09,.06)*(.3+.7*pow(1.-vis,2.))*om*smoothstep(0.,.45,quanta); }
 #include <opaque_fragment>`]])
   })
 }
