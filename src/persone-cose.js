@@ -135,6 +135,7 @@ export const ADDOSSO = {
   casco5: vestito('bimbo', { base: '#f2b90f', riga: '#1c4f9c', finitura: 'lucida', seme: 21 }, 'cilindro', { fascia: '#1c4f9c', filo: '#f2b90f' }, 'occhi', 'bimbo'),
   casco6: vestito('bimbo', { base: '#e8578a', riga: '#eef1f4', finitura: 'lucida', seme: 24 }, 'cilindro', { fascia: '#f1f3f5', scritta: '#16191e', filo: '#e8578a' }, 'occhi', 'bimbo'),
   ...Object.fromEntries(Object.entries(LANE).map(([n, q]) => [n, maglia(...q)])),
+  mascherina: (d) => testa(alzata(0, d)),
   ...Object.fromEntries(Object.keys(LANE).filter((n) => /^berretto\d+$/.test(n)).flatMap((k) => { const n = +k.slice(8), [tipo, base, secondo, terzo, seme = 1] = LANE[k]; return [['mascherina' + n, (d) => testa(alzata(n, d))], [k + 'm', (d) => testa(premi(cappello(tipo, { base, secondo, terzo, seme }, d), alzata(n, 2)))]] })),
   sole0: (d) => testa(occhiali('sportivi', { telaio: '#15171a' }, d, { casco: null })), sole1: (d) => testa(occhiali('ghiacciaio', { telaio: '#7a4a22' }, d, { casco: null })),
   sole2: (d) => testa(occhiali('classici', { telaio: '#15171a' }, d, { casco: null })), sole3: (d) => testa(occhiali('classici', { telaio: '#6b3f1c', lente: { colori: ['#9a6a2c', '#c08a3e', '#e0b264'], fondo: '#3a2008' } }, d, { casco: null })),

@@ -178,10 +178,10 @@ export const FUORI = `vec3 fuori(vec3 r){ // quello che c'è attorno a chi scia:
         vec3 m=mix(neve,vec3(.16,.18,.23),roccia*.6); return mix(m,cielo,smoothstep(-.006,.006,e-cima)); }`
 export const SOLE = new THREE.Vector3(-0.56, 0.47, 0.68).normalize()
 /** La lente: dietro si vede l'occhio quanto basta; davanti riflette cielo, cime e neve, e la specchiatura cambia colore con l'angolo. */
-export function lente({ colori = ['#ff7a18', '#ffd23b', '#38c172'], velo = 0.92, specchio = 1, fondo = '#1a1210' } = {}) {
+export function lente({ colori = ['#ff7a18', '#ffd23b', '#38c172'], velo = 0.92, specchio = 1, fondo = '#1a1210', brina = BRINA } = {}) {
   const m = new THREE.MeshBasicMaterial({ transparent: true, side: THREE.DoubleSide }), c = (h) => ({ value: new THREE.Color(h) })
   m.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, { uBrina: BRINA, uA: c(colori[0]), uB: c(colori[1] ?? colori[0]), uC: c(colori[2] ?? colori[1] ?? colori[0]), uFondo: c(fondo), uVelo: { value: velo }, uSpec: { value: specchio }, uSoleL: { value: SOLE } })
+    Object.assign(s.uniforms, { uBrina: brina, uA: c(colori[0]), uB: c(colori[1] ?? colori[0]), uC: c(colori[2] ?? colori[1] ?? colori[0]), uFondo: c(fondo), uVelo: { value: velo }, uSpec: { value: specchio }, uSoleL: { value: SOLE } })
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 orlo; varying vec3 vO, vNl, vPl, vLoc;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvO=orlo; vLoc=position; mat4 mL=modelMatrix; vec3 nL=normal;\n#ifdef USE_INSTANCING\nmL=modelMatrix*instanceMatrix;\n#endif\nvNl=mat3(mL)*nL; vPl=(mL*vec4(position,1.)).xyz;')
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
       varying vec3 vO, vNl, vPl, vLoc; uniform vec3 uA,uB,uC,uFondo,uSoleL; uniform float uVelo,uSpec,uBrina; ${RUMORE}
@@ -366,7 +366,7 @@ export const OCCHIALI = {
   aperta: { nome: 'ORIZZONTE', alto: 0.0325, basso: 0.035, lato: 1.05, angoli: 4.2, bombo: 0.006, telaio: 0, naso: [0.02, 0.19], elastico: 0.042, colori: ['#c7d2dc', '#eef3f7', '#7fc8ff'] },
   calamita: { nome: 'CLAC', alto: 0.03, basso: 0.0325, lato: 1.08, angoli: 5, bombo: 0.0032, telaio: 0.0062, naso: [0.018, 0.2], elastico: 0.04, calamite: true, colori: ['#13a36b', '#8be04a', '#ffe14a'] },
   gara: { nome: 'SALETTA', alto: 0.0305, basso: 0.0275, lato: 1.04, angoli: 4.5, bombo: 0.0008, telaio: 0.0056, naso: [0.015, 0.19], elastico: 0.036, colori: ['#d61f3a', '#ff6a3d', '#ffc23d'] },
-  sopra: { nome: 'DUE VISTE', alto: 0.0325, basso: 0.036, lato: 0.985, angoli: 6, bombo: 0.0022, telaio: 0.0078, naso: [0.016, 0.2], elastico: 0.042, fondo: 0.006, velo: 0.5, colori: ['#ffb765', '#ffd9a0', '#ffe9c9'], specchio: 0.12, tinta: '#c9662a' },
+  sopra: { nome: 'DUE VISTE', alto: 0.0325, basso: 0.036, lato: 0.985, angoli: 6, bombo: 0.0022, telaio: 0.0078, naso: [0.02, 0.21], elastico: 0.042, fondo: 0.006, velo: 0.5, colori: ['#ffb765', '#ffd9a0', '#ffe9c9'], specchio: 0.12, tinta: '#c9662a' },
   aviatore: { nome: '', tonde: 0.0272, telaio: 0.0042, elastico: 0.024, cuoio: true, velo: 0.34, specchio: 0.05, colori: ['#e9e2c6', '#fff7dd', '#ffffff'], tinta: '#8a6a30' },
   ghiacciaio: { nome: '', tonde: 0.0252, telaio: 0.0018, stanghette: true, paraocchi: true, velo: 0.95, specchio: 0.14, colori: ['#4a4038', '#8a7a66', '#b9c6d2'], tinta: '#0c0a08' },
   classici: { nome: '', tonde: 0.0278, alta: 0.0205, angoli: 3.2, telaio: 0.0021, stanghette: true, tinto: true, velo: 0.93, specchio: 0.2, colori: ['#33404c', '#5b6b78', '#9fb0bd'], tinta: '#0b0d10' },
@@ -381,8 +381,8 @@ const tagliate = new Map()
 function taglio(tipo, misura, F, dove) {
   const O = OCCHIALI[tipo] ?? OCCHIALI.sfera, M = MISURE[misura] ?? MISURE.media; if (O.stanghette || O.tonde) return O
   const n = [tipo, misura, dove === 'occhi' && F ? F.tipo : ''].join(); let q = tagliate.get(n); if (q) return q
-  q = { ...O, alto: O.alto * M[1], basso: O.basso * M[1], lato: O.lato * M[0], naso: [O.naso[0] + 0.0085, O.naso[1] + 0.06], cala: 0.0035, zeta: LZ + 0.004 }
-  if (dove === 'occhi' && F) { const su = lim(F.T.fronte - 0.0012 - YC - (O.telaio || 0.0066) - q.alto, 0, 0.009); q.alto += su; q.cala += su * 0.7 }
+  q = { ...O, alto: O.alto * M[1], basso: O.basso * M[1], lato: O.lato * M[0], naso: [O.naso[0] + 0.0085, O.naso[1] + 0.06], cala: 0.0035, zeta: LZ + 0.004, ...(dove === 'occhi' && F && { cala: 0.0008, angoli: Math.max(O.angoli, 4.5) }) } // col casco l'angolo alto non scende: lì si vedeva la tempia
+  if (dove === 'occhi' && F) { const su = lim(F.T.fronte - 0.0012 - YC - (O.telaio || 0.0066) - q.alto, 0, 0.009); q.alto += su }
   tagliate.set(n, q); return q
 }
 
@@ -415,7 +415,7 @@ export function contorno(O) {
 
 /** Occhiali o maschera. tipo: una chiave di OCCHIALI. colori: { telaio, fascia, scritta, lente: { colori, velo, specchio, fondo } }.
  *  dove: 'occhi', 'casco' (alzati) o 'collo'; casco: la forma su cui gira l'elastico (null = testa senza casco). */
-export function occhiali(tipo = 'sfera', colori = {}, dettaglio = 0, { casco: su = 'monte', dove = 'occhi', sopra = 0, lana = null, pelle = null, misura = 'media' } = {}) {
+export function occhiali(tipo = 'sfera', colori = {}, dettaglio = 0, { casco: su = 'monte', dove = 'occhi', sopra = 0, lana = null, pelle = null, misura = 'media', brina = BRINA } = {}) {
   if (lana) su = null
   const grado = 2 - dettaglio, F = forma(su ?? 'monte'), O = taglio(tipo, misura, su && F, dove), G = new THREE.Group(), B = new Banco(grado)
   const C = { telaio: O.cuoio ? '#5b3318' : '#16191d', fascia: O.cuoio ? '#4a2a14' : '#1b1f25', scritta: '#f4f6f8', filo: '#ff7a18', ...colori }, L = { colori: O.colori, velo: O.velo ?? 0.94, specchio: O.specchio ?? 1, fondo: O.tinta ?? '#17100d', ...colori.lente }
@@ -464,7 +464,7 @@ export function occhiali(tipo = 'sfera', colori = {}, dettaglio = 0, { casco: su
   if (O.calamite && grado) for (const l of [-1, 1]) for (const s of [0.013, -0.013]) { const p = P(l * (O.lato - 0.03), s, 1, 0.0032); B.con('#b9bfc5', 'zinco'); B.qui(p, [0, -l * O.lato + PI, 0], () => B.tornio([[0, 0.0014], [0.0026, 0.0012], [0.0031, 0]], 12, [0, 0, 0], [PI / 2, 0, 0])) }
   if (O.stanghette) stanghette(B, P, O, C, dove)
   else elastico(B, P, O, C, F, dove, su, sopra, lana)
-  const geo = vetri.length > 1 ? unisciLenti(vetri) : vetri[0], v = new THREE.Mesh(geo, lente(L)), c = new THREE.Mesh(B.forma(), sostanza()); v.renderOrder = 3; c.castShadow = c.receiveShadow = true; v.userData.finito = c.userData.finito = true
+  const geo = vetri.length > 1 ? unisciLenti(vetri) : vetri[0], v = new THREE.Mesh(geo, lente({ ...L, brina })), c = new THREE.Mesh(B.forma(), sostanza()); v.renderOrder = 3; c.castShadow = c.receiveShadow = true; v.userData.finito = c.userData.finito = true
   G.add(c, v); G.userData = { tipo, colori: C, dettaglio, dove, casco: su, impronta: O.zeta && dove !== 'collo' ? impronta(tipo, { casco: su, dove, lana, misura }) : null }
   if (G.userData.impronta?.punto) c.geometry.setAttribute('spugna', G.userData.impronta.segna(c.geometry.attributes.position)); return G
 }

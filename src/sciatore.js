@@ -219,7 +219,7 @@ export class Sciatore {
   acconcia(cosa = {}) {
     const A = this.inTesta = { ...this.inTesta, ...cosa }, d = this.fine ?? 0, k = JSON.stringify([A, d]); if (k === this.chiaveTesta) return this; this.chiaveTesta = k
     for (const o of this.capo ?? []) { this.testa.remove(o); o.traverse((m) => { m.geometry?.dispose(); if (m.material?.map?.isCanvasTexture && m.material.isMeshPhysicalMaterial) m.material.dispose() }) }
-    this.capo = [casco(A.casco.tipo, A.casco.colori, d)]; if (A.occhiali && A.casco.tipo !== 'visiera') this.capo.push(occhiali(A.occhiali.tipo, A.occhiali.colori, d, { casco: A.casco.tipo, dove: A.occhiali.dove }))
+    this.capo = [casco(A.casco.tipo, A.casco.colori, d)]; if (A.occhiali && A.casco.tipo !== 'visiera') this.capo.push(occhiali(A.occhiali.tipo, A.occhiali.colori, d, { casco: A.casco.tipo, dove: A.occhiali.dove, brina: this.lente ??= { value: 0.12 } }))
     this.testa.add(...this.capo); calzaSciatore(this); return this
   }
 
@@ -249,6 +249,8 @@ export class Sciatore {
     if (!this.miei || (this.contaMiei = (this.contaMiei ?? 0) + 1) % 120 === 0) { this.miei = new Set(); this.gruppo.traverse((q) => { for (const m of Array.isArray(q.material) ? q.material : q.material ? [q.material] : []) if (!m.transparent && !m.isShaderMaterial) this.miei.add(materia(m)) }) }
     for (const u of this.miei) u.value.z = k
     if (this.mio) BRINA.value = 0.12 + 0.52 * this.posata // e sul casco
+    // chi cade in neve si ritrova la lente bianca dai bordi: l'aria e il calore la puliscono in una ventina di secondi
+    this.schizzo = o.caduto ? Math.min(1, (this.schizzo ?? 0) + dt * 1.6) : Math.max(0, (this.schizzo ?? 0) - dt * (0.035 + 0.0022 * o.v)); if (this.lente) this.lente.value = Math.min(0.86, 0.12 + 0.52 * this.posata + 0.62 * this.schizzo)
   }
 
   innevato(p) {
