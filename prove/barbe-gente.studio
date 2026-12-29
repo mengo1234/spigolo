@@ -31,7 +31,7 @@ for(const lontano of [false,true]) for(const [j,p] of g.gente.entries()){
   for(let n=0;n<(p.d.fa==='sta'?3:75);n++) P.muovi(p,1/30,0,false,false)
   for(const q of p.cose) if(q.h?.v?.pronta)await q.h.v.pronta
   P.muovi(p,1/30,0,false,false)
-  await foto([0,1.60*c.k,.03],az,lontano?15:1.05,lontano?.02:-.02,lontano?4.5:19)
+  await foto([0,1.60*c.k,.03],az,lontano?15:1.05,lontano?.02:-.02,lontano?6:22)
   for(const q of p.cose)P.cose.nascondi(q.h)
   G.remove(o)
   o.geometry.dispose()
