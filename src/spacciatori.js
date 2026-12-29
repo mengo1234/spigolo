@@ -14,7 +14,7 @@ export const VENDITORI = [
     addosso: [['testa', { cappello: 'marinaio', base: '#5c4a32', secondo: '#8d7a55', terzo: '#8d7a55' }]], abito: { giacca: '#4d5b3a', spalle: '#3a4230', pantaloni: '#3b352c', filo: '#b59a5c' }, voce: { tono: 0.74, ritmo: 0.9, timbro: 3 } },
   { // quarantasei anni, fiamminga, da venti fa le stagioni nelle cucine: svelta, precisa, vende come se presentasse un premio, e alla prima divisa sparisce
     id: 'mirte', nome: 'Mirte “Turbo”', eta: 46, prezzo: 16, nervi: 0.85, fischia: 0.55, abitudini: { saltella: { peso: 3, da: 2.5, a: 5.5, gesto: 'tasche', molla: 1 }, telefono: { peso: 4.4, da: 6, a: 16, gesto: 'telefono', cosa: 'telefono' }, appoggia: { peso: 0.6, da: 5, a: 9, gesto: 'fianchi' }, gratta: null },
-    donna: true, liscia: 1, trucco: '#a5524e', pelo: { chioma: 'lunghi', seme: 2 }, veste: { sopra: 'piumino', petto: 0.35, robusto: -0.15, spalle: -0.1 }, tinta: '#ffc9a3', statura: 0.965, base: 'maestro', pelle: [1.12, 0.99, 0.95], capelli: '#a98a66', iride: '#6f9a8c', rughe: 0.72, forma: { largo: -0.03, mascella: -0.05, mento: -0.001, naso: 0.001, guance: -0.002, labbra: 0.002, occhi: 0.05, borse: 0.0018, cala: 0.0014 },
+    donna: true, liscia: 1, trucco: '#a5524e', pelo: { chioma: 'corti', seme: 2 }, veste: { sopra: 'piumino', petto: 0.35, robusto: -0.15, spalle: -0.1 }, tinta: '#ffc9a3', statura: 0.965, base: 'maestro', pelle: [1.12, 0.99, 0.95], capelli: '#a98a66', iride: '#6f9a8c', rughe: 0.72, forma: { largo: -0.03, mascella: -0.05, mento: -0.001, naso: 0.001, guance: -0.002, labbra: 0.002, occhi: 0.05, borse: 0.0018, cala: 0.0014 },
     addosso: [['testa', { cappello: 'morbido', base: '#c2452f', secondo: '#f0e2c8', terzo: '#f0e2c8' }]], abito: { giacca: '#2f6f86', spalle: '#24323d', pantaloni: '#2a2b33', filo: '#e8c06a' }, voce: { tono: 1.08, ritmo: 1.16, timbro: 1 } },
 ]
 
@@ -78,7 +78,7 @@ const GESTI_MANI = {
 /** Il corpo di un venditore: si aggancia a un Attore pronto. */
 export class CorpoVenditore {
   constructor(attore, comparsa, mondo) {
-    this.a = attore; this.C = comparsa; this.mondo = mondo; this.t = attore.t; this.piedi = [1, -1].map((s) => ({ s, x: null, z: 0, r: 0, u: 1 })); this.mani = [1, -1].map((s) => ({ s, k: 0, p: null, d: V(0, -1, 0), n: V(0, 0, 1), g: V(s, -1, -0.3), dita: 0.3, pollice: 0.2, indice: null, forza: 0 }))
+    this.a = attore; this.C = comparsa; this.mondo = mondo; this.t = attore.t; this.piedi = [1, -1].map((s) => ({ s, x: null, z: 0, r: 0, u: 1 })); this.mani = [1, -1].map((s) => ({ s, k: 0, p: null, d: V(0, -1, 0), n: V(0, 0, 1), g: V(s, -1, -0.3), dita: 0.3, pollice: 0.2, indice: null }))
     this.gesto = 'tasche'; this.punta = [null, null]; this.v = 0; this.molla = 0; this.sceso = 0; this.cose = { telefono: telefono(), bustina: bustina(), monete: monetine() }; for (const g of Object.values(this.cose)) { g.visible = false; attore.corpo.g.add(g) } this.tiene = { telefono: 0, bustina: 0, monete: 0 }
     // sta dritto anche sul pendio: per il suo corpo la neve è piana, i piedi invece cercano quella vera (ritocca)
     const passo = attore.passo, su = V(0, 1, 0), piano = Object.create(mondo, { normale: { value: () => su } }); if (passo) attore.passo = (dt, C, m, tu, camera) => passo.call(attore, dt, C, piano, tu, camera)
@@ -112,7 +112,7 @@ export class CorpoVenditore {
     // ── le mani
     const A = this.punti ??= { b: [0, 0, 0], c: [0, 0, 0], l: [0, 0, 0] }, prendi = (o, i) => { for (let j = 0; j < 3; j++) o[j] = P.P[i * 3 + j] }; prendi(A.b, I.Pelvis); prendi(A.c, I.Neck); prendi(A.l, I.Labbro); const dt = this.dt ?? 0.016, ke = 1 - Math.exp(-dt * 6.5)
     for (const [i, m] of this.mani.entries()) {
-      const l = i ? 'R' : 'L', f = GESTI_MANI[this.gesto], G = f?.(A, m.s, this.t, this), h = P.M[l].mano * 3; m.k += ((G ? 1 : 0) - m.k) * (1 - Math.exp(-dt * 5)); if (m.k < 0.004 && !m.forza) { m.p = null; continue }
+      const l = i ? 'R' : 'L', f = GESTI_MANI[this.gesto], G = f?.(A, m.s, this.t, this), h = P.M[l].mano * 3; m.k += ((G ? 1 : 0) - m.k) * (1 - Math.exp(-dt * 5)); if (m.k < 0.004 && !(this.punta[i]?.k > 0)) { m.p = null; continue } /* anche una mano senza gesto va dove deve: è quella che prende le monete */
       if (!m.p) m.p = V(P.P[h], P.P[h + 1], P.P[h + 2]); if (G) { m.p.lerp(W.set(...G.p), ke); m.d.lerp(W.set(...G.d).normalize(), ke); m.n.lerp(W.set(...G.n).normalize(), ke); m.g.lerp(W.set(...G.g), ke); m.dita += (G.dita - m.dita) * ke; m.pollice += (G.pollice - m.pollice) * ke; m.indice = G.indice ?? null }
       let px = m.p.x, py = m.p.y, pz = m.p.z, w = m.k; const T = this.punta[i]; U.copy(m.d); az.copy(m.n); let dita = m.dita, pollice = m.pollice; ax.copy(m.g)
       if (T && T.k > 0) { // un punto del mondo da toccare: il palmo ci arriva preciso
