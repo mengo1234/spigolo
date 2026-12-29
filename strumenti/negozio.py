@@ -170,25 +170,6 @@ for col, v, P in (('#e8975e', .038, [(-.46, 1.5), (-.3, 1.72), (-.17, 1.6), (.05
 o = tornito(0, 0, 0, [(0, 0), (.09, 0)], tinta_('#f7f5ef'), 30); o.matrix_world = Matrix.Translation(A2.p(-.2, .0375, 2.08)) @ Matrix.Rotation(pi, 4, 'Z') @ Matrix.Rotation(pi/2, 4, 'X'); A2.scritta('PRIMA NEVE', 0, .042, 1.06, .085, blu, 'c', .001)
 
 # ───────── Le vetrine: pedane, manichini col piumino, sci di traverso, neve finta
-def piumino(x, y, z, giro, col, col2, asta=True):
-    """Un piumino a cannelloni sul busto: ogni cannellone è gonfio da sé, le maniche scendono piegate, il colletto sta su, la lampo davanti."""
-    T0 = Matrix.Translation((x, y, z)) @ Matrix.Rotation(giro, 4, 'Z'); m, m2 = mat('piuma'+col, col, .5), mat('piuma'+col2, col2, .5)
-    def tubo(centro, raggi, L, n, mm, giri=26, gonfia=.018, da=0):
-        V, N = [], 8
-        for k in range(n*N+1):
-            t = k/(n*N); b = abs(math.sin(math.pi*k/N))**.5*gonfia; rx, ry = raggi(t)
-            for i in range(giri): a = 2*math.pi*i/giri; piega = 1+.035*math.sin(a*9+k*.7+da)*b/gonfia; V.append(centro(t) @ Vector(((rx+b)*piega*math.cos(a), (ry+b)*piega*math.sin(a), 0)))
-        me = bpy.data.meshes.new('p'); me.from_pydata(V, [], [(k*giri+i, k*giri+(i+1) % giri, (k+1)*giri+(i+1) % giri, (k+1)*giri+i) for k in range(n*N) for i in range(giri)]); ogg('p', me, mm, True).matrix_world = T0
-    spalla = lambda t: .205-.02*math.sin(t*2.4)-.115*max(0, (t-.82)/.18)**1.6
-    tubo(lambda t: Matrix.Translation((0, 0, .02+.62*t)), lambda t: (spalla(t), .125+.012*math.sin(t*3)-.045*max(0, (t-.82)/.18)**1.5), .62, 8, m); tubo(lambda t: Matrix.Translation((0, 0, .635+.085*t)), lambda t: (.083-.006*t, .078-.006*t), .1, 1, m2, 22, .014)
-    for l in (-1, 1):
-        P = [Vector((l*.19, 0, .575)), Vector((l*.275, .015, .35)), Vector((l*.268, -.07, .12))]
-        def cen(t, l=l, P=P):
-            a, b, c = P; p = a*(1-t)**2+b*2*t*(1-t)+c*t*t; d = ((b-a)*(1-t)+(c-b)*t).normalized(); return Matrix.Translation(p) @ d.to_track_quat('Z', 'Y').to_matrix().to_4x4()
-        tubo(cen, lambda t: (.068-.016*t, .066-.016*t), .5, 7, m2 if l > 0 else m, 18, .014, l); o = tornito(0, 0, 0, [(.045, 0), (.05, .005), (.05, .035), (.04, .04), (0, .04)], gomma, 16); o.matrix_world = T0 @ cen(1)
-    for k in range(2): o = cubo(0, 0, 0, .006, .006, .62, acc if k else testo, sm=.001); o.matrix_world = T0 @ Matrix.Translation((.004*k, -.158, .35))
-    o = tornito(0, 0, 0, [(0, .0), (.045, .0), (.05, .02), (.052, .05), (.03, .09), (0, .1)], rovere, 24); o.matrix_world = T0 @ Matrix.Translation((0, 0, .7))
-    if asta: o = tornito(0, 0, 0, [(0, 0), (.15, 0), (.15, .008), (.014, .014), (.014, z-PIANO-.3+.1), (0, z-PIANO-.3+.1)], nero, 26); o.matrix_world = Matrix.Translation((x, y, PIANO+.29))
 for l in (-1, 1): cubo(l*4.35-l*.05, .68, PIANO, 2.9, .72, .28, bianco, sm=.01); cubo(l*4.35-l*.05, .68, PIANO+.28, 2.94, .76, .02, rovere, sm=.004)
 for x, g, a, b in ((-5.0, .25, '#c8452f', '#26364a'), (-3.75, -.2, '#e0a92e', '#2a2d33'), (3.7, .2, '#2d7f8d', '#1f3140'), (4.95, -.25, '#f0eee6', '#8c2f2b')): piumino(x, .72, 1.02, g, a, b)
 neve = mat('neveF', '#f4f7fb', .85, tipo='intonaco', col2='#e6ecf4')
@@ -208,9 +189,9 @@ for f in ('scarponi', 'morbidi'): [ombra((c['p'][0], c['p'][1], c['p'][2]+l*.085
 POSTI.append(dict(n=0, posa=6, x=0, z=-2.2, giro=0)); POSTI.append(dict(n=0, posa=6, x=-4.6, z=-3, giro=0)); POSTI.append(dict(n=0, posa=6, x=4.9, z=-2, giro=0)); POSTI.append(dict(n=0, posa=6, x=.35, z=-5.05, giro=0))
 
 # ───────── Il finale di stubn.py, con le misure di qui
-_f = _t[_b:]
-_f = _f.replace("elif n.startswith(('pav',)): cl = 11", "elif n == 'gres': cl = 12\n    elif n == 'specchio': cl = 13\n    elif n.startswith(('led', 'schermo')): cl = 14")
-_f = _f.replace("    d = max(o.dimensions)\n", "    d = max(o.dimensions)\n    if n.startswith(('testo', 'carta', 'giallo', 'led', 'manif', 'ott', 'schermo', 'fondoN')) or o.name.startswith('s') and d < 1: return .4\n    if n == 'gres': return .125\n    if n in ('muro', 'soffitto') and d > 1.5: return .15\n    if n in ('rovere', 'rovereS', 'ferroN', 'blu', 'gomma', 'fondoC', 'forato'): return .2 if d > .6 else .4\n    if n.startswith(('piuma', 'scatola', 'guanto', 'manico', 'vernice', 'cera', 'mola', 'lamiera', 'setola', 'sughero', 'neveF', 'soletta', 'schermo', 'tasto', 'tuboB', 'plexi')): return .26\n    return .16\n")
+spigola(); _f = _t[_b:]
+_f = _f.replace("elif n.startswith(('pav',)): cl = 11", "elif n == 'gres': cl = 12\n    elif n == 'specchio': cl = 13\n    elif n.startswith(('led', 'schermo')): cl = 14\n    elif n.startswith(('vernice', 'manico', 'forato', 'ferroN', 'blu', 'plexiA', 'tasto', 'tappoB')): cl = 15\n    elif n.startswith(('lamiera', 'posate', 'limaS', 'ottone')): cl = 16\n    elif n.startswith(('guantoC', 'gomma', 'cuoio', 'tuboB')): cl = 18\n    elif n.startswith(('guanto', 'piuma', 'strac')): cl = 17\n    elif n.startswith(('mola', 'sughero', 'setola', 'scatola', 'cera')): cl = 19")
+_f = _f.replace("    d = max(o.dimensions)\n", "    d = max(o.dimensions)\n    if n.startswith(('testo', 'carta', 'giallo', 'led', 'manif', 'ott', 'schermo', 'fondoN')) or o.name.startswith('s') and d < 1: return .4\n    if n == 'gres': return .125\n    if n in ('muro', 'soffitto') and d > 1.5: return .15\n    if n in ('rovere', 'rovereS', 'ferroN', 'blu', 'gomma', 'fondoC', 'forato'): return .2 if d > .6 else .4\n    if n.startswith(('piuma', 'scatola', 'guanto', 'manico', 'cera', 'mola', 'setola', 'sughero', 'neveF', 'soletta', 'schermo', 'tasto', 'tuboB', 'plexi')): return .26\n    if n.startswith(('vernice', 'lamiera')): return .05 if d > .25 else .1\n    return .16\n")
 _f = _f.replace("f'stubn-{QUALE}.bin'", "'negozio.bin'").replace("n == 'pav'", "n == 'gres'")
 _f = _f.replace('S.cycles.samples = 48', 'S.cycles.samples = 20').replace('= 1200, 800', '= 960, 640')
 exec(compile(_f, 'finale', 'exec'), globals())
