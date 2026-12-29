@@ -6,6 +6,7 @@ import * as THREE from 'three'
 import * as K from './persone-corpo.js'
 import { visoFuori } from './sarto-fuori.js'
 import { senzaViso } from './ordine-triangoli.js'
+import { disegnabile } from './guardia.js'
 import { crudi, numeri, prende } from './visi-cuce.js'
 
 /** Quante teste insieme, fin dove (m), lato delle foto. */
@@ -174,10 +175,10 @@ export function passoVisi(dt, livello = 'alta', ms = .8) {
   L.sort(vicino); let n = 0; for (const T of TESTE) T.tiene = false
   for (const q of L) { if (n >= Q.quante || PROVA.spenti) break; const T = TESTE.find((x) => x.chi === q.chi); if (q.dist > Q.fino * (T ? 1.12 : 1)) break; n++; if (T) { T.tiene = true; if (T.q !== q || T.maglia !== q.maglia) { if (T.maglia !== q.maglia && T.pronta) { T.sua = false; q.maglia.add(T.o) } T.q = q } } else q.vuole = true }
   for (const T of TESTE) if (T.chi && !T.tiene) { // se ne va: torna il viso cucito, e questo svanisce sopra
-    if (!T.pronta || !L.some((q) => q.chi === T.chi)) { T.lascia(); continue } if (T.sua) { senzaViso(T.maglia.geometry, false); T.sua = false } T.entra -= PROVA.subito ? 1 : dt / .28; if (T.entra <= 0) T.lascia() }
+    if (!T.pronta || !T.vista || !L.some((q) => q.chi === T.chi)) { T.lascia(); continue } if (T.sua) { senzaViso(T.maglia.geometry, false); T.sua = false } T.entra -= PROVA.subito ? 1 : dt / .28; if (T.entra <= 0) T.lascia() }
   for (const q of L) if (q.vuole) { q.vuole = false; let T = TESTE.find((x) => !x.chi && x.rotta !== q.chi); if (!T && TESTE.length < Math.min(POSTI, Q.quante)) TESTE.push(T = new Testa(TESTE.length)); if (T) { T.prende(q); T.tiene = true; T.maglia = q.maglia } }
   let fette = 0; for (const T of TESTE) if (T.chi) {
-    T.maglia = T.q.maglia; if (T.sarta) { if (!fette++) T.cuce(ms) } if (!T.pronta) continue
+    T.maglia = T.q.maglia; if (T.sarta) { if (!fette++) T.cuce(ms) } if (!T.pronta || !(T.vista ||= disegnabile(T.o))) continue // finché la scheda non ha pronto il programma resta il viso di prima: mai una testa vuota
     if (T.tiene && T.entra < 1) T.entra = Math.min(1, T.entra + (PROVA.subito ? 1 : dt / .28)); if (T.tiene && T.entra >= 1 && !T.sua) T.sua = senzaViso(T.maglia.geometry, true); T.o.visible = true; T.muove(dt, tempo) }
   if (TESTE.some((T) => T.pronta)) vivi.needsUpdate = true
 }
