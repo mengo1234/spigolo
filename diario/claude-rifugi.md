@@ -179,3 +179,9 @@ Chiesto dall'utente: l'entrata in paese deve essere come quella vera, col negozi
 - **Negozio** «Lamina», sotto le arcate della Stub'n (`negozio-misure`, `-reparti`, `-casa`, `-merce`, `negozio.js`): ci si ferma sul cerchio davanti alla porta, si entra, si gira fra sette reparti, si compra con le monete del gioco e il capo è subito addosso. Prezzi e gradi sono quelli dell'armadio. Le racchette sono una fila nuova (`bastoncini.js`).
 - Righe in file altrui: `edile.js` (apertura vuota), `progressi.js`, `pagina-mia.js`, `guardaroba.js`, `attrezzatura.js`, `figurine.js` (racchette), `main.js` (`azioni.negozio`), `sopravvivi.js` (aggancio del negozio accanto alla locanda).
 - Prove: `node prove/entrata-conta.mjs`, `node prove/negozio.mjs <cartella>`. In partita non ancora visto.
+
+## 29 dicembre, notte: il villaggio dei Krampus si aggancia al gioco
+- `krampus-campo.js` (nuovo): la neve dei salti si somma alla fisica, muri, tavolo e fuoco fermano chi scia, chi vola sopra il ciglio passa, massi e alberi restano fuori. Righe in file altrui: `avventura.js` (chiamata, posti liberi, massi), `calpestio.js` (chi va a piedi sente le maglie di `mondo.krampus`); `paese.js` (`occupato`).
+- A trama: in `krampus-scena.js` serve `mondo.krampus = gruppo`.
+- Prima mandata di foto: la pagina di prova ignorava fuochi e lanterne, ora usa la luce del gioco aperto. Rifatti cumuli, pellicce, gomme, balle, maschere, tende, scale e terra attorno al fuoco; assi e balle dei salti seguono il pendio di lato (prima restavano scoperte fino a 40 cm).
+- Peso: 1,48 milioni di triangoli, 548 mila solo sotto i 95 m. Costo in ms non ancora misurato. In partita non ancora visto.
