@@ -9,15 +9,15 @@ def stelo(c, d, tinta, largo=.10): return mescola(c, A3(tinta), np.exp(-(d['t'] 
 
 # ───────── Corvo imperiale: grosso, becco pesante, gola irsuta, coda a cuneo, nero coi riflessi blu e viola
 def col_corvo(u, parte, d):
-    nero = A3((.0165, .0172, .0205)); blu = A3((.0190, .0250, .0410)); viola = A3((.0300, .0230, .0400))
-    if parte in ('sopra', 'sotto'): c = base(d, (.012, .0125, .0145)); return c * (1 + .5 * (rumore(d['s'] * 26, d['t'] * 5) - .5) + .35 * liscio(.55, 1, d['s']))[..., None]
+    nero = A3((.0070, .0072, .0088)); blu = A3((.0085, .0110, .0185)); viola = A3((.0125, .0098, .0175))
+    if parte in ('sopra', 'sotto'): c = base(d, (.0060, .0062, .0072)); return c * (1 + .5 * (rumore(d['s'] * 26, d['t'] * 5) - .5) + .35 * liscio(.55, 1, d['s']))[..., None]
     if parte == 'corpo':
         c = mescola(base(d, nero), blu, .75 * liscio(.75, .1, d['a'])); c = mescola(c, viola, .2 * liscio(.05, .16, d['z']) * liscio(.8, .4, d['a'])); c = penna_tinta(c, d['s'], d['t'], d['n'], 1.35); return mescola(c, A3((.0125, .0125, .0140)), .5 * liscio(.55, .95, d['a']))
     if parte in ('copritrici', 'chiusa'):
         c = mescola(base(d, nero), blu, .8 if not d.get('sotto') else .0); c = mescola(c, viola, .15 * liscio(.3, .7, d['i'])); return penna_tinta(c, d['s'], d['t'], d['n'], 1.5) * (1.25 if d.get('sotto') else 1)
     if parte == 'coscia': return penna_tinta(base(d, nero), d['s'], d['t'], d['n'], 1.)
-    c = base(d, (.0240, .0245, .0265) if d['sotto'] else (.0170, .0190, .0260)); return stelo(lunga(c, d, 1.), d, (.007, .007, .008))
-SPECIE['corvoImperiale'] = dict(colore=col_corvo, ruvido=.60, lustro=(.035, .045, .16), opaco=.45, arruffa=lambda z, a: 1.25 * liscio(.09, .13, z) * liscio(.215, .185, z) * liscio(.50, .78, a) + .12, scala=.5, iride=(.030, .017, .010), palpebra=(.008, .008, .009), pelle=(.016, .016, .018), punta=.84, lungoPelo=.012, peloCosce=0.,
+    c = base(d, (.0110, .0112, .0125) if d['sotto'] else (.0078, .0086, .0120)); return stelo(lunga(c, d, 1.), d, (.007, .007, .008))
+SPECIE['corvoImperiale'] = dict(colore=col_corvo, ruvido=.60, lustro=(.030, .040, .14), opaco=.75, arruffa=lambda z, a: 1.25 * liscio(.09, .13, z) * liscio(.215, .185, z) * liscio(.50, .78, a) + .12, scala=.5, iride=(.030, .017, .010), palpebra=(.008, .008, .009), pelle=(.016, .016, .018), punta=.84, lungoPelo=.012, peloCosce=0.,
     corpo=[(-.150, .010, .012, .010, .012), (-.125, .006, .030, .022, .026), (-.080, .000, .053, .040, .046), (-.020, -.004, .067, .056, .058), (.045, -.002, .072, .063, .062), (.095, .007, .064, .056, .056), (.130, .018, .051, .044, .049), (.160, .027, .042, .036, .044), (.188, .033, .0375, .034, .038), (.212, .034, .034, .0325, .030), (.232, .031, .0265, .0265, .023), (.248, .028, .0185, .0185, .018), (.254, .027, .010, .012, .012)],
     passo=[(-.15, .017), (0, .015), (.10, .012), (.16, .007), (.20, .0042), (.25, .003)], collo=(.012, .115), testa=(.032, .180), occhio=(.218, .405, .0066), sguardo=(.92, .08, .38),
     becco=dict(da=(0, .027, .236), giu=6, sopra=[(0, .0075, .0145, .0185, .010), (.018, .0085, .0128, .0182, .009), (.040, .0062, .0104, .0160, .008), (.060, -.0004, .0070, .0118, .006), (.073, -.0095, .0032, .0058, .0035), (.0780, -.0165, .0006, .0008, .0008)], sotto=[(0, -.0055, .0128, .005, .0110), (.021, -.0060, .0106, .004, .0094), (.045, -.0066, .0072, .003, .0066), (.065, -.0085, .0024, .001, .0018)]),
@@ -107,7 +107,7 @@ def col_forcello(u, parte, d):
         c = lunga(base(d, nero), d, 1.); return mescola(c, bianco, liscio(.90, .74, d['s']) * (d['k'] < 6)) if d['sotto'] else mescola(c, blu, .5 * liscio(.2, .8, d['s']))
     if parte == 'secondaria': return mescola(lunga(base(d, bruno * .8), d, 1.), bianco, liscio(.80, .70, d['s']))
     c = lunga(base(d, bianco * .55 if d['sotto'] else bruno), d, .9); return stelo(c, d, (.13, .11, .095), .09)
-SPECIE['galloForcello'] = dict(colore=col_forcello, ruvido=.60, lustro=(.015, .045, .18), opaco=.5, arruffa=lambda z, a: .30 * liscio(.10, .15, z) + .06, scala=.42, iride=(.030, .016, .010), palpebra=(.10, .02, .015), pelle=(.10, .085, .075), artigli=(.03, .027, .025), punta=.78, lungoPelo=.009, peloCosce=.55, brina=0,
+SPECIE['galloForcello'] = dict(colore=col_forcello, ruvido=.60, lustro=(.015, .045, .18), opaco=.7, arruffa=lambda z, a: .30 * liscio(.10, .15, z) + .06, scala=.42, iride=(.030, .016, .010), palpebra=(.10, .02, .015), pelle=(.10, .085, .075), artigli=(.03, .027, .025), punta=.78, lungoPelo=.009, peloCosce=.55, brina=0,
     corpo=[(-.170, .018, .020, .016, .020), (-.145, .012, .046, .036, .042), (-.090, .002, .078, .062, .072), (-.015, -.006, .096, .080, .092), (.060, -.002, .092, .078, .088), (.112, .014, .071, .063, .072), (.150, .036, .048, .044, .052), (.180, .056, .0355, .032, .036), (.205, .069, .0300, .0275, .028), (.227, .071, .0255, .0240, .0230), (.244, .067, .0175, .0175, .0165), (.252, .065, .009, .0100, .0100)],
     passo=[(-.17, .017), (0, .015), (.11, .011), (.17, .0065), (.20, .0042), (.25, .003)], collo=(.022, .115), testa=(.060, .182), occhio=(.2215, .420, .0062), sguardo=(.95, .06, .30),
     becco=dict(da=(0, .0630, .2385), giu=12, sopra=[(0, .0045, .0098, .0092, .0054), (.010, .0040, .0084, .0088, .0050), (.0185, .0010, .0058, .0068, .0038), (.0245, -.0052, .0020, .0030, .0020), (.0258, -.0092, .0005, .0007, .0007)], sotto=[(0, -.0050, .0084, .0025, .0060), (.010, -.0050, .0068, .0020, .0048), (.0195, -.0054, .0022, .0010, .0014)]),
@@ -124,7 +124,7 @@ def col_picchio(u, parte, d):
     if parte in ('copritrici', 'chiusa'): return penna_tinta(mescola(base(d, nero), blu, .5), d['s'], d['t'], d['n'], 1.2)
     if parte == 'coscia': return penna_tinta(base(d, nero), d['s'], d['t'], d['n'], 1.)
     return stelo(lunga(base(d, (.030, .029, .029) if d['sotto'] else (.0150, .0150, .0165)), d, 1.), d, (.006, .006, .006) if parte != 'timoniera' else (.045, .043, .040), .13)
-SPECIE['picchioNero'] = dict(colore=col_picchio, ruvido=.60, lustro=(.02, .03, .09), opaco=.5, scala=.36, iride=(.72, .66, .42), palpebra=(.05, .05, .052), pelle=(.085, .090, .098), artigli=(.05, .05, .05), punta=.74, lungoPelo=.006, peloCosce=0.,
+SPECIE['picchioNero'] = dict(colore=col_picchio, ruvido=.60, lustro=(.02, .03, .09), opaco=.75, scala=.36, iride=(.72, .66, .42), palpebra=(.05, .05, .052), pelle=(.085, .090, .098), artigli=(.05, .05, .05), punta=.74, lungoPelo=.006, peloCosce=0.,
     corpo=[(-.125, .010, .012, .010, .012), (-.105, .006, .026, .020, .024), (-.065, .000, .040, .032, .038), (-.010, -.003, .050, .042, .046), (.045, -.001, .049, .042, .045), (.085, .008, .038, .035, .037), (.114, .021, .0270, .0255, .0275), (.138, .031, .0235, .0235, .0235), (.163, .036, .0232, .0235, .0210), (.186, .036, .0200, .0190, .0180), (.203, .0335, .0140, .0135, .0130), (.210, .0325, .0085, .0085, .0085)],
     passo=[(-.12, .011), (0, .010), (.08, .008), (.13, .0045), (.17, .0030), (.21, .0024)], collo=(.012, .082), testa=(.032, .130), occhio=(.1810, .405, .0048), sguardo=(.93, .05, .36),
     becco=dict(da=(0, .0325, .2020), giu=2, sopra=[(0, .0040, .0094, .0078, .0050), (.016, .0036, .0078, .0066, .0044), (.034, .0022, .0056, .0046, .0032), (.050, .0006, .0034, .0026, .0018), (.0600, -.0006, .0016, .0008, .0006)], sotto=[(0, -.0040, .0082, .002, .0058), (.018, -.0040, .0064, .002, .0044), (.036, -.0036, .0042, .001, .0028), (.0560, -.0020, .0012, .0006, .0008)]),
