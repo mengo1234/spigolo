@@ -134,10 +134,10 @@ def lastra(fuori,dentro,con,mat,meno=None,parte=None,fitta=.2,**k):
     (parte or C).metti(mat,o,spigolo=.5,fitta=fitta,pelle=True,**k)
 lastra(.0025,.004,buchi(.012),'vetro')
 nastri=[lat(1,-3.99,3.70,Y0-.085,Y1+.075,.10),lat(1,2.56,3.70,1.075,1.5,.1),lat(-1,-3.99,-.315,Y0-.085,Y1+.075,.08),lat(-1,1.015,2.875,Y0-.085,Y1+.075,.05)]
-lastra(.0042,.0005,nastri[:1]+nastri[2:],'lucido',buchi(-.03)); lastra(.0040,.0005,nastri[1:2],'lucido',buchi(-.03)); lastra(.0042,.0005,[davanti(-1.115,1.115,.985,2.72,.13),dietro(-.98,.98,1.38,2.28,.12)],'lucido',buchi(-.035))
+lastra(.0042,.0005,nastri[:1]+nastri[2:],'lucido',buchi(-.03)); lastra(.0040,.0005,nastri[1:2],'lucido',buchi(-.03)); lastra(.0042,.0005,[prismaz(rett(-1.115,1.115,.985,2.72),3.70,4.7,.13),dietro(-.98,.98,1.38,2.28,.12)],'lucido',buchi(-.035))
 lastra(.003,.003,[davanti(s*.60 if s>0 else -1.075,1.075 if s>0 else -.60,.60,.83,.06) for s in (1,-1)],'lente')
 # le guarnizioni delle porte e il paraurti nero in basso
-lastra(.006,.012,porte_(.028,.345),'gomma',porte_()); lastra(.012,.002,[davanti(-1.4,1.4,.2,.40,0),dietro(-1.4,1.4,.2,.42,0)],'plastica')
+lastra(.006,.012,porte_(.028,.345),'gomma',porte_()); lastra(.012,.002,[prismaz(rett(-1.4,1.4,.2,.40),PORTE[0][0]+PORTE[0][1]/2+.034,4.7),dietro(-1.4,1.4,.2,.42,0)],'plastica')
 print('vetri',round(time.time()-T0),'s',flush=True)
 
 # ───────── Fuori: passaruota, fari, griglie, coda, specchi, tergicristalli, tetto

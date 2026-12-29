@@ -48,4 +48,5 @@ if (cosa !== 'studio') {
   } catch (e) { male++; console.error(e) } finally { await b.close() }
 }
 if (cosa !== 'gioco') { const r = spawnSync(process.execPath, ['prove/mezzi-studio.mjs', 'studio', ...readFileSync('prove/autobus-studio.txt', 'utf8').trim().split(/\s+/)], { stdio: 'inherit', timeout: 30 * 60e3, env: { ...E, PORTA: '', FOTO, ANGOLO: E.ANGOLO ?? 'swiftshader' } }); if (r.status) male++ }
+if (cosa !== 'gioco') { const r = spawnSync(process.execPath, ['prove/strisce-calzoni.mjs'], { stdio: 'inherit', timeout: 10 * 60e3, env: { ...E, FOTO, ANGOLO: E.ANGOLO ?? 'swiftshader' } }); if (r.status) male++ } // chi aspetta alla fermata: le righe dei calzoni sul fianco
 process.exit(male ? 1 : 0)
