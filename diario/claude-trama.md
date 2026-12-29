@@ -385,3 +385,9 @@ Fermi per la registrazione, salvo correzioni di Fabio. Umore «neutro» vuol dir
 - Il cavo ha pezzi arancio e neri per leggersi anche in ombra, si ingrossa da lontano (fino a 4 volte) e quando è troppo teso pulsa di rosso. Corretto un mio errore: `d.y` è la quota vera, e in salto l'ultimo pezzo saliva in cielo.
 - Collisioni in `Copione.tocca`: il palo della Valquieta è fermo (forte si cade, piano ci si ferma), il paletto preso si corica e aggiunge tensione al cavo. Il cavo sta steso sulla neve: gli sci ci passano sopra, apposta. Pali e paletti si toccano anche fuori dalle missioni.
 - **A schermo:** preso `src/segno-persona.js` da 74a28f86, senza la prova (vuole `segnavia.css`, che arriva col vostro ramo). «Passaggio» resta fra chi segui: le guardie non sono compagni. Le due foto, giorno (`fianco`) e notte (`guardie-buio`), arrivano col prossimo giro.
+
+### Visti in gioco (terzo passaggio)
+- Giro Mac 52410759745: 20 scene su 34, poi la scena di notte ha fatto cadere la scheda grafica. Nelle foto mancavano cavo e segno: un materiale nuovo resta nascosto finché la guardia (`src/guardia.js`) non lo ha preparato. Ora nascono con la montagna, nascosti, e si preparano dietro il sipario (`provini` in `src/scenografia.js`). Sul PC si vedono.
+- Il cavo usciva dal mezzo delle gambe, grosso come un palo: adesso è sottile, parte dal fianco destro, scende morbido e corre di lato; da lontano si ingrossa fino a 7 volte.
+- Nelle scene con più persone chi parlava per secondo finiva dietro il vicino (47 righe tra telefono in piedi e steso). `Dialogo.coperto` lo capisce prima e cambia inquadratura. Prova nuova, senza grafica: `node prove/inquadrature.mjs`, con l'operatore vero.
+- **A schermo:** col telefono steso 26 battute con la scelta finiscono sotto la X. Corretto da voi in 7cef1c0a; qui `SCENE=testi` resta rossa finché la regia non unisce.
