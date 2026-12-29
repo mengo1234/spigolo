@@ -647,6 +647,7 @@ export function materiale() {
           k = max(k,.06 + .083 * piega) * (1. - .85 * smoothstep(1.65, 2.1, cella(position.x < 0. ? 213 : 212).w)); // coscia al petto: l'orlo ci si posa sopra davvero, spingerla dietro la tagliava a denti
         }
         k *= min(1., dot(oA.xyz, oA.xyz)); // un bambino è più sottile: a misura sua
+        k *= 1. - .9 * smoothstep(.95, .8, dot(oA.xyz, oA.xyz)) * smoothstep(.13, .05, abs(position.x)) * smoothstep(.86, .78, position.y) * smoothstep(.01, -.04, position.z); // e dietro, nel cavallo, resta dov'è: spinto indietro lasciava spuntare il davanti della giacca fra le gambe
         k *= smoothstep(.52,.703,position.y) * (1. - smoothstep(.88,.93,position.y));
         if (chi.x > 24.5 && mod(floor(chi.z + .5), 16.) == 13.) k -= .013; // toppe, ghette e zip hanno una maglia più rada della tela: senza questo, sulle pieghe la tela le bucava a macchie
         if (abs(k) > .0001) { vec4 q = projectionMatrix * (mvPosition - vec4(0., 0., k, 0.)); gl_Position.z = q.z / q.w * gl_Position.w; } }`).replace('#include <shadowmap_vertex>', THREE.ShaderChunk.shadowmap_vertex.replace(/shadowNormalBias/g, 'shadowNormalBias * 2.5'))

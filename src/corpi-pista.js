@@ -15,6 +15,7 @@ import { specchio, tecnica } from './tecnica.js'
 import { passoPista, appoggioBastone } from './passo-pista.js'
 import { esceDiPista, cambioInPista, fineDissolvenza, preparaCambio, raccordaCambio } from './cambio-presa.js'
 import { impugnaPista, imbottisciPresa } from './presa-pista.js'
+import { scansaCorpo } from './asta-libera.js'
 import { cosaInMano } from './in-mano.js'
 import { gestoInPista, liberaPunta, ditaGesto } from './gesti-pista.js'
 import * as THREE from 'three'
@@ -371,7 +372,7 @@ export class CorpiPista {
       for (let i = 0; i < 2; i++) { q.fromArray(X, 51 + i * 4).normalize(); a.set(0, 0, AVANTI * P.scala).applyQuaternion(q); a.x += X[45 + i * 3]; a.y += X[46 + i * 3]; a.z += X[47 + i * 3]; o.sci.setMatrixAt(i, M4.compose(a, q, c.set(o.k, o.k, P.scala)))
         const presa = o.prese?.[i]
         if (presa?.attiva) { o.aste.setMatrixAt(i, M4.compose(presa.centro, presa.rotazione, c.setScalar(o.k))); if (o.lacci) { o.lacci.setMatrixAt(i, M4.compose(presa.centro, presa.rotazione, c.set(i ? -o.k : o.k, o.k, o.k))); const s = (o.molli ??= [{}, {}])[i]; (s.q ??= Q_()).copy(presa.rotazione); s.molle = 0 } continue }
-        P.punto(a, i ? I.R_Hand : I.L_Hand, 0, 0, 0); P.punto(t, i ? I.R_Finger2 : I.L_Finger2, 0, 0, 0); a.lerp(t, 0.9); a.lerp(c.fromArray(X, 59 + i * 3), 1 - X[74 + i]); b.fromArray(X, 65 + i * 3).normalize(); appoggioBastone(o, i, a, b); liberaPunta(o, n, a, b); q.setFromUnitVectors(c.set(0, -1, 0), b); o.aste.setMatrixAt(i, M4.compose(a, q, c.set(o.k, o.k, o.k)))
+        P.punto(a, i ? I.R_Hand : I.L_Hand, 0, 0, 0); P.punto(t, i ? I.R_Finger2 : I.L_Finger2, 0, 0, 0); a.lerp(t, 0.9); a.lerp(c.fromArray(X, 59 + i * 3), 1 - X[74 + i]); b.fromArray(X, 65 + i * 3).normalize(); appoggioBastone(o, i, a, b); liberaPunta(o, n, a, b); if (scansaCorpo(b.negate(), a, i ? -1 : 1, 1.113 * o.k, P) && !n.alto) { const su_ = (a.y + .01) / (1.113 * o.k); if (b.y > su_ && su_ > 0) { const h = Math.sqrt((1 - su_ * su_) / Math.max(1e-6, 1 - b.y * b.y)); b.set(b.x * h, su_, b.z * h) } } b.negate(); q.setFromUnitVectors(c.set(0, -1, 0), b); o.aste.setMatrixAt(i, M4.compose(a, q, c.set(o.k, o.k, o.k)))
         // la mano ha lasciato la presa: il nastro resta appeso al fermo
         if (o.lacci) o.lacci.setMatrixAt(i, laccioAppeso(M4, a, q, o.k, i, -(n.alto || 0), (o.molli ??= [{}, {}])[i], o.dt ?? 1 / 60, .1 * Math.sin(this.giro * .07 + i + n.i))) }
       sganciato(o, n)

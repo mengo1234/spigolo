@@ -418,7 +418,7 @@ float altezza_(vec3 d,float tipo){
       this.fletti.value.setComponent(i, limita((flesso - 0.75) / 0.85, 0, 1))
       const fw = V(0, 0, -1).applyQuaternion(qB).setY(0).normalize(), qp = terna(V().crossVectors(fw, U), U)
       this.gin.value.setComponent(i, limita((k.mezzo.clone().sub(H).angleTo(k.fine.clone().sub(k.mezzo)) - 0.2) / 1.1, 0, 1))
-      this.gambe[i] = { anca: H, ginocchio: k.mezzo, caviglia: k.fine }
+      this.gambe[i] = { anca: H, ginocchio: k.mezzo, caviglia: k.fine, petto: W.Spine2.p.clone().addScaledVector(H.clone().sub(an), .5), fuori: H.clone().sub(an).normalize() }
       if (J.piedi) qp.slerp(J.piedi[i], J.k) // a terra il piede sta nello scarpone, non girato col bacino
       this.osso(s + '_Foot', qp); W[s + '_Foot'].p = k.fine; this.osso(s + '_Toe0', qp)
       // Braccio
