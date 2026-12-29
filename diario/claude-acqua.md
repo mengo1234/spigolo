@@ -66,3 +66,13 @@ Prima volta vista in partita. Il giro vecchio conferma il teletrasporto; in quel
 
 ## Foto sul PC della surfata (commit 87ef0e2a): voto dell'autore 6
 È acqua e non più fumo. Difetti: scia troppo bianca e piena, lembi come pennellate, schizzi bassi. Corretti subito dopo (scia rotta in due creste, più gocce e più alte, lembi sgranati): **questo ritocco compila ma non è stato visto in partita**. Prove Node su Linux, giro 52415391860: 7 parti su 7; un passo sull'acqua costa circa 4 µs.
+
+## Giro Mac 52415237955 (commit 87ef0e2a): voto dell'autore 5
+Bene: surf 51,9 m, tavola 38,3 m, nuoto con tonfo, riemersione, bordo e uscita; nessun errore di pagina. Difetti:
+- **Scesi dal gatto o dalla motoslitta si veniva sparati in aria.** Rimettendosi gli sci, il primo istante prendeva la quota del fondale e quello dopo il ghiaccio: fino a 154 m d'altezza in Node. Corretto in `peso.js` (`aggancia`); ora 0 m in 88 punti, con verifica fissa `node prove/acqua.mjs stacco`.
+- Ghiaccio visibile e ghiaccio che regge non combaciavano: rumore dell'orlo ridotto in `acqua.js`.
+- Chi nuota stava troppo fuori dall'acqua: abbassato di 7 cm. Anelli lattiginosi: più sottili e tenui.
+- Gelo: la prova non girava verso la riva vicina perché non era ancora in acqua; corretta. La brina resta da vedere.
+
+**Tutte queste correzioni, e quelle a scia e schizzi di 8f97d96e, NON sono state viste in partita.** Rilanciate in Node solo `piedi` e `stacco`.
+Aperti: motoslitta, un salto di 2,67 m a 0,62 s non spiegato, e chi scende su ghiaccio che regge non fa il tonfo che la prova pretende; bracciata ancora raccolta, con la testa bassa; voto da rifare con un giro nuovo.

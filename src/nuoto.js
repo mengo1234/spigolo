@@ -79,7 +79,7 @@ export class Nuoto {
   fotogramma(F) {
     F.fissi = F.fusi = null; F.libere = false; const T = this.L.gelo.t, trema = this.L.gelo.tremore; let bac, incl, avanti = 0
     if (this.fase === 'esce') { const [, , su, st, sotto] = chiave(this.te); const w = liscio(0, 0.4, this.te); bac = tra(this.da.bac, H + su, w); incl = tra(this.da.incl, st, w); this.sullOrlo(F, bac, incl, sotto) } else {
-      const f = this.forza, respira = 0.03 * Math.sin(this.t * 1.5), c = this.ciclo, k = liscio(14, 48, this.incl); bac = H - tra(0.3, 0.03, k) + Math.max(-1.5, this.off) + respira; incl = this.incl; const a = incl * Math.PI / 180, S = Math.sin(a), C = Math.cos(a), rolla = 0.3 * k * this.stile * Math.sin(c), gambe = a * 0.92
+      const f = this.forza, respira = 0.03 * Math.sin(this.t * 1.5), c = this.ciclo, k = liscio(14, 48, this.incl); bac = H - tra(0.3, 0.1, k) + Math.max(-1.5, this.off) + respira; incl = this.incl; const a = incl * Math.PI / 180, S = Math.sin(a), C = Math.cos(a), rolla = 0.3 * k * this.stile * Math.sin(c), gambe = a * 0.92
       this.tronco(F, bac, a, rolla); const P = (u, l, da) => [l, bac + C * u - S * da, -S * u - C * da] // u lungo il busto, da: davanti al petto
       for (const i of [0, 1]) {
         const l = i ? 1 : -1, b = c + (i ? Math.PI : 0), su = Math.sin(b), av = Math.cos(b), via = c * 1.0 + (i ? 0.5 : -0.5)

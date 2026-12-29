@@ -133,7 +133,7 @@ export class Peso {
   // ───────── Chi scia o cammina
   /** Una volta sola: chi scia sente anche il ghiaccio e i tetti. */
   aggancia(d) {
-    if (d.pesato) return; d.pesato = true; const prima = this.rampe = d.extra, M = this.M; d.extra = (x, z) => { const e = prima?.(x, z) ?? 0; if (d.y == null) return e; const D = this.dentro(x, z), t = this.tetto(x, z, d.y); const h = M.altezza(x, z), G = this.lago.quota(x, z, h) - h; if (!(G > 0) && t === null) return e; return Math.max(e, G > 0 ? G : -1e9, t === null ? -1e9 : t - h) }
+    if (d.pesato) return; d.pesato = true; const prima = this.rampe = d.extra, M = this.M; d.extra = (x, z) => { const e = prima?.(x, z) ?? 0 /* anche con d.y ancora nullo: se no il primo istante si sta sul fondale e quello dopo si viene sparati in aria */, D = this.dentro(x, z), t = this.tetto(x, z, d.y); const h = M.altezza(x, z), G = this.lago.quota(x, z, h) - h; if (!(G > 0) && t === null) return e; return Math.max(e, G > 0 ? G : -1e9, t === null ? -1e9 : t - h) }
     const urto = M.urto.bind(M); M.urto = (x, z) => { const a = M.tu; if (a && (this.tetto(x, z, a.y) !== null || this.dentro(x, z) > 0 || (M.paesaggio?.centro && this.vicinoLago(x, z)))) return null; return urto(x, z) }
     const normale = M.normale; if (normale) M.normale = (x, z, v = new THREE.Vector3()) => (this.dentro(x, z) > 0 && M.altezza(x, z) < M.paesaggio.livello ? v.set(0, 1, 0) : normale.call(M, x, z, v)) // sul ghiaccio e sull'acqua si sta in piano, non sul fondale
   }

@@ -37,7 +37,7 @@ export class Gocce {
         float d=length(vQ), a; vec3 c;
         if(vTipo<.5){ a=smoothstep(1.,.45,d)*.92; float luce=smoothstep(.55,.0,length(vQ-vec2(-.1,.35))); c=mix(vec3(.50,.64,.74),vec3(1.05,1.05,1.03),.35+.65*luce); }
         else if(vTipo<1.5){ float n=fb_(vQ*vec2(3.1,4.6)+vSeme*40.)*.62+ru_(vQ*vec2(11.,15.)+vSeme*90.)*.38; vec2 h=vQ*vec2(12.,12.)+vSeme*70.; float g=cs_(floor(h))*smoothstep(.5,.2,length(fract(h)-.5))*1.02; float s=mix(.34,.72,vK)+.34*d*d; a=smoothstep(s,s+.20,n)*.5+smoothstep(.78,.9,g)*(1.-d)*.8; a*=smoothstep(1.,.75,d)*(1.-vK*vK); c=mix(vec3(.60,.72,.80),vec3(.98,1.,1.01),smoothstep(s,s+.35,n)); }
-        else if(vTipo<2.5){ float n=ru_(vQ*5.+vSeme*30.); a=smoothstep(.16,.0,abs(d-.86-.05*(n-.5)))*(1.-vK)*(1.-vK)*.5*(.4+.6*n); c=vec3(.90,.95,.98); }
+        else if(vTipo<2.5){ float n=ru_(vQ*5.+vSeme*30.); a=smoothstep(.07,.0,abs(d-.90-.04*(n-.5)))*(1.-vK)*(1.-vK)*.26*(.4+.6*n); c=vec3(.90,.95,.98); }
         else { float n=fb_(vQ*2.4+vSeme*50.), s=.18+.62*vK; a=smoothstep(s,s+.3,n*(1.15-d*d))*mix(1.,rete_(vQ*7.+vSeme*20.),.35+.6*vK)*(1.-vK)*.85; c=vec3(.88,.93,.96); }
         a*=smoothstep(-.03,.03,vSu); if(a<.015) discard; gl_FragColor=vec4(ariaNeve(c),min(a,1.));
       }` }))

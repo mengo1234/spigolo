@@ -108,6 +108,11 @@ if (parte === 'mezzi') {
   for (const di of ['slitta', 'gatto']) for (const b of bordo(16)) { const e = lancia(di, b, di === 'gatto' ? 4 : 6, 60, { npc: true }); if (di === 'slitta' && e.esito === 'regge') continue; assert.equal(e.n.fase, 'giu'); assert.equal(e.g.Z.peso.salvi.length, 0); assert(P.riva(e.n.a[0], e.n.a[1]) > 2, 'chi guidava resta in acqua') } console.log('chi guidava e non sei tu: sempre a riva')
 }
 
+if (parte === 'mezzi' || parte === 'stacco') { // scesi sul ghiaccio ci si rimette gli sci: nessun lancio in aria (visto nel giro 52415237955)
+  const { Stacco } = await import('../src/stacco.js'); let alto = 0, n = 0; for (const b of bordo(3)) for (const D of [1.5, 4, 7, 9]) { const { d, Z } = gioco(), x = b.x + Math.sin(b.dentro) * D, z = b.z - Math.cos(b.dentro) * D; if (Z.peso.lago.aperta(x, z)) continue; d.metti(x, z, b.dentro); d.v = 0; const K = new Stacco(-1); for (let i = 0; i < 180; i++) { K.passo(1 / 60, d); alto = Math.max(alto, d.y - Z.peso.quota(d.x, d.z)) } n++ }
+  console.log(`rimettersi gli sci sul ghiaccio: ${n} posti, al massimo ${r2(alto)} m da terra`); assert(n > 5 && alto < 0.1, 'lanciati in aria')
+}
+
 if (parte === 'gelo') {
   const { Gelo } = await import('../src/gelo.js'), finto = { M: { cielo: null }, nuoto: null }, dura = (o, dt = 1 / 30) => { const G = new Gelo(finto); for (let t = 0; t < 40; t += dt) G.conti(dt, { acqua: true, att: 0.6 }); let t = 0, brina = 0, trema = 0, min = 1; while (t < 900) { G.conti(dt, o); t += dt; brina = Math.max(brina, G.brina); trema = Math.max(trema, G.tremore); min = Math.min(min, G.lento); if (G.bagno + G.brina < 0.05 && G.freddo < 0.1) break } return { secondi: Math.round(t), brina: r2(brina), tremore: r2(trema), 'velocità minima': r2(min) } }
   const T = { fermo: dura({ att: 0 }), 'in movimento': dura({ att: 1 }), 'in movimento al sole': dura({ att: 1, sole: 0.8 }), 'in rifugio': dura({ caldo: 1 }) }; console.table(T); assert(T['in movimento'].secondi > 60 && T['in movimento'].secondi < 240 && T['in rifugio'].secondi < 60 && T.fermo.secondi < 700 && T.fermo.brina > 0.6 && T.fermo.tremore > 0.6)

@@ -16,7 +16,7 @@ const SCENE = {
   nuoto: { attrezzo: 'sci', v: 6, foto: [0.8, 1.6, 2.4, 4, 6, 9], camera: [3.4, 1.6, 1.4], su: true, fino: 60, vuole: (r) => ['tonfo', 'riemerge', 'bordo', 'fuori'].every((c) => r.fatti.some((f) => f.che === c)), dice: 'tonfo, riemersione, mani sul bordo e fuori, con la sola levetta in su' },
   gatto: { mezzo: 'gatto', v: 4, foto: [1, 3, 5, 6.5, 8, 11, 15], camera: [11, 5, 6], gas: 3, usa: 5, vuole: (r) => r.fatti.some((f) => f.che === 'cede') && r.fatti.some((f) => f.che === 'tonfo'), dice: 'il gatto si allaga, si esce e si nuota' },
   slitta: { mezzo: 'slitta', v: 7, foto: [0.6, 1.4, 2.4, 3.6, 5, 8], camera: [6, 2.6, 3], gas: 0.4, vuole: (r) => r.fatti.some((f) => f.che === 'cede') && r.fatti.some((f) => f.che === 'tonfo'), dice: 'la motoslitta affonda e chi non scende galleggia via' },
-  gelo: { attrezzo: 'sci', v: 6, foto: [], camera: [1.5, 0.7, 1.9], su: true, fino: 60, gelo: [2, 15, 35, 70], vuole: (r) => r.fatti.some((f) => f.t === 'gelo' && f.che === 'brina') && r.passi > 1, dice: 'vestiti gelati, e i comandi rispondono' },
+  gelo: { attrezzo: 'sci', v: 6, foto: [4], camera: [1.5, 0.7, 1.9], su: true, fino: 60, gelo: [2, 15, 35, 70], vuole: (r) => r.fatti.some((f) => f.t === 'gelo' && f.che === 'brina') && r.passi > 1, dice: 'vestiti gelati, e i comandi rispondono' },
 }
 const pagina = async (nome, C) => {
   const cx = await b.createBrowserContext(), p = await cx.newPage(), R = note.scene[nome] = { foto: [] }; p.setDefaultTimeout(300000); p.setDefaultNavigationTimeout(300000); await p.setViewport({ width: 1280, height: 720, deviceScaleFactor: 1 })
