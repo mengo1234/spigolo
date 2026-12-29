@@ -1,5 +1,5 @@
 # Che cosa fanno le macchine di GitHub (.github/workflows/voci.yml). Cambiare questo file e spingere fa partire il lavoro.
-# gente N: un ventesimo delle frasi di chi non ha un nome, dei carabinieri del fermo e di Bomba in giro. cerca N: prova 160 timbri diversi (giro 52409626568, cinque macchine). prove: rifà alcuni personaggi. storia N: un dodicesimo delle battute della storia. rifai N: le battute dubbie di storie, con più prese. passanti N: un ventesimo delle 2094 frasi di tutti i giorni dei sei passanti. storie N: lo stesso per le 554 battute delle storie nuove, dei passanti e delle prove in pista. scena: incide strumenti/scena-prova.json.
+# due N: le 262 battute nuove della gente, i Krampus, e le dubbie del primo giro con più prese. gente N: un ventesimo delle frasi di chi non ha un nome, dei carabinieri del fermo e di Bomba in giro. cerca N: prova 160 timbri diversi (giro 52409626568, cinque macchine). prove: rifà alcuni personaggi. storia N: un dodicesimo delle battute della storia. rifai N: le battute dubbie di storie, con più prese. passanti N: un ventesimo delle 2094 frasi di tutti i giorni dei sei passanti. storie N: lo stesso per le 554 battute delle storie nuove, dei passanti e delle prove in pista. scena: incide strumenti/scena-prova.json.
 set -eo pipefail
 mkdir -p uscita
 case "$1" in
@@ -16,4 +16,5 @@ case "$1" in
   storia) python strumenti/timbri.py incidi /tmp/modello strumenti/battute-storia.json uscita/storia "$2" 12 | tee "uscita/storia-$2.txt" ;;
   provini-gente) mkdir -p trovati; python strumenti/timbri.py provini /tmp/modello uscita/provini trovati uscita/provini.json 5 "$(echo g1m,g2m,g3m,g1f,g2f g3f,nm,nf,tm,tf bm,bf,fermo-moroder,fermo-costa,fermo-pichler fermo-sanna,fermo-rinaldi,larice,mirte,luis,agnes | cut -d' ' -f$(($2 + 1)))" | tee "uscita/provini-$2.txt" ;;
   gente) python strumenti/timbri.py incidi /tmp/modello strumenti/battute-gente.json uscita/gente "$2" 20 | tee "uscita/gente-$2.txt" ;;
+  due) python strumenti/timbri.py incidi /tmp/modello strumenti/battute-gente-due.json uscita/due "$2" 20 | tee "uscita/due-$2.txt"; python strumenti/timbri.py incidi /tmp/modello strumenti/battute-gente.json uscita/rifai "$2" 20 strumenti/battute-gente-rifai.json | tee "uscita/rifai-$2.txt" ;;
 esac
