@@ -4,11 +4,13 @@ import { registerHooks } from 'node:module'
 import { readFile } from 'node:fs/promises'
 import { Group, PerspectiveCamera, Vector3 } from 'three'
 export const RIGA = ['d.recita(p, dt, this); return }', '(globalThis.__senza ? d.recita(p, dt, this) : Prossimo.recita(this, p, dt)); return }']
+/** Chi sta ai rifugi non ha un copione: per le voci che girano (dicerie-segni.js) serve questa, nello stesso file. */
+export const RIFUGI = ['if (!this.riparo.pensa(p, h)) this.vive(p, h) }', 'if (!this.riparo.pensa(p, h)) { this.vive(p, h); if (!globalThis.__senza) Prossimo.presenza(this, p, h) } }']
 export let giaDentro = false
 registerHooks({ load(url, o, poi) {
   const r = poi(url, o); if (!url.endsWith('/src/persone.js')) return r; let s = r.source.toString()
   if (/Prossimo\.recita/.test(s)) { giaDentro = true; return r }
-  if (!s.includes(RIGA[0])) throw new Error('in persone.js la riga da agganciare è cambiata'); return { ...r, source: `import * as Prossimo from './prossimita.js'\n` + s.replace(RIGA[0], RIGA[1]) }
+  if (!s.includes(RIGA[0])) throw new Error('in persone.js la riga da agganciare è cambiata'); return { ...r, source: `import * as Prossimo from './prossimita.js'\n` + s.replace(RIGA[0], RIGA[1]).replace(RIFUGI[0], RIFUGI[1]) }
 } })
 const { Persone, Persona, Gruppo, QUALITA } = await import('../src/persone.js'), { GentePaese } = await import('../src/gente-paese.js'), { caricaCorpi } = await import('../src/persone-corpo.js')
 export const { TRACCIA, statoDi, mondoDi, tratti } = await import('../src/prossimita.js'), { B } = await import('../src/movimenti.js'), { vivo } = await import('../src/vivo.js')
@@ -42,4 +44,11 @@ export function corpi(p, e) {
   const c = p.corpo; let ossa = 9, quale = '', sci = 9; for (const n of OSSA) { try { c.posa.punto(PT, n) } catch { continue } const l = Math.hypot(PT.x - e.x, PT.z - e.z); if (l < ossa) { ossa = l; quale = n } }
   const q = p.m.sci === 'spalla' && p.m.sciTetto?.[1]; if (q?.su) { const s = Math.sin(c.giro), k = Math.cos(c.giro), f = Math.cos(q.su); for (let i = -10; i <= 10; i++) { const l = 0.084 * i, y = q.y - l * Math.sin(q.su); if (y - e.y < 1.85) sci = Math.min(sci, Math.hypot(q.x + s * f * l - e.x, q.z + k * f * l - e.z)) } }
   return { ossa, quale, sci }
+}
+const fra = (a, b) => Math.hypot(a.corpo.x - b.corpo.x, a.corpo.z - b.corpo.z)
+/** Fa girare e misura tutti: scelte di ognuno, scatti di testa, muri, distanze fra loro. */
+export function caso(o, secondi, f, ogni) {
+  TRACCIA.attiva = true; TRACCIA.max = 4000; TRACCIA.righe.length = 0; const b = piazza(o), L = b.g.gente, R = { b, min: 9, coppia: 9, muro: 0, giri: 0 }, h = []; let k = 0
+  b.va(secondi, f, (_, t) => { k++; L.forEach((p, i) => { if (p.rif.stato !== 'festa') { h[i] = undefined; return } R.min = Math.min(R.min, lontano(p, b.eroe)); if (b.inMuro(p.corpo.x, p.corpo.z, 0.15)) R.muro++; const a = testa(p); if (h[i] !== undefined && k > 5) R.giri = Math.max(R.giri, Math.abs(a - h[i]) / b.dt); h[i] = a; for (let j = 0; j < i; j++) R.coppia = Math.min(R.coppia, fra(p, L[j])) }); ogni?.(b, t, R) })
+  const nome = (i) => `paese/${L[i].seme}/${L[i].d.tipo}`; R.di = (i) => TRACCIA.righe.filter((r) => r.chi === nome(i)).map((r) => ({ ...r })); R.scelte = (i) => R.di(i).map((r) => r.scelta); TRACCIA.attiva = false; if (process.argv[2] === 'traccia' && o.hz === 60) console.table(TRACCIA.righe.map(({ t, chi, dist, da, scelta, perche, tensione }) => ({ t, chi, dist, da, scelta, perche, tensione }))); return R
 }

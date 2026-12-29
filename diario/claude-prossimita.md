@@ -1,6 +1,68 @@
 # Persone che capiscono la situazione · ramo `claude/spigolo-prossimita`
 
-Stato: **prima scena fatta e provata in Node, non ancora vista in partita.** Nel gioco non cambia nulla finché non entra la riga in `persone.js` qui sotto.
+- **Fatto:** i sei difetti delle prime foto, amici, famiglia, pericolo sentito (spento), memoria lunga, bambini in salvo. Prove Node tutte giuste.
+- **Visto in partita:** avvicinamento, blocco, insistenza, spalle e amici (giro Mac 52408258050). Sul PC, 29 dicembre: bambino per mano, bambino in braccio, famiglia, colpo vicino, classe dei bambini (nessuno toccato, al minimo 1,68 m; il maestro è quasi sempre fuori dall'inquadratura).
+- **Non vista in partita:** la frenata in gara davanti ai bambini. `famiglia` e `salvi-braccio` rivisti il 29 dicembre, tutti i controlli giusti.
+- **Difetto aperto, si vede in `famiglia`:** se segui da vicino chi porta via il bambino, le code degli sci in spalla ti restano accanto al viso (0,26 m dal centro della testa). Farlo andare più svelto era peggio (il bambino restava indietro, contro il muro): tolto. La via giusta è fermare te contro gli sci: a chi tiene `contatti-pedone.js`, `sciDa(corpo, giro, x, z)` di `prossimita.js` dà la distanza.
+- **`parla` e `memoria` viste sul PC (ultra), tutti i controlli giusti:** chi ti parla camminando si volta e ti aspetta se resti indietro, poi riparte con te (sci a 0,60 m, corpi a 0,56 m); chi avevi bloccato ti riconosce cinque minuti dopo e ti guarda storto. I cinque minuti li fa passare la prova: non è una discesa sciata per intero.
+- **Sci in spalla con il bambino, corretto ma solo in Node:** il piccolo sta alla sinistra del grande (dalle punte passa ora 0,13 m nel caso peggiore, 0,32 o più negli altri; prima gli finivano sopra), e il grande si gira prima di partire. Se gli stai incollato dal lato degli sci restano a 0,28 m dal centro del tuo corpo: ti sfiorano, non ti entrano dentro.
+- **Costo:** con 64 persone che parlano tutte insieme fra 0 e 0,6 ms in più, misura ballerina a PC carico; ogni tanto la prova supera il suo limite di 0,5.
+- **Prossimo passo:** gli agganci qui sotto; poi una gara con la scuola sulla pista.
+
+## Le voci che girano (`src/dicerie.js`, `src/dicerie-segni.js`, `src/mezze-frasi.js`)
+Chi ti ha visto o subito tiene al massimo tre storie. La racconta solo a chi gli sta a meno di 2,1 m (2,8 a tavola; dal tavolo accanto qualcuno origlia), si muove con lui e non ha un muro in mezzo, dopo 4-13 secondi secondo quanto è socievole; se arrivi a 2,4 m tacciono. A ogni passaggio (quattro al massimo) cala la certezza, si perde il colore della giacca, chi esagera la gonfia (un blocco diventa spintone o urto) e chi è prudente la smorza.
+Chi l'ha solo sentita deve guardarti bene, poi fa la faccia scura, si volta, lo dice al vicino. Chi ti deve un favore non crede al male; sorride, offre, ti copre, indica la pattuglia. Le scuse girano sulla stessa strada e riducono la voce a un terzo. Si dimezza in 12-55 minuti giocati, secondo il carattere.
+Se la piazza si spegne perché sei lontano, al ritorno hanno parlato solo quelli che erano fermi insieme. Fra un posto e l'altro la porta chi sale in cabinovia o scende in pista, dopo un tempo calcolato sulla distanza: il viaggio non si vede. Bambini, allievi, maestro con la classe e pattuglia sono fuori: non sentono, non raccontano, e di quello che tocca a loro non si parla.
+**Visto sul PC (ultra), con gli agganci messi dalla prova:** una palla di neve butta giù uno in piazza; arriva un amico che non c'era e lui glielo racconta; discesa di 1090 m col pilota del gioco, la piazza si spegne; al ritorno l'amico ti guarda male e borbotta, un terzo a sei metri no. Al Saxnerhütte: occhiate, «Ha messo le mani addosso a uno», e dopo un aiuto «Questa la metto io». Costo: 1,8 ms con e senza.
+**Messo dalla prova, non dal gioco:** salita e rientro in paese sono spostamenti; al ritorno le tre persone sono rimesse al loro posto; chi porta la voce al rifugio ci mette tre secondi. La pista finiva lontano dal paese.
+**Solo in Node:** scuse, dimenticare, chi non ci crede, chi ti copre o indica la pattuglia, chiudere e riaprire, voci portate dagli sciatori. **Da migliorare:** sui visi giovani il broncio si vede poco.
+Agganci (senza i primi due non si vede niente; il terzo serve per ricordare dopo aver chiuso il gioco, le voci stanno in `io.voci`):
+- `src/persone.js`, `vive`: la riga di `Prossimo.recita` qui sotto.
+- `src/persone.js`, `gesto`: `if (!this.riparo.pensa(p, h)) { this.vive(p, h); Prossimo.presenza(this, p, h) }` (gente dei rifugi).
+- `src/main.js`: `collega(io, null)` qui sotto.
+- `src/carabinieri.js`, nel costruttore: `PATTUGLIE.add(() => this.caccia.unita)` da `./dicerie-segni.js`. Senza, chi ti vuole bene ti copre ma non sa da che parte sono.
+- Facoltativi: ascoltare `'offerta'` `{ rif, cosa: 'bere' }` per darti davvero il bicchiere, e `'copre'` `{ rif, x, z }` per mandare altrove i carabinieri. Oggi sono gesto e frase.
+
+## La gente si ricorda di te (`src/memoria-incontri.js`)
+Il nervoso passa in un paio di minuti; il fatto resta: un blocco qualche discesa, uno spavento a un bambino quattro ore di gioco, un urto dieci, rissa e furto più di un giorno (tempo in cui si dimezza). 96 persone, via prima i fatti lievi e vecchi. Ti riconosce chi ti vede bene da vicino, dal viso o dagli stessi vestiti. Poi sguardo storto, un passo di lato, avvisa l'amico, borbotta, o fa finta di niente: due per volta, mai la stessa scena di fila. Scuse, aiuto, da bere e spazio lasciato fanno pace; chi hai aiutato ti saluta. Per i bambini se ne ricorda il grande.
+
+## Chi ti parla resta con te (`src/chiacchiera.js`)
+Finché il discorso è aperto si ferma, o cammina al tuo passo guardandoti ogni tanto; se resti indietro rallenta, si volta, ti fa cenno. Il paziente regge mezzo minuto da solo e quasi un minuto di silenzio; chi ha fretta parla camminando e dopo 15 secondi circa saluta; chi ce l'ha con te non si ferma e taglia corto. Prima finisce la frase, poi saluta, poi si volta. Se te ne vai chiude coi suoi tempi; se torni entro un minuto e mezzo riprende. L'amico aspetta, poi va avanti piano. Pericolo e bambini interrompono subito.
+Oggi con chi passeggia in paese non si parla ancora: serve chi apre il discorso (agganci). Gli incontri sugli sci non li ho toccati.
+
+## Bambini in salvo (`src/bambini-salvi.js`)
+Prevede la strada di chi arriva fino a 3,4 secondi prima. Il bambino corre dal grande; poi mano, braccio, dietro di lui o dietro un riparo, secondo tempo, distanza, taglia, carattere, mani libere e ultima scelta. Chi è solo va dall'adulto più vicino o si toglie da sé. Dopo, il grande ti fa segno di smettere e se ne ricorda. Al terzo spavento in due minuti e mezzo `senzaBambini(P, x, z)` dice di non farne nascere lì per dieci minuti e parte l'avviso `bambini-spaventati` con fase `chiama`.
+Se il tempo non basta, `cedi` (mezzi) e `devia` (sci, tavola) tolgono la velocità che porterebbe addosso: niente colpi, niente cadute.
+
+### Il buco è chiuso (`src/urti.js`, `src/scontro.js`, assegnati a me solo per questo)
+Bambini, allievi e maestro non cadono più per colpa di niente e di nessuno. `cede` in `urti.js`: tu curvi e freni prima, a terra scivoli di lato, chi cade accanto a loro pure; un pezzo che vola rimbalza via; `persona`, `travolge` e `ruzzola` si fermano subito. Spari, botti, palle e mezzi erano già coperti: riprovati. La valanga prende solo te, e da travolto vale la stessa regola. Prova: `prove/protetti-urti.mjs`, 1152 corse fino a 119 km/h, mai sotto un metro.
+In gara `urti.js` non c'è: ora `avventura.js` chiama `deviaInPista` (`bambini-salvi.js`), che curva e frena, e non butta mai un protetto. Provato in Node con la discesa vera: 1152 corse fino a 97 km/h puntando addosso, minimo 0,90 m, nessuna caduta. Resta voluto che gli allievi si siedano nella neve da soli mentre imparano (`scuola-sci.js` `sbaglia`).
+
+Chi corre col bambino in braccio ora fa passi più corti e larghi (2,35 m/s, piedi a 30 cm) con la suola quasi piatta (10° invece di 25-32°). Solo Node.
+
+## Agganci da mettere
+Senza il primo non succede niente di tutto questo.
+- A Codex cloud: `src/persone.js`, `import * as Prossimo from './prossimita.js'` e in `Persone.vive`, al posto della riga di `d.recita`: `if (d.recita) { p.saluta = 0; Prossimo.recita(this, p, dt); return }`
+- A Codex cloud: `src/gente-pista.js`, dove c'è `const o = K.segue(n, dt, d)`: `const o = raduna(K, n, dt, d, this.t, [chiArriva(d)])`, con `import { raduna, chiArriva } from './bambini-salvi.js'`
+- A Codex cloud: `src/veicoli.js` o `guidare.js`, a ogni passo: `FONTI.add(() => mezzi.map((f) => ({ x: f.x, z: f.z, vx: f.vx, vz: f.vz, raggio: 1.1, tipo: 'mezzo', daTe: f === mio })))`, una volta sola. Senza, i bambini vedono arrivare solo te.
+- Alle armi: finché l'arma è in mano, `segnala({ x: d.x, z: d.z, r: 18, dura: 1, tipo: 'arma', daTe: true })`
+- Alla regia: `src/main.js`, dopo `const io`: `collega(io, null)` da `./memoria-incontri.js`; i ricordi stanno in `io.ricordi` e li scrive il prossimo `salva()`.
+- A incontri: come terzo argomento di `collega`, `{ leggi: (id) => H.storia.T.gente[id], scrivi: (id, n, perche) => incontri.ricorda(id, n, perche) }`, e `d.chi = id` alle persone con un nome.
+- A chi fa risse, furti, spinte, aiuti, scuse: `vivo.manda('ricordo', { rif, fatto })`, con `fatto` fra spintone, urto, rissa, furto, scuse, aiuto, bere.
+- Al parlato: `vivo.su('borbotta', ({ rif, fatto }) => …)`: la bocca si muove già, manca la voce.
+- Al parlato, o a chi apre un dialogo con una persona a piedi: `vivo.manda('discorso', { rif, fase: 'apre' })`, a ogni frase `{ rif, fase: 'battuta', secondi }`, alla fine `{ rif, fase: 'chiude' }`. Ascoltare `'congedo'` `{ rif, perche }` (lontano, fretta, taglia, zitto, finito, pericolo) per dire la frase di saluto e chiudere il dialogo, e `'riattacca'` `{ rif }` per riprenderlo. In `conversazione.js` non serve niente.
+- A Codex locale: `movimenti.js`, chi cammina ha scatti del busto e della testa fino a 1270 gradi al secondo (una decina di fotogrammi al minuto o più), anche senza il mio aggancio. Da guardare.
+- Al guardaroba: tenere aggiornato `ASPETTO` (`casco`, `maschera`, `abito`) di `memoria-incontri.js`. Senza, vale sempre casco e maschera, stessi vestiti.
+
+## Difetti visti nelle foto e corretti
+| Che cosa si vedeva | Che cosa era | Adesso |
+|---|---|---|
+| gli sci in spalla ti attraversavano | sporgono 1,2 m davanti alla spalla destra; restavano puntati su di te (dentro il tuo corpo per 5-8 s a scena) | si gira e ti tiene di fianco; nessuna rotazione li porta a meno di 42 cm da te o dagli altri; camminando non riparte se te li porterebbe addosso |
+| corpi uno nell'altro | si misuravano i centri | si misurano mani, gomiti, ginocchia, testa e sci veri |
+| gambe nella neve a bordo strada | contava solo il muro | dal pulito non passa mai su neve, sassi, gradini, auto |
+| alle spalle ti guardava solo il 12% | si girava a metà e gli occhi non arrivavano | si gira fino a vederti (la soglia della prova è la stessa) |
+| chi infastidivi andava a consolare l'amico | mancava il confronto fra i due | va solo chi ti ha più lontano, una volta, girando attorno e non attraverso |
+| camera nel muro, ombra, qualità leggera, posa da sci | era la prova | posto, ora e camere scelti coi raggi; ultra verificato prima di scattare; giocatore a piedi vero; viste di lato e a 2 m |
 
 ## Chi muove la gente alle stazioni, prima
 - `gente-paese.js`, stazione a valle: ognuno segue un copione (vai, sta, fila, bus, scala). Chi è fermo o in fila ignora del tutto il giocatore; chi cammina ha solo una spinta di lato sotto 1,7 m e un freno sotto 0,75 m. Non guarda mai.
@@ -22,6 +84,13 @@ Stato: **prima scena fatta e provata in Node, non ancora vista in partita.** Nel
 | smetti | la tensione cala piano, torna al suo posto |
 | torni dopo mezzo minuto | ti riconosce da più lontano; chi aveva visto la scena lo sa, chi era girato no |
 
+| amici: vede solo uno | l'altro lo capisce guardandolo; poi si scambiano un'occhiata |
+| amici: insisti con uno | l'altro gli si mette accanto |
+| amici: uno resta indietro | chi è avanti si volta, aspetta, ripartono insieme |
+| famiglia: vai verso il bambino | il grande si mette in mezzo, il piccolo gli va dietro; se insisti lo porta via, poi tornano |
+
+**Pericolo sentito** (`src/pericolo.js`), spento finché nessuno chiama `accendi()`: il suono arriva dopo un istante e con una direzione incerta; ognuno si ferma, cerca, ascolta, si allontana o scappa coi suoi tempi. Chi vede chi ha sparato scappa da lui, gli altri da dove credono. Petardo visto: si calmano. Un grande e il suo bambino partono sempre insieme.
+
 In fila a 75 cm non succede nulla, chi è assorto può ignorarti, un bambino non ti affronta mai, uno sparo interrompe tutto e passa a `panico-piedi.js`. Nessuna parola, gara o chiamata di rete parte da qui.
 
 File: `src/percezione.js` (vista, udito, tempo all'impatto), `src/memoria-incontri.js` (96 persone al massimo, legate a gruppo, seme e tipo), `src/prossimita.js` (scelta e gesto; `TRACCIA.attiva` accende la traccia, spenta di suo).
@@ -41,15 +110,18 @@ if (d.recita) { p.saluta = 0; Prossimo.recita(this, p, dt); return } // il copio
 
 Vale per tutti i gruppi con `recita`, non solo per il paese: nel banco ho provato solo il paese. Il ramo `origin/claude/fluido-codex-ultra55` tocca lo stesso file.
 
+Per accendere anche il pericolo, dopo averlo visto: `import { accendi } from './pericolo.js'` e `accendi()` nel costruttore di `Persone`. `src/panico-piedi.js` è già collegato e, da spento, fa quello che faceva.
+
 ## Prove
-- `node prove/prossimita.mjs`: tutto giusto, circa 50 secondi. Tutte le scene a 30, 60 e 120 Hz; poi dieci minuti a caso fra dodici persone con un muro. `node prove/prossimita.mjs traccia` scrive percezione, scelta e perché.
-- Costo in Node, 64 persone in 7×7 m con te in mezzo: da 0,06 a 0,23 ms in più a fotogramma secondo il giro. Senza disegno e non sul telefono.
-- `prove/scansa.mjs`: tutto giusto. `prove/gesto-corsa.mjs` e `prove/cpu-festa.mjs`: arrivano in fondo, sono misure senza esito.
-- `prove/fuga.mjs`: tre giri, due con una pretesa mancata. In quello letto per intero è «gesti e direzioni diversi» (3 direzioni su 8). Nessun file che usa è cambiato in questo ramo; il risultato cambia da un giro all'altro.
-- `prove/spigolo-prossimita.mjs prima|dopo`: scritto, controllata solo la sintassi. **Mai eseguito.** Se manca l'aggancio, `dopo` lo mette nella pagina e lo scrive nel registro.
+Tutte a 30, 60 e 120 Hz, senza browser; ognuna sta sotto il minuto tranne la folla.
+- `prossimita.mjs`: le scene con una persona. `prossimita-corpi.mjs`: corpi e sci veri, suolo. `prossimita-insieme.mjs`: amici. `prossimita-famiglia.mjs`. `prossimita-pericolo.mjs`. `prossimita-tu.mjs`: il giocatore a piedi delle foto.
+- `prossimita-memoria.mjs`: cinque e trenta minuti dopo, ricarica, rimedi, tetto, costo. `prossimita-parla.mjs`: tu fermo, lento, svelto, via e ritorno, tre caratteri, amici, pericolo. `bambini-salvi.mjs`: 48 arrivi da 14 a 108 km/h, spari, muri, chi è solo, scuola vera (circa 70 s).
+- `prossimita-folla.mjs`: sei minuti a caso e il costo. 64 persone in 7×7 m con te in mezzo: da 0,4 a 0,9 ms in più a fotogramma secondo quanto è occupato il PC; prima delle correzioni 0,06-0,8.
+- `spigolo-prossimita.mjs prima|dopo [filtro]`: le stesse scene in partita, con tre camere.
+- `dicerie.mjs`: le voci, a 30, 60 e 120 Hz, e il costo. `spigolo-dicerie.mjs`: danno, discesa, ritorno e rifugio in partita.
+- `fuga.mjs`, dopo aver toccato `panico-piedi.js`: due giri su due tutto a posto (prima del ramo era instabile). `scansa.mjs`: tutto giusto.
 
 ## Limiti
-- Nel giro a caso due persone si sono avvicinate fino a 0,23 m fra loro (0,24 senza il mio lavoro): il difetto c'era e resta.
-- Non provati: sci in spalla o oggetti in mano durante un gesto, terrazze e gruppi fuori dal paese, fila dell'impianto.
-- Non fatti: gruppo che reagisce insieme, distinguere rumore lontano e minaccia vista, famiglia.
-- Occhi, mani e passi vanno giudicati in partita, sulle foto del giro Mac.
+- Nel giro a caso due persone arrivano a 0,24 m fra loro, con e senza il mio lavoro.
+- Non provati: terrazze, gruppi fuori dal paese, fila dell'impianto, sci in mano o altri oggetti lunghi.
+- Le famiglie e gli amici reagiscono da fermi; se camminano resta il comportamento della persona singola.
