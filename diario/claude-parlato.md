@@ -116,3 +116,22 @@ Nessuna foto nera, agganci attivi, 43 controlli passati e 3 no (moto a 30/60/120
 **A chi tiene `src/una-copia.js`:** quando la scheda si perde, `bufferData` segna `buffer: null` e `togli()` si ferma con «Invalid value used as weak map key» (visto sul Mac, giro 52488253135). Proposta in `salita`: `if (!u?.buffer) return` subito dopo il controllo su `SALITA`. La perdita della scheda viene prima: l'errore è solo la conseguenza.
 
 **Consegna volti vivi.** Visto sul Mac, giro 52496012403 sul codice `4a01788c` (main compreso): facce che ascoltano, freddo, fiato corto, vapore a ultra e ad alta, 14 inquadrature con 4 tagli su chi ascolta, nessun quadro nero. Tempo di persone e camera nel dialogo: da 0,9 a 1,1–1,4 ms a fotogramma. Limiti: l'ultimo taglio su Bomba è di tre quarti da dietro; bocca di Codex vista insieme alla mia solo nello studio, non in partita; labbra da vicino mentre parlano non rifotografate in partita; il Mac ha perso la scheda video in un giro su sei dopo la correzione di Bomba; dialogo finale non ancora girato sul PC.
+
+## Portato su main (29/12) e pagina di prova
+Parlato, volti vivi, camera e facce della gente sono su main con `b4cd298e`.
+
+**Pagina di prova.** `node prove/dialogo-studio.mjs <cartella> [tagli,bocche,film,gente]`: dialogo vero (attori, Bomba, volti, gesti, camera, vapore) su neve piana, senza il gioco. Sul Mac: `giro-mac.sh facce-gente dopo`.
+
+**Camera (visto nello studio, 3 dialoghi, 51 tagli).** Al taglio contano viso e petto: chi si guarda non è mai di spalle. L'ultimo taglio su Bomba passa da petto 0,51 (quasi di profilo, zaino in vista) a 0,78. `prove/inquadrature.mjs` di main guidava la camera vecchia: ora prova ogni taglio di tutte le scene vere, 798 tagli, nessun viso coperto; senza dare gli attori alla camera ne trova 107, quindi sa ancora fallire.
+
+**Facce della gente comune (visto nello studio a 3 m e a 1 m, 9 persone).** `src/facce-gente.js`:
+```js
+import { faccia } from './facce-gente.js'
+faccia(c.T, 'diffida', k)                    // sopra la posa, dopo l'azione: 'stima' | 'diffida' | 'paura' | 'allegria', k da 0 a 1 (salire e scendere piano lo fa chi chiama)
+faccia(c.T, 'paura', k, { parla: true })     // la bocca resta alla voce
+faccia(VISO, 'stima', k)                     // anche su un oggetto { bocca, sorriso, occhi, stupore, broncio }
+```
+Muove solo il viso: spalle, busto e mani restano a chi chiama (`umori.js` di prossimità). In `persone-ossa.js` le sopracciglia ora si inclinano: broncio da solo = giù in mezzo; broncio e stupore insieme = su in mezzo (paura). Su donne e bambini il broncio vale una volta e mezza. Vale per tutti quelli che già usano `B.broncio`.
+**A prossimità:** in `umore()` si possono togliere le righe `piu(T, B.sorriso…/B.broncio…/B.stupore…)` e chiamare `faccia(T, che, k, { parla })`; i nomi sono gli stessi. Con `B.broncio` a 1,7 su una donna non cambia niente: il tetto resta 1,7.
+
+**Denti col sole in faccia.** Lo smalto degli attori si bruciava (bianco): ora la luce in bocca ha un tetto.
