@@ -219,6 +219,7 @@ class Sballata {
   get grammi() { const F = this.fumata, inMano = F.ora?.nome === 'fuma' ? 1 : 0; return (this.B.canne + (this.B.mezza || inMano ? 1 : 0)) * GRAMMI }
   occhi(dt) {
     const d = this.S.d, q = this.guardia(d), F = this.fumata, fai = this.scambio ? 'compra' : F.ora?.nome === 'fuma' && this.o?.canna.accesa ? 'fuma' : null, P = this.sospetto, n = q?.n, fermo = this.fermo, loro = this.stelle > 0 || !!(fermo?.q || fermo?.attesa)
+    if (fermo?.q) this.sballo.finisce(3) // davanti ai carabinieri passa tutto: niente mucche in cielo mentre ti parlano
     this.buttata = Math.max(0, (this.buttata ?? 0) - dt); if (q?.vede && fai) this.visto = { fai, t: 20 }; else if (this.visto && (this.visto.t -= dt) < 0) this.visto = null
     const nuova = loro ? null : P.passo(dt, q, fai); if (loro) P.azzera(); this.allarme = loro || P.fase !== 'niente'; if (n && P.fase === 'guarda' && this.due?.includes(n)) { n.guardaTe = Math.max(n.guardaTe ?? 0, 0.6); n.voltato = Math.max(n.voltato ?? 0, 0.5) }
     if (!nuova || !n) return
