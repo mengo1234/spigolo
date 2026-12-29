@@ -2,6 +2,7 @@
 
 python strumenti/pacchi-passanti.py CARTELLA [ALTRE] [--parziale]   (le cartelle passanti-* scaricate dal giro; quelle dopo vincono su quelle prima). Serve ffmpeg.
 Cambia solo i loro file incontri-, misure-, inviti-, incarichi- in public/voci, i tagli in src/battute-incise.json, la voce in prove/testi-voce.json e in CREDITI_AUDIO.md.
+Dopo: node strumenti/allinea-parlato.mjs --nuove, che rifà i tempi della bocca dei pacchetti cambiati.
 """
 import concurrent.futures as cf
 import json
