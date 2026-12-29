@@ -97,3 +97,6 @@ Corretto dopo quelle foto:
 - L'asta di Bomba a 6,3 s **non** è un difetto, contro quanto scritto sopra: apre le braccia su «tutta» e le aste vanno in fuori (0,4 di lato) e indietro. Di fianco coprono il petto solo per prospettiva. Misurato in Node; di fronte Toni lo copre, quindi manca una foto che lo mostri. Il limite al gomito resta, non fa danno.
 
 Aperti: causa della grafica persa sul Mac; `atleta.js` (bacino sul pendio, salto della spalla); agganci in `palco.js` per Bomba e in `movimenti.js` per la folla. Voto della regia.
+
+### 29 dicembre, visto nello studio (Mac 52520673182)
+Bomba muove spalle, peso e testa insieme alle braccia; Toni usa tutte e due le mani e il guanto non entra più nella giacca. I turni di parola della folla sono più morbidi. La prova degli accenti usa ora quelli della voce: vedi `claude-giornata.md`.
