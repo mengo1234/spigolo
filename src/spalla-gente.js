@@ -38,14 +38,18 @@ vec3 giro(vec3 v, vec3 h, float a) { float c = cos(a); return v * c + cross(h, v
 float pesoOsso(float o) { return dot(vec4(lessThan(abs(ossa4 - vec4(o)), vec4(.5))), pesi4); }
 void giraSpalla(vec4 a, vec4 b, vec4 c, vec3 n, inout vec3 t, inout vec3 nn) {
   float s = position.x < 0. ? 1. : 0., o = 15. + 19. * s, w = pesoOsso(o);
-  if (w < .006 || w > .994 || position.y < 1.1 || pesoOsso(o + 1.) > .002) return; // più giù comanda il gomito
+  if (w < .006 || position.y < 1.1 || pesoOsso(o + 1.) > .002) return; // più giù comanda il gomito
   int y = int(chi.y + .5), i = int(o) * 3; vec4 b0 = texelFetch(ossaT, ivec2(i, y), 0), b1 = texelFetch(ossaT, ivec2(i + 1, y), 0), b2 = texelFetch(ossaT, ivec2(i + 2, y), 0), g = cella(196 + int(s));
+  // A braccio alto il lato di sopra si accorcia: il deltoide si appiattisce contro il collo, e lo fa anche dove comanda solo il braccio, se no lì resta un labbro con la tacca sotto.
+  vec3 q = position - g.xyz, asse = normalize(cella(192 + int(s)).xyz - g.xyz); float l = dot(q, asse); q -= asse * l;
+  vec3 su3 = normalize(vec3(0., 1., 0.) - asse * asse.y); float quota = dot(q, su3), sopra = smoothstep(-.01, .05, quota); su3 *= .40 * quota * smoothstep(.02, .06, quota) * smoothstep(.1, .95, g.w) * smoothstep(.125, .04, l) * smoothstep(-.05, .02, l);
+  if (w > .994) { t -= vec3(dot(b0.xyz, su3), dot(b1.xyz, su3), dot(b2.xyz, su3)); return; }
   float r = 1. / (1. - w), k2 = dot(b0.xyz, b0.xyz); vec4 a0 = (a - w * b0) * r, a1 = (b - w * b1) * r, a2 = (c - w * b2) * r, pc = vec4(g.xyz, 1.);
   vec3 h = vec3(dot(b2.xyz, a1.xyz) - dot(b1.xyz, a2.xyz), dot(b0.xyz, a2.xyz) - dot(b2.xyz, a0.xyz), dot(b1.xyz, a0.xyz) - dot(b0.xyz, a1.xyz)) / k2; float sn = length(h); if (sn < .02) return; h /= sn;
   // La parte lungo il braccio gira presto (l'osso è diritto, la spalla non è un tubo che si curva), quella attorno gira piano: la massa resta tonda e non fa la gobba.
-  float an = atan(.5 * sn, .5 * ((dot(b0.xyz, a0.xyz) + dot(b1.xyz, a1.xyz) + dot(b2.xyz, a2.xyz)) / k2 - 1.)); vec3 q = position - g.xyz, asse = normalize(cella(192 + int(s)).xyz - g.xyz); float l = dot(q, asse), fuo = .5 * (l + sqrt(l * l + .0008)), den = l - fuo; q -= asse * l;
-  // A braccio alto il lato di sopra si accorcia: il deltoide si appiattisce contro il collo e la conca fra lui e il trapezio si riempie, se no resta una tacca.
-  float su = smoothstep(-.01, .05, dot(q, normalize(vec3(0., 1., 0.) - asse * asse.y))) * smoothstep(.45, 1.9, an); q *= 1. - .28 * su * smoothstep(.35, .7, w) * smoothstep(.99, .75, w);
+  float an = atan(.5 * sn, .5 * ((dot(b0.xyz, a0.xyz) + dot(b1.xyz, a1.xyz) + dot(b2.xyz, a2.xyz)) / k2 - 1.)); float fuo = .5 * (l + sqrt(l * l + .0008)), den = l - fuo;
+  // La conca fra deltoide e trapezio si riempie.
+  float su = sopra * smoothstep(.45, 1.9, an); q -= su3;
   vec3 x = vec3(dot(a0.xyz, asse), dot(a1.xyz, asse), dot(a2.xyz, asse)), d = vec3(dot(a0.xyz, q), dot(a1.xyz, q), dot(a2.xyz, q)), e = vec3(dot(a0.xyz, n), dot(a1.xyz, n), dot(a2.xyz, n));
   t = vec3(dot(a, pc), dot(b, pc), dot(c, pc)) + giro(d, h, an * mix(w, smoothstep(.05, .85, w), su)) + fuo * giro(x, h, an * smoothstep(0., .8, w)) + den * giro(x, h, an * smoothstep(.5, 1., w)) + vec3(0., .09, 0.) * su * w * (1. - w); nn = giro(e, h, an * mix(w, smoothstep(0., .6, w), smoothstep(.02, -.06, q.y))); // sotto la stoffa si tende e la luce segue la tela tesa
 }// Con le braccia in alto il capo di sopra sale: l'orlo di quattro centimetri, e la manica scopre un po' il polso.
