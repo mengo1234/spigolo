@@ -26,10 +26,11 @@ const lontani = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), gira = (a, b) => Mat
 export const PIANO = 6
 
 // ───────── gli angoli dove si mettono: di fianco o dietro a un rifugio, a due passi dalla pista, e ci si arriva scendendo
-export function angolo(mondo, c, { banco = null } = {}) {
+export function angolo(mondo, c, { banco = null, terrazza = false } = {}) {
+  const tavoli = (c.terra?.mobili ?? []).map((q) => [q.e[12], q.e[14]]) // mai in mezzo ai tavoli né sulla terrazza: è un angolo defilato
   const [mezza, da, a] = c.piazzale ?? [10.5, -5, 11], s = Math.sin(c.rot), k = Math.cos(c.rot), P = {}, muri = c.terra?.muri; let meglio = null
   for (let lz = da - 9; lz <= a + 5; lz += 1.3) for (let lx = -mezza - 11; lx <= mezza + 11; lx += 1.3) {
-    if (!muri && Math.abs(lx) < mezza - 0.5 && lz > da - 0.5 && lz < a) continue; let muro = 9; if (muri) { for (const r of muri) muro = Math.min(muro, dalMuro(r, lx, lz)); if (muro < 0.75) continue }
+    if (!terrazza && Math.abs(lx) < mezza - 0.5 && lz > da - 0.5 && lz < a) continue; if (tavoli.some(([u, v]) => Math.hypot(u - lx, v - lz) < 3.4)) continue; let muro = 9; if (muri) { for (const r of muri) muro = Math.min(muro, dalMuro(r, lx, lz)); if (muro < 0.75) continue }
     const x = c.p[0] + lx * k + lz * s, z = c.p[1] - lx * s + lz * k, m = mondo.piste.vicina(x, z, P).margine; if (m > -2.4 || m < -24) continue; if (banco && Math.hypot(banco.x - x, banco.z - z) < 8.5) continue
     if (mondo.urto(x, z) || mondo.paese?.occupato(x, z)) continue; const h = mondo.altezza(x, z); let storto = 0; for (const [u, v] of [[0.8, 0], [-0.8, 0], [0, 0.8], [0, -0.8]]) { storto = Math.max(storto, Math.abs(mondo.altezza(x + u, z + v) - h)); if (mondo.urto(x + u, z + v)) storto = 9 } if (storto > 0.34) continue
     const voto = storto * 5 + Math.abs(m + 7) * 0.16 + (muri ? Math.abs(muro - 1.3) * 0.5 : 0) + liscio((da + a) / 2, a, lz) * 2.6; if (meglio && voto >= meglio.voto) continue
@@ -37,7 +38,7 @@ export function angolo(mondo, c, { banco = null } = {}) {
     let via = null; for (let i = 0; i < 18; i++) { const b = i * Math.PI / 9, u = Math.sin(b), v = Math.cos(b); for (let r = 4; r < 34; r += 2) { const X = x + u * r, Z = z + v * r; if (mondo.urto(X, Z)) break; const q = mondo.altezza(X, Z) - h; if (q < -0.5) break; if (mondo.piste.vicina(X, Z, P).margine > 1) { if (q > 0.35 && q < r * 0.42 && (!via || r < via.r)) via = { r, u, v }; break } } }
     if (via) meglio = { voto, x, z, rotta: Math.atan2(via.u, -via.v), arrivo: [x + via.u * (via.r + 3), z + via.v * (via.r + 3)], c, nome: c.n, vero: !!muri }
   }
-  return meglio
+  return meglio ?? (terrazza || !muri ? null : angolo(mondo, c, { banco, terrazza: true }))
 }
 
 const STILE = `#fumoTasti{position:fixed;z-index:15;left:50%;bottom:calc(112px + var(--giu,0px));transform:translateX(-50%);display:flex;gap:10px;pointer-events:none}#fumoTasti[hidden]{display:none}#fumoTasti button{pointer-events:auto;touch-action:manipulation;min-height:46px;padding:7px 17px;border-radius:23px;border:1px solid #ffffff70;background:#102239e6;color:#fff;font:700 17px/1 var(--t,Barlow,sans-serif);display:flex;gap:8px;align-items:center;white-space:nowrap}#fumoTasti.occhio button{border-color:#ffc62b;box-shadow:0 0 0 2px #ffc62b55}`
@@ -66,7 +67,7 @@ class Sballata {
     const vicino = H.vicino.bind(H); H.vicino = (r) => { const g = vicino(r); if (r > 16 || H.storia.ora) return g; const U = this.chiQui(); return U && (!g || lontani(U.C, H.d) < Math.hypot(g.x - H.d.x, g.z - H.d.z)) ? U.g : g } // così il pulsante «Parla» del gioco compare anche per loro
     const proponi = H.proponi.bind(H); H.proponi = (g) => (g?.sballo ? this.parla(g.sballo) : proponi(g))
     const tutte = H.tutte.bind(H); H.tutte = () => { const L = tutte(); for (const U of this.V) if (U.v.visibile && !L.includes(U.C) && lontani(U.C, H.d) < 125) L.push(U.C); return L }
-    const interrompi = H.interrompi.bind(H); H.interrompi = (da) => { const era = this.mioD; H.comparse = H.comparse.filter((C) => !C.sballo); interrompi(da); if (era) this.finito() }
+    const interrompi = H.interrompi.bind(H); H.interrompi = (da) => { const era = this.mioD || !!this.tappa; if (this.tappa) { this.tappa.U.v.meta = null; vivo.lascia('incontro') } H.comparse = H.comparse.filter((C) => !C.sballo); interrompi(da); if (era) this.finito() }
     if (vita) {
       const mangia = vita.mangia.bind(vita); vita.mangia = (scegli = false) => { if (this.fumata.attiva) { if (this.fumata.ora.nome === 'fuma') this.viaDiQui('nascondi'); return } const d = this.S.d
         if (scegli && this.roba && this.sipuo() === null && !vita.zaino.ora && !vita.aperto.attiva) { if (d.v < 2.2 && !vita.zaino.quanti && vita.aperto.apri(this.S)) { vita.gioco.graffio(); return } if (d.v >= 2.2 && d.v < PIANO && !vita.zaino.quanti) { this.accendi(); return } } return mangia(scegli) }
@@ -136,8 +137,13 @@ class Sballata {
     if (tu.dita?.pronte && !this.prese) { this.prese = true; for (const n of ['spinello', 'accendino', 'bustina', 'monetine', 'scatoletta', 'paioGuanti']) tu.dita.posto(1, n) } if (!tu.viso) tu.viso = new VisoMio(tu)
   }
   prepara() { this.visioni.prepara() }
+  /** Mani nude, bocca e oggetti pronti per la scheda grafica prima di mostrarli: altrimenti per un paio di secondi si vedrebbe una manica senza mano. */
+  vesti() {
+    const tu = this.scena.tu, D = tu.dita; if (this.pronto || this.vestendo || !D?.pronte || D.senza || !tu.atleta?.gruppo) return !!this.pronto; this.oggetti(); this.vestendo = true; const Y = tu.viso, prima = Y.pronto; if (!prima) Y.monta(); D.nude(true); const L = D.pezzi.flatMap((q) => [q.nuda.maglia, q.nuda.polsino]); D.nude(false)
+    Promise.race([Promise.all([...L, ...(Y.teste ?? []), ...Object.values(this.og).filter(Boolean)].map((o) => Promise.resolve(compilaPrima(o)).catch(() => {}))), new Promise((r) => setTimeout(r, 4000))]).then(() => { this.pronto = true; this.vestendo = false }); return false
+  }
   accendi() {
-    if (this.fumata.attiva || !this.roba || this.S.d.v > PIANO || this.sipuo() !== null) return false; const mezza = this.B.mezza; this.oggetti(); this.prepara(); if (!mezza) { this.B.canne--; this.B.mezza = 5 } const n = this.B.mezza; this.inTutto = 5
+    if (this.fumata.attiva || !this.roba || this.S.d.v > PIANO || this.sipuo() !== null) return false; if (!this.vesti() && !this.scena.tu.dita?.senza) { this.fraPoco = 5; return true } this.fraPoco = 0; const mezza = this.B.mezza; this.oggetti(); this.prepara(); if (!mezza) { this.B.canne--; this.B.mezza = 5 } const n = this.B.mezza; this.inTutto = 5
     this.o.canna.nuova(); if (mezza) this.o.canna.consuma(1 - mezza / 5); this.fumata.comincia(partituraFumo({ tiri: n, caso: this.caso })); const Y = this.scena.tu.viso; Y.altrove = true; Y.comincia(); this.guantiNudi = false; this.A.salva?.(); this.piantaBastoni(); return true
   }
   /** In tasca, o via: due modi di smettere in fretta. */
@@ -240,7 +246,7 @@ class Sballata {
   // ───────── a ogni passo di gioco
   passo(S, dt) {
     if (S !== this.S) { this.S = S; this.lascia(); this.sballo.azzera(); this.visioni.sgombra() } this.t += dt; const d = S.d, F = this.fumata; this.gente = this.X.gente ?? S.gente
-    if (S.giro.salita) { if (F.attiva) this.lascia(); return } this.attorno(dt); this.venditori(dt); this.ritocco(d); this.sballo.leggero = this.leggero
+    if (S.giro.salita) { if (F.attiva) this.lascia(); return } if (this.fraPoco > 0) { this.fraPoco -= dt; if (this.pronto) this.accendi() } else if (!this.pronto && (this.roba || this.tappa)) this.vesti(); this.attorno(dt); this.venditori(dt); this.ritocco(d); this.sballo.leggero = this.leggero
     if (F.attiva) {
       const solo = F.ora.nome === 'fuma', m = this.minori(d); if (d.caduta || d.aria) { if (solo && F.stato.canna === null && !this.o.canna.accesa) this.B.mezza = Math.max(this.B.mezza, 1); this.lascia() } else if (solo && (d.v > PIANO + 1.5 || m < 26 || this.H.dialogo || this.vita?.locanda.attiva || this.vita?.aperto.attiva)) { if (m < 26) this.A.voce?.di?.('Ci sono dei bambini. La metto via', { forza: true }); this.viaDiQui('nascondi') } else if (!this.H.dialogo && this.scambio) this.lascia()
       if (this.scambio) { d.v = 0; d.trattieni = true } else if (F.attiva && d.v < 1) d.trattieni = d.v < 0.4 && !(S.m?.spinta > 0.3) ? d.trattieni : d.trattieni

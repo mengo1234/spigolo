@@ -101,9 +101,10 @@ export class CorpoVenditore {
     const g = this.a.corpo.g, I = INDICE, k = P.scala, s = this.a.s; g.updateWorldMatrix(true, false); this.P = P
     // ── le gambe: la caviglia va dove il piede è piantato, e lo scarpone con lei
     for (const [i, q] of this.piedi.entries()) {
-      if (q.x === null) continue; const l = i ? 'R' : 'L', boot = s.piedi[i], fi = P.M[l].piede * 3, M = this.mondo; W.set(q.x, 0, q.z); g.worldToLocal(W); const dx = W.x + boot.position.x, dz = W.z + boot.position.z
-      // boot è nello spazio dello sciatore (−z avanti): la persona ha x e z rovesciate. In altezza conta solo quanto cambia la neve da qui a lì, più quanto il bacino è sceso
-      U.set(-boot.position.x, 0, -boot.position.z); g.localToWorld(U); const alza = (M.altezza(q.x, q.z) - M.altezza(U.x, U.z) + (q.su ?? 0) + this.sceso) / (s.gruppo.scale.y || 1), punta = q.u < 1 ? 26 * Math.sin(Math.PI * Math.min(1, q.u * 1.5)) * (q.u < 0.66 ? 1 : 0) : 0
+      if (q.x === null) continue; const l = i ? 'R' : 'L', boot = s.piedi[i], fi = P.M[l].piede * 3, M = this.mondo
+      // Il corpo è inclinato col pendio e sta a più di mille metri: il punto va portato nel suo spazio con la quota vera, altrimenti un grado sposta il piede di metri.
+      // boot è nello spazio dello sciatore (−z avanti): la persona ha x e z rovesciate. In altezza conta quanto la neve sotto il piede sta sopra o sotto il piano del corpo, già sceso di suo.
+      W.set(q.x, M.altezza(q.x, q.z) + (q.su ?? 0), q.z); g.worldToLocal(W); const dx = limita(W.x + boot.position.x, -0.75, 0.75), dz = limita(W.z + boot.position.z, -0.75, 0.75), alza = limita(W.y, -0.25, 0.4), punta = q.u < 1 ? 26 * Math.sin(Math.PI * Math.min(1, q.u * 1.5)) * (q.u < 0.66 ? 1 : 0) : 0
       P.due(P.M[l].coscia, P.M[l].stinco, P.M[l].piede, P.P[fi] + dx / k, P.P[fi + 1] + alza / k, P.P[fi + 2] + dz / k, 0.12 * q.s, 0.1, 1); boot.position.x -= dx; boot.position.z -= dz; boot.position.y += alza; const giro = Math.atan2(Math.sin(q.r - this.C.rotta), Math.cos(q.r - this.C.rotta)); boot.rotateY(-giro); if (punta) boot.rotateX(-punta * Math.PI / 180)
     }
     // ── le mani

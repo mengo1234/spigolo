@@ -47,3 +47,17 @@ A audio: registrazioni richieste. Per ora sono sintetiche (`Sballata.suona`).
 | bustina e monete in mano | scambio | 0,3 s ciascuno |
 | latta che si apre e si chiude | si spegne | 0,15 s ciascuno |
 Il mondo ovattato è un passa-basso fra `suono.insieme` e `suono.fine`, da 20 kHz a circa 2 kHz.
+
+## Che cosa si è visto in partita
+Prima visione vera: PC, Ultra, 29/12 (giro Mac 52418996592: foto nere, colpa della prova, non del gioco).
+| difetto visto | causa | stato |
+|---|---|---|
+| venditori con le gambe piegate di lato a mezz'aria | punto del piede calcolato a quota zero in un corpo inclinato a 1300 m | corretto; `prove/sballo-piedi.mjs` fallisce col codice vecchio e passa col nuovo |
+| venditore in mezzo ai tavoli della terrazza | `angolo` non guardava tavoli e piazzale quando i muri erano già noti | corretto, da rivedere |
+| maniche senza mano e viso vuoto nei primi secondi | mani nude e bocca mostrate prima che la scheda grafica fosse pronta | corretto con `vesti()`, da rivedere |
+| se ti interrompono mentre il venditore si avvicina, non si parla più con nessuno | il canale «incontro» restava occupato | corretto |
+| scambio non fotografato, visioni e fumo invisibili nelle foto | la prova aspettava a orologio e faceva scorrere le visioni solo allo scatto | prova corretta, da rivedere |
+| pattuglia non fotografata | tempo finito | da vedere |
+
+Visto e buono: canna fra le labbra, accendino in mano, conca che ripara la fiamma, tinte dello sballo.
+Prossimo passo: rivedere in partita tutte le scene.
