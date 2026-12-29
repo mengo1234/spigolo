@@ -92,10 +92,11 @@ function capo(n, fai) {
   const q = tenuti[n], g = new BufferGeometry(); if (!PRIMA && VESTE.test(n)) { const k = q.position.length / 3, b = new ArrayBuffer(k * 22), z = { i16: new Int16Array(b), u8: new Uint8Array(b), i: q.index, v0: 0, n: k, i0: 0, m: q.index.length }, sc = 2.2 / 32767; for (let i = 0; i < k; i++) for (let a = 0; a < 4; a++) { if (a < 3) z.i16[i * 11 + a] = Math.round(q.position[i * 3 + a] / sc); z.u8[i * 22 + 14 + a] = q.ossa4[i * 4 + a]; z.u8[i * 22 + 18 + a] = q.pesi4[i * 4 + a] } const t = performance.now(), d = distendi(z, sc, K.RIPOSO, I); console.log(n, 'pesi nuovi in', Math.round(performance.now() - t), 'ms'); q.ossa4 = d.oss; q.pesi4 = d.pes } g.setIndex(q.index); for (const a in TIPO) g.setAttribute(a, new BufferAttribute(new TIPO[a](q[a]), a === 'position' ? 3 : 4)); return g
 }
 
-const POS={giu:[[.10,-.985,-.02],[.03,-.96,.26]],alzate:[[.62,.76,.10],[.05,.98,.10]],conserte:[[-.06,-.80,.60],[-.93,.22,.30]],seduta:[[.16,-.86,.48],[-.12,-.20,.97]],curva:[[.42,-.62,.66],[.10,-.10,.99]]}
+const POS={giu:[[.17,-.97,-.02],[.06,-.96,.24]],alzate:[[.62,.76,.10],[.05,.98,.10]],conserte:[[.04,-.80,.66],[-.93,.20,.36]],seduta:[[.16,-.86,.48],[-.12,-.20,.97]],curva:[[.42,-.62,.66],[.10,-.10,.99]]}
 const G={seduta:[[.18,-.12,.98],[.02,-.99,.05],14],curva:[[.23,-.67,.70],[0,-.87,-.48],38]}
 const posa=new Posa({petto:.4},1), g=capo('giacca',()=>K.cuci([{capi:[{n:'giacca',posto:K.POSTO.sopra,disegno:K.DISEGNO.liscio}],riga:0,forma:{petto:.4}}],0)), idx=g.index.array
-for(const n in POS){ const b=(G[n]?.[2]??0)*Math.PI/180, giu=([x,y,z])=>[x,y*Math.cos(b)+z*Math.sin(b),-y*Math.sin(b)+z*Math.cos(b)], S=POS[n].map(giu), D=n==='conserte'?[[-.06,-.82,.72],[-.93,.16,.36]]:S
+{ posa.azzera(); posa.avanti(); posa.scrivi(0); const v=vertici(g); let o=''; for(let k=0;k<v.length;k+=3) o+='v '+v[k].toFixed(5)+' '+(-v[k+2]).toFixed(5)+' '+v[k+1].toFixed(5)+'\n'; for(let k=0;k<idx.length;k+=3) o+='f '+(idx[k]+1)+' '+(idx[k+1]+1)+' '+(idx[k+2]+1)+'\n'; writeFileSync('prove/uscite/sarto/gioco/riposo.obj',o) }
+for(const n in POS){ const b=(G[n]?.[2]??0)*Math.PI/180, giu=([x,y,z])=>[x,y*Math.cos(b)+z*Math.sin(b),-y*Math.sin(b)+z*Math.cos(b)], S=POS[n].map(giu), D=n==='conserte'?[[.04,-.74,.90],[-.93,.10,.36]]:S
   POSE[n]={D,S,busto:b*180/Math.PI||undefined,gambe:G[n]?.slice(0,2)}; inPosa(posa,n); posa.scrivi(0); const v=vertici(g); let o=''
   for(let k=0;k<v.length;k+=3) o+='v '+v[k].toFixed(5)+' '+(-v[k+2]).toFixed(5)+' '+v[k+1].toFixed(5)+'\n'
   for(let k=0;k<idx.length;k+=3) o+='f '+(idx[k]+1)+' '+(idx[k+1]+1)+' '+(idx[k+2]+1)+'\n'
