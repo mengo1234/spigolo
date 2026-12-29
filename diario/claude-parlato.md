@@ -175,3 +175,5 @@ Scaricati GNM Head 4.0 (impronta uguale a quella pubblicata), i due campionatori
 - Lineamenti a millimetri (`tratti.py`: mandibola, naso, occhi, labbra, collo) ricavati dalle scansioni; capelli a strisce di ciocche che crescono dalla cute.
 - Triangoli da vicino: ragazza circa 73.000, uomo circa 63.000. Vanno fatte le versioni leggere per chi è lontano.
 **Visto solo in Blender.** La pagina con la luce del gioco (`prove/volto-nuovo.mjs`) è in coda sul PC; al primo tentativo si è fermata a 3 minuti senza foto. Non fatti: espressioni, parlato, ossa, costo in ms.
+- **Da fare, da trama:** il fiato di notte è una macchia bianca su bocca e naso (`otto-proposta`, `otto-rosa`): col cielo nuovo `SCURO` resta a 1. Si corregge in `src/alito.js`. I seduti sospesi (`parlato-con-trama.patch`) li porta trama.
+- **Confine coi gesti:** io testa, collo, pelle del viso e capelli; loro giacche e pieghe; corpi e spalle a figure. Proposto di tenere il taglio del collo di oggi.
