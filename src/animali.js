@@ -329,7 +329,7 @@ export class Animali {
     const m = this.me, C = b.C, g = b.g, aq = b.nome === 'aquila', D = b.D = Math.hypot(b.x - m.x, b.z - m.z); b.t += dt
     if (!b.vivo) { // cade: le ali non reggono più
       if (b.giuInTerra) return; b.vy -= 9.81 * dt; const f = Math.exp(-dt * 0.7); b.vx *= f; b.vz *= f; b.vy *= Math.exp(-dt * 0.35); b.x += b.vx * dt; b.y += b.vy * dt; b.z += b.vz * dt; const h = this.suolo(b.x, b.z) + b.X.O.alto * b.k * 0.42
-      C.rollio += dt * 5.5; C.becca = -0.7; C.batte = 0; C.aperte = 0.85; C.diedro = 0.7; if (b.y <= h) { b.y = h; b.giuInTerra = true; C.rollio = 2.7; C.becca = 0.05; C.diedro = 0.25; C.aperte = 0.6; for (let i = 0; i < 14; i++) this.sp.lancia(b.x, h, b.z, (Math.random() - 0.5) * 3, 1 + Math.random() * 2, (Math.random() - 0.5) * 3, 0.05, GRANELLO, h); if (this.sangue) this.tracce.metti(I.pozza, b.x, b.z, 0.12 + b.S.raggio * 0.2, 0, 0.9) }
+      C.rollio += dt * 5.5; C.becca = -0.7; C.batte = 0; C.aperte = 0.85; C.diedro = 0.7; if (b.y <= h) { b.y = h; b.giuInTerra = true; C.rollio = 2.7; C.becca = 0.05; C.diedro = 0.25; C.aperte = 0.6; for (let i = 0; i < 14; i++) this.sp.lancia(b.x, h, b.z, (Math.random() - 0.5) * 3, 1 + Math.random() * 2, (Math.random() - 0.5) * 3, 0.05, GRANELLO, h); if (this.sangue) this.tracce.metti(I.pozza, b.x, b.z, (0.055 + 0.13 * (b.ferite?.quanto ?? 0.5)) * Math.sqrt(b.S.raggio / 0.16) * (0.85 + 0.35 * Math.random()), Math.random() * 6.283, 0.62 + 0.3 * (b.ferite?.quanto ?? 0.5)) }
       C.x = b.x; C.y = b.y; C.z = b.z; C.aggiorna(dt); return
     }
     if (!aq) { // i gracchi beccano fra i tavoli e si alzano tutti insieme
@@ -401,7 +401,8 @@ export class Animali {
   /** Le gocce attorno; la ferita sul pelo, se non l'ha già fatta ferisce(). */
   apri(b, x, y, z, vx, vz, come) {
     if (!this.sangue || come === 'scontro') return; if (b.appena !== this.t) this.ferite.colpo(b, { x, y, z, vx, vz, come, forza: 0.6, dist: 30 }, this.ferite.sangue)
-    for (let k = 0; k < 7; k++) { const a = Math.random() * 6.283, d = Math.random() * 0.7; this.tracce.metti(I.goccia, b.x + Math.cos(a) * d, b.z + Math.sin(a) * d, 0.02 + 0.05 * Math.random(), a, 0.9) }
+    const q = b.ferite?.quanto ?? 0.5, l = Math.hypot(vx, vz) || 1, ux = vx / l, uz = vz / l, piccolo = b.S.peso < 1 ? 0.6 : 1 // le gocce cadono dove andava il colpo, tirate in quel verso
+    for (let k = Math.round(2 + 7 * q); k--;) { const d = (0.1 + (0.35 + q) * Math.random()) * (0.5 + 0.5 * piccolo), s = (Math.random() + Math.random() - 1) * (0.06 + 0.35 * d); this.tracce.metti(I.schizzo, b.x + ux * d + uz * s, b.z + uz * d - ux * s, (0.016 + 0.05 * Math.random() ** 2) * (0.6 + 0.6 * q) * piccolo * 1.5, Math.atan2(ux, uz) + (Math.random() - 0.5) * 0.5, 0.9) }
   }
   abbatti(b, vx, vz, come) {
     b.vita = 0; vivo.manda('animale', { specie: b.nome, stato: 'morto', x: b.x, z: b.z, rif: b, come }); const l = Math.hypot(vx, vz) || 1, s = Math.min(3.2, l * 0.02 + 0.5) * Math.min(1.6, 14 / (b.S.peso + 8) + 0.35)
