@@ -24,6 +24,8 @@ import * as Riparte from './riparte-auto.js'
 import { StradeVive } from './strade-vive.js'
 import { InseguimentoAuto } from './inseguimento-auto.js'
 import { Lavori } from './strade-missioni.js'
+import { MARCIAPIEDE, cordolo } from './passeggio.js'
+import { Guida } from './presa-volante.js'
 
 const R = Math.PI / 180, limita = (v, a, b) => Math.min(b, Math.max(a, v)), V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), caso = (a, b) => a + Math.random() * (b - a), gira = (a) => Math.atan2(Math.sin(a), Math.cos(a))
 const NOMI = { compatta: 'Utilitaria', 'due-volumi': 'Due volumi', berlina: 'Berlina', familiare: 'Familiare', suv: 'Suv', furgoncino: 'Furgoncino', pickup: 'Pick-up', fuoristrada: 'Fuoristrada' }
@@ -112,7 +114,13 @@ export class GuidaAuto {
     { const p = G.peso, f = era(p, 'passo'); p.passo = (q, dt) => (q.auto ? io.peso(q, dt, f) : f(q, dt)) } { const p = G.danni, f = era(p, 'botta'); p.botta = (q, k, dove) => (q.auto ? io.botta(q, k, dove) : f(q, k, dove)) }
     for (const o of [G.danni, G.scansa]) { const f = era(o, 'passo'); o.passo = (...a) => { const n = G.lista.length; G.lista.push(...io.mie); try { return f(...a) } finally { G.lista.splice(n, io.mie.length) } } } // fumo e gente che si scansa valgono anche per le auto
   }
-  asfalto(x, z) { return !!this.M.paese?.asfalto?.has(Math.floor(x / 4) * 8192 + Math.floor(z / 4)) }
+  asfalto(x, z) { return !!this.M.paese?.asfalto?.has(Math.floor(x / 4) * 8192 + Math.floor(z / 4)) || this.spiazzo(x, z) > 0.3 }
+  /** Quanto si è dentro un piazzale o un parcheggio, 0 fuori … 1 sul pulito: il manto lì è steso un palmo sopra il terreno e sfuma ai bordi (paese.js, `parcheggio`). */
+  spiazzo(x, z) {
+    let k = 0; const L = this.M.paese?.spiazzi; if (L) for (const [a, b, w, d, g] of L) { const dx = x - a, dz = z - b; if (dx * dx + dz * dz > (w * w + d * d) / 4 + 60) continue; const r = g * Math.PI / 180, c = Math.cos(r), s = Math.sin(r), o = Math.min((w + 3) / 2 - Math.abs(dx * c - dz * s), (d + 3) / 2 - Math.abs(dx * s + dz * c)); if (o > 0.3) k = Math.max(k, Math.min(1, (o - 0.3) / 1.2)) } return k
+  }
+  /** Sul marciapiede della valle: la quota delle lastre, o null. */
+  lastre(x, z) { const P = this.M.paese?.gente?.P; if (!P?.strada) return null; const q = P.strada(x, z, this.lastra_ ??= {}), S = MARCIAPIEDE; return q.n === 0 && q.lato === S.lato && q.d >= q.m && q.d < q.m + S.largo && x > S.x0 && x < S.x1 ? q.y + cordolo(x) + 0.012 : null }
   fondo(x, z) { // si chiede centinaia di volte al secondo quasi nello stesso punto: basta ogni mezzo metro
     const k = Math.round(x * 2) * 65536 + Math.round(z * 2); for (const c of this.celle) if (c.k === k) return c.v; const p = this.dove ??= {}, m = this.M; let v = 'battuta'
     if (this.G.peso.dentro(x, z) > 0) v = 'ghiaccio'; else if (this.asfalto(x, z)) { v = this.vive?.fondo.che(x, z) ?? 'asfalto'; if (v === 'asfalto' && this.vive?.fondo.lavoro) return v } else if (ghiaccio(m, x, z, m.piste.vicina(x, z, p).margine) > 0.5) v = 'ghiaccio'
@@ -126,14 +134,18 @@ export class GuidaAuto {
     const o = this.via_ ??= {}; o.d = 99; o.m = t.m; for (const n of [k - 1, k]) { const a = t.P[n], b = t.P[n + 1]; if (!a || !b) continue; const ex = b[0] - a[0], ez = b[2] - a[2], u = limita(((x - a[0]) * ex + (z - a[2]) * ez) / (ex * ex + ez * ez || 1), 0, 1), d = Math.hypot(x - a[0] - ex * u, z - a[2] - ez * u); if (d < o.d) { o.d = d; o.y = a[1] + (b[1] - a[1]) * u } } o.y += 0.05 * Math.max(0, 1 - o.d / o.m); return o
   }
   /** La quota dove si appoggia davvero: `h` è il terreno, sulla strada vale l'asfalto e ai lati si torna piano al terreno. */
-  sopra(x, z, h) { const v = this.via(x, z); if (!v || v.y <= h || v.y - h > 2.5) return h; const [a, b] = v.y - h < 0.9 ? [v.m + 1.5, v.m + 4] : [v.m + 0.4, v.m + 1.2]; return h + (v.y - h) * (1 - liscio(a, b, v.d)) }
+  sopra(x, z, h) {
+    const k = this.spiazzo(x, z), l = this.lastre(x, z), t = h + 0.11 * k; if (l !== null && l - h < 1.2) return Math.max(t, l); return Math.max(t, this.carreggiata(x, z, h)) }
+  /** Sul duro: carreggiata, piazzale o lastre. Qui la neve non cede sotto i piedi. */
+  duro(x, z) { if (this.spiazzo(x, z) > 0.3 || this.lastre(x, z) !== null) return true; const v = this.via(x, z); return !!v && v.d < v.m + 0.15 && v.y > this.M.altezza(x, z) - 0.05 }
+  carreggiata(x, z, h) { const v = this.via(x, z); if (!v || v.y <= h || v.y - h > 2.5) return h; const [a, b] = v.y - h < 0.9 ? [v.m + 1.5, v.m + 4] : [v.m + 0.4, v.m + 1.2]; return h + (v.y - h) * (1 - liscio(a, b, v.d)) }
   suolo(x, z) { return this.sopra(x, z, this.M.altezza(x, z)) }
 
   // ───────── Ogni fotogramma
   passo(dt, S, A) {
     this.S = S; this.A = A; this.ora += dt; const d = S.d, G = this.G; if (G.q && S.R?.extra?.inGiro) S.R.extra.inGiro.passato = 0; /* chi è salito a piedi scende a piedi: gli sci non tornano da soli mentre si guida */ if (!this.P || !d) return; if (!this.vive && this.M.paese?.traffico?.nasciSpazza) this.vive = new StradeVive(this); this.vive?.passo(dt, d, S, A); if (this.vive) { (this.insegue ??= new InseguimentoAuto(this)).passo(dt, d, S, A); (this.lavori ??= new Lavori(this)).passo(dt, d, S, A) }
     if (!this.filtrata) { this.filtrata = true; const P = this.P, era = P.vicine.bind(P); P.vicine = (x, z, r, L = []) => { const n = L.length; era(x, z, r, L); for (let i = L.length - 1; i >= n; i--) if (L[i].aBordo) L.splice(i, 1); return L } } // chi è seduto in macchina non è per strada
-    { const P = this.M.pedone; if (P && this.calca !== P) { this.calca = P; const era = P.rialzo; P.rialzo = (x, z) => { const r = era?.(x, z) ?? 0; if (!this.via(x, z)) return r; const h = this.M.altezza(x, z); return Math.max(r, this.sopra(x, z, h) - h) } } } // anche a piedi si cammina sull'asfalto, non sotto
+    { const P = this.M.pedone; if (P && this.calca !== P) { this.calca = P; const era = P.rialzo; const terra = P.terreno?.bind(P); if (terra) P.terreno = (...a) => { const y = terra(...a); if (!P.duro && this.duro(a[0], a[1])) P.duro = 'pietra'; return y }; P.rialzo = (x, z) => { const r = era?.(x, z) ?? 0, h = this.M.altezza(x, z); return Math.max(r, this.sopra(x, z, h) - h) } } } // anche a piedi si cammina sull'asfalto, non sotto
     if (!G.q && (this.guarda -= dt) < 0) { this.guarda = 0.2; this.cerca(d) } if (this.cand) this.segui(this.cand, dt, d)
     for (const q of [...this.mie]) { const l = Math.hypot(q.f.x - d.x, q.f.z - d.z); q.vera.g.visible = !q.perso && l < REGOLE_GUIDA.vede; if (q === G.q || q.perso) continue; if (q.ripresa && !q.autista) Riparte.parte(this, q, dt); if (!q.autista) this.daSola(q, dt, l); else if (Riparte.guida(this, q, dt, l)) { q.vera.togli(); this.mie.splice(this.mie.indexOf(q), 1); this.togli(q.g) } }
     { const q = G.q; if (q?.auto && q.quote?.k > 0 && G.fase !== 'furto') q.quote.k = Math.max(0, q.quote.k - dt / 0.5) }
@@ -366,15 +378,11 @@ export class GuidaAuto {
     const G = this.G, q = G.q, f = q.f, tu = sc.tu; G.sc = sc; tu.chi = sc.d; sc.saliva = false; sc.trAp.ult = null; const guida = G.fase === 'guida'; q.vera.luci = q.luci; if (guida || G.fase === 'scende') { this.poggia(q); this.porte(q, dt) } if (guida && q.g && q.g.gruppo.pronto && this.viaggia(q.g, q)) for (const p of q.g.gruppo.gente) if (p.vista && p.cose.length) this.P.posaCose?.(p, 0)
     q.vera.g.updateMatrixWorld(true); const W = M2.multiplyMatrices(guida ? q.vera.telaio.matrixWorld : q.vera.g.matrixWorld, GIRA).clone(), giraV = guida ? -f.volante * 1.15 : 0
     const b = guida ? this.alVolante(q, giraV) : this.corpo(q), C = fotogrammaAuto(Object.assign(b, { stretto: guida ? 1 : q.s && q.Ts ? liscio(q.Ts.siede - 0.35, q.Ts.siede, q.s.t) : 0 })); if (q.daDove) { const D = q.daDove; D.foto ??= daPiedi(D.F, tu, W); D.t += dt; const k = 1 - liscio(0, 0.4, D.t); if (k > 0) sfuma(C, D.foto, k); else q.daDove = null }
-    const tien = guida ? 1 : q.V && G.fase === 'furto' ? liscio(q.Ts.chiude + 0.1, q.Ts.tutto, q.s?.t ?? 0) : 0, p = { ...posaIdeale(0), rotta: 0, spigolo: 0, tempo: sc.t, vento: 0, sparisce: [1, 1], scalzo: 1, mani: b.mani.map((m) => (m.k > 0.5 && m.dove ? 'pugno' : 'sciolta')), caduto: C }; if (tu.dita?.pronte && tien > 0.02) p.tiene = (t) => this.stringe(t, q, giraV, tien, C.g)
+    const tien = guida ? 1 : q.V && G.fase === 'furto' ? liscio(q.Ts.chiude + 0.1, q.Ts.tutto, q.s?.t ?? 0) : 0, p = { ...posaIdeale(0), rotta: 0, spigolo: 0, tempo: sc.t, vento: 0, sparisce: [1, 1], scalzo: 1, mani: b.mani.map((m) => (m.k > 0.5 && m.dove ? 'pugno' : 'sciolta')), caduto: C }; if (tu.dita?.pronte && tien > 0.02) { const g = q.guida ??= new Guida(q.M.volante, { fianco: q.M.X - 0.075 }); g.passo(dt, giraV); p.tiene = (t, petto, assS, su) => g.posa(t, petto, assS, su, tien); if (tien > 0.5) p.mani = [0, 1].map((i) => g.dita(i, tu.dita.tipo)) }
     this.M.pedone?.spoglia?.(tu, true); tu.gruppo.rotation.order = 'XYZ'; tu.applica(p); W.decompose(tu.gruppo.position, tu.gruppo.quaternion, P1); tu.gruppo.updateMatrixWorld(true); tu.gruppo.visible = true; sc.posaPrima = tu.posa; if (guida) this.inquadra(sc, dt, q); else this.inquadraScena(sc, dt, q)
   }
   /** Seduto al volante: il corpo sente le curve e le frenate, i piedi stanno sui pedali. */
   alVolante(q, giraV) { const M = q.M, S = M.guido, f = q.f, l = limita(f.lat * 0.9, -7, 7), a = limita(f.acc * 0.9, -7, 8), retro = f.retro && f.v < -0.3, ped = M.volante.z + 0.12, b = { p: [S.o, S.y, S.z], psi: 0, lean: S.lean - a * 0.6, fianco: l, piedi: [{ p: [S.o + 0.11, M.piano, ped], psi: 6, giu: 1, u: 0 }, { p: [S.o - 0.10, M.piano, ped + (f.frena_ ? -0.02 : 0.02)], psi: -4, giu: 1, u: 0 }], mani: [1, -1].map((w) => ({ p: corona(M.volante, w * 74 * R, giraV), k: 1, dove: 'volante' })), guarda: [S.o - f.volante * 2.2, S.y + 0.72, S.z + (retro ? -4 : 5)] }; b.B = busto(b); return b }
-  stringe(tu, q, giraV, k, gomiti) {
-    const W = q.M.volante; for (const i of [0, 1]) { const w = i ? -1 : 1, a = w * 74 * R + giraV, T = TIENE[i], p = corona(W, w * 74 * R, giraV), h = (x, y, z) => V3(-x, y, -z), su = h(Math.cos(a), -Math.sin(a) * Math.cos(W.pende), -Math.sin(a) * Math.sin(W.pende)), fuori = h(Math.sin(a), Math.cos(a) * Math.cos(W.pende), Math.cos(a) * Math.sin(W.pende)), n = h(0, Math.sin(W.pende), -Math.cos(W.pende)); if (su.y < 0) su.negate()
-      const Y = su.normalize(), Z = fuori.multiplyScalar(0.65).addScaledVector(n, 0.76); Z.addScaledVector(Y, -Z.dot(Y)).normalize(); const X = V3().crossVectors(Y, Z); TB.makeBasis(X, Y, Z).setPosition(-p[0], p[1], -p[2]); tu.dita.per(i, 'barra', TB, T); T.k = k; T.polo.set(...gomiti[i]) } return TIENE
-  }
   inquadra(sc, dt, q) {
     const f = q.f, M = this.M, v = Math.hypot(f.vx, f.vz), va = v > 2 ? Math.atan2(f.vx, -f.vz) : f.rotta, d1 = gira(va - f.rotta), vai = Math.abs(d1) < 1.6 ? f.rotta + d1 * 0.55 : f.rotta; if (sc.salta) sc.yaw = f.rotta; sc.yaw += gira(vai - sc.yaw) * (1 - Math.exp(-dt * 3))
     const s = Math.sin(sc.yaw), c = -Math.cos(sc.yaw), k = (sc.verticale ? 1.2 : 1) * (0.8 + q.m.lungo * 0.05), die = (6.1 + 0.035 * v) * k, alt = (1.35 + q.m.alto * 0.62) * k, av = (M.altezza(f.x + s * 14, f.z + c * 14) - M.altezza(f.x, f.z)) / 14; sc.pendio = sc.salta || sc.pendio === undefined ? av : sc.pendio + (av - sc.pendio) * (1 - Math.exp(-dt * 2)); const m = limita(sc.pendio, -0.6, 0.35), px = f.x - s * die, pz = f.z - c * die, y = f.y
@@ -386,4 +394,3 @@ export class GuidaAuto {
     sc.yaw = Math.atan2(a.x - p.x, p.z - a.z); sc.allarga(dt, 0); const giu = sc.molleggia(dt); sc.fissa = !!sc.d.ripresa?.(p, a); sc.inquadra(p, a, dt, 3.6, 0); sc.c.position.y += giu; if (!sc.fissa) sc.libera?.applica(sc.c, a, (x, z) => M.altezza(x, z))
   }
 }
-const TIENE = [0, 1].map(() => ({ k: 0, p: V3(), q: new THREE.Quaternion(), polo: V3(), presa: 'barra' })), TB = new THREE.Matrix4()

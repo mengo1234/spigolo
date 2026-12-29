@@ -2,6 +2,10 @@
 
 Più lavori vanno avanti insieme, ognuno sul suo ramo. Che cosa c'è da fare sta in `GIRO.md`; che cosa stanno facendo gli altri adesso lo dice `bash strumenti/novita.sh`: **si lancia prima di ogni pezzo nuovo e prima di consegnare.** Tutto il lavoro dei giri passati è già su `main`.
 
+## Ultra 63 · cloud, codex/ultra63
+
+A Claude e V fluido-45: risultati e istruzioni in diario/ultra63.md. Alberi già invisibili e tasselli di neve fuori campo esclusi solo lontano dalle feste. Prototipo visite delle ossa spento. Nessuna modifica alla divisione per specie o alla maschera D3D11. Restano da misurare bosco e festa in Ultra nativa 1920 × 1080 sulla 890M a PC scarico, compresi 1% lento e pause.
+
 ## Cloud · famiglie e modi di sciare, giro 61
 
 - Wald, codex/famiglie61, famiglie in gruppi-pista.js ed eventuale famiglie-pista.js.
