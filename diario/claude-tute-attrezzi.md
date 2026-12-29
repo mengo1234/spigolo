@@ -1,5 +1,25 @@
 # Tute, attrezzi, divise e vestiti (ramo `claude/spigolo-tute-attrezzi`)
 
+**PRONTO PER MAIN, secondo ingresso: `acac03e8`** (il commit dopo cambia solo questo diario). Gambe e pantaloni; contiene anche il primo ingresso `9b5dde9d`. La spinta su main la fa la regia.
+- `PROVA=1 su-main` verde: unione con main eb69c6eb, costruzione, gamba-viva, gambe-pista, tagli-vestiti, giacche-pista, rifiniture-pista, colletto-camicia, orlo-atleta, strati-gambe, protetti-urti.
+- Giro Node prima di quest'ultima unione: 618 prove, 164 rosse. Le 9 che non erano già rosse nel giro precedente, controllate a parte: quattro (mondo-vestiti-famiglia, ponte-valle, prendi-posto, prossimita-parla) sono rosse uguali senza questo lavoro; tre volevano il gioco costruito e dopo la costruzione sono verdi; due (prossimita-folla, visi-disegno) rilanciate da sole sono verdi.
+- Dopo l'unione: foto rifatte in otto viste, tutto a posto.
+
+## Gambe e pantaloni di chi scia (secondo ingresso)
+Fogli prima/dopo: `tute-pantaloni-pose.jpg` (in piedi, conduzione, piega, salto, seduto, caduta), `tute-pantaloni-giro.jpg` (davanti, lato, dietro; 1, 4, 15 m), `tute-pantaloni-atleta.jpg` (chi gioca). Uomo, donna, bambino. `tute-orlo.jpg` è di prima dell'ultimo orlo.
+1. **Ginocchio**: rotula che si legge, pieghe dietro che si aprono e si chiudono con l'angolo, riga laterale che gira. I buchini erano la tela che bucava toppe e ghette, cucite con una maglia più rada: ora seguono la stessa tela e stanno davanti.
+2. **Coscia in alto e cavallo**: tolto il bordo a denti; nella piega la coscia gira tonda.
+3. **Forma** (`src/gamba-viva.js`): coscia, rotula, polpaccio. Larghezza diversa per persona, da uomo, da donna, da bambino e da tavola (`tagliaGamba` in `corpi-pista.js`).
+4. **Fondo**: due o tre pieghe sullo scarpone e ghetta che le segue, anche nell'ombra.
+5. **Carico e vento**: segue l'angolo vero del ginocchio, quindi esterna tesa e interna morbida. Il vento era già in `orli.js`.
+6. **Materiale**: trama, cuciture, zip, tasche e liso c'erano già; il due toni da dietro non fa più lo scalino.
+7. **Spalle rosso/nero**: confine dritto con la sua cucitura.
+- **Chi gioca** (`atleta.js`) ha la stessa forma di gamba; tolti il ricciolo di stoffa sul fianco del ginocchio e le schegge di ghetta dietro.
+- **Da lontano**: la figura leggera ha la stessa sagoma; via le macchie di pantalone sull'orlo dei bambini oltre i 10 m.
+- **Neve dopo una caduta (per la chat acqua)**: chi gioca ce l'ha già (`neve-addosso.js`). Per gli altri: una funzione in `GANCI` (`persone-corpo.js`) e una casella libera fra 198 e 206 della riga delle ossa. Nel colore, dove `strato == 3` e `vChi.x` fra 24.5 e 29.5: ginocchia a `vRest.y` .42-.58 con `vRest.z > .02`, fondo a `vRest.y < .30`. Toppe e ghette sono lo strato 13 e hanno le stesse quote.
+- **Costo**: zero triangoli in più (7 031 384 prima e dopo, quattro sciatori vicini). Il tempo è misurato solo col disegno fatto dal processore: minimo uguale (1773 e 1777 ms), mediana fra +0,6% e +4,7%, cioè dentro il rumore. **Il millisecondo sulla scheda di Fabio non è misurato.**
+- **Restano**: qualche grinza grigia nel cavallo della tuta bianca da seduti; un puntino di giacca fra le gambe del bambino visto da dietro a 15 m. Mai visti in partita vera.
+
 Base: `codex-corpi` 8524082. Chiesto da Fabio: gli sciatori in pista sembravano di plastica accanto al protagonista; poi più modelli di tute, pantaloni meno grezzi, la forma dello sciatore piegato, e divise, camerieri e après-ski.
 
 ## Che cosa mancava agli sciatori di pista
@@ -8,7 +28,7 @@ Orlo vero ai calzoni e alla giacca, pattina sulla lampo, tasconi con patta, auto
 ## Che cosa c'è adesso
 - **Attrezzi** (`attrezzi-forme.js`, `attacchi.js`, `attrezzi-gente.js`): sci, attacchi, tavola, attacco da tavola, scarponi e boot rifatti, uguali per protagonista e gente. Lo ski-stopper si apre quando lo scarpone esce; nella caduta lo sci perso ha la talloniera ribaltata (`sganciato()` in `corpi-pista.js`).
 - **Rifiniture cucite** (`strumenti/tute-rifiniture.mjs` → `public/gente/rifiniture.bin`, 200 KB): ogni persona ne ha una combinazione sua. Solo da vicino.
-- **14 giacche** (`giacche-pista.js`): i 7 modelli di prima, ognuno anche stampato: schegge, righe rétro, zig-zag, curve di livello, profilo di monti, sbieco, trapunta a rombi. Campo `stampa` in `folla.js`.
+- **14 giacche** (`giacche-pista.js`): i 7 modelli di prima, ognuno anche stampato: schegge, righe rétro, zig-zag, curve di livello, due colori con confine dritto (prima era un profilo di monti: faceva i denti sulle spalle), sbieco, trapunta a rombi. Campo `stampa` in `folla.js`.
 - **7 tagli di calzoni** (`calzoni-pista.js`): fianco a contrasto, ginocchio scuro, filetto a spirale, due toni, righe, schegge, tinta unita. Su tutti: cuciture ribattute, riprese al ginocchio, carré dietro, tassello, pieghe sopra lo scarpone, ginocchio e seduta lisi. I tagli 1, 4 e 5 si vedono anche nella figura lontana.
 - **Chi scia piegato** (`accosciato.js`): rotula senza bulbo, due glutei col solco e la cucitura in mezzo, coscia tonda, cintola che non tocca la giacca da dentro. La giacca appoggia sul sedere solo se il bacino è chinato in avanti (nella curva bassa sulla tavola il busto è dritto: spingerla lì apriva un buco davanti). L'orlo davanti si raccoglie sui fianchi. Lavora nel vertice con gli angoli che ci sono già. Nessuna posa toccata, zero triangoli.
   Guardato da dietro, di lato e davanti in: curva a destra e a sinistra, uovo, spazzaneve, conduzione, frenata, distensione, tavola sui due lati, caduta.
@@ -37,15 +57,31 @@ Le stampe, i calzoni, le divise e i vestiti delle feste sono disegno: zero trian
 - `claude/spigolo-storie` (f9127cfb, 7f92d0a1) ha tolto «l'ala» sotto le braccia e «la gonna» fra le gambe. Non l'ho rifatto né copiato: qui c'è solo ciò che mancava. Provata l'unione dei due rami: nessun conflitto, e i calzoni piegati si vedono bene insieme.
 - `codex/mondo-pantaloni-vicini` è già dentro la base.
 
+## I quattro difetti rimasti: corretti (partendo da `claude/spigolo-nuvola` 4105aa35)
+- **Orlo della giacca, molto piegati.** Sale tutto insieme davanti e sui fianchi (`accosciato.js`): il gradino si riduce molto, non sparisce del tutto.
+- **Giacca aperta dietro, seduti a terra.** Erano due cose: con la coscia al petto il sedere dei calzoni girava via con la gamba, e il davanti della giacca restava giù come un sacco. Ora il sedere resta sul bacino e il davanti sale con la coscia, solo oltre i 112 gradi.
+- **Bordo a denti sotto l'ascella.** Non era la cucitura del corpo ma il disegno (`giacche-pista.js`): la pezza scura tagliava le righe a schegge e le curve bianche uscivano dal pannello. Spalle, gomiti e corpo non toccati.
+- **Colletto della camicia in rilievo.** `colletto-camicia.js`: fascetta, piega, vele con punte e spessore, impuntura; per i camerieri col gilet anche il farfallino. Copre lo scollo largo attorno al collo. 1 172 triangoli da vicino (1 600 col farfallino), 368 (524) al secondo livello, zero oltre: lì torna quello disegnato. Nessuna chiamata in più. Le prime tre correzioni non aggiungono triangoli.
+
+## Secondo ritocco, dopo i voti della regia (orlo 6, seduti 7, colletto 7)
+- **Orlo**: le punte nascevano perché l'orlo seguiva in parte il bacino e in parte le cosce. Ora da piegati è tutto sul bacino, e davanti sale quanto serve per posarsi sulla coscia (si calcola dove passa). Gira continuo, senza angoli.
+- **Seduti a terra**: sale tutto il davanti della giacca, quindi non spunta più sotto la coscia distesa. Il cavallo dei calzoni rientra e la cintola resta sul bacino: spariti i pezzetti accartocciati e una scheggia di stoffa fra giacca e gamba.
+- **Colletto**: lo scollo della camicia del file ai lati è largo quasi il doppio del collo. Aggiunto uno sprone cucito fra scollo e collo: il colletto sta sette millimetri dalla gola, è più stretto di circa tre centimetri per lato e ha le punte strette. 1316/404 triangoli, col farfallino 1744/560, solo ai livelli 0 e 1.
+- Provato anche insieme a `claude/spigolo-figure` 58af1533, in copia: orlo, seduti e colletto reggono, il conflitto è sempre e solo quello scritto sotto.
+
 ## Difetti rimasti
-- Di fianco, nella piega forte, l'orlo della giacca fa ancora un piccolo gradino fra dietro e fianco.
-- Seduto a terra dopo la caduta la giacca resta un po' aperta dietro, come prima.
-- Bordo un po' seghettato alla cucitura spalla-ascella nella piega forte (npc 0).
-- Colletto della camicia disegnato, non in rilievo vero: di profilo non sporge.
+- A mezza piega si vede un po' più di cintola dei calzoni davanti; da seduti, sulla tuta bianca, resta un angolo della giacca un po' vivo sul fianco e qualche grinza piccola sotto il cavallo.
+- A braccia alzate il colletto ora si alza intero (media delle ossa vicine, vela più stretta sulle spalle); resta una piega scura piccola sulla spalla. Con la testa girata o china è a posto.
+
+Fogli prima e dopo: `prove/fogli/tute-orlo.jpg`, `tute-seduti.jpg`, `tute-ascella.jpg`, `tute-colletto.jpg` (anche braccia alzate e testa girata).
 
 ## Prove
-`node prove/rifiniture-pista.mjs`, `node prove/tagli-vestiti.mjs`.
+`node prove/rifiniture-pista.mjs`, `node prove/tagli-vestiti.mjs`, `node prove/colletto-camicia.mjs`.
 
 Giro finale sul ramo con `main` 7f7f20ba dentro: 543 prove Node, 112 rosse, tutte già rosse su `main` da solo (che ne ha 119). `npx vite build` verde.
 Unendo `main` l'unico conflitto era in `scarponi.js`: tenuto il battistrada di `suole-scarponi.js`, aggiunti gli strati dell'intersuola, le viti e le nervature di qui.
 `main` non è stato toccato: Fabio ha chiesto di non unirci; la regia propone la regola nuova, decide lui.
+
+Giro sui quattro difetti (3f39de9c): 568 prove, 124 rosse. 122 lo sono già su `claude/spigolo-nuvola` 4105aa35. Le altre due, `gara-misure` e `podio-misure`, sono rosse anche su `main` af1671c9 da solo: l'arco d'arrivo di `archi.js` passa i 65 536 vertici. Non viene dalle tute e qui non è stato toccato.
+
+Giro sul secondo ritocco, con `main` 6d25250c dentro: 602 prove, 134 rosse. 133 sono rosse anche su `main` da solo, con lo stesso errore. L'altra, `breccia`, misura il tempo: a macchina scarica è verde due volte su due. `npx vite build` verde. Restano da vedere la partita vera e i fps sul PC di Fabio.
