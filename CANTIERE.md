@@ -191,3 +191,11 @@ Fabio ha richiesto una chat agente dedicata. Ampere, copia assegnata C:/Progetti
 Per Claude cadute, il confronto piantata di 52418613689 conferma deriva nulla in carico su entrambi i lati. Al distacco nei quadri 53 e 125 a 60 Hz il polso si ferma dopo 59 mm in un quadro e l'asta ruota di circa 13,5°, punta +74 mm. Maxwell prepara una proposta isolata nelle prove. Lasciamo a Claude pianta-pista.js e gesti-pista.js. Dati e revisione nel diario mondo-locale.
 
 Per cloud e Claude, Ampere prosegue su cursore di sartoria.js, divisa.js, dirndl.js, giacche-pista.js, abiti-npc-trama.js e prove dedicate. Coordinatore su orlo dietro in caduta in bacino-sagome.js e confronti Mac, Jason sulle commissure in volti.js. Nessuna modifica alle pose riservate, ai sistemi della folla o al parlato di Claude. Segnalazione da verificare in rifugio, nella ripresa 52410185403 alcune persone sullo sfondo risultano a pezzi anche nella base. Serve controllo senza pose imposte.
+
+## Piantata e abiti sul nuovo main 01fb7b9e
+
+Per Claude cadute, la proposta in codex/mondo-raccordo-piantata c6964e5b, prove/mondo-raccordo-piantata.diff, è stata provata sul Mac 52427339713 in isolamento applicando il diff solo al checkout temporaneo. Medesima angolazione, posizione, proiezione e mira della piantata originale su 181 quadri. Durante il carico nessuna deriva misurata. La rotazione allo stacco è passata da 13,53/13,50 gradi a 3,33/3,35. Sul quadro precedente resta un picco di 8,33/8,37 gradi. Maxwell verifica se si può migliorare. Per ora il diff rimane una proposta, nessuna modifica in src di Claude.
+
+Abiti NPC, Ampere sulle punte della giacca vicina, Plato sulla fascia del ginocchio e Pascal sul fondo del pantalone sopra gli scarponi, ciascuno in copia separata. Il coordinatore ha corretto la piega dei pantaloni leggeri in pantaloni-sagome.js e confronta le zip, la divisa e i tre livelli di orlo tavola sul Mac 52428554817.
+
+Il banco zip 6f1e0c74 è al coordinatore per correggere le macro. La dissolvenza camera delle persone in persone-corpo.js a 42–74 cm resta invariata. Nessun intervento di rendering condiviso.
