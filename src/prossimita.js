@@ -8,7 +8,7 @@ import { ASPETTO, FATTI, Memoria, certezza, chiE } from './memoria-incontri.js'
 import { vivo } from './vivo.js'
 import { avvisa, compagni, conMe, insieme } from './compagnia.js'
 import * as Pericolo from './pericolo.js'
-import * as Scansa from './scansa.js'
+import * as Scansa from './si-scansa.js'
 import * as Salvi from './bambini-salvi.js'
 import * as Chiac from './chiacchiera.js'
 import * as Voci from './dicerie-segni.js'
@@ -171,8 +171,8 @@ function decide(P, p, S, dt) {
   const noto = Math.max(W.fastidio(chiE(p), P.t), riconosce(P, p, S, dt, t)), comodo = S.comodo = MISURE.comodo * (0.86 + 0.32 * t.prudenza) * (q.parte === 'fronte' ? 1 : q.parte === 'fianco' ? 0.82 : 0.92) * (coda ? 0.45 : k === 'scala' ? 0.6 : 1) * (Chiac.parlaCon(S) ? 0.6 : 1) * (1 + 0.35 * Math.max(noto, S.tensione * 0.6)), dentro = lim((comodo - q.dist) / comodo, 0, 1)
   const punta = q.stringe > 0.35 && q.fra < 1.5 && q.passa < 0.55, fermo = q.stringe < 0.35 && Math.hypot(q.dx, q.dz) < comodo
   // la strada sbarrata: sei lì davanti, sulla linea, e non te ne stai andando
-  const s = Math.sin(S.dir), h = Math.cos(S.dir), av = q.dx * s + q.dz * h, fi = q.dx * h - q.dz * s, tu = motoTuo(P, p.gruppo), tua = tu.vx * h - tu.vz * s, tue = tu.vx * s + tu.vz * h
-  const davanti = va && av > 0.05 && Math.abs(fi) < 0.62 && Math.abs(fi + tua * 0.6) < 0.85 && tue < 0.5, sci = conSci(p), sbarra = davanti && av < (sci ? 1.75 : 1.2) // con gli sci in spalla ci si ferma prima
+  const s = Math.sin(S.dir), h = Math.cos(S.dir), av = q.dx * s + q.dz * h, fi = q.dx * h - q.dz * s, tu = motoTuo(P, p.gruppo), tua = tu.vx * h - tu.vz * s, tue = tu.vx * s + tu.vz * h, mia = (c.vx || 0) * h - (c.vz || 0) * s, esci = tua * mia > 0 ? Math.sign(tua) * Math.max(0, Math.abs(tua) - Math.abs(mia)) : tua // ti sposti dalla sua stessa parte: non ti stai togliendo
+  const davanti = va && av > 0.05 && Math.abs(fi) < 0.62 && Math.abs(fi + esci * 0.6) < 0.85 && tue < 0.5, sci = conSci(p), sbarra = davanti && av < (sci ? 1.75 : 1.2) // con gli sci in spalla ci si ferma prima
   // la tensione sale finché insisti, e cala piano quando smetti
   if (sa && (dentro > 0.08 || sbarra)) { S.addosso += dt; S.quieto = 0; S.tensione = Math.min(1, S.tensione + dt * (0.035 + 0.13 * dentro + (sbarra ? 0.06 + 0.05 * t.fretta : 0)) * (1.5 - t.pazienza) * (coda ? 0.35 : 1)) } else { S.quieto += dt; if (S.quieto > 0.6) S.addosso = Math.max(0, S.addosso - dt * 1.5); S.tensione *= Math.exp(-dt / (q.dist < 5 ? MISURE.calma * 1.6 : MISURE.calma)); if (S.tensione < 0.004) S.tensione = 0 }
   S.via = q.dist > Math.max(2.6, comodo + 1.3) ? S.via + dt : 0
@@ -242,7 +242,7 @@ function sguardi(P, p, S, t, noto, comodo) {
 }
 /** Chi cammina: ti vede e scarta per tempo; se le sbarri la strada si ferma, ti guarda, chiede il passo con la mano, poi gira dalla parte libera. Se è chiuso aspetta. */
 function cammina(P, p, S, dt, t, { sbarra, davanti, av, fi, comodo, dentro, noto, sci }) {
-  const q = S.P, c = p.corpo, M = S.modo, lato = () => { const s = sci && fi > -0.4 ? -1 : fi > 0 ? -1 : 1, a = S.dir, ok = (k) => libero(P, p, a + k * 1.2, 0.8); if (S.lato && S.tieni > 0 && ok(S.lato)) return S.lato; const v = ok(s) ? s : ok(-s) ? -s : 0; S.tieni = 1.3; return (S.lato = v) }
+  const q = S.P, c = p.corpo, M = S.modo, lato = () => { const s = sci && fi > -0.4 ? -1 : fi > 0 ? -1 : 1, a = S.dir, accanto = (k) => av < 0.1 || !/^(muro|macchina)$/.test(occupato(P, p, c.x + q.dx + Math.cos(a) * k * 0.62, c.z + q.dz - Math.sin(a) * k * 0.62) ?? ''), ok = (k) => libero(P, p, a + k * 1.2, 0.8) && accanto(k); /* di fianco a te deve starci: in un corridoio stretto, spostandosi, dall'altra parte sembrava libero */ if (S.lato && S.tieni > 0 && ok(S.lato)) return S.lato; const v = ok(s) ? s : ok(-s) ? -s : 0; S.tieni = 1.3; return (S.lato = v) }
   S.casa = null; S.meta = null
   if (sbarra) {
     S.occhiata = Math.max(S.occhiata, 0.6)

@@ -1,6 +1,6 @@
 // Chi è grande si toglie se arrivi veloce e arretra da un'arma in mano. Corpi e copione veri, niente grafica: node prove/scansa.mjs
 import { caso, piazza, lontano, statoDi } from './prossimita-banco.mjs'
-import { SCANSA } from '../src/scansa.js'
+import { SCANSA } from '../src/si-scansa.js'
 import { segnala } from '../src/bambini-salvi.js'
 let male = 0; const ok = (si, che, d = '') => { if (!si) male++; console.log(`${si ? '✓' : '✗'} ${che}: ${d}`) }, m = (x) => x.toFixed(2)
 const STA = { k: 'sta', ruolo: 'attesa' }, VAI = { k: 'vai', ruolo: 'sci', z: -4, strada: [[0, -4], [0, 14]] }
