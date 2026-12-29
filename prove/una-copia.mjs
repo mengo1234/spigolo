@@ -3,10 +3,11 @@ import { BufferAttribute, BufferGeometry, DynamicDrawUsage } from 'three'
 import { COPIA, unaCopia } from '../src/una-copia.js'
 let no = 0; const ok = (n, v) => { console.log(v ? 'ok' : 'NO', n); if (!v) no++ }
 if (!globalThis.gc) { console.log('NO serve --expose-gc'); process.exit(1) }
+let persa = false // a scheda persa WebGL non dà errori: i posti sono nulli e le letture non scrivono niente
 const L = {}, gl = { ARRAY_BUFFER: 1, ELEMENT_ARRAY_BUFFER: 2, COPY_READ_BUFFER: 3, COPY_WRITE_BUFFER: 4, ARRAY_BUFFER_BINDING: 1, ELEMENT_ARRAY_BUFFER_BINDING: 2, COPY_READ_BUFFER_BINDING: 3, COPY_WRITE_BUFFER_BINDING: 4, STATIC_DRAW: 35044, vivi: 0,
-  createBuffer() { this.vivi++; return { b: null } }, bindBuffer(d, b) { L[d] = b }, getParameter: (d) => L[d] ?? null, isBuffer: (b) => !!b && !b.via, isContextLost: () => false,
-  bufferData(d, v) { L[d].b = typeof v === 'number' ? new Uint8Array(v) : new Uint8Array(v.buffer, v.byteOffset, v.byteLength).slice() }, getBufferSubData(d, o, v) { if (L[d].via) throw Error('letto un posto buttato'); new Uint8Array(v.buffer).set(L[d].b.subarray(o, o + v.byteLength)) },
-  copyBufferSubData(a, b, x, y, n) { if (L[a].via) throw Error('copiato da un posto buttato'); L[b].b.set(L[a].b.subarray(x, x + n), y) }, deleteBuffer(b) { b.via = true; b.b = null; this.vivi-- } }
+  createBuffer() { if (persa) return null; this.vivi++; return { b: null } }, bindBuffer(d, b) { if (!persa) L[d] = b }, getParameter: (d) => (persa ? null : L[d] ?? null), isBuffer: (b) => !!b && !b.via, isContextLost: () => persa,
+  bufferData(d, v) { if (persa) return; L[d].b = typeof v === 'number' ? new Uint8Array(v) : new Uint8Array(v.buffer, v.byteOffset, v.byteLength).slice() }, getBufferSubData(d, o, v) { if (persa) return; if (L[d].via) throw Error('letto un posto buttato'); new Uint8Array(v.buffer).set(L[d].b.subarray(o, o + v.byteLength)) },
+  copyBufferSubData(a, b, x, y, n) { if (persa) return; if (L[a].via) throw Error('copiato da un posto buttato'); L[b].b.set(L[a].b.subarray(x, x + n), y) }, deleteBuffer(b) { b.via = true; b.b = null; this.vivi-- } }
 COPIA.aspetta = 0; let fai = () => {}; const R = { getContext: () => gl, domElement: {}, render: () => fai() }, U = unaCopia(R, 1e6), disegna = (f) => { fai = f; R.render() }
 const manda = (a, dove = 1) => { const b = gl.createBuffer(); gl.bindBuffer(dove, b); gl.bufferData(dove, a.array, a.usage); a.onUploadCallback(); return b }
 const nuovo = (n = 9000, T = Float32Array, passo = 3) => new BufferAttribute(T.from({ length: n }, (_, i) => T === Float32Array ? Math.sin(i) : i % 60000), passo), tolto = (a) => !!Object.getOwnPropertyDescriptor(a, 'array').get, pulisci = async () => { for (let i = 0; i < 4; i++) { await new Promise((f) => setTimeout(f, 5)); gc() } }
@@ -27,4 +28,9 @@ const nuovo = (n = 9000, T = Float32Array, passo = 3) => new BufferAttribute(T.f
 { const g = new BufferGeometry().setAttribute('position', nuovo()).setAttribute('normal', nuovo()), c = Array.from(g.attributes.normal.array); manda(g.attributes.normal); U.passo(); await pulisci(); const h = g.clone(); ok('una forma copiata è intera', c.every((v, i) => v === h.attributes.normal.array[i])) }
 { const a = nuovo(); a.setUsage(DynamicDrawUsage); manda(a); const p = nuovo(30); manda(p); const m = nuovo(); manda(m); m.needsUpdate = true; const altro = nuovo(); altro.onUploadCallback(); U.passo(); ok('mobili, piccole, cambiate dopo e di un altro disegnatore: non si toccano', ![a, p, m, altro].some(tolto)) }
 { const a = nuovo(); manda(a); U.passo(); a.array = new Float32Array(9000).fill(3); ok('chi ne mette una nuova la trova', a.array[8] === 3) }
+// la scheda si stacca: niente errori e nessuna copia buttata, qualunque cosa fosse in corso
+{ const prova = (n, f) => { let e = null; try { f() } catch (x) { e = x } ok(`scheda persa, ${n}${e ? ': ' + e.message : ''}`, !e) }
+  const inFila = nuovo(), t = nuovo(), orfana = nuovo(); manda(inFila); COPIA.aspetta = 1e9; U.passo(); COPIA.aspetta = 0; const bt = manda(t), bo = manda(orfana); inFila.version++; U.passo(); await pulisci(); gl.deleteBuffer(bo); const mezzo = nuovo(); manda(mezzo)
+  persa = true; const dopo = nuovo(); prova('si crede di mandare vertici nuovi', () => { manda(dopo); U.passo(); U.passo() }); ok('chi era in fila tiene la sua copia', !tolto(mezzo) && !tolto(dopo))
+  prova('torna una forma buttata', () => disegna(() => { gl.createBuffer(); gl.bufferData(1, orfana.array, orfana.usage); orfana.onUploadCallback() })); prova('si butta una forma', () => gl.deleteBuffer(bt)); prova('si chiedono i vertici', () => t.array[0]); prova('e si va avanti', () => { for (let i = 0; i < 5; i++) U.passo() }) }
 U.ferma(); console.log(no ? `${no} NO` : 'TUTTO BENE'); process.exit(no ? 1 : 0)
