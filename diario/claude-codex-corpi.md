@@ -71,6 +71,19 @@ Rosse anche senza le mie modifiche: cappucci-giacca, panca-calzoni (i calzoni en
 - `mondo-bacino-curva` è verde. `mondo-bacino-43` resta rossa apposta per un solo punto: nella posa di oggi, a metà del passaggio (fotogramma 90), il solco fra le cosce è profondo 9,14 mm e il limite è 10. Era 9,14 anche coi pantaloni di prima, quindi dipende dalla posa.
 - Che cosa si vede: ho disegnato i due casi da dietro, senza luci vere. Nel solco non si nota differenza. Nella posa di oggi c'è una scheggia di stoffa grande pochi millimetri sul fianco sinistro, sotto il bordo del bacino: da guardare quando si riaprono i pantaloni, che sono della chat delle tute.
 
+## Coda della giacca da seduti
+
+- Chi ha più fianchi e sedere siede fino a 23 mm più su, per non affondare nella panca. La coda della giacca però era rimasta della stessa lunghezza, e fra orlo e panca restavano 22-31 mm.
+- Ora la coda si allunga di quanto si alza il bacino: la stessa misura, `rialzo` in `src/figure-forme.js`, la usano la seduta e il taglio. Per bambine e bambini è zero. Fra orlo e panca restano 6-12 mm.
+- `mondo-vestiti-famiglia` è verde, col limite di prima (13 mm).
+
+## Prove rosse sulla candidata (tute e gente viva insieme)
+
+- `mondo-ginocchia`: nessun difetto. I pantaloni nuovi sono più stretti al ginocchio (2.871 cm² di stoffa invece di 3.111), ma i triangoli sono gli stessi 18.859 e non c'è nessun bordo aperto. Nella finestra della prova ne cadono 22 in meno dietro e 78 in più davanti: aggiornati solo i conteggi. I limiti su rovesci e compressi sono quelli di prima e passano.
+- `gente-insieme`, «un circo»: è cadute più scontri al minuto, non gesti uguali. Sugli stessi sei semi da venti minuti la media è 1,44 sulla candidata e 1,39 su main. Sei minuti erano pochi e il risultato dipendeva dal caso: ora la prova dura venti minuti, col limite di 2 di prima.
+- `gente-scatti`: difetto della prova, non del gioco. Su main non esiste. Il banco della pista sostituisce la folla mentre carica `gente-pista.js`, ma il banco del paese l'aveva già caricato vero: ora la pista gira in un processo suo.
+- `prendi-posto`: pretendeva la quota di prima. Ora la calcola per ogni corpo, con la stessa tolleranza di 1 mm, e confronta 25 persone con loro stesse sedute alla quota vecchia. Bicchiere e piedi uguali; la mano appoggiata si sposta di meno di 4 mm.
+- Restano rosse anche su main `panca-calzoni` e `mondo-ginocchia --piega`: non toccate.
 ## Tuffo: vivo in volo, camera di lato, testa nella neve fonda
 
 - In volo il corpo corregge di continuo: braccia, spalle, gambe, testa e inclinazione, più spesso quando va forte, e mai uguale a un altro tuffo. Giacca e lacci sbattono di più con la velocità, gli sci vibrano appena, e sterzando di testa ci si inclina.
