@@ -185,6 +185,8 @@ export const equilibratore = forma('equilibratore', () => foglia([[-1.85, 0.24],
 export const timone = forma('timone', () => foglia([[-0.70, 0.46], [0.10, 0.42], [0.92, 0.28]].map(([y, corda]) => ({ x: 0, y, z: 0.05, corda, grosso: 0.5, ritta: true })), 1, ARANCIO))
 /** Vetri: un materiale suo, che prende il cielo e lascia vedere dentro. */
 export const vetri = forma('vetri', () => { di('vetro'); return cuci([ricuci(guscio().v, '#ffffff', 0.002)]) })
+/** L'alone tondo di una lampada: pieno in mezzo, niente ai bordi. */
+export function alone() { const c = document.createElement('canvas'), N = 64; c.width = c.height = N; const x = c.getContext('2d'), s = x.createRadialGradient(N / 2, N / 2, 0, N / 2, N / 2, N / 2); s.addColorStop(0, 'rgba(255,255,255,1)'); s.addColorStop(0.12, 'rgba(255,255,255,.85)'); s.addColorStop(0.35, 'rgba(255,255,255,.22)'); s.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = s; x.fillRect(0, 0, N, N); return new THREE.CanvasTexture(c) }
 /** L'elica: le pale vere quando gira piano, il disco con le scie quando corre. */
 export function elica() {
   const c = document.createElement('canvas'), N = 128, r = N / 2; c.width = c.height = N; const x = c.getContext('2d')

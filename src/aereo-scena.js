@@ -16,7 +16,7 @@ export class ScenaAereo {
   crea() {
     const n = this.nave = new THREE.Group(); n.name = 'aereo-montagna'; n.rotation.order = 'YXZ'; n.userData.inAria = true; const corpo = this.fusto = this.maglia(F.aereo(1)); corpo.castShadow = false; const vetro = new THREE.Mesh(F.vetri(), new THREE.MeshStandardMaterial({ color: '#31505c', roughness: 0.06, metalness: 0.35, transparent: true, opacity: 0.55, side: THREE.DoubleSide, depthWrite: false })); senzaPiede(vetro); this.elica = F.elica(); this.pale = this.maglia(F.pale(), false); this.elica.add(this.pale); this.ali = [-1, 1].map((l) => { const m = this.maglia(F.alettone(), false); m.position.set(l * 4.35, 1.315, -0.40); m.rotation.z = l * 0.035; return m })
     this.coda = this.maglia(F.equilibratore(), false); this.coda.position.set(0, 0.515, -5.16); this.timone = this.maglia(F.timone(), false); this.timone.position.set(0, 1.12, -5.20); this.mosso = [0, 0, 0]; n.add(corpo, ...this.ali, this.coda, this.timone, vetro, this.elica)
-    this.luci = [['#ff3020', -6.2], ['#30ff70', 6.2]].map(([c, x]) => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ color: c, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); s.position.set(-x, 1.42, 0.55); s.scale.setScalar(0.28); n.add(s); return s })
+    const tondo = F.alone(); this.luci = [['#ff3020', -6.2], ['#30ff70', 6.2]].map(([c, x]) => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tondo, color: c, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); s.position.set(-x, 1.42, 0.55); s.scale.setScalar(0.6); n.add(s); return s })
     this.ombra = new F.Steso(16, 8, F.sagoma, { opaco: 0.4 }); this.scena.add(n, this.ombra.m)
   }
   volo(E, camera) {

@@ -1,6 +1,6 @@
 # Claude · aereo, pacco e regia degli eventi
 
-Ramo `claude/spigolo-aereo`. Incarico F, 28/12. Visto in partita una volta, giro Mac 52399109359 sul commit `90541012`: esiti A e B riusciti, nessun errore. Il giro 52408497593 sul commit `f518b41e` si è fermato per due errori della prova (imponeva una radura fuori vista, che il gioco ora rifiuta) e del lavoro nuovo ha dato solo due foto, senza aereo: ora la prova va a tratti indipendenti. **I modelli e gli eventi nuovi di questa pagina non sono ancora stati visti in partita.**
+Ramo `claude/spigolo-aereo`. Incarico F, 28/12. Visto in partita una volta, giro Mac 52399109359 sul commit `90541012`: esiti A e B riusciti, nessun errore. Il giro 52408497593 sul commit `f518b41e` si è fermato per due errori della prova (imponeva una radura fuori vista, che il gioco ora rifiuta) e del lavoro nuovo ha dato solo due foto, senza aereo: ora la prova va a tratti indipendenti. Il giro 52416394422 su `ba721d50` è passato tutto, 41 foto: atterraggio, mongolfiera, neve in polvere e persone alla cassa visti in partita. **L'aereo rifatto dopo quel giro non è ancora stato visto in partita.**
 
 ## Che cosa c'era già
 | Che cosa | Quando | Che cosa si ripete |
@@ -54,6 +54,18 @@ File nuovi: `aereo-materia`, `aereo-officina`, `aereo.worker`, `montagna-cose`, 
 
 Il **cielo nero** era solo della prova: la volta segue la camera del gioco e la prova la spostava senza portarsela dietro. In partita non succede. I **blocchi azzurri** di B3 sono i cubi di ghiaccio da raccogliere (`src/cubi.js`), non di questo lavoro.
 
+## Voti severi al giro 52416394422 (aereo ancora vecchio)
+| Foto | Difetto | Voto | Dopo |
+|---|---|---|---|
+| E2, E3, E6 atterra, gira, decolla | nuvola di neve buona; aereo da giocattolo, elica solo disco | 6 | aereo rifatto |
+| E4 in sosta | la luce dell'ala è un quadrato rosa | 4 | alone tondo |
+| A5, A5b cassa e telo | polvere e affloscio credibili; il telo steso resta un po' rigido | 7 | cima arrotondata |
+| A6, A7 cassa aperta | assi, cinghie, stemma e doni si leggono; le mani restano sui bastoncini | 6 | chiesto a gesti |
+| B6, B7, B8 persone | ci sono, una apre col gesto giusto | 7 | — |
+| C1, C2 dagli occhi | aereo visibile ma minuscolo, telo fuori vista | 4 | aperto |
+| E8–E12 mongolfiera | pilota, cesto e fune buoni; chi tiene la fune non la stringe in mano | 7 | aperto |
+| E13–E15 si sgonfia | ancora gonfia: scattate troppo presto | — | prova corretta |
+
 ## Misure (Node, rilievo vero, dadi fissi)
 - **Lanci**: 468 partiti con dodici venti (da 0 a 6 m/s liberi, metà con raffiche), 440 posati, 28 rinunce per vento, **0 in zone vietate**. Scarto dalla radura: massimo 1,7 m; colpo massimo 8,4 m/s; dal via al contatto 59 s (mediana); l'aereo sta almeno 72 m sopra la neve sul tratto del lancio.
 - **Radure**: 117 su tutta la carta, cercate un millesimo per fotogramma. Lo stesso lancio a 20, 60 e 144 fotogrammi finisce entro 2 cm.
@@ -79,6 +91,7 @@ Difetti trovati dalle prove e corretti: col vento forte le funi non bastavano e 
 - I modelli nuovi, l'operaio e il giro C della prova non sono mai girati in un browser. Suono e fluidità mai giudicati nel gioco; gesti di chi apre la cassa e vassoio in mano neppure.
 - Il vassoio segue la mano, ma la posa di chi scia non cambia.
 - Il costo misurato è solo di calcolo, su questo PC; quello della scheda grafica e del telefono non è misurato.
-- Atterraggio e mongolfiera mai visti in partita: solo prove Node e disegni di `aereo-anteprime.mjs`, che non mostrano la neve sollevata.
+- Il pallone che si affloscia non è ancora stato visto in partita: nel giro 52416394422 la prova fotografava troppo presto.
+- Il caso senza worker non è ancora stato provato in un browser.
 - Chi apre la cassa non la tocca con la mano: la posa di chi scia è di un altro tema. **A gesti**: serve una posa «mano sul coperchio» chiamabile con un punto nel mondo.
 - Il tessuto del pallone a terra mostra ancora un filo di cuciture aperte da vicino.
