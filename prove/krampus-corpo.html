@@ -28,10 +28,10 @@ window.scene = async (celle, colonne, w, h) => {
   console.log('foto colpi di campana', colpi.length, JSON.stringify(colpi.slice(0, 8))); return F.toDataURL('image/jpeg', .93)
 }
 /** Quanti ms costa un Krampus a quella distanza, 1280x720: la mediana di tre misure con lui meno quella senza. passo: i conti sul processore. */
-window.costo = async (id, d, n = 30) => {
+window.costo = async (id, d, n = 12) => {
   const k = await prendi(id); for (const q of Object.values(TUTTI)) q.gruppo.visible = q === k; k.gruppo.position.set(0, 0, 0); for (let i = 0; i < 30; i++) { posa(k, 'fermo', i / 60); k.passo(1 / 60, d) } let t0 = performance.now(); for (let i = 0; i < 200; i++) k.passo(1 / 60, d); const passo = (performance.now() - t0) / 200
   const gl = r.getContext(), b = new Uint8Array(4), leggi = () => gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, b), una = () => { leggi(); const t = performance.now(); for (let i = 0; i < n; i++) inquadra(k, 20, d, d < 2 ? 1.6 : 1.05, 34, 1280, 720); leggi(); return (performance.now() - t) / n }, tre = () => { una(); return [una(), una(), una()].sort((x, y) => x - y)[1] }
-  const con = tre(), tri = r.info.render.triangles; k.gruppo.visible = false; const senza = tre(); return { id, d, ms: +(con - senza).toFixed(2), scena: +senza.toFixed(2), passo: +passo.toFixed(3), triangoli: tri - r.info.render.triangles }
+  const con = tre(), tri = r.info.render.triangles; const parti = {}; if (d === 1.5 || d === 5) for (const [n, L] of Object.entries({ corpo: k.maglie, tuta: [k.tuta], crine: [k.crine], maschera: [k.capo] })) { const v = L.map((m) => m.visible); L.forEach((m) => { m.visible = false }); parti[n] = +(con - tre()).toFixed(2); L.forEach((m, i) => { m.visible = v[i] }) } so.castShadow = false; parti.ombre = +(con - tre()).toFixed(2); so.castShadow = true; k.gruppo.visible = false; const senza = tre(); return { parti, id, d, ms: +(con - senza).toFixed(2), scena: +senza.toFixed(2), passo: +passo.toFixed(3), triangoli: tri - r.info.render.triangles }
 }
 window.pronto = true; void KRAMPUS
 </script>
