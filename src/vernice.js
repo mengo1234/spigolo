@@ -7,6 +7,7 @@ import * as THREE from 'three'
 import { perLivello } from './qualita.js'
 import { NOMI, PELLE_GLSL, TINTE } from './vernice-pelle.js'
 import { SangueMuri, TESTA_F, TESTA_V } from './sangue-muri.js'
+import { Fascia, FASCIA_GLSL } from './vernice-fascia.js'
 
 /** volo: pezzi in aria; neve: macchie tenute sulla neve; gocce: quante ne schizzano da una palla che batte. */
 export const MISURE = { volo: 200, neve: 120, gocce: 12 }
@@ -100,12 +101,12 @@ const TESTA_MURI = [['float passo=.026', 'float passo=.052'], ['w=mix(.0056,.003
 export function materiaMuri(U) {
   const m = new THREE.MeshStandardMaterial({ transparent: true, depthWrite: false, roughness: 0.2, metalness: 0, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -4 })
   m.onBeforeCompile = (s) => {
-    s.uniforms.uF = U.uF; s.uniforms.uT = U.uT; s.uniforms.uTinte = { value: NOMI.map((n) => new THREE.Vector3(...TINTE[n])) }
+    s.uniforms.uF = U.uF; s.uniforms.uT = U.uT; s.uniforms.uV = U.uV ??= { value: null }; s.uniforms.uTinte = { value: NOMI.map((n) => new THREE.Vector3(...TINTE[n])) }
     s.vertexShader = TESTA_V + s.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n vPiano=piano; vCome=come; { vec4 o_=mvPosition; o_.xyz*=1.-min(.2,.012/length(o_.xyz)); gl_Position=projectionMatrix*o_; }')
-    s.fragmentShader = `uniform vec3 uTinte[${NOMI.length}];\n` + TESTA_MURI + s.fragmentShader.replace('#include <common>', '#include <common>\n' + PELLE_GLSL)
-      .replace('#include <map_fragment>', `float eta_=max(0.,uT-vCome.z), c_=bagnato(vPiano.xy,eta_); if(c_<.01) discard; diffuseColor=vec4(vernColore(uTinte[int(vCome.x/32.+.001)],spesso,eta_),smoothstep(.05,.7,c_)*.985); if(mod(vCome.x,32.)>15.5) diffuseColor.a*=smoothstep(1.8,2.6,length(vViewPosition));`)
+    s.fragmentShader = `uniform vec3 uTinte[${NOMI.length}];\n` + TESTA_MURI + FASCIA_GLSL + s.fragmentShader.replace('#include <common>', '#include <common>\n' + PELLE_GLSL)
+      .replace('#include <map_fragment>', `float eta_=max(0.,uT-vCome.z), c_=vCome.x>511.?fascia(vPiano.xy,eta_):bagnato(vPiano.xy,eta_); diffuseColor=vec4(vernColore(uTinte[int(mod(vCome.x,512.)/32.+.001)],spesso,eta_),smoothstep(.05,.7,c_)*.985); if(mod(vCome.x,32.)>15.5) diffuseColor.a*=smoothstep(1.8,2.6,length(vViewPosition));`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=vernRuvida(eta_,spesso);')
-      .replace('#include <normal_fragment_maps>', `{ vec3 a_=dFdx(-vViewPosition), b_=dFdy(-vViewPosition), r1_=cross(b_,normal), r2_=cross(normal,a_); float D_=dot(a_,r1_); vec3 g_=sign(D_)*(dFdx(rilievo)*r1_+dFdy(rilievo)*r2_)*.013*smoothstep(.0085,.0012,fwidth(vPiano.x)+fwidth(vPiano.y)); normal=normalize(abs(D_)*normal-clamp(g_,-1.6*abs(D_),1.6*abs(D_))); }`).replace('#include <aomap_fragment>', '#include <aomap_fragment>\nvernLuce(reflectedLight,1.,eta_);')
+      .replace('#include <normal_fragment_maps>', `{ vec3 a_=dFdx(-vViewPosition), b_=dFdy(-vViewPosition), r1_=cross(b_,normal), r2_=cross(normal,a_); float D_=dot(a_,r1_); vec3 g_=sign(D_)*(dFdx(rilievo)*r1_+dFdy(rilievo)*r2_)*.013*smoothstep(.0085,.0012,fwidth(vPiano.x)+fwidth(vPiano.y)); normal=normalize(abs(D_)*normal-clamp(g_,-1.6*abs(D_),1.6*abs(D_))); if(c_<.01) discard; }`).replace('#include <aomap_fragment>', '#include <aomap_fragment>\nvernLuce(reflectedLight,1.,eta_);')
   }
   m.customProgramCacheKey = () => 'vernice-muri'; return m
 }
@@ -120,9 +121,9 @@ export class Vernice {
     const n = 22, P = [], I = [], z = this.z = new THREE.InstancedBufferGeometry(); for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) P.push(i / n - 0.5, 0, j / n - 0.5); for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const q = j * (n + 1) + i; I.push(q, q + n + 1, q + 1, q + 1, q + n + 1, q + n + 2) }
     z.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); z.setAttribute('normal', z.attributes.position); z.setIndex(I); this.N = ['dove', 'piano', 'come', 'tinta'].map((q) => attr(z, q, NEVE, 4)); z.instanceCount = 0
     this.s = new THREE.Mesh(z, materiaNeve(this.U)); this.s.frustumCulled = false; this.s.receiveShadow = true; this.s.renderOrder = 3.4; this.s.visible = false; scena.add(this.s)
-    this.muri = new SangueMuri(scena, this.U.uF, materiaMuri); this.muri.m.renderOrder = 5.1; this.muri.mondo = mondo; this.muri.tronco = tronco
+    this.muri = new SangueMuri(scena, this.U.uF, materiaMuri); this.muri.m.renderOrder = 5.1; this.muri.mondo = mondo; this.muri.tronco = tronco; this.fascia = new Fascia(this.muri, this.muri.U)
   }
-  scalda() { this.U.uF.value ??= forme(); this.muri.scalda(); this.prova = 8; this.m.visible = this.s.visible = true }
+  scalda() { this.U.uF.value ??= forme(); this.muri.scalda(); this.scia?.scalda?.(); this.prova = 8; this.m.visible = this.s.visible = true }
   /** Un nome, un posto in NOMI, o un colore esadecimale (0xff3322): allora la tinta che gli somiglia di più. */
   colore(c) {
     if (typeof c !== 'number') return Math.max(0, NOMI.indexOf(c)); if (c < NOMI.length) return c; const q = new THREE.Color(c), m = Math.max(q.r, q.g, q.b, 1e-4); let k = 0, meno = 9
@@ -162,7 +163,8 @@ export class Vernice {
   }
   muro(q, C) {
     this.batte?.('legno', q); const v = Math.hypot(q.vx, q.vy, q.vz), u = { x: q.vx / v, y: q.vy / v, z: q.vz / v }, n = C.F.n, piatto = 1 + n[0] * u.x + n[1] * u.y + n[2] * u.z, R = q.r * 3.1 * (0.8 + v * 0.028), c = q.c * 32; if (this.vietato(...C.p)) return
-    if (q.r > 0.013) { this.muri.metti(C, u, (piatto > 0.4 ? a(TIRATE) : a(q.sola ? PIENE : [...PIENE, ...TONDE])) + c, R * (q.sola ? 1.5 : 1.15), 1); if (q.sola) this.muri.metti(C, u, a(POLVERE) + c, R * 2.6, 1) } else this.muri.metti(C, u, a(GOCCE) + c, R * 0.8, 1)
+    if (q.getto && !q.figlia && q.r > 0.009) this.fascia.batte(C, u, q.c, limita(R * 0.52, 0.022, 0.06))
+    else if (q.r > 0.013) { this.muri.metti(C, u, (piatto > 0.4 ? a(TIRATE) : a(q.sola ? PIENE : [...PIENE, ...TONDE])) + c, R * (q.sola ? 1.5 : 1.15), 1); if (q.sola) this.muri.metti(C, u, a(POLVERE) + c, R * 2.6, 1) } else this.muri.metti(C, u, a(GOCCE) + c, R * 0.8, 1)
     this.schizza(q, C.p[0] + n[0] * 0.02, C.p[1] + n[1] * 0.02, C.p[2] + n[2] * 0.02, n, v)
   }
   /** Quello che rimbalza via da una palla che si schiaccia: gocce lungo la superficie, che ricadono e macchiano a loro volta. */
@@ -213,5 +215,5 @@ export class Vernice {
       A.setXYZW(i, q.x, q.y, q.z, r * punta); C.setXYZW(i, t[0], t[1], t[2], q.t) })
     for (const q of [A, B, C, D, E]) { q.clearUpdateRanges(); q.addUpdateRange(0, n * 4); q.needsUpdate = true }
   }
-  via() { this.volo.length = 0; this.ultima = null; this.k = 0; this.z.instanceCount = this.g.instanceCount = 0; this.m.visible = this.s.visible = false; this.muri.via(); this.zone.length = 0; this.scia?.via?.() }
+  via() { this.volo.length = 0; this.ultima = null; this.k = 0; this.z.instanceCount = this.g.instanceCount = 0; this.m.visible = this.s.visible = false; this.muri.via(); this.fascia.via(); this.zone.length = 0; this.scia?.via?.() }
 }
