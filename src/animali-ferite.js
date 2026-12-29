@@ -93,7 +93,8 @@ export class FeriteAnimali {
   /** Il fianco si apre: costole e polmoni davanti all'ultima costola, il ventre dietro. Le costole stanno di traverso alla spina, in ogni specie. */
   apri(b, T, d, sangue) {
     const F = b.ferite, C = b.C, O = C.O, h = O.anca; if (F.apre) { return sangue.getto(T.m, T.n, 1, 6) } this.scalda()
-    const r = O.r, spalla = r[2 * 3 + 2], anca = r[0 * 3 + 2], q = (T.r.z - anca) / ((spalla - anca) || 1), ventre = q < 0.48, peso = b.S.peso ?? 30, raggio = h * (peso > 60 ? 0.125 : peso > 12 ? 0.13 : 0.14) * (ventre ? 1.08 : 1), cy = Math.max(T.r.y, r[1 * 3 + 1] - 0.24 * h), c = v3(T.r.x, cy, T.r.z) // sul fianco, mai sotto la pancia
+    const r = O.r, spalla = r[2 * 3 + 2], anca = r[0 * 3 + 2], q = (T.r.z - anca) / ((spalla - anca) || 1), ventre = q < 0.48; if (q < 0.16) return sangue.getto(T.m, T.n, 1, 6) // lì è coscia: muscolo, niente da aprire
+    const peso = b.S.peso ?? 30, raggio = h * (peso > 60 ? 0.125 : peso > 12 ? 0.13 : 0.14) * (ventre ? 1.08 : 1), cy = Math.max(T.r.y, r[1 * 3 + 1] - 0.24 * h), c = v3(T.r.x, cy, ventre ? Math.max(T.r.z, anca + 0.36 * (spalla - anca)) : T.r.z) // sul fianco, mai sotto la pancia
     // nel corpo a riposo: su = fuori dal fianco, Z = lungo la spina (nella gente è l'alto), X = di traverso
     const lato = Math.sign(T.r.x) || 1, su = v3(lato, limita(cy - r[1 * 3 + 1] + 0.12 * h, -0.2 * h, 0.2 * h) / h, 0).normalize(), Z = v3(0, 0, 1), X = v3().crossVectors(su, Z).normalize(); Z.crossVectors(X, su)
     // più la specie è piccola più il petto è stretto e lungo: costole fitte; il ventre della lepre è quasi tutto intestino, quello del cervo ha il rumine largo
@@ -130,8 +131,8 @@ export class FeriteAnimali {
 
 // ───────── Sulla pelle e sul pelo: dentro i materiali di animali-disegno.js. Chi non è ferito non paga niente.
 /** Nel vertex shader. */
-export const VERTICE = { comune: 'flat varying int vRiga; varying vec3 vQui;', corpo: 'vRiga=chi.w>0.?int(chi.x+.5):-1; vQui=qui;' }
-export const FRAMMENTO = `flat varying int vRiga; varying vec3 vQui; uniform highp sampler2D uOssa;
+export const VERTICE = { comune: 'flat varying int vRiga; varying vec3 vQui; varying float vTronco;', corpo: 'vTronco=dot(peso,vec4(lessThan(osso,uvec4(3u)))); vRiga=chi.w>0.?int(chi.x+.5):-1; vQui=qui;' }
+export const FRAMMENTO = `flat varying int vRiga; varying vec3 vQui; varying float vTronco; uniform highp sampler2D uOssa;
 ${FERITE_GLSL.slice(FERITE_GLSL.indexOf('float fH'), FERITE_GLSL.indexOf('// x: quanto'))}
 // x: quanto è bagnato, y: quanto è denso, z: carne viva, w: il foro
 vec4 ferAni(vec3 P,float h){ vec4 o=vec4(0.);
@@ -144,7 +145,7 @@ vec4 ferAni(vec3 P,float h){ vec4 o=vec4(0.);
     if(T.w>1.5&&d<R0){ vec3 e=P/(R0*.42)+s,p0=floor(e),x=fract(e)-.5-.36*(vec3(fH(p0+1.),fH(p0+2.),fH(p0+5.))-.5); float lp=length(x),si=step(.35,fH(p0+8.))*(1.-smoothstep(R0*.7,R0,d)); m=max(m,si*(1.-smoothstep(.20,.36,lp))); w=max(w,si*(1.-smoothstep(.09,.17,lp))); c=max(c,m); b=max(b,m); }
     o=max(o,vec4(b,c,m,w)); } return o; }
 // il fianco aperto: orlo strappato, il resto non si disegna
-float apertAni(vec3 P,out float orlo){ vec4 a=texelFetch(uOssa,ivec2(${DA + QUANTE * 4},vRiga),0); orlo=0.; if(a.w<=0.) return 1.; vec3 d=P-a.xyz,su=texelFetch(uOssa,ivec2(${DA + QUANTE * 4 + 1},vRiga),0).xyz; float dn=dot(d,su),l=length(d-su*dn)/a.w+max(0.,abs(dn)/a.w-.75)+(fN(P*3.1/a.w)-.5)*.34+(fN(P*11./a.w)-.5)*.16; if(sign(P.x)!=sign(a.x)) return 1.; orlo=1.-smoothstep(0.,.75,l-1.); return l; }`
+float apertAni(vec3 P,out float orlo){ vec4 a=texelFetch(uOssa,ivec2(${DA + QUANTE * 4},vRiga),0); orlo=0.; if(a.w<=0.) return 1.; vec3 d=P-a.xyz,su=texelFetch(uOssa,ivec2(${DA + QUANTE * 4 + 1},vRiga),0).xyz; float dn=dot(d,su),l=length(d-su*dn)/a.w+max(0.,abs(dn)/a.w-.75)+(fN(P*3.1/a.w)-.5)*.34+(fN(P*11./a.w)-.5)*.16; if(sign(P.x)!=sign(a.x)) return 1.; l+=1.6*smoothstep(.25,.6,1.-vTronco); /* zampe e coscia stanno lì accanto a riposo, ma poi si muovono: la loro pelle resta intera */ orlo=1.-smoothstep(0.,.75,l-1.); return l; }`
 /** tipo: '' la pelle, 'guscio' o 'ciuffo' il pelo. Va dopo il colore del mantello; `umido` è quello di animali-disegno.js. */
 export const COLORE = (tipo) => `if(vRiga>=0){ float orlo; if(apertAni(vQui,orlo)<1.) discard; vec4 fe=ferAni(vQui,0.); fe.x=max(fe.x,smoothstep(.05,.45,orlo)); fe.y=max(fe.y,orlo); float osso_=1.-eOcchio; fe*=osso_;
   ${tipo ? `if(fe.z>.35||orlo>.72) discard; if(fe.x>.05){ float ciocca=.55+.45*cio.b; if(hG>mix(1.,.34+.5*ciocca,fe.x*(.45+.55*fe.y))) discard; }` : ''} // bagnato, il pelo si incolla a ciocche e si abbassa
