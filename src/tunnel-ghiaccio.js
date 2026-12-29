@@ -45,7 +45,7 @@ export class Galleria {
   mezza(s) { return 3.35 + 1.5 * this.ampio(s) + 0.22 * sin(s * 0.41 + 1) + 0.5 * (exp(-max(0, s - this.da) / 2.2) + exp(-max(0, this.a - s) / 2.2)) }
   volta(s) { return 4.35 + 1.9 * this.ampio(s) + 0.2 * sin(s * 0.33) + 0.35 * exp(-max(0, s - this.da) / 3) }
   /** Il punto della parete alto `su` metri dal fondo, dal lato k (1 sinistra, -1 destra). */
-  muro(s, k, su) { let t = k > 0 ? 0.02 : 0.98, w; for (let j = 0; j < 70; j++) { w = this.parete(s, t); if (w[1] - this.fondo(s) >= su) break; t += k * 0.007 } return w }
+  muro(s, k, su) { let t = k > 0 ? 0.02 : 0.98, w, p; const y = this.fondo(s) + su; for (let j = 0; j < 70; j++) { p = w; w = this.parete(s, t); if (w[1] >= y) break; t += k * 0.007 } if (!p || w[1] < y || w[1] - p[1] < 1e-4) return w; const u = min(1, max(0, (y - p[1]) / (w[1] - p[1]))); return [0, 1, 2].map((i) => p[i] + (w[i] - p[i]) * u) }
   fondo(s) { const u = lim(s, 0, this.n), i = min(this.n - 1, floor(u)); return this.Q[i] + (this.Q[i + 1] - this.Q[i]) * (u - i) }
   /** Quanto il fondo costruito prende il posto della neve di sotto: sale dolce prima della bocca e muore dopo l'uscita. */
   peso(s, l) { return liscio(this.da - 9, this.da - 1, s) * (1 - liscio(this.a + 1, this.a + 10, s)) * (1 - liscio(this.mezza(s) + 0.4, this.mezza(s) + 2.6, abs(l))) }
