@@ -4,10 +4,10 @@ import * as THREE from 'three'
 import { MODELLI, Pelle, arcoDaDisegno, ombraBarba, segniDaDisegno, seminaBarba, seminaCigli } from './barbe-forme.js'
 const lim = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), S = (a, b, x) => { const t = lim((x - a) / (b - a)); return t * t * (3 - 2 * t) }, LARGA = 1024
 
-/** Come porta barba e sopracciglia ognuno dei dodici. barba: una voce di MODELLI; corta: moltiplica le lunghezze; grigi: quanti peli grigi 0..1. cigli: { alto, arco, spesso } sul disegno, { folte, lunghe mm, disordine }. */
+/** Come porta barba e sopracciglia ognuno dei dodici. barba: una voce di MODELLI; corta: moltiplica le lunghezze; grigi: quanti peli grigi 0..1. cigli: { alto, arco, spesso } sul disegno, { folte, lunghe mm, disordine, chiare: quante volte più chiare del solito }. */
 export const PORTA = {
-  rudi: { barba: 'barbaincolta', seme: 3, grigi: .10, cigli: { arco: 5, spesso: .95, alto: -1, folte: 1.05, disordine: .45 } },
-  loris: { barba: 'barbacorta', seme: 5, cigli: { spesso: 1.35, folte: 1.3, lunghe: 8.5 } },
+  rudi: { barba: 'barbaincolta', seme: 3, grigi: .10, cigli: { arco: 4, spesso: .95, alto: -1, folte: .85, disordine: .55, chiare: 1.7 } },
+  loris: { barba: 'barbacorta', seme: 5, cigli: { spesso: 1.2, folte: 1, lunghe: 8.5, disordine: .5, chiare: 1.8 } },
   milo: { barba: 'ricrescita', seme: 8, cigli: { spesso: .85, arco: 2, alto: 1, folte: .85, lunghe: 7.5 } },
   kassian: { barba: 'barbapiena', corta: .66, seme: 1, grigi: .16, cigli: { spesso: 1.25, alto: -4, arco: -2, folte: 1.2, lunghe: 9.5, disordine: .5 } },
   sepp: { barba: 'barbapiena', corta: 1.12, seme: 2, grigi: .07, cigli: { spesso: 1.15, alto: 2, folte: 1.25, lunghe: 10, disordine: .5 } },
@@ -40,9 +40,9 @@ function vertici(sh, U, n, quante, ombra) {
     mvPosition.xyz += normalize(cross(vTg, guarda) + 1e-5) * max(w, m * mix(1., .55, ext.x)) * sign(lar); gl_Position = projectionMatrix * mvPosition; }`)
 }
 /** Il materiale dei peli. rovescio: la risposta alla luce di testa-nuova.js (luce, NEVE). */
-function materiale(nome, J, U, n, quante, { luce, NEVE }) {
+function materiale(nome, J, U, n, quante, { luce, NEVE }, chiare = 1) {
   const m = new THREE.MeshPhysicalMaterial({ side: THREE.DoubleSide, roughness: .55 }); m.name = nome; m.customProgramCacheKey = () => 'peli-nuovi-4' + nome
-  const t = J.tintaBarba ?? J.tinta, barba = nome === 'barba', V = { ...U, scuro: { value: new THREE.Color(t[0], t[1], t[2]).multiplyScalar(barba ? 1.05 : 1.45) }, chiaro: { value: barba ? new THREE.Color(t[3] * 1.10, t[4] * .98, t[5] * .90) : new THREE.Color(t[3], t[4], t[5]).lerp(new THREE.Color(t[0], t[1], t[2]), .55) } } // la barba è un filo più calda dei capelli, le sopracciglia più scure
+  const t = J.tintaBarba ?? J.tinta, barba = nome === 'barba', V = { ...U, scuro: { value: new THREE.Color(t[0], t[1], t[2]).multiplyScalar(barba ? 1.05 : 1.45 * chiare) }, chiaro: { value: barba ? new THREE.Color(t[3] * 1.10, t[4] * .98, t[5] * .90) : new THREE.Color(t[3], t[4], t[5]).lerp(new THREE.Color(t[0], t[1], t[2]), .55) } } // la barba è un filo più calda dei capelli, le sopracciglia più scure
   m.onBeforeCompile = (sh) => {
     vertici(sh, V, n, quante, false)
     luce(sh, 'float gO_ = 1.; vec3 gC_ = vec3(0.);', `
@@ -94,7 +94,7 @@ export class PeloNuovo {
     if (c.cigli) { const a = this.arco; const B = yield* seminaCigli(this.pelle, a.arco, a.da, { seme: c.seme ?? 0, folte: c.cigli.folte, lunghe: c.cigli.lunghe, disordine: c.cigli.disordine }); if (B.length) this.metti('ciglio', mescolaDado(B), c.grigi ?? 0, null, false) }
   }
   metti(nome, B, grigi, collo, scura) {
-    const { g, idx } = maglia(B, grigi, collo), U = this.U, n = this.mosse.n, q = this.mosse.quante; g.setIndex(idx[0]); const m = new THREE.SkinnedMesh(g, materiale(nome, this.T.J, U, n, q, this.luci)); m.name = nome; m.frustumCulled = false; m.receiveShadow = true; m.castShadow = scura; if (scura) m.customDepthMaterial = ombra({ ...U, uLargo: { value: 6.5 } }, n, q); m.userData.idx = idx; m.userData.finito = true; m.userData.nodi = B[0].p.length; m.userData.pelo = true; m.userData.passi = idx.map((x) => x.count / Math.ceil(B.length * [1, .42, .13][idx.indexOf(x)]))
+    const { g, idx } = maglia(B, grigi, collo), U = this.U, n = this.mosse.n, q = this.mosse.quante; g.setIndex(idx[0]); const m = new THREE.SkinnedMesh(g, materiale(nome, this.T.J, U, n, q, this.luci, this.come.cigli?.chiare)); m.name = nome; m.frustumCulled = false; m.receiveShadow = true; m.castShadow = scura; if (scura) m.customDepthMaterial = ombra({ ...U, uLargo: { value: 6.5 } }, n, q); m.userData.idx = idx; m.userData.finito = true; m.userData.nodi = B[0].p.length; m.userData.pelo = true; m.userData.passi = idx.map((x) => x.count / Math.ceil(B.length * [1, .42, .13][idx.indexOf(x)]))
     m.onBeforeRender = (r, s, c) => { const t = r.getRenderTarget(), h = t ? t.height : r.domElement.height, px = c.isPerspectiveCamera ? 2 / (c.projectionMatrix.elements[5] * h) : 1e-4, l = LARGHI[Math.max(0, this.T.L)]; if (U.uPx.value !== px || U.uLargo.value !== l) { U.uPx.value = px; U.uLargo.value = l } m.material.uniformsNeedUpdate = true
       // Più sottili di mezzo pixel: invece di sbiadire tutti insieme (la barba diventava un velo) i peli restano pieni e se ne disegna una parte, sempre la stessa: sono in ordine sparso, basta fermarsi prima. Così costa solo quello che si vede
       const T = this.T, k = m.matrixWorld.getMaxScaleOnAxis(), z = -V.fromArray(T.C.J.centro).applyMatrix4(T.ossa[2].matrixWorld).applyMatrix4(c.matrixWorldInverse).z, mezzo = .5 * px * (c.isPerspectiveCamera ? Math.max(.05, z) : 1)

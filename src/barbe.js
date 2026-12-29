@@ -9,9 +9,9 @@ const caso = (i, j = 0) => { const v = Math.sin(i * 127.1 + j * 269.5 + 311.7) *
 
 export const BARBE = Object.keys(MODELLI)
 /** La pelle scurita sotto (persone-corpo.js, tipo 8): [barba, baffi]. Chi non c'è è rasato. */
-export const RASATURA = { ricrescita: [.40, .36], barbacorta: [.74, .66], barbaincolta: [.52, .50], barbapiena: [.92, .85], barbalunga: [.95, .9], montanara: [.97, .92], pizzo: [.12, .08], pizzetto: [.12, .72], basettoni: [.14, .08], soli_baffi: [.07, .62], baffoni: [.07, .60], baffetti: [.05, .30] }
+export const RASATURA = { ricrescita: [.34, .34], barbacorta: [.40, .46], barbaincolta: [.32, .40], barbapiena: [.52, .55], barbalunga: [.60, .62], montanara: [.62, .62], pizzo: [.12, .08], pizzetto: [.12, .72], basettoni: [.14, .08], soli_baffi: [.07, .62], baffoni: [.07, .60], baffetti: [.05, .30] }
 /** Che barba porta un uomo. b: un numero 0..1; maturo: chi ha passato i sessanta o vive in quota. Su tre uomini uno ha la barba, su dieci uno i baffi; gli altri sono rasati, qualcuno da due giorni. */
-const QUOTE = { giovane: { barbacorta: .11, barbaincolta: .07, barbapiena: .055, pizzetto: .035, pizzo: .02, barbalunga: .012, montanara: .012, basettoni: .016, soli_baffi: .045, baffoni: .012, baffetti: .038, ricrescita: .23 }, maturo: { montanara: .09, barbapiena: .13, barbalunga: .045, barbacorta: .06, barbaincolta: .03, pizzetto: .025, basettoni: .02, soli_baffi: .07, baffoni: .05, baffetti: .02, ricrescita: .16 } }
+const QUOTE = { giovane: { barbacorta: .11, barbaincolta: .07, barbapiena: .055, pizzetto: .035, pizzo: .02, barbalunga: .012, montanara: .012, basettoni: .016, soli_baffi: .050, baffoni: .004, baffetti: .041, ricrescita: .23 }, maturo: { montanara: .09, barbapiena: .13, barbalunga: .045, barbacorta: .06, barbaincolta: .03, pizzetto: .025, basettoni: .02, soli_baffi: .088, baffoni: .016, baffetti: .036, ricrescita: .16 } }
 export function scegliBarba(b, maturo) { let a = 0; const Q = QUOTE[maturo ? 'maturo' : 'giovane']; for (const n in Q) if (b < (a += Q[n])) return n; return null }
 
 const PELLI = {}
