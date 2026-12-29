@@ -29,6 +29,19 @@ async function installa(secco) {
     c.lookAt(tu.gruppo.localToWorld(mira))
     c.updateMatrixWorld()
   }
+  // La regia di riferimento è salvata nel primo film. Una differenza
+  // apprezzabile del tracciato va segnalata prima di riprodurla.
+  globalThis.regiaSpinta = (c,ref) => {
+    if(!ref)return null
+    const distanza=c.position.distanceTo(c.position.clone().fromArray(ref.posizione))
+    const angolo=c.quaternion.angleTo(c.quaternion.clone().fromArray(ref.quaternione))
+    if(!(distanza<=.0001 && angolo<=.00002))
+      throw Error('Percorso camera diverso '+JSON.stringify({distanza,angolo}))
+    c.position.fromArray(ref.posizione)
+    c.quaternion.fromArray(ref.quaternione)
+    c.updateMatrixWorld(true)
+    return {distanza,angolo}
+  }
   // Le punte calcolate da Sciatore sono nel riferimento del genitore dei bastoni.
   // Limita la misura alla punta metallica, escludendo rondella e lacciolo.
   const estremita = new WeakMap()
@@ -72,6 +85,8 @@ async function installa(secco) {
       d.v = 3
       tasto = new Battuta()
       metri = 0
+      // Primo colloca di ogni sequenza come su una nuova discesa.
+      tu.quando = undefined
       tu.applica(posaIdeale(0))
     }
     const r = d.racchette
@@ -138,6 +153,21 @@ if (secco) {
       precedente = punte
       if (passo.impulso) console.log(modo,f,punte.map(p=>[p.neveMm,p.passoXZmm,p.puntaMm,p.vertici]))
       const q = c.quaternion.toArray()
+      if(!f){
+        const ref={quaternione:q,posizione:c.position.toArray()}
+        c.position.y+=.000006
+        c.rotateX(.000001)
+        const scarto=globalThis.regiaSpinta(c,ref)
+        assert(scarto.distanza>0 && scarto.angolo>0)
+        assert.deepEqual(c.position.toArray(),ref.posizione)
+        assert.deepEqual(c.quaternion.toArray(),q)
+        c.position.y+=.001
+        assert.throws(()=>globalThis.regiaSpinta(c,ref),/Percorso camera diverso/)
+        c.position.fromArray(ref.posizione)
+        c.rotateY(.001)
+        assert.throws(()=>globalThis.regiaSpinta(c,ref),/Percorso camera diverso/)
+        c.quaternion.fromArray(q)
+      }
       assert(Math.abs(tu.gruppo.worldToLocal(c.position.clone()).z-(doppia ? 2.12 : -.18))<1e-6)
       c.up.set(.6,.8,0)
       c.rotateZ(.25)
@@ -198,6 +228,11 @@ async function riprendi() {
       await ap.pronto
       ap.cielo.meteo('sereno',0)
       ap.cielo.ora(12)
+      // Il rilievo raggiunge gradualmente il valore legato all’ora. Inizializzalo
+      // a mezzogiorno prima del primo colloca, anche sul Mac più lento.
+      ap.gobbe.k=null
+      ap.gobbe.aggiorna(12,0)
+      ap.tGobbe=sc.t
       c.fov = 32
       c.near = .03
       c.updateProjectionMatrix()
@@ -212,13 +247,14 @@ async function riprendi() {
         proiezione:c.projectionMatrix.toArray()
       })
       let precedente
-      window.fotoSpinta = (doppia,f) => {
+      window.fotoSpinta = (doppia,f,ref) => {
         const inizio = performance.now()
         const passo = window.passoSpinta(doppia,f)
         const [px,pz] = pista.p(200+passo.metri)
         tu.colloca(px,pz,ap,rotta)
         tu.gruppo.updateMatrixWorld(true)
         window.inquadra(c,doppia)
+        const scarto = window.regiaSpinta(c,ref)
         const prima = camera()
         const posaMs = performance.now()-inizio
         const punte = window.appoggiSpinta(ap,f ? precedente : null)
@@ -233,10 +269,10 @@ async function riprendi() {
         sc.ritrae()
         gl.finish()
         verificaGL('render '+doppia+' '+f)
-        const misura = { f, punte, posaMs, renderSincronoMs:performance.now()-inizioRender }
+        const misura = { f, punte, scarto, rilievo:ap.gobbe.k, posaMs, renderSincronoMs:performance.now()-inizioRender }
         return { passo, misura, prima, dopo:camera(), foto:r.domElement.toDataURL('image/jpeg',.95).split(',')[1] }
       }
-      return { x,z,rotta, qualita: sc.nomeQualita, su: !!sc.ingrandita || !!sc.nitida.foto,
+      return { x,z,rotta, rilievo:ap.gobbe.k, qualita: sc.nomeQualita, su: !!sc.ingrandita || !!sc.nitida.foto,
         livello: tu.fine, tela: [r.domElement.width,r.domElement.height] }
     })
     console.log(versione, stato)
@@ -253,7 +289,9 @@ async function riprendi() {
       const serie = dati[modo] = []
       misure[modo] = []
       for (let f=0; f<=fine; f++) {
-        const {passo,misura,prima,dopo,foto} = await p.evaluate((d,n)=>window.fotoSpinta(d,n),modo===scene[1],f)
+        const {passo,misura,prima,dopo,foto} = await p.evaluate((d,n,ref)=>window.fotoSpinta(d,n,ref),modo===scene[1],f,base?.[modo][f].camera ?? null)
+        assert.equal(misura.rilievo,stato.rilievo)
+        assert.equal(!!misura.scarto,!!base)
         assert.equal(misura.punte.length,2)
         assert(misura.punte.every(p=>Number.isFinite(p.puntaMm) && p.vertici>0))
         assert(misura.punte.every(p=>Number.isFinite(p.neveMm) && (!f || Number.isFinite(p.passoXZmm))))
