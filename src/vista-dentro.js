@@ -57,8 +57,8 @@ export class VistaDentro {
   /** In cabina si guida a mani nude, coi guanti sfilati; in motoslitta restano. */
   manine(tu, si) { if (this.nudo === si || !tu?.dita?.pronte) return; this.nudo = si; tu.dita.nude(si) }
   lascia() { const C = this.corredo; this.esci(); this.fari.spegni(); if (!C) return; this.corredo = null; C.g.removeFromParent(); C.tergi?.togli(); C.strumenti?.togli(); C.vetro?.togli(); C.specchi?.togli(); if (C.giro) { this.scambia(C, false); C.giro.togli() } }
-  /** Sotto un tetto la neve non si posa su giacca e guanti. */
-  asciutto(sc, si) { if (si) { this.neve = []; sc.tu.gruppo.traverse((o) => { for (const m of o.material ? [o.material].flat() : []) { const u = materia(m); if (u.value.z && !this.neve.some((q) => q[0] === u)) { this.neve.push([u, u.value.z]); u.value.z = 0 } } }) } else { for (const [u, z] of this.neve ?? []) u.value.z = z; this.neve = null } }
+  /** Sotto un tetto la neve non si posa su giacca e guanti, né sulla plancia del gatto (che è un pezzo solo con la scocca). */
+  asciutto(sc, si) { if (si) { this.neve = []; { const p = this.corredo?.q.T?.di === 'gatto' && this.corredo.q.visto.pelle; if (p) { const u = materia(p); this.neve.push([u, u.value.z]); u.value.z = 0 } } sc.tu.gruppo.traverse((o) => { for (const m of o.material ? [o.material].flat() : []) { const u = materia(m); if (u.value.z && !this.neve.some((q) => q[0] === u)) { this.neve.push([u, u.value.z]); u.value.z = 0 } } }) } else { for (const [u, z] of this.neve ?? []) u.value.z = z; this.neve = null } }
   esci() { if (!this.dentro) return; this.dentro = false; this.asciutto(this.sc, false); const sc = this.sc; sc.c.near = this.vicino; sc.c.updateProjectionMatrix(); this.capo(sc.tu, true); sc.salta = true; fuoriDallaCabina.metri.value = 0; if (this.corredo) { this.corredo.g.visible = false; this.scambia(this.corredo, false) } }
 
   dopo(sc, dt) {

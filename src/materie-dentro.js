@@ -65,7 +65,7 @@ export function materiaFine(L) {
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=clamp(ruv+foro*.4,.05,1.);').replace('#include <metalnessmap_fragment>', 'float metalnessFactor=vCosa.y;')
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
         if(tr>.5&&tr<3.5){ vec3 q0=dFdx(-vViewPosition), q1=dFdy(-vViewPosition); vec2 s0=dFdx(vMt), s1=dFdy(vMt); vec3 a1=cross(q1,normal), a0=cross(normal,q0); vec3 TT=a1*s0.x+a0*s1.x, BB=a1*s0.y+a0*s1.y; float dm=max(dot(TT,TT),dot(BB,BB)); if(dm>0.) normal=normalize(normal+(TT*gr.x+BB*gr.y)*inversesqrt(dm)); }`)
-      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance+=brilla;')
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance+=brilla+(diffuseColor.rgb+.012)*bagliore(vPd)*uAcceso;')
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
         { float so=0.;
         #if NUM_DIR_LIGHTS > 0

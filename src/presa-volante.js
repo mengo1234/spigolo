@@ -2,7 +2,7 @@
 //   PRESE.volante        la presa vera: palmo sulla corona, quattro dita dietro, pollice disteso davanti; i gradi li trova chiudi() di mani.js
 //   PRESE.manopola       la stessa cura per il manubrio della motoslitta, coi guanti
 //   new Guida(anello)    → .passo(dt, giro) sposta le mani; .posa(tu, petto, assS, su, k, casa) → quello che vuole sciatore.js in `tiene`; .dita(i) → la presa
-// Sotto i 40 gradi le mani girano col volante. Oltre, una alla volta si stacca, torna dalla sua parte e riprende: così i polsi non si annodano.
+// Sotto i 40 gradi le mani girano col volante. Oltre, una alla volta allenta le dita, scorre sulla corona fino alla sua parte e ristringe (come s'insegna a scuola guida): i polsi non si annodano e il volante non resta mai senza mani.
 import * as THREE from 'three'
 import { PRESE, presa } from './prese.js'
 
@@ -58,9 +58,9 @@ export class Guida {
     for (const i of [0, 1]) {
       const m = this.mani[i], a = this.angolo(i), x = Math.sin(a), y = Math.cos(a); P.set(-(W.o + x * W.r), W.y + y * W.r * c, -(W.z + y * W.r * s)); if (casa) casa(P)
       F.set(-x, y * c, -y * s); N.set(0, s, c); BY.crossVectors(N, F).multiplyScalar(i ? 1 : -1).normalize() // lungo la corona, dalla parte del pollice
-      P.addScaledVector(N, 0.022 * m.alza).addScaledVector(F, 0.05 * m.alza); afferra(tu, i, 'volante', petto, assS, su, k, this.polo[i], [2 * R, 60 * R, STORTO]).presa = this.dita(i, tu.dita.tipo)
+      P.addScaledVector(N, 0.007 * m.alza).addScaledVector(F, 0.009 * m.alza); afferra(tu, i, 'volante', petto, assS, su, k, this.polo[i], [2 * R, 60 * R, STORTO]).presa = this.dita(i, tu.dita.tipo)
     } return TIENE
   }
   /** Le dita: chiuse sulla corona; mentre la mano si sposta si aprono quel tanto che basta. */
-  dita(i, tipo) { const m = this.mani[i]; if (!(m.alza > 0.02)) return 'volante'; const C = presa('volante', tipo)?.P; if (!C) return 'volante'; const D = MOLLE[i]; for (let j = 0; j < 21; j++) D[j] = C[j] * (1 - (j < 12 ? 0.85 : 0.5) * Math.min(1, m.alza * 2.2)); return D }
+  dita(i, tipo) { const m = this.mani[i]; if (!(m.alza > 0.02)) return 'volante'; const C = presa('volante', tipo)?.P; if (!C) return 'volante'; const D = MOLLE[i]; for (let j = 0; j < 21; j++) D[j] = C[j] * (1 - (j < 12 ? 0.42 : 0.3) * Math.min(1, m.alza * 1.6)); return D }
 }

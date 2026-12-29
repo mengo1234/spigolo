@@ -55,6 +55,8 @@ export function forme(indice, b) {
 }
 /** Il grezzo del rumore, dello specchio e del sole che entra: lo usa anche la carrozzeria (src/auto.js) per montanti e cielo. */
 export const FINESTRE = /* glsl */`uniform vec4 parabrezza, lunotto, scatola_; // y e z dei due vetri; cintura, cielo, mezza larghezza, montante
+  /** Di notte quadro e schermo rischiarano un po' plancia, volante e portiera: più vicino, di più. */
+  vec3 bagliore(vec3 p){ vec3 k=p-vec3(.2,parabrezza.y+.05,parabrezza.x-.42); return vec3(.62,.80,1.)*.17/(1.+9.*dot(k,k)); }
   float passaSole(vec3 p, vec3 L){ // 1 se da p, andando verso il sole, si esce da un vetro
     float s=sign(L.x), tl=abs(L.x)<1e-4?1e3:(s*scatola_.z-p.x)/L.x, tt=L.y<1e-4?1e3:(scatola_.y-p.y)/L.y; vec2 a=parabrezza.yx, b=parabrezza.wz, n1=normalize(vec2(-(b.y-a.y),b.x-a.x)); if(n1.y<0.) n1=-n1; float d1=dot(n1,vec2(L.y,L.z)), tp=d1>1e-4?dot(n1,a-vec2(p.y,p.z))/d1:1e3;
     a=lunotto.yx; b=lunotto.wz; n1=normalize(vec2(-(b.y-a.y),b.x-a.x)); if(n1.y>0.) n1=-n1; d1=dot(n1,vec2(L.y,L.z)); float tr=d1>1e-4?dot(n1,a-vec2(p.y,p.z))/d1:1e3; tl=max(tl,0.); tt=max(tt,0.); tp=max(tp,0.); tr=max(tr,0.); float t=min(min(tl,tt),min(tp,tr)); if(t>50.) return 0.; vec3 q=p+L*t;
@@ -102,7 +104,7 @@ export function materiaDentro(d, alto, riflessi, uniRiflessi) {
           if(nC.x>nC.y&&nC.x>nC.z){ t=textureGrad(tGrana,q.zy,dX.zy,dY.zy); Tt=vAz; Bt=aY; } else if(nC.y>nC.z){ t=textureGrad(tGrana,q.xz,dX.xz,dY.xz); Tt=vAx; Bt=vAz; } else { t=textureGrad(tGrana,q.xy,dX.xy,dY.xy); Tt=vAx; Bt=aY; }
           t=t-.5; vec2 k=t.xy*gf+t.zw*gp; normal=normalize(normal+(Tt*k.x+Bt*k.y)*fino); }
         if(fino>0.&&alta_!=0.){ vec3 sx=dFdx(-vViewPosition), sy=dFdy(-vViewPosition), r1=cross(sy,normal), r2=cross(normal,sx); float de=dot(sx,r1); vec2 dh=vec2(dFdx(alta_),dFdy(alta_)); normal=normalize(abs(de)*normal-sign(de)*(dh.x*r1+dh.y*r2)*fino); }`)
-      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance+=brilla;')
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance+=brilla; if(chi!=6.) totalEmissiveRadiance+=(diffuseColor.rgb+.012)*bagliore(vPd)*acceso;')
       .replace('#include <lights_fragment_maps>', `#include <lights_fragment_maps>\n#if defined( RE_IndirectSpecular )\n if(chi==5.) radiance=specchiata(radiance,geometryViewDir,normal,.02);\n#endif`)
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
         { vec3 asseY=cross(vAz,vAx); float sole_=0.;
