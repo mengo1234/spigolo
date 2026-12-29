@@ -16,7 +16,7 @@ const PAESE = {
 const CHI = { sci: 'scia', auto: 'scia', passeggia: 'spasso', parla: 'parla', amici: 'parla' }
 export const mestiere = (ruolo) => CHI[ruolo] ?? (PAESE[ruolo] ? ruolo : 'spasso')
 /** Le piste: si apre alle otto e mezza, a mezzogiorno si mangia, alle quattro e mezza gli impianti chiudono e restano gli ultimi che scendono. */
-const PISTE = [[7.8, 0], [8.4, 0.25], [9, 0.85], [9.5, 1], [11.6, 1], [12.5, 0.62], [13.4, 0.68], [14.3, 1], [15.4, 0.95], [16.3, 0.7], [16.9, 0.3], [17.5, 0.06], [18.5, 0]]
+const PISTE = [[7.8, 0], [8.4, 0.25], [8.7, 0.7], [9.2, 1], [11.8, 1], [12.6, 0.86], [13.4, 0.88], [14.2, 1], [15.8, 1], [16.4, 0.82], [17, 0.35], [17.5, 0.06], [18.5, 0]]
 /** Chi cammina: le ciaspole partono presto, col buio non c'è più nessuno. */
 const SENTIERI = [[6.8, 0], [7.6, 0.3], [9, 0.9], [10, 1], [15, 1], [16.4, 0.6], [17.4, 0.15], [18.2, 0]]
 const LEZIONI = [[9, 0], [9.2, 1], [12, 1], [12.3, 0.34], [13.4, 0.34], [13.7, 1], [15.8, 1], [16.2, 0]]

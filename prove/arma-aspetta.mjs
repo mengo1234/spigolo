@@ -6,7 +6,7 @@ const nuova = (arma, si, dt) => new Function('disegnabile', 'dt', riga.replace(/
 const arma = (pezzi = {}) => ({ cambio: { t: .1 }, gruppo: { userData: { pezzi } } })
 assert(nuova(arma(), false, .016)); assert(!nuova(arma(), true, .016)); assert(nuova(arma(null), true, .016))
 { const a = arma(); let t = 0; while (nuova(a, false, .1)) assert((t += .1) < 6); assert(t > 4) } // se qualcosa va storto non si resta senz'arma
-{ const a = arma(); a.cambio.t = .3; assert(!nuova(a, false, .016)) } // già in mano: non sparisce
+{ const a = arma(); a.cambio.t = .5; a.cambio.vista = true; assert(!nuova(a, false, .016)) } // già in mano: non sparisce
 assert(!nuova({ cambio: null, gruppo: {} }, false, .016)); assert(/!this\.bloccate && !nuova/.test(s)); assert(/this\.cambio && !nuova\)/.test(s))
 { // i materiali preparati prima sono proprio quelli dei file
   const lista = readFileSync('src/armi-modelli.js', 'utf8').match(/DELLE_ARMI = '([^']+)'/)[1].split(' ')

@@ -175,3 +175,4 @@ Panca, bastoncini, posto negato, sorso e allegria: **visti nello studio** (giri 
 - **Sci appesi per aria** (visto in partita, difetto vero): `bordo-autobus.js` avvolgeva `G.sci` e perdeva `dt`; conti nulli, sci fermi dov'erano. Corretto, da solo su main. Prova `sci-in-spalla.mjs`.
 - **Si tirano indietro** (`src/scansa.js`): chi è grande si scosta di lato se arrivi veloce con sci o macchina, e arretra da un'arma in mano che vede. Usa la `minaccia` di `bambini-salvi.js`. In Node ti passa a 1,8 m invece che addosso, poi torna al suo posto. Prova `scansa.mjs`. In partita non ancora visto.
 - Chi accompagna non cammina più nel mucchio di neve a bordo strada (ci spariva fino alla vita).
+- **Coppie ferme come statue** (`compagnia.js`): chi restava indietro si fermava a 1,58 m, l'altro lo voleva entro 1,4 e aspettava 14 secondi. Ora se si è fermato lì vicino si riparte. Era la prova `prossimita-insieme` rossa su main.
