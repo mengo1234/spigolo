@@ -5,6 +5,4 @@ const U = process.env.USCITE ?? 'prove/uscite/spigolo-trick', via = (f, e = {}) 
 let male = via('prove/trick-studio.mjs', { USCITE: `${U}/studio` })
 male ||= via('prove/trick-studio.mjs', { USCITE: `${U}/vicino`, VISTE: 'vicino,vicino3', TEMPI: '1,1.2,1.4,1.6', LARGO: '420' })
 if (!male && existsSync('prove/trick-gioco.mjs')) male = via('prove/trick-gioco.mjs')
-// Una volta sola, chiesto dalla regia: il controllo dei carabinieri con lo sballo, e se l'immagine è a fuoco. Non cambia l'esito dei trick, si legge a parte.
-if (existsSync('prove/spigolo-sballo-prova.mjs')) console.log('sballo e fermo: uscita', via('prove/spigolo-sballo-prova.mjs', { USCITE: `${U}/sballo`, SOLO: 'scena' }))
 process.exit(male ?? 1)

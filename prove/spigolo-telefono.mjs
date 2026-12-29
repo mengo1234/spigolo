@@ -68,7 +68,9 @@ async function gruppo(viste) {
       // si parte davvero
       await ev(() => { corri(.3); document.getElementById('minimappa').onclick() }); await fuori(); await tocca('[data-q=mappa]'); await tocca('[data-fa=fila][data-q=impianti]'); await tocca('.posti button:nth-child(3)'); const da = await ev(() => [__s.S.d.x, __s.S.d.z]); await tocca('.parti .forte'); await dorme(300)
       const via = await ev(() => [__s.S.d.x, __s.S.d.z, __s.S.fase, document.body.classList.contains('cartina')]); if (Math.hypot(via[0] - da[0], via[1] - da[1]) < 20 || via[2] !== 'scia' || via[3]) no(`«Portami lì» non porta: ${via}`)
-      await ev(() => corri(.5)); await scatta('arrivato'); esiti[v] = guai; console.log(`${guai.length ? 'NO ' : 'ok '} ${v} a ${quando()}`)
+      await ev(() => corri(.5)); await scatta('arrivato'); // finita la storia di Otto, Otto scrive: il messaggio arriva da sé mentre si scia, e il telefono si apre lì
+      if (['piedi', 'pc'].includes(v)) { await ev(() => { const t = __s.io.trama; t.fatte.sbarra = 3; t.scelte.sbarra = 1; __s.telefono.T.calma = 0; const S = __s.S, g = S.R.extra.gare.lista[0], P = S.R.extra.gare.posto(g, 60); S.giro.vai(P.x, P.z, Math.atan2(P.tx, -P.tz)); S.d.v = 6 }); let c = false; for (let i = 0; i < 60 && !c; i++) { await ev(() => { __s.telefono.T.calma = Math.min(__s.telefono.T.calma, 1); corri(1) }); c = await ev(() => __s.telefono.T.T.arrivati.at(-1)?.id === 'dopo-chiusa-otto') } if (!c) no('Otto non scrive dopo la sua storia'); await dorme(300); await scatta('otto-arriva'); await ev(() => document.getElementById('minimappa').onclick()); await fuori(); if (await ev('document.querySelector(".vetro").dataset.app') !== 'chi') { await tocca('[data-q=messaggi]'); await tocca('[data-q="chi:p3"]') } await guarda('otto', 'chi'); await tocca('[data-fa=rispondi]'); await guarda('otto-risposto', 'chi'); await ev(() => document.getElementById('riprendi').onclick()) }
+       esiti[v] = guai; console.log(`${guai.length ? 'NO ' : 'ok '} ${v} a ${quando()}`)
     }
   } catch (e) { no(String(e.message).split('\n')[0]); esiti[ora] = guai; await scatta('guasto').catch(() => {}) }
   await c.close()
