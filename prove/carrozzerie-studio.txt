@@ -1,9 +1,6 @@
-compatta:fianco2,davanti2,dietro2,maniglia50
-due-volumi:fianco2,davanti2,dietro2,maniglia50
-berlina:fianco2,davanti2,dietro2,maniglia50
-familiare:fianco2,davanti2,dietro2,maniglia50
-suv:fianco2,davanti2,dietro2,maniglia50
-furgoncino:fianco2,davanti2,dietro2,maniglia50
-pickup:fianco2,davanti2,dietro2,maniglia50
-fuoristrada:fianco2,davanti2,dietro2,maniglia50
-familiare:dentro
+pickup:dietro2,targa50
+fuoristrada:fianco2
+compatta:fianco2
+berlina:fianco2
+due-volumi:dietro2
+suv:fianco2+neve
