@@ -60,7 +60,12 @@ function camoscio() {
 }
 
 export class Scenografia {
-  constructor(mondo) { this.mondo = mondo; this.G = new THREE.Group(); this.G.name = 'missioni'; mondo.scena.add(this.G); this.notturna = new Notturna(mondo); this.fatte = new Map(); this.forme = {}; this.palle = []; this.fumo = new Nevischio(this.G, mondo, 160); this.t = 0; this.fari = []; this.notte = 0; this.tex = alone() }
+  constructor(mondo) { this.mondo = mondo; this.G = new THREE.Group(); this.G.name = 'missioni'; mondo.scena.add(this.G); this.notturna = new Notturna(mondo); this.fatte = new Map(); this.forme = {}; this.palle = []; this.fumo = new Nevischio(this.G, mondo, 160); this.t = 0; this.fari = []; this.notte = 0; this.tex = alone(); this.provini() }
+  /** Cavo, lucina e segno nascono già con la montagna, nascosti: così la scheda grafica li prepara dietro il sipario. Fatti al momento, la guardia (src/guardia.js) li teneva invisibili per un bel pezzo. */
+  provini() { this.matCavo = new THREE.MeshStandardMaterial({ roughness: 0.55 }); const g = new THREE.Group(), spia = new THREE.Mesh(new THREE.SphereGeometry(0.045, 12, 8), new THREE.MeshBasicMaterial({ color: '#ffb52e' })); g.visible = false; g.add(this.filo(2), spia); this.G.add(g); this.faiFreccia() }
+  filo(max) { const o = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.028, 0.028, 1, 6), this.matCavo, max); for (let i = 0, C = new THREE.Color(); i < max; i++) o.setColorAt(i, C.set(i % 2 ? '#14181f' : '#ff6a00')); o.count = 0; o.frustumCulled = false; o.castShadow = true; return o }
+  segno(k) { return ((this.segni ??= {})[k] ??= Object.assign(new THREE.CanvasTexture(disegnaSegno(k)), { colorSpace: THREE.SRGBColorSpace })) }
+  faiFreccia() { this.freccia = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.segno('segui'), depthWrite: false, fog: false })); this.freccia.visible = false; this.G.add(this.freccia) }
   forma(nome, c) { const k = nome + (c ?? ''); return (this.forme[k] ??= FORME[nome](c)) }
   /** Un oggetto appoggiato sulla neve, dritto o inclinato come il pendio. */
   posa(o, x, z, rotta, piega = 0) { const M = this.mondo; o.position.set(x, M.altezza(x, z), z); if (piega) { const e = 0.6; N.set(-(M.altezza(x + e, z) - M.altezza(x - e, z)) / (2 * e), 1, -(M.altezza(x, z + e) - M.altezza(x, z - e)) / (2 * e)).normalize(); Q.setFromUnitVectors(SU, N).multiply(Q2.setFromAxisAngle(SU, Math.PI - rotta)); o.quaternion.copy(Q) } else o.rotation.set(0, Math.PI - rotta, 0); return o }
@@ -73,7 +78,7 @@ export class Scenografia {
     } else if (c.tipo === 'sonda') { // la lucina dice com'è andata: ambra da leggere, verde timbrato, rosso saltato
       const o = this.posa(copia('sonda'), c.x, c.z, c.rotta + Math.PI); c.spia = new THREE.Mesh(new THREE.SphereGeometry(0.045, 12, 8), new THREE.MeshBasicMaterial({ color: '#ffb52e' })); c.spia.position.set(0, 1.68, 0.14); o.add(c.spia)
     } else if (c.tipo === 'cavo') { // il cavo che ti tiri dietro: una maglia sola, un pezzetto per ogni metro e mezzo
-      c.filo = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.028, 0.028, 1, 6), new THREE.MeshStandardMaterial({ roughness: 0.55 }), c.max); for (let i = 0, C = new THREE.Color(); i < c.max; i++) c.filo.setColorAt(i, C.set(i % 2 ? '#14181f' : '#ff6a00')); c.filo.count = 0; c.pezzi = []; c.filo.frustumCulled = false; c.filo.castShadow = true; c.messi = 0; g.add(c.filo)
+      c.filo = this.filo(c.max); c.pezzi = []; c.messi = 0; g.add(c.filo)
     } else if (c.tipo === 'torcia') {
       c.fuochi = []; const m = c.largo / 2; for (const l of [-1, 1]) { const x = c.x - c.tz * l * m, z = c.z + c.tx * l * m, p = copia('torcia'); this.posa(p, x, z, c.rotta); const f = new THREE.Sprite(this.matFuoco ??= this.notturna.tinta(new THREE.SpriteMaterial({ map: this.tex, blending: THREE.AdditiveBlending, depthWrite: false }), 1, 0.42, 0.08, 1.1)); f.position.set(x, p.position.y + 1.52, z); f.scale.set(0.42, 0.62, 1); const h = new THREE.Sprite(this.matAlone ??= this.notturna.tinta(new THREE.SpriteMaterial({ map: this.tex, blending: THREE.AdditiveBlending, depthWrite: false }), 1, 0.36, 0.07, 0.11)); h.position.copy(f.position); h.scale.set(4.6, 4.6, 1)
         const s = this.notturna.pozza(x, z); g.add(f, h, s); c.fuochi.push(f, h, s) }
@@ -116,7 +121,7 @@ export class Scenografia {
       else if (c.gente) { if (!c.D) c.D = this.balla(c.gente, g); else if (r < 120) this.anima(c.D, dt) }
     }
     if (ballerini.length) { if (this.festaDi !== ballerini[0]) { this.pulisciFesta(); this.festaDi = ballerini[0]; this.gFesta = new THREE.Group(); this.G.add(this.gFesta) } if (!this.D) this.D = this.balla(ballerini, this.gFesta); else this.anima(this.D, dt) } else if (this.festaDi) this.pulisciFesta()
-    for (const [c, g] of this.fatte) if (!vive.has(c) && !H.cose.includes(c)) { this.G.remove(g); if (c.D) for (const { o } of c.D.B) o.dispose(); if (c.fuochi) for (const f of c.fuochi) f.isMesh && f.geometry.dispose(); if (c.filo) { c.filo.geometry.dispose(); c.filo.material.dispose(); c.filo.dispose() } if (c.spia) { c.spia.geometry.dispose(); c.spia.material.dispose() } this.fatte.delete(c) }
+    for (const [c, g] of this.fatte) if (!vive.has(c) && !H.cose.includes(c)) { this.G.remove(g); if (c.D) for (const { o } of c.D.B) o.dispose(); if (c.fuochi) for (const f of c.fuochi) f.isMesh && f.geometry.dispose(); if (c.filo) { c.filo.geometry.dispose(); c.filo.dispose() } if (c.spia) { c.spia.geometry.dispose(); c.spia.material.dispose() } this.fatte.delete(c) }
     this.neve(dt, d); this.valanga(H.aria.valanga, dt, d); this.colonne(H, camera, d); this.fumo.passo(dt, d)
   }
   /** Il cavo: quello già posato resta sulla neve, l'ultimo pezzo sale fino alla vita di chi lo tira. Pezzi arancio e neri: si legge al sole e in ombra. Da lontano si ingrossa quanto basta per non sparire. */
@@ -155,10 +160,8 @@ export class Scenografia {
   }
   /** Chi devi seguire, accompagnare o prendere ha una punta sopra la testa: rossa se ti sta guardando. */
   punta(H, d) {
-    const t = H.storia.ora?.t, C = t && ['scorta', 'pedina', 'caccia', 'gara', 'fianco', 'raggiungi', 'passaggio'].includes(t.q.tipo) ? t.C : null, r = C ? Math.hypot(C.x - d.x, C.z - d.z) : 0; if (!C || r > 400 || H.dialogo) { if (this.freccia) this.freccia.visible = false; return }
-    const segno = (k) => ((this.segni ??= {})[k] ??= Object.assign(new THREE.CanvasTexture(disegnaSegno(k)), { colorSpace: THREE.SRGBColorSpace }))
-    if (!this.freccia) { this.freccia = new THREE.Sprite(new THREE.SpriteMaterial({ map: segno('segui'), depthWrite: false, fog: false })); this.G.add(this.freccia) }
-    const f = this.freccia, l = 0.42 + r * 0.017; f.visible = true; f.material.map = segno(segnoDi(t.q.tipo, C.scruta)); f.scale.set(l * 0.8, l, 1); f.position.set(C.x, (C.y ?? this.mondo.altezza(C.x, C.z)) + 2.1 + l * 0.5 + 0.06 * Math.sin(this.t * 5), C.z)
+    const t = H.storia.ora?.t, C = t && ['scorta', 'pedina', 'caccia', 'gara', 'fianco', 'raggiungi', 'passaggio'].includes(t.q.tipo) ? t.C : null, r = C ? Math.hypot(C.x - d.x, C.z - d.z) : 0; if (!C || r > 400 || H.dialogo) { this.freccia.visible = false; return }
+    const f = this.freccia, l = 0.42 + r * 0.017; f.visible = true; f.material.map = this.segno(segnoDi(t.q.tipo, C.scruta)); f.scale.set(l * 0.8, l, 1); f.position.set(C.x, (C.y ?? this.mondo.altezza(C.x, C.z)) + 2.1 + l * 0.5 + 0.06 * Math.sin(this.t * 5), C.z)
   }
   faro() {
     if (!this.texRaggio) { const c = document.createElement('canvas'); c.width = 64; c.height = 256; const x = c.getContext('2d'), a = x.createLinearGradient(0, 0, 64, 0); a.addColorStop(0, 'rgba(255,255,255,0)'); a.addColorStop(0.5, '#fff'); a.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = a; x.fillRect(0, 0, 64, 256); const b = x.createLinearGradient(0, 0, 0, 256); b.addColorStop(0, 'rgba(0,0,0,1)'); b.addColorStop(0.75, 'rgba(0,0,0,.1)'); b.addColorStop(1, 'rgba(0,0,0,.5)'); x.globalCompositeOperation = 'destination-out'; x.fillStyle = b; x.fillRect(0, 0, 64, 256); this.texRaggio = new THREE.CanvasTexture(c) }

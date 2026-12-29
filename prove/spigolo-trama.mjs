@@ -20,7 +20,8 @@ const SCENE = {
   'firma-fuga': { m: 'firma', tipo: 'fuga', s: 90 }, 'firma-scelta': { m: 'firma', scena: 2, scelta: 1 }, 'fine-zero': { m: 'firma', scena: 2, fine: 'zero', riga: 2 }, 'fine-sette': { m: 'firma', scena: 2, fine: 'sette', riga: 0 }, 'fine-tutti': { m: 'firma', scena: 2, fine: 'tutti', riga: 1 },
   'mondo-zero': { chi: 'ilse', epilogo: 'zero' }, 'mondo-sette': { chi: 'sepp', epilogo: 'sette' }, 'mondo-tutti': { chi: 'greta', epilogo: 'tutti' },
 }
-const b = await puppeteer.launch({ executablePath: process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 900000, args: ['--enable-gpu', `--use-angle=${process.env.ANGOLO ?? 'd3d11'}`, '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] })
+const lancia = () => puppeteer.launch({ executablePath: process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 900000, args: ['--enable-gpu', `--use-angle=${process.env.ANGOLO ?? 'd3d11'}`, '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] })
+let b = await lancia()
 const solo = process.env.SCENE?.split(','), esiti = [], errori = []; let no = 0 // SCENE=filo,fuga: solo quelle
 /** Una pagina nuova col gioco in pista e fermo: serve all'inizio e ogni volta che la scheda grafica cede. */
 async function apri() {
@@ -52,19 +53,35 @@ async function apri() {
     }
     window.__foto = async () => {
       document.getElementById('avviso')?.classList.remove('su'); { const f = document.getElementById('fps'); if (f) f.style.display = 'none' } /* a ciclo fermo il contatore mostra numeri vecchi: qualità e triangoli veri stanno in esiti.json */ sc.dimensiona(); S.R.extra.guida.spento = !!H.dialogo; S.R.extra.segnali.zitti = !!(H.dialogo || H.storia.ora); const da = performance.now(), A = vivi.compagnia; sc.passo(0.016, vivi.inPiedi(posa(), H.dialogo ? 1 : 0.016)); while (performance.now() - da < 60000 && [...A.attori.values()].some((a) => !a.pronto)) await new Promise((r) => setTimeout(r, 100))
-      for (let i = 0; i < 10; i++) vivi.fotogramma(sc.c, (vivi.tPrima ?? 0) + 0.05); vivi.regia.mostra(H.dialogo, null, vivi.voce, () => {}); sc.passo(0.016, vivi.inPiedi(posa(), H.dialogo ? 1 : 0.016)); disegna(0.016); sc.r.getContext().finish(); await new Promise((r) => setTimeout(r, 250)); sc.passo(0.016, vivi.inPiedi(posa(), H.dialogo ? 1 : 0.016)); disegna(0.016)
+      for (let i = 0; i < 10; i++) vivi.fotogramma(sc.c, (vivi.tPrima ?? 0) + 0.05); vivi.regia.mostra(H.dialogo, null, vivi.voce, () => {}); sc.passo(0.016, vivi.inPiedi(posa(), H.dialogo ? 1 : 0.016)); disegna(0.016); sc.r.getContext().finish(); await new Promise((r) => setTimeout(r, 250))
+      let attesi = 0; for (const da = performance.now(); attesi < 90 && performance.now() - da < 15000 && (attesi < 3 || !sc.guardia.libera); attesi++) { disegna(0.016); await new Promise((r) => setTimeout(r, 16)) } // chi ha un materiale nuovo compare dopo qualche fotogramma: la foto lo aspetta, e scrive quanti ne sono serviti
+      sc.passo(0.016, vivi.inPiedi(posa(), H.dialogo ? 1 : 0.016)); disegna(0.016)
       const fuori = [...document.querySelectorAll('#dialogo.scena .riga, #dialogo.conScelta .scelte button, #impresa.su')].filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && (r.left < -1 || r.top < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1) }).map((e) => e.className || e.id)
       const sopra = [[0.5, 0.35], [0.2, 0.2], [0.8, 0.5]].map(([x, y]) => document.elementFromPoint(innerWidth * x, innerHeight * y)?.closest('#attesa')).some(Boolean) || document.body.dataset.schermo !== 'sci' || document.body.classList.contains('sipario')
-      return { sopra, persa: sc.r.getContext().isContextLost(), qualita: sc.scelta, livello: sc.regola?.tacca, disegni: sc.r.info.render.calls, triangoli: sc.r.info.render.triangles, fuori, pronti: [...A.attori.values()].every((a) => a.pronto) }
+      return { sopra, attesi, pronta: sc.guardia.libera, persa: sc.r.getContext().isContextLost(), qualita: sc.scelta, livello: sc.regola?.tacca, disegni: sc.r.info.render.calls, triangoli: sc.r.info.render.triangles, fuori, pronti: [...A.attori.values()].every((a) => a.pronto) }
     }
   })
   return p
 }
 try {
   let p = await apri(), fatte = 0
-  const lista = Object.entries(SCENE).filter(([n]) => !solo || solo.includes(n)).map(([nome, C]) => ({ nome, C, prove: 0 }))
+  // le battute sono lunghe quanto serve: qui si misurano tutte, una per una, sui tre schermi e coi tasti della scelta quando ci sono
+  if (versione === 'dopo' && (!solo || solo.includes('testi'))) for (const [m, [width, height]] of Object.entries(MISURE)) {
+    await p.setViewport({ width, height, deviceScaleFactor: 1 }); await new Promise((r) => setTimeout(r, 200)); const T = await p.evaluate(async () => {
+      const { MISSIONI, FINALI } = await import('/src/trama.js'), { EPILOGHI, DOPO } = await import('/src/trama-firma.js'), { PRESENZE } = await import('/src/trama-valquieta.js'), R = __s.S.R.extra.vivi.regia, B = R.box, male = [], X = document.querySelector('#sci > .chiudi').getBoundingClientRect(), giro = document.createRange(); let quante = 0, alta = 0; await document.fonts.ready
+      B.classList.remove('radio'); B.classList.add('su', 'scena'); const [nome, testo] = R.r.children
+      for (const c of [...MISSIONI.flatMap((M) => [M.proposta, ...M.tappe.map((t) => t.scena ?? [])]), ...Object.values(FINALI).map((f) => f.scena), ...Object.values(EPILOGHI).map((f) => f.scena), ...[...PRESENZE, ...DOPO].map((q) => q.dice)]) c.forEach((b, i) => {
+        if (!Array.isArray(b)) return; quante++; const S = c[i + 1]?.scelte; nome.textContent = b[0]; testo.textContent = b[1]; B.classList.toggle('conScelta', !!S); R.s.replaceChildren(...(S ?? []).map(([, parole], k) => { const q = document.createElement('button'); q.className = ['no', 'si', 'parla'][k]; q.innerHTML = '<i></i>'; q.append(parole); return q }))
+        const r = R.r.getBoundingClientRect(), tasti = [...R.s.children].map((q) => q.getBoundingClientRect().top), sotto = Math.min(innerHeight, ...tasti); alta = Math.max(alta, r.height / innerHeight); if (r.top < 0 || r.left < 0 || r.right > innerWidth || r.bottom > sotto + 1 || r.height > innerHeight * 0.45 || (giro.selectNodeContents(testo), [...giro.getClientRects()].some((q) => q.right > X.left && q.left < X.right && q.bottom > X.top && q.top < X.bottom)) /* finisce sotto la X */) male.push(`${b[1].slice(0, 50)}… alta ${Math.round(r.height)} fino a ${Math.round(r.bottom)} su ${Math.round(sotto)}`)
+      })
+      B.classList.remove('conScelta', 'scena', 'su'); R.s.replaceChildren(); return { quante, alta: +alta.toFixed(2), male } })
+    if (T.male.length) no++; esiti.push({ nome: 'testi-' + m, ok: !T.male.length, ...T }); console.log(T.male.length ? '✗ NO' : '✓', 'testi', m, T.quante, 'battute, la più alta', T.alta, T.male.length, T.male.slice(0, 5).join(' · '))
+  }
+  // dopo una grafica persa il browser può essere morto del tutto: se ne apre uno nuovo, così una scena sola non boccia le altre
+  const riapri = async () => { await Promise.race([b.close().catch(() => {}), new Promise((r) => setTimeout(r, 8000))]); b.process()?.kill('SIGKILL'); b = await lancia(); p = await apri(); fatte = 0 }
+  const lista = Object.entries(SCENE).filter(([n]) => !solo || solo.includes(n)).map(([nome, C]) => ({ nome, C, prove: 0 })).sort((x, y) => (x.nome === 'guardie-buio') - (y.nome === 'guardie-buio')) // la notte per ultima: sui Mac del giro fa cadere la scheda grafica
   for (const L of lista) for (const { nome, C } = L; ;) try {
-    if (fatte >= 10) { await p.close(); p = await apri(); fatte = 0 } // memoria pulita ogni dieci scene: dopo una ventina il Mac perdeva la grafica
+    if (fatte >= 10) await riapri() // memoria pulita ogni dieci scene
     L.prove++; fatte++
     await p.setViewport({ width: 412, height: 915, deviceScaleFactor: 1 }); const q = await p.evaluate((c) => window.__scena(c), C), viste = {}
     if (q.manca) { esiti.push({ nome, manca: true }); console.log('–', nome, 'manca in questa versione'); if (versione === 'dopo') no++; break }
@@ -72,18 +89,6 @@ try {
     const persa = Object.values(viste).some((v) => v.persa || !v.triangoli); if (persa && L.prove < 2) { console.log('! grafica persa in', nome, '· riapro e riprovo'); fatte = 99; continue }
     const ok = !persa && q.ok && Object.values(viste).every((v) => !v.fuori.length && v.pronti && !v.sopra && v.qualita === 'ultra'); if (!ok) no++; esiti.push({ nome, ok, prove: L.prove, ...q, viste }); console.log(ok ? '✓' : '✗ NO', nome, JSON.stringify(q), ok ? '' : JSON.stringify(viste)); break
   } catch (e) { no++; esiti.push({ nome, errore: e.message }); console.log('✗ NO', nome, e.message.slice(0, 300)); fatte = 99; break }
-  // le battute sono lunghe quanto serve: qui si misurano tutte, una per una, sui tre schermi e coi tasti della scelta quando ci sono
-  if (versione === 'dopo' && (!solo || solo.includes('testi'))) for (const [m, [width, height]] of Object.entries(MISURE)) {
-    await p.setViewport({ width, height, deviceScaleFactor: 1 }); await new Promise((r) => setTimeout(r, 200)); const T = await p.evaluate(async () => {
-      const { MISSIONI, FINALI } = await import('/src/trama.js'), { EPILOGHI, DOPO } = await import('/src/trama-firma.js'), { PRESENZE } = await import('/src/trama-valquieta.js'), R = __s.S.R.extra.vivi.regia, B = R.box, male = []; let quante = 0, alta = 0; await document.fonts.ready
-      B.classList.remove('radio'); B.classList.add('su', 'scena'); const [nome, testo] = R.r.children
-      for (const c of [...MISSIONI.flatMap((M) => [M.proposta, ...M.tappe.map((t) => t.scena ?? [])]), ...Object.values(FINALI).map((f) => f.scena), ...Object.values(EPILOGHI).map((f) => f.scena), ...[...PRESENZE, ...DOPO].map((q) => q.dice)]) c.forEach((b, i) => {
-        if (!Array.isArray(b)) return; quante++; const S = c[i + 1]?.scelte; nome.textContent = b[0]; testo.textContent = b[1]; B.classList.toggle('conScelta', !!S); R.s.replaceChildren(...(S ?? []).map(([, parole], k) => { const q = document.createElement('button'); q.className = ['no', 'si', 'parla'][k]; q.innerHTML = '<i></i>'; q.append(parole); return q }))
-        const r = R.r.getBoundingClientRect(), tasti = [...R.s.children].map((q) => q.getBoundingClientRect().top), sotto = Math.min(innerHeight, ...tasti); alta = Math.max(alta, r.height / innerHeight); if (r.top < 0 || r.left < 0 || r.right > innerWidth || r.bottom > sotto + 1 || r.height > innerHeight * 0.45) male.push(`${b[1].slice(0, 50)}… alta ${Math.round(r.height)} fino a ${Math.round(r.bottom)} su ${Math.round(sotto)}`)
-      })
-      B.classList.remove('conScelta', 'scena', 'su'); R.s.replaceChildren(); return { quante, alta: +alta.toFixed(2), male } })
-    if (T.male.length) no++; esiti.push({ nome: 'testi-' + m, ok: !T.male.length, ...T }); console.log(T.male.length ? '✗ NO' : '✓', 'testi', m, T.quante, 'battute, la più alta', T.alta, T.male.length, T.male.slice(0, 5).join(' · '))
-  }
 } catch (e) { no++; errori.push('avvio: ' + e.message); console.log('✗ NO avvio', e.message.slice(0, 400)) } finally { await b.close() }
 for (const e of [...new Set(errori)].slice(0, 8)) console.log('ERR', e)
 writeFileSync(join(DOVE, 'esiti.json'), JSON.stringify({ versione, no, errori: [...new Set(errori)], esiti }, null, 1))
