@@ -4,7 +4,7 @@ Incarico: `diario/claude-incarichi/sballo.md`. Ramo `claude/spigolo-sballo`. Vot
 
 ## Che cosa c'è
 - `src/spaccio.js` — solo decisioni: abitudini pescate senza ripetersi, chiamate, pattuglia, bambini, trattativa, scorta, memoria salvata, sospetto delle guardie fino a quando si avvicinano.
-- `src/spacciatori.js` — chi sono e come parlano (Fulvio “Larice”, 61 anni; Mirte “Turbo”, 29), e il corpo: passi con il piede piantato, mani in tasca, telefono, fischio, cenno, scambio.
+- `src/spacciatori.js` — chi sono e come parlano (Fulvio “Larice”, 61 anni; Mirte “Turbo”, 46), e il corpo: passi con il piede piantato, mani in tasca, telefono, fischio, cenno, scambio.
 - `src/canna.js` — canna, accendino, bustina, monete, scatoletta, paio di guanti, telefono, e le prese delle dita.
 - `src/fumata.js` — le due mani di chi gioca, a partitura: posti ricalcolati a ogni quadro dal corpo, senza inseguimenti.
 - `src/sballo.js` — curva, vista, tempo, sciata, scelta delle visioni. `src/sballo-visioni.js` — sette visioni scolpite.
