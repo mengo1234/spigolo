@@ -22,6 +22,12 @@ const tagli = [
   // fascia scura. Restano sei intervalli e la rotula a .55.
   [0,.34,.55,.64,.84,.985,1],
 ]
+// Correzioni dei raggi in carico per le sezioni del vicino, in metri.
+// Rientro laterale, rientro posteriore, rilievo anteriore.
+const flessione = {
+  .34: [.003, .002, .006], .41: [.004, .006, .003], .46: [.0025, .010, -.002],
+  .50: [.002, .012, -.002], .55: [.002, .010, .002], .61: [.001, .005, -.002],
+}
 const lati = [12,8,6]
 const campioni = tagli.map((quote,l) => Array.from({length:lati[l]+1},(_,j)=>{
   const a = -Math.PI/2 + j/lati[l]*Math.PI*2
@@ -64,16 +70,22 @@ export function pantalone(J,C,i,lod,tab) {
   const chiusura=F.chiusuraBusto*liscia((coscia.dot(F.su)-.12)/.40)
   const contatto=F.pieghe && F.pieghe[i]
   const allaccio=C.tavola && lod===2 && chiusura && coscia.dot(F.su)>.86
+  // Solo in appoggio sugli sci. Le gambe quasi orizzontali e le cadute
+  // mantengono le correzioni di contatto della giacca.
+  const carica=lod || !J.sci || C.tavola || J.seduto || F.pieghe ? 0 :
+    liscia((piega-.22)/.23)*liscia((F.su.y-.55)/.12)*liscia((J.anche[i].y-K.y-.16)/.12)
+  // Con il busto ruotato di lato l'interno regge il bordo della giacca.
+  const apertura=carica*liscia((.13-Math.abs(F.su.x))/.09)
   const sezioni=taglio.map(t=>{
     // Un anello alla rotula, con un raccordo sopra e uno sotto a ogni distanza.
     const u=t
     const [a,b]=tab(misure,u)
     const scala=1+(k-1)*(1-liscia((u-.75)/.25)*.60)
     const d=u<.55 ? (u-.55)*alta/.55 : (u-.55)*bassa/.45
-    return {u,d,x:a*scala,z:b*scala}
+    return {u,d,x:a*scala,z:b*scala,profilo:carica && flessione[u]}
   })
   const punto=(h,j,v)=>{
-    const {u,d,x,z}=sezioni[h], [dx,dz]=campioni[lod][j]
+    const {u,d,x,z,profilo}=sezioni[h], [dx,dz]=campioni[lod][j]
     const esterno=dx*lato
     // Quadricipite più pieno in avanti, interno coscia rastremato, pieghe
     // oblique che si accorciano dietro il ginocchio e sopra lo scarpone.
@@ -97,6 +109,13 @@ export function pantalone(J,C,i,lod,tab) {
       const rilievo=u===.55 ? -.005 : .002
       rx+=rilievo*incavo
       rz+=rilievo*incavo+.003*fronte*piega
+    }
+    // Il quadricipite tende il davanti sopra la rotula. La stoffa
+    // rientra prima sulla faccia esterna e si raccoglie nel cavo popliteo.
+    if(profilo){
+      const [restringi,cavo,teso]=profilo
+      rx-=carica*restringi*(1+.4*esterno)
+      rz+=carica*(teso*fronte-cavo*dietro)
     }
     // Il ventre del polpaccio sporge dietro, lo stinco resta teso.
     if(u===.61 || u===.64 || u===.72 || u===.84){
@@ -148,6 +167,11 @@ export function pantalone(J,C,i,lod,tab) {
     // nella coscia senza scalino. Il primo anello resta nascosto sotto.
     if(u<ALTA) sullaForma(F,v,perno.copy(K).addScaledVector(coscia,da),u===0 ? [-.004,-.022,-.034][lod] : [.001,-.001,-.004][lod],i) // con pochi lati gli spigoli non devono bucare la giacca
     else if(u<.47) appoggia(F,v,perno.copy(K).addScaledVector(coscia,da),.002,i,.075,0)
+    // Arrotonda il distacco delle due cosce sotto la calotta comune.
+    if(apertura && esterno<0 && (u===.22 || u===.34 || u===.41)){
+      const interno=u===.34 ? .006 : .003
+      v.addScaledVector(F.X,lato*interno*apertura*esterno*esterno)
+    }
     // All'interno della giacca il primo tratto della coscia non deve
     // attraversare la corda fra due vertici radi dell'orlo, specie
     // sulla tavola. Rientra verso il bacino, senza accorciare la gamba.
