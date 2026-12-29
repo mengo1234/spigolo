@@ -67,7 +67,7 @@ class Voce {
 const CARTA = { w: 0.086, h: 0.054 }
 export class Fermo {
   constructor(C, { filo = vivo } = {}) {
-    this.C = C; this.filo = filo; this.q = null; this.reati = []; this.attesa = null; this.t = 0; this.congedi = []; this.M = memoriaNuova(null); C.fermo = this
+    this.C = C; this.filo = filo; this.q = null; this.reati = []; this.attesa = null; this.t = 0; this.fonti = []; this.M = memoriaNuova(null); C.fermo = this
     const di = (n) => C[n].bind(C); this.suo = { comincia: di('comincia'), scena: di('scena'), vesti: di('vesti'), regia: di('regia'), veste: di('veste'), passo: di('passo'), salita: di('salita'), azzera: di('azzera'), vaVia: C.caccia.vaVia.bind(C.caccia) }
     C.comincia = (S, A, e) => this.comincia(S, A, e); C.scena = (S, dt, A) => (this.q ? this.passo(S, dt, A) : this.suo.scena(S, dt, A)); C.vesti = (p) => (this.q ? this.vesti(p) : this.suo.vesti(p)); C.regia = (...a) => (this.q ? this.regia(...a) : this.suo.regia(...a))
     C.veste = (u, dt, d) => (u.gesti ? this.veste(u, dt, d) : this.suo.veste(u, dt, d)); C.passo = (S, dt, A) => { this.prima(S, dt, A); this.suo.passo(S, dt, A) }; C.salita = (S, dt, A) => { this.biglietto(S, A); passaTempo(this.M, dt); this.suo.salita(S, dt, A) }
@@ -92,7 +92,7 @@ export class Fermo {
   /** Quello che hai addosso adesso e che non dovresti avere. fonti: altri temi possono aggiungere la loro (l'erba). */
   addosso() {
     const az = this.C.az, R = this.S?.R?.extra?.inGiro?.roba, A = { erba: 0, roba: R?.lista?.filter((o) => o.dove !== 'fuori').length ?? 0, arma: !!(az.armi?.arma || az.armi?.zaino?.length || az.granate?.ho) }
-    for (const f of this.fonti ?? []) { const q = f() ?? {}; A.erba += q.erba ?? 0; A.roba += q.roba ?? 0; A.arma ||= !!q.arma } return A
+    for (const f of this.fonti) { const q = f() ?? {}; A.erba += q.erba ?? 0; A.roba += q.roba ?? 0; A.arma ||= !!q.arma } return A
   }
 
   // ───────── L'ingresso
