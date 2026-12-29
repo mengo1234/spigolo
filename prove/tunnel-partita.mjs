@@ -46,5 +46,6 @@ try {
     for (const cosa of ['niente', 'tracce', 'duna', 'neve', 'tunnel', 'ombre']) { const t = await guarda(cosa); if (t) console.log('  ' + n + ' ' + t); await foto(n + '-' + cosa) } await p.evaluate(() => window.torna?.()) }
   // con la nevicata, e di notte
   for (const [n, meteo, ora] of [['8-nevica-dentro', 'nevicata', 11.5], ['9-notte', 'sereno', 22]]) { await p.evaluate(async (meteo, ora) => { const M = __s.scena.ap, a = al(30); M.cielo.meteo?.(meteo, 0); M.cielo.ora?.(ora, 0); __s.S.giro.vai(a.x, a.z, a.rotta); __s.scena.salta = true; M.prepara(a.x, a.z); await M.pronto; for (let i = 0; i < 45; i++) { tieni(); __s.S.d.v = 5; unPasso() } }, meteo, ora); await foto(n) }
+  if (await p.evaluate(() => !!__s.scena.ap.montagna?.mammut)) await (await import('./mammut-partita.js')).mammutPartita(p, foto, ok)
 } catch (e) { ko++; console.log('NO', String(e.stack).slice(0, 900)) } finally { await b.close() }
 console.log(ko ? `${ko} NO` : 'tutto bene'); process.exit(ko ? 1 : 0)
