@@ -7,6 +7,7 @@ import { luceStudio } from '/prove/luce-studio.js'
 import { Banco } from '../src/banco.js'
 import { trame } from '../src/sostanze.js'
 import { modello, muovi, vernicia, GELO } from '../src/armi-modelli.js'
+import { GOCCE } from '../src/superfici-armi.js'
 import { Cortina, CORTINA } from '../src/cortina.js'
 const r = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), antialias: true, preserveDrawingBuffer: true }); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.toneMapping = THREE.CustomToneMapping; r.toneMappingExposure = 0.76
 const A = { r, scena: new THREE.Scene() }; luceStudio(A); const s = A.scena, c = new THREE.PerspectiveCamera(30, 1, 0.01, 500), SOLE = new THREE.Vector3(0.62, 0.55, 0.5).normalize()
@@ -23,6 +24,7 @@ let nube = null
 window.fumo = (t, vento = [1.2, 0.3]) => { nube?.spegni(); nube ??= new Cortina(s, suolo); nube.vento = () => vento; const q = { x: 0, y: suolo(0, -9) + 0.03, z: -9 }; for (let k = 0; k < t * 60; k++) { if (k < CORTINA.dura * 60) nube.soffia(q, 1 / 60, 1, 0); nube.passo(1 / 60) } return nube.quante }
 window.costoFumo = (n = 40) => { const gl = r.getContext(), px = new Uint8Array(4), giro = (v) => { nube.m.visible = v; const t = performance.now(); for (let i = 0; i < 4; i++) r.render(s, c); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); return (performance.now() - t) / 4 }, C = [], S = []; giro(true); giro(false); for (let i = 0; i < n; i++) { C.push(giro(true)); S.push(giro(false)) } nube.m.visible = true; const m = (a) => a.sort((x, y) => x - y)[a.length >> 1]; return +(m(C) - m(S)).toFixed(3) }
 window.via = () => nube?.spegni()
+window.gocce = (v) => { GOCCE.value = v }
 window.gelo = (b, n) => GELO.value.set(b, n)
 /** da = posizione della macchina, a = punto guardato */
 window.scatta = (da, a, fov = 30) => { r.setSize(innerWidth, innerHeight, false); c.aspect = innerWidth / innerHeight; c.fov = fov; c.updateProjectionMatrix(); c.position.set(...da); c.lookAt(...a); A.volta.position.copy(c.position); r.render(s, c); return r.domElement.toDataURL('image/jpeg', 0.92).split(',')[1] }
