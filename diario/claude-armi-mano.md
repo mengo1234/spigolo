@@ -10,7 +10,7 @@
 - Bastoncini: non spariscono più mirando, pendono dal polso.
 
 **Cambi di gioco da sapere:** pistola da 9 a 14 colpi (7 per caricatore), fucile da caccia da 5 a 8 (4 per volta), per avere una scorta da ricaricare. Le altre hanno gli stessi colpi di prima. La doppietta ora ricarica con le mani (1,8 s) invece di aspettare 1,6 s.
-Pompa, mitraglietta e lanciavernice hanno `provvisoria: true`: nel gioco non si trovano. Le prime due si accendono quando oggetti ha guardato i modelli (peso 0,018 e 0,01). Per non far salire le armi e le quattro granate nuove oltre il 35 % dei cubi, i pesi delle armi di prima sono scesi: caccia, doppietta e biathlon da 0,035 a 0,022, sparaneve da 0,045 a 0,03. Il lanciavernice aspetta la vernice di furto-auto.
+Pompa e mitraglietta si trovano nei cubi (peso 0,018 e 0,01): oggetti ha guardato i modelli nello studio. Per non far salire le armi e le quattro granate nuove oltre il 35 % dei cubi, i pesi delle armi di prima sono scesi: caccia, doppietta e biathlon da 0,035 a 0,022, sparaneve da 0,045 a 0,03. Il lanciavernice aspetta la vernice di furto-auto.
 Bossoli e caricatori a terra li fa `src/resti-armi.js`; lo zaino mostra anche i pezzi mobili; i suoni si preparano quando l'arma arriva in mano (`suoni.prepara`).
 
 **Prove:** `arma-in-mano` (otto armi × piedi, sci, tavola; mano sotto 7 m/s e a meno di 4 cm dal posto; pompa interrotta spara dopo 0,33 s; nessuna arma spara verso un bambino), `ricarica-armi`, `zaino-armi`, `armi conti`, `protetti-urti`. Foto: `prove/foto-ricarica.mjs`, `prove/foto-prese.mjs`. `armi conti` ora lascia più colpi alle armi a raffica e a getto (al massimo due cariche).
