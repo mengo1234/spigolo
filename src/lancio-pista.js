@@ -35,6 +35,7 @@ export function lanciaSci(p, T) {
 /** Le braccia. tavola: quelle di partenza le mette tavola-posa.js, qui va la meta intera; altra: quanto lavora la sinistra (col destro davanti sta dietro, e fa meno strada). */
 function braccia(p, T, tavola = false, altra = 0.9) {
   const B = { ...(p.braccia ?? {}) }, a = strada(SOPRA, T.u, []), b = strada(SOTTO, T.u, [])
+  if (tavola && altra > 0.5) b[0] += 0.5 * dolce(0, 0.25, T.u) * (1 - dolce(0.26, 0.38, T.u)) // col petto già girato la mano passerebbe addosso al casco: l'avambraccio sta più largo
   const k = tavola ? 1 : T.k, s = altra * Math.max(T.mira, T.tira); B.sopraD = mischia(B.sopraD ?? a, a, k); B.sottoD = mischia(B.sottoD ?? b, b, k)
   if (tavola) { const q = T.tira / (T.mira + T.tira || 1); B.sopraS = mischia(MIRA[0], TIRA[0], q); B.sottoS = mischia(MIRA[1], TIRA[1], q) }
   else for (const [V, k] of [[MIRA, T.mira * altra], [TIRA, T.tira * altra]]) if (k > 0) { B.sopraS = mischia(B.sopraS ?? V[0], V[0], k); B.sottoS = mischia(B.sottoS ?? V[1], V[1], k) }

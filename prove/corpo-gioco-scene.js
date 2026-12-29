@@ -8,6 +8,7 @@ function* pronto(attrezzo) {
   comanda(); ora = {}; via(posto('pista', [0.2, 0.42], 90), 11, attrezzo); const T = () => __s.scena.tu, si = () => (attrezzo !== 'tavola' || (T().tavola3d?.pronta && T().tavola3d.lama.visible)) && disegnabile(T().gruppo), t0 = Date.now()
   for (let i = 0; i < 110 && (i < 14 || !si()); i++) { passi(2); scatto(''); yield { aspetta: 400 } } // gli attrezzi arrivano nel tempo vero, e solo se si disegna
   yield scatto(`${attrezzo}: tutto disegnabile ${si()} dopo ${((Date.now() - t0) / 1000).toFixed(0)} s, in coda ${__s.scena.guardia?.fila?.length ?? '?'}`)
+  if (!si()) { const N = []; T().gruppo.traverse((o) => { if (o.material && !Array.isArray(o.material) && !disegnabile(o)) N.push(o.name || o.material.name || o.type) }); console.warn('non disegnabili:', N.slice(0, 12).join(', '), '· tavola', !!T().tavola3d?.pronta, !!T().tavola3d?.lama?.visible) }
   via(posto('pista', [0.2, 0.42], 90), 11, attrezzo); passi(20)
 }
 const fianco = (dice) => daQui([0.9, 3.4, 1.2], [0.3, 0, 0.95], dice, 44)
