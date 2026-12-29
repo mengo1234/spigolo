@@ -5,30 +5,12 @@ import puppeteer from 'puppeteer-core'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { SCENE as TRAMA, PERSONALI } from './storie-scene.mjs'
 const versione = process.argv[2]; if (!['prima', 'dopo'].includes(versione)) { console.error('Scrivi prima o dopo'); process.exit(2) }
 const STORIE = !!process.env.STORIE // le quattro storie personali: prove/spigolo-storie.mjs
 const DOVE = join(process.env.USCITE ?? fileURLToPath(new URL('uscite/trama', import.meta.url)), (STORIE ? 'storie-' : 'trama-') + versione); mkdirSync(DOVE, { recursive: true })
 const MISURE = { telefono: [412, 915], steso: [915, 412], computer: [1280, 800] }
-// m: missione, i: tappa, s: metri sciati prima della foto; d: proposta; scena: tappa parlata; riga: quale battuta; scelta: ci si ferma alla domanda; chi: la presenza nel mondo
-const SCENE = {
-  'toni-proposta': { d: 'lama', riga: 0 }, valanga: { m: 'ladro', tipo: 'valanga', s: 110 },
-  'ilse-proposta': { d: 'timbro', riga: 0 }, 'ilse-scelta': { d: 'timbro', scelta: 1 }, ronda: { m: 'timbro', tipo: 'ronda', s: 75 }, 'bomba-parla': { m: 'timbro', scena: 1, di: 'bomba' },
-  ascolto: { m: 'ronzio', tipo: 'ascolto', s: 60 }, 'thea-incontro': { m: 'ronzio', scena: 2, riga: 0 }, fianco: { m: 'fianco', tipo: 'fianco', s: 120 }, 'fianco-aspetta': { m: 'fianco', tipo: 'fianco', s: 120, fermati: 5 }, 'kassian-zaino': { m: 'fianco', scena: 2, scelta: 1 },
-  'nastro-scelta': { m: 'nastro', scena: 0, scelta: 1 }, leggero: { m: 'nastro', tipo: 'leggero', s: 120, nastro: 1 }, fuga: { m: 'nastro', tipo: 'fuga', s: 90, nastro: 0 }, 'ilse-firma': { m: 'nastro', scena: 4, nastro: 1, riga: 5 },
-  'mondo-loris': { chi: 'loris', nastro: 0 }, 'mondo-thea': { chi: 'thea', nastro: 1 }, 'loris-saluto': { chi: 'loris', nastro: 0, parla: 1 },
-  'giacca-scelta': { m: 'giacca', scena: 1, scelta: 1 }, filo: { m: 'giacca', tipo: 'filo', s: 130 }, 'guardie-buio': { m: 'ufficio', tipo: 'passaggio', s: 112 }, 'thea-ottobre': { m: 'ufficio', scena: 2, riga: 3 },
-  avvisa: { m: 'versante', tipo: 'raggiungi', s: 40 }, 'loris-neve': { m: 'versante', scena: 2, scelta: 1 }, 'ilse-giovedi': { m: 'versante', scena: 2, di: 'ilse' }, 'kassian-magazzino': { m: 'squadra', scena: 1, riga: 0 },
-  'firma-fuga': { m: 'firma', tipo: 'fuga', s: 90 }, 'firma-scelta': { m: 'firma', scena: 2, scelta: 1 }, 'fine-zero': { m: 'firma', scena: 2, fine: 'zero', riga: 2 }, 'fine-sette': { m: 'firma', scena: 2, fine: 'sette', riga: 0 }, 'fine-tutti': { m: 'firma', scena: 2, fine: 'tutti', riga: 1 },
-  'mondo-zero': { chi: 'ilse', epilogo: 'zero' }, 'mondo-sette': { chi: 'sepp', epilogo: 'sette' }, 'mondo-tutti': { chi: 'greta', epilogo: 'tutti' },
-}
-// quando: si scia finché succede; scelte: quello che è stato deciso prima; pista: quale delle presenze con quella faccia; notte: per ultima
-const PERSONALI = {
-  'toni-greta': { d: 'macchia', riga: 4 }, 'segno-toni': { m: 'macchia', tipo: 'pedina', quando: 't.C.scruta && t.C.s - t.s < 40', occhio: [-5, 3.5, 2.2, 30] }, 'toni-abete': { m: 'macchia', scena: 2, riga: 4 }, bufera: { m: 'bianco', tipo: 'bufera', s: 60, quando: 't.fase === "raffica"' }, 'bufera-calma': { m: 'bianco', tipo: 'bufera', s: 40, quando: 't.fase === "calma" && t.prossimo && t.prossimo.s - t.s < 18' }, 'bufera-toni': { m: 'bianco', scena: 0, riga: 2 }, 'lezione-scelta': { m: 'lezione', scena: 3, scelta: 1 },
-  'rudi-lezione': { m: 'perdere', tipo: 'perdi', s: 120 }, 'slitta-storta': { m: 'colletta', tipo: 'slitta', s: 90 }, 'volpe-prima': { m: 'domenica', scena: 0, riga: 0 }, domenica: { m: 'domenica', tipo: 'perdi', s: 415 }, 'volpe-capisce': { m: 'domenica', scena: 3, arrivo: 'secondo', di: 'volpe' },
-  'milo-corda': { m: 'riprese', scena: 2, scelta: 1 }, riprendi: { m: 'riprese', tipo: 'riprendi', s: 90, quando: 't.dentro' }, artva: { m: 'sotto', tipo: 'artva', s: 30, quando: 't.metri && t.metri < 16' }, scava: { m: 'sotto', tipo: 'artva', quando: 't.fase === "scava" && t.fatto > 0.6' }, 'samuel-fuori': { m: 'sotto', scena: 1, riga: 2 }, 'segno-milo': { m: 'scheda', tipo: 'pedina', quando: 't.C.scruta && t.C.s - t.s < 40' }, 'milo-scheda': { m: 'scheda', scena: 3, scelta: 1 },
-  'dopo-toni-detto': { chi: 'toni', scelte: { occhi: 1 } }, 'dopo-toni-zitto': { chi: 'p1', scelte: { occhi: 0 } }, 'dopo-negozio-chiuso': { chi: 'rudi', scelte: { gara: 1 } }, 'dopo-negozio-aperto': { chi: 'rudi', scelte: { gara: 0 } }, 'dopo-slitta-nuova': { chi: 'p4', scelte: { gara: 1 } }, 'dopo-slitta-vecchia': { chi: 'p4', scelte: { gara: 0 } }, 'dopo-strada-chiusa': { chi: 'p3', scelte: { sbarra: 1 } }, 'dopo-strada-aperta': { chi: 'p3', scelte: { sbarra: 0 }, epilogo: 'zero' }, 'dopo-strada-tardi': { chi: 'p3', scelte: { sbarra: 0 }, epilogo: 'tutti' }, 'dopo-milo-corda': { chi: 'milo', scelte: { video: 1 } }, 'dopo-samuel': { chi: 'p2', scelte: { video: 0 } }, 'dopo-otto-parla': { chi: 'p3', scelte: { sbarra: 1 }, parla: 1 },
-  'otto-proposta': { d: 'notte', riga: 4, notte: 1 }, 'otto-rosa': { m: 'notte', scena: 1, riga: 6, notte: 1 }, 'otto-sbarra': { m: 'sbarra', scena: 1, riga: 0, notte: 1 }, 'fari-buca': { m: 'notte', tipo: 'fari', s: 60, quando: 't.prossima && t.prossima.s - t.s < 13 && t.prossima.s - t.s > 8 && t.messe > 0', notte: 1, occhio: [-7, 5, 3.4, 11] }, 'fari-gatto': { m: 'notte', tipo: 'fari', s: 90, quando: 't.messe > 0 && t.g < 22', notte: 1, occhio: [13, 7, 3.2, -12] }, 'sbarra-scelta': { m: 'sbarra', scena: 3, scelta: 1, notte: 1 }, fari: { m: 'notte', tipo: 'fari', s: 90, quando: 't.messe > 0', notte: 1 },
-}
+const SCENE = { ...TRAMA }
 if (STORIE) { for (const k of Object.keys(SCENE)) delete SCENE[k]; Object.assign(SCENE, PERSONALI) }
 const lancia = () => puppeteer.launch({ executablePath: process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 900000, args: ['--enable-gpu', `--use-angle=${process.env.ANGOLO ?? 'd3d11'}`, '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] })
 let b = await lancia()

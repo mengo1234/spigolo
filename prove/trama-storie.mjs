@@ -9,10 +9,11 @@ import { Vivo } from '../src/vivo.js'
 import { MISSIONI } from '../src/trama.js'
 import { STORIE, TRACCE, VOCI } from '../src/trama-storie.js'
 import { FIGURE } from '../src/figure.js'
-import { ripara } from '../src/storia.js'
+import { persone, ripara } from '../src/storia.js'
 import { PERSONE } from '../src/personaggi.js'
 import { Progressi } from '../src/progressi.js'
 
+process.on('unhandledRejection', (e) => { if (!/BASE_URL/.test(e?.message)) throw e }) // i modelli 3D in Node non si caricano: qui non servono
 const PEZZO = process.argv[2]; if (PEZZO && !['rami', 'resto'].includes(PEZZO)) throw Error('Pezzo sconosciuto: ' + PEZZO); const tocca = (p) => !PEZZO || PEZZO === p
 const righe = [], prova = (nome, ok, nota = '') => { righe.push(ok); console.log(ok ? '✓' : '✗ NO', nome, nota) }
 const T = montagna(), seme = (s) => () => { s = (s * 16807) % 2147483647; return s / 2147483647 }, DT = 1 / 60, copia = (o) => JSON.parse(JSON.stringify(o))
@@ -87,6 +88,13 @@ for (const k of ['occhi', 'gara', 'sbarra', 'video']) for (const v of [0, 1]) if
 { const C = seme(5), R = () => [null, undefined, 0, 1, -1, 1e99, NaN, 'x', [], {}, true, 'primo', 'constructor'][C() * 13 | 0]; let rotti = 0, dove = ''; for (let k = 0; k < 3000; k++) { const io = { trama: { fatte: Object.fromEntries(MISSIONI.filter(() => C() < 0.97).map((m) => [m.id, C() < 0.95 ? 2 : R()])), fini: { oro: 1 }, scelte: { occhi: R(), gara: R(), sbarra: R(), corda: R(), video: R() }, epilogo: R(), epiloghi: R(), ora: { id: C() < 0.8 ? STORIE[C() * 12 | 0].id : R(), tappa: C() < 0.5 ? C() * 6 | 0 : R(), arrivo: R(), s: R() } } }
   try { const q = ripara(io); if (MISSIONI.some((m) => q.fatte[m.id] && m.dopo.some((d) => !q.fatte[d])) || ['occhi', 'gara', 'sbarra', 'corda', 'video'].some((c) => ![undefined, 0, 1].includes(q.scelte[c])) || (q.ora && !(q.ora.tappa >= 0))) throw Error('incoerente'); JSON.stringify(q) } catch (e) { rotti++; dove ||= e.message } } prova('tremila salvataggi rovinati si riparano', !rotti, dove) }
 { const io = nuovo({ fatte: Object.fromEntries(MISSIONI.slice(0, MISSIONI.findIndex((m) => m.id === primeDi)).filter((m) => !['finale', 'firma', 'nastro', 'squadra'].includes(m.id)).map((m) => [m.id, 3])) }); ripara(io); prova('prima della Discesa le storie non si vedono', !gioca(io).H.storia.aperte().some((m) => m.storia)) }
+
+// ───────── chi serve si prepara prima di dover comparire
+{ const male = []; let insieme = 0, massimo = 0; const attori = new Map(), G = gioca(nuovo(base('macchia'))), via = (f) => new Promise((r) => setTimeout(r, f)), vuota = async () => { while (G.H.chiamando || G.H.attesi?.length) await via(1) }
+  G.H.scena = { compagnia: { attori, di(chi) { let a = attori.get(chi.id); if (!a) { massimo = Math.max(massimo, ++insieme); a = { fatto: via(1).then(() => { insieme-- }) }; attori.set(chi.id, a) } return a } } }
+  for (const M of MISSIONI) { attori.clear(); G.H.convoca(persone(M)); await vuota(); for (const t of M.tappe) for (const id of [t.chi, t.guardie].flat()) if (id && id !== 'bomba' && !attori.has(PERSONE[id]?.id ?? id)) male.push(`${M.id}: ${id}`) }
+  prova('le persone di ogni missione si chiamano in anticipo, una per volta', !male.length && massimo === 1, male.join(' · ') + ' insieme ' + massimo)
+  attori.clear(); const g = G.H.storia.datori[0]; G.S.giro.vai(g.x - g.tx * 380, g.z - g.tz * 380, 0); for (let i = 0; i < 90; i++) G.passo(); prova('chi ti aspetta si prepara già da lontano', attori.size > 0, String(attori.size)) }
 
 // ───────── dati: scene, parole, figure
 { const male = [], stati = []; let n = 0; for (const milo of [0, 1]) for (const corda of [0, 1]) for (const arrivo of [null, 'primo', 'secondo']) for (const detto of [false, true]) stati.push({ scelte: { milo, corda }, fatte: {}, tecnica: {}, arrivo, detto })

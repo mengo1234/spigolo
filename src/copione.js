@@ -50,6 +50,12 @@ export class Copione {
       persona: (id) => this.persona(id), sposta: (P) => this.sposta(P), radio: (id, t, forza) => this.radio(id, t, forza), suona: (n) => this.suona(n), fx: (n, q) => this.scena?.fx?.(n, q), manda: (t, q) => this.filo.manda(t, q), scegli: (l) => l[this.caso() * l.length | 0],
       tecnica: (k, v) => { v = Number.isFinite(v) ? Math.min(1, Math.max(0, v)) : 0; O.voti.push(v); const T = this.storia.T.tecnica; T[k] = Math.max(T[k] ?? 0, +v.toFixed(2)) } }
   }
+  /** Il corpo di una persona nuova (vestiti da cucire, programmi della scheda grafica) ci mette dei secondi, e finché non è pronto quella persona non si vede. Il palco lo chiedeva solo a cento metri:
+   *  la prima guardia faceva la ronda invisibile. Qui si chiede appena si sa chi serve, uno per volta, nell'ordine in cui lo si incontra. */
+  convoca(nomi) {
+    const A = this.scena?.compagnia, F = this.attesi ??= []; if (!A?.di) return; for (const id of nomi) if (id && id !== 'bomba' && !F.includes(id) && !A.attori?.has(chiE(id)?.id)) F.push(id)
+    if (this.chiamando || !F.length) return; this.chiamando = true; Promise.race([A.di(chiE(F.shift())).fatto, new Promise((f) => setTimeout(f, 20000))]).catch(() => {}).then(() => { this.chiamando = false; this.convoca([]) })
+  }
   radio(id, testo, forza = true) { this.detto = { id, testo }; this.scena?.radio?.(chiE(id), testo, forza) }
   suona(n) { this.scena?.suona?.(n) }
   avviso(...q) { this.scena?.avviso?.(...q) }

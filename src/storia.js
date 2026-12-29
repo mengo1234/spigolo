@@ -33,6 +33,8 @@ export function ripara(io) {
   io.trama = T; return T
 }
 
+/** Chi si incontra in una missione, dalla tappa i in poi, nell'ordine in cui compare. */
+export const persone = (M, i = 0) => [...new Set([i ? null : M.chi, ...M.tappe.slice(i).flatMap((q) => [q.chi ?? (q.scena ? M.chi : null), q.guardie, q.da]).flat()].filter((n) => typeof n === 'string' && n !== 'qui'))]
 export class Storia {
   constructor(H) { this.H = H; this.T = ripara(H.io); this.ora = null; this.datori = []; this.lavoretti = []; this.t = 0; this.giro = 0; this.no = new Map(); this.aggiorna() }
 
@@ -94,14 +96,14 @@ export class Storia {
   propone(g) {
     const { H, T } = this, M = g.M, riprende = T.ora?.id === M.id && T.ora.tappa > 0; this.x = this.ricordi(M); this.x.accetta = false
     const copione = riprende ? [[M.chi, 'Riprendiamo da dove eravamo?', { g: 'annuisce' }], { scelte: [['no', 'Dopo', 'no'], ['via', 'Riprendo', 'si']], muto: 'no' }, '#si', { fa: 'accetta' }, '>fine', '#no', [M.chi, 'Quando vuoi. Sono qui.', { g: 'spalle' }]] : M.proposta
-    if (M.notte) H.aria.notte = 1 // chi fa il turno di notte te lo racconta di notte
+    H.convoca?.(persone(M)); if (M.notte) H.aria.notte = 1 // chi fa il turno di notte te lo racconta di notte
     H.apri(copione, { [M.chi]: g.C }, this.x, () => { if (M.notte) H.aria.notte = 0; if (this.x.accetta) this.parte(g, riprende ? T.ora.tappa : 0); else this.no.set(g.chiave, { via: false }) }, { giraTi: g })
   }
   ricordi(M) { const T = this.T, S = this; return { scelte: T.scelte, fatte: T.fatte, tecnica: T.tecnica, fine: T.fine, epilogo: T.epilogo, errori: 0, volte: T.volte, tu: this.H.tu, arrivo: T.ora?.arrivo ?? null, fa(che, q) { if (che === 'accetta') this.accetta = true; else if (che === 'ricorda') { T.scelte[q.cosa] = q.vale; S.H.salva() } else if (che === 'finisci') this.finisci = q.come } } }
   parte(g, i = 0) {
     if (this.ora || !this.H.occupa()) return false
     const M = g.M; if (i === 0) { this.T.ora = null } this.ora = { g, M, i, errori: 0, cadute: 0, voti: [], x: this.ricordi(M) }; if (i === 0) this.ora.x.arrivo = null
-    this.H.manda('missione', { id: M.id, stato: 'parte' }); this.tappa(i, true); return true
+    this.H.convoca?.(persone(M, i)); this.H.manda('missione', { id: M.id, stato: 'parte' }); this.tappa(i, true); return true
   }
   /** Comincia la tappa i. `prima`: ci si arriva da fermi (proposta o nuovo tentativo), non sciando. */
   tappa(i, prima = false) {
@@ -130,7 +132,7 @@ export class Storia {
 
   passo(dt) {
     const O = this.ora; this.t += dt
-    if (!O) { if ((this.ogni = (this.ogni ?? 5) - dt) < 0) { this.ogni = 5; this.rinfresca() } return }
+    if (!O) { if ((this.occhiata = (this.occhiata ?? 0) - dt) < 0) { this.occhiata = 1; const { d } = this.H; this.H.convoca?.(this.datori.map((g) => [Math.hypot(g.x - d.x, g.z - d.z), g.M.chi]).filter(([r]) => r < 420).sort((a, b) => a[0] - b[0]).slice(0, 2).map(([, id]) => id)) } if ((this.ogni = (this.ogni ?? 5) - dt) < 0) { this.ogni = 5; this.rinfresca() } return }
     if (!O.t) return
     const r = O.t.passo(dt); if (!r || this.ora !== O) return
     if (r === 'fatta') { O.s = O.t.s; O.x.visto = O.t.fallo && true; O.x.arrivo = null; this.H.manda('missione', { id: O.M.id, stato: 'passo' }); this.H.suona('traguardo'); this.tappa(O.i + 1) }
