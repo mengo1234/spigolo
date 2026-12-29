@@ -35,7 +35,7 @@ export const GESTI = {
 }
 const SEDUTO = { t: 1.75, causa: 'busto', lato: 1, s: 4 } // seduto nella neve, le mani dietro: un istante della caduta
 // Le gambe di chi sta seduto e parla: distese avanti e un po' piegate, una più dell'altra, ginocchia sopra i piedi e punte in su. Nella caduta erano a metà del rialzarsi, storte.
-const GAMBE_SEDUTE = { p: [[0.02, 0.14, -0.48], [0.31, 0.14, -0.35]], gi: [[-0.1, 1, -0.3], [0.12, 1, -0.3]], sc: [[-0.12, 0.75, -0.65], [0.14, 0.7, -0.7]] }
+const GAMBE_SEDUTE = { p: [[0.02, 0.14, -0.48], [0.31, 0.14, -0.35]], gi: [[-0.1, 1, -0.3], [0.12, 1, -0.3]], sc: [[-0.07, 0.5, -0.86], [0.09, 0.45, -0.89]] }
 const IN_BARELLA = { t: 1.62, causa: 'busto', lato: 1, s: 4 }
 const TESTA_SU = 36 // il busto seduto è chinato di 24°: la testa si rialza e guarda un po' in su, verso chi sta in piedi
 // Le lettere e la bocca: [apri, stretta, larga]
