@@ -3,9 +3,10 @@
 import { akjaSoccorso, slittinoLarice } from './slitte-pista.js'
 import { cestinoDoghe, pancaLarice } from './arredo-piazzole.js'
 import { tipografia } from './sostanze.js'
-import { cerchio, targa } from './banco.js'
 import { cingolo } from './cingoli.js'
-import { logoIn, stampaMarca } from './stampe-marche.js'
+import { lancia as lanciaNuova, ventola as cannoneNuovo } from './cannoni.js'
+import { paramano, paraneve, scocca } from './carena-moto.js'
+import { logoIn } from './stampe-marche.js'
 import { SCI, foglioAttrezzo, formaSci } from './attrezzi-grafiche.js'
 import { sceltaGente } from './attrezzi-gente.js'
 
@@ -16,96 +17,10 @@ export const scritta = (testo, w, h, fondo, colore, { px = h * 0.72, peso = 800,
   x.fillStyle = fondo; x.fillRect(0, 0, w, h); if (orlo) { x.strokeStyle = orlo; x.lineWidth = h * 0.06; x.strokeRect(h * 0.06, h * 0.06, w - h * 0.12, h - h * 0.12) }
   x.fillStyle = colore; x.font = (corsivo ? 'italic ' : '') + font(px, peso); x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(testo, w / 2, h * 0.54, w * 0.92)
 })
-const pericolo = () => T('triangolo', 64, 64, (x) => { x.fillStyle = '#d9a514'; x.fillRect(0, 0, 64, 64); x.fillStyle = '#17181a'; x.beginPath(); x.moveTo(32, 6); x.lineTo(60, 56); x.lineTo(4, 56); x.fill(); x.fillStyle = '#e9b41a'; x.beginPath(); x.moveTo(32, 15); x.lineTo(53, 52); x.lineTo(11, 52); x.fill(); x.fillStyle = '#17181a'; x.beginPath(); x.moveTo(35, 21); x.lineTo(25, 37); x.lineTo(32, 37); x.lineTo(28, 49); x.lineTo(40, 32); x.lineTo(33, 32); x.fill() })
-const manopole = () => T('quadro', 128, 176, (x) => { // la porta del quadro: spie, tasti, etichette
-  x.fillStyle = '#d4d6d3'; x.fillRect(0, 0, 128, 176); x.fillStyle = '#15191e'; x.fillRect(14, 16, 100, 52); x.fillStyle = '#5fc7a4'; x.fillRect(20, 22, 88, 26); x.fillStyle = '#0c2b22'; x.font = font(20, 700); x.fillText('-6,4°  82%', 24, 42)
-  for (const [i, c] of ['#1f9a4a', '#c22a22', '#d99a16'].entries()) { x.fillStyle = '#555b60'; x.beginPath(); x.arc(30 + i * 34, 92, 12, 0, 7); x.fill(); x.fillStyle = c; x.beginPath(); x.arc(30 + i * 34, 92, 9, 0, 7); x.fill() }
-  x.fillStyle = '#7b8084'; x.fillRect(16, 118, 96, 2); x.fillStyle = '#23282d'; x.font = font(15, 600); x.fillText('BUFERA 60 · 400 V', 18, 138); x.fillText('Vorsicht · Attenzione', 18, 158, 96)
-})
 
-/** Il piede comune di cannoni e lance: palo zincato, flangia bullonata, materasso allacciato, neve attorno. */
-function piede(B, alto, colore) {
-  B.con('#b9bfc4', 'zinco', 0.25).palo(0, 0, -0.4, alto, 0.105, 16)
-  B.tornio([[0.24, 0.02], [0.245, 0.03], [0.245, 0.055], [0.23, 0.065], [0.12, 0.065]], 20)
-  for (let k = 0; k < 6; k++) { const a = k / 6 * 6.283 + 0.3; B.bullone(Math.cos(a) * 0.19, 0.07, Math.sin(a) * 0.19, 0.018, [-PI / 2, 0, 0]) }
-  // materasso: spicchi di gommapiuma cuciti, un po' schiacciati, chiusi da tre cinghie
-  const h = 2.16, y0 = -0.2, CINGHIE = [0.294, 0.586, 0.88], r = (a, v) => 0.285 + 0.016 * Math.abs(Math.sin(a * 4)) - CINGHIE.reduce((s, c) => s + 0.016 * Math.exp(-(((v - c) / 0.028) ** 2)), 0) - 0.03 * (Math.max(0, v - 0.95) / 0.05) ** 2 - 0.03 * (Math.max(0, 0.05 - v) / 0.05) ** 2
-  B.con(colore, 'materasso', 0.35).griglia(B.tondo(40), B.grado > 1 ? 34 : 10, (u, v) => { const a = u * 2 * PI, R = r(a, v); return [Math.cos(a) * R, y0 + v * h, Math.sin(a) * R] }, { giro: true, rovescia: true, metri: [1.8, h] })
-  B.tornio([[0.265, y0 + h - 0.004], [0.12, y0 + h - 0.012]], 24)
-  if (B.grado) for (const v of CINGHIE) { B.con('#1b1d20', 'tessuto').tornio([[0.287, y0 + v * h - 0.022], [0.292, y0 + v * h - 0.02], [0.292, y0 + v * h + 0.02], [0.287, y0 + v * h + 0.022]], 28); B.con('#aeb4b8', 'alluminio').scatola([0.07, 0.055, 0.016], [0.11, y0 + v * h, 0.272], [0, 0.38, 0], 0.006) }
-  B.con('#ffffff', 'pvc', 0.2).etichetta(stampaMarca('bufera', 256, 72, { fondo: colore, colore: '#f1f2ee', filo: '#8fe3ff' }), 0.306, -0.62, 0.62, 1.22, 1.52)
-  B.cumulo(0, 0, 0.95, 0.17, 0.27, 2.2, 4)
-}
-
-/** Il cannone a ventola, sul palo: bocca con la corona degli ugelli, girante, griglia dietro, quadro elettrico, manichette. */
-export function* ventola(B) {
-  const GIALLO = '#d9a21c', NERO = '#1c1f22'
-  piede(B, 2.42, '#1c3f78'); yield
-  // ralla e forcella
-  B.con('#6f767b', 'zinco').tornio([[0.12, 2.32], [0.2, 2.34], [0.2, 2.34], [0.2, 2.42], [0.23, 2.42], [0.23, 2.42], [0.23, 2.48], [0.2, 2.5], [0, 2.5]], 22)
-  B.con(NERO, 'vernice', 0.5).scatola([0.42, 0.1, 0.26], [0, 2.55, 0], null, 0.02)
-  for (const l of [-1, 1]) { B.curvo([[l * 0.12, 2.56, 0], [l * 0.42, 2.58, 0], [l * 0.6, 2.66, 0], [l * 0.655, 2.82, 0], [l * 0.655, 3.28, 0]], 0.052, 10); B.con('#8b9297', 'zinco', 0.3).tornio([[0, 0.05], [0.05, 0.05], [0.09, 0.035], [0.09, 0.035], [0.09, -0.06], [0.07, -0.07]], 16, [l * 0.67, 3.2, 0], [0, 0, -l * PI / 2]); B.bullone(l * 0.725, 3.2, 0, 0.03, [0, l * PI / 2, 0]); B.con(NERO, 'vernice', 0.5) }
-  B.con('#a9afb4', 'alluminio').tubo([[0.3, 2.62, -0.3], [0.3, 2.94, -0.46]], 0.028, 8); B.con('#2a2d30', 'vernice').tubo([[0.3, 2.58, -0.26], [0.3, 2.78, -0.38]], 0.044, 8) // il martinetto dell'alzo
-  yield
-  yield* B.dentro([0, 3.2, 0], [-0.3, 0, 0], function* () {
-    // la botte: bordo dietro a tromba, corpo che si stringe, labbro davanti, e la pelle interna
-    B.con(GIALLO, 'vernice', 0.75).tornio([[0.50, -0.86], [0.585, -0.85], [0.6, -0.82], [0.59, -0.79], [0.55, -0.74], [0.535, -0.6], [0.525, -0.3], [0.525, -0.3], [0.532, -0.29], [0.532, -0.25], [0.525, -0.24], [0.525, -0.24], [0.505, 0.1], [0.475, 0.5], [0.475, 0.5], [0.483, 0.51], [0.483, 0.55], [0.474, 0.56], [0.465, 0.72]], 36, [0, 0, 0], [PI / 2, 0, 0])
-    B.con('#3b3e40', 'vernice').tornio([[0.435, 0.8], [0.44, 0.6], [0.485, -0.2], [0.505, -0.6], [0.5, -0.86]], 30, [0, 0, 0], [PI / 2, 0, 0]); yield
-    // corona: tre tubi d'acqua e gli ugelli d'ottone, inclinati verso il centro
-    B.con('#aab0b4', 'alluminio', 0.2); for (const [R, z] of [[0.475, 0.72], [0.478, 0.79], [0.47, 0.86]]) B.anello(R, 0.036, [0, 0, z], null, 40, 8)
-    B.con('#aab0b4', 'alluminio', 0.2).tornio([[0.44, 0.885], [0.455, 0.9], [0.49, 0.89], [0.5, 0.87]], 36, [0, 0, 0], [PI / 2, 0, 0])
-    if (B.grado > 1) for (let c = 0; c < 3; c++) for (let k = 0; k < 20; k++) { const a = (k + c / 3) / 20 * 2 * PI, R = 0.452 - c * 0.004; B.con(c === 1 ? '#c9cdd0' : '#b88a3a', 'alluminio').tornio([[0.016, 0], [0.016, 0.022], [0.009, 0.03], [0.006, 0.03]], 6, [Math.cos(a) * R, Math.sin(a) * R, 0.73 + c * 0.07], [0.6 * 0, 0, a + PI / 2]) }
-    yield
-    // girante, raddrizzatori e motore al centro
-    B.con('#2b2e31', 'vernice').tornio([[0, 0.62], [0.05, 0.6], [0.1, 0.5], [0.135, 0.36], [0.14, 0.3], [0.14, -0.4], [0.12, -0.5], [0.06, -0.56], [0, -0.57]], 20, [0, 0, 0], [PI / 2, 0, 0])
-    const pale = B.grado ? 1 : 0; if (pale) for (let k = 0; k < 11; k++) { const a = k / 11 * 2 * PI; B.con('#b98c1e', 'vernice'); B.qui([0, 0, 0.32], [0, 0, a], () => B.griglia(1, 3, (u, v) => [0.13 + u * 0.33, Math.sin((v - 0.5) * 1.1) * 0.05, (v - 0.5) * 0.3], { metri: [0.33, 0.3] })) }
-    if (pale) for (let k = 0; k < 9; k++) { const a = k / 9 * 2 * PI + 0.2; B.con('#8f969b', 'alluminio'); B.qui([0, 0, -0.45], [0, 0, a], () => B.griglia(3, 3, (u, v) => { const g = 0.85 - u * 0.45, l = (v - 0.5) * (0.24 - u * 0.05); return [0.12 + u * 0.36, Math.cos(g) * l + 0.02 * Math.sin(v * 3), Math.sin(g) * l] }, { metri: [0.36, 0.24] })) }
-    yield
-    // la griglia di dietro, bombata
-    B.con('#23262a', 'vernice', 0.15); const bomba = (r) => -0.88 - 0.13 * (1 - (r / 0.56) ** 2); if (B.grado) { for (let r = B.grado > 1 ? 0.07 : 0.14; r < 0.565; r += B.grado > 1 ? 0.07 : 0.14) B.anello(r, 0.0055, [0, 0, bomba(r)], null, 26, 4); for (let k = 0; k < 10; k++) { const a = k / 10 * PI * 2; B.tubo([0.03, 0.2, 0.38, 0.55].map((r) => [Math.cos(a) * r, Math.sin(a) * r, bomba(r) - 0.006]), 0.007, 4, { tappi: false }) } }
-    else B.disco(0.55, [0, 0, -0.86], [0, PI, 0])
-    // compressore appeso sotto, con le alette, e la maniglia per puntarlo
-    B.con(NERO, 'vernice', 0.3).scatola([0.44, 0.24, 0.52], [0, -0.66, -0.36], null, 0.03); if (B.grado > 1) for (let k = 0; k < 9; k++) B.scatola([0.46, 0.2, 0.012], [0, -0.66, -0.56 + k * 0.05], null, 0.003)
-    B.con('#a9afb4', 'alluminio').curvo([[-0.3, 0.1, -0.86], [-0.34, 0.1, -1.05], [0.34, 0.1, -1.05], [0.3, 0.1, -0.86]].map(([x, y, z]) => [x * 1.5, y, z]), 0.016, 7)
-    // il nome sui fianchi e il faro da lavoro
-    const nome = stampaMarca('bufera', 320, 80, { fondo: GIALLO, colore: '#17233a', filo: '#fff7df' }); B.con('#ffffff', 'vernice'); for (const l of [-1, 1]) B.qui([0, 0, 0], [PI / 2, 0, 0], () => B.griglia(8, 2, (u, v) => { const t = l > 0 ? 1 - v : v, z = l > 0 ? 0.44 - u * 0.62 : -0.18 + u * 0.62, R = 0.4835 + (0.5 - z) * 0.071 + 0.003, a = l * (PI / 2) + (0.5 - t) * 0.42; return [Math.sin(a) * R, z, Math.cos(a) * R] }, { zona: nome, rovescia: false }))
-    B.con(NERO, 'vernice', 0.6).scatola([0.16, 0.1, 0.07], [0.2, 0.62, 0.42], [-0.1, 0, 0], 0.014); B.con('#e9edf0', 'vetro').scatola([0.135, 0.075, 0.01], [0.2, 0.62, 0.458], [-0.1, 0, 0], 0.003)
-    B.con('#eef2f9', 'neve').griglia(12, 18, (u, v) => { const z = -0.8 + v * 1.36, a = (u - 0.5) * 1.75 * (0.8 + 0.2 * Math.sin(v * 9 + 1)), k = Math.sqrt(Math.max(0, 1 - (2 * u - 1) ** 2)) * Math.sqrt(Math.max(0, 1 - Math.max(0, Math.abs(2 * v - 1) - 0.75) ** 2 * 16)), R = 0.518 + (z < -0.6 ? (-0.6 - z) * 0.22 : (0.2 - Math.max(0.0, z)) * 0.06) + 0.082 * k * (0.85 + 0.2 * Math.sin(z * 6 + a * 3)); return [Math.sin(a) * R, Math.cos(a) * R, z] }, { metri: [0.9, 1.4], rovescia: true })
-  }); yield
-  // quadro elettrico, manichetta dell'acqua, cavi
-  B.con('#cfd2cf', 'vernice', 0.5).scatola([0.42, 0.6, 0.24], [0, 1.75, -0.47], [0, PI, 0], 0.012, { davanti: manopole() }); B.con('#8b9297', 'zinco').scatola([0.46, 0.02, 0.29], [0, 2.065, -0.48], [-0.08, 0, 0], 0.004); B.cappello([0.42, 0.25], [0, 2.075, -0.48], [-0.08, 0, 0], 0.06, 5)
-  B.con('#8b9297', 'zinco'); for (const y of [1.55, 1.95]) B.scatola([0.05, 0.05, 0.22], [0, y, -0.27], null, 0.006)
-  B.con('#ffffff', 'rifrangente').scatola([0.1, 0.1, 0.003], [0.13, 1.58, -0.593], [0, PI, 0], 0.001, { davanti: pericolo() })
-  B.con('#17191b', 'gomma', 0.3).curvo([[0.34, 0.14, -0.53], [0.342, 0.15, -0.43], [0.36, 0.3, -0.34], [0.385, 0.7, -0.31], [0.38, 1.3, -0.3], [0.42, 2.1, -0.24], [0.52, 2.7, -0.1], [0.56, 3.05, 0.25], [0.53, 3.35, 0.66]], 0.034, 9)
-  B.con('#17191b', 'gomma', 0.2).curvo([[-0.12, 2.05, -0.45], [-0.2, 2.3, -0.42], [-0.18, 2.62, -0.42], [-0.05, 2.62, -0.46]], 0.016, 6); B.curvo([[-0.14, 1.44, -0.46], [-0.18, 1.0, -0.42], [-0.3, 0.4, -0.5], [-0.42, 0.0, -0.75]], 0.018, 6)
-  // l'idrante che esce dalla neve
-  B.con('#b0281f', 'vernice', 0.8).tornio([[0.1, -0.55], [0.1, 0.26], [0.13, 0.27], [0.13, 0.3], [0.09, 0.34], [0, 0.36]], 14, [0.36, 0, -0.72]); B.con('#8b9297', 'alluminio').tornio([[0.045, 0], [0.05, 0.09], [0.045, 0.1]], 10, [0.34, 0.14, -0.62], [PI / 2, 0, 0]); B.cumulo(0.36, -0.72, 0.4, 0.07, 0.1, 4, 4)
-}
-
-/** La lancia: asta alta undici passi su un cardine, contrappeso, manichette fascettate, testa con le corone d'ugelli. */
-export function* lancia(B) {
-  piede(B, 2.2, '#1c3f78'); yield
-  B.con('#8b9297', 'zinco', 0.3).tornio([[0.17, 2.185], [0.175, 2.19], [0.175, 2.212], [0.17, 2.217], [0, 2.217]], 24); for (let k = 0; k < (B.grado > 1 ? 8 : 0); k++) { const a = (k + 0.5) / 8 * 2 * PI; B.bullone(Math.cos(a) * 0.145, 2.219, Math.sin(a) * 0.145, 0.013, [-PI / 2, 0, 0]) }
-  for (const l of [-1, 1]) { B.con('#8b9297', 'zinco', 0.3).qui([l * 0.096, 2.215, 0], [0, PI / 2, 0], () => B.lastra([[-0.115, 0], [0.115, 0], [0.115, 0.05], [0.066, 0.17], [0.045, 0.195], [0, 0.205], [-0.045, 0.195], [-0.066, 0.17], [-0.115, 0.05]], 0.016)); B.con('#6c7378', 'alluminio').tornio([[0, 0.026], [0.026, 0.024], [0.032, 0.012], [0.032, 0]], 6, [l * 0.105, 2.33, 0], [0, 0, -l * PI / 2]) }
-  if (B.grado) B.qui([0.2, 2.02, 0.02], [0, 0, 0], () => { B.con('#c2551a', 'vernice', 0.2).tornio([[0.055, -0.05], [0.06, -0.045], [0.06, -0.036], [0.03, -0.034], [0.03, 0.034], [0.06, 0.036], [0.06, 0.045], [0.055, 0.05]], 18, [0, 0, 0], [0, 0, PI / 2]); B.con('#8b9297', 'zinco', 0.2).scatola([0.13, 0.012, 0.13], [-0.005, -0.068, 0], null, 0.003).tubo([[0.05, 0, 0], [0.085, 0, 0], [0.085, 0, 0], [0.09, -0.15, 0.04], [0.09, -0.15, 0.04], [0.15, -0.15, 0.04]], 0.009, 7); B.con('#17191b', 'gomma').tubo([[0.10, -0.15, 0.04], [0.165, -0.15, 0.04]], 0.015, 8) })
-  yield* B.dentro([0, 2.33, 0], [0.3, 0, 0], function* () {
-    B.con('#bcc3c8', 'alluminio', 0.2).tubo([[0, -0.75, 0], [0, 2.6, 0], [0, 2.6, 0], [0, 7.3, 0]], (t) => 0.062 - 0.026 * t, 12); B.tornio([[0.062, 2.5], [0.075, 2.51], [0.075, 2.68], [0.055, 2.7]], 14)
-    B.con('#3a3e42', 'vernice', 0.2).tornio([[0, -1.02], [0.12, -1.0], [0.13, -0.98], [0.13, -0.62], [0.11, -0.6], [0.06, -0.6]], 16)
-    B.con('#17191b', 'gomma').tubo([[0.05, -0.4, -0.07], [0.055, 2, -0.075], [0.045, 7.1, -0.05]], 0.021, 7).tubo([[-0.05, -0.4, -0.07], [-0.055, 2, -0.075], [-0.045, 7.1, -0.05]], 0.015, 6); if (B.grado) for (let y = 0.6; y < 7; y += 0.9) { B.con('#c9a21e', 'gomma').tornio([[0.066, -0.018], [0.082, -0.014], [0.082, 0.014], [0.066, 0.018]], 12, [0, y, -0.026]) }
-    yield
-    B.con('#c9ced2', 'alluminio', 0.5).tornio([[0.036, 7.25], [0.06, 7.3], [0.06, 7.3], [0.075, 7.33], [0.075, 7.42], [0.06, 7.45], [0.06, 7.5], [0.08, 7.53], [0.08, 7.62], [0.06, 7.65], [0.06, 7.7], [0.075, 7.73], [0.075, 7.8], [0.03, 7.86], [0, 7.865]], 18)
-    if (B.grado > 1) for (const y of [7.375, 7.575, 7.765]) for (let k = 0; k < 6; k++) { const a = k / 6 * 2 * PI + y * 5; B.con('#b88a3a', 'alluminio').tornio([[0.014, 0], [0.014, 0.018], [0.007, 0.026], [0, 0.026]], 6, [Math.cos(a) * 0.078, y, Math.sin(a) * 0.078], [0, -a, -PI / 2]) }
-    B.con('#c2551a', 'rifrangente'); for (const y of [1.2, 1.5]) B.tornio([[0.062, y], [0.064, y + 0.004], [0.063, y + 0.12], [0.06, y + 0.124]], 12)
-  })
-  B.con('#a9afb4', 'alluminio').tubo([[0, 1.95, 0.12], [0, 2.95, 0.42]], 0.022, 8); B.con('#2a2d30', 'vernice').tubo([[0, 1.86, 0.1], [0, 2.4, 0.26]], 0.036, 8)
-  B.con('#1c3f78', 'vernice', 0.7).scatola([0.5, 1.22, 0.42], [0, 0.25, -0.62], null, 0.03); B.con('#ffffff', 'vernice').scatola([0.3, 0.09, 0.004], [0, 0.66, -0.832], [0, PI, 0], 0.001, { davanti: scritta('ACQUA · WASSER', 220, 48, '#1c3f78', '#eef1f4', { px: 28 }) }); B.con('#ffffff', 'rifrangente').scatola([0.12, 0.12, 0.003], [0.12, 0.46, -0.832], [0, PI, 0], 0.001, { davanti: pericolo() }); B.con('#9aa1a6', 'zinco').tubo([[-0.12, 0.42, -0.84], [-0.12, 0.42, -0.87], [-0.12, 0.54, -0.87], [-0.12, 0.54, -0.84]], 0.008, 6); B.cappello([0.5, 0.42], [0, 0.862, -0.62], null, 0.11, 2); B.cumulo(0, -0.66, 0.6, 0.1, 0.3, 6, 4)
-  if (B.grado) { // sportello: fuga, cerniere, feritoie, zoccolo; i tubi entrano dal cielo con gli attacchi rapidi
-    B.con('#0f1a2e', 'gomma').tubo([[-0.22, -0.30, -0.8325], [-0.22, 0.80, -0.8325], [-0.22, 0.80, -0.8325], [0.22, 0.80, -0.8325], [0.22, 0.80, -0.8325], [0.22, -0.30, -0.8325]], 0.0035, 4); B.con('#9aa1a6', 'zinco', 0.2); for (const y of [0.68, 0.1]) B.tubo([[0.228, y - 0.045, -0.838], [0.228, y + 0.045, -0.838]], 0.011, 8)
-    if (B.grado > 1) for (const l of [-1, 1]) for (let k = 0; k < 5; k++) B.con('#132a55', 'vernice', 0.3).scatola([0.012, 0.012, 0.24], [l * 0.252, 0.60 + k * 0.036, -0.62], [0, 0, l * 0.5], 0.003)
-    for (const [x, r] of [[0.14, 0.026], [-0.12, 0.018]]) { B.con('#a9b0b5', 'alluminio', 0.2).tornio([[r * 1.9, 0], [r * 1.9, 0.02], [r * 1.35, 0.025], [r * 1.35, 0.075], [r * 1.6, 0.08], [r * 1.6, 0.11], [r * 1.05, 0.115]], 16, [x, 0.86, -0.46]); for (const l of [-1, 1]) B.scatola([0.012, 0.05, 0.014], [x + l * r * 1.75, 0.915, -0.46], [0, 0, l * 0.18], 0.004) }
-  }
-  B.con('#17191b', 'gomma', 0.3).curvo([[0.14, 0.93, -0.46], [0.15, 1.15, -0.45], [0.2, 1.4, -0.36], [0.16, 1.75, -0.30], [0.08, 2.08, -0.2]], 0.026, 10); B.curvo([[-0.12, 0.93, -0.46], [-0.13, 1.12, -0.45], [-0.18, 1.4, -0.35], [-0.1, 1.82, -0.28], [-0.05, 2.08, -0.18]], 0.018, 8)
-}
+/** Il cannone e la lancia dell'altra stazione: stesse macchine di cannoni.js, col materasso arancio e la botte chiara. */
+export const ventola = (B) => cannoneNuovo(B, null, { telo: '#c2561a', botte: '#d4d8d8', giunti: '#2f5f8c' })
+export const lancia = (B) => lanciaNuova(B, null, { telo: '#c2561a' })
 
 /** Il gatto delle nevi. Largo 4,3 m con la lama; la cabina guarda +z. */
 export function* gattoNevi(B, tinta = '#a81d1a', numero = '7', solo = null) {
@@ -204,60 +119,32 @@ export function* motoslitta(B, tinta = '#b8281c', solo = null) {
   if (!solo || solo === 'corpo') {
   // cingolo coi ramponi, pattini e ruote di rinvio
   const P = cingolo(-1.15, 0.12, 0.015, 0.36, 0.075), n = P.length
-  B.con('#17191b', 'gomma', 0.3).griglia(1, n, (u, v) => { const q = P[Math.round(v * n) % n]; return [(u - 0.5) * 0.44, q[0], q[1]] }, { metri: [0.44, 3], rovescia: true }); if (!solo) P.forEach(([y, z, ny, nz], i) => { if (i % 2 && !G2) return; B.qui([0, y + ny * 0.016, z + nz * 0.016], [Math.atan2(nz, ny), 0, 0], () => { B.scatola([0.43, 0.042, 0.014], [0, 0, 0], null, 0.004) }) })
-  for (const l of [-1, 1]) { B.con('#c9a21e', 'vernice', 0.2).curvo([[l * 0.17, 0.065, -1.12], [l * 0.17, 0.065, 0.02], [l * 0.17, 0.15, 0.19]], 0.017, 7); B.con('#8b9297', 'alluminio').curvo([[l * 0.17, 0.08, -0.85], [l * 0.17, 0.28, -0.55]], 0.014, 6).curvo([[l * 0.17, 0.08, -0.15], [l * 0.17, 0.30, 0.05]], 0.014, 6); for (const [z, y, r] of [[-1.03, 0.185, 0.115], [-0.62, 0.125, 0.07], [-0.22, 0.125, 0.07], [0.02, 0.24, 0.09]]) { B.con(NERO, 'gomma', 0.1).tornio([[r * 0.72, 0.022], [r * 0.94, 0.02], [r, 0.012], [r, -0.012], [r * 0.94, -0.02]], 20, [l * 0.225, y, z], [0, 0, -l * PI / 2]); B.con('#a9b0b5', 'alluminio').tornio([[0, 0.028], [r * 0.2, 0.027], [r * 0.24, 0.012], [r * 0.6, 0.008], [r * 0.74, 0.02]], 16, [l * 0.225, y, z], [0, 0, -l * PI / 2]); if (G2) for (let k = 0; k < 5; k++) { const a = k / 5 * 2 * PI; B.con('#101214', 'gomma').disco(r * 0.13, [l * 0.236, y + Math.sin(a) * r * 0.43, z + Math.cos(a) * r * 0.43], [0, l * PI / 2, 0], null, 10) } } } yield
+  B.con('#17191b', 'gomma', 0.3).griglia(1, n, (u, v) => { const q = P[Math.round(v * n) % n]; return [(u - 0.5) * 0.44, q[0], q[1]] }, { metri: [0.44, 3], rovescia: true })
+  // la gomma è spessa 22 mm: faccia interna, coste laterali e denti di guida. Le ruote ci poggiano sopra e il tratto a terra si vede anche nella neve pressata
+  const dentro = (v, h) => { const q = P[Math.round(v * n) % n]; return [q[0] - q[2] * h, q[1] - q[3] * h] }
+  B.griglia(1, n, (u, v) => { const [y, z] = dentro(v, 0.022); return [(u - 0.5) * 0.44, y, z] }, { metri: [0.44, 3] }); for (const l of [-1, 1]) B.griglia(1, n, (u, v) => { const [y, z] = dentro(v, 0.022 * u); return [l * 0.22, y, z] }, { metri: [0.03, 3], rovescia: l > 0 })
+  if (G) P.forEach(([y, z, ny, nz], i) => { if (i % 2) return; for (const l of [-1, 1]) B.qui([l * 0.085, y - ny * 0.034, z - nz * 0.034], [Math.atan2(nz, ny), 0, 0], () => B.scatola([0.026, 0.028, 0.032], [0, 0, 0], null, 0.005)) })
+  if (!solo) P.forEach(([y, z, ny, nz], i) => { if (i % 2 && !G2) return; B.qui([0, y + ny * 0.016, z + nz * 0.016], [Math.atan2(nz, ny), 0, 0], () => { B.scatola([0.43, 0.042, 0.014], [0, 0, 0], null, 0.004) }) })
+  for (const l of [-1, 1]) { B.con('#c9a21e', 'vernice', 0.2).curvo([[l * 0.13, 0.054, -1.12], [l * 0.13, 0.054, 0.02], [l * 0.13, 0.12, 0.15]], 0.017, 7); B.con('#8b9297', 'alluminio').curvo([[l * 0.13, 0.066, -0.85], [l * 0.13, 0.28, -0.55]], 0.014, 6).curvo([[l * 0.13, 0.066, -0.15], [l * 0.13, 0.30, 0.05]], 0.014, 6); for (const [z, y, r] of [[-1.148, 0.166, 0.128], [-0.72, 0.108, 0.07], [-0.28, 0.108, 0.07], [0.136, 0.1875, 0.108]]) { B.con(NERO, 'gomma', 0.1).tornio([[r * 0.72, 0.022], [r * 0.94, 0.02], [r, 0.012], [r, -0.012], [r * 0.94, -0.02]], 20, [l * 0.182, y, z], [0, 0, -l * PI / 2]); B.con('#a9b0b5', 'alluminio').tornio([[0, 0.028], [r * 0.2, 0.027], [r * 0.24, 0.012], [r * 0.6, 0.008], [r * 0.74, 0.02]], 16, [l * 0.182, y, z], [0, 0, -l * PI / 2]); if (G2) for (let k = 0; k < 5; k++) { const a = k / 5 * 2 * PI; B.con('#101214', 'gomma').disco(r * 0.13, [l * 0.193, y + Math.sin(a) * r * 0.43, z + Math.cos(a) * r * 0.43], [0, l * PI / 2, 0], null, 10) } } } yield
   // tunnel d'alluminio, pedane bucate, paraneve
   B.con('#9da4a9', 'alluminio', 0.25).carena([{ z: -1.44, y0: 0.40, y1: 0.55, w0: 0.56, w1: 0.50, r: 0.025 }, { z: 0.2, y0: 0.40, y1: 0.57, w0: 0.56, w1: 0.50, r: 0.025 }], { testate: [0.006, 0.006] })
   for (const l of [-1, 1]) { B.qui([l * 0.375, 0.315, -0.42], [0, 0, l * 0.06], () => { B.con('#2a2d30', 'vernice', 0.3).scatola([0.19, 0.018, 1.45], [0, 0, 0], null, 0.006); B.tubo([[l * 0.095, 0.004, -0.72], [l * 0.095, 0.004, 0.72]], 0.014, 8); if (G2) for (let k = 0; k < 11; k++) for (const x of [-0.045, 0.035]) { B.con('#8b9297', 'alluminio').anello(0.024, 0.005, [x, 0.011, -0.62 + k * 0.125], [PI / 2, 0, 0], 12, 5); B.con('#0d0e10', 'gomma').disco(0.021, [x, 0.0105, -0.62 + k * 0.125], [-PI / 2, 0, 0], null, 10) } }); if (G2) for (let k = 0; k < 9; k++) B.bullone(l * 0.272, 0.445, -1.36 + k * 0.17, 0.008, [0, l * PI / 2, 0]) }
-  B.con(NERO, 'gomma', 0.3).griglia(6, 6, (u, v) => [(u - 0.5) * (0.50 - 0.05 * v), 0.52 - v * 0.42, -1.44 - 0.10 * v - 0.02 * Math.cos((u - 0.5) * 5)], { metri: [0.5, 0.4] }); yield
+  paraneve(B, 0.53, -1.436, { largo: 0.5 }); yield
   // la sella: imbottita, col bordino cucito e l'inserto rosso
   const su = curva([0.785, 0.825, 0.835, 0.825, 0.775, 0.765, 0.775, 0.795, 0.80]), lato = curva([0.19, 0.215, 0.215, 0.20, 0.185, 0.18, 0.17, 0.155, 0.14]), sella = (a, t, f = 0) => { const e = Math.min(1, Math.min(t, 1 - t) * 14 + 0.02) ** 0.45, c = Math.cos(a), s = Math.sin(a), h = su(t) - 0.55, p = (q) => Math.sign(q) * Math.abs(q) ** 0.62, w = lato(t) * (1 - 0.16 * Math.max(0, s)); return [(w * e + f) * p(c), 0.55 + (h * (0.4 + 0.6 * e) + f) * Math.max(0, p(s)), -1.16 + t * 1.24] }
   B.con('#1d1f22', 'pvc', 0.5).griglia(G2 ? 26 : 12, G2 ? 34 : 14, (u, v) => sella(-0.05 + u * (PI + 0.1), v), { metri: [0.7, 1.2], rovescia: true }); if (G) for (const l of [-1, 1]) { const A = (t, da) => (l > 0 ? da : PI - da); B.con(tinta, 'pvc', 0.3).griglia(3, 18, (u, v) => sella(A(v, 0.12 + 0.34 * (l > 0 ? u : 1 - u)), 0.05 + v * 0.80, 0.004), { metri: [0.1, 1], rovescia: true }); B.con('#d9d6cc', 'corda').tubo(Array.from({ length: 24 }, (_, i) => sella(A(0, 0.47), 0.04 + i / 23 * 0.83, 0.005)), 0.004, 5) } yield
-  // la carena: cofano stretto, spalla viva che corre fino al muso, fianco scavato per la presa d'aria; sotto, la vasca nera
-  const Zc = curva([-0.06, 0.12, 0.32, 0.54, 0.76, 0.97, 1.14, 1.255]), PX = [null, curva([0.17, 0.205, 0.215, 0.21, 0.195, 0.175, 0.145, 0.105]), curva([0.285, 0.345, 0.372, 0.375, 0.362, 0.335, 0.285, 0.205]), curva([0.300, 0.375, 0.412, 0.425, 0.415, 0.385, 0.325, 0.235]), curva([0.28, 0.345, 0.38, 0.392, 0.382, 0.352, 0.295, 0.21])]
-  const PY = [curva([0.885, 0.945, 0.935, 0.875, 0.785, 0.685, 0.585, 0.515]), curva([0.865, 0.918, 0.905, 0.842, 0.752, 0.655, 0.560, 0.497]), curva([0.715, 0.745, 0.735, 0.700, 0.645, 0.578, 0.508, 0.462]), curva([0.56, 0.55, 0.535, 0.51, 0.48, 0.452, 0.428, 0.415]), curva([0.42, 0.385, 0.365, 0.355, 0.35, 0.352, 0.362, 0.375])]
-  // h: 0 in cima al cofano, 0,5 la spalla, 1 il filo della vasca; l: il lato
-  const nudo = (h, t, l) => { const v = (k, P) => (k < 0 ? (P === PX ? -P[1](t) : P[1](t)) : k === 0 && P === PX ? 0 : P[Math.min(4, k)](t)), q = Math.min(3.9999, h * 4), i = Math.floor(q), f = q - i, c = (P) => { const [A, C, D, E] = [i - 1, i, i + 1, i + 2].map((k) => v(k, P)); return C + 0.5 * f * (D - A + f * (2 * A - 5 * C + 4 * D - E + f * (3 * (C - D) + E - A))) }; return [l * c(PX), c(PY), Zc(t)] }
-  const morbida = (x, a, b) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x) }, presa = (h, t) => morbida(h, 0.60, 0.67) * morbida(-h, -0.92, -0.85) * morbida(t, 0.31, 0.35) * morbida(-t, -0.56, -0.50)
-  const pelle = (h, t, l, f = 0) => { const p = nudo(h, t, l), e = 0.012, a1 = nudo(Math.min(1, h + e), t, l), a0 = nudo(Math.max(-0.02, h - e), t, l), b1 = nudo(h, Math.min(1, t + e), l), b0 = nudo(h, Math.max(0, t - e), l), U = a1.map((x, i) => x - a0[i]), V = b1.map((x, i) => x - b0[i]); let n = [U[1] * V[2] - U[2] * V[1], U[2] * V[0] - U[0] * V[2], U[0] * V[1] - U[1] * V[0]]; const L = Math.hypot(...n) * -l || 1; n = n.map((x) => x / L); const k = f + 0.013 * Math.exp(-(((h - 0.5) / 0.045) ** 2)) * morbida(t, 0, 0.1) + 0.010 * Math.exp(-(((h - 0.17) / 0.06) ** 2)) * morbida(t, 0.05, 0.3) - 0.032 * presa(h, t); return p.map((x, i) => x + n[i] * k) }
-  const livrea = (l) => T('motoPelle' + l, 336, 200, (x) => { x.scale(0.8, 0.8) // sinistra = verso la sella, giù = verso la vasca
-    x.fillStyle = tinta; x.fillRect(0, 0, 420, 250); const g = x.createLinearGradient(0, 0, 0, 250); g.addColorStop(0, 'rgba(255,255,255,.06)'); g.addColorStop(1, 'rgba(0,0,0,.18)'); x.fillStyle = g; x.fillRect(0, 0, 420, 250)
-    x.fillStyle = '#ece9df'; x.beginPath(); x.moveTo(0, 136); x.lineTo(250, 138); x.lineTo(420, 122); x.lineTo(420, 130); x.lineTo(262, 156); x.lineTo(0, 158); x.fill(); x.fillStyle = '#17191c'; x.beginPath(); x.moveTo(0, 163); x.lineTo(264, 161); x.lineTo(420, 134); x.lineTo(420, 138); x.lineTo(272, 168); x.lineTo(0, 170); x.fill()
-    x.beginPath(); x.moveTo(0, 250); x.lineTo(0, 236); x.lineTo(300, 230); x.lineTo(420, 214); x.lineTo(420, 250); x.fill(); x.fillStyle = '#ece9df'; x.beginPath(); x.ellipse(64, 201, 25, 27, 0, 0, 7); x.fill(); x.fillStyle = '#17233a'; x.font = font(44, 800, true); x.textAlign = 'center'; x.textBaseline = 'middle'; x.save(); x.translate(62, 203); x.scale(-l, 1); x.fillText('4', 0, 0); x.restore(); x.save(); x.translate(218, 100); x.scale(-l, 1); logoIn(x, 'lumacone', 0, 0, 200, 46, { colore: '#ece9df', fondo: tinta, taglio: false }); x.restore()
-    x.fillStyle = 'rgba(30,20,18,.5)'; for (let i = 0; i < 60; i++) { const c = (k) => { const v = Math.sin(i * 12.9 + k * 78.2) * 43758.5; return v - Math.floor(v) }; x.fillRect(260 + c(1) * 160, 130 + c(2) * 110, 1 + 2 * c(3), 1 + c(4)) } })
-  const nh = G2 ? 34 : G ? 11 : 7, nt = G2 ? 40 : G ? 13 : 7; for (const l of [-1, 1]) B.con('#ffffff', 'vernice', 0.5).griglia(nh, nt, (u, v) => pelle(u, v, l), { rovescia: l > 0, uv: (u, v) => [u * 0.9, v * 1.3], zona: livrea(l), stampa: (u, v) => [v, 1 - u] })
-  // il muso: la bocca nera con le alette, chiusa dentro un labbro del colore del cofano
-  const giroMuso = (u) => (u < 0.5 ? nudo(1 - u * 2, 1, -1) : nudo(u * 2 - 1, 1, 1)), stretto = (u, k, z) => { const p = giroMuso(u), y0 = 0.435; return [p[0] * k, y0 + (p[1] - y0) * k, 1.255 + z] }
-  B.con(tinta, 'vernice', 0.3).griglia(G2 ? 40 : 16, 4, (u, v) => stretto(u, 1 - 0.20 * v * v, 0.048 * Math.sin(v * PI / 2)), { metri: [0.7, 0.1], rovescia: true }); B.con('#0e0f11', 'gomma').griglia(G2 ? 40 : 16, 3, (u, v) => stretto(u, 0.80 * (1 - v), 0.048 - 0.030 * Math.min(1, v * 2)), { metri: [0.6, 0.2], rovescia: true }); if (G) for (let k = 0; k < 3; k++) B.con('#3a3e43', 'pvc').tubo([[-0.13 + k * 0.012, 0.408 + k * 0.026, 1.288], [0, 0.410 + k * 0.026, 1.296], [0.13 - k * 0.012, 0.408 + k * 0.026, 1.288]], 0.0065, 6)
-  // la vasca di plastica nera, col labbro sotto il cofano, e la chiusura verso la sella
-  B.con('#1f2125', 'pvc', 0.25).griglia(G2 ? 22 : 10, G2 ? 20 : 8, (u, v) => { const l = u < 0.5 ? -1 : 1, q = Math.abs(u * 2 - 1), p = nudo(1, v, l), k = q > 0.5 ? 1 - 0.16 * ((1 - q) / 0.5) ** 1.5 : q * 2 * 0.84, giu = 0.115 * (1 - 0.45 * v * v); return [p[0] * (k + 0.012), p[1] + 0.012 - giu * Math.min(1, (1 - q) * 2.6) ** 0.7, p[2] - 0.01 + (v > 0.95 ? 0.02 : 0)] }, { metri: [0.9, 1.3] })
-  B.con('#17191b', 'pvc', 0.2).griglia(G2 ? 30 : 12, 4, (u, v) => { const p = u < 0.5 ? nudo(1 - u * 2, 0, -1) : nudo(u * 2 - 1, 0, 1), k = 1 - v * 0.55; return [p[0] * k, 0.62 + (p[1] - 0.62) * k, p[2] + 0.02 * Math.sin(v * PI) - 0.07 * v] }, { metri: [1, 0.4] }); yield
-  for (const l of [-1, 1]) {
-    const linea = (f, r, m = 20) => B.tubo(Array.from({ length: m }, (_, i) => f(i / (m - 1))), r, 4)
-    // la presa d'aria: fondo nero e sei lamelle inclinate col loro spessore
-    B.con('#0b0c0e', 'gomma').griglia(6, 8, (u, v) => pelle(0.655 + 0.205 * (l > 0 ? u : 1 - u), 0.335 + 0.195 * v, l, 0.003), { metri: [0.2, 0.3] }); if (G) for (let k = 0; k < 6; k++) { B.con('#2c3034', 'pvc', 0.1).griglia(G2 ? 7 : 3, 4, (u, v) => { const g = v * PI, h = 0.645 + 0.225 * u; return pelle(h, 0.345 + k * 0.034 + 0.030 * (0.5 - 0.5 * Math.cos(g)) + 0.035 * (u - 0.5), l, 0.008 + 0.020 * Math.sin(g) ** 0.6) }, { metri: [0.2, 0.05], rovescia: l > 0 }) }
-    // i fari: palpebra nera, parabola, vetro bombato
-    const occhio = (h0, t0, rh, rt, storto, f, gobba, n = 20) => B.griglia(G2 ? n : 10, G2 ? 5 : 3, (u, v) => { const a = u * 2 * PI, c = Math.cos(a), q = Math.sin(a), e = (x) => Math.sign(x) * Math.abs(x) ** 0.72, H = e(c) * rh * v, Q = e(q) * rt * v; return pelle(h0 + H + Q * storto, t0 + Q, l, f + gobba * (1 - v * v)) }, { giro: true, metri: [0.3, 0.1], rovescia: l < 0 })
-    B.con('#121417', 'vetro'); occhio(0.415, 0.865, 0.115, 0.105, -0.5, 0.0035, 0.006); if (G) { for (const [t0, r] of [[0.825, 0.040], [0.905, 0.034]]) { const h0 = 0.435 - (t0 - 0.825) * 0.55; B.con('#c9d0d6', 'alluminio'); occhio(h0, t0, r * 1.75, r, 0, 0.0085, 0.003, 16); B.con('#7f93a3', 'vetro'); occhio(h0, t0, r * 1.45, r * 0.84, 0, 0.0105, 0.007, 16); B.con('#fbf6e6', 'rifrangente'); occhio(h0, t0, r * 0.62, r * 0.36, 0, 0.0165, 0.003, 12) } B.con('#e0701c', 'rifrangente'); occhio(0.60, 0.80, 0.022, 0.050, 0.0, 0.004, 0.005, 12) }
-    if (G2) { // fughe dei pannelli, viti a testa tonda, gancio di gomma del cofano, specchietto
-      B.con('#0c0d0f', 'gomma'); linea((t) => pelle(0.30 + 0.70 * t, 0.285, l, 0.0002), 0.0024); linea((t) => pelle(0.335, 0.285 + 0.42 * t, l, 0.0002), 0.0024); linea((t) => pelle(0.335 + 0.24 * t, 0.705 + 0.05 * t, l, 0.0002), 0.0024, 9)
-      for (const [h, t] of [[0.56, 0.24], [0.95, 0.24], [0.95, 0.62], [0.58, 0.62], [0.95, 0.88], [0.38, 0.33]]) { const p = pelle(h, t, l, 0.001); B.bullone(p[0], p[1], p[2], 0.0085, [h < 0.5 ? -0.9 : 0, l * 1.35, 0]) }
-      { const p = pelle(0.93, 0.44, l, 0.01), q = pelle(1, 0.44, l, 0.008); B.con('#101113', 'gomma').tubo([p, [(p[0] + q[0]) / 2 + l * 0.008, (p[1] + q[1]) / 2, p[2]], [q[0], q[1] - 0.045, q[2]]], 0.011, 8); B.con('#a9b0b5', 'alluminio').scatola([0.012, 0.022, 0.05], [q[0], q[1] - 0.05, q[2]], null, 0.004) }
-    }
-    if (G) { B.con('#1a1c1f', 'pvc', 0.2).curvo([[l * 0.265, 0.875, 0.30], [l * 0.36, 0.955, 0.27], [l * 0.395, 1.005, 0.245]], 0.009, 7, 4); B.qui([l * 0.425, 1.025, 0.235], [0.05, l * 0.12, l * 0.06], () => { B.griglia(16, 8, (u, v) => { const a = u * 2 * PI, t = v * PI / 2; return [Math.cos(a) * Math.cos(t) * 0.078, Math.sin(a) * Math.cos(t) * 0.047, Math.sin(t) * 0.035] }, { giro: true, metri: [0.4, 0.1] }); B.con('#dfe7ee', 'alluminio').griglia(16, 2, (u, v) => { const a = u * 2 * PI; return [Math.cos(a) * 0.069 * v, Math.sin(a) * 0.039 * v, -0.003] }, { giro: true, rovescia: true, metri: [0.2, 0.05] }) }) }
-  } yield
-  // paraurti di tubo con gli attacchi
-  B.con('#23262a', 'vernice', 0.5).curvo([[-0.30, 0.335, 0.98], [-0.255, 0.33, 1.24], [-0.13, 0.355, 1.395], [0.13, 0.355, 1.395], [0.255, 0.33, 1.24], [0.30, 0.335, 0.98]], 0.0155, 9); if (G) for (const l of [-1, 1]) B.tubo([[l * 0.10, 0.372, 1.26], [l * 0.13, 0.356, 1.393]], 0.011, 7)
-  // il parabrezza: lastra fumé avvolgente con spessore, angoli tondi, fascia nera imbullonata al piede
-  const lastra = (u, v, f = 0) => { const q = (u - 0.5) * 2, w = 0.305 - 0.055 * v, h = v * (0.405 - 0.075 * Math.max(0, Math.abs(q) - 0.62) ** 1.4 * 6); return [q * w * (1 - 0.05 * v * Math.max(0, Math.abs(q) - 0.8) * 5), 0.905 + h * 0.86 - 0.070 * q * q, 0.405 - h * 0.62 - 0.150 * q * q + 0.05 * v * v + f] }, gu = G2 ? 26 : 10, gv = G2 ? 10 : 4
-  B.con('#35485a', 'vetro', 0.10); for (const f of G2 ? [0.0025, -0.0025] : [0]) B.griglia(gu, gv, (u, v) => lastra(u, v, f), { metri: [0.8, 0.5], rovescia: f < 0 }); if (G) { B.con('#1a1c1f', 'gomma').tubo([...Array.from({ length: 11 }, (_, i) => lastra(0, i / 10)), ...Array.from({ length: 25 }, (_, i) => lastra((i + 0.5) / 25.5, 1)), ...Array.from({ length: 11 }, (_, i) => lastra(1, 1 - i / 10))], 0.0055, 6); B.con('#15171a', 'pvc', 0.3).griglia(gu, 2, (u, v) => { const p = lastra(u, v * 0.17, 0.006); return p }, { metri: [0.8, 0.06] }); if (G2) for (const u of [0.06, 0.27, 0.5, 0.73, 0.94]) { const p = lastra(u, 0.085, 0.008), q = (u - 0.5) * 2; B.bullone(p[0], p[1], p[2], 0.010, [-0.5, q * 0.85, 0]) } }
-  // il cruscotto: consolle nera sotto il manubrio con i due strumenti
-  B.con(NERO, 'pvc', 0.1).scatola([0.29, 0.075, 0.20], [0, 0.945, 0.115], [0.55, 0, 0], 0.03); if (G) B.con('#ffffff', 'vetro').qui([0, 0.992, 0.142], [0.55, 0, 0], () => B.qui([0, 0, 0], [-PI / 2, 0, 0], () => B.lastra(targa(0.24, 0.12, 0.03, 4), 0.012, { davanti: T('motoCruscotto', 120, 60, (x) => { x.scale(0.75, 0.75); x.fillStyle = '#0d0f12'; x.fillRect(0, 0, 160, 80); for (const [cx, t] of [[42, 'km/h'], [118, 'giri']]) { x.strokeStyle = '#c9d0d6'; x.lineWidth = 2; x.beginPath(); x.arc(cx, 40, 30, 0, 7); x.stroke(); for (let i = 0; i < 11; i++) { const a = 2.4 + i * 0.44; x.beginPath(); x.moveTo(cx + Math.cos(a) * 24, 40 + Math.sin(a) * 24); x.lineTo(cx + Math.cos(a) * 28, 40 + Math.sin(a) * 28); x.stroke() } x.strokeStyle = '#ff5a2a'; x.lineWidth = 3; x.beginPath(); x.moveTo(cx, 40); x.lineTo(cx - 17, 52); x.stroke(); x.fillStyle = '#c9d0d6'; x.font = font(11, 600); x.textAlign = 'center'; x.fillText(t, cx, 64) } x.fillStyle = '#6fe0a0'; x.fillRect(74, 36, 12, 7) }), orlo: ['#1a1c1f', 'pvc'] }))); yield
+  // la scocca a pannelli è quella di carena-moto.js: qui la livrea del soccorso, il vetro alto da lavoro, gli specchi e il lampeggiante
+  const fianco = (l) => T('motoFianco' + l, 282, 96, (x) => { const m = (v) => (l > 0 ? v : 282 - v), P = (c, ...p) => { x.fillStyle = c; x.beginPath(); p.forEach(([a, b], i) => x[i ? 'lineTo' : 'moveTo'](m(a), b)); x.fill() } // l > 0: il muso è a sinistra
+    x.fillStyle = '#eceae2'; x.fillRect(0, 0, 282, 96); P(tinta, [0, 96], [0, 58], [110, 74], [282, 62], [282, 96]); P('#17191c', [0, 52], [110, 68], [282, 56], [282, 60], [110, 72], [0, 56]); x.fillStyle = '#1b1e22'; x.font = font(27); x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('SOCCORSO', m(150), 24, 128); x.fillStyle = tinta; x.font = font(18, 700); x.fillText('PISTE', m(150), 46, 90)
+    x.fillStyle = '#1c7a46'; x.fillRect(m(246) - 17, 10, 34, 34); x.fillStyle = '#f5f5f0'; x.fillRect(m(246) - 4, 15, 8, 24); x.fillRect(m(246) - 12, 23, 24, 8); x.fillStyle = 'rgba(60,54,48,.30)'; for (let i = 0; i < 70; i++) { const c = (k) => { const v = Math.sin(i * 12.9 + k * 78.2) * 43758.5; return v - Math.floor(v) }; x.fillRect(c(1) * 282, 96 - c(2) ** 2 * 60, 1 + 3 * c(3), 0.6 + c(4)) } })
+  yield* scocca(B, { tinta, due: '#eceae2', livrea: fianco, alto: 0.43, schermo: T('motoCruscotto', 120, 68, (x) => { x.fillStyle = '#0d0f12'; x.fillRect(0, 0, 120, 68); for (const [cx, t] of [[32, 'km/h'], [88, 'giri']]) { x.strokeStyle = '#c9d0d6'; x.lineWidth = 1.6; x.beginPath(); x.arc(cx, 34, 24, 0, 7); x.stroke(); for (let i = 0; i < 11; i++) { const a = 2.4 + i * 0.44; x.beginPath(); x.moveTo(cx + Math.cos(a) * 19, 34 + Math.sin(a) * 19); x.lineTo(cx + Math.cos(a) * 22, 34 + Math.sin(a) * 22); x.stroke() } x.strokeStyle = '#ff5a2a'; x.lineWidth = 2.2; x.beginPath(); x.moveTo(cx, 34); x.lineTo(cx - 13, 43); x.stroke(); x.fillStyle = '#c9d0d6'; x.font = font(9, 600); x.textAlign = 'center'; x.fillText(t, cx, 52) } x.fillStyle = '#6fe0a0'; x.fillRect(55, 30, 10, 6) }) })
+  if (G) for (const l of [-1, 1]) { B.con('#1a1c1f', 'pvc', 0.2).curvo([[l * 0.235, 0.915, 0.36], [l * 0.33, 0.985, 0.31], [l * 0.385, 1.045, 0.275]], 0.0085, 7, 4); B.qui([l * 0.425, 1.07, 0.262], [0.05, l * 0.14, l * 0.05], () => { B.scatola([0.155, 0.088, 0.042], [0, 0, 0.012], null, 0.02); B.con('#dfe7ee', 'alluminio').scatola([0.134, 0.068, 0.003], [0, 0, -0.0105], null, 0.001) }) }
+  yield
   }
   if (!solo || solo === 'manubrio') {
   // manubrio: tubo curvo, manopole, leva del freno, paramani
   B.con('#8b9297', 'alluminio').tubo([[0, 0.92, 0.12], [0, 1.09, 0.03]], 0.021, 9); B.con(NERO, 'gomma').scatola([0.16, 0.055, 0.05], [0, 1.095, 0.025], [0.3, 0, 0], 0.02); B.con('#23262a', 'vernice').curvo([[-0.41, 1.09, -0.12], [-0.27, 1.125, -0.03], [-0.09, 1.10, 0.03], [0.09, 1.10, 0.03], [0.27, 1.125, -0.03], [0.41, 1.09, -0.12]], 0.0125, 8, 4)
-  for (const l of [-1, 1]) { B.con(NERO, 'gomma', 0.1).curvo([[l * 0.285, 1.122, -0.04], [l * 0.41, 1.09, -0.12]], (t) => 0.0185 + (G2 ? 0.0014 * Math.sin(t * 90) : 0), 10, 14); if (G) { B.con('#a9b0b5', 'alluminio').curvo([[l * 0.265, 1.12, 0.005], [l * 0.33, 1.115, 0.012], [l * 0.40, 1.095, -0.055]], 0.006, 6); B.con(l > 0 ? tinta : tinta, 'pvc', 0.25).griglia(10, 6, (u, v) => { const t = u; return [l * (0.20 + 0.235 * t), 1.115 - 0.035 * t + (v - 0.5) * 0.115 * Math.sin((0.12 + 0.88 * t) * PI * 0.93) ** 0.5, 0.055 - 0.115 * t * t + 0.018 * Math.sin(v * PI)] }, { metri: [0.25, 0.1], rovescia: l < 0 }) } } yield
+  for (const l of [-1, 1]) { B.con(NERO, 'gomma', 0.1).curvo([[l * 0.285, 1.122, -0.04], [l * 0.41, 1.09, -0.12]], (t) => 0.0185 + (G2 ? 0.0014 * Math.sin(t * 90) : 0), 10, 14); if (G) { B.con('#a9b0b5', 'alluminio').curvo([[l * 0.265, 1.12, 0.005], [l * 0.33, 1.115, 0.012], [l * 0.40, 1.095, -0.055]], 0.006, 6); paramano(B, l, tinta, '#eceae2') } } yield
   }
   // sci di plastica con la lamina, fusello, doppi triangoli e ammortizzatore con la molla
   if (!solo || solo === 'corpo' || solo === 'pattino') for (const l of solo === 'pattino' ? [1] : [-1, 1]) {
@@ -265,7 +152,7 @@ export function* motoslitta(B, tinta = '#b8281c', solo = null) {
     B.con('#8b9297', 'alluminio').tubo([[X, 0.018, 0.55], [X, 0.018, 1.0]], 0.008, 6); B.con(tinta, 'gomma').curvo([[X, 0.055, 1.02], [X, 0.17, 1.16], [X, 0.255, 1.32], [X, 0.262, 1.43]], 0.0125, 8, 4)
     B.con('#2a2d30', 'vernice', 0.1).scatola([0.055, 0.075, 0.18], [X, 0.075, 0.80], null, 0.018); if (G2) B.bullone(X + l * 0.03, 0.078, 0.81, 0.014, [0, l * PI / 2, 0]) } if (solo === 'pattino') return
     B.con('#a9b0b5', 'alluminio').tubo([[X, 0.07, 0.81], [l * 0.485, 0.40, 0.73]], 0.021, 10)
-    B.con('#2a2d30', 'vernice', 0.15); for (const [y, z, h] of [[0.20, 0.90, 0.28], [0.20, 0.58, 0.28], [0.365, 0.86, 0.42], [0.365, 0.62, 0.42]]) B.tubo([[l * 0.49, y, 0.755], [l * 0.24, h, z]], 0.0125, 7); B.con('#8b9297', 'alluminio').tubo([[l * 0.48, 0.29, 0.79], [l * 0.2, 0.36, 0.72]], 0.009, 6)
+    B.con('#2a2d30', 'vernice', 0.15); for (const [y, z, h] of [[0.20, 0.90, 0.375], [0.20, 0.58, 0.36], [0.365, 0.86, 0.46], [0.365, 0.62, 0.46]]) B.tubo([[l * 0.49, y, 0.755], [l * 0.2, h, z]], 0.0145, 9); B.con('#8b9297', 'alluminio').tubo([[l * 0.48, 0.29, 0.79], [l * 0.2, 0.36, 0.72]], 0.009, 6)
     const a = [l * 0.455, 0.235, 0.755], b = [l * 0.295, 0.60, 0.70], q = (t) => a.map((k, i) => k + (b[i] - k) * t); B.con('#a9b0b5', 'alluminio').tubo([q(0), q(0.55)], 0.013, 8); B.con('#c9a21e', 'vernice').tubo([q(0.5), q(1)], 0.022, 10); if (G) { const N = G2 ? 90 : 30, dx = [Math.cos(0.41) * l, 0.0, 0]; B.con(tinta, 'vernice', 0.1).tubo(Array.from({ length: N }, (_, i) => { const t = i / (N - 1), g = t * 2 * PI * 7, p = q(0.12 + 0.70 * t); return [p[0] + Math.cos(g) * 0.033 * Math.abs(dx[0]), p[1] + Math.cos(g) * 0.033 * 0.40 * l, p[2] + Math.sin(g) * 0.033] }), 0.0055, 5) }
   } yield
   if (solo && solo !== 'corpo') return
@@ -273,7 +160,8 @@ export function* motoslitta(B, tinta = '#b8281c', solo = null) {
   B.con('#23262a', 'vernice', 0.5).curvo([[-0.24, 0.50, -1.32], [-0.25, 0.60, -1.52], [-0.12, 0.64, -1.58], [0.12, 0.64, -1.58], [0.25, 0.60, -1.52], [0.24, 0.50, -1.32]], 0.0145, 8); B.con('#8a1410', 'rifrangente').scatola([0.26, 0.035, 0.02], [0, 0.535, -1.455], null, 0.008)
   B.con('#d8d4c4', 'pvc', 0.55).scatola([0.40, 0.20, 0.27], [0, 0.665, -1.31], null, 0.035); B.con('#c9c4b2', 'pvc', 0.3).scatola([0.412, 0.02, 0.282], [0, 0.715, -1.31], null, 0.008); B.con('#ffffff', 'pvc').scatola([0.13, 0.13, 0.003], [0, 0.65, -1.446], [0, PI, 0], 0.001, { davanti: croce() }); if (G) for (const x of [-0.12, 0.12]) { B.con('#17191b', 'tessuto').scatola([0.028, 0.208, 0.280], [x, 0.666, -1.31], null, 0.004); B.con('#8b9297', 'zinco').scatola([0.036, 0.03, 0.008], [x, 0.70, -1.452], null, 0.003) }
   const tar = scritta('SOCCORSO PISTE', 300, 46, '#e9e6dc', '#8e1f1b'); for (const l of [-1, 1]) B.con('#ffffff', 'rifrangente', 0.1).qui([l * 0.268, 0.488, -0.62], [0, l * PI / 2, 0], () => B.qui([0, 0, 0], [0.176, 0, 0].map((v) => -v), () => B.scatola([0.56, 0.086, 0.003], [0, 0, 0.006], null, 0.001, { davanti: tar })))
-  B.cappello([0.37, 0.25], [0, 0.762, -1.31], null, 0.05, 3); if (!solo) B.cumulo(0, -0.5, 0.75, 0.05, 0.12, 4)
+  if (G) { B.con('#23262a', 'vernice', 0.2).tubo([[0.225, 0.6, -1.50], [0.225, 1.12, -1.50]], 0.011, 9); B.con('#1a1c1f', 'gomma').tornio([[0.034, 1.115], [0.036, 1.13], [0.03, 1.136]], 16, [0.225, 0, -1.5]); B.con('#1f5fd0', 'vetro').tornio([[0.031, 1.136], [0.033, 1.15], [0.031, 1.185], [0.02, 1.2], [0, 1.203]], 18, [0.225, 0, -1.5]) }
+  B.cappello([0.37, 0.25], [0, 0.762, -1.31], null, 0.05, 3); if (!solo) B.cumulo(0, -0.5, 0.75, 0.012, 0.12, 4) // basso: un mucchio più alto coprirebbe il cingolo a terra
 }
 const croce = () => T('croce', 64, 64, (x) => { x.fillStyle = '#1c7a46'; x.fillRect(0, 0, 64, 64); x.fillStyle = '#f5f5f0'; x.fillRect(25, 10, 14, 44); x.fillRect(10, 25, 44, 14) }) // bianca su verde: pronto soccorso
 
