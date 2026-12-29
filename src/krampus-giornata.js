@@ -130,13 +130,13 @@ export class Banda {
   /** Un giro di punti, uno dopo l'altro. Chi è in una capanna esce prima dalla porta. */
   manda(k, L, dopo = null) { if (k.capanna && dopo !== 'letto') { const l = this.P.letti[k.i], q = this.P.porte[k.capanna]; L = [l.sponda, q.dentro, q.fuori, ...L]; k.capanna = null }
     const T = this.P.tavolo, dietro = (q) => ({ x: q.x - Math.sin(q.giro) * 0.95, z: q.z + Math.cos(q.giro) * 0.95, stretto: true }) // da tavola ci si alza indietro, e ci si arriva da dietro: mai sopra i piatti
-    L = L.flatMap((q) => (T.includes(q) && !q.piedi ? [dietro(q), q] : [q])); if (k.sta && T.includes(k.sta) && !k.sta.piedi) { const q = dietro(k.sta); L = [q, ...this.aggira(q, L)] } else L = this.aggira(k, L)
+    L = L.flatMap((q) => (T.includes(q) && !q.piedi ? [dietro(q), q] : [q])); if (k.sta && T.includes(k.sta) && !k.sta.piedi) { const q = dietro(k.sta); L = [q, ...this.strade(q, L)] } else L = this.strade(k, L)
     k.strada = L.slice(1); k.meta = L[0]; k.dopo = dopo; k.sta = null }
   /** Non si passa attraverso muri, fuoco e tavola: dove la linea retta li taglia si gira attorno allo spigolo più comodo. */
   aggira(da, L) {
     const R = [], taglia = (a, b, m, mm = m.m) => { const [ax, az] = versoLocale(m, a.x, a.z), [bx, bz] = versoLocale(m, b.x, b.z), W = m.w / 2 + mm, D = m.d / 2 + mm, w = m.w / 2, d = m.d / 2; if (Math.abs(ax) < w && Math.abs(az) < d || Math.abs(bx) < w && Math.abs(bz) < d) return false /* chi ci sta entrando o uscendo passa dalla porta */; let t0 = 0, t1 = 1; for (const [p, d, h] of [[ax, bx - ax, W], [az, bz - az, D]]) { if (Math.abs(d) < 1e-6) { if (Math.abs(p) > h) return false; continue } const u = (-h - p) / d, v = (h - p) / d; t0 = Math.max(t0, Math.min(u, v)); t1 = Math.min(t1, Math.max(u, v)) } return t0 < t1 }
     const va = (a, b, n) => { const m = n > 0 && this.P.muri.filter((q) => taglia(a, b, q)).sort((p, q) => dist(a, p) - dist(a, q))[0]; if (!m) return [b]; const S = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => { const q = nelMondo(m, i * (m.w / 2 + m.m + (m.o ?? 0.7)), j * (m.d / 2 + m.m + (m.o ?? 0.7))); return { x: q.x, z: q.z, stretto: true } }), libero = (p, q) => !taglia(p, q, m, mm); let best = null, w = 1e9, mm = m.m; for (; !best && mm > 0; mm -= 0.2) for (let i = 0; i < 4; i++) for (const V of [[S[i]], [S[i], S[(i + 1) % 4]], [S[i], S[(i + 3) % 4]]]) { const T = [a, ...V, b]; if (T.some((q, j) => j && !libero(T[j - 1], q))) continue; const l = T.reduce((x, q, j) => x + (j ? dist(q, T[j - 1]) : 0), 0); if (l < w) { w = l; best = V } } if (!best) return [b]; const F = []; let da_ = a; for (const q of [...best, b]) { F.push(...va(da_, q, n - 1)); da_ = q } return F }
-    let p = da; for (const q of L) { R.push(...va(p, q, 3)); p = q } return R
+    let p = da; for (const q of L) { R.push(...va(p, q, 6)); p = q } return R
   }
   /** Un salto alla volta: chi trova la rampa occupata guarda dagli spalti. La Schiena e La Lingua si incrociano, quindi contano come una sola. */
   rampa(k) {
@@ -255,8 +255,8 @@ export class Banda {
     return this.anelli_ ??= this.P.muri.flatMap((m) => { const S = this.P.fuoco.filter((s) => dist(s, m) < 3.2); if (S.length < 3) return []; const A = S.map((s) => Math.atan2(s.x - m.x, s.z - m.z)).sort((a, b) => a - b); return [{ x: m.x, z: m.z, R: Math.max(...S.map((s) => dist(s, m))) + 1.2, r: Math.max(...S.map((s) => dist(s, m))), varchi: A.map((a, i) => a + ((i + 1 < A.length ? A[i + 1] : A[0] + 2 * Math.PI) - a) / 2) }] })
   }
   /** La strada verso un punto quando c'è gente seduta: si esce dal varco più vicino, si gira da fuori e si rientra solo se chi si cerca è dentro. */
-  attorno(k, M) {
-    const L = [], T = this.P.tavolo.find((s) => !s.piedi && dist(k, s) < 0.6); let p = k; if (T) L.push(p = { x: T.x - Math.sin(T.giro) * 0.95, z: T.z + Math.cos(T.giro) * 0.95, stretto: true })
+  attorno(k, M, alzati = true) {
+    const L = [], T = alzati && this.P.tavolo.find((s) => !s.piedi && dist(k, s) < 0.6); let p = k; if (T) L.push(p = { x: T.x - Math.sin(T.giro) * 0.95, z: T.z + Math.cos(T.giro) * 0.95, stretto: true })
     for (const c of [...this.anelli].sort((a, b) => dist(a, k) - dist(b, k))) {
       const su = (a, r) => ({ x: c.x + r * Math.sin(a), z: c.z + r * Math.cos(a), stretto: true, giusto: true }), ang = (q) => Math.atan2(q.x - c.x, q.z - c.z), dentro = (q) => dist(q, c) < c.r + 0.5, dx = M.x - p.x, dz = M.z - p.z, u = lim(((c.x - p.x) * dx + (c.z - p.z) * dz) / (dx * dx + dz * dz || 1), 0, 1)
       if (Math.hypot(p.x + dx * u - c.x, p.z + dz * u - c.z) > c.r + 0.75) continue
@@ -264,8 +264,10 @@ export class Banda {
       if (dentro(p)) { a = varco(a, gira(b - a)); L.push(su(a, c.r)) } const v = dentro(M) ? b = varco(b, -gira(b - a)) : null
       for (let g = gira(b - a), n = Math.ceil(Math.abs(g) / 0.6), i = 0; i <= n; i++) { L.push(p = su(a + g * i / (n || 1), c.R)); const ex = M.x - p.x, ez = M.z - p.z, w = lim(((c.x - p.x) * ex + (c.z - p.z) * ez) / (ex * ex + ez * ez || 1), 0, 1); if (v === null && Math.hypot(p.x + ex * w - c.x, p.z + ez * w - c.z) > c.r + 0.78) break }
       if (v !== null) L.push(p = su(b, c.r))
-    } return this.aggira(k, [...L, { x: M.x, z: M.z }])
+    } return this.aggira(k, [...L, M])
   }
+  /** Un giro intero, un pezzo per volta. */
+  strade(da, L) { return L.flatMap((q, i) => this.attorno(i ? L[i - 1] : da, q, false)) }
   /** Verso qualcuno che si muove: il giro si rifà ogni mezzo secondo. */
   verso(k, M, dt, fretta) {
     if (!k.via_ || (k.via_.t -= dt) < 0) k.via_ = { t: 0.5, L: this.attorno(k, M) }
