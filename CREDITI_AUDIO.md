@@ -424,3 +424,59 @@ I modelli di riascolto e confronto servono solo a misurare: non sono nel gioco n
 I file `voce-*` e `scena-*` in `prove/ascolto-audio` sono incisi con Supertonic 3 (Open RAIL-M) su macchine di GitHub.
 
 I file in `prove/ascolto-audio` servono solo al confronto: suoni generati dal codice del gioco e ritagli delle voci sintetiche elencate sopra.
+
+## Voci della storia
+
+Battute della storia incise su macchine di GitHub con [Supertonic 3](https://huggingface.co/Supertone/supertonic-3) di Supertone, versione `3cadd1ee`, licenza Open RAIL-M. I timbri sono miscele originali dei dieci di serie (`strumenti/cast-timbri.json`): nessuna registrazione e nessuna clonazione di persone reali.
+
+- `public/voci/storia26-chiamata-0.ogg` e `public/voci/storia26-chiamata-0.m4a`
+- `public/voci/storia26-timbro-0.ogg` e `public/voci/storia26-timbro-0.m4a`
+- `public/voci/storia26-timbro-1.ogg` e `public/voci/storia26-timbro-1.m4a`
+- `public/voci/storia26-ronzio-0.ogg` e `public/voci/storia26-ronzio-0.m4a`
+- `public/voci/storia26-ronzio-1.ogg` e `public/voci/storia26-ronzio-1.m4a`
+- `public/voci/storia26-ronzio-2.ogg` e `public/voci/storia26-ronzio-2.m4a`
+- `public/voci/storia26-fianco-0.ogg` e `public/voci/storia26-fianco-0.m4a`
+- `public/voci/storia26-fianco-1.ogg` e `public/voci/storia26-fianco-1.m4a`
+- `public/voci/storia26-nastro-0.ogg` e `public/voci/storia26-nastro-0.m4a`
+- `public/voci/storia26-nastro-1.ogg` e `public/voci/storia26-nastro-1.m4a`
+- `public/voci/storia26-nastro-2.ogg` e `public/voci/storia26-nastro-2.m4a`
+- `public/voci/storia26-lama-0.ogg` e `public/voci/storia26-lama-0.m4a`
+- `public/voci/storia26-lama-1.ogg` e `public/voci/storia26-lama-1.m4a`
+- `public/voci/storia26-brodo-0.ogg` e `public/voci/storia26-brodo-0.m4a`
+- `public/voci/storia26-brodo-1.ogg` e `public/voci/storia26-brodo-1.m4a`
+- `public/voci/storia26-smarrito-0.ogg` e `public/voci/storia26-smarrito-0.m4a`
+- `public/voci/storia26-gatta-0.ogg` e `public/voci/storia26-gatta-0.m4a`
+- `public/voci/storia26-gatta-1.ogg` e `public/voci/storia26-gatta-1.m4a`
+- `public/voci/storia26-festa-0.ogg` e `public/voci/storia26-festa-0.m4a`
+- `public/voci/storia26-ombra-0.ogg` e `public/voci/storia26-ombra-0.m4a`
+- `public/voci/storia26-ombra-1.ogg` e `public/voci/storia26-ombra-1.m4a`
+- `public/voci/storia26-camoscio-0.ogg` e `public/voci/storia26-camoscio-0.m4a`
+- `public/voci/storia26-camoscio-1.ogg` e `public/voci/storia26-camoscio-1.m4a`
+- `public/voci/storia26-soccorso-0.ogg` e `public/voci/storia26-soccorso-0.m4a`
+- `public/voci/storia26-soccorso-1.ogg` e `public/voci/storia26-soccorso-1.m4a`
+- `public/voci/storia26-sciolina-0.ogg` e `public/voci/storia26-sciolina-0.m4a`
+- `public/voci/storia26-trucchi-0.ogg` e `public/voci/storia26-trucchi-0.m4a`
+- `public/voci/storia26-ladro-0.ogg` e `public/voci/storia26-ladro-0.m4a`
+- `public/voci/storia26-ladro-1.ogg` e `public/voci/storia26-ladro-1.m4a`
+- `public/voci/storia26-finale-0.ogg` e `public/voci/storia26-finale-0.m4a`
+- `public/voci/storia26-finale-1.ogg` e `public/voci/storia26-finale-1.m4a`
+- `public/voci/storia26-giacca-0.ogg` e `public/voci/storia26-giacca-0.m4a`
+- `public/voci/storia26-giacca-1.ogg` e `public/voci/storia26-giacca-1.m4a`
+- `public/voci/storia26-giacca-2.ogg` e `public/voci/storia26-giacca-2.m4a`
+- `public/voci/storia26-ufficio-0.ogg` e `public/voci/storia26-ufficio-0.m4a`
+- `public/voci/storia26-ufficio-1.ogg` e `public/voci/storia26-ufficio-1.m4a`
+- `public/voci/storia26-versante-0.ogg` e `public/voci/storia26-versante-0.m4a`
+- `public/voci/storia26-versante-1.ogg` e `public/voci/storia26-versante-1.m4a`
+- `public/voci/storia26-squadra-0.ogg` e `public/voci/storia26-squadra-0.m4a`
+- `public/voci/storia26-squadra-1.ogg` e `public/voci/storia26-squadra-1.m4a`
+- `public/voci/storia26-firma-0.ogg` e `public/voci/storia26-firma-0.m4a`
+- `public/voci/storia26-finaleoro-0.ogg` e `public/voci/storia26-finaleoro-0.m4a`
+- `public/voci/storia26-finalecorda-0.ogg` e `public/voci/storia26-finalecorda-0.m4a`
+- `public/voci/storia26-finalecorda-1.ogg` e `public/voci/storia26-finalecorda-1.m4a`
+- `public/voci/storia26-finaleconto-0.ogg` e `public/voci/storia26-finaleconto-0.m4a`
+- `public/voci/storia26-finalevenduto-0.ogg` e `public/voci/storia26-finalevenduto-0.m4a`
+- `public/voci/storia26-finalezero-0.ogg` e `public/voci/storia26-finalezero-0.m4a`
+- `public/voci/storia26-finalesette-0.ogg` e `public/voci/storia26-finalesette-0.m4a`
+- `public/voci/storia26-finaletutti-0.ogg` e `public/voci/storia26-finaletutti-0.m4a`
+- `public/voci/storia26-dopolastoria-0.ogg` e `public/voci/storia26-dopolastoria-0.m4a`
+- `public/voci/storia26-dopolastoria-1.ogg` e `public/voci/storia26-dopolastoria-1.m4a`
