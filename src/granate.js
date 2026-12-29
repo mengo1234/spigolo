@@ -11,7 +11,6 @@ import { FUMO, FUOCO, SCINTILLA, Fumo } from './fumo.js'
 import { GRANELLO, NUVOLA } from './spruzzi.js'
 import { colpetto, palo } from './palo.js'
 import { vivo } from './vivo.js'
-import { TIRO, lanciaInPista, tempi } from './lancio-pista.js'
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), caso = (a, b) => a + Math.random() * (b - a)
 const PRESA = { granata: 'granata', granataNeve: 'bomba', botti: 'scatola' } // src/prese.js
@@ -34,7 +33,7 @@ export function vola(q, dt, altezza) {
 /** L'onda dello scoppio: un velo tondo che sfuma da tutte e due le parti e sta coricato sul pendio. */
 function anello() { const g = new THREE.RingGeometry(0.5, 1, 72, 6).rotateX(-Math.PI / 2), p = g.attributes.position, c = new Float32Array(p.count * 4).fill(1); for (let i = 0; i < p.count; i++) { const r = (Math.hypot(p.getX(i), p.getZ(i)) - 0.5) / 0.5; c[i * 4 + 3] = r * r * Math.min(1, (1 - r) * 4) * 1.6 } g.setAttribute('color', new THREE.BufferAttribute(c, 4)); return g }
 export class Granate {
-  constructor({ mondo, suoni }) { Object.assign(this, { M: mondo, suoni, ho: null, volo: [], palle: [], gesti: new Gesti(), botti: [], slavine: [], crateri: [], t: 0, braccio: 9, da0: 0, premuto: false, dx: 0, dy: 0, k: 0 }); this.alt = (x, z) => mondo.altezza(x, z) }
+  constructor({ mondo, suoni }) { Object.assign(this, { M: mondo, suoni, ho: null, volo: [], palle: [], gesti: new Gesti(), botti: [], slavine: [], crateri: [], t: 0, braccio: 9, premuto: false, dx: 0, dy: 0, k: 0 }); this.alt = (x, z) => mondo.altezza(x, z) }
   crea(scena, scena3) {
     if (this.pronto) return; this.pronto = true; this.scena = scena; this.fumo = new Fumo(scena)
     this.punti = new THREE.InstancedMesh(new THREE.SphereGeometry(0.045, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.85, toneMapped: false, depthTest: true }), 30); this.punti.frustumCulled = false; this.punti.count = 0; scena.add(this.punti)
@@ -52,18 +51,19 @@ export class Granate {
   tiro(d, mano) { const a = d.rotta + this.dx * 0.95, forte = 11.5 + 4.5 * this.dy, su = 5.4 + 2.2 * this.dy, x = Math.sin(a), z = -Math.cos(a); return { x: mano.x, y: mano.y, z: mano.z, vx: x * forte + Math.sin(d.rotta) * d.v, vy: su + (d.vy ?? 0) * 0.5, vz: z * forte - Math.cos(d.rotta) * d.v, r: 0.05 } }
   /** Il braccio di chi lancia con il joystick: carica dietro la testa e frusta avanti. */
   vesti(p) {
-    if (this.via01 > 0) p.sparisce = [p.sparisce?.[0] ?? 0, Math.max(p.sparisce?.[1] ?? 0, this.via01)]; const t = this.braccio, u = t < TIRO.fine ? this.da0 + t : TIRO.carico * this.k; if (this.inMano?.visible && this.ho) { p.mani = [p.mani?.[0], PRESA[this.ho.id]] } else if (t < 0.34) p.mani = [p.mani?.[0], 'tesa']; lanciaInPista(p, this.chi ?? {}, tempi(u)) // il corpo intero: lancio-pista.js
+    if (this.via01 > 0) p.sparisce = [p.sparisce?.[0] ?? 0, Math.max(p.sparisce?.[1] ?? 0, this.via01)]; const t = this.braccio, k = Math.max(this.k * 0.9, t < 0.6 ? 1 : 0); if (this.inMano?.visible && this.ho) { p.mani = [p.mani?.[0], PRESA[this.ho.id]] } else if (t < 0.34) p.mani = [p.mani?.[0], 'tesa']; if (k < 0.01) return; const B = { ...(p.braccia ?? {}) }, m = (a, b, u) => a.map((v, i) => v + (b[i] - v) * u), c = [[0.72, 0.42, -0.4], [0.1, 0.97, -0.25]], v = [[0.35, 0.25, 0.9], [0.05, 0.15, 1]], u = t < 0.6 ? limita(t / 0.16, 0, 1) : 0, fine = t < 0.6 ? 1 - limita((t - 0.28) / 0.3, 0, 1) : 1
+    B.sopraD = m(B.sopraD ?? v[0], m(c[0], v[0], u), k * fine); B.sottoD = m(B.sottoD ?? v[1], m(c[1], v[1], u), k * fine); p.braccia = B; p.appeso = [0, Math.max(k * fine, p.appeso?.[1] ?? 0)]; p.giroSpalle = (p.giroSpalle ?? 0) + (-22 + 46 * u) * -k * fine
   }
 
   passo(S, dt, scena, az, manoLibera) {
     this.t += dt; this.braccio += dt; this.via01 = limita((this.via01 ?? 0) + (this.ho && manoLibera || this.braccio < 0.45 ? dt : -dt) / 0.24, 0, 1); // la racchetta di quella mano
-    const d = this.chi = S.d, h = this.ho, mano = az.mano?.(1), O = h && LANCI[h.id]
+    const d = S.d, h = this.ho, mano = az.mano?.(1), O = h && LANCI[h.id]
     const mira = !!h && this.premuto && !d.caduta && !d.trick; this.k = limita(this.k + (mira ? dt / 0.2 : -dt / 0.25), 0, 1)
     if (h && mano) {
       const g = this.inMano?.userData.id === h.id ? this.inMano : (this.inMano && (this.inMano.visible = false), this.inMano = this.miei?.[h.id] ?? ((this.miei ??= {})[h.id] = modello(h.id), this.miei[h.id].userData.id = h.id, scena.tu.gruppo.add(this.miei[h.id]), this.miei[h.id]))
       g.visible = manoLibera && !d.caduta && this.braccio > 0.7; if (g.parent !== scena.tu.gruppo) scena.tu.gruppo.add(g); scena.tu.dita.dove(1, PRESA[h.id], POSTO); POSTO.decompose(g.position, g.quaternion, g.scale) // stretta fra le dita
       if (!d.caduta && !d.trick && manoLibera) { const e = this.gesti.leggi(S.m, 'lancio'); if (e) { this.lancio = true; this.dx = this.dy = 0 } }
-      if (this.lancio && !d.caduta && !d.trick) { this.lancio = false; this.braccio = 0; this.da0 = TIRO.carico * this.k; this.daLanciare = TIRO.parte - this.da0 } // chi stava già mirando è già carico
+      if (this.lancio && !d.caduta && !d.trick) { this.lancio = false; this.braccio = 0; this.daLanciare = 0.13 }
     } else this.lancio = false
     if (this.daLanciare && (this.daLanciare -= dt) <= 0) { this.daLanciare = 0; if (h && mano) { const q = this.tiro(d, mano); this.butta(h.id, q); if (--h.n <= 0) this.via(); else this.mostra?.() } }
     // l'arco: dove va e dove si ferma

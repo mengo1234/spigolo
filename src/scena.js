@@ -28,7 +28,6 @@ import { gira, guarda, lascia, raccorda } from './salita.js'
 import { inStacco } from './stacco.js'
 import { Anima } from './anima.js'
 import { Nitidezza } from './nitidezza.js'
-import { SCHEDA } from './persone-corpo.js'
 import { unaCopia } from './una-copia.js'
 import { bordiPC } from './bordi-rgb.js'
 import { ombreNude } from './ombre-nude.js'
@@ -64,7 +63,7 @@ export class Scena {
     this.r.debug.checkShaderErrors = import.meta.env.DEV // in produzione non si aspetta il compilatore per leggere errori che non ci sono
     this.macchina = macchina(this.r.getContext()); this.liscia = !this.r.getContextAttributes().antialias; // sul computer lo schermo non ha campioni suoi: quelli che servono li ha già la foto (src/finitura.js), qui erano 110 MB e una copia in più a ogni quadro
     bordiPC(this.r, this.macchina)
-    if (!this.macchina.telefono) unaCopia(this.r); this.crono = new Cronometro(this.r.getContext()); this.regola = new Regolatore(); this.lavori = []; this.fusione = !this.macchina.telefono && serveFusione(this.r.getContext()) ? new Fusione(this.r) : null; this.guardia = new Guardia(this.r); if (!this.macchina.telefono) SCHEDA.guardia = this.guardia; ombreNude(this.r); this.anticipo = this.macchina.telefono ? null : new Anticipo(this.r); this.finitura = new Finitura(this.r); this.nitida = new Nitidezza(this.r); this.respiro = new Respiro(); this.ingrandisce = scelta.ingrandisce ?? 'spento'; this.risoluzione = scelta.risoluzione ?? 0; this.chiaro = 1; this.campo = 0; this.qualita = qualita
+    if (!this.macchina.telefono) unaCopia(this.r); this.crono = new Cronometro(this.r.getContext()); this.regola = new Regolatore(); this.lavori = []; this.fusione = !this.macchina.telefono && serveFusione(this.r.getContext()) ? new Fusione(this.r) : null; this.guardia = new Guardia(this.r); ombreNude(this.r); this.anticipo = this.macchina.telefono ? null : new Anticipo(this.r); this.finitura = new Finitura(this.r); this.nitida = new Nitidezza(this.r); this.respiro = new Respiro(); this.ingrandisce = scelta.ingrandisce ?? 'spento'; this.risoluzione = scelta.risoluzione ?? 0; this.chiaro = 1; this.campo = 0; this.qualita = qualita
     if (this.macchina.apple) this.iphone = new AvvioIphone(this.r, this.guardia)
     this.regola.tacca = scelta.tacca ?? indovina(this.macchina); metti(TACCHE[this.regola.tacca].nome)
     this.s = new THREE.Scene(); this.c = new THREE.PerspectiveCamera(52, 1, 0.2, 6000)
@@ -259,7 +258,6 @@ export class Scena {
     const sue = p.braccia; soffri(d, dt); posaMale(p, d, dt); d.vesti?.(p); d.posaCubi?.(p); if (d.caduta || d.trick || d.aria) this.gesto?.via(); this.gesto?.posa(p) // armi in mano, braccio che lancia (src/azione.js)
     if (d.attrezzo === 'tavola') bracciaTavola(p, posa, sue)
     const K = inStacco(this, this.giro.stacco, p, dt), T = !K && inTavola(this, d, p, posa, dt); if (!T && !K) { const q = posaCaduta(posaTrick(p, posa, d.trick, d), d.caduta); this.tu.applica(d.ritocca?.(q, dt) ?? q) } // src/tavola-scena.js, sopravvivi.js
-    d.dopoPosa?.(this.tu) // la palla che si sta lanciando: src/cubi.js
     this.gesto?.segui(this.tu) // il telefono: src/gesto-telefono.js
     this.tu.colloca(x, z, M, rot, quota - (d.affondo ?? 0)); if (T) ruzzolaTavola(this.tu.gruppo, d.caduta, this.posaT); giraTrick(this.tu.gruppo, d.trick, d); cascoVia(this.tu, d, M) // nella neve fresca sci e scarponi spariscono sotto
     const piedi = this.tu.piedi.map((f) => f.getWorldPosition(V())), dir = V(Math.sin(rot), 0, -Math.cos(rot))

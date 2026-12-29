@@ -48,10 +48,10 @@ export class Caduta {
     // i riflessi: le mani vanno dove si sta per cadere, il mento rientra
     if (tono > .15) { const f = tono * 95; for (const [m, s, l] of [[MS, SS, 1], [MD, SD, -1]]) { const S = s * 3, lx = p[SS * 3] - p[SD * 3], lz = p[SS * 3 + 2] - p[SD * 3 + 2], n = Math.hypot(lx, lz) || 1, x = p[S] + this.dx * .40 * k + lx / n * l * .10 * k, z = p[S + 2] + this.dz * .40 * k + lz / n * l * .10 * k; this.tira(m, x, Math.max(p[S + 1] - .42 * k, suolo(x, z) + .04 * k), z, f * liscio(.04, .22, t)) } this.tira(TE, p[TE * 3] + cx * .22, p[TE * 3 + 1] + cy * .22 + .04, p[TE * 3 + 2] + cz * .22, tono * 60) }
     // le gambe cedono, una prima dell'altra; a terra si rilassano
-    const ced = this.a ? liscio(this.a, this.a + .9, t) : 0; for (const [a, c, s] of [[AS, CS, 0], [AD, CD, 1]]) { const pr = .03 + .13 * caso(this.seme * 2.3 + s), giu = 1 - (.22 + .12 * caso(this.seme * 7.7 + s)) * liscio(pr, pr + .42, t); this.lega(a, c, .58 * this.gamba, this.gamba * Math.max(.995 * ced, giu), .22) }
+    const ced = this.a ? liscio(this.a, this.a + .9, t) : 0; for (const [a, c, s] of [[AS, CS, 0], [AD, CD, 1]]) { const pr = .03 + .13 * caso(this.seme * 2.3 + s), giu = 1 - (.40 + .14 * caso(this.seme * 7.7 + s)) * liscio(pr, pr + .42, t); this.lega(a, c, .36 * this.gamba, this.gamba * Math.max(.995 * ced, giu), .22) }
     for (let n = 0; n < 7; n++) {
       for (let i = 0; i < OSSA.length; i++) this.lega(OSSA[i][0], OSSA[i][1], this.L[i], this.L[i]); for (let i = 0; i < LIMITI.length; i++) if (!(this.incrocia && (i === 7 || i === 8))) this.lega(LIMITI[i][0], LIMITI[i][1], this.G[i][0], this.G[i][1], .6)
-      const reg = this.braccio * (.30 + .42 * tono); this.lega(SS, MS, reg, 9, .25); this.lega(SD, MD, reg, 9, .25); this.lega(AS, CS, .60 * this.gamba, 9, .8); this.lega(AD, CD, .60 * this.gamba, 9, .8)
+      const reg = this.braccio * (.30 + .42 * tono); this.lega(SS, MS, reg, 9, .25); this.lega(SD, MD, reg, 9, .25); this.lega(AS, CS, .36 * this.gamba, 9, .7); this.lega(AD, CD, .36 * this.gamba, 9, .7)
       // Il busto cede fra anche e spalle, ma non può avvitarsi di mezzo
       // giro. Sopra i 60 gradi riportiamo gli assi nello stesso emisfero
       // con forze opposte sulle due estremità, senza traslare il baricentro.
@@ -70,8 +70,6 @@ export class Caduta {
       // ginocchia e gomiti si piegano da una parte sola; la coscia non va dietro la schiena
       for (const [a, b, c, x, y, z, m] of [[AS, KS, CS, fx, fy, fz, .02], [AD, KD, CD, fx, fy, fz, .02], [SS, GS, MS, -cx, -cy, -cz, -.02], [SD, GD, MD, -cx, -cy, -cz, -.02]]) { const A = a * 3, B = b * 3, C = c * 3, d = (p[B] - (p[A] + p[C]) / 2) * x + (p[B + 1] - (p[A + 1] + p[C + 1]) / 2) * y + (p[B + 2] - (p[A + 2] + p[C + 2]) / 2) * z; if (d < m * k) { const e = Math.min(.004, (m * k - d) * .5); p[B] += x * e; p[B + 1] += y * e; p[B + 2] += z * e; p[C] -= x * e * .7; p[C + 1] -= y * e * .7; p[C + 2] -= z * e * .7 } }
       for (const [a, b] of [[AS, KS], [AD, KD]]) { const A = a * 3, B = b * 3, d = (p[B] - p[A]) * fx + (p[B + 1] - p[A + 1]) * fy + (p[B + 2] - p[A + 2]) * fz, m = -.12 * k; if (d < m) { const e = Math.min(.004, (m - d) * .5); p[B] += fx * e; p[B + 1] += fy * e; p[B + 2] += fz * e } }
-      // col bacino basso lo stinco non si rizza: il piede scende e scivola via, il ginocchio lo accompagna
-      if (this.bassa > 0) for (const [a, g, c] of [[AS, KS, CS], [AD, KD, CD]]) { const A = a * 3, G = g * 3, C = c * 3, d = p[C + 1] - suolo(p[C], p[C + 2]) - p[G + 1] + suolo(p[G], p[G + 2]) - .07 * k; if (d > 0) { const e = Math.min(.0022, d * .3) * this.bassa, x = p[C] - p[A], z = p[C + 2] - p[A + 2], l = Math.max(.1, Math.hypot(x, z)); p[C + 1] -= e; p[C] += x / l * e; p[C + 2] += z / l * e } }
       // la neve sotto, i gradini e i tavoli attorno
       let toc = 0; for (let i = 0; i < N; i++) {
         const j = i * 3, R = this.spesso(i) * k; for (const q of this.ostacoli) { const s = Math.sin(q.giro ?? 0), c = Math.cos(q.giro ?? 0), ux = (p[j] - q.x) * c - (p[j + 2] - q.z) * s, uz = (p[j] - q.x) * s + (p[j + 2] - q.z) * c, ex = q.w / 2 + R - Math.abs(ux), ez = q.d / 2 + R - Math.abs(uz); if (ex > 0 && ez > 0 && p[j + 1] - this.suolo0 < .75) { const e = Math.min(ex, ez, .02), a = ex < ez ? Math.sign(ux) : 0, b = ex < ez ? 0 : Math.sign(uz); p[j] += (a * c + b * s) * e; p[j + 2] += (-a * s + b * c) * e } }
@@ -82,14 +80,13 @@ export class Caduta {
         const giu = h - p[j + 1]; p[j + 1] = h; const vx = p[j] - o[j], vz = p[j + 2] - o[j + 2], l = Math.hypot(vx, vz), presa = (i >= CS ? .9 : .42) * (this.a && i >= CS ? .5 : 1) * giu + 1.2e-4, e = l > presa ? presa / l : 1; p[j] -= vx * e; p[j + 2] -= vz * e; if (n === 6) o[j + 1] = p[j + 1]; if (i <= SD) toc++
       } this.colpo = toc
     }
-    this.piedi(suolo); this.pesa()
     // nessun arto va più svelto di quanto può andare davvero
     for (let i = 0; i < N; i++) { const j = i * 3, x = p[j] - o[j], y = p[j + 1] - o[j + 1], z = p[j + 2] - o[j + 2], l = Math.hypot(x, y, z), m = (this.svelto ?? 7.4) * PASSO; if (l > m) { const e = m / l; p[j] = o[j] + x * e; p[j + 1] = o[j + 1] + y * e; p[j + 2] = o[j + 2] + z * e } }
     // chi resta in bilico su un fianco si lascia andare; poi si riprende: una mano alla testa, un ginocchio che sale
     if (this.a && Math.abs(cy) < .75) { const g = 5 * PASSO * PASSO * (prono ? 1 : -1), n = Math.hypot(cx, cz) || 1; for (const [a, b] of [[SS, SD], [AS, AD]]) { const j = (p[a * 3 + 1] > p[b * 3 + 1] ? a : b) * 3; p[j] += cx / n * g; p[j + 2] += cz / n * g } }
     if (this.a) { const e = liscio(this.a + .5, this.a + 1.1, t) * (1 - liscio(this.a + 1.2, this.a + 1.6, t)), i = caso(this.seme * 4.9) > .5 ? 1 : 0; if (e > .01) { const m = (i ? MD : MS), T = TE * 3; if (caso(this.seme * 8.3) > .35) this.tira(m, p[T] + cx * .1 * k, p[T + 1] + .1 * k, p[T + 2] + cz * .1 * k, e * 34) } this.riprende = e; this.quale = i ? 0 : 1 }
     if (!this.a && this.colpo >= 1) this.a = t
-    if (this.a) { const e = this.era ??= new Float64Array(N * 3); e.set(p); this.distende(suolo); this.sulPosto(e) }
+    if (this.a) this.distende(suolo)
     // Alla fine della distensione smorziamo le oscillazioni residue
     // solo mentre il busto tocca terra. Il volo conserva la sua inerzia.
     if (this.colpo && this.a && t > this.a + 2.4) {
@@ -97,32 +94,6 @@ export class Caduta {
       for (let j = 0; j < p.length; j++) o[j] += (p[j] - o[j]) * perdita
     }
     this.t += PASSO
-  }
-  /** Rilassarsi muove gli arti, non fa girare né camminare chi è steso: quanto distende() ha spostato tutto il corpo si toglie, e metà di quanto l'ha girato (tutto farebbe scattare le braccia). era: i punti di prima. */
-  sulPosto(era) {
-    const { p, o } = this; let m = 0, x = 0, z = 0, X = 0, Z = 0; for (let i = 0; i < N; i++) { const j = i * 3, w = 1 / LEGGERO[i]; m += w; x += era[j] * w; z += era[j + 2] * w; X += p[j] * w; Z += p[j + 2] * w } x /= m; z /= m; X /= m; Z /= m
-    let a = 0, b = 0; for (let i = 0; i < N; i++) { const j = i * 3, w = 1 / LEGGERO[i], ex = era[j] - x, ez = era[j + 2] - z, px = p[j] - X, pz = p[j + 2] - Z; a += w * (ex * pz - ez * px); b += w * (ex * px + ez * pz) }
-    const g = -.5 * Math.atan2(a, b), c = Math.cos(g), s = Math.sin(g); for (const q of [p, o]) for (let j = 0; j < N * 3; j += 3) { const u = q[j] - X, v = q[j + 2] - Z; q[j] = x + u * c - v * s; q[j + 2] = z + u * s + v * c }
-  }
-  /** La terra ferma chi cade, non lo rilancia: se le ossa puntellate danno al corpo intero una spinta in su che prima non aveva, si toglie a tutti i punti allo stesso modo. */
-  pesa() {
-    const { p, o } = this; let m = 0, v = 0; for (let i = 0; i < N; i++) { const w = 1 / LEGGERO[i]; m += w; v += w * (p[i * 3 + 1] - o[i * 3 + 1]) } v /= m
-    const prima = this.saliva ?? v, puo = Math.max(prima - 9.8 * PASSO * PASSO, .25 * PASSO); if (v > puo) { const e = v - puo; for (let i = 0; i < N; i++) o[i * 3 + 1] += e; v = puo } this.saliva = v
-    if (this.bassa > 0) { // col bacino basso anche girare costa: niente capriole né trottole da soli
-      const su = .9 * PASSO; for (let j = 1; j < N * 3; j += 3) { const e = p[j] - o[j] - su; if (e > 0) o[j] += e * .6 * this.bassa }
-      let x = 0, z = 0, X = 0, Z = 0; for (let i = 0; i < N; i++) { const j = i * 3, w = 1 / LEGGERO[i] / m; x += p[j] * w; z += p[j + 2] * w; X += (p[j] - o[j]) * w; Z += (p[j + 2] - o[j + 2]) * w }
-      let a = 0, b = 1e-6; for (let i = 0; i < N; i++) { const j = i * 3, w = 1 / LEGGERO[i], u = p[j] - x, q = p[j + 2] - z; a += w * (u * (p[j + 2] - o[j + 2] - Z) - q * (p[j] - o[j] - X)); b += w * (u * u + q * q) }
-      const g = a / b * (this.colpo ? .06 : .02) * this.bassa; for (let j = 0; j < N * 3; j += 3) { o[j] -= (p[j + 2] - z) * g; o[j + 2] += (p[j] - x) * g }
-    }
-  }
-  /** I piedi pesano (scarpa e stinco) e chi cade non li tira su: strisciano dietro alle ginocchia. Possono staccarsi appena, e quando il bacino è basso lo stinco ricade. */
-  piedi(suolo) {
-    const { p, o, k } = this, bacino = (p[1] + p[4]) / 2, sale = Math.max(0, bacino - (o[1] + o[4]) / 2), basso = this.bassa = 1 - liscio(.45 * k, .75 * k, bacino - suolo((p[0] + p[3]) / 2, (p[2] + p[5]) / 2))
-    for (const [a, g, c] of [[AS, KS, CS], [AD, KD, CD]]) {
-      const A = a * 3, G = g * 3, C = c * 3, h = p[C + 1] - suolo(p[C], p[C + 2]) - this.spesso(c) * k; if (h < .02 * k) continue
-      const v = p[C + 1] - o[C + 1] - sale, su = (.9 - .7 * liscio(.10 * k, .32 * k, h)) * PASSO; if (v > su) o[C + 1] += (v - su) * .5 // non scalcia verso l'alto
-      const ritto = liscio(-.04 * k, .16 * k, h + this.spesso(c) * k - p[G + 1] + suolo(p[G], p[G + 2])) * basso; if (ritto > 0) { p[C + 1] -= Math.min(h, 40 * ritto * PASSO * PASSO); const x = p[C] - p[A], z = p[C + 2] - p[A + 2], l = Math.hypot(x, z), e = l > .1 * k ? 26 * ritto * PASSO * PASSO / l : 0; p[C] += x * e; p[C + 2] += z * e /* il ginocchio si apre: il piede scivola indietro */; for (const j of [0, 2]) o[C + j] += (p[C + j] - o[C + j]) * .02 * ritto }
-    }
   }
   /** Quanto è spesso quel punto: la mano, passato il colpo, si spiana sulla neve. */
   spesso(i) { return RAGGIO[i] - (this.a && (i === MS || i === MD) ? .012 * liscio(.6, 1.3, this.t - this.a) : 0) }
@@ -140,8 +111,7 @@ export class Caduta {
     for (const [a, g, c, s] of [[AS, KS, CS, 0], [AD, KD, CD, 1]]) {
       const f = s ? -lato : lato, fx = -gz * f, fz = gx * f, r = caso(this.seme * 9.1 + s), A = a * 3, G = g * 3, C = c * 3, dentro = 1 - liscio(-.01, .05, ((p[G] - (p[A] + p[C]) / 2) * fx + (p[G + 2] - (p[A + 2] + p[C + 2]) / 2) * fz) / k), apre = s === dritta ? .05 + .10 * r : .13 + .17 * r, su = s === this.quale ? sale : 0, piega = (s === dritta ? .992 : this.prono ? .955 + .025 * r : .93 + .045 * r) - .10 * su, lungo = this.gamba * (piega + (.997 - piega) * dentro), ca = Math.cos(apre), sa = Math.sin(apre) // un ginocchio caduto in dentro prima si raddrizza, poi si apre dalla parte sua
       const sopra = this.incrocia && s !== dritta ? .15 * nodo * k : 0, x = p[A] + (gx * ca + fx * sa) * lungo, z = p[A + 2] + (gz * ca + fz * sa) * lungo, h = Math.sqrt(Math.max(0, this.gamba * this.gamba - lungo * lungo)) / 2
-      const gi = (p[G] - p[A]) * gx + (p[G + 2] - p[A + 2]) * gz, alta = this.prono ? liscio(.18, .28, (p[A + 1] - suolo(p[A], p[A + 2])) / k) : 0, w = (1 - liscio(-.14, .06, gi / k)) * (1 - alta), m = (a, b) => a + (b - a) * w // il ginocchio è ancora verso il petto: prima esce di lato, poi scende
-      if (alta > 0) { const h = 1.1 * alta * e * PASSO; for (const q of [p, o]) { q[G] += gx * h; q[G + 2] += gz * h; q[C] += gx * h; q[C + 2] += gz * h; q[A] -= gx * h * .5; q[A + 2] -= gz * h * .5 } } // in ginocchio col petto a terra: le ginocchia scivolano indietro e la pancia scende
+      const gi = (p[G] - p[A]) * gx + (p[G + 2] - p[A + 2]) * gz, w = 1 - liscio(-.14, .06, gi / k), m = (a, b) => a + (b - a) * w // il ginocchio è ancora verso il petto: prima esce di lato, poi scende
       va(c, m(x, p[A] + (fx * .55 + gx * .40) * k), m(z, p[A + 2] + (fz * .55 + gz * .40) * k), m(sopra, .10 * k), 1.6)
       va(g, m((p[A] + x) / 2 + (fx * ca - gx * sa) * h, p[A] + (fx * .32 + gx * .32) * k), m((p[A + 2] + z) / 2 + (fz * ca - gz * sa) * h, p[A + 2] + (fz * .32 + gz * .32) * k), m(this.prono ? 0 : h * (.35 + .5 * su) + .10 * k * dentro, .12 * k) + sopra, 1.3)
     }

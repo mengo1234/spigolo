@@ -89,11 +89,10 @@ assert(prese > 40)
 for (const [nome,m] of Object.entries(picchi)) {
   assert(m.piega < (PRESE[nome] ? 160.5 : 159) && m.caviglia < 60, nome+' flessione')
   assert(m.laterale < 18, nome+' ginocchio fuori asse')
-  const M = nome === 'method' // la tavola sale dietro la schiena e gira di 69 gradi (prima 50): piede, ginocchio e mano fanno più strada nello stesso tempo
-  assert(m.passoCm < (M ? 6.7 : PRESE[nome] ? 6.5 : 4.4), nome+' salto del ginocchio')
-  assert(m.tibia < (PRESE[nome] ? 12.5 : 11) && m.coscia < 14 && m.piede < (M ? 6 : 4.6), nome+' rotazioni della gamba')
+  assert(m.passoCm < (PRESE[nome] ? 6.5 : 4.4), nome+' salto del ginocchio')
+  assert(m.tibia < (PRESE[nome] ? 12.5 : 11) && m.coscia < 14 && m.piede < 4.6, nome+' rotazioni della gamba')
   if (PRESE[nome]) {
-    assert(m.giro < (M ? 25 : 21) && m.gomito < 23 && m.manoCm < 19, nome+' discontinuità del braccio')
+    assert(m.giro < 21 && m.gomito < 23 && m.manoCm < 19, nome+' discontinuità del braccio')
     assert(m.mano < (nome === 'tail' ? 3 : 1) && m.polso < 35 /* in cm, a mezzo secondo da un salto corto (0,85 s): la coda è la più lontana e la mano sta ancora arrivando */, nome+' contatto')
   }
 }

@@ -39,12 +39,3 @@ A cadute: chi sbaglia il giro ora cade conservando l'angolo che ha (`d.giroResto
 A chi tiene `guardia.js`: la prima volta che si usano, sci, tavola e scarponi non si disegnano finché il materiale non è compilato. Sul Mac, nella prova, la tavola è mancata per un salto intero e all'atterraggio non c'era ancora. Non so quanto duri per chi gioca: la prova tiene fermo il tempo. Da guardare: compilarli prima che si alzi il sipario.
 
 A fermo e sballo, visti in partita nello stesso giro: la ronda nota a 40 m, si avvicina a 25 m, controllo, zaino, sequestro, di nuovo libero (34 s); una canna tolta, nessuna moneta. **L'immagine è a fuoco su chi parla**: la correzione è `28641152`. Restano i mucchietti di neve col buco attorno agli agenti, che il diario del fermo dava per risolti; e fra 38 e 39 s chi è vicino alla camera è sfocato mentre fruga nello zaino.
-
-# Lancio e peso del corpo (richiesta di Fabio)
-`src/lancio-pista.js`: con sci e tavola ai piedi la palla di neve si tira con tutto il corpo. Ci si carica (spalla destra e peso indietro, ginocchia piegate, la sinistra mira), partono in fila bacino, spalle, gomito e mano; la palla lascia le dita a 0,3 s e il braccio finisce sul fianco opposto. Chi cade mentre si carica se la tiene in mano. Lo stesso gesto vale per le granate.
-`src/vita.js`: le gambe sono molle sotto un peso: cedono in curva e rilanciano all'uscita, seguono i dossi mentre la testa resta quasi ferma. In tavola la frenata ha affondo e tremito delle ginocchia.
-`src/tavola-posa.js`: METHOD rifatto (cosce da 152° a circa 35° dalla verticale, tavola dietro la schiena). `gomitoPiano` in `src/volo-corpo.js`: nei salti il gomito non cambia più lato di colpo.
-
-Misure: `corpo-misure`, `lancio-cubi`, `trick-misure`, `gambe-tavola`. Per METHOD ho alzato tre soglie di `gambe-tavola`: ginocchio 6,7 cm per quadro (era 6,5), piede 6° (era 4,6), mano 25° (era 21), perché la tavola gira di 69° e non più di 50°.
-Visto in partita (giro Mac 52557849250): lancio con gli sci e in tavola, curve con gli sci e in tavola. Nel lancio in tavola tavola e palla sono comparse tardi per la preparazione dei materiali (`guardia.js`); con gli sci la palla non si è vista.
-Per cercare pose senza grafica: `prove/posa-presa.mjs` e `prove/presa-variante.mjs`.

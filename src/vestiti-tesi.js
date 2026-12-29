@@ -15,7 +15,7 @@ void tesi(int is, inout vec3 t, inout vec3 nn){
   if (abs(position.x) > .44 || position.y < .95) return; vec4 sp = cella(196 + is); if (sp.w < -.92) return; int y = int(chi.y + .5), o = (15 + 19 * is) * 3; vec3 s0 = sp.xyz, e0 = cella(192 + is).xyz;
   vec4 b0 = texelFetch(ossaT, ivec2(33, y), 0), b1 = texelFetch(ossaT, ivec2(34, y), 0), b2 = texelFetch(ossaT, ivec2(35, y), 0); mat3 B = mat3(b0.xyz, b1.xyz, b2.xyz); vec3 bt = vec3(b0.w, b1.w, b2.w); float k2 = max(dot(b0.xyz, b0.xyz), 1e-6);
   // tutto nello spazio del petto: B ha le righe dell'osso come colonne, quindi B * v torna indietro e v * B va avanti
-  vec3 s = B * (osso(o / 3, y, s0) - bt) / k2, e = B * (osso(o / 3, y, e0) - bt) / k2, q = B * (t - bt) / k2, g; float largo = abs(sp.x) + ${f(N.largo)}, ris = max(-.045, tCampo(position, s0, e0, largo, g));
+  vec3 s = B * (osso(o / 3, y, s0) - bt) / k2, e = B * (osso(o / 3, y, e0) - bt) / k2, q = B * (t - bt) / k2, g; float largo = abs(sp.x) + ${f(N.largo)}, ris = max(0., tCampo(position, s0, e0, largo, g));
   float u = smoothstep(-.92, -.45, sp.w) * smoothstep(.98, 1.10, position.y) * smoothstep(.05, .13, abs(position.x)) * (1. - smoothstep(.36, .44, abs(position.x))) * (1. - smoothstep(-.01, .05, q.y - max(s.y, e.y))); if (u < .01) return; float mosso = 0.;
   for (int k = 0; k < 3; k++) { float v = max(0., tCampo(q, s, e, largo, g) - ris) * u * .9; q -= g * v; mosso += v; }
   if (mosso > .0005) { t = q * B + bt; float l = length(nn); nn = normalize(mix(nn / max(l, 1e-6), normalize(g * B), .55 * smoothstep(.0, .05, mosso))) * l; } }
@@ -35,7 +35,7 @@ function dalPetto({ p, t, riga, cella, ap, is }) {
 /** t = il punto già in posa. Torna il punto corretto. */
 export function inJS(o) {
   const { p, t, ap } = o; if (Math.abs(p.x) > .44 || p.y < .95) return t
-  const { B, s0, e0, s, e, q, g, largo, w } = dalPetto(o), ris = Math.max(-.045, campo(p, s0, e0, largo, g)), u = li(-.92, -.45, w) * li(.98, 1.10, p.y) * li(.05, .13, Math.abs(p.x)) * (1 - li(.36, .44, Math.abs(p.x))) * (1 - li(-.01, .05, q.y - Math.max(s.y, e.y)))
+  const { B, s0, e0, s, e, q, g, largo, w } = dalPetto(o), ris = Math.max(0, campo(p, s0, e0, largo, g)), u = li(-.92, -.45, w) * li(.98, 1.10, p.y) * li(.05, .13, Math.abs(p.x)) * (1 - li(.36, .44, Math.abs(p.x))) * (1 - li(-.01, .05, q.y - Math.max(s.y, e.y)))
   if (u < .01) return t
   for (let k = 0; k < 3; k++) q.addScaledVector(g, -Math.max(0, campo(q, s, e, largo, g) - ris) * u * .9)
   return ap(B, q)

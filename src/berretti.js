@@ -193,9 +193,9 @@ function berretto(G, T, C, d, seme) {
   if (T.orecchie) for (const l of [1, -1]) { // i paraorecchi con la treccia
     const a0 = l * 1.62, y0 = orlo(a0, corto) + 0.012, alto = 0.082, largo = (v) => 0.047 * Math.sqrt(Math.max(0, 1 - Math.max(0, (v - 0.25) / 0.75) ** 2.6)) + 0.002, p = (u, v, e) => { const y = y0 - v * alto, az = a0 + (u - 0.5) * 2 * largo(v) / 0.1; const q = versoY(az, Math.max(-0.075, y)), r = Math.sin(q) * raggio(az, q) + e + .0022; return [Math.sin(az) * r, y, -Math.cos(az) * r] }
     const lati = [24, 14, 8][d], file = [18, 12, 6][d]
-    const orlato = (u, v, s) => { // da lontano manca la passamaneria: il paraorecchi ne prende lo spessore
+    const orlato = (u, v, s) => {
       const bordo = Math.max(Math.abs(2 * u - 1), v)
-      return p(u, v, (d === 2 ? .0060 : .0048) + s * .0024 * Math.sqrt(Math.max(0, 1 - bordo ** 8)))
+      return p(u, v, .0048 + s * .0024 * Math.sqrt(Math.max(0, 1 - bordo ** 8)))
     }
     for (const [s, k] of [[1, 1], [-1, .55]]) {
       P.stendi(lati, file, (u, v) => orlato(u, v, s),
@@ -276,18 +276,18 @@ function fascia(G, T, C, d, seme) {
     // Due cordoncini di maglia ribattuti ai bordi e una ripresa dietro la nuca.
     const costa = .002 * Math.exp(-(((Math.abs(h) - .943) / .046) ** 2))
     const chiusura = -.0016 * Math.exp(-(((PI - Math.abs(a)) / .042) ** 2))
-    const r = .0044 + .0036 * Math.exp(-(((davanti(a) - 1.57) / .3) ** 2)) + k * .0032 - .0034 * sfuma(-.35, -1, h) * sfuma(.5, 1.1, davanti(a)) + (.0007 * Math.sin(a * 9 + seme) + costa + chiusura) * Math.max(0, k)
+    const r = .0044 + .0020 * Math.exp(-(((davanti(a) - 1.57) / .3) ** 2)) + k * .0032 - .0034 * sfuma(-.35, -1, h) * sfuma(.5, 1.1, davanti(a)) + (.0007 * Math.sin(a * 9 + seme) + costa + chiusura) * Math.max(0, k)
     return suTesta(a, versoY(a, y), r)
   }, (u, v) => [u * PUNTI / 8, -(v < 0.5 ? v * 2 * 21 : 21 + (v - 0.5) * 4) / 8], (u, v) => (v < 0.5 ? [1, 1, 1] : [0.5, 0.5, 0.5]), { giro: true, rovescia: false })
   pezzo(G, P.forma(), lana(T.disegno, C, seme))
   const peli = [], tinte = [C.base, C.secondo, C.terzo].map(lin); peluria(peli, Q.peluria[d] >> 1, (i) => { const a = caso(i, 21) * PI2, v = caso(i, 22); return [(e) => suTesta(a, versoY(a, mezzo(a) + (1 - 2 * v) * alto(a)), 0.0084 * (1 - (2 * v - 1) ** 6) + e), tinte[SCHEMI[T.disegno](Math.floor((a / PI2 + 0.5) * PUNTI), Math.floor(v * 21))]] }); if (peli.length) pezzo(G, pelo(peli), fibra(), false)
-  if (d < 2) { const B = new Banco(2 - d); etichetta(B, (u, v, e) => { const a = -1.9 + (u - 0.5) * 0.28; return suTesta(a, versoY(a, mezzo(a) + 0.010 - v * 0.02), .0094 + .0016 * Math.exp(-(((davanti(a) - 1.57) / .3) ** 2)) + e + .0007 * Math.sin(a * 9 + seme)) }, 1); G.add(finito(B.maglia(false))) }
+  if (d < 2) { const B = new Banco(2 - d); etichetta(B, (u, v, e) => { const a = -1.9 + (u - 0.5) * 0.28; return suTesta(a, versoY(a, mezzo(a) + 0.010 - v * 0.02), .0094 + e + .0007 * Math.sin(a * 9 + seme)) }, 1); G.add(finito(B.maglia(false))) }
 }
 
 // ───────── Il cappellino: sei spicchi cuciti, visiera curva a doppio strato, dietro l'asola con la fibbia
 function cappellino(G, T, C, d) {
   const B = new Banco(2 - d), nu = [96, 60, 30][d], nv = [26, 16, 8][d], fondo = (a) => { const q = davanti(a); return 0.034 - 0.034 * sfuma(0.7, 1.7, q) - 0.012 * sfuma(1.8, 2.8, q) }, asola = (a) => { const q = PI - davanti(a); return q < 0.44 ? 0.05 * Math.sqrt(1 - (q / 0.44) ** 2) : 0 }
-  const cresce = (a, v) => 0.0076 + 0.013 * Math.max(0, Math.cos(a)) ** 0.7 * sfuma(1, 0.6, v) * sfuma(0, 0.45, v) + 0.006 * sfuma(1, 0.5, v) - 0.0014 * Math.max(0, -Math.cos(a)) * sfuma(0.6, 1, v), solco = (a) => Math.abs(((a / PI2 * 6) % 1 + 1) % 1 - 0.5) * PI2 / 6 // distanza dalla cucitura
+  const cresce = (a, v) => 0.0055 + 0.013 * Math.max(0, Math.cos(a)) ** 0.7 * sfuma(1, 0.6, v) * sfuma(0, 0.45, v) + 0.006 * sfuma(1, 0.5, v) - 0.0035 * Math.max(0, -Math.cos(a)) * sfuma(0.6, 1, v), solco = (a) => Math.abs(((a / PI2 * 6) % 1 + 1) % 1 - 0.5) * PI2 / 6 // distanza dalla cucitura
   const dove = (u) => (u - .5) * PI2
   const angolo = (a) => versoY(a, fondo(a) + asola(a))
   const su = (a, v, e = 0, s1 = angolo(a)) => {

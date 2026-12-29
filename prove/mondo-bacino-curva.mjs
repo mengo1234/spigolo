@@ -6,34 +6,19 @@ import { Ray, Triangle, Vector3 } from 'three'
 
 // Costruisci le maglie con le UV vere. Solo il campo dei pantaloni cambia
 // fra i due caricamenti. Anche i riferimenti interni usano la stessa versione.
-// Il confronto coi pantaloni di prima (prima, ora) si fa sulle pose per cui
-// quei pantaloni furono corretti, fissate qui sotto: b1d10a74 ha poi messo
-// più dritto chi scia. I limiti assoluti valgono sulle pose di oggi
-// (primaoggi, oggi).
-const POSE = [
-  ['const SPORT = { piega: 42, avanti: 17 }','const SPORT = { piega: 52, avanti: 30 }'],
-  ['posaSci({ spigolo: 34, piega: 52, avanti: 22 })','posaSci({ spigolo: 34, piega: 58, avanti: 32 })'],
-  ['posaSci({ spigolo: -34, piega: 52, avanti: 22 })','posaSci({ spigolo: -34, piega: 58, avanti: 32 })']
-]
 const hook = registerHooks({load(url, ctx, next) {
   const m = next(url, ctx)
-  if (!/\/(folla|bacino-sagome|pantaloni-sagome|fianco-leggero)\.js\?(prima|ora|primaoggi|oggi)$/.test(url)) return m
+  if (!/\/(folla|bacino-sagome|pantaloni-sagome|fianco-leggero)\.js\?(prima|ora)$/.test(url)) return m
   const { pathname, search } = new URL(url)
   const file = pathname.split('/').pop()
-  let source = search.startsWith('?prima') && file === 'fianco-leggero.js'
+  let source = search === '?prima' && file === 'fianco-leggero.js'
     ? execFileSync('git',['show','050e1d46:src/'+file],{encoding:'utf8'}) : m.source.toString()
   source = source.replace(/(\.\/(?:bacino-sagome|pantaloni-sagome|fianco-leggero)\.js)'/g,"$1"+search+"'")
-  if (file === 'folla.js' && !search.endsWith('oggi')) for (const [a,b] of POSE) {
-    assert(source.includes(a),'posa cambiata: '+a)
-    source = source.replace(a,b)
-  }
   if (file === 'folla.js') source += '\nexport { costruisci }'
   return {...m, source}
 }})
 const prima = await import('../src/folla.js?prima')
 const ora = await import('../src/folla.js?ora')
-const primaoggi = await import('../src/folla.js?primaoggi')
-const oggi = await import('../src/folla.js?oggi')
 hook.deregister()
 
 function maglia(mod, corpo, k, fermo=false, lod=0) {
@@ -97,8 +82,8 @@ function sezione(maglie,pesi) {
   return {lati, larghezza:larghezza(-40), gola:piega(-125), alto:piega(-15), rovesci}
 }
 
-for (const corpo of [0,2,5]) for (const deOggi of [false,true]) {
-  const [a,b] = (deOggi ? [primaoggi,oggi] : [prima,ora]).map(mod=>[0,1,2,3].map(k=>maglia(mod,corpo,k)))
+for (const corpo of [0,2,5]) {
+  const [a,b] = [prima,ora].map(mod=>[0,1,2,3].map(k=>maglia(mod,corpo,k)))
   for (let k=0;k<4;k++) {
     for (const attr of ['I','Z','U','L']) assert.deepEqual(b[k][attr],a[k][attr])
     for (let i=0;i<b[k].Z.length;i++) if ((b[k].Z[i]>>6)!==ora.sarto.PARTE.gamba) {
@@ -108,18 +93,17 @@ for (const corpo of [0,2,5]) for (const deOggi of [false,true]) {
   }
   for (const [frame,pesi] of [[45,[.135,0,.7,.165]],[90,[.45,0,0,.55]],[135,[.135,.7,0,.165]]]) {
     const x = sezione(a,pesi), y = sezione(b,pesi)
-    const nome = corpo+'/'+frame+(deOggi ? ' oggi' : '')
+    const nome = corpo+'/'+frame
     assert.deepEqual(y.rovesci.filter(i=>!x.rovesci.includes(i)),[],nome)
-    if (!deOggi) assert(y.larghezza < x.larghezza - 8 && y.alto > x.alto + 3,nome)
+    assert(y.larghezza < x.larghezza - 8 && y.alto > x.alto + 3,nome)
     assert(y.gola > 0 && y.gola < 30,nome)
     if (frame === 90) {
       assert(y.lati.every(r=>r>=30 && r<=55),nome)
-      if (!deOggi) assert(y.gola>x.gola,nome)
+      assert(y.gola>x.gola,nome)
     }
     const coppia = k => [x[k],y[k]].map(v=>+v.toFixed(2))
     console.log(nome,{alto:coppia('alto'),gola:coppia('gola'),larghezza:coppia('larghezza')})
   }
 }
 for (const corpo of [0,2,5,8,9]) for (const lod of [0,1,2])
-  for (const [a,b] of [[prima,ora],[primaoggi,oggi]])
-    assert.deepEqual(maglia(b,corpo,7,true,lod),maglia(a,corpo,7,true,lod))
+  assert.deepEqual(maglia(ora,corpo,7,true,lod),maglia(prima,corpo,7,true,lod))
