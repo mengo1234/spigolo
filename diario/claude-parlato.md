@@ -251,3 +251,8 @@ Puntini bianchi su giacche e lana: idea, da confermare con le foto: in controluc
 ## 29 dicembre, 00:15: foto di studio nella nuvola
 Fabio: «ma anche github windows o linux». Provato: `testa-attore.mjs` con `ANGOLO=swiftshader` fa le foto su Linux e Windows di GitHub in 30-50 secondi, senza turno del PC. Non vale per i tempi. Lì si è visto subito un errore di scrittura nello shader delle persone (riga `#endif`), corretto in 5aecab19.
 Visto nello studio (Linux): Thea e Greta sorridono e la pelle di Greta è pulita; Rudi, Loris e Kassian con capelli pieni, berretti presenti, giacche senza puntini. I puntini dei berretti erano i peletti della lana col riflesso bianco (`fibra`): abbassato in dd48eb4e, da rivedere. **Nel gioco ancora da vedere** (giro Mac lanciato su dd48eb4e, confronto con main).
+
+## 30 dicembre, 0:15: colli dei dodici
+Fabio: «troppo in basso e vanno allargate». Testa e collo più alti di 1,1 cm (`GIU` .032 → .021), collo più largo e aperto verso le spalle (`allarga()`), colletti delle giacche più stretti, bordo della pelle sfumato. Le toppe a coste sulle spalle di Volpe, Ilse e Milo erano il corpo del vecchio modello rimasto acceso: spento. **Visto nello studio** (giro 52622364391), non ancora in partita.
+Puntini bianchi: nel confronto Mac 52614524763 sui berretti spariti, sulle giacche di Volpe e Milo ancora presenti (ci sono anche su main). Causa: la correzione valeva per le pieghe e non per la trama; ora per entrambe, pulito nello studio, da vedere in partita.
+Stesso giro, scena di dialogo su Mac condiviso: disegno 106,2 ms main, 144 ms nuovo (mediana); 399 e 355 ms al 95%. Da rimisurare.
