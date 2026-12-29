@@ -1,4 +1,5 @@
 import { gomitoSegue, portata, ricorda } from './gomito.js'
+import { FORMA } from './gamba-viva.js'
 import { sopraNeve } from './contatto-arto.js'
 import { orloAtleta } from './orlo-atleta.js'
 import { caricaPezze, foderaAtleta } from './tute-dettagli.js'
@@ -54,12 +55,13 @@ uniform vec2 uFletti,uGom,uGin,uIncavo; uniform vec4 uAlza; uniform vec3 uBusto,
 float asseF(float t){ return .022+.245*t+.30*max(0.,t-.285); } float asseV(float t){ return -.003-.13*max(0.,t-.24); }
 float gob(float d,float w){ d/=w; return exp(-d*d); }
 float cresta(float a){ float s=sin(a); return s*(1.35-.35*abs(s)); }
-float piega(vec3 d,float tipo){
+${FORMA}float piega(vec3 d,float tipo){
   if(tipo>1.5) return 0.;
   float ax=abs(d.x), l=step(0.,d.x), s=l*2.-1., n=1.7*sin(d.x*27.+d.z*19.)*sin(d.y*17.+d.z*11.+1.3), h=0.;
   if(tipo<.5){
     float g=mix(uGin.y,uGin.x,l), u=mix(uFletti.y,uFletti.x,l), dietro=1.-smoothstep(-.03,.035,d.z-uFondo.x);
-    h+=g*(.0052*dietro*cresta(d.y*172.+n)*gob(d.y-mis2.x,.055)-.004*(1.-dietro)*gob(d.y-mis2.x,.05)*cresta((d.y+ax*.5)*96.+n));
+    { vec2 q=vec2(ax-.112,d.z-uFondo.x); q/=max(length(q),.02); h+=.8*formaGamba(d.y-mis2.x,max(q.y,0.),max(-q.y,0.)); } // la stessa gamba degli altri: coscia, rotula, polpaccio
+    h+=g*(.0088*dietro*cresta(d.y*172.+n)*gob(d.y-mis2.x,.055)-.004*(1.-dietro)*gob(d.y-mis2.x,.05)*cresta((d.y+ax*.5)*96.+n));
     h+=u*.0065*smoothstep(-.02,.05,d.z)*cresta((d.y+ax*.75)*118.+n)*gob(d.y-mis.z+.075,.06);
     h+=(.35+.65*g)*.0042*cresta((d.y-s*d.z*.35)*128.+n)*gob(d.y-mis2.y-.2,.05);
     // l'orlo si posa sullo scarpone: davanti rompe in due pieghe sul collo del piede, dietro si accascia, e il bordo ondeggia
@@ -132,7 +134,7 @@ export class Atleta {
       snoda(q, this.snodi); insanguinabile(q, ferite, 'vD.xyz') // gomiti e ginocchia: src/giunti.js; le macchie di sangue: src/ferite.js
       Object.assign(q.uniforms, { uIncavo: { value: incavo }, uAlza: this.alza, uFletti: this.fletti, uVento: this.vento, uGom: this.gom, uGin: this.gin, uBusto: this.busto, uNeve: this.neve, uNeveB: this.neveB, uNeveC: this.neveC, uNeveG: this.neveG, uBrina: this.brina, uMolle: this.molle, uCosce: this.cosce, uFondo: { value: fondo }, ...tinte, uManica: this.lungaManica, tinta: this.tinta, scelta: this.scelta, scritta: { value: scritta(C) },
         mis: { value: new THREE.Vector4(Mi.orlo, Mi.spalla, Mi.anca, Mi.sx) }, mis2: { value: new THREE.Vector2(Mi.ginocchio, Mi.caviglia) } })
-      q.vertexShader = q.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 disegno; attribute vec2 paramento; varying vec2 vPezza; varying vec4 vD; varying vec3 vNr; uniform vec2 uNeve,uNeveG; uniform vec4 uNeveB,uNeveC; uniform vec2 uVento; uniform vec2 uMolle; uniform vec3 uCosce[4]; uniform vec4 mis; uniform vec2 mis2;' + PIEGHE + COPERTA).replace('#include <begin_vertex>', `#include <begin_vertex>
+      q.vertexShader = q.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 disegno; attribute vec2 paramento; varying vec2 vPezza; varying vec4 vD; varying vec3 vNr; uniform vec2 uNeve,uNeveG; uniform vec4 uNeveB,uNeveC; uniform vec2 uVento; uniform vec2 uMolle; uniform vec3 uCosce[4]; uniform vec4 mis; uniform vec2 mis2;' + PIEGHE + COPERTA).replace('#include <project_vertex>', '#include <project_vertex>\nif(disegno.w<.5 && paramento.x+paramento.y>0.){ vec4 q=projectionMatrix*(mvPosition+vec4(0.,0.,.009,0.)); gl_Position.z=q.z/q.w*gl_Position.w; } // le pezze cucite sui calzoni hanno la maglia più rada della tela: stanno davanti, se no la tela le buca').replace('#include <begin_vertex>', `#include <begin_vertex>
 vD=disegno; vPezza=paramento; vNr=normal; transformed+=normal*piega(disegno.xyz,disegno.w);
 if(uNeve.x+uNeve.y>.003){ float c=coperta(disegno,normal,.5,mis,mis2); transformed+=normal*c*c*(.003+.011*uNeveG.y)*(.55+.45*sin(disegno.x*61.+disegno.y*47.)*sin(disegno.z*53.-disegno.y*71.)); } // la neve fa spessore
 if(disegno.w<.5){ float giu=1.-smoothstep(.0,.11,disegno.y-uFondo.z); transformed.y+=giu*mix(-.017,.005,smoothstep(-.05,.07,disegno.z-uFondo.x)); } // dietro scende sul tallone, davanti si appoggia sui ganci
@@ -201,6 +203,7 @@ float altezza_(vec3 d,float tipo){
           #else
           vec3 dpx_=dFdx(vD.xyz), dpy_=dFdy(vD.xyz); float alta=0.; vec2 pende=vec2(0.); for(int j=0;j<3;j++){ float q=altezza_(vD.xyz+(j==1?dpx_:j==2?dpy_:vec3(0.)),tipo); if(j==0) alta=q; else if(j==1) pende.x=q; else pende.y=q; } pende-=alta; float alta0=alta; // la pendenza si calcola, non si legge dai pixel vicini: niente quadretti. In un ciclo: scritto tre volte, il programma ci metteva il doppio a prepararsi
           #endif
+          { float gi=step(tipo,.5)*gob(z-mis2.x-.01,.085)*smoothstep(-.075,-.02,-abs(f-.004)); nMappa=mix(nMappa,vec4(.5,.5,1.,nMappa.a),.72*gi); } // sul fianco del ginocchio la mappa ha un ricciolo di stoffa che non segue la piega: lì parlano le pieghe vive
           float incavo=smoothstep(.45,1.,nMappa.b), neve=0.;
           float pant=step(tipo,.5), giac=step(.5,tipo)*step(tipo,1.5), collo=step(1.5,tipo)*step(tipo,2.5);
           float fodera=collo*smoothstep(2.12,2.3,tipo), liscio=0.;

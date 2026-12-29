@@ -12,6 +12,7 @@ import { Posa } from './posa.js'
 import { morbida, quanto } from './scorri.js'
 import { ProvaRitardo } from './prova-ritardo.js'
 import { Scena } from './scena.js'
+import { SchedaPersa, copertaScheda } from './scheda-persa.js'
 import { Voce } from './voce.js'
 import { ascoltaEventi } from './voci-eventi.js'
 import { Suono } from './suono.js'
@@ -522,9 +523,10 @@ opzioni.applica()
 // Un segno mentre si entra: se alla prossima apertura c'è ancora, la pagina era caduta (lo legge index.html)
 function segno(si) { try { si === true ? localStorage.setItem('spigolo-entrava', '1') : localStorage.removeItem('spigolo-entrava') } catch {} }
 addEventListener('pagehide', segno)
-let prima = 0, lento = 1, sipario = 0, apriSipario = null
+let prima = 0, lento = 1, sipario = 0, apriSipario = null, scheda = null
 function ciclo(t) {
   requestAnimationFrame(ciclo)
+  if (scheda?.persa) return scheda.tasto() // non si disegna più niente: il gioco sta fermo dietro al messaggio
   if (!ritmo.tocca(t, !!scena && !scena.macchina.telefono && !posa.attiva, scena?.crono.ms)) return
   if (sipario) { // prima la scheda grafica si prepara a gioco fermo, poi il gioco parte e dopo qualche fotogramma si apre
     const via = document.body.dataset.schermo !== 'sci', pronta = scena?.guardia.libera 
@@ -767,6 +769,7 @@ await Promise.race([document.fonts.load('700 40px "Barlow Condensed"'), new Prom
 await new Promise((r) => setTimeout(r, 60))
 try {
   const nuova = new Scena($('pista'), { ...opzioni.perScena, tacca: io.grafica?.tacca, adagio: true }); for (const _ of nuova.passi) await calma(4)
+  scheda = new SchedaPersa(nuova.r.domElement, { riapre: !nuova.macchina.telefono, salva, ferma: () => suono.ferma(), ...copertaScheda() }); if (nuova.r.getContext().isContextLost()) scheda.perde()
   nuova.vaiCasa(); scena = nuova; opzioni.grafica(); scena.suonoStacco = clac(suono); scena.inPiedi = io; vestiti(); await calma(4)
   if (io.grafica && io.grafica.gpu !== scena.macchina.gpu) { io.grafica = null; scena.regola.tacca = indovina(scena.macchina); scena.scegli(io.qualita ?? 'auto') } // stessa memoria, altra scheda grafica: si riparte da capo
   if (import.meta.env.DEV) window.__s = { get S() { return S }, get scena() { return scena }, posa, avvia, avviso, guida, pausa, riquadro, pro, aiuto, mio, rifai, allaPartenza, incontri: azioni, get ombra() { return ombra }, LEZIONI, GARE, LIBERO, io, comandi, scelta, opzioni, telefono }
