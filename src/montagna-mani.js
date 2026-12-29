@@ -69,5 +69,5 @@ export class Mani {
     if (k.interagisce && (d.v ?? 0) < 17 && !d.trick && !d.piedi) { if (!(p && !p.terra && p.telo > 0.4 && c('telo', p.x, p.y + 7, p.z)) && E.vola && E.s > -300 && E.s < 260 && hypot(w.x - d.x, w.z - d.z) < 520) c('aereo', w.x, w.y, w.z) }
     this.alza += (vuole - this.alza) * (1 - Math.exp(-dt * (vuole > this.alza ? 1.7 : 1.1))); if (this.alza < 1e-4) this.alza = 0; this.gira += (lato - this.gira) * (1 - Math.exp(-dt * 1.4)); if (abs(this.gira) < 1e-4) this.gira = 0
   }
-  sguardo(pos, mira) { if (!this.nuovo || !this.alza && !this.gira) return; this.nuovo = false; const x = mira.x - pos.x, z = mira.z - pos.z, c = cos(this.gira), s = sin(this.gira); mira.y += this.alza * hypot(x, z); mira.x = pos.x + x * c - z * s; mira.z = pos.z + x * s + z * c }
+  sguardo(pos, mira) { this.R.tunnel?.sguardo(pos, mira); if (!this.nuovo || !this.alza && !this.gira) return; this.nuovo = false; const x = mira.x - pos.x, z = mira.z - pos.z, c = cos(this.gira), s = sin(this.gira); mira.y += this.alza * hypot(x, z); mira.x = pos.x + x * c - z * s; mira.z = pos.z + x * s + z * c }
 }
