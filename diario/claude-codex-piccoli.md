@@ -40,7 +40,7 @@ Codex aveva solo stretto e allargato il larice. Ora la latifoglia è un albero s
 - Nel bosco fitto i rami bassi muoiono meno che sugli abeti: la forca non sparisce.
 - I rami non si spezzano quando ci si passa: partono sopra la testa di chi scia.
 - Vista da sola sul banco da 50 cm a 130 m e in otto istanti nel vento forte, e in partita nel bosco, sul torrente e sul prato (giri Mac 52526846421 prima e dopo, 52534143549 sul main nuovo). Nessun errore nella pagina.
-- Lo scheletro è uno solo. Gli alberi cambiano per altezza, giro, larghezza e curva del fusto, non per disegno dei rami.
+- All'inizio lo scheletro era uno solo. Adesso sono tre: vedi «Secondo giro».
 
 ## Lasciati fuori
 
@@ -68,9 +68,17 @@ Due giri, prima e dopo, con foto guardate una per una. Giro 52506414557 per tutt
 - Si nota poco: aquila, lupo, pompon, colbacchi, mani, scarponi, ciglio, pedana. La forma è a posto ma la differenza è piccola.
 - Non si distingue dalle foto ferme: il salto a fine ciclo della nevicata e la brina sul piede dei tronchi. Lì valgono le prove Node.
 
+## Secondo giro: alberi, neve piccola, casette
+
+- Tre scheletri di latifoglia dallo stesso stampo: forca bassa, albero tondo, forca alta. Li sceglie il posto dell'albero, quindi non cambiano mai. Sono spostati nella scheda grafica: nessun disegno in più. Cartello da lontano, ombra e rami che si spezzano seguono lo scheletro giusto.
+- Albero davanti alla vista: prima spariva il fusto e i rami restavano appesi. Adesso si dirada l'albero intero, tutto insieme, quando un ramo grosso o il fusto arriva a circa un metro dalla camera o si mette fra la camera e chi scia.
+- Schegge a triangolo sul marciapiede: era il lembo di neve della strada, che alla fermata e ai parcheggi correva a filo del piazzale e ne usciva a pezzi. Ora scende sotto.
+- Palle bianche a spigoli: sul ciglio le ha già rifatte la chat delle strade, e tengo le sue. Sui vialetti i pezzi di neve sono ora bassi, storti e senza spigoli.
+- Sbuffo bianco davanti all'abete: è la neve che cade da un ramo carico, fotografata a metà. Era fatta di dischi grandi e sfocati. Ora è un velo di granelli più fini.
+- Casette nel ceppo: gradini di tavole chiare con le fessure, neve spalata bassa ai lati che copre le teste dei gradini, neve irregolare sulle radici al posto delle palle.
+
 ## Difetti piccoli rimasti
 
-- Casetta Stella: i gradini sono quasi neri e la neve accanto finisce con un taglio dritto.
 - Padiglione: sul fronte del banco c'è una macchia di legno di un altro colore, con bordi a triangolo. C'era già prima.
 - Mano nuda sul bastone: il mignolo entra nel manico di quasi 5 mm. C'era già prima, non si vede col guanto.
 - La latifoglia fra 30 e 60 m ha i rametti un po' più grossi che da vicino.
