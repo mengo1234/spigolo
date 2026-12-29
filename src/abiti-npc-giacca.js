@@ -31,14 +31,33 @@ export function presaOrlo(p, presa, imbottita) {
 // Continuare all'interno con una ghetta antineve fino alla cintura.
 const anelli = [.05,.22,.59,1]
 const pieghe = [.002,.005,.004,0]
+const risalita = [.05,.76,.94,1]
 export function foderaGiacca(p, i) {
   const x=p[0], y=p[1], z=p[2]
   const t=anelli[i]
-  const piega=pieghe[i]
-  const dx=-.52*x, dy=.89-y, dz=.018-.62*z
-  // Normale rivolta all'interno, ortogonale alla direzione della piega.
-  const n=[-x*dy,x*dx+z*dz,-z*dy]
-  return { punto:[x+t*dx,y+t*dy+piega,z+t*dz], n }
+  // Il primo tratto è il cordoncino già cucito al bordo.
+  const fianco=sfuma(.022,.106,Math.abs(x))*(1-sfuma(-.022,.08,z))
+  if(i===0 || !fianco){
+    const dx=-.52*x, dy=.89-y, dz=.018-.62*z
+    return {punto:[x+t*dx,y+t*dy+pieghe[i],z+t*dz], n:[-x*dy,x*dx+z*dz,-z*dy]}
+  }
+  // Sul fianco il bacino ruotato trascina in basso la parte interna.
+  // La fodera risale prima di stringersi. Il tratto centrale e la zip
+  // conservano il taglio precedente e ogni fila eredita i pesi del bordo.
+  const lato=sfuma(-.08,-.025,z)
+  const dx=(-.52+.045*fianco)*x
+  const dy=.89+(.020+.028*lato)*fianco-y
+  const dz=.018-.62*z+fianco*(.205*z-.011-.014*lato)
+  // La piega dietro la cresta iliaca resta arretrata durante l’allaccio.
+  const richiamo=.025*lato*fianco
+  const u=t+(risalita[i]-t)*fianco
+  // Tangente lungo la sezione, dalla fila precedente alla successiva.
+  const k=i-1, h=Math.min(i+1,3)
+  const passo=anelli[h]-anelli[k]
+  const alza=dy*(passo+(risalita[h]-risalita[k]-passo)*fianco)+pieghe[h]-pieghe[k]
+  const rientro=(x*dx+z*dz)*passo+(k===1 ? z*richiamo : 0)
+  const n=[-x*alza,rientro,-z*alza]
+  return { punto:[x+t*dx,y+u*dy+pieghe[i],z+t*dz-(i===1 ? richiamo : 0)], n }
 }
 // Ultima piega dopo aver cucito la zip. Lascia in sede i paraspruzzi
 // (da 887 mm), le cuciture e le influenze già assegnate alle ossa.
