@@ -11,3 +11,5 @@ Alla luce del gioco: `prove/volto-nuovo.html` con `prove/volto-nuovo.mjs`; legge
 
 Per il gioco: `leggere.mjs <lavoro>/fatti <nome>` (versioni leggere, basta la prima persona della lista) e poi `RADICE=$PWD python strumenti/volti-nuovi/impacca.py <lavoro> public/gente/teste ragazza uomo …`: triangoli, mosse e ossa stanno una volta sola in `comune.bin`, ogni persona pesa circa 450 KB.
 Controlli: `node prove/testa-nuova-conti.mjs` (senza browser), `prove/volto-nuovo.mjs` e `prove/testa-attore.mjs` (col turno del PC).
+
+Per la gente comune: `combacia.py tu` e `combacia.py maestro`, poi `forme.py <public/gente/teste>` scrive `gente.bin/.json` (sedici forme e i tratti, punto per punto, per la testa da vicino) e `campo.bin/.json` (gli stessi spostamenti per angolo e altezza, per la testa cucita nel corpo). `vedi_forme.py` le disegna nude con Blender, senza il gioco. Conti: `node prove/visi-passanti-conti.mjs`.
