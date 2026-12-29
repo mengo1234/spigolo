@@ -10,6 +10,8 @@ export function destinatario(H) {
   if(U && U.t>=2.2 && Math.hypot(U.n.x-d.x,U.n.z-d.z)<16)return U.n
   const g=H.vicino(15)
   if(g)return g.C
+  const p=H.presente?.(9)
+  if(p)return p.C
   if(I.q && Math.hypot(I.C.x-d.x,I.C.z-d.z)<14)return I.C
   return I.sentito ? I.fermoVicino(9) : null
 }
@@ -21,6 +23,7 @@ export function invita(H,chi) {
   if(chi===I.urto?.n)return I.chiarisci()
   const g=H.vicino(15)
   if(chi===g?.C)return H.proponi(g)
+  if(H.presente && chi===H.presente(9)?.C)return H.salutaPresenza()
   if(chi===I.C)return I.parla(I.q.tipo)
   I.chiama(chi)
   return true
