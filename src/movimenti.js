@@ -52,7 +52,10 @@ export class Corpo {
   /** p: posa (persone-ossa), seme, energia 0..1. La posizione sta in x, y, z, giro nel sistema del gruppo. */
   constructor(posa, seme = 1, energia = .6) {
     this.posa = posa; this.k = posa.scala; this.s = caso(seme) * 10; this.seme = seme; this.energia = energia; this.T = new Float32Array(N); this.X = new Float32Array(N); this.V = new Float32Array(N); this.A1 = new Float32Array(N); this.A2 = new Float32Array(N); this.O = new Float32Array(N); this.moto = { x: 0, z: 0, g: 0, vx: 0, vz: 0, ax: 0, az: 0, w: 0 }; this.pronto = .9 + .22 * caso(seme * 5.3); this.x = this.y = this.z = this.giro = 0; this.vx = this.vz = 0; this.nuovo = true; this.crollo = 0; this.era = 0; this.mente = null; this.calmo = false
-    this.piedi = [0, 1].map((i) => ({ s: i ? -1 : 1, x: 0, y: 0, z: 0, g: 0, x0: 0, y0: 0, z0: 0, g0: 0, x1: 0, y1: 0, z1: 0, g1: 0, t: 1, T: 1, su: 0, punta: 0 })); this.turno = 0; this.suolo = null; this.aria = 0; this.fretta = 1; this.riposo()
+    // Tutti i campi nascono qui, nello stesso ordine: i corpi hanno la stessa forma per il motore di JavaScript, e leggerli costa meno (prima c'erano diciassette forme in una festa).
+    this.punte = this.va = this.vaS = this.inGin = this.tempo = this.alza = this.riparo = this.posato = this.quotaBallo = this.pianoParla = this.staccoParla = this.wGiro = 0; this.fermi = this.gambeBallo = false
+    this.gom = this.pol = this.carico = this.seduta = this.cala = this.cade = this.leva = this.calzata = this.fiacca = this.giroPrima = this.qu = this.ultimoBallo = this.ub = this.inBallo = this.giroVoluto = this.tc = this.fase = this.eraPanca = this.sorso = this.primaDelGesto = this.parlava = this.fermata = this.ultimoServizio = this.fumo = undefined
+    this.piedi = [0, 1].map((i) => ({ s: i ? -1 : 1, x: 0, y: 0, z: 0, g: 0, x0: 0, y0: 0, z0: 0, g0: 0, x1: 0, y1: 0, z1: 0, g1: 0, t: 1, T: 1, su: 0, punta: 0, vp: 0, gx: undefined, gz: undefined })); this.turno = 0; this.suolo = null; this.aria = 0; this.fretta = 1; this.riposo()
   }
   /** Il punto di partenza di ogni azione: in piedi, rilassati, braccia lungo i fianchi, il respiro. */
   riposo() {
