@@ -1,4 +1,4 @@
-// Node 24, dalla radice con a12ecf41 disponibile. Nessun renderer o file generato.
+// Node 24 dalla radice. I confronti storici richiedono i relativi commit. Nessun renderer o file generato.
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { registerHooks } from 'node:module'
@@ -24,20 +24,21 @@ const quote = [
 ]
 const V = () => new Vector3()
 const base = process.argv.includes('--base')
+const confronto = process.argv.includes('--confronta')
 const variante = process.argv.includes('--shader')
 const espone = {
   'src/persone-corpo.js': 'B, VICINI',
   'src/corpi-pista.js': 'abito, cavallo',
 }
 
-async function misura() {
+async function misura(prima=false) {
   const hook = registerHooks({
     load(url,ctx,next) {
       const m = next(url,ctx)
       for (const [nome,ids] of Object.entries(espone))
         if (url.endsWith('/'+nome)) m.source += '\nexport { '+ids+' }'
-      if (url.endsWith('/src/sartoria.js') && base)
-        m.source = execFileSync('git',['show','a12ecf41:src/sartoria.js'],{encoding:'utf8'})
+      if (url.endsWith('/src/sartoria.js?cavo') || (url.endsWith('/src/sartoria.js') && base))
+        m.source = execFileSync('git',['show',(prima?'e533d6d9':'a12ecf41')+':src/sartoria.js'],{encoding:'utf8'})
       return m
     }
   })
@@ -45,7 +46,7 @@ async function misura() {
   const { AltriSciatori } = await import('../src/gente-pista.js')
   const { abito,cavallo } = await import('../src/corpi-pista.js')
   const { officina, panniPista, vestito } = await import('../src/folla.js')
-  const { cuciCapo } = await import('../src/sartoria.js')
+  const { cuciCapo } = await import(prima ? '../src/sartoria.js?cavo' : '../src/sartoria.js')
   const { caricaPezze,foderaGente } = await import('../src/tute-dettagli.js')
   const { B,VICINI,caricaCorpi,cuci,datiOssa,INDICE } = await import('../src/persone-corpo.js')
   hook.deregister()
@@ -190,11 +191,25 @@ function snoda(p,n,D,id,w,cat) {
 // Ogni riga riporta totale, segno invertito ai tre stadi e area
 // proiettata finale sotto il 20% (inclusi i triangoli invertiti).
 // --base sostituisce solo sartoria.js. --shader simula la proposta isolata.
-const limiti = {45:[14,34],90:[17,100],135:[24,95]}
-const {normal,tela,indici,ossa4,pesi4,pose,scala} = await misura()
+// --confronta usa le stesse facce selezionate in e533d6d9 e le stesse matrici.
+// Senza opzioni la prova funziona anche con un checkout senza storia.
+assert.ok(!confronto || (!base && !variante))
+const limiti = {45:[12,28,12,27],90:[12,91,11,85],135:[22,85,19,75]}
+const attuale = await misura()
+const precedente = confronto ? await misura(true) : null
+if (precedente) {
+  assert.deepEqual(attuale.indici,precedente.indici)
+  assert.equal(attuale.tela.length,precedente.tela.length)
+  for (const [i,p] of precedente.tela.entries()) {
+    if (p.y>.32 && p.y<.70) continue
+    assert.deepEqual(attuale.tela[i],p)
+    for (const nome of ['ossa4','pesi4']) for (let j=0;j<4;j++)
+      assert.equal(attuale[nome].getComponent(i,j),precedente[nome].getComponent(i,j))
+  }
+}
 const media = (a,b,c)=>a.clone().add(b).add(c).normalize()
 const area = (a,b,c)=>b.clone().sub(a).cross(c.clone().sub(a))
-for (const {f,D} of pose) {
+function valuta({normal,tela,indici,ossa4,pesi4,scala},{f,D},selezione) {
   const catene = [0,1].map(s=>catena(D,s))
   const punti = tela.map((p,i)=>{
     if (p.y<.34 || p.y>.66) return
@@ -202,14 +217,17 @@ for (const {f,D} of pose) {
     const n = V().fromBufferAttribute(normal,i)
     return {p,n,...snoda(p,n,D,leggi(ossa4),leggi(pesi4),catene[+(p.x<0)])}
   })
+  const invertiti = new Set()
+  let areaNegativa = 0
   const conteggi = {retro:[0,0,0,0,0],davanti:[0,0,0,0,0]}
   const fascia = [[0,0,0,0,0],[0,0,0,0,0]]
   for (let k=0;k<indici.length;k+=3) {
     const a=punti[indici[k]], b=punti[indici[k+1]], c=punti[indici[k+2]]
     if (!a || !b || !c) continue
-    const y = (a.p.y+b.p.y+c.p.y)/3
+    const u=selezione[indici[k]], v=selezione[indici[k+1]], w=selezione[indici[k+2]]
+    const y = (u.y+v.y+w.y)/3
     if (y<.39 || y>.61) continue
-    const zona = a.p.z+b.p.z+c.p.z < -.06 ? 'retro' : 'davanti'
+    const zona = u.z+v.z+w.z < -.06 ? 'retro' : 'davanti'
     const cont = conteggi[zona]
     const riposo = area(a.p,b.p,c.p)
     const verso = Math.sign(riposo.dot(media(a.n,b.n,c.n)))
@@ -226,6 +244,10 @@ for (const {f,D} of pose) {
         / (riposo.length()*scala*scala)
       assert.ok(Number.isFinite(rapporto))
       if (rapporto<=0) {
+        if (j===2 && centro) {
+          invertiti.add(k/3)
+          areaNegativa -= .5e6*rapporto*riposo.length()
+        }
         cont[j+1]++
         if (centro) lato[j+1]++
       }
@@ -235,16 +257,30 @@ for (const {f,D} of pose) {
       }
     }
   }
-  console.log(f,conteggi,fascia)
-  assert.equal(conteggi.retro[0],2081)
-  assert.equal(conteggi.davanti[0],3582)
-  assert.deepEqual(fascia.map(l=>l[0]),[318,401])
-  if (!base && !variante) {
-    const [rovesci,compressi] = limiti[f]
-    assert.ok(conteggi.retro[3]<=rovesci && conteggi.retro[4]<=compressi)
-    if (f===90) {
-      assert.ok(fascia[0][4]<=35 && fascia[1][4]<=58)
-      assert.ok(fascia[0][3]+fascia[1][3]<=13)
-    }
+  console.log(f,conteggi,fascia,'area negativa mm²',areaNegativa.toFixed(2))
+  const originale = base || confronto
+  assert.equal(conteggi.retro[0],originale ? 2081 : 2083)
+  assert.equal(conteggi.davanti[0],originale ? 3582 : 3583)
+  assert.deepEqual(fascia.map(l=>l[0]),originale ? [318,401] : [320,400])
+  return {retro:conteggi.retro,fascia,invertiti,areaNegativa}
+}
+for (const posa of attuale.pose) {
+  const {f} = posa
+  const selezione = precedente?.tela ?? attuale.tela
+  const prima = precedente && valuta(precedente,posa,selezione)
+  const {retro,fascia,invertiti,areaNegativa} = valuta(attuale,posa,selezione)
+  if (prima) {
+    const nuovi = [...invertiti].filter(i=>!prima.invertiti.has(i))
+    const risolti = [...prima.invertiti].filter(i=>!invertiti.has(i))
+    console.log({nuovi,risolti})
+    assert.ok(areaNegativa<prima.areaNegativa)
+    assert.ok(invertiti.size<=prima.invertiti.size)
+    assert.ok(nuovi.length<=(f===90 ? 0 : 1))
+    for (const j of [3,4]) assert.ok(retro[j]<prima.retro[j])
   }
+  if (base || variante) continue
+  const [rovesci,compressi,centrali,stretti] = limiti[f]
+  assert.ok(retro[3]<=rovesci && retro[4]<=compressi)
+  assert.ok(invertiti.size<=centrali && fascia[0][4]+fascia[1][4]<=stretti)
+  if (f===90) assert.ok(fascia[0][4]<=35 && fascia[1][4]<=58)
 }
