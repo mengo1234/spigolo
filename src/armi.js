@@ -17,15 +17,15 @@ const liscio = (a, b, x) => { const t = limita((x - a) / (b - a), 0, 1); return 
 const caso = (a, b) => a + Math.random() * (b - a), VUOTO = new Map(), TASS = 160
 
 /** colpi = quanti ne trovi in tutto; dentro = quanti ne tiene prima di ricaricare; pallini = quanti ne partono; sparso = quanto si aprono; forza = quanto butta indietro chi è colpito; calcio = rinculo.
- *  raffica: tenendo premuto continua; getto: non spara colpi, tenendo premuto esce vernice (src/vernice.js della chat furto-auto); provvisoria: manca ancora un pezzo (alla vernice manca src/vernice.js): nel gioco non si trova. */
+ *  raffica: tenendo premuto continua; getto: non spara colpi, tenendo premuto esce vernice (src/vernice.js della chat furto-auto); provvisoria: nel gioco non si trova ancora (pompa e mitraglietta: il modello va guardato, poi peso 0.018 e 0.01; alla vernice manca src/vernice.js). */
 export const ARMI = {
   pistola: { nome:'Pistola',colpi:14,dentro:7,peso:0,cadenza:.38,pallini:1,sparso:.009,forza:.56,calcio:.49,lontano:68,bossolo:'bossolo',zoom:5,fumo:.45 },
   caccia: { nome: 'Fucile da caccia', colpi: 8, dentro: 4, peso: 0.022, cadenza: 1.25, pallini: 1, sparso: 0.0015, forza: 1.25, calcio: 1, lontano: 320, bossolo: 'bossolo', zoom: 13, fumo: 1 },
   doppietta: { nome: 'Doppietta', colpi: 6, dentro: 2, peso: 0.022, cadenza: 0.42, canne: 2, pallini: 9, sparso: 0.04, forza: 1.5, calcio: 1.35, lontano: 60, bossolo: 'cartuccia', zoom: 7, fumo: 1.7 },
   biathlon: { nome: 'Carabina da biathlon', colpi: 10, dentro: 5, peso: 0.022, cadenza: 0.55, pallini: 1, sparso: 0.0006, forza: 0.6, calcio: 0.32, lontano: 260, bossolo: 'bossolo', zoom: 17, fumo: 0.35 },
   neve: { nome: 'Sparaneve', colpi: 14, dentro: 7, peso: 0.03, cadenza: 0.3, palle: true, forza: 1, calcio: 0.5, lontano: 60, zoom: 6, fumo: 0 },
-  pompa: { nome: 'Fucile a pompa', colpi: 10, dentro: 5, peso: 0.018, cadenza: 0.78, pallini: 8, sparso: 0.034, forza: 1.35, calcio: 1.2, lontano: 55, bossolo: 'cartuccia', zoom: 7, fumo: 1.4 },
-  mitraglietta: { nome: 'Mitraglietta', colpi: 40, dentro: 20, peso: 0.01, cadenza: 0.085, raffica: true, pallini: 1, sparso: 0.011, forza: 0.42, calcio: 0.2, lontano: 80, bossolo: 'bossolo', zoom: 5, fumo: 0.25 },
+  pompa: { nome: 'Fucile a pompa', colpi: 10, dentro: 5, peso: 0, cadenza: 0.78, pallini: 8, sparso: 0.034, forza: 1.35, calcio: 1.2, lontano: 55, bossolo: 'cartuccia', zoom: 7, fumo: 1.4, provvisoria: true },
+  mitraglietta: { nome: 'Mitraglietta', colpi: 40, dentro: 20, peso: 0, cadenza: 0.085, raffica: true, pallini: 1, sparso: 0.011, forza: 0.42, calcio: 0.2, lontano: 80, bossolo: 'bossolo', zoom: 5, fumo: 0.25, provvisoria: true },
   vernice: { nome: 'Lanciavernice', colpi: 120, dentro: 60, peso: 0, cadenza: 0.05, getto: true, forza: 0, calcio: 0.02, lontano: 22, zoom: 4, fumo: 0, provvisoria: true },
 }
 /** Quanti ce ne sono dentro l'arma adesso, e quanti ne può prendere ancora. */
@@ -64,7 +64,7 @@ export class Armi {
     this.mirino = new Mirino(); scena.add(this.mirino)
     this.resti = new RestiArmi(scena, (x, z) => this.M.altezza(x, z), this.suoni, () => this.occhio) // bossoli e caricatori sulla neve
   }
-  modello(id) { return (this.modelli[id] ??= modello(id === 'vernice' ? 'lanciavernice' : id)) }
+  modello(id) { return (this.modelli[id] ??= modello(id)) }
 
   /** Dal cubo: o capita un'arma, o niente (e allora il cubo dà le sue solite cose). `tira` serve alle prove. */
   trova(altri = [], tira = Math.random()) {
@@ -269,7 +269,7 @@ export class Armi {
     for (let n = Math.ceil(dt / .008), h = dt / n; n--;) { this.spintaV += (-95 * this.spinta - 13 * this.spintaV) * h; this.spinta += this.spintaV * h }
     this.kr = limita(this.kr + (this.ric || (this.cambio?.t > .24 && this.cambio.t < .95 && puo && !mira && this.uso === 'arma') ? dt / .3 : -dt / .28), 0, 1)
     if (!this.gruppo) return
-    if (this.arma.id === 'vernice') vernicia(this.gruppo, { pieno: caricati(this.arma) / A.dentro, dt })
+    if (this.arma.id === 'vernice') vernicia(this.gruppo, { pieno: this.ric && this.maneggio.K?.tiene.length > 1 && this.maneggio.t >= this.maneggio.K.tiene[1].da ? 1 : caricati(this.arma) / A.dentro /* quello nuovo arriva pieno */, dt })
     this.maneggia(dt, d, puo); if (!this.gruppo) return
     if (puo && !this.ric && !this.maneggio.S && this.uso === 'arma' && this.arma.colpi > 0) { // vuota: subito. A metà: appena la abbassi, prima di rimetterla in spalla
       const n = mancano(this.arma), vuota = caricati(this.arma) === 0; this.calma = vuota || (!mira && n >= A.dentro / 2 && this.eraMira) ? (this.calma ?? 0) + dt : 0; if (!mira && this.k === 0) this.eraMira = false; if (mira) this.eraMira = true
