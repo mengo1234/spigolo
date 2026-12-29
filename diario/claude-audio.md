@@ -305,3 +305,9 @@ Chiunque abbia un fumetto si sente, con una voce sua; Bomba risponde.
 
 ## I versi di otto uccelli (29 dicembre 2026)
 `Voci` di `src/animali-voci.js`: `preparaVersi(specie)` quando l'uccello nasce, poi `verso(specie, tipo, distanza, lato)`; torna i secondi che dura, così il becco segue, e 0 se tace. Tipi `richiamo`, `allarme`, `involo`, e `tamburo` per il picchio. Specie: `corvoImperiale`, `gipeto`, `perniceBianca`, `cinciaCiuffo`, `galloForcello`, `picchioNero`, `nocciolaia`, `civettaCapogrosso` (il suo involo è muto: è vero). Quando cantare (crepuscolo, coppia, parete) lo decide chi muove l'uccello. Tutta sintesi (`src/uccelli-versi.js`), calcolata fuori dal filo del gioco. Misurati altezza e durata; non ascoltati, non sentiti in partita.
+
+## Suoni dei Krampus (29 dicembre, sera)
+- `src/krampus-ricette.js` (45 suoni calcolati, nessuna registrazione), `src/krampus-suoni.js` (ascolta `krampus:*`), agganciati in `voci-eventi.js` come `voce.krampus`. Finché nessuno manda quegli eventi non si carica e non si cuoce niente.
+- Il fendente è al massimo quando arriva il colpo (`tempo` di `krampus:carica`); il corno interrotto tace subito e gracchia; Ploff batte il campanaccio e non ha voce; un'ondata grida una volta sola; al massimo 14 campanacci insieme, niente oltre 60 m.
+- Tunnel: con `tunnel {stato:'dentro'}` eco stretta e chiara, uccelli e campane zitti, vento basso, ghiaccio che scricchiola.
+- Misurato in Node (`prove/krampus-suoni.mjs`), **non ascoltato né visto in partita**. Mancano la fisarmonica e la musica del campo, il fuoco, le voci (289 righe della lite: Fabio non le ha ancora lette).
