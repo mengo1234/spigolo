@@ -63,7 +63,10 @@ export function fianco(s, x) {
 /** Un poggiapiedi: il manico piegato grigio che scende fra le ginocchia, il collare sulla barra, la pedana di plastica rigata coi tappi. */
 export function poggiapiedi(x, tinta, mezza = 0.17) {
   const p = [[gomiti([[x, -2.655, 0.34], [x, -2.98, 0.375], [x, -3.34, 0.295], [x, -3.452, 0.12]], 0.019, 0.18, 10), tinta], [tornito(0.05, 0.05, 0.062, 16), NERO, x, -2.66, 0.34, 0, 0, PI / 2], [tornito(0.026, 0.024, 0.05, 12), NERO, x, -3.40, 0.215, 1.02]]
-  p.push([smussata(mezza * 2, 0.026, 0.056, 0.01), NERO, x, -3.462, 0.095, -0.22]); if (fine()) for (const k of [-0.014, 0, 0.014]) p.push([smussata(mezza * 1.8, 0.006, 0.006, 0.002), 0x2a2f35, x, -3.447 + k * 0.22, 0.092 + k, -0.22])
+  if (!fine()) p.push([smussata(mezza * 2, 0.026, 0.056, 0.01), NERO, x, -3.462, 0.095, -0.22])
+  else { // un rullo di gomma piena su cui poggiano gli sci: ovale, coi denti di traverso e il collare che lo stringe al manico
+    const l = 2 * mezza, D = 11, n = D * 4, m = 12; p.push([griglia(n, m, (i, j) => { const u = i / n, a = -j / m * 2 * PI, q = u * D % 1, sopra = Math.max(0, Math.sin(a)), dente = q > 0.12 && q < 0.62 && u > 0.03 && u < 0.97 ? 1 : 0, capo = Math.min(1, Math.min(u, 1 - u) / 0.03) ** 0.5, r = (0.0125 + 0.003 * dente * (0.35 + 0.65 * sopra)) * (0.55 + 0.45 * capo), y = Math.sin(a) * r, z = Math.cos(a) * r * 1.9; return [x + (u - 0.5) * l, -3.462 + y - z * 0.22, 0.095 + z + y * 0.22, dente && sopra > 0.35 ? 0x343a41 : 0x15181c] }), null])
+    p.push([tornito(0.031, 0.031, 0.044, 20), FERRO, x, -3.459, 0.098, 0, 0, PI / 2]) }
   for (const e of [-1, 1]) p.push([tornito(0.021, 0.021, 0.026, 12), 0x23282e, x + e * (mezza + 0.006), -3.462, 0.095, 0, 0, PI / 2]); return p
 }
 

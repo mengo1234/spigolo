@@ -60,7 +60,7 @@ export function inquadra(R, camera, D, compagnia, mondo, tu, dt) {
   if (nuovo) {
     const a = alto ? 0.8 : 0.66, escluso = m.chi === 'tu' ? null : C.chi.id, altro = m.piano === 'due' || m.piano === 'totale' ? C.chi.id : null, io = m.chi === 'tu' || m.piano !== 'primo' ? null : tu.occhio(new THREE.Vector3()), chiE = m.chi === 'tu' ? tu : compagnia.attori.get(C.chi.id), F = m.piano === 'primo' ? chiE?.fronte?.(new THREE.Vector3()) : null, G = F ? chiE.petto?.(new THREE.Vector3()) ?? F : null; let meglio = 1e9
     for (const [s, costa] of [[1, 0], [-1, 0.14]]) for (const [i, u] of (m.piano === 'primo' ? [a, 0.88, 0.4, 0.98, 0.15, -0.2, -0.55, -0.85] : [a, 0.88, 0.4, 0.98, 0.15]).entries()) for (const q0 of m.piano === 'primo' ? [1, 0.72] : [1]) {
-      prova(R.lato * s, u, Math.sqrt(1 - u * u), q0); const x = costa + 0.03 * i + (q0 < 1 ? 0.05 : 0) + (occupato(mondo, P, M) ? 20 : 0) + ingombro(compagnia, escluso, altro, io, fa, fov, camera.aspect) + (F ? 0.6 * diSpalle(F, fa) + diSpalle(G, fa) : 0); if (x < meglio) { meglio = x; R.angolo = [s, u, q0] }
+      prova(R.lato * s, u, Math.sqrt(1 - u * u), q0); const x = costa + 0.03 * i + (q0 < 1 ? 0.05 : 0) + (occupato(mondo, P, M) ? 20 : 0) + ingombro(compagnia, escluso, altro, io, fa, fov, camera.aspect, D.evita?.()) + (F ? 0.6 * diSpalle(F, fa) + diSpalle(G, fa) : 0); if (x < meglio) { meglio = x; R.angolo = [s, u, q0] }
     }
     R.lato *= R.angolo[0]
   }
@@ -80,13 +80,14 @@ export function pettoDi(s, v) { const a = s.punti?.assS; if (!a) return null; s.
 function diSpalle(F, faccia) { const x = P.x - faccia.x, z = P.z - faccia.z, k = (F.x * x + F.z * z) / ((Math.hypot(x, z) * Math.hypot(F.x, F.z)) || 1); return k > 0.75 ? 0 : 1.1 * (0.75 - k) + (k < 0 ? 2 : 0) }
 const O = V()
 /** Quanto quadro si prende la gente che sta fra l'obiettivo e chi si guarda: 0 niente, 1 tutto; molto di più se copre la faccia. io: gli occhi di chi gioca, o null se è lui il soggetto. */
-function ingombro(compagnia, chi, altro, io, faccia, fov, aspect) {
+function ingombro(compagnia, chi, altro, io, faccia, fov, aspect, evita = []) {
   const dx = faccia.x - P.x, dz = faccia.z - P.z, l = Math.hypot(dx, dz) || 1, mx = M.x - P.x, mz = M.z - P.z, ml = Math.hypot(mx, mz) || 1, meta = Math.atan(Math.tan(fov * Math.PI / 360) * aspect), viso = Math.atan2(mx * dz - mz * dx, mx * dx + mz * dz)
   const uno = (q, largo) => {
     const x = q.x - P.x, z = q.z - P.z, d = Math.hypot(x, z); if (d < largo + 0.12) return 5; if (d > l - 0.1 || x * mx + z * mz <= 0) return 0 // dietro l'obiettivo o dietro chi si guarda
     const c = Math.atan2(mx * z - mz * x, mx * x + mz * z), w = Math.asin(Math.min(1, largo / d)); return Math.max(0, Math.min(meta, c + w) - Math.max(-meta, c - w)) / (2 * meta) + (Math.abs(c - viso) < w + 0.1 / l ? 3 : 0)
   }
   let s = io ? uno(io, 0.4) : 0; for (const a of compagnia.attori.values()) if (a.pronto && a.s.gruppo.visible && a.chi.id !== chi && a.chi.id !== altro) s += uno(a.occhio(O), 0.4)
+  for (const q of evita) s += uno(q, 0.4) // chi parla ma non è della compagnia: i due agenti di un fermo
   for (const b of compagnia.piantati ?? []) if (b.visible) s += 0.6 * uno(b.position, 0.05) // i bastoni piantati nella neve
   return s
 }

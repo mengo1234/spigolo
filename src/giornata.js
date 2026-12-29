@@ -24,7 +24,7 @@ export class Giornata {
     const orlo = (n, x, z, verso, su) => { const q = cerca(x, z, (a, b) => { for (let i = 0; i <= 6; i++) { const u = a + i * verso; if (P.tipo(u, b) !== 5 || P.tipo(u, b + su) !== 1 || !giu(u, b, 0)) return false } return true }); if (q) this.zone[n] = { x: q[0], z: q[1], giro: verso * Math.PI / 2, lungo: 6.2, lato: verso * su > 0 ? -1 : 1, su, fatto: 0, mucchi: [0, 1, 2].map((i) => ({ x: q[0] + verso * (1.2 + i * 2), z: q[1] + su * 1.25, k: 0 })) } }
     orlo('nord', 263, -1341, 1, 1); orlo('sud', 238, -1345, -1, -1)
     const l = cerca(239, -1343, (a, b) => P.tipo(a, b) === 5 && giu(a, b, 1), 6) ?? [239, -1343] /* di fianco alla porta della sala, fuori da dove si sale e si scende; non sul cortile dello Stub'n, che è più alto della pianta e mangia i piedi */, q = cerca(275, -1343, (a, b) => P.tipo(a, b) === 5 && giu(a, b, 2), 12) ?? [272, -1343]; this.lavagna = { mx: l[0], mz: l[1], giro: Math.PI + 0.25, fuori: false, apre: 1, storta: 0 }
-    const m = { lavagna: [l[0] - 0.1, l[1] - 0.75], legge: [l[0] + 0.3, l[1] - 1.25], angolo: q }; for (const n in this.zone) m[n] = [this.zone[n].x - Math.sign(this.zone[n].giro) * 0.4, this.zone[n].z]; return m
+    const m = { lavagna: [l[0] - 0.1, l[1] - 0.75], legge: [l[0] + 0.3, l[1] - 1.25], fianco: [l[0] + (P.tipo(l[0] - 1.05, l[1] - 0.2) === 5 ? -1 : 1) * 0.98, l[1] - 0.12], angolo: q }; for (const n in this.zone) m[n] = [this.zone[n].x - Math.sign(this.zone[n].giro) * 0.4, this.zone[n].z]; return m
   }
   /** Le persone sono appena nate: le coordinate passano al gruppo, e la giornata riprende da dove l'ora dice. */
   nasce() {
@@ -46,7 +46,7 @@ export class Giornata {
       const pane = [a('fermata', { largo: 1.2 }), { k: 'prendePane' }, a('sala'), { k: 'posaCassa' }, { ...via, da: 'sala', t: 9, porta: 'panevuoto' }, a('fermata', { largo: 1.2 }), { k: 'arnese', che: null }]
       if (r === 'oste' && o !== 'sera' && o !== 'notte' && !this.lavagna.fuori) return [...dentro(3, 'lavagnachiusa'), a('lavagna'), { k: 'mettiLavagna' }, sta(3), ...(o === 'mattina' ? pane : [])]
       if (o === 'mattina') return r === 'oste' ? [...pane, a('piazza'), sta(fra(4, 9)), ...dentro(fra(10, 20))] : [...pane, a('lavagna'), { k: 'stiracchia', t: 4.5 }]
-      if (o === 'pranzo') return r === 'oste' ? [...dentro(fra(8, 16)), a('lavagna'), { k: 'invita', t: fra(22, 40) }] : [...dentro(fra(14, 26), 'panevuoto'), a('fermata', { largo: 1.2 }), { k: 'arnese', che: null }, { k: 'stiracchia', t: 4.5 }]
+      if (o === 'pranzo') return r === 'oste' ? [...dentro(fra(8, 16)), a('fianco'), { k: 'invita', t: fra(22, 40) }] : [...dentro(fra(14, 26), 'panevuoto'), a('fermata', { largo: 1.2 }), { k: 'arnese', che: null }, { k: 'stiracchia', t: 4.5 }]
       if (o === 'pomeriggio') return [...dentro(r === 'oste' ? 7 : 24, 'scopa'), a(r === 'oste' ? 'lavagna' : 'piazza'), { k: 'scopa', t: fra(25, 40), verso: Math.PI / 2, lungo: 3 }, ...dentro(fra(20, 35)), a('piazza'), sta(fra(8, 14))]
       return [...(r === 'oste' && this.lavagna.fuori ? [a('lavagna'), { k: 'togliLavagna' }, a('sala'), { ...via, da: 'sala', t: 7 }] : []), a('piazza', { largo: 2.4 }), { k: 'stiracchia', t: 5.5 }, a(uno(['ovest', 'est'])), { ...via, da: 'bordo', t: fra(60, 120) }]
     }
@@ -59,6 +59,8 @@ export class Giornata {
     if (o === 'pranzo' && r !== 'auto' && Math.random() < 0.6) return [...scende(fra(6, 25)), a('legge'), { k: 'legge', t: 8 }, ...dentro(fra(35, 70)), a('scala'), { k: 'scala', su: true }]
     void sale; return null // la mattina e il pomeriggio vanno bene com'erano
   }
+  /** Davanti alla lavagna si legge in tre, a ventaglio: chi non trova posto tira dritto. */
+  leggio(p) { const L = this.lavagna; if (!L?.fuori) return null; for (const k of [1, 0, 2]) { if (this.G.gruppo.gente.some((o) => o !== p && o.rif.stato === 'festa' && o.m.leggo === k && ((s) => s?.k === 'legge' || s?.a === 'legge')(o.m.piano?.[o.m.n]))) continue; p.m.leggo = k; const a = L.giro + (k - 1) * 0.66; return [L.mx + Math.sin(a) * 1.35, L.mz + Math.cos(a) * 1.35] } return null }
   /** Dentro a mangiare finisce da una porta, fuori si torna con quello che serve. */
   arnese(p, s) { p.m.porta = s.che; this.G.avanti(p) }
   /** L'oste a mezzogiorno sulla porta: mani sui fianchi, chi passa lo invita con la mano. */
