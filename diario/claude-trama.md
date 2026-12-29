@@ -458,4 +458,4 @@ Parole sue: «battute senza voce incisa non va bene, ognuna incisa con la tonali
 - **Segno rosso «ti guarda»:** fotografato per la prima volta, sopra Milo (`segno-milo`). In `segno-toni` Toni non è nell'inquadratura: da rifare.
 - **Fari:** buca davanti e gatto visibili. Le due scene coi fari riuscite.
 - **Non riuscite:** `testi` di traverso, 33 battute con scelta sotto la X (erano 33 anche prima; chiesto a schermo, `dialogo.css` è suo); `otto-proposta`, «window.__foto is not a function»: foto solo da telefono, causa non cercata.
-- **Da correggere:** `milo-corda` di traverso, Milo è di spalle con la battuta sulla testa.
+- **Corretto, non ancora rivisto a schermo:** nelle scelte a tre, sul computer e col telefono di traverso, il terzo poteva coprire chi parla (`milo-corda`: Samuel davanti a Milo). Con la testa di Bomba sporta come nel gioco la prova lo ritrova in 7 scelte su 20, cinque già su main: nastro, finale, giacca, versante, corda. Ora si sceglie sempre da dietro la spalla (`src/dialogo.js`); `prove/inquadrature.mjs` prova ogni scelta con tutti i conteggi: 556 righe e 20 scelte libere. Va su main con le storie.
