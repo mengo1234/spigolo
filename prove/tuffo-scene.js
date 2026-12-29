@@ -16,14 +16,20 @@ function fianco() {
 const cigli = {}
 function ciglio(tipo) {
   if (cigli[tipo]) return cigli[tipo]; const m = M(), P = m.paesaggio, p = {}, trovati = []
-  for (let x = m.min[0] + 200; x < m.max[0] - 200; x += 16) for (let z = m.min[1] + 200; z < m.max[1] - 200; z += 16) for (let k = 0; k < 8; k++) {
-    const r = k * Math.PI / 4, c = Math.sin(r), l = -Math.cos(r), h = m.altezza(x, z); if (h - m.altezza(x + c * 26, z + l * 26) < 22) continue
+  // prima solo la parabola, a passi larghi; gli alberi si cercano dopo e solo sui voli più lunghi: a cercarli ovunque il Mac restava fermo e perdeva la scheda video
+  const arco = (q, t) => [q.x + q.c * 15 * t, q.z + q.l * 15 * t, q.h + 4 * t - 4.9 * t * t]
+  for (let x = m.min[0] + 200; x < m.max[0] - 200; x += 32) for (let z = m.min[1] + 200; z < m.max[1] - 200; z += 32) { const h = m.altezza(x, z); for (let k = 0; k < 8; k++) {
+    const r = k * Math.PI / 4, c = Math.sin(r), l = -Math.cos(r); if (h - m.altezza(x + c * 26, z + l * 26) < 22) continue
     const dietro = m.altezza(x - c * 14, z - l * 14) - h; if (dietro < -1.5 || dietro > 11) continue
-    let t = 0.1, libero = true; for (; t < 9; t += 0.1) if (t > 0.2 && h + 4 * t - 4.9 * t * t - m.altezza(x + c * 15 * t, z + l * 15 * t) < 26 && m.urto(x + c * 15 * t, z + l * 15 * t)) { libero = false; break } else if (h + 4 * t - 4.9 * t * t <= m.altezza(x + c * 15 * t, z + l * 15 * t)) break
-    if (!libero) continue; const X = x + c * 15 * t, Z = z + l * 15 * t, sasso = P.roccia(X, Z), mar = m.piste.vicina(X, Z, p).margine; trovati.push({ x, z, r, t, sasso, mar, buono: tipo === 'roccia' ? sasso > 0.5 : sasso < 0.15 && mar < -9 })
-  }
-  trovati.sort((a, b) => b.t - a.t); console.warn(`cigli ${tipo}: ${trovati.length}, i più lunghi ${trovati.slice(0, 4).map((q) => q.t.toFixed(1) + ' s').join(', ')}; ${trovati.filter((q) => q.t > 2.4).length} oltre 2,4 s, buoni ${trovati.filter((q) => q.buono).length}`)
-  return (cigli[tipo] = trovati.filter((q) => q.buono && !m.urto(q.x, q.z))[0] ?? trovati[0])
+    const q = { x, z, r, c, l, h, t: 0.2 }; for (; q.t < 9; q.t += 0.2) { const [X, Z, Y] = arco(q, q.t); if (Y <= m.altezza(X, Z)) break }
+    if (q.t > 2.4) trovati.push(q)
+  } }
+  trovati.sort((a, b) => b.t - a.t)
+  const scelto = trovati.find((q) => {
+    const [X, Z] = arco(q, q.t), sasso = P.roccia(X, Z); if (!(tipo === 'roccia' ? sasso > 0.5 : sasso < 0.15 && m.piste.vicina(X, Z, p).margine < -9) || m.urto(q.x, q.z)) return false
+    for (let t = 0.2; t < q.t; t += 0.1) { const [A, B, Y] = arco(q, t); if (Y - m.altezza(A, B) < 26 && m.urto(A, B)) return false } return true })
+  console.warn(`cigli ${tipo}: ${trovati.length} oltre 2,4 s; scelto ${scelto ? scelto.t.toFixed(1) + ' s' : 'nessuno'}`)
+  return (cigli[tipo] = scelto ?? trovati[0])
 }
 /** Giù da un ciglio vero, con un salto piccolo. */
 function* dalBordo(quale, tipo) {
