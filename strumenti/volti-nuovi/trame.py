@@ -2,10 +2,10 @@ import numpy as np; from PIL import Image,ImageDraw,ImageFilter; from scipy.ndim
 r=np.random.default_rng(5)
 # strisce di capelli: 4 colonne (folta, media, rada, solo qualche filo); R chiarezza del filo, G profondita', A copertura
 L,H=1024,1024; K=3; im=Image.new('RGBA',(L*K//1,H),(0,0,0,0)); ch=np.zeros((H,L*K)); al=np.zeros((H,L*K)); pr=np.zeros((H,L*K)); v=np.arange(H)/H
-for c,(n,sp) in enumerate(((150,1.),(95,1.),(48,.95),(14,.9))):
+for c,(n,sp) in enumerate(((78,1.),(52,1.),(27,.95),(8,.8))):
     for i in range(n):
-        x0=r.uniform(.05,.95); u=r.uniform(-.03,.03); a=r.uniform(0,.018); f=r.uniform(.6,2.2); ph=r.uniform(0,6.28); fine=min(1.,r.uniform(.72,1.12)); con=r.uniform(-.22,.1)
-        x=x0+u*v+a*np.sin(f*v*6.28+ph)+con*(x0-.5)*v**2; w=(r.uniform(1.9,3.4)*K/2*sp)*np.clip((fine-v)/.22,0,1)**.7*np.clip(.55+v*8,0,1); lu=r.uniform(.45,1.); z=i/n
+        x0=r.uniform(.05,.95); u=r.uniform(-.03,.03); a=r.uniform(0,.018); f=r.uniform(.6,2.2); ph=r.uniform(0,6.28); fine=min(1.,r.uniform(.50,1.08)); con=r.uniform(-.22,.1)
+        x=x0+u*v+a*np.sin(f*v*6.28+ph)+con*(x0-.5)*v**2; w=(r.uniform(1.5,3.3)*K/2*sp)*np.clip((fine-v)/.22,0,1)**.7*np.clip(.55+v*8,0,1); lu=r.uniform(.25,1.)**.9; z=i/n
         X=(c+x)*L*K/4
         for d in range(-6,7):
             j=np.round(X).astype(int)+d; q=np.clip(w-abs(j-X)+.5,0,1); ok=(q>0)&(j>=c*L*K//4)&(j<(c+1)*L*K//4); y=np.where(ok)[0]; j=j[ok]; q=q[ok]; tondo=1-.35*(abs(d)/np.maximum(w[ok],1))**2

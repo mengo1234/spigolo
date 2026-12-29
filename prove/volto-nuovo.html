@@ -23,7 +23,7 @@ function pelle(col, nor, J) {
     luce(sh, 'varying float nulla_;'.replace('varying float nulla_;', ''), `
       float g = dot(normalize(vNg), directLight.direction), n = dot(geometryNormal, directLight.direction);
       // la luce entra nella pelle: il rosso gira oltre il bordo dell'ombra, il blu no
-      vec3 w = vec3(.30, .11, .06), a = vec3(mix(n, g, .75), mix(n, g, .35), mix(n, g, .15)), d = clamp((a + w) / ((1. + w) * (1. + w)), 0., 1.);
+      vec3 w = vec3(.20, .08, .05), a = vec3(mix(n, g, .75), mix(n, g, .35), mix(n, g, .15)), d = clamp((a + w) / ((1. + w) * (1. + w)), 0., 1.);
       reflectedLight.directDiffuse += d * directLight.color * BRDF_Lambert(material.diffuseColor);
       float N = saturate(n); if (N > 0.) { PhysicalMaterial q = material; q.roughness = .60; vec3 s1 = BRDF_GGX(directLight.direction, geometryViewDir, geometryNormal, q); q.roughness = .34; s1 = mix(s1, BRDF_GGX(directLight.direction, geometryViewDir, geometryNormal, q), .28); reflectedLight.directSpecular += N * directLight.color * s1; }`)
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 radice;').replace('#include <map_fragment>', `#include <map_fragment>
@@ -43,27 +43,27 @@ function capelli(t, J, ciglia) {
       reflectedLight.directSpecular += directLight.color * gO_ * smoothstep(-.1, .45, nl) * (vec3(.040) * p1 + gC_ * .30 * p2);
       reflectedLight.directDiffuse += directLight.color * gC_ * .10 * pow(saturate(dot(-V, L)), 5.) * gO_;`)
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 scuro, chiaro;').replace('#include <map_fragment>', `vec4 tt = texture2D(map, vU); float lod = max(0., log2(max(length(dFdx(vU * 1024.)), length(dFdy(vU * 1024.))))); diffuseColor.a = tt.a * (1. + lod * .30) * smoothstep(0., .05, vE.x + .03);
-      float fondo = clamp(vE.w, 0., 1.); vec3 cc = mix(scuro, chiaro, clamp(tt.r * .75 + (vE.y - .5) * .30 + (vE.z - .5) * .35 + vE.x * .22 - .12, 0., 1.)); cc *= mix(.55, 1.12, tt.g); diffuseColor.rgb = cc;`)
-      .replace('#include <lights_fragment_begin>', 'gT_ = (tt.r - .7) * .25; gO_ = mix(.30, 1., smoothstep(0., .7, fondo)) * mix(.45, 1., smoothstep(0., .25, vE.x)); gC_ = diffuseColor.rgb;\n#include <lights_fragment_begin>')
-      .replace('#include <aomap_fragment>', 'reflectedLight.indirectDiffuse *= gO_ * .9; reflectedLight.indirectSpecular *= gO_ * .22;') }
+      float fondo = clamp(vE.w, 0., 1.); vec3 cc = mix(scuro, chiaro, clamp(tt.r * .75 + (vE.y - .5) * .30 + (vE.z - .5) * .35 + vE.x * .22 - .12, 0., 1.)); cc *= mix(.62, 1.1, tt.g); diffuseColor.rgb = cc;`)
+      .replace('#include <lights_fragment_begin>', 'gT_ = (tt.r - .7) * .25; gO_ = mix(.50, 1., smoothstep(0., .7, fondo)) * mix(.65, 1., smoothstep(0., .2, vE.x)); gC_ = diffuseColor.rgb;\n#include <lights_fragment_begin>')
+      .replace('#include <aomap_fragment>', 'reflectedLight.indirectDiffuse *= gO_ * 1.7; reflectedLight.indirectSpecular *= gO_ * .22;') }
   return m
 }
 function semplice(che, t) {
   if (che === 'cornea') return new THREE.MeshPhysicalMaterial({ color: 0, transparent: true, roughness: .03, blending: THREE.AdditiveBlending, depthWrite: false, specularIntensity: 1, envMapIntensity: 1.1 })
   const m = new THREE.MeshPhysicalMaterial(che === 'occhio' ? { map: t, roughness: .4, specularIntensity: .3 } : { roughness: .18, color: 0xffffff })
-  m.onBeforeCompile = (sh) => { vertici(sh); sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', che === 'occhio' ? '#include <map_fragment>\ndiffuseColor.rgb *= vE.x * .92;' : 'diffuseColor.rgb = (vE.y < .5 ? vec3(.66, .58, .46) : vE.y < 1.5 ? vec3(.36, .10, .09) : vec3(.38, .11, .10)) * vE.x;') }
+  m.onBeforeCompile = (sh) => { vertici(sh); sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', che === 'occhio' ? '#include <map_fragment>\ndiffuseColor.rgb *= vE.x * vec3(.74, .70, .68);' : 'diffuseColor.rgb = (vE.y < .5 ? vec3(.66, .58, .46) : vE.y < 1.5 ? vec3(.36, .10, .09) : vec3(.38, .11, .10)) * vE.x;') }
   return m
 }
 let g = null; const cassa = {}
 async function testa(nome) {
   if (cassa[nome]) return cassa[nome]; const J = await (await fetch(D + nome + '.json')).json(), b = await (await fetch(D + nome + '.bin')).arrayBuffer(), G = new THREE.Group(); let o = 0
   const M = { pelle: pelle(await tex(J.foto + '_c.jpg', 1), await tex(J.foto + '_n.jpg'), J), capelli: capelli(await tex('ciocche.png'), J), ciglia: capelli(null, J, true), occhio: semplice('occhio', await tex('occhio_' + J.occhi + '.jpg', 1)), cornea: semplice('cornea'), bocca: semplice('bocca') }
-  for (const p of J.pezzi) { const f = new THREE.BufferGeometry(); for (const [n, k] of [['position', 3], ['normal', 3], ['uv', 2], ['ext', 4], ['tan3', 3]]) { f.setAttribute(n, new THREE.BufferAttribute(new Float32Array(b, o, p.v * k), k)); o += p.v * k * 4 } f.setIndex(new THREE.BufferAttribute(new Uint32Array(b, o, p.i), 1)); o += p.i * 4
-    const m = new THREE.Mesh(f, M[p.n]); m.castShadow = !['cornea', 'occhio', 'ciglia'].includes(p.n); m.receiveShadow = p.n !== 'cornea'; if (p.n === 'capelli') m.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: M.capelli.map, alphaTest: .5 }); m.userData.n = p.n; m.renderOrder = p.n === 'cornea' ? 5 : 0; G.add(m) }
+  for (const p of J.pezzi) { const f = new THREE.BufferGeometry(); for (const [n, k] of [['position', 3], ['normal', 3], ['uv', 2], ['ext', 4], ['tan3', 3]]) { f.setAttribute(n, new THREE.BufferAttribute(new Float32Array(b, o, p.v * k), k)); o += p.v * k * 4 } f.setIndex(new THREE.BufferAttribute(new Uint32Array(b, o, p.i), 1)); o += p.i * 4; if (p.m) { f.morphAttributes.position = J.mosse.map((n, i) => { const a = new THREE.BufferAttribute(new Float32Array(b, o + i * p.v * 12, p.v * 3), 3); a.name = n; return a }); f.morphTargetsRelative = true; o += p.m * p.v * 12; if (p.mn) { f.morphAttributes.normal = J.mosse.map((n, i) => new THREE.BufferAttribute(new Float32Array(b, o + i * p.v * 12, p.v * 3), 3)); o += p.m * p.v * 12 } }
+    const m = new THREE.Mesh(f, M[p.n]); m.material.shadowSide = THREE.DoubleSide; m.castShadow = !['cornea', 'occhio', 'ciglia'].includes(p.n); m.receiveShadow = p.n !== 'cornea'; if (p.n === 'capelli') m.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: M.capelli.map, alphaTest: .5 }); m.userData.n = p.n; m.renderOrder = p.n === 'cornea' ? 5 : 0; G.add(m) }
   return cassa[nome] = G
 }
-window.metti = async (nome, tipo, seme, { corpo = true } = {}) => {
-  if (g) for (const o of g.tutti) s.remove(o); const G = await testa(nome), spec = vesti(tipo, seme, { cappello: true }), posa = new Posa(spec.forma, spec.scala); tinteggia(spec, 0); posa.azzera(); posa.avanti(); posa.scrivi(0); K.comune.ossaT.value.needsUpdate = true
+window.metti = async (nome, tipo, seme, { corpo = true, mosse = {} } = {}) => {
+  if (g) for (const o of g.tutti) s.remove(o); const G = await testa(nome); for (const m of G.children) if (m.morphTargetInfluences) for (const [n, i] of Object.entries(m.morphTargetDictionary)) m.morphTargetInfluences[i] = mosse[n] ?? 0; const spec = vesti(tipo, seme, { cappello: true }), posa = new Posa(spec.forma, spec.scala); tinteggia(spec, 0); posa.azzera(); posa.avanti(); posa.scrivi(0); K.comune.ossaT.value.needsUpdate = true
   const O = new THREE.Vector3(), q = K.RIPOSO[K.INDICE.Head]; posa.punto(O, K.INDICE.Head, 0, 0, 0); const tutti = [G]
   G.matrixAutoUpdate = false; const k = spec.scala ?? 1; G.matrix.makeTranslation(O.x, O.y, O.z).multiply(new THREE.Matrix4().makeScale(k, k, k)).multiply(new THREE.Matrix4().makeTranslation(-q[0], -q[1], -q[2])).multiply(ponte); G.matrixWorldNeedsUpdate = true; s.add(G)
   if (corpo) { if (!mat) { await K.caricaTrame(); mat = K.materiale() } const via = spec.capi.filter((c) => !/^testa/.test(c.n) && c.posto !== K.POSTO.capelli && c.posto !== K.POSTO.barba), geo = K.cuci([{ ...spec, capi: via, riga: 0 }], 0), o = new THREE.Mesh(geo, mat.m); o.customDepthMaterial = mat.d; o.castShadow = o.receiveShadow = true; o.frustumCulled = false; s.add(o); tutti.push(o) }
@@ -72,7 +72,12 @@ window.metti = async (nome, tipo, seme, { corpo = true } = {}) => {
 const scatta = (az, dist, giu, fov) => { const a = az * Math.PI / 180, m = g.mira; c.fov = fov; c.updateProjectionMatrix(); c.position.set(m.x + Math.sin(a) * dist, m.y + .015 - giu, m.z + Math.cos(a) * dist); c.lookAt(m.x, m.y - giu, m.z); r.render(s, c) }
 window.foglio = async (chi, { dist = .6, lato = [600, 720], angoli = [0, 40, 90], giu = 0, fov = 30, ...come } = {}) => {
   const T0 = performance.now(); const [L, H] = lato, F = document.createElement('canvas'), q = F.getContext('2d'); F.width = angoli.length * L; F.height = chi.length * H; r.setSize(L, H, false); c.aspect = L / H; const dati = []
-  for (const [i, x] of chi.entries()) { dati.push(await window.metti(...x, come)); for (const [j, a] of angoli.entries()) { scatta(a, dist, giu, fov); q.drawImage(r.domElement, j * L, i * H); console.log('foto', i, a, Math.round(performance.now() - T0)) } } return { u: F.toDataURL('image/jpeg', .93), dati }
+  for (const [i, x] of chi.entries()) { dati.push(await window.metti(x[0], x[1], x[2], { ...come, ...x[3] })); for (const [j, a] of angoli.entries()) { scatta(a, dist, giu, fov); q.drawImage(r.domElement, j * L, i * H); console.log('foto', i, a, Math.round(performance.now() - T0)) } } return { u: F.toDataURL('image/jpeg', .93), dati }
+}
+/** Le espressioni: una riga per persona, una colonna per espressione. */
+window.facce = async (chi, colonne, { dist = .5, lato = [300, 360], az = 14 } = {}) => {
+  const [L, H] = lato, F = document.createElement('canvas'), q = F.getContext('2d'); F.width = colonne.length * L; F.height = chi.length * H; r.setSize(L, H, false); c.aspect = L / H; q.font = '15px sans-serif'; q.fillStyle = '#fff'
+  for (const [i, x] of chi.entries()) for (const [j, [n, m]] of colonne.entries()) { await window.metti(x[0], x[1], x[2], { corpo: false, mosse: m }); scatta(az, dist, .02, 30); q.drawImage(r.domElement, j * L, i * H); q.fillText(n, j * L + 8, i * H + 20) } return { u: F.toDataURL('image/jpeg', .93), dati: colonne.map((c) => c[0]) }
 }
 window.pronto = true
 </script>

@@ -22,7 +22,7 @@ obs=[]
 for p in J['pezzi']:
     A={}
     for n,k in (('p',3),('n',3),('u',2),('e',4),('t',3)): A[n]=np.frombuffer(b,np.float32,p['v']*k,o).reshape(-1,k); o+=p['v']*k*4
-    I=np.frombuffer(b,np.uint32,p['i'],o).reshape(-1,3); o+=p['i']*4
+    I=np.frombuffer(b,np.uint32,p['i'],o).reshape(-1,3); o+=p['i']*4+p.get('m',0)*p['v']*12*(1+p.get('mn',0))
     if p['n']=='cornea': continue
     P=np.c_[A['p'][:,0],-A['p'][:,2],A['p'][:,1]]; me=bpy.data.meshes.new(p['n']); me.from_pydata(P.tolist(),[],I.tolist()); l=me.uv_layers.new(); u=A['u'][I].reshape(-1,2).copy(); u[:,1]=1-u[:,1]; l.data.foreach_set('uv',u.ravel()); c=me.color_attributes.new('ext','FLOAT_COLOR','POINT'); e=A['e'].copy(); c.data.foreach_set('color',e.ravel()); me.polygons.foreach_set('use_smooth',np.ones(len(I),bool)); me.materials.append(mat(p['n'])); me.normals_split_custom_set_from_vertices(np.c_[A['n'][:,0],-A['n'][:,2],A['n'][:,1]].tolist()); obs.append(me)
 for j,az in enumerate(giri):

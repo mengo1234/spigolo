@@ -5,5 +5,6 @@ Da scaricare in `../scaricati/` accanto alla cartella di lavoro (non stanno nel 
 - `rb/f001_head_color.tga`, `f001_head_normal.tga`, `m002_head_color.tga`, `m002_head_normal.tga` (github.com/microsoft/Microsoft-Rocketbox). Microsoft, MIT.
 
 Ordine, copiando questi file in una cartella di lavoro: `combacia.py tu` (dalla radice del gioco: fa combaciare la testa Google con quella Rocketbox, `ponte.npz`), `stendi.py` (disegno della pelle Rocketbox sulla testa Google), `foto.py f001 pulite` (via capelli dipinti e ombre), `trame.py` (ciocche e iridi), `fai.py ragazza.json` (persona intera: testa, occhi, denti, ciglia, capelli). `vedi.py` la disegna in Blender col solo processore.
+Prima di `fai.py`: `espressioni.py` (serve anche `gnm/expression_decoder_model.npz`) e `mosse.py` (le undici mosse del viso).
 `fai.py` e `vedi.py` vogliono anche `sesso.npz`: media di 300 donne (`F`) e 300 uomini (`M`) di `gnm.persona(s, sesso, 2)`.
 Alla luce del gioco: `prove/volto-nuovo.html` con `prove/volto-nuovo.mjs`; legge i file da `prove/uscite/volti-nuovi/`.
