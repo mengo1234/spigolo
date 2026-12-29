@@ -28,7 +28,7 @@ export function lanciaSci(p, T) {
   if (!T) return; const { c, anca, spalla, via, giu } = T, w = 1 - 0.45 * (p.uovo ?? 0), giro = (-40 * c + 27 * spalla + 13 * giu) * w
   p.giroSpalle = (p.giroSpalle ?? 0) + giro; // la testa ha il suo verso e resta sul bersaglio
   p.bustoAvanti = (p.bustoAvanti ?? 27) + (-12 * c + 13 * via + 11 * giu) * w; p.testaS = (p.testaS ?? 0) + (-6 * c + 9 * via + 8 * giu) * w
-  p.avanti = (p.avanti ?? 0) - 7 * c + 6 * anca; p.piega = (p.piega ?? 45) + 9 * c - 7 * anca * (1 - giu) + 9 * giu
+  p.avanti = (p.avanti ?? 0) - 7 * c + 6 * anca; p.piega = (p.piega ?? 45) + 20 * c - 7 * anca * (1 - giu) + 20 * giu
   p.angolazione = (p.angolazione ?? 0) - 6 * c + 8 * via
   braccia(p, T)
 }
@@ -46,7 +46,7 @@ const X = new Vector3()
     col petto a valle, poi la spalla destra torna avanti. o: bacino (a), busto (su), petto (fr) nel verso di chi va; F: +1 petto a destra. Torna i gradi di busto, + = verso destra. */
 export function lanciaTavola(o, T, F) {
   if (!T) return 0; const { c, anca, spalla, via, giu } = T, g = F > 0 ? 14 * c - 50 * spalla - 16 * giu : 44 * c + 16 * spalla - 22 * giu
-  o.a.z += 0.085 * c - 0.12 * anca; o.a.y -= 0.03 * c + 0.045 * giu; o.su.z += 0.13 * c - 0.16 * via - 0.14 * giu; o.su.x -= 0.06 * via * F; o.su.normalize()
+  o.a.z += 0.085 * c - 0.12 * anca; o.a.y -= 0.05 * c + 0.07 * giu; o.su.z += 0.13 * c - 0.16 * via - 0.14 * giu; o.su.x -= 0.06 * via * F; o.su.normalize()
   X.copy(o.su); for (const m of o.m) m.sub(o.a).applyAxisAngle(X, -g * R).add(o.a); for (const v of o.g) v.applyAxisAngle(X, -g * R) // le braccia vanno col busto
   o.fr.applyAxisAngle(X, -g * R); o.fr.addScaledVector(o.su, -o.fr.dot(o.su)).normalize()
   T.gira = (Math.atan2(o.fr.x, -o.fr.z) - (40 * c - 27 * spalla - 13 * giu) * R) * (F > 0 ? 0.85 - 0.5 * via : 0.3) // le direzioni del braccio sono scritte per chi guarda a valle: seguono il petto
