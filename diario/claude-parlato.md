@@ -61,3 +61,18 @@ La prova `prove/offline.mjs` è stata lanciata per sbaglio sul PC: apre un brows
 ## Limiti
 - Bomba senza voce incisa: tempi stimati dal testo.
 - La gente alla festa e in pista ha solo la mandibola: niente labbra tonde né chiusura separata.
+
+## Giro Mac 52407944257 (confronto, 28/12) e correzioni
+Agganci attivi nel «dopo», nessuna foto nera nei fogli guardati, labbra che si toccano sulla p per tutti e sette. Il giro risulta fallito per due controlli su Bomba.
+- **Tre quarti:** la parete interna della bocca era grigia e il fondo nero. Era fatta con la pelle del viso e rifletteva il cielo. Ora ha un materiale suo, color guancia e in ombra.
+- **Vocali troppo chiuse:** mandibola da 0,60 a 0,74 di quella di `volti.js`; il labbro di sotto scende meno, quello di sopra scopre un po' di più.
+- **Bomba, «poi torna com'era»:** difetto vero, lo scaldacollo restava giù se nessun altro muoveva il viso. Corretto.
+- **Bomba, «stesso moto a 30, 60 e 120»:** la prova partiva ogni volta da una bocca diversa. Ora aspetta che si chiuda.
+- **Aperto:** nelle prime tre colonne di Bomba manca la lente a specchio della maschera, nelle altre c'è. Causa non trovata: si riguarda al prossimo giro.
+- Samuel (`p2`) ha la mentoniera davanti alla bocca: al suo posto c'è Nives (`p4`), solo dal prossimo giro.
+
+## Pause e battute non incise
+- La vocale prima di un punto si prendeva anche il silenzio: bocca aperta per mezzo secondo. Ora la pausa si cerca nell'onda: 1966 pause in 1715 frasi su 4251.
+- `src/accenti-parole.js`: dove cade l'accento quando non è sulla penultima (tàvola, scìvola, piadinerìa). Vale per bocca e gesti.
+- `stima` usa le durate misurate nelle voci del gioco. Scarto dai tempi veri: mediano da 47 a 35 ms, 90% entro 109 invece di 128 (misurato sulle stesse frasi da cui vengono le durate). Se il testo resta sullo schermo più della voce, la bocca finisce e si chiude.
+- `node prove/parlato-nuove.mjs <elenco>`: le 447 battute della trama, 1973 chiusure su 1973. Non serve preparare un file di tempi: si calcolano dal testo nel gioco.
