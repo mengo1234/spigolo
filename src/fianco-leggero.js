@@ -22,6 +22,17 @@ export function fiancoLeggero(F, J, C, lod) {
       // si apre verso il basso, senza incidere la parte alta del pantalone.
       const basso = sfuma(-.08, -.14, y) * sfuma(-.21, -.172, y)
       const seno = sfuma(-.030, -.004, z) * sfuma(.15, .06, z) * sfuma(.051, .027, r)
+      if (tasca) {
+        // Il tessuto fra le cosce scende con una curva larga. Si distende
+        // sotto il bacino e si chiude gradualmente sul primo tratto interno.
+        const ponte = sfuma(.063, .018, r) * sfuma(.002, .037, z) * sfuma(.112, .076, z)
+          * sfuma(-.044, -.097, y) * sfuma(-.19, -.15, y)
+        // Dal centro dietro due superfici convesse scendono oblique verso
+        // le cosce. Lasciano fermi sia la vita sia il profilo esterno.
+        const falda = sfuma(.007, .041, r) * sfuma(.082, .049, r)
+          * sfuma(-.044, -.078, z) * sfuma(-.100, -.126, y) * sfuma(-.172, -.130, y)
+        d -= flessione * k * (.008 * ponte + .0016 * falda)
+      }
       // Rastrema la fascia esterna della coscia, lasciando libero il retro.
       const costa = sfuma(.167, .192, r) * sfuma(.088, .018, y) * sfuma(-.100, -.060, y) * sfuma(.204, .130, z)
       d += flessione * k * ((tasca ? profondita : .008) * seno * basso + (tasca ? 0 : .009) * costa)
