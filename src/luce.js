@@ -90,8 +90,10 @@ cambia('fog_pars_fragment', 'varying float vFogDepth;', /* glsl */`varying float
 		if ( d * ( uRay.b + uAria.x + uAria.y * 3.0 ) < .004 ) return c; // così vicino l'aria non si vede: meno di mezzo tono
 		vec3 r = vFoschiaDir / max( d, 1e-3 );
 		float dy = vFoschiaDir.y / uAria.z, e0 = exp( - max( cameraPosition.y - uAria.w, - uAria.z ) / uAria.z ), k = abs( dy ) < 1e-3 ? e0 : e0 * ( 1.0 - exp( - clamp( dy, -30.0, 30.0 ) ) ) / dy;
-		vec3 T = exp( - d * ( uRay + uAria.x + uAria.y * min( k, 3.0 ) ) );
-		return c * T + cieloVerso( vec3( r.x, max( r.y, .035 ), r.z ) ) * ( 1.0 - T );
+		float goccia = uAria.x + uAria.y * min( k, 3.0 );
+		vec3 T = exp( - d * ( uRay + goccia ) ), f = cieloVerso( vec3( r.x, max( r.y, .035 ), r.z ) );
+		f = mix( f, dot( f, vec3( .2126, .7152, .0722 ) ) * vec3( .985, 1.0, 1.025 ), min( .85, goccia * 700.0 ) ); // le gocce della nebbia sono bianche: solo l'aria pulita è azzurra. Col sereno non cambia niente
+		return c * T + f * ( 1.0 - T );
 	}
 	/** Ombre grandi: le montagne (la carta dice fin dove arriva l'ombra in altezza) e le nuvole. 1 = sole pieno. */
 	float ombraGrande( vec3 P ) {
@@ -271,7 +273,7 @@ cambia('lights_fragment_begin', `		directLight.color *= ( directLight.visible &&
 C.lights_fragment_begin = C.lights_fragment_begin.replace(/(#if !defined\( LUCE_DUE \) \|\| UNROLLED_LOOP_INDEX == 0\s*RE_Direct\([^;]*;)/, '$1\n\t\t#endif')
 cambia('lights_fragment_begin', 'vec3 irradiance = getAmbientLightIrradiance( ambientLightColor );', `vec3 irradiance = getAmbientLightIrradiance( ambientLightColor );
 	#ifdef USE_FOG
-	if ( uInsieme > .5 ) { vec3 insN = normalize( geometryNormal * mat3( viewMatrix ) ); irradiance = luceCielo( insN, insGrande ) * insAO; if ( uGiorno.w > .01 ) { vec3 insP = cameraPosition + vFoschiaDir; irradiance += luceCase( insP, insN ) * uGiorno.w + luceLumi( insP, insN ); } }
+	if ( uInsieme > .5 ) { vec3 insN = normalize( geometryNormal * mat3( viewMatrix ) ); irradiance = luceCielo( insN, insGrande ) * insAO; if ( uGiorno.w > .01 || uLumi[ 0 ].w > 0.0 ) { vec3 insP = cameraPosition + vFoschiaDir; irradiance += luceCase( insP, insN ) * uGiorno.w + luceLumi( insP, insN ); } }
 	#endif`)
 cambia('lights_fragment_maps', 'irradiance += getIBLIrradiance( geometryNormal );', `
 			#ifdef USE_FOG
