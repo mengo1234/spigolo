@@ -312,6 +312,7 @@ float cz(vec3 p){ p=fract(p*.3183+.1); p*=17.; return fract(p.x*p.y*p.z*(p.x+p.y
 float nz(vec3 x){ vec3 i=floor(x),f=fract(x); f=f*f*(3.-2.*f); return mix(mix(mix(cz(i),cz(i+vec3(1,0,0)),f.x),mix(cz(i+vec3(0,1,0)),cz(i+vec3(1,1,0)),f.x),f.y),mix(mix(cz(i+vec3(0,0,1)),cz(i+vec3(1,0,1)),f.x),mix(cz(i+vec3(0,1,1)),cz(i+vec3(1,1,1)),f.x),f.y),f.z); }
 /** Il rilievo della stoffa in metri, e quanto è scura (y). u: metri; s: che stoffa; e: metri dal bordo cucito */
 vec2 trama(vec2 u,float s,float e,vec3 p,float vuoto){
+  e=max(e,0.); // sul filo della sagoma il valore esce dal triangolo e va sotto zero: il solco esplodeva e faceva puntini neri
   float passo=fwidth(u.x)+fwidth(u.y), k; vec2 r=vec2(0.,1.);
   if(s<.5||(s>9.5)){ vec2 f=u*3400.; k=1.-smoothstep(.35,1.6,passo*1100.); float a=sin(f.x)*sign(sin(f.y*.5+.01)), b=sin(f.y); r.x+=k*(.00007*(a+b)); r.y-=k*.13*(1.-abs(sin(f.x*.5))*abs(sin(f.y*.5))); vec2 g=abs(fract(u/.0068)-.5)*2.; float q=smoothstep(.86,.95,max(g.x,g.y))*(1.-smoothstep(.0012,.004,passo)); r.x+=q*.00022; r.y+=q*.07; }
   else if(s<1.5){ k=1.-smoothstep(.0004,.0016,passo); float z=abs(fract(u.x/.0065)-.5)*.0036;

@@ -70,6 +70,23 @@ export function trasferisci(P, genitore, figlio, w = 1) {
   locale.fromArray(P.q,i).multiply(torsione.conjugate()).normalize().toArray(P.q,i)
 }
 
+// Da fermi, appoggiati ai bastoncini, le due mani arrivavano a incrociarsi: un pomo entrava nell'altro guanto.
+// Ogni polso si scosta di metà di quanto manca, lungo la linea delle spalle. Con le mani già larghe, o una alta e una bassa, non fa niente.
+const LARGHE = .28, FIANCO = .28
+function affianca(o,s,m) {
+  const { P, X } = o, q = m === 9 ? 12 : 9
+  dietro.fromArray(P.P,o.prese[0].spalla*3).sub(ponte.fromArray(P.P,o.prese[1].spalla*3)).setY(0).normalize()
+  ponte.fromArray(X,q).divideScalar(P.scala).sub(polso).negate()
+  const divise = s*ponte.dot(dietro), storte = ponte.addScaledVector(dietro,-s*divise).length()
+  const manca = (LARGHE-divise)*limite((.40-storte)/.12,0,1)
+  if (manca > 0) polso.addScaledVector(dietro,s*manca/2)
+  // e il pugno non striscia sul fianco della giacca quando si spinge
+  dietro.fromArray(P.P,INDICE.Pelvis*3); ponte.fromArray(P.P,INDICE.Spine2*3).sub(dietro)
+  dietro.addScaledVector(ponte,limite(appoggio.subVectors(polso,dietro).dot(ponte)/ponte.lengthSq(),0,1)).sub(polso).negate()
+  const lontano = dietro.length()
+  if (lontano < FIANCO && lontano > .02) polso.addScaledVector(dietro,(FIANCO-lontano)/lontano)
+}
+
 // Dopo avere risolto l'IK usiamo l'avambraccio reale anche quando la meta
 // del polso era oltre la lunghezza del braccio. Le dita e il manico usano
 // lo stesso riferimento. Il fermo in testa al bastone guarda il polso.
@@ -85,6 +102,7 @@ export function impugnaPista(o,n,i) {
   spalla.fromArray(P.P,g.spalla*3)
   polso.fromArray(X,m).divideScalar(scala)
   guida.fromArray(X,m+6).divideScalar(scala).addScaledVector(spalla,-.5).addScaledVector(polso,-.5)
+  if (n.forma === 'ferma') affianca(o,s,m)
   const estensione = P.L.braccio + P.L.avambraccio, raggiungi = spalla.distanceTo(polso)/estensione
   if (raggiungi > .94 && !o.passo?.presa) {
     polso.lerpVectors(spalla,polso,(.995 - .055*Math.exp((.94-raggiungi)/.055))/raggiungi)
