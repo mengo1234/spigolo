@@ -29,7 +29,7 @@ const cartella = `${E.USCITE ?? 'prove/uscite/spigolo'}/mezzi-${versione}`, t0 =
 if (!E.GRUPPO) { // chi guida la prova: un processo per gruppo, fino a tre tentativi, l'ultimo a qualità alta
   const quante = (n) => (OGGETTI[n] ? Object.keys(OGGETTI[n][1]).length : n === 'memoria' ? 1 : 5), tutto = { versione, secondi: 0, manca: [], errori: [], livelli: {}, misure: {} }; let restano = nomi, c = 0
   for (const [giro, livello] of [E.LIVELLO ?? 'ultra', E.LIVELLO ?? 'ultra', 'alta'].entries()) {
-    const da = restano, passo = giro ? 1 : 3; restano = []
+    const da = restano, passo = giro ? 1 : +E.PASSO || 3; restano = []
     for (let i = 0; i < da.length; i += passo) {
       if (Date.now() - t0 > (+E.MINUTI || 38) * 60e3) { restano.push(...da.slice(i)); break } // il Mac chiude a 50 minuti: meglio fermarsi prima e dire che cosa manca
       const g = da.slice(i, i + passo), f = `${cartella}/gruppo-${c++}.json`; spawnSync(process.execPath, [process.argv[1], versione, ...g], { stdio: 'inherit', timeout: g.includes('memoria') ? 1080000 : 420000, env: { ...E, GRUPPO: f, LIVELLO: livello } })
