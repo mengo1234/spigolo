@@ -147,7 +147,7 @@ function ceppo(B, C, l) {
 
 // La neve rimasta sulla schiena di una radice: una striscia che nasce e muore a zero, più larga dove la radice è piana.
 function cresta(B, seme, l) {
-  const n = l > 1 ? 12 : 6, m = l > 1 ? 8 : 4, file = []
+  const n = l > 1 ? 12 : 8, m = l > 1 ? 8 : 6, file = []
   for (let j = 0; j <= n; j++) {
     const q = j / n, t = .13 + .80 * q, w = Math.sqrt(1 - (1 - Math.min(1, q / .42)) ** 2) * (.70 + .14 * sin(seme + q * 8) + .22 * liscio(.45, 1, q)), r = .24 - .113 * t, x = .09 * t, y = .48 - .77 * t, z = .78 + .79 * t
     file.push(Array.from({ length: m + 1 }, (_, k) => { // attorno alla radice, sopra; lo spessore va a zero sui due orli e in basso entra nel manto
@@ -398,8 +398,8 @@ function fungo(B, C, l) {
     }
     B.angolo = 0
     for (let j = 0; j < 6; j++) {
-      const a = (j * 2 + .47) * TAU / 12, p = neve(a, .03, 1)
-      B.asta([p[0] * .985, p[1], p[2] * .985], [p[0], p[1] - .23 - .072 * sin(j + fase), p[2]], .024, 0xa8cde0, 6, .003)
+      const a = (j * 2 + .47) * TAU / 12, p = neve(a, .04, .15)
+      B.asta(p, [p[0] * 1.05, p[1] - .25 - .06 * sin(j + fase), p[2] * 1.05], .022, 0xa8cde0, 6, .003)
     }
   }
   const x = C.camino, z = -.42
@@ -516,7 +516,7 @@ export function legnoNeve() {
       else if(vFatta>1.5&&cFine>.01){ vec3 sg=vec3(cn(vCasa*31.),cn(vCasa*31.+9.),cn(vCasa*31.+17.))-.5+(vec3(cn(vCasa*90.),cn(vCasa*90.+9.),cn(vCasa*90.+17.))-.5)*.6; normal=normalize(normal+(viewMatrix*vec4(sg,0.)).xyz*.26*cFine); }`)
       .replace('#include <opaque_fragment>', luccica('cNeve', 'vMondoC', 'cDst') + `
       #ifdef USE_FOG
-      if(vFatta>3.5) outgoingLight=diffuseColor.rgb*mix(.85,1.02,smoothstep(0.,.12,uGiorno.w));
+      if(vFatta>3.5) outgoingLight=diffuseColor.rgb*mix(.85,.52,smoothstep(0.,.12,uGiorno.w));
       #endif
       #include <opaque_fragment>`)
   }
