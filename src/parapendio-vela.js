@@ -56,7 +56,7 @@ export class Vela {
         if (s.su < 0.999) { // dietro alle spalle: ruota attorno al petto; in basso si adagia sulla neve, bordo di dietro verso chi parte
           const y1 = y * ca - z * sa * 0.9, z1 = y * sa + z * ca; y = y1; z = z1
           if (bassa > 0) { const k = i * 4, X = F[k], Z = 5.0 + (1 - q) * c * 0.94 + 0.35 * u * u, Y = suolo ? suolo(X, Z) + F[k + 1] : -1.2; x += (X - x) * bassa; z += (Z - z) * bassa; y += (Y - y) * bassa }
-          if (rac > 0) { const k = liscio(0, 1, rac), e = F[i * 4 + 3] * 6.28, g = 0.12 + 0.26 * F[i * 4 + 1] * 5, X = 0.34 * sin(e) * (0.5 + abs(u)), Z = 1.15 + 0.30 * cos(e), Y = (suolo ? suolo(X, Z) : -1.2) + 0.05 + g * abs(sin(e * 1.7 + q * 4)); x += (X - x) * k; z += (Z - z) * k; y += (Y - y) * k + 0.5 * sin(PI * k) }
+          if (rac > 0) { const k = liscio(0, 1, rac), X = 0.46 * u + 0.05 * sin(q * 5), Z = 1.12 + 0.52 * (q - 0.5) * (1 - 0.45 * u * u) + 0.03 * sin(u * 23), piega = 0.5 + 0.5 * sin(u * 62 + q * 2.2), Y = (suolo ? suolo(X, Z) : -1.2) + 0.035 + (0.09 + 0.20 * piega ** 0.7) * (1 - 0.7 * u * u) * sin(PI * limita(0.12 + 0.76 * q, 0, 1)) + (PROFILO[j][2] ? 0.012 : 0); x += (X - x) * k; z += (Z - z) * k; y += (Y - y) * k + 0.5 * sin(PI * k) } // raccolta a fisarmonica fra le braccia, una piega per cassone
           if (tocca) y = max(y, suolo(x, z) + 0.03 + F[i * 4 + 1] * bassa)
         }
         P[o] = x; P[o + 1] = y; P[o + 2] = z
@@ -96,11 +96,13 @@ export class Vela {
 // ───────── L'imbrago, nel sistema del petto (y lungo la schiena, −z avanti): schienale, spallacci, cinghia del petto, bretelle con i moschettoni
 export const dorso = forma('paraDorso', () => {
   const P = []; di('tessuto'); P.push(scatola(0.40, 0.56, 0.13, OTTANIO, [0, -0.20, 0.215], [0.06, 0, 0], 0.055), scatola(0.33, 0.26, 0.07, SCURO, [0, -0.28, 0.285], [0.10, 0, 0], 0.03), scatola(0.30, 0.030, 0.012, ARANCIO, [0, -0.10, 0.288], [0.06, 0, 0]))
-  for (const l of [-1, 1]) { P.push(cinghia([[l * 0.12, 0.10, 0.175], [l * 0.128, 0.155, 0.06], [l * 0.135, 0.125, -0.075], [l * 0.150, -0.01, -0.135], [l * 0.185, -0.17, -0.10], [l * 0.205, -0.30, 0.04]], 0.046, SCURO)); P.push(cinghia([[l * 0.185, -0.17, -0.10], [l * 0.205, -0.10, -0.06], [l * 0.21, 0, -0.02]], 0.034, ARANCIO)) }
-  P.push(cinghia([[-0.155, -0.045, -0.137], [-0.06, -0.05, -0.158], [0.06, -0.05, -0.158], [0.155, -0.045, -0.137]], 0.030, SCURO)); di('gomma'); P.push(scatola(0.055, 0.040, 0.016, '#15181c', [0, -0.05, -0.166], [0, 0, 0], 0.005))
+  for (const l of [-1, 1]) { P.push(cinghia([[l * 0.12, 0.10, 0.175], [l * 0.128, 0.155, 0.06], [l * 0.135, 0.130, -0.086], [l * 0.150, -0.01, -0.149], [l * 0.187, -0.17, -0.114], [l * 0.205, -0.30, 0.04]], 0.046, SCURO)); P.push(cinghia([[l * 0.185, -0.17, -0.10], [l * 0.205, -0.10, -0.06], [l * 0.21, 0, -0.02]], 0.034, ARANCIO)) }
+  P.push(cinghia([[-0.155, -0.045, -0.150], [-0.06, -0.05, -0.171], [0.06, -0.05, -0.171], [0.155, -0.045, -0.150]], 0.030, SCURO)); di('gomma'); P.push(scatola(0.055, 0.040, 0.016, '#15181c', [0, -0.05, -0.179], [0, 0, 0], 0.005))
   di('zinco'); for (const l of [-1, 1]) P.push(anelloDi(0.022, 0.0045, '#c9ced3', [l * 0.21, 0.012, -0.015], [0, 0, 0], 24)); return cuci(P)
 })
-export const seduta = forma('paraSeduta', () => { const P = []; di('tessuto'); P.push(scatola(0.42, 0.075, 0.42, OTTANIO, [0, -0.135, -0.05], [-0.06, 0, 0], 0.035), scatola(0.36, 0.10, 0.20, SCURO, [0, -0.165, 0.07], [0, 0, 0], 0.045)); for (const l of [-1, 1]) P.push(cinghia([[l * 0.20, -0.13, -0.20], [l * 0.16, 0.05, -0.17], [l * 0.10, 0.06, -0.14], [l * 0.05, -0.08, -0.12]], 0.040, SCURO), cinghia([[l * 0.205, -0.12, -0.10], [l * 0.21, 0.02, 0.0], [l * 0.208, 0.17, 0.03]], 0.040, ARANCIO)); return cuci(P) })
+export const seduta = forma('paraSeduta', () => { const P = []; di('tessuto'); P.push(scatola(0.42, 0.075, 0.42, OTTANIO, [0, -0.135, -0.05], [-0.06, 0, 0], 0.035), scatola(0.36, 0.10, 0.20, SCURO, [0, -0.165, 0.07], [0, 0, 0], 0.045)); return cuci(P) })
+/** I cosciali: restano legati al bacino anche quando la seduta si ripiega dietro le gambe. */
+export const cosciali = forma('paraCosciali', () => { const P = []; di('tessuto'); for (const l of [-1, 1]) P.push(cinghia([[l * 0.20, -0.13, -0.20], [l * 0.16, 0.05, -0.17], [l * 0.10, 0.06, -0.14], [l * 0.05, -0.08, -0.12]], 0.040, SCURO), cinghia([[l * 0.205, -0.12, -0.10], [l * 0.21, 0.02, 0.0], [l * 0.208, 0.17, 0.03]], 0.040, ARANCIO)); return cuci(P) })
 /** Una bretella: tre nastri che si aprono verso le tre file di funi, con le maglie d'acciaio in cima e la puleggia del freno. */
 export const bretella = forma('paraBretella', () => { const P = [], B = FORMA.bretelle; for (const i of [0, 1, 2]) { di('tessuto'); P.push(asta([0, 0.02, 0], [0.02 * i, B - 0.02, -0.03 + 0.035 * i], 0.010, i === 0 ? ARANCIO : SCURO, 0.32, 8)); di('zinco'); P.push(anelloDi(0.010, 0.0024, '#c9ced3', [0.02 * i, B - 0.012, -0.03 + 0.035 * i], [0, 0.6, 0], 14)) } P.push(anelloDi(0.012, 0.003, '#8e959a', [0.05, B * 0.92, 0.07], [0, PI / 2, 0], 14)); return cuci(P) })
 /** La maniglia del freno: un anello di nastro con l'anima di plastica, da stringere nel pugno. */

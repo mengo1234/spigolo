@@ -39,7 +39,7 @@ export class Volo {
     // quanto porta: freni giù piega il bordo di dietro, la pedalina abbassa il muso
     let cl = VELA.cl * (1 - 0.34 * this.spinta) + VELA.clFreno * b ** 1.15; const vMin = sqrt(2 * VELA.massa * g / (VELA.densa * VELA.ala * VELA.clMax))
     if (this.stato === 'bene' || this.stato === 'chiusa') { // troppo piano: la vela cede e cade all'indietro
-      const cede = b > VELA.freno ? 1 : b > 0.72 && V < vMin * 0.93 ? 0.9 : -1.6; this.troppo = limita(this.troppo + cede * dt, 0, 2.2); if (this.troppo > VELA.regge + (this.h < 4 ? 0.8 : 0) && !terra) { this.stato = 'stallo'; this.ts = 0; this.troppo = 0; this.dici('stallo', { h: this.h }) }
+      const cede = b > VELA.freno ? 1 : b > 0.72 && V < vMin * 0.93 ? 0.9 : -1.6; this.troppo = limita(this.troppo + cede * dt, 0, 2.2); if (this.troppo > VELA.regge + (this.h < 7 ? 9 : 0) && !terra) { this.stato = 'stallo'; this.ts = 0; this.troppo = 0; this.dici('stallo', { h: this.h }) } // sotto i sette metri chi tiene i freni a fondo si siede sulla neve, non precipita
     }
     let cd = VELA.cd + VELA.cdLift * cl * cl + 0.035 * b ** 3 + 0.012 * this.spinta
     this.ts += dt
