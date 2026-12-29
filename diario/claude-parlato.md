@@ -212,3 +212,6 @@ Le correzioni sono provate coi conti e il sorriso in Blender: **in partita vanno
 Visto nello studio: pelle, sguardo e fronte sotto il cappello a posto. Corretto dopo, da rivedere: basette a ciuffi (circa 500 capelli nascevano nella zona della barba), ciocche corte troppo larghe, nero troppo nero (Loris, Cardamone), piega dei capelli di Greta dietro il collo, pelle di Milo che bucava la giacca sul petto.
 Costo del solo disegno in studio, Thea: a 1 m 8,9 ms contro 42,7 di prima; a 4 m 1,3 contro 20,1 (una misura sola).
 Unito main cac5a6c6: il petto è quello di main; i tratti del viso della gente restano quelli di `visi.js`.
+
+### Fabio, 29 dicembre 18:13: «la barba quelli che ne hanno poco molto meglio e anche ciglia forse, capelli in qualcuno troppo grezzi»
+Cambiato in `testa-nuova.js`, **ancora da vedere**: la barba di pochi giorni è disegnata pelo per pelo nella pelle, più 1300 peli veri sottili (0,3-0,5 mm) con la punta; ciglia più piene e con la riga scura dove nascono; sopracciglia e capelli corti a ciocche più fini e meno coprenti da lontano.
