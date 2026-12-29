@@ -3,6 +3,7 @@
 // Il colpo passa dalla mira e da travolto() veri. -schizzo: 70 ms dopo; -ferita: da vicino, quando è a terra (o dopo tre secondi se scappa); -spento: sangue tolto dal menu.
 import puppeteer from 'puppeteer-core'
 import { mkdirSync, writeFileSync } from 'node:fs'
+import { spawnSync } from 'node:child_process'
 const fase = process.argv[2] === 'prima' ? 'prima' : 'dopo', dove = process.env.USCITE ?? 'prove/uscite/animali-colpiti', casi = (process.env.CASI ?? 'cervo,lepre,gracchio').split(','); mkdirSync(dove, { recursive: true })
 let male = 0; const b = await puppeteer.launch({ executablePath: process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 280000, args: ['--enable-gpu', `--use-angle=${process.env.ANGOLO ?? 'd3d11'}`, '--ignore-gpu-blocklist'] })
 try {
@@ -42,4 +43,7 @@ try {
   })
   for (const c of casi) { const e = await p.evaluate((c) => window.fai(c), c).catch((e) => ({ errore: e.message.slice(0, 900) })); e.jpg?.forEach((q, i) => writeFileSync(`${dove}/${fase}-${c}-${['schizzo', 'ferita', 'spento'][i]}.jpg`, Buffer.from(q, 'base64'))); delete e.jpg; if (e.errore && fase === 'dopo') male++; console.log(c, JSON.stringify(e)) }
   if (errori.length) { console.log('ERRORI', [...new Set(errori)].slice(0, 5).join('\n')); if (fase === 'dopo') male++ }
-} finally { await b.close() } process.exit(male ? 1 : 0)
+} finally { await b.close() }
+// Sui Mac, sul ramo, seguono gli animali e i colpi nel gioco vero
+if (process.env.GITHUB_ACTIONS && fase === 'dopo') for (const a of [['animali', dove], ['colpi', dove, 'animale']]) { const r = spawnSync(process.execPath, [`prove/${a[0]}.mjs`, ...a.slice(1)], { stdio: 'inherit', timeout: 14 * 60e3 }); console.log(a[0], 'esito', r.status, r.signal ?? ''); if (r.status) male++ }
+process.exit(male ? 1 : 0)
