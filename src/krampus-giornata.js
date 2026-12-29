@@ -22,7 +22,7 @@ export const CHI = [
   { id: 'hias', nome: 'Hias', fame: 1, sonno: 1, noia: 1.3, freddo: 0.9, sci: 1.4, park: 0.85, fuoco: 0.8, chiacchiera: 0.95, cura: 0.6, orientamento: 1, passo: 1.35, scia: 11, giro: 0.9, curve: [3, 34], gemello: 'hois', reazione: 'scommessa', statura: 1, voce: { tono: 1.04, ritmo: 1.14 } },
   { id: 'hois', nome: 'Hois', fame: 1, sonno: 1, noia: 1.3, freddo: 0.9, sci: 1.4, park: 0.85, fuoco: 0.8, chiacchiera: 0.95, cura: 0.7, orientamento: 1, passo: 1.35, scia: 11, giro: 0.9, curve: [3, 34], gemello: 'hias', reazione: 'controscommessa', statura: 1, voce: { tono: 0.92, ritmo: 0.96 } },
   { id: 'burga', nome: 'Burga', fame: 1.1, sonno: 0.8, noia: 1, freddo: 0.7, sci: 0.9, park: 0.3, fuoco: 1.1, chiacchiera: 1.2, cura: 1.1, orientamento: 1, passo: 1.2, scia: 10, lavoro: 1.2, giro: 0.6, curve: [6, 54], reazione: 'ritmo', statura: 1.03, voce: { tono: 0.9, ritmo: 1.08 }, donna: true },
-  { id: 'luis', nome: 'Luis', fame: 0.7, sonno: 1.2, noia: 0.7, freddo: 1, sci: 0.9, park: 0.15, fuoco: 1.35, chiacchiera: 1.5, cura: 0.6, orientamento: 0.92, passo: 0.95, scia: 8.5, lavoro: 0.7, giro: 0.8, curve: [5, 38], reazione: 'gara78', statura: 0.95, voce: { tono: 0.84, ritmo: 0.82 } },
+  { id: 'vigil', nome: 'Vigil', fame: 0.7, sonno: 1.2, noia: 0.7, freddo: 1, sci: 0.9, park: 0.15, fuoco: 1.35, chiacchiera: 1.5, cura: 0.6, orientamento: 0.92, passo: 0.95, scia: 8.5, lavoro: 0.7, giro: 0.8, curve: [5, 38], reazione: 'gara78', statura: 0.95, voce: { tono: 0.84, ritmo: 0.82 } },
   { id: 'nandl', nome: 'Nandl', fame: 0.9, sonno: 0.9, noia: 1.2, freddo: 1.1, sci: 1, park: 0.9, fuoco: 0.7, chiacchiera: 0.9, cura: 0.8, orientamento: 0.95, passo: 1.3, scia: 10, lavoro: 1.45, giro: 0.9, curve: [2.4, 17], saltini: true, reazione: 'dipinge', statura: 0.88, voce: { tono: 1.2, ritmo: 1.1 }, donna: true },
 ]
 
@@ -34,11 +34,13 @@ const VILLAGGIO = new Set(['dorme', 'siede', 'mangia', 'parla', 'park', 'lavora'
 
 /** I posti del villaggio (krampus-posti.js) girati come li vuole la giornata: là 0 guarda verso +z, qui, come per chi scia, verso −z. */
 export function posti(V = POSTI) {
+  // un posto può dire di chi è ({ di: 'zack' }): allora l'ordine dell'elenco non conta
+  const suoi = (L) => (L.some((q) => q.di) ? [...CHI.map((c) => L.find((q) => q.di === c.id)).filter(Boolean), ...L.filter((q) => !q.di)] : L)
   const G = (q) => ({ ...q, giro: gira(Math.PI - q.giro) }), via = (L) => L.map(([x, z]) => ({ x, z })), T = V.tavolo
   // lavori: { id: posto o elenco di posti }. Chi non ce l'ha non lavora. visite: dove si passa quando si va in giro
   const lavori = Object.fromEntries(Object.entries(V.lavori ?? {}).map(([k, p]) => [k, [p].flat().map(G)])), accanto = (q) => ({ x: q.x + Math.cos(q.giro) * 1.5, z: q.z + Math.sin(q.giro) * 1.5, giro: gira(q.giro - Math.PI / 3) })
-  return { lavori, visite: [...Object.values(V.porte).map((p) => G(p.fuori)), ...Object.values(lavori).map((L) => accanto(L[0])), ...V.spalti.map(G).map((q) => accanto(q))], muri: [...(V.capanne ?? []).map((c) => ({ ...c, m: 0.5 })), { x: V.fuoco.x, z: V.fuoco.z, giro: 0, w: 1.9, d: 1.9, m: 0.35, o: 1.7 }, { ...T, m: 0.3, o: 1.1 }, ...(V.ingombri ?? []).map((c) => ({ m: 0.4, ...c }))],
-    letti: V.letti.map((l) => ({ ...G(l), sponda: G(l.sponda) })), porte: Object.fromEntries(Object.entries(V.porte).map(([k, p]) => [k, { dentro: G(p.dentro), fuori: G(p.fuori) }])), fuoco: V.fuoco.sedute.map(G),
+  return { lavori, visite: [...Object.values(V.porte).map((p) => G(p.fuori)), ...Object.values(lavori).map((L) => accanto(L[0])), ...V.spalti.map(G).map((q) => accanto(q)), ...(V.luoghi ?? []).map(G)], muri: [...(V.capanne ?? []).map((c) => ({ ...c, m: 0.5 })), { x: V.fuoco.x, z: V.fuoco.z, giro: 0, w: 1.9, d: 1.9, m: 0.35, o: 1.7 }, { ...T, m: 0.3, o: 1.1 }, ...[...(V.ingombri ?? []), ...(V.altre ?? []).filter((q) => !q.vuoto)].map((c) => ({ m: 0.4, w: 2 * (c.r ?? 0), d: 2 * (c.r ?? 0), ...c }))],
+    letti: suoi(V.letti).map((l) => ({ ...G(l), sponda: G(l.sponda) })), porte: Object.fromEntries(Object.entries(V.porte).map(([k, p]) => [k, { dentro: { ...G(p.dentro), stretto: true }, fuori: { ...G(p.fuori), stretto: true } }])), fuoco: suoi(V.fuoco.sedute).map(G),
     // una sedia in meno: la cuoca serve, e sta in piedi a capotavola
     tavolo: [...V.tavolo.sedute.map(G), { ...G(nelMondo(T, T.w / 2 + 0.6, 0, -Math.PI / 2)), piedi: true }], spalti: V.spalti.map(G), rampe: V.rampe.map((r) => ({ ...r, giro: gira(Math.PI - r.giro), ingresso: G(r.ingresso), uscita: G(r.uscita) })), partenza: G(V.partenza), scende: via(V.partenza.via), arrivo: G(V.arrivo), entra: via(V.entrata.via) }
 }
@@ -128,13 +130,13 @@ export class Banda {
   /** Un giro di punti, uno dopo l'altro. Chi è in una capanna esce prima dalla porta. */
   manda(k, L, dopo = null) { if (k.capanna && dopo !== 'letto') { const l = this.P.letti[k.i], q = this.P.porte[k.capanna]; L = [l.sponda, q.dentro, q.fuori, ...L]; k.capanna = null }
     const T = this.P.tavolo, dietro = (q) => ({ x: q.x - Math.sin(q.giro) * 0.95, z: q.z + Math.cos(q.giro) * 0.95, stretto: true }) // da tavola ci si alza indietro, e ci si arriva da dietro: mai sopra i piatti
-    L = L.flatMap((q) => (T.includes(q) && !q.piedi ? [dietro(q), q] : [q])); if (k.sta && T.includes(k.sta) && !k.sta.piedi) { const q = dietro(k.sta); L = [q, ...this.aggira(q, L)] } else L = this.aggira(k, L)
+    L = L.flatMap((q) => (T.includes(q) && !q.piedi ? [dietro(q), q] : [q])); if (k.sta && T.includes(k.sta) && !k.sta.piedi) { const q = dietro(k.sta); L = [q, ...this.strade(q, L)] } else L = this.strade(k, L)
     k.strada = L.slice(1); k.meta = L[0]; k.dopo = dopo; k.sta = null }
   /** Non si passa attraverso muri, fuoco e tavola: dove la linea retta li taglia si gira attorno allo spigolo più comodo. */
   aggira(da, L) {
     const R = [], taglia = (a, b, m, mm = m.m) => { const [ax, az] = versoLocale(m, a.x, a.z), [bx, bz] = versoLocale(m, b.x, b.z), W = m.w / 2 + mm, D = m.d / 2 + mm, w = m.w / 2, d = m.d / 2; if (Math.abs(ax) < w && Math.abs(az) < d || Math.abs(bx) < w && Math.abs(bz) < d) return false /* chi ci sta entrando o uscendo passa dalla porta */; let t0 = 0, t1 = 1; for (const [p, d, h] of [[ax, bx - ax, W], [az, bz - az, D]]) { if (Math.abs(d) < 1e-6) { if (Math.abs(p) > h) return false; continue } const u = (-h - p) / d, v = (h - p) / d; t0 = Math.max(t0, Math.min(u, v)); t1 = Math.min(t1, Math.max(u, v)) } return t0 < t1 }
     const va = (a, b, n) => { const m = n > 0 && this.P.muri.filter((q) => taglia(a, b, q)).sort((p, q) => dist(a, p) - dist(a, q))[0]; if (!m) return [b]; const S = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => { const q = nelMondo(m, i * (m.w / 2 + m.m + (m.o ?? 0.7)), j * (m.d / 2 + m.m + (m.o ?? 0.7))); return { x: q.x, z: q.z, stretto: true } }), libero = (p, q) => !taglia(p, q, m, mm); let best = null, w = 1e9, mm = m.m; for (; !best && mm > 0; mm -= 0.2) for (let i = 0; i < 4; i++) for (const V of [[S[i]], [S[i], S[(i + 1) % 4]], [S[i], S[(i + 3) % 4]]]) { const T = [a, ...V, b]; if (T.some((q, j) => j && !libero(T[j - 1], q))) continue; const l = T.reduce((x, q, j) => x + (j ? dist(q, T[j - 1]) : 0), 0); if (l < w) { w = l; best = V } } if (!best) return [b]; const F = []; let da_ = a; for (const q of [...best, b]) { F.push(...va(da_, q, n - 1)); da_ = q } return F }
-    let p = da; for (const q of L) { R.push(...va(p, q, 3)); p = q } return R
+    let p = da; for (const q of L) { R.push(...va(p, q, 6)); p = q } return R
   }
   /** Un salto alla volta: chi trova la rampa occupata guarda dagli spalti. La Schiena e La Lingua si incrociano, quindi contano come una sola. */
   rampa(k) {
@@ -237,15 +239,45 @@ export class Banda {
   frena(k, dt) { k.v = Math.max(0, k.v - 2.2 * dt); if (k.v > 0.01) { k.x += Math.sin(k.rotta) * k.v * dt; k.z -= Math.cos(k.rotta) * k.v * dt } }
   /** Un passo verso un punto. In discesa scivola sugli sci, in piano e in salita cammina. Vero quando è arrivato. */
   va(k, M, dt, fretta = 1, passa = false) {
-    const dx = M.x - k.x, dz = M.z - k.z, l = Math.hypot(dx, dz); if (passa && l < (M.stretto ? 0.75 : 0.7 + 0.8 * k.v)) return true // un punto del giro: ci si passa accanto senza fermarsi
+    const dx = M.x - k.x, dz = M.z - k.z, l = Math.hypot(dx, dz); if (passa && l < (M.giusto ? 0.45 : M.stretto ? 0.75 : 0.7 + 0.8 * k.v)) return true // un punto del giro: ci si passa accanto senza fermarsi
     if (l < 0.35) { k.v = 0; if (l > 0.02) { k.x += dx * Math.min(1, dt * 4); k.z += dz * Math.min(1, dt * 4) } return true }
     const fuori = this.volta(k, Math.atan2(dx, -dz) + this.scansa(k, dx / l, dz / l, l), dt), g = (this.quota(k.x, k.z) - this.quota(k.x + dx / l * 6, k.z + dz / l * 6)) / 6, lungo = k.stato !== 'siede' && l > 25, sci = lungo || k.stato === 'torna' && g > 0.03, base = sci ? lim(k.chi.passo * (l > 60 ? 2.1 : 1.5) * (1 - lim(-g * 0.8, 0, 0.25)) + 34 * Math.max(0, g), k.chi.passo, k.stato === 'park' ? 10 : k.chi.scia) : k.chi.passo
-    const v = Math.min(Math.min(base * fretta, Math.max(base, k.chi.scia * 0.8)) * lim(1.25 - fuori * 0.8, 0.12, 1), fuori > 0.5 ? 0.4 + l * 0.7 : 99, passa ? 99 : Math.sqrt(2 * 1.6 * l) * 0.8 + 0.12); k.v += lim(v - k.v, -2.6 * dt, 1.5 * dt); k.x += Math.sin(k.rotta) * k.v * dt; k.z -= Math.cos(k.rotta) * k.v * dt; k.sci = !!sci; return false
+    const v = Math.min(Math.min(base * fretta, Math.max(base, k.chi.scia * 0.8)) * lim(1.25 - fuori * 0.8, 0.12, 1), fuori > 0.5 ? 0.4 + l * 0.7 : 99, passa ? 99 : Math.sqrt(2 * 1.6 * l) * 0.8 + 0.12) * this.cede(k, dt); k.v += lim(v - k.v, -2.6 * dt, 1.5 * dt); k.x += Math.sin(k.rotta) * k.v * dt; k.z -= Math.cos(k.rotta) * k.v * dt; k.sci = !!sci; return false
   }
 
+  /** Precedenza: chi viene dopo nell'elenco rallenta e lascia passare, ma mai per più di tre secondi. Così davanti a una porta stretta si entra uno alla volta. */
+  cede(k, dt) {
+    k.ceduto = Math.max(0, (k.ceduto ?? 0) - dt * 0.5); if (k.stato === 'scia' || k.cerca || k.v > 3 || k.ceduto > 3) { return 1 } const tx = Math.sin(k.rotta), tz = -Math.cos(k.rotta)
+    for (const q of this.L) { if (q === k || q.i > k.i || !q.meta || q.nascosto || q.fermo) continue; const dx = q.x - k.x, dz = q.z - k.z, l = dx * dx + dz * dz; if (l > 1.5 || q.v < 0.15 || dx * tx + dz * tz < 0.1) continue; k.ceduto += dt * 1.5; return 0.12 } return 1
+  }
+  /** I cerchi di chi sta seduto attorno a un fuoco: centro, quanto è largo il giro da fuori, e i varchi fra una sedia e l'altra. */
+  get anelli() {
+    return this.anelli_ ??= this.P.muri.flatMap((m) => { const S = this.P.fuoco.filter((s) => dist(s, m) < 3.2); if (S.length < 3) return []; const A = S.map((s) => Math.atan2(s.x - m.x, s.z - m.z)).sort((a, b) => a - b); return [{ x: m.x, z: m.z, R: Math.max(...S.map((s) => dist(s, m))) + 1.2, r: Math.max(...S.map((s) => dist(s, m))), varchi: A.map((a, i) => a + ((i + 1 < A.length ? A[i + 1] : A[0] + 2 * Math.PI) - a) / 2) }] })
+  }
+  /** La strada verso un punto quando c'è gente seduta: si esce dal varco più vicino, si gira da fuori e si rientra solo se chi si cerca è dentro. */
+  attorno(k, M, alzati = true) {
+    const L = [], T = alzati && this.P.tavolo.find((s) => !s.piedi && dist(k, s) < 0.6); let p = k; if (T) L.push(p = { x: T.x - Math.sin(T.giro) * 0.95, z: T.z + Math.cos(T.giro) * 0.95, stretto: true })
+    for (const c of [...this.anelli].sort((a, b) => dist(a, k) - dist(b, k))) {
+      const su = (a, r) => ({ x: c.x + r * Math.sin(a), z: c.z + r * Math.cos(a), stretto: true, giusto: true }), ang = (q) => Math.atan2(q.x - c.x, q.z - c.z), dentro = (q) => dist(q, c) < c.r + 0.5, dx = M.x - p.x, dz = M.z - p.z, u = lim(((c.x - p.x) * dx + (c.z - p.z) * dz) / (dx * dx + dz * dz || 1), 0, 1)
+      if (Math.hypot(p.x + dx * u - c.x, p.z + dz * u - c.z) > c.r + 0.75) continue
+      let a = ang(p), b = ang(M); const varco = (q, verso) => c.varchi.reduce((m, v) => { const d = gira(v - q), n = Math.abs(d) - (d * verso > 0 ? 0.2 : 0); return n < m[0] ? [n, v] : m }, [9, 0])[1]
+      if (dentro(p)) { a = varco(a, gira(b - a)); L.push(su(a, c.r)) } const v = dentro(M) ? b = varco(b, -gira(b - a)) : null
+      for (let g = gira(b - a), n = Math.ceil(Math.abs(g) / 0.6), i = 0; i <= n; i++) { L.push(p = su(a + g * i / (n || 1), c.R)); const ex = M.x - p.x, ez = M.z - p.z, w = lim(((c.x - p.x) * ex + (c.z - p.z) * ez) / (ex * ex + ez * ez || 1), 0, 1); if (v === null && Math.hypot(p.x + ex * w - c.x, p.z + ez * w - c.z) > c.r + 0.78) break }
+      if (v !== null) L.push(p = su(b, c.r))
+    } return this.aggira(k, [...L, M])
+  }
+  /** Un giro intero, un pezzo per volta. */
+  strade(da, L) { return L.flatMap((q, i) => this.attorno(i ? L[i - 1] : da, q, false)) }
+  /** Verso qualcuno che si muove: il giro si rifà ogni mezzo secondo. */
+  verso(k, M, dt, fretta) {
+    if (!k.via_ || (k.via_.t -= dt) < 0) k.via_ = { t: 0.5, L: this.attorno(k, M) }
+    const V = k.via_.L; if (V.length > 1) { if (this.va(k, V[0], dt, V[0].stretto ? Math.min(fretta, 1.15) : fretta, true)) V.shift(); return false } return this.va(k, M, dt, fretta)
+  }
+  /** Qui si può stare in piedi: né dentro un muro né nel fuoco o sulla tavola. */
+  libero(x, z, m_ = 0.35) { return !this.P.muri.some((m) => { const [u, w] = versoLocale(m, x, z); return Math.abs(u) < m.w / 2 + m_ && Math.abs(w) < m.d / 2 + m_ }) }
   /** Chi ha un altro davanti gli passa di fianco, tutti dallo stesso lato: così due che si incrociano non si bloccano. */
   scansa(k, tx, tz, l) { if (l < 1.4 || k.cerca) return 0; let a = 0; for (const q of this.L) { if (q === k || q.nascosto) continue; const dx = q.x - k.x, dz = q.z - k.z, u = dx * tx + dz * tz, w = dx * tz - dz * tx; if (u < 0.1 || u > 1.6 + 0.5 * k.v || u > l - 0.6 || Math.abs(w) > 0.85) continue; a = Math.max(a, 0.75 * (1 - Math.abs(w) / 0.85) + 0.2) }
-    const g = Math.atan2(tx, -tz), libero = (s) => { const q = { x: k.x + 1.1 * Math.sin(g + s), z: k.z - 1.1 * Math.cos(g + s) }; return !this.P.muri.some((m) => { if (!s && m.id) return false; const [u, w] = versoLocale(m, q.x, q.z); return Math.abs(u) < m.w / 2 + 0.25 && Math.abs(w) < m.d / 2 + 0.25 }) }; if (!a) { if (libero(0)) return 0; a = 0.8 } return libero(a) ? a : libero(-a) ? -a : 0 }
+    const g = Math.atan2(tx, -tz), libero = (s) => { const q = { x: k.x + 1.1 * Math.sin(g + s), z: k.z - 1.1 * Math.cos(g + s) }; return !this.P.muri.some((m) => { if (!s && m.id || Math.abs(m.x - q.x) + Math.abs(m.z - q.z) > m.w + m.d + 1) return false; const [u, w] = versoLocale(m, q.x, q.z); return Math.abs(u) < m.w / 2 + 0.25 && Math.abs(w) < m.d / 2 + 0.25 }) }; if (!a) { if (libero(0)) return 0; a = 0.8 } return libero(a) ? a : libero(-a) ? -a : 0 }
 
   /** L'orologio del gioco è saltato avanti (la notte, un altro giorno): i bisogni vanno avanti lo stesso, e chi era fuori è a casa. */
   salta(ore, { luce = 1 } = {}) { for (const k of this.L) { const b = k.b, notte = luce < 0.4 || ore > 5; Object.assign(k, { perso: false, nascosto: false, inFondo: false, cerca: null, dopo: null, meta: null, strada: [], casa: false, salta_: false, volo: null, alto: 0, ansia: 0 }); b.sonno = lim(b.sonno + ore * (notte ? -0.12 : 0.06), 0.05, 1); b.fame = lim(b.fame + ore * 0.05, 0, 0.8); b.stanco = 0; b.noia = lim(b.noia + ore * 0.03, 0, 0.7); b.freddo = 0.1; const n = luce < 0.4 && b.sonno > 0.4 ? 'dorme' : 'siede', M = n === 'dorme' ? this.P.letti[k.i] : this.P.fuoco[k.i]; k.stato = n; k.tempo = 60 * this.caso(); k.x = M.x; k.z = M.z; k.rotta = M.giro; k.capanna = n === 'dorme' ? M.capanna : null; k.v = 0 } }

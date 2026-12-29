@@ -77,7 +77,7 @@ Fabio ne vuole almeno quattordici. I testi dei primi sette sono rimasti uguali; 
 | **Urschl** | ripara, fa gare con Vroni | veloce, curve lunghe | ti svita gli attacchi (poi te li ridà sempre) | un motore che gira bene |
 | **Hias** e **Hois** | scommettono su tutto | sempre in coppia, a specchio | uno comincia la frase, l'altro la finisce a modo suo | giocare con loro |
 | **Burga** | suona, traduce Ploff meglio di tutti | serpentine larghe | ti fa tenere il tempo | fare la pausa |
-| **Luis** | racconta il '78 | lento e largo | ti racconta la Coppa del Secchio | «Che neve c'era?» |
+| **Vigil** | racconta il '78 | lento e largo | ti racconta la Coppa del Secchio | «Che neve c'era?» |
 | **Nandl** | dipinge, insegue Zottel col pennello | curve strette e saltini | ti fa una riga sulla giacca | capire il disegno |
 
 - **Quanti sono:** `Banda` prende chi le si passa, e mai più dei letti che ci sono in `POSTI`. In gioco entrano solo quelli che hanno già un corpo.
@@ -87,3 +87,11 @@ Fabio ne vuole almeno quattordici. I testi dei primi sette sono rimasti uguali; 
 - **Prove:** `prove/krampus.mjs` (22), `prove/krampus-sfida.mjs` (22). Finché i posti veri sono sette, gli altri sono di prova (`prove/krampus-quattordici.js`).
 
 **Visto in partita (Mac, giro 52573807746), solo Murl e solo da vicino:** lo fissi, viene, parla, compaiono le tre scelte. Lo studio in quel giro non è partito (porta già occupata, corretto). I sette nuovi non li ha ancora visti nessuno: mancano i corpi.
+
+## Dopo il voto della regia sul primo incontro (29 dicembre 2026, da vedere in partita)
+- **Chi non parla fa posto** (`Krampus.largo`): si alza e va a 3,3 metri dal punto di mezzo, poi torna. La camera dei dialoghi ora sa chi c'è attorno.
+- **Porte:** si passa dal centro; chi viene dopo dà la precedenza (`cede`). Prova nuova `prove/krampus-paese.mjs`: undici case, quattordici Krampus, tutti a letto insieme; il più lento ci mette una quarantina di secondi. Provata con le cinque case vere del 29 dicembre; va rifatta con le undici.
+- **Peso pezzo per pezzo:** `prove/spigolo-krampus.mjs` separa conti, corpi, pelo, ombre, villaggio e fuoco. La striscia `5-viene-*` e `passi` in `esiti.json` dicono se Murl cammina o salta.
+- **Velo scuro sui volti:** è `#dialogo .ombra` in `src/segnavia.css`, chiesto a schermo.
+- **Strade fra la gente** (`Banda.attorno`): chi si alza dal fuoco esce dal varco fra due sedie e gira da fuori; prima tirava dritto anche nel fuoco (visto nello studio con Vroni). Prova nuova `prove/krampus-incontro.mjs`: ottantaquattro incontri, mai a meno di 70 cm da chi è seduto.
+- **Giro Mac 52581823496:** nello studio seduti, tavola, cammino, salto e sci si vedono; a letto non si vedeva ancora (striscia allungata). In partita non era nato nessun corpo e non si sa perché: la prova ora scrive posti liberi, nascosti e tempo, e aspetta.

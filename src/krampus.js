@@ -8,6 +8,8 @@ import { SFIDE_NUOVE, SOLI_NUOVI, FRASI_NUOVE, DISCORSI_NUOVI } from './krampus-
 
 export { CHI, VITA }
 export const SGUARDO = { lontano: 25, nota: 0.35, basta: 1, largo: 0.75, stretto: 0.045, bimbi: 14, pausa: 90, borbotta: 14, insegue: 26, scappa: 38, arriva: 1.7, stordito: 9, quiete: 30 }
+/** Quanto stanno larghi gli altri attorno a chi parla, in metri dal punto di mezzo. */
+const SPAZIO = 3.3
 const lim = (x, a, b) => Math.min(b, Math.max(a, x))
 
 // ───────── Che cosa dice ognuno quando ti arriva davanti. 'p' è il Krampus, 'q' chi gli sta vicino (se c'è), 'bomba' chi gioca.
@@ -115,7 +117,7 @@ export class Krampus {
   /** tu: { x, z, v } · occhio: { x, y, z, dx, dy, dz } da dove e verso dove guarda la visuale (dx, dy, dz lungo 1) · occupato: c'è già un dialogo o un mezzo sotto i piedi */
   passo(dt, tu, occhio, aria, occupato = false) {
     this.t += dt; this.tu = tu; this.banda.passo(dt, aria); for (const k of this.L) { k.pausa = Math.max(0, k.pausa - dt); if (k.detto && (k.detto.t += dt) > k.detto.dura) k.detto = null; if (k.gesto && (k.gesto.t += dt) > k.gesto.dura) k.gesto = null }
-    this.guarda(dt, occhio, occupato); if (this.con) this.sfida(dt); for (const k of this.L) if (k.fase === 'stordito') this.banda.frena(k, dt); for (const k of this.L) if (k.fase === 'stordito' && (k.giu -= dt) <= 0) { k.fase = null; k.fermo = null; k.stato = k.prima ?? 'siede'; k.tempo = 0; k.campane = true }
+    this.guarda(dt, occhio, occupato); if (this.con) this.sfida(dt); this.largo(dt); for (const k of this.L) if (k.fase === 'stordito') this.banda.frena(k, dt); for (const k of this.L) if (k.fase === 'stordito' && (k.giu -= dt) <= 0) { k.fase = null; k.fermo = null; k.stato = k.prima ?? 'siede'; k.tempo = 0; k.campane = true }
     this.ascolta(); this.parlano(dt)
   }
 
@@ -138,7 +140,7 @@ export class Krampus {
         if (this.b(k) >= 2) { k.pausa = SGUARDO.pausa; this.frase(k, 'rispetto'); this.manda('saluta', k); continue }
         k.prima = k.stato; k.fermo = true; k.fase = 'fissa'; k.campane = false; k.t_ = 0; this.con = k; this.manda('fissa', k)
       } else if (k.visto_ <= 0.05) { k.pausa = SGUARDO.borbotta; this.frase(k, 'smette'); this.lascia(k, 'smette') }
-      else if (k.visto_ >= SGUARDO.basta) { k.fase = 'viene'; k.stato = 'sfida'; k.t_ = 0; k.campane = true; this.manda('viene', k) }
+      else if (k.visto_ >= SGUARDO.basta) { k.fase = 'viene'; k.via_ = null; k.stato = 'sfida'; k.t_ = 0; k.campane = true; this.manda('viene', k) }
     }
   }
 
@@ -150,10 +152,23 @@ export class Krampus {
     if (k.fase === 'faccia') { this.banda.volta(k, verso, dt, 1.8); k.v = 0; return }
     if (k.fase !== 'viene') return
     if (l > SGUARDO.scappa || k.t_ > SGUARDO.insegue) { k.pausa = SGUARDO.pausa; this.frase(k, 'scappa'); return this.lascia(k, 'scappato') }
-    if (l > SGUARDO.arriva) { const u = (l - 1.35) / l; this.banda.va(k, { x: k.x + (tu.x - k.x) * u, z: k.z + (tu.z - k.z) * u }, dt, 1.55); return }
+    if (l > SGUARDO.arriva) { const u = (l - 1.35) / l; this.banda.verso(k, { x: k.x + (tu.x - k.x) * u, z: k.z + (tu.z - k.z) * u }, dt, 1.55); return }
     this.banda.volta(k, verso, dt, 2.4); k.v = 0; if (tu.v > 2.2) return // passi e basta: aspetta che ti fermi
-    k.fase = 'faccia'; this.manda('faccia', k); const due = SOLI[k.chi.reazione], Q = due ? this.L.filter((o) => o !== k && !o.muto && !o.nascosto && !o.fermo && o.stato !== 'dorme' && Math.hypot(o.x - k.x, o.z - k.z) < 9 && (!k.chi.gemello || o.id === k.chi.gemello)) : [], q = Q.find((o) => o.id === 'burga') ?? Q[0] /* Ploff lo capisce meglio lei */, copione = due && !q ? due : SFIDE[k.chi.reazione]
+    k.fase = 'faccia'; this.manda('faccia', k); const due = SOLI[k.chi.reazione], Q = due ? this.L.filter((o) => o !== k && !o.muto && !o.nascosto && !o.fermo && o.stato !== 'dorme' && Math.hypot(o.x - k.x, o.z - k.z) < 9 && (!k.chi.gemello || o.id === k.chi.gemello)) : [], q = Q.find((o) => o.id === 'burga') ?? Q[0] /* Ploff lo capisce meglio lei */, copione = due && !q ? due : SFIDE[k.chi.reazione]; this.accanto = q
     const x = { k, r: 0, fa: (che, d) => che === 'k' && this.fa(k, d.che, d) }; if (this.G.apri) this.G.apri(copione, { p: k, ...(q ? { q } : {}) }, x, () => { if (k.fase === 'faccia') this.fa(k, 'pace', { n: 0 }) }); else this.fa(k, 'pace', { n: 0 })
+  }
+  /** Chi è troppo vicino a due che si parlano o si menano si alza e fa posto; quando è finita torna dov'era. Resta chi parla con lui (l'interprete, il gemello). */
+  largo(dt) {
+    const k = this.con, vivo_ = k && (k.fase === 'faccia' || k.fase === 'rissa'), tu = this.tu, B = this.banda
+    for (const q of this.L) {
+      if (q === k) continue
+      if (!vivo_) { if (q.largo) { q.largo = null; if (q.fermo === 'largo') { q.fermo = null; q.meta ??= this.posto(q) } } continue }
+      if (!q.largo) { if (q.fermo || q.fase || q.nascosto || q.capanna || q === this.accanto || q.stato === 'dorme' || q.stato === 'scia' || q.salta_) continue
+        const X = (k.x + tu.x) / 2, Z = (k.z + tu.z) / 2; if (Math.hypot(q.x - X, q.z - Z) > SPAZIO - 0.5) continue
+        const a0 = Math.atan2(q.x - X, q.z - Z); let p = null; for (const a of [0, 0.5, -0.5, 1, -1, 1.5, -1.5]) { const x = X + SPAZIO * Math.sin(a0 + a), z = Z + SPAZIO * Math.cos(a0 + a); if (B.libero(x, z) && !this.L.some((o) => o !== q && Math.hypot((o.largo ?? o).x - x, (o.largo ?? o).z - z) < 0.9)) { p = { x, z }; break } } if (!p) continue
+        q.largo = p; q.fermo = 'largo' }
+      if (q.fermo === 'largo' && B.va(q, q.largo, dt)) { B.frena(q, dt); B.volta(q, Math.atan2(k.x - q.x, -(k.z - q.z)), dt, 1.4) }
+    }
   }
   /** Quello che un dialogo può far succedere. Le mosse le fa krampus-mosse.js, ascoltando gli eventi. */
   fa(k, che, d = {}) {

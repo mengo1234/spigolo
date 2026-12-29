@@ -1,40 +1,52 @@
-// Il villaggio costa quello che si vede. Ogni maglia tiene in coda al suo indice due copie di se stessa coi punti raccolti in cellette di 4 e 9 cm:
-// le usano l'ombra e chi guarda da una distanza dove la celletta è più piccola di un punto dello schermo. Da vicino si disegna tutto, com'è.
-// Niente punti nuovi: solo un indice più lungo, contato una volta a fettine mentre il villaggio si monta.
-export const CELLE = [0.04, 0.09], DA = [36, 82] // cellette, e da quanti metri valgono
-/** Oltre questa distanza paglia, pelo e chiodi (sotto i 3 cm) sono meno di un punto. */
-export const MINUZIE = 26
-const FETTA = 8000
+// Il villaggio costa quello che si vede. Le maglie grandi si dividono in riquadri, così quello che sta alle spalle non si disegna; ogni riquadro tiene in coda
+// al suo indice quattro copie di se stesso coi punti raccolti in cellette sempre più larghe: le usano l'ombra e chi guarda da dove la celletta è grande come un punto dello schermo.
+// Da vicino si disegna tutto, com'è. Niente punti nuovi: i riquadri si dividono gli stessi numeri, e gli indici si contano una volta, a fettine, mentre il villaggio si monta.
+import * as THREE from 'three'
+export const CELLE = [0.018, 0.04, 0.09, 0.2], DA = [10, 24, 55, 120] // cellette, e da quanti metri valgono
+/** Oltre questa distanza paglia, pelo e chiodi (sotto i 2 cm) sono meno di un punto. */
+export const MINUZIE = 17
+/** Quale copia fa l'ombra: quella da 4 cm, che sotto il sole basso non si distingue. */
+const OMBRA = 2, FETTA = 8000, LATO = 6.5
 
-/** Un indice con i punti raccolti in cellette di `lato`: i triangoli che si chiudono spariscono. `P` = [x, y, z…]; un passo ogni `FETTA` punti. */
+/** Un indice con i punti raccolti in cellette di `lato`: i triangoli che si chiudono o si ripetono spariscono. `P(v, i)` la coordinata, `k` la scala. */
 export function* raccogli(P, I, lato, k = [1, 1, 1]) {
-  const n = P.length / 3, capo = new Uint32Array(n), celle = new Map(), q = 1 / lato
-  for (let v = 0; v < n; v++) { const c = (Math.round(P[v * 3] * k[0] * q) + 4096) + (Math.round(P[v * 3 + 1] * k[1] * q) + 4096) * 8192 + (Math.round(P[v * 3 + 2] * k[2] * q) + 4096) * 67108864, g = celle.get(c); if (g === undefined) { celle.set(c, v); capo[v] = v } else capo[v] = g; if (v % FETTA === FETTA - 1) yield }
-  const F = new Uint32Array(I.length); let m = 0; const visti = new Set()
+  const capo = new Map(), celle = new Map(), q = 1 / lato, F = new Uint32Array(I.length), visti = new Set(); let m = 0
+  const di = (v) => { let g = capo.get(v); if (g !== undefined) return g; const c = (Math.round(P(v, 0) * k[0] * q) + 4096) + (Math.round(P(v, 1) * k[1] * q) + 4096) * 8192 + (Math.round(P(v, 2) * k[2] * q) + 4096) * 67108864; g = celle.get(c); if (g === undefined) celle.set(c, (g = v)); capo.set(v, g); return g }
   for (let i = 0; i < I.length; i += 3) {
-    const a = capo[I[i]], b = capo[I[i + 1]], c = capo[I[i + 2]]
-    if (a !== b && b !== c && a !== c) { const r = a < b && a < c ? [a, b, c] : b < c ? [b, c, a] : [c, a, b], s = r[0] + '_' + r[1] + '_' + r[2]; if (!visti.has(s)) { visti.add(s); F[m++] = a; F[m++] = b; F[m++] = c } }
-    if (i % (FETTA * 1.5) === 0) yield
+    const a = di(I[i]), b = di(I[i + 1]), c = di(I[i + 2])
+    if (a !== b && b !== c && a !== c) { const r = a < b && a < c ? [a, b, c] : b < c ? [b, c, a] : [c, a, b], s = (r[0] * 2097152 + r[1]) + '_' + r[2]; if (!visti.has(s)) { visti.add(s); F[m++] = a; F[m++] = b; F[m++] = c } }
+    if (i % FETTA === FETTA - FETTA % 3 - 3) yield
   }
   return F.slice(0, m)
 }
-/** Prepara le maglie di un pezzo e torna { da(d) }: la chiama il villaggio con la distanza dal pezzo. */
-export function* snellisci(R) {
-  const L = [], minuzie = []; let box = null
+/** I triangoli divisi per riquadri di LATO metri nelle coordinate del pezzo. Una maglia piccola resta intera. */
+function* riquadri(o) {
+  const g = o.geometry, p = g.attributes.position, I = g.index.array, k = o.scale, q = o.position; g.computeBoundingBox(); const b = g.boundingBox, w = (b.max.x - b.min.x) * k.x, d = (b.max.z - b.min.z) * k.z
+  if (Math.max(w, d) < LATO * 1.5) return [I]
+  const nx = Math.max(1, Math.round(w / LATO)), nz = Math.max(1, Math.round(d / LATO)), dove = new Uint16Array(I.length / 3), conto = new Uint32Array(nx * nz), sx = nx / (b.max.x - b.min.x), sz = nz / (b.max.z - b.min.z)
+  for (let t = 0; t < dove.length; t++) { const v = I[t * 3], c = Math.min(nx - 1, Math.floor((p.getX(v) - b.min.x) * sx)) + nx * Math.min(nz - 1, Math.floor((p.getZ(v) - b.min.z) * sz)); dove[t] = c; conto[c]++; if (t % FETTA === FETTA - 1) yield }
+  const R = [...conto].map((n) => new I.constructor(n * 3)), m = new Uint32Array(nx * nz); for (let t = 0; t < dove.length; t++) { const c = dove[t], r = R[c]; r[m[c]++] = I[t * 3]; r[m[c]++] = I[t * 3 + 1]; r[m[c]++] = I[t * 3 + 2] } return R.filter((r) => r.length)
+}
+/** Prepara le maglie di un pezzo (`larga`: cellette più grandi, per i fogli di neve battuta che sono quasi piani) e torna { passo(a, b, da_dentro) }: la chiama il villaggio con dove si è, nelle coordinate del pezzo. */
+export function* snellisci(R, larga = 1) {
+  const L = []
   for (const o of [...R.children]) {
-    if (!o.isMesh || o.isInstancedMesh) continue; if (o.userData.gruppo === 1) { minuzie.push(o); continue } const g = o.geometry, p = g.attributes.position; if (!g.index || !p || o.userData.vetro) continue
-    const P = new Float32Array(p.count * 3); for (let v = 0; v < p.count; v++) { P[v * 3] = p.getX(v); P[v * 3 + 1] = p.getY(v); P[v * 3 + 2] = p.getZ(v); if (v % FETTA === FETTA - 1) yield }
-    const I = g.index.array, k = o.scale.toArray(), pieno = I.length, mag = []; for (const c of CELLE) mag.push(yield* raccogli(P, I, c, k)); yield
-    const T = new (p.count > 65535 ? Uint32Array : Uint16Array)(pieno + mag[0].length + mag[1].length); T.set(I); T.set(mag[0], pieno); T.set(mag[1], pieno + mag[0].length)
-    const u = g.index.constructor; g.setIndex(new u(T, 1)); const V = [[0, pieno], [pieno, mag[0].length], [pieno + mag[0].length, mag[1].length]]; g.setDrawRange(...V[0]); g.computeBoundingBox(); const b = g.boundingBox, q = o.position
-    const B = [b.min.x * k[0] + q.x, b.min.z * k[2] + q.z, b.max.x * k[0] + q.x, b.max.z * k[2] + q.z]; box = box ? [Math.min(box[0], B[0]), Math.min(box[1], B[1]), Math.max(box[2], B[2]), Math.max(box[3], B[3])] : B
-    const s = { g, V, i: 0 }; if (o.castShadow) { o.onBeforeShadow = () => g.setDrawRange(...V[Math.max(1, s.i)]); o.onAfterShadow = () => g.setDrawRange(...V[s.i]) } L.push(s); yield
+    if (!o.isMesh || o.isInstancedMesh) continue; const g = o.geometry, p = g.attributes.position; if (!g.index || !p || o.userData.vetro) continue
+    const minuzia = o.userData.gruppo === 1, k = o.scale.toArray(), q = o.position, P = (v, i) => (i === 0 ? p.getX(v) : i === 1 ? p.getY(v) : p.getZ(v)), parti = yield* riquadri(o)
+    for (const [n, I] of parti.entries()) {
+      const V = [[0, I.length]], tutti = [I]; if (!minuzia) { let J = I, tot = I.length; for (const c of CELLE) { J = yield* raccogli(P, J, c * larga, k); V.push([tot, J.length]); tot += J.length; tutti.push(J) } }
+      let h = g, m = o; if (parti.length > 1) { h = new THREE.BufferGeometry(); for (const a in g.attributes) h.setAttribute(a, g.attributes[a]); m = n ? o.clone() : o; m.geometry = h; if (n) { m.userData = o.userData; R.add(m) } }
+      const T = new (p.count > 65535 ? Uint32Array : Uint16Array)(tutti.reduce((s, x) => s + x.length, 0)); let u = 0; for (const x of tutti) { T.set(x, u); u += x.length } h.setIndex(new THREE.BufferAttribute(T, 1)); h.setDrawRange(...V[0])
+      const b = new THREE.Box3(); for (let i = 0; i < I.length; i++) { const v = I[i], x = p.getX(v), y = p.getY(v), z = p.getZ(v); if (x < b.min.x) b.min.x = x; if (x > b.max.x) b.max.x = x; if (y < b.min.y) b.min.y = y; if (y > b.max.y) b.max.y = y; if (z < b.min.z) b.min.z = z; if (z > b.max.z) b.max.z = z; if (i % (FETTA * 3) === FETTA * 3 - 1) yield }
+      h.boundingBox = b; h.boundingSphere = b.getBoundingSphere(new THREE.Sphere()); const s = { m, h, V, i: 0, minuzia, B: [b.min.x * k[0] + q.x, b.min.z * k[2] + q.z, b.max.x * k[0] + q.x, b.max.z * k[2] + q.z] }
+      if (m.castShadow && !minuzia) { m.onBeforeShadow = () => h.setDrawRange(...V[Math.max(OMBRA, s.i)]); m.onAfterShadow = () => h.setDrawRange(...V[s.i]) } L.push(s); yield
+    }
   }
-  box ??= [0, 0, 0, 0]
   return {
-    /** Quanto dista (a, b), nelle coordinate del pezzo, dal suo ingombro. */
-    lontano: (a, b) => Math.hypot(Math.max(box[0] - a, 0, a - box[2]), Math.max(box[1] - b, 0, b - box[3])),
-    da(d) { for (const s of L) { const m = s.i * 1.5, i = d > DA[1] - (s.i > 1 ? 3 : 0) ? 2 : d > DA[0] - (s.i > 0 ? m : 0) ? 1 : 0; if (i !== s.i) { s.i = i; s.g.setDrawRange(...s.V[i]) } } if (d > MINUZIE) for (const o of minuzie) o.visible = false; else for (const o of minuzie) o.visible = true },
-    conto: () => L.map((s) => s.V.map((v) => v[1] / 3)),
+    /** Quanto dista (a, b), nelle coordinate del pezzo, dal riquadro. */
+    lontano: (s, a, b) => Math.hypot(Math.max(s.B[0] - a, 0, a - s.B[2]), Math.max(s.B[1] - b, 0, b - s.B[3])),
+    /** `chiuso`: chi guarda sta dentro un'altra casa e di qui vede solo quello che passa dalla porta. */
+    passo(a, b, chiuso = false) { for (const s of L) { const d = this.lontano(s, a, b); if (s.minuzia) { s.m.visible = !chiuso && d < MINUZIE + (s.m.visible ? 1 : 0); continue } let i = 0; for (let j = 0; j < DA.length; j++) if (d > DA[j] - (s.i > j ? 1 + j : 0)) i = j + 1; if (chiuso) i = Math.max(i, d > 11 ? 3 : 2); if (i !== s.i) { s.i = i; s.h.setDrawRange(...s.V[i]) } } },
+    conto: () => L.filter((s) => !s.minuzia).map((s) => s.V.map((v) => v[1] / 3)), pezzi: L,
   }
 }

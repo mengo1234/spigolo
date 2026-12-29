@@ -187,3 +187,15 @@ Chiesto dall'utente: l'entrata in paese deve essere come quella vera, col negozi
 - A trama: in `krampus-scena.js` serve `mondo.krampus = gruppo`.
 - Prima mandata di foto: la pagina di prova ignorava fuochi e lanterne, ora usa la luce del gioco aperto. Rifatti cumuli, pellicce, gomme, balle, maschere, tende, scale e terra attorno al fuoco; assi e balle dei salti seguono il pendio di lato (prima restavano scoperte fino a 40 cm).
 - Peso: 1,48 milioni di triangoli, 548 mila solo sotto i 95 m. Costo in ms non ancora misurato. In partita non ancora visto.
+
+### 29 dicembre 2026 · Villaggio dei Krampus più grande (da vedere in partita)
+- `src/krampus-vita.js`: neve calpestata con sponde e orme (un piede e uno zoccolo), neve addossata ai muri, ghiaccioli, pelli tese, stendardi, paline, panni, tettoia, interni pieni.
+- `src/krampus-strane.js`: cerchio dei totem col trono sul terrazzo, bottega delle maschere, tenda di pelli, vedetta, albero dei campanacci, gigante di paglia, gerle e gabbia dei trofei, carbonaia. Posti in `POSTI.altre`: letti, sedute e porte non cambiano.
+- `src/krampus-cartello.js`: arrivando esce in alto «Villaggio dei Krampus», una volta per arrivo. Si aggancia da `campoKrampus`, senza toccare file altrui.
+- Snellire le maglie non ha cambiato i ms: `COSTO=1 node prove/krampus-studio.mjs <vista>` spegne un pezzo alla volta e dice chi pesa.
+
+### 29 dicembre 2026 · Il villaggio per quattordici (da vedere in partita)
+- `POSTI` ha 14 letti (yurta 4, vagoncino di funivia 3 in coda ai sette di prima), 14 sedute su due fuochi (`fuochi`), 14 posti a tavola (`w` 7), `lavori`, `ganci`, `ingombri`. I primi sette posti, le porte e le linee dei salti non cambiano.
+- Forme in `src/krampus-altri.js`: yurta, vagoncino, secondo fuoco, officina, palco, muro dipinto, cavalletti, ganci. `prove/krampus-nascosto.mjs`: dalle piste non si vede da nessun punto in più (5,5% prima e dopo).
+- Peso: `src/krampus-maglie.js` divide i pezzi grandi a riquadri e tiene quattro copie leggere; da dentro una capanna il resto va in versione leggera. Dallo spiazzo 1,8 milioni di triangoli prima di scartare quello alle spalle, dal salto 0,6. I ms vanno rimisurati.
+A trama: `lavori.luis` è Vigil; chi suona (`burga`) sta a terra davanti al palco, non sopra.
