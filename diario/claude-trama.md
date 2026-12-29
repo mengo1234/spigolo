@@ -495,3 +495,8 @@ Parole sue: «battute senza voce incisa non va bene, ognuna incisa con la tonali
 - **Fiato bianco di notte davanti alla faccia:** `SCURO` (`src/spruzzi.js`) lo cambia solo `notturna.js:28`, e solo se manca il cielo nuovo. Vale anche per la polvere degli sci. Non è un file mio: segnalato.
 - **Scelte al computer:** tre righe di testo in alto coprono gli occhi di Milo (`milo-corda`). Segnalato a schermo.
 - `segno-toni`: Toni fuori quadro per colpa della camera della prova, messa di lato. Ora la scena usa quella del gioco.
+
+### Giro Mac 52550856206: la pezza di chi parla seduto, vista in partita
+- **Samuel tocca la neve** col bacino e coi talloni, su computer e telefono. Il busto è più chinato di prima e la faccia guarda un po' in basso: difetto piccolo. La pezza **non è ancora su main**: aspetta la risposta di parlato, che ha `attori.js`.
+- `segno-toni` con la camera del gioco: al computer Toni è piccolo, sul bordo destro, con la testa coperta dalla mappa; col telefono in piedi non si vede. La foto è al primo secondo della scena, quindi non dice se poi entra in quadro: da guardare durante tutto il compito.
+- `slitta-storta` e `toni-abete` riuscite.
