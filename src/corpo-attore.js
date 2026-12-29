@@ -34,7 +34,7 @@ function pelame(chi, forma) {
 }
 /** Che cosa indossa: chi.veste = { sopra, disegno, robusto, spalle, guanti } e i colori dell'abito. */
 function guardaroba(chi, riga) {
-  const v = chi.veste ?? {}, sopra = v.sopra ?? 'giacca', forma = { donna: chi.donna ? 0.9 : 0, petto: v.petto ?? 0.4, robusto: v.robusto ?? 0, spalle: v.spalle ?? 0 }, capi = [{ n: sopra, posto: S.sopra, disegno: v.disegno ? D[v.disegno] : STOFFE[sopra] }, { n: 'calzoni', posto: S.gambe, disegno: v.disegno === 'banda' ? D.banda : D.liscio, taglia: 0.89, stringi: [0.8, 0.87, -0.024] }, v.guanti === false ? { n: 'mani', posto: S.pelle, disegno: D.mani } : { n: 'guanti', posto: S.guanti, disegno: D.liscio }, ...pelame(chi, forma)]
+  const v = chi.veste ?? {}, sopra = v.sopra ?? 'giacca', forma = { donna: chi.donna ? 0.9 : 0, petto: v.petto ?? 0.4, robusto: v.robusto ?? 0, spalle: v.spalle ?? 0 }, capi = [{ n: sopra, posto: S.sopra, disegno: v.disegno ? D[v.disegno] : STOFFE[sopra] }, { n: 'calzoni', posto: S.gambe, disegno: v.disegno === 'banda' ? D.banda : D.liscio, taglia: 0.89, stringi: [0.8, 0.87, -0.024], cavallo: 0.17 /* come tutta l'altra gente: senza, la stoffa univa le cosce fino a mezza gamba e a ogni passo faceva una gonna */ }, v.guanti === false ? { n: 'mani', posto: S.pelle, disegno: D.mani } : { n: 'guanti', posto: S.guanti, disegno: D.liscio }, ...pelame(chi, forma)]
   return { capi, riga, forma }
 }
 
@@ -83,6 +83,7 @@ export class CorpoAttore {
     for (const n of COPIA) { const i = I[n], d = W[n]?.D; if (!d) continue; T[0] = -d.x; T[1] = d.y; T[2] = -d.z; T[3] = d.w; R[i] = T.slice() }
     // le spalle salgono con le clavicole (scrollare le spalle, il freddo, il respiro); il braccio resta girato com'era
     const M1 = this.a.g.out; if (C.fa !== 'caduto') for (const s of [1, -1]) { const d = R[I[(s > 0 ? 'L' : 'R') + '_Clavicle']], a = s * M1.alza * 0.125; if (!d) continue; const z = Math.sin(a), w = Math.cos(a), [x0, y0, z0, w0] = d; d[0] = w * x0 - z * y0; d[1] = w * y0 + z * x0; d[2] = w * z0 + z * w0; d[3] = w * w0 - z * z0 }
+    if (M1.stretto && C.fa !== 'caduto') for (const s of [1, -1]) { const d = R[I[(s > 0 ? 'L' : 'R') + '_Clavicle']], a = -s * M1.stretto[s > 0 ? 'S' : 'D'] * 0.131; if (!d || !a) continue; const y = Math.sin(a), w = Math.cos(a), [x0, y0, z0, w0] = d; d[0] = w * x0 + y * z0; d[1] = w * y0 + y * w0; d[2] = w * z0 - y * x0; d[3] = w * w0 - y * y0 } // chi incrocia le braccia porta avanti le spalle, come la gente
     for (const i of K.ORDINE) { const d = R[i]; if (!d) continue; const p = K.PADRE[i], b = p < 0 ? null : R[p]; if (!b) { q.set(d, i * 4); continue } const [x, y, z, w] = d, a = -b[0], c = -b[1], e = -b[2], f = b[3]; q[i * 4] = f * x + a * w + c * z - e * y; q[i * 4 + 1] = f * y - a * z + c * w + e * x; q[i * 4 + 2] = f * z + a * y - c * x + e * w; q[i * 4 + 3] = f * w - a * x - c * y - e * z }
     // Gli angoli dei baffi salgono insieme alle labbra del dialogo.
     if (this.a.chi.baffi || this.a.chi.barba) P.viso({ bocca: this.a.viso[MOSSE.apri], sorriso: this.a.viso[MOSSE.sorriso], broncio: this.a.viso[MOSSE.broncio] })

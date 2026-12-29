@@ -42,7 +42,7 @@ export class CaricoRami {
     for (const e of this.extra) { if ((n + 1) * PASSO > b.length) { const c = new Float32Array(b.length * 2); c.set(b); b = c } e.io = n; e.posti = []; this.conStato[n] = e; this.metti(b, n++, e) }
     return [b, n]
   }
-  metti(b, i, e) { const o = i * PASSO, c = e.c, p = c.p, q = c.q, h = e.h; Q.set(q[0], q[1], q[2], q[3]); V.set(0, -h * e.meta, 0).applyQuaternion(Q); M.compose(S.set(p[0] + V.x, p[1] + V.y, p[2] + V.z), Q, V.set(e.largo, h, e.largo)); if (e.piatto < 1) { const m = M.elements; m[1] *= e.piatto; m[5] *= e.piatto; m[9] *= e.piatto; m[13] -= (1 - e.piatto) * h * 0.1 } /* schiacciato dai cingoli: src/sotto-cingoli.js */ b.set(M.elements, o); b[o + 16] = e.tipo; b[o + 17] = p[0]; b[o + 18] = p[2]; b.set(e.tinta, o + 19); b[o + 22] = e.nudo ?? 0; b[o + 23] = 0 }
+  metti(b, i, e) { const o = i * PASSO, c = e.c, p = c.p, q = c.q, h = e.h; Q.set(q[0], q[1], q[2], q[3]); V.set(0, -h * e.meta, 0).applyQuaternion(Q); M.compose(S.set(p[0] + V.x, p[1] + V.y, p[2] + V.z), Q, V.set(e.largo, h, e.largo)); if (e.piatto < 1) { const m = M.elements; m[1] *= e.piatto; m[5] *= e.piatto; m[9] *= e.piatto; m[13] -= (1 - e.piatto) * h * 0.1 } /* schiacciato dai cingoli: src/sotto-cingoli.js */ b.set(M.elements, o); b[o + 16] = e.tipo; b[o + 17] = p[0]; b[o + 18] = p[2]; b.set(e.tinta, o + 19); b[o + 22] = e.nudo ?? 0; b[o + 23] = e.scheletro ?? 0 }
   /** Si rifanno gli stampi: i posti di prima non valgono più. Torna falso se nessuno ha una scheda. */
   riparti() { for (const s of this.stati.values()) s.posti.length = 0; for (const e of this.extra) e.posti.length = 0; if (!this.stati.size && !this.sporchi) return false; this.sporchi = !!this.stati.size; this.finiti = true; return true }
   /** L'albero i è finito nello stampo s, al posto j. */
@@ -60,7 +60,7 @@ export class CaricoRami {
     this.ultimo = this.t; this.cade(s, t, k, via, spinta, dx, dz); return via
   }
   cade(s, t, k, via, spinta, dx, dz) {
-    const F = this.fx, sp = this.B.M.spruzzi, u0 = ALTEZZE[t], g = s.giro, picc = s.h < PIEGHEVOLE, R0 = picc ? 0.33 : s.tipo === 3 ? 0.12 : s.tipo === 4 ? 0.26 : 0.215, nudo = s.tipo === 3 ? 0.35 : 1
+    const F = this.fx, sp = this.B.M.spruzzi, u0 = ALTEZZE[t], g = s.giro, picc = s.h < PIEGHEVOLE, R0 = picc ? 0.33 : s.tipo === 3 ? 0.12 : s.tipo === 4 ? 0.26 : s.tipo === 5 ? 0.30 : 0.215, nudo = s.tipo === 3 || s.tipo === 5 ? 0.35 : 1
     const dove = (f) => { const a = ((k + Math.random()) / SPICCHI) * 6.2832 - g, u = u0 + tra(-0.13, 0.13), r = Math.max(0.15, R0 * (1 - u) * s.h * f); return [s.x + Math.cos(a) * r, s.y + 0.2 + s.h * u, s.z + Math.sin(a) * r, Math.cos(a), Math.sin(a)] }
     const massa = via * s.h * (1 - 0.55 * u0) * nudo // quanta neve, in numero di blocchi
     if (F?.zolle) for (let n = Math.floor(massa * 0.62 * this.peso + Math.random()); n > 0; n--) { const [x, y, z, c, w] = dove(tra(0.6, 1.2)), r = (picc ? tra(0.03, 0.09) : tra(0.06, 0.14) + 0.24 * Math.random() ** 3 * Math.min(1, via * 2)) /* zolle e, ogni tanto, una lastra intera */; F.zolle.lancia(x, y, z, dx * spinta * 0.25 + c * tra(0, 0.7), tra(-0.6, 0.3), dz * spinta * 0.25 + w * tra(0, 0.7), r, 16) }
@@ -114,7 +114,7 @@ export class CaricoRami {
   rompi(s, dx, dz, via) {
     if (s.rotto) return null; const b = this.B.vicini[0], o = s.io * PASSO, h = s.h, largo = Math.hypot(b[o], b[o + 2]), tinta = [b[o + 19], b[o + 20], b[o + 21]], tipo = s.tipo, meta = 0.42; s.rotto = true; s.a = s.w = 0
     const c = new Corpo({ p: [s.x, s.y + 0.25 + h * (meta + 0.06), s.z], q: [0, Math.sin(s.giro / 2), 0, Math.cos(s.giro / 2)], v: [dx * via, 1.1 + via * 0.12, dz * via], w: [-dz * via * 0.42 + tra(-0.5, 0.5), tra(-1, 1), dx * via * 0.42 + tra(-0.5, 0.5)], mezzi: [h * 0.12, h * meta, h * 0.12], massa: 2.2 * h * h, materia: 'legno', aria: 0.35 })
-    const e = { c, h, largo, tinta, tipo, meta, q: s.q.slice(), a: 0, posti: [], di: s, posto: 63 /* caduto: src/palchi.js */, nudo: unisci(0, nudo(b[o + 22])), verso: [dx, dz] }; this.extra.push(e); if (this.extra.length > 24) this.extra.shift(); this.svegli.add(e); this.B.centro.x = 1e9 // al prossimo giro si riraccoglie
+    const e = { c, h, largo, tinta, tipo, meta, q: s.q.slice(), a: 0, posti: [], di: s, posto: 63 /* caduto: src/palchi.js */, nudo: unisci(0, nudo(b[o + 22])), scheletro: Math.floor((b[o + 23] + 4) / 8) * 8 /* src/latifoglia.js */, verso: [dx, dz] }; this.extra.push(e); if (this.extra.length > 24) this.extra.shift(); this.svegli.add(e); this.B.centro.x = 1e9 // al prossimo giro si riraccoglie
     for (let i = 0; i < 12; i++) if (s.q[i] > 0.05) this.scarica(s, i / SPICCHI | 0, i % SPICCHI, 0.75, via * 0.5, dx, dz); e.q.fill(0.2); vivo.manda('schianto', { x: s.x, y: s.y + 0.6, z: s.z, dx, dz, v: via, h }); return e
   }
   /** Un alberello preso in pieno. Torna { rotto, persa } per chi ci va contro. */
@@ -136,7 +136,7 @@ export class CaricoRami {
       const tipo = b[o + 16], h = b[o + 5]; if (tipo === T + 4 && dx * dx + dz * dz < 0.3) this.B.schiaccia(x, z, 0.55); if (tipo > T + 1 || b[o + 13] < -9e3) continue
       if (tipo <= T) { const a = qui[quanti] ??= {}; quanti++; a.x = b[o + 17]; a.z = b[o + 18]; a.y = b[o + 13]; a.h = h; a.o = o } // i tronchi a portata, per src/urti.js
       const su = (y + 0.9 - b[o + 13]) / h; if (su > 1.02 || su < -0.5) continue
-      const R = tipo === T ? h * 0.36 * (1 - 0.7 * su) + 0.25 : tipo === T + 1 ? h * 0.34 + 0.3 : tipo === 3 ? h * 0.10 : Math.min(3.2, h * 0.225 * (1 - su) + 0.2), d = Math.hypot(dx, dz); if (d > R || (d > 0.5 && y + 1.6 - b[o + 13] < nudo(b[o + 22]) * 0.75)) continue // sotto le chiome alte si passa e basta
+      const R = tipo === T ? h * 0.36 * (1 - 0.7 * su) + 0.25 : tipo === T + 1 ? h * 0.34 + 0.3 : tipo === 3 ? h * 0.10 : tipo === 5 ? h * 0.06 : Math.min(3.2, h * 0.225 * (1 - su) + 0.2), d = Math.hypot(dx, dz); if (d > R || (d > 0.5 && y + 1.6 - b[o + 13] < nudo(b[o + 22]) * 0.75)) continue // sotto le chiome alte si passa e basta
       const k = this.chiave(b[o + 17], b[o + 18]), da = this.dentro.get(k); ora.set(k, (da ?? 0) + dt); if (v < 0.8) continue
       if (tipo === T + 1) { if (da === undefined) { vivo.manda('frasca', { x: b[o + 17], z: b[o + 18], forza: 0.3 }); U.uScosse.value[this.n++ % 8].set(b[o + 17], b[o + 18], t, 0.4) } continue }
       const s = this.scheda(o); if (s.rotto) continue; const f = 1 - d / R; this.sfiora(s, x, y, z, v, 0.25 + 0.75 * f, Math.min(1.2, passo))

@@ -190,6 +190,7 @@ In ogni riga i due file contengono la stessa registrazione. Montaggio per Spigol
 | uscite.ogg, uscite.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Ritorno in pista, fughe e record |
 | oggetti.ogg, oggetti.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Primo utilizzo degli oggetti |
 | premi.ogg, premi.m4a | Supertone, Supertonic 3 F3 | Open RAIL-M | Speaker a fine missione, lavoretti e quattro finali |
+| storia26-premi.ogg, storia26-premi.m4a | Supertone, Supertonic 3 F3 | Open RAIL-M | Speaker a fine missione, storie e Valquieta |
 | incarichi-luca-0.ogg, incarichi-luca-0.m4a | Supertone, Supertonic 3, miscela M0-45 | Open RAIL-M | Luca, consegne e assistenza |
 | incarichi-luca-1.ogg, incarichi-luca-1.m4a | Supertone, Supertonic 3, miscela M0-45 | Open RAIL-M | Luca, slalom, fiaccolata e foto |
 | incarichi-luca-2.ogg, incarichi-luca-2.m4a | Supertone, Supertonic 3, miscela M0-45 | Open RAIL-M | Luca, sfida, furto e salti |
@@ -435,3 +436,96 @@ Fondi e segni dei luoghi: cresta, bosco, conca, paese, interno del rifugio, staz
 
 - **Musica e sigle** (`radio26-valle-*`, `radio26-notte-*`, `radio26-garage-*`, `radio26-sigla-*`): nove brani e quattro sigle originali, composti e suonati da `strumenti/incidi-radio.py` con soli calcoli. Nessun campione, nessun brano esistente. Stessa licenza del gioco.
 - **Voci** (`radio26-voci-*`): 99 battute scritte per il gioco (`strumenti/testi-radio.py`), incise con Supertonic 3 (Supertone Inc., pesi con licenza OpenRAIL-M, codice MIT) usando quattro timbri già del gioco, ottenuti mescolando le voci di serie: nessuna voce clonata da una persona reale. Radio Valle, Quota Notte, Garage Giovo, l'azienda Valquieta e chi parla sono inventati.
+
+## Voci della storia
+
+Battute della storia incise su macchine di GitHub con [Supertonic 3](https://huggingface.co/Supertone/supertonic-3) di Supertone, versione `3cadd1ee`, licenza Open RAIL-M. I timbri sono miscele originali dei dieci di serie (`strumenti/cast-timbri.json`): nessuna registrazione e nessuna clonazione di persone reali.
+
+- `public/voci/storia26-chiamata-0.ogg` e `public/voci/storia26-chiamata-0.m4a`
+- `public/voci/storia26-timbro-0.ogg` e `public/voci/storia26-timbro-0.m4a`
+- `public/voci/storia26-timbro-1.ogg` e `public/voci/storia26-timbro-1.m4a`
+- `public/voci/storia26-ronzio-0.ogg` e `public/voci/storia26-ronzio-0.m4a`
+- `public/voci/storia26-ronzio-1.ogg` e `public/voci/storia26-ronzio-1.m4a`
+- `public/voci/storia26-ronzio-2.ogg` e `public/voci/storia26-ronzio-2.m4a`
+- `public/voci/storia26-fianco-0.ogg` e `public/voci/storia26-fianco-0.m4a`
+- `public/voci/storia26-fianco-1.ogg` e `public/voci/storia26-fianco-1.m4a`
+- `public/voci/storia26-nastro-0.ogg` e `public/voci/storia26-nastro-0.m4a`
+- `public/voci/storia26-nastro-1.ogg` e `public/voci/storia26-nastro-1.m4a`
+- `public/voci/storia26-nastro-2.ogg` e `public/voci/storia26-nastro-2.m4a`
+- `public/voci/storia26-lama-0.ogg` e `public/voci/storia26-lama-0.m4a`
+- `public/voci/storia26-lama-1.ogg` e `public/voci/storia26-lama-1.m4a`
+- `public/voci/storia26-brodo-0.ogg` e `public/voci/storia26-brodo-0.m4a`
+- `public/voci/storia26-brodo-1.ogg` e `public/voci/storia26-brodo-1.m4a`
+- `public/voci/storia26-smarrito-0.ogg` e `public/voci/storia26-smarrito-0.m4a`
+- `public/voci/storia26-smarrito-1.ogg` e `public/voci/storia26-smarrito-1.m4a`
+- `public/voci/storia26-gatta-0.ogg` e `public/voci/storia26-gatta-0.m4a`
+- `public/voci/storia26-gatta-1.ogg` e `public/voci/storia26-gatta-1.m4a`
+- `public/voci/storia26-festa-0.ogg` e `public/voci/storia26-festa-0.m4a`
+- `public/voci/storia26-ombra-0.ogg` e `public/voci/storia26-ombra-0.m4a`
+- `public/voci/storia26-ombra-1.ogg` e `public/voci/storia26-ombra-1.m4a`
+- `public/voci/storia26-camoscio-0.ogg` e `public/voci/storia26-camoscio-0.m4a`
+- `public/voci/storia26-camoscio-1.ogg` e `public/voci/storia26-camoscio-1.m4a`
+- `public/voci/storia26-soccorso-0.ogg` e `public/voci/storia26-soccorso-0.m4a`
+- `public/voci/storia26-soccorso-1.ogg` e `public/voci/storia26-soccorso-1.m4a`
+- `public/voci/storia26-sciolina-0.ogg` e `public/voci/storia26-sciolina-0.m4a`
+- `public/voci/storia26-trucchi-0.ogg` e `public/voci/storia26-trucchi-0.m4a`
+- `public/voci/storia26-ladro-0.ogg` e `public/voci/storia26-ladro-0.m4a`
+- `public/voci/storia26-ladro-1.ogg` e `public/voci/storia26-ladro-1.m4a`
+- `public/voci/storia26-finale-0.ogg` e `public/voci/storia26-finale-0.m4a`
+- `public/voci/storia26-finale-1.ogg` e `public/voci/storia26-finale-1.m4a`
+- `public/voci/storia26-giacca-0.ogg` e `public/voci/storia26-giacca-0.m4a`
+- `public/voci/storia26-giacca-1.ogg` e `public/voci/storia26-giacca-1.m4a`
+- `public/voci/storia26-giacca-2.ogg` e `public/voci/storia26-giacca-2.m4a`
+- `public/voci/storia26-ufficio-0.ogg` e `public/voci/storia26-ufficio-0.m4a`
+- `public/voci/storia26-ufficio-1.ogg` e `public/voci/storia26-ufficio-1.m4a`
+- `public/voci/storia26-versante-0.ogg` e `public/voci/storia26-versante-0.m4a`
+- `public/voci/storia26-versante-1.ogg` e `public/voci/storia26-versante-1.m4a`
+- `public/voci/storia26-squadra-0.ogg` e `public/voci/storia26-squadra-0.m4a`
+- `public/voci/storia26-squadra-1.ogg` e `public/voci/storia26-squadra-1.m4a`
+- `public/voci/storia26-firma-0.ogg` e `public/voci/storia26-firma-0.m4a`
+- `public/voci/storia26-finaleoro-0.ogg` e `public/voci/storia26-finaleoro-0.m4a`
+- `public/voci/storia26-finalecorda-0.ogg` e `public/voci/storia26-finalecorda-0.m4a`
+- `public/voci/storia26-finalecorda-1.ogg` e `public/voci/storia26-finalecorda-1.m4a`
+- `public/voci/storia26-finaleconto-0.ogg` e `public/voci/storia26-finaleconto-0.m4a`
+- `public/voci/storia26-finalevenduto-0.ogg` e `public/voci/storia26-finalevenduto-0.m4a`
+- `public/voci/storia26-finalezero-0.ogg` e `public/voci/storia26-finalezero-0.m4a`
+- `public/voci/storia26-finalesette-0.ogg` e `public/voci/storia26-finalesette-0.m4a`
+- `public/voci/storia26-finaletutti-0.ogg` e `public/voci/storia26-finaletutti-0.m4a`
+- `public/voci/storia26-dopolastoria-0.ogg` e `public/voci/storia26-dopolastoria-0.m4a`
+- `public/voci/storia26-dopolastoria-1.ogg` e `public/voci/storia26-dopolastoria-1.m4a`
+- `public/voci/storia26-dopolastoria-2.ogg` e `public/voci/storia26-dopolastoria-2.m4a`
+- `public/voci/storia26-dopolastoria-3.ogg` e `public/voci/storia26-dopolastoria-3.m4a`
+- `public/voci/storia26-dopolastoria-4.ogg` e `public/voci/storia26-dopolastoria-4.m4a`
+- `public/voci/storia26-dopolastoria-5.ogg` e `public/voci/storia26-dopolastoria-5.m4a`
+- `public/voci/storia26-macchia-0.ogg` e `public/voci/storia26-macchia-0.m4a`
+- `public/voci/storia26-macchia-1.ogg` e `public/voci/storia26-macchia-1.m4a`
+- `public/voci/storia26-bianco-0.ogg` e `public/voci/storia26-bianco-0.m4a`
+- `public/voci/storia26-bianco-1.ogg` e `public/voci/storia26-bianco-1.m4a`
+- `public/voci/storia26-lezione-0.ogg` e `public/voci/storia26-lezione-0.m4a`
+- `public/voci/storia26-lezione-1.ogg` e `public/voci/storia26-lezione-1.m4a`
+- `public/voci/storia26-perdere-0.ogg` e `public/voci/storia26-perdere-0.m4a`
+- `public/voci/storia26-perdere-1.ogg` e `public/voci/storia26-perdere-1.m4a`
+- `public/voci/storia26-colletta-0.ogg` e `public/voci/storia26-colletta-0.m4a`
+- `public/voci/storia26-colletta-1.ogg` e `public/voci/storia26-colletta-1.m4a`
+- `public/voci/storia26-domenica-0.ogg` e `public/voci/storia26-domenica-0.m4a`
+- `public/voci/storia26-domenica-1.ogg` e `public/voci/storia26-domenica-1.m4a`
+- `public/voci/storia26-domenica-2.ogg` e `public/voci/storia26-domenica-2.m4a`
+- `public/voci/storia26-notte-0.ogg` e `public/voci/storia26-notte-0.m4a`
+- `public/voci/storia26-notte-1.ogg` e `public/voci/storia26-notte-1.m4a`
+- `public/voci/storia26-palonove-0.ogg` e `public/voci/storia26-palonove-0.m4a`
+- `public/voci/storia26-palonove-1.ogg` e `public/voci/storia26-palonove-1.m4a`
+- `public/voci/storia26-sbarra-0.ogg` e `public/voci/storia26-sbarra-0.m4a`
+- `public/voci/storia26-sbarra-1.ogg` e `public/voci/storia26-sbarra-1.m4a`
+- `public/voci/storia26-sbarra-2.ogg` e `public/voci/storia26-sbarra-2.m4a`
+- `public/voci/storia26-riprese-0.ogg` e `public/voci/storia26-riprese-0.m4a`
+- `public/voci/storia26-riprese-1.ogg` e `public/voci/storia26-riprese-1.m4a`
+- `public/voci/storia26-sotto-0.ogg` e `public/voci/storia26-sotto-0.m4a`
+- `public/voci/storia26-sotto-1.ogg` e `public/voci/storia26-sotto-1.m4a`
+- `public/voci/storia26-scheda-0.ogg` e `public/voci/storia26-scheda-0.m4a`
+- `public/voci/storia26-scheda-1.ogg` e `public/voci/storia26-scheda-1.m4a`
+- `public/voci/storia26-vocidipaese-0.ogg` e `public/voci/storia26-vocidipaese-0.m4a`
+- `public/voci/storia26-vocidipaese-1.ogg` e `public/voci/storia26-vocidipaese-1.m4a`
+- `public/voci/storia26-vocidipaese-2.ogg` e `public/voci/storia26-vocidipaese-2.m4a`
+- `public/voci/storia26-vocidipaese-3.ogg` e `public/voci/storia26-vocidipaese-3.m4a`
+- `public/voci/storia26-vocidipaese-4.ogg` e `public/voci/storia26-vocidipaese-4.m4a`
+- `public/voci/storia26-ripresa-0.ogg` e `public/voci/storia26-ripresa-0.m4a`
