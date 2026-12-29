@@ -160,8 +160,7 @@ const LUCE = /* glsl */`
   { vec3 su = normalize((viewMatrix * vec4(0., 1., 0., 0.)).xyz); float alto = max(0., dot(directionalLights[0].direction, su)), giu = .5 - .5 * dot(normal, su); reflectedLight.indirectDiffuse += diffuseColor.rgb * RECIPROCAL_PI * directionalLights[0].color * vec3(.86, .85, .84) * alto * giu * (tipo == 3 ? .95 : .26) * mix(1., gOcc, .6); }
   #endif
 `
-const uniformi = { mediaT: { value: null }, uPunto: { value: .0008 } }
-function materiali() {
+function materiali(uniformi) {
   const m = new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 1, metalness: 0 }), d = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide })
   const testa = (s) => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + VERT).replace('#include <batching_pars_vertex>', '').replace('#include <batching_vertex>', '') }
   m.onBeforeCompile = (s) => {
@@ -198,8 +197,8 @@ export class GenteMedia {
     Object.assign(this, { corpi, pezzi, scena }); const { posti, vertici, indici } = MEDIA, v = posti * vertici, g = new THREE.BufferGeometry(), a = (n, A, q, norma) => { const b = new THREE.BufferAttribute(new A(v * q), q, norma); b.setUsage(THREE.DynamicDrawUsage); g.setAttribute(n, b); return b }
     this.A = { position: a('position', Int16Array, 4, false), normal: a('normal', Int8Array, 4, true), uvp: a('uvp', Uint16Array, 2, true), tinta: a('tinta', Uint8Array, 4, true), ossa4: a('ossa4', Uint8Array, 4, false), pesi4: a('pesi4', Uint8Array, 4, false) }
     this.I = new THREE.BufferAttribute(new Uint32Array(posti * indici), 1); this.I.setUsage(THREE.DynamicDrawUsage); g.setIndex(this.I); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e6)
-    this.D = new Float32Array(LARGA * posti * 4); this.T = new THREE.DataTexture(this.D, LARGA, posti, THREE.RGBAFormat, THREE.FloatType); this.T.needsUpdate = true; uniformi.mediaT.value = this.T
-    const { m, d } = materiali(); this.maglia = new Tutti(g, m, d, this, posti); scena.add(this.maglia)
+    this.D = new Float32Array(LARGA * posti * 4); this.T = new THREE.DataTexture(this.D, LARGA, posti, THREE.RGBAFormat, THREE.FloatType); this.T.needsUpdate = true; this.U = { mediaT: { value: this.T }, uPunto: { value: .0008 } }
+    const { m, d } = materiali(this.U); this.maglia = new Tutti(g, m, d, this, posti); scena.add(this.maglia)
     this.libere = [...Array(posti).keys()].reverse(); this.di = new Map(); this.inCorso = new Map(); this.lavoro = null; this.guasti = 0; this.conto = { pose: 0, disegnate: 0, triangoli: 0, livelli: [0, 0, 0] }; this.occhio = { c: null, x: 0, y: 0, z: 0, ppm: 1272, pv: new THREE.Matrix4() }; this.ora = 0
   }
   get mb() { let b = this.D.byteLength + this.I.array.byteLength; for (const q of Object.values(this.A)) b += q.array.byteLength; return b / 1048576 }
@@ -237,7 +236,7 @@ export class GenteMedia {
   passo(lista, dt) {
     this.ora += dt; this.sporca = true; const O = this.occhio, fila = []; let attesa = null, vicino = 1e9; if (O.c) TRONCO.setFromProjectionMatrix(O.pv)
     for (const n of lista) {
-      const o = n.media, lod = n.maglie[0].parent, vero = n.corpoVero; if (!n.vivo || !n.g.visible) { if (o) { o.cop = 0; o.quando = -1; o.nasce = 0 } continue }
+      const o = n.media, lod = n.maglie[0].parent, vero = n.corpoVero; if (!n.vivo || !n.g.visible) { if (o) { o.cop = 0; o.quando = -1; o.nasce = 1 } continue }
       const l = O.c ? Math.hypot(n.g.position.x - O.x, n.g.position.y + 1 - O.y, n.g.position.z - O.z) : 50
       if (!o) { if (n.stoffa && l < vicino && !n.ossuto) { vicino = l; attesa = n } continue }
       const strano = n.ossuto || n.azione && (n.azione.monco || n.azione.aperto || n.azione.perso), c = vero ? vero.copre ?? 1 : 0 // ferite e pezzi persi li sa mostrare solo il corpo vero, o la figura leggera
@@ -267,7 +266,7 @@ export class GenteMedia {
   }
   elenca(maglia, camera, ombra, r) {
     if (this.sporca) this.scrivi(); const O = this.occhio, S = maglia._multiDrawStarts, N = maglia._multiDrawCounts, L = this.conto; let q = 0; PV.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); TRONCO.setFromProjectionMatrix(PV); let ppm = O.ppm
-    if (!ombra) { DOVE_C.setFromMatrixPosition(camera.matrixWorld); const H = r.getRenderTarget()?.height ?? r.domElement.height; ppm = H * .5 * camera.projectionMatrix.elements[5]; uniformi.uPunto.value = 1 / ppm; if (camera.isPerspectiveCamera && !camera.userData.occhio && H > 300) { O.c = camera; O.x = DOVE_C.x; O.y = DOVE_C.y; O.z = DOVE_C.z; O.ppm = ppm * 1080 / H; O.pv.copy(PV) } L.triangoli = 0; L.livelli = [0, 0, 0] } else DOVE_C.set(O.x, O.y, O.z)
+    if (!ombra) { DOVE_C.setFromMatrixPosition(camera.matrixWorld); const H = r.getRenderTarget()?.height ?? r.domElement.height; ppm = H * .5 * camera.projectionMatrix.elements[5]; this.U.uPunto.value = 1 / ppm; if (camera.isPerspectiveCamera && !camera.userData.occhio && H > 300) { O.c = camera; O.x = DOVE_C.x; O.y = DOVE_C.y; O.z = DOVE_C.z; O.ppm = ppm * 1080 / H; O.pv.copy(PV) } L.triangoli = 0; L.livelli = [0, 0, 0] } else DOVE_C.set(O.x, O.y, O.z)
     for (const o of this.di.values()) {
       const n = o.n; if (!o.cop || !n.vivo || !n.g.visible) continue; const e = n.corpo.matrixWorld.elements, l = Math.hypot(e[12] - DOVE_C.x, e[13] - DOVE_C.y, e[14] - DOVE_C.z); if (ombra && l > MEDIA.ombra * Math.max(1, ppm / 1272)) continue
       PALLA.center.set(e[12], e[13] + .9, e[14]); if (!TRONCO.intersectsSphere(PALLA)) continue; let k; const u = ppm / Math.max(.5, l)

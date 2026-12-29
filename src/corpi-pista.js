@@ -55,7 +55,7 @@ export const QUALITA_PISTA = {
   leggera: { quanti: 2, tieni: 3, entra: 9, oltre: 26, inPiu: 1, fine: 0, caschi: [2, 2], ms: 1.5 },
   media: { quanti: 3, tieni: 4, entra: 14, oltre: 38, inPiu: 2, fine: 3.5, caschi: [1, 2], ms: 2 },
   alta: { quanti: 4, tieni: 6, entra: 18, oltre: 55, inPiu: 3, fine: 5, caschi: [1, 2], ms: 2 },
-  ultra: { quanti: 9, tieni: 14, entra: 40, oltre: 85, inPiu: 4, fine: 14, caschi: [0, 1], ms: 4, medie: true },
+  ultra: { quanti: 9, tieni: 14, entra: 26, oltre: 85, inPiu: 4, fine: 14, caschi: [0, 1], ms: 4, medie: true },
 }
 const N = 83, LIV = 215 * 4, AVANTI = 0.03, CARNAGIONE = [0xc9a08c, 0xc9a08c, 0xb98a72, 0xc7a797, 0xa9775a, 0x8a5d42, 0xbf9079, 0x6b4531]
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), Q_ = () => new THREE.Quaternion(), Y = V(0, 1, 0), MEZZO = Q_().setFromAxisAngle(Y, Math.PI), M4 = new THREE.Matrix4(), UNO = V(1, 1, 1), respiro = () => new Promise((r) => setTimeout(r, 0))
