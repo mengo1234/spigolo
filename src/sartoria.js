@@ -361,7 +361,7 @@ export function* cuciCapo(B, z, nome, scala, aggiunte) {
       const r = [q, ...P.map(([x, y, a, b], i) => {
         if (guscio && A.p[1] > 1.48) {
           const interno = risvoltoCollo(A.p, i)
-          return agg(A, interno.p, interno.n, { fod: i === 3 })
+          return agg(A, interno.p, interno.n, { fod: i > 1 })
         }
         if (guscio && A.p[1] < .90) {
           const interno = foderaGiacca(A.p, i)

@@ -191,7 +191,7 @@ function berretto(G, T, C, d, seme) {
     }
     P.stendi(giri, nv, (u, v) => costa(dove(u), ...pr(v)),
       (u, v) => { const [h] = pr(v); return uv(u, FASCIA + 1 + (1 - h) * 13) }, (u, v) => { const c = Math.abs(((u * coste) % 1) * 2 - 1), o = 1 - 0.5 * c ** 5; return [o, o, o] }, { giro: true })
-  } else { const o = 0.0032; P.stendi(giri, [10, 6, 3][d], (u, v) => { const a = dove(u), g = v * PI2, s = lungo(angoli, a) - 0.012; return suTesta(a, s + Math.sin(g) * o * 5.2 + 0.014, 0.0038 + 0.003 * Math.max(0, Math.cos(a)) ** 0.6 + Math.cos(g) * o) }, (u, v) => uv(u, FASCIA + 2 + v * 6), null, { giro: true }) } // l'orlo a tubolare
+  } else { const o = 0.0032; P.stendi(giri, [10, 6, 3][d], (u, v) => { const a = dove(u), g = v * PI2, s = lungo(angoli, a) - 0.012; return suTesta(a, s + Math.sin(g) * o * 5.2 + 0.014, 0.0030 + 0.0012 * Math.max(0, Math.cos(a)) ** 0.6 + Math.cos(g) * o) }, (u, v) => uv(u, FASCIA + 2 + v * 6), null, { giro: true }) } // l'orlo a tubolare
   const peli = [], nappe = [], tinte = [C.base, C.secondo, C.terzo].map(lin)
   if (T.orecchie) for (const l of [1, -1]) { // i paraorecchi con la treccia
     const a0 = l * 1.62, y0 = orlo(a0, corto) + 0.012, alto = 0.082, largo = (v) => 0.047 * Math.sqrt(Math.max(0, 1 - Math.max(0, (v - 0.25) / 0.75) ** 2.6)) + 0.002, p = (u, v, e) => { const y = y0 - v * alto, az = a0 + (u - 0.5) * 2 * largo(v) / 0.1; const q = versoY(az, Math.max(-0.075, y)), r = Math.sin(q) * raggio(az, q) + e + .0022; return [Math.sin(az) * r, y, -Math.cos(az) * r] }
