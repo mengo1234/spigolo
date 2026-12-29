@@ -234,7 +234,7 @@ function muso(P, p, S, T, dt, a) {
 /** Le occhiate di chi non è disturbata: una quando arrivi, un cenno se è socievole, poi ogni tanto. Chi è assorto può non farci caso. */
 function sguardi(P, p, S, t, noto, comodo) {
   const q = S.P; if (S.modo !== 'vita' && S.modo !== 'discosta' || S.occhiata > 0 || (S.pausa.occhiata ?? 0) > 0) return
-  const arriva = !S.incontro && q.dist < (noto > 0.3 ? 5.2 : 3.4), passa = q.dist < 2.2 && q.stringe > 0.5; if (!arriva && !passa && !(q.dist < 2.6)) return
+  const arriva = !S.incontro && q.dist < (noto > 0.3 ? 5.4 : 3.8 + 1.2 * caso(p.seme * 2.3)), passa = q.dist < 2.2 && q.stringe > 0.5; if (!arriva && !passa && !(q.dist < 2.6)) return
   if (t.assorto > 0.4 && q.dist > comodo * 1.25) { S.pausa.occhiata = 2.5; return } // parla, o ha la testa altrove
   S.incontro = true; S.occhiata = 0.55 + 0.9 * t.socievole + (noto > 0.3 ? 1 : 0) + (q.dist < comodo * 1.15 ? 1.7 : q.dist < Math.max(1.5, comodo * 1.4) ? 0.8 : 0); S.pausa.occhiata = S.occhiata + (q.dist < Math.max(1.5, comodo * 1.4) ? 0.5 + 1.1 * caso(p.seme + Math.floor(P.t)) : 3 + 5 * caso(p.seme + Math.floor(P.t))); cambia(P, p, S, 'guarda', noto > 0.3 ? 'ti riconosce: prima l’hai infastidita' : arriva ? 'ti ha visto arrivare' : 'le passi accanto')
   if (S.reagisce === 'saluta') { gesto(S, 'cenno', 1, 40); return }
@@ -338,10 +338,10 @@ function mostra(P, p, S, dt) {
   const passata = !K && S.va && Math.abs(a) > 1.75 && S.tensione < 0.4 // chi cammina non si volta indietro per niente
   let v = K ? am : a; if (Math.abs(v) > 2.75 && S.occhi && Math.sign(v) !== Math.sign(S.occhi)) v += 2 * Math.PI * Math.sign(S.occhi) // proprio dietro: non cambia spalla per un centimetro
   v = !K && q.dist < 0.12 ? 0 : v; const vede = K || guarda && !passata, meta = vede ? v : 0
-  S.occhi += lim((lim(meta, -1.75, 1.75) - S.occhi) * verso(dt, 14), -9 * dt, 9 * dt); { const d = lim(S.occhi, -1.2, 1.2) - S.testa, w = c.wGiro || 0, m = (3.6 - (w * d > 0 ? Math.min(2, Math.abs(w)) : 0)) * dt; S.testa += lim(d * verso(dt, 6.5), -m, m) } /* se il corpo gira già da quella parte il collo fa meno strada */; S.busto += lim((lim(S.occhi, -1.5, 1.5) * (S.va ? 0.12 : 0.3) - S.busto) * verso(dt, 3.6), -1.5 * dt, 1.5 * dt)
+  S.occhi += lim((lim(meta, -1.75, 1.75) - S.occhi) * verso(dt, 14), -9 * dt, 9 * dt); { const d = lim(S.occhi, -1.2, 1.2) - S.testa, w = c.wGiro || 0, m = (3.6 - (w * d > 0 ? Math.min(2, Math.abs(w)) : 0)) * dt; S.testa += lim(d * verso(dt, 6.5), -m, m) } /* se il corpo gira già da quella parte il collo fa meno strada */; S.busto += lim((lim(S.occhi, -1.5, 1.5) * (S.va ? 0.26 : 0.42) - S.busto) * verso(dt, 3.6), -1.5 * dt, 1.5 * dt)
   S.peso += ((vede ? 1 : 0) - S.peso) * verso(dt, vede ? 9 : 2.6); const w = S.peso
   if (w > 0.002) {
-    T[B.sy] = lerp(T[B.sy], S.busto * G, w); const collo = lim(S.testa * G - T[B.sy] * 0.8, -62, 62); T[B.ty] = lerp(T[B.ty], collo, w); T[B.tx] = lerp(T[B.tx], 1 - T[B.sx] * 0.4 + (q.dist < 0.8 ? -3 : 0), w); T[B.gx] = lerp(T[B.gx], lim(S.occhi * G - T[B.ty] - T[B.sy], -24, 24), w); T[B.gy] = lerp(T[B.gy], 0, w)
+    T[B.sy] = lerp(T[B.sy], S.busto * G + (S.va ? 40 * (p.m.taglio_ ?? 0) : 0), w); /* chi ti passa stretto tiene la spalla indietro anche mentre ti guarda */ const collo = lim(S.testa * G - T[B.sy] * 0.8, -62, 62); T[B.ty] = lerp(T[B.ty], collo, w); T[B.tx] = lerp(T[B.tx], 1 - T[B.sx] * 0.4 + (q.dist < 0.8 ? -3 : 0), w); T[B.gx] = lerp(T[B.gx], lim(S.occhi * G - T[B.ty] - T[B.sy], -24, 24), w); T[B.gy] = lerp(T[B.gy], 0, w)
   }
   const piccolo = t.eta === 'bambino', male = sa ? sale(0.18, 0.7, S.tensione) : 0; S.faccia += (male - S.faccia) * verso(dt, 3); S.chiude += ((M === 'chiusa' || M === 'chiede' && S.chiuso ? 1 : 0) - S.chiude) * verso(dt, 4)
   if (S.faccia > 0.01) { faccia(T, 'diffida', 0.75 * S.faccia); T[B.sx] -= 3.5 * S.faccia } // si tira un po' indietro
