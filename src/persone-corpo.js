@@ -351,7 +351,7 @@ ${MIMICA}${GONNA}${ORLI}${ACCOSCIATO}void posa(out vec4 a, out vec4 b, out vec4 
   vec4 li = texelFetch(ossaT, ivec2(215, y), 0); float L = floor(chi.w / 32. + .01); vDis = 2.; if (li.w > .5) { if (abs(L - li.x) < .5) vDis = li.z >= .99 ? 2. : li.z; else if (abs(L - li.y) < .5 && li.z < .99) vDis = -max(li.z, .02); else a = b = c = vec4(0.); }
   ${NASCOSTO}
   // chi finisce addosso alla camera svanisce tutto insieme (distanza dall'asse bacino-testa): a pezzi si vedrebbe dentro la testa. La camera si porta nello spazio della persona.
-  vec3 pa = osso(0, y, vec3(0., .95, 0.)), pb = osso(13, y, vec3(0., 1.70, .02)), u = pb - pa, q = nostro(cameraPosition - modelMatrix[3].xyz) - pa; vVia = distance(q, u * clamp(dot(q, u) / dot(u, u), 0., 1.)); }
+  vec3 pa = osso(0, y, vec3(0., .95, 0.)), pb = osso(13, y, vec3(0., 1.70, .02)), u = pb - pa, q = nostro(cameraPosition - modelMatrix[3].xyz) - pa; vVia = distance(q, u * clamp(dot(q, u) / dot(u, u), 0., 1.)) + (li.w > 1.5 ? .34 : 0.) /* chi recita (src/corpo-attore.js) resta intero fino a 40 cm: nei primi piani la giacca si bucava di puntini, bianchi dove dietro c'è la neve */; }
 ${COPRE}
 ${SPESSORE}
 `
@@ -566,7 +566,7 @@ const COLORE = /* glsl */`
     if (sarto) { // nelle valli delle pieghe è più scuro e più pieno, sui dossi la stoffa è consumata; gli orli hanno due cuciture; dentro c'è la fodera
       float va = clamp(vCav, 0., 1.), ds = clamp(-vCav, 0., 1.), lu = dot(col, vec3(.3, .55, .15)); col = mix(col, max(vec3(0.), mix(vec3(lu), col, 1.04)) * .70, va * .75); col = mix(col, mix(vec3(lu), col, .86) * 1.13 + .006, ds * .7); gOcc *= 1. - .45 * va;
       if (strato == 0 || strato == 3) { vec2 w = strato == 0 ? vec2(57., 1222.) : vec2(52., -99.); float q = min(min(abs(mm.y - w.x), abs(mm.y - w.x - 5.)), min(abs(mm.y - w.y), abs(mm.y - w.y + 5.))), pw = max(fwidth(mm.y), .001), c1 = smoothstep(.75 + pw * .5, .35, q) * step(.36, fract(mm.x / 3.6)) * (1. - smoothstep(.9, 2.2, max(pw, fwidth(mm.x)))); col = mix(col, col * 1.5 + .02, c1 * .8); gAlt -= smoothstep(2.4, .4, q) * .00035 * vic; }
-      if (vCav > 1.05) { col = mix(col, mix(vec3(lu), col, .5) * .5 + .012, smoothstep(1.05, 1.12, vCav)); gRuvido = .7; } }
+      bool rove = !gl_FrontFacing && strato < 3 && vRest.y > 1.40; if (vCav > 1.05 || rove) { vec3 fo = tinta(0.).rgb; float lf = dot(fo, vec3(.3, .55, .15)); col = mix(col, mix(vec3(lf), fo, .45) * .30 + .010 /* la fodera è di un colore solo: col disegno di fuori, dentro il colletto uscivano toppe */, rove ? 1. : smoothstep(1.05, 1.12, vCav)); gRuvido = .7; } }
     float vip = 1. - smoothstep(20., 38., lont); if (vip > .01 && strato < 6 && tipo != 5) { float h = viva(strato, tipo == 15 ? 1.8 : strato == 2 ? 1.4 : 1.); gAlt += h * vip; float va = clamp(-h * 170., 0., 1.) * vip; col *= 1. - .30 * va; gOcc *= 1. - .40 * va; }
     if (strato < 6 && strato != 2) { float bag = smoothstep(.34, .10, vRest.y); col = mix(col, col * .62 + vec3(.05), bag * (.35 + .4 * onde(mm * .03))); }   // l'orlo dei calzoni bagnato di neve sporca
   }
