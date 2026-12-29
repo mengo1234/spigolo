@@ -210,7 +210,7 @@ export class GentePaese {
   coda(k) { const l = this.file.get(k) ?? []; this.file.set(k, l.filter((q) => q.gruppo === this.gruppo && q.rif.stato === 'festa' && q.m.sp === k)); return this.file.get(k) }
   fila(p, s, dt) {
     const c = p.corpo, m = p.m; if (m.sp === undefined) { let k = 0, n = 99; for (let i = 0; i < 6; i++) { const q = this.coda(i).length + 0.1 * Math.abs(i - 2); if (q < n) { n = q; k = i } } m.sp = k; this.file.get(k).push(p); m.via = [this.sportello(k, 2.6), this.sportello(k, 2.6)]; m.k = 0; m.servito = 0 }
-    const i = Math.max(0, this.coda(m.sp).indexOf(p)), q = this.sportello(m.sp, 0.62 + i * 1.0); m.via[1] = q; const x = c.x + this.ox, z = c.z + this.oz, d = Math.hypot(q[0] - x, q[1] - z)
+    const i = Math.max(0, this.coda(m.sp).indexOf(p)), q = this.sportello(m.sp, 0.62 + i * 1.0); m.via ??= [this.sportello(m.sp, 2.6), q]; m.via[1] = q; const x = c.x + this.ox, z = c.z + this.oz, d = Math.hypot(q[0] - x, q[1] - z)
     if (d > 0.3 || m.v > 0.15) { this.passo(p, m.via, dt, 0.8); return } c.vx = c.vz = 0; m.v = 0; c.giro += gira(this.S.giro + Math.PI - c.giro) * Math.min(1, dt * 4)
     if (i) return AZIONI.sta(c, p.t, VUOTO); m.servito += dt; AZIONI.parla(c, p.t, VUOTO); if (m.servito > 6 + p.seme % 8) { m.uscita = this.sportello(m.sp, 2.7); m.sp = undefined; this.avanti(p) }
   }

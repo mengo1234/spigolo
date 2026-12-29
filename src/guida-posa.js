@@ -4,19 +4,15 @@ import * as THREE from 'three'
 import { limita } from './corpo.js'
 import { SEDILE } from './gatti.js'
 import { REGOLE_GUIDA } from './guidare.js'
+import { Guida, sulManubrio } from './presa-volante.js'
+import { VOLANTE } from './cabina-gatto.js'
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), sfuma = (a, b, x) => { const t = limita((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) }
-const GIRA = new THREE.Quaternion().setFromAxisAngle(V(0, 1, 0), Math.PI), Q = new THREE.Quaternion(), Q1 = new THREE.Quaternion(), SU = V(0, 1, 0), A = V(), B = V(), C = V(), I = new THREE.Quaternion(), DOVE = V(), GIRO = new THREE.Quaternion(), E = new THREE.Euler(), TB = new THREE.Matrix4(), BX = V(), BY = V(), BZ = V()
-/** Dove stanno le cose su ogni mezzo, in metri. y: dove poggiano i piedi; mani: [di lato, sopra il perno, indietro]; perno del manubrio. */
+const GIRA = new THREE.Quaternion().setFromAxisAngle(V(0, 1, 0), Math.PI), Q = new THREE.Quaternion(), Q1 = new THREE.Quaternion(), SU = V(0, 1, 0), A = V(), B = V(), C = V(), I = new THREE.Quaternion(), DOVE = V(), GIRO = new THREE.Quaternion(), E = new THREE.Euler()
+/** Dove stanno le cose su ogni mezzo, in metri. y: dove poggiano i piedi; dentro e fuori: i capi della manopola sinistra (slitte.js, macchine.js); perno del manubrio. */
 export const POSTI = {
-  slitta: { y: 0.34, z: 0.02, sede: { y: 0.56, z: 0.52 }, perno: [0, 1.0, 0.07], mani: [0.36, 0.1, 0.09], busto: 24, base: 1.45, larghi: 0.12, presa: 'barra' },
-  gatto: { y: SEDILE[1] - 0.46, z: SEDILE[2] + 0.46, sede: { y: 0.5, z: 0.46 }, perno: [0, SEDILE[1] + 0.26, SEDILE[2] + 0.5], mani: [0.19, 0, 0], busto: 4, base: 0.9, larghi: 0, presa: 'barra' },
-}
-const TIENE = [0, 1].map(() => ({ k: 0, p: V(), q: new THREE.Quaternion(), polo: V(), presa: 'barra' }))
-function alManubrio(tu, P, gira, k) {
-  Q1.setFromAxisAngle(SU, gira); for (const i of [0, 1]) {
-    const l = i ? 1 : -1, T = TIENE[i]; A.set(l * P.mani[0], P.mani[1], P.mani[2]).applyQuaternion(Q1); BY.set(-l, 0, 0).applyQuaternion(Q1); BZ.set(0, 0.42, 0.9).normalize().applyQuaternion(Q1); BX.crossVectors(BY, BZ); TB.makeBasis(BX, BY, BZ).setPosition(P.perno[0] + A.x, P.perno[1] - P.y + A.y, -(P.perno[2] - P.z) + A.z)
-    tu.dita.per(i, P.presa, TB, T); T.k = k; T.polo.set(l * 0.9, -0.35, 0.35) } return TIENE
+  slitta: { y: 0.34, z: 0.02, sede: { y: 0.56, z: 0.74 }, perno: [0, 1.0, 0.07], dentro: [0.285, 1.122, -0.04], fuori: [0.41, 1.09, -0.12], busto: 22, base: 1.45, larghi: 0.12 },
+  gatto: { y: SEDILE[1] - 0.46, z: SEDILE[2] + 0.46, sede: { y: 0.5, z: 0.46 }, busto: -5, base: 0.9, larghi: 0 },
 }
 /** Gli sci restano sul mezzo: di fianco alla sella, le punte avanti. Sul gatto stanno nel portasci dietro. */
 function sciLegati(tu, P, gatto, w) {
@@ -33,9 +29,10 @@ export function posaMezzo(G, sc, dt, posaIdeale) {
   if (w < 1) { B.set(lato * (gatto ? 2.75 : 1.05), 0, gatto ? 0.6 : 0.05).applyMatrix4(corpo.matrixWorld); B.y = Math.max(B.y, G.T.h(B.x, B.z)); if (gatto) { C.set(lato * 1.45, 1.12, 0.6).applyMatrix4(corpo.matrixWorld); if (w < 0.5) A.copy(B).lerp(C, w * 2); else A.lerpVectors(C, B.copy(A), w * 2 - 1) } else { A.lerpVectors(B, C.copy(A), w); A.y += 0.22 * Math.sin(Math.PI * w) } }
   corpo.getWorldQuaternion(Q).multiply(GIRA); if (w < 1) { Q1.setFromAxisAngle(SU, -f.rotta - lato * -1.2 * (1 - w)); Q.slerp(Q1, 1 - w) }
   DOVE.copy(A); GIRO.copy(Q) // A e Q servono anche alle mani e agli sci
-  const v = f.v, curva = f.sterzo * limita(Math.abs(v) / 6, 0, 1), gira = gatto ? -f.sterzo * 0.5 : -q.visto.sterzo * 1.15, trema = 0.4 * Math.sin(sc.t * 47) * limita(Math.abs(v) / 14, 0, 1), sforzo = gatto ? 0 : limita((f.pattina ?? 0) * 10 + (f.aria ? 14 : 0), 0, 16)
+  const v = f.v, curva = f.sterzo * limita(Math.abs(v) / 6, 0, 1), gira = gatto ? -f.sterzo * 1.1 : -q.visto.sterzo * 1.15, trema = 0.4 * Math.sin(sc.t * 47) * limita(Math.abs(v) / 14, 0, 1), sforzo = gatto ? 0 : limita((f.pattina ?? 0) * 10 + (f.aria ? 14 : 0), 0, 16)
   const p = { ...posaIdeale(0), rotta: 0, spigolo: 0, angolazione: gatto ? 0 : curva * 17, bustoAvanti: 14 + (P.busto + sforzo - 14) * siede + trema, giroSpalle: gatto ? 0 : curva * 8, base: 1 + (P.base - 1) * siede, larghi: [P.larghi * siede, P.larghi * siede], scalzo: 1, passi: [0, 0], piega: 26 + 72 * siede - (f.aria && !gatto ? 26 : 0) - Math.abs(f.molla) * 60, sede: { w: siede * (f.aria && !gatto ? 0.55 : 1), y: P.sede.y, z: P.sede.z, appesi: false }, sparisce: [1, 1], tempo: sc.t, vento: limita(Math.abs(v) / 18, 0, 1) }
-  if (tu.dita?.pronte && siede > 0.02) p.tiene = (t) => alManubrio(t, P, gira, siede)
+  if (tu.dita?.pronte && siede > 0.02) { const casa = (v) => { v.y -= P.y; v.z += P.z } // il corpo ha l'origine sulla pedana
+    if (gatto) { const g = q.guida ??= new Guida({ o: 0, ...VOLANTE }); g.passo(dt, gira); p.tiene = (t, petto, assS, su) => g.posa(t, petto, assS, su, siede, casa) } else p.tiene = (t, petto, assS, su) => sulManubrio(t, P, gira, petto, assS, su, siede, casa) }
   tu.gruppo.rotation.order = 'XYZ'; tu.applica(p); sciLegati(tu, P, gatto, w); tu.gruppo.position.copy(DOVE); tu.gruppo.quaternion.copy(GIRO); tu.gruppo.updateMatrixWorld(); tu.gruppo.visible = true; sc.posaPrima = tu.posa
 }
 export function inquadraMezzo(G, sc, dt) {
