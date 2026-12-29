@@ -22,7 +22,7 @@ function riposo(O) {
   const P = new Float32Array(N * 3); q.forEach((v, i) => P.set(v, i * 3)); const h = O.anca, D = (a, b) => Math.hypot(P[a * 3] - P[b * 3], P[a * 3 + 1] - P[b * 3 + 1], P[a * 3 + 2] - P[b * 3 + 2]), leg = []
   const lega = (a, b, min, max, forza, muscolo = 0) => leg.push([a, b, D(a, b) * min, D(a, b) * max, forza, muscolo])
   for (let a = 0; a < 7; a++) for (let b = a + 1; b < 7; b++) lega(a, b, 1, 1, 1)
-  for (const a of [0, 1, 4, 5]) lega(a, 7, 0.94, 1.05, 0.7); lega(7, 8, 1, 1, 1); lega(8, 9, 1, 1, 1); lega(4, 8, 0.72, 1.12, 0.6); lega(5, 8, 0.80, 1.12, 0.8); lega(5, 9, 0.85, 1.25, 0.8); lega(6, 8, 1.18, 1.5, 0.45); lega(2, 8, 1.05, 1.45, 0.2); lega(3, 8, 1.05, 1.45, 0.2); lega(7, 9, 0.8, 1.15, 0.8); lega(2, 10, 0.9, 1.1, 0.5); lega(3, 10, 0.9, 1.1, 0.5)
+  for (const a of [0, 1, 4, 5]) lega(a, 7, 0.94, 1.05, 0.7); lega(7, 8, 1, 1, 1); lega(8, 9, 1, 1, 1); lega(4, 8, 0.72, 1.12, 0.6); lega(5, 8, 0.80, 1.12, 0.8); lega(5, 9, 0.85, 1.25, 0.8); lega(6, 8, O.S.colloCorto ?? 1.18, 1.5, 0.45); lega(2, 8, 1.05, 1.45, 0.2); lega(3, 8, 1.05, 1.45, 0.2); lega(7, 9, 0.8, 1.15, 0.8); lega(2, 10, 0.9, 1.1, 0.5); lega(3, 10, 0.9, 1.1, 0.5)
   for (const c of [23, 24]) for (const a of [7, 8, 9]) lega(a, c, 1, 1, O.S.punte ? 1 : 0); lega(23, 24, 1, 1, O.S.punte ? 1 : 0)
   for (let l = 0; l < 4; l++) {
     const p = l, a = L0 + l * 3, altro = l ^ 1, lungo = D(p, a) + D(a, a + 1), lungo2 = D(a, a + 1) + D(a + 1, a + 2)

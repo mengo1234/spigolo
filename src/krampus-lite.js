@@ -19,6 +19,18 @@ export const ARMA = {
   fionda: { raggio: 15, sta: 9.5, carica: 1.1, dopo: 2.6, danno: 8, porta: 'cintura', lontano: true }, // palle di ghiaccio
   fucile: { raggio: 42, sta: 17, carica: 2, dopo: 5.5, danno: 30, porta: 'schiena', lontano: true },
 }
+/** Che cosa fa ogni arma a un corpo, nella stessa misura di PESI in reazione.js: male, quanto sposta, quanto molla i muscoli. dove: i punti che prende, ripetuti se più probabili. basso: di sotto invece che di lato. */
+export const BOTTA = {
+  mani: { male: 0.3, sposta: 1.2, molla: 0.6, dove: ['testa', 'petto', 'pancia'] },
+  verghe: { male: 0.2, sposta: 0.35, molla: 0.3, dove: ['coscia', 'coscia', 'braccio', 'schiena'] }, // brucia, non butta giù
+  forcone: { male: 0.3, sposta: 2.4, molla: 0.55, dove: ['petto', 'petto', 'pancia'] }, // di piatto: spinge via
+  mazza: { male: 0.5, sposta: 1.7, molla: 0.85, dove: ['spalla', 'petto', 'fianco', 'testa'] },
+  catena: { male: 0.35, sposta: 0.9, molla: 0.6, dove: ['gamba', 'gamba', 'braccio', 'fianco'] }, // si avvolge
+  pala: { male: 0.42, sposta: 2, molla: 0.75, dove: ['schiena', 'fianco', 'petto', 'testa'] }, // sempre di piatto
+  slittino: { male: 0.3, sposta: 2.2, molla: 0.6, dove: ['petto', 'gamba'] },
+  fionda: { male: 0.15, sposta: 0.35, molla: 0.35, dove: ['testa', 'petto', 'spalla', 'coscia'] },
+  fucile: { male: 0.7, sposta: 1.6, molla: 0.95, dove: ['spalla', 'braccio', 'gamba'] },
+}
 export const SUA = { murl: 'mazza', vroni: 'verghe', zottel: 'forcone', zack: 'catena', perchta: 'pala', ploff: 'mazza', lumpi: 'fionda', gidi: 'slittino', urschl: 'catena', hias: 'slittino', hois: 'fionda', burga: 'pala', vigil: 'verghe', nandl: 'fionda' }
 /** Il vecchio fucile da caccia lo hanno in due, e lo prendono solo se hai sparato tu per primo. */
 export const FUCILE = new Set(['murl', 'vigil'])
@@ -68,10 +80,10 @@ export class Lite {
 
   // ───────── quello che fai tu
   /** Un tuo colpo è arrivato. danno su 100; `da`: { x, z } da dove arriva, per lo scudo. */
-  colpito(id, danno = 12, { da = this.K.tu, arma = 'mani' } = {}) {
+  colpito(id, danno = 12, { da = this.K.tu, arma = 'mani', botta = null } = {}) {
     const K = this.K, k = this.B.di(id); if (!k || k.stato === 'dorme' && !k.lite || K.M.bimbi(k.x, k.z, LITE.bimbi)) return false; if (!k.lite) { if (k.fase === 'stordito') return false; this.apre(k, 4); K.frase(k, 'avverte') } const q = k.lite, S = this.ora; if (q.giu > 0) return false
     if (q.armata && ARMA[k.arma].scudo && da && Math.abs(gira(atan2(da.x - k.x, -(da.z - k.z)) - k.rotta)) < 0.9 && K.caso() < ARMA[k.arma].scudo) { K.manda('para', k, { arma: k.arma }); return 'para' }
-    S.fermo = 0; q.vita -= danno; if (q.tiene <= 0 && q.prende <= 0) { q.att = null; q.dopo = max(q.dopo, 0.45); q.tiene = 2.4 } /* un colpo lo scompone, quelli subito dopo se li tiene: a raffica non lo si blocca */ this.offende(k, 0.35 + danno * 0.012); K.manda('preso', k, { danno, arma }); if (S.corno?.k === k && danno >= 6) { S.corno = null; S.prove++; S.riprova = S.t + LITE.riprova; K.manda('cornoRotto', k); if (S.prove > 1) { S.suonato = true; S.prossima = S.t + 5; K.manda('sentito', k) } /* due mezzi squilli li ha sentiti tutto il villaggio */ }
+    S.fermo = 0; q.vita -= danno; if (q.tiene <= 0 && q.prende <= 0) { q.att = null; q.dopo = max(q.dopo, 0.45); q.tiene = 2.4 } /* un colpo lo scompone, quelli subito dopo se li tiene: a raffica non lo si blocca */ this.offende(k, 0.35 + danno * 0.012); K.manda('preso', k, { danno, arma, botta }); if (S.corno?.k === k && danno >= 6) { S.corno = null; S.prove++; S.riprova = S.t + LITE.riprova; K.manda('cornoRotto', k); if (S.prove > 1) { S.suonato = true; S.prossima = S.t + 5; K.manda('sentito', k) } /* due mezzi squilli li ha sentiti tutto il villaggio */ }
     if (q.vita <= 0) { q.vita = 0; q.giu = LITE.giu; q.token = 0; k.v = 0; k.campane = false; K.manda('aTerra', k); K.frase(k, 'perde'); this.testimone(k) } return true
   }
   /** Uno è andato giù e nessuno ha ancora chiamato: se un altro ha visto, suona lui. */
@@ -166,11 +178,13 @@ export class Lite {
   pulita(k) {
     const tu = this.K.tu, dx = tu.x - k.x, dz = tu.z - k.z, l = hypot(dx, dz); for (const q of this.K.L) { if (q === k || q.nascosto) continue; const u = ((q.x - k.x) * dx + (q.z - k.z) * dz) / l; if (u > 0.3 && u < l + 1 && Math.abs((q.x - k.x) * dz - (q.z - k.z) * dx) / l < 0.75) { k.lite.angolo = gira(k.lite.angolo + 0.3); return false } } return this.K.M.libera(k.x, k.z, tu.x, tu.z)
   }
+  /** Il colpo come lo vuole prende(e) di reazione.js: che, dove, da che parte arriva (x, z: verso), lato, forza. */
+  botta(k, arma) { const tu = this.K.tu, D = BOTTA[arma].dove, l = dist(k, tu) || 1; return { che: arma, dove: D[Math.floor(this.K.caso() * D.length)], x: (tu.x - k.x) / l, z: (tu.z - k.z) / l, lato: this.K.caso() < 0.5 ? -1 : 1, forza: 1, da: k.id } }
   carica(k, A) { const S = this.ora, arma = k.lite.armata ? k.arma : 'mani'; S.sfiora = 0.5; k.lite.att = { t: A.carica }; this.K.manda('carica', k, { arma, tempo: A.carica }) }
   /** Il colpo parte. Se nel frattempo ti sei spostato va a vuoto, e lui resta scoperto più a lungo. */
   mena(k, A, l) {
     const S = this.ora, K = this.K, tu = K.tu, q = k.lite, arma = q.armata ? k.arma : 'mani'; q.att = null; const preso = A.lontano ? l < A.raggio && this.pulita(k) && K.caso() < lim(0.78 - 0.07 * (tu.v ?? 0), 0.12, 0.78) : l < A.raggio + 0.3 && Math.abs(gira(this.verso(k) - k.rotta)) < 0.6; q.dopo = A.dopo * (preso ? 1 : 1.5) * (0.85 + 0.3 * K.caso())
-    if (preso) { S.fiato -= A.danno; S.presi = (S.presi ?? 0) + 1 } K.manda('colpo', k, { arma, danno: A.danno, preso, tx: tu.x, tz: tu.z }); this.offende(k, preso ? 0.05 : 0.12)
+    if (preso) { S.fiato -= A.danno; S.presi = (S.presi ?? 0) + 1 } K.manda('colpo', k, { arma, danno: A.danno, preso, tx: tu.x, tz: tu.z, botta: preso ? this.botta(k, arma) : null }); this.offende(k, preso ? 0.05 : 0.12)
   }
   rialza(k, vita) { const q = k.lite; q.giu = 0; q.vita = vita; q.dopo = 1.5; q.attesa = 1; q.su = 0; k.campane = true; this.K.manda('rialza', k) }
   /** Nessuno dentro un altro, nessuno dentro di te: si scostano piano, coi piedi. */
