@@ -1,5 +1,6 @@
 // I peli minuti si costruiscono alla prima visita, sul taglio a distanza
 // di dialogo. Restano nella maglia del proprietario, con gli stessi pesi.
+import { stempioDi } from './capelli.js'
 const S = (a,b,x) => {const t=Math.max(0,Math.min(1,(x-a)/(b-a))); return t*t*(3-2*t)}
 const caso = (i,j) => {const q=Math.sin(i*37.31+j*113.57)*6735.995;return q-Math.floor(q)}
 
@@ -97,11 +98,11 @@ export function* radiciFini(N, nome, testa, seme, maglia, sullaPelle, peli, atta
     margini.set(maglia,radici)
   }
   const casco=nome==='sottoCasco', corona=nome==='corona'
-  const raccolti=nome==='raccolti'||nome==='coda'||nome==='trecce'
+  const raccolti=['raccolti','coda','codabassa','trecce','treccia'].includes(nome)
   const fronte=[], nuca=[], tempia=[]
   for(const q of radici){
     const [x,y,z]=q.p, a=Math.abs(Math.atan2(x,z-.008))*180/Math.PI
-    const d=y-attaccatura(a,corona ? .4:nome==='corti'&&seme%5===0 ? .5:.1)
+    const d=y-attaccatura(a,Math.max(.1,stempioDi(nome)))
     const r=caso(q.i,seme)
     if(z<-.033) {
       if(r<.65 && d>-.003)nuca.push(q)

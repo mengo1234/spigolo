@@ -29,7 +29,7 @@ import { colletti, V_COLLO, U_FIOCCO } from './colletto-camicia.js'
 import { dotazione } from './divisa.js'
 import { SPESSORE, BIANCO, GRUMI } from './manto-gente.js'
 import { VERTICE as COPRE, NASCOSTO, FRAMMENTO, CASELLA } from './cappuccio-su.js'
-import { gonfia, taglio, taglioPiano, TAGLI, BARBE } from './capelli.js'
+import { gonfia, allunga, taglio, taglioPiano, TAGLI, BARBE, LUNGHI } from './capelli.js'
 import { ritocca } from './teste.js'
 import { CAPI, cuciCapo } from './sartoria.js'
 import { caricaPezze, caricaRifiniture, foderaGente } from './tute-dettagli.js'
@@ -115,10 +115,10 @@ const VICINI = {} // i capi passati dalla sartoria: solo al livello più vicino
 const RICUCITI = {} // teste e mani ricucite sul corpo in costume
 const NUOVI = {} // le teste ritoccate, al posto di quelle del file
 /** Un capo a un livello: dal file, ritoccato, o pettinato dal codice. */
-// oltre i 15 metri le ciocche sarebbero troppo rade: lì tornano i gusci pieni del file (e la barba è quella dipinta sulla pelle)
-const GUSCI = { corti: 'corti', ciuffo: 'corti', lunghi: 'lunghi', caschetto: 'lunghi', ricci: 'ricci', coda: 'coda', raccolti: 'corti', trecce: 'coda' }, TELI = ['lunghi', 'caschetto', 'coda', 'raccolti', 'trecce'] /* questi hanno il loro telo a ogni distanza (telo-capelli.js) */, NIENTE = { i16: [], i8: [], u8: [], i: [], v0: 0, n: 0, i0: 0, m: 0, strato: 7 }
+// da lontano ogni taglio ha il suo telo (telo-capelli.js), con la forma che ha da vicino; la barba è quella dipinta sulla pelle
+const NIENTE = { i16: [], i8: [], u8: [], i: [], v0: 0, n: 0, i0: 0, m: 0, strato: 7 }
 const CUCITI = new Set(GRUPPI) // le rifiniture di pista: solo da vicino, e se il loro file manca se ne fa a meno
-function prendi1(c, l) { if (CUCITI.has(c.n)) return !l && VICINI[c.n] || NIENTE; if (l > 1 && BARBE.includes(c.n)) return NIENTE; if (l > 1 && c.disegno === DISEGNO.ciocche && GUSCI[c.n] && !TELI.includes(c.n)) { if (c.lana && c.lana !== 'fascia' && !/lunghi|coda/.test(GUSCI[c.n])) return NIENTE; const z = D.pezzi[GUSCI[c.n]], [v0, n, i0, m] = z.liv[l]; return { i16: B.i16, i8: B.i8, u8: B.u8, i: B.i, v0, n, i0, m, strato: z.strato, disegno: DISEGNO.capelli } }
+function prendi1(c, l) { if (CUCITI.has(c.n)) return !l && VICINI[c.n] || NIENTE; if (l > 1 && BARBE.includes(c.n)) return NIENTE;
   if (c.n === 'cappuccio') { const g = NUOVI.cappuccio[l]; return c.disegno === DISEGNO.trapunta ? g.trapunta : g }
   if (c.su && !l && RICUCITI[c.n + c.su]) return RICUCITI[c.n + c.su]; if (SCARPE.includes(c.n)) return scarpe(c.n, l); if (TAGLI[c.n]) return taglio(c.n, l, c.testa, c.seme); if (NUOVI[c.n]?.[l]) return NUOVI[c.n][l]; if (!l && VICINI[c.n]) return VICINI[c.n]; const z = D.pezzi[c.n], [v0, n, i0, m] = z.liv[l]; return { i16: B.i16, i8: B.i8, u8: B.u8, i: B.i, v0, n, i0, m, strato: z.strato } }
 /** Le ossa in ordine: prima i padri. */
@@ -201,7 +201,7 @@ export function cuci(persone, livello) { const g = cuciPiano(persone, livello); 
 /** Come cuci, ma si ferma dopo ogni pezzo: chi la chiama decide quando andare avanti (niente scatti mentre si gioca). */
 export function* cuciPiano(persone, livello) {
   const JS = SPALLE.map((n) => INDICE[n])
-  let nv = 0, ni = 0; const presi = new Map(), serve = (c) => (c.da ?? 0) <= livello; if (livello < 2) for (const { capi } of persone) for (const c of capi) if (serve(c) && TAGLI[c.n]) yield* taglioPiano(c.n, livello, c.testa, c.seme); for (const { capi } of persone) for (const c of capi) if (serve(c)) { const l = SARTO ? inOrdine(prendi1(c, livello)) : prendi1(c, livello); presi.set(c, l); nv += l.n; ni += l.m }
+  let nv = 0, ni = 0; const presi = new Map(), serve = (c) => (c.da ?? 0) <= livello; for (const { capi } of persone) for (const c of capi) if (serve(c) && TAGLI[c.n] && !(livello > 1 && BARBE.includes(c.n))) yield* taglioPiano(c.n, livello, c.testa, c.seme); for (const { capi } of persone) for (const c of capi) if (serve(c)) { const l = SARTO ? inOrdine(prendi1(c, livello)) : prendi1(c, livello); presi.set(c, l); nv += l.n; ni += l.m }
   const corti = SARTO && !livello && persone.length === 1 && raffinato() ? [...FASCE_MM, Infinity].map(() => []) : null // l'ultimo è per l'ombra
   const pos = new Float32Array(nv * 3), nor = new Int8Array(nv * 4), chi = new Uint8Array(nv * 4), uv = new Uint16Array(nv * 2), oss = new Uint8Array(nv * 4), pes = new Uint8Array(nv * 4), idx = nv > 65535 ? new Uint32Array(ni) : new Uint16Array(ni), p = [0, 0, 0], sc = D.scala / 32767; let v = 0, i = 0
   for (const { capi, forma: sua, riga } of persone) { const sopra = Math.max(0, ...capi.map(c => CADE[c.n] ?? 0)); for (const c of capi) {
@@ -219,13 +219,15 @@ export function* cuciPiano(persone, livello) {
       if (c.cala && p[2] < -.088 && p[1] < 1.80) { const k = S(-.088, -.112, p[2]); p[1] -= .055 * k; p[2] += .040 * k }   // sotto il berretto la coda esce più in basso, alla nuca
       if (livello && c.n === 'busto' && p[1] > 1.524) { p[1] += .004 + .020 * livello; p[0] *= .92; p[2] = -.004 + (p[2] + .004) * .92 }   // oltre i pochi metri il collo della testa è tagliato più su: questo gli entra dentro, se no alla nuca resta una fessura
       let freno = 0
-      if (c.disegno === DISEGNO.ciocche && !c.lana && c.testa) gonfia(p, c.n, c.testa, c.seme ?? 0)
+      if (c.lungo) allunga(p, c.lungo)
+      if (c.disegno === DISEGNO.ciocche && !c.lana && c.testa) gonfia(p, c.n, c.testa, c.seme ?? 0, c.vol)
       if (c.lana && c.posto !== POSTO.pelle) { // compressione del capello e del suo movimento nel vento
-        const z = p[2] - .012, a = Math.abs(Math.atan2(p[0], z)), t = pressioneLana(c.lana, a, p[1], livello === 0 && c.n === 'lunghi')
+        const z = p[2] - .012, a = Math.abs(Math.atan2(p[0], z)), lunga = LUNGHI.includes(c.n), gonfi = c.vol && !lunga, t0 = pressioneLana(c.lana, a, p[1] + (gonfi ? .0095 * (c.lana === 'fascia' ? 0 : 1) : 0), livello === 0 && lunga), t = gonfi ? Math.sqrt(t0) : t0 /* i tagli pieni si schiacciano già un poco sotto l'orlo */
         // Nei quattro bit alti dello strato, liberi sulle ciocche, 15
         // blocca il vento sotto la maglia. Le punte libere restano mobili.
         if (livello < 2 && c.disegno === DISEGNO.ciocche) freno = 16 * Math.min(15,Math.round(22*t))
-        if (t) { const y = p[1] - 1.702, r = Math.hypot(p[0] / .073, z / .092, y > 0 ? y / .1 : 0); if (r > 1) { const k = 1 + (1 / r - 1) * t; p[0] *= k; p[2] = .012 + z * k; if (y > 0) p[1] = 1.702 + y * k } } }
+        if (gonfi && c.lana !== 'fascia' && a < 1.12 && t < 1 && p[1] > 1.655 && p[1] < 1.745) { p[0] *= .68; p[2] = .012 + z * .68 } // la frangia corta resta sotto il cappello: se no ne spuntavano pezzetti sulla fronte
+        else if (t) { const y = p[1] - 1.702, r = Math.hypot(p[0] / .073, z / .092, y > 0 ? y / .1 : 0); if (r > 1) { const k = 1 + (1 / r - 1) * t; p[0] *= k; p[2] = .012 + z * k; if (y > 0) p[1] = 1.702 + y * k } } }
       const latoCalzone = p[0], quotaCalzone = p[1], zManica = p[2]
       const visoVicino = livello < 2 && forma?.tratti && c.disegno === DISEGNO.testa && p[1] > 1.50 // la luce segue i tratti scolpiti in visi.js
       if (visoVicino) rigira(p, nor, q * 4, forma)
@@ -463,7 +465,7 @@ const COLORE = /* glsl */`
     // La neve pressata si ferma a chiazze sopra la gomma. Le chiazze stanno nello spazio del piede, non lungo l'anello: lì si stiravano in righe.
     float fiocco = onde(vec2(w * 62. + y * 21., u * 74. + y * 83.)) * .62 + onde(vec2(w * 171. - y * 60., u * 160. + y * 214.)) * .38; float sale = smoothstep(.049, .006, y + .034 * (fiocco - .5)) * smoothstep(.56, .69, fiocco) * step(.0015, y); col = mix(col, vec3(.78, .83, .90), sale * .78); gRuvido = mix(gRuvido, .86, sale); gMetallo *= 1. - sale; gAlt += sale * .0006 * vv; if (cuoio) col *= 1. - .25 * smoothstep(.095, .03, y); } // neve attaccata in basso, cuoio bagnato
   else if (tipo == 20) { // le ciocche: undici fili per nastro, ognuno finisce dove vuole; radice in ombra, punte schiarite
-    float qx = vUvp.x * 32., se = floor(qx), a = clamp((fract(qx) - .02) / .96, 0., .999), v = clamp((fract(vUvp.y * 16.) - .01) / .98, 0., 1.), gru = floor(vChi.x / 5. + .01), k = vChi.x - gru * 5.; vec3 t = pow(texelFetch(tinteT, ivec2(int(gru * 5. + .5), int(vChi.y + .5)), 0).rgb, vec3(2.2)); t = max(t, vec3(.013, .0105, .009)); // il nero vero non è mai nero
+    float qx = vUvp.x * 32., se = floor(qx), a = clamp((fract(qx) - .02) / .96, 0., .999), v = clamp((fract(vUvp.y * 16.) - .01) / .98, 0., 1.), gru = floor(vChi.x / 5. + .01), k = vChi.x - gru * 5.; vec3 t = pow(texelFetch(tinteT, ivec2(int(gru * 5. + .5), int(vChi.y + .5)), 0).rgb, vec3(2.2)); t = max(t, vec3(.024, .0185, .0155)); // il nero vero non è mai nero
     if (k > .5 && k < 1.5) { col = tinta(0.).rgb * (.7 + .4 * abs(sin(a * 22.))); gRuvido = .8; }
     else {
       // I fasci si aprono leggermente, ogni capello ha una linea curva
@@ -625,12 +627,12 @@ const NEVE = /* glsl */`
   #if NUM_DIR_LIGHTS > 0
   if (tipo == 20 && gLuce > 0.) { // i due riflessi dei capelli: uno chiaro vicino alla radice, uno del loro colore più giù (la fibra è un cilindro, non un foglio)
     vec3 V = normalize(vViewPosition), H = normalize(directionalLights[0].direction + V); float al = clamp(dot(reflectedLight.directDiffuse, vec3(.33)) / max(1e-4, dot(diffuseColor.rgb * directionalLights[0].color, vec3(.33)) * RECIPROCAL_PI), 0., 1.), t1 = dot(gFilo, H), t2 = dot(normalize(gFilo - normal * .16), H);
-    reflectedLight.directSpecular *= .35; reflectedLight.directSpecular += directionalLights[0].color * gLuce * al * (.040 * pow(max(0., 1. - t1 * t1), 46.) + (diffuseColor.rgb + .006) * .60 * pow(max(0., 1. - t2 * t2), 12.));
+    reflectedLight.directSpecular *= .35; reflectedLight.directSpecular += directionalLights[0].color * gLuce * al * (.040 * pow(max(0., 1. - t1 * t1), 46.) + (diffuseColor.rgb + .012) * .60 * pow(max(0., 1. - t2 * t2), 12.));
     vec3 su1 = normalize((viewMatrix * vec4(0., 1., 0., 0.)).xyz); float t3 = dot(gFilo, normalize(su1 + V)); reflectedLight.indirectSpecular += gLuce * gOcc * reflectedLight.indirectDiffuse / (diffuseColor.rgb + .004) * .013 * pow(max(0., 1. - t3 * t3), 9.); } // e il cielo, che fa la fascia chiara in cima alla testa
   { vec3 su = normalize((viewMatrix * vec4(0., 1., 0., 0.)).xyz); float alto = max(0., dot(directionalLights[0].direction, su)), giu = .5 - .5 * dot(normal, su); bool pelle = tipo >= 7 && tipo <= 9;
     reflectedLight.indirectDiffuse += diffuseColor.rgb * RECIPROCAL_PI * directionalLights[0].color * vec3(.86, .85, .84) * alto * giu * (pelle ? .95 : .26) * mix(1., gOcc, .6);
     if (gDente > .01) { reflectedLight.directDiffuse *= 1. - .4 * gDente; reflectedLight.indirectDiffuse = mix(reflectedLight.indirectDiffuse, vec3(dot(reflectedLight.indirectDiffuse, vec3(.333))) * vec3(1.08, 1., .88), .7 * gDente) + diffuseColor.rgb * RECIPROCAL_PI * directionalLights[0].color * vec3(.17, .145, .115) * gDente * max(0., alto); } // i denti stanno in ombra ma prendono la luce che rimbalza da labbra e viso: senza, col cielo azzurro sono grigi
-    if (pelle) { float nl = dot(normal, directionalLights[0].direction); reflectedLight.directDiffuse += diffuseColor.rgb * RECIPROCAL_PI * directionalLights[0].color * mix(vec3(.30, .075, .035), vec3(.105, .036, .020), tipo == 7 ? 1. : tipo == 8 ? smoothstep(1.57, 1.49, vRest.y) : 0.) * smoothstep(-.32, .02, nl) * smoothstep(.55, .08, nl) * gOcc; } } // al confine dell'ombra la luce passa sotto la pelle e torna rossa
+    if (pelle) { float nl = dot(normal, directionalLights[0].direction); reflectedLight.directDiffuse += diffuseColor.rgb * RECIPROCAL_PI * directionalLights[0].color * mix(vec3(.30, .075, .035), vec3(.105, .036, .020), tipo == 7 ? 1. : tipo == 8 ? smoothstep(1.57, 1.49, vRest.y) : 0.) * smoothstep(-.32, .02, nl) * smoothstep(.55, .08, nl) * gOcc * smoothstep(.84, .70, gRuvido); } } // al confine dell'ombra la luce passa sotto la pelle e torna rossa
   #endif
 `
 /** Chi vuole aggiungere qualcosa alla pelle e ai vestiti di tutti (macchie, neve…) mette qui una funzione che riceve lo shader, prima che nasca la prima persona.

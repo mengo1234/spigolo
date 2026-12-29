@@ -73,7 +73,7 @@ export class Scena {
   }
   *nasce(scelta) {
     yield; this.mondo = new Mondo(this.s, this.r, true); for (const _ of this.mondo.passi) yield
-    yield; this.tu = new Sciatore('tu'); yield; this.maestro = new Sciatore('maestro'); yield; this.s.add(this.tu.gruppo, this.maestro.gruppo)
+    yield; this.tu = new Sciatore('tu'); this.tu.pettinato = 'tu'; yield; this.maestro = new Sciatore('maestro'); this.maestro.pettinato = 'maestro'; yield; this.s.add(this.tu.gruppo, this.maestro.gruppo)
     this.fx = new Effetti(this.s, this.mondo, SOLE); this.meteo = new Meteo(this.s, SOLE, this.fx.sp, this.mondo, 640); this.trMa = new Tracce(this.s, this.mondo, SOLE, 420); this.velo = velo(); yield; this.giu = 0; this.giuV = 0
     this.modo = 'casa'; this.t = 0; this.scala = 1; this.media = 16
     this.pos = V(); this.mira = V(); this.gradi = 13; this.anima = new Anima(); this.salta = true; this.casa = 210; this.evid = { parte: null, f: 0 }
