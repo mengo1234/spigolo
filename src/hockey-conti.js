@@ -1,6 +1,6 @@
 // Una partita di paese sul ghiaccio: tre contro tre, porte piccole, niente portieri. Solo conti: disco, sponde, chi porta, chi tira, chi segna.
 // Il disco scivola quasi senza fermarsi, rimbalza sulle sponde e resta basso: più alto delle sponde non può andare, quindi fuori dal campo non esce mai.
-import { CAMPO } from './lago-ghiaccio.js'
+import { CAMPO, PICCOLI } from './lago-ghiaccio.js'
 import { PORTA, VARCO, DISCO } from './lago-cose.js'
 import { Pattinata } from './pattini-conti.js'
 import { limita } from './corpo.js'
@@ -108,6 +108,12 @@ export class Partita {
     const D = this.disco, S = g.S, s = Math.sin(S.rotta), c = Math.cos(S.rotta); let x = 0.4 * g.lato, z = 0.98; if (this.porta === g) { const p = Math.sin(this.t * (g.tu ? 5.2 : 6.4) + g.seme); x = 0.24 * g.lato + 0.24 * p * limita(S.v / 3, 0.25, 1); z = 1.0 } else { const dx = D.x - S.x, dz = D.z - S.z, a = dx * c + dz * s, b = dx * s - dz * c, l = Math.hypot(a, b); if (l < 2.1 && b > -0.3) { const k = limita(2.1 - l, 0, 1); x += (limita(a, -0.75, 0.75) - x) * k; z += (limita(b, 0.45, 1.25) - z) * k } }
     const T = g.tiro; if (T) { const u = T.t / T.colpo; if (T.t < T.colpo) { x = (0.5 + 0.25 * Math.sin(Math.min(1, u) * Math.PI)) * g.lato; z = 0.95 - (T.v > 11 ? 0.85 : 0.35) * Math.sin(Math.min(1, u) * Math.PI) } else { const w = Math.min(1, (T.t - T.colpo) / 0.14), r = giro(T.a - S.rotta); x = 0.4 * g.lato + (Math.sin(r) * 0.6 - 0.35 * g.lato) * w; z = 0.95 + 0.3 * w } } const k = 1 - Math.exp(-dt * (T ? 40 : 13)); g.mx += (x - g.mx) * k; g.mz += (z - g.mz) * k; g.my = T && T.t > T.colpo ? 0.32 * Math.sin(Math.PI * limita((T.t - T.colpo) / (T.fine - T.colpo), 0, 1)) * (T.v / 16) : T && T.v > 11 ? 0.3 * Math.sin(Math.PI * Math.min(1, T.t / T.colpo)) : 0
   }
+}
+/** Il muretto dei piccoli: si entra solo dall'apertura (verso il campo, sul lato della riva) e solo piano. Nessuno ci arriva addosso di corsa. */
+export function fermaPiccoli(S, x0, z0, largo = 0.3) {
+  const X = S.x - PICCOLI.x, Z = S.z - PICCOLI.z, l = Math.hypot(X, Z) || 0.01, R = PICCOLI.r, fuori = Math.hypot(x0 - PICCOLI.x, z0 - PICCOLI.z) >= R; if (Math.abs(l - R) > 1.6) return 0
+  const v = Math.hypot(S.vx, S.vz), aperto = Z < 0 && Math.abs(X) < 1.35 && (v < 2.2 || !fuori); if (aperto) return 0; const nx = X / l, nz = Z / l, s = fuori ? 1 : -1, d = fuori ? R + 0.45 + largo - l : l - (R - 0.5 - largo); if (d <= 0) return 0
+  S.x += nx * s * d; S.z += nz * s * d; const q = (S.vx * nx + S.vz * nz) * s; if (q >= 0) return 0; S.vx -= nx * s * q * 1.1; S.vz -= nz * s * q * 1.1; return -q * 0.6 // la neve ammortizza
 }
 const W = {}
 /** Sponde e porte per un corpo: dentro o fuori, dalla parte dove si era. Torna quanto forte si è urtato (m/s). S ha x, z, vx, vz. */

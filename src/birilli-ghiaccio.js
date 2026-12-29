@@ -13,7 +13,7 @@ import { Voce, radice } from './lago-gente.js'
 import { giro, subito } from './lago-pose.js'
 
 export const MANI = 4, METRI = [13, 18], GESTO = { indietro: 0.5, molla: 0.82, fine: 1.5 } // METRI: da quanti metri parte la barra e quanti ne copre
-const liscio = (a, b, v) => { const t = limita((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) }, G0 = { x: 408, z: 451 }, PRESA = [0.052, STOCK.manico, 0.052], LATO = 0.3
+const liscio = (a, b, v) => { const t = limita((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) }, G0 = { x: 408, z: 451 }, PRESA = [0.052, STOCK.manico, 0.052], LATO = 0.27
 const PIATTO = { altezza: () => 0, normale: () => PIATTO.n, n: new THREE.Vector3(0, 1, 0) }
 const CHI = [['nonno', 61], ['tirolese', 62], ['montanaro', 66], ['sciatrice', 67]]
 const DICE = { bello: ['Questo bacia il dado!', 'Fermo così, non toccarlo!', 'Mano da vecchio volpone.'], corto: ['Corto! Gli serviva più braccio.', 'Si è addormentato a metà.'], botta: ['Via tutti! Spazzato!', 'E adesso si ricomincia.'], tocca: ['Tocca a te, vieni alla riga!', 'Allora? Il ghiaccio non aspetta.'], vince: ['Il giro di grappa lo offre chi perde.', 'Rivincita dopo il caffè!'], entra: ['Vieni, ci manca il quarto.', 'Mai provato? Si guarda il dado e si lascia andare.'] }
@@ -21,7 +21,7 @@ const una = (k) => DICE[k][Math.random() * DICE[k].length | 0]
 
 /** Dove sono corpo e birillo al secondo u del tiro (u < 0: si prende la mira). x destra, y su, z avanti. */
 export function gesto(u, O = {}) {
-  const ind = liscio(0, GESTO.indietro, u) * (1 - liscio(GESTO.indietro, GESTO.molla - 0.06, u)), av = liscio(GESTO.indietro, GESTO.molla, u), su = liscio(GESTO.molla + 0.2, GESTO.fine, u); O.z = 0.42 - 0.8 * ind + 0.3 * av; O.y = 0.42 * ind + 0.004; O.x = LATO; O.giu = (0.62 + 0.38 * av) * (1 - su); O.passo = 0.12 + 0.3 * av * (1 - su); O.segue = liscio(GESTO.molla, GESTO.molla + 0.25, u) * (1 - su); return O
+  const ind = liscio(0, GESTO.indietro, u) * (1 - liscio(GESTO.indietro, GESTO.molla - 0.06, u)), av = liscio(GESTO.indietro, GESTO.molla, u), su = liscio(GESTO.molla + 0.2, GESTO.fine, u); O.z = 0.42 - 0.8 * ind + 0.3 * av; O.y = 0.42 * ind + 0.004; O.x = LATO; O.giu = (0.86 + 0.14 * av) * (1 - su); O.passo = 0.12 + 0.3 * av * (1 - su); O.segue = liscio(GESTO.molla, GESTO.molla + 0.25, u) * (1 - su); return O
 }
 
 /** Tu alla riga: la camera è la mira, il salto (o il fuoco) carica e lascia andare. */
@@ -45,7 +45,7 @@ export class Tiro {
   }
   disegna(scena, dt) {
     const { P } = this, d = P.d, tu = scena.tu, F = P.F, O = gesto(this.u, this.S), g = O.giu * liscio(0, 0.5, this.t); P.scena = scena; tu.chi = d; tu.gruppo.rotation.order = 'XYZ'; const T = d.attrezzo === 'tavola' ? posaDi(scena).T : null; T?.metti(true); if (T) T.gruppo.visible = false; else scena.posaT?.T.metti(false); P.spoglia(tu, true); P.sottoPiede = null
-    const b = 0.82 * g, y = 0.965 - 0.33 * g, R = PRESA, tiene = !this.partito; F.fusi = null; F.fissi = null; F.libere = false; F.a = [0, y, 0.12 * g - O.passo * 0.4]; F.su = [0.06 * g, Math.cos(b), -Math.sin(b)]; F.fr = [-0.1 * g, -Math.sin(b), -Math.cos(b)]; F.te = [30 * g, 0]
+    const b = 1.0 * g, y = 0.965 - 0.45 * g, R = PRESA, tiene = !this.partito; F.fusi = null; F.fissi = null; F.libere = false; F.a = [0, y, 0.12 * g - O.passo * 0.4]; F.su = [0.06 * g, Math.cos(b), -Math.sin(b)]; F.fr = [-0.1 * g, -Math.sin(b), -Math.cos(b)]; F.te = [30 * g, 0]
     F.p = [[-0.13, 0.074, 0.055 - O.passo * 1.1], [0.15, 0.074 + 0.03 * g, 0.055 + 0.34 * g]]; F.sc = [[0, 0, -1], [0.1, -0.2 * g, -1]]; F.gi = [[-0.12, 0.15, -1], [0.2, 0.05, -1]]
     F.m = [[-0.2 - 0.14 * g, y - 0.18 + 0.02 * g, -0.3 - 0.16 * g], tiene ? [O.x - R[0], O.y + R[1] + 0.02, -O.z + 0.02] : [0.3, 0.42 + 0.5 * O.segue + 0.45 * (1 - g), -0.72 * O.segue - 0.25]]; F.g = [[-0.9, -0.3, 0.5], [0.7, -0.2, 0.7]]; F.k = 1; F.sganci = [1, 1]; F.cadute = [0, 0]; F.nascosta = true
     const p = { ...posaIdeale(0), rotta: 0, spigolo: 0, tempo: scena.t, vento: 0, braccia: BRACCIA, sparisce: [1, 1], mani: ['sciolta', tiene ? 'bastone' : 'sciolta'], scalzo: 1 }; d.vesti?.(p); p.sparisce = [1, 1]; p.caduto = F; tu.applica(p); if (T) T.segui(P.sotto ??= { aperti: [1, 1], centro: new THREE.Vector3(0, -9, 0), q: new THREE.Quaternion(), z: [-0.27, 0.27], gira: [0, 0] })
@@ -89,7 +89,7 @@ export class Birilli {
     if (this.guarda && this.prova.fermi) { this.guarda = false; const D = this.prova.dado, q = this.prova.L.at(-1); this.vita.avviso(`A ${Math.round(Math.hypot(q.x - D.x, q.z - D.z) * 100)} centimetri dal dado`, 'info', 2400) }
     if (!this.gruppo.pronto) return; const lontano = Math.hypot(d.x - 409, d.z - CORSIE.z) > 48; if (this.tu && (lontano ? (this.via = (this.via ?? 0) + dt) : (this.via = 0)) > 8) this.esce()
     if (!this.tu && !lontano && this.fase === 'tira' && Math.hypot(d.x - 407, d.z - this.pista.linea()) < 7 && this.t > (this.poi ?? 0)) { this.poi = this.t + 26; this.di('entra') }
-    const F = this.fase; if (F === 'va') { if (this.chi.every((c) => (this.tu && c.i === 3) || !c.p || c.p.rif.stato !== 'festa' || c.arrivato) || this.da > 40) { this.fase = 'tira'; this.da = 0 } }
+    const F = this.fase; if (F === 'va') { if (this.chi.every((c) => (this.tu && c.i === 3) || !c.p || c.p.rif.stato !== 'festa' || c.arrivato) || this.da > 28) { this.fase = 'tira'; this.da = 0 } }
     else if (F === 'tira') {
       const c = this.ora(); if (this.tu && c.i === 3) { const M = this.vita.P.modo; if (this.da > 0.1 && !this.detto) { this.detto = 1; this.vita.avviso('Tocca a te: vai alla riga', 'info', 2600) } if (!M && this.da > 16 && this.detto < 2) { this.detto = 2; this.di('tocca') } if (M) this.da = Math.min(this.da, 40); else if (this.da > 90) { this.vita.avviso('Hanno finito senza di te', 'info', 2400); this.esce() } return } this.detto = 0
       if (!c.p || c.p.rif.stato !== 'festa') { if (this.da > 6) { this.da = 0; c.tirato = true; this.dopo() } return } if (c.u < 0 && c.arrivato && this.da > 1.5) { c.u = 0; c.colpo = this.pista.mira(c.squadra, c.bravo) } else if (c.u >= 0) { const era = c.u; c.u += dt; if (era < GESTO.molla && c.u >= GESTO.molla) { this.parte(c, c.colpo.v, c.colpo.scarto) } }
@@ -105,7 +105,7 @@ export class Birilli {
     let ax = X, az = Z; if (Math.abs(Z - c.z) > 3.2) { ax = 407.0 - G0.x; if (Math.abs(ax - c.x) > 0.5) az = c.z } const dx = ax - c.x, dz = az - c.z, l = Math.hypot(dx, dz); q.arrivato = Math.hypot(X - c.x, Z - c.z) < 0.12
     if (l > 0.08 && q.u < 0) { const v = Math.min(1.45, 0.25 + l * 1.4), k = 1 - Math.exp(-dt * 5); c.vx += (dx / l * v - c.vx) * k; c.vz += (dz / l * v - c.vz) * k; c.x += c.vx * dt; c.z += c.vz * dt; c.giro += giro(Math.atan2(c.vx, c.vz) - c.giro) * Math.min(1, dt * 5); AZIONI.cammina(c, p.t, p.m); return }
     c.vx = c.vz = 0; const verso = mio ? (this.pista.verso > 0 ? 0 : Math.PI) : Math.atan2(0.5, this.pista.verso); c.giro += giro(verso - c.giro) * Math.min(1, dt * 4); AZIONI.sta(c, p.t, p.m); const D = this.fase === 'scivola' && this.ultimo ? this.ultimo : this.pista.dado; c.guarda(D.x - G0.x, 0.1, D.z - G0.z, 0.85)
-    if (mio) { q.pre = Math.min(1, (q.pre ?? 0) + dt / 0.7); const O = q.O = gesto(q.u, q.O), g = O.giu * q.pre, T = c.T, k = c.k; T[B.ginocchia] = 0.06 + 0.24 * g; T[B.sx] = 52 * g; T[B.brx] = 22 * g; T[B.tx] = -30 * g; T[B.bz] = 0.05 * g; q.tiene = q.u < GESTO.molla && q.pre > 0.3 && !q.tirato; const w = q.pre
+    if (mio) { q.pre = Math.min(1, (q.pre ?? 0) + dt / 0.7); const O = q.O = gesto(q.u, q.O), g = O.giu * q.pre, T = c.T, k = c.k; T[B.ginocchia] = 0.06 + 0.36 * g; T[B.sx] = 56 * g; T[B.brx] = 22 * g; T[B.tx] = -30 * g; T[B.bz] = 0.05 * g; q.tiene = q.u < GESTO.molla && q.pre > 0.3 && !q.tirato; const w = q.pre
       if (q.u < GESTO.molla) c.mano(1, -(O.x - PRESA[0]) / k, ((O.y + PRESA[1] + 0.02) * w + 0.8 * (1 - w)) / k, O.z * w / k, 1); else c.mano(1, -0.3 / k, (0.45 + 0.6 * O.segue) / k, (0.3 + 0.4 * O.segue) / k, 1); c.gomito(1, -0.8, -0.2, -0.6); c.dita(1, q.tiene ? 0.9 : 0.3, 0.6); c.palmo(1, 0.8, -0.1, 0.5, 0, -0.2, 1); if (q.u >= 0 && q.u < GESTO.molla) subito(c, 1); c.mano(0, 0.24 / k, (0.95 - 0.36 * g) / k, (0.16 + 0.22 * g) / k, 1); c.gomito(0, 0.9, -0.4, -0.5) } else { q.pre = 0; q.tiene = false; if (this.fase === 'conta' && this.pista.conta().squadra === q.squadra) c.T[B.sorriso] = 1 }
   }
   /** I birilli ancora da tirare stanno in fila di fianco alla riga; quello in mano segue la mano. */
