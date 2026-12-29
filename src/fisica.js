@@ -3,6 +3,7 @@ import { equilibrio, aTerra, cadi } from './caduta.js'
 import { limita } from './corpo.js'
 import { tocca } from './atterraggio.js'
 import { slancio } from './salto.js'
+import { cade } from './tuffo.js'
 import { Racchette } from './racchette.js'
 import { attrito, frenando, leggiFreno, strisciata } from './frenata.js'
 const g = 9.81, RAD = Math.PI / 180
@@ -108,7 +109,7 @@ export class Discesa {
     if (onda > 0.3) this.vy = Math.min(this.vy, 1.9)
     if (this.aria || libero > suolo + 0.09 - 0.052 * onda + (this.tonfo ? this.affondo ?? 0 : 0)) { // con le gambe nella neve non si saltella
       if (!this.aria) this.eventi.push({ tipo: 'stacco' })
-      this.aria += dt; this.vy -= g * dt; if (this.aria > 0.25) this.ammortizzo = Math.max(this.ammortizzo ?? 0, piega); this.y = libero; this.alto = Math.max(this.alto, this.y - suolo)
+      this.aria += dt; this.vy -= cade(this) * dt /* in tuffo l'aria frena: src/tuffo.js */; if (this.aria > 0.25) this.ammortizzo = Math.max(this.ammortizzo ?? 0, piega); this.y = libero; this.alto = Math.max(this.alto, this.y - suolo)
       if (this.y <= suolo) {
         const durata = this.aria; this.aria = 0; this.y = suolo
         this.impatto = Math.max(0, scende - this.vy) // la botta vera: solo la velocità contro il pendio. Atterrare in discesa è morbido, sul piano no
