@@ -1,5 +1,5 @@
 // La neve sugli attrezzi, da sola nello studio: prima e dopo da 3 m, 1 m e 30 cm, la striscia del pezzo che si stacca, la gente, la tavola, i millisecondi.
-// Sul PC: node strumenti/turno-pc.mjs neve-attrezzi --minuti 5 -- node prove/spigolo-neve-attrezzi.mjs <cartella> [pulito curve fresca caduta corsa rifugio crosta tavola gente striscia costo]
+// Sul PC: node strumenti/turno-pc.mjs neve-attrezzi --minuti 5 -- node prove/spigolo-neve-attrezzi.mjs <cartella> [pulito curve fresca caduta corsa rifugio crosta tavola gente striscia gratta costo]
 import puppeteer from 'puppeteer-core'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -15,6 +15,7 @@ try {
   for (const s of STORIE) if (fa(s)) { const F = []; for (const prima of [true, false]) { const q = await p.evaluate((s, a) => S.nevica(s, a), s, prima); if (!prima) console.log(s, JSON.stringify(q)); F.push(...await p.evaluate((V, L, che) => V.map(([n, i, av, y, x, az, al, d, c]) => { const m = S.sulloSci(i, av, y, x); return [che + ' · ' + n, S.foto(S.giro(m, az, al, d), m, c, L, L, d > 1.5 ? 1.6 : 0.6).jpeg] }), VISTE, LATO, prima ? 'prima' : 'dopo')) } await foglio(s, F, VISTE.length) }
   if (fa('striscia')) await foglio('striscia', (await p.evaluate(() => S.stacca())).map((j, i) => [`${((i + 1) * 0.07).toFixed(2)} s`, j]), 4)
   if (fa('costo')) console.log('costo', JSON.stringify(await p.evaluate(() => S.costo())))
+  if (fa('gratta')) await foglio('gratta', await p.evaluate(() => S.grattata()), 4)
   if (fa('tavola')) { const F = []; for (const s of ['pulito', 'curve', 'fresca']) F.push(...await p.evaluate(async (s, L) => { S.via(); await S.tavolaNeve(s); return [['intera', [0, 0.05, 0], 215, 32, 2.1, 42], ['attacco', [0, 0.12, 0.26], 230, 26, 0.75, 42], ['nose', [0, 0.04, -0.62], 205, 28, 0.5, 44]].map(([n, m, az, al, d, c]) => [s + ' · ' + n, S.foto(S.giro(m, az, al, d), m, c, L, L, d > 1.5 ? 1.6 : 0.6).jpeg]) }, s, LATO)); await foglio('tavola', F, 3) }
   if (fa('gente')) { const F = []; for (const i of [0, 1, 3, 8]) F.push(...await p.evaluate(async (i, L) => { S.via(); await S.npc(i); return [['3 m', [0, 0.8, 0], 30, 10, 3, 40], ['1 m', [0, 0.12, 0.1], 32, 24, 1.1, 46]].map(([n, m, az, al, d, c]) => [i + ' · ' + n, S.foto(S.giro(m, az, al, d), m, c, L, L, d > 1.5 ? 1.6 : 0.8).jpeg]) }, i, LATO)); await foglio('gente', F, 4) }
 } catch (x) { male++; console.log('MALE', x.message.slice(0, 900)) } finally { await b.close(); await v?.close() }

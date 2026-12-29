@@ -5,6 +5,7 @@ import { Manto } from '/src/neve-manto.js'
 import { cadute, zonaNelMondo } from '/src/neve-cadute.js'
 import { Zolle } from '/src/zolle.js'
 import { Spruzzi } from '/src/spruzzi.js'
+import { Stacco, vestiStacco } from '/src/stacco.js'
 import * as Forme from '/src/attrezzi-grafiche.js'
 const S = window.S, FREDDO = { gradi: -7, sole: 0.1, duro: 0.3 }
 const va = (f, s, o, h = 1 / 30) => { for (let t = 0; t < s - 1e-6; t += h) f(h, { ...FREDDO, ...(typeof o === 'function' ? o(t) : o) }) }
@@ -29,5 +30,12 @@ S.stacca = async (n = 8, passo = 0.07, lato = 620) => {
   const sp = S.sp ??= new Spruzzi(S.scena, new THREE.Vector3(0.5, 0.7, 0.4), 1200), Z = S.zo ??= new Zolle(S.scena, () => 0, 460, { sp }), v = 9, F = []; let z = 5, t = 0; const h = 1 / 60
   const uno = () => { t += h; z -= v * h; const s = 32 * Math.cos(Math.min(1, Math.max(0, (t - 0.2) / 0.4)) * Math.PI); sc.applica({ ...S.posaIdeale(s), rotta: 0, tempo: undefined }); sc.colloca(0, z, { altezza: () => 0, normale: () => new THREE.Vector3(0, 1, 0) }, 0); sc.gruppo.updateMatrixWorld(true); A.nevica(h, { ...FREDDO, v, spigolo: s }); cadute(A.nevi, { sp, zolle: Z }, (i, q, p) => zonaNelMondo(sc.piedi[i], q, p), 0, -v, () => 0); Z.aggiorna(h); sp.aggiorna(h, S.c.position) }
   while (t < 0.3) uno(); for (let k = 0; k < n; k++) { while (t < 0.3 + (k + 1) * passo) uno(); const m = [0, 0.10, z + 0.45]; F.push(S.foto(S.giro(m, 122, 24, 1.75), m, 42, lato, lato, 0.8).jpeg) } A.neve = neve; S.scuro?.(false); return F }
+/** Rimettersi gli sci con la neve pigiata sotto la suola: stessi conti e stessa posa del gioco (stacco.js), fotogrammi a intervalli uguali. */
+S.grattata = async (n = 12, passo = 0.16, lato = 520) => {
+  await S.nevica('curve'); S.scuro(true); const sc = S.sc, A = sc.attrezzi, neve = A.neve; A.neve = () => {}; for (const P of A.nevi.piedi) P.q[5] = 0.75
+  const K = new Stacco(-1), scena = { tu: sc, t: 0 }, d = { x: 0, z: 0, v: 0, rotta: 0, spigolo: 0, mondo: { urto: () => false }, verticale() {} }, sp = S.sp ??= new Spruzzi(S.scena, new THREE.Vector3(0.5, 0.7, 0.4), 1200), Z = S.zo ??= new Zolle(S.scena, () => 0, 460, { sp }), F = [], h = 1 / 60; let t = 0
+  while (K.u > 0.56) K.passo(h, d); const fatte = []
+  const uno = () => { t += h; scena.t = t; K.suole = A.nevi.piedi.map((P) => P.q[5]); K.passo(h, d); for (const i of [0, 1]) if ((K.gratta?.[i] ?? 0) > 0.25 && !fatte[i]) { fatte[i] = true; A.nevi.batte(i, 0.92, true) } vestiStacco(scena, K.u, null, 1, K); sc.gruppo.updateMatrixWorld(true); A.nevica(h, { ...FREDDO, v: 0 }); cadute(A.nevi, { sp, zolle: Z }, (i, q, p) => zonaNelMondo(sc.piedi[i], q, p), 0, 0, () => 0); Z.aggiorna(h); sp.aggiorna(h, S.c.position) }
+  for (let k = 0; k < n; k++) { while (t < (k + 1) * passo) uno(); const m = [0.02, 0.22, 0]; F.push([`${t.toFixed(2)} s · u ${K.u.toFixed(2)} · ${(K.gratta ?? [0, 0]).map((v) => v.toFixed(1)).join(' ')}`, S.foto(S.giro(m, 62, 12, 1.9), m, 42, lato, lato, 0.8).jpeg]) } A.neve = neve; S.scuro(false); return F }
 S.costo = async () => { await S.nevica('fresca'); const A = S.sc.attrezzi, M = A.manti[0], P = A.nevi, q = P.piedi[0].q; let t = 0; for (let i = 0; i < 40; i++) { q[0] = 0.3 + 0.02 * (i & 1); const a = performance.now(); M.passo(P); if (i > 5) t += performance.now() - a } const gl = S.r.getContext(), px = new Uint8Array(4), giro = (on) => { for (const m of A.manti) m.m.visible = on; for (const m of [...A.mats, ...A.matsB, ...A.matsS]) m.userData.U.uPezzoN.value = on ? A.matsB.includes(m) ? 7 : A.matsS.includes(m) ? 5 : 1 : 0; const m = S.sulloSci(0, 0, 0.06), a = performance.now(); for (let i = 0; i < 12; i++) S.r.render(S.scena, S.c); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); return (performance.now() - a) / 12 }
   const m = S.sulloSci(0, 0, 0.06); S.foto(S.giro(m, 215, 24, 1), m, 42, 1280, 720); const p = [], d = []; for (let i = 0; i < 8; i++) { const a = giro(false), b = giro(true); if (i > 1) { p.push(a); d.push(b) } } const med = (L) => L.sort((a, b) => a - b)[L.length >> 1]; return { mantoRifatto: t / 34, disegnoPrima: med(p), disegnoDopo: med(d), triManto: M.m.geometry.index.count / 3 } }
