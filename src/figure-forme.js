@@ -3,11 +3,11 @@
 /** quota a riposo → [largo, davanti, dietro]: per quanto si moltiplica la distanza dal centro del corpo. Sopra l'ultima e sotto la prima quota vale l'estremo. */
 const GIACCA = [[.78, .99, .86, .93], [.85, .98, .845, .905], [.90, .885, .775, .865], [.95, .835, .80, .885], [1.0, .82, .83, .858], [1.05, .885, .853, .853], [1.10, .98, .879, .834], [1.15, 1, .913, .855], [1.20, 1, .95, .897], [1.25, 1, .98, .936], [1.31, 1, 1, 1]]
 // Il maglione è più corto e sta più vicino della giacca; la camicia infilata nei calzoni di cuoio segue il petto e la vita.
-const MAGLIONE = GIACCA.map(([y, x, a, d]) => [y, x * .97, a * .95, d * .97]), CAMICIA = [[.98, .84, .72, .84], [1.05, .86, .72, .83], [1.12, .90, .75, .81], [1.20, .94, .82, .87], [1.25, .97, .88, .92], [1.31, 1, 1, 1]]
+const MAGLIONE = GIACCA.map(([y, x, a, d]) => [y, x * .97, a * .95, d * .97]), CAMICIA = [[.98, .77, .70, .82], [1.05, .81, .72, .83], [1.085, .85, .735, .82], [1.12, .88, .75, .81], [1.20, .90, .82, .87], [1.25, .935, .88, .92], [1.31, .98, 1, 1], [1.335, 1, 1, 1]]
 const LARGHI = {
   giacca: GIACCA, cappuccio: GIACCA, piumino: GIACCA, dotazione: GIACCA, maglione: MAGLIONE, camicia: CAMICIA,
   calzoni: [[.86, 1, 1, 1], [.90, .97, .97, .97], [.925, .93, .80, .92], [.95, .88, .66, .87]],
-  cuoio: [[.74, 1, 1, 1], [.80, 1, .93, 1], [.85, .93, .77, .93], [.90, .90, .71, .90], [1.0, .86, .67, .86], [1.06, .84, .67, .86]],
+  cuoio: [[.74, 1, 1, 1], [.80, .985, .92, .98], [.85, .915, .76, .92], [.90, .885, .71, .89], [.96, .86, .70, .895], [1.0, .84, .705, .90], [1.02, .86, .715, .905], [1.04, .88, .73, .915], [1.06, .945, .745, .925]],
 }
 const S = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }
 // una tabella al mezzo centimetro, raccordata senza spigoli (Hermite con le pendenze dei vicini)
@@ -33,11 +33,11 @@ export function sulCorpo(p, capo) {
   p[0] *= 1 + (v(0) - 1) * w; const k = p[2] > 0 ? v(1) : v(2), c = S(0, .05, Math.abs(p[2])); p[2] *= 1 + (k - 1) * w * c
 }
 /** La corporatura di un adulto: vita, fianchi, sedere, petto e pancia da 0 a 1, ognuno per conto suo. d è un dado solo per questo, così il resto della persona non cambia. */
-export function corporatura(d, donna, vecchio) {
+export function corporatura(d, donna, vecchio, dirndl = false) {
   if (donna) {
-    const q = vecchio ? d.uno(['morbida', 'morbida', 'media', 'minuta']) : d.uno(['minuta', 'atletica', 'atletica', 'media', 'media', 'formosa', 'formosa', 'formosa', 'morbida', 'pera'])
-    const [petto, vita, fianchi, sedere, robusto] = { minuta: [.12, .45, .12, .22, -.22], atletica: [.32, .55, .28, .55, -.08], media: [.48, .55, .42, .48, .06], formosa: [.90, .95, .85, .86, .04], morbida: [.80, .30, .78, .68, .50], pera: [.36, .70, .95, .88, .14] }[q], v = (x, a) => Math.min(1, Math.max(0, x + d.fra(-a, a)))
-    return { tipo: q, petto: v(petto, .10), vita: v(vita, .08) * (vecchio ? .55 : 1), fianchi: v(fianchi, .09), sedere: v(sedere, .09), robusto: robusto + d.fra(-.08, .08), pancia: (q === 'morbida' ? d.fra(.15, .4) : 0) + (vecchio ? .12 : 0), cala: vecchio ? 1 : 0 }
+    const q = vecchio ? d.uno(['morbida', 'morbida', 'media', 'minuta']) : dirndl ? d.uno(['media', 'formosa', 'formosa', 'morbida']) : d.uno(['minuta', 'atletica', 'atletica', 'media', 'media', 'formosa', 'formosa', 'formosa', 'morbida', 'pera'])
+    const [petto, vita, fianchi, sedere, robusto] = { minuta: [.08, .42, .05, .18, -.34], atletica: [.28, .38, .16, .55, -.02], media: [.48, .58, .42, .46, .04], formosa: [1, 1, .95, .95, .02], morbida: [.85, .22, .80, .70, .60], pera: [.36, .70, .95, .88, .14] }[q], v = (x, a) => Math.min(1, Math.max(0, x + d.fra(-a, a)))
+    return { tipo: q, petto: v(petto, .10), vita: v(vita, .08) * (vecchio ? .55 : 1), fianchi: v(fianchi, .09), sedere: v(sedere, .09), robusto: robusto + d.fra(-.08, .08), pancia: (q === 'morbida' ? d.fra(.15, .4) : 0) + (vecchio ? .12 : 0), cala: vecchio ? 1 : 0, spalle: Math.max(vecchio ? -.28 : -.36, d.fra(-.25, .15) + ({ minuta: -.20, atletica: .55, formosa: -.20, pera: -.25 }[q] ?? 0)), statura: { minuta: .965, atletica: 1.02, morbida: .985 }[q] ?? 1 }
   }
   const q = vecchio ? d.uno(['pancia', 'pancia', 'largo', 'asciutto', 'medio']) : d.uno(['asciutto', 'asciutto', 'medio', 'medio', 'medio', 'atletico', 'atletico', 'largo', 'pancia'])
   const [robusto, spalle, pancia] = { asciutto: [-.24, -.25, 0], medio: [.06, 0, .05], atletico: [.12, .75, 0], largo: [.52, .60, .18], pancia: [.42, .05, .85] }[q]
@@ -45,7 +45,7 @@ export function corporatura(d, donna, vecchio) {
 }
 /** Le chiome erano una calotta dipinta sul cranio: il volume cresce dietro la fronte e in cima, all'attaccatura resta zero. */
 export function chiomaPiena(p, f) {
-  const d = f.bambino ? .5 : f.donna || .25, y = p[1] - 1.70, z = p[2] - .010, r = Math.hypot(p[0], y, z); if (r < .06 || p[1] < 1.60) return
+  const d = (f.bambino ? .5 : f.donna || .25) * (f.volume ?? 1), y = p[1] - 1.70, z = p[2] - .010, r = Math.hypot(p[0], y, z); if (r < .06 || p[1] < 1.60) return
   const su = S(.045, .085, y) * S(.095, .045, z) , dietro = S(.01, -.06, z) * S(-.035, .02, y), h = .0085 * d * Math.min(1, su + .8 * dietro), k = 1 + h / r
   p[0] *= k; p[1] += y * (k - 1); p[2] += z * (k - 1)
 }

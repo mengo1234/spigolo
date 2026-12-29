@@ -29,7 +29,8 @@ import { misuraCapo, misuraSchiena, livelloDi } from './persone.js'
 import { zainoGente } from './persone-cose.js'
 import { qualita } from './qualita.js'
 import { coloriPista } from './giacche-pista.js'
-import { sarto as F, panniPista } from './folla.js'
+import { FERMO, sarto as F, panniPista } from './folla.js'
+import { accompagnaMani } from './braccia-seduta.js'
 import { PIEDE, calzataMorbida } from './scarpe-gente.js'
 import { PIEDI_TAVOLA, angoloPiede, pianoSuola, geometriaPersa, geometriaPista, materiaGente, sceltaGente } from './attrezzi-gente.js'
 import { geometriaBastone } from './attacchi.js'
@@ -81,6 +82,7 @@ function punti(mossa, prima, k) {
 }
 const MOSSE = new Map()
 /** Le mosse di chi scia o di chi è fermo, con gli sci o la tavola; k rimpicciolisce i bambini, come fa folla.js. */
+const CINGHIE = new Map(), maniAllaCinghia = (k) => { let f = CINGHIE.get(k); if (!f) { const L = F.mosse(true, true); CINGHIE.set(k, f = accompagnaMani(F.giunti(L[FERMO.seduto]), F.giunti(L[FERMO.allaccia]), k)) } return f } // chi si allaccia la tavola da seduto
 function mosse(tavola, ferma, k) { const c = `${+tavola}${+ferma}${k}`; let L = MOSSE.get(c); if (!L) { L = []; for (const m of F.mosse(tavola, ferma)) L.push(punti(m, L[0], k)); MOSSE.set(c, L) } return L }
 
 /** Chi è a terra o aiuta, senza sci: figure-soccorso.js. */
@@ -324,6 +326,7 @@ export class CorpiPista {
   /** Il corpo nella mossa: w sono i pesi delle mosse di folla.js (la prima è la base). */
   posa(o, w, FF, n) {
     const X = o.X, P = o.P, k = P.scala, I = K.INDICE, sopra = P.P, f0 = FF[0]; X.set(f0); for (let i = 0; i < w.length; i++) { const u = w[i], f = FF[i + 1]; if (f && (u > 0.003 || u < -0.003)) for (let j = 0; j < N; j++) X[j] += (f[j] - f0[j]) * u }
+    if (n.tavola && n.forma === 'ferma') maniAllaCinghia(o.k)(X, w[FERMO.seduto - 1], w[FERMO.allaccia - 1])
     const z = n.azione, a_ = n.forma === 'soccorso' || !!z; if (z) vivacizza(X, z, o.k); sdraia(o, !!z?.terra)
     if (o.forma !== n.forma) { if (o.forma && o.fatta && (n.forma === 'soccorso' || o.forma === 'soccorso')) { (o.da ??= new Float32Array(N)).set(o.fatta); o.scioglie = 1 } else if (o.fatta && n.daTerra) { (o.da ??= new Float32Array(N)).set(o.fatta); o.leva = 1 } o.forma = n.forma }
     const cambio = !a_ && cambioInPista(n) && (o.mix < 1 || w[9] > 0 || w[10] > 0)
