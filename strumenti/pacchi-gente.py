@@ -1,6 +1,6 @@
 """Monta le voci della gente comune (strumenti/battute-gente.json) in pacchetti piccoli, uno per voce e per gruppo di frasi: in gioco si carica solo quello che serve.
 
-python strumenti/pacchi-gente.py --gruppo N CARTELLA [ALTRE]   (le cartelle gente-* scaricate dai giri; quelle dopo vincono). Serve ffmpeg.
+python strumenti/pacchi-gente.py --gruppo N CARTELLA=COPIONE.json [ALTRE]   (le cartelle gente-* scaricate dai giri; quelle dopo vincono). Serve ffmpeg.
 Un gruppo per volta (GRUPPI): si toccano solo le sue voci, le altre restano come sono; una persona non mescola mai voce nuova e vecchia.
 Le battute dubbie stanno in strumenti/voci-dubbie.json e restano fuori. Col quinto gruppo fatto escono le incisioni di prima.
 Chi ha un fumetto finisce in public/voci/gente-VOCE-N e in src/voci-gente-indice.json; i dialoghi (fermo, lavori in auto, venditori, risposte scelte) in dialoghi26-* e in src/battute-incise.json.
@@ -67,7 +67,13 @@ def main(*cartelle):
     dubbie = set(leggi(QUI / 'strumenti/voci-dubbie.json', []))
     cast, copione = (json.loads((QUI / 'strumenti' / f).read_text(encoding='utf8')) for f in ('cast-timbri.json', 'battute-gente.json'))
     copione = [q for q in copione if gruppo(q['chi']) == ora]
-    P = {(q['chiave'], q.get('lettura', 0)): q for c in cartelle for q in M.prese(c) if q['chiave'] not in dubbie}
+    P = {}
+    for c, da in (c.split('=') for c in cartelle):  # il numero n è la riga del copione letto in quel giro: lì c'è scritto se è la seconda lettura
+        righe = json.loads(Path(da).read_text(encoding='utf8'))
+        for q in M.prese(c):
+            assert righe[q['n']]['testo'] == q['testo'], (c, q['n'])
+            if q['chiave'] not in dubbie:
+                P[q['chiave'], righe[q['n']].get('lettura', 0)] = q
     manca = [q['chiave'] for q in copione if (q['chiave'], q.get('lettura', 0)) not in P and q['chiave'] not in dubbie]
     assert not manca, (len(manca), manca[:5])
     pi, pt = QUI / 'src/battute-incise.json', QUI / 'prove/testi-voce.json'
@@ -112,7 +118,7 @@ def main(*cartelle):
 
     def fai(x):
         nome, y = x
-        for est, codec, kb in (('ogg', 'libopus', '20k'), ('m4a', 'aac', '26k')):
+        for est, codec, kb in (('ogg', 'libopus', '24k'), ('m4a', 'aac', '28k')):
             for tetto in (.9, .8, .7, .6):
                 z = np.where(abs(y) > tetto - .3, np.sign(y) * (tetto - .3 + .3 * np.tanh((abs(y) - tetto + .3) / .3)), y) if tetto < .9 else y
                 if M.comprimi(z, QUI / 'public/voci' / f'{nome}.{est}', codec, kb) < .98:
