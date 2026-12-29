@@ -26,7 +26,7 @@ export const CAPPELLI = {
   pompon: { nome: 'berretto col pompon', maglia: true, disegno: 'righe', cima: 0.009, alto: 0.006, risvolto: 0.062, pompon: 0.036 },
   trecce: { nome: 'berretto alto a trecce', maglia: true, disegno: 'liscio', cima: 0.011, alto: 0.017, trecce: 14, risvolto: 0.058, pompon: 0.038 },
   marinaio: { nome: 'berretto da marinaio', maglia: true, disegno: 'liscio', cima: 0.006, risvolto: 0.052, corto: 0.022 },
-  morbido: { nome: 'berretto morbido', maglia: true, disegno: 'melange', cima: 0.0035, alto: 0.003, dietro: 0.011, risvolto: 0 },
+  morbido: { nome: 'berretto morbido', maglia: true, disegno: 'melange', cima: 0.0035, cade: 0.024, risvolto: 0 },
   norvegese: { nome: 'berretto norvegese', maglia: true, disegno: 'fiocchi', cima: 0.008, risvolto: 0, orecchie: true, pompon: 0.026 },
   cappellino: { nome: 'cappellino' },
   fascia: { nome: 'fascia di maglia', maglia: true, disegno: 'greca' },
@@ -126,7 +126,20 @@ function berretto(G, T, C, d, seme) {
     const x = (a / PI2 + .5) * giri, i = Math.floor(x), t = x - i
     return giro[i % giri] * (1 - t) + giro[(i + 1) % giri] * t
   }
+  /** Il berretto morbido: aderente al capo, e la stoffa in più cade tonda sulla nuca, con due o tre pieghe che la tirano. */
+  const morbido = (a, v, e = 0) => {
+    const s = v * (v ? lungo(angoli, a) : 1), dietro = Math.max(0, -Math.cos(a)), S0 = .98
+    // quanto si è vicini al centro della caduta: dietro, a metà fra la cima e l'orlo
+    const d = Math.acos(lim(Math.sin(s) * Math.sin(S0) * Math.cos(a - PI - .16 * Math.sin(seme)) + Math.cos(s) * Math.cos(S0), -1, 1))
+    const peso = Math.exp(-((d / .62) ** 2)) * sfuma(1, .74, v), sotto = Math.exp(-(((d - .46) / .30) ** 2)) * dietro * sfuma(.42, .66, v) * sfuma(1, .88, v)
+    const cima = sfuma(.34, 0, v), fascia = sfuma(.80, .90, v)
+    const pieghe = .0024 * Math.sin(s * 15 + .9 * Math.sin(a * 2 + seme) + .5 * Math.sin(a * 5)) * sotto + .0010 * Math.sin(a * 3 + v * 7 + seme) * sfuma(.1, .35, v) * sfuma(.86, .66, v)
+    const spicchi = -.0021 * (1 - Math.abs(Math.sin(a * 4))) ** 5 * sfuma(.42, .12, v) * sfuma(0, .05, v), coste = fascia * (.0007 * Math.cos(a * 56) - .0006)
+    const p = suTesta(v ? a : 0, s, .0050 + .0036 * sfuma(.92, .62, v) + T.cima * cima + spicchi + pieghe + coste + peso * T.cade * .62 + e)
+    p[1] -= peso * T.cade * .42; p[2] += peso * T.cade * .34; p[0] += peso * .006 * Math.sin(seme * 2.1); return p
+  }
   const sacco = (a, v, e = 0) => {
+    if (T.cade) return morbido(a, v, e)
     const raccolta = sfuma(.66, .05, v), pence = Math.sin(a * 4 + .22 * Math.sin(5 * v)) ** 2
     const piega = raccolta * sfuma(0, .16, v) * (.0025 + (T.alto ?? 0) * .12) * (pence - .42)
     // Le trecce scompaiono sotto il risvolto a coste. L'imboccatura è
