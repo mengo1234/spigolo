@@ -23,9 +23,10 @@ const lavoro = []
 for (const [pacco, M] of Object.entries(tagli)) {
   if (nuove && !indietro.includes(pacco)) continue
   const T = [...M.values()].sort((a, b) => a[1] - b[1]), R = righe[pacco] ?? []; if (T.length !== R.length) { console.warn(pacco, 'testi e tagli non combaciano: saltato'); delete firme[pacco]; continue }
-  T.forEach((t, i) => { const r = R[i], detto = r.parti ? r.parti.map((p) => p.testo ?? r.testo).join(' ') : r.leggi ?? r.testo; lavoro.push({ pacco, da: t[1], dura: t[2], parole: fonemi(detto, r.lingua ?? 'it').map((w) => w.map(([s]) => s).join('')), forti: fonemi(detto, r.lingua ?? 'it').map((w) => w.map(([, f]) => f)) }) })
+  T.forEach((t, i) => { const r = R[i], detto = r.parti ? r.parti.map((p) => p.testo ?? r.testo).join(' ') : r.leggi ?? r.testo; const P = fonemi(detto, r.lingua ?? 'it'); lavoro.push({ pacco, da: t[1], dura: t[2], parole: P.map((w) => w.map(([s]) => s).join('')), forti: P.map((w) => w.map(([, f]) => f)), pause: P.map((w) => w.pausa ?? 0) }) })
 }
-if (!vuole('--gia') && lavoro.length) {
+if (vuole('--rifinisci')) { writeFileSync(join(dove, 'lavoro.json'), JSON.stringify(lavoro)); execFileSync('python', ['strumenti/allinea-parlato.py', dove, '--rifinisci'], { stdio: 'inherit' }) } // il modello ha già detto la sua: si rifanno solo i confini nell'onda
+else if (!vuole('--gia') && lavoro.length) {
   for (const f of ['tratti.npy', 'inizi.npy']) rmSync(join(dove, f), { force: true }) // sono delle voci di prima
   writeFileSync(join(dove, 'lavoro.json'), JSON.stringify(lavoro)); execFileSync('python', ['strumenti/allinea-parlato.py', dove, ...(nuove ? ['--modello', MODELLO] : [])], { stdio: 'inherit' })
   if (!nuove) copyFileSync(join(dove, 'modello-9.npz'), MODELLO)
