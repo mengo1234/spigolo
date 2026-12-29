@@ -63,7 +63,7 @@ export class Palco {
   /** Si lascia il mondo aperto (a casa, a Scuola): il punto della missione resta salvato, a schermo non resta niente. */
   esci() {
     if (this.parlaQui) this.parlaQui.hidden = true
-    const H = this.H, s = this.scena; if (!H.S) return; H.interrompi(); H.attivo = this.eraAttivo = false; this.regia.mostra(null); this.regia.scriviCompito(null); if (this.primaD) { this.primaD = false; this.regia.inquadra(s.c, null); s.dimensiona() }
+    const H = this.H, s = this.scena; if (!H.S) return; H.interrompi(); H.attivo = this.eraAttivo = false; this.regia.mostra(null); this.regia.scriviCompito(null); if (this.primaD) { this.primaD = false; s.aFuoco = null; this.regia.inquadra(s.c, null); s.dimensiona() }
     if (this.eraNotte) this.scenografia.buio(0, s.r, s.c, H.d, this.tu.occhio(A)); this.eraNotte = 0; this.compagnia.passo(0, [], s.c, this.tu); this.inMano({})
   }
   /** Dal mondo aperto, a ogni fotogramma, dopo la camera del gioco. */
@@ -76,7 +76,7 @@ export class Palco {
     this.scenografia.passo(dt, { cose: this.tutte(H), aria: H.aria, storia: H.storia, dialogo: H.dialogo, attivo: H.attivo && !su }, camera, d); this.compagnia.passo(dt, L, H.dialogo && this.regia.fov ? this.regia.vista : camera /* mentre si parla conta la camera della scena: quella di gioco sta dietro di te, e chi parla restava in versione semplice */, tu, H.dialogo ? 4 : 3); this.inMano(d)
     pulsanteInvito(this, camera, A); this.bomba.passo(dt, mia, mia?.umore, { scena: !!D, riga: this.ascolto, freddo: gelo, fatica: dentro()?.fiato.stanco ?? 0 })
     const F = this.alito ??= new Alito(this.mondo.scena); for (const a of this.compagnia.attori.values()) if (a.volto && a.s.gruppo.visible && a.s.gruppo.position.distanceToSquared(camera.position) < 120) F.da(a.s.testa, a.volto.out, a.volto.gelo, dt); if (D) F.da(this.scena.tu.testa, this.bomba.volto.out, gelo, dt); F.passo(dt)
-    if (H.dialogo) { this.regia.inquadra(camera, H.dialogo, this.compagnia, this.mondo, tu, dt); this.primaD = true; this.scena.tu.gruppo.visible = true } else if (this.primaD) { this.primaD = false; this.regia.inquadra(camera, null); this.scena.dimensiona() }
+    if (H.dialogo) { this.regia.inquadra(camera, H.dialogo, this.compagnia, this.mondo, tu, dt); this.scena.aFuoco = this.regia.fermoA ? camera.position.distanceTo(this.regia.fermoA) : null; this.primaD = true; this.scena.tu.gruppo.visible = true } else if (this.primaD) { this.primaD = false; this.scena.aFuoco = null; this.regia.inquadra(camera, null); this.scena.dimensiona() }
   }
   /** Chi gioca, mentre parla, si tira su e abbassa le braccia: così non copre chi ha davanti. */
   inPiedi(p, dt) {
