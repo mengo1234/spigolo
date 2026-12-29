@@ -7,7 +7,7 @@ if [ "$GRUPPO" -le 2 ]; then
   POSTI=bosco
   if [ "$GRUPPO" = 2 ]; then POSTI=festa; fi
   export POSTI SU=spento
-  node prove/ultra63.mjs >"$D/serie.log" 2>&1 || errore=1
+  SOLO_TEMPI=1 node prove/ultra63.mjs >"$D/serie.log" 2>&1 || errore=1
   tail -12 "$D/serie.log" |cut -c1-230
   node prove/giro-fluido.mjs chiudi
 fi
