@@ -28,7 +28,7 @@ window.metti = (S) => {
   if (S.gara) { gara.className = 'su'; S.gara.forEach((t, i) => { gara.children[i].textContent = t }) }
   if (S.radio) { regia.viaRadio({ nome: S.radio[0], id: 'toni', voce: {}, tinta: '#7fd1ff' }, S.radio[1], null, 99) }
   if (S.riga || S.scelte) regia.mostra({ finito: false, persone: {}, riga: { chi: 'x', nome: S.riga?.[0] ?? 'Toni', testo: S.riga?.[1] ?? 'Allora?' }, scelta: S.scelte && { t: 1, dura: 10, opzioni: S.scelte.map(([figura, parole], i) => ({ figura, parole, che: S.scelte.length === 2 ? ['no', 'si'][i] : ['no', 'parla', 'si'][i] })) } }, null, null, () => {})
-  if (S.avviso) { av.textContent = S.avviso[0]; av.className = `su ${S.avviso[1]}${S.avviso[0].length > 34 ? ' lungo' : ''}` }
+  if (S.avviso) { av.textContent = S.avviso[0]; av.className = `su ${S.avviso[1]}${S.avviso[0].length > 28 ? ' lungo' : ''}` }
   if (S.premio) { av.innerHTML = `<svg class="ico"><use href="#i-coppa"/></svg><small></small><span></span>`; av.children[1].textContent = S.premio[0]; av.children[2].textContent = S.premio[1]; av.className = 'su premio' }
   if (S.medaglia) { const m = S.medaglia; av.innerHTML = `<span class="disco-m"><svg class="ico"><use href="#i-coppa"/></svg></span><span class="m-nome">${m.nome}!</span><span class="m-tempo">${m.tempo}</span><span class="m-sotto"><span>Porte ${m.porte}</span><span class="nuovo">Record!</span><span class="manca">${m.manca}</span></span><span class="m-ancora">Mano su: ancora</span>`; av.className = `su medaglia ${m.nome.toLowerCase()}` }
   if (S.cartello) regia.cartello(S.cartello)
