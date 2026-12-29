@@ -30,6 +30,8 @@ const cambi = {
   riprese:[[0,'toni'],[2.69,'fumagalli'],[5.90892,'sepp'],[8.60892,'cardamone'],[12.78892,'greta'],[16.76892,'milo']],
 }
 export function interprete(pacco, da = 0, posto) {
+  // I sei passanti hanno un timbro solo loro, lo stesso della storia: niente registro né cadenza sopra.
+  if (/^(incontri|misure|inviti|incarichi)-(luca|marta|samuel|otto|nives|jonas)\b/.test(pacco)) return
   if (pacco.startsWith('banco-')) return chiave('banco/' + (posto ?? pacco))
   if (Object.hasOwn(cambi,pacco)) return chiave(cambi[pacco].findLast(([t])=>da>=t)[1])
   if (pacco === 'rivali-pista' && posto != null) return chiave('rivale/' + posto)
