@@ -1,2 +1,1 @@
-// Per le prove che girano nella pagina: lì «three» senza percorso non si trova, da qui sì.
-export { Raycaster, Vector3 } from 'three'
+export * from 'three' // per le prove che girano dentro la pagina

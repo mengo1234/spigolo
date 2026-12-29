@@ -13,7 +13,7 @@ import { mosseSoccorso } from './figure-soccorso.js'
 import { tecnicaGesti } from './tecnica-gesti.js'
 import { specchio, tecnica } from './tecnica.js'
 import { passoPista, appoggioBastone } from './passo-pista.js'
-import { esceDiPista, cambioInPista, fineDissolvenza, preparaCambio, raccordaCambio } from './cambio-presa.js'
+import { esceDiPista, cambioInPista, fineDissolvenza, preparaCambio, raccordaCambio, passaStato } from './cambio-presa.js'
 import { impugnaPista, imbottisciPresa } from './presa-pista.js'
 import { cosaInMano } from './in-mano.js'
 import { gestoInPista, liberaPunta, ditaGesto } from './gesti-pista.js'
@@ -56,7 +56,7 @@ export const QUALITA_PISTA = {
   leggera: { quanti: 2, tieni: 3, entra: 9, oltre: 26, inPiu: 1, fine: 0, caschi: [2, 2], ms: 1.5 },
   media: { quanti: 3, tieni: 4, entra: 14, oltre: 38, inPiu: 2, fine: 3.5, caschi: [1, 2], ms: 2 },
   alta: { quanti: 4, tieni: 6, entra: 18, oltre: 55, inPiu: 3, fine: 5, caschi: [1, 2], ms: 2 },
-  ultra: { quanti: 9, tieni: 14, entra: 26, oltre: 85, inPiu: 4, fine: 14, caschi: [0, 1], ms: 4, medie: true },
+  ultra: { quanti: 9, tieni: 14, entra: 40, oltre: 85, inPiu: 4, fine: 14, caschi: [0, 1], ms: 4, medie: true },
 }
 const N = 83, LIV = 215 * 4, AVANTI = 0.03, CARNAGIONE = [0xc9a08c, 0xc9a08c, 0xb98a72, 0xc7a797, 0xa9775a, 0x8a5d42, 0xbf9079, 0x6b4531]
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), Q_ = () => new THREE.Quaternion(), Y = V(0, 1, 0), MEZZO = Q_().setFromAxisAngle(Y, Math.PI), M4 = new THREE.Matrix4(), UNO = V(1, 1, 1), respiro = () => new Promise((r) => setTimeout(r, 0))
@@ -271,10 +271,13 @@ export class CorpiPista {
       const p = this.pronti.get(n); if (!p) { const u = this.urgenza(n, dist, male); if (u < this.vicino) { this.vicino = u; this.attesa = n } return }
       if (dist > entra || this.usati >= Q.quanti + (male ? Q.inPiu : 0)) return
       if (!disegnabile(p.g)) return // la figura leggera resta finché il corpo vero non è pronto anche sulla scheda grafica
-      p.passo = p.peso = p.stile = null
+      const m = n.media; if (m && m.mix < 1 && !male && !n.azione && n.g.visible) return // la media sta ancora prendendo il posto della leggera: un cambio per volta
+      if (m && m.cop && m.dentro && m.pari < 1 && !male && !n.azione && n.g.visible) { m.chiama = true; return }
+      p.passo = p.peso = p.stile = null; p.daMedia = m?.mix >= 1; if (p.daMedia) { passaStato(m, p); if (m.quando >= 0) p.recupera = Math.min(.3, this.medie.ora + dt - m.quando) }
       n.corpoVero = p; p.mix = 0; p.esce = false; this.usati++; n.corpo.add(p.g); this.anima(n, p, dist, 0); if (n.azione?.fer && !p.carne.scritta) { p.g.updateWorldMatrix(true, false); this.eredita?.(n, p) } return // già ferito da lontano: le macchie passano sul corpo nuovo
     }
-    o.esce = esceDiPista(dist, entra); this.anima(n, o, dist, dt)
+    const esce = esceDiPista(dist, entra); if (esce && !o.esce && o.mix >= 1 && n.media) o.daMedia = true // esce verso la media, anche se era entrato dalla leggera
+    o.esce = esce; this.anima(n, o, dist, dt)
   }
   /** Chi si cuce prima (il numero più basso): chi è a terra, poi quello contro cui si sta andando, poi il più vicino. */
   urgenza(n, dist, male) {
@@ -289,14 +292,14 @@ export class CorpiPista {
     o.mix = Math.min(1, Math.max(0, o.mix + (o.esce ? -dt : dt) * (cambio ? 3 : 5))); if (o.esce && !o.mix) return this.svesti(n)
     const Q = this.Q, L = o.maglie[0] && dist < this.daVicino(o) * (o.L ? 0.9 : 1.1) ? 0 : 1, D = K.datiOssa, k = o.riga * K.RIGA + LIV, cose = cambio ? o.mix >= fineDissolvenza : o.mix > 0.5
     const copertura = cambio ? Math.min(1,o.mix/fineDissolvenza) : o.mix
-    o.L = L; o.visto = this.giro; o.g.visible = true; D[k] = L; D[k + 1] = -5; D[k + 2] = copertura; D[k + 3] = 1; if (o.maglie[0]) o.maglie[0].visible = !L; o.maglie[1].visible = !!L; if (!L) { const punti = this.persone?.()?.punti; if (punti) fascia(o.maglie[0].geometry, punti / Math.max(.3, dist - .6)) } n.maglie[0].parent.visible = copertura < 1; o.copre = copertura; o.cose = cose
+    o.L = L; o.visto = this.giro; o.g.visible = true; D[k] = L; D[k + 1] = -5; D[k + 2] = copertura; D[k + 3] = 1; if (o.maglie[0]) o.maglie[0].visible = !L; o.maglie[1].visible = !!L; if (!L) { const punti = this.persone?.()?.punti; if (punti) fascia(o.maglie[0].geometry, punti / Math.max(.3, dist - .6)) } n.maglie[0].parent.visible = copertura < 1 && !o.daMedia; o.copre = copertura; o.cose = cose
     for (const m of o.ferri) { m.visible = cose; m.geometry = formaAttrezzo(m, dist, Q.fine) } o.teste[0].visible = cose && dist < Q.fine * 1.2; o.teste[1].visible = cose && !o.teste[0].visible; if (o.zaini) { o.zaini[0].visible = cose && dist < Q.fine * 1.2; o.zaini[1].visible = cose && !o.zaini[0].visible }
     const ombra = n.ombra !== false; if (o.ombra !== ombra) { o.ombra = ombra; for (const m of o.maglie) if (m) m.castShadow = ombra }
-    NeveA.passo(o, n, dist, dt, this.persone()?.mondo); o.dt = dt; this.posa(o, n.maglie[0].morphTargetInfluences, n.forma === 'soccorso' ? senzaSci(o.k, o.C) : n.forma === 'paura' ? paura(n.tavola, o.k) : mosse(n.tavola, n.forma === 'ferma', o.k), n); const perso = n.azione?.perso; if (perso?.casco === 'vuole') this.salta?.(n, o, o.teste[0].visible ? 0 : 1); this.viso?.(n, o); if (perso?.casco === 'via') for (const T of o.teste) T.visible = false
+    NeveA.passo(o, n, dist, dt, this.persone?.()?.mondo); o.dt = o.recupera || dt; o.recupera = 0; const mix = o.mix; if (o.daMedia) o.mix = 1 /* la posa non riparte dalla leggera */; this.posa(o, n.maglie[0].morphTargetInfluences, n.forma === 'soccorso' ? senzaSci(o.k, o.C) : n.forma === 'paura' ? paura(n.tavola, o.k) : mosse(n.tavola, n.forma === 'ferma', o.k), n); o.mix = mix; const perso = n.azione?.perso; if (perso?.casco === 'vuole') this.salta?.(n, o, o.teste[0].visible ? 0 : 1); this.viso?.(n, o); if (perso?.casco === 'via') for (const T of o.teste) T.visible = false
   }
   /** Fin dove si vede la maglia più fine. Chi è ferito a fondo la porta anche col livello leggero, e da un po' più lontano: è lì che si guarda. */
   daVicino(o) { const a = o.n.azione; return a?.monco || a?.aperto ? Math.max(4.5, this.Q.fine * 1.6) : this.Q.fine }
-  svesti(n) { const o = n.corpoVero; if (!o) return; o.g.visible = false; o.g.removeFromParent(); n.corpoVero = null; this.usati--; n.maglie[0].parent.visible = true }
+  svesti(n) { const o = n.corpoVero; if (!o) return; o.g.visible = false; o.g.removeFromParent(); n.corpoVero = null; this.usati--; n.maglie[0].parent.visible = !(o.daMedia && n.media && !n.ossuto); if (o.daMedia && n.media) passaStato(o, n.media); o.daMedia = false }
 
   /** Il secondo livello, da qualche metro a oltre cento: una maglia sola per tutti (gente-media.js). Si chiama a ogni quadro, quando si sono mossi tutti. */
   conMedie(scena, lista, dt) {
