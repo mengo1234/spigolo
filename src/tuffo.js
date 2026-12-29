@@ -158,13 +158,15 @@ function gira(d, va, x, z, pos, mira, dt, w) {
 export function vediChiCade(d, M, yaw, x, y, z, pos, mira, dt) {
   let A = d.vistaCaduta; if (!d.caduta && !A) return
   const S = M.paesaggio?.sagome, alto = (X, Z) => Math.max(M.altezza(X, Z), S?.cima?.(X, Z) ?? -Infinity), fermo = d.caduta || d.v < 2.5
-  const libero = (X, Y, Z) => { const L = Math.hypot(X - x, Z - z) || 1, n = Math.ceil(L / 0.35); for (let i = 2; i <= n; i++) { const t = i / n; if (alto(x + (X - x) * t, z + (Z - z) * t) + 0.12 > y + 0.55 + (Y - y - 0.55) * t) return false } return true }
-  const posto = (a) => { const f = yaw + a, X = x - Math.sin(f) * 4.9, Z = z + Math.cos(f) * 4.9; return [X, Math.max(alto(X, Z) + 1.3, y + 1.7), Z] }
-  A ??= { m: new Molla(2.4), va: 0, t: 0, chiusa: 0 }; if (!A.m.x) A.m.metti([0])
+  // `tutto`: si devono vedere anche il bacino e i due fianchi, non solo un pezzo di casco dietro l'orlo del masso
+  const raggio = (X, Y, Z, su, lato) => { const D = Math.hypot(X - x, Z - z) || 1, x0 = x - (Z - z) / D * lato, z0 = z + (X - x) / D * lato, n = Math.ceil(D / 0.35); for (let i = 2; i <= n; i++) { const t = i / n; if (alto(x0 + (X - x0) * t, z0 + (Z - z0) * t) + 0.12 > y + su + (Y - y - su) * t) return false } return true }
+  const libero = (X, Y, Z, tutto) => raggio(X, Y, Z, 0.55, 0) && (!tutto || (raggio(X, Y, Z, 0.3, 0) && raggio(X, Y, Z, 0.5, 0.55) && raggio(X, Y, Z, 0.5, -0.55)))
+  const posto = (a) => { const f = yaw + a, X = x - Math.sin(f) * 4.9, Z = z + Math.cos(f) * 4.9; return [X, Math.max(alto(X, Z) + 1.3, y + 2.1), Z] }
+  A ??= { m: new Molla(2.7), va: 0, t: 0, chiusa: 0 }; if (!A.m.x) A.m.metti([0])
   if ((A.t -= dt) <= 0) { A.t = 0.15
     if (!fermo) A.va = 0
     else if (A.va ? libero(...posto(A.va)) : libero(pos.x, pos.y, pos.z)) A.chiusa = 0
-    else if (++A.chiusa > 1) { let meglio = null; for (let i = 1; i <= 12; i++) { const a = (i % 2 ? 1 : -1) * Math.ceil(i / 2) * Math.PI / 6; if (libero(...posto(a)) && (!meglio || Math.abs(a - A.m.x[0]) < Math.abs(meglio - A.m.x[0]))) meglio = a } if (meglio) { A.va = meglio; A.chiusa = 0 } }
+    else if (++A.chiusa > 1) for (const tutto of [true, false]) { let meglio = null; for (let i = 1; i <= 16; i++) { const a = (i % 2 ? 1 : -1) * Math.ceil(i / 2) * Math.PI / 8; if (libero(...posto(a), tutto) && (!meglio || Math.abs(a - A.m.x[0]) < Math.abs(meglio - A.m.x[0]))) meglio = a } if (meglio) { A.va = meglio; A.chiusa = 0; break } }
   }
   d.vistaCaduta = A; const a = A.m.va([A.va], dt)[0], k = dolce(0, 0.5, Math.abs(a)); if (!A.va && Math.abs(a) < 0.004) { if (!d.caduta) d.vistaCaduta = null; return }
   pos.lerp(P0.set(...posto(a)), k); mira.lerp(P1.set(x, y + 0.7, z), k)
