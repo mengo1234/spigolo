@@ -22,6 +22,7 @@ const SCENE = {
   accecante: { armi: [['accecante', 0]], viste: { accecante: [[-0.16, 0.12, 0.26], [0, 0.005, 0], 32] } },
   incendiaria: { armi: [['incendiaria', 0]], viste: { incendiaria: [[0.14, 0.10, 0.25], [0, 0, 0], 32] } },
   appiccicosa: { armi: [['appiccicosa', 0]], viste: { appiccicosa: [[-0.10, 0.12, 0.20], [0, 0, 0], 32] } },
+  granataVernice: { armi: [['granataVernice', 0]], viste: { granataVernice: [[0.15, 0.10, 0.22], [0, 0.002, 0], 32] } },
   granateOggi: { armi: [['granata', 0]], viste: { granata: [[-0.14, 0.11, 0.24], [0, 0.01, 0], 34] } },
   confronto: { armi: [['pompa', 0.42], ['lanciavernice', 0.14], ['caccia', -0.04], ['doppietta', -0.27]], viste: { fianco: [[2.3, 0.2, -0.22], [0, 0.03, -0.22], 34] } },
 }

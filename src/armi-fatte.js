@@ -162,8 +162,19 @@ export function appiccicosa(B, parte = 'corpo') {
   if (parte === 'spina') { B.con('#dfe3e6', 'pvc').griglia(20, 12, (u, v) => { const x = (u - 0.5) * 0.74, z = (v - 0.5) * 0.74, r = Math.hypot(x, z), k = r > 0.37 ? 0.37 / r : 1; return [x * k, -0.182 - 0.05 * Math.max(0, x * k - 0.1) ** 2 * 6, z * k] }, { metri: [0.7, 0.7] }); B.con('#e8902a', 'pvc').scatola([0.20, 0.008, 0.12], [0.44, -0.205, 0], [0, 0, -0.2], 0.003) }
 }
 
+/** La granata di vernice: palla morbida a otto spicchi, piena da far tendere la gomma, col fondo schiacciato, il collare bianco, il tappo a strappo e le colature di chi l'ha riempita. */
+export function granataVernice(B, parte = 'corpo') {
+  if (parte === 'corpo') {
+    const R = (g, f) => 0.355 * (1 - 0.055 * Math.abs(Math.cos(g * 4)) ** 7 * Math.sin(f) ** 0.7) * (1 + 0.012 * Math.sin(g * 3 + 1) * Math.sin(f * 2)), P = (g, f, su = 0) => { const r = R(g, f) + su; return [Math.cos(g) * Math.sin(f) * r, Math.max(-0.318 - su, -Math.cos(f) * r * 0.96), Math.sin(g) * Math.sin(f) * r] }
+    B.con('#e0246c', 'vetro').griglia(112, 44, (u, v) => P(u * PI2, v * PI * 0.93), { giro: true, rovescia: true, metri: [2.2, 1.1] })
+    B.con('#f1eee6', 'pvc', 0.05).tornio([[0.070, 0.315], [0.150, 0.318], [0.158, 0.328], [0.158, 0.352], [0.148, 0.362], [0.118, 0.366], [0.112, 0.376], [0.112, 0.440], [0.102, 0.452], [0, 0.454]], 40); for (let i = 0; i < 20; i++) { const g = i / 20 * PI2; B.qui([Math.cos(g) * 0.112, 0.408, Math.sin(g) * 0.112], [0, -g, 0], () => B.scatola([0.010, 0.052, 0.016], [0, 0, 0], null, 0.004)) }
+    B.con('#ff4f8e', 'liscio'); for (const [g0, l, w] of [[0.6, 0.42, 0.030], [1.25, 0.24, 0.022], [3.7, 0.55, 0.034], [4.2, 0.30, 0.020]]) B.griglia(10, 22, (u, v) => { const t = v, gocciola = t > 0.82 ? 1 + 0.55 * Math.sin((t - 0.82) / 0.18 * PI) : 1, chiude = Math.sqrt(Math.max(0, 1 - Math.max(0, (t - 0.88) / 0.12) ** 2)), a = (u - 0.5) * 2, larga = w * (0.75 + 0.2 * Math.sin(t * 9 + g0)) * gocciola * chiude; return P(g0 + a * larga / 0.3 + 0.05 * Math.sin(t * 4 + g0), PI * (0.86 - l * t), 0.0008 + 0.011 * Math.sqrt(Math.max(0, 1 - a * a)) * gocciola * chiude) }, { metri: [0.1, 0.5] })
+  }
+  if (parte === 'spina') { B.con('#f1c21b', 'pvc', 0.05); nastro(B, (t) => { const a = -0.5 + t * PI * 1.25; return [[0.13 + 0.115 * Math.cos(a), 0.455 + 0.105 * Math.sin(a), 0], [Math.cos(a), Math.sin(a), 0], [0, 0, 1]] }, () => 0.075, 0.016, 28, { metri: 0.5 }) }
+}
+
 /** nome: [come si costruisce, raggio in metri, pezzi che si muovono, cerniera della leva in metri] */
-export const FATTE = { granata: [granata, 0.036, ['leva', 'spina'], [-0.0055, 0.064, 0]], fumogena: [fumogena, 0.032, ['leva', 'spina'], [-0.002, 0.0764, 0]], accecante: [accecante, 0.027, ['leva', 'spina'], [-0.002, 0.0706, 0]], incendiaria: [incendiaria, 0.034, ['spina']], appiccicosa: [appiccicosa, 0.018, ['spina']], granataNeve: [bombaNeve, 0.058], botti: [botti, 0.075] }
+export const FATTE = { granata: [granata, 0.036, ['leva', 'spina'], [-0.0055, 0.064, 0]], fumogena: [fumogena, 0.032, ['leva', 'spina'], [-0.002, 0.0764, 0]], accecante: [accecante, 0.027, ['leva', 'spina'], [-0.002, 0.0706, 0]], incendiaria: [incendiaria, 0.034, ['spina']], appiccicosa: [appiccicosa, 0.018, ['spina']], granataVernice: [granataVernice, 0.034, ['spina']], granataNeve: [bombaNeve, 0.058], botti: [botti, 0.075] }
 const pronte = new Map()
 /** La geometria in metri, costruita una volta sola. */
 function maglia(id, parte) { const k = `${id}/${parte}`; if (!pronte.has(k)) { const c = parte === 'leva' ? FATTE[id][3] : [0, 0, 0], B = new Banco(2); B.qui([-c[0], -c[1], -c[2]], [], () => FATTE[id][0](B, parte), 0.1); pronte.set(k, B.forma()) } const o = new THREE.Mesh(pronte.get(k), sostanza()); o.castShadow = o.receiveShadow = true; o.name = parte === 'corpo' ? id : parte; o.userData.condivisa = true; return o }
