@@ -386,8 +386,11 @@ def incidi(modello, copione, cartella, parte, parti, rifai=None):
         P = cast[q.get('timbro') or {'p0': 'luca', 'p1': 'marta', 'p2': 'samuel', 'p3': 'otto', 'p4': 'nives', 'p5': 'jonas'}.get(q['chi'], q['chi'])]  # timbro: chi presta la voce, quando chi parla è la folla
         ritmo, forza, pausa, vivo = UMORI[q['umore']]
         st, tedesco = S.stile(P['pesi'], P['passo'], P['intreccio']), q['lingua'] == 'de'
+        legge_tutto = q['testo'] if re.search(r'[.!?…]$', q['testo']) else q['testo'] + '.'  # una scelta scritta senza punto si legge comunque fino in fondo
+        if q.get('lettura'):
+            ritmo, vivo = ritmo * 1.05, vivo + .4  # la seconda lettura della stessa frase è un po' più svelta e più mossa
         unite = []
-        for f in (f.strip() for f in re.findall(r'[^.!?…]*[.!?…]+|[^.!?…]+$', q['testo'])):
+        for f in (f.strip() for f in re.findall(r'[^.!?…]*[.!?…]+|[^.!?…]+$', legge_tutto)):
             if not re.search(r'\w', f):
                 continue
             if unite and len(unite[-1]) < 14:
@@ -403,6 +406,8 @@ def incidi(modello, copione, cartella, parte, parti, rifai=None):
             pezzi = []
             for k, f in enumerate(unite):
                 lingua, letto = ('de', f) if tedesco else legge(f)
+                if q.get('suono') and k == 0 and n % 3 < 2:
+                    letto = f"<{q['suono']}> {letto}"  # laugh, breath, sigh: li sa fare il modello; una presa su tre resta senza, se il suono si mangia le parole
                 y = S.dice(letto, st, 5000 + 41 * i + 11 * n + k, lingua, P['ritmo'] * ritmo * (.8 if rifai and n % 2 else .9 if rifai else 1), 14, P['corpo'])
                 forte = np.flatnonzero(abs(y) > .012)
                 if not len(forte):

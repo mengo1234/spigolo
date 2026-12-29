@@ -14,4 +14,6 @@ case "$1" in
   riprese) python strumenti/timbri.py incidi /tmp/modello strumenti/battute-riprese.json uscita/riprese "$2" 8 ;;
   storie) python strumenti/timbri.py incidi /tmp/modello strumenti/battute-storie.json uscita/storie "$2" 12 | tee "uscita/storie-$2.txt" ;;
   storia) python strumenti/timbri.py incidi /tmp/modello strumenti/battute-storia.json uscita/storia "$2" 12 | tee "uscita/storia-$2.txt" ;;
+  provini-gente) mkdir -p trovati; python strumenti/timbri.py provini /tmp/modello uscita/provini trovati uscita/provini.json 5 "$(echo g1m,g2m,g3m,g1f,g2f g3f,nm,nf,tm,tf bm,bf,fermo-moroder,fermo-costa,fermo-pichler fermo-sanna,fermo-rinaldi,larice,mirte,luis,agnes | cut -d' ' -f$(($2 + 1)))" | tee "uscita/provini-$2.txt" ;;
+  gente) python strumenti/timbri.py incidi /tmp/modello strumenti/battute-gente.json uscita/gente "$2" 20 | tee "uscita/gente-$2.txt" ;;
 esac
