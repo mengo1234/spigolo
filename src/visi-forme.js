@@ -1,11 +1,14 @@
 // Le forme dei visi della gente comune: ogni persona è una mescolanza continua di teste vere (strumenti/volti-nuovi/forme.py) più i suoi tratti: naso, mandibola, zigomi, occhi, labbra, orecchie, peso, età, e un filo di asimmetria.
 // Qui ci sono la ricetta (che cosa mescola ciascuno, sempre la stessa per la stessa persona) e il campo: lo spostamento della pelle per angolo e altezza, che piega le teste di media distanza con capelli, barbe e cappelli.
 // La testa da vicino (visi-vicini.js) somma le stesse forme punto per punto, quindi avvicinandosi la faccia non cambia. Niente three.js: lo usa anche l'operaio che cuce.
+import { DI, gruppoDi, PACCHETTI } from './visi-di.js'
 let C = null, promessa = null
 /** cartella: public/gente/ . Senza questi file i visi restano quelli di visi.js. */
 export function caricaCampo(cartella) {
-  return promessa ??= Promise.all([fetch(cartella + 'teste/campo.json').then((r) => { if (!r.ok) throw new Error('campo: ' + r.status); return r.json() }), fetch(cartella + 'teste/campo.bin').then((r) => r.arrayBuffer())]).then(([J, b]) => {
-    C = { ...J.campo, nomi: J.nomi, forme: J.forme, teste: Object.fromEntries(Object.entries(J.campo.teste).map(([t, L]) => [t, L.map((q) => ({ a: new Int8Array(b, q.o, q.n), k: q.s / 127 }))])) }; return C
+  return promessa ??= Promise.all([fetch(cartella + 'teste/campo.json').then((r) => { if (!r.ok) throw new Error('campo: ' + r.status); return r.json() }), fetch(cartella + 'teste/campo.bin').then((r) => r.arrayBuffer())]).then(async ([J, b]) => {
+    const leggi = (L, b) => L.map((q) => ({ a: new Int8Array(b, q.o, q.n), k: q.s / 127 })), N = { ...J.campo, nomi: [...J.nomi], forme: J.forme, teste: Object.fromEntries(Object.entries(J.campo.teste).map(([t, L]) => [t, leggi(L, b)])) }
+    for (const n of PACCHETTI) { const [P, q] = await Promise.all([fetch(cartella + `teste/campo-${n}.json`).then((r) => r.json()), fetch(cartella + `teste/campo-${n}.bin`).then((r) => r.arrayBuffer())]); N.nomi.push(...P.nomi); for (const t in N.teste) N.teste[t].push(...leggi(P.campo.teste[t], q)) } // le forme in più dei gruppi: visi-di.js
+    C = N; return C
   }).catch((e) => { console.warn('[visi]', e); promessa = null; return null })
 }
 export const campoPronto = () => !!C
@@ -22,7 +25,8 @@ export const TINTE = {
 const TRATTI = { naso_largo: .8, naso_fuori: .9, naso_su: .8, mandibola: .7, zigomi: .8, mento_giu: .8, mento_fuori: .7, occhi_larghi: .55, occhi_alti: .6, mandorla: .5, labbra: .8, bocca: .7, fronte: .5, gobba: .8, orecchie: .7 }
 const STORTI = { naso_fuori: 0, mandibola: .30, zigomi: .35, occhi_alti: .40, mandorla: .30, bocca: .30, orecchie: .5, mento_giu: 0 }
 /** La ricetta di una persona: { f: { nome: quanto }, s: { nome: quanto di più a sinistra e di meno a destra }, origine }. r: un dado suo. */
-export function ricetta(r, { donna, vecchio, robusto = 0, bambino = false }) {
+export function ricetta(r, chi) { const R = { ...comune(r, chi), di: gruppoDi(chi) }; DI[R.di].ricetta?.(r, chi, R); return R }
+function comune(r, { donna, vecchio, robusto = 0, bambino = false }) {
   const L = donna ? DONNE : UOMINI, g = () => (r() + r() + r() - 1.5) * 1.35, dado = r(), f = {}, s = {} // g: a campana, quasi sempre fra -1.5 e 1.5
   const nostre = L.filter((n) => !ORIGINE[n]), altre = L.filter((n) => ORIGINE[n]), prima = dado < .84 || !altre.length ? nostre[r() * nostre.length | 0] : altre[r() * altre.length | 0], resto = (ORIGINE[prima] ? altre.concat(nostre) : nostre).filter((n) => n !== prima), seconda = resto[r() * resto.length | 0], k = seconda && ORIGINE[seconda] === ORIGINE[prima] ? r.fra(-.25, .5) : r.fra(-.1, .2)
   f[prima] = 1 - k; if (seconda) f[seconda] = k; const terza = L[r() * L.length | 0]; f[terza] = (f[terza] ?? 0) + r.fra(-.12, .12)
