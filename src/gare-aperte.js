@@ -7,6 +7,7 @@ import { PorteGara } from './porte-gara.js'
 import { nomePista } from './cartelli.js'
 import { recinto } from './recinti.js'
 import { scorta } from './scorta.js'
+import { partenza } from './partenza.js'
 
 const passi = (punti) => { const s = [0]; for (let i = 1; i < punti.length; i++) s.push(s[i - 1] + Math.hypot(punti[i][0] - punti[i - 1][0], punti[i][1] - punti[i - 1][1])); return s }
 
@@ -102,6 +103,7 @@ export class GareAperte {
     R.medaglia = m; return R
   }
   parti(g, d) {
+    if (!partenza.radio()) partenza.conta(0) // passando sotto l'arco già in corsa non si può aspettare: chi sta parlando finisce, e il «Via!» è solo scritto
     const porte = this.porte(g), rif = this.sfidante(g, porte.lista)
     this.attiva = { g, t: 0, s: 0, prese: 0, saltate: 0, i: 0, porte, rif, registro: new Registro(), parziale: 1, scarto: null }
     g.fine.visible = true; for (const r of g.reti) r.visible = true; g.faro.visible = false; const [tx, ty, tz, tg] = g.fine.userData.tabellone; g.fine.add(this.tabellone); this.tabellone.position.set(tx, ty, tz); this.tabellone.rotation.y = tg; this.S.ultimo = null; for (const q of this.lista) if (q !== g) { q.arco.visible = false; q.faro.visible = false }
@@ -206,8 +208,8 @@ export class GareAperte {
     const out = []; this.tregua = Math.max(0, this.tregua - dt); this.muoviBacchette(dt, d); this.vere.passo(dt, d)
     this.aiuto = d.aiuto; const A = this.attiva, C = this.griglia
     if (C) {
-      d.v = 0; d.trattieni = true; C.t -= dt; const n = Math.ceil(C.t - 0.3)
-      if (n < C.n && n > 0) { C.n = n; out.push({ tipo: 'conta', n }) }
+      d.v = 0; d.trattieni = true; if (C.n > 3 && partenza.aspetta(dt)) return out /* prima finisce chi parla alla radio */; C.t -= dt; const n = Math.ceil(C.t - 0.3)
+      if (n < C.n && n > 0) { C.n = n; partenza.conta(n); out.push({ tipo: 'conta', n }) }
       if (C.t <= 0.3) { d.trattieni = false; d.v = 6; this.griglia = null; out.push(this.parti(C.g, d)) }
       return out
     }

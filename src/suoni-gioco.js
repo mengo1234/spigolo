@@ -19,6 +19,15 @@ export class SuoniGioco {
   segreto() { [392, 523, 622, 784, 1047].forEach((f, i) => { this.s.nota(f, 0.5, 0.085, i * 0.09); this.s.nota(f * 2.01, 0.3, 0.025, i * 0.09 + 0.02) }) }
   premio() { [523, 659, 784, 1047, 1319].forEach((f, i) => this.s.nota(f, 0.34, 0.11, i * 0.085)); this.soffio(6000, 9000, 0.8, 0.05, { q: 3, quando: 0.35 }) }
   crepa() { this.soffio(2600, 160, 0.5, 0.75, { tipo: 'lowpass', attacco: 0.004 }); this.s.nota(52, 1.1, 0.4, 0.02) }
+  /** Il tonfo sordo dello strato debole che cede sotto la placca. */
+  tonfo() { this.scivola(72, 31, 0.95, 0.62, 'sine'); this.soffio(210, 60, 0.8, 0.7, { tipo: 'lowpass', attacco: 0.01 }); this.soffio(1700, 500, 0.6, 0.12, { quando: 0.1 }) }
+  /** L'airbag: lo scoppio della bombola e l'aria che riempie i cuscini. */
+  airbag() { this.soffio(5200, 1500, 0.16, 0.6, { q: 0.7, attacco: 0.003 }); this.soffio(2600, 420, 1.1, 0.42, { q: 0.8, quando: 0.08 }); this.s.nota(66, 0.3, 0.3) }
+  /** Il respiro sotto la neve: vicino all'orecchio, senza alti. */
+  fiato(k = 0.5) { this.soffio(420, 760, 0.7, 0.1 + 0.12 * k, { q: 0.7, attacco: 0.25 }); this.soffio(620, 260, 0.95, 0.09 + 0.12 * k, { tipo: 'lowpass', quando: 0.95, attacco: 0.12 }); this.scivola(62, 40, 0.13, 0.26, 'sine'); this.scivola(56, 38, 0.15, 0.18, 'sine', 0.24) }
+  pala(k = 0.6) { this.soffio(500 + 1500 * k, 220, 0.3, 0.1 + 0.3 * k, { tipo: 'lowpass', attacco: 0.02 }) }
+  sondata(vuota) { this.soffio(900, 300, 0.35, 0.14, { tipo: 'lowpass' }); if (!vuota) this.s.nota(104, 0.2, 0.3, 0.05) }
+  bip(f) { this.s.nota(f, 0.07, 0.085) }
   graffio() { this.soffio(3000, 1700, 0.26, 0.24, { q: 1.5 }) }
   neve() { this.soffio(900, 300, 0.6, 0.3, { tipo: 'lowpass' }) }
   goccia() { this.s.nota(1500 + Math.random() * 900, 0.3, 0.035); this.s.nota(1100 + Math.random() * 500, 0.4, 0.02, 0.16) }
