@@ -13,6 +13,7 @@ import { compilaPrima } from './ombre.js'
 import { verso } from './comparse.js'
 import { CorpoAttore } from './corpo-attore.js'
 import { sorso } from './cose-attori.js'
+import { SUOLA_SCI } from './scarponi.js'
 
 const G = 180 / Math.PI, limita = (x, a, b) => Math.min(b, Math.max(a, x)), liscio = (a, b, x) => { const t = limita((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) }
 const caso = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x) }
@@ -94,6 +95,7 @@ export class Attore {
       passi += o.sposta[0]; dietro = o.sposta[1]; p.passi = [dietro, dietro]; p.larghi = [passi, -passi] // il peso passa da una gamba all'altra: il bacino si sposta, i piedi no
     }
     p.tempo = t; S.applica(p); S.colloca(C.x, C.z, mondo, rotta, C.y); if (passi || dietro) S.gruppo.position.add(V1.set(passi * S.gruppo.scale.x, 0, dietro * S.gruppo.scale.x).applyQuaternion(S.gruppo.quaternion))
+    if (C.sci === false && !corico) S.gruppo.position.addScaledVector(V1.set(0, 1, 0).applyQuaternion(S.gruppo.quaternion), -SUOLA_SCI * S.gruppo.scale.x) // senza sci la suola sta sulla neve, non all'altezza dell'attacco
     if (corico) { corica(S.gruppo, corico); S.gruppo.updateMatrixWorld() }
     if (this.corpo) { this.corpo.casaMia(mondo); this.corpo.passo(d, C, C.lontano) }
     // bastoni in mano solo quando scia; fermo li ha piantati nella neve (li disegna la compagnia) e le mani sono libere

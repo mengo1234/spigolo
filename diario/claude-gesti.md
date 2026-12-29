@@ -84,3 +84,10 @@ Difetti visti e corretti dopo, da rivedere in partita:
 - Mano di Toni davanti al viso: era la carica del gesto `accusa` (`dito0`), con l'avambraccio quasi verticale. Ora parte dal petto: la punta sta 33-37 cm sotto il centro del viso. In Node non copre mai il viso da cinque angoli.
 - Passanti non pronti: errore della prova. Li metteva in `vivi.tutte`, che è la lista degli arredi; la compagnia riceve `H.tutte()`. Nel gioco non succede.
 - Grafica persa con Bomba: solo sul Mac, sul PC la scena passa. La causa della prima caduta **non è accertata** (Chrome non l'ha scritta). Il secondo tentativo usava lo stesso Chrome; ora ne parte uno nuovo e la prova scrive motivo, geometrie, trame e programmi.
+
+### Prova completa sul PC su a6f58f3a: cinque scene su cinque, Ultra, nessuna foto nera
+Visto a posto: Toni e Greta dritti sul pendio, la mano di Toni non copre più il viso, bocca nuova, il gruppo che aspetta (pose diverse, si voltano verso chi parla), Bomba che muove una mano dopo un secondo. Con la voce vera di Toni: 4 colpi in 3 battute (prima 2), bocca a 55 ms in media dall'accento, mano a 60. La grafica non si è persa.
+
+Corretto dopo quelle foto:
+- Chi non ha gli sci stava sollevato di 5,6 cm (l'altezza dell'attacco). In Node la caviglia scende da 13,8 a 8,2 cm.
+- A Bomba, fra 6,3 e 7,1 s, l'asta passava ancora sul petto: ora anche il gomito resta basso.
