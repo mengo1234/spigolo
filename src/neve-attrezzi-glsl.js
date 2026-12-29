@@ -8,7 +8,7 @@ export const uniformiNeve = (pezzo = 0, piede = 0) => ({ uZone: v4(4), uStatoN: 
 export const GRUMI = /* glsl */`
   float casoG(vec3 p){ return fract(sin(dot(p,vec3(12.98,78.23,37.72)))*43758.5); }
   float grumoN(vec3 p){ vec3 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); vec2 e=vec2(0.,1.); return mix(mix(mix(casoG(i),casoG(i+e.yxx),f.x),mix(casoG(i+e.xyx),casoG(i+e.yyx),f.x),f.y),mix(mix(casoG(i+e.xxy),casoG(i+e.yxy),f.x),mix(casoG(i+e.xyy),casoG(i+e.yyy),f.x),f.y),f.z); }
-  float sogliaN(float k, float su){ return 1.02-.86*k-.34*smoothstep(.05,.75,su)*smoothstep(0.,.3,k)+.34*(1.-smoothstep(-.1,.45,su)); } // sui fianchi dritti scivola via: resta a chiazze`
+  float sogliaN(float k, float su){ return 1.02-.86*k-.34*smoothstep(.05,.75,su)*smoothstep(0.,.3,k)+.34*(1.-smoothstep(-.1,.45,su))+.20*smoothstep(.2,.42,k)*(1.-smoothstep(.45,1.,k))*smoothstep(.05,.75,su); } // sui fianchi dritti scivola via: resta a chiazze`
 
 export const VERTICE = /* glsl */`
   uniform vec4 uZone[4], uStatoN[2]; uniform float uPiede, uPezzoN; varying vec4 vNz;

@@ -15,6 +15,8 @@ const CADUTA =  [0.70, 0.86, 0.98, 0.95, 0.84, 0.30, 0.95, 0.80]
 const VENTO =   [1.00, 0.62, 0.10, 0.08, 0.40, 0.00, 0.30, 0.20] // il puntale e lo scarpone riparano quello che hanno dietro
 const TREMA =   [1.00, 0.55, 0.14, 0.15, 0.75, 0.05, 0.12, 0.10] // punta e coda sbattono, sotto lo scarpone è fermo
 const COLPO =   [0.70, 0.60, 0.34, 0.36, 0.60, 0.12, 0.26, 0.30]
+/** L'ultima neve nelle conche dietro puntale e talloniera è pressata: vento e curve la consumano piano, la toglie lo scatto dell'attacco, un colpo di scarpone o il caldo. */
+const pressata = (z, q) => z === PUNTALE || z === TALLONIERA ? 0.05 + 0.95 * liscio(0.12, 0.38, q) : 1
 const SVELTA = 2.6 // quanto in fretta può cambiare una zona, al secondo: niente salti
 export const FERRI = [SPATOLA, DAVANTI, PUNTALE, TALLONIERA, DIETRO] // restano sullo sci quando ci si slaccia
 
@@ -35,7 +37,7 @@ export class NeveAttrezzi {
   /** Cade: come farina ('vento') o a pezzi. */
   perde(i, z, m, come) { const P = this.piedi[i]; m = Math.min(m, P.q[z]); if (m <= 0) return 0; P.q[z] -= m; this.conto.caduta += m; const u = this.cadute.at(-1); if (u && u.piede === i && u.zona === z && u.come === come) u.quanto += m; else if (this.cadute.length < 64) this.cadute.push({ piede: i, zona: z, quanto: m, come, umida: P.umido, crosta: P.crosta }); return m }
   /** Un colpo stacca un pezzo: si libera in un attimo, non sparisce. forza 0..1. La crosta tiene di più, la neve bagnata pure. */
-  colpo(i, forza, pesi = COLPO) { const P = this.piedi[i], tiene = (1 - 0.75 * P.crosta) * (1 - 0.35 * P.umido); for (let z = 0; z < N; z++) { const m = P.q[z] * limita(forza * pesi[z] * tiene, 0, 0.92); if (m > 0.015) P.molla[z] = Math.max(P.molla[z], m) } }
+  colpo(i, forza, pesi = COLPO) { const P = this.piedi[i], tiene = (1 - 0.75 * P.crosta) * (1 - 0.35 * P.umido); for (let z = 0; z < N; z++) { const m = P.q[z] * limita(forza * pesi[z] * tiene * (pesi === COLPO ? pressata(z, P.q[z]) : 1), 0, 0.92); if (m > 0.015) P.molla[z] = Math.max(P.molla[z], m) } }
   /** Lo scarpone entra o esce: la neve sotto si schiaccia, e quella attorno al puntale e alla talloniera cade. */
   scatto(i, dentro) { this.colpo(i, 1, dentro ? [0.1, 0.15, 0.5, 0.62, 0.12, 0.95, 0.2, 0] : [0.08, 0.1, 0.35, 0.42, 0.1, 0, 0.15, 0]) }
   /** Uno sci contro l'altro, o la suola grattata sull'attacco. */
@@ -70,8 +72,8 @@ export class NeveAttrezzi {
         const q = P.q[z]; if (q <= 0) continue
         const tiene = (1 - 0.93 * P.crosta) * (1 - 0.7 * P.umido), arriva = s + a + d + c > q ? 0 : 1 // finché ne arriva altrettanta non cala
         const riparo = z === DAVANTI ? 1 - 0.75 * liscio(0.05, 0.4, P.q[SPATOLA]) : z === DIETRO ? 1 - 0.5 * liscio(0.05, 0.4, P.q[DAVANTI]) : 1 // si pulisce dalla spatola all'indietro
-        const w = o.caduto ? 0 : arriva * tiene * VENTO[z] * riparo * (0.012 * liscio(1, 6, v) + 0.30 * soffia) * (0.12 * VENTO[z] ** 2 + q); if (w > 0) this.perde(i, z, w * dt, 'vento')
-        const t = arriva * tiene * TREMA[z] * trema * 0.10 * q; if (t > 0) this.perde(i, z, t * dt, 'trema')
+        const w = o.caduto ? 0 : arriva * tiene * VENTO[z] * riparo * (0.012 * liscio(1, 6, v) + 0.30 * soffia) * (0.12 * VENTO[z] ** 2 + q) * pressata(z, q); if (w > 0) this.perde(i, z, w * dt, 'vento')
+        const t = arriva * tiene * TREMA[z] * trema * 0.10 * q * pressata(z, q); if (t > 0) this.perde(i, z, t * dt, 'trema')
         if (caldo > 0 && P.q[z] > 0) { const m = Math.min(P.q[z], dt * caldo * (0.5 + 0.8 * P.q[z]) * (1 - 0.6 * P.crosta)); P.q[z] -= m; this.conto.sciolta += m; P.bagnato = Math.min(1, P.bagnato + m * 1.6) }
         if (P.molla[z] > 0) { const m = Math.min(P.molla[z], dt * SVELTA); P.molla[z] = Math.max(0, P.molla[z] - m); if (P.molla[z] < 1e-4) P.molla[z] = 0; this.perde(i, z, m, 'pezzo') }
       }

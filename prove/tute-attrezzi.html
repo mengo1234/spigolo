@@ -42,6 +42,7 @@ S.pezzo = async (id, o = {}) => {
   m.castShadow = m.receiveShadow = true; m.position.set(o.x ?? 0, o.y ?? 0, o.z ?? 0); m.rotation.set(o.rx ?? 0, o.ry ?? 0, o.rz ?? 0); if (o.aperto && m.morphTargetInfluences) m.morphTargetInfluences[2] = o.aperto; scena.add(m); (S.pezzi ??= []).push(m); return m
 }
 S.suolo = (y) => { if (y === null) neve.visible = false; else neve.position.y = y }
+S.scuro = (si) => neve.material.color.set(si ? 0x5b7086 : 0xe9f3ff) // fondo scuro: la neve che cade si legge
 S.giro = (mira, az, alzo, d) => { const a = az * Math.PI / 180, b = alzo * Math.PI / 180; return [mira[0] + Math.sin(a) * Math.cos(b) * d, mira[1] + Math.sin(b) * d, mira[2] + Math.cos(a) * Math.cos(b) * d] }
 /** Un punto attaccato a un osso della persona, nel mondo: così l'inquadratura segue la posa. */
 S.punto = (n, osso, x, y, z) => { const o = n.corpoVero, p = new THREE.Vector3(); n.g.updateMatrixWorld(true); o.P.punto(p, S.K.INDICE[osso], x, y, z); return o.g.localToWorld(p).toArray() }

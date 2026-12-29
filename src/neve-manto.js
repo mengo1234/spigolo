@@ -58,7 +58,7 @@ export class Manto {
   /** nv: NeveAttrezzi. Rifà la superficie solo quando la neve è cambiata abbastanza da vedersi. Torna true se ci ha lavorato. */
   passo(nv, vicino = true) {
     const m = this.m, A = nv.piedi[Math.max(0, this.piede)], B = this.piede < 0 ? nv.piedi[1] : A, E = this.era, q = (z) => (A.q[z] + B.q[z]) / 2; let c = 0, tanta = 0; for (let z = 0; z < 5; z++) { c = Math.max(c, Math.abs(q(z) - E[z])); tanta = Math.max(tanta, q(z)) } const lato = (A.lato + B.lato) / 2; c = Math.max(c, Math.abs(lato - E[5]) * 0.2)
-    m.visible = vicino && tanta > 0.05 && !!this.id && this.lama.visible && this.lama.geometry.index?.count > 0; m.morphTargetInfluences = this.lama.morphTargetInfluences; m.material.userData.U.uStatoM.value.set(0, A.crosta, A.umido, A.bagnato); if (!m.visible || c < 0.012) return false
+    m.visible = vicino && tanta > 0.05 && !!this.id && this.lama.visible && this.lama.geometry.index?.count > 0; m.morphTargetInfluences = this.lama.morphTargetInfluences; m.material.userData.U.uStatoM.value.set(0, A.crosta, A.umido, A.bagnato); if (!m.visible || c < 0.009) return false
     if (!this.p) this.prepara(); for (let z = 0; z < 5; z++) E[z] = q(z); E[5] = lato; this.scolpisci(E, A.crosta); return true
   }
   scolpisci(q, crosta) {
@@ -69,8 +69,8 @@ export class Manto {
       if (tavola) { const no = lis(0.36, 0.52, s), ta = lis(0.36, 0.52, -s), fr = 1 - lis(0.10, 0.19, Math.abs(s)); k0 = q[0] * no + q[4] * ta + q[1] * fr + q[2] * Math.max(0, 1 - no - ta - fr) }
       else { const sp = lis(0.48, 0.74, s), pu = lis(0.08, 0.15, s) * (1 - lis(0.24, 0.32, s)), ta = lis(0.09, 0.15, -s) * (1 - lis(0.31, 0.39, -s)), da = lis(0.24, 0.32, s) * (1 - sp), di = lis(0.31, 0.39, -s); k0 = q[0] * sp + q[1] * da + q[2] * pu + q[3] * ta + q[4] * di + 0.3 * (q[2] + q[3]) * Math.max(0, 1 - sp - pu - ta - da - di) }
       for (let i = 0; i < nx; i++) {
-        const a = j * nx + i, k1 = k0 * (1 + 0.6 * q[5] * lim(X[a] / (tavola ? 0.12 : 0.045), -1, 1)), k = lim(k1 * tra(0.52 + 0.80 * L[a], 1, lis(0.30, 1, k1)), 0, 1), g = G[a], cop = g - (1.0 - 0.95 * k - 0.30 * lis(0, 0.3, k))
-        H[a] = via[a] ? -0.02 : k < 0.02 ? -0.004 : lim(cop * 0.022, -0.004, 0.0026) + lis(-0.05, 0.07, cop) * (0.0078 * k * k * (0.35 + 1.1 * g) * bordo[a] + C[a] * lis(0.12, 0.8, k) * (0.62 + 0.6 * g)) * (1 - 0.3 * crosta) - 0.003 * (1 - bordo[a]); V[a * 3 + 1] = Y[a] + H[a]
+        const a = j * nx + i, k1 = k0 * (1 + 0.6 * q[5] * lim(X[a] / (tavola ? 0.12 : 0.045), -1, 1)), k = lim(k1 * tra(0.52 + 0.80 * L[a], 1, lis(0.30, 1, k1)), 0, 1), g = G[a], cop = g - (1.0 - 0.95 * k - 0.30 * lis(0, 0.3, k) + 0.20 * lis(0.2, 0.42, k) * (1 - lis(0.45, 1.0, k)))
+        H[a] = via[a] ? -0.038 + 0.018 * lis(0.02, 0.30, k) /* dentro l'attacco: da qui nasce il mucchietto, e cala con la neve */ : k < 0.02 ? -0.004 : lim(cop * 0.022, -0.004, 0.0026) + (lis(-0.05, 0.07, cop) * 0.0078 * k * k * (0.35 + 1.1 * g) * bordo[a] + lis(-0.10, 0.48, cop) * C[a] * lis(0.12, 0.8, k) * (0.85 + 0.6 * g)) * (1 - 0.3 * crosta) - 0.003 * (1 - bordo[a]); V[a * 3 + 1] = Y[a] + H[a]
       }
     }
     P.needsUpdate = true; const N = this.m.geometry.attributes.normal, n = N.array
