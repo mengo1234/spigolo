@@ -1,4 +1,4 @@
-import { SOPRA_COSCE } from './giacca-cosce.js'
+import { SOPRA_COSCE, SOTTO_ORLO } from './giacca-cosce.js'
 import { gomitoSegue, portata, ricorda } from './gomito.js'
 import { FORMA } from './gamba-viva.js'
 import { sopraNeve } from './contatto-arto.js'
@@ -142,6 +142,7 @@ if(disegno.w<.5){ float giu=1.-smoothstep(.0,.11,disegno.y-uFondo.z); transforme
 if(disegno.w>.5 && disegno.w<1.5) transformed+=normal*.009*max(uFletti.x,uFletti.y)*smoothstep(-.02,-.09,disegno.z)*(1.-smoothstep(mis.x+.14,mis.x+.24,disegno.y))*(1.-smoothstep(mis.w-.03,mis.w+.01,abs(disegno.x))); // dietro la giacca si scosta di un dito dal sedere che si tende
 // e la vita dei pantaloni, nascosta sotto la giacca, rientra invece di sbucarle dal davanti
 if(disegno.w<.5) transformed.z-=.05*max(uFletti.x,uFletti.y)*smoothstep(mis.x-.025,mis.x+.03,disegno.y)*smoothstep(-.02,.06,disegno.z);
+${SOTTO_ORLO}
 if(disegno.w>.5 && disegno.w<1.5){ // il fondo della giacca pende: resta indietro quando il corpo cambia inclinazione
   float g=1.-smoothstep(mis.x+.03,mis.x+.3,disegno.y); transformed.xz+=uMolle*g*(1.-smoothstep(mis.w-.02,mis.w+.02,abs(disegno.x)));
 }
@@ -328,7 +329,7 @@ float altezza_(vec3 d,float tipo){
     const o = new THREE.SkinnedMesh(T.g, mat); o.customDepthMaterial = ombraSnodata(G, (q) => { // anche l'ombra della giacca si stende sulle cosce; e i calzoni che ci stanno sotto rientrano, se no da piegati le macchiano la schiena
       Object.assign(q.uniforms, { uCosce: this.cosce, uFletti: this.fletti, mis: { value: new THREE.Vector4(Mi.orlo, Mi.spalla, Mi.anca, Mi.sx) } })
       q.vertexShader = q.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 disegno; uniform vec3 uCosce[4]; uniform vec2 uFletti; uniform vec4 mis;').replace('#include <skinning_pars_vertex>', '#include <skinning_pars_vertex>\n' + SOPRA_COSCE)
-        .replace('#include <begin_vertex>', '#include <begin_vertex>\nif(disegno.w<.5) transformed.xz*=1.-.20*max(uFletti.x,uFletti.y)*smoothstep(mis.x-.01,mis.x+.05,disegno.y);')
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\nif(disegno.w<.5) transformed.xz*=1.-.20*max(uFletti.x,uFletti.y)*smoothstep(mis.x-.01,mis.x+.05,disegno.y);\n' + SOTTO_ORLO)
         .replace('// giacca', 'if(disegno.w>.5 && disegno.w<1.5) sopraCosce(riposo_,transformed,mis.w,0.);')
     }); o.userData.tuta = true; o.castShadow = o.receiveShadow = true; o.frustumCulled = false; m.add(o); m.updateMatrixWorld(true)
     const ossa = T.ossa.map((n) => this.B[n])

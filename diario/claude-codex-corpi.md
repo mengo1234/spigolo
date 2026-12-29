@@ -91,3 +91,10 @@ Rosse anche senza le mie modifiche: cappucci-giacca, panca-calzoni (i calzoni en
 - La cintura dello zaino si sposta con la stessa stoffa e le resta sopra. Il quadratino nero sotto la lampo era la coda della cintura che spuntava da sotto: adesso sta appoggiata sulla giacca.
 - La macchia scura dietro, in curva: erano i pantaloni che premevano da sotto. La giacca sta un dito più in fuori sul sedere e i pantaloni rientrano.
 - Foto nello studio: `prove/giacca-curva-studio.mjs`. In partita: `prove/spigolo-giacca-curva.mjs`, sui Mac.
+
+## Tuffo: vivo in volo, camera di lato, testa nella neve fonda
+
+- In volo il corpo corregge di continuo: braccia, spalle, gambe, testa e inclinazione, più spesso quando va forte, e mai uguale a un altro tuffo. Giacca e lacci sbattono di più con la velocità, gli sci vibrano appena, e sterzando di testa ci si inclina.
+- Di testa la camera gira di lato di circa sessanta gradi e scende di quasi due metri, con calma. Sceglie la parte senza massi e alberi; se non ce n’è una resta dietro. Guarda sempre in basso, verso l’arrivo.
+- Chi arriva di testa nella neve fonda ci resta infilato, scalcia per circa un secondo e poi ricade. Sulla neve battuta cade come prima.
+- `prove/tuffo.mjs` controlla tutto questo.

@@ -17,9 +17,11 @@ vec4 sopraCosce(vec3 r,inout vec3 P,float largo,float fuori){
   vec3 a=mix(uCosce[2],uCosce[0],lato), b=mix(uCosce[3],uCosce[1],lato), e=normalize(b-a), n=av-giu; n=normalize(n-e*dot(n,e)); vec3 l=normalize(cross(e,n));
   vec3 d=base-a; float t=dot(d,e), s=dot(d,n), q=dot(d,l), ge=dot(giu,e), gs=min(dot(giu,n),0.);
   float strato=clamp((length(vec2(r.x/.186,r.z/.172))-1.)*.15,-.022,.016); // la fodera resta sotto la stoffa, le tasche sopra
-  float cade_=smoothstep(.03,.16,h), c=max(0.,x-.095)/.105, R=mix(.120,.104,clamp((t+h)/.40,0.,1.))*sqrt(max(.12,1.-.8*c*c))-(.012+.048*cade_)*exp(-r.x*r.x/.0017)-cade_*(.016+.020*min(1.,c))+fuori+strato; // la coscia è tonda di fuori; in mezzo la stoffa cala fra le gambe, e verso l'orlo si piega in giù e segue la coscia invece di restare tesa come una mensola
+  float cade_=smoothstep(.03,.16,h), c=max(0.,x-.095)/.105, R=mix(.120,.104,clamp((t+h)/.40,0.,1.))*sqrt(max(.12,1.-.8*c*c))-(.012+.042*cade_)*exp(-r.x*r.x/.0017)-cade_*(.013+.015*min(1.,c))+fuori+strato; // la coscia è tonda di fuori; in mezzo la stoffa cala fra le gambe, e verso l'orlo si piega in giù e segue la coscia invece di restare tesa come una mensola
   float l0=sale(R-s,.02), l1=sale(R-s-gs*h,.025), steso=clamp((l1-l0)/max(-gs,.10),0.,h);
   P=mix(P,a+e*(t+ge*h+(1.-ge)*steso)+n*(s+gs*h+l1)+l*q,W);
   return vec4(normalize(n+l*sign(q)*min(1.2,c*.9)),W*smoothstep(.0,.03,l1));
 }
 `
+/** I calzoni sotto l'orlo steso: la coscia si stringe attorno al suo asse dove la giacca la copre, così la tela non buca la stoffa che ci cade sopra. */
+export const SOTTO_ORLO = /* glsl */`if(disegno.w<.5){ float p_=smoothstep(.02,.40,mix(uFletti.y,uFletti.x,step(0.,disegno.x)))*smoothstep(.655,.745,disegno.y)*smoothstep(-.03,.05,disegno.z); vec2 a_=vec2(sign(disegno.x)*.09,0.); transformed.xz=mix(transformed.xz,a_+(transformed.xz-a_)*.74,p_); }`
