@@ -15,6 +15,7 @@ export function scritte(f) {
 export const ADULTI = ['gente', 'principiante', 'sbruffone', 'anziano', 'turista', 'padre'], TUTTI = [...ADULTI, 'maestro', 'bimbo', 'carabiniere', 'soccorso']
 /** I file dove le frasi sono scritte sul posto: chi le dice, e che cosa lì dentro è una scritta e non una voce. */
 export const FILE = {
+  'lago-gente': { chi: ['anziano'] }, 'hockey-lago': { chi: ['gente', 'anziano'] }, 'birilli-ghiaccio': { chi: ['gente', 'anziano'] },
   cubi: { chi: ADULTI, scritte: ['Tira!', 'Lancialo!', 'Bevi!', 'Braccia larghe, su!', 'Ruggisci!'] }, 'in-giro': { chi: ADULTI }, lotta: { chi: ADULTI }, 'corpi-lama': { chi: ADULTI }, 'gente-lama': { chi: ADULTI }, gatto: { chi: ADULTI }, investire: { chi: ADULTI },
   panico: { chi: ADULTI }, carabinieri: { chi: ['carabiniere'], scritte: ['Seminati!'] }, 'scansa-gente': { chi: ADULTI }, 'riparte-auto': { chi: ['autista'] }, 'occupanti-auto': { chi: ['autista'] }, autisti: { chi: ['gattista'] }, 'mezze-frasi': { chi: ['ospite'] }, 'inseguimento-auto': { chi: ['carabiniere'] }, 'fermo-scena': { chi: ['carabiniere'] },
 }

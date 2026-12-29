@@ -9,7 +9,7 @@ const offline = () => ({ name: 'offline', apply: 'build', closeBundle() {
   const giro = (d) => readdirSync(d).flatMap((f) => { const p = join(d, f); return statSync(p).isDirectory() ? giro(p) : [p] })
   const file = giro('dist').map((f) => relative('dist', f).replaceAll('\\', '/')).filter((f) => f !== 'sw.js' && !f.includes('/2k/') && !f.includes('sarto.worker')) // il sarto lavora solo sui computer, e senza rete si cuce come sui telefoni; i fogli da PC non si scaricano mai in anticipo: sui telefoni non servono
   const h = createHash('sha1'), H = {}; for (const f of file) { const b = readFileSync(join('dist', f)); h.update(f).update(b); H[f] = createHash('sha1').update(b).digest('hex').slice(0, 16) } H['./'] = H['index.html']
-  writeFileSync('dist/sw.js', `const N='spigolo-${h.digest('hex').slice(0, 12)}',F=${JSON.stringify(['./', ...file.filter((f) => !f.startsWith('gente/alta/') && !f.startsWith('interni/stubn-') /* le stanze vere della Stubn le chiede solo un computer, da vicino: senza rete resta l'immagine */)])}
+  writeFileSync('dist/sw.js', `const N='spigolo-${h.digest('hex').slice(0, 12)}',F=${JSON.stringify(['./', ...file.filter((f) => !f.startsWith('gente/alta/') && !f.startsWith('voci/gente-') /* le voci di chi passa si prendono quando qualcuno è vicino, poi restano */ && !f.startsWith('interni/stubn-') /* le stanze vere della Stubn le chiede solo un computer, da vicino: senza rete resta l'immagine */)])}
 // L'impronta di ogni file: quelli uguali si copiano dalla versione di prima, gli altri si scaricano e si controllano.
 const H=${JSON.stringify(H)}
 // La cache comprende tutte le zone ma un solo formato vocale per dispositivo.

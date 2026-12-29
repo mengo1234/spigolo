@@ -12,6 +12,7 @@ const ORIGINI = new Set(); for (const F of Object.values(FRASI)) for (const P of
 const tedesco = (t, motivo) => (ORIGINI.has(t) || /tedeschi/.test(motivo) ? TEDESCO.test(t) : /^(Halt! Das|Lass mich|Hilfe! Ich|He! Die|Noch a|Prost|Servus|Griaß|Grüß)/.test(t))
 /** motivo → [umore, suono]. laugh, breath e sigh sono suoni che il modello sa fare: pochi, dove una persona li farebbe davvero. */
 const TONO = [
+  [/^(hockey-lago|birilli-ghiaccio)/, 'felice'],
   [/^(urtato|male|lite|rinfaccia|occupanti-auto|autisti|lotta|in-giro|corpi-lama|gente-lama|tradisce)/, 'arrabbiato'], [/^(sfiorato|riconosce|scampata|sentieroBrontola|borbotta|nega|nonbasta|riparte-auto|panico|cubi)/, 'seccato'], [/^(valanga|attento|passaPiano|investire|gatto|chiedeMale|altroATerra|tuATerra|tuttoBene|scuolaPiano|dilà|paura|scansa-gente)/, 'preoccupato'],
   [/^(sentieroFiato|riposa|seduto)/, null, 'breath'], [/^(liteChiude|alza|male1)/, 'seccato', 'sigh'], [/^(superato|ripassa|saputo|offre|cammino|posto|scambio|filmo|spettatore|eccolo|forse|rifiutato|ripagato)/, 'sornione'], [/^(sentieroArrivo|sentieroPanorama|sentieroSaluto|sentieroSalutaTe|eccoti|partiamo|siamoQui|prost|ciao|grazie|posto|scusaAccetta)/, 'felice'], [/^(scusa|caduto|soccorso|chiamaSoccorso|notizie|avvisa|copre)/, 'serio'],
 ]

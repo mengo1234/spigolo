@@ -6,6 +6,7 @@ Dopo: node strumenti/allinea-parlato.mjs --nuove, per la bocca.
 """
 import concurrent.futures as cf
 import json
+import re
 import sys
 import zlib
 from importlib import import_module
@@ -22,6 +23,32 @@ DIALOGHI = ('fermo', 'strade-missioni', 'spacciatori', 'scelte di', 'incontri')
 SUBITO = ('sfiorato', 'urtato', 'scansa-gente', 'attento', 'passoDestra', 'passoSinistra', 'bomba scusa', 'bomba scontro', 'bomba caduta')
 
 
+VECCHIE = re.compile(r'^(pista-[MF]|compagno-[MF]|tavolo-\w+|servizio-\w+|agente|scuola|festa|istruttore)/')
+
+
+def togli_vecchie(indice, testi):
+    """Le incisioni della gente di prima, uguali per tutti: via le chiavi e i pacchetti che nessun altro usa."""
+    usa = lambda: {t[0] for L in indice['frasi'].values() for t in L} | {t[0] for L in indice['scene'].values() for c in L for t in c}
+    prima = usa()
+    tenute = {k: v for k, v in indice['frasi'].items() if not VECCHIE.match(k)}
+    via = prima - {t[0] for L in tenute.values() for t in L} - {t[0] for L in indice['scene'].values() for c in L for t in c}
+    # in un pacchetto che resta per altri restano anche i suoi tagli, così testi e tempi continuano a combaciare
+    indice['frasi'] = {k: v for k, v in indice['frasi'].items() if k in tenute or any(t[0] not in via for t in v)}
+    indice['frasi'] = {k: [t for t in v if t[0] not in via] for k, v in indice['frasi'].items()}
+    peso = 0
+    for p in via:
+        for e in ('ogg', 'm4a'):
+            f = QUI / 'public/voci' / f'{p}.{e}'
+            if f.exists():
+                peso += f.stat().st_size
+                f.unlink()
+    pc = QUI / 'CREDITI_AUDIO.md'
+    s = pc.read_text(encoding='utf8')
+    pc.write_text('\n'.join(r for r in s.split('\n') if not (r.startswith('| ') and r[2:].split('.ogg')[0] in via)), encoding='utf8', newline='\n')
+    print('tolti', len(via), 'pacchetti di prima,', round(peso / 1e6, 1), 'MB')
+    return [r for r in testi if r['pacco'] not in via]
+
+
 def main(*cartelle):
     parziale, cartelle = '--parziale' in cartelle, [c for c in cartelle if c != '--parziale']
     cast, copione = (json.loads((QUI / 'strumenti' / f).read_text(encoding='utf8')) for f in ('cast-timbri.json', 'battute-gente.json'))
@@ -33,6 +60,8 @@ def main(*cartelle):
     for k in [k for k, v in indice['frasi'].items() if v[0][0].startswith('dialoghi26-')]:
         del indice['frasi'][k]
     testi = [r for r in testi if not r['pacco'].startswith('dialoghi26-')]
+    if not parziale:
+        testi = togli_vecchie(indice, testi)
     gruppi = {}
     for i, q in enumerate(copione + [{**q, 'dove': q['anche']} for q in copione if q.get('anche') and not q.get('lettura')]):  # una frase detta in giro e anche in un dialogo sta in tutti e due i posti
         if (q['chiave'], q.get('lettura', 0)) in P:
