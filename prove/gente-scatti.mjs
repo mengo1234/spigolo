@@ -4,6 +4,8 @@
 //   px     di quanti punti dello schermo (1080 righe, angolo 75°) sta fuori dalla curva, 99º centesimo
 //   scatti quante volte al minuto, per persona, il bacino o la testa escono di più di 2 cm e di più di 1 punto
 //   giro   di quanti gradi il giro del bacino sta fuori dalla curva, 99º · fermi: fotogrammi in cui chi cammina resta fermo, ogni cento
+import { spawnSync } from 'node:child_process'
+import { fileURLToPath } from 'node:url'
 import { festa, orologio, TERRAZZE, avanza } from './banco-festa.mjs'
 import * as THREE from 'three'
 const SEC = +(process.env.SEC ?? 40), METRI = (process.env.METRI ?? '5,15,40,100').split(',').map(Number), TEMPI = (process.env.TEMPI ?? '45,30,vario').split(','), quali = process.argv.slice(2), VUOLE = quali.length ? quali : ['stubn', 'saxner', 'paese', 'sentieri', 'pista']
@@ -18,6 +20,8 @@ async function monta(quale, metri) {
   if (quale !== 'pista') { const F = await (await import('./banco-paese.mjs')).gente(quale); return { passo: (dt) => F.passo(dt), chi: () => F.g.gente, F } }
   return (await import('./gente-scatti-pista.mjs')).pista(metri)
 }
+// La pista si prova da sola, in un altro processo: gente-scende.mjs mette al posto della folla una finta mentre carica gente-pista.js, e i banchi del paese e dei sentieri l'hanno già caricato vero.
+if (VUOLE.length > 1 && VUOLE.includes('pista')) { VUOLE.splice(VUOLE.indexOf('pista'), 1); process.once('beforeExit', () => { process.exitCode = spawnSync(process.execPath, [fileURLToPath(import.meta.url), 'pista'], { stdio: 'inherit' }).status ?? 1 }) }
 for (const quale of VUOLE) {
   console.log(`\n${quale} · ${SEC} s\n` + 'metri tempi  bacino px  testa px  piedi px  scatti/min  peggiore cm  giro°  fermi%')
   for (const metri of METRI) for (const come of TEMPI) {
