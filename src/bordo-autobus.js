@@ -21,7 +21,7 @@ export class Bordo {
   quota(c, X, Z, y) { const e = c.posa?.m?.elements; return e ? e[13] + e[1] * X + e[5] * y + e[9] * Z : (c.y ?? 0) + y }
   /** La gente del paese passa di qui: le mosse dell'autobus sono nostre, il resto della giornata è suo. */
   adatta(G) {
-    this.G = G; const giornata = G.piano.bind(G); G.piano = (p) => { const L = []; for (const s of giornata(p)) if (s.k === 'assente' && s.da === 'bus') L.push({ k: 'bordo' }); else L.push(s); return L }
+    this.G = G; const piano = G.piano?.bind(G); if (piano) G.piano = (p) => { const L = []; for (const s of piano(p)) if (s.k === 'assente' && s.da === 'bus') L.push({ k: 'bordo' }); else L.push(s); return L }
     const bus = G.bus.bind(G), segue = G.segue?.bind(G), sci = G.sci?.bind(G), assente = G.assente?.bind(G), sgombera = G.sgombera?.bind(G)
     G.bus = (p, s, dt) => { const c = this.bus; if (p.m.bus || (c?.porte && c.v < 0.1 && this.accoglie(c))) { p.m.via = null; return this.passo(p, c, dt) } this.lascia(p); if (c?.porte) { p.m.via = null; return G.bus.fermo?.(p, dt) ?? this.sta(p, dt) } return bus(p, s, dt) }
     G.bordo = (p, s, dt) => (p.m.bus ? this.passo(p, this.bus, dt) : G.sparisce(p))

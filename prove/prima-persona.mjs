@@ -27,6 +27,11 @@ try {
     X.dimmi = () => ({ prog: X.prog.map(({ n, da, pronto, uso, lungo, nome, gente, schermo }) => ({ n, da, pronto, uso, lungo, nome, gente, schermo })), fermi: X.fermi, lente: X.lente, ora: ora() })
   })
   const t0 = Date.now(), passo = async (n) => { console.log(`${((Date.now() - t0) / 1000).toFixed(1)} s ${n}`) }
+  if (process.env.SOLO === 'programma') { // solo il programma della gente tradotto per Windows, senza aspettare che sia pronto
+    await p.goto(`http://127.0.0.1:${process.env.PORTA ?? 5451}/`, { waitUntil: 'domcontentloaded', timeout: 120000 }); const c = () => p.waitForFunction('__pp.prog.some((q) => q.gente)', { timeout: ATTESA, polling: 500 })
+    await p.waitForFunction('document.body.dataset.vivo || __pp.prog.some((q) => q.gente)', { timeout: ATTESA, polling: 500 }); if (!await p.evaluate(() => __pp.prog.some((q) => q.gente))) { await p.keyboard.press('ArrowDown'); await p.click('#aperta'); await c() }
+    const T = await p.evaluate(() => __pp.traduci(__pp.prog.find((q) => q.gente).n)); T.forEach((t, i) => { writeFileSync(join(fuori, `gente-${i ? 'fs' : 'vs'}.glsl`), t.glsl); writeFileSync(join(fuori, `gente-${i ? 'fs' : 'vs'}.hlsl`), t.hlsl) }); console.log('programma della gente', T.map((t) => t.hlsl.length)); throw 'fatto'
+  }
   let inizio = 1e9; try { await p.goto(`http://127.0.0.1:${process.env.PORTA ?? 5451}/`, { waitUntil: 'domcontentloaded', timeout: 120000 }); await p.waitForFunction('document.body.dataset.vivo', { timeout: ATTESA, polling: 200 }); await passo('prima schermata pronta')
   await p.keyboard.press('ArrowDown'); await p.click('#aperta'); await p.waitForFunction("document.body.dataset.schermo === 'sci' && !document.body.classList.contains('sipario')", { timeout: ATTESA, polling: 100 }); await passo('in montagna'); inizio = await p.evaluate(() => Math.round(performance.now()))
   for (const s of [1, 15]) { await dormi(s * 1000); await p.screenshot({ path: join(fuori, `dopo-${s}.png`) }) }
@@ -37,4 +42,4 @@ try {
   for (const q of [...new Set([...L.slice(0, 14), ...M.prog.filter((q) => q.gente)])]) console.log(`  n${q.n} ${q.nome}${q.gente ? ' GENTE' : ''} chiesto ${q.da} (${q.schermo}) pronto dopo ${dura(q)}${q.pronto ? '' : ' NON FINITO'} primo uso ${q.uso ?? '-'} lungo ${q.lungo}`)
   const dopo = M.fermi.filter((f) => f[0] >= inizio); console.log(`fermi oltre 100 ms: ${M.fermi.length}, in montagna ${dopo.length}, il peggiore ${Math.max(0, ...dopo.map((f) => f[1]))} ms`); console.log('  ', [...M.fermi].sort((a, c) => c[1] - a[1]).slice(0, 14).map((f) => f.join(':')).join(' ')); console.log('   chiamate lente', [...M.lente].sort((a, c) => c[2] - a[2]).slice(0, 14).map((f) => f.join(':')).join(' '))
   for (const q of [...new Set([...L.slice(0, 5), ...M.prog.filter((q) => q.gente)])].slice(0, 9)) { const T = await p.evaluate((n) => __pp.traduci(n), q.n); T.forEach((t, i) => { writeFileSync(join(fuori, `n${q.n}-${i ? 'fs' : 'vs'}.glsl`), t.glsl ?? ''); writeFileSync(join(fuori, `n${q.n}-${i ? 'fs' : 'vs'}.hlsl`), t.hlsl) }) }
-} finally { await b?.close().catch(() => {}); server.close(); try { rmSync(profilo, { recursive: true, force: true, maxRetries: 5 }) } catch {} }
+} catch (e) { if (e !== 'fatto') throw e } finally { await b?.close().catch(() => {}); server.close(); try { rmSync(profilo, { recursive: true, force: true, maxRetries: 5 }) } catch {} }

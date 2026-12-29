@@ -5,7 +5,7 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import { createServer } from 'vite'
 const [cartella = 'mezzi', ...voglio] = process.argv.slice(2), E = process.env, dir = E.FOTO ?? `prove/uscite/${cartella}`, t0 = Date.now(), errori = new Set(); mkdirSync(dir, { recursive: true })
 const server = E.PORTA ? null : await (await createServer({ server: { port: 5471, strictPort: false, host: '127.0.0.1', hmr: false, watch: null }, logLevel: 'error' })).listen(), porta = E.PORTA || server.config.server.port
-const b = await puppeteer.launch({ executablePath: E.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 240000, args: ['--enable-gpu', `--use-angle=${E.ANGOLO ?? 'd3d11'}`, '--ignore-gpu-blocklist'] })
+const b = await puppeteer.launch({ executablePath: E.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 240000, args: ['--no-sandbox', '--enable-gpu', '--enable-unsafe-swiftshader', `--use-angle=${E.ANGOLO ?? 'd3d11'}`, '--ignore-gpu-blocklist'] })
 try {
   const p = await b.newPage(); await p.setViewport({ width: +(E.L ?? 1280), height: +(E.A ?? 720) }); p.on('pageerror', (e) => errori.add((e.stack ?? e.message).split('\n').slice(0, 4).join(' | '))); p.on('console', (m) => { if ((m.type() === 'error' && !/404/.test(m.text())) || /VALIDATE_STATUS|shader error|GL_INVALID/i.test(m.text())) errori.add(m.text().slice(0, 900)) })
   await p.goto(`http://127.0.0.1:${server?.httpServer.address().port ?? porta}/prove/mezzi-studio.html`); await p.waitForFunction('window.pronto', { timeout: 120000, polling: 200 }).catch(() => { throw Error('la pagina non parte') }); console.log(`pronta in ${((Date.now() - t0) / 1000).toFixed(0)} s`)
