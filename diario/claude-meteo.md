@@ -26,7 +26,6 @@ Restano com'erano: folate, forza sulle cose, fiocchi, neve posata, tracce, gesti
 - `src/cartelli.js` (tocca anche `claude/spigolo-stazioni`): `disegnaLed` è diventata `dipingiLed(impianti)` esportata, con lo stato letto da `imp.vento`.
 - `src/avventura.js` (tocca anche `claude/spigolo-giornata`): una riga `tempoGioco(S, dt, A)` e `calca` nel clima. `src/aperto.js`: una riga per impianti, cartelli e tabellone.
 - `A Codex:` (`luce.js`, facoltativo) `aria_` usa il colore dell'orizzonte: dentro la nebbia di valle tende al ciano. Proposta: un uniform `uVelo` (vec4, colore e quanto) e, prima del return, `vec3 f = mix(cieloVerso(...), uVelo.rgb, uVelo.a);` al posto di `cieloVerso(...)`. Finché non c'è, da sopra il velo è più leggero e il bianco lo mette il mare.
-- `A chi ha nuvole.js:` davanti al fronte resta qualche cumulo chiaro, che stacca troppo. Proposta: spegnere i cumuli lontani dal lato di ponente quando `fronte.attivo` e `fronte.dista < 9000`.
 
 ## Prove e misure
 - Node: `fronte`, `bufera`, `nevicata`, `code-impianti` passano.
@@ -35,9 +34,16 @@ Restano com'erano: folate, forza sulle cose, fiocchi, neve posata, tracce, gesti
 
 ## Voto e limiti
 Voto 8. Non visto:
-- una partita giocata a mano, col fronte che arriva mentre si scia: le foto sono da fermi e la storia intera è girata a tempo avanzato;
-- in foto, la gente che si copre prima della neve e quella che rientra; provato solo il calo previsto nei conti;
+- **la discesa intera**: vedi sotto, la prova non arriva in fondo;
 - in gioco, la prima traccia, l'uscita dalla bufera scendendo e il freddo che mangia energia;
 - la neve diversa sui due versanti: provata coi conti, non sotto gli sci;
 - media e leggera: il mare lì è piatto e il muro ha meno cortine.
-Da migliorare: cumuli chiari davanti al fronte scuro, ciano dentro la nebbia di valle (vedi gli agganci).
+Da migliorare: ciano dentro la nebbia di valle (vedi gli agganci); di lato, col fronte vicino, il bordo della cortina si vede come una riga verticale (`gente-dopo`, `discesa-3-sopra`).
+
+## Ritocchi chiesti dalla regia (`cc1ee75c`), visti in foto
+Mac, giro `52484167753`, Ultra; foto in `meteo/ritocchi/`.
+- Cartello CHIUSO: due tavole ai lati del palo, si legge tutto.
+- `nuvole.js` spegne i cumuli dentro e dietro il muro: a 8000 e 4500 m la nuvoletta ritagliata non c'è più.
+- Mare di nebbia: la valle piena si legge da `veduta-rifugio` e `veduta-pista` (punti di `prove/fronte-veduta.mjs`); `veduta-orlo` è coperta dalla stazione e serve poco.
+- Gente: 59 al rifugio; mentre il fronte arriva 17 si coprono e 15 rientrano. Cappuccio e giubbotto si vedono; in `gente-rientra` la porta c'è ma chi rientra non è inquadrato.
+- Discesa coi comandi veri dalla cima della Saxner: in foto si vede il tempo che cambia fino alla stazione di valle, raggiunta dentro la bufera dopo 123 s e una caduta. **Poi la prova fallisce**: il pilota automatico esce di pista, finisce nel bosco e non raggiunge il paese (573 s, 3 cadute). Due controlli restano rossi, «arriva in fondo» e «se ne esce»; il bonus di chi scende fuori dalla bufera quindi non è stato visto in gioco. Il guasto trovato è nella guida della prova; se c'entri anche il gioco non è verificato.
