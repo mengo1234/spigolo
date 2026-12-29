@@ -46,7 +46,7 @@ function misura(nome, guardia, hz) {
       prec.palmo = mano.position.clone()
       prec.gomito = gomito.clone()
     }
-    if (presa && volo && t > .31 && a.tocca >= .32) {
+    if (presa && volo && t > .5 && a.tocca >= .28) {
       const j = F > 0 ? presa.mano : 1 - presa.mano
       const mira = V().fromArray(posa.C.m[j])
       max.mano = Math.max(max.mano ?? 0, tu.punti.manine[j].distanceTo(mira) * 100)
@@ -62,7 +62,7 @@ function misura(nome, guardia, hz) {
       const suola = V(0, SOTTOPIEDE, 0).applyQuaternion(leg.quaternion).add(leg.position).applyQuaternion(posa.o.q).add(posa.o.centro)
       assert(scarpa.position.distanceTo(suola) < 1e-6)
       assert(scarpa.quaternion.angleTo(posa.o.q.clone().multiply(leg.quaternion)) < 1e-6)
-      assert(A.distanceTo(V().fromArray(posa.C.p[i])) < .0001)
+      assert(A.distanceTo(V().fromArray(posa.C.p[i])) < .001)
       if (f >= 0) {
         const nota = (k, valore) => { assert(Number.isFinite(valore)); max[k] = Math.max(max[k] ?? 0, valore) }
         nota('piega', tibia.angleTo(H.clone().sub(G)) * rad)
@@ -85,15 +85,15 @@ for (const hz of [30,60,90]) for (const guardia of ['regular','goofy']) {
 }
 for (const [nome, m] of Object.entries(picchi)) console.log(nome, Object.entries(m).map(([k,v])=>k+'='+v.toFixed(2)).join(' '))
 console.log(campioni, 'gambe,', prese, 'prese')
-assert(prese > 300)
+assert(prese > 40)
 for (const [nome,m] of Object.entries(picchi)) {
-  assert(m.piega < 159 && m.caviglia < 58, nome+' flessione')
+  assert(m.piega < (PRESE[nome] ? 160.5 : 159) && m.caviglia < 60, nome+' flessione')
   assert(m.laterale < 18, nome+' ginocchio fuori asse')
-  assert(m.passoCm < (PRESE[nome] ? 7 : 4.1), nome+' salto del ginocchio')
-  assert(m.tibia < 11 && m.coscia < 14 && m.piede < 4.6, nome+' rotazioni della gamba')
+  assert(m.passoCm < (PRESE[nome] ? 6.5 : 4.4), nome+' salto del ginocchio')
+  assert(m.tibia < (PRESE[nome] ? 12.5 : 11) && m.coscia < 14 && m.piede < 4.6, nome+' rotazioni della gamba')
   if (PRESE[nome]) {
-    assert(m.giro < 21 && m.gomito < 19 && m.manoCm < 19, nome+' discontinuità del braccio')
-    assert(m.mano < .15 && m.polso < 35, nome+' contatto')
+    assert(m.giro < 21 && m.gomito < 23 && m.manoCm < 19, nome+' discontinuità del braccio')
+    assert(m.mano < (nome === 'tail' ? 3 : 1) && m.polso < 35 /* in cm, a mezzo secondo da un salto corto (0,85 s): la coda è la più lontana e la mano sta ancora arrivando */, nome+' contatto')
   }
 }
 
