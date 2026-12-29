@@ -16,7 +16,7 @@ q = dict(X=W, Y=D, Z=H); pi = math.pi; R0 = random.Random(9)
 FONT = {k: bpy.data.fonts.load(os.path.join(os.environ['FONT'], f)) for k, f in (('n', 'bc-600-normal.ttf'), ('c', 'bc-800-italic.ttf'))}
 # ───────── Materie
 rovere = mat('rovere', '#c39c6c', .44, tipo='legno', col2='#8f6740'); rovereS = mat('rovereS', '#80603f', .48, tipo='legno', col2='#523a26'); bianco = mat('muro', '#ebe6db', .9, tipo='intonaco', col2='#ddd6c8'); soff = mat('soffitto', '#f4f3ef', .95)
-gres = mat('gres', '#8b8a86', .3, tipo='intonaco', col2='#74736f'); nero = mat('ferroN', '#1d2023', .5); fondo = mat('fondoN', '#24272b', .85); acc = mat('posate', '#c9ccd0', .22, 1); ott = mat('ottone', '#a98a55', .34, 1); blu = mat('blu', '#24333f', .66); lettera = mat('lettera', '#f1eadb', .5); feltro = mat('feltro', '#55585a', .95, tipo='stoffa', col2='#3f4244'); giallo = mat('giallo', '#f5c02c', .45)
+gres = mat('gres', '#8b8a86', .3, tipo='intonaco', col2='#74736f'); nero = mat('ferroN', '#1d2023', .5); fondo = mat('fondoN', '#24272b', .85); acc = mat('posate', '#c9ccd0', .22, 1); ott = mat('ottone', '#a98a55', .34, 1); blu = mat('blu', '#2c302e', .62); lettera = mat('lettera', '#f1eadb', .5); feltro = mat('feltro', '#55585a', .95, tipo='stoffa', col2='#3f4244'); giallo = mat('giallo', '#f5c02c', .45)
 pietra = mat('piano', '#e9e6df', .16, tipo='intonaco', col2='#d9d5cb'); carta = mat('carta', '#f7f5ef', .8); testo = mat('testo', '#1c2430', .7); rosso = mat('rossoP', '#a8322c', .7); led = mat('led', '#fff0d8', em=5); ledF = mat('ledF', '#fff6e8', em=11); lana = mat('passatoia', '#6b3230', .97, tipo='stoffa', col2='#4c2324'); bordoL = mat('passatoiaB', '#8d8069', .97, tipo='stoffa', col2='#6f6451')
 cuoio = mat('cuoio', '#8a4b2c', .52); gomma = mat('gomma', '#191a1c', .8); specchio = mat('specchio', '#e8edf0', .02, 1); laguna = mat('laguna', '#0f8f86', .35); verdeM = mat('verdeM', '#2f8f5a', .35); vetroB = mat('vetroB', '#ffffff', .05, trans=1)
 
@@ -185,7 +185,8 @@ def ombra(p, giro, w, d, h, z=0):
 for c in MERCE['sci']: [ombra((c['p'][0], c['p'][1], c['p'][2]+l*.082), pi/2, .1, .03, 1.7) for l in (-1, 1)]
 for c in MERCE['tavola']: ombra(c['p'], 0, .28, .05, 1.5)
 for c in MERCE['racchette']: [ombra((c['p'][0]+l*.055, .5, c['p'][2]), 0, .02, .02, 1.1) for l in (-1, 1)]
-for f, w, d, h in (('testa', .22, .27, .22), ('occhiali', .17, .1, .09)): [ombra(c['p'], 0, w, d, h) for c in MERCE[f]]
+for f, w, d, h in (('testa', .22, .27, .22),): # gli occhiali no: sotto hanno il loro sostegno, che fa ombra da sé
+    [ombra(c['p'], 0, w, d, h) for c in MERCE[f]]
 for f in ('scarponi', 'morbidi'): [ombra((c['p'][0], c['p'][1], c['p'][2]+l*.085), 0, .3, .1, .3) for c in MERCE[f] for l in (-1, 1)]
 POSTI.append(dict(n=0, posa=6, x=0, z=-2.2, giro=0)); POSTI.append(dict(n=0, posa=6, x=-4.6, z=-3, giro=0)); POSTI.append(dict(n=0, posa=6, x=4.9, z=-2, giro=0)); POSTI.append(dict(n=0, posa=6, x=.35, z=-5.05, giro=0))
 
