@@ -33,7 +33,7 @@ export function taglioManica(t, tiro, flessione, curva, piuma, lod) {
 // dalle persone dei rifugi. Le quote sono in metri nel taglio di riposo.
 export const MOTO_PISTA = /* glsl */`
     if (guscio && chi.x == 15. && chi.w < 31.5 && vVia < 8. && y > 1.07 && y < 1.54
-        && (position.z < -.02 || x > .245) && cella(215).y == -5.) {
+        && (position.z < -.02 || x > .245 || (x > .105 && position.z < .058 && y < 1.38)) && cella(215).y == -5.) {
       int lato = position.x < 0. ? 1 : 0;
       vec4 sp = cella(196+lato);
       vec4 go = cella(192+lato);
@@ -51,12 +51,39 @@ export const MOTO_PISTA = /* glsl */`
                  * smoothstep(1.07,1.13,y) * (1. - smoothstep(1.46,1.54,y));
       float ala = smoothstep(.0,.085,x) * (1. - smoothstep(.16,.245,x))
                 * (1. - smoothstep(-.105,-.02,retro));
-      float linea = y - sy + .113 + .52*(sx-x) - .052*tiro;
-      float dorso = fine * ala * (.0016 + .0032*tiro + .0013*piega)
-                  * (1. - smoothstep(.0,.072,abs(linea)) - .64*(1. - smoothstep(.0,.063,abs(linea+.074))));
+      float linea = y - sy + .113 + .52*(sx-x) - .052*tiro
+                  + .72*(x-.11)*(x-.11) + .019*(piega-.5);
+      float presa = fine * ala * (.0016 + .0032*tiro + .0013*piega);
+      float dorso = presa * (1. - smoothstep(.0,.072,abs(linea)) - .64*(1. - smoothstep(.0,.063,abs(linea+.074))));
       float braccio = smoothstep(.245,.31,x) * (1. - smoothstep(.49,.545,x));
       float asse = y - gy - .91*(abs(go.x)-x);
       vec3 dp = vec3(0.,0.,-dorso);
+      if (x < .245) {
+        // Derivata di cresta e gola del dorso. La pendenza segue la
+        // curva del taglio e sfuma con la stessa presa del tessuto.
+        float r = linea/.072;
+        float s = (linea+.074)/.063;
+        float pendenza = 6.*presa*(.64*s*max(0.,1.-abs(s))/.063
+                                  - r*max(0.,1.-abs(r))/.072);
+        // Il pannello cede in diagonale sotto il braccio basso.
+        // Un solo profilo a S con estremi piatti, chiuso prima del petto.
+        float fianco = fine * smoothstep(.105,.157,x) * (1.-smoothstep(.19,.235,x))
+                     * smoothstep(-.152,-.065,retro) * (1.-smoothstep(.003,.058,retro));
+        float centro = 1.164 + .061*tiro - .025*piega - .46*retro - .84*retro*retro;
+        float q = (y-centro)/.092;
+        float arco = max(0.,1.-q*q);
+        float forzaLato = fianco*(1.-.56*tiro+.22*piega);
+        float piegaLato = .0011-.0068*q;
+        float fiancoX = forzaLato*arco*arco*piegaLato;
+        float salita = forzaLato*arco*(-.0068*arco-4.*q*piegaLato)/.092;
+        float verso = sign(position.x);
+        dp.x += verso*fiancoX;
+        // La fodera e la faccia esterna hanno normali opposte.
+        vec3 grad = vec3(verso*(-.52+1.44*(x-.11)),1.,0.) * (-normal.z*pendenza)
+                  + vec3(0.,1.,.46+1.68*retro) * (normal.x*verso*salita);
+        grad -= normal*dot(normal,grad);
+        nn -= vec3(dot(a.xyz,grad),dot(b.xyz,grad),dot(c.xyz,grad));
+      }
       if (braccio > 0.) {
         vec3 u = normalize(go.xyz-sp.xyz+vec3(0.,1e-6,0.));
         vec3 q = position-go.xyz;
