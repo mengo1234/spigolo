@@ -3,11 +3,12 @@
 // Le regole restano tutte accese: se vicino ci sono bambini il venditore tace, e la prova è sbagliata.
 import puppeteer from 'puppeteer-core'
 import { mkdirSync, writeFileSync, existsSync, readFileSync } from 'node:fs'
-const E = process.env, DOVE = E.USCITE ?? 'prove/uscite/sballo', PORTA = E.PORTA ?? 5461, SOLO = (E.SOLO ?? 'scena,visioni,mirte').split(','), t0 = Date.now(), esiti = {}, errori = []; mkdirSync(DOVE, { recursive: true })
+const E = process.env, DOVE = E.USCITE ?? 'prove/uscite/sballo', PORTA = E.PORTA ?? 5461, SOLO = (E.SOLO ?? 'studio,scena,visioni,mirte').split(','), t0 = Date.now(), esiti = {}, errori = []; mkdirSync(DOVE, { recursive: true })
 if (process.argv[2] === 'prima') { console.log('prima non c’era niente da vedere'); process.exit(0) }
 for (const f of ['src/main.js', 'src/azione.js', 'src/sballo-scena.js', 'src/spaccio.js']) { const r = await fetch(`http://127.0.0.1:${PORTA}/${f}?raw`).then((q) => q.text()).catch((e) => e.message), m = r.match(/^export default (".*")/m); let suo = null; try { suo = JSON.parse(m[1]) } catch {} if (suo?.replaceAll('\r', '') !== readFileSync(f, 'utf8').replaceAll('\r', '')) { console.error(`${f}: sulla porta ${PORTA} non c'è il codice di questa cartella`); process.exit(3) } }
 if (!/sballa\(/.test(readFileSync('src/main.js', 'utf8')) || !/new Fermo\(/.test(readFileSync('src/azione.js', 'utf8'))) { console.error('mancano gli agganci: questa prova gira sul ramo claude/spigolo-sballo-prova'); process.exit(4) }
 const chrome = E.CHROME ?? ['C:/Program Files/Google/Chrome/Application/chrome.exe', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/google-chrome'].find((p) => existsSync(p))
+if (SOLO.includes('studio')) (await import('node:child_process')).spawnSync(process.execPath, ['prove/sballo-studio.mjs'], { stdio: 'inherit', timeout: 1200000, env: { ...E, PORTA, CHROME: chrome, ANGOLO: E.ANGOLO ?? (process.platform === 'darwin' ? 'metal' : 'd3d11'), USCITE: `${DOVE}/studio` } })
 const b = await puppeteer.launch({ executablePath: chrome, headless: true, protocolTimeout: 900000, args: ['--enable-gpu', `--use-angle=${E.ANGOLO ?? (process.platform === 'darwin' ? 'metal' : 'd3d11')}`, '--ignore-gpu-blocklist', '--mute-audio'] })
 const dice = (...a) => console.log(((Date.now() - t0) / 1000).toFixed(0).padStart(4), ...a), salva = (n, j) => writeFileSync(`${DOVE}/${n}.jpg`, Buffer.from(j.split(',')[1], 'base64'))
 async function apri(w, h) {
