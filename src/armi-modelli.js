@@ -97,7 +97,7 @@ function vernicePiena() {
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vLp; uniform vec4 uPelo; uniform vec2 uOnda; uniform mat3 normalMatrix; float peloS;
       float hL(vec2 p){ return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5); } float nL(vec2 x){ vec2 i=floor(x),f=fract(x); f=f*f*(3.-2.*f); return mix(mix(hL(i),hL(i+vec2(1,0)),f.x),mix(hL(i+vec2(0,1)),hL(i+vec2(1,1)),f.x),f.y); }`)
       .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
-        float su=vLp.y-(uPelo.x+dot(vLp.xz,uPelo.yz)+uOnda.x*sin(vLp.x*95.+uOnda.y)*cos(vLp.z*80.-uOnda.y*.7)), an=atan(vLp.z,vLp.x), cola=nL(vec2(an*2.6+3.,1.))*.62+nL(vec2(an*6.5,4.))*.38; cola=smoothstep(.12,.95,cola);  peloS=0.;
+        float su=vLp.y-(uPelo.x+dot(vLp.xz,uPelo.yz)+uOnda.x*sin(vLp.x*95.+uOnda.y)*cos(vLp.z*80.-uOnda.y*.7)), an=atan(vLp.z,vLp.x), cola=.42+.24*sin(an*3.+1.)+.18*sin(an*5.+2.6)+.10*sin(an*9.+.7);  peloS=0.;
         if(su>0.){ if(!gl_FrontFacing||su>uPelo.w*(.10+.62*cola)) discard; peloS=.5; } else if(!gl_FrontFacing) peloS=1.;`)
       .replace('#include <normal_fragment_begin>', `#include <normal_fragment_begin>
         if(peloS>.75) normal=normalize(normalMatrix*vec3(-uPelo.y-uOnda.x*95.*cos(vLp.x*95.+uOnda.y),1.,-uPelo.z)); `)
