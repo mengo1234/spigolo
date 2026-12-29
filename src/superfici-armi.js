@@ -23,7 +23,9 @@ export function usura(L = 512) {
 let U = null
 const trama = () => { if (U) return U; const t = new THREE.DataTexture(usura(), 512, 512, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 2; t.needsUpdate = true; return (U = { value: t }) }
 
-const TESTA = /* glsl */`varying vec3 vPu,vNu; uniform sampler2D uUsa; uniform vec3 uNudo,uFondo; uniform vec4 uUso; float metS,ruS,altoS,vicS;
+/** Le gocce di neve sciolta, 0–1: la stessa manopola per tutte le armi (la muove gela, src/armi-modelli.js). */
+export const GOCCE = { value: 0 }
+const TESTA = /* glsl */`varying vec3 vPu,vNu; uniform sampler2D uUsa; uniform vec3 uNudo,uFondo; uniform vec4 uUso,uMani[4]; uniform float uGocce; float metS,ruS,altoS,vicS;
   vec4 tU(vec3 p, vec3 w){ return texture2D(uUsa,p.zy)*w.x+texture2D(uUsa,p.zx)*w.y+texture2D(uUsa,p.xy)*w.z; }`
 const PRIMA = /* glsl */`
   vec3 nU=normalize(vNu), wU=pow(abs(nU),vec3(6.)); wU/=wU.x+wU.y+wU.z; vec4 aU=tU(vPu*9.,wU), bU=texture2D(uUsa,vec2(vPu.z,vPu.y+vPu.x*.7)*2.3+.37);
@@ -32,31 +34,38 @@ const PRIMA = /* glsl */`
   #if defined(USE_COLOR_ALPHA)||defined(USE_COLOR)
   omU=vColor.r; diffuseColor.rgb*=mix(1.,pow(omU,1.3),.55);
   #endif
-  float grU=smoothstep(.12,.8,aU.r)*uUso.x*vicS, spoU=clamp((1.-omU)*1.25+(bU.g-.62)*.5,0.,1.)*smoothstep(.25,.7,aU.a*.6+bU.a*.4)*uUso.y; metS=0.;`
-const DOPO = /* glsl */` diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.050,.039,.030),spoU*.72); ruS+=(aU.g-.5)*.22+spoU*.34; metS-=spoU*.8;`
+  float maU=0.; for(int i=0;i<4;i++) maU=max(maU,uMani[i].w>0.?smoothstep(1.,.25,length(vPu-uMani[i].xyz)/uMani[i].w):0.);
+  float grU=smoothstep(.12,.8,aU.r)*uUso.x*vicS*(.7+.6*maU), spoU=clamp((1.-omU)*1.25+(bU.g-.62)*.5,0.,1.)*smoothstep(.25,.7,aU.a*.6+bU.a*.4)*uUso.y; metS=0.;`
+const DOPO = /* glsl */` if(uGocce>.01&&vicS>.02){ vec2 gq=(wU.x>wU.y&&wU.x>wU.z?vPu.zy:wU.y>wU.z?vPu.zx:vPu.xy)*230., gi=floor(gq); vec3 gh=fract(sin(vec3(dot(gi,vec2(127.1,311.7)),dot(gi,vec2(269.5,183.3)),dot(gi,vec2(419.2,371.9))))*43758.5453);
+    float gr=.10+.32*gh.z*gh.z, gd=length((gq-gi-.5-(gh.xy-.5)*(.9-2.*gr))*vec2(1.,.86))/gr, go=step(1.-uGocce*.55,fract(gh.x*7.3+gh.y*3.1))*step(gd,1.); // ogni goccia: una lente bassa, lucida, più scura al bordo
+    diffuseColor.rgb*=1.-go*(.10+.30*gd*gd); ruS=mix(ruS,-1.,go); spoU*=1.-go*.7; altoS+=go*(1.-gd*gd)*gr*.0011; }
+  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.050,.039,.030),spoU*.72); ruS+=(aU.g-.5)*.22+spoU*.34; metS-=spoU*.8;`
 const CORPO = {
   // segni di lavorazione lungo il pezzo, spigoli nudi, chiazze dove si sfrega
-  metallo: /* glsl */`{ float ri=texture2D(uUsa,vec2(vPu.z*2.2,(vPu.x+vPu.y*1.31)*26.)).b-.5; float nudo=clamp(spU*smoothstep(.28,.56,aU.a*.6+bU.a*.4)*uUso.z+smoothstep(.60,.86,bU.g*.65+aU.a*.35)*uUso.z*.34+grU*.62,0.,1.);
-    diffuseColor.rgb*=.82+.36*bU.a+ri*.13*uUso.w*vicS; diffuseColor.rgb=mix(diffuseColor.rgb,uNudo,nudo*.82); ruS=ri*.20*uUso.w*vicS-nudo*.10+grU*.10; metS=nudo*.3; altoS=ri*.000012*uUso.w-aU.r*.00005*uUso.x; }`,
+  metallo: /* glsl */`{ vec4 lu=texture2D(uUsa,vec2(vPu.z*1.1+.2,(vPu.y+vPu.x)*1.6)); float ri=texture2D(uUsa,vec2(vPu.z*2.2,(vPu.x+vPu.y*1.31)*26.)).b-.5, liso=maU*smoothstep(.30,.72,bU.a*.55+aU.a*.45);
+    float nudo=clamp(spU*smoothstep(.30,.60,aU.a*.6+bU.a*.4+maU*.30)*uUso.z*1.15+smoothstep(.70,.92,lu.g*.6+aU.a*.4)*uUso.z*.22+liso*uUso.z*.42+grU*.55,0.,1.);
+    diffuseColor.rgb*=mix(vec3(.80,.90,1.10),vec3(1.16,.98,.84),smoothstep(.25,.75,lu.g))*(.80+.40*lu.a)+ri*.13*uUso.w*vicS; diffuseColor.rgb=mix(diffuseColor.rgb,uNudo,nudo*.86);
+    ruS=(lu.a-.5)*.22+ri*.20*uUso.w*vicS-nudo*.10-liso*.08+grU*.10; metS=nudo*.3; altoS=ri*.000012*uUso.w-aU.r*.00005*uUso.x+(lu.g-.5)*.0011; }`, // l'ultima parte: la faccia limata a mano non è mai un piano perfetto, e il riflesso cammina
   // la vernice salta a scaglie: prima il fondo, poi la lamiera; fra le schegge sbiadisce e si riga
   vernice: /* glsl */`{ float q=spU*.44*uUso.z+aU.a*.60+bU.a*.17+(1.-omU)*.03, fo=smoothstep(.660,.672,q)*uUso.z, la=smoothstep(.705,.720,q)*uUso.z;
     diffuseColor.rgb*=.84+.30*bU.g; diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*.55+vec3(.30,.29,.27),grU*.55); diffuseColor.rgb=mix(diffuseColor.rgb,uFondo,fo); diffuseColor.rgb=mix(diffuseColor.rgb,mix(uNudo,vec3(.17,.075,.035),smoothstep(.45,.75,aU.g)*.8),la);
     ruS=fo*.25+grU*.2+(aU.b-.5)*.10*vicS; metS=la*.8; altoS=-fo*.00006-la*.00006-aU.r*.00004*uUso.x+(bU.b-.5)*.00003; }`,
   // gomma, polimero, cuoio: grana di stampo, strisciate chiare, spigoli lisi
-  stampo: /* glsl */`{ float li=clamp(spU*smoothstep(.3,.6,aU.a)*uUso.z+smoothstep(.62,.85,bU.a)*uUso.z*.25+grU*.5,0.,1.); diffuseColor.rgb*=.80+.40*bU.g; diffuseColor.rgb=mix(diffuseColor.rgb,uNudo,li*.7); ruS=(aU.b-.5)*.22*vicS-li*.12; altoS=(aU.b*.6+bU.b*.4)*.00006*uUso.w-aU.r*.00004*uUso.x; }`,
+  stampo: /* glsl */`{ float li=clamp(maU*smoothstep(.35,.75,bU.a)*uUso.z*.35+spU*smoothstep(.3,.6,aU.a)*uUso.z+smoothstep(.62,.85,bU.a)*uUso.z*.25+grU*.5,0.,1.); diffuseColor.rgb*=.80+.40*bU.g; diffuseColor.rgb=mix(diffuseColor.rgb,uNudo,li*.7); ruS=(aU.b-.5)*.22*vicS-li*.12; altoS=(aU.b*.6+bU.b*.4)*.00006*uUso.w-aU.r*.00004*uUso.x; }`,
   // il blocco di legno: anelli attorno a un cuore fuori dal calcio, pori allungati lungo la vena
   legno: /* glsl */`{ vec4 lu=texture2D(uUsa,vec2(vPu.z*.42+.1,(vPu.y+vPu.x*.6)*1.7)); float rg=length(vec2(vPu.x*.85+.014+(lu.g-.5)*.030,vPu.y+.062+vPu.z*.10+(lu.a-.5)*.034)), an=rg*190.+(lu.a-.5)*3.4+(bU.g-.5)*.5, fr=fract(an), ta=smoothstep(.0,.85,fr)*(1.-smoothstep(.86,1.,fr)), fo_=.25+.75*caldoU(floor(an));
-    vec4 fi=texture2D(uUsa,vec2(vPu.z*2.6,vPu.y*31.))*wU.x+texture2D(uUsa,vec2(vPu.z*2.6,vPu.x*31.))*(wU.y+wU.z); float po=smoothstep(.62,.82,fi.a)*(.45+.55*ta)*vicS, tono=.78+.44*lu.g+.10*(bU.a-.5);
+    vec4 fi=texture2D(uUsa,vec2(vPu.z*2.6,vPu.y*31.))*wU.x+texture2D(uUsa,vec2(vPu.z*2.6,vPu.x*31.))*(wU.y+wU.z); float po=smoothstep(.62,.82,fi.a)*(.45+.55*ta)*vicS, olio=maU*(.55+.45*bU.g), tono=(.80+.40*lu.g+.10*(bU.a-.5))*(1.-.42*olio*uUso.y);
     vec3 le=mix(diffuseColor.rgb,uFondo,clamp(ta*.42*fo_+(fi.b-.5)*.30,0.,.8))*tono; le*=1.-.42*po; float bo=smoothstep(.76,.84,aU.a*.75+bU.g*.25)*uUso.z; le=mix(le,uNudo,clamp(spU*smoothstep(.35,.6,aU.a)*uUso.z*.6+grU*.30,0.,1.)); le*=1.-bo*.4; diffuseColor.rgb=le;
-    ruS=po*.25+(fi.b-.5)*.16*vicS+bo*.1; altoS=-po*.00003-bo*.00012-aU.r*.00005*uUso.x; }`,
+    ruS=po*.25+(fi.b-.5)*.16*vicS+bo*.1-olio*.16; altoS=-po*.00003-bo*.00012-aU.r*.00005*uUso.x; }`,
 }
 /**
  * Dà a un materiale la sua superficie. tipo: metallo, vernice, stampo, legno. nudo: che cosa c'è sotto quando si consuma; fondo: l'antiruggine, o la vena scura del legno.
+ * mani: fino a quattro zone [x, y, z, raggio] dove passano mani, cinghia o otturatore, nello spazio del pezzo: lì il metallo si schiara, il legno si scurisce d'olio.
  * uso: [graffi, sporco, consumo, lavorazione], 0–1. Tutto si spegne da sé quando i dettagli sono più piccoli di un punto dello schermo.
  */
-export function superficie(m, tipo, { nudo = 0xb9b6b0, fondo = 0x6d6a64, uso = [0.6, 0.6, 0.6, 0.6] } = {}) {
-  m.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, { uUsa: trama(), uNudo: { value: new THREE.Color(nudo) }, uFondo: { value: new THREE.Color(fondo) }, uUso: { value: new THREE.Vector4(...uso) } })
+export function superficie(m, tipo, { nudo = 0xb9b6b0, fondo = 0x6d6a64, uso = [0.6, 0.6, 0.6, 0.6], mani = [] } = {}) {
+  m.userData.superficie = [tipo, { nudo, fondo, uso }]; m.onBeforeCompile = (s) => {
+    Object.assign(s.uniforms, { uUsa: trama(), uNudo: { value: new THREE.Color(nudo) }, uFondo: { value: new THREE.Color(fondo) }, uUso: { value: new THREE.Vector4(...uso) }, uMani: { value: Array.from({ length: 4 }, (_, i) => new THREE.Vector4(...(mani[i] ?? [0, 0, 0, 0]))) }, uGocce: GOCCE })
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vPu,vNu;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvPu=position; vNu=normal;')
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\n${TESTA}\nfloat caldoU(float n){ return fract(sin(n*12.9898)*43758.5453); }`)
       .replace('#include <color_fragment>', PRIMA + CORPO[tipo] + DOPO)

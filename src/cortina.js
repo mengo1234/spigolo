@@ -12,6 +12,8 @@ export const CORTINA = { dura: 9, volute: 11, vita: [13, 18], largo: [1.9, 3.1] 
 export const vicina = (d, r) => { const t = limita((d + r * 0.15 - 0.25) / 1.25, 0, 1); return t * t * (3 - 2 * t) }
 /** Una voluta che riempie la vista è più fitta: ne bastano poche per coprire, e quelle dietro non servono. a: quanto copre da lontano. Lo stesso conto sta nel disegno. */
 export const fitta = (a, d, r) => { const t = limita((r / Math.max(d, 0.1) - 0.25) / 0.65, 0, 1), k = t * t * (3 - 2 * t) * Math.min(1, a * 2.2); return a + (0.97 - a) * k }
+/** Quanto si è sfilacciata una voluta, 0–1: in cima e invecchiando si apre a brandelli. e: età 0–1, su: metri sopra la neve. */
+const sfila = (e, su) => Math.min(1, 0.65 * limita((e - 0.2) / 0.6, 0, 1) + 0.55 * limita((su - 1.1) / 1.8, 0, 1))
 /** Il vento lì, in metri al secondo: quello che muove anche la neve. */
 export function vento(x, z, h = 1) { const w = ARIA_VIVA.campo?.soffio(x, z, h); return w ? [limita(w.x ?? w[0] ?? 0, -9, 9), limita(w.z ?? w[2] ?? 0, -9, 9)] : [ARIA_VIVA.x * 0.6, ARIA_VIVA.z * 0.6] }
 
@@ -26,11 +28,11 @@ export class Cortina extends Fumo {
   veste() {
     const v = this.m.material
     v.vertexShader = `uniform float uLineare; ${GLSL_ARIA}
-      attribute vec4 posto,tinta,come; uniform vec3 uSole; varying vec2 vU; varying float vA,vH; varying vec3 vL,vO,vS,vK;
-      void main(){ float c=cos(come.y),s=sin(come.y); vec4 p=viewMatrix*vec4(posto.xyz,1.); float k=smoothstep(.25,1.5,-p.z+posto.w*.15)*come.w; float fi=smoothstep(.25,.90,posto.w/max(-p.z,.1))*min(1.,tinta.a*2.2); vA=mix(tinta.a,.97,fi)*k;
+      attribute vec4 posto,tinta,come; uniform vec3 uSole; varying vec2 vU; varying float vA,vH,vE; varying vec3 vL,vO,vS,vK;
+      void main(){ vE=come.z*.62; float c=cos(come.y),s=sin(come.y); vec4 p=viewMatrix*vec4(posto.xyz,1.); float k=smoothstep(.25,1.5,-p.z+posto.w*.15)*come.w; float fi=smoothstep(.25,.90,posto.w/max(-p.z,.1))*min(1.,tinta.a*2.2); vA=mix(tinta.a,.97,fi)*k;
         vec2 q=position.xy; q=vec2(q.x*c-q.y*s,q.x*s+q.y*c); vU=position.xy*.5+.5; p.xy+=q*posto.w; vH=posto.y-come.x+(viewMatrix[1].x*q.x+viewMatrix[1].y*q.y)*posto.w; // quanto è alto quel punto sopra la neve
         vL=normalize(mat3(viewMatrix)*uSole); vK=vec3(0.,c,s); vO=ariaNeve(tinta.rgb*vec3(.64,.72,.86)); vS=ariaNeve(tinta.rgb*vec3(1.12,1.09,1.04)); gl_Position=k<=.003?vec4(2.,2.,2.,1.):projectionMatrix*p; }`
-    v.fragmentShader = `varying vec2 vU; varying float vA,vH; varying vec3 vL,vO,vS,vK; uniform sampler2D uF; void main(){ vec4 t=texture2D(uF,vU); float a=t.a*vA*smoothstep(-.05,.55,vH); if(a<.004) discard; vec2 g=t.rg*2.-1.; g=vec2(g.x*vK.y-g.y*vK.z,g.x*vK.z+g.y*vK.y); float l=clamp(dot(vec3(g,sqrt(max(.05,1.-dot(g,g)))),vL)*.6+.5,0.,1.); gl_FragColor=vec4(mix(vO,vS,l)*a,a); }`
+    v.fragmentShader = `varying vec2 vU; varying float vA,vH,vE; varying vec3 vL,vO,vS,vK; uniform sampler2D uF; void main(){ vec4 t=texture2D(uF,vU); float a=clamp((t.a-vE)/(1.-vE),0.,1.)*vA*smoothstep(-.05,.55,vH); if(a<.004) discard; vec2 g=t.rg*2.-1.; g=vec2(g.x*vK.y-g.y*vK.z,g.x*vK.z+g.y*vK.y); float l=clamp(dot(vec3(g,sqrt(max(.05,1.-dot(g,g)))),vL)*.6+.5,0.,1.); gl_FragColor=vec4(mix(vO,vS,l)*a,a); }`
     v.needsUpdate = true; this.m.onBeforeRender = (r, q, c) => { const e = c.projectionMatrix.elements; this.nasconde(c.matrixWorldInverse.elements, 1 / e[0], 1 / e[5]) }
   }
   /**
@@ -40,7 +42,7 @@ export class Cortina extends Fumo {
    */
   nasconde(m, lx = 9, ly = 9) {
     const n = this.quante ?? 0, D = this.D.array, T = (this.tappa ??= []), Q = (this.occhi ??= new Float32Array(420 * 5)), P = this.P.array, C = this.C.array; if (!n) return
-    for (let i = 0; i < n; i++) { const k = i * 4, x = P[k], y = P[k + 1], z = P[k + 2], d = -(m[2] * x + m[6] * y + m[10] * z + m[14]), r = P[k + 3]; Q[i * 5] = m[0] * x + m[4] * y + m[8] * z + m[12]; Q[i * 5 + 1] = m[1] * x + m[5] * y + m[9] * z + m[13]; Q[i * 5 + 2] = d; Q[i * 5 + 3] = r; Q[i * 5 + 4] = fitta(C[k + 3], d, r) * vicina(d, r) * D[k + 3] }
+    for (let i = 0; i < n; i++) { const k = i * 4, x = P[k], y = P[k + 1], z = P[k + 2], d = -(m[2] * x + m[6] * y + m[10] * z + m[14]), r = P[k + 3]; Q[i * 5] = m[0] * x + m[4] * y + m[8] * z + m[12]; Q[i * 5 + 1] = m[1] * x + m[5] * y + m[9] * z + m[13]; Q[i * 5 + 2] = d; Q[i * 5 + 3] = r; Q[i * 5 + 4] = (1 - 0.45 * D[k + 2]) * fitta(C[k + 3], d, r) * vicina(d, r) * D[k + 3] }
     this.turno = ((this.turno ?? 0) + 1) % 8
     for (let i = this.turno; i < n; i += 8) {
       const a = i * 5, d = Q[a + 2], r = Q[a + 3]; let meno = 99
@@ -65,11 +67,11 @@ export class Cortina extends Fumo {
       const e = 1 - s[k + 6] / s[k + 7], cresce = 1 - Math.exp(-e * 7), r = s[k + 8] * (0.12 + 0.88 * cresce) * (1 + 0.35 * e)
       // l'aria, il terreno e il giro di ogni voluta si rileggono a turno: un quarto per quadro
       if ((i + (this.giro ?? 0)) % 4 === 0 || !(i in (this.meta ??= []))) { const x = s[k], z = s[k + 2], d = 1.5, h = H(x, z), gx = (H(x + d, z) - H(x - d, z)) / (2 * d), gz = (H(x, z + d) - H(x, z - d)) / (2 * d), [wx, wz] = this.vento(x, z, 1.2), p = Math.hypot(gx, gz), scende = p > 0.03 ? Math.min(2.4, p * 5) / p : 0; this.meta[i] = [wx * 0.55 - gx * scende, wz * 0.55 - gz * scende, h, gx, gz] }
-      const [vx, vz, h, gx, gz] = this.meta[i], f = 1 - Math.exp(-dt * 0.9), giro = i * 2.4 + e * 9
+      const [ux, uz, h, gx, gz] = this.meta[i], alto = 0.75 + 0.45 * limita(s[k + 1] - h, 0, 2.5), vx = ux * alto, vz = uz * alto, f = 1 - Math.exp(-dt * 0.9), giro = i * 2.4 + e * 9
       s[k + 3] += (vx + Math.cos(giro) * 0.35 - s[k + 3]) * f; s[k + 5] += (vz + Math.sin(giro) * 0.35 - s[k + 5]) * f; const suolo = h + r * 0.42 // il fondo della voluta sta sulla neve
       s[k] += s[k + 3] * dt; s[k + 2] += s[k + 5] * dt; s[k + 4] = s[k + 4] * Math.exp(-dt * 1.6) + (0.10 - 0.25 * e) * dt; s[k + 1] += (s[k + 4] + s[k + 3] * gx + s[k + 5] * gz) * dt
       if (s[k + 1] < suolo) { s[k + 1] += (suolo - s[k + 1]) * Math.min(1, dt * 5); s[k + 4] = Math.max(0, s[k + 4]) }
-      const a = Math.min(1, e * 22) * (1 - limita((e - 0.45) / 0.55, 0, 1) ** 1.5) * 0.62; this.P.setXYZW(n, s[k], s[k + 1], s[k + 2], r); this.C.setXYZW(n, s[k + 9], s[k + 10], s[k + 11], a); if (e < 0.02) (this.tappa ??= [])[i] = 1; (this.chi ??= [])[n] = i; this.D.setXYZW(n++, h, i * 1.7 + e * (i % 2 ? 1.5 : -1.5), 0, this.tappa?.[i] ?? 1)
+      const a = Math.min(1, e * 22) * (1 - limita((e - 0.45) / 0.55, 0, 1) ** 1.5) * 0.62; this.P.setXYZW(n, s[k], s[k + 1], s[k + 2], r); this.C.setXYZW(n, s[k + 9], s[k + 10], s[k + 11], a); if (e < 0.02) (this.tappa ??= [])[i] = 1; (this.chi ??= [])[n] = i; this.D.setXYZW(n++, h, i * 1.7 + e * (i % 2 ? 1.5 : -1.5), sfila(e, s[k + 1] - h), this.tappa?.[i] ?? 1)
     }
     this.giro = ((this.giro ?? 0) + 1) % 4; this.vivi = ultimo; this.g.instanceCount = this.quante = n; this.m.visible = n > 0; if (n) for (const a of [this.P, this.C, this.D]) { a.clearUpdateRanges(); a.addUpdateRange(0, n * 4); a.needsUpdate = true }
   }
