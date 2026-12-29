@@ -26,15 +26,17 @@ const GIRO4 = Array.from({ length: FACCE }, (_, q) => [cos(q * 2 * PI / FACCE), 
 export class Vela {
   constructor() {
     const C = new Float32Array(VERT * 4), G = new Float32Array(VERT * 4), W = new Float32Array(VERT * 4), I = [], tg = TAGLIA[SOSTANZE.tessuto], T = Object.fromEntries([['o', OTTANIO], ['a', ARANCIO], ['c', CREMA], ['s', SCURO], ['g', GIALLO]].map(([k, c]) => [k, new THREE.Color(c)]))
-    this.u = new Float32Array(COL); this.gobba = new Float32Array(COL); this.fissi = new Float32Array(VERT * 4) // fissi: dove si adagia a terra, e quanto si gonfiano le pieghe
+    this.u = new Float32Array(COL); this.gobba = new Float32Array(COL); this.sfatti = new Float32Array(VERT * 3); this.fissi = new Float32Array(VERT * 4) // sfatti: come resta quando ci cade da sola · fissi: dove si adagia a terra, e quanto si gonfiano le pieghe
     for (let n = 0; n < NC; n++) for (let k = 0; k < K; k++) {
       const col = n * K + k, u = ((n + k / (K - 1)) / NC) * 2 - 1, r = abs((n + 0.5) / NC * 2 - 1); this.u[col] = u; this.gobba[col] = sin(PI * k / (K - 1)); const c = corda(u)
       for (let j = 0; j < NP; j++) {
-        const i = col * NP + j, [q, , sopra] = PROFILO[j], bocca = !sopra && q > 0.004 && q < 0.075 && r < 0.9, freccia = r + (q - 0.5) * 0.16 // i colori corrono di sbieco verso le punte
+        const i = col * NP + j, [q, , sopra] = PROFILO[j], bocca = !sopra && q > 0.004 && q < 0.075 && r < 0.9, freccia = r // i colori cambiano sulle cuciture, mai in mezzo a un cassone
         const t = bocca ? T.s : sopra ? (freccia > 0.80 ? T.a : freccia > 0.72 ? T.c : freccia > 0.40 ? T.o : freccia > 0.33 ? T.c : freccia > 0.12 ? T.a : T.g) : (freccia > 0.72 ? T.a : T.c), e = k % (K - 1) ? 1 : 0.82
         C.set([t.r * e, t.g * e, t.b * e, 0], i * 4); G.set([(u + 1) * 6.0 / tg, q * c / tg + (sopra ? 0 : 0.5), SOSTANZE.tessuto, 0], i * 4); const m = 0.035 * max(0, q - 0.75) * 4; W.set([0, m, m * 0.4, caso(n)], i * 4)
         const a = caso(n * 3 + 1), b = caso(j + n * 7); const X = u * 4.9 + 0.07 * sin(q * 7 + u * 21), Z = (1 - q) * c, onda = (0.5 + 0.5 * sin(X * 3.7 + 1.9 * sin(Z * 1.6 + X * 0.7))) ** 2, fine = (0.5 + 0.5 * sin(X * 9.1 - Z * 2.3 + 2 * sin(X * 1.3))) ** 3; void a; void b
         this.fissi.set([X, 0.035 + (0.15 * onda + 0.06 * fine) * (0.45 + 0.55 * sin(PI * min(1, q * 0.9 + 0.05))) + 0.025 * this.gobba[col] + (sopra ? 0 : 0.03), 0, caso(n * 5 + j * 11)], i * 4)
+        { const cresta = (v) => 1 - abs(sin(v)), xs = u * (4.35 + 0.35 * sin(u * 3.1 + 1)) + 0.16 * sin(q * 5.2 + u * 8.3) + 0.07 * sin(q * 13 + n * 1.7), zs = 5.05 + (1 - q) * c * 0.62 + 0.42 * sin(u * 4.3 + 0.6) + 0.17 * sin(u * 13.7 + 2) + 0.09 * sin(xs * 9 + q * 6), orlo = 0.25 + 0.75 * sin(PI * min(1, q * 0.86 + 0.08)), aria = 0.05 + 0.11 * caso(n * 3 + 1) ** 2 // l'aria rimasta dentro, diversa da cassone a cassone
+          this.sfatti.set([xs, 0.03 + orlo * (0.24 * cresta(xs * 1.55 + 1.5 * sin(zs * 1.7 + xs * 0.6)) ** 3 + 0.13 * cresta(xs * 3.9 - zs * 2.1 + 1.2 * sin(xs * 1.1)) ** 2 + 0.05 * cresta(zs * 6.5 + xs * 1.9) ** 2 + aria * this.gobba[col]) + (sopra ? 0.045 : 0), zs], i * 3) }
         if (k < K - 1 && j < NP - 1) I.push(i, i + 1, i + NP, i + NP, i + 1, i + NP + 1)
       }
     }
@@ -46,7 +48,7 @@ export class Vela {
   }
   /** suolo(x, z): la neve nel sistema della vela, o null in volo. */
   aggiorna(s, D = 14, suolo = null) {
-    const P = this.p.array, F = this.fissi, R0 = FORMA.raggio, t = s.t, a = limita(s.a, 0, 1.1), bassa = 1 - liscio(0.02, 0.5, s.su), ang = (1 - s.su) * PI / 2, ca = cos(ang), sa = sin(ang), rac = s.raccolta ?? 0, vivo = s.scuote ?? 0, tocca = s.su < 0.999 && suolo
+    const P = this.p.array, F = this.fissi, R0 = FORMA.raggio, t = s.t, a = limita(s.a, 0, 1.1), bassa = 1 - liscio(0.02, 0.5, s.su), ang = (1 - s.su) * PI / 2, ca = cos(ang), sa = sin(ang), rac = s.raccolta ?? 0, vivo = s.scuote ?? 0, tocca = s.su < 0.999 && suolo, disfa = s.sfatta ?? 0, SF = this.sfatti
     for (let col = 0, o = 0, i = 0; col < COL; col++) {
       const u = this.u[col], go = this.gobba[col], lato = u < 0 ? 0 : 1, fr = s.freni[lato] * liscio(0.05, 0.4, abs(u)), c = corda(u), chiude = s.chiusa > 0 && (u < 0 ? -1 : 1) === s.lato ? liscio(0.62 - s.chiusa * 0.9, 0.95 - s.chiusa * 0.5, abs(u)) * min(1, s.chiusa * 2.6) : 0
       const th = u * FORMA.arco * (1 - 0.05 * (1 - a)), st = sin(th), ct = cos(th), gonfio = a * (1 - 0.85 * chiude) * (1 + 0.018 * sin(t * 2.1 + u * 3)), onda = vivo * 0.05 * sin(t * 11 + u * 9), freccia = 0.30 * u * u, giu = chiude * 1.9
@@ -55,9 +57,9 @@ export class Vela {
         let x = st * r * (1 - 0.42 * chiude), y = FORMA.alta - R0 + ct * r - giu, z = (q - 0.30) * c * (1 - 0.10 * fr * dietro) + freccia + chiude * 0.8
         if (s.su < 0.999) { // dietro alle spalle: ruota attorno al petto; in basso si adagia sulla neve, bordo di dietro verso chi parte
           const y1 = y * ca - z * sa * 0.9, z1 = y * sa + z * ca; y = y1; z = z1
-          if (bassa > 0) { const k = i * 4, X = F[k], Z = 5.0 + (1 - q) * c * 0.94 + 0.35 * u * u, Y = suolo ? suolo(X, Z) + F[k + 1] : -1.2; x += (X - x) * bassa; z += (Z - z) * bassa; y += (Y - y) * bassa }
+          if (bassa > 0) { const k = i * 4, m = i * 3; let X = F[k], Z = 5.0 + (1 - q) * c * 0.94 + 0.35 * u * u, H = F[k + 1]; if (disfa) { X += (SF[m] - X) * disfa; H += (SF[m + 1] - H) * disfa; Z += (SF[m + 2] - Z) * disfa } const Y = suolo ? suolo(X, Z) + H : -1.2; x += (X - x) * bassa; z += (Z - z) * bassa; y += (Y - y) * bassa }
           if (rac > 0) { const k = liscio(0, 1, rac), X = 0.46 * u + 0.05 * sin(q * 5), Z = 1.12 + 0.52 * (q - 0.5) * (1 - 0.45 * u * u) + 0.03 * sin(u * 23), piega = 0.5 + 0.5 * sin(u * 62 + q * 2.2), Y = (suolo ? suolo(X, Z) : -1.2) + 0.035 + (0.09 + 0.20 * piega ** 0.7) * (1 - 0.7 * u * u) * sin(PI * limita(0.12 + 0.76 * q, 0, 1)) + (PROFILO[j][2] ? 0.012 : 0); x += (X - x) * k; z += (Z - z) * k; y += (Y - y) * k + 0.10 * sin(PI * k) } // raccolta a fisarmonica fra le braccia, una piega per cassone
-          if (tocca) y = max(y, suolo(x, z) + 0.03 + F[i * 4 + 1] * bassa)
+          if (tocca) y = max(y, suolo(x, z) + 0.03 + (F[i * 4 + 1] * (1 - disfa) + SF[i * 3 + 1] * disfa) * bassa)
         }
         P[o] = x; P[o + 1] = y; P[o + 2] = z
       }
@@ -68,7 +70,7 @@ export class Vela {
   sotto(u, q, o) { const col = min(COL - 1, max(0, Math.round((u + 1) / 2 * NC) * K)), j = min(NP - 1, Math.round((NP - 1) / 2 * (1 + Math.acos(1 - q) / (PI / 2)))), i = (min(COL - 1, col) * NP + j) * 3, P = this.p.array; o[0] = P[i]; o[1] = P[i + 1]; o[2] = P[i + 2]; return o }
   tendi(s, D, suolo) {
     const B = FORMA.bretelle, L = FORMA.largo, A = [0, 0, 0], E = [0, 0, 0], M = [0, 0, 0], T = [0, 0, 0]; let n = 0; const molle = 1 - liscio(0.15, 0.7, s.su), rac = liscio(0.1, 0.7, s.raccolta ?? 0)
-    const filo = (a, b, lenta) => { for (let k = 0; k < NODI; k++) { const u = k / (NODI - 1), o = (n * NODI + k) * 3, g = sin(PI * u); let x = a[0] + (b[0] - a[0]) * u + g * lenta * 0.30 * sin(n * 2.4), y = a[1] + (b[1] - a[1]) * u - g * lenta * 0.5, z = a[2] + (b[2] - a[2]) * u; if (suolo) y = max(y, suolo(x, z) + 0.012); const F = this.nodi; F[o] = x; F[o + 1] = y; F[o + 2] = z } n++ }
+    const filo = (a, b, lenta) => { for (let k = 0; k < NODI; k++) { const u = k / (NODI - 1), o = (n * NODI + k) * 3, g = sin(PI * u); let x = a[0] + (b[0] - a[0]) * u + g * lenta * 0.30 * sin(n * 2.4), y = a[1] + (b[1] - a[1]) * u - g * lenta * 0.5, z = a[2] + (b[2] - a[2]) * u; if (suolo) { x += 0.10 * lenta * g * sin(u * 9 + n); y = max(y, suolo(x, z) + 0.028) } const F = this.nodi; F[o] = x; F[o + 1] = y; F[o + 2] = z } n++ }
     const giu = s.bretelle ?? 0 // a terra le bretelle pendono sulle braccia
     for (const q of GRAPPOLI) { T[0] = q.l * (L + 0.02 * q.fila); T[1] = B - giu * 0.35; T[2] = -0.02 + 0.022 * q.fila + giu * 0.18; this.sotto(q.u, q.c, A); this.sotto(q.u + q.rami[1], q.c, E); const k = 0.66; for (let i = 0; i < 3; i++) M[i] = T[i] + ((A[i] + E[i]) / 2 - T[i]) * k; if (rac) for (let i = 0; i < 3; i++) M[i] += (T[i] - M[i]) * rac; if (suolo) M[1] = max(M[1], suolo(M[0], M[2]) + 0.012); filo(T, M, molle); filo(M, this.sotto(q.u + q.rami[0], q.c, A), molle * 0.4); filo(M, this.sotto(q.u + q.rami[1], q.c, A), molle * 0.4) }
     for (const l of [0, 1]) { const S = l ? 1 : -1; A[0] = S * 1.35; A[1] = FORMA.alta * 0.62; A[2] = 0.95; if (s.su < 0.999) { const c = cos((1 - s.su) * PI / 2), e = sin((1 - s.su) * PI / 2), y = A[1]; A[1] = y * c - A[2] * e; A[2] = y * e + A[2] * c } if (rac) { A[0] *= 1 - rac * 0.8; A[2] += (0.9 - A[2]) * rac; A[1] += (0 - A[1]) * rac } if (suolo) A[1] = max(A[1], suolo(A[0], A[2]) + 0.012)

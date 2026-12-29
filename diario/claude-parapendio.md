@@ -58,6 +58,15 @@ Visti in partita: vela stesa, tirata e corsa sugli sci, stacco, posa seduta, man
 - **Errori della prova, corretti**: entrava dal giro dimostrativo (cadute spente), spegneva il divieto col maltempo prima di guardarlo, volava verso un bersaglio dietro la montagna.
 - **Neve della stoffa**, aggiunta dopo: tirata, caduta, raccolta. Provata in Node.
 
+## Quarto volo nel gioco vero (giro 52552564800, ramo 456c8371): due «no»
+- **Visto in partita**: 59 s di volo, aquila, ombra dell'ala sulla neve, richiamata, urto con caduta, vela raccolta, divieto con bufera e nevicata.
+- **No**: i due atterraggi finiti con una caduta.
+- **Difetto del gioco, corretto**: chi mollava i freni vicino a terra dopo averli tenuti stallava in quel momento. In Node 24 discese senza stalli sotto i 7 m.
+- **Errore della prova, corretto**: chi pilota contro la salita frenava tardi. In Node 8 arie su 8 finiscono in piedi.
+- **Dopo il giro, non ancora viste in partita**: vela a terra a pieghe (`sfatti`), colori sulle cuciture, busto a valle mentre si tira, ombra più decisa, neve della stoffa.
+
+**Visto nello studio** (giro 52556556138, ramo f0ade1b6): neve della stoffa tirata, caduta e raccolta; pieghe e fili a terra; colori sulle cuciture; busto a valle; mani nelle maniglie in tutte le pose. Dopo: ombra più chiara e stoffa di sotto che non spunta più, da rivedere.
+
 ## Da vedere in partita
 - La persona vera: posa seduta, mani sulle maniglie, corsa a piedi, scarponi. Nei disegni c'è una sagoma: non dicono niente su questo.
 - La camera in volo, la neve all'atterraggio, i suoni, il cartellino dei tasti.
