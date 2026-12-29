@@ -1,4 +1,4 @@
-// node prove/mondo-incroci.mjs — solo busto e pantaloni, confronto con 70a1f2e1.
+// node prove/mondo-incroci.mjs — solo busto e pantaloni, confronto con 390d9e29.
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { registerHooks } from 'node:module'
@@ -6,7 +6,7 @@ import { Box3, Ray, Triangle, Vector3 } from 'three'
 
 const sorgenti=new Map(['bacino-sagome','pantaloni-sagome'].map(nome=>{
   const file='src/'+nome+'.js'
-  const codice=execFileSync('git',['show','70a1f2e1:'+file],{encoding:'utf8'})
+  const codice=execFileSync('git',['show','390d9e29:'+file],{encoding:'utf8'})
   return [new URL('../'+file+'?base',import.meta.url).href,codice.replace("'./bacino-sagome.js'","'./bacino-sagome.js?base'")]
 }))
 const hook=registerHooks({load(url,c,next) {
