@@ -4,7 +4,7 @@
 import * as THREE from 'three'
 import { AriaDiVolo, limita, liscio } from './parapendio-aria.js'
 import { Volo } from './parapendio-volo.js'
-import { Decolli, bersaglio, ventoContro } from './parapendio-luoghi.js'
+import { Decolli, altoOstacolo, bersaglio, ventoContro } from './parapendio-luoghi.js'
 import { bretella, calza, cosciali, dorso, FORMA, maniglia, palo, seduta, Vela } from './parapendio-vela.js'
 import { Steso, bersaglio as disegno } from './aereo-forme.js'
 import { OmbraVela } from './parapendio-ombra.js'
@@ -101,7 +101,7 @@ export class Parapendio {
   /** In volo si guarda dove si sarà fra poco. */
   avvista(dt) {
     if ((this.ta = (this.ta ?? 0) - dt) > 0) return; this.ta = 0.35; const { M, R, volo: v } = this; if (v.durata < 1.5) return; let che = null
-    for (let t = 1; t <= 6 && !che; t += 0.5) { const x = v.x + v.vx * t, z = v.z + v.vz * t, y = v.y + v.sale * t, h = y - M.altezza(x, z); if (h < -4) break; che = this.cavo(x, y, z, 9) ? 'Cavi davanti: gira!' : h < 9 && M.urto?.(x, z) ? 'Ostacolo davanti: gira!' : h < 3.5 && t < 4 && R.gente?.(x, z, 3) ? 'Gente davanti: gira!' : null }
+    for (let t = 1; t <= 6 && !che; t += 0.5) { const x = v.x + v.vx * t, z = v.z + v.vz * t, y = v.y + v.sale * t, h = y - M.altezza(x, z); if (h < -4) break; che = this.cavo(x, y, z, 9) ? 'Cavi davanti: gira!' : h < 24 && h < altoOstacolo(M, x, z) + 1.2 ? 'Ostacolo davanti: gira!' : h < 3.5 && t < 4 && R.gente?.(x, z, 3) ? 'Gente davanti: gira!' : null }
     if (che) { this.ta = 5; R.A?.avviso?.(che, 'occhio', 2600); vivo.manda('parapendio', { stato: 'pericolo', che, x: v.x, y: v.y, z: v.z }) }
   }
 
@@ -134,7 +134,7 @@ export class Parapendio {
     } else if (this.fase === 'urta' && this.cala(dt)) return
     if (this.fase === 'vola') {
       const terra = v.fase !== 'vola', giu = c.corpo ? c.gas : max(0, -c.gas), freno = terra ? (c.su && v.fase === 'corsa' && v.t > 1.2 || giu > 0.9 ? 1 : 0) : c.su ? 1 : giu * 0.82, spinta = !terra && !c.corpo ? max(0, c.gas) : 0
-      v.passo(dt, { peso: terra ? c.sterzo : this.confine(c.sterzo), freno, spinta }); if (v.fase === 'vola' && v.h < 8.5 && v.durata > 1) { const u = this.M.urto?.(v.x, v.z); if (u) this.sbatte(u) } // alberi, piloni e case fermano chi passa basso
+      v.passo(dt, { peso: terra ? c.sterzo : this.confine(c.sterzo), freno, spinta }); if (v.fase === 'vola' && v.h < 22 && v.durata > 1) { const u = this.M.urto?.(v.x, v.z); if (u && v.h < altoOstacolo(this.M, v.x, v.z)) this.sbatte(u) } // alberi, piloni e case fermano chi passa basso
       for (const e of v.eventi.splice(0)) if (this.fatto(e)) return
       if (v.fase === 'vola') { this.mira(dt); this.aquila(dt); this.meteo(dt); this.avvista(dt); if (d.trattieni) d.trattieni = false }
       if (v.fase === 'giu' && c.corpo && v.t > 3) this.riponi()

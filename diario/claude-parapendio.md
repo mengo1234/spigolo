@@ -51,6 +51,13 @@ Visti in partita: vela stesa, tirata e corsa sugli sci, stacco, posa seduta, man
 - **Avvisi**: gente, funi e case prima di partire (chi insiste parte) e qualche secondo prima in volo.
 - **Resta fuori**: le funi avvisano ma non fermano; dopo l'urto torna lo zaino normale al posto dell'imbrago.
 
+## Terzo volo nel gioco vero (giro 52548743508, ramo c2cc9e70): sei «no»
+- **Visto in partita**: partenza sugli sci, stacco, posa seduta, mani sui manici (1 cm), avvicinamento e freni, urto contro una casa vera, vela che resta a terra, raccolta.
+- **Non visto**: il tocco con gli sci e la caduta del corpo. Il volo dalla cima è finito contro il pendio dopo 8 s.
+- **Difetto del gioco, corretto**: sotto 8,5 m ogni ostacolo fermava come una casa, anche un tavolino o un sasso. Ora ognuno ha la sua altezza (`altoOstacolo`). Da rivedere in partita.
+- **Errori della prova, corretti**: entrava dal giro dimostrativo (cadute spente), spegneva il divieto col maltempo prima di guardarlo, volava verso un bersaglio dietro la montagna.
+- **Neve della stoffa**, aggiunta dopo: tirata, caduta, raccolta. Provata in Node.
+
 ## Da vedere in partita
 - La persona vera: posa seduta, mani sulle maniglie, corsa a piedi, scarponi. Nei disegni c'è una sagoma: non dicono niente su questo.
 - La camera in volo, la neve all'atterraggio, i suoni, il cartellino dei tasti.
