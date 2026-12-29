@@ -3,7 +3,7 @@ import { writeFileSync } from 'node:fs'
 import { viso, pelle } from '../prove/teste-vere.mjs'
 const NA = 43, NY = 57, Y0 = -0.1, DY = 0.0025, R = {}
 for (const n of ['tu', 'maestro']) {
-  const v = viso({ forma: {}, capi: [{ n: 'testa_' + n, posto: 0, disegno: 8 }] }), T = pelle(v.p, v.i, { na: 360, nv: 120, v0: -0.105, v1: 0.045 }), q = new Uint16Array(NA * NY)
+  const v = viso({ forma: { nudo: true } /* la testa com'è modellata */, capi: [{ n: 'testa_' + n, posto: 0, disegno: 8 }] }), T = pelle(v.p, v.i, { na: 360, nv: 120, v0: -0.105, v1: 0.045 }), q = new Uint16Array(NA * NY)
   for (let i = 0; i < NA; i++) for (let j = 0; j < NY; j++) { const a = i * 2 * Math.PI / 180, y = Y0 + j * DY; q[i * NY + j] = Math.round((T(a, y) + T(-a, y)) / 2 * 4e5) }
   R[n] = Buffer.from(q.buffer).toString('base64')
 }
