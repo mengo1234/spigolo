@@ -324,7 +324,12 @@ float altezza_(vec3 d,float tipo){
           #include <opaque_fragment>`)
     }
     const G = this.snodi = Object.assign(giunti(this.B, T.ossa), { uGom: this.gom, uAlza: this.alza }); { const [S_, E_, W_] = G.uSnodi.value, e = E_.clone().sub(S_).normalize(), c = W_.clone().sub(E_).normalize(); c.addScaledVector(e, -c.dot(e)); const l = Math.sign(S_.x) || 1; incavo.set(c.x * l * 0.69 + c.y * 0.72, c.z).normalize() } // da che parte si piega il gomito, a riposo
-    const o = new THREE.SkinnedMesh(T.g, mat); o.customDepthMaterial = ombraSnodata(G); o.userData.tuta = true; o.castShadow = o.receiveShadow = true; o.frustumCulled = false; m.add(o); m.updateMatrixWorld(true)
+    const o = new THREE.SkinnedMesh(T.g, mat); o.customDepthMaterial = ombraSnodata(G, (q) => { // anche l'ombra della giacca si stende sulle cosce; e i calzoni che ci stanno sotto rientrano, se no da piegati le macchiano la schiena
+      Object.assign(q.uniforms, { uCosce: this.cosce, uFletti: this.fletti, mis: { value: new THREE.Vector4(Mi.orlo, Mi.spalla, Mi.anca, Mi.sx) } })
+      q.vertexShader = q.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 disegno; uniform vec3 uCosce[4]; uniform vec2 uFletti; uniform vec4 mis;').replace('#include <skinning_pars_vertex>', '#include <skinning_pars_vertex>\n' + SOPRA_COSCE)
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\nif(disegno.w<.5) transformed.xz*=1.-.10*max(uFletti.x,uFletti.y)*smoothstep(mis.x-.01,mis.x+.05,disegno.y);')
+        .replace('// giacca', 'if(disegno.w>.5 && disegno.w<1.5) sopraCosce(riposo_,transformed,mis.w,0.);')
+    }); o.userData.tuta = true; o.castShadow = o.receiveShadow = true; o.frustumCulled = false; m.add(o); m.updateMatrixWorld(true)
     const ossa = T.ossa.map((n) => this.B[n])
     o.bind(new THREE.Skeleton(ossa, ossa.map((b) => b.matrixWorld.clone().invert())), o.matrixWorld.clone()); this.maglia = o
   }

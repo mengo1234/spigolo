@@ -353,7 +353,7 @@ function stoffa(u) {
 #ifdef USE_SKINNING
 if(uFletti.x+uFletti.y>.02 && riposo_.z>-.03 && riposo_.y<1.2){ // la cintura si sposta quanto la stoffa che ha sotto
   float zc=.172*sqrt(max(0.,1.-riposo_.x*riposo_.x/.0317)); vec3 q=vec3(riposo_.x,max(riposo_.y,CINTA),min(riposo_.z,zc)), p0=(bindMatrixInverse*(boneMatX*skinWeight.x+boneMatY*skinWeight.y+boneMatZ*skinWeight.z+boneMatW*skinWeight.w)*bindMatrix*vec4(q,1.)).xyz, p1=p0;
-  sopraCosce(q,p1,.2101,.004); transformed+=p1-p0; }
+  sopraCosce(q,p1,.2101,.011); transformed+=p1-p0; }
 #endif`)
       .replace('#include <beginnormal_vertex>', `vec3 objectNormal=normalize(normal+vuotoN*(1.-uPieno)); float ap=vivo.y*uApre*2.0, cA=cos(ap), sA=sin(ap); if(vivo.y>0.) objectNormal.yz=mat2(cA,sA,-sA,cA)*objectNormal.yz;
       #ifdef USE_TANGENT
@@ -441,7 +441,7 @@ export const ZAINI_DI = { tu: ['cresta', COLORI_ZAINI.tu], maestro: ['scuola', C
 const fermi = new Map()
 export function zainoFermo(giacca, tipo = 'cresta', colori = COLORI_ZAINI.tu, lod = 1, pieno = .85) {
   const T = geometria(giacca, tipo, colori, lod), Z = ZAINI[tipo], k = `${tipo}|${colori.base}|${colori.scritta}|${pieno}`; let materiale = fermi.get(k)
-  if (!materiale) fermi.set(k, (materiale = stoffa({ uPieno: { value: pieno }, uApre: { value: 0 }, uMoto: { value: V() }, uTempo: { value: new THREE.Vector2() }, uNeve: { value: 0 }, uCosce: atleta.cosce ?? { value: [V(), V(), V(), V()] }, uFletti: (atleta.cosce && atleta.fletti) || { value: new THREE.Vector2() }, uCerniera: { value: V(0, Z.y[1] - 0.045, T.G.dorso(Z.y[1] - 0.05).z - 0.02) }, uStampa: { value: stampa(Z.nome, colori) } })))
+  if (!materiale) fermi.set(k, (materiale = stoffa({ uPieno: { value: pieno }, uApre: { value: 0 }, uMoto: { value: V() }, uTempo: { value: new THREE.Vector2() }, uNeve: { value: 0 }, uCerniera: { value: V(0, Z.y[1] - 0.045, T.G.dorso(Z.y[1] - 0.05).z - 0.02) }, uStampa: { value: stampa(Z.nome, colori) } })))
   return { geometria: T.g, materiale, punti: T.punti }
 }
 /** Lo zaino addosso a un Atleta (src/atleta.js) o a un altro corpo con lo scheletro: allora `atleta` = { gruppo, B: { Spine2: osso del petto }, scala: 1,
