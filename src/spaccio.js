@@ -130,6 +130,8 @@ export class Venditore {
 }
 
 /** L'occhio della pattuglia: quanto si è insospettita. Prima guarda, poi si avvicina, poi ferma. Lontano dagli occhi non succede niente. */
+/** Il fermo vero, o null: `fermo` da solo non basta, perché nei carabinieri è già il nome di un metodo delle gare. */
+export const fermoVero = (carabinieri) => (typeof carabinieri?.fermo?.ferma === 'function' ? carabinieri.fermo : null)
 /** Una canna, in grammi: serve solo a dire al fermo quanta ne hai addosso. */
 export const GRAMMI = 1
 export class Sospetto {

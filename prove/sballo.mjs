@@ -1,7 +1,7 @@
 // Le regole dei venditori, dello scambio, della fumata e dello sballo, senza grafica: dieci minuti di vita per volta, molte vite diverse.
 //   node prove/sballo.mjs
 import * as THREE from 'three'
-import { Venditore, Sospetto, memoria, sano, vietato, ABITUDINI, REGOLE } from '../src/spaccio.js'
+import { Venditore, Sospetto, memoria, sano, vietato, ABITUDINI, REGOLE, fermoVero } from '../src/spaccio.js'
 import { Sballo, scegliVisione, dovePosarla, SCI, DURATE } from '../src/sballo.js'
 
 let bene = 0; const male = [], misure = {}
@@ -36,6 +36,8 @@ const vita = (v, secondi, w, dt = 0.1, f = null) => { const F = []; for (let t =
 // ───────── gli occhi e il naso
 { const corri = (P, fai, s = 60) => { const q = new Sospetto(), F = []; for (let t = 0; t < s; t += 0.1) { const f = q.passo(0.1, P, fai); if (f) F.push([f, +t.toFixed(1)]) } return F }, vicino = corri({ d: 12, vede: true }, 'fuma'); misure.vistoA12m = vicino.slice(0, 3); ok(vicino.slice(0, 2).map((f) => f[0]).join() === 'guarda,avvicina', `ordine ${vicino}`); ok(vicino[1]?.[1] > 2, 'fermato senza avere il tempo di reagire'); ok(!corri({ d: 12, vede: false }, 'fuma').length, 'visto attraverso un muro'); ok(corri({ d: 4, vede: false }, 'fuma').some((f) => f[0] === 'avvicina'), 'a quattro metri non sente l’odore'); ok(!corri(null, 'fuma').length && !corri({ d: 70, vede: true }, 'fuma').length, 'visto da lontano'); ok(!corri({ d: 12, vede: true }, null).length, 'sospetto senza motivo')
   const q = new Sospetto(); for (let t = 0; t < 2; t += 0.1) q.passo(0.1, { d: 14, vede: true }, 'fuma'); const f = []; for (let t = 0; t < 40; t += 0.1) { const e = q.passo(0.1, { d: 14, vede: true }, null); if (e) f.push(e) } ok(!f.includes('avvicina'), 'buttata in tempo e si avvicinano lo stesso'); const a = Sospetto.fatti({ fai: 'fuma', vede: true, canne: 2 }), b = Sospetto.fatti({ fai: null, vede: false, canne: 0, buttata: true }); ok(a.visto === 2 && a.visti.fumare && !a.visti.comprare && a.addosso.erba === 2 && !a.buttata && b.visto === 0 && b.addosso.erba === 0 && b.buttata, 'fatti per il fermo') }
+// ───────── il fermo: solo quello vero; il metodo delle gare con lo stesso nome non conta, e resta il segnaposto
+{ class Gare { fermo() {} } const vero = { ferma() {} }; ok(fermoVero(new Gare()) === null, 'scambia il metodo delle gare per il fermo'); ok(fermoVero({ fermo: vero }) === vero, 'non trova il fermo vero'); ok(fermoVero(undefined) === null && fermoVero({}) === null, 'senza carabinieri si rompe') }
 // ───────── lo sballo
 { const durate = [], tempi = []; for (let s = 1; s <= 100; s++) { const b = new Sballo({ caso: dado(s * 19) }); for (let i = 0; i < 5; i++) b.tiro(1); let t = 0, salto = 0, prima = 0, forte = 0; while (b.attivo && t < 200) { const k = b.passo(1 / 60); salto = Math.max(salto, Math.abs(k - prima)); prima = k; t += 1 / 60; if (k > 0.05) forte += 1 / 60; tempi.push(b.tempo) } durate.push(t); ok(t >= 60 && t <= 90, `dura ${t.toFixed(0)} s`); ok(salto < 0.004, `la vista salta di ${salto.toFixed(3)}`) } misure.durata = [Math.min(...durate), Math.max(...durate)].map(Math.round); misure.tempoMinimo = +tempi.reduce((a, b) => Math.min(a, b), 1).toFixed(3); ok(misure.tempoMinimo >= 0.82, 'tempo troppo lento')
   const b = new Sballo(); ok(!b.tiro(1) && !b.tiro(1) && b.tiro(1), 'non sale al terzo tiro'); for (let i = 0; i < 1200; i++) b.passo(1 / 60); let prima = b.k; b.finisce(3); let m = 0; for (let i = 0; i < 240; i++) { const k = b.passo(1 / 60); m = Math.max(m, prima - k); prima = k } ok(b.k === 0 && m < 0.02, 'non si spegne piano')

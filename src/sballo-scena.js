@@ -13,7 +13,7 @@ import { Mano } from './mani.js'
 import { compilaPrima } from './ombre.js'
 import { dalMuro } from './appoggio.js'
 import { dice } from './gente-pista.js'
-import { Venditore, Sospetto, memoria, sano, vietato, REGOLE, GRAMMI } from './spaccio.js'
+import { Venditore, Sospetto, memoria, sano, vietato, REGOLE, GRAMMI, fermoVero } from './spaccio.js'
 import { VENDITORI, copione, frase, CorpoVenditore } from './spacciatori.js'
 import { Fumata, partituraFumo, partituraScambio, partituraFretta, morbida } from './fumata.js'
 import { Canna, Accendino, bustina, monetine, scatoletta, paioGuanti } from './canna.js'
@@ -221,7 +221,7 @@ class Sballata {
 
   // ───────── la pattuglia
   /** Il fermo dei carabinieri (`fermo-scena.js`), se c'è: parole, esiti e sequestro sono suoi. */
-  get fermo() { const F = this.X?.azione?.carabinieri?.fermo ?? null; if (F && !this.legato) { this.legato = true; F.fonti?.push(() => ({ erba: this.grammi })) } return F }
+  get fermo() { const F = fermoVero(this.X?.azione?.carabinieri); if (F && !this.legato) { this.legato = true; F.fonti?.push(() => ({ erba: this.grammi })) } return F }
   get grammi() { const F = this.fumata, inMano = F.ora?.nome === 'fuma' ? 1 : 0; return (this.B.canne + (this.B.mezza || inMano ? 1 : 0)) * GRAMMI }
   occhi(dt) {
     const d = this.S.d, q = this.guardia(d), F = this.fumata, fai = this.scambio ? 'compra' : F.ora?.nome === 'fuma' && this.o?.canna.accesa ? 'fuma' : null, P = this.sospetto, n = q?.n, fermo = this.fermo, loro = this.stelle > 0 || !!(fermo?.q || fermo?.attesa)
