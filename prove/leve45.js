@@ -1,0 +1,72 @@
+// Dentro la pagina, dopo giro-fluido.mjs: ferma la scena in un posto, dice quanto costa ogni parte del fotogramma sulla scheda
+// e confronta una leva per volta, con e senza, a fotogrammi alternati. Lo chiama prove/fluido45.mjs.
+import { bordiRGB } from '/src/bordi-rgb.js'
+const dormi = (ms) => new Promise((f) => setTimeout(f, ms)), meta = (v) => [...v].sort((a, b) => a - b)
+const s = () => __s.scena, gl = () => s().r.getContext()
+let X = null, fermata = null
+
+/** Nel posto, col mondo che ha finito di arrivare: triangoli stabili e nessun programma in coda. Poi il tempo del gioco non va più avanti. */
+export async function congela(n, massimo = 30000) {
+  scongela(); await __giro.fermo(n); X ??= gl().getExtension('EXT_disjoint_timer_query_webgl2')
+  const S = s(), t0 = performance.now(); let era = 0, quieti = 0
+  while (performance.now() - t0 < massimo && quieti < 4) { await dormi(1500); const t = S.r.info.render.triangles; quieti = S.guardia.libera && Math.abs(t - era) < 3e4 ? quieti + 1 : 0; era = t }
+  const { passo, disegna } = S, auto = S.r.info.autoReset; S.passo = () => {}; await dormi(200); S.disegna = () => {}; await dormi(100)
+  fermata = () => { S.passo = passo; S.disegna = disegna; S.r.info.autoReset = auto }
+  for (let k = 0; k < 4; k++) await quadro()
+  return { secondi: Math.round((performance.now() - t0) / 1000), quieti, triangoli: era }
+}
+export function scongela() { fermata?.(); fermata = null }
+
+const aspetta = async (q) => { const G = gl(), t = performance.now(); while (!G.getQueryParameter(q, G.QUERY_RESULT_AVAILABLE)) { if (performance.now() - t > 8000) throw Error('cronometro fermo'); await dormi(1) } const v = G.getParameter(X.GPU_DISJOINT_EXT) ? 0 : G.getQueryParameter(q, G.QUERY_RESULT) / 1e6; G.deleteQuery(q); return v }
+async function quadro() {
+  const S = s(), G = gl(), I = S.r.info, q = G.createQuery(); I.autoReset = false; I.reset(); G.beginQuery(X.TIME_ELAPSED_EXT, q); const t = performance.now(); S.ritrae(); const cpu = performance.now() - t; G.endQuery(X.TIME_ELAPSED_EXT); G.flush()
+  return { gpu: await aspetta(q), cpu, tr: I.render.triangles, ch: I.render.calls }
+}
+
+/** Il fotogramma a fette: a ogni cambio di famiglia si chiude un cronometro e se ne apre un altro. Le fette costano un filo in più dell'intero, ma dicono dove vanno i millisecondi. */
+export async function fette(quanti = 8) {
+  const S = s(), R = S.r, G = gl(), F = S.finitura, M = S.ap, T = new Map(); let ora = null, coda = []
+  const via = (k) => { if (ora?.k === k) return; if (ora) { G.endQuery(X.TIME_ELAPSED_EXT); coda.push(ora) } ora = null; if (k) { ora = { k, q: G.createQuery(), tr: R.info.render.triangles, ch: R.info.render.calls }; G.beginQuery(X.TIME_ELAPSED_EXT, ora.q) } }
+  const B = M.boschi, vicini = new Set([...(B?.modelli ?? []), ...(B?.ricchi ?? [])]), medi = new Set(B?.leggeri ?? []), lontani = new Set([...(B?.lontani?.values() ?? [])]), gente = new Set((M.persone?.gruppi ?? []).map((g) => g.gruppo))
+  const chi = (o, m) => { if (vicini.has(o)) return 'alberi vicini'; if (medi.has(o)) return 'alberi medi'; if (lontani.has(o)) return 'alberi lontani'; if (o === M.volta) return 'cielo'; let q = o, su = null, dentro = null; while (q && q !== M.scena) { if (q === M.gruppoNeve) return 'neve'; if (q === S.tu.gruppo) return 'chi scia'; if (gente.has(q)) dentro = 'gente'; su = q; q = q.parent } if (dentro || o.isSkinnedMesh) return 'gente'; return (m.transparent ? 'trasp. ' : '') + (su?.name || o.name || m.name || m.type) }
+  const disegna = R.renderBufferDirect, fai = F.fai, risolvi = G.blitFramebuffer
+  const nomi = new Map(Object.entries(F).filter(([k, v]) => /^m[A-Z]/.test(k) && v?.isMaterial).map(([k, v]) => [v, k]))
+  R.renderBufferDirect = function (c, sc, g, m, o, gr) { if (!dentroPassata) via(c.isOrthographicCamera ? `ombra${c.right > 200 ? ' lontana' : ''} · ${chi(o, o.material ?? m)}` : chi(o, m)); return disegna.call(this, c, sc, g, m, o, gr) }
+  let dentroPassata = false; F.fai = function (m, d) { via('passata ' + (nomi.get(m) ?? '?')); dentroPassata = true; try { return fai.call(this, m, d) } finally { dentroPassata = false } }
+  G.blitFramebuffer = function (...a) { via('unione dei campioni'); return risolvi.apply(G, a) }
+  try { for (let i = 0; i < quanti; i++) { coda = []; R.info.autoReset = false; R.info.reset(); via('inizio'); S.ritrae(); via(null); G.flush(); const U = {}
+    for (const c of coda) { const v = await aspetta(c.q); U[c.k] = (U[c.k] ?? 0) + v } for (const k in U) { const L = T.get(k) ?? []; T.set(k, L); L.push(U[k]) } } }
+  finally { R.renderBufferDirect = disegna; F.fai = fai; delete G.blitFramebuffer }
+  return [...T].map(([k, L]) => [k, +(meta(L)[L.length >> 1]).toFixed(2)]).sort((a, b) => b[1] - a[1]).filter((q) => q[1] > 0.05)
+}
+
+/** Le leve: ognuna si accende e torna indietro. Le prime tre servono da metro. */
+export async function leve() {
+  const S = s(), M = S.ap, B = M.boschi, F = S.finitura, { qualita } = await import('/src/qualita.js'), Q = qualita.ora
+  const num = (k, v) => () => { const p = Q[k]; Q[k] = v; return () => { Q[k] = p } }, nascondi = (L) => () => { const v = L().filter((o) => o?.visible); for (const o of v) o.visible = false; return () => { for (const o of v) o.visible = true } }
+  return {
+    niente: () => () => {},
+    bordi: () => { bordiRGB(S.r, true); return () => bordiRGB(S.r, false) },
+    'senza ombra vicina': () => { const l = M.sole.shadow; l.autoUpdate = l.needsUpdate = false; return () => { l.autoUpdate = true } },
+    'senza angoli': num('ao', 0), 'senza rimbalzo': num('rimbalzo', 0), 'senza riflessi': num('specchi', 0), 'senza bagliore': () => { const a = [Q.bagliore, Q.raggi]; Q.bagliore = Q.raggi = 0; return () => { [Q.bagliore, Q.raggi] = a } },
+    'senza alberi vicini': nascondi(() => [...(B?.modelli ?? []), ...(B?.ricchi ?? [])]), 'senza alberi medi': nascondi(() => B?.leggeri ?? []), 'senza alberi lontani': nascondi(() => [...(B?.lontani?.values() ?? [])]),
+    'senza gente': nascondi(() => [...(M.persone?.gruppi ?? []).map((o) => o.gruppo), ...(__s.S.gente?.lista ?? []).map((o) => o.g)]), 'senza neve': nascondi(() => [M.gruppoNeve]), 'senza cielo': nascondi(() => [M.volta]),
+    'un campione': () => { const c = F.campioni; F.campioni = 0; return () => { F.campioni = c } }, ...(globalThis.__leveNuove?.(S) ?? {}),
+  }
+}
+/** Coppie alternate: metà delle volte prima con, metà prima senza. Delta = con la leva meno senza. */
+export async function coppie(nome, n = 12) {
+  const leva = (await leve())[nome]; if (!leva) throw Error('leva ' + nome); const con = async () => { const torna = leva(); try { if (pesanti.has(nome)) { await quadro() } return await quadro() } finally { torna(); if (pesanti.has(nome)) await quadro() } }, L = []
+  await con(); await quadro(); for (let i = 0; i < n; i++) { let a, b; if (i & 1) { b = await con(); a = await quadro() } else { a = await quadro(); b = await con() } if (a.gpu && b.gpu) L.push([a, b]) }
+  const q = (k) => { const d = meta(L.map(([a, b]) => b[k] - a[k])); return [d[d.length >> 1], d[d.length >> 2], d[(d.length * 3) >> 2]].map((v) => +v.toFixed(2)) }, base = (k, j) => +meta(L.map((c) => c[j][k]))[L.length >> 1].toFixed(2)
+  return { n: L.length, gpu: [base('gpu', 0), base('gpu', 1)], scarto: q('gpu'), cpu: q('cpu'), tr: L.at(-1)?.map((o) => o.tr), ch: L.at(-1)?.map((o) => o.ch), errore: gl().getError() }
+}
+const pesanti = new Set(['un campione'])
+
+/** Stesso istante: senza, con, senza. Quanti punti cambiano con la leva e quanti rifacendo la stessa foto. */
+export async function foto(nome) {
+  const S = s(), G = gl(), R = S.r, W = R.domElement.width, H = R.domElement.height, leva = (await leve())[nome], ora = performance.now(), conta = S.conta; performance.now = () => ora; R.info.autoReset = false
+  const scatta = () => { S.conta = conta; S.ritrae(); S.conta = conta; S.ritrae(); const v = new Uint8Array(W * H * 4); G.bindFramebuffer(G.FRAMEBUFFER, null); G.readPixels(0, 0, W, H, G.RGBA, G.UNSIGNED_BYTE, v); return v }, url = () => R.domElement.toDataURL('image/png')
+  const diversi = (a, b) => { let n = 0, n3 = 0, max = 0, somma = 0; for (let i = 0; i < a.length; i += 4) { const d = Math.max(Math.abs(a[i] - b[i]), Math.abs(a[i + 1] - b[i + 1]), Math.abs(a[i + 2] - b[i + 2])); if (d) { n++; somma += d; if (d > 3) n3++; if (d > max) max = d } } return { punti: n, oltre3: n3, max, medio: +(somma / (a.length / 4)).toFixed(5) } }
+  try { S.ritrae(); S.ritrae(); const a = scatta(), ua = url(), torna = leva(); let b, ub; try { b = scatta(); ub = url() } finally { torna() } const c = scatta(); return { su: W * H, con: diversi(a, b), rumore: diversi(a, c), foto: [ua, ub] } } finally { delete performance.now }
+}
