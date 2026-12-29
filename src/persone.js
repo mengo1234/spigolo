@@ -92,7 +92,7 @@ const QUI = { x: 0, z: 0, g: 0 }, POSTO = {}
 const SCHEDA = Object.fromEntries('tavolo libere apre sul vetro x0 y0 z0 dx dz giu davanti quota centro panca fasePasto ora punto fase catena vicini alto bevi tiene obiettivo vicino mani saluto meta primo h su asse u tieneSci'.split(' ').map((k) => [k, undefined]))
 export class Persona {
   constructor(gruppo, d, seme) {
-    this.gruppo = gruppo; this.d = d; this.seme = seme; this.spec = preparaGiubbotto(vesti(d.tipo, seme, d), seme, d); this.riga = -1; this.liv = 3; this.prima = 3; this.mix = 1; this.maglie = [null, null]; this.resto = Math.random() * .1; this.dist = 1e9; this.davanti = true
+    this.gruppo = gruppo; this.d = d; this.seme = seme; this.spec = d.abito ? d.abito(seme) : preparaGiubbotto(vesti(d.tipo, seme, d), seme, d); this.riga = -1; this.liv = 3; this.prima = 3; this.mix = 1; this.maglie = [null, null]; this.resto = Math.random() * .1; this.dist = 1e9; this.davanti = true
     this.corpo = new Corpo(new Posa(this.spec.forma, this.spec.scala * (d.scala ?? 1)), seme, d.energia ?? .35 + .6 * ((seme * 7919 % 97) / 97)); const c = this.corpo; c.x = d.x; c.y = d.y ?? 0; c.z = d.z; c.giro = d.giro ?? 0; c.suolo = (x, z) => gruppo.suolo(x, z, this)
     calza(c, this.spec, gruppo)
     this.corpo.posa.brina = !this.spec.nudo && ['sciatore', 'sciatrice', 'maestro', 'montanaro'].includes(d.tipo) && seme % 3 === 0 ? .30 + .35 * ((seme * 13 % 11) / 11) : 0; this.m = { b: 0, coro: false, hey: false, fa: d.fa2, bicchiere: -1, ...SCHEDA, ...d.m }; this.m.libere ??= !d.recita && this.m.bicchiere < 0 && !(d.cose ?? []).some(([l]) => l !== 'T'); this.rif = { id: contaId++, x: 0, y: 0, z: 0, r: .32, alto: 1.7, bambino: this.spec.bambino, stato: 'festa', rifugio: gruppo.nome }
@@ -187,7 +187,7 @@ export class Persone {
   }
   qualita(q) {
     this.livello = typeof q === 'string' ? q : this.livello ?? 'alta'; const Q = Object.assign(this.Q, QUALITA[this.livello] ?? QUALITA.alta, typeof q === 'object' ? q : null)
-    K.misure(Q); if (this.cose) this.cose.fini = Q.caschi; for (const g of this.gruppi ?? []) for (const p of g.gente) for (const m of p.maglie) if (m) m.castShadow = Q.ombre > 0
+    K.misure(Q); if (this.cose) this.cose.fini = Q.caschi; for (const g of this.gruppi ?? []) for (const p of g.gente) for (const m of p.maglie) if (m) m.castShadow = Q.ombre > 0 && !g.senzaOmbra
   }
   gruppo(o) { const g = new Gruppo(this, o); this.gruppi.push(g); return g }
   /** Fa posto spegnendo il gruppo acceso più lontano (mai più vicino di chi chiede). */
@@ -226,7 +226,7 @@ export class Persone {
       if (p.liv === 0 && p.mix >= 1 && p.dist < 12 && p.davanti && !p.corpo.posa.guasti && p.rif.stato !== 'giu') { const q = p.primoPiano ??= { chi: p, spec: p.spec, posa: p.corpo.posa, riga: 0, maglia: null, dist: 0 }; q.riga = p.riga; q.maglia = p.maglie[0]; q.dist = p.dist; propone(q) } // il viso da vicino: src/visi-vicini.js
     }
     passoVisi(dt, this.livello)
-    for (const g of this.gruppi) if (g.pronto) { let a = false, c = false; for (const p of g.gente) { const s = p.mix < 1; if (p.liv === 2 || s && p.prima === 2) a = true; if (p.liv === 3 || s && p.prima === 3) c = true } g.scene?.dopo?.(g, dt); g.maglia[2].visible = a; g.maglia[2].castShadow = Q.ombre > 0 && g.visto < Math.max(60, Q.ombre * 1.6); g.maglia[3].visible = c; if (a) soloChiSiVede(g.maglia[2].geometry, g.gente, 2); if (c) soloChiSiVede(g.maglia[3].geometry, g.gente, 3) }
+    for (const g of this.gruppi) if (g.pronto) { let a = false, c = false; for (const p of g.gente) { const s = p.mix < 1; if (p.liv === 2 || s && p.prima === 2) a = true; if (p.liv === 3 || s && p.prima === 3) c = true } g.scene?.dopo?.(g, dt); g.maglia[2].visible = a; g.maglia[2].castShadow = Q.ombre > 0 && !g.senzaOmbra && g.visto < Math.max(60, Q.ombre * 1.6); g.maglia[3].visible = c; if (a) soloChiSiVede(g.maglia[2].geometry, g.gente, 2); if (c) soloChiSiVede(g.maglia[3].geometry, g.gente, 3) }
     this.costruisci(); this.orme.passo(cp); for (const p of O) { if (p.liv > 2 || p.lotta) continue; const g = p.gruppo; this.orme.piedi(p.corpo, g.ormaNelMondo ??= (o) => { V.set(o.x, o.y, o.z).applyMatrix4(g.G.matrixWorld); o.x = V.x; o.y = V.y; o.z = V.z }, dt) }
     if (this.sfuse.M.mobili?.pronti(this.sfuse.svegli) ?? true) this.sfuse.passo(dt, cp); this.schizzi.passo(dt); this.fumo.passo(dt)
   }
@@ -234,7 +234,7 @@ export class Persone {
   /** Cuce i corpi dettagliati a fettine da pochi millesimi, uno per volta, il più vicino per primo; butta quelli che non servono più. */
   costruisci() {
     const t0 = performance.now(); let q = this.fetta; if (!q && this.coda.length) { let m = 0; for (let i = 1; i < this.coda.length; i++) if (this.coda[i].p.dist < this.coda[m].p.dist) m = i; q = this.fetta = this.coda.splice(m, 1)[0]; if (q.p.riga < 0 || q.p.dist > this.Q.d1 * 1.4 || q.p.maglie[q.l] || !q.p.gruppo.pronto) { this.fetta = null; return } q.g = cuciFuori([{ ...q.p.spec, riga: q.p.riga }], q.l) }
-    if (q) while (performance.now() - t0 < (this.fretta ? 200 : this.Q.ms)) { if (!q.p.gruppo.pronto) { this.fetta = null; break } const r = q.g.next(); if (r.value?.then) break; if (r.done) { const o = new THREE.Mesh(r.value, this.mat.m), Q = this.Q; o.customDepthMaterial = this.mat.d; genteNelCampo(ombraCorta(o), pallaDi(q.p), () => this.mondo); o.castShadow = Q.ombre > 0; o.receiveShadow = true; o.userData.condivisa = true; o.visible = false; /* la accende muovi() quando tocca a lei */ q.p.maglie[q.l] = o; q.p.gruppo.G.add(o); this.fetta = null; break } }
+    if (q) while (performance.now() - t0 < (this.fretta ? 200 : this.Q.ms)) { if (!q.p.gruppo.pronto) { this.fetta = null; break } const r = q.g.next(); if (r.value?.then) break; if (r.done) { const o = new THREE.Mesh(r.value, this.mat.m), Q = this.Q; o.customDepthMaterial = this.mat.d; genteNelCampo(ombraCorta(o), pallaDi(q.p), () => this.mondo); o.castShadow = Q.ombre > 0 && !q.p.gruppo.senzaOmbra; o.receiveShadow = true; o.userData.condivisa = true; o.visible = false; /* la accende muovi() quando tocca a lei */ q.p.maglie[q.l] = o; q.p.gruppo.G.add(o); this.fetta = null; break } }
     if ((this.giro = (this.giro ?? 0) + 1) % 90 === 0) for (const l of [0, 1]) { let n = 0; for (const p of this.ordine) if (p.maglie[l]) n++; const max = (l ? this.Q.medi * 1.6 : this.Q.vicini * 1.8) | 0; for (let i = this.ordine.length - 1; i >= 0 && n > max; i--) { const p = this.ordine[i]; if (p.maglie[l] && p.liv !== l && !(p.mix < 1)) { p.gruppo.G.remove(p.maglie[l]); p.maglie[l].geometry.dispose(); p.maglie[l] = null; n-- } } }
   }
   muovi(p, dt, b, coro, hey) {
@@ -385,7 +385,7 @@ export class Persone {
   }
   /** Fuori scena: i bambini tornano per ultimi, gli altri quando è tutto finito. */
   torna(p, dt) { if (p.d.assente?.(p, dt)) return; p.tf += dt; const g = p.gruppo; if (p.dentro) return this.riparo.esce(p, dt); if (g.calma > 46 + p.seme % 9 && !this.mondo.mobili?.manca(p)) p.aCasa() }
-  butta(rif, { vx = 0, vy = 0, vz = 0, come = 'sparo', forza = 1 } = {}) { if (!rif || rif.bambino || rif.stato === 'giu' || rif.stato === 'via') return false; for (const g of this.gruppi) if (g.pronto) for (const p of g.gente) if (p.rif === rif) { const a = -g.angolo, k = Math.cos(a), s = Math.sin(a); this.crolla(p, (vx * k + vz * s) * forza, vy * forza, (-vx * s + vz * k) * forza, come); if (g.calma > 5) { const w = g.G.matrixWorld.elements; if (come === 'scontro' || come === 'palla') this.spavento(rif.x, rif.z, 3.4, come); else this.spavento(w[12], w[14], 40, come) } /* una spinta spaventa chi è lì accanto, uno sparo tutta la terrazza */ for (const q of g.gente) if (q !== p && q.rif.stato !== 'giu' && !q.rif.bambino && !q.amico && Math.hypot(q.corpo.x - p.corpo.x, q.corpo.z - p.corpo.z) < 7) { q.allarme = null; q.reaz = 'aiuta'; q.rif.stato = 'paura'; q.amico = p; q.m.lato = null; q.tf = 0; q.poi = 99; q.da = g.da ?? { x: 0, y: 1, z: 0 }; q.corpo.siede = 0; break } return true } return false }
+  butta(rif, { vx = 0, vy = 0, vz = 0, come = 'sparo', forza = 1 } = {}) { if (!rif || rif.bambino || rif.alVolante || rif.stato === 'giu' || rif.stato === 'via') return false; for (const g of this.gruppi) if (g.pronto) for (const p of g.gente) if (p.rif === rif) { const a = -g.angolo, k = Math.cos(a), s = Math.sin(a); this.crolla(p, (vx * k + vz * s) * forza, vy * forza, (-vx * s + vz * k) * forza, come); if (g.calma > 5) { const w = g.G.matrixWorld.elements; if (come === 'scontro' || come === 'palla') this.spavento(rif.x, rif.z, 3.4, come); else this.spavento(w[12], w[14], 40, come) } /* una spinta spaventa chi è lì accanto, uno sparo tutta la terrazza */ for (const q of g.gente) if (q !== p && q.rif.stato !== 'giu' && !q.rif.bambino && !q.amico && Math.hypot(q.corpo.x - p.corpo.x, q.corpo.z - p.corpo.z) < 7) { q.allarme = null; q.reaz = 'aiuta'; q.rif.stato = 'paura'; q.amico = p; q.m.lato = null; q.tf = 0; q.poi = 99; q.da = g.da ?? { x: 0, y: 1, z: 0 }; q.corpo.siede = 0; break } return true } return false }
   crolla(p, vx, vy, vz, come) {
     const c = p.corpo; let v = Math.hypot(vx, vz); if (v < .4) { const a = c.giro + PI; vx = Math.sin(a) * .8; vz = Math.cos(a) * .8; v = .8 } const max = come === 'botto' ? 7 : 4.2; if (v > max) { vx *= max / v; vz *= max / v; v = max }
     const U = come === 'scontro' ? Urto.conti(p, vx, vz) : null; if (U && !U.giu) return Urto.traballa(this, p, vx, vz, U)
@@ -416,12 +416,12 @@ export class Persone {
   }
   aggiornaRif(p) { const { corpo: c, rif, gruppo: g } = p; this.nelMondo(g, c); rif.x = V.x; rif.y = V.y; rif.z = V.z; rif.alto = (rif.stato === 'giu' ? .5 : c.siede ? 1.32 : c.T[B.ginocchia] > .3 ? 1.1 : 1.76) * c.k; rif.r = rif.stato === 'giu' ? .6 : .32 }
   mira(ox, oy, oz, dx, dy, dz, lontano = 200) {
-    let t0 = lontano, chi = null; for (const g of this.gruppi) { if (!g.pronto) continue; for (const p of g.gente) { const r = p.rif; if (r.bambino || r.stato === 'via') continue; const ax = ox - r.x, az = oz - r.z, a = dx * dx + dz * dz, bb = ax * dx + az * dz, cc = ax * ax + az * az - r.r * r.r, di = bb * bb - a * cc; if (di < 0 || a < 1e-6) continue; const t = (-bb - Math.sqrt(di)) / a; if (t < 0 || t > t0) continue; const y = oy + dy * t; if (y < r.y || y > r.y + r.alto) continue; t0 = t; chi = r } }
+    let t0 = lontano, chi = null; for (const g of this.gruppi) { if (!g.pronto) continue; for (const p of g.gente) { const r = p.rif; if (r.bambino || r.alVolante || r.stato === 'via') continue; const ax = ox - r.x, az = oz - r.z, a = dx * dx + dz * dz, bb = ax * dx + az * dz, cc = ax * ax + az * az - r.r * r.r, di = bb * bb - a * cc; if (di < 0 || a < 1e-6) continue; const t = (-bb - Math.sqrt(di)) / a; if (t < 0 || t > t0) continue; const y = oy + dy * t; if (y < r.y || y > r.y + r.alto) continue; t0 = t; chi = r } }
     if (!chi) return null; COLPO.rif = chi; COLPO.t = t0; COLPO.x = ox + dx * t0; COLPO.y = oy + dy * t0; COLPO.z = oz + dz * t0; return COLPO
   }
   /** La persona di un riferimento. */
   di(rif) { for (const g of this.gruppi) if (g.pronto) for (const p of g.gente) if (p.rif === rif) return p; return null }
-  vicine(x, z, r, lista = []) { for (const g of this.gruppi) if (g.pronto) for (const p of g.gente) { const q = p.rif; if (!q.bambino && q.stato !== 'via' && Math.hypot(q.x - x, q.z - z) < r) lista.push(q) } return lista }
+  vicine(x, z, r, lista = []) { for (const g of this.gruppi) if (g.pronto) for (const p of g.gente) { const q = p.rif; if (!q.bambino && !q.alVolante && q.stato !== 'via' && Math.hypot(q.x - x, q.z - z) < r) lista.push(q) } return lista }
 
   // ───────── Quello che hanno in mano
   /** Il sistema della mano nel gruppo: x dita, y pollice, z palmo; origine nella presa, `fuori` metri dal palmo. */
