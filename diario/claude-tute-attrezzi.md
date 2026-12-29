@@ -45,3 +45,7 @@ Le stampe, i calzoni, le divise e i vestiti delle feste sono disegno: zero trian
 
 ## Prove
 `node prove/rifiniture-pista.mjs`, `node prove/tagli-vestiti.mjs`.
+
+Giro finale sul ramo con `main` 7f7f20ba dentro: 543 prove Node, 112 rosse, tutte già rosse su `main` da solo (che ne ha 119). `npx vite build` verde.
+Unendo `main` l'unico conflitto era in `scarponi.js`: tenuto il battistrada di `suole-scarponi.js`, aggiunti gli strati dell'intersuola, le viti e le nervature di qui.
+`main` non è stato toccato: Fabio ha chiesto di non unirci; la regia propone la regola nuova, decide lui.
