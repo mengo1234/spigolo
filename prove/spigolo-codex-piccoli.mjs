@@ -195,7 +195,7 @@ async function catalogo() {
       viste.push({ n: nome + '-lontano', prima, occhio: terra(q.x, q.z), mira: [x, base + 1.4 * k, z], fov: 58 }, { n: nome + '-2m', occhio: terra(ax, az, 1.6), mira: [x, base + 1.2 * k, z], fov: 62 }, { n: nome + '-50cm', occhio: [bx, base + 1.35 * k, bz], mira: [...P(0, 1).slice(0, 1), base + 1 * k, P(0, 1)[1]], fov: 62, near: .03 })
       const [ux, uz] = P(1.5, 2.4), [tx, tz] = P(2.2, 4.4), [gx, gz] = P(1.35, 2.5), sera = (w) => async () => { for (let h = 15.5; h < 21; h += .04) { M.cielo.ora(h, 0); C.t += 1 / 60; M.aggiorna(c, { x, y: base, z }, C.t); if (LUCE.uGiorno.value.w >= w) break } }
       viste.push({ n: nome + '-sotto', occhio: [ux, base + .75 * k, uz], mira: [x, base + 1.65 * k, z], fov: 58 }, { n: nome + '-tetto', occhio: [tx, base + 3.6 * k, tz], mira: [x, base + 2.2 * k, z], fov: 46 }, { n: nome + '-gradini', occhio: [gx, base + 1.15 * k, gz], mira: [...P(.2, 1.3).slice(0, 1), base + .1 * k, P(.2, 1.3)[1]], fov: 52, near: .05 },
-        { n: nome + '-imbrunire', prima: sera(.02), occhio: terra(ax, az, 1.6), mira: [x, base + 1.2 * k, z], fov: 62 }, { n: nome + '-notte', prima: sera(.8), occhio: terra(ax, az, 1.6), mira: [x, base + 1.2 * k, z], fov: 62 })
+        { n: nome + '-imbrunire', prima: sera(.04), occhio: terra(ax, az, 1.6), mira: [x, base + 1.2 * k, z], fov: 62 }, { n: nome + '-notte', prima: sera(.8), occhio: terra(ax, az, 1.6), mira: [x, base + 1.2 * k, z], fov: 62 })
     }
     return viste
   }

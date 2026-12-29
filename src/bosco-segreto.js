@@ -29,7 +29,7 @@ function casetta(T, G, i, giro, x, quota, z, k, altezza) {
   const { y, fondo } = appoggioCeppo(x, quota, z, giro, k, altezza)
   G.add(casaGnomo(i, x, y, z, giro, k, fondo))
   const L = { solidi: [], teli: [] }
-  lanterna(L, [.62, 1.12, 1.3], '#ffb347', .8); L.lumi = [[.62, 1.12, 1.34, 2.3, '#ffa94d', { forza: 1.9, trema: .2 }]] // arriva alla porta, ai gradini e alla neve davanti
+  lanterna(L, [.62, 1.12, 1.3], '#ffb347', .8); L.lumi = [[.62, 1.12, 1.34, 2.3, '#ffa94d', { forza: 1.5, trema: .2, presto: true }]] // arriva alla porta, ai gradini e alla neve davanti
   L.teli.length = 0 // i vetri li ha la casa, accesi anche di notte
   for (const g of [...L.solidi, ...L.teli]) porta(g, x, y, z, giro, k)
   portaLumi(T, L, x, y, z, giro, k)
