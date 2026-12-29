@@ -92,7 +92,7 @@ export function materiaDentro(d, alto, riflessi, uniRiflessi) {
         else if(chi==5.){ ruv=.03; met=1.; } else if(chi==7.){ gp=1.9; fitta=1.5; ruv=1.; tD*=.8+.35*sp; }
         else if(chi==8.){ if(tipo<.5){ met=1.; ruv=.34+.12*nD(vec3(P1.x*18.,P1.y*900.,P1.z*900.)); } else if(tipo<1.5) ruv=.08+.08*sp; else { float ve=nD(vec3(P1.x*7.,P1.y*90.,P1.z*90.)+nD(P1*9.)*3.); tD*=.55+.8*ve; ruv=.3; } }
         else if(chi==9.) ruv=.78;
-        if(chi==6.){ tD=texture2D(stampati,vUd).rgb; float vs=1.-step(.196,vUd.y), tasti=step(.74,vUd.y)*step(.468,vUd.x); if(vs>.5&&vUd.x<.915){ ruv=.12; brilla=tD*acceso*(vUd.x<.5?.55:vUd.x<.8126?.8:.22); tD*=vUd.x<.5?mix(.55,.3,acceso):mix(.03,.15,acceso); } else if(tasti>.5){ brilla=tD*tD*acceso*.5; ruv=.5; } else ruv=vUd.y>.53?.95:.46; }
+        if(chi==6.){ tD=texture2D(stampati,vUd).rgb; float vs=1.-step(.196,vUd.y), tasti=step(.74,vUd.y)*step(.468,vUd.x); if(vs>.5&&vUd.x<.915){ ruv=.12; brilla=tD*acceso*(vUd.x<.5?.55:vUd.x<.8126?.8:.06); tD*=vUd.x<.5?mix(.55,.3,acceso):mix(.03,.15,acceso); } else if(tasti>.5){ brilla=tD*tD*acceso*.5; ruv=.5; } else ruv=vUd.y>.53?.95:.46; }
         // polvere sui piani, neve sciolta e sale sui tappetini
         float polvere=smoothstep(.55,.95,abs(dot(normalize(vNormal),cross(vAz,vAx))))*step(.02,vLu); if(chi==0.||chi==2.) { tD=mix(tD,vec3(.3,.29,.27),polvere*(.05+.13*sp*sp)); ruv=mix(ruv,.9,polvere*.35); }
         if(chi==9.||chi==4.){ float ac=smoothstep(.5,.72,nD(P1*13.+4.)); if(chi==9.) ruv=mix(ruv,.08,ac); tD=mix(tD,tD*.5,ac)+vec3(.11)*smoothstep(.12,.0,abs(nD(P1*13.+4.)-.5))*.5*smoothstep(.55,.4,P1.y); }

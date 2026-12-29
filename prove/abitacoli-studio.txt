@@ -1,10 +1,6 @@
-familiare:dentro,destra,dentro+sera
-compatta:dentro
-suv:dentro
-furgoncino:dentro,sinistra
-fuoristrada:dentro,sinistra
-pickup:dentro,specchio
-berlina:sinistra
-due-volumi:specchio
-gatto0:dentro,mani,destra
-motoslitta:mani
+pickup:specchio,dentro,davanti2
+fuoristrada:sinistra,dentro
+furgoncino:sinistra,davanti2
+familiare:dentro+sera,dentro,mani+curva
+compatta:mani+curva,fianco2
+gatto0:dentro,davanti10
