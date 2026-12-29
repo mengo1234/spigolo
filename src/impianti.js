@@ -310,7 +310,7 @@ export class Impianti {
           colpo += 0.034 * Math.exp(-0.45 * tau) * Math.sin(1.9 * tau) * smooth(40, 30, m)
         }
       }
-      const larga = K.fissa ? 0 : beccheggio(acc, da, coseno, seno), raffica = 0.6 + 0.4 * Math.sin(t * 0.21 + s * 0.004), sale2 = pieno && capo < 9 ? 0.012 * Math.sin(t * 5.1 + i) * smooth(9, 5, capo) * smooth(-1.5, 0.5, percorrenza) * caricoSedile(imp, percorrenza) : 0
+      const larga = K.fissa ? 0 : beccheggio(acc, da, coseno, seno), raffica = (0.6 + 0.4 * Math.sin(t * 0.21 + s * 0.004)) * (1 + 2.4 * (imp.vento?.soffia ?? 0)), sale2 = pieno && capo < 9 ? 0.012 * Math.sin(t * 5.1 + i) * smooth(9, 5, capo) * smooth(-1.5, 0.5, percorrenza) * caricoSedile(imp, percorrenza) : 0
       M.compose(V, Q.setFromEuler(E.set(larga + libero * (colpo + 0.009 * Math.sin(t * 1.9 + i * 2.4)), yaw + gira, sale2 + 0.017 * libero * raffica * Math.sin(t * 1.27 + i * 1.7))), uno)
       // In stazione la cupola si apre anche sulle vuote. In linea alcuni
       // passeggeri la tengono chiusa a qualunque distanza dall'osservatore.
