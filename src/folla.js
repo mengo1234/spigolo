@@ -613,7 +613,7 @@ function posaSci({ piega = 52, spigolo = 0, avanti = 30, braccia = [[0.4, -0.78,
   br.forEach((b) => b.d.forEach((v) => v.applyQuaternion(qt)))
   return {
     ...inclina(avanti, inclinazione, torsione), anca, piedi, braccia: br, assB: V(Math.cos(e * 0.3 * R), Math.sin(e * 0.3 * R), 0),
-    ginocchia: [0, 1].map((i) => V(-Math.sin(e * R) * 0.35 + lato(i) * 0.06, 0.1, 1)), senzaZaino: false,
+    ginocchia: [0, 1].map((i) => V(-Math.sin(e * R) * (lato(i) === -s ? 2.4 : .7) + lato(i) * 0.06, 0.1, 1)), senzaZaino: false,
     rifinisci: (J) => {
       J.sci = J.piedi.map((f) => ({ p: f.p.clone().add(V(0, -SUOLA, 0).applyQuaternion(f.q)), q: f.q }))
       J.sci.forEach((c) => (c.p.y = Math.max(c.p.y, 0)))
