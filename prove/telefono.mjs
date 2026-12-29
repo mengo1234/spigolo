@@ -35,6 +35,12 @@ const corri = (T, s, q) => { for (let i = 0; i < s * 5; i++) T.passo(0.2, q) }
   ok('due da leggere', T.nuovi === 2); T.leggi('toni'); ok('letto', T.nuovi === 1); ok('risposta', T.rispondi('lama', 0) && !T.rispondi('lama', 1)); ok('se lo ricorda', ric.join() === 'toni,1', ric); ok('ti riscrive', T.ritorno(T.T.arrivati[0]) === MESSAGGI[0].risposte[0][1])
   corri(T, 200, Q({ x: X(['lama', 'brodo']) })); ok('mai due volte', visti.length === 2, visti)
 }
+{ // concordato con la trama: chi chiamava non scrive più a cose fatte, e ognuno scrive solo quando lo conosci
+  for (const id of ['ladro', 'versante']) { const { T, visti } = nuova(); corri(T, 90, Q({ x: X([id], { [id]: 3 }) })); corri(T, 90, Q({ x: { ...X([id]), ora: { id } } })); ok(`${id}: presa o finita non arriva`, !visti.includes(id), visti); corri(T, 60, Q({ x: X([id]) })); ok(`${id}: se ti aspetta arriva`, visti.includes(id), visti) }
+  const c = (id, x) => !!MESSAGGI.find((M) => M.id === id).quando({ ...X(), batt: 100, h: 10, meteo: 'sereno', ...x })
+  ok('Milo non scrive prima di conoscerti', !c('batteria', { batt: 10 }) && c('batteria', { batt: 10, fatte: { trucchi: 1 } })); ok('né se non l’hai perdonato', !c('batteria', { batt: 10, fatte: { trucchi: 1, ladro: 1 }, scelte: { milo: 0 } }) && c('batteria', { batt: 10, fatte: { trucchi: 1, ladro: 1 }, scelte: { milo: 1 } }))
+  ok('la Valquieta tace negli altri finali', c('v-bufera', { meteo: 'bufera' }) && c('v-bufera', { meteo: 'bufera', epilogo: 'zero' }) && !c('v-bufera', { meteo: 'bufera', epilogo: 'altro' })); ok('Ilse scrive dopo la telefonata', !c('timbro', { apre: () => true }) && c('timbro', { apre: () => true, turno: 1 }))
+}
 { // senza campo
   const { T, visti, ric } = nuova(), buio = Q({ stazione: 1300, bosco: 1, x: X(['lama', 'brodo']) }); corri(T, 120, buio); ok('nel bosco non arriva niente', !visti.length && T.segnale === 0, [visti, T.segnale]); corri(T, 20, Q({ x: X(['lama']) })); ok('uscito dal bosco arriva', visti.length === 1)
   corri(T, 20, buio); T.rispondi('lama', 0); ok('la risposta aspetta', T.T.arrivati[0].attesa && !ric.length && T.ritorno(T.T.arrivati[0]) === null); corri(T, 10, Q()); ok('poi parte', !T.T.arrivati[0].attesa && ric.length === 1)

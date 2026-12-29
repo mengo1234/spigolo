@@ -43,7 +43,8 @@ export class Telefono {
     if (this.segnale && !this.risparmio) this.previsto = { h: q.h, nome: q.meteo, gradi: g, vento: q.vento, quota: q.quota }
     if (this.segnale) for (const m of this.T.arrivati) if (m.attesa) this.consegna(m)
     if (q.occupato || (this.calma -= dt) > 0 || !this.segnale) return null
-    const x = { ...q.x, meteo: q.meteo, h: q.h, batt: this.T.batt }, M = this.messaggi.find((M) => !this.T.arrivati.some((m) => m.id === M.id) && M.quando(x)); if (!M) { this.calma = 3; return null }
+    const x = { ...q.x, meteo: q.meteo, h: q.h, batt: this.T.batt }, scaduto = (M) => M.porta && (x.fatte[M.porta] || x.ora?.id === M.porta) // chi ti chiamava per una missione già presa o finita non scrive più
+    const M = this.messaggi.find((M) => !scaduto(M) && !this.T.arrivati.some((m) => m.id === M.id) && M.quando(x)); if (!M) { this.calma = 3; return null }
     const m = { id: M.id, h: q.h, letto: false, r: null, foto: null, attesa: false }; this.T.arrivati.push(m); if (this.T.arrivati.length > TENUTI) this.T.arrivati.shift()
     this.calma = CALMA; this.salva(); this.arriva(M); return M
   }

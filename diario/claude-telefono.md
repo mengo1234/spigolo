@@ -24,7 +24,7 @@ Un oggetto solo al posto dei menu sparsi: Bomba lo tira fuori, ci guarda dentro,
 - **Il gioco si ferma** finché il telefono è fuori, come con la cartina.
 
 ## Agganci chiesti
-**A trama:** i testi sono in `src/telefono-messaggi.js`, da concordare. Chi scrive, quando e che cosa si può rispondere.
+**Trama:** testi di `src/telefono-messaggi.js` concordati. Nessuna scelta della storia passa dal telefono.
 
 **A Codex locale (la mano):** oggi il telefono si vede solo a schermo: esce dal basso e il gioco si ferma subito. Il gesto del corpo è da fare e non tocco i suoi file. Sul filo c'è già il fatto: `vivo.su('telefono', ({ fuori }) => …)`, mandato da `main.js` quando esce e quando torna in tasca. Proposta: fra 0 e 0,4 s il guanto destro si sfila coi denti; da 0,4 in poi la mano nuda tiene `telefono()` di `telefono-vicino.js`, vetro verso il viso; al ritorno il contrario. Quando la mano c'è, in `$('minimappa').onclick` di `main.js` si aspettano quei 0,45 s prima di `S.fase = 'pausa'`, così il gesto si vede.
 
