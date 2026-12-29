@@ -1,4 +1,5 @@
 // Sci libero a Racines: vai dove vuoi, la pendenza è quella vera, le seggiovie ti riportano su.
+import { targa, largaTarga } from './obiettivi.js'
 import { calma } from './qualita.js'
 import { chinato, Discesa, raccoltoDa, spigoloDa } from './fisica.js'
 import { limita } from './corpo.js'
@@ -173,6 +174,7 @@ export class Mappa {
   tracciati(x, u) {
     const M = this.M.M, P = this.P
     x.lineCap = x.lineJoin = 'round'
+    if (u !== 1) { x.strokeStyle = '#fff'; for (const p of M.piste) { x.lineWidth = (p.w > 26 ? 10 : 7) * u; x.beginPath(); p.p.forEach((q, i) => x[i ? 'lineTo' : 'moveTo'](...P(q))); x.stroke() } } // il filo bianco le stacca dal bosco
     for (const p of M.piste) { x.strokeStyle = '#' + TINTA[p.c].toString(16).padStart(6, '0'); x.lineWidth = (p.w > 26 ? 7 : 4) * u; x.beginPath(); p.p.forEach((q, i) => x[i ? 'lineTo' : 'moveTo'](...P(q))); x.stroke() }
     for (const i of this.M.impianti) { x.strokeStyle = '#10233c'; x.lineWidth = 2.5 * u; x.beginPath(); x.moveTo(...P(i.valle)); x.lineTo(...P(i.monte)); x.stroke(); for (const p of [i.valle, i.monte]) { x.fillStyle = '#10233c'; x.fillRect(P(p)[0] - 5 * u, P(p)[1] - 5 * u, 10 * u, 10 * u) } }
     for (const r of M.rifugi) { const [a, b] = P(r.p); x.fillStyle = '#8a4b22'; x.beginPath(); x.moveTo(a - 6 * u, b); x.lineTo(a, b - 7 * u); x.lineTo(a + 6 * u, b); x.lineTo(a + 6 * u, b + 5 * u); x.lineTo(a - 6 * u, b + 5 * u); x.fill() }
@@ -180,7 +182,9 @@ export class Mappa {
   /** La cartina piccola: un pezzo di quella grande attorno a te, con il nord in alto. */
   piccola(tela, x, z, rotta) {
     const c = tela.getContext('2d'), L = tela.width, lato = 160, [a, b] = this.P([x, z])
-    c.fillStyle = '#dfe6f0'; c.fillRect(0, 0, L, L); c.drawImage(this.base, a - lato / 2, b - lato / 2, lato, lato, 0, 0, L, L)
+    c.fillStyle = '#dfe6f0'; c.fillRect(0, 0, L, L)
+    if (tela.nitida) { const k = L / lato; c.save(); c.imageSmoothingQuality = 'high'; c.beginPath(); c.rect(0, 0, L, L); c.clip(); c.scale(k, k); c.translate(lato / 2 - a, lato / 2 - b); c.drawImage(this.suolo, 0, 0); this.daVicino = true; this.tracciati(c, 0.8); this.daVicino = false; c.restore() } // sul telefono è grande: piste e impianti si ridisegnano a fuoco
+    else c.drawImage(this.base, a - lato / 2, b - lato / 2, lato, lato, 0, 0, L, L)
     this.freccia(c, L / 2, L / 2, rotta, L / 12)
   }
   /** La cartina intera: la parte con le piste riempie il riquadro, con i nomi degli impianti che non si coprono. */
@@ -197,12 +201,11 @@ export class Mappa {
     c.font = `700 ${alto}px "Barlow Condensed", sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'
     const [tx, ty] = schermo([x, z]), presi = [[tx - 18 * k, ty - 18 * k, 36 * k, 36 * k]]
     for (const i of this.M.impianti) {
-      const [a, b] = schermo(i.monte), w = c.measureText(i.nome).width + alto * 0.8, h = alto * 1.35
+      const [a, b] = schermo(i.monte), h = Math.round(alto * 1.35), w = largaTarga(c, i.nome, h)
       const posti = [[a - w / 2, b - h - 7 * k], [a - w / 2, b + 7 * k], [a + 9 * k, b - h / 2], [a - w - 9 * k, b - h / 2], [a - w / 2, b - 2 * h - 9 * k], [a - w / 2, b + h + 9 * k]].map(([u, v]) => [limita(u, 4, W - w - 4), limita(v, 4, H - h - 4), w, h])
       const q = posti.find((r) => presi.every((o) => r[0] > o[0] + o[2] || r[0] + r[2] < o[0] || r[1] > o[1] + o[3] || r[1] + r[3] < o[1])) ?? posti[0]
       presi.push(q)
-      c.fillStyle = '#fff'; c.strokeStyle = '#10233c'; c.lineWidth = 2 * k; c.beginPath(); c.roundRect(...q, h / 2); c.fill(); c.stroke()
-      c.fillStyle = '#10233c'; c.fillText(i.nome, q[0] + w / 2, q[1] + h / 2 + k)
+      targa(c, i.nome, ...q)
     }
     this.freccia(c, tx, ty, rotta, 15 * k)
   }
