@@ -3,7 +3,8 @@
 import puppeteer from 'puppeteer-core'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-const e = process.env, [dir = e.USCITE ?? 'prove/uscite/neve-attrezzi', ...scelti] = process.argv.slice(2), LATO = +(e.L ?? 640), STORIE = ['pulito', 'curve', 'fresca', 'caduta', 'corsa', 'rifugio', 'crosta'], fa = (n) => !scelti.length || scelti.includes(n); mkdirSync(dir, { recursive: true })
+const e = process.env, giro = /^(prima|dopo)$/.test(process.argv[2] ?? ''); if (process.argv[2] === 'prima') process.exit(0) // sul Mac il confronto lo fa già lo studio
+const [dir = e.USCITE ?? 'prove/uscite/neve-attrezzi', ...scelti] = giro ? [e.USCITE, ...(e.STORIE?.split(',') ?? ['curve', 'gente', 'gratta'])] : process.argv.slice(2), LATO = +(e.L ?? 640), STORIE = ['pulito', 'curve', 'fresca', 'caduta', 'corsa', 'rifugio', 'crosta'], fa = (n) => !scelti.length || scelti.includes(n); mkdirSync(dir, { recursive: true })
 let v = null, porta = e.PORTA; if (!porta) { const { createServer } = await import('vite'); porta = 5498; v = await createServer({ server: { port: porta, strictPort: true, hmr: false }, logLevel: 'error' }); await v.listen() }
 const b = await puppeteer.launch({ executablePath: e.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 280000, args: ['--no-sandbox', '--use-angle=' + (e.ANGOLO ?? (process.platform === 'win32' ? 'd3d11' : 'metal')), '--ignore-gpu-blocklist'] }); let male = 0
 //          nome       sci avanti  y    x    az  alzo dist campo
@@ -19,4 +20,5 @@ try {
   if (fa('tavola')) { const F = []; for (const s of ['pulito', 'curve', 'fresca']) F.push(...await p.evaluate(async (s, L) => { S.via(); await S.tavolaNeve(s); return [['intera', [0, 0.05, 0], 215, 32, 2.1, 42], ['attacco', [0, 0.12, 0.26], 230, 26, 0.75, 42], ['nose', [0, 0.04, -0.62], 205, 28, 0.5, 44]].map(([n, m, az, al, d, c]) => [s + ' · ' + n, S.foto(S.giro(m, az, al, d), m, c, L, L, d > 1.5 ? 1.6 : 0.6).jpeg]) }, s, LATO)); await foglio('tavola', F, 3) }
   if (fa('gente')) { const F = []; for (const i of [0, 1, 3, 8]) F.push(...await p.evaluate(async (i, L) => { S.via(); await S.npc(i); return [['3 m', [0, 0.8, 0], 30, 10, 3, 40], ['1 m', [0, 0.12, 0.1], 32, 24, 1.1, 46]].map(([n, m, az, al, d, c]) => [i + ' · ' + n, S.foto(S.giro(m, az, al, d), m, c, L, L, d > 1.5 ? 1.6 : 0.8).jpeg]) }, i, LATO)); await foglio('gente', F, 4) }
 } catch (x) { male++; console.log('MALE', x.message.slice(0, 900)) } finally { await b.close(); await v?.close() }
+if (giro) { const { spawnSync } = await import('node:child_process'); let q = 3; for (let i = 0; i < 3 && q === 3; i++) q = spawnSync(process.execPath, ['prove/neve-attrezzi-partita.mjs'], { stdio: 'inherit' }).status ?? 1; if (q) male++ } // e poi il gioco vero
 process.exit(male ? 1 : 0)

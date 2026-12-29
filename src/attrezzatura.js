@@ -77,7 +77,7 @@ export class Attrezzatura {
     for (const P of this.piedi) P.userData.scarpa.forma(idS, l); for (const m of this.matsS) m.userData.U.uScritte.value = foglioScarpone(idS)
   }
   /** Un passo di neve sugli attrezzi: o come in NeveAttrezzi.passo. La tavola usa gli stessi conti (tavola-3d.js). */
-  nevica(dt, o) { this.nevi.passo(dt, { ...o, sci: o.tavola || this.piedi[0].userData.sci.visible }); perScheda(this.nevi, this.mat.userData.U); if (!o.tavola && this.livello < 2) { const i = this.turnoM = 1 - (this.turnoM ?? 0); this.manti[i].passo(this.nevi) } } // un piede per volta
+  nevica(dt, o) { this.nevi.passo(dt, { ...o, sci: o.tavola || this.piedi[0].userData.sci.visible && !(this.aggancia > 0) }); if (this.aggancia > 0) this.aggancia--; perScheda(this.nevi, this.mat.userData.U); if (!o.tavola && this.livello < 2) { const i = this.turnoM = 1 - (this.turnoM ?? 0); this.manti[i].passo(this.nevi) } } // un piede per volta
   /** Un ritratto, senza tempo che passa: neve addosso [corpo, gambe] 0..1. */
   neve(n, g, bagnato = 0) { const q = Math.max(n, g); this.nevi.metti({ spatola: 0.4 * q, davanti: 0.05 + 0.6 * q, puntale: 0.12 + 0.7 * q, talloniera: 0.1 + 0.7 * q, dietro: 0.55 * q, fibbie: 0.75 * q, rotella: 0.4 * q }, { bagnato, umido: bagnato }); perScheda(this.nevi, this.mat.userData.U); for (const m of this.manti) m.passo(this.nevi, this.livello < 2) }
   /** Di quanto si alza lo sci sulla lamina perché tocchi con lo spigolo e non con la mezzeria; la lamina incide qualche millimetro. */
