@@ -67,7 +67,9 @@ function traverso(d) {
 const freno = (c) => 0.95 * (c.secco ?? (c.causa === 'urto' ? 5 : c.causa === 'scontro' ? 2 : c.causa === 'placcato' ? 1.6 : c.causa === 'botto' ? 0.7 : c.causa === 'atterraggio' ? 1.1 : c.causa === 'avanti' ? 0.8 : 1)) * (c.B ? 0.4 + 0.6 * (c.frena ?? 1) : 1)
 /** Mentre sei a terra: scivoli, rimbalzi, rallenti, poi ti rialzi. Lo spostamento lo fa chi chiama. */
 export function aTerra(d, dt) {
+  if (d.caduta.sepolto) { d.v = 0; d.giro = 0; return } // sotto la neve non ci si muove: valanga.js
   const c = d.caduta; c.v0 ??= Math.max(d.v, 8); const era = c.t, vola = d.aria > 0.06, batte = c.batte ?? 0.45; for (let n = Math.max(1, Math.ceil(dt * 240 - 1e-6)), k = n; k--;) c.t += dt / n * ritmo(c) // a passi fini: l'attesa a terra è breve e a 30 fotogrammi verrebbe saltata
+  if (c.trascina && c.modo) c.t = Math.min(c.t, Math.max(era, (stileDi(c).da ?? 0.5) + 0.5)) // finché la neve ti porta si continua a ruzzolare
   if (vola && era < batte) c.t = Math.max(era, Math.min(c.t, batte - 0.04)) // chi è ancora per aria batte quando tocca, non prima
   c.vero = (c.vero ?? 0) + dt
   // ci si tira su quando la neve ha finito di portarti via, non in corsa
@@ -365,7 +367,7 @@ const PESI = {
   urto: (v) => ({ botta: 3, rimbalzo: 2, schiaffo: v > 9 ? 1.4 : 0.4, seduta: v < 9 ? 1 : 0 }),
   scontro: (v, m, r, f) => ({ spalla: 2 * va(f, 0.2, 0.4), stella: 1.6 * va(f, 0.6, 0.9), schiaffo: 2, rotola: 1.2, trottola: 1.2, seduta: 1, fianco: 1, inciampo: v < 6 ? 2 : 0 }),
   ghiaccio: (v, m, r, f) => ({ scivola: 3, trottola: 2.4 * va(v, 7, 11), schienata: 2 * va(v, 6, 10), seduta: 1.4 * va(12 - v, 0, 5), anca: PIANO(f, v), fianco: 1.4 }), // le gambe se ne vanno di sotto e si scivola via
-  valanga: () => ({ rotola: 1.5, volo: 1.5 }),
+  valanga: () => ({ rotola: 1, stella: 1.6, tronco: 1.8 }), // la neve in moto non lascia scivolare: impasta e fa ruzzolare
   colpo: () => ({ botta: 2, fianco: 1, seduta: 1, rimbalzo: 1.5 }),
   botto: () => ({ volo: 2, trottola: 1, capriola: 1 }),
   placcato: () => ({ rotola: 2, tuffo: 1.2, fianco: 1.2, schiaffo: 1 }),
