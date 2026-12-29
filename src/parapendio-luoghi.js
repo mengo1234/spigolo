@@ -1,9 +1,19 @@
 // Da dove si può partire col parapendio e dove si va ad atterrare: solo rilievo, bosco, funi e case. Niente grafica.
 //   decolli.vicino(x, z)   { x, z, rotta, voto }  il prato di partenza più vicino a una cima · prova(M, x, z, rotta) → null se va bene, o il motivo
 import { limita, liscio } from './parapendio-aria.js'
-const { sin, cos, hypot, PI, max, min } = Math
+import { urtoMuri } from './appoggio.js'
+const { abs, sin, cos, hypot, PI, max, min } = Math
 export const PRATO = { libero: 11, corsa: 45, salto: 38, lontano: 280, cerca: 230, funi: 45 } // metri attorno senza ostacoli · di rincorsa in discesa · quanto deve scendere il monte davanti · entro quanti metri · quanto lontano da una cima si cerca · dalle funi
 
+/** Quanto è alto quello che in (x, z) ferma chi ci va addosso: un tavolino non è una casa, e chi gli vola sopra passa. 0: niente. */
+export function altoOstacolo(M, x, z) {
+  if (!M.urto?.(x, z)) return 0; let h = 2.4 // sassi, steccati, auto, terrazze coi tavoli
+  if (M.casella && M.foreste) { const f = M.foreste.get(M.casella(x, z)); if (f && !M.senzaAlberi) for (let k = 0; k < f.length; k += 5) if (abs(f[k] - x) < 1.2 && abs(f[k + 2] - z) < 1.2) h = max(h, f[k + 3] * 0.92) }
+  for (const i of M.impianti ?? []) { for (const p of i.piloni ?? []) if (abs(p.x - x) < 1.1 && abs(p.z - z) < 1.1) return 14; for (const a of i.annessi ?? []) if (hypot(a.x - x, a.z - z) < min(a.D.w, a.D.d) / 2 + 1) h = max(h, 7) }
+  for (const c of M.case ?? []) if (urtoMuri(c, x, z, true)) h = max(h, 8.5)
+  const e = M.paese?.muro?.(x, z); if (e) h = max(h, 8.5)
+  return h
+}
 const daFune = (i, x, z) => { const [ax, az] = i.valle, [bx, bz] = i.monte, dx = bx - ax, dz = bz - az, t = limita(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1), 0, 1); return hypot(x - ax - dx * t, z - az - dz * t) }
 /** Si può partire da qui guardando là? Torna il motivo per cui no, o null. */
 export function prova(M, x, z, rotta) {
