@@ -8,6 +8,7 @@ import { ASPETTO, FATTI, Memoria, certezza, chiE } from './memoria-incontri.js'
 import { vivo } from './vivo.js'
 import { avvisa, compagni, conMe, insieme } from './compagnia.js'
 import * as Pericolo from './pericolo.js'
+import * as Scansa from './scansa.js'
 import * as Salvi from './bambini-salvi.js'
 import * as Chiac from './chiacchiera.js'
 import * as Voci from './dicerie-segni.js'
@@ -134,12 +135,12 @@ export function recita(P, p, dt) {
   ULTIMO = P; p.m.salvo_ = false; Voci.giro(P, p); const d = p.d, c = p.corpo, g = p.gruppo, dx = g.eroe.x - c.x, dz = g.eroe.z - c.z; let S = STATI.get(p)
   const vicino = dx * dx + dz * dz < MISURE.attento * MISURE.attento
   const teme = PERICOLO.attivo; if (teme) Pericolo.iscrivi(P, p, API); const desta = teme && Pericolo.desta(p)
-  if (!vicino && !S?.vivo && !desta && !Salvi.dentro(p) && !(p.rif.bambino && Salvi.SALVI.attivo && !p.allarme && Salvi.allerta(P, p, motoTuo(P, g)))) { copione(P, p, dt); Voci.segni(P, p, dt); return }
+  if (!vicino && !S?.vivo && !desta && !Salvi.dentro(p) && !(p.rif.bambino && Salvi.SALVI.attivo && !p.allarme && Salvi.allerta(P, p, motoTuo(P, g))) && !Scansa.desta(P, p, API, motoTuo(P, g))) { copione(P, p, dt); Voci.segni(P, p, dt); return }
   if (p.d.gioca && !p.rif.bambino) { if (S) { Chiac.interrompe(p, S, 'altro'); lascia(S) } return copione(P, p, dt) } // a metà partita non ci si scansa e non si saluta (lago: hockey, birilli)
   if (p.rif.stato !== 'festa' || p.allarme || p.m.riparo || c.nuovo) { if (S) { Chiac.interrompe(p, S, 'altro'); lascia(S) } return copione(P, p, dt) } // un pericolo vero, o appena comparsa
   if (!S) STATI.set(p, S = nuovo(p))
   if (!S.vivo) { S.vivo = true; S.dir = c.giro; S.incontro = false; S.contato = false; S.via = 9; S.nota = 0; S.ric = 0; S.reagisce = null; S.rimedio = 0; S.detto2 = false; S.tensione = Math.max(S.tensione, 0.6 * mondoDi(P).memoria.fastidio(chiE(p), P.t)) }
-  mondoDi(P).memoria.scrivi(P.t); sente(P, p, S, dt); avvisa(API, P, p, S, dt); if (S.mira && (S.miraT -= dt) <= 0) S.mira = null; const salvo = Salvi.segue(P, p, API, S, dt, motoTuo(P, g)); const A = teme && !salvo ? Pericolo.segue(P, p, API, dt, motoTuo(P, g)) : null; p.m.salvo_ = !!(salvo || A); /* mani e testa le comanda il pericolo: intenzioni.js non le ammorbidisce */ if (salvo || A) Chiac.interrompe(p, S, 'pericolo'); if (A?.fugge) { scappano(p, S, A); g.calma = Math.min(g.calma, 1); return copione(P, p, dt) } if (salvo) { } else if (A) allerta(P, p, S, A, dt); else { if (S.modo === 'allerta') { S.meta = null; S.corre = 0; S.verso = null; riprende(P, p, S, 'era passata: riprende') } decide(P, p, S, dt); if (S.va && /^(vita|guarda)$/.test(S.modo) && compagni(p).some((o) => Chiac.parlaCon(STATI.get(o)) && conMe(p, o) && Math.hypot(o.corpo.x - c.x, o.corpo.z - c.z) < 14)) S.ritmo = Math.min(S.ritmo, 0.45) } // un amico sta parlando con te: va avanti piano
+  mondoDi(P).memoria.scrivi(P.t); sente(P, p, S, dt); avvisa(API, P, p, S, dt); if (S.mira && (S.miraT -= dt) <= 0) S.mira = null; const salvo = Salvi.segue(P, p, API, S, dt, motoTuo(P, g)); const A = teme && !salvo ? Pericolo.segue(P, p, API, dt, motoTuo(P, g)) : null; p.m.salvo_ = !!(salvo || A); /* mani e testa le comanda il pericolo: intenzioni.js non le ammorbidisce */ if (salvo || A) Chiac.interrompe(p, S, 'pericolo'); if (A?.fugge) { scappano(p, S, A); g.calma = Math.min(g.calma, 1); return copione(P, p, dt) } if (salvo) { } else if (A) allerta(P, p, S, A, dt); else if (Scansa.segue(P, p, API, S, dt, motoTuo(P, g))) Chiac.interrompe(p, S, 'pericolo'); else { if (S.modo === 'allerta') { S.meta = null; S.corre = 0; S.verso = null; riprende(P, p, S, 'era passata: riprende') } decide(P, p, S, dt); if (S.va && /^(vita|guarda)$/.test(S.modo) && compagni(p).some((o) => Chiac.parlaCon(STATI.get(o)) && conMe(p, o) && Math.hypot(o.corpo.x - c.x, o.corpo.z - c.z) < 14)) S.ritmo = Math.min(S.ritmo, 0.45) } // un amico sta parlando con te: va avanti piano
   const v = d.passo, x = c.x, z = c.z, a = c.giro; if (v !== undefined) d.passo = v * S.ritmo; if (S.ritmo < 0.9 && p.m.fermoDa) p.m.fermoDa = 0 // la trattengo io: non è arrivata
   try { copione(P, p, dt) } finally { if (v !== undefined) d.passo = v }
   if (p.rif.stato !== 'festa' || p.allarme || p.m.riparo || c.nuovo) return lascia(S)

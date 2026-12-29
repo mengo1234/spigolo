@@ -48,11 +48,11 @@ try {
   const posti = await p.evaluate(() => {
     const D = __d, M = D.M, G = window.__gentePista = D.S.gente ?? D.S.R.extra.gente ?? D.S.R.gente, Q = G?.quanta, y = (x, z) => M.altezza(x, z); D.lista = G
     D.orari = (si) => { const g = D.V.giornata; delete g.tocca; if (!si) g.tocca = () => true; if (Q) { delete Q.adesso; delete Q.ora; if (!si) { Object.defineProperty(Q, 'adesso', { configurable: true, get: () => 1 }); Object.defineProperty(Q, 'ora', { configurable: true, get: () => 11 }) } } }
-    D.rinasce = () => { D.V.capo = null; if (G) { for (const n of G.lista) if (n.vivo && !n.gruppo && !n.classe) G.spegni(n); G.qx = 1e9 } }
+    D.rinasce = () => { D.V.nasce(D.P); if (G) { for (const n of G.lista) if (n.vivo && !n.gruppo && !n.classe) G.spegni(n); G.qx = 1e9 } }
     const p = Q?.punti.filter((p) => p.linea && Q.vie[p.q].c !== 'nera').sort((a, b) => Math.hypot(a.x - 262, a.z + 1354) - Math.hypot(b.x - 262, b.z + 1354))[0]
     return { chiavi: G ? 'gente ok' : Object.keys(D.S).join(' ') + ' | ' + Object.keys(D.S.R).join(' ') + ' | ' + Object.keys(D.S.R.extra ?? {}).join(' '), pista: p && [p.x, p.z, p.q, p.s], piazza: y(248, -1343) }
   }); nota(JSON.stringify(posti)); dico(!!posti.pista, 'trovata la gente delle piste')
-  const CAM = { piazza: [[248, 7, -1322], [262, 0.5, -1352]], fermata: [[312, 7, -1352], [262, 0.5, -1356]] }
+  const CAM = { piazza: [[268, 5, -1378], [250, 0.5, -1344]], fermata: [[312, 7, -1352], [262, 0.5, -1356]] }
   for (const quando of ['prima', 'dopo']) for (const h of [8.7, 12.7, 16.4, 19.5]) {
     const nome = `${String(h).replace('.', '')}-${quando}`; await scena('paese-' + nome, async () => {
       await p.evaluate(([si, h]) => { const D = __d; D.orari(si); D.M.cielo.ora(h, 0); D.metti(250, -1346, 0); D.rinasce() }, [quando === 'dopo', h]); await dormi(30000)
