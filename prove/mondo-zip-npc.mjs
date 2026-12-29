@@ -7,7 +7,16 @@ import { join } from 'node:path'
 
 const viste=[]
 function vista(nome,tipo,seme,mossa,d,az,campo,bersaglio) {
-  viste.push({nome,tipo,seme,mossa,d,az,campo,bersaglio,l:d<7.5?0:1})
+  // La persona sfuma se la camera entra nella fascia 42–74 cm dal busto.
+  // Mantieni l'altezza del campo sul piano di mira con una focale lunga.
+  const altezza=2*d*Math.tan(campo*Math.PI/360)
+  const macro=d<.8
+  if(macro){
+    d=1.15
+    campo=Math.atan(altezza/(2*d))*360/Math.PI
+  }
+  assert(Math.abs(2*d*Math.tan(campo*Math.PI/360)-altezza)<1e-10)
+  viste.push({nome,tipo,seme,mossa,d,az,campo,bersaglio,macro,altezza,l:d<7.5?0:1})
 }
 for(const [tipo,seme] of [['sciatrice',304],['piumino',12],['divisa',5]]){
   vista(tipo+'-collo',tipo,seme,'fermo',.22,12,32,'collo')
@@ -178,7 +187,20 @@ async function scatta(v,mira,prima){
   c.updateMatrixWorld(true)
   if(S) S.mondo.aggiorna(c,S.casa,S.t)
   r.render(s,c)
-  // Escludere salvataggi del solo fondale, anche se la draw call esiste.
+  // ANY_SAMPLES_PASSED può riuscire anche con tre pixel in dissolvenza.
+  // Confronta il centro della macro con lo stesso fondale senza la maglia.
+  const campione=()=>{
+    const dati=new Uint8Array(128*128*4)
+    gl.readPixels(476,476,128,128,gl.RGBA,gl.UNSIGNED_BYTE,dati)
+    if(gl.getError()!==gl.NO_ERROR) throw Error('Lettura fallita '+v.nome)
+    return dati
+  }
+  let sfondo, copertura=null
+  if(v.macro){
+    const visibile=o.visible
+    try { o.visible=false; r.render(s,c); sfondo=campione() }
+    finally { o.visible=visibile }
+  }
   const query=gl.createQuery(), inizio=o.onBeforeRender, fine=o.onAfterRender
   let visto=false
   try {
@@ -191,13 +213,23 @@ async function scatta(v,mira,prima){
       fine.apply(this,a)
     }
     r.render(s,c)
+    if(sfondo){
+      const dati=campione()
+      let pieni=0
+      for(let i=0;i<dati.length;i+=4){
+        const delta=Math.max(Math.abs(dati[i]-sfondo[i]),Math.abs(dati[i+1]-sfondo[i+1]),Math.abs(dati[i+2]-sfondo[i+2]))
+        if(delta>5) pieni++
+      }
+      copertura=pieni/(128*128)
+      if(copertura<.80) throw Error('Macro incompleta '+v.nome+' copertura '+copertura)
+    }
     const png=r.domElement.toDataURL('image/png').split(',')[1]
     if(!visto || !png?.startsWith('iVBOR')) throw Error('Persona o quadro assente '+v.nome)
     for(let i=0;i<2000 && !gl.getQueryParameter(query,gl.QUERY_RESULT_AVAILABLE);i++)
       await new Promise(ok=>setTimeout(ok,10))
     if(gl.isContextLost() || !gl.getQueryParameter(query,gl.QUERY_RESULT_AVAILABLE) ||
       !gl.getQueryParameter(query,gl.QUERY_RESULT)) throw Error('Nessun campione visibile '+v.nome)
-    return {png,mira:bersaglio,centro:mira,camera:c.matrixWorld.toArray(),proiezione:c.projectionMatrix.toArray(),
+    return {png,copertura,mira:bersaglio,centro:mira,camera:c.matrixWorld.toArray(),proiezione:c.projectionMatrix.toArray(),
       triangoli:o.geometry.index.count/3}
   } finally {
     o.onBeforeRender=inizio
@@ -213,6 +245,8 @@ async function confronta(a,b,dir){
   const {default:puppeteer}=await import('puppeteer-core')
   mkdirSync(dir)
   const salva=(nome,dati)=>writeFileSync(join(dir,nome),dati,{flag:'wx'})
+  const campioni=process.env.SOLO_MACRO==='1'?viste.filter(v=>v.macro):viste
+  assert(campioni.length===(process.env.SOLO_MACRO==='1'?7:18))
   const risultati={prima:{},dopo:{}}
   for(const [fase,porta] of [['prima',a],['dopo',b]]){
     const browser=await puppeteer.launch({executablePath:process.env.CHROME,headless:true,
@@ -220,6 +254,7 @@ async function confronta(a,b,dir){
         '--enable-unsafe-swiftshader','--ignore-gpu-blocklist']})
     try {
       for(const pista of [false,true]){
+        if(!campioni.some(q=>(q.tipo==='pista')===pista))continue
         const page=await browser.newPage(),errori=[]
         page.on('pageerror',e=>errori.push(e.message))
         page.on('console',m=>{if(m.type()==='error' && !m.text().includes('404')) errori.push(m.text())})
@@ -231,7 +266,7 @@ async function confronta(a,b,dir){
         })
         await page.goto('http://127.0.0.1:'+porta+'/prove/'+(pista?'gente':'persone-studio')+'.html')
         await page.waitForFunction(()=>window.pronto,{timeout:240000})
-        for(const v of viste.filter(q=>(q.tipo==='pista')===pista)){
+        for(const v of campioni.filter(q=>(q.tipo==='pista')===pista)){
           let mira=await page.evaluate(prepara,v)
           if(!pista){
             mira=await page.evaluate(indossa,v)
@@ -252,10 +287,10 @@ async function confronta(a,b,dir){
       }
     } finally {await browser.close()}
   }
-  salva('viste.json',JSON.stringify({viste,risultati},null,2))
+  salva('viste.json',JSON.stringify({viste:campioni,risultati},null,2))
   salva('confronto.html','<!doctype html><html lang="it"><meta charset="utf-8"><title>Zip e divise NPC</title>'+
     '<style>body{background:#141a20;color:white;font:16px system-ui;margin:2vw}img{width:48vw}h2{font-size:18px}</style>'+
-    '<h1>Prima a sinistra · Dopo a destra</h1>'+viste.map(v=>'<h2>'+v.nome+' · '+v.d+' m · '+v.mossa+'</h2>'+
+    '<h1>Prima a sinistra · Dopo a destra</h1>'+campioni.map(v=>'<h2>'+v.nome+' · '+v.d+' m · '+v.mossa+'</h2>'+
       ['prima','dopo'].map(f=>'<a href="'+f+'-'+v.nome+'.png"><img loading="lazy" alt="'+f+'" src="'+f+'-'+v.nome+'.png"></a>').join('')).join('')+'</html>')
 }
 await controllo()
