@@ -66,6 +66,9 @@ export const SCI = { x: -0.24, z0: -0.46, z1: 1.19, gira: 2.1, libero: 0.42 }
 export const conSci = (p) => p.m.sci === 'spalla' && !!p.d.sci
 /** Quanto passa, in piano, fra gli sci di p (se fosse voltata di `giro`) e il punto x, z. */
 export function sciDa(c, giro, x, z) { const s = Math.sin(giro), h = Math.cos(giro), k = c.k ?? 1, dx = x - c.x, dz = z - c.z, u = dx * h - dz * s, v = dx * s + dz * h; return Math.hypot(u - SCI.x * k, v - lim(v, SCI.z0 * k, SCI.z1 * k)) }
+/** Da un punto alla parte più vicina degli sci: { l, x, z }, il verso è quello che li porta via. */
+const VIA_SCI = { l: 9, x: 0, z: 0 }
+function fuoriSci(c, x, z) { const s = Math.sin(c.giro), h = Math.cos(c.giro), k = c.k ?? 1, dx = x - c.x, dz = z - c.z, u = SCI.x * k - (dx * h - dz * s), w = dx * s + dz * h, v = lim(w, SCI.z0 * k, SCI.z1 * k) - w, l = Math.hypot(u, v); VIA_SCI.l = l; VIA_SCI.x = l > 1e-3 ? (u * h + v * s) / l : h; VIA_SCI.z = l > 1e-3 ? (v * h - u * s) / l : -s; return VIA_SCI }
 /** Chi ha gli sci non ti punta le code addosso: ti tiene di fianco, a sinistra, o a destra se ci sei già. Torna il verso del corpo. */
 function diFianco(S, a0, dir) {
   const a = gira(dir - a0); if (!S.fianco) S.fianco = a > -2.2 && a < -0.55 ? -1.55 : a <= -2.2 ? -1.65 : 1.2; const manca = gira(a - S.fianco); return Math.abs(manca) < 0.3 ? a0 : a0 + Math.sign(manca) * (Math.abs(manca) - 0.2)
@@ -73,7 +76,7 @@ function diFianco(S, a0, dir) {
 /** Voltarsi da a0 ad a1 farebbe passare gli sci addosso a te o a chi sta vicino? */
 function sciAddosso(p, a0, a1, tu) {
   const c = p.corpo, tocca = (x, z) => { const l = sciDa(c, a1, x, z); return l < SCI.libero && l < sciDa(c, a0, x, z) - 1e-5 }; if (Math.hypot(tu.x - c.x, tu.z - c.z) < 1.8 && Math.abs(tu.y - c.y) < 1.6 && tocca(tu.x, tu.z)) return true
-  for (const q of p.gruppo.gente) if (q !== p && q.rif.stato !== 'via' && Math.abs(q.corpo.x - c.x) < 1.7 && Math.abs(q.corpo.z - c.z) < 1.7 && tocca(q.corpo.x, q.corpo.z)) return true; return false
+  for (const q of p.gruppo.gente) if (q !== p && q.rif.stato !== 'via' && Math.abs(q.corpo.x - c.x) < 1.7 && Math.abs(q.corpo.z - c.z) < 1.7 && !(q.rif.bambino && (q.corpo.x - c.x) * Math.sin(a1) + (q.corpo.z - c.z) * Math.cos(a1) < 0.15) /* dietro le code stanno alte: un bambino ci passa sotto */ && tocca(q.corpo.x, q.corpo.z)) return true; return false
 }
 const BORDO = [[0, 0], [0.4, 0], [-0.4, 0], [0, 0.4], [0, -0.4]], neveAttorno = (v, x, z) => { let n = 0; for (const [a, b] of BORDO) if (v.P.tipo(x + a, z + b) === 1) n++; return n }
 /** Lì non ci si sta: muro, tavolo, gradino, carreggiata, un'altra persona. */
@@ -279,9 +282,10 @@ function testimoni(P, p, S) {
 /** Qualche decimetro in più o in meno, mai dentro un muro, un altro o te. (x0, z0, a0): dov'era prima del suo copione. */
 function sposta(P, p, S, dt, x0, z0, a0) {
   const c = p.corpo, q = S.P, tu = motoTuo(P, p.gruppo), calmo = !S.corre && /^(scosta|discosta|chiusa|torna)$/.test(S.modo); let ux = 0, uz = 0 // calmo: per due palmi fa passi corti, non una falcata
-  if (S.spinta) { ux = S.spinta.x; uz = S.spinta.z } else if (S.meta) { const dx = S.meta.x - c.x, dz = S.meta.z - c.z, l = Math.hypot(dx, dz), v = Math.min(S.modo === 'torna' ? 0.62 : S.corre || 0.72 + 0.4 * S.tensione, Math.sqrt(2 * (calmo ? 0.22 + 3 * S.tensione : 1.6) * l)); if (l > 0.03) { ux = dx / l * v; uz = dz / l * v } else if (S.modo !== 'torna') S.meta = null }
+  if (S.spinta) { ux = S.spinta.x; uz = S.spinta.z } else if (S.meta) { const dx = S.meta.x - c.x, dz = S.meta.z - c.z, l = Math.hypot(dx, dz), v = Math.min(S.modo === 'torna' ? 0.62 : S.corre || 0.72 + 0.4 * S.tensione, Math.sqrt(2 * (calmo ? 0.22 + 3 * S.tensione : 1.6) * l)); if (l > 0.03) { const w = S.modo === 'porta' && conSci(p) ? lim(1.7 - Math.abs(gira(Math.atan2(dx, dz) - c.giro)), 0.2, 1) : 1 /* prima si gira, poi va */; ux = dx / l * v * w; uz = dz / l * v * w } else if (S.modo !== 'torna') S.meta = null }
   else if ((S.modo === 'scarta' || S.modo === 'aggira') && S.lato) { const h = Math.cos(S.dir), s = Math.sin(S.dir), fi = q.dx * h - q.dz * s, manca = (conSci(p) && S.lato > 0 ? 1.05 : 0.8) + fi * S.lato, v = lim(manca * 1.6, 0, S.modo === 'aggira' ? 0.75 : 0.55); ux = h * S.lato * v; uz = -s * S.lato * v } // manca: quanti metri per passarti accanto con le braccia
   if (q.dist < MISURE.corpo && Math.abs(tu.y - c.y) < 1.6) { const l = q.dist || 1, v = Math.min(1.4, 5 * (MISURE.corpo - q.dist) + 0.3); ux -= (q.dist > 0.02 ? q.dx / l : Math.sin(c.giro)) * v; uz -= (q.dist > 0.02 ? q.dz / l : Math.cos(c.giro)) * v }
+  const scosta = conSci(p) && !S.va && S.modo !== 'vita' && Math.abs(tu.y - c.y) < 1.6 && q.dist < SCI.gira ? fuoriSci(c, tu.x, tu.z) : null; if (scosta && scosta.l < 0.5) { const v = Math.min(0.7, 5 * (0.5 - scosta.l)), contro = Math.min(0, ux * scosta.x + uz * scosta.z); ux += scosta.x * (v - contro); uz += scosta.z * (v - contro) } // gli sci ti arrivano addosso: un passo in là, e non ci torna
   const ax = ux - S.vx, az = uz - S.vz, l = Math.hypot(ax, az), k = l > 1e-6 ? Math.min(1, (S.spinta ? 6.5 : S.meta && calmo && q.dist > MISURE.corpo ? 1.1 + 2 * S.tensione : MISURE.accelera) * dt / l) : 1; S.vx += ax * k; S.vz += az * k
   const suoX = c.x, suoZ = c.z
   if (Math.hypot(S.vx, S.vz) > 0.004) { // metà passo di qua e metà di là: a 30 e a 120 fotogrammi si va uguale
@@ -302,10 +306,11 @@ function sposta(P, p, S, dt, x0, z0, a0) {
   else if (S.spinta) { if (S.verso !== null) { meta = S.verso; svelta = 5 } }
   else if (S.verso !== null) { const a = gira(S.verso - a0); meta = a0 + Math.sign(a) * Math.max(0, Math.abs(a) - 0.45) }
   else if (S.modo === 'torna') { if (Math.hypot(c.x - S.casa?.x, c.z - S.casa?.z) < 0.35) meta = S.casa.giro } else if (!S.va && (S.modo === 'guarda' || S.modo === 'scosta' || S.modo === 'chiusa') && S.sa >= SA && p.m.sp === undefined && (S.addosso > 0.5 || S.tensione > 0.3 || S.volta || S.sorpreso === 2 && S.da > 0.35)) { const a = gira(Math.atan2(q.dx, q.dz) - a0), resta = S.modo === 'chiusa' ? 0.75 : 0.5; if (!S.casa && p.d.capo === undefined) S.casa = { x: c.x, z: c.z, giro: a0, n: p.m.n }; meta = a0 + Math.sign(a) * Math.max(0, Math.abs(a) - resta) }
-  const vicino = conSci(p) && S.sa >= SA && q.dist < SCI.gira && Math.abs(tu.y - c.y) < 1.6; if (!vicino) S.fianco = q.dist > 2.6 ? 0 : S.fianco; else if ((!S.va || S.ritmo < 0.2) && S.modo !== 'attende' && p.m.sp === undefined && !(S.modo === 'vita' && !S.fianco && q.dist > 1.75)) { if (!S.casa && p.d.capo === undefined && !S.va) S.casa = { x: c.x, z: c.z, giro: a0, n: p.m.n }; meta = diFianco(S, a0, Math.atan2(q.dx, q.dz)); svelta = 3.4 }
+  const vicino = conSci(p) && !(S.modo === 'porta' && S.meta) && S.sa >= SA && q.dist < SCI.gira && Math.abs(tu.y - c.y) < 1.6; if (!vicino) S.fianco = q.dist > 2.6 ? 0 : S.fianco; else if ((!S.va || S.ritmo < 0.2) && S.modo !== 'attende' && p.m.sp === undefined && !(S.modo === 'vita' && !S.fianco && q.dist > 1.75)) { if (!S.casa && p.d.capo === undefined && !S.va) S.casa = { x: c.x, z: c.z, giro: a0, n: p.m.n }; meta = diFianco(S, a0, Math.atan2(q.dx, q.dz)); svelta = 3.4 }
   S.piedi += ((meta === null ? 0 : 1) - S.piedi) * verso(dt, 5); if (meta !== null) { const a = gira(meta - a0), giro = lim(a * verso(dt, svelta), -(S.spinta ? 4.6 : 3.4) * dt, (S.spinta ? 4.6 : 3.4) * dt); c.giro = a0 + lerp(gira(c.giro - a0), giro, S.va ? 1 : S.piedi) } else if (S.casa && !S.va) c.giro = a0
   { const m = Chiac.volta(S, dt), a = gira(c.giro - a0); if (Math.abs(a) > m) c.giro = a0 + Math.sign(a) * m }
-  if (c.giro !== a0 && conSci(p) && sciAddosso(p, a0, c.giro, tu)) c.giro = a0
+  // gli sci non spazzano nessuno: se da questa parte c'è qualcuno ci si gira dall'altra, e si insiste con quella
+  if (conSci(p)) { const a = gira(c.giro - a0), manca = meta === null ? 0 : gira(meta - a0), tocca = a !== 0 && sciAddosso(p, a0, c.giro, tu); S.stretto = Math.abs(manca) < 0.3 || S.modo !== 'porta' ? 0 : tocca ? (S.stretto ?? 0) + dt : S.stretto ?? 0; const blocco = tocca && !(S.stretto > 2.5) /* non se ne esce: meglio un giro svelto che andarsene all'indietro */; if (blocco) { c.giro = a0; if (!S.rovescio && S.modo === 'porta' && Math.abs(manca) > 0.5 && !(S.giraDopo > P.t)) S.rovescio = -Math.sign(manca) } if (S.rovescio) { c.giro = a0; const g = a0 + S.rovescio * 2.6 * dt; if (Math.abs(manca) < 0.3) S.rovescio = 0; else if (!sciAddosso(p, a0, g, tu)) c.giro = g; else { S.rovescio = 0; S.giraDopo = P.t + 1.2 } } }
 }
 
 // ───────── Farsi capire

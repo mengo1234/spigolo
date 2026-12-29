@@ -3,7 +3,7 @@
 - **Fatto:** i sei difetti delle prime foto, amici, famiglia, pericolo sentito (spento), memoria lunga, bambini in salvo. Prove Node tutte giuste.
 - **Visto in partita:** avvicinamento, blocco, insistenza, spalle e amici (giro Mac 52408258050). Sul PC, 29 dicembre: bambino per mano, bambino in braccio, famiglia, colpo vicino, classe dei bambini (nessuno toccato, al minimo 1,68 m; il maestro è quasi sempre fuori dall'inquadratura).
 - **Non visti in partita:** la gente che ti riconosce e chi ti aspetta quando resti indietro. Le due scene sono girate dopo lo sparo, col paese ancora in allarme: chi doveva camminare è rimasta ferma, e la scena della memoria è partita con il discorso ancora aperto. Corretto (ora il discorso interrotto da fuori si chiude da solo, gli spari sono per ultimi) e giusto nelle prove Node, ma non rifotografato.
-- **Difetto rimasto:** se segui da attaccato chi porta via il bambino con gli sci in spalla, gli sci ti arrivano al gomito (0,15 m, dovrebbero essere 0,20).
+- **Sci in spalla con il bambino, corretto ma solo in Node:** il piccolo sta alla sinistra del grande (dalle punte passa ora 0,13 m nel caso peggiore, 0,32 o più negli altri; prima gli finivano sopra), e il grande si gira prima di partire. Se gli stai incollato dal lato degli sci restano a 0,28 m dal centro del tuo corpo: ti sfiorano, non ti entrano dentro.
 - **Costo:** con 64 persone che parlano tutte insieme fra 0 e 0,6 ms in più, misura ballerina a PC carico; ogni tanto la prova supera il suo limite di 0,5.
 - **Prossimo passo:** gli agganci qui sotto; poi le sole scene `^(parla|memoria)$` di `prove/spigolo-prossimita.mjs`.
 
@@ -20,7 +20,9 @@ Se il tempo non basta, `cedi` (mezzi) e `devia` (sci, tavola) tolgono la velocit
 
 ### Il buco è chiuso (`src/urti.js`, `src/scontro.js`, assegnati a me solo per questo)
 Bambini, allievi e maestro non cadono più per colpa di niente e di nessuno. `cede` in `urti.js`: tu curvi e freni prima, a terra scivoli di lato, chi cade accanto a loro pure; un pezzo che vola rimbalza via; `persona`, `travolge` e `ruzzola` si fermano subito. Spari, botti, palle e mezzi erano già coperti: riprovati. La valanga prende solo te, e da travolto vale la stessa regola. Prova: `prove/protetti-urti.mjs`, 1152 corse fino a 119 km/h, mai sotto un metro.
-Restano due cose non mie: in gara, dove `urti.js` non c'è, `avventura.js` chiama ancora `S.gente.butta(n, …)` anche su un protetto (basta `if (n && protetto(n)) {} else` davanti); e gli allievi che si siedono nella neve da soli mentre imparano (`scuola-sci.js` `sbaglia`), voluto.
+In gara `urti.js` non c'è: ora `avventura.js` chiama `deviaInPista` (`bambini-salvi.js`), che curva e frena, e non butta mai un protetto. Provato in Node con la discesa vera: 1152 corse fino a 97 km/h puntando addosso, minimo 0,90 m, nessuna caduta. Resta voluto che gli allievi si siedano nella neve da soli mentre imparano (`scuola-sci.js` `sbaglia`).
+
+Chi corre col bambino in braccio ora fa passi più corti e larghi (2,35 m/s, piedi a 30 cm) con la suola quasi piatta (10° invece di 25-32°). Solo Node.
 
 ## Agganci da mettere
 Senza il primo non succede niente di tutto questo.

@@ -52,6 +52,8 @@ function famiglia(A, P, p, S, dt, L, va) {
   if (A.eta(p) === 'bambino') {
     const G = L.find((o) => { const m = A.statoDi(o)?.modo; return (m === 'protegge' || m === 'porta') && conMe(p, o) }); if (!G) { if (S.modo === 'dietro') { giu(); A.riprende(P, p, S, 'è passata') } return false }
     if (S.modo !== 'dietro') { S.meta = null; A.cambia(P, p, S, 'dietro', 'si mette dietro al suo grande') } const k = G.corpo, dx = k.x - x, dz = k.z - z, l = Math.hypot(dx, dz) || 1, W = A.statoDi(G), va = W.modo === 'porta' && W.meta, m = va ? { x: k.x + Math.sin(W.passi) * 1.05, z: k.z + Math.cos(W.passi) * 1.05 } : { x: k.x + dx / l * 0.62, z: k.z + dz / l * 0.62 } // quando lo porta via il piccolo gli va davanti, dalla parte lontana da te
+    if (G.m.sci === 'spalla' && G.d.sci) { // il grande ha gli sci sulla spalla destra: il piccolo sta alla sua sinistra, mai sotto le punte
+      const g = va ? W.passi : k.giro, s = Math.sin(g), h = Math.cos(g), v = va ? 0.5 : lim((m.x - k.x) * s + (m.z - k.z) * h, -0.6, 0.6), u = Math.max(Math.abs(v) < 0.5 ? 0.55 : 0.32, (m.x - k.x) * h - (m.z - k.z) * s); m.x = k.x + u * h + v * s; m.z = k.z - u * s + v * h }
     S.corre = va ? 1.7 : 1.1; S.verso = va ? W.passi : Math.atan2(k.x - c.x, k.z - c.z); S.meta = Math.hypot(m.x - c.x, m.z - c.z) > 0.12 && !A.occupato(P, p, m.x, m.z) ? m : null; return true
   }
   let B = null, d = 9; for (const o of L) if (A.eta(o) === 'bambino' && conMe(p, o) && Math.hypot(o.corpo.x - c.x, o.corpo.z - c.z) < 4.5) { const l = Math.hypot(o.corpo.x - x, o.corpo.z - z); if (l < d) { d = l; B = o } }
@@ -65,6 +67,7 @@ function famiglia(A, P, p, S, dt, L, va) {
   }
   // via, tutti e due: dalla parte opposta a te, dove c'è posto anche per il piccolo
   S.corre = 1.15; const casa = S.casa ? Math.hypot(c.x - S.casa.x, c.z - S.casa.z) : 0; if (casa > FAMIGLIA.lontano) { S.meta = null; S.verso = Math.atan2(q.dx, q.dz); return true }
+  if (S.meta && q.dist < 1.1 && Math.abs(gira(S.passi - Math.atan2(q.dx, q.dz))) < 1.1) { S.meta = null; S.passi = undefined } // le sei finito davanti: cambia strada, non ti spinge
   if (!S.meta || Math.hypot(S.meta.x - c.x, S.meta.z - c.z) < 0.35) { S.meta = null; const a0 = Math.atan2(-q.dx, -q.dz), era = S.da < 0.1 ? a0 : S.passi ?? a0; let voto = 9 // tiene la sua direzione: se ogni volta ripartisse da te girerebbe in tondo
     for (let s = -1.8; s <= 1.81; s += 0.45) { const a = era + s, v = Math.abs(s) + 0.35 * Math.abs(gira(a - a0)); if (Math.abs(gira(a - a0)) < 1.75 && v < voto && A.libero(P, p, a, 1.1, B)) { voto = v; S.meta = { x: c.x + Math.sin(a) * 1.1, z: c.z + Math.cos(a) * 1.1 }; S.passi = a } } }
   S.verso = S.meta ? S.passi : Math.atan2(q.dx, q.dz); return true

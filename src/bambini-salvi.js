@@ -122,7 +122,7 @@ function passo(P, F, A, dt, tu) {
   if (braccio) { // si china, le mani sotto le ascelle, su, sul fianco; poi corre
     F.su = Math.min(1, F.su + dt / 1.15); F.k = Math.min(1, F.k + dt / 0.3); F.ag = null; if (F.su < 0.72) { a = null; F.ag = F.su < 0.5 ? Math.atan2(-dx, -dz) : null } }
   else F.k = Math.min(1, F.k + dt / 0.28)
-  if (a !== null) { const v = Math.min(braccio ? 2.7 : 2.15, 0.5 + 2.2 * Math.max(0, resta)) * lim(F.da / 0.5, 0.25, 1) * (braccio ? 1 : lim(1.9 - l / 0.62, 0.25, 1)); F.vg = { x: Math.sin(a) * v, z: Math.cos(a) * v }; F.fuori += v * dt; F.ag = a; F.dir = a }
+  if (a !== null) { const v = Math.min(braccio ? 2.35 : 2.15, 0.5 + 2.2 * Math.max(0, resta)) * lim(F.da / 0.5, 0.25, 1) * (braccio ? 1 : lim(1.9 - l / 0.62, 0.25, 1)); F.vg = { x: Math.sin(a) * v, z: Math.cos(a) * v }; F.fuori += v * dt; F.ag = a; F.dir = a }
   if (!braccio) { const h = F.dir ?? k.giro, s = Math.sin(h), q = Math.cos(h), w = SALVI.mano * F.lato, x = k.x + q * w - s * 0.1, z = k.z - s * w - q * 0.1; F.vp = verso(p, x, z, 2.4); F.vp.x *= 1.5; F.vp.z *= 1.5; F.vp.x += F.vg.x; F.vp.z += F.vg.z; F.ap = a !== null ? a : h; if (a === null && F.da > 0.6) F.guarda = { x: F.M.x, y: c.y, z: F.M.z } }
   if (a === null && libero && F.da > (braccio ? 1.6 : 0.9)) { if (braccio) fase(F, 'posa'); else fase(F, 'calma') } else if (F.t > 25) fase(F, braccio ? 'posa' : 'calma')
   if (F.fase === 'posa') { F.vg.x = F.vg.z = 0 } void ma
@@ -155,6 +155,7 @@ export function posa(P, p, S, dt) {
 function mano(c, i, o, k, s, chiude) { const l = c.locale(H, o.x, o.y, o.z), T = c.T, b = i ? B.R : B.L; c.mano(i, lerp(T[b], l.x, k), lerp(T[b + 1], l.y, k), lerp(T[b + 2], l.z, k), k); c.palmo(i, s * 0.5, -0.75, 0.2, -s * 0.8, 0, -0.2); c.dita(i, chiude, chiude * 0.8); c.gomito(i, s * 0.5, -0.8, -0.6) }
 /** Il grande: giù con le ginocchia, mani sotto le ascelle, su, poi un braccio sotto e uno sulla schiena, col peso sull'altro fianco. */
 function porta(F, c, T, e) {
+  { const v = Math.hypot(c.vx || 0, c.vz || 0), q = liscio(0.4, 1.4, v); c.fretta = 1 + 0.28 * q; T[B.largo] += 0.03 * q; if (c.calzata) c.calzata.caviglia = Math.min(c.calzata.caviglia, 1 - 0.65 * q) } // col peso addosso: passi corti e larghi, la suola intera, non le punte
   const giu = liscio(0, 0.2, F.su) * (1 - liscio(0.26, 0.56, F.su)), fianco = liscio(0.55, 0.85, F.su), k = liscio(0.02, 0.2, F.su); piega(T, giu); T[B.sz] += F.lato * 7 * fianco; T[B.bx] += F.lato * 0.035 * fianco; T[B.sx] -= 5 * fianco
   for (const i of [0, 1]) { const s = i ? -1 : 1; e.posa.punto(H2, 'Spine2', -s * 0.13, -0.05, 0.02); const x = H2.x, y = H2.y, z = H2.z, sotto = i === F.i; if (sotto) e.posa.punto(H2, 'Pelvis', 0, -0.1, 0.02); else e.posa.punto(H2, 'Spine1', 0, 0.02, -0.12); H2.x = lerp(x, H2.x, fianco); H2.y = lerp(y, H2.y, fianco); H2.z = lerp(z, H2.z, fianco); mano(c, i, H2, k, s, 0.3); if (sotto) c.palmo(i, -s * 0.6, 0.1, 0.7, 0, 1, 0); else c.palmo(i, s * 0.2, 0.5, 0.7, 0, 0, -1) }
 }
@@ -198,6 +199,14 @@ export function cedi(m, L, dt) {
 export function devia(d, L, dt) {
   const r = d.caduta?.direzione ?? (d.moto !== undefined && d.attrezzo === 'tavola' ? d.moto : d.rotta), m = { x: d.x, z: d.z, vx: Math.sin(r) * d.v, vz: -Math.cos(r) * d.v, raggio: 0.4, frena: 10 }; if (!cedi(m, L, dt)) return false
   d.v = Math.hypot(m.vx, m.vz); if (d.v > 0.3) { const g = gira(Math.atan2(m.vx, -m.vz) - r); d.rotta += g; if (d.moto !== undefined) d.moto += g } return true
+}
+
+/** In gara e nelle lezioni la pista è una striscia: `d.s` sono i metri in giù e `d.x` lo scarto da centro(s). Si passa al mondo, si cede, si torna. Tiene anche 0,9 m, piano. */
+export function deviaInPista(d, gente, centro, dt) {
+  const x = centro(d.s) + d.x, z = -d.s, L = [...protetti(null, gente, x, z, 50)]; if (!L.length) return false
+  const p = (centro(d.s + 0.5) - centro(d.s - 0.5)), r = d.rotta, vs = Math.cos(r) * d.v, m = { x, z, vx: Math.sin(r) * d.v + p * vs, vz: -vs, raggio: 0.4, frena: 10 }, si = cedi(m, L, dt) > 0
+  if (si) { const s = -m.vz, l = m.vx - p * s; d.v = Math.hypot(l, s); if (d.v > 0.3) d.rotta += gira(Math.atan2(l, s) - r) }
+  for (const k of L) { const dx = x - k.x, dz = z - k.z, l = Math.hypot(dx, dz), manca = 0.9 - l; if (manca > 0) { const q = Math.min(manca, 3.5 * dt), ds = -(l > 1e-3 ? dz / l : 0) * q; d.s += ds; d.x += (l > 1e-3 ? dx / l : 1) * q - p * ds } } return si
 }
 
 // ───────── La scuola di sci
