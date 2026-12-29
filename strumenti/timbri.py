@@ -370,7 +370,7 @@ def perse(vero, sentito):
     return male / max(1, len(conta))
 
 
-def incidi(modello, copione, cartella, parte, parti):
+def incidi(modello, copione, cartella, parte, parti, rifai=None):
     """Le battute della storia, una per file. Tre prese con l'accento; se si perde una parola altre quattro, più leggere. Tiene la più chiara, e fra le chiare la più viva."""
     import re
     import soundfile as sf
@@ -379,8 +379,9 @@ def incidi(modello, copione, cartella, parte, parti):
     cast, righe = json.loads((Path(__file__).parent / 'cast-timbri.json').read_text(encoding='utf8')), json.loads(Path(copione).read_text(encoding='utf8'))
     S, O, cartella, esito = Studio(modello), Orecchio(), Path(cartella), []
     cartella.mkdir(parents=True, exist_ok=True)
-    for i, q in list(enumerate(righe))[int(parte)::int(parti)]:
-        P = cast[{'p1': 'marta', 'p2': 'samuel', 'p4': 'nives', 'p5': 'jonas'}.get(q['chi'], q['chi'])]
+    toni = json.loads(Path(rifai).read_text(encoding='utf8')) if rifai else {}  # numero della battuta: tono e lettere al secondo abituali di chi parla
+    for i, q in [(i, q) for i, q in enumerate(righe) if not rifai or str(i) in toni][int(parte)::int(parti)]:
+        P = cast[q.get('timbro') or {'p0': 'luca', 'p1': 'marta', 'p2': 'samuel', 'p3': 'otto', 'p4': 'nives', 'p5': 'jonas'}.get(q['chi'], q['chi'])]  # timbro: chi presta la voce, quando chi parla è la folla
         ritmo, forza, pausa, vivo = UMORI[q['umore']]
         st, tedesco = S.stile(P['pesi'], P['passo'], P['intreccio']), q['lingua'] == 'de'
         unite = []
@@ -398,7 +399,7 @@ def incidi(modello, copione, cartella, parte, parti):
             pezzi = []
             for k, f in enumerate(unite):
                 lingua, letto = ('de', f) if tedesco else legge(f)
-                y = S.dice(letto, st, 5000 + 41 * i + 11 * n + k, lingua, P['ritmo'] * ritmo, 14, P['corpo'])
+                y = S.dice(letto, st, 5000 + 41 * i + 11 * n + k, lingua, P['ritmo'] * ritmo * (.8 if rifai and n % 2 else .9 if rifai else 1), 14, P['corpo'])
                 forte = np.flatnonzero(abs(y) > .012)
                 if not len(forte):
                     return
@@ -410,16 +411,20 @@ def incidi(modello, copione, cartella, parte, parti):
             v = impronta(y)
             sentito, err = O.sente(y, q['testo'], q['lingua'])
             via = 0 if tedesco else perse(q['testo'], sentito)
-            prese.append((-4 * via - 2 * err + .5 * vivo * min(v['corsa'], 14) / 14 + .5 * v['pulita'], n, y, sentito, err, via, v, nome))
-        for n in range(3):
+            fuori = 0
+            if rifai or 'tono' in q:
+                tono, passo = toni[str(i)] if rifai else (q['tono'], q['passo'])
+                fuori = max(0, abs(np.log2(max(v['f0'], 1) / tono)) - .2) + max(0, len(re.findall(r'\w', q['testo'])) / (len(y) / R) / passo - (1.15 if rifai else 1.35))
+            prese.append((-3 * fuori - 4 * via - 2 * err + .5 * vivo * min(v['corsa'], 14) / 14 + .5 * v['pulita'], n, y, sentito, err, via, v, nome, fuori))
+        for n in range(20, 28) if rifai else range(3):
             presa(n, ACCENTI[P['accento']], P['accento'])
-        if P['accento'] != 'pulito' and min(p[5] for p in prese) > .04:
-            for n in range(3, 7):
+        if P['accento'] != 'pulito' and min(p[5] + (p[8] if 'tono' in q and not rifai else 0) for p in prese) > .04:
+            for n in range(28, 36) if rifai else range(3, 7):
                 presa(n, lieve if P['accento'] == 'altoatesino' else pulito, 'lieve')
         elif min(p[5] for p in prese) > .04:
-            for n in range(3, 6):
+            for n in range(28, 36) if rifai else range(3, 6):
                 presa(n, pulito, 'pulito')
-        voto, n, y, sentito, err, via, v, nome = max(prese, key=lambda p: p[0])
+        voto, n, y, sentito, err, via, v, nome, _ = max(prese, key=lambda p: p[0])
         y = y * (10**((-19 + forza) / 20) / np.sqrt(np.mean(y[abs(y) > .02]**2)))
         y = np.where(abs(y) > .6, np.sign(y) * (.6 + .3 * np.tanh((abs(y) - .6) / .3)), y).astype(np.float32)
         sf.write(cartella / f'{i:03}.wav', y, R, subtype='PCM_16')
