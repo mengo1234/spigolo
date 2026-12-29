@@ -1,13 +1,17 @@
 // Come reagisce chi prende un colpo. La parte colpita parte per prima e si tira dietro il resto (corpo-attivo.js), i passi di recupero li sceglie il Corpo da solo,
 // e la testa di ciascuno decide il dopo: ci si tiene dove fa male, ci si aggrappa, ci si appoggia, si affronta, ci si scusa, si scappa, o si va giù.
 // Qui non si sa se è uno sciatore, uno al rifugio o chi gioca: il mondo lo racconta `casa` (lotta.js).
+import { ZONA } from './punti-corpo.js'
 import { AZIONI, B, vivo as respira } from './movimenti.js'
 import { rialzati } from './rialzarsi.js'
 import { AD, AS, Attivo, GD, GS, KD, KS, MD, MS, SD, SS, TE, VI } from './corpo-attivo.js'
 
 const PI = Math.PI, liscio = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }, gira = (a) => Math.atan2(Math.sin(a), Math.cos(a)), stringi = (x, a, b) => Math.max(a, Math.min(b, x))
 /** Quanto pesa ogni colpo: male (tolto alla tenuta), sposta (m/s dati a tutto il corpo), molla (quanto si allentano i muscoli). */
-export const PESI = { jab: { male: 0.15, sposta: 0.6, molla: 0.4 }, diretto: { male: 0.27, sposta: 1.4, molla: 0.62 }, gancio: { male: 0.38, sposta: 1.2, molla: 0.72 }, corpo: { male: 0.25, sposta: 0.75, molla: 0.55 }, spinta: { male: 0.04, sposta: 2.1, molla: 0.3 }, calcio: { male: 0.3, sposta: 0.5, molla: 0.7 }, palla: { male: 0.08, sposta: 0.35, molla: 0.35 } }
+export const PESI = { jab: { male: 0.15, sposta: 0.6, molla: 0.4 }, diretto: { male: 0.27, sposta: 1.4, molla: 0.62 }, gancio: { male: 0.38, sposta: 1.2, molla: 0.72 }, corpo: { male: 0.25, sposta: 0.75, molla: 0.55 }, spinta: { male: 0.04, sposta: 2.1, molla: 0.3 }, calcio: { male: 0.3, sposta: 0.5, molla: 0.7 }, palla: { male: 0.08, sposta: 0.35, molla: 0.35 },
+  verghe: { male: 0.2, sposta: 0.35, molla: 0.3 }, forcone: { male: 0.3, sposta: 2.4, molla: 0.55 }, mazza: { male: 0.5, sposta: 1.7, molla: 0.85 }, catena: { male: 0.35, sposta: 0.9, molla: 0.6 }, pala: { male: 0.42, sposta: 2, molla: 0.75 }, slittino: { male: 0.3, sposta: 2.2, molla: 0.6 }, fionda: { male: 0.15, sposta: 0.35, molla: 0.35 } }
+/** I punti veri (punti-corpo.js) nelle tre zone che le pose sanno fare. */
+const TRE = (d) => { const z = ZONA[d] ?? d; return z === 'testa' || z === 'pancia' ? z : 'petto' }
 
 // ───────── Le pose. x è «dalla sua parte»: + in fuori, − oltre il centro. z avanti, y dai piedi, per una persona di un metro e settantacinque
 function arto(c, i, k, p, d, q, f, g) { const s = i ? -1 : 1, T = c.T, o = i ? B.R : B.L, L = [s * p[0], p[1], p[2], s * g[0], g[1], g[2], s * d[0], d[1], d[2], s * q[0], q[1], q[2], f, f]; for (let j = 0; j < 14; j++) T[o + j] += (L[j] - T[o + j]) * k }
@@ -51,7 +55,10 @@ function scuote(c, u, L) { const k = liscio(0.5, 0.65, u) * (1 - liscio(1.0, 1.3
 const QUI = { x: 0, y: 0, z: 0 }, NIENTE = {}
 
 export class Reazione {
-  /** c: il Corpo; casa: come si parla col mondo; indole: { coraggio 0..1, robusto 0..1, nervi 0..1 }. */
+  /** c: il Corpo; casa: come si parla col mondo; indole: { coraggio 0..1, robusto 0..1, nervi 0..1 }.
+   *  casa.guida, se c'è: decide chi chiama. È una funzione che a ogni passo torna { x, z, giro? }: il corpo sta lì, e la spinta del colpo resta da leggere in vx, vz per chi la vuole sommare.
+   *  Così guidata la Reazione muove solo il corpo: non toglie vita, non fa cadere, non mena e non scappa. passo() torna true quando la reazione è finita. Per buttarlo giù c'è cadi(); da terra comanda il corpo
+   *  (la posizione è c.x, c.z) finché casa.resta() lo tiene giù. */
   constructor(c, casa, indole) {
     this.c = c; this.casa = casa; this.I = indole; this.seme = c.seme; this.massa = 0.82 + 0.42 * indole.robusto; this.vita = 0.42 + 0.34 * indole.robusto + 0.34 * indole.coraggio; this.pieno = this.vita; this.vx = this.vz = 0; this.t = 3 * indole.nervi; this.f = 0; this.fase = 'sta'; this.dove = 'testa'; this.lato = 1; this.mano0 = 1; this.barcolla = 0; this.fermo = 0; this.presi = 0; this.giu = false; this.volte = 0; this.sveglio = 0; this.attesa = 1; this.mancino = this.caso() < 0.18; this.intontito = false
   }
@@ -64,15 +71,17 @@ export class Reazione {
 
   /** e: { che: PESI, dove: testa|pancia|petto, x, z (verso, unitario), lato (±1: da che parte arriva, + dalla sua sinistra), corsa } */
   prende(e) {
+    const guidata = !!this.casa.guida; this.punto = e.dove; this.finita = false; if (e.dove !== TRE(e.dove)) e = { ...e, dove: TRE(e.dove) }
     const c = this.c, A = this.corpo(), P = PESI[e.che] ?? PESI.jab, r = (e.forza ?? 1) * (0.9 + this.caso(0, 0.2)), M = this.massa, { x, z } = e, D = (i, k, su = 0) => A.spinge(i, x * k * r / M, su * r, z * k * r / M); this.presi++; this.dove = e.dove; this.lato = e.lato || 1; this.colpo = null; this.fermo = e.fermo ?? 0; this.attesa = this.caso(0.5, 1.1)
+    if (guidata && c.leva) { this.A = c.cade = null; return true } // si sta rialzando: non ricade da solo
     if (A.giu || c.leva) return this.ancora(e)
     const gx = Math.cos(c.giro), gz = -Math.sin(c.giro), fianco = x * gx + z * gz // quanto il colpo va verso la sua sinistra
     if (e.dove === 'testa') { D(TE, e.che === 'gancio' ? 6.2 : e.che === 'jab' ? 3.6 : 5.2, e.che === 'jab' ? 0.2 : 0.7); D(SS, 0.9); D(SD, 0.9); A.twv += (e.che === 'gancio' ? 13 : 4.5) * r * (fianco || 0.3 * this.lato); A.tlv += (e.che === 'gancio' ? 3 : 5) * -r * 0.7; A.allenta(P.molla, TE, SS, SD); A.allenta(P.molla * 0.9, GS, GD, MS, MD); A.allenta(P.molla * 0.45, VI, AS, AD); this.mano0 = fianco > 0 ? 1 : 0 }
     else if (e.dove === 'pancia') { D(VI, 3.0, 0.5); D(AS, 1.7, 0.3); D(AD, 1.7, 0.3); D(SS, -0.7, -1.2); D(SD, -0.7, -1.2); D(TE, -1.1, -1.4); A.allenta(P.molla, VI, SS, SD, TE); A.allenta(0.5, KS, KD, AS, AD) }
     else { D(SS, 2.5 + 0.8 * e.lato); D(SD, 2.5 - 0.8 * e.lato); D(VI, 1.3); D(TE, 0.4); D(MS, 0.6, 0.8); D(MD, 0.6, 0.8); A.allenta(P.molla, SS, SD, TE); A.allenta(0.6, GS, GD, MS, MD) }
-    A.tono = Math.min(A.tono, 1 - 0.75 * P.molla * Math.min(1.2, r)); const s = P.sposta * r / M * (e.corsa ? 2.1 : 1); this.vx = this.vx * 0.5 + x * s; this.vz = this.vz * 0.5 + z * s; this.barcolla = Math.min(1, this.barcolla * 0.6 + P.molla * r); this.vita -= P.male * r / (0.75 + 0.5 * this.I.robusto) * (e.corsa ? 2.4 : 1); this.intontito = e.dove === 'testa' && P.male > 0.2; this.sostegno = this.caso() < 0.45
+    A.tono = Math.min(A.tono, 1 - 0.75 * P.molla * Math.min(1.2, r)); const s = P.sposta * r / M * (e.corsa ? 2.1 : 1); this.vx = this.vx * 0.5 + x * s; this.vz = this.vz * 0.5 + z * s; this.barcolla = Math.min(1, this.barcolla * 0.6 + P.molla * r); if (!guidata) this.vita -= P.male * r / (0.75 + 0.5 * this.I.robusto) * (e.corsa ? 2.4 : 1); this.intontito = e.dove === 'testa' && P.male > 0.2; this.sostegno = this.caso() < 0.45
     this.casa.scatta?.(e); const perso = e.che === 'spinta' && (this.barcolla > 0.6 || this.fase === 'aggrappa') && this.caso() < 0.55
-    if (this.vita <= 0 || e.corsa || perso) { this.va('preso', 9); this.cede = { fra: e.corsa ? 0.03 : e.dove === 'pancia' ? this.caso(0.35, 0.8) : this.caso() < 0.4 ? this.caso(0.3, 0.7) : this.caso(0.02, 0.1), come: this.scegli(e), x, z, forza: e.corsa ? 2.3 : e.che === 'spinta' ? 1.7 : e.che === 'corpo' ? 0.1 : 0.9 }; return true }
+    if (!guidata && (this.vita <= 0 || e.corsa || perso)) { this.va('preso', 9); this.cede = { fra: e.corsa ? 0.03 : e.dove === 'pancia' ? this.caso(0.35, 0.8) : this.caso() < 0.4 ? this.caso(0.3, 0.7) : this.caso(0.02, 0.1), come: this.scegli(e), x, z, forza: e.corsa ? 2.3 : e.che === 'spinta' ? 1.7 : e.che === 'corpo' ? 0.1 : 0.9 }; return true }
     this.va('preso', 0.32 + 0.55 * this.barcolla + (e.dove === 'pancia' ? 0.2 : 0)); return false
   }
   scegli(e) {
@@ -81,11 +90,13 @@ export class Reazione {
   }
   /** Colpito mentre è già giù o si sta rialzando: torna giù. */
   ancora(e) {
-    const c = this.c, A = this.A, k = (e.che === 'calcio' ? 2.6 : 1.2) / this.massa; if (A?.giu && !c.leva) { const P = e.dove === 'testa' ? [TE, 1.25] : e.dove === 'petto' ? [SS, 0.9, SD, 0.9, TE, 0.3] : [VI, 1, AS, 0.75, AD, 0.75, SS, -0.25, SD, -0.25]; for (let i = 0; i < P.length; i += 2) A.spinge(P[i], e.x * k * P[i + 1], 0.35 * Math.abs(P[i + 1]) * k * 0.5, e.z * k * P[i + 1]); A.dorme = false; A.fermo = 0; if (A.a) A.a = Math.max(A.a, A.t - 0.4); this.resta = Math.min(9, this.resta + 0.9); this.vita -= 0.1 }
+    const c = this.c, A = this.A, k = (e.che === 'calcio' ? 2.6 : 1.2) / this.massa; if (A?.giu && !c.leva) { const P = e.dove === 'testa' ? [TE, 1.25] : e.dove === 'petto' ? [SS, 0.9, SD, 0.9, TE, 0.3] : [VI, 1, AS, 0.75, AD, 0.75, SS, -0.25, SD, -0.25]; for (let i = 0; i < P.length; i += 2) A.spinge(P[i], e.x * k * P[i + 1], 0.35 * Math.abs(P[i + 1]) * k * 0.5, e.z * k * P[i + 1]); A.dorme = false; A.fermo = 0; if (A.a) A.a = Math.max(A.a, A.t - 0.4); this.resta = Math.min(9, this.resta + 0.9); if (!this.casa.guida) this.vita -= 0.1 }
     if (c.leva) { c.leva = null; c.posa.piega = 0; this.A = null; const A = this.corpo(); this.giu = false; this.crolla({ come: 'floscio', x: e.x, z: e.z, forza: 1 }); A.spinge(TE, e.x * 3, 0.4, e.z * 3) } return true
   }
   /** Basta così: i muscoli si spengono e non si riaccendono. */
   muore(x, z) { this.morto = true; this.colpo = null; const c = this.c; if (c.leva) this.ancora({ x, z, che: 'jab' }); if (!this.giu) { this.cede = null; this.crolla({ come: 'floscio', x, z, forza: 0.8 }) } this.come = 'floscio'; if (this.A) { this.A.come = 'floscio'; this.A.dorme = false } this.resta = 1e9 }
+  /** Chi chiama ha deciso che va giù. x, z: il verso; come: tronco, gira, floscio, ginocchia, seduto (se manca sceglie il corpo). */
+  cadi({ x = 0, z = 1, che = 'diretto', come, forza = 0.9 } = {}) { if (this.giu) return; this.finita = false; this.colpo = null; if (this.c.leva) { this.c.leva = null; this.c.posa.piega = 0; this.A = null } this.crolla({ come: come ?? this.scegli({ che, dove: this.dove }), x, z, forza }) }
   crolla({ come, x, z, forza }) {
     const c = this.c, A = this.corpo(); this.cede = null; this.giu = true; this.volte++; for (let i = 0; i < 12; i++) A.spinge(i, this.vx * 0.55, 0, this.vz * 0.55); if (come === 'ginocchia') { x = Math.sin(c.giro); z = Math.cos(c.giro); if (this.dove !== 'pancia' && this.caso() < 0.35) { x = -x * 0.6; z = -z * 0.6 } }
     A.crolla(c, { come, dx: x, dz: z, spinta: forza / this.massa }); c.fermi = true; this.va('cede', 99); this.come = come; this.resta = come === 'floscio' ? this.caso(3.5, 7) : this.caso(1.1, 2.6) + 1.6 * Math.max(0, -this.vita) + (1 - this.I.robusto); this.casa.crollato?.({ come, x, z, forza })
@@ -93,6 +104,7 @@ export class Reazione {
 
   /** Cosa fa adesso, secondo com'è fatto e quanto ne ha prese. */
   decide() {
+    if (this.casa.guida) { this.finita = true; return }
     const N = this.casa.nemico(), l = Math.hypot(N.x - this.c.x, N.z - this.c.z), k = this.vita / this.pieno, q = this.I.coraggio * (0.45 + 0.55 * k) + this.caso(-0.18, 0.18) - 0.12 * this.volte; if (this.casa.fine?.(this)) return
     if (l > 14 && this.fase !== 'scappa') return this.va('vattene', 99); if (q > 0.44) { this.va('affronta', this.caso(7, 13)); this.casa.voce?.('affronta') } else if (q > 0.24 || (k > 0.5 && this.caso() < 0.35)) { this.va('scusa', this.caso(1.8, 3.4)); this.casa.voce?.('scusa') } else { this.va('scappa', 99); this.casa.voce?.('scappa') }
   }
@@ -100,13 +112,14 @@ export class Reazione {
   passo(dt) {
     if (this.fermo > 0) { this.fermo -= dt; dt *= 0.06 } const c = this.c, A = this.A, T = this.T_ ??= {}; this.t += dt; this.f += dt; c.fretta = 1; c.punte = 0; c.siede = 0
     if (this.giu) return this.terra(dt, A)
+    const G = this.casa.guida?.(); if (G && (this.finita || !['preso', 'tiene', 'vede', 'fiato'].includes(this.fase))) { this.finita = true; return true }
     if (this.cede && (this.cede.fra -= dt) <= 0) { this.crolla(this.cede); return this.terra(dt, this.A) }
     const N = this.casa.nemico(), dx = N.x - c.x, dz = N.z - c.z, l = Math.hypot(dx, dz) || 1, via = Math.atan2(dx, dz); let vx = 0, vz = 0, guarda = null, svelto = 4
     // ───── cosa vuole fare
     switch (this.fase) {
       case 'sta': guarda = via; if (this.f > 1.6) this.decide(); break
       case 'vede': guarda = via; if (this.f > this.dura) { this.presi ? this.decide() : this.va('sta') } break
-      case 'preso': if (this.f > this.dura && this.casa.breve) { this.decide(); break } if (this.f > this.dura) { this.barcolla *= 0.5; if (this.dove === 'pancia' && l < 0.95 && !this.preso1 && this.caso() < 0.45) { this.preso1 = true; this.va('aggrappa', this.caso(0.9, 1.5)) } else this.va('tiene', (this.dove === 'pancia' ? 1.4 : 1) * this.caso(0.55, 1.5) * (1.35 - 0.6 * this.I.coraggio)) } break
+      case 'preso': if (this.f > this.dura && this.casa.breve) { this.decide(); break } if (this.f > this.dura) { this.barcolla *= 0.5; if (this.dove === 'pancia' && !G && l < 0.95 && !this.preso1 && this.caso() < 0.45) { this.preso1 = true; this.va('aggrappa', this.caso(0.9, 1.5)) } else this.va('tiene', (this.dove === 'pancia' ? 1.4 : 1) * this.caso(0.55, 1.5) * (1.35 - 0.6 * this.I.coraggio)) } break
       case 'tiene': guarda = this.f > 0.6 ? via : null; svelto = 2; if (this.f > this.dura) this.decide(); break
       case 'appoggia': if (this.f > this.dura) { if (this.caso() < 0.3 && this.vita < 0.45 * this.pieno) { this.cede = { fra: 0, come: 'seduto', x: -Math.sin(c.giro), z: -Math.cos(c.giro), forza: 0.1 } } else this.decide() } break
       case 'aggrappa': { guarda = via; svelto = 6; const w = stringi((l - 0.62) * 5, -1, 1.2); vx = dx / l * w; vz = dz / l * w; this.casa.trattiene?.(dt); if (this.f > this.dura || l > 1.25) { if (this.vita < 0.3 * this.pieno) this.cede = { fra: 0, come: 'ginocchia', x: 0, z: 1, forza: 0 }; else this.va('tiene', this.caso(0.4, 0.9)) } break }
@@ -118,8 +131,8 @@ export class Reazione {
     // ───── dove va davvero: la botta si smorza coi passi, il busto fuori dai piedi tira
     const voluto = this.fase === 'preso' || this.fase === 'tiene' ? 0 : 1; let k = Math.hypot(this.vx, this.vz); if (voluto) { const e = 1 - Math.exp(-dt * (k > 1.2 ? 3 : 7)); this.vx += (vx - this.vx) * e; this.vz += (vz - this.vz) * e } else { const e = Math.max(0, k - dt * (2.3 + 0.8 * k)) / (k || 1); this.vx *= e; this.vz *= e }
     let sx = 0, sz = 0; if (A && !voluto && this.barcolla > 0.12) { const p = A.p; sx = ((p[9] + p[12]) / 2 - c.x) * 2.6 * this.barcolla; sz = ((p[11] + p[14]) / 2 - c.z) * 2.6 * this.barcolla; const u = Math.hypot(sx, sz); if (u > 0.9) { sx *= 0.9 / u; sz *= 0.9 / u } } this.barcolla *= Math.exp(-dt * 0.9)
-    const X = c.x + (this.vx + sx) * dt, Z = c.z + (this.vz + sz) * dt, q = this.casa.muro?.(X, Z); if (q) this.sbatte(q, A); else { c.x = X; c.z = Z } if (this.casa.amico && this.fase === 'preso' && this.f > 0.12) { const a = this.casa.amico(c.x, c.z, this.vx, this.vz); if (a) this.sbatte(a, A) }
-    c.vx = this.vx + sx; c.vz = this.vz + sz; c.y = c.suolo(c.x, c.z); c.fermi = false; c.fretta = this.fase === 'preso' ? 1.75 : this.fase === 'affronta' ? (this.colpo ? 2.6 : 1.5) : 1.15; if (guarda != null) { const d = gira(guarda - c.giro); c.giro += stringi(d * (1 - Math.exp(-dt * svelto)), -7 * dt, 7 * dt) }
+    const X = c.x + (this.vx + sx) * dt, Z = c.z + (this.vz + sz) * dt, q = G ? null : this.casa.muro?.(X, Z), x0 = c.x, z0 = c.z; if (G) { c.x = G.x; c.z = G.z } else if (q) this.sbatte(q, A); else { c.x = X; c.z = Z } if (!G && this.casa.amico && this.fase === 'preso' && this.f > 0.12) { const a = this.casa.amico(c.x, c.z, this.vx, this.vz); if (a) this.sbatte(a, A) }
+    c.vx = G ? (c.x - x0) / Math.max(dt, 1e-3) : this.vx + sx; c.vz = G ? (c.z - z0) / Math.max(dt, 1e-3) : this.vz + sz; if (G?.giro != null) { c.giro = G.giro; guarda = null } c.y = c.suolo(c.x, c.z); c.fermi = false; c.fretta = this.fase === 'preso' ? 1.75 : this.fase === 'affronta' ? (this.colpo ? 2.6 : 1.5) : 1.15; if (guarda != null) { const d = gira(guarda - c.giro); c.giro += stringi(d * (1 - Math.exp(-dt * svelto)), -7 * dt, 7 * dt) }
     // ───── la posa
     const corre = this.fase === 'scappa' || this.fase === 'vattene'; if (corre) { (this.fase === 'scappa' ? AZIONI.corre : AZIONI.cammina)(c, this.t, this.m ??= { da: { x: N.x, y: 1.5, z: N.z } }); if (this.dove === 'pancia' && this.vita < 0.6 * this.pieno) arto(c, 0, 0.9, [-0.05, 1.07, 0.17], [-0.9, 0, 0], [0, 0, -1], 0.4, [0.9, -0.5, 0.3]); smorfia(c, 0.7) } else { c.riposo(); respira(c, this.t); POSE[this.fase]?.(c, this, N) }
     if (A) { A.tono = Math.min(1, A.tono + dt * (this.fase === 'preso' ? 1.1 : 2.2)); A.peso = stringi(A.peso + (corre && this.f > 0.3 ? -dt * 3 : dt * 8), 0, 1); if (A.peso <= 0) { this.A = null; c.cade = null } else A.avanti(c, dt, c.suolo) } return false
