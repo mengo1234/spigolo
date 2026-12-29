@@ -56,10 +56,17 @@ async function catalogo() {
   T.gipeto = async () => { const g = gruppi('gipeto')[0]; alla(11); const L = await zona(g), b = L[0]; me(b.x + 200, b.z); let k = 0; while (b.modo !== 'arriva' && k++ < 400) { corri(0.5); me(b.x + 200, b.z); U.scendi(b, b.x + b.vx * 4, b.z + b.vz * 4) } corri(30, () => b.modo === 'posato'); corri(3); return ritratto(b, 1.6) }
   T['gipeto-vola'] = async () => striscia(await cerca('gipeto', 11, (q) => q.modo === 'vola' && q.t > 4 && q.C.batte > 0.4))
   T['forcello-buca'] = async () => { const b = await cerca('galloForcello', 12, (q) => q.sotto > 1.9 && q.t > 3); me(b.x + 3, b.z, 8); corri(6, () => b.modo === 'vola' && b.t > 0.3); return [vista('esplode-3m', b, 3, 44, { su: 0.1 })] }
-  /** Quanto costano: i conti di un fotogramma e il disegno, con e senza, alternati nella stessa pagina. */
-  C.costo = async () => { const g = gruppi('perniceBianca')[0], L = await zona(g); for (const s of ['cinciaCiuffo', 'corvoImperiale', 'gipeto']) U.metti(s, g.x, g.z, 4); corri(3); const b = L[0], v = vista('x', b, 4, 60, { su: 0.3 }); await C.inquadra(v); const px = new Uint8Array(4), gl = sc.r.getContext(), t = { con: [], senza: [], conti: [] }, me_ = (q) => +q.sort((a, b) => a - b)[q.length >> 1].toFixed(3), o = window.OROLOGIO.vero
-    for (let k = 0; k < 240; k++) { const a = o(); muovi(1 / 60); U.mosso = true; U.disegna(c, C.t += 1 / 60, null); t.conti.push(o() - a) }
-    for (let g = 0; g < 24; g++) for (const chi of g % 2 ? ['con', 'senza'] : ['senza', 'con']) { U.attivo = chi === 'con'; U.mosso = true; U.disegna(c, C.t, null); if (U.attivo) C.visti = U.visti; sc.ritrae(); const a = o(); sc.ritrae(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); t[chi].push(o() - a) } U.attivo = true; return { conti: me_(t.conti), con: me_(t.con), senza: me_(t.senza), uccelli: U.lista.length, visti: C.visti } }
+  /** Quanto costano: prima i conti della vita vera, poi il disegno con due uccelli per specie schierati fra 3 e 9 metri, con e senza, alternati nella stessa pagina. */
+  C.costo = async () => {
+    const g = gruppi('nocciolaia')[0], tutte = ['corvoImperiale', 'gipeto', 'perniceBianca', 'cinciaCiuffo', 'galloForcello', 'picchioNero', 'nocciolaia', 'civettaCapogrosso']; alla(12); await zona(g); for (const s of tutte) if (!U.lista.some((b) => b.nome === s)) U.metti(s, g.x, g.z, 2); corri(3)
+    const o = window.OROLOGIO.vero, conti = [], mediana = (q) => { const l = [...q].sort((a, b) => a - b); return +l[l.length >> 1].toFixed(3) }
+    for (let k = 0; k < 240; k++) { const a = o(); muovi(1 / 60); U.mosso = true; U.disegna(c, C.t += 1 / 60, null); conti.push(o() - a) }
+    let n = 0; for (const s of tutte) for (const b of U.lista.filter((b) => b.nome === s).slice(0, 2)) { const d = 3 + 0.8 * (n >> 1), l = ((n % 4) - 1.5) * d * 0.3; b.x = g.x + l; b.z = g.z - d; b.posto = null; b.modo = 'posato'; b.sotto = 0; b.nascosto = false; b.C.parete = 0; b.C.zampe = 1; b.C.aperte = b.C.batte = 0; b.C.presa = 0; b.rotta = 1.2; b.y = M.altezza(b.x, b.z) + b.X.O.alto * b.k; b.C.apertura = -1; U.posa(b, 0.0001); n++ }
+    const y = M.altezza(g.x, g.z) + 1.7; await C.inquadra({ occhio: [g.x, y, g.z], mira: [g.x, y - 1.2, g.z - 6], fov: 65, qui: [g.x, y - 1.7, g.z] })
+    const px = new Uint8Array(4), gl = sc.r.getContext(), t = { con: [], senza: [] }, tempo = () => { sc.ritrae(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); const a = o(); for (let k = 0; k < 4; k++) sc.ritrae(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); return (o() - a) / 4 }; let visti = 0, foto = null
+    for (let k = 0; k < 40; k++) for (const chi of k % 2 ? ['con', 'senza'] : ['senza', 'con']) { U.attivo = chi === 'con'; U.mosso = true; U.disegna(c, C.t, null); if (U.attivo) visti = U.visti; if (U.attivo && !foto) { sc.ritrae(); foto = sc.r.domElement.toDataURL('image/jpeg', 0.9).split(',')[1] } t[chi].push(tempo()) }
+    U.attivo = true; return { conti: mediana(conti), con: mediana(t.con), senza: mediana(t.senza), disegno: mediana(t.con.map((v, i) => v - t.senza[i])), schierati: n, visti, uccelli: U.lista.length, foto }
+  }
   C.apri = async (n) => { C.dopoPezzo = null; M.cielo.ora(12, 0); C.viste = await T[n](); return C.viste.map((v) => v.n) }
   C.chiudi = () => { C.dopoPezzo?.(); C.dopoPezzo = null; window.OROLOGIO.libera() }
   C.scatta = async (i) => {
@@ -105,7 +112,7 @@ try {
       ;[p] = await apri(); daAvvio = 1
     }
   }
-  if (versione === 'dopo') { const t = []; for (let k = 0; k < 2; k++) t.push(await p.evaluate(() => CP.costo())); console.log('costo', JSON.stringify(t)); writeFileSync(join(DOVE, 'costo.json'), JSON.stringify(t)) }
+  if (versione === 'dopo') { const t = []; for (let k = 0; k < 2; k++) { const { foto, ...q } = await p.evaluate(() => CP.costo()); writeFileSync(join(DOVE, 'costo.jpg'), Buffer.from(foto, 'base64')); t.push(q) } console.log('costo', JSON.stringify(t)); writeFileSync(join(DOVE, 'costo.json'), JSON.stringify(t)) }
   const f = await b.newPage(); for (const [n, viste] of fatte) {
     await f.setViewport({ width: 1800, height: 600 }); await f.setContent(`<style>body{margin:0;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:#10151d}p{margin:4px 8px;font:600 18px sans-serif;color:#fff}img{width:100%;display:block}</style>` + viste.map((v) => `<div><p>${versione} · ${n} · ${v}</p><img src="data:image/jpeg;base64,${readFileSync(join(DOVE, `${n}_${v}.jpg`)).toString('base64')}"></div>`).join(''))
     await f.screenshot({ path: join(DOVE, `foglio-${n}.jpg`), type: 'jpeg', quality: 86, fullPage: true })
@@ -114,4 +121,4 @@ try {
   writeFileSync(join(DOVE, 'misure.json'), JSON.stringify({ versione, livello: E.LIVELLO ?? 'ultra', mancano, errori, scheda, misure }, null, 1)); await b?.close()
 }
 console.log(fatte.length, 'pezzi,', Object.keys(mancano).length, 'mancano', mancano, errori.length, 'errori', errori.slice(0, 5))
-if (!fatte.length || (versione === 'dopo' && errori.length)) process.exit(1)
+if ((!fatte.length && !scelti.includes('costo')) || (versione === 'dopo' && errori.length)) process.exit(1)
