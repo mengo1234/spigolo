@@ -359,7 +359,7 @@ async function foto(versione) {
         // Sono ingrandimenti delle tre maglie alla stessa distanza di studio.
         // Il cambio automatico di dettaglio si misura nella serie a distanza.
         const orli = []
-        for (const livello of [0,1,2]) for (const gradi of [0,65]) {
+        for (const livello of [0,1,2]) for (const gradi of [0,-35]) {
           const foto = await p.evaluate(varianti,{ livello, gradi })
           assert.equal(foto.length,1)
           const [{id,taglia,camera,jpeg}] = foto

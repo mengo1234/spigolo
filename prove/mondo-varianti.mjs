@@ -48,9 +48,9 @@ export async function varianti(caduta = null) {
         n.corpo.add(m)
         // Azimut posteriore di 35 gradi nel riferimento inclinato degli sci.
         const angolo = (caduta?.gradi ?? 35) * Math.PI / 180
-        const centro = caduta ? [-.02,.46,0] : [0,C.bimbo ? .60 : .82,0]
+        const centro = caduta ? [.04,.43,0] : [0,C.bimbo ? .60 : .82,0]
         const mira = n.g.localToWorld(n.g.position.clone().set(...centro))
-        const da = mira.clone().set(Math.sin(angolo),.17,-Math.cos(angolo))
+        const da = mira.clone().set(Math.sin(angolo),caduta?.gradi ? .78 : .17,-Math.cos(angolo))
         c.position.copy(da.setLength(caduta ? 1.18 : 2).applyQuaternion(n.g.quaternion)).add(mira)
         c.up.set(0,1,0)
         c.lookAt(mira)
