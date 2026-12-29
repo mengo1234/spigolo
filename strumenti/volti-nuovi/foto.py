@@ -24,6 +24,10 @@ for cx in ((910,1138) if chi[0]=='m' else (916,1132)): a=np.exp(-(((xx-cx)/20)**
 from scipy.ndimage import maximum_filter as mx, minimum_filter as mn
 for cx in (476*k,626*k):
     x0,x1,y0,y1=int(cx-75*k),int(cx+75*k),int(285*k),int(362*k); Z=X[y0:y1,x0:x1]; ch=np.stack([gf(mn(mx(Z[...,i],23),23),3) for i in range(3)],2); u=(xx[y0:y1,x0:x1]-cx)/k; v=(yy[y0:y1,x0:x1]-313*k)/k; e=np.hypot(u/37,v/13.5); a=np.clip((e-.93)/.08,0,1)*np.clip((2.1-e)/.4,0,1)*np.clip((v+3+np.maximum(0,abs(u)-30)*.9)/4,0,1); t=(ch-Z).mean(2)/ch.mean(2); a=gf(np.maximum(a*np.clip((mx(t,5)-.13)/.12,0,1),0),1.2)[...,None]; ch=ch*(1+.05*gr[y0:y1,x0:x1,None]*.5); X[y0:y1,x0:x1]=Z*(1-a)+np.maximum(Z,ch)*a
+# sopracciglia dipinte: via, crescono vere (fai.py). La pelle li' sotto si ricuce dai bordi
+Z=np.ones((2048,2048)); im=Image.new('L',(2048,2048)); dd=ImageDraw.Draw(im)
+for s_ in (1,-1): dd.line([((549+s_*x)*k,y*k) for x,y in ((20,280),(36,274),(60,268),(84,268),(104,277),(128,292))],fill=255,width=int(29*k),joint='curve')
+a=gf(np.asarray(im,float)/255,5); y0,y1,x0,x1=[int(v*k) for v in (225,330,385,715)]; Q_=X[y0:y1,x0:x1]; aa=a[y0:y1,x0:x1]; b=riempi(np.pad(Q_,((0,256-(y1-y0)%256),(0,256-(x1-x0)%256),(0,0)),mode='edge'),np.pad((aa<.02).astype(float),((0,256-(y1-y0)%256),(0,256-(x1-x0)%256)),constant_values=1.))[:y1-y0,:x1-x0]; b=np.stack([gf(b[...,i],7) for i in range(3)],2)*(1+.03*gr[y0:y1,x0:x1,None]); t=np.clip(aa*1.25,0,1)[...,None]; X[y0:y1,x0:x1]=Q_*(1-t)+b*t
 # via le ombre grosse della foto (sotto il mento, fianchi del naso): la luce la fa il gioco
 L=X@[.21,.72,.07]; B=np.exp(gf(np.log(L+1e-4),70)); rif=np.exp(np.log(B[700:1000,700:1350]).mean()); X*=(np.clip(rif/B,.6,1.9)**.65)[...,None]
 Image.fromarray((np.clip(X,0,1)**(1/2.2)*255).round().astype(np.uint8)).save(f'{fuori}/{chi}_c.jpg',quality=93)

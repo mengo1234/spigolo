@@ -12,8 +12,8 @@ def mat(n):
             x=N('ShaderNodeMix'); x.data_type='RGBA'; L(sp.outputs[1],x.inputs['Factor']); L(i.outputs[0],x.inputs['A']); x.inputs['B'].default_value=(*[c*.8 for c in J['tinta'][:3]],1); y=N('ShaderNodeMix'); y.data_type='RGBA'; L(sp.outputs[2],y.inputs['Factor']); L(x.outputs['Result'],y.inputs['A']); y.inputs['B'].default_value=(.42,.17,.13,1); L(y.outputs['Result'],B.inputs['Base Color']); B.inputs['Subsurface Weight'].default_value=.35; B.inputs['Subsurface Scale'].default_value=.006; B.inputs['Subsurface Radius'].default_value=(1,.35,.2)
             k=N('ShaderNodeTexImage'); k.image=img(J['foto']+'_n.jpg',1); q=N('ShaderNodeNormalMap'); L(k.outputs[0],q.inputs[1]); L(q.outputs[0],B.inputs['Normal'])
         else: L(i.outputs[0],B.inputs['Base Color']); B.inputs['Coat Weight'].default_value=1
-    elif n=='capelli':
-        i=N('ShaderNodeTexImage'); i.image=img('ciocche.png',1); s2=N('ShaderNodeSeparateColor'); L(i.outputs[0],s2.inputs[0]); x=N('ShaderNodeMix'); x.data_type='RGBA'; L(s2.outputs[0],x.inputs['Factor']); x.inputs['A'].default_value=(*J['tinta'][:3],1); x.inputs['B'].default_value=(*J['tinta'][3:],1); L(x.outputs['Result'],B.inputs['Base Color']); L(i.outputs[1],B.inputs['Alpha']); B.inputs['Roughness'].default_value=.38
+    elif n in('capelli','barba','ciglio'):
+        i=N('ShaderNodeTexImage'); i.image=img('ciocche.png',1); s2=N('ShaderNodeSeparateColor'); L(i.outputs[0],s2.inputs[0]); x=N('ShaderNodeMix'); x.data_type='RGBA'; L(s2.outputs[0],x.inputs['Factor']); x.inputs['A'].default_value=(*(J.get('tintaBarba') if n=='barba' and 'tintaBarba' in J else J['tinta'])[:3],1); x.inputs['B'].default_value=(*(J.get('tintaBarba') if n=='barba' and 'tintaBarba' in J else J['tinta'])[3:],1); L(x.outputs['Result'],B.inputs['Base Color']); L(i.outputs[1],B.inputs['Alpha']); B.inputs['Roughness'].default_value=.38
     elif n=='ciglia': B.inputs['Base Color'].default_value=(.01,.007,.005,1)
     else: B.inputs['Base Color'].default_value=(.5,.3,.26,1)
     return m

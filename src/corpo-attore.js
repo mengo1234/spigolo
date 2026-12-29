@@ -29,7 +29,7 @@ function pelame(chi, forma, nuova) {
     const taglio = chioma === 'corti' && lana ? 'cortiCoperti' : chioma
     for (const n of [taglio, bordo]) capi.push({ n, posto: S.capelli, disegno: D.ciocche, testa, seme, lana: n === taglio ? lana : null, foggia })
   }
-  if (barba) capi.push({ n: barba, posto: S.barba, disegno: D.ciocche, testa, seme, foggia })
+  if (barba && !nuova) capi.push({ n: barba, posto: S.barba, disegno: D.ciocche, testa, seme, foggia })
   return capi
 }
 /** Che cosa indossa: chi.veste = { sopra, disegno, robusto, spalle, guanti } e i colori dell'abito. */
