@@ -34,9 +34,9 @@ export class Posa {
   /** Rotazione di un osso in gradi: piega (x, avanti +), giro (y), lato (z). Si somma a quella che c'è. */
   gira(osso, x, y = 0, z = 0) { const i = (typeof osso === 'number' ? osso : INDICE[osso]) * 4, k = Math.PI / 180; if (y) { qAsse(T, 0, 0, 1, 0, y * k); qPer(this.q, i, this.q, i, T, 0) } if (x) { qAsse(T, 0, 1, 0, 0, x * k); qPer(this.q, i, this.q, i, T, 0) } if (z) { qAsse(T, 0, 0, 0, 1, z * k); qPer(this.q, i, this.q, i, T, 0) } return this }
   /** Posizioni e rotazioni di tutte le ossa nello spazio della persona (origine fra i piedi, scala 1). */
-  avanti(da = 0) {
+  avanti(da = 0, ordine = ORDINE) {
     const { q, r, R, P } = this
-    for (let k = da; k < NOSSA; k++) { const i = ORDINE[k], p = PADRE[i], a = i * 3, b = i * 4
+    for (let k = da; k < ordine.length; k++) { const i = ordine[k], p = PADRE[i], a = i * 3, b = i * 4
       if (p < 0) { P[a] = r[a] + this.bx; P[a + 1] = r[a + 1] + this.by; P[a + 2] = r[a + 2] + this.bz; for (let c = 0; c < 4; c++) R[b + c] = q[b + c] } else { ruota(P, a, R, p * 4, r[a] - r[p * 3], r[a + 1] - r[p * 3 + 1], r[a + 2] - r[p * 3 + 2]); P[a] += P[p * 3]; P[a + 1] += P[p * 3 + 1]; P[a + 2] += P[p * 3 + 2]; qPer(R, b, R, p * 4, q, b) } }
     return this
   }
