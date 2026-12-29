@@ -6,6 +6,7 @@ import { frasiVicine, dialoghiVicini, scritte, FILE, SOLO_SCRITTE, ALTROVE } fro
 import { VOCI_PER, voceDi, comE } from '../src/voci-gente.js'
 import { VociIntorno, VOCI, apri } from '../src/voci-intorno.js'
 import { RISPOSTE, GESTI, PERCHE } from '../src/risposte-bomba.js'
+import { RISPOSTE as TRAMA } from '../src/bomba-risposte.js'
 import { labbra } from '../src/labbra-voce.js'
 import { parlata } from '../src/parlata.js'
 process.on('unhandledRejection', (e) => { if (!/BASE_URL/.test(e?.message)) throw e }) // i modelli 3D in Node non si caricano: qui non servono
@@ -15,7 +16,7 @@ const grezzo = leggi('src/voci-gente-indice.json', { testi: [], voci: {} }), I =
 // ───────── 1. Tutte le frasi
 const L = await frasiVicine(), D = await dialoghiVicini(), mute = new Map(), manca = (chi, t) => mute.set(chi, [...(mute.get(chi) ?? []), t]), visti = new Set(); let casi = 0
 for (const q of L) for (const v of VOCI_PER[q.chi]) { const k = v + '/' + q.testo; if (visti.has(k)) continue; visti.add(k); casi++; if (!I[v]?.has(q.testo)) manca(v, q.testo) }
-for (const T of Object.values(RISPOSTE)) for (const t of T) { casi++; if (!I.bomba?.has(t)) manca('bomba', t) }
+for (const t of [...Object.values(RISPOSTE).flat(), ...Object.values(TRAMA).flat().map((q) => q.testo)]) { casi++; if (!I.bomba?.has(t)) manca('bomba', t) }
 for (const q of D) { if (q.chi === 'bomba' && GESTI.has(q.testo)) continue; casi++; if (!F[q.chi + '/' + q.testo]) manca(q.chi, q.testo) }
 const totMute = [...mute.values()].reduce((s, l) => s + l.length, 0)
 console.log(`${new Set(L.map((q) => q.testo)).size} frasi della gente, ${D.length} battute di dialoghi, ${casi} casi frase per voce: ${casi - totMute} incisi, ${totMute} muti`)
@@ -59,7 +60,7 @@ const uomo = (x, i = 1, o = {}) => casa({ i, x, z: -2, stoffa: { donna: false },
   const V = nuovo(), n = uomo(3, 4), voce = voceDi(n), [testo] = [...I[voce]].find(([, t]) => t.length > 1), usate = []; for (let i = 0; i < 6; i++) usate.push(V.presa(voce, testo)); for (let i = 1; i < 6; i++) assert.notEqual(usate[i], usate[i - 1], 'mai la stessa lettura due volte di fila')
 }
 {
-  const V = nuovo(), n = uomo(3, 7); c.currentTime = 100; V.fumetto(n, 'Ehi, piano.', 'sfiorato'); V.passo(S, camera, .02); const sua = V.vive[0]; assert.ok(sua); assert.equal(V.risposta?.gruppo, 'scusa'); c.currentTime += .3; V.passo(S, camera, .02); assert.equal(V.vive.length, 1, 'Bomba aspetta che l’altro finisca')
+  const V = nuovo(), n = uomo(3, 7); c.currentTime = 100; V.fumetto(n, 'Ehi, piano.', 'sfiorato'); V.passo(S, camera, .02); const sua = V.vive[0]; assert.ok(sua); assert.ok(TRAMA.sfiorato.includes(V.risposta?.battuta)); c.currentTime += .3; V.passo(S, camera, .02); assert.equal(V.vive.length, 1, 'Bomba aspetta che l’altro finisca')
   c.currentTime = sua.fine; partite.at(-1).onended(); c.currentTime += .7; V.passo(S, camera, .02); assert.equal(V.vive[0]?.voce, 'bomba', 'e poi risponde'); V.passo(S, camera, .02, { scena: true }); assert.equal(V.vive.length, 0, 'in un dialogo attorno si tace')
   for (const k of Object.values(PERCHE)) assert.ok(RISPOSTE[k], k)
 }

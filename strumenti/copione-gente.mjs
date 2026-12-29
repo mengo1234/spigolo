@@ -5,6 +5,7 @@ import { frasiVicine, dialoghiVicini } from './frasi-vicine.mjs'
 import { VOCI_PER } from '../src/voci-gente.js'
 import { FRASI } from '../src/frasi.js'
 import { RISPOSTE, GESTI } from '../src/risposte-bomba.js'
+import { RISPOSTE as TRAMA } from '../src/bomba-risposte.js'
 process.on('unhandledRejection', (e) => { if (!/BASE_URL/.test(e?.message)) throw e })
 const I = JSON.parse(readFileSync('src/battute-incise.json', 'utf8')).frasi, tutte = process.argv.includes('--tutte')
 const TEDESCO = /[äöüßÄÖÜ]|\b(Ich|ich|ist|Ist|Mein|mein|Meine|Das|das|Die|die Piste|Schau|schau|Danke|Bitte|bitte|Halt|Hilfe|Achtung|Alles|Servus|Prost|Noch|noch|Griaß|Also|Hier|Hey|He|Kommt|Warte|Warten|Los|Jetzt|Endlich|Geschafft|Zwei|Zweimal|Kurze|Gehen|Herrlich|Pass|Gleich|Nicht|Es|Moment, bitte|Kaiserschmarrn|Vergiss|Schon|Schön|runter|Weiter|Wir|wir|Du|du|Kannst|Von|Oje|Tut|Links|Rechts|Ja|Nein|Alle|Vorsicht|Mach|Komm|Wo|Was|Der|Den|Sie|auf|und|Bleib|Nix|Zu|Pistenrettung|Geht|Lawine|Zehn|Erst)\b/
@@ -27,6 +28,7 @@ for (const q of await frasiVicine()) {
   for (const v of VOCI_PER[q.chi]) { const bimbo = v[0] === 'b' && v.length === 2; u(v, { testo: q.testo, lingua: de ? 'de' : 'it', umore: bimbo && umore !== 'preoccupato' ? 'felice' : umore, ...(RIDE.has(q.testo) ? { suono: 'laugh' } : suono && !de && !bimbo ? { suono } : {}), dove: q.motivo, ...(SPESSO.test(q.motivo) && q.testo.length < 20 ? { letture: 2 } : {}) }) }
 }
 for (const [m, T] of Object.entries(RISPOSTE)) for (const t of T) u('bomba', { testo: t, lingua: 'it', umore: BOMBA[m], ...(RIDE.has(t) ? { suono: 'laugh' } : {}), dove: 'bomba ' + m, ...(t.length < 14 ? { letture: 2 } : {}) })
+for (const T of Object.values(TRAMA)) for (const q of T) u('bomba', { testo: q.testo, lingua: 'it', umore: q.u, forza: q.f, dove: 'bomba risposte' })
 for (const q of await dialoghiVicini()) if (!(q.chi === 'bomba' && GESTI.has(q.testo))) u(q.chi, { testo: q.testo, lingua: /^(Ja, schön)/.test(q.testo) ? 'de' : 'it', umore: q.chi === 'fermo-pichler' ? 'serio' : q.chi === 'fermo-sanna' || q.chi === 'fermo-rinaldi' ? 'sornione' : null, ...(RIDE.has(q.testo) ? { suono: 'laugh' } : {}), dove: q.da }, true)
 const o = []; for (const { letture = 1, ...q } of L.values()) for (let k = 0; k < letture; k++) o.push(k ? { ...q, lettura: k } : q)
 writeFileSync('strumenti/battute-gente.json', '[\n' + o.map((q) => JSON.stringify(q)).join(',\n') + '\n]\n')

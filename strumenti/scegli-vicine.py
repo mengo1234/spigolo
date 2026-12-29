@@ -35,6 +35,13 @@ GENTE = {
     'mirte': ('F', 186, 1.0, 1.12, 'pulito', 'adulto', 'Offerta del minuto, e il minuto è già cominciato!'),
     'luis': ('M', 120, 1.13, 1.0, 'altoatesino', 'adulto', 'Fatto. Fra dieci minuti torno una persona. Greta è arrabbiata?'),
     'agnes': ('F', 172, .94, .86, 'trentino', 'anziano', 'Si dice «la sente». Sessant’anni, e ancora sbagli.'),
+    # i Krampus del villaggetto (krampus-giornata.js, CHI). Gli accenti restano puliti: persone sotto una maschera, mai macchiette
+    'murl': ('M', 84, 1.14, .86, 'pulito', 'adulto', 'Il fuoco fatto bene. E tutti a casa, la sera.'),
+    'vroni': ('F', 200, .98, 1.12, 'pulito', 'adulto', 'Il berretto lo rivuoi? Allora vieni a prenderlo.'),
+    'zottel': ('M', 102, 1.16, .92, 'pulito', 'adulto', 'Uno che guarda o ha da mangiare o vuole menarsi.'),
+    'zack': ('M', 138, 1.0, 1.14, 'pulito', 'giovane', 'Hai visto che salto? No? Allora lo rifaccio.'),
+    'perchta': ('F', 164, 1.08, .94, 'pulito', 'anziano', 'Copriti il collo. Non te lo dico due volte.'),
+    'lumpi': ('M', 156, .96, 1.05, 'pulito', 'giovane', 'Io sono il terrore dell’inverno! Aspetta, come faceva?'),
 }
 
 

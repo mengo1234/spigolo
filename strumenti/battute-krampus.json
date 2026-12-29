@@ -1,0 +1,3602 @@
+[
+{
+"chi": "murl",
+"chiave": "murl/Guardi me o guardi le corna?",
+"testo": "Guardi me o guardi le corna?",
+"lingua": "it",
+"umore": "serio",
+"forza": "normale",
+"dove": "krampus sfida di Murl"
+},
+{
+"chi": "bomba",
+"chiave": "bomba/Le corna. Tu ci sei attaccato dietro.",
+"testo": "Le corna. Tu ci sei attaccato dietro.",
+"lingua": "it",
+"umore": "sornione",
+"forza": "normale",
+"dove": "krampus sfida di Murl"
+},
+{
+"chi": "murl",
+"chiave": "murl/Risposta giusta. Però fissare un capo costa una spallata. Una sola. Se resti in piedi, ti saluto.",
+"testo": "Risposta giusta. Però fissare un capo costa una spallata. Una sola. Se resti in piedi, ti saluto.",
+"lingua": "it",
+"umore": "sornione",
+"forza": "normale",
+"dove": "krampus sfida di Murl"
+},
+{
+"chi": "murl",
+"chiave": "murl/Se caschi ti tiriamo su. Poi lo raccontiamo per un mese, ma ti tiriamo su.",
+"testo": "Se caschi ti tiriamo su. Poi lo raccontiamo per un mese, ma ti tiriamo su.",
+"lingua": "it",
+"umore": "felice",
+"forza": "normale",
+"dove": "krampus sfida di Murl"
+},
+{
+"chi": "murl",
+"chiave": "murl/Mi scusi. A me. Trent’anni che porto questa testa e nessuno mi aveva mai dato del lei.",
+"testo": "Mi scusi. A me. Trent’anni che porto questa testa e nessuno mi aveva mai dato del lei.",
+"lingua": "it",
+"umore": "stupito",
+"forza": "normale",
+"dove": "krampus sfida di Murl"
+},
+{
+"chi": "murl",
+"chiave": "murl/Vai, vai. Prima che mi commuovo e mi si scolla la barba.",
+"testo": "Vai, vai. Prima che mi commuovo e mi si scolla la barba.",
+"lingua": "it",
+"umore": "sornione",
+"forza": "normale",
+"dove": "krampus sfida di Murl"
+},
+{
+"chi": "vroni",
+"chiave": "vroni/Guardavi così bene che ho pensato: a questo gli occhi bastano, il berretto non gli serve.",
+"testo": "Guardavi così bene che ho pensato: a questo gli occhi bastano, il berretto non gli serve.",
+"lingua": "it",
+"umore": "sornione",
+"forza": "normale",
+"dove": "krampus sfida di Vroni"
+},
+{
+"chi": "bomba",
+"chiave": "bomba/Ridammelo, che me l’ha fatto mia zia.",
+"testo": "Ridammelo, che me l’ha fatto mia zia.",
+"lingua": "it",
+"umore": "seccato",
+"forza": "normale",
+"dove": "krampus sfida di Vroni"
+},
+{
+"chi": "vroni",
+"chiave": "vroni/Tua zia lavora a maglia bendata? No, dico, perché i buchi sono tre e tu di teste ne hai una.",
+"testo": "Tua zia lavora a maglia bendata? No, dico, perché i buchi sono tre e tu di teste ne hai una.",
+"lingua": "it",
+"umore": "felice",
+"forza": "normale",
+"dove": "krampus sfida di Vroni"
+},
+{
+"chi": "vroni",
+"chiave": "vroni/Ha detto per favore. Mi hai rovinato il divertimento.",
+"testo": "Ha detto per favore. Mi hai rovinato il divertimento.",
+"lingua": "it",
+"umore": "seccato",
+"forza": "normale",
+"dove": "krampus sfida di Vroni"
+},
+{
+"chi": "vroni",
+"chiave": "vroni/Su questa testa? Con le corna dove lo metto, a bandiera?",
+"testo": "Su questa testa? Con le corna dove lo metto, a bandiera?",
+"lingua": "it",
+"umore": "stupito",
+"forza": "normale",
+"dove": "krampus sfida di Vroni"
+},
+{
+"chi": "vroni",
+"chiave": "vroni/Tieni. Mi hai fatto ridere, e non succedeva da martedì.",
+"testo": "Tieni. Mi hai fatto ridere, e non succedeva da martedì.",
+"lingua": "it",
+"umore": "felice",
+"forza": "normale",
+"dove": "krampus sfida di Vroni"
+},
+{
+"chi": "vroni",
+"chiave": "vroni/Oh, finalmente uno che si muove! Prendimi, allora.",
+"testo": "Oh, finalmente uno che si muove! Prendimi, allora.",
+"lingua": "it",
+"umore": "felice",
+"forza": "normale",
+"dove": "krampus sfida di Vroni"
+},
+{
+"chi": "zottel",
+"chiave": "zottel/Hai da mangiare?",
+"testo": "Hai da mangiare?",
+"lingua": "it",
+"umore": "serio",
+"forza": "normale",
+"dove": "krampus sfida di Zottel"
+},
+{
+"chi": "bomba",
+"chiave": "bomba/No.",
+"testo": "No.",
+"lingua": "it",
+"umore": "serio",
+"forza": "normale",
+"dove": "krampus sfida di Zottel"
+},
+{
+"chi": "zottel",
+"chiave": "zottel/Allora perché mi guardi? Uno che guarda o ha da mangiare o vuole menarsi. Le regole sono due, me le sono fatte corte apposta.",
+"testo": "Allora perché mi guardi? Uno che guarda o ha da mangiare o vuole menarsi. Le regole sono due, me le sono fatte corte apposta.",
+"lingua": "it",
+"umore": "seccato",
+"forza": "normale",
+"dove": "krampus sfida di Zottel"
+},
+{
+"chi": "zottel",
+"chiave": "zottel/È capra. L’ho lavata.",
+"testo": "È capra. L’ho lavata.",
+"lingua": "it",
+"umore": "felice",
+"forza": "normale",
+"dove": "krampus sfida di Zottel"
+},
+{
+"chi": "bomba",
+"chiave": "bomba/Quando?",
+"testo": "Quando?",
+"lingua": "it",
+"umore": "preoccupato",
+"forza": "normale",
+"dove": "krampus sfida di Zottel"
+},
+{
+"chi": "zottel",
+"chiave": "zottel/Non mi piacciono le domande con la data. Va bene, vai.",
+"testo": "Non mi piacciono le domande con la data. Va bene, vai.",
+"lingua": "it",
+"umore": "seccato",
+"forza": "normale",
+"dove": "krampus sfida di Zottel"
+},
+{
+"chi": "zottel",
+"chiave": "zottel/Un panino. A me. Col formaggio o senza? No, non dirlo. Mi basta sapere che esiste.",
+"testo": "Un panino. A me. Col formaggio o senza? No, non dirlo. Mi basta sapere che esiste.",
+"lingua": "it",
+"umore": "felice",
+"forza": "normale",
+"dove": "krampus sfida di Zottel"
+},
+{
+"chi": "zottel",
+"chiave": "zottel/Bravo. Poche parole. Dopo però si mangia, che a me la rissa mette fame.",
+"testo": "Bravo. Poche parole. Dopo però si mangia, che a me la rissa mette fame.",
+"lingua": "it",
+"umore": "felice",
+"forza": "normale",
+"dove": "krampus sfida di Zottel"
+},
+{
+"chi": "zack",
+"chiave": "zack/Mi hai riconosciuto, eh? Dillo. Il salto della balla di paglia. Quello con l’applauso.",
+"testo": "Mi hai riconosciuto, eh? Dillo. Il salto della balla di paglia. Quello con l’applauso.",
+"lingua": "it",
+"umore": "felice",
+"forza": "normale",
+"dove": "krampus sfida di Zack"
+},
+{
+"chi": "bomba",
+"chiave": "bomba/Quale applauso?",
+"testo": "Quale applauso?",
+"lingua": "it",
+"umore": "serio",
+"forza": "normale",
+"dove": "krampus sfida di Zack"
+},
+{
+"chi": "zack",
+"chiave": "zack/Quello di Ploff. Ha i guanti di pelo, non si sente, ma c’è stato.",
+"testo": "Quello di Ploff. Ha i guanti di pelo, non si sente, ma c’è stato.",
+"lingua": "it",
+"umore": "sornione",
+"forza": "normale",
+"dove": "krampus sfida di Zack"
+},
+{
+"chi": "zack",
+"chiave": "zack/Tu invece salti o fissi e basta?",
+"testo": "Tu invece salti o fissi e basta?",
+"lingua": "it",
+"umore": "sornione",
+"forza": "normale",
+"dove": "krampus sfida di Zack"
+},
+{
+"chi": "zack",
+"chiave": "zack/Un salto a testa. Chi cade paga la zuppa. Chi cade bene la paga lo stesso, ma con rispetto.",
+"testo": "Un salto a testa. Chi cade paga la zuppa. Chi cade bene la paga lo stesso, ma con rispetto.",
+"lingua": "it",
+"umore": "felice",
+"forza": "normale",
+"dove": "krampus sfida di Zack"
+},
+{
+"chi": "zack",
+"chiave": "zack/Un pubblico. Va bene. Anche il pubblico serve. Dove vai, non hai applaudito!",
+"testo": "Un pubblico. Va bene. Anche il pubblico serve. Dove vai, non hai applaudito!",
+"lingua": "it",
+"umore": "seccato",
+"forza": "normale",
+"dove": "krampus sfida di Zack"
+},
+{
+"chi": "zack",
+"chiave": "zack/Oh! Aggressivo. Mi piace. Aspetta che mi tolgo la catena, che poi si impiglia e facciamo la figura dei fessi in due.",
+"testo": "Oh! Aggressivo. Mi piace. Aspetta che mi tolgo la catena, che poi si impiglia e facciamo la figura dei fessi in due.",
+"lingua": "it",
+"umore": "sornione",
+"forza": "normale",
+"dove": "krampus sfida di Zack"
+},
+{
+"chi": "perchta",
+"chiave": "perchta/Che c’è da guardare? Non hai mai visto una signora?",
+"testo": "Che c’è da guardare? Non hai mai visto una signora?",
+"lingua": "it",
+"umore": "seccato",
+"forza": "normale",
+"dove": "krampus sfida di Perchta"
+},
+{
+"chi": "bomba",
+"chiave": "bomba/Con le corna, no.",
+"testo": "Con le corna, no.",
+"lingua": "it",
+"umore": "sornione",
+"forza": "normale",
+"dove": "krampus sfida di Perchta"
+},
+{
+"chi": "perchta",
+"chiave": "perchta/Queste sono della festa, quelle di tutti i giorni sono più comode. E tirati su quella cerniera, che poi ti ammali e tossisci nella mia zuppa.",
+"testo": "Queste sono della festa, quelle di tutti i giorni sono più comode. E tirati su quella cerniera, che poi ti ammali e tossisci nella mia zuppa.",
+"lingua": "it",
+"umore": "seccato",
+"forza": "normale",
+"dove": "krampus sfida di Perchta"
+},
+{
+"chi": "perchta",
+"chiave": "perchta/Oh. Uno educato. Fatelo vedere agli altri, che prendano appunti.",
+"testo": "Oh. Uno educato. Fatelo vedere agli altri, che prendano appunti.",
+"lingua": "it",
+"umore": "felice",
+"forza": "normale",
+"dove": "krampus sfida di Perchta"
+},
+{
+"chi": "perchta",
+"chiave": "perchta/Quella di ieri, con dentro quella dell’altro ieri. Il segreto è non chiedere fino a quando.",
+"testo": "Quella di ieri, con dentro quella dell’altro ieri. Il segreto è non chiedere fino a quando.",
+"lingua": "it",
+"umore": "sornione",
+"forza": "normale",
+"dove": "krampus sfida di Perchta"
+},
+{
+"chi": "bomba",
+"chiave": "bomba/E la gente la mangia?",
+"testo": "E la gente la mangia?",
+"lingua": "it",
+"umore": "preoccupato",
+"forza": "normale",
+"dove": "krampus sfida di Perchta"
+},
+{
+"chi": "perchta",
+"chiave": "perchta/La gente no. Loro sì. Passa quando c’è il fumo, che un piatto ci scappa.",
+"testo": "La gente no. Loro sì. Passa quando c’è il fumo, che un piatto ci scappa.",
+"lingua": "it",
+"umore": "felice",
+"forza": "normale",
+"dove": "krampus sfida di Perchta"
+},
+{
+"chi": "perchta",
+"chiave": "perchta/Per fortuna di tutte e due, tua madre e me. Vieni qui, che ti faccio assaggiare il mestolo.",
+"testo": "Per fortuna di tutte e due, tua madre e me. Vieni qui, che ti faccio assaggiare il mestolo.",
+"lingua": "it",
+"umore": "arrabbiato",
+"forza": "normale",
+"dove": "krampus sfida di Perchta"
+},
+{
+"chi": "bomba",
+"chiave": "bomba/Prego?",
+"testo": "Prego?",
+"lingua": "it",
+"umore": "stupito",
+"forza": "normale",
+"dove": "krampus sfida di Ploff"
+},
+{
+"chi": "murl",
+"chiave": "murl/Ha detto che lo fissi da un pezzo e che vuole sapere se gli devi dei soldi.",
+"testo": "Ha detto che lo fissi da un pezzo e che vuole sapere se gli devi dei soldi.",
+"lingua": "it",
+"umore": "serio",
+"forza": "normale",
+"dove": "krampus sfida di Ploff"
+},
+{
+"chi": "vroni",
+"chiave": "vroni/Ha detto che lo fissi da un pezzo e che vuole sapere se gli devi dei soldi.",
+"testo": "Ha detto che lo fissi da un pezzo e che vuole sapere se gli devi dei soldi.",
+"lingua": "it",
+"umore": "serio",
+"forza": "normale",
+"dove": "krampus sfida di Ploff"
+},
+{
+"chi": "zottel",
+"chiave": "zottel/Ha detto che lo fissi da un pezzo e che vuole sapere se gli devi dei soldi.",
+"testo": "Ha detto che lo fissi da un pezzo e che vuole sapere se gli devi dei soldi.",
+"lingua": "it",
+"umore": "serio",
+"forza": "normale",
+"dove": "krampus sfida di Ploff"
+},
+{
+"chi": "zack",
+"chiave": "zack/Ha detto che lo fissi da un pezzo e che vuole sapere se gli devi dei soldi.",
+"testo": "Ha detto che lo fissi da un pezzo e che vuole sapere se gli devi dei soldi.",
+"lingua": "it",
+"umore": "serio",
+"forza": "normale",
+"dove": "krampus sfida di Ploff"
+},
+{
+"chi": "perchta",
+"chiave": "perchta/Ha detto che lo fissi da un pezzo e che vuole sapere se gli devi dei soldi.",
+"testo": "Ha detto che lo fissi da un pezzo e che vuole sapere se gli devi dei soldi.",
+"lingua": "it",
+"umore": "serio",
+"forza": "normale",
+"dove": "krampus sfida di Ploff"
+},
+{
+"chi": "lumpi",
+"chiave": "lumpi/Ha detto che lo fissi da un pezzo e che vuole sapere se gli devi dei soldi.",
+"testo": "Ha detto che lo fissi da un pezzo e che vuole sapere se gli devi dei soldi.",
+"lingua": "it",
+"umore": "serio",
+"forza": "normale",
+"dove": "krampus sfida di Ploff"
+},
+{
+"chi": "bomba",
+"chiave": "bomba/Tutto questo con tre colpi?",
+"testo": "Tutto questo con tre colpi?",
+"lingua": "it",
+"umore": "stupito",
+"forza": "normale",
+"dove": "krampus sfida di Ploff"
+},
+{
+"chi": "murl",
+"chiave": "murl/Il terzo era lungo.",
+"testo": "Il terzo era lungo.",
+"lingua": "it",
+"umore": "serio",
+"forza": "normale",
+"dove": "krampus sfida di Ploff"
+},
+{
+"chi": "vroni",
+"chiave": "vroni/Il terzo era lungo.",
+"testo": "Il terzo era lungo.",
+"lingua": "it",
+"umore": "serio",
+"forza": "normale",
+"dove": "krampus sfida di Ploff"
+},
+{
+"chi": "zottel",
+"chiave": "zottel/Il terzo era lungo.",
+"testo": "Il terzo era lungo.",
+"lingua": "it",
+"umore": "serio",
+"forza": "normale",
+"dove": "krampus sfida di Ploff"
+},
+{
+"chi": "zack",
+"chiave": "zack/Il terzo era lungo.",
+"testo": "Il terzo era lungo.",
+"lingua": "it",
+"umore": "serio",
+"forza": "normale",
+"dove": "krampus sfida di Ploff"
+},
+{
+"chi": "perchta",
+"chiave": "perchta/Il terzo era lungo.",
+"testo": "Il terzo era lungo.",
+"lingua": "it",
+"umore": "serio",
+"forza": "normale",
+"dove": "krampus sfida di Ploff"
+},
+{
+"chi": "lumpi",
+"chiave": "lumpi/Il terzo era lungo.",
+"testo": "Il terzo era lungo.",
+"lingua": "it",
+"umore": "serio",
+"forza": "normale",
+"dove": "krampus sfida di Ploff"
+},
+{
+"chi": "murl",
+"chiave": "murl/Ma che gli hai detto? Non l’ho mai visto così felice.",
+"testo": "Ma che gli hai detto? Non l’ho mai visto così felice.",
+"lingua": "it",
+"umore": "stupito",
+"forza": "normale",
+"dove": "krampus sfida di Ploff"
+},
+{
+"chi": "vroni",
+"chiave": "vroni/Ma che gli hai detto? Non l’ho mai visto così felice.",
+"testo": "Ma che gli hai detto? Non l’ho mai visto così felice.",
+"lingua": "it",
+"umore": "stupito",
+"forza": "normale",
+"dove": "krampus sfida di Ploff"
+},
+{
+"chi": "zottel",
+"chiave": "zottel/Ma che gli hai detto? Non l’ho mai visto così felice.",
+"testo": "Ma che gli hai detto? Non l’ho mai visto così felice.",
+"lingua": "it",
+"umore": "stupito",
+"forza": "normale",
+"dove": "krampus sfida di Ploff"
+},
+{
+"chi": "zack",
+"chiave": "zack/Ma che gli hai detto? Non l’ho mai visto così felice.",
+"testo": "Ma che gli hai detto? Non l’ho mai visto così felice.",
+"lingua": "it",
+"umore": "stupito",
+"forza": "normale",
+"dove": "krampus sfida di Ploff"
+},
+{
+"chi": "perchta",
+"chiave": "perchta/Ma che gli hai detto? Non l’ho mai visto così felice.",
+"testo": "Ma che gli hai detto? Non l’ho mai visto così felice.",
+"lingua": "it",
+"umore": "stupito",
+"forza": "normale",
+"dove": "krampus sfida di Ploff"
+},
+{
+"chi": "lumpi",
+"chiave": "lumpi/Ma che gli hai detto? Non l’ho mai visto così felice.",
+"testo": "Ma che gli hai detto? Non l’ho mai visto così felice.",
+"lingua": "it",
+"umore": "stupito",
+"forza": "normale",
+"dove": "krampus sfida di Ploff"
+},
+{
+"chi": "murl",
+"chiave": "murl/Dice va bene. Oppure che ore sono. Con lui è la stessa nota.",
+"testo": "Dice va bene. Oppure che ore sono. Con lui è la stessa nota.",
+"lingua": "it",
+"umore": "sornione",
+"forza": "normale",
+"dove": "krampus sfida di Ploff"
+},
+{
+"chi": "vroni",
+"chiave": "vroni/Dice va bene. Oppure che ore sono. Con lui è la stessa nota.",
+"testo": "Dice va bene. Oppure che ore sono. Con lui è la stessa nota.",
+"lingua": "it",
+"umore": "sornione",
+"forza": "normale",
+"dove": "krampus sfida di Ploff"
+},
+{
+"chi": "zottel",
+"chiave": "zottel/Dice va bene. Oppure che ore sono. Con lui è la stessa nota.",
+"testo": "Dice va bene. Oppure che ore sono. Con lui è la stessa nota.",
+"lingua": "it",
+"umore": "sornione",
+"forza": "normale",
+"dove": "krampus sfida di Ploff"
+},
+{
+"chi": "zack",
+"chiave": "zack/Dice va bene. Oppure che ore sono. Con lui è la stessa nota.",
+"testo": "Dice va bene. Oppure che ore sono. Con lui è la stessa nota.",
+"lingua": "it",
+"umore": "sornione",
+"forza": "normale",
+"dove": "krampus sfida di Ploff"
+},
+{
+"chi": "perchta",
+"chiave": "perchta/Dice va bene. Oppure che ore sono. Con lui è la stessa nota.",
+"testo": "Dice va bene. Oppure che ore sono. Con lui è la stessa nota.",
+"lingua": "it",
+"umore": "sornione",
+"forza": "normale",
+"dove": "krampus sfida di Ploff"
+},
+{
+"chi": "lumpi",
+"chiave": "lumpi/Dice va bene. Oppure che ore sono. Con lui è la stessa nota.",
+"testo": "Dice va bene. Oppure che ore sono. Con lui è la stessa nota.",
+"lingua": "it",
+"umore": "sornione",
+"forza": "normale",
+"dove": "krampus sfida di Ploff"
+},
+{
+"chi": "murl",
+"chiave": "murl/Questa la capisco anch’io. Fossi in te mi leverei lo zaino.",
+"testo": "Questa la capisco anch’io. Fossi in te mi leverei lo zaino.",
+"lingua": "it",
+"umore": "preoccupato",
+"forza": "normale",
+"dove": "krampus sfida di Ploff"
+},
+{
+"chi": "vroni",
+"chiave": "vroni/Questa la capisco anch’io. Fossi in te mi leverei lo zaino.",
+"testo": "Questa la capisco anch’io. Fossi in te mi leverei lo zaino.",
+"lingua": "it",
+"umore": "preoccupato",
+"forza": "normale",
+"dove": "krampus sfida di Ploff"
+},
+{
+"chi": "zottel",
+"chiave": "zottel/Questa la capisco anch’io. Fossi in te mi leverei lo zaino.",
+"testo": "Questa la capisco anch’io. Fossi in te mi leverei lo zaino.",
+"lingua": "it",
+"umore": "preoccupato",
+"forza": "normale",
+"dove": "krampus sfida di Ploff"
+},
+{
+"chi": "zack",
+"chiave": "zack/Questa la capisco anch’io. Fossi in te mi leverei lo zaino.",
+"testo": "Questa la capisco anch’io. Fossi in te mi leverei lo zaino.",
+"lingua": "it",
+"umore": "preoccupato",
+"forza": "normale",
+"dove": "krampus sfida di Ploff"
+},
+{
+"chi": "perchta",
+"chiave": "perchta/Questa la capisco anch’io. Fossi in te mi leverei lo zaino.",
+"testo": "Questa la capisco anch’io. Fossi in te mi leverei lo zaino.",
+"lingua": "it",
+"umore": "preoccupato",
+"forza": "normale",
+"dove": "krampus sfida di Ploff"
+},
+{
+"chi": "lumpi",
+"chiave": "lumpi/Questa la capisco anch’io. Fossi in te mi leverei lo zaino.",
+"testo": "Questa la capisco anch’io. Fossi in te mi leverei lo zaino.",
+"lingua": "it",
+"umore": "preoccupato",
+"forza": "normale",
+"dove": "krampus sfida di Ploff"
+},
+{
+"chi": "bomba",
+"chiave": "bomba/Non ho capito niente. Però hai una bella voce.",
+"testo": "Non ho capito niente. Però hai una bella voce.",
+"lingua": "it",
+"umore": "sornione",
+"forza": "normale",
+"dove": "krampus sfida, da soli di Ploff"
+},
+{
+"chi": "lumpi",
+"chiave": "lumpi/Trema, mortale! Io sono il terrore dell’inverno, la notte che cammina, il… com’era.",
+"testo": "Trema, mortale! Io sono il terrore dell’inverno, la notte che cammina, il… com’era.",
+"lingua": "it",
+"umore": "arrabbiato",
+"forza": "normale",
+"dove": "krampus sfida di Lumpi"
+},
+{
+"chi": "bomba",
+"chiave": "bomba/Il flagello?",
+"testo": "Il flagello?",
+"lingua": "it",
+"umore": "sornione",
+"forza": "normale",
+"dove": "krampus sfida di Lumpi"
+},
+{
+"chi": "lumpi",
+"chiave": "lumpi/Il flagello, grazie. Il flagello delle valli. Aspetta, ricomincio dal cancello?",
+"testo": "Il flagello, grazie. Il flagello delle valli. Aspetta, ricomincio dal cancello?",
+"lingua": "it",
+"umore": "stupito",
+"forza": "normale",
+"dove": "krampus sfida di Lumpi"
+},
+{
+"chi": "lumpi",
+"chiave": "lumpi/Davvero? No, davvero? Dillo agli altri quando passi. Chiedi di Lumpi, con la elle.",
+"testo": "Davvero? No, davvero? Dillo agli altri quando passi. Chiedi di Lumpi, con la elle.",
+"lingua": "it",
+"umore": "felice",
+"forza": "normale",
+"dove": "krampus sfida di Lumpi"
+},
+{
+"chi": "lumpi",
+"chiave": "lumpi/No, adesso mi vergogno. Fai finta che scappi? Due metri. Uno.",
+"testo": "No, adesso mi vergogno. Fai finta che scappi? Due metri. Uno.",
+"lingua": "it",
+"umore": "triste",
+"forza": "normale",
+"dove": "krampus sfida di Lumpi"
+},
+{
+"chi": "bomba",
+"chiave": "bomba/Aiuto. Scappo.",
+"testo": "Aiuto. Scappo.",
+"lingua": "it",
+"umore": "serio",
+"forza": "normale",
+"dove": "krampus sfida di Lumpi"
+},
+{
+"chi": "lumpi",
+"chiave": "lumpi/Sei una persona buona.",
+"testo": "Sei una persona buona.",
+"lingua": "it",
+"umore": "felice",
+"forza": "normale",
+"dove": "krampus sfida di Lumpi"
+},
+{
+"chi": "lumpi",
+"chiave": "lumpi/Ah. Di solito a questo punto se ne vanno.",
+"testo": "Ah. Di solito a questo punto se ne vanno.",
+"lingua": "it",
+"umore": "preoccupato",
+"forza": "normale",
+"dove": "krampus sfida di Lumpi"
+},
+{
+"chi": "lumpi",
+"chiave": "lumpi/Va bene, piano però, che la maschera è in prestito.",
+"testo": "Va bene, piano però, che la maschera è in prestito.",
+"lingua": "it",
+"umore": "preoccupato",
+"forza": "normale",
+"dove": "krampus sfida di Lumpi"
+},
+{
+"chi": "murl",
+"chiave": "murl/Ecco. Guarda la neve, che è gratis.",
+"testo": "Ecco. Guarda la neve, che è gratis.",
+"lingua": "it",
+"umore": "sornione",
+"forza": "piano",
+"dove": "krampus smette"
+},
+{
+"chi": "murl",
+"chiave": "murl/Bravo. Gli occhi al loro posto.",
+"testo": "Bravo. Gli occhi al loro posto.",
+"lingua": "it",
+"umore": "sornione",
+"forza": "piano",
+"dove": "krampus smette"
+},
+{
+"chi": "murl",
+"chiave": "murl/Corri, corri. La spallata non scade.",
+"testo": "Corri, corri. La spallata non scade.",
+"lingua": "it",
+"umore": "sornione",
+"forza": "grido",
+"dove": "krampus scappa"
+},
+{
+"chi": "murl",
+"chiave": "murl/In piedi. Per terra ci stanno già i cani.",
+"testo": "In piedi. Per terra ci stanno già i cani.",
+"lingua": "it",
+"umore": "felice",
+"forza": "normale",
+"dove": "krampus vince"
+},
+{
+"chi": "murl",
+"chiave": "murl/Bella botta. Domani la voglio insegnare agli altri.",
+"testo": "Bella botta. Domani la voglio insegnare agli altri.",
+"lingua": "it",
+"umore": "stupito",
+"forza": "normale",
+"dove": "krampus perde"
+},
+{
+"chi": "murl",
+"chiave": "murl/Oh. Quello duro. C’è posto al fuoco.",
+"testo": "Oh. Quello duro. C’è posto al fuoco.",
+"lingua": "it",
+"umore": "felice",
+"forza": "alta",
+"dove": "krampus rispetto"
+},
+{
+"chi": "murl",
+"chiave": "murl/Uno alla volta. E niente corna, che costano.",
+"testo": "Uno alla volta. E niente corna, che costano.",
+"lingua": "it",
+"umore": "felice",
+"forza": "grido",
+"dove": "krampus tifo"
+},
+{
+"chi": "vroni",
+"chiave": "vroni/Peccato. Avevi un bel berretto.",
+"testo": "Peccato. Avevi un bel berretto.",
+"lingua": "it",
+"umore": "sornione",
+"forza": "piano",
+"dove": "krampus smette"
+},
+{
+"chi": "vroni",
+"chiave": "vroni/Ha guardato via. Che noia.",
+"testo": "Ha guardato via. Che noia.",
+"lingua": "it",
+"umore": "sornione",
+"forza": "piano",
+"dove": "krampus smette"
+},
+{
+"chi": "vroni",
+"chiave": "vroni/Ti cade qualcosa! Ah no, è la dignità.",
+"testo": "Ti cade qualcosa! Ah no, è la dignità.",
+"lingua": "it",
+"umore": "sornione",
+"forza": "grido",
+"dove": "krampus scappa"
+},
+{
+"chi": "vroni",
+"chiave": "vroni/Dai la mano, su. L’altra, che questa mi serve.",
+"testo": "Dai la mano, su. L’altra, che questa mi serve.",
+"lingua": "it",
+"umore": "felice",
+"forza": "normale",
+"dove": "krampus vince"
+},
+{
+"chi": "vroni",
+"chiave": "vroni/Va bene, uno a zero. Il berretto però lo controllo io.",
+"testo": "Va bene, uno a zero. Il berretto però lo controllo io.",
+"lingua": "it",
+"umore": "stupito",
+"forza": "normale",
+"dove": "krampus perde"
+},
+{
+"chi": "vroni",
+"chiave": "vroni/Il berretto te lo lascio. Per oggi.",
+"testo": "Il berretto te lo lascio. Per oggi.",
+"lingua": "it",
+"umore": "felice",
+"forza": "alta",
+"dove": "krampus rispetto"
+},
+{
+"chi": "vroni",
+"chiave": "vroni/Alle gambe! No, non le mie!",
+"testo": "Alle gambe! No, non le mie!",
+"lingua": "it",
+"umore": "felice",
+"forza": "grido",
+"dove": "krampus tifo"
+},
+{
+"chi": "zottel",
+"chiave": "zottel/Meglio. Stavo per alzarmi, e non mi andava.",
+"testo": "Meglio. Stavo per alzarmi, e non mi andava.",
+"lingua": "it",
+"umore": "sornione",
+"forza": "piano",
+"dove": "krampus smette"
+},
+{
+"chi": "zottel",
+"chiave": "zottel/Se trovi un panino, torna.",
+"testo": "Se trovi un panino, torna.",
+"lingua": "it",
+"umore": "sornione",
+"forza": "piano",
+"dove": "krampus smette"
+},
+{
+"chi": "zottel",
+"chiave": "zottel/Non ti inseguo. Ho mangiato da poco. O devo mangiare fra poco.",
+"testo": "Non ti inseguo. Ho mangiato da poco. O devo mangiare fra poco.",
+"lingua": "it",
+"umore": "sornione",
+"forza": "grido",
+"dove": "krampus scappa"
+},
+{
+"chi": "zottel",
+"chiave": "zottel/Tutto intero? Bene. Hai fame?",
+"testo": "Tutto intero? Bene. Hai fame?",
+"lingua": "it",
+"umore": "felice",
+"forza": "normale",
+"dove": "krampus vince"
+},
+{
+"chi": "zottel",
+"chiave": "zottel/Mi hai fatto cadere. Non succedeva dalla polenta.",
+"testo": "Mi hai fatto cadere. Non succedeva dalla polenta.",
+"lingua": "it",
+"umore": "stupito",
+"forza": "normale",
+"dove": "krampus perde"
+},
+{
+"chi": "zottel",
+"chiave": "zottel/Amico. Hai da mangiare?",
+"testo": "Amico. Hai da mangiare?",
+"lingua": "it",
+"umore": "felice",
+"forza": "alta",
+"dove": "krampus rispetto"
+},
+{
+"chi": "zottel",
+"chiave": "zottel/Chi perde mi dà il suo piatto!",
+"testo": "Chi perde mi dà il suo piatto!",
+"lingua": "it",
+"umore": "felice",
+"forza": "grido",
+"dove": "krampus tifo"
+},
+{
+"chi": "zack",
+"chiave": "zack/Eh no, guarda! Adesso veniva il bello!",
+"testo": "Eh no, guarda! Adesso veniva il bello!",
+"lingua": "it",
+"umore": "sornione",
+"forza": "piano",
+"dove": "krampus smette"
+},
+{
+"chi": "zack",
+"chiave": "zack/Timido. Succede, con i famosi.",
+"testo": "Timido. Succede, con i famosi.",
+"lingua": "it",
+"umore": "sornione",
+"forza": "piano",
+"dove": "krampus smette"
+},
+{
+"chi": "zack",
+"chiave": "zack/Scappa con stile, almeno! Una giravolta!",
+"testo": "Scappa con stile, almeno! Una giravolta!",
+"lingua": "it",
+"umore": "sornione",
+"forza": "grido",
+"dove": "krampus scappa"
+},
+{
+"chi": "zack",
+"chiave": "zack/Avete visto? Avete visto tutti? Ploff, tu hai visto?",
+"testo": "Avete visto? Avete visto tutti? Ploff, tu hai visto?",
+"lingua": "it",
+"umore": "felice",
+"forza": "normale",
+"dove": "krampus vince"
+},
+{
+"chi": "zack",
+"chiave": "zack/L’ho fatto apposta. Era un’uscita di scena.",
+"testo": "L’ho fatto apposta. Era un’uscita di scena.",
+"lingua": "it",
+"umore": "stupito",
+"forza": "normale",
+"dove": "krampus perde"
+},
+{
+"chi": "zack",
+"chiave": "zack/Ecco il mio secondo salto preferito.",
+"testo": "Ecco il mio secondo salto preferito.",
+"lingua": "it",
+"umore": "felice",
+"forza": "alta",
+"dove": "krampus rispetto"
+},
+{
+"chi": "zack",
+"chiave": "zack/Sei e mezzo! L’atterraggio era brutto!",
+"testo": "Sei e mezzo! L’atterraggio era brutto!",
+"lingua": "it",
+"umore": "felice",
+"forza": "grido",
+"dove": "krampus tifo"
+},
+{
+"chi": "perchta",
+"chiave": "perchta/Così. E dritto con quella schiena.",
+"testo": "Così. E dritto con quella schiena.",
+"lingua": "it",
+"umore": "sornione",
+"forza": "piano",
+"dove": "krampus smette"
+},
+{
+"chi": "perchta",
+"chiave": "perchta/Fila. E copriti il collo.",
+"testo": "Fila. E copriti il collo.",
+"lingua": "it",
+"umore": "sornione",
+"forza": "piano",
+"dove": "krampus smette"
+},
+{
+"chi": "perchta",
+"chiave": "perchta/Non correre, che sudi e poi prendi freddo!",
+"testo": "Non correre, che sudi e poi prendi freddo!",
+"lingua": "it",
+"umore": "sornione",
+"forza": "grido",
+"dove": "krampus scappa"
+},
+{
+"chi": "perchta",
+"chiave": "perchta/Così impari. Vieni che ti do un po’ di zuppa.",
+"testo": "Così impari. Vieni che ti do un po’ di zuppa.",
+"lingua": "it",
+"umore": "felice",
+"forza": "normale",
+"dove": "krampus vince"
+},
+{
+"chi": "perchta",
+"chiave": "perchta/Guarda che forza. Si vede che a casa mangi.",
+"testo": "Guarda che forza. Si vede che a casa mangi.",
+"lingua": "it",
+"umore": "stupito",
+"forza": "normale",
+"dove": "krampus perde"
+},
+{
+"chi": "perchta",
+"chiave": "perchta/Sei sciupato. Hai mangiato?",
+"testo": "Sei sciupato. Hai mangiato?",
+"lingua": "it",
+"umore": "felice",
+"forza": "alta",
+"dove": "krampus rispetto"
+},
+{
+"chi": "perchta",
+"chiave": "perchta/Fuori dal cerchio della zuppa! Menatevi più in là!",
+"testo": "Fuori dal cerchio della zuppa! Menatevi più in là!",
+"lingua": "it",
+"umore": "felice",
+"forza": "grido",
+"dove": "krampus tifo"
+},
+{
+"chi": "lumpi",
+"chiave": "lumpi/Ha funzionato! L’ho spaventato con lo sguardo!",
+"testo": "Ha funzionato! L’ho spaventato con lo sguardo!",
+"lingua": "it",
+"umore": "sornione",
+"forza": "piano",
+"dove": "krampus smette"
+},
+{
+"chi": "lumpi",
+"chiave": "lumpi/Mi ha guardato e non è scappato. Contiamolo lo stesso.",
+"testo": "Mi ha guardato e non è scappato. Contiamolo lo stesso.",
+"lingua": "it",
+"umore": "sornione",
+"forza": "piano",
+"dove": "krampus smette"
+},
+{
+"chi": "lumpi",
+"chiave": "lumpi/È scappato! Murl, è scappato davvero!",
+"testo": "È scappato! Murl, è scappato davvero!",
+"lingua": "it",
+"umore": "sornione",
+"forza": "grido",
+"dove": "krampus scappa"
+},
+{
+"chi": "lumpi",
+"chiave": "lumpi/Oddio, ho vinto. Ti sei fatto male? Scusa.",
+"testo": "Oddio, ho vinto. Ti sei fatto male? Scusa.",
+"lingua": "it",
+"umore": "felice",
+"forza": "normale",
+"dove": "krampus vince"
+},
+{
+"chi": "lumpi",
+"chiave": "lumpi/Non dirlo agli altri. Sono tutti qui? Ecco.",
+"testo": "Non dirlo agli altri. Sono tutti qui? Ecco.",
+"lingua": "it",
+"umore": "stupito",
+"forza": "normale",
+"dove": "krampus perde"
+},
+{
+"chi": "lumpi",
+"chiave": "lumpi/Ciao! Cioè: trema. Ciao.",
+"testo": "Ciao! Cioè: trema. Ciao.",
+"lingua": "it",
+"umore": "felice",
+"forza": "alta",
+"dove": "krampus rispetto"
+},
+{
+"chi": "lumpi",
+"chiave": "lumpi/Forza! Non so per chi, ma forza!",
+"testo": "Forza! Non so per chi, ma forza!",
+"lingua": "it",
+"umore": "felice",
+"forza": "grido",
+"dove": "krampus tifo"
+},
+{
+"chi": "murl",
+"chiave": "murl/Io vado a sciare. Chi viene?",
+"testo": "Io vado a sciare. Chi viene?",
+"lingua": "it",
+"umore": "felice",
+"forza": "normale",
+"dove": "krampus fra loro: andiamo"
+},
+{
+"chi": "vroni",
+"chiave": "vroni/Io vado a sciare. Chi viene?",
+"testo": "Io vado a sciare. Chi viene?",
+"lingua": "it",
+"umore": "felice",
+"forza": "normale",
+"dove": "krampus fra loro: andiamo"
+},
+{
+"chi": "zottel",
+"chiave": "zottel/Io vado a sciare. Chi viene?",
+"testo": "Io vado a sciare. Chi viene?",
+"lingua": "it",
+"umore": "felice",
+"forza": "normale",
+"dove": "krampus fra loro: andiamo"
+},
+{
+"chi": "zack",
+"chiave": "zack/Io vado a sciare. Chi viene?",
+"testo": "Io vado a sciare. Chi viene?",
+"lingua": "it",
+"umore": "felice",
+"forza": "normale",
+"dove": "krampus fra loro: andiamo"
+},
+{
+"chi": "perchta",
+"chiave": "perchta/Io vado a sciare. Chi viene?",
+"testo": "Io vado a sciare. Chi viene?",
+"lingua": "it",
+"umore": "felice",
+"forza": "normale",
+"dove": "krampus fra loro: andiamo"
+},
+{
+"chi": "lumpi",
+"chiave": "lumpi/Io vado a sciare. Chi viene?",
+"testo": "Io vado a sciare. Chi viene?",
+"lingua": "it",
+"umore": "felice",
+"forza": "normale",
+"dove": "krampus fra loro: andiamo"
+},
+{
+"chi": "murl",
+"chiave": "murl/Paghi tu l’impianto?",
+"testo": "Paghi tu l’impianto?",
+"lingua": "it",
+"umore": "seccato",
+"forza": "normale",
+"dove": "krampus fra loro: andiamo"
+},
+{
+"chi": "vroni",
+"chiave": "vroni/Paghi tu l’impianto?",
+"testo": "Paghi tu l’impianto?",
+"lingua": "it",
+"umore": "seccato",
+"forza": "normale",
+"dove": "krampus fra loro: andiamo"
+},
+{
+"chi": "zottel",
+"chiave": "zottel/Paghi tu l’impianto?",
+"testo": "Paghi tu l’impianto?",
+"lingua": "it",
+"umore": "seccato",
+"forza": "normale",
+"dove": "krampus fra loro: andiamo"
+},
+{
+"chi": "zack",
+"chiave": "zack/Paghi tu l’impianto?",
+"testo": "Paghi tu l’impianto?",
+"lingua": "it",
+"umore": "seccato",
+"forza": "normale",
+"dove": "krampus fra loro: andiamo"
+},
+{
+"chi": "perchta",
+"chiave": "perchta/Paghi tu l’impianto?",
+"testo": "Paghi tu l’impianto?",
+"lingua": "it",
+"umore": "seccato",
+"forza": "normale",
+"dove": "krampus fra loro: andiamo"
+},
+{
+"chi": "lumpi",
+"chiave": "lumpi/Paghi tu l’impianto?",
+"testo": "Paghi tu l’impianto?",
+"lingua": "it",
+"umore": "seccato",
+"forza": "normale",
+"dove": "krampus fra loro: andiamo"
+},
+{
+"chi": "murl",
+"chiave": "murl/Non lo paga nessuno, l’impianto. Ci siedi sopra e fai la faccia.",
+"testo": "Non lo paga nessuno, l’impianto. Ci siedi sopra e fai la faccia.",
+"lingua": "it",
+"umore": "sornione",
+"forza": "normale",
+"dove": "krampus fra loro: andiamo"
+},
+{
+"chi": "vroni",
+"chiave": "vroni/Non lo paga nessuno, l’impianto. Ci siedi sopra e fai la faccia.",
+"testo": "Non lo paga nessuno, l’impianto. Ci siedi sopra e fai la faccia.",
+"lingua": "it",
+"umore": "sornione",
+"forza": "normale",
+"dove": "krampus fra loro: andiamo"
+},
+{
+"chi": "zottel",
+"chiave": "zottel/Non lo paga nessuno, l’impianto. Ci siedi sopra e fai la faccia.",
+"testo": "Non lo paga nessuno, l’impianto. Ci siedi sopra e fai la faccia.",
+"lingua": "it",
+"umore": "sornione",
+"forza": "normale",
+"dove": "krampus fra loro: andiamo"
+},
+{
+"chi": "zack",
+"chiave": "zack/Non lo paga nessuno, l’impianto. Ci siedi sopra e fai la faccia.",
+"testo": "Non lo paga nessuno, l’impianto. Ci siedi sopra e fai la faccia.",
+"lingua": "it",
+"umore": "sornione",
+"forza": "normale",
+"dove": "krampus fra loro: andiamo"
+},
+{
+"chi": "perchta",
+"chiave": "perchta/Non lo paga nessuno, l’impianto. Ci siedi sopra e fai la faccia.",
+"testo": "Non lo paga nessuno, l’impianto. Ci siedi sopra e fai la faccia.",
+"lingua": "it",
+"umore": "sornione",
+"forza": "normale",
+"dove": "krampus fra loro: andiamo"
+},
+{
+"chi": "lumpi",
+"chiave": "lumpi/Non lo paga nessuno, l’impianto. Ci siedi sopra e fai la faccia.",
+"testo": "Non lo paga nessuno, l’impianto. Ci siedi sopra e fai la faccia.",
+"lingua": "it",
+"umore": "sornione",
+"forza": "normale",
+"dove": "krampus fra loro: andiamo"
+},
+{
+"chi": "murl",
+"chiave": "murl/Quale faccia?",
+"testo": "Quale faccia?",
+"lingua": "it",
+"umore": "stupito",
+"forza": "normale",
+"dove": "krampus fra loro: andiamo"
+},
+{
+"chi": "vroni",
+"chiave": "vroni/Quale faccia?",
+"testo": "Quale faccia?",
+"lingua": "it",
+"umore": "stupito",
+"forza": "normale",
+"dove": "krampus fra loro: andiamo"
+},
+{
+"chi": "zottel",
+"chiave": "zottel/Quale faccia?",
+"testo": "Quale faccia?",
+"lingua": "it",
+"umore": "stupito",
+"forza": "normale",
+"dove": "krampus fra loro: andiamo"
+},
+{
+"chi": "zack",
+"chiave": "zack/Quale faccia?",
+"testo": "Quale faccia?",
+"lingua": "it",
+"umore": "stupito",
+"forza": "normale",
+"dove": "krampus fra loro: andiamo"
+},
+{
+"chi": "perchta",
+"chiave": "perchta/Quale faccia?",
+"testo": "Quale faccia?",
+"lingua": "it",
+"umore": "stupito",
+"forza": "normale",
+"dove": "krampus fra loro: andiamo"
+},
+{
+"chi": "lumpi",
+"chiave": "lumpi/Quale faccia?",
+"testo": "Quale faccia?",
+"lingua": "it",
+"umore": "stupito",
+"forza": "normale",
+"dove": "krampus fra loro: andiamo"
+},
+{
+"chi": "murl",
+"chiave": "murl/Questa. L’abbiamo già addosso.",
+"testo": "Questa. L’abbiamo già addosso.",
+"lingua": "it",
+"umore": "sornione",
+"forza": "normale",
+"dove": "krampus fra loro: andiamo"
+},
+{
+"chi": "vroni",
+"chiave": "vroni/Questa. L’abbiamo già addosso.",
+"testo": "Questa. L’abbiamo già addosso.",
+"lingua": "it",
+"umore": "sornione",
+"forza": "normale",
+"dove": "krampus fra loro: andiamo"
+},
+{
+"chi": "zottel",
+"chiave": "zottel/Questa. L’abbiamo già addosso.",
+"testo": "Questa. L’abbiamo già addosso.",
+"lingua": "it",
+"umore": "sornione",
+"forza": "normale",
+"dove": "krampus fra loro: andiamo"
+},
+{
+"chi": "zack",
+"chiave": "zack/Questa. L’abbiamo già addosso.",
+"testo": "Questa. L’abbiamo già addosso.",
+"lingua": "it",
+"umore": "sornione",
+"forza": "normale",
+"dove": "krampus fra loro: andiamo"
+},
+{
+"chi": "perchta",
+"chiave": "perchta/Questa. L’abbiamo già addosso.",
+"testo": "Questa. L’abbiamo già addosso.",
+"lingua": "it",
+"umore": "sornione",
+"forza": "normale",
+"dove": "krampus fra loro: andiamo"
+},
+{
+"chi": "lumpi",
+"chiave": "lumpi/Questa. L’abbiamo già addosso.",
+"testo": "Questa. L’abbiamo già addosso.",
+"lingua": "it",
+"umore": "sornione",
+"forza": "normale",
+"dove": "krampus fra loro: andiamo"
+},
+{
+"chi": "murl",
+"chiave": "murl/Mi si addormentano le corna. Due discese e torno.",
+"testo": "Mi si addormentano le corna. Due discese e torno.",
+"lingua": "it",
+"umore": "sornione",
+"forza": "normale",
+"dove": "krampus fra loro: andiamo"
+},
+{
+"chi": "vroni",
+"chiave": "vroni/Mi si addormentano le corna. Due discese e torno.",
+"testo": "Mi si addormentano le corna. Due discese e torno.",
+"lingua": "it",
+"umore": "sornione",
+"forza": "normale",
+"dove": "krampus fra loro: andiamo"
+},
+{
+"chi": "zottel",
+"chiave": "zottel/Mi si addormentano le corna. Due discese e torno.",
+"testo": "Mi si addormentano le corna. Due discese e torno.",
+"lingua": "it",
+"umore": "sornione",
+"forza": "normale",
+"dove": "krampus fra loro: andiamo"
+},
+{
+"chi": "zack",
+"chiave": "zack/Mi si addormentano le corna. Due discese e torno.",
+"testo": "Mi si addormentano le corna. Due discese e torno.",
+"lingua": "it",
+"umore": "sornione",
+"forza": "normale",
+"dove": "krampus fra loro: andiamo"
+},
+{
+"chi": "perchta",
+"chiave": "perchta/Mi si addormentano le corna. Due discese e torno.",
+"testo": "Mi si addormentano le corna. Due discese e torno.",
+"lingua": "it",
+"umore": "sornione",
+"forza": "normale",
+"dove": "krampus fra loro: andiamo"
+},
+{
+"chi": "lumpi",
+"chiave": "lumpi/Mi si addormentano le corna. Due discese e torno.",
+"testo": "Mi si addormentano le corna. Due discese e torno.",
+"lingua": "it",
+"umore": "sornione",
+"forza": "normale",
+"dove": "krampus fra loro: andiamo"
+},
+{
+"chi": "murl",
+"chiave": "murl/Ieri hai detto due ed erano sei.",
+"testo": "Ieri hai detto due ed erano sei.",
+"lingua": "it",
+"umore": "seccato",
+"forza": "normale",
+"dove": "krampus fra loro: andiamo"
+},
+{
+"chi": "vroni",
+"chiave": "vroni/Ieri hai detto due ed erano sei.",
+"testo": "Ieri hai detto due ed erano sei.",
+"lingua": "it",
+"umore": "seccato",
+"forza": "normale",
+"dove": "krampus fra loro: andiamo"
+},
+{
+"chi": "zottel",
+"chiave": "zottel/Ieri hai detto due ed erano sei.",
+"testo": "Ieri hai detto due ed erano sei.",
+"lingua": "it",
+"umore": "seccato",
+"forza": "normale",
+"dove": "krampus fra loro: andiamo"
+},
+{
+"chi": "zack",
+"chiave": "zack/Ieri hai detto due ed erano sei.",
+"testo": "Ieri hai detto due ed erano sei.",
+"lingua": "it",
+"umore": "seccato",
+"forza": "normale",
+"dove": "krampus fra loro: andiamo"
+},
+{
+"chi": "perchta",
+"chiave": "perchta/Ieri hai detto due ed erano sei.",
+"testo": "Ieri hai detto due ed erano sei.",
+"lingua": "it",
+"umore": "seccato",
+"forza": "normale",
+"dove": "krampus fra loro: andiamo"
+},
+{
+"chi": "lumpi",
+"chiave": "lumpi/Ieri hai detto due ed erano sei.",
+"testo": "Ieri hai detto due ed erano sei.",
+"lingua": "it",
+"umore": "seccato",
+"forza": "normale",
+"dove": "krampus fra loro: andiamo"
+},
+{
+"chi": "murl",
+"chiave": "murl/Erano due. Lunghe.",
+"testo": "Erano due. Lunghe.",
+"lingua": "it",
+"umore": "sornione",
+"forza": "normale",
+"dove": "krampus fra loro: andiamo"
+},
+{
+"chi": "vroni",
+"chiave": "vroni/Erano due. Lunghe.",
+"testo": "Erano due. Lunghe.",
+"lingua": "it",
+"umore": "sornione",
+"forza": "normale",
+"dove": "krampus fra loro: andiamo"
+},
+{
+"chi": "zottel",
+"chiave": "zottel/Erano due. Lunghe.",
+"testo": "Erano due. Lunghe.",
+"lingua": "it",
+"umore": "sornione",
+"forza": "normale",
+"dove": "krampus fra loro: andiamo"
+},
+{
+"chi": "zack",
+"chiave": "zack/Erano due. Lunghe.",
+"testo": "Erano due. Lunghe.",
+"lingua": "it",
+"umore": "sornione",
+"forza": "normale",
+"dove": "krampus fra loro: andiamo"
+},
+{
+"chi": "perchta",
+"chiave": "perchta/Erano due. Lunghe.",
+"testo": "Erano due. Lunghe.",
+"lingua": "it",
+"umore": "sornione",
+"forza": "normale",
+"dove": "krampus fra loro: andiamo"
+},
+{
+"chi": "lumpi",
+"chiave": "lumpi/Erano due. Lunghe.",
+"testo": "Erano due. Lunghe.",
+"lingua": "it",
+"umore": "sornione",
+"forza": "normale",
+"dove": "krampus fra loro: andiamo"
+},
+{
+"chi": "perchta",
+"chiave": "perchta/È pronto!",
+"testo": "È pronto!",
+"lingua": "it",
+"umore": "felice",
+"forza": "alta",
+"dove": "krampus fra loro: atavola"
+},
+{
+"chi": "zottel",
+"chiave": "zottel/Che cos’è?",
+"testo": "Che cos’è?",
+"lingua": "it",
+"umore": "preoccupato",
+"forza": "normale",
+"dove": "krampus fra loro: atavola"
+},
+{
+"chi": "perchta",
+"chiave": "perchta/È caldo.",
+"testo": "È caldo.",
+"lingua": "it",
+"umore": "serio",
+"forza": "normale",
+"dove": "krampus fra loro: atavola"
+},
+{
+"chi": "zottel",
+"chiave": "zottel/Mi piace.",
+"testo": "Mi piace.",
+"lingua": "it",
+"umore": "felice",
+"forza": "normale",
+"dove": "krampus fra loro: atavola"
+},
+{
+"chi": "perchta",
+"chiave": "perchta/Giù la maschera, quando si mangia. L’ultima volta ho dovuto lavare la barba con la zuppa dentro.",
+"testo": "Giù la maschera, quando si mangia. L’ultima volta ho dovuto lavare la barba con la zuppa dentro.",
+"lingua": "it",
+"umore": "seccato",
+"forza": "normale",
+"dove": "krampus fra loro: atavola"
+},
+{
+"chi": "murl",
+"chiave": "murl/Io mangio. Chi c’è c’è.",
+"testo": "Io mangio. Chi c’è c’è.",
+"lingua": "it",
+"umore": "serio",
+"forza": "normale",
+"dove": "krampus fra loro: atavola"
+},
+{
+"chi": "vroni",
+"chiave": "vroni/Io mangio. Chi c’è c’è.",
+"testo": "Io mangio. Chi c’è c’è.",
+"lingua": "it",
+"umore": "serio",
+"forza": "normale",
+"dove": "krampus fra loro: atavola"
+},
+{
+"chi": "zottel",
+"chiave": "zottel/Io mangio. Chi c’è c’è.",
+"testo": "Io mangio. Chi c’è c’è.",
+"lingua": "it",
+"umore": "serio",
+"forza": "normale",
+"dove": "krampus fra loro: atavola"
+},
+{
+"chi": "zack",
+"chiave": "zack/Io mangio. Chi c’è c’è.",
+"testo": "Io mangio. Chi c’è c’è.",
+"lingua": "it",
+"umore": "serio",
+"forza": "normale",
+"dove": "krampus fra loro: atavola"
+},
+{
+"chi": "perchta",
+"chiave": "perchta/Io mangio. Chi c’è c’è.",
+"testo": "Io mangio. Chi c’è c’è.",
+"lingua": "it",
+"umore": "serio",
+"forza": "normale",
+"dove": "krampus fra loro: atavola"
+},
+{
+"chi": "lumpi",
+"chiave": "lumpi/Io mangio. Chi c’è c’è.",
+"testo": "Io mangio. Chi c’è c’è.",
+"lingua": "it",
+"umore": "serio",
+"forza": "normale",
+"dove": "krampus fra loro: atavola"
+},
+{
+"chi": "murl",
+"chiave": "murl/Lasciane.",
+"testo": "Lasciane.",
+"lingua": "it",
+"umore": "seccato",
+"forza": "normale",
+"dove": "krampus fra loro: atavola"
+},
+{
+"chi": "vroni",
+"chiave": "vroni/Lasciane.",
+"testo": "Lasciane.",
+"lingua": "it",
+"umore": "seccato",
+"forza": "normale",
+"dove": "krampus fra loro: atavola"
+},
+{
+"chi": "zottel",
+"chiave": "zottel/Lasciane.",
+"testo": "Lasciane.",
+"lingua": "it",
+"umore": "seccato",
+"forza": "normale",
+"dove": "krampus fra loro: atavola"
+},
+{
+"chi": "zack",
+"chiave": "zack/Lasciane.",
+"testo": "Lasciane.",
+"lingua": "it",
+"umore": "seccato",
+"forza": "normale",
+"dove": "krampus fra loro: atavola"
+},
+{
+"chi": "perchta",
+"chiave": "perchta/Lasciane.",
+"testo": "Lasciane.",
+"lingua": "it",
+"umore": "seccato",
+"forza": "normale",
+"dove": "krampus fra loro: atavola"
+},
+{
+"chi": "lumpi",
+"chiave": "lumpi/Lasciane.",
+"testo": "Lasciane.",
+"lingua": "it",
+"umore": "seccato",
+"forza": "normale",
+"dove": "krampus fra loro: atavola"
+},
+{
+"chi": "murl",
+"chiave": "murl/Ne lascio.",
+"testo": "Ne lascio.",
+"lingua": "it",
+"umore": "seccato",
+"forza": "normale",
+"dove": "krampus fra loro: atavola"
+},
+{
+"chi": "vroni",
+"chiave": "vroni/Ne lascio.",
+"testo": "Ne lascio.",
+"lingua": "it",
+"umore": "seccato",
+"forza": "normale",
+"dove": "krampus fra loro: atavola"
+},
+{
+"chi": "zottel",
+"chiave": "zottel/Ne lascio.",
+"testo": "Ne lascio.",
+"lingua": "it",
+"umore": "seccato",
+"forza": "normale",
+"dove": "krampus fra loro: atavola"
+},
+{
+"chi": "zack",
+"chiave": "zack/Ne lascio.",
+"testo": "Ne lascio.",
+"lingua": "it",
+"umore": "seccato",
+"forza": "normale",
+"dove": "krampus fra loro: atavola"
+},
+{
+"chi": "perchta",
+"chiave": "perchta/Ne lascio.",
+"testo": "Ne lascio.",
+"lingua": "it",
+"umore": "seccato",
+"forza": "normale",
+"dove": "krampus fra loro: atavola"
+},
+{
+"chi": "lumpi",
+"chiave": "lumpi/Ne lascio.",
+"testo": "Ne lascio.",
+"lingua": "it",
+"umore": "seccato",
+"forza": "normale",
+"dove": "krampus fra loro: atavola"
+},
+{
+"chi": "murl",
+"chiave": "murl/Più di ieri.",
+"testo": "Più di ieri.",
+"lingua": "it",
+"umore": "serio",
+"forza": "normale",
+"dove": "krampus fra loro: atavola"
+},
+{
+"chi": "vroni",
+"chiave": "vroni/Più di ieri.",
+"testo": "Più di ieri.",
+"lingua": "it",
+"umore": "serio",
+"forza": "normale",
+"dove": "krampus fra loro: atavola"
+},
+{
+"chi": "zottel",
+"chiave": "zottel/Più di ieri.",
+"testo": "Più di ieri.",
+"lingua": "it",
+"umore": "serio",
+"forza": "normale",
+"dove": "krampus fra loro: atavola"
+},
+{
+"chi": "zack",
+"chiave": "zack/Più di ieri.",
+"testo": "Più di ieri.",
+"lingua": "it",
+"umore": "serio",
+"forza": "normale",
+"dove": "krampus fra loro: atavola"
+},
+{
+"chi": "perchta",
+"chiave": "perchta/Più di ieri.",
+"testo": "Più di ieri.",
+"lingua": "it",
+"umore": "serio",
+"forza": "normale",
+"dove": "krampus fra loro: atavola"
+},
+{
+"chi": "lumpi",
+"chiave": "lumpi/Più di ieri.",
+"testo": "Più di ieri.",
+"lingua": "it",
+"umore": "serio",
+"forza": "normale",
+"dove": "krampus fra loro: atavola"
+},
+{
+"chi": "murl",
+"chiave": "murl/Ieri era un cucchiaio. Va bene, due.",
+"testo": "Ieri era un cucchiaio. Va bene, due.",
+"lingua": "it",
+"umore": "sornione",
+"forza": "normale",
+"dove": "krampus fra loro: atavola"
+},
+{
+"chi": "vroni",
+"chiave": "vroni/Ieri era un cucchiaio. Va bene, due.",
+"testo": "Ieri era un cucchiaio. Va bene, due.",
+"lingua": "it",
+"umore": "sornione",
+"forza": "normale",
+"dove": "krampus fra loro: atavola"
+},
+{
+"chi": "zottel",
+"chiave": "zottel/Ieri era un cucchiaio. Va bene, due.",
+"testo": "Ieri era un cucchiaio. Va bene, due.",
+"lingua": "it",
+"umore": "sornione",
+"forza": "normale",
+"dove": "krampus fra loro: atavola"
+},
+{
+"chi": "zack",
+"chiave": "zack/Ieri era un cucchiaio. Va bene, due.",
+"testo": "Ieri era un cucchiaio. Va bene, due.",
+"lingua": "it",
+"umore": "sornione",
+"forza": "normale",
+"dove": "krampus fra loro: atavola"
+},
+{
+"chi": "perchta",
+"chiave": "perchta/Ieri era un cucchiaio. Va bene, due.",
+"testo": "Ieri era un cucchiaio. Va bene, due.",
+"lingua": "it",
+"umore": "sornione",
+"forza": "normale",
+"dove": "krampus fra loro: atavola"
+},
+{
+"chi": "lumpi",
+"chiave": "lumpi/Ieri era un cucchiaio. Va bene, due.",
+"testo": "Ieri era un cucchiaio. Va bene, due.",
+"lingua": "it",
+"umore": "sornione",
+"forza": "normale",
+"dove": "krampus fra loro: atavola"
+},
+{
+"chi": "murl",
+"chiave": "murl/Quanti siamo?",
+"testo": "Quanti siamo?",
+"lingua": "it",
+"umore": "preoccupato",
+"forza": "normale",
+"dove": "krampus fra loro: manca"
+},
+{
+"chi": "vroni",
+"chiave": "vroni/Quanti siamo?",
+"testo": "Quanti siamo?",
+"lingua": "it",
+"umore": "preoccupato",
+"forza": "normale",
+"dove": "krampus fra loro: manca"
+},
+{
+"chi": "zottel",
+"chiave": "zottel/Quanti siamo?",
+"testo": "Quanti siamo?",
+"lingua": "it",
+"umore": "preoccupato",
+"forza": "normale",
+"dove": "krampus fra loro: manca"
+},
+{
+"chi": "zack",
+"chiave": "zack/Quanti siamo?",
+"testo": "Quanti siamo?",
+"lingua": "it",
+"umore": "preoccupato",
+"forza": "normale",
+"dove": "krampus fra loro: manca"
+},
+{
+"chi": "perchta",
+"chiave": "perchta/Quanti siamo?",
+"testo": "Quanti siamo?",
+"lingua": "it",
+"umore": "preoccupato",
+"forza": "normale",
+"dove": "krampus fra loro: manca"
+},
+{
+"chi": "lumpi",
+"chiave": "lumpi/Quanti siamo?",
+"testo": "Quanti siamo?",
+"lingua": "it",
+"umore": "preoccupato",
+"forza": "normale",
+"dove": "krampus fra loro: manca"
+},
+{
+"chi": "murl",
+"chiave": "murl/I soliti.",
+"testo": "I soliti.",
+"lingua": "it",
+"umore": "serio",
+"forza": "normale",
+"dove": "krampus fra loro: manca"
+},
+{
+"chi": "vroni",
+"chiave": "vroni/I soliti.",
+"testo": "I soliti.",
+"lingua": "it",
+"umore": "serio",
+"forza": "normale",
+"dove": "krampus fra loro: manca"
+},
+{
+"chi": "zottel",
+"chiave": "zottel/I soliti.",
+"testo": "I soliti.",
+"lingua": "it",
+"umore": "serio",
+"forza": "normale",
+"dove": "krampus fra loro: manca"
+},
+{
+"chi": "zack",
+"chiave": "zack/I soliti.",
+"testo": "I soliti.",
+"lingua": "it",
+"umore": "serio",
+"forza": "normale",
+"dove": "krampus fra loro: manca"
+},
+{
+"chi": "perchta",
+"chiave": "perchta/I soliti.",
+"testo": "I soliti.",
+"lingua": "it",
+"umore": "serio",
+"forza": "normale",
+"dove": "krampus fra loro: manca"
+},
+{
+"chi": "lumpi",
+"chiave": "lumpi/I soliti.",
+"testo": "I soliti.",
+"lingua": "it",
+"umore": "serio",
+"forza": "normale",
+"dove": "krampus fra loro: manca"
+},
+{
+"chi": "murl",
+"chiave": "murl/I soliti fanno più rumore. Manca qualcuno.",
+"testo": "I soliti fanno più rumore. Manca qualcuno.",
+"lingua": "it",
+"umore": "preoccupato",
+"forza": "normale",
+"dove": "krampus fra loro: manca"
+},
+{
+"chi": "vroni",
+"chiave": "vroni/I soliti fanno più rumore. Manca qualcuno.",
+"testo": "I soliti fanno più rumore. Manca qualcuno.",
+"lingua": "it",
+"umore": "preoccupato",
+"forza": "normale",
+"dove": "krampus fra loro: manca"
+},
+{
+"chi": "zottel",
+"chiave": "zottel/I soliti fanno più rumore. Manca qualcuno.",
+"testo": "I soliti fanno più rumore. Manca qualcuno.",
+"lingua": "it",
+"umore": "preoccupato",
+"forza": "normale",
+"dove": "krampus fra loro: manca"
+},
+{
+"chi": "zack",
+"chiave": "zack/I soliti fanno più rumore. Manca qualcuno.",
+"testo": "I soliti fanno più rumore. Manca qualcuno.",
+"lingua": "it",
+"umore": "preoccupato",
+"forza": "normale",
+"dove": "krampus fra loro: manca"
+},
+{
+"chi": "perchta",
+"chiave": "perchta/I soliti fanno più rumore. Manca qualcuno.",
+"testo": "I soliti fanno più rumore. Manca qualcuno.",
+"lingua": "it",
+"umore": "preoccupato",
+"forza": "normale",
+"dove": "krampus fra loro: manca"
+},
+{
+"chi": "lumpi",
+"chiave": "lumpi/I soliti fanno più rumore. Manca qualcuno.",
+"testo": "I soliti fanno più rumore. Manca qualcuno.",
+"lingua": "it",
+"umore": "preoccupato",
+"forza": "normale",
+"dove": "krampus fra loro: manca"
+},
+{
+"chi": "murl",
+"chiave": "murl/Aspetta, conto le corna e divido per due.",
+"testo": "Aspetta, conto le corna e divido per due.",
+"lingua": "it",
+"umore": "sornione",
+"forza": "normale",
+"dove": "krampus fra loro: manca"
+},
+{
+"chi": "vroni",
+"chiave": "vroni/Aspetta, conto le corna e divido per due.",
+"testo": "Aspetta, conto le corna e divido per due.",
+"lingua": "it",
+"umore": "sornione",
+"forza": "normale",
+"dove": "krampus fra loro: manca"
+},
+{
+"chi": "zottel",
+"chiave": "zottel/Aspetta, conto le corna e divido per due.",
+"testo": "Aspetta, conto le corna e divido per due.",
+"lingua": "it",
+"umore": "sornione",
+"forza": "normale",
+"dove": "krampus fra loro: manca"
+},
+{
+"chi": "zack",
+"chiave": "zack/Aspetta, conto le corna e divido per due.",
+"testo": "Aspetta, conto le corna e divido per due.",
+"lingua": "it",
+"umore": "sornione",
+"forza": "normale",
+"dove": "krampus fra loro: manca"
+},
+{
+"chi": "perchta",
+"chiave": "perchta/Aspetta, conto le corna e divido per due.",
+"testo": "Aspetta, conto le corna e divido per due.",
+"lingua": "it",
+"umore": "sornione",
+"forza": "normale",
+"dove": "krampus fra loro: manca"
+},
+{
+"chi": "lumpi",
+"chiave": "lumpi/Aspetta, conto le corna e divido per due.",
+"testo": "Aspetta, conto le corna e divido per due.",
+"lingua": "it",
+"umore": "sornione",
+"forza": "normale",
+"dove": "krampus fra loro: manca"
+},
+{
+"chi": "murl",
+"chiave": "murl/Lumpi dov’è?",
+"testo": "Lumpi dov’è?",
+"lingua": "it",
+"umore": "preoccupato",
+"forza": "normale",
+"dove": "krampus fra loro: manca"
+},
+{
+"chi": "vroni",
+"chiave": "vroni/Lumpi dov’è?",
+"testo": "Lumpi dov’è?",
+"lingua": "it",
+"umore": "preoccupato",
+"forza": "normale",
+"dove": "krampus fra loro: manca"
+},
+{
+"chi": "zottel",
+"chiave": "zottel/Lumpi dov’è?",
+"testo": "Lumpi dov’è?",
+"lingua": "it",
+"umore": "preoccupato",
+"forza": "normale",
+"dove": "krampus fra loro: manca"
+},
+{
+"chi": "zack",
+"chiave": "zack/Lumpi dov’è?",
+"testo": "Lumpi dov’è?",
+"lingua": "it",
+"umore": "preoccupato",
+"forza": "normale",
+"dove": "krampus fra loro: manca"
+},
+{
+"chi": "perchta",
+"chiave": "perchta/Lumpi dov’è?",
+"testo": "Lumpi dov’è?",
+"lingua": "it",
+"umore": "preoccupato",
+"forza": "normale",
+"dove": "krampus fra loro: manca"
+},
+{
+"chi": "murl",
+"chiave": "murl/Ha detto che conosceva una scorciatoia.",
+"testo": "Ha detto che conosceva una scorciatoia.",
+"lingua": "it",
+"umore": "sornione",
+"forza": "normale",
+"dove": "krampus fra loro: manca"
+},
+{
+"chi": "vroni",
+"chiave": "vroni/Ha detto che conosceva una scorciatoia.",
+"testo": "Ha detto che conosceva una scorciatoia.",
+"lingua": "it",
+"umore": "sornione",
+"forza": "normale",
+"dove": "krampus fra loro: manca"
+},
+{
+"chi": "zottel",
+"chiave": "zottel/Ha detto che conosceva una scorciatoia.",
+"testo": "Ha detto che conosceva una scorciatoia.",
+"lingua": "it",
+"umore": "sornione",
+"forza": "normale",
+"dove": "krampus fra loro: manca"
+},
+{
+"chi": "zack",
+"chiave": "zack/Ha detto che conosceva una scorciatoia.",
+"testo": "Ha detto che conosceva una scorciatoia.",
+"lingua": "it",
+"umore": "sornione",
+"forza": "normale",
+"dove": "krampus fra loro: manca"
+},
+{
+"chi": "perchta",
+"chiave": "perchta/Ha detto che conosceva una scorciatoia.",
+"testo": "Ha detto che conosceva una scorciatoia.",
+"lingua": "it",
+"umore": "sornione",
+"forza": "normale",
+"dove": "krampus fra loro: manca"
+},
+{
+"chi": "murl",
+"chiave": "murl/Oh, no.",
+"testo": "Oh, no.",
+"lingua": "it",
+"umore": "preoccupato",
+"forza": "normale",
+"dove": "krampus fra loro: manca"
+},
+{
+"chi": "vroni",
+"chiave": "vroni/Oh, no.",
+"testo": "Oh, no.",
+"lingua": "it",
+"umore": "preoccupato",
+"forza": "normale",
+"dove": "krampus fra loro: manca"
+},
+{
+"chi": "zottel",
+"chiave": "zottel/Oh, no.",
+"testo": "Oh, no.",
+"lingua": "it",
+"umore": "preoccupato",
+"forza": "normale",
+"dove": "krampus fra loro: manca"
+},
+{
+"chi": "zack",
+"chiave": "zack/Oh, no.",
+"testo": "Oh, no.",
+"lingua": "it",
+"umore": "preoccupato",
+"forza": "normale",
+"dove": "krampus fra loro: manca"
+},
+{
+"chi": "perchta",
+"chiave": "perchta/Oh, no.",
+"testo": "Oh, no.",
+"lingua": "it",
+"umore": "preoccupato",
+"forza": "normale",
+"dove": "krampus fra loro: manca"
+},
+{
+"chi": "murl",
+"chiave": "murl/Gliel’ho detto anch’io. Oh, no, gli ho detto.",
+"testo": "Gliel’ho detto anch’io. Oh, no, gli ho detto.",
+"lingua": "it",
+"umore": "sornione",
+"forza": "normale",
+"dove": "krampus fra loro: manca"
+},
+{
+"chi": "vroni",
+"chiave": "vroni/Gliel’ho detto anch’io. Oh, no, gli ho detto.",
+"testo": "Gliel’ho detto anch’io. Oh, no, gli ho detto.",
+"lingua": "it",
+"umore": "sornione",
+"forza": "normale",
+"dove": "krampus fra loro: manca"
+},
+{
+"chi": "zottel",
+"chiave": "zottel/Gliel’ho detto anch’io. Oh, no, gli ho detto.",
+"testo": "Gliel’ho detto anch’io. Oh, no, gli ho detto.",
+"lingua": "it",
+"umore": "sornione",
+"forza": "normale",
+"dove": "krampus fra loro: manca"
+},
+{
+"chi": "zack",
+"chiave": "zack/Gliel’ho detto anch’io. Oh, no, gli ho detto.",
+"testo": "Gliel’ho detto anch’io. Oh, no, gli ho detto.",
+"lingua": "it",
+"umore": "sornione",
+"forza": "normale",
+"dove": "krampus fra loro: manca"
+},
+{
+"chi": "perchta",
+"chiave": "perchta/Gliel’ho detto anch’io. Oh, no, gli ho detto.",
+"testo": "Gliel’ho detto anch’io. Oh, no, gli ho detto.",
+"lingua": "it",
+"umore": "sornione",
+"forza": "normale",
+"dove": "krampus fra loro: manca"
+},
+{
+"chi": "murl",
+"chiave": "murl/Vado io. Ma se lo trovo seduto, si siede per un motivo.",
+"testo": "Vado io. Ma se lo trovo seduto, si siede per un motivo.",
+"lingua": "it",
+"umore": "seccato",
+"forza": "normale",
+"dove": "krampus fra loro: vado"
+},
+{
+"chi": "vroni",
+"chiave": "vroni/Vado io. Ma se lo trovo seduto, si siede per un motivo.",
+"testo": "Vado io. Ma se lo trovo seduto, si siede per un motivo.",
+"lingua": "it",
+"umore": "seccato",
+"forza": "normale",
+"dove": "krampus fra loro: vado"
+},
+{
+"chi": "zottel",
+"chiave": "zottel/Vado io. Ma se lo trovo seduto, si siede per un motivo.",
+"testo": "Vado io. Ma se lo trovo seduto, si siede per un motivo.",
+"lingua": "it",
+"umore": "seccato",
+"forza": "normale",
+"dove": "krampus fra loro: vado"
+},
+{
+"chi": "zack",
+"chiave": "zack/Vado io. Ma se lo trovo seduto, si siede per un motivo.",
+"testo": "Vado io. Ma se lo trovo seduto, si siede per un motivo.",
+"lingua": "it",
+"umore": "seccato",
+"forza": "normale",
+"dove": "krampus fra loro: vado"
+},
+{
+"chi": "perchta",
+"chiave": "perchta/Vado io. Ma se lo trovo seduto, si siede per un motivo.",
+"testo": "Vado io. Ma se lo trovo seduto, si siede per un motivo.",
+"lingua": "it",
+"umore": "seccato",
+"forza": "normale",
+"dove": "krampus fra loro: vado"
+},
+{
+"chi": "lumpi",
+"chiave": "lumpi/Vado io. Ma se lo trovo seduto, si siede per un motivo.",
+"testo": "Vado io. Ma se lo trovo seduto, si siede per un motivo.",
+"lingua": "it",
+"umore": "seccato",
+"forza": "normale",
+"dove": "krampus fra loro: vado"
+},
+{
+"chi": "murl",
+"chiave": "murl/Portagli il pane.",
+"testo": "Portagli il pane.",
+"lingua": "it",
+"umore": "serio",
+"forza": "normale",
+"dove": "krampus fra loro: vado"
+},
+{
+"chi": "vroni",
+"chiave": "vroni/Portagli il pane.",
+"testo": "Portagli il pane.",
+"lingua": "it",
+"umore": "serio",
+"forza": "normale",
+"dove": "krampus fra loro: vado"
+},
+{
+"chi": "zottel",
+"chiave": "zottel/Portagli il pane.",
+"testo": "Portagli il pane.",
+"lingua": "it",
+"umore": "serio",
+"forza": "normale",
+"dove": "krampus fra loro: vado"
+},
+{
+"chi": "zack",
+"chiave": "zack/Portagli il pane.",
+"testo": "Portagli il pane.",
+"lingua": "it",
+"umore": "serio",
+"forza": "normale",
+"dove": "krampus fra loro: vado"
+},
+{
+"chi": "perchta",
+"chiave": "perchta/Portagli il pane.",
+"testo": "Portagli il pane.",
+"lingua": "it",
+"umore": "serio",
+"forza": "normale",
+"dove": "krampus fra loro: vado"
+},
+{
+"chi": "lumpi",
+"chiave": "lumpi/Portagli il pane.",
+"testo": "Portagli il pane.",
+"lingua": "it",
+"umore": "serio",
+"forza": "normale",
+"dove": "krampus fra loro: vado"
+},
+{
+"chi": "murl",
+"chiave": "murl/Gli porto il pane e gli tiro anche quello.",
+"testo": "Gli porto il pane e gli tiro anche quello.",
+"lingua": "it",
+"umore": "sornione",
+"forza": "normale",
+"dove": "krampus fra loro: vado"
+},
+{
+"chi": "vroni",
+"chiave": "vroni/Gli porto il pane e gli tiro anche quello.",
+"testo": "Gli porto il pane e gli tiro anche quello.",
+"lingua": "it",
+"umore": "sornione",
+"forza": "normale",
+"dove": "krampus fra loro: vado"
+},
+{
+"chi": "zottel",
+"chiave": "zottel/Gli porto il pane e gli tiro anche quello.",
+"testo": "Gli porto il pane e gli tiro anche quello.",
+"lingua": "it",
+"umore": "sornione",
+"forza": "normale",
+"dove": "krampus fra loro: vado"
+},
+{
+"chi": "zack",
+"chiave": "zack/Gli porto il pane e gli tiro anche quello.",
+"testo": "Gli porto il pane e gli tiro anche quello.",
+"lingua": "it",
+"umore": "sornione",
+"forza": "normale",
+"dove": "krampus fra loro: vado"
+},
+{
+"chi": "perchta",
+"chiave": "perchta/Gli porto il pane e gli tiro anche quello.",
+"testo": "Gli porto il pane e gli tiro anche quello.",
+"lingua": "it",
+"umore": "sornione",
+"forza": "normale",
+"dove": "krampus fra loro: vado"
+},
+{
+"chi": "lumpi",
+"chiave": "lumpi/Gli porto il pane e gli tiro anche quello.",
+"testo": "Gli porto il pane e gli tiro anche quello.",
+"lingua": "it",
+"umore": "sornione",
+"forza": "normale",
+"dove": "krampus fra loro: vado"
+},
+{
+"chi": "murl",
+"chiave": "murl/Eccoti. Ti eri perso?",
+"testo": "Eccoti. Ti eri perso?",
+"lingua": "it",
+"umore": "sornione",
+"forza": "normale",
+"dove": "krampus fra loro: trovato"
+},
+{
+"chi": "vroni",
+"chiave": "vroni/Eccoti. Ti eri perso?",
+"testo": "Eccoti. Ti eri perso?",
+"lingua": "it",
+"umore": "sornione",
+"forza": "normale",
+"dove": "krampus fra loro: trovato"
+},
+{
+"chi": "zottel",
+"chiave": "zottel/Eccoti. Ti eri perso?",
+"testo": "Eccoti. Ti eri perso?",
+"lingua": "it",
+"umore": "sornione",
+"forza": "normale",
+"dove": "krampus fra loro: trovato"
+},
+{
+"chi": "zack",
+"chiave": "zack/Eccoti. Ti eri perso?",
+"testo": "Eccoti. Ti eri perso?",
+"lingua": "it",
+"umore": "sornione",
+"forza": "normale",
+"dove": "krampus fra loro: trovato"
+},
+{
+"chi": "perchta",
+"chiave": "perchta/Eccoti. Ti eri perso?",
+"testo": "Eccoti. Ti eri perso?",
+"lingua": "it",
+"umore": "sornione",
+"forza": "normale",
+"dove": "krampus fra loro: trovato"
+},
+{
+"chi": "lumpi",
+"chiave": "lumpi/No. Stavo guardando la montagna.",
+"testo": "No. Stavo guardando la montagna.",
+"lingua": "it",
+"umore": "serio",
+"forza": "normale",
+"dove": "krampus fra loro: trovato"
+},
+{
+"chi": "murl",
+"chiave": "murl/Da due ore?",
+"testo": "Da due ore?",
+"lingua": "it",
+"umore": "seccato",
+"forza": "normale",
+"dove": "krampus fra loro: trovato"
+},
+{
+"chi": "vroni",
+"chiave": "vroni/Da due ore?",
+"testo": "Da due ore?",
+"lingua": "it",
+"umore": "seccato",
+"forza": "normale",
+"dove": "krampus fra loro: trovato"
+},
+{
+"chi": "zottel",
+"chiave": "zottel/Da due ore?",
+"testo": "Da due ore?",
+"lingua": "it",
+"umore": "seccato",
+"forza": "normale",
+"dove": "krampus fra loro: trovato"
+},
+{
+"chi": "zack",
+"chiave": "zack/Da due ore?",
+"testo": "Da due ore?",
+"lingua": "it",
+"umore": "seccato",
+"forza": "normale",
+"dove": "krampus fra loro: trovato"
+},
+{
+"chi": "perchta",
+"chiave": "perchta/Da due ore?",
+"testo": "Da due ore?",
+"lingua": "it",
+"umore": "seccato",
+"forza": "normale",
+"dove": "krampus fra loro: trovato"
+},
+{
+"chi": "lumpi",
+"chiave": "lumpi/È grande.",
+"testo": "È grande.",
+"lingua": "it",
+"umore": "serio",
+"forza": "normale",
+"dove": "krampus fra loro: trovato"
+},
+{
+"chi": "murl",
+"chiave": "murl/Alzati, che si raffredda la zuppa.",
+"testo": "Alzati, che si raffredda la zuppa.",
+"lingua": "it",
+"umore": "felice",
+"forza": "normale",
+"dove": "krampus fra loro: trovato"
+},
+{
+"chi": "vroni",
+"chiave": "vroni/Alzati, che si raffredda la zuppa.",
+"testo": "Alzati, che si raffredda la zuppa.",
+"lingua": "it",
+"umore": "felice",
+"forza": "normale",
+"dove": "krampus fra loro: trovato"
+},
+{
+"chi": "zottel",
+"chiave": "zottel/Alzati, che si raffredda la zuppa.",
+"testo": "Alzati, che si raffredda la zuppa.",
+"lingua": "it",
+"umore": "felice",
+"forza": "normale",
+"dove": "krampus fra loro: trovato"
+},
+{
+"chi": "zack",
+"chiave": "zack/Alzati, che si raffredda la zuppa.",
+"testo": "Alzati, che si raffredda la zuppa.",
+"lingua": "it",
+"umore": "felice",
+"forza": "normale",
+"dove": "krampus fra loro: trovato"
+},
+{
+"chi": "perchta",
+"chiave": "perchta/Alzati, che si raffredda la zuppa.",
+"testo": "Alzati, che si raffredda la zuppa.",
+"lingua": "it",
+"umore": "felice",
+"forza": "normale",
+"dove": "krampus fra loro: trovato"
+},
+{
+"chi": "murl",
+"chiave": "murl/Ti sei seduto e basta?",
+"testo": "Ti sei seduto e basta?",
+"lingua": "it",
+"umore": "stupito",
+"forza": "normale",
+"dove": "krampus fra loro: trovato"
+},
+{
+"chi": "vroni",
+"chiave": "vroni/Ti sei seduto e basta?",
+"testo": "Ti sei seduto e basta?",
+"lingua": "it",
+"umore": "stupito",
+"forza": "normale",
+"dove": "krampus fra loro: trovato"
+},
+{
+"chi": "zottel",
+"chiave": "zottel/Ti sei seduto e basta?",
+"testo": "Ti sei seduto e basta?",
+"lingua": "it",
+"umore": "stupito",
+"forza": "normale",
+"dove": "krampus fra loro: trovato"
+},
+{
+"chi": "zack",
+"chiave": "zack/Ti sei seduto e basta?",
+"testo": "Ti sei seduto e basta?",
+"lingua": "it",
+"umore": "stupito",
+"forza": "normale",
+"dove": "krampus fra loro: trovato"
+},
+{
+"chi": "perchta",
+"chiave": "perchta/Ti sei seduto e basta?",
+"testo": "Ti sei seduto e basta?",
+"lingua": "it",
+"umore": "stupito",
+"forza": "normale",
+"dove": "krampus fra loro: trovato"
+},
+{
+"chi": "lumpi",
+"chiave": "lumpi/Ti sei seduto e basta?",
+"testo": "Ti sei seduto e basta?",
+"lingua": "it",
+"umore": "stupito",
+"forza": "normale",
+"dove": "krampus fra loro: trovato"
+},
+{
+"chi": "murl",
+"chiave": "murl/Avevo un piede che non era d’accordo.",
+"testo": "Avevo un piede che non era d’accordo.",
+"lingua": "it",
+"umore": "sornione",
+"forza": "normale",
+"dove": "krampus fra loro: trovato"
+},
+{
+"chi": "vroni",
+"chiave": "vroni/Avevo un piede che non era d’accordo.",
+"testo": "Avevo un piede che non era d’accordo.",
+"lingua": "it",
+"umore": "sornione",
+"forza": "normale",
+"dove": "krampus fra loro: trovato"
+},
+{
+"chi": "zottel",
+"chiave": "zottel/Avevo un piede che non era d’accordo.",
+"testo": "Avevo un piede che non era d’accordo.",
+"lingua": "it",
+"umore": "sornione",
+"forza": "normale",
+"dove": "krampus fra loro: trovato"
+},
+{
+"chi": "zack",
+"chiave": "zack/Avevo un piede che non era d’accordo.",
+"testo": "Avevo un piede che non era d’accordo.",
+"lingua": "it",
+"umore": "sornione",
+"forza": "normale",
+"dove": "krampus fra loro: trovato"
+},
+{
+"chi": "perchta",
+"chiave": "perchta/Avevo un piede che non era d’accordo.",
+"testo": "Avevo un piede che non era d’accordo.",
+"lingua": "it",
+"umore": "sornione",
+"forza": "normale",
+"dove": "krampus fra loro: trovato"
+},
+{
+"chi": "lumpi",
+"chiave": "lumpi/Avevo un piede che non era d’accordo.",
+"testo": "Avevo un piede che non era d’accordo.",
+"lingua": "it",
+"umore": "sornione",
+"forza": "normale",
+"dove": "krampus fra loro: trovato"
+},
+{
+"chi": "murl",
+"chiave": "murl/E adesso?",
+"testo": "E adesso?",
+"lingua": "it",
+"umore": "serio",
+"forza": "normale",
+"dove": "krampus fra loro: trovato"
+},
+{
+"chi": "vroni",
+"chiave": "vroni/E adesso?",
+"testo": "E adesso?",
+"lingua": "it",
+"umore": "serio",
+"forza": "normale",
+"dove": "krampus fra loro: trovato"
+},
+{
+"chi": "zottel",
+"chiave": "zottel/E adesso?",
+"testo": "E adesso?",
+"lingua": "it",
+"umore": "serio",
+"forza": "normale",
+"dove": "krampus fra loro: trovato"
+},
+{
+"chi": "zack",
+"chiave": "zack/E adesso?",
+"testo": "E adesso?",
+"lingua": "it",
+"umore": "serio",
+"forza": "normale",
+"dove": "krampus fra loro: trovato"
+},
+{
+"chi": "perchta",
+"chiave": "perchta/E adesso?",
+"testo": "E adesso?",
+"lingua": "it",
+"umore": "serio",
+"forza": "normale",
+"dove": "krampus fra loro: trovato"
+},
+{
+"chi": "lumpi",
+"chiave": "lumpi/E adesso?",
+"testo": "E adesso?",
+"lingua": "it",
+"umore": "serio",
+"forza": "normale",
+"dove": "krampus fra loro: trovato"
+},
+{
+"chi": "murl",
+"chiave": "murl/Abbiamo parlato. Andiamo.",
+"testo": "Abbiamo parlato. Andiamo.",
+"lingua": "it",
+"umore": "sornione",
+"forza": "normale",
+"dove": "krampus fra loro: trovato"
+},
+{
+"chi": "vroni",
+"chiave": "vroni/Abbiamo parlato. Andiamo.",
+"testo": "Abbiamo parlato. Andiamo.",
+"lingua": "it",
+"umore": "sornione",
+"forza": "normale",
+"dove": "krampus fra loro: trovato"
+},
+{
+"chi": "zottel",
+"chiave": "zottel/Abbiamo parlato. Andiamo.",
+"testo": "Abbiamo parlato. Andiamo.",
+"lingua": "it",
+"umore": "sornione",
+"forza": "normale",
+"dove": "krampus fra loro: trovato"
+},
+{
+"chi": "zack",
+"chiave": "zack/Abbiamo parlato. Andiamo.",
+"testo": "Abbiamo parlato. Andiamo.",
+"lingua": "it",
+"umore": "sornione",
+"forza": "normale",
+"dove": "krampus fra loro: trovato"
+},
+{
+"chi": "perchta",
+"chiave": "perchta/Abbiamo parlato. Andiamo.",
+"testo": "Abbiamo parlato. Andiamo.",
+"lingua": "it",
+"umore": "sornione",
+"forza": "normale",
+"dove": "krampus fra loro: trovato"
+},
+{
+"chi": "lumpi",
+"chiave": "lumpi/Abbiamo parlato. Andiamo.",
+"testo": "Abbiamo parlato. Andiamo.",
+"lingua": "it",
+"umore": "sornione",
+"forza": "normale",
+"dove": "krampus fra loro: trovato"
+},
+{
+"chi": "murl",
+"chiave": "murl/Quelli della Valquieta sono passati ancora.",
+"testo": "Quelli della Valquieta sono passati ancora.",
+"lingua": "it",
+"umore": "seccato",
+"forza": "normale",
+"dove": "krampus fra loro: fuoco"
+},
+{
+"chi": "vroni",
+"chiave": "vroni/Quelli della Valquieta sono passati ancora.",
+"testo": "Quelli della Valquieta sono passati ancora.",
+"lingua": "it",
+"umore": "seccato",
+"forza": "normale",
+"dove": "krampus fra loro: fuoco"
+},
+{
+"chi": "zottel",
+"chiave": "zottel/Quelli della Valquieta sono passati ancora.",
+"testo": "Quelli della Valquieta sono passati ancora.",
+"lingua": "it",
+"umore": "seccato",
+"forza": "normale",
+"dove": "krampus fra loro: fuoco"
+},
+{
+"chi": "zack",
+"chiave": "zack/Quelli della Valquieta sono passati ancora.",
+"testo": "Quelli della Valquieta sono passati ancora.",
+"lingua": "it",
+"umore": "seccato",
+"forza": "normale",
+"dove": "krampus fra loro: fuoco"
+},
+{
+"chi": "perchta",
+"chiave": "perchta/Quelli della Valquieta sono passati ancora.",
+"testo": "Quelli della Valquieta sono passati ancora.",
+"lingua": "it",
+"umore": "seccato",
+"forza": "normale",
+"dove": "krampus fra loro: fuoco"
+},
+{
+"chi": "lumpi",
+"chiave": "lumpi/Quelli della Valquieta sono passati ancora.",
+"testo": "Quelli della Valquieta sono passati ancora.",
+"lingua": "it",
+"umore": "seccato",
+"forza": "normale",
+"dove": "krampus fra loro: fuoco"
+},
+{
+"chi": "murl",
+"chiave": "murl/Che volevano?",
+"testo": "Che volevano?",
+"lingua": "it",
+"umore": "serio",
+"forza": "normale",
+"dove": "krampus fra loro: fuoco"
+},
+{
+"chi": "vroni",
+"chiave": "vroni/Che volevano?",
+"testo": "Che volevano?",
+"lingua": "it",
+"umore": "serio",
+"forza": "normale",
+"dove": "krampus fra loro: fuoco"
+},
+{
+"chi": "zottel",
+"chiave": "zottel/Che volevano?",
+"testo": "Che volevano?",
+"lingua": "it",
+"umore": "serio",
+"forza": "normale",
+"dove": "krampus fra loro: fuoco"
+},
+{
+"chi": "zack",
+"chiave": "zack/Che volevano?",
+"testo": "Che volevano?",
+"lingua": "it",
+"umore": "serio",
+"forza": "normale",
+"dove": "krampus fra loro: fuoco"
+},
+{
+"chi": "perchta",
+"chiave": "perchta/Che volevano?",
+"testo": "Che volevano?",
+"lingua": "it",
+"umore": "serio",
+"forza": "normale",
+"dove": "krampus fra loro: fuoco"
+},
+{
+"chi": "lumpi",
+"chiave": "lumpi/Che volevano?",
+"testo": "Che volevano?",
+"lingua": "it",
+"umore": "serio",
+"forza": "normale",
+"dove": "krampus fra loro: fuoco"
+},
+{
+"chi": "murl",
+"chiave": "murl/L’affitto della neve.",
+"testo": "L’affitto della neve.",
+"lingua": "it",
+"umore": "sornione",
+"forza": "normale",
+"dove": "krampus fra loro: fuoco"
+},
+{
+"chi": "vroni",
+"chiave": "vroni/L’affitto della neve.",
+"testo": "L’affitto della neve.",
+"lingua": "it",
+"umore": "sornione",
+"forza": "normale",
+"dove": "krampus fra loro: fuoco"
+},
+{
+"chi": "zottel",
+"chiave": "zottel/L’affitto della neve.",
+"testo": "L’affitto della neve.",
+"lingua": "it",
+"umore": "sornione",
+"forza": "normale",
+"dove": "krampus fra loro: fuoco"
+},
+{
+"chi": "zack",
+"chiave": "zack/L’affitto della neve.",
+"testo": "L’affitto della neve.",
+"lingua": "it",
+"umore": "sornione",
+"forza": "normale",
+"dove": "krampus fra loro: fuoco"
+},
+{
+"chi": "perchta",
+"chiave": "perchta/L’affitto della neve.",
+"testo": "L’affitto della neve.",
+"lingua": "it",
+"umore": "sornione",
+"forza": "normale",
+"dove": "krampus fra loro: fuoco"
+},
+{
+"chi": "lumpi",
+"chiave": "lumpi/L’affitto della neve.",
+"testo": "L’affitto della neve.",
+"lingua": "it",
+"umore": "sornione",
+"forza": "normale",
+"dove": "krampus fra loro: fuoco"
+},
+{
+"chi": "murl",
+"chiave": "murl/E tu?",
+"testo": "E tu?",
+"lingua": "it",
+"umore": "stupito",
+"forza": "normale",
+"dove": "krampus fra loro: fuoco"
+},
+{
+"chi": "vroni",
+"chiave": "vroni/E tu?",
+"testo": "E tu?",
+"lingua": "it",
+"umore": "stupito",
+"forza": "normale",
+"dove": "krampus fra loro: fuoco"
+},
+{
+"chi": "zottel",
+"chiave": "zottel/E tu?",
+"testo": "E tu?",
+"lingua": "it",
+"umore": "stupito",
+"forza": "normale",
+"dove": "krampus fra loro: fuoco"
+},
+{
+"chi": "zack",
+"chiave": "zack/E tu?",
+"testo": "E tu?",
+"lingua": "it",
+"umore": "stupito",
+"forza": "normale",
+"dove": "krampus fra loro: fuoco"
+},
+{
+"chi": "perchta",
+"chiave": "perchta/E tu?",
+"testo": "E tu?",
+"lingua": "it",
+"umore": "stupito",
+"forza": "normale",
+"dove": "krampus fra loro: fuoco"
+},
+{
+"chi": "lumpi",
+"chiave": "lumpi/E tu?",
+"testo": "E tu?",
+"lingua": "it",
+"umore": "stupito",
+"forza": "normale",
+"dove": "krampus fra loro: fuoco"
+},
+{
+"chi": "murl",
+"chiave": "murl/Gliel’ho data. Un secchio a testa, dentro la macchina.",
+"testo": "Gliel’ho data. Un secchio a testa, dentro la macchina.",
+"lingua": "it",
+"umore": "sornione",
+"forza": "normale",
+"dove": "krampus fra loro: fuoco"
+},
+{
+"chi": "vroni",
+"chiave": "vroni/Gliel’ho data. Un secchio a testa, dentro la macchina.",
+"testo": "Gliel’ho data. Un secchio a testa, dentro la macchina.",
+"lingua": "it",
+"umore": "sornione",
+"forza": "normale",
+"dove": "krampus fra loro: fuoco"
+},
+{
+"chi": "zottel",
+"chiave": "zottel/Gliel’ho data. Un secchio a testa, dentro la macchina.",
+"testo": "Gliel’ho data. Un secchio a testa, dentro la macchina.",
+"lingua": "it",
+"umore": "sornione",
+"forza": "normale",
+"dove": "krampus fra loro: fuoco"
+},
+{
+"chi": "zack",
+"chiave": "zack/Gliel’ho data. Un secchio a testa, dentro la macchina.",
+"testo": "Gliel’ho data. Un secchio a testa, dentro la macchina.",
+"lingua": "it",
+"umore": "sornione",
+"forza": "normale",
+"dove": "krampus fra loro: fuoco"
+},
+{
+"chi": "perchta",
+"chiave": "perchta/Gliel’ho data. Un secchio a testa, dentro la macchina.",
+"testo": "Gliel’ho data. Un secchio a testa, dentro la macchina.",
+"lingua": "it",
+"umore": "sornione",
+"forza": "normale",
+"dove": "krampus fra loro: fuoco"
+},
+{
+"chi": "lumpi",
+"chiave": "lumpi/Gliel’ho data. Un secchio a testa, dentro la macchina.",
+"testo": "Gliel’ho data. Un secchio a testa, dentro la macchina.",
+"lingua": "it",
+"umore": "sornione",
+"forza": "normale",
+"dove": "krampus fra loro: fuoco"
+},
+{
+"chi": "murl",
+"chiave": "murl/Mi hanno offerto un lavoro, quelli con la giacca color prugna. Dovevo spaventare chi non firma.",
+"testo": "Mi hanno offerto un lavoro, quelli con la giacca color prugna. Dovevo spaventare chi non firma.",
+"lingua": "it",
+"umore": "serio",
+"forza": "normale",
+"dove": "krampus fra loro: fuoco"
+},
+{
+"chi": "vroni",
+"chiave": "vroni/Mi hanno offerto un lavoro, quelli con la giacca color prugna. Dovevo spaventare chi non firma.",
+"testo": "Mi hanno offerto un lavoro, quelli con la giacca color prugna. Dovevo spaventare chi non firma.",
+"lingua": "it",
+"umore": "serio",
+"forza": "normale",
+"dove": "krampus fra loro: fuoco"
+},
+{
+"chi": "zottel",
+"chiave": "zottel/Mi hanno offerto un lavoro, quelli con la giacca color prugna. Dovevo spaventare chi non firma.",
+"testo": "Mi hanno offerto un lavoro, quelli con la giacca color prugna. Dovevo spaventare chi non firma.",
+"lingua": "it",
+"umore": "serio",
+"forza": "normale",
+"dove": "krampus fra loro: fuoco"
+},
+{
+"chi": "zack",
+"chiave": "zack/Mi hanno offerto un lavoro, quelli con la giacca color prugna. Dovevo spaventare chi non firma.",
+"testo": "Mi hanno offerto un lavoro, quelli con la giacca color prugna. Dovevo spaventare chi non firma.",
+"lingua": "it",
+"umore": "serio",
+"forza": "normale",
+"dove": "krampus fra loro: fuoco"
+},
+{
+"chi": "perchta",
+"chiave": "perchta/Mi hanno offerto un lavoro, quelli con la giacca color prugna. Dovevo spaventare chi non firma.",
+"testo": "Mi hanno offerto un lavoro, quelli con la giacca color prugna. Dovevo spaventare chi non firma.",
+"lingua": "it",
+"umore": "serio",
+"forza": "normale",
+"dove": "krampus fra loro: fuoco"
+},
+{
+"chi": "lumpi",
+"chiave": "lumpi/Mi hanno offerto un lavoro, quelli con la giacca color prugna. Dovevo spaventare chi non firma.",
+"testo": "Mi hanno offerto un lavoro, quelli con la giacca color prugna. Dovevo spaventare chi non firma.",
+"lingua": "it",
+"umore": "serio",
+"forza": "normale",
+"dove": "krampus fra loro: fuoco"
+},
+{
+"chi": "murl",
+"chiave": "murl/E perché non l’hai preso?",
+"testo": "E perché non l’hai preso?",
+"lingua": "it",
+"umore": "stupito",
+"forza": "normale",
+"dove": "krampus fra loro: fuoco"
+},
+{
+"chi": "vroni",
+"chiave": "vroni/E perché non l’hai preso?",
+"testo": "E perché non l’hai preso?",
+"lingua": "it",
+"umore": "stupito",
+"forza": "normale",
+"dove": "krampus fra loro: fuoco"
+},
+{
+"chi": "zottel",
+"chiave": "zottel/E perché non l’hai preso?",
+"testo": "E perché non l’hai preso?",
+"lingua": "it",
+"umore": "stupito",
+"forza": "normale",
+"dove": "krampus fra loro: fuoco"
+},
+{
+"chi": "zack",
+"chiave": "zack/E perché non l’hai preso?",
+"testo": "E perché non l’hai preso?",
+"lingua": "it",
+"umore": "stupito",
+"forza": "normale",
+"dove": "krampus fra loro: fuoco"
+},
+{
+"chi": "perchta",
+"chiave": "perchta/E perché non l’hai preso?",
+"testo": "E perché non l’hai preso?",
+"lingua": "it",
+"umore": "stupito",
+"forza": "normale",
+"dove": "krampus fra loro: fuoco"
+},
+{
+"chi": "lumpi",
+"chiave": "lumpi/E perché non l’hai preso?",
+"testo": "E perché non l’hai preso?",
+"lingua": "it",
+"umore": "stupito",
+"forza": "normale",
+"dove": "krampus fra loro: fuoco"
+},
+{
+"chi": "murl",
+"chiave": "murl/C’era da timbrare. Io spavento quando me la sento.",
+"testo": "C’era da timbrare. Io spavento quando me la sento.",
+"lingua": "it",
+"umore": "sornione",
+"forza": "normale",
+"dove": "krampus fra loro: fuoco"
+},
+{
+"chi": "vroni",
+"chiave": "vroni/C’era da timbrare. Io spavento quando me la sento.",
+"testo": "C’era da timbrare. Io spavento quando me la sento.",
+"lingua": "it",
+"umore": "sornione",
+"forza": "normale",
+"dove": "krampus fra loro: fuoco"
+},
+{
+"chi": "zottel",
+"chiave": "zottel/C’era da timbrare. Io spavento quando me la sento.",
+"testo": "C’era da timbrare. Io spavento quando me la sento.",
+"lingua": "it",
+"umore": "sornione",
+"forza": "normale",
+"dove": "krampus fra loro: fuoco"
+},
+{
+"chi": "zack",
+"chiave": "zack/C’era da timbrare. Io spavento quando me la sento.",
+"testo": "C’era da timbrare. Io spavento quando me la sento.",
+"lingua": "it",
+"umore": "sornione",
+"forza": "normale",
+"dove": "krampus fra loro: fuoco"
+},
+{
+"chi": "perchta",
+"chiave": "perchta/C’era da timbrare. Io spavento quando me la sento.",
+"testo": "C’era da timbrare. Io spavento quando me la sento.",
+"lingua": "it",
+"umore": "sornione",
+"forza": "normale",
+"dove": "krampus fra loro: fuoco"
+},
+{
+"chi": "lumpi",
+"chiave": "lumpi/C’era da timbrare. Io spavento quando me la sento.",
+"testo": "C’era da timbrare. Io spavento quando me la sento.",
+"lingua": "it",
+"umore": "sornione",
+"forza": "normale",
+"dove": "krampus fra loro: fuoco"
+},
+{
+"chi": "zack",
+"chiave": "zack/Oggi ho fatto un salto che chi non c’era non ci crede.",
+"testo": "Oggi ho fatto un salto che chi non c’era non ci crede.",
+"lingua": "it",
+"umore": "felice",
+"forza": "normale",
+"dove": "krampus fra loro: fuoco"
+},
+{
+"chi": "vroni",
+"chiave": "vroni/Io c’ero.",
+"testo": "Io c’ero.",
+"lingua": "it",
+"umore": "serio",
+"forza": "normale",
+"dove": "krampus fra loro: fuoco"
+},
+{
+"chi": "zack",
+"chiave": "zack/E?",
+"testo": "E?",
+"lingua": "it",
+"umore": "felice",
+"forza": "normale",
+"dove": "krampus fra loro: fuoco"
+},
+{
+"chi": "vroni",
+"chiave": "vroni/Non ci credo lo stesso.",
+"testo": "Non ci credo lo stesso.",
+"lingua": "it",
+"umore": "sornione",
+"forza": "normale",
+"dove": "krampus fra loro: fuoco"
+},
+{
+"chi": "lumpi",
+"chiave": "lumpi/Oggi un signore mi ha chiesto una foto.",
+"testo": "Oggi un signore mi ha chiesto una foto.",
+"lingua": "it",
+"umore": "felice",
+"forza": "normale",
+"dove": "krampus fra loro: fuoco"
+},
+{
+"chi": "murl",
+"chiave": "murl/E tu hai fatto paura?",
+"testo": "E tu hai fatto paura?",
+"lingua": "it",
+"umore": "serio",
+"forza": "normale",
+"dove": "krampus fra loro: fuoco"
+},
+{
+"chi": "lumpi",
+"chiave": "lumpi/Ho fatto il pollice.",
+"testo": "Ho fatto il pollice.",
+"lingua": "it",
+"umore": "preoccupato",
+"forza": "normale",
+"dove": "krampus fra loro: fuoco"
+},
+{
+"chi": "murl",
+"chiave": "murl/Il pollice.",
+"testo": "Il pollice.",
+"lingua": "it",
+"umore": "stupito",
+"forza": "normale",
+"dove": "krampus fra loro: fuoco"
+},
+{
+"chi": "lumpi",
+"chiave": "lumpi/Però era un pollice cattivo.",
+"testo": "Però era un pollice cattivo.",
+"lingua": "it",
+"umore": "sornione",
+"forza": "normale",
+"dove": "krampus fra loro: fuoco"
+},
+{
+"chi": "zottel",
+"chiave": "zottel/Ho fame.",
+"testo": "Ho fame.",
+"lingua": "it",
+"umore": "triste",
+"forza": "normale",
+"dove": "krampus fra loro: fuoco"
+},
+{
+"chi": "perchta",
+"chiave": "perchta/Hai mangiato adesso.",
+"testo": "Hai mangiato adesso.",
+"lingua": "it",
+"umore": "seccato",
+"forza": "normale",
+"dove": "krampus fra loro: fuoco"
+},
+{
+"chi": "zottel",
+"chiave": "zottel/Ho fame per dopo.",
+"testo": "Ho fame per dopo.",
+"lingua": "it",
+"umore": "triste",
+"forza": "normale",
+"dove": "krampus fra loro: fuoco"
+},
+{
+"chi": "murl",
+"chiave": "murl/Chi ha messo legna bagnata?",
+"testo": "Chi ha messo legna bagnata?",
+"lingua": "it",
+"umore": "seccato",
+"forza": "normale",
+"dove": "krampus fra loro: fuoco"
+},
+{
+"chi": "vroni",
+"chiave": "vroni/Era asciutta. Poi ci si è seduto Zottel.",
+"testo": "Era asciutta. Poi ci si è seduto Zottel.",
+"lingua": "it",
+"umore": "sornione",
+"forza": "normale",
+"dove": "krampus fra loro: fuoco"
+},
+{
+"chi": "zottel",
+"chiave": "zottel/Ero bagnato io.",
+"testo": "Ero bagnato io.",
+"lingua": "it",
+"umore": "serio",
+"forza": "normale",
+"dove": "krampus fra loro: fuoco"
+},
+{
+"chi": "murl",
+"chiave": "murl/Allora la prossima volta accendo te.",
+"testo": "Allora la prossima volta accendo te.",
+"lingua": "it",
+"umore": "seccato",
+"forza": "normale",
+"dove": "krampus fra loro: fuoco"
+},
+{
+"chi": "murl",
+"chiave": "murl/Domani si riparte?",
+"testo": "Domani si riparte?",
+"lingua": "it",
+"umore": "serio",
+"forza": "normale",
+"dove": "krampus fra loro: fuoco"
+},
+{
+"chi": "vroni",
+"chiave": "vroni/Domani si riparte?",
+"testo": "Domani si riparte?",
+"lingua": "it",
+"umore": "serio",
+"forza": "normale",
+"dove": "krampus fra loro: fuoco"
+},
+{
+"chi": "zottel",
+"chiave": "zottel/Domani si riparte?",
+"testo": "Domani si riparte?",
+"lingua": "it",
+"umore": "serio",
+"forza": "normale",
+"dove": "krampus fra loro: fuoco"
+},
+{
+"chi": "zack",
+"chiave": "zack/Domani si riparte?",
+"testo": "Domani si riparte?",
+"lingua": "it",
+"umore": "serio",
+"forza": "normale",
+"dove": "krampus fra loro: fuoco"
+},
+{
+"chi": "perchta",
+"chiave": "perchta/Domani si riparte?",
+"testo": "Domani si riparte?",
+"lingua": "it",
+"umore": "serio",
+"forza": "normale",
+"dove": "krampus fra loro: fuoco"
+},
+{
+"chi": "lumpi",
+"chiave": "lumpi/Domani si riparte?",
+"testo": "Domani si riparte?",
+"lingua": "it",
+"umore": "serio",
+"forza": "normale",
+"dove": "krampus fra loro: fuoco"
+},
+{
+"chi": "murl",
+"chiave": "murl/Lo dici tutte le sere.",
+"testo": "Lo dici tutte le sere.",
+"lingua": "it",
+"umore": "sornione",
+"forza": "normale",
+"dove": "krampus fra loro: fuoco"
+},
+{
+"chi": "vroni",
+"chiave": "vroni/Lo dici tutte le sere.",
+"testo": "Lo dici tutte le sere.",
+"lingua": "it",
+"umore": "sornione",
+"forza": "normale",
+"dove": "krampus fra loro: fuoco"
+},
+{
+"chi": "zottel",
+"chiave": "zottel/Lo dici tutte le sere.",
+"testo": "Lo dici tutte le sere.",
+"lingua": "it",
+"umore": "sornione",
+"forza": "normale",
+"dove": "krampus fra loro: fuoco"
+},
+{
+"chi": "zack",
+"chiave": "zack/Lo dici tutte le sere.",
+"testo": "Lo dici tutte le sere.",
+"lingua": "it",
+"umore": "sornione",
+"forza": "normale",
+"dove": "krampus fra loro: fuoco"
+},
+{
+"chi": "perchta",
+"chiave": "perchta/Lo dici tutte le sere.",
+"testo": "Lo dici tutte le sere.",
+"lingua": "it",
+"umore": "sornione",
+"forza": "normale",
+"dove": "krampus fra loro: fuoco"
+},
+{
+"chi": "lumpi",
+"chiave": "lumpi/Lo dici tutte le sere.",
+"testo": "Lo dici tutte le sere.",
+"lingua": "it",
+"umore": "sornione",
+"forza": "normale",
+"dove": "krampus fra loro: fuoco"
+},
+{
+"chi": "murl",
+"chiave": "murl/Perché siamo nomadi.",
+"testo": "Perché siamo nomadi.",
+"lingua": "it",
+"umore": "serio",
+"forza": "normale",
+"dove": "krampus fra loro: fuoco"
+},
+{
+"chi": "vroni",
+"chiave": "vroni/Perché siamo nomadi.",
+"testo": "Perché siamo nomadi.",
+"lingua": "it",
+"umore": "serio",
+"forza": "normale",
+"dove": "krampus fra loro: fuoco"
+},
+{
+"chi": "zottel",
+"chiave": "zottel/Perché siamo nomadi.",
+"testo": "Perché siamo nomadi.",
+"lingua": "it",
+"umore": "serio",
+"forza": "normale",
+"dove": "krampus fra loro: fuoco"
+},
+{
+"chi": "zack",
+"chiave": "zack/Perché siamo nomadi.",
+"testo": "Perché siamo nomadi.",
+"lingua": "it",
+"umore": "serio",
+"forza": "normale",
+"dove": "krampus fra loro: fuoco"
+},
+{
+"chi": "perchta",
+"chiave": "perchta/Perché siamo nomadi.",
+"testo": "Perché siamo nomadi.",
+"lingua": "it",
+"umore": "serio",
+"forza": "normale",
+"dove": "krampus fra loro: fuoco"
+},
+{
+"chi": "lumpi",
+"chiave": "lumpi/Perché siamo nomadi.",
+"testo": "Perché siamo nomadi.",
+"lingua": "it",
+"umore": "serio",
+"forza": "normale",
+"dove": "krampus fra loro: fuoco"
+},
+{
+"chi": "murl",
+"chiave": "murl/Nomadi, sì. Ma chi le sposta le balle di paglia?",
+"testo": "Nomadi, sì. Ma chi le sposta le balle di paglia?",
+"lingua": "it",
+"umore": "sornione",
+"forza": "normale",
+"dove": "krampus fra loro: fuoco"
+},
+{
+"chi": "vroni",
+"chiave": "vroni/Nomadi, sì. Ma chi le sposta le balle di paglia?",
+"testo": "Nomadi, sì. Ma chi le sposta le balle di paglia?",
+"lingua": "it",
+"umore": "sornione",
+"forza": "normale",
+"dove": "krampus fra loro: fuoco"
+},
+{
+"chi": "zottel",
+"chiave": "zottel/Nomadi, sì. Ma chi le sposta le balle di paglia?",
+"testo": "Nomadi, sì. Ma chi le sposta le balle di paglia?",
+"lingua": "it",
+"umore": "sornione",
+"forza": "normale",
+"dove": "krampus fra loro: fuoco"
+},
+{
+"chi": "zack",
+"chiave": "zack/Nomadi, sì. Ma chi le sposta le balle di paglia?",
+"testo": "Nomadi, sì. Ma chi le sposta le balle di paglia?",
+"lingua": "it",
+"umore": "sornione",
+"forza": "normale",
+"dove": "krampus fra loro: fuoco"
+},
+{
+"chi": "perchta",
+"chiave": "perchta/Nomadi, sì. Ma chi le sposta le balle di paglia?",
+"testo": "Nomadi, sì. Ma chi le sposta le balle di paglia?",
+"lingua": "it",
+"umore": "sornione",
+"forza": "normale",
+"dove": "krampus fra loro: fuoco"
+},
+{
+"chi": "lumpi",
+"chiave": "lumpi/Nomadi, sì. Ma chi le sposta le balle di paglia?",
+"testo": "Nomadi, sì. Ma chi le sposta le balle di paglia?",
+"lingua": "it",
+"umore": "sornione",
+"forza": "normale",
+"dove": "krampus fra loro: fuoco"
+},
+{
+"chi": "murl",
+"chiave": "murl/…Dopodomani.",
+"testo": "…Dopodomani.",
+"lingua": "it",
+"umore": "sornione",
+"forza": "normale",
+"dove": "krampus fra loro: fuoco"
+},
+{
+"chi": "vroni",
+"chiave": "vroni/…Dopodomani.",
+"testo": "…Dopodomani.",
+"lingua": "it",
+"umore": "sornione",
+"forza": "normale",
+"dove": "krampus fra loro: fuoco"
+},
+{
+"chi": "zottel",
+"chiave": "zottel/…Dopodomani.",
+"testo": "…Dopodomani.",
+"lingua": "it",
+"umore": "sornione",
+"forza": "normale",
+"dove": "krampus fra loro: fuoco"
+},
+{
+"chi": "zack",
+"chiave": "zack/…Dopodomani.",
+"testo": "…Dopodomani.",
+"lingua": "it",
+"umore": "sornione",
+"forza": "normale",
+"dove": "krampus fra loro: fuoco"
+},
+{
+"chi": "perchta",
+"chiave": "perchta/…Dopodomani.",
+"testo": "…Dopodomani.",
+"lingua": "it",
+"umore": "sornione",
+"forza": "normale",
+"dove": "krampus fra loro: fuoco"
+},
+{
+"chi": "lumpi",
+"chiave": "lumpi/…Dopodomani.",
+"testo": "…Dopodomani.",
+"lingua": "it",
+"umore": "sornione",
+"forza": "normale",
+"dove": "krampus fra loro: fuoco"
+}
+]

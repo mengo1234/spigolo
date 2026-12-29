@@ -368,6 +368,8 @@ def perse(vero, sentito):
         else:
             da += meglio[1] + k - 1
     return male / max(1, len(conta))
+# quanto forte, se il copione lo dice: decibel in più, quanto deve muoversi la voce, passo
+FORZE = {'piano': (-3.5, -.3, .96), 'normale': (0, 0, 1), 'alta': (1.2, .3, 1.02), 'grido': (2.2, .7, 1.04)}
 
 
 def incidi(modello, copione, cartella, parte, parti, rifai=None):
@@ -385,6 +387,8 @@ def incidi(modello, copione, cartella, parte, parti, rifai=None):
     for i, q in [(i, q) for i, q in enumerate(righe) if not rifai or str(i) in toni][int(parte)::int(parti)]:
         P = cast[q.get('timbro') or {'p0': 'luca', 'p1': 'marta', 'p2': 'samuel', 'p3': 'otto', 'p4': 'nives', 'p5': 'jonas'}.get(q['chi'], q['chi'])]  # timbro: chi presta la voce, quando chi parla è la folla
         ritmo, forza, pausa, vivo = UMORI[q['umore']]
+        su, mossa, svelta = FORZE[q.get('forza') or 'normale']
+        ritmo, forza, vivo = ritmo * svelta, forza + su, vivo + mossa
         st, tedesco = S.stile(P['pesi'], P['passo'], P['intreccio']), q['lingua'] == 'de'
         legge_tutto = q['testo'] if re.search(r'[.!?…]$', q['testo']) else q['testo'] + '.'  # una scelta scritta senza punto si legge comunque fino in fondo
         if q.get('lettura'):

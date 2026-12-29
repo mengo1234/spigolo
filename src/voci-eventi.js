@@ -22,7 +22,7 @@ export function ascoltaEventi(voce, vivo = mondo) {
       if (voce.accesa && testo !== 'Lei viene con noi') voce.attorno.fumetto(n, testo, u?.testo === testo ? u.motivo : '')
     }),
     // ti hanno urtato o colpito: Bomba se ne lamenta
-    vivo.su('colpito', ({chi}) => { if (chi === 'tu' && voce.accesa) voce.attorno.dice('urtato', .25, 2) }),
+    vivo.su('colpito', ({chi}) => { if (chi === 'tu' && voce.accesa) voce.attorno.urtato() }),
     vivo.su('ricercato', ({stelle}) => {
       const prima = livello
       livello = stelle

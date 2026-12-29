@@ -22,7 +22,7 @@ export const FILE = {
 /** Frasi scritte sullo schermo, messaggi e insegne: si leggono, nessuno le dice. Un file nuovo con frasi va messo in un elenco o nell'altro, e la prova lo chiede. */
 export const SOLO_SCRITTE = ['impostazioni', 'segreti', 'main', 'maestro', 'maestro-tavola', 'telefono', 'telefono-messaggi', 'telefono-vista', 'marche', 'peso', 'sull-acqua', 'disegni', 'percorsi-segreti', 'primi-passi', 'prova-ritardo', 'scorte-monte', 'sopravvivi', 'danni', 'passi-leva', 'regia-montagna', 'giochi', 'avventura', 'stranezze', 'imprese', 'imprese-storie']
 /** Qui le voci passano da `voce.di` e hanno già la loro prova (voci, voci-fuori, regia-voci, battute-da-incidere). */
-export const ALTROVE = ['fermo-dialoghi', 'festa', 'frasi', 'incontri', 'spacciatori', 'strade-missioni', 'risposte-bomba', 'trama', 'trama-storie', 'trama-firma', 'trama-valquieta', 'storia', 'finale', 'palco', 'voce', 'caduta', 'lezioni', 'tavola', 'chiosco', 'dispensa', 'rinforzi', 'sfide', 'sfide-gente', 'valanga-scena', 'locanda', 'voci-banco', 'personaggi']
+export const ALTROVE = ['fermo-dialoghi', 'festa', 'frasi', 'incontri', 'spacciatori', 'strade-missioni', 'risposte-bomba', 'bomba-risposte', 'trama', 'trama-storie', 'trama-firma', 'trama-valquieta', 'storia', 'finale', 'palco', 'voce', 'caduta', 'lezioni', 'tavola', 'chiosco', 'dispensa', 'rinforzi', 'sfide', 'sfide-gente', 'valanga-scena', 'locanda', 'voci-banco', 'personaggi']
 
 /** [{ chi, testo, motivo, da }] senza doppioni per la stessa persona. */
 export async function frasiVicine() {

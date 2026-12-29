@@ -10,6 +10,7 @@ import { legaBocca, altriDati } from './labbra-voce.js'
 import { parlaOra } from './chi-parla.js'
 import { registro, profilo } from './profili-voci.js'
 import { RISPOSTE, PERCHE } from './risposte-bomba.js'
+import { Risponde } from './bomba-risposte.js'
 
 export const VOCI = { insieme: 3, memoria: 14, attesa: 0.8, chiara: 14, lontano: 34, risponde: 11, pausa: 5 } // voci chiare insieme, pacchetti tenuti, secondi per caricare, metri entro cui la musica si abbassa, metri, metri entro cui Bomba risponde, secondi fra due risposte
 const nudo = (t) => t.replace(/[«»“”]/g, ''), distanza = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), uno = (L) => L[Math.random() * L.length | 0]
@@ -20,7 +21,7 @@ export function apri({ testi, voci }) {
 
 export class VociIntorno {
   constructor(suono, indice = null) {
-    this.suono = suono; this.banca = new Incisioni(suono); this.banca.quanti = VOCI.memoria; this.indice = indice && apri(indice); this.vive = []; this.attesa = []; this.ultime = new Map(); this.sentiti = []; this.risposta = null; this.zitto = 0; this.pronte = 0; this.mute = []; this.eraCaduto = false
+    this.suono = suono; this.banca = new Incisioni(suono); this.banca.quanti = VOCI.memoria; this.indice = indice && apri(indice); this.vive = []; this.attesa = []; this.ultime = new Map(); this.sentiti = []; this.risposta = null; this.zitto = 0; this.pronte = 0; this.mute = []; this.eraCaduto = false; this.risponde = new Risponde(); this.forse = new Risponde(() => 0) // forse: sa solo se la trama ha qualcosa da dire per quel motivo
   }
   prepara() { return (this.chiesto ??= this.indice ? Promise.resolve() : import('./voci-gente-indice.json').then((m) => { this.indice = apri(m.default); return import('./visemi-gente.js').then((v) => altriDati(v.default)).catch(() => {}) }).catch(() => { this.chiesto = null })) }
   /** Una lettura della frase con questa voce, mai la stessa di prima se ce n'è un'altra. */
@@ -40,7 +41,7 @@ export class VociIntorno {
   zittisci() { for (const v of [...this.vive]) this.ferma(v); this.attesa = []; this.risposta = null }
 
   suona(q, S, camera, basso) {
-    const c = this.suono.c, io = q.voce === 'bomba', p = q.p ?? null, u = io ? { r: 0, pan: 0, volume: .62, taglio: 12000 } : proiezione(p, S.d, camera)
+    const c = this.suono.c, io = q.voce === 'bomba', p = q.p ?? null, u = io ? { r: 0, pan: 0, volume: .62 * ({ piano: .7, alta: 1.1, grido: 1.25 }[q.forza] ?? 1), taglio: 12000 } : proiezione(p, S.d, camera)
     if (!io && (u.r > VOCI.lontano || p.vivo === false)) return false
     if (this.vive.length >= VOCI.insieme) { const peggio = this.vive.reduce((a, b) => (b.r > a.r ? b : a)); if (peggio.r <= u.r) return false; this.ferma(peggio) } // tre voci si seguono, quattro no: tace la più lontana
     const fonte = this.banca.crea(q.taglio); if (!fonte) return false
@@ -61,12 +62,19 @@ export class VociIntorno {
   }
 
   // ───────── Bomba
-  dice(gruppo, fra = 0, vale = 3) { const c = this.suono?.c; if (!c || !this.indice?.bomba || c.currentTime < this.zitto || this.risposta) return false; this.risposta = { gruppo, da: c.currentTime + fra, scade: c.currentTime + fra + vale }; return true }
+  dice(gruppo, fra = 0, vale = 3, battuta = null) { const c = this.suono?.c; if (!c || !this.indice?.bomba || c.currentTime < this.zitto || this.risposta) return false; this.risposta = { gruppo, battuta, da: c.currentTime + fra, scade: c.currentTime + fra + vale }; return true }
+  /** Ti hanno colpito o urtato. */
+  urtato() { const t = this.suono?.c?.currentTime ?? 0; this.dice('urtato', .25, 2, Math.random() < .3 ? null : this.risponde.risposta('urtato', { t: Math.max(t, this.risponde.pronto) })) }
   /** Qualcuno ti ha detto qualcosa: gli rispondi quando ha finito. Fra loro parlano da soli. */
-  replica(q, r, dura) { const g = PERCHE[q.motivo] ?? PERCHE[q.motivo.replace(/, .*/, '')]; if (g && r < VOCI.risponde) this.dice(g, dura + .18 + Math.random() * .3) }
+  replica(q, r, dura) {
+    if (r >= VOCI.risponde) return; const m = q.motivo.replace(/, .*/, ''), g = PERCHE[q.motivo] ?? PERCHE[m], fra = dura + .18 + Math.random() * .3, a = q.p?.bimbo || q.p?.persona?.spec?.bambino ? 'bimbo' : q.p?.preso || q.p?.ruolo === 'pattuglia' ? 'carabiniere' : 'gente'
+    if (!this.forse.risposta(m, { a })) return void (g && this.dice(g, fra)) // la trama non ha battute per questo motivo: quelle brevi
+    const b = this.risponde.risposta(m, { a, t: this.suono.c.currentTime }); if (b) this.dice(g, fra, 3, g && a === 'gente' && Math.random() < .3 ? null : b) // null: questa volta sta zitto
+  }
   bomba(S, camera, basso) {
     const q = this.risposta, t = this.suono.c.currentTime; if (!q || t < q.da) return; if (t > q.scade) { this.risposta = null; return }
-    if (!q.pronta) { const testi = RISPOSTE[q.gruppo].filter((x) => x !== this.detta && this.indice.bomba.has(nudo(x))); if (!testi.length) { this.risposta = null; return } const testo = uno(testi); q.pronta = { voce: 'bomba', testo, taglio: this.presa('bomba', testo) }; this.banca.carica(q.pronta.taglio[0]) }
+    if (q.battuta && !q.pronta && this.indice.bomba.has(nudo(q.battuta.testo))) { q.pronta = { voce: 'bomba', testo: q.battuta.testo, forza: q.battuta.f, taglio: this.presa('bomba', q.battuta.testo) }; this.banca.carica(q.pronta.taglio[0]) }
+    if (!q.pronta) { const testi = (RISPOSTE[q.gruppo] ?? []).filter((x) => x !== this.detta && this.indice.bomba.has(nudo(x))); if (!testi.length) { this.risposta = null; return } const testo = uno(testi); q.pronta = { voce: 'bomba', testo, taglio: this.presa('bomba', testo) }; this.banca.carica(q.pronta.taglio[0]) }
     if (!this.banca.pronte.has(q.pronta.taglio[0])) return; this.risposta = null; if (this.suona(q.pronta, S, camera, basso)) { this.detta = q.pronta.testo; this.zitto = t + q.pronta.taglio[2] + VOCI.pausa }
   }
 
