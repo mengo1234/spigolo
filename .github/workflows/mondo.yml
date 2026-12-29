@@ -1,0 +1,104 @@
+name: Mondo Windows su Mac
+run-name: Mondo ${{ github.event.head_commit.message }}
+on:
+  push:
+    branches: ['codex/mondo-mac-*']
+    paths: [prove/mondo-mac.txt]
+permissions:
+  contents: read
+jobs:
+  confronto:
+    runs-on: macos-latest
+    timeout-minutes: 55
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        prova: [originale]
+    env:
+      PORTA: 5410
+      ANGOLO: metal
+      CHROME: /Applications/Google Chrome.app/Contents/MacOS/Google Chrome
+      LIVELLO: ultra
+      SU: spento
+      PASSO_FISSO: 1
+      PROVA: ${{ matrix.prova }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - id: base
+        run: |
+          read -r base tema < prove/mondo-mac.txt
+          [[ "$base" =~ ^[0-9a-f]{40}$ && "$tema" =~ ^[a-z-]+$ ]]
+          echo "sha=$base" >> "$GITHUB_OUTPUT"
+          echo "TEMA=$tema" >> "$GITHUB_ENV"
+          npm ci --no-audit --no-fund
+          mkdir -p prove/uscite/mondo
+      - shell: bash
+        run: |
+          set -euo pipefail
+          export PANCA=originale SOCCORSO=originale
+          node prove/mondo-invio-oggetti.mjs --secco
+          d=prove/uscite/mondo
+          node node_modules/vite/bin/vite.js --host 127.0.0.1 --port "$PORTA" --strictPort > "$d/vite.log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" || true' EXIT
+          curl --retry 20 --retry-connrefused --retry-delay 1 -fsS "http://127.0.0.1:$PORTA/" >/dev/null
+          node prove/mondo-oggetti-tavola.mjs --mac "$PORTA" "$d/prima"
+          node prove/mondo-invio-oggetti.mjs --mac "$PORTA" "$d/dopo"
+          node prove/mondo-oggetti-tavola.mjs --coppia "$d/prima" "$d/dopo"
+          for lato in prima dopo; do
+            node prove/mondo-invio-oggetti.mjs --leggi "$d/$lato"
+          done
+          # Ordine invertito e processi Chrome nuovi per la misura senza gl.finish.
+          node prove/mondo-invio-oggetti.mjs --ritardo "$PORTA" "$d/tempo-dopo"
+          node prove/mondo-oggetti-tavola.mjs --ritardo "$PORTA" "$d/tempo-prima"
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict'
+          import {readFileSync,writeFileSync} from 'node:fs'
+          import {campione} from './prove/mondo-ritardo-oggetti.mjs'
+          const root='prove/uscite/mondo/'
+          const json=path=>JSON.parse(readFileSync(root+path+'.json','utf8'))
+          const soggetti=[10090,10107,10124,10396]
+          const misura=(righe)=>{
+            const q=righe.filter(x=>soggetti.includes(x.seme))
+            assert.equal(q.length,7)
+            assert.equal(new Set(q.map(x=>x.seme+'/'+x.tipo+'/'+x.lato)).size,7)
+            return {pieni:q.filter(x=>x.parti>0&&x.inviate===x.parti).length,
+              parziali:q.filter(x=>x.inviate>0&&x.inviate<x.parti).length}
+          }
+          const esiti=[]
+          for(const lato of ['prima','dopo']){
+            const serie=json('tempo-'+lato+'/ritardo').filter(f=>f.modo==='scena'&&f.n>=0)
+            assert(serie.length>=360)
+            let parziali=0, primo=null, ricadute=0
+            for(const [i,f] of serie.entries()){
+              assert.equal(f.n,i)
+              const r=misura(f.righe)
+              parziali+=r.parziali
+              if(r.pieni===7)primo??=i
+              else if(primo!==null)ricadute++
+            }
+            for(const prefisso of ['','tempo-']){
+              const d=json(prefisso+lato+'/scena-panca-11-120')
+              const scelte=(d.scelte??[]).filter(x=>soggetti.includes(x.seme))
+              esiti.push({lato,prefisso,...misura(campione(d)),scelte:scelte.length,limite:d.limite,
+                vicini:scelte.filter(x=>x.banda===0).length,primo,ricadute,parzialiSerie:parziali})
+            }
+          }
+          console.table(esiti)
+          writeFileSync(root+'esiti.json',JSON.stringify(esiti,null,2))
+          assert(esiti.filter(e=>e.lato==='dopo').every(e=>e.scelte>0),'Prototipo inattivo')
+          JS
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mondo-${{ github.run_id }}-${{ matrix.prova }}
+          path: |
+            prove/uscite/mondo
+            !prove/uscite/mondo/sequenze/**
+          if-no-files-found: warn
