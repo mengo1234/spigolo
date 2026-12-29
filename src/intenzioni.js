@@ -162,7 +162,7 @@ export function strada(p, t, dt) {
   const { corpo: c, m, gruppo: g } = p, T = c.T; let M = p.mente
   if (!M) { M = p.mente = c.mente = new Mente(p.seme); M.libera = true; M.t = t; M.poi = t + .08 * caso(p.seme * 6.1); }
   if (!M.grezza) { M.grezza = new Float32Array(57); M.nuda = 0 } // la mente può venire dal tavolo (intenzioni di chi sta fermo): qui serve anche la posa di prima
-  if (m.riparo || g.spaventati || c.nuovo || c.cade || c.leva || M.nuda < 2) { M.nuda = m.riparo || g.spaventati || c.nuovo ? 0 : M.nuda + 1; M.tra = 1; M.voce = M.rido = M.cenno = M.occhio = 0; M.su = null; c.calmo = false; M.grezza.set(T); return } // chi ha paura non fa complimenti
+  if (m.riparo || m.salvo_ || g.spaventati || c.nuovo || c.cade || c.leva || M.nuda < 2) { M.nuda = m.riparo || m.salvo_ || g.spaventati || c.nuovo ? 0 : M.nuda + 1; M.tra = 1; M.voce = M.rido = M.cenno = M.occhio = 0; M.su = null; c.calmo = false; M.grezza.set(T); return } // chi ha paura non fa complimenti
   c.calmo = true
   // il copione ha cambiato posa di colpo: ci si passa come fa un corpo
   const R = M.grezza, q = Math.max(1, dt * 60), va = Math.hypot(c.vx, c.vz); let salta = 0
