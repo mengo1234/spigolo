@@ -11,11 +11,11 @@ try {
   for (const [nome, t, tinta] of [['abete', 0, 0.95], ['larice', 3, 1], ['latifoglia', 3, 0.82], ['cirmolo', 4, 0.95]]) {
     const viste = { '25m': [25, 0.35, 6, 45], '10m': [10, 0.35, 5, 68], '2m': [3.6, 0.35, 1.9, 58], 'piede-a': [0.95, 0.35, 0.3, 58], 'piede-b': [0.95, 2.4, 0.3, 58], ...(nome === 'latifoglia' ? { '45m': [45, 0.35, 6, 22], '80m': [80, 0.35, 6, 12.5], '130m': [130, 0.35, 6, 7.7] } : {}) }
     for (const [v, [d, a, mira, fov]] of Object.entries(viste)) {
-      const tri = await p.evaluate(async (t, tinta, segno, d, a, mira, fov) => {
+      const [tri, foto] = await p.evaluate(async (t, tinta, segno, d, a, mira, fov) => {
         const x = 13.7, z = -90; pianta([[x, z, 13, t], [x - 9, z - 16, 11, t], [x + 10, z - 20, 15, t]]); for (const P of B.piante.values()) for (let k = 0; k < P.tipi.length; k += 4) P.tipi[k + 1] = tinta * segno
-        let n; for (let i = 0; i < 3; i++) { n = guarda(x + Math.sin(a) * d, d < 2 ? 0.75 : 1.75, z + Math.cos(a) * d, x, mira, z, fov); await new Promise((r) => setTimeout(r, 120)) } return n
+        let n; for (let i = 0; i < 3; i++) { n = guarda(x + Math.sin(a) * d, d < 2 ? 0.75 : 1.75, z + Math.cos(a) * d, x, mira, z, fov); await new Promise((r) => setTimeout(r, 120)) } guarda(x + Math.sin(a) * d, d < 2 ? 0.75 : 1.75, z + Math.cos(a) * d, x, mira, z, fov); const foto = document.getElementById('c').toDataURL('image/jpeg', 0.92).split(',')[1]; return [n, foto] // la tela: davanti c'è la copertina del gioco
       }, t, tinta, nome === 'latifoglia' && versione === 'dopo' ? -1 : 1, d, a, mira, fov)
-      writeFileSync(join(DOVE, `${versione}-${nome}-${v}.jpg`), await p.screenshot({ type: 'jpeg', quality: 90 })); console.log(versione, nome, v, tri, 'triangoli')
+      writeFileSync(join(DOVE, `${versione}-${nome}-${v}.jpg`), Buffer.from(foto, 'base64')); console.log(versione, nome, v, tri, 'triangoli')
     }
   }
 } finally { await b.close(); console.log(errori.length, 'errori', errori.slice(0, 5)) }
