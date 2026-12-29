@@ -12,8 +12,8 @@ qui, giro = Path(__file__).resolve().parents[1], Path(sys.argv[1])
 # tappa, titolo, che cosa ascoltare, da che secondo, quanti secondi, fa parte del gioco a occhi chiusi
 PEZZI = [
     ('cresta_ferma', 'In cresta, fermo', 'Raffiche larghe e il filo di roccia che fischia. Prima c’era musica.', 4, 20, 'Cresta'),
-    ('bosco_fermo', 'Nel bosco, fermo', 'Vento fra gli aghi, uccelli, rami che scricchiolano e si scaricano.', 6, 24, 'Bosco'),
-    ('conca_ferma', 'Nella conca, fermo', 'Quasi silenzio: un torrente sotto la neve, un corvo lontano.', 6, 20, 'Conca'),
+    ('bosco_fermo', 'Nel bosco, fermo', 'Vento fra gli aghi, uccelli, rami che scricchiolano e si scaricano.', 12, 22, 'Bosco'),
+    ('conca_ferma', 'Nella conca, fermo', 'Quasi silenzio: un torrente sotto la neve e poco altro.', 6, 20, 'Conca'),
     ('paese', 'In paese', 'La fontana, voci lontane, la terrazza in festa.', 20, 20, 'Paese'),
     ('rifugio', 'Si entra e si esce dal rifugio', 'La porta, la stufa, la gente ai tavoli; poi di nuovo fuori.', 2, 40, 'Rifugio'),
     ('risalita', 'In seggiovia', 'Il motore della stazione che resta indietro.', 0, 20, None),
@@ -32,7 +32,7 @@ def trova(n, v):
 
 
 def mp3(f, da, dura):
-    r = subprocess.run(['ffmpeg', '-loglevel', 'error', '-ss', str(da), '-t', str(dura), '-i', str(f), '-af', f'afade=t=in:d=.3,afade=t=out:st={dura - .6}:d=.6', '-ac', '2', '-c:a', 'libmp3lame', '-b:a', '128k', '-f', 'mp3', 'pipe:1'], stdout=subprocess.PIPE, check=True)
+    r = subprocess.run(['ffmpeg', '-loglevel', 'error', '-ss', str(da), '-t', str(dura), '-i', str(f), '-af', f'afade=t=in:d=0.3,afade=t=out:st={dura - .6}:d=0.6', '-ac', '2', '-c:a', 'libmp3lame', '-b:a', '128k', '-f', 'mp3', 'pipe:1'], stdout=subprocess.PIPE, check=True)
     return 'data:audio/mpeg;base64,' + base64.b64encode(r.stdout).decode()
 
 
