@@ -62,5 +62,11 @@ A furto-auto: `public/auto/abitacoli.json` ha per ogni modello `porte: { s, ds?,
 
 Rifatto: maniglia a leva con serratura dove c'era solo la fossetta (compatta, due volumi, berlina, fuoristrada, e dietro nella familiare), presa interna sulle porte, corona del volante tonda (56 lati, non semplificata), angolo dei piedi chiuso. Le maniglie stanno nella maglia dell'abitacolo ma prendono la luce di fuori (`luce` = 1 in `src/abitacolo.js`). Carrozzeria non toccata; il generatore, rifatto, le limava qualche triangolo e ora non lo fa più. Peso: `abitacoli.bin` da 2.861.272 a 3.144.012 byte. Da vedere in partita.
 
+## Ripresa (fermo dal 29 dicembre 2026, si riparte quando lo dice Fabio)
+1. Guardare le foto del giro Mac 52407676514 (codice 8a7381d6: cabina e pedane nuove, auto ancora vecchie, buchi neri ancora presenti).
+2. Misura della memoria, mai girata: `node prove/spigolo-mezzi.mjs dopo memoria` col turno del PC. Mandare alla regia geometrie e texture dopo ognuno dei sei giri e dopo il minuto fermi.
+3. Lanciare un giro «dopo» sulla punta del ramo: maniglie delle auto e lastre di neve del cingolo non sono ancora state viste in partita.
+4. Furto-auto usa già `porte`; `tira` non ancora.
+
 ## Limiti
 - L'anteprima salta i triangoli che passano dietro la camera: dal posto di guida possono mancare pezzi grandi che in partita ci sono.
