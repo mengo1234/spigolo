@@ -41,7 +41,18 @@ export function fianchi(J, C) {
   // Tavola in caduta, busto quasi orizzontale e cosce aperte dietro l'orlo.
   // Questa scelta riguarda la luce della posa precalcolata. Il morph interpola le normali.
   const disteso = C.tavola && su.y < .3 && apertura > .9
-  pronti.set(J, F = { campo, O, X, su, Z, disteso, raccolta, apertura, chiusuraBusto, piega: Math.max(...G.map((g) => Math.hypot(Math.max(0, g.d[2]), .7 * g.d[0]))) }); return F
+  // In forte flessione il lembo deve stare tra coscia e busto, non aggirare
+  // il ginocchio. Anche una sola anca alta sulla tavola può chiudere la piega.
+  const chiusa = G.some(({ h, d }) => (d[1] > .62 && d[1] < .86 && d[2] > 0 && d[2] < .66)
+    || (C.tavola && h[1] > .04 && d[1] > .4))
+  const pieghe = chiusa && G.map(({ h, d }) => {
+    if (d[1] < .30 || d[1] > .86) return null
+    // Piano obliquo orientato sulla coscia a 30 cm dall'anca, condiviso dai due capi.
+    const n = X.clone().multiplyScalar(h[0] + d[0] * .30).addScaledVector(Z, d[2] * .30).normalize()
+    n.addScaledVector(su, -.50)
+    return { n, appoggio: .060 + .016 * liscio(.027, .062, h[1]) }
+  })
+  pronti.set(J, F = { pieghe, campo, O, X, su, Z, disteso, raccolta, apertura, chiusuraBusto, piega: Math.max(...G.map((g) => Math.hypot(Math.max(0, g.d[2]), .7 * g.d[0]))) }); return F
 }
 /** Porta v sulla pelle: se è più dentro di `fuori` esce lungo la direzione che lo allontana da c. massimo = quanto può uscire, rientra = quanto può tornare in dentro se sporge. */
 export function appoggia(F, v, c, fuori, quale = 2, massimo = .07, rientra = 0) {
@@ -74,6 +85,18 @@ export function alzaOrlo(J, C, grezzo) {
   }
   const B = A.map((_, j) => { let m = 0; for (let q = -5; q <= 5; q++) m = Math.max(m, A[(j + q + GIRO) % GIRO] * (1 - .014 * q * q)); return m * Math.max(F.apertura, liscio(-.55, .55, Math.sin(j / GIRO * Math.PI * 2))) }); A = B // normalmente scende sui fianchi, in caduta segue anche la coscia arretrata
   for (let g = 0; g < 4; g++) A = A.map((q, j) => (A[(j + GIRO - 1) % GIRO] + 2 * q + A[(j + 1) % GIRO]) / 4)
+  // Raccogli solo il settore rivolto al femore. Se il bacino è inclinato
+  // spalma la salita sul fianco per non torcere il bordo sul lato alto.
+  if (F.pieghe) {
+    const da = -.38 - .38 * liscio(.15, .4, Math.abs(J.assB.dot(F.su)))
+    for (const piega of F.pieghe) if (piega) {
+      const x = piega.n.dot(F.X), z = piega.n.dot(F.Z)
+      for (let j = 0; j < GIRO; j++) {
+        const a = j / GIRO * Math.PI * 2
+        A[j] = Math.max(A[j], .30 * liscio(da, .75, x * Math.cos(a) + z * Math.sin(a)))
+      }
+    }
+  }
   // Il lembo posteriore resta lungo al centro e si raccoglie sul
   // fianco della gamba che avanza. La differenza fra le ginocchia
   // cambia segno in curva senza cambiare la topologia delle pose.
@@ -106,7 +129,16 @@ export function orloGiacca(J, C, t, a, v, c, e = 0) {
   // A ginocchia alte il fondo già sollevato si piega tra ventre e coscia.
   // Non spingerlo di nuovo oltre il ginocchio lungo il raggio del busto.
   const spinta = J.seduto ? .03 : .12 * (1 - F.raccolta * liscio(.15, .26, sale))
-  return appoggia(F, v, W, spazio + e, 2, spinta, rientro)
+  if (!F.pieghe) return appoggia(F, v, W, spazio + e, 2, spinta, rientro)
+  const libera = 1 - liscio(.02, .15, sale)
+  appoggia(F, v, W, spazio + e, 2, spinta * libera, rientro * libera)
+  // La normale del piano ha modulo quadro 1.25. Il bordo scivola
+  // verso l'alto e verso il busto, dalla parte interna della piega.
+  for (const piega of F.pieghe) if (piega) {
+    const d = P.copy(v).sub(F.O).dot(piega.n) - .020
+    if (d > 0) v.addScaledVector(piega.n, -Math.min(.11, d * .8) * liscio(.12, .25, sale))
+  }
+  return v
 }
 export function bacino(B, J, C, lod, griglia, zona, uv) {
   const n = LAT[lod], m = LON[lod], F = fianchi(J, C)
@@ -115,10 +147,17 @@ export function bacino(B, J, C, lod, griglia, zona, uv) {
   const luce = lod && F.disteso ? (i, j, v, normale) => {
     normale.subVectors(v, F.O)
     return normale.addScaledVector(F.su, .45 * normale.dot(F.su))
-  } : (i, j, v, normale) => versoForma(F, v, normale)
+  } : (i, j, v, normale) => F.pieghe && i / n > .6 ? null : versoForma(F, v, normale)
   griglia(B, n, m, (i, j, v) => {
     const b = -Math.PI / 2 + (i / n) ** .9 * (Math.PI / 2 + .75), a = -Math.PI / 2 + j / m * Math.PI * 2, x = Math.cos(b) * Math.cos(a), y = Math.sin(b), z = Math.cos(b) * Math.sin(a)
     let da = .02, di = .36; for (let q = 0; q < 13; q++) { const c = (da + di) / 2; if (F.campo(x * c, y * c, z * c, 2, true) < [-.004, -.016, -.022][lod]) /* un filo sotto alle gambe: si vede solo nella piega in mezzo */ da = c; else di = c } // la forma è stellata: una bisezione basta
     v.copy(F.O).addScaledVector(F.X, x * da).addScaledVector(F.su, y * da).addScaledVector(F.Z, z * da)
+    // La cintura segue l'orlo raccolto. Riusa la calotta superiore
+    // sotto la giacca senza cambiare il volume dei glutei o aggiungere anelli.
+    if (F.pieghe && b > 0) {
+      const t = b / .75
+      v.lerp(F.O, t).addScaledVector(F.su, .29 * t * t)
+        .addScaledVector(F.X, .115 * t * Math.cos(a)).addScaledVector(F.Z, .085 * t * Math.sin(a))
+    }
   }, zona, uv, 0, true, luce)
 }

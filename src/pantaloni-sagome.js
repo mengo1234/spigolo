@@ -61,6 +61,8 @@ export function pantalone(J,C,i,lod,tab) {
   const fianco=V().crossVectors(su,gambo)
   const taglio=tagli[lod], F=fianchi(J,C), perno=V()
   const chiusura=F.chiusuraBusto*liscia((coscia.dot(F.su)-.12)/.40)
+  const contatto=F.pieghe && F.pieghe[i]
+  const allaccio=C.tavola && lod===2 && chiusura && coscia.dot(F.su)>.86
   const sezioni=taglio.map(t=>{
     // Un anello alla rotula, con un raccordo sopra e uno sotto a ogni distanza.
     const u=t
@@ -163,6 +165,18 @@ export function pantalone(J,C,i,lod,tab) {
       v.lerp(perno.copy(K).addScaledVector(coscia,da),.20*chiusura*t)
        .addScaledVector(F.su,-.028*piegaVita)
        .addScaledVector(F.Z,.025*piegaVita)
+    }
+    // Solo i punti compressi tra ginocchio e busto seguono la faccia
+    // esterna della piega. Il primo anello resta sotto la cintura.
+    if(contatto && u<.72) {
+      const d=perno.copy(v).sub(F.O).dot(contatto.n)-contatto.appoggio
+      if(d<0) v.addScaledVector(contatto.n,Math.min(.055,-d*.76)*liscia(u/.22))
+    }
+    // A tavola allacciata la corda del pannello a sei lati passa
+    // davanti alla coscia quasi verticale. Ripiega il solo spigolo sporgente.
+    if(allaccio && u===.34) {
+      const z=perno.copy(v).sub(F.O).dot(F.Z)
+      if(z>.116) v.addScaledVector(F.Z,.116-z)
     }
     if(u>.75) {
       const t=liscia((u-.75)/.23)
