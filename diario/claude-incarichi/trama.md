@@ -1,0 +1,28 @@
+# Incarico Spigolo L: trama e missioni
+
+Ramo claude/spigolo-trama. Scritto dalla regia il 28 dicembre 2026.
+
+## Contesto e regole
+Spigolo è il gioco open world di sci e snowboard di Fabio (three.js senza framework, repo mengo1234/spigolo, codice su main). Fabio vuole qualità da grande gioco contemporaneo, con contenuti originali, e ha autorizzato più chat Claude in parallelo. La regia è la chat capofila su `claude/spigolo-coordinamento`: integra, lancia i giri Mac e pubblica. Sullo stesso gioco lavorano anche due chat Codex, locale e cloud. Confini e file di ciascuno stanno in `CANTIERE.md`, sezione «Claude · presa in carico»; leggi anche `MONDO_VIVO.md` e `diario/claude-coordinamento.md`.
+Regole comuni. Lavora solo nella tua copia e non aprire altre chat. Per prima cosa rinomina il tuo ramo con `git branch -m claude/spigolo-trama` e pubblicalo; tieni il diario in `diario/claude-trama.md`. Modifica solo i file del tuo tema; se serve una riga altrove scrivi nel diario `A <chat>:` con funzione e codice proposto. Prima di ogni pezzo e della consegna: `git fetch origin`, `git merge --no-edit origin/main`, `bash strumenti/novita.sh`, `node strumenti/sovrapposizioni.mjs <file>`. Commit con `git -c user.name=mengo1234 -c user.email=104265848+mengo1234@users.noreply.github.com commit`. Niente reset, push forzati, `git stash` semplice, modifiche alla configurazione Git, a `gh-pages` o alle copie altrui. Non unire su main e non pubblicare: lo fa la regia. Sul PC solo modifiche e prove Node leggere, senza browser né Vite; le prove in gioco girano sui Mac di GitHub e le lancia solo la regia. I moduli Node stanno nella cartella madre `C:/Progetti/Spigolo/node_modules`. Nessun acquisto, download pesante, dato personale o contenuto protetto. Comunica in italiano semplice e non chiamare finito ciò che non è stato visto in partita.
+
+## Incarico
+Tema L: trama e missioni. Tuoi: `src/trama.js`, `storia.js`, `copione.js`, `imprese.js`, `personaggi.js`, `comparse.js`, `dialogo.js`, `incontri.js`, `invito-pista.js`. Fabio vuole una trama seria e non banale, con il respiro di un grande gioco d'azione open world: personaggi con interessi propri, conseguenze, tensione, ironia asciutta. Tutto originale, ambientato a Racines-Giovo e fra sciatori.
+
+Leggi la storia attuale per intero, missioni, finali, lavoretti, personaggi e salvataggio, e scrivi nel diario un giudizio severo: di cosa parla, cosa vuole ognuno, dove è banale, dove le missioni si ripetono, cosa merita di restare.
+
+Poi scrivi un documento breve in `diario/claude-trama.md`: tema, conflitto centrale, che cosa rischia il protagonista, sei o otto personaggi con desiderio, segreto e contraddizione, arco in capitoli, svolte, scelte con conseguenze visibili nel mondo, finali. Mantieni identità e personaggi di Spigolo, a partire da Toni. Niente persone, aziende o fatti reali, nessuna imitazione di trame o personaggi esistenti. Bambini e scuola sci sempre protetti; molestie e violenza contro di loro non sono mai contenuto o ricompensa.
+
+Realizza il primo capitolo giocabile: missioni che cambiano meccanica, non solo premio, con riuscita, fallimento, abbandono e ripresa; dialoghi brevi, parlati, con sottotesto e varianti; una scelta di cui si vede l'effetto. Usa tappe e luoghi esistenti e resta giocabile col corpo e col joystick. Salvataggi vecchi validi: `ripara` in `storia.js` deve continuare a sistemarli e chi ha già finito missioni non perde nulla.
+
+Quando i testi del capitolo sono fermi, elencali nel diario con personaggio, emozione e situazione per il tema H, che li inciderà. Per la grafica a schermo chiedi al tema I; per gli eventi ascolta i fatti di `vivo.js`.
+
+Fatto quando: prove Node percorrono il capitolo in ogni ramo, fallimento, abbandono e ricarica compresi, controllano salvataggi vecchi e corrotti e che nessun testo resti irraggiungibile; `prove/spigolo-trama.mjs` accetta `prima` o `dopo`, usa `PORTA`, lascia in `USCITE` le foto delle scene chiave e gira anche sulla versione vecchia. Spingi il ramo e chiudi riferendo hash, riassunto dell'arco in dieci righe, prove, agganci richiesti e limiti.
+
+## Base della storia, voluta da Fabio
+Queste indicazioni guidano tutto l'arco. I personaggi di oggi restano, al massimo migliorano, e se ne aggiungono altri. Per il resto sei libero.
+- Il protagonista si chiama Bombardino, detto Bomba. È un ragazzo romagnolo che si è trasferito a Vipiteno e lavora per l'azienda che di fatto comanda la valle: decide posti, permessi, silenzi. Un potere quasi mafioso, fatto di favori, dipendenza e paura più che di spari.
+- L'azienda fa esperimenti strani sulle sue montagne. Bomba, al lavoro, ha scoperto qualcosa che non doveva vedere. Ora cerca indizi e persone, e intanto continua a timbrare per loro.
+- Azienda, marchio, dirigenti e colore sono inventati e non devono richiamare nel nome o nel settore ditte vere della zona: il gioco è pubblico. Non far sperimentare su persone reali o luoghi privati riconoscibili.
+- Tratto comico di Bomba: la fissa contro i «crucchi» e il sogno di una Vipiteno conquistata da piadine e italiani «veri». È una rivalità da bar che dice molto di lui, spaccone e fuori posto. Non scrivere battute in cui li vuole morti o cacciati e non dargli mai ragione: i sudtirolesi gli rispondono a tono e spesso sono più svegli di lui, i suoi alleati più preziosi parlano tedesco, e la fissa ha un costo e un'evoluzione nella storia. Anche gli italiani si prendono la loro parte.
+- Serio nel conflitto, asciutto nell'ironia, mai macchietta. Il giocatore può essere sci o snowboard e ha un aspetto suo: segnala nel diario dove il nome Bomba tocca testi, voci o aspetto di altri temi.
