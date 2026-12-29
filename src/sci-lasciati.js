@@ -13,6 +13,8 @@ const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), liscio = (a, b, v
 const MIE = { piantati: 220, onda: true }
 perLivello(MIE, { leggera: { piantati: 90, onda: false }, media: { piantati: 150 } })
 const LEGGERO = { v: 3, resta: 0.2 }, ARANCIO = '#f08a12', BLU = '#10233c'
+/** I bastoni di un modello sono tutti uguali: una forma sola per tutte le paia piantate. */
+const ASTE = new Map(), asta = (id) => ASTE.get(id) ?? ASTE.set(id, geometriaBastone(id, 1)).get(id)
 export const eTavola = (id) => id?.startsWith('t-')
 
 /** Il disegno: due sci incrociati (uno solo se si sono divisi, o la tavola) in un tondo arancio col bordo bianco. Lo stesso sulla bandierina e sulla cartina. */
@@ -75,7 +77,7 @@ export class SciLasciati {
   /** Si vestono solo quando sei nei paraggi. */
   corpo(q) {
     const g = q.g = new THREE.Group(), o = new THREE.Mesh(portata(q.id, { livello: 'vicino', bastoni: false }), materiaGente()); o.applyMatrix4(q.m); o.userData.condivisa = true; g.add(o)
-    if (q.tipo === 'sci') for (const s of [-1, 1]) { const b = new THREE.Mesh(geometriaBastone(q.id, 1), materiaGente()); b.position.set(0.2 + 0.07 * s, 1.0, 0.1 - 0.03 * s); b.rotation.set(0.04 * s, 0, -0.06 + 0.03 * s); b.userData.condivisa = true; g.add(b) }
+    if (q.tipo === 'sci') for (const s of [-1, 1]) { const b = new THREE.Mesh(asta(q.id), materiaGente()); b.position.set(0.2 + 0.07 * s, 1.0, 0.1 - 0.03 * s); b.rotation.set(0.04 * s, 0, -0.06 + 0.03 * s); b.userData.condivisa = true; g.add(b) }
     g.position.set(q.x, this.M.altezza(q.x, q.z), q.z); g.traverse((m) => { if (m.isMesh) m.castShadow = m.receiveShadow = true }); this.scena.add(g); return g
   }
   /** Gli sci piantati che urti correndo vanno giù, e da terra diventano due pezzi. */
