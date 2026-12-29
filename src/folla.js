@@ -618,8 +618,9 @@ function posaSci({ piega = 52, spigolo = 0, avanti = 30, braccia = [[0.4, -0.78,
       J.bastoni = impugnati(J, [0, 1].map((i) => () => (punta === i ? V(lato(i) * 0.3, -0.92, 0.12) : V(lato(i) * 0.2 - Math.sin(fi) * 0.25, -0.66, -0.72)).applyQuaternion(qt)))
       if (punta !== null) {
         const asta = J.bastoni[punta], spalla = J.spalle[punta]
-        // Asta da 1,10 m, apertura minima e 20 mm di penetrazione.
-        const quota = 1.093 - .020
+        // Asta da 1,10 m, apertura minima e rialzo della radice in pista.
+        asta.rialzoPista = .030
+        const quota = 1.093 - asta.rialzoPista
         if (asta.p.y > quota) {
           const v = asta.p.clone().sub(spalla)
           const r = Math.hypot(v.y, v.z)

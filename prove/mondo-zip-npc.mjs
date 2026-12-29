@@ -47,6 +47,13 @@ if(postura){
       scatto('spinta-'+m+'-'+Math.round(100*t),2,m,t,0,m===13?-85:85,.82)
     scatto('fronte-'+m,2,m,1,0,15,.82)
   }
+  // Tra pose consecutive del rotolamento, senza alterare la cadenza in gioco.
+  for(const [corpo,da,ottavo] of [[8,7,4],[8,7,5],[2,6,3],[0,6,3],[2,8,3]]){
+    for(const l of [0,1,2]){
+      scatto('rotola-'+corpo+'-'+da+'-'+ottavo+'-'+l,corpo,da+1,ottavo/8,l,corpo===8 ? -55 : 65,.55)
+      viste.at(-1).da=da
+    }
+  }
   for(const corpo of [0,2,5,8]){
     for(const m of corpo===8?[5,8,25]:[7,8]){
       for(const l of [0,1,2])scatto('caduta-'+corpo+'-'+m+'-'+l,corpo,m,1,l,-35,.53)
@@ -117,6 +124,7 @@ async function controllo(){
       if(postura){
         const mosse=sarto.mosse(!!officina.CORPI[v.corpo].tavola,v.fermo)
         assert(mosse[v.mossa] && v.peso>=0 && v.peso<=1,v.nome)
+        if(v.da)assert.equal(v.da+1,v.mossa)
         assert(Number.isFinite(sarto.giunti(mosse[v.mossa]).anca.y))
       }
       if(v.seme===43)assert.equal(panniPista(v.seme).giacca,'#00a3a8')
@@ -162,6 +170,7 @@ async function prepara(v){
       if(!w || v.mossa<1 || v.mossa>w.length) throw Error('Mossa assente '+v.nome)
       w.fill(0)
       w[v.mossa-1]=v.peso
+      if(v.da) w[v.da-1]=1-v.peso
     }else o.morphTargetInfluences[2]=.35
     S.s.add(o)
     window.bancoZip={o,s:S.s,r:S.r,c:S.c,S}
@@ -314,7 +323,7 @@ async function confronta(a,b,dir){
   mkdirSync(dir)
   const salva=(nome,dati)=>writeFileSync(join(dir,nome),dati,{flag:'wx'})
   const campioni=process.env.SOLO_MACRO==='1'?viste.filter(v=>v.macro):viste
-  assert(campioni.length===(postura?51:process.env.SOLO_MACRO==='1'?7:23))
+  assert(campioni.length===(postura?66:process.env.SOLO_MACRO==='1'?7:23))
   const risultati={prima:{},dopo:{}}
   for(const [fase,porta] of [['prima',a],['dopo',b]]){
     const browser=await puppeteer.launch({executablePath:process.env.CHROME,headless:true,

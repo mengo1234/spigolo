@@ -56,7 +56,7 @@ for(const [k,gruppo] of prima.entries()){
         assert(Math.abs(y.mani[i].distanceTo(y.gomiti[i])-.25)<1e-8)
         assert(Math.abs(y.gomiti[i].distanceTo(y.spalle[i])-.285)<1e-8)
         console.log('Puntale in mm, attuale, proposta e raccordo',i,fmt([u.punte[i],w.punte[i],v.punte[i]]))
-        assert(Math.abs(v.punte[i]+20)<.01)
+        assert(Math.abs(v.punte[i]+30)<.01)
       }
     }
     righe.push({gruppo:k,posa:j,busto:fmt([u.busto,v.busto]),ginocchia:fmt(v.gambe.map(g=>g[2])),
