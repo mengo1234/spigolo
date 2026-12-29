@@ -769,7 +769,7 @@ const PANTALONI = ['#171a20', '#171a20', '#1f2d4d', '#2b2f36', '#c22b2b', '#e8a4
 const CASCHI = ['#eef1f4', '#16191e', '#c02026', '#1c4f9c', '#5d646e', '#f2b90f', '#e8578a', '#12806a', '#7b2d8e', '#ff6a1a', '#8fcf2a', '#2aa7c9', '#2f3a34', '#b9c2cc']
 const LENTI = ['#ff8a1f', '#2fa8ff', '#e0457b', '#9be03a', '#c7d2dc', '#ffc21a', '#8a5cff']
 const PELLI = [[1.18, 1.2, 1.24], [1.18, 1.2, 1.24], [1.12, 1.1, 1.1], [1.25, 1.3, 1.36], [1, 0.93, 0.88], [0.78, 0.66, 0.58], [1.15, 1.17, 1.2], [0.5, 0.4, 0.34]]
-const CAPELLI = ['#3a2416', '#8a5a2b', '#1a1512', '#c9a15a', '#6e2d17', '#4a3426'], SCURI = ['#1a1512', '#241813', '#2e1d14'] // chi ha la pelle scura ha i capelli scuri
+const CAPELLI = ['#3a2416', '#8a5a2b', '#1a1512', '#b29b76', '#6e2d17', '#4a3426'], SCURI = ['#1a1512', '#241813', '#2e1d14'] // chi ha la pelle scura ha i capelli scuri
 const PELLE = new Map()
 const pelle = (k) => { let c = PELLE.get(k); if (!c) PELLE.set(k, (c = new THREE.Color().setRGB(...k))); return c }
 const scegli = (l, n) => l[Math.floor(caso(n) * l.length) % l.length]
