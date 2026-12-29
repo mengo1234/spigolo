@@ -271,7 +271,7 @@ cambia('lights_fragment_begin', `		directLight.color *= ( directLight.visible &&
 C.lights_fragment_begin = C.lights_fragment_begin.replace(/(#if !defined\( LUCE_DUE \) \|\| UNROLLED_LOOP_INDEX == 0\s*RE_Direct\([^;]*;)/, '$1\n\t\t#endif')
 cambia('lights_fragment_begin', 'vec3 irradiance = getAmbientLightIrradiance( ambientLightColor );', `vec3 irradiance = getAmbientLightIrradiance( ambientLightColor );
 	#ifdef USE_FOG
-	if ( uInsieme > .5 ) { vec3 insN = normalize( geometryNormal * mat3( viewMatrix ) ); irradiance = luceCielo( insN, insGrande ) * insAO; if ( uGiorno.w > .01 ) { vec3 insP = cameraPosition + vFoschiaDir; irradiance += luceCase( insP, insN ) * uGiorno.w + luceLumi( insP, insN ); } }
+	if ( uInsieme > .5 ) { vec3 insN = normalize( geometryNormal * mat3( viewMatrix ) ); irradiance = luceCielo( insN, insGrande ) * insAO; if ( uGiorno.w > .01 || uLumi[ 0 ].w > 0.0 ) { vec3 insP = cameraPosition + vFoschiaDir; irradiance += luceCase( insP, insN ) * uGiorno.w + luceLumi( insP, insN ); } }
 	#endif`)
 cambia('lights_fragment_maps', 'irradiance += getIBLIrradiance( geometryNormal );', `
 			#ifdef USE_FOG

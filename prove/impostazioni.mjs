@@ -31,6 +31,10 @@ personali({ ombre: 'ultra', bosco: 'leggera', luci: 'auto' })
 for (const n of NOMI) { metti(n); assert.equal(qualita.ora.ombra, LIVELLI.ultra.ombra); assert.equal(qualita.ora.natura, LIVELLI.leggera.natura); assert.equal(qualita.ora.ao, LIVELLI[n].ao); assert.equal(qualita.livello, n) }
 personali(DI_FABBRICA); for (const n of NOMI) { metti(n); for (const k in LIVELLI[n]) assert.equal(qualita.ora[k], LIVELLI[n][k], k) }
 
+// il fischio dopo i botti: pieno se manca, si può togliere, e arriva al suono con gli altri volumi (src/armi-suoni.js lo legge)
+assert.equal(sane({ musica: 0.5 }).fischio, 1); assert.equal(sane({ fischio: 0 }).fischio, 0); assert.equal(sane({ fischio: 7 }).fischio, 1)
+assert(/suono\.alza\(\{[^}]*fischio: o\.fischio/.test(testo), 'il fischio arriva al suono')
+
 // i fotogrammi: su ogni schermo si propongono solo passi regolari, e sono quelli che escono
 for (const hz of [60, 90, 120, 144, 240]) {
   const giro = (limite, libero) => { const R = new Ritmo(); R.limite = limite; let n = 0; const p = 1000 / hz; for (let i = 1; i < hz * 4; i++) { const si = R.tocca(1000 + i * p, libero, 1); if (i >= hz * 2) n += si } return { R, fps: n / 2 } }
