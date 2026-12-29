@@ -149,8 +149,15 @@ export function fermo(n, dt, v, F, fa) {
     let tot = 0; const pesi = Object.entries(L).map(([k, p], i) => { const w = k === P.nome && k !== 'niente' && k !== 'bastoni' && k !== 'scarponi' ? 0 : (n.tavola && POSE[k][4]) ? 0 : (copia(k) ? 0.15 : 1) * p * (0.25 + 1.5 * caso(T.seme * 1.9 + i * 7.7)); tot += w; return [k, w] }); let r = c(1) * tot; P.nome = pesi.find(([, w]) => (r -= w) <= 0)?.[0] ?? 'niente'
     const S = POSE[P.nome]; P.dura = (S[1] + (S[2] - S[1]) * c(2)) / T.irrequieto * (n.fai === 'riposa' && P.nome === 'bastoni' ? 1.4 : 1); if (primo) P.t = P.dura * 0.6 * c(5); P.k = 0.7 + 0.35 * c(3); P.verso = (c(4) * 2 - 1); if (S[3] && fa) fa(n, S[3], P.dura) }
   const S = POSE[P.nome][0], o = P.o, s = T.seme, vivo = 1 - 0.12 * (vaga(o * 2.1, s) + 1); for (const k in S) v[F[k]] += S[k] * P.k * (k === 'parla' || k === 'indica' ? 0.62 + 0.38 * vaga(o * 3.7, s + 2) : vivo)
+  // La sosta in piedi fra le pose solleverebbe la seduta e i guanti.
+  // Durante la chiusura conserva il ritmo individuale con un'escursione minima.
+  const chiude = n.tavola && n.fai === 'allaccia' && P.nome === 'scarponi'
+  if (chiude) {
+    v[F.seduto] = .006 * (1 - vivo)
+    v[F.allaccia] = 1 - v[F.seduto]
+  }
   const q = 1 - 0.7 * Math.min(1, v.reduce((a, b) => a + b, 0)) // sotto, il corpo non è mai fermo: il peso, il respiro, un'occhiata
-  if (n.fai === 'seduto') { v[F.seduto] = limita(0.93 + 0.06 * vaga(o * 0.9, s) - (v[F.saluta] || 0) * 0.3, 0.7, 1); v[F.saluta] = (v[F.saluta] || 0) * 0.2 } else {
+  if (n.fai === 'seduto') { v[F.seduto] = limita(0.93 + 0.06 * vaga(o * 0.9, s) - (v[F.saluta] || 0) * 0.3, 0.7, 1); v[F.saluta] = (v[F.saluta] || 0) * 0.2 } else if (!chiude) {
     const p = vaga(o * 0.42 * T.irrequieto, s + 1), z = P.nome === 'batte' ? 0.7 * vaga(o * 7, s + 5) * 1.6 : 0; v[F.pesoS] += q * 0.7 * Math.max(0, p + z + T.manca); v[F.pesoD] += q * 0.7 * Math.max(0, -p - z - T.manca)
     if (n.fai !== 'allaccia' || P.nome !== 'scarponi') v[F.appoggiato] += (n.tavola ? 0 : (0.03 + 0.3 * caso(s * 6.1)) * q) + 0.03 * vaga(o * 1.9, s + 7) * (n.tavola ? 0 : 1) }
   P.sg += ((P.nome === 'sinistra' || P.nome === 'destra' || P.nome === 'scarponi' ? 0 : 0.7 * vaga(o * 0.55, s + 9)) - P.sg) * Math.min(1, dt * 2.2); if (!n.guardaTe) n.sguardo = P.sg
