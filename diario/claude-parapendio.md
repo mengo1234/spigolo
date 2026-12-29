@@ -65,6 +65,8 @@ Visti in partita: vela stesa, tirata e corsa sugli sci, stacco, posa seduta, man
 - **Errore della prova, corretto**: chi pilota contro la salita frenava tardi. In Node 8 arie su 8 finiscono in piedi.
 - **Dopo il giro, non ancora viste in partita**: vela a terra a pieghe (`sfatti`), colori sulle cuciture, busto a valle mentre si tira, ombra più decisa, neve della stoffa.
 
+**Visto nello studio** (giro 52556556138, ramo f0ade1b6): neve della stoffa tirata, caduta e raccolta; pieghe e fili a terra; colori sulle cuciture; busto a valle; mani nelle maniglie in tutte le pose. Dopo: ombra più chiara e stoffa di sotto che non spunta più, da rivedere.
+
 ## Da vedere in partita
 - La persona vera: posa seduta, mani sulle maniglie, corsa a piedi, scarponi. Nei disegni c'è una sagoma: non dicono niente su questo.
 - La camera in volo, la neve all'atterraggio, i suoni, il cartellino dei tasti.

@@ -36,7 +36,7 @@ export class Vela {
         const a = caso(n * 3 + 1), b = caso(j + n * 7); const X = u * 4.9 + 0.07 * sin(q * 7 + u * 21), Z = (1 - q) * c, onda = (0.5 + 0.5 * sin(X * 3.7 + 1.9 * sin(Z * 1.6 + X * 0.7))) ** 2, fine = (0.5 + 0.5 * sin(X * 9.1 - Z * 2.3 + 2 * sin(X * 1.3))) ** 3; void a; void b
         this.fissi.set([X, 0.035 + (0.15 * onda + 0.06 * fine) * (0.45 + 0.55 * sin(PI * min(1, q * 0.9 + 0.05))) + 0.025 * this.gobba[col] + (sopra ? 0 : 0.03), 0, caso(n * 5 + j * 11)], i * 4)
         { const cresta = (v) => 1 - abs(sin(v)), xs = u * (4.35 + 0.35 * sin(u * 3.1 + 1)) + 0.16 * sin(q * 5.2 + u * 8.3) + 0.07 * sin(q * 13 + n * 1.7), zs = 5.05 + (1 - q) * c * 0.62 + 0.42 * sin(u * 4.3 + 0.6) + 0.17 * sin(u * 13.7 + 2) + 0.09 * sin(xs * 9 + q * 6), orlo = 0.25 + 0.75 * sin(PI * min(1, q * 0.86 + 0.08)), aria = 0.05 + 0.11 * caso(n * 3 + 1) ** 2 // l'aria rimasta dentro, diversa da cassone a cassone
-          this.sfatti.set([xs, 0.03 + orlo * (0.24 * cresta(xs * 1.55 + 1.5 * sin(zs * 1.7 + xs * 0.6)) ** 3 + 0.13 * cresta(xs * 3.9 - zs * 2.1 + 1.2 * sin(xs * 1.1)) ** 2 + 0.05 * cresta(zs * 6.5 + xs * 1.9) ** 2 + aria * this.gobba[col]) + (sopra ? 0.012 : 0), zs], i * 3) }
+          this.sfatti.set([xs, 0.03 + orlo * (0.24 * cresta(xs * 1.55 + 1.5 * sin(zs * 1.7 + xs * 0.6)) ** 3 + 0.13 * cresta(xs * 3.9 - zs * 2.1 + 1.2 * sin(xs * 1.1)) ** 2 + 0.05 * cresta(zs * 6.5 + xs * 1.9) ** 2 + aria * this.gobba[col]) + (sopra ? 0.045 : 0), zs], i * 3) }
         if (k < K - 1 && j < NP - 1) I.push(i, i + 1, i + NP, i + NP, i + 1, i + NP + 1)
       }
     }
