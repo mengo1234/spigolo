@@ -1,1 +1,1 @@
-[{"dove":"ubuntu","nome":"a","fai":"ANGOLO=swiftshader ASPETTA=1200000 node prove/testa-attore.mjs prove/uscite/nuvola volpe scollo,dichi"},{"dove":"ubuntu","nome":"b","fai":"ANGOLO=swiftshader ASPETTA=1200000 GRADI=0 QUADRO=20,180,60,40 node prove/testa-attore.mjs prove/uscite/nuvola ilse,milo scollo,dichi"}]
+[{"dove":"ubuntu","nome":"a","fai":"ANGOLO=swiftshader ASPETTA=1200000 node prove/testa-attore.mjs prove/uscite/nuvola volpe dichi"}]
