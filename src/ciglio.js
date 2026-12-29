@@ -49,10 +49,17 @@ export const PIAZZALE_COLORE = `
 /** Nel rilievo della neve (l'altezza `hn` di strade.js): i grumi della lama, che si perdono salendo. */
 export const CIGLIO_RILIEVO = `if(vMapUv.x>.77&&dg<26.){ float d=(vMapUv.x-.785)/.175*3.4; hn+=zolle_(vPg,1.-smoothstep(6.,14.,dg))*.13*(1.-smoothstep(.5,1.9,d+(ng(vPg.xz*1.1+vPg.y*2.)-.5)*.8))*(1.-smoothstep(12.,26.,dg)); }`
 
-/** Un blocco di neve rotta: palla schiacciata a facce, mai uguale. Usata anche dai vialetti (appoggio.js). */
+/** Rumore morbido a tre dimensioni, da -0,5 a 0,5. */
+const gobba = (x, y, z, s) => {
+  const i = Math.floor(x), j = Math.floor(y), k = Math.floor(z), f = (t) => t * t * (3 - 2 * t), u = f(x - i), v = f(y - j), w = f(z - k), c = (a, b, d) => caso(i + a + (k + d) * 17.3 + s * 3.1, j + b + s * 5.7), m = (a, b, t) => a + (b - a) * t
+  return m(m(m(c(0, 0, 0), c(1, 0, 0), u), m(c(0, 1, 0), c(1, 1, 0), u), v), m(m(c(0, 0, 1), c(1, 0, 1), u), m(c(0, 1, 1), c(1, 1, 1), u), v), w) - 0.5 }
+/** Un pezzo di neve rotta: basso, storto, coi grumi saldati e senza spigoli vivi, mai uguale; sotto è piatto e sta nel manto. Usato anche dai vialetti (appoggio.js). */
 export function blocco(seme, giri = 1) {
-  const nudo = new THREE.IcosahedronGeometry(1, giri); nudo.deleteAttribute('uv'); nudo.deleteAttribute('normal'); const g = mergeVertices(nudo, 1e-3), p = g.attributes.position, noti = new Map()
-  for (let i = 0; i < p.count; i++) { const k = [p.getX(i), p.getY(i), p.getZ(i)].map((v) => v.toFixed(2)).join(); let r = noti.get(k); if (r === undefined) noti.set(k, (r = 0.78 + 0.34 * caso(seme * 7.7 + noti.size, 3))); const y = p.getY(i) * r; p.setXYZ(i, p.getX(i) * r * 1.12, (y < -0.25 ? -0.25 - (y + 0.25) * 0.2 : y * 0.8), p.getZ(i) * r * 0.92) }
+  const nudo = new THREE.IcosahedronGeometry(1, giri); nudo.deleteAttribute('uv'); nudo.deleteAttribute('normal'); const g = mergeVertices(nudo, 1e-3), p = g.attributes.position
+  for (let i = 0; i < p.count; i++) {
+    const [x, y, z] = [p.getX(i), p.getY(i), p.getZ(i)], r = 0.94 + 0.62 * gobba(x * 1.25 + 7, y * 1.25 + 7, z * 1.25 + 7, seme) + 0.34 * gobba(x * 2.9 + 5, y * 2.9 + 5, z * 2.9 + 5, seme + 4) + (giri > 2 ? 0.14 * gobba(x * 6.1 + 5, y * 6.1 + 5, z * 6.1 + 5, seme + 9) : 0), h = y * r
+    p.setXYZ(i, x * r * (1.12 + 0.12 * Math.sin(seme * 2)), h < -0.2 ? -0.2 - (h + 0.2) * 0.15 : h * 0.66 - 0.068 * (h + 0.2) / 1.2, z * r * 0.94)
+  }
   g.computeVertexNormals(); return g
 }
 
@@ -63,7 +70,7 @@ export class Grumi {
   /** Un punto del ciglio: P = profilo [[metri dal ciglio, altezza]…], n = verso fuori. `prima` è il punto accanto. */
   passo(a, b) { const x = (a.x + b.x) / 2, z = (a.z + b.z) / 2, k = Math.floor(x / 16) * 8192 + Math.floor(z / 16); let c = this.celle.get(k); if (!c) this.celle.set(k, (c = [])); c.push([a, b, this.n++]) }
   monta() {
-    this.maglie = [1, 2, 3].map((s) => { const g = blocco(s, 1); const n = g.attributes.position.count, u = new Float32Array(n * 2); for (let i = 0; i < n; i++) { u[i * 2] = 0.86; u[i * 2 + 1] = 0.3 + 0.1 * caso(i, s) } g.setAttribute('uv', new THREE.BufferAttribute(u, 2)); g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(n * 3).fill(1), 3))
+    this.maglie = [1, 2, 3].map((s) => { const g = blocco(s, { leggera: 1, media: 2, alta: 2 }[qualita.nome] ?? 3); const n = g.attributes.position.count, u = new Float32Array(n * 2); for (let i = 0; i < n; i++) { u[i * 2] = 0.86; u[i * 2 + 1] = 0.3 + 0.1 * caso(i, s) } g.setAttribute('uv', new THREE.BufferAttribute(u, 2)); g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(n * 3).fill(1), 3))
       const m = new THREE.InstancedMesh(g, this.materiale, QUANTI / 3); m.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(QUANTI), 3); m.count = 0; m.frustumCulled = false; m.receiveShadow = true; m.castShadow = false; this.gruppo.add(m); return m })
   }
   aggiorna(x, z) {

@@ -951,16 +951,17 @@ export class Bosco {
 }
 
 /** Ogni tanto un ramo carico si scarica: una tendina di neve che scende e si disfa, vicino a chi scia. Una chiamata di disegno, solo mentre cade. */
-class Cascata {
+export class Cascata {
   constructor(scena) {
     const n = 240, dove = new Float32Array(n * 3), dati = new Float32Array(n * 3)
     for (let i = 0; i < n; i++) { const a = caso(i, 1) * 6.283, r = Math.sqrt(caso(i, 2)); dove.set([Math.cos(a) * r, caso(i, 3), Math.sin(a) * r], i * 3); dati.set([caso(i, 4), i % 3 ? 0.12 + 0.3 * caso(i, 5) ** 2 : 0.35 + 0.4 * caso(i, 5), i % 3 ? 0 : 1], i * 3) }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(dove, 3)); g.setAttribute('dati', new THREE.BufferAttribute(dati, 3))
     this.u = { uDa: { value: new THREE.Vector4(0, 0, 0, 1) }, uEta: { value: 9 }, uPunto: { value: 600 } }
+    // la polvere parte a strascico e a fiocchi sfrangiati: un velo lungo, non una palla
     this.o = new THREE.Points(g, new THREE.ShaderMaterial({
       transparent: true, depthWrite: false, uniforms: this.u,
       vertexShader: `attribute vec3 dati; uniform vec4 uDa; uniform float uEta,uPunto; varying float vA; varying vec2 vS;
-        void main(){ float polvere=dati.z, ritardo=dati.x*mix(.55,1.1,polvere), t=max(0.,uEta-ritardo); vS=dati.xy*17.; // la polvere parte a strascico: un velo lungo, non una palla vec3 p=uDa.xyz+position*vec3(uDa.w,.5,uDa.w);
+        void main(){ float polvere=dati.z, ritardo=dati.x*mix(.55,1.1,polvere), t=max(0.,uEta-ritardo); vS=dati.xy*17.; vec3 p=uDa.xyz+position*vec3(uDa.w,.5,uDa.w);
           float giu=mix(4.4*t*t/(1.+.42*t), 1.5*t*t/(1.+.9*t), polvere); p.y-=giu; p.xz+=vec2(.8,-.6)*t*mix(.12,.75,polvere)+position.xz*t*mix(.1,.5,polvere);
           vA=smoothstep(0.,.08,uEta-ritardo)*(1.-smoothstep(mix(1.2,1.6,polvere),mix(1.7,2.5,polvere),t))*mix(.95,.17,polvere);
           vec4 m=viewMatrix*vec4(p,1.); gl_Position=projectionMatrix*m; gl_PointSize=min(160.,uPunto*dati.y*mix(.16,.62*(1.+t*.6),polvere)/max(.5,-m.z)); if(vA<=.001) gl_Position=vec4(2.,2.,2.,1.); }`,
