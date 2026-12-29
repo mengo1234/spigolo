@@ -215,3 +215,9 @@ Unito main cac5a6c6: il petto è quello di main; i tratti del viso della gente r
 
 ### Fabio, 29 dicembre 18:13: «la barba quelli che ne hanno poco molto meglio e anche ciglia forse, capelli in qualcuno troppo grezzi»
 Cambiato in `testa-nuova.js`, **ancora da vedere**: la barba di pochi giorni è disegnata pelo per pelo nella pelle, più 1300 peli veri sottili (0,3-0,5 mm) con la punta; ciglia più piene e con la riga scura dove nascono; sopracciglia e capelli corti a ciocche più fini e meno coprenti da lontano.
+
+## 29 dicembre, 19:20: barbe corte viste in partita
+Giro 52573181911 (codice b064dbd4, Ultra). **Visto in partita**: barba di pochi giorni di Rudi e Loris fatta di peli, ciglia che si vedono; disegno 93,4 ms sul Mac, 5,27 M triangoli. Il giro segna rosso: nella scena di notte la grafica si perde (`grafica persa`), poi al secondo tentativo ombra non valida ed errore in `una-copia.js:28`. Non so ancora se c'entrano le teste.
+Corretto dopo, da rivedere: basette rade di Milo (700 ciocche di barba scambiate per soli baffi), tre o quattro ciuffi isolati sulla fronte sotto il berretto (Rudi, Kassian), tempie a macchie.
+**Aperto**: sul PC la prima immagine di una persona resta ferma circa due minuti, coi visi e coi Krampus; `prove/testa-attore.mjs … compila` misura pezzo per pezzo.
+Dal disco tolti 6 GB di mie copie vecchie.

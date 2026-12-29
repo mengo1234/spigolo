@@ -45,7 +45,7 @@ uniform vec3 radice, pelo;
       vec2 du = fwidth(vU); float rad = smoothstep(.50, .95, vE.y), corta = smoothstep(.03, .34, vE.y) * (1. - rad); diffuseColor.rgb = mix(diffuseColor.rgb, radice * .75, rad * .86);
       if (corta > .001) { float q = 1. - (1. - pelini(vU, du, .16, corta)) * (1. - pelini(vU + .37, du, -.22, corta * .85)) * (1. - pelini(vU * 1.13 + .71, du, .42, corta * .6)); diffuseColor.rgb *= mix(vec3(1.), vec3(.74, .76, .80), corta * .55); diffuseColor.rgb = mix(diffuseColor.rgb, pelo, q * .80); }
       diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.42, .16, .12), max(vE.z * .75, 0.)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.10, .018, .014), vE.w);`)
-      .replace('#include <aomap_fragment>', `float ao = mix(1., vE.x, .8); vec3 aoc = pow(vec3(ao), vec3(.75, 1.05, 1.15)); float dentro = 1. - vE.w; reflectedLight.indirectDiffuse *= aoc * mix(.10, 1., dentro); reflectedLight.indirectSpecular *= ao * ao * (1. - .8 * rad) * dentro; reflectedLight.directSpecular *= smoothstep(.2, .7, vE.x) * (1. - .85 * rad) * dentro; reflectedLight.directDiffuse *= mix(vec3(1.), aoc, .35);` + NEVE('mix(1., vE.x, .6) * dentro'))
+      .replace('#include <aomap_fragment>', `float ao = mix(1., vE.x, .66); vec3 aoc = pow(vec3(ao), vec3(.75, 1.05, 1.15)); float dentro = 1. - vE.w; reflectedLight.indirectDiffuse *= aoc * mix(.10, 1., dentro); reflectedLight.indirectSpecular *= ao * ao * (1. - .8 * rad) * dentro; reflectedLight.directSpecular *= smoothstep(.2, .7, vE.x) * (1. - .85 * rad) * dentro; reflectedLight.directDiffuse *= mix(vec3(1.), aoc, .35);` + NEVE('mix(1., vE.x, .6) * dentro'))
   }
   return m
 }
@@ -65,7 +65,7 @@ function capelli(t, J, ciglia, corti, taglio = '') {
       diffuseColor.a = ${taglio === '-barba-corta' ? '.92' : `tt.a * (1. + lod * ${taglio || corti ? '.12' : '.30'})`} * smoothstep(0., .11, vE.x + .02 + (tt.r - .7) * .22); diffuseColor.a = clamp((diffuseColor.a - .20) * ${corti ? '1.05' : taglio ? '1.3' : '1.7'} + (fract(vE.y * 7.31 + vE.z * 3.7) - .5) * .22, 0., 1.); if (diffuseColor.a < .06) discard;
       float fondo = clamp(vE.w, 0., 1.); vec3 cc = mix(scuro, chiaro, clamp(tt.r * .75 + (vE.y - .5) * .30 + (vE.z - .5) * .35 + vE.x * .14 - .12, 0., 1.)${corti ? ' * .45' : ''}); cc *= mix(.62, 1.1, tt.g); diffuseColor.rgb = cc;`)
       .replace('#include <lights_fragment_begin>', 'gT_ = (tt.r - .7) * .25; gO_ = mix(.62, 1., smoothstep(0., .7, fondo)) * mix(.65, 1., smoothstep(0., .2, vE.x)); gC_ = diffuseColor.rgb;\n#include <lights_fragment_begin>')
-      .replace('#include <aomap_fragment>', 'reflectedLight.indirectDiffuse *= gO_ * 1.7; reflectedLight.indirectSpecular *= gO_ * .22;' + NEVE('gO_ * .55'))
+      .replace('#include <aomap_fragment>', 'reflectedLight.indirectDiffuse *= gO_ * 1.7; reflectedLight.indirectDiffuse = mix(reflectedLight.indirectDiffuse, diffuseColor.rgb * dot(reflectedLight.indirectDiffuse, vec3(.2126, .7152, .0722)) / max(.001, dot(diffuseColor.rgb, vec3(.2126, .7152, .0722))), .60); reflectedLight.indirectSpecular *= gO_ * .22;' + NEVE('gO_ * .55'))
   }
   return m
 }
@@ -98,6 +98,8 @@ function nastri(b, q, C, base) {
   // la barba scurisce la cute, e i capelli ci nascevano sopra come fosse testa: sotto le basette diventano peli di barba, lunghi e fini come gli altri
   if (q.che === 'capelli' && base.barba) for (let i = 0; i < m; i++) { const a = i * n * 3, z = a + (n - 1) * 3, basso = liscio(-.022, -.045, P[a + 1] + c[1] - base[1]) * liscio(-.012, -.002, P[a + 2] + c[2]); if (!basso) continue
     const l = Math.hypot(P[z] - P[a], P[z + 1] - P[a + 1], P[z + 2] - P[a + 2]), k = 1 + (Math.min(1, base.barba * 1.1 / l) - 1) * basso; larg[i] *= 1 + ((base.barba < .009 ? .35 : .7) - 1) * basso; for (let j = 3; j < n * 3; j++) P[a + j] = P[a + j % 3] + (P[a + j] - P[a + j % 3]) * k }
+  // tempie e basette dei tagli corti: ciocche strette, o da vicino sono macchie
+  if (q.che === 'capelli' && n < 9) for (let i = 0; i < m; i++) { const a = i * n * 3; larg[i] *= 1 - .42 * liscio(.030, -.010, P[a + 1] + c[1] - base[1]) * liscio(.040, .058, Math.abs(P[a] + c[0] - base[0])) }
   for (let i = 0; i < m; i++) for (let j = 0; j < n; j++) {
     const k = i * n + j, a = (i * n + Math.max(0, j - 1)) * 3, z = (i * n + Math.min(n - 1, j + 1)) * 3; let tx = P[z] - P[a], ty = P[z + 1] - P[a + 1], tz = P[z + 2] - P[a + 2], l = Math.hypot(tx, ty, tz) || 1; tx /= l; ty /= l; tz /= l
     const nx = NN[k * 3], ny = NN[k * 3 + 1], nz = NN[k * 3 + 2]; let bx = ty * nz - tz * ny, by = tz * nx - tx * nz, bz = tx * ny - ty * nx; l = Math.hypot(bx, by, bz) || 1; bx /= l; by /= l; bz /= l
@@ -133,7 +135,7 @@ export class TestaNuova {
     this.nome = nome; this.J = J; this.C = C; const G = this.gruppo = new THREE.Group(); G.name = 'testa-nuova:' + nome; this.maglie = []; this.mosse = Object.fromEntries(C.J.mosse.map((n, i) => [n, i])); this.L = -1
     // sette ossa sue: le prime cinque seguono la persona, le ultime due sono gli occhi
     this.ossa = C.J.ossa.map((n) => { const o = new THREE.Bone(); o.name = n; o.matrixAutoUpdate = false; G.add(o); return o }); this.scheletro = new THREE.Skeleton(this.ossa, this.ossa.map(() => new THREE.Matrix4()))
-    const base = [...J.base], ba = J.strisce.find((q) => q.che === 'barba'); if (ba && !(ba.m < 900)) { const P = numeri(b, ba.P), l = []; for (let i = 0; i < ba.m; i++) { const a = i * ba.q * 3, z = a + (ba.q - 1) * 3; l.push(Math.hypot(P[z] - P[a], P[z + 1] - P[a + 1], P[z + 2] - P[a + 2])) } base.barba = l.sort((x, y) => x - y)[l.length >> 1] } // la lunghezza della barba; i soli baffi non contano
+    const base = [...J.base], ba = J.strisce.find((q) => q.che === 'barba'); if (ba && !(ba.m < 600)) { const P = numeri(b, ba.P), l = []; for (let i = 0; i < ba.m; i++) { const a = i * ba.q * 3, z = a + (ba.q - 1) * 3; l.push(Math.hypot(P[z] - P[a], P[z + 1] - P[a + 1], P[z + 2] - P[a + 2])) } base.barba = l.sort((x, y) => x - y)[l.length >> 1] } // la lunghezza della barba; i soli baffi non contano
     const M = { pelle: pelle(T.c, T.n, J, tono), capelli: capelli(T.ci, J, false, false, J.strisce.find((q) => q.che === 'capelli')?.q < 9 ? '-corti' : ''), ciglia: capelli(null, J, true), barba: capelli(T.ci, { tinta: J.tintaBarba ?? J.tinta }, false, false, base.barba < .009 ? '-barba-corta' : '-barba'), ciglio: capelli(T.ci, { tinta: J.tintaBarba ?? J.tinta }, false, true), occhio: semplice('occhio', T.oc), cornea: semplice('cornea'), bocca: semplice('bocca') }; this.materiali = M
     const cen = C.J.centro, metti = (che, g, idx, mosse, normali) => {
       if (mosse) { g.morphTargetsRelative = true; g.morphAttributes.position = mosse.map((x, i) => { const a = new THREE.BufferAttribute(C.J.mosse[i] === 'chiudi' ? x.map((y) => y * J.palpebre) : x, 3); a.name = C.J.mosse[i]; return a }); if (normali) g.morphAttributes.normal = normali.map((x) => new THREE.BufferAttribute(x, 3)) }
@@ -171,9 +173,12 @@ export class TestaNuova {
     for (let i = 0; i < N; i++) { orlo[i] = Math.max(orlo[i], c[1] - .03); if (orlo[i] > 8) orlo[i] = c[1] + .06 } const bordo = orlo.map((y, i) => (orlo[(i + N - 1) % N] + 2 * y + orlo[(i + 1) % N]) / 4), stretti = []
     for (let i = 0; i < N * H; i++) if (dentro[i] < 9 && capo[i] && i % H < H * .42) stretti.push((capo[i] + .002) / dentro[i]); stretti.sort((a, b) => a - b); const largo = Math.min(1.14, Math.max(1, stretti[Math.floor(stretti.length * .93)] ?? 1))
     const cute = (x, y, z) => { via(x, y, z); const u = (Math.atan2(X, Z) / 6.28318 + .5) * N - .5 + N, v = Math.max(0, Math.min(H - 1.001, Math.acos(Math.max(-1, Math.min(1, Y / R))) / Math.PI * H - .5)), i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j, e = (p, q) => capo[p % N * H + q]; return (e(i, j) * (1 - a) + e(i + 1, j) * a) * (1 - b) + (e(i, j + 1) * (1 - a) + e(i + 1, j + 1) * a) * b }
+    // quante ciocche scendono sulla fronte: tante fanno una frangia, tre o quattro fanno uno sgorbio e vanno tutte sotto
+    const pende = (p, s, n) => { let giu = 9, fronte = 0; for (let j = 0; j < n; j++) { const o = (s + j) * 3; via(p[o], p[o + 1], p[o + 2]); const d = p[o + 1] - bordo[I]; if (d < giu) { giu = d; fronte = Z / (Math.hypot(X, Z) || 1) } } return [giu, fronte] }
+    let f_ = 0; for (const m of this.maglie) if (m.name === 'capelli') { const p = m.geometry.attributes.position.array, n = m.userData.nodi * 2; for (let s = 0; s < p.length / 3; s += n) { const [giu, fronte] = pende(p, s, n); if (fronte > .72 && giu < -.014) f_++ } } this.frangia = f_; const pulita = f_ < 45 ? .042 : .014
     for (const m of this.maglie) if (m.name === 'capelli') { const A = m.geometry.attributes.position, p = A.array, n = m.userData.nodi * 2; for (let s = 0; s < p.length / 3; s += n) {
       // una ciocca che dal cappello spunta appena, sulla fronte, resta un trattino: meglio che stia tutta sotto
-      let giu = 9, fronte = 0; for (let j = 0; j < n; j++) { const o = (s + j) * 3; via(p[o], p[o + 1], p[o + 2]); const d = p[o + 1] - bordo[I]; if (d < giu) { giu = d; fronte = Z / (Math.hypot(X, Z) || 1) } } const via_ = giu > -.004 - .014 * liscio(.25, .6, fronte)
+      const [giu, fronte] = pende(p, s, n), via_ = giu > -.004 - pulita * liscio(.25, .6, fronte)
       for (let j = 0; j < n; j++) { const i = (s + j) * 3, y = p[i + 1]; if (y < c[1] - .10 && !via_) continue; const r = cute(p[i], y, p[i + 2]), su = y - bordo[I]; if (su < -.07 && !via_) continue; const vuole = via_ ? r - .012 : su > .004 ? r - .006 : Math.min(R, r + .004), t = via_ ? 1 : liscio(-.07, -.008, su), n_ = R + (vuole - R) * t; p[i] = c[0] + X / R * n_; p[i + 1] = c[1] + Y / R * n_; p[i + 2] = c[2] + Z / R * n_ } } A.needsUpdate = true }
     return largo
   }
