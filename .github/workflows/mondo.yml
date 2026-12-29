@@ -1,0 +1,78 @@
+name: Mondo Windows su Mac
+run-name: Mondo ${{ github.event.head_commit.message }}
+on:
+  push:
+    branches: ['codex/mondo-mac-*']
+    paths: [prove/mondo-mac.txt]
+permissions:
+  contents: read
+jobs:
+  confronto:
+    runs-on: macos-latest
+    timeout-minutes: 55
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        prova: [immagini]
+    env:
+      PORTA: 5410
+      ANGOLO: metal
+      CHROME: /Applications/Google Chrome.app/Contents/MacOS/Google Chrome
+      LIVELLO: ultra
+      SU: spento
+      PASSO_FISSO: 1
+      PROVA: ${{ matrix.prova }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 100
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - id: base
+        run: |
+          read -r base tema < prove/mondo-mac.txt
+          [[ "$base" =~ ^[0-9a-f]{40}$ && "$tema" =~ ^[a-z-]+$ ]]
+          echo "sha=$base" >> "$GITHUB_OUTPUT"
+          echo "TEMA=$tema" >> "$GITHUB_ENV"
+          npm ci --no-audit --no-fund
+          mkdir -p prove/uscite/mondo
+      - if: matrix.prova == 'immagini'
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.base.outputs.sha }}
+          path: prima
+          persist-credentials: false
+      - if: matrix.prova == 'immagini'
+        shell: bash
+        run: |
+          set -euo pipefail
+          node prove/mondo-morso-visibile.mjs
+          node prove/mondo-uscita-banco.mjs
+          cmp package-lock.json prima/package-lock.json
+          (cd prima && npm ci --no-audit --no-fund)
+          esito=0
+          for versione in prima dopo; do
+            (
+              if [[ "$versione" == prima ]]; then cd prima; fi
+              exec node node_modules/vite/bin/vite.js --host 127.0.0.1 --port "$PORTA" --strictPort
+            ) > "prove/uscite/mondo/vite-$versione.log" 2>&1 &
+            pid=$!
+            trap 'kill "$pid" || true' EXIT
+            curl --retry 20 --retry-connrefused --retry-delay 1 -fsS "http://127.0.0.1:$PORTA/" >/dev/null
+            node prove/mondo-banco.mjs "$versione" 2>&1 | tee "prove/uscite/mondo/$versione.log" || esito=1
+            kill "$pid"
+            wait "$pid" || true
+            trap - EXIT
+          done
+          exit "$esito"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mondo-${{ github.run_id }}-${{ matrix.prova }}
+          path: |
+            prove/uscite/mondo
+            !prove/uscite/mondo/sequenze/**
+          if-no-files-found: warn
