@@ -67,7 +67,8 @@ function traverso(d) {
 const freno = (c) => 0.95 * (c.secco ?? (c.causa === 'urto' ? 5 : c.causa === 'scontro' ? 2 : c.causa === 'placcato' ? 1.6 : c.causa === 'botto' ? 0.7 : c.causa === 'atterraggio' ? 1.1 : c.causa === 'avanti' ? 0.8 : 1)) * (c.B ? 0.4 + 0.6 * (c.frena ?? 1) : 1)
 /** Mentre sei a terra: scivoli, rimbalzi, rallenti, poi ti rialzi. Lo spostamento lo fa chi chiama. */
 export function aTerra(d, dt) {
-  const c = d.caduta; c.v0 ??= Math.max(d.v, 8); const era = c.t, vola = d.aria > 0.06, batte = c.batte ?? 0.45; c.t += dt * ritmo(c); if (vola && era < batte) c.t = Math.max(era, Math.min(c.t, batte - 0.04)) // chi è ancora per aria batte quando tocca, non prima
+  const c = d.caduta; c.v0 ??= Math.max(d.v, 8); const era = c.t, vola = d.aria > 0.06, batte = c.batte ?? 0.45; for (let n = Math.max(1, Math.ceil(dt * 240 - 1e-6)), k = n; k--;) c.t += dt / n * ritmo(c) // a passi fini: l'attesa a terra è breve e a 30 fotogrammi verrebbe saltata
+  if (vola && era < batte) c.t = Math.max(era, Math.min(c.t, batte - 0.04)) // chi è ancora per aria batte quando tocca, non prima
   c.vero = (c.vero ?? 0) + dt
   // ci si tira su quando la neve ha finito di portarti via, non in corsa
   if (c.modo) { c.attesa = attesa(MODI[c.modo].chiavi, MODI[c.modo].a, vola ? 99 : d.v); if (era <= c.attesa && c.t > c.attesa) c.t = Math.max(era, c.attesa); if (c.sci?.length && !c.tavola && c.resta > 0.03 && era <= 1.9 && c.t > 1.9) c.t = Math.max(era, 1.9) } // e quando gli sci sono arrivati
@@ -123,7 +124,7 @@ const K = (t, o, duro = false) => ({ t, duro, ...o })
 const sci = [[0, 0, -1], [0, 0, -1]], giu = [[-0.2, -0.85, 0.45], [0.2, -0.85, 0.45]], avantiG = [[-0.15, 0.2, -1], [0.15, 0.2, -1]]
 
 // ───────── Come ci si rialza: ognuno a modo suo, secondo come è finito a terra e quali sci ha ancora ai piedi
-const IN_PIEDI = K(2.92, { a: [0.01, 0.8, 0.09], su: [0.02, 0.9, -0.44], fr: [0, -0.44, -0.9], m: [[-0.4, 0.93, -0.36], [0.4, 0.91, -0.36]], g: [[-0.8, -0.1, 0.5], [0.8, -0.1, 0.5]], p: [[-0.18, 0.13, 0], [0.18, 0.13, -0.02]], gi: [[-0.1, 0.1, -1], [0.1, 0.1, -1]], sc: sci, as: [[-0.2, -0.8, 0.55], [0.2, -0.8, 0.55]], te: [2, 0] })
+const IN_PIEDI = K(2.92, { a: [0.01, 0.84, 0.06], su: [0.02, 0.96, -0.28], fr: [0, -0.28, -0.96], m: [[-0.4, 0.98, -0.32], [0.4, 0.96, -0.32]], g: [[-0.8, -0.1, 0.5], [0.8, -0.1, 0.5]], p: [[-0.18, 0.13, 0], [0.18, 0.13, -0.02]], gi: [[-0.1, 0.1, -1], [0.1, 0.1, -1]], sc: sci, as: [[-0.2, -0.8, 0.55], [0.2, -0.8, 0.55]], te: [2, 0] })
 /** Su un fianco con gli sci ai piedi: la mano a monte spinge sulla neve, il bacino risale sopra gli sci, l'altra si appoggia al bastone. */
 const DAL_FIANCO = [
   K(1.94, { a: [0.27, 0.27, 0.12], su: [0.5, 0.72, -0.48], fr: [0.05, -0.52, -0.85], m: [[0.02, 0.44, -0.46], [0.86, 0.08, -0.04]], g: [[-0.8, 0.3, 0.3], [1, 0.4, 0.2]], p: [[-0.2, 0.13, -0.12], [0.08, 0.13, -0.2]], gi: [[-0.1, 0.6, -0.8], [0.1, 0.7, -0.7]], sc: sci, as: [[-0.3, -0.6, 0.7], [0.4, -0.2, 0.9]], te: [4, 10] }),

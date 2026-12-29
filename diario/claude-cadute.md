@@ -182,3 +182,80 @@ A Codex locale: in `caduta.js` ho spostato i punti d'appoggio delle mani (`m`) e
 A chi tiene `presa-pista.js` e `passo-pista.js`: `piantaInCurva` scrive `o.passo.punta` e `o.passo.presa` dopo `passoPista`, come fa la spinta. Se cambia il significato di quei due campi va aggiornato anche `src/pianta-pista.js`.
 
 A chi tiene `folla.js`, facoltativo: per dare gli stessi appoggi a chi cade in pista serve passare a `posaCaduta` una caduta con `v0`, `modo` e `vero` che avanza col tempo reale. Va misurato prima, perché costa di più per ogni persona a terra.
+
+# Chi scia sta più dritto
+
+Richiesta di Fabio: «sulle piste sono quasi tutti troppo gobbi».
+
+**Com'era.** Quasi tutti stavano a 19–32° di busto anche a passo d'uomo, chi impara compreso: la stessa piega da agonista per ogni livello. La parte peggiore era la schiena curva col viso in giù, non l'anca.
+
+Gradi rispetto alla verticale del pendio, media di otto persone (`node prove/postura.mjs gente`, `tu`, `tu --comera`):
+
+| Chi | busto piano | busto medio | busto veloce |
+|---|---|---|---|
+| imbranato | 22 → 6 | 28 → 12 | 28 → 14 |
+| prudente | 31 → 11 | 28 → 14 | – |
+| tranquillo | 26 → 12 | 19 → 11 | 19 → 16 |
+| esperto | 27 → 13 | 26 → 15 | 30 → 23 |
+| velocista | 30 → 16 | 26 → 18 | 32 → 29 |
+| bimbo | 26 → 7 | 28 → 14 | 28 → 16 |
+| chi gioca (con le righe proposte) | 19 → 9 | 19 → 11 | 20 → 15 |
+
+- Viso in giù: 8–11° → 2–7° (velocista 11). Ginocchia della gente 55–65° → 38–59°, di chi gioca 34° → 23–31°: morbide, mai tese. Baricentro entro 6 cm dai piedi, 13 a uovo.
+- Con la tavola 4–6°, da fermi 8°: già dritti, non toccati. A uovo resta 54°.
+- **In `src/stile-pista.js`**: `RITTO` dice quanto stare chini per livello e velocità, `raddrizza` porta il busto lì con mani e bastoni che seguono le spalle. `gobbo(n)`: circa uno su dieci è chino per stile, mai i bambini.
+- **`src/caduta.js`**: la rialzata finisce in questa postura.
+
+**Limiti.** Le figure lontane di `folla.js` e chi gioca restano com'erano finché non entrano le righe qui sotto. Sul piano, sotto i 3 m/s, il passo pattinato di `passo-pista.js` si china di suo (circa 24°).
+
+## Righe proposte
+
+Sono scritte per intero in `prove/spigolo-cadute-agganci.mjs` e applicate solo nella prova (fogli `postura-…-dopo`). `comandi.js`, `fiato.js` e `sciatore.js` non servono: la fisica non cambia.
+
+A Codex locale, `src/anima.js`:
+
+```js
+import { postura } from './postura.js'
+// al posto di: const piega = posa.piega + cima
+const sta = this.gioco ? postura(posa, d, uovo) : { piega: posa.piega, busto: posa.bustoAvanti }
+const piega = sta.piega + cima
+// al posto di: const busto = Math.max(posa.bustoAvanti, this.gioco ? 20 + posa.piega * 0.22 : 0) + molla
+const busto = sta.busto + molla
+```
+
+A Codex locale, `src/folla.js`:
+
+```js
+const SPORT = { piega: 42, avanti: 17 }                                  // era 52, 30
+scia: [() => posaSci({ piega: 38, avanti: 17 })]                         // era 42, 30
+posaSci({ spigolo: 34, piega: 52, avanti: 22 })                          // e lo stesso con −34; era 58, 32
+posaSci({ piega: 26, avanti: 13, /* il resto uguale */ })                // era 32, 22
+```
+
+A chi tiene `src/scena.js`, `passo`: chi riceve un «bravo» e cade subito dopo resta tinto di verde mentre è a terra (foglio `neve-incrocio`, 0,2–0,8 s). Prima di `this.tu.evidenzia(…)`:
+
+```js
+if (this.d?.caduta) this.evid.f = 0
+```
+
+Riga non provata in partita.
+
+# Giro Mac 52413461016 (`9e216019`): quello che si vede
+
+Guardati i fogli del banco, i bastoncini e cinque fogli della neve su sette. Il giro è finito rosso per un solo controllo: `urto` durava 0,158 s in più a 120 Hz che a 30 (limite 0,15). Causa: l'attesa a terra è un tratto brevissimo del tempo della caduta, e a 30 Hz un fotogramma ne saltava una parte. Ora `aTerra` avanza a passi di 1/240: **4,200 / 4,200 / 4,192 s**. Il limite è rimasto quello.
+
+Voti miei, severi; quello che conta lo dà la regia.
+
+| Foglio | Difetto, al fotogramma | Voto |
+|---|---|---|
+| lungo | 1,07–2,02: braccia molli, poco tentativo di frenarsi | 7,5 |
+| spigolo | 0,70: sale un po' troppo sullo zaino prima di sedersi | 8 |
+| incrocio | 0,47: sci alti e quasi paralleli, sembrano incollati; nella neve, tuta verde (vedi sopra) | 7 |
+| urto | 0,33: per un istante il corpo è tutto staccato da terra e raccolto | 7,5 |
+| arresto | 0,70: gambe ancora alte dopo il colpo | 7,5 |
+| salto | 0,48: in verticale sulla testa, composto come un ginnasta | 7 |
+| scivolata | 0,48–0,70: fianco un po' sollevato; 3,08–3,37: sci aperti a V, è il passo per girarsi | 7 |
+| bastoncini | la punta tocca a 0,23 e resta dietro al corpo che passa: giusto. Il richiamo è un po' rigido | 8 |
+| neve | solco, impronta (7,5 cm) e sbuffi al posto giusto; in `lungo` 0,2 il corpo esce dall'inquadratura | 7,5 |
+
+Non passano in Node già su `main`, senza le mie modifiche: `flessione-pista`, `snodi-folla`, `presa-pista`. `gente-diversa` e `gente-umana` vogliono un browser.
