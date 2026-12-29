@@ -25,10 +25,26 @@ Voto da 1 a 10. Il voto dopo lo dà chi non ha fatto la modifica. Sotto 9 il lav
 1. L'autore scrive `prove/spigolo-<tema>.mjs`, che riceve `prima` o `dopo`, si collega a `PORTA` e lascia tutto in `USCITE`.
    Lo stesso file gira anche sulla versione di prima: seme, camera, luce e percorso devono restare uguali, e ciò che manca nella vecchia versione si annota senza interrompere.
 2. Lo prova in Node senza browser, spinge il ramo e scrive l'hash alla regia.
-3. La regia controlla i giri già attivi, poi spinge `claude/spigolo-mac-<tema>` con `prove/spigolo-mac.txt` (`<hash di prima> <tema>`).
+3. La regia lancia `bash strumenti/giro-mac.sh <tema>`: solo immagini e misure, un Mac. Con `tutto` aggiunge avventura, fiato, comandi, salite e build, prima della consegna.
+4. L'autore scarica gli artifact con `gh run download <numero> -D <cartella nuova>`, guarda ogni foto, scrive i difetti nel diario, corregge e chiede un altro giro. Un pezzo mai visto in partita non è consegnato.
+5. Il voto dopo lo dà comunque chi non l'ha fatto.
 
 ## Chi è partito davvero, 28/12 sera
 - Incarichi completi in `diario/claude-incarichi/`.
 - Agenti della sessione di regia, ognuno in una copia dedicata: prossimita, stazioni, bivio.
 - Chat separate ancora da aprire, in attesa che Fabio confermi la fiducia nel repository nell'app: cadute, aereo, audio, schermo, trama. Fino ad allora quei file sono prenotati ma nessuno li sta modificando.
 - Collaudo: parte alla prima consegna.
+- Aggiornamento: fiducia confermata da Fabio. Partite come chat separate cadute, aereo, audio, schermo e trama, ognuna in una copia propria. Prossimita, stazioni e bivio proseguono come agenti della regia.
+
+## Consegne
+- **Prossimità, prima scena.** claude/spigolo-prossimita 9d54edd8, riallineato a main 7d16bf23. Riletta e riprovata dalla regia: `prove/prossimita.mjs` giusto, costo circa 0,2 ms con 64 persone in Node. Il gioco non la usa ancora: manca l'aggancio in `persone.js`. In corso il giro Mac prima e dopo, che lo mette solo nella pagina di prova.
+- `prove/fuga.mjs` è instabile già su main 7d16bf23: 1 giro fallito su 5, 2 su 5 nel ramo prossimità, che non tocca file usati da quella prova. Da sistemare a parte.
+
+A Codex cloud: in `Persone.vive` di `src/persone.js` serviranno `import * as Prossimo from './prossimita.js'` e `Prossimo.recita(this, p, dt)` al posto di `d.recita(p, dt, this)`. È solo un avviso: la richiesta diventa effettiva dopo il collaudo delle immagini.
+- **Grafica a schermo.** claude/spigolo-schermo 92f5828e. Prova Node riferita come riuscita, 2331 controlli. Patch a `main.js` in `diario/claude-schermo-main.patch`, non applicata. Aspetta il giro Mac.
+- **Trama.** claude/spigolo-trama 55fab002, primo capitolo. Prove della storia riferite come riuscite, `prove/voci.mjs` fallisce finché mancano le voci dei quattro titoli nuovi. Aspetta il giro Mac.
+- **Audio.** claude/spigolo-audio a3e3b353: vento, neve, lamina e regia. Aspettano Fabio l'ascolto e il sì al programma per incidere. Aspetta il giro Mac.
+- Ordine dei giri Mac: prossimita (in corso), schermo, trama, audio. Uno alla volta, per lasciare posto a Codex.
+- **Cadute.** claude/spigolo-cadute 5c4223ec, 17 prove Node riferite come riuscite. Solo la caduta lunga è riscritta posa per posa. Come «prima» si usa main 7d16bf23, non d3725fce, che è una vecchia unione del ramo.
+- Richiesta di Fabio: ogni chat prova le sue cose in partita e guarda le immagini, non solo i conti.
+- Richiesta di Fabio: il 3D va alzato ovunque, i cartelli erano un esempio. Aperti i temi mezzi, rifugi e oggetti. I voti vecchi di `voti-3d.json` non bastano: si rivota sulle foto in partita.
