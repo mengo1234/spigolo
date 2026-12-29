@@ -44,4 +44,4 @@ export function aggancia(file, testo) {
   for (const [cerca, metti, forse] of A.cambi) { if (forse && !t.includes(cerca)) continue; if (t.split(cerca).length !== 2) return { testo, stato: 'riga cambiata: ' + cerca.trim().slice(0, 70) }; t = t.replace(cerca, () => metti) }
   return { testo: capo ? t.replaceAll('\n', '\r\n') : t, stato: 'agganciato' }
 }
-if (process.argv[1]?.replaceAll('\\', '/').endsWith('/agganci-parlato.mjs')) for (const file of Object.keys(AGGANCI)) { const era = readFileSync(file, 'utf8'), q = aggancia(file, era); console.log(file, q.stato); if (process.argv.includes('--scrivi') && q.testo !== era) writeFileSync(file, q.testo); if (q.stato.startsWith('riga')) process.exitCode = 1 }
+if (process.argv[1]?.replaceAll('\\', '/').endsWith('/agganci-parlato.mjs')) for (const file of Object.keys(AGGANCI).filter((f) => !process.argv.slice(2).some((x) => x in AGGANCI) || process.argv.includes(f))) { const era = readFileSync(file, 'utf8'), q = aggancia(file, era); console.log(file, q.stato); if (process.argv.includes('--scrivi') && q.testo !== era) writeFileSync(file, q.testo); if (q.stato.startsWith('riga')) process.exitCode = 1 }

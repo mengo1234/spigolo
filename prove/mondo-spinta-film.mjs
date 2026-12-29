@@ -1,0 +1,221 @@
+// Stesso file per entrambi i server. Node senza Chrome: node prove/mondo-spinta-film.mjs --secco
+// Mac: PORTA=5410 CHROME=... ANGOLO=metal node prove/mondo-spinta-film.mjs prima (poi dopo)
+import assert from 'node:assert/strict'
+import { existsSync, mkdirSync, writeFileSync, readFileSync } from 'node:fs'
+
+const versioni = ['prima', 'dopo']
+const versione = process.argv[2]
+const secco = versione === '--secco'
+assert(secco || (versioni.includes(versione) && process.env.CHROME), 'Usare --secco oppure prima/dopo con CHROME')
+const scene = ['spinta-trequarti', 'spinta-doppia']
+const fine = 132
+
+// Eseguito anche nella pagina, senza dipendenze dalla chiusura Node.
+async function installa(secco) {
+  const { tu, posaIdeale } = secco ? await import('./giocatore-nodo.mjs') :
+    { tu: globalThis.__s.scena.tu, posaIdeale: (await import('/src/sciatore.js')).posaIdeale }
+  const src = secco ? '../src/' : '/src/'
+  const { Anima } = await import(src+'anima.js')
+  const { Discesa } = await import(src+'fisica.js')
+  const { Battuta } = await import(src+'racchette.js')
+  globalThis.inquadra = (c,doppia) => {
+    c.up.set(0,1,0)
+    // +Z locale dietro gli sci. Il bersaglio è solidale agli sci, non al busto.
+    const mira = tu.gruppo.position.clone().set(0,1.02,-.18)
+    const da = mira.clone().set(doppia ? -2.25 : 2.25,.42,2.25)
+    c.position.copy(tu.gruppo.localToWorld(da.add(mira)))
+    c.lookAt(tu.gruppo.localToWorld(mira))
+    c.updateMatrixWorld()
+  }
+  const dt = 1/60
+  let a, d, tasto, metri
+  globalThis.passoSpinta = (doppia, f) => {
+    if (!f) {
+      a = new Anima()
+      a.gioco = true
+      d = new Discesa({pendenza:5})
+      d.mondo = true
+      tasto = new Battuta()
+      metri = 0
+      tu.applica(posaIdeale(0))
+    }
+    const r = d.racchette
+    const premuto = f === 12 || f === (doppia ? 40 : 72)
+    if (tasto.passo(dt,premuto,premuto)) r.accoda(tasto.k)
+    // Inquadratura di controllo a velocità costante, poi avanzamento con la spinta reale.
+    d.spingi(null,dt,doppia ? 1 : 0)
+    if (doppia && f) metri += d.v*dt
+    const posa = a.passo(posaIdeale(0),d,dt)
+    tu.applica(posa)
+    return { f, premuto, passi:r.passi, coda:r.coda, fase:r.rema, impulso:r.forza===1,
+      metri, v:d.v, busto:posa.bustoAvanti }
+  }
+}
+
+function verifica(modo, serie) {
+  const doppia = modo === scene[1]
+  assert.equal(serie.length,fine+1)
+  assert(serie.every((p,i)=>p.f===i && Number.isFinite(p.busto)))
+  assert.deepEqual(serie.filter(p=>p.premuto).map(p=>p.f),[12,doppia ? 40 : 72])
+  const impulsi = serie.filter(p=>p.impulso).map(p=>p.f)
+  assert.deepEqual(impulsi,[23,doppia ? 66 : 83])
+  assert.equal(serie[40].coda,doppia)
+  const secondo = serie.find(p=>p.passi===2).f
+  assert.equal(secondo,doppia ? 56 : 72)
+  assert.equal(serie[secondo-1].coda,doppia)
+  assert(serie[secondo].fase>0 && !serie[secondo].coda)
+  assert.equal(serie.at(-1).passi,2)
+  const fineColpo = serie.find(p=>p.passi===2 && !p.fase).f
+  assert(fine-fineColpo>=12 && serie.slice(fineColpo).every(p=>!p.coda && !p.fase && !p.premuto))
+  // Finestra mobile di cinque intervalli (83,3 ms), dalla seconda piantata al riposo.
+  const recupero = serie.slice(impulsi[1],-5).map(p=>({
+    da:p.f, a:p.f+5, gradi:p.busto-serie[p.f+5].busto
+  })).sort((a,b)=>b.gradi-a.gradi)[0]
+  const rilascio = serie.slice(fineColpo-6,fineColpo+13).map(p=>+p.busto.toFixed(3))
+  console.log(modo,{impulsi,secondo,fineColpo,recupero,dal:fineColpo-6,rilascio})
+}
+
+if (secco) {
+  await installa(true)
+  const { PerspectiveCamera } = await import('three')
+  const { tu } = await import('./giocatore-nodo.mjs')
+  const c = new PerspectiveCamera(32,16/9,.03,1000)
+  for (const modo of scene) {
+    const doppia = modo===scene[1]
+    const serie = []
+    for (let f=0; f<=fine; f++) {
+      const passo = globalThis.passoSpinta(doppia,f)
+      serie.push(passo)
+      // Su piano sintetico verifica che il rollio ereditato non entri nel confronto.
+      tu.gruppo.position.set(0,0,-passo.metri)
+      globalThis.inquadra(c,doppia)
+      const q = c.quaternion.toArray()
+      assert(tu.gruppo.worldToLocal(c.position.clone()).z>0)
+      c.up.set(.6,.8,0)
+      c.rotateZ(.25)
+      globalThis.inquadra(c,doppia)
+      assert.deepEqual(c.up.toArray(),[0,1,0])
+      assert.deepEqual(c.quaternion.toArray(),q)
+    }
+    verifica(modo,serie)
+  }
+} else await riprendi()
+
+async function riprendi() {
+const { default: puppeteer } = await import('puppeteer-core')
+  const out = 'prove/uscite/mondo/', frames = out+'sequenze/'
+  mkdirSync(frames,{recursive:true})
+  const sequenza = []
+  const browser = await puppeteer.launch({
+    executablePath: process.env.CHROME, headless: true, protocolTimeout: 600000,
+    args: ['--enable-gpu', '--ignore-gpu-blocklist', '--mute-audio', '--use-angle=' + (process.env.ANGOLO || 'metal')]
+  })
+  try {
+    const p = await browser.newPage()
+    const errori = []
+    p.on('pageerror', e => { errori.push(e.message); console.error(e.message) })
+    p.setDefaultTimeout(300000)
+    await p.setViewport({ width: 1600, height: 900, deviceScaleFactor: 1 })
+    await p.evaluateOnNewDocument(() => {
+      localStorage.setItem('spigolo', JSON.stringify({
+        pratico: true, scelto: true, modo: 'joystick', attrezzo: 'sci', voce: false,
+        qualita: 'ultra', opz: { upscaling: 'spento' }
+      }))
+      const raf = window.requestAnimationFrame.bind(window)
+      window.requestAnimationFrame = f => raf(t => {
+        if (f.name !== 'ciclo' || !window.fermaGiocatore) f(t)
+      })
+    })
+    await p.goto('http://127.0.0.1:' + (process.env.PORTA || 5410) + '/')
+    await p.waitForFunction(() => window.__s?.scena?.mondo && document.body.dataset.vivo)
+    await p.evaluate(() => {
+      __s.scena.bloccaQualita = true
+      document.getElementById('giretto').click()
+    })
+    await p.waitForFunction(() => __s.S?.fase === 'scia' && __s.S.gente?.pronti && !document.body.classList.contains('sipario'))
+    await p.evaluate(()=>{window.fermaGiocatore=true})
+    await p.evaluate(installa,false)
+    const stato = await p.evaluate(async () => {
+      const { scena: sc, S } = __s, { tu, c, r, ap } = sc
+      await tu.pronto
+      if (!tu.dita.pronte || !tu.atleta || sc.modo !== 'libero') throw Error('Giocatore non pronto')
+      tu.dettaglio(0)
+      tu.gruppo.visible = true
+      const pista = S.gente.percorsi.find(q => q.lunga > 500)
+      const [x,z] = pista.p(200), [u,v] = pista.p(204), rotta = Math.atan2(u-x,z-v)
+      ap.prepara(x,z)
+      await ap.pronto
+      ap.cielo.meteo('sereno',0)
+      ap.cielo.ora(12)
+      c.fov = 32
+      c.near = .03
+      c.updateProjectionMatrix()
+      const gl = r.getContext()
+      const camera = () => ({
+        posizione:c.position.toArray(), up:c.up.toArray(), quaternione:c.quaternion.toArray(),
+        proiezione:c.projectionMatrix.toArray()
+      })
+      window.fotoSpinta = (doppia,f) => {
+        const passo = window.passoSpinta(doppia,f)
+        const [px,pz] = pista.p(200+passo.metri)
+        tu.colloca(px,pz,ap,rotta)
+        tu.gruppo.updateMatrixWorld(true)
+        window.inquadra(c,doppia)
+        const prima = camera()
+        if (!f) {
+          ap.aggiorna(c,tu.gruppo.position,sc.t)
+          sc.ritrae()
+        }
+        sc.ritrae()
+        gl.finish()
+        if (gl.isContextLost() || gl.getError()) throw Error('WebGL ' + f)
+        return { passo, prima, dopo:camera(), foto:r.domElement.toDataURL('image/jpeg',.95).split(',')[1] }
+      }
+      return { x,z,rotta, qualita: sc.nomeQualita, su: !!sc.ingrandita || !!sc.nitida.foto,
+        livello: tu.fine, tela: [r.domElement.width,r.domElement.height] }
+    })
+    console.log(versione, stato)
+    const fileVista = v => out+v+'-spinta-vista.json'
+    writeFileSync(fileVista(versione),JSON.stringify(stato))
+    if (versione==='dopo') assert.deepEqual(stato,JSON.parse(readFileSync(fileVista('prima'),'utf8')))
+    assert.equal(stato.qualita, 'ultra')
+    assert.equal(stato.su, false)
+    assert.equal(stato.livello, 0)
+    const traccia = v => out+v+'-spinta-traccia.json'
+    const base = versione==='dopo' ? JSON.parse(readFileSync(traccia('prima'),'utf8')) : null
+    const dati = {}
+    for (const modo of scene) {
+      const serie = dati[modo] = []
+      for (let f=0; f<=fine; f++) {
+        const {passo,prima,dopo,foto} = await p.evaluate((d,n)=>window.fotoSpinta(d,n),modo===scene[1],f)
+        assert.deepEqual(prima.up,[0,1,0])
+        assert(Math.abs(Math.hypot(...prima.quaternione)-1)<1e-8)
+        assert.deepEqual(dopo,prima,modo+' camera durante il rendering '+f)
+        const {busto,...controlli} = passo
+        const record = {...controlli,camera:prima}
+        if (base) {
+          const {busto:angoloBase,...atteso} = base[modo][f]
+          assert.deepEqual(record,atteso,modo+' comandi e camera tra versioni '+f)
+        }
+        serie.push({...record,busto})
+        const jpg = Buffer.from(foto,'base64')
+        assert(jpg.length > 2000 && jpg.readUInt16BE() === 0xffd8)
+        const nome = versione + '-' + modo + '-' + String(f).padStart(3,'0') + '.jpg'
+        writeFileSync(frames+nome, jpg)
+        sequenza.push({ prima:frames+nome.replace(/^dopo/,'prima'), dopo:frames+nome, titolo:modo })
+        if (f % 30 === 0) console.log(nome, jpg.length)
+      }
+      verifica(modo,serie)
+    }
+    writeFileSync(traccia(versione),JSON.stringify(dati))
+    assert.deepEqual(errori, [])
+    // Il coordinatore ha il montaggio sul ramo Mac. I JPG bastano da soli.
+    const video = new URL('./mondo-video.mjs', import.meta.url)
+    if (versione === 'dopo' && existsSync(video)) {
+      const { affianca } = await import(video.href)
+      await affianca(p, sequenza, out + 'spinta.ivf')
+    }
+  } finally {
+    await browser.close()
+  }
+}

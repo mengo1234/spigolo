@@ -1,10 +1,11 @@
 # Che cosa fanno le macchine di GitHub (.github/workflows/voci.yml). Cambiare questo file e spingere fa partire il lavoro.
-# cerca N: prova 160 timbri diversi (giro 52409626568, cinque macchine). prove: rifà alcuni personaggi. storia N: un dodicesimo delle battute della storia. scena: incide strumenti/scena-prova.json.
+# cerca N: prova 160 timbri diversi (giro 52409626568, cinque macchine). prove: rifà alcuni personaggi. storia N: un dodicesimo delle battute della storia. radio N: lo stesso per la radio. scena: incide strumenti/scena-prova.json.
 set -eo pipefail
 mkdir -p uscita
 case "$1" in
   cerca) python strumenti/timbri.py cerca /tmp/modello "uscita/timbri-$2.json" "$2" 160 ;;
   prove) mkdir -p trovati; python strumenti/timbri.py provini /tmp/modello uscita/provini trovati uscita/provini.json 10 jonas,bomba,bomba-b,bomba-c | tee uscita/provini.txt ;;
   scena) python strumenti/timbri.py scena /tmp/modello strumenti/scena-prova.json uscita/scena 5 | tee uscita/scena.txt ;;
+  radio) python strumenti/timbri.py incidi /tmp/modello strumenti/battute-radio.json uscita/radio "$2" 12 | tee "uscita/radio-$2.txt" ;;
   storia) python strumenti/timbri.py incidi /tmp/modello strumenti/battute-storia.json uscita/storia "$2" 12 | tee "uscita/storia-$2.txt" ;;
 esac

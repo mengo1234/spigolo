@@ -57,7 +57,7 @@ for(const [,domanda,risposta] of [...SCAMBI.amici,...SCAMBI.coppia]){
     assert.equal(f.s.da,primo[1])
     assert.equal(v.prossima.n,b)
     c.currentTime+=.2
-    assert.ok(Math.abs(labbra(a).fase-.2/f.durata)<1e-5)
+    assert.ok(Math.abs(labbra(a).fase-.2/f.durata)<.005) // non esatta: la bocca segue la cadenza della voce
     v.fumetto({...b},risposta)
     assert.equal(v.avviso,null,'nessun altro può intromettersi')
     c.currentTime+=2.2

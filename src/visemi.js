@@ -2,6 +2,7 @@
 //   fonemi(testo, lingua) → parole, ognuna un elenco di [suono, accento]
 //   leggi(riga) → suoni coi tempi, dai dati preparati da strumenti/allinea-parlato.mjs
 //   forma(suoni, t, F) → mascella, labbra e lingua all'istante t: funzione del solo tempo, uguale a 30, 60 e 120 quadri
+import { dallaFine, scritta } from './accenti-parole.js'
 
 /** I canali, nell'ordine di FORMA. mascella 0..1 (1 = 15 gradi); gli altri 0..1. */
 export const CANALI = ['mascella', 'tondo', 'largo', 'scopre', 'punta', 'dorso', 'chiuse', 'morso']
@@ -23,7 +24,8 @@ export function numero(n) {
   return n < 10000 ? (n < 2000 ? 'mille' : UNITA[n / 1000 | 0] + 'mila') + (n % 1000 ? numero(n % 1000) : '') : String(n).split('').map((c) => UNITA[c]).join(' ')
 }
 
-function italiano(w) {
+function italiano(parola) {
+  const w = scritta(parola)
   const out = []; let forte = -1; const metti = (s) => out.push([s, 0])
   for (let i = 0; i < w.length;) {
     const c = w[i], d = w[i + 1] ?? '', e = w[i + 2] ?? '', dolce = (x) => 'eièéìí'.includes(x) && x !== '', voc = (x) => x !== '' && 'aeiouàèéìòù'.includes(x)
@@ -45,7 +47,7 @@ function italiano(w) {
     const s = { z: 'T', y: 'i', w: 'v', j: 'j', ü: 'y', ö: 'O', ä: 'e', ß: 's' }[c] ?? c; if (SUONI.includes(s) && s !== '_') metti(s); i++
   }
   const nuclei = out.map(([s], i) => VOCALI.has(s) ? i : -1).filter((i) => i >= 0)
-  if (!ATONE.has(w) && nuclei.length) out[forte >= 0 ? forte : nuclei.length > 1 && VOCALI.has(out.at(-1)[0]) ? nuclei.at(-2) : nuclei.at(-1)][1] = 1
+  if (!ATONE.has(w) && nuclei.length) out[forte >= 0 ? forte : nuclei.length > 1 && VOCALI.has(out.at(-1)[0]) ? nuclei.at(-dallaFine(w, nuclei.length)) : nuclei.at(-1)][1] = 1
   return out
 }
 const TEDESCO = [['tsch', 'C'], ['sch', 'S'], ['chs', 'ks'], ['äu', 'oi'], ['eu', 'oi'], ['ei', 'ai'], ['ai', 'ai'], ['ie', 'i'], ['au', 'au'], ['ch', 'x'], ['ck', 'k'], ['ph', 'f'], ['pf', 'pf'], ['tz', 'T'], ['qu', 'kv'], ['ng', 'ng'], ['dt', 't'], ['th', 't'], ['aa', 'a'], ['ee', 'e'], ['oo', 'o']]
@@ -85,11 +87,17 @@ export function scrivi(suoni) {
   for (const { s, b, forte } of suoni) { let n = Math.round(b * 100) - t; if (n <= 0) continue; t += n; if (forte) r += "'"; while (n > 61) { r += s + CIFRE[61]; n -= 61 } r += s + CIFRE[n] } return r
 }
 
-/** Senza registrazione: tempi verosimili dal solo testo, dentro `dura` secondi se c'è. Le vocali accentate durano di più, l'ultima si allunga. */
-export function stima(testo, lingua = 'it', dura = 0) {
+// Quanto durano i suoni nelle voci del gioco, in centesimi di secondo: mediane su 4245 frasi incise, prima della sillaba finale e lì, dove tutto si allunga.
+const DURATE = { a: 5.6, e: 5.2, i: 5.6, o: 5.3, u: 6.3, y: 6, O: 6, Q: 4.5, j: 6.2, w: 7.6, p: 6, b: 6.7, m: 7, f: 9, v: 4.7, t: 5, d: 4.9, n: 5.6, l: 6.2, r: 4.3, s: 8.8, z: 7, S: 12.3, C: 9.1, G: 4.7, T: 7, k: 5.3, g: 7.1, N: 8.8, L: 9, h: 4, x: 8 }
+/** Senza registrazione: tempi verosimili dal solo testo, dentro `dura` secondi se c'è; `lento` è quanto al massimo si allunga per riempirli.
+ *  Al punto ci si ferma un quarto di secondo; alla virgola quasi mai, nelle voci incise una volta su sette. */
+export function stima(testo, lingua = 'it', dura = 0, lento = 1.5) {
   const L = [{ s: '_', b: 0.05 }], P = fonemi(testo, lingua)
-  P.forEach((w, i) => { w.forEach(([s, forte], j) => L.push({ s, forte, b: VOCALI.has(s) ? (forte ? 0.115 : 0.072) * (forte && (w.pausa || i === P.length - 1) ? 1.35 : 1) : 'jw'.includes(s) ? 0.045 : 'STC'.includes(s) ? 0.095 : 0.068 })); if (w.pausa && i < P.length - 1) L.push({ s: '_', b: w.pausa > 1 ? 0.34 : 0.17 }) })
-  L.push({ s: '_', b: 0.08 }); const somma = L.reduce((n, q) => n + q.b, 0), k = dura > 0 ? Math.min(1.5, dura / somma) : 1; let t = 0
+  P.forEach((w, i) => {
+    const ultima = i === P.length - 1, fine = w.pausa > 1 || ultima, coda = w.length - 2
+    w.forEach(([s, forte], j) => L.push({ s, forte, b: (DURATE[s] ?? 6) / 100 * (VOCALI.has(s) ? (forte ? (fine ? 2.35 : w.pausa ? 1.75 : 1.5) : fine && j >= coda ? 2.05 : w.pausa && j >= coda ? 1.4 : 1) : fine && j >= coda ? 1.2 : 1) })); if (w.pausa && !ultima) L.push({ s: '_', b: w.pausa > 1 ? 0.25 : 0.03 })
+  })
+  L.push({ s: '_', b: 0.08 }); const somma = L.reduce((n, q) => n + q.b, 0), k = dura > 0 ? Math.min(lento, dura / somma) : 1; let t = 0
   for (const q of L) { q.a = t; t += q.b * k; q.b = t; q.forte ??= 0 } return L
 }
 
