@@ -2,6 +2,7 @@
 import { ghiaccio } from './neve.js'
 import { Mezzi } from './guidare.js'
 import { FONTI } from './bambini-salvi.js' // UNITO: prossimità
+import { partenza } from './partenza.js'
 import { AltriSciatori } from './gente-pista.js'
 import { GareAperte, PREMI, discese, percorso } from './gare-aperte.js'
 import { Sorprese } from './sorprese.js'
@@ -157,7 +158,7 @@ export function incontri(S, dt, A) {
   if (!S.demo && !S.passi && !corsa) festa.ospite(d, dt, A)
   for (const e of gare.passo(dt, d)) {
     if (e.tipo === 'conta') { A.avviso(String(e.n), 'conta', 800); A.suono.nota(523, 0.15) }
-    else if (e.tipo === 'via') { A.avviso('Via!', 'bene', 1500); A.suono.nota(523, 0.12); A.suono.nota(1046, 0.3, 0.16, 0.14); A.voce.di('Via!'); A.ombra?.(e.rif) }
+    else if (e.tipo === 'via') { A.avviso('Via!', 'bene', 1500); A.suono.nota(523, 0.12); A.suono.nota(1046, 0.3, 0.16, 0.14); if (!partenza.radio()) A.voce.di('Via!'); A.ombra?.(e.rif) }
     else if (e.tipo === 'intermedio') { const su = e.scarto <= 0; A.avviso(`${scarto(e.scarto)} s`, su ? 'bene' : 'occhio', 1700); if (su) A.suono.bene() }
     else if (e.tipo === 'porta') { if (e.ok) A.suono.nota(880, 0.1); else A.avviso('Porta saltata: +3 s', 'occhio', 1400) }
     else if (e.tipo === 'annullata') { A.avviso('Gara lasciata', 'info', 1800); A.ombra?.(null) }

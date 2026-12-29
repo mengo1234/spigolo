@@ -1,3 +1,4 @@
+import { pattinaTecnica, ripstop } from './abiti-npc-trama.js'
 import { LUCE_STOFFA } from './luce-stoffa.js'
 // Il guscio e il piumino dei corpi vestiti. Il taglio si legge nello
 // spazio del cartamodello, perciò le cuciture seguono anche la posa.
@@ -138,72 +139,119 @@ export function stoffaSagoma(s, conFerite) {
       }`)
 }
 
-// Volumi larghi nell'atlante già condiviso. Preparazione una sola volta.
-// Il tratto sfuma sui due lati prima di raggiungere il bordo della pezza.
+// Cartamodello della sagoma. Colori neutri per conservare la tinta del
+// personaggio. Le pezze e le impunture seguono lo stesso contorno, una
+// riga alla volta nel solo atlante iniziale. La luce resta allo shader.
 export function rinforziSagoma(ctx, manica) {
   ctx.save()
-  function piega(x,y,dx,dy,r,peso) {
+  const tela='rgba(28,28,28,.105)'
+  const giunto='rgba(18,18,18,.34)', filo='rgba(48,48,48,.43)'
+  // Trama del fianchetto del busto.
+  const trama='rgba(40,40,40,.054)'
+  // Le travette di fermatura sono ovali pieni. Sfuma solo il bordo
+  // esterno del filo per non seghettare il taglio obliquo.
+  function travetta(x,y,angolo) {
     ctx.save()
     ctx.translate(x,y)
-    ctx.rotate(Math.atan2(dy,dx))
-    const l=Math.hypot(dx,dy)
-    const velatura=(y,intensita,colore)=>{
+    ctx.rotate(angolo)
+    ctx.scale(3.6,1.35)
+    const punto=ctx.createRadialGradient(0,0,0,0,0,1)
+    punto.addColorStop(0,filo)
+    punto.addColorStop(.72,filo)
+    punto.addColorStop(1,'rgba(48,48,48,0)')
+    ctx.fillStyle=punto
+    ctx.fillRect(-1,-1,2,2)
+    ctx.restore()
+  }
+  // Il bordo di campionamento di uvQ è di due pixel. Sia il disegno
+  // sia il passo dei punti devono combaciare alla chiusura del tubo.
+  if(manica) {
+    const spalla=2+252*.24, polso=2+252*.87
+    ctx.fillStyle=tela
+    ctx.fillRect(0,0,256,spalla)
+    ctx.fillStyle=giunto
+    ctx.fillRect(0,spalla-1,256,2)
+    // La pezza scurisce gradualmente sotto la ribattitura. Le sei
+    // velature si ritirano anche sotto il risvolto del manicotto.
+    const taglio=x=>2+252*(.565+.108*Math.cos(4*Math.PI*(x-2)/252))
+    const bordo='rgba(18,18,18,.20)'
+    for(let i=0;i<256;i++) {
+      const gomito=taglio(i+.5)
+      ctx.fillStyle='rgba(22,22,22,.024)'
+      for(let d=0;d<=10;d+=2) {
+        const y=gomito-5+d
+        ctx.fillRect(i,y,1,polso-d-y)
+      }
+      ctx.fillStyle=bordo
+      ctx.fillRect(i,gomito-.75,1,1.5)
+      if(i%4<2) {
+        ctx.fillStyle=filo
+        ctx.fillRect(i,gomito+2,1,1.25)
+        ctx.fillRect(i,spalla-3.5,1,1.25)
+      }
+    }
+    ctx.fillStyle=bordo
+    ctx.fillRect(0,polso-1,256,2)
+    // Saia spezzata 2/2. Ogni filo passa sopra due trame e sotto
+    // le due successive. Dopo sette fili si inverte il verso e si
+    // sfalsa di mezzo passo. Nove rapporti da 28 px chiudono il giro.
+    ctx.fillStyle='rgba(40,40,40,.036)'
+    for(let x=0;x<256;x+=2) {
+      const ordito=(x/2)%14
+      const fase=ordito<7 ? ordito : 7-ordito
+      const da=taglio(x+1)+4
+      for(let y=4*Math.ceil((da-fase)/4)+fase;y<polso-4;y+=4)
+        ctx.fillRect(x,y,2,Math.min(2,polso-4-y))
+    }
+    for(const x of [66,190]) travetta(x,2+252*(.565-.108),0)
+  } else {
+    // Alla schiena u=0 e u=1 coincidono. Le due metà partono dal
+    // centro dietro e finiscono alla cerniera sul petto.
+    pattinaTecnica(ctx)
+    const orlo=233
+    for(const specchio of [false,true]) {
       ctx.save()
-      ctx.translate(l*.5,y)
-      ctx.scale(l*.5,r)
-      const g=ctx.createRadialGradient(0,0,0,0,0,1)
-      g.addColorStop(0,'rgba('+colore+','+intensita+')')
-      g.addColorStop(1,'rgba('+colore+',0)')
-      ctx.fillStyle=g
-      ctx.fillRect(-1,-1,2,2)
+      if(specchio) { ctx.translate(512,0); ctx.scale(-1,1) }
+      // Segue le due linee già tracciate sul carré di folla.js,
+      // raccordandole sotto il giromanica, anche sul piumino.
+      const sprone=x=>x<128 ? 61.44-Math.min(x,112.64)/11 : 51.2+Math.min(x-128,107.52)/8.4
+      for(let x=0;x<256;x++) {
+        const y=sprone(x+.5)
+        ctx.fillStyle=tela
+        ctx.fillRect(x,0,1,y)
+        if(x%4<2) {
+          ctx.fillStyle=filo
+          ctx.fillRect(x,y-3,1,1.25)
+        }
+      }
+      // Il fianchetto si stringe alla vita. Sul davanti il taglio
+      // segue il filetto dell'atlante, lasciando libere le tasche.
+      const inizio=54, vita=157
+      for(let y=inizio;y<orlo;y++) {
+        const t=y<vita ? (vita-y)/(vita-inizio) : (y-vita)/(orlo-vita)
+        const dietro=63+(y<vita ? 25 : 14)*t*t
+        const davanti=y<74 ? 162 : y<148 ? 162+8*(y-74)/74 :
+          y<205 ? 170-4*(y-148)/57 : 166-8*(y-205)/28
+        ctx.fillStyle=tela
+        ctx.fillRect(dietro,y,davanti-dietro,1)
+        if(y%6===4) {
+          ctx.fillStyle=trama
+          ctx.fillRect(dietro,y,davanti-dietro,1)
+        }
+        ctx.fillStyle=giunto
+        ctx.fillRect(dietro-1,y,2,1)
+        if(y%4<2) {
+          ctx.fillStyle=filo
+          ctx.fillRect(dietro+2,y,1.3,1)
+          ctx.fillRect(davanti-3.3,y,1.3,1)
+        }
+      }
+      ripstop(ctx)
+      travetta(88,inizio,-.09)
+      travetta(162,inizio,.12)
+      travetta(77,orlo-1,0)
       ctx.restore()
     }
-    velatura(0,peso,'10,12,17')
-    velatura(-.85*r,.43*peso,'255,255,255')
-    ctx.restore()
-  }
-  function costa(x,y,dx,dy) {
-    ctx.save()
-    ctx.translate(x,y); ctx.rotate(Math.atan2(dy,dx))
-    const l=Math.hypot(dx,dy)
-    ctx.fillStyle='rgba(12,14,20,.26)'
-    ctx.fillRect(0,0,l,2.4)
-    ctx.fillStyle='rgba(255,255,255,.62)'
-    ctx.fillRect(0,-1,l,1.3)
-    for(let i=1;i<l-2;i+=4)ctx.fillRect(i,2,l>50?2.3:1.75,1.3)
-    ctx.restore()
-  }
-  if(manica) {
-    for(const x of [0,128]) {
-      // Il pannello scuro dietro al gomito continua sulla manica
-      // della sagoma. La base dell’atlante contiene già il colore.
-      ctx.fillStyle='rgba(12,21,31,.31)'
-      for(let i=0;i<128;i+=2){
-        const y=145+Math.round(20*(Math.abs(i-64)/32-1))
-        ctx.fillRect(x+i,y,2,224-y)
-      }
-      piega(x+34,8,2,68,29,.28)
-      piega(x+4,108,110,24,8,.35)
-      piega(x+25,142,100,-13,7,.28)
-      piega(x+24,161,75,-14,10,.21)
-      piega(x+8,211,91,7,9,.25)
-      piega(x+1,231,124,-6,9,.21)
-    }
-    costa(0,60,256,1)
-    costa(0,224,256,0)
-  } else {
-    for(const x of [128,384]) {
-      piega(x,18,0,162,46,.37)
-      piega(x-28,62,54,4,36,.25)
-      for(const s of [-1,1]) {
-        piega(x,75,s*89,36,13,.27)
-        piega(x,94,s*61,35,13,.18)
-        piega(x,204,s*104,18,12,.17)
-        piega(x,194,s*65,-16,10,.17)
-        costa(x,56,s*128,8)
-      }
-    }
-    piega(3,241,506,-2,12,.24)
   }
   ctx.restore()
 }
