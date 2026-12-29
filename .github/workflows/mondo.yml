@@ -1,0 +1,102 @@
+name: Puntali in accelerazione
+run-name: Secondo e quarto impulso in accelerazione
+on:
+  push:
+    branches: ['codex/mondo-mac-quarto-a']
+    paths: [prove/mondo-mac.txt]
+permissions:
+  contents: read
+  actions: read
+env:
+  PORTA: 5410
+  ANGOLO: metal
+  CHROME: /Applications/Google Chrome.app/Contents/MacOS/Google Chrome
+  LIVELLO: ultra
+  SU: spento
+  PASSO_FISSO: 1
+  PUNTALI: 1
+jobs:
+  verifica:
+    runs-on: macos-latest
+    timeout-minutes: 55
+    strategy:
+      max-parallel: 1
+      fail-fast: false
+      matrix:
+        prova: [immagini, avventura, comandi]
+    env:
+      PROVA: ${{ matrix.prova }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 100
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: |
+          npm ci --no-audit --no-fund
+          mkdir -p prove/uscite/mondo
+      - if: matrix.prova == 'immagini'
+        uses: actions/checkout@v4
+        with:
+          ref: 9dd547fa105191620a3333f0f267b73098d6b7b3
+          path: prima
+          persist-credentials: false
+      - if: matrix.prova == 'immagini'
+        shell: bash
+        run: |
+          set -euo pipefail
+          cmp package-lock.json prima/package-lock.json
+          (cd prima && npm ci --no-audit --no-fund)
+          for hz in 30 60 120; do
+            node prove/mondo-rilascio-puntali.mjs "$hz"
+          done
+          node prove/mondo-ik-puntali.mjs
+          node prove/mondo-deriva-puntali.mjs
+          node prove/mondo-polsi.mjs
+          node prove/mondo-appoggio-giocatore.mjs
+          node prove/mondo-spinta-gioco.mjs
+          node prove/mondo-spinta.mjs
+          node prove/mondo-quarto-colpo.mjs --secco
+          for versione in prima dopo; do
+            (
+              if [[ "$versione" == prima ]]; then cd prima; fi
+              exec node node_modules/vite/bin/vite.js --host 127.0.0.1 --port "$PORTA" --strictPort
+            ) > "prove/uscite/mondo/vite-$versione.log" 2>&1 &
+            pid=$!
+            trap 'kill "$pid" || true' EXIT
+            curl --retry 20 --retry-connrefused --retry-delay 1 -fsS "http://127.0.0.1:$PORTA/" >/dev/null
+            bash prove/mondo-foto-quarto-colpo.sh "$versione" | tee "prove/uscite/mondo/$versione.log"
+            kill "$pid"
+            wait "$pid" || true
+            trap - EXIT
+          done
+          node prove/mondo-quarto-colpo.mjs --verifica
+      - if: matrix.prova != 'immagini'
+        shell: bash
+        run: |
+          node node_modules/vite/bin/vite.js --port 5410 --strictPort > prove/uscite/mondo/vite.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" || true' EXIT
+          curl --retry 20 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:5410/ >/dev/null
+          esito=0
+          if [[ "$PROVA" == avventura ]]; then
+            for test in avventura fiato; do
+              node "prove/$test.mjs" 2>&1 | tee "prove/uscite/mondo/$test.log" || esito=1
+            done
+          else
+            node prove/comandi.mjs menu 2>&1 | tee prove/uscite/mondo/menu.log || esito=1
+            node prove/comandi.mjs corpo 2>&1 | tee prove/uscite/mondo/corpo.log || esito=1
+            node prove/comandi.mjs pad tocco tasti 2>&1 | tee prove/uscite/mondo/comandi.log || esito=1
+            node prove/salite.mjs 2>&1 | tee prove/uscite/mondo/salite.log || esito=1
+          fi
+          exit "$esito"
+      - if: matrix.prova == 'avventura' && !cancelled()
+        run: npx vite build
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mondo-${{ github.run_id }}-${{ matrix.prova }}
+          path: |
+            prove/uscite/mondo
