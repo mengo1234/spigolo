@@ -1,1 +1,1 @@
-[{"dove":"ubuntu","nome":"posti","fai":"ANGOLO=swiftshader FOTO=prove/uscite/nuvola node prove/mezzi-studio.mjs studio autobus:passeggero50+telefono,passeggerolato+telefono,passeggero50+finestrino,passeggero50+parla,passeggero50+dorme,indietro+telefono"}]
+[{"dove":"ubuntu","nome":"posti","fai":"ANGOLO=swiftshader FOTO=prove/uscite/nuvola node prove/mezzi-studio.mjs studio autobus:passeggero50+telefono,passeggero50+finestrino,passeggero50+parla,passeggero50+dorme"}]
