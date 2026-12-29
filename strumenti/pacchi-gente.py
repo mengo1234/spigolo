@@ -1,0 +1,88 @@
+"""Monta le voci della gente comune (strumenti/battute-gente.json) in pacchetti piccoli, uno per voce e per gruppo di frasi: in gioco si carica solo quello che serve.
+
+python strumenti/pacchi-gente.py CARTELLA [ALTRE] [--parziale]   (le cartelle gente-* scaricate dai giri; quelle dopo vincono). Serve ffmpeg.
+Chi ha un fumetto finisce in public/voci/gente-VOCE-N e in src/voci-gente-indice.json; i dialoghi (fermo, lavori in auto, venditori, risposte scelte) in dialoghi26-* e in src/battute-incise.json.
+Dopo: node strumenti/allinea-parlato.mjs --nuove, per la bocca.
+"""
+import concurrent.futures as cf
+import json
+import sys
+import zlib
+from importlib import import_module
+from pathlib import Path
+
+import numpy as np
+import soundfile as sf
+
+sys.path.insert(0, str(Path(__file__).parent))
+M = import_module('pacchi-storia')
+QUI, R, LUNGO, VUOTO = M.QUI, M.R, 24, .06
+DIALOGHI = ('fermo', 'strade-missioni', 'spacciatori', 'scelte di', 'incontri')
+# quello che si dice di colpo sta nel primo pacchetto, che il gioco tiene pronto per chi è vicino
+SUBITO = ('sfiorato', 'urtato', 'scansa-gente', 'attento', 'passoDestra', 'passoSinistra', 'bomba scusa', 'bomba scontro', 'bomba caduta')
+
+
+def main(*cartelle):
+    parziale, cartelle = '--parziale' in cartelle, [c for c in cartelle if c != '--parziale']
+    cast, copione = (json.loads((QUI / 'strumenti' / f).read_text(encoding='utf8')) for f in ('cast-timbri.json', 'battute-gente.json'))
+    P = {(q['chiave'], q.get('lettura', 0)): q for c in cartelle for q in M.prese(c)}
+    manca = [q['chiave'] for q in copione if (q['chiave'], q.get('lettura', 0)) not in P]
+    assert parziale or not manca, (len(manca), manca[:5])
+    pi, pt = QUI / 'src/battute-incise.json', QUI / 'prove/testi-voce.json'
+    indice, testi = json.loads(pi.read_text(encoding='utf8')), json.loads(pt.read_text(encoding='utf8'))
+    for k in [k for k, v in indice['frasi'].items() if v[0][0].startswith('dialoghi26-')]:
+        del indice['frasi'][k]
+    testi = [r for r in testi if not r['pacco'].startswith('dialoghi26-')]
+    gruppi = {}
+    for i, q in enumerate(copione + [{**q, 'dove': q['anche']} for q in copione if q.get('anche') and not q.get('lettura')]):  # una frase detta in giro e anche in un dialogo sta in tutti e due i posti
+        if (q['chiave'], q.get('lettura', 0)) in P:
+            # un dialogo coi carabinieri è di chi parla: se la stessa frase serve anche in pista ci pensa la prima regola
+            gruppi.setdefault(('dialoghi26' if q['dove'].startswith(DIALOGHI) else 'gente', q['chi']), []).append((not q['dove'].startswith(SUBITO), i, q))
+    elenco, voci, lavori = {}, {}, []
+    for (che, chi), L in gruppi.items():
+        pacchi = [[]]
+        for _, _, q in sorted(L, key=lambda x: x[:2]):
+            d = P[q['chiave'], q.get('lettura', 0)]['dura'] + VUOTO
+            if pacchi[-1] and sum(x[1] for x in pacchi[-1]) + d > (LUNGO if che == 'gente' else 60):
+                pacchi.append([])
+            pacchi[-1].append((q, d))
+        for n, righe in enumerate(pacchi):
+            nome, pezzi, da = f'{che}-{chi}-{n}', [], 0
+            for q, _ in righe:
+                x = P[q['chiave'], q.get('lettura', 0)]
+                y, sr = sf.read(x['file'], dtype='float32')
+                assert sr == R and x['testo'] == q['testo'] and abs(y).max() < .99, q['chiave']
+                if che == 'gente':
+                    voci.setdefault(chi, []).append([elenco.setdefault(q['testo'], len(elenco)), n, round(da / R * 1000), int(len(y) / R * 1000)])
+                else:
+                    indice['frasi'][q['chiave']] = [[nome, round(da / R, 5), round(len(y) / R, 5)]]
+                    testi.append({'id': 'dialoghi26-%08x' % zlib.crc32(q['chiave'].encode()), 'voce': cast[M.NOMI.get(chi, chi)]['timbro'], 'testo': q['testo'], 'lingua': q['lingua'], 'umore': q['umore'] or 'piano', 'personaggio': M.NOMI.get(chi, chi), 'chiave': q['chiave'], 'pacco': nome})
+                pezzi += [y, np.zeros(int(VUOTO * R), np.float32)]
+                da += len(y) + int(VUOTO * R)
+            lavori.append((nome, np.concatenate(pezzi)))
+
+    def fai(x):
+        nome, y = x
+        for est, codec, kb in (('ogg', 'libopus', '24k'), ('m4a', 'aac', '28k')):
+            for tetto in (.9, .8, .7, .6):
+                z = np.where(abs(y) > tetto - .3, np.sign(y) * (tetto - .3 + .3 * np.tanh((abs(y) - tetto + .3) / .3)), y) if tetto < .9 else y
+                if M.comprimi(z, QUI / 'public/voci' / f'{nome}.{est}', codec, kb) < .98:
+                    break
+            else:
+                raise SystemExit(f'{nome}: picco troppo alto')
+
+    nuovi = {n for n, _ in lavori}
+    with cf.ThreadPoolExecutor(4) as E:
+        list(E.map(fai, lavori))
+    for f in (QUI / 'public/voci').glob('*'):
+        if f.name.startswith(('gente-', 'dialoghi26-')) and f.stem not in nuovi:
+            f.unlink()  # pacchetti di un montaggio di prima, non più nell'indice
+    (QUI / 'src/voci-gente-indice.json').write_text('{"testi":' + json.dumps(list(elenco), ensure_ascii=False, separators=(',', ':')) + ',\n"voci":{\n' + ',\n'.join(json.dumps(k) + ':' + json.dumps(v, separators=(',', ':')) for k, v in voci.items()) + '\n}}\n', encoding='utf8', newline='\n')
+    pi.write_text(json.dumps(indice, ensure_ascii=False, indent=1), encoding='utf8', newline='\n')
+    pt.write_text(json.dumps(testi, ensure_ascii=False, indent=1), encoding='utf8', newline='\n')
+    peso = sum(f.stat().st_size for n in nuovi for f in (QUI / 'public/voci').glob(n + '.*'))
+    print(len(lavori), 'pacchetti,', round(peso / 1e6, 1), 'MB, mancano', len(manca), 'battute')
+
+
+if __name__ == '__main__':
+    main(*sys.argv[1:])

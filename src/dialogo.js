@@ -6,6 +6,7 @@
 //   { se: (x) => bool, va: segno } · { fa: nome, … } che esegue x.fa(nome, dati)
 import { durata } from './comparse.js'
 import { BOMBA } from './personaggi.js'
+import { GESTI } from './risposte-bomba.js'
 
 const UMORI = { felice: { sorriso: 1 }, sornione: { sorriso: 0.55, sopracciglia: 0.3 }, arrabbiato: { rabbia: 1 }, seccato: { rabbia: 0.5 }, triste: { triste: 1 }, stupito: { stupore: 1 }, serio: {}, preoccupato: { triste: 0.55, stupore: 0.35 } }
 export const COMANDI = ['no', 'si', 'parla'] // a che comando risponde la scelta 0, 1, 2
@@ -50,11 +51,15 @@ export class Dialogo {
   /** Il giocatore ha scelto, o ha fretta e salta la battuta. */
   comando(che) {
     if (this.finito) return false
-    if (this.scelta) { const q = this.scelta.opzioni.find((o) => o.che === che); if (!q || this.scelta.t < 0.25) return false; this.scelte(q); return true }
+    if (this.scelta) { const q = this.scelta.opzioni.find((o) => o.che === che); if (!q || this.scelta.t < 0.25) return false; this.scelte(q, true); return true }
     if (che === 'parla' && this.riga && this.riga.t > 0.6) { this.avanti(); return true }
     return false
   }
-  scelte(q) { this.ultima = q; (this.fatte ??= []).push(q.segno); this.scelta = null; this.vai(q.segno); if (!this.finito) this.avanti() }
+  scelte(q, detta = false) {
+    this.ultima = q; (this.fatte ??= []).push(q.segno); this.scelta = null; this.vai(q.segno); if (this.finito) return
+    const poi = this.copione[this.i], suo = Array.isArray(poi) && poi[0] === BOMBA.id // Bomba dice la risposta scelta, se è fatta di parole e se il copione non lo fa già parlare
+    detta && q.parole && !suo && !GESTI.has(q.parole) ? this.battuta([BOMBA.id, q.parole]) : this.avanti()
+  }
   /** aspetta: la voce sta ancora parlando (al massimo due secondi e mezzo oltre il previsto). */
   passo(dt, aspetta = false) {
     if (this.finito) return

@@ -95,7 +95,7 @@ export function proiezione(p, d, camera) {
 // Il fumetto della festa è figlio della pedana e riporta coordinate locali.
 // Si risale al commensale solo quando apre bocca, prima del test di distanza.
 // Il riferimento mondiale segue il corpo anche mentre l'ospite si muove.
-function alTavolo(chi, festa) {
+export function alTavolo(chi, festa) {
   const G = chi.fum?.parent
   if (!G) return chi
   const gruppo = festa?.persone?.gruppi?.find(g=>g.G===G) ??
@@ -107,7 +107,7 @@ function alTavolo(chi, festa) {
   }
   if (vicino) {
     const {rif,spec} = vicino
-    return { ruolo:'festa', fum:chi.fum, id:rif.id, stoffa:spec, parlante:rif,
+    return { ruolo:'festa', persona:vicino, fum:chi.fum, id:rif.id, stoffa:spec, parlante:rif,
       profiloVoce:Number.isInteger(vicino.seme) ? registro(vicino) : registro(rif),
       get vivo() { return rif.stato==='festa' && !rif.bambino && !spec.bambino },
       get x() { return rif.x }, get z() { return rif.z } }
