@@ -55,38 +55,53 @@ export function ancora(t,i,mondo,lunga) {
   }
   // Anima normalizza in vento il tratto 4–22 m/s.
   const v=4+(p.vento??0)*18, peso=1-tra(6.963,7,v)**2
-  const prepara=tra(.70,1,p.spinge)*tra(6.5,6.62,v)*peso
+  const prepara=tra(.45,1,p.spinge)*peso
   let m=t.morsi[i]
   if(m && (m.mondo!==mondo || tempo<m.ultimo || tempo-m.ultimo>.08)) m=t.morsi[i]=null
   if(m) m.ultimo=tempo
   const dt=m ? tempo-m.inizio : 0
-  if(dt>.178 || (!m && p.spinge!==1 && !prepara)) return false
+  if(dt>.178 || (!m && p.spinge!==1 && (!prepara || v<=4))) return false
   const P=t.punti.punte[i].clone().applyQuaternion(g.quaternion).add(g.position)
+  // In velocità prepara il punto di carico un po' più indietro e
+  // all'esterno. La punta percorre meno strada per tornare libera.
+  const veloce=tra(6.5,6.66,v), medio=tra(4,4.7,v)*(1-veloce)
+  const passo=new Vector3((i?1:-1)*(.024*medio+.016*veloce),0,.043*medio+.076*veloce)
+  passo.applyQuaternion(g.quaternion)
+  passo.y=0
   const h=P.y-mondo.altezza(P.x,P.z)
   if(!Number.isFinite(h)) return false
   // Una sola presa per colpo, anche se la pattinata riporta spinge a 1.
   if(!m && p.spinge===1 && h<.05)
-    m=t.morsi[i]={mondo,p:P.clone(),inizio:tempo,ultimo:tempo,delta:new Vector3(),limite:tra(6.76,6.86,v),rapido:tra(6.5,6.63,v)}
+    m=t.morsi[i]={mondo,p:P.clone().add(passo),inizio:tempo,ultimo:tempo,delta:new Vector3(),v,rapido:tra(6.5,6.63,v)}
   if(!m) {
     // Prepara la discesa in velocità senza toccare la neve prima dell'impulso.
-    if(!prepara || h<.006 || h>.12) return false
-    P.y-=prepara*Math.min(.024,h-.006)*(1-tra(.065,.12,h))
+    if(!prepara || h>.14) return false
+    P.addScaledVector(passo,prepara*(1-tra(.105,.14,h)))
+    P.y=mondo.altezza(P.x,P.z)+h-prepara*tra(6.5,6.62,v)*Math.min(.03,Math.max(0,h-.004))*(1-tra(.052,.14,h))
+    if(!Number.isFinite(P.y)) return false
     return raggiungi(t,i,P.sub(g.position).applyQuaternion(g.quaternion.clone().invert()),lunga)
   }
   if(P.distanceToSquared(m.p)>1) return false
   // Sotto carico blocca XZ entro la corsa utile. Poi rilascia lo
   // scarto raggiunto, senza rincorrere l'ancora a braccio disteso.
   const k=m.rapido
-  if(dt<=.067-.033*k){
+  // A bassa velocità resta il sostegno lungo. Negli altri casi
+  // raccorda lo scarto al primo tratto di presa prima del recupero.
+  // Anticipa anche lo stacco verticale se si è già vicini ai 7 m/s.
+  const limite=tra(6.88,6.91,m.v)
+  const lenta=1-tra(4,4.7,m.v)
+  if(dt<=.067-.033*k-.017*k*limite){
     m.delta.subVectors(m.p,P)
     m.delta.y=0
-    m.delta.clampLength(0,.065+.038*k)
+    m.delta.clampLength(0,.055+.01*lenta+.048*k)
+    if(dt<=.017) (m.iniziale??=new Vector3()).copy(m.delta)
+    else m.delta.lerp(m.iniziale,.4*(1-lenta)*tra(.034-.017*k,.062-.028*k,dt))
   }
-  const rilascio=tra(.081-.046*k-.018*m.limite,.178-.044*k-.05*m.limite,dt)
+  const rilascio=tra(.049+.032*(lenta-k),.117+.061*(lenta-k),dt)
   const X=P.clone().addScaledVector(m.delta,peso*(1-rilascio))
   // La punta nominale precede di circa 3 mm il contatto della maglia.
-  const carico=peso*(1-tra(.034,.12,dt))*(1-tra(.04,.09,h))
-  X.y=mondo.altezza(X.x,X.z)+h+(.00297-h)*carico
+  const carico=peso*(1-tra(.034-.017*limite,.12-.048*k,dt))*(1-tra(.04,.09,h))
+  X.y=mondo.altezza(X.x,X.z)+h+(.00294-h)*carico
   if(!Number.isFinite(X.y) || X.distanceToSquared(P)<1e-14) return false
   const locale=X.sub(g.position).applyQuaternion(g.quaternion.clone().invert())
   return raggiungi(t,i,locale,lunga)
