@@ -146,13 +146,15 @@ function ceppo(B, C, l) {
 }
 
 // La neve rimasta sulla schiena di una radice: una striscia che nasce e muore a zero, più larga dove la radice è piana.
+// La striscia copre la schiena della radice e ne segue la forma. Quanto è neve lo decide la pelle: «fatta» va da -1 in mezzo a -2 sull'orlo, dove si sfrangia sul legno.
 function cresta(B, seme, l) {
   const n = l > 1 ? 12 : 8, m = l > 1 ? 8 : 6, file = []
   for (let j = 0; j <= n; j++) {
-    const q = j / n, t = .13 + .80 * q, w = Math.sqrt(1 - (1 - Math.min(1, q / .42)) ** 2) * (.70 + .14 * sin(seme + q * 8) + .22 * liscio(.45, 1, q)), r = .24 - .113 * t, x = .09 * t, y = .48 - .77 * t, z = .78 + .79 * t
-    file.push(Array.from({ length: m + 1 }, (_, k) => { // attorno alla radice, sopra; lo spessore va a zero sui due orli e in basso entra nel manto
-      const e = k / m * 2 - 1, a = e * (.05 + 1.12 * w * (1 + .17 * sin(q * 13 + seme + e * 2.4))) + .10 * sin(q * 5 + seme), g = r - .010 + (.012 + .062 * w) * Math.max(0, 1 - e * e)
-      return B.punto([x + g * sin(a), y + g * cos(a) * .72, z + g * cos(a) * .69], NEVE)
+    const q = j / n, t = .06 + .87 * q, r = .24 - .113 * t, x = .09 * t, y = .48 - .77 * t, z = .78 + .79 * t, nasce = liscio(0, .38, q), manto = liscio(.55, .92, q)
+    file.push(Array.from({ length: m + 1 }, (_, k) => {
+      const e = k / m * 2 - 1, a = e * 1.38 + .10 * sin(q * 5 + seme), colma = Math.max(0, 1 - (e * 1.25) ** 2), g = r + .004 + (.016 + .024 * nasce + .010 * sin(q * 11 + seme + e * 3) * nasce + .022 * manto) * colma
+      const v = B.punto([x + g * sin(a), y + g * cos(a) * .72, z + g * cos(a) * .69], NEVE)
+      B.fatta[v] = -1 - Math.min(1, Math.max(Math.abs(e + .12 * sin(q * 7 + seme)) * (1 - manto), 1 - nasce)); return v
     }))
   }
   for (let j = 0; j < n; j++) for (let k = 0; k < m; k++) { const a = file[j][k], b = file[j][k + 1], c = file[j + 1][k], d = file[j + 1][k + 1]; B.i.push(a, c, b, b, c, d) }
@@ -271,12 +273,12 @@ function gradino(B, z, y, w, h, d, seme, l) {
 
 // La neve ai lati dei gradini. Il labbro segue la testa delle tavole, pedata per pedata: ci si appoggia sopra di un dito, non le attraversa.
 function sponda(B, s, seme, l) {
-  const V = l > 1 ? [.96, 1.02, 1.08, 1.14, 1.20, 1.246, 1.254, 1.30, 1.36, 1.42, 1.474, 1.482, 1.53, 1.58, 1.62, 1.66] : l ? [.96, 1.08, 1.2, 1.246, 1.254, 1.36, 1.474, 1.482, 1.58, 1.66] : [.96, 1.246, 1.254, 1.474, 1.482, 1.66]
+  const V = l > 1 ? [.96, 1.02, 1.08, 1.14, 1.20, 1.246, 1.254, 1.30, 1.36, 1.42, 1.474, 1.482, 1.53, 1.58, 1.62, 1.66, 1.69] : l ? [.96, 1.08, 1.2, 1.246, 1.254, 1.36, 1.474, 1.482, 1.58, 1.66, 1.69] : [.96, 1.246, 1.254, 1.474, 1.482, 1.66, 1.69]
   const file = V.map((v) => {
     const alto = v < 1.25 ? .087 : v < 1.48 ? .0435 : -.10, orlo = v < 1.25 ? .4985 : .5215, vivo = 1 - liscio(1.40, 1.68, v), m = .5 + .5 * sin(v * 9 + seme), piede = .087 - .06 * liscio(1.12, 1.46, v) - .12 * liscio(1.42, 1.68, v)
-    const x = orlo - .010 - .022 * (.5 + .5 * sin(v * 23 + seme)), su = (.045 + .040 * m) * vivo + .006, largo = (.20 + .06 * m) * (.55 + .45 * vivo)
+    const x = orlo - .010 - .022 * (.5 + .5 * sin(v * 23 + seme)), su = (.045 + .040 * m) * vivo + .006, largo = (.20 + .06 * m) * (.30 + .70 * Math.sqrt(vivo)), giu = v > 1.67 // davanti e di fianco scende fin sotto il pendio: a valle non resta un lembo per aria
     // il labbro sta sulla tavola; il dosso dietro ha una linea sua, morbida, che non sente il salto fra una pedata e l'altra
-    return [[x, alto + .001], ...[.12, .28, .46, .64, .82, 1].filter((_, k) => l > 1 || k % 2).map((q) => { const f = sin(PI * Math.min(1, .16 + q * .84)), h = piede + su * f - (.13 + piede * .5) * q ** 2.2; return [x + .012 + (largo + .10) * q, q < .2 ? Math.max(alto + .010, h) : h] })].map(([u, h]) => B.punto([s * u, h, v], NEVE))
+    return [[x - .004, -.55], [x, alto + .001], ...[.12, .28, .46, .64, .82, 1].filter((_, k) => l > 1 || k % 2).map((q) => { const f = sin(PI * Math.min(1, .16 + q * .84)), h = piede + su * f - (.13 + piede * .5) * q ** 2.2; return [x + .012 + (largo + .10) * q, q < .2 ? Math.max(alto + .010, h) : h] }), [x + .012 + (largo + .10) * 1.12, -.55]].map(([u, h]) => B.punto([s * u, giu ? -.55 : h, v], NEVE))
   })
   for (let j = 1; j < file.length; j++) for (let k = 1; k < file[j].length; k++) { const a = file[j - 1][k - 1], b = file[j - 1][k], c = file[j][k - 1], d = file[j][k]; if (s > 0) B.i.push(a, c, b, b, c, d); else B.i.push(a, b, c, b, d, c) }
 }
@@ -375,9 +377,13 @@ function fungo(B, C, l) {
   B.genere = 2
   B.tornio(n, [[1.51, 1.575, 0xe0b088], [1.575, 1.578, 0x7c2219], [1.606, 1.606, 0x8e2018], ...[0, .04, .10, .18, .27, .38, .5].filter((_, k) => l || k % 3 === 0).map((u) => { const [r, h] = curva(u); return [r, h, [0xa8261c, 0xb92c20, 0xc83826, 0xcf3d28, 0xc93a27, 0xb93926, 0xb93926][Math.round(u * 12)]] }), [0, 2.76, 0x922523]], forma)
   B.genere = 3
-  if (l) for (let j = 0; j < n; j++) { // lamelle vere: lame sottili appese al sotto della cappella, due facce l'una
-    const a = TAU * j / n, corta = j % 2 ? 1.18 : .985, P = [0, .3, .72, 1].map((t) => { const r = corta + (1.525 - corta) * t, h = r < 1.32 ? 1.54 + (r - .97) * .1286 : 1.585 - (r - 1.32) * .0526; return [forma(a, r, h + .012), forma(a, r, h - .062 * Math.sqrt(Math.max(0, sin(PI * Math.min(.97, t * .9 + .06)))))] })
-    for (let k = 1; k < 4; k++) { const [a0, b0] = P[k - 1], [a1, b1] = P[k], q = [a0, a1, b1, b0]; for (const f of [q, [...q].reverse()]) B.faccia(f, k === 1 ? 0xc79a66 : 0xe8cb9d, k === 1 ? .8 : 1) }
+  if (l) for (let j = 0; j < n; j++) { // lamelle vere: lame sottili, due facce l'una. Le lunghe entrano nella corteccia, tutte nascono e muoiono a zero
+    const a = TAU * j / n, da = [.93, 1.20, 1.05, 1.28][j % 4], passi = [0, .22, .62, 1]
+    const chiaro = (r) => new THREE.Color(0x845431).lerp(new THREE.Color(0xe9c99c), liscio(.94, 1.42, r)).getHex()
+    for (const verso of [1, -1]) {
+      const P = passi.map((t) => { const r = da + (1.53 - da) * t, h = r < 1.32 ? 1.54 + (r - .97) * .1286 : 1.585 - (r - 1.32) * .0526, c = chiaro(r); return [B.punto(forma(a, r, h + .012), c), B.punto(forma(a, r, h + .010 - .066 * sin(PI * t ** .8)), c)] })
+      for (let k = 1; k < P.length; k++) { const [a0, b0] = P[k - 1], [a1, b1] = P[k]; if (verso > 0) B.i.push(a0, a1, b1, a0, b1, b0); else B.i.push(a0, b1, a1, a0, b0, b1) }
+    }
   }
   B.genere = 0
   // La neve sul cappello: segue la cappella, spessa dove il vento l'ha lasciata; verso il basso si assottiglia e cola a lingue.
@@ -500,6 +506,7 @@ export function legnoNeve() {
       float cBrina=0., cNeve=0., cRuga=0.;`)
       .replace('#include <color_fragment>', `#include <color_fragment>
       float cDst=length(vViewPosition), cFine=1.-smoothstep(5.,16.,cDst); cNeve=smoothstep(.5,.9,vFatta)*(1.-smoothstep(1.1,1.5,vFatta));
+      if(vFatta<-.5){ float q=-vFatta-1., nq=cn(vCasa*13.)*.55+cn(vCasa*34.)*.30+mix(.5,cn(vCasa*95.),cFine)*.15; cNeve=smoothstep(-.03,.03,.30+nq*.85-q); diffuseColor.rgb=mix(vec3(.125,.052,.024)*(.75+.5*cn(vec3(vCasa.x*40.,vCasa.y*6.,vCasa.z*6.))),diffuseColor.rgb,cNeve); }
       if(vFatta>1.5&&vFatta<2.5){ // la cappella: fibre dal centro all'orlo, chiazze, orlo vecchio e scuro, brina
         float g=atan(vCasa.x,vCasa.z), larga=cn(vCasa*2.3+4.), media=cn(vCasa*7.), fibra=cn(vec3(g*34.,vCasa.y*3.,length(vCasa.xz)*2.)), grana=mix(.5,cn(vCasa*62.),cFine), poro=mix(.5,cn(vCasa*170.),1.-smoothstep(2.,6.,cDst));
         float bordo=1.-smoothstep(1.60,1.92,vCasa.y+(media-.5)*.16);
@@ -510,7 +517,7 @@ export function legnoNeve() {
       else if(vFatta>2.5){ float g=atan(vCasa.x,vCasa.z), q=length(vCasa.xz); diffuseColor.rgb*=(.74+.40*cn(vec3(g*60.,q*2.,1.)))*(.55+.45*smoothstep(.95,1.5,q)); }
       vec3 cTinta=vec3(1.), cN=vec3(0.,1.,0.);`)
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(vFatta>1.5?mix(.60-cRuga*.25,.92,cBrina):roughnessFactor,.93,cNeve);')
-      .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor*=1.-min(1.,vFatta);')
+      .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor*=1.-min(1.,abs(vFatta));')
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
       if(cNeve>.01){ cN=neveSopra(vMondoC,inverseTransformDirection(normal,viewMatrix),cDst,cTinta); normal=normalize(mix(normal,(viewMatrix*vec4(cN,0.)).xyz,cNeve*.62)); diffuseColor.rgb=mix(diffuseColor.rgb,cTinta*mix(vec3(1.),diffuseColor.rgb,.35),cNeve); }
       else if(vFatta>1.5&&cFine>.01){ vec3 sg=vec3(cn(vCasa*31.),cn(vCasa*31.+9.),cn(vCasa*31.+17.))-.5+(vec3(cn(vCasa*90.),cn(vCasa*90.+9.),cn(vCasa*90.+17.))-.5)*.6; normal=normalize(normal+(viewMatrix*vec4(sg,0.)).xyz*.26*cFine); }`)
