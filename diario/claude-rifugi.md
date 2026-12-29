@@ -229,3 +229,9 @@ A calpestio: una riga mia in `raccogli`: se `geometry.userData.vero` c'è, si se
 - Gerla: le gomme davanti bucavano la rampa di qualche centimetro, abbassate.
 - Mucche: chiazze lisce perché il 13,2% del pelo stava sotto la pelle, ora 1,6% (`gusci=10000` nella scheda, gli altri animali non cambiano). Da rivedere nelle foto e da misurare sulla scheda grafica.
 - A regia / a chi tiene `src/disegni.js`: in `muratura()` la riga `reflectedLight.indirectDiffuse+=diffuseColor.rgb*vec3(1.,.95,.88)*(.05+.42*su*su)` (e quella di `st==14`) è il riflesso del sole sulla neve, ma non si spegne di notte: nello studio, di sera, neve e muri delle case restano circa il doppio più chiari del prato. Proposta: moltiplicarle per `mix(1.,.08,uGiorno.w)` (`uGiorno` c'è già in quello shader). Cambia tutte le case del gioco di notte: non l'ho toccata.
+
+## 30 dicembre
+- Riflesso del sole spento di notte (dfa2ff30, su richiesta della regia, `src/disegni.js`): visto nello studio (Linux) su tre case del paese e tre dei Krampus, giorno e notte, più due interni. Di giorno le tre case del paese differiscono al massimo di 14 su 255 in pochi punti, media sotto 0,1. Gli interni non si scuriscono in modo visibile. Non visto in partita.
+- Gola, Batacchio, Gerla senza buchi, mucche senza chiazze: visti nello studio (Linux).
+- Restano: mucchio di neve della serra col bordo netto, mucca morta affondata e con la pancia rosa.
+- Peso nello studio sul PC, 1280x800: piazza 20 ms, dall'alto 14, schiena-corsa 11 (limite 2). Quasi tutto colore dei punti, non triangoli. `COSTO=2` in `krampus-studio.mjs` conta quante volte si ridipinge un punto e prova due rimedi.
