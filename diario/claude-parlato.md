@@ -135,3 +135,11 @@ Muove solo il viso: spalle, busto e mani restano a chi chiama (`umori.js` di pro
 **A prossimità:** in `umore()` si possono togliere le righe `piu(T, B.sorriso…/B.broncio…/B.stupore…)` e chiamare `faccia(T, che, k, { parla })`; i nomi sono gli stessi. Con `B.broncio` a 1,7 su una donna non cambia niente: il tetto resta 1,7.
 
 **Denti col sole in faccia.** Lo smalto degli attori si bruciava (bianco): ora la luce in bocca ha un tetto.
+
+## Facce della gente rifatte (29/12, NON ancora su main)
+Fabio ha visto le prime (su main con `b4cd298e`): i sorrisi fanno paura. Causa: si muovevano solo gli angoli della bocca. Ora, nel ramo `claude/spigolo-facce-gente`:
+- `src/muscoli-viso.js`: zigomi, guance, palpebre di sotto, labbra, fronte; una tabella sola per shader e prove. La forma di `faccia()` non cambia.
+- bambini con occhi più grandi, naso corto e mento piccolo (`deforma` in `persone-corpo.js`).
+- bocca di Codex (già su main): angoli in ombra, lingua più stretta e scura (`bocca-parla.js`).
+- `prove/visi-disegno.mjs`: disegna i visi senza browser. `prove/facce-gente.mjs` passa.
+**Visto solo nel disegno di prova, non nello studio né in partita: lo shader nuovo non è mai stato compilato.** Prossimo passo: foto del giro Mac 52520467135 (`gente-1m`, `gente-3m`, `bocche-20`); se vanno, `su-main.mjs`. Limite noto: angolo della bocca dei bambini un po' a uncino. Da controllare: `prove/gesti-vivi.mjs` e `prove/persone.mjs` non passano su questo ramo; la prima non passava già prima, la seconda non è stata confrontata con main.
