@@ -2,6 +2,7 @@
 import { mondoVero } from './mondo-vero.mjs'
 import * as THREE from 'three'
 import { strade } from './strade-sci.mjs'
+import { vivo } from '../src/vivo.js'
 let ko = 0; const ok = (c, t) => { if (!c) ko++; console.log(c ? '  ok ' : '  NO ', t) }, { hypot, sin, cos, atan2, abs, max, min, PI } = Math
 const M = await mondoVero(), nuda = M.altezza.bind(M), { Tunnel, TUNNEL } = await import('../src/tunnel-ghiaccio.js'); M.materialeNeve = null
 const A = { record: {}, soldi: 0, detti: [], salvati: 0, avviso(t) { this.detti.push(t) }, moneta(n) { this.soldi += n }, salva() { this.salvati++ }, suono: { n: 0, nota() { this.n++ } } }
@@ -30,6 +31,8 @@ for (const T of U.lista) {
   vai(T.S.rara); ok(A.record.tunnel[G.id].rara === 1, 'la moneta nascosta si prende e resta presa'); A.soldi = 0; vai(G.posto(G.da - 5)); vai(T.S.rara); ok(A.soldi < 15, 'e non torna')
   // di fianco si sbatte, e le canne hanno suonato
   { const q = G.posto(G.sala, G.mezza(G.sala) + 2), w = G.posto(G.sala, 1), z = G.posto(G.da - 4, 0); ok(M.urto(q.x, q.z) && !M.urto(w.x, w.z) && !M.urto(z.x, z.z), 'la duna si urta di fianco; dentro e davanti alla bocca no') } ok(A.suono.n > 20, `le canne suonano: ${A.suono.n} note`)
+  // a colpi: il geode si rompe una volta, la canna suona; se spara un altro non succede niente
+  { vai(G.posto(G.sala, 0)); const o = G.posto(G.sala - 2, 0), y = G.fondo(G.sala - 2) + 1.5, spara = (p, q, da = 'tu') => vivo.manda('sparo', { x: o.x, y, z: o.z, dx: p.x - o.x, dy: q - y, dz: p.z - o.z, da }), g = T.S.geodi, rotti = () => g.filter((e) => e.rotto).length; A.soldi = 0; spara(g[1], g[1].y, 'carabiniere'); const altri = rotti(); spara(g[1], g[1].y); spara(g[1], g[1].y); for (let i = 0; i < 40; i++) U.passo(1 / 60, k); ok(!altri && rotti() === 1 && A.soldi === 3, `un colpo rompe il geode una volta sola: ${rotti()} rotto, ${A.soldi} monete`); const n0 = A.suono.n, c = T.S.canne[6]; spara(c, G.fondo(c.s) + (c.fine + c.alto) / 2); ok(A.suono.n > n0 && rotti() === 1, 'un colpo a una canna la fa suonare'); for (const e of g) spara(e, e.y); ok(rotti() === g.length && A.record.tunnel[G.id].geodi === 1, 'rotti tutti: il premio arriva') }
   // quanto pesa per chi è lontano
   { d.x = -1500; d.z = 400; const t = performance.now(); for (let i = 0; i < 20000; i++) M.altezza(-1500 + i % 50, 400); const con = performance.now() - t, t1 = performance.now(); for (let i = 0; i < 20000; i++) nuda(-1500 + i % 50, 400); const senza = performance.now() - t1, t2 = performance.now(); for (let i = 0; i < 2000; i++) U.passo(1 / 60, k); ok(con < senza * 1.6 + 5 && (performance.now() - t2) / 2000 < 0.05, `da lontano non pesa: altezza ${con.toFixed(0)} contro ${senza.toFixed(0)} ms, passo ${((performance.now() - t2) / 2).toFixed(1)} µs`) }
 }
