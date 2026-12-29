@@ -2,4 +2,4 @@
 import { spawnSync } from 'node:child_process'
 import { copyFileSync } from 'node:fs'
 const v = process.argv[2] ?? 'dopo'; if (v === 'prima') copyFileSync('../prove/armi-foto-pose.js', 'prove/armi-foto-pose.js') // le stesse scene sul gioco di prima
-process.exit(spawnSync(process.execPath, ['prove/armi-foto.mjs', `${process.env.USCITE ?? 'prove/uscite/armi/gioco'}/${v}`, 'moto-sci', 'moto-piedi', 'moto-tavola'], { stdio: 'inherit', env: { ...process.env, LATO: '400' } }).status ?? 1)
+process.exit(spawnSync(process.execPath, ['prove/armi-foto.mjs', `${process.env.USCITE ?? 'prove/uscite/armi/gioco'}/${v}`, 'moto-sci', 'moto-tavola', 'moto-piedi'], { stdio: 'inherit', env: { ...process.env, LATO: '400' } }).status ?? 1)

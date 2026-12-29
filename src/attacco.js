@@ -45,6 +45,9 @@ const T_LASCIA = 3, T_RIMETTI = 2.7
 /** Quando scatta l'attacco [sinistro, destro], da 0 a 1 del movimento. */
 export const CLIC = { lascia: [1.62 / T_LASCIA, 0.5 / T_LASCIA], rimette: [1.25 / T_RIMETTI, 2.07 / T_RIMETTI] }
 
+/** Dove il piede [sinistro, destro] si ferma a grattare via la neve, un dito prima del puntale (u di chi rientra: 1 → 0). */
+export const SOSTE = [1 - 1.01 / T_RIMETTI, 1 - 1.87 / T_RIMETTI]
+
 /** Dove sta il corpo in questo fotogramma, piegato col pendio: il gruppo ci arriva solo dopo essere stato vestito. */
 export function dove(scena) {
   const d = scena.d, M = scena.ap, n = M.normale(d.x, d.z).clone(), f = V(Math.sin(d.rotta), 0, -Math.cos(d.rotta)); f.addScaledVector(n, -f.dot(n)).normalize(); const r = V().crossVectors(f, n)
@@ -102,6 +105,7 @@ function entra(K, t) {
 export function vesti(K, scena, da, dt) {
   const tu = scena.tu, s = K.verso > 0 ? K.u : 1 - K.u, F = K.F; if (K.verso > 0 && K.u === 0) { tu.applica(da); inizia(K, scena); return } if (!K.qui) inizia(K, scena)
   const o = K.verso > 0 ? esce(K, s * T_LASCIA) : entra(K, s * T_RIMETTI), dritto = (p) => [p[0] + K.lx * p[1], p[1], p[2] + K.lz * p[1]], A = tu.atleta
+  if (K.verso < 0) for (const i of [0, 1]) { const g = K.strofina?.(i); if (g) { const P = o.piedi[i]; P.p[2] += 0.032 * g[0] + 0.01 * g[1]; P.p[1] += 0.012 * g[1]; P.becco += 0.10 * g[1]; o.a[1] -= 0.012 * g[1] } } // la suola avanti e indietro sul puntale, tre volte
   F.k = o.k; F.a = dritto(o.a); F.su = [K.lx + o.la, 1, K.lz - o.av]; F.fr = [Math.sin(o.to), -o.av, -Math.cos(o.to)]; F.te = [o.te, o.tg]; F.fissi ??= [Q(), Q()]; F.sciolto = 1; F.fermi = true; F.sganci = [1, 1]; F.sciVia ??= [{}, {}]; F.astaVia ??= [{}, {}]; K.rolla ??= [0, 0]
   if (o.largo) for (const i of [0, 1]) K.S[i].p.x = tra(K.B[i], MEZZO, o.largo) * (i ? 1 : -1)
   for (const i of [0, 1]) {
