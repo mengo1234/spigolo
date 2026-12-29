@@ -4,10 +4,12 @@
 // Gli altri pezzi (corpo, mosse, suoni, villaggio) leggono k.stato, k.fase e gli eventi; qui non si disegna niente.
 import { Banda, CHI, VITA } from './krampus-giornata.js'
 import { durata } from './comparse.js'
+import { Lite, FREDDA } from './krampus-lite.js'
+import { FRASI_LITE, TONO_LITE } from './krampus-lite-battute.js'
 import { SFIDE_NUOVE, SOLI_NUOVI, FRASI_NUOVE, DISCORSI_NUOVI } from './krampus-nuovi.js'
 
 export { CHI, VITA }
-export const SGUARDO = { lontano: 25, nota: 0.35, basta: 1, largo: 0.75, stretto: 0.045, bimbi: 14, pausa: 90, borbotta: 14, insegue: 26, scappa: 38, arriva: 1.7, stordito: 9, quiete: 30 }
+export const SGUARDO = { lontano: 25, nota: 0.35, basta: 1, largo: 0.75, stretto: 0.045, bimbi: 14, pausa: 90, borbotta: 14, insegue: 26, scappa: 38, arriva: 1.42, stordito: 9, quiete: 30 }
 /** Quanto stanno larghi gli altri attorno a chi parla, in metri dal punto di mezzo. */
 const SPAZIO = 3.3
 const lim = (x, a, b) => Math.min(b, Math.max(a, x))
@@ -76,9 +78,10 @@ export const FRASI = {
   lumpi: { smette: ['Ha funzionato! L’ho spaventato con lo sguardo!', 'Mi ha guardato e non è scappato. Contiamolo lo stesso.'], scappa: ['È scappato! Murl, è scappato davvero!'], vince: ['Oddio, ho vinto. Ti sei fatto male? Scusa.'], perde: ['Non dirlo agli altri. Sono tutti qui? Ecco.'], rispetto: ['Ciao! Cioè: trema. Ciao.'], tifo: ['Forza! Non so per chi, ma forza!'] },
   ...FRASI_NUOVE,
 }
+for (const id in FRASI_LITE) FRASI[id] = { ...FRASI[id], ...FRASI_LITE[id] }
 
 /** Con che umore e quanto forte si dicono le FRASI: 'piano' fra sé, 'normale', 'alta' da qualche metro, 'grido'. */
-export const TONO = { smette: ['sornione', 'piano'], scappa: ['sornione', 'grido'], vince: ['felice', 'normale'], perde: ['stupito', 'normale'], rispetto: ['felice', 'alta'], tifo: ['felice', 'grido'] }
+export const TONO = { smette: ['sornione', 'piano'], scappa: ['sornione', 'grido'], vince: ['felice', 'normale'], perde: ['stupito', 'normale'], rispetto: ['felice', 'alta'], tifo: ['felice', 'grido'], ...TONO_LITE }
 
 // ───────── Fra di loro. Botta e risposta che nascono da quello che succede (gli eventi della giornata) o da una serata al fuoco.
 // 'a' è chi c'entra (chi parte, chi manca, chi cerca), 'b' un altro lì vicino; un nome vuole proprio lui. quando: evento che la fa partire.
@@ -109,6 +112,7 @@ export class Krampus {
     this.M = { libera: () => true, bimbi: () => false, ...mondo }; this.G = { b: () => 0, ricorda() {}, apri: null, manda() {}, ...gioco }; this.caso = caso; this.banda = new Banda({ posti: mondo.posti, quota: mondo.quota, pista: mondo.pista, vede: mondo.vede, chi: mondo.chi, caso }); this.t = 0; this.con = null; this.detti = []; this.giaDetto = []; this.fila = null; this.muti = 12; this.prossimo = 20; this.letti = 0; this.quiete = 0
     for (const k of this.L) Object.assign(k, { fase: null, visto_: 0, pausa: 0, detto: null, berretto: false, campane: true, faccia: {}, gesto: null, // le stesse mani di una Comparsa: così il dialogo del gioco li fa parlare senza saperne niente
       dice: (testo, dura) => { k.detto = { testo, t: 0, dura } }, fai: (nome, dura = 1.6, v = 0) => { k.gesto = { nome, t: 0, dura, v } }, senti: (u = {}) => { k.faccia = { sorriso: 0, rabbia: 0, triste: 0, stupore: 0, ...u } }, siGira: (x, z) => { k.gira = Math.atan2(x - k.x, -(z - k.z)) } })
+    this.lite = new Lite(this)
   }
   get L() { return this.banda.L }
   b(k) { return this.G.b(k.id) ?? 0 }
@@ -117,7 +121,7 @@ export class Krampus {
   /** tu: { x, z, v } · occhio: { x, y, z, dx, dy, dz } da dove e verso dove guarda la visuale (dx, dy, dz lungo 1) · occupato: c'è già un dialogo o un mezzo sotto i piedi */
   passo(dt, tu, occhio, aria, occupato = false) {
     this.t += dt; this.tu = tu; this.banda.passo(dt, aria); for (const k of this.L) { k.pausa = Math.max(0, k.pausa - dt); if (k.detto && (k.detto.t += dt) > k.detto.dura) k.detto = null; if (k.gesto && (k.gesto.t += dt) > k.gesto.dura) k.gesto = null }
-    this.guarda(dt, occhio, occupato); if (this.con) this.sfida(dt); this.largo(dt); for (const k of this.L) if (k.fase === 'stordito') this.banda.frena(k, dt); for (const k of this.L) if (k.fase === 'stordito' && (k.giu -= dt) <= 0) { k.fase = null; k.fermo = null; k.stato = k.prima ?? 'siede'; k.tempo = 0; k.campane = true }
+    this.guarda(dt, occhio, occupato || this.lite.accesa); this.lite.passo(dt); if (this.con && !this.lite.accesa) this.sfida(dt); this.largo(dt); for (const k of this.L) if (k.fase === 'stordito') this.banda.frena(k, dt); for (const k of this.L) if (k.fase === 'stordito' && (k.giu -= dt) <= 0) { k.fase = null; k.fermo = null; k.stato = k.prima ?? 'siede'; k.tempo = 0; k.campane = true; if (k.casaDopo) { k.casaDopo = false; this.lite.torna(k, false) } }
     this.ascolta(); this.parlano(dt)
   }
 
@@ -137,8 +141,8 @@ export class Krampus {
       if (!k.fase) {
         if (!su || k.visto_ < SGUARDO.nota || k.pausa || this.t < this.quiete) continue
         if (this.M.bimbi(k.x, k.z, SGUARDO.bimbi)) { k.pausa = 30; this.manda('inchino', k); continue } // davanti a un bambino si toglie la maschera da cattivo, e fa l'inchino
-        if (this.b(k) >= 2) { k.pausa = SGUARDO.pausa; this.frase(k, 'rispetto'); this.manda('saluta', k); continue }
-        k.prima = k.stato; k.fermo = true; k.fase = 'fissa'; k.campane = false; k.t_ = 0; this.con = k; this.manda('fissa', k)
+        if (this.b(k) >= 2 && !this.lite.freddo) { k.pausa = SGUARDO.pausa; this.frase(k, 'rispetto'); this.manda('saluta', k); continue }
+        k.prima = k.stato; k.fermo = true; k.fase = 'fissa'; k.campane = false; k.t_ = 0; this.con = k; this.manda('fissa', k); this.lite.offende(k, 0, 1)
       } else if (k.visto_ <= 0.05) { k.pausa = SGUARDO.borbotta; this.frase(k, 'smette'); this.lascia(k, 'smette') }
       else if (k.visto_ >= SGUARDO.basta) { k.fase = 'viene'; k.via_ = null; k.stato = 'sfida'; k.t_ = 0; k.campane = true; this.manda('viene', k) }
     }
@@ -154,7 +158,7 @@ export class Krampus {
     if (l > SGUARDO.scappa || k.t_ > SGUARDO.insegue) { k.pausa = SGUARDO.pausa; this.frase(k, 'scappa'); return this.lascia(k, 'scappato') }
     if (l > SGUARDO.arriva) { const u = (l - 1.35) / l; this.banda.verso(k, { x: k.x + (tu.x - k.x) * u, z: k.z + (tu.z - k.z) * u }, dt, 1.55); return }
     this.banda.volta(k, verso, dt, 2.4); k.v = 0; if (tu.v > 2.2) return // passi e basta: aspetta che ti fermi
-    k.fase = 'faccia'; this.manda('faccia', k); const due = SOLI[k.chi.reazione], Q = due ? this.L.filter((o) => o !== k && !o.muto && !o.nascosto && !o.fermo && o.stato !== 'dorme' && Math.hypot(o.x - k.x, o.z - k.z) < 9 && (!k.chi.gemello || o.id === k.chi.gemello)) : [], q = Q.find((o) => o.id === 'burga') ?? Q[0] /* Ploff lo capisce meglio lei */, copione = due && !q ? due : SFIDE[k.chi.reazione]; this.accanto = q
+    k.fase = 'faccia'; this.manda('faccia', k); this.lite.offende(k, 0, 2); if (this.lite.freddo && !k.muto && this.G.apri) { this.G.apri(FREDDA, { p: k }, { k, r: 0, fa: (che, d) => che === 'k' && this.fa(k, d.che, d) }, () => { if (k.fase === 'faccia') this.fa(k, 'pace', { n: 0 }) }); return } const due = SOLI[k.chi.reazione], Q = due ? this.L.filter((o) => o !== k && !o.muto && !o.nascosto && !o.fermo && o.stato !== 'dorme' && Math.hypot(o.x - k.x, o.z - k.z) < 9 && (!k.chi.gemello || o.id === k.chi.gemello)) : [], q = Q.find((o) => o.id === 'burga') ?? Q[0] /* Ploff lo capisce meglio lei */, copione = due && !q ? due : SFIDE[k.chi.reazione]; this.accanto = q
     const x = { k, r: 0, fa: (che, d) => che === 'k' && this.fa(k, d.che, d) }; if (this.G.apri) this.G.apri(copione, { p: k, ...(q ? { q } : {}) }, x, () => { if (k.fase === 'faccia') this.fa(k, 'pace', { n: 0 }) }); else this.fa(k, 'pace', { n: 0 })
   }
   /** Chi è troppo vicino a due che si parlano o si menano si alza e fa posto; quando è finita torna dov'era. Resta chi parla con lui (l'interprete, il gemello). */
@@ -172,15 +176,17 @@ export class Krampus {
   }
   /** Quello che un dialogo può far succedere. Le mosse le fa krampus-mosse.js, ascoltando gli eventi. */
   fa(k, che, d = {}) {
-    if (che === 'pace') { const n = d.n ?? 1; if (n) this.G.ricorda(k.id, n, 'krampus'); k.pausa = SGUARDO.pausa; this.ridai(k); this.manda('pace', k); this.lascia(k, 'pace') }
-    else if (che === 'mena') { k.fase = 'rissa'; k.stato = 'rissa'; this.manda('rissa', k, { da: k.id }); this.tifo(k) }
+    if (che === 'dono') { this.lite.dono(); d = { n: 1 }; che = 'pace' } else if (che === 'scusato') { this.lite.freddo *= 0.35; che = 'pace'; d = { n: 0 } } else if (che === 'freddi') { che = 'pace'; d = { n: 0 } }
+    if (che === 'spinge') this.lite.offende(k, 0, 3)
+    if (che === 'pace') { this.lite.calma(k); const n = d.n ?? 1; if (n) this.G.ricorda(k.id, n, 'krampus'); k.pausa = SGUARDO.pausa; this.ridai(k); this.manda('pace', k); this.lascia(k, 'pace') }
+    else if (che === 'mena') { k.fase = 'rissa'; k.stato = 'rissa'; this.manda('rissa', k, { da: k.id }); this.lite.apre(k); this.tifo(k) }
     else if (che === 'park') { k.pausa = SGUARDO.pausa; this.manda('sfidaPark', k); this.lascia(k, 'park'); this.banda.comincia(k, 'park') }
     else if (che === 'ruba') { k.berretto = true; this.manda('ruba', k) } else if (che === 'rende') { k.berretto = false; this.manda('rende', k) } else if (che === 'svita') { k.viti = true; this.manda('svita', k) }
     else this.manda(che, k, d)
   }
   /** Chi fa la rissa dice com'è finita: 'tu' (hai vinto), 'lui', 'niente' (sei scappato o vi siete stancati). */
   finita(id, vince) {
-    const k = this.banda.di(id); if (!k || k.fase !== 'rissa') return; k.pausa = SGUARDO.pausa * 2; this.G.ricorda(k.id, vince === 'tu' ? 2 : vince === 'lui' ? 1 : 0, 'krampus'); this.ridai(k) // chi si mena, da queste parti, si è presentato
+    const k = this.banda.di(id); if (!k || k.fase !== 'rissa') return; if (this.lite.ora) { if (this.lite.ora.tutti.length > 1) return; this.lite.ora = null } k.lite = null; k.fermo = true; k.pausa = SGUARDO.pausa * 2; this.G.ricorda(k.id, vince === 'tu' ? 2 : vince === 'lui' ? 1 : 0, 'krampus'); this.ridai(k) // chi si mena, da queste parti, si è presentato
     this.frase(k, vince === 'tu' ? 'perde' : vince === 'lui' ? 'vince' : 'scappa'); if (vince === 'tu') { this.con = null; this.quiete = this.t + SGUARDO.quiete; k.fase = 'stordito'; k.stato = 'stordito'; k.giu = SGUARDO.stordito; k.campane = false; this.manda('stordito', k) } else this.lascia(k, vince)
     if (k.id !== 'hias') this.banda.dice('finita', { chi: 'hias' }) // i gemelli avevano scommesso
   }

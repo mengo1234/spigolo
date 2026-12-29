@@ -95,3 +95,11 @@ Fabio ne vuole almeno quattordici. I testi dei primi sette sono rimasti uguali; 
 - **Velo scuro sui volti:** è `#dialogo .ombra` in `src/segnavia.css`, chiesto a schermo.
 - **Strade fra la gente** (`Banda.attorno`): chi si alza dal fuoco esce dal varco fra due sedie e gira da fuori; prima tirava dritto anche nel fuoco (visto nello studio con Vroni). Prova nuova `prove/krampus-incontro.mjs`: ottantaquattro incontri, mai a meno di 70 cm da chi è seduto.
 - **Giro Mac 52581823496:** nello studio seduti, tavola, cammino, salto e sci si vedono; a letto non si vedeva ancora (striscia allungata). In partita non era nato nessun corpo e non si sa perché: la prova ora scrive posti liberi, nascosti e tempo, e aspetta.
+
+## La lite: rabbia, armi, rinforzi (29 dicembre 2026)
+`src/krampus-lite.js` e `src/krampus-lite-battute.js`. Rabbia a sei gradi, un'arma a testa, corno che si può interrompere, rinforzi che partono da dove sono davvero, al massimo tre addosso, tregua a parole, villaggio freddo dopo. Con bambini o scuola sci entro 14 m si smette subito.
+- **Provata solo in Node, non vista.** `prove/krampus-lite.mjs` gioca venti liti (18 controlli), `prove/krampus-lite-corpi.mjs` controlla che i corpi seguano.
+- I colpi con le armi non si vedono ancora: servono gesti e modelli. Al loro posto spintone, vanto e resa.
+- I danni a chi gioca e quelli delle armi vere li collega cadute, con `colpito()` e l'evento `krampus:colpo`.
+- 289 incisioni nuove, testi **non ancora letti da Fabio**.
+- Aperto: in `krampus-guida.mjs vita` resta lo strappo del bacino, 1,16 e 1,22 m/s (gesti).

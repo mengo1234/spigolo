@@ -5,7 +5,8 @@ const { sin, cos, abs, PI, hypot, min, max } = Math, gira = (a) => Math.atan2(si
 export const giroDa = (rotta) => gira(PI - rotta), rottaDa = (giro) => gira(PI - giro)
 /** Oltre questa distanza il corpo non insegue più: se nessuno guarda ci si rimette al volo, altrimenti corre. */
 const PERSO = 7
-const EVENTI = { fissa: 'fissa', viene: 'avanza', spinge: 'spintone', spallata: 'spallata', testata: 'testata', ruba: 'berretto', rende: 'rende', saluta: 'rispetto', pace: 'ride', faccia: 'vanto' }
+// quando viene incontro o è in una lite di gruppo la strada la sa krampus.js (gira attorno a fuoco, case e compagni): il corpo la segue
+const EVENTI = { fissa: 'fissa', spinge: 'spintone', spallata: 'spallata', testata: 'testata', ruba: 'berretto', rende: 'rende', saluta: 'rispetto', pace: 'ride', faccia: 'vanto' }
 
 export class Guida {
   /** mosse: le Mosse del suo corpo. k: il Krampus di krampus-giornata.js. banda: la Banda, per i posti (banda.P). origine: { x, z } del gruppo, se il corpo non sta in coordinate del mondo.
@@ -33,15 +34,16 @@ export class Guida {
   passo(dt, mondo) {
     const { K, k, o } = this, c = K.c; if (k.nascosto || k.stato === 'scia' || k.salta_ || k.volo || k.sci && k.v > 1.9 && !k.fase) { this.fuori = true; return false }
     if (this.fuori) { this.fuori = false; this.torna() } if (this.colpi) { this.colpi = this.colpi.map((t) => t - dt).filter((t) => t > 0 || (K.scuote(3.2), K.colpetto(.8), false)); if (!this.colpi.length) this.colpi = null }
-    const x = k.x - o.x, z = k.z - o.z, l = hypot(x - c.x, z - c.z), scontro = k.fase === 'faccia' || k.fase === 'rissa' || k.fase === 'stordito' || !!K.R
+    const x = k.x - o.x, z = k.z - o.z, l = hypot(x - c.x, z - c.z), segue = k.fase === 'viene' || !!k.lite && !this.lite, scontro = !segue && (k.fase === 'faccia' || k.fase === 'rissa' || k.fase === 'stordito') || !!K.R
     if (scontro || K.fa && k.fase !== 'viene' && K.fa !== 'vanto') this.dove = null // un gesto è in corso: lo finisce lui
     else if (l > PERSO && !this.vede(c.x + o.x, c.z + o.z) && !this.vede(k.x, k.z)) this.torna()
-    else if (k.fase !== 'viene' && k.fase !== 'fissa') {
+    else if (k.fase !== 'fissa') {
       const s = this.sede(); if (s) { if (this.dove !== k.stato) { this.dove = k.stato; k.stato === 'dorme' ? K.sdraia(s) : K.siedi(s, k.stato === 'mangia' ? 'mangia' : 'stravacca') } } else {
-        if (this.dove) { this.dove = null; K.alza() } if (K.stare === 'piedi') { const g = giroDa(k.rotta), v = max(0, k.v), a = v > .05 ? .25 + .55 * v : 0; if (l > .35 || v > .15) K.vai(x + sin(g) * a, z + cos(g) * a, { v: min(2.1, max(.55, v + .5 * max(0, l - .5))), giro: v > .15 ? null : g }); else if (!K.meta && abs(gira(g - c.giro)) > .35) K.vai(c.x, c.z, { giro: g }) } }
+        if (this.dove) { this.dove = null; K.alza() } if (K.stare === 'piedi') { const g = giroDa(k.rotta), v = max(0, k.v), a = v > .05 ? .25 + .55 * v : 0; if (l > .35 || v > .15) K.vai(x + sin(g) * a, z + cos(g) * a, { v: min(segue ? 3.4 : 2.1, max(.55, v + .5 * max(0, l - .5))), giro: v > .15 ? null : g }); else if (!K.meta && abs(gira(g - c.giro)) > .35) K.vai(c.x, c.z, { giro: g }) } }
     }
     K.passo(dt, mondo)
-    if (scontro || k.fase === 'viene' || K.fa) { k.x = c.x + o.x; k.z = c.z + o.z; k.rotta = rottaDa(c.giro); if (scontro) k.v = 0 }
+    if (scontro || K.fa && !(segue && K.fa === 'vanto')) { k.x = c.x + o.x; k.z = c.z + o.z; k.rotta = rottaDa(c.giro); if (scontro) k.v = 0 }
+    else if (segue) { const X = c.x + o.x, Z = c.z + o.z, e = hypot(k.x - X, k.z - Z); const m = k.lite ? .6 : .3; if (e > m && e < PERSO) { k.x = X + (k.x - X) * m / e; k.z = Z + (k.z - Z) * m / e } } // la giornata non corre più avanti di quanto il corpo sa camminare
     if (this.lite && !K.R && !K.dopo) { this.lite = false; this.finita?.(k.id, 'niente') } return true
   }
 }
