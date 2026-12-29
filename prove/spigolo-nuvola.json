@@ -1,1 +1,1 @@
-[{"dove":"ubuntu","nome":"dopo","fai":"ANGOLO=swiftshader DA_SOLO=1 USCITE=prove/uscite/nuvola PARTI=vicino,livelli,lontano,pista,mio node prove/spigolo-chiome-folte.mjs dopo"}]
+[{"dove":"ubuntu","nome":"dopo","fai":"ANGOLO=swiftshader DA_SOLO=1 USCITE=prove/uscite/nuvola PARTI=vicino,passanti,livelli,pista,mio,caschi node prove/spigolo-chiome-folte.mjs dopo"}]
