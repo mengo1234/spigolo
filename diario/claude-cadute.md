@@ -259,3 +259,9 @@ Voti miei, severi; quello che conta lo dà la regia.
 | neve, tutti e sette | tuta verde in `spigolo` 2,6–3,2 e `incrocio` 0,2–0,8; solco, impronta (7,5 cm) e sbuffi al posto giusto; in `lungo` 0,2 il corpo esce dall'inquadratura | 7,5 |
 
 Non passano in Node già su `main`, senza le mie modifiche: `flessione-pista`, `snodi-folla`, `presa-pista`. `gente-diversa` e `gente-umana` vogliono un browser.
+
+## Fermo qui (29 dicembre 2026)
+
+- **Fatto:** postura più dritta in `stile-pista.js`, `urto` uguale a 30, 60 e 120 Hz. Viste sul PC le foto `postura-gente-dopo` e `postura-tu-dopo`: schiena dritta, sguardo avanti, uovo intatto, nessun difetto da correggere.
+- **Non visto:** il «prima» e la pista affollata. La prova sul PC si è fermata a 10 minuti; li fa il giro Mac 52419812814 (`5005936f`, `confronto`), ancora in coda.
+- **Prossimo passo:** guardare quei fogli, poi far entrare le righe proposte in `anima.js`, `folla.js` e `scena.js`.
