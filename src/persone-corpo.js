@@ -216,7 +216,7 @@ export function* cuciPiano(persone, livello) {
         if (t) { const y = p[1] - 1.702, r = Math.hypot(p[0] / .073, z / .092, y > 0 ? y / .1 : 0); if (r > 1) { const k = 1 + (1 / r - 1) * t; p[0] *= k; p[2] = .012 + z * k; if (y > 0) p[1] = 1.702 + y * k } } }
       const latoCalzone = p[0], quotaCalzone = p[1], zManica = p[2]
       if (!c.foggia && forma.donna > .5 && !forma.bambino && livello < 3 && p[1] > .76 && p[1] < 1.42 && Math.abs(p[0]) < .26) rigira(p, nor, q * 4, forma)
-      if (c.foggia) c.foggia(p); else { sulCorpo(p, c.taglia || c.n); if (c.lana) { if (c.posto === POSTO.pelle) orecchieSotto(p, c.lana, pressioneLana) } else if (c.posto === POSTO.capelli && c.n !== 'sopracciglia' && c.n !== 'sottoCasco') chiomaPiena(p, forma); deforma(p, forma) } pos[q * 3] = p[0]; pos[q * 3 + 1] = p[1]; pos[q * 3 + 2] = p[2]
+      if (c.foggia) c.foggia(p); else { sulCorpo(p, c.taglia || nome); if (c.lana) { if (c.posto === POSTO.pelle) orecchieSotto(p, c.lana, pressioneLana) } else if (c.posto === POSTO.capelli && c.n !== 'sopracciglia' && c.n !== 'sottoCasco') chiomaPiena(p, forma); deforma(p, forma) } pos[q * 3] = p[0]; pos[q * 3 + 1] = p[1]; pos[q * 3 + 2] = p[2]
       chi[q * 4] = c.posto + B.u8[o + 9]; chi[q * 4 + 1] = riga; chi[q * 4 + 2] = z.str ? z.str[k] : z.strato + freno; chi[q * 4 + 3] = (z.disegno ?? c.disegno | 0) + 32 * livello
       uv[q * 2] = B.i16[h + 5] & 65535; uv[q * 2 + 1] = B.i16[h + 6] & 65535; for (let a = 0; a < 4; a++) { oss[q * 4 + a] = sp ? sp.o[k * 4 + a] : B.u8[o + 14 + a]; pes[q * 4 + a] = sp ? sp.w[k * 4 + a] : B.u8[o + 18 + a] }
       if (c.manicaFesta) pesaManica(latoCalzone, quotaCalzone, zManica, oss, pes, q * 4)

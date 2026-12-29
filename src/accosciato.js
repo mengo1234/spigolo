@@ -22,7 +22,7 @@ void accoscia(vec4 a, vec4 b, vec4 c, inout vec3 nn, inout vec3 t){
     if (tiene > .001) {
       float fr = smoothstep(-.01, .15, p.z), sopra = .915 + (.095 - .13 * cos(th)) / max(sin(min(th, 2.2)), .62), cima = .165 + .06 * smoothstep(1.95, 2.5, th), su = cima * tanh(max(sopra - .80, 0.) / cima) * fr * smoothstep(.45, 1.15, th);
       float s = clamp((p.y - .80) / .32, 0., 1.), ramo = (1. - s) * (1. - s) * (1. + s);
-      vec3 q = p; q.x *= 1. + .05 * fondo - .11 * lato * ramo * smoothstep(.9, 1.6, max(g0, g1)); q.y += su * ramo + .040 * lato * ramo * (1. - fr) * smoothstep(.9, 1.5, th); q.z += (d.z) - su * .10 * ramo;
+      vec3 q = p; q.x *= 1. + .05 * fondo - .11 * lato * ramo * smoothstep(.9, 1.6, max(g0, g1)); q.y += su * ramo + .040 * lato * ramo * (1. - fr) * smoothstep(.9, 1.5, th); q.z += (d.z) - su * .10 * ramo; { float sotto = smoothstep(.875, .79, p.y) * smoothstep(.07, -.10, p.z); q.z += .010 * sotto * chino; q.y += .021 * sotto * sotto * ramo * chino; } /* dietro l'elastico gira sotto il sedere: dritto faceva una punta */
       vec3 qo = osso(0, int(chi.y + .5), q), o0 = osso(0, int(chi.y + .5), vec3(0.)), nq = osso(0, int(chi.y + .5), normalize(normal.xyz)) - o0, mo = cella(216).xyz * .4;
       t = mix(t, qo + mo * min(1., .012 / max(length(mo), 1e-5)) * ramo, tiene); nn = normalize(mix(normalize(nn), nq, tiene)); return;
     }
@@ -39,7 +39,7 @@ void accoscia(vec4 a, vec4 b, vec4 c, inout vec3 nn, inout vec3 t){
     // sedere: due glutei tondi col solco in mezzo, e il cavallo che sale fra le cosce invece di fare un ponte piatto
     float ax = abs(p.x), s = (p.y - .775) / .095, es = exp(-s * s), dietro = smoothstep(.0, -.06, p.z), lobo = (ax - .090) / .052, el = exp(-lobo * lobo), solco = exp(-ax * ax / .0011);
     d.z += anca * dietro * es * (.013 * solco - .027 * el); g.x += anca * dietro * es * sign(p.x) * (.013 * solco * 2. * ax / .0011 - .021 * el * 2. * lobo / .052);
-    d.z += anca * smoothstep(.04, -.04, p.z) * .022 * smoothstep(.855, .90, p.y); // la cintola sotto la giacca rientra: non deve toccarla da dentro
+    d.z += anca * smoothstep(.04, -.04, p.z) * (.022 * smoothstep(.855, .90, p.y) + .026 * smoothstep(.785, .855, p.y)); // la cintola sotto la giacca rientra: non deve toccarla da dentro
     // sotto il gluteo la coscia riparte più stretta: la piega che c'è in chi si siede
     float pg = (p.y - .640) / .034; d.z += anca * dietro * .010 * exp(-pg * pg) * smoothstep(.02, .07, ax);
     // e il dietro della coscia è tondo: senza questo, vista da dietro, fa una punta
