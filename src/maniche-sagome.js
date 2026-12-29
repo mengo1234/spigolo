@@ -1,3 +1,4 @@
+import { caricoDorso, taglioManica } from './abiti-npc-moto.js'
 // Sagome della folla, in metri prima della scala del personaggio.
 // Le quote numeriche restano comuni alle bande di braccio() e all'atlante.
 import { Vector3, Quaternion } from 'three'
@@ -25,6 +26,8 @@ export function manicaSagoma(J,C,i,lod,tab) {
   omero.normalize()
   avambraccio.normalize()
   const flessione = sat((1 - omero.dot(avambraccio)) * .72)
+  const curvaSpalla = J.assB ? lato*caricoDorso(J) : 0
+  const tiro = sat(.32+.68*omero.dot(J.fr))
   const taglia = C.largo > 1 ? 1.08 : C.donna ? .94 : 1
 
   // Il primo bordo scompare sotto il carré, anche sul busto a sei lati.
@@ -89,7 +92,8 @@ export function manicaSagoma(J,C,i,lod,tab) {
     // del polsino. Identica sezione di contatto con il guanto.
     const raccolta = t===.76 ? .0038 : t===.82 ? -.0018 : t===.66 ? -.001 : 0
     const risvolto = raccolta * (.28+.72*flessione) * (C.piuma ? 1.25 : 1)
-    sezioni.set(t,{ risvolto, teso:cupola*cupola, sx:delta.dot(asse), sz:delta.dot(fronte), asse, x:x*scala, z:z*scala, a:interno.dot(asse), b:interno.dot(fronte) })
+    const carico = taglioManica(t,tiro,flessione,curvaSpalla,C.piuma,lod)
+    sezioni.set(t,{ carico, risvolto, teso:cupola*cupola, sx:delta.dot(asse), sz:delta.dot(fronte), asse, x:x*scala, z:z*scala, a:interno.dot(asse), b:interno.dot(fronte) })
   }
   const assi = t => sezioni.get(t).asse
   function raggi(t,a) {
@@ -106,7 +110,7 @@ export function manicaSagoma(J,C,i,lod,tab) {
     const inclinazione = trasversale * (C.piuma ? .003 : .005)
     const cresta = t===.47 ? .003 + inclinazione :
       t===.58 ? .003 - inclinazione : t===.66 ? .35*inclinazione : 0
-    const grinza = q.risvolto*(.45+.55*dentro) + piegato*(cresta - .012*q.teso*dentro)
+    const grinza = q.carico*(.40+.40*dentro+.20*trasversale) + q.risvolto*(.45+.55*dentro) + piegato*(cresta - .012*q.teso*dentro)
     const calotta = t>0 && t<.40 ? Math.max(0, q.sx*Math.cos(a) + q.sz*Math.sin(a)) : 0
     const spessore = Math.min(.036,calotta*compenso)*sat((.40-t)/.22)
     const bordo = t===1 && lod===2 ? .93 : 1
