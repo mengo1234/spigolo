@@ -19,7 +19,7 @@ const BASSA = { 'cm50-punta': [[0.5, 0.75, 1.45], [0, 0.2, 0.7], 58], 'cm50-diet
 const OGGETTI = {
   'gatto-pista': [{ mezzo: 'gatto0' }, GATTO], 'gatto-verricello': [{ mezzo: 'gatto1' }, GATTO], 'gatto-navetta': [{ mezzo: 'gatto2' }, GATTO],
   'moto-soccorso': [{ serie: 'motoslitta' }, MOTO], 'moto-sportiva': [{ serie: 'slitta-sportiva0' }, MOTO], 'moto-montagna': [{ serie: 'slitta-montagna0' }, MOTO], 'moto-carabinieri': [{ pattuglia: 1 }, MOTO],
-  'auto-compatta': [{ auto: 0 }, AUTO], 'auto-due-volumi': [{ auto: 1 }, AUTO], 'auto-familiare': [{ auto: 3 }, AUTO], 'auto-suv': [{ auto: 4 }, AUTO], 'auto-furgoncino': [{ auto: 5 }, AUTO],
+  'auto-compatta': [{ auto: 0 }, AUTO], 'auto-due-volumi': [{ auto: 1 }, AUTO], 'auto-berlina': [{ auto: 2 }, AUTO], 'auto-familiare': [{ auto: 3 }, AUTO], 'auto-pickup': [{ auto: 6 }, AUTO], 'auto-fuoristrada': [{ auto: 7 }, AUTO], 'auto-suv': [{ auto: 4 }, AUTO], 'auto-furgoncino': [{ auto: 5 }, AUTO],
   'cannone-nuovo': [{ serie: 'ventolaNuova' }, VENTOLA], 'cannone-vecchio': [{ serie: 'ventola' }, VENTOLA], 'lancia-nuova': [{ serie: 'lanciaNuova' }, LANCIA], 'lancia-vecchia': [{ serie: 'lancia' }, LANCIA],
   akja: [{ serie: 'akja' }, BASSA], slittino: [{ serie: 'slittino' }, BASSA],
 }
@@ -33,7 +33,7 @@ if (!E.GRUPPO) { // chi guida la prova: un processo per gruppo, fino a tre tenta
     for (let i = 0; i < da.length; i += passo) {
       if (Date.now() - t0 > (+E.MINUTI || 38) * 60e3) { restano.push(...da.slice(i)); break } // il Mac chiude a 50 minuti: meglio fermarsi prima e dire che cosa manca
       const g = da.slice(i, i + passo), f = `${cartella}/gruppo-${c++}.json`; spawnSync(process.execPath, [process.argv[1], versione, ...g], { stdio: 'inherit', timeout: g.includes('memoria') ? 1080000 : 420000, env: { ...E, GRUPPO: f, LIVELLO: livello } })
-      const q = existsSync(f) ? JSON.parse(readFileSync(f)) : { misure: {}, manca: [], errori: ['gruppo senza esito: ' + g] }; rmSync(f, { force: true }); for (const k of Object.keys(q.misure)) if (k !== 'modelli') tutto.livelli[k] = livello
+      const q = existsSync(f) ? JSON.parse(readFileSync(f)) : { misure: {}, manca: [], errori: ['gruppo senza esito: ' + g] }; rmSync(f, { force: true }); for (const k of Object.keys(q.misure)) if (k !== 'modelli' && k !== 'pattini') tutto.livelli[k] = livello
       Object.assign(tutto.misure, q.misure); tutto.errori.push(...q.errori.map((e) => `[tentativo ${giro + 1}: ${g}] ${e}`)); for (const n of g) { const no = q.manca.find((m) => m.split(':')[0] === n); if (no) tutto.manca.push(no); else if (Object.keys(tutto.misure).filter((k) => k.startsWith(n + '-')).length < quante(n)) restano.push(n) }
     }
     if (!restano.length || Date.now() - t0 > (+E.MINUTI || 38) * 60e3) break; console.log(`tentativo ${giro + 1}: da rifare ${restano.join(', ')}`)
@@ -41,20 +41,24 @@ if (!E.GRUPPO) { // chi guida la prova: un processo per gruppo, fino a tre tenta
   tutto.manca.push(...restano.map((n) => n + ':foto nere')); tutto.secondi = (Date.now() - t0) / 1000; writeFileSync(`${cartella}/misure.json`, JSON.stringify(tutto, null, 1)); console.log(`${Object.keys(tutto.livelli).length} foto buone in ${tutto.secondi.toFixed(0)} s · mancano: ${tutto.manca.join(', ') || 'niente'}`)
   const gravi = tutto.errori.filter((e) => !/Metal command buffer|foto nera/.test(e)); if (tutto.errori.length) console.error([...new Set(tutto.errori)].slice(0, 14).join('\n')); process.exit(tutto.manca.length || gravi.length ? 1 : 0)
 }
-const b = await puppeteer.launch({ executablePath: E.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 300000, args: ['--no-sandbox', '--use-angle=' + (E.ANGOLO ?? 'swiftshader'), '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
+const b = await puppeteer.launch({ executablePath: E.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 300000, args: [...(nomi.includes('memoria') ? ['--js-flags=--expose-gc'] : []), '--no-sandbox', '--use-angle=' + (E.ANGOLO ?? 'swiftshader'), '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
 try {
   const p = await b.newPage(); p.setDefaultTimeout(240000); p.setDefaultNavigationTimeout(240000); await p.setViewport({ width: +(E.L ?? 1280), height: +(E.A ?? 720) })
   p.on('pageerror', (e) => errori.push(String(e.stack ?? e.message).slice(0, 400))); p.on('console', (m) => { if (/GL_INVALID|shader error|VALIDATE_STATUS|\[(macchine|sostanze|armi)\]|^CICLO/i.test(m.text())) errori.push(m.text().slice(0, 400)) })
   if (nomi.includes('memoria')) await p.evaluateOnNewDocument(() => { // quanto c'è davvero sulla scheda: byte vivi di vertici e trame, e chi li ha chiesti
-    const G = window.__gpu = { vertici: 0, trame: 0, nVertici: 0, nTrame: 0, chi: new Map() }, W = WebGL2RenderingContext.prototype, B = new WeakMap(), Tx = new WeakMap(), ora = new WeakMap(), chiedi = (w, f) => { const v = W[w]; W[w] = function (...a) { const q = v.apply(this, a); try { f(this, a, q) } catch { /* solo conti */ } return q } }
-    const legato = (g, t) => ora.get(g)?.[t], lega = (g, t, x) => { let m = ora.get(g); if (!m) ora.set(g, m = {}); m[t] = x }
-    chiedi('bindBuffer', (g, [t, b]) => lega(g, t, b)); chiedi('bindTexture', (g, [t, x]) => lega(g, 'T' + t + (g.__u ?? 0), x)); chiedi('activeTexture', (g, [u]) => { g.__u = u })
-    chiedi('bufferData', (g, [t, d]) => { const b = legato(g, t); if (!b) return; const n = typeof d === 'number' ? d : d?.byteLength ?? 0, v = B.get(b); if (v === undefined) G.nVertici++; G.vertici += n - (v ?? 0); B.set(b, n) }); chiedi('deleteBuffer', (g, [b]) => { const v = b && B.get(b); if (v !== undefined && v !== null) { G.vertici -= v; G.nVertici--; B.delete(b) } })
-    const peso = (f) => ({ 0x881A: 8, 0x8814: 16, 0x8C3A: 4, 0x8229: 1, 0x822B: 2, 0x822D: 2, 0x822F: 4, 0x822E: 4, 0x8230: 8, 0x83F0: 0.5, 0x83F3: 1, 0x8E8C: 1, 0x9278: 1, 0x93B0: 1 })[f] ?? 4
-    const segna = (g, t, liv, f, w, h, d = 1, livelli = 1) => { const T0 = t >= 0x8515 && t <= 0x851A ? 0x8513 : t, x = legato(g, 'T' + T0 + (g.__u ?? 0)); if (!x) return; let n = 0; for (let i = 0; i < livelli; i++) n += Math.max(1, w >> i) * Math.max(1, h >> i) * d * peso(f) * (T0 === 0x8513 && livelli ? (t === T0 ? 6 : 1) : 1); let q = Tx.get(x); if (!q) { Tx.set(x, q = { n: 0, l: {}, chi: (new Error().stack ?? '').split('\n').filter((r) => /\/src\//.test(r)).slice(0, 3).map((r) => r.replace(/^.*\/src\//, '').replace(/\?[^:]*/, '').replace(')', '')).join(' < ') || 'three' }); G.nTrame++; G.chi.set(q.chi, (G.chi.get(q.chi) ?? 0) + 1) } const k = t + ':' + liv; G.trame += n - (q.l[k] ?? 0); q.n += n - (q.l[k] ?? 0); q.l[k] = n }
-    chiedi('texStorage2D', (g, [t, l, f, w, h]) => segna(g, t, 0, f, w, h, 1, l)); chiedi('texStorage3D', (g, [t, l, f, w, h, d]) => segna(g, t, 0, f, w, h, d, l)); chiedi('texImage2D', (g, a) => { if (a.length > 6) segna(g, a[0], a[1], a[2], a[3], a[4]); else segna(g, a[0], a[1], a[2], a[5]?.width ?? 0, a[5]?.height ?? 0) }); chiedi('texImage3D', (g, a) => segna(g, a[0], a[1], a[2], a[3], a[4], a[5]))
-    chiedi('deleteTexture', (g, [x]) => { const q = x && Tx.get(x); if (q) { G.trame -= q.n; G.nTrame--; G.chi.set(q.chi, G.chi.get(q.chi) - 1); Tx.delete(x) } })
-    window.__conto = (I) => ({ mbVertici: +(G.vertici / 2 ** 20).toFixed(1), mbTrame: +(G.trame / 2 ** 20).toFixed(1), nVertici: G.nVertici, nTrame: G.nTrame, geometrie: I.memory.geometries, trame: I.memory.textures, js: Math.round((performance.memory?.usedJSHeapSize ?? 0) / 2 ** 20) })
+    // Ogni geometria e ogni trama di three.js con chi l'ha creata: three dà il numero con defineProperty, lì si legge la pila.
+    const O = window.__opere = new Set(), morte = new FinalizationRegistry((q) => { q.morta = true }), def = Object.defineProperty
+    Object.defineProperty = function (o, k, d) { if (k === 'id' && o && (o.isBufferGeometry || o.isTexture)) { Error.stackTraceLimit = 30; const chi = (new Error().stack ?? '').split('\n').filter((r) => /\/src\//.test(r)).slice(0, 3).map((r) => r.replace(/^\s*at\s+/, '').replace(/\(?https?:.*\/src\//, '').replace(/\?[^:]*/, '').replace(')', '')).join(' < ') || 'three', q = { t: o.isTexture ? 'trama' : 'forma', chi, r: new WeakRef(o), su: false }; O.add(q); morte.register(o, q) } return def.call(Object, o, k, d) }
+    const W = WebGL2RenderingContext.prototype, G = window.__gpu = { vertici: 0, n: 0 }, B = new WeakMap(), ora = {}, via = new FinalizationRegistry((q) => { if (!q.via) { G.vertici -= q.n; G.n-- } }) // byte vivi davvero: scende anche quando il browser raccoglie da solo
+    const lega = W.bindBuffer, dati = W.bufferData, leva = W.deleteBuffer; W.bindBuffer = function (t, b) { ora[t] = b; return lega.call(this, t, b) }; W.bufferData = function (...a) { const b = ora[a[0]]; if (b) { const n = typeof a[1] === 'number' ? a[1] : a[1]?.byteLength ?? 0; let q = B.get(b); if (!q) { B.set(b, q = { n: 0 }); G.n++; via.register(b, q) } G.vertici += n - q.n; q.n = n } return dati.apply(this, a) }; W.deleteBuffer = function (b) { const q = b && B.get(b); if (q && !q.via) { q.via = true; G.vertici -= q.n; G.n-- } return leva.call(this, b) }
+    /** scene: dove si guarda se un oggetto è ancora usato. */
+    window.__conto = (r, scene) => {
+      const usa = new Set(), P = r.properties, mat = (m) => { if (!m || usa.has(m)) return; usa.add(m); for (const v of [...Object.values(m), ...Object.values(m.uniforms ?? {}).map((u) => u?.value), ...Object.values(P.get(m).uniforms ?? {}).map((u) => u?.value)]) for (const t of [v].flat()) if (t?.isTexture) usa.add(t) }
+      for (const s of scene) { for (const t of [s.background, s.environment]) if (t?.isTexture) usa.add(t); s.traverse((o) => { if (o.geometry) usa.add(o.geometry); for (const m of [o.material, o.customDepthMaterial].flat()) mat(m); if (o.skeleton?.boneTexture) usa.add(o.skeleton.boneTexture); for (const t of [o.instanceTexture, o.morphTexture, o._matricesTexture, o._indirectTexture, o._colorsTexture]) if (t) usa.add(t) }) }
+      const per = {}, tot = { forma: [0, 0, 0], trama: [0, 0, 0] } // [in scena, tenute fuori scena, buttate senza liberarle]
+      for (const q of O) { const o = q.r.deref(); if (o) { q.su = q.t === 'trama' ? !!P.get(o).__webglInit : !!o._listeners?.dispose?.length; if (!q.nome) q.nome = q.t === 'trama' ? `${o.constructor.name} ${o.image?.width ?? '?'}x${o.image?.height ?? '?'}` : `${o.name || o.type} ${Object.keys(o.attributes ?? {}).join('.')}`.slice(0, 90) } else if (!q.su) { O.delete(q); continue } if (!q.su) continue; const i = o ? (usa.has(o) ? 0 : 1) : 2; tot[q.t][i]++; const v = (per[`${q.t}|${q.chi}`] ??= { n: [0, 0, 0], es: q.nome }); v.n[i]++ }
+      return { geometrie: r.info.memory.geometries, texture: r.info.memory.textures, formeScena: tot.forma[0], formeFuori: tot.forma[1], formePerse: tot.forma[2], trameScena: tot.trama[0], trameFuori: tot.trama[1], tramePerse: tot.trama[2], mbVertici: +(G.vertici / 2 ** 20).toFixed(0), buffer: G.n, per }
+    }
   })
   await p.evaluateOnNewDocument(() => {
     let s = 127; Math.random = () => (s = s * 16807 % 2147483647) / 2147483647
@@ -86,7 +90,7 @@ try {
     T.Motoslitta = (await import('/src/mezzi.js')).Motoslitta
     /** Si va all'oggetto: chi gioca sta qualche metro dietro la camera, poi si aspetta che la scorta abbia finito di costruire. */
     T.vai = async (q, da) => { const v = q.punto(da), dx = v[0] - q.x, dz = v[2] - q.z, l = Math.hypot(dx, dz) || 1, k = (l + 3) / l; T.metti(q.x + dx * k, q.z + dz * k, Math.atan2(-dx, dz)); d.v = 0; let calmi = 0; return T.muto(420, (i) => { d.v = 0; calmi = SC.coda ? 0 : calmi + 1; return i > 12 && calmi > 8 }) }
-    T.scatta = async (n = 3) => { for (let i = 0; i < n; i++) { d.v = 0; T.passo(); await new Promise((r) => setTimeout(r, 15)) } for (let i = 0; i < 150 && !T.calma(); i++) { d.v = 0; T.passo(); await new Promise((r) => setTimeout(r, 25)) } /* la guardia prepara un programma per fotogramma: prima di allora i pezzi nuovi mancano */ sc.disegna(0); const I = sc.r.info, jpg = sc.r.domElement.toDataURL('image/jpeg', 0.92), k = document.createElement('canvas'); k.width = 32; k.height = 18; const x = k.getContext('2d'); x.drawImage(sc.r.domElement, 0, 0, 32, 18); const v = x.getImageData(0, 0, 32, 18).data; let luce = 0; for (let i = 0; i < v.length; i += 4) luce = Math.max(luce, v[i], v[i + 1], v[i + 2]); return { jpg, nera: luce < 24 || sc.r.getContext().isContextLost(), triangoli: I.render.triangles, chiamate: I.render.calls, ...(window.__conto?.(I) ?? { geometrie: I.memory.geometries, trame: I.memory.textures }) } }
+    T.scatta = async (n = 3) => { for (let i = 0; i < n; i++) { d.v = 0; T.passo(); await new Promise((r) => setTimeout(r, 15)) } for (let i = 0; i < 150 && !T.calma(); i++) { d.v = 0; T.passo(); await new Promise((r) => setTimeout(r, 25)) } /* la guardia prepara un programma per fotogramma: prima di allora i pezzi nuovi mancano */ sc.disegna(0); const I = sc.r.info, jpg = sc.r.domElement.toDataURL('image/jpeg', 0.92), k = document.createElement('canvas'); k.width = 32; k.height = 18; const x = k.getContext('2d'); x.drawImage(sc.r.domElement, 0, 0, 32, 18); const v = x.getImageData(0, 0, 32, 18).data; let luce = 0; for (let i = 0; i < v.length; i += 4) luce = Math.max(luce, v[i], v[i + 1], v[i + 2]); return { jpg, nera: luce < 24 || sc.r.getContext().isContextLost(), triangoli: I.render.triangles, chiamate: I.render.calls, geometrie: I.memory.geometries, trame: I.memory.textures } }
   })
   const salva = (nome, r) => { if (r.nera) throw new Error('foto nera: ' + nome); delete r.nera; writeFileSync(`${cartella}/${nome}.jpg`, Buffer.from(r.jpg.split(',')[1], 'base64')); delete r.jpg; misure[nome] = r }
   // quanto pesano i modelli, senza disegnarli: triangoli per grado
@@ -96,6 +100,9 @@ try {
       out[n] = [2, 1, 0].map((grado) => { const B = new Banco(grado); try { for (const _ of fa(B) ?? []); return { triangoli: B.k / 3, vertici: B.n } } catch (e) { return String(e) } }) }
     return out
   })
+  if (nomi.includes('moto-soccorso')) { misure.pattini = await p.evaluate(async () => { // quanto la neve disegnata sta sopra la base della moto, sotto i pattini: raggi sui triangoli veri
+    const { Raycaster, Vector3 } = await import('/@id/three'), q = T.SC.serie.get('motoslitta').lista[0]; T.metti(q.x + 4, q.z + 4, 0); await T.muto(200); const R = new Raycaster(), giu = new Vector3(0, -1, 0), s = Math.sin(q.giro), c = Math.cos(q.giro), L = [...T.M.tasselli.values()].filter((o) => o.visible), e = 0.9, gx = (T.M.altezza(q.x + e, q.z) - T.M.altezza(q.x - e, q.z)) / 1.8, gz = (T.M.altezza(q.x, q.z + e) - T.M.altezza(q.x, q.z - e)) / 1.8
+    return [[-0.56, 0.4], [0.56, 0.4], [-0.56, 0.8], [0.56, 0.8], [-0.56, 1.1], [0.56, 1.1], [0, 0], [0, -1.1]].map(([a, b]) => { const dx = a * c + b * s, dz = -a * s + b * c; R.set(new Vector3(q.x + dx, q.y + 30, q.z + dz), giu); const k = R.intersectObjects(L, false)[0]; return [a, b, k && +(k.point.y - q.y - dx * gx - dz * gz).toFixed(3), +(T.M.altezza(q.x + dx, q.z + dz) - q.y - dx * gx - dz * gz).toFixed(3), k?.object.userData.n] }) }).catch((e) => String(e)); console.log('pattini [di fianco, avanti, neve disegnata, calcolata, finezza]', JSON.stringify(misure.pattini)) }
   for (const n of nomi.filter((n) => OGGETTI[n])) {
     const [dove, camere] = OGGETTI[n], t = Date.now(); let prima = true
     for (const [vista, [da, a, fov]] of Object.entries(camere)) {
@@ -106,20 +113,20 @@ try {
     }
     console.log(n, `${((Date.now() - t) / 1000).toFixed(1)} s`)
   }
-  if (nomi.includes('memoria')) { // stessi tre posti, sei giri: quello che cresce ancora dopo il secondo giro non viene liberato. Poi fermi un minuto di gioco
-    await p.exposeFunction('__riga', (q) => console.log('conto', JSON.stringify(q))) // ogni posto si scrive subito: se il tempo finisce i numeri fatti restano
-    const giri = await p.evaluate(async (quanti) => {
+  if (nomi.includes('memoria')) { // stessi tre posti: 3 giri con la gente viva, 5 con gente e traffico fermi, poi un minuto fermi con la gente viva. Quel che cresce ancora a gente ferma non è gente nuova
+    await p.exposeFunction('__riga', (q) => console.log('conto', JSON.stringify(q))) // si scrive subito: se il tempo finisce i numeri fatti restano
+    const giri = await p.evaluate(async () => {
       const { M, S, sc } = T, R = S.gente.percorsi.filter((o) => o.lunga > 500), g = M.mezzi.lista.find((q) => q.nome === 'gatto0'), P = [[g.x + 9, g.z + 9], R[0].p(220), R[R.length - 1].p(200)], out = []; T.fissa = null
-      const chi = () => Object.fromEntries([...__gpu.chi].filter(([, n]) => n > 0)), conta = (dove) => { const c = { dove, ...__conto(sc.r.info), chi: chi(), nera: sc.r.getContext().isContextLost() }; out.push(c); __riga({ ...c, chi: undefined }) }
-      const gira = async () => { for (let k = 0; k < 8; k++) { T.metti(T.d.x, T.d.z, k * Math.PI / 4); T.d.v = 0; T.passo(); sc.disegna(0); await new Promise((r) => setTimeout(r, 30)) } }
-      for (let n = 0; n < quanti; n++) for (const [k, [x, z]] of P.entries()) { T.metti(x, z, 0); await T.muto(150); await gira(); conta(`giro ${n + 1} posto ${k + 1}`) }
-      for (let k = 0; k < 3; k++) { await T.muto(600, () => { T.d.v = 0 }); await gira(); conta(`fermo ${(k + 1) * 20} s`) }
-      return out
-    }, 6)
-    misure['posa-moto'] = await p.evaluate(() => { // quanto la neve sale sopra i pattini e il cingolo delle moto ferme: metri sopra il piano su cui sono posate
-      const { M, SC } = T, out = []; for (const n of ['motoslitta', 'slitta-montagna0', 'slitta-sportiva0', 'gatto0']) for (const e of SC.serie.get(n)?.lista ?? []) { const s = Math.sin(e.giro), c = Math.cos(e.giro), H = (a, v) => M.altezza(e.x + a * c + v * s, e.z - a * s + v * c), gx = (H(0.9, 0) - H(-0.9, 0)) / 1.8, gz = (H(0, 0.9) - H(0, -0.9)) / 1.8; out.push([n, Math.round(e.x), Math.round(e.z), +(H(0, 0) - e.y).toFixed(3), ...[[0.56, 0.8], [-0.56, 0.8], [0, -1.1], [0.375, -0.4], [-0.375, -0.4]].map(([a, v]) => +(H(a, v) - e.y - a * gx - v * gz).toFixed(3))]) } return out
-    }); console.log('posa', JSON.stringify(misure['posa-moto']))
-    const c0 = giri[5].chi, c1 = giri[17].chi; misure['memoria-giri'] = { giri: giri.map(({ chi, ...q }) => q), cresciuti: Object.entries(c1).map(([k, n]) => [k, n - (c0[k] ?? 0)]).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]).slice(0, 15), fermo: Object.entries(giri.at(-1).chi).map(([k, n]) => [k, n - (c1[k] ?? 0)]).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]).slice(0, 10) }; console.table(misure['memoria-giri'].giri); console.log(JSON.stringify(misure['memoria-giri'].cresciuti)); console.log('fermo', JSON.stringify(misure['memoria-giri'].fermo))
+      const conta = async (dove) => { for (let i = 0; i < 3; i++) { window.gc?.(); await new Promise((r) => setTimeout(r, 60)) } const { per, ...c } = __conto(sc.r, [M.scena, sc.s].filter(Boolean)); out.push({ dove, ...c, per }); __riga({ dove, ...c }) }
+      const gira = async () => { for (let k = 0; k < 8; k++) { T.metti(T.d.x, T.d.z, k * Math.PI / 4); T.d.v = 0; T.passo(); sc.disegna(0); await new Promise((r) => setTimeout(r, 20)) } }
+      const giro = async (n) => { for (const [x, z] of P) { T.metti(x, z, 0); await T.muto(90); await gira() } await conta(n) }
+      for (let n = 1; n <= 3; n++) await giro(`viva ${n}`)
+      const pg = S.gente.passo, pp = M.paese.passa; S.gente.passo = () => null; M.paese.passa = () => {}; for (let n = 1; n <= 5; n++) await giro(`ferma ${n}`)
+      S.gente.passo = pg; M.paese.passa = pp; for (let k = 1; k <= 2; k++) { await T.muto(900, () => { T.d.v = 0 }); await gira(); await conta(`fermo ${k * 30} s`) } return out
+    })
+    const cresce = (a, b) => Object.keys(b.per).map((k) => [k, b.per[k].n.map((n, i) => n - (a.per[k]?.n[i] ?? 0)), b.per[k].n, b.per[k].es]).filter(([, d]) => d[0] + d[1] + d[2] > 0).sort((x, y) => (y[1][0] + y[1][1] + y[1][2]) - (x[1][0] + x[1][1] + x[1][2])).slice(0, 30)
+    const V = Object.fromEntries(giri.map((q) => [q.dove, q])), G = { viva: cresce(V['viva 1'], V['viva 3']), ferma: cresce(V['ferma 2'], V['ferma 5']), fermo: cresce(V['ferma 5'], V['fermo 60 s']), fuori: Object.entries(V['fermo 60 s'].per).filter(([, v]) => v.n[1] + v.n[2] > 5).sort((a, b) => b[1].n[1] + b[1].n[2] - a[1].n[1] - a[1].n[2]).slice(0, 30).map(([k, v]) => [k, v.n, v.es]) }
+    misure['memoria-giri'] = { giri: giri.map(({ per, ...q }) => q), ...G }; for (const [k, L] of Object.entries(G)) { console.log('==', k, k === 'fuori' ? '[in scena, fuori scena, buttate]' : 'crescita [in scena, fuori scena, buttate] · totale'); for (const q of L) console.log(JSON.stringify(q)) }
   }
   // alla guida: la camera del gioco, poi quello che si vede dal posto di guida
   for (const n of nomi.filter((n) => n.startsWith('guida-'))) {
