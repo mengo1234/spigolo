@@ -24,4 +24,5 @@ vec4 sopraCosce(vec3 r,inout vec3 P,float largo,float fuori){
 }
 `
 /** I calzoni sotto l'orlo steso: la coscia si stringe attorno al suo asse dove la giacca la copre, così la tela non buca la stoffa che ci cade sopra. */
-export const SOTTO_ORLO = /* glsl */`if(disegno.w<.5){ float p_=smoothstep(.02,.40,mix(uFletti.y,uFletti.x,step(0.,disegno.x)))*smoothstep(.655,.745,disegno.y)*smoothstep(-.03,.05,disegno.z); vec2 a_=vec2(sign(disegno.x)*.09,0.); transformed.xz=mix(transformed.xz,a_+(transformed.xz-a_)*.74,p_); }`
+export const SOTTO_ORLO = /* glsl */`if(disegno.w<.5){ float c_=exp(-disegno.x*disegno.x/.0036), f_=mix(mix(uFletti.y,uFletti.x,smoothstep(-.03,.03,disegno.x)),max(uFletti.x,uFletti.y),c_); // in mezzo, davanti al cavallo, rientrano di più: lì la giacca scende tesa fra le due cosce
+float p_=smoothstep(.02,.40,f_)*smoothstep(.655,.745,disegno.y)*smoothstep(-.03,.05,disegno.z); float a_=clamp(disegno.x*3.,-.09,.09); transformed.x=mix(transformed.x,a_+(transformed.x-a_)*.74,p_*(1.-c_)); transformed.z*=1.-p_*(.26+.32*c_); }`
