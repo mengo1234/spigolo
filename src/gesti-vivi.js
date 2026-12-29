@@ -52,7 +52,7 @@ const mano = (sopra, sotto, giro = 0, polso = 0, dita = 'molle') => [...angoli(s
 export const FORME = { // le forme del braccio, dal lato di chi le fa
   giu: mano([0.24, -0.96, 0.06], [0.04, -0.9, 0.42], 0, 0), giuMorbida: mano([0.26, -0.95, 0.1], [-0.05, -0.8, 0.6], 8, 4, 'socchiusa'), giuDritta: mano([0.25, -0.965, -0.02], [0.07, -0.96, 0.26], -8, 0),
   fianco: mano([0.74, -0.64, -0.2], [-0.46, -0.76, 0.46], -30, 10, 'pugno'), davanti: mano([0.23, -0.94, 0.2], [-0.5, -0.42, 0.76], 12, 0, 'socchiusa'), sopraMano: mano([0.23, -0.93, 0.25], [-0.46, -0.3, 0.83], -30, 0, 'socchiusa'),
-  braccioSu: mano([0.22, -0.87, 0.47], [-0.94, 0.2, 0.27], -20, 0, 'socchiusa'), braccioGiu: mano([0.24, -0.9, 0.38], [-0.95, 0.02, 0.3], 0, 0, 'socchiusa'), dietro: mano([0.25, -0.93, -0.27], [-0.5, -0.78, -0.37], 60, 0, 'socchiusa'),
+  braccioSu: mano([0.22, -0.87, 0.47], [-0.94, 0.2, 0.27], -20, 0, 'socchiusa'), braccioGiu: mano([0.24, -0.9, 0.38], [-0.95, 0.02, 0.3], 0, 0, 'socchiusa'), dietro: mano([0.25, -0.89, -0.37], [-0.51, -0.82, -0.26], 60, 0, 'socchiusa'),
   mezza: mano([0.27, -0.92, 0.26], [0.02, -0.3, 0.95], 18, 4), mezzaSu: mano([0.28, -0.88, 0.34], [0, 0.02, 1], 20, 4),
   // i colpi
   aperta0: mano([0.3, -0.86, 0.38], [0.06, 0.42, 0.9], 30, 4), aperta1: mano([0.3, -0.88, 0.36], [0.14, 0.08, 0.98], 55, 10, 'larga'), pizzico0: mano([0.3, -0.82, 0.46], [0.04, 0.52, 0.85], 5, 0, 'pizzico'), pizzico1: mano([0.3, -0.84, 0.44], [0.04, 0.2, 0.97], 5, -4, 'pizzico'),
