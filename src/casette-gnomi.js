@@ -398,8 +398,8 @@ function fungo(B, C, l) {
     }
     B.angolo = 0
     for (let j = 0; j < 6; j++) {
-      const a = (j * 2 + .47) * TAU / 12, p = neve(a, 0, 0)
-      B.asta([p[0] * .985, p[1] + .055, p[2] * .985], [p[0], p[1] - .15 - .072 * sin(j + fase), p[2]], .024, 0xa8cde0, 6, .003)
+      const a = (j * 2 + .47) * TAU / 12, p = neve(a, .03, 1)
+      B.asta([p[0] * .985, p[1], p[2] * .985], [p[0], p[1] - .23 - .072 * sin(j + fase), p[2]], .024, 0xa8cde0, 6, .003)
     }
   }
   const x = C.camino, z = -.42
@@ -483,17 +483,17 @@ function basamento(B, C, l, fondo) {
 }
 
 /** La pelle delle casette: la neve è quella del manto (neve-sopra.js), il cappello ha grana, chiazze, orlo scuro e brina, le lamelle le loro righe.
- *  La lanterna scalda porta e neve già all'imbrunire: a notte fatta ci pensano i lumi comuni (lumi.js). Un materiale solo, una chiamata a casa come prima. */
+ *  I vetri fanno luce da sé; quella calda su porta e neve arriva dai lumi comuni (lumi.js). Un materiale solo, una chiamata a casa come prima. */
 let PELLE
 export function legnoNeve() {
   if (PELLE) return PELLE
   const m = PELLE = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .62, metalness: .05 })
   m.onBeforeCompile = (s) => {
     conNeveSopra(s)
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float fatta; varying float vFatta; varying vec3 vCasa, vMondoC, vLant;')
-      .replace('#include <project_vertex>', `#include <project_vertex>\nvFatta=fatta; vCasa=position; vMondoC=(modelMatrix*vec4(transformed,1.)).xyz; vLant=(modelMatrix*vec4(${LANTERNA.map((x) => x.toFixed(2)).join(',')},1.)).xyz-vMondoC;`)
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float fatta; varying float vFatta; varying vec3 vCasa, vMondoC;')
+      .replace('#include <project_vertex>', `#include <project_vertex>\nvFatta=fatta; vCasa=position; vMondoC=(modelMatrix*vec4(transformed,1.)).xyz;`)
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-      varying float vFatta; varying vec3 vCasa, vMondoC, vLant;
+      varying float vFatta; varying vec3 vCasa, vMondoC;
       float ch(vec3 p){ p=fract(p*.1031); p+=dot(p,p.zyx+31.32); return fract((p.x+p.y)*p.z); }
       float cn(vec3 p){ vec3 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(mix(ch(i),ch(i+vec3(1,0,0)),f.x),mix(ch(i+vec3(0,1,0)),ch(i+vec3(1,1,0)),f.x),f.y),mix(mix(ch(i+vec3(0,0,1)),ch(i+vec3(1,0,1)),f.x),mix(ch(i+vec3(0,1,1)),ch(i+vec3(1,1,1)),f.x),f.y),f.z); }
       ${GLSL_NEVE_SOPRA}
@@ -516,9 +516,7 @@ export function legnoNeve() {
       else if(vFatta>1.5&&cFine>.01){ vec3 sg=vec3(cn(vCasa*31.),cn(vCasa*31.+9.),cn(vCasa*31.+17.))-.5+(vec3(cn(vCasa*90.),cn(vCasa*90.+9.),cn(vCasa*90.+17.))-.5)*.6; normal=normalize(normal+(viewMatrix*vec4(sg,0.)).xyz*.26*cFine); }`)
       .replace('#include <opaque_fragment>', luccica('cNeve', 'vMondoC', 'cDst') + `
       #ifdef USE_FOG
-      if(vFatta>3.5) outgoingLight=diffuseColor.rgb*mix(vec3(.85),vec3(1.7),smoothstep(0.,.12,uGiorno.w));
-      else if(uGiorno.w>.002){ vec3 v=vLant; float d2=dot(v,v); vec3 nl=inverseTransformDirection(normal,viewMatrix); // presto la sera: scende quando arrivano i lumi comuni
-        outgoingLight+=diffuseColor.rgb*vec3(1.,.56,.22)*(.18+.82*max(0.,dot(nl,v)/sqrt(d2+.01)))*2.1*smoothstep(.0,.16,uGiorno.w)*(1.-.62*smoothstep(.3,.9,uGiorno.w))/(1.+d2*2.6+d2*d2*1.6); }
+      if(vFatta>3.5) outgoingLight=diffuseColor.rgb*mix(.85,1.02,smoothstep(0.,.12,uGiorno.w));
       #endif
       #include <opaque_fragment>`)
   }
