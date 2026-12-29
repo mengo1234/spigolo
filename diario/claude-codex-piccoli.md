@@ -150,3 +150,10 @@ Casa Luna sta sul pendio: a valle la neve ai lati dei gradini restava per aria c
 - Visto in partita, giro Mac 52583557648: Abete da lontano, a 2 m, da sotto, dai gradini e all'imbrunire; Luna dai gradini. Nessun errore di pagina.
 - Prova: `node prove/casetta-spiazzo.mjs`.
 - Resta: altri due alberi del rilievo cadono davanti alla porta di Stella e dentro la pianta di Luna. Non li ho toccati.
+
+## Alberi dentro le case e davanti alle porte
+
+- Il rilievo laser metteva un albero di 10,6 m davanti alla porta di Stella e uno di 9,7 m dentro la Luna. Ora non si piantano. I dati del laser non sono cambiati.
+- La regola vale per tutti (`src/pianta-libera.js`): nessuna pianta entro 30 cm dai muri, né nei cinque metri davanti a una porta. Vale per alberi, alberelli, cespugli e tronchi a terra.
+- Contate prima di toglierle, su tutto il mondo: 298 muri, 287 porte, 287.802 piante. Le uniche due di troppo erano quelle. Dopo ne restano 287.800: non è sparito altro.
+- `prove/alberi-case.mjs` usa i muri e le porte montati davvero, in paese, ai rifugi e alle stazioni. Con `--senza` conta che cosa succede senza la regola.
