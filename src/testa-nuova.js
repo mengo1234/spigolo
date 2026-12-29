@@ -45,7 +45,7 @@ uniform vec3 radice, pelo;
       vec2 du = fwidth(vU); float rad = smoothstep(.50, .95, vE.y), corta = smoothstep(.03, .34, vE.y) * (1. - rad); diffuseColor.rgb = mix(diffuseColor.rgb, radice * .75, rad * .86);
       if (corta > .001) { float q = 1. - (1. - pelini(vU, du, .16, corta)) * (1. - pelini(vU + .37, du, -.22, corta * .85)) * (1. - pelini(vU * 1.13 + .71, du, .42, corta * .6)); diffuseColor.rgb *= mix(vec3(1.), vec3(.74, .76, .80), corta * .55); diffuseColor.rgb = mix(diffuseColor.rgb, pelo, q * .80); }
       diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.42, .16, .12), max(vE.z * .75, 0.)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.10, .018, .014), vE.w);`)
-      .replace('#include <aomap_fragment>', `float ao = mix(1., vE.x, .8); vec3 aoc = pow(vec3(ao), vec3(.75, 1.05, 1.15)); float dentro = 1. - vE.w; reflectedLight.indirectDiffuse *= aoc * mix(.10, 1., dentro); reflectedLight.indirectSpecular *= ao * ao * (1. - .8 * rad) * dentro; reflectedLight.directSpecular *= smoothstep(.2, .7, vE.x) * (1. - .85 * rad) * dentro; reflectedLight.directDiffuse *= mix(vec3(1.), aoc, .35);` + NEVE('mix(1., vE.x, .6) * dentro'))
+      .replace('#include <aomap_fragment>', `float ao = mix(1., vE.x, .66); vec3 aoc = pow(vec3(ao), vec3(.75, 1.05, 1.15)); float dentro = 1. - vE.w; reflectedLight.indirectDiffuse *= aoc * mix(.10, 1., dentro); reflectedLight.indirectSpecular *= ao * ao * (1. - .8 * rad) * dentro; reflectedLight.directSpecular *= smoothstep(.2, .7, vE.x) * (1. - .85 * rad) * dentro; reflectedLight.directDiffuse *= mix(vec3(1.), aoc, .35);` + NEVE('mix(1., vE.x, .6) * dentro'))
   }
   return m
 }
@@ -65,7 +65,7 @@ function capelli(t, J, ciglia, corti, taglio = '') {
       diffuseColor.a = ${taglio === '-barba-corta' ? '.92' : `tt.a * (1. + lod * ${taglio || corti ? '.12' : '.30'})`} * smoothstep(0., .11, vE.x + .02 + (tt.r - .7) * .22); diffuseColor.a = clamp((diffuseColor.a - .20) * ${corti ? '1.05' : taglio ? '1.3' : '1.7'} + (fract(vE.y * 7.31 + vE.z * 3.7) - .5) * .22, 0., 1.); if (diffuseColor.a < .06) discard;
       float fondo = clamp(vE.w, 0., 1.); vec3 cc = mix(scuro, chiaro, clamp(tt.r * .75 + (vE.y - .5) * .30 + (vE.z - .5) * .35 + vE.x * .14 - .12, 0., 1.)${corti ? ' * .45' : ''}); cc *= mix(.62, 1.1, tt.g); diffuseColor.rgb = cc;`)
       .replace('#include <lights_fragment_begin>', 'gT_ = (tt.r - .7) * .25; gO_ = mix(.62, 1., smoothstep(0., .7, fondo)) * mix(.65, 1., smoothstep(0., .2, vE.x)); gC_ = diffuseColor.rgb;\n#include <lights_fragment_begin>')
-      .replace('#include <aomap_fragment>', 'reflectedLight.indirectDiffuse *= gO_ * 1.7; reflectedLight.indirectSpecular *= gO_ * .22;' + NEVE('gO_ * .55'))
+      .replace('#include <aomap_fragment>', 'reflectedLight.indirectDiffuse *= gO_ * 1.7; reflectedLight.indirectDiffuse = mix(reflectedLight.indirectDiffuse, diffuseColor.rgb * dot(reflectedLight.indirectDiffuse, vec3(.2126, .7152, .0722)) / max(.001, dot(diffuseColor.rgb, vec3(.2126, .7152, .0722))), .60); reflectedLight.indirectSpecular *= gO_ * .22;' + NEVE('gO_ * .55'))
   }
   return m
 }
