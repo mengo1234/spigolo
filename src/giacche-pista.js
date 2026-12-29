@@ -1,4 +1,5 @@
 import { pattinaTecnica, ripstop } from './abiti-npc-trama.js'
+import { coloriCalzoni, CALZONI } from './calzoni-pista.js'
 import { LUCE_STOFFA } from './luce-stoffa.js'
 // Il guscio e il piumino dei corpi vestiti. Il taglio si legge nello
 // spazio del cartamodello, perciò le cuciture seguono anche la posa.
@@ -9,7 +10,9 @@ export function coloriPista(s, persona, posto) {
   if (!marca || persona.divisa) return
   // Il quarto byte del marchio vale zero sugli altri capi. Il grado della
   // divisa usa lo stesso byte ma è su un disegno distinto.
-  marca[4] = (persona.fantasia + 1) / 255
+  // da 7 in su è lo stesso modello con la sua stampa: da lontano (folla.js) resta la stessa famiglia di colori
+  marca[4] = (persona.fantasia + 1 + (persona.stampa ? 7 : 0)) / 255
+  coloriCalzoni(s, persona, posto)
   for (const [k,col] of [[0,persona.giacca],[1,persona.secondo],[3,persona.terzo]])
     s.tinte.push([posto.sopra + k, parseInt(col.slice(1),16), .62])
 }
@@ -17,7 +20,19 @@ export function coloriPista(s, persona, posto) {
 // Una pezza in più sulle spalle. Due file di punti, bordo ribattuto e
 // ombra della piega seguono anche la curva del carré. I punti sotto
 // il pixel sfumano nella costa opaca, senza lampeggiare sugli spigoli.
-export const GIACCHE = /* glsl */`
+export const GIACCHE = CALZONI + /* glsl */`
+// Le stampe: una per modello. Lavorano sul colore già tagliato, sotto orli, rinforzi e impunture.
+void stampaNeve(inout vec3 tela, vec3 base, vec3 spalla, vec3 filo, int modello, bool manica, float sp, float p, float q, float lato, float t, float taglio, float px, float vic, float mil) {
+  vec3 r = vRest; float lu = dot(tela, vec3(.3,.55,.15)); vec3 tono = lu < .04 ? tela*1.9+.014 : tela*.66; float giro = atan(r.x, r.z+.01);
+  if(modello==0) { // schegge tono su tono, su tutto il capo
+    vec2 g = (manica ? vec2(r.z*1.5, (r.y-abs(r.x))*.8) : vec2(giro*.17, r.y))*11.; g += .6*vec2(onde(g*.6), onde(g*.6+5.)); vec2 i = floor(g), f = fract(g); bool su = caso(i)>.5; float k = caso(i+(su ? step(f.x,f.y) : 2.+step(1.-f.x,f.y))*17.);
+    tela = mix(tela, tono, step(.45,k)*.8); tela = mix(tela, spalla, step(.86,k)*.9); }
+  if(modello==1) for(int k=0;k<3;k++) { float c = sp+.075+.034*float(k); tela = mix(tela, k==1 ? filo : spalla, smoothstep(px,-px,abs(c)-.0125)); } // righe rétro sotto lo sprone
+  if(modello==2 && !manica) { float z = abs(fract(giro*3.2)-.5)*.10-.025, c = p-.075+z; tela = mix(tela, base, smoothstep(px,-px,abs(c)-.017)*step(0.,p)*step(q,0.)); tela = mix(tela, filo, smoothstep(px,-px,abs(c+.040)-.007)*step(0.,p)*step(q,0.)); } // zig-zag nella fascia
+  if(modello==3 && !manica) { float h = onde(vec2(r.z*13.+r.x*9., r.y*11.))*.7+onde(vec2(r.z*31., r.y*27.))*.3, w = fract(h*9.), fw = max(fwidth(h*9.),.02); tela = mix(tela, mix(tela,filo,.55), smoothstep(.10+fw,.10,min(w,1.-w))*step(-.02,taglio)*(1.-smoothstep(.3,.9,fw))); } // curve di livello sui fianchi
+  if(modello==5) { float w = fract((manica ? r.y-abs(r.x) : r.y+.55*abs(r.x))*15.), fw = fwidth(r.y)*15.+.01; float k = smoothstep(.5+fw,.5-fw,w)*smoothstep(0.,fw,w); if(manica) tela = mix(tela, tono, k*.55); else tela = mix(tela, spalla, k*step(0.,p)*step(q,0.)); } // sbieco nella fascia di mezzo
+  if(modello==6 && !manica && sp<-.05) { vec2 g = vec2(giro*.155+r.y, giro*.155-r.y)*17., f = abs(fract(g)-.5); float e = .5-max(f.x,f.y), pw = max(mil*.017,.012), s = smoothstep(.05+pw,.01,e); tela *= 1.-.30*s*(1.-smoothstep(.05,.2,pw)); gAlt += .0016*smoothstep(.0,.30,e)*vic; } // trapunta a rombi
+}
 void giaccaNeve(inout vec3 col, vec3 base, vec3 spalla, vec3 filo, int modello, bool piuma,
                 bool nylon, float millimetri, float vic, float grana, float crespo, float zip) {
   bool manica = vUvp.y > .645;
@@ -32,6 +47,7 @@ void giaccaNeve(inout vec3 col, vec3 base, vec3 spalla, vec3 filo, int modello, 
   // Taglia lo sprone nello spazio di riposo comune, prima della posa.
   float ascella = abs(vRest.x);
   float lungoBraccio = dot(vec3(ascella-.21,vRest.y-1.428,vRest.z),vec3(.692,-.70,.148));
+  bool stampa = modello>6; if(stampa) modello-=7;
   bool raglan = modello==2 || modello==5;
   float collo = raglan ? ascella-.130+.58*(vRest.y-1.42)
                        : vRest.y-1.383+.42*ascella;
@@ -47,8 +63,13 @@ void giaccaNeve(inout vec3 col, vec3 base, vec3 spalla, vec3 filo, int modello, 
     // Colori di folla.tinta. Le fantasie 2, 4 e 5 cambiano al petto.
     float p = manica ? sp : t-.495+.102*curva;
     float q = manica ? .60-t+.066*x : t-.66+.13*curva;
+    // il modello 4 stampato: il confine fra i due colori è un profilo di monti, che alla lampo torna alla quota di sempre
+    if(stampa && modello==4 && !manica) { float g=abs(vRest.x)*15.+step(0.,-vRest.z)*7.+step(0.,vRest.x)*3.; q-=smoothstep(.0,.12,lato)*smoothstep(.72,.50,lato)*(.085*(.5-abs(fract(g)-.5)*(1.+.5*caso(vec2(floor(g),3.))))+.030*(.5-abs(fract(g*2.7+.3)-.5))); }
     float b = smoothstep(-px,px,p), c = smoothstep(-px,px,q);
     float taglio=lato-.60+.14*abs(t-.38)-.092*smoothstep(.15,.55,t);
+    // Il quarto laterale si chiude a punta sotto l'ascella. Sopra la spalla
+    // le due isole UV hanno un bordo a denti: lì la pezza non deve arrivare.
+    taglio-=.9*smoothstep(.66,.80,t);
     float fianco = smoothstep(-px,px,taglio);
     if(modello==1) tela=mix(mix(base,filo,bordo),spalla,carre);
     if(modello==2) {
@@ -59,7 +80,8 @@ void giaccaNeve(inout vec3 col, vec3 base, vec3 spalla, vec3 filo, int modello, 
     if(modello==4) tela=mix(spalla,base,c);
     if(modello==5) tela=manica?base:mix(mix(spalla,filo,b),base,c);
     if(modello==6) tela=mix(base,filo,bordo);
-    if(!manica && (modello==2 || modello==4 || modello==5))
+    if(stampa) stampaNeve(tela,base,spalla,filo,modello,manica,sp,p,q,lato,t,taglio,px,vic,millimetri);
+    if(!manica && (modello==2 || modello==4 && !stampa || modello==5))
       d=min(d,modello==4 ? abs(q) : min(abs(p),abs(q)));
     if(modello==1 || modello==6)
       d=min(d,abs(sp+.043));
@@ -99,7 +121,7 @@ void giaccaNeve(inout vec3 col, vec3 base, vec3 spalla, vec3 filo, int modello, 
   float fascia = (1.-smoothstep(2.,11.,millimetri))*(1.-zip);
   // Polsino e orlo hanno una trama più spessa. Nei quarti laterali
   // la stoffa è rinforzata, con luce diffusa sul dritto e ombra al bordo.
-  float telaFitta = max(orlo, manica?0.:smoothstep(.72,.955,lato));
+  float telaFitta = max(orlo, manica?0.:smoothstep(.72,.955,lato)*(1.-smoothstep(.64,.74,t)));
   float coste = orlo*abs(fract(lungo/3.8)-.5)*filtro;
   float filoInLuce = .00034*punto-.00056*costa-.00022*solco*filtro+.00039*coste;
   gAlt += filoInLuce*fascia*vic;

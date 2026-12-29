@@ -16,7 +16,7 @@ const H=${JSON.stringify(H)}
 const formato = new URL(self.location.href).searchParams.get('audio') === 'm4a' ? '.m4a' : '.ogg'
 const necessari = F.filter(f => !f.startsWith('voci/') || f.endsWith(formato))
 // Se una finitura da vicino manca, conserviamo il modello completo di base.
-const finiture = ['atleti/paramenti.bin', 'gente/paramenti.bin']
+const finiture = ['atleti/paramenti.bin', 'gente/paramenti.bin', 'gente/rifiniture.bin']
 self.addEventListener('install', e => e.waitUntil(caches.open(N).then(async c => {
   await c.put('./impronte', new Response(JSON.stringify(H)))
   const prima = []
