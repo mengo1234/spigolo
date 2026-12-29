@@ -4,7 +4,7 @@
 import { Bisogni, ambiente } from './bisogni.js'
 import { AZIONI, B, liscio, tieni } from './movimenti.js'
 
-const TAU = Math.PI * 2, LATO = .25, angolo = (a) => Math.atan2(Math.sin(a), Math.cos(a))
+const VUOTO = {}, TAU = Math.PI * 2, LATO = .25, angolo = (a) => Math.atan2(Math.sin(a), Math.cos(a))
 const GIRANO = new Set(['parla', 'beve', 'fuma', 'scalda', 'sta']), VOGLIE = { freddo: 260, stanco: 260, curioso: 120, compagnia: 150 }
 const TOGLIE = { fuoco: { freddo: 1, compagnia: .2 }, vista: { curioso: .8, stanco: .4 }, amici: { compagnia: 1, curioso: .2 }, tavolo: { compagnia: .9, curioso: .2 }, musica: { curioso: .9 } }
 
@@ -18,15 +18,15 @@ function prepara(g) {
   for (let j = 0; j < h; j++) for (let i = 0; i < n; i++) if (occupato(g, G.x0 + i * LATO, G.z0 + j * LATO, .32)) muro[j * n + i] = 1
   for (const p of g.gente) { // il braciere è l'ostacolo accanto a chi si scalda; chi suona si va ad ascoltare; dove passa il vassoio non ci si ferma
     if (p.d.fa === 'scalda' && !G.fuoco) { let m = 1.4; for (const o of g.ostacoli) { const l = Math.hypot(o.x - p.d.x, o.z - p.d.z); if (l < m) { m = l; G.fuoco = o } } }
-    if (p.d.fa === 'fisa') G.suona = p; if (p.d.via && p.d.via.p) G.vie.push(p.d.via.p); if (libero(p, g)) G.chi.push(p)
+    if (p.d.fa === 'fisa') G.suona = p; if (p.d.via?.p && !G.vie.includes(p.d.via.p)) G.vie.push(p.d.via.p) /* il trenino ha una strada sola */; if (libero(p, g)) G.chi.push(p)
   }
   return G
 }
 /** Qui ci si può fermare? Né addosso a uno, né sulla strada del vassoio, né contro un tavolo. */
 function posto(g, p, x, z, spazio = .6) {
   const G = g.giretti; if (Math.abs(x) > g.pedana.w / 2 - .32 || Math.abs(z) > g.pedana.d / 2 - .32 || occupato(g, x, z, .33)) return false
-  for (const q of g.gente) if (q !== p && q.rif.stato !== 'via') { const r = q.d.fa === 'balla' ? spazio + .2 : spazio; if (!q.d.via && Math.hypot(q.d.x - x, q.d.z - z) < r) return false }
-  for (const v of G.vie) for (let i = 0; i < v.length; i += 4) if (Math.hypot(v[i] - x, v[i + 1] - z) < .75) return false
+  for (const q of g.gente) { const a = q.d.x - x, b = q.d.z - z; if (a > 1 || a < -1 || b > 1 || b < -1 || q === p || q.d.via || q.rif.stato === 'via') continue; const r = q.d.fa === 'balla' ? spazio + .2 : spazio; if (a * a + b * b < r * r) return false }
+  for (const v of G.vie) for (let i = 0; i < v.length; i += 4) { const a = v[i] - x, b = v[i + 1] - z; if (a * a + b * b < .5625) return false }
   return true
 }
 /** I posti dove andrebbe volentieri adesso, uno per tipo (di amici e tavoli il più vicino e il più nuovo). */
@@ -63,7 +63,7 @@ function esce(p, t) { const D = p.cerchio; if (!D) return; const i = D.gente.ind
 function entra(g, p, o, t) {
   let D = o.D && o.D.gente.length && o.D.gente.length < 6 ? o.D : null; if (!D && o.nome !== 'vista') { let m = 1.5; for (const q of g.gente) if (q !== p && q.cerchio && !q.strada_ && q.d.fa !== 'siede' && q.cerchio.gente.length < 5) { const l = Math.hypot(q.d.x - p.d.x, q.d.z - p.d.z); if (l < m) { m = l; D = q.cerchio } } }
   p.cerchio = D ??= { gente: [], chi: null, prima: null, fino: 0, da: 0, rideDa: -99, n: 0, seme: p.seme + t }; if (!D.gente.includes(p)) D.gente.push(p)
-  for (const q of g.gente) { q.vicini_ = g.gente.filter((o) => o !== q && !o.d.via && Math.hypot(o.d.x - q.d.x, o.d.z - q.d.z) < 2.6).sort((a, b) => Math.hypot(a.d.x - q.d.x, a.d.z - q.d.z) - Math.hypot(b.d.x - q.d.x, b.d.z - q.d.z)).slice(0, 5); if (q.mente) q.mente.vicini = q.vicini_ }
+  for (const q of g.gente) { if (q !== p && Math.hypot(q.d.x - p.d.x, q.d.z - p.d.z) > 2.6 && !q.vicini_?.includes(p)) continue; q.vicini_ = g.gente.filter((o) => o !== q && !o.d.via && Math.hypot(o.d.x - q.d.x, o.d.z - q.d.z) < 2.6).sort((a, b) => Math.hypot(a.d.x - q.d.x, a.d.z - q.d.z) - Math.hypot(b.d.x - q.d.x, b.d.z - q.d.z)).slice(0, 5); if (q.mente) q.mente.vicini = q.vicini_ }
 }
 function parte(g, p, o, t) {
   const P = via(g, p, o.x, o.z); if (!P) return false; const { d, m, mente: M } = p, N = p.giri_, amico = p.cerchio?.gente.length === 2 ? p.cerchio.gente.find((q) => q !== p) : null; esce(p, t)
@@ -76,23 +76,24 @@ function parte(g, p, o, t) {
 /** Si muove adesso? true se sta andando da qualche parte: la posa l'ha già messa. PE = Persone (per versoPunto). */
 export function giretto(PE, p, dt) {
   const g = p.gruppo; if (!g.pedana || !g.gente || !p.mente || !g.cerchi) return false; const G = g.giretti ?? prepara(g), t = PE.t, c = p.corpo; let S = p.strada_
+  if (!S && p.vuole_) { const o = p.vuole_; p.vuole_ = null; if (!posto(g, p, o.x, o.z, .5) || !parte(g, p, o, t)) { p.va_ = t + p.giri_.dado(8, 20); return false } p.giri_.fatto(o); S = p.strada_ }
   if (!S) {
     if (p.giri_ === undefined) { p.giri_ = libero(p, g) ? new Bisogni(p.seme * 1.3, {}, VOGLIE) : null; if (p.giri_) p.va_ = t + p.giri_.dado(1, 24) } const N = p.giri_
     if (!N || t < p.va_ || p.rientra > 0 || p.benvenuto || p.mente.inCorso('sorso', p.t)) return false; if (!libero(p, g)) { p.va_ = t + 20; return false }
-    let vanno = 0; for (const q of G.chi) if (q.strada_) vanno++; if (vanno >= Math.max(2, Math.round(G.chi.length / 4))) { p.va_ = t + N.dado(1.5, 5); return false } // non si muovono tutti insieme
+    let vanno = 0; for (const q of G.chi) if (q.strada_) vanno++; if (vanno >= Math.max(2, Math.round(G.chi.length / 5))) { p.va_ = t + N.dado(1.5, 5); return false } // non si muovono tutti insieme
     N.passa(t, ambiente(g.mondo_, { rumore: g.musica ? 1 : 0 })); const L = offerte(g, p, N), con = p.con_; p.con_ = null; let o = null
     if (con) { let m = 2.2; for (let k = 0; k < 10; k++) { const a = N.dado(0, TAU), x = con.x + Math.sin(a) * .8, z = con.z + Math.cos(a) * .8, l = Math.abs(Math.cos(a - con.giro)); if (l < m && posto(g, p, x, z)) { m = l; o = { ...con, x, z, giro: con.nome === 'fuoco' ? Math.atan2(G.fuoco.x - x, G.fuoco.z - z) : con.giro + N.dado(-.3, .3), D: null } } } }
-    for (const q of L) { let c = 0; for (const s of G.chi) if (s !== p && (s.dove_ ?? (s.d.fa === 'scalda' ? 'fuoco' : '')) === q.nome) c++; q.peso = q.D ? 1 : 1 / (1 + .45 * c) } /* dove c'è già folla si va meno volentieri */ o ??= N.scegli(L, .1); p.va_ = t + N.dado(30, 85); if (!o || o.metri < 1.1 && !con || !parte(g, p, o, t)) { p.va_ = t + N.dado(8, 20); return false } N.fatto(o); S = p.strada_
+    for (const q of L) { let c = 0; for (const s of G.chi) if (s !== p && (s.dove_ ?? (s.d.fa === 'scalda' ? 'fuoco' : '')) === q.nome) c++; q.peso = q.D ? 1 : 1 / (1 + .45 * c) } /* dove c'è già folla si va meno volentieri */ o ??= N.scegli(L, .1); p.va_ = t + N.dado(35, 95); if (!o || o.metri < 1.1 && !con) { p.va_ = t + N.dado(8, 20); return false } p.vuole_ = o; return false // la strada si cerca al quadro dopo: due conti piccoli invece di uno grande
   }
   S.t += dt; const P = S.P, u = P[P.length - 1], fine = Math.hypot(u[0] - c.x, u[1] - c.z); while (S.k < P.length - 1 && Math.hypot(P[S.k][0] - c.x, P[S.k][1] - c.z) < .5) S.k++; const [x, z] = P[S.k], a = Math.atan2(x - c.x, z - c.z), storto = angolo(a - c.giro)
   if (fine < .07 || S.fermo > 5 || S.t > 45) { // arrivato; o la strada è chiusa e va bene anche qui
     if (fine > .3) { p.d.x = c.x; p.d.z = c.z } c.vx = c.vz = 0; p.vero = 0; p.strada_ = null; entra(g, p, S.o, t); p.mente.svolta(c, 1.1); return false
   }
   if (S.t < 1.6 && !S.via) { // guarda dove va, si volta, sposta il peso, e solo allora parte
-    c.vx = c.vz = 0; c.giro += storto * Math.min(1, dt * 3); AZIONI.sta(c, p.t, {}); c.guarda(x, c.y + 1.5, z, .6 * liscio(0, .4, S.t)); if (Math.abs(storto) < .7) { S.da += dt; if (c.carica(S.da)) S.via = true }
+    c.vx = c.vz = 0; c.giro += storto * Math.min(1, dt * 3); AZIONI.sta(c, p.t, VUOTO); c.guarda(x, c.y + 1.5, z, .6 * liscio(0, .4, S.t)); if (Math.abs(storto) < .7) { S.da += dt; if (c.carica(S.da)) S.via = true }
   } else {
     S.via = true; const v = Math.min(S.v, .16 + 1.5 * fine) * Math.max(.2, Math.cos(Math.min(1.4, Math.abs(storto)))); const x0 = c.x, z0 = c.z; PE.versoPunto(p, x, z, v, dt); { const l = Math.hypot(c.x - x0, c.z - z0), max = 1.3 * dt; if (l > max) { c.x = x0 + (c.x - x0) * max / l; c.z = z0 + (c.z - z0) * max / l; c.vx *= max / l; c.vz *= max / l } } /* chi parte stretto fra i tavoli si sfila, non schizza via */ const va = Math.hypot(c.vx, c.vz); S.fermo = va < .08 ? S.fermo + dt : Math.max(0, S.fermo - dt)
-    if (va > .06) AZIONI.cammina(c, p.t, p.m); else AZIONI.sta(c, p.t, {}); if (fine > 1.2) c.guarda(u[0], c.y + 1.5, u[1], .35)
+    if (va > .06) AZIONI.cammina(c, p.t, p.m); else AZIONI.sta(c, p.t, VUOTO); if (fine > 1.2) c.guarda(u[0], c.y + 1.5, u[1], .35)
   }
   const i = p.m.bicchiere; if (i >= 0 && !p.senzaVetro) tieni(c, i, (i ? -1 : 1) * .24, 1.12, .30, 0) // il bicchiere non dondola con le braccia
   c.T[B.sorriso] = Math.max(c.T[B.sorriso], .25); return true
