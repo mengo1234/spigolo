@@ -7,7 +7,7 @@ export const MUSCOLI = [
   [25, 18, 11, 10, { sorriso: [5.0, 5.2, -3.2], riso: [1.6, 2.6, -1.2], pena: [2.6, -1.8, -1.4], ira: [-0.6, -1.4, 0] }], // angolo della bocca: in fuori e indietro prima che in su
   [13, 17, 9, 9, { sorriso: [2.2, 1.0, -1.0], pena: [1.0, 0, -0.5] }],
   [0, 17, 10, 9, { sorriso: [0, -0.7, -0.8] }], // al centro le labbra si tendono e restano giù: la curva è di tutta la bocca, non degli angoli
-  [0, 23, 14, 6, { riso: [0, 4.6, -0.6], ira: [0, -1.2, -0.7] }], // labbro di sopra
+  [0, 23, 14, 6, { riso: [0, 4.2, -0.6], ira: [0, -1.2, -0.7] }], // labbro di sopra
   [0, 9, 14, 7, { riso: [0, 0.4, -1.4], ira: [0, 1.4, -0.8] }], // labbro di sotto
   [42, 50, 15, 14, { sorriso: [1.2, 4.2, 3.6], riso: [0, 1.2, 1.0] }], // zigomo: sale e si gonfia
   [31, 33, 4.5, 11, { sorriso: [0, 0, -1.3], riso: [0, 0, -0.4] }], // la piega fra naso e bocca
