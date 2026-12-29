@@ -5,7 +5,9 @@ Banco: `prove/fluido45.mjs` (un comando, un turno), `prove/leve45.js`, `prove/vi
 
 ## File di `src` toccati
 
-Nessuno finora.
+- `src/corpi-pista.js`: `colletto()` tiene separati gli elenchi di triangoli del corpo; `anima()` sceglie quello giusto per la distanza; l'ombra usa quello corto.
+- `src/ordine-triangoli.js`, `src/persone-corpo.js` (di Codex, una riga ciascuno più un commento): un elenco in più, solo per l'ombra. Nessun ramo recente di lavoro li sta cambiando (`codex/mondo-*divisa*` sono di misura).
+- `src/alberi-divisi.js`: nuovo, **non ancora acceso** nel gioco.
 
 ## Quanto valgono le misure
 
@@ -36,3 +38,21 @@ Rimbalzo, riflessi, bagliore e cielo valgono meno di 1 ms l'uno, oppure stanno d
 ## Scartata: maschera RGB dei bordi su D3D11
 
 `src/bordi-rgb.js` sul Mac toglie 28…69 ms di scheda. Sulla 890M con D3D11 non toglie niente: Saxner +0,04 [-0,11 … 0,52], bosco +0,19 [-0,60 … 0,59], stazione +1,39 [0,76 … 3,57], festa +2,89 [0,99 … 8,02]. In foto le differenze sono dentro il rumore (bosco 856 punti diversi su 2.073.600, contro 877 rifacendo la stessa foto). Resta spenta sul PC, com'è già.
+
+## Errore trovato: chi scia vicino si disegnava quattro volte
+
+Il sarto consegna ogni corpo con più elenchi di triangoli in fila: quello pieno e tre più corti per la distanza. `colletto()` ricostruiva la forma copiando tutta la fila e senza dire quale elenco usare: si disegnavano tutti insieme, uno sopra l'altro, sia nella foto sia nell'ombra. Alla stazione un corpo di 115 mila vertici contava 395 mila triangoli per volta.
+
+| Corpo | Prima, foto e ombra | Adesso, foto | Adesso, ombra |
+| --- | --- | --- | --- |
+| sciatrice | 238 mila | 102 mila | 13 mila |
+| montanaro | 220 mila | 100 mila | 8 mila |
+| sciatore | 301 mila | 123 mila | 20 mila |
+
+L'elenco nuovo per l'ombra ammette 5 mm d'errore, contro i 27 mm di un punto della carta. Lo usano anche le persone della festa, che nell'ombra portavano l'elenco da 3 mm (24-42 mila triangoli). Prove: `prove/colletto-fasce.mjs`, `prove/fasce-gente.mjs` (adesso con la distanza vera dal triangolo). Tempi e foto sulla 890M: da misurare con la leva `gente come prima` di `prove/gente45.js`.
+
+`prove/presa-pista.mjs` è rossa anche su `9e22d4d0`, con lo stesso errore in `cervello.js`: non dipende da questo cambio.
+
+## Alberi divisi per specie: primo prototipo
+
+Un programma per ogni specie di triangolo. Bosco -7,07 ms di scheda [-11,22 … -6,02] su circa 50, ma +2,0 ms di processore per 72 chiamate in più. Saxner, stazione e festa dentro il rumore. In foto cambiano 7.514 punti su 2.073.600 (815 di rumore), quasi tutti sul filo dei tronchi. La versione in `src/alberi-divisi.js` divide solo lame e cuscini, per avere meno chiamate e tronchi identici: da misurare.
