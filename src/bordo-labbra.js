@@ -1,6 +1,45 @@
 import { BufferAttribute } from 'three'
 import { arrotondaLabbra as prepara } from './labbra.js'
 
+// Le basi giocabili hanno 1721 e 1724 punti prima della spline.
+// I volti di dialogo passano già per profiloViso e hanno un'altra chiusura.
+function raccorda(p,moti,bordo,fuori) {
+  const [apri,,sorriso]=moti
+  const angolo=bordo.reduce((a,b)=>p.getX(a)>p.getX(b)?a:b)
+  const indice=bordo.indexOf(angolo)
+  // Il lembo superiore scende appena davanti all'inferiore. La distanza
+  // si annulla alle commissure, condivise dalle due metà della spline.
+  const margine=[0,-.000024,.000045]
+  for(let j=1;j<24;j++) {
+    const a=bordo[(indice+j)%48], b=bordo[(indice+48-j)%48]
+    const lato=apri.getY(a)>apri.getY(b) ? 1 : -1
+    const peso=lato*Math.min(1,j/4,(24-j)/4)
+    for(let h=0;h<3;h++) {
+      const centro=(p.getComponent(a,h)+p.getComponent(b,h))/2
+      for(const i of [a,b]) {
+        const orlo=centro+(i===a ? peso : -peso)*margine[h]
+        const scarto=p.getComponent(i,h)-orlo
+        // A piena apertura o sorriso recupera la forma del gesto originale.
+        for(const k of [i,fuori.get(i)]) {
+          p.setComponent(k,h,orlo)
+          apri.setComponent(k,h,apri.getComponent(k,h)+scarto)
+          sorriso.setComponent(k,h,sorriso.getComponent(k,h)+scarto)
+        }
+      }
+    }
+  }
+  // Limita le variazioni di tangente fra i campioni prima di inserire
+  // i punti medi. Stesso filtro sulle posizioni e sui delta delle espressioni.
+  for(const A of [p,...moti]) {
+    const xyz=bordo.map(i=>[A.getX(i),A.getY(i),A.getZ(i)])
+    for(const [j,i] of bordo.entries()) for(let h=0;h<3;h++) {
+      const v=xyz[j][h]+.12*(xyz[(j+47)%48][h]-2*xyz[j][h]+xyz[(j+1)%48][h])
+      A.setComponent(i,h,v)
+      A.setComponent(fuori.get(i),h,v)
+    }
+  }
+}
+
 // Completa la spline sul solo bordo libero. Il labbro e la parete usano
 // UV differenti ma devono coincidere in ogni espressione.
 export function arrotondaLabbra(g) {
@@ -29,6 +68,7 @@ export function arrotondaLabbra(g) {
     i=segue.get(i)
   }
   if (bordo.length!==48 || i!==bordo[0] || new Set(bordo).size!==48) return
+  if (origine===1721 || origine===1724) raccorda(p,g.morphAttributes.position,bordo,fuori)
   const campioni=[]
   for (const anello of [bordo,bordo.map(k=>fuori.get(k))]) {
     for(let j=0; j<48; j++) {
