@@ -23,6 +23,8 @@ export const CAMPO = { x: 395, z: 455, a: 9, b: 18, angolo: 3.2, porta: 14.6 }
 export const CORSIE = { x: [409.5, 413.6], z: 451.5, a: 1.55, b: 15, casa: 11 }
 export const ANELLO = { x: 404, z: 486, a: 18, b: 9.5 }
 export const PICCOLI = { x: 383.5, z: 482, r: 5.5 }
+/** Dove si pattina e si gioca, con la riva attorno: è paese, non fuori pista. */
+export const inPiazza = (x, z) => Math.hypot(x - 405, z - 465) < 60
 
 const f = (v) => v.toFixed(3)
 export const GLSL_GHIACCIO = /* glsl */`
