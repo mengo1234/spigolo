@@ -85,7 +85,8 @@ export class Aereo {
     if ((this.conta = (this.conta ?? 0) - dt) > 0 && this.s < 150) return; this.conta = 0.1
     const p = prevedi(a, this.soffio, (x, z) => this.M.grezza(x, z)), fx = sin(a.muso), fz = cos(a.muso), lungo = (p.x - this.meta.x) * fx + (p.z - this.meta.z) * fz, lato = (p.x - this.meta.x) * fz - (p.z - this.meta.z) * fx, corregge = TELO.plana * 0.7 * p.t
     if (lungo < -2 && this.s < 150) return
-    if (Math.abs(lato) > corregge * 0.7 || lungo > corregge * 0.7 || this.gente(this.meta.x, this.meta.z, SPAZIO.raggio)) { this.rinuncia = Math.abs(lato) > corregge * 0.7 || lungo > corregge * 0.7 ? 'vento' : 'gente'; if (this.s > 0) { this.stato = 'fermo'; this.manda('aereo', { stato: 'rinuncia', perche: this.rinuncia, x: a.x, y: a.y, z: a.z }) } return }
+    if (Math.abs(lato) > corregge * 0.7 || lungo > corregge * 0.7 || this.gente(this.meta.x, this.meta.z, SPAZIO.raggio, true)) { // chi attraversa sciando se n'è andato prima che la cassa scenda, e scendendo il telo scansa comunque chi c'è
+       this.rinuncia = Math.abs(lato) > corregge * 0.7 || lungo > corregge * 0.7 ? 'vento' : 'gente'; if (this.s > 0) { this.stato = 'fermo'; this.manda('aereo', { stato: 'rinuncia', perche: this.rinuncia, x: a.x, y: a.y, z: a.z }) } return }
     this.previsto = { x: p.x, z: p.z, t: p.t }; this.pacco = new Pacco({ x: a.x, y: a.y - 1.1, z: a.z, vx: a.vx * 0.97, vy: a.vy - 1.5, vz: a.vz * 0.97, meta: { ...this.meta }, giro: a.muso }); this.stato = 'scende'; this.manda('aereo', { stato: 'lancia', x: a.x, y: a.y, z: a.z, meta: { ...this.meta } })
   }
   decidi(a) {

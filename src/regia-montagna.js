@@ -43,7 +43,7 @@ export class Regia {
 /** L'aereo come evento della regia. Finisce quando la cassa è aperta o il lancio è saltato: le tracce restano ma non occupano la scena. */
 class EventoAereo {
   constructor(R) { this.R = R; this.id = 'aereo'; this.peso = 3; this.riposo = 1100; const { M } = R; this.luoghi = new Luoghi(M, (x, z, r) => R.occupa(x, z, r)); this.lavoro = this.luoghi.cerca(); this.fatti = []
-    this.E = new Aereo({ M, luoghi: this.luoghi, soffio: (x, z, h) => R.soffio(x, z, h), quota: (x, z) => M.altezza(x, z), caso: R.caso, manda: (t, d) => R.manda(t, d), gente: (x, z, r) => R.gente(x, z, r) }); this.scena = new ScenaAereo({ scena: R.scena, M, quota: (x, z) => M.altezza(x, z), polvere: R.polvere, neve: R.neve }) }
+    this.E = new Aereo({ M, luoghi: this.luoghi, soffio: (x, z, h) => R.soffio(x, z, h), quota: (x, z) => M.altezza(x, z), caso: R.caso, manda: (t, d) => R.manda(t, d), gente: (...q) => R.gente(...q) }); this.scena = new ScenaAereo({ scena: R.scena, M, quota: (x, z) => M.altezza(x, z), polvere: R.polvere, neve: R.neve }) }
   /** Le radure si cercano un millesimo per fotogramma, appena si entra. */
   prepara() { if (this.luoghi.finito) return true; const da = performance.now(); while (performance.now() - da < 1) if (this.lavoro.next().done) break; return this.luoghi.finito }
   get attivo() { return this.E.attivo || (this.E.vola && !this.E.rinuncia && this.E.s < 600) || (this.E.stato === 'aperto' && this.E.t < 30) }
@@ -73,8 +73,8 @@ export class RegiaMontagna {
   occupa(x, z, r) { return this.W.occupa(x, z, r) }
   /** L'aria vera del posto (flusso.js); finché il reticolo non c'è, la brezza. Sempre un vettore da leggere subito. */
   soffio(x, z, h) { const c = ARIA_VIVA.campo; if (c) return c.soffio(x, z, h); const w = 6 * VENTO.brezza * limita(0.42 + 0.24 * Math.log(1 + 9 * h), 0, 1.15), o = (this.o ??= [0, 0, 0]); o[0] = VENTO.x * w; o[2] = VENTO.z * w; return o }
-  /** C'è qualcuno entro r metri? Sciatori, gente delle terrazze e dei sentieri. I bambini contano: `persone.vicine` li salta, qui no. */
-  gente(x, z, r) { for (const n of this.S?.gente?.lista ?? []) if (n.vivo && Math.abs(n.x - x) < r && Math.abs(n.z - z) < r) return true; for (const g of this.M.persone?.gruppi ?? []) if (g.pronto) for (const p of g.gente) { const q = p.rif; if (q.stato !== 'via' && Math.abs(q.x - x) < r && Math.abs(q.z - z) < r) return true } return false }
+  /** resta: conta solo chi sarà ancora lì fra un minuto; chi passa sciando no. C'è qualcuno entro r metri? Sciatori, gente delle terrazze e dei sentieri. I bambini contano: `persone.vicine` li salta, qui no. */
+  gente(x, z, r, resta = false) { for (const n of this.S?.gente?.lista ?? []) if (n.vivo && !(resta && n.v > 2.5) && Math.abs(n.x - x) < r && Math.abs(n.z - z) < r) return true; for (const g of this.M.persone?.gruppi ?? []) if (g.pronto) for (const p of g.gente) { const q = p.rif; if (q.stato !== 'via' && Math.abs(q.x - x) < r && Math.abs(q.z - z) < r) return true } return false }
   /** I fatti vanno a chi ascolta. Finché nessuno si prende il suono o i premi, ci pensa la regia con gli attrezzi che ci sono già. */
   manda(tipo, d) {
     vivo.manda(tipo, d); const { A, G, S } = this; if (!A || !S || S.demo) return

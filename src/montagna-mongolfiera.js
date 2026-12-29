@@ -3,12 +3,13 @@
 // Fatto «mongolfiera»: { stato: 'arriva'|'presa'|'scappa'|'atterra'|'zavorra'|'via'|'sacco', x, y, z, dist, tensione, premio }; e «bruciatore» { x, y, z, forza } a ogni fiammata, per chi fa il suono.
 import * as THREE from 'three'
 import { maglia, scegli } from './aereo-materia.js'
+import { Steso } from './aereo-forme.js'
 import { limita, liscio } from './aereo-volo.js'
 import { AZIONI, B } from './movimenti.js'
 import { alone } from './strane-forme.js'
 import { senzaPiede } from './luce.js'
 import { orlo } from './montagna-neve.js'
-import { BOCCA, cesto, CIMA, fiamma, gonna, pallone, sacco } from './montagna-pallone.js'
+import { BOCCA, cesto, CIMA, fiamma, gonna, LARGO, pallone, sacco } from './montagna-pallone.js'
 const { PI, sin, cos, abs, atan2, hypot, max, min, floor, exp } = Math, V = new THREE.Vector3(), W = new THREE.Vector3()
 export const PALLONE = { alta: 12.5, bassa: 2.4, fune: 25, nodi: 18, v: 6.6, presa: 2.8, premio: 18 } // metri del cesto sulla neve quando passa e quando la tieni bassa · lunghezza del cavo · m/s · a che distanza si afferra
 
@@ -30,6 +31,8 @@ export class Fune {
 /** Le pieghe del telo a terra, a y metri dalla bocca e t di traverso: creste lunghe, altre di traverso, crespe minute e una sacca d'aria rimasta sotto. */
 const cresta = (a, n) => (1.006 - Math.sqrt(sin(a) ** 2 + 0.012)) ** n
 const pieghe = (y, t) => { const a = t + 0.55 * sin(y * 0.55 + 1.3) + 0.22 * sin(y * 1.7), b = y * 0.78 + 0.95 * sin(t * 0.62 + 0.5); return 0.05 + 0.55 * cresta(a * 1.22, 1.5) * (0.55 + 0.45 * sin(y * 0.8 + t * 0.4)) + 0.42 * cresta(b, 2) * (0.6 + 0.4 * sin(t * 1.1)) + 0.13 * cresta(t * 2.7 + y * 1.3 + sin(y), 2) + 0.42 * exp(-(((y - 10.5) / 3) ** 2) - ((t - 1.6) / 2.3) ** 2) }
+/** L'ombra ovale vista dall'alto; k: quanto il bordo si perde, da 0 (vicino alla neve) a 1 (in alto). La tela è larga 34 metri. */
+const ovale = (k) => (x, N) => { const R = N / 34 * LARGO, s = N / 34 * (0.7 + 5.2 * k), g = x.createRadialGradient(N / 2, N / 2, 0, N / 2, N / 2, R + s); x.clearRect(0, 0, N, N); for (let i = 0; i <= 12; i++) { const u = i / 12, e = 1 - liscio(R - s, R + s, u * (R + s)); g.addColorStop(u, `rgba(29,47,77,${e.toFixed(3)})`) } x.fillStyle = g; x.fillRect(0, 0, N, N) }
 export class Mongolfiera {
   constructor(R) { this.R = R; this.id = 'mongolfiera'; this.peso = 2.4; this.riposo = 1500; this.stato = 'no'; this.x = this.y = this.z = 0 }
   get attivo() { return ['passa', 'cala'].includes(this.stato) || this.stato === 'giu' && this.t < 30 || this.stato === 'via' && this.t < 20 }
@@ -89,10 +92,10 @@ export class Mongolfiera {
   crea() {
     const g = this.g = new THREE.Group(); g.name = 'mongolfiera'; g.userData.inAria = true; this.sotto = new THREE.Group(); this.vimini = maglia(cesto(1)); this.sotto.add(this.vimini); this.tela = maglia(pallone(1)); this.gonnella = maglia(gonna()); this.su = new THREE.Group(); this.su.add(this.tela, this.gonnella); g.add(this.sotto, this.su)
     const m = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.9, depthWrite: false, blending: THREE.AdditiveBlending }); this.lingue = [-0.19, 0.19].map((x) => { const f = new THREE.Mesh(fiamma(), m); f.position.set(x, BOCCA - 1.42, 0); senzaPiede(f); this.sotto.add(f); return f }); this.bagliore = alone('#ffb04a', 6); this.bagliore.position.y = BOCCA + 0.9; this.sotto.add(this.bagliore)
-    this.cavo = maglia(tuboFune(PALLONE.nodi * 3, 6)); this.cavo.frustumCulled = false; this.R.scena.add(g, this.cavo)
+    this.cavo = maglia(tuboFune(PALLONE.nodi * 3, 6)); this.cavo.frustumCulled = false; this.ombra = new Steso(34, 14, ovale(0), { misura: 128 }); this.ombra.m.visible = false; this.R.scena.add(g, this.cavo, this.ombra.m)
   }
   disegna(dt, camera) {
-    this.saccoSi(); if (this.stato === 'no') { if (this.g) this.g.visible = this.cavo.visible = false; return } if (!this.g) this.crea(); const { g } = this, D = hypot(this.x - camera.position.x, this.z - camera.position.z), t = this.t; g.visible = true; this.cavo.visible = D < 260 && this.stato !== 'giu'
+    this.saccoSi(); if (this.stato === 'no') { if (this.g) this.g.visible = this.cavo.visible = this.ombra.m.visible = false; return } if (!this.g) this.crea(); const { g } = this, D = hypot(this.x - camera.position.x, this.z - camera.position.z), t = this.t; g.visible = true; this.cavo.visible = D < 260 && this.stato !== 'giu'
     scegli(this.vimini, cesto, D, [26, 90]); if (!this.piega) scegli(this.tela, pallone, D, [70, 230])
     g.position.set(this.x, this.y, this.z); g.rotation.y = this.giro += dt * (this.stato === 'giu' || this.stato === 'cala' ? 0 : 0.045 + 0.05 * sin(t * 0.21)); const c = cos(this.giro), s = sin(this.giro), ax = limita((this.ax ?? 0) * 0.03, -0.12, 0.12) + 0.012 * sin(t * 1.1), az = limita((this.az ?? 0) * 0.03, -0.12, 0.12) + 0.012 * sin(t * 0.83 + 1), lx = ax * c - az * s, lz = ax * s + az * c, giu = this.stato === 'giu' ? 0 : 1; this.sotto.rotation.set(-lz * giu, 0, lx * giu); this.su.rotation.set(-lz * 0.4 * giu, 0, lx * 0.4 * giu)
     if (this.stato === 'giu') { const { M } = this.R, e = 0.7, nx = (M.altezza(this.x - e, this.z) - M.altezza(this.x + e, this.z)) / (2 * e), nz = (M.altezza(this.x, this.z - e) - M.altezza(this.x, this.z + e)) / (2 * e), k = liscio(0, 0.8, t); this.sotto.quaternion.setFromUnitVectors(V.set(0, 1, 0), W.set(nx * c - nz * s, 1, nx * s + nz * c).normalize()).slerp(new THREE.Quaternion(), 1 - k); this.stendi(dt) }
@@ -100,7 +103,16 @@ export class Mongolfiera {
     // la fune, liscia fra un nodo e l'altro
     if (this.cavo.visible) this.fila(); const N = this.R.neve; if (N && this.fune && this.stato === 'passa' && !this.tiene && D < 120) { const o = this.fune.capo(this.od ??= {}); if (this.v > 2) N.striscio(o.x, o.y, o.z, this.tx * this.v * 0.5, this.tz * this.v * 0.5, 0.5, 26 * dt) }
     // bassissima, l'aria mossa e il fondo del cesto alzano la neve
-    if (N && this.stato === 'passa' && this.h < 4) N.striscio(this.x, this.R.M.altezza(this.x, this.z), this.z, this.tx * this.v * 0.7, this.tz * this.v * 0.7, 2.4, 22 * (1 - this.h / 4) * dt); this.pilota(D)
+    if (N && this.stato === 'passa' && this.h < 4) N.striscio(this.x, this.R.M.altezza(this.x, this.z), this.z, this.tx * this.v * 0.7, this.tz * this.v * 0.7, 2.4, 22 * (1 - this.h / 4) * dt); this.pilota(D); this.suNeve(camera)
+  }
+  /** L'ombra del pallone: in alto larga, chiara e senza bordo, vicino alla neve più scura e raccolta; quando il pallone tocca terra diventa quella vera. */
+  suNeve(camera) {
+    const o = this.ombra, { M } = this.R, C = M.cielo, S = C?.sole, alto = this.stato === 'giu' ? 0 : this.y - M.grezza(this.x, this.z), vera = alto < 0.6; this.tela.castShadow = this.gonnella.castShadow = vera
+    const forza = S ? (1 - (C.T?.grigio ?? 0)) * liscio(0.10, 0.28, S.y) * (1 - (C.notte ?? 0)) : 0; if (vera || forza < 0.03) { o.m.visible = false; return }
+    const meta = this.y + (BOCCA + CIMA) / 2; let x = this.x, z = this.z; for (let i = 0; i < 4; i++) { const h = min(260, max(0, (meta - M.grezza(x, z)) / S.y)); x = this.x - S.x * h; z = this.z - S.z * h }
+    const D = hypot(x - camera.position.x, z - camera.position.z), k = liscio(0.6, 13, alto), q = Math.round(k * 12); o.m.visible = D < 620; if (!o.m.visible) return
+    if (q !== this.sfuma) { this.sfuma = q; const c = o.t.image; ovale(q / 12)(c.getContext('2d'), c.width); o.t.needsUpdate = true }
+    o.mat.opacity = (0.58 - 0.26 * k) * forza * (1 - liscio(420, 620, D)); o.metti(x, z, atan2(S.x, S.z), D < 160 ? (u, v) => M.altezza(u, v) : (u, v) => M.grezza(u, v), D < 160 ? 0.06 : 0.35, min(2.6, hypot(LARGO, (CIMA - BOCCA) / 2 * hypot(S.x, S.z) / max(0.2, S.y)) / LARGO))
   }
   fila() {
     const P = this.fune.P, n = PALLONE.nodi, G = this.cavo.geometry.attributes, A = G.position.array, N = G.normal.array, k = n * 3, l = 6; let o = 0; const punto = (u, v) => { const i = min(n - 2, floor(u)), t = u - i, a = max(0, i - 1) * 3, b = i * 3, c = b + 3, d = min(n - 1, i + 2) * 3; return v.set(...[0, 1, 2].map((j) => P[b + j] + 0.5 * t * (P[c + j] - P[a + j] + t * (2 * P[a + j] - 5 * P[b + j] + 4 * P[c + j] - P[d + j] + t * (3 * (P[b + j] - P[c + j]) + P[d + j] - P[a + j]))))) }
