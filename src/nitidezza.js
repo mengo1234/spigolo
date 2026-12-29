@@ -117,7 +117,7 @@ const TEMPO = /* glsl */`${numeri(SCELTE)}${BORDI}
     gl_FragColor=vec4(mix(solo,somma,fido),min(n+max(peso,.35),TETTO));
   }`
 
-const FILO = /* glsl */`uniform sampler2D tDa; uniform vec2 uOut; uniform float uForza,uRecupero;
+const FILO = /* glsl */`uniform sampler2D tDa; uniform vec2 uOut; uniform float uForza,uRecupero,uTratto;
   #ifdef RETE
   uniform sampler2D tManopole; uniform vec2 uIn,uSposta,uPiena; ${MANOPOLE}
   #endif
@@ -129,16 +129,21 @@ const FILO = /* glsl */`uniform sampler2D tDa; uniform vec2 uOut; uniform float 
     #define P(x,y) texelFetch(tDa,clamp(p+ivec2(x,y),ivec2(0),M),0).rgb
     vec3 e=P(0,0), b=P(0,-1), d=P(-1,0), f=P(1,0), h=P(0,1), mn=min(min(b,d),min(f,h)), mx=max(max(b,d),max(f,h));
     vec3 a=min(mn,e)/(4.*max(mx,1e-4)), g=(1.-max(mx,e))/min(4.*mn-4.,-1e-4), l=max(-a,g); float k=max(-.1875,min(max(l.r,max(l.g,l.b)),0.))*forza;
+    const vec3 Y=vec3(.25,.5,.25); float B=dot(b,Y), D=dot(d,Y), F=dot(f,Y), H=dot(h,Y), E=dot(e,Y);
     #ifdef RETE
-    const vec3 Y=vec3(.25,.5,.25); float B=dot(b,Y), D=dot(d,Y), F=dot(f,Y), H=dot(h,Y), E=dot(e,Y); k*=1.-float(PUNTINI)*clamp(abs((B+D+F+H)*.25-E)/(max(max(max(B,D),max(F,H)),E)-min(min(min(B,D),min(F,H)),E)+.01),0.,1.); // i puntini isolati (un rametto, un cristallo) non si incidono: se no diventano chiodi
+    k*=1.-float(PUNTINI)*clamp(abs((B+D+F+H)*.25-E)/(max(max(max(B,D),max(F,H)),E)-min(min(min(B,D),min(F,H)),E)+.01),0.,1.); // i puntini isolati (un rametto, un cristallo) non si incidono: se no diventano chiodi
     #endif
     // Forte poteva portare k sotto -1/4 e invertire il contrasto.
     k=max(k,-.1875);
     vec3 netto=clamp((k*(b+d+f+h)+e)/(4.*k+1.),0.,1.);
+    // Un lato netto di un segno non deve disegnare una seconda riga
+    // all’esterno. Il centro di un filo isolato ha gradiente nullo.
+    float tratto=uTratto*min(1.,abs(abs(F-D)-abs(H-B))*12.);
+    netto=mix(netto,clamp(netto,min(mn,e),max(mx,e)),.65*tratto);
     // Recupera la pendenza dei bordi morbidi senza creare un contorno
     // oltre gli estremi locali. Un punto già isolato rimane invariato.
     vec3 spazio=max(min(mx-netto,netto-mn),vec3(0.));
-    vec3 correzione=(e-.25*(b+d+f+h))*uRecupero;
+    vec3 correzione=(e-.25*(b+d+f+h))*uRecupero*(1.+.8*tratto);
     gl_FragColor=vec4(netto+clamp(correzione,-spazio,spazio),1.); }`
 
 const NIENTE = new Float32Array(4)
@@ -146,6 +151,7 @@ const halton = (i, b) => { let f = 1, r = 0; while (i > 0) { f /= b; r += f * (i
 
 export class Nitidezza {
   constructor(r) {
+    this.prima62 = false
     this.r = r; this.pronta = false; this.filo = 1; /* quanto incidere, dalle impostazioni */ this.i = 0; this.vale = false; this.w = this.h = this.W = this.H = 0
     this.tela = new THREE.Mesh(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3)), null); this.tela.frustumCulled = false
     this.scena = new THREE.Scene(); this.scena.add(this.tela); this.occhio = new THREE.Camera(); this.mezzi = !!r.getContext().getExtension('EXT_color_buffer_float') || !!r.getContext().getExtension('EXT_color_buffer_half_float')
@@ -159,7 +165,7 @@ export class Nitidezza {
     const g = new THREE.InstancedBufferGeometry(), cubo = new THREE.BoxGeometry(2, 2, 2), D = this.scatole = new THREE.InstancedInterleavedBuffer(this.altri.dati, NUMERI).setUsage(THREE.DynamicDrawUsage); g.setAttribute('position', cubo.attributes.position); g.setIndex(cubo.index); ['c0', 'c1', 'c2', 'a0', 'a1', 'a2', 'b0', 'b1', 'b2'].forEach((n, i) => g.setAttribute(n, new THREE.InterleavedBufferAttribute(D, 4, i * 4))); g.setAttribute('chi', new THREE.InterleavedBufferAttribute(D, 1, 36)); g.instanceCount = 0
     const quadro = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0, 1, 0, 0, 1, 1, 0, 0, 0, 0, 1, 1, 0, 0, 1, 0], 3))
     this.loro = new THREE.Mesh(g, this.mScatole); this.mio = new THREE.Mesh(quadro, this.mCorpo); this.mio.renderOrder = 1; this.mosse = new THREE.Scene(); for (const o of [this.loro, this.mio]) { o.frustumCulled = false; this.mosse.add(o) }
-    this.mFilo = passata({ tDa: u(null), uOut, uRecupero: u(0), uForza: u(0.7) }, {}, FILO); this.mFiloRete = passata({ tDa: this.mFilo.uniforms.tDa, uOut, uRecupero: this.mFilo.uniforms.uRecupero, uForza: u(1), tManopole: this.mTempo.uniforms.tManopole, uIn, uSposta, uPiena }, { RETE: 1, PUNTINI: 1 }, FILO); this.rete = true
+    this.mFilo = passata({ tDa: u(null), uOut, uRecupero: u(0), uTratto: u(1), uForza: u(0.7) }, {}, FILO); this.mFiloRete = passata({ tDa: this.mFilo.uniforms.tDa, uOut, uRecupero: this.mFilo.uniforms.uRecupero, uTratto: this.mFilo.uniforms.uTratto, uForza: u(1), tManopole: this.mTempo.uniforms.tManopole, uIn, uSposta, uPiena }, { RETE: 1, PUNTINI: 1 }, FILO); this.rete = true
     this.PV = new THREE.Matrix4(); this.M = new THREE.Matrix4(); this.occhioPrima = new THREE.Vector3(1e9, 0, 0); this.tuPrima = new THREE.Vector3(); this.A = new THREE.Vector3(); this.B = new THREE.Vector3(); this.E = [0, 0]
   }
   /** I programmi si preparano prima: finché non ci sono si disegna alla maniera di sempre. */
@@ -217,6 +223,7 @@ export class Nitidezza {
       this.mFilo.uniforms.uForza.value = Math.min(1,.7*this.filo)
       this.fai(this.mSolo, dopo)
     }
+    this.mFilo.uniforms.uTratto.value = this.prima62 || this.prima || this.filo < .5 ? 0 : 1
     this.mFilo.uniforms.uRecupero.value = this.prima || this.filo < .5 ? 0 : this.filo > 1 ? .92 : .6
     this.mFilo.uniforms.tDa.value = dopo.texture; this.mFiloRete.uniforms.uForza.value = this.filo; this.fai(this.conRete ? this.mFiloRete : this.mFilo, null); this.passati.reverse(); r.shadowMap.autoUpdate = O; r.info.autoReset = info
   }
