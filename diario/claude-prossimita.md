@@ -2,10 +2,11 @@
 
 - **Fatto:** i sei difetti delle prime foto, amici, famiglia, pericolo sentito (spento), memoria lunga, bambini in salvo. Prove Node tutte giuste.
 - **Visto in partita:** avvicinamento, blocco, insistenza, spalle e amici (giro Mac 52408258050). Sul PC, 29 dicembre: bambino per mano, bambino in braccio, famiglia, colpo vicino, classe dei bambini (nessuno toccato, al minimo 1,68 m; il maestro è quasi sempre fuori dall'inquadratura).
-- **Non visti in partita:** la gente che ti riconosce e chi ti aspetta quando resti indietro. Le due scene sono girate dopo lo sparo, col paese ancora in allarme: chi doveva camminare è rimasta ferma, e la scena della memoria è partita con il discorso ancora aperto. Corretto (ora il discorso interrotto da fuori si chiude da solo, gli spari sono per ultimi) e giusto nelle prove Node, ma non rifotografato.
+- **Non visti in partita:** la frenata in gara davanti ai bambini, la corsa corretta col bambino in braccio e gli sci corretti con il bambino.
+- **`parla` e `memoria` viste sul PC (ultra), tutti i controlli giusti:** chi ti parla camminando si volta e ti aspetta se resti indietro, poi riparte con te (sci a 0,60 m, corpi a 0,56 m); chi avevi bloccato ti riconosce cinque minuti dopo e ti guarda storto. I cinque minuti li fa passare la prova: non è una discesa sciata per intero.
 - **Sci in spalla con il bambino, corretto ma solo in Node:** il piccolo sta alla sinistra del grande (dalle punte passa ora 0,13 m nel caso peggiore, 0,32 o più negli altri; prima gli finivano sopra), e il grande si gira prima di partire. Se gli stai incollato dal lato degli sci restano a 0,28 m dal centro del tuo corpo: ti sfiorano, non ti entrano dentro.
 - **Costo:** con 64 persone che parlano tutte insieme fra 0 e 0,6 ms in più, misura ballerina a PC carico; ogni tanto la prova supera il suo limite di 0,5.
-- **Prossimo passo:** gli agganci qui sotto; poi le sole scene `^(parla|memoria)$` di `prove/spigolo-prossimita.mjs`.
+- **Prossimo passo:** gli agganci qui sotto; poi rivedere `^(famiglia|salvi-braccio)$` e una gara con la scuola sulla pista.
 
 ## La gente si ricorda di te (`src/memoria-incontri.js`)
 Il nervoso passa in un paio di minuti; il fatto resta: un blocco qualche discesa, uno spavento a un bambino quattro ore di gioco, un urto dieci, rissa e furto più di un giorno (tempo in cui si dimezza). 96 persone, via prima i fatti lievi e vecchi. Ti riconosce chi ti vede bene da vicino, dal viso o dagli stessi vestiti. Poi sguardo storto, un passo di lato, avvisa l'amico, borbotta, o fa finta di niente: due per volta, mai la stessa scena di fila. Scuse, aiuto, da bere e spazio lasciato fanno pace; chi hai aiutato ti saluta. Per i bambini se ne ricorda il grande.
