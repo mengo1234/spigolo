@@ -58,7 +58,7 @@ export function vestiStacco(scena, u, da, entra = 1, st = {}) {
   p.alzaD += sfuma(.385,.48,u) * (.14 * rientro - .13 * su[1])
   if (entra < 1 && da) for (const k of ['piega', 'bustoAvanti', 'giroSpalle', 'base', 'spigolo', 'angolazione']) if (typeof da[k] === 'number') p[k] = da[k] + ((p[k] ?? (k === 'base' ? 1 : 0)) - da[k]) * entra
   if (entra < 1 && da?.braccia?.sopraS) p.braccia = braccia(da.braccia, p.braccia, entra)
-  if (st.gratta) for (const i of [0, 1]) { const r = st.gratta[i] / GRATTA.dura; if (r > 0 && r < 1) { const m = Math.sin(Math.PI * r); p.passi[i] += 0.045 * m * Math.sin(r * 6 * Math.PI); p[i ? 'alzaD' : 'alzaS'] -= 0.028 * m; p.piega += 5 * m } } // avanti e indietro sul puntale, tre volte
+  if (st.gratta) for (const i of [0, 1]) { const r = st.gratta[i] / GRATTA.dura; if (r > 0 && r < 1) { const m = Math.sin(Math.PI * r); p.passi[i] += 0.045 * m * Math.sin(r * 6 * Math.PI); p[i ? 'alzaD' : 'alzaS'] -= 0.062 * Math.min(1, 2.2 * m); p.piega += 5 * m } } // avanti e indietro sul puntale, tre volte
   const h = sfuma(ALZA[0], ALZA[1], u)
   const presa = reggiSci(tu,p,h,sfuma(.45,.64,u),sfuma(.53,.67,u))
   tu.applica(p)
@@ -73,8 +73,9 @@ export function vestiStacco(scena, u, da, entra = 1, st = {}) {
 }
 /** Nella discesa libera, al posto della posa di sempre: true se ha vestito lui. */
 export function inStacco(scena, K, p, dt) {
-  if (!K) return false; K.entra = Math.min(1, K.entra + dt / 0.22); if (K.veste) K.veste(scena, p, dt); else vestiStacco(scena, K.u, p, K.verso > 0 ? sfuma(0, 1, K.entra) : 1, K) // sgancio.js: gli attrezzi restano lì
-  const nevi = scena.tu.attrezzi?.nevi; if (nevi && K.tipo !== 'tavola') { if (K.verso < 0 && K.u > 0.22) scena.tu.attrezzi.aggancia = 3 // finché non è scattato l'attacco la neve sotto la suola resta lì
+  if (!K) return false; const nevi = K.tipo !== 'tavola' && scena.tu.attrezzi?.nevi; if (nevi && K.verso < 0 && K.u > 0.22) scena.tu.attrezzi.aggancia = 3 // prima di vestire: finché non è scattato l'attacco la neve sotto la suola resta lì
+  K.entra = Math.min(1, K.entra + dt / 0.22); if (K.veste) K.veste(scena, p, dt); else vestiStacco(scena, K.u, p, K.verso > 0 ? sfuma(0, 1, K.entra) : 1, K) // sgancio.js: gli attrezzi restano lì
+  if (nevi) {
     K.suole = nevi.piedi.map((P) => P.q[5]); for (const i of [0, 1]) if ((K.gratta?.[i] ?? 0) > 0.25 && !(K.grattata ??= [])[i]) { K.grattata[i] = true; nevi.batte(i, 0.92, true); (scena.ap?.pedone ?? scena.pedone)?.suoni?.('passo', 0.5, scena.d) } }
   for (const i of K.colpi.splice(0)) { // l'attacco che scatta: due scatti di ferro, e la neve che salta da sotto il tallone
     const c = scena.suonoStacco; c?.(K.verso, i); const q = scena.tu.piedi[i].getWorldPosition(V()), sp = scena.fxAp?.sp; if (sp) for (let n = 0; n < 9; n++) sp.lancia(q.x + (Math.random() - 0.5) * 0.24, q.y + 0.03, q.z + (Math.random() - 0.5) * 0.3, (Math.random() - 0.5) * 1.3, 0.4 + Math.random() * 0.9, (Math.random() - 0.5) * 1.3, 0.03 + Math.random() * 0.03, 1)
