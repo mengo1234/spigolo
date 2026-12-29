@@ -7,7 +7,7 @@ const caso = (a, b) => a + (b - a) * Math.random(), limita = (x, a, b) => Math.m
 /** Quanto pesa ogni posto nella coda del colpo, e quanto si prende la neve fresca (0 niente, 1 tutto). */
 const POSTI = { conca: 0.8, cresta: 0.55, bosco: 0.6, paese: 0.95, dentro: 1.05 }
 /** Il ferro che si muove da solo o a mano fra un colpo e l'altro: secondi dopo lo sparo, e quanto dura. Chi anima l'arma legge questi. */
-export const CICLO = { pompa: { t: 0.2, dura: 0.42, nome: 'arma', pezzo: 'pompa' }, caccia: { t: 0.26, dura: 0.62, nome: 'arma', pezzo: 'otturatore' }, biathlon: { t: 0.1, dura: 0.3, nome: 'arma', pezzo: 'otturatore' } }
+export const CICLO = { pompa: { t: 0.2, dura: 0.42, nome: 'arma', pezzo: 'pompa' }, caccia: { t: 0.26, dura: 0.62, nome: 'arma', pezzo: 'otturatore' }, cecchino: { t: 0.55, dura: 0.95, nome: 'arma', pezzo: 'leva' }, biathlon: { t: 0.1, dura: 0.3, nome: 'arma', pezzo: 'otturatore' } }
 export class SuoniAzione {
   constructor(suono) { this.banco = new Map(); this.sparato = {}; this.s = suono }
   get s() { return this.s_ }
@@ -64,6 +64,7 @@ export class SuoniAzione {
     this.suona(['colpo', id], 0.86 * W.forza * (raffica ? caso(0.8, 1.02) : 1), { d, pan: pan + (raffica ? caso(-0.05, 0.05) : 0), quando, passo: raffica ? caso(0.97, 1.03) : 1, hz: 21000 - 9000 * fresca })
     // la coda: più lontano è il colpo, più la valle pesa rispetto allo schiaffo. In raffica i colpi dopo il primo la tengono viva senza rifarla da capo
     const l = Math.sqrt(1 / (1 + d / 28)) * Math.min(1, 25 / (1 + d / 28)); for (const [k, x] of dove) this.coda(k, 0.5 * W.coda * POSTI[k] * Math.sqrt(x) * l * (1 - 0.78 * fresca) * (raffica ? 0.3 : 1), { d, pan, passo: limita(1.12 - 0.16 * W.coda, 0.8, 1.12), fresca, quando })
+    if (W.eco && !raffica) for (const [k, x] of dove) if (k === 'conca' || k === 'cresta') this.coda(k, 0.24 * W.eco * POSTI[k] * Math.sqrt(x) * l * (1 - 0.78 * fresca), { d: d + 260, pan: -pan, passo: 0.8, fresca, quando: caso(1, 1.35) - Math.min(3, (d + 260) / 340) + Math.min(3, d / 340) }) // il versante di fronte, più tardi e più scuro
     if (d < 3 && CICLO[id]) { const C = CICLO[id]; this.momento(id, C.nome, C.dura, C.pezzo, C.t) }
   }
   coda(k, vol, { d = 0, pan = 0, passo = 1, fresca = 0, quando = 0 } = {}) {
@@ -108,6 +109,24 @@ export class SuoniAzione {
   }
   colpito(l = 1) { this.soffio(900, 120, 0.13, 0.55 * l); this.tono(120, 60, 0.12, 0.3 * l) }
   legno(l = 1) { this.suona(['cade', 'granata', 'legno'], 0.5 * l, { passo: 0.8 }); this.soffio(1800, 500, 0.09, 0.3 * l, { tipo: 'bandpass', q: 2.2 }) }
+  // ───────── Il cecchino
+  /** Un colpo che arriva da lontano. d: metri da chi spara. passa: metri fra te e la traiettoria (99: non ti riguarda). La palla corre più del suono: prima la frustata e il segno, poi il botto. Torna i secondi di ognuno. */
+  arrivo(id, d, { pan = 0, passa = 99, segno = null, dSegno = 5, panSegno = pan } = {}) {
+    const palla = d / 850, T = { frusta: null, segno: null, botto: Math.min(3, d / 340) }; if (!this.c) return T
+    if (passa < 18) { this.suona(['suono', 'frusta'], 0.9 / (1 + passa / 3.5), { pan: -pan * 0.6, quando: T.frusta = palla + passa / 340, hz: 20000 / (1 + passa / 7) }) }
+    if (segno) { T.segno = palla + Math.min(3, dSegno / 340); this.suona(['suono', 'segno', ['neve', 'legno', 'ferro', 'sasso'].includes(segno) ? segno : 'neve'], 0.7, { d: dSegno, pan: panSegno, quando: palla, vicino: 16 }) }
+    this.sparo(id, d, pan); return T
+  }
+  /** Il segno del tuo colpo, là in fondo: la palla ci mette il suo tempo, il suono torna dopo. */
+  segno(dove = 'neve', d = 200, pan = 0) { this.suona(['suono', 'segno', ['neve', 'legno', 'ferro', 'sasso'].includes(dove) ? dove : 'neve'], 0.85, { d, pan, quando: d / 850, vicino: 60 }) }
+  /** Fiato trattenuto dietro il mirino. A ogni quadro: k da 0,01 (appena preso) a 1 (non ne ha più); 0 quando lo lascia. */
+  trattieni(k = 0) {
+    if (!this.c) return; const t = this.c.currentTime, F = this.fiato_ ??= { su: false, k: 0, poi: 0 }
+    if (k > 0 && !F.su) { F.su = true; F.poi = t + 0.95; this.suona(['suono', 'inspira'], 0.32) } else if (k <= 0 && F.su) { F.su = false; this.suona(['suono', 'espira'], 0.26 + 0.3 * F.k, { passo: 0.96 + 0.16 * F.k }) }
+    if (F.su) { F.k = limita(k, 0, 1); if (t >= F.poi) { F.poi = t + 1.02 - 0.42 * F.k; this.suona(['suono', 'battito'], 0.3 + 0.35 * F.k) } } // più resiste, più il cuore corre e si sente
+  }
+  /** Un respiro normale con l'occhio al mirino: dentro vero o falso. */
+  respira(dentro, k = 0.5) { this.suona(['suono', dentro ? 'inspira' : 'espira'], 0.08 + 0.16 * k, { passo: 0.92 + 0.16 * k }) }
   sibilo(pan) { this.soffio(5200, 1300, 0.16, 0.25, { tipo: 'bandpass', q: 7, pan }) }
   /** Un urlo inventato: due corde con le formanti che scendono. */
   urlo(d = 5, pan = 0, acuto = Math.random()) {

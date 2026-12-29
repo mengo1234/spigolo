@@ -38,6 +38,8 @@ export const ARMI_SUONO = {
   pompa: { onda: 1.5, crepa: 0, gas: 0.85, gasT: 0.016, corpo: 1.15, corpoT: 0.062, da: 3000, a: 190, petto: [52, 0.095, 1.25], piega: 2.6, coda: 1, dura: 0.62, forza: 1.1 },
   doppietta: { onda: 1.7, crepa: 0, gas: 0.8, gasT: 0.018, corpo: 1.2, corpoT: 0.075, da: 2600, a: 160, petto: [47, 0.11, 1.35], piega: 2.8, coda: 1.05, dura: 0.7, forza: 1.12 },
   caccia: { onda: 1.05, crepa: 1, gas: 1, gasT: 0.012, corpo: 1, corpoT: 0.07, da: 4200, a: 210, petto: [58, 0.09, 1], piega: 2.4, coda: 1.15, dura: 0.65, forza: 1.08 },
+  // il cecchino: palla grossa e velocissima, schiocco davanti a tutto e tanto petto. `eco`: la valle risponde una seconda volta
+  cecchino: { onda: 1.35, crepa: 1.7, gas: 1.15, gasT: 0.011, corpo: 1.25, corpoT: 0.105, da: 4400, a: 130, petto: [43, 0.14, 1.45], piega: 2.9, coda: 1.5, eco: 1, dura: 1, forza: 1.2 },
   biathlon: { onda: 0.42, crepa: 0.25, gas: 0.7, gasT: 0.006, corpo: 0.5, corpoT: 0.022, da: 5200, a: 600, petto: [130, 0.026, 0.35], piega: 1.5, coda: 0.42, dura: 0.3, forza: 0.62 },
   pistola: { onda: 0.7, crepa: 0.3, gas: 1, gasT: 0.009, corpo: 0.85, corpoT: 0.036, da: 4600, a: 330, petto: [88, 0.05, 0.7], piega: 2.1, ferro: [0.034, 0.12], coda: 0.68, dura: 0.42, forza: 0.92 },
   mitraglietta: { onda: 0.55, crepa: 0.15, gas: 0.95, gasT: 0.007, corpo: 0.8, corpoT: 0.024, da: 4300, a: 420, petto: [104, 0.032, 0.65], piega: 2.2, ferro: [0.026, 0.2], coda: 0.5, dura: 0.26, forza: 0.78 },
@@ -85,6 +87,15 @@ export const GESTI = {
   // la pompa: indietro, colpo di fondo, avanti, chiusura. Due corse di peso diverso, è il suono che tutti riconoscono
   arma_pompa: (y, R, s) => { const m = vario(0.44, 0.06); striscia(y, R, 0.004, s * (m - 0.1), 0.75, 1500, 2600); scatto(y, R, s * (m - 0.09), 0.95, PESANTE); soffio(y, R, { t: s * (m - 0.09), tau: 0.012, f0: 1500, f1: 700, vol: 1 }); striscia(y, R, s * (m + 0.06), s * 0.26, 0.6, 2500, 1700); scatto(y, R, s * 0.84, 1.15, PESANTE); scatto(y, R, s * 0.84 + 0.007, 0.6); soffio(y, R, { t: s * 0.84, tau: 0.009, f0: 1900, f1: 600, vol: 1.2 }) },
   arma_otturatore: (y, R, s) => { striscia(y, R, 0.004, s * 0.4, 0.5, 2100, 3300); scatto(y, R, s * 0.42, 0.55, PESANTE); scatto(y, R, s * 0.7, 0.95, PESANTE); scatto(y, R, s * 0.7 + 0.005, 0.7) },
+  // l'otturatore a mano, quattro tempi: leva su, indietro fino al fondo e il bossolo fuori, avanti con la cartuccia che entra, leva giù
+  arma_leva: (y, R, s) => {
+    scatto(y, R, 0.006, 0.7, CAVO); scatto(y, R, 0.012, 0.35); striscia(y, R, s * 0.16, s * 0.2, 0.6, 1700, 2900); scatto(y, R, s * 0.37, 1, PESANTE); soffio(y, R, { t: s * 0.37, tau: 0.011, f0: 1400, f1: 600, vol: 0.8 }); modi(y, R, [[4150, 0.05, 0.5], [6720, 0.035, 0.4]], { t: s * 0.41, vol: 0.32 })
+    striscia(y, R, s * 0.52, s * 0.24, 0.65, 2700, 1500); scatto(y, R, s * 0.66, 0.35, PLASTICA); scatto(y, R, s * 0.77, 0.8, PESANTE); scatto(y, R, s * 0.9, 1.1, PESANTE); scatto(y, R, s * 0.9 + 0.006, 0.6)
+  },
+  // il bipiede: due gambe a molla che si aprono e scattano, poi i piedini che si piantano
+  apre_bipiede: (y, R, s) => { for (const u of [0.05, 0.42]) { scatto(y, R, s * u, 0.35, PLASTICA); scivola(y, R, { t: s * u + 0.008, f0: 720, f1: 1050, tau: 0.035, vol: 0.13, corsa: 0.05 }); striscia(y, R, s * u + 0.01, s * 0.2, 0.25, 1500, 2300); scatto(y, R, s * (u + 0.24), 0.8) ; modi(y, R, CAVO, { t: s * (u + 0.24), vol: 0.5 }) } },
+  posa_bipiede: (y, R, s) => { for (const u of [0.04, 0.16]) { modi(y, R, [[170, 0.035, 0.9], [420, 0.022, 0.6]], { t: s * vario(u, 0.2), vol: 0.7 }); for (let k = 0; k < 9; k++) soffio(y, R, { t: s * u + caso(0.002, 0.07), tau: 0.005, f0: caso(1300, 3400), tipo: 'p', q: 1.4, vol: 0.4 }) } scatto(y, R, s * 0.3, 0.2) },
+  chiude_bipiede: (y, R, s) => { for (const u of [0.05, 0.4]) { striscia(y, R, s * u, s * 0.22, 0.25, 2300, 1400); scatto(y, R, s * (u + 0.26), 0.7, CAVO); scatto(y, R, s * (u + 0.26) + 0.007, 0.35, PLASTICA) } },
   apre_otturatore: (y, R, s) => { scatto(y, R, 0.004, 0.45); modi(y, R, CAVO, { t: s * 0.2, vol: 0.4 }); striscia(y, R, s * 0.28, s * 0.5, 0.5, 1900, 3000); scatto(y, R, s * 0.82, 0.7, PESANTE) },
   chiude_otturatore: (y, R, s) => { striscia(y, R, 0.004, s * 0.45, 0.5, 3000, 1800); scatto(y, R, s * 0.5, 0.75, PESANTE); scatto(y, R, s * 0.76, 0.6); modi(y, R, CAVO, { t: s * 0.77, vol: 0.4 }) },
   apre_canne: (y, R, s) => { scatto(y, R, 0.006, 0.55); striscia(y, R, 0.03, s * 0.5, 0.25, 900, 700); modi(y, R, [[190, 0.05, 0.9], [540, 0.035, 0.7], [1320, 0.02, 0.5]], { t: s * 0.74, vol: 0.8 }) },
@@ -95,7 +106,7 @@ export const GESTI = {
 }
 /** Quale gesto per questo momento di quest'arma. */
 export function gesto(id, nome, pezzo) {
-  const P = pezzo === 'munizione' ? (id === 'doppietta' && nome === 'infila' ? 'canne' : id === 'neve' ? 'neve' : 'munizione') : pezzo ?? { pompa: nome === 'arma' ? 'pompa' : 'munizione', caccia: /infila/.test(nome) ? 'munizione' : 'otturatore', doppietta: nome === 'butta' ? 'munizione' : 'canne', neve: nome === 'infila' ? 'neve' : 'tamburo', vernice: 'serbatoio' }[id] ?? (nome === 'arma' ? 'otturatore' : 'caricatore')
+  const P = pezzo === 'munizione' ? (id === 'doppietta' && nome === 'infila' ? 'canne' : id === 'neve' ? 'neve' : 'munizione') : pezzo ?? { pompa: nome === 'arma' ? 'pompa' : 'munizione', cecchino: nome === 'arma' ? 'leva' : 'caricatore', caccia: /infila/.test(nome) ? 'munizione' : 'otturatore', doppietta: nome === 'butta' ? 'munizione' : 'canne', neve: nome === 'infila' ? 'neve' : 'tamburo', vernice: 'serbatoio' }[id] ?? (nome === 'arma' ? 'otturatore' : 'caricatore')
   return [`${nome}_${P}`, nome, nome === 'butta' ? 'butta_caricatore' : null].find((k) => k && GESTI[k]) ?? null
 }
 /** Che cosa cade e su che cosa. Sulla neve l'ottone quasi non si sente: un buchetto; sull'asfalto canta e rimbalza. */
@@ -149,6 +160,25 @@ export const GRANATE = {
   colla(R) { const y = vuoto(R, 0.7); soffio(y, R, { t: 0.001, tau: 0.018, f0: 1900, f1: 500, vol: 1.5 }); scivola(y, R, { t: 0.001, f0: 230, f1: 95, tau: 0.03, vol: 0.8 }); modi(y, R, CAVO, { t: 0.002, vol: 0.4 }); let t = 0.06; while (t < 0.55) { bolla(y, R, t, caso(420, 1100), caso(0.15, 0.4) * (1 - t), caso(0.004, 0.012)); soffio(y, R, { t, tau: 0.004, f0: caso(900, 2300), tipo: 'p', q: 2, vol: 0.4 * (1 - t) }); t += caso(0.008, 0.03) * (1 + 2 * t) } return pari(y, 0.8) },
   /** Il timer della colla e della mina: due colpetti elettronici, sempre uguali apposta. */
   conta(R) { const y = vuoto(R, 0.12); modi(y, R, [[2093, 0.022, 0.8], [4186, 0.012, 0.25]], { t: 0.002, k: 0 }); return pari(y, 0.4) },
+}
+
+const vocale = (y, R, t, dura, L, vol, sale) => { for (const [f0, f1, q, a] of L) soffio(y, R, { t, tau: 9, dura, f0: vario(f0), f1: vario(f1), tipo: 'p', q, vol: vol * a, sale: 0.02, forma: (u) => Math.min(1, u / sale) * Math.cos(Math.PI / 2 * Math.max(0, (u - sale) / (1 - sale))) ** 1.4 }) }
+/** Quello che del cecchino non è lo sparo: la palla che passa, dove arriva, e chi sta dietro il mirino. */
+export const CECCHINO = {
+  /** La palla più veloce del suono che ti passa accanto: una frustata secca, poi l'aria che si richiude. */
+  frusta(R) { const y = vuoto(R, 0.42), T = 0.0009 * caso(0.85, 1.2), n = 2 * T * R; for (let i = 0; i < n; i++) y[60 + i | 0] += 1.5 * (1 - i / n * 2); soffio(y, R, { t: 60 / R, tau: 0.004, f0: 7800, tipo: 'a', q: 0.6, vol: 1.6 }); soffio(y, R, { t: 0.004, tau: 0.05, f0: 5200, f1: 1100, tipo: 'p', q: 1.6, vol: 0.8, sale: 0.003 }); soffio(y, R, { t: 0.02, tau: 0.09, f0: 2100, f1: 500, tipo: 'p', q: 1, vol: 0.35, sale: 0.02 }); return pari(piega(y, 1.6), 0.92) },
+  /** Dove la palla arriva. */
+  segno(R, dove) {
+    const y = vuoto(R, 0.7), t = 0.002; if (dove === 'neve') { soffio(y, R, { t, tau: 0.03, f0: 1300, f1: 240, vol: 1.7 }); scivola(y, R, { t, f0: 150, f1: 60, tau: 0.045, vol: 0.7 }); for (let k = 0; k < 30; k++) soffio(y, R, { t: 0.03 + 0.4 * Math.random() ** 1.6, tau: 0.004, f0: caso(1200, 4200), tipo: 'p', q: 1.3, vol: caso(0.1, 0.35) }) }
+    else if (dove === 'legno') { modi(y, R, [[185, 0.05, 1], [410, 0.035, 0.8], [960, 0.018, 0.5]], { t, vol: 1.1 }); soffio(y, R, { t, tau: 0.007, f0: 3600, tipo: 'p', q: 0.7, vol: 1.8 }); for (let k = 0; k < 9; k++) scatto(y, R, 0.02 + 0.2 * Math.random(), caso(0.04, 0.16), PLASTICA) }
+    else if (dove === 'ferro') { modi(y, R, [[610, 0.16, 0.8], [1370, 0.12, 0.8], [2480, 0.08, 0.6], [4120, 0.05, 0.5]], { t, vol: 0.9 }); soffio(y, R, { t, tau: 0.004, f0: 5200, tipo: 'p', vol: 2 }) }
+    else { soffio(y, R, { t, tau: 0.006, f0: 4300, tipo: 'p', q: 0.6, vol: 2.2 }); modi(y, R, [[1150, 0.014, 0.8], [2700, 0.009, 0.6]], { t, vol: 0.9 }); scivola(y, R, { t: 0.012, f0: caso(3300, 4200), f1: caso(1100, 1700), tau: 0.13, vol: 0.28, corsa: 0.16 }); for (let k = 0; k < 12; k++) scatto(y, R, 0.05 + 0.45 * Math.random(), caso(0.03, 0.12), PLASTICA) } // il sasso rimanda la palla di sbieco: fischia via
+    return pari(y, 0.85)
+  },
+  inspira(R) { const y = vuoto(R, 0.95); vocale(y, R, 0.01, 0.85, [[900, 1500, 2.2, 0.7], [2300, 3100, 2.4, 0.5], [5200, 6000, 1.2, 0.22]], 1, 0.62); return pari(y, 0.4) },
+  espira(R) { const y = vuoto(R, 1.25); vocale(y, R, 0.01, 1.15, [[620, 430, 1.8, 1], [1500, 1100, 2, 0.45], [3600, 2600, 1.1, 0.16]], 1, 0.14); return pari(y, 0.42) },
+  /** Il cuore sentito da dentro: due colpi sordi, senza acuti. */
+  battito(R) { const y = vuoto(R, 0.42); for (const [t, v] of [[0.004, 1], [caso(0.15, 0.18), 0.62]]) { scivola(y, R, { t, f0: 78, f1: 46, tau: 0.05, vol: v, sale: 0.012 }); soffio(y, R, { t, tau: 0.03, f0: 170, f1: 80, vol: v * 0.5, sale: 0.01 }) } return pari(y, 0.6) },
 }
 
 // ───────── Le code: che cosa rimanda il posto. Due canali, a frequenza bassa: in fondo alla valle gli acuti non arrivano più
