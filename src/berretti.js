@@ -26,7 +26,7 @@ export const CAPPELLI = {
   pompon: { nome: 'berretto col pompon', maglia: true, disegno: 'righe', cima: 0.009, alto: 0.006, risvolto: 0.062, pompon: 0.036 },
   trecce: { nome: 'berretto alto a trecce', maglia: true, disegno: 'liscio', cima: 0.011, alto: 0.017, trecce: 14, risvolto: 0.058, pompon: 0.038 },
   marinaio: { nome: 'berretto da marinaio', maglia: true, disegno: 'liscio', cima: 0.006, risvolto: 0.052, corto: 0.022 },
-  morbido: { nome: 'berretto morbido', maglia: true, disegno: 'melange', cima: 0.007, alto: 0.006, dietro: 0.022, risvolto: 0 },
+  morbido: { nome: 'berretto morbido', maglia: true, disegno: 'melange', cima: 0.0035, alto: 0.003, dietro: 0.011, risvolto: 0 },
   norvegese: { nome: 'berretto norvegese', maglia: true, disegno: 'fiocchi', cima: 0.008, risvolto: 0, orecchie: true, pompon: 0.026 },
   cappellino: { nome: 'cappellino' },
   fascia: { nome: 'fascia di maglia', maglia: true, disegno: 'greca' },
@@ -153,10 +153,10 @@ function berretto(G, T, C, d, seme) {
     // con chi lo porta, lasciando ferme la fronte e l'imboccatura.
     const cede = T.dietro ?? 0
     p[0] += raccolta * (.003 + cede * .28) * Math.sin(seme)
-    p[1] -= raccolta * cede * .31
+    p[1] -= cede * (raccolta * .25 + 1.15 * sfuma(-.015, .105, p[2]) * sfuma(.03, .085, p[1])) // verso la nuca la stoffa scende in tondo: prima restava in piano e il berretto sembrava una scatola
     // Piccolo rigonfiamento di lana libera fra fronte e cucitura.
     p[1] += .0038 * raccolta * (1-.32*Math.sin(a*3+seme)*sfuma(0,.3,v))
-    p[2] += raccolta * (cede * 1.65 + (T.alto ?? 0) * .36)
+    p[2] += raccolta * (cede * 1.1 + (T.alto ?? 0) * .36)
     return p
   }
   const righe = 47

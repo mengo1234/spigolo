@@ -143,7 +143,9 @@ export const filato = () => uno('filato', () => trameDa(512, 512, (x, W, H) => {
     x.stroke()
   }
 }, { fondo:[117,110,107], cima:[255,254,252], ruvido:[1,.87] }))
-export const fibra = () => uno('fibra', () => new THREE.MeshPhysicalMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: 0.95, sheen: 0.14, sheenRoughness: 0.7, sheenColor: new THREE.Color('#d8d4cc') }))
+export const fibra = () => uno('fibra', () => { const m = new THREE.MeshPhysicalMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: 0.95, specularIntensity: 0.35, sheen: 0.14, sheenRoughness: 0.7, sheenColor: new THREE.Color('#d8d4cc') })
+  m.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n  material.sheenColor *= clamp(vColor.rgb * 3., .03, 1.); // il velo prende la tinta del filo: bianco su lana nera faceva puntini') }
+  m.customProgramCacheKey = () => 'fibra'; return m })
 /** Pietra tagliata: la luce entra, rimbalza sulle facce di sotto e torna su colorata; sopra, il riflesso netto del tavolo. */
 const gemma = (c) => uno('gemma' + c, () => { const m = new THREE.MeshBasicMaterial({ color: c }); m.onBeforeCompile = (s) => {
   s.uniforms.uSoleL = { value: SOLE }
