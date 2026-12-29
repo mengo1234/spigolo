@@ -13,7 +13,7 @@ perLivello(MISURE, { leggera: { facce: 6500, gocce: 10 }, media: { facce: 11000,
 const MASSIMO = 16000, PASSO = 14, PORTATA = 3.4, COLA = 0.95, fra = (a, b) => a + (b - a) * Math.random(), limita = (v, a, b) => Math.min(b, Math.max(a, v)), a = (l) => l[Math.random() * l.length | 0]
 const SPRUZZO = [3, 4, 5], GOCCE = [9, 10, 10], NEBBIA = [12, 13], FILA = [15]
 
-const TESTA_V = 'attribute vec4 piano,come; varying vec4 vPiano; flat varying vec4 vCome;\n', TESTA_F = /* glsl */`
+export const TESTA_V = 'attribute vec4 piano,come; varying vec4 vPiano; flat varying vec4 vCome;\n', TESTA_F = /* glsl */`
   varying vec4 vPiano; flat varying vec4 vCome; uniform sampler2D uF; uniform float uT; float rilievo, spesso, fresco;
   float h1(float n){ return fract(sin(n*127.1)*43758.5453); }
   float campo(vec2 q,float l){ if(max(abs(q.x),abs(q.y))>=1.) return 0.; float k=mod(floor(vCome.x+.5),16.), y=floor(k*.25+.01); vec2 o=vec2(k-4.*y,3.-y); return textureLod(uF,(clamp(vec2(q.x,-q.y)*.5+.5,.006,.994)+o)*.25,l).r; }
@@ -51,11 +51,11 @@ function taglia(P, k, s, d) {
 }
 
 export class SangueMuri {
-  constructor(scena, uF) {
+  constructor(scena, uF, materiale = materia) { // la vernice (vernice.js) usa le stesse facce con un materiale suo
     Object.assign(this, { scena, mondo: null, tronco: null, L: [], coda: [], attese: [], zona: null, k: 0, t: 0, poi: 0 })
     const g = this.g = new THREE.BufferGeometry(); this.s = new Float32Array(MASSIMO * 3 * PASSO); this.B = new THREE.InterleavedBuffer(this.s, PASSO); this.B.setUsage(THREE.DynamicDrawUsage)
     for (const [n, q, da] of [['position', 3, 0], ['normal', 3, 3], ['piano', 4, 6], ['come', 4, 10]]) g.setAttribute(n, new THREE.InterleavedBufferAttribute(this.B, q, da)); g.setDrawRange(0, 0)
-    this.U = { uF, uT: { value: 0 } }; const m = this.m = new THREE.Mesh(g, materia(this.U)); m.frustumCulled = false; m.receiveShadow = true; m.renderOrder = 5; m.visible = false; scena.add(m)
+    this.U = { uF, uT: { value: 0 } }; const m = this.m = new THREE.Mesh(g, materiale(this.U)); m.frustumCulled = false; m.receiveShadow = true; m.renderOrder = 5; m.visible = false; scena.add(m)
   }
   get brecce() { return this.mondo?.brecce }
   scalda() { this.prova = 8; this.m.visible = true }
