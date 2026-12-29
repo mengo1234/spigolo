@@ -8,7 +8,7 @@ import { ruzzolaTavola } from './tavola-cade.js'
 import { posaMale, soffri } from './male.js'
 import { cascoVia } from './casco-via.js'
 import { cameraA } from './atterraggio.js'
-import { giraTuffo, inquadraTuffo, posaTuffo } from './tuffo.js'
+import { giraTuffo, inquadraTuffo, posaTuffo, vediChiCade } from './tuffo.js'
 import { giraTrick, posaTrick } from './trick.js'
 import * as THREE from 'three'
 import { VISTA } from './ordine-triangoli.js'
@@ -234,7 +234,7 @@ export class Scena {
   /** posa: quella dello sciatore; v: velocità ecc. dalla fisica */
   passo(dt, posa) {
     this.t += dt; dt = Math.min(dt, 0.05)
-    this.evid.f = this.d?.caduta || this.d?.tuffo ? 0 : Math.max(0, this.evid.f - dt / 2.6)
+    this.evid.f = this.d?.caduta || this.d?.aria || this.d?.tuffo ? 0 : Math.max(0, this.evid.f - dt / 2.6)
     this.tu.evidenzia(this.evid.parte, this.evid.f > 0 ? this.evid.f * (0.55 + 0.35 * Math.sin(this.t * 9)) : 0, this.evid.bene)
     if (this.modo === 'libero') {
       this.scorri(dt, posa); this.fxAp.sp.eroe.copy(this.tu.gruppo.position).y += 0.9; this.fxAp.sp.aggiorna(dt, this.c.position); this.meteoAp.aggiorna(dt, this.c, this.t); this.ap.mossa.passo(dt, this.d.x, this.d.z); this.fxAp.ricorda(this.d.x, this.d.z)
@@ -282,6 +282,7 @@ export class Scena {
     const pos = V(px, Math.max(piano - die * m * 0.62 + alt, M.altezza(px, pz) + 1.2), pz), mira = V(x + fx * 5, piano + 5 * m + (this.verticale ? 0.75 : 1.05), z + fz * 5)
     const cade = inquadraTuffo(d, this.yaw, x, quota, z, pos, mira, dt); if (cade || d.vistaTuffo) pos.y = Math.max(pos.y, M.altezza(pos.x, pos.z) + 1.2); this.allarga(dt, d.v + (d.turbo ?? 0) * 12 + cade) // la spinta delle pedane allarga il mondo, la caduta anche: src/tuffo.js
     M.paesaggio?.sagome?.sguardo(pos, V(x, quota + 1.2, z)) // sopra le rocce, mai dentro
+    vediChiCade(d, M, this.yaw, x, quota, z, pos, mira, dt) // a terra contro un masso: la camera gira dove la persona si vede
     gira(this, dt, pos, mira, x, z) // appena scesi dalla seggiovia
     this.giro.stacco?.inquadra?.(this, pos, mira) // gli attacchi da vicino: src/sgancio.js
     d.regia?.(pos, mira) // valanga e botti spostano la camera (giochi.js)

@@ -19,7 +19,7 @@ vec4 sopraCosce(vec3 r,inout vec3 P,float largo,float fuori){
   float strato=clamp((length(vec2(r.x/.186,r.z/.172))-1.)*.15,-.022,.016); // la fodera resta sotto la stoffa, le tasche sopra
   float cade_=smoothstep(.03,.16,h), c=max(0.,x-.095)/.105, R=mix(.120,.104,clamp((t+h)/.40,0.,1.))*sqrt(max(.12,1.-.8*c*c))-(.012+.042*cade_)*exp(-r.x*r.x/.0017)-cade_*(.013+.015*min(1.,c))+fuori+strato; // la coscia è tonda di fuori; in mezzo la stoffa cala fra le gambe, e verso l'orlo si piega in giù e segue la coscia invece di restare tesa come una mensola
   float l0=sale(R-s,.02), l1=sale(R-s-gs*h,.025), steso=clamp((l1-l0)/max(-gs,.10),0.,h);
-  P=mix(P,a+e*(t+ge*h+(1.-ge)*steso)+n*(s+gs*h+l1)+l*q,W);
+  P=mix(P,a+e*(t+ge*h+(1.-ge)*steso)+n*(s+gs*h+l1)+l*q+(n+e*1.3)*1.8*cade_*min(strato,0.),W); // dove la stoffa scende ripida la fodera arretra anche lungo la coscia, se no attraversa l'orlo
   return vec4(normalize(n+l*sign(q)*min(1.2,c*.9)),W*smoothstep(.0,.03,l1));
 }
 `
