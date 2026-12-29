@@ -8,12 +8,12 @@ const APRI = 0, STRETTA = 1, SORRISO = 2, BRONCIO = 3, PALPEBRE = 4, SOPRACCIGLI
 
 // ───────── Le emozioni: come sta la faccia. m = mezzo sorriso (da una parte sola), q = occhi socchiusi, n = sopracciglia alte al centro, giu = quanto scende lo sguardo
 const FACCE = {
-  sorriso: { sorriso: 0.72, socchiude: 0.42, sopracciglia: 0.10 },
+  sorriso: { sorriso: 0.86, socchiude: 0.55, sopracciglia: 0.12 },
   rabbia: { rabbia: 0.74, broncio: 0.42, socchiude: 0.42, fermo: 1 },
   triste: { broncio: 0.50, interne: 0.95, palpebre: 0.12, giu: 5 },
   stupore: { sopracciglia: 0.95, apri: 0.10, palpebre: -0.10 },
-  ironia: { mezzo: 1, sopracciglia: 0.16, socchiude: 0.34 },
-  fastidio: { rabbia: 0.55, broncio: 0.30, socchiude: 0.50, stretta: 0.14 },
+  ironia: { mezzo: 1.25, sopracciglia: 0.16, socchiude: 0.34 },
+  fastidio: { rabbia: 0.66, broncio: 0.40, socchiude: 0.50, stretta: 0.14 },
   pena: { interne: 0.95, broncio: 0.14, sopracciglia: 0.10 },
   attenzione: { sopracciglia: 0.20, palpebre: -0.04 },
   imbarazzo: { mezzo: 0.32, interne: 0.45, giu: 9, stretta: 0.10 },
@@ -55,6 +55,8 @@ export function pezzi(testo) {
 }
 /** I nomi che usa il copione, per chi parla senza avere una comparsa (Bomba). */
 export const UMORI = { felice: { sorriso: 1 }, sornione: { sorriso: 0.55, sopracciglia: 0.3 }, arrabbiato: { rabbia: 1 }, seccato: { rabbia: 0.5 }, triste: { triste: 1 }, stupito: { stupore: 1 }, serio: {}, preoccupato: { triste: 0.55, stupore: 0.35 } }
+/** Un umore con tutti i suoi numeri: chi muove il corpo fa conti su tutti e quattro, e uno mancante lo romperebbe. */
+export const umoreDi = (u) => ({ sorriso: 0, rabbia: 0, triste: 0, stupore: 0, ...(typeof u === 'string' ? UMORI[u] : u) })
 const VUOTO = {}
 
 export class Volto {
@@ -123,7 +125,7 @@ export class Volto {
   reagisci(cosa, x, fra, U) {
     const io = this.io, r = this.a(), D = this.fra(1.3, 2.4), pronto = (nome, k, dura = D) => { this.colpo(nome, x * k, dura, fra); this.out.reazione = nome }
     if ((U.rabbia ?? 0) > 0.4) return cosa === 'sorriso' || cosa === 'ironia' ? pronto('fastidio', 1) : pronto('rabbia', 0.7) // chi è già arrabbiato non si fa intenerire
-    if (cosa === 'sorriso') return r < io.caldo ? pronto('sorriso', 0.45 + 0.5 * io.caldo) : pronto('ironia', 0.75)
+    if (cosa === 'sorriso') return r < io.caldo ? pronto('sorriso', 0.7 + 0.45 * io.caldo) : pronto('ironia', 0.75)
     if (cosa === 'ironia') return r < Math.max(0.25, io.ironico) ? pronto('ironia', 0.95) : r < 0.75 ? pronto('fastidio', 0.55 + 0.4 * io.duro) : pronto('stupore', 0.4)
     if (cosa === 'rabbia') { if (r < io.timido) { pronto('imbarazzo', 1); this.distoglie(this.fra(7, 13) * io.lato, -8, this.fra(0.8, 1.5), fra + 0.15) } else if (r < io.timido + (1 - io.timido) * (0.35 + io.duro)) pronto('fastidio', 0.75 + 0.35 * io.duro); else pronto('stupore', 0.7, 1); return }
     if (cosa === 'triste') { if (r < 0.35 + io.caldo) pronto('pena', 0.7 + 0.4 * io.caldo, D + 0.8); else { pronto('fastidio', 0.6, 1.2); this.distoglie(-9 * io.lato, -6, 1, fra) } return }

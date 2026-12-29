@@ -6,7 +6,7 @@ import { Copione } from './copione.js'
 import { Regia } from './regia.js'
 import { Compagnia } from './attori.js'
 import { BombaParla } from './bocca-parla.js'
-import { UMORI } from './volto-vivo.js'
+import { umoreDi } from './volto-vivo.js'
 import { labbra } from './labbra-voce.js'
 import { dentro } from './sopravvivi.js'
 import { alito } from './alito.js'
@@ -71,7 +71,7 @@ export class Palco {
     const H = this.H, S = H.S, dt = Math.min(0.05, Math.max(0.001, t - (this.tPrima ?? t))); this.tPrima = t; this.regia.passo(dt); const su = !!S?.giro?.salita; if (su !== this.inSalita) { this.inSalita = su; if (su) { H.interrompi(); this.regia.mostra(null); this.regia.scriviCompito(null) } } if (!S || !H.attivo && !this.eraAttivo) return; this.eraAttivo = H.attivo; const d = H.d, tu = this.tu; tu.x = d.x; tu.z = d.z
     const notte = H.attivo && H.aria.notte ? 1 : 0; if (notte !== this.eraNotte) { if (this.eraNotte !== undefined) this.tenda(notte ? 900 : 500); this.eraNotte = notte; if (notte) requestAnimationFrame(() => this.scena.r.compileAsync?.(this.mondo.scena, camera).catch(() => {})) } this.scenografia.buio(notte, this.scena.r, camera, d, tu.occhio(A))
     const L = H.tutte(); for (const C of L) if (C.fa === 'seduto' && H.storia.ora?.t?.sl && C === H.storia.ora.t.C) C.y = this.mondo.altezza(C.x, C.z) + 0.16
-    const D = H.dialogo, R = D?.riga, mia = R?.chi === 'bomba' ? R : null, C = R && D.persone[R.chi], gelo = notte ? 0.9 : 0.4; if (mia) mia.umore ??= UMORI[D.copione?.[D.i - 1]?.[2]?.u] ?? {}
+    const D = H.dialogo, R = D?.riga, mia = R?.chi === 'bomba' ? R : null, C = R && D.persone[R.chi], gelo = notte ? 0.9 : 0.4; if (mia) mia.umore ??= umoreDi(D.copione?.[D.i - 1]?.[2]?.u)
     this.compagnia.voceTua = mia; this.compagnia.gelo = gelo; this.ascolto = C?.detto ? { detto: C.detto, voce: labbra(C.detto), umore: C.umore, x: C.x, z: C.z } : null
     this.scenografia.passo(dt, { cose: this.tutte(H), aria: H.aria, storia: H.storia, dialogo: H.dialogo, attivo: H.attivo && !su }, camera, d); this.compagnia.passo(dt, L, H.dialogo && this.regia.fov ? this.regia.vista : camera /* mentre si parla conta la camera della scena: quella di gioco sta dietro di te, e chi parla restava in versione semplice */, tu, H.dialogo ? 4 : 3); this.inMano(d)
     pulsanteInvito(this, camera, A); this.bomba.passo(dt, mia, mia?.umore, { scena: !!D, riga: this.ascolto, freddo: gelo, fatica: dentro()?.fiato.stanco ?? 0 })
