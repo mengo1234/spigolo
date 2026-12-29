@@ -3,6 +3,7 @@
 // reparto. «Prendo» compra, «usa» esce. Prezzi, gradi e capi sono quelli dell'armadio (progressi.js): qui si guarda e si paga.
 import * as THREE from 'three'
 import { vivo } from './vivo.js'
+import { DENTRO } from './lumi.js'
 import { tacche } from './carattere.js'
 import { limita } from './corpo.js'
 import { Scelta, togliBollini, rimettiBollini } from './scelta-corpo.js'
@@ -64,10 +65,10 @@ export class Negozio {
   /** Nel buio: si passa la porta. */
   dentro() {
     const { S, scena, rifugio } = this, d = S.d, q = nelMondo(rifugio, 0.1, 0.02, -1.7, V); this.era = [d.x, d.z, d.rotta]; const y = this.pavimento = this.suolo(); S.giro.vai(q.x, q.z, rifugio.rot + POSTO.giro); d.v = 0; d.spigolo = 0; d.immune = 2; d.affondo = this.mondo.altezza(d.x, d.z) - y
-    this.cartelli = togliBollini(this.mondo.scena); this.k = 1; scena.salta = true; scena.trAp?.azzera(); document.body.classList.add('inNegozio'); this.scelta.azzera(); this.lista(); vivo.manda('negozio', { dentro: true })
+    this.cartelli = togliBollini(this.mondo.scena); this.k = DENTRO.k = 1; scena.salta = true; scena.trAp?.azzera(); document.body.classList.add('inNegozio'); this.scelta.azzera(); this.lista(); vivo.manda('negozio', { dentro: true })
   }
   /** Il pavimento, dalla casa vera. */
-  suolo() { const G = NEGOZIO.merce?.G; if (!G) return this.mondo.altezza(this.porta.x, this.porta.z); G.updateWorldMatrix(true, false); return V.clone().setFromMatrixPosition(G.matrixWorld).y + 0.02 }
+  suolo() { const G = NEGOZIO.merce?.G; if (!G) return this.mondo.altezza(this.porta.x, this.porta.z); G.updateWorldMatrix(true, false); return V.clone().setFromMatrixPosition(G.matrixWorld).y + STANZA.piano }
   lista() { this.pronti = this.A.negozio.capi(REPARTI[this.r].fila); this.i = limita(this.i, 0, REPARTI[this.r].capi.length - 1); this.scrivi() }
   scrivi() {
     const r = REPARTI[this.r], q = this.pronti.find((c) => c.id === this.capo.id), E = this.el, T = ['sci', 'tavola', 'scarponi', 'morbidi'].includes(r.fila) ? tacche(q.id) : null
@@ -86,7 +87,7 @@ export class Negozio {
   }
   esci() { if (!this.attiva || this.fase === 'esce') return; this.fase = 'esce'; this.t = 0; this.box.classList.remove('su'); this.nero.classList.add('su') }
   sgombra() {
-    if (!this.attiva) return; this.attiva = false; this.k = 0; this.fase = null; this.scelta.azzera(); this.box.className = ''; this.nero.classList.remove('su'); document.body.classList.remove('inNegozio'); this.cartelli = rimettiBollini(this.cartelli); NEGOZIO.merce?.mostra(null, null, 1); this.scena.tu.gruppo.visible = true; this.dopo = 3; this.lasciato = true; vivo.lascia('negozio')
+    if (!this.attiva) return; this.attiva = false; this.k = DENTRO.k = 0; this.fase = null; this.scelta.azzera(); this.box.className = ''; this.nero.classList.remove('su'); document.body.classList.remove('inNegozio'); this.cartelli = rimettiBollini(this.cartelli); NEGOZIO.merce?.mostra(null, null, 1); this.scena.tu.gruppo.visible = true; this.dopo = 3; this.lasciato = true; vivo.lascia('negozio')
   }
   /** Di nuovo in strada, girati verso il piazzale. */
   strada() { const { S, scena, rifugio } = this, d = S.d, q = nelMondo(rifugio, 0, 0, 2.6, V); S.giro.vai(q.x, q.z, rifugio.rot + POSTO.giro + Math.PI); d.v = 0; d.affondo = 0; d.immune = 3; if (!this.mondo.pedone?.esce()) S.giro.staccati(-1, () => {}); scena.salta = true; scena.trAp?.azzera(); vivo.manda('negozio', { dentro: false }); this.sgombra() }
@@ -115,7 +116,7 @@ export class Negozio {
     if (this.fase === 'guarda') { // sta girato verso il fondo del negozio: la camera gli va davanti, all'altezza di quello che ha comprato
       const [h, D] = { testa: [1.58, 1.15], occhiali: [1.58, 0.95], scarponi: [0.42, 1.5], morbidi: [0.42, 1.5] }[r.fila] ?? [0.95, 2.5], a = 0.5 + this.t * 0.16, k = alto ? 1.35 : 1; metti(pos, 0.1 + Math.sin(a) * D * k, h + 0.12 + D * 0.08, -1.7 - Math.cos(a) * D * k); metti(mira, 0.1, h, -1.7); return true
     }
-    const c = this.capo, meta = r.alto / 2 + (r.fila === 'racchette' ? -1.02 : 0), D = Math.min(3.4, Math.max(0.95, r.alto / (2 * tan * (alto ? 0.56 : 0.74)) + 0.42)), lato = 0.3 + 0.05 * Math.sin(T * 0.3), y = c.p[1] + meta + 0.05, n = [Math.sin(c.giro), Math.cos(c.giro)], q = [n[1], -n[0]]
+    const c = this.capo, meta = r.alto / 2 + (r.fila === 'racchette' ? -1.02 : 0), D = Math.min(r.fila === 'sci' ? 2.3 : 3.4, Math.max(0.95, r.alto / (2 * tan * (alto ? 0.56 : 0.74)) + 0.42)), lato = 0.3 + 0.05 * Math.sin(T * 0.3), y = c.p[1] + meta + 0.05, n = [Math.sin(c.giro), Math.cos(c.giro)], q = [n[1], -n[0]]
     const px = limita(c.p[0] + n[0] * D + q[0] * D * lato, -STANZA.W + 0.3, STANZA.W - 0.3), pz = limita(c.p[2] + n[1] * D + q[1] * D * lato, -STANZA.D + 0.3, -0.45), sposta = alto ? 0 : 0.2 * D // il cartellino sta a destra: il pezzo un po' a sinistra
     metti(pos, px, y + 0.1 + 0.07 * D, pz); metti(mira, c.p[0] + n[0] * 0.4 + q[0] * sposta, y - (alto ? 0.12 * D : 0), c.p[2] + n[1] * 0.4 + q[1] * sposta); return true
   }
