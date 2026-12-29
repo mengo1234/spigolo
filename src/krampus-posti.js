@@ -27,8 +27,8 @@ const salto = (id, nome, da, a, ciglio, lungo, alto, largo, atterra, fatto) => {
 const grind = (id, nome, tipo, x, z, giro, lungo, alto, largo, fatto) => ({ id, nome, tipo, x, z, giro, lungo, alto, largo, fatto, ingresso: { x: x - Math.sin(giro) * 9, z: z - Math.cos(giro) * 9, giro }, uscita: { x: x + Math.sin(giro) * (lungo + 6), z: z + Math.cos(giro) * (lungo + 6), giro } })
 const rampe = [
   salto('est', 'Il Dente', [294, 1284], [226, 1284], 18, 6, 1.6, 4.6, [8, 15], 'balle di paglia'),
-  salto('ovest', 'La Schiena', [118, 1302], [190, 1300.47], 40, 7, 2.4, 4.6, [9, 12.5], 'pallet e gomme'),
-  salto('sud', 'La Lingua', [184, 1361], [194, 1262], 26, 7, 2, 4.2, [5, 13], 'vecchie porte e paglia'),
+  salto('ovest', 'La Schiena', [126, 1284], [181, 1284], 30, 7, 2.4, 4.6, [9, 12.5], 'pallet e gomme'),
+  salto('sud', 'La Lingua', [184, 1361], [191, 1299], 26, 7, 2, 4.2, [5, 13], 'vecchie porte e paglia'),
   grind('tubo', 'La Costola', 'tubo', 199, 1291, PI, 8, 0.55, 0.3, 'tubo di ferro su due gomme'),
   grind('pallet', 'La Bara', 'box', 221, 1296, PI, 6, 0.42, 1.2, 'pallet inchiodati'),
   grind('seggiolino', 'La Forca', 'bonk', 190, 1277, PI * 0.96, 1.7, 0.75, 0.7, 'un vecchio seggiolino di seggiovia'),
@@ -43,7 +43,7 @@ export const POSTI = {
   /** Per andare in pista: ci si mette gli sci qui e si scende verso nord. */
   partenza: { x: 212, z: 1311, giro: PI, via: [[212, 1311], [207.5, 1290], [206, 1266], [211, 1233]] },
   /** Da dove si torna: si lascia la pista qui e si scende nella conca. Al ritorno ci si ferma ad `arrivo`. */
-  entrata: { x: 330, z: 1262, giro: -1.64, via: [[330, 1262], [300, 1260], [279, 1264], [262, 1276], [246, 1294], [236, 1306], [224, 1314]] },
+  entrata: { x: 330, z: 1262, giro: -0.93, via: [[330, 1262], [314, 1274], [303, 1292], [286, 1305], [262, 1312], [240, 1314], [224, 1314]] },
   arrivo: { x: 224, z: 1314, giro: -PI / 2 },
 }
 
