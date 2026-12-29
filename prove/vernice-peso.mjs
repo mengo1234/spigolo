@@ -29,7 +29,7 @@ try {
   } else if (che === 'muro') { // una parete piena da vicino, dopo quattro secondi di getto
     const p = await apri(''); await p.evaluate(() => { const { V, corri, verso } = ST; corri(4, (t, dt) => V.spruzza(verso([-1.5, 1.4, 1], [-1.9 + 1.2 * Math.sin(t * 2.1), 1.2 + 0.35 * Math.sin(t * 5), -3]), dt, 1, 'viola')); corri(4); ST.vedi([-1.9, 1.3, -0.9], [-1.9, 1.1, -3], 50) })
     console.log(await misura(p, '(() => { const m = ST.V.muri.m; return { senza() { m.visible = false }, muro() { m.visible = true } } })()'))
-  } else for (const coda of ['&gente&senza', '&gente']) {
+  } else for (const coda of E.SOLO ? ['&gente'] : ['&gente&senza', '&gente']) {
     const p = await apri(coda), t = Date.now(); await p.evaluate(() => { for (let i = 0; i < 12; i++) ST.persona('sciatore', i + 3, (i % 6 - 2.5) * 0.7, 2 - (i / 6 | 0) * 0.8, 0); ST.corri(0.02); ST.vedi([0, 1.3, 5], [0, 1, 1.6], 50); const g = ST.r.getContext(); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, new Uint8Array(4)) }); console.log(coda, 'primo disegno', Date.now() - t, 'ms', await misura(p, '{ pulite() {} }'))
     if (!coda.includes('senza')) { await p.evaluate(() => { for (let g = 0; g < 6; g++) for (const q of ST.gente) { ST.V.palla(ST.verso([q.x, 1.4, q.z + 0.7], [q.x + 0.1 * Math.sin(g * 3), 0.9 + g * 0.1, q.z]), g); ST.corri(0.08) } ST.corri(8); ST.V.via() }); console.log('  sporche, colpi', await p.evaluate(() => ST.colpiti.length), await misura(p, '{ sporche() {} }')) } await p.close()
   }
