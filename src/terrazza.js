@@ -1,3 +1,4 @@
+import { gestoDJ } from './gesto-dj.js'
 import { regiaPiatti } from './regia-piatti.js'
 import { banco, bottiglia } from './banco-apres.js'
 import { pavimento } from './pedana-festa.js'
@@ -123,7 +124,7 @@ function scatenata(C, M, S, W, D, cosa) {
   C.entro(-1.3, y, f + 1.95, 0, () => consolle(C, M))
   S.mobili.push(regiaPiatti(-1.3, y, f + 1.95))
   for (const x of [-3.2, 3.2]) { cassa(C, M, x, y, f + 1.0, x > 0 ? -.25 : .25); cassa(C, M, x, y + 1.04, f + 1.0, x > 0 ? -.25 : .25) }
-  S.uno('dj', 'dj', -1.3, f + 1.42, 0, { y, m: { tavolo: 1.03 }, cose: [['T', 'cuffie']], fisso: true }); S.uno('tirolese', 'fisa', 1.35, f + 1.75, -.15, { y, fisso: true, fisarmonica: true })
+  S.uno('dj', 'dj', -1.3, f + 1.42, 0, { y, recita: gestoDJ, m: { tavolo: 1.03 }, cose: [['T', 'cuffie']], fisso: true }); S.uno('tirolese', 'fisa', 1.35, f + 1.75, -.15, { y, fisso: true, fisarmonica: true })
   const T1 = S.tavolo(C, M, -5.35, -.9, PI / 2, 'pesante'), F = S.suolo
   tavoloCheCrolla(C, M, S, 5.35, -.9, PI / 2, ['bagnante', 'leopardo']); dalTetto(C, M, S, F, W); coperta(C, M, S, 4.35, -4.4, [4.45, 1.75]); griglia(C, M, S, -7.34, -1.15, PI / 2, 'cameriere')
   for (const [T, a, b, s] of [[T1, 'anni80', 'tirolese', 1]]) { S.uno(a, 'balla', T.su(-.52).x, T.su(-.52).z, s * 1.2, { y: .783, sul: true, energia: .8, m: { bicchiere: s > 0 ? -1 : 1 }, cose: s > 0 ? [] : [['R', 'boccale']] }); S.uno(b, 'balla', T.su(.50).x, T.su(.50).z, s * 1.6, { y: .783, sul: true, energia: .9 }) }

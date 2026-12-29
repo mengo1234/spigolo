@@ -4,6 +4,7 @@
 // X: { d, m, mondo, quota, caso, radio(id, testo, forza), suona(nome), fx(nome, dati), comparse, cose, aria, rampe, manda, lista }
 import { Comparsa, posto, lungo, durata } from './comparse.js'
 import { cadi } from './caduta.js'
+import { partenza } from './partenza.js'
 
 const limita = (x, a, b) => Math.min(b, Math.max(a, x)), kmh = (v) => v * 3.6
 export const FIACCO = 28 // gradi di lamina da cui una curva si dice «sulla lamina»
@@ -313,7 +314,7 @@ class Gara extends Tappa {
   quasiPiano(s) { const h = this.X.quota; return h(...this.via.p(s)) - h(...this.via.p(s + 20)) < 2.4 }
   passo(dt) {
     const { d } = this.X, C = this.C
-    if (this.conto > 0) { d.trattieni = true; this.conto -= dt; const n = Math.ceil(this.conto); if (n < this.n && n >= 0) { this.n = n; this.X.fx('conta', { n }) } if (this.conto <= 0) C.segui(this.via, { s: this.da + 1, v: () => this.suo(), amp: 3.4, onda: 46, scarto: 1 }); this.s = this.da; return null }
+    if (this.conto > 0) { d.trattieni = true; if (this.n > 3 && partenza.aspetta(dt)) { this.s = this.da; return null } this.conto -= dt; const n = Math.ceil(this.conto); if (n < this.n && n >= 0) { this.n = n; partenza.conta(n); this.X.fx('conta', { n }) } if (this.conto <= 0) C.segui(this.via, { s: this.da + 1, v: () => this.suo(), amp: 3.4, onda: 46, scarto: 1 }); this.s = this.da; return null }
     const via = this.segui(dt); if (via) return via
     if (d.raccolto > 0.3) this.uovo += dt; const g = C.s - this.s, q = this.q, P = this.porte[this.i]; this.lancio -= dt; if (!d.aria && !d.caduta) this.picco = Math.max(this.picco, Math.abs(d.spigolo))
     if (P && this.s >= P.s) { const ok = Math.abs(this.l - P.l) < P.largo * 0.5 + 0.7; P.stato = ok ? 1 : -1; this.i++; if (ok) { this.X.suona('nota'); if (this.picco >= FIACCO) this.lame++ } else { this.saltate++; this.lancio = 2; this.X.suona('sbaglio'); if (this.saltate > this.porte.length * (q.persine ?? 0.4)) return { persa: 'Troppe porte saltate' } } this.picco = 0 }
