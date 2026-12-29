@@ -1,1 +1,1 @@
-[{"dove":"ubuntu","nome":"costruzione","fai":"npx vite build"},{"dove":"ubuntu","nome":"foto","fai":"USCITE=prove/uscite/nuvola node prove/giacca-curva-studio.mjs dopo"},{"dove":"ubuntu","nome":"prove-1","fai":"node strumenti/prove-nuvola.mjs prove tagli-vestiti protetti-urti"},{"dove":"ubuntu","nome":"prove-2","fai":"node strumenti/prove-nuvola.mjs prove orlo-atleta"}]
+[{"dove":"ubuntu","nome":"foto","fai":"USCITE=prove/uscite/nuvola node prove/giacca-curva-studio.mjs dopo"}]

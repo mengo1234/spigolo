@@ -353,7 +353,7 @@ function stoffa(u) {
 #ifdef USE_SKINNING
 if(uFletti.x+uFletti.y>.02 && riposo_.z>-.03 && riposo_.y<1.2){ // la cintura si sposta quanto la stoffa che ha sotto
   float zc=.172*sqrt(max(0.,1.-riposo_.x*riposo_.x/.0317)); vec3 q=vec3(riposo_.x,max(riposo_.y,CINTA),min(riposo_.z,zc)), p0=(bindMatrixInverse*(boneMatX*skinWeight.x+boneMatY*skinWeight.y+boneMatZ*skinWeight.z+boneMatW*skinWeight.w)*bindMatrix*vec4(q,1.)).xyz, p1=p0;
-  sopraCosce(q,p1,.2101,.004); transformed+=p1-p0+normalize((bindMatrixInverse*getBoneMatrix(1.)*bindMatrix)[2].xyz)*.015*smoothstep(.1,.7,max(uFletti.x,uFletti.y))*smoothstep(.02,.10,riposo_.z)*(1.-smoothstep(1.03,1.12,riposo_.y)); }
+  sopraCosce(q,p1,.2101,.021); transformed+=p1-p0+normalize((bindMatrixInverse*getBoneMatrix(1.)*bindMatrix)[2].xyz)*.013*smoothstep(.1,.7,max(uFletti.x,uFletti.y))*smoothstep(-.03,.05,riposo_.z)*(1.-smoothstep(1.03,1.12,riposo_.y)); }
 #endif`)
       .replace('#include <beginnormal_vertex>', `vec3 objectNormal=normalize(normal+vuotoN*(1.-uPieno)); float ap=vivo.y*uApre*2.0, cA=cos(ap), sA=sin(ap); if(vivo.y>0.) objectNormal.yz=mat2(cA,sA,-sA,cA)*objectNormal.yz;
       #ifdef USE_TANGENT
