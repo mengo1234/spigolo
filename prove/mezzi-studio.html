@@ -19,6 +19,7 @@ import { atletiPronti } from '../src/atleta.js'
 import { carica } from '../src/mani.js'
 import { autobus, AUTOBUS } from '../src/mezzi-strada.js'
 import { Persone } from '../src/persone.js'
+import { GenteAutobus } from './autobus-gente.js'
 const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, powerPreference: 'high-performance' }); r.setSize(innerWidth, innerHeight); document.body.append(r.domElement); r.toneMapping = THREE.ACESFilmicToneMapping; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap
 const scena = new THREE.Scene(), A = luceStudio({ r, scena }), c = new THREE.PerspectiveCamera(40, innerWidth / innerHeight, 0.05, 300); Object.assign(A.sole.shadow.camera, { left: -5, right: 5, top: 5, bottom: -5 }); A.sole.position.copy(SOLE).multiplyScalar(40); LUCE.uSoleV.value.copy(SOLE)
 const neve = new THREE.Mesh(new THREE.PlaneGeometry(240, 240).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xe6eef8, roughness: 0.9 })); neve.receiveShadow = true; scena.add(neve)
@@ -30,7 +31,7 @@ const G = window.G = { q: null, fase: 'guida', lato: 1, t: 9, T: terra, c: { gas
 let mezzo = null
 /** Chi guida e il mezzo, un fotogramma: le stesse strade del gioco. */
 function posa(dt) {
-  const q = G.q, f = q.f; if (q.bus) { tu.gruppo.visible = false; mezzo.muovi({ giro: 0.7, sterzo: f.sterzo, frena: q.frena }, dt, { porte: q.porte, gente: 11, sci: 6 }); if (q.vere !== false) { mezzo.viaggiano(q.P, dt, 5, 11, f.sterzo); c.updateMatrixWorld(true); q.P.passo(dt, c, new THREE.Vector3(30, 0, 30)) } return } tu.gruppo.visible = true; if (!q.auto) return posaMezzo(G, sc, dt, posaIdeale)
+  const q = G.q, f = q.f; if (q.bus) { tu.gruppo.visible = false; mezzo.muovi({ giro: 0.7, sterzo: f.sterzo, frena: q.frena }, dt, { porte: q.porte, sci: 6 }); if (q.vere !== false) { (q.gente ??= new GenteAutobus(scena)).passo(q.P, mezzo.g.matrixWorld, mezzo.posti.map((p) => [p.x, p.y, p.z]), dt, { dist: 5, quanti: 11, sterzo: f.sterzo }); c.updateMatrixWorld(true); q.P.passo(dt, c, new THREE.Vector3(30, 0, 30)) } return } tu.gruppo.visible = true; if (!q.auto) return posaMezzo(G, sc, dt, posaIdeale)
   q.vera.luci = q.luci; q.vera.segui(f); q.vera.g.updateMatrixWorld(true); const giraV = -f.volante * 1.15, b = guida.alVolante(q, giraV), g = q.guida ??= new Guida(q.M.volante, { fianco: q.M.X - 0.075 }); g.passo(dt, giraV)
   const p = { ...posaIdeale(0), rotta: 0, spigolo: 0, tempo: sc.t, vento: 0, sparisce: [1, 1], scalzo: 1, caduto: fotogrammaAuto(Object.assign(b, { stretto: 1 })), tiene: (t, petto, assS, su) => g.posa(t, petto, assS, su, 1), mani: [0, 1].map((i) => g.dita(i, tu.dita.tipo)) }
   tu.gruppo.rotation.order = 'XYZ'; tu.applica(p); q.vera.telaio.matrixWorld.decompose(tu.gruppo.position, tu.gruppo.quaternion, new THREE.Vector3()); tu.gruppo.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI)); tu.gruppo.updateMatrixWorld(true)

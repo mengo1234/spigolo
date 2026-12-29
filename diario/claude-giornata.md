@@ -67,4 +67,15 @@ In più, misurato: **chi entra nella sala rispunta subito fuori.** Nel paese del
 - **Bene:** l'abbraccio si vede tutto, la lite si legge, l'oste apre la lavagna, allo Stub'n il boccale arriva sul tavolo, Toni cambia mano.
 - **Corretto dopo, da rivedere nello studio:** il cameriere passava nello schienale (ora serve dalla testata; chi siede in mezzo non viene servito); la gente davanti all'oste si ammucchiava, corpi uno dentro l'altro (`discosta()` in `gente-paese.js`, tre posti per leggere la lavagna, l'oste di fianco); lo spalatore si fermava addosso a chi si abbraccia; la mano di Toni entrava nella giacca; Bomba muoveva solo le braccia.
 - Coppie più vicine di 45 cm, in media per istante, prima e dopo: alle 12:24 1,31 e 0,09; alle 10 0,27 e 0,08; alle 14:36 0,34 e 0,08; alle 16:36 0,59 e 0,09.
-- Restano: gli sci in spalla possono ancora toccare chi passa vicino; il volto cambia quando arriva il modello fine (visto nello studio, non controllato in partita).
+- Resta: il volto cambia quando arriva il modello fine (visto nello studio, non controllato in partita).
+
+## Secondo giro nello studio, 29 dicembre
+
+- **Visto nello studio (Mac 52520673182, codice 279e0946), su main con 0b60ac5a:** cameriere in testata, mai nello schienale, boccale sul piano a Kalcheralm, Saxnerhütte e Stub'n; la gente davanti all'oste non è più una dentro l'altra; abbraccio libero.
+- **Chi siede in mezzo alla panca** (un posto solo, alla Saxnerhütte): il boccale resta in testata, chi gli siede accanto o di fronte lo spinge a metà strada e lui lo prende. Se non c'è nessuno se lo tira lui.
+- **Sci in spalla.** Con qualcuno vicino alle punte, adesso o entro un secondo e mezzo, si alzano dritti davanti al petto con due mani (è il punto 0,3 del gesto di `sci-spalla.js`) e tornano in spalla quando c'è posto. Sci a meno di 13 cm da testa, collo o spalle di un altro, in media per istante, prima e dopo: alle 10 0,129 e 0,006; alle 12:30 0,081 e 0,011; alle 16:36 0,278 e 0,017.
+- **Gente che affondava nella rampa della cabinovia:** il piano del pranzo finiva in cima alla scala e quello dopo ripartiva da terra. Ora riscendono. Era già su main; adesso la prova conta i quadri col corpo sotto terra.
+- **`prove/gesti-vivi.mjs`:** gli accenti della parte 3 sono quelli della voce (`accenti` di `labbra-voce.js`), non più la stima dalle lettere. Main aveva cambiato i tempi stimati: la vecchia misura dava 1,06, la nuova 1,21 con la stessa soglia (1,15). Con gli accenti spostati apposta di 0,4 o 0,7 s dà da 0,99 a 1,13 e boccia.
+- Limiti: con gli sci dritti chi li porta non li scansa da chi gioca (gli agganci di `sci-in-spalla.js` valgono solo in spalla); sulla scala della cabinovia ci si sfiora ancora ogni tanto.
+
+- **Boccale passato, visto nello studio** (Mac 52544057862, dall'altra testata): la cameriera lo posa in testa, chi sta di fronte lo spinge, chi sta in mezzo lo prende e se lo avvicina. La forchetta resta in mano a chi spinge.

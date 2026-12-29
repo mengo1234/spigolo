@@ -3,8 +3,8 @@ import { readFileSync } from 'node:fs'
 import * as THREE from 'three'
 // il documento finto arriva dopo i moduli: attrezzatura.js altrimenti cercherebbe i caratteri
 const finto = () => new Proxy(function () {}, { get: (t, n) => (n === Symbol.toPrimitive ? () => 10 : n === 'width' || n === 'height' ? 64 : finto()), set: () => true, apply: () => finto() })
-const { Traffico } = await import('../src/traffico.js'), { StradeVive } = await import('../src/strade-vive.js'), { Pedone } = await import('../src/a-piedi.js'), { pavimento, PIANO, GRADINO } = await import('../src/autobus-viaggio.js')
-globalThis.document = { createElement: () => finto() }
+const { Traffico } = await import('../src/traffico.js'), { StradeVive } = await import('../src/strade-vive.js'), { Pedone } = await import('../src/a-piedi.js'), { pavimento, PIANO, GRADINO } = await import('../src/autobus-misure.js')
+globalThis.document = { createElement: () => finto(), fonts: { load: () => Promise.resolve() } }
 let male = 0; const ok = (si, che, d = '') => { if (!si) male++; console.log(`${si ? 'ok ' : 'NO '} ${che}${d ? ' · ' + d : ''}`) }
 let seme = 7; Math.random = () => ((seme = (seme * 16807) % 2147483647) - 1) / 2147483646
 const modelli = JSON.parse(readFileSync('public/auto/macchine.json')), macchine = { modelli, gruppo: new THREE.Group(), nuova: (s, a) => ({ k: a?.k ?? s % 4, m: new THREE.Matrix4(), x: 0, z: 0, moto: [0, 0, 1, 0], modello: modelli[a?.k ?? s % 4], s: 0.5, chi: [0, -1] }), muovi() {} }
@@ -16,7 +16,7 @@ const d = { x: T.bus.x + 1.5, z: T.bus.z, y: null, v: 0, rotta: 0, attrezzo: 'sc
 let L = { x: 0, y: 0 }, t = 0; const uno = () => { t += 1 / 60; P.passo({ passo: L }, 1 / 60); T.muovi(t, d.x, d.z, macchine, 'media', []); VV.passo(1 / 60, d, null, null) }, bus = () => T.auto.find((c) => c.bus), offre = () => P.vicino()
 if (process.env.D) console.log(T.bus, T.vive, P0.length, T.proprio)
 let giri = 0; while (!bus()?.porte && giri++ < 60 * 120) { d.x = T.bus.x + 9; d.z = T.bus.z; P.vx = P.vz = 0; uno(); if (process.env.D && giri % 120 === 0) { const b = bus(); console.log(t.toFixed(0), d.x, d.z, d.y, T.t, T.pausaBus, T.auto.length, b && [b.k, b.s, b.v, b.ferma, b.davanti, b.fatta]) } } const c = bus(); ok(c?.porte, 'l’autobus arriva alla fermata e apre', `${t.toFixed(0)} s`)
-ok(!offre() , 'dalla parte sbagliata o troppo lontano non si sale'); VV.mezzo('bus'); const m = VV.mezzi.bus; m.posti = () => JSON.parse(readFileSync('public/auto/autobus.json')).posti
+ok(!offre() , 'dalla parte sbagliata o troppo lontano non si sale'); VV.mezzo('bus')
 { const [x, z] = B.mondo(c, -2.4, 2.2); d.x = x; d.z = z; uno() } ok(offre()?.nome.startsWith('Sali'), 'davanti alla porta si può salire', offre()?.nome); offre()?.fai()
 const Q = [], F = []; let quanto = 0, salto = 0, y0 = null; for (; quanto < 60 * 15 && B.stato !== 'piedi'; quanto++) { uno(); B.corpo(1 / 60); Q.push(B.suolo(B.x, B.z)); if (y0 !== null) salto = Math.max(salto, Math.abs(B.yy - y0)); y0 = B.yy; for (const f of B.passi.p) if (f.giu) { const p = pavimento(f.x, f.z); if (p !== null) F.push(f.base - p) } }
 ok(B.stato === 'piedi' && B.c === c, 'sale fino in corridoio', `${(quanto / 60).toFixed(1)} s, a (${B.x.toFixed(2)}, ${B.z.toFixed(2)})`); ok(Q.includes(GRADINO) && Q.at(-1) === PIANO && salto < 0.05, 'un gradino alla volta, senza scatti', `corpo al massimo ${(salto * 100).toFixed(1)} cm a fotogramma`); ok(Math.max(...F.map(Math.abs)) < 0.32, 'i piedi stanno sul gradino e sul pavimento')

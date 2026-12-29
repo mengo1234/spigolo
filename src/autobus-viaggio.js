@@ -9,18 +9,14 @@ import { Passi, andatura, fotogramma, liscio, misto, aTerraPer, cadenza } from '
 import { avanzaScarponi, passoScarponi } from './passo-scarponi.js'
 import { fotogrammaAuto } from './guida-auto.js'
 import { fuoriDallaCabina } from './vetro-vivo.js'
-import { VERI } from './autobus-gente.js'
+import { MANIGLIE, PALI, pavimento, PIANO, PORTE } from './autobus-misure.js'
 
 const limita = (v, a, b) => Math.min(b, Math.max(a, v)), giro = (a) => Math.atan2(Math.sin(a), Math.cos(a)), V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z)
 const DRITTO = { altezza: () => 0, n: V(0, 1, 0), normale: () => DRITTO.n }, M1 = new THREE.Matrix4(), M2 = new THREE.Matrix4(), S1 = V(), A = V(), B = V()
-export const PIANO = 0.65, GRADINO = 0.36, PORTE = [{ z: 3.45, l: 0.5 }, { z: 0.35, l: 0.62 }], CORRIDOIO = -0.03
+const CORRIDOIO = -0.03
 /** Dove può stare il centro del corpo: la zona libera davanti, il corridoio, i due vani delle porte. */
 const LIBERO = [[-0.84, -0.02, -0.36, 3.12], [-0.84, -0.34, 3.0, 3.72], [-0.06, 0.0, -3.42, 3.0]], VANI = PORTE.map(({ z, l }) => [-1.75, -0.8, z - l + 0.2, z + l - 0.2])
-/** I pali veri del modello (strumenti/autobus.py) e le maniglie che pendono: lì si tiene la mano. */
-export const PALI = [[-0.55, 1.02], [-0.55, -0.31], [0.12, 1.5], [0.12, -1.0], [-0.5, 2.88], [0.12, -2.72], [0.14, 2.58]], MANIGLIE = [2.2, 1.75, 0.72, 0.15, -0.2, -1.15, -1.9, -2.7, -3.4].flatMap((z) => [[0.34, z], [-0.34, z]])
 const dentro = (R, x, z) => R.some(([a, b, c, d]) => x >= a && x <= b && z >= c && z <= d)
-/** Il pavimento dell'autobus in (x, z); null = fuori, sulla strada. */
-export const pavimento = (x, z) => (x > -0.925 ? PIANO : x > -1.17 && PORTE.some((p) => Math.abs(z - p.z) < p.l) ? GRADINO : x > -1.17 ? PIANO : null)
 
 export class ViaggioAutobus {
   constructor(vive) { this.vive = vive; this.io = vive.io; vive.T.viaggio = this; this.c = null; this.stato = null; this.P = null; this.passi = new Passi(); this.F = fotogramma(); this.viaggi = 0 }
@@ -56,26 +52,27 @@ export class ViaggioAutobus {
   locale(c, x, z) { const e = c.posa.m.elements, dx = x - e[12], dz = z - e[14]; return [dx * e[0] + dz * e[2], (dx * e[8] + dz * e[10]) / Math.hypot(e[8], e[10])] }
   mondo(c, x, z) { const e = c.posa.m.elements; return [e[12] + e[0] * x + e[8] * z, e[14] + e[2] * x + e[10] * z] }
   porta() { return PORTE.find((p) => this.x < -0.12 && Math.abs(this.z - p.z) < p.l + 0.35) ?? null }
-  /** Il posto libero più comodo da qui: non oltre chi è già seduto sul corridoio, e dalla parte dove si guarda. */
+  /** Il posto libero più comodo da qui: mai in una fila dove c'è già qualcuno, e dalla parte dove si guarda. */
   posto() {
-    const L = this.mezzo?.posti?.() ?? []; let meglio = null, voto = 1; const presi = L.slice(0, VERI.quanti), lato = Math.sin(this.occhi()) // verso x positivo = la sinistra dell'autobus
-    for (const p of L.slice(VERI.quanti)) { const d = Math.abs(p[2] + 0.2 - this.z), largo = Math.abs(p[0]) > 0.6; if (d > 0.62 || largo && presi.some((q) => q[2] === p[2] && Math.abs(q[0]) < 0.6 && q[0] * p[0] > 0)) continue; const v = d - 0.3 * lato * Math.sign(p[0]) - (largo ? 0.08 : 0); if (v < voto) { voto = v; meglio = p } } return meglio
+    const L = this.vive.bordo.posti, tutti = this.mezzo?.posti ?? []; let meglio = null, voto = 1; const lato = Math.sin(this.occhi()) // verso x positivo = la sinistra dell'autobus
+    for (const p of tutti) { const d = Math.abs(p.z + 0.2 - this.z), accanto = L.find((q) => q.z === p.z && q.x * p.x > 0); if (d > 0.62 || accanto?.chi) continue; const v = d - 0.3 * lato * Math.sign(p.x) - (p.corridoio ? 0 : 0.08); if (v < voto) { voto = v; meglio = p } } return meglio
   }
   /** Dove si guarda, nelle coordinate dell'autobus. */
   occhi() { return giro(this.P.yaw - this.volta) }
   prenota() { this.chiesta = true; this.dice('FERMATA PRENOTATA'); this.suona(1) }
-  siediti(p) { this.stato = 'siede'; this.sedia = p; this.k = 0; this.tappe = [[CORRIDOIO, p[2] + 0.34], [p[0], p[2] + 0.34]] }
+  siediti(p) { this.stato = 'siede'; this.sedia = [p.x, p.y, p.z]; this.k = 0; this.tappe = [[CORRIDOIO, p.z + 0.34], [p.x, p.z + 0.34]]; this.mio = this.vive.bordo.posti.find((q) => q.z === p.z && q.x * p.x > 0); if (this.mio) this.mio.chi = this } // la fila è occupata: nessuno ti si siede addosso
+  libera() { if (this.mio?.chi === this) this.mio.chi = null; this.mio = null }
   alzati() { this.stato = 'alza' }
   scendi(p) { this.stato = 'scende'; this.tappe = [[-0.62, p.z], [-1.05, p.z], [-1.85, p.z]] }
   sali(c) {
-    const P = this.P, d = P.d; this.c = c; this.stato = 'sale'; [this.x, this.z] = this.locale(c, d.x, d.z); this.volta = this.gira0(c); this.r = giro(d.rotta - this.volta); this.vx = this.vz = this.w = this.manca = 0; this.arrivo = this.chiesta = this.arriva = false; this.t = 0; this.k = 0; this.tiene = [0, 0]; this.scossa = [0, 0]; this.v0 = 0; this.yy = null; this.viaggi++
+    const P = this.P, d = P.d; this.c = c; this.stato = 'sale'; [this.x, this.z] = this.locale(c, d.x, d.z); this.volta = this.gira0(c); this.r = giro(d.rotta - this.volta); this.vx = this.vz = this.w = this.manca = 0; this.arrivo = this.chiesta = this.arriva = false; this.t = 0; this.k = 0; this.tiene = [0, 0]; this.scossa = [0, 0]; this.v0 = 0; this.yy = null; this.viaggi++; this.attesa = 0
     const z = PORTE[0].z; this.tappe = this.z < z - 1 && this.x > -1.6 ? [[-1.95, this.z + 0.4]] : []; this.tappe.push([-1.75, z], [-1.04, z], [-0.62, z], [-0.42, 2.45]); this.passi.metti(this.stato_()); P.volo = P.vy = P.carico = 0; P.porta = null; this.suona(0)
   }
   /** Fuori dal bordo, coi piedi per terra accanto alla porta. */
   giu() {
     const P = this.P, d = P.d, c = this.c, yaw = P.yaw, r = this.r + this.volta; if (!c) return; const [x, z] = this.mondo(c, Math.min(this.x, -1.75), this.z); this.lascia(); P.ultimo = null; d.x = x; d.z = z; P.scendi(giro(r)); P.yaw = yaw; P.d.immune = 1.5
   }
-  lascia() { if (!this.c) return; this.c = null; this.P.porta = null; this.stato = null; this.dice(null); this.occhio(this.sc, false) }
+  lascia() { if (!this.c) return; this.c = null; this.P.porta = null; this.libera(); this.stato = null; this.dice(null); this.occhio(this.sc, false) }
 
   // ───────── Un passo, nelle coordinate dell'autobus
   gira0(c) { const e = c.posa.m.elements; return Math.atan2(-e[8], e[10]) }
@@ -87,9 +84,9 @@ export class ViaggioAutobus {
     { const lat = limita(-dv / Math.max(dt, 1e-3) * c.v, -4, 4), acc = limita((c.v - this.v0) / Math.max(dt, 1e-3), -5, 5), k = 1 - Math.exp(-dt * 4); this.v0 = c.v; this.scossa[0] += (lat - this.scossa[0]) * k; this.scossa[1] += (acc - this.scossa[1]) * k } // la curva e la frenata si sentono
     const q = Math.min(1, Math.hypot(L?.x ?? 0, L?.y ?? 0)); let verso = this.occhi() + Math.atan2(L?.x ?? 0, L?.y ?? 0), tetto = 0, ferma = null
     if (this.stato === 'seduto') { if (q > 0.55 && (this.voglia = (this.voglia ?? 0) + dt) > 0.25) this.alzati(); else if (q <= 0.55) this.voglia = 0 }
-    if (this.stato === 'alza') { this.k = Math.max(0, this.k - dt / 0.95); if (this.k <= 0) { this.stato = 'siede'; this.sedia = null; this.tappe = [[CORRIDOIO, this.z]] } }
+    if (this.stato === 'alza') { this.k = Math.max(0, this.k - dt / 0.95); if (this.k <= 0) { this.stato = 'siede'; this.sedia = null; this.tappe = [[CORRIDOIO, this.z]]; this.libera() } }
     const T = this.tappe?.[0]; if (['sale', 'siede', 'scende'].includes(this.stato)) {
-      if (T) { const l = Math.hypot(T[0] - this.x, T[1] - this.z), ultima = this.tappe.length === 1; verso = Math.atan2(T[0] - this.x, this.z - T[1]); tetto = ultima || this.stato === 'siede' ? Math.min(1.15, l * 3 + 0.12) : 1.2; if (this.stato === 'siede' && Math.abs(this.z - T[1]) < 0.08) ferma = Math.PI; if (l < (ultima || this.stato === 'siede' ? 0.05 : 0.16)) { this.tappe.shift(); if (!this.tappe.length) tetto = 0 } }
+      if (T && this.stato !== 'scende' && this.attesa < 6 && this.gente(0.62)) { this.attesa += dt; tetto = 0 } else if (T) { const l = Math.hypot(T[0] - this.x, T[1] - this.z), ultima = this.tappe.length === 1; verso = Math.atan2(T[0] - this.x, this.z - T[1]); tetto = ultima || this.stato === 'siede' ? Math.min(1.15, l * 3 + 0.12) : 1.2; if (this.stato === 'siede' && Math.abs(this.z - T[1]) < 0.08) ferma = Math.PI; if (l < (ultima || this.stato === 'siede' ? 0.05 : 0.16)) { this.tappe.shift(); if (!this.tappe.length) tetto = 0 } }
       else if (this.stato === 'sale') this.stato = 'piedi'; else if (this.stato === 'scende') { this.giu(); return null }
       else if (this.sedia) { ferma = Math.PI; if (this.k > 0 || Math.abs(giro(Math.PI - this.r)) < 0.08 && this.passi.p.every((f) => f.giu && f.su < 0.01)) { this.r = Math.PI; this.vx = this.vz = 0; this.k = Math.min(1, this.k + dt / 1.05); if (this.k >= 1) { this.stato = 'seduto'; this.voglia = 0 } } } else this.stato = 'piedi'
     } else if (this.stato === 'piedi' && q > 0.05) tetto = (q < 0.72 ? 1.0 * q / 0.72 : L.corri ? 1.9 : 1.35)
@@ -109,7 +106,12 @@ export class ViaggioAutobus {
     const aperta = this.c.porte && this.c.v < 0.1, R = aperta ? [...LIBERO, ...VANI] : LIBERO; if (!dentro(R, x0, z0)) { this.x = x0 + limita(CORRIDOIO - x0, -0.9 * dt, 0.9 * dt); this.z = z0; return } const x = this.x, z = this.z
     if (!dentro(R, x, z)) { if (dentro(R, x, z0)) this.z = z0; else if (dentro(R, x0, z)) this.x = x0; else { const verso = Math.sign(CORRIDOIO - x0) * Math.min(Math.abs(CORRIDOIO - x0), Math.abs(z - z0) * 1.2); /* verso il corridoio si entra di spalla */ this.x = x0 + verso; this.z = dentro(R, x0 + verso, z) ? z : z0; if (!dentro(R, this.x, this.z)) this.x = x0 } }
     for (const [a, b] of PALI) { const dx = this.x - a, dz = this.z - b, l = Math.hypot(dx, dz) || 1, m = a > 0 ? 0.13 : 0.21; if (l < m) { const X = a + dx / l * m, Z = b + dz / l * m; if (dentro(R, X, Z)) { this.x = X; this.z = Z } } }
+    { const q = this.gente(0.42, true); if (q) { const m = (0.42 - q[2]) / (q[2] || 1) * Math.min(1, dt * 8), X = this.x - q[0] * m, Z = this.z - q[1] * m; if (dentro(R, X, Z)) { this.x = X; this.z = Z } } } // ci si fa da parte per chi passa
     this.vx = (this.x - x0) / dt; this.vz = (this.z - z0) / dt
+  }
+  /** Qualcuno in piedi a bordo entro r metri, davanti a dove si va; senza `tutti` chi è dietro non conta. */
+  gente(r, tutti = false) {
+    const B = this.vive.bordo, G = B?.G, T = this.tappe?.[0]; if (!G) return null; for (const p of B.dentro) { const f = p.m.bus?.f; if (!f || f === 'seduto' || f === 'siede') continue; const [x, z] = this.locale(this.c, p.corpo.x + G.ox, p.corpo.z + G.oz), dx = x - this.x, dz = z - this.z, l = Math.hypot(dx, dz); if (l < r && (tutti || T && dx * (T[0] - this.x) + dz * (T[1] - this.z) > 0)) return [dx, dz, l] } return null
   }
   finto() { const P = this.P, f = this.f ??= { d: {}, volo: 0, slitta: 0, guardia: 0, dentro: true, sulLegno: true }; f.passi = this.passi; f.d.attrezzo = P.d.attrezzo; return f }
   /** Lo sguardo lo giri tu; seduti non oltre le spalle. */

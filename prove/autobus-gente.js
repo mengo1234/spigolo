@@ -1,8 +1,8 @@
-// Chi viaggia sull'autobus, da vicino: le persone vere del gioco (persone.js), sedute ai loro posti, e chi guida con le mani sul volante.
-// Da lontano, e finché non sono pronte, restano le figure sedute di autobus.js.
+// Solo per lo studio: passeggeri e autista seduti sull'autobus, senza il paese attorno. In partita ci pensano bordo-autobus.js e strade-vive.js.
+// Persone vere del gioco (persone.js).
 //   const G = new GenteAutobus(scena)      G.passo(persone, matrice dell'autobus, dt, { quanti, dist, sterzo }) → vero se si vedono loro      G.togli()
 import * as THREE from 'three'
-import { AZIONI } from './movimenti.js'
+import { AZIONI } from '../src/movimenti.js'
 
 /** Da quanti metri compaiono, e oltre quanti si congedano. Al massimo quanti passeggeri veri: ognuno occupa una riga fra le persone del mondo. */
 export const VERI = { dentro: 75, fuori: 120, quanti: 12 }

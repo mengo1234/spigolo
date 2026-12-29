@@ -26,7 +26,7 @@ export const nudo = (pendio) => Math.floor((pendio + 4) / 8) / 4
 export const potato = (alto, a, n) => n > 0.1 && alto < n * (0.82 + 0.34 * (Math.sin(a * 9 + alto * 3) * 0.5 + 0.5))
 
 /** Prima riga del vertice: quanto è nudo quest'albero, in altezze d'albero, e la pendenza da sola. */
-export const NUDO = `float nudo_=floor((pendio.x+4.)*.125)*.25; vec2 pend_=vec2(pendio.x-nudo_*32.,pendio.y); bool potato_=false;
+export const NUDO = `float nudo_=floor((pendio.x+4.)*.125)*.25; vec2 pend_=vec2(pendio.x-nudo_*32.,pendio.y-floor((pendio.y+4.)*.125)*8.); bool potato_=false;
         if(nudo_>.1){ float g_=length(instanceMatrix[1].xyz), al_=(perno.y>=1. && ramo>=0. ? perno.x : position.y)*g_, an_=perno.y>=1. ? fract(perno.y)*6.2831853 : atan(position.z,position.x);
           potato_=al_<nudo_*(.82+.34*(sin(an_*9.+al_*3.)*.5+.5)) && (ramo<0. || (fronda>=.5 && (perno.y>=1. || ramo==0.) && !(fronda>3.4 && fronda<3.6))); nudo_/=g_;
           if(potato_ && ramo<0.) vColor.rgb=min(vColor.rgb,vec3(1.1,1.08,1.05)); }` // un ramo morto da anni lascia un moncone grigio, non legno fresco

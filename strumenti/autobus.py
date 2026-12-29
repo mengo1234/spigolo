@@ -282,35 +282,6 @@ def ruota(nome,doppia):
     P.metti('buio',cilindro((-w*.6,0,0),(-w*.5,0,0),rc-.03,48,0))
 ruota('ruota_davanti',False); ruota('ruota_dietro',True); print('ruote',round(time.time()-T0),'s',flush=True)
 
-# ───────── Chi è seduto: l'origine è sul cuscino. Tre persone diverse e chi guida
-def persona(nome,che):
-    P=Parte(nome); g=che=='autista'
-    spalle=[(s*.185,.475,-.075) for s in (1,-1)]; mani=[(s*.165,.30,.52) for s in (1,-1)] if g else [(s*.075,.135,.27) for s in (1,-1)]
-    busto=corpo([(-.02,0,0,.01,.01,0),(0,0,0,.17,.12,.3),(.10,0,-.01,.165,.115,.3),(.28,0,-.045,.180,.118,.3),(.42,0,-.070,.195,.110,.3),(.50,0,-.085,.150,.085,.2),(.545,0,-.085,.075,.070,0),(.60,0,-.075,.062,.064,0)],30,30)
-    for v in busto.data.vertices: x,y,z=v.co.x,v.co.z,-v.co.y; v.co=B(x,z+.05,y) # il corpo è disegnato in piedi: la z è la quota
-    L=[busto]
-    for i,s in enumerate((1,-1)):
-        a=np.array(spalle[i]); m=np.array(mani[i]); e=(a+m)/2+np.array([s*.075,-.10,-.02]); L.append(lungo([(*a,.066,.064,0),(*((a+e)/2),.062,.060,0),(*e,.055,.055,0),(*((e+m)/2),.050,.048,0),(*(m-(m-e)*.12),.042,.040,0)],22,16))
-    P.metti('giacca',fondi(L,.0085,5,3600),spigolo=1.4)
-    G=[]
-    for s in (1,-1): G.append(lungo([(s*.085,.075,-.03,.088,.082,.1),(s*.105,.085,.20,.080,.076,.1),(s*.115,.070,.385,.068,.070,.1),(s*.115,-.02,.43,.060,.066,0),(s*.115,-.17,.42,.058,.064,0),(s*.115,-.245,.41,.066,.072,0)],26,16)); P.metti('scarpa',lungo([(s*.118,-.285,.345,.046,.040,.3),(s*.118,-.272,.42,.054,.052,.3),(s*.122,-.292,.52,.052,.034,.4),(s*.124,-.300,.60,.044,.024,.4),(s*.124,-.304,.625,.026,.014,.3)],18,14),spigolo=1)
-    P.metti('calzoni',fondi(G,.0095,4,2200),spigolo=1.4)
-    for i,s in enumerate((1,-1)): m=np.array(mani[i]); P.metti('guanto' if not g else 'pelle',fondi([sfera(tuple(m),.036,(.9,.62,1.25),14),lungo([(m[0]-s*.02,m[1]+.004,m[2]+.01,.012,.012,0),(m[0]-s*.045,m[1]+.006,m[2]+.035,.010,.010,0)],6,8)],.006,3,420),spigolo=1.4)
-    # la testa: cranio, mascella, naso, orecchie, scolpiti insieme
-    y=.775; z=-.050; T=[sfera((0,y+.015,z-.008),.094,(.82,1.04,1.02),28),sfera((0,y-.052,z+.022),.062,(.86,.92,1.0),22),sfera((0,y-.012,z+.088),.014,(.8,1.5,1.1),12),sfera((0,y-.093,z+.062),.020,(1.2,.8,1),12),lungo([(0,y-.17,z-.015,.050,.052,0),(0,y-.08,z-.012,.050,.054,0)],8,16)]+[sfera((s*.079,y-.008,z-.008),.019,(.35,1.25,.8),12) for s in (1,-1)]+[sfera((s*.034,y+.020,z+.074),.017,(1.3,.55,.8),12) for s in (1,-1)]
-    P.metti('pelle',fondi(T,.0046,3,2600),spigolo=1.5); [P.metti('occhio',sfera((s*.030,y+.003,z+.0785),.0095,(1.25,.62,.6),12)) for s in (1,-1)]
-    if che=='berretto':
-        P.metti('cappello',tornito([(y+.030,.092),(y+.026,.098),(y+.040,.104),(y+.066,.103),(y+.072,.097),(y+.100,.090),(y+.128,.066),(y+.143,.030),(y+.147,.001)],40,(0,z-.006),'y'),spigolo=1.1); P.metti('cappello',sfera((0,y+.163,z-.006),.030,n=18)); P.metti('sciarpa',lungo([(-.075,.625,-.075,.030,.036,0),(-.045,.625,.005,.030,.038,0),(.02,.618,.018,.030,.040,0),(.075,.625,-.055,.030,.036,0),(.035,.63,-.135,.028,.036,0),(-.04,.63,-.135,.028,.036,0),(-.075,.625,-.078,.028,.036,0)],34,14))
-    elif che=='casco':
-        P.metti('cappello',taglia(sfera((0,y+.028,z-.010),.128,(.90,1.0,1.08),40),scatola((0,y-.118,z+.03),(.4,.22,.4),0)),spigolo=.7); P.metti('nero',lungo([(-.098,y+.074,z+.050,.034,.012,.5),(-.060,y+.080,z+.112,.036,.014,.5),(0,y+.083,z+.134,.037,.015,.5),(.060,y+.080,z+.112,.036,.014,.5),(.098,y+.074,z+.050,.034,.012,.5)],24,12)); P.metti('visiera',lungo([(-.078,y+.079,z+.100,.026,.010,.5),(0,y+.084,z+.142,.029,.011,.5),(.078,y+.079,z+.100,.026,.010,.5)],20,12))
-        for s in (1,-1): P.metti('nero',lungo([(s*.092,y-.03,z-.01,.007,.003,.5),(s*.066,y-.09,z+.02,.007,.003,.5),(s*.02,y-.122,z+.045,.007,.003,.5)],12,8))
-    else:
-        lunga=che=='capelli'; H=[sfera((0,y+.030,z-.022),.099,(.90,1.02,1.04),28)]
-        if lunga: H+=[lungo([(s*.062,y+.03,z-.03,.036,.055,0),(s*.074,y-.06,z-.045,.030,.056,0),(s*.078,y-.16,z-.030,.030,.046,0),(s*.070,y-.24,z-.015,.018,.026,0)],18,14) for s in (1,-1)]+[lungo([(0,y+.02,z-.075,.075,.036,0),(0,y-.10,z-.085,.080,.030,0),(0,y-.22,z-.085,.060,.018,0)],16,16)]
-        o=fondi(H,.0052,3,1900); taglia(o,corpo([(z+.030,0,y-.030,.060,.085,.3),(z+.20,0,y-.030,.070,.090,.3)],4,24)); P.metti('capelli',o,spigolo=1.3)
-for n,c in (('passeggero0','berretto'),('passeggero1','casco'),('passeggero2','capelli'),('autista','autista')): persona(n,c)
-print('persone',round(time.time()-T0),'s',flush=True)
-
 # ───────── Da lontano: gli stessi pezzi con molti meno triangoli
 def lontano(nome,quanto):
     P=PEZZI[nome]; Q=Parte(nome+'_lontano',P.o)
@@ -319,7 +290,6 @@ def lontano(nome,quanto):
         for v in o.data.vertices: v.co+=B(*P.o)
         Q.metti(m,o,spigolo=.7,pelle=m in ('vernice','vetro','lucido') and nome=='corpo',orienta=False)
 lontano('corpo',{'*':.16,'vernice':.35,'vetro':.2,'lucido':.5,'neve':.2}); lontano('dentro',{'*':.10,'vetro':.6}); lontano('ruota_davanti',{'*':.10}); lontano('ruota_dietro',{'*':.08})
-for n in ('passeggero0','passeggero1','passeggero2','autista'): lontano(n,{'*':.16})
 print('lontano',round(time.time()-T0),'s',flush=True)
 
 # ───────── Le ombre nelle fessure, cotte sui vertici
@@ -350,4 +320,4 @@ for nome,P in PEZZI.items():
             a=min(len(F),da+21000) if len(V)>65535 else len(F); u,inv=np.unique(F[da:a],return_inverse=True); da=a
             v=np.hstack([np.round(VA[u]*SCALA),np.round(OA[u][:,None]*32767)]); assert abs(v[:,:3]).max()<32767,(nome,m); v=v.astype('<i2'); n=np.hstack([np.round(NA[u]*127),np.zeros((len(u),1))]).astype('i1'); i=inv.reshape(-1).astype('<u2'); b=v.tobytes()+n.tobytes()+i.tobytes(); dati+=b+b'\0'*(-len(b)%4); q['parti'].append([m,len(u),len(i)]); tri+=len(i)//3
     testa.append(q); tot+=tri; print(nome,tri,'triangoli',' '.join(f'{a}:{c//3}' for a,_,c in q['parti']),flush=True)
-json.dump({'scala':SCALA,'posti':POSTI,'pezzi':testa},open(ARG[0]+'/autobus.json','w'),separators=(',',':')); open(ARG[0]+'/autobus.bin','wb').write(dati); print('in tutto',tot,'triangoli',len(dati)//1024,'KB',round(time.time()-T0),'s',flush=True)
+json.dump({'scala':SCALA,'pezzi':testa},open(ARG[0]+'/autobus.json','w'),separators=(',',':')); open(ARG[0]+'/autobus.bin','wb').write(dati); print('in tutto',tot,'triangoli',len(dati)//1024,'KB',round(time.time()-T0),'s',flush=True)

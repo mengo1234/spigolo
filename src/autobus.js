@@ -1,10 +1,9 @@
 // L'autobus della valle: i pezzi li modella Blender (strumenti/autobus.py → public/auto/autobus.*), qui prendono colore, vetro, neve, luci e movimento.
-//   const B = new AutobusVero(g, AUTOBUS)      B.pronto()   si può già disegnare?      B.muovi(c, dt, { k, gente, sci, notte })
+//   const B = new AutobusVero(g, AUTOBUS)      B.pronto()   si può già disegnare?      B.muovi(c, dt, { k, sci })
 // Finché il file non c'è (o nelle prove senza finestra) resta il modello semplice di mezzi-strada.js.
 import * as THREE from 'three'
 import { disegnabile } from './guardia.js'
 import { LUCE } from './luce.js'
-import { GenteAutobus } from './autobus-gente.js'
 
 // colore, ruvido, metallo, che cos'è: 1 vernice, 2 gomma, 3 lamiera sporca, 4 stoffa, 5 pavimento, 6 accesa, 7 neve, 8 abiti, 0 il resto
 const c3 = (h) => new THREE.Color(h).toArray(), S = {
@@ -17,7 +16,7 @@ const dove = () => (import.meta.env?.BASE_URL ?? '/') + 'auto/autobus.', VETRO =
 let file = null
 export const caricaAutobus = () => (file ??= Promise.all([fetch(dove() + 'json').then((r) => { if (!r.ok) throw Error('autobus.json: ' + r.status); return r.json() }), fetch(dove() + 'bin').then((r) => r.arrayBuffer())]).then(([t, b]) => leggi(t, b)).catch((e) => { file = null; throw e }))
 export function leggi(testa, b) {
-  let o = 0; const E = { posti: testa.posti, scala: testa.scala, pezzi: {} }
+  let o = 0; const E = { scala: testa.scala, pezzi: {} }
   for (const { nome, dove, parti } of testa.pezzi) E.pezzi[nome] = { dove, parti: parti.map(([m, v, i]) => { const q = { m, v, V: new Int16Array(b, o, v * 4), N: new Int8Array(b, o + v * 8, v * 4), I: new Uint16Array(b, o + v * 12, i) }; o += v * 12 + i * 2; o += (4 - o % 4) % 4; return q }) }
   return E
 }
@@ -25,7 +24,7 @@ export function leggi(testa, b) {
 export function forma(E, nome, vetri, tinte = {}) {
   const Q = E.pezzi[nome].parti.filter((q) => VETRO.has(q.m) === vetri); if (!Q.length) return null
   const v = Q.reduce((a, q) => a + q.v, 0), P = new Float32Array(v * 3), N = new Int8Array(v * 4), C = new Float32Array(v * 3), K = new Float32Array(v * 4), I = new Uint32Array(Q.reduce((a, q) => a + q.I.length, 0)); let a = 0, j = 0
-  for (const q of Q) { const [h, r, me, che] = S[q.m] ?? ['#ffffff', q.m === 'lente' ? 0.02 : 0.04, 0, q.m === 'lente' ? 1 : 0], col = c3(tinte[q.m] ?? h); N.set(q.N, a * 4); for (let i = 0; i < q.v; i++) { const k = a + i; for (let c = 0; c < 3; c++) { P[k * 3 + c] = q.V[i * 4 + c] / E.scala; C[k * 3 + c] = col[c] } K.set([r, me, che, q.V[i * 4 + 3] / 32767], k * 4) } for (const i of q.I) I[j++] = a + i; a += q.v }
+  for (const q of Q) { const [h, r, me, che] = S[q.m] ?? ['#ffffff', q.m === 'lente' ? 0.02 : 0.04, 0, q.m === 'lente' ? 1 : 0], col = c3(tinte[q.m] ?? h); N.set(q.N, a * 4); for (let i = 0; i < q.v; i++) { const k = (a + i) * 3, h = (a + i) * 4, n = i * 4; P[k] = q.V[n] / E.scala; P[k + 1] = q.V[n + 1] / E.scala; P[k + 2] = q.V[n + 2] / E.scala; C[k] = col[0]; C[k + 1] = col[1]; C[k + 2] = col[2]; K[h] = r; K[h + 1] = me; K[h + 2] = che; K[h + 3] = q.V[n + 3] / 32767 } for (const i of q.I) I[j++] = a + i; a += q.v }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(N, 4, true)); g.setAttribute('color', new THREE.BufferAttribute(C, 3)); g.setAttribute('cosa', new THREE.BufferAttribute(K, 4)); g.setIndex(new THREE.BufferAttribute(I, 1)); g.computeBoundingSphere(); return g
 }
 const RUMORE = `
@@ -81,34 +80,35 @@ function scritta(testo, w, h, { fondo = null, colore = '#ffb52e', punti = false,
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), punti ? new THREE.MeshBasicMaterial({ map: t }) : new THREE.MeshStandardMaterial({ map: t, transparent: !fondo, roughness: 0.4, polygonOffset: true, polygonOffsetFactor: -2 })); m.name = 'scritta'; m.castShadow = false; return m
 }
 const caso = (a, b = 0) => { const n = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return n - Math.floor(n) }, tra = (L, n) => L[Math.floor(n * L.length)]
-const GIACCHE = ['#a8281f', '#1f4f7c', '#2f6b45', '#c98a1e', '#4b3a70', '#23282e', '#d8d5cc', '#0f6f78', '#7c2f4c'], CAPPELLI = ['#20242a', '#cfc8b8', '#8f2a24', '#2b5a4c', '#d8a22c', '#e9ecee'], PELLI = ['#e2b195', '#cf9a78', '#a87452', '#7a4c33'], CALZONI = ['#1d222a', '#2c3b4c', '#3a332c', '#4a4f55'], CAPELLI = ['#2a1a10', '#5a3b20', '#8a6535', '#1a1512', '#7b7770']
 
 export class AutobusVero {
   constructor(g, modello) {
     this.g = g; this.modello = modello; this.radice = null; this.pronte = false
     if (typeof fetch === 'function' && typeof document !== 'undefined') caricaAutobus().then((E) => this.monta(E)).catch((e) => console.warn('[autobus]', e))
   }
-  monta(E) {
-    const u = this.u = { uAcceso: { value: new THREE.Vector4(0, 0, 0, 0) }, uFrena: { value: 0 } }, R = this.radice = new THREE.Group(), m = materia(u), v = cristallo(); R.name = 'autobus-vero'
+  /** A fette: un pezzo e un respiro, così il gioco non si ferma mentre l'autobus si monta. */
+  async monta(E) {
+    const respiro = () => new Promise((r) => setTimeout(r, 12))
+    const u = { uAcceso: { value: new THREE.Vector4(0, 0, 0, 0) }, uFrena: { value: 0 } }, R = new THREE.Group(), m = materia(u), v = cristallo(); R.name = 'autobus-vero'
     // da vicino il pezzo intero, da lontano quello con pochi triangoli: li cambia la distanza dalla camera
     const due = (nome, tinte, ombra, mat) => { const fai = (n) => { const o = new THREE.Mesh(forma(E, n, false, tinte), mat); o.name = n; o.castShadow = ombra; o.receiveShadow = true; return o }; if (!E.pezzi[nome + '_lontano']) return fai(nome); const L = new THREE.LOD(); L.name = nome; L.addLevel(fai(nome), 0); L.addLevel(fai(nome + '_lontano'), nome === 'corpo' ? 45 : 30, 0.06); return L }
     const md = materia(u, true), pezzo = (nome, padre, tinte, ombra = true, mat = m) => { const o = due(nome, tinte, ombra, mat); padre.add(o); const gv = forma(E, nome, true); if (gv) { const w = new THREE.Mesh(gv, v); w.name = nome + '-vetro'; w.renderOrder = 2; w.receiveShadow = true; padre.add(w) } return o }
-    pezzo('corpo', R); pezzo('dentro', R, {}, false, md)
+    pezzo('corpo', R); await respiro(); pezzo('dentro', R, {}, false, md); await respiro()
     this.ante = [0, 1, 2, 3].map((i) => { const p = new THREE.Group(), [x, y, z] = E.pezzi['anta' + i].dove; p.position.set(x, y, z); R.add(p); pezzo('anta' + i, p); return { p, s: i % 2 ? -1 : 1, x } })
     this.ruote = this.modello.assi.flatMap(([y, z], a) => [1, -1].map((s) => { const p = new THREE.Group(), q = new THREE.Group(); p.position.set(s * (a ? 1.055 : 1.035), y, z); if (s < 0) q.rotation.y = Math.PI; const o = due(a ? 'ruota_dietro' : 'ruota_davanti', {}, true, m); q.add(o); p.add(q); R.add(p); return { p, o, s, davanti: !a } }))
-    const siede = (nome, n) => { const pelle = tra(PELLI, caso(n, 4)); const o = pezzo(nome, R, { giacca: nome === 'autista' ? '#1c3d4a' : tra(GIACCHE, caso(n, 1)), cappello: tra(CAPPELLI, caso(n, 2)), pelle, calzoni: tra(CALZONI, caso(n, 3)), capelli: tra(CAPELLI, caso(n, 5)), sciarpa: tra(CAPPELLI, caso(n, 6)) }, false, md); return o }
-    this.gente = E.posti.map((p, i) => [caso(i, 12), i, p]).sort((a, b) => a[0] - b[0]).map(([, i, [x, y, z]], k) => { const o = siede('passeggero' + k % 3, i + 3); o.position.set(x, y, z); o.rotation.y = 0.16 * (caso(i, 9) - 0.5); o.scale.setScalar(0.95 + 0.08 * caso(i, 10)); o.visible = false; return o })
-    this.autista = siede('autista', 77); this.autista.position.set(0.62, 1.09, 3.02); this.posti = E.posti.map((p, i) => [caso(i, 12), p]).sort((a, b) => a[0] - b[0]).map(([, p]) => p); this.veri = new GenteAutobus(this.g.parent ?? this.g)
+    await respiro()
     // sci e bastoncini nella gerla
     this.sci = Array.from({ length: 9 }, (_, i) => { const G = new THREE.Group(), x = -0.84 + i * 0.21, col = tra(['#b2291f', '#1f5c9c', '#d9a62c', '#2f6b45', '#d9d7cf', '#59376b'], caso(i, 7)), l = 1.62 + 0.16 * caso(i, 9), sag = [], N = 22; for (let k = 0; k <= N; k++) { const t = k / N, w = 0.034 + 0.018 * (2 * t - 1) ** 2, chiude = Math.min(1, Math.sqrt(Math.max(0, (1 - t) * 9))); sag.push([w * chiude, t * l, 0.10 * Math.max(0, (t - 0.86) / 0.14) ** 2]) }
       for (const s of [1, -1]) { const g = new THREE.BoxGeometry(1, 1, 1, 2, N, 1), p = g.attributes.position; for (let k = 0; k < p.count; k++) { const [w, y, z] = sag[Math.round((p.getY(k) + 0.5) * N)]; p.setXYZ(k, p.getX(k) * 2 * w, y, (p.getZ(k) + 0.5) * 0.012 + 0.004 + z) } g.computeVertexNormals(); const o = new THREE.Mesh(g, this.lamina(col)); o.scale.z = s; o.castShadow = true; G.add(o); const a = new THREE.Mesh(new THREE.BoxGeometry(0.066, 0.24, 0.05), this.lamina('#1b1d20')); a.position.set(0, l * 0.46, s * 0.040); G.add(a) }
       for (const s of [1, -1]) { const b = new THREE.Mesh(new THREE.CylinderGeometry(0.0075, 0.0055, 1.18, 8), this.lamina('#2b2e33')); b.position.set(s * 0.055, 0.60, -0.085); b.rotation.z = s * 0.03; G.add(b); const h = new THREE.Mesh(new THREE.CapsuleGeometry(0.016, 0.09, 3, 8), this.lamina(col)); h.position.set(s * 0.072, 1.22, -0.085); G.add(h) }
       G.position.set(x, 0.525, -4.47); G.rotation.set(0.030 + 0.02 * caso(i, 8), 0.1 * (caso(i, 3) - 0.5), 0.05 * (caso(i, 8) - 0.5)); G.visible = false; R.add(G); return G })
+    await respiro()
     const metti = (o, x, y, z, ry = 0) => { o.position.set(x, y, z); o.rotation.y = ry; R.add(o); return o }, LED = { fondo: '#050403', punti: true }
     metti(scritta('7  VALLE · FUNIVIA', 1.62, 0.21, LED), 0, 2.53, 3.762); metti(scritta('7', 0.24, 0.17, LED), -0.42, 2.09, -4.215, Math.PI); metti(scritta('7 FUNIVIA', 0.78, 0.15, LED), -1.128, 2.16, 1.54, -Math.PI / 2)
     this.avviso = metti(scritta('prossima: Funivia', 0.66, 0.12, LED), 0, 2.62, 2.63, Math.PI)
     for (const s of [1, -1]) { metti(scritta('AUTOLINEE DELLA VALLE', 1.9, 0.125, { colore: '#f3efe2', px: 1024 }), s * 1.1535, 2.56, s > 0 ? -1.2 : -2.0, s * Math.PI / 2).rotation.x = 0; metti(scritta('Valle', 0.66, 0.24, { colore: '#f3efe2', px: 512, peso: 'italic 800' }), s * 1.205, 0.78, s > 0 ? -3.42 : -3.42, s * Math.PI / 2) }
     metti(scritta('AP 407 VL', 0.52, 0.11, { fondo: '#e9ebea', colore: '#15171a', px: 512 }), 0, 0.465, -4.312, Math.PI); metti(scritta('AP 407 VL', 0.52, 0.11, { fondo: '#e9ebea', colore: '#15171a', px: 512 }), 0, 0.48, 4.312)
+    this.u = u; this.radice = R; if (this.detto) { const t = this.detto; this.detto = undefined; this.scrive(t) }
     this.g.add(R); R.visible = false; R.traverse((o) => { if (o.isMesh) o.userData.condivisa = false })
   }
   lamina(c) { return ((this.lam ??= {})[c] ??= new THREE.MeshStandardMaterial({ color: c, roughness: 0.38 })) }
@@ -116,13 +116,11 @@ export class AutobusVero {
   pronto() { return (this.pronte ||= !!this.radice && disegnabile(this.radice)) }
   /** Il tabellone dentro: la prossima fermata, o quello che c'è da dire (null = di nuovo la fermata). */
   scrive(t) { const o = this.avviso; if (!o || this.detto === t) return; this.detto = t; const n = scritta(t ?? 'prossima: Funivia', 0.66, 0.12, { fondo: '#050403', punti: true, colore: t ? '#ff5a3c' : '#ffb52e' }); o.material.map.dispose(); o.material.map = n.material.map; n.geometry.dispose(); n.material.dispose() }
-  /** Le persone vere, se sono vicine e pronte: allora le figure sedute si spengono. */
-  viaggiano(persone, dt, dist, gente, sterzo) { if (this.radice) { const si = this.pronte && this.veri.passo(persone, this.g.matrix, this.posti, dt, { quanti: gente, dist, sterzo }); this.vere = si; this.autista.visible = !si; if (si) for (const o of this.gente) o.visible = false } }
-  muovi(c, dt, { k = 0, gente = 0, sci = 0 } = {}) {
+  muovi(c, dt, { k = 0, sci = 0 } = {}) {
     if (!this.radice) return; const buio = LUCE.uGiorno?.value?.w ?? 0, U = this.u; this.t = (this.t ?? 0) + dt
     for (const { p, s, x } of this.ante) { p.rotation.y = -s * 1.42 * k; p.position.x = x - 0.05 * k }
     for (const { p, o, s, davanti } of this.ruote) { o.rotation.x = c.giro * s; if (davanti) p.rotation.y = c.sterzo }
-    this.gente.forEach((o, i) => (o.visible = !this.vere && i < Math.min(12, gente))); this.sci.forEach((o, i) => (o.visible = i < sci))
+    this.sci.forEach((o, i) => (o.visible = i < sci))
     const lampo = k > 0 && (this.t * 1.5) % 1 < 0.5 ? 1 : 0; U.uAcceso.value.set(buio, Math.max(0.25, buio), Math.max(0.35, buio), lampo); U.uFrena.value = c.frena ? 1 : 0
   }
 }
