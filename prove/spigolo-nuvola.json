@@ -1,1 +1,1 @@
-[{"dove":"ubuntu","nome":"a","fai":"ANGOLO=swiftshader ASPETTA=1200000 node prove/testa-attore.mjs prove/uscite/nuvola kassian,rudi collo"},{"dove":"ubuntu","nome":"b","fai":"ANGOLO=swiftshader ASPETTA=1200000 node prove/testa-attore.mjs prove/uscite/nuvola fumagalli,milo collo"}]
+[{"dove":"ubuntu","nome":"a","fai":"ANGOLO=swiftshader ASPETTA=1200000 node prove/testa-attore.mjs prove/uscite/nuvola kassian,rudi collo"},{"dove":"ubuntu","nome":"b","fai":"ANGOLO=swiftshader ASPETTA=1200000 node prove/testa-attore.mjs prove/uscite/nuvola fumagalli,greta collo"}]
