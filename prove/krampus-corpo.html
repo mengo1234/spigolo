@@ -1,0 +1,37 @@
+<!doctype html><meta charset=utf8><base href="../"><style>body{margin:0;background:#222}canvas{display:block}</style><canvas id=c></canvas>
+<script type=module>
+// I Krampus interi, da vicino, con la luce di prova del gioco. Si usa con: node prove/krampus-corpo.mjs
+import * as THREE from 'three'
+import '../src/scena.js'
+import { metti } from '../src/qualita.js'
+import { luceStudio, SOLE } from '/prove/luce-studio.js'
+import { Persone } from '../src/persone.js'
+import { KrampusCorpo, KRAMPUS } from '../src/krampus-corpo.js'
+metti('ultra'); const r = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), antialias: true, preserveDrawingBuffer: true }); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.toneMapping = THREE.CustomToneMapping; r.toneMappingExposure = .76; r.setPixelRatio(1)
+const A = { r, scena: new THREE.Scene() }; luceStudio(A); const s = A.scena, c = new THREE.PerspectiveCamera(30, 1, .05, 200), so = A.sole; Object.assign(so.shadow.camera, { left: -1.5, right: 1.5, top: 1.5, bottom: -1.5 }); so.shadow.normalBias = .004; so.shadow.camera.updateProjectionMatrix(); so.target.position.set(0, 1.1, 0); so.target.updateMatrixWorld(); so.position.copy(SOLE).multiplyScalar(80).add(so.target.position)
+const neve = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.MeshStandardMaterial({ color: 0xe8edf2, roughness: .95 })); neve.rotation.x = -Math.PI / 2; neve.receiveShadow = true; s.add(neve)
+const mondo = { scena: s, altezza: () => 0, normale: () => new THREE.Vector3(0, 1, 0), aggiorna() {} }; mondo.persone = new Persone(mondo); const TUTTI = {}, V = (...a) => new THREE.Vector3(...a), colpi = []
+const prendi = async (id) => { if (!TUTTI[id]) { const t = performance.now(), k = TUTTI[id] = await KrampusCorpo.nasce(id, mondo); s.add(k.gruppo); k.suona = (i, f) => colpi.push([i, +f.toFixed(2)]); console.log('foto nato', id, Math.round(performance.now() - t), 'ms') } return TUTTI[id] }
+/** Le pose di prova: solo per le foto, i movimenti veri sono in krampus-mosse.js. */
+const posa = (k, che, t) => {
+  const P = k.P, f = Math.sin(t * 6.6), g = Math.cos(t * 6.6); P.azzera(); P.by = -.03
+  if (che === 'corre') { P.by = -.07 + .03 * Math.abs(g); P.gira('Spine', 12); P.gira('Spine1', 6, f * 9); P.avanti(); P.piede('L', .11, .02 + .14 * Math.max(0, g), .30 * f); P.piede('R', -.11, .02 + .14 * Math.max(0, -g), -.30 * f); P.mano('L', .42, 1.12, .12 - .3 * f); P.mano('R', -.42, 1.12, .12 + .3 * f); k.gruppo.position.set(0, 0, t * 2.6 - 4) }
+  else if (che === 'agguato') { P.by = -.12; P.gira('Spine', 14); P.gira('Spine1', 8); P.gira('Head', -14, 8, 6); P.avanti(); P.piede('L', .22, 0, .16, 18); P.piede('R', -.22, 0, -.12, -24); P.mano('L', .46, 1.50, .42); P.mano('R', -.46, 1.34, .46) } else { P.gira('Spine1', 3 + Math.sin(t * 1.4)); P.gira('Head', -2, 4, 2); P.avanti(); P.piede('L', .15, 0, .03, 12); P.piede('R', -.15, 0, -.03, -14); P.mano('L', .40, 1.02, .16); P.mano('R', -.40, 1.02, .16) }
+  P.dita('L', .42, .3, .2); P.dita('R', .42, .3, .2); P.avanti()
+}
+const inquadra = (k, az, d, y, fov, w, h) => { r.setSize(w, h, false); c.fov = fov; c.aspect = w / h; c.updateProjectionMatrix(); const q = V(k.gruppo.position.x, y, k.gruppo.position.z), a = az * Math.PI / 180; c.position.set(q.x + Math.sin(a) * d, y + d * .03, q.z + Math.cos(a) * d); c.lookAt(q); so.target.position.copy(q); so.target.updateMatrixWorld(); so.position.copy(SOLE).multiplyScalar(80).add(q); r.render(s, c) }
+/** celle: [chi, posa, secondi, gradi, distanza, altezza del centro, campo, mandibola 0..1]. */
+window.scene = async (celle, colonne, w, h) => {
+  const F = document.createElement('canvas'), g = F.getContext('2d'); F.width = colonne * w; F.height = Math.ceil(celle.length / colonne) * h; g.font = '15px sans-serif'; g.fillStyle = '#fff'
+  for (const [i, [id, che, fino, az, d, y, fov = 30, apri = 0]] of celle.entries()) { const k = await prendi(id); for (const q of Object.values(TUTTI)) q.gruppo.visible = q === k; k.gruppo.position.set(0, 0, 0); k.molla = null; for (const q of k.campane) q.prima = null
+    for (let t = 0; t < fino; t += 1 / 60) { posa(k, che, t); k.passo(1 / 60, d, { apri }) } inquadra(k, az, d, y * (k.P.scala), fov, w, h); g.drawImage(r.domElement, i % colonne * w, Math.floor(i / colonne) * h); g.fillText(`${id} ${che}`, i % colonne * w + 6, Math.floor(i / colonne) * h + 17) }
+  console.log('foto colpi di campana', colpi.length, JSON.stringify(colpi.slice(0, 8))); return F.toDataURL('image/jpeg', .93)
+}
+/** Quanti ms costa un Krampus a quella distanza, 1280x720: la mediana di tre misure con lui meno quella senza. passo: i conti sul processore. */
+window.costo = async (id, d, n = 30) => {
+  const k = await prendi(id); for (const q of Object.values(TUTTI)) q.gruppo.visible = q === k; k.gruppo.position.set(0, 0, 0); for (let i = 0; i < 30; i++) { posa(k, 'fermo', i / 60); k.passo(1 / 60, d) } let t0 = performance.now(); for (let i = 0; i < 200; i++) k.passo(1 / 60, d); const passo = (performance.now() - t0) / 200
+  const gl = r.getContext(), b = new Uint8Array(4), leggi = () => gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, b), una = () => { leggi(); const t = performance.now(); for (let i = 0; i < n; i++) inquadra(k, 20, d, d < 2 ? 1.6 : 1.05, 34, 1280, 720); leggi(); return (performance.now() - t) / n }, tre = () => { una(); return [una(), una(), una()].sort((x, y) => x - y)[1] }
+  const con = tre(), tri = r.info.render.triangles; k.gruppo.visible = false; const senza = tre(); return { id, d, ms: +(con - senza).toFixed(2), scena: +senza.toFixed(2), passo: +passo.toFixed(3), triangoli: tri - r.info.render.triangles }
+}
+window.pronto = true; void KRAMPUS
+</script>
