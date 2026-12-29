@@ -40,3 +40,7 @@ Ruote viste nello studio (otto modelli) e nel gioco sulle auto parcheggiate (suv
 - Modello nuovo da Blender (`strumenti/autobus.py` → `public/auto/autobus.*`), `src/autobus.js`, persone vere sedute `src/autobus-gente.js`.
 - `src/autobus-viaggio.js`: il giocatore sale dalla porta davanti, cammina nel corridoio, si tiene ai pali, si siede (vista dagli occhi), prenota la fermata, scende. Provato solo senza grafica: `node prove/autobus-viaggio.mjs`.
 - Da fare: foto nello studio dopo l'ultima cottura (la scocca rifatta non è ancora stata vista) e nel gioco con `prove/spigolo-autobus.mjs` (mai lanciata); poi correzioni e `strumenti/su-main.mjs`.
+
+## Carrozzerie delle auto
+- Guarnizioni e fughe continue (`src/guarnizioni.js`), portellone del pickup in tinta, sporco senza nuvolette, vaschette delle maniglie con l'orlo e lamiera spianata sotto (`spiana` in `src/auto.js`).
+- Visto nello studio su tutti i modelli, non in partita dopo le ultime maniglie. Difetto piccolo: la manica sinistra oltre il finestrino nella compatta.

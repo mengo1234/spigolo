@@ -26,7 +26,7 @@ if (cosa !== 'studio') {
     })
     const foto = async (n) => { const r = await p.evaluate(() => T.scatta()), q = await p.evaluate(() => { const B = T.B(), c = B?.c ?? T.bus?.(); return { stato: B?.stato ?? null, v: c && +c.v.toFixed(1), x: B?.x?.toFixed(2), z: B?.z?.toFixed(2) } }); writeFileSync(`${FOTO}/gioco-${n}.jpg`, Buffer.from(r.jpg.split(',')[1], 'base64')); dice(n, r.triangoli, 'triangoli', r.chiamate, 'chiamate', JSON.stringify(q)) }
     const arriva = await p.evaluate(async () => {
-      const { M, S, d, sc } = T, F = M.paese.traffico.bus; if (!F) return 'niente fermata'; T.bus = () => M.paese.traffico.auto.find((c) => c.bus); const nx = -F.tz, nz = F.tx, x = F.x + nx * 6, z = F.z + nz * 6; S.giro.vai(x, z, Math.atan2(-nx, nz)); d.v = 0; sc.salta = true; M.prepara(x, z); await T.muto(60, () => { d.v = 0 })
+      const { M, S, d, sc } = T; S.giro.vai(256, -1340, 0); d.v = 0; sc.salta = true; M.prepara(256, -1340); await T.muto(900, () => { d.v = 0; return M.paese?.traffico?.bus && M.paese.traffico.viaggio && M.paese.gente?.gruppo?.pronto }); const F = M.paese.traffico?.bus; if (!F) return 'niente fermata'; T.bus = () => M.paese.traffico.auto.find((c) => c.bus); const nx = -F.tz, nz = F.tx, x = F.x + nx * 6, z = F.z + nz * 6; S.giro.vai(x, z, Math.atan2(-nx, nz)); d.v = 0; sc.salta = true; M.prepara(x, z); await T.muto(60, () => { d.v = 0 })
       const P = M.pedone; if (!P) return 'niente pedone'; P.scendi(Math.atan2(-nx, nz)); d.x = x; d.z = z; const n = await T.muto(30 * 150, () => T.bus()?.porte && T.B()?.mezzo?.g.visible); return n < 0 ? 'non è arrivato' : 'arrivato dopo ' + (n / 30).toFixed(0) + ' s'
     }); dice('autobus', arriva); if (!arriva.startsWith('arrivato')) male++
     else {

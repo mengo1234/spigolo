@@ -43,6 +43,7 @@ export function serratura(seme) { const r = caso(seme, 71); return r < 0.45 ? 'c
 export function passeggero(P, t, o, dura = 3.1) {
   const da = P.fa === 'resta' ? null : o.afferra + P.ritardo + (P.fa === 'telefona' ? 0.5 : 0), tardi = o.siede - 0.6
   if (P.uscito !== undefined) { const u = t - P.uscito; return u < dura ? { fase: 'scende', u } : { fase: 'fuori', u: u - dura } }
+  if (o.occupata) return { fase: 'siede', u: 0 } // da quella parte c'è già qualcuno: si aspetta il proprio turno
   if (da !== null && da < tardi && t >= da && o.parte == null) { P.uscito = t; return { fase: 'scende', u: 0 } }
   if (o.parte != null && o.ferma > 0.7 + P.ritardo * 0.5) { P.uscito = t; P.fa = P.fa === 'aiuta' || P.fa === 'resta' ? 'scappa' : P.fa; return { fase: 'scende', u: 0 } } // appena ti fermi, scende
   return { fase: 'siede', u: 0 }
