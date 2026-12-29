@@ -1,3 +1,6 @@
+import { MANICHE_FAMIGLIA } from './abiti-npc-maniche.js'
+import { FAMIGLIA } from './abiti-npc-famiglia.js'
+import { PERSONALE } from './abiti-npc-personale.js'
 import { deposita } from './manto-gente.js'
 import { MOTO_PISTA } from './abiti-npc-moto.js'
 import { U0, V0, LARGO, FONDO } from './cappuccio-stoffa.js'
@@ -35,9 +38,11 @@ export function molleggia(s, D, o, I, t) {
 export const ORLI = /* glsl */`
 void orla(vec4 a, vec4 b, vec4 c, inout vec3 nn, inout vec3 t){
   if (chi.w > 63.5 || dot(a, a) < 1e-9) return; float tipo = mod(chi.w + .1, 32.) - .1, z = floor(chi.z + .5), strato = z > 254.5 ? 9. : capoBase(mod(z, 16.)), w = 0., dentro = .004, giro = 0., onda = 1.; bool testa = false; vec4 m; float x = abs(position.x), y = position.y;
+${PERSONALE}
   // Zip, linguette e tasche condividono il movimento del pannello.
   if (strato == 13. && ((chi.x >= 15. && chi.x < 20.) || chi.x >= 64.)) strato = 0.;
   bool guscio = strato < .5 && ((chi.x >= 15. && chi.x < 20.) || chi.x >= 64.);
+${MANICHE_FAMIGLIA}
   bool calzone = strato == 3. && chi.x >= 25. && chi.x < 30.;
   if (strato < 2.5) {
 ${MOTO_PISTA}
@@ -63,6 +68,7 @@ ${MOTO_PISTA}
       // originale, così la cerniera e gli inserti seguono la stessa curva.
       vec3 bacino = osso(0,int(chi.y+.5),p);
       t = mix(t,bacino,bordo * (.29 + .31 * piega + .32 * fronte));
+${FAMIGLIA}
       w *= .40; giro *= .52; onda = .58; dentro = .002;
     }
   }
