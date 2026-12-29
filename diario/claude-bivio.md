@@ -75,6 +75,7 @@ Restano da vedere: luce dei lumi di notte, fluidità sui telefoni.
 Dopo, non in questo giro: sentieri a piedi e altre attività.
 
 ## Dove mi sono fermato
-- **Fatto**: chi arriva piano al salto finisce nel passaggio basso; radura senza la costa di neve in mezzo (con prova); frasche del salto più folte, penne e frecce più grandi, borchie attaccate ai campanacci. Terreno e costo passano sulla versione finale. Le discese con sci e tavola passavano prima dell'ultimo ritocco (la spalla che sfuma ai bordi della radura); dopo, a PC carico, sono scadute a 75 s senza esito.
-- **Non visto in partita**: tutto ciò che è venuto dopo il primo giro (imbocchi, bosco fra le linee, salto, larice, ghiandaia, insegna). Le forme le ho viste solo in un disegno di prova fatto con Node, senza luci, bosco e materiali del gioco. La prova coi costi in Ultra non ha ancora girato.
-- **Prossimo passo**: rifare `bivio-discese` sci e tavola, poi guardare le foto. Il giro Mac 52408881788 è in coda ma fotografa `61be83c7`, senza questi ultimi ritocchi.
+- **Visto in partita, da fermo e in Ultra**: giro Mac 52408881788 (su `61be83c7`, con tre discese filmate) e foto sul PC (su `5a9ac659`). Insegna intera, alberi fra le linee, salto e passaggio basso leggibili arrivando, larice con lanterne nella radura senza più la costa di neve. Nelle tre discese dei Mac nessuna caduta, chi va piano non vola, 3 campanacci su 3; niente massi né persone sulle linee. Il giro risulta fallito solo perché nella parte "prima" il browser non si è aperto.
+- **Costo in Ultra**: il bivio pesa 163-183 mila triangoli e 23 chiamate, su 2,3-4,0 milioni e 318-525 della scena. I millisecondi misurati (50-340) ballano troppo, su macchine condivise, per dire quanto costi il bivio da solo.
+- **Fatto dopo le foto, non visto in partita**: il cartello del primo bivio, che da 30 m era piccolo e dietro allo sciatore, ora è 1,7 volte più grande e sopra la sua testa. Visto solo nel disegno di prova con Node.
+- **Prossimo passo**: rivedere il primo bivio col cartello nuovo. Restano da vedere le lanterne di notte e il gioco sul telefono.
