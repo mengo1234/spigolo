@@ -13,7 +13,7 @@ const pagina = async (nome) => {
   await p.exposeFunction('salva', (n, foto) => { writeFileSync(join(DOVE, `${versione}-${n}.jpg`), Buffer.from(foto, 'base64')); console.log(versione, n) })
   await p.goto(`http://127.0.0.1:${E.PORTA ?? 5410}/prove/${nome}.html`); await p.waitForFunction('window.pronto'); return p
 }
-const ORA = ['tre', 'donne', 'ms'] // senza argomenti (i giri sui Mac) solo quello che si sta rifacendo; vuoto = tutto
+const ORA = ['ms'] // senza argomenti (i giri sui Mac) solo quello che si sta rifacendo; vuoto = tutto
 const vuole = (n) => parti.length ? parti.includes(n) : !ORA.length || ORA.includes(n)
 try {
   if (vuole('pista')) await (await pagina('gente')).evaluate(async () => {
@@ -101,8 +101,8 @@ try {
   if (vuole('ms')) await (await pagina('persone-studio')).evaluate(async () => {
     const { K } = ST, { Corpo } = await import('/src/movimenti.js'), T = ['sciatrice', 'sciatore', 'cameriera', 'cameriere', 'piumino', 'nonno'], cuce = [], gl = ST.r.getContext(), px = new Uint8Array(4), G = []; ST.pulisci()
     for (let i = 0; i < 20; i++) { const t = performance.now(), q = ST.aggiungi(T[i % 6], 40 + i, (i % 5 - 2) * .8, -(i / 5 | 0) * .9, 0); cuce.push(performance.now() - t); const c = new Corpo(q.posa, i); c.x = (i % 5 - 2) * .8; c.z = -(i / 5 | 0) * .9; c.suolo = () => 0; G.push([c, q]) }
-    const quadri = [], conti = []; for (let k = 0; k < 90; k++) { const t0 = performance.now(); K.aria(k / 60, 0, 0, 0); for (const [c, q] of G) { c.riposo(); c.quadro(1 / 60, q.riga) } const t1 = performance.now(); ST.scatta([0, 1, -1], 10, 5, .1, 45); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); if (k > 29) { conti.push(t1 - t0); quadri.push(performance.now() - t1) } }
-    const mezzo = (L) => +L.sort((a, b) => a - b)[L.length >> 1].toFixed(2), alto = (L) => +L.sort((a, b) => a - b)[L.length * .95 | 0].toFixed(2); await window.salva('ms', btoa(JSON.stringify({ persone: 20, quadro: [mezzo(quadri), alto(quadri)], pose: [mezzo(conti), alto(conti)], cucire: [mezzo(cuce), alto(cuce)] })))
+    const quadri = [], conti = []; let tri = 0; for (let k = 0; k < 330; k++) { const t0 = performance.now(); K.aria(k / 60, 0, 0, 0); for (const [c, q] of G) { c.riposo(); c.quadro(1 / 60, q.riga) } const t1 = performance.now(); tri = ST.scatta([0, 1, -1], 10, 5, .1, 45); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); if (k > 29) { conti.push(t1 - t0); quadri.push(performance.now() - t1) } }
+    const mezzo = (L) => +L.sort((a, b) => a - b)[L.length >> 1].toFixed(2), alto = (L) => +L.sort((a, b) => a - b)[L.length * .95 | 0].toFixed(2); await window.salva('ms', btoa(JSON.stringify({ persone: 20, triangoli: tri, terzi: [0, 1, 2].map((t) => mezzo(quadri.slice(t * 100, t * 100 + 100))), quadro: [mezzo(quadri), alto(quadri)], pose: [mezzo(conti), alto(conti)], cucire: [mezzo(cuce), alto(cuce)] })))
   })
   if (vuole('tu')) await (await pagina('persone-studio')).evaluate(async () => {
     const { THREE: T } = ST; (await import('/src/qualita.js')).metti('ultra'); const { Sciatore, posaIdeale } = await import('/src/sciatore.js'); ST.pulisci()
