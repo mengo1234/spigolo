@@ -7,8 +7,8 @@ const PRONTO = 0.5, SU = 1.15, PASSO = 0.42, FALCATA = 0.3, lerp = (a, b, k) => 
 /** Le mani che adesso non reggono niente: [sinistra, destra]. */
 export function mani(p) { const o = [true, !p.d.sci]; for (const q of p.cose ?? []) if (!q.via && !q.persa) { if (q.lato === 'L') o[0] = false; if (q.lato === 'R') o[1] = false; if (q.lato === 'X') o[0] = o[1] = false } if (!p.senzaVetro && p.m.bicchiere >= 0) o[p.m.bicchiere] = false; return o }
 
-/** Da che parte si esce: il capo della panca libero (nessuno seduto in mezzo, niente in fondo), il più comodo per la porta. null: si è chiusi dai vicini. */
-export function uscita(P, p, porta = p.porta) {
+/** Da che parte si esce: il capo della panca libero (nessuno seduto in mezzo, niente in fondo), il più comodo per la porta. null: si è chiusi dai vicini, e in `chi` ci sono, lato per lato, quelli che chiudono. */
+export function uscita(P, p, porta = p.porta, chi = null) {
   const c = p.corpo, q = p.m.panca; if (!q || !Number.isFinite(q.u) || !Number.isFinite(q.v) || !Number.isFinite(q.d)) return null
   // assi del tavolo: U lungo la panca, W verso il tavolo; w = 0 al centro del sedile
   const stretto = q.d < 0.6, v = Math.sign(q.v) || 1, G = c.giro - (v < 0 ? 0 : Math.PI), U = [Math.cos(G), -Math.sin(G)], W = [Math.sin(c.giro), Math.cos(c.giro)], x0 = c.x, z0 = c.z, dove = (u, w) => ({ x: x0 + U[0] * (u - q.u) + W[0] * w, z: z0 + U[1] * (u - q.u) + W[1] * w })
@@ -16,11 +16,15 @@ export function uscita(P, p, porta = p.porta) {
   for (const l of [-1, 1]) {
     const u1 = l * capo, fine = dove(u1, passo); if (l * (u1 - q.u) < 0.1 || P.chiuso?.(p, fine.x, fine.z, 0.2)) continue
     const libero = (o) => { const dx = o.x - x0, dz = o.z - z0, u = dx * U[0] + dz * U[1], w = dx * W[0] + dz * W[1]; return l * u < 0.05 || l * u > l * (u1 - q.u) + 0.4 || w < -0.4 || w > 0.62 }
-    if (p.gruppo.gente.some((o) => o !== p && o.rif.stato !== 'via' && !libero(o.corpo)) || p.gruppo.eroe && !libero(p.gruppo.eroe)) continue
+    const C = p.gruppo.gente.filter((o) => o !== p && o.rif.stato !== 'via' && !libero(o.corpo)); if (C.length) { chi?.push(C); continue } if (p.gruppo.eroe && !libero(p.gruppo.eroe)) continue
     // la porta sta dietro la panca o oltre il tavolo: prima si gira attorno all'angolo
     const dx = (porta?.[0] ?? fine.x) - x0, dz = (porta?.[1] ?? fine.z) - z0, u = q.u + dx * U[0] + dz * U[1], w = dx * W[0] + dz * W[1], oltre = w > 0.3, angolo = l * u >= capo + 0.3 || l * u >= capo && !oltre ? null : dove(l * (capo + (oltre ? 0.34 : 0.08)), oltre ? dentro : -fuori), testa = oltre && angolo && dove(l * (capo + 0.34), passo + 0.12) /* in testa al tavolo ci stanno i bastoncini: si passa più larghi */
     if (angolo && P.chiuso?.(p, angolo.x, angolo.z, 0.1)) continue; const via = Math.abs(u1 - q.u) + (angolo ? Math.hypot(angolo.x - fine.x, angolo.z - fine.z) + Math.hypot(angolo.x - x0 - dx, angolo.z - z0 - dz) : Math.hypot(u - u1, w)); if (!m || via < m.via) m = { via, l, D: Math.abs(u1 - q.u), dir: [U[0] * l, U[1] * l], passo, testa, indietro: stretto ? 0.075 : 0.03 /* il bacino sta sopra la panca, le cosce non toccano il bordo del tavolo */, angolo, mezzo: capo - 0.33 - l * q.u, ls: l * (v < 0 ? 1 : -1) }
   } return m
+}
+/** Chi è chiuso fa alzare chi gli sta accanto, dalla parte con meno gente: `alza(q)` lo fa andare, e torna falso se quello non può. Torna falso se non si muove nessuno. */
+export function faiPosto(P, p, puo, alza) {
+  const chi = []; if (uscita(P, p, p.porta, chi)) return true; const L = chi.filter((C) => C.every((q) => q.rif.stato === 'entra' || puo(q))).sort((a, b) => a.length - b.length)[0]; if (!L) return false; for (const q of L) if (q.rif.stato !== 'entra') alza(q); return true
 }
 /** Comincia ad alzarsi. Torna falso se non c'è una via d'uscita. */
 export function lasciaPanca(P, p) { const E = p.corpo.siede ? uscita(P, p) : null; p.lascia = E && { ...E, t: 0, fase: 'mani', giro: p.corpo.giro, libere: mani(p) }; return !!E }
