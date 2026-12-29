@@ -51,8 +51,10 @@ export class LagoVita {
     const ora = l < (this.acceso ? LONTANO : VICINO); if (ora !== this.acceso) { this.acceso = ora; for (const o of [this.ferme, this.lame, this.mazze, this.disco, ...this.stock, this.dadi]) o.visible = ora; if (!ora) { this.solchi.o.visible = false; this.hockey.esce() } } if (!ora) return
     this.t += dt; this.parla.passo(dt, d); this.crepe.passo(dt); this.hockey.passo(dt, d); this.birilli.passo(dt, d); this.gente.passo(dt, d); this.disegna(); this.solchi.passo(dt)
   }
+  /** La gente si è appena mossa (persone.js): lame, mazze e birilli vanno dove sono mani e piedi adesso. Una volta sola, dopo l'ultimo gruppo. */
+  dopoGente(g) { if (!this.acceso || !this.gente) return; const L = [this.hockey, this.birilli, this.gente].filter((q) => q.gruppo?.pronto); if (L.at(-1)?.gruppo === g) this.disegna() }
   // ───────── Le cose che si muovono: chi le ha le scrive in lista, qui vanno sullo schermo
-  metti(v, i, x, y, z, ry = 0, rx = 0, rz = 0) { v.setMatrixAt(i, M.compose(P.set(x, y, z), Q.setFromEuler(E.set(rx, ry, rz)), UNO)) }
+  metti(v, i, x, y, z, ry = 0, rx = 0, rz = 0) /* ordine: giro, poi pendenza, poi rollio */ { v.setMatrixAt(i, M.compose(P.set(x, y, z), Q.setFromEuler(E.set(rx, ry, rz)), UNO)) }
   disegna() {
     const H = this.hockey, D = H.partita.disco; this.metti(this.disco, 0, D.x, this.y + D.y, D.z, D.gira); this.disco.count = 1; this.disco.instanceMatrix.needsUpdate = true
     let n = 0; const lame = (figure) => { for (const f of figure) if (f.p.liv < 4 && f.p.riga >= 0) for (const q of f.lame ?? []) if (n < 28) this.metti(this.lame, n++, q.x, this.y + q.y, q.z, -q.r, 0, -q.rolla) }; lame(H.persone); lame(this.gente.persone); this.lame.count = n; this.lame.instanceMatrix.needsUpdate = true
