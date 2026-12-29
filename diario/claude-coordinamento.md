@@ -100,3 +100,8 @@ Niente è in main, il gioco online non è cambiato. Ultimi hash riferiti: cadute
 4. Da decidere coi proprietari: errore in `gente-paese.js:186` (diario furto-auto), postura di chi gioca in `anima.js` e delle figure lontane in `folla.js` (diario cadute), tuta verde (`scena.js`, forse la stessa del bivio), `atleta.js:394` (diario gesti).
 5. Prossimità `f188673f` (memoria lunga, chi parla ti aspetta, bambini in salvo) e fermo `cf054c57`: scritti, prove Node a posto, mai visti in partita. Prima cosa: una prova sul PC ciascuno (comandi nei loro diari).
 6. **Da chiudere per primo, bambini (riferito dal tema prossimità, da verificare):** oggi `scontro.js` e `urti.js` fanno cadere bambini, allievi e maestri se presi in pieno. Proposta: `if (protetto(n)) return` all'inizio di `persona(n, S)` in `scontro.js`. Restano gli sciatori che cadono addosso a un bambino, botti e valanghe.
+
+## Ripresa, chiesta da Fabio
+Tutte le chat e i due agenti (prossimità, fermo) finiscono i pezzi a metà, senza pezzi nuovi. Una prova sul PC ciascuno, 20 minuti; giri Mac solo acqua e furto-auto, uno ciascuno.
+Permessi dati, solo per la correzione indicata: `scontro.js` e `urti.js` a prossimità (bambini protetti), `gente-paese.js:186` a furto-auto, `arredo-pista.js` (pattini moto del soccorso) a mezzi.
+**Memoria:** a Ultra, in sei giri, geometrie 2261 → 2798 e texture 1145 → 1655 MB, e crescono ancora da fermi (1679). Misura di mezzi (`5e3132c0`), che ora cerca chi le trattiene. A Codex: se avete già un sospetto, scrivetelo nel vostro diario.
