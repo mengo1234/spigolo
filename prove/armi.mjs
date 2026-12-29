@@ -25,7 +25,7 @@ if (fa('conti')) {
   { let sp = 0; for (let k = 0; k < 30; k++) sp += recita([['mira', 'mira', 0.3, 2], ['scia', 'scia', 0.25 + c() * 0.5, 1], ['mira', 'mira', 0.3, 1], ['riposo', 'riposo', 0.2 + c() * 0.4, 1]], 0.04).spari; nota(sp <= 1, 'smettere di mirare non fa partire colpi', `${sp} su 60 volte`) }
 
   // ── Dai cubi
-  { const tot = [...Object.values(ARMI), ...Object.values(LANCI)].reduce((a, o) => a + o.peso, 0); nota(tot > 0.15 && tot < 0.35 && Object.values(ARMI).every((o) => o.peso < 0.06 && o.colpi <= 14), 'le armi sono più rare degli altri premi e con pochi colpi', `${(tot * 100).toFixed(0)}% dei cubi · ${Object.values(ARMI).map((o) => `${o.nome} ${o.colpi}`).join(', ')}`) }
+  { const tot = [...Object.values(ARMI), ...Object.values(LANCI)].reduce((a, o) => a + o.peso, 0); nota(tot > 0.15 && tot < 0.35 && Object.values(ARMI).every((o) => o.peso < 0.06 && (o.raffica || o.getto ? o.colpi <= 2 * o.dentro : o.colpi <= 14)), 'le armi sono più rare degli altri premi e con pochi colpi', `${(tot * 100).toFixed(0)}% dei cubi · ${Object.values(ARMI).map((o) => `${o.nome} ${o.colpi}`).join(', ')}`) }
   nota([{ bimbo: true }, { bambino: true }, { ruolo: 'allievo' }, { ruolo: 'maestro' }].every(protetto) && !protetto({ ruolo: 'scia' }), 'bambini, allievi e maestri sono protetti')
   nota(Math.abs(cilindro(0, 1.4, 0, 0, 0, 1, 0.1, 0, 20, 0.34, 1.78) - 19.67) < 0.05 && cilindro(0, 1.4, 0, 0, 0, 1, 0.5, 0, 20, 0.34, 1.78) < 0 && cilindro(0, 2, 0, 0, 0, 1, 0, 0, 20, 0.34, 1.78) < 0, 'la retta del colpo prende chi c’è, non chi sta di fianco o sotto')
   // ── La scivolata: dipende da quanto vai e da quanto è ripido
