@@ -15,13 +15,17 @@ for(const [query,rev] of [['?base','390d9e29'],['?orli','a8a2b11b'],['?fianco','
   sorgenti.set(new URL('../'+file+query,import.meta.url).href,
     codice.replace("'./fianco-leggero.js'","'./fianco-leggero.js?congelato'").replace("'./bacino-sagome.js'","'./bacino-sagome.js"+query+"'"))
 }
+// Isola il vecchio taglio a parità di fianco, bacino e giacca.
+const taglio=new URL('../src/pantaloni-sagome.js?taglio',import.meta.url).href
+sorgenti.set(taglio,execFileSync('git',['show','8c3e85d3:src/pantaloni-sagome.js'],{encoding:'utf8'}))
 const hook=registerHooks({load(url,c,next) {
   if(sorgenti.has(url)) return {format:'module',source:sorgenti.get(url),shortCircuit:true}
   const m=next(url,c)
   const {pathname,search}=new URL(url)
   if(pathname.endsWith('/folla.js')){
     let source=m.source.toString()
-    if(search) source=source.replace(/(\.\/(?:bacino|pantaloni)-sagome\.js)'/g,"$1"+search+"'")
+    if(search==='?taglio') source=source.replace("'./pantaloni-sagome.js'","'./pantaloni-sagome.js?taglio'")
+    else if(search) source=source.replace(/(\.\/(?:bacino|pantaloni)-sagome\.js)'/g,"$1"+search+"'")
     return {...m,source:source+'\nexport { griglia,nuovoBanco,busto,gamba,bacino }'}
   }
   return m
@@ -34,6 +38,7 @@ const primaCurva={...await import('../src/folla.js?primaCurva'),...await import(
 const primaFianchi={...await import('../src/folla.js?primaFianchi'),...await import('../src/bacino-sagome.js?primaFianchi')}
 const primaArchi={...await import('../src/folla.js?primaArchi'),...await import('../src/bacino-sagome.js?primaArchi')}
 const nuova={...await import('../src/folla.js'),...await import('../src/bacino-sagome.js')}
+const taglioPrima={...await import('../src/folla.js?taglio'),...await import('../src/bacino-sagome.js')}
 hook.deregister()
 
 function superfici(mod,J,C,lod){
@@ -135,7 +140,18 @@ for(const id of [8,0,2,5]) for(const fermo of [false,true]){
     const c=superfici(orli,orli.sarto.giunti(posa),C,lod)
     const modifica=!fermo && (id===8 ? k===5 || k===7 || k===8 : k>=7 && k<=9)
     const reale=superfici(primaArchi,primaArchi.sarto.giunti(posa),C,lod)
+    const intermedia=superfici(taglioPrima,taglioPrima.sarto.giunti(posa),C,lod)
     const candidata=superfici(nuova,nuova.sarto.giunti(posa),C,lod)
+    // I confronti storici più sotto conservano tutte le identità originali.
+    // Verifica anche il nuovo taglio contro la giacca corrente sulle 528 pose.
+    assert.deepEqual(candidata.T,intermedia.T)
+    assert.deepEqual(candidata.B,intermedia.B)
+    assert.deepEqual(misura(candidata,nuova.sarto.PARTE.busto),{coppie:0,mm:0},[id,fermo,k,lod].join('/'))
+    if(lod || C.tavola || (fermo ? k===7 : k>=4 && k<=9))assert.deepEqual(candidata.G,intermedia.G)
+    else {
+      integrita(intermedia,candidata)
+      assert(scoperti(candidata,lod)<=scoperti(intermedia,lod))
+    }
     const estremita=id===8 ? fermo && [6,7].includes(k) : !fermo && [8,9].includes(k)
     // L'orlo risponde anche al carico laterale. Isola il vecchio confronto
     // sugli stessi pantaloni e verifica poi la nuova superficie in curva.
@@ -209,6 +225,9 @@ for(const id of [8,0,2,5]) for(const fermo of [false,true]){
     // Ripeti con il fianco in produzione, comprese le pose fuori curva.
     const inizio=superfici(primaFianchi,primaFianchi.sarto.giunti(posa),C,lod)
     assert(scoperti(candidata,lod)<=scoperti(inizio,lod),nome+' vita rispetto a 8c3e85d3')
+    integrita(reale,intermedia)
+    assert.deepEqual(misura(intermedia,parte),{coppie:0,mm:0},nome+' solo fianco')
+    assert(scoperti(intermedia,lod)<=scoperti(reale,lod),nome+' vita dopo fianco')
     const cambia=['B','G','T'].some(k=>candidata[k].P.some((x,i)=>x!==reale[k].P[i]))
     if(cambia)variati++
     assert.deepEqual(misura(candidata,parte),{coppie:0,mm:0},nome+' variante attuale')
