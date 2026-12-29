@@ -51,7 +51,7 @@ export class Vela {
     const g = this.g = new THREE.BufferGeometry(); this.p = viva(VERT); g.setAttribute('position', this.p); vestiViva(g, VERT, C, G, W); g.setIndex(I); this.m = new THREE.Mesh(g, sostanza()); this.m.castShadow = this.m.receiveShadow = true; this.m.frustumCulled = false
     const n = TRATTI * NODI * FACCE, f = this.f = new THREE.BufferGeometry(), FC = new Float32Array(n * 4), FG = new Float32Array(n * 4), J = [], K0 = new THREE.Color(CORDA), K1 = new THREE.Color(ARANCIO)
     for (let s = 0; s < TRATTI; s++) { const c = s >= GRAPPOLI.length * 3 ? K1 : K0; for (let i = 0; i < NODI * FACCE; i++) { const o = (s * NODI * FACCE + i) * 4; FC.set([c.r, c.g, c.b, 0], o); FG.set([i % FACCE / FACCE, floor(i / FACCE) * 14, SOSTANZE.corda, 0], o) } for (let k = 0; k < NODI - 1; k++) for (let q = 0; q < FACCE; q++) { const a = (s * NODI + k) * FACCE + q, b = (s * NODI + k) * FACCE + (q + 1) % FACCE; J.push(a, b, a + FACCE, b, b + FACCE, a + FACCE) } }
-    this.fp = viva(n); f.setAttribute('position', this.fp); vestiViva(f, n, FC, FG, new Float32Array(n * 4)); f.setIndex(J); this.funi = new THREE.Mesh(f, sostanza()); this.funi.castShadow = true; this.funi.frustumCulled = false
+    this.fp = viva(n); f.setAttribute('position', this.fp); vestiViva(f, n, FC, FG, new Float32Array(n * 4)); f.setIndex(J); this.funi = new THREE.Mesh(f, sostanza()); this.funi.castShadow = this.funi.receiveShadow = true; /* lo stesso programma della stoffa: aprendola in volo le funi ci sono dal primo fotogramma */ this.funi.frustumCulled = false
     this.nodi = new Float32Array(TRATTI * NODI * 3); this.o = new THREE.Group(); this.o.add(this.m, this.funi); this.o.userData.senzaPiede = true
   }
   /** suolo(x, z): la neve nel sistema della vela, o null in volo. */
