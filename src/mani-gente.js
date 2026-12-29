@@ -19,22 +19,9 @@ export function mani(B, z, ossa, I, guanto) {
     const o = (e) => ossa[I[`${l}_${e}`]], s = l === 'L' ? 1 : -1, W = o('Hand'), d = uni(meno(o('Finger2'), W)); let a = meno(o('Finger1'), o('Finger4')); a = uni(a.map((x, i) => x - dot(a, d) * d[i])); const c = [d[1] * a[2] - d[2] * a[1], d[2] * a[0] - d[0] * a[2], d[0] * a[1] - d[1] * a[0]].map((x) => -x * s), seg = []
     for (let f = 0; f < 5; f++) { const A = [0, 1, 2].map((g) => o(`Finger${f}${g || ''}`)); A.push(A[2].map((x, i) => x + (x - A[1][i]) * .9)); let h = dot(meno(A[0], W), d); for (let g = 0; g < 3; g++) { const e = meno(A[g + 1], A[g]), L = Math.hypot(...e); seg.push({ a: A[g], e: uni(e), L, h, f, g }); h += L } }
     for (const q of V) { if (Math.sign(q.p[0]) !== s) continue; let best = null, bd = .017; for (const g of seg) { const r = meno(q.p, g.a), t = dot(r, g.e); if (t < (g.g ? -.002 : .006) || t > g.L + .012) continue; const x = r.map((y, i) => y - g.e[i] * t), D = Math.hypot(...x); if (D < bd) { bd = D; best = { h: g.h + t, q: dot(x, c) / Math.max(.004, D), f: g.f } } }
-      const r = meno(q.p, W), h = best ? best.h : dot(r, d), lato = dot(q.n, c), dorso = best ? .5 * best.q + .5 * lato : lato; q.v = .5 + .5 * Math.max(-1, Math.min(1, dorso))
+      const r = meno(q.p, W), h = best ? best.h : dot(r, d), lato = dot(q.n, c), dorso = best ? .5 * best.q + .5 * lato : lato; q.u = Math.min(1, Math.max(0, (h + GUANTO.da) / GUANTO.largo)); q.v = .5 + .5 * Math.max(-1, Math.min(1, dorso))
       // imbottitura: nocche e dorso gonfi, il cinturino al polso stringe
-      const g = S(.1, .6, dorso) * (.0022 * Math.exp(-(((h - .088) / .012) ** 2)) * (best?.f === 0 ? 0 : 1) + .0012 * S(.02, .05, h)) - .0018 * Math.exp(-(((h - .004) / .011) ** 2)); q.p = q.p.map((x, i) => x + q.n[i] * g)
-      // La distanza lungo la falange più vicina serve per l'imbottitura.
-      // Per il disegno salterebbe di diversi mm fra pollice, mano e dita.
-      // Proietta invece sullo stesso asse il guanto già imbottito. Il primo
-      // solco precede di 2 mm il centro del dorso, quello delle nocche segue
-      // la convessità del guanto. Al cinturino restano le quote originali.
-      const pelle = meno(q.p, W), quota = dot(pelle, d)
-      const stampa = S(.014, .032, quota), nocche = S(.047, .070, quota)
-      const rilievo = .64 * Math.max(0, dot(pelle, c))
-      const anticipo = (.002 + (rilievo - .002) * nocche) * S(.118, .090, quota)
-      const u = h + (quota + anticipo - h) * stampa
-      q.u = Math.min(1, Math.max(0, (u + GUANTO.da) / GUANTO.largo))
-    }
-  }
+      const g = S(.1, .6, dorso) * (.0022 * Math.exp(-(((h - .088) / .012) ** 2)) * (best?.f === 0 ? 0 : 1) + .0012 * S(.02, .05, h)) - .0018 * Math.exp(-(((h - .004) / .011) ** 2)); q.p = q.p.map((x, i) => x + q.n[i] * g) } }
   const b = new ArrayBuffer(V.length * PASSO), i16 = new Int16Array(b), u16 = new Uint16Array(b), i8 = new Int8Array(b), u8 = new Uint8Array(b)
   V.forEach((q, k) => { const o = k * PASSO, h = o >> 1; for (let a = 0; a < 3; a++) { i16[h + a] = Math.round(q.p[a] / SCALA); i8[o + 6 + a] = Math.round(q.n[a] * 127) } u8[o + 9] = q.t; u16[h + 5] = q.u * 65535; u16[h + 6] = q.v * 65535; for (let a = 0; a < 4; a++) { u8[o + 14 + a] = q.o[a]; u8[o + 18 + a] = q.w[a] } })
   return { i16, i8, u8, i: new Uint16Array(T), v0: 0, n: V.length, i0: 0, m: T.length, strato: guanto ? 12 : z.strato }
