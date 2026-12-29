@@ -3,9 +3,11 @@
 import { PI, caso, gira, box, metti, tronco, curvo, mossa, balla, pallet, gomma, lamiera, corno, teschio, campanaccio, pelliccia, neveSu, duna, sasso, corda, pestata, ciocche, colora, ruggine, tornio, velo, fili, nuvole } from './krampus-cose.js'
 import { lanterna, candela, botte } from './arredi-fini.js'
 import { legnaia, slitta } from './edile.js'
+import { deriva, ghiaccioli, scaffale, banchetto, mantello, intreccio, sacco, cassa, sgabello, mazzo } from './krampus-vita.js'
+import { maschera } from './krampus-park.js'
 
 /** Una parete da A a B (viste da fuori, da sinistra a destra) alta `alto(t)`: assi in piedi tutte diverse fuori, tavole coricate dentro. `buchi`: [da, a, giù, su] in metri lungo la parete. */
-function parete(C, K, A, B, alto, { buchi = [], seme = 1, assi = K.assi, giu = -0.12 } = {}) {
+export function parete(C, K, A, B, alto, { buchi = [], seme = 1, assi = K.assi, giu = -0.12 } = {}) {
   const L = Math.hypot(B[0] - A[0], B[1] - A[1]), g = Math.atan2(-(B[1] - A[1]), B[0] - A[0])
   C.entro(A[0], 0, A[1], g, () => { // qui la parete corre lungo +x e fuori è +z
     let u = 0, k = 0; while (u < L - 0.03) { const w = Math.min(L - u, 0.13 + 0.12 * caso(seme + k * 1.7)), c = u + w / 2, h = alto(c / L) + 0.02 + 0.09 * caso(seme * 3 + k * 2.3) * (caso(k + seme) > 0.5 ? 1 : 0.2), m = caso(seme * 5 + k * 3.1) > 0.94 ? K.dipinte[k % 4] : assi[Math.floor(caso(seme * 7 + k * 5.3) * assi.length)], z = 0.055 + 0.016 * caso(k * 7 + seme), st = (caso(k * 11 + seme) - 0.5) * 0.02
@@ -16,7 +18,7 @@ function parete(C, K, A, B, alto, { buchi = [], seme = 1, assi = K.assi, giu = -
   })
 }
 /** Il pavimento di tavole coi travi sotto, e le cataste che lo tengono in piano sul pendio. */
-function fondo(C, K, w, d, suolo, seme, ruote = false) {
+export function fondo(C, K, w, d, suolo, seme, ruote = false) {
   let x = -w / 2, k = 0; while (x < w / 2 - 0.04) { const l = Math.min(w / 2 - x, 0.16 + 0.07 * caso(k + seme)); C.smussa([x + l / 2, -0.018 - 0.004 * caso(k * 3), -d / 2], [x + l / 2, -0.018 - 0.004 * caso(k * 5), d / 2], l - 0.004, 0.036, K.dentro[Math.floor(caso(k * 2.3 + seme) * 3)], 0.005); x += l; k++ }
   for (const z of [-d / 2 + 0.12, 0, d / 2 - 0.12]) tronco(C, K.scorza, [-w / 2 - 0.25, -0.15, z], [w / 2 + 0.25, -0.15, z], 0.105, 0.095, seme + z)
   if (!ruote) for (const a of [-1, 0, 1]) for (const b of [-1, 1]) { const u = a * (w / 2 - 0.3), v = b * (d / 2 - 0.12), q = suolo(u, v); for (let y = -0.29, i = 0; y > q - 0.1 && i < 14; y -= 0.13, i++) { const s = caso(i + seme + a) * 0.14 - 0.07, e = i % 2; tronco(C, i % 3 ? K.tronco : K.scorza, [u - (e ? 0.3 : 0) + s, y, v - (e ? 0 : 0.3)], [u + (e ? 0.3 : 0) + s, y, v + (e ? 0 : 0.3)], 0.066, 0.062, i + seme * 3 + a) } }
@@ -54,9 +56,9 @@ function tenda(C, K, x, h, lato, seme) {
 /** Mensola con candele, scodelle e una bottiglia. */
 function mensola(C, K, x, y, w, seme) { C.smussa([x - w / 2, y, 0.13], [x + w / 2, y, 0.13], 0.22, 0.03, K.assi[1], 0.006); for (const u of [-w / 2 + 0.12, w / 2 - 0.12]) tronco(C, K.scorza, [x + u, y - 0.2, 0.03], [x + u, y - 0.02, 0.2], 0.018, 0.016, seme + u); candela(C, K.M, x - w * 0.3, y + 0.016, 0.13, seme); candela(C, K.M, x + w * 0.36, y + 0.016, 0.12, seme + 3); C.lume(x, y + 0.2, 0.3, 1.6, '#ffbf78', { trema: 1, forza: 1.1 })
   C.in(1, () => { for (let k = 0; k < 3; k++) metti(C, K.dentro[k], tornio([[0, 0.004], [0.035, 0], [0.062, 0.03], [0.07, 0.055], [0.064, 0.055], [0.05, 0.025], [0, 0.012]], { lati: 20 }), [x - 0.05, y + 0.016 + k * 0.02, 0.13]); metti(C, K.M.T('lastra', 0x3a5a34, { neve: 0 }), tornio([[0, 0], [0.036, 0], [0.038, 0.01], [0.038, 0.15], [0.03, 0.18], [0.013, 0.21], [0.013, 0.26], [0.016, 0.262], [0.016, 0.27], [0, 0.27]], { lati: 20, duro: true }), [x + w * 0.16, y + 0.016, 0.12]) }) }
-const cumuli = (C, K, w, d, suolo, seme) => { for (const [a, b, g, l] of [[-w / 2 - 0.7, -0.2, PI / 2, d + 1.4], [w / 2 + 0.7, -0.3, -PI / 2, d + 1.2], [0.2, -d / 2 - 0.8, 0, w + 2]]) C.entro(a, 0, b, g, () => duna(C, K.neve, l + 1.6, 3.6, 0.42 + 0.22 * caso(seme + a), seme + a, (x, z) => { const c = Math.cos(g), s = Math.sin(g); return suolo(a + x * c + z * s, b - x * s + z * c) })) }
+const cumuli = (C, K, w, d, suolo, seme) => deriva(C, K, w, d, suolo, seme)
 /** Gradini di tronco spaccato dalla neve alla porta. */
-function gradini(C, K, z, suolo, seme, w = 1.3) {
+export function gradini(C, K, z, suolo, seme, w = 1.3) {
   const q = suolo(0, z + 0.7), n = Math.max(1, Math.ceil(-q / 0.2)), R = 0.30, passo = (k) => [-(k + 0.6) * (-q / n), z + 0.2 + k * R]
   for (let k = 0; k < n; k++) { const [y, v] = passo(k); C.smussa([-(w - 0.1 * caso(k + seme)) / 2, y, v], [(w - 0.1 * caso(k * 3 + seme)) / 2, y + 0.012 * (caso(k * 5 + seme) - 0.5), v + 0.03 * (caso(k * 7 + seme) - 0.5)], 0.29, 0.055, K.assi[k % 6], 0.012) }
   if (n < 3) { for (let k = 0; k < n; k++) { const [y, v] = passo(k); for (const l of [-0.45, 0.45]) tronco(C, K.scorza, [l, suolo(l, v) - 0.1, v], [l, y - 0.02, v], 0.06, 0.055, k + l + seme) } return }
@@ -81,7 +83,10 @@ export function capo(C, K, c, suolo) {
   // dentro
   C.entro(0, 0, -Z + 0.045, 0, () => { appesi(C, K, 0, 1.72, 2.6, 3); mensola(C, K, 0, 1.28, 0.9, 5) }); for (const a of [-1, 1]) letto(C, K, a * (w - 0.7) / 4, -Z + 1.3, 0, 5 + a)
   stufaBidone(C, K, -w / 2 + 0.75, Z - 0.75, cima + 0.35, 2); C.entro(w / 2 - 0.4, 0, Z - 0.8, 0, () => { box(C, K.assi[2], 0.5, 0.36, 0.85, 0.02, [0, 0.19, 0]); box(C, K.assi[4], 0.54, 0.07, 0.89, 0.03, [0, 0.41, 0]); for (const z of [-0.28, 0.28]) box(C, K.ferro, 0.56, 0.02, 0.05, 0.006, [0, 0.45, z]); C.entro(0, 0.447, 0, 0.5, () => pelliccia(C, K, 0.44, 0.55, 8, 0.045)) })
-  C.entro(0, 0.03, 0.75, 0.2, () => pelliccia(C, K, 1.5, 1.05, 14, 0.035, K.pelo[1])); gira(C, [0, 2.3, 0.2], [0, 0, 0], () => { corda(C, K.spago, [0, cima - H + 0.95 - 1.55, 0], [0, 0, 0], 0, 0.007); lanterna(C, K.M, 0, -0.3, -0.22) })
+  C.entro(w / 2 - 0.045, 0, 0.25, -PI / 2, () => scaffale(C, K, 0, 1.15, 4)); C.entro(-w / 2 + 0.045, 0, -1.55, PI / 2, () => { for (const [k, x] of [-0.35, 0.25].entries()) mantello(C, K, x, 1.62, 5 + k * 3) }); C.entro(0, 0, -Z + 0.05, 0, () => { gira(C, [0, 2.32, 0.06], [0.08, 0, 0], () => teschio(C, K, 1.5)); for (const [k, x] of [-1.25, 1.25].entries()) gira(C, [x, 2.12, 0.05], [0.06, 0, 0], () => maschera(C, K, k * 2 + 2)) })
+  banchetto(C, K, -w / 2 + 0.72, 0.35, PI / 2, 3, maschera); intreccio(C, K, 0.35, 0.95, 0.85, 2); sacco(C, K, w / 2 - 0.42, 0, -0.75, 6, 0.9); cassa(C, K, -0.02, 0, -Z + 0.42, 0, 5, 0.62, 0.34, 0.42); for (const [k, z] of [-1.4, -0.5, 1.2].entries()) mazzo(C, K, 0.5 - k * 0.45, cima - 0.42, z, k); for (const [k, x] of [-2.2, -1.55, 1.7, 2.3].entries()) mazzo(C, K, x, H + 0.32, 0.4 * (k % 2), k + 5)
+  C.entro(1.5, 0.03, 0.2, 1.2, () => pelliccia(C, K, 1.1, 0.8, 14, 0.035, K.pelo[1])); gira(C, [0, 2.3, 0.2], [0, 0, 0], () => { corda(C, K.spago, [0, cima - H + 0.95 - 1.55, 0], [0, 0, 0], 0, 0.007); lanterna(C, K.M, 0, -0.3, -0.22) })
+  for (const l of [-1, 1]) { const x = l * (w / 2 + 0.53), y = H - 0.55 * S + 0.02; ghiaccioli(C, K, [x, y, -Z - 0.55], [x, y, Z + 0.62], 64, 4 + l, 0.5) } for (const [k, x] of [-2.35, 2.45].entries()) gira(C, [x, 1.55, Z + 0.10], [0.06, 0, 0], () => maschera(C, K, k * 3 + 1))
   // fuori: il teschio, i campanacci sul filo, la legna e la slitta contro il muro
   gira(C, [0, 2.72, Z + 0.17], [0.12, 0, 0], () => teschio(C, K, 1.55)); corda(C, K.spago, [-1.5, 2.52, Z + 0.14], [1.5, 2.52, Z + 0.14], 0.22, 0.01); for (const [k, x] of [-1.1, -0.66, 0.7, 1.14].entries()) gira(C, [x, 2.52 - 0.22 * (1 - (x / 1.5) ** 2), Z + 0.16], [0, 0.4 * k, 0.05], () => campanaccio(C, K, 1.1 + 0.25 * caso(k + 3)))
   C.lume(0, 1.75, 0.9, 3.0, '#ffc78c', { forza: 2.6 }); pestata(C, K, 0.2, Z + 2.6, 1.5, 2.0, suolo, 3); C.entro(0, 0, Z - 0.36, 0, () => tenda(C, K, 0, 1.98, 1, 7)); gradini(C, K, Z, suolo, 4); C.entro(w / 2 + 0.18, 0, 0.4, PI / 2, () => legnaia(C, K.M, 0, 0, 2.2, 1.15, 0, Math.max(suolo(w / 2 + 0.3, 0.4), -0.6))); cumuli(C, K, w, d, suolo, 3)
@@ -100,6 +105,7 @@ export function lunga(C, K, c, suolo) {
   for (const [x, y, g] of [[-w / 2 + 0.62, 0.52, 0], [w / 2 - 0.68, 0.5, 0.04], [w / 2 - 0.70, 1.36, -0.05]]) gira(C, [x, y, Z + 0.17], [PI / 2, g, 0], () => pallet(C, K, x * 3 + y)); gira(C, [-0.35, 2.32, Z + 0.14], [0.1, 0, 0.06], () => teschio(C, K, 1.05))
   C.entro(0, 0, -Z + 0.045, 0, () => { appesi(C, K, 0.6, 1.5, 3.4, 8) }); for (const k of [-1, 0, 1]) letto(C, K, k * (w - 0.7) / 3, -Z + 1.3, 0, 21 + k * 3)
   stufaBidone(C, K, -w / 2 + 0.9, Z - 0.7, HA + 0.95, 6); C.entro(-w / 2 + 0.06, 0, -0.1, PI / 2, () => mensola(C, K, 0, 1.3, 1.0, 9)); gira(C, [0.1, 1.95, 0.8], [0, 0, 0], () => lanterna(C, K.M, 0, -0.2, -0.22)); C.entro(0.5, 0.03, 0.9, -0.3, () => pelliccia(C, K, 1.7, 0.95, 24, 0.035)); C.entro(w / 2 - 0.55, 0.21, Z - 0.75, 0, () => balla(C, K, 9))
+  C.entro(w / 2 - 0.045, 0, -0.15, -PI / 2, () => scaffale(C, K, 0, 1.3, 7, [0.4, 0.82, 1.24, 1.62])); C.entro(0, 0, -Z + 0.05, 0, () => { for (const [k, x] of [-2.6, -1.95].entries()) mantello(C, K, x, 1.55, 2 + k * 5) }); banchetto(C, K, -0.95, 0.75, 0.15, 6, maschera); intreccio(C, K, -1.0, 0.75, 1.0, 5); C.entro(-1.15, 0, -Z + 0.42, 0, () => cassa(C, K, 0, 0, 0, 0, 8, 0.5, 0.32, 0.4)); C.entro(1.2, 0, -Z + 0.42, 0, () => cassa(C, K, 0, 0, 0, 0, 3, 0.5, 0.32, 0.4)); sacco(C, K, -w / 2 + 0.42, 0, 0.75, 2, 0.85); sacco(C, K, -w / 2 + 0.38, 0, 0.30, 11, 0.7); for (let k = 0; k < 8; k++) mazzo(C, K, -3.1 + k * 0.82, h(-0.05) + 0.10, 0.04, k); ghiaccioli(C, K, [-w / 2 - 0.45, h(-Z - 0.62) + 0.20, -Z - 0.72], [w / 2 + 0.45, h(-Z - 0.62) + 0.20, -Z - 0.72], 80, 7, 0.6); gira(C, [-2.15, 1.75, Z + 0.10], [0.05, 0, 0], () => maschera(C, K, 6))
   C.lume(px + 0.2, 1.7, 0.2, 3.2, '#ffc78c', { forza: 2.6 }); pestata(C, K, px, Z + 3.2, 1.4, 1.9, suolo, 6); C.entro(0, 0, Z - 0.36, 0, () => tenda(C, K, px, 1.96, -1, 12)); C.entro(px, 0, 0, 0, () => gradini(C, K, Z, (a, b) => suolo(a + px, b), 8)); cumuli(C, K, w, d, suolo, 7); botte(C, K.M, -w / 2 + 0.4, Z + 0.75, suolo(-w / 2 + 0.4, Z + 0.75) - 0.03)
 }
 /** Una ruota di carro: mozzo tornito, dodici razze, corona coi cerchi di ferro. Asse lungo z. */
@@ -120,5 +126,6 @@ export function carro(C, K, c, suolo) {
   // il timone e le corna sul davanti
   tronco(C, K.tronco, [-w / 2 - 0.1, asse + 0.05, 0], [-w / 2 - 2.3, suolo(-w / 2 - 2.3, 0) + 0.1, 0.15], 0.07, 0.05, 91); for (const l of [-1, 1]) tronco(C, K.tronco, [-w / 2 - 0.05, asse + 0.03, l * 0.6], [-w / 2 - 1.1, (asse + suolo(-w / 2 - 1.1, 0)) / 2 + 0.05, 0.04], 0.05, 0.045, 93 + l); gira(C, [-w / 2 - 0.12, H + 0.72, 0], [0.1, -PI / 2, 0], () => teschio(C, K, 1.25))
   for (const k of [-1, 1]) letto(C, K, k * (w - 0.7) / 4, -Z + 1.3, 0, 41 + k * 2); C.entro(0, 0, -Z + 0.045, 0, () => { appesi(C, K, 0, 1.5, 1.5, 13); mensola(C, K, 0, 1.12, 0.6, 15) }); gira(C, [px, 2.1, 0.5], [0, 0, 0], () => lanterna(C, K.M, 0, -0.24, -0.22)); C.lume(px, 1.7, 0.2, 2.6, '#ffc78c', { forza: 2.4 })
+  C.entro(w / 2 - 0.045, 0, 0.2, -PI / 2, () => scaffale(C, K, 0, 0.95, 9, [0.4, 0.8, 1.18])); C.entro(-w / 2 + 0.045, 0, 0.55, PI / 2, () => mantello(C, K, 0, 1.52, 7)); intreccio(C, K, px + 0.2, 0.55, 0.62, 4); sgabello(C, K, 1.35, 0.95, 5); sacco(C, K, -w / 2 + 0.42, 0, 1.15, 4, 0.75); for (let k = 0; k < 4; k++) mazzo(C, K, -1.5 + k * 0.95, volta(0) - 0.12, 0.05, k + 2)
   pestata(C, K, px, Z + 2.2, 1.5, 1.7, suolo, 9); C.entro(0, 0, Z - 0.36, 0, () => tenda(C, K, px, 1.9, 1, 16)); C.entro(px, 0, 0, 0, () => gradini(C, K, Z + 0.1, (a, b) => suolo(a + px, b), 12, 1.0)); corda(C, K.spago, [1.0, 1.98, Z + 0.12], [w / 2 + 0.2, 1.9, Z + 0.12], 0.14, 0.009); for (const [k, x] of [1.35, 1.8, 2.3].entries()) gira(C, [x, 1.95 - 0.13 * (1 - ((x - 1.95) / 1) ** 2), Z + 0.14], [0, k, 0], () => campanaccio(C, K, 0.95 + 0.15 * k)); slitta(C, K.M, w / 2 - 0.7, Z + 0.28, suolo(w / 2 - 0.7, Z + 0.3), 0, true)
 }

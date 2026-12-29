@@ -3,7 +3,7 @@
 // Niente punti nuovi: solo un indice più lungo, contato una volta a fettine mentre il villaggio si monta.
 export const CELLE = [0.04, 0.09], DA = [36, 82] // cellette, e da quanti metri valgono
 /** Oltre questa distanza paglia, pelo e chiodi (sotto i 3 cm) sono meno di un punto. */
-export const MINUZIE = 40
+export const MINUZIE = 26
 const FETTA = 8000
 
 /** Un indice con i punti raccolti in cellette di `lato`: i triangoli che si chiudono spariscono. `P` = [x, y, z…]; un passo ogni `FETTA` punti. */

@@ -1,12 +1,14 @@
 // Il campo dei Krampus per chi scia: i salti alzano la neve, i muri fermano, e nel villaggio non nasce niente che non sia suo.
 // Solo conti, niente grafica: vale anche prima che le capanne siano montate. A piedi i muri veri li sente calpestio.js dalle maglie di `mondo.krampus`.
 import { POSTI, CENTRO, quotaPark, versoLocale, nelVillaggio } from './krampus-posti.js'
+import { CartelloKrampus } from './krampus-cartello.js'
 export { nelVillaggio }
 
 const SALTI = POSTI.rampe.filter((r) => r.tipo === 'salto'), { sin, cos, hypot, abs, min, max, atan2 } = Math
 /** Rettangoli { x, z, giro, w, d } a metà misura; `salto` è la faccia sotto un ciglio: ferma chi arriva dal basso, non chi ci vola sopra. */
 const CORPI = [
   ...POSTI.capanne.map((c) => ({ x: c.x, z: c.z, giro: c.giro, w: c.w / 2 + 0.15, d: c.d / 2 + 0.15 })),
+  ...POSTI.altre.filter((c) => !c.vuoto).map((c) => ({ x: c.x, z: c.z, giro: c.giro, w: c.w ? c.w / 2 + 0.15 : c.r * 0.86, d: c.d ? c.d / 2 + 0.15 : c.r * 0.86 })),
   { ...POSTI.fuoco, w: 0.8, d: 0.8 }, { x: POSTI.tavolo.x, z: POSTI.tavolo.z, giro: POSTI.tavolo.giro, w: POSTI.tavolo.w / 2, d: 0.95 },
   { x: POSTI.attrezzi.x, z: POSTI.attrezzi.z, giro: POSTI.attrezzi.giro, w: 1.6, d: 0.3 },
   ...[0, 2].map((k) => { const [a, b] = POSTI.spalti.slice(k, k + 2); return { x: (a.x + b.x) / 2, z: (a.z + b.z) / 2, giro: a.giro, w: 1.6, d: 0.5 } }),
@@ -34,5 +36,6 @@ export function campoKrampus(mondo, S) {
   S.davanti = (x, z, rotta) => verso(x, z, rotta, 45, 4)?.[1] ?? davanti(x, z, rotta)
   S.corridoio = (x, z, largo, rampe) => (!rampe && nelVillaggio(x, z)) || corridoio(x, z, largo, rampe)
   mondo.urto = (x, z) => { const d = mondo.tu; return (mondo.aPiedi ? null : urtoCampo(x, z, d?.y != null ? d.y - mondo.altezza(x, z) : 0)) ?? urto(x, z) }
+  const passo = S.passo?.bind(S), targa = S.targaKrampus = new CartelloKrampus(); if (passo) S.passo = (dt, d) => { targa.passo(dt, d.x, d.z); return passo(dt, d) } // la scritta in alto quando arrivi
   return S
 }

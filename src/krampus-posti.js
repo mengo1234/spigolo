@@ -47,6 +47,11 @@ export const POSTI = {
   /** L'imbocco nord, quello nascosto: si stacca dalla pista e passa la palizzata sette metri dopo il primo punto. Da qui si esce anche. */
   imbocco: { x: 208, z: 1258, giro: 0, via: [[209.5, 1246], [206, 1266], [207.5, 1290]] },
   arrivo: { x: 224, z: 1314, giro: -PI / 2 },
+  /** Le cose strane del villaggio (krampus-strane.js): non cambiano letti, sedute e porte. `giro`: dove guardano. `r` o `w, d`: l'ingombro di chi scia; `vuoto` si attraversa. */
+  altre: [
+    { id: 'cerchio', x: 209, z: 1361.5, giro: PI, r: 6.4, vuoto: true }, { id: 'bottega', x: 247.5, z: 1345.5, giro: -PI / 2 - 0.55, w: 5.8, d: 4, dentro: true }, { id: 'tenda', x: 241, z: 1327.5, giro: -PI / 2 - 0.1, r: 2.9, dentro: true },
+    { id: 'vedetta', x: 256, z: 1335, giro: -PI / 2, r: 1.7 }, { id: 'albero', x: 233.5, z: 1350, giro: PI, r: 0.6 }, { id: 'gigante', x: 229.6, z: 1322.6, giro: PI / 2 + 0.35, r: 1.4 }, { id: 'giogo', x: 199.6, z: 1318.4, giro: PI / 2 - 0.1, w: 5.2, d: 0.6 }, { id: 'carbonaia', x: 250, z: 1321.5, giro: 0.4, r: 2.2 },
+  ],
 }
 
 /** Quanto le cose del campo alzano la neve in (x, z): la fisica lo somma al terreno, e dal ciglio si vola. Zero ovunque altro. */
