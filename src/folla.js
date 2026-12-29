@@ -520,7 +520,7 @@ const SACCHI = {
   lampo: { alto: 0.39, w: 0.118, d: 0.108, file: [[0, 0.5, 0.3], [0.03, 0.86, 0.80], [0.13, 1, 1], [0.30, 1, 1.02], [0.52, 0.98, 0.98], [0.70, 0.95, 0.88], [0.84, 0.88, 0.70], [0.93, 0.74, 0.50], [0.98, 0.52, 0.28], [1, 0.3, 0.14]], tasca: [3, 5] },
 }
 function zaino(B, J, C, lod) {
-  const S = SACCHI[C.zaino] ?? SACCHI.cresta, L = lineaBusto(J, C), q = verso(J.su, J.fr), dietro = L.punto(0.60, -Math.PI / 2, -0.004), giu = L.punto(0.20, -Math.PI / 2, 0).sub(J.petto).dot(J.su), base = J.petto.clone().addScaledVector(J.su, giu + 0.02), dz = dietro.clone().sub(J.petto).dot(J.fr)
+  const S = SACCHI[C.zaino] ?? SACCHI.cresta, L = lineaBusto(J, C), q = verso(J.su, J.fr), dietro = L.punto(0.60, -Math.PI / 2, -0.004), sale = (t) => L.punto(t, -Math.PI / 2, 0).sub(J.petto).dot(J.su), giu = Math.max(sale(0.10), sale(0.88) - S.alto), base = J.petto.clone().addScaledVector(J.su, giu), /* appeso alle spalle: la cima sta fra le scapole */ alla = (y) => { let a = 0.05, b = 0.95; for (let i = 0; i < 14; i++) { const m = (a + b) / 2; if (sale(m) < giu + y) a = m; else b = m } return a }, dz = dietro.clone().sub(J.petto).dot(J.fr)
   const file = lod === 0 ? S.file.map((_, i) => i) : lod === 1 ? [0, 1, 2, 4, 6, 7, 9] : [0, 1, 6, 9], m = [16, 10, 6][lod], e = (x, k) => Math.sign(x) * Math.abs(x) ** k
   const angoli = lod === 0 ? [0.5, 0.56, 0.63, 0.70, 0.735, 0.77, 0.86, 0.94, 1] : lod === 1 ? [0.5, 0.62, 0.735, 0.86, 1] : [0.5, 0.68, 1] // mezzo giro fitto dove la tasca fa lo spigolo; davanti alla schiena è piatto
   const giro = [...angoli.map((x) => (x - 0.5) * 2 * Math.PI - Math.PI), 0.45], nj = giro.length // da −π (fianco) per −π/2 (fuori) a 0 (l'altro fianco), poi si chiude contro la schiena
@@ -533,13 +533,13 @@ function zaino(B, J, C, lod) {
   if (lod === 2) return
   /** Una cinghia stesa sulla giacca: punti [t, angolo], larga w, alta h. */
   const cinghia = (punti, n, w, h, zona) => {
-    const c = new THREE.CatmullRomCurve3(punti.map(([t, a]) => V(t, a, 0))), R = Array.from({ length: n + 1 }, (_, i) => { const u = c.getPoint(i / n); return [L.punto(u.x, u.y), u] })
-    griglia(B, n, 3, (i, j, v) => { const [p, u] = R[i], T = R[Math.min(n, i + 1)][0].clone().sub(R[Math.max(0, i - 1)][0]).normalize(), N = L.punto(u.x, u.y, 0.02).sub(p).normalize(); if (u.x > 0.9) N.addScaledVector(J.su, (u.x - 0.9) * 14).normalize(); const W = V().crossVectors(N, T).normalize(); v.copy(p).addScaledVector(W, (j < 2 ? -1 : 1) * w / 2 * (j === 0 || j === 3 ? 1 : 0.72)).addScaledVector(N, j === 0 || j === 3 ? -0.003 : h) }, zona, zona === Z('zaino', 0) ? (i, j) => uvQ(Q.spallaccio, [0, 0.14, 0.86, 1][j], i / n) : null, 0, false)
+    const c = new THREE.CatmullRomCurve3(punti.map(([t, a]) => V(t, a, 0))), R = Array.from({ length: n + 1 }, (_, i) => { const u = c.getPoint(i / n); return [L.punto(u.x, u.y, 0.004), u] }) // un filo sopra: fra un taglio e l'altro la giacca è fatta di facce piane, più fuori della curva vera
+    griglia(B, n, 3, (i, j, v) => { const [p, u] = R[i], T = R[Math.min(n, i + 1)][0].clone().sub(R[Math.max(0, i - 1)][0]).normalize(), N = L.punto(u.x, u.y, 0.02).sub(p).normalize(); if (u.x > 0.9) N.addScaledVector(J.su, (u.x - 0.9) * 14).normalize(); const W = V().crossVectors(N, T).normalize(); v.copy(p).addScaledVector(W, (j < 2 ? -1 : 1) * w / 2 * (j === 0 || j === 3 ? 1 : 0.72)).addScaledVector(N, j === 0 || j === 3 ? -0.007 : h) }, zona, zona === Z('zaino', 0) ? (i, j) => uvQ(Q.spallaccio, [0, 0.14, 0.86, 1][j], i / n) : null, 0, false)
   }
-  const G = Math.PI / 2
+  const G = Math.PI / 2, cima = Math.min(0.86, alla(S.alto * 0.86)), fondo = alla(S.alto * 0.16) // lo spallaccio nasce dietro il sacco, sotto la sua cima; in basso ci torna
   for (const l of [-1, 1]) {
-    cinghia([[0.80, -G + l * 0.42], [0.925, -G + l * 0.62], [0.955, l > 0 ? 0 : -Math.PI], [0.90, -G + l * (Math.PI - 0.80)], [0.76, -G + l * (Math.PI - 0.62)], [0.60, -G + l * (Math.PI - 0.66)], [0.47, -G + l * (Math.PI - 0.86)]], lod ? 6 : 14, 0.056, 0.014, Z('zaino', 0))
-    cinghia([[0.47, -G + l * (Math.PI - 0.86)], [0.40, -G + l * 1.75], [0.34, -G + l * 1.1], [0.30, -G + l * 0.7]], lod ? 3 : 7, 0.022, 0.004, Z('zaino', 2))
+    cinghia([[cima, -G + l * 0.36], [0.925, -G + l * 0.56], [0.955, l > 0 ? 0 : -Math.PI], [0.90, -G + l * (Math.PI - 0.80)], [0.76, -G + l * (Math.PI - 0.62)], [0.60, -G + l * (Math.PI - 0.66)], [0.47, -G + l * (Math.PI - 0.86)]], lod ? 6 : 14, 0.056, 0.014, Z('zaino', 0))
+    cinghia([[0.47, -G + l * (Math.PI - 0.86)], [0.40, -G + l * 1.75], [(0.40 + fondo) / 2, -G + l * 1.1], [fondo, -G + l * 0.5]], lod ? 3 : 7, 0.022, 0.004, Z('zaino', 2))
     if (!lod) for (const y of [0.32, 0.66]) { const x = l * S.w, p = (z, o) => V(x * 0.99 + l * o, y * S.alto, z).applyQuaternion(q).add(base).addScaledVector(J.fr, dz); scatola(B, p(-S.d * 0.52, 0.004), 0.008, 0.020, S.d * 0.62, q, Z('zaino', 2), 0.3); scatola(B, p(-S.d * 0.60, 0.008), 0.012, 0.027, 0.036, q, Z('zaino', 2), 0.6) }
   }
   if (lod) return
