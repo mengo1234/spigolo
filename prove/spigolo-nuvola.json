@@ -1,0 +1,1 @@
+[{"dove":"ubuntu","nome":"tavola","fai":"SALTO=0 ANGOLO=swiftshader USCITE=prove/uscite/nuvola timeout 900 node prove/con-server.mjs prove/spigolo-tavola-visibile.mjs dopo"}]
