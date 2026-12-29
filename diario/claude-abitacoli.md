@@ -35,3 +35,7 @@ Ruote in Blender (`strumenti/ruote.py`, `src/ruote-vere.js`): montate sull'auto 
 Fanali di dietro: colore dal foglio sfocato, prismi e riflettore nello shader.
 Studio: `prove/abitacoli-studio.txt` va scritto solo quando serve lo studio e tolto prima di main, altrimenti il giro `abitacoli` non prova il gioco.
 Ruote viste nello studio (otto modelli) e nel gioco sulle auto parcheggiate (suv, berlina, compatta, fuoristrada). In prima persona si spengono anche i denti di chi guida (`vista-dentro.js`): sono una maglia a parte. Da fare: ms sul PC, motoslitta e gatto da dentro in partita.
+
+## Carrozzerie delle auto
+- Guarnizioni e fughe continue (`src/guarnizioni.js`), portellone del pickup in tinta, sporco senza nuvolette, vaschette delle maniglie con l'orlo e lamiera spianata sotto (`spiana` in `src/auto.js`).
+- Visto nello studio su tutti i modelli, non in partita dopo le ultime maniglie. Difetto piccolo: la manica sinistra oltre il finestrino nella compatta.
