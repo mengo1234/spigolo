@@ -251,6 +251,8 @@ const preso = (n) => !!(n.azione && (n.azione.terra || n.azione.urto || n.azione
 
 /** La maglia si disegna davvero in questo fotogramma? Si chiede ogni volta: chi viene colpito fa arrivare le stoffe fini, e finché la scheda non le ha prese il corpo mancava per un decimo di secondo (casco e zaino per aria). Se manca la maglia fine resta la media; se manca anche quella resta la figura leggera. */
 const subito = (m) => { m.userData.disegnabile = false; return disegnabile(m) }
+/** Chi va a terra cambia materiale, e cambiandolo a metà fotogramma il corpo saltava un disegno: restavano casco, bastoni e sci. Tiene quello di prima finché la scheda non ha pronto l'altro. */
+export function stendi(o, giu) { if (!giu) o.steso = false; sdraia(o, giu); if (giu && !o.steso && !(o.steso = o.maglie.every((m) => !m || subito(m)))) sdraia(o, false) }
 export class CorpiPista {
   /** persone: () => la folla delle feste (src/persone.js), per dividere con lei le righe delle ossa e i materiali; senza, se li fa da solo. */
   constructor({ persone = () => null, livello = livelloDi() } = {}) { this.persone = persone; this.Q = {}; this.qualita(livello); qualita.suCambio(() => this.qualita(livelloDi())); this.pronti = new Map(); this.usati = 0; this.lavoro = null; this.attesa = null; this.vicino = 1e9; this.guasti = 0 }
@@ -332,7 +334,7 @@ export class CorpiPista {
   posa(o, w, FF, n) {
     const X = o.X, P = o.P, k = P.scala, I = K.INDICE, sopra = P.P, f0 = FF[0]; X.set(f0); for (let i = 0; i < w.length; i++) { const u = w[i], f = FF[i + 1]; if (f && (u > 0.003 || u < -0.003)) for (let j = 0; j < N; j++) X[j] += (f[j] - f0[j]) * u }
     if (n.tavola && n.forma === 'ferma') maniAllaCinghia(o.k)(X, w[FERMO.seduto - 1], w[FERMO.allaccia - 1])
-    const z = n.azione, a_ = n.forma === 'soccorso' || !!z; if (z) vivacizza(X, z, o.k); sdraia(o, !!z?.terra)
+    const z = n.azione, a_ = n.forma === 'soccorso' || !!z; if (z) vivacizza(X, z, o.k); stendi(o, !!z?.terra)
     if (o.forma !== n.forma) { if (o.forma && o.fatta && (n.forma === 'soccorso' || o.forma === 'soccorso')) { (o.da ??= new Float32Array(N)).set(o.fatta); o.scioglie = 1 } else if (o.fatta && n.daTerra) { (o.da ??= new Float32Array(N)).set(o.fatta); o.leva = 1 } o.forma = n.forma }
     const cambio = !a_ && cambioInPista(n) && (o.mix < 1 || w[9] > 0 || w[10] > 0)
     if (cambio) preparaCambio(o, w, FF)

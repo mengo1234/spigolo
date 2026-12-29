@@ -23,3 +23,9 @@ Ramo `claude/spigolo-palle-neve`. Chiesto da Fabio: presa mentre si scia fa cade
 - Visto in partita sui Mac (giro 52604287943, ramo 7bbba061): chi viene preso in corsa va giù in avanti, si sporca e si rialza; chi gioca cade e in meno di tre secondi è di nuovo in piedi; da fermi non si cade.
 - **Difetto trovato lì:** per circa 100 ms dopo il colpo uno sciatore restava casco, zaino e sci senza corpo. Quando uno è colpito si cuce la maglia fine e arrivano stoffe più grandi: finché la scheda non le ha prese la guardia salta il disegno. `subito()` in `src/corpi-pista.js` ora lo chiede a ogni quadro: maglia fine, se no media, se no figura leggera. Da rivedere in partita.
 - `prove/giochi.mjs`, palla di neve: 0 su 8 sul Mac (7bbba061, con una distanza che non è un numero), poi 8 su 8 sul PC (df1349e8, dopo l'unione con main). Causa non trovata: si guarda il giro Mac 52620960339, e la prova adesso scrive le posizioni.
+
+## 30 dicembre 2026
+- Visto in partita sui Mac (giri 52620960339 e 52626744434): presa in corsa cade in avanti, di striscio si sbilancia, da fermi si resta in piedi, chi gioca è di nuovo in piedi in circa tre secondi. `giochi`: chi scia 8 su 8, chi è fermo 7 su 8. Pezzo della palla: mediana 0,1-0,2 ms.
+- **Il corpo che mancava per un fotogramma, chiuso:** chi va a terra passa alla stoffa «da terra» (`sdraia` in `src/arti-fini.js`) dopo che si era già controllato che la maglia si potesse disegnare. `stendi()` in `src/corpi-pista.js` tiene il materiale di prima finché l'altro non è pronto. Prova: `node prove/corpo-steso.mjs`. Dopo questa correzione non è stato rivisto in partita.
+- Aperto: `src/corpo-vero.js` (carabinieri e altri corpi veri) chiama `sdraia` allo stesso modo e può avere lo stesso difetto; il file non è di questo tema.
+- `prove/ascolta-a-piedi.mjs` è rossa anche su main (velocità 484 contro 190).
