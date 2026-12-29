@@ -13,7 +13,7 @@ export const nelMondo = (e, u, v) => { const c = Math.cos(e.giro), s = Math.sin(
 const nellaCasa = (p, x, z) => { const c = Math.cos(p.g), s = Math.sin(p.g); return [p.u + x * c + z * s, p.v - x * s + z * c] }
 export const LATI = (p) => ({ F: [p.w, 0, p.d / 2, 0], D: [p.d, p.w / 2, 0, PI / 2], R: [p.w, 0, -p.d / 2, PI], S: [p.d, -p.w / 2, 0, -PI / 2] })
 /** Un punto della facciata (x lungo il muro, `fuori` metri davanti) in coordinate della casa. */
-const sulLato = (p, l, x, fuori = 0) => { const [, cx, cz, g] = LATI(p)[l], c = Math.cos(g), s = Math.sin(g); return nellaCasa(p, cx + x * c + fuori * s, cz - x * s + fuori * c) }
+export const sulLato = (p, l, x, fuori = 0) => { const [, cx, cz, g] = LATI(p)[l], c = Math.cos(g), s = Math.sin(g); return nellaCasa(p, cx + x * c + fuori * s, cz - x * s + fuori * c) }
 /** Dentro un altro corpo della stessa casa, fino a che quota: lì niente finestre. */
 const coperto = (casa, p, u, v, y) => casa.parti.some((q) => { if (q === p) return false; const c = Math.cos(q.g), s = Math.sin(q.g), a = (u - q.u) * c - (v - q.v) * s, b = (u - q.u) * s + (v - q.v) * c; return Math.abs(a) < q.w / 2 && Math.abs(b) < q.d / 2 && y < q.n * q.hp + 0.3 })
 
@@ -75,7 +75,7 @@ function aperture(M, casa, p, l, balconi, porta) {
   return A.filter((a) => a.h > 0.4)
 }
 /** Dove sta la porta: sul lato preferito dove il terreno arriva alla soglia. */
-function trovaPorta(casa, p) {
+export function trovaPorta(casa, p) {
   let b = null
   for (const [i, l] of [p.portaLato, ...'FDSR'].entries()) for (const t of [p.portaX ?? -0.18, 0.18, 0, -0.34, 0.34]) for (const k of [casa.sotto, 0]) {
     const L = LATI(p)[l][0], x = t * L, [u, v] = sulLato(p, l, x, 0.9), dislivello = k * p.hp - casa.suolo(u, v), costo = Math.abs(dislivello) + i * 0.3 + (dislivello < -0.2 ? 3 : 0)
