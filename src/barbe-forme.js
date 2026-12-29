@@ -13,7 +13,7 @@ export const MODELLI = {
   barbacorta: { nome: 'corta curata', peli: 6400, lungo: { baffo: 5.5, mento: 6.5, guancia: 4.2, basetta: 4.2, collo: 3.4 }, folta: { baffo: 1, mosca: 1, mento: 1, guancia: .9, basetta: .95, collo: .8 }, sfuma: 7, alta: -1, giu: 11, ombra: .62, alza: .36, onda: .05, ciocche: .92, chiazze: .08, spesso: .95, nodi: 3 },
   barbaincolta: { nome: 'corta incolta', peli: 5200, lungo: { baffo: 7, mento: 9, guancia: 5, basetta: 5.5, collo: 5.5 }, folta: { baffo: .85, mosca: .9, mento: .95, guancia: .55, basetta: .75, collo: .62 }, sfuma: 17, alta: 3, giu: 26, ombra: .44, alza: .52, onda: .10, ciocche: .8, chiazze: .55, spesso: .95, nodi: 3, ribelli: .14 },
   barbapiena: { nome: 'piena', peli: 5600, lungo: { baffo: 13, mento: 25, guancia: 11, basetta: 8, collo: 15 }, folta: { baffo: 1, mosca: 1, mento: 1, guancia: .92, basetta: .95, collo: .9 }, sfuma: 9, alta: 2, giu: 17, ombra: .72, alza: .50, onda: .085, ciocche: .55, chiazze: .1, spesso: 1.15, nodi: 4, punta: .30 },
-  barbalunga: { nome: 'lunga', peli: 5200, lungo: { baffo: 17, mento: 64, guancia: 23, basetta: 10, collo: 40 }, folta: { baffo: 1, mosca: 1, mento: 1, guancia: .95, basetta: .95, collo: .85 }, sfuma: 9, alta: 3, giu: 15, ombra: .72, alza: .46, onda: .06, ciocche: .42, chiazze: .08, spesso: 1.1, nodi: 5, punta: .42 },
+  barbalunga: { nome: 'lunga', peli: 5200, lungo: { baffo: 17, mento: 64, guancia: 23, basetta: 10, collo: 40 }, folta: { baffo: 1, mosca: 1, mento: 1, guancia: 1, basetta: .95, collo: .75 }, sfuma: 9, alta: 3, giu: 15, ombra: .72, alza: .46, onda: .06, ciocche: .42, chiazze: .08, spesso: 1.1, nodi: 5, punta: .42 },
   montanara: { nome: 'da montanaro', peli: 5400, lungo: { baffo: 21, mento: 46, guancia: 24, basetta: 14, collo: 28 }, folta: { baffo: 1, mosca: 1, mento: 1, guancia: 1, basetta: 1, collo: .95 }, sfuma: 12, alta: 6, giu: 22, ombra: .74, alza: .62, onda: .13, ciocche: .5, chiazze: .1, spesso: 1.15, nodi: 5, punta: .22, ribelli: .13 },
   pizzo: { nome: 'pizzetto', peli: 2300, lungo: { baffo: 0, mento: 17, guancia: 0, basetta: 0, collo: 8 }, folta: { baffo: 0, mosca: 1, mento: 1, guancia: 0, basetta: 0, collo: .8 }, stretto: .92, sfuma: 4, alta: 0, giu: 7, ombra: .6, alza: .42, onda: .07, ciocche: .55, chiazze: .05, spesso: 1, nodi: 5, punta: .5 },
   pizzetto: { nome: 'pizzetto coi baffi', peli: 3700, lungo: { baffo: 9, mento: 15, guancia: 7, basetta: 0, collo: 7 }, folta: { baffo: 1, mosca: 1, mento: 1, guancia: 1, basetta: 0, collo: .8 }, stretto: 1.42, sfuma: 4, alta: 0, giu: 7, ombra: .6, alza: .40, onda: .07, ciocche: .6, chiazze: .05, spesso: 1, nodi: 4, punta: .42 },
@@ -27,7 +27,7 @@ export const MODELLI = {
 export class Pelle {
   constructor(P, N, T, segni, buono = () => true) {
     this.P = P; this.N = N; this.s = segni; const { ang, naso, giu, ore, sotto } = segni, C = this.C = .009; this.caselle = new Map()
-    const n = P.length / 3; this.k = (x, y, z) => (Math.floor(x / C) + 40) + 100 * ((Math.floor(y / C) & 1023) + 1024 * (Math.floor(z / C) + 40)); const su = ore[1] + .03, sta = (i) => P[i * 3 + 1] > sotto - .085 && P[i * 3 + 1] < su && P[i * 3 + 2] > ore[2] - .06
+    const n = P.length / 3; this.k = (x, y, z) => (Math.floor(x / C) + 40) + 100 * ((Math.floor(y / C) & 1023) + 1024 * (Math.floor(z / C) + 40)); const su = ore[1] + .075 /* fin sopra le sopracciglia */, sta = (i) => P[i * 3 + 1] > sotto - .085 && P[i * 3 + 1] < su && P[i * 3 + 2] > ore[2] - .06
     // la parte più avanti del labbro, spicchio per spicchio: i baffi le stanno sopra
     this.labbro = new Float32Array(16); for (let i = 0; i < n; i++) { const x = Math.abs(P[i * 3]), y = P[i * 3 + 1]; if (y > giu - .002 && y < naso - .003 && x < ang[0] * 1.6) { const b = Math.round(x / (ang[0] * 1.6) * 15); this.labbro[b] = Math.max(this.labbro[b], P[i * 3 + 2]) } } for (let b = 1; b < 16; b++) if (!this.labbro[b]) this.labbro[b] = this.labbro[b - 1]
     this.T = []; this.A = []; let area = 0
@@ -72,7 +72,7 @@ export function zone(p, s, M, seme = 0) {
     // la mandibola: sotto comincia il collo
     const osso = mis(s.mand[1] - .003, s.sotto + .003, S(0, 1.02, prof)), linea = s.ang[1] + .0015 + (s.ore[1] - .014 - s.ang[1]) * Math.max(0, 1 - Math.max(0, prof)) ** 1.55 + (M.alta ?? 0) * mm * Math.sin(lim(prof) * Math.PI) * 1.3 + grana * .005 + (F.baffo && F.guancia ? .0065 * S(.62, .92, prof) : 0), sf = M.sfuma * mm
     const sulla = S(linea + sf * .25, linea - sf, y), sulCollo = S(osso - (M.giu ?? 10) * mm, osso - (M.giu ?? 10) * mm * .25, y), tutta = sulla * (1 - Z.baffo) * (prof < 1.0 ? 1 : S(.55, .95, k + S(.004, .014, s.giu - y))) * (y > s.ang[1] ? S(1.02, 1.28, k) : 1)
-    Z.basetta = S(.36, .20, prof) * S(s.ore[1] + .012, s.ore[1] + .004, y) * S(s.mand[1] + .004, s.mand[1] + .020, y) * S(-.02, .05, prof)
+    Z.basetta = S(.36, .20, prof) * S(s.ore[1] + .021, s.ore[1] + .009, y) * S(s.mand[1] + .004, s.mand[1] + .020, y) * S(-.02, .05, prof)
     Z.collo = S(osso + .002, osso - .004, y) * sulCollo
     Z.guancia = Math.max(0, tutta * S(osso - .004, osso + .003, y) * (1 - Z.mento) * (1 - .8 * Z.basetta) - Z.mosca)
     if (M.stretto) { const t = S(M.stretto + .16, M.stretto - .06, k * (prof > .75 ? 1 : 9)); Z.guancia *= t; Z.collo *= t; Z.mento *= t; if (!F.guancia) Z.guancia = 0 }
@@ -108,7 +108,7 @@ function cresce(pelle, { p, n }, z, M, L, r, seme) {
       const av = pelle.fronte(x) + .0011 + .0016 * u; if (x < s.ang[0] * 1.02 && q[1] < labbroSu(s, x) + .003 && q[2] < av) q[2] = av
     } else if (Math.abs(q[0]) < s.ang[0] * 1.03 && q[1] > s.giu - .012 && q[1] < s.giu + .002) { const av = pelle.fronte(Math.abs(q[0])) - .010; if (q[2] < av) q[2] = av }
     if (M.punta && q[1] < s.sotto) { const g = S(s.sotto, s.sotto - .055, q[1]) * M.punta; q[0] *= 1 - g * .30; q[2] = mis(q[2], s.ang[2] - .030, g * .22) }
-    pelle.fuori(q, .0005 + (baffo ? .0008 : Math.min(.004, L * .10)) * u); pt.push([...q])
+    pelle.fuori(q, .0005 + (baffo ? .0008 : Math.min(.004, L * .10)) * u); if (baffo && q[0] * lato < .0005) q[0] = lato * .0005; pt.push([...q])
   }
   return pt
 }
@@ -120,10 +120,11 @@ export function* seminaBarba(pelle, nome, { seme = 0, quanti = 1, guide = 0, cor
   const out = [], n = Math.round(M.peli * quanti), ribelli = M.ribelli ?? .07; if (!G.length) return out
   // le guide attorno a una casella, cercate una volta sola: prima le vicine, poi sempre più larghe
   const VI = new Map(), vicine = (p) => { const h = kg(p); let l = VI.get(h); if (l) return l; l = []; for (let R = 1; R < 5 && l.length < 3; R++) { l = []; for (let x = -R; x <= R; x++) for (let y = -R; y <= R; y++) for (let w = -R; w <= R; w++) { const q = CG.get(h + x + 64 * (y + 512 * w)); if (q) l.push(...q) } } VI.set(h, l); return l }
-  for (let i = 0, prove = 0; i < n && prove < n * 40; prove++) { if (prove % 300 === 299) yield; const c = pelle.pesca(r, Q), { d, z } = zone(c.p, s, M, seme); if (d < .03 || r() > d * mis(.66, 1, Math.max(z.baffo, z.mosca, z.mento))) continue; i++; const b = z.baffo > .3
+  for (let i = 0, prove = 0; i < n && prove < n * 40; prove++) { if (prove % 300 === 299) yield; const c = pelle.pesca(r, Q), { d, z } = zone(c.p, s, M, seme); if (d < .03 || r() > d * mis(.40, 1, Math.max(z.baffo, z.mosca, z.mento * .32, z.guancia * .50, z.basetta * .5)) || z.baffo > .3 && Math.abs(c.p[0]) < .0005) continue; i++; const b = z.baffo > .3
     let g = null, m = 1e9; for (const o of vicine(c.p)) { if (o.b !== b || o.r[0] * c.p[0] < 0 && Math.abs(c.p[0]) > .002) continue; const x = o.r[0] - c.p[0], y = o.r[1] - c.p[1], w = o.r[2] - c.p[2], e = x * x + y * y + w * w; if (e < m) { m = e; g = o } } if (!g) continue
     const matto = r() < ribelli, l0 = r(), corto = mis(.42, 1.05, Math.sqrt(l0)) * (.50 + .50 * S(.05, .75, d)) * (matto ? 1.12 : 1), K = M.nodi, J = g.pt.length - 1, st = matto ? 1.25 : mis(M.ciocche, 1, .55 * r() ** 2), f1 = r() * 6.28, f2 = r() * 6.28, mosso = Math.min(.0022, g.L * .055) * (matto ? 2.6 : 1), o = [0, 1, 2].map((e) => c.p[e] - g.r[e]), p = []
     for (let k = 0; k < K; k++) { const t = k / (K - 1), a = t * corto * J, j = Math.min(J - 1, a | 0), f = a - j, sp = mis(1, st, S(.05, .9, t)), q = [0, 1, 2].map((e) => mis(g.pt[j][e], g.pt[Math.min(J, j + 1)][e], f) + o[e] * sp); if (k) { q[0] += mosso * t * Math.sin(f1 + t * 4); q[1] += mosso * .5 * t * Math.sin(f2 + t * 3); q[2] += mosso * t * Math.cos(f2 * 1.7 + t * 4); { const n = c.n, h = (q[0] - c.p[0]) * n[0] + (q[1] - c.p[1]) * n[1] + (q[2] - c.p[2]) * n[2], v = .0003 + .0008 * t; if (g.L < .016 && h < v) for (let e = 0; e < 3; e++) q[e] += n[e] * (v - h) } /* la guida sta già fuori dalla pelle: al figlio basta non rientrare */ if (b) { const x = Math.abs(q[0]), av = pelle.fronte(x) + .0008; if (x < s.ang[0] && q[1] < labbroSu(s, x) + .001 && q[2] < av) q[2] = av } } else for (let e = 0; e < 3; e++) q[e] = c.p[e] - c.n[e] * .0003; p.push(q) }
+    if (b) { const la = Math.sign(c.p[0]) || 1; for (const q of p) if (q[0] * la < .0003) q[0] = la * .0003 } // ognuno dalla sua parte
     out.push({ p, n: c.n, tri: c.tri, bar: c.bar, largo: .000095 * M.spesso * mis(.75, 1.25, r()) * mis(.7, 1, d) * (matto ? .8 : 1), tinta: r(), grigio: z.mento * .95 + z.basetta * .85 + z.baffo * .55 + z.guancia * .45 + z.collo * .5 + z.mosca * .9, dentro: 1 - l0, baffo: b, L: g.L * corto, matto })
   }
   return out
