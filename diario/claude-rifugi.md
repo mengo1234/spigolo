@@ -181,3 +181,9 @@ Chiesto dall'utente: l'entrata in paese deve essere come quella vera, col negozi
 - Prove: `node prove/entrata-conta.mjs`, `node prove/negozio.mjs <cartella>`. In partita non ancora visto.
 - **Villaggio dei Krampus** (ramo `claude/spigolo-krampus-villaggio`, 212, 1306). Posti in `krampus-posti.js`, cose rimediate in `krampus-cose.js`, case in `krampus-capanne.js`, campo in `krampus-park.js`, elenco dei pezzi in `krampus-officina.js` (gira nel lavoratore), montaggio in `krampus-villaggio.js`. Una riga in `officina-case.js` per il tipo `krampus`. 1,16 milioni di triangoli, 440 mila solo sotto i 95 m. Prove: `krampus-posti`, `krampus-conta` (numeri sani, neve disegnata entro 7 cm da quella che si sente). Foto: `krampus-studio.mjs`. Non ancora agganciato al gioco.
 - Entrata: massi con la neve dal bordo morbido, etichette dei cassonetti e della sbarra leggibili, piumino e cassetta nella garitta. Solo prova dei numeri, foto in arrivo dai Mac.
+
+## 29 dicembre, notte: il villaggio dei Krampus si aggancia al gioco
+- `krampus-campo.js` (nuovo): la neve dei salti si somma alla fisica, muri, tavolo e fuoco fermano chi scia, chi vola sopra il ciglio passa, massi e alberi restano fuori. Righe in file altrui: `avventura.js` (chiamata, posti liberi, massi), `calpestio.js` (chi va a piedi sente le maglie di `mondo.krampus`); `paese.js` (`occupato`).
+- A trama: in `krampus-scena.js` serve `mondo.krampus = gruppo`.
+- Prima mandata di foto: la pagina di prova ignorava fuochi e lanterne, ora usa la luce del gioco aperto. Rifatti cumuli, pellicce, gomme, balle, maschere, tende, scale e terra attorno al fuoco; assi e balle dei salti seguono il pendio di lato (prima restavano scoperte fino a 40 cm).
+- Peso: 1,48 milioni di triangoli, 548 mila solo sotto i 95 m. Costo in ms non ancora misurato. In partita non ancora visto.
