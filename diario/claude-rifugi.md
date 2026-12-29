@@ -178,10 +178,10 @@ Chiesto dall'utente: l'entrata in paese deve essere come quella vera, col negozi
 - Righe in file altrui: `edile.js` (apertura vuota), `progressi.js`, `pagina-mia.js`, `guardaroba.js`, `attrezzatura.js`, `figurine.js` (racchette), `main.js` (`azioni.negozio`), `sopravvivi.js` (aggancio del negozio accanto alla locanda).
 - Prove: `node prove/entrata-conta.mjs`, `node prove/negozio.mjs <cartella>`. In partita non ancora visto.
 
-### 29 dicembre, notte: il negozio di sci rifatto (in corso, NON su main, NON ancora visto nello studio)
-- `strumenti/negozio.py` → `public/interni/negozio.bin`: stanza costruita in Blender con la luce calcolata (vista solo nelle immagini di Blender: buona). 496 mila triangoli, 8,3 MB: da alleggerire verso 300 mila (passo di `gres`, `muro`).
-  Vuole `FONT=<cartella con bc-600-normal.ttf e bc-800-italic.ttf>`, ricavati con fontTools da `@fontsource/barlow-condensed`; `strumenti/negozio-merce.json` viene da `negozio-reparti.js` + `progressi.js`.
-- `src/negozio-stanza.js` la monta nel gioco (riflessi da una foto della stanza), `src/negozio-urti.js` sono gli ostacoli, `negozio-casa.js` tiene solo vetri, telai, porta, commesso e lampade.
-- `src/negozio.js`: a piedi si entra dalla porta e si cammina; davanti a un pezzo compare «Guarda». Prova Node: `prove/negozio-cammina.mjs` (porta, 7 reparti, 5 muri: ok).
-- `src/appoggi.js` (di altri, una riga): i pezzi con `urto`/`senzaUrto` accanto a un rifugio non nascondono più i suoi muri a chi cammina.
-- Resta: foto nello studio (shader mai compilato!), facciata (insegna, luci, pietra, soglia, zona davanti; niente neve sotto le arcate), ms, foto `entrata3`, poi main.
+### 29 dicembre, notte: il negozio di sci rifatto, fuori e dentro (visto nello studio, NON in partita)
+- `strumenti/negozio.py` → `public/interni/negozio.bin`: stanza costruita in Blender con la luce calcolata. Vuole `FONT=<cartella con bc-600-normal.ttf e bc-800-italic.ttf>`, ricavati con fontTools da `@fontsource/barlow-condensed`; `strumenti/negozio-merce.json` viene da `negozio-reparti.js` + `progressi.js`.
+- `src/negozio-stanza.js` la monta nel gioco: riflessi da una foto della stanza fatta una volta, commesso e cliente vivi (`persone.js`) che si parlano. `src/negozio-urti.js`: gli ostacoli. `negozio-casa.js`: vetri, telai, porta, lampade e tutta la facciata.
+- `src/negozio.js`: a piedi si entra dalla porta e si cammina; davanti a un pezzo compare «Guarda» e si apre il suo cartellino. Con gli sci ai piedi resta il cerchio davanti alla porta.
+- Prove: `prove/negozio-cammina.mjs` (Node: porta, 7 reparti, 5 muri), `prove/negozio.mjs <cartella> [fuori|dentro|reparto|compera|piedi]` (studio).
+- File di altri, poche righe: `src/appoggi.js` (i pezzi con `urto`/`senzaUrto` accanto a un rifugio non nascondono più i suoi muri a chi cammina), `src/lumi.js` + `src/luce.js` (`DENTRO`: lampade accese anche di giorno per chi è dentro).
+- A chi prova in partita: entrare a piedi dalla porta, girare fra gli scaffali con la camera, comprare, uscire; guardare che non nevichi dentro.

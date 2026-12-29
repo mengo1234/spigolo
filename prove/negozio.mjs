@@ -1,4 +1,4 @@
-// node prove/negozio.mjs <cartella> [fuori|dentro|reparto|compera …]      TELEFONO=1 schermo dritto; LIVELLO=…; MS=1
+// node prove/negozio.mjs <cartella> [fuori|dentro|reparto|compera|piedi …]      TELEFONO=1 schermo dritto; LIVELLO=…; MS=1
 // Il negozio di sci da solo, nello studio dei rifugi: la facciata, la stanza, ogni reparto con la scheda vera, e una compera intera coi comandi del gioco.
 // Studio, non partita. Una foto nera, un pezzo che manca o un errore fanno fallire la prova. Sul PC col turno.
 import { mkdirSync, existsSync } from 'node:fs'
@@ -40,6 +40,13 @@ try {
       o.trovato = cerca((c) => !c.mio && !c.chiuso && !c.caro); const id = N.q.id, prima = io.monete, costa = N.q.costa, fila = NG.REPARTI[N.r].fila; await preme('si'); o.pagato = prima - io.monete === costa; o.addosso = pro.capi(fila).find((c) => c.id === id).addosso; o.guarda = N.fase; await passo(90, true); o.dopo = N.fase
       o.caro = cerca((c) => c.caro || c.chiuso); const m = io.monete; await preme('si'); o.intatte = io.monete === m; await preme('usa'); await passo(30, true); o.fuori = !N.attiva && !document.body.classList.contains('inNegozio'); o.detti = NG.detti; o.id = id; return o })
     console.log(JSON.stringify(q)); va(q.trovato && q.pagato && q.addosso, 'si compra, si paga il prezzo giusto e il capo è addosso'); va(q.guarda === 'guarda' && q.dopo === 'menu', 'ci si guarda col capo addosso e si torna fra i reparti'); va(!q.caro || q.intatte, 'quello che non puoi permetterti non toglie monete'); va(q.fuori, 'si esce')
+  }
+  if (vuole('piedi')) { // chi cammina: dentro si accende la luce, davanti a uno scaffale si offre quel pezzo, si guarda, si esce restando dov'era
+    const q = await p.evaluate(async () => { const { N, S, A, d, passo } = NG, { nelMondo } = await import('/src/negozio.js'), { DENTRO } = await import('/src/lumi.js'), o = {}; let offre = null; N.attiva && N.esci(); await passo(30, true); S.d.piedi = { offri(f) { offre = f } }
+      const vai = async (x, z, giro) => { const w = nelMondo(N.rifugio, x, 0, z); d.x = w.x; d.z = w.z; d.rotta = Math.PI - giro - Math.PI; for (let i = 0; i < 20; i++) N.fuori(1 / 30, S, A); return offre?.(d.x, d.z) }
+      o.fuori = !(await vai(0, 3, Math.PI)) && DENTRO.k === 0; o.meta = !(await vai(0, -1.5, Math.PI)) && DENTRO.k === 1; const q = await vai(5.0, -2.95, Math.PI / 2); o.nome = q?.nome; q?.fai(); o.capo = N.attiva && NG.REPARTI[N.r].fila; await passo(30, true); o.dove = [d.x, d.z]; return o })
+    console.log(JSON.stringify(q)); va(q.fuori && q.meta, 'fuori niente, dentro le lampade si accendono'); va(q.nome === 'Guarda' && /scarponi|morbidi/.test(q.capo), 'davanti agli scarponi si guarda quello scarpone'); await foto('piedi-scarponi')
+    const e = await p.evaluate(async () => { const { N, d, S, A } = NG, x = d.x, z = d.z; N.fase = 'guarda'; N.t = 0.5; await NG.passo(6, true); const c = ST.c.position.clone(); N.fase = 'menu'; N.esci(); const { DENTRO } = await import('/src/lumi.js'); N.fuori(1 / 30, S, A); return { ok: !N.attiva && d.x === x && d.z === z && DENTRO.k > 0.9, c: c.toArray() } }); va(e.ok, 'si torna a camminare dallo stesso punto, con la luce accesa')
   }
 } catch (e) { no(e.message) } finally { await b?.close(); servo.kill() }
 console.log(errori.length ? errori.length + ' errori' : 'tutto ok'); if (errori.length) process.exitCode = 1
