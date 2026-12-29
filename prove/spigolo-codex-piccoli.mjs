@@ -7,12 +7,12 @@ import puppeteer from 'puppeteer-core'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { spawnSync } from 'node:child_process'
-const DA_RIVEDERE = ['latifoglia', 'rive'] // senza nomi si rifanno questi; «tutti» li fa tutti
+const DA_RIVEDERE = ['rive'] // senza nomi si rifanno questi; «tutti» li fa tutti
 const [versione, ...nomi_] = process.argv.slice(2), E = process.env, scelti = nomi_.includes('tutti') ? [] : nomi_.length ? nomi_ : DA_RIVEDERE
 if (!['prima', 'dopo'].includes(versione)) { console.error('Uso: node prove/spigolo-codex-piccoli.mjs prima|dopo [pezzo …]'); process.exit(2) }
 const DOVE = join(E.USCITE ?? 'prove/uscite/spigolo', 'codex-piccoli-' + versione), L = +(E.L ?? 1280), A = +(E.A ?? 800)
 mkdirSync(DOVE, { recursive: true })
-if (!nomi_.length) spawnSync(process.execPath, ['prove/spigolo-codex-alberi.mjs', versione], { stdio: 'inherit', timeout: 280000, env: { ...E, SOLO: 'latifoglia,larice', USCITE: DOVE } }) // prima la latifoglia da sola sul banco
+if (!nomi_.length && E.BANCO) spawnSync(process.execPath, ['prove/spigolo-codex-alberi.mjs', versione], { stdio: 'inherit', timeout: 280000, env: { ...E, SOLO: 'latifoglia,larice', USCITE: DOVE } }) // prima la latifoglia da sola sul banco
 
 /** Gira nella pagina: prepara gli attrezzi comuni e il catalogo dei pezzi. */
 async function catalogo() {
@@ -202,6 +202,27 @@ async function catalogo() {
     const v = (n, t, corsa) => ({ n, occhio: o, mira: [o[0] + dx, o[1], o[2] + dz], fov: 62, near: .15, fai: () => { f.u.uVia.value.set(0, 0, 0); f.aggiorna(1 / 60, c, t, M.cielo.T.neve, vel.set(dx * corsa, 0, dz * corsa), 0) } })
     return [v('ciclo-1', 1000 - 2 / 60, 0), v('ciclo-2', 1000 - 1 / 60, 0), v('ciclo-3', 1000, 0), v('ciclo-4', 1000 + 1 / 60, 0), v('discesa', 20, 18)]
   }
+  /** Chi disegna quello che si vede in un punto della foto? Si spegne un pezzo di mondo per volta e si guarda se il punto cambia. zone: { nome: [x, y, raggio] } in punti della foto. */
+  C.chiE = async (i, zone) => {
+    const v = C.viste[i], r = sc.r, gl = r.getContext(); await C.inquadra(v); for (let k = 0; k < 6; k++) sc.ritrae()
+    const H = gl.drawingBufferHeight, scala = gl.drawingBufferWidth / 1280, leggi = ([x, y, m]) => { const q = Math.round(m * scala), l = q * 2 + 1, b = new Uint8Array(l * l * 4); gl.readPixels(Math.round(x * scala) - q, H - Math.round(y * scala) - q, l, l, gl.RGBA, gl.UNSIGNED_BYTE, b); return b }
+    const foto = () => { sc.ritrae(); sc.ritrae(); return Object.fromEntries(Object.entries(zone).map(([n, z]) => [n, leggi(z)])) }, diverso = (a, b) => { let s = 0; for (let k = 0; k < a.length; k++) s += Math.abs(a[k] - b[k]); return s / a.length }
+    const base = foto(), rumore = foto(), esito = {}, soglia = {}; for (const n in zone) { soglia[n] = diverso(base[n], rumore[n]) * 2 + 1.2; esito[n] = [] }
+    const nome = (o) => { const g = o.geometry, p = []; for (let q = o; q && q !== M.scena; q = q.parent) p.push(q.name || q.type); return { via: p.reverse().join(' > '), materiale: o.material?.name || o.material?.type || (Array.isArray(o.material) ? 'più' : ''), programma: String(o.material?.customProgramCacheKey?.() ?? '').slice(0, 60), punti: g?.attributes?.position?.count, attributi: g ? Object.keys(g.attributes).join() : '', istanze: o.count, dati: Object.keys(o.userData ?? {}).join() } }
+    const scendi = (lista, quali) => { // a metà per volta
+      if (!lista.length || !quali.length) return; const via = lista.map((o) => o.visible); lista.forEach((o) => { o.visible = false }); const f = foto(); lista.forEach((o, k) => { o.visible = via[k] })
+      const ancora = quali.filter((n) => diverso(base[n], f[n]) > soglia[n]); if (!ancora.length) return
+      if (lista.length > 1) { const m = lista.length >> 1; scendi(lista.slice(0, m), ancora); scendi(lista.slice(m), ancora); return }
+      const o = lista[0], figli = o.children.filter((q) => q.visible); if (o.geometry) for (const n of ancora) esito[n].push({ ...nome(o), quanto: +diverso(base[n], f[n]).toFixed(1) }); if (figli.length) scendi(figli, ancora) }
+    scendi(M.scena.children.filter((o) => o.visible && !o.isLight), Object.keys(zone)); return { soglia, esito }
+  }
+  /** Prima e dopo alternati nella stessa pagina: gli stessi alberi come larici (prima) e come latifoglie (dopo). */
+  C.alterna = async (i, giri = 5) => {
+    const v = C.viste[i], r = sc.r, gl = r.getContext(), B = M.boschi, vero = Object.getPrototypeOf(B).ciSta, px = new Uint8Array(4), righe = []
+    const rifai = async (larici) => { if (larici) B.ciSta = () => false; else delete B.ciSta; for (const o of B.lontani.values()) if (o) M.scena.remove(o); B.lontani.clear(); B.foreste.clear(); B.piante.clear(); B.messo = null; B.centro.x = 1e9; B.taglio.x = 1e9; B.prepara(v.occhio[0], v.occhio[2]); await C.inquadra(v); for (let k = 0; k < 12; k++) sc.ritrae() }
+    for (let g = 0; g < giri * 2; g++) { const larici = g % 4 === 0 || g % 4 === 3; await rifai(larici); const T = []; let info; for (let j = 0; j < 25; j++) { const t = window.OROLOGIO.vero(); r.info.autoReset = false; r.info.reset(); sc.ritrae(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); T.push(window.OROLOGIO.vero() - t); info = [r.info.render.triangles, r.info.render.calls] } T.sort((a, b) => a - b); righe.push([larici ? 'larici' : 'latifoglie', +T[12].toFixed(1), +T[3].toFixed(1), ...info]) }
+    await rifai(false); return righe
+  }
   C.apri = async (n) => { C.dopoPezzo = null; M.cielo.ora(12, 0); C.viste = await T[n](); return C.viste.map((v) => v.n) }
   C.chiudi = () => { C.dopoPezzo?.(); C.dopoPezzo = null; window.OROLOGIO.libera() }
   C.scatta = async (i) => {
@@ -246,6 +267,10 @@ try {
       if (!/foto nera|closed|detached|crash|timed out/i.test(mancano[n])) break
       ;[p] = await apri(); daAvvio = 1
     }
+  }
+  if (E.CHI_E !== 'no' && !nomi_.length) { // chi sono le schegge, le palle e lo sbuffo davanti al noleggio; e quanto costa il prato
+    const p = (await b.pages()).at(-1); await p.evaluate(() => CP.apri('rive')); const chi = await p.evaluate(() => CP.chiE(0, { scheggia: [634, 710, 4], palla: [667, 694, 5], 'palla-grande': [835, 780, 8], 'palla-cassetta': [600, 602, 5], sbuffo: [855, 297, 5] })); console.log(JSON.stringify(chi, null, 1)); writeFileSync(join(DOVE, 'chi-e.json'), JSON.stringify(chi, null, 1))
+    for (const k of [2, 0]) { const t = await p.evaluate((k) => CP.alterna(k), k); console.log(['torrente', '', 'prato'][k], JSON.stringify(t)); writeFileSync(join(DOVE, `tempi-${k}.json`), JSON.stringify(t)) }
   }
   const f = await b.newPage(); for (const [n, viste] of fatte) {
     await f.setViewport({ width: 1800, height: 600 }); await f.setContent(`<style>body{margin:0;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:#10151d}p{margin:4px 8px;font:600 18px sans-serif;color:#fff}img{width:100%;display:block}</style>` + viste.map((v) => `<div><p>${versione} · ${n} · ${v}</p><img src="data:image/jpeg;base64,${readFileSync(join(DOVE, `${n}_${v}.jpg`)).toString('base64')}"></div>`).join(''))
