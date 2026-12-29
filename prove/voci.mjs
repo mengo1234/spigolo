@@ -728,7 +728,7 @@ const { MISSIONI, FINALI } = await import('../src/trama.js')
 for (const {titolo} of [...MISSIONI.filter(m=>!m.capitolo && !m.tappe.some(t=>t.finale)), ...Object.values(FINALI)]) {
   const chiave = titolo + '. Fatta!'
   assert.deepEqual(segmenti(chiave),[chiave])
-  assert.equal(indice.frasi[chiave][0][0],'premi')
+  assert.ok(['premi','storia26-premi'].includes(indice.frasi[chiave][0][0]),chiave)
 }
 assert.equal(indice.frasi['Ben fatto'].length,4)
 ok('Annunci delle missioni, finali alternativi e quattro varianti per lavoretti e ripetizioni')
@@ -761,7 +761,7 @@ assert.ok(incaricati.length)
 let nIncarichi=0
 for(const chi of [...castStoria,...incaricati]){
   const nome=incaricati.includes(chi) ? chi.nome.toLowerCase() : chi.id
-  const timbro=copione.find(q=>q.personaggio===nome).voce
+  const timbro=copione.find(q=>q.personaggio===nome && q.pacco.startsWith('storia26-')!==incaricati.includes(chi)).voce // la voce della storia
   const frasi=incaricati.includes(chi)?[...domande,...rifiuto,...radio]:ripresa
   for(const testo of frasi) {
     const chiave=chi.id+'/'+testo

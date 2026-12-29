@@ -6,7 +6,7 @@ import { caricaPezze } from '../src/tute-dettagli.js'
 import { Copie, lavoratore, BASE as url } from './finto-sw.js'
 
 const sw = await readFile('dist/sw.js', 'utf8')
-const pezze = ['atleti/paramenti.bin', 'gente/paramenti.bin']
+const pezze = ['atleti/paramenti.bin', 'gente/paramenti.bin', 'gente/rifiniture.bin']
 for (const manca of [...pezze, 'gente/persone.bin']) {
   const copie = new Copie(); let guasta = true
   const L = lavoratore(sw, copie, { rete: async (f) => { if (guasta && f === manca) throw new Error('senza ' + manca); return readFile('dist/' + (f || 'index.html')) } })
@@ -28,7 +28,7 @@ let interrotta = true, tentativi = 0
 const originale = globalThis.fetch
 try {
   globalThis.fetch = async f => {
-    if (f.endsWith('paramenti.bin')) throw Error('senza finiture')
+    if (/(paramenti|rifiniture).bin$/.test(f)) throw Error('senza finiture')
     if (f.endsWith('persone.bin')) {
       tentativi++
       if (interrotta) throw Error('senza corpi')

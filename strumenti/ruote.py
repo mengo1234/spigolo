@@ -103,7 +103,7 @@ for f in (gomma,cinque,dieci,coppa,fuoristrada,freno): f()
 def cuoci(nome,P,raggi=32,lontano=.22):
     con=[P] if nome in ('gomma','freno','pinza') else [P,PEZZI['gomma']]; VV,FF=[],[]
     for q in con:
-        for V,N,I in q.P.values(): b=len(VV); VV+=V; FF+=[(b+I[k],b+I[k+1],b+I[k+2]) for k in range(0,len(I),3)]
+        for V,N,I in (q.P[k] for k in q.P if k!='scritta'): b=len(VV); VV+=V; FF+=[(b+I[k],b+I[k+1],b+I[k+2]) for k in range(0,len(I),3)]
     T=BVHTree.FromPolygons(VV,FF); g=np.random.default_rng(3).normal(size=(raggi,3)); g/=np.linalg.norm(g,axis=1)[:,None]; P.O={}
     for m,(V,N,I) in P.P.items():
         O=[]
