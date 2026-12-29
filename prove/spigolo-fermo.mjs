@@ -53,11 +53,11 @@ try {
     }
     T.esito = () => { const { C, F, d } = T; return { fasi: T.fasi, dette: T.dette, esito: F.ultimo, contatti: F.contatti, stelle: C.caccia.stelle, stato: C.caccia.stato, monete: (__s.io.monete ?? 0) - T.monete0, metri: Math.round(Math.hypot(d.x - T.dove0[0], d.z - T.dove0[1])), libero: !C.arresto && !T.S.fermati && T.vivo.padrone !== 'arresto', v: +d.v.toFixed(1), nere: T.nere ?? 0, ossa: C.figure.map((n) => !!n.ossuto), memoria: { ...F.M, dette: F.M.dette.length } } }
   })
-  for (const n of nomi) {
-    const come = await p.evaluate((K) => T.comincia(K), SCENE[n]); let k = 0; if (!come) errori.push(n + ': il fermo non parte')
-    for (;;) { const r = await p.evaluate(() => T.avanza()); for (const f of r.foto) { const q = `${n}-${String(++k).padStart(2, '0')}-${f}`; writeFileSync(`${cartella}/${q}.jpg`, await p.screenshot({ type: 'jpeg', quality: 88 })); if (r.lato) salva(q + '-lato', r.lato) } if (r.fine) break }
-    esiti[n] = { come, ...(await p.evaluate(() => T.esito())) }; for (const [q, j] of await p.evaluate(() => Object.entries(T.fogli).flatMap(([k, f]) => f.tutti.map((c, i) => [`${k}-${i + 1}`, c.toDataURL('image/jpeg', 0.85)])))) salva(`${n}-foglio-${q}`, j)
-    if (!esiti[n].libero) errori.push(n + ': chi gioca non torna libero'); console.log(n, JSON.stringify(esiti[n]), `${((Date.now() - t0) / 1000).toFixed(0)} s`)
+  const scrivi = () => writeFileSync(`${cartella}/misure.json`, JSON.stringify({ esiti, errori }, null, 1)), fogli = async (n) => { for (const [q, j] of await p.evaluate(() => Object.entries(T.fogli).map(([k, f]) => [`${k}-${f.tutti.length}`, f.k.toDataURL('image/jpeg', 0.85)]))) salva(`${n}-foglio-${q}`, j) }
+  for (const n of nomi) { // tutto si scrive man mano: se il tempo scade resta quello che c'è
+    const come = await p.evaluate((K) => T.comincia(K), SCENE[n]); let k = 0, giri = 0; if (!come) errori.push(n + ': il fermo non parte')
+    for (;;) { const r = await p.evaluate(() => T.avanza()); for (const f of r.foto) { const q = `${n}-${String(++k).padStart(2, '0')}-${f}`; writeFileSync(`${cartella}/${q}.jpg`, await p.screenshot({ type: 'jpeg', quality: 88 })); if (r.lato) salva(q + '-lato', r.lato) } if (++giri % 12 === 0 || r.fine) { await fogli(n); esiti[n] = { come, finita: r.fine, ...(await p.evaluate(() => T.esito())) }; scrivi() } if (r.fine) break }
+    if (!esiti[n].libero) errori.push(n + ': chi gioca non torna libero'); scrivi(); console.log(n, JSON.stringify(esiti[n]), `${((Date.now() - t0) / 1000).toFixed(0)} s`)
   }
 } catch (e) { errori.push(String(e.stack ?? e).slice(0, 700)) } finally { await b.close(); await server.close() }
 writeFileSync(`${cartella}/misure.json`, JSON.stringify({ esiti, errori }, null, 1)); if (errori.length) console.error([...new Set(errori)].slice(0, 10).join('\n')); process.exit(errori.length ? 1 : 0)
