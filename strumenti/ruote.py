@@ -9,10 +9,10 @@ W=.62 # quanto è larga la gomma rispetto al raggio nel disegno: serve solo a te
 PEZZI={}
 class Parte:
     def __init__(s,nome): s.P={}; PEZZI[nome]=s
-    def metti(s,mat,o,spigolo=.5,giri=1,sfasa=0.):
+    def metti(s,mat,o,spigolo=.5,giri=1,sfasa=0.,orienta=True):
         """giri: quante copie attorno all'asse."""
         bpy.context.view_layer.update(); me=bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get())); bm=bmesh.new(); bm.from_mesh(me); bm.transform(o.matrix_world); bmesh.ops.remove_doubles(bm,verts=bm.verts,dist=.0001)
-        bmesh.ops.triangulate(bm,faces=bm.faces); bmesh.ops.recalc_face_normals(bm,faces=bm.faces); bm.normal_update(); bmesh.ops.split_edges(bm,edges=[e for e in bm.edges if len(e.link_faces)==2 and e.calc_face_angle(0)>spigolo]); bm.normal_update(); bm.verts.index_update()
+        bmesh.ops.triangulate(bm,faces=bm.faces); orienta and bmesh.ops.recalc_face_normals(bm,faces=bm.faces); bm.normal_update(); bmesh.ops.split_edges(bm,edges=[e for e in bm.edges if len(e.link_faces)==2 and e.calc_face_angle(0)>spigolo]); bm.normal_update(); bm.verts.index_update()
         N0=[Vector() for _ in bm.verts]
         for f in bm.faces:
             a=f.calc_area()
@@ -41,6 +41,15 @@ def gomma():
     for s in (-1,1): # cordoni e righe del fianco
         for r,x in ((rc+.050,.966),(rc+.105,.998),(rc+.205,.990)): P.metti('gomma',giro([(s*L*(x-.004),r-.007),(s*L*(x+.010),r-.004),(s*L*(x+.010),r+.004),(s*L*(x-.004),r+.007)],96),spigolo=.6)
         P.metti('gomma',solido([pol(rc+.225,-.022),pol(rc+.270,-.018),pol(rc+.270,.018),pol(rc+.225,.022)],s*L*.90,s*L*.968,.004,1),giri=52)
+    # le scritte in rilievo sul fianco che si vede, piegate lungo il cerchio
+    def scritta(t,a0,r0,h,spesso=.0045):
+        c=bpy.data.curves.new('t','FONT'); c.body=t; c.size=h/.70; c.extrude=spesso; c.resolution_u=3; c.align_x='CENTER'; o=bpy.data.objects.new('t',c); bpy.context.scene.collection.objects.link(o); bpy.context.view_layer.update(); me=bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get())); bpy.data.objects.remove(o)
+        bm=bmesh.new(); bm.from_mesh(me); bmesh.ops.triangulate(bm,faces=bm.faces); V=[tuple(v.co) for v in bm.verts]; bm.verts.index_update(); F=[tuple(v.index for v in f.verts) for f in bm.faces]; bm.free(); O=[]
+        for x,y,z in V:
+            r=r0+y; a=a0-x/(r0+h/2); fianco=np.interp(r,[rc+.075,rc+.13,rc+.17,rc+.225],[L*.985,L,L,L*.975]); O.append((fianco+z,r*math.cos(a),r*math.sin(a)))
+        su=[f for f in F if all(V[i][2]>0 for i in f)]; n=sum((B(*O[f[1]])-B(*O[f[0]])).cross(B(*O[f[2]])-B(*O[f[0]])).dot(B(1,0,0)) for f in su) # le facce del testo sono già coerenti fra loro: si girano tutte o nessuna
+        F=F if n>0 else [f[::-1] for f in F]; giuste=sum((B(*O[f[1]])-B(*O[f[0]])).cross(B(*O[f[2]])-B(*O[f[0]])).dot(B(1,0,0))>-1e-12 for f in [q if n>0 else q[::-1] for q in su]); print('scritta',t,giuste,'facce giuste su',len(su)); P.metti('scritta',nuovo(O,F),spigolo=.4,orienta=False)
+    for g in (0,math.pi): scritta('RACINES  NEVE',g,rc+.123,.062); scritta('205/55 R16  91T',g+math.pi/2,rc+.130,.036); scritta('M+S  TUBELESS',g+math.pi/2+.62,rc+.130,.026); scritta('RADIALE',g+math.pi/2-.60,rc+.130,.026)
     # i tasselli: due file di centro a V e le spalle, con le lamelle scavate
     n=52; p=2*math.pi/n
     def blocco(x0,x1,a0,a1,incl,r0=.955,r1=1.0,spalla=0):
@@ -75,7 +84,7 @@ def cinque(): # cinque razze doppie
         P.metti('cerchio',smussa(volta(nuovo([(L*.42,y,z) for y,z in C]+[(cima(y),y,z) for y,z in C],[tuple(range(k))[::-1],tuple(range(k,2*k))]+[(i,(i+1)%k,k+(i+1)%k,k+i) for i in range(k)])),.010,2,.6),giri=5,spigolo=.35)
     P.metti('cerchio',tornito([(L*.40,.200),(L*.60,.198),(L*.635,.188),(L*.655,.165),(L*.66,.10),(L*.66,.01)],72,asse='x')); mozzo(P,.072,5,.130,.665)
 def dieci(): # dieci razze sottili
-    P=Parte('cerchio1'); canale(P); raggi(P,10,[(.10,.030),(.24,.021),(.42,.019),(.56,.024),(.655,.046)],L*.45,L*.93,.085); P.metti('cerchio',tornito([(L*.40,.205),(L*.62,.200),(L*.665,.186),(L*.68,.160),(L*.685,.01)],72,asse='x')); mozzo(P,.070,5,.132,.69)
+    P=Parte('cerchio1'); canale(P); raggi(P,10,[(.150,.026),(.24,.021),(.42,.019),(.56,.024),(.655,.046)],L*.45,L*.93,.085); P.metti('cerchio',tornito([(L*.40,.205),(L*.66,.200),(L*.715,.186),(L*.735,.160),(L*.74,.01)],72,asse='x')); mozzo(P,.070,5,.132,.745)
 def coppa(): # cerchio di ferro col copriruota di plastica a sette razze larghe
     P=Parte('cerchio2'); canale(P); raggi(P,7,[(.10,.040),(.24,.078),(.40,.098),(.54,.118),(.60,.150),(.652,.170)],L*.70,L*.955,.050,'coppa',2,.012)
     P.metti('coppa',giro([(L*.80,.662),(L*.955,.660),(L*.975,.645),(L*.965,.618),(L*.93,.606),(L*.80,.602)],112)); P.metti('coppa',tornito([(L*.60,.230),(L*.80,.226),(L*.835,.212),(L*.845,.180),(L*.840,.110),(L*.855,.100),(L*.875,.085),(L*.880,.01)],72,asse='x'))
@@ -94,10 +103,11 @@ for f in (gomma,cinque,dieci,coppa,fuoristrada,freno): f()
 def cuoci(nome,P,raggi=32,lontano=.22):
     con=[P] if nome in ('gomma','freno','pinza') else [P,PEZZI['gomma']]; VV,FF=[],[]
     for q in con:
-        for V,N,I in q.P.values(): b=len(VV); VV+=V; FF+=[(b+I[k],b+I[k+1],b+I[k+2]) for k in range(0,len(I),3)]
+        for V,N,I in (q.P[k] for k in q.P if k!='scritta'): b=len(VV); VV+=V; FF+=[(b+I[k],b+I[k+1],b+I[k+2]) for k in range(0,len(I),3)]
     T=BVHTree.FromPolygons(VV,FF); g=np.random.default_rng(3).normal(size=(raggi,3)); g/=np.linalg.norm(g,axis=1)[:,None]; P.O={}
     for m,(V,N,I) in P.P.items():
         O=[]
+        if m=='scritta': P.O[m]=[.95 if n[0]>.5 else .45 for n in N]; continue # faccia chiara, bordi scuri: si leggono con ogni luce
         for p,n in zip(V,N):
             nn=Vector(n); o=Vector(p)+nn*.002; pieno=0
             for d in g:
@@ -115,7 +125,7 @@ for nome,P in PEZZI.items():
 json.dump({'largo':W,'pezzi':testa},open(ARG[0]+'/ruote.json','w'),separators=(',',':')); open(ARG[0]+'/ruote.bin','wb').write(dati); print('in tutto',tot,'triangoli',len(dati)//1024,'KB',flush=True)
 
 if len(ARG)>1:
-    COL={'gomma':(.012,.012,.013,.8,0),'cerchio':(.42,.43,.45,.3,1),'scuro':(.02,.02,.022,.3,0),'ombra':(.004,.004,.004,.9,0),'acciaio':(.3,.3,.31,.35,1),'coppa':(.28,.285,.29,.35,.6),'ferro':(.01,.01,.011,.5,0),'disco':(.30,.29,.28,.35,1),'pinza':(.10,.10,.105,.5,.6)}; M={}
+    COL={'gomma':(.012,.012,.013,.8,0),'scritta':(.03,.03,.032,.6,0),'cerchio':(.42,.43,.45,.3,1),'scuro':(.02,.02,.022,.3,0),'ombra':(.004,.004,.004,.9,0),'acciaio':(.3,.3,.31,.35,1),'coppa':(.28,.285,.29,.35,.6),'ferro':(.01,.01,.011,.5,0),'disco':(.30,.29,.28,.35,1),'pinza':(.10,.10,.105,.5,.6)}; M={}
     for k,(a,b,c,r,me) in COL.items(): x=bpy.data.materials.new(k); x.use_nodes=True; n=x.node_tree.nodes['Principled BSDF']; n.inputs['Base Color'].default_value=(a,b,c,1); n.inputs['Roughness'].default_value=r; n.inputs['Metallic'].default_value=me; M[k]=x
     for j in range(4):
         for t in (0,1):
