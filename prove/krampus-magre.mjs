@@ -2,11 +2,11 @@
 // node prove/krampus-magre.mjs [pezzi…]; con `tutti` conta tutto il villaggio dallo spiazzo, dal salto, dal cerchio e da dentro la lunga (due minuti; PARTE=0/2 ne fa metà).
 import * as THREE from 'three'
 import { costruisci, rifinisci } from '../src/officina-case.js'
-import { pezzi, suLaGriglia, NX, NZ, X0, Z0 } from '../src/krampus-officina.js'
+import { pezzi, suLaGriglia, campiona } from '../src/krampus-officina.js'
 import { versoLocale } from '../src/krampus-posti.js'
 import { snelle, pronta } from '../src/krampus-snelle.js'
 import { snellisci } from '../src/krampus-maglie.js'
-await pronta; const { montagna } = await import('./montagna.mjs'), { mondo: W } = montagna(), h = new Float32Array(NX * NZ); for (let j = 0; j < NZ; j++) for (let i = 0; i < NX; i++) h[j * NX + i] = W.altezza(X0 + i, Z0 + j)
+await pronta; const { montagna } = await import('./montagna.mjs'), { mondo: W } = montagna(), N = campiona((x, z) => W.altezza(x, z)); let nq = N.next(); while (!nq.done) nq = N.next(); const h = nq.value
 const TUTTI = pezzi(suLaGriglia(h)), A = process.argv.slice(2), [k0, kn] = (process.env.PARTE ?? '0/1').split('/').map(Number), quali = A[0] === 'tutti' ? TUTTI.map((p) => p.id).filter((_, i) => i % kn === k0) : A.length ? A : ['capo', 'dente', 'fuoco', 'schiena', 'ganci1']
 const DA_DOVE = { spiazzo: [212, 1309, false], schiena: [140, 1284, false], cerchio: [209, 1356, false], 'dentro la lunga': [199.5, 1333.3, 'lunga'] }, visti = Object.fromEntries(Object.keys(DA_DOVE).map((k) => [k, { triangoli: 0, ombra: 0, chiamate: 0 }]))
 let male = 0, peggio = 0, maglie = 0; const S = [0, 0, 0, 0, 0, 0], no = (...t) => { male++; console.log('NO ', ...t) }
