@@ -63,8 +63,7 @@ L_ = lambda a, b, t: a + (b - a) * t
 def muscoli(s, S, J):
     """Quello che si legge sul fianco. S['rilievo']: 1 pelo raso, meno sotto il pelo d'inverno."""
     f = S.get('rilievo', .7); k = S['scala']; d = A3(S['fianchi']); val = lambda z, i: float(np.interp(z, d[:, 0], d[:, i])); al, ba = (lambda z: val(z, 1)), (lambda z: val(z, 2)); Rz = (d[:, 1] - d[:, 2]).max() / 2
-    sc, sp, go, ca, an, gi = (J[q] for q in ('scapolaS', 'omeroS', 'radioS', 'metaAS', 'femoreS', 'tibiaS')); isc = S['_isc']; giu = S.get('sottopelle', 0) * k; m = s.muscolo if not giu else (lambda P, kk, tag, meno=False: s.muscolo([(*r[:3], r[3] - giu) for r in P], kk, tag, meno=meno)) # sottopelle: metri, per chi ha la pelle tesa su un corpo pieno
-    q = lambda p, dz=0, dy=0: (p[2] + dz * Rz, p[1] + dy * Rz); e = Rz * f; K = .16 * Rz
+    sc, sp, go, ca, an, gi = (J[q] for q in ('scapolaS', 'omeroS', 'radioS', 'metaAS', 'femoreS', 'tibiaS')); isc = S['_isc']; m = s.muscolo; q = lambda p, dz=0, dy=0: (p[2] + dz * Rz, p[1] + dy * Rz); e = Rz * f; K = .16 * Rz
     ili = (an[2] + .52 * Rz, al(an[2] + .52 * Rz) - .20 * Rz) # la punta dell'anca
     # spalla: la lama della scapola coi due muscoli e la spina fra loro, il deltoide, il tricipite lungo
     m([(*q(sc, .16, -.08), .10 * Rz, .02 * e), (*L(q(sc, .20, 0), q(sp, .22, .1), .5), .16 * Rz, .07 * e), (*q(sp, .14, .16), .12 * Rz, .05 * e)], K, 'Am')
@@ -76,14 +75,14 @@ def muscoli(s, S, J):
     m([(sc[2] - .62 * Rz, sc[1] - .62 * Rz, .09 * Rz, -.05 * e), (go[2] - .52 * Rz, (sc[1] + go[1]) / 2 - .1 * Rz, .09 * Rz, -.07 * e), (go[2] - .46 * Rz, go[1] + .22 * Rz, .07 * Rz, -.05 * e)][::-1], K * 1.2, 'tronco', meno=True)
     zc = go[2] - .75 * Rz
     for i in range(S.get('costole', 5)): z = zc - i * .23 * Rz; m([(z + .20 * Rz, al(z) - .50 * Rz, .05 * Rz, -.004 * e), (z + .02 * Rz, al(z) - .95 * Rz, .070 * Rz, .016 * e), (z + .06 * Rz, ba(z) + .50 * Rz, .06 * Rz, .004 * e)], .12 * Rz, 'tronco')
-    zf = L_(ili[0], gi[2], .3) + .16 * Rz; m([(ili[0] + .22 * Rz, al(ili[0]) - .42 * Rz, .16 * Rz, -.06 * e), (zf + .06 * Rz, (al(zf) + ba(zf)) / 2 + .10 * Rz, .19 * Rz, -.10 * e), (gi[2] + .42 * Rz, ba(gi[2] + .4 * Rz) + .34 * Rz, .10 * Rz, -.04 * e)][::-1], K * 1.6, 'tronco', meno=True) if S.get('solco', 1) else 0
+    zf = L_(ili[0], gi[2], .3) + .16 * Rz; m([(ili[0] + .22 * Rz, al(ili[0]) - .42 * Rz, .16 * Rz, -.06 * e), (zf + .06 * Rz, (al(zf) + ba(zf)) / 2 + .10 * Rz, .19 * Rz, -.10 * e), (gi[2] + .42 * Rz, ba(gi[2] + .4 * Rz) + .34 * Rz, .10 * Rz, -.04 * e)][::-1], K * 1.6, 'tronco', meno=True)
     m([(gi[2] + .10 * Rz, gi[1] + .50 * Rz, .10 * Rz, .05 * e), (gi[2] + .38 * Rz, ba(gi[2] + .38 * Rz) + .20 * Rz, .09 * Rz, .04 * e), (gi[2] + .85 * Rz, ba(gi[2] + .85 * Rz) + .13 * Rz, .07 * Rz, .01 * e)][::-1], K, 'tronco') # la plica del fianco
     # groppa e coscia: punta dell'anca, gluteo, tensore, bicipite, il solco, il semitendinoso
     m([(ili[0], ili[1], .10 * Rz, .07 * e), (ili[0] - .22 * Rz, ili[1] + .02 * Rz, .09 * Rz, .03 * e)][::-1], K, 'tronco')
     m([(ili[0] - .10 * Rz, ili[1] - .06 * Rz, .13 * Rz, .03 * e), (*L(ili, (an[2], an[1]), .6), .22 * Rz, .07 * e), (an[2] - .06 * Rz, an[1] - .02 * Rz, .15 * Rz, .04 * e)][::-1], K, 'Pm')
     m([(ili[0] - .02 * Rz, ili[1] - .20 * Rz, .08 * Rz, .03 * e), (*L(ili, (gi[2], gi[1]), .52), .14 * Rz, .06 * e), (gi[2] + .06 * Rz, gi[1] + .22 * Rz, .13 * Rz, .05 * e)], K, 'Pm')
     b0, b1 = (an[2] - .28 * Rz, an[1] + .05 * Rz), (gi[2] - .22 * Rz, gi[1] - .02 * Rz); m([(*b0, .14 * Rz, .03 * e), (*L(b0, b1, .5), .24 * Rz, .08 * e), (*b1, .17 * Rz, .05 * e)], K, 'Pm')
-    c0, c1 = (isc[2] + .16 * Rz, isc[1] - .05 * Rz), (gi[2] - .52 * Rz, gi[1] - .16 * Rz); m([(*c0, .035 * Rz, -.02 * e), (*L(c0, c1, .55), .045 * Rz, -.05 * e), (*c1, .04 * Rz, -.03 * e)], K * .7, 'Pm', meno=True) if S.get('solco', 1) else 0
+    c0, c1 = (isc[2] + .16 * Rz, isc[1] - .05 * Rz), (gi[2] - .52 * Rz, gi[1] - .16 * Rz); m([(*c0, .035 * Rz, -.02 * e), (*L(c0, c1, .55), .045 * Rz, -.05 * e), (*c1, .04 * Rz, -.03 * e)], K * .7, 'Pm', meno=True)
     # collo: il muscolo grosso dalla testa al braccio e il solco della giugulare sotto
     n = A3(S['colloN']); i, j = n[-2], n[1]; a0, a1 = (i[0], i[1] - i[4] * .20), (sp[2] + .16 * Rz, sp[1] + .34 * Rz); m([(*a0, i[2] * .42, .03 * e), (*L(a0, a1, .5), j[2] * .42, .05 * e), (*a1, .20 * Rz, .04 * e)][::-1], K, 'collo')
 
@@ -109,7 +108,6 @@ def sculture(S):
     cd = A3(S['coda']); s.tubo(np.column_stack([0 * cd[:, 0], cd[:, 1], cd[:, 0], cd[:, 2:]]), S.get('kCoda', .03), 'coda', su=(0, 1, -1))
     muscoli(s, S, J); st = J['omeroS']; Rz = (d[:, 1] - d[:, 2]).max() / 2; s.palla([st[0] * .42, st[1] - .16 * Rz, st[2] - .02 * Rz], (st[0] * .48, .40 * Rz, .34 * Rz), .22 * Rz, 'tronco', asse=(0, -.4, 1)) # i pettorali
     for (c0, r, k, asse) in S.get('altro', []): s.palla(c0, r, k, 'tronco', asse=asse)
-    for riga, kk, tag in S.get('pieghe', []): s.tubo(riga, kk, tag) # giogaia, mammella: pelle che pende, righe x y z di lato, nel piano
     t = A3(T['profilo']); t = np.column_stack([t, np.full((len(t), 2), 2.)]) if t.shape[1] == 4 else t; c = t[:, 2] + (t[:, 1] - t[:, 2]) * T.get('mezzo', .5); P = np.array([H(q, h) for q, h in zip(t[:, 0], c)]); s.tubo(np.column_stack([P, t[:, 3], t[:, 1] - c, c - t[:, 2], t[:, 4:]]), T.get('k', .035), 'testa', su=su)
     if 'sotto' in T: # la mandibola separata, modellata un po' aperta
         ce, ap = T['cerniera'], T['aperta']; Hm = lambda q, h, x=0: H(ce[0] + (q - ce[0]) * np.cos(ap) + (h - ce[1]) * np.sin(ap), ce[1] + (h - ce[1]) * np.cos(ap) - (q - ce[0]) * np.sin(ap), x); S['_Hm'] = Hm

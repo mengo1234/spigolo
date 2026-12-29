@@ -16,3 +16,7 @@ Ramo `claude/spigolo-krampus-corpo`. File: `src/krampus-corpo.js`, `public/kramp
 ## 29 dicembre, 18:25: secondo giro nello studio (Murl e Vroni)
 Visto: legno, occhi, denti, corna, pelo bicolore, cinturone e campanacci buoni. Corretto dopo, **da rivedere**: la criniera lasciava scoperta la nuca (ora in mezzo cade indietro, con curve morbide); le briciole di neve sui guanti scuri sembravano macchie (guanti col pelo corto).
 Costo misurato, 1280x720, PC occupato anche da altri: Vroni 16,8 ms a 1,5 m, 17,5 a 5 m, 3,4 a 12 m, 2,8 a 25 m. Da 1,5 a 5 m non cala, quindi non sono i pixel: il corpo fine sotto il pelo restava acceso fino a 9 m. Ora solo sotto 1,6 m; ciocche ordinate dall'alto; ombra col 10% delle ciocche. **Da rimisurare**, il foglio dei costi dice anche quanto pesa ogni pezzo.
+
+## 30 dicembre, 0:15: le altre sette, nello studio (Linux di GitHub, giro 52623793871)
+Viste **nello studio, non in partita**: Burga, Vigil (schiena non più blu-nera), Hias e Hois (gemelli allo specchio), Gidi, Urschl, Nandl, più Zottel corretto. `alleggerisci.py` riscrive le immagini a qualità 75: tutta `public/krampus` è 27,6 MB (limite 30).
+Aperto: il corno piatto di Gidi è voluto (segato, da scheda); Urschl quasi nera da dietro; costo ancora 9,4 ms a 1,5 m e 2,2 oltre 12 m (misura vecchia di Murl), il limite è 2 ms per tutto il villaggio.

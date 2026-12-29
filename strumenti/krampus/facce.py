@@ -72,4 +72,16 @@ FACCE=dict(
     sopra=[(.75,2.1,.92),(2.35,2.2,.95),(3.95,2.1,.9),(5.35,1.8,.78),(6.4,1.4,.6)],sotto=[(.72,1.6,.82),(2.2,1.7,.86),(3.7,1.7,.82),(5.0,1.5,.7)],legno=((.58,.38,.22),(.38,.22,.115)),patina=(.050,.024,.014),velo=(.115,.060,.022),labbra=(.27,.028,.024)),
   # Vigil e' il vecchio: viso stretto, palpebre che cadono, naso a patata, quasi senza denti, legno grigio di stalla
   vigil=dict(fa=faccia,seme=83,ringhio=-.1,ira=-1.45,arco=1.25,rughe=1.6,cranio=(1.10,1.12,.88,.84),naso=1.25,gote=.84,mento=.95,mentoz=.8,bocca=-1.05,storta=.85,fase=2.9,corno=(5.8,12.0,2.4),orecchio=(18.4,-1.0,-2.0),manca=(.6,-1.9,1.9,-3.1,-4.4,4.4,1.6,-1.6,-2.6),bozzi=[(-1.2,-6.6,18.4,.8,1),(.9,-5.6,18.2,.7,1),(6.0,-6.8,12.4,.45,1)],
-    solchi=[([(6.4,-7.6),(8.0,-12.0)],.34,.5),([(5.0,-8.6),(6.4,-12.0)],.30,.45),([(0,11.8),(3.4,11.2),(6.4,12.0)],.32,.45),([(7.7,-3.4),(9.4,-5.4)],.26,.4)],legno=((.44,.385,.31),(.26,.215,.165)),patina=(.040,.032,.026),velo=None,labbra=(.13,.05,.042)))
+    solchi=[([(6.4,-7.6),(8.0,-12.0)],.34,.5),([(5.0,-8.6),(6.4,-12.0)],.30,.45),([(0,11.8),(3.4,11.2),(6.4,12.0)],.32,.45),([(7.7,-3.4),(9.4,-5.4)],.26,.4)],legno=((.44,.385,.31),(.26,.215,.165)),patina=(.040,.032,.026),velo=None,labbra=(.13,.05,.042)),
+  # Gidi il carpentiere: ceppo squadrato, naso corto e largo, legno crudo ancora coi colpi di scalpello, niente vernice
+  gidi=dict(fa=faccia,seme=101,ringhio=.2,ira=.25,arco=1.6,rughe=.55,cranio=(.80,.86,1.10,1.24),naso=.50,gote=1.10,mento=.86,mentoz=1.2,bocca=.35,storta=.30,fase=1.2,scalpello=2.6,corno=(6.6,10.8,2.6),orecchio=(14.2,1.6,-1.5),manca=(-1.85,),bozzi=[],
+    sopra=[(.8,2.0,.85),(2.4,1.9,.8),(3.9,2.0,.75),(5.2,1.5,.6)],sotto=[(.8,1.5,.75),(2.3,1.5,.75),(3.7,2.8,.85),(5.0,1.5,.55)],legno=((.70,.50,.29),(.52,.33,.17)),patina=(.16,.090,.045),velo=None,labbra=(.40,.22,.12)),
+  # Urschl la meccanica: viso lungo e affilato, un sopracciglio di traverso, legno annerito dall'olio
+  urschl=dict(fa=faccia,seme=113,ringhio=.3,ira=.75,arco=.55,rughe=.45,cranio=(1.0,1.20,.92,.78),naso=1.35,gote=.94,mento=1.12,mentoz=.6,bocca=.75,storta=.95,fase=4.6,corno=(5.2,12.6,3.0),orecchio=(18.6,4.2,-3.4),manca=(3.1,),bozzi=[(-2.4,-5.0,15.4,.4,1)],
+    solchi=[([(5.0,-4.8),(6.6,-7.4),(6.9,-10.0)],.26,.45)],legno=((.30,.20,.13),(.15,.095,.058)),patina=(.012,.011,.012),velo=(.030,.040,.046),labbra=(.12,.030,.022)),
+  # I gemelli: una maschera sola, divisa a meta'. Hois porta la stessa allo specchio (nel gioco)
+  gemello=dict(fa=faccia,seme=127,ringhio=.75,ira=-.4,arco=1.05,rughe=.8,cranio=(1.04,.96,1.0,.98),naso=.85,gote=1.06,mento=1.0,mentoz=.4,bocca=1.1,apre=.3,storta=.62,fase=2.0,corno=(6.0,12.0,3.4),orecchio=(18.0,7.2,-1.4),manca=(1.6,-2.6),bozzi=[(4.8,-5.0,13.4,.45,1)],
+    legno=((.55,.36,.19),(.37,.21,.10)),patina=(.030,.017,.012),velo=(.40,.050,.022),velo2=(.62,.55,.42),labbra=(.045,.015,.013)),
+  # Nandl dipinge: viso piccolo a cuore, occhi grandi, mento a punta; il colore lo sceglie il gioco ogni sera (canale blu)
+  nandl=dict(fa=faccia,seme=139,ringhio=.05,ira=-1.0,arco=.62,rughe=.25,cranio=(.96,.92,1.05,.82),naso=.62,gote=1.0,mento=1.0,mentoz=-.2,bocca=.8,storta=.45,fase=5.4,corno=(5.6,12.0,3.6),orecchio=(16.2,8.0,-2.0),bozzi=[],disegno=True,
+    legno=((.66,.52,.36),(.50,.36,.23)),patina=(.060,.040,.028),velo=(.62,.56,.46),labbra=(.30,.05,.05)))

@@ -221,3 +221,26 @@ A calpestio: una riga mia in `raccogli`: se `geometry.userData.vero` c'è, si se
 - `node prove/krampus-vicoli.mjs`: distanze fra le case, due vie d'uscita diverse da ogni porta, ganci e corno raggiungibili, nessuna foto dello studio presa da dentro un muro.
 - Recinto con mangiatoia e serra (`src/krampus-fattoria.js`), incendio della serra (`src/krampus-rogo.js`, provato con `node prove/krampus-serra.mjs` su fuochi finti). Mancano gli agganci nel gioco, quando il villaggio entra in partita: `new RogoSerra(mondo, serra)` dove si monta `mondo.krampus`, e in `persone.js` la riga dei `gruppi` che comprende `mondo.krampus.userData.pavimenti`.
 - Mucche dei Krampus (`src/krampus-mucche.js`, `node prove/krampus-mucche.mjs`): mangiano, si agitano, caricano, escono se il cancello è rotto. Primo modello, DA RIFARE (occhi, zampe dietro, manto); mai viste in partita. A chi tiene `animali*.js`: aggancio di `Mucche`, `testaGiu`, `tozza`, `colloCorto`, voce `mucca` e suoi suoni; le altre specie restano come prima.
+- Case dei Krampus, `src/krampus-tetti.js`: neve che segue la falda (colmo 6-8 cm, mezza falda 24-37), zoccoli di sassi o tronchi fino a terra, finestre e porte vere, ganci per le armi (`POSTI.armi`: i pioli sporgono 10-23 cm dal filo della casa). `node prove/krampus-attacco.mjs`. Sentieri con l'orlo sfumato da un velo trasparente. Non visto in partita.
+- La Scala dei Diavoli (`SCALA` in `krampus-posti.js`, forme in `krampus-salti.js`, `node prove/krampus-salti.mjs`): cinque salti in fila sulla parete nord, da 6 a 42 m di volo (3,3 s). Parte da (310, 1180), si arriva in pista a (179, 1047). Solo conti con la fisica del gioco, non vista in partita.
+- A chi tiene `fabbrica.js`: `aParte()` adesso tiene fino a due lavoratori dei Krampus insieme; `krampus-villaggio.js` chiede tre pezzi alla volta invece di uno. Per rifugi e case niente cambia.
+- `krampus-cartello.js`: la scritta d'arrivo è più piccola e sta nel suo riquadro.
+
+## 29 dicembre, notte: difetti visti nelle foto del villaggio
+- Neve che si apriva (triangoli scuri sulla Gola e sul Batacchio): i riquadri di una maglia a livelli diversi non combaciavano sul confine. Ora i punti del confine stanno fermi (`krampus-snelle.js`). Prova `prove/krampus-assi.mjs`: guarda ogni rampa dall'alto, anche coi riquadri a livelli alterni; prima 1288 e 1074 punti scoperti, ora zero. Tempo del lavoratore uguale. Da rivedere nelle foto.
+- Gerla: le gomme davanti bucavano la rampa di qualche centimetro, abbassate.
+- Mucche: chiazze lisce perché il 13,2% del pelo stava sotto la pelle, ora 1,6% (`gusci=10000` nella scheda, gli altri animali non cambiano). Da rivedere nelle foto e da misurare sulla scheda grafica.
+- A regia / a chi tiene `src/disegni.js`: in `muratura()` la riga `reflectedLight.indirectDiffuse+=diffuseColor.rgb*vec3(1.,.95,.88)*(.05+.42*su*su)` (e quella di `st==14`) è il riflesso del sole sulla neve, ma non si spegne di notte: nello studio, di sera, neve e muri delle case restano circa il doppio più chiari del prato. Proposta: moltiplicarle per `mix(1.,.08,uGiorno.w)` (`uGiorno` c'è già in quello shader). Cambia tutte le case del gioco di notte: non l'ho toccata.
+
+## 30 dicembre
+- Riflesso del sole spento di notte (dfa2ff30, su richiesta della regia, `src/disegni.js`): visto nello studio (Linux) su tre case del paese e tre dei Krampus, giorno e notte, più due interni. Di giorno le tre case del paese differiscono al massimo di 14 su 255 in pochi punti, media sotto 0,1. Gli interni non si scuriscono in modo visibile. Non visto in partita.
+- Gola, Batacchio, Gerla senza buchi, mucche senza chiazze: visti nello studio (Linux).
+- Restano: mucchio di neve della serra col bordo netto, mucca morta affondata e con la pancia rosa.
+- Peso nello studio sul PC, 1280x800: piazza 20 ms, dall'alto 14, schiena-corsa 11 (limite 2). Quasi tutto colore dei punti, non triangoli. `COSTO=2` in `krampus-studio.mjs` conta quante volte si ridipinge un punto e prova due rimedi.
+
+## 30 dicembre — Il faro dei Krampus (chiesto da Fabio)
+- `src/krampus-faro.js` la torre (17,6 m: piede di sassi, fusto di assi cerchiate, scala attorno, ballatoio coi campanacci, lanterna col fuoco e la lente, tetto di rame, due corna), in `POSTI.altre` a x 221,1 z 1359,2, la quota alta accanto al cerchio dei totem. `src/krampus-fascio.js` la luce che gira: una maglia sola da 4.522 triangoli, nessuna luce di three.js, un giro in 12 s; di giorno non si disegna.
+- Di notte il fascio si disegna anche oltre i 900 m, dove il villaggio sparisce: dalle piste entro 2 km si vede dal 15% dei punti (conto in Node con terreno e bosco). `prove/krampus-nascosto.mjs` salta il faro di proposito.
+- Peso: 343.124 triangoli, 115.680 solo da vicino; copie leggere 190k → 106k → 44k → 15k → 2,6k. Posti, vicoli, nomi, attacco, nascosto e magre passano. `krampus-conta` è rossa per «vita» (476.372), non per il faro.
+- Mucca a terra: provato un petto più largo in `animali-crollo.js`, ma da 0,155 in su la testa resta alta, appoggiata al corno. Tolto: affonda di pochi centimetri, resta così.
+- Il bordo del mucchio della serra: nello studio la neve attorno è un materiale semplice, quindi lo stacco va giudicato in partita.

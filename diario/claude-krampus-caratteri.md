@@ -103,3 +103,25 @@ Fabio ne vuole almeno quattordici. I testi dei primi sette sono rimasti uguali; 
 - I danni a chi gioca e quelli delle armi vere li collega cadute, con `colpito()` e l'evento `krampus:colpo`.
 - 289 incisioni nuove, testi **non ancora letti da Fabio**.
 - Aperto: in `krampus-guida.mjs vita` resta lo strappo del bacino, 1,16 e 1,22 m/s (gesti).
+
+### Strade, aggancio e pezzi uniti (29 dicembre 2026, sera)
+- Uniti pianta stretta di rifugi, modelli delle armi e suoni. La pianta non è ancora votata.
+- Strade: mappa degli spigoli e percorso più corto (`sentiero` in `krampus-giornata.js`). Prima 316 percorsi su 4.290 tagliavano una casa, ora nessuno.
+- Colpi e reazioni: un solo oggetto `botta`, proposto a sballo (`BOTTA` in `krampus-lite.js`). Aspetta la sua risposta.
+- **In partita non ancora visti:** sui Mac la pagina si riapre prima che nascano. Giro con la diagnosi in corso (52605071978), fatto prima della pianta stretta.
+- Aperto: con alcuni semi la giornata esce dai limiti (Lumpi o Zottel sfiniti, Zack poco al park, qualcuno mai in pista). `krampus-guida.mjs`: bacino a 0,68 m/s, limite 0,62 (gesti).
+
+## Memoria e montaggio del villaggio (29 dicembre 2026)
+- Peso contato fuori dal gioco (`prove/krampus-peso.mjs`): 321 MB in tutto, 210 dopo che `una-copia.js` ha liberato i doppioni. 143 sono elenchi di triangoli, 67 punti. I 1.668 MB del giro 52605071978 c'erano già prima che il villaggio cominciasse.
+- In quel giro i corpi non nascevano perché la prova aspettava a 127 m dal fuoco e nascono entro 95. Non era un guasto.
+- `monta()`: 3 ms per quadro, si ferma ai passi 'attesa', comincia a 950 m, si smonta (case e corpi) oltre 1300. Un pezzo rotto si scrive in console e la giornata va avanti. Prova: `prove/krampus-smonta.mjs`.
+- `neveSu` mancava fra gli import di `krampus-altri.js` dopo l'unione della pianta nuova: due pezzi morivano. Rimesso.
+- `prove/spigolo-krampus.mjs` pesa nello stesso posto: senza, col villaggio, coi corpi, smontato.
+- Da fare: reazione guidata di sballo (claude/spigolo-rissa 9598de1a) dopo che è su main, col ritocco a `lotta()` in krampus-mosse.js.
+- Giro 52618539391, in partita sul Mac: il villaggio si monta (416 quadri, 400 di attesa, 69 s con la prova che va a circa 6 quadri al secondo). Memoria JavaScript nello stesso posto: 1.725 MB senza Krampus, 2.017 col villaggio (villaggio 246 MB nella pagina, 324 sulla scheda, nessuna immagine). Poi la scheda cade, sempre all'avvicinamento; nel giro 52605071978 cadde nello stesso punto senza villaggio montato. Prossimo giro: quattro casi separati (`SOLO=senza|case|corpi`, poi tutto).
+- Regola della regia (30 dicembre 2026, «meno prove ripetute»): dopo il giro 52623745543 niente altre partite finché non sono insieme le quattordici maschere votate, il villaggio dei rifugi e il cartello. Poi una sola. Le foto da studio non si rifanno a ogni unione.
+- **Visti in partita** (giro Mac 52623745543, 30 dicembre): villaggio, otto corpi al fuoco, Vroni che si alza, gira attorno, parla, scelta. La scheda ha retto in tutti e quattro i casi (senza, case, corpi, tutto). Prima cadeva in un avvicinamento di 9 secondi chiesti in un colpo solo; a pezzi da mezzo secondo no. Sospetto quindi la prova, non è dimostrato.
+- Costo sul Mac di prova, in mezzo al villaggio: 114 ms a quadro, di cui 74 dei Krampus (villaggio 32, corpi 11, fuoco 8, conti 3; le parti non si sommano). Va misurato sul PC: il tetto è 2 ms.
+- Memoria: villaggio 234 MB nella pagina e 324 sulla scheda, corpi 37 e 95 più circa 484 di immagini. Lasciato il villaggio a metà di un dialogo i corpi restavano: corretto (`congeda`).
+- La lite della prova si è fermata alla tregua dopo 8 secondi: chi gioca stava fermo. Prova corretta, da rilanciare solo nella partita unica.
+- Da rivedere nelle inquadrature: nella scelta lo zaino copre Vroni; nella tregua chi parla si vede di spalle.

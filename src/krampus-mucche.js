@@ -1,11 +1,12 @@
 // Le mucche dei Krampus: quattro bestie grigie in un recinto. Mangiano alla mangiatoia, ruminano, camminano piano. Se le disturbi l'umore sale a gradi:
 // alzano la testa, sbuffano e raspano la neve, poi caricano a corna basse. Il corpo, i colpi, il sangue e la caduta sono quelli di tutti gli animali
 // (animali.js): qui c'è solo che cosa hanno in testa. Ogni mucca ha per `branco` la sua testa, come i lupi; dopo la nascita non si crea più memoria.
+import * as THREE from 'three'
 import { vivo } from './vivo.js'
 import { cadi } from './caduta.js'
 import { POSTI } from './krampus-posti.js'
 import { SPECIE } from './animali-specie.js'
-import { scaricaAnimale } from './animali-disegno.js'
+import { QUANTI, scaricaAnimale } from './animali-disegno.js'
 import { GRANELLO, NUVOLA } from './spruzzi.js'
 import { giro, limita, liscio } from './animali-corpo.js'
 import { IMPRONTA } from './animali-tracce.js'
@@ -16,11 +17,37 @@ const NASCE = 140, SPARISCE = 200, CARICA = 360 // metri dal recinto: quando com
 export const STALLE = [-0.75, 0.75, 2.25, 3.75], STALLO = -2.15, FIENO = 0.44
 const BORDO = 1.22, FONDO = -2.25, CORTILE = -0.25, META = 0.72, GROSSA = 0.40 // quanto sta il centro dalla staccionata; il punto più vicino alla mangiatoia; da dove si può girare; i due cerchi di ogni mucca
 export const GRADI = { attenta: 0.25, infuriata: 0.70, passa: 0.42, calma: 0.15 }
+/** Le quattro mucche: tinta del pelo (la sua texture), quanto è grande, chiaro o scuro; una ha il corno destro cresciuto storto. La targhetta è la i-esima del modello. */
+export const MANDRIA = [{ manto: 'mucca', k: 1.06, tinta: 0.03 }, { manto: 'mucca-bruna', k: 0.97, tinta: 0 }, { manto: 'mucca-pezzata', k: 1, tinta: 0.04 }, { manto: 'mucca', k: 0.94, tinta: -0.16, storto: true }]
+export const nomeDi = (i) => (i ? `mucca${i}` : 'mucca')
 const fuoriX = (a, b) => R.x + a * CS + b * SN, fuoriZ = (a, b) => R.z - a * SN + b * CS
 const dentroX = (x, z) => (x - R.x) * CS - (z - R.z) * SN, dentroZ = (x, z) => (x - R.x) * SN + (z - R.z) * CS
 const tra = (a, b) => a + (b - a) * Math.random()
 /** Gira verso `a`: al massimo `r` radianti al secondo, che una mucca non è un capriolo. */
 const volta = (b, a, r) => { b.verso = b.rotta + limita(giro(a - b.rotta), -r / 5, r / 5) }
+
+/** La i-esima mucca dallo stesso modello: tiene solo la sua targhetta (il verso delle quattro sta a croce) e, se ce l'ha, il corno storto. */
+export function sua(F, i, mappa) {
+  const A = { ...F.attributi }, { position: p, pelo: m, verso: d } = A, targa = (j) => m.getY(j) * 12.75 > 11.5 && Math.round(Math.atan2(d.getY(j), d.getX(j)) / (PI / 2)) !== (i === 3 ? -1 : i) // materia 12
+  const I = F.indici[0].array, tieni = []; for (let k = 0; k < I.length; k += 3) if (!targa(I[k])) tieni.push(I[k], I[k + 1], I[k + 2])
+  if (MANDRIA[i].storto && F.corno) {
+    const q = A.position = p.clone(), n = A.normal, v = new THREE.Vector3(), w = new THREE.Vector3(), c = new THREE.Vector3(-F.corno[0], F.corno[1], F.corno[2]), asse = new THREE.Vector3(0.25, 0.35, 1).normalize(), N = new Int8Array(p.count * 4)
+    for (let j = 0; j < p.count; j++) { v.fromBufferAttribute(p, j).multiplyScalar(F.scala); v.x += F.da[0]; v.y += F.da[1]; v.z += F.da[2]; w.fromBufferAttribute(n, j); if (v.x < 0 && Math.abs(m.getY(j) * 12.75 - 3) < 0.5) { v.sub(c); const g = 1.25 * liscio(0, 0.11, v.length()); v.applyAxisAngle(asse, g).add(c); w.applyAxisAngle(asse, g); q.setXYZ(j, (v.x - F.da[0]) / F.scala, (v.y - F.da[1]) / F.scala, (v.z - F.da[2]) / F.scala) } N[j * 4] = w.x * 127; N[j * 4 + 1] = w.y * 127; N[j * 4 + 2] = w.z * 127 }
+    A.normal = new THREE.InterleavedBufferAttribute(new THREE.InterleavedBuffer(N, 4), 3, 0, true)
+  }
+  return { ...F, nome: nomeDi(i), mappa, attributi: A, indici: [new THREE.BufferAttribute(new Uint16Array(tieni), 1), ...F.indici.slice(1)] }
+}
+/** Il modello una volta sola, poi quattro mucche diverse, una per volta. I ciuffi di pelo, la parte che costa, si seminano solo per la prima: le altre usano gli stessi. */
+export async function mandria(disegno, base = `${import.meta.env.BASE_URL}animali/`) {
+  const mappe = {}, tinte = [...new Set(MANDRIA.map((q) => q.manto))].slice(1), carica = new THREE.TextureLoader()
+  const [F] = await Promise.all([scaricaAnimale('mucca', base), ...tinte.map(async (n) => { const t = mappe[n] = await carica.loadAsync(`${base}${n}.webp`); t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; t.anisotropy = 4 })]); mappe.mucca = F.mappa
+  let primi = null; const quanti = QUANTI.ciuffi
+  for (let i = 3; i >= 0; i--) {
+    let X; try { if (primi) QUANTI.ciuffi = 0; X = disegno.aggiungi(sua(F, i, mappe[MANDRIA[i].manto]), SPECIE.mucca) } finally { QUANTI.ciuffi = quanti }
+    if (!primi) primi = X.ciuffi?.g ?? null; else if (X.ciuffi) { for (const n of ['position', 'normal', 'verso', 'pelo', 'uv', 'osso', 'peso', 'nastro']) X.ciuffi.g.setAttribute(n, primi.getAttribute(n)); X.ciuffi.g.setIndex(primi.index) }
+    if (i) await new Promise((f) => setTimeout(f, 30)) // `mucca` per ultima: da lì in poi possono nascere
+  }
+}
 
 /** Quello che una mucca ha in testa. */
 class Testa {
@@ -36,7 +63,7 @@ class Testa {
 
 export class Mucche {
   constructor(mondo, animali) {
-    this.mondo = mondo; this.A = animali; this.teste = []; this.attive = false; this.chiesta = false; this.cariche = 0; this.colpite = 0; this.muggisce = tra(4, 12); this.d = null; this.urtato = 0; this.incornate = 0
+    this.mondo = mondo; this.A = animali; this.teste = []; this.attive = false; this.chiesta = false; this.cariche = 0; this.colpite = 0; this.muggisce = tra(4, 12); this.d = null; this.urtato = 0; this.incornate = 0; this.guarda = 0; this.sfondato = false
     this.ascolti = [vivo.su('colpito', (e) => this.colpo(e)), vivo.su('animale', (e) => e.stato === 'morto' && this.morta(e))]
   }
   libera() { for (const f of this.ascolti) f(); this.ascolti.length = 0; this.togli(); this.teste.length = 0 }
@@ -47,7 +74,7 @@ export class Mucche {
     const { A } = this; this.attive = true
     if (!this.teste.length) for (let i = 0; i < 4; i++) { // due mangiano, una rumina, una arriva
       const mangia = i < 2, a = mangia ? STALLE[i * 2 + 1] : i === 2 ? -3.6 : 2.6, c = mangia ? STALLO : i === 2 ? 1.2 : 2.2, b = A.nuovo('mucca', fuoriX(a, c), fuoriZ(a, c), Math.random, null), q = new Testa(this, b, i)
-      b.branco = q; b.stato = 'pascola'; b.salvo = Infinity; b.k = b.C.k = [1.03, 0.97, 1, 0.95][i]; b.tinta = [0.05, -0.10, 0.12, -0.02][i]; b.rotta = b.verso = R.giro + (mangia ? PI : tra(-2, 2)); b.C.posa(b.x, b.z, b.rotta); b.testaGiu = mangia ? FIENO : 0; b.C.bruca = b.testaGiu
+      b.branco = q; b.stato = 'pascola'; b.salvo = Infinity; b.X = A.disegno.specie.get(nomeDi(i)) ?? b.X; b.k = b.C.k = MANDRIA[i].k; b.tinta = MANDRIA[i].tinta; b.rotta = b.verso = R.giro + (mangia ? PI : tra(-2, 2)); b.C.posa(b.x, b.z, b.rotta); b.testaGiu = mangia ? FIENO : 0; b.C.bruca = b.testaGiu
       q.posto = mangia ? i * 2 + 1 : -1; if (i === 3) this.scegli(q, true); else q.passaA(mangia ? 'mangia' : 'rumina', tra(12, 40)); this.teste.push(q)
     }
     for (const q of this.teste) if (!A.vivi.includes(q.b)) { A.vivi.push(q.b); q.b.C.salta = q.b.vivo }
@@ -70,11 +97,12 @@ export class Mucche {
     const { A } = this, m = A.me, D = Math.hypot(m.x - R.x, m.z - R.z)
     if (!this.attive) {
       if (D > CARICA) return
-      if (!A.disegno.specie.has('mucca')) { if (!this.chiesta) { this.chiesta = true; scaricaAnimale('mucca').then((F) => A.disegno.aggiungi(F, SPECIE.mucca)).catch((e) => console.warn('animale mucca', e.message)) } return }
+      if (!A.disegno.specie.has('mucca')) { if (!this.chiesta) { this.chiesta = true; mandria(A.disegno).catch((e) => console.warn('animale mucca', e.message)) } return }
       if (D < NASCE) this.mostra(); else return
     }
     if (D > SPARISCE && this.teste.every((q) => !q.b.vivo || !q.fuori || q.b.D > SPARISCE)) return this.togli()
     if (!(dt > 0)) return
+    if ((this.guarda -= dt) < 0) { this.guarda = 0.5; this.cancello() }
     this.d = d = A.quieto ? null : d; this.colpite = Math.max(0, this.colpite - dt); this.urtato = Math.max(0, this.urtato - dt)
     const lx = dentroX(m.x, m.z), lz = dentroZ(m.x, m.z), v = d ? Math.abs(d.v ?? 0) : 0, dentro = this.dentro = !!d && Math.abs(lx) < X + 0.2 && Math.abs(lz) < Z + 0.2, accanto = !!d && Math.abs(lx) < X + 3 && Math.abs(lz) < Z + 3
     this.cariche = 0; for (const q of this.teste) if (q.b.vivo && q.fa === 'carica') this.cariche++
@@ -90,6 +118,12 @@ export class Mucche {
     }
     this.spazi(d, dt)
     if ((this.muggisce -= dt) < 0) { const q = this.teste[Math.floor(Math.random() * this.teste.length)], b = q.b; this.muggisce = q.grado === 2 ? tra(3, 7) : tra(11, 32); if (b.vivo && D < 150) { q.muggito = 1.6; A.voci.muggito(b.D, A.lato(b.x, b.z), q.tono, q.grado === 2 ? 0.8 : q.grado * 0.25) } }
+  }
+  /** Il cancello è una costruzione come le altre: se qualcuno l'ha sfondato, nel varco c'è una breccia. Quando torna intero si richiude. */
+  cancello() {
+    const M = this.mondo, B = M.brecce; if (!B?.aperto) return
+    const buco = (a) => B.aperto(fuoriX(a, Z + 0.02), fuoriZ(a, Z + 0.02)), via = buco(0) || buco(-0.4) && buco(0.4)
+    if (via) M.cancelloMucche = this.sfondato = true; else if (this.sfondato) M.cancelloMucche = this.sfondato = false
   }
   cambia(q, era) {
     const { b } = q
@@ -116,8 +150,8 @@ export class Mucche {
       case 'va': this.va(q, b, dt); giu = 0.12; if (q.grado === 1 && q.t > 1.5 && !q.dritta) q.passaA('guarda'); break
       case 'guarda': giu = -0.26; if (b.D > 3 && Math.abs(giro(Math.atan2(m.x - b.x, m.z - b.z) - b.rotta)) > 1.5 && dentroZ(b.x, b.z) > CORTILE - 0.6) { volta(b, Math.atan2(m.x - b.x, m.z - b.z), 0.5); b.vuole = 0.04 } break
       case 'sbuffa': giu = 0.42 + 0.05 * Math.sin(q.t * 6); rabbia = 0.9; this.sbuffa(q, b, dt); break
-      case 'carica': giu = b.D < 5 ? 0.50 : 0.42; rabbia = 1; this.carica(q, b, dt); break
-      case 'incorna': giu = q.t < 0.16 ? 0.56 : -0.34; rabbia = 1; b.vuole = q.t < 0.3 ? 1.6 : 0; C.bruca += (giu - C.bruca) * Math.min(1, dt * 9); if (q.t > 0.9) { q.umore = Math.max(q.umore - 0.22 * (q.colpita ? 0.5 : 1), 0); q.passaA('sbuffa', tra(2.6, 4)) } break // la testa su di scatto: è quella che ti alza
+      case 'carica': giu = b.D < 5 ? 0.68 : 0.58; rabbia = 1; this.carica(q, b, dt); break
+      case 'incorna': giu = q.t < 0.16 ? 0.72 : -0.34; rabbia = 1; b.vuole = q.t < 0.3 ? 1.6 : 0; C.bruca += (giu - C.bruca) * Math.min(1, dt * 9); if (q.t > 0.9) { q.umore = Math.max(q.umore - 0.22 * (q.colpita ? 0.5 : 1), 0); q.passaA('sbuffa', tra(2.6, 4)) } break // la testa su di scatto: è quella che ti alza
       case 'frena': giu = 0.2; if (b.v < 0.25) { if (q.grado === 2) this.versoLoro(q); else if (q.fuori) q.passaA('torna', 40); else q.passaA('guarda') } break
       case 'esce': giu = 0.35; this.varco(q, b, 1); break
       case 'torna': giu = 0.1; this.varco(q, b, -1); break

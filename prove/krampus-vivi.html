@@ -38,5 +38,21 @@ window.striscia = async ({ fare, prima = 0, ogni = .5, n = 6, col = 3, w = 640, 
   return F.toDataURL('image/jpeg', .85)
 }
 window.costo = () => { const a = performance.now(); for (let i = 0; i < 120; i++) quadro(); return +((performance.now() - a) / 120).toFixed(2) }
+/** Quanto costano villaggio e corpi: la stessa vista accesa e spenta a turno, millisecondi della scheda (EXT_disjoint_timer_query) e della pagina. Prima si guarda, poi si misura. */
+class Misura { // come in src/prova-scheda.js
+  constructor(gl) { this.g = gl; this.e = gl.getExtension('EXT_disjoint_timer_query_webgl2') }
+  async una(fa) { const g = this.g, e = this.e, t0 = performance.now(); if (!e) { fa(); return { ms: 0, cpu: performance.now() - t0 } } const q = g.createQuery(); g.beginQuery(e.TIME_ELAPSED_EXT, q); fa(); g.endQuery(e.TIME_ELAPSED_EXT); g.flush(); const cpu = performance.now() - t0; for (let i = 0; i < 400 && !g.getQueryParameter(q, g.QUERY_RESULT_AVAILABLE); i++) await new Promise((f) => setTimeout(f, 2)); const ok = g.getQueryParameter(q, g.QUERY_RESULT_AVAILABLE) && !g.getParameter(e.GPU_DISJOINT_EXT), ms = ok ? g.getQueryParameter(q, g.QUERY_RESULT) / 1e6 : 0; g.deleteQuery(q); return { ms, cpu } }
+}
+window.misura = async ({ da, a, campo = 62, giri = 24 }) => {
+  r.setSize(1920, 1080); c.aspect = 1920 / 1080; const M = new Misura(r.getContext()), P = new T.Vector3(da[0], alt(da[0], da[1]) + (da[2] ?? 2.2), da[1]), A = new T.Vector3(a[0], alt(a[0], a[1]) + (a[2] ?? 1.2), a[1]); vol(P, A, campo); c.userData.a = A; c.userData.l = 25
+  const corpi = [...KS.vivi.values()].filter((v) => v.vero).map((v) => v.corpo), C = { tutto: [1, 1, 1], 'senza corpi': [1, 0, 1], 'senza villaggio': [0, 1, 1], 'senza niente': [0, 0, 1], 'corpi interi': [1, 1, 0] }, R = {}; for (const n in C) R[n] = { ms: [], cpu: [], conti: [] }
+  for (let i = 0; i < 40; i++) quadro(); r.info.autoReset = false
+  for (let i = -2; i < giri; i++) for (const n in C) { const [casa, gente, fusi] = C[n]; const t0 = performance.now(); quadro(); const conti = performance.now() - t0; G.visible = !!casa; KS.G.visible = !!gente; if (!fusi) for (const k of corpi) k.sobrio?.passo(0)
+    r.info.reset(); const q = await M.una(scatta); if (i >= 0 && (q.ms > 0 || !M.e)) { R[n].ms.push(q.ms); R[n].cpu.push(q.cpu); R[n].conti.push(conti) } R[n].disegni = r.info.render.calls; R[n].triangoli = r.info.render.triangles }
+  G.visible = KS.G.visible = true; const med = (L) => { L = [...L].sort((x, y) => x - y); return +(L[L.length >> 1] ?? NaN).toFixed(2) }; quadro(); scatta(); const dist = [...KS.vivi.values()].filter((v) => v.vero).map((v) => +c.position.distanceTo(new T.Vector3(v.k.x, c.position.y, v.k.z)).toFixed(0)).sort((x, y) => x - y)
+  return { cronometro: !!M.e, distanze: dist, R: Object.fromEntries(Object.entries(R).map(([n, q]) => [n, { scheda: med(q.ms), pagina: med(q.cpu), conti: med(q.conti), disegni: q.disegni, milioni: +(q.triangoli / 1e6).toFixed(2), prove: q.ms.length }])), foto: r.domElement.toDataURL('image/jpeg', .88) }
+}
+/** Lo stesso Krampus coi pezzi interi e coi pezzi fusi, alla distanza in cui si passa dagli uni agli altri. */
+window.confronto = async (chi, m = 8.5) => { r.setSize(900, 700); c.aspect = 9 / 7; for (let i = 0; i < 30; i++) quadro(); const F = document.createElement('canvas'); F.width = 1800; F.height = 700; const X = F.getContext('2d'), S = KS.vivi.get(chi).corpo.sobrio; for (const i of [0, 1]) { attorno(chi, 160, m, 1.5, 1.05, 18); S.passo(i ? 99 : 0); scatta(); X.drawImage(r.domElement, i * 900, 0) } return F.toDataURL('image/jpeg', .9) }
 window.pronto = true
 </script>

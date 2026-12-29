@@ -1,6 +1,7 @@
 // La lite coi Krampus: la rabbia che sale a gradi, le armi, il corno, i rinforzi, il gruppo che ti gira attorno, e come finisce.
 // Qui non si disegna e non si suona niente: si decide chi va dove e chi carica un colpo. Il resto esce come eventi 'krampus:…' (gesti, audio, danni).
 // Botte da commedia: chi va giù resta seduto a contare le stelle, un amico lo tira su. Con un bambino o la scuola sci vicino si smette all'istante e si fa un inchino.
+import { TREGUA_DI } from './krampus-lite-battute.js'
 const { hypot, sin, cos, atan2, PI, min, max } = Math, lim = (x, a, b) => min(b, max(a, x)), gira = (a) => atan2(sin(a), cos(a)), dist = (a, b) => hypot(a.x - b.x, a.z - b.z)
 
 /** I gradi della rabbia: k.rabbia va da 0 a 6 e il grado è la parte intera. Ognuno si vede: vedi `segno`. */
@@ -21,15 +22,15 @@ export const ARMA = {
 }
 /** Che cosa fa ogni arma a un corpo, nella stessa misura di PESI in reazione.js: male, quanto sposta, quanto molla i muscoli. dove: i punti che prende, ripetuti se più probabili. basso: di sotto invece che di lato. */
 export const BOTTA = {
-  mani: { male: 0.3, sposta: 1.2, molla: 0.6, dove: ['testa', 'petto', 'pancia'] },
+  mani: { male: 0.3, sposta: 1.2, molla: 0.6, dove: ['mandibola', 'petto', 'pancia'] },
   verghe: { male: 0.2, sposta: 0.35, molla: 0.3, dove: ['coscia', 'coscia', 'braccio', 'schiena'] }, // brucia, non butta giù
   forcone: { male: 0.3, sposta: 2.4, molla: 0.55, dove: ['petto', 'petto', 'pancia'] }, // di piatto: spinge via
-  mazza: { male: 0.5, sposta: 1.7, molla: 0.85, dove: ['spalla', 'petto', 'fianco', 'testa'] },
-  catena: { male: 0.35, sposta: 0.9, molla: 0.6, dove: ['gamba', 'gamba', 'braccio', 'fianco'] }, // si avvolge
-  pala: { male: 0.42, sposta: 2, molla: 0.75, dove: ['schiena', 'fianco', 'petto', 'testa'] }, // sempre di piatto
-  slittino: { male: 0.3, sposta: 2.2, molla: 0.6, dove: ['petto', 'gamba'] },
-  fionda: { male: 0.15, sposta: 0.35, molla: 0.35, dove: ['testa', 'petto', 'spalla', 'coscia'] },
-  fucile: { male: 0.7, sposta: 1.6, molla: 0.95, dove: ['spalla', 'braccio', 'gamba'] },
+  mazza: { male: 0.5, sposta: 1.7, molla: 0.85, dove: ['spalla', 'petto', 'fianco', 'tempia'] },
+  catena: { male: 0.35, sposta: 0.9, molla: 0.6, dove: ['stinco', 'ginocchio', 'braccio', 'fianco'] }, // si avvolge
+  pala: { male: 0.42, sposta: 2, molla: 0.75, dove: ['schiena', 'fianco', 'petto', 'mandibola'] }, // sempre di piatto
+  slittino: { male: 0.3, sposta: 2.2, molla: 0.6, dove: ['petto', 'stinco'] },
+  fionda: { male: 0.15, sposta: 0.35, molla: 0.35, dove: ['naso', 'petto', 'spalla', 'coscia'] },
+  fucile: { male: 0.7, sposta: 1.6, molla: 0.95, dove: ['spalla', 'braccio', 'coscia'] },
 }
 export const SUA = { murl: 'mazza', vroni: 'verghe', zottel: 'forcone', zack: 'catena', perchta: 'pala', ploff: 'mazza', lumpi: 'fionda', gidi: 'slittino', urschl: 'catena', hias: 'slittino', hois: 'fionda', burga: 'pala', vigil: 'verghe', nandl: 'fionda' }
 /** Il vecchio fucile da caccia lo hanno in due, e lo prendono solo se hai sparato tu per primo. */
@@ -38,21 +39,21 @@ export const FUCILE = new Set(['murl', 'vigil'])
 export const FIATO = { murl: 190, zottel: 210, ploff: 180, lumpi: 125, vigil: 115, nandl: 130, hois: 130 }
 export const LITE = { addosso: 3, insieme: 8, cerchio: 4.4, corno: 4, riprova: 7, ondata: 11, primi: 2, vicini: 80, chiamati: 150, confine: 135, fuori: 60, bimbi: 14, prende: 1.3, aiuta: 3, giu: 24, tregua: 3, ancora: 22, dura: 240, freddo: 1100 }
 
-/** Fermarsi con le mani ferme nel mezzo di una lite: uno di loro parla, gli altri abbassano le armi finché non rispondi. */
-export const TREGUA = [
-  ['p', 'Fermi tutti! Sta fermo anche lui. O ha capito, o gli si è gelata la schiena.', { g: 'calma', u: 'serio' }], ['bomba', 'Ho capito, ho capito. Giù la roba da fieno.', { g: 'calma', u: 'preoccupato' }], ['p', 'La roba da fieno sta su finché non ti sento. Allora, che si fa?', { g: 'fianchi', u: 'seccato' }],
+/** Fermarsi con le mani ferme nel mezzo di una lite: uno di loro parla, gli altri abbassano le armi finché non rispondi. Le parole sono sue (TREGUA_DI), le scelte e quello che ne viene sono uguali per tutti. */
+export const tregua = (id, T = TREGUA_DI[id]) => [
+  ['p', T.fermi, { g: 'calma', u: 'serio' }], ['bomba', 'Ho capito, ho capito. Giù la roba da fieno.', { g: 'calma', u: 'preoccupato' }], ['p', T.roba, { g: 'fianchi', u: 'seccato' }],
   { scelte: [['scusa', 'Mi arrendo', 'resa'], ['brinda', 'Pace: offro io', 'dono'], ['pugno', 'Riprendevo fiato', 'ancora']], muto: 'resa' },
-  '#resa', ['p', 'Ecco. Tre parole, e ci si risparmiava il corno. Vai, e per un po’ girale al largo, queste case.', { g: 'indica', u: 'serio' }], { fa: 'k', che: 'arresa' }, '>fine',
-  '#dono', ['p', 'Offri tu. Lo avete sentito tutti, che poi non dica che era un modo di dire?', { g: 'indica', u: 'sornione' }], ['bomba', 'Formaggio, salame e una bottiglia. Però mi ridate il fiato.', { g: 'spiega', u: 'serio' }], ['p', 'Il fiato torna da solo. Il salame no. Pace fatta.', { g: 'ride', u: 'felice' }], { fa: 'k', che: 'dono' }, '>fine',
-  '#ancora', ['p', 'Riprendeva fiato! Bene, l’abbiamo ripreso anche noi.', { g: 'pugno', u: 'arrabbiato' }], { fa: 'k', che: 'ancora' },
+  '#resa', ['p', T.resa, { g: 'indica', u: 'serio' }], { fa: 'k', che: 'arresa' }, '>fine',
+  '#dono', ['bomba', 'Formaggio, salame e una bottiglia. Però mi ridate il fiato.', { g: 'spiega', u: 'serio' }], ['p', T.dono, { g: 'ride', u: 'felice' }], { fa: 'k', che: 'dono' }, '>fine',
+  '#ancora', ['p', T.ancora, { g: 'pugno', u: 'arrabbiato' }], { fa: 'k', che: 'ancora' },
 ]
 /** Quando torni e il villaggio è ancora freddo con te. */
-export const FREDDA = [
-  ['p', 'Ah, sei tu. La zuppa è finita, le sedie sono occupate e il fuoco scalda solo da questa parte.', { g: 'conserte', u: 'seccato' }], ['bomba', 'Vedo tre sedie vuote.', { g: 'indica', u: 'serio' }], ['p', 'Sono occupate da quello che hai combinato l’altra volta. Cosa vuoi?', { g: 'accusa', u: 'seccato' }],
+export const fredda = (id, T = TREGUA_DI[id]) => [
+  ['p', T.sedie, { g: 'conserte', u: 'seccato' }], ['bomba', 'Vedo tre sedie vuote.', { g: 'indica', u: 'serio' }], ['p', T.tre, { g: 'accusa', u: 'seccato' }],
   { scelte: [['scusa', 'Chiedere scusa', 'scusa'], ['brinda', 'Ho portato da mangiare', 'dono'], ['no', 'Niente, passavo', 'via']], muto: 'via' },
-  '#scusa', ['p', 'Le scuse le prendo, ma sono leggere. Lasciale lì, che stanotte ci dormiamo sopra tutti quanti.', { g: 'annuisce', u: 'serio' }], { fa: 'k', che: 'scusato' }, '>fine',
-  '#dono', ['p', 'Fa’ sentire l’odore. Questo non è mangiare, questo è un discorso fatto bene.', { g: 'gratta', u: 'stupito' }], ['p', 'Va bene. Si è liberata una sedia. Che non si ripeta, però, che di sedie ne abbiamo poche.', { g: 'ride', u: 'felice' }], { fa: 'k', che: 'dono' }, '>fine',
-  '#via', ['p', 'Allora passa. Guarda avanti e passa.', { g: 'indica', u: 'serio' }], { fa: 'k', che: 'freddi' },
+  '#scusa', ['p', T.scusa, { g: 'annuisce', u: 'serio' }], { fa: 'k', che: 'scusato' }, '>fine',
+  '#dono', ['p', T.cibo, { g: 'ride', u: 'felice' }], { fa: 'k', che: 'dono' }, '>fine',
+  '#via', ['p', T.via, { g: 'indica', u: 'serio' }], { fa: 'k', che: 'freddi' },
 ]
 
 export class Lite {
@@ -118,7 +119,7 @@ export class Lite {
   tregua(dt, su) {
     const S = this.ora, K = this.K, tu = K.tu; if (S.parla) return; S.fermo = (tu.v ?? 0) < 0.5 && !tu.mena ? S.fermo + dt : 0; if ((S.tregua -= dt) > 0 || S.fermo < LITE.tregua || !K.G.apri) return
     const p = su.filter((k) => !k.muto && dist(k, tu) < 9).sort((a, b) => dist(a, tu) - dist(b, tu))[0]; if (!p) return; S.tregua = LITE.ancora; S.fermo = 0; S.parla = p; K.manda('tregua', p)
-    K.G.apri(TREGUA, { p }, { k: p, r: 0, fa: (che, d) => che === 'k' && (d.che === 'arresa' ? this.arresa() : d.che === 'dono' ? this.dono() : K.manda(d.che, p)) }, () => { if (this.ora === S) S.parla = null })
+    K.G.apri(tregua(p.id), { p }, { k: p, r: 0, fa: (che, d) => che === 'k' && (d.che === 'arresa' ? this.arresa() : d.che === 'dono' ? this.dono() : K.manda(d.che, p)) }, () => { if (this.ora === S) S.parla = null })
   }
   /** Chi è nei guai si fa indietro e suona. Qualche secondo per scappare, colpirlo o chiedere pace. */
   corno(dt, su) {
@@ -144,6 +145,7 @@ export class Lite {
     // chi ha lo slittino fa da muro a chi suona, a chi è a terra, a chi tira
     const debole = S.corno?.k ?? giu[0] ?? qui.find((k) => k.lite.ruolo === 'lontano'), muro = debole && qui.length > 2 && liberi.find((k) => k.lite.armata && ARMA[k.arma].scudo && k !== debole && k.lite.ruolo === 'addosso'); if (muro) { muro.lite.ruolo = 'copre'; muro.lite.copre = debole; muro.lite.token = 0 }
     // al massimo tre addosso: il turno passa, chi aspetta gira attorno
+    for (const k of S.tutti) if (k.lite.ruolo !== 'addosso') k.lite.token = 0 // chi suona, aiuta o copre lascia il posto
     const A = liberi.filter((k) => k.lite.ruolo === 'addosso'), fuori = A.filter((k) => k.lite.token <= 0).sort((a, b) => (a.lite.ultimo ?? 0) - (b.lite.ultimo ?? 0) || dist(a, tu) - dist(b, tu)); let n = A.length - fuori.length
     for (const k of fuori) { if (n < LITE.addosso) { k.lite.token = 3.5 + 2.5 * K.caso(); n++ } else k.lite.ruolo = 'cerchio' }
     // gli angoli: tutti spartiti attorno a te, ognuno il più vicino possibile a dov'è già. Mai in fila
@@ -179,7 +181,8 @@ export class Lite {
     const tu = this.K.tu, dx = tu.x - k.x, dz = tu.z - k.z, l = hypot(dx, dz); for (const q of this.K.L) { if (q === k || q.nascosto) continue; const u = ((q.x - k.x) * dx + (q.z - k.z) * dz) / l; if (u > 0.3 && u < l + 1 && Math.abs((q.x - k.x) * dz - (q.z - k.z) * dx) / l < 0.75) { k.lite.angolo = gira(k.lite.angolo + 0.3); return false } } return this.K.M.libera(k.x, k.z, tu.x, tu.z)
   }
   /** Il colpo come lo vuole prende(e) di reazione.js: che, dove, da che parte arriva (x, z: verso), lato, forza. */
-  botta(k, arma) { const tu = this.K.tu, D = BOTTA[arma].dove, l = dist(k, tu) || 1; return { che: arma, dove: D[Math.floor(this.K.caso() * D.length)], x: (tu.x - k.x) / l, z: (tu.z - k.z) / l, lato: this.K.caso() < 0.5 ? -1 : 1, forza: 1, da: k.id } }
+  /** lato: +1 la sinistra di chi prende. Quasi tutti menano di destro; se gli dai le spalle si rovescia. */
+  botta(k, arma) { const tu = this.K.tu, mano = this.K.caso() < 0.75 ? 1 : -1, spalle = tu.rotta != null && Math.sin(tu.rotta) * (tu.x - k.x) - Math.cos(tu.rotta) * (tu.z - k.z) > 0, D = BOTTA[arma].dove, l = dist(k, tu) || 1; return { che: arma, dove: D[Math.floor(this.K.caso() * D.length)], x: (tu.x - k.x) / l, z: (tu.z - k.z) / l, lato: spalle ? -mano : mano, forza: 1, da: k.id } }
   carica(k, A) { const S = this.ora, arma = k.lite.armata ? k.arma : 'mani'; S.sfiora = 0.5; k.lite.att = { t: A.carica }; this.K.manda('carica', k, { arma, tempo: A.carica }) }
   /** Il colpo parte. Se nel frattempo ti sei spostato va a vuoto, e lui resta scoperto più a lungo. */
   mena(k, A, l) {

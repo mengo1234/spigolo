@@ -31,9 +31,11 @@ function risposta({ data: d }) {
   const f = attese.get(d.id + (d.che === 'errore' ? 'monta' : d.che)) ?? attese.get(d.id + 'fini'); if (f) f(d.che === 'errore' ? null : d)
 }
 /** Il villaggio dei Krampus ha un lavoratore suo, che dopo si congeda: prepara anche le copie leggere, e le case non devono aspettarlo. */
-let diKrampus = null
-const aParte = () => { if (!diKrampus) { diKrampus = new Worker(new URL('./krampus.worker.js', import.meta.url), { type: 'module' }); diKrampus.onmessage = risposta; diKrampus.onerror = (e) => { console.warn('[krampus]', e.message); for (const f of [...attese.values()]) f(null) } } return diKrampus }
-export const congeda = () => { diKrampus?.terminate(); diKrampus = null }
+const diKrampus = []
+const aParte = () => { // due insieme dove i processori bastano: un villaggio intero è mezzo minuto di conti
+  const n = (navigator.hardwareConcurrency ?? 4) > 6 ? 2 : 1; if (diKrampus.length < n) { const w = new Worker(new URL('./krampus.worker.js', import.meta.url), { type: 'module' }); w.onmessage = risposta; w.onerror = (e) => { console.warn('[krampus]', e.message); for (const f of [...attese.values()]) f(null) }; diKrampus.push(w); return w }
+  diKrampus.push(diKrampus.shift()); return diKrampus.at(-1) }
+export const congeda = () => { for (const w of diKrampus) w.terminate(); diKrampus.length = 0 }
 function chiama() {
   if (operaio !== undefined) return operaio
   try {
