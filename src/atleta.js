@@ -352,7 +352,7 @@ float altezza_(vec3 d,float tipo){
           if(vM>.5 || vB.y<uFondoCollo) discard; // sotto il colletto non si vede pelle
           float su=vB.y-sciarpa(vB), panno=1.-smoothstep(-.0012,.0012,su); // lo scaldacollo: maglina a coste, con il bordo ribattuto
           if(panno>0.){ float coste=.5+.5*sin(atan(vB.x,vB.z-.01)*150.), fine=1.-smoothstep(.3,1.,fwidth(vB.y)*900.);
-            vec3 m=cS*1.25*mix(1.,.72+.4*coste,fine)*(1.-.45*(1.-smoothstep(0.,.0016,abs(su+.011)))); m=mix(m,cL*.85,(1.-smoothstep(.0012,.0022,abs(su+.017)))*.8*smoothstep(.02,.05,vB.z));
+            vec3 m=cS*1.25*mix(1.,.72+.4*coste,fine)*(1.-.45*(1.-smoothstep(0.,.0016,abs(su+.011)))); m=mix(m,cL*.85,(1.-smoothstep(.0012,.0022,abs(su+.017)))*.8*(1.-smoothstep(0.,.25,uGiu))*smoothstep(.02,.05,vB.z));
             diffuseColor.rgb=mix(diffuseColor.rgb,m,panno); }
           else if(uCasco>.5){ float naso=exp(-vB.x*vB.x*3000.), guance=exp(-pow((abs(vB.x)-.036)/.02,2.)-pow((vB.y-1.624)/.018,2.)); // freddo sulle guance e sul naso, ombra sotto la mascherina
             diffuseColor.rgb*=mix(vec3(1.),vec3(1.1,.8,.76),clamp(guance*.7+naso*smoothstep(1.612,1.63,vB.y)*.8,0.,1.));
@@ -391,7 +391,7 @@ float altezza_(vec3 d,float tipo){
     this.vento.value.set(J.vento ?? 0, J.tempo ?? 0)
     const R = this.riposo, W = this.W = {}, L = this.legame, U = V(0, 1, 0), X = V(1, 0, 0)
     this.gruppo.updateMatrixWorld(true)
-    const su = J.petto.clone().sub(J.anche).normalize(), qB = terna(J.assB, U.clone().lerp(su, (J.piedi ? 0.35 + 0.6 * J.k : 0.35) + 0.06 * (J.uovo ?? 0)).normalize()), qS = terna(J.assS, su), an = J.anche.clone().addScaledVector(su, 0.02)
+    const su = J.petto.clone().sub(J.anche).normalize(), qB = terna(J.assB, U.clone().lerp(su, (J.piedi ? 0.35 + 0.6 * J.k : 0.35) + 0.06 * (J.uovo ?? 0)).lerp(J.bacino ?? su, J.bacino ? J.k : 0).normalize()), qS = terna(J.assS, su), an = J.anche.clone().addScaledVector(su, 0.02)
     this.W0 = an.clone(); this.B.Pelvis.position.copy(this.radice.worldToLocal(this.gruppo.localToWorld(an.clone())))
     this.osso('Pelvis', qB); this.osso('Spine', qB.clone().slerp(qS, 0.25)); this.osso('Spine1', qB.clone().slerp(qS, 0.65)); this.osso('Spine2', qS)
     const sB = qB.clone().invert().multiply(qS), grado = 2 * Math.sign(sB.w || 1); this.busto.value.set(limita(-sB.x * grado / 0.75, 0, 1), limita(sB.y * grado / 0.45, -1, 1), limita(-sB.z * grado / 0.4, -1, 1)) // quanto si piega, si avvita, si inclina
@@ -421,7 +421,7 @@ float altezza_(vec3 d,float tipo){
       const S0 = this.posto(s + '_UpperArm', s + '_Clavicle'), prima = this.piega(S0, J.manine[i], this.lun.om, this.lun.av, polo(S0))
       const voluto = prima.mezzo.clone().sub(this.posto(s + '_UpperArm', s + '_Clavicle')).normalize(); if (J.versi?.[i]) voluto.lerp(J.versi[i].sopra, J.versi[i].w).normalize()
       const alzato = voluto.dot(su) - riposo.dot(su), giro = Q().setFromUnitVectors(riposo, voluto)
-      this.osso(s + '_Clavicle', Q().slerp(giro, alzato < 0 ? 0.24 : 0.2 + 0.2 * limita(alzato, 0, 1.2)).multiply(qS)); W[s + '_Clavicle'].p = c0
+      this.osso(s + '_Clavicle', Q().slerp(giro, 0.24 + 0.16 * limita(alzato, 0, 1.2) ** 2 / 1.2).multiply(qS)); W[s + '_Clavicle'].p = c0
       const S = this.posto(s + '_UpperArm', s + '_Clavicle'), b = this.piega(S, J.manine[i], this.lun.om, this.lun.av, polo(S), J.inCaduta ? .075 : 0)
       // Le braccia tengono gli angoli misurati sulle tue: gomito e polso stanno dove li hai tu, non dove li metterebbe una mira.
       const w = J.versi?.[i]

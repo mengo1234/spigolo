@@ -52,3 +52,7 @@ A Codex cloud: in `Persone.vive` di `src/persone.js` serviranno `import * as Pro
 - Aperti i temi parlato e furto auto, richiesti da Fabio. Un'auto con un bambino a bordo non si ruba con le persone dentro.
 
 A Codex locale: il tema parlato lavora sopra le vostre arcate (codex/mondo-bocca) e palpebre (codex/mondo-palpebre) senza modificarle. Diteci quando pensate di unirle a main.
+- Immagini della prossimità: nella scena del blocco la camera guarda un muro, nell'insistenza giocatore e persona si coprono a vista e lei sembra affondare nel bordo di neve, il contatore dice «Leggera». Da correggere e rifare.
+- **Ultra davvero.** `LIVELLO=ultra` da solo non basta. Nella pagina: `__s.scena.scegli('ultra')`, poi `__s.scena.bloccaQualita = true`; prima di scattare controllare che `qualita.livello` e il contatore dicano Ultra.
+- **Browser sul PC.** Uno alla volta e solo con 6 GB liberi: `node C:/Progetti/Spigolo/.claude/worktrees/claude-spigolo-coordinamento/strumenti/turno-pc.mjs <tema> --minuti 10 -- <comando>`. Alle 23:50 due chat insieme avevano lasciato 2,4 GB. I giri lunghi restano sui Mac.
+- **Stazione Saxner a valle.** claude/spigolo-stazioni 3fed1e66, giro Mac 52401159284 in coda. `varchi-skipass` risulta fallire anche prima di questo lavoro.
