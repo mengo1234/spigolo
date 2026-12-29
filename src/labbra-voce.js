@@ -107,7 +107,7 @@ export function labbra(detto) {
 const MUTI = new WeakMap()
 function muto(detto) {
   const testo = detto?.suona ?? detto?.testo; if (!testo || detto.attendiAudio || INCISI.has(detto) || detto.t < ATTESA) return null
-  let q = MUTI.get(detto); if (!q) MUTI.set(detto, (q = { suoni: null, F: FORMA(), traccia: detto })); if (q.testo !== testo) { q.testo = testo; q.suoni = stima(testo, detto.lingua ?? detto.voce?.lingua, Math.max(.4, detto.dura - .35 - ATTESA)) } return q
+  let q = MUTI.get(detto); if (!q) MUTI.set(detto, (q = { suoni: null, F: FORMA(), traccia: detto })); if (q.testo !== testo) { q.testo = testo; q.suoni = stima(testo, detto.lingua ?? detto.voce?.lingua, Math.max(.4, detto.dura - .35 - ATTESA), 1.12) /* se il testo resta più a lungo, chi ha finito tace: niente bocca al rallentatore */ } return q
 }
 /** Quando non c'è una registrazione (voce del telefono, o Bomba che ancora non ha la sua): la bocca dice il testo nel tempo della battuta.
  *  Prima si aspetta un attimo, perché l'incisione può ancora arrivare; e chi l'ha avuta, quando finisce, tace. */

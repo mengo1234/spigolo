@@ -5,6 +5,7 @@ import * as THREE from 'three'
 import { Copione } from './copione.js'
 import { Regia } from './regia.js'
 import { Compagnia } from './attori.js'
+import { BombaParla } from './bocca-parla.js'
 import { Scenografia } from './scenografia.js'
 import { vie } from './vie.js'
 import { vestito } from './folla.js'
@@ -29,7 +30,8 @@ export class Palco {
     this.regia = new Regia(); this.regia.lascia = () => this.H.storia.lascia(); this.compagnia = new Compagnia(mondo); this.scenografia = new Scenografia(mondo); this.quadro = 0; this.conta = 0
     // chi ti aspetta ha le sue cose accanto: Luis la Brunhilde, Greta il baracchino
     this.arredi = [['brodo', 'baracchino', 2.4, 2.2], ['gatta', 'gatto', 5.2, 1]].map(([id, tipo, lato, dietro]) => { const M = MISSIONI.find((m) => m.id === id), P = this.H.storia.dove(M.dove), l = Math.sign(M.dove.lato); return { tipo, id, x: P.x - P.tz * l * lato - P.tx * dietro, z: P.z + P.tx * l * lato - P.tz * dietro, rotta: Math.atan2(P.tx, -P.tz) - l * 1.2 } })
-    const urto = mondo.urto.bind(mondo); mondo.urto = (x, z) => { for (const a of this.arredi) { const d = Math.hypot(x - a.x, z - a.z), r = a.tipo === 'gatto' ? 2.6 : 1.5; if (d < r && d > 0.01) return [a.x + (x - a.x) / d * (r - 1.8), a.z + (z - a.z) / d * (r - 1.8)] } return urto(x, z) }
+    this.bomba = new BombaParla(scena.tu); Promise.resolve(scena.tu.pronto).then(() => this.bomba.prepara()) // dietro al caricamento, non alla prima battuta
+    const urto = mondo.urto.bind(mondo); mondo.urto = (x, z) => { for (const a of this.fermi()) { const d = Math.hypot(x - a.x, z - a.z), r = a.tipo === 'gatto' ? 2.6 : 1.5; if (d < r && d > 0.01) return [a.x + (x - a.x) / d * (r - 1.8), a.z + (z - a.z) / d * (r - 1.8)] } return urto(x, z) }
     const mira = mondo.mira; mondo.mira = (x, z, r) => this.H.mira(x, z, r) ?? mira(x, z, r)
     const aggiorna = mondo.aggiorna.bind(mondo); mondo.aggiorna = (camera, dove, t) => { aggiorna(camera, dove, t); this.fotogramma(camera, t) }
     this.tu = { x: 0, z: 0, occhio: (v) => { const t = scena.tu.testa; t.updateWorldMatrix(true, false); return v.setFromMatrixPosition(t.matrixWorld) } }
@@ -66,15 +68,17 @@ export class Palco {
     const notte = H.attivo && H.aria.notte ? 1 : 0; if (notte !== this.eraNotte) { if (this.eraNotte !== undefined) this.tenda(notte ? 900 : 500); this.eraNotte = notte; if (notte) requestAnimationFrame(() => this.scena.r.compileAsync?.(this.mondo.scena, camera).catch(() => {})) } this.scenografia.buio(notte, this.scena.r, camera, d, tu.occhio(A))
     const L = H.tutte(); for (const C of L) if (C.fa === 'seduto' && H.storia.ora?.t?.sl && C === H.storia.ora.t.C) C.y = this.mondo.altezza(C.x, C.z) + 0.16
     this.scenografia.passo(dt, { cose: this.tutte(H), aria: H.aria, storia: H.storia, dialogo: H.dialogo, attivo: H.attivo && !su }, camera, d); this.compagnia.passo(dt, L, H.dialogo && this.regia.fov ? this.regia.vista : camera /* mentre si parla conta la camera della scena: quella di gioco sta dietro di te, e chi parla restava in versione semplice */, tu, H.dialogo ? 4 : 3); this.inMano(d)
-    pulsanteInvito(this, camera, A)
+    pulsanteInvito(this, camera, A); (this.bomba ??= new BombaParla(this.scena.tu)).passo(dt, H.dialogo?.riga?.chi === 'bomba' ? H.dialogo.riga : null)
     if (H.dialogo) { this.regia.inquadra(camera, H.dialogo, this.compagnia, this.mondo, tu, dt); this.primaD = true; this.scena.tu.gruppo.visible = true } else if (this.primaD) { this.primaD = false; this.regia.inquadra(camera, null); this.scena.dimensiona() }
   }
   /** Chi gioca, mentre parla, si tira su e abbassa le braccia: così non copre chi ha davanti. */
   inPiedi(p, dt) {
     const k = this.su = limita((this.su ?? 0) + (this.H.dialogo ? dt : -dt) / 0.45, 0, 1); if (!k) return p
     const e = k * k * (3 - 2 * k), m = (a, b) => (a ?? b) + (b - (a ?? b)) * e, B = p.braccia ?? BRACCIA, b = {}; for (const n in RIPOSO) b[n] = RIPOSO[n].map((x, i) => m(B[n]?.[i], x))
-    return { ...p, piega: m(p.piega, 14), bustoAvanti: m(p.bustoAvanti, 5), spigolo: m(p.spigolo, 0), angolazione: m(p.angolazione, 0), giroSpalle: m(p.giroSpalle, 0), braccia: b }
+    return { ...p, piega: m(p.piega, 14), bustoAvanti: m(p.bustoAvanti, 5), spigolo: m(p.spigolo, 0), angolazione: m(p.angolazione, 0), giroSpalle: m(p.giroSpalle, 0), braccia: b, testaS: (p.testaS ?? 0) + (this.bomba?.cenno.su ?? 0), testaG: (p.testaG ?? 0) + (this.bomba?.cenno.no ?? 0) }
   }
+  /** Le cose che non si attraversano: gli arredi e, quando c'è, la piadineria di Loris (storia.js, presenze). */
+  fermi() { const L = this.solidi ??= []; L.length = 0; for (const a of this.arredi) L.push(a); for (const p of this.H.storia.presenze?.() ?? []) for (const c of p.cose ?? []) if (c.tipo === 'baracchino') L.push(c); return L }
   tutte(H) { const L = this.lista ??= []; L.length = 0; for (const c of H.cose) L.push(c); for (const a of this.arredi) if (Math.hypot(a.x - H.d.x, a.z - H.d.z) < 240) L.push(a); return L }
   /** Il thermos legato davanti, finché lo porti. */
   inMano(d) { if (!!d.porta === !!this.porta) return; if (d.porta) { this.scenografia.oggetto(d.porta).then((o) => { if (this.H.d.porta) { this.porta = o; o.position.set(0, 1.12, -0.24); this.scena.tu.gruppo.add(o) } }) } else { this.scena.tu.gruppo.remove(this.porta); this.porta = null } }
