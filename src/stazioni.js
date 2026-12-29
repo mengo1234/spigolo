@@ -52,6 +52,7 @@ const CLASSI = {
   cristallo: std({ metalness: 0.4, roughness: 0.05, transparent: true, opacity: 0.32, side: THREE.DoubleSide, depthWrite: false }),
 }
 // le cupole: vetro vero, si vedono le macchine e la luce che passa; di taglio riflette il cielo
+CLASSI.fume = vetrata({ vertexColors: true, metalness: 0.4, roughness: 0.05, opacity: 0.66, envMapIntensity: 1.5 }) // i vetri scuri della facciata in paese
 CLASSI.cupola = vetrata({ vertexColors: true, metalness: 0.55, roughness: 0.06, opacity: 0.4, envMapIntensity: 1.6 })
 // I pannelli del salone hanno già uno spessore. Una sola superficie
 // per attraversamento, anche dal piazzale davanti alle due file di vetri.

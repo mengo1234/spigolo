@@ -47,19 +47,19 @@ const mergiato = (L, d, h, seme) => griglia(Math.round(L / 0.3), 5, (i, j) => { 
 /** Il piano terra come si vede dalla strada: dietro il vetro scuro, alto due piani e lungo quasi tutta la facciata, c'è il deposito degli sci. Il muro pieno
  *  resta solo a est, coi portoni. `a` e `b`: da dove a dove va il vetro. */
 export function pianoTerra(C, { x, z, w, d, davanti, su = 0, a, b }, scatola, intonaco) {
-  const A = 3.6 + su, y0 = 0.14, y1 = A - 0.2, P = 3.4, L = b - a, m = (a + b) / 2, fondo = davanti - P, D = C.stanza, sx = x - w / 2, dx = x + w / 2, nero = T('lucido', 0x23282d), meta = 3.02
+  const A = 3.6 + su, y0 = 0.51, y1 = A - 0.2, P = 3.4, L = b - a, m = (a + b) / 2, fondo = davanti - P, D = C.stanza, sx = x - w / 2, dx = x + w / 2, nero = T('lucido', 0x23282d), meta = 3.1
   C.add([[scatola(w, A, d - P, 0.05), x, A / 2, z - P / 2], [scatola(a - sx, A, P, 0.05), (sx + a) / 2, A / 2, davanti - P / 2], ...(dx - b > 0.05 ? [[scatola(dx - b, A, P, 0.05), (b + dx) / 2, A / 2, davanti - P / 2]] : []), [box(L, A - y1, P), m, (A + y1) / 2, davanti - P / 2]], intonaco)
   C.add([[box(L, y0 + 0.4, P), m, (y0 - 0.4) / 2, davanti - P / 2]], C.cemento, false)
   // la facciata di vetro: montanti ogni metro e sessanta, le traverse, la fascia del solaio, tre porte a due ante
   const n = Math.round(L / 1.6), p = L / n, zt = davanti - 0.1, H = y1 - y0, porte = [0.12, 0.5, 0.86].map((q) => Math.round(q * n)), tel = [], vetri = []
   for (let k = 0; k <= n; k++) tel.push([box(0.06, H, 0.16), a + k * p, (y0 + y1) / 2, zt])
   for (const [y, h, s] of [[y0 + 0.06, 0.12, 0.16], [y1 - 0.06, 0.12, 0.16], [meta, 0.07, 0.14], [meta + 0.42, 0.07, 0.14], [4.75, 0.05, 0.1]]) tel.push([box(L, h, s), m, y, zt])
-  for (const k of porte) tel.push([box(0.05, 2.1, 0.09), a + (k + 0.5) * p, 1.25, zt], [box(p, 0.09, 0.1), a + (k + 0.5) * p, 2.32, zt])
+  for (const k of porte) tel.push([box(0.05, 2.1, 0.09), a + (k + 0.5) * p, y0 + 1.1, zt], [box(p, 0.09, 0.1), a + (k + 0.5) * p, y0 + 2.18, zt])
   for (let k = 0; k < n; k++) for (const [u, v] of [[y0 + 0.12, meta - 0.03], [meta + 0.45, y1 - 0.12]]) vetri.push([new THREE.PlaneGeometry(p - 0.06, v - u), a + (k + 0.5) * p, (u + v) / 2, zt])
-  C.add(tel, nero); C.add(vetri, T('cupola', 0x54697a), false); C.add([[box(L, 0.36, 0.05), m, meta + 0.21, zt]], nero, false)
-  C.minuto(porte.flatMap((k) => [-1, 1].map((l) => [cil(0.016, 1.0, 8), a + (k + 0.5) * p + l * 0.1, 1.2, zt + 0.1])), C.chiaro); C.minuto(porte.map((k) => [box(p + 0.5, 0.02, 1.1), a + (k + 0.5) * p, y0 + 0.012, davanti - 0.75]), D(C.nero)); C.minuto([[box(L + 0.1, 0.03, 0.24), m, y0 - 0.005, davanti + 0.05]], C.chiaro)
+  C.add(tel, nero); C.add(vetri, T('fume', 0x2a343d), false); C.add([[box(L, 0.36, 0.05), m, meta + 0.21, zt]], nero, false)
+  C.minuto(porte.flatMap((k) => [-1, 1].map((l) => [cil(0.016, 1.0, 8), a + (k + 0.5) * p + l * 0.1, y0 + 1.06, zt + 0.1])), C.chiaro); C.minuto(porte.map((k) => [box(p + 0.5, 0.02, 1.1), a + (k + 0.5) * p, y0 + 0.012, davanti - 0.75]), D(C.nero)); C.minuto([[box(L + 0.1, 0.03, 0.24), m, y0 - 0.005, davanti + 0.05]], C.chiaro); C.add([[box(L, 0.3, 1.1), m, 0.33, davanti + 0.55]], D(C.cemento2), false) // il gradino basso davanti alle porte
   // dentro: pavimento di pietra, pareti chiare, solaio, colonne tonde, luci in fila
-  C.add([[box(L, 0.03, P), m, y0 + 0.004, davanti - P / 2]], D(C.cemento2), false); C.add([[box(L, H, 0.05), m, (y0 + y1) / 2, fondo + 0.03]], D(T('legno', 0xb98a58)), false); C.add([[box(L, 0.3, P - 0.35), m, meta + 0.2, davanti - P / 2 - 0.15]], D(C.bianco), false)
+  C.add([[box(L, 0.03, P), m, y0 + 0.004, davanti - P / 2]], D(C.cemento2), false); C.add([[box(L, H, 0.05), m, (y0 + y1) / 2, fondo + 0.03]], D(T('intonaco', 0x8d8a84)), false); C.add([[box(L, 0.3, P - 0.35), m, meta + 0.2, davanti - P / 2 - 0.15]], D(C.bianco), false)
   const colonne = [], luci = []; for (let u = a + 2.4 * p; u < b - 1; u += 5 * p) colonne.push([cil(0.17, H, 20), u, (y0 + y1) / 2, davanti - 0.95]); C.add(colonne, D(C.bianco), false)
   for (let u = a + 1.2; u < b - 0.8; u += 2.4) luci.push([box(1.5, 0.03, 0.1), u, meta + 0.03, davanti - 1.9], [box(1.5, 0.03, 0.1), u, y1 - 0.03, davanti - 1.9]); C.add(luci, C.luce, false); for (let u = a + 3; u < b - 2; u += 7.5) C.lume(u, 2.1, davanti + 0.5, 2.8, '#ffe3bd', { forza: 0.8 })
   // gli armadietti del deposito, a colonne di tre, coi loro sportelli; le panche davanti; gli sci lasciati ad asciugare

@@ -127,7 +127,7 @@ export function ponteValle(C, D, ax, zf, scatola) {
   const x0 = ax + SALA.x0, x1 = ax + SALA.x1, a = D.x - D.w / 2, b = D.x + D.w / 2
   for (const [l, r] of [[a - 7, x0], [x1, b + 7], [x0, x1]]) {
     const inSala = l === x0, x = (l + r) / 2, w = r - l
-    const inizio = inSala ? 12.3 : 9.3
+    const inizio = inSala ? 12.3 : 8.9 // fin sotto le vetrate: più in là spuntava una lingua di neve
     C.add([[box(w, 0.6, 16.3 - inizio), x, 0.1, D.z + (16.3 + inizio) / 2]], C.dentro(C.asfalto), false)
     const da = Math.max(l, a - 0.05), fino = Math.min(r, b + 0.05)
     C.add([[scatola(fino - da, 0.6, D.d + 0.1), (da + fino) / 2, inSala ? -0.13 : 0.2, D.z]], C.cemento)
