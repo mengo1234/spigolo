@@ -98,10 +98,31 @@ function disegnaAtlante(x, visi) {
   dentro(Q.manica, (w, h) => { x.fillStyle = '#f4f4f4'; x.fillRect(0, 0, w, h); pieghe(w, h, 22, 11); rinforziSagoma(x, true); for (let i = 0; i < 6; i++) riga([w * 0.05, h * (0.47 + i * 0.018), w * 0.45, h * (0.49 + i * 0.015)], 2.5, 'rgba(0,0,0,.13)'); riga([w * 0.25, 0, w * 0.27, h], 2, '#9c9c9c'); riga([w * 0.75, 0, w * 0.73, h], 2, '#a8a8a8'); x.fillStyle = 'rgba(0,0,0,.16)'; x.fillRect(0, h - 24, w, 24); for (let i = 0; i < w; i += 5) riga([i, h - 24, i, h], 1.5, 'rgba(0,0,0,.2)'); cerniera([w * 0.6, h * 0.14, w * 0.6, h * 0.27]) })
   dentro(Q.gamba, (w, h) => {
     x.fillStyle = '#f4f4f4'; x.fillRect(0, 0, w, h)
-    pieghe(w, h, 24, 23)
+    // La rotula tesa resta libera. Ombre corte e sfumate si raccolgono
+    // solo sotto la tasca, ai lati del ginocchio e sopra lo scarpone.
+    x.save()
+    x.lineCap = 'round'
+    for (const [a,b,c,d,e,f] of [
+      [49,92,68,88,102,72], [67,105,78,100,92,101],
+      [67,127,99,144,135,133], [162,128,146,136,113,127],
+      [89,148,118,143,130,148], [176,151,151,142,146,146],
+      [28,213,50,207,96,215], [56,220,82,229,130,218],
+      [180,225,164,218,122,230], [113,243,92,235,61,239]
+    ]) {
+      const ombre = x.createLinearGradient(a,b,e,f)
+      ombre.addColorStop(0,'rgba(0,0,0,0)')
+      ombre.addColorStop(.38,'rgba(0,0,0,.052)')
+      ombre.addColorStop(1,'rgba(0,0,0,0)')
+      x.strokeStyle = ombre
+      x.beginPath()
+      x.moveTo(a,b)
+      x.quadraticCurveTo(c,d,e,f)
+      for (const larghezza of [8,4,2]) { x.lineWidth = larghezza; x.stroke() }
+    }
+    x.restore()
     toppePista(x)
     riga([0, h * 0.04, w, h * 0.04], 5, '#777')
-    for (let i = 0; i < 4; i++) riga([0, h * (0.9 + i * 0.022), w, h * (0.905 + i * 0.022)], 2, 'rgba(0,0,0,.18)')
+    riga([0, h*.975, w, h*.975], 1.4, 'rgba(0,0,0,.14)')
   })
   dentro(Q.lente, (w, h) => { const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#ffffff'); g.addColorStop(0.42, '#d0d0d0'); g.addColorStop(0.55, '#5c5c5c'); g.addColorStop(1, '#a8a8a8'); x.fillStyle = g; x.fillRect(0, 0, w, h)
     x.fillStyle = '#e8e8e8'; x.beginPath(); x.moveTo(0, h * 0.58); for (let i = 0; i <= 16; i++) x.lineTo(i * w / 16, h * (0.55 - 0.16 * caso(i * 9))); x.lineTo(w, h * 0.6); x.closePath(); x.fill() // le montagne riflesse
