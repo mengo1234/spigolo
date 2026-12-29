@@ -31,7 +31,11 @@ def misura(q):
     k = len(d) // 120
     salti = d[:k * 120].reshape(k, 120)
     vicini = np.sort(salti, 1)[:, 100]
-    scatti = int(((salti.max(1) > .12) & (salti.max(1) > 14 * (vicini + .001))).sum())
+    # una voce bassa fa un colpetto a ogni vibrazione: è uno scatto solo quello rimasto da solo, senza altri simili nei 30 ms attorno
+    cima = salti.max(1)
+    giro = max(3, round(.03 * R / 120))
+    solo = [max(np.r_[cima[max(0, i - giro):max(0, i - 1)], cima[i + 2:i + giro + 1], 0]) for i in range(len(cima))]
+    scatti = int(((cima > .12) & (cima > 14 * (vicini + .001)) & (cima > 4 * np.array(solo))).sum())
     piatti = int(((abs(y[1:-1]) > .85) & (abs(np.diff(y))[1:] < 1e-5)).sum())
     spettro = np.abs(np.fft.rfft(y, 2**17))[::64][:1024]
     return {'sr': sr, 'testa': float(e[0] / max(forte, 1e-6)), 'coda': float(e[-1] / max(forte, 1e-6)), 'forte': 20 * np.log10(max(forte, 1e-6)), 'buco': lungo / 100, 'scatti': scatti, 'piatti': piatti, 'dura': len(y) / R, 'muta': forte == 0, 'giro': (spettro / (np.linalg.norm(spettro) + 1e-9)).tolist() if q['doppia'] else None}
