@@ -22,7 +22,7 @@ export class OmbraVela {
     for (let n = 0; n < NC; n++) for (let j = 0; j < R - 1; j++) { const a = (n * 2 * R + j) * 2, b = a + 2, d = a + R * 2, e = d + 2, area = (X(e) - X(a)) * (Z(d) - Z(b)) - (X(d) - X(b)) * (Z(e) - Z(a)), G = area > 0 ? [a, b, e, d] : [d, e, b, a]; c.moveTo(X(G[0]), Z(G[0])); for (let i = 1; i < 4; i++) c.lineTo(X(G[i]), Z(G[i])); c.closePath() } // tutti girati dalla stessa parte: dove si coprono non si bucano
     c.fill(); c.strokeStyle = 'rgba(34,60,104,.22)'; c.lineWidth = max(1, 0.035 * u); c.beginPath(); for (let n = 0; n < NC; n += 2) { const a = n * 2 * R * 2; c.moveTo(X(a), Z(a)); for (let j = 1; j < R; j++) c.lineTo(X(a + j * 2), Z(a + j * 2)) } c.stroke() // le cuciture, dove la stoffa è doppia
     const o = this.s.t.image.getContext('2d'); o.clearRect(0, 0, LATO, LATO); o.globalCompositeOperation = 'lighter'; o.globalAlpha = 1 / TOCCHI; for (let i = 0; i < TOCCHI; i++) { const r = w * u * 0.62 * sqrt((i + 0.5) / TOCCHI), a = i * 2.39996; o.drawImage(this.netta, r * cos(a), r * sin(a)) } o.globalAlpha = 1; o.globalCompositeOperation = 'source-over'; this.s.t.needsUpdate = true
-    this.s.lato = L; this.s.mat.opacity = (0.58 - 0.24 * liscio(4, 60, alta)) * forza * (1 - liscio(420, 620, D)); this.s.metti(x, z, 0, quota, D < 160 ? 0.05 : 0.3); m.visible = true; this.larga = [bx - ax, bz - az, w]; return Number.isFinite(hypot(x, z))
+    this.s.lato = L; this.s.mat.opacity = (0.80 - 0.36 * liscio(8, 70, alta)) * forza * (1 - liscio(420, 620, D)); this.s.metti(x, z, 0, quota, D < 160 ? 0.05 : 0.3); m.visible = true; this.larga = [bx - ax, bz - az, w]; return Number.isFinite(hypot(x, z))
   }
   togli() { this.s.togli() }
 }
