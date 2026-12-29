@@ -21,3 +21,29 @@ Ho mantenuto la posizione del ginocchio e la dipendenza dalla flessione. Sul sol
 Su due sezioni sintetiche a 48 mm dal centro, a pari flessione, il colmo superiore si trovava a −45/−45 mm su una gamba e −50/−47 sull'altra. Ora il massimo passa da −22 a +36 e da −10 a +38. Sulla tela il rilievo massimo resta fra 5,9 e 7 mm. A 45 davanti due triangoli compressi in più (20 → 22) con inversioni invariate. Restano inversioni nel cavo, soprattutto a 135. Verificare su Mac le sei viste indicate e la transizione in movimento. Nessuna valutazione visiva del dopo o misura GPU locale.
 
 La prova storica `--confronta` usa le sartorie di e533d6d9 e 845b6682 e il profilo storico per mantenere la verifica di identità fuori zona dopo la modifica indipendente alla ghetta. La prova corrente senza opzioni usa la nuova piega. Verifica sintattica isolata di STOFFA in due shader GLSL ES 300 minimali con glslangValidator su standard input, vertice e frammento. Nessun browser, build del gioco, Mac o workflow avviato.
+
+## Seguito da a16def4d · margine interno e taglia 6
+
+A 45 la sfumatura della piega finiva troppo presto sul fianco interno della 43. Le due facce appena sotto soglia erano 8328 e 8333. Ora il rilievo si esaurisce più gradualmente verso la rotula. La correzione dipende dalla distanza dal perno nelle coordinate di riposo e dal lato interno della gamba. È nulla sul retro del cavo e non aggiunge una seconda cresta. Pesi, anatomia e scheletro invariati.
+
+Ripetere `node prove/mondo-ginocchia.mjs --piega`. La prova mantiene il confronto con 390d9e29 e aggiunge a16def4d sulla stessa tela con le stesse matrici. Controlla gli indici per evitare di spostare il difetto altrove. Nessuna nuova faccia anteriore invertita o sotto il 20% nelle tre pose su entrambi i modelli.
+
+| Posa della 43 | Davanti sotto 20% | Davanti invertiti | Retro sotto 20% invariato | Retro invertiti invariati |
+| --- | --- | --- | --- | --- |
+| 45 | 22 → 20 | 14 → 13 | 27 | 8 |
+| 90 | 40 → 40 | 22 → 21 | 80 | 11 |
+| 135 | 37 → 36 | 21 → 21 | 64 | 21 |
+
+Le aree proiettate di 8328 e 8333 a 45 salgono rispettivamente da 18,49% a 21,31% e da 19,80% a 21,49%. A 135 esce anche 8328. Sul retro della 43 nessun lato oltre 0,5 come prima. In entrambe le taglie restano uguali le facce invertite nella fascia centrale e la somma delle loro aree negative.
+
+### Verifica sulla corporatura infantile
+
+Figurante 5 della pista, taglia 6 di serie, modello bambina scelto da abito, forma.bambino pari a 1, scala scheletro 0,7667 e fattore della posa 0,73. Per confrontare le corporature applico lo stesso movimento della 43. La misura usa gli stessi limiti geometrici su 2331 triangoli posteriori e 3961 anteriori.
+
+| Posa | Inversioni posteriori lineare / perno / piega | Retro sotto il 20% | Lati oltre 0,5 | Pendenza massima |
+| --- | --- | --- | --- | --- |
+| 45 | 10 / 52 / 74 | 307 | 37 | 3,61 |
+| 90 | 16 / 188 / 240 | 498 | 29 | 1,24 |
+| 135 | 27 / 76 / 100 | 362 | 37 | 2,47 |
+
+I valori posteriori infantili sono invariati rispetto ad a16def4d. La verifica relativa passa, ma la taglia 6 supera ancora le soglie assolute della 43. Il salto maggiore a 90 è già nella rotazione attorno al perno, prima di applicare il rilievo. Ridurre globalmente la piega non risolve la deformazione di base. Non ho modificato snoda o introdotto eccezioni per età. Misura CPU, da riscontrare in gioco. Controllate anche le modalità predefinita e --confronta e la sintassi GLSL isolata di STOFFA per vertice e frammento.

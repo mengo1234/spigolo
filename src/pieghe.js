@@ -29,7 +29,11 @@ float pSnodo(vec3 p, vec3 c, vec3 asse, vec3 dentro, float b, float raggio, floa
     float cavo = 1. - smoothstep(0., .92, abs(u + .19*x - .13*st));
     float piega = .046*sopra*(1. - smoothstep(-.36, .74, x))
                 + .066*sotto*smoothstep(-.67, .43, x) + .046*cavo;
-    return k * raggio * smoothstep(.08, .85, in_) * piega;
+    // Rilascia più gradualmente il lembo interno verso la rotula.
+    // La sfumatura segue il perno e si annulla prima del cavo.
+    float interno = smoothstep(.32, .90, -x * sign(c.x));
+    float fianco = interno * smoothstep(-.40, -.20, q.z / raggio);
+    return k * raggio * smoothstep(.08 - .40*fianco, .85, in_) * piega;
   }
   float a = atan(t, giro + raggio * .62) / 3.14159, f = cresta(a * 5.4 / mor + .30 + .34 * st + .12 * rag), e = smoothstep(-.95, .45, in_) * exp(-rag * rag * .30) * (.72 + .55 * st);
   return k * smoothstep(3.2, 2.3, abs(t) / raggio) * raggio * (.30 * e * f + .035 * smoothstep(.2, 1., in_) * exp(-rag * rag * 1.4)); }
