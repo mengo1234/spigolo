@@ -17,6 +17,7 @@ export const RITOCCHI = { fa: null }
 export class Posa {
   constructor(forma = {}, scala = 1) {
     this.q = new Float32Array(NOSSA * 4); this.r = scheletro(forma); this.R = new Float32Array(NOSSA * 4); this.forma = forma; this.P = new Float32Array(NOSSA * 3); this.scala = scala
+    this.tenero = 1 + 0.5 * Math.min(1, (forma.donna || 0) + (forma.bambino || 0)) // sui visi giovani e morbidi il broncio si legge meno: gli angoli della bocca partono più in su
     this.x = this.y = this.z = 0; this.giro = this.piega = this.lato = 0; this.su = 0; this.azzera()   // radice: piedi a terra, giro attorno a y
     const d = (a, b) => Math.hypot(this.r[a * 3] - this.r[b * 3], this.r[a * 3 + 1] - this.r[b * 3 + 1], this.r[a * 3 + 2] - this.r[b * 3 + 2]), I = INDICE
     this.L = { braccio: d(I.L_UpperArm, I.L_Forearm), avambraccio: d(I.L_Forearm, I.L_Hand), coscia: d(I.L_Thigh, I.L_Calf), stinco: d(I.L_Calf, I.L_Foot), bacino: this.r[I.Pelvis * 3 + 1], caviglia: this.r[I.L_Foot * 3 + 1] }
@@ -68,7 +69,7 @@ export class Posa {
   _davanti(x, y, z) {
     const f = this.forma; if (f.nudo && !f.donna) return 0; const i = INDICE.Spine2, a = i * 3, dy = y - this.P[a + 1]; if (dy > .10 || dy < -.42) return 0; ruota(T, 44, this.R, i * 4, 0, 0, 1); if (T[46] < .5) return 0
     const d = f.bambino ? 0 : f.donna || 0, w = Math.max(0, 1 - Math.max(0, Math.abs(x - this.P[a]) - .11) / .10) * Math.min(1, (.10 - dy) / .06, (dy + .42) / .10), pe = d * (.030 + .055 * (f.petto ?? .5)) * Math.exp(-(((dy + .06) / .13) ** 2)), pa = f.bambino ? 0 : .075 * (f.pancia || 0) * Math.exp(-(((dy + .27) / .16) ** 2)) + .02 * Math.max(0, f.robusto || 0)
-    const z0 = this.P[a + 2] - T[45] / T[46] * -dy * -1 + .222 + pe + pa; return z < z0 && z > z0 - .24 ? (z0 - z) * w : 0
+    const z0 = this.P[a + 2] - T[45] / T[46] * -dy * -1 + .230 + pe + pa; return z < z0 && z > z0 - .24 ? (z0 - z) * w : 0
   }
   /** A braccio alzato clavicola e scapola salgono col braccio: senza, tutta l'alzata cadeva sul deltoide e l'ascella tirava il fianco. Aggiunge solo quello che manca, così chiamarla due volte non somma. */
   _spalla(m, s, x, y, z, quanto) {
@@ -101,7 +102,8 @@ export class Posa {
   /** Il viso: tutto 0..1 tranne sguardo (gradi). */
   viso({ bocca = 0, sorriso = 0, occhi = 0, stupore = 0, broncio = 0, sx = 0, sy = 0 }) {
     const q = this.q, I = INDICE, r = (o, x, y = 0, z = 0) => { const i = I[o] * 4; q[i] = q[i + 1] = q[i + 2] = 0; q[i + 3] = 1; this.gira(o, x, y, z) }; r('Mandibola', bocca * 21); const s = this.sposta ??= new Float32Array(NOSSA * 3); const m = (o, x, y, z) => { const i = I[o] * 3; s[i] = x; s[i + 1] = y; s[i + 2] = z }
-    for (const [l, k] of [['S', 1], ['D', -1]]) { r('Palpebra' + l, occhi * 36 - stupore * 6 + sorriso * 7 + sy * .4); r('Occhio' + l, sy, sx); m('Sopra' + l, k * broncio * -.003, stupore * .0075 - broncio * .005 + sorriso * .0012, 0); m('Angolo' + l, k * (sorriso * .0065 - bocca * .003 * (1 - sorriso)), sorriso * .0085 - broncio * .006, -sorriso * .004) } m('Labbro', 0, sorriso * bocca * .004 + sorriso * .0012, 0)
+    broncio = Math.min(1.7, broncio * this.tenero); const pena = Math.min(1, 1.4 * Math.min(broncio, stupore)), ira = Math.max(0, broncio - 1.6 * stupore) // broncio da solo: sopracciglia giù in mezzo. Con lo stupore: su in mezzo, è paura
+    for (const [l, k] of [['S', 1], ['D', -1]]) { r('Sopra' + l, 0, 0, k * (13 * ira - 17 * pena)); r('Palpebra' + l, occhi * 36 - stupore * 6 + sorriso * 7 + sy * .4); r('Occhio' + l, sy, sx); m('Sopra' + l, k * broncio * -.003, stupore * .0075 - broncio * .005 * (1 - pena) + sorriso * .0012, 0); m('Angolo' + l, k * (sorriso * .0065 + pena * .0035 - bocca * .003 * (1 - sorriso)), sorriso * .0085 - broncio * .006, -sorriso * .004) } m('Labbro', 0, sorriso * bocca * .004 + sorriso * .0012, 0)
   }
   /** Scrive la persona nella texture delle ossa. */
   scrivi(riga) {

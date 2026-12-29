@@ -53,7 +53,7 @@ export function orecchieSotto(p, lana, pressione) {
 // Il cranio delle due teste e la testa di prova su cui sono disegnati i berretti (src/berretti.js), dal centro del berretto: fianco, fronte, nuca, cima.
 const CRANI = [[.0855, .1075, .1170, .1040], [.0835, .1075, .1040, .1030]], PROVA = [.0975, .1040, .1285, .1090], ARIA = [.0060, .0055, .0060, .0055]
 /** Come si calza un berretto su questa testa: scala nei tre versi e quanto va spostato avanti. K è src/persone-corpo.js. */
-export function calza(f, K, su) {
+export function calzaLana(f, K, su) {
   const C = CRANI[f.maestra ? 1 : 0], o = K.scheletro(f), h = K.INDICE.Head * 3, m = f.bambino ? 1.6 : 1, q = (x, y, z) => { const p = [x, y, z]; K.deforma(p, f); return p }
   const yc = o[h + 1] + su, zc = o[h + 2] + .010, fianco = q(C[0], 1.706, .008), davanti = q(0, 1.735, .018 + C[1] * .953), dietro = q(0, 1.706, .018 - C[2]), cima = q(0, 1.702 + C[3], .018)
   const a = davanti[2] - zc + ARIA[1] * m, b = zc - dietro[2] + ARIA[2] * m, kz = (a + b) / (PROVA[1] + PROVA[2])
