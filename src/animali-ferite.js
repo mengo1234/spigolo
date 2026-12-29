@@ -94,7 +94,7 @@ export class FeriteAnimali {
   apri(b, T, d, sangue) {
     const F = b.ferite, C = b.C, O = C.O, h = O.anca; if (F.apre) { return sangue.getto(T.m, T.n, 1, 6) } this.scalda()
     const r = O.r, spalla = r[2 * 3 + 2], anca = r[0 * 3 + 2], q = (T.r.z - anca) / ((spalla - anca) || 1), ventre = q < 0.48; if (q < 0.16) return sangue.getto(T.m, T.n, 1, 6) // lì è coscia: muscolo, niente da aprire
-    const peso = b.S.peso ?? 30, raggio = h * (peso > 60 ? 0.125 : peso > 12 ? 0.13 : 0.14) * (ventre ? 1.08 : 1), cy = Math.max(T.r.y, r[1 * 3 + 1] - 0.15 * h), dentro = (peso > 12 ? 0.034 : 0.056) * h, c = v3(T.r.x, cy, ventre ? Math.max(T.r.z, anca + 0.36 * (spalla - anca)) : T.r.z) // sul fianco, mai sotto la pancia
+    const peso = b.S.peso ?? 30, raggio = h * (peso > 60 ? 0.125 : peso > 12 ? 0.13 : 0.14) * (ventre ? 1.08 : 1), cy = Math.max(T.r.y, r[1 * 3 + 1] - 0.15 * h), dentro = (peso > 12 ? 0.034 : 0.068) * h, c = v3(T.r.x, cy, ventre ? Math.max(T.r.z, anca + (peso > 12 ? 0.36 : 0.54) * (spalla - anca)) : T.r.z) // sul fianco, mai sotto la pancia; nei piccoli la coscia copre mezzo ventre: più avanti
     // nel corpo a riposo: su = fuori dal fianco, Z = lungo la spina (nella gente è l'alto), X = di traverso
     const lato = Math.sign(T.r.x) || 1, su = v3(lato, limita(cy - r[1 * 3 + 1] + 0.12 * h, -0.2 * h, 0.2 * h) / h, 0).normalize(), Z = v3(0, 0, 1), X = v3().crossVectors(su, Z).normalize(); Z.crossVectors(X, su)
     // più la specie è piccola più il petto è stretto e lungo: costole fitte; il ventre della lepre è quasi tutto intestino, quello del cervo ha il rumine largo
