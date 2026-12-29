@@ -210,6 +210,7 @@ export class Posa {
     // Durante il grab la presa della lamina sostituisce le altre prese.
     // Anche questa usa il percorso delle mani libere di Sciatore.applica.
     Object.assign(C, { a: A(o.a), su: A(o.su), fr: A(o.fr), m: o.m.map(A), g: o.g.map(A), gi: o.gi.map(A), p: piedi.map(A), te: [f.te[0], f.te[1] * F], fissi, libere: !!d && !d.caduta && (!f.w || !!presa), t: d?.caduta ? d.caduta.t : 9, s: d?.caduta?.s ?? 0, lato: F, causa: d?.caduta?.causa })
+    if (d && !d.caduta) p.inPiedi?.(C) // chi mira o ricarica gira busto e testa: src/armi.js
     if (this.fuso) this.sfuma(C)
     const tiene = presa ? (...arg) => { p.tiene?.(...arg); return presa } : p.tiene
     this.T.metti(true); this.tu.applica({ ...p, tiene, spigolo: 0, spazza: 0, apre: 0, raccolta: 0, presa: null, caduto: C })
