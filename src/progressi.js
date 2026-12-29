@@ -75,6 +75,10 @@ export const ARMADIO = {
     { id: 'cresta', nome: 'Cresta', costa: 0, da: 0 }, { id: 'laguna', nome: 'Laguna', costa: 70, da: 0 }, { id: 'folletto', nome: 'Folletto', costa: 90, da: 0 }, { id: 'brace', nome: 'Brace', costa: 120, da: 1 }, { id: 'larice', nome: 'Larice', costa: 160, da: 1 },
     { id: 'viola', nome: 'Viola', costa: 200, da: 2 }, { id: 'fuorivia', nome: 'Fuorivia', costa: 260, da: 2 }, { id: 'cristallo', nome: 'Cristallo', costa: 360, da: 3 }, { id: 'nuvola', nome: 'Nuvola', costa: 420, da: 3 }, { id: 'nerofumo', nome: 'Nerofumo', costa: 560, da: 4 },
   ],
+  // i bastoncini: il primo segue sempre lo sci che hai ai piedi; gli altri stanno in bastoncini.js
+  racchette: [
+    { id: 'r-serie', nome: 'Di serie', costa: 0, da: 0 }, { id: 'r-larice', nome: 'Larice', costa: 40, da: 0 }, { id: 'r-laguna', nome: 'Laguna', costa: 50, da: 0 }, { id: 'r-lampone', nome: 'Lampone', costa: 70, da: 1 }, { id: 'r-fuorivia', nome: 'Fuorivia', costa: 120, da: 2 }, { id: 'r-gara', nome: 'Slalom', costa: 160, da: 2 }, { id: 'r-carbonio', nome: 'Carbonio', costa: 280, da: 3 },
+  ],
   tavola: [
     { id: 't-cresta', nome: 'Cresta', costa: 0, da: 0 }, { id: 't-marmotta', nome: 'Marmotta', costa: 80, da: 0 }, { id: 't-gomma', nome: 'Gomma', costa: 130, da: 1 }, { id: 't-larice', nome: 'Larice', costa: 180, da: 1 },
     { id: 't-lampo', nome: 'Lampo', costa: 240, da: 2 }, { id: 't-fiocco', nome: 'Fiocco', costa: 380, da: 3 }, { id: 't-notturna', nome: 'Notturna', costa: 540, da: 4 },
