@@ -5,14 +5,14 @@ import { OROLOGIO } from './orologio.js'
 
 const PORTA = process.env.PORTA ?? 5410, tutte = ['pad', 'tocco', 'tasti', 'menu', 'corpo'], chieste = process.argv.slice(2), quali = chieste.length ? chieste : tutte
 let male = 0; const attendi = (ms) => new Promise((r) => setTimeout(r, ms))
-const browser = await puppeteer.launch({ executablePath: process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, args: ['--enable-gpu', `--use-angle=${process.env.ANGOLO ?? 'default'}`, '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required', '--disable-renderer-backgrounding', '--disable-background-timer-throttling', '--disable-backgrounding-occluded-windows'] })
+const browser = await puppeteer.launch({ protocolTimeout: +(process.env.ATTESA ?? 180000), executablePath: process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, args: ['--enable-gpu', `--use-angle=${process.env.ANGOLO ?? 'default'}`, '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required', '--disable-renderer-backgrounding', '--disable-background-timer-throttling', '--disable-backgrounding-occluded-windows'] })
 
 async function apri(nome, { w, h, dita = false, io = {} }) {
   const c = await browser.createBrowserContext(), p = await c.newPage(), errori = []
   p.on('pageerror', (e) => errori.push(e.message)); await p.setViewport({ width: w, height: h, hasTouch: dita, isMobile: dita })
   await p.evaluateOnNewDocument((io) => { localStorage.setItem('spigolo', JSON.stringify({ qualita: 'leggera', ...io })); window.__camera = 0; const m = navigator.mediaDevices; if (m) m.getUserMedia = async () => { window.__camera++; throw new DOMException('no', 'NotAllowedError') } }, io)
   await p.evaluateOnNewDocument(OROLOGIO); await p.goto(`http://127.0.0.1:${PORTA}/`)
-  await p.waitForFunction('window.__s?.scena?.mondo && document.body.dataset.schermo === "casa" && document.body.dataset.vivo', { timeout: 90000, polling: 200 }); await p.evaluate('__s.scena.scala = .5; __s.scena.dimensiona(); __s.scena.bloccaQualita = true')
+  await p.waitForFunction('window.__s?.scena?.mondo && document.body.dataset.schermo === "casa" && document.body.dataset.vivo', { timeout: +(process.env.ATTESA ?? 90000), polling: 200 }); await p.evaluate('__s.scena.scala = .5; __s.scena.dimensiona(); __s.scena.bloccaQualita = true')
   const ok = (cosa, si, dati = '') => { if (!si) male++; console.log(`${si ? 'ok ' : 'NO '} ${nome}: ${cosa} ${typeof dati === 'string' ? dati : JSON.stringify(dati)}`) }
   const foto = async (n) => { if (process.env.FOTO) await p.screenshot({ path: `${process.env.FOTO}/${nome}-${n}.png` }) }
   return { p, ok, foto, ev: (f, ...a) => p.evaluate(f, ...a), inPista: () => p.waitForFunction('window.__s && __s.S?.fase === "scia"', { timeout: 200000, polling: 200 }), fine: async () => { ok('nessun errore', !errori.length, errori.join(' | ')); await c.close() } }
