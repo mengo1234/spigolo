@@ -268,7 +268,7 @@ function etichetta(B, p, n = 0) {
 
 // ───────── La fascia: due strati di maglia, più alta sulle orecchie
 function fascia(G, T, C, d, seme) {
-  const P = new Pelle(), Q = QUALITA_CAPPELLI, mezzo = (a) => -.008 + .024 * Math.cos(davanti(a)), alto = (a) => .021 + .014 * Math.exp(-(((davanti(a) - 1.6) / .8) ** 2)), nv = [30, 18, 8][d]
+  const P = new Pelle(), Q = QUALITA_CAPPELLI, mezzo = (a) => -.007 + .019 * Math.cos(davanti(a)), alto = (a) => .021 + .014 * Math.exp(-(((davanti(a) - 1.6) / .8) ** 2)), nv = [30, 18, 8][d]
   P.stendi(Q.giri[d], nv, (u, v) => {
     const a = (u - .5) * PI2, g = v * PI2, c = Math.cos(g), s = Math.sin(g)
     const h = Math.sign(c) * Math.abs(c) ** .42, k = Math.sign(s) * Math.abs(s) ** .6
