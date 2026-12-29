@@ -3,6 +3,7 @@
 export const OROLOGIO = () => {
   let avanti = 0, giro = null, ultimo, fisso = null; const raf = window.requestAnimationFrame.bind(window), ora = performance.now.bind(performance)
   performance.now = () => fisso ?? ora() + avanti
+  performance.now.vero = ora // il cronometro di fuori, per misurare un quadro
   /** Un sessantesimo esatto, disegnato, e poi il tempo resta fermo: per filmare e misurare senza che il gioco vada avanti fra una foto e l'altra. */
   // Il timestamp RAF precede il lavoro sul quadro. Le riprese dei rifugi
   // ripartono dalla lettura del proprio cronometro, tenendo il passo RAF.

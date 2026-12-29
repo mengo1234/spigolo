@@ -1,3 +1,4 @@
+import { ruggisci } from './ruggito.js'
 // I suoni di pedane, cubi e percorsi: tutti fatti al momento con rumore e oscillatori, nessun campione.
 export class SuoniGioco {
   constructor(suono) { this.s = suono }
@@ -14,7 +15,7 @@ export class SuoniGioco {
   lancio() { this.soffio(700, 2400, 0.22, 0.32, { q: 1.4, attacco: 0.05 }) }
   splat() { this.soffio(1500, 260, 0.24, 0.6, { tipo: 'lowpass', q: 0.6, attacco: 0.004 }); this.s.nota(140, 0.12, 0.2) }
   sorso() { [0, 0.16, 0.32].forEach((q) => this.scivola(240, 420, 0.11, 0.13, 'sine', q)); [523, 659, 784].forEach((f, i) => this.s.nota(f, 0.3, 0.08, 0.5 + i * 0.06)) }
-  ruggito() { this.scivola(190, 62, 1.15, 0.34, 'sawtooth'); this.scivola(131, 48, 1.25, 0.28, 'square', 0.03); this.soffio(900, 180, 1.2, 0.5, { q: 0.8, attacco: 0.09 }) }
+  ruggito() { ruggisci(this.s) }
   segreto() { [392, 523, 622, 784, 1047].forEach((f, i) => { this.s.nota(f, 0.5, 0.085, i * 0.09); this.s.nota(f * 2.01, 0.3, 0.025, i * 0.09 + 0.02) }) }
   premio() { [523, 659, 784, 1047, 1319].forEach((f, i) => this.s.nota(f, 0.34, 0.11, i * 0.085)); this.soffio(6000, 9000, 0.8, 0.05, { q: 3, quando: 0.35 }) }
   crepa() { this.soffio(2600, 160, 0.5, 0.75, { tipo: 'lowpass', attacco: 0.004 }); this.s.nota(52, 1.1, 0.4, 0.02) }
