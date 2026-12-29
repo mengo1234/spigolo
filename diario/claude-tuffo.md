@@ -25,4 +25,4 @@ Prove: `node prove/tuffo.mjs` (velocità, passaggi, atterraggio, sci e tavola, 3
 - Le strisce sono in `prove/uscite/tuffo/fogli`.
 
 ### 30 dicembre, la camera attorno al masso
-Vista in partita (giro 10): la camera girava, ma si fermava appena spuntava il casco, e il corpo restava dietro il masso. Ora cerca un posto da cui si vedono anche il bacino e i due fianchi, sta un poco più in alto e arriva prima. Se un posto così non c'è, si accontenta di vedere la testa. Da rivedere in partita nella stessa prova dei ms.
+Vista in partita due volte: la camera girava, ma si fermava appena spuntava il casco, e il corpo restava in parte dietro il masso. Ora da ogni posto conta quante parti del corpo si vedono (testa, bacino, fianchi, gambe) e va dove se ne vedono di più. Da rivedere nella partita unica con corpi e giacca.
