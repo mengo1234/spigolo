@@ -21,7 +21,7 @@ function prova(n, vx, vz, alto, vy, ora) {
   o.prono = k.prono; return o
 }
 const R = []; let n = 0; for (let g = 0; g < 8; g++) for (const f of [1.5, 2.2, 3, 4.2]) for (const alto of [.95, 1.25]) for (const vy of [.3, 1.2]) { const a = g * Math.PI / 4; R.push(prova(n++, +(Math.sin(a) * f).toFixed(2), +(Math.cos(a) * f).toFixed(2), alto, vy)) }
-const LIM = { aria: ['>', .42], stinchi: ['>', .12], chiuso: ['<', 48], corre: ['>', 9], gobba: ['>', .33], steso: ['>', .25], avvita: ['>', 160], rimbalza: ['>', .2], striscia: ['>', 0], fine: ['>', .22] }, PENDIO = { aria: .65, gobba: .55, avvita: 210, rimbalza: .4 } // in discesa si rotola; let male = 0
+const LIM = { aria: ['>', .42], stinchi: ['>', .12], chiuso: ['<', 48], corre: ['>', 9], gobba: ['>', .33], steso: ['>', .25], avvita: ['>', 160], rimbalza: ['>', .2], striscia: ['>', 0], fine: ['>', .22] }, PENDIO = { aria: .65, gobba: .55, avvita: 210, rimbalza: .4 } /* in discesa si rotola */; let male = 0
 for (const o of R) { const e = Object.entries(LIM).filter(([k, [v, m]]) => v === '>' ? o[k] > (o.pend && PENDIO[k] || m) : o[k] < m).map(([k]) => `${k} ${o[k].toFixed(2)}`); if (e.length) { male++; if (process.env.TUTTE) console.log('NO', o.n, o.spinta, o.prono ? 'prono' : 'supino', e.join(' · ')) } }
 const med = (k) => { const a = R.map((o) => o[k]).sort((x, y) => x - y); return `${k} ${a[0].toFixed(2)}/${a[a.length >> 1].toFixed(2)}/${a.at(-1).toFixed(2)}` }
 console.log(R.length, 'cadute · minimo/mezzo/massimo:', Object.keys(LIM).map(med).join(' · ')); console.log(male ? male + ' da sistemare' : 'tutto giusto')
