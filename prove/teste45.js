@@ -1,6 +1,6 @@
 // Leva: testa e ciocche saltano pieghe, gonna, orli e neve addosso. Per quei vertici le quattro funzioni escono senza cambiare niente (prove/teste-svelte.mjs lo controlla): l'immagine deve restare la stessa.
 const NIENTE = '{ float tT = mod(chi.w + .1, 32.) - .1; if (tT > 7.5 && tT < 8.5 || tT > 19.5) vBianca = texelFetch(ossaT, ivec2(221, int(chi.y + .5)), 0).z; else { '
-const taglia = (v) => v.replace(/\bsnoda\(oA[^;]*\);[^;]*\bdrappeggia\(oA[^;]*\);[^;]*\borla\(oA[^;]*\);[^;]*\bimbianca\((?:objectNormal|nR)[^;]*\);/, (t) => NIENTE + t + ' } }')
+const taglia = (v) => v.replace(/\bsnoda\(oA[^;]*\);[^{}]*?\borla\(oA[^;]*\);[^{}]*?\bimbianca\((?:objectNormal|nR)[^;]*\);/, (t) => NIENTE + t + ' } }') // in mezzo può esserci anche accoscia()
 let P = null
 globalThis.__altre ??= []; globalThis.__altre.push((S) => ({ 'teste svelte': () => {
   const torna = []; S.scenaAp.traverse((o) => { if (o.material === P.m) { o.material = P.q.m; torna.push(() => { o.material = P.m }) } if (o.customDepthMaterial === P.d) { o.customDepthMaterial = P.q.d; torna.push(() => { o.customDepthMaterial = P.d }) } }); return () => torna.forEach((f) => f())
