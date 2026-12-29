@@ -1,10 +1,13 @@
 // I Krampus visti in partita: il gioco vero, chi gioca arriva sciando dall'imbocco, li guarda e quello che succede si fotografa. Conta anche quanto costano.
 // PORTA=5410 USCITE=cartella node prove/spigolo-krampus.mjs dopo   (serve il gioco acceso; sui Mac lo lancia il giro)
 import puppeteer from 'puppeteer-core'
+import { spawnSync } from 'node:child_process'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 if (process.argv[2] === 'prima') process.exit(0) // è tutto nuovo
+// prima lo studio (krampus-vivi.mjs): sette corpi nel loro villaggio, senza il resto del gioco. Se la partita cade, le sue foto ci sono già
+const studio = process.env.STUDIO === 'no' ? 0 : spawnSync(process.execPath, ['prove/krampus-vivi.mjs', join(process.env.USCITE ?? 'prove/uscite', 'krampus-studio')], { stdio: 'inherit', timeout: 12 * 60000 }).status ?? 1
 const DOVE = join(process.env.USCITE ?? fileURLToPath(new URL('uscite/krampus', import.meta.url)), 'krampus'); mkdirSync(DOVE, { recursive: true }); const errori = [], esiti = {}
 const b = await puppeteer.launch({ executablePath: process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 900000, args: ['--enable-gpu', `--use-angle=${process.env.ANGOLO ?? 'd3d11'}`, '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] })
 try {
@@ -28,4 +31,4 @@ try {
   for (let i = 0; i < 12 && !esiti.parla2.scelte && esiti.parla2.riga; i++) await a('parla2', null, 0, 0, 2); await foto('8-scelta'); await p.evaluate(() => window.__comando('no')); await a('dopo', null, 0, 0, 4); await foto('9-dopo')
   await a('largo', 236, 1296, Math.PI + .9, 2); await foto('10-largo'); esiti.costo = await p.evaluate(() => window.__costo()); console.log('costo', JSON.stringify(esiti.costo))
 } catch (e) { errori.push(String(e.stack ?? e).slice(0, 700)) } finally { writeFileSync(join(DOVE, 'esiti.json'), JSON.stringify({ esiti, errori }, null, 1)); await b.close().catch(() => {}) }
-console.log(errori.length ? '✗ ERRORI ' + errori.join('\n') : '✓ senza errori'); process.exit(errori.length ? 1 : 0)
+console.log(errori.length ? '✗ ERRORI ' + errori.join('\n') : '✓ senza errori'); process.exit(errori.length || studio ? 1 : 0)
