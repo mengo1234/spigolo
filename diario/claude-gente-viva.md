@@ -96,7 +96,7 @@ Il comportamento nuovo da solo costava **di più** (+0,15 alla Stub'n). Il guada
 
 - In paese lo strappo è 40, sopra il limite di 30 di `PASSA=1`: sono soprattutto gli scalini della cassa per chi porta gli sci in spalla (61; prima 189).
 - Restano scatti rari di un braccio (massimi sopra i 1000 °/s) e un po' di piedi che scivolano: in paese e sui sentieri non è migliorato.
-- Qualche spigolo nelle tracce al cambio di curva.
+- Qualche angolo secco nella linea di chi scia, visto anche nel filmino da vicino (`scia`).
 - Non visto: il gioco vero sul PC di Fabio, i 45 fps, il costo della scheda grafica con le tracce più lunghe. Paese e sentieri sono misurati, non filmati.
 
 ## Dove tocco il lavoro degli altri

@@ -1,7 +1,7 @@
 // Che cosa vuole ognuno alla festa e in rifugio. Un'intenzione dura (segue il discorso, beve, aspetta, cerca qualcuno, balla, riprende fiato), e i gesti nascono da lei:
 // partono quando servono, durano ogni volta un po' diverso, poi c'è una pausa vera, e nessuno rifà subito quello che ha appena fatto.
 // Chi è vicino si divide la parola: uno racconta, gli altri lo guardano, annuiscono, ridono della battuta ognuno col suo ritardo.
-// Qui si decide soltanto, e di rado: le pose restano in movimenti.js, gesto-sorso.js e gesto-tavola.js. Chi non ha una mente (paese, sentieri, prove) si muove come prima.
+// Qui si decide soltanto, e di rado: le pose restano in movimenti.js, gesto-sorso.js e gesto-tavola.js. In paese e sui sentieri comanda il copione, e strada() ci aggiunge la persona. Chi non ha una mente (prove, soccorsi) sceglie i gesti come prima.
 import { B, canta, daFermo, liscio } from './movimenti.js'
 
 const TAU = Math.PI * 2, frac = (x) => x - Math.floor(x), caso = (n) => frac(Math.sin(n * 127.1 + 311.7) * 43758.5453), lerp = (a, b, k) => a + (b - a) * k
