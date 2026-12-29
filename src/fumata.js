@@ -42,10 +42,9 @@ export const POSTI = {
   // le tasche della giacca
   orlo: (K, i, o, l) => { metti(o, K, 0.235 * l, -0.29, 0.13); dirige(o, K, [-0.35 * l, 0.35, 0.9], [0.32 * l, 0.92, -0.2]); gomito(o, K, 0.95 * l, -0.1, -0.5) },
   tasca: (K, i, o, l) => { metti(o, K, 0.165 * l, -0.375, 0.085); dirige(o, K, [-0.4 * l, 0.3, 0.9], [0.42 * l, 0.9, -0.12]); gomito(o, K, 0.95 * l, -0.05, -0.5) },
-  // nello zaino, sopra la spalla destra
-  alza: (K, i, o, l) => { metti(o, K, 0.27 * l, 0.06, 0.3); dirige(o, K, [-0.9 * l, 0, -0.35], [0.15 * l, -1, -0.1]); gomito(o, K, 0.8 * l, -0.7, 0.1) },
-  spalla: (K, i, o, l) => { metti(o, K, 0.23 * l, 0.29, 0.09); dirige(o, K, [-0.9 * l, 0.1, -0.35], [0.2 * l, -0.75, 0.6]); gomito(o, K, 0.55 * l, 0.4, 0.75) },
-  zaino: (K, i, o, l) => { if (K.zaino) o.p.copy(K.zaino); else metti(o, K, 0.12 * l, 0.12, -0.17); dirige(o, K, [-0.95 * l, 0, -0.2], [0.2 * l, 0.15, 0.95]); gomito(o, K, 0.5 * l, 0.6, 0.65); o.f.set(0, 0, 0) },
+  // la tasca dello zaino sul fianco destro: il gomito va indietro, la mano entra da lato. Sopra la spalla il braccio dovrebbe piegarsi più di quanto pieghi una manica
+  lato: (K, i, o, l) => { metti(o, K, 0.29 * l, -0.26, 0.02); dirige(o, K, [-0.1 * l, 0.45, 0.9], [0.55 * l, 0.8, -0.2]); gomito(o, K, 0.75 * l, -0.05, -0.8) },
+  zaino: (K, i, o, l) => { metti(o, K, 0.2 * l, -0.29, -0.1); dirige(o, K, [0.1 * l, 0.45, 0.9], [0.75 * l, 0.65, -0.1]); gomito(o, K, 0.75 * l, 0, -0.8) },
   // la canna alle labbra: il punto della bocca della canna è il punto delle labbra
   bocca: (K, i, o, l) => {
     asse(K, A1); orienta(A1.clone().negate(), V().addScaledVector(K.d, 0.8 * l).addScaledVector(K.s, -0.5).addScaledVector(K.f, -0.3), o.q); punta(o, K, i, A1); const P = K.posto(i, 'spinello'); FINE.set(0, 0, 0); if (P) FINE.applyMatrix4(P); o.f.copy(FINE)
@@ -82,9 +81,9 @@ export function partituraFumo({ tiri = 5, daPrendere = true, caso = Math.random 
   const D = [[0, 'fianco', 'bastone']], S = [[0, 'fianco', 'bastone']], F = [[0, 'bastoni', 1]], T = []; let t = 0
   // i guanti: si sfilano, vanno nella tasca sinistra; intanto la destra pesca nello zaino
   D.push([0.55, 'guanti', 'pugno'], [0.95, 'tira', 'sciolta']); S.push([0.55, 'guanti', 'pugno'], [0.95, 'tira', 'paioGuanti']); F.push([0.66, 'nude', true], [0.66, 'guanti', 1]); t = 0.95
-  D.push([t + 0.33, 'alza', 'tesa'], [t + 0.65, 'spalla', 'tesa'], [t + 0.98, 'zaino', 'tesa'], [t + 1.35, 'zaino', 'spinello'], [t + 1.68, 'spalla', 'spinello'], [t + 1.98, 'alza', 'spinello'], [t + 2.3, 'davanti', 'spinello'], [t + 2.6, 'bocca', 'spinello'], [t + 2.75, 'bocca', 'spinello'], [t + 3.1, 'conca', 'conca'])
+  D.push([t + 0.5, 'lato', 'tesa'], [t + 0.85, 'zaino', 'tesa'], [t + 1.25, 'zaino', 'spinello'], [t + 1.55, 'lato', 'spinello'], [t + 2.3, 'davanti', 'spinello'], [t + 2.6, 'bocca', 'spinello'], [t + 2.75, 'bocca', 'spinello'], [t + 3.1, 'conca', 'conca'])
   S.push([t + 0.5, 'orlo', 'paioGuanti'], [t + 0.8, 'tasca', 'paioGuanti'], [t + 1.3, 'tasca', 'accendino'], [t + 1.7, 'orlo', 'accendino'], [t + 2.3, 'petto', 'accendino'], [t + 3.0, 'accende', 'accendino'])
-  F.push([t + 0.6, 'apri', 1], [t + 0.8, 'guanti', 0], [t + 1.1, 'canna', 'mano'], [t + 1.15, 'accendino', 1], [t + 1.95, 'apri', 0], [t + 2.38, 'bocca', 'apre'], [t + 2.58, 'bocca', 'stringe'], [t + 2.78, 'canna', 'labbra']); t += 3.12
+  F.push([t + 0.7, 'cerniera', 1], [t + 0.8, 'guanti', 0], [t + 1.1, 'canna', 'mano'], [t + 1.15, 'accendino', 1], [t + 1.45, 'cerniera', 0], [t + 2.38, 'bocca', 'apre'], [t + 2.58, 'bocca', 'stringe'], [t + 2.78, 'canna', 'labbra']); t += 3.12
   // lo scatto: a volte non prende al primo colpo
   const colpi = caso() < 0.45 ? 2 : 1; for (let i = 0; i < colpi; i++) { F.push([t + 0.12, 'scatto', i === colpi - 1 ? 1 : 0]); t += i < colpi - 1 ? 0.5 : 0.12 }
   F.push([t + 0.05, 'fiamma', 1], [t + 0.3, 'accesa', 1]); T.push({ da: t + 0.22, a: t + 1.75, forza: 0.7, primo: true }); F.push([t + 1.5, 'fiamma', 0]); t += 1.75
@@ -105,8 +104,8 @@ export function partituraFumo({ tiri = 5, daPrendere = true, caso = Math.random 
 /** Lo scambio visto da chi compra: monete dalla tasca sinistra alla sua mano, bustina nella destra e poi nello zaino. contatto: i due istanti. */
 export function partituraScambio() {
   const S = [[0, 'fianco', 'bastone'], [0.45, 'orlo', 'tesa'], [0.75, 'tasca', 'monetine'], [1.05, 'orlo', 'monetine'], [1.75, 'incontro', 'monetine'], [2.15, 'incontro', 'monetine'], [2.3, 'incontro', 'sciolta'], [2.95, 'fianco', 'bastone']]
-  const D = [[0, 'fianco', 'bastone'], [0.9, 'petto', 'sciolta'], [2.1, 'incontro', 'tesa'], [2.4, 'incontro', 'bustina'], [2.65, 'incontro', 'bustina'], [3.2, 'petto', 'bustina'], [3.52, 'alza', 'bustina'], [3.86, 'spalla', 'bustina'], [4.2, 'zaino', 'bustina'], [4.42, 'zaino', 'tesa'], [4.75, 'spalla', 'tesa'], [5.02, 'alza', 'sciolta'], [5.45, 'fianco', 'bastone']]
-  return chiudi({ nome: 'scambio', mani: [S, D], fatti: [[0, 'bastoni', 1], [0.8, 'monete', 'mano'], [2.2, 'monete', 'sua'], [2.55, 'bustina', 'mano'], [3.7, 'apri', 1], [4.3, 'bustina', null], [4.75, 'apri', 0], [5.2, 'bastoni', 0]], tiri: [], contatto: { monete: 2.2, bustina: 2.55 }, dura: 5.7 })
+  const D = [[0, 'fianco', 'bastone'], [0.9, 'petto', 'sciolta'], [2.1, 'incontro', 'tesa'], [2.4, 'incontro', 'bustina'], [2.65, 'incontro', 'bustina'], [3.2, 'petto', 'bustina'], [3.85, 'lato', 'bustina'], [4.2, 'zaino', 'bustina'], [4.45, 'zaino', 'tesa'], [4.8, 'lato', 'sciolta'], [5.4, 'fianco', 'bastone']]
+  return chiudi({ nome: 'scambio', mani: [S, D], fatti: [[0, 'bastoni', 1], [0.8, 'monete', 'mano'], [2.2, 'monete', 'sua'], [2.55, 'bustina', 'mano'], [3.95, 'cerniera', 1], [4.3, 'bustina', null], [4.7, 'cerniera', 0], [5.2, 'bastoni', 0]], tiri: [], contatto: { monete: 2.2, bustina: 2.55 }, dura: 5.7 })
 }
 /** In fretta: in tasca, o via di lato. */
 export function partituraFretta(come, nude) {
@@ -145,7 +144,7 @@ export class Fumata {
   /** Dove sta una mano adesso: scrive H[i]. */
   mano(i, K) {
     const P = this.ora, H = this.H[i], B = battuta(P.mani[i], this.t), l = i ? 1 : -1, { a, b } = this; POSTI[B.a](K, i, a, l); snoda(a, K, l); if (B.a === B.b) { H.p.copy(a.p); H.q.copy(a.q); H.polo.copy(a.g); H.f.copy(a.f) } else {
-      POSTI[B.b](K, i, b, l); snoda(b, K, l); H.f.lerpVectors(a.f, b.f, B.u); const u = B.u, d = a.p.distanceTo(b.p); H.p.lerpVectors(a.p, b.p, u); H.p.addScaledVector(B.b === 'zaino' || B.a === 'zaino' ? K.s : K.f, Math.sin(Math.PI * u) * (B.b === 'zaino' || B.a === 'zaino' ? 0.2 : Math.min(0.07, d * 0.18))); H.q.slerpQuaternions(a.q, b.q, u); H.polo.lerpVectors(a.g, b.g, u) }
+      POSTI[B.b](K, i, b, l); snoda(b, K, l); H.f.lerpVectors(a.f, b.f, B.u); const u = B.u, d = a.p.distanceTo(b.p); H.p.lerpVectors(a.p, b.p, u); H.p.addScaledVector(B.a === 'lato' || B.b === 'lato' ? K.d : K.f, Math.sin(Math.PI * u) * Math.min(0.07, d * 0.18) * (B.a === 'lato' || B.b === 'lato' ? l : 1)); H.q.slerpQuaternions(a.q, b.q, u); H.polo.lerpVectors(a.g, b.g, u) }
     if (this.raccordo > 0 && this.raccordo < 1) { const u = morbida(this.raccordo); H.p.lerpVectors(this.da[i].p, H.p, u); H.q.copy(OQ.copy(this.da[i].q).slerp(H.q, u)); H.polo.lerpVectors(this.da[i].g, H.polo, u) }
     H.g = H.polo; snoda(H, K, l)
     H.presa = B.presa; H.k = this.k; return H
