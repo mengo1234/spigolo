@@ -431,7 +431,7 @@ def incidi(modello, copione, cartella, parte, parti, rifai=None):
                 fuori = max(0, abs(np.log2(max(v['f0'], 1) / tono)) - .2) + max(0, corre - (1.15 if rifai else 1.35)) + 3 * max(0, .6 - corre)
                 via = distanza(q['testo'], sentito)  # sui suoni: un numero scritto in cifre non è un errore, una frase che continua a vanvera sì
             prese.append((-3 * fuori - 4 * via - 2 * err + .5 * vivo * min(v['corsa'], 14) / 14 + .5 * v['pulita'], n, y, sentito, err, via, v, nome, fuori))
-        for n in range(20, 28) if rifai else range(3):
+        for n in range(20, 28) if rifai else [0, 1, 2, 40, 41, 42] if q.get('forza') in ('alta', 'grido') or q.get('dove', '').startswith('krampus sfida') else range(3):  # le frasi forti e le sfide hanno il doppio delle prove
             presa(n, ACCENTI[P['accento']], P['accento'])
         if P['accento'] != 'pulito' and min(p[5] + (p[8] if 'tono' in q and not rifai else 0) for p in prese) > .04:
             for n in range(28, 36) if rifai else range(3, 7):
