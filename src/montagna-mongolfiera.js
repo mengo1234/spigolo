@@ -67,7 +67,7 @@ export class Mongolfiera {
     for (const s of this.lancia ?? []) { s.vy -= 9.8 * dt; s.x += s.vx * dt; s.y += s.vy * dt; s.z += s.vz * dt; const y = g(s.x, s.z); if (s.y <= y) { s.giu = true; R.neve?.tonfo(s.x, y, s.z, 0.3, 0.7); if (!this.sacco && !M.piste.vicina(s.x, s.z, {}).nulla) this.sacco = { x: s.x, z: s.z, eta: 0, trovato: false }; this.dici('zavorra', { x: s.x, y, z: s.z }) } } this.lancia = this.lancia?.filter((s) => !s.giu)
     const w = R.soffio(this.x, this.z, 6); this.fune?.muovi(min(dt, 0.05), [this.x + this.tx * -0.6, this.y + 0.5, this.z - this.tz * 0.6], this.tiene ? this.mano(k) : null, g, w)
   }
-  mano(k) { const h = R0(this.R.A), d = k.d; return h ? [h.x, h.y, h.z] : [d.x + cos(d.rotta) * 0.35, (d.y ?? this.R.M.altezza(d.x, d.z)) + 1.05, d.z + sin(d.rotta) * 0.35] }
+  mano(k) { const g = this.R.mani?.pugno?.(1, PUGNI[1]); if (g) return [g.p.x, g.p.y, g.p.z]; const h = R0(this.R.A), d = k.d; return h ? [h.x, h.y, h.z] : [d.x + cos(d.rotta) * 0.35, (d.y ?? this.R.M.altezza(d.x, d.z)) + 1.05, d.z + sin(d.rotta) * 0.35] }
   vai(dt, k, d, g) {
     if (vicinoA(this, d)) { const Q = this.R.S?.R?.extra?.gare; if (Q && !Q.attiva && !Q.griglia) Q.tregua = max(Q.tregua ?? 0, 1) } // accanto al pallone un cancello di gara non parte da solo
     const { T } = this, resta = T.lunga - this.u, vista = hypot(d.x - this.x, d.z - this.z), c = this.fune.capo(this.oc ??= {}), D = hypot(d.x - c.x, d.z - c.z), lungo = (this.x - d.x) * this.tx + (this.z - d.z) * this.tz; this.lascia = max(0, this.lascia - dt)
@@ -118,12 +118,22 @@ export class Mongolfiera {
     if (q !== this.sfuma) { this.sfuma = q; const c = o.t.image; ovale(q / 12)(c.getContext('2d'), c.width); o.t.needsUpdate = true }
     o.mat.opacity = (0.58 - 0.26 * k) * forza * (1 - liscio(420, 620, D)); o.metti(x, z, atan2(S.x, S.z), D < 160 ? (u, v) => M.altezza(u, v) : (u, v) => M.grezza(u, v), D < 160 ? 0.06 : 0.35, min(2.6, hypot(LARGO, (CIMA - BOCCA) / 2 * hypot(S.x, S.z) / max(0.2, S.y)) / LARGO))
   }
+  /** I punti per cui passa la fune: i nodi, e dove la si tiene i due pugni veri, dritta dentro ognuno. Torna quanti sono. */
+  punti() {
+    const F = this.fune, P = F.P, n = PALLONE.nodi, C = this.punti_ ??= new Float64Array((n + 6) * 3), a = this.tiene && F.tengo ? this.R.mani?.pugno?.(0, PUGNI[0]) : null, b = a && this.R.mani.pugno(1, PUGNI[1]); let m = 0; const ci = (x, y, z) => { C[m++] = x; C[m++] = y; C[m++] = z }
+    if (!b) { C.set(P); return n }
+    const passa = (g, l) => ci(g.p.x + g.asse.x * l, g.p.y + g.asse.y * l, g.p.z + g.asse.z * l), da = P[0] - b.p.x, db = P[1] - b.p.y, dc = P[2] - b.p.z, sa = a.asse.x * da + a.asse.y * db + a.asse.z * dc < 0 ? -1 : 1, sb = b.asse.x * da + b.asse.y * db + b.asse.z * dc < 0 ? -1 : 1, via = 0.42 / F.passo
+    for (let i = 0; i < min(n, F.tengo - via); i++) ci(P[i * 3], P[i * 3 + 1], P[i * 3 + 2]); passa(a, 0.05 * sa); passa(a, -0.05 * sa); passa(b, 0.05 * sb); passa(b, -0.05 * sb); for (let i = Math.ceil(F.tengo + 0.25); i < n; i++) ci(P[i * 3], P[i * 3 + 1], P[i * 3 + 2]); return m / 3
+  }
   fila() {
-    const P = this.fune.P, n = PALLONE.nodi, G = this.cavo.geometry.attributes, A = G.position.array, N = G.normal.array, k = n * 6, l = 6, r = 0.013; let o = 0
+    const n = this.punti(), P = this.punti_, G = this.cavo.geometry.attributes, A = G.position.array, N = G.normal.array, l = 6, k = A.length / (l * 3), r = 0.013; let o = 0, gia = -1, L = 1, a0 = 0, a1 = 0, a2 = 0, b0 = 0, b1 = 0, b2 = 0
     for (let i = 0; i < k; i++) {
-      const u = i / (k - 1) * (n - 1), i0 = min(n - 2, floor(u)), t = u - i0, a = max(0, i0 - 1) * 3, b = i0 * 3, c = b + 3, d = min(n - 1, i0 + 2) * 3 // punto e verso sulla curva che passa per i nodi
-      const q0 = P[c] - P[a], w0 = 2 * P[a] - 5 * P[b] + 4 * P[c] - P[d], e0 = 3 * (P[b] - P[c]) + P[d] - P[a], q1 = P[c + 1] - P[a + 1], w1 = 2 * P[a + 1] - 5 * P[b + 1] + 4 * P[c + 1] - P[d + 1], e1 = 3 * (P[b + 1] - P[c + 1]) + P[d + 1] - P[a + 1], q2 = P[c + 2] - P[a + 2], w2 = 2 * P[a + 2] - 5 * P[b + 2] + 4 * P[c + 2] - P[d + 2], e2 = 3 * (P[b + 2] - P[c + 2]) + P[d + 2] - P[a + 2]
-      const x = P[b] + 0.5 * t * (q0 + t * (w0 + t * e0)), y = P[b + 1] + 0.5 * t * (q1 + t * (w1 + t * e1)), z = P[b + 2] + 0.5 * t * (q2 + t * (w2 + t * e2)); let bx = q0 + t * (2 * w0 + 3 * t * e0), by = q1 + t * (2 * w1 + 3 * t * e1), bz = q2 + t * (2 * w2 + 3 * t * e2); const L = hypot(bx, by, bz) || 1; bx /= L; by /= L; bz /= L
+      const u = i / (k - 1) * (n - 1), q = min(n - 2, floor(u)), t = u - q, b = q * 3, c = b + 3
+      if (q !== gia) { // le tangenti seguono la lunghezza del tratto: nodi vicini e lontani si raccordano senza nodi né cappi
+        gia = q; const a = max(0, q - 1) * 3, d = min(n - 1, q + 2) * 3; L = hypot(P[c] - P[b], P[c + 1] - P[b + 1], P[c + 2] - P[b + 2]); a0 = P[c] - P[a]; a1 = P[c + 1] - P[a + 1]; a2 = P[c + 2] - P[a + 2]; let h = L / (hypot(a0, a1, a2) || 1); a0 *= h; a1 *= h; a2 *= h; b0 = P[d] - P[b]; b1 = P[d + 1] - P[b + 1]; b2 = P[d + 2] - P[b + 2]; h = L / (hypot(b0, b1, b2) || 1); b0 *= h; b1 *= h; b2 *= h
+      }
+      const t2 = t * t, t3 = t2 * t, h1 = 2 * t3 - 3 * t2 + 1, h2 = t3 - 2 * t2 + t, h3 = 3 * t2 - 2 * t3, h4 = t3 - t2, g1 = 6 * t2 - 6 * t, g2 = 3 * t2 - 4 * t + 1, g4 = 3 * t2 - 2 * t
+      const x = h1 * P[b] + h2 * a0 + h3 * P[c] + h4 * b0, y = h1 * P[b + 1] + h2 * a1 + h3 * P[c + 1] + h4 * b1, z = h1 * P[b + 2] + h2 * a2 + h3 * P[c + 2] + h4 * b2; let bx = g1 * (P[b] - P[c]) + g2 * a0 + g4 * b0, by = g1 * (P[b + 1] - P[c + 1]) + g2 * a1 + g4 * b1, bz = g1 * (P[b + 2] - P[c + 2]) + g2 * a2 + g4 * b2; const V9 = hypot(bx, by, bz) || 1; bx /= V9; by /= V9; bz /= V9
       const h = hypot(bx, bz) || 1, sx = bz / h, sz = -bx / h, ux = -by * bx / h, uz = -by * bz / h
       for (let j = 0; j < l; j++) { const f = GIRO[j * 2], g = GIRO[j * 2 + 1], X = sx * f + ux * g, Y = h * g, Z = sz * f + uz * g; N[o] = X; N[o + 1] = Y; N[o + 2] = Z; A[o] = x + X * r; A[o + 1] = y + Y * r; A[o + 2] = z + Z * r; o += 3 }
     }
@@ -163,6 +173,7 @@ export class Mongolfiera {
   riprendi(q) { if (q && Number.isFinite(q.x) && Number.isFinite(q.z)) this.sacco = { x: q.x, z: q.z, eta: 0, trovato: false } }
   chiudi(tieniSacco) { this.stato = 'no'; this.tiene = false; this.congeda(); if (this.g) { this.g.removeFromParent(); this.cavo.removeFromParent(); this.cavo.geometry.dispose(); this.lingue.forEach((f) => f.geometry.dispose()); if (this.piega) this.tela.geometry.dispose(); this.g = null } this.piega = this.rG = this.fune = null; this.steso = this.botto = false; this.lancia = null; if (!tieniSacco) this.sacco = null }
 }
+const PUGNI = [0, 1].map(() => ({ p: new THREE.Vector3(), asse: new THREE.Vector3() }))
 const GIRO = [0, 1, 2, 3, 4, 5].flatMap((j) => [cos(j * PI / 3), sin(j * PI / 3)])
 const vicinoA = (e, d) => e.tiene || hypot(e.x - d.x, e.z - d.z) < 60
 const R0 = (A) => { const h = A?.mano?.(1); return h && Number.isFinite(h.x) && abs(h.x) > 0.01 ? h : null }

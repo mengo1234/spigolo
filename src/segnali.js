@@ -101,6 +101,7 @@ export class Segnali {
       if (q.t >= 1) { this.mucchio.scoppia(ax, 2.15, az, q.fila); return false }
       P.position.set(d.x + x, (d.y ?? 0) + y, d.z + z); P.rotation.set(0, q.giro + 15 * t * (2 - t), 0.25 * q.lato * arco, 'YXZ'); P.scale.setScalar((1 + 0.18 * arco) * (1 - 0.35 * t)); P.updateMatrix(); this.mucchio.metti(P.matrix, 3); return true
     })
+    if (globalThis.document?.body?.classList?.contains('dialogo')) { this.mucchio.n.fill(0); k = 0 }
     this.mucchio.finisci(); this.alone.count = k; this.alone.instanceMatrix.needsUpdate = true
 
     const mostra = (b, x, z, su, max) => { const l = Math.hypot(d.x - x, d.z - z); b.visible = l > 14 && l < max; if (b.visible) { b.position.set(x, this.altezza(x, z) + su, z); b.userData.metri(l); b.material.opacity = Math.min(1, (max - l) / (max * 0.25) + 0.25) } }
