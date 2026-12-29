@@ -95,41 +95,47 @@ export class Cortina extends Fumo {
 
 /**
  * Quando la nube riempie la vista si dipinge su un foglio più piccolo e si ricompone sull'immagine piena: il fumo è morbido e non lo mostra, tutto il resto della scena non cambia di un punto.
- * Ogni punto del foglio porta luce, distanza media, tinta e quanto copre; due strati, uno vicino e uno lontano. La distanza si confronta con la scena alla sua misura vera: corpi e armi dentro la nube restano netti.
+ * Ogni punto del foglio porta luce, distanza media, tinta e quanto copre, in quattro fette dalla più vicina alla più lontana. Ogni fetta torna in scena in due veli, uno davanti e uno dietro la sua metà,
+ * e ognuno si confronta con la distanza vera della scena: chi sta dentro la nube viene coperto a gradi, da quanto fumo ha davanti.
  */
-const FOGLIO = { scala: 0.4, accendi: 2.4, spegni: 1.5 } // quanto è piccolo · sopra quanti strati a tutto schermo si accende, e sotto quanti si spegne
+const FETTE = 4, FOGLIO = { scala: 0.4, accendi: 2.4, spegni: 1.5 } // quanto è piccolo · sopra quanti strati a tutto schermo si accende, e sotto quanti si spegne
 class Foglio {
   constructor(cortina) {
     this.c = cortina; this.acceso = false; this.permesso = true; const g = (this.g = new THREE.InstancedBufferGeometry()), o = cortina.g, v = cortina.m.material; g.setIndex(o.index); for (const k in o.attributes) g.setAttribute(k, o.attributes[k])
-    this.scena = new THREE.Scene(); this.uTaglio = { value: 5 }; this.uMezzo = { value: 1 }; this.uF = { value: null }; this.quadri = []; const UNO = THREE.OneFactor, MENO = THREE.OneMinusSrcAlphaFactor
-    for (const lato of [0, 1]) { // 0 lontano, 1 vicino: affiancati sullo stesso foglio
-      const m = new THREE.ShaderMaterial({ transparent: true, depthTest: false, depthWrite: false, premultipliedAlpha: true, blending: THREE.CustomBlending, blendSrc: UNO, blendDst: MENO, blendSrcAlpha: UNO, blendDstAlpha: MENO, uniforms: { uF: v.uniforms.uF, uSole: v.uniforms.uSole, uTaglio: this.uTaglio, uMezzo: this.uMezzo, uLato: { value: lato } },
-        vertexShader: `attribute vec4 posto,tinta,come; uniform vec3 uSole; uniform float uTaglio,uLato; varying vec2 vU; varying float vA,vH,vE,vD,vG; varying vec3 vL,vK;
-          void main(){ float c=cos(come.y),s=sin(come.y); vec4 p=viewMatrix*vec4(posto.xyz,1.); float d=-p.z, fi=smoothstep(.25,.90,posto.w/max(d,.1)), strato=smoothstep(uTaglio*.8,uTaglio*1.2,d), k=smoothstep(.25,1.5,d+posto.w*.15)*come.w*mix(strato,1.-strato,uLato);
+    this.scena = new THREE.Scene(); this.uDa = { value: new THREE.Vector2(0, 1) }; this.uCella = { value: new THREE.Vector2(1, 1) }; this.uF = { value: null }; this.quadri = []; const UNO = THREE.OneFactor, MENO = THREE.OneMinusSrcAlphaFactor, piano = new THREE.PlaneGeometry(2, 2)
+    for (let f = 0; f < FETTE; f++) { // 0 la più vicina: due per due sullo stesso foglio
+      const cella = { value: new THREE.Vector2(f & 1, f >> 1) }
+      const m = new THREE.ShaderMaterial({ transparent: true, depthTest: false, depthWrite: false, premultipliedAlpha: true, blending: THREE.CustomBlending, blendSrc: UNO, blendDst: MENO, blendSrcAlpha: UNO, blendDstAlpha: MENO, uniforms: { uF: v.uniforms.uF, uSole: v.uniforms.uSole, uDa: this.uDa, uMisura: this.uCella, uFetta: { value: f }, uCella: cella },
+        vertexShader: `attribute vec4 posto,tinta,come; uniform vec3 uSole; uniform vec2 uDa,uCella; uniform float uFetta; varying vec2 vU; varying float vA,vH,vE,vD,vG; varying vec3 vL,vK;
+          void main(){ float c=cos(come.y),s=sin(come.y); vec4 p=viewMatrix*vec4(posto.xyz,1.); float d=-p.z, fi=smoothstep(.25,.90,posto.w/max(d,.1)), dove=clamp((log(max(d,.05))-uDa.x)/uDa.y,0.,${FETTE - 1}.), k=smoothstep(.25,1.5,d+posto.w*.15)*come.w*max(0.,1.-abs(dove-uFetta));
             vE=come.z*.62*(1.-fi); vA=mix(tinta.a,.97,fi*min(1.,tinta.a*2.2))*k; vD=max(d,.1); vG=tinta.r;
             vec2 q=position.xy; q=vec2(q.x*c-q.y*s,q.x*s+q.y*c); vU=position.xy*.5+.5; p.xy+=q*posto.w; vH=posto.y-come.x+(viewMatrix[1].x*q.x+viewMatrix[1].y*q.y)*posto.w; vL=normalize(mat3(viewMatrix)*uSole); vK=vec3(0.,c,s);
-            gl_Position=k<=.003?vec4(2.,2.,2.,1.):projectionMatrix*p; if(k>.003) gl_Position.x=gl_Position.x*.5+(uLato-.5)*gl_Position.w; }`,
-        fragmentShader: `varying vec2 vU; varying float vA,vH,vE,vD,vG; varying vec3 vL,vK; uniform sampler2D uF; uniform float uMezzo,uLato; void main(){ if((gl_FragCoord.x<uMezzo)!=(uLato<.5)) discard; vec4 t=texture2D(uF,vU); float a=clamp((t.a-vE)/(1.-vE),0.,1.)*vA*smoothstep(-.05,.55,vH); if(a<.004) discard;
+            gl_Position=k<=.003?vec4(2.,2.,2.,1.):projectionMatrix*p; if(k>.003) gl_Position.xy=gl_Position.xy*.5+(uCella-.5)*gl_Position.w; }`,
+        fragmentShader: `varying vec2 vU; varying float vA,vH,vE,vD,vG; varying vec3 vL,vK; uniform sampler2D uF; uniform vec2 uMisura,uCella; void main(){ if(floor(gl_FragCoord.xy/uMisura)!=uCella) discard; vec4 t=texture2D(uF,vU); float a=clamp((t.a-vE)/(1.-vE),0.,1.)*vA*smoothstep(-.05,.55,vH); if(a<.004) discard;
           vec2 g=(t.rg*2.-1.)*.62; g=vec2(g.x*vK.y-g.y*vK.z,g.x*vK.z+g.y*vK.y); float l=clamp(dot(vec3(g,sqrt(max(.05,1.-dot(g,g)))),vL)*.6+.5,0.,1.); gl_FragColor=vec4(l,vD,vG,1.)*a; }` })
-      const x = new THREE.Mesh(g, m); x.frustumCulled = false; x.renderOrder = lato; this.scena.add(x)
-      const q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, premultipliedAlpha: true, blending: THREE.CustomBlending, blendSrc: UNO, blendDst: MENO, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: UNO, uniforms: { tF: this.uF, uLato: { value: lato }, uRett: { value: new THREE.Vector4(-1, -1, 1, 1) } },
-        vertexShader: `uniform float uLineare; ${GLSL_ARIA}
-          uniform vec4 uRett; varying vec2 vU; varying vec3 vO,vS; varying float vP; void main(){ vec2 p=mix(uRett.xy,uRett.zw,position.xy*.5+.5); vU=p*.5+.5; vec3 t=vec3(.82,.8364,.8774); vO=ariaNeve(t*vec3(.64,.72,.86)); vS=ariaNeve(t*vec3(1.12,1.09,1.04)); vP=uLineare>.5?2.2:1.; gl_Position=vec4(p,0.,1.); }`,
-        fragmentShader: `varying vec2 vU; varying vec3 vO,vS; varying float vP; uniform sampler2D tF; uniform float uLato; uniform mat4 projectionMatrix;
-          void main(){ vec2 z=vec2(textureSize(tF,0)); vec4 t=texture2D(tF,vec2(clamp(vU.x*.5,1./z.x,.5-1./z.x)+uLato*.5,vU.y)); if(t.a<.004) discard; float d=t.g/t.a; gl_FragDepth=clamp((projectionMatrix[2][2]*-d+projectionMatrix[3][2])/d*.5+.5,0.,1.);
-            gl_FragColor=vec4(mix(vO,vS,t.r/t.a)*(1.+vP*(t.b/t.a/.82-1.))*t.a,t.a); }` }))
-      q.frustumCulled = false; q.renderOrder = 6.01 + lato * 0.01; q.visible = false; cortina.m.add(q); this.quadri.push(q)
+      const x = new THREE.Mesh(g, m); x.frustumCulled = false; this.scena.add(x); const uRett = { value: new THREE.Vector4(-1, -1, 1, 1) }
+      for (const verso of [1, -1]) { // il velo dietro e quello davanti: ognuno copre la radice di quello che manca, insieme fanno la fetta intera
+        const q = new THREE.Mesh(piano, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, premultipliedAlpha: true, blending: THREE.CustomBlending, blendSrc: UNO, blendDst: MENO, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: UNO, uniforms: { tF: this.uF, uCella: cella, uRett, uDa: this.uDa, uVerso: { value: verso } },
+          vertexShader: `uniform float uLineare; ${GLSL_ARIA}
+            uniform vec4 uRett; uniform vec2 uDa; uniform float uVerso; varying vec2 vU; varying vec3 vO,vS; varying float vP,vR; void main(){ vec2 p=mix(uRett.xy,uRett.zw,position.xy*.5+.5); vU=p*.5+.5; vR=exp(uVerso*uDa.y*.25); vec3 t=vec3(.82,.8364,.8774); vO=ariaNeve(t*vec3(.64,.72,.86)); vS=ariaNeve(t*vec3(1.12,1.09,1.04)); vP=uLineare>.5?2.2:1.; gl_Position=vec4(p,0.,1.); }`,
+          fragmentShader: `varying vec2 vU; varying vec3 vO,vS; varying float vP,vR; uniform sampler2D tF; uniform vec2 uCella; uniform mat4 projectionMatrix;
+            void main(){ vec2 z=1./vec2(textureSize(tF,0)); vec4 t=texture2D(tF,clamp(vU*.5,z,.5-z)+uCella*.5); if(t.a<.006) discard; float d=t.g/t.a*vR, a=1.-sqrt(1.-min(t.a,1.)); gl_FragDepth=clamp((projectionMatrix[2][2]*-d+projectionMatrix[3][2])/d*.5+.5,0.,1.);
+              gl_FragColor=vec4(mix(vO,vS,t.r/t.a)*(1.+vP*(t.b/t.a/.82-1.))*a,a); }` }))
+        q.frustumCulled = false; q.renderOrder = 6.01 + (FETTE - f) * 0.02 - verso * 0.005; q.visible = false; q.userData.fetta = f; cortina.m.add(q); this.quadri.push(q)
+      }
     }
   }
   sceglie(strati) { const si = this.permesso && strati > (this.acceso ? FOGLIO.spegni : FOGLIO.accendi); if (si !== this.acceso) { this.acceso = si; for (const q of this.quadri) q.visible = si } this.c.g.instanceCount = si ? 0 : this.c.quante ?? 0 }
-  /** Dipinge i due strati e dice a ognuno quale rettangolo dello schermo gli serve. */
+  /** Dipinge le fette e dice a ognuna quale rettangolo dello schermo le serve. */
   stende(r, c, vista) {
     if (!r.extensions.has('EXT_color_buffer_float') && !r.extensions.has('EXT_color_buffer_half_float')) { this.permesso = false; return }
-    const w = Math.max(16, Math.ceil(vista.z * FOGLIO.scala)), h = Math.max(16, Math.ceil(vista.w * FOGLIO.scala)); if (!this.rt) { this.rt = new THREE.WebGLRenderTarget(w * 2, h, { type: THREE.HalfFloatType, depthBuffer: false }); this.uF.value = this.rt.texture } else if (this.rt.width !== w * 2 || this.rt.height !== h) this.rt.setSize(w * 2, h)
-    const Q = this.c.occhi, n = this.c.quante ?? 0, e = c.projectionMatrix.elements; let somma = 0, peso = 0; for (let i = 0; i < n; i++) { const a = i * 5, k = Q[a + 4]; if (Q[a + 2] > 0.2 && k > 0.01) { somma += Math.log(Q[a + 2]) * k; peso += k } }
-    const T = peso ? Math.exp(somma / peso) : 5; this.uTaglio.value += (T - this.uTaglio.value) * 0.12; const t = this.uTaglio.value // fra i due strati passa la metà della nube
-    this.quadri.forEach((q, lato) => { const R = q.material.uniforms.uRett.value.set(1, 1, -1, -1); for (let i = 0; i < n; i++) { const a = i * 5, d = Q[a + 2], z = Q[a + 3]; if (d < 0.05 || Q[a + 4] < 0.003 || (lato ? d > t * 1.21 : d < t * 0.79)) continue; const x = Q[a] / d * e[0], y = Q[a + 1] / d * e[5], kx = z / d * e[0] * 1.1, ky = z / d * e[5] * 1.1; R.x = Math.min(R.x, x - kx); R.y = Math.min(R.y, y - ky); R.z = Math.max(R.z, x + kx); R.w = Math.max(R.w, y + ky) } R.x = Math.max(-1, R.x); R.y = Math.max(-1, R.y); R.z = Math.min(1, R.z); R.w = Math.min(1, R.w); if (R.z < R.x || R.w < R.y) R.set(0, 0, 0, 0) })
-    this.g.instanceCount = n; this.uMezzo.value = w; const prima = r.getRenderTarget(), faccia = r.getActiveCubeFace(), tinta = r.getClearColor(this.tinta ??= new THREE.Color()), alfa = r.getClearAlpha(), auto = r.autoClear, ombre = r.shadowMap.autoUpdate
+    const w = Math.max(16, Math.ceil(vista.z * FOGLIO.scala)), h = Math.max(16, Math.ceil(vista.w * FOGLIO.scala)); if (!this.rt) { this.rt = new THREE.WebGLRenderTarget(w * 2, h * 2, { type: THREE.HalfFloatType, depthBuffer: false }); this.uF.value = this.rt.texture } else if (this.rt.width !== w * 2 || this.rt.height !== h * 2) this.rt.setSize(w * 2, h * 2)
+    const Q = this.c.occhi, n = this.c.quante ?? 0, e = c.projectionMatrix.elements; let m = 1e3, M = 0; for (let i = 0; i < n; i++) { const a = i * 5, d = Q[a + 2]; if (Q[a + 4] < 0.05 || d < 0.1) continue; m = Math.min(m, d); M = Math.max(M, d) }
+    m = Math.max(0.8, m); M = Math.max(m * 1.8, M); const D = this.uDa.value, dopo = [Math.log(m), Math.log(M / m) / (FETTE - 1)], q = this.steso ? 0.12 : 1; this.steso = true; D.x += (dopo[0] - D.x) * q; D.y += (dopo[1] - D.y) * q // le fette seguono la nube senza scatti
+    for (let j = 0; j < this.quadri.length; j += 2) { const f = this.quadri[j].userData.fetta, R = this.quadri[j].material.uniforms.uRett.value.set(1, 1, -1, -1)
+      for (let i = 0; i < n; i++) { const a = i * 5, d = Q[a + 2], z = Q[a + 3]; if (d < 0.05 || Q[a + 4] < 0.003 || Math.abs(Math.min(FETTE - 1, Math.max(0, (Math.log(d) - D.x) / D.y)) - f) > 1.05) continue; const x = Q[a] / d * e[0], y = Q[a + 1] / d * e[5], kx = z / d * e[0] * 1.1, ky = z / d * e[5] * 1.1; R.x = Math.min(R.x, x - kx); R.y = Math.min(R.y, y - ky); R.z = Math.max(R.z, x + kx); R.w = Math.max(R.w, y + ky) }
+      R.x = Math.max(-1, R.x); R.y = Math.max(-1, R.y); R.z = Math.min(1, R.z); R.w = Math.min(1, R.w); if (R.z < R.x || R.w < R.y) R.set(0, 0, 0, 0) }
+    this.g.instanceCount = n; this.uCella.value.set(w, h); const prima = r.getRenderTarget(), faccia = r.getActiveCubeFace(), tinta = r.getClearColor(this.tinta ??= new THREE.Color()), alfa = r.getClearAlpha(), auto = r.autoClear, ombre = r.shadowMap.autoUpdate
     r.shadowMap.autoUpdate = false; r.autoClear = true; r.setClearColor(0, 0); r.setRenderTarget(this.rt); r.render(this.scena, c); r.setRenderTarget(prima, faccia); r.setClearColor(tinta, alfa); r.autoClear = auto; r.shadowMap.autoUpdate = ombre
   }
 }

@@ -3,7 +3,7 @@
 import * as THREE from 'three'
 
 const caso = (n) => { const x = Math.sin(n * 91.7 + 13.1) * 43758.5453; return x - Math.floor(x) }
-/** I quattro strati, ripetibili ai bordi: r graffi, g unto e ditate, b grana, a macchie. */
+/** I quattro strati, ripetibili ai bordi: r graffi, g unto, b grana con le ditate (lette solo da vicino, alla misura di un dito), a macchie. */
 export function usura(L = 512) {
   const D = new Uint8Array(L * L * 4), T = new Uint32Array(1), s = (n) => caso(n * 1.37 + 5)
   const rumore = (celle, ottave, seme) => { // rumore a valori che si richiude su sé stesso
@@ -16,7 +16,7 @@ export function usura(L = 512) {
   const punto = (x, y, f) => { const i = Math.floor(x), j = Math.floor(y), p = x - i, q = y - j; for (const [a, b, w] of [[0, 0, (1 - p) * (1 - q)], [1, 0, p * (1 - q)], [0, 1, (1 - p) * q], [1, 1, p * q]]) { const k = (((j + b) % L + L) % L) * L + ((i + a) % L + L) % L; R[k] = Math.max(R[k], f * w) } }
   for (let i = 0; i < 420; i++) { let x = s(i) * L, y = s(i + 500) * L, d = i % 3 ? (s(i + 1000) - 0.5) * 0.7 : s(i + 1000) * 6.28; const n = 10 + 150 * s(i + 1500) ** 3, f = 0.25 + 0.75 * s(i + 2000) ** 2, c = (s(i + 2500) - 0.5) * 0.012; for (let k = 0; k < n; k += 0.5) { punto(x, y, f * Math.min(1, (n - k) / n * 2.2)); x += Math.cos(d) / 2; y += Math.sin(d) / 2; d += c / 2 } } // quasi tutti lungo l'arma, come nascono estraendola
   for (let i = 0; i < 9; i++) { // le ditate: creste attorno a un centro, consumate a chiazze
-    const cx = s(i + 3000) * L, cy = s(i + 2100) * L, g = s(i + 2200) * 3.14, a = 34, b = 25; for (let v = -a; v <= a; v++) for (let u = -a; u <= a; u++) { const p = u * Math.cos(g) + v * Math.sin(g), q = -u * Math.sin(g) + v * Math.cos(g), r = Math.hypot(p / a, q / b); if (r > 1) continue; const k = (((Math.round(cy + v)) % L + L) % L) * L + ((Math.round(cx + u)) % L + L) % L, o = 0.5 + 0.5 * Math.sin((q + 0.018 * p * p + 5 * Math.sin(p * 0.07 + i)) * 2.1); G[k] += (0.10 + 0.16 * o) * (1 - r * r) * Math.max(0, A[k] * 2.2 - 0.7) } }
+    const cx = s(i + 3000) * L, cy = s(i + 2100) * L, g = s(i + 2200) * 3.14, a = 34, b = 25; for (let v = -a; v <= a; v++) for (let u = -a; u <= a; u++) { const p = u * Math.cos(g) + v * Math.sin(g), q = -u * Math.sin(g) + v * Math.cos(g), r = Math.hypot(p / a, q / b); if (r > 1) continue; const k = (((Math.round(cy + v)) % L + L) % L) * L + ((Math.round(cx + u)) % L + L) % L, o = 0.5 + 0.5 * Math.sin((q + 0.018 * p * p + 5 * Math.sin(p * 0.07 + i)) * 2.1); B[k] = Math.min(1, B[k] + (0.10 + 0.24 * o) * (1 - r * r) * Math.max(0, A[k] * 2.2 - 0.7)) } }
   for (let i = 0; i < L * L; i++) { D[i * 4] = R[i] * 255; D[i * 4 + 1] = Math.min(1, G[i]) * 255; D[i * 4 + 2] = B[i] * 255; D[i * 4 + 3] = A[i] * 255 }
   return D
 }
@@ -39,13 +39,13 @@ const PRIMA = /* glsl */`
 const DOPO = /* glsl */` if(uGocce>.01&&vicS>.02){ vec2 gq=(wU.x>wU.y&&wU.x>wU.z?vPu.zy:wU.y>wU.z?vPu.zx:vPu.xy)*230., gi=floor(gq); vec3 gh=fract(sin(vec3(dot(gi,vec2(127.1,311.7)),dot(gi,vec2(269.5,183.3)),dot(gi,vec2(419.2,371.9))))*43758.5453);
     float gr=.10+.32*gh.z*gh.z, gd=length((gq-gi-.5-(gh.xy-.5)*(.9-2.*gr))*vec2(1.,.86))/gr, go=step(1.-uGocce*.55,fract(gh.x*7.3+gh.y*3.1))*step(gd,1.); // ogni goccia: una lente bassa, lucida, più scura al bordo
     diffuseColor.rgb*=1.-go*(.10+.30*gd*gd); ruS=mix(ruS,-1.,go); spoU*=1.-go*.7; altoS+=go*(1.-gd*gd)*gr*.0011; }
-  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.050,.039,.030),spoU*.72); ruS+=(aU.g-.5)*.22+spoU*.34; metS-=spoU*.8;`
+  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.050,.039,.030),spoU*.72); ruS+=(aU.g-.5)*.14+max(0.,aU.b-.62)*.45+spoU*.34; metS-=spoU*.8;`
 const CORPO = {
   // segni di lavorazione lungo il pezzo, spigoli nudi, chiazze dove si sfrega
-  metallo: /* glsl */`{ /* uFondo.r: quanto è brunito, 0–1 */ vec4 lu=texture2D(uUsa,vec2(vPu.z*1.1+.2,(vPu.y+vPu.x)*1.6)); float ri=texture2D(uUsa,vec2(vPu.z*2.2,(vPu.x+vPu.y*1.31)*26.)).b-.5, liso=maU*smoothstep(.30,.72,bU.a*.55+aU.a*.45);
-    float nudo=clamp(spU*smoothstep(.30,.60,aU.a*.6+bU.a*.4+maU*.30)*uUso.z*1.15+smoothstep(.70,.92,lu.g*.6+aU.a*.4)*uUso.z*.22+liso*uUso.z*.42+grU*.55,0.,1.);
+  metallo: /* glsl */`{ /* uFondo.r: quanto è brunito, 0–1 */ vec4 lu=texture2D(uUsa,vec2(vPu.z*1.1+.2,(vPu.y+vPu.x)*1.6)); float ri=texture2D(uUsa,vec2(vPu.z*2.2,(vPu.x+vPu.y*1.31)*26.)).b-.5, liso=maU*smoothstep(.34,.66,bU.a*.35+aU.a*.35+(ri+.5)*.30), spM=smoothstep(95.,215.,cuU)*smoothstep(.0030,.0007,pxU);
+    float nudo=clamp(spM*smoothstep(.26,.58,aU.a*.6+bU.a*.4+maU*.30+ri*.25)*uUso.z*1.25+smoothstep(.70,.92,lu.g*.6+aU.a*.4)*uUso.z*.22+liso*uUso.z*.26+grU*.55,0.,1.);
     diffuseColor.rgb*=mix(vec3(1.),mix(vec3(.90,.95,1.04),vec3(1.08,.99,.91),smoothstep(.1,.9,lu.g)),uFondo.r)*(.91+.18*lu.a)+ri*.13*uUso.w*vicS; diffuseColor.rgb=mix(diffuseColor.rgb,uNudo,nudo*.86);
-    ruS=(lu.a-.5)*(.10+.12*uFondo.r)+ri*.20*uUso.w*vicS-nudo*.10-liso*.08+grU*.10; metS=nudo*.3; altoS=ri*.000012*uUso.w-aU.r*.00005*uUso.x+(lu.g-.5)*.0011*(.25+.75*uFondo.r); }`, // l'ultima parte: la faccia limata a mano non è mai un piano perfetto, e il riflesso cammina
+    ruS=(lu.a-.5)*(.10+.12*uFondo.r)+ri*.20*uUso.w*vicS-nudo*.10-liso*.08+grU*.10; metS=nudo*.3; altoS=ri*.000012*uUso.w-aU.r*.00005*uUso.x+(lu.g-.5)*.0007*uFondo.r; }`, // l'ultima parte: la faccia limata a mano non è mai un piano perfetto, e il riflesso cammina
   // la vernice salta a scaglie: prima il fondo, poi la lamiera; fra le schegge sbiadisce e si riga
   vernice: /* glsl */`{ float q=spU*.44*uUso.z+aU.a*.60+bU.a*.17+(1.-omU)*.03, fo=smoothstep(.660,.672,q)*uUso.z, la=smoothstep(.705,.720,q)*uUso.z;
     diffuseColor.rgb*=.84+.30*bU.g; diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*.55+vec3(.30,.29,.27),grU*.55); diffuseColor.rgb=mix(diffuseColor.rgb,uFondo,fo); diffuseColor.rgb=mix(diffuseColor.rgb,mix(uNudo,vec3(.17,.075,.035),smoothstep(.45,.75,aU.g)*.8),la);
@@ -55,7 +55,7 @@ const CORPO = {
   // il blocco di legno: anelli attorno a un cuore fuori dal calcio, pori allungati lungo la vena
   legno: /* glsl */`{ vec4 lu=texture2D(uUsa,vec2(vPu.z*.42+.1,(vPu.y+vPu.x*.6)*1.7)); float rg=length(vec2(vPu.x*.85+.014+(lu.g-.5)*.030,vPu.y+.062+vPu.z*.10+(lu.a-.5)*.034)), an=rg*190.+(lu.a-.5)*3.4+(bU.g-.5)*.5, fr=fract(an), ta=smoothstep(.0,.85,fr)*(1.-smoothstep(.86,1.,fr)), fo_=.25+.75*caldoU(floor(an));
     vec4 fi=texture2D(uUsa,vec2(vPu.z*2.6,vPu.y*31.))*wU.x+texture2D(uUsa,vec2(vPu.z*2.6,vPu.x*31.))*(wU.y+wU.z); float po=smoothstep(.62,.82,fi.a)*(.45+.55*ta)*vicS, olio=maU*(.55+.45*bU.g), tono=(.80+.40*lu.g+.10*(bU.a-.5))*(1.-.42*olio*uUso.y);
-    vec3 le=mix(diffuseColor.rgb,uFondo,clamp(ta*.42*fo_+(fi.b-.5)*.30,0.,.8))*tono; le*=1.-.42*po; float bo=smoothstep(.76,.84,aU.a*.75+bU.g*.25)*uUso.z; le=mix(le,uNudo,clamp(spU*smoothstep(.35,.6,aU.a)*uUso.z*.6+grU*.30,0.,1.)); le*=1.-bo*.4; diffuseColor.rgb=le;
+    vec3 le=mix(diffuseColor.rgb,uFondo,clamp(ta*.42*fo_+(fi.b-.5)*.30,0.,.8))*tono; le*=1.-.42*po; float bo=smoothstep(.80,.88,aU.a*.85+bU.a*.15)*uUso.z; le=mix(le,uNudo,clamp(spU*smoothstep(.35,.6,aU.a)*uUso.z*.6+grU*.30,0.,1.)); le*=1.-bo*.4; diffuseColor.rgb=le;
     ruS=po*.25+(fi.b-.5)*.16*vicS+bo*.1-olio*.16; altoS=-po*.00003-bo*.00012-aU.r*.00005*uUso.x; }`,
 }
 /**
