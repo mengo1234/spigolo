@@ -20,9 +20,9 @@ ${PELLE_GLSL}
 float vernAltezza; vec4 vernColora; float vernVecchia;
 float vaH(vec2 p){ p=fract(p*vec2(.1031,.1030)); p+=dot(p,p.yx+33.33); return fract((p.x+p.y)*p.x); }
 // un corpo tondo e ammaccato; attorno, uno spicchio per volta, dita di lunghezza e verso a caso che finiscono in una goccia (certe si staccano); più lontano gocce rade
-float vernForma(vec2 v,float g){ float l=length(v), a=atan(v.y,v.x+1e-5), N=9.+floor(mod(g,3.)), h=smoothstep(0.,.5,1.-l/(.66+.07*sin(3.*a+g)+.05*sin(5.*a-g*2.)))*(.82+.12*sin(v.x*5.+g)*sin(v.y*6.-g));
-  float t=(a/6.28318+.5)*N, id=floor(t), c1=vaH(vec2(id,g)), c2=vaH(vec2(id+31.,g)), c3=vaH(vec2(id+57.,g)), d=(fract(t)-.5-(c2-.5)*.5)*6.28318/N; vec2 p=l*vec2(cos(d),sin(d)); float L=.62+.95*c1*c1, w=mix(.17,.040,clamp(p.x/L,0.,1.)), r=.055+.065*c3;
-  h=max(h,smoothstep(0.,.75,1.-length(vec2(max(0.,p.x-L),p.y))/w)*.85); h=max(h,smoothstep(0.,.8,1.-length(vec2(p.x-L-.16*step(.55,c3),p.y))/r)*.9);
+float vernForma(vec2 v,float g){ float l=length(v), a=atan(v.y,v.x+1e-5), N=9.+floor(mod(g,3.)), h=smoothstep(0.,.5,1.-l/(.76+.13*sin(2.*a+g*1.7)+.08*sin(3.*a+g)+.05*sin(7.*a-g*2.)))*(.82+.12*sin(v.x*5.+g)*sin(v.y*6.-g));
+  float t=(a/6.28318+.5)*N, id=floor(t), c1=vaH(vec2(id,g)), c2=vaH(vec2(id+31.,g)), c3=vaH(vec2(id+57.,g)), d=(fract(t)-.5-(c2-.5)*.5)*6.28318/N; vec2 p=l*vec2(cos(d),sin(d)); float L=.60+.62*c1*c1*c1, w=mix(.30,.055,sqrt(clamp(p.x/L,0.,1.))), r=.05+.05*c3;
+  h=max(h,smoothstep(0.,.75,1.-length(vec2(max(0.,p.x-L),p.y))/w)*.85); h=max(h,smoothstep(0.,.8,1.-length(vec2(p.x-L-.20*step(.72,c3),p.y))/r)*.9);
   vec2 q=v*4.6+g, c=floor(q); float s=vaH(c+7.), k=.10+.28*vaH(c+19.)*vaH(c+23.); q=fract(q)-.5-(vec2(vaH(c+3.),vaH(c+11.))-.5)*.5; return max(h,(1.-smoothstep(k*.25,k,length(q)))*step(s,.42*(1.-l/2.3))*step(.7,l)); }
 // sulla stoffa si asciuga: scurisce tutta, di più sull'orlo dove il colore si raccoglie; dove è sottile si vede il tessuto
 vec3 vernPanno(vec3 c,float h,float eta){ float a=1.-exp(-eta/26.); vec3 s=c*mix(vec3(1.),c,.55)*.80; return mix(c*.92,s,a)*mix(1.,mix(.52,.80,smoothstep(.04,.45,h)),a)*mix(.80,1.,smoothstep(0.,.3,h)); }
@@ -31,7 +31,7 @@ void vernAddosso(vec3 P,int riga){ vernAltezza=0.; vernColora=vec4(0.); vernVecc
     if(a.w>0.&&d<R*2.4+cola){ vec3 B=normalize(vec3(0.,-1.,0.)+n.xyz*n.y), T=cross(B,n.xyz); vec2 u=vec2(dot(q,T),dot(q,B)); u*=min(2.,d/max(length(u),.0005)); // la distanza è quella lungo la stoffa, non quella vista di fronte
       float g=b.w, h=vernForma(u/(R*(1.-exp(-eta/.05))+.0001),g);
       // tre colature di lunghezza diversa: nascono dentro la macchia, si assottigliano e finiscono con una goccia
-      float cade=0.; for(int j=0;j<3;j++){ float f=float(j), r=fract(sin(g*7.3+f*2.4)*43.7), l=cola*(.25+.75*r*r), x=u.x-(f-1.+(r-.5)*.7)*R*.42-sin(u.y*42.+g+f*2.)*.0022, t=u.y/max(l,.001), w=R*.13*mix(1.,.45,clamp(t,0.,1.)); vec2 k=vec2(x,max(0.,u.y-l)); cade=max(cade,(1.-smoothstep(w*.35,w,length(k)))*step(0.,u.y)*(.55+.45*smoothstep(.75,1.,t))*step(.012,l)); vec2 p=vec2(x,u.y-l); cade=max(cade,1.-smoothstep(w*.4,w*1.35,length(p))); }
+      float cade=0.; for(int j=0;j<3;j++){ float f=float(j), r=fract(sin(g*7.3+f*2.4)*43.7), l=min(R*.62,eta*.05)+cola*(.15+.85*r*r), x=u.x-(f-1.+(r-.5)*.7)*R*.42-sin(u.y*42.+g+f*2.)*.0022, t=u.y/max(l,.001), w=min(R*.13,.013)*mix(1.,.5,clamp(t,0.,1.)); vec2 k=vec2(x,max(0.,u.y-l)); cade=max(cade,(1.-smoothstep(w*.35,w,length(k)))*step(0.,u.y)*(.55+.45*smoothstep(.75,1.,t))*step(.012,l)); vec2 p=vec2(x,u.y-l); cade=max(cade,1.-smoothstep(w*.4,w*1.35,length(p))); }
       h=max(h,cade*.8*smoothstep(.2,1.,eta)); float k=smoothstep(.10,.24,h); vernColora=vec4(mix(vernColora.rgb,vernTinte[int(b.x+.5)],k),max(vernColora.a,k)); vernAltezza=mix(vernAltezza,max(vernAltezza*.6,h),k); vernVecchia=mix(vernVecchia,eta,k); } } }
 `
 
