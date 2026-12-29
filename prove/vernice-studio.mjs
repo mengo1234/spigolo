@@ -13,12 +13,12 @@ const SCENE = {
   velocita: (S) => { const { V, quota, pista, scendi } = ST, q = (x, h, z) => [x, quota(x, z) + h, z]; scendi(4, 3, 'celeste'); S('scia-4', q(18.5, 1.5, 18), q(20, 0, 14), 46); V.via(); scendi(22, 2, 'arancio'); S('scia-22', q(19, 1.5, 12), q(20, 0, 6), 46) },
 }
 mkdirSync(cartella, { recursive: true }); const nomi = scelte.length ? scelte : Object.keys(SCENE)
-const b = await puppeteer.launch({ executablePath: E.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, args: ['--no-sandbox', '--use-angle=' + (E.ANGOLO ?? 'd3d11'), '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), errori = []
+const b = await puppeteer.launch({ executablePath: E.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 900000, args: ['--no-sandbox', '--use-angle=' + (E.ANGOLO ?? 'd3d11'), '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), errori = []
 try {
-  const p = await b.newPage(); p.setDefaultTimeout(180000); await p.setViewport({ width: +(E.L ?? 1280), height: +(E.A ?? 800) }); await p.evaluateOnNewDocument(() => { window.WebSocket = class extends EventTarget { close() {} send() {} } })
+  const p = await b.newPage(); p.setDefaultTimeout(600000); await p.setViewport({ width: +(E.L ?? 1280), height: +(E.A ?? 800) }); await p.evaluateOnNewDocument(() => { window.WebSocket = class extends EventTarget { close() {} send() {} } })
   p.on('pageerror', (e) => errori.push(e.stack ?? e.message)); p.on('console', (m) => { if (['error', 'warn'].includes(m.type()) && !/warning X|Failed to load|has been removed|deprecat|Slow network/.test(m.text())) errori.push(m.text()) })
   for (const n of nomi) {
-    await p.goto(`http://127.0.0.1:${E.PORTA ?? 5437}/prove/vernice-studio.html?livello=${E.LIVELLO ?? 'ultra'}${n === 'giacca' ? '&gente' : n === 'tuta' ? '&tu' : ''}`); await p.waitForFunction('window.pronto', { timeout: 120000 }).catch(() => errori.push(n + ': pagina non pronta')); if (errori.length) break
+    await p.goto(`http://127.0.0.1:${E.PORTA ?? 5437}/prove/vernice-studio.html?livello=${E.LIVELLO ?? 'ultra'}${n === 'giacca' ? '&gente' : n === 'tuta' ? '&tu' : ''}`); await p.waitForFunction('window.pronto', { timeout: 600000 }).catch(() => errori.push(n + ': pagina non pronta')); if (errori.length) break
     const R = await p.evaluate(`(() => { const F = [], f = ${SCENE[n]}; const nota = f((nome, da, a, campo) => { const t = ST.vedi(da, a, campo); F.push([nome, t, ST.luceFoto(), ST.r.domElement.toDataURL('image/jpeg', 0.92).split(',')[1]]) }); return { F, nota } })()`).catch((e) => (errori.push(n + ': ' + e.message), { F: [] }))
     for (const [nome, tri, luce, foto] of R.F) { writeFileSync(`${cartella}/${nome}.jpg`, Buffer.from(foto, 'base64')); console.log(nome, tri, 'triangoli, luce', luce.toFixed(0)); if (luce < 8) errori.push(nome + ': FOTO NERA') } if (R.nota) console.log('  ', R.nota)
   }
