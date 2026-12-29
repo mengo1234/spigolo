@@ -74,3 +74,11 @@ Foto ferme, punti diversi su 2.073.600, fra parentesi rifacendo la stessa foto. 
 ## Scartata: matrici rifatte solo se qualcosa si muove
 
 `updateMatrixWorld` è la voce più alta del processore (4,1 ms da sola a Saxner, a PC carico). Prova: ogni oggetto ricorda posizione, giro e misura e rifà il conto solo se cambiano. In Node, a turni alterni: 12.000 oggetti con 60 in movimento 6,69 → 6,72 e 5,29 → 5,40 ms; 4.000 quasi fermi 2,38 → 2,22 e 3,00 → 2,10; 4.000 con un sesto in movimento 2,49 → 3,26 e 1,22 → 1,95. Il tempo va nel visitare gli oggetti, non nel conto. In più non era identica se qualcuno scrive a mano la matrice di un oggetto automatico. Codice tolto. Resta da vedere se si possono non visitare i rami invisibili o fermi.
+
+## Da misurare: folla corta e guardia con più materiali
+
+- `src/folla-corta.js`, più una riga in `src/persone.js`: il pezzo comune della folla (circa 163 mila triangoli alla festa) tiene solo chi si vede da lì, stessi triangoli e stesso ordine. Prova: `prove/folla-corta.mjs`. Leva `folla intera` in `prove/folla45.js`, segno invertito.
+- `src/guardia.js` (di Codex, due righe: `solito` e `vede`): ricordava un materiale solo per oggetto, quindi con gli alberi divisi rifaceva il controllo completo a ogni disegno. Adesso li ricorda tutti. Prova: `prove/guardia-gruppi.mjs`. Leva `guardia smemorata` in `prove/nascosti45.js`, segno invertito.
+- Oggetti a Saxner, un solo dato: 4.020 in tutto, 1.942 visibili, 0,7 ms per rifare tutte le matrici. Nel profilo la stessa voce era 4,1 ms: PC più carico e profilo acceso. C'è poco da guadagnare.
+
+Aperto: nel giro `oggetti1` la scheda non ha risposto per oltre 8 secondi arrivando nel bosco, coi quattro cambi accesi. Causa non trovata; il confronto in moto dirà se le fermate sono più di prima. `vertici1` è andato perso per un mio errore di sintassi nel banco: adesso il banco controlla i suoi file prima di partire.
