@@ -13,7 +13,16 @@ const SCALA = [0, 2, 4, 7, 9], NOTA = (i) => 261.6 * 2 ** ((SCALA[((i % 5) + 5) 
 function pendente(x, y, z, lungo, r, seme, { lati = 11, anelli = 16, tonda = 0.12, storta = 0.1, onde = 1 } = {}) {
   const P = [], I = [], W = lati + 1; for (let j = 0; j <= anelli; j++) { const v = j / anelli, giu = v * lungo, cala = tonda >= 0.5 ? (1 - 0.30 * v) * min(1, (1 - v) * 9) ** 0.5 : (1 - v) ** 0.72 * (1 + 0.55 * exp(-v * 7)), an = 1 + 0.09 * onde * sin(giu * (13 + 5 * caso(seme, 1)) + seme + 2.5 * nuvole(giu * 1.7, seme, 3, 2)) + 0.12 * (nuvole(seme * 3.1, giu * 2.2, 1, 2) - 0.5), dx = storta * lungo * 0.25 * (nuvole(seme, v * 1.8, 4, 2) - 0.5) * v, dz = storta * lungo * 0.25 * (nuvole(seme + 9, v * 1.8, 7, 2) - 0.5) * v
     for (let i = 0; i <= lati; i++) { const a = i / lati * 2 * PI, q = max(0.0015, r * cala * an * (1 + 0.16 * sin(a * 2 + seme) + 0.07 * sin(a * 5 + seme * 2 + giu * 3))); P.push(x + dx + cos(a) * q, y - giu, z + dz + sin(a) * q) } }
-  for (let j = 0; j < anelli; j++) for (let i = 0; i < lati; i++) { const a = j * W + i, c = a + W; I.push(a, a + 1, c, a + 1, c + 1, c) } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setIndex(I); g.computeVertexNormals(); return g
+  for (let j = 0; j < anelli; j++) for (let i = 0; i < lati; i++) { const a = j * W + i, c = a + W; I.push(a, a + 1, c, a + 1, c + 1, c) } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setIndex(I); return cuci(g, W, anelli)
+}
+/** Il primo e l'ultimo spigolo di ogni anello sono lo stesso punto: stessa normale, se no si vede la cucitura. */
+function cuci(g, W, anelli) { g.computeVertexNormals(); const N = g.attributes.normal; for (let j = 0; j <= anelli; j++) { const a = j * W, b = a + W - 1, x = N.getX(a) + N.getX(b), y = N.getY(a) + N.getY(b), z = N.getZ(a) + N.getZ(b), m = hypot(x, y, z) || 1; N.setXYZ(a, x / m, y / m, z / m); N.setXYZ(b, x / m, y / m, z / m) } return g }
+/** Una canna: in alto si allarga e si fonde con la parete e con le vicine, il fusto ha strozzature e colature, la punta finisce storta, ognuna a modo suo. */
+function canna(c, p, y, muro) {
+  const lungo = c.alto - c.fine, L = 16, A = 24, W = L + 1, h = pendente(p.x, y, p.z, lungo, c.r, c.i + 3, { lati: L, anelli: A, tonda: 1, storta: 0.05, onde: 0.35 }), P = h.attributes.position, s = c.i * 1.7 + 3, piega = 0.16 * (caso(c.i, 61) - 0.5), coda = 0.16 + 0.22 * caso(c.i, 62)
+  for (let j = 0; j <= A; j++) { const v = j / A, su = max(0, 1 - v / 0.30), punta = max(0, (v - (1 - coda)) / coda), k = (1 + 1.15 * su * su) * (1 + 0.20 * (nuvole(s, v * 5, 2, 3) - 0.5) + 0.16 * exp(-(((v - 0.42 - 0.3 * caso(c.i, 63)) / 0.05) ** 2))) * (1 - 0.62 * punta ** 1.4)
+    for (let i = 0; i <= L; i++) { const o = j * W + i, a = i % L / L * 2 * PI, dx = P.getX(o) - p.x, dz = P.getZ(o) - p.z, q = k * (1 + 0.26 * (nuvole(cos(a) * 1.6 + s, sin(a) * 1.6, v * 2.2, 3) - 0.5)), giu = punta * 0.24 * (nuvole(cos(a) * 2.2 + s, sin(a) * 2.2, 9, 2) - 0.5); P.setXYZ(o, p.x + dx * q + muro.x * (0.20 * su * su - piega * punta * punta), P.getY(o) - giu, p.z + dz * q + muro.z * (0.20 * su * su - piega * punta * punta)) } }
+  return cuci(h, W, A)
 }
 
 /** La lanterna di ghiaccio dei masi: un secchio d'acqua gelato, vuoto dentro, con la candela. */
@@ -65,6 +74,11 @@ function polvere(centro, uT, n = 190) {
   const m = new THREE.Points(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uT, uGiorno: LUCE.uGiorno, uAlto: { value: 900 }, uTerra: { value: centro.y } }, vertexShader: 'attribute float k; uniform float uT,uAlto,uTerra; varying float vK; void main(){ vec3 q=position; q.y=uTerra+mod(q.y-uTerra-uT*(.04+.06*k),5.); q.xz+=.25*vec2(sin(uT*.31+k*50.),cos(uT*.27+k*70.)); vec4 p=modelViewMatrix*vec4(q,1.); vK=pow(.5+.5*sin(uT*(1.5+3.*k)+k*90.),6.)*smoothstep(.5,1.5,-p.z)*smoothstep(0.,.6,q.y-uTerra)*smoothstep(5.,4.,q.y-uTerra); gl_PointSize=clamp(uAlto*(.010+.010*k)/-p.z,1.,7.); gl_Position=projectionMatrix*p; }',
     fragmentShader: 'varying float vK; uniform vec4 uGiorno; void main(){ vec2 q=gl_PointCoord*2.-1.; float a=max(0.,1.-length(q)); gl_FragColor=vec4(vec3(.8,.94,1.)*a*a*vK*mix(1.,.35,uGiorno.w),1.);\n#include <colorspace_fragment>\n}' })); m.frustumCulled = false; m.renderOrder = 5; return m
 }
+/** Le monete a meno di due metri dall'occhio si dissolvono a puntini: non coprono la vista. */
+function sfumaVicino(m) {
+  if (!m) return; const prima = m.onBeforeCompile; m.onBeforeCompile = (s, r) => { prima.call(m, s, r); s.fragmentShader = s.fragmentShader.replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n{ float vq=smoothstep(1.1,2.2,length(vViewPosition)), gq=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))); if(vq<=gq) discard; }') }
+  const chiave = m.customProgramCacheKey?.() ?? ''; m.customProgramCacheKey = () => chiave + 'sfumaVicino'; m.needsUpdate = true
+}
 let metalli = null, legno = null
 /** Le schegge di un geode rotto: volano, rimbalzano sul fondo e si fermano. */
 class Schegge {
@@ -89,7 +103,7 @@ export const arreda = {
   * riempi({ G, g, vesti, S, note }) {
     const { da, a, sala } = G, fondo = (s) => G.fondo(s), soffitto = (s, l) => max(0, 1 - (l / G.mezza(s)) ** 2) ** 0.37 * G.volta(s)
     // canne
-    for (const c of S.canne) { const p = G.posto(c.s, c.l), y = fondo(c.s) + c.alto; c.x = p.x; c.z = p.z; c.y = fondo(c.s) + c.fine + 0.5; vesti(pendente(p.x, y, p.z, c.alto - c.fine, c.r, c.i + 3, { lati: 14, anelli: 26, tonda: 1, storta: 0.04, onde: 0.55 }), { spesso: 0.55 + c.r * 3, brina: (s, l, h) => 0.02 + 0.55 * exp(-max(0, h * G.volta(s) - c.fine) * 5) + 0.35 * exp(-max(0, c.alto - h * G.volta(s)) * 1.5), piu: 1.25 }); if (c.i % 12 === 11) yield } yield
+    for (const c of S.canne) { const p = G.posto(c.s, c.l), y = fondo(c.s) + c.alto; c.x = p.x; c.z = p.z; c.y = fondo(c.s) + c.fine + 0.5; const muro = { x: p.tz * c.k, z: -p.tx * c.k }; vesti(canna(c, p, y, muro), { tondo: 1, spesso: 0.42 + c.r * 2.6, brina: (s, l, h) => 0.02 + 0.55 * exp(-max(0, h * G.volta(s) - c.fine) * 5) + 0.35 * exp(-max(0, c.alto - h * G.volta(s)) * 1.5), piu: 1.25 }); for (let j = 0; j < 2; j++) if (caso(c.i, 70 + j) > 0.45) { const q = G.posto(c.s + (caso(c.i, 72 + j) - 0.5) * c.r * 1.6, c.l - c.k * c.r * (0.35 + 0.5 * caso(c.i, 74 + j))), lu = 0.35 + 0.75 * caso(c.i, 76 + j); vesti(pendente(q.x, fondo(c.s) + c.fine + 0.30 + 0.5 * caso(c.i, 78 + j), q.z, lu, 0.030 + 0.028 * caso(c.i, 80 + j), c.i * 5 + j + 900, { lati: 8, anelli: 10 }), { tondo: 1, spesso: 0.22, brina: 0.05, piu: 1.3 }) } if (c.i % 8 === 7) yield } yield
     // stalattiti sulla volta, a grappoli; frange di ghiaccioli alle due bocche
     for (let q = 0; q < 26; q++) { const s = da + 5 + (a - da - 10) * (q + 0.5 * caso(q, 1)) / 26, l0 = (caso(q, 2) - 0.5) * 1.35 * G.mezza(s), n = 3 + round(4 * caso(q, 3)); if (abs(s - sala) < 2.4 && abs(l0) < 1.8) continue
       for (let i = 0; i < n; i++) { const s1 = s + (caso(q, i + 9) - 0.5) * 0.9, l = l0 + (caso(q, i + 19) - 0.5) * 0.9, p = G.posto(s1, l), h = (i ? 0.18 + 0.5 * caso(q, i + 29) : 0.45 + 0.75 * caso(q, 5)) * (1 - 0.5 * abs(l) / G.mezza(s)); vesti(pendente(p.x, fondo(s1) + soffitto(s1, l) + 0.22, p.z, h + 0.3, 0.05 + h * 0.10, q * 9 + i, { lati: 9, anelli: 11 }), { spesso: 0.35, brina: 0.08, piu: 1.35 }) } if (q % 6 === 5) yield } yield
@@ -122,7 +136,7 @@ export const arreda = {
     for (const c of S.canne) for (const h of [c.fine + 0.3, (c.fine + c.alto) / 2, c.alto - 0.5]) { const [d, t] = vicino(c, G.fondo(c.s) + h); if (d < c.r + 0.22 && t < lon) { lon = t; chi = c } } if (chi) this.suona(T, chi, 1.6, U.R.A?.suono)
   },
   passo(dt, U, T, k) {
-    const { R, t } = U, { S, G } = T, d = k.d, M = R.M, P = (this.P ??= new THREE.Object3D()), q = T.qui; if (!S.mucchio) { S.mucchio = new Monete(R.scena, S.monete.length + 1); S.zampillo = new Zampillo(R.scena, 18); for (const m of [...S.monete, S.rara]) m.y = M.altezza(m.x, m.z) + 0.9 }
+    const { R, t } = U, { S, G } = T, d = k.d, M = R.M, P = (this.P ??= new THREE.Object3D()), q = T.qui; if (!S.mucchio) { S.mucchio = new Monete(R.scena, S.monete.length + 1); sfumaVicino(S.mucchio.oro); S.zampillo = new Zampillo(R.scena, 18); for (const m of [...S.monete, S.rara]) m.y = M.altezza(m.x, m.z) + 0.9 }
     const B = S.baule; if (S.letto !== R.A?.record) { S.letto = R.A?.record; S.rara.presa = U.preso(G.id, 'rara') ? -1 : 0; B.preso = U.preso(G.id, 'baule') } B.oro.visible = !B.preso
     const l0 = hypot(d.x - G.centro[0], d.z - G.centro[1]), Q = S.mucchio, y0 = d.y ?? M.altezza(d.x, d.z); Q.inizia(t); Q.uTu.value.set(d.x, y0, d.z)
     if (l0 < 200) {
