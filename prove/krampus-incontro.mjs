@@ -1,0 +1,11 @@
+// Chi viene incontro a chi gioca quando il cerchio è pieno di gente seduta, senza grafica. node prove/krampus-incontro.mjs
+import { Krampus, CHI } from '../src/krampus.js'
+import { P14 } from './krampus-quattordici.js'
+process.on('unhandledRejection', () => {})
+const DT = 1 / 40, prove = [], prova = (n, ok, nota = '') => { prove.push(ok); console.log(ok ? '✓' : '✗ NO', n, nota) }
+const scena = (id) => { const K = new Krampus({ caso: () => .4, mondo: { posti: P14(), bimbi: () => false, libera: () => true }, gioco: { b: () => 0, ricorda() {}, manda() {}, apri() {} } }); for (const q of K.L) q.b = { fame: .1, sonno: 0, noia: 0, freddo: 0, solo: 0, stanco: 0 }; return { K, k: K.banda.di(id) } }
+// chi viene incontro col cerchio pieno di gente seduta: gira attorno al fuoco e ai vicini, da qualunque parte tu sia
+{ let fuoco = 9, gente = 9, chi = '', chiF = '', tardi = 0, max = 0; for (const c of CHI) for (let g = 0; g < 6; g++) { const S = scena(c.id), k = S.k, x0 = k.x, z0 = k.z; S.tu = { x: 214 + 8 * Math.sin(g * Math.PI / 3 + .2), z: 1322 + 8 * Math.cos(g * Math.PI / 3 + .2), v: 0 }; S.K.M.libera = () => true; for (const q of S.K.L) if (q !== k) { q.fermo = true; q.pausa = 999 } let t = 0; 
+    S.K.con = k; k.fermo = true; k.fase = 'viene'; k.stato = 'sfida'; k.t_ = 0; k.via_ = null; for (; t < 20 && k.fase === 'viene'; t += DT) { S.K.passo(DT, S.tu, null, { luce: 1, freddo: 0 }, false); const f = Math.hypot(k.x - 214, k.z - 1322); if (f < fuoco) { fuoco = f; chiF = c.id + ' ' + g } if (Math.hypot(k.x - x0, k.z - z0) > .7) for (const q of S.K.L) if (q !== k && Math.hypot(q.x - S.tu.x, q.z - S.tu.z) > 2) { const l = Math.hypot(q.x - k.x, q.z - k.z); if (l < gente) { gente = l; chi = `${c.id}-${q.id} ${g}` } } } if (k.fase !== 'faccia') tardi++; max = Math.max(max, t) }
+  prova('viene incontro senza passare nel fuoco né addosso a chi è seduto', fuoco > 1.05 && gente > .5 && !tardi, `dal fuoco ${fuoco.toFixed(2)} m (${chiF}), dai vicini ${gente.toFixed(2)} m (${chi}), ${tardi} non arrivano, al massimo ${max.toFixed(0)} s`) }
+const no = prove.filter((x) => !x).length; console.log(no ? `${no} NON passate su ${prove.length}` : `Tutte passate: ${prove.length}`); process.exit(no ? 1 : 0)
