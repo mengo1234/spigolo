@@ -54,7 +54,7 @@ const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z)
 const liscio = (a, b, v) => { const t = limita((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) }
 
 const respiro = (ms = 0) => new Promise((si) => setTimeout(si, ms))
-import { bracciaTavola, armadio, casaTavola, inTavola, sciaTavola, togliTavola, vetrina } from './tavola-scena.js'
+import { bracciaTavola, armadio, casaTavola, inTavola, posaDi, sciaTavola, togliTavola, vetrina } from './tavola-scena.js'
 export class Scena {
   /** scelta: { livello: 'auto' o il nome, tacca: quella dell'ultima volta su questo dispositivo, adagio: la si costruisce scorrendo `passi`, così la copertina resta viva } */
   constructor(tela, scelta = {}) {
@@ -169,8 +169,12 @@ export class Scena {
     this.maestro.pronto?.then(() => respiro(1500)).then(() => this.compila([this.s], this.s, { pausa: 60, cede: true })).catch((e) => console.warn('[programmi]', e))
   }
 
+  /** Dietro al sipario: i programmi della tavola e degli scarponi morbidi. Nascevano al primo uso, e sul PC gli scarponi mancavano per sei secondi. Serve un quadro già disegnato: prima la guardia non sa su che immagine si disegna. */
+  preparaTavola() { const G = this.guardia, T = posaDi(this).T; if (!G.camera || !T.pronta) return; this.tavolaPronta = true; G.prepara([T.lama, ...T.attacchi, ...T.scarponi.map((q) => q.maglia)], this.scenaAp, G.camera) }
+
   /** La montagna aperta: i suoi effetti, il cielo, e tutti i programmi pronti prima di entrarci. */
   async arreda(mondo, x, z) {
+    if (!this.macchina.telefono) posaDi(this) // la tavola nasce durante il caricamento, anche se si parte con gli sci
     this.vesti(mondo); await respiro(); for (const _ of mondo.accosta(x, z)) await calma(); await mondo.rilievo.pronto; mondo.prepara(x, z); await respiro()
     this.applica(true)
     if (mondo.persone?.provino) { // i due materiali più pesanti (la gente e i suoi attrezzi) partono per primi, e non li aspetta nessuno
@@ -419,6 +423,7 @@ export class Scena {
     G.ora = libero ? this.scenaAp : this.s; G.viva = (this.modo !== 'casa' || G.anteprima || G.ripresa) && !G.spenta; G.accesa = G.viva
     G.piano = this.macchina.apple && (sipario || G.anteprima || G.ripresa)
     const quanti = G.piano ? 4 : sipario ? 6 : 1
+    if (sipario && libero && !this.tavolaPronta && !this.macchina.telefono) this.preparaTavola()
     G.finisci(quanti); if (libero) this.anticipo?.passo(this.scenaAp, this.c, quanti)
     this.ritrae(); G.viva = false; G.passo(quanti); this.fusione?.passo()
     if (G.ripresa && G.libera && !G.mancano) G.ripresa = false
