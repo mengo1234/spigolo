@@ -67,23 +67,29 @@ export function superficie(m, tipo, { nudo = 0xb9b6b0, fondo = 0x6d6a64, uso = [
   }
   m.customProgramCacheKey = () => 'superficie' + tipo; return m
 }
-/** La stessa usura sopra una sostanza di pista (src/sostanze.js), per quello che si tiene in mano: granate e fiasche. Vernice che salta, ghisa lucidata, unto e sporco. Il materiale di partenza non si tocca. */
-export function rovinata(base) {
-  const m = base.clone(); m.defines = { ...base.defines }
+/** La stessa usura sopra una sostanza di pista (src/sostanze.js), per quello che si tiene in mano: granate e fiasche. Vernice che salta, ghisa lucidata, unto e sporco. liquido: il vetro è una fiasca piena a metà. Il materiale di partenza non si tocca. */
+export function rovinata(base, liquido = false) {
+  const m = base.clone(); m.defines = { ...base.defines, ...(liquido ? { LIQUIDO: 1 } : {}) }
   m.onBeforeCompile = (s, r) => {
     base.onBeforeCompile.call(m, s, r); s.uniforms.uUsa = trama()
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vPu,vNu;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvPu=position; vNu=normal;')
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vPu,vNu; uniform sampler2D uUsa; float altoS=0.,ruS=0.,meS=0.,vicS=0.; vec4 tU(vec3 p, vec3 w){ return texture2D(uUsa,p.zy)*w.x+texture2D(uUsa,p.zx)*w.y+texture2D(uUsa,p.xy)*w.z; }')
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vPu,vNu; varying float vSu;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvPu=position; vNu=normal; vSu=(mat3(modelMatrix)*position).y;')
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vPu,vNu; varying float vSu; uniform sampler2D uUsa; float altoS=0.,ruS=0.,meS=0.,vicS=0.; vec4 tU(vec3 p, vec3 w){ return texture2D(uUsa,p.zy)*w.x+texture2D(uUsa,p.zx)*w.y+texture2D(uUsa,p.xy)*w.z; }')
       .replace('float roughnessFactor=mix(gr.a,.82,nevosa);', `if(so!=6&&so!=13){ vec3 wU=pow(abs(normalize(vNu)),vec3(6.)); wU/=wU.x+wU.y+wU.z; vec4 a_=tU(vPu*13.,wU), b_=tU(vPu*5.+.37,wU); vec3 n1=dFdx(vNormal), n2=dFdy(vNormal), p1=dFdx(vPu), p2=dFdy(vPu); float px=sqrt(max(dot(p1,p1),dot(p2,p2))), cu=sqrt((dot(n1,n1)+dot(n2,n2))/max(1e-12,dot(p1,p1)+dot(p2,p2))); vicS=smoothstep(.0011,.00025,px);
           float sp=smoothstep(110.,480.,cu)*smoothstep(.003,.0007,px), gr_=smoothstep(.12,.8,a_.r)*vicS, me=METALLO[so], di=1.-nevosa, spo=smoothstep(.56,.80,b_.a*.6+a_.a*.4)*.5; bool dura=so==12||so==3||so==4||so==14; diffuseColor.rgb*=.80+.40*b_.g;
           if(so==12){ float q=sp*.34+a_.a*.52+b_.a*.30, fo=smoothstep(.655,.668,q)*di, la=smoothstep(.70,.716,q)*di; diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.115,.105,.095),fo); diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.46,.45,.43),vec3(.17,.075,.035),smoothstep(.45,.75,a_.g)*.8),la); ruS=fo*.2; meS=la*.8; altoS=-(fo+la)*.00005; }
           else if(dura){ float nu=clamp(sp*smoothstep(.28,.56,a_.a)*.8+gr_*.5,0.,1.)*di; diffuseColor.rgb=mix(diffuseColor.rgb*.82,vec3(.70,.69,.66),nu*.7); ruS=-nu*.08; }
           else diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*.6+.16,gr_*.6*di);
           diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.050,.039,.030),spo*.6*di); ruS+=(a_.g-.5)*.30+spo*.25; meS-=spo*.6*me; altoS-=a_.r*.00004; }
-        float roughnessFactor=clamp(mix(gr.a+ruS,.82,nevosa),.10,1.);`)
+        #ifdef LIQUIDO
+        if(so==13){ // vetro ambrato col liquido dentro: il pelo resta orizzontale comunque la giri, sotto è denso, sopra ci passa la luce
+          float fr=1.-abs(dot(normalize(vNormal),normalize(vViewPosition))), li=.006-vSu, w=max(fwidth(vSu),.00012), sotto=smoothstep(-w,w,li), orlo=smoothstep(.0011+w,.0002,abs(li)); vec3 ch=diffuseColor.rgb;
+          vec3 aria=mix(vec3(.74,.58,.34),ch*.55,smoothstep(.35,1.,fr)), liq=mix(ch*vec3(1.05,.62,.34),ch*vec3(.26,.11,.05),smoothstep(.10,.92,fr))*(.78+.5*smoothstep(.034,.0,li));
+          diffuseColor.rgb=mix(mix(aria,liq,sotto),vec3(.93,.72,.40),orlo*.75); ruS=-gr.a+.07+.25*smoothstep(.12,.8,tU(vPu*13.,vec3(.5,0.,.5)).r); meS=-METALLO[so]; }
+        #endif
+        float roughnessFactor=clamp(mix(gr.a+ruS,.82,nevosa),.05,1.);`)
       .replace('float metalnessFactor=METALLO[so]*(1.-nevosa);', 'float metalnessFactor=clamp(METALLO[so]+meS,0.,1.)*(1.-nevosa);')
       .replace('#include <clearcoat_normal_fragment_begin>', `{ vec3 sx=dFdx(-vViewPosition), sy=dFdy(-vViewPosition), r1=cross(sy,normal), r2=cross(normal,sx); float de=dot(sx,r1)*faceDirection; vec2 dh=vec2(dFdx(altoS),dFdy(altoS))*vicS; normal=normalize(abs(de)*normal-sign(de)*(dh.x*r1+dh.y*r2)); }
         #include <clearcoat_normal_fragment_begin>`)
   }
-  const chiave = base.customProgramCacheKey(); m.customProgramCacheKey = () => chiave + 'rovinata'; return m
+  const chiave = base.customProgramCacheKey(); m.customProgramCacheKey = () => chiave + 'rovinata' + liquido; return m
 }
