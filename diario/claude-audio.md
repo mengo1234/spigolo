@@ -275,3 +275,17 @@ Tutto sintesi nostra, calcolata campione per campione: niente registrazioni, nie
 - Peso provato in Chrome su una macchina di GitHub (`prove/armi-browser.mjs`): il lavoratore parte e ogni chiamata sta sotto il millisecondo. Non ancora misurato dentro il gioco.
 - La voce «Fischio alle orecchie» c'è già nelle impostazioni, fatta da schermo.
 - Mai sentite in partita.
+
+## Palla di neve addosso (29 dicembre 2026, ramo `claude/spigolo-palla-suoni`)
+- `src/palla-suoni.js`, chiamato da `SuoniGioco.pallaAddosso(dove, vicino, forza, mio)`: giacca (tonfo imbottito), casco (guscio che risuona), viso (schiaffo bagnato), farina che ricade se ha preso te. Sintesi nostra, quattro versioni l'uno, mai la stessa due volte di fila; da lontano resta la parte bassa.
+- Prova: `node prove/palla-suoni.mjs`. Misurati, mai ascoltati né sentiti in partita.
+
+## Il fucile da cecchino (29 dicembre 2026, ramo `claude/spigolo-cecchino-suoni`)
+Suoni nostri, stessa sintesi delle armi approvate; l'arma si chiama `cecchino`.
+- **Sparo:** `sparo('cecchino', d, pan)`: schiocco, petto più basso di tutte le altre armi, coda del posto; in conca e in cresta il versante di fronte risponde una seconda volta. Se spari tu, l'otturatore a mano parte da solo dopo 0,55 s e dura 0,95 (`CICLO.cecchino`): chi muove la mano legge da lì.
+- **Colpo che ti arriva:** `arrivo('cecchino', d, { pan, passa, segno, dSegno, panSegno })`. `passa` = metri dalla traiettoria. Prima frustata e segno, poi il botto; torna i tre tempi, così scheggia e immagine cadono insieme al suono.
+- **Il segno del tuo colpo laggiù:** `segno('neve' | 'legno' | 'ferro' | 'sasso', d, pan)`.
+- **Mani:** `momento('cecchino', 'apre' | 'posa' | 'chiude', dura, 'bipiede')`, `'stacca' | 'infila'` col caricatore, `'arma'` per la leva.
+- **Fiato:** `trattieni(k)` a ogni quadro, da 0,01 a 1, poi 0 quando lo lascia: respiro dentro, cuore che accelera, respiro fuori. `respira(dentro, k)` per il respiro normale al mirino.
+- **Prima:** `prepara('cecchino')` quando lo si prende in mano, o quando un cecchino ti ha visto.
+- Misurato: niente satura, la valle dura più di bosco e paese. Mai ascoltato né sentito in partita.
