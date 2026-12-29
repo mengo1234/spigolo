@@ -103,6 +103,22 @@ Il **cielo nero** era solo della prova: la volta segue la camera del gioco e la 
 
 Le mani passano da `d.vesti` e `p.tiene`, lo sguardo da `d.regia`: `src/montagna-mani.js`, nessun file altrui toccato. Fermo entro 3,6 m dalla cassa, chi scia si accosta da solo di fianco.
 
+## Prova corta sul PC (`ca4c3725`, livello media, 37 foto): un NO
+Cassa, telo e fune visti in partita, senza errori nella pagina. I voti sono miei, la regia dà i suoi.
+
+| pezzo | voto | che cosa si vede |
+|---|---|---|
+| telo in discesa e a terra | 8 | si gonfia, si adagia sottovento, le funi restano legate alla cassa |
+| cassa e doni | 8 | legno, orso cucito, lanterne, tromba, ombre giuste; le mani arrivano sull'orlo (scarto 0 cm), i bastoni restano in mano |
+| fune in mano | 5 | la fune faceva angoli secchi attorno alle gambe ed era spessa 4 cm; mani lontane 17 e 10 cm dal punto voluto |
+| pallone | 8 | cuciture, spicchi a freccia, cesto; a terra l'ombra è quella vera del sole |
+
+Le cause, e che cosa è cambiato dopo quella prova (**non ancora rivisto nel gioco**):
+- **L'aereo rinunciava per il vento.** Rotta scelta col vento di quell'istante, lancio quaranta secondi dopo: una folata o un vento girato bastavano. Rifatto in Node con vento che cambia: 21 rinunce su 50. Ora il vento è una media di cinque secondi e l'aereo riprende la mira e si sposta di lato con le ali fino a 75 m: 0 rinunce su 50, massimo 1,5 m dalla meta. Sopra 7 m/s non si lancia, come prima.
+- **La presa arrivava tardi per una gara.** La fune era a portata dopo 4,9 s, ma passando sotto l'arco era partita la gara della pista, e in gara gli eventi non si toccano: 25 s dopo la prova toglieva il divieto da sola. Ora entro 60 m dal pallone, o con la fune in mano, `gare.tregua` resta a 1 come fanno già i mezzi e il copione. Le gare già cominciate non si toccano.
+- **La fune.** Si stringe il punto teso, non la fine: il resto striscia dietro. 34 nodi invece di 18, spessa 2,6 cm, spigolo massimo 3 gradi in Node. Se è troppo lontana si tira verso di sé con tutt'e due i pugni.
+- **ms veri** (Radeon 890M, 1024×640, media): 15,6 con l'aereo fermo davanti, 13,6 senza, cioè 2,0 ms. Regia degli eventi mentre passa la mongolfiera: 0,32 ms per passo, non 1,1; di questi 0,25 sono la mongolfiera.
+
 ## Misure (Node, rilievo vero, dadi fissi)
 - **Lanci**: 468 partiti con dodici venti (da 0 a 6 m/s liberi, metà con raffiche), 440 posati, 28 rinunce per vento, **0 in zone vietate**. Scarto dalla radura: massimo 1,7 m; colpo massimo 8,4 m/s; dal via al contatto 59 s (mediana); l'aereo sta almeno 72 m sopra la neve sul tratto del lancio.
 - **Radure**: 117 su tutta la carta, cercate un millesimo per fotogramma. Lo stesso lancio a 20, 60 e 144 fotogrammi finisce entro 2 cm.

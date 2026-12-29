@@ -36,7 +36,7 @@ export class Mani {
   /** I due punti da stringere, nel mondo. Sulla cassa l'orlo dal lato di chi apre (la mano segue il coperchio finché si alza); sulla fune un pugno davanti all'altro. */
   punti(tu) {
     const { mira: M, asse: A } = this, d = this.d, g = tu.gruppo; g.getWorldQuaternion(Q)
-    if (this.che === 'fune') { const P = this.R.mongolfiera.fune?.P; if (P) { const n = P.length - 3; D1.set(P[n - 3] - P[n], P[n - 2] - P[n + 1], P[n - 1] - P[n + 2]).normalize().applyQuaternion(Q.clone().invert()); D1.z = min(D1.z, -0.35); D1.y = limita(D1.y, -0.3, 0.75); D1.normalize(); this.dir ??= D1.clone(); this.dir.lerp(D1, 0.12).normalize() } if (!this.dir) return false
+    if (this.che === 'fune') { const F = this.R.mongolfiera.fune, P = F?.P; if (P) { const n = F.tengo ? min(P.length - 3, Math.ceil(F.tengo) * 3) : P.length - 3, m = max(0, n - (F.tengo ? 9 : 3)); D1.set(P[m] - P[n], P[m + 1] - P[n + 1], P[m + 2] - P[n + 2]).normalize().applyQuaternion(Q.clone().invert()); D1.z = min(D1.z, -0.35); D1.y = limita(D1.y, -0.3, 0.75); D1.normalize(); this.dir ??= D1.clone(); this.dir.lerp(D1, 0.12).normalize() } if (!this.dir) return false
       M[1].set(0.17, 1.08, -0.30); M[0].copy(M[1]).addScaledVector(this.dir, 0.24); for (const i of [0, 1]) { g.localToWorld(M[i]); A[i].copy(this.dir).applyQuaternion(Q) } return true }
     const s = this.R.aereo.scena, p = this.R.aereo.E.pacco; if (!s.corpo || !p) return false; const a = accanto(p, p.giro ?? 0, d), fx = sin(a.rotta), fz = -cos(a.rotta), lungo = limita((d.x - p.x) * fx + (d.z - p.z) * fz, -0.12, 0.12), fuori = a.mezzo
     const su = (s.alza ?? 0) < 0.22 ? 0.55 * sin(PI * s.alza) : 0 // il coperchio parte sotto le dita
@@ -47,7 +47,9 @@ export class Mani {
     if (fune) { const t = this.R.mongolfiera.tesa ?? 0; p.bustoAvanti = (p.bustoAvanti ?? 10) - (4 + 9 * t) * w; p.piega = (p.piega ?? 30) + 8 * t * w } else { p.bustoAvanti = (p.bustoAvanti ?? 10) + 13 * w; p.giroSpalle = (p.giroSpalle ?? 0) + 26 * (this.lato ?? 1) * w; p.testaG = (p.testaG ?? 0) + 24 * (this.lato ?? 1) * w; p.testaS = (p.testaS ?? 0) - 12 * w }
     p.mani = [0, 1].map((i) => (this.stretta[i] > 0.3 ? (fune ? 'sbarra' : 'orlo') : p.mani?.[i])); if (!p.mani[0] && !p.mani[1]) delete p.mani
     p.tiene = (tu, petto, assS, ...altro) => {
-      const P = prima?.(tu, petto, assS, ...altro); if (!this.punti(tu)) return P ?? this.T.map((t) => ({ ...t, k: 0 })); tu.gruppo.getWorldQuaternion(Q).invert()
+      const P = prima?.(tu, petto, assS, ...altro); if (!this.punti(tu)) return P ?? this.T.map((t) => ({ ...t, k: 0 })); tu.gruppo.getWorldQuaternion(Q)
+      if (fune) for (let g = 0; g < 4; g++) for (const i of [0, 1]) { D1.copy(this.mira[i]); tu.gruppo.worldToLocal(D1); S1.copy(petto).addScaledVector(assS, (i ? 1 : -1) * 0.172); D1.sub(S1); const L = D1.length(), via = L - BRACCIO * 0.94; if (via > 0) { D1.multiplyScalar(-via / L).applyQuaternion(Q); this.mira[0].add(D1); this.mira[1].add(D1) } } // troppo lontana: la fune si tira verso di sé, tutt'e due i pugni insieme
+      Q.invert()
       return [0, 1].map((i) => {
         if (P?.[i]?.k > 0.05) return P[i]; const t = this.T[i], l = i ? 1 : -1; t.p.copy(this.mira[i]); tu.gruppo.worldToLocal(t.p); t.asse.copy(this.asse[i]).applyQuaternion(Q); t.presa = fune ? 'sbarra' : 'orlo'; t.q = fune ? null : (t.giro ??= new THREE.Quaternion()).copy(Q).multiply(this.verso[i]); S1.copy(petto).addScaledVector(assS, l * 0.172); D1.copy(t.p).sub(S1); const L = D1.length()
         const arriva = fune ? 1 : 1 - liscio(BRACCIO + 0.05, BRACCIO + 0.13, L); if (L > BRACCIO) t.p.copy(S1).addScaledVector(D1, BRACCIO / L); t.k = w * arriva; t.manca = max(0, L - BRACCIO); t.polo.set(l * 0.75, -0.7, 0.35); this.stretta[i] = t.k; return t
