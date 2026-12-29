@@ -71,11 +71,12 @@ const tappa = async (nome, secondi, prepara, durante) => {
 }
 // quanto lavora la scheda audio: lo stesso grafo del gioco reso il più in fretta possibile, venti secondi di curve; millisecondi di calcolo per secondo di suono
 esito.resa = await p.evaluate(async () => {
-  const { Suono } = await import('/src/suono.js'), Eco = await import('/src/eco.js').then(m => m.Eco).catch(() => null), vero = window.AudioContext, prove = []
-  for (let k = 0; k < 4; k++) { const c = new OfflineAudioContext(2, 48000 * 20, 48000); c.resume = async () => {}; window.AudioContext = function () { return c }; let s; try { s = new Suono(); s.avvia(); if (Eco && s.sotto) new Eco(c, s.g, s.sotto).posto({ vicini: [{ m: 6, forza: .3 }, { m: 9, forza: .3 }, { m: 14, forza: .2 }, { m: 20, forza: .1 }], lontani: [{ m: 95, forza: .1 }, { m: 180, forza: .1 }], coda: .2, lunga: .4 }, true) } finally { window.AudioContext = vero }
-    for (let i = 0; i < 20; i++) c.suspend(i + .01).then(() => { s.scia(18, i % 2 ? 45 : -45, .2, { v: 18, giro: .5, gelo: i > 12 ? .5 : 0, fresca: i < 5 ? .6 : 0 }); c.resume !== vero && OfflineAudioContext.prototype.resume.call(c) }); const t = performance.now(); await c.startRendering(); prove.push((performance.now() - t) / 20) }
-  return { ms_per_secondo: +prove.sort((a, b) => a - b)[1].toFixed(2) }
-}).catch(e => ({ errore: String(e.message ?? e).slice(0, 200) })); console.log('resa', JSON.stringify(esito.resa))
+  const { Suono } = await import('/src/suono.js'), Eco = await import('/src/eco.js').then(m => m.Eco).catch(() => null), vero = window.AudioContext, esce = {}
+  const una = async (eco, corre, krate) => { const c = new OfflineAudioContext(2, 48000 * 20, 48000); c.resume = async () => {}; window.AudioContext = function () { return c }; let s; try { s = new Suono(); s.avvia() } finally { window.AudioContext = vero }
+    if (eco && Eco) { const e = new Eco(c, s.g, s.sotto); if (krate) for (const n of [...e.vicini, ...e.lontani, ...e.coda]) n.d.delayTime.automationRate = 'k-rate'; e.posto({ vicini: [{ m: 6, forza: .3 }, { m: 9, forza: .3 }, { m: 14, forza: .2 }, { m: 20, forza: .1 }], lontani: [{ m: 95, forza: .1 }, { m: 180, forza: .1 }], coda: .2, lunga: .4 }, true) }
+    for (let i = 0; i < 20; i++) c.suspend(i + .01).then(() => { if (corre) s.scia(18, i % 2 ? 45 : -45, .2, { v: 18, giro: .5, gelo: i > 12 ? .5 : 0, fresca: i < 5 ? .6 : 0 }); OfflineAudioContext.prototype.resume.call(c) }); const t = performance.now(); await c.startRendering(); return (performance.now() - t) / 20 }
+  const casi = { fermo: [0, 0], corsa: [0, 1], ...(Eco ? { corsa_eco: [1, 1], corsa_eco_blocchi: [1, 1, 1] } : {}) }, m = {}; for (let k = 0; k < 5; k++) for (const n in casi) (m[n] ??= []).push(await una(...casi[n])); for (const n in m) esce[n] = +m[n].sort((a, b) => a - b)[2].toFixed(1); return esce // millisecondi di calcolo per secondo di suono
+}).catch(e => ({ errore: String(e.message ?? e).slice(0, 200) })); console.log('resa', JSON.stringify(esito.resa)); if (solo?.includes('resa')) { writeFileSync(`${uscite}/suono-vivo-${versione}.json`, JSON.stringify(esito, null, 1)); await b.close(); process.exit(0) }
 const vai = (nome, o) => () => p.evaluate((n, o) => __vai(n, o), nome, o)
 await tappa('cresta_ferma', 30, vai('cresta', {}))
 await tappa('cresta_discesa', 55, vai('cresta', { v: 13 }))
