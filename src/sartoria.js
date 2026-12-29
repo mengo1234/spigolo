@@ -110,7 +110,10 @@ function taglioCalzoni(q) {
   const presa = Math.max(pannello, vita)
   if (!presa && !centro) return
   const femore = lato > 0 ? 2 : 6, altro = 8 - femore
-  const tibia = 1 - S(.311, .685, quota)
+  // Distendi la transizione femore-tibia sul retro della rotula.
+  // Il perno resta a 498 mm e la pezza anteriore conserva i suoi pesi.
+  const piega = .20 * (quota - .498) * G(quota, .498, .078) * posteriore
+  const tibia = 1 - S(.311, .685, quota - piega)
   const bacino = .47 * S(.63, .902, quota) + .086 * vita
   const ponte = .5 * (1 - S(0, .069, x)) * S(.54, .69, quota)
   // Mescolare per osso prima di scegliere i quattro canali. Il cambio

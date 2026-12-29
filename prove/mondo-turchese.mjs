@@ -154,6 +154,7 @@ async function prepara({ id, panni }) {
       mira.fromArray(riferimento,3)
       c.position.fromArray(riferimento,6)
     }
+    c.up.set(0,1,0)
     c.lookAt(mira)
     c.updateMatrixWorld()
     if (Math.abs(c.position.distanceTo(mira)-d) > 1e-6) throw Error('Camera fuori posizione')
@@ -213,11 +214,12 @@ async function prepara({ id, panni }) {
       if (verso) c.position.set(verso*delta.z,0,-verso*delta.x)
       else c.position.copy(delta)
       c.position.setLength(taglio ? 1.36 : 2).add(mira)
+      c.up.set(0,1,0)
       c.lookAt(mira)
       c.updateMatrixWorld()
       sc.ritrae()
       if (!vistaInCamera || r.getContext().isContextLost()) throw Error('Profilo assente')
-      return { binario:[...mira.toArray(),...c.position.toArray()],
+      return { binario:[...mira.toArray(),...c.position.toArray(),...c.quaternion.toArray(),...c.projectionMatrix.toArray()],
         jpeg:r.domElement.toDataURL('image/jpeg',.96).split(',')[1] }
     } finally {
       g.onAfterRender = dopo
@@ -299,7 +301,7 @@ async function foto(versione) {
           const { binario, jpeg } = await p.evaluate((...args) => window.profilo(...args),viste.at(-1),lato,modo,true)
           const nome = base+'-taglio-'+(lato?'lato':'retro')+'-'+passo.f
           assert(binario.every(Number.isFinite))
-          assert(Math.abs(Math.hypot(...binario.slice(3).map((v,i)=>v-binario[i]))-1.36)<1e-6)
+          assert(Math.abs(Math.hypot(...binario.slice(3,6).map((v,i)=>v-binario[i]))-1.36)<1e-6)
           if (prima) assert.deepEqual(binario,JSON.parse(readFileSync(out+'prima'+nome+'.json','utf8')))
           const foto = Buffer.from(jpeg,'base64')
           assert(foto.length>2000 && foto.readUInt16BE()===0xffd8)
@@ -311,7 +313,7 @@ async function foto(versione) {
           const { binario, jpeg } = await p.evaluate((...args) => window.profilo(...args),viste.at(-1),verso,modo)
           const nomeProfilo = base+'-profilo-'+passo.f
           assert(binario.every(Number.isFinite))
-          assert(Math.abs(Math.hypot(...binario.slice(3).map((v,i)=>v-binario[i]))-2) < 1e-6)
+          assert(Math.abs(Math.hypot(...binario.slice(3,6).map((v,i)=>v-binario[i]))-2) < 1e-6)
           if (prima) assert.deepEqual(binario,JSON.parse(readFileSync(out+'prima'+nomeProfilo+'.json','utf8')))
           const profilo = Buffer.from(jpeg,'base64')
           assert(profilo.length > 2000 && profilo.readUInt16BE() === 0xffd8)
