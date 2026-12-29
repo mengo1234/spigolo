@@ -77,18 +77,23 @@ export function* padiglione(C, M, { r = 4.3, porta = 0, pannelli = [3, 4, 5], am
 
   // Banco stimato: zoccolo arretrato, fronte a doghe su ventiquattro
   // facce e piano col bordo smussato. Invariati l'aggetto e la quota delle bottiglie.
-  const rovere = {...ambra, neve:0, vert:true}
-  C.tondo([0,.5,0],[0,.66,0],1.56,M.vecchio,24)
-  C.tondo([0,.66,0],[0,1.48,0],1.69,rovere,24)
-  C.tondo([0,1.48,0],[0,1.52,0],1.84,M.vecchio,24)
-  C.tondo([0,1.52,0],[0,1.58,0],1.95,M.miele,24)
-  for (let i=0;i<24;i++) {
-    const a = i*PI/12, b = (i+1)*PI/12
-    C.quad(M.miele,polare(a,1.58,1.95),polare(b,1.58,1.95),polare(b,1.6,1.93),polare(a,1.6,1.93))
+  // Era un tronco solo di tre metri e mezzo: la vena di un'asse girava tutt'attorno e macchiava il fronte a triangoli.
+  // Adesso ogni faccia è un pannello di assi in piedi, tutte della stessa tinta, e i piani sono tavole parallele.
+  const rovere = {...ambra, neve:0, vert:true}, scuro = {...M.vecchio, neve:0}, piano = {...M.miele, neve:0}
+  const giro = (m,n,r0,y0,r1,y1) => { const col = C.tinta(m); for (let i=0;i<n;i++) { const a = i*2*PI/n, b = (i+1)*2*PI/n; C.quad(m,polare(a,y0,r0),polare(b,y0,r0),polare(b,y1,r1),polare(a,y1,r1),null,col) } }
+  const disco = (m,n,r,y) => {
+    const F = C.foglio(m), col = C.tinta(m), q = m.base.userData.metri, su = [0,1,0], P = Array.from({length:n},(_,i)=>polare(i*2*PI/n,y,r)), u = v => [v[0]/q,v[2]/q]
+    for (let i=0;i<n;i++) { const a = P[i], b = P[(i+1)%n], c = [0,y,0]; C.tri(F,col,c,a,b,su,su,su,u(c),u(a),u(b)) }
+    C.segna({k:'piano',tipo:'legno',vert:false,col,N:su,p:P})
   }
-  C.tondo([0,1.582,0],[0,1.6,0],1.93,M.miele,24)
-  C.tondo([0,1.6,0],[0,2.3,0],.5,M.vecchio,12)
-  C.tondo([0,2.3,0],[0,2.34,0],.72,M.miele,14)
+  giro({...scuro,vert:true},24,1.56,.5,1.56,.66)
+  giro(scuro,24,1.56,.66,1.69,.66) // sotto lo sbalzo
+  giro(rovere,24,1.69,.66,1.69,1.48)
+  giro(scuro,24,1.69,1.48,1.84,1.48); giro(scuro,24,1.84,1.48,1.84,1.52)
+  giro(piano,24,1.84,1.52,1.95,1.52); giro(piano,24,1.95,1.52,1.95,1.58); giro(piano,24,1.95,1.58,1.93,1.6)
+  disco(piano,24,1.93,1.6)
+  giro({...scuro,vert:true},12,.5,1.6,.5,2.3)
+  giro(piano,14,.5,2.3,.72,2.3); giro(piano,14,.72,2.3,.72,2.34); disco(piano,14,.72,2.34)
   C.in(1,()=>{
     for (let i=0;i<24;i++) {
       const w = i*PI/12
