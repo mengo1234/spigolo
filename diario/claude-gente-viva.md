@@ -1,0 +1,107 @@
+# Gente viva — chi scia e chi fa festa
+
+Ramo `claude/spigolo-gente-viva`. Fabio: «troppo scriptati, a scatti, non fluidi»; chi scia va troppo veloce e non lascia tracce; alla festa e in rifugio sono rigidi, fanno sempre la stessa cosa, in fretta, e ricominciano.
+Prima ho misurato, poi ho cambiato, poi ho rimisurato con lo stesso strumento.
+
+## Gli strumenti (servono anche ad altri)
+
+| comando | che cosa dice |
+| --- | --- |
+| `node prove/gente-viva.mjs [stubn saxner kalcher paese sentieri]` | due minuti delle terrazze vere (e del paese e dei sentieri, con `banco-paese.mjs`), senza grafica. Per ogni cosa che si fa: velocità di busto, testa e braccia, strappi, durata e pausa dei gesti, quante volte torna lo stesso gesto, quanto è un ciclo, quanti vicini fanno la stessa cosa nello stesso momento, piedi che scivolano. Circa 30 s a terrazza |
+| `node prove/sciatori-vivi.mjs` | chi scia: velocità per livello e pendenza, frenate, spinte, curve tutte uguali, quanto dura una traccia |
+| `node prove/gente-viva-film.mjs cartella pista scia stubn saxner kalcher` | filmini e strisce, sempre dalla stessa inquadratura (server Vite acceso, `PORTA=`) |
+
+`SRC=cartella src` misura un'altra versione, `PASSA=1` fa uscire con errore se si torna indietro.
+
+## Perché non si vedevano le tracce
+
+Non era il colore. Quattro cause insieme:
+
+1. Tutti gli sciatori scrivevano in un anello di 2200 pezzi: con la pista piena si riscriveva da capo in 10–20 secondi.
+2. `gia()` chiede «è già passato qualcuno?» e contava anche **il passaggio appena fatto dallo stesso sciatore**, perché l'anello lo fanno avanzare gli altri: la traccia nasceva già consumata.
+3. La forza partiva da 0,8, divisa ancora per i passaggi, e oltre i 45 m il contrasto scendeva a 0,3.
+4. La larghezza non dipendeva da quanto si deraspa: curva condotta e frenata lasciavano lo stesso segno.
+
+Ora: anello da 3600 pezzi, più lunghi quando sono lontani (stesso disegno, meno pezzi); ognuno riconosce la sua penna; forza 1,25; contrasto lontano 0,7 solo per gli altri (chi gioca resta com'era); la larghezza e lo sbuffo nascono dall'angolo fra gli sci e la strada.
+
+## Chi scia
+
+`src/fisica-sci.js` fa nascere la velocità da pendio, attrito, aria e presa delle lamine, per livello. Ognuno ha una velocità che gli piace su quella pendenza; in curva perde, sul piano spinge coi bastoni, con gente davanti rallenta, prima di fermarsi frena. In contropendenza va avanti a scaletta, non resta piantato.
+Il corpo usa la spinta laterale vera: più carico, più flessione; l'angolazione segue la curva che sta facendo e non un'onda regolare; l'inclinazione non può cambiare di colpo.
+
+## Alla festa e in rifugio
+
+`src/intenzioni.js` è nuovo. Prima ogni azione era un ciclo a orologio (`frac(t / 9,6)`): bastava guardare venti secondi. Ora:
+
+- **un'intenzione che dura** (segue il discorso, beve, aspetta, cerca qualcuno; ballerini: balla, piano, canta, riposa, chiacchiera) e una memoria delle ultime tre cose fatte;
+- **cerchi di 2–5 vicini** che si passano la parola: uno racconta e guarda ora l'uno ora l'altro, gli altri guardano lui e annuiscono, ogni tanto tacciono; la battuta fa ridere ognuno col suo ritardo, qualcuno no;
+- **gesti a evento**: durata sempre un po' diversa e poi una pausa vera (`Mente.giro`);
+- **chi balla** ha il suo stile, il fiato che cala, le braccia di solito a metà tempo; non prende la figura di un vicino; si ferma, riprende fiato, si gira verso qualcuno e ci parla;
+- **le cose fatte insieme restano insieme**, ma ogni tanto: brindisi ogni 32–70 s, sci dei bicchierini ogni 38–83 s, foto con pause in mezzo;
+- **i passaggi** partono dagli occhi, poi testa, busto, bacino e mani (`svolta`/`raccorda`), i piedi per ultimi. Polsi e gomiti di chi è alla festa hanno un limite di velocità più basso; chi scappa tiene quello di prima.
+
+Chi non ha una mente (soccorsi, prove) sceglie i gesti come prima: le funzioni in `movimenti.js` hanno le stesse firme.
+
+## In paese e sui sentieri
+
+Richiesta arrivata a lavoro iniziato: «ma come après-ski npc ovunque». Il copione (dove andare, che cosa fare) resta di `gente-paese.js` e `gente-sentieri.js`; `strada()` in `intenzioni.js` aggiunge la persona:
+
+- quando il copione cambia posa di colpo il corpo ci passa, non salta;
+- chi va insieme ha un discorso vero, con turni, sguardi e risate; chi aspetta usa i gesti di riposo di `daFermo`;
+- con la paura si spegne tutto: chi scappa non fa complimenti.
+
+Tre difetti trovati alla radice, e valgono per tutti:
+
+1. **Il passo batteva.** Quando un piede si staccava il bacino saltava di 4 cm in un fotogramma. Ora risale col suo peso (`Corpo.scende`), e sui gradini il corpo arriva dopo i piedi.
+2. **Chi usciva da una porta compariva mezzo metro per aria**, rannicchiato: il rientro al posto lo tirava ancora verso quello di prima.
+3. **Chi scappa** poteva scansare la folla andando incontro a chi spara. L'ha visto `fuga.mjs`, che tira a caso: era rossa 7 volte su 12 con le mie modifiche, ora 0 su 24 (`senzaIncontro` in `persone.js`).
+
+## I numeri
+
+Prima = `origin/main` 7f7f20ba, dopo = questo ramo unito allo stesso `main`; stesso rilevatore, stesso seme, due minuti.
+
+| luogo (persone) | strappo m/s² | braccia °/s (99º) | uguali | ciclo | insieme % | scivola cm/min |
+| --- | --- | --- | --- | --- | --- | --- |
+| Stub'n (66) | 70 → 13 | 865 → 322 | 5,1 → 2,6 | 0,63 → 0,36 | 20 → 12 | 25,7 → 14,1 |
+| Saxner (27) | 39 → 10 | 612 → 258 | 5,7 → 2,9 | 0,59 → 0,32 | 17 → 2 | 1,7 → 1,7 |
+| Kalcher (16) | 6 → 5 | 104 → 96 | 9,2 → 4,7 | 0,77 → 0,42 | 2 → 0 | 6,0 → 6,0 |
+| paese (34) | 179 → 40 | 331 → 187 | 1,6 → 1,2 | 0,32 → 0,33 | 6 → 9 | 27,6 → 28,2 |
+| sentieri (19) | 121 → 22 | 242 → 196 | 1,1 → 1,1 | 0,33 → 0,33 | 7 → 7 | 26,5 → 26,8 |
+
+Chi scia, km/h, media (95º centesimo), sulla ripida: principiante 10 (16) → 10 (24), medio 22 (33) → 18 (25), esperto 37 (53) → 36 (52). Sul piano: 12 → 5, 23 → 8, 29 → 13.
+Spinta laterale 99º: 5,3 / 12,8 / 24,0 → 4,4 / 7,4 / 15,2 m/s². Un pezzo di traccia resta 45 s invece di 19,5, con forza 1,06 invece di 0,61.
+(Il «prima» di chi scia è di `main` all'inizio del lavoro, 0a983230.)
+
+## Quanto costa
+
+Millisecondi di processore a fotogramma, in Node, versioni alternate, valore a metà:
+
+| | prima | dopo |
+| --- | --- | --- |
+| Stub'n | 2,15 | 1,80 |
+| Saxner | 0,75 | 0,68 |
+| Kalcher | 0,37 | 0,31 |
+| paese | 1,08 | 0,97 |
+| sentieri | 0,86 | 0,72 |
+| pista (media) | 0,32 | 0,24 |
+
+Il comportamento nuovo da solo costava **di più** (+0,15 alla Stub'n). Il guadagno viene da un'altra parte: i corpi ricevevano i campi uno alla volta, in ordine diverso, e il motore di JavaScript li trattava come diciassette tipi di oggetto; 54 sciatori su 59, con più di cento campi, erano diventati dizionari. Ora nascono con tutti i campi (`Corpo`, `SCHEDA` in `persone.js`, `scheda-sciatore.js`).
+**Per tutti: un campo nuovo su un corpo o su uno sciatore va aggiunto anche lì**; funziona comunque, ma se ne mancano molti si torna lenti.
+
+## Prove
+
+`npx vite build` a posto; `fuga.mjs`, `protetti-urti.mjs`, `gente-sentieri.mjs` verdi. Restano rosse, uguali su `main` pulito: appoggi e misure della festa (contatti-conversazione, distesi, gesti-npc, ghette-festa, inerzia-gente, maniche-festa, misure-sagome, movimenti-misura, panca-calzoni, righe-festa, snodi-folla, sorso-festa, tute-officina) e sedici della pista e degli abiti (fra queste flessione-pista, presa-pista, pista56, ruzzolone, angolazione-sci).
+
+## Non è finito
+
+- In paese lo strappo è 40, sopra il limite di 30 di `PASSA=1`: sono soprattutto gli scalini della cassa per chi porta gli sci in spalla (61; prima 189).
+- Restano scatti rari di un braccio (massimi sopra i 1000 °/s) e un po' di piedi che scivolano: in paese e sui sentieri non è migliorato.
+- Qualche spigolo nelle tracce al cambio di curva.
+- Non visto: il gioco vero sul PC di Fabio, i 45 fps, il costo della scheda grafica con le tracce più lunghe. Paese e sentieri sono misurati, non filmati.
+
+## Dove tocco il lavoro degli altri
+
+- `giornata` ha riscritto molto di `gente-paese.js`: lì cambio una riga sola, l'altezza della spalla in `sci()`.
+- `gesti` ha portato `turno` di `gesti-vivi.js` in `movimenti.js`: nella fusione chi ha una mente segue il suo discorso, gli altri il loro turno.
+- `prossimita`: `raccorda` del sorso sta in `gesto-sorso.js`, così non ci pestiamo le righe.
+- Oste e camerieri restano della chat `gesti`: non li ho toccati.
