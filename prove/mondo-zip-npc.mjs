@@ -352,7 +352,9 @@ async function confronta(a,b,dir){
       for(const pista of [false,true]){
         if(!campioni.some(q=>(q.tipo==='pista')===pista))continue
         const page=await browser.newPage(),errori=[]
-        page.on('pageerror',e=>errori.push(e.message))
+        console.log('Caricamento',fase,porta,pista?'pista':'studio')
+        page.on('pageerror',e=>{errori.push(e.message);console.error(e.message)})
+        page.on('requestfailed',q=>console.error('Richiesta fallita',q.url().slice(0,200),q.failure()?.errorText))
         page.on('console',m=>{if(m.type()==='error' && !m.text().includes('404')) errori.push(m.text())})
         await page.setViewport({width:1080,height:1080,deviceScaleFactor:1})
         await page.evaluateOnNewDocument(()=>{
@@ -361,7 +363,14 @@ async function confronta(a,b,dir){
           window.__gente='ultra'
         })
         await page.goto('http://127.0.0.1:'+porta+'/prove/'+(pista?'gente':'persone-studio')+'.html')
-        await page.waitForFunction(()=>window.pronto,{timeout:240000})
+        try{
+          await page.waitForFunction(()=>window.pronto,{timeout:240000})
+        }catch(e){
+          const stato=await page.evaluate(()=>({titolo:document.title,stato:document.readyState,
+            tempi:window.tempi,canvas:!!document.querySelector('canvas'),perso:window.S?.r?.getContext().isContextLost()})).catch(String)
+          console.error('Preparazione fallita',fase,porta,stato,errori.slice(-8))
+          throw e
+        }
         for(const v of campioni.filter(q=>(q.tipo==='pista')===pista)){
           let mira=await page.evaluate(prepara,v)
           if(!pista){
