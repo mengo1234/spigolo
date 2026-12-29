@@ -16,39 +16,39 @@ export function usura(L = 512) {
   const punto = (x, y, f) => { const i = Math.floor(x), j = Math.floor(y), p = x - i, q = y - j; for (const [a, b, w] of [[0, 0, (1 - p) * (1 - q)], [1, 0, p * (1 - q)], [0, 1, (1 - p) * q], [1, 1, p * q]]) { const k = (((j + b) % L + L) % L) * L + ((i + a) % L + L) % L; R[k] = Math.max(R[k], f * w) } }
   for (let i = 0; i < 420; i++) { let x = s(i) * L, y = s(i + 500) * L, d = i % 3 ? (s(i + 1000) - 0.5) * 0.7 : s(i + 1000) * 6.28; const n = 10 + 150 * s(i + 1500) ** 3, f = 0.25 + 0.75 * s(i + 2000) ** 2, c = (s(i + 2500) - 0.5) * 0.012; for (let k = 0; k < n; k += 0.5) { punto(x, y, f * Math.min(1, (n - k) / n * 2.2)); x += Math.cos(d) / 2; y += Math.sin(d) / 2; d += c / 2 } } // quasi tutti lungo l'arma, come nascono estraendola
   for (let i = 0; i < 9; i++) { // le ditate: creste attorno a un centro, consumate a chiazze
-    const cx = s(i + 3000) * L, cy = s(i + 2100) * L, g = s(i + 2200) * 3.14, a = 34, b = 25; for (let v = -a; v <= a; v++) for (let u = -a; u <= a; u++) { const p = u * Math.cos(g) + v * Math.sin(g), q = -u * Math.sin(g) + v * Math.cos(g), r = Math.hypot(p / a, q / b); if (r > 1) continue; const k = (((Math.round(cy + v)) % L + L) % L) * L + ((Math.round(cx + u)) % L + L) % L, o = 0.5 + 0.5 * Math.sin(Math.hypot(p, q * 1.3 + 5) * 2.0 + 2.5 * Math.sin(p * 0.09)); G[k] += (0.18 + 0.34 * o) * (1 - r * r) * A[k] } }
+    const cx = s(i + 3000) * L, cy = s(i + 2100) * L, g = s(i + 2200) * 3.14, a = 34, b = 25; for (let v = -a; v <= a; v++) for (let u = -a; u <= a; u++) { const p = u * Math.cos(g) + v * Math.sin(g), q = -u * Math.sin(g) + v * Math.cos(g), r = Math.hypot(p / a, q / b); if (r > 1) continue; const k = (((Math.round(cy + v)) % L + L) % L) * L + ((Math.round(cx + u)) % L + L) % L, o = 0.5 + 0.5 * Math.sin((q + 0.018 * p * p + 5 * Math.sin(p * 0.07 + i)) * 2.1); G[k] += (0.10 + 0.16 * o) * (1 - r * r) * Math.max(0, A[k] * 2.2 - 0.7) } }
   for (let i = 0; i < L * L; i++) { D[i * 4] = R[i] * 255; D[i * 4 + 1] = Math.min(1, G[i]) * 255; D[i * 4 + 2] = B[i] * 255; D[i * 4 + 3] = A[i] * 255 }
   return D
 }
 let U = null
-const trama = () => { if (U) return U; const t = new THREE.DataTexture(usura(), 512, 512, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return (U = { value: t }) }
+const trama = () => { if (U) return U; const t = new THREE.DataTexture(usura(), 512, 512, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 2; t.needsUpdate = true; return (U = { value: t }) }
 
 const TESTA = /* glsl */`varying vec3 vPu,vNu; uniform sampler2D uUsa; uniform vec3 uNudo,uFondo; uniform vec4 uUso; float metS,ruS,altoS,vicS;
   vec4 tU(vec3 p, vec3 w){ return texture2D(uUsa,p.zy)*w.x+texture2D(uUsa,p.zx)*w.y+texture2D(uUsa,p.xy)*w.z; }`
 const PRIMA = /* glsl */`
-  vec3 nU=normalize(vNu), wU=pow(abs(nU),vec3(6.)); wU/=wU.x+wU.y+wU.z; vec4 aU=tU(vPu*9.,wU), bU=tU(vPu*2.3+.37,wU);
+  vec3 nU=normalize(vNu), wU=pow(abs(nU),vec3(6.)); wU/=wU.x+wU.y+wU.z; vec4 aU=tU(vPu*9.,wU), bU=texture2D(uUsa,vec2(vPu.z,vPu.y+vPu.x*.7)*2.3+.37);
   vec3 dN1=dFdx(vNormal), dN2=dFdy(vNormal), dP1=dFdx(vPu), dP2=dFdy(vPu); float pxU=sqrt(max(dot(dP1,dP1),dot(dP2,dP2))), cuU=sqrt((dot(dN1,dN1)+dot(dN2,dN2))/max(1e-12,dot(dP1,dP1)+dot(dP2,dP2)));
   vicS=smoothstep(.0011,.00025,pxU); float spU=smoothstep(60.,360.,cuU)*smoothstep(.0030,.0007,pxU), omU=1.;
   #if defined(USE_COLOR_ALPHA)||defined(USE_COLOR)
   omU=vColor.r; diffuseColor.rgb*=mix(1.,pow(omU,1.3),.55);
   #endif
   float grU=smoothstep(.12,.8,aU.r)*uUso.x*vicS, spoU=clamp((1.-omU)*1.25+(bU.g-.62)*.5,0.,1.)*smoothstep(.25,.7,aU.a*.6+bU.a*.4)*uUso.y; metS=0.;`
-const DOPO = /* glsl */` diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.050,.039,.030),spoU*.72); ruS+=(aU.g-.5)*.30+spoU*.34; metS-=spoU*.8;`
+const DOPO = /* glsl */` diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.050,.039,.030),spoU*.72); ruS+=(aU.g-.5)*.22+spoU*.34; metS-=spoU*.8;`
 const CORPO = {
   // segni di lavorazione lungo il pezzo, spigoli nudi, chiazze dove si sfrega
   metallo: /* glsl */`{ float ri=texture2D(uUsa,vec2(vPu.z*2.2,(vPu.x+vPu.y*1.31)*26.)).b-.5; float nudo=clamp(spU*smoothstep(.28,.56,aU.a*.6+bU.a*.4)*uUso.z+smoothstep(.60,.86,bU.g*.65+aU.a*.35)*uUso.z*.34+grU*.62,0.,1.);
-    diffuseColor.rgb*=.80+.40*bU.a+ri*.30*uUso.w*vicS; diffuseColor.rgb=mix(diffuseColor.rgb,uNudo,nudo*.82); ruS=ri*.34*uUso.w*vicS-nudo*.10+grU*.10; metS=nudo*.3; altoS=ri*.00003*uUso.w-aU.r*.00005*uUso.x; }`,
+    diffuseColor.rgb*=.82+.36*bU.a+ri*.13*uUso.w*vicS; diffuseColor.rgb=mix(diffuseColor.rgb,uNudo,nudo*.82); ruS=ri*.20*uUso.w*vicS-nudo*.10+grU*.10; metS=nudo*.3; altoS=ri*.000012*uUso.w-aU.r*.00005*uUso.x; }`,
   // la vernice salta a scaglie: prima il fondo, poi la lamiera; fra le schegge sbiadisce e si riga
-  vernice: /* glsl */`{ float q=spU*.40*uUso.z+aU.a*.52+bU.a*.30+(1.-omU)*.03, fo=smoothstep(.660,.672,q)*uUso.z, la=smoothstep(.705,.720,q)*uUso.z;
+  vernice: /* glsl */`{ float q=spU*.44*uUso.z+aU.a*.60+bU.a*.17+(1.-omU)*.03, fo=smoothstep(.660,.672,q)*uUso.z, la=smoothstep(.705,.720,q)*uUso.z;
     diffuseColor.rgb*=.84+.30*bU.g; diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*.55+vec3(.30,.29,.27),grU*.55); diffuseColor.rgb=mix(diffuseColor.rgb,uFondo,fo); diffuseColor.rgb=mix(diffuseColor.rgb,mix(uNudo,vec3(.17,.075,.035),smoothstep(.45,.75,aU.g)*.8),la);
     ruS=fo*.25+grU*.2+(aU.b-.5)*.10*vicS; metS=la*.8; altoS=-fo*.00006-la*.00006-aU.r*.00004*uUso.x+(bU.b-.5)*.00003; }`,
   // gomma, polimero, cuoio: grana di stampo, strisciate chiare, spigoli lisi
   stampo: /* glsl */`{ float li=clamp(spU*smoothstep(.3,.6,aU.a)*uUso.z+smoothstep(.62,.85,bU.a)*uUso.z*.25+grU*.5,0.,1.); diffuseColor.rgb*=.80+.40*bU.g; diffuseColor.rgb=mix(diffuseColor.rgb,uNudo,li*.7); ruS=(aU.b-.5)*.22*vicS-li*.12; altoS=(aU.b*.6+bU.b*.4)*.00006*uUso.w-aU.r*.00004*uUso.x; }`,
   // il blocco di legno: anelli attorno a un cuore fuori dal calcio, pori allungati lungo la vena
-  legno: /* glsl */`{ vec2 st=(bU.ga-.5)*.017; float an=length(vec2(vPu.x*.85+.014+st.x,vPu.y+.062+vPu.z*.10+st.y))*235.+(aU.g-.5)*.55, fr=fract(an), ta=smoothstep(.05,.80,fr)*(1.-smoothstep(.90,1.,fr));
-    vec4 fi=texture2D(uUsa,vec2(vPu.z*2.6,vPu.y*31.))*wU.x+texture2D(uUsa,vec2(vPu.z*2.6,vPu.x*31.))*(wU.y+wU.z); float po=smoothstep(.60,.80,fi.a)*(.35+.65*ta)*vicS, tono=.72+.56*bU.a+.16*(caldoU(floor(an))-.5);
-    vec3 le=mix(uFondo,diffuseColor.rgb,ta*.78+.22*fi.b)*tono; le*=1.-.55*po; float bo=smoothstep(.74,.82,aU.a*.75+bU.g*.25)*uUso.z; le=mix(le,uNudo,clamp(spU*smoothstep(.35,.6,aU.a)*uUso.z*.6+grU*.38,0.,1.)); le*=1.-bo*.45; diffuseColor.rgb=le;
-    ruS=po*.25+(fi.b-.5)*.16*vicS+bo*.1; altoS=-po*.00005-bo*.00012-aU.r*.00005*uUso.x; }`,
+  legno: /* glsl */`{ vec4 lu=texture2D(uUsa,vec2(vPu.z*.42+.1,(vPu.y+vPu.x*.6)*1.7)); float rg=length(vec2(vPu.x*.85+.014+(lu.g-.5)*.030,vPu.y+.062+vPu.z*.10+(lu.a-.5)*.034)), an=rg*190.+(lu.a-.5)*3.4+(bU.g-.5)*.5, fr=fract(an), ta=smoothstep(.0,.85,fr)*(1.-smoothstep(.86,1.,fr)), fo_=.25+.75*caldoU(floor(an));
+    vec4 fi=texture2D(uUsa,vec2(vPu.z*2.6,vPu.y*31.))*wU.x+texture2D(uUsa,vec2(vPu.z*2.6,vPu.x*31.))*(wU.y+wU.z); float po=smoothstep(.62,.82,fi.a)*(.45+.55*ta)*vicS, tono=.78+.44*lu.g+.10*(bU.a-.5);
+    vec3 le=mix(diffuseColor.rgb,uFondo,clamp(ta*.42*fo_+(fi.b-.5)*.30,0.,.8))*tono; le*=1.-.42*po; float bo=smoothstep(.76,.84,aU.a*.75+bU.g*.25)*uUso.z; le=mix(le,uNudo,clamp(spU*smoothstep(.35,.6,aU.a)*uUso.z*.6+grU*.30,0.,1.)); le*=1.-bo*.4; diffuseColor.rgb=le;
+    ruS=po*.25+(fi.b-.5)*.16*vicS+bo*.1; altoS=-po*.00003-bo*.00012-aU.r*.00005*uUso.x; }`,
 }
 /**
  * Dà a un materiale la sua superficie. tipo: metallo, vernice, stampo, legno. nudo: che cosa c'è sotto quando si consuma; fondo: l'antiruggine, o la vena scura del legno.

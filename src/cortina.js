@@ -1,5 +1,6 @@
 // La cortina delle fumogene: poche volute grandi che si gonfiano, seguono il vento e scendono il pendio come un fumo freddo e pesante.
 // Il disegno è quello di fumo.js, qui cambia solo come si muovono. VISTA.copre dice agli inseguitori se fra due punti c'è troppo fumo.
+import * as THREE from 'three'
 import { Fumo, FUMO } from './fumo.js'
 import { GLSL_ARIA } from './luce.js'
 import { ARIA_VIVA } from './spruzzi.js'
@@ -9,11 +10,15 @@ export const CORTINA = { dura: 9, volute: 11, vita: [13, 18], largo: [1.9, 3.1] 
 
 /** Quanto resta di una voluta a d metri davanti agli occhi: quelle che hai addosso si sciolgono. Lo stesso conto sta nel disegno. */
 export const vicina = (d, r) => { const t = limita((d + r * 0.15 - 0.25) / 1.25, 0, 1); return t * t * (3 - 2 * t) }
+/** Una voluta che riempie la vista è più fitta: ne bastano poche per coprire, e quelle dietro non servono. a: quanto copre da lontano. Lo stesso conto sta nel disegno. */
+export const fitta = (a, d, r) => { const t = limita((r / Math.max(d, 0.1) - 0.25) / 0.65, 0, 1), k = t * t * (3 - 2 * t) * Math.min(1, a * 2.2); return a + (0.97 - a) * k }
 /** Il vento lì, in metri al secondo: quello che muove anche la neve. */
 export function vento(x, z, h = 1) { const w = ARIA_VIVA.campo?.soffio(x, z, h); return w ? [limita(w.x ?? w[0] ?? 0, -9, 9), limita(w.z ?? w[2] ?? 0, -9, 9)] : [ARIA_VIVA.x * 0.6, ARIA_VIVA.z * 0.6] }
 
 export class Cortina extends Fumo {
-  constructor(scena, altezza) { super(scena); this.alt = altezza; this.vento = vento; this.m.renderOrder = 6; this.veste(); VISTA.copre = (...a) => this.copre(...a) }
+  constructor(scena, altezza) { super(scena); this.alt = altezza; this.vento = vento; this.m.renderOrder = 6
+    const g = this.g, O = Array.from({ length: 8 }, (_, i) => { const a = (i + 0.5) * Math.PI / 4, q = 1 / Math.cos(Math.PI / 8); return [Math.cos(a) * q, Math.sin(a) * q, 0] }).flat(); g.setAttribute('position', new THREE.Float32BufferAttribute(O, 3)); g.setIndex([0, 1, 2, 0, 2, 3, 0, 3, 4, 0, 4, 5, 0, 5, 6, 0, 6, 7]) // un ottagono: gli angoli vuoti del quadrato non si pagano
+    this.veste(); VISTA.copre = (...a) => this.copre(...a) }
   /**
    * Il suo disegno: la luce si fa ai vertici, ogni punto legge solo il batuffolo; al suolo sfuma. Le volute che hai proprio negli occhi
    * si sciolgono invece di coprire tutto lo schermo, quelle nascoste da altro fumo non si disegnano (nasconde).
@@ -22,29 +27,29 @@ export class Cortina extends Fumo {
     const v = this.m.material
     v.vertexShader = `uniform float uLineare; ${GLSL_ARIA}
       attribute vec4 posto,tinta,come; uniform vec3 uSole; varying vec2 vU; varying float vA,vH; varying vec3 vL,vO,vS,vK;
-      void main(){ float c=cos(come.y),s=sin(come.y); vec4 p=viewMatrix*vec4(posto.xyz,1.); float k=smoothstep(.25,1.5,-p.z+posto.w*.15)*come.w; vA=tinta.a*k;
+      void main(){ float c=cos(come.y),s=sin(come.y); vec4 p=viewMatrix*vec4(posto.xyz,1.); float k=smoothstep(.25,1.5,-p.z+posto.w*.15)*come.w; float fi=smoothstep(.25,.90,posto.w/max(-p.z,.1))*min(1.,tinta.a*2.2); vA=mix(tinta.a,.97,fi)*k;
         vec2 q=position.xy; q=vec2(q.x*c-q.y*s,q.x*s+q.y*c); vU=position.xy*.5+.5; p.xy+=q*posto.w; vH=posto.y-come.x+(viewMatrix[1].x*q.x+viewMatrix[1].y*q.y)*posto.w; // quanto è alto quel punto sopra la neve
         vL=normalize(mat3(viewMatrix)*uSole); vK=vec3(0.,c,s); vO=ariaNeve(tinta.rgb*vec3(.64,.72,.86)); vS=ariaNeve(tinta.rgb*vec3(1.12,1.09,1.04)); gl_Position=k<=.003?vec4(2.,2.,2.,1.):projectionMatrix*p; }`
     v.fragmentShader = `varying vec2 vU; varying float vA,vH; varying vec3 vL,vO,vS,vK; uniform sampler2D uF; void main(){ vec4 t=texture2D(uF,vU); float a=t.a*vA*smoothstep(-.05,.55,vH); if(a<.004) discard; vec2 g=t.rg*2.-1.; g=vec2(g.x*vK.y-g.y*vK.z,g.x*vK.z+g.y*vK.y); float l=clamp(dot(vec3(g,sqrt(max(.05,1.-dot(g,g)))),vL)*.6+.5,0.,1.); gl_FragColor=vec4(mix(vO,vS,l)*a,a); }`
-    v.needsUpdate = true; this.m.onBeforeRender = (r, q, c) => this.nasconde(c.matrixWorldInverse.elements)
+    v.needsUpdate = true; this.m.onBeforeRender = (r, q, c) => { const e = c.projectionMatrix.elements; this.nasconde(c.matrixWorldInverse.elements, 1 / e[0], 1 / e[5]) }
   }
   /**
    * Le volute dietro abbastanza altro fumo non si vedono: si spengono piano e non si disegnano. Conta solo il fumo disegnato davvero e più vicino all'occhio,
    * guardato al centro e verso i quattro bordi: basta un bordo scoperto e la voluta resta. Un ottavo per quadro; la regola di chi ti vede (spessore) non lo sa.
-   * m: la matrice della vista (matrixWorldInverse).
+   * m: la matrice della vista (matrixWorldInverse); lx, ly: mezza larghezza e mezza altezza di ciò che si vede a un metro. Quello che resta fuori dallo schermo non conta.
    */
-  nasconde(m) {
+  nasconde(m, lx = 9, ly = 9) {
     const n = this.quante ?? 0, D = this.D.array, T = (this.tappa ??= []), Q = (this.occhi ??= new Float32Array(420 * 5)), P = this.P.array, C = this.C.array; if (!n) return
-    for (let i = 0; i < n; i++) { const k = i * 4, x = P[k], y = P[k + 1], z = P[k + 2], d = -(m[2] * x + m[6] * y + m[10] * z + m[14]), r = P[k + 3]; Q[i * 5] = m[0] * x + m[4] * y + m[8] * z + m[12]; Q[i * 5 + 1] = m[1] * x + m[5] * y + m[9] * z + m[13]; Q[i * 5 + 2] = d; Q[i * 5 + 3] = r; Q[i * 5 + 4] = C[k + 3] * vicina(d, r) * D[k + 3] }
+    for (let i = 0; i < n; i++) { const k = i * 4, x = P[k], y = P[k + 1], z = P[k + 2], d = -(m[2] * x + m[6] * y + m[10] * z + m[14]), r = P[k + 3]; Q[i * 5] = m[0] * x + m[4] * y + m[8] * z + m[12]; Q[i * 5 + 1] = m[1] * x + m[5] * y + m[9] * z + m[13]; Q[i * 5 + 2] = d; Q[i * 5 + 3] = r; Q[i * 5 + 4] = fitta(C[k + 3], d, r) * vicina(d, r) * D[k + 3] }
     this.turno = ((this.turno ?? 0) + 1) % 8
     for (let i = this.turno; i < n; i += 8) {
       const a = i * 5, d = Q[a + 2], r = Q[a + 3]; let meno = 99
       if (d > 0.3) for (let b = 0; b < 5 && meno > 0; b++) { // il punto della voluta e quanto fumo gli passa davanti
-        const px = (Q[a] + BORDI[b][0] * r) / d, py = (Q[a + 1] + BORDI[b][1] * r) / d; let t = 0
+        const px = limita((Q[a] + BORDI[b][0] * r) / d, -lx, lx), py = limita((Q[a + 1] + BORDI[b][1] * r) / d, -ly, ly); let t = 0
         for (let j = 0; j < n; j++) { const c = j * 5, e = Q[c + 2]; if (e >= d || e < 0.1 || Q[c + 4] < 0.01) continue; const u = px * e - Q[c], v = py * e - Q[c + 1], q = Math.sqrt(u * u + v * v) / Q[c + 3]; if (q < 1) t -= Math.log(1 - Math.min(0.95, Q[c + 4] * Math.min(1, (1 - q) * 1.5))); if (t > 5) break }
         if (t < meno) meno = t
       }
-      const w = this.chi[i], q = meno === 99 ? 1 : 1 - limita((meno - 2.6) / 1.2, 0, 1), v = T[w] ?? 1; T[w] = D[i * 4 + 3] = Math.abs(q - v) < 0.02 ? q : v + (q - v) * 0.45
+      const w = this.chi[i], q = meno === 99 ? 1 : 1 - limita((meno - 2.4) / 0.8, 0, 1), v = T[w] ?? 1; T[w] = D[i * 4 + 3] = Math.abs(q - v) < 0.02 ? q : v + (q - v) * 0.45
     }
     this.D.needsUpdate = true
   }
