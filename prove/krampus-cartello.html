@@ -1,0 +1,9 @@
+<!doctype html><html lang="it"><head><meta charset="utf8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><base href="../"></head><body>
+<script type="module">
+// La scritta del villaggio dei Krampus coi fogli di stile veri del gioco, ferma a metà animazione, sopra un cielo finto.
+const pagina = new DOMParser().parseFromString(await (await fetch('/index.html')).text(), 'text/html'); pagina.querySelectorAll('script').forEach((s) => s.remove())
+document.head.append(...[...pagina.head.children].filter((e) => e.tagName === 'STYLE' || e.rel === 'stylesheet')); document.body.replaceChildren(...pagina.body.childNodes); Object.assign(document.body.dataset, { schermo: 'sci', vivo: '1' }); document.body.classList.add('libero', 'leva')
+await import('/prove/scritte-stili.js'); await import('/src/menu.css'); const { CartelloKrampus } = await import('/src/krampus-cartello.js'), { CENTRO } = await import('/src/krampus-posti.js')
+document.documentElement.style.background = document.body.style.background = 'linear-gradient(#6f9ed6,#dfeaf6 55%,#eef3f8)'; document.querySelector('#sci').style.background = 'none'
+const T = new CartelloKrampus(); T.passo(0.1, CENTRO.x, CENTRO.z); T.el.getAnimations().forEach((a) => { a.pause(); a.currentTime = 2500 }); await document.fonts.ready; window.pronto = true
+</script></body></html>

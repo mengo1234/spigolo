@@ -21,6 +21,16 @@ const CH = E.CHROME ?? (process.platform === 'darwin' ? '/Applications/Google Ch
 try {
   const p = await b.newPage(); await p.setViewport({ width: 1280, height: 800 }); p.on('pageerror', (e) => errori.push(String(e.stack ?? e.message).slice(0, 700))); p.on('console', (m) => { if (/GL_INVALID|shader|VALIDATE_STATUS/i.test(m.text())) errori.push(m.text().slice(0, 500)) })
   await p.goto(`http://127.0.0.1:${porta}/prove/krampus-studio.html?${E.MS ? 'ms&' : ''}${E.SOLO ? 'solo=' + E.SOLO : ''}`); await p.waitForFunction('window.pronto', { timeout: 200000, polling: 200 }); console.log(`pronta in ${((Date.now() - t0) / 1000).toFixed(0)} s`, JSON.stringify(await p.evaluate(() => window.conto)))
+  if (E.COSTO) for (const [n, q] of Object.entries(VISTE)) { if (!chiesti.includes(n)) continue; await p.evaluate(({ di, da, a, ...r }) => window.vedi({ di, da, a, ...r }), q); console.log(n, JSON.stringify(await p.evaluate(() => {
+    const { T, s, c, r, G, gl, pix, sole } = window.K, base = new T.MeshBasicMaterial({ color: 0x888888 }), fa = {}, misura = (k) => { const giri = [], uno = () => { r.render(s, c); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pix) }; uno(); for (let g = 0; g < 3; g++) { const t = performance.now(); for (let i = 0; i < 6; i++) uno(); giri.push((performance.now() - t) / 6) } fa[k] = +giri.sort((a, b) => a - b)[1].toFixed(2) }
+    misura('tutto'); G.visible = false; misura('senza villaggio'); G.visible = true
+    const M = []; G.traverse((o) => { if (o.isMesh && o.visible) M.push(o) })
+    sole.shadow.autoUpdate = false; misura('ombra ferma'); const mat = M.map((o) => o.material); M.forEach((o) => { o.material = base }); misura('ombra ferma, materiale povero'); M.forEach((o, i) => { o.material = mat[i] })
+    // passata di sola profondità prima dei colori
+    const D = new T.MeshBasicMaterial({ colorWrite: false }), copie = M.filter((o) => !mat[M.indexOf(o)].transparent).map((o) => { const k = new T.Mesh(o.geometry, D); k.matrixAutoUpdate = false; k.matrix.copy(o.matrix); k.renderOrder = -50; o.parent.add(k); return k }); G.updateMatrixWorld(true); misura('ombra ferma, prima la profondità'); copie.forEach((k) => k.removeFromParent())
+    const gruppi = {}; for (const o of M) { const k = o.parent.name + '/' + (o.name || o.userData.gruppo + ':' + (o.material.name || o.material.type)); (gruppi[k] ??= []).push(o) }
+    for (const [k, L] of Object.entries(gruppi)) { L.forEach((o) => { o.visible = false }); misura('senza ' + k + ' (' + Math.round(L.reduce((a, o) => a + (o.geometry.index?.count ?? 0) / 3, 0) / 1000) + 'k)'); L.forEach((o) => { o.visible = true }) }
+    sole.shadow.autoUpdate = true; return fa }), null, 1)) } else
   for (const [n, q] of Object.entries(VISTE)) { if (chiesti.length && !chiesti.some((k) => n.startsWith(k))) continue; const { foto, ...R } = await p.evaluate((v) => window.vedi(v), q), B = Buffer.from(foto.split(',')[1], 'base64'); if (B.length < 22000) errori.push(`${n}: foto quasi vuota (${B.length} byte)`); writeFileSync(`${dir}/${n}.jpg`, B); console.log(n, JSON.stringify(R)) }
 } catch (e) { errori.push(String(e.stack ?? e).slice(0, 700)) } finally { await b.close(); await server.close() }
 console.log(errori.length ? 'ERRORI\n' + errori.join('\n') : `nessun errore, ${((Date.now() - t0) / 1000).toFixed(0)} s`); process.exit(errori.length ? 1 : 0)

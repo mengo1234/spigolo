@@ -1,6 +1,7 @@
 // Il campo dei Krampus per chi scia: i salti alzano la neve, i muri fermano, e nel villaggio non nasce niente che non sia suo.
 // Solo conti, niente grafica: vale anche prima che le capanne siano montate. A piedi i muri veri li sente calpestio.js dalle maglie di `mondo.krampus`.
 import { POSTI, CENTRO, quotaPark, versoLocale, nelVillaggio } from './krampus-posti.js'
+import { CartelloKrampus } from './krampus-cartello.js'
 export { nelVillaggio }
 
 const SALTI = POSTI.rampe.filter((r) => r.tipo === 'salto'), { sin, cos, hypot, abs, min, max, atan2 } = Math
@@ -34,5 +35,6 @@ export function campoKrampus(mondo, S) {
   S.davanti = (x, z, rotta) => verso(x, z, rotta, 45, 4)?.[1] ?? davanti(x, z, rotta)
   S.corridoio = (x, z, largo, rampe) => (!rampe && nelVillaggio(x, z)) || corridoio(x, z, largo, rampe)
   mondo.urto = (x, z) => { const d = mondo.tu; return (mondo.aPiedi ? null : urtoCampo(x, z, d?.y != null ? d.y - mondo.altezza(x, z) : 0)) ?? urto(x, z) }
+  const passo = S.passo?.bind(S), targa = S.targaKrampus = new CartelloKrampus(); if (passo) S.passo = (dt, d) => { targa.passo(dt, d.x, d.z); return passo(dt, d) } // la scritta in alto quando arrivi
   return S
 }
