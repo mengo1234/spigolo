@@ -69,8 +69,9 @@ export class KrampusScena {
   // ───────── parlano con te
   apri(copione, persone, x, fine) {
     const H = this.H; if (!H.attivo || H.dialogo || H.storia.ora) { this.dopo = [1.6, fine]; return } // a piedi o con altro in corso: due spinte e basta, il discorso è per un'altra volta
-    const L = Object.values(persone), era = L.map((k) => [k.x, k.z, k.rotta, k.v]); H.apri(copione, persone, x, () => { this.mio = null; for (const k of L) if (this.palco.compagnia.attori.get(k.chi.id)?.krampus) this.palco.compagnia.attori.delete(k.chi.id); fine() }, { giraTi: false })
+    const L = Object.values(persone), era = L.map((k) => [k.x, k.z, k.rotta, k.v]); H.apri(copione, persone, x, () => { this.mio = null; for (const [id, a] of [...this.palco.compagnia.attori]) if (a.krampus) this.palco.compagnia.attori.delete(id); fine() }, { giraTi: false })
     H.comparse = H.comparse.filter((C) => !L.includes(C)); L.forEach((k, i) => { [k.x, k.z, k.rotta, k.v] = era[i]; k.umore = k.faccia; const v = this.vivi.get(k.id); if (v?.vero) { v.attore.krampus = true; this.palco.compagnia.attori.set(k.chi.id, v.attore) } }); this.mio = H.dialogo
+    for (const v of this.vivi.values()) if (v.vero && !L.includes(v.k) && this.lontanoDa(v) < 12 && !this.palco.compagnia.attori.has(v.k.id)) { v.attore.krampus = true; this.palco.compagnia.attori.set(v.k.id, v.attore) } // la camera deve sapere chi c'è attorno, per non metterselo davanti
   }
   /** Quello che decide krampus.js diventa un gesto; il resto (campane, voci) lo ascolta chi vuole da vivo.js. */
   sente(tipo, d) {

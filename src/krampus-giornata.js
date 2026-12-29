@@ -40,7 +40,7 @@ export function posti(V = POSTI) {
   // lavori: { id: posto o elenco di posti }. Chi non ce l'ha non lavora. visite: dove si passa quando si va in giro
   const lavori = Object.fromEntries(Object.entries(V.lavori ?? {}).map(([k, p]) => [k, [p].flat().map(G)])), accanto = (q) => ({ x: q.x + Math.cos(q.giro) * 1.5, z: q.z + Math.sin(q.giro) * 1.5, giro: gira(q.giro - Math.PI / 3) })
   return { lavori, visite: [...Object.values(V.porte).map((p) => G(p.fuori)), ...Object.values(lavori).map((L) => accanto(L[0])), ...V.spalti.map(G).map((q) => accanto(q)), ...(V.luoghi ?? []).map(G)], muri: [...(V.capanne ?? []).map((c) => ({ ...c, m: 0.5 })), { x: V.fuoco.x, z: V.fuoco.z, giro: 0, w: 1.9, d: 1.9, m: 0.35, o: 1.7 }, { ...T, m: 0.3, o: 1.1 }, ...[...(V.ingombri ?? []), ...(V.altre ?? []).filter((q) => !q.vuoto)].map((c) => ({ m: 0.4, w: 2 * (c.r ?? 0), d: 2 * (c.r ?? 0), ...c }))],
-    letti: suoi(V.letti).map((l) => ({ ...G(l), sponda: G(l.sponda) })), porte: Object.fromEntries(Object.entries(V.porte).map(([k, p]) => [k, { dentro: G(p.dentro), fuori: G(p.fuori) }])), fuoco: suoi(V.fuoco.sedute).map(G),
+    letti: suoi(V.letti).map((l) => ({ ...G(l), sponda: G(l.sponda) })), porte: Object.fromEntries(Object.entries(V.porte).map(([k, p]) => [k, { dentro: { ...G(p.dentro), stretto: true }, fuori: { ...G(p.fuori), stretto: true } }])), fuoco: suoi(V.fuoco.sedute).map(G),
     // una sedia in meno: la cuoca serve, e sta in piedi a capotavola
     tavolo: [...V.tavolo.sedute.map(G), { ...G(nelMondo(T, T.w / 2 + 0.6, 0, -Math.PI / 2)), piedi: true }], spalti: V.spalti.map(G), rampe: V.rampe.map((r) => ({ ...r, giro: gira(Math.PI - r.giro), ingresso: G(r.ingresso), uscita: G(r.uscita) })), partenza: G(V.partenza), scende: via(V.partenza.via), arrivo: G(V.arrivo), entra: via(V.entrata.via) }
 }
@@ -242,9 +242,16 @@ export class Banda {
     const dx = M.x - k.x, dz = M.z - k.z, l = Math.hypot(dx, dz); if (passa && l < (M.stretto ? 0.75 : 0.7 + 0.8 * k.v)) return true // un punto del giro: ci si passa accanto senza fermarsi
     if (l < 0.35) { k.v = 0; if (l > 0.02) { k.x += dx * Math.min(1, dt * 4); k.z += dz * Math.min(1, dt * 4) } return true }
     const fuori = this.volta(k, Math.atan2(dx, -dz) + this.scansa(k, dx / l, dz / l, l), dt), g = (this.quota(k.x, k.z) - this.quota(k.x + dx / l * 6, k.z + dz / l * 6)) / 6, lungo = k.stato !== 'siede' && l > 25, sci = lungo || k.stato === 'torna' && g > 0.03, base = sci ? lim(k.chi.passo * (l > 60 ? 2.1 : 1.5) * (1 - lim(-g * 0.8, 0, 0.25)) + 34 * Math.max(0, g), k.chi.passo, k.stato === 'park' ? 10 : k.chi.scia) : k.chi.passo
-    const v = Math.min(Math.min(base * fretta, Math.max(base, k.chi.scia * 0.8)) * lim(1.25 - fuori * 0.8, 0.12, 1), fuori > 0.5 ? 0.4 + l * 0.7 : 99, passa ? 99 : Math.sqrt(2 * 1.6 * l) * 0.8 + 0.12); k.v += lim(v - k.v, -2.6 * dt, 1.5 * dt); k.x += Math.sin(k.rotta) * k.v * dt; k.z -= Math.cos(k.rotta) * k.v * dt; k.sci = !!sci; return false
+    const v = Math.min(Math.min(base * fretta, Math.max(base, k.chi.scia * 0.8)) * lim(1.25 - fuori * 0.8, 0.12, 1), fuori > 0.5 ? 0.4 + l * 0.7 : 99, passa ? 99 : Math.sqrt(2 * 1.6 * l) * 0.8 + 0.12) * this.cede(k, dt); k.v += lim(v - k.v, -2.6 * dt, 1.5 * dt); k.x += Math.sin(k.rotta) * k.v * dt; k.z -= Math.cos(k.rotta) * k.v * dt; k.sci = !!sci; return false
   }
 
+  /** Precedenza: chi viene dopo nell'elenco rallenta e lascia passare, ma mai per più di tre secondi. Così davanti a una porta stretta si entra uno alla volta. */
+  cede(k, dt) {
+    k.ceduto = Math.max(0, (k.ceduto ?? 0) - dt * 0.5); if (k.stato === 'scia' || k.cerca || k.v > 3 || k.ceduto > 3) { return 1 } const tx = Math.sin(k.rotta), tz = -Math.cos(k.rotta)
+    for (const q of this.L) { if (q === k || q.i > k.i || !q.meta || q.nascosto || q.fermo) continue; const dx = q.x - k.x, dz = q.z - k.z, l = dx * dx + dz * dz; if (l > 1.5 || q.v < 0.15 || dx * tx + dz * tz < 0.1) continue; k.ceduto += dt * 1.5; return 0.12 } return 1
+  }
+  /** Qui si può stare in piedi: né dentro un muro né nel fuoco o sulla tavola. */
+  libero(x, z, m_ = 0.35) { return !this.P.muri.some((m) => { const [u, w] = versoLocale(m, x, z); return Math.abs(u) < m.w / 2 + m_ && Math.abs(w) < m.d / 2 + m_ }) }
   /** Chi ha un altro davanti gli passa di fianco, tutti dallo stesso lato: così due che si incrociano non si bloccano. */
   scansa(k, tx, tz, l) { if (l < 1.4 || k.cerca) return 0; let a = 0; for (const q of this.L) { if (q === k || q.nascosto) continue; const dx = q.x - k.x, dz = q.z - k.z, u = dx * tx + dz * tz, w = dx * tz - dz * tx; if (u < 0.1 || u > 1.6 + 0.5 * k.v || u > l - 0.6 || Math.abs(w) > 0.85) continue; a = Math.max(a, 0.75 * (1 - Math.abs(w) / 0.85) + 0.2) }
     const g = Math.atan2(tx, -tz), libero = (s) => { const q = { x: k.x + 1.1 * Math.sin(g + s), z: k.z - 1.1 * Math.cos(g + s) }; return !this.P.muri.some((m) => { if (!s && m.id || Math.abs(m.x - q.x) + Math.abs(m.z - q.z) > m.w + m.d + 1) return false; const [u, w] = versoLocale(m, q.x, q.z); return Math.abs(u) < m.w / 2 + 0.25 && Math.abs(w) < m.d / 2 + 0.25 }) }; if (!a) { if (libero(0)) return 0; a = 0.8 } return libero(a) ? a : libero(-a) ? -a : 0 }

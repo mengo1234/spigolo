@@ -87,3 +87,9 @@ Fabio ne vuole almeno quattordici. I testi dei primi sette sono rimasti uguali; 
 - **Prove:** `prove/krampus.mjs` (22), `prove/krampus-sfida.mjs` (22). Finché i posti veri sono sette, gli altri sono di prova (`prove/krampus-quattordici.js`).
 
 **Visto in partita (Mac, giro 52573807746), solo Murl e solo da vicino:** lo fissi, viene, parla, compaiono le tre scelte. Lo studio in quel giro non è partito (porta già occupata, corretto). I sette nuovi non li ha ancora visti nessuno: mancano i corpi.
+
+## Dopo il voto della regia sul primo incontro (29 dicembre 2026, da vedere in partita)
+- **Chi non parla fa posto** (`Krampus.largo`): si alza e va a 3,3 metri dal punto di mezzo, poi torna. La camera dei dialoghi ora sa chi c'è attorno.
+- **Porte:** si passa dal centro; chi viene dopo dà la precedenza (`cede`). Prova nuova `prove/krampus-paese.mjs`: undici case, quattordici Krampus, tutti a letto insieme; il più lento ci mette una quarantina di secondi. Case finte finché `POSTI` ne ha tre: va rifatta con quelle vere.
+- **Peso pezzo per pezzo:** `prove/spigolo-krampus.mjs` separa conti, corpi, pelo, ombre, villaggio e fuoco. La striscia `5-viene-*` e `passi` in `esiti.json` dicono se Murl cammina o salta.
+- **Velo scuro sui volti:** è `#dialogo .ombra` in `src/segnavia.css`, chiesto a schermo.
