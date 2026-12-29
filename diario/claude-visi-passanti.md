@@ -16,6 +16,13 @@
 - Il programma di `persone-corpo.js` non è cambiato: la testa ha un materiale suo.
 - La usano feste, terrazze, paese, sentieri (`persone.js`), chi scia (`corpi-pista.js`) e il corpo vero di pista (`corpo-vero.js`).
 
-## Visto e non visto
-- Viste: le sedici forme e i bambini, a testa nuda, in Blender.
-- Non ancora viste nel gioco: tutto il resto.
+## Visto (studio su Linux di GitHub, `PARTI=voto,forme,caso,facce,casco`)
+Prima e dopo, stesse sei persone, a 1, 3 e 8 metri, davanti, di lato e dietro, al sole e all'ombra, con e senza cappello; ventiquattro a caso a 1 e 3 metri.
+Corretto guardando: pelle arancione, sopracciglia troppo basse (aria torva), angoli della bocca in giù, labbra troppo rosse su uomini e bambini, labbra gonfie nel sorriso, bambini che sembravano ragazzi di sedici anni, buco sulla nuca delle nonne, cranio che bucava i berretti sottili.
+
+## Chi resta da portare ai corpi nuovi
+Sono ancora sagome di `folla.js`, senza un viso vero nemmeno da vicino: chi è seduto su seggiole e cabine (`chi-sale.js`, `veicoli.js`, `impianti.js`), la fila e l'addetto (`figuranti.js`, `imbarco-npc.js`), chi guida auto, gatti e motoslitte (`auto.js`, `autisti.js`), la gente fissa di stazioni e missioni (`stazioni.js`, `scenografia.js`).
+Hanno già il viso nuovo, perché passano da `persone.js`, `corpi-pista.js` o `corpo-vero.js`: chi scia, scuola sci, feste, terrazze, paese, sentieri, osti e camerieri, carabinieri in primo piano. Da vedere uno per uno in partita.
+
+## Non visto
+In partita niente: passaggio fra le due teste mentre ci si avvicina, chi parla, gli occhi in movimento.
