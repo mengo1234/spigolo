@@ -20,7 +20,7 @@ const FACCE = {
 }
 const NOMI = Object.keys(FACCE), CANALI = ['apri', 'stretta', 'sorriso', 'broncio', 'palpebre', 'sopracciglia', 'rabbia', 'mezzo', 'socchiude', 'interne', 'giu', 'fermo']
 /** Chi arriva prima e chi dopo: rapidità di salita e di discesa (1/s). Gli occhi capiscono, la bocca segue; un sorriso si spegne piano, uno spavento in fretta. */
-const PRESTO = { palpebre: [15, 9], socchiude: [9, 3.2], sopracciglia: [11, 4], interne: [7, 2.4], rabbia: [8, 2.6], mezzo: [5, 1.8], sorriso: [5.5, 1.9], broncio: [4.5, 2], stretta: [6, 4], apri: [9, 6], giu: [5, 3], fermo: [6, 3] }
+const PRESTO = { palpebre: [15, 9], socchiude: [9, 3.2], sopracciglia: [8, 4], interne: [7, 2.4], rabbia: [8, 2.6], mezzo: [5, 1.8], sorriso: [5.5, 1.9], broncio: [4.5, 2], stretta: [6, 4], apri: [9, 6], giu: [5, 3], fermo: [6, 3] }
 
 // ───────── Il carattere: quanto si vede in faccia, e che cosa fa quando un altro ride, si arrabbia, è triste
 const COMUNE = { viva: 0.85, caldo: 0.6, duro: 0.3, timido: 0.3, ironico: 0.3, lato: 1 }
@@ -126,7 +126,7 @@ export class Volto {
     if (cosa === 'sorriso') return r < io.caldo ? pronto('sorriso', 0.45 + 0.5 * io.caldo) : pronto('ironia', 0.75)
     if (cosa === 'ironia') return r < Math.max(0.25, io.ironico) ? pronto('ironia', 0.95) : r < 0.75 ? pronto('fastidio', 0.55 + 0.4 * io.duro) : pronto('stupore', 0.4)
     if (cosa === 'rabbia') { if (r < io.timido) { pronto('imbarazzo', 1); this.distoglie(this.fra(7, 13) * io.lato, -8, this.fra(0.8, 1.5), fra + 0.15) } else if (r < io.timido + (1 - io.timido) * (0.35 + io.duro)) pronto('fastidio', 0.75 + 0.35 * io.duro); else pronto('stupore', 0.7, 1); return }
-    if (cosa === 'triste') { if (r < 0.35 + io.caldo) pronto('pena', 0.7 + 0.4 * io.caldo, D + 0.8); else this.distoglie(-9 * io.lato, -6, 1, fra); return }
+    if (cosa === 'triste') { if (r < 0.35 + io.caldo) pronto('pena', 0.7 + 0.4 * io.caldo, D + 0.8); else { pronto('fastidio', 0.6, 1.2); this.distoglie(-9 * io.lato, -6, 1, fra) } return }
     if (cosa === 'stupore') return pronto(r < 0.7 ? 'stupore' : 'attenzione', 0.55 + 0.25 * io.viva, 1.2)
     if (cosa === 'imbarazzo') return pronto(io.caldo > 0.55 ? 'pena' : 'ironia', 0.55)
     if (cosa === 'domanda') { pronto(r < 0.6 ? 'attenzione' : 'stupore', r < 0.6 ? 1.3 : 0.45, 1.6); if (r > 0.45) this.distoglie(this.fra(6, 12) * (r > 0.7 ? 1 : -1), this.fra(2, 7), this.fra(0.5, 0.9), fra + 0.3) } // ci pensa

@@ -6,6 +6,11 @@ import { Copione } from './copione.js'
 import { Regia } from './regia.js'
 import { Compagnia } from './attori.js'
 import { BombaParla } from './bocca-parla.js'
+import { UMORI } from './volto-vivo.js'
+import { labbra } from './labbra-voce.js'
+import { dentro } from './sopravvivi.js'
+import { alito } from './alito.js'
+import { Tuo } from './gesti-vivi.js'
 import { Scenografia } from './scenografia.js'
 import { vie } from './vie.js'
 import { vestito } from './folla.js'
@@ -19,7 +24,6 @@ const V = () => new THREE.Vector3(), A = V(), B = V()
 const TINTE = { giacca: 0x2b3b52, spalle: 0x17222f, pantaloni: 0x20242b, filo: 0xffffff }
 
 const limita = (x, a, b) => Math.min(b, Math.max(a, x))
-const RIPOSO = { sopraS: [-0.3, -0.95, -0.02], sottoS: [-0.1, -0.86, 0.5], sopraD: [0.3, -0.95, -0.02], sottoD: [0.1, -0.86, 0.5] }
 export class Palco {
   /** scena, io, salva, azioni, voce, suono: quelli di main.js. */
   constructor({ mondo, scena, io, salva, mappa, extra, azioni, voce, suono }) {
@@ -67,15 +71,18 @@ export class Palco {
     const H = this.H, S = H.S, dt = Math.min(0.05, Math.max(0.001, t - (this.tPrima ?? t))); this.tPrima = t; this.regia.passo(dt); const su = !!S?.giro?.salita; if (su !== this.inSalita) { this.inSalita = su; if (su) { H.interrompi(); this.regia.mostra(null); this.regia.scriviCompito(null) } } if (!S || !H.attivo && !this.eraAttivo) return; this.eraAttivo = H.attivo; const d = H.d, tu = this.tu; tu.x = d.x; tu.z = d.z
     const notte = H.attivo && H.aria.notte ? 1 : 0; if (notte !== this.eraNotte) { if (this.eraNotte !== undefined) this.tenda(notte ? 900 : 500); this.eraNotte = notte; if (notte) requestAnimationFrame(() => this.scena.r.compileAsync?.(this.mondo.scena, camera).catch(() => {})) } this.scenografia.buio(notte, this.scena.r, camera, d, tu.occhio(A))
     const L = H.tutte(); for (const C of L) if (C.fa === 'seduto' && H.storia.ora?.t?.sl && C === H.storia.ora.t.C) C.y = this.mondo.altezza(C.x, C.z) + 0.16
+    const D = H.dialogo, R = D?.riga, mia = R?.chi === 'bomba' ? R : null, C = R && D.persone[R.chi], gelo = notte ? 0.9 : 0.4; if (mia) mia.umore ??= UMORI[D.copione?.[D.i - 1]?.[2]?.u] ?? {}
+    this.compagnia.voceTua = mia; this.compagnia.gelo = gelo; this.ascolto = C?.detto ? { detto: C.detto, voce: labbra(C.detto), umore: C.umore, x: C.x, z: C.z } : null
     this.scenografia.passo(dt, { cose: this.tutte(H), aria: H.aria, storia: H.storia, dialogo: H.dialogo, attivo: H.attivo && !su }, camera, d); this.compagnia.passo(dt, L, H.dialogo && this.regia.fov ? this.regia.vista : camera /* mentre si parla conta la camera della scena: quella di gioco sta dietro di te, e chi parla restava in versione semplice */, tu, H.dialogo ? 4 : 3); this.inMano(d)
-    pulsanteInvito(this, camera, A); (this.bomba ??= new BombaParla(this.scena.tu)).passo(dt, H.dialogo?.riga?.chi === 'bomba' ? H.dialogo.riga : null)
+    pulsanteInvito(this, camera, A); this.bomba.passo(dt, mia, mia?.umore, { scena: !!D, riga: this.ascolto, freddo: gelo, fatica: dentro()?.fiato.stanco ?? 0 })
+    const F = this.scenografia.fumo; for (const a of this.compagnia.attori.values()) if (a.volto && a.s.gruppo.visible && a.s.gruppo.position.distanceToSquared(camera.position) < 120) alito(F, dt, a.s.testa, a.volto.out, a.volto.gelo); if (D) alito(F, dt, this.scena.tu.testa, this.bomba.volto.out, gelo)
     if (H.dialogo) { this.regia.inquadra(camera, H.dialogo, this.compagnia, this.mondo, tu, dt); this.primaD = true; this.scena.tu.gruppo.visible = true } else if (this.primaD) { this.primaD = false; this.regia.inquadra(camera, null); this.scena.dimensiona() }
   }
   /** Chi gioca, mentre parla, si tira su e abbassa le braccia: così non copre chi ha davanti. */
   inPiedi(p, dt) {
     const k = this.su = limita((this.su ?? 0) + (this.H.dialogo ? dt : -dt) / 0.45, 0, 1); if (!k) return p
-    const e = k * k * (3 - 2 * k), m = (a, b) => (a ?? b) + (b - (a ?? b)) * e, B = p.braccia ?? BRACCIA, b = {}; for (const n in RIPOSO) b[n] = RIPOSO[n].map((x, i) => m(B[n]?.[i], x))
-    return { ...p, piega: m(p.piega, 14), bustoAvanti: m(p.bustoAvanti, 5), spigolo: m(p.spigolo, 0), angolazione: m(p.angolazione, 0), giroSpalle: m(p.giroSpalle, 0), braccia: b, testaS: (p.testaS ?? 0) + (this.bomba?.cenno.su ?? 0), testaG: (p.testaG ?? 0) + (this.bomba?.cenno.no ?? 0) }
+    const D = this.H.dialogo, c = this.bomba.cenno, q = (this.tuo ??= new Tuo('bomba')).posa(p, k * k * (3 - 2 * k), dt, { detto: D?.riga?.chi === 'bomba' ? D.riga : null, umore: D?.riga?.umore, riga: this.ascolto, tocca: !!D?.scelta, neutre: BRACCIA })
+    q.testaS += c.su; q.testaG += c.no; q.testaL += c.lato; return q
   }
   /** Le cose che non si attraversano: gli arredi e, quando c'è, la piadineria di Loris (storia.js, presenze). */
   fermi() { const L = this.solidi ??= []; L.length = 0; for (const a of this.arredi) L.push(a); for (const p of this.H.storia.presenze?.() ?? []) for (const c of p.cose ?? []) if (c.tipo === 'baracchino') L.push(c); return L }

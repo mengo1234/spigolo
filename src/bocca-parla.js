@@ -6,6 +6,7 @@ import { MOSSE } from './volti.js'
 import { labbra, labbraMute } from './labbra-voce.js'
 import { arrotondaLabbra } from './labbra.js'
 import { VisoMio } from './viso-mio.js'
+import { Volto } from './volto-vivo.js'
 
 const BOCCA = 1.6141, CARDINE = [1.655, 0.012], ANGOLO = 0.27
 export const NUOVE = ['sigilla', 'preme', 'morde', 'tende', 'scopre', 'mezzo', 'socchiude', 'interne']
@@ -219,28 +220,26 @@ export class BoccaParla {
   }
 }
 
-/** Bomba, chi gioca, quando parla: lo scaldacollo scende sotto il mento e la bocca è quella di tutti gli altri. Il viso di src/viso-mio.js resta di chi mangia e beve.
- *  const b = new BombaParla(tu) · b.passo(dt, detto, umore) a ogni quadro, con detto = null quando tace · b.cenno come sopra */
+/** Bomba, chi gioca, in un dialogo: lo scaldacollo resta sotto il mento finché si parla, la bocca è quella di tutti gli altri e il viso ascolta e reagisce. Il viso di src/viso-mio.js resta di chi mangia e beve.
+ *  const b = new BombaParla(tu) · b.passo(dt, detto, umore, { scena, riga, freddo, fatica }) a ogni quadro, detto = null quando tace, scena = vero finché c'è il dialogo · b.cenno come sopra */
 export class BombaParla {
-  constructor(tu) { this.tu = tu; this.w = new Float32Array(9); this.cenno = FERMO; this.dopo = 0; this.batte = 2 }
+  constructor(tu) { this.tu = tu; this.w = new Float32Array(9); this.cenno = FERMO; this.dopo = 0; this.volto = new Volto('bomba') }
   /** Da chiamare mentre il gioco si carica: la testa con la bocca vuole programmi nuovi, e finché la scheda grafica non li ha pronti non si disegna. Montata alla prima battuta, Bomba restava senza testa. */
   prepara() {
     const Y = this.tu.viso ??= new VisoMio(this.tu); if (!Y.teste) Y.monta(); if (!Y.teste || this.teste === Y.teste) return
-    this.teste = Y.teste; this.bocca = new BoccaParla(Y.teste, 28, true); this.w.set(Y.v); this.bocca.passo(0, { viso: this.w })
+    this.teste = Y.teste; this.bocca = new BoccaParla(Y.teste, 28, true); this.volto.io.lato = this.volto.out.x.lato = this.bocca.lato; this.w.set(Y.v); this.bocca.passo(0, { viso: this.w })
   }
-  passo(dt, detto = null, umore = NIENTE) {
-    if (!detto && !(this.dopo > 0)) { // ha finito: lo scaldacollo torna su da solo, anche se nessun altro muove il viso
-      this.cenno = FERMO; const Y = this.tu.viso; if (this.torna && Y && !Y.altrove) { if (Y.scopre || Y.fermo) this.torna = false; else Y.passo(dt) } return this
+  passo(dt, detto = null, umore = NIENTE, { scena = false, riga = null, freddo = 0.35, fatica = 0 } = NIENTE) {
+    const dentro = scena || !!detto
+    if (!dentro && !(this.dopo > 0)) { // ha finito: lo scaldacollo torna su da solo, anche se nessun altro muove il viso
+      this.cenno = FERMO; this.volto.out.fiato = 0; const Y = this.tu.viso; if (this.torna && Y && !Y.altrove) { if (Y.scopre || Y.fermo) this.torna = false; else Y.passo(dt) } return this
     }
-    const Y = this.tu.viso ??= new VisoMio(this.tu); this.dopo = detto ? 0.9 : this.dopo - dt
-    if (!Y.altrove && !this.suo) { Y.comincia(); this.suo = true } else if (!Y.teste) Y.monta(); if (!Y.teste) return this
-    if (this.teste !== Y.teste) { this.teste = Y.teste; this.bocca = new BoccaParla(Y.teste, 28, true) }
-    if (!Y.altrove) Y.passo(dt); const w = this.w; w.set(Y.v); const M = MOSSE, k = 1 - Math.exp(-dt * 7), E = this.E ??= [0, 0, 0, 0]
-    ;[(umore.sorriso ?? 0) * 0.8, Math.max((umore.triste ?? 0) * 0.9, (umore.rabbia ?? 0) * 0.6) * 0.5, (umore.stupore ?? 0) + (umore.triste ?? 0) * 0.35, umore.rabbia ?? 0].forEach((x, i) => { E[i] += ((detto ? x : 0) - E[i]) * k })
-    w[M.sorriso] = Math.min(1, w[M.sorriso] + E[0]); w[M.broncio] = Math.max(w[M.broncio], E[1]); w[M.sopracciglia] = Math.max(w[M.sopracciglia], E[2]); w[M.rabbia] = Math.max(w[M.rabbia], E[3])
-    this.batte -= dt; if (this.batte < -0.13) this.batte = 1.7 + 3 * caso(this.batte * 97 + this.bocca.t); if (this.batte < 0) w[M.palpebre] = Math.max(w[M.palpebre], Math.sin(Math.PI * -this.batte / 0.13))
-    this.bocca.passo(dt, { detto, umore, viso: w }); this.cenno = this.bocca.cenno
-    if (!detto && this.dopo <= 0 && this.suo) { this.suo = false; if (!Y.altrove) { Y.finisce(); this.torna = true } } return this
+    const Y = this.tu.viso ??= new VisoMio(this.tu); this.dopo = dentro ? 0.9 : this.dopo - dt; if (!Y.teste || this.teste !== Y.teste) this.prepara(); if (!Y.teste) return this
+    if (!Y.altrove && !this.suo) { Y.comincia(); this.suo = true }
+    if (!Y.altrove) Y.passo(dt); const w = this.w, M = MOSSE, o = this.volto.passo(dt, { umore, detto, voce: detto ? labbra(detto) ?? labbraMute(detto) : null, riga, freddo, fatica }), k = Math.min(1, this.dopo / 0.9) // finito il dialogo si torna piano alla faccia di prima
+    for (let i = 0; i < 9; i++) w[i] = Math.min(1, Y.v[i] + o.w[i] * k); w[M.guardaX] = -o.occhi.x / 26 * k; w[M.guardaY] = o.occhi.y / 22 * k; if (Y.nome) o.x.mezzo = 0
+    this.bocca.viva.set(0, this.volto.stanca) /* il freddo sulla sua pelle c'è già in atleta.js */; this.bocca.passo(dt, { detto, umore, viso: w, volto: o }); const c = this.miei ??= { su: 0, no: 0, lato: 0 }, b = this.bocca.cenno; c.su = b.su + o.cenno.su; c.no = b.no; c.lato = b.lato + o.cenno.lato; this.cenno = c
+    if (!dentro && this.dopo <= 0 && this.suo) { this.suo = false; this.bocca.passo(0, { viso: w }); if (!Y.altrove) { Y.finisce(); this.torna = true } } return this
   }
 }
 const FERMO = { su: 0, no: 0, lato: 0 }, NIENTE = {}, CAN = ['mascella', 'tondo', 'largo', 'scopre', 'punta', 'dorso', 'chiuse', 'morso', 'voce']
