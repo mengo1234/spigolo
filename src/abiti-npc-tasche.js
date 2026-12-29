@@ -34,23 +34,22 @@ export function tascheLeggere(x) {
     }
   }
   filo(saia,ombra(.064),.8)
-  // Sprone, fianco rientrante e ripresa sotto la tasca.
-  fondo(new Path2D('M69 4 L182 4 L175 39 Q154 57 133 59 Q99 56 70 42 Z'),ombra(.049))
-  rilievo(new Path2D('M69 42 Q99 56 133 59 Q154 57 175 39'))
-  filo(new Path2D('M76 48 Q109 64 136 62 Q154 60 167 49'),ombra(.14),.9,true)
-  fondo(new Path2D('M83 56 Q112 73 153 65 Q114 78 83 56 Z'),ombra(.085))
-  // La fascia di cintura a y=10 viene disegnata dopo da folla.js.
-  // La patta copre il filetto, con travette e angoli smussati.
-  const patta = new Path2D('M77 12 L149 12 L147 30 Q147 33 143 34 L122 39 L83 32 Q80 31 80 28 Z')
-  filo(new Path2D('M81 31 L122 40 L146 34'),ombra(.23),4.4)
-  const tinta = x.createLinearGradient(0,12,0,39)
-  tinta.addColorStop(0,ombra(.18))
-  tinta.addColorStop(.38,ombra(.02))
-  tinta.addColorStop(1,ombra(.11))
+  // La cintura di folla.js (y=10.24 ± 2.5) chiude già la tasca.
+  // Una patta corta, con punta decentrata e due travette ai lati.
+  const patta = new Path2D('M75 4 L139 4 L137 14 Q137 17 134 18 L117 24 L80 17 Q77 16 77 13 Z')
+  const tinta = x.createLinearGradient(0,4,0,24)
+  tinta.addColorStop(0,ombra(.055))
+  tinta.addColorStop(.45,ombra(.015))
+  tinta.addColorStop(1,ombra(.105))
   fondo(patta,tinta)
-  rilievo(patta)
-  filo(new Path2D('M83 16 L85 28 L122 35 L143 30 L145 16'),ombra(.32),1,true)
-  filo(new Path2D('M79 15 L85 15 M141 15 L147 15'),ombra(.45),2)
+  filo(new Path2D('M78 6 L136 6'),luce(.48),.85,true)
+  filo(new Path2D('M80 14 Q80 15 83 15 L117 21 L134 15'),luce(.72),1,true)
+  filo(new Path2D('M77 13 L78 16'),ombra(.32),1.6)
+  filo(new Path2D('M137 13 L136 16'),ombra(.32),1.6)
+  // Piccole pieghe di trazione ai fianchi, senza un secondo sprone
+  // orizzontale in ombra. Lasciano libera la zona centrale del sedile.
+  fondo(new Path2D('M73 20 Q81 32 99 40 Q79 35 73 20 Z'),ombra(.085))
+  fondo(new Path2D('M132 23 Q145 21 155 17 Q148 22 132 23 Z'),ombra(.065))
   // Le due estremità del giro si incontrano alla rotula. La cucitura
   // torna alla stessa quota e con tangente orizzontale al margine.
   const bordo = 'M2 215 Q35 215 65 207 Q85 203 112 211 Q144 220 166 211 Q207 215 254 215'
