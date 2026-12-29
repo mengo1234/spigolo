@@ -131,6 +131,7 @@ export function dotazione(z, fine = 0) {
       }
     }
   }
+  const fineCintura=F.P.length/3
   // Fibbie e passanti si montano con l'inclinazione del cinturone, non con
   // quella del busto in piedi.
   const cintura=(a,sp)=>base(Y,a,sp,THREE.MathUtils.clamp(Math.atan((fuori(Y+.0205,a)-fuori(Y-.0205,a))/.041),-.28,.28))
@@ -266,8 +267,18 @@ export function dotazione(z, fine = 0) {
     return A.clone().lerp(B,t).add(V(.011*s+r*(Math.cos(f)-1),0,.025*s+r*Math.sin(f)))
   })
   const g=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(curva),passi,fine ? .0044 : .0017,lati)
+  const inizioCavo=F.P.length/3
   metti(g,new THREE.Matrix4(),0,i=>anelli[Math.floor(i/(lati+1))])
-  return F.pezzo(7)
+  const pezzo=F.pezzo(7)
+  if (!fine) {
+    // Conserva il profilo dei risvolti e gli anelli del cavo. Un collasso
+    // trasversale può unire due spire o invertire la luce sullo smusso.
+    const fermi=new Uint8Array(pezzo.n)
+    fermi.fill(1,0,fineCintura)
+    fermi.fill(1,inizioCavo)
+    pezzo.fermi=fermi
+  }
+  return pezzo
 }
 
 // Ogni riga segue una sezione del tessuto. Due risvolti ai lati e alle
