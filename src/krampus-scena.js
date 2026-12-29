@@ -7,6 +7,7 @@ import { pistaDi, posti } from './krampus-giornata.js'
 import { KrampusCorpo, KRAMPUS } from './krampus-corpo.js'
 import { Mosse } from './krampus-mosse.js'
 import { Guida } from './krampus-guida.js'
+import { sobrio } from './krampus-sobrio.js'
 import { Corpo } from './movimenti.js'
 import { villaggio, POSTI, CENTRO, quotaPark, versoLocale, pavimento } from './krampus-villaggio.js'
 import { protetti } from './bambini-salvi.js'
@@ -53,7 +54,7 @@ class Vivo {
       if (M.stare !== 'piedi' && k.meta && !k.fase) k.aspetta = Math.max(k.aspetta ?? 0, .1) // la giornata aspetta che si sia alzato davvero
       if (k.gesto && k.gesto !== this.era) { this.era = k.gesto; if (GESTO[k.gesto.nome]) M.chiedi(GESTO[k.gesto.nome], { tu }) }
     }
-    this.corpo.passo(dt, lontano, { detto: k.detto })
+    this.corpo.passo(dt, lontano, { detto: k.detto }); this.corpo.sobrio?.passo(lontano)
   }
 }
 
@@ -115,8 +116,11 @@ export class KrampusScena {
   corpi(dt, camera) {
     const p = camera.position; for (const k of this.K.L) {
       const l = Math.hypot(k.x - p.x, k.z - p.z), v = this.vivi.get(k.id), su = !k.nascosto && l < (v?.corpo.gruppo.visible ? LONTANO.via : LONTANO.corpo)
-      if (!v) { if (su && !this.nasce && this.M.persone?.righe?.length > 4) { this.nasce = true; const segno = { vero: false, corpo: { gruppo: {} } }; this.vivi.set(k.id, segno); KrampusCorpo.nasce(k.id, this.M).then(async (c) => { if (!c) { this.vivi.delete(k.id); return } c.suona = (i, forza, q) => { if (k.campane) vivo.manda('krampus:campana', { chi: k.id, i, forza, quale: q.nome, x: k.x, z: k.z }) }; c.gruppo.visible = false; this.G.add(c.gruppo); await compilaPrima(c.gruppo).catch(() => {}); this.vivi.set(k.id, new Vivo(this, k, c)) }).catch((e) => console.error('krampus', k.id, e)).finally(() => { this.nasce = false }) } continue }
-      if (!v.vero) continue; if (su && !v.corpo.gruppo.visible) v.guida.torna(); v.corpo.gruppo.visible = su; if (su) v.passo(dt, l, this.tuM)
+      if (!v) { if (su && !this.nasce && this.M.persone?.righe?.length > 4) { this.nasce = true; const segno = { vero: false, corpo: { gruppo: {} } }; this.vivi.set(k.id, segno); KrampusCorpo.nasce(k.id, this.M).then(async (c) => { if (!c) { this.vivi.delete(k.id); return } c.suona = (i, forza, q) => { if (k.campane) vivo.manda('krampus:campana', { chi: k.id, i, forza, quale: q.nome, x: k.x, z: k.z }) }; c.gruppo.visible = false; this.G.add(c.gruppo); await new Promise((q) => setTimeout(q, 0)); c.sobrio = await sobrio(c); await compilaPrima(c.gruppo).catch(() => {}); this.vivi.set(k.id, new Vivo(this, k, c)) }).catch((e) => console.error('krampus', k.id, e)).finally(() => { this.nasce = false }) } continue }
+      if (!v.vero) continue; if (su && !v.corpo.gruppo.visible) v.guida.torna(); v.corpo.gruppo.visible = su; if (!su) { v.resto = 0; continue }
+      // chi è lontano o fuori vista muove le ossa un quadro sì e uno no, o uno su tre: il tempo saltato lo recupera al passo dopo. Chi scia, chi ti ha preso di mira e chi litiga mai
+      const fuori = l > 12 && (k.x - p.x) * DIR.x + (k.z - p.z) * DIR.z < l * .2, ogni = k.fase || k.lite || k.v > 1.9 || k.volo || k.salta_ ? 1 : fuori ? 3 : l > 30 ? 2 : 1, som = (v.resto ?? 0) + dt; v.turno = (v.turno ?? k.i) + 1
+      if (v.turno % ogni && som + dt <= .1) { v.resto = som; continue } v.resto = 0; v.passo(Math.min(som, .1), l, this.tuM)
     }
   }
   /** Il villaggio: un po' per quadro, e si vede solo quando è pronto. Troppo lontano si smonta, e torna quando ci si riavvicina. */

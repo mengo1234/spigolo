@@ -1,0 +1,17 @@
+// Quanto costano sulla scheda il villaggio e i sette Krampus, accesi e spenti a turno, nello studio. node prove/krampus-costo.mjs <cartella> [viste]   Sul PC sempre col turno (strumenti/turno-pc.mjs). GIRI: quante volte ogni caso.
+// Senza cronometro della scheda (Linux) serve solo a vedere che la prova funzioni: quei numeri non valgono.
+import puppeteer from 'puppeteer-core'
+import { mkdirSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { createServer } from 'vite'
+const E = process.env, dove = process.argv[2] ?? 'prove/uscite/nuvola', porta = +(E.PORTA ?? 5447), giri = +(E.GIRI ?? 24); mkdirSync(dove, { recursive: true }); let male = 0
+export const VISTE = { arrivo: { da: [244, 1300], a: [214, 1322] }, fuoco: { da: [223, 1316], a: [214, 1322] }, lontano: { da: [300, 1275, 3], a: [214, 1322] }, spalle: { da: [226, 1314], a: [260, 1290] } }
+const quali = (process.argv[3] ?? Object.keys(VISTE).join()).split(','), server = await createServer({ root: process.cwd(), logLevel: 'error', server: { port: porta, strictPort: true, host: '127.0.0.1', watch: null, hmr: false } }); await server.listen(); let b
+try {
+  b = await puppeteer.launch({ executablePath: E.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 280000, args: ['--enable-gpu', `--use-angle=${E.ANGOLO ?? 'd3d11'}`, '--ignore-gpu-blocklist', ...(process.platform === 'linux' ? ['--no-sandbox', '--enable-unsafe-swiftshader'] : [])] }); const p = await b.newPage(); await p.setViewport({ width: 1920, height: 1080 })
+  p.on('pageerror', (e) => { male = 1; console.log('ERR', String(e.stack ?? e).slice(0, 700)) }); p.on('console', (m) => { const t = m.text(); if (/Shader Error|ERROR:/.test(t) || m.type() === 'error' && !/favicon|404/.test(t)) { male = 1; console.log('ERR', t.slice(0, 700)) } })
+  await p.goto(`http://127.0.0.1:${porta}/prove/krampus-vivi.html`, { timeout: 120000 }); await p.waitForFunction('window.pronto', { timeout: 280000 }); console.log('scheda', await p.evaluate(() => { const g = document.querySelector('canvas').getContext('webgl2'), e = g.getExtension('WEBGL_debug_renderer_info'); return e && g.getParameter(e.UNMASKED_RENDERER_WEBGL) })); console.log('nati', (await p.evaluate(() => window.nascono())).join(' '))
+  const salva = (n, u) => writeFileSync(join(dove, n + '.jpg'), Buffer.from(u.split(',')[1], 'base64'))
+  for (const n of quali) { const q = await p.evaluate((v) => window.misura(v), { ...VISTE[n], giri }), R = q.R, T = R.tutto; salva('costo-' + n, q.foto); console.log('\n' + n, q.cronometro ? '' : 'SENZA CRONOMETRO', 'corpi a metri', q.distanze.join(' ')); for (const k in R) console.log(' ', k.padEnd(16), JSON.stringify(R[k])); const d = (k, c) => +(T[c] - R[k][c]).toFixed(2); console.log('  villaggio', d('senza villaggio', 'scheda'), 'corpi', d('senza corpi', 'scheda'), 'insieme', d('senza niente', 'scheda'), 'ms di scheda · nella pagina', d('senza villaggio', 'pagina'), d('senza corpi', 'pagina'), d('senza niente', 'pagina'), '· risparmio dei pezzi fusi', +(R['corpi interi'].scheda - T.scheda).toFixed(2), +(R['corpi interi'].pagina - T.pagina).toFixed(2)) }
+  for (const chi of ['vroni', 'ploff']) salva('fusi-' + chi, await p.evaluate((c) => window.confronto(c), chi))
+} catch (e) { male = 1; console.log('ERR', String(e.stack ?? e).slice(0, 700)) } finally { await b?.close().catch(() => {}); await server.close() } process.exit(male)
