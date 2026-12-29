@@ -60,7 +60,7 @@ export const dritte = (R, g) => { ['L', 'R'].forEach((l, i) => { const { S, k } 
 export const giri = () => A.giri.slice()
 const foto = () => OSSA.concat(A.radice, OSSA[0].parent).map((b) => ({ b, q: b.quaternion.clone(), p: b.position.clone() }))
 tu.gruppo.updateMatrixWorld(true)
-const tutte = []; A.gruppo.traverse((o) => { if (o.isBone) tutte.push(o) })
+export const tutte = []; A.gruppo.traverse((o) => { if (o.isBone) tutte.push(o) })
 const scatta = () => { tu.gruppo.updateMatrixWorld(true); return tutte.map((b) => ({ q: b.quaternion.clone(), p: b.position.clone() })) }
 const piano = { altezza: () => 0, normale: () => V(0, 1, 0) }
 /** Lo scheletro com'è cucito: braccia aperte a 45 gradi. */
@@ -72,6 +72,11 @@ export function verso(Q, u) {
   const s = u * u * (3 - 2 * u); tutte.forEach((b, i) => { b.quaternion.slerpQuaternions(RIPOSO[i].q, Q[i].q, s); b.position.copy(Q[i].p) }); tu.gruppo.updateMatrixWorld(true); const R = mat(); R.giri = A.giri.map((g) => g * s); return R
 }
 export const adesso = mat
+/** Dallo scheletro cucito a una posa registrata Q, col gruppo messo in G e il bacino tenuto nell'origine. */
+export function versoOssa(Q, u, G, g) {
+  const s = u * u * (3 - 2 * u); tutte.forEach((b, i) => { b.quaternion.slerpQuaternions(RIPOSO[i].q, Q[i].q, s); b.position.copy(Q[i].p) }); tu.gruppo.matrixAutoUpdate = false; tu.gruppo.matrix.copy(G); tu.gruppo.matrixWorldNeedsUpdate = true; tu.gruppo.updateMatrixWorld(true)
+  const c = A.B.Pelvis.getWorldPosition(V()), m = new T.Matrix4().makeTranslation(-c.x, -c.y, -c.z), R = mat().map((x) => m.clone().multiply(x)); R.giri = g.map((x) => x * s); return R
+}
 /** Applica le matrici a una lista di punti a riposo. */
 export function anima(pos, pesi, R, out = new Float32Array(pos.length)) {
   for (let i = 0; i < pesi.length; i++) { const x = pos[i * 3], y = pos[i * 3 + 1], z = pos[i * 3 + 2]; let X = 0, Y = 0, Z = 0; for (const [o, w] of pesi[i]) { if (!w) continue; const e = R[o].elements; X += w * (e[0] * x + e[4] * y + e[8] * z + e[12]); Y += w * (e[1] * x + e[5] * y + e[9] * z + e[13]); Z += w * (e[2] * x + e[6] * y + e[10] * z + e[14]) } out[i * 3] = X; out[i * 3 + 1] = Y; out[i * 3 + 2] = Z }

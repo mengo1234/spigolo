@@ -10,7 +10,7 @@ export function tessuto(forme) {
   const t = new THREE.DataTexture(D, LARGA, righe * 2 * forme.length, THREE.RGBAFormat, THREE.HalfFloatType); t.needsUpdate = true; return { t, righe, quante: forme.length }
 }
 export const QUANTE = 12
-export const nuoviForme = () => ({ uForme: { value: new Float32Array(QUANTE) }, uSarto: { value: 0 }, uTela: { value: null }, uRighe: { value: 0 }, uAccese: { value: 0 } })
+export const nuoveForme = () => ({ uForme: { value: new Float32Array(QUANTE) }, uSarto: { value: 0 }, uTela: { value: null }, uRighe: { value: 0 }, uAccese: { value: 0 } })
 const TESTA = `
 uniform highp sampler2D uTela; uniform float uForme[${QUANTE}]; uniform float uSarto; uniform int uRighe,uAccese;
 mat4 ossaDritte(vec3 r){ mat4 m=mat4(0.); vec3 p=(bindMatrix*vec4(r,1.)).xyz; for(int j=0;j<4;j++){ float w=skinWeight[j]; if(w<=0.) continue; mat4 B=getBoneMatrix(skinIndex[j]);
@@ -26,9 +26,8 @@ if(uSarto>.0 && disegno.w>.5 && disegno.w<1.5){
   ${normale ? 'vRil=mix(vRil,-c_*.01,uSarto); vNormal=normalize(mix(vNormal,normalize(normalMatrix*(mat3(bindMatrixInverse)*mat3(o_)*mat3(bindMatrix)*n_)),uSarto));' : ''}
 }
 `
-/** Nel materiale della tuta, dopo snoda(): vuole disegno, uMolle, uVento e i nomi di atleta.js. */
-export function cuciSarto(q, F, ombra = false) {
-  Object.assign(q.uniforms, F)
-  q.vertexShader = q.vertexShader.replace('#include <skinning_vertex>', `#include <skinning_vertex>`).replace('#include <begin_vertex>', '#include <begin_vertex>\nvec3 vivo_=vec3(0.);').replace('void main() {', TESTA + 'void main() {')
-  const fine = '#include <project_vertex>'; q.vertexShader = q.vertexShader.replace(fine, forma(!ombra) + fine)
+/** Nel materiale della tuta, dopo snoda() e le aggiunte di atleta.js (disegno, vivo_). */
+export function cuciSarto(q, F, normale = true) {
+  Object.assign(q.uniforms, F); q.vertexShader = q.vertexShader.replace('void main() {', TESTA + 'void main() {').replace('#include <project_vertex>', forma(normale) + '#include <project_vertex>')
 }
+export function ombraSarto(q, F) { q.vertexShader = q.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 disegno;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvec3 vivo_=vec3(0.);'); cuciSarto(q, F, false) }
