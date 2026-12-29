@@ -2,7 +2,7 @@
 // inizia(), passo(dt) → null | 'fatta' | { persa }, compito() per lo schermo e meta() per la freccia. Solo logica: quello che si vede
 // (porte, torce, slitta, notte) è descritto in X.cose e X.aria, e lo disegna scenografia.js. Le usano sia la storia sia i lavoretti.
 // X: { d, m, mondo, quota, caso, radio(id, testo, forza), suona(nome), fx(nome, dati), comparse, cose, aria, rampe, manda, lista }
-import { Comparsa, posto, lungo } from './comparse.js'
+import { Comparsa, posto, lungo, durata } from './comparse.js'
 import { cadi } from './caduta.js'
 
 const limita = (x, a, b) => Math.min(b, Math.max(a, x)), kmh = (v) => v * 3.6
@@ -29,10 +29,30 @@ class Tappa {
     if (!this.via) return null
     const P = lungo(this.via, d.x, d.z, this.s); this.s = P.s; this.l = P.l; this.tx = P.tx; this.tz = P.tz
     this.fuori = Math.abs(P.l) > this.via.w / 2 + 22 ? this.fuori + dt : Math.max(0, this.fuori - dt * 2)
-    for (const R = this.q.radio ?? []; this.detti < R.length && this.s >= R[this.detti][0] + this.da; this.detti++) this.X.radio(R[this.detti][1], R[this.detti][2])
+    for (const R = this.q.radio ?? []; this.detti < R.length && this.s >= R[this.detti][0] + this.da && !(this.conTe && R[this.detti][1] === this.q.chi && this.lontani() > 25) /* chi scende con te non parla a uno che non c'è: aspetta che arrivi */; this.detti++) this.X.radio(R[this.detti][1], R[this.detti][2])
     return this.fuori > 7 ? { persa: 'Fuori strada' } : null
   }
   arrivato() { return this.s >= this.a }
+  lontani(C = this.C) { return C ? Math.hypot(C.x - this.X.d.x, C.z - this.X.d.z) : 0 }
+  // ───── chi scende con te (Fabio: «mi aspettano, in maniera intelligente»). Chi scappa, chi gareggia, chi pedini e le guardie non passano di qui.
+  /** Parte da dove si trova, se è già lì vicino: fra una tappa e l'altra nessuno salta di posto. */
+  insieme(C, s, v, { amp = 1.2, onda = 42, scarto = 3 } = {}) {
+    const { d } = this.X; if (Math.hypot(C.x - d.x, C.z - d.z) < 25) { const P = lungo(this.via, C.x, C.z, this.s); s = P.s; scarto = P.l - amp * Math.sin(s * 6.283 / onda) }
+    C.segui(this.via, { s, v, amp, onda, scarto }); C.scatto = 4.5
+  }
+  /** Il suo passo è il tuo, `meta` metri più avanti. Se resti indietro rallenta, poi si ferma e ti aspetta; se cadi o ti fermi si ferma anche lui; riparte quando gli sei quasi accanto. */
+  passoCon(C, { meta = 3, corre = 13 } = {}) {
+    const { d } = this.X, g = C.s - this.s, fermo = d.caduta || d.v < 0.8
+    if (C.attende) { if (!fermo && g < 6 + d.v * 1.2) C.attende = false } else if (g > 25 || fermo && g > -1) C.attende = true
+    return C.attende ? 0 : fermo ? 4 : limita(d.v + (meta - g) * 0.5, 0, corre)
+  }
+  /** Sta di fianco a te, non sulla tua riga; e quando aspetta si mette di traverso e ti guarda arrivare. */
+  accanto(dt, C, largo = 3.8) {
+    const w = this.via.w / 2 - 2, l0 = this.l; C.parte ??= C.l < l0 ? -1 : 1; if (Math.abs(l0 + C.parte * largo) > w && Math.abs(l0) < w) C.parte = l0 > 0 ? -1 : 1
+    C.scarto += limita(limita(l0 + C.parte * largo, -w, w) - C.scarto, -1.8 * dt, 1.8 * dt) * Math.min(1, C.v / 4)
+    const { d } = this.X, base = Math.atan2(this.tx, -this.tz), q = Math.atan2(d.x - C.x, -(d.z - C.z)) - base, vuole = C.v < 1 && this.lontani(C) > 2 ? limita(Math.atan2(Math.sin(q), Math.cos(q)), -1.45, 1.45) : 0
+    C.volta += limita(vuole - C.volta, -1.8 * dt, 1.8 * dt); if (C.v < 0.3) C.mettiti(); if (C.attende) C.guarda = 'tu'
+  }
   meta() { return this.via ? this.punto(this.a) : null }
   punto(s, l = 0) { const P = posto(this.via, s, l); return { x: P.x, z: P.z, rotta: Math.atan2(P.tx, -P.tz), tx: P.tx, tz: P.tz } }
   get k() { return limita((this.s - this.da) / (this.a - this.da), 0, 1) }
@@ -94,13 +114,16 @@ class Brodo extends Tappa {
 class Scorta extends Tappa {
   inizia() {
     const C = this.C = this.X.persona(this.q.chi), P = this.punto(this.da + 6, 2.5); C.x = P.x; C.z = P.z; this.paura = 0; this.lontano = 0; this.voli = 0; this.vmax = this.q.vmax ?? 9.5
-    C.segui(this.via, { s: Math.max(0, this.da - 4), v: () => this.passoSuo(), amp: 1.8, onda: 40, scarto: 2 }); C.guarda = 'tu'; this.X.cose.push({ tipo: 'arrivo', ...this.punto(this.a) })
+    C.segui(this.via, { s: Math.max(0, this.da - 4), v: () => this.passoSuo(), amp: 1.2, onda: 40, scarto: 3 }); C.scatto = 4; C.guarda = 'tu'; this.X.cose.push({ tipo: 'arrivo', ...this.punto(this.a) })
   }
-  passoSuo() { const g = this.s - this.C.s; return g < 5 ? 0 : g < 12 ? Math.min(this.X.d.v * 0.9, 5) : Math.min(this.vmax * 1.1, Math.max(4.5, this.X.d.v * 0.98 + (g - 16) * 0.12)) }
+  get conTe() { return true }
+  /** Ti sta di fianco, un paio di metri più su: se rallenti rallenta, se ti fermi si ferma. Più forte di così però non sa andare. */
+  passoSuo() { const g = this.s - this.C.s, v = this.X.d.v; return v < 0.8 || this.X.d.caduta ? (g < 4 ? 0 : 3.5) : limita(v + (g - 2.5) * 0.3, 0, this.vmax * 1.1) }
   passo(dt) {
     const via = this.segui(dt); if (via) return via
     const C = this.C, d = this.X.d, g = this.s - C.s
-    if (C.fa === 'fermo' && this.voli) { C.segui(this.via, { s: C.s, v: () => this.passoSuo(), amp: 1.8, onda: 40, scarto: 2 }); C.senti({ triste: 0.6 }) }
+    if (C.fa === 'fermo' && this.voli) { this.insieme(C, C.s, () => this.passoSuo(), { onda: 40 }); C.senti({ triste: 0.6 }) }
+    if (C.fa === 'scia') this.accanto(dt, C, 4.2)
     const troppo = Math.max(0, d.v - this.vmax); this.paura = limita(this.paura + (g < 45 && C.fa === 'scia' ? troppo * 0.055 : 0) * dt - (troppo ? 0 : 0.07 * dt), 0, 1)
     C.senti({ stupore: this.paura, triste: this.paura * 0.6 }); C.frena = this.paura > 0.5 ? 1 : C.frena
     if (this.paura > 0.6 && !this.avvisato) { this.avvisato = true; this.X.radio(C.chi.id, this.q.piano ?? 'Più piano, per favore. Così non le sto dietro.') } else if (this.paura < 0.25) this.avvisato = false
@@ -360,25 +383,25 @@ class Ascolto extends Tappa {
   compito() { const r = this.r; return { figura: 'spia', testo: !this.sente ? 'Troppo veloce' : r < 6.5 ? 'Fermo…' : r < 48 ? this.parte : 'Ascolta', k: r < 6.5 ? this.fermo / 1.2 : this.forza ?? 0, tono: !this.sente ? 'male' : r < 48 ? 'bene' : 'occhio' } }
 }
 
-/** Scendere accanto a chi ti sospetta: né davanti né dietro, e quando ti guarda conta il doppio. */
+/** Scendere accanto a chi ti sospetta. Lui tiene il tuo passo e ti aspetta: il dubbio cresce solo se scappi via, gli stai alla larga o ti pianti senza motivo, e quando ti guarda conta il doppio. */
 class Fianco extends Tappa {
-  inizia() { const C = this.C = this.X.persona(this.q.chi); this.dubbio = this.q.sospetto ?? 0; this.sguardo = 9; this.guarda = false; this.bene = 0; C.segui(this.via, { s: this.da + 9, v: () => this.suo(), amp: 2.4, onda: 42, scarto: 3 }) }
-  suo() { const g = this.C.s - this.s; return g > 45 ? 3 : (this.guarda ? 6.2 : 8.6) + 1.2 * Math.sin(this.t * 0.5) }
+  inizia() { const C = this.C = this.X.persona(this.q.chi); this.dubbio = this.q.sospetto ?? 0; this.sguardo = 9; this.guarda = false; this.bene = 0; this.pianta = 0; this.insieme(C, this.da + 9, () => this.passoCon(C)) }
+  get conTe() { return true }
   get g() { return this.C.s - this.s }
-  get vicino() { const g = this.g; return g > -7 && g < 26 }
+  get vicino() { const g = this.g; return g > -12 && g < 20 && Math.abs(this.C.l - this.l) < 13 }
   passo(dt) {
     const via = this.segui(dt); if (via) return via
-    const C = this.C, d = this.X.d, ok = this.vicino && !d.caduta
+    const C = this.C, d = this.X.d, giu = !!d.caduta; this.accanto(dt, C); this.pianta = d.v < 0.8 && !giu ? this.pianta + dt : 0; const ok = giu || this.vicino && this.pianta < 9 // se cadi ti aspetta e basta: cadere non è sospetto
     if (this.t > 5 && (this.sguardo -= dt) < 0) { this.guarda = !this.guarda; this.sguardo = this.guarda ? 3.2 : 7 + 4 * this.X.caso(); C.guarda = this.guarda ? 'tu' : null; if (this.guarda) { C.fai('testa', 2); this.X.suona('occhio') } }
-    if (this.t > 4) this.dubbio = limita(this.dubbio + (ok ? -0.05 : 0.09 * (this.guarda ? 2 : 1) + (d.caduta ? 0.05 : 0)) * dt, 0, 1); if (ok) this.bene += dt
+    if (this.t > 4) this.dubbio = limita(this.dubbio + (ok ? -0.05 : 0.09 * (this.guarda ? 2 : 1)) * dt, 0, 1); if (ok) this.bene += dt
     C.senti({ rabbia: this.dubbio * 0.7 })
-    if (this.dubbio > 0.5 && !this.detto) { this.detto = true; this.X.radio(C.chi.id, this.g > 0 ? 'Perché resti indietro?' : 'Dove corri?') } else if (this.dubbio < 0.25) this.detto = false
+    if (this.dubbio > 0.5 && !this.detto) { this.detto = true; this.X.radio(C.chi.id, this.pianta > 9 ? 'Perché ti sei fermato?' : this.g < -10 ? 'Dove corri?' : 'Perché mi stai alla larga?') } else if (this.dubbio < 0.25) this.detto = false
     if (this.dubbio >= 1) return { persa: 'Ha aperto il tuo zaino' }
-    if (C.s < this.a || !this.arrivato()) return null
+    if (!this.arrivato()) return null
     this.X.tecnica('tonde', this.bene / Math.max(1, this.t)); return 'fatta'
   }
   meta() { return { x: this.C.x, z: this.C.z } }
-  compito() { const g = this.g; return { figura: 'sci', testo: g >= 26 ? 'Più vicino!' : g <= -7 ? 'Aspettalo!' : this.guarda ? 'Ti guarda' : this.manca, k: 1 - this.dubbio, tono: this.dubbio > 0.6 ? 'male' : !this.vicino || this.guarda ? 'occhio' : 'bene' } }
+  compito() { const g = this.g; return { figura: 'sci', testo: this.pianta > 6 ? 'Riparti!' : g <= -12 ? 'Aspettalo!' : !this.vicino ? 'Più vicino!' : this.guarda ? 'Ti guarda' : this.manca, k: 1 - this.dubbio, tono: this.dubbio > 0.6 ? 'male' : !this.vicino || this.guarda ? 'occhio' : 'bene' } }
 }
 
 /** Il pendio carico: ogni spigolata, salto o corsa lo carica. Quando i pali ronzano, il doppio. */
@@ -484,15 +507,16 @@ class Raggiungi extends Tappa {
   }
   get g() { return this.lista.find((g) => !g.fatto) }
   /** Va piano finché non arrivi, e se lo superi ti raggiunge lui: nessuno resta indietro per sempre. */
-  suo(g) { const C = g.C; if (C.s > this.a - 14) return 0; if (g !== this.g) return this.s < C.s - 60 ? 0 : 2.4; const e = C.s - this.s; return e < -4 ? 8.5 : e > 70 ? 2 : 5.2 }
+  suo(g) { const C = g.C; if (g.parla > 0) return this.passoCon(C, { meta: 1, corre: 9 }); if (C.s > this.a - 14 || g.fatto) return 0; if (g === this.g && this.lontani(C) < 14) return this.X.d.caduta ? 0 : limita(this.X.d.v + (1 - C.s + this.s) * 0.3, 0, 9) /* sei arrivato: scende con te */; if (g !== this.g) return this.s < C.s - 60 ? 0 : 2.4; const e = C.s - this.s; return e < -4 ? 8.5 : e > 70 ? 2 : 5.2 }
   passo(dt) {
     const via = this.segui(dt); if (via) return via
+    for (const q of this.lista) if (q.parla > 0) { this.accanto(dt, q.C, 3.4); if ((q.parla -= dt) <= 0) q.C.guarda = null } // finché ti sta parlando resta con te
     const { d } = this.X, g = this.g; this.C = g?.C; if (!g) return 'fatta'
     if ((this.resta -= dt) <= 0) return { persa: this.q.perde ?? 'Troppo tardi' }
     const r = this.r = Math.hypot(g.C.x - d.x, g.C.z - d.z), pari = Math.abs(d.v - g.C.v)
     if (r < 1.1 && pari > 4 && !this.botta) { this.botta = true; this.tagli++; this.X.suona('tonfo'); d.v *= 0.6 } else if (r > 4) this.botta = false
     g.con = r < 6.5 && pari < 4.5 && !d.caduta && !d.aria ? g.con + dt : Math.max(0, g.con - dt); g.C.guarda = r < 14 ? 'tu' : null
-    if (g.con > 1) { g.fatto = true; this.fatti++; this.X.suona('bene'); g.C.guarda = null; g.C.fai('annuisce', 1.6); g.C.vuole = 0; if (this.q.frasi?.[g.id]) this.X.radio(g.id, this.q.frasi[g.id]); if (this.g) return null; this.X.tecnica('tonde', 1 - this.tagli * 0.25); return 'fatta' }
+    if (g.con > 1) { g.fatto = true; this.fatti++; this.X.suona('bene'); g.C.guarda = 'tu'; g.C.fai('annuisce', 1.6); g.parla = this.q.frasi?.[g.id] ? durata(this.q.frasi[g.id]) : 1; if (this.q.frasi?.[g.id]) this.X.radio(g.id, this.q.frasi[g.id]); if (this.g) return null; this.X.tecnica('tonde', 1 - this.tagli * 0.25); return 'fatta' }
     return this.s > this.a + 4 ? { persa: this.q.perde ?? 'Troppo tardi' } : null
   }
   meta() { const C = (this.g ?? this.lista.at(-1)).C; return { x: C.x, z: C.z } }

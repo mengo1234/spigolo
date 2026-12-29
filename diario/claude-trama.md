@@ -391,3 +391,10 @@ Fermi per la registrazione, salvo correzioni di Fabio. Umore «neutro» vuol dir
 - Il cavo usciva dal mezzo delle gambe, grosso come un palo: adesso è sottile, parte dal fianco destro, scende morbido e corre di lato; da lontano si ingrossa fino a 7 volte.
 - Nelle scene con più persone chi parlava per secondo finiva dietro il vicino (47 righe tra telefono in piedi e steso). `Dialogo.coperto` lo capisce prima e cambia inquadratura. Prova nuova, senza grafica: `node prove/inquadrature.mjs`, con l'operatore vero.
 - **A schermo:** col telefono steso 26 battute con la scelta finiscono sotto la X. Corretto da voi in 7cef1c0a; qui `SCENE=testi` resta rossa finché la regia non unisce.
+
+### Chi scende con te ti aspetta (richiesta di Fabio, passata da schermo)
+- Prima Kassian andava a 8,6 m/s fissi. Ora chi accompagna (`fianco`, `scorta`, chi ti parla in `raggiungi`) tiene il tuo passo, di lato, a 4-7 metri; se cadi o ti fermi si ferma, si gira e ti guarda; riparte con te. Regola unica in `Tappa` (`insieme`, `passoCon`, `accanto`). Le sue battute aspettano se sei oltre 25 metri.
+- Non aspettano, apposta: chi scappa, chi gareggia, chi pedini, le guardie.
+- Kassian: il dubbio cresce se scappi (lui arriva a 47 km/h), gli stai alla larga o resti piantato più di 9 secondi. Cadere non è sospetto.
+- Prova: `node prove/compagni.mjs` (0, 10, 17, 34, 40 e 80 km/h, cadute, soste, curve larghe). **Non ancora visto in gioco.**
+- Preso il segno nuovo di schermo (ccd80733), più grande in `punta`. Da vedere in gioco con cavo nuovo, finale «tutti», proposta di Ilse e `guardie-buio`: `SCENE=filo,fianco,fine-tutti,ilse-proposta,guardie-buio`.

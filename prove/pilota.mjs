@@ -48,7 +48,7 @@ export function sciatore(H, S, bravo = true) {
     const p = Q === 'ronda' ? t.pali[t.i] : t.F; if (!p) return curva(0, 25, 25); const r = Math.hypot(p.x - d.x, p.z - d.z), v = Q === 'ronda' ? Math.min(10, 1 + r * 0.22) : Math.min(6.4, 1 + r * 0.22)
     if (r < 5) return ferma; const e = verso(d, p.x, p.z, 38, 80); if (d.v > v + 2.5) return ferma; return corpo({ spigolo: e, piega: 45, largo: d.v > v ? 1.65 : 1 }, ora)
   }
-  if (Q === 'fianco') { const g = t.g; if (g < 3) return d.v > 3 ? piano : ferma; if (g < 9 || d.v > t.C.v + 3) return corpo({ spigolo: verso(d, ...avanti(0, 25), 14, 25), largo: 1.6 }, ora); return curva(0, 26, 28, g > 20 ? 85 : 48) }
+  if (Q === 'fianco') return d.v > 10.5 ? corpo({ spigolo: verso(d, ...avanti(0, 25), 14, 25), largo: 1.6 }, ora) : curva(0, 26, 28, 48) // è lui che tiene il tuo passo
   if (Q === 'leggero') { const [x, z] = avanti(0, 35), max = t.ronza || t.onda < 0.8 ? 10 : 18; return corpo({ spigolo: verso(d, x, z, max, 24), piega: 45, largo: d.v > 9 ? 1.33 + limita((d.v - 9) * 0.1, 0, 0.35) : 1 }, ora) }
   if (Q === 'fuga') { const q = t.varchi.find((v) => v.s > t.s); if (q) { const P = posto(via, q.s, q.l), e = verso(d, P.x, P.z, 45, 90); return corpo({ spigolo: Math.abs(e) < 3 ? 0 : e, piega: 88 }, ora) } }
   if (Q === 'filo') { const l = t.linea(t.s + 9 + d.v * 0.5); return corpo({ spigolo: verso(d, ...avanti(l, 9 + d.v * 0.5), 45, 85), piega: 45, largo: d.v > 8.5 ? 1.33 + limita((d.v - 8.5) * 0.1, 0, 0.4) : 1 }, ora) }

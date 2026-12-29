@@ -166,7 +166,7 @@ export class Scenografia {
   /** Chi devi seguire, accompagnare o prendere ha una punta sopra la testa: rossa se ti sta guardando. */
   punta(H, d) {
     const t = H.storia.ora?.t, C = t && ['scorta', 'pedina', 'caccia', 'gara', 'fianco', 'raggiungi', 'passaggio'].includes(t.q.tipo) ? t.C : null, r = C ? Math.hypot(C.x - d.x, C.z - d.z) : 0; if (!C || r > 400 || H.dialogo) { this.freccia.visible = false; return }
-    const f = this.freccia, l = 0.42 + r * 0.017; f.visible = true; f.material.map = this.segno(segnoDi(t.q.tipo, C.scruta)); f.scale.set(l * 0.8, l, 1); f.position.set(C.x, (C.y ?? this.mondo.altezza(C.x, C.z)) + 2.1 + l * 0.5 + 0.06 * Math.sin(this.t * 5), C.z)
+    const f = this.freccia, l = 0.55 + r * 0.028; f.visible = true; f.material.map = this.segno(segnoDi(t.q.tipo, C.scruta)); f.scale.set(l * 0.8, l, 1); f.position.set(C.x, (C.y ?? this.mondo.altezza(C.x, C.z)) + 2.1 + l * 0.5 + 0.06 * Math.sin(this.t * 5), C.z)
   }
   faro() {
     if (!this.texRaggio) { const c = document.createElement('canvas'); c.width = 64; c.height = 256; const x = c.getContext('2d'), a = x.createLinearGradient(0, 0, 64, 0); a.addColorStop(0, 'rgba(255,255,255,0)'); a.addColorStop(0.5, '#fff'); a.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = a; x.fillRect(0, 0, 64, 256); const b = x.createLinearGradient(0, 0, 0, 256); b.addColorStop(0, 'rgba(0,0,0,1)'); b.addColorStop(0.75, 'rgba(0,0,0,.1)'); b.addColorStop(1, 'rgba(0,0,0,.5)'); x.globalCompositeOperation = 'destination-out'; x.fillStyle = b; x.fillRect(0, 0, 64, 256); this.texRaggio = new THREE.CanvasTexture(c) }
