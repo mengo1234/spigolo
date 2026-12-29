@@ -11,7 +11,7 @@ export const BACINO = 0, BUSTO = 1, TESTA = 2, MAND = 3, BR = [4, 7], AV = [5, 8
 /** Misure e ossa di un'età: 0 cucciolo (testone, corna appena spuntate, gambe corte), 1 adulto. ossa: [padre, dove gira, dove finisce]. */
 export function misureYeti(e) {
   const m = (b, a) => b + (a - b) * e, Y = (y) => m(y * 0.87 + max(0, y - 1.46) * 0.16, y), h = m(1.52, 1), N = [0, 2.26, 0.12], T = ([x, y, z]) => [x * h, Y(N[1]) + (y - N[1]) * h, N[2] + (z - N[2]) * h]
-  const OCCHIO = [m(0.098, 0.091), m(2.528, 2.546), m(0.612, 0.634)]
+  const OCCHIO = [m(0.098, 0.091), m(2.528, 2.546), m(0.598, 0.634)]
   const spalla = (l) => [l * m(0.56, 0.74), Y(2.14), 0], gomito = (l) => [l * m(0.80, 1.08), m(1.51, 1.46), 0.01], polso = (l) => [l * m(0.92, 1.25), m(1.08, 0.82), 0.08], punta = (l) => [l * m(0.95, 1.29), m(0.76, 0.50), 0.12]
   const anca = (l) => [l * m(0.27, 0.32), Y(1.1), 0], ginocchio = (l) => [l * m(0.32, 0.37), Y(0.62), 0.05], caviglia = (l) => [l * m(0.34, 0.40), 0.16, 0]
   const ossa = [[-1, [0, Y(1.16), 0], [0, Y(1.4), 0]], [0, [0, Y(1.46), 0], [0, Y(2.2), -0.02]], [1, T([0, 2.32, 0.24]), T([0, 2.52, 0.42])], [2, T([0, 2.33, 0.44]), T([0, 2.24, 0.64])]]
@@ -125,7 +125,7 @@ export function* scolpisciYeti(e = 1) {
   for (const [i, l] of [-1, 1].entries()) {
     const [ex, ey, ez] = [l * OCCHIO[0], OCCHIO[1], OCCHIO[2] - m(0.012, 0)], asse = V(l * 0.20, 0.0, 1).normalize(), iride = m(0.72, 0.880), pupilla = m(0.93, 0.982)
     add(new THREE.SphereGeometry(R, 40, 44).rotateX(PI / 2).rotateY(l * 0.20).translate(ex, ey, ez), TESTA, (k, x, y, z) => { const w = V(x - ex, y - ey, z - ez).normalize(), a = w.dot(asse), an = Math.atan2(w.y, w.x), raggi = 0.75 + 0.25 * sin(an * 23) * sin(an * 7 + 1); if (a > pupilla) k.set('#02060c'); else if (a > iride) k.set('#1f6c96').lerp(new THREE.Color('#86cfe0'), lim((a - iride) / (pupilla - iride) * 1.1, 0, 1) * raggi).multiplyScalar(liscio(iride, iride + 0.02, a) * 0.8 + 0.2); else k.set('#2a2523') }, 0.05, true)
-    add(palla(R * 1.12, [0, 0, 0], [1, 1, 1], 28, 12, 0, 2 * PI, 0, PI / 2).rotateX(m(-0.05, 0.10)).rotateZ(l * m(0.05, 0.30)).translate(ex, ey, ez), PALP, e ? SCURA : '#5e524e', 0.5, true); add(palla(R * 1.08, [0, 0, 0], [1, 1, 1], 28, 8, 0, 2 * PI, PI * 0.5, PI / 2).rotateX(m(0.30, 0.12)).translate(ex, ey, ez), TESTA, e ? SCURA : '#5e524e', 0.5, true)
+    add(palla(R * 1.12, [0, 0, 0], [1, 1, 1], 28, 12, 0, 2 * PI, 0, PI / 2).rotateX(m(0.24, 0.10)).rotateZ(l * m(0.05, 0.30)).translate(ex, ey, ez), PALP, e ? SCURA : '#5e524e', 0.5, true); add(palla(R * 1.08, [0, 0, 0], [1, 1, 1], 28, 8, 0, 2 * PI, PI * 0.5, PI / 2).rotateX(m(0.10, 0.12)).translate(ex, ey, ez), TESTA, e ? SCURA : '#5e524e', 0.5, true)
     const dente = (b, x, y, z, su, lungo, r) => tubo([[l * x, y - su * 0.02, z - 0.006], [l * x, y + su * lungo * 0.5, z + 0.006], [l * (x - 0.004), y + su * lungo, z - 0.004]], (u) => r * (1 - u ** 1.6) ** 0.8, 8, 9, osseo('#f4ecd8', '#b99f6e'), b, 0.28, true), zz = m(-0.03, 0)
     dente(MAND, m(0.062, 0.096), m(2.306, 2.286), m(0.690, 0.722) + zz, 1, m(0.026, 0.082), m(0.009, 0.0185)); if (e) for (const [x, z, a] of [[0.121, 0.672, 0.030], [0.066, 0.752, 0.026], [0.040, 0.764, 0.024], [0.0135, 0.770, 0.024]]) dente(MAND, x, 2.284, z + zz, 1, a, 0.0140)
     if (e) dente(TESTA, 0.074, 2.332, 0.768 + zz, -1, 0.066, 0.0165); if (e) for (const [x, z, a] of [[0.112, 0.720, 0.030], [0.044, 0.790, 0.026], [0.0150, 0.798, 0.026]]) dente(TESTA, x, 2.330, z + zz, -1, a, 0.0145)
