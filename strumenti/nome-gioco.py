@@ -49,5 +49,5 @@ if len(sys.argv) > 2: # anteprima: lo stesso disegno, a mano, sul rosa
     o.resize((W // 2, H // 2), Image.LANCZOS).save(sys.argv[2])
 else:
     scrivi = lambda f, t: open(f, 'w', encoding='utf8', newline='\n').write(t); scrivi('src/caricamento/nome.svg', svg); t = open('index.html', encoding='utf8').read()
-    for r, v in ((r'(<title>).*?(</title>)', titolo), (r'(<header class="logo">\s*<h1>).*?(</h1>)', corto), (r'(<p><b>)[^<]*(</b><span id="attesaT")', corto)): t, c = re.subn(r, lambda m: m[1] + v + m[2], t, count=1); assert c, r
+    for r, v in ((r'(<title>).*?(</title>)', titolo), (r'(<header class="logo">\s*)<h1.*?(</h1>)', f'<h1 style="--bordo: {-(my + 12) / h * 100:.1f}%">{corto}'), (r'(<p><b>)[^<]*(</b><span id="attesaT")', corto)): t, c = re.subn(r, lambda m: m[1] + v + m[2], t, count=1); assert c, r
     scrivi('index.html', t); m = json.load(open('public/manifest.webmanifest', encoding='utf8')); m['name'], m['short_name'] = titolo, corto; scrivi('public/manifest.webmanifest', json.dumps(m, ensure_ascii=False, separators=(',', ':')) + '\n'); print(titolo)
