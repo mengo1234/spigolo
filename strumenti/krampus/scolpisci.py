@@ -28,7 +28,7 @@ def solco(P,w,f,x=None,zmin=2.): # un colpo di sgorbia visto da davanti: [x,y] ;
     O=torch.zeros_like(X); O[k_]=o*f*((z-zmin)/3).clamp(0,1); return O
 def sgorbia(D,seme): # colpi di sgorbia larghi: conche poco fonde accostate, con lo spigolo vivo fra l'una e l'altra
     from scipy.spatial import cKDTree
-    r=np.random.default_rng(seme); k=(D.abs()<.6).nonzero(as_tuple=True); P=np.stack([(k[i].numpy()*H+LO[i]) for i in range(3)],1); vol=np.prod(np.array(N)*H); C=r.uniform(LO,LO+np.array(N)*H,(int(vol/2.6),3)); d,_=cKDTree(C*[1.25,.8,1]).query(P*[1.25,.8,1],k=1,workers=8); v=np.clip(d/1.05,0,1)**2*.115-.05; D=D.clone(); D[k]=D[k]-torch.from_numpy(v.astype(np.float32)); return D
+    r=np.random.default_rng(seme); k=(D.abs()<.6).nonzero(as_tuple=True); P=np.stack([(k[i].numpy()*H+LO[i]) for i in range(3)],1); vol=np.prod(np.array(N)*H); C=r.uniform(LO,LO+np.array(N)*H,(int(vol/2.6/F.get('scalpello',1)),3)); g_=F.get('scalpello',1)**(1/3); d,_=cKDTree(C*[1.25,.8,1]).query(P*[1.25,.8,1],k=1,workers=8); v=(np.clip(d/1.05/g_,0,1)**2*.115-.05)*g_**2.6; D=D.clone(); D[k]=D[k]-torch.from_numpy(v.astype(np.float32)); return D
 G=dict(sgorbia=sgorbia,X=X,Y=Y,Z=Z,XA=XA,XS=XS,YA=YA,ell=ell,rotolo=rotolo,piu=piu,meno=meno,solco=solco,torch=torch,np=np)
 for pezzo,(tutto,denti,lingua) in F['fa'](G,F).items():
     vuoto=torch.full_like(X,9.); np.savez(f'{DOVE}/{chi}-{pezzo}.npz',lo=LO,h=H,passo=N,tutto=torch.minimum(torch.minimum(tutto,denti if denti is not None else vuoto),lingua if lingua is not None else vuoto).numpy(),denti=(denti if denti is not None else vuoto).numpy(),lingua=(lingua if lingua is not None else vuoto).numpy())
