@@ -368,6 +368,8 @@ def perse(vero, sentito):
         else:
             da += meglio[1] + k - 1
     return male / max(1, len(conta))
+# quanto forte, se il copione lo dice: decibel in più, quanto deve muoversi la voce, passo
+FORZE = {'piano': (-3.5, -.3, .96), 'normale': (0, 0, 1), 'alta': (1.2, .3, 1.02), 'grido': (2.2, .7, 1.04)}
 
 
 def incidi(modello, copione, cartella, parte, parti, rifai=None):
@@ -385,9 +387,14 @@ def incidi(modello, copione, cartella, parte, parti, rifai=None):
     for i, q in [(i, q) for i, q in enumerate(righe) if not rifai or str(i) in toni][int(parte)::int(parti)]:
         P = cast[q.get('timbro') or {'p0': 'luca', 'p1': 'marta', 'p2': 'samuel', 'p3': 'otto', 'p4': 'nives', 'p5': 'jonas'}.get(q['chi'], q['chi'])]  # timbro: chi presta la voce, quando chi parla è la folla
         ritmo, forza, pausa, vivo = UMORI[q['umore']]
+        su, mossa, svelta = FORZE[q.get('forza') or 'normale']
+        ritmo, forza, vivo = ritmo * svelta, forza + su, vivo + mossa
         st, tedesco = S.stile(P['pesi'], P['passo'], P['intreccio']), q['lingua'] == 'de'
+        legge_tutto = q['testo'] if re.search(r'[.!?…]$', q['testo']) else q['testo'] + '.'  # una scelta scritta senza punto si legge comunque fino in fondo
+        if q.get('lettura'):
+            ritmo, vivo = ritmo * 1.05, vivo + .4  # la seconda lettura della stessa frase è un po' più svelta e più mossa
         unite = []
-        for f in (f.strip() for f in re.findall(r'[^.!?…]*[.!?…]+|[^.!?…]+$', q['testo'])):
+        for f in (f.strip() for f in re.findall(r'[^.!?…]*[.!?…]+|[^.!?…]+$', legge_tutto)):
             if not re.search(r'\w', f):
                 continue
             if unite and len(unite[-1]) < 14:
@@ -401,9 +408,12 @@ def incidi(modello, copione, cartella, parte, parti, rifai=None):
         prese = []
         def presa(n, legge, nome):
             pezzi = []
-            for k, f in enumerate(unite):
+            modi = rifai and len(toni[str(i)]) > 2 and isinstance(toni[str(i)][2], list) and toni[str(i)][2]  # più modi di scriverla: certe frasi brevi scritte in un modo fanno delirare il modello, in un altro no
+            for k, f in enumerate([modi[n % len(modi)]] if modi else unite):
                 lingua, letto = ('de', f) if tedesco else legge(f)
-                y = S.dice(letto, st, 5000 + 41 * i + 11 * n + k, lingua, P['ritmo'] * ritmo * (.8 if rifai and n % 2 else .9 if rifai else 1), 14, P['corpo'])
+                if q.get('suono') and k == 0 and n % 3 < 2:
+                    letto = f"<{q['suono']}> {letto}"  # laugh, breath, sigh: li sa fare il modello; una presa su tre resta senza, se il suono si mangia le parole
+                y = S.dice(letto, st, 5000 + 41 * i + 11 * n + k, lingua, P['ritmo'] * ritmo * ((.85, .92, 1, 1.08)[n // 4 % 4] if rifai else 1), 14, P['corpo'])
                 forte = np.flatnonzero(abs(y) > .012)
                 if not len(forte):
                     return
@@ -422,13 +432,13 @@ def incidi(modello, copione, cartella, parte, parti, rifai=None):
                 fuori = max(0, abs(np.log2(max(v['f0'], 1) / tono)) - .2) + max(0, corre - (1.15 if rifai else 1.35)) + 3 * max(0, .6 - corre)
                 via = distanza(q['testo'], sentito)  # sui suoni: un numero scritto in cifre non è un errore, una frase che continua a vanvera sì
             prese.append((-3 * fuori - 4 * via - 2 * err + .5 * vivo * min(v['corsa'], 14) / 14 + .5 * v['pulita'], n, y, sentito, err, via, v, nome, fuori))
-        for n in range(20, 28) if rifai else range(3):
+        for n in range(20, 36) if rifai else [0, 1, 2, 40, 41, 42] if q.get('forza') in ('alta', 'grido') or q.get('dove', '').startswith('krampus sfida') else range(3):  # le frasi forti e le sfide hanno il doppio delle prove
             presa(n, ACCENTI[P['accento']], P['accento'])
         if P['accento'] != 'pulito' and min(p[5] + (p[8] if 'tono' in q and not rifai else 0) for p in prese) > .04:
-            for n in range(28, 36) if rifai else range(3, 7):
+            for n in range(36, 44) if rifai else range(3, 7):
                 presa(n, lieve if P['accento'] == 'altoatesino' else pulito, 'lieve')
         elif min(p[5] for p in prese) > .04:
-            for n in range(28, 36) if rifai else range(3, 6):
+            for n in range(36, 44) if rifai else range(3, 6):
                 presa(n, pulito, 'pulito')
         voto, n, y, sentito, err, via, v, nome, _ = max(prese, key=lambda p: p[0])
         y = y * (10**((-19 + forza) / 20) / np.sqrt(np.mean(y[abs(y) > .02]**2)))
