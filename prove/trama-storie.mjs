@@ -58,6 +58,11 @@ for (const [nome, storia, q, sceglie, attese, scena] of [
 }
 
 if (tocca('resto')) {
+{ // quando Toni si volta tu sei fermo di traverso: la camera (come in scena.js) lo deve tenere nel telefono in piedi, e non dietro Bomba
+  const W = (k) => Math.atan2(Math.sin(k), Math.cos(k)), G = gioca(nuovo(base('macchia')), { caso: seme(77) }), A = []; G.vai('macchia'); let yaw = G.S.d.rotta
+  G.fino(() => { const t = G.H.storia.ora?.t, d = G.S.d; yaw += W((d.bada ?? d.corsa ?? d.rotta) - yaw) * (1 - Math.exp(-DT * 3.4)); d.bada = null; if (t?.C?.scruta && t.fase === 'guarda') A.push(Math.abs(W(Math.atan2(t.C.x - d.x + Math.sin(yaw) * 5, d.z + Math.cos(yaw) * 5 - t.C.z) - yaw)) * 57.3); return !G.H.storia.ora }, 500)
+  const fuori = A.filter((k) => k > 14).length / A.length, coperto = A.filter((k) => k < 4).length / A.length; prova('Toni che si volta resta in quadro', A.length > 300 && fuori < 0.08 && coperto < 0.12, `fuori ${(fuori * 100).toFixed(0)}%, coperto ${(coperto * 100).toFixed(0)}%`)
+}
 // ───────── ogni prova si può perdere, e poi si passa
 const fermo = (t, d, H) => corpo({ lato: 75 }, H.t * 1000), dritto = (t, d, H) => corpo({ spigolo: verso(d, ...((P) => [P.x, P.z])(posto(t.via, Math.min(t.s + 30, t.via.lunga), 0)), 40, 80), piega: 88 }, H.t * 1000), frena = (t, d, H) => corpo({ largo: 1.8, spigolo: verso(d, ...((P) => [P.x, P.z])(posto(t.via, Math.min(t.s + 30, t.via.lunga), 0)), 12, 25) }, H.t * 1000)
 for (const [id, tipo, come, guida, frase] of [
