@@ -77,9 +77,24 @@ Due giri, prima e dopo, con foto guardate una per una. Giro 52506414557 per tutt
 - Sbuffo bianco davanti all'abete: è la neve che cade da un ramo carico, fotografata a metà. Era fatta di dischi grandi e sfocati. Ora è un velo di granelli più fini.
 - Casette nel ceppo: gradini di tavole chiare con le fessure, neve spalata bassa ai lati che copre le teste dei gradini, neve irregolare sulle radici al posto delle palle.
 
+Il prato non è più lento per colpa delle latifoglie. Misura sui Mac, stessa pagina, stessi alberi una volta come larici e una come latifoglie, cinque volte a testa, alternati (mediana delle cinque):
+
+| Posto | Giro | Larici | Latifoglie |
+|---|---|---|---|
+| prato | 52544049612 | 34,7 ms | 34,2 ms |
+| prato | 52553006486 | 32,7 ms | 31,3 ms |
+| torrente | 52544049612 | 122,1 ms | 139,1 ms |
+| torrente | 52553006486 | 114,4 ms | 114,5 ms |
+
+Al torrente il primo giro dava le latifoglie più lente, il secondo no: lì anche togliendole del tutto il tempo resta uguale (116,4 ms). Il 36,9 → 51,7 di prima veniva da due giri separati, uno dopo l'altro. Questa misura confronta le due specie col codice di adesso: non dice quanto costa il codice nuovo a tutti gli alberi rispetto a prima.
+
+Visto in partita: marciapiede, prato, bosco, casette. Visto solo nello studio, a fotogrammi fermi: l'albero che si dirada, i tre scheletri da 12 a 160 m, lo sbuffo, i pezzi di neve dei vialetti.
+
 ## Difetti piccoli rimasti
 
 - Padiglione: sul fronte del banco c'è una macchia di legno di un altro colore, con bordi a triangolo. C'era già prima.
 - Mano nuda sul bastone: il mignolo entra nel manico di quasi 5 mm. C'era già prima, non si vede col guanto.
 - La latifoglia fra 30 e 60 m ha i rametti un po' più grossi che da vicino.
 - Non ho visto i movimenti in un filmato, solo istanti fermi.
+- Neve sulle radici delle casette: da 2 m il contorno è ancora un po' a spigoli.
+- La dissolvenza dell'albero in movimento non è stata vista in un filmato.

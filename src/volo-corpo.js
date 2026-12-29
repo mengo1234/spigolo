@@ -26,10 +26,10 @@ export class Ritmo {
   constructor() { this.k = 0; this.dopo = 9; this.lento = 0; this.salti = 0; this.male = 0; this.forza = 0; this.era = false; this.stile = { ampio: 1, lato: 1, fase: 0 } }
   passo(d, T, p, dt) {
     const a = +d.aria || 0; this.t = (this.t ?? 0) + dt
-    if (a && !this.era) { const n = ++this.salti, c = (q) => { const v = Math.sin((n + (d.guardia === 'goofy' ? 0.5 : 0)) * q) * 43758.5; return v - Math.floor(v) }; this.stile = { ampio: 0.9 + 0.2 * c(12.9), lato: c(78.2) > 0.5 ? 1 : -1, fase: 6.28 * c(39.3) }; this.male = 0; this.lungo = 0 }
-    if (!a && this.era) { this.dopo = 0; this.forza = dolce(0.25, 0.9, this.lungo) * limita((d.tonfo?.vn ?? 3) / 6, 0.35, 1.1); const storto = Math.abs(T?.resto ?? 0); this.male = limita(Math.max(T?.sbanda ?? 0, storto * 1.1, d.sbando ?? 0), 0, 1); this.verso = Math.sign(T?.resto || T?.latoS || 1) }
+    if (a && !this.era) { const n = ++this.salti, c = (q) => { const v = Math.sin((n + (d.guardia === 'goofy' ? 0.5 : 0)) * q) * 43758.5; return v - Math.floor(v) }; this.stile = { ampio: 0.9 + 0.2 * c(12.9), lato: c(78.2) > 0.5 ? 1 : -1, fase: 6.28 * c(39.3) }; this.male = 0; this.lungo = 0; this.errore = 0 }
+    if (!a && this.era) { this.dopo = 0; this.forza = dolce(0.25, 0.9, this.lungo) * limita((d.tonfo?.vn ?? 3) / 6, 0.35, 1.1); const storto = Math.abs(T?.resto ?? 0); this.male = limita(Math.max(T?.sbanda ?? 0, storto * 1.1, d.sbando ?? 0, 0.6 * (this.errore ?? 0) /* chi ha sbagliato in aria arriva scomposto */), 0, 1); this.verso = Math.sign(T?.resto || T?.latoS || 1) }
     else if (!a) { this.dopo += dt; if (this.dopo < 0.12) this.male = Math.max(this.male, limita(T?.sbanda ?? 0, 0, 1), limita(Math.abs(T?.resto ?? 0) * 1.1, 0, 1)) }
-    this.era = !!a; if (a) this.lungo = Math.max(this.lungo ?? 0, a + (p.tocca ?? 0))
+    if (a) this.errore = Math.max(this.errore ?? 0, limita(T?.sbanda ?? 0, 0, 1)); this.era = !!a; if (a) this.lungo = Math.max(this.lungo ?? 0, a + (p.tocca ?? 0))
     this.fretta = limita(1.25 / Math.max(0.5, this.lungo ?? 1.25), 1, 1.5) // salto corto: alla presa si va più svelti
     this.aria = a; this.tocca = a ? p.tocca ?? 1 : 0; this.grande = a ? dolce(0.35, 0.75, this.lungo) : 0
     this.carica = a ? 0 : limita(d.carica ?? 0, 0, 1)
@@ -76,7 +76,7 @@ export function gestoSci(p, R, T) {
   return o
 }
 
-const PRONTE = { piega: 24, bustoAvanti: 16, base: 15, apre: 14, raccolta: 17, rollio: 11, beccheggio: 11, giroSpalle: 17, testaS: 20, testaG: 20, testaL: 18, angolazione: 13, avanti: 18, alzaS: 17, alzaD: 17, passoS: 14, passoD: 14 }, ARTI = { sopra: 17, sotto: 15 }
+const PRONTE = { piega: 24, bustoAvanti: 16, base: 15, apre: 14, raccolta: 13, rollio: 11, beccheggio: 11, giroSpalle: 17, testaS: 20, testaG: 20, testaL: 18, angolazione: 13, avanti: 18, alzaS: 17, alzaD: 17, passoS: 14, passoD: 14 }, ARTI = { sopra: 17, sotto: 15 }
 /** Dalla mira al corpo: ogni numero della posa passa dalla sua molla. Fuori dal salto la posa resta com'è. */
 export class CorpoSci {
   constructor() { this.R = new Ritmo(); this.M = {}; this.presa = new Molla(17); this.presa.metti([0]); this.mano = new Molla(22); this.mano.metti([0]) }
