@@ -118,7 +118,7 @@ export class Radio {
   banchi(M) { if (this.sale) return this.sale; const Q = M.paese?.quartiere?.lista; if (!Q) return []; return (this.sale = Q.flatMap((q) => (q.case ?? []).filter((c) => c.che === 'biglietteria').map(({ c }) => ({ x: c.x, z: c.z })))) }
   verso(p, d) { const e = this.camera?.matrixWorld?.elements, l = e && Math.hypot(e[0], e[2]); if (!l) return 0; const dx = p.x - d.x, dz = p.z - d.z; return limita((dx * e[0] + dz * e[2]) / l / Math.max(4, Math.hypot(dx, dz)), -0.85, 0.85) }
   /** 0 pulita, 1 quasi persa: la quota (nei metri del gioco il paese sta a -500 e le cime a +340), e il maltempo che ci mette del suo. */
-  disturbo(M, d) { const h = M.grezza?.(d.x, d.z) ?? 0, { tempo } = this.fuori(); return limita(0.75 * liscio(60, 330, h) + (tempo === 'bufera' ? 0.35 : tempo === 'nevicata' ? 0.12 : 0)) }
+  disturbo(M, d) { const h = M.grezza?.(d.x, d.z) ?? 0, { tempo } = this.fuori(); return limita(0.75 * liscio(0, 300, h) + (tempo === 'bufera' ? 0.35 : tempo === 'nevicata' ? 0.12 : 0)) }
 
   // ───────── Il suono
   collega() {
@@ -166,9 +166,10 @@ export class Radio {
     this.t += dt; if (this.mostra && this.t > this.mostra) { this.mostra = 0; this.box?.classList.remove('su') } if (this.t < this.dopo) return; this.dopo = this.t + 0.1; this.S = S; this.camera = camera; this.parlano = parlano
     const d = S?.d, M = S?.giro && S.R?.mondo; if (!d || !this.collega()) return; const t = this.c.currentTime; this.M = M || null
     if (M && (this.poll = (this.poll ?? 0) - 1) < 0) { this.poll = 10; this.sorveglia(M, d) }
-    const festa = limita((M?.festa?.forza ?? 0) * 3), P = M ? this.apparecchio(S, M, d) : null, caccia = (S.R?.extra?.azione?.carabinieri?.stelle ?? 0) > 0, v = P?.st ? P.x * (1 - festa) * (caccia && P.tipo !== 'rifugio' ? 0.55 : 1) : 0
+    const P = M ? this.apparecchio(S, M, d) : null, caccia = (S.R?.extra?.azione?.carabinieri?.stelle ?? 0) > 0, chiuso = P && (P.tipo === 'auto' || P.tipo === 'gatto' || P.tipo === 'rifugio'), v = P?.st ? P.x * (chiuso ? 1 : 1 - liscio(0.15, 0.5, M.festa?.forza ?? 0)) * (caccia && P.tipo !== 'rifugio' ? 0.55 : 1) : 0
     if (P?.tipo !== this.dove?.tipo && P && (P.tipo === 'auto' || P.tipo === 'gatto')) this.cartello(P.st ? STAZIONI[P.st] : 'Radio spenta', 3.5, globalThis.matchMedia?.('(pointer:fine)').matches ? 'T cambia stazione' : '')
     this.dove = P; this.livello = v * (P && P.tipo !== 'muro' && P.tipo !== 'fuori' ? 1 : 0.4)
+    if (M?.festa?.musica) M.festa.musica.sotto = !P || P.tipo === 'muro' || P.tipo === 'fuori' ? 0 : chiuso ? v : 0.6 * v // in cabina la terrazza resta di là dal vetro; fuori, da vicino, comanda lei
     if (v < 0.02) { if (this.accesa) { this.accesa = false; this.metti(this.esce.gain, 0, 0.15); this.zitta = t + 1 } else if (this.zitta && t > this.zitta) { this.zitta = 0; this.manda(null, t); this.accendiFruscio(false); this.onda = null; this.pan.disconnect(); this.staccata = true; this.vuota = t + 30 } else if (this.vuota && t > this.vuota) { this.vuota = 0; this.dischi.clear() } return }
     const A = APPARECCHI[P.tipo], male = A[6] * this.disturbo(M, d), gira = this.t < (this.gira ?? 0); this.accesa = true; this.zitta = this.vuota = 0; if (this.staccata) { this.staccata = false; this.pan.connect(this.s.etere) } this.male = male
     const St = this.stazioni[P.st]; if (this.onda !== St) { this.manda(null, t); this.onda = St } St.riempi(t)
