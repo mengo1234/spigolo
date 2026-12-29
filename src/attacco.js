@@ -53,6 +53,8 @@ export function dove(scena) {
   const d = scena.d, M = scena.ap, n = M.normale(d.x, d.z).clone(), f = V(Math.sin(d.rotta), 0, -Math.cos(d.rotta)); f.addScaledVector(n, -f.dot(n)).normalize(); const r = V().crossVectors(f, n)
   const qui = new THREE.Matrix4().makeBasis(r, n, f.clone().negate()).setPosition(d.x, (d.y ?? M.altezza(d.x, d.z)) - (d.affondo ?? 0), d.z); return { n, f, r, qui, inv: qui.clone().invert() }
 }
+/** Chi era bloccato e viene messo accanto agli sci: la posa di partenza lo segue tutta intera, se no i piedi restano dov'era e la gamba si stira. */
+export function accosta(W, p) { const c = W.piedi[0].p.clone().add(W.piedi[1].p).multiplyScalar(0.5), v = V(p.x - c.x, 0, p.z - c.z); if (v.length() < 0.6) return false; v.y = p.y - Math.min(W.piedi[0].p.y, W.piedi[1].p.y); W.a.add(v); for (const q of W.m) q.add(v); for (const P of W.piedi) P.p.add(v); return true }
 /** Il punto fermo di partenza: dove sono sci, scarponi, bastoni e mani adesso, visti dagli sci. */
 export function inizia(K, scena) {
   const tu = scena.tu, d = scena.d, M = scena.ap, { n, f, r, qui, inv } = dove(scena); K.qui = qui; K.inv = inv; K.lx = limita(r.y / n.y, -0.7, 0.7); K.lz = limita(-f.y / n.y, -0.7, 0.7)
@@ -60,7 +62,7 @@ export function inizia(K, scena) {
   const B = tu.atleta?.braccia, giu = (b) => GIU.clone().applyQuaternion(b.quaternion); K.off = [0, 1].map((i) => B ? B[i].polso.clone().sub(tu.bastoni[i].position) : V(0, 0.08, 0.05))
   if (K.verso > 0) { K.S = tu.piedi.map((P) => ({ p: P.position.clone(), q: P.quaternion.clone() })); K.B = [-K.S[0].p.x, K.S[1].p.x]; K.grip = tu.bastoni.map((b) => A3(b.position)); K.tip = tu.bastoni.map((b) => A3(b.position.clone().addScaledVector(giu(b), ASTA))) }
   else {
-    tu.sotto?.copy(n); K.W = fotografa(tu); const m = K.mezzo ?? MEZZO, qi = Q().setFromRotationMatrix(new THREE.Matrix4().extractRotation(K.inv)); K.B = [m, m]; K.S = [0, 1].map((i) => ({ p: V(i ? m : -m, 0, -INDIETRO), q: Q() })); K.da = K.W.piedi.map((P) => { const p = P.p.clone().applyMatrix4(K.inv), q = qi.clone().multiply(P.q), a = V(0, 0, -1).applyQuaternion(q); return { p, q, giro: Math.atan2(a.x, -a.z) } })
+    tu.sotto?.copy(n); K.W = fotografa(tu); const m = K.mezzo ?? MEZZO; accosta(K.W, V(m + LARGO, 0, 0).applyMatrix4(qui)); const qi = Q().setFromRotationMatrix(new THREE.Matrix4().extractRotation(K.inv)); K.B = [m, m]; K.S = [0, 1].map((i) => ({ p: V(i ? m : -m, 0, -INDIETRO), q: Q() })); K.da = K.W.piedi.map((P) => { const p = P.p.clone().applyMatrix4(K.inv), q = qi.clone().multiply(P.q), a = V(0, 0, -1).applyQuaternion(q); return { p, q, giro: Math.atan2(a.x, -a.z) } })
     const L = (K.aste ?? []).map((o) => ({ p: o.position.clone().applyMatrix4(K.inv), d: GIU.clone().applyQuaternion(o.quaternion).transformDirection(K.inv) })).sort((a, b) => a.p.x - b.p.x)
     K.piantati = L.length === 2 && L.every((a) => a.d.y < -0.75 && Math.hypot(a.p.x - m - LARGO, a.p.z) < 1.1); const G = K.piantati ? L : [-1, 1].map((l) => { const p = V(m + LARGO + 0.3 * l, 0.98, -0.42), t = V(m + LARGO + 0.42 * l, 0.02, -0.3); return { p, d: t.sub(p).normalize() } })
     K.vie = G; K.grip = G.map((a) => A3(a.p)); K.tip = G.map((a) => A3(a.p.clone().addScaledVector(a.d, ASTA)))
