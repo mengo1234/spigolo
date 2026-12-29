@@ -103,7 +103,7 @@ export class GentePaese {
     if (r === 'auto') return [{ ...salta, da: 'auto', t: 0 }, ...sale, { k: 'vai', a: 'auto' }, { k: 'sale' }]
     return [...sale, ...uno([[{ k: 'vai', a: 'sala' }, { ...salta, da: 'sala', t: fra(15, 50) }], [{ k: 'vai', a: 'fermata', largo: 2.2 }, { k: 'bus' }, { ...salta, da: 'bus', t: fra(10, 30) }], [{ k: 'vai', a: uno(['ovest', 'est']) }, { ...salta, da: 'bordo', t: fra(8, 25) }]])]
   }
-  avanti(p) { const m = p.m; m.via = m.vuole = null; m.f = 0; m.n = (m.n ?? -1) + 1; if (!m.piano || m.n >= m.piano.length) { m.piano = this.piano(p); m.n = 0 } }
+  avanti(p) { const m = p.m; m.via = m.vuole = null; m.f = 0; m.n = (m.n ?? -1) + 1; if (!m.piano || m.n >= m.piano.length) { const su = m.piano?.at(-1), P = this.piano(p); m.piano = su?.k === 'scala' && su.su && P[0].da !== 'scala' ? [{ k: 'assente', da: 'scala', t: fra(12, 45) }, { k: 'scala', su: false }, ...P] : P; m.n = 0 } } // chi è salito alla cabinovia ne riscende: prima ripartiva da lassù attraversando la rampa
   recita(p, dt, eng) {
     const c = p.corpo, m = p.m, d = p.d; m.f = (m.f ?? 0) + dt
     if (!m.entrato) { m.entrato = m.attende = true; return this.sparisce(p) } // ventidue persone vestite nello stesso fotogramma si sentono: entrano una alla volta
