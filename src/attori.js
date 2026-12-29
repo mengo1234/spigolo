@@ -121,6 +121,8 @@ export class Attore {
   }
   /** Il punto fra gli occhi, nel mondo. */
   occhio(v = new THREE.Vector3()) { return this.s.testa.localToWorld(v.set(0, -0.035, -0.09)) }
+  /** Dove guarda la faccia, nel mondo. */
+  fronte(v = new THREE.Vector3()) { return v.set(0, 0, -1).transformDirection(this.s.testa.matrixWorld) }
 }
 // ───────── In piedi sul pendio: gli sci seguono la neve, la persona no. sciatore.js gira tutto secondo la pendenza; qui il bacino torna sopra i piedi e busto, testa e braccia tornano sul filo a piombo.
 const SU = new THREE.Vector3(0, 1, 0), U1 = new THREE.Vector3(), N1 = new THREE.Vector3(), F1 = new THREE.Vector3(), D1 = new THREE.Vector3(), Q1 = new THREE.Quaternion(), Q2 = new THREE.Quaternion(), E1 = new THREE.Euler()
