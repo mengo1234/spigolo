@@ -326,7 +326,7 @@ void snoda(vec4 a, vec4 b, vec4 c, vec3 n, inout vec3 t, inout vec3 nn){
       float st = 1. / max(.22, sqrt(max(0., (1. - w) * (1. - w) + w * w + 2. * w * (1. - w) * co))), entra = smoothstep(.55, .95, wa + wb) * smoothstep(.01, .06, sn); st = mix(min(st, 1.05), st, smoothstep(.55, -.35, dot(normalize(q - asse * dot(q, asse) + 1e-5), de.xyz))); // nell'incavo la stoffa rientra: a gonfiarla la manica si rovescia fuori
       vec3 d = vec3(dot(m0.xyz, q), dot(m1.xyz, q), dot(m2.xyz, q)), e = vec3(dot(m0.xyz, n), dot(m1.xyz, n), dot(m2.xyz, n)); d = mix(d, h * dot(h, d) + (d - h * dot(h, d)) * st, step(.01, sn)); e = mix(e, h * dot(h, e) + (e - h * dot(h, e)) * st, step(.01, sn));
       vec4 pc = vec4(g.xyz, 1.); float l = dot(q, asse), fuori = max(0., -dot(normalize(q - asse * l + 1e-5), de.xyz)); vec3 f = -vec3(dot(m0.xyz, de.xyz), dot(m1.xyz, de.xyz), dot(m2.xyz, de.xyz)) * st;
-      d += f * smoothstep(.3, 1.7, g.w) * exp(-l * l / (ra * ra * .45)) * fuori * fuori * ra * .28; t = mix(t, vec3(dot(m0, pc), dot(m1, pc), dot(m2, pc)) + d, entra); nn = mix(nn, e, entra); }
+      d += f * smoothstep(.3, 1.7, g.w) * exp(-l * l / (ra * ra * .45)) * fuori * fuori * ra * (!br && strato == 6. ? .04 : .28); /* il ginocchio nudo è osso, non stoffa che sporge */ t = mix(t, vec3(dot(m0, pc), dot(m1, pc), dot(m2, pc)) + d, entra); nn = mix(nn, e, entra); }
     if (da) t += normalize(nn) * length(a.xyz) * pSnodo(position, g.xyz, asse, de.xyz, g.w, ra, mor); }
   // l'ala: a braccio alzato il fianco del busto non lo segue (osso 11 = petto, 10 = schiena). Sotto la vita non vale più: l'orlo è del bacino e delle cosce
   if (strato < 2.5 && chi.w < 95.5) tesi(is, t, nn); // giacche, piumini e maglioni: src/vestiti-tesi.js
@@ -345,6 +345,7 @@ ${MIMICA}${GONNA}${ORLI}${ACCOSCIATO}void posa(out vec4 a, out vec4 b, out vec4 
   // chi finisce addosso alla camera svanisce tutto insieme (distanza dall'asse bacino-testa): a pezzi si vedrebbe dentro la testa. La camera si porta nello spazio della persona.
   vec3 pa = osso(0, y, vec3(0., .95, 0.)), pb = osso(13, y, vec3(0., 1.70, .02)), u = pb - pa, q = nostro(cameraPosition - modelMatrix[3].xyz) - pa; vVia = distance(q, u * clamp(dot(q, u) / dot(u, u), 0., 1.)); }
 ${COPRE}
+bool daBagno(){ return texelFetch(tinteT, ivec2(54, int(chi.y + .5)), 0).a > .5; }
 ${SPESSORE}
 `
 const FRAG = STOFFA + GAMBA + /* glsl */`

@@ -33,12 +33,14 @@ vec3 curvaAnca(vec3 o, vec3 n, float sopra, out vec3 m){
   if (lato <= .001) { m = n2; return q2; } if (lato >= .999) { m = n1; return q1; }
   m = normalize(mix(n2, n1, lato)); return mix(q2, q1, lato);
 }
+bool daBagno(); // definita in persone-corpo.js, dopo la tabella delle tinte
 void accoscia(vec4 a, vec4 b, vec4 c, inout vec3 nn, inout vec3 t){
   if (chi.w > 63.5 || dot(a, a) < 1e-9) return;
   float z8 = floor(chi.z + .5), strato = z8 > 254.5 ? 9. : capoBase(mod(z8, 16.));
   if (strato == 13. && ((chi.x >= 15. && chi.x < 20.) || chi.x >= 64.)) strato = 0.;
   bool giacca = strato < 2.5 && ((chi.x >= 15. && chi.x < 20.) || chi.x >= 64.), calzone = strato == 3. && chi.x >= 25. && chi.x < 30.;
   if (!giacca && !calzone) return;
+  bool bagno = calzone && daBagno(); // i pantaloncini da bagno: sopra c'è la pelle, non la giacca, quindi la cintola non rientra
   vec3 p = position, d = vec3(0.), g = vec3(0.); float is = p.x < 0. ? 1. : 0.;
   if (giacca) {
     if (p.y > 1.02 || abs(p.x) > .30) return;
@@ -59,7 +61,7 @@ void accoscia(vec4 a, vec4 b, vec4 c, inout vec3 nn, inout vec3 t){
       t = mix(t, qo + mo * min(1., .012 / max(length(mo), 1e-5)) * ramo, tiene); nn = normalize(mix(normalize(nn), nq, tiene)); return;
     }
   } else {
-    vec4 gi = cella(is > .5 ? 195 : 194); float anca = smoothstep(.35, 1.45, cella(is > .5 ? 213 : 212).w), k = smoothstep(.40, 1.45, gi.w);
+    vec4 gi = cella(is > .5 ? 195 : 194); float anca = smoothstep(.35, 1.45, cella(is > .5 ? 213 : 212).w), k = bagno ? 0. : smoothstep(.40, 1.45, gi.w);
     if (max(anca, k) < .01) return;
     vec3 n0 = normalize(vec3(p.x - (p.x < 0. ? -.109 : .109), 0., p.z - .006) + 1e-6); /* a raggio dal centro della gamba, non dalla normale: tela, filetti, tasche e toppe si spostano insieme */ float l = p.y - gi.y, av = smoothstep(-.15, .65, n0.z), di = smoothstep(.15, -.65, n0.z);
     // rotula: la sporgenza si spiana e sotto la tela resta piena, se no il ginocchio è una palla infilata su un tubo
@@ -71,10 +73,10 @@ void accoscia(vec4 a, vec4 b, vec4 c, inout vec3 nn, inout vec3 t){
     // sedere: due glutei tondi col solco in mezzo, e il cavallo che sale fra le cosce invece di fare un ponte piatto
     float ax = abs(p.x), s = (p.y - .775) / .095, es = exp(-s * s), dietro = smoothstep(.0, -.06, p.z), lobo = (ax - .090) / .052, el = exp(-lobo * lobo), solco = exp(-ax * ax / .0011);
     d.z += anca * dietro * es * (.004 * solco - .006 * el); g.x += anca * dietro * es * sign(p.x) * (.004 * solco * 2. * ax / .0011 - .005 * el * 2. * lobo / .052);
-    d.z += anca * smoothstep(.04, -.04, p.z) * (.022 * smoothstep(.855, .90, p.y) + .026 * smoothstep(.785, .855, p.y)); // la cintola sotto la giacca rientra: non deve toccarla da dentro
+    if (!bagno) d.z += anca * smoothstep(.04, -.04, p.z) * (.022 * smoothstep(.855, .90, p.y) + .026 * smoothstep(.785, .855, p.y)); // la cintola sotto la giacca rientra: non deve toccarla da dentro
   }
   t += vec3(dot(a.xyz, d), dot(b.xyz, d), dot(c.xyz, d));
-  if (calzone && p.y > .84) { // la cintola resta tutta sul bacino e rientra: a coscia alzata una parte la seguiva e sbucava a scheggia fra giacca e gamba
+  if (calzone && !bagno && p.y > .84) { // la cintola resta tutta sul bacino e rientra: a coscia alzata una parte la seguiva e sbucava a scheggia fra giacca e gamba
     float su = smoothstep(.75, 1.25, max(cella(212).w, cella(213).w)) * smoothstep(.86, .93, p.y); if (su > .001) { vec3 q = p; q.xz *= .84 - .22 * smoothstep(.90, 1., p.y); q.y -= .85 * max(p.y - .91, 0.); q.z -= .035 * smoothstep(.90, .98, p.y); t = mix(t, osso(0, int(chi.y + .5), q), su); }
   }
   if (calzone && p.y > .46) { // coscia al petto: la piega viva all'interno, davanti, si arrotonda
