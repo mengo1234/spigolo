@@ -23,3 +23,9 @@ Trovato guardando le foto: dietro al numero c'era un cartello grande arancio e n
 Corretti: nome della pista (11,5 pixel), nome di chi parla, meta della missione (12,9, e tagliata sul telefono piccolo), avvisi lunghi su tre righe.
 
 **Tre correzioni alla prova, non al gioco:** la ✕ che lascia la missione è un segno, non una scritta da 14 pixel (si tocca su 44); il numero della velocità si misura con la sua scatola (la riga di testo è più alta della cifra); due fumetti si toccano solo se si toccano i corpi, non l'orlo trasparente dove sta la coda.
+
+## Che cosa si è visto (29 dicembre)
+- **Visto nello studio** (`prove/scritte.html`, `prove/fumetti-persone.html`, giro Mac 52516880883): 2.566 schermate nei sette formati, 1 difetto (col corpo «Rinneralm Talabfahrt: riaperta» su tre righe), corretto dopo quel giro. Nei giri prima erano 25 e poi 9. Partenza passo per passo: radio, 3, 2, 1, «Via!», radio.
+- **Non visto in partita:** partenza, fumetti e scritte dentro il gioco intero.
+- Giocando col corpo il numero del conto resta grande al centro, addosso a chi scia: da lontano si deve leggere. La testa resta libera.
+- La radio in auto (`#radioBox` di `src/radio.js`) prende la lastra degli avvisi da `segnavia.css`; `radio.js` non è toccato.

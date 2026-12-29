@@ -342,7 +342,7 @@ function disegnaAvviso({ testo, tipo, dati }) {
     a.innerHTML = `<span class="disco-m">${ico('coppa')}</span><span class="m-nome">${m.nome}!</span><span class="m-tempo">${m.tempo}</span><span class="m-sotto"><span>Porte ${m.porte}</span>${m.record ? '<span class="nuovo">Record!</span>' : ''}${m.manca ? `<span class="manca">${m.manca}</span>` : ''}</span>${m.ancora ? `<span class="m-ancora">${S?.leva ? `${comandi.segno('rifai')} Ancora` : 'Mano su: ancora'}</span>` : ''}`
     tipo = `medaglia ${m.nome.toLowerCase()}`; festa()
   } else if (dati.premio) { a.innerHTML = `${ico(dati.premio)}<small></small><span></span>`; a.children[1].textContent = dati.sopra; a.children[2].textContent = testo; tipo = 'premio' } else a.textContent = testo
-  a.className = `su ${tipo}${testo?.length > 34 ? ' lungo' : ''}`
+  a.className = `su ${tipo}${testo?.length > 28 ? ' lungo' : ''}`
 }
 let fineFesta = 0
 function festa() {
