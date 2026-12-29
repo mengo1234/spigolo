@@ -58,3 +58,13 @@ Raccordo ancora escluso dal gioco per il cursore 3D vicino. In src/sartoria.js i
 const cursore = (E, verso, gr=1) => cursoreTecnico(E,verso,gr,scatola)
 ```
 Con node prove/mondo-abiti-npc-trama.mjs --cursore la prova applica la riga in memoria. Sulla giacca 4 prese e sul piumino 3, con identici pesi tra ponte, corpo metallico e tiretto opaco, invariati 11907 e 14975 vertici. Controllo di forma e sovrapposizione sul collo da fare su Mac dopo il raccordo. Non confondere con la chiusura dell'atlante, già attiva.
+
+## 4 · Grembiule alpino per personale e clienti
+
+Consegna precedente b92f3aa0. Dopo il preflight, area del nuovo intervento limitata a src/dirndl.js e prove/mondo-abiti-npc-grembiule.mjs. Nessun aggiornamento esclusivo su questi file nei rami remoti controllati. Solo il motivo del grembiule nel materiale specifico del capo, invariati il render condiviso, le tinte e la selezione delle varianti.
+
+Una fascia larga 26 mm, a 50 mm dall'orlo, riprende il filo della camicetta su una base della tinta del grembiule. Losanghe a passo 28 mm e nodo centrale. Rilievo teorico aggiunto fino a 0,8 mm. Derivata del bordo prima del ramo anteriore e soglie smoothstep ordinate sul grembiule. Il filo scompare a 4,5 mm/pixel, il fondo a 11 mm/pixel. La prima taratura attenuava il fondo già a 4 mm/pixel e non rispettava la separazione delle due soglie.
+
+Node 24, node prove/mondo-abiti-npc-grembiule.mjs. Verifiche su formule scalari in doppia precisione per simmetria, periodicità, bordi, rilievo e filtro. Taglio del capo indossato a y 0,578, seme 19 per cameriera e dirndl. 298, 44, 26 e 12 triangoli con almeno un'intersezione sul nastro pieno per ciascuna figura nei livelli esistenti. Nessuna prova del programma GLSL completo, della luce o del costo.
+
+Mac, confrontare con b92f3aa0 a 20 cm, 0,85, 2 e 8 m. Inquadrare grembiule e orlo in piedi, in cammino e nella seduta, luce diurna e radente in sala. Controllare scorrimento del ricamo, scintillio in movimento e sovrapposizione alla fantasia a fiori. Il difetto della panca sullo sfondo resta separato. Per la prossima iterazione riprendere dal riscontro Mac sulla 43 e dalla decisione sul raccordo del cursore vicino con 9f96f16c.
