@@ -1,4 +1,6 @@
-// Supporto locale per le sole sagome ferme con tavola. Nessun peso scritto
+// Due usi dello stesso percorso: accompagnaMani() per il corpo vero di chi è
+// vicino (corpi-pista.js) e preparaBraccia() per le sagome. Quest'ultimo è un
+// supporto locale per le sole sagome ferme con tavola. Nessun peso scritto
 // sulle maglie. Misure in metri nel riferimento di sarto.giunti.
 import { Vector3 } from 'three'
 
@@ -37,6 +39,28 @@ function braccia(s,c,t) {
     J.mani.push(gomito.clone().addScaledVector(dir(2),.25))
   }
   return J
+}
+
+/** Il corpo vero, da vicino: dalle mani puntate dietro alle cinghie i guanti
+ *  passano fuori dal fianco e sopra le ginocchia, non dritti attraverso le cosce.
+ *  s e c = giunti da seduto e all'allaccio, k = taglia. Torna (X, ws, wc) che
+ *  corregge mani (9..14) e gomiti (15..20) dove le due pose si mescolano. */
+export function accompagnaMani(s,c,k=1) {
+  const scarti=Array.from({length:passi+1},(_,n)=>{
+    const t=n/passi, o=new Float32Array(12)
+    if(!n || n===passi)return o
+    const J=braccia(s,c,t)
+    for(const [q,nome] of ['mani','gomiti'].entries())for(const i of [0,1])
+      J[nome][i].clone().sub(s[nome][i].clone().lerp(c[nome][i],t)).multiplyScalar(k).toArray(o,q*6+i*3)
+    return o
+  })
+  return (X,ws,wc)=>{
+    const somma=ws+wc
+    if(ws<1e-4 || wc<1e-4)return
+    const t=passi*wc/somma, i=Math.min(passi-1,Math.floor(t)), f=t-i
+    const a=scarti[Math.max(0,i-1)], b=scarti[i], d=scarti[i+1], e=scarti[Math.min(passi,i+2)]
+    for(let j=0;j<12;j++)X[9+j]+=somma*cubica(a[j],b[j],d[j],e[j],f)
+  }
 }
 
 // cuci(J,lod) fornisce le due maniche e i guanti, nello stesso ordine

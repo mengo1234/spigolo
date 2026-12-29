@@ -40,6 +40,7 @@ Racines diventa un gioco a mondo aperto, come i grandi giochi d'azione ma sugli 
 | `fiaccolata` | `{ stato: 'parte', 'accesa' o 'vola', n, x, y, z, premio }` | regia-montagna |
 | `tunnel` | `{ stato: 'dentro', 'fuori', 'graffio', 'geode' o 'baule', id, x, z }`: `graffio` è la spalla contro il ghiaccio (con `lato`), `geode` un cristallo rotto a colpi; nel tunnel `cuccioli` anche `svegli` (i cuccioli di mammut si alzano) e `salvi` (lupi scacciati) | tunnel-ghiaccio |
 | `mammut` | `{ stato: 'bruca', 'cammina', 'barrisce', 'avvisa', 'carica', 'fugge' o 'preso', x, z }`: la madre nella radura; `avvisa` viene quasi due secondi prima della carica, `preso` è chi viene travolto (con `vx`, `vz`) | mammut-bosco |
+| `piccoli` | `{ stato: 'corre', 'preso' o 'tuffo', x, z }`: i piccoli yeti di notte, vicino alle orme della tana; `corre` quando ti vedono e scappano, `preso` con `n` da 1 a 3, `tuffo` quando spariscono nella neve (anche per uno sparo: non si colpiscono mai) | yeti-piccoli |
 | `vassoio` | `{ stato: 'preso', 'cade', 'consegnato', 'lasciato' o 'se ne va', restano, x, y, z, premio }` | regia-montagna |
 | `acqua` | `{ che, x, z, forza }`: `plana` (si surfa), `riva` (si esce sciando), `tonfo` (con `da`), `riemerge`, `bordo` (mani sull’orlo), `fuori` (con `secondi`); per i mezzi `cede` (con `chi`), `motore` (si spegne), `fondo`, `salvo` (l’autista è a riva) | sull-acqua, nuoto, peso |
 | `gelo` | `{ che: 'zuppo', 'brina' o 'passato', quanto: 0..1 }` (solo ai cambi) | gelo |

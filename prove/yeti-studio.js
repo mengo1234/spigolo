@@ -1,6 +1,6 @@
 // Gli yeti da soli nello studio: PAGINA='yeti-studio.html' PORTA=5410 node prove/montagna-studio.mjs cartella [adulto pose piccoli notte]
 import * as THREE from 'three'
-import { Foglio, M, r, scatto, scena, tu } from './montagna-studio.js'
+import { Foglio, M, peso, r, scatto, scena, tu } from './montagna-studio.js'
 import { CorpoYeti } from '../src/yeti-corpo.js'
 import { YetiPiccoli } from '../src/yeti-piccoli.js'
 import { LUCE } from '../src/luce.js'
@@ -26,4 +26,8 @@ PEZZI.notte = async () => {
   d.x = 0; d.z = 20; d.rotta = 0; d.v = 8; for (let i = 0; i < 260; i++) { d.z -= 8 / 60; B.passo(1 / 60, k, cam) } const f = V(d.x, M.altezza(d.x, d.z) + 1.7, d.z + 1); F.metti(0, 1, scatto(f, V(d.x, M.altezza(d.x, d.z - 9) + 0.6, d.z - 9), { w: W, h: H, fov: 50, raggio: 12, centro: V(d.x, M.altezza(d.x, d.z - 9), d.z - 9) }), 'scappano davanti a te')
   const G = await metti(1, 1.12, 40, 0, 2.6); sta(G, 'ruggisce', 0.5, 1); const g = V(40, 1.9, 0); F.metti(1, 1, scatto(V(42.6, 1.9, -4), g, { w: W, h: H, fov: 40, raggio: 4, centro: g }), 'il grande, di notte'); G.butta(); B.butta(); luce(); return conta()
 }
+PEZZI.distanze = async () => { // a 1, 5 e 20 metri, di giorno e di notte
+  const F = new Foglio('yeti-distanze', 3, 4, 800, 520); for (const n of [0, 1]) { const luce = n ? buio() : () => {}; for (const e of [1, 0]) { const C = await metti(e, e ? 1.12 : 0.40, 0, 0, 2.7); sta(C, 'fermo', 0, n); const h = osso(C, 2).add(V(0, e ? 0.2 : 0.07, 0)); for (const [i, m] of [1, 5, 20].entries()) { C.lontano(e ? m : m * 1.6); const c = m === 1 ? h : V(0, e ? 1.6 : 0.55, 0), d = m + (m === 1 && e ? 0.5 : 0); F.metti(i, n * 2 + 1 - e, scatto(V(0.42 * d, c.y + 0.1 * d, -0.9 * d), c, { w: 800, h: 520, fov: 40, raggio: 4, centro: c }), `${e ? 'grande' : 'piccolo'}, ${m} m${n ? ', notte' : ''}`) } C.butta() } luce() } return conta()
+}
+PEZZI.ms = async () => { const o = {}, C = await metti(1, 1.12, 0, 0, 2.5); sta(C, 'fermo', 0); for (const [n, m] of [['adulto a 3 m', 3], ['adulto a 8 m', 8], ['adulto a 25 m', 25]]) { C.lontano(m); o[n] = await peso([C.g], V(0.3 * m, 1.8, -m), V(0, 1.6, 0)) } C.butta(); const L = [await metti(0, 0.40, 0, 0, 2.5), await metti(0, 0.36, 1.2, 0.5, 2.2), await metti(0, 0.33, -1.1, 0.4, 2.9)]; for (const [n, m] of [['tre piccoli a 3 m', 3], ['tre piccoli a 8 m', 8]]) { L.forEach((c) => { sta(c, 'fermo', 0, 0, 5); c.lontano(m * 1.6) }); o[n] = await peso(L.map((c) => c.g), V(0, 1.2, -m), V(0, 0.5, 0)) } L.forEach((c) => c.butta()); return o }
 window.pronto = true

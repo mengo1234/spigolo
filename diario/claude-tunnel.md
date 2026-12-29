@@ -19,3 +19,14 @@ Buona la base; da rifare facciata gonfia, neve ritagliata davanti alla bocca, ra
 - `src/mammut-bosco.js`: la madre nella radura a -250, 450. La prima volta +50. Se le spari o le vai sotto avvisa, poi carica dritto: di lato ci si salva (+15). Dopo sei colpi se ne va. Salvati i cuccioli, due stanno con lei.
 - Prove: `prove/mammut.mjs`, `prove/mammut-bosco.mjs`, `prove/tunnel.mjs cuccioli`. Studio: `prove/mammut-studio.html`.
 - Limiti: i lupi nello studio non ci sono; niente di tutto questo è ancora stato visto in partita.
+
+## Mammut corretti
+- Il fianco spelato non era un'ombra: le orecchie tiravano 7.900 punti della pelle su 18.500 (peso col segno sbagliato). Ora l'1,9%, e `prove/mammut.mjs` lo controlla. Zanne e ginocchio di dietro girati giusti.
+- Rivisti nello studio, giro 52583324997: madre, cucciolo e Culla buoni.
+
+## Lo yeti rifatto e i piccoli
+- `src/yeti-forma.js` scolpisce adulto e cucciolo (lavoratore `yeti.worker.js`); `src/yeti-corpo.js` tiene ossa, pose e misure di prima, quindi `src/yeti.js` non è cambiato: caccia, manata e cioccolata sono le stesse.
+- `src/yeti-piccoli.js`: solo di notte, a chi passa entro 150 m dalle orme di una tana. Tre fratelli si tirano palle di neve; entro 24 m scappano giù per la pista e si rincorrono: +5 l'uno, +30 la prima volta che si prendono tutti, +10 dopo. Se ti fermi ti stuzzicano. A uno sparo si tuffano nella neve: nessun danno, nessun premio.
+- Prove: `prove/yeti.mjs` (maglia intera, nessuna posa la strappa), `prove/yeti-piccoli.mjs` (terreno vero: presi tutti 3 volte su 4 da un inseguitore automatico). Studio: `prove/yeti-studio.html`.
+- Peso sulla scheda grafica: `prove/pesa-tunnel.mjs`, col turno del PC.
+- Limiti: mai visto in partita.
