@@ -12,7 +12,8 @@ export class Eco {
   constructor(c, sorgente, uscita) {
     Object.assign(this, { c, sorgente, acceso: false, detto: new Map(), muta: 0 })
     const g = (v) => { const n = c.createGain(); n.gain.value = v; return n }, f = (tipo, hz) => { const n = c.createBiquadFilter(); n.type = tipo; n.frequency.value = hz; n.Q.value = tipo === 'lowpass' ? -3 : 0; return aBlocchi(n) }, pan = (x) => { const n = c.createStereoPanner(); n.pan.value = x; return n }, r = (max, t) => { const n = c.createDelay(max); n.delayTime.value = t; return n }
-    this.entra = f('highpass', 220) // i bassi del vento non rimbalzano: impasterebbero e basta
+    this.entra = f('highpass', 220); this.entra.channelCount = 1; this.entra.channelCountMode = 'explicit' // un canale: ogni riflesso ha già il suo lato, e il lavoro si dimezza
+    // i bassi del vento non rimbalzano: impasterebbero e basta
     this.vicini = Array.from({ length: 4 }, () => { const d = r(0.3, 0.02), k = f('lowpass', 4000), v = g(0), p = pan(0); this.entra.connect(d).connect(k).connect(v).connect(p).connect(uscita); return { d, k, v, p } })
     this.lontani = Array.from({ length: 2 }, () => { const d = r(1.9, 0.6), k = f('lowpass', 1100), v = g(0), p = pan(0); this.entra.connect(d).connect(k).connect(v).connect(p).connect(uscita); return { d, k, v, p } })
     this.dose = g(0); this.entra.connect(this.dose); const lati = [pan(-0.8), pan(0.8)]; for (const p of lati) p.connect(uscita)
