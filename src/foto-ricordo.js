@@ -9,10 +9,18 @@ export function fotoRicordo(c, ora, m) {
   const chi = m.tiene ? c : m.vicino
   if (!chi || !m.vicino) return AZIONI.selfie(c, ora, m)
   // Una sequenza lunga e una corta. Lo sguardo anticipa il braccio.
-  const tempo = (ora + chi.s * 3) % 46
+  // Fra una foto e l'altra passa del tempo: il telefono sta giù, si guardano e chiacchierano. L'orologio degli scatti è di chi tiene il telefono.
+  const F = chi.mente && (chi.mente.foto ??= { t: chi.s * 3, ora, ferma: 0 })
+  if (F && F.ora !== ora) {
+    const dt = Math.min(.2, Math.max(0, ora - F.ora)); F.ora = ora
+    if (F.ferma > 0) F.ferma -= dt
+    else { const a = F.t % 46, b = a + dt; F.t += dt; for (const k of [12, 22, 35, 46]) if (a < k && b >= k) { F.t -= b - k + .02; F.ferma = chi.mente.dado(9, 34); F.salta = true } }
+    if (F.ferma <= 0 && F.salta) { F.salta = false; F.t += .04 }
+  }
+  const orologio = F ? F.t : ora + chi.s * 3, tempo = orologio % 46
   const giro = tempo < 12 ? 0 : tempo < 22 ? 1 : tempo < 35 ? 2 : 3
   const t = tempo - (giro === 0 ? 0 : giro === 1 ? 12 : giro === 2 ? 22 : 35)
-  const tipo = (Math.floor((ora + chi.s * 3) / 46) + giro) % 3
+  const tipo = (Math.floor(orologio / 46) + giro) % 3
   const tx = t - (m.tiene ? 0 : .19 + .08 * Math.cos(c.s))
   const su = fase(t, 1.03, 2.49, 4.65, 5.94)
   const posa = fase(tx, 1.8, 2.81, 4.52, 5.51)
@@ -23,6 +31,11 @@ export function fotoRicordo(c, ora, m) {
   // Prendiamo una sola posa della sequenza originale per tutto lo scatto.
   AZIONI.selfie(c, (tipo + .5 + .32 * Math.sin(ora * .81 + c.s)) / .26, m)
   const T = c.T, lato = m.tiene ? 1 : -1, j = m.tiene ? 0 : 1, braccio = j ? B.R : B.L
+  if (F && F.ferma > 0) {
+    const w = liscio(0, 1.2, F.ferma), turno = vaga(ora * .55, chi.s) * (m.tiene ? 1 : -1), parla = liscio(.08, .35, turno) * w
+    T[B.ty] += 9 * w * vaga(ora * .4, c.s + 3); T[B.tz] += 4 * w * vaga(ora * .5, c.s); T[B.sy] += 6 * w * vaga(ora * .23, c.s + 1)
+    if (c.mente) c.mente.voce = parla
+  } else if (c.mente) c.mente.voce = 0
   const vicino = Math.hypot(m.vicino.x - c.x, m.vicino.z - c.z) < .85
   const gesto = vicino ? posa : 0
   // Il braccio libero si posa tra due scatti, la spalla segue il gomito.
@@ -55,6 +68,7 @@ export function fotoRicordo(c, ora, m) {
   T[B.stupore] *= posa
   T[B.bocca] = .03 + (tipo === 2 ? .56 : .14) * sorriso + (.28 + .15 * Math.sin(tx * 23)) * risata
   T[B.tx] += 3 * risata * Math.sin(tx * 17)
+  if (F && c.mente?.voce > .02) { T[B.bocca] = Math.max(T[B.bocca], .42 * c.mente.voce * Math.abs(Math.sin(ora * 8.3 + c.s) * Math.sin(ora * 5.1))); T[B.tx] += 2.5 * c.mente.voce * Math.sin(ora * 3.1) }
   // La persona a fianco segue la mano che tiene davvero il telefono.
   chi.posa.punto(lente, 'R_Hand')
   m.vicino.posa.punto(partner, 'Head')

@@ -4,6 +4,7 @@
 // Ogni missione: chi la dà e dove sta, cosa bisogna aver fatto prima, la proposta, le tappe (ognuna è un punto da cui si riparte), il premio.
 import { VALQUIETA } from './trama-valquieta.js'
 import { FIRMA } from './trama-firma.js'
+import { STORIE } from './trama-storie.js'
 const SI = (figura, parole = 'Ci sto') => ({ scelte: [['tempo', 'Dopo', 'no'], [figura, parole, 'si']], muto: 'no' })
 const accetta = ['#si', { fa: 'accetta' }, '>fine'], tiene = (k) => (x) => (x.tecnica[k] ?? 0)
 
@@ -206,6 +207,7 @@ export const MISSIONI = [
       { se: (x) => x.arrivo === 'corda', finale: 'corda' }, { finale: 'oro' },
     ], premio: { monete: 200 } },
   ...FIRMA,
+  ...STORIE, // le quattro storie personali: chi vuole, quando vuole
 ]
 
 /** I quattro finali: chi c'è, cosa si dicono, cosa resta. */

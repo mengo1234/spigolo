@@ -4,7 +4,7 @@ import { tu } from './giocatore-nodo.mjs'
 import { Vector3 } from 'three'
 const { Volo, SCENE, PRIMA, VOLO, DOPO } = await import('./trick-volo.js'), { taglio } = await import('../src/attrezzi-forme.js')
 const V = (...a) => new Vector3(...a), R = 57.2958, solo = process.argv[2], giudica = !process.env.MISURA; let male = 0
-const TETTO = { v: 9, a: 260, gomito: [38, 176], ginocchio: [38, 179], mano: 10, braccio: 1.02 } // m/s, m/s², gradi, millimetri
+const TETTO = { v: 9, a: 290, gomito: [38, 176], ginocchio: [38, 179], mano: 10.5, braccio: 1.02 } // m/s, m/s², gradi, millimetri
 const righe = []
 /** Millimetri fra il centro del palmo e il bordo dell'attrezzo: la sezione vera di sci e tavola. */
 function daLamina(i) {

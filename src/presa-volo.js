@@ -8,7 +8,7 @@ const V = (x = 0, y = 0, z = 0) => new Vector3(x, y, z), DOVE = -0.27, polo = V(
 
 /** out: la posa già pronta; C: il corpo in volo (volo-corpo.js); vuole 0..1. Aggiunge `tiene` e quanto serve per arrivarci. */
 export function presaSci(out, C, vuole, dt) {
-  delete out.presa; const su = vuole > 0.5 && !(C.R.aria && C.R.tocca < 0.37), w = C.presa.va([su ? 1 : 0], dt, su ? 21 : 12)[0], k = dolce(0.02, 0.97, C.mano.va([su ? w : 0], dt, su ? 24 : 20)[0]); if (w <= 0.002) return out
+  delete out.presa; const su = vuole > 0.5 && !(C.R.aria && C.R.tocca < 0.37), w = C.presa.va([su ? 1 : 0], dt, su ? 21 * C.R.fretta : 12)[0], k = dolce(0.02, 0.97, C.mano.va([su ? w : 0], dt, su ? 24 * C.R.fretta : 20)[0]); if (w <= 0.002) return out
   // prima si china il corpo e il ginocchio destro porta su lo sci, poi arriva la mano
   out.alzaD = (out.alzaD ?? 0) + 0.215 * w; out.bustoAvanti += (82 - out.bustoAvanti) * w; if (k <= 0.002) return out
   const prima = out.tiene

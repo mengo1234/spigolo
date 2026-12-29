@@ -1,4 +1,5 @@
 // Il guardaroba: da un tipo e da un seme nasce una persona, sempre la stessa. Nessun marchio: solo tinte e disegni.
+import { rifinisciVestito } from './capi-gente.js'
 import { POSTO as P, DISEGNO as D, tingi, numeri, copri } from './persone-corpo.js'
 import { marcaPer, POSTI_ATLANTE } from './marche.js'
 import { SCARPE } from './scarpe-gente.js'
@@ -94,6 +95,7 @@ export function vesti(tipo, seme, senza = {}) {
   if (cappello && cappello !== 'fascia') for (const x of capi) if (x.n === 'coda') x.cala = 1
   if (cappello) for (const x of capi) if (CHIOME.includes(x.n)) x.lana = cappello === 'berretto' ? LANE[lana][0] : cappello // i capelli restano sotto la maglia
   { const m = tipo === 'maestro' ? 'maestro' : marcaPer(capi.some((c) => c.n === 'piumino') ? 'piumino' : 'giacca', seme * 7 + TIPI.indexOf(tipo)); num.push([P.viso + 4, (POSTI_ATLANTE.indexOf(m) + 1) / 255, (tipo === 'maestro' ? 3 : seme % 3 ? 0 : capi.some((c) => c.n === 'cappuccio') ? 2 : 1) / 255, seme * .618 % 1, 0]) } // la marca sul giaccone
+  rifinisciVestito({ tipo, seme, capi, num, tinte }, P, D)
   return { lana, tipo, seme, capi, forma, scala, tinte, num, bambino: bimbo, donna, eta, cappello, casco, chioma, nudo }
 }
 export function tinteggia(spec, riga) { copri(riga, 0, 1); for (const [s, h, a] of spec.tinte) tingi(riga, s, h, a); for (const [s, a, b, c, d] of spec.num) numeri(riga, s, a, b, c, d) }

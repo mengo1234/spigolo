@@ -125,7 +125,7 @@ const corpo={x:2,z:3}, rif={x:2343,z:838,stato:'festa'}
 const ospite={corpo,rif,spec:{}}
 const gruppo={G,pronto:true,gente:[ospite]}
 S.R.extra.festa={persone:{gruppi:[{G:{},gente:[{corpo,rif:{x:0,z:0},spec:{}}]},gruppo]}}
-const tavolo=testi.filter(t=>t.chiave?.startsWith('festa/'))
+const tavolo=testi.filter(t=>t.chiave?.startsWith('festa/') && !t.pacco.startsWith('storia26-'))
 assert.equal(tavolo.length,12)
 for(const [id,donna,ruolo] of [[0,false,'tavolo-M5'],[1,false,'tavolo-M4'],[2,true,'festa'],[3,true,'tavolo-F1']]){
   rif.id=id;ospite.spec.donna=donna

@@ -3,6 +3,7 @@ import { fasciaPolso, sospendi } from './laccio-polso.js'
 import { sopraNeve } from './contatto-arto.js'
 // Lo sciatore 3D. Lo scheletro è ricostruito dalle misure del corpo, con i piedi sempre sugli sci;
 // giacca e pantaloni sono superfici continue ricalcolate a ogni fotogramma, quindi si piegano senza giunture.
+import { gomitoSano } from './gomito.js'
 import { primaDelLancio, lancioSci, posaSciLibero } from './sci-in-caduta.js'
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
@@ -386,7 +387,7 @@ export class Sciatore {
       const sp = petto.clone().addScaledVector(assS, i ? 0.172 : -0.172).addScaledVector(su, -0.012), go = sp.clone().addScaledVector(dirB(B['sopra' + l]), 0.285), ma = go.clone().addScaledVector(dirB(B['sotto' + l]), 0.25)
       if (C) { // in caduta le mani vanno a cercare la neve: il braccio si distende fin dove arriva
         const mc = vec(C.m[i]), d = mc.clone().sub(sp); { const l = d.length(); if (l > 0.53 && !(p.pugno && this.atleta)) mc.copy(sp).addScaledVector(d, 0.53 / l); else if (l < 0.27) { if (l < 0.02) d.copy(fronte); mc.copy(sp).addScaledVector(d.normalize(), 0.27) } } /* con la giacca il gomito non si chiude oltre i 120 gradi: di più la manica si accartoccia */ mc.y = Math.max(mc.y, 0.07)
-        const polo = vec(C.g[i]); const gc = piegaIn(sp, mc, 0.285, 0.25, polo, .075); (C.poli_ ??= [])[i] = polo
+        const polo = vec(C.g[i]); if (C.sciVia) gomitoSano(mc.clone().sub(sp).normalize(), polo, assS.clone().multiplyScalar(i ? 1 : -1), su, fronte); const gc = piegaIn(sp, mc, 0.285, 0.25, polo, .075); (C.poli_ ??= [])[i] = polo
         go.lerp(gc, k); ma.lerp(mc, k)
       }
       const presa = C ? 0 : limita(p.presa?.[i] ?? 0, 0, 1)

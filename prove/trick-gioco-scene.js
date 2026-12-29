@@ -9,7 +9,7 @@ const comanda = () => { __s.S.pilota = (d) => { const o = ora ?? {}, t = o.presa
 /** Carica, stacco, figura, atterraggio: a ogni momento una foto dalla camera del gioco e una di fianco. */
 function* volo(attrezzo, presa, gira, spinta = 6.4) {
   comanda(); ora = {}; via(posto('pista', [0.2, 0.42], 90), 13, attrezzo); const d = D(), nome = presa?.nome ?? presa?.id ?? 'giro'
-  if (attrezzo === 'tavola') for (let i = 0; i < 40 && !(__s.scena.tu.tavola3d?.pronta && __s.scena.tu.tavola3d.lama.visible); i++) { passi(2); yield { aspetta: 500 } }
+  { const T = () => __s.scena.tu, pronta = () => (attrezzo === 'tavola' ? T().tavola3d?.pronta && T().tavola3d.lama.visible : true); for (let i = 0; i < 60 && (i < 14 || !pronta()); i++) { passi(2); scatto(''); yield { aspetta: 400 } } } // gli attrezzi arrivano nel tempo vero, e solo se si disegna
   via(posto('pista', [0.2, 0.42], 90), 13, attrezzo); passi(30); let c = 0; passi(32, () => { ora.carica = c = Math.min(1, c + FIN * 2.1) }); yield daQui([0.6, 3.6, 1.2], [0.4, 0, 0.8], `${nome}: carica`, 44)
   d.spinta = spinta; ora = { gira }; let visto = null
   for (const t of [0.1, 0.3, 0.55, 0.8, 1.05]) { while (d.aria < t) { ora = { gira: d.aria < 0.85 ? gira : 0, presa: d.aria > 0.2 && d.aria < 0.9 ? presa : null }; passi(1); if (!d.aria && t > 0.2) break } if (!d.aria) break; visto = d.trick?.t?.id ?? visto; const su = d.y - d.terreno(d.x, d.s); yield daQui([0.4, 3.6, su + 0.9], [0.2, 0, su + 0.7], `${nome} ${d.aria.toFixed(2)} s`, 44); if (t === 0.55) yield scatto(`${nome}: nel gioco`) }

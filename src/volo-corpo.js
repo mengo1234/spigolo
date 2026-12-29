@@ -30,6 +30,7 @@ export class Ritmo {
     if (!a && this.era) { this.dopo = 0; this.forza = dolce(0.25, 0.9, this.lungo) * limita((d.tonfo?.vn ?? 3) / 6, 0.35, 1.1); const storto = Math.abs(T?.resto ?? 0); this.male = limita(Math.max(T?.sbanda ?? 0, storto * 1.1, d.sbando ?? 0), 0, 1); this.verso = Math.sign(T?.resto || T?.latoS || 1) }
     else if (!a) { this.dopo += dt; if (this.dopo < 0.12) this.male = Math.max(this.male, limita(T?.sbanda ?? 0, 0, 1), limita(Math.abs(T?.resto ?? 0) * 1.1, 0, 1)) }
     this.era = !!a; if (a) this.lungo = Math.max(this.lungo ?? 0, a + (p.tocca ?? 0))
+    this.fretta = limita(1.25 / Math.max(0.5, this.lungo ?? 1.25), 1, 1.5) // salto corto: alla presa si va più svelti
     this.aria = a; this.tocca = a ? p.tocca ?? 1 : 0; this.grande = a ? dolce(0.35, 0.75, this.lungo) : 0
     this.carica = a ? 0 : limita(d.carica ?? 0, 0, 1)
     this.pop = a ? this.grande * (1 - dolce(0.1, 0.32, a)) : 0; this.cerca = this.grande * (1 - dolce(0.12, 0.42, this.tocca)) * dolce(0.15, 0.3, a); this.pieno = this.grande * (1 - this.pop) * (1 - this.cerca)
@@ -94,7 +95,7 @@ export class CorpoTavola {
   /** Il peso della presa, 0..1, e di quale: per cambiare presa la mano prima lascia, poi va sull'altra. */
   afferra(nome, vuole, dt) {
     const cambia = this.quale && nome && nome !== this.quale; if (!this.quale || (cambia && this.presa.x[0] < 0.12 && this.mano.x[0] < 0.07)) this.quale = nome ?? this.quale
-    const m = nome && nome === this.quale ? vuole : 0, x = this.presa.va([m], dt, m > 0.5 ? 24 : cambia ? 40 : 14)[0]; this.arriva = dolce(0.02, 0.97, this.mano.va([m > 0.5 ? x : Math.min(x, this.mano.x[0])], dt, m > 0.5 ? 19 : cambia ? 36 : 26)[0]); return dolce(0.03, 0.95, x) // prima si china il corpo, poi arriva la mano
+    const m = nome && nome === this.quale ? vuole : 0, x = this.presa.va([m], dt, m > 0.5 ? 25 * this.R.fretta : cambia ? 40 : 14)[0]; this.arriva = dolce(0.02, 0.97, this.mano.va([m > 0.5 ? x : Math.min(x, this.mano.x[0])], dt, m > 0.5 ? 20 * this.R.fretta : cambia ? 36 : 26)[0]); return dolce(0.03, 0.95, x) // prima si china il corpo, poi arriva la mano
   }
   uno(n, v, w, dt) { const k = dolce(0, 1, this.R.k), m = (this.M[n] ??= new Molla(w)); if (k <= 0) { m.segue(v, dt); return v } const x = m.va(v, dt); return v.map((q, i) => q + (x[i] - q) * k) }
   /** La tavola e lo sguardo. */
@@ -102,7 +103,7 @@ export class CorpoTavola {
   /** Il corpo, a presa già decisa: o ha i Vector3 di bacino (a), busto (su), petto (fr), mani, gomiti e ginocchia. */
   corpo(o, dt, mie) {
     const A = (v) => [v.x, v.y, v.z], B = (v, a) => v.set(a[0], a[1], a[2]), uno = (n, v, w) => this.uno(n, v, w, dt)
-    const P = A(o.a).map((v, i) => v + A(o.su)[i] * 0.47), svelto = 6 * this.presa.x[0], a = uno('a', A(o.a), 18 + svelto), su = unito(uno('su', A(o.su), 15 + svelto)), dove = a.map((v, i) => v + su[i] * 0.47)
+    const P = A(o.a).map((v, i) => v + A(o.su)[i] * 0.47), svelto = (6 + 30 * (this.R.fretta - 1)) * this.presa.x[0], a = uno('a', A(o.a), 18 + svelto), su = unito(uno('su', A(o.su), 15 + svelto)), dove = a.map((v, i) => v + su[i] * 0.47)
     // le mani stanno appese alle spalle: si inseguono rispetto al petto, non nello spazio
     for (const i of [0, 1]) { const m = uno('m' + i, A(o.m[i]).map((v, j) => v - P[j]), 14); if (!mie) B(o.m[i], m.map((v, j) => v + dove[j])); else B(o.m[i], A(o.m[i]).map((v, j) => v - P[j] + dove[j])); const g = uno('g' + i, A(o.g[i]), 14); if (!mie) B(o.g[i], g); B(o.gi[i], uno('gi' + i, A(o.gi[i]), 15)) }
     B(o.a, a); B(o.su, su); B(o.fr, uno('fr', A(o.fr), 15 + svelto)); o.fr.addScaledVector(o.su, -o.fr.dot(o.su)).normalize()
