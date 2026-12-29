@@ -9,6 +9,7 @@ import { mettiSci, afferraSci } from './sci-spalla.js'
 import { SALA } from './biglietteria.js'
 import { qualita } from './qualita.js'
 import { Giornata, LAVORO, ARNESI } from './giornata.js'
+import { RifugiOre } from './rifugi-ore.js'
 import { DA_SE, MESTIERI, porta, riponi } from './mestieri.js'
 
 const PRIMA = 4.6 // a che distanza dalle strisce si ferma il muso
@@ -26,10 +27,10 @@ const CHI = [
 
 import { uscita } from './rinforzi.js'
 export class GentePaese {
-  constructor(paese) { this.paese = paese; this.mondo = paese.mondo; this.gente = []; this.punti = []; this.file = new Map(); this.G = new THREE.Object3D(); this.giornata = new Giornata(this) }
+  constructor(paese) { this.paese = paese; this.mondo = paese.mondo; this.gente = []; this.punti = []; this.file = new Map(); this.G = new THREE.Object3D(); this.giornata = new Giornata(this); this.rifugi = new RifugiOre(this.mondo) }
   /** A ogni fotogramma, prima del traffico: restituisce i punti dove le macchine devono fermarsi. */
   passa(t, x, z) {
-    const dt = Math.min(0.1, Math.max(0, t - (this.tPrima ?? t))); this.tPrima = t; const N = this.mondo.persone, lontano = Math.hypot(x - CENTRO[0], z - CENTRO[1])
+    const dt = Math.min(0.1, Math.max(0, t - (this.tPrima ?? t))); this.tPrima = t; const N = this.mondo.persone; if (N) this.rifugi.passo(N, dt); const lontano = Math.hypot(x - CENTRO[0], z - CENTRO[1])
     if (!N || lontano > 420) return this.punti.length ? (this.punti = []) : this.punti
     if (!this.pronta) { if (lontano < 380) { this.lavoro ??= this.prepara(); const da = performance.now(); while (performance.now() - da < 2.5) if (this.lavoro.next().done) { this.pronta = true; break } } return this.punti }
     if (this.capo !== N || this.quanti !== qualita.ora.paese) this.nasce(N)

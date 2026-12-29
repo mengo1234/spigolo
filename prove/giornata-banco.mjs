@@ -26,6 +26,14 @@ export function paeseVivo({ h = 10, seme = 7, quanti = 34, hz = 60 } = {}) {
   b.guarda(256, -1344, 8, -30, 14); return b
 }
 
+/** Una terrazza con la sua festa (terrazza.js), la porta finta a nord, il riparo vero: per le ore dei rifugi e i camerieri. */
+export async function terrazzaViva(nome, { h = 10, seme = 7, W = 11, D = 8, hz = 60 } = {}) {
+  const b = paeseVivo({ h, seme, hz }), { terrazza } = await import('../src/terrazza.js'), { AlRiparo } = await import('../src/al-riparo.js'), { RifugiOre } = await import('../src/rifugi-ore.js'), P = b.P, R = P.riparo = new AlRiparo(P); R.vive.vicina = () => null
+  const { G, S } = terrazza(nome, W, D, () => 0), X = b.V.gruppo?.G.position ?? new THREE.Vector3(); P.gruppi.length = 0; G.updateMatrixWorld(true); void X
+  const g = P.gruppo({ G, nome, gente: S.gente, suolo: () => 0, ostacoli: S.ostacoli, musica: true, seme: nome.length * 7 }); g.porte = [[0, -D / 2 - 1.5, 0, 1], [3, -D / 2 - 1.5, 0, 1]]; g.porteFra = 1e9; for (const p of g.gente) { R.nasce(p); if (p.d.vicini) p.m.vicini = p.d.vicini.map((k) => (k === null ? null : g.gente[k].corpo)); if (p.d.vicino !== undefined) p.m.vicino = g.gente[p.d.vicino].corpo }
+  const O = new RifugiOre(b.mondo); let t = 0; return { P, O, R, S, mondo: b.mondo, cose: b.cose, camera: b.camera, eroe: b.eroe, dt: b.dt, get t() { return t }, g, V: { P: { quota: () => 0 } }, passo() { t += this.dt; O.passo(P, this.dt); P.passo(this.dt, this.camera, this.eroe) }, va(s, ogni = no) { for (let i = Math.round(s * hz); i--;) { this.passo(); if (ogni(t, this) === false) return false } return true } }
+}
+
 // ───────── Il tracciatore
 const TINTE = { Head: [226, 178, 150], L_Hand: [226, 160, 130], R_Hand: [226, 160, 130], L_Foot: [40, 40, 46], R_Foot: [40, 40, 46] }, forme = new Map(), W = new THREE.Vector3(), N = new THREE.Vector3(), LUCE = new THREE.Vector3(0.4, 0.8, -0.45).normalize()
 const RAGGI = { Head: 0.10, Neck: 0.06, L_Hand: 0.042, R_Hand: 0.042, L_Forearm: 0.043, R_Forearm: 0.043, L_UpperArm: 0.055, R_UpperArm: 0.055, L_Thigh: 0.085, R_Thigh: 0.085, L_Calf: 0.062, R_Calf: 0.062, Spine2: 0.15, Spine1: 0.135, Spine: 0.13, Pelvis: 0.135 }
