@@ -53,7 +53,16 @@ export function fianchi(J, C) {
     n.addScaledVector(su, -.50)
     return { n, appoggio: .060 + .016 * liscio(.027, .062, h[1]) }
   })
-  pronti.set(J, F = { pieghe, campo, O, X, su, Z, disteso, raccolta, apertura, chiusuraBusto, piega: Math.max(...G.map((g) => Math.hypot(Math.max(0, g.d[2]), .7 * g.d[0]))) }); return F
+  // In rotolamento le cosce arrivano sotto la giacca da direzioni diverse.
+  // Sulla tavola distingui la presa trasversale dalla seduta frontale.
+  const trasversale = Math.abs(X.z) > .5
+  const rotola = pieghe && (!C.tavola || trasversale)
+  const agio = rotola ? (pieghe[0] && pieghe[1] ? (C.tavola ? .058 : .065) : .018) : 0
+  // Quando entrambe le cosce tornano avanti, la cintura distesa deve
+  // ancora passare sotto il pannello frontale durante il cambio di posa.
+  const distende = !pieghe && (!C.tavola || (trasversale && su.y > .75))
+    && G.every(({ d }) => d[1] > (C.tavola ? .40 : .50) && d[2] > .75)
+  pronti.set(J, F = { agio, distende, pieghe, campo, O, X, su, Z, disteso, raccolta, apertura, chiusuraBusto, piega: Math.max(...G.map((g) => Math.hypot(Math.max(0, g.d[2]), .7 * g.d[0]))) }); return F
 }
 /** Porta v sulla pelle: se è più dentro di `fuori` esce lungo la direzione che lo allontana da c. massimo = quanto può uscire, rientra = quanto può tornare in dentro se sporge. */
 export function appoggia(F, v, c, fuori, quale = 2, massimo = .07, rientra = 0) {
@@ -126,7 +135,7 @@ export function orloGiacca(J, C, t, a, v, c, e = 0) {
   // Sulla tavola la coscia sale di traverso sotto l'elastico.
   // Lascia spazio al pannello che unisce fianco e ventre.
   const spazio = .012 + (C.tavola ? .012 : .006) * alto - .006 * aderenza + .006 * bordo
-  const rientro = .30 * Math.max(0, sale) * alto + .026 * aderenza
+  const rientro = (F.distende ? .12 : .30) * Math.max(0, sale) * alto + .026 * aderenza
   // A ginocchia alte il fondo già sollevato si piega tra ventre e coscia.
   // Non spingerlo di nuovo oltre il ginocchio lungo il raggio del busto.
   const spinta = J.seduto ? .03 : .12 * (1 - F.raccolta * liscio(.15, .26, sale))
@@ -138,6 +147,13 @@ export function orloGiacca(J, C, t, a, v, c, e = 0) {
   for (const piega of F.pieghe) if (piega) {
     const d = P.copy(v).sub(F.O).dot(piega.n) - .020
     if (d > 0) v.addScaledVector(piega.n, -Math.min(.11, d * .8) * liscio(.12, .25, sale))
+  }
+  // Durante la rotazione la corda fra due pose accorcia il raggio
+  // sul retro. Lascia stoffa sul quarto posteriore, sfumando al petto.
+  if (F.agio && s < .05) {
+    const margine = F.agio * (1 - liscio(.15, .55, t)) * (1 - liscio(-.35, .05, s))
+      * (.85 + .15 * liscio(-1, -.72, s))
+    v.addScaledVector(F.X, margine * Math.cos(a)).addScaledVector(F.Z, margine * s)
   }
   return v
 }
@@ -157,8 +173,12 @@ export function bacino(B, J, C, lod, griglia, zona, uv) {
     // sotto la giacca senza cambiare il volume dei glutei o aggiungere anelli.
     if (F.pieghe && b > 0) {
       const t = b / .75
-      v.lerp(F.O, t).addScaledVector(F.su, .29 * t * t)
-        .addScaledVector(F.X, .115 * t * Math.cos(a)).addScaledVector(F.Z, .085 * t * Math.sin(a))
+      // Rastrema la sola calotta interna. L'ultimo anello rimane sopra
+      // il bordo, senza attraversare la corda del pannello anteriore.
+      const altezza = F.agio ? (C.tavola ? .25 : .27) : .29
+      v.lerp(F.O, t).addScaledVector(F.su, altezza * t * t)
+        .addScaledVector(F.X, (F.agio ? .075 : .115) * t * Math.cos(a))
+        .addScaledVector(F.Z, (F.agio ? .040 : .085) * t * Math.sin(a))
     }
   }, zona, uv, 0, true, luce)
 }

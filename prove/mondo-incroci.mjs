@@ -5,7 +5,7 @@ import { registerHooks } from 'node:module'
 import { Box3, Ray, Triangle, Vector3 } from 'three'
 
 const sorgenti=new Map()
-for(const [query,rev] of [['?base','390d9e29'],['?orli','a8a2b11b']]) for(const nome of ['bacino-sagome','pantaloni-sagome']){
+for(const [query,rev] of [['?base','390d9e29'],['?orli','a8a2b11b'],['?fianco','cbba789f']]) for(const nome of ['bacino-sagome','pantaloni-sagome']){
   const file='src/'+nome+'.js'
   const codice=execFileSync('git',['show',rev+':'+file],{encoding:'utf8'})
   sorgenti.set(new URL('../'+file+query,import.meta.url).href,
@@ -24,6 +24,7 @@ const hook=registerHooks({load(url,c,next) {
 }})
 const base={...await import('../src/folla.js?base'),...await import('../src/bacino-sagome.js?base')}
 const orli={...await import('../src/folla.js?orli'),...await import('../src/bacino-sagome.js?orli')}
+const fianco={...await import('../src/folla.js?fianco'),...await import('../src/bacino-sagome.js?fianco')}
 const nuova={...await import('../src/folla.js'),...await import('../src/bacino-sagome.js')}
 hook.deregister()
 
@@ -110,14 +111,17 @@ function integrita(a,b){
 }
 
 const esiti=[], cambi=[]
-let casi=0
+let casi=0, rotola=0, bordo=0, cintura=0
 for(const id of [8,0,2,5]) for(const fermo of [false,true]){
   const C=nuova.officina.CORPI[id]
   const pose=nuova.sarto.mosse(C.tavola,fermo)
   for(const [k,posa] of pose.entries()) for(const lod of [0,1,2]){
     const a=superfici(base,base.sarto.giunti(posa),C,lod)
     const c=superfici(orli,orli.sarto.giunti(posa),C,lod)
-    const b=superfici(nuova,nuova.sarto.giunti(posa),C,lod)
+    const modifica=!fermo && (id===8 ? k===5 || k===7 || k===8 : k>=7 && k<=9)
+    const ora=superfici(nuova,nuova.sarto.giunti(posa),C,lod)
+    // Ripeti tutte le verifiche di cbba789f sulle superfici originali in caduta.
+    const b=superfici(fianco,fianco.sarto.giunti(posa),C,lod)
     const parte=nuova.sarto.PARTE.busto
     const prima=misura(a,parte), dopo=misura(b,parte)
     const nome=[id,fermo?'fermo':'scia',k,lod].join('/')
@@ -149,11 +153,34 @@ for(const id of [8,0,2,5]) for(const fermo of [false,true]){
       assert(mm>0 && mm<14,nome+' spostamento in mm '+mm)
       cambi.push({nome,mm})
     }
+    if(modifica){
+      const attuale=misura(ora,parte)
+      assert.deepEqual(attuale,{coppie:0,mm:0},nome)
+      assert.deepEqual(ora.G,b.G,nome+' gambe')
+      if(k===9 || (id===8 && k===7)) assert.deepEqual(ora.B,b.B,nome+' bacino')
+      integrita(b,ora)
+      if(prima.coppie) integrita(a,ora)
+      assert(scoperti(ora,lod)<=scoperti(b,lod),nome+' cintura scoperta')
+      const massimo=capo=>{
+        const x=b[capo].P, y=ora[capo].P
+        let mm=0
+        for(let i=0;i<x.length;i+=3) mm=Math.max(mm,1000*Math.hypot(x[i]-y[i],x[i+1]-y[i+1],x[i+2]-y[i+2]))
+        return mm
+      }
+      bordo=Math.max(bordo,massimo('T'))
+      cintura=Math.max(cintura,massimo('B'))
+      rotola++
+    } else {
+      for(const capo of ['T','B','G']) assert.deepEqual(ora[capo],b[capo],nome+' '+capo)
+    }
     casi++
   }
 }
 assert.equal(cambi.length,99)
 console.log({sagome:cambi.length,massimoMm:Math.max(...cambi.map(x=>x.mm))})
+assert.equal(rotola,36)
+assert(bordo<=65.001 && cintura<61)
+console.log({rotola,bordo,cintura})
 assert.equal(casi,528)
 assert.equal(esiti.length,28)
 assert.equal(esiti.reduce((tot,x)=>tot+x.coppie,0),824)

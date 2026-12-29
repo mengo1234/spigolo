@@ -16,8 +16,11 @@ const soloMisura = process.argv.includes('--misura')
 const gruppi = Object.fromEntries(['allaccio','tavola','cadute','altre','transizioni'].map(nome =>
   [nome, { prove: 0, incrociate: 0, coppie: 0 }]))
 const dettagli = []
-const esteso=process.argv.includes('--passaggi')
+let discordi=0
+const fitto=process.argv.includes('--fitto')
+const esteso=fitto || process.argv.includes('--passaggi')
 if(esteso) for(const n of ['rotola','spinta'])gruppi[n]={prove:0,incrociate:0,coppie:0}
+if(fitto) gruppi.intermedi={prove:0,incrociate:0,coppie:0}
 function categoria(serie, n, m) {
   if (serie === 'fermo' && m === 6) return 'allaccio'
   if (serie === 'fermo' && n === 8 && [1,7].includes(m)) return 'tavola'
@@ -47,6 +50,22 @@ function misura(serie,n,lod){
       return f
     }
     const a=facce(A),b=facce(B)
+    // Il morph interpola separatamente vertici e normali. Controlla
+    // il verso sulle facce reali del bordo, anche se non toccano la gamba.
+    if(s===gruppi.rotola || (fitto && s===gruppi.intermedi)){
+      const N=g.morphAttributes.normal
+      const somma=V(), u=V(), d=V()
+      for(let j=0;j<a.length;j++){
+        const [p,q,r]=a[j]
+        somma.set(0,0,0)
+        for(let i=3*j;i<3*j+3;i++){
+          somma.add(tmp.fromBufferAttribute(g.attributes.normal,A[i]))
+            .addScaledVector(tmp.fromBufferAttribute(N[l-1],A[i]),1-t)
+            .addScaledVector(tmp.fromBufferAttribute(N[h-1],A[i]),t)
+        }
+        if(!(u.subVectors(q,p).cross(d.subVectors(r,p)).dot(somma)>0))discordi++
+      }
+    }
     let k=0
     for(const x of a)for(const y of b)
       if(x.box.intersectsBox(y.box)&&(inter(x,y)||inter(y,x)))k++
@@ -60,6 +79,9 @@ function misura(serie,n,lod){
   for(let m=0;m<=M.length;m++)prova(0,m,1,gruppi[categoria(serie,n,m)])
   if(serie==='scia')for(const [l,h] of trans)for(const t of [.25,.5,.75])prova(l,h,t,gruppi.transizioni)
   if(esteso && serie==='scia'){
+    // Solo i campioni ulteriori, così rimangono confrontabili i conteggi agli ottavi.
+    if(fitto) for(let j=1;j<32;j++) if(j%4)
+      for(let m=4;m<9;m++)prova(m,m+1,j/32,gruppi.intermedi)
     for(const t of [.125,.25,.375,.5,.625,.75,.875]){
       for(let m=4;m<9;m++)prova(m,m+1,t,gruppi.rotola)
       if(n!==8)for(const m of [12,13,17])prova(0,m,t,gruppi.spinta)
@@ -71,15 +93,23 @@ for(const lod of [0,1,2]){
   for(const n of [2,0,5,8])for(const q of ['scia','fermo'])misura(q,n,lod)
   for(const q of ['festa','passo','imbarco'])misura(q,1,lod)
 }
-console.log(JSON.stringify({ gruppi, dettagli }))
+console.log(JSON.stringify({ gruppi, dettagli, discordi }))
 const { allaccio, tavola, cadute, altre, transizioni } = gruppi
 assert.equal(allaccio.prove + tavola.prove + cadute.prove + altre.prove, 615)
 assert.equal(transizioni.prove, 360)
 if(esteso){
   assert.equal(gruppi.rotola.prove,420)
   assert.equal(gruppi.spinta.prove,189)
+  if(fitto) assert.equal(gruppi.intermedi.prove,1440)
 }
 if (!soloMisura) {
+  if(esteso){
+    assert.equal(discordi,0,'Normali discordanti sul bordo in rotolamento')
+    for(const n of fitto ? ['rotola','spinta','intermedi'] : ['rotola','spinta']){
+      assert.equal(gruppi[n].incrociate,0,n)
+      assert.equal(gruppi[n].coppie,0,n)
+    }
+  }
   // Caduta con tavola, cosce dietro al busto. Tutti e tre i livelli.
   assert.deepEqual(dettagli.filter(q => q.serie === 'scia' && q.n === 8 && q.a === 25), [],
     'Orlo posteriore dentro la coscia durante la caduta in avanti')
