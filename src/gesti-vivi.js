@@ -336,4 +336,4 @@ export class Tuo {
 
 /** I turni di chi chiacchiera nella folla (movimenti.js): al posto di `t * giri + seme`, che dà a tutti un ciclo di durata fissa. Cresce sempre, senza scatti, ma ogni turno dura diverso e due persone
  *  non restano mai in fase. In media `giri` cicli al secondo; ogni ciclo intero vuol dire mezzo turno a parlare e mezzo ad ascoltare. */
-export const turno = (t, seme, giri = 0.11) => { const s = seme * 7.31, w = giri * (0.88 + 0.24 * (Math.sin(seme * 91.7) * 0.5 + 0.5)); return t * w + seme * 0.31 + giri * (1.9 * Math.sin(t * 0.21 + s) + 1.1 * Math.sin(t * 0.131 + s * 2.3) + 0.5 * Math.sin(t * 0.47 + s * 3.7)) }
+export const turno = (t, seme, giri = 0.11) => { const s = seme * 7.31, w = giri * (0.86 + 0.2 * (Math.sin(seme * 91.7) * 0.5 + 0.5)); return t * w + seme * 0.31 + giri * (0.95 * Math.sin(t * 0.21 + s) + 0.8 * Math.sin(t * 0.131 + s * 2.3) + 0.12 * Math.sin(t * 0.47 + s * 3.7)) }

@@ -3,6 +3,8 @@
 // Ogni foglio giornata-<versione>-<scena>.jpg si legge come un testo: 12 fotogrammi, i secondi scritti sopra; poi -grande.jpg. «prima» fa solo le viste larghe, che ci sono in tutte e due le versioni.
 // Alla fine le due scene dei gesti (Toni e chi gioca) con prove/spigolo-gesti.mjs.
 import puppeteer from 'puppeteer-core'
+// Sul Mac si guarda il pezzo da solo (prove/giornata-studio.mjs); INTERO=1 per il gioco intero.
+if (process.platform === 'darwin' && !process.env.INTERO) { if (process.argv[2] === 'prima') process.exit(0); process.argv.splice(2, 9, 'mac'); await import('./giornata-studio.mjs') }
 import { spawnSync } from 'node:child_process'
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
