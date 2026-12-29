@@ -1,7 +1,7 @@
 // Venti liti intere coi Krampus, senza grafica: chi gioca mena, spara, scappa, si arrende, offre, trova un bambino. node prove/krampus-lite.mjs [quale] [-v]
 import { montagna } from './montagna.mjs'
 import { Krampus, CHI } from '../src/krampus.js'
-import { ARMA, FUCILE, SUA, LITE, GRADI } from '../src/krampus-lite.js'
+import { ARMA, BOTTA, FUCILE, SUA, LITE, GRADI } from '../src/krampus-lite.js'
 import { FRASI_LITE } from '../src/krampus-lite-battute.js'
 import { pistaDi, posti } from '../src/krampus-giornata.js'
 import { POSTI, versoLocale } from '../src/krampus-posti.js'
@@ -47,7 +47,7 @@ P('nessuno compare dal nulla: ci arrivano camminando o sciando', (R) => R.salto 
 P('nessuno passa attraverso case, fuoco o tavola', (R) => Object.values(R.muro).every((t) => t < 1), (R) => Object.entries(R.muro).filter(([, t]) => t >= 1).map(([n, t]) => n + ' ' + t.toFixed(1)).join(', '))
 P('in gruppo circondano, non stanno in fila', (R) => R.conta < 80 || R.fila / R.conta < 0.35, (R) => (100 * R.fila / R.conta).toFixed(0) + '%')
 P('nessuno dentro un altro', (R) => R.spinta < 1.5, (R) => R.spinta.toFixed(1) + ' s')
-P('il fucile solo se hai sparato tu', (R) => ['spara', 'notte'].includes(R.come) || !R.ev.some((e) => e[1].arma === 'fucile' && e[0] !== 'preso')); P('l’arma si prende prima di usarla, e si vede partire ogni colpo', (R) => ev(R, 'colpo').every((c) => c[1].arma === 'mani' || R.ev.some((e) => e[0] === 'armato' && e[1].chi === c[1].chi && e[2] < c[2])) && ev(R, 'carica').length >= ev(R, 'colpo').length)
+P('ogni colpo andato a segno dice dove e da che parte', (R) => ev(R, 'colpo').every((c) => !c[1].preso || BOTTA[c[1].arma].dove.includes(c[1].botta?.dove) && Math.abs(Math.hypot(c[1].botta.x, c[1].botta.z) - 1) < 0.01)); P('il fucile solo se hai sparato tu', (R) => ['spara', 'notte'].includes(R.come) || !R.ev.some((e) => e[1].arma === 'fucile' && e[0] !== 'preso')); P('l’arma si prende prima di usarla, e si vede partire ogni colpo', (R) => ev(R, 'colpo').every((c) => c[1].arma === 'mani' || R.ev.some((e) => e[0] === 'armato' && e[1].chi === c[1].chi && e[2] < c[2])) && ev(R, 'carica').length >= ev(R, 'colpo').length)
 P('prima il corno o lo sparo, poi chi arriva', (R) => ev(R, 'corno').every((c) => ev(R, 'chiama').some((e) => e[1].chi === c[1].chi && Math.abs(c[2] - e[2] - LITE.corno) < 0.2)) && (!ev(R, 'rinforzo').length || ev(R, 'corno').length || ev(R, 'sentito').length || ['spara', 'notte'].includes(R.come))); P('i primi rinforzi sono due', (R) => { const F = ev(R, 'rinforzo'); return !F.length || F.filter((e) => e[2] - F[0][2] < 1).length <= 2 })
 P('col bambino si smette subito', (R) => R.come !== 'bimbo' || R.fine?.come === 'bimbi' && !R.dopoBimbo && ev(R, 'inchino').length); P('chi ha preso le armi si ricorda', (R) => !R.fine?.armi || R.fine.come === 'pace' || R.fine.quanti === 1 && !R.fine.armi || R.freddo > 0)
 if (!solo) {
