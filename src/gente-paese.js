@@ -26,6 +26,7 @@ const CHI = [
 ]
 
 import { uscita } from './rinforzi.js'
+const SENZA = { nota: () => false, recita() {} } // le prove della prossimità montano la gente senza giornata
 export class GentePaese {
   constructor(paese) { this.paese = paese; this.mondo = paese.mondo; this.gente = []; this.punti = []; this.file = new Map(); this.G = new THREE.Object3D(); this.giornata = new Giornata(this); this.rifugi = new RifugiOre(this.mondo) }
   /** A ogni fotogramma, prima del traffico: restituisce i punti dove le macchine devono fermarsi. */
@@ -85,7 +86,7 @@ export class GentePaese {
   // ───────── Che cosa fa ognuno
   /** La prossima parte della giornata: passi { k, … } fatti uno dopo l'altro. */
   piano(p) {
-    const oggi = this.giornata.piano(p); if (oggi) return oggi // giornata.js: chi lavora e chi segue le ore
+    const oggi = this.giornata?.piano(p); if (oggi) return oggi // giornata.js: chi lavora e chi segue le ore
     const r = p.d.ruolo, salta = { k: 'assente' }
     if (r === 'passeggia') return [{ k: 'vai', a: 'ovest' }, { k: 'sta', t: fra(4, 12) }, { k: 'vai', a: uno(['piazza', 'fermata']) }, { k: 'sta', t: fra(6, 16), fa: 'parla' }, { k: 'vai', a: 'est' }, { k: 'sta', t: fra(4, 10) }, ...(Math.random() < 0.4 ? [{ k: 'vai', a: 'sala' }, { ...salta, da: 'sala', t: fra(20, 60) }] : [])]
     if (r === 'parla') return [{ k: 'vai', a: uno(['piazza', 'fermata', 'parco']), largo: 3 }, { k: 'sta', t: fra(25, 60), fa: 'parla' }]
@@ -105,7 +106,7 @@ export class GentePaese {
     }
     if (d.capo !== undefined) m.storia ? this.giornata.recita(p, dt) : this.segue(p, dt)
     else {
-      if (!m.piano) this.inizio(p); const s = m.piano[m.n], D = this.giornata
+      if (!m.piano) this.inizio(p); const s = m.piano[m.n], D = this.giornata ?? SENZA
       if (m.storia) D.recita(p, dt)
       else if (s.k !== 'assente' && s.k !== 'fila' && s.k !== 'scala' && s.k !== 'bus' && this.P.tipo(c.x + this.ox, c.z + this.oz) !== 3 && this.P.tipo(c.x + this.ox, c.z + this.oz) !== 2 && D.nota(p, dt)) m.f -= dt
       else if (s.k === 'assente') { if (s.da !== 'bordo' || this.nascosto(c.x + this.ox, c.z + this.oz)) this.sparisce(p); else { AZIONI.sta(c, p.t, VUOTO); this.avanti(p) } } else if (this[s.k]) this[s.k](p, s, dt); else if (D[s.k]) D[s.k](p, s, dt); else MESTIERI[s.k](this, p, s, dt, eng)
