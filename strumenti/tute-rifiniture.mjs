@@ -45,7 +45,7 @@ function tascone(capo, su, w, h, patta, bottoni, alza = 0) {
     return [su(x * w, v * h + giu), alza + .4 + (6.2 + 3.4 * Math.sin(v * PI) * (1 - 2.4 * x * x) + .8 * Math.sin(v * 9 + x * 4)) * bordo(u, v, .07), v * .15] })
   pezza(capo, 'patta', bordoU, bordoV, (u, v) => { const x = u - .5, giu = -.010 * (1 - v) * (1 - (2 * x) ** 2)
     return [su(x * (w + .009), h - patta + (patta + .008) * v + giu), alza + .5 + (12.4 - 8.6 * v + 1.4 * Math.sin(v * PI)) * bordo(u, v, .035), v * .045] })
-  for (const x of bottoni) bottone(capo, (a, b) => su(x * w + a, h - patta + .010 - .010 * (1 - (2 * x) ** 2) + b), alza + 11.6)
+  for (const x of bottoni) bottone(capo, (a, b) => su(x * w + a, h - patta + .010 - .010 * (1 - (2 * x) ** 2) + b), alza + 11.6 + (alza > 2 ? 3.4 : 0))
 }
 
 const FATTURA = {
@@ -92,8 +92,8 @@ const FATTURA = {
     /** La pattina antivento sopra la lampo, chiusa da automatici. */
     pattina(capo, su, piuma) {
       const w = .046, da = .060, a = .572, p = (x, v) => su(.25 + (x - .006) / 1.28, da + (a - da) * v)
-      pezza(capo, 'pattina', bordoU, serie(36), (u, v) => [p((u - .5) * w, v), (piuma ? 2.4 : .7) + (4.4 + .5 * Math.sin(v * 37 + u * 2)) * bordo(u, v, .045), v * .19])
-      for (const v of [.045, .23, .415, .60, .785, .955]) bottone(capo, (x, y) => p(.011 + x, v + y / ((a - da) * 1.28)), (piuma ? 2.4 : .7) + 4.2, .0056)
+      pezza(capo, 'pattina', bordoU, serie(36), (u, v) => [p((u - .5) * w, v), (piuma ? 7 : .7) + (4.4 + .5 * Math.sin(v * 37 + u * 2)) * bordo(u, v, .045), v * .19])
+      for (const v of [.045, .23, .415, .60, .785, .955]) bottone(capo, (x, y) => p(.011 + x, v + y / ((a - da) * 1.28)), (piuma ? 8.6 : .7) + 4.2, .0056)
     },
     /** Taschino applicato sul petto dove non c'è il marchio. */
     petto(capo, su, piuma) {
