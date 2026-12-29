@@ -118,10 +118,10 @@ export class Gruppo {
       for (const l of [3, 2]) { const g = cuciFuori(tutti, l); let r; while (!(r = g.next()).done) await (r.value ?? fiato()); if (this.via) { r.value.dispose(); return this.spegni() } const o = new THREE.Mesh(r.value, C.mat.m); o.customDepthMaterial = C.mat.d; genteNelCampo(o, pallaDelGruppo(this), () => C.mondo); o.receiveShadow = l === 2; o.userData.condivisa = true; o.visible = false; this.maglia[l] = o; this.G.add(o); await respiro() }
       await K.caricaTrame()
       { // berretti, zaini, occhiali e boccali: ogni forma nuova si modella adesso, un pezzo per volta. Presi tutti insieme dalle vasche fermavano il gioco anche un secondo
-        const tipi = new Set(this.scene?.serve ?? []); for (const p of this.gente) { if (p.spec.lana) tipi.add(p.spec.lana); for (const [t] of orpelliDi(p)) tipi.add(t); for (const [lato, t] of p.d.cose ?? []) if (lato !== 'T' || !t.startsWith('casco') || p.spec.casco) tipi.add(t) }
+        const tipi = new Set(this.scene?.serve ?? []); for (const p of this.gente) { if (p.spec.lana) tipi.add(lanaDi(p)); for (const [t] of orpelliDi(p)) tipi.add(t); for (const [lato, t] of p.d.cose ?? []) if (lato !== 'T' || !t.startsWith('casco') || p.spec.casco) tipi.add(t) }
         for (const t of tipi) { const g = C.cose.vascaPiano(t); while (!g.next().done) { await respiro(); t0 = performance.now() } await fiato(); if (this.via) return this.spegni() }
       }
-      for (const p of this.gente) { if (p.spec.lana) { const h = C.cose.prendi(p.spec.lana); if (h) p.cose.push({ h, lato: 'T', tipo: p.spec.lana }) } orpelli(p) } for (const p of this.gente) for (const [lato, tipo, dopo] of p.d.cose ?? []) { if (lato === 'T' && tipo.startsWith('casco') && !p.spec.casco) continue; const h = C.cose.prendi(tipo); if (h) p.cose.push({ h, lato, tipo, dopo }) } this.scene?.nasce?.(this, C); for (const p of this.gente) C.sfuse?.portaAddosso(p); this.pronto = true
+      for (const p of this.gente) { if (p.spec.lana) { const l = lanaDi(p), h = C.cose.prendi(l); if (h) p.cose.push({ h, lato: 'T', tipo: l }) } orpelli(p) } for (const p of this.gente) for (const [lato, tipo, dopo] of p.d.cose ?? []) { if (lato === 'T' && tipo.startsWith('casco') && !p.spec.casco) continue; const h = C.cose.prendi(tipo); if (h) p.cose.push({ h, lato, tipo, dopo }); if (h?.v.calza) { C.cose.calza(h, p, p.capo ??= misuraCapo(p.spec.forma)); await fiato() } } this.scene?.nasce?.(this, C); for (const p of this.gente) C.sfuse?.portaAddosso(p); this.pronto = true
     } catch (e) { console.warn('[persone]', e) } finally { this.monta = false }
   }
   spegni() { for (const p of this.gente) { for (const l of [0, 1]) if (p.maglie[l]) { this.G.remove(p.maglie[l]); p.maglie[l].geometry.dispose() } for (const q of p.cose) this.capo.cose.lascia(q.h); if (p.riga >= 0) { spegni(p.riga); this.capo.righe.push(p.riga) } } this.capo.dopoSpegni(this); this.gente.length = 0; for (const l of [2, 3]) if (this.maglia[l]) { this.G.remove(this.maglia[l]); this.maglia[l].geometry.dispose(); this.maglia[l] = null } this.scene?.muore?.(this, this.capo); this.pronto = false; this.via = false }
@@ -130,15 +130,17 @@ export class Gruppo {
 /** Quanto sta sopra l'osso il centro della testa, e quanto è grande rispetto a quella del modello (bambini e donne l'hanno diversa). */
 /** Quanto è largo e profondo il busto rispetto a quello del modello, per gli zaini. */
 export function misuraSchiena(f) { const o = K.scheletro(f), i = K.INDICE.Spine2 * 3, r = K.RIPOSO[K.INDICE.Spine2], q = [.15, 1.32, r[2]], z = [0, 1.30, -.12]; K.deforma(q, f); K.deforma(z, f); return [q[0] / .15, (z[2] - o[i + 2]) / (-.12 - r[2])] }
-const LANA_VERA = /^(berretto|fascia|colbacco|tirolese|corna)\d/ // i berretti seguono il cranio di chi li porta: src/figure-forme.js
+const LANA_VERA = /^(berretto|mascherina|fascia|colbacco|tirolese|corna)\d/ // i berretti seguono il cranio di chi li porta: src/figure-forme.js
 export function misuraCapo(f) { const o = K.scheletro(f), q = [0, 1.702, .018], r = [.085, 1.70, .018]; K.deforma(q, f); K.deforma(r, f); return [q[1] - o[K.INDICE.Head * 3 + 1], Math.max(.965, r[0] / .085)] }
 /** Mascherina alzata sul berretto e occhiali da sole: li ha chi viene dalle piste, non tutti. Coppie [tipo, dove]. */
 function orpelliDi(p) {
   const { d, spec, seme } = p, L = [], ha = (n) => spec.capi.some((c) => c.n === n); if (d.recita || spec.bambino || spec.casco || spec.cappello === 'fascia' && seme % 2 || (d.cose ?? []).some((c) => c[1] === 'cuffie') || ha('marmotta') || d.fa === 'dorme' || d.fa === 'male') return L
-  if (spec.cappello === 'berretto' && spec.lana !== 'berretto8' && seme % 4 === 0) L.push(['mascherina', 'T']); else if (seme % 5 === 1) L.push(['sole' + (seme >> 1) % 4, 'T'])
+  if (spec.cappello === 'berretto' && /^berretto[0-79]$/.test(spec.lana) && seme % 4 === 0) L.push(['mascherina' + spec.lana.slice(8), 'T']); else if (seme % 5 === 1) L.push(['sole' + (seme >> 1) % 4, 'T'])
   if (['sciatore', 'sciatrice', 'maestro', 'montanaro'].includes(spec.tipo) && ['sta', 'parla', 'fuma', 'cammina'].includes(d.fa) && !ha('cappuccio') && seme % 5 < 2) L.push(['zaino' + (seme >> 1) % 4, 'Z'])
   return L
 }
+/** Il berretto che ha: sotto la mascherina è quello schiacciato. */
+const lanaDi = (p) => p.spec.lana + (orpelliDi(p).some(([t]) => t.startsWith('mascherina')) ? 'm' : '')
 function orpelli(p) { for (const [tipo, lato] of orpelliDi(p)) p.cose.push({ h: p.gruppo.capo.cose.prendi(tipo), lato, tipo }); p.cose = p.cose.filter((q) => q.h) }
 
 /** Il gesto di chi è alla festa, deciso posto e intenzione. this = Persone. */
@@ -167,10 +169,14 @@ export class Persone {
   /** Cambia livello mentre si gioca: un nome della tabella o dei numeri sciolti. Le trame si ricaricano solo se cambia la loro misura. */
   /** Il programma della gente è il più lungo del gioco, e i conti delle ferite (ferite-ossa.js) ne sono quasi metà: su Windows ci metteva più di un minuto e la gente arrivava tardi.
    *  Si parte senza; quello intero si prepara da parte su un materiale gemello, e quando è pronto prende il posto dell'altro. Nessuno se ne accorge: chi non è ferito esce uguale. */
-  leggera() { delete this.mat.m.defines.CON_FERITE; this.mat.m.needsUpdate = true }
+  leggera() { K.passaA({ RIPIEGO: '' }) }
+  /** Prima il ripiego, che è pronto presto; poi il programma vero; poi quello con le ferite. Ogni volta si prepara su un materiale gemello, e solo quando è pronto prende il posto dell'altro: nessuno sparisce e nessuno aspetta. */
   async intera(prepara) {
-    const m = this.mat.m; if ('CON_FERITE' in m.defines) return; const g = new THREE.MeshStandardMaterial().copy(m), o = new THREE.Mesh(this.provino[0].geometry, g); g.defines = { ...m.defines, CON_FERITE: '' }; g.onBeforeCompile = m.onBeforeCompile; g.customProgramCacheKey = m.customProgramCacheKey; o.receiveShadow = true
-    this.gemella = g; await prepara([o]); m.defines.CON_FERITE = ''; m.needsUpdate = true
+    const m = this.mat.m; for (const q of [{}, { CON_FERITE: '' }]) {
+      if ('CON_FERITE' in m.defines || !('RIPIEGO' in m.defines) && !('CON_FERITE' in q)) continue
+      const g = new THREE.MeshStandardMaterial().copy(m), o = new THREE.Mesh(this.provino[0].geometry, g), d = { ...m.defines }; delete d.RIPIEGO; delete d.CON_FERITE; g.defines = { ...d, ...q }; g.onBeforeCompile = m.onBeforeCompile; g.customProgramCacheKey = m.customProgramCacheKey; o.receiveShadow = true
+      this.gemella?.dispose(); this.gemella = g; await prepara([o]); if (this.tolta) return; K.passaA(q)
+    }
   }
   /** Anche sci e bastoncini della gente: stesso motivo di provino (persone-corpo.js). */
   async provaSci() {
@@ -385,7 +391,7 @@ export class Persone {
     const l = Math.hypot(vx, vy, vz), F = this.sfuse; const e = p.gruppo.G.matrixWorld.elements, wx = e[0] * vx + e[8] * vz, wz = e[2] * vx + e[10] * vz, forte = come === 'botto' ? 1 : come === 'sparo' ? .5 : come === 'paura' || come === 'scivola' ? 0 : Math.min(.8, l / 6)
     for (const q of p.cose) {
       if (q.via || !q.mondo || !q.h.visto || q.lato === 'X' || q.lato === 'Z') continue
-      const testa = q.lato === 'T'; if (testa && Math.random() > (q.tipo.startsWith('casco') ? .16 * forte : q.tipo.startsWith('sole') || q.tipo === 'mascherina' ? .30 * forte : .22 * forte)) { if (forte > .2) F.addosso(q, forte * (.35 + 1.5 * Math.random()), [wx, 0, wz], p); continue }
+      const testa = q.lato === 'T'; if (testa && Math.random() > (q.tipo.startsWith('casco') ? .16 * forte : q.tipo.startsWith('sole') || q.tipo.startsWith('mascherina') ? .30 * forte : .22 * forte)) { if (forte > .2) F.addosso(q, forte * (.35 + 1.5 * Math.random()), [wx, 0, wz], p); continue }
       const k = testa ? .75 : .45 + Math.random() * .7, su = testa ? 1.2 + 1.6 * forte : .5 + Math.random() * 1.4 + vy * .3, s = F.lancia(q.rotto ?? q.tipo, q.mondo, [wx * k + (Math.random() - .5) * 1.4, su, wz * k + (Math.random() - .5) * 1.4], null, { pieno: /boccale|bombardino|vino|grappino/.test(q.tipo) ? p.pieno : 1, seRotto: testa ? null : () => F.perso(p, q) })
       if (!s) continue; q.via = true; this.cose.nascondi(q.h); if (testa || q.tipo === 'telefono') q.sfusa = s // lo raccoglie quando torna
     }
@@ -425,7 +431,7 @@ export class Persone {
       if ((q.lato === 'T' || q.lato === 'Z' ? testa : via) || q.tipo === 'palla' && !c.palla) { if (q.tipo === 'palla' && q.era && !via) this.lancia(p, q); q.era = false; this.cose.nascondi(q.h); continue } q.era = true
       if (q.lato === 'Z') { const P = c.posa, i = K.INDICE.Spine2, e = M.elements, [kx, kz] = p.schiena ??= misuraSchiena(p.spec.forma); P.punto(HERO, i, 0, 0, 0); P.punto(VA, i, 1, 0, 0); P.punto(VB, i, 0, 1, 0); P.punto(V, i, 0, 0, 1)
         e[0] = (VA.x - HERO.x) * kx; e[1] = (VA.y - HERO.y) * kx; e[2] = (VA.z - HERO.z) * kx; e[4] = VB.x - HERO.x; e[5] = VB.y - HERO.y; e[6] = VB.z - HERO.z; e[8] = (V.x - HERO.x) * kz; e[9] = (V.y - HERO.y) * kz; e[10] = (V.z - HERO.z) * kz; e[3] = e[7] = e[11] = 0; e[12] = HERO.x; e[13] = HERO.y; e[14] = HERO.z; e[15] = 1 }
-      else if (q.lato === 'T') { const P = c.posa, i = K.INDICE.Head, e = M.elements, [su, k] = p.capo ??= misuraCapo(p.spec.forma), h = q.tipo === 'cuffie' ? q.dopo ?? .09 : su; P.punto(HERO, i, 0, h, .01 * k); P.punto(VA, i, k, h, .01 * k); P.punto(VB, i, 0, k + h, .01 * k); e[0] = VA.x - HERO.x; e[1] = VA.y - HERO.y; e[2] = VA.z - HERO.z; e[4] = VB.x - HERO.x; e[5] = VB.y - HERO.y; e[6] = VB.z - HERO.z; e[8] = (e[1] * e[6] - e[2] * e[5]) / (k * c.k); e[9] = (e[2] * e[4] - e[0] * e[6]) / (k * c.k); e[10] = (e[0] * e[5] - e[1] * e[4]) / (k * c.k); if (LANA_VERA.test(q.tipo)) { const t = p.calzata ??= calzaLana(p.spec.forma, K, su), kx = t.x / k, ky = t.y / k, kz = t.z / k, d = t.dz / k; HERO.x += e[8] * d; HERO.y += e[9] * d; HERO.z += e[10] * d; for (let a = 0; a < 3; a++) { e[a] *= kx; e[4 + a] *= ky; e[8 + a] *= kz } } if (p.cop?.su > .15 && q.tipo.startsWith('berretto')) { const s = 1 - .10 * Math.min(1, (p.cop.su - .15) / .5); e[4] *= s; e[5] *= s; e[6] *= s } /* sotto il cappuccio cima e pompon si schiacciano: sottoCappuccio in persone-cose.js */ e[3] = e[7] = e[11] = 0; e[12] = HERO.x; e[13] = HERO.y; e[14] = HERO.z; e[15] = 1 } else this.presa(p, q.lato, M, FUORI[q.tipo] ?? .03, LUNGO[q.tipo] ?? .088)
+      else if (q.lato === 'T') { if (q.h.v.calza && q.h.di !== p) this.cose.calza(q.h, p, p.capo ??= misuraCapo(p.spec.forma)); const P = c.posa, i = K.INDICE.Head, e = M.elements, [su, k] = p.capo ??= misuraCapo(p.spec.forma), h = q.tipo === 'cuffie' ? q.dopo ?? .09 : su; P.punto(HERO, i, 0, h, .01 * k); P.punto(VA, i, k, h, .01 * k); P.punto(VB, i, 0, k + h, .01 * k); e[0] = VA.x - HERO.x; e[1] = VA.y - HERO.y; e[2] = VA.z - HERO.z; e[4] = VB.x - HERO.x; e[5] = VB.y - HERO.y; e[6] = VB.z - HERO.z; e[8] = (e[1] * e[6] - e[2] * e[5]) / (k * c.k); e[9] = (e[2] * e[4] - e[0] * e[6]) / (k * c.k); e[10] = (e[0] * e[5] - e[1] * e[4]) / (k * c.k); if (LANA_VERA.test(q.tipo)) { const t = p.calzata ??= calzaLana(p.spec.forma, K, su), kx = t.x / k, ky = t.y / k, kz = t.z / k, d = t.dz / k; HERO.x += e[8] * d; HERO.y += e[9] * d; HERO.z += e[10] * d; for (let a = 0; a < 3; a++) { e[a] *= kx; e[4 + a] *= ky; e[8 + a] *= kz } } if (p.cop?.su > .15 && q.tipo.startsWith('berretto')) { const s = 1 - .10 * Math.min(1, (p.cop.su - .15) / .5); e[4] *= s; e[5] *= s; e[6] *= s } /* sotto il cappuccio cima e pompon si schiacciano: sottoCappuccio in persone-cose.js */ e[3] = e[7] = e[11] = 0; e[12] = HERO.x; e[13] = HERO.y; e[14] = HERO.z; e[15] = 1 } else this.presa(p, q.lato, M, FUORI[q.tipo] ?? .03, LUNGO[q.tipo] ?? .088)
       // Il manico poggia tra pollice e indice, con l'asse Y orientato verso il pollice su entrambe le mani.
       if (p.d?.fa === 'siede' || p.m.vetro === q.tipo) correggiPresaSorso(M, p.m, q.tipo)
       if (p.m.fa === 'mangia' && (q.tipo === 'forchetta' || q.tipo === 'coltello')) {
@@ -444,7 +450,7 @@ export class Persone {
     if (this.lanciNeve.lascia(this, q.h, a, V.y)) return
     // Se tutte le istanze sono occupate resta lo spruzzo originale.
     p.corpo.posa.punto(VA, 'R_Hand', 0, 0, 0); this.nelMondo(g, VA); this.schizzi.butta(V.x, V.y, V.z, Math.sin(a) * 6, 2.6, Math.cos(a) * 6, '#f6f9fd', .045, V.y - 1.0, 2) }
-  togli() { for (const f of this.via) f(); for (const g of this.gruppi) if (g.pronto) g.spegni(); this.gruppi.length = 0; this.sfuse.via(); this.cose.togli(); this.schizzi.togli(); this.fumo.togli(); this.mat.m.dispose(); this.gemella?.dispose(); this.mat.d.dispose() }
+  togli() { this.tolta = true; for (const f of this.via) f(); for (const g of this.gruppi) if (g.pronto) g.spegni(); this.gruppi.length = 0; this.sfuse.via(); this.cose.togli(); this.schizzi.togli(); this.fumo.togli(); this.mat.m.dispose(); this.gemella?.dispose(); this.mat.d.dispose() }
 }
 const FUORI = { boccale: .052, bombardino: .042, grappino: .032, vino: .022, magnum: .055, slitta: .03, forchetta: .022, coltello: .022, telefono: .024, vassoio: .030, sigaretta: .004, palla: .050, cucchiaio: .022 }, LUNGO = { forchetta: .150, coltello: .150, cucchiaio: .150, telefono: .092, vassoio: .10, sigaretta: .150, vino: .10, magnum: .09, slitta: .10, grappino: .11 }
 
