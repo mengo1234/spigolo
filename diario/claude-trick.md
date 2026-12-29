@@ -20,8 +20,18 @@ Ramo `claude/spigolo-trick`. Punti, tasti e nomi dei trick non sono cambiati. Fi
 La soglia dello scatto è stata scelta sui valori nuovi (290): serve a non tornare indietro, non è una misura presa da persone vere.
 `prove/gambe-tavola.mjs` falliva già su main; ora passa, ma con soglie riviste: ginocchio 4,4 cm per quadro senza presa (era 4,1; il codice di prima faceva 9,4) e 6,5 con presa (era 7), ginocchio piegato fino a 160,5° in presa (era 159), tibia 12,5° per quadro in presa (era 11), caviglia 60° (era 58), presa controllata a mezzo secondo dallo stacco e non a 0,31, entro 1 cm (3 per TAIL).
 
+## Visto (giro Mac 52541102627, codice 347ef257)
+- In partita, coi comandi della leva: GRAB, 360 con gli sci e INDY con gli attrezzi; del METHOD solo il corpo, la tavola non era ancora disegnata. Tutti riconosciuti e atterrati in piedi.
+- Solo nello studio: tutti gli altri, in strisce da 12 di lato e di tre quarti. Foto ferme, nessun video a velocità vera.
+- Voti da 1 a 10, prima e dopo: GRAB 3→8, 360 sci 4→8, INDY e TAIL 6→8, salto STELLA AEREO NOSE 5→7, giri in tavola, cambi e errore in tavola 3-4→7, RAZZO MELON errore sci 4→6, METHOD 5→6, storto 2→6.
+
 ## Limiti
+- METHOD: molto accovacciato (ginocchio a 160°) e in goofy la giacca si gonfia. MELON: busto ancora molto chino. RAZZO: ginocchia piegate. Con gli sci l'atterraggio dopo un errore somiglia ancora a quello pulito.
 - In un salto corto (0,85 s) la mano arriva dopo circa mezzo secondo e la presa si tiene poco.
 - `prove/cambio-presa.mjs` («rotazione improvvisa») fallisce già su main: riguarda gli sciatori lontani della folla, non i trick.
 
-A cadute: chi sbaglia il giro ora cade conservando l'angolo che ha (`d.giroResto`, messo da `passoLeva` e speso in 0,45 s da `giraTrick` in `src/trick.js`). Prima il corpo tornava dritto in un quadro. Nei primi 0,25 s della caduta chi scia sta ancora in piedi, com'era prima.
+A cadute: chi sbaglia il giro ora cade conservando l'angolo che ha (`d.giroResto`, messo da `passoLeva` e speso in 0,45 s da `giraTrick` in `src/trick.js`). Prima il corpo tornava dritto in un quadro. **Correzione:** avevo scritto che chi cade resta in piedi per un attimo. Era un errore della mia pagina di prova, che non mandava avanti il tempo della caduta: ora lo fa, e il bacino è a 32 cm dopo 0,3 s. Nella caduta non c'è niente da cambiare.
+
+A chi tiene `guardia.js`: la prima volta che si usano, sci, tavola e scarponi non si disegnano finché il materiale non è compilato. Sul Mac, nella prova, la tavola è mancata per un salto intero e all'atterraggio non c'era ancora. Non so quanto duri per chi gioca: la prova tiene fermo il tempo. Da guardare: compilarli prima che si alzi il sipario.
+
+A fermo e sballo, visti in partita nello stesso giro: la ronda nota a 40 m, si avvicina a 25 m, controllo, zaino, sequestro, di nuovo libero (34 s); una canna tolta, nessuna moneta. **L'immagine è a fuoco su chi parla**: la correzione è `28641152`. Restano i mucchietti di neve col buco attorno agli agenti, che il diario del fermo dava per risolti; e fra 38 e 39 s chi è vicino alla camera è sfocato mentre fruga nello zaino.
