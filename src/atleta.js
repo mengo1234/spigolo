@@ -421,7 +421,7 @@ float altezza_(vec3 d,float tipo){
       const S0 = this.posto(s + '_UpperArm', s + '_Clavicle'), prima = this.piega(S0, J.manine[i], this.lun.om, this.lun.av, polo(S0))
       const voluto = prima.mezzo.clone().sub(this.posto(s + '_UpperArm', s + '_Clavicle')).normalize(); if (J.versi?.[i]) voluto.lerp(J.versi[i].sopra, J.versi[i].w).normalize()
       const alzato = voluto.dot(su) - riposo.dot(su), giro = Q().setFromUnitVectors(riposo, voluto)
-      this.osso(s + '_Clavicle', Q().slerp(giro, alzato < 0 ? 0.24 : 0.2 + 0.2 * limita(alzato, 0, 1.2)).multiply(qS)); W[s + '_Clavicle'].p = c0
+      this.osso(s + '_Clavicle', Q().slerp(giro, 0.24 + 0.16 * limita(alzato, 0, 1.2) ** 2 / 1.2).multiply(qS)); W[s + '_Clavicle'].p = c0
       const S = this.posto(s + '_UpperArm', s + '_Clavicle'), b = this.piega(S, J.manine[i], this.lun.om, this.lun.av, polo(S), J.inCaduta ? .075 : 0)
       // Le braccia tengono gli angoli misurati sulle tue: gomito e polso stanno dove li hai tu, non dove li metterebbe una mira.
       const w = J.versi?.[i]
