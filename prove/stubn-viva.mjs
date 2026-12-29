@@ -24,6 +24,15 @@ for (const F of FACCIATE) {
   for (let i = 0; i < p.count; i += 3) { a.fromBufferAttribute(p, i); c.fromBufferAttribute(p, i + 1).sub(a); d.fromBufferAttribute(p, i + 2).sub(a); A += c.cross(d).length() / 2 }
   console.log(F.nome.padEnd(7), p.count / 3, 'triangoli, area', A.toFixed(2), 'su', area.toFixed(2), 'z', b.min.z.toFixed(3), b.max.z.toFixed(3), 'y', b.min.y.toFixed(2), b.max.y.toFixed(2)); assert(Math.abs(A - area) < area * 0.03, 'area dei vetri diversa: ' + F.nome)
 }
+// ── davanti ai vetri non c'è un muro: dal mezzo di ognuno, un metro e mezzo in fuori (il telaio sta entro 20 cm)
+for (const F of FACCIATE) for (const [x0, y0, z0, w, h] of F.vetri) {
+  const nz = Math.cos(F.giro); let liberi = 0; const O = new THREE.Vector3(), r = new THREE.Ray(O, new THREE.Vector3(0, 0, nz)), T = [0, 1, 2].map(() => new THREE.Vector3()), H = new THREE.Vector3()
+  for (const u of [-0.31, 0.07, 0.36]) for (const v of [-0.27, 0.22]) { O.set(x0 + u * w, y0 + v * h, z0 + nz * 0.2); let chiuso = false
+    for (const m of casa.maglie) { if (m.tipo === 'vetro' || chiuso) continue; const p = m.passo ?? 13; for (let i = 0; i + 3 * p <= m.v.length; i += 3 * p) { T.forEach((q, k) => q.fromArray(m.v, i + k * p)); if (r.intersectTriangle(...T, false, H) && H.distanceTo(O) < 1.3) { chiuso = true; break } } }
+    if (!chiuso) liberi++ }
+  assert(liberi >= 4, `vetro murato: ${F.nome} x ${x0}, liberi ${liberi} su 6`)
+}
+console.log('davanti ai vetri è libero')
 // ── i programmi
 const G = [process.env.GLSLANG, 'C:/VulkanSDK/1.4.357.0/Bin/glslangValidator.exe', '/usr/bin/glslangValidator'].find((f) => f && existsSync(f))
 const dove = mkdtempSync(join(tmpdir(), 'stubn-')), traduci = (nome, testo) => { if (!G) return console.log('niente glslangValidator: programmi non controllati'); const f = join(dove, nome); writeFileSync(f, testo); try { execFileSync(G, [f], { encoding: 'utf8' }) } catch (e) { console.error(e.stdout); throw new Error('programma sbagliato: ' + nome) } console.log('programma a posto:', nome) }
@@ -37,6 +46,7 @@ for (const k of [0, 1]) {
   const crudo = readFileSync(f), b = gunzipSync(crudo), { g, testa: t } = leggi(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength)), L = g.attributes.luce, p = g.attributes.position, I = g.index.array
   let m = 0, buio = 0; for (let i = 0; i < L.count; i++) { const l = L.getY(i) ** 2 * 16; m += l; if (l < 0.002) buio++ } let max = 0; for (const i of I) max = Math.max(max, i); assert(max < p.count); assert(t.solidi <= t.indici && t.solidi % 3 === 0)
   g.computeBoundingBox(); const q = g.boundingBox; console.log('stanza', k, (crudo.length / 1e6).toFixed(2), 'MB,', t.punti, 'punti,', t.indici / 3, 'triangoli,', t.materie.length, 'materie,', t.lampade.length, 'lampade; luce media', (m / L.count).toFixed(3), 'punti al buio', (buio / L.count * 100).toFixed(1) + '%', 'misure', q.min.multiplyScalar(8).toArray().map((x) => x.toFixed(2)).join(' '), '/', q.max.multiplyScalar(8).toArray().map((x) => x.toFixed(2)).join(' '))
+  { const y = (i) => p.getY(i) * 8, x = (i) => p.getX(i) * 8, z = (i) => p.getZ(i) * 8; let A = 0; for (let i = 0; i < I.length; i += 3) { const [a, b, c] = [I[i], I[i + 1], I[i + 2]]; if (Math.max(Math.abs(y(a)), Math.abs(y(b)), Math.abs(y(c))) < 0.02) A += Math.abs((x(b) - x(a)) * (z(c) - z(a)) - (x(c) - x(a)) * (z(b) - z(a))) / 2 } console.log('   pavimento', A.toFixed(1), 'm²'); assert(A > 0.8 * (q.max.x - q.min.x) * (q.max.z - q.min.z), 'manca il pavimento') } // il min e il max sono già in metri
   assert(m / L.count > 0.02, 'stanza spenta'); assert(buio / L.count < 0.35, 'troppi punti al buio'); assert(crudo.length < 9e6)
   const O = ospiti(t.posti, k); assert(O.length >= 4 && O.length <= 12); const l = luciDa(t.cubo); assert([...l.verso, ...l.chiave, ...l.su, ...l.giu].every(Number.isFinite)); console.log('  ', O.map((o) => o.tipo + ':' + (o.fa2 ?? o.fa)).join(' '), 'chiave', l.chiave.map((x) => x.toFixed(2)).join(' '))
 }

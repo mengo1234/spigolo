@@ -159,7 +159,7 @@ for o in list(S.objects):
     if W.determinant() < 0: bmesh.ops.reverse_faces(b, faces=b.faces)
     # le facce che non può vedere nessuno: sotto il pavimento, dietro le pareti, girate verso il muro
     def nascosta(f):
-        c = W @ f.calc_center_median(); return c.z < .001 or c.z > Zm+.001 or abs(c.x) > Xm+.004 or c.y > Ym+.004 or c.y < -.001
+        c = W @ f.calc_center_median(); return c.z < -.02 or c.z < .001 and (W.to_3x3() @ f.normal).z < .5 or c.z > Zm+.001 or abs(c.x) > Xm+.004 or c.y > Ym+.004 or c.y < -.001
     if not m.name.startswith('fuori'): bmesh.ops.delete(b, geom=[f for f in b.faces if nascosta(f)], context='FACES')
     p = passo(m.name, o)
     for giro in range(3):

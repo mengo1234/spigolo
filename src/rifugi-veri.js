@@ -697,7 +697,9 @@ function* stubn(M) {
   yield
   // l'ala di traverso verso la cabinovia: intonaco fino in cima, la trave a quota di gronda, il monaco e i puntoni staccati dal muro
   const ala = { x: 6.6, z: -9.4, w: 9.2, d: 9.6 }
-  corpo(C, M, { ...ala, giro: PI / 2, h: 3.15, pend: 0.37, giu: 6.4, quota: null, base: chiara, zoccolo: 0.02, muto: 'r', fasce: [{ m: M.panna }], ap: { f: [...[-3.0, -1.55, 0, 1.55, 3.0].map((x) => fin({ x, y: 1.5, w: Math.abs(x) === 1.55 ? 0.75 : 1.2, h: 1.0 })), fin({ x: -2.6, y: -2.6, w: 1.1, h: 1.2 }), fin({ x: 2.6, y: -2.6, w: 1.1, h: 1.2 })], d: [fin({ x: 3.6 })], s: [fin({ x: -3.2 })] }, copri: { manto: bruna, neve: 0.66, sporto: 0.9, sf: 1.35, sfr: 0, sp: 0.38, legno: ambra, sotto: ambra, seme: 8, saette: false } })
+  corpo(C, M, { ...ala, giro: PI / 2, h: 3.15, pend: 0.37, giu: 6.4, quota: null, base: chiara, zoccolo: 0.02, muto: 'rd', fasce: [{ m: M.panna }], ap: { f: [...[-3.0, -1.55, 0, 1.55, 3.0].map((x) => fin({ x, y: 1.5, w: Math.abs(x) === 1.55 ? 0.75 : 1.2, h: 1.0 })), fin({ x: -2.6, y: -2.6, w: 1.1, h: 1.2 }), fin({ x: 2.6, y: -2.6, w: 1.1, h: 1.2 })], s: [fin({ x: -3.2 })] }, copri: { manto: bruna, neve: 0.66, sporto: 0.9, sf: 1.35, sfr: 0, sp: 0.38, legno: ambra, sotto: ambra, seme: 8, saette: false } })
+  // il fianco verso la strada si fa solo dove sporge dalla casa: intero passava dentro l'ultima arcata e murava la vetrata della sala
+  C.entro(10.475, 0, ala.z - ala.w / 2, PI, () => { faccia(C, M, { w: 1.85, y0: 0.57, cima: [[-0.925, 3.72], [0.925, 3.72]], fasce: [{ a: null, m: M.panna }], par: 1 }); C.quad(chiara, [-0.995, -5.83, 0.07], [0.925, -5.83, 0.07], [0.925, 0.59, 0.07], [-0.995, 0.59, 0.07], null, undefined, { par: 1, alto: 1.25 }); C.quad(chiara, [-0.995, 0.59, 0.07], [0.925, 0.59, 0.07], [0.925, 0.59, -0.02], [-0.995, 0.59, -0.02]) })
   yield
   davanti(C, ala.x, ala.z, PI / 2, ala.d, () => {
     const su = 0.57 + 3.15, colmo = su + 0.37 * 4.6, q = (x) => colmo - 0.37 * Math.abs(x)
