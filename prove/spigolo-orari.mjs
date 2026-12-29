@@ -53,7 +53,7 @@ try {
     return { chiavi: G ? 'gente ok' : Object.keys(D.S).join(' ') + ' | ' + Object.keys(D.S.R).join(' ') + ' | ' + Object.keys(D.S.R.extra ?? {}).join(' '), pista: p && [p.x, p.z, p.q, p.s], piazza: y(248, -1343) }
   }); nota(JSON.stringify(posti)); dico(!!posti.pista, 'trovata la gente delle piste')
   const CAM = { piazza: [[268, 5, -1378], [250, 0.5, -1344]], fermata: [[312, 7, -1352], [262, 0.5, -1356]] }
-  for (const quando of ['prima', 'dopo']) for (const h of [8.7, 12.7, 16.4, 19.5]) {
+  for (const quando of (E.QUANDO ?? 'prima dopo').split(' ')) for (const h of (E.ORE ?? '8.7 12.7 16.4 19.5').split(' ').map(Number)) {
     const nome = `${String(h).replace('.', '')}-${quando}`; await scena('paese-' + nome, async () => {
       await p.evaluate(([si, h]) => { const D = __d; D.orari(si); D.M.cielo.ora(h, 0); D.metti(250, -1346, 0); D.rinasce() }, [quando === 'dopo', h]); await dormi(30000)
       for (const [n, [da, a]] of Object.entries(CAM)) { await p.evaluate(([da, a]) => { const D = __d, y = (q) => [q[0], D.M.altezza(q[0], q[2]) + q[1], q[2]]; D.cam = { da: y(da), a: y(a), fov: 62 } }, [da, a]); await dormi(2500); await foto(n + '-' + nome) }
