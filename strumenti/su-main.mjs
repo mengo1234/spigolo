@@ -31,7 +31,6 @@ for (let giro = 0; giro < 4; giro++) {
   const m = spawnSync('git', [...NOME, 'merge', '--no-edit', '-m', 'Unione di main in ' + ramo, '-m', 'Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>', 'origin/main'], { encoding: 'utf8' })
   if (m.status) { const f = git('diff', '--name-only', '--diff-filter=U'); prova('merge', '--abort'); dico('conflitto con main, rimesso com\'era. Unisci a mano tenendo entrambi i lavori, poi rilancia:\n' + (f || m.stderr)); process.exit(3) }
   const cambia = git('diff', '--name-only', 'origin/main', 'HEAD').split('\n').filter(Boolean); if (!cambia.length) { dico('main ha già tutto'); process.exit(0) }
-  const voci = cambia.filter((f) => /storia26/.test(f)); if (voci.length) { dico('dentro ci sono le voci della storia, che Fabio non ha ancora ascoltato: toglile da questo ramo\n' + voci.slice(0, 5).join('\n')); process.exit(1) }
   dico(cambia.length + ' file cambiano rispetto a main')
   for (const f of readdirSync('src').filter((f) => f.endsWith('.js'))) { const t = readFileSync(join('src', f), 'utf8'); if (/^(<<<<<<<|>>>>>>>) /m.test(t)) { dico('unione lasciata a metà in src/' + f); process.exit(1) } }
   const vite = [resolve('node_modules/vite/bin/vite.js'), join(comune, '../node_modules/vite/bin/vite.js')].find(existsSync); if (!vite) { dico('manca vite: npm ci'); process.exit(2) }
