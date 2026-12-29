@@ -6,6 +6,9 @@ export const ACCOSCIATO = /* glsl */`
 // Il punto o del calzone attorno all'anca J: sopra sta col bacino, sotto con la coscia (osso), in mezzo ruota un po' alla volta restando alla stessa distanza dall'anca.
 // sopra: 0 il calzone; se no quanto sta staccato chi lo copre (la giacca). n: la normale a riposo; m: quella girata, tenendo conto di quanto la tela si tende.
 vec3 girAnca(int coscia, vec3 J, vec3 o, vec3 n, float sopra, out vec3 m){
+  // a riposo fra le due metà c'è una valle di 2-5 cm: piegati la tela si tende e la scavalca. Resta un avvallamento dolce, che si apre solo verso il cavallo
+  if (sopra <= 0.) { float ponte = smoothstep(.3, 1.2, max(cella(212).w, cella(213).w)) * smoothstep(.095, .070, abs(o.x)) * smoothstep(.600, .720, o.y) * smoothstep(.90, .84, o.y) * smoothstep(-.005, -.035, o.z);
+    float fuori = -.099 + .006 * exp(-o.x * o.x / .0016); n = normalize(mix(n, vec3(o.x * 2., 0., -1.), ponte)); o.z = mix(o.z, min(o.z, fuori), ponte); }
   int y = int(chi.y + .5); vec3 b0 = osso(0, y, vec3(0.)), c0 = osso(coscia, y, vec3(0.));
   mat3 B = mat3(osso(0, y, vec3(1., 0., 0.)) - b0, osso(0, y, vec3(0., 1., 0.)) - b0, osso(0, y, vec3(0., 0., 1.)) - b0), C = mat3(osso(coscia, y, vec3(1., 0., 0.)) - c0, osso(coscia, y, vec3(0., 1., 0.)) - c0, osso(coscia, y, vec3(0., 0., 1.)) - c0);
   mat3 R = transpose(B) * C / max(length(B[1]) * length(C[1]), 1e-6); // la coscia vista dal bacino
@@ -90,4 +93,8 @@ void accoscia(vec4 a, vec4 b, vec4 c, inout vec3 nn, inout vec3 t){
     if (w > .001) { vec3 m, q = curvaAnca(p + d, normalize(normalize(normal.xyz) - vec3(g.x, g.y, 0.) * .8), 0., m); t = mix(t, q, w); nn = normalize(mix(normalize(nn), m, w)); }
   }
 }
+`
+/** Nel disegno, dopo normal_fragment_begin: dietro, nel cavallo, la tela tesa rovescia qualche triangolo e la luce lo prendeva dal lato sbagliato (macchie scure). La stoffa lì guarda sempre in fuori. */
+export const DRITTA = /* glsl */`
+  if (vChi.x > 24.5 && vChi.x < 29.5 && vRest.z < .01 && vRest.y > .60 && vRest.y < .90 && abs(vRest.x) < .12) normal *= faceDirection;
 `

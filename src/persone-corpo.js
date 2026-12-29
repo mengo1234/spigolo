@@ -38,7 +38,7 @@ import { GAMBA, larghezzaGamba } from './gamba-viva.js'
 import { SPALLA as GIRA, pesiSpalla, NOMI as SPALLE } from './spalla-gente.js'
 import { conFasce, FASCE_MM, inOrdine, raffina, raffinato, semplici, senzaNiente } from './ordine-triangoli.js'
 import { ORLI } from './orli.js'
-import { ACCOSCIATO } from './accosciato.js'
+import { ACCOSCIATO, DRITTA } from './accosciato.js'
 import { GONNA } from './gonna.js'
 import { mani, GUANTO } from './mani-gente.js'
 import { SCARPE, scarpe, nelMondo, DITA } from './scarpe-gente.js'
@@ -648,7 +648,7 @@ export function materiale() {
         if (abs(k) > .0001) { vec4 q = projectionMatrix * (mvPosition - vec4(0., 0., k, 0.)); gl_Position.z = q.z / q.w * gl_Position.w; } }`).replace('#include <shadowmap_vertex>', THREE.ShaderChunk.shadowmap_vertex.replace(/shadowNormalBias/g, 'shadowNormalBias * 2.5'))
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n#define USE_TANGENTE_DA_UV\n' + FRAG).replace('#include <normalmap_pars_fragment>', `#include <normalmap_pars_fragment>
 mat3 getTangentFrame(vec3 eye_pos, vec3 surf_norm, vec2 uv){ vec3 q0 = dFdx(eye_pos), q1 = dFdy(eye_pos); vec2 st0 = dFdx(uv), st1 = dFdy(uv); vec3 N = surf_norm, q1perp = cross(q1, N), q0perp = cross(N, q0); vec3 T = q1perp * st0.x + q0perp * st1.x, B = q1perp * st0.y + q0perp * st1.y; float det = max(dot(T, T), dot(B, B)); float sc = det == 0. ? 0. : inversesqrt(det); return mat3(T * sc, B * sc, N); }`)
-      .replace('#include <map_fragment>', '#ifndef RIPIEGO\n' + COLORE + '\n#else\n' + RIPIEGO + '\n#endif\n').replace('#include <roughnessmap_fragment>', 'float roughnessFactor = clamp(gRuvido, .05, 1.);').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = gMetallo;').replace('#include <normal_fragment_maps>', NORMALE)
+      .replace('#include <map_fragment>', '#ifndef RIPIEGO\n' + COLORE + '\n#else\n' + RIPIEGO + '\n#endif\n').replace('#include <roughnessmap_fragment>', 'float roughnessFactor = clamp(gRuvido, .05, 1.);').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = gMetallo;').replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\n' + DRITTA).replace('#include <normal_fragment_maps>', NORMALE)
       .replace('#include <aomap_fragment>', 'luceStoffa(reflectedLight,normal,vViewPosition,gStoffa,roughnessFactor,gVello); reflectedLight.indirectDiffuse *= gOcc; reflectedLight.indirectSpecular *= gOcc * gOcc;' + NEVE + '{ float bordo = pow(1. - clamp(dot(normal, normalize(vViewPosition)), 0., 1.), 3.); reflectedLight.indirectDiffuse *= 1. + (1.-gStoffa) * gVello * bordo * 1.6; if (tipo >= 7 && tipo <= 9) reflectedLight.directDiffuse += diffuseColor.rgb * vec3(.10, .025, .012) * bordo * (tipo == 7 ? .8 : 2.); }')
     s.fragmentShader = s.fragmentShader.replace('void main() {', 'uniform float seraLume;\nvoid main() {').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += diffuseColor.rgb * vec3(1., .62, .32) * seraLume * 1.05 * (.55 + .45 * dot(normal, normalize((viewMatrix * vec4(.35, .8, .3, 0.)).xyz)));') // il lume delle lanterne addosso alla gente
     for (const f of GANCI) f(s)
