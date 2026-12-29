@@ -23,7 +23,7 @@ export class Bordo {
     if (segue) G.segue = (p, dt) => { const q = p.gruppo.gente[p.d.capo]; if (q?.m.bus && !p.m.bus && ['fila', 'sci', 'sale'].includes(q.m.bus.f)) this.prendi(p); if (p.m.bus) { this.passo(p, this.bus, dt); return } return segue(p, dt) }
     if (assente) G.assente = (p, dt) => { const k = p.m.piano?.[p.m.n]?.k; if (k === 'bordo' && !p.m.attende) return true; return assente(p, dt) }
     if (sgombera) G.sgombera = (p, dt) => (p.m.bus ? false : sgombera(p, dt))
-    if (sci) G.sci = (p, eng) => { const via = !!p.m.bus?.senzaSci; for (const q of p.cose) if (q.tipo === 'scio' && !!q.via !== via) { q.via = via; if (via) eng.cose.nascondi(q.h) } if (!via) sci(p, eng) }
+    if (sci) G.sci = (p, eng, dt) => { const via = !!p.m.bus?.senzaSci; for (const q of p.cose) if (q.tipo === 'scio' && !!q.via !== via) { q.via = via; if (via) eng.cose.nascondi(q.h) } if (!via) sci(p, eng, dt) }
     for (const p of G.gruppo.gente) this.veste(p)
   }
   veste(p) { const c = p.corpo; if (c.aBordo) return; c.aBordo = true; const s = c.suolo; c.suolo = (x, z) => { const b = this.bus; if (p.m.bus && b) { const [X, Z] = this.nel(b, x + this.G.ox, z + this.G.oz), h = pavimento(X, Z); if (h) return this.quota(b, X, Z, h) - (this.G.oy ?? 0) } return s(x, z) } }
