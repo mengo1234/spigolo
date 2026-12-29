@@ -9,6 +9,8 @@ export class SchedaPersa {
     Object.assign(this, { riapre, salva, ferma, mostra, togli, ricarica, memoria, adesso, dopo, nascosta }); this.via = false; this.persa = false; this.giro = 0; this.premuto = true
     tela.addEventListener('webglcontextlost', (e) => { e.preventDefault?.(); this.perde() }); tela.addEventListener('webglcontextrestored', () => this.torna())
   }
+  /** Se cade tutto il processo della scheda l'avviso del browser può non arrivare (visto sul PC: il gioco restava lì senza dire niente). Si chiede anche direttamente, una volta al secondo. */
+  sorveglia(gl, ogni = (f, ms) => setInterval(f, ms)) { return ogni(() => { let morta = false; try { morta = gl.isContextLost() } catch { morta = true } if (morta) this.perde(); else if (this.via && !this.chiesto) this.torna() }, 1000) }
   perde() {
     if (this.via) return; this.via = true; const n = ++this.giro
     try { this.salva?.() } catch (e) { console.warn('[scheda]', e) }

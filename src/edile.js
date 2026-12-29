@@ -313,6 +313,7 @@ function apertura(C, M, q, f) {
     for (const l of [-1, 1]) for (let k = 0; k < S; k++) { const A = k / S * PI / 2, B = (k + 1) / S * PI / 2, P = (a) => [x + l * r * Math.sin(a), y1 - r * q.arco + r * q.arco * Math.cos(a), sp + 0.012], c = [x + l * r, y1, sp + 0.012], t3 = [P(A), P(B), c]; if (l < 0) t3.reverse(); const g = C.foglio(m), n = [0, 0, 1], s = m.base.userData.metri; C.tri(g, col, ...t3, n, n, n, ...t3.map((o) => [o[0] / s, o[1] / s])) }
   }
   if (q.arco) arco()
+  if (q.tipo === 'vuota') return // dietro c'è una stanza vera, montata da chi la chiede (negozio-casa.js)
   if (q.tipo === 'buia') { C.quad(M.buio, [x0, y, z], [x1, y, z], [x1, y1, z], [x0, y1, z]); return }
   if (q.tipo === 'porta' || q.tipo === 'garage') {
     const m = asciutto(q.m ?? M.vecchio), dop = q.doppia ? 2 : 1, vert = m.vert === undefined ? m : { ...m, vert: true }, porta = q.tipo === 'porta', ferma = q.terra !== false && porta

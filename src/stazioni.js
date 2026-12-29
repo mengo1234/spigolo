@@ -7,7 +7,8 @@ import { GLSL_NEVE_SOPRA, conNeveSopra, luccica } from './neve-sopra.js'
 import * as THREE from 'three'
 import { massa } from './biglietteria.js'
 import { massaTettoia, TAPPETI } from './tettoia-valle.js'
-import { negozio, pelleFacciata, salaAlta, torrente } from './facciata-valle.js'
+import { muriAttorno } from './attorno-valle.js'
+import { pianoTerra, tettoCurvo, pelleFacciata, salaAlta, torrente } from './facciata-valle.js'
 import { scrittaVetrata } from './segno-racines.js'
 import { garittaRinneralm } from './garitta-rinneralm.js'
 import { ponteValle } from './ponte-valle.js'
@@ -51,6 +52,7 @@ const CLASSI = {
   cristallo: std({ metalness: 0.4, roughness: 0.05, transparent: true, opacity: 0.32, side: THREE.DoubleSide, depthWrite: false }),
 }
 // le cupole: vetro vero, si vedono le macchine e la luce che passa; di taglio riflette il cielo
+CLASSI.fume = vetrata({ vertexColors: true, metalness: 0.4, roughness: 0.05, opacity: 0.66, envMapIntensity: 1.5 }) // i vetri scuri della facciata in paese
 CLASSI.cupola = vetrata({ vertexColors: true, metalness: 0.55, roughness: 0.06, opacity: 0.4, envMapIntensity: 1.6 })
 // I pannelli del salone hanno già uno spessore. Una sola superficie
 // per attraversamento, anche dal piazzale davanti alle due file di vetri.
@@ -1119,12 +1121,13 @@ function partenza(C, D) {
   const intonaco = T('intonaco', 0xe9e7e2), antracite = T('lucido', 0x2a2e33)
   const larice = [0xa9713f, 0x8f5f35, 0xba8550].map((c) => T('legno', c))
   // zoccolo: intonaco, portoni scuri, finestre a nastro e le bacheche delle piste
-  negozio(C, { x, z, w, d, davanti, su }, scatola, intonaco, antracite); C.add([[scatola(w + 1.2, 0.45, d + 3.4, 0.08), x, 3.82 + su, z + 1.6]], intonaco)
+  const da = x - 14.6, fino = x + w / 2 // il vetro scuro va da qui fino alle scale, come nella strada vera; a est resta il muro coi portoni
+  pianoTerra(C, { x, z, w, d, davanti, su, a: da, b: fino }, scatola, intonaco); C.add([[scatola(w + 1.2, 0.45, d + 3.4, 0.08), x, 3.82 + su, z + 1.6]], intonaco)
   const buio = []
-  for (const [u, lu] of [[-26, 4.6], [-18.5, 4.2], [-12.8, 3.4], [15.5, 5.2], [23, 4.4]]) buio.push([scatola(lu, 2.7, 0.14), x + u, 1.35, davanti + 0.03])
+  for (const [u, lu] of [[-26, 4.6], [-19, 4.2]]) buio.push([scatola(lu, 2.7, 0.14), x + u, 1.35, davanti + 0.03])
   const liste = [], telai = []; for (const [g, bx0] of buio) { const lu = g.parameters.width; for (let y = 0.42; y < 2.6; y += 0.3) liste.push([scatola(lu - 0.1, 0.025, 0.03), bx0, y, davanti + 0.115]); for (let k = 1; k < 4; k++) liste.push([scatola(0.02, 2.6, 0.025), bx0 - lu / 2 + k * lu / 4, 1.35, davanti + 0.112]); for (const l of [-1, 1]) telai.push([scatola(0.12, 2.86, 0.2), bx0 + l * (lu / 2 + 0.05), 1.42, davanti + 0.06]); telai.push([scatola(lu + 0.24, 0.12, 0.2), bx0, 2.78, davanti + 0.06], [scatola(0.5, 0.05, 0.06), bx0, 1.05, davanti + 0.14]) }
   C.minuto(liste, C.pannello2); C.minuto(telai, C.grigio)
-  pelleFacciata(C, { x, w, davanti, su, buchi: [...buio.map(([g, c]) => [c - g.parameters.width / 2 - 0.1, c + g.parameters.width / 2 + 0.1]), [x - 8.3, x + 7.45]].sort((a, b) => a[0] - b[0]) })
+  pelleFacciata(C, { x, w, davanti, su, buchi: [...buio.map(([g, c]) => [c - g.parameters.width / 2 - 0.1, c + g.parameters.width / 2 + 0.1]), [da, fino]], vetro: [da, fino] })
   C.add(buio, antracite)
   // piano alto, arretrato: tutto vetro con i montanti scuri; a un capo il rivestimento di larice
   const zc = z - 1.1, pd = d - 2.2, pw = w * 0.82, px = x - w * 0.09
@@ -1142,13 +1145,9 @@ function partenza(C, D) {
   ferri.push([scatola(w + 1.2, 0.09, 0.12), x, 5.14 + su, zp])
   C.add(ferri, C.grigio, false); C.add(lastre, C.cristallo, false)
   // il tetto: lastra che sporge, bordo scuro, sotto le doghe di legno, sopra poca neve; davanti le colonne sottili
-  const tw = w * 0.9, tx = x - w * 0.06, zt = z + 0.7
-  C.add([[scatola(tw, 0.5, d + 3.6, 0.08), tx, 7.95 + su, zt]], antracite)
-  const sotto = [[], [], []]
-  for (let k = 0, u = -tw / 2 + 0.2; u < tw / 2 - 0.2; u += 0.42, k++) sotto[(k * 5) % 3].push([scatola(0.36, 0.08, d + 3.3), tx + u, 7.66 + su, zt])
-  sotto.forEach((q, i) => C.add(q, larice[i], false))
-  C.add([[scatola(tw - 1.4, 0.2, d + 2.2, 0.09), tx, 8.3 + su, zt]], C.neve)
-  const colonne = []; for (let u = -tw / 2 + 1; u <= tw / 2 - 1; u += (tw - 2) / 5) colonne.push([cil(0.11, 0.11, 3.7, 12), tx + u, 5.85 + su, zt + (d + 3.6) / 2 - 0.5])
+  const ta = x - w * 0.51, tb = x + w / 2 + 6.4, tw = tb - ta, tx = (ta + tb) / 2, zt = z + 0.7, tr = 7.5
+  tettoCurvo(C, { a: ta, b: tb, z0: zt - d / 2 - 1.8, z1: zt + d / 2 + 1.8, r: tr, y: 7.95 + su }, scatola, antracite, larice)
+  const colonne = []; for (let u = -tw / 2 + 1; u <= tw / 2 - tr + 0.1; u += (tw - 1 - tr) / 5) colonne.push([cil(0.11, 0.11, 3.7, 12), tx + u, 5.85 + su, zt + (d + 3.6) / 2 - 0.5])
   C.add(colonne, C.grigio)
   // il lucernario tondo sul tetto
   const cupola = new THREE.SphereGeometry(2.3, 24, 10, 0, PI * 2, 0, PI / 2).scale(1, 0.55, 1)
@@ -1162,9 +1161,9 @@ function partenza(C, D) {
   // davanti: il piazzale pulito, il torrente fra i sassi e il ponte con la ringhiera
   const zf = davanti + 11, lungo = D.w - 4 // il torrente finisce dove finisce lo spiazzo, in due bocche di cemento: più lungo restava per aria
   C.add([-1, 1].map((l) => [scatola(0.7, 1.9, 5.4, 0.05), D.x + l * (lungo / 2 + 0.2), -0.2, zf]), C.cemento)
-  const bx = ponteValle(C, D, ax, zf, scatola)
+  const bx = ponteValle(C, D, ax, zf, scatola); muriAttorno(C.G.userData.muri, ax, z)
   torrente(C, { x: D.x, lungo, zf, bx })
-  C.scritta('Noleggio · Skiverleih', '', 7.8, x - 0.42, 3.14, davanti + 0.03, 0, { tinta: '#1b2430' })
+  C.scritta('Deposito sci · Skidepot', '', 4.2, x - 0.42, 3.23, davanti - 0.05, 0, { tinta: '#f4f6fa' })
   C.scritta('Ratschings-Jaufen', 'Cabinovia · Scuola sci · Biglietti', 10.5, x + w * 0.22, 4.5 + su, davanti + 3.36, 0) // il nome davanti alla ringhiera, la riga piccola sulla soletta
   C.add([-0.2, 0.2].map((l) => [scatola(8.6, 0.05, 0.05), x + w * 0.22, 4.74 + su + l, davanti + 3.34]), C.scuro, false)
   C.scritta('Ski School · Ratschings Racines', 'Scuola sci e snowboard', 8, px, 5.6 + su, zc - pd / 2 - 0.12, PI, { tinta: '#f4f6fa', sotto: '#dfe8f4' }) // bianca: dietro c'è il vetro scuro
