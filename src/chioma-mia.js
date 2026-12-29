@@ -21,7 +21,7 @@ export function materiaChioma() {
       { float fondo = mix(.42, 1., smoothstep(.12, .55, v)); reflectedLight.indirectDiffuse = mix(reflectedLight.indirectDiffuse, diffuseColor.rgb * dot(reflectedLight.indirectDiffuse / (diffuseColor.rgb + .004), vec3(.333)), .55) * fondo; reflectedLight.indirectSpecular *= .12 * fondo; } // fra le ciocche arriva poco cielo, e non è blu
       #if NUM_DIR_LIGHTS > 0
       { vec3 V = normalize(vViewPosition), L = directionalLights[0].direction, H = normalize(L + V), T = normalize(vTan + normal * fi.y * .18); float t1 = dot(T, H), t2 = dot(normalize(T - normal * .16), H), om = clamp(dot(reflectedLight.directDiffuse, vec3(.33)) / max(1e-4, dot(diffuseColor.rgb * directionalLights[0].color, vec3(.33)) * RECIPROCAL_PI), 0., 1.);
-        reflectedLight.directSpecular *= .3; reflectedLight.directSpecular += directionalLights[0].color * gLu_ * (om * (.040 * pow(max(0., 1. - t1 * t1), 46.) + diffuseColor.rgb * .55 * pow(max(0., 1. - t2 * t2), 12.)) + diffuseColor.rgb * .10 * pow(clamp(dot(-V, L), 0., 1.), 4.)); }
+        reflectedLight.directSpecular *= .3; reflectedLight.directSpecular += directionalLights[0].color * gLu_ * (om * (.040 * pow(max(0., 1. - t1 * t1), 46.) + diffuseColor.rgb * .55 * pow(max(0., 1. - t2 * t2), 12.))) + directionalLights[0].color * gLu_ * diffuseColor.rgb * .30 * min(1., om / max(.06, dot(normal, L))) * pow(clamp(dot(-V, L), 0., 1.), 4.); } // controluce: om / (n·L) è l'ombra vera, quindi si accende solo il bordo dove il sole arriva
       #endif`)
   }
   return M
