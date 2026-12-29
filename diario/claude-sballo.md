@@ -4,11 +4,11 @@ Incarico: `diario/claude-incarichi/sballo.md`. Ramo `claude/spigolo-sballo`. Vot
 
 ## Che cosa c'è
 - `src/spaccio.js` — solo decisioni: abitudini pescate senza ripetersi, chiamate, pattuglia, bambini, trattativa, scorta, memoria salvata, sospetto delle guardie fino a quando si avvicinano.
-- `src/spacciatori.js` — chi sono e come parlano (Fulvio “Larice”, 61 anni; Mirte “Turbo”, 46), e il corpo: passi con il piede piantato, mani in tasca, telefono, fischio, cenno, scambio.
+- `src/spacciatori.js` — chi sono e come parlano (Larice, 61 anni, e Turbo, 46: vengono dal Congo; la loro storia la scriverà Fabio, per ora solo accennata), e il corpo: passi con il piede piantato, mani in tasca, telefono, fischio, cenno, scambio.
 - `src/canna.js` — canna, accendino, bustina, monete, scatoletta, paio di guanti, telefono, e le prese delle dita.
 - `src/fumata.js` — le due mani di chi gioca, a partitura: posti ricalcolati a ogni quadro dal corpo, senza inseguimenti.
 - `src/sballo.js` — curva, vista, tempo, sciata, scelta delle visioni. `src/sballo-visioni.js` — sette visioni scolpite.
-- `src/sballo-scena.js` — monta tutto nel gioco. Prove Node: `prove/sballo.mjs` (regole, curva, inquadratura delle visioni), `sballo-pezzi.mjs` (oggetti e dialoghi), `sballo-piedi.mjs` (piedi e corpo a piombo), `sballo-posti.mjs` (i posti; con `tabella` li ricalcola). In partita: `prove/spigolo-sballo-prova.mjs`, la scena intera sul ciclo vero, regole accese.
+- `src/sballo-scena.js` — monta tutto nel gioco. Prove Node: `prove/sballo.mjs` (regole, curva, inquadratura delle visioni), `sballo-pezzi.mjs` (oggetti e dialoghi), `sballo-piedi.mjs` (piedi e corpo a piombo), `sballo-polsi.mjs` (polsi di chi gioca su tutta la partitura: mai oltre 70° di piega e 45° di lato), `sballo-posti.mjs` (i posti; con `tabella` li ricalcola). Nello studio, senza il gioco: `prove/sballo-studio.mjs` (scambio, contrattazione, fumata, facce). In partita: `prove/spigolo-sballo-prova.mjs`, la scena intera sul ciclo vero, regole accese.
 
 ## Che cosa si riusa
 `Comparsa`, `Attore` e `CorpoAttore` per i corpi · `Dialogo`, `Copione` e `Regia` per parlare, con il pulsante «Parla» già esistente · `Sacca` e `Zaino` per lo zaino · `VisoMio` per le labbra · `prese.js` e `Mano` per dita e guanti · `Fumo` per il fumo · `ARIA_VIVA` per il vento · `scultura.js` per tutti gli oggetti · `svolta` di `fiato.js` per la sciata · il fatto `reato` per inseguimento e arresto · `mondo.urto`, piste, alberi veri e percorsi segreti per trovare i posti.
@@ -40,6 +40,8 @@ A chi tiene `azione.js`: il fermo è pronto ma nessuno lo crea. `import { Fermo 
 Il ramo `claude/spigolo-sballo-prova` contiene questo ramo, `claude/spigolo-fermo` e i due agganci: serve solo a provare, **non va unito**.
 
 A fermo (`claude/spigolo-fermo`): quando la pattuglia ti nota e si avvicina chiamo `S.R.extra.azione.carabinieri.fermo.ferma({ reati: [{ tipo: 'erbaPoca', visto }], visto, visti: { comprare, fumare }, buttata, pattuglia })`. L'erba addosso la leggete da `fonti` (un grammo a canna, quella accesa compresa). Ascolto `sequestro` con `cosa: 'erba'`. `visti` e `buttata` sono fatti in più: oggi `fermo.js` non li legge. Finché il vostro ramo non è su main, il segnaposto è `vivo.manda('reato', { tipo: 'erba', … })` con gli stessi fatti.
+
+A chi tiene `scena.js` e il fermo (chat oggetti): durante il fermo l'immagine è sfocata, anche nel gioco vero. `regia.js` (riga 87 circa) sposta direttamente `camera.position`, ma `scena.js` (riga 396 circa) calcola il fuoco con `this.pos.distanceTo(this.mira)`, cioè 10,8 m contro soggetti a 3,3–6 m. Proposta: usare `this.c.position` e la distanza dal soggetto inquadrato quando la regia tiene la camera.
 
 A audio: registrazioni richieste. Per ora sono sintetiche (`Sballata.suona`).
 | suono | momento | durata |
