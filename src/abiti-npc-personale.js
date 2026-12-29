@@ -10,6 +10,32 @@ export const PERSONALE = /* glsl */`
       float presa = smoothstep(.36,1.22,anca) * (1. - smoothstep(.85,.99,y))
                   * (1. - smoothstep(-.134,-.049,dietro)) * (1. - smoothstep(.21,.24,x));
       dp = vec3(-.059 * position.x, .004, -.082 * dietro) * presa;
+    } else if (x > .035 && x < .24 && y > 1.045 && y < 1.285) {
+      // Sopra la cintura. Non attraversare l'allacciatura né tirare la gonna.
+      int lato = position.x < 0. ? 1 : 0;
+      float flessione = cella(212 + lato).w;
+      float gomito = cella(192 + lato).w;
+      float davanti = position.z;
+      float seduta = smoothstep(.34,1.22,flessione);
+      float presa = smoothstep(.38,1.55,gomito);
+      float latoLibero = smoothstep(.035,.106,x) * (1. - smoothstep(.204,.24,x));
+      float fascia = latoLibero * smoothstep(1.045,1.095,y) * (1. - smoothstep(1.205,1.285,y));
+      // La lana si raccoglie più in basso e in pieghe larghe. Il corpetto
+      // più rigido segue la trazione obliqua del braccio che regge il peso.
+      float lana = strato == 2. && (tipo == 1. || tipo == 3.) ? 1. : 0.;
+      float rigido = strato == 5. ? .62 : 1.;
+      float fronte = smoothstep(-.095,.082,davanti);
+      float quota = 1.109 + .27 * (x - .10) - .012 * lana + .024 * presa
+                  - .021 * seduta * fronte + .12 * davanti;
+      float scarto = y - quota;
+      float costa = 1. - smoothstep(.0,.034 + .012 * lana,abs(scarto));
+      float ritorno = 1. - smoothstep(.0,.034,abs(scarto - .066 + .12 * davanti));
+      float spinta = seduta * (.22 + .78 * fronte);
+      float tiro = presa * (.82 - .37 * fronte) * (1. - .44 * seduta);
+      float volume = fascia * rigido * ((.0052 * spinta + .0044 * tiro) * costa
+                   + (.0025 * spinta + .0034 * tiro) * ritorno);
+      float risalita = fascia * rigido * (.003 * spinta + .002 * tiro) * costa;
+      dp = vec3(position.x * 5. * volume, risalita, davanti * 5. * volume);
     } else if (x > .25 && y > 1.04 && y < 1.46) {
       int lato = position.x < 0. ? 1 : 0;
       vec4 gomito = cella(192 + lato);
