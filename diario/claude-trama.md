@@ -481,4 +481,5 @@ Parole sue: «battute senza voce incisa non va bene, ognuna incisa con la tonali
 - Difetto piccolo: di notte Bomba, quando parla con Otto (`otto-rosa`), è molto scuro. La luce notturna dello studio non è quella del gioco: da guardare in partita.
 - `identita-voci`: tenuta la correzione di parlato, tolta la mia.
 - Il ronzio dei pali ha il suo suono (pezza di audio). Mai ascoltato in partita.
-- Annunci di fine missione: 23 frasi scritte, si cercano con «titolo. Fatta!». Finché audio non le incide, `voci` resta rossa.
+- Annunci di fine missione: 23 frasi scritte, si cercano con «titolo. Fatta!». Incise da audio e unite (0b2701f9), con le 14 frasi di chi riprende una missione a metà (`propone` in `src/storia.js`), che l'elenco non vedeva, e 12 battute rifatte. `--controlla`: zero battute senza voce.
+- **Fabio non ha ancora sentito** le battute rifatte, gli annunci e le riprese. Nessuno ha sentito le voci della storia in partita.
