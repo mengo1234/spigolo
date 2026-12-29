@@ -1,0 +1,39 @@
+/* ───── La pagina iniziale: la stessa mano del caricamento ─────
+   La striscia storta con la cresta al tramonto, davanti Bomba che scia e tutta la gente del paese, il nome sulle loro gambe e un tasto solo. */
+.cop { position: absolute; inset: 0; overflow: hidden; background: #0f151f; --terra: 15vh } .aScuola .cop { display: none }
+.cop i { position: absolute; display: block; background: center bottom / contain no-repeat }
+.cop .cop-luogo { inset: 0; clip-path: polygon(0 11.5%, 100% 9%, 100% 77.5%, 0 80%) } .cop-luogo::before { content: ""; position: absolute; inset: 6% -3% 18%; background: url(./caricamento/copertina.webp) center / cover; animation: cop-va 26s ease-in-out infinite alternate }
+/* la gente è un disegno solo (strumenti/copertina-gente.py), largo 5,5 metri disteso e 3,1 in piedi (Bomba è a parte, scia sul nome). --m: quanti punti è un metro, --terra: dove poggiano */
+.cop .cop-gente { --m: min(18.2vw, 32vh); --verso: -.7; left: 50%; bottom: var(--terra); width: calc(var(--m) * 5.5); height: calc(var(--m) * 2.95); margin-left: calc(var(--m) * -2.75); background-image: url(./caricamento/gente-larga.webp); animation: cop-va 24s ease-in-out infinite alternate }
+/* le montagne scorrono al contrario di chi sta davanti */
+@keyframes cop-va { from { transform: translate3d(calc(var(--verso, 1) * -.8vw), 0, 0) } to { transform: translate3d(calc(var(--verso, 1) * .8vw), 0, 0) } }
+/* la neve (strumenti/copertina-neve.py): fina dietro alla gente, media davanti alla gente, pochi fiocchi grandi e fuori fuoco davanti. Cade in diagonale, ogni strato alla sua velocità, e le raffiche la spostano tutta insieme.
+   Si muove di una piastrella esatta in là e due in giù: il giro ricomincia senza che si veda */
+.cop .cop-neve { inset: 0 -7vw; overflow: visible; background: none; animation: cop-raffica 9s ease-in-out infinite alternate }
+.cop-neve::before { content: ""; position: absolute; inset: calc(var(--p) * -2) calc(var(--p) * -1) 0 0; will-change: transform; background: var(--neve-disegno) 0 0 / var(--p) var(--p); animation: cop-nevica var(--cade) linear infinite }
+.n-lontana { --p: 420px; --cade: 27s; --neve-disegno: url(./caricamento/neve-lontana.webp) } .n-media { --p: 560px; --cade: 17s; --neve-disegno: url(./caricamento/neve-media.webp); animation-duration: 7s !important } .n-vicina { --p: 760px; --cade: 11s; --neve-disegno: url(./caricamento/neve-vicina.webp); animation-duration: 5.5s !important }
+@keyframes cop-nevica { to { transform: translate3d(calc(var(--p) * -1), calc(var(--p) * 2), 0) } }
+@keyframes cop-raffica { 0% { transform: translate3d(3vw, 0, 0) } 38% { transform: translate3d(1vw, 0, 0) } 60% { transform: translate3d(-4.5vw, 1vh, 0) } 100% { transform: translate3d(-6vw, 0, 0) } }
+.cop::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 60%, rgba(15, 21, 31, .75) 73%, #0f151f 81%) }
+body:not(.aScuola) #casa::before { content: none }
+
+body:not(.aScuola) #casa { --tasto: clamp(50px, 9vh, 76px); --sotto: calc(max(3.6vh, 12px) + var(--giu)) }
+#casa .logo { top: auto; bottom: calc(var(--sotto) + var(--tasto) + max(2.6vh, 9px)) }
+/* il nome è un disegno nostro: strumenti/nome-gioco.py. Il testo resta per chi ascolta lo schermo */
+#casa .logo h1 { position: relative; width: min(88vw, 64vh); aspect-ratio: 5 / 2; font-size: 0; background: url(./caricamento/nome.svg) center / contain no-repeat; filter: none; text-shadow: none }
+/* Bomba scia sul bordo del nome: è attaccato alla scritta, non allo schermo, così gli sci ci poggiano in ogni formato. --bordo lo scrive nome-gioco.py */
+#casa .logo { z-index: 1 } #casa .logo h1::before { content: ""; position: absolute; z-index: -1; left: 22%; bottom: calc(100% - var(--bordo, 0%) - 1%); height: 203%; aspect-ratio: 1080 / 1167; background: url(./caricamento/bomba-scia.webp) center bottom / contain no-repeat; --verso: -1.4; animation: cop-va 19s ease-in-out infinite alternate }
+#casa .nastro { margin-top: 0; font-size: clamp(19px, min(6.2vh, 6.6vw), 58px); line-height: 1; letter-spacing: .22em; text-indent: .22em; color: var(--oro); white-space: nowrap }
+body:not(.aScuola) #casa .foglio { padding: 0 20px var(--sotto) }
+#casa #aperta { width: min(100%, 340px); min-height: 0; height: var(--tasto); margin: 0 auto; padding: 0; border: 0; border-image: none; border-radius: 0; box-shadow: none; background: var(--oro); clip-path: polygon(.5em 0, 100% 0, calc(100% - .5em) 100%, 0 100%); font-size: calc(var(--tasto) * .62); animation: none }
+#casa #aperta:is(::before, ::after) { content: none } #casa #aperta b { font: 700 1em/1 "Barlow Condensed", var(--t); letter-spacing: .06em; text-transform: uppercase; color: #0f151f; filter: none; translate: none }
+@media (hover: hover) { #casa #aperta:hover { background: #ffd766 } } #casa #aperta:active { background: #fff } #casa #aperta:focus-visible { background: #fff; outline: none }
+
+/* in piedi la gente si stringe su tre file */
+@media (orientation: portrait) {
+  .cop { --terra: 25vh } .cop .cop-luogo { clip-path: polygon(0 10.5%, 100% 8%, 100% 73%, 0 75.5%) } .cop-luogo::before { inset: 6% -3% 23% }
+  .cop .cop-gente { --m: min(33vw, 15.6vh); width: calc(var(--m) * 3.1); height: calc(var(--m) * 3.95); margin-left: calc(var(--m) * -1.55); background-image: url(./caricamento/gente-alta.webp) }
+  #casa .logo h1 { width: min(88vw, 42vh) }
+  .cop::after { background: linear-gradient(180deg, transparent 56%, rgba(15, 21, 31, .72) 68%, #0f151f 77%) }
+  body:not(.aScuola) #casa { --tasto: clamp(56px, 8.4vh, 84px); --sotto: calc(max(5.5vh, 16px) + var(--giu)) } #casa .logo { bottom: calc(var(--sotto) + var(--tasto) + max(4vh, 14px)) } }
+@media (prefers-reduced-motion: reduce) { .cop i, .cop i::before, #casa .logo h1::before { animation: none !important } }

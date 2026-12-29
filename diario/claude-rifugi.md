@@ -185,3 +185,8 @@ Chiesto dall'utente: l'entrata in paese deve essere come quella vera, col negozi
 - Prove: `prove/negozio-cammina.mjs` (Node: porta, 7 reparti, 5 muri), `prove/negozio.mjs <cartella> [fuori|dentro|reparto|compera|piedi]` (studio).
 - File di altri, poche righe: `src/appoggi.js` (i pezzi con `urto`/`senzaUrto` accanto a un rifugio non nascondono più i suoi muri a chi cammina), `src/lumi.js` + `src/luce.js` (`DENTRO`: lampade accese anche di giorno per chi è dentro).
 - A chi prova in partita: entrare a piedi dalla porta, girare fra gli scaffali con la camera, comprare, uscire; guardare che non nevichi dentro.
+
+### 29 dicembre, notte: arredi dell'entrata rifatti (visto nello studio, NON in partita)
+- `src/arredi-entrata.js` (nuovo): cassonetti, sbarra, lettore, garitta, lampioni, aiuola, cavalletto e tombino; `attorno-valle.js` dice solo dove stanno. `facciata-valle.js`: massi del torrente a spacco, con crepe e neve. `biglietteria.js`: le sdraio di `sdraio.js`.
+- La regia li ha visti sul foglio: 8. Resta un difetto piccolo: da 50 cm il bordo della neve sui massi è spezzettato.
+- Il negozio di sci nuovo (stanza e facciata) NON è qui: resta sul ramo `claude/spigolo-stubn-viva`.
