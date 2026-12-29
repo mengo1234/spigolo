@@ -375,7 +375,9 @@ def incidi(modello, copione, cartella, parte, parti, rifai=None):
     import re
     import soundfile as sf
     sys.path.insert(0, str(Path(__file__).parent))
+    from importlib import import_module
     from accenti import ACCENTI, lieve, pulito
+    distanza = import_module('controlla-incise').distanza
     cast, righe = json.loads((Path(__file__).parent / 'cast-timbri.json').read_text(encoding='utf8')), json.loads(Path(copione).read_text(encoding='utf8'))
     S, O, cartella, esito = Studio(modello), Orecchio(), Path(cartella), []
     cartella.mkdir(parents=True, exist_ok=True)
@@ -414,7 +416,9 @@ def incidi(modello, copione, cartella, parte, parti, rifai=None):
             fuori = 0
             if rifai or 'tono' in q:
                 tono, passo = toni[str(i)] if rifai else (q['tono'], q['passo'])
-                fuori = max(0, abs(np.log2(max(v['f0'], 1) / tono)) - .2) + max(0, len(re.findall(r'\w', q['testo'])) / (len(y) / R) / passo - (1.15 if rifai else 1.35))
+                corre = len(re.findall(r'\w', q['testo'])) / (len(y) / R) / passo
+                fuori = max(0, abs(np.log2(max(v['f0'], 1) / tono)) - .2) + max(0, corre - (1.15 if rifai else 1.35)) + 3 * max(0, .6 - corre)
+                via = distanza(q['testo'], sentito)  # sui suoni: un numero scritto in cifre non è un errore, una frase che continua a vanvera sì
             prese.append((-3 * fuori - 4 * via - 2 * err + .5 * vivo * min(v['corsa'], 14) / 14 + .5 * v['pulita'], n, y, sentito, err, via, v, nome, fuori))
         for n in range(20, 28) if rifai else range(3):
             presa(n, ACCENTI[P['accento']], P['accento'])
