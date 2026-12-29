@@ -139,8 +139,9 @@ ${LUCE_STOFFA}
 ${GIACCHE}
 `
 const COLORE = /* glsl */`
+  // sul bordo, con l'antialias, i valori interpolati escono dai limiti: senza la stretta qui sotto una potenza di un numero negativo lasciava puntini neri
   { float n = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))); bool sue = vCop < -1.5; if (vCop >= 0. ? n > vCop : vTipo > 239. ? sue : n < -(sue ? vCop + 2. : vCop)) discard; } // casco, sci e zaino del corpo vero arrivano di colpo: i miei restano fino a quel momento
-  int strato = int(vTipo / 16. + .01), tipo = int(mod(vTipo + .1, 16.)); vec3 col = pow(vTinta.rgb, vec3(2.2)), gNorm = vec3(.5, .5, 1.); gStoffa = 0.; gVello = 0.; gAlt = 0.; gOcc = 1.; gRuvido = .8; gLente = vec3(0.);
+  int strato = int(vTipo / 16. + .01), tipo = int(mod(vTipo + .1, 16.)); vec4 tin = clamp(vTinta, 0., 1.); vec3 col = pow(tin.rgb, vec3(2.2)), gNorm = vec3(.5, .5, 1.); gStoffa = 0.; gVello = 0.; gAlt = 0.; gOcc = 1.; gRuvido = .8; gLente = vec3(0.);
   float pmm = length(fwidth(vRest)) * 600.;
   if (tipo == 1) { vec4 a = suo(4), b = suo(5), c = suo(6); gRuvido = .8; col = a.rgb; giaccaNeve(col, a.rgb, b.rgb, c.rgb, int(floor(a.w + .5)), b.w > .5, false, max(pmm, 12.), 0., .5, .5, 0.); }
   else if (tipo == 2) { vec4 a = suo(7); float bo; int mo = int(floor(a.w + .5)); if (mo >= 0 && mo < 7) col = taglioCalzone(col, a.rgb, mo, max(.0004, pmm * .0006), bo); float pw = max(fwidth(vRest.y), .001); col = mix(col, vec3(.03, .034, .043), .8 * smoothstep(.262 + pw, .262 - pw, vRest.y)); gStoffa = 1.; gRuvido = .84; gVello = .25; }
@@ -152,7 +153,7 @@ const COLORE = /* glsl */`
   else if (tipo == 8) { gStoffa = 1.; gVello = .25; }
   if (gStoffa > 0. && strato < 6) { gNorm = texture(rilievo, vec3(vUvp, float(strato)), -.6).xyz; float o = clamp(1. - (1. - gNorm.z) * 1.35, 0., 1.); gOcc = tipo == 8 ? 1. : mix(1., o, .75); }
   if (gStoffa > 0.) col = telaVera(col);
-  gOcc *= vTinta.a; col *= mix(1., gOcc, .5); diffuseColor.rgb = col;
+  gOcc *= tin.a; col *= mix(1., gOcc, .5); diffuseColor.rgb = col;
 `
 const LUCE = /* glsl */`
   luceStoffa(reflectedLight, normal, vViewPosition, gStoffa, roughnessFactor, gVello); reflectedLight.indirectDiffuse *= gOcc; reflectedLight.indirectSpecular *= gOcc * gOcc;
@@ -227,7 +228,7 @@ export class GenteMedia {
     for (let l = 0; l < 3; l++) { const da = k; parti.forEach((q, j) => { const I = q.livelli[l]; for (let i = 0; i < I.length && k + 3 <= indici; i += 3) { const a = basi[j] + I[i], b = basi[j] + I[i + 1], c = basi[j] + I[i + 2]; if (Math.max(a, b, c) >= vertici) continue; this.I.array[i0 + k++] = v0 + a; this.I.array[i0 + k++] = v0 + b; this.I.array[i0 + k++] = v0 + c } }); L.push([i0 + da, k - da]) }
     for (const q of Object.values(A)) { q.addUpdateRange(v0 * q.itemSize, vertici * q.itemSize); q.needsUpdate = true } this.I.addUpdateRange(i0, indici); this.I.needsUpdate = true; return Object.assign(L, { vertici: n })
   }
-  togli(n) { const o = this.di.get(n); if (!o) return; this.di.delete(n); n.media = null; this.libere.push(o.riga) }
+  togli(n) { const o = this.di.get(n); if (!o) return; this.di.delete(n); n.media = null; this.libere.push(o.riga); const lod = n.maglie?.[0]?.parent; if (lod && !(n.corpoVero?.copre >= 1)) lod.visible = true } // senza di me torna la figura leggera: se no, cambiando qualità, la gente spariva
 
   /** Quanto è lontano per l'occhio: metri veri, corretti da cannocchiale, mirino o cinepresa. Fuori dall'inquadratura conta di più. */
   apparente(n, dist) { const o = this.occhio; if (!o.c) return dist; const p = n.g.position, l = Math.hypot(p.x - o.x, p.y - o.y, p.z - o.z); return Math.max(.1, Math.min(dist, l) * 1272 / o.ppm) }
