@@ -106,3 +106,8 @@ Bomba muove spalle, peso e testa insieme alle braccia; Toni usa tutte e due le m
 - `incrocia()`: le braccia girano con le spalle, ognuna per conto suo. Prima gli avambracci si staccavano di 10 cm e più, e se una mano gesticolava l'altra affondava nella giacca. Ora fra le ossa ci sono 2-4 cm.
 - `src/corpo-attore.js`: chi incrocia le braccia porta avanti le spalle, come la gente.
 - Limiti: da 80 cm la mano di sotto di Greta e Ilse entra un poco nella manica; in Sepp la mano di sopra resta quasi coperta dai polsini.
+
+### Giacca simulata, 29 dicembre, vista solo in Blender
+- Prova di una giacca tagliata, cucita e simulata in cinque pose, accanto a quella di oggi: `strumenti/sarto/LEGGIMI.md`. Aspetta il voto della regia; non tocca il gioco.
+- 12.940 triangoli prima della lisciatura (circa 52.000 come si vede in foto), contro 53.158 di oggi. Peso calcolato, non misurato: 165 KB la forma più 38 KB per posa.
+- Nella giacca di oggi, da vicino, circa 13.400 triangoli su 53.158 stanno nello stesso punto di altri (entro 0,1 mm): da guardare quando i vestiti passano a questa chat.
