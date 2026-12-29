@@ -10,6 +10,14 @@ const MODI = {
 }
 /** Il portamento di quella persona: due caratteri mescolati, come in persona.js. */
 function modi(n) { const t = n.tipo ?? 'tranquillo', S = n.modi_; if (S?.t === t) return S.m; const A = MODI[t] ?? MODI.tranquillo, [t2, w] = altro(n), B = MODI[t2] ?? A; n.modi_ = { t, m: A.map((a, i) => a + (B[i] - a) * w) }; return n.modi_.m }
+/** Dove tiene le mani ciascuno mentre scia, dalla spalla: [fuori, su, avanti] della sinistra e della destra in metri, poi dove punta il gomito, e quanto le mani vanno su e giù ognuna per conto suo.
+ *  Il gomito resta sempre piegato: chi ha paura le tiene strette davanti al petto, chi impara ne ha una alta e una persa, chi è bravo le porta davanti e larghe. */
+const BRACCIA = {
+  tranquillo: [0.05, -0.34, 0.22, 0.09, -0.37, 0.17, 0.3, -0.6, -0.7, 0.01], prudente: [-0.07, -0.22, 0.29, -0.05, -0.25, 0.27, 0.22, -1, -0.25, 0.006], imbranato: [0.27, -0.06, 0.24, 0.2, -0.33, 0.06, 0.8, -0.25, -0.6, 0.075], curioso: [0.12, -0.31, 0.26, 0.0, -0.2, 0.29, 0.5, -0.7, -0.4, 0.03],
+  testardo: [0.15, -0.39, 0.08, 0.16, -0.38, 0.1, 0.9, -0.2, -0.4, 0.004], esperto: [0.13, -0.26, 0.33, 0.12, -0.25, 0.34, 0.7, -0.6, -0.2, 0.012], garista: [0.0, -0.17, 0.4, 0.02, -0.18, 0.39, 0.5, -0.8, 0, 0.008], velocista: [-0.12, -0.27, 0.31, -0.11, -0.25, 0.33, 0.55, -0.7, 0.1, 0.004],
+  giocoliere: [0.27, -0.2, 0.14, 0.24, -0.3, 0.2, 0.7, -0.35, -0.6, 0.06], bimbo: [0.22, -0.28, 0.12, 0.23, -0.24, 0.17, 0.8, -0.55, -0.4, 0.045],
+}
+function braccia(n) { const t = n.tipo ?? 'tranquillo'; if (n.braccia_?.t === t) return n.braccia_.m; const A = BRACCIA[t] ?? BRACCIA.tranquillo, [t2, w] = altro(n), B = BRACCIA[t2] ?? A; n.braccia_ = { t, m: A.map((a, i) => a + (B[i] - a) * w * 0.6) }; return n.braccia_.m }
 /** I gesti: per braccio [fuori, su, avanti] e quanto è teso; t = secondi. s = la mano sinistra, d = la destra. */
 const GESTI = {
   saluta: (t) => ({ d: [0.45 + 0.35 * Math.sin(t * 9), 0.95, 0.2, 0.95] }),
@@ -86,6 +94,8 @@ export function stile(o, X, n, dt, tempo) {
   sx.crossVectors(su, fr); su.toArray(X, 3); fr.toArray(X, 6)
   // le braccia: il portamento, e sopra il gesto se c'è
   const G = n.gesto; if (G) S.ultimo = G; const entra = G ? Math.min(1, G.t / 0.22, Math.max(0, (G.dura - G.t) / 0.3)) : 0; S.w = liscia(S.w, entra, 14); const A = S.w > 0.01 && S.ultimo ? GESTI[S.ultimo.nome]?.(S.ultimo.t * (0.82 + 0.4 * caso(e + 31)) + 0.25 * caso(e + 33)) : null, foga = 0.07 * u(7)
+  // piantando il bastone, a uovo e in frenata le mani servono ad altro
+  const peso = n.maglie?.[0]?.morphTargetInfluences, tiene = n.tavola ? 0 : S.vivo * 0.78 * (1 - Math.min(1, Math.max(peso?.[2] ?? 0, peso?.[9] ?? 0, peso?.[10] ?? 0) * 1.3)) * (1 - 0.5 * Math.min(1, n.frenata ?? 0)) * (1 - 0.6 * bilico)
   for (let i = 0; i < 2; i++) {
     const l = i ? -1 : 1, p = 9 + i * 3, c = 15 + i * 3, onda = Math.sin(S.fase * 0.5 + i * 2.4)
     a.copy(sx).multiplyScalar(l * larghe).addScaledVector(su, alte + (i ? storta : -storta) + 0.022 * dondola * onda).addScaledVector(fr, avanti + 0.02 * dondola * Math.cos(S.fase * 0.5 + i * 2)); a.addScaledVector(sx, l * R[i * 3] * k).addScaledVector(su, R[i * 3 + 1] * k).addScaledVector(fr, R[i * 3 + 2] * k); a.y += giu
@@ -101,6 +111,13 @@ export function stile(o, X, n, dt, tempo) {
       X[c] += a.x * 0.7; X[c + 1] += a.y * 0.6; X[c + 2] += a.z * 0.5
     } else { X[c] += a.x * 0.7; X[c + 1] += a.y * 0.6; X[c + 2] += a.z * 0.5 }
     if (D && LIBERA.has(S.ultimo.nome) && X[74 + i]) { X[74 + i] *= 1 - S.w; for (let j = 0; j < 3; j++) X[59 + i * 3 + j] = X[p + j] - (j === 1 ? 0.11 * k * S.w : 0) } // la mano lascia la manopola: il bastone resta appeso al polso
+    if (tiene > 0.01) { // le sue braccia: la mano dalla spalla, e il gomito piegato dove lo porta lui
+      const T = braccia(n), j = i * 3, sale = T[9] * Math.sin(S.fase * 0.31 + i * 2.6 + e) + T[9] * 0.5 * Math.sin(S.fase * 0.83 + i), f = tiene * (1 - (D ? S.w : 0)), H = 0.445 * k; sp.fromArray(X, 0).addScaledVector(su, 0.47 * k).addScaledVector(sx, l * 0.185 * k)
+      b.copy(sx).multiplyScalar(l * (T[j] + 0.025 * u(11 + i))).addScaledVector(su, T[j + 1] + 0.03 * u(13 + i) + sale).addScaledVector(fr, T[j + 2] + 0.025 * u(15 + i)).multiplyScalar(k).add(sp)
+      mx += (b.x - X[p] - mx) * f; my += (b.y - X[p + 1] - my) * f; mz += (b.z - X[p + 2] - mz) * f
+      a.set(X[p] + mx, X[p + 1] + my, X[p + 2] + mz).sub(sp); let d = a.length(); const troppo = d - H; if (troppo > 0) { const r = f * troppo / d; mx -= a.x * r; my -= a.y * r; mz -= a.z * r; a.multiplyScalar(1 - r); d = a.length() } // mai il braccio dritto
+      b.copy(sx).multiplyScalar(l * T[6]).addScaledVector(su, T[7]).addScaledVector(fr, T[8]); b.addScaledVector(a, -b.dot(a) / (d * d)).normalize().multiplyScalar(Math.sqrt(Math.max(0.0004, (0.27 * k) ** 2 - d * d / 4))).addScaledVector(a, 0.5).add(sp); for (let r = 0; r < 3; r++) X[c + r] += (b.getComponent(r) - X[c + r]) * f
+    }
     X[p] += mx; X[p + 1] += my; X[p + 2] += mz; if (X[74 + i]) { X[59 + i * 3] += mx; X[60 + i * 3] += my; X[61 + i * 3] += mz }
   }
 }

@@ -229,6 +229,7 @@ export class Scena {
   passo(dt, posa) {
     this.t += dt; dt = Math.min(dt, 0.05)
     this.evid.f = Math.max(0, this.evid.f - dt / 2.6)
+    if (this.d?.caduta) this.evid.f = 0 // a terra niente parti del corpo colorate di verde
     this.tu.evidenzia(this.evid.parte, this.evid.f > 0 ? this.evid.f * (0.55 + 0.35 * Math.sin(this.t * 9)) : 0, this.evid.bene)
     if (this.modo === 'libero') {
       this.scorri(dt, posa); this.fxAp.sp.eroe.copy(this.tu.gruppo.position).y += 0.9; this.fxAp.sp.aggiorna(dt, this.c.position); this.meteoAp.aggiorna(dt, this.c, this.t); this.ap.mossa.passo(dt, this.d.x, this.d.z); this.fxAp.ricorda(this.d.x, this.d.z)
