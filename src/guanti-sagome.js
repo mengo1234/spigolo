@@ -62,12 +62,14 @@ const muffola=[
 // Ogni terna dà quota sul manico (mm), raggio (mm) e giro attorno al manico
 // (gradi). I due rilievi si aprono dal polso, poi si richiudono a ventaglio.
 // Il lato del mignolo è più basso e si flette prima del lato dell'indice.
+// Il bordo sotto il mignolo curva in due tratti fra la terza e la quarta
+// sezione. I tre appoggi interni continuano a seguire il profilo muffola.
 const nocche = [
   null,
   [[-42,34,237],[-23,47,238],[0,49,236],[22,45,233],[39,33,229]],
-  [[-46,31,289],[-22,49,286],[0,43,282],[21,46,279],[42,30,275]],
-  [[-43,30,347],[-21,48,342],[0,39,337],[19,44,332],[38,29,326]],
-  [[-38,30,402],[-30,40,405],[0,36,399],[29,38,399],[36,30,398]]
+  [[-46,31,289],[-23,46,289],[0,45,282],[22,46,279],[42,30,275]],
+  [[-43,30,347],[-22,47,341],[0,40,337],[15,45,327],[39,30,331]],
+  [[-38,30,402],[-30,40,405],[3,38,403],[28,35,405],[35,30,398]]
 ]
 function muffolaVicina(P,v,k,j) {
   const settore=j%8
