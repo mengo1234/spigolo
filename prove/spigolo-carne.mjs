@@ -37,6 +37,7 @@ try {
       const preso = (io.monete ?? 0) - m0, c = L.voci.some((q) => q.id === 'selvaggina'), zitto = L.frase; if (c) { cerca('selvaggina'); io.monete = Math.max(io.monete, 60); L.carte('selvaggina'); L.prendi(L.voci[L.i]); let k = 0; for (let i = 0; i < 1500 && L.fase !== 'menu'; i++) { T.passo(true); if (L.fase === 'tavola') { k++; if ([20, 90, 130, 200, 260].includes(k)) film.scatta(`tavola ${(k / 60).toFixed(1)} s`) } if (i % 2) await respira() } }
       const fine = { jpg: film.jpg(), rifugio: posto.nome, preso, atteso: voce.incassa, piatto: c, frase: zitto, resta: V.carne.length, fase: L.fase, bene: preso === voce.incassa && preso > 0 && c && !V.carne.length && L.fase === 'menu' }; L.sgombra(); return fine
     }
+    for (let i = 0; i < 400 && !dentro(); i++) { d.v = Math.min(d.v, 3); T.passo(i % 20 === 0); await respira() }
     // le cose da vicino, nello studio delle fotografie
     T.cose = async () => { const { fotografa } = await import('/src/cibi.js'), o = {}; for (const id of ['pacco', 'selvaggina']) o[id] = fotografa(sc.r, id).toDataURL('image/png').split(',')[1]; return o }
   })
