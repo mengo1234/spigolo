@@ -48,7 +48,7 @@ export class VistaDentro {
   dopo(sc, dt) {
     const G = this.G, q = G.q; if (!q || G.fase !== 'guida') return void this.lascia(); this.t += dt; const C = this.prendi(q); if (!C) return; const f = q.f, cielo = G.M.cielo, cade = cielo?.nevicata?.cade ?? 0
     const luci = q.auto ? !!q.luci : !!q.motore; this.fari.passo(q, luci); C.tergi?.passo(dt, cade, q.motore !== false, Math.hypot(f.vx, f.vz))
-    if (!this.vuole || sc.fissa || sc.film) return void this.esci(); if (C.nuovo) this.arreda(C); if (!this.dentro) { this.dentro = true; this.vicino = sc.c.near; this.testa = null; C.vetro?.entra(q, cade) } C.g.visible = true; sc.tu.testa.visible = false
+    if (!this.vuole || sc.fissa || sc.film || document.body.classList.contains('dialogo') /* mentre si parla la camera è di chi racconta */) return void this.esci(); if (C.nuovo) this.arreda(C); if (!this.dentro) { this.dentro = true; this.vicino = sc.c.near; this.testa = null; C.vetro?.entra(q, cade) } C.g.visible = true; sc.tu.testa.visible = false
     // l'occhio: fermo col mezzo, con la testa che per inerzia resta un filo indietro
     const c = sc.c, T = C.casa, e = occhioDi(q); T.updateWorldMatrix(true, false); if (!q.auto && q.T.di === 'slitta') { V.copy(sc.tu.testa.getWorldPosition(V)).applyMatrix4(INV.copy(T.matrixWorld).invert()); V.x *= 0.5; V.y += 0.06; V.z += 0.10; if (this.testa) this.testa.lerp(V, tende(dt, 5)); else this.testa = V.clone(); e[0] = this.testa.x; e[1] = this.testa.y; e[2] = this.testa.z }
     const v = Math.hypot(f.vx, f.vz), lat = f.lat ?? (f.sterzo ?? 0) * v * 0.5, acc = f.acc ?? (v - (this.v0 ?? v)) / Math.max(dt, 1e-3); this.v0 = v; this.av[0] += (limita(lat, -9, 9) - this.av[0]) * tende(dt, 6); this.av[1] += (limita(acc, -9, 9) - this.av[1]) * tende(dt, 6)
