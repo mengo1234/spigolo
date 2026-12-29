@@ -168,3 +168,10 @@ Fabio ha visto le prime (su main con `b4cd298e`): i sorrisi fanno paura. Causa: 
 - Google GNM Head 4.0, `gnm_head.npz`, 53,8 MB, huggingface.co/google/gnm-v4, Apache 2.0; i due campionatori in github.com/google/GNM (`identity_decoder_model.npz` 1,2 MB, `expression_decoder_model.npz` 1,5 MB). Forme da scansioni di persone, occhi, denti, gengive e lingua veri. Senza foto di pelle.
 - Pelli dei Microsoft Rocketbox, github.com/microsoft/Microsoft-Rocketbox, MIT (la licenza che usiamo già): 2048 punti, colore, rilievo e rughe, circa 38 MB a persona.
 **Scartati:** MetaHuman (vuole Unreal, licenza ufficiale non leggibile da qui), scansioni Ten24 (non commerciali), Digital Reality Lab e Human Scan Repository (i file non si possono ridistribuire, e in un gioco nel browser si scaricano).
+
+## Teste nuove: la prova su due persone (29/12, sì di Fabio ai download)
+Scaricati GNM Head 4.0 (impronta uguale a quella pubblicata), i due campionatori e due pelli Rocketbox (f001, m002). Strumenti e ordine in `strumenti/volti-nuovi/LEGGIMI.md`.
+- La testa Google combacia con quella Rocketbox (mediana 0,4 mm, 99 su 100 entro 2,3 mm) e usa lo stesso disegno della pelle: ogni pelle Rocketbox ci va sopra senza lavoro a mano.
+- Lineamenti a millimetri (`tratti.py`: mandibola, naso, occhi, labbra, collo) ricavati dalle scansioni; capelli a strisce di ciocche che crescono dalla cute.
+- Triangoli da vicino: ragazza circa 73.000, uomo circa 63.000. Vanno fatte le versioni leggere per chi è lontano.
+**Visto solo in Blender.** La pagina con la luce del gioco (`prove/volto-nuovo.mjs`) è in coda sul PC; al primo tentativo si è fermata a 3 minuti senza foto. Non fatti: espressioni, parlato, ossa, costo in ms.
