@@ -30,7 +30,7 @@ export const cuccioli = {
   /** I pezzi fermi: nido e pitture. I cuccioli arrivano quando il lavoratore ha finito di scolpirli. */
   * riempi({ G, g, S, M }) {
     const s = G.sala - 0.4, l = G.mezza(s) - 1.9, p = G.posto(s, l); S.nido = { s, l, x: p.x, z: p.z }; g.add(nido(p.x, (x, z) => M.altezza(x, z), p.z, 1.75)); yield
-    if (typeof document !== 'undefined') for (const [k, s0, seme] of [[-1, G.sala - 3.4, 1], [1, G.da + 8, 0]]) { const n = 26, q = new THREE.PlaneGeometry(1, 1, n, 12), A = q.attributes.position; for (let i = 0; i < A.count; i++) { const a = s0 + (A.getX(i) * -k + 0.5) * 5.4, su = 0.62 + (A.getY(i) + 0.5) * 2.5; const w = G.muro(a, k, su), c = G.posto(a); A.setXYZ(i, w[0] - c.tz * k * 0.03, w[1], w[2] + c.tx * k * 0.03) } q.computeVertexNormals(); const m = new THREE.Mesh(q, new THREE.MeshStandardMaterial({ map: pitture(seme), transparent: true, depthWrite: false, roughness: 0.6, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); m.receiveShadow = true; m.renderOrder = 1; g.add(m); (S.pitture ??= []).push(m); yield }
+    if (typeof document !== 'undefined') for (const [k, s0, seme] of [[-1, G.sala - 3.4, 1], [1, G.da + 8, 0]]) { const n = 72, q = new THREE.PlaneGeometry(1, 1, n, 34), A = q.attributes.position; for (let i = 0; i < A.count; i++) { const a = s0 + (A.getX(i) * -k + 0.5) * 5.4, su = 0.62 + (A.getY(i) + 0.5) * 2.5; const w = G.muro(a, k, su), c = G.posto(a); A.setXYZ(i, w[0] - c.tz * k * 0.06, w[1], w[2] + c.tx * k * 0.06) } q.computeVertexNormals(); const m = new THREE.Mesh(q, new THREE.MeshStandardMaterial({ map: pitture(seme), transparent: true, depthWrite: false, roughness: 0.6, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); m.receiveShadow = true; m.renderOrder = 1; g.add(m); (S.pitture ??= []).push(m); yield }
     S.cuccioli = { L: [], stato: 'dorme', t: 0, branco: null, salvi: 0 }; forme(0).then((F) => { S.cuccioli.forme = F })
   },
   voce(R, forte = 1, f = 520) { const s = R.A?.suono; s?.nota?.(f, 0.16, 0.10 * forte); s?.nota?.(f * 1.5, 0.34, 0.12 * forte, 0.10); s?.nota?.(f * 1.36, 0.22, 0.07 * forte, 0.36); s?.soffio?.(1500, 900, 0.4, 0.06 * forte, { tipo: 'bandpass' }) },
@@ -43,8 +43,8 @@ export const cuccioli = {
     this.lupi(dt, U, T, k, q)
     for (const m of C.L) {
       const e = G.dove(m.x, m.z, m.q ??= {}), s = e ? e.s : G.n, fuori = s > G.a - 1; let vuole = 0, mira = null; m.guarda = d; m.gioia = max(0, m.gioia - dt * 0.5); m.spavento += ((C.branco && C.branco.modo !== 'via' ? 1 : 0) - m.spavento) * min(1, dt * 3)
-      if (C.stato === 'dorme') { m.guarda = null; m.siede = 1; m.v = 0 } else {
-        if ((m.aspetta -= dt) < 0 && m.siede) { m.siede = 0; m.gioia = 1; this.voce(R, 0.5, 480 + 110 * m.i) }
+      if (C.stato === 'dorme') { m.guarda = null; m.siede = 1; m.v = 0; m.dorme = true } else {
+        if ((m.aspetta -= dt) < 0 && m.siede) { m.siede = 0; m.dorme = false; m.gioia = 1; this.voce(R, 0.5, 480 + 110 * m.i) }
         const D = hypot(d.x - m.x, d.z - m.z); if (!m.siede && m.siedeV < 0.25) {
           if (!m.spruzzato && D < 5.5 && k.puoToccare && !d.caduta) { m.spruzzato = true; m.soffia = 1.1; this.voce(R, 1, 560 + 120 * m.i) }
           // ti corrono dietro, ognuno sulla sua fila; con i lupi fuori si fermano in bocca al tunnel, stretti insieme

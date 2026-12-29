@@ -5,8 +5,8 @@ import { F, fondiForme, scolpisciPiano, nuvole, caso } from './scultura.js'
 
 const { sin, cos, abs, max, min, hypot, PI, exp, sqrt } = Math, V = (...a) => new THREE.Vector3(...a)
 const liscio = (a, b, x) => { const t = min(1, max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }, lim = (x, a, b) => min(b, max(a, x))
-/** Le ossa: 0 corpo, 1 testa, 2–8 proboscide, 9–10 orecchie, 11–18 zampe (coscia e gamba: davanti sx, dx, dietro sx, dx), 19–20 coda. */
-export const TROMBA = 2, ORECCHIE = 9, ZAMPE = 11, CODA = 19, N = 21
+/** Le ossa: 0 corpo, 1 testa, 2–8 proboscide, 9–10 orecchie, 11–18 zampe (coscia e gamba: davanti sx, dx, dietro sx, dx), 19–20 coda, 21–24 piedi. */
+export const TROMBA = 2, ORECCHIE = 9, ZAMPE = 11, CODA = 19, PIEDI = 21, N = 25
 
 /** I punti del corpo, per età. */
 export function misure(e) {
@@ -17,14 +17,14 @@ export function misure(e) {
 
 function campo(e) {
   const { osso, uovo } = F, K = misure(e), m = K.m, su = m(0, 0.05), L = [
-    uovo([0, 0.73, 0.24], [0.262, 0.295, 0.26]), uovo([0, m(0.885, 0.985), m(0.20, 0.23)], [m(0.17, 0.16), m(0.15, 0.17), m(0.21, 0.19)]), uovo([0, m(0.70, 0.72), 0], [m(0.292, 0.28), m(0.282, 0.28), 0.35]), uovo([0, m(0.685, 0.645), -0.255], [0.258, m(0.27, 0.262), 0.245]),
+    uovo([0, 0.73, 0.24], [0.262, 0.295, 0.26]), uovo([0, m(0.885, 0.925), m(0.20, 0.19)], [m(0.17, 0.18), m(0.15, 0.19), m(0.21, 0.25)]), uovo([0, m(0.70, 0.72), 0], [m(0.292, 0.28), m(0.282, 0.28), 0.35]), uovo([0, m(0.685, 0.645), -0.255], [0.258, m(0.27, 0.262), 0.245]),
     osso([0, 0.80, 0.34], [0, 0.93 + su, 0.50], 0.205, 0.185), uovo([0, 0.985 + su, 0.575], [m(0.195, 0.188), 0.205, 0.195]), uovo([0, m(1.115, 1.235), m(0.535, 0.545)], [m(0.145, 0.125), m(0.125, 0.145), m(0.145, 0.125)]),
     uovo([-0.098, 0.885 + su, 0.63], [0.085, 0.115, 0.105]), uovo([0.098, 0.885 + su, 0.63], [0.085, 0.115, 0.105]), uovo([0, 0.945 + su, 0.735], [0.112, 0.125, 0.105]), osso([0, 0.80 + su, 0.60], [0, 0.755 + su, 0.725], 0.075, 0.030),
     osso([-0.12, 1.052 + su, 0.665], [-0.165, 1.022 + su, 0.625], 0.030, 0.022), osso([0.12, 1.052 + su, 0.665], [0.165, 1.022 + su, 0.625], 0.030, 0.022)]
   for (const [i, z] of K.zampe.entries()) { const d = i < 2, l = i % 2 ? -1 : 1; L.push(osso([z.anca[0] * 0.95, d ? 0.66 : 0.64, z.anca[2]], z.ginocchio, d ? 0.128 : 0.142, 0.086), osso(z.ginocchio, [z.piede[0], 0.085, z.piede[2]], 0.084, 0.094), uovo([z.piede[0], 0.052, z.piede[2] + 0.022], [0.108, 0.062, 0.114])); for (const a of [-0.062, 0, 0.062]) L.push(uovo([z.piede[0] + a, 0.040, z.piede[2] + 0.112 - abs(a) * 0.35], [0.034, 0.036, 0.026])); void l }
   const T = K.tromba, tr = []; for (let i = 0; i + 1 < T.length; i++) { const r = (q) => (0.090 - 0.060 * (q / 7) ** 0.8) * m(1, 1.06); tr.push(osso(T[i], T[i + 1], r(i), r(i + 1))) } const p = T[7]
   tr.push(osso(p, [p[0], p[1] + 0.012, p[2] + 0.038], 0.021, 0.010), osso(p, [p[0], p[1] - 0.026, p[2] + 0.020], 0.019, 0.010))
-  const C = K.coda, coda = [osso(C[0], C[1], 0.036, 0.020), osso(C[1], C[2], 0.020, 0.013)], corpo = fondiForme(L, 0.07, [-1, 1].map((l) => { const o = K.occhio(l); return uovo([o[0] + l * 0.012, o[1], o[2] + 0.004], [0.025, 0.020, 0.026]) }), 0.014), tromba = fondiForme(tr, 0.02), codaF = fondiForme(coda, 0.02)
+  const C = K.coda, coda = [osso(C[0], C[1], 0.036, 0.020), osso(C[1], C[2], 0.020, 0.013)], corpo = fondiForme(L, 0.07, [-1, 1].map((l) => { const o = K.occhio(l); return uovo([o[0] + l * 0.012, o[1], o[2] + 0.004], [0.025, 0.020, 0.026].map((q) => q * m(1, 0.74))) }), 0.014), tromba = fondiForme(tr, 0.02), codaF = fondiForme(coda, 0.02)
   const or = [-1, 1].map((l) => { const c = K.orecchio(l), g = 0.55 * l, cg = cos(g), sg = sin(g), u = uovo([0, -0.075, -0.045], [0.016, m(0.095, 0.085), 0.070]), h = uovo([l * 0.010, -0.075, -0.050], [0.010, 0.070, 0.050]); return (x, y, z) => { const a = x - c[0], b = z - c[2], X = a * cg + b * sg, Z = -a * sg + b * cg, d = u(X, y - c[1], Z); return max(d, -h(X, y - c[1], Z) * 0.8) } })
   const us = (a, b, k) => { const h = max(k - abs(a - b), 0) / k; return min(a, b) - h * h * k * 0.25 }
   return { K, f: (x, y, z) => { let d = us(corpo(x, y, z), codaF(x, y, z), 0.05)
@@ -39,7 +39,7 @@ function pelle(K, x, y, z) {
   metti(0, min(seg([0, 0.74, 0.30], [0, 0.68, -0.30], 0.25), seg([0, 0.86, 0.22], [0, 0.80, 0.30], 0.17)), 0.045); metti(1, min(seg([0, 0.98, 0.56], [0, 0.94, 0.72], 0.17), seg([0, 1.12, 0.53], [0, 0.9, 0.62], 0.13)), 0.045)
   if (z > 0.70 && abs(x) < 0.15) for (let i = 0; i < 7; i++) metti(TROMBA + i, seg(K.tromba[i], K.tromba[i + 1], 0.085 - 0.008 * i) + (i ? 0 : 0.03), 0.020)
   for (const [i, l] of [[0, 1], [1, -1]]) if (x * l > 0.16 && z < 0.56) { const c = K.orecchio(l), d = hypot(x - c[0], y - c[1], z - c[2]); metti(ORECCHIE + i, 0.055 - d, 0.02) }
-  if (y < 0.70) K.zampe.forEach((q, i) => { if (q.anca[0] * x < 0 && abs(x) > 0.03 || (z > 0) !== (i < 2)) return; metti(ZAMPE + i * 2, seg(q.anca, q.ginocchio, 0.075) + max(0, y - 0.52) * 0.9, 0.035); metti(ZAMPE + i * 2 + 1, seg(q.ginocchio, q.piede, 0.082) - (y < 0.2 ? 0.05 : 0), 0.030) })
+  if (y < 0.70) K.zampe.forEach((q, i) => { if (q.anca[0] * x < 0 && abs(x) > 0.03 || (z > 0) !== (i < 2)) return; metti(ZAMPE + i * 2, seg(q.anca, q.ginocchio, 0.075) + max(0, y - 0.52) * 0.9, 0.035); metti(ZAMPE + i * 2 + 1, seg(q.ginocchio, q.piede, 0.082), 0.030); if (y < 0.2) metti(PIEDI + i, seg([q.piede[0], 0.05, q.piede[2]], [q.piede[0], 0.05, q.piede[2] + 0.09], 0.10) + max(0, y - 0.07) * 0.9 - 0.02, 0.022) })
   if (z < -0.42 && abs(x) < 0.07) { metti(CODA, seg(K.coda[0], K.coda[1], 0.03), 0.02); metti(CODA + 1, seg(K.coda[1], K.coda[2], 0.02), 0.02) }
   W.sort((a, b) => b[1] - a[1]); W.length = min(4, W.length); const s = W.reduce((q, w) => q + w[1], 0) || 1; return W.map(([i, w]) => [i, w / s])
 }
@@ -69,11 +69,11 @@ export function* scolpisciMammut(e = 0) {
   const h = new THREE.BufferGeometry(); for (const [nome, A, w] of [['position', p, 3], ['normal', nr, 3], ['uv', uv, 2], ['skinWeight', cw, 4], ['color', cc, 3]]) h.setAttribute(nome, new THREE.Float32BufferAttribute(A, w)); h.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(ci, 4)); h.setIndex(ix)
   // le parti dure: palla dell'occhio, unghie, zanne
   const D = { p: [], n: [], c: [], r: [], i: [], w: [], x: [] }, aggiungi = (q, osso, colore, ruvido) => { const o = D.p.length / 3, A = q.attributes, k = new THREE.Color(); for (let i = 0; i < A.position.count; i++) { D.p.push(A.position.getX(i), A.position.getY(i), A.position.getZ(i)); D.n.push(A.normal.getX(i), A.normal.getY(i), A.normal.getZ(i)); if (typeof colore === 'function') colore(k, A.position.getX(i), A.position.getY(i), A.position.getZ(i)); else k.set(colore); D.c.push(k.r, k.g, k.b); D.r.push(ruvido); D.i.push(osso, 0, 0, 0); D.w.push(1, 0, 0, 0) } for (const i of q.index.array) D.x.push(i + o); q.dispose() }
-  for (const l of [-1, 1]) { const o = K.occhio(l), cx = o[0] - l * 0.0035, asse = V(l * 0.86, 0.02, 0.5).normalize(); aggiungi(new THREE.SphereGeometry(0.0255, 28, 20).translate(cx, o[1], o[2]), 1, (k, x, y, z) => { const a = V(x - cx, y - o[1], z - o[2]).normalize().dot(asse); k.set(a > 0.93 ? '#050302' : a > 0.70 ? '#4a2407' : '#1c120e') }, 0.05)
+  for (const l of [-1, 1]) { const o = K.occhio(l), cx = o[0] - l * 0.0035, asse = V(l * 0.86, 0.02, 0.5).normalize(); aggiungi(new THREE.SphereGeometry(e ? 0.0190 : 0.0255, 28, 20).translate(cx, o[1], o[2]), 1, (k, x, y, z) => { const a = V(x - cx, y - o[1], z - o[2]).normalize().dot(asse); k.set(a > 0.93 ? '#050302' : a > 0.70 ? '#4a2407' : '#1c120e') }, 0.05)
     const punti = e ? [[l * 0.088, 0.87, 0.755], [l * 0.125, 0.70, 0.86], [l * 0.205, 0.50, 1.02], [l * 0.290, 0.40, 1.24], [l * 0.300, 0.46, 1.44], [l * 0.215, 0.60, 1.56], [l * 0.120, 0.72, 1.60]] : [[l * 0.088, 0.835, 0.745], [l * 0.096, 0.795, 0.785], [l * 0.106, 0.765, 0.835]], C = new THREE.CatmullRomCurve3(punti.map((q) => V(...q))), nu = e ? 70 : 14, nv = 18, Fr = C.computeFrenetFrames(nu), q = new THREE.BufferGeometry(), pp = [], nn = [], xx = [], R = e ? 0.044 : 0.017
     for (let i = 0; i <= nu; i++) { const u = i / nu, s = C.getPointAt(u), r = R * (e ? 1 - 0.25 * u : 1) * sqrt(max(0.0004, 1 - u ** (e ? 5 : 3))) * (1 + 0.02 * sin(u * 60)); for (let j = 0; j <= nv; j++) { const a = j / nv * 2 * PI, d = Fr.normals[i].clone().multiplyScalar(cos(a)).addScaledVector(Fr.binormals[i], sin(a)); pp.push(s.x + d.x * r, s.y + d.y * r, s.z + d.z * r); nn.push(d.x, d.y, d.z); if (i < nu && j < nv) { const A = i * (nv + 1) + j, B = A + nv + 1; xx.push(A, B, A + 1, A + 1, B, B + 1) } } }
-    q.setAttribute('position', new THREE.Float32BufferAttribute(pp, 3)); q.setAttribute('normal', new THREE.Float32BufferAttribute(nn, 3)); q.setIndex(xx); aggiungi(q, 1, (k, x, y, z) => k.set('#d8c7a0').lerp(new THREE.Color('#8d7650'), lim(0.75 - (z - 0.72) * 2 + 0.8 * (nuvole(x * 30, y * 9, z * 9, 3) - 0.5), 0, 0.8)), 0.34) }
-  for (const [i, z] of K.zampe.entries()) for (const a of [-0.062, 0, 0.062]) aggiungi(new THREE.SphereGeometry(0.023, 16, 10).scale(1, 1.0, 0.62).translate(z.piede[0] + a, 0.034, z.piede[2] + 0.130 - abs(a) * 0.38), ZAMPE + i * 2 + 1, '#8b7c6a', 0.5)
+    q.setAttribute('position', new THREE.Float32BufferAttribute(pp, 3)); q.setAttribute('normal', new THREE.Float32BufferAttribute(nn, 3)); q.setIndex(xx); aggiungi(q, 1, (k, x, y, z) => k.set('#c2a468').lerp(new THREE.Color('#6a4e2c'), lim(0.75 - (z - 0.72) * 2 + 0.8 * (nuvole(x * 30, y * 9, z * 9, 3) - 0.5), 0, 0.8)), 0.34) }
+  for (const [i, z] of K.zampe.entries()) for (const a of [-0.062, 0, 0.062]) aggiungi(new THREE.SphereGeometry(0.023, 16, 10).scale(1, 1.0, 0.62).translate(z.piede[0] + a, 0.034, z.piede[2] + 0.130 - abs(a) * 0.38), PIEDI + i, '#8b7c6a', 0.5)
   const duro = new THREE.BufferGeometry(); for (const [nome, A, w] of [['position', D.p, 3], ['normal', D.n, 3], ['color', D.c, 3], ['ruvido', D.r, 1], ['skinWeight', D.w, 4]]) duro.setAttribute(nome, new THREE.Float32BufferAttribute(A, w)); duro.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(D.i, 4)); duro.setIndex(D.x)
   const forme = { e, K, pelle: g, ciocche: h, duro }; fatte.set(e, forme); return forme
 }
