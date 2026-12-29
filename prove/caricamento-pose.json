@@ -1,12 +1,11 @@
-{"bomba-a":{"chi":"bomba","alta":2.2,"giro":25,"umore":"sornione","sci":false,"bastoni":false},
-"bomba-b":{"chi":"bomba","alta":2.2,"giro":-30,"umore":"felice"},
-"toni-a":{"chi":"toni","alta":2.2,"giro":20,"riposo":"conserte","umore":{"sorriso":0.25}},
-"toni-b":{"chi":"toni","alta":2.2,"giro":-25,"gesto":"beve","u":0.12,"cosa":"thermos","umore":{"sorriso":0.4}},
-"greta-a":{"chi":"greta","alta":2.2,"giro":-20,"cosa":"boccale","riposo":"fianchi","umore":{"sorriso":0.5}},
-"greta-b":{"chi":"greta","alta":2.2,"giro":20,"riposo":"fianchi","umore":{"rabbia":0.4}},
-"volpe-a":{"chi":"volpe","alta":2.2,"giro":30,"riposo":"fianchi","umore":{"sorriso":0.4}},
-"volpe-b":{"chi":"volpe","alta":2.2,"giro":-20,"riposo":"conserte","umore":{"sorriso":0.2}},
-"milo-a":{"chi":"milo","alta":2.2,"giro":35,"gesto":"filma","cosa":"telecamera","umore":{"sorriso":0.6}},
-"milo-b":{"chi":"milo","alta":2.2,"giro":-15,"gesto":"aiuto","umore":{"sorriso":1}},
-"luis-a":{"chi":"sepp","alta":2.2,"giro":20,"riposo":"conserte","umore":{"sorriso":0.2}},
-"cardamone-a":{"chi":"cardamone","alta":2.2,"giro":-25,"riposo":"fianchi","umore":{"rabbia":0.3}}}
+{
+"bomba": { "chi": "bomba", "giro": -30, "alta": 2.02, "basso": 0.72, "largo": 0.95 },
+"bomba-v": { "chi": "bomba", "giro": 32, "alta": 2.02, "basso": 0.72, "largo": 0.95, "sole": 45 },
+"toni": { "chi": "toni", "giro": 28, "gesto": "beve", "u": 0.12, "cosa": "thermos", "umore": { "sorriso": 0.5 }, "sguardo": [2.5, 1.7, 5], "alta": 1.98, "basso": 0.7, "largo": 0.95, "sole": 45 },
+"toni-v": { "chi": "toni", "giro": 24, "riposo": "conserte", "umore": { "sorriso": 0.35 }, "sguardo": [2.5, 1.7, 5], "alta": 1.98, "basso": 0.7, "largo": 0.95, "sole": 45 },
+"greta": { "chi": "greta", "giro": -28, "cosa": "boccale", "riposo": "fianchi", "umore": { "sorriso": 0.9 }, "sguardo": [-2.5, 1.55, 5], "alta": 1.84, "basso": 0.62, "largo": 0.95 },
+"volpe": { "chi": "volpe", "giro": 28, "riposo": "conserte", "umore": { "sorriso": 0.5 }, "sguardo": [0.8, 1.6, 6], "alta": 2.0, "basso": 0.72, "largo": 0.95, "sole": 45 },
+"volpe-v": { "chi": "volpe", "giro": 35, "riposo": "fianchi", "seme": 5, "umore": { "sorriso": 0.5 }, "sguardo": [2.5, 1.7, 5], "alta": 2.0, "basso": 0.72, "largo": 0.95, "sole": 45 },
+"milo": { "chi": "milo", "giro": -22, "gesto": "aiuto", "umore": { "sorriso": 1, "stupore": 0.3 }, "sguardo": [-1.5, 1.9, 5], "alta": 2.34, "basso": 0.82, "largo": 0.95 },
+"milo-v": { "chi": "milo", "giro": -25, "gesto": "saluta", "umore": { "sorriso": 1 }, "sguardo": [-1, 1.7, 5], "alta": 2.2, "basso": 0.75, "largo": 0.95 }
+}
