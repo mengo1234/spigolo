@@ -5,6 +5,7 @@ import { gambeA, spintaA } from './atterraggio.js'
 import { limita } from './corpo.js'
 import { remata as rematasto, fasePasso, pattinaA, durata } from './racchette.js'
 import { BRACCIA } from './sciatore.js'
+import { postura } from './postura.js'
 
 // Nel gioco, se stai dritto con le braccia giù e ferme, lo sciatore tiene comunque un assetto da sciatore:
 // mani avanti e larghe, gomiti fuori, busto sulle tibie. Appena le muovi vedi le tue, e nelle lezioni sempre.
@@ -195,19 +196,15 @@ export class Anima {
     const T = d.aria || d.caduta ? null : d.tonfo, esce = T ? spintaA(T, T.t) : 0, molla = T ? misto(this.molla, gambeA(T, T.t), T.soffice) : this.molla // nella farina ci si accuccia a lungo e poi ci si spinge fuori: src/atterraggio.js
     if (esce) for (const [l, f] of [['S', -1], ['D', 1]]) { const w = esce * (1 - uovo) * (sola ? 1 : fermo[l]), a = braccia['sopra' + l], s = braccia['sotto' + l]; a[0] += f * 0.55 * w; a[1] += 0.6 * w; s[1] += 0.35 * w; s[0] += f * 0.25 * w }
     const O = d.onda, gobba = O && this.gioco && !d.caduta ? sfuma(1.5, 6, d.v) * (1 - uovo * 0.5) : 0, cima = gobba * limita(O?.h ?? 0, -0.35, 0.45), sale = gobba * limita(O?.su ?? 0, -26, 26) // le gobbe: in cima le ginocchia salgono al petto, nella conca le gambe si allungano a cercare la neve (src/gobbe.js)
-    let basePiega = posa.piega, baseBusto = Math.max(posa.bustoAvanti, this.gioco ? 20 + posa.piega * 0.22 : 0)
-    // Solo sci a leva. La posa letta dalla fotocamera torna intera al primo quadro.
+    const sta = this.gioco ? postura(posa, d, uovo) : { piega: posa.piega, busto: posa.bustoAvanti } // rilassato piano, raccolto forte: src/postura.js
+    let basePiega = sta.piega, baseBusto = sta.busto
+    // Con la leva: mentre spingi coi bastoni le gambe sostengono il passo e il busto segue il tiro. La posa letta dalla telecamera resta la tua.
     if (this.gioco && posa.leva && d.attrezzo === 'sci' && !d.caduta && uovo < 1) {
-      const forte = sfuma(3, 16, d.v ?? 0)
-      const bustoLibero = 15 + 10 * forte + 5 * curva + Math.max(0, (posa.bustoAvanti ?? 28) - 28)
-      const piegaLibera = Math.max(33, posa.piega - (1 - uovo) * 7 * (1 - forte) * (1 - curva))
-      // Al recupero le gambe sostengono ancora il passo, il busto segue solo la spinta.
-      const lento = paliAutomatici ? 1 - sfuma(7.5, 10, d.v ?? 0) : 0
+      const pieno = Math.max(posa.bustoAvanti, 20 + posa.piega * 0.22), lento = paliAutomatici ? 1 - sfuma(7.5, 10, d.v ?? 0) : 0
       const tiro = lento * sfuma(0.15, 0.78, spinge), passo = lento * sfuma(0, 0.35, patt)
-      baseBusto = misto(bustoLibero, baseBusto, Math.max(tiro, uovo))
-      basePiega = misto(piegaLibera, basePiega, Math.max(tiro, passo, uovo, sfuma(10, 32, Math.abs(d.spigolo ?? 0))))
-      // Riserva di flessione allo stacco e quando i piedi cercano di nuovo la neve.
-      basePiega += (1 - uovo) * (22 * pop + 7 * cerca)
+      baseBusto = misto(baseBusto, pieno, Math.max(tiro, uovo))
+      basePiega = misto(basePiega, posa.piega, Math.max(tiro, passo, uovo, sfuma(10, 32, Math.abs(d.spigolo ?? 0))))
+      basePiega += (1 - uovo) * (22 * pop + 7 * cerca) // riserva di flessione allo stacco e quando i piedi cercano di nuovo la neve
     }
     const piega = basePiega + cima * (cima > 0 ? 125 : 95) + molla + trema * 1.2 + curva * vel * 6 + Math.sin(this.t * 2.1) * 0.6 + (d.aria ? (8 + limita((d.vy ?? 0) * 1.4, -8, 8)) * sfuma(0, 0.28, +d.aria) * (1 - aria) - 30 * pop + 40 * raccolta - 16 * cerca : 0) - (d.aria ? 0 : 7 * (1 - curva) * sfuma(30, 150, Math.abs(this.slancio)) * vel * quanto) + fresca * (5 + 3 * Math.sin(this.t * 6.5)) * limita(d.v / 8, 0, 1) + (this.gioco ? 14 * spinta : 0) + 0.7 * calmo * Math.sin(this.t * 1.7 + 0.9) + patt * (6 + 9 * Math.cos(2 * this.fase - 0.9))
     // Il passo pattinato flette già il torace. Evita di sommare due volte

@@ -391,7 +391,7 @@ float altezza_(vec3 d,float tipo){
     this.vento.value.set(J.vento ?? 0, J.tempo ?? 0)
     const R = this.riposo, W = this.W = {}, L = this.legame, U = V(0, 1, 0), X = V(1, 0, 0)
     this.gruppo.updateMatrixWorld(true)
-    const su = J.petto.clone().sub(J.anche).normalize(), qB = terna(J.assB, U.clone().lerp(su, (J.piedi ? 0.35 + 0.6 * J.k : 0.35) + 0.06 * (J.uovo ?? 0)).normalize()), qS = terna(J.assS, su), an = J.anche.clone().addScaledVector(su, 0.02)
+    const su = J.petto.clone().sub(J.anche).normalize(), qB = terna(J.assB, U.clone().lerp(su, (J.piedi ? 0.35 + 0.6 * J.k : 0.35) + 0.06 * (J.uovo ?? 0)).lerp(J.bacino ?? su, J.bacino ? J.k : 0).normalize()), qS = terna(J.assS, su), an = J.anche.clone().addScaledVector(su, 0.02)
     this.W0 = an.clone(); this.B.Pelvis.position.copy(this.radice.worldToLocal(this.gruppo.localToWorld(an.clone())))
     this.osso('Pelvis', qB); this.osso('Spine', qB.clone().slerp(qS, 0.25)); this.osso('Spine1', qB.clone().slerp(qS, 0.65)); this.osso('Spine2', qS)
     const sB = qB.clone().invert().multiply(qS), grado = 2 * Math.sign(sB.w || 1); this.busto.value.set(limita(-sB.x * grado / 0.75, 0, 1), limita(sB.y * grado / 0.45, -1, 1), limita(-sB.z * grado / 0.4, -1, 1)) // quanto si piega, si avvita, si inclina

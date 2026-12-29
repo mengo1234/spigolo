@@ -317,7 +317,7 @@ export class Sciatore {
       const uc = vec(C.su).normalize(), xc = V().crossVectors(vec(C.fr), uc).normalize()
       const q = terna(assS, su).slerp(terna(xc, uc), k)
       su = V(0, 1, 0).applyQuaternion(q); assS = V(1, 0, 0).applyQuaternion(q); fronte = V(0, 0, -1).applyQuaternion(q)
-      assB.lerp(xc, k).normalize()
+      assB.lerp(C.xb ? vec(C.xb) : xc, k).normalize()
     }
     const petto = anche.clone().addScaledVector(su, 0.47)
     // Gambe
@@ -409,7 +409,7 @@ export class Sciatore {
     if (A) {
       A.coperto.value = this.capo?.[0]?.visible === false || this.inTesta?.casco.tipo === 'visiera' ? 0 : 1 // senza casco, o con la visiera aperta, si vedono i capelli
       const versi = C && k > 0.999 ? null : [0, 1].map((i) => { const l = i ? 'D' : 'S', w = 1 - limita(p.presa?.[i] ?? 0, 0, 1) - k - kT(i); return w <= 0.001 ? null : { w, sopra: dirB(B['sopra' + l]), sotto: dirB(B['sotto' + l]) } })
-      const J = { inCaduta: !!C?.sciVia, versi, anche, petto, assB, assS, cav, ginocchia, gomiti, manine, poli, testa: this.testa.rotation, avantiG, piedi: C ? giriPiede : null, k, uovo: p.uovo ?? 0, vento: p.vento ?? 0, tempo: p.tempo ?? 0, neve: this.addosso, coperta: this.neve, pende: limita((p.spigolo ?? 0) / 60, -1, 1) * 0.6 * (1 - k), molle: p.dondolo && { x: (p.dondolo[0].x + p.dondolo[1].x) / 2, z: (p.dondolo[0].z + p.dondolo[1].z) / 2 } }; A.applica(J); if (C && !C.fissi && this.raddrizza(A.gambe, k * (1 - Math.max(...(C.fusi?.w ?? [0]))))) A.applica(J) // in caduta lo scarpone va dove arriva la gamba vera, e la gamba riprende il piede
+      const J = { inCaduta: !!C?.sciVia, bacino: C?.ba && vec(C.ba), versi, anche, petto, assB, assS, cav, ginocchia, gomiti, manine, poli, testa: this.testa.rotation, avantiG, piedi: C ? giriPiede : null, k, uovo: p.uovo ?? 0, vento: p.vento ?? 0, tempo: p.tempo ?? 0, neve: this.addosso, coperta: this.neve, pende: limita((p.spigolo ?? 0) / 60, -1, 1) * 0.6 * (1 - k), molle: p.dondolo && { x: (p.dondolo[0].x + p.dondolo[1].x) / 2, z: (p.dondolo[0].z + p.dondolo[1].z) / 2 } }; A.applica(J); if (C && !C.fissi && this.raddrizza(A.gambe, k * (1 - Math.max(...(C.fusi?.w ?? [0]))))) A.applica(J) // in caduta lo scarpone va dove arriva la gamba vera, e la gamba riprende il piede
       const q = A.neve.value; this.gruppo.updateWorldMatrix(true, false); this.zaino.passo?.(limita((p.tempo ?? 0) - (this.oraZaino ?? 0), 0, 0.05), (p.vento ?? 0) * 18 + (p.vento ? 4 : 0), this.neve ? Math.max(this.neve.busto[1], 0.6 * this.neve.corpo, q.y * 0.25) : Math.max(q.x, q.y * 0.6)); this.oraZaino = p.tempo ?? 0
       this.testa.position.copy(A.cima).add(V(0, 0.142, 0).applyEuler(this.testa.rotation)).add(V(0, 0, -0.012).applyEuler(this.testa.rotation))
     }

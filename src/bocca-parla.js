@@ -99,7 +99,7 @@ function linguaLoro(g, lato) {
     const quale = [...pezzi].find(([, q]) => q.n > 120 && q.x < 0.021 && q.x > 0.011 && q.z1 - q.z0 > 0.03 && q.z1 < 0.118 && q.y / q.n < BOCCA)?.[0]
     if (quale !== undefined) {
       const T = Array.from({ length: 10 }, () => new Float32Array(n * 3)), o = [], q = []
-      for (let i = 0; i < n; i++) if (su(i) === quale) { const x = P.getX(i), t = (P.getZ(i) - 0.058) / 0.0548, p = liscio(0.52, 1, t), d = gob(t - 0.42, 0.26), j = i * 3; T[0].set([-x * 0.16 * p, 0.0060 * p, 0.0004 * p], j); T[1].set([0, -A.getY(i) * p, -A.getZ(i) * p], j); T[2].set([0, 0.0050 * d, -0.0022 * d], j); T[3].set([0, -A.getY(i) * d * 0.7, -A.getZ(i) * d * 0.7], j) }
+      for (let i = 0; i < n; i++) if (su(i) === quale) { P.setX(i, P.getX(i) * 0.80) /* larga com'era toccava l'angolo delle labbra e da vicino sembrava fuori */; const x = P.getX(i), t = (P.getZ(i) - 0.058) / 0.0548, p = liscio(0.52, 1, t), d = gob(t - 0.42, 0.26), j = i * 3; T[0].set([-x * 0.16 * p, 0.0060 * p, 0.0004 * p], j); T[1].set([0, -A.getY(i) * p, -A.getZ(i) * p], j); T[2].set([0, 0.0050 * d, -0.0022 * d], j); T[3].set([0, -A.getY(i) * d * 0.7, -A.getZ(i) * d * 0.7], j) }
         else if (pezzi.get(su(i)).n > 600) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i); mosse(x, y, z, A.getY(i), A.getZ(i), o); for (let k = 0; k < 5; k++) T[4 + k].set(o[k], i * 3); espressioni(x, y, z, lato, [0, 0, 0], q); T[9].set(q[0], i * 3) } // l'interno delle labbra va con le labbra
       da = g.morphAttributes.position.length; allunga(g, T)
     }
@@ -142,7 +142,7 @@ function angoli(m) {
   m.onBeforeCompile = (s, r) => {
     era?.call(m, s, r)
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying float vAngolo;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvAngolo=abs(position.x);')
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vAngolo;').replace('#include <opaque_fragment>', 'outgoingLight*=mix(vec3(1.),vec3(.26,.20,.20),smoothstep(.005,.019,vAngolo)*(1.-smoothstep(.44,.74,diffuseColor.g/max(.001,diffuseColor.r))));\n#include <opaque_fragment>')
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vAngolo;').replace('#include <opaque_fragment>', 'outgoingLight*=mix(vec3(1.),mix(vec3(.60,.52,.54),vec3(.24,.18,.18),smoothstep(.005,.018,vAngolo)),(1.-smoothstep(.44,.74,diffuseColor.g/max(.001,diffuseColor.r))));\n#include <opaque_fragment>')
   }
   m.customProgramCacheKey = () => 'bocca-angoli'; m.needsUpdate = true
 }

@@ -1,5 +1,1 @@
-<<<<<<< HEAD
 1e204c16202c7355fda8f8fc92dde37492a3bd59 natura
-=======
-dcc095d26715d8a317dc2e589499c7770a27216c polsi43
->>>>>>> origin/claude/spigolo-codex-corpi
