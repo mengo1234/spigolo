@@ -125,7 +125,7 @@ Costo: Stub'n, Saxner e Kalcher come prima di questo giro (differenze entro il 3
 
 ### B. I percorsi
 
-`prove/percorsi.mjs` segue tutti per otto minuti (`MAPPA=` disegna le strade dall'alto, `DIMMI=1` racconta i motivi); `prove/percorsi-film.mjs` fa il filmino dall'alto. Fogli: `prove/fogli/gente-viva-percorsi.jpg`.
+`prove/percorsi.mjs` segue tutti per otto minuti (`MAPPA=` disegna le strade dall'alto, `DIMMI=1` racconta i motivi); `prove/percorsi-film.mjs` fa il filmino dall'alto. Fogli (rosso prima, verde adesso): `prove/fogli/gente-viva-percorsi.jpg`, `-stubn.jpg`, `-pista.jpg`; `-esperto.jpg` sono fotogrammi vicini di chi scia bene.
 
 | | paese, main | paese, adesso | sentieri (uguali) |
 | --- | --- | --- | --- |
@@ -148,12 +148,12 @@ Costo: Stub'n, Saxner e Kalcher come prima di questo giro (differenze entro il 3
 | --- | --- | --- | --- |
 | gesti uguali a uno già fatto, Stub'n | 64% | 23% | 18% |
 | gesti uguali, Saxner | 33% | 23% | 22% |
-| tornano alla neutra fra due gesti, paese | 54% | 7% | 14% |
-| la testa parte prima dei piedi, paese | 18% | 36% | 80% |
+| tornano alla neutra fra due gesti, paese | 54% | 7% | 12% |
+| la testa parte prima dei piedi, paese | 18% | 36% | 81% |
 | la testa parte prima dei piedi, sentieri | 43% | 53% | 85% |
-| strappo della mano ai cambi, paese (m/s², 99º) | 1736 | 186 | 176 |
-| strappo della mano ai cambi, Stub'n | 34 | 24 | 81 |
-| strappo della mano ai cambi, Saxner | 30 | 16 | 84 |
+| strappo della mano ai cambi, paese (m/s², 99º) | 1736 | 186 | 120 |
+| strappo della mano ai cambi, Stub'n | 34 | 24 | 50 |
+| strappo della mano ai cambi, Saxner | 30 | 16 | 35 |
 | partono insieme (1 = per caso), Stub'n | 1,81 | 1,30 | 1,32 |
 
 - Dentro `movimenti.js`: prima si voltano occhi e testa, poi il busto, poi i piedi (`guida`); le mani girano attorno al fianco invece di attraversare la pancia; prima del primo passo il peso va sul piede che resta (`carica`, per ora solo in paese).
@@ -202,7 +202,7 @@ Giri precedenti:
 
 ## Non è finito
 
-- In paese lo strappo è 32, ancora sopra il limite di 30 di `PASSA=1`: scalini della cassa con gli sci in spalla.
+- In paese lo strappo è 33, ancora sopra il limite di 30 di `PASSA=1`: scalini della cassa con gli sci in spalla.
 - Restano scatti rari di un braccio oltre i 1000 °/s: in paese, e alla Stub'n chi barcolla mentre si siede o cade.
 - `giornata-paese.mjs`: la storia «ritrovo» parte sempre, ma quando lo decide il caso. Prima di unire `main` arrivava una volta dopo 561 s e la prova ne aspetta 480; unito `main` è verde. Se torna rossa, guardare prima quello.
 - Non visto: il gioco vero sul PC di Fabio, i 45 fps, il costo della scheda grafica con le tracce più lunghe. Paese e sentieri sono misurati e disegnati dall'alto, mai filmati da vicino.
