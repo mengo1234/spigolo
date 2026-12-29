@@ -1,12 +1,15 @@
 // Gli uccelli nuovi in partita, nel mondo vero del gioco: PORTA=5410 USCITE=cartella node prove/spigolo-uccelli.mjs prima|dopo [tutti | pezzo …]
+// Il resto del giro: prima le foto nello studio (prove/uccelli-foto.mjs), poi il gioco intero.
 // Stesso metodo di prove/spigolo-codex-piccoli.mjs. In USCITE/uccelli-<versione>: <pezzo>_<vista>.jpg, un foglio per pezzo, misure.json e costo.json.
 import puppeteer from 'puppeteer-core'
+import { spawnSync } from 'node:child_process'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 const [versione, ...nomi_] = process.argv.slice(2), E = process.env, scelti = nomi_.includes('tutti') ? [] : nomi_
 if (!['prima', 'dopo'].includes(versione)) { console.error('Uso: node prove/spigolo-uccelli.mjs prima|dopo [pezzo …]'); process.exit(2) }
 const DOVE = join(E.USCITE ?? 'prove/uscite/spigolo', 'uccelli-' + versione), L = +(E.L ?? 1280), A = +(E.A ?? 800)
 mkdirSync(DOVE, { recursive: true })
+if (!nomi_.length && versione === 'dopo') for (const cosa of ['forme', 'foglio']) spawnSync(process.execPath, ['prove/uccelli-foto.mjs', DOVE, cosa], { stdio: 'inherit', timeout: 280000, env: E }) // prima nello studio, da soli
 /** Gira nella pagina: prepara gli attrezzi comuni e il catalogo dei pezzi. */
 async function catalogo() {
   const { S, scena: sc } = window.__s, M = sc.ap, X = S.R.extra, c = sc.c, tu = sc.tu, T = {}
