@@ -64,8 +64,8 @@ def main(*cartelle):
     for pacco, _, v in lavori:
         crediti, k = re.subn(rf'(\| {pacco}\.ogg, {pacco}\.m4a \| Supertone, Supertonic 3) [^|]*\|', rf'\1, miscela {v} |', crediti)
         assert k == 1, (pacco, k)
-    pi.write_text(json.dumps(indice, ensure_ascii=False, indent=1), encoding='utf8')
-    pt.write_text(json.dumps(testi, ensure_ascii=False, indent=1), encoding='utf8')
+    pi.write_text(json.dumps(indice, ensure_ascii=False, indent=1), encoding='utf8', newline='\n')
+    pt.write_text(json.dumps(testi, ensure_ascii=False, indent=1), encoding='utf8', newline='\n')
     pc.write_bytes(crediti.encode('utf8'))
     print(len(voce), 'frasi in', len(lavori), 'pacchetti,', round(sum(len(y) for _, y, _ in lavori) / R / 60), 'minuti')
 

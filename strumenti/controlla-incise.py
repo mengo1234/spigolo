@@ -10,7 +10,7 @@ import sys
 import unicodedata
 from pathlib import Path
 
-A = sys.argv[1:]
+A = sys.argv[1:] if __name__ == '__main__' else []
 scrivi = A.pop(A.index('--scrivi') + 1) if '--scrivi' in A else None
 A = [a for a in A if a != '--scrivi']
 Q = {}
@@ -48,6 +48,11 @@ def lontano(a, b):
     return r[-1]
 
 
+def distanza(testo, sentito):
+    a = suono(testo)
+    return lontano(a, suono(sentito)) / max(1, len(a))
+
+
 lettere = lambda q: len(re.findall(r'\w', q['testo'])) / q['dura']
 F0 = {c: q.get('tono') for q in Q.values() for c in [q['chi']]}
 F0 = {c: v or st.median(q['f0'] for q in Q.values() if q['chi'] == c) for c, v in F0.items()}
@@ -65,6 +70,7 @@ for n, q in sorted(Q.items()):
     if w:
         male[n] = [F0[q['chi']], round(PA[q['chi']], 1)]
         print(n, q['chi'], q['umore'], ' · '.join(w), '|', q['testo'], '=>', q['sentito'])
-print(len(Q), 'battute,', len(male), 'dubbie', {c: (round(st.median(q['f0'] for q in Q.values() if q['chi'] == c)), round(PA[c], 1)) for c in sorted(F0)})
+if A:
+    print(len(Q), 'battute,', len(male), 'dubbie', {c: (round(st.median(q['f0'] for q in Q.values() if q['chi'] == c)), round(PA[c], 1)) for c in sorted(F0)})
 if scrivi:
     Path(scrivi).write_text(json.dumps(male), encoding='utf8')

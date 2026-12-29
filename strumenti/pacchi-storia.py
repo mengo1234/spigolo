@@ -16,7 +16,7 @@ import numpy as np
 import soundfile as sf
 
 QUI, R, LUNGO = Path(__file__).resolve().parents[1], 24000, 75
-chiave = lambda q: q['chi'] + '/' + re.sub('[«»“”]', '', q['testo'])
+chiave = lambda q: q.get('chiave') or q['chi'] + '/' + re.sub('[«»“”]', '', q['testo'])
 NOMI = {'p0': 'luca', 'p1': 'marta', 'p2': 'samuel', 'p3': 'otto', 'p4': 'nives', 'p5': 'jonas'}
 
 
@@ -47,9 +47,9 @@ def main(*cartelle):
         L[-1].append(q)
     pi, pt = QUI / 'src/battute-incise.json', QUI / 'prove/testi-voce.json'
     indice, testi = json.loads(pi.read_text(encoding='utf8')), json.loads(pt.read_text(encoding='utf8'))
-    testi = [r for r in testi if not r['pacco'].startswith('storia26-')]
+    testi = [r for r in testi if not r['pacco'].startswith('storia26-') or r['pacco'] == 'storia26-premi']
     F = indice['frasi']
-    for k in [k for k, v in F.items() if v[0][0].startswith('storia26-')]:
+    for k in [k for k, v in F.items() if v[0][0].startswith('storia26-') and v[0][0] != 'storia26-premi']:
         del F[k]
         indice['sottotitoli'].pop(k, None)
     nomi, peso = [], 0
@@ -58,11 +58,14 @@ def main(*cartelle):
             pacco, pezzi, n = f'storia26-{scena}-{i}', [], 0
             for q in righe:
                 k = chiave(q)
-                if k in F:
+                if k in F and not (q.get('chiave') and not F[k][0][0].startswith('storia26-')):
                     continue  # la stessa persona dice la stessa frase in due scene: basta una volta
+                testi = [r for r in testi if r.get('chiave') != k]
                 y, sr = sf.read(q['file'], dtype='float32')
                 assert sr == R and abs(y).max() < .99, q['file']
                 F[k] = [[pacco, round(n / R, 5), round(len(y) / R, 5)]]
+                if q.get('chiave') and k.split('/', 1)[1] != q['testo']:
+                    indice['sottotitoli'][k] = q['testo']
                 if q.get('sottotitolo'):
                     indice['sottotitoli'][k] = q['sottotitolo']
                 chi = q.get('timbro') or NOMI.get(q['chi'], q['chi'])
@@ -86,14 +89,17 @@ def main(*cartelle):
                 fatti[f.name] = segno
                 peso += f.stat().st_size
     for f in voci.glob('storia26-*'):
-        if f.stem not in nomi:
+        if f.stem not in nomi and f.stem != 'storia26-premi':  # gli annunci li fa incidi-annunci.py
             f.unlink()
-    pimp.write_text(json.dumps(fatti, indent=0), encoding='utf8')
-    pi.write_text(json.dumps(indice, ensure_ascii=False, indent=1), encoding='utf8')
-    pt.write_text(json.dumps(testi, ensure_ascii=False, indent=1), encoding='utf8')
+    pimp.write_text(json.dumps(fatti, indent=0), encoding='utf8', newline='\n')
+    for p in NOMI:  # la prima frase delle «voci di paese» si prepara mentre ti avvicini (voce.js)
+        if k := F.get(p + '/Ehi, tu sei quello di Cesenatico, no?'):
+            indice['aperture'][p + '/voce'] = k[0][0]
+    pi.write_text(json.dumps(indice, ensure_ascii=False, indent=1), encoding='utf8', newline='\n')
+    pt.write_text(json.dumps(testi, ensure_ascii=False, indent=1), encoding='utf8', newline='\n')
     pc = QUI / 'CREDITI_AUDIO.md'
     c = re.sub(r'\n## Voci della storia\n.*?(?=\n## |\Z)', '', pc.read_text(encoding='utf8'), flags=re.S).rstrip()
-    pc.write_text(c + '\n\n## Voci della storia\n\nBattute della storia incise su macchine di GitHub con [Supertonic 3](https://huggingface.co/Supertone/supertonic-3) di Supertone, versione `3cadd1ee`, licenza Open RAIL-M. I timbri sono miscele originali dei dieci di serie (`strumenti/cast-timbri.json`): nessuna registrazione e nessuna clonazione di persone reali.\n\n' + '\n'.join(f'- `public/voci/{n}.ogg` e `public/voci/{n}.m4a`' for n in nomi) + '\n', encoding='utf8')
+    pc.write_text(c + '\n\n## Voci della storia\n\nBattute della storia incise su macchine di GitHub con [Supertonic 3](https://huggingface.co/Supertone/supertonic-3) di Supertone, versione `3cadd1ee`, licenza Open RAIL-M. I timbri sono miscele originali dei dieci di serie (`strumenti/cast-timbri.json`): nessuna registrazione e nessuna clonazione di persone reali.\n\n' + '\n'.join(f'- `public/voci/{n}.ogg` e `public/voci/{n}.m4a`' for n in nomi) + '\n', encoding='utf8', newline='\n')
     print(sum(len(v) for g in gruppi.values() for v in g), 'battute in', len(nomi), 'pacchetti,', round(peso / 1e6, 1), 'MB')
 
 
