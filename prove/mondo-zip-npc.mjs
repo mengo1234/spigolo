@@ -30,6 +30,10 @@ vista('divisa-curva','divisa',5,'destra',2,153,34,'dorso')
 vista('divisa-dietro','divisa',5,'fermo',9,180,30,'dorso')
 for(const d of [2,16]) vista('leggera-43-'+d,'pista',43,'sci',d,15,32,'petto')
 
+for(const az of [-55,55]) vista('presa-43-'+az,'pista',43,'sci',1.65,az,38,'petto')
+for(const [tipo,seme] of [['sciatrice',304],['piumino',12],['divisa',5]])
+  vista(tipo+'-fianco',tipo,seme,'destra',1.15,58,21,'tasca')
+
 // Identica funzione nel controllo Node e in sala di posa. Corpo intero
 // e mosse di servizio del gioco anche per la prova di torsione.
 function indossa(v,spec,K,Posa,T,corpi,azioni){
@@ -246,7 +250,7 @@ async function confronta(a,b,dir){
   mkdirSync(dir)
   const salva=(nome,dati)=>writeFileSync(join(dir,nome),dati,{flag:'wx'})
   const campioni=process.env.SOLO_MACRO==='1'?viste.filter(v=>v.macro):viste
-  assert(campioni.length===(process.env.SOLO_MACRO==='1'?7:18))
+  assert(campioni.length===(process.env.SOLO_MACRO==='1'?7:23))
   const risultati={prima:{},dopo:{}}
   for(const [fase,porta] of [['prima',a],['dopo',b]]){
     const browser=await puppeteer.launch({executablePath:process.env.CHROME,headless:true,
