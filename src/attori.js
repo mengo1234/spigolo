@@ -8,6 +8,7 @@ import { daiVolto, MOSSE } from './volti.js'
 import { labbra, accenti } from './labbra-voce.js'
 import { BoccaParla } from './bocca-parla.js'
 import { Volto } from './volto-vivo.js'
+import { pettoDi } from './inquadrature.js'
 import { Gesti } from './gesti-vivi.js'
 import { pallaPigiata } from './palle-neve.js'
 import { compilaPrima } from './ombre.js'
@@ -121,6 +122,7 @@ export class Attore {
   }
   /** Il punto fra gli occhi, nel mondo. */
   occhio(v = new THREE.Vector3()) { return this.s.testa.localToWorld(v.set(0, -0.035, -0.09)) }
+  petto(v) { return pettoDi(this.s, v) }
   /** Dove guarda la faccia, nel mondo. */
   fronte(v = new THREE.Vector3()) { return v.set(0, 0, -1).transformDirection(this.s.testa.matrixWorld) }
 }

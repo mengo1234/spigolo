@@ -10,6 +10,7 @@ import { umoreDi } from './volto-vivo.js'
 import { labbra } from './labbra-voce.js'
 import { dentro } from './sopravvivi.js'
 import { Alito } from './alito.js'
+import { pettoDi } from './inquadrature.js'
 import { Tuo } from './gesti-vivi.js'
 import { Scenografia } from './scenografia.js'
 import { vie } from './vie.js'
@@ -38,7 +39,7 @@ export class Palco {
     const urto = mondo.urto.bind(mondo); mondo.urto = (x, z) => { for (const a of this.fermi()) { const d = Math.hypot(x - a.x, z - a.z), r = a.tipo === 'gatto' ? 2.6 : 1.5; if (d < r && d > 0.01) return [a.x + (x - a.x) / d * (r - 1.8), a.z + (z - a.z) / d * (r - 1.8)] } return urto(x, z) }
     const mira = mondo.mira; mondo.mira = (x, z, r) => this.H.mira(x, z, r) ?? mira(x, z, r)
     const aggiorna = mondo.aggiorna.bind(mondo); mondo.aggiorna = (camera, dove, t) => { aggiorna(camera, dove, t); this.fotogramma(camera, t) }
-    this.tu = { x: 0, z: 0, occhio: (v) => { const t = scena.tu.testa; t.updateWorldMatrix(true, false); return v.setFromMatrixPosition(t.matrixWorld) }, fronte: (v) => { const t = scena.tu.testa; t.updateWorldMatrix(true, false); return v.set(0, 0, -1).transformDirection(t.matrixWorld) } }
+    this.tu = { x: 0, z: 0, occhio: (v) => { const t = scena.tu.testa; t.updateWorldMatrix(true, false); return v.setFromMatrixPosition(t.matrixWorld) }, fronte: (v) => { const t = scena.tu.testa; t.updateWorldMatrix(true, false); return v.set(0, 0, -1).transformDirection(t.matrixWorld) }, petto: (v) => pettoDi(scena.tu, v) }
     this.segna(mappa)
     // se si esce dal mondo aperto a metà dialogo, non resta niente sullo schermo della scuola
     new MutationObserver(() => { if (!['sci', 'mio', 'impostazioni'].includes(document.body.dataset.schermo) && (this.H.dialogo || this.H.storia.ora)) { this.H.interrompi(); this.regia.mostra(null); this.regia.scriviCompito(null); this.voce.zitto?.() } }).observe(document.body, { attributes: true, attributeFilter: ['data-schermo'] })
