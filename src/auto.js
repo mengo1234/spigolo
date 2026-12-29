@@ -26,6 +26,11 @@ const RUOTA = 2, TARGA = 4, TARGHE = 18, IN_MOTO = 18, GUIDA = [[0, 57], [1, 62]
 let file
 const radice = () => (import.meta.env?.BASE_URL ?? '/') + 'auto/', immagine = new THREE.ImageBitmapLoader().setOptions({ imageOrientation: 'none', premultiplyAlpha: 'none', colorSpaceConversion: 'none' })
 const foglio = async (nome, colori) => { const t = new THREE.Texture(await immagine.loadAsync(`${radice()}${nome}.webp`)); t.flipY = false; if (colori) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = ADESSO.filtro; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.needsUpdate = true; return t }
+/** Sotto la vaschetta delle maniglie la lamiera del modello si spiana: la conca disegnata nel modello, spigolosa, spuntava attraverso. */
+function spiana(P, porte) {
+  for (const q of Object.values(porte ?? {})) { if (!q.vasca) continue; const [my, mz, hy, hz, a, b, c, d] = q.vasca
+    for (let k = 0; k < P.length; k += 3) { const y = (P[k + 1] - my) / hy, z = (P[k + 2] - mz) / hz; if (y * y > 1.15 || z * z > 1.15) continue; const u = z / 2 + 0.5, v = y / 2 + 0.5, x = (a + (b - a) * u) * (1 - v) + (c + (d - c) * u) * v, h = Math.abs(P[k]) - x; if (h > -0.07 && h < 0.05) P[k] = Math.sign(P[k]) * (y ** 4 + z ** 4 < 0.75 ? x - 0.012 : Math.min(x, Math.abs(P[k]))) } }
+}
 const carica = () => (file ??= Promise.all(['macchine.json', 'macchine.bin', 'abitacoli.json', 'abitacoli.bin'].map((e) => fetch(radice() + e).then((r) => { if (!r.ok) throw new Error(`${e}: ${r.status}`); return e.endsWith('json') ? r.json() : r.arrayBuffer() }))).then(async ([d, b, dd, db]) => {
   const dentro = forme(dd, db)
   let o = 0; const M = d.map((m) => ({ ...m, livelli: m.livelli.map(({ v, i, vetri }) => {
@@ -43,6 +48,7 @@ const carica = () => (file ??= Promise.all(['macchine.json', 'macchine.bin', 'ab
       const gira = q === RUOTA && Math.hypot(P[k * 3 + 1] - y0, z - z0) < (centro?.[3] ?? a[2]) * 1.05
       c.set([q, p[k * 4 + 3] / 10000, gira ? y0 : 0, z0], k * 4)
     }
+    spiana(P, dentro.find((a) => a.nome === m.nome).porte)
     const G = (vetri && conGomme({ P, n, t, c, I }, vetri, dentro.find((a) => a.nome === m.nome).cintura - 0.06)) || { P, n, t, c, I }, pieni = G.I.length - vetri
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(G.P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(G.n, 4, true)); g.setAttribute('uv', new THREE.BufferAttribute(G.t, 2, true)); g.setAttribute('fatto', new THREE.BufferAttribute(G.c, 4)); g.setIndex(new THREE.BufferAttribute(G.I, 1))
     g.addGroup(0, pieni, 0); if (vetri) g.addGroup(pieni, vetri, 1); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, m.alto / 2, 0), Math.hypot(m.lungo, m.largo, m.alto) / 2 + 0.1); return g

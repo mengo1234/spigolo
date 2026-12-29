@@ -176,9 +176,10 @@ function abitacolo(m, C, D) {
     for (const s of [-1, 1]) {
       D.metti(tubo(arco(10, (t) => { const z = zg + (t - 0.5) * 0.2; return [s * (xg(z) - 0.034 * Math.sin(t * PI) ** 0.45), yg, z] }), 0.012, 0.008, 8, false, [s, 0, 0]), null, STOFFA, G(0.045))
       { // la vaschetta dietro la maniglia: copre la conca del modello, spigolosa. L'orlo è rialzato di quattro millimetri, il fondo è scuro
-        const hz = 0.108, hy = m.nome === 'fuoristrada' ? 0.07 : 0.056, k = 3.4, pl = (y, z) => { const u = stringi((z - mz) / hz / 2 + 0.5), v = stringi((y - my) / hy / 2 + 0.5), e = 0.012, A = (sy, sz) => C.pelle(my + sy * (hy + e), mz + sz * (hz + e)); return mix(mix(A(-1, -1), A(-1, 1), u), mix(A(1, -1), A(1, 1), u), v) }
+        const hz = 0.108, alto = m.nome === 'furgoncino' ? 0.022 : 0, hy = m.nome === 'fuoristrada' ? 0.07 : 0.056 + alto, k = 3.4, my = q.maniglia[1] + alto, pl = (y, z) => { const u = stringi((z - mz) / hz / 2 + 0.5), v = stringi((y - my) / hy / 2 + 0.5), e = 0.012, A = (sy, sz) => C.pelle(my + sy * (hy + e), mz + sz * (hz + e)); return mix(mix(A(-1, -1), A(-1, 1), u), mix(A(1, -1), A(1, 1), u), v) }
+        if (!sua) q.vasca = [my, mz, hy, hz, pl(-9, -9), pl(-9, 9), pl(9, -9), pl(9, 9)].map((x) => +x.toFixed(4)) // qui sotto la lamiera del modello si spiana (auto.js)
         const vasca = (giri, tinta, mat) => D.metti(griglia(32, giri.length - 1, (u, v) => { const a = (s > 0 ? 1 - u : u) * 2 * PI, [r, h] = giri[Math.round(v * (giri.length - 1))], c = Math.cos(a), d = Math.sin(a), q = r / (Math.abs(c) ** k + Math.abs(d) ** k) ** (1 / k), y = my + hy * q * c, z = mz + hz * q * d; return [s * (pl(y, z) + h), y, z] }), null, mat, tinta)
-        D.segna('esterno', () => { vasca([[0.86, 0.0012], [0.9, 0.0042], [0.95, 0.0046], [0.985, 0.003], [1, -0.002]], G(0.03), LISCIO); vasca([[0.02, -0.0015], [0.4, -0.0012], [0.7, 0], [0.86, 0.0012]], G(0.009), LISCIO) }) }
+        D.segna('esterno', () => { vasca([[0.86, 0.0012], [0.9, 0.0042], [0.95, 0.0046], [0.985, 0.003], [1, -0.002]], G(0.03), LISCIO); vasca(sua ? [[0.02, -0.0015], [0.4, -0.0012], [0.7, 0], [0.86, 0.0012]] : [[0.02, 0.0006], [0.4, 0.0006], [0.7, 0.0007], [0.86, 0.0012]], G(0.009), LISCIO) }) }
       if (sua) continue
       const pel = (z) => C.pelle(my, z), a = pel(mz - 0.092), b = pel(mz + 0.092)
       D.segna('esterno', () => { // una leva piatta che nasce dalla lamiera e passa davanti alla fossetta: dietro ci stanno le dita
