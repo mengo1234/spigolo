@@ -1,0 +1,86 @@
+name: Appoggio sulla neve
+run-name: Spinta con leva e contatto dei puntali
+on:
+  push:
+    branches: ['codex/mondo-mac-appoggio-b']
+    paths: [prove/mondo-mac.txt]
+permissions:
+  contents: read
+env:
+  PORTA: 5410
+  ANGOLO: metal
+  CHROME: /Applications/Google Chrome.app/Contents/MacOS/Google Chrome
+  LIVELLO: ultra
+  SU: spento
+  PASSO_FISSO: 1
+  PUNTALI: 1
+jobs:
+  prima:
+    runs-on: macos-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/checkout@v4
+        with:
+          ref: 2e5bea22f041ba15db70e69acb8d57bda7907ab9
+          path: base
+          persist-credentials: false
+      - shell: bash
+        run: |
+          cmp package-lock.json base/package-lock.json
+          npm ci --no-audit --no-fund
+          (cd base && npm ci --no-audit --no-fund)
+          mkdir -p prove/uscite/mondo
+          (cd base && exec node node_modules/vite/bin/vite.js --port 5410 --strictPort) > prove/uscite/mondo/vite-prima.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" || true' EXIT
+          curl --retry 20 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:5410/ >/dev/null
+          node prove/mondo-spinta-gioco-film.mjs prima | tee prove/uscite/mondo/prima.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ingresso-${{ github.run_id }}
+          path: prove/uscite/mondo
+          retention-days: 2
+          compression-level: 0
+  dopo:
+    needs: prima
+    runs-on: macos-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 32
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@v4
+        with:
+          name: ingresso-${{ github.run_id }}
+          path: prove/uscite/mondo
+      - shell: bash
+        run: |
+          npm ci --no-audit --no-fund
+          node prove/mondo-appoggio-giocatore.mjs
+          node prove/mondo-spinta-gioco.mjs
+          node prove/mondo-spinta-gioco.mjs --inverti
+          node prove/mondo-spinta.mjs
+          node prove/mondo-spinta-gioco-film.mjs --secco
+          node node_modules/vite/bin/vite.js --port 5410 --strictPort > prove/uscite/mondo/vite-dopo.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" || true' EXIT
+          curl --retry 20 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:5410/ >/dev/null
+          node prove/mondo-spinta-gioco-film.mjs dopo | tee prove/uscite/mondo/dopo.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mondo-${{ github.run_id }}-immagini
+          path: |
+            prove/uscite/mondo
+            !prove/uscite/mondo/sequenze/**
