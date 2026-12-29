@@ -47,7 +47,17 @@ for(const segno of [1,-1])for(const sci of ['cresta','fuorivia']){
   const impulsi=b.dati.filter(p=>p.impulso).map(p=>p.f)
   assert.deepEqual(impulsi,[23,66,110,155])
   // Quarto impulso in dissolvenza. Inclusi gli otto quadri precedenti e i tredici successivi.
-  assert.deepEqual(b.dati.slice(147,169),a.dati.slice(147,169),'quarto colpo')
+  // Il quarto colpo ora si avvicina alla neve. Identità fuori dalla
+  // correzione di quota, con margini espliciti per il tratto attivo.
+  for(let f=147;f<=168;f++)for(const i of [0,1]){
+    const x=a.dati[f].punte[i],y=b.dati[f].punte[i]
+    if(!(b.stati[f][6]<.027)) {
+      assert.deepEqual(y.p,x.p)
+      assert.deepEqual(y.relativo,x.relativo)
+    }
+    assert(Math.abs(y.h-x.h)<1.6 && y.p.distanceTo(x.p)<.012)
+    assert(y.relativo.angleTo(x.relativo)<.012)
+  }
   for(const [z,d] of [[base,a.dati],[dopo,b.dati]]){
     const h=d.flatMap(p=>p.punte.map(t=>t.h))
     z.sotto+=h.filter(x=>x<0).length

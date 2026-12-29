@@ -150,6 +150,8 @@ export const finezza = () => (!matchMedia('(pointer: coarse)').matches ? 0 : (na
 /** Come sta la mano che stringe un'asta (su: la sua cima) con l'avambraccio in v. */
 const inPugno = (su, v) => { const s = su.clone().normalize(), z = v.clone().negate().addScaledVector(s, v.dot(s)).normalize(); return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(V().crossVectors(s, z), s, z)) }
 
+const morbido = t => t * t * (3 - 2 * t)
+
 export class Sciatore {
   constructor(tipo = 'tu') {
     this.mio = tipo !== 'maestro'
@@ -422,8 +424,19 @@ export class Sciatore {
     // Il puntale di solito va indietro; sotto le braccia a uovo; sulla neve quando punti o spingi.
     // Soltanto la remata automatica sugli sci fornisce quotaAsta. Conserva
     // il comando originale di questo quadro prima che impugna orienti l'asta.
-    const appoggi = this.appoggiNeve = p.quotaAsta < .015 && p.leva && p.paliAutomatici &&
-      A?.tipo === 'tu' && !C && !p.sede && !p.manette && !this.dita.senza ? [] : null
+    const automatico = p.quotaAsta < .03 && p.leva && p.paliAutomatici &&
+      A?.tipo === 'tu' && !C && !p.sede && !p.manette && !this.dita.senza
+    // Anima normalizza in vento il tratto 4–22 m/s.
+    const oltreQuattro = (p.vento ?? 0) * 18
+    let quotaNeve = p.quotaAsta
+    if (automatico) {
+      // In dissolvenza avvicina la presa di al massimo 1,5 mm.
+      // Lascia libera la punta quando il polso è al limite di estensione.
+      const t = limita((quotaNeve - .014) / .013, 0, 1)
+      const corsa = limita((oltreQuattro - 2.5) / .15, 0, 1)
+      quotaNeve -= .0015 * (4 * t * (1 - t)) ** 2 * morbido(corsa)
+    }
+    const appoggi = this.appoggiNeve = automatico ? [] : null
     const punte = this.punti.punte = []
     for (const i of [0, 1]) {
       const l = i ? 1 : -1, polso = A ? A.braccia[i].polso : polsi[i], v = A ? A.braccia[i].polso.clone().sub(A.braccia[i].gomito).normalize() : avambracci[i]
@@ -449,9 +462,19 @@ export class Sciatore {
       const punta = limita((Math.max(p.punta?.[i] ?? 0, p.spinge ?? 0) - .42) * 2.5, 0, 1)
       if (appoggi && !stretto && !molle && !kT(i) && !p.appeso?.[i] && !p.mani?.[i] &&
           !p.presa?.[i] && !p.pollice?.[i] && !p.sparisce?.[i]) {
-        appoggi[i] = { polso, v, voluta: voluta.clone(), sciolto, punta }
+        // Compensa parte dell'apertura delle mani durante il carico.
+        // Con il polso vicino al fianco a velocità maggiore lascia
+        // spazio al vincolo di passaggio esterno al ginocchio.
+        const carico = morbido(limita((.027 - p.quotaAsta) / .022, 0, 1))
+        const basso = morbido(limita((1.10 - polso.y) / .12, 0, 1))
+        const fianco = morbido(limita((.43 - l * polso.x) / .09, 0, 1))
+        const lenta = morbido(limita((2.5 - oltreQuattro) / .5, 0, 1))
+        const libero = 1 - fianco * morbido(limita(oltreQuattro, 0, 1))
+        const apertura = limita(.55 - l * polso.x, -.035, .24)
+        voluta.x += (l * apertura - voluta.x) * .5 * basso * carico * libero * lenta * punta
+        appoggi[i] = { polso, v, voluta: voluta.clone(), sciolto, punta, quotaNeve }
       }
-      this.impugna(i, polso, v, voluta, Math.max(sciolto * (1 - k), molle), p.sede?.appesi ? p.sede.w : molle, punta, p.uovo ?? 0, p.paliAutomatici, !!stretto, p.quotaAsta)
+      this.impugna(i, polso, v, voluta, Math.max(sciolto * (1 - k), molle), p.sede?.appesi ? p.sede.w : molle, punta, p.uovo ?? 0, p.paliAutomatici, !!stretto, appoggi?.[i]?.quotaNeve ?? p.quotaAsta)
       if (kT(i) > 0.02) this.afferra(i, polso, v, T[i], p); else if (!C && p.appeso?.[i] > 0.02) this.appendi(i, polso, p, limita(p.appeso[i], 0, 1))
       const b = this.bastoni[i], via = C ? C.cadute[i] : 0, appeso = kT(i) > 0.02 || !C && p.appeso?.[i] > 0.02, g = this.guanti[i].mano
       if (A) this.punti.manine[i].copy(g.position)
@@ -559,7 +582,7 @@ export class Sciatore {
     const p = this.posa, g = this.gruppo
     for (let i = 0; i < this.appoggiNeve.length; i++) {
       const presa = this.appoggiNeve[i], fine = this.punti.punte[i]
-      if (!presa || fine.y >= .055) continue
+      if (!presa || presa.quotaNeve >= .015 || fine.y >= .055) continue
       const piano = V(fine.x, 0, fine.z).applyQuaternion(g.quaternion).add(g.position)
       const salto = (mondo.altezza(piano.x, piano.z) - piano.y) * normale.y
       // Lascia un decimo di millimetro di tolleranza su entrambi i lati
@@ -567,9 +590,9 @@ export class Sciatore {
       if (!Number.isFinite(salto) || Math.abs(salto) <= .0001) continue
       const correzione = salto - Math.sign(salto) * .0001
       // Sfuma quando la posa torna a tenere l'asta sollevata.
-      const k = limita((.015 - p.quotaAsta) / .009, 0, 1)
+      const k = limita((.015 - presa.quotaNeve) / .009, 0, 1)
       const peso = k * k * (3 - 2 * k) * limita((.055 - fine.y) / .025, 0, 1)
-      const quota = p.quotaAsta + limita(correzione, -.016, .016) * peso
+      const quota = presa.quotaNeve + limita(correzione, -.016, .016) * peso
       const { polso, v, voluta, sciolto, punta } = presa
       this.impugna(i, polso, v, voluta, sciolto, 0, punta, p.uovo ?? 0, true, false, quota)
       const guanto = this.guanti[i], b = this.bastoni[i]
