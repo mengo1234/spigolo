@@ -191,3 +191,9 @@ Chiesto dall'utente: l'entrata in paese deve essere come quella vera, col negozi
 - `src/krampus-strane.js`: cerchio dei totem col trono sul terrazzo, bottega delle maschere, tenda di pelli, vedetta, albero dei campanacci, gigante di paglia, gerle e gabbia dei trofei, carbonaia. Posti in `POSTI.altre`: letti, sedute e porte non cambiano.
 - `src/krampus-cartello.js`: arrivando esce in alto «Villaggio dei Krampus», una volta per arrivo. Si aggancia da `campoKrampus`, senza toccare file altrui.
 - Snellire le maglie non ha cambiato i ms: `COSTO=1 node prove/krampus-studio.mjs <vista>` spegne un pezzo alla volta e dice chi pesa.
+
+### 29 dicembre 2026 · Il villaggio per quattordici (da vedere in partita)
+- `POSTI` ha 14 letti (yurta 4, vagoncino di funivia 3 in coda ai sette di prima), 14 sedute su due fuochi (`fuochi`), 14 posti a tavola (`w` 7), `lavori`, `ganci`, `ingombri`. I primi sette posti, le porte e le linee dei salti non cambiano.
+- Forme in `src/krampus-altri.js`: yurta, vagoncino, secondo fuoco, officina, palco, muro dipinto, cavalletti, ganci. `prove/krampus-nascosto.mjs`: dalle piste non si vede da nessun punto in più (5,5% prima e dopo).
+- Peso: `src/krampus-maglie.js` divide i pezzi grandi a riquadri e tiene quattro copie leggere; da dentro una capanna il resto va in versione leggera. Dallo spiazzo 1,8 milioni di triangoli prima di scartare quello alle spalle, dal salto 0,6. I ms vanno rimisurati.
+A trama: `lavori.luis` è Vigil; chi suona (`burga`) sta a terra davanti al palco, non sopra.

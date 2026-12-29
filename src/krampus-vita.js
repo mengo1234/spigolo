@@ -17,14 +17,14 @@ const C0 = Object.fromEntries(POSTI.capanne.map((c) => [c.id, c])), F = POSTI.fu
 export const VIE = [
   [soglia('capo', 0, 0.9), [F.x, F.z + 3.6], 0.62, 1], [soglia('lunga', 0.825, 1.2), [F.x - 3.3, F.z + 1.4], 0.62, 1], [soglia('carro', -0.4, 1.0), [A.x + 1.2, A.z - 1.0], 0.5, 0.9], [[A.x + 1.2, A.z - 1.0], [F.x + 3.0, F.z + 2.4], 0.6, 1],
   [[F.x - 3.4, F.z - 0.2], [T.x + 1.6, T.z + 0.2], 0.55, 1], [soglia('lunga', 0.825, 1.2), [T.x - 0.2, T.z + 2.3], 0.4, 0.7], [[F.x + 2.8, F.z - 1.8], [224, 1314], 0.5, 0.9], [[F.x - 0.4, F.z - 3.4], [212, 1311], 0.62, 1], [[212, 1311], [208.6, 1296], 0.36, 0.5],
-  [soglia('capo', 2.6, -1.2), [212.4, 1345.5], 0.5, 0.6], [[212.4, 1345.5], [208.2, 1355.5], 0.55, 0.8], [[208.2, 1355.5], [209, 1361], 0.7, 0.8], [[227.6, 1319.6], [237.6, 1327.2], 0.5, 0.8], [[237.6, 1327.2], [243.2, 1340.6], 0.5, 0.8], [[243.2, 1340.6], [235.0, 1348.4], 0.42, 0.6], [[237.6, 1327.2], [247.4, 1323.0], 0.42, 0.6], [[243.2, 1340.6], [253.2, 1335.4], 0.4, 0.5], [[224.4, 1330.4], [237.0, 1334.0], 0.42, 0.6],
+  [soglia('capo', 2.6, -1.2), [212.4, 1345.5], 0.5, 0.6], [[212.4, 1345.5], [208.2, 1355.5], 0.55, 0.8], [[208.2, 1355.5], [209, 1361], 0.7, 0.8], [[227.6, 1319.6], [237.6, 1327.2], 0.5, 0.8], [[237.6, 1327.2], [239.4, 1333.6], 0.5, 0.8], [[243.4, 1338.8], [244.2, 1342.0], 0.5, 0.8], [soglia('yurta', 0, 1.0), [241.4, 1338.6], 0.5, 0.9], [soglia('yurta', 1.0, 1.6), [235.5, 1340.9], 0.40, 0.6], [[235.5, 1340.9], [233.9, 1343.6], 0.36, 0.5], [[233.9, 1343.6], [233.4, 1348.2], 0.40, 0.6], [[245.2, 1337.6], [251.4, 1340.4], 0.5, 0.8], [[244.6, 1335.2], [246.0, 1334.8], 0.7, 0.9], [soglia('vagoncino', 0, 1.0), [208.8, 1338.6], 0.45, 0.8], [[208.8, 1338.6], [212.8, 1331.4], 0.42, 0.6], [[201.6, 1319.6], [196.6, 1322.6], 0.42, 0.7], [[223.0, 1313.6], [229.2, 1306.6], 0.42, 0.6], [[237.6, 1327.2], [247.4, 1323.0], 0.42, 0.6], [[251.4, 1340.4], [254.8, 1337.0], 0.4, 0.5], [[224.4, 1330.4], [239.2, 1335.2], 0.46, 0.8],
 ]
 /** I larghi: dove si sta fermi. [x, z, raggio]. */
-const LARGHI = [[F.x, F.z, 3.7], [T.x, T.z, 2.3], [A.x, A.z - 0.5, 1.9], [...soglia('capo', 0, 1.6), 1.35], [...soglia('lunga', 0.825, 2.0), 1.4], [...soglia('carro', -0.4, 1.8), 1.3], [212, 1311, 1.7], [209, 1361.3, 4.6], [243.4, 1341.8, 2.0], [237.8, 1327.3, 1.7], [233.6, 1349.4, 1.8], [228.8, 1321.0, 2.2], [201.6, 1318.0, 1.4], [249.4, 1321.8, 3.0], [253.0, 1335.0, 1.3]]
+const F2 = POSTI.fuochi[1], LARGHI = [[F.x, F.z, 3.7], [T.x, T.z, 2.3], [T.x, T.z - 2.4, 2.1], [T.x, T.z + 2.4, 2.1], [F2.x, F2.z, 3.5], [...soglia('yurta', 0, 1.7), 1.5], [...soglia('vagoncino', 0, 1.6), 1.4], [252.6, 1341.2, 2.1], [246.2, 1334.8, 1.5], [196.2, 1323.0, 1.9], [209.9, 1328.8, 1.2], [234.8, 1339.6, 1.2], [229.6, 1305.6, 1.7], [A.x, A.z - 0.5, 1.9], [...soglia('capo', 0, 1.6), 1.35], [...soglia('lunga', 0.825, 2.0), 1.4], [...soglia('carro', -0.4, 1.8), 1.3], [212, 1311, 1.7], [209, 1361.3, 4.6], [244.2, 1342.2, 1.6], [237.8, 1327.3, 1.7], [233.6, 1349.4, 1.8], [228.8, 1321.0, 2.2], [201.6, 1318.0, 1.4], [249.4, 1321.8, 3.0], [253.0, 1335.0, 1.3]]
 const alSegmento = (x, z, [a, b]) => { const u = b[0] - a[0], v = b[1] - a[1], t = min(1, max(0, ((x - a[0]) * u + (z - a[1]) * v) / (u * u + v * v))); return hypot(x - a[0] - u * t, z - a[1] - v * t) }
 const VILLA = [194, 231.05, 1295, 1340]
 /** Il resto della neve battuta: il terrazzo dei totem e la parte est. Lo stesso foglio, tagliato dove finisce il primo. */
-export function viePezzo(C, K, suolo, O) { vie(C, K, suolo, [201, 231.075, 1339.95, 1367.5], O, false); vie(C, K, suolo, [231, 256.05, 1316.975, 1352.975], O, false) }
+export function viePezzo(C, K, suolo, O) { vie(C, K, suolo, [201, 231.075, 1339.95, 1367.5], O, false); vie(C, K, suolo, [231, 257.025, 1316.975, 1352.975], O, false); vie(C, K, suolo, [194, 201.05, 1339.95, 1346.025], O, false) }
 /** Metri dal bordo del battuto: negativo dentro. */
 export const battuto = (x, z) => { let d = 9; for (const v of VIE) d = min(d, alSegmento(x, z, v) - v[2]); for (const [a, b, r] of LARGHI) d = min(d, hypot(x - a, z - b) - r); return d + 0.60 * (nuvole(x * 0.55, z * 0.55, 3, 2) - 0.5) + 0.46 * (nuvole(x * 1.9, 5, z * 1.9, 2) - 0.5) + 0.16 * (rumore(x * 5.6, 0, z * 5.6) - 0.5) }
 /** Le orme: un piede da uomo e uno zoccolo spaccato, come nelle storie, una davanti all'altra lungo le vie e a caso dove ci si ferma. */
@@ -113,15 +113,15 @@ function pala(C, K, suolo, x, z, giro, seme) { const y = suolo(x, z); C.entro(x,
 
 /** Tutto quello che sta fuori fra le capanne. Origine al fuoco, giro 0. */
 export function fuori(C, K, suolo, maschera) {
-  const q = (x, z) => [x - F.x, z - F.z]; vie(C, K, suolo)
-  for (const [k, [x, z, g]] of [[218.4, 1334.6, 2.4], [208.6, 1331.2, 0.4], [226.6, 1318.2, 2.9], [208.2, 1312.6, 0.6]].entries()) palina(C, K, suolo, ...q(x, z), g, 260 + k)
+  const q = (x, z) => [x - F.x, z - F.z]
+  for (const [k, [x, z, g]] of [[218.4, 1334.6, 2.4], [206.9, 1331.9, 0.4], [226.6, 1318.2, 2.9], [208.2, 1312.6, 0.6]].entries()) palina(C, K, suolo, ...q(x, z), g, 260 + k)
   totem(C, K, suolo, ...q(219.6, 1312.2), PI * 0.93, maschera); stendardo(C, K, suolo, ...q(216.4, 1309.2), PI - 0.2, 3); stendardo(C, K, suolo, ...q(206.6, 1313.4), PI + 0.35, 8, 3.2)
-  tettoia(C, K, suolo, ...q(222.6, 1338.2), PI + 0.12); { const [x, z] = q(207.2, 1337.9); C.entro(x, suolo(x, z), z, 2.55, () => pelleTesa(C, K, 1.25, 1.55, 4)) } { const [x, z] = q(192.9, 1326.6); C.entro(x, suolo(x, z), z, 1.9, () => pelleTesa(C, K, 1.1, 1.4, 9)) }
+  tettoia(C, K, suolo, ...q(222.6, 1338.2), PI + 0.12); { const [x, z] = q(206.0, 1337.4); C.entro(x, suolo(x, z), z, 2.55, () => pelleTesa(C, K, 1.25, 1.55, 4)) }
   { const [a, b] = q(203.6, 1330.0), [c, d] = q(207.2, 1335.3), y0 = suolo(a, b), y1 = suolo(c, d); tronco(C, K.tronco, [a, y0 - 0.5, b], [a - 0.05, y0 + 2.15, b], 0.055, 0.045, 271); tronco(C, K.tronco, [c, y1 - 0.5, d], [c + 0.05, y1 + 2.15, d], 0.055, 0.045, 273); stesi(C, K, [a - 0.05, y0 + 2.02, b], [c + 0.05, y1 + 2.02, d], 6, 2) }
   ceppo(C, K, suolo, ...q(225.6, 1333.4), 280); pala(C, K, suolo, ...q(211.7, 1335.6), 0.5, 285); pala(C, K, suolo, ...q(202.4, 1326.4), 2.0, 288); { const [x, z] = q(219.2, 1327.6); slitta(C, K.M, x, z, suolo(x, z) + 0.02, 0.7, false) }
-  for (const [x, z, g, s] of [[210.4, 1326.6, 0.4, 3], [210.0, 1325.9, 1.1, 4], [207.8, 1318.3, 2.0, 7]]) { const [a, b] = q(x, z); cassa(C, K, a, suolo(a, b) + 0.02, b, g, s) } for (const [x, z, s] of [[210.9, 1327.4, 5], [203.2, 1318.4, 9]]) { const [a, b] = q(x, z); sacco(C, K, a, suolo(a, b), b, s) }
+  for (const [x, z, g, s] of [[210.4, 1326.6, 0.4, 3], [210.0, 1325.9, 1.1, 4], [208.9, 1316.6, 2.0, 7]]) { const [a, b] = q(x, z); cassa(C, K, a, suolo(a, b) + 0.02, b, g, s) } for (const [x, z, s] of [[210.9, 1327.4, 5], [202.3, 1315.6, 9]]) { const [a, b] = q(x, z); sacco(C, K, a, suolo(a, b), b, s) }
   { const [x, z] = q(218.8, 1317.4); botte(C, K.M, x, z, suolo(x, z) - 0.03) } { const [x, z] = q(209.4, 1315.2); C.entro(x, suolo(x, z) - 0.03, z, 0, () => bidone(C, K, 6, 0.8)) }
-  for (const [x, z, s] of [[219.7, 1319.0, 2], [203.0, 1316.6, 6], [224.4, 1321.6, 11]]) { const [a, b] = q(x, z); for (let k = 0; k < 3; k++) sasso(C, K, 0.3 + 0.3 * caso(k + s), 0.2 + 0.14 * caso(k * 3 + s), 0.3, s + k * 5, [a + 0.42 * (caso(k * 7 + s) - 0.5) * 2, suolo(a, b) + 0.02, b + 0.42 * (caso(k * 9 + s) - 0.5) * 2]) }
+  for (const [x, z, s] of [[219.7, 1319.0, 2], [202.0, 1314.6, 6], [224.4, 1321.6, 11]]) { const [a, b] = q(x, z); for (let k = 0; k < 3; k++) sasso(C, K, 0.3 + 0.3 * caso(k + s), 0.2 + 0.14 * caso(k * 3 + s), 0.3, s + k * 5, [a + 0.42 * (caso(k * 7 + s) - 0.5) * 2, suolo(a, b) + 0.02, b + 0.42 * (caso(k * 9 + s) - 0.5) * 2]) }
 }
 
 // ───────── Dentro
