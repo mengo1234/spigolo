@@ -352,6 +352,18 @@ async function mac(B,porta,out,ritardo=false){
       browser=await apri()
       const ctx=await browser.createBrowserContext()
       const page=await ctx.newPage(),errori=[]
+      if(process.env.SONDA_SAMPLER==='1'){
+        const {sorvegliaSampler}=await import('./mondo-sampler.mjs')
+        let numero=0
+        page.on('console',m=>{
+          const prefisso='SAMPLER_CONFLITTO '
+          if(!m.text().startsWith(prefisso))return
+          const dati=m.text().slice(prefisso.length)
+          salva('sampler-'+modo+'-'+(++numero)+'.json',dati)
+          console.error(modo,'conflitto sampler',numero,dati.slice(0,440))
+        })
+        await page.evaluateOnNewDocument(sorvegliaSampler)
+      }
       page.on('pageerror',e=>errori.push(e.message))
       const modo=copione?'copione':'scena'
       page.on('error',e=>console.error(modo,'pagina',e.message))
