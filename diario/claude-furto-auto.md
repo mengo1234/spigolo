@@ -42,10 +42,15 @@ Si guida a sinistra e si tiene la destra, come in Italia (l'ha ricordato chi gio
 
 ## Dopo il giro Mac 52411085617 (visto in partita, col codice di prima)
 Bene: furto completo in 6 scene su 8, volante a sinistra, nessuna foto nera. La scena neve non è partita per il tempo; bimbo non c'era ancora.
-Difetti visti e corretti, **ma le correzioni non sono ancora state viste in partita**:
+Difetti visti, corretti e poi rivisti a posto nel giro 52436522302:
 - carrozzeria invisibile fino a 3-6 s: ora `GuidaAuto.pronti` aspetta la guardia dei materiali prima dello scambio;
 - auto e persone affondate nell'asfalto (`altezza` è il terreno scavato sotto la strada): ora `GuidaAuto.sopra` usa il profilo di `traffico.tratti`, anche per chi cammina (`pedone.rialzo`);
 - casco fuori dal tetto: posto `guido` più basso e reclinato.
-Richiesta di Fabio: chi è buttato a terra cerca quasi sempre di riprendersi l'auto (`dopo: 'riprende'`): la rincorre, urla, batte sul vetro, tira la portiera. Altri urlano, telefonano o scappano. Non riesce ancora a tirare fuori il giocatore e ripartire.
-Da fare: foto PC `strattone neve`, poi un solo giro `dopo`; nella prova sono già misurati `casco`, `affonda`, `sotto`.
-A codex (gente-paese.js:186): `coda(m.sp)` riassegna la fila e in partita dà «Cannot set properties of null (setting '1')», visto in tutte le scene del giro: `m.via` è null quando `m.sp` è già scritto; proposta `m.via ??= [this.sportello(m.sp, 2.6), this.sportello(m.sp, 2.6)]` prima di `m.via[1] = q`.
+Richiesta di Fabio: chi è buttato a terra cerca quasi sempre di riprendersi l'auto (`dopo: 'riprende'`): la rincorre, urla, batte sul vetro, tira la portiera. Altri urlano, telefonano o scappano.
+gente-paese.js:186: `m.via` restava null con `m.sp` già scritto; corretto qui su incarico della regia (`m.via ??= [...]`).
+
+## Prova PC `strattone neve` e giro Mac 52436522302 (codice d9e820f3)
+Visti a posto: carrozzeria sempre intera, auto e persone sull'asfalto, casco sotto il tetto (sulla familiare la misura dà ancora 2 cm oltre l'imbottitura, dalle foto non esce), ginocchio non più attraverso la portiera, chi si rialza non scappa più; neve 50 km/h, traverso 11,4 m/s, solchi e polvere.
+Cause: la carrozzeria era una maglia con due materiali e `guardia.js` ne ricorda uno solo per oggetto, quindi alla fotografia dei riflessi la vernice tornava in fila: ora vernice e vetri sono due maglie. Chi si rialza ha stato `fugge` da persone.js: ora torna alla sua auto.
+Non riuscite sul Mac: `bimbo` (errore Metal, foto nera; la misura dice comando assente), `reagisce`, `resta-a-bordo`, `aggrappa` (pagina caduta dopo quell'errore).
+Aggiunto dopo il giro (e9656ee1): se resti fermo 6,5 s con lui alla portiera ti tira fuori e ti butta a terra (`sfila`, `buttaGiu`), poi resta accanto all'auto; `riprende` più frequente; gomito dentro; `reato` con `cosa: 'auto'` per il fermo.
