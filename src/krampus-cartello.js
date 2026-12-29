@@ -1,7 +1,7 @@
 // La scritta in alto quando si arriva al villaggio dei Krampus: una volta per arrivo, non a ogni passo sul confine.
 import { nelVillaggio } from './krampus-posti.js'
 
-const STILE = `.cartello.krampus{animation-duration:6.5s;padding-inline:1.9em 1.8em}.cartello.krampus>svg{width:2.5em;height:1.7em;margin-bottom:-.05em;fill:none;stroke:var(--s-oro);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}.cartello.krampus>b{white-space:nowrap}`
+const STILE = `.cartello.krampus{animation-duration:6.5s;padding-inline:1.9em 1.8em}.cartello.krampus>svg{width:2.5em;height:1.7em;margin-bottom:-.05em;fill:none;stroke:var(--s-oro);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}.cartello.krampus{font-size:calc(var(--u)*1.05)}.cartello.krampus>b{font-size:1.15em;white-space:nowrap}@media(max-width:700px){.cartello.krampus>b{white-space:normal}}`
 /** Due corna e un muso: lo stesso segno che i Krampus dipingono sulle tavole. */
 const SEGNO = '<svg viewBox="0 0 60 40" aria-hidden="true"><path d="M23 21C13 21 6 14 8 3c4 7 10 9 18 9M37 21c10 0 17-7 15-18-4 7-10 9-18 9M22 20c0 9 3 16 8 18 5-2 8-9 8-18M25.500 24l3 1.500M34.500 24l-3 1.500M27 31.500c2 1 4 1 6 0"/></svg>'
 const LONTANO = 45, RIPOSO = 60 // metri fuori e secondi prima che un nuovo arrivo valga
