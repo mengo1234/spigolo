@@ -132,7 +132,7 @@ const FAI = {
   },
   fionda(q) {
     const L = [], c = ['#8a5f3a', '#74553c', '#9a7448'][q], pelle = usato(c, [[0, 0.1]], 1, 80 + q), sb = [0.004, -0.005, 0][q]
-    L.push(materia(asta([[sb, -0.105, 0], [0, -0.04, 0], [0, 0.03, 0], [0, 0.057, 0]], (t) => 0.0135 + 0.002 * t + 0.0025 * Math.exp(-(((t - 0.03) / 0.05) ** 2)) + 0.0007 * Math.sin(t * 30 + q), { lati: 16, giri: 28 }), pelle, LEGNO))
+    L.push(materia(asta([[sb, -0.105, 0], [0, -0.04, 0], [0, 0.03, 0], [0, 0.046, 0]], (t) => 0.0135 + 0.002 * t + 0.0025 * Math.exp(-(((t - 0.03) / 0.05) ** 2)) + 0.0007 * Math.sin(t * 30 + q), { lati: 16, giri: 28 }), pelle, LEGNO))
     for (const s of [-1, 1]) { L.push(materia(asta([[0, 0.02, 0], [s * 0.006, 0.052, 0], [s * 0.023, 0.078, 0], [s * 0.043, 0.1, 0], [s * 0.047, 0.14, 0]], (t) => 0.0142 - 0.0052 * t - (Math.abs(t - 0.895) < 0.035 ? 0.0012 : 0), { lati: 18, giri: 36 }), pelle, LEGNO), poni(spago(-0.006, 0.006, 0.0092, 0.0024, '#d8d0be'), [s * 0.047, 0.126, 0])) }
     if (q !== 1) L.push(spago(-0.042, 0.03, 0.0152, 0.0042, q ? '#3f5a78' : '#5b4630')); else for (let i = 0; i < 3; i++) L.push(materia(new THREE.TorusGeometry(0.0152, 0.0012, 6, n(24, 8)).rotateX(PI / 2).translate(0, -0.05 + i * 0.012, 0), '#1f140c', { ruvido: 0.9 }))
     const el = materia(new THREE.CylinderGeometry(1, 1, 1, n(8, 5), 1, true).translate(0, 0.5, 0), ['#2a2624', '#7c2f28', '#2a2624'][q], { ruvido: 0.7 })
