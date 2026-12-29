@@ -4,7 +4,7 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { createServer } from 'vite'
 const E = process.env, dove = process.argv[2], porta = +(E.PORTA ?? 5439); mkdirSync(dove, { recursive: true }); let male = 0
-const FERMI = "for (const k of KS.K.L) { k.b = { fame: 0, sonno: 0, noia: 0, freddo: 0, solo: 0, stanco: 0 }; if (Math.hypot(k.x - 214, k.z - 1322) > 15 || k.stato !== 'siede') { const p = KS.K.banda.P.fuoco[k.i]; Object.assign(k, { x: p.x, z: p.z, rotta: p.giro, v: 0, alto: 0, volo: null, salta_: false, fermo: null, fase: null, capanna: null, nascosto: false, casa: false, cerca: null, sci: false, meta: null, strada: [], dopo: null, sta: p, stato: 'siede', tempo: 60 }); KS.vivi.get(k.id)?.guida.torna() } } KS.K.con = null;"
+const FERMI = "for (const k of KS.K.L) { k.b = { fame: 0, sonno: 0, noia: 0, freddo: 0, solo: 0, stanco: 0 }; if (Math.hypot(k.x - 214, k.z - 1322) > 15 || k.stato !== 'siede') { const p = KS.K.banda.P.fuoco[k.i]; Object.assign(k, { x: p.x, z: p.z, rotta: p.giro, v: 0, alto: 0, volo: null, salta_: false, fermo: null, fase: null, capanna: null, nascosto: false, casa: false, cerca: null, sci: false, meta: null, strada: [], dopo: null, sta: p, stato: 'siede', tempo: 60 }); KS.vivi.get(k.id)?.guida?.torna() } } KS.K.con = null;"
 export const SCENE = {
   fuoco: { fare: FERMI, prima: 4, n: 4, ogni: 1.5, col: 2, w: 960, h: 600, occhio: [{ x: 214, z: 1322 }, 20, 7.5, 2.6, .8, 45] },
   visi: { n: 4, ogni: 1, col: 2, w: 800, h: 600, occhio: ['murl', 15, 2.2, 1.3, 1.0, 40] },
