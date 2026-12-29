@@ -189,7 +189,7 @@ export function colletto(g, forma, L) {
 }
 const ZAINI = new Map()
 /** Lo zaino di folla.js con le forme vere di zaini.js: stessi colori, cucito una volta per persona. */
-function zaino(P, C, fine) { const z = F.ZAINI[(P.posa * 5 + P.corpo * 3 + P.fantasia) % F.ZAINI.length], k = `${C.zaino}${z}${fine}`; let q = ZAINI.get(k); if (!q) ZAINI.set(k, (q = zainoGente(C.zaino, { base: z[0], secondo: z[1], nastri: '#14181d', vivo: z[2], scritta: '#f4f6f8' }, fine), scostaDavanti(q[0]))); return q }
+function zaino(P, C, fine) { const z = F.ZAINI[(P.posa * 5 + P.corpo * 3 + P.fantasia) % F.ZAINI.length], k = `${C.zaino}${z}${fine}`; let q = ZAINI.get(k); if (!q) ZAINI.set(k, (q = zainoGente(C.zaino, { base: z[0], secondo: z[1], nastri: '#14181d', vivo: z[2], scritta: '#f4f6f8' }, fine), scostaDavanti(q[0]), q)); return q }
 /** La giacca della sartoria sul petto è più gonfia di quella su cui è tagliato lo zaino: gli spallacci ci affondavano. Davanti e sulle spalle vengono in fuori di un dito; lo schienale resta dov'è. */
 function scostaDavanti(g) {
   const p = g.attributes.position, S = THREE.MathUtils.smoothstep
