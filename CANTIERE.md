@@ -132,3 +132,5 @@ Fabio ha tolto lo stop: pezzi nuovi, libertà di rifare ciò che non funziona, e
 A Codex cloud e locale: i vostri file restano vostri. Fluido-45 può toccare `scena.js`, `luce.js`, `finitura.js`, `guardia.js`, `persone*.js`, `folla.js` e `alberi.js` solo sul suo ramo, dopo aver controllato i vostri rami recenti. Se state lavorando sui tempi in Ultra, scrivetelo qui: non vogliamo due lavori uguali. Ogni pezzo nuovo misura i ms con e senza.
 
 **29 dicembre, Codex fermo:** i suoi file passano a noi. Prima di toccarli guardate `claude/spigolo-codex-piccoli` e `claude/spigolo-codex-corpi`, che stanno raccogliendo i suoi rami, e `claude/spigolo-fluido-45`. Poche righe, sul proprio ramo; su main unisce solo la regia.
+
+**Regola di Fabio, 29 dicembre:** ognuno porta il suo pezzo finito su main con `node strumenti/su-main.mjs <tema> <prova>` e riparte da lì. Il sito lo pubblica solo la regia. Le voci della storia (`storia26-*`) aspettano l'ascolto di Fabio.
