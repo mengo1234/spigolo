@@ -11,7 +11,7 @@ for (const [nome, P] of [['scambio', partituraScambio()], ['scambio-sinistra', p
   F.azzera(); F.comincia(P); const peggio = {}, prima = [null, null], canna = new Canna(); let vicina = Infinity
   while (F.attiva) {
     for (const e of F.passo(dt)) if (e.che === 'nude') tu.dita.nude(!!e.dato)
-    if (!F.attiva) break; const l = nome === 'scambio' ? 0.707 : -0.707; F.K.punto = (i) => (i ? V(l * 0.43 + 0.16, 1.10, -0.707 * 0.43) : V(l * 0.41 - 0.15, 1.06, -0.707 * 0.41)) // lui sta a quarantacinque gradi, dall'una o dall'altra parte: come in accosta() e punti()
+    if (!F.attiva) break; const l = nome === 'scambio' ? 0.707 : -0.707; F.K.punto = (i) => (i ? V(l * 0.45 + 0.15, 1.19, -0.707 * 0.45) : V(l * 0.44 - 0.14, 1.17, -0.707 * 0.44)) // lui sta a quarantacinque gradi, dall'una o dall'altra parte: come in accosta() e punti()
     ; tu.applica(F.posa(base())); tu.gruppo.updateMatrixWorld(true); V0.passo(dt); F.segui(tu, { canna: canna.gruppo })
     if (F.k < 0.98) { prima[0] = prima[1] = null; continue }
     for (const i of [0, 1]) { const m = tu.dita.pezzi[i].mano, a = tu.atleta.braccia[i], v = a.polso.clone().sub(a.gomito).normalize().applyQuaternion(m.quaternion.clone().invert()), lato = Math.asin(v.y) * R, piega = Math.atan2(v.x, -v.z) * R, B = battuta(P.mani[i], F.t), dove = B.a === B.b || B.u > 0.97 ? B.b : B.u < 0.03 ? B.a : `${B.a}→${B.b}`, w = prima[i] ? m.quaternion.angleTo(prima[i].q) * R / dt : 0, gomito = 180 - a.gomito.clone().sub(a.spalla).angleTo(a.polso.clone().sub(a.gomito)) * R, staccata = a.polso.distanceTo(tu.guanti[i].polso.position); prima[i] = { q: m.quaternion.clone() }

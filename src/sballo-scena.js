@@ -110,7 +110,7 @@ export class Sballata {
   }
   scambia(U, x) { if (!U.corpo) { this.paga(U, x); return } this.oggetti(); this.fumata.comincia(partituraScambio()); this.scambio = { U, x, t: 0 }; this.punti(U) }
   /** Dove si incontrano le mani: due punti fra voi, all'altezza della vita alta. */
-  punti(U) { const d = this.S.d, v = U.v, s = Math.sin(d.rotta), c = -Math.cos(d.rotta), h = this.M.altezza(d.x, d.z), lx = (v.x - d.x), lz = (v.z - d.z), l = Math.hypot(lx, lz) || 1, a = lx / l, b = lz / l, dx = -c, dz = s, q = this.scambio; q.monete = V(d.x + a * 0.41 - dx * 0.15, h + 1.06, d.z + b * 0.41 - dz * 0.15); q.bustina = V(d.x + a * 0.43 + dx * 0.16, h + 1.10, d.z + b * 0.43 + dz * 0.16); void s }
+  punti(U) { const d = this.S.d, v = U.v, s = Math.sin(d.rotta), c = -Math.cos(d.rotta), h = this.M.altezza(d.x, d.z), lx = (v.x - d.x), lz = (v.z - d.z), l = Math.hypot(lx, lz) || 1, a = lx / l, b = lz / l, dx = -c, dz = s, q = this.scambio; q.monete = V(d.x + a * 0.44 - dx * 0.14, h + 1.17, d.z + b * 0.44 - dz * 0.14); q.bustina = V(d.x + a * 0.45 + dx * 0.15, h + 1.19, d.z + b * 0.45 + dz * 0.15); void s }
   paga(U, x) { const p = U.v.venduto(); this.A.moneta?.(-p); this.B.canne++; x.fatto = true; vivo.manda('acquisto', { id: 'canna', prezzo: p }); this.suona('nota', 988, 0.08, 0.05); this.A.salva?.() }
   finito() { const T = this.tappa; this.tappa = null; if (this.fumata.ora?.nome === 'scambio') { this.fumata.azzera(); this.scambio = null } for (const U of this.V) { this.H.comparse = this.H.comparse.filter((C) => C !== U.C); if (U.v.stato === 'tratta') { U.v.finisce(); const p = U.v.posto; if (p) U.v.meta = { x: p.x, z: p.z, v: 0.75 } } U.C.guarda = null; U.C.senti() } void T }
 

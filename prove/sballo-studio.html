@@ -19,13 +19,14 @@ const d = { x: 0, z: 0, rotta: 0, v: 0 }, io = { monete: 60, sballo: sano({}) },
 Object.assign(B, { S: { d, giro: {} }, scena: { tu, c, r }, M, io: { get monete() { return monete } }, A: { moneta: (n) => { monete += n }, suono: null }, B: io.sballo, X: {}, H: { comparse: [], dialogo: null, d }, palco: {}, vita: null, t: 0, caso: () => 0.42, fumata: new Fumata(), sballo: new Sballo({ caso: () => 0.42 }), visioni: { coda: [], vive: [], prepara() {} }, fumo: new Fumo(s), V: [], poi: 99 })
 const venditori = {}; for (const chi of VENDITORI) { const a = new Attore(chi, M); await a.fatto; s.add(a.s.gruppo); a.s.gruppo.visible = false; const C = new Comparsa(chi, { sci: false, bastoni: null, riposo: null }), v = new Venditore(chi, { posti: [{ x: 0, z: 0, rotta: 0 }], m: memoria({}), caso: B.caso }); venditori[chi.id] = { a, C, v, corpo: new CorpoVenditore(a, C, M), incassa: 0 } }
 await B.oggetti(); for (let i = 0; i < 40 && !B.pronto; i++) { B.vesti(); await new Promise((f) => setTimeout(f, 200)) }
-let U = null, D = null, x = null, gesto = 'tasche'; const dt = 1 / 60
+const MIS = {}; let U = null, D = null, x = null, gesto = 'tasche'; const dt = 1 / 60
 /** Un sessantesimo di secondo di gioco vero: i fatti, il corpo di chi gioca, quello di chi vende, il fumo. */
 function passo() {
   B.t += dt; const F = B.fumata; if (D && !D.finito) D.passo(dt); if (B.scambio) B.punti(B.scambio.U); B.fatti(dt); if (F.attiva || B.visoVia) { tu.viso?.passo(dt); B.labbra(dt) }
   let p = { ...posaIdeale(0), rotta: 0, piega: 14, bustoAvanti: 7, uovo: 0, tempo: B.t }; p = F.posa(p); tu.applica(p); tu.colloca(d.x, d.z, M, d.rotta, 0)
   if (U) { const { a, C, corpo } = U, g = B.scambio ? (B.scambio.t < 1.5 ? 'tascaDentro' : null) : C.detto ? null : gesto; C.passo(dt); C.riposo = null; a.passo(dt, C, M, d, c); corpo.passo(dt, { gesto: g, v: 0, molla: 0 }); corpo.sceso = corpo.giu; C.y = -corpo.giu; corpo.tiene.telefono = gesto === 'telefono' && corpo.mani[1].k > 0.6; B.daVicino(U, B.scambio, dt) }
   s.updateMatrixWorld(true); B.prima(dt)
+  if (B.scambio) { const t = B.scambio.t, q = B.scambio, k = U.corpo; if (t > 2.05 && t < 2.18) MIS.monete = [k.palmo(1).distanceTo(q.monete), B.og.monete.getWorldPosition(V()).distanceTo(q.monete)].map((v) => +(v * 100).toFixed(1)); if (t > 2.4 && t < 2.53) MIS.bustina = [k.palmo(0).distanceTo(q.bustina)].map((v) => +(v * 100).toFixed(1)) } // centimetri dal punto d'incontro
 }
 const punto = (q) => (q === 'bocca' ? (tu.viso?.labbra?.(P1) ? tu.gruppo.localToWorld(P1) : tu.testa.getWorldPosition(P1)) : q === 'testa' ? tu.testa.getWorldPosition(P1) : q === 'lui' ? U.a.s.testa.getWorldPosition(P1) : q === 'mani' ? P1.copy(B.scambio?.monete ?? V(0.3, 1.06, -0.3)).lerp(B.scambio?.bustina ?? V(0.3, 1.06, -0.3), 0.5) : P1.set((d.x + (U?.C.x ?? 0)) / 2, 1.05, (d.z + (U?.C.z ?? 0)) / 2)), P1 = V()
 /** vista: [che cosa si guarda, azimut in gradi (0 = da davanti a chi gioca), distanza, più in alto di, campo, abbassa] */
@@ -40,7 +41,7 @@ function prepara(nome, id, lato) {
 window.striscia = async (nome, { id = null, lato = 1, da = 0, a = 5, ogni = 0.2, viste, w = W, h = H, colonne = 6, scelte = [], gesti = 'tasche' }) => {
   gesto = gesti; prepara(nome, id, lato); const T = []; for (let t = da; t <= a + 1e-6; t += ogni) T.push(t); const celle = T.length * viste.length, F = document.createElement('canvas'), n = Math.min(colonne, celle); F.width = n * w; F.height = Math.ceil(celle / n) * h; const g = F.getContext('2d'); r.setSize(w, h, false); let t = 0, i = 0; const righe = []
   for (const q of T) { while (t < q - 1e-6) { passo(); t += dt; if (D?.scelta && scelte.length && D.scelta.t > 0.8) D.comando(scelte.shift()); if (D?.riga?.testo && righe.at(-1) !== D.riga.testo) righe.push(D.riga.testo) } for (const v of viste) { guarda(v); r.render(s, c); g.drawImage(r.domElement, i % n * w, Math.floor(i / n) * h); g.font = '600 15px sans-serif'; g.fillStyle = '#0009'; g.fillRect(i % n * w, Math.floor(i / n) * h, w, 21); g.fillStyle = '#fff'; g.fillText(`${nome} ${t.toFixed(2)} s ${D?.scelta ? 'scelta: ' + D.scelta.opzioni.map((o) => o.parole).join(' / ') : D?.riga?.testo ?? ''}`.slice(0, Math.floor(w / 8)), i % n * w + 5, Math.floor(i / n) * h + 16); i++ } }
-  return { foto: F.toDataURL('image/jpeg', 0.92), righe, monete, canne: B.B.canne, gl: r.getContext().getError() }
+  return { foto: F.toDataURL('image/jpeg', 0.92), righe, monete, canne: B.B.canne, cm: JSON.stringify(MIS), gl: r.getContext().getError() }
 }
 window.pronto = true
 </script>

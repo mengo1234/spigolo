@@ -163,7 +163,7 @@ vec3 dipingi(vec3 c, vec2 q, float vGrana){
   float T=uSegni.w; if(T>0.){ float bocca=smoothstep(1.,.72,length(vec2(d/53.,(q.y-411.)/(q.y<411.?15.:17.)))); p=mix(p,uTrucco*(.6+1.5*l),bocca*.72*T);
     float oc=length(vec2((d-71.)/33.,(q.y-289.)/15.)); p*=1.-.55*T*vg(oc-1.,.16)*step(q.y,292.); }
   vec3 h=uCapelli*(.3+8.*l/(1.+l*7.));
-  { float oc=length(vec2((d-71.)/44.,(q.y-306.)/22.)), w=smoothstep(1.25,.45,oc)*.55; p=mix(p,vec3(dot(p,vec3(.3,.59,.11)))*vec3(1.75,1.0,.78)*uPelle*1.12,w); } // occhiaie: ombra, non rosso
+  { float oc=length(vec2((d-71.)/44.,(q.y-306.)/22.)), w=smoothstep(1.25,.45,oc)*.55; p=mix(p,vec3(dot(p,vec3(.3,.59,.11)))*vec3(1.75,1.0,.78)*uPelle*1.12/clamp(dot(uPelle,vec3(.3,.59,.11))*1.2,.1,1.),w); } // occhiaie: ombra, non rosso
 
   p=mix(p,h,peli); float ciglio=vn(vec2((q.x-512.)*.16+sign(q.x-512.)*-(q.y-258.)*.32,(q.y-258.)*.5+d*.1)*2.2); p=mix(p,uCapelli*(.2+.75*ciglio),clamp(scuri*(.55+.83*ciglio),0.,1.)*.76);
   float g=.4+.7*vn(q*vec2(.8,.1)), b=clamp(doveBarba(q)*max(0.,uSegni.y),0.,1.), m=clamp(doveBaffi(q)*uSegni.z,0.,1.);

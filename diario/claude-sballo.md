@@ -57,5 +57,17 @@ A audio: registrazioni richieste. Per ora sono sintetiche (`Sballata.suona`).
 | latta che si apre e si chiude | si spegne | 0,15 s ciascuno |
 Il mondo ovattato è un passa-basso fra `suono.insieme` e `suono.fine`, da 20 kHz a circa 2 kHz.
 
-## Che cosa si è visto in partita
-DA SCRIVERE
+## Che cosa si è visto
+**In partita** (giro Mac 52517275950, scena intera sul ciclo vero, regole accese, nessuna foto nera):
+- Waldhütte: fischio, incontro, contrattazione, scambio intero, fumata. Mentre si vende o si fuma il bambino più vicino è a 80 m dal venditore e a 79 m da chi gioca. Flecknerhütte: 77 m.
+- Pattuglia: ti guarda a 38 m, si avvicina a 23 m, fermo vero, sequestro, sei libero. Se entra un bambino nei 45 m la canna si mette via da sola e la pattuglia non ha più niente da vedere: la prova cambia posto e riprova.
+- Visioni: sempre dentro l'inquadratura in verticale; in largo i fiori escono in qualche curva.
+
+**Nello studio** (`prove/sballo-studio.mjs`, meno di un minuto): volti da 50 cm a 10 m, scambio con tutti e due, mano alla tasca laterale dello zaino, accensione, tiri, sbuffi.
+
+**Corretto guardando**: polso che si ripiegava andando allo zaino da sopra la spalla (ora va sul fianco); prese di canna, bustina e monete; canna fra le labbra chiuse; pelle dei venditori, che moltiplica una pelle chiara e a 0,5 restava solo abbronzata; vestiti «color neve», che erano colpa della prova (spegneva la carta delle quote della neve) e non del gioco.
+
+## Limiti che restano
+- Durante il fermo l'immagine è sfocata: vedi la segnalazione qui sopra.
+- Il volto di Turbo dimostra meno di quarantasei anni.
+- I suoni sono sintetici finché non arrivano le registrazioni.
