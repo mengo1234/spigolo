@@ -179,7 +179,7 @@
 (function () {
   var A = document.getElementById('attesa'), B = document.body, Q = [].slice.call(A.querySelectorAll('.scorcio')), n = matchMedia('(pointer: coarse)').matches ? 3 : Q.length, via = 0, su = false, fine = 0
   try { via = (+localStorage.getItem('spigolo-quadro') || 0) % Q.length } catch (e) {}
-  function ordine() { Q.forEach(function (q, i) { var k = (i - via + Q.length) % Q.length; q.className = q.className.replace(/ (primo|dopo|via)/g, '') + (k ? k < n ? ' dopo' : ' via' : ' primo'); q.style.setProperty('--k', k) }); A.style.setProperty('--n', n); A.dataset.n = n }
+  function ordine() { Q.forEach(function (q, i) { var k = (i - via + Q.length) % Q.length; q.className = q.className.replace(/ sc-(apre|segue|salta)/g, '') + (k ? k < n ? ' sc-segue' : ' sc-salta' : ' sc-apre'); q.style.setProperty('--k', k) }); A.style.setProperty('--n', n); A.dataset.n = n }
   function guarda() {
     var ora = B.dataset.schermo === 'carica' || B.classList.contains('sipario'); if (ora === su) return; su = ora; clearTimeout(fine)
     if (su) { A.classList.remove('va'); ordine(); void A.offsetWidth; A.classList.add('va') } else fine = setTimeout(function () { A.classList.remove('va'); via = (via + 1) % Q.length; try { localStorage.setItem('spigolo-quadro', via) } catch (e) {} ordine() }, 700)
