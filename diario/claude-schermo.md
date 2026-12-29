@@ -112,3 +112,7 @@ Prima foto vera (trama, scena `fianco`, di giorno): a venti metri era alto 24 pi
 60 foto guardate: quattro formati da telefono e il computer. Confermati: nomi leggibili nelle scelte di traverso, frase lunga fuori dalla X, radio e avviso separati, contatore lontano dai tasti, stelle accese distinguibili, banco e zaino coi colori nuovi, avvisi in fila.
 Quattro segnalazioni della prova, tutte false: misurava durante una dissolvenza e la foto subito dopo era giusta. Ora aspetta che lo schermo sia fermo; le soglie sono le stesse.
 Corretti dopo queste foto: la fascia del capitolo aveva ancora la lastra vecchia; con una frase molto lunga l'ombra non arrivava alle prime righe.
+
+## Ultime foto sul PC (3df5a3bf)
+20 foto guardate, telefono in piedi e steso, nelle due modalità: 0 difetti segnalati. Confermate la fascia del capitolo nuova e l'ombra che copre tutte le righe delle frasi lunghe.
+Non rivisti dopo le correzioni: telefono piccolo, schermo largo, e sul computer la fascia e l'ombra nuove. In modalità corpo col telefono in piedi la fascia copre la testa dello sciatore per qualche secondo: scelta lasciata a Fabio.
