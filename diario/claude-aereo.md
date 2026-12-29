@@ -119,6 +119,12 @@ Le cause, e che cosa è cambiato dopo quella prova (**non ancora rivisto nel gio
 - **La fune.** Si stringe il punto teso, non la fine: il resto striscia dietro. 34 nodi invece di 18, spessa 2,6 cm, spigolo massimo 3 gradi in Node. Se è troppo lontana si tira verso di sé con tutt'e due i pugni.
 - **ms veri** (Radeon 890M, 1024×640, media): 15,6 con l'aereo fermo davanti, 13,6 senza, cioè 2,0 ms. Regia degli eventi mentre passa la mongolfiera: 0,32 ms per passo, non 1,1; di questi 0,25 sono la mongolfiera.
 
+## Visto nello studio, 29 dicembre (non in partita)
+Pagina `prove/montagna-studio.html`, corpo e mani veri, sui Mac: `giro-mac.sh montagna-studio dopo` (giri 52523564114 e 52526674042).
+- **Fune, da 5 a 8.** Passa dritta nei due pugni, a 2–8 mm dal centro della presa, con le quattro dita chiuse attorno. Tolti: il ritardo di un fotogramma, gli spigoli da vicino, la frustata della coda alla presa (la punta da 173 a 10 m/s). Resta che nei primi due decimi, mentre le mani si chiudono, la fune sta a 4–5 cm.
+- **Ombra del pallone, 7.** Larga e chiara in alto, raccolta e azzurra in basso. Trovata e tolta l'ombra del pallone precedente, che restava sulla neve per sempre. L'orlo a 2,4 m è stato ammorbidito ancora dopo le ultime foto. Resta un ovale, non la sagoma vera.
+- **Vassoio**: suona una volta sola quando ci pensa l'audio (`d.suonato`).
+
 ## Misure (Node, rilievo vero, dadi fissi)
 - **Lanci**: 468 partiti con dodici venti (da 0 a 6 m/s liberi, metà con raffiche), 440 posati, 28 rinunce per vento, **0 in zone vietate**. Scarto dalla radura: massimo 1,7 m; colpo massimo 8,4 m/s; dal via al contatto 59 s (mediana); l'aereo sta almeno 72 m sopra la neve sul tratto del lancio.
 - **Radure**: 117 su tutta la carta, cercate un millesimo per fotogramma. Lo stesso lancio a 20, 60 e 144 fotogrammi finisce entro 2 cm.
@@ -144,5 +150,5 @@ Difetti trovati dalle prove e corretti: col vento forte le funi non bastavano e 
 - Suono e fluidità mai giudicati nel gioco; gesti di chi apre la cassa e vassoio in mano neppure.
 - Il vassoio segue la mano, ma la posa di chi scia non cambia.
 - Il costo misurato è solo di calcolo, su questo PC; quello della scheda grafica e del telefono non è misurato.
-- Le due mani sulla fune, lo sguardo di lato, la mano che stringe l'orlo, l'orso e le lanterne sono provati solo in Node o in disegni fatti sul PC. Il telo entra nell'inquadratura in poco più di metà dei passaggi, l'aereo in più di nove su dieci.
+- Le due mani sulla fune sono viste nello studio, non in partita. Lo sguardo di lato, la mano che stringe l'orlo, l'orso e le lanterne sono provati solo in Node o in disegni fatti sul PC. Il telo entra nell'inquadratura in poco più di metà dei passaggi, l'aereo in più di nove su dieci.
 - Il tessuto del pallone a terra mostra ancora un filo di cuciture aperte da vicino.

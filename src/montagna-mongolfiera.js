@@ -38,7 +38,7 @@ export class Fune {
 const cresta = (a, n) => (1.006 - Math.sqrt(sin(a) ** 2 + 0.012)) ** n
 const pieghe = (y, t) => { const a = t + 0.55 * sin(y * 0.55 + 1.3) + 0.22 * sin(y * 1.7), b = y * 0.78 + 0.95 * sin(t * 0.62 + 0.5); return 0.05 + 0.55 * cresta(a * 1.22, 1.5) * (0.55 + 0.45 * sin(y * 0.8 + t * 0.4)) + 0.42 * cresta(b, 2) * (0.6 + 0.4 * sin(t * 1.1)) + 0.13 * cresta(t * 2.7 + y * 1.3 + sin(y), 2) + 0.42 * exp(-(((y - 10.5) / 3) ** 2) - ((t - 1.6) / 2.3) ** 2) }
 /** L'ombra ovale vista dall'alto; k: quanto il bordo si perde, da 0 (vicino alla neve) a 1 (in alto). La tela è larga 34 metri. */
-const ovale = (k) => (x, N) => { const R = N / 34 * LARGO, s = N / 34 * (0.7 + 5.2 * k), g = x.createRadialGradient(N / 2, N / 2, 0, N / 2, N / 2, R + s); x.clearRect(0, 0, N, N); for (let i = 0; i <= 12; i++) { const u = i / 12, e = 1 - liscio(R - s, R + s, u * (R + s)); g.addColorStop(u, `rgba(34,60,104,${e.toFixed(3)})`) } x.fillStyle = g; x.fillRect(0, 0, N, N) }
+const ovale = (k) => (x, N) => { const R = N / 34 * LARGO, s = N / 34 * (1.3 + 4.6 * k), g = x.createRadialGradient(N / 2, N / 2, 0, N / 2, N / 2, R + s); x.clearRect(0, 0, N, N); for (let i = 0; i <= 12; i++) { const u = i / 12, e = 1 - liscio(R - s, R + s, u * (R + s)); g.addColorStop(u, `rgba(34,60,104,${e.toFixed(3)})`) } x.fillStyle = g; x.fillRect(0, 0, N, N) }
 export class Mongolfiera {
   constructor(R) { this.R = R; this.id = 'mongolfiera'; this.peso = 2.4; this.riposo = 1500; this.stato = 'no'; this.x = this.y = this.z = 0 }
   get attivo() { return ['passa', 'cala'].includes(this.stato) || this.stato === 'giu' && this.t < 30 || this.stato === 'via' && this.t < 20 }
@@ -174,7 +174,7 @@ export class Mongolfiera {
   urto(x, z) { return this.stato === 'giu' && hypot(x - this.x, z - this.z) < 1.05 ? [this.x, this.z] : null }
   salva() { const q = this.sacco; return q && !q.trovato ? { x: Math.round(q.x * 100) / 100, z: Math.round(q.z * 100) / 100 } : null }
   riprendi(q) { if (q && Number.isFinite(q.x) && Number.isFinite(q.z)) this.sacco = { x: q.x, z: q.z, eta: 0, trovato: false } }
-  chiudi(tieniSacco) { this.stato = 'no'; this.tiene = false; this.congeda(); if (this.g) { this.g.removeFromParent(); this.cavo.removeFromParent(); this.cavo.geometry.dispose(); this.lingue.forEach((f) => f.geometry.dispose()); if (this.piega) this.tela.geometry.dispose(); this.g = null } this.piega = this.rG = this.fune = null; this.steso = this.botto = false; this.lancia = null; if (!tieniSacco) this.sacco = null }
+  chiudi(tieniSacco) { this.stato = 'no'; this.tiene = false; this.congeda(); if (this.g) { this.g.removeFromParent(); this.cavo.removeFromParent(); this.cavo.geometry.dispose(); this.ombra.togli(); this.sfuma = undefined; this.lingue.forEach((f) => f.geometry.dispose()); if (this.piega) this.tela.geometry.dispose(); this.g = null } this.piega = this.rG = this.fune = null; this.steso = this.botto = false; this.lancia = null; if (!tieniSacco) this.sacco = null }
 }
 const PUGNI = [0, 1].map(() => ({ p: new THREE.Vector3(), asse: new THREE.Vector3() }))
 const GIRO = [0, 1, 2, 3, 4, 5, 6, 7].flatMap((j) => [cos(j * PI / 4), sin(j * PI / 4)])
