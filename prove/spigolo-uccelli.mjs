@@ -98,6 +98,7 @@ const apri = async () => {
 }
 try {
   let [p, nomi] = await apri(), daAvvio = 0; const OGNI = +(E.OGNI ?? 5)
+  if (versione === 'dopo' && (!scelti.length || scelti.includes('costo'))) { const t = []; for (let k = 0; k < 2; k++) { const { foto, ...q } = await p.evaluate(() => CP.costo()); writeFileSync(join(DOVE, 'costo.jpg'), Buffer.from(foto, 'base64')); t.push(q) } console.log('costo', JSON.stringify(t)); writeFileSync(join(DOVE, 'costo.json'), JSON.stringify(t)) }
   for (const n of nomi) {
     if (scelti.length && !scelti.includes(n)) continue
     if (daAvvio++ >= OGNI) { [p] = await apri(); daAvvio = 1 }
@@ -112,7 +113,6 @@ try {
       ;[p] = await apri(); daAvvio = 1
     }
   }
-  if (versione === 'dopo') { const t = []; for (let k = 0; k < 2; k++) { const { foto, ...q } = await p.evaluate(() => CP.costo()); writeFileSync(join(DOVE, 'costo.jpg'), Buffer.from(foto, 'base64')); t.push(q) } console.log('costo', JSON.stringify(t)); writeFileSync(join(DOVE, 'costo.json'), JSON.stringify(t)) }
   const f = await b.newPage(); for (const [n, viste] of fatte) {
     await f.setViewport({ width: 1800, height: 600 }); await f.setContent(`<style>body{margin:0;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:#10151d}p{margin:4px 8px;font:600 18px sans-serif;color:#fff}img{width:100%;display:block}</style>` + viste.map((v) => `<div><p>${versione} · ${n} · ${v}</p><img src="data:image/jpeg;base64,${readFileSync(join(DOVE, `${n}_${v}.jpg`)).toString('base64')}"></div>`).join(''))
     await f.screenshot({ path: join(DOVE, `foglio-${n}.jpg`), type: 'jpeg', quality: 86, fullPage: true })
