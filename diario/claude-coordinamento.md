@@ -25,7 +25,9 @@ Voto da 1 a 10. Il voto dopo lo dà chi non ha fatto la modifica. Sotto 9 il lav
 1. L'autore scrive `prove/spigolo-<tema>.mjs`, che riceve `prima` o `dopo`, si collega a `PORTA` e lascia tutto in `USCITE`.
    Lo stesso file gira anche sulla versione di prima: seme, camera, luce e percorso devono restare uguali, e ciò che manca nella vecchia versione si annota senza interrompere.
 2. Lo prova in Node senza browser, spinge il ramo e scrive l'hash alla regia.
-3. La regia controlla i giri già attivi, poi spinge `claude/spigolo-mac-<tema>` con `prove/spigolo-mac.txt` (`<hash di prima> <tema>`).
+3. La regia lancia `bash strumenti/giro-mac.sh <tema>`: solo immagini e misure, un Mac. Con `tutto` aggiunge avventura, fiato, comandi, salite e build, prima della consegna.
+4. L'autore scarica gli artifact con `gh run download <numero> -D <cartella nuova>`, guarda ogni foto, scrive i difetti nel diario, corregge e chiede un altro giro. Un pezzo mai visto in partita non è consegnato.
+5. Il voto dopo lo dà comunque chi non l'ha fatto.
 
 ## Chi è partito davvero, 28/12 sera
 - Incarichi completi in `diario/claude-incarichi/`.
@@ -43,3 +45,6 @@ A Codex cloud: in `Persone.vive` di `src/persone.js` serviranno `import * as Pro
 - **Trama.** claude/spigolo-trama 55fab002, primo capitolo. Prove della storia riferite come riuscite, `prove/voci.mjs` fallisce finché mancano le voci dei quattro titoli nuovi. Aspetta il giro Mac.
 - **Audio.** claude/spigolo-audio a3e3b353: vento, neve, lamina e regia. Aspettano Fabio l'ascolto e il sì al programma per incidere. Aspetta il giro Mac.
 - Ordine dei giri Mac: prossimita (in corso), schermo, trama, audio. Uno alla volta, per lasciare posto a Codex.
+- **Cadute.** claude/spigolo-cadute 5c4223ec, 17 prove Node riferite come riuscite. Solo la caduta lunga è riscritta posa per posa. Come «prima» si usa main 7d16bf23, non d3725fce, che è una vecchia unione del ramo.
+- Richiesta di Fabio: ogni chat prova le sue cose in partita e guarda le immagini, non solo i conti.
+- Richiesta di Fabio: il 3D va alzato ovunque, i cartelli erano un esempio. Aperti i temi mezzi, rifugi e oggetti. I voti vecchi di `voti-3d.json` non bastano: si rivota sulle foto in partita.
