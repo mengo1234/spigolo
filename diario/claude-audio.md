@@ -275,3 +275,7 @@ Tutto sintesi nostra, calcolata campione per campione: niente registrazioni, nie
 - Peso provato in Chrome su una macchina di GitHub (`prove/armi-browser.mjs`): il lavoratore parte e ogni chiamata sta sotto il millisecondo. Non ancora misurato dentro il gioco.
 - La voce «Fischio alle orecchie» c'è già nelle impostazioni, fatta da schermo.
 - Mai sentite in partita.
+
+## Palla di neve addosso (29 dicembre 2026, ramo `claude/spigolo-palla-suoni`)
+- `src/palla-suoni.js`, chiamato da `SuoniGioco.pallaAddosso(dove, vicino, forza, mio)`: giacca (tonfo imbottito), casco (guscio che risuona), viso (schiaffo bagnato), farina che ricade se ha preso te. Sintesi nostra, quattro versioni l'uno, mai la stessa due volte di fila; da lontano resta la parte bassa.
+- Prova: `node prove/palla-suoni.mjs`. Misurati, mai ascoltati né sentiti in partita.
