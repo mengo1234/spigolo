@@ -11,7 +11,7 @@ import { DIRNDL } from './dirndl.js'
 import { CAPPUCCIO } from './cappuccio-stoffa.js'
 // I corpi delle persone: pezzi modellati in Blender (strumenti/gente) cuciti insieme sulla corporatura di ciascuno.
 // Una persona = una maglia sola con tutti i pezzi; ossa e tinte stanno in due texture condivise, quindi il materiale è uno per tutti.
-import { sera } from './lanterne.js'
+import { conSole } from './luce-pelle.js'
 import * as THREE from 'three'
 import { pressioneLana } from './filamenti.js'
 import { sulCorpo, orecchieSotto, rialzo } from './figure-forme.js'
@@ -634,18 +634,16 @@ const NORMALE = /* glsl */`
   #endif
   }
 `
-// La neve al sole rimanda la luce dal basso: schiarisce i visi sotto il casco e la visiera, il mento, l'interno delle maniche. Segue il sole, quindi la sera si spegne da sola.
-const NEVE = /* glsl */`
+// Come rispondono alla luce capelli, denti e pelle. La neve che schiarisce dal basso e le lampade della sera le dà già la scena (luce-pelle.js).
+const RISPOSTE = /* glsl */`
   ${CORNEA}
   #if NUM_DIR_LIGHTS > 0
   if (tipo == 20 && gLuce > 0.) { // i due riflessi dei capelli: uno chiaro vicino alla radice, uno del loro colore più giù (la fibra è un cilindro, non un foglio)
     vec3 V = normalize(vViewPosition), H = normalize(directionalLights[0].direction + V); float al = clamp(dot(reflectedLight.directDiffuse, vec3(.33)) / max(1e-4, dot(diffuseColor.rgb * directionalLights[0].color, vec3(.33)) * RECIPROCAL_PI), 0., 1.), t1 = dot(gFilo, H), t2 = dot(normalize(gFilo - normal * .16), H);
     reflectedLight.directSpecular *= .35; reflectedLight.directSpecular += directionalLights[0].color * gLuce * al * (.055 * pow(max(0., 1. - t1 * t1), 46.) + (diffuseColor.rgb + vec3(.040, .030, .022)) * .66 * pow(max(0., 1. - t2 * t2), 12.)) + directionalLights[0].color * gLuce * diffuseColor.rgb * .30 * min(1., al / max(.06, dot(normal, directionalLights[0].direction))) * pow(clamp(-dot(V, directionalLights[0].direction), 0., 1.), 4.);
     vec3 su1 = normalize((viewMatrix * vec4(0., 1., 0., 0.)).xyz); float t3 = dot(gFilo, normalize(su1 + V)); reflectedLight.indirectSpecular += gLuce * gOcc * reflectedLight.indirectDiffuse / (diffuseColor.rgb + .004) * .013 * pow(max(0., 1. - t3 * t3), 9.); } // e il cielo, che fa la fascia chiara in cima alla testa
-  { vec3 su = normalize((viewMatrix * vec4(0., 1., 0., 0.)).xyz); float alto = max(0., dot(directionalLights[0].direction, su)), giu = .5 - .5 * dot(normal, su); bool pelle = tipo >= 7 && tipo <= 9;
-    reflectedLight.indirectDiffuse += diffuseColor.rgb * RECIPROCAL_PI * directionalLights[0].color * vec3(.86, .85, .84) * alto * giu * (pelle ? .95 : .26) * mix(1., gOcc, .6);
-    if (gDente > .01) { reflectedLight.directDiffuse *= 1. - .4 * gDente; reflectedLight.indirectDiffuse = mix(reflectedLight.indirectDiffuse, vec3(dot(reflectedLight.indirectDiffuse, vec3(.333))) * vec3(1.08, 1., .88), .7 * gDente) + diffuseColor.rgb * RECIPROCAL_PI * directionalLights[0].color * vec3(.17, .145, .115) * gDente * max(0., alto); } // i denti stanno in ombra ma prendono la luce che rimbalza da labbra e viso: senza, col cielo azzurro sono grigi
-    if (pelle) { float nl = dot(normal, directionalLights[0].direction); reflectedLight.directDiffuse += diffuseColor.rgb * RECIPROCAL_PI * directionalLights[0].color * mix(vec3(.30, .075, .035), vec3(.105, .036, .020), tipo == 7 ? 1. : tipo == 8 ? smoothstep(1.57, 1.49, vRest.y) : 0.) * smoothstep(-.32, .02, nl) * smoothstep(.55, .08, nl) * gOcc * smoothstep(.84, .70, gRuvido); } } // al confine dell'ombra la luce passa sotto la pelle e torna rossa
+  if (gDente > .01) { reflectedLight.directDiffuse *= 1. - .4 * gDente; reflectedLight.indirectDiffuse = mix(reflectedLight.indirectDiffuse, vec3(dot(reflectedLight.indirectDiffuse, vec3(.333))) * vec3(1.08, 1., .88), .7 * gDente); } // i denti stanno in ombra: col cielo azzurro sarebbero grigi
+  if (tipo >= 7 && tipo <= 9) { float nl = dot(normal, directionalLights[0].direction); reflectedLight.directDiffuse += diffuseColor.rgb * RECIPROCAL_PI * gSole * mix(vec3(.30, .075, .035), vec3(.105, .036, .020), tipo == 7 ? 1. : tipo == 8 ? smoothstep(1.57, 1.49, vRest.y) : 0.) * smoothstep(-.32, .02, nl) * smoothstep(.55, .08, nl) * gOcc * smoothstep(.84, .70, gRuvido); } // al confine dell'ombra la luce passa sotto la pelle e torna rossa
   #endif
 `
 /** Chi vuole aggiungere qualcosa alla pelle e ai vestiti di tutti (macchie, neve…) mette qui una funzione che riceve lo shader, prima che nasca la prima persona.
@@ -665,7 +663,7 @@ export function materiale() {
   const m = new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 1, metalness: 1, ...BORDI }), d = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide })
   Object.assign(m.defines, stadio); STOFFE_VIVE.add(m); m.addEventListener('dispose', () => STOFFE_VIVE.delete(m))
   m.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, comune, { seraLume: sera })
+    Object.assign(s.uniforms, comune)
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + VERT).replace('#include <beginnormal_vertex>', 'vec4 oA, oB, oC; posa(oA, oB, oC); vec3 objectNormal = vec3(dot(oA.xyz, normal.xyz), dot(oB.xyz, normal.xyz), dot(oC.xyz, normal.xyz)); vec4 pR = vec4(position, 1.); vec3 nC = normal.xyz; mimica(pR.xyz, nC); copre(pR, nC, oA, oB, oC); objectNormal = vec3(dot(oA.xyz, nC), dot(oB.xyz, nC), dot(oC.xyz, nC)); vec3 vivo = vec3(dot(oA, pR), dot(oB, pR), dot(oC, pR)); ' + STOFFE + 'snoda(oA, oB, oC, normal.xyz, vivo, objectNormal); drappeggia(oA, normal.xyz, objectNormal, vivo); orla(oA, oB, oC, objectNormal, vivo); accoscia(oA, oB, oC, objectNormal, vivo); imbianca(objectNormal, vivo); } vUvp = uvp; { float z = floor(chi.z + .5), k = z > 254.5 ? 0. : floor(z / 16. + .001); vCav = k < .5 ? -9. : (k - 8.) / 6.; vChi = vec4(chi.xy, z > 254.5 ? 255. : z - k * 16., mod(chi.w + .1, 32.) - .1); if (chi.x > 63.5) vChi.x -= 49.; } /* nel terzo numero: la mappa del capo + 16 × quanto il punto sta in una piega (8 = piano, 15 = fodera, 0 = capo senza sartoria) */ vRest = position; if (abs(vChi.w - 8.) < .1) vCav = gMimica;').replace('#include <begin_vertex>', 'vec3 transformed = vivo + soffia();').replace('#include <project_vertex>', `#include <project_vertex>
       // La coscia che si alza bucherebbe l'orlo della giacca a denti di sega. In cima i calzoni passano sempre dietro: stessa posizione sullo schermo, qualche centimetro più in fondo.
       if (chi.x > 24.5 && chi.x < 29.5 || chi.x < .5 && abs(mod(chi.w + .1, 32.) - 7.1) < .5) { float k = clamp(.05 - mvPosition.z * .009, .06, mix(.085, .19, smoothstep(24., 45., -mvPosition.z))); // di più, da vicino, finiva dietro anche il davanti della giacca: macchie sull'orlo dei bambini
@@ -682,8 +680,8 @@ export function materiale() {
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n#define USE_TANGENTE_DA_UV\n' + FRAG).replace('#include <normalmap_pars_fragment>', `#include <normalmap_pars_fragment>
 mat3 getTangentFrame(vec3 eye_pos, vec3 surf_norm, vec2 uv){ vec3 q0 = dFdx(eye_pos), q1 = dFdy(eye_pos); vec2 st0 = dFdx(uv), st1 = dFdy(uv); vec3 N = surf_norm, q1perp = cross(q1, N), q0perp = cross(N, q0); vec3 T = q1perp * st0.x + q0perp * st1.x, B = q1perp * st0.y + q0perp * st1.y; float det = max(dot(T, T), dot(B, B)); float sc = det == 0. ? 0. : inversesqrt(det); return mat3(T * sc, B * sc, N); }`)
       .replace('#include <map_fragment>', '#ifndef RIPIEGO\n' + COLORE + '\n#else\n' + RIPIEGO + '\n#endif\n').replace('#include <roughnessmap_fragment>', 'float roughnessFactor = clamp(gRuvido, .05, 1.);').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = gMetallo;').replace('#include <normal_fragment_maps>', NORMALE)
-      .replace('#include <aomap_fragment>', 'luceStoffa(reflectedLight,normal,vViewPosition,gStoffa,roughnessFactor,gVello); reflectedLight.indirectDiffuse *= gOcc; reflectedLight.indirectSpecular *= gOcc * gOcc;' + NEVE + '{ float bordo = pow(1. - clamp(dot(normal, normalize(vViewPosition)), 0., 1.), 3.); reflectedLight.indirectDiffuse *= 1. + (1.-gStoffa) * gVello * bordo * 1.6; if (tipo >= 7 && tipo <= 9) reflectedLight.directDiffuse += diffuseColor.rgb * vec3(.10, .025, .012) * bordo * (tipo == 7 ? .8 : 2.); }')
-    s.fragmentShader = s.fragmentShader.replace('void main() {', 'uniform float seraLume;\nvoid main() {').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += diffuseColor.rgb * vec3(1., .62, .32) * seraLume * 1.05 * (.55 + .45 * dot(normal, normalize((viewMatrix * vec4(.35, .8, .3, 0.)).xyz)));') // il lume delle lanterne addosso alla gente
+      .replace('#include <aomap_fragment>', 'luceStoffa(reflectedLight,normal,vViewPosition,gStoffa,roughnessFactor,gVello); reflectedLight.indirectDiffuse *= gOcc; reflectedLight.indirectSpecular *= gOcc * gOcc;' + RISPOSTE + '{ float bordo = pow(1. - clamp(dot(normal, normalize(vViewPosition)), 0., 1.), 3.); reflectedLight.indirectDiffuse *= 1. + (1.-gStoffa) * gVello * bordo * 1.6; if (tipo >= 7 && tipo <= 9) reflectedLight.directDiffuse += (reflectedLight.directDiffuse + reflectedLight.indirectDiffuse) * vec3(.10, .025, .012) * bordo * (tipo == 7 ? .8 : 2.); }')
+    s.fragmentShader = conSole(s.fragmentShader)
     for (const f of GANCI) f(s)
   }
   d.onBeforeCompile = (s) => { Object.assign(s.uniforms, comune); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + VERT).replace('#include <begin_vertex>', 'vec4 oA, oB, oC; posa(oA, oB, oC); vec4 pR = vec4(position, 1.); vec3 nC = normal; mimica(pR.xyz, nC); copre(pR, nC, oA, oB, oC); vec3 nR = vec3(dot(oA.xyz, nC), dot(oB.xyz, nC), dot(oC.xyz, nC)), transformed = vec3(dot(oA, pR), dot(oB, pR), dot(oC, pR)); ' + STOFFE + 'snoda(oA, oB, oC, normal, transformed, nR); drappeggia(oA, normal, nR, transformed); orla(oA, oB, oC, nR, transformed); accoscia(oA, oB, oC, nR, transformed); imbianca(nR, transformed); } transformed += soffia() - nR * .012;'); for (const f of GANCI) f.ombra?.(s) }

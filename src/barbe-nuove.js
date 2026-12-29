@@ -6,8 +6,8 @@ const lim = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), S = (a, b, x) => {
 
 /** Come porta barba e sopracciglia ognuno dei dodici. barba: una voce di MODELLI; corta: moltiplica le lunghezze; grigi: quanti peli grigi 0..1. cigli: { alto, arco, spesso } sul disegno, { folte, lunghe mm, disordine, chiare: quante volte più chiare del solito }. */
 export const PORTA = {
-  rudi: { barba: 'barbaincolta', seme: 3, grigi: .10, cigli: { arco: 4, spesso: .95, alto: -1, folte: .85, disordine: .55, chiare: 1.7 } },
-  loris: { barba: 'barbacorta', seme: 5, cigli: { spesso: 1.2, folte: 1, lunghe: 8.5, disordine: .5, chiare: 1.8 } },
+  rudi: { barba: 'barbaincolta', seme: 3, grigi: .10, cigli: { arco: 4, spesso: .95, alto: -1, folte: .72, disordine: .7, chiare: 2.8 } },
+  loris: { barba: 'barbacorta', seme: 5, cigli: { spesso: 1.08, folte: .74, lunghe: 8.5, disordine: .85, chiare: 3.2 } },
   milo: { barba: 'ricrescita', seme: 8, cigli: { spesso: .85, arco: 2, alto: 1, folte: .85, lunghe: 7.5 } },
   kassian: { barba: 'barbapiena', corta: .66, seme: 1, grigi: .16, cigli: { spesso: 1.25, alto: -4, arco: -2, folte: 1.2, lunghe: 9.5, disordine: .5 } },
   sepp: { barba: 'barbapiena', corta: 1.12, seme: 2, grigi: .07, cigli: { spesso: 1.15, alto: 2, folte: 1.25, lunghe: 10, disordine: .5 } },
@@ -39,9 +39,9 @@ function vertici(sh, U, n, quante, ombra) {
     vTg = normalize((modelViewMatrix * vec4(tg_, 0.)).xyz); vec3 guarda = isOrthographic ? vec3(0., 0., 1.) : normalize(-mvPosition.xyz); float w = abs(lar) * uLargo * length(modelViewMatrix[0].xyz), m = ${ombra ? '0.' : '.5 * uPx * -mvPosition.z'}; vE = ext;
     mvPosition.xyz += normalize(cross(vTg, guarda) + 1e-5) * max(w, m * mix(1., .55, ext.x)) * sign(lar); gl_Position = projectionMatrix * mvPosition; }`)
 }
-/** Il materiale dei peli. rovescio: la risposta alla luce di testa-nuova.js (luce, NEVE). */
-function materiale(nome, J, U, n, quante, { luce, NEVE }, chiare = 1) {
-  const m = new THREE.MeshPhysicalMaterial({ side: THREE.DoubleSide, roughness: .55 }); m.name = nome; m.customProgramCacheKey = () => 'peli-nuovi-4' + nome
+/** Il materiale dei peli. rovescio: la risposta alla luce di testa-nuova.js (luce). */
+function materiale(nome, J, U, n, quante, { luce }, chiare = 1) {
+  const m = new THREE.MeshPhysicalMaterial({ side: THREE.DoubleSide, roughness: .55 }); m.name = nome; m.customProgramCacheKey = () => 'peli-nuovi-5' + nome
   const t = J.tintaBarba ?? J.tinta, barba = nome === 'barba', V = { ...U, scuro: { value: new THREE.Color(t[0], t[1], t[2]).multiplyScalar(barba ? 1.05 : 1.45 * chiare) }, chiaro: { value: barba ? new THREE.Color(t[3] * 1.10, t[4] * .98, t[5] * .90) : new THREE.Color(t[3], t[4], t[5]).lerp(new THREE.Color(t[0], t[1], t[2]), .55) } } // la barba è un filo più calda dei capelli, le sopracciglia più scure
   m.onBeforeCompile = (sh) => {
     vertici(sh, V, n, quante, false)
@@ -55,7 +55,7 @@ function materiale(nome, J, U, n, quante, { luce, NEVE }, chiare = 1) {
       .replace('#include <map_fragment>', `vec3 cc = mix(scuro, chiaro, clamp(vE.y * .72 + vE.x * .30 - .04, 0., 1.)); cc = mix(cc, vec3(.50, .485, .46) * (.75 + .5 * vE.y), step(.5, vE.z) * .62);
       cc = mix(cc, vec3(.80, .85, .91), uBrina * smoothstep(.45, 1., vE.x + (vE.y - .5) * .5) * .85); diffuseColor.rgb = cc; gO_ = mix(${barba ? '.46' : '.78'}, 1., smoothstep(0., .62, vE.x)) * (1. - .38 * vE.w * (1. - .5 * vE.x)); gC_ = cc;`)
       .replace('#include <normal_fragment_begin>', 'float faceDirection = 1.; vec3 normal = normalize(vNormal), nonPerturbedNormal = normal;')
-      .replace('#include <aomap_fragment>', 'reflectedLight.indirectDiffuse *= gO_; reflectedLight.indirectSpecular *= gO_ * .20;' + NEVE('gO_ * .55'))
+      .replace('#include <aomap_fragment>', 'reflectedLight.indirectDiffuse *= gO_; reflectedLight.indirectSpecular *= gO_ * .20;')
   }
   return m
 }
