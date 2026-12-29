@@ -258,19 +258,20 @@ def pompa():
     """Fucile a pompa da rifugio: castello d'acciaio squadrato, bindella ventilata, astina di noce rigata che scorre sul serbatoio, calcio vissuto col portacartucce di cuoio. Forma nostra."""
     P=Pezzo(); S=0.029 # quota del serbatoio
     # il castello: vuoto dentro, finestra a destra, bocca di caricamento sotto
-    c=smussa(prisma([(-0.196,0.0135),(-0.196,0.0735),(-0.012,0.0735),(0.024,0.064),(0.035,0.050),(0.035,0.020),(0.024,0.0135)],-0.0172,0.0172,0.005),0.0052,4)
+    c=smussa(prisma([(-0.196,0.0135),(-0.196,0.0735),(-0.012,0.0735),(0.024,0.064),(0.035,0.050),(0.035,0.020),(0.024,0.0135)],-0.0172,0.0172,0.007),0.0076,6)
+    for s in (-1,1): taglia(c,prisma([(-0.187,0.0262),(-0.187,0.0640),(-0.014,0.0640),(0.010,0.0575),(0.0265,0.0475),(0.0265,0.0330),(0.010,0.0262)],s*0.0167,s*0.03,0.0045)) # il fianco fresato, mezzo millimetro più basso del bordo
     taglia(c,scatola((0,F,-0.09),(0.0258,0.0262,0.226),0.003)); taglia(c,scatola((0.0165,F+0.0015,-0.105),(0.02,0.0205,0.076),0.004)); taglia(c,scatola((0,0.02,-0.132),(0.0236,0.045,0.082),0.004))
     for s in (-1,1):
-        taglia(c,scatola((s*0.0172,0.0203,-0.030),(0.0016,0.0005,0.094),0)); taglia(c,scatola((s*0.0172,0.0168,-0.0768),(0.0016,0.0072,0.0005),0)) # il giunto della piastra di scatto
+        taglia(c,scatola((s*0.0162,0.0232,-0.030),(0.0040,0.0006,0.094),0)); taglia(c,scatola((s*0.0150,0.0180,-0.0768),(0.0070,0.0104,0.0006),0)) # il giunto della piastra di scatto
         for z,y,q in ((-0.028,0.041,0.0031),(-0.074,0.0275,0.0031),(0.0215,0.0425,0.0036)): taglia(c,cilindro((s*0.0164,y,z),(s*0.03,y,z),q+0.00045,26,0)) # ogni spina nella sua sede, col gioco attorno
     taglia(c,tornito([(-0.1936,0.0166),(-0.1936,0.0300),(-0.1931,0.0300),(-0.1931,0.0166)],48,(0,F))) # la battuta della canna
     for k in range(20): taglia(c,scatola((0,0.0737,-0.188+k*0.0082),(0.0072,0.0011,0.0022),0)) # rigatura contro i riflessi
     P.metti('brunito',c,0.4,fitta=0.02)
     P.metti('scuro',scatola((0,0.0205,-0.130),(0.0215,0.0026,0.078),0.001,rx=-0.05)); P.metti('acciaio',scatola((0,0.0193,-0.1),(0.0095,0.0012,0.012),0.0004)) # l'elevatore
     for z,y in ((-0.028,0.041),(-0.074,0.0275)):
-        for s in (-1,1): P.metti('acciaio',cilindro((s*0.0150,y,z),(s*0.01705,y,z),0.0031,22,0.0005))
+        for s in (-1,1): P.metti('brunito',cilindro((s*0.0145,y,z),(s*0.01695,y,z),0.0031,28,0.0009))
     for s in (-1,1): P.metti('acciaio',vite((s*0.0166,0.0425,0.0215),0.0036,(s,0,0),0.4+s*0.5))
-    scritta(P,0,0,0.66,-0.128,0.0290,0.0046,1,x=0.0172); scritta(P,0,0.70,1,-0.030,0.0585,0.0040,1,x=0.0172); scritta(P,1,0,0.80,-0.098,0.0560,0.0054,-1,x=0.0172); scritta(P,1,0.82,1,-0.128,0.0290,0.0042,-1,x=0.0172)
+    scritta(P,0,0,0.66,-0.128,0.0315,0.0046,1,x=0.0167); scritta(P,0,0.70,1,-0.034,0.0565,0.0040,1,x=0.0167); scritta(P,1,0,0.80,-0.098,0.0560,0.0054,-1,x=0.0167); scritta(P,1,0.82,1,-0.128,0.0315,0.0042,-1,x=0.0167)
     # canna, bindella coi ponticelli, mirino d'ottone
     P.metti('brunito',tornito([(-0.17,0.0158),(-0.206,0.0158),(-0.209,0.0150),(-0.235,0.0132),(-0.33,0.0119),(-0.668,0.0113),(-0.6815,0.0112),(-0.6835,0.0107),(-0.6838,0.0101),(-0.682,0.0094),(-0.62,0.0092)],60,(0,F))); P.metti('buio',tornito([(-0.622,0.0093),(-0.621,0.0001)],28,(0,F)))
     b=scatola((0,F+0.0178,-0.434),(0.0074,0.0024,0.486),0.0005,2)
@@ -297,6 +298,7 @@ def pompa():
     for k in range(5):
         z=0.134+k*0.021; P.metti('cuoio',tornito([(-0.012,0.0108),(-0.0122,0.0124),(0.0108,0.0126),(0.0112,0.0108)],26,(0.0318,z),'y'),0.7); cartuccia(P,(0.0318,0.004,z),'y',1)
     for z in (0.1225,0.2295): P.metti('corda',filo([(0.0215,-0.02+k*0.0055+(0.0008 if k%2 else 0),z) for k in range(11)],0.0005,24,6))
+    P.metti('scuro',lungo([(-0.0150,0.0155,-0.088,0.0016,0.0040,0.5),(-0.0166,0.0130,-0.094,0.0018,0.0046,0.5),(-0.0166,0.0095,-0.100,0.0018,0.0038,0.5)],12,16)) # la leva che libera l'otturatore
     # ponticello e sicura
     P.metti('brunito',nastro([(0,0.0145,0.004),(0,-0.003,-0.006),(0,-0.0185,-0.026),(0,-0.0225,-0.052),(0,-0.0185,-0.076),(0,-0.003,-0.089),(0,0.0145,-0.0905)],0.0062,0.0012)); P.metti('scuro',cilindro((-0.0186,0.0215,-0.018),(0.0186,0.0215,-0.018),0.0036,22,0.0008)); P.metti('rosso',cilindro((-0.0180,0.0215,-0.018),(-0.0176,0.0215,-0.018),0.0041,22,0.0001))
     # ───── i pezzi mobili

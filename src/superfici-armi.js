@@ -42,10 +42,10 @@ const DOPO = /* glsl */` if(uGocce>.01&&vicS>.02){ vec2 gq=(wU.x>wU.y&&wU.x>wU.z
   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.050,.039,.030),spoU*.72); ruS+=(aU.g-.5)*.22+spoU*.34; metS-=spoU*.8;`
 const CORPO = {
   // segni di lavorazione lungo il pezzo, spigoli nudi, chiazze dove si sfrega
-  metallo: /* glsl */`{ vec4 lu=texture2D(uUsa,vec2(vPu.z*1.1+.2,(vPu.y+vPu.x)*1.6)); float ri=texture2D(uUsa,vec2(vPu.z*2.2,(vPu.x+vPu.y*1.31)*26.)).b-.5, liso=maU*smoothstep(.30,.72,bU.a*.55+aU.a*.45);
+  metallo: /* glsl */`{ /* uFondo.r: quanto è brunito, 0–1 */ vec4 lu=texture2D(uUsa,vec2(vPu.z*1.1+.2,(vPu.y+vPu.x)*1.6)); float ri=texture2D(uUsa,vec2(vPu.z*2.2,(vPu.x+vPu.y*1.31)*26.)).b-.5, liso=maU*smoothstep(.30,.72,bU.a*.55+aU.a*.45);
     float nudo=clamp(spU*smoothstep(.30,.60,aU.a*.6+bU.a*.4+maU*.30)*uUso.z*1.15+smoothstep(.70,.92,lu.g*.6+aU.a*.4)*uUso.z*.22+liso*uUso.z*.42+grU*.55,0.,1.);
-    diffuseColor.rgb*=mix(vec3(.80,.90,1.10),vec3(1.16,.98,.84),smoothstep(.25,.75,lu.g))*(.80+.40*lu.a)+ri*.13*uUso.w*vicS; diffuseColor.rgb=mix(diffuseColor.rgb,uNudo,nudo*.86);
-    ruS=(lu.a-.5)*.22+ri*.20*uUso.w*vicS-nudo*.10-liso*.08+grU*.10; metS=nudo*.3; altoS=ri*.000012*uUso.w-aU.r*.00005*uUso.x+(lu.g-.5)*.0011; }`, // l'ultima parte: la faccia limata a mano non è mai un piano perfetto, e il riflesso cammina
+    diffuseColor.rgb*=mix(vec3(1.),mix(vec3(.84,.92,1.06),vec3(1.14,.98,.86),smoothstep(.2,.8,lu.g)),uFondo.r)*(.86+.28*lu.a)+ri*.13*uUso.w*vicS; diffuseColor.rgb=mix(diffuseColor.rgb,uNudo,nudo*.86);
+    ruS=(lu.a-.5)*(.10+.12*uFondo.r)+ri*.20*uUso.w*vicS-nudo*.10-liso*.08+grU*.10; metS=nudo*.3; altoS=ri*.000012*uUso.w-aU.r*.00005*uUso.x+(lu.g-.5)*.0011*(.25+.75*uFondo.r); }`, // l'ultima parte: la faccia limata a mano non è mai un piano perfetto, e il riflesso cammina
   // la vernice salta a scaglie: prima il fondo, poi la lamiera; fra le schegge sbiadisce e si riga
   vernice: /* glsl */`{ float q=spU*.44*uUso.z+aU.a*.60+bU.a*.17+(1.-omU)*.03, fo=smoothstep(.660,.672,q)*uUso.z, la=smoothstep(.705,.720,q)*uUso.z;
     diffuseColor.rgb*=.84+.30*bU.g; diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*.55+vec3(.30,.29,.27),grU*.55); diffuseColor.rgb=mix(diffuseColor.rgb,uFondo,fo); diffuseColor.rgb=mix(diffuseColor.rgb,mix(uNudo,vec3(.17,.075,.035),smoothstep(.45,.75,aU.g)*.8),la);
