@@ -89,3 +89,9 @@ Visti in partita: vela stesa, tirata e corsa sugli sci, stacco, posa seduta, man
 - La prova dichiara due aiuti: gira il vento contro se quello vero non fa partire (`ventoFinto`) e porta vicino una delle aquile del gioco (`aquila.spostata`).
 - Meteo, concordato con la chat acqua: leggo solo `cielo.meteo()`, `cielo.fronte.attivo/dista/passata/tempo`, `cielo.B`, `T.sotto/foschia/neve/vento/grigio`, `ARIA_VIVA.campo.soffio` e `nevicata.bufera.in`. Il fronte arriva con `claude/spigolo-meteo`: qui è provato solo con un finto fronte in Node.
 - `Mezzi.tasti`, `usa`, `cartello` e `spara` sono avvolti dal mio file mentre si vola o davanti a un prato: `guidare.js` non è toccato.
+
+## Settimo volo, visto in partita (Mac, giro 52571397478)
+
+- Volo lungo: 46 secondi, tocca vicino al bersaglio storto di 2 gradi e finisce in piedi. Corpo intero in tutte le 54 foto, nessun errore del gioco. Urto col rifugio, caduta, risalita, raccolta della vela e arrivo sugli sci restano come nel sesto.
+- Tratto M: «mezza-valle» e «paese» sono ancora foto nere con zero disegni. È la scheda che si perde, il guasto che segue fluido-45: quelle due misure non valgono.
+- Limiti: dai prati 1 e 3 il bersaglio è troppo lontano per arrivarci. Prossimo passo: sceglierne uno raggiungibile.
