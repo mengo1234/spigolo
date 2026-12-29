@@ -1,0 +1,33 @@
+<!doctype html><meta charset=utf8><style>body{margin:0;overflow:hidden;background:#222}canvas{display:block}</style><canvas id=c></canvas>
+<script type=module>
+// La cabina con la gente vera e la luce del gioco, da dentro, da fuori e a tre distanze; e le seggiole. Con: node prove/sedili-studio.mjs
+import * as THREE from 'three'
+import '../src/scena.js'
+import { luceStudio } from '/prove/luce-studio.js'
+import { cabina, seggiola, materialiVeicoli, vetroCabina, sgrossata, targaCabina, morsa } from '../src/veicoli.js'
+import { parcheggio } from '../src/finiture.js'
+import { inCabina, seduti } from '../src/chi-sale.js'
+import { folla, materialeGente } from '../src/folla.js'
+import { Sciatore, posaIdeale } from '../src/sciatore.js'
+import { POSTO, INDIETRO_CABINA, PIANO_CABINA, sedutoSu } from '../src/salita.js'
+const r = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), antialias: true, preserveDrawingBuffer: true }); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.toneMapping = THREE.CustomToneMapping; r.toneMappingExposure = 0.76
+const A = { r, scena: new THREE.Scene() }; luceStudio(A); const s = A.scena, c = new THREE.PerspectiveCamera(30, 1, 0.03, 500), SOLE = new THREE.Vector3(0.62, 0.6, 0.62).normalize()
+Object.assign(A.sole.shadow.camera, { left: -3, right: 3, top: 3, bottom: -3 }); A.sole.shadow.camera.updateProjectionMatrix(); A.sole.position.copy(SOLE).multiplyScalar(80); A.sole.shadow.normalBias = 0.01
+const neve = new THREE.Mesh(new THREE.PlaneGeometry(300, 300), new THREE.MeshStandardMaterial({ color: 0xe8eef6, roughness: 0.9 })); neve.rotation.x = -Math.PI / 2; neve.position.y = -5; neve.receiveShadow = true; s.add(neve)
+const F = await folla(), V = materialiVeicoli(), C = sgrossata(cabina), vetro = vetroCabina(), tu = new Sciatore('tu'); await tu.pronto; await new Promise((q) => setTimeout(q, 1500))
+const G = {}, met = (g, o, m, ombra = true) => { const q = new THREE.Mesh(o, m); q.castShadow = ombra; q.receiveShadow = true; g.add(q); return q }
+const intera = G.intera = new THREE.Group(), T = targaCabina(); met(intera, C.ferro, V.ferro); met(intera, C.guscio, V.scocca); met(intera, C.nero, V.sedile); met(intera, C.ante[0], V.scocca); met(intera, C.ante[1], V.scocca); met(intera, T.g, T.m, false); const lastre = [C.vetro, ...C.vetriAnte].map((g) => met(intera, g, vetro, false))
+const gente = met(intera, inCabina(F, 4), materialeGente), due = met(intera, inCabina(F, 2), materialeGente)
+G.lontana = new THREE.Group(); met(G.lontana, C.lontano, V.scocca)
+const m = { ...V, vetro }, morse = sgrossata(morsa); G.deposito = new THREE.Group(); const L = parcheggio(G.deposito, [[0, 0, 0]], { ...C, morsa: morse }, m, 0.01, 0)
+for (const [nome, n] of [['Malga Calice', 4], ['Saxner', 6], ['Enzian', 8], ['Wasserfalleralm', 6]]) { const g = G[nome] = new THREE.Group(), S = sgrossata(() => seggiola(n, nome)); met(g, S.telaio, V.ferro); met(g, S.sedili, V.sedile); met(g, S.barra, V.ferro); g.add(g.userData.gente = new THREE.Mesh(seduti(F, n, 4), materialeGente)) }
+for (const g of Object.values(G)) s.add(g); s.add(tu.gruppo)
+const io = { tu, t: 1, d: { attrezzo: 'sci' } }; sedutoSu(io, posaIdeale(0), 0, true); tu.gruppo.position.set(POSTO, PIANO_CABINA, INDIETRO_CABINA); tu.gruppo.rotation.set(0, Math.PI, 0)
+/** chi: '' nessuno, '2', '4' o 'tu' (il protagonista da solo). */
+window.scatta = (cosa, chi, P, D, fov = 40) => { for (const [k, g] of Object.entries(G)) g.visible = k === cosa; gente.visible = chi === '4'; due.visible = chi === '2'; tu.gruppo.visible = chi.startsWith('tu'); tu.zaino.sulleGinocchia(false); tu.zaino.visible = chi === 'tuzaino'; tu.zaino.sulleGinocchia(chi === 'tuzaino', tu.gruppo, tu.atleta.gambe); if (G[cosa].userData.gente) G[cosa].userData.gente.visible = !!chi
+  r.setSize(innerWidth, innerHeight, false); c.aspect = innerWidth / innerHeight; c.fov = fov; c.updateProjectionMatrix(); c.position.set(...P); c.lookAt(...D); c.updateMatrixWorld(); A.volta.position.copy(c.position); s.updateMatrixWorld(true); r.render(s, c); r.render(s, c); return r.domElement.toDataURL('image/jpeg', 0.92).split(',')[1] }
+/** Dodici cabine intere più dodici in deposito, con e senza: i millisecondi in più. */
+window.costo = (giri = 40) => { for (const g of Object.values(G)) g.visible = false; tu.gruppo.visible = false; const Q = new THREE.Group(); s.add(Q); for (let i = 0; i < 12; i++) for (const [g, mat] of [[C.nero, V.sedile], [C.guscio, V.scocca], [C.vetro, vetro]]) { const o = new THREE.Mesh(g, mat); o.position.set((i % 4 - 1.5) * 3, 0, -Math.floor(i / 4) * 3); Q.add(o) }
+  c.position.set(0, -1.5, 7); c.lookAt(0, -2.6, -3); c.updateMatrixWorld(); const gl = r.getContext(), px = new Uint8Array(4), giro = (v) => { Q.visible = v; const t = performance.now(); for (let i = 0; i < 4; i++) r.render(s, c); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); return (performance.now() - t) / 4 }, a = [], b = [], me = (x) => x.sort((p, q) => p - q)[x.length >> 1]; giro(true); giro(false); for (let i = 0; i < giri; i++) { a.push(giro(true)); b.push(giro(false)) } s.remove(Q); return +(me(a) - me(b)).toFixed(3) }
+window.pronto = true
+</script>
