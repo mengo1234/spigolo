@@ -45,7 +45,7 @@ export function corporatura(d, donna, vecchio, dirndl = false) {
 }
 /** Le chiome erano una calotta dipinta sul cranio: il volume cresce dietro la fronte e in cima, all'attaccatura resta zero. */
 export function chiomaPiena(p, f) {
-  const d = f.bambino ? .5 : f.donna || .25, y = p[1] - 1.70, z = p[2] - .010, r = Math.hypot(p[0], y, z); if (r < .06 || p[1] < 1.60) return
+  const d = (f.bambino ? .5 : f.donna || .25) * (f.volume ?? 1), y = p[1] - 1.70, z = p[2] - .010, r = Math.hypot(p[0], y, z); if (r < .06 || p[1] < 1.60) return
   const su = S(.045, .085, y) * S(.095, .045, z) , dietro = S(.01, -.06, z) * S(-.035, .02, y), h = .0085 * d * Math.min(1, su + .8 * dietro), k = 1 + h / r
   p[0] *= k; p[1] += y * (k - 1); p[2] += z * (k - 1)
 }
