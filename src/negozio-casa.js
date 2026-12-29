@@ -51,8 +51,8 @@ export function insegnaNegozio(C, M) {
   // il disco che sporge dal pilastro, letto da chi arriva lungo la strada
   C.entro(2.175, 2.05, 1.62, 0, () => {
     C.scatola(0.12, 0.34, 0.02, scuro, 0, 0.2, 0.01); C.tondo([0, 0.32, 0.01], [0, 0.32, 0.78], 0.014, scuro, 12); C.tondo([0, 0.06, 0.02], [0, 0.32, 0.3], 0.009, scuro, 10)
-    C.tondo([-0.03, -0.06, 0.48], [0.03, -0.06, 0.48], 0.3, blu, 40); C.tondo([-0.036, -0.06, 0.48], [0.036, -0.06, 0.48], 0.014, M.inox, 12); for (const u of [0.3, 0.66]) C.tondo([0, 0.2, u], [0, 0.31, u], 0.006, scuro, 8)
-    for (const l of [-1, 1]) { C.tondo([l * 0.028, -0.06, 0.48], [l * 0.034, -0.06, 0.48], 0.312, scuro, 40, 0.3); C.entro(l * 0.036, -0.06, 0.48, l * PI / 2, () => { C.scritta('Lamina', 0.46, 0, 0.045, 0, { colore: giallo, alto: 0.24 }); C.scritta('Ski', 0.3, 0, -0.11, 0, { colore: '#ffffff', alto: 0.32 }) }) }
+    C.tondo([-0.03, -0.06, 0.48], [0.03, -0.06, 0.48], 0.3, blu, 40); for (const u of [0.3, 0.66]) C.tondo([0, 0.2, u], [0, 0.31, u], 0.006, scuro, 8)
+    for (const l of [-1, 1]) { C.tondo([l * 0.020, -0.06, 0.48], [l * 0.027, -0.06, 0.48], 0.314, scuro, 40, 0.314); C.entro(l * 0.036, -0.06, 0.48, l * PI / 2, () => { C.scritta('Lamina', 0.46, 0, 0.045, 0, { colore: giallo, alto: 0.24 }); C.scritta('Ski', 0.3, 0, -0.11, 0, { colore: '#ffffff', alto: 0.32 }) }) }
   })
   // attorno a porta e vetrine una cornice di rovere, e ai lati della porta due lampade
   for (const a of APERTURE) { const l = a.x - a.w / 2, r = a.x + a.w / 2, y1 = a.y + a.h, y0 = a.porta ? piano - 0.05 : a.y; for (const x of [l - 0.045, r + 0.045]) C.smussa([x, y0, 0.035], [x, y1 + 0.09, 0.035], 0.09, 0.1, rovere, 0.008); C.smussa([l, y1 + 0.045, 0.035], [r, y1 + 0.045, 0.035], 0.1, 0.09, rovere, 0.008) }

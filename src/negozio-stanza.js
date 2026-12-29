@@ -64,7 +64,7 @@ export class NegozioStanza {
       const era = this.comuni.foto.value; this.comuni.foto.value = null; K.update(R, S); this.comuni.foto.value = T.texture ?? era; this.comuni.fotoSi.value = 1; R.shadowMap.autoUpdate = ombre; if (lin !== undefined) LUCE.uLineare.value = lin; this.scatta = false
     })
   }
-  popola() { const P = STUBN.mondo?.persone; if (this.gruppo || !P || !this.o) return; this.capo = P; this.gruppo = P.gruppo({ G: this.G, nome: 'negozio', suolo: () => STANZA.piano, seme: 57, gente: CHI.map((q) => ({ ...q })) }) }
+  popola() { const P = STUBN.mondo?.persone; if (this.gruppo || !P || !this.o) return; this.capo = P; this.gruppo = P.gruppo({ G: this.G, nome: 'negozio', suolo: () => STANZA.piano, seme: 57, gente: CHI.map((q) => ({ ...q })) }); this.gruppo.ormaNelMondo = (o) => { o.x = 1e6 } } // sul gres non restano orme di neve: per chi le disegna stanno fuori portata
   vuota() { const g = this.gruppo, P = this.capo; if (!g) return; const i = P.gruppi.indexOf(g); if (i >= 0) P.gruppi.splice(i, 1); g.via = true; if (g.pronto) g.spegni(); this.gruppo = null }
   via() { this.vuota(); this.o.geometry.dispose(); for (const m of this.o.material) m.dispose(); this.o.removeFromParent(); this.o = null; this.foto?.dispose(); this.foto = null; this.comuni.foto.value = null; this.comuni.fotoSi.value = 0; this.G.visible = false }
 }
