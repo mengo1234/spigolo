@@ -1,3 +1,4 @@
+import { PERSONALE } from './abiti-npc-personale.js'
 import { deposita } from './manto-gente.js'
 import { U0, V0, LARGO, FONDO } from './cappuccio-stoffa.js'
 // La stoffa che non è cucita addosso si muove: l'orlo della giacca, la gonna, il cappuccio, il fondo dei calzoni. Ognuno è un peso appeso a una molla:
@@ -34,6 +35,7 @@ export function molleggia(s, D, o, I, t) {
 export const ORLI = /* glsl */`
 void orla(vec4 a, vec4 b, vec4 c, inout vec3 nn, inout vec3 t){
   if (chi.w > 63.5 || dot(a, a) < 1e-9) return; float tipo = mod(chi.w + .1, 32.) - .1, z = floor(chi.z + .5), strato = z > 254.5 ? 9. : capoBase(mod(z, 16.)), w = 0., dentro = .004, giro = 0., onda = 1.; bool testa = false; vec4 m; float x = abs(position.x), y = position.y;
+${PERSONALE}
   // Zip, linguette e tasche condividono il movimento del pannello.
   if (strato == 13. && ((chi.x >= 15. && chi.x < 20.) || chi.x >= 64.)) strato = 0.;
   bool guscio = strato < .5 && ((chi.x >= 15. && chi.x < 20.) || chi.x >= 64.);
