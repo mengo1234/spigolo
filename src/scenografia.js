@@ -66,7 +66,7 @@ export class Scenografia {
   provini() { this.matCavo = new THREE.MeshStandardMaterial({ color: '#ff5a00', roughness: 0.6 }); const g = new THREE.Group(), spia = new THREE.Mesh(new THREE.SphereGeometry(0.045, 12, 8), new THREE.MeshBasicMaterial({ color: '#ffb52e' })); g.visible = false; g.add(this.filo(2), spia); this.G.add(g); this.faiFreccia() }
   filo(max) { const o = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.012, 0.012, 1, 6), this.matCavo, max); o.count = 0; o.frustumCulled = false; o.castShadow = true; return o }
   segno(k) { return ((this.segni ??= {})[k] ??= Object.assign(new THREE.CanvasTexture(disegnaSegno(k)), { colorSpace: THREE.SRGBColorSpace })) }
-  faiFreccia() { this.freccia = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.segno('segui'), depthWrite: false, fog: false })); this.freccia.visible = false; this.G.add(this.freccia) }
+  faiFreccia() { this.freccia = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.segno('segui'), depthWrite: false, depthTest: false, fog: false })); this.freccia.renderOrder = 12; /* davanti a tutto: se freni, chi ti guarda sta proprio dietro di te, e un fumetto o le monete coprivano il segno */ this.freccia.visible = false; this.G.add(this.freccia) }
   forma(nome, c) { const k = nome + (c ?? ''); return (this.forme[k] ??= FORME[nome](c)) }
   /** Un oggetto appoggiato sulla neve, dritto o inclinato come il pendio. */
   posa(o, x, z, rotta, piega = 0) { const M = this.mondo; o.position.set(x, M.altezza(x, z), z); if (piega) { const e = 0.6; N.set(-(M.altezza(x + e, z) - M.altezza(x - e, z)) / (2 * e), 1, -(M.altezza(x, z + e) - M.altezza(x, z - e)) / (2 * e)).normalize(); Q.setFromUnitVectors(SU, N).multiply(Q2.setFromAxisAngle(SU, Math.PI - rotta)); o.quaternion.copy(Q) } else o.rotation.set(0, Math.PI - rotta, 0); return o }
@@ -133,7 +133,8 @@ export class Scenografia {
     for (const p of P.slice(c.messi)) if (p.y === undefined) { const l = 0.42 + 0.13 * (1 - limita(c.tensione * 2, 0, 1)) * Math.sin((c.onda = (c.onda ?? 0) + 1.35)); p.fx = p.x + cx * l; p.fz = p.z + cz * l; /* lento si posa a onde, teso va dritto */ p.y = M.altezza(p.fx, p.fz) + 0.03 }
     for (; c.messi < P.length - 2 && c.messi < c.max - CODA - 1; c.messi++) { const p = P[c.messi], q = P[c.messi + 1]; pezzo(c.messi, p.fx, p.y, p.fz, q.fx, q.y, q.fz) }
     if (P.length) { // la coda: dalla neve al fianco, morbida, e più è tesa più è dritta
-      const p = P[c.messi], tira = 1 + 2.4 * (1 - limita(c.tensione, 0, 1)); F.set(d.x + cx * 0.27, (d.aria ? Math.max(d.y ?? 0, M.altezza(d.x, d.z)) : M.altezza(d.x, d.z)) + 0.86, d.z + cz * 0.27) // d.y è la quota vera, non l'altezza dalla neve
+      const p = P[c.messi], tira = 1 + 2.4 * (1 - limita(c.tensione, 0, 1)), fi = (d.spigolo ?? 0) * 0.74 * Math.PI / 180, h = 0.86 - 0.35 * limita(((d.pieg ?? 45) - 45) / 60, 0, 1), l = Math.sin(fi) * h + 0.11 // il bacino si sposta con la piega, come in sciatore.js: la punta entra nella giacca, se no finiva a mezz'aria
+      F.set(d.x + cx * l, (d.aria ? Math.max(d.y ?? 0, M.altezza(d.x, d.z)) : M.altezza(d.x, d.z)) + Math.cos(fi) * h + 0.08, d.z + cz * l) // d.y è la quota vera, non l'altezza dalla neve
       let x0 = p.fx, y0 = p.y, z0 = p.fz; for (let k = 1; k <= CODA; k++) { const u = k / CODA, x = p.fx + (F.x - p.fx) * u, z = p.fz + (F.z - p.fz) * u, y = Math.max(p.y + (F.y - p.y) * u ** tira, k < CODA ? M.altezza(x, z) + 0.03 : -1e9); pezzo(c.messi + k - 1, x0, y0, z0, x, y, z); x0 = x; y0 = y; z0 = z }
     }
     const n = c.filo.count = P.length ? c.messi + CODA : 0; for (let i = 0; i < n; i++) { const q = Z[i], k = limita(q.m.distanceTo(e) / 12, 1, 7); c.filo.setMatrixAt(i, M4.compose(q.m, q.g, S3.set(k, q.l, k))) }
