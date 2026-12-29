@@ -14,3 +14,9 @@ La prima visita percorre i 10 giunti dai quali si risolvono mani e piedi. La sec
 - `FESTA63=1 node prove/cpu-festa.mjs` esegue 2.400 fotogrammi a 30 Hz per versione, blocchi di 50 alternando AB e BA. 26 vicini e 38 medi, tutte le matrici identiche a fine di ciascun blocco. Negli ultimi 24 blocchi la mediana del tempo CPU per fotogramma è passata da 3,24 a 2,79 ms e la media da 3,93 a 3,69 ms. Il carico della macchina condivisa è variabile. Una prova preliminare di 1.800 fotogrammi con solo 200 di riscaldamento dava mediane di 2,65 e 2,80 ms. Rimane da verificare il guadagno su hardware reale.
 - Per la stessa scena nel gioco con Vite, `(await import('/src/movimenti.js')).MOTO_FESTA.prima63 = true` forza le due visite complete. Ripetere il tratto con `false`, il valore normale. Controllare i tempi CPU della folla e del fotogramma su 890M e Pixel. La misura Node esclude il disegno e la GPU.
 - Passano anche `node prove/appoggi-ballo.mjs`, `node prove/passi-ballo.mjs` e `node prove/raccordo-folla58.mjs`. Queste prove coprono appoggi, salti, frequenze variabili, oggetti e rientro nel campo della camera.
+
+## Verifica supplementare del sorso
+
+A Windows: nella sola scena simulata di `prove/sorso-festa.mjs`, aggiunto il gestore inattivo di riparo come in `folla58-copione.js`. Senza questa predisposizione il test su main si interrompeva alla chiamata di `riparo.pensa`. Nessun cambio a gesto, bicchiere o soglie.
+
+Con `DETTAGLIO=1 node prove/sorso-festa.mjs` il primo gruppo di misure sulla presa con ansa ora si completa. Resta un errore effettivo a 20 Hz. Nel caso del vino tenuto a sinistra il bordo arriva a 0,548 mm dal labbro, ma durante il consumo c'è un massimo di 10,544 mm rispetto al limite di 10 mm. Risultati identici eseguendo anche i sorgenti di `movimenti.js` e `persone-ossa.js` di `01fb7b9e` nel medesimo test. Il controllo si ferma qui e non certifica le fasi successive.
