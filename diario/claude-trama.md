@@ -475,7 +475,10 @@ Parole sue: «battute senza voce incisa non va bene, ognuna incisa con la tonali
 - **Visto nello studio** (non in partita), 39 scene in tre formati più i primi piani a 10 m, 2 m e 50 cm: tre macchine insieme, `prove/spigolo-studiostorie.mjs` con `GRUPPO=0|1|2`. Errori dei programmi grafici: nessuno.
 - **La guardia di «Cercavo il bagno»**: chiamata a inizio missione è pronta dopo 12,5 s, contro i 25,4 s di quando la si chiamava a 110 m; la seconda 15 s contro 68,1. Una misura sola per versione, a pagina fredda.
 - Vestiti a 2 m e a 50 cm interi, anche con le mani sulla testa. A 50 cm le persone diventano trasparenti: è voluto (`src/carne.js`).
-- **Tre errori erano dello studio, non del gioco**, e sono corretti: primi piani stirati quando cambia la forma dello schermo; camera che seguiva gli sci invece della scivolata, così frenando chi ti guarda usciva dal quadro; `milo-scheda` fotografata prima che tutti fossero pronti. Le foto rifatte sono ancora da guardare.
+- **Tre errori erano dello studio, non del gioco**, e sono corretti: primi piani stirati quando cambia la forma dello schermo; camera che seguiva gli sci invece della scivolata, così frenando chi ti guarda usciva dal quadro; `milo-scheda` fotografata prima che tutti fossero pronti. Foto rifatte e guardate una per una (giri 52527296739 e 52529950603): 39 su 39, nessun primo piano stirato, segno rosso sopra guardia, Toni e Milo.
+- Quarto errore dello studio, corretto: l'inquadratura si sceglieva prima che la persona fosse in posa, e Samuel seduto era di spalle.
+- Seconda misura della guardia: 11,3 s contro 23,9.
+- Difetto piccolo: di notte Bomba, quando parla con Otto (`otto-rosa`), è molto scuro. La luce notturna dello studio non è quella del gioco: da guardare in partita.
 - `identita-voci`: tenuta la correzione di parlato, tolta la mia.
 - Il ronzio dei pali ha il suo suono (pezza di audio). Mai ascoltato in partita.
 - Annunci di fine missione: 23 frasi scritte, si cercano con «titolo. Fatta!». Finché audio non le incide, `voci` resta rossa.
