@@ -293,4 +293,16 @@ function pannelli(F,fuori,vicino,sommo,fine) {
     pezza([[VITA,A,.14,-.003],[1.055,A,.135,.014],[1.10,A,.14,.012],[1.145,p+s*.50,.17,.013],[RADIO,p+s*.62,.18,.011],[1.205,p+s*.74,.17,.009],[1.23,p+s*.81,.14,-.006]],0,2)
   }
   pezza([[1.10,p,.42,-.004],[1.145,p,.56,.018],[RADIO,p,.61,.017],[1.205,p,.62,-.003]],2,0)
+  // Patta sul soffietto lombare. Stesse sezioni e pesi della borsa
+  // sottostante, il bordo inferiore le passa sopra poi rientra.
+  if (!fine) {
+    pezza([[1.145,p,.54,.016],[RADIO,p,.588,.025],[1.205,p,.59,-.005]],0,2)
+    // Due passanti con fermatura rossa. La presa si chiude alle
+    // estremità dentro la borsa, anche quando il busto ruota.
+    for (const s of [-1,1]) {
+      const angolo = p+s*.255
+      pezza([[1.10,angolo,.045,-.004],[1.145,angolo,.057,.024],
+        [RADIO,angolo,.057,.031],[1.205,angolo,.045,-.004]],2,3)
+    }
+  }
 }

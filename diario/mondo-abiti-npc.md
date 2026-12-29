@@ -43,3 +43,55 @@ Prossimo passo dopo il riscontro del coordinatore, confrontare sui Mac il bordo 
 Uniti 20c21b24 e 9f96f16c. Prove mondo-abiti-npc, mondo-abiti-npc-leggeri, mondo-cosce, mondo-cosce-moto, mondo-profilo-leggero e mondo-turchese (parte Node) superate. Due contatti dell'orlo di tavola con la coscia nella sagoma 8 distante, pose 10 e 11. In src/bacino-sagome.js aggiunti fino a 6 mm di spazio all'orlo di tavola. Passano mondo-orli, mondo-abiti-npc-leggeri, mondo-profilo-leggero, mondo-taglio, mondo-anatomia, mondo-gomiti e giacche-pista. Zero incroci nelle 477 pose normali e 360 transizioni. Restano contatti da verificare in 1 allaccio, 3 pose tavola e 28 cadute.
 
 Mac 52417338693 fallito per compressione e scarto di percorso di 0,05074 mm. In prove/mondo-turchese.mjs si ricampionano le stesse coordinate e si riusano le quote registrate del primo giro solo se entro 0,5 mm dalla neve caricata. Confronto esatto dopo la posa anche per rotazione e proiezione. Ripetere confronto su Mac contro dcc095d2, verificare orlo in curva e fascia del ginocchio, revisione indipendente prima di main. Nessun voto visivo alla versione unita.
+
+## 3 · Trama tecnica, zip e divise
+
+Base 20c21b24. Unito 9302d503 con f9d373ee senza modifiche a tute-tessuto.js, prova e diario di mondo-tessuti. Preflight su giacche-pista.js, divisa.js, sartoria.js e tute-tessuto.js. Nessun commit esclusivo Claude sugli stessi file. Il diff di mondo-piega-gamba aggiunge solo taglioCalzoni in sartoria.js, lasciato al coordinatore.
+
+File assegnati per questa consegna in codex/mondo-abiti-npc
+- src/abiti-npc-trama.js per trama e chiusure, src/giacche-pista.js solo nella preparazione dell'atlante dei capi.
+- src/divisa.js per il pannello posteriore di servizio. Nessun contatto con le parti funzionali della radio o i movimenti.
+- prove/mondo-abiti-npc-trama.mjs e questo diario.
+
+### Esito tecnico e ripresa
+
+La giacca leggera e il piumino hanno un doppio filo di rinforzo sui pannelli, nastro termosaldato, patta asimmetrica, protezione del mento e presa laterale tessile. Riutilizzata la mappa esistente. Su divisa vicina dei carabinieri aggiunti patta e passanti con fermatura rossa dietro la vita. Nessuna modifica ai livelli, shader generali o parti della radio.
+
+Node 24, node prove/mondo-abiti-npc-trama.mjs verifica i comandi nell'atlante 512×256, il ripristino delle trasformazioni, le normali, i pesi e 96 nuove facce su tre pose di sci del figurante. L'area minima in posa è 22,30 mm². Dotazione vicina da 5896 a 5992 triangoli su 6100 di limite. Non è una verifica delle pose operative della pattuglia. Ripetere su Mac prove/divisa.mjs e prove/giacche-pista.mjs. Confrontare con f9d373ee la 43 e il piumino leggeri davanti e di fianco, poi la divisa da dietro in torsione, alle distanze 20 cm, 0,85, 2 e 8 m. Controllare bordi e compenetrazioni con le bretelle.
+
+Raccordo ancora escluso dal gioco per il cursore 3D vicino. In src/sartoria.js importare cursoreTecnico da ./abiti-npc-trama.js e sostituire solo la definizione locale di cursore con
+```js
+const cursore = (E, verso, gr=1) => cursoreTecnico(E,verso,gr,scatola)
+```
+Con node prove/mondo-abiti-npc-trama.mjs --cursore la prova applica la riga in memoria. Sulla giacca 4 prese e sul piumino 3, con identici pesi tra ponte, corpo metallico e tiretto opaco, invariati 11907 e 14975 vertici. Controllo di forma e sovrapposizione sul collo da fare su Mac dopo il raccordo. Non confondere con la chiusura dell'atlante, già attiva.
+
+## 4 · Grembiule alpino per personale e clienti
+
+Consegna precedente b92f3aa0. Dopo il preflight, area del nuovo intervento limitata a src/dirndl.js e prove/mondo-abiti-npc-grembiule.mjs. Nessun aggiornamento esclusivo su questi file nei rami remoti controllati. Solo il motivo del grembiule nel materiale specifico del capo, invariati il render condiviso, le tinte e la selezione delle varianti.
+
+Una fascia larga 26 mm, a 50 mm dall'orlo, riprende il filo della camicetta su una base della tinta del grembiule. Losanghe a passo 28 mm e nodo centrale. Rilievo teorico aggiunto fino a 0,8 mm. Derivata del bordo prima del ramo anteriore e soglie smoothstep ordinate sul grembiule. Il filo scompare a 4,5 mm/pixel, il fondo a 11 mm/pixel. La prima taratura attenuava il fondo già a 4 mm/pixel e non rispettava la separazione delle due soglie.
+
+Node 24, node prove/mondo-abiti-npc-grembiule.mjs. Verifiche su formule scalari in doppia precisione per simmetria, periodicità, bordi, rilievo e filtro. Taglio del capo indossato a y 0,578, seme 19 per cameriera e dirndl. 298, 44, 26 e 12 triangoli con almeno un'intersezione sul nastro pieno per ciascuna figura nei livelli esistenti. Nessuna prova del programma GLSL completo, della luce o del costo.
+
+Mac, confrontare con b92f3aa0 a 20 cm, 0,85, 2 e 8 m. Inquadrare grembiule e orlo in piedi, in cammino e nella seduta, luce diurna e radente in sala. Controllare scorrimento del ricamo, scintillio in movimento e sovrapposizione alla fantasia a fiori. Il difetto della panca sullo sfondo resta separato. Per la prossima iterazione riprendere dal riscontro Mac sulla 43 e dalla decisione sul raccordo del cursore vicino con 9f96f16c.
+
+## 5 · Cursore vicino integrato
+
+Il raccordo proposto nella sezione 3 è attivo da f6f1d978. Commit di solo src/sartoria.js, import e definizione locale. La sovrapposizione con mondo-piega-gamba, mondo-vestibilita e mondo-orlo-cadute riguarda solo taglioCalzoni di 9f96f16c, lasciato al coordinatore.
+
+- node prove/mondo-abiti-npc-cursore.mjs legge direttamente i capi di strumenti/tute-officina.mjs, senza iniezione. Impronte della base b9c21c6b identiche per tutti gli indici, ossa, pesi, strati e dati dei vertici fuori dai cursori. Giacca 11907 vertici, 22187 triangoli e 4 prese. Piumino 14975 vertici, 28485 triangoli e 3 prese. Ogni cursore conserva 60 vertici, 30 facce non degeneri e pesi comuni per ponte, corpo metallico e presa opaca.
+- node prove/mondo-abiti-npc-trama.mjs --cursore ora usa la sartoria reale. Rimangono le sonde solo sulla divisa. Superata anche node prove/mondo-abiti-npc.mjs --pezze sulle tre pose. Resta la prova ottica di collo e tasche su Mac.
+
+## 6 · Banco Mac delle zip e delle divise
+
+Ramo codex/mondo-abiti-npc. Raccordo isolato f6f1d978, prove di regressione f36062a9, banco in prove/mondo-zip-npc.mjs. Su Windows passati node prove/mondo-zip-npc.mjs e node prove/mondo-zip-npc.mjs --ancore. Il secondo cerca sul capo cucito il centro del primo blocco metallico e quello della tasca laterale e li proietta con i pesi delle ossa di ciascuna figura. Controlla la separazione fra le due mire. Nessuna iniezione nella sartoria.
+
+Per il coordinatore, due server Vite già attivi sul Mac con la stessa configurazione, prima su 5410, dopo su 5420. Usare il file della revisione nuova. Per isolare il cursore confrontare b9c21c6b e f6f1d978, per includere anche le tasche di servizio e i dettagli della sagoma partire da f9d373ee. Con CHROME impostato sull'eseguibile del Mac eseguire
+
+```sh
+node prove/mondo-zip-npc.mjs --mac 5410 5420 "$RUNNER_TEMP/zip-npc-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+```
+
+La cartella di destinazione deve essere nuova. Previsti confronto.html, viste.json e 36 PNG nativi 1080 quadrati. Le viste in persone-studio usano capi e ossa del gioco con le pose di servizio. Sciatrice seme 304 da guardaroba, piumino seme 12 e divisa seme 5. Dettagli a 22 e 32 cm, figura a 2 e 9 m, radio, patta posteriore, curva e dorso distante. La sciatrice in studio non riproduce la palette della 43. Le ultime due viste in gente.html richiedono la vera sagoma leggera 43, taglia 2, a 2 e 16 m in posa fissa. Il livello è selezionato esplicitamente nel banco. Nessun cambio al gioco.
+
+La seconda ripresa riusa la mira della prima e confronta le matrici della camera. Oltre 5 mm di scarto del bersaglio, in caso di errori, perdita del contesto o campioni assenti della persona il banco interrompe il confronto. Il controllo di visibilità riguarda la persona intera, non ogni dettaglio. Verificare a vista se il guanto, la radio o il mento coprono le prese. Nessun browser o workflow avviato qui. Acquisizione WebGL e confronto visivo da eseguire sui Mac.
