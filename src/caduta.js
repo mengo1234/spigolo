@@ -9,7 +9,7 @@ import { limita } from './corpo.js'
 import { aMonte, angoloFermo, finestra, lentoCalza, raccoglie, SCATTO, sciFermo, suoleGiu } from './calza-sci.js'
 import { botta, corsaDi, maleDi, rimbalzo } from './botta.js'
 import { ferisci, lentezza } from './male.js'
-import { pesa, schiena } from './corpo-molle.js'
+import { maniArrivano, pesa, schiena } from './corpo-molle.js'
 import { alLacciolo, attesa, IN_PIEDI_DA, LACCIOLI, maniSopra, piantaAppoggi, posaPeso, puntaliFuori, ripresa, pieghe, presaNeve, siGira, sottoSchiena, talloniGiu } from './appoggi-caduta.js'
 
 export const DURATA = 3.4
@@ -390,7 +390,7 @@ const PESI = {
 const LEGGERA = (m) => ({ seduta: 2, anca: 2, inciampo: 1.4, fianco: 1, faccia: 0.6 * m }), PESSIMA = (v, m) => ({ volo: 2, schienata: 2 * (1 - m), capriola: 1.5, stella: v > 8 ? 2 : 0.6, scorpione: 1.2 * (1 - m), rotola: 0.8 })
 const RIALZI = { fianco: DAL_FIANCO, dondolo: DONDOLO, ginocchio: [GINOCCHIO, SPINGE, IN_PIEDI], bastoni: BASTONI, stordito: STORDITO, carponi: CARPONI }
 /** Come si rialza chi è finito così: senza sci si può inginocchiare e andare a quattro zampe; con uno sci ancora al piede no, la punta si pianterebbe. */
-const rialzi = (fine, sciVia, stordito) => stordito ? (sciVia ? ['stordito', 'dondolo'] : ['dondolo', 'bastoni']) : fine === 'pancia' ? ['ginocchio', 'carponi'] : fine === 'fianco' ? (sciVia ? ['carponi', 'dondolo', 'ginocchio'] : ['fianco', 'bastoni']) : sciVia ? ['dondolo', 'stordito', 'carponi'] : ['bastoni', 'fianco']
+const rialzi = (fine, sciVia, stordito) => stordito ? (sciVia ? ['stordito', 'dondolo'] : ['dondolo', 'bastoni']) : fine === 'pancia' ? ['ginocchio', 'carponi'] : fine === 'fianco' ? (sciVia ? ['dondolo', 'ginocchio'] /* a quattro zampe dal fianco un piede passava sotto il bacino in un lampo */ : ['fianco', 'bastoni']) : sciVia ? ['dondolo', 'stordito', 'carponi'] : ['bastoni', 'fianco']
 /** Un numero 0..1 che dipende dalla caduta, sempre lo stesso. */
 export const dado = (c, i) => { const n = Math.sin(c.seme * 91.7 + i * 37.3) * 43758.5453; return n - Math.floor(n) }
 /** Pesca fra i pesi, lasciando fuori quelli appena usati (se resta altro). */
@@ -413,6 +413,7 @@ export function scegliModo(d, c, modo = d.modo) {
   c.seme = Math.random(); c.modo = modo ?? pesca(G !== undefined && G < 0.5 ? LEGGERA(m) : G > 0.84 ? PESSIMA(v, m) : reazione ?? P(v, m, r, f, B), U.slice(-2).map((q) => q[0]), Math.random())
   const T = MODI[c.modo], forte = limita((f - 0.16) / 0.5, 0, 1) // gli attacchi si aprono con la botta, non per caso: uno scivolone non sgancia niente
   c.sci = T.perde ? [0, 1] : T.tieni ? [] : [0, 1].filter((j) => dado(c, j) < 0.95 * forte); if (c.sci.length === 1) c.sci = [0] // ne parte uno solo: quello a valle, che lavora
+  if (T.ruzzola && !T.capriole) c.sci = [0, 1] // chi rotola come un tronco pianta le code al primo mezzo giro: partono tutti e due, se no uno gira in aria per tutta la discesa
   if (T.fine === 'pancia' && !T.svelto) c.sci = [0, 1] // da pancia sotto ci si inginocchia: gli sci sono via
   c.prono = T.fine === 'pancia' && !T.svelto; c.asta = LACCIOLI.has(c.modo) ? [0, 1] : [0, 1].filter((j) => dado(c, 2 + j) < 0.8 * forte)
   c.rialzo = T.rialzo ?? (T.svelto ? 'svelto' : pesca(Object.fromEntries(rialzi(T.fine, c.sci.length > 1, T.stordito).map((n) => [n, n === T.suo ? 6 : 1])), U.slice(-1).map((q) => q[1]), Math.random()))
@@ -578,7 +579,7 @@ export function posaCaduta(p, c) {
   if (c.modo) { const m = attorno([L * aMonte(c), 0, 0], [0, 1, 0], angolo); C.a = piu(C.a, m); C.m = C.m.map((q) => piu(q, m)); C.p = C.p.map((q) => piu(q, m)) }
   const passato = limita((c.vero ?? c.t) - (c.posato ?? 0), 0, .25); c.posato = c.vero ?? c.t
   if (c.giace > 0.05) C.a[1] += 0.012 * Math.sin((c.vero ?? 0) * 5.2) * sfuma((c.t - 1) / 0.2) * (1 - sfuma((c.t - 1.9) / 0.2)) // giù, col fiatone
-  appoggia(C, c); if (c.modo) posaPeso(c, C, cap > 0 && u > 0 && u < 1 || c.t > 0.3 && c.t < stile.a); if (c.h > 0) { C.a[1] += c.h; for (const n of ['m', 'p']) for (const q of C[n]) q[1] += c.h } pesa(c, C, u > 0 && u < 1 && (rot || cap) ? Math.sin(Math.PI * u) ** .5 : 0)
+  appoggia(C, c); if (c.modo) posaPeso(c, C, cap > 0 && u > 0 && u < 1 || c.t > 0.3 && c.t < stile.a); if (c.h > 0) { C.a[1] += c.h; for (const n of ['m', 'p']) for (const q of C[n]) q[1] += c.h } pesa(c, C, u > 0 && u < 1 && (rot || cap) ? Math.sin(Math.PI * u) ** .5 : 0); if (c.modo) maniArrivano(C)
   const posto = (x, z, y = 0.012) => attorno([x, y, z], [0, 1, 0], fermo)
   C.sciVia = [0, 1].map((i) => { if (c.modo) return sciFermo(c, i, inPiedi, (n) => dado(c, n)); const dietro = (c.resta ?? 0) * (0.75 + 0.5 * dado(c, 80 + i)) * (1 - sfuma((c.t - 2.1) / 0.35)); const q = posto((i ? 1 : -1) * 0.2 + 0.1 * L, -0.12 - 0.12 * i), v = 1 - sfuma((c.t - 0.3) / 1.2); return { libero: true, p: [q[0] + (i ? 0.5 : -0.4) * v, 0.012, q[2] - 0.42 - (c.B ? 0 : 1.1 * v) + dietro], giro: fermo + (i ? 0.3 : -0.42) * (viaSci.length > 1 ? 0.24 + 0.76 * v : 1) + (i ? 1.9 : -2.4) * v } })
   if (c.modo) { suoleGiu(C, persiSci, c.t); raccoglie(c, C, persiSci, inPiedi); ripresa(c, C, (n) => dado(c, n)); piantaAppoggi(c, C, passato, persiSci, resto); talloniGiu(c, C); maniSopra(C); pieghe(c, C, passato); puntaliFuori(C) }
