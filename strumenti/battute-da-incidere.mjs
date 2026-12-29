@@ -32,5 +32,8 @@ for (const M of Object.values(LAVORETTI)) for (const p of PASSANTI) { for (const
 { const s = readFileSync('src/incontri.js', 'utf8'), da = s.indexOf('\n  voce: {'), blocco = s.slice(da, s.indexOf("esito: 'zitto' }] }", da)); if (da < 0) throw Error('manca l’incontro «voce»')
   for (const p of PASSANTI) { for (const v of VOCI) if (!v.non?.includes(p.id)) u(p.id, v.dice, 'voci di paese', { u: 'serio' }); for (const riga of blocco.matchAll(/\['p', una\(\[(.*?)\]\)(?:, \{([^}]*)\})?/g)) for (const t of testi(riga[1])) u(p.id, t, 'voci di paese', { u: riga[2]?.match(/u: '(\w+)'/)?.[1] }) } }
 
+// ── la voce che annuncia la missione finita (src/palco.js, fatta): non è di nessuno in scena, quindi la chiave è il testo da solo
+for (const { titolo } of [...MISSIONI, ...Object.values(FINALI), ...Object.values(EPILOGHI)]) { const testo = titolo + '. Fatta!'; if (!I[testo] && !L.has(testo)) L.set(testo, { chi: 'speaker', testo, chiave: testo, lingua: 'it', umore: 'felice', dove: 'premi' }) }
+
 const v = [...L.values()]; writeFileSync('diario/battute-da-incidere.json', '[\n' + v.map((x) => '  ' + JSON.stringify(x)).join(',\n') + '\n]\n'); const n = {}, d = {}; v.forEach((x) => { n[x.chi] = (n[x.chi] ?? 0) + 1; d[x.dove] = (d[x.dove] ?? 0) + 1 })
 console.log(v.length ? `${v.length} battute senza la loro voce` : 'Ogni battuta ha la voce di chi la dice', JSON.stringify(n), JSON.stringify(d), v.reduce((a, b) => a + b.testo.length, 0), 'lettere'); process.exit(A.includes('--controlla') && v.length ? 1 : 0)

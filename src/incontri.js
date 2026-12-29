@@ -78,7 +78,7 @@ export class Incontri {
   nuovoGiro() { this.smetti(); this.attesa = this.tra(PAUSE.prima); this.ignorati = 0 }
   smetti() { this.C = this.q = null; this.sentito = false }
   /** La prossima voce che gira, fra quelle non ancora sentite. */
-  prossima() { const s = this.H.storia.T.scelte, L = VOCI.filter((v) => v.quando(s) && !(this.sentite ??= new Set()).has(v)); return L[Math.floor(this.H.caso() * L.length)] ?? null }
+  prossima() { const s = this.H.storia?.T?.scelte ?? {}, L = VOCI.filter((v) => v.quando(s) && !(this.sentite ??= new Set()).has(v)); return L[Math.floor(this.H.caso() * L.length)] ?? null }
   /** Cosa può leggere chi parla. */
   contesto(C, extra = {}) {
     const H = this.H, I = this, g = this.memoria(C.chi.id); let cima = 'Di là'

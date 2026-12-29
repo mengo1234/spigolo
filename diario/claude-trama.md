@@ -466,4 +466,6 @@ Parole sue: «battute senza voce incisa non va bene, ognuna incisa con la tonali
 - Uniti main (212d049d) e le voci di audio (5a80ce24): 87 pacchetti `storia26-*`, zero battute senza voce. Rifatti i tempi della bocca con `allinea-parlato.mjs --nuove`. Costruzione riuscita.
 - La camera nuova di main (`src/inquadrature.js`) evita già chi copre: tolta la correzione in `dialogo.js`, tenuta la prova delle scelte (536 righe, 1078 tagli, 20 scelte libere).
 - Prove Node riuscite: trama-storie 18+21, capitolo 37, firma 26, compagni 20, storia 2+8+39, regia-voci, inquadrature.
-- **Aperto:** `identita-voci` si ferma alla riga 99 (fase delle labbra); da vedere se succede anche su main. Voci mai sentite in partita. `su-main.mjs` rifiuta ancora `storia26`: lo deve sbloccare la regia. Studio (guardia, segno di Toni, scelte, vestiti da vicino) in fila.
+- `identita-voci` era rossa anche su main (7f7f20ba): voleva le labbra a metà esatta, ma seguono la cadenza vera; scarto massimo misurato 0,005, limite portato a 0,01.
+- `voci` ha trovato due mancanze vere: la prima frase delle voci di paese non era preparata in anticipo (aggiunte le `aperture` di p0-p5/voce in `battute-incise.json`; vanno riportate anche in `claude/spigolo-audio`) e i 25 annunci «titolo. Fatta!» di Valquieta, storie ed epiloghi, chiesti ad audio.
+- **Aperto:** voci mai sentite in partita. Studio (guardia, segno di Toni, scelte, vestiti da vicino) in fila.

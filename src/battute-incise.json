@@ -41660,6 +41660,12 @@
   "sepp/Wie du willst. Aber wenn er stürzt, ist es deine Sache.": "Come vuoi. Però se cade, ci pensi tu."
  },
  "aperture": {
+  "p0/voce": "storia26-vocidipaese-0",
+  "p1/voce": "storia26-vocidipaese-1",
+  "p2/voce": "storia26-vocidipaese-2",
+  "p3/voce": "storia26-vocidipaese-3",
+  "p4/voce": "storia26-vocidipaese-3",
+  "p5/voce": "storia26-vocidipaese-4",
   "p0/consiglio": "incontri-luca-0",
   "p0/sfotto": "incontri-luca-neve26-0",
   "p0/smarrito": "incontri-luca-neve26-1",
