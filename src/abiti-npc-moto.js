@@ -97,4 +97,33 @@ export const MOTO_PISTA = /* glsl */`
         dp += raggio*forza;
       }
       t += vec3(dot(a.xyz,dp),dot(b.xyz,dp),dot(c.xyz,dp));
+    }
+    // Solo il pannello posteriore del guscio da pista. La vita ruota
+    // con le due anche. La presa si allenta in seduta e in allaccio.
+    if (guscio && chi.x == 15. && chi.w < 31.5 && vVia < 8. && y < 1.35
+        && position.z < -.02 && x < .215 && cella(215).y == -5.) {
+      vec4 anca = cella(212);
+      float altra = cella(213).w;
+      float carico = clamp(3.1*(anca.w-altra),-1.,1.);
+      float attiva = 1.-smoothstep(1.78,1.92,max(anca.w,altra));
+      float forza = attiva * (1.-smoothstep(4.,8.,vVia)) * (chi.w == 15. ? .58 : 1.)
+                  * (1.-smoothstep(.15,.215,x));
+      float latoCorto = position.x*carico;
+      float raccolta = (y-1.063-.37*latoCorto-.086*abs(carico))/.112;
+      float ruga = max(0.,1.-raccolta*raccolta);
+      float tensione = forza*smoothstep(.02,.14,-position.z)*(.0085+.0009*abs(carico));
+      float profondita = tensione*ruga*ruga;
+      float derivata = -4.*tensione*raccolta*ruga/.112;
+      // Il centro segue il bacino. All'esterno la tela risale prima
+      // del giro coscia. Lascia libero il taglio stretto della tavola.
+      float coda = forza * smoothstep(.080,.133,-position.z) * smoothstep(.086,.096,anca.x)
+                 * (1.-smoothstep(.705,1.15,y));
+      float angoloCoda = smoothstep(.070,.168,x);
+      float dy = coda*(-.030+.032*angoloCoda-.003*smoothstep(.807,.883,y)+.035*latoCorto);
+      float dz = coda*.043*(1.-angoloCoda)*(1.-smoothstep(.88,1.055,y))-profondita;
+      vec3 scarto = vec3(0.,dy,dz);
+      t += vec3(dot(a.xyz,scarto),dot(b.xyz,scarto),dot(c.xyz,scarto));
+      vec3 gradiente = vec3(-.37*carico,1.,0.)*(-normal.z*derivata);
+      gradiente -= normal*dot(normal,gradiente);
+      nn -= vec3(dot(a.xyz,gradiente),dot(b.xyz,gradiente),dot(c.xyz,gradiente));
     }`

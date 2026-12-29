@@ -27,5 +27,9 @@ export function piegaVita(t, lato, dietro, carico) {
   // Sul lato disteso una trazione larga contrasta la raccolta,
   // anche quando rimane un solo anello fra elastico e petto.
   const tiro = Math.max(0, 1-((t-.427)/.114)**2)*Math.max(0,-u)
-  return tela * ((.010+.009*u)*(cresta*cresta - .46*gola*gola) - .009*tiro*tiro)
+  // Le sezioni rade passano a .495 dietro. Incava la tela sopra la raccolta
+  // fino a quella fila, con una diagonale che si inverte in curva.
+  const centro = Math.max(0,1-((t-.414-.081*u)/.097)**2)
+  const ponte = -.005*centro*centro*Math.max(0,1-5*u*u)
+  return tela * (ponte + (.0115+.0105*u)*(cresta*cresta - .46*gola*gola) - .009*tiro*tiro)
 }
