@@ -1,5 +1,10 @@
 # Tute, attrezzi, divise e vestiti (ramo `claude/spigolo-tute-attrezzi`)
 
+**PRONTO PER MAIN: `9b5dde9d`** (il commit dopo cambia solo questo diario). La spinta su main la fa la regia. `PROVA=1 su-main` verde: unione con main 07ebec6c, costruzione, tagli-vestiti, giacche-pista, rifiniture-pista, colletto-camicia, protetti-urti.
+- Dentro c'è già la **strisciolina sul fianco dell'orlo**: elastico, tasche e tessera non seguivano la nuova misura della giacca (`sulCorpo` non riconosceva le rifiniture). Ora sì, in tutte le giacche. Anche la punta dietro è tolta e i calzoni rientrano sotto l'elastico.
+- Prove Node, prima dell'ultima unione e della strisciolina: 618, di cui 159 rosse; 158 sono rosse uguali anche in main da solo, l'altra (`suono-luoghi`) misura il tempo e da sola è verde. Dopo: solo le prove dette sopra.
+- Il lavoro nuovo su gambe e pantaloni è a parte e arriva con un secondo ingresso.
+
 Base: `codex-corpi` 8524082. Chiesto da Fabio: gli sciatori in pista sembravano di plastica accanto al protagonista; poi più modelli di tute, pantaloni meno grezzi, la forma dello sciatore piegato, e divise, camerieri e après-ski.
 
 ## Che cosa mancava agli sciatori di pista
@@ -52,9 +57,6 @@ Le stampe, i calzoni, le divise e i vestiti delle feste sono disegno: zero trian
 ## Difetti rimasti
 - A mezza piega si vede un po' più di cintola dei calzoni davanti; da seduti, sulla tuta bianca, resta un angolo della giacca un po' vivo sul fianco e qualche grinza piccola sotto il cavallo.
 - A braccia alzate il colletto ora si alza intero (media delle ossa vicine, vela più stretta sulle spalle); resta una piega scura piccola sulla spalla. Con la testa girata o china è a posto.
-- A braccia alzate la manica si strozza alla spalla e si gonfia in mezzo: c'era già prima del colletto.
-  Provato insieme a `claude/spigolo-figure` 58af1533 (copia di prova, non spinta): lì è corretto e il colletto regge.
-- Unendo le due cose c'è un solo conflitto, in `src/persone-corpo.js`, sulle righe `tipo == 2` e `tipo == 3`: tenere tutte e due le righe di `spigolo-figure` e, solo in `tipo == 2`, aggiungere `vela` (la definizione, `&& !vela` in `man`, e `if (vela && vUvp.x > .12) q += vec2(.31, .43);` prima di `vec2 f`).
 
 Fogli prima e dopo: `prove/fogli/tute-orlo.jpg`, `tute-seduti.jpg`, `tute-ascella.jpg`, `tute-colletto.jpg` (anche braccia alzate e testa girata).
 
