@@ -43,7 +43,12 @@ export function presaSagoma(J,i) {
   const p=b.p, radice=w.clone().sub(p).dot(x)*1000
   const doppio=secondo ? J.bastoni[1].p.clone().sub(p).dot(y)*1000 : 0
   const punto=(v,u,a,r)=>v.copy(p).addScaledVector(x,u*.001).addScaledVector(y,a*.001).addScaledVector(z,r*.001)
-  b.presa={lato,radice,doppio,punto}
+  // Inserire ciascun anello intero lungo l'avambraccio. Spostare solo
+  // i vertici esposti torce la prima fila di triangoli con due manici.
+  function infila(v,mm) {
+    v.addScaledVector(avanti,-mm*.001)
+  }
+  b.presa={lato,radice,doppio,punto,infila}
   return b.presa
 }
 
@@ -66,10 +71,10 @@ const muffola=[
 // sezione. I tre appoggi interni continuano a seguire il profilo muffola.
 const nocche = [
   null,
-  [[-42,34,237],[-23,47,238],[0,49,236],[22,45,233],[39,33,229]],
+  [[-42,34,237],[-23,49,234],[0,49,233],[22,47,230],[39,33,229]],
   [[-46,31,289],[-23,46,289],[0,45,282],[22,46,279],[42,30,275]],
   [[-43,30,347],[-22,47,341],[0,40,337],[15,45,327],[39,30,331]],
-  [[-38,30,402],[-30,40,405],[3,38,403],[28,35,405],[35,30,398]]
+  [[-38,30,402],[-30,40,405],[3,41,408],[28,35,405],[35,30,398]]
 ]
 function muffolaVicina(P,v,k,j) {
   const settore=j%8
@@ -118,7 +123,14 @@ function opponente(P,semplice) {
     }
     const a=TAU*j/(semplice ? 6:8)
     v.copy(p).addScaledVector(fascia,r*cos(a)).addScaledVector(fianco,r*sin(a))
+    // L'imbottitura si prolunga verso l'unghia. Lato del manico, radice
+    // e polpastrello restano sui campioni di presa, anche con due aste.
+    if (semplice && i===4 && j%6<=3) {
+      v.addScaledVector(asse,j%3===0 ? 2 : 3.5)
+      v.addScaledVector(fascia,1.5*cos(a))
+    }
     P.punto(v,v.x,v.y,v.z)
+    if (semplice && !k) P.infila?.(v,18)
   }
 }
 
@@ -130,11 +142,26 @@ export function guantoSagoma(B,P,griglia,zona,lod) {
       const a=j*TAU/6, r=[.72,1,1,.2][k]
       const y=[-61,-30,P.doppio+24,P.doppio+42][k]
       P.punto(v,42*r*pieno(cos(a),.85)+P.radice*[1,.45,0,0][k],y,39*r*pieno(sin(a),.85))
+      if (!k) P.infila?.(v,11)
     },zona)
     return
   }
-  griglia(B,5,8,(k,j,v)=>muffolaVicina(P,v,k,j),zona)
-  griglia(B,3,6,opponente(P,true),zona,null,.56)
+  // Tela opaca sulla muffola, rinforzo satinato sul pollice. La seconda
+  // tinta del guanto sfuma dal palmo fino al risvolto alle estremità delle
+  // dita. Usiamo gli indici dei quadri per non sdoppiare vertici e normali.
+  griglia(B,5,8,(k,j,v)=>{
+    muffolaVicina(P,v,k,j)
+    if (!k) P.infila?.(v,14)
+  },zona,null,.25)
+  if (B) {
+    const inizio=B.I.length-5*8*6
+    // Tre campioni sul palmo, poi i due anelli dell’estremità.
+    for (let k=1;k<4;k++) for (let j=1;j<=3;j++) {
+      B.Z[B.I[inizio+6*(8*k+j)]]=zona+1
+    }
+    for (let q=inizio+4*8*6;q<B.I.length;q++) B.Z[B.I[q]]=zona+1
+  }
+  griglia(B,3,6,opponente(P,true),zona,null,.45)
 }
 
 // Le cinque dita sono riservate alla fila vicina. Zone e triangoli
@@ -167,7 +194,7 @@ const LIBERA=[
   [[-8,33,27,0],[24,40,28,0],[56,47,28,2],[86,45,26,9],[106,35,20,19],[112,8,5,24]],
   // I due poli, a -10 e 114 mm sull'asse, sono il riferimento di presa-portasci.js.
   [[-10,0,0,0],[44,47,30,1],[97,41,25,7],[114,0,0,0]],
-  [[-6,34,28,0],[66,50,31,4],[110,18,11,17]],
+  [[-6,29,27,0],[66,50,31,4],[110,18,11,17]],
 ]
 export function manoLibera(w,q,lod) {
   const n=[8,6,4][lod]
