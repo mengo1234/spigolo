@@ -22,12 +22,22 @@ Su main: abiti e corpi `bee812d7`, alberi `33f59caf`, volto guanti e piantata `d
 - **Figure** (`src/figure-forme.js`, `src/persone-corpo.js`): profilo tondo e continuo con la coscia, stoffa che cade, corporature e stature diverse. I minori non hanno nessuna forma da adulto: lo garantisce `prove/figure-misure.mjs` su 600 minori.
 - **Cambio presa**: era rossa anche su main. La punta del bastone correva a 7,7 m/s mentre l'avambraccio le passava accanto e la torsione finiva nel braccio. Ora 6,2 m/s, e nella conduzione il busto sta a 32 gradi e non a 36. La spinta a 30 fotogrammi resta appena sotto il limite (59,94 su 60).
 - **Tavola**: chi stringe gli attacchi da seduto porta le mani alla cinghia (`accompagnaMani` in `src/braccia-seduta.js`).
+- **Braccia conserte**: una posa sola per tutti, anche per chi ha il piumino. Mani dietro la schiena sopra la gonna.
+- **Gonna**: in mezzo i due lati si scavalcavano e da dietro si vedeva uno strappo. Chiuso.
+- **Trecce**: si appoggiano alla giacca, prima stavano per aria.
+- **Camicia nei calzoni di cuoio**: scende dritta dal petto alla cintura e la cintura segue la vita.
+
+## Quanto costa
+
+Venti persone vicine, sui Mac, main e ramo alternati quattro volte nello stesso giro (`prove/spigolo-figure.mjs`, parte `ms`): main 75,6 / 76,1 / 76,5 / 76,4 ms, ramo 78,1 / 78,5 / 78,7 / 78,4. Circa 2,3 ms in più, limite 3.
+
+La forma nuova del petto portava la differenza a circa 6,6 ms. Per ora il petto resta quello di prima; la forma nuova aspetta nel ramo `claude/spigolo-figure-petto` finché non si capisce perché costa.
 
 ## Prove
 
 Verdi: cambio-presa, figure-misure (0 fuori su 48000), vestiti-pose, figure-cappelli, figure-giunture, gente-viva, mani-cinghia, guanti-sagome, figure-lontane, mondo-npc, mondo-orli, mondo-vestiti-famiglia.
 
-Rosse anche senza le mie modifiche: misure-sagome (0,715 su main, 0,710 qui, limite 0,45), snodi-folla. `mondo-postura-sagome` ha un elenco di pose già vecchio su main; io ne aggiungo due, le conduzioni 15 e 16.
+Rosse anche senza le mie modifiche: cappucci-giacca, panca-calzoni (qui un po' peggio: i calzoni entrano nella panca fino a 57 mm, su main 43), misure-sagome (0,715 su main, 0,710 qui, limite 0,45), snodi-folla. `mondo-postura-sagome` ha un elenco di pose già vecchio su main; io ne aggiungo due, le conduzioni 15 e 16.
 
 ## Dove i lavori si toccano
 
@@ -40,3 +50,7 @@ Rosse anche senza le mie modifiche: misure-sagome (0,715 su main, 0,710 qui, lim
 - Puntali che scivolano da 51 a 134 mm in alcune spinte.
 - Entrata del braccio sulla tavola; ginocchia che si invertono nelle pose 8, 11 e 21; la taglia 6 è al limite.
 - Piede degli alberi non guardato; un avviso della scheda grafica sul volto.
+- Il petto nuovo, da far costare meno.
+- Fondo dei calzoni che affonda nella panca da seduti.
+- Segno scuro fra spalla e collo a braccia dritte in alto; bordo alto della fascia che sporge dalla fronte; corporature ancora poco diverse fra loro; manica a sbuffo che pende larga a braccia alzate (anche prima).
+- Le figure nuove sono state viste nello studio, non ancora in partita.

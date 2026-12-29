@@ -3,11 +3,11 @@
 /** quota a riposo → [largo, davanti, dietro]: per quanto si moltiplica la distanza dal centro del corpo. Sopra l'ultima e sotto la prima quota vale l'estremo. */
 const GIACCA = [[.78, .99, .86, .93], [.85, .98, .845, .905], [.90, .885, .775, .865], [.95, .835, .80, .885], [1.0, .82, .83, .858], [1.05, .885, .853, .853], [1.10, .98, .879, .834], [1.15, 1, .913, .855], [1.20, 1, .95, .897], [1.25, 1, .98, .936], [1.31, 1, 1, 1]]
 // Il maglione è più corto e sta più vicino della giacca; la camicia infilata nei calzoni di cuoio segue il petto e la vita.
-const MAGLIONE = GIACCA.map(([y, x, a, d]) => [y, x * .97, a * .95, d * .97]), CAMICIA = [[.98, .84, .72, .84], [1.05, .86, .72, .83], [1.12, .90, .75, .81], [1.20, .94, .82, .87], [1.25, .97, .88, .92], [1.31, 1, 1, 1]]
+const MAGLIONE = GIACCA.map(([y, x, a, d]) => [y, x * .97, a * .95, d * .97]), CAMICIA = [[.98, .77, .70, .82], [1.05, .81, .72, .83], [1.085, .85, .735, .82], [1.12, .88, .75, .81], [1.20, .90, .82, .87], [1.25, .935, .88, .92], [1.31, .98, 1, 1], [1.335, 1, 1, 1]]
 const LARGHI = {
   giacca: GIACCA, cappuccio: GIACCA, piumino: GIACCA, dotazione: GIACCA, maglione: MAGLIONE, camicia: CAMICIA,
   calzoni: [[.86, 1, 1, 1], [.90, .97, .97, .97], [.925, .93, .80, .92], [.95, .88, .66, .87]],
-  cuoio: [[.74, 1, 1, 1], [.80, .985, .92, .98], [.85, .915, .76, .92], [.90, .87, .70, .89], [.96, .82, .68, .885], [1.0, .795, .68, .885], [1.02, .785, .69, .89], [1.04, .82, .70, .90], [1.06, .885, .71, .91]],
+  cuoio: [[.74, 1, 1, 1], [.80, .985, .92, .98], [.85, .915, .76, .92], [.90, .885, .71, .89], [.96, .86, .70, .895], [1.0, .84, .705, .90], [1.02, .86, .715, .905], [1.04, .88, .73, .915], [1.06, .945, .745, .925]],
 }
 const S = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }
 // una tabella al mezzo centimetro, raccordata senza spigoli (Hermite con le pendenze dei vicini)
