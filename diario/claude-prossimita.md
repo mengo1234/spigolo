@@ -1,8 +1,11 @@
 # Persone che capiscono la situazione · ramo `claude/spigolo-prossimita`
 
 - **Fatto:** i sei difetti delle prime foto, amici, famiglia, pericolo sentito (spento), memoria lunga, bambini in salvo. Prove Node tutte giuste.
-- **Visto in partita:** VISTO
-- **Prossimo passo:** gli agganci qui sotto, poi un giro.
+- **Visto in partita:** avvicinamento, blocco, insistenza, spalle e amici (giro Mac 52408258050). **Non visti in partita:** memoria, attesa di chi parla, bambini in salvo, scuola, famiglia, pericolo e i passi corti: la prova sul PC è stata tolta dalla fila prima di partire.
+- **Memoria:** fatta, prove Node giuste; mancano le foto e l'aggancio in `main.js`.
+- **Attesa di chi parla:** fatta, prove Node giuste; mancano le foto e chi apre il discorso.
+- **Bambini in salvo:** fatti, prove Node giuste; mancano le foto e gli agganci. Finché non ci sono, in partita i bambini possono ancora cadere.
+- **Prossimo passo:** una prova sul PC con `prove/spigolo-prossimita.mjs`, filtro `^(parla|memoria|salvi-.*|scuola|famiglia|colpo-vicino)$`; guardare, correggere, poi gli agganci qui sotto.
 
 ## La gente si ricorda di te (`src/memoria-incontri.js`)
 Il nervoso passa in un paio di minuti; il fatto resta: un blocco qualche discesa, uno spavento a un bambino quattro ore di gioco, un urto dieci, rissa e furto più di un giorno (tempo in cui si dimezza). 96 persone, via prima i fatti lievi e vecchi. Ti riconosce chi ti vede bene da vicino, dal viso o dagli stessi vestiti. Poi sguardo storto, un passo di lato, avvisa l'amico, borbotta, o fa finta di niente: due per volta, mai la stessa scena di fila. Scuse, aiuto, da bere e spazio lasciato fanno pace; chi hai aiutato ti saluta. Per i bambini se ne ricorda il grande.
