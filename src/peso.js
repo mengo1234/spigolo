@@ -8,11 +8,9 @@ import { GATTO, SLITTA } from './fisica-mezzi.js'
 import { vivo } from './vivo.js'
 import { pavimentoRotto } from './breccia.js'
 import { CARENE, Lago, plana } from './sull-acqua.js'
+import { GHIACCIO, spessore, reggeGhiaccio } from './lago-ghiaccio.js'
 
-/** Il ghiaccio: 32 cm alla sponda, più niente a `fino` metri da riva. Regge 3,5 kg per centimetro al quadrato (la regola di chi ci cammina sopra). */
-export const GHIACCIO = { sponda: 0.32, fino: 11, regge: 3.5 }
-export const spessore = (dentro) => GHIACCIO.sponda * limita(1 - dentro / GHIACCIO.fino, 0, 1)
-export const reggeGhiaccio = (dentro, massa) => GHIACCIO.regge * (spessore(dentro) * 100) ** 2 >= massa
+export { GHIACCIO, spessore, reggeGhiaccio } // quanto è spesso il ghiaccio, punto per punto: src/lago-ghiaccio.js
 /** Quanto affonda un mezzo nella neve soffice: la pressione conta più del peso, e in corsa si galleggia. */
 /** Un mezzo in acqua: quanto pesca appena rotto il ghiaccio (m), in quanti secondi si riempie, quanto pesca quando l'acqua arriva a chi guida, fin dove guada. */
 export const NAUFRAGIO = { gatto: { pesca: 0.9, riempie: 14, gola: 1.95, guada: 1.0, alto: 2.8, buco: 3.8 }, slitta: { pesca: 0.35, riempie: 7, gola: 1.1, guada: 0.3, alto: 1.2, buco: 1.9 } }
@@ -77,13 +75,13 @@ export class Peso {
       if (!cede) { q.pesca = 0; if (D > 2 && v > 1 && Math.random() < dt * 1.5) this.G.A?.suono?.nota?.(caso(160, 340), 0.5, 0.05); f.vx *= 1 - dt * 0.05 } // il ghiaccio canta
       else if (fondo < N.guada) { giu = fondo; f.bagnato = true; f.frena(f.v - Math.sign(f.v) * Math.min(v, 1.6 * dt)); this.canale(q, f, N, D); if (v > 0.3 && Math.random() < dt * 16) this.schizzi(f, 2, 0.4) } // vicino a riva il gatto rompe il ghiaccio e tocca il fondo: guada, e può tornare indietro
       else if (!G) { // la motoslitta lanciata plana finché ha velocità, senza soglie: gli stessi conti di chi scia (sull-acqua.js)
-        const s = (q.piana ??= { z: 0.02, v: 0 }), era = s.v = v; plana(s, CARENE.slitta, dt, 1 - 0.3 * Math.abs(f.sterzo), 1.2 + 2.2 * Math.max(0, q === this.G.q ? this.G.c.gas : 0)); f.frena(Math.sign(f.v) * (v + s.v - era)); f.om *= Math.exp(-dt * 2.5); f.bagnato = true; giu = s.z; this.schizzi(f, v > 4 ? 5 : 2, 0.4 + v * 0.045); if (s.z > 0.42) this.cede(q, N, G, D, v)
+        const s = (q.piana ??= { z: 0.02, v: 0 }), era = s.v = v; plana(s, CARENE.slitta, dt, 1 - 0.3 * Math.abs(f.sterzo), 1.2 + 2.2 * Math.max(0, q === this.G.q ? this.G.c.gas : 0)); f.frena(Math.sign(f.v) * (v + s.v - era)); f.om *= Math.exp(-dt * 2.5); f.bagnato = true; giu = s.z + 0.19 * limita(1 - (v - 6) / 26, 0.45, 1) /* il cingolo pesca sempre: è la pancia che plana, non la gomma */; this.schizzi(f, v > 4 ? 5 : 2, 0.4 + v * 0.045); if (s.z > 0.42) this.cede(q, N, G, D, v)
       } else this.cede(q, N, G, D, v)
     } else if (q.piana) { if (q.piana.z > 0.25) f.frena(f.v * 0.7); q.piana = null }
     if (!D && !sul && v > 0.5 && !f.aria && this.torrente(f.x, f.z)) { f.bagnato = true; f.frena(f.v - Math.sign(f.v) * Math.min(v, (G ? 0.8 : 3.4) * dt)); this.schizzi(f, Math.random() < 0.6 ? 3 : 1, 0.7) }
     giu ??= sul || f.aria ? 0 : affonda(q.T.di, this.fresca(f.x, f.z), v); f.sotto = (f.sotto ?? 0) + (giu - (f.sotto ?? 0)) * (1 - Math.exp(-dt * 5)); return false
   }
-  canale(q, f, N, D) { const u = q.ultimoBuco; if (D < 9.8 && (!u || Math.hypot(f.x - u[0], f.z - u[1]) > N.buco * 0.95) && !this.lago.buco(f.x, f.z)) { q.ultimoBuco = [f.x, f.z]; this.buco(f.x, f.z, N.buco); this.schizzi(f, 16, 1) } }
+  canale(q, f, N, D) { const u = q.ultimoBuco; if (this.lago.spesso(f.x, f.z) > 0.03 && (!u || Math.hypot(f.x - u[0], f.z - u[1]) > N.buco * 0.95) && !this.lago.buco(f.x, f.z)) { q.ultimoBuco = [f.x, f.z]; this.buco(f.x, f.z, N.buco); this.schizzi(f, 16, 1) } }
   /** Il ghiaccio, o la planata, non tiene più: da qui il mezzo galleggia un momento e poi si riempie. */
   cede(q, N, G, D, v) {
     const f = q.f; q.rotto = true; q.scosso = true; q.ultimoBuco = null; this.canale(q, f, N, D); this.schizzi(f, G ? 60 : 30, G ? 1.8 : 1.1)
@@ -147,7 +145,7 @@ export class Peso {
     this.volava = !!d.aria && !d.mezzo
     { const S = this.G.S, X = S?.R?.extra; this.lago.vale = !!(S && !S.demo && !S.passi && !X?.gare?.attiva && !X?.gare?.griglia); this.salva(dt); this.lago.mondo(d, dt, S, A) }
     if (d.mezzo || this.lago.vale && this.M.pedone) return /* da qui in giù resta il vecchio salvataggio, per le gare e per chi non ha l'uomo a piedi */; if (this.bagno) { this.bagno.t += dt; d.v *= Math.exp(-dt * 5); if (this.bagno.t > 1.7) { const P = this.bagno; this.bagno = null; d.caduta = null; A.sposta?.(P.x, P.z, P.r); A.avviso?.('Fuori dall’acqua, zuppo e gelato!', 'occhio', 2600) } return }
-    const D = this.dentro(d.x, d.z), buco = D && this.buchi.some((b) => Math.hypot(b.x - d.x, b.z - d.z) < b.r * 0.85); if (D > 0 && !d.aria && !d.caduta && (buco || !reggeGhiaccio(D, SCIATORE)) && this.tetto(d.x, d.z, d.y) === null) {
+    const D = this.dentro(d.x, d.z), buco = D && this.buchi.some((b) => Math.hypot(b.x - d.x, b.z - d.z) < b.r * 0.85); if (D > 0 && !d.aria && !d.caduta && (buco || this.lago.aperta(d.x, d.z, SCIATORE)) && this.tetto(d.x, d.z, d.y) === null) {
       const c = this.M.paesaggio.centro, l = Math.hypot(d.x - c[0], d.z - c[1]) || 1, ux = (d.x - c[0]) / l, uz = (d.z - c[1]) / l; let k = 1; while (k < 60 && this.M.paesaggio.riva(d.x + ux * k, d.z + uz * k) < 7) k++; if (!buco) this.buco(d.x, d.z, 1.1); this.schizzi({ x: d.x, y: d.y ?? this.M.paesaggio.livello, z: d.z, vx: 0, vz: 0 }, 24, 1); this.bagno = { t: 0, x: d.x + ux * k, z: d.z + uz * k, r: Math.atan2(ux, -uz) }; d.immune = 0; d.caduta = { t: 0, causa: 'avanti', lato: 1, s: 0, v0: d.v }; A.avviso?.('Il ghiaccio ha ceduto!', 'occhio', 1700)
     }
   }

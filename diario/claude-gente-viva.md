@@ -1,3 +1,9 @@
+**Pronto per main: `83fd302d`** (terzo giro, gli scatti; main unita fino a 928ce355). Non l'ho portato io su main perché il mio incarico lo vieta: lo fa la regia. Quello che viene dopo questo hash sul ramo è lavoro ancora aperto (percorsi, meno copione).
+
+- Prove: 106 fatte sul ramo unito con cac5a6c6. 15 rosse, 13 lo sono anche su main con lo stesso errore. Le altre due: `appoggi-pedule` era colpa mia (corretta qui: chi camminava staccava tutti e due i piedi), `gente-insieme` va a sorte (stessa prova, otto semi: main rossa 4 volte, questo ramo 1).
+- Altre 60 prove già rosse su main prima di questo giro le ho rilanciate con 100 secondi di tempo: restano rosse, 59 su 60 arrivate in fondo; non le ho confrontate una per una con la main di oggi.
+- Dopo l'ultima unione ho rifatto solo le sedici del pezzo e delle casette, e la costruzione.
+
 # Gente viva — chi scia e chi fa festa
 
 Ramo `claude/spigolo-gente-viva`. Fabio: «troppo scriptati, a scatti, non fluidi»; chi scia va troppo veloce e non lascia tracce; alla festa e in rifugio sono rigidi, fanno sempre la stessa cosa, in fretta, e ricominciano.

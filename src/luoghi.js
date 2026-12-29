@@ -127,6 +127,7 @@ export class Luoghi {
     this.t += dt; this.S = S; const d = S?.d; if (!d || !this.collega()) return
     // il fiato trattenuto: in volo e dopo una botta il mondo si ferma, e torna piano
     const C = d.caduta, vuole = d.aria > 0.3 ? 1 : C && (C.t ?? 0) > 0.35 && (C.t ?? 0) < 2 ? 0.9 : 0; if (vuole !== this.trattiene || this.s.sospesi) { this.trattiene = vuole; this.s.trattieni(vuole) }
+    this.s.posto = this; this.fresca = d.aria ? this.fresca ?? 0 : (this.fresca ?? 0) * 0.98 + 0.02 * limita(d.fresca ?? 0, 0, 1) // chi spara chiede da qui dove siamo (src/armi-suoni.js)
     if (this.t < this.dopo) return; const passati = Math.min(1, this.t - (this.ultimo ?? this.t)); this.ultimo = this.t; this.dopo = this.t + 0.1
     const M = S.giro && S.R?.mondo; if (!M?.grezza || !M.coperto) { for (const L of Object.values(this.letti)) L.vai(0); this.eco.posto({}); return }
     const e = camera?.matrixWorld?.elements, l = e && Math.hypot(e[0], e[2]); this.destra = l ? [e[0] / l, e[2] / l] : null
