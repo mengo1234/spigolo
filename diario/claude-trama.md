@@ -444,3 +444,10 @@ Nei dialoghi, con le braccia in alto, la maglia faceva un'ala dal costato al gom
 - **Prova:** `node prove/vestiti-pose.mjs [foto.png] [capi] [pose]`, senza browser. `PRIMA=1` mostra com'era, `PRONTI=file` tiene i capi già cuciti. Stoffa a ponte con le braccia alzate: da 4-5 cm a meno di 1; massimo in tutte le pose 1,3 cm.
 - Rosse anche senza le mie modifiche, con lo stesso errore: `cappucci-giacca`, `divisa`, `maniche-festa`, `ghette-festa`, `contatti-conversazione`.
 - **A persone, gesti, volti:** ho toccato `persone-corpo.js` e una riga di `corpo-attore.js`. Cuoio e dirndl tengono la regola di prima.
+
+### Voci: nessuna battuta senza la sua (chiesto da Fabio il 29/12)
+Parole sue: «battute senza voce incisa non va bene, ognuna incisa con la tonalità diversa di quel NPC». Vale più della regola «solo testi».
+- `node strumenti/battute-da-incidere.mjs [indice]` ora prende anche le frasi scritte dentro le prove in pista, i lavoretti e le voci di paese, e accetta solo una voce col nome di chi parla. Con `--controlla` esce con errore se ne manca una.
+- Contro l'indice di `claude/spigolo-audio` (f66c228b) mancano 554 battute: le quattro storie, «dopo la storia» (66), le voci di paese (72) e le frasi in pista della trama che il vecchio elenco saltava. Elenco in `diario/battute-da-incidere.json`.
+- **A audio:** in `incidi` (`strumenti/timbri.py`) mancano `p0` → luca e `p3` → otto. Otto ha 81 battute.
+- Le storie non vanno su main finché `--controlla` non passa.
