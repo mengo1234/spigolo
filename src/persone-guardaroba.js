@@ -1,5 +1,5 @@
 // Il guardaroba: da un tipo e da un seme nasce una persona, sempre la stessa. Nessun marchio: solo tinte e disegni.
-import { POSTO as P, DISEGNO as D, tingi, numeri, copri } from './persone-corpo.js'
+import { POSTO as P, DISEGNO as D, tingi, numeri, copri, cresceTesta } from './persone-corpo.js'
 import { marcaPer, POSTI_ATLANTE } from './marche.js'
 import { SCARPE } from './scarpe-gente.js'
 import { corporatura } from './figure-forme.js'
@@ -76,7 +76,7 @@ export function vesti(tipo, seme, senza = {}) {
     c(capi.some(x => x.n === 'guanti') ? 'sottoGuanto' : tuta.n === 'piumino' ? 'sottoTrapunta' : 'sottoManica', P.sopra, D.liscio)
   }
   // chi sta sotto e chi sopra: i calzoni entrano sotto la giacca, la camicia dentro i calzoni di cuoio
-  for (const x of capi) { if (x.n === 'calzoni') { x.stringi = [.82, .87, -.026]; x.cima = .95; x.cavallo = .17 } if (x.n === 'maglione' && capi.some((q) => q.n === 'cuoio')) { x.taglia = 'camicia'; x.fondo = .99; x.stringi = [1.10, 1.055, -.026] } if (x.n === 'cuoio') { x.gonfia = nudo ? .002 : .012; if (nudo) x.cima = .965 } }
+  for (const x of capi) { if (x.n === 'gambe' && capi.some((q) => q.n === 'cuoio')) x.taglia = 'calze'; if (x.n === 'calzoni') { x.stringi = [.82, .87, -.026]; x.cima = .95; x.cavallo = .17 } if (x.n === 'maglione' && capi.some((q) => q.n === 'cuoio')) { x.taglia = 'camicia'; x.fondo = .99; x.stringi = [1.10, 1.055, -.026] } if (x.n === 'cuoio') { x.gonfia = nudo ? .002 : .012; if (nudo) x.cima = .965 } }
   if (donna && !nudo && !bimbo && capi.some((x) => x.n === 'dirndl')) for (const x of capi) if (x.n === 'busto') { x.sfila = 1.30; x.stringi = [1.368, 1.322, -.026] }   // sotto il corpetto la pelle non serve
   if (!capi.some((x) => x.n === 'calzoni')) for (const x of capi) if (SCARPE.includes(x.n)) x.alto = 1
 
@@ -87,7 +87,7 @@ export function vesti(tipo, seme, senza = {}) {
   if (['tirolese', 'colbacco', 'corna'].includes(cappello) && ['ricci', 'ciuffo'].includes(chioma)) chioma = 'corti'
   if (capi.some((c) => c.n === 'cappuccio') && ['lunghi', 'coda'].includes(chioma)) chioma = seme & 1 ? 'caschetto' : 'raccolti' // i capelli lunghi passerebbero dentro il cappuccio
   const testa = maestra ? 'maestro' : 'tu', taglio6 = (seme * 5 + TIPI.indexOf(tipo)) % 6
-  num[1][1] = chioma === null ? r.fra(.12, .55) : 1; num[1][3] = chioma === 'corona' ? .4 : chioma === 'corti' ? (taglio6 % 5 === 0 ? .5 : .12) : .1; num[1][4] = casco ? 1 : 0; num.push([P.viso + 3, forma.viso ?? forma.donna, forma.bambino, nudo ? 1 : 0, chioma === 'corona' ? 1 : 0]) // capelli dipinti sotto le ciocche, stempiatura; e la forma della testa, per disegnare al posto giusto
+  num[1][1] = chioma === null ? r.fra(.12, .55) : 1; num[1][3] = chioma === 'corona' ? .4 : chioma === 'corti' ? (taglio6 % 5 === 0 ? .5 : .12) : .1; num[1][4] = casco ? 1 : 0; num.push([P.viso + 3, forma.viso ?? forma.donna, bimbo ? 1 : cresceTesta(forma) * 4, nudo ? 1 : 0, (chioma === 'corona' ? .5 : 0) + (vecchio && !nudo ? .25 : 0)]) // capelli dipinti sotto le ciocche, stempiatura; e la forma della testa, per disegnare al posto giusto
   if (chioma && casco && cappello !== 'marmotta') c('sottoCasco', P.capelli, D.ciocche, { testa, seme: taglio6 })
   if (chioma && !casco && cappello !== 'marmotta') c(chioma, P.capelli, D.ciocche, { testa, seme: taglio6 }); const lana = cappello === 'berretto' ? 'berretto' + (tipo === 'dj' ? 6 : [0, 1, 2, 3, 4, 5, 7, 9, bimbo ? 0 : 8, bimbo ? 3 : 2][(seme * 7 + TIPI.indexOf(tipo) * 3) % 10]) : cappello === 'fascia' ? 'fascia' + (tipo === 'anni80' ? 3 : seme % 3) : ['tirolese', 'colbacco'].includes(cappello) ? cappello + (tipo === 'leopardo' ? 2 : seme % (cappello === 'colbacco' ? 2 : 3)) : cappello === 'corna' ? 'corna0' : null // di maglia: le forme stanno in berretti.js, qui solo quale
   if (lana) { const [, a, b] = LANE[lana]; t(P.cappello, parseInt(a.slice(1), 16), .95); t(P.cappello + 1, parseInt(b.slice(1), 16), .95); c(cappello, P.cappello, D.liscio); capi.at(-1).da = 3 } // la forma leggera, solo per chi è oltre i 50 metri

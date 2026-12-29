@@ -5,7 +5,7 @@ import * as T from 'three'
 import { K, vesti, lane } from './figure-tela.mjs'
 globalThis.document ??= { createElement: () => new OffscreenCanvas(1, 1), createElementNS: () => new OffscreenCanvas(1, 1) }
 const { cappello } = await lane(), { LANE } = await import('../src/persone-guardaroba.js'), { calzaLana: calza } = await import('../src/figure-forme.js')
-const NA = 48, NS = 26, S0 = .12, S1 = 1.98, PRIMA = !!process.env.PRIMA
+const NA = 48, NS = 31, S0 = .12, S1 = 2.352 /* 135 gradi: fin sotto i paraorecchi */, PRIMA = !!process.env.PRIMA
 const dir = Array.from({ length: NA * NS }, (_, k) => { const a = (k % NA) / NA * Math.PI * 2, s = S0 + (S1 - S0) * (k / NA | 0) / (NS - 1); return [Math.sin(s) * Math.sin(a), Math.cos(s), Math.sin(s) * Math.cos(a)] })
 /** Per ogni direzione dal centro: la prima e l'ultima superficie. I triangoli vanno solo nelle caselle che toccano. */
 function raggi(P, I) {
