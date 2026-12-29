@@ -30,10 +30,13 @@ try {
     misura('tutto'); G.visible = false; misura('senza villaggio'); G.visible = true
     const M = []; G.traverse((o) => { if (o.isMesh && o.visible) M.push(o) })
     sole.shadow.autoUpdate = false; misura('ombra ferma'); const mat = M.map((o) => o.material); M.forEach((o) => { o.material = base }); misura('ombra ferma, materiale povero'); M.forEach((o, i) => { o.material = mat[i] })
-    // passata di sola profondità prima dei colori
-    const D = new T.MeshBasicMaterial({ colorWrite: false }), copie = M.filter((o) => !mat[M.indexOf(o)].transparent).map((o) => { const k = new T.Mesh(o.geometry, D); k.matrixAutoUpdate = false; k.matrix.copy(o.matrix); k.renderOrder = -50; o.parent.add(k); return k }); G.updateMatrixWorld(true); misura('ombra ferma, prima la profondità'); copie.forEach((k) => k.removeFromParent())
+    const { LUCE } = window.K, st = (m) => { r.setViewport(0, 0, m, m * 0.625) }; st(64); misura('finestrella 64 punti: solo i vertici'); M.forEach((o) => { o.material = base }); misura('finestrella, materiale povero'); M.forEach((o, i) => { o.material = mat[i] }); st(1280)
+    const ins = LUCE.uInsieme.value; LUCE.uInsieme.value = 0; misura('senza lumi'); LUCE.uInsieme.value = ins; const fine = LUCE.uFine.value; LUCE.uFine.value = 0; misura('senza rilievo fine'); LUCE.uFine.value = fine; const rs = M.map((o) => o.receiveShadow); M.forEach((o) => { o.receiveShadow = false }); misura('senza ricevere ombra'); M.forEach((o, i) => { o.receiveShadow = rs[i] })
+    const liscio = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.9 }); M.forEach((o) => { o.material = liscio }); misura('materiale standard di three'); M.forEach((o, i) => { o.material = mat[i] })
+    if (window.K.pezzi) {
     const gruppi = {}; for (const o of M) { const k = o.parent.name + '/' + (o.name || o.userData.gruppo + ':' + (o.material.name || o.material.type)); (gruppi[k] ??= []).push(o) }
     for (const [k, L] of Object.entries(gruppi)) { L.forEach((o) => { o.visible = false }); misura('senza ' + k + ' (' + Math.round(L.reduce((a, o) => a + (o.geometry.index?.count ?? 0) / 3, 0) / 1000) + 'k)'); L.forEach((o) => { o.visible = true }) }
+    }
     sole.shadow.autoUpdate = true; return fa }), null, 1)) } else
   for (const [n, q] of Object.entries(VISTE)) { if (chiesti.length && !chiesti.some((k) => n.startsWith(k))) continue; const { foto, ...R } = await p.evaluate((v) => window.vedi(v), q), B = Buffer.from(foto.split(',')[1], 'base64'); if (B.length < 22000) errori.push(`${n}: foto quasi vuota (${B.length} byte)`); writeFileSync(`${dir}/${n}.jpg`, B); console.log(n, JSON.stringify(R)) }
 } catch (e) { errori.push(String(e.stack ?? e).slice(0, 700)) } finally { await b.close(); await server.close() }
