@@ -33,18 +33,11 @@ rinforziSagoma(ctx,false)
 assert.deepEqual([pila.length,trama,presa,punti],[0,28,2,112])
 assert.deepEqual(m,[1,0,0,1,0,0])
 
-// Simula il solo aggancio del tirazip, ancora da concordare con chi
-// segue i pantaloni. La divisa e la trama usano il codice effettivo.
-const proposta=process.argv.includes('--cursore')
 const h=registerHooks({load(url,ctx,next){
   const r=next(url,ctx)
   if (url.endsWith('/divisa.js')) r.source='export let inizio, finePezza\n'+r.source.toString()
     .replace('  // Patta sul soffietto','  inizio=F.P.length/3\n  // Patta sul soffietto')
     .replace('  // Radio fissata','  finePezza=F.P.length/3\n  // Radio fissata')
-  if (url.endsWith('/sartoria.js') && proposta) {
-    r.source="import { cursoreTecnico } from './abiti-npc-trama.js'\n"+r.source.toString()
-      .replace(/  const cursore = .+/, '  const cursore = (E, verso, gr=1) => cursoreTecnico(E,verso,gr,scatola)')
-  }
   return r
 }})
 const div=await import('../src/divisa.js')
@@ -101,7 +94,7 @@ for(const curva of [0,-.7,.7]){
   }
 }
 console.log('Divisa, triangoli',d.m/3,'minimo in posa mm²',min*1e6)
-if(proposta) for(const [q,numero] of [[g,4],[persona('piumino'),3]]){
+if(process.argv.includes('--cursore')) for(const [q,numero] of [[g,4],[persona('piumino'),3]]){
   assert.equal(q.n,numero===4 ? 11907 : 14975)
   const u=new Uint16Array(q.u8.buffer)
   const tipo=i=>(q.str[i]&15)===13 ? Math.floor(8*u[11*i+5]/65535) : -1

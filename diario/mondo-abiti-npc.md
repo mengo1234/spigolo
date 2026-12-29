@@ -68,3 +68,10 @@ Una fascia larga 26 mm, a 50 mm dall'orlo, riprende il filo della camicetta su u
 Node 24, node prove/mondo-abiti-npc-grembiule.mjs. Verifiche su formule scalari in doppia precisione per simmetria, periodicità, bordi, rilievo e filtro. Taglio del capo indossato a y 0,578, seme 19 per cameriera e dirndl. 298, 44, 26 e 12 triangoli con almeno un'intersezione sul nastro pieno per ciascuna figura nei livelli esistenti. Nessuna prova del programma GLSL completo, della luce o del costo.
 
 Mac, confrontare con b92f3aa0 a 20 cm, 0,85, 2 e 8 m. Inquadrare grembiule e orlo in piedi, in cammino e nella seduta, luce diurna e radente in sala. Controllare scorrimento del ricamo, scintillio in movimento e sovrapposizione alla fantasia a fiori. Il difetto della panca sullo sfondo resta separato. Per la prossima iterazione riprendere dal riscontro Mac sulla 43 e dalla decisione sul raccordo del cursore vicino con 9f96f16c.
+
+## 5 · Cursore vicino integrato
+
+Il raccordo proposto nella sezione 3 è attivo da f6f1d978. Commit di solo src/sartoria.js, import e definizione locale. La sovrapposizione con mondo-piega-gamba, mondo-vestibilita e mondo-orlo-cadute riguarda solo taglioCalzoni di 9f96f16c, lasciato al coordinatore.
+
+- node prove/mondo-abiti-npc-cursore.mjs legge direttamente i capi di strumenti/tute-officina.mjs, senza iniezione. Impronte della base b9c21c6b identiche per tutti gli indici, ossa, pesi, strati e dati dei vertici fuori dai cursori. Giacca 11907 vertici, 22187 triangoli e 4 prese. Piumino 14975 vertici, 28485 triangoli e 3 prese. Ogni cursore conserva 60 vertici, 30 facce non degeneri e pesi comuni per ponte, corpo metallico e presa opaca.
+- node prove/mondo-abiti-npc-trama.mjs --cursore ora usa la sartoria reale. Rimangono le sonde solo sulla divisa. Superata anche node prove/mondo-abiti-npc.mjs --pezze sulle tre pose. Resta la prova ottica di collo e tasche su Mac.
