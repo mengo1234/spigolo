@@ -410,14 +410,19 @@ function denti(da) {
   for (let i = 0; i < n; i++) if (sotto[i]) { const dy = P[i * 3 + 1] - CARDINE[0], dz = P[i * 3 + 2] - CARDINE[1]; T[MOSSE.apri][i * 3 + 1] = (dy * c - dz * m - dy) * sotto[i]; T[MOSSE.apri][i * 3 + 2] = (dy * m + dz * c - dz) * sotto[i] }
   // Il primo anello coincide con la pelle in ogni espressione. Poi la
   // mandibola prende gradualmente il posto del movimento del labbro.
+  const volta = [1.10, .78, .35]
   for (let h=0; h<imbocco.length; h++) {
+    // Solo sopra gli incisivi la volta segue il sorriso fino al primo
+    // anello interno. Poi il sollevamento sfuma verso palato e guance.
+    const centro = liscio(.32,.70,-Math.sin(h*2*Math.PI/cnt))
     for (let j=-1; j<anelli.length; j++) {
       const peso = j<0 ? 1 : anelli[j][4]
       if (!peso) break
       const k = 3*(inizio+(j+1)*cnt+h)
       for (let m=0; m<T.length; m++) {
         const A = da.morphAttributes.position[m].array
-        for (let d=0; d<3; d++) T[m][k+d] = misto(T[m][k+d], A[3*imbocco[h]+d], peso)
+        const alzata = j>=0 && m===MOSSE.sorriso ? misto(peso,volta[j],centro) : peso
+        for (let d=0; d<3; d++) T[m][k+d] = misto(T[m][k+d], A[3*imbocco[h]+d], d===1 ? alzata : peso)
       }
     }
   }
