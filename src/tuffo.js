@@ -1,6 +1,6 @@
 // Il tuffo dall'alto: chi cade da un precipizio o da un salto enorme non resta in piedi per aria. Si stende a pancia in giù, tenendo avanti
 // va giù di testa e accelera, indietro si riapre e frena, di lato si piega e si sposta. Poco prima della neve le gambe tornano sotto, se non è di testa.
-// Un salto normale non passa mai di qui: servono 1,2 secondi d'aria, 12 metri sotto e più di un altro secondo di caduta davanti.
+// Un salto normale non passa mai di qui: servono 1,2 secondi d'aria, 12 metri sotto (o dieci già caduti lungo una parete) e più di un altro secondo di caduta davanti.
 //   Campi fermi, li legge anche il parapendio (src/parapendio.js): d.tuffo.stato 'pancia' | 'testa' | 'aperto' | 'piedi' · manca: secondi alla neve
 //   velocita: metri al secondo verso il basso · assetto: gradi, 0 in piedi, -90 a pancia, -180 a testa in giù. Chi mette d.mezzo chiude il tuffo.
 //   d.tuffo  { k: quanto è steso, testa: quanto va di testa, apre: quanto frena, lato: quanto si piega (+ destra), piedi: gambe sotto }  0..1
@@ -9,15 +9,16 @@ import { limita } from './corpo.js'
 import { dolce, Molla } from './volo-corpo.js'
 
 const g = 9.81, R = Math.PI / 180, giro = (a) => Math.atan2(Math.sin(a), Math.cos(a))
-export const TUFFO = { aria: 1.2, sotto: 12, manca: 1, pancia: 34, testa: 62, frena: 25, piedi: 40, sposta: 8, gira: 0.45, raddrizza: 0.9 } // secondi in volo · metri sotto · secondi alla neve · velocità limite in m/s, a pancia, di testa, aperto e in piedi · m/s di lato · radianti al secondo · a quanti secondi dalla neve tornano sotto le gambe
+export const TUFFO = { aria: 1.2, sotto: 12, cade: 14, manca: 1, pancia: 34, testa: 62, frena: 25, piedi: 40, sposta: 8, gira: 0.45, raddrizza: 0.9 } // secondi in volo · metri sotto · oppure m/s già presi cadendo, dieci metri di caduta · secondi alla neve · velocità limite in m/s, a pancia, di testa, aperto e in piedi · m/s di lato · radianti al secondo · a quanti secondi dalla neve tornano sotto le gambe
 /** Gradi del corpo rispetto a chi sta in piedi: a pancia in giù, di testa, aperto per frenare. */
 const ASSETTO = { pancia: -96, testa: -172, frena: -56 }
 
-/** Secondi alla neve con questa caduta, contando quanto il pendio ti scappa da sotto. */
+/** Secondi alla neve seguendo la caduta sul terreno vero, al massimo 4,5: lungo una parete la neve ti scappa da sotto, e conta. */
 export function manca(d) {
-  const M = d.mondo, h = d.y - d.terreno(d.x, d.s); if (!(h > 0)) return 0
-  const s = Math.sin(d.rotta) * d.v, c = -Math.cos(d.rotta) * d.v, fugge = M?.altezza ? limita((M.altezza(d.x + s * 0.5, d.z + c * 0.5) - M.altezza(d.x, d.z)) / 0.5, -20, 20) : 0, giu = -d.vy + fugge
-  return (-giu + Math.sqrt(Math.max(0, giu * giu + 2 * g * h))) / g
+  const M = d.mondo, P = 0.15, l = d.tuffo ? limite(d.tuffo) : 1e9, k = d.tuffo?.scivola ?? 0, s = Math.sin(d.rotta), c = Math.cos(d.rotta), sx = s * d.v + c * k, sz = -c * d.v + s * k
+  let y = d.y, v = d.vy, prima = y - d.terreno(d.x, d.s); if (!(prima > 0)) return 0
+  for (let t = P; t < 4.6; t += P) { y += v * P - g * P * P / 2; v = Math.max(v - g * P, Math.min(v, -l)); const h = y - M.altezza(d.x + sx * t, d.z + sz * t); if (h <= 0) return t - P + P * prima / (prima - h); prima = h }
+  return 4.5
 }
 
 /** Quello che chiede chi gioca: avanti (+) o indietro, e di lato. Con le levette è la levetta; col corpo contano il busto e le gambe. */
@@ -31,12 +32,15 @@ export function leggiTuffo(d, m, dt) {
   let T = d.tuffo
   if (!d.aria || d.mezzo || d.piedi) { if (T && !d.caduta) d.tuffo = null; return false }
   if (!T) {
-    if (!d.mondo || !d.terreno || d.aria < TUFFO.aria || d.vy > 0 || d.y - d.terreno(d.x, d.s) < TUFFO.sotto || manca(d) < TUFFO.manca) return false
+    if (!d.mondo || !d.terreno || d.aria < TUFFO.aria || d.vy > 0) return false
+    const parete = d.vy < -TUFFO.cade // giù per una parete la neve resta vicina, ma si sta precipitando lo stesso
+    if (!parete && d.y - d.terreno(d.x, d.s) < TUFFO.sotto || manca(d) < TUFFO.manca + (parete ? 0.2 : 0)) return false
     T = d.tuffo = { t: 0, k: 0, testa: 0, apre: 0, lato: 0, piedi: 0, scivola: 0, resto: d.trick?.libera ? giro(d.trick.angolo ?? 0) : 0, fianco: 0, M: { k: new Molla(3.4), testa: new Molla(2.9), apre: new Molla(3.2), lato: new Molla(5), piedi: new Molla(7.5) } }
     for (const n in T.M) T.M[n].metti([0]); if (d.attrezzo === 'tavola') { const c = d.corsa ?? d.moto ?? d.rotta; T.resto += giro(d.rotta - c); d.rotta = c; T.fianco = -Math.PI / 2 * ((d.guardia === 'goofy') !== !!d.fakie ? -1 : 1) } // la tavola si mette di traverso, così il petto guarda avanti
     d.eventi.push({ tipo: 'tuffo' })
   }
   T.t += dt; const [su, x] = chiede(m), resta = T.manca = manca(d)
+  if (T.velocita > 8 && d.vy > -4) T.giu = true // fermati per aria da una roccia o da un tetto: di nuovo in piedi
   if (resta < TUFFO.raddrizza && T.testa < 0.45 && su < 0.5) T.giu = true // chi è ancora di testa, o ci vuole restare, arriva così
   const va = (n, a) => { T[n] = T.M[n].va([a], dt)[0] }
   va('k', 1); va('testa', T.giu ? 0 : Math.max(0, su)); va('apre', T.giu ? 0 : Math.max(0, -su)); va('lato', T.giu ? 0 : x); T.sotto = T.giu ? Math.min(1, (T.sotto ?? 0) + dt / 0.28) : 0; va('piedi', T.sotto)

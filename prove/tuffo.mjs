@@ -28,6 +28,10 @@ for (const attrezzo of ['sci', 'tavola']) for (const dt of [1 / 60, 1 / 30]) {
   const dove = `${attrezzo} a ${Math.round(1 / dt)}`
   // i salti di sempre non cambiano
   for (const alto of [2, 5, 9, 13]) { const r = cade({ alto, attrezzo, dt }); assert(!r.E.includes('tuffo'), `${dove}: un salto di ${alto} m non è un tuffo`); for (const f of r.F) assert(Math.abs(f.a + 9.81) < 0.02, `${dove}: nei salti normali si cade come prima`) }
+  { // lungo una parete di 60 gradi la neve resta a pochi metri, ma si precipita: è un tuffo
+    const k = Math.tan(60 * Math.PI / 180), M = { ...mondo(0), altezza: (x, z) => (z > 0 ? 0 : z > -90 ? z * k : -90 * k + (z + 90) * 0.4) }, d = new DiscesaLibera(M); d.metti(0, 4, 0); Object.assign(d, { trattieni: false, attrezzo, guardia: 'regular', v: 15, cade: true }); let da = 0
+    for (let t = 0; t < 8 && !da; t += dt) { d.passo(misura({ x: 0, y: 0 }, d, { t: t * 1000, carica: 0 }), dt); if (d.tuffo) da = d.aria } assert(da > 1.2 && da < 1.9, `${dove}: lungo una parete il tuffo parte (${da})`)
+  }
   // salti grandi veri: da un dente in piano, con tutta la spinta, su un pendio di 20 e 25 gradi
   for (const [v, gradi] of [[12, 20], [16, 20], [16, 25]]) {
     const k = Math.tan(gradi * Math.PI / 180), M = { ...mondo(0), altezza: (x, z) => (z > 0 ? 0 : z * k) }, d = new DiscesaLibera(M); d.metti(0, 4, 0); Object.assign(d, { trattieni: false, attrezzo, guardia: 'regular', v, cade: true }); let alto = 0, aria = 0
