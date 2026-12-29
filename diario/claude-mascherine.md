@@ -19,3 +19,6 @@
 - Rimisurato: occhi buco 1,4 mm, entra 1,8; lana buco 2,4, entra 2,1.
 - Premendo il berretto gli strati si schiacciano tutti insieme (`premi`): prima cedeva solo il risvolto e sotto la fascia spuntavano macchie del colore del berretto (visto nello studio). Taglia bimbo larga come la media: restava un filo di pelle alla tempia.
 - Su main cadono già da sole `berretti-misure` (norvegese largo 190 mm, il minimo è 190) e `capelli-berretti`: vengono dai berretti nuovi, non dalle mascherine.
+- Bimbi: mascherina larga 1,04, e la fascia sale sul casco prima (`sale` in `taglio`): con la salita degli altri l'imbottitura della tempia le passava attraverso (visto nello studio, poi a raggi).
+- A chi tiene `fermo-scena.js`: su main `cac5a6c6` la prova `refurtiva` è caduta una volta su due con «Cannot set properties of undefined (setting 'dopo')» (azione.js `azzera` ← fermo-scena.js `lascia`).
+- `refurtiva` da noi è caduta una volta su tre in un altro modo: presa la mascherina a chi è steso, la persona esce dalla lotta prima che si prenda il casco.

@@ -374,14 +374,14 @@ export const OCCHIALI = {
 }
 const YC = -0.0285, LX = 0.101, LZ = 0.1345 // quota degli occhi, e la curva su cui stanno le montature
 /** Le taglie delle maschere: larga e alta rispetto alla media. */
-export const MISURE = { piccola: [0.94, 0.97], media: [1, 1], larga: [1.05, 1.02], bimbo: [1, 0.95] }
+export const MISURE = { piccola: [0.94, 0.97], media: [1, 1], larga: [1.05, 1.02], bimbo: [1.04, 0.95] }
 const SCHIACCIA = 0.0005, LANA = 0.0022 // quanto affonda la spugna nella pelle e nella lana
 const tagliate = new Map()
 /** La maschera di quella taglia; sugli occhi il bordo alto sale fino al casco che ha sopra. */
 function taglio(tipo, misura, F, dove) {
   const O = OCCHIALI[tipo] ?? OCCHIALI.sfera, M = MISURE[misura] ?? MISURE.media; if (O.stanghette || O.tonde) return O
   const n = [tipo, misura, dove === 'occhi' && F ? F.tipo : ''].join(); let q = tagliate.get(n); if (q) return q
-  q = { ...O, alto: O.alto * M[1], basso: O.basso * M[1], lato: O.lato * M[0], naso: [O.naso[0] + 0.0085, O.naso[1] + 0.06], cala: 0.0035, zeta: LZ + 0.004, ...(dove === 'occhi' && F && { cala: 0.0008, angoli: Math.max(O.angoli, 4.5) }) } // col casco l'angolo alto non scende: lì si vedeva la tempia
+  q = { ...O, alto: O.alto * M[1], basso: O.basso * M[1], lato: O.lato * M[0], naso: [O.naso[0] + 0.0085, O.naso[1] + 0.06], cala: 0.0035, zeta: LZ + 0.004, ...(misura === 'bimbo' && { sale: 0.06 }), ...(dove === 'occhi' && F && { cala: 0.0008, angoli: Math.max(O.angoli, 4.5) }) } // col casco l'angolo alto non scende: lì si vedeva la tempia
   if (dove === 'occhi' && F) { const su = lim(F.T.fronte - 0.0012 - YC - (O.telaio || 0.0066) - q.alto, 0, 0.009); q.alto += su }
   tagliate.set(n, q); return q
 }
@@ -516,7 +516,7 @@ function elastico(B, P, O, C, F, dove, su, sopra = 0, lana = null) {
     for (let i = 0; i < w; i += 2) { x.fillStyle = i % 4 ? 'rgba(0,0,0,.13)' : 'rgba(255,255,255,.05)'; x.fillRect(i, 0, 1, H) } // la trama
   })
   for (const l of [1, -1]) {
-    const via = (u, w) => { const a = (a0 - 0.035) * giro + (PI - (a0 - 0.035) * giro) * u, k = sfuma(0, 0.13, u), y = linea(a) + w * h * (0.82 + 0.18 * k), da = P(l * a / giro, y - alto, 0.8, 0), A = fuori(l * a, y); return da.map((q, i) => q + (A[i] - q) * k) }
+    const via = (u, w) => { const a = (a0 - 0.035) * giro + (PI - (a0 - 0.035) * giro) * u, k = sfuma(0, O.sale ?? 0.13, u) /* sul casco piccolo sale prima: se no l'imbottitura della tempia la bucava */, y = linea(a) + w * h * (0.82 + 0.18 * k), da = P(l * a / giro, y - alto, 0.8, 0), A = fuori(l * a, y); return da.map((q, i) => q + (A[i] - q) * k) }
     B.con('#ffffff', 'tessuto'); B.griglia(n, B.grado===2 ? 3 : 2, (u, v) => via(u, 1 - 2 * v), { zona: fascia, stampa: (u, v) => [l > 0 ? 1 - u : u, 1 - v], metri: [0.33, h * 2], rovescia: l < 0 })
     risvolto(B,via,n,h,O.cuoio)
     if (!B.grado) continue
