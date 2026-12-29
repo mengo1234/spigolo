@@ -39,3 +39,17 @@ Main ha preso le dodici missioni di `trama-storie.js` senza il messaggio che ti 
 Fabio: «Sì, scrivili». Tredici messaggi `dopo-*` in `src/telefono-messaggi.js`, per i due esiti di `occhi`, `gara`, `sbarra`, `video`. Arrivano a storia finita (`fatte` + `scelte`), non raccontano quello che si scopre passando di là (`TRACCE`) e restano veri anche se arrivano tardi. A pali spenti (`epilogo` sette o tutti) Otto non scrive «zero».
 **Alla trama, dettagli miei da approvare:** Luis dice di sì in quattro secondi; Toni segna Pasqua sul calendario; Milo dice a Samuel di avere slegato la corda; che cosa si dicono Milo e Samuel dopo il video cancellato; le risposte brevi.
 **Prove:** `prove/telefono.mjs` (ogni esito i suoi, mai a metà storia), studio `menu.html` con `messaggi` e `chi:<id>`, in partita Otto che scrive mentre si scia (`spigolo-telefono`, viste piedi e pc).
+
+## La frase corretta sopra le scelte
+Su main da `d72d403e`. In orizzontale la riga della frase è larga al massimo 46em (`src/segnavia.css`): prima dieci frasi andavano su tre righe. Sui Mac: prima 20 difetti, dopo 0 su 61 frasi in quattro formati (`prove/spigolo-scelte.mjs`). Visto nello studio, non in partita.
+
+## «Fischio alle orecchie»
+Su main da `834d5611`: riga nelle impostazioni (`src/impostazioni.js`), da 0 a 1, di serie 1, scrive `volumi.fischio`. Il suono che la legge lo porta la sessione dell'audio.
+
+## La schermata di caricamento
+Fabio ha mandato la registrazione del caricamento di GTA VI e la vuole uguale nel ritmo e nella composizione, ma con le nostre cose. Di quel gioco non c'è nessuna immagine, scritta o musica: misurati solo tempi e misure.
+- **Come è fatta:** fondo ardesia, una striscia storta col luogo dentro, davanti il personaggio che esce dal bordo in alto. Otto secondi a quadro: viene su in 1,4, resta, si spegne in 1,7. Figura e luogo scorrono piano uno contro l'altro. In basso a destra «Spigolo» e che cosa sta facendo il gioco.
+- **I cinque quadri:** Bomba alla Kalcheralm, Toni alla Flecknerhütte, Greta alla Enzianhütte, Volpe al Rinneralm, Milo sopra la valle. Sul telefono tre per volta, a turno.
+- **Da dove vengono i disegni:** foto del gioco (`prove/spigolo-luoghi.mjs`, `prove/spigolo-pose.mjs`) ridipinte da `strumenti/caricamento-disegni.py`. Per rifarne uno basta rifare la foto.
+- **Perché solo CSS:** mentre carica il filo principale è fermo; trasparenza e posizione le porta avanti la scheda grafica (`src/caricamento.css`, scelta dei quadri in `index.html`). Le vecchie regole sono uscite da `stile.css` e `spigolo.css`.
+- **Prova:** `prove/spigolo-caricamento.mjs`, sette formati; con `GIOCO=1` anche dentro il caricamento vero.
