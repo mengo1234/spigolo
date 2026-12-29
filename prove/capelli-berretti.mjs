@@ -61,7 +61,7 @@ function misura(g){
   }
 }
 function prova(spec,limite){
-  const capi=spec.capi.filter(c=>c.lana)
+  const capi=spec.capi.filter(c=>c.lana&&c.posto===K.POSTO.capelli) // anche la testa ha lana, per le orecchie schiacciate: qui si misurano solo i capelli
   const g=K.cuci([{...spec,capi,riga:0}],0)
   const p=g.attributes.position, [su,k]=misuraCapo(spec.forma)
   const [x,y,z]=K.scheletro(spec.forma).slice(K.INDICE.Head*3,K.INDICE.Head*3+3)
