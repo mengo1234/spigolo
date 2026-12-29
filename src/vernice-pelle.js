@@ -19,11 +19,13 @@ export const ADDOSSO_GLSL = /* glsl */`uniform float vernOra; uniform vec3 vernT
 ${PELLE_GLSL}
 float vernAltezza; vec4 vernColora; float vernVecchia;
 float vaH(vec2 p){ p=fract(p*vec2(.1031,.1030)); p+=dot(p,p.yx+33.33); return fract((p.x+p.y)*p.x); }
-// il corpo tondo, dita di lunghezza diversa, gocce staccate più rade allontanandosi
-float vernForma(vec2 v,float g){ float l=length(v), a=atan(v.y,v.x+1e-5), m=.5+.5*sin(a*2.+g*3.1), d1=pow(.5+.5*sin(7.*a+g*2.+1.4*sin(2.*a+g)),4.), d2=pow(.5+.5*sin(12.*a+g*5.+1.1*sin(3.*a-g)),7.), orlo=.60+.07*sin(3.*a+g)+.05*sin(5.*a-g*2.)+.62*d1*(.25+.75*m)+.38*d2*(1.-.6*m);
-  float f=1.-l/orlo, h=smoothstep(0.,.42,f)*(.80+.12*sin(v.x*5.+g)*sin(v.y*6.-g)); vec2 w=v*4.6+g, c=floor(w); float s=vaH(c+7.), r=.13+.30*vaH(c+19.); vec2 o=fract(w)-.5-(vec2(vaH(c+3.),vaH(c+11.))-.5)*.45; return max(h,(1.-smoothstep(r*.25,r,length(o)))*step(s,.55*(1.-l/2.3))*step(.55,l)); }
+// un corpo tondo e ammaccato; attorno, uno spicchio per volta, dita di lunghezza e verso a caso che finiscono in una goccia (certe si staccano); più lontano gocce rade
+float vernForma(vec2 v,float g){ float l=length(v), a=atan(v.y,v.x+1e-5), N=9.+floor(mod(g,3.)), h=smoothstep(0.,.5,1.-l/(.66+.07*sin(3.*a+g)+.05*sin(5.*a-g*2.)))*(.82+.12*sin(v.x*5.+g)*sin(v.y*6.-g));
+  float t=(a/6.28318+.5)*N, id=floor(t), c1=vaH(vec2(id,g)), c2=vaH(vec2(id+31.,g)), c3=vaH(vec2(id+57.,g)), d=(fract(t)-.5-(c2-.5)*.5)*6.28318/N; vec2 p=l*vec2(cos(d),sin(d)); float L=.62+.95*c1*c1, w=mix(.17,.040,clamp(p.x/L,0.,1.)), r=.055+.065*c3;
+  h=max(h,smoothstep(0.,.75,1.-length(vec2(max(0.,p.x-L),p.y))/w)*.85); h=max(h,smoothstep(0.,.8,1.-length(vec2(p.x-L-.16*step(.55,c3),p.y))/r)*.9);
+  vec2 q=v*4.6+g, c=floor(q); float s=vaH(c+7.), k=.10+.28*vaH(c+19.)*vaH(c+23.); q=fract(q)-.5-(vec2(vaH(c+3.),vaH(c+11.))-.5)*.5; return max(h,(1.-smoothstep(k*.25,k,length(q)))*step(s,.42*(1.-l/2.3))*step(.7,l)); }
 // sulla stoffa si asciuga: scurisce tutta, di più sull'orlo dove il colore si raccoglie; dove è sottile si vede il tessuto
-vec3 vernPanno(vec3 c,float h,float eta){ float a=1.-exp(-eta/26.); vec3 s=c*mix(vec3(1.),c,.35); return mix(c,s,a*.8)*mix(1.,mix(.52,.80,smoothstep(.04,.45,h)),a)*mix(.80,1.,smoothstep(0.,.3,h)); }
+vec3 vernPanno(vec3 c,float h,float eta){ float a=1.-exp(-eta/26.); vec3 s=c*mix(vec3(1.),c,.55)*.80; return mix(c*.92,s,a)*mix(1.,mix(.52,.80,smoothstep(.04,.45,h)),a)*mix(.80,1.,smoothstep(0.,.3,h)); }
 void vernAddosso(vec3 P,int riga){ vernAltezza=0.; vernColora=vec4(0.); vernVecchia=0.;
   for(int i=0;i<${QUANTE};i++){ vec4 a=VERN(i*3), b=VERN(i*3+1), n=VERN(i*3+2); vec3 q=P-a.xyz; float R=max(a.w,.0001), d=length(q), eta=max(0.,vernOra-b.y), cola=b.z*(1.-exp(-max(0.,eta-.3)/7.));
     if(a.w>0.&&d<R*2.4+cola){ vec3 B=normalize(vec3(0.,-1.,0.)+n.xyz*n.y), T=cross(B,n.xyz); vec2 u=vec2(dot(q,T),dot(q,B)); u*=min(2.,d/max(length(u),.0005)); // la distanza è quella lungo la stoffa, non quella vista di fronte
