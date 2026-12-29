@@ -94,12 +94,12 @@ export class FeriteAnimali {
   apri(b, T, d, sangue) {
     const F = b.ferite, C = b.C, O = C.O, h = O.anca; if (F.apre) { return sangue.getto(T.m, T.n, 1, 6) } this.scalda()
     const r = O.r, spalla = r[2 * 3 + 2], anca = r[0 * 3 + 2], q = (T.r.z - anca) / ((spalla - anca) || 1), ventre = q < 0.48; if (q < 0.16) return sangue.getto(T.m, T.n, 1, 6) // lì è coscia: muscolo, niente da aprire
-    const peso = b.S.peso ?? 30, raggio = h * (peso > 60 ? 0.125 : peso > 12 ? 0.13 : 0.14) * (ventre ? 1.08 : 1), cy = Math.max(T.r.y, r[1 * 3 + 1] - 0.24 * h), c = v3(T.r.x, cy, ventre ? Math.max(T.r.z, anca + 0.36 * (spalla - anca)) : T.r.z) // sul fianco, mai sotto la pancia
+    const peso = b.S.peso ?? 30, raggio = h * (peso > 60 ? 0.125 : peso > 12 ? 0.13 : 0.14) * (ventre ? 1.08 : 1), cy = Math.max(T.r.y, r[1 * 3 + 1] - 0.15 * h), dentro = (peso > 12 ? 0.034 : 0.056) * h, c = v3(T.r.x, cy, ventre ? Math.max(T.r.z, anca + 0.36 * (spalla - anca)) : T.r.z) // sul fianco, mai sotto la pancia
     // nel corpo a riposo: su = fuori dal fianco, Z = lungo la spina (nella gente è l'alto), X = di traverso
     const lato = Math.sign(T.r.x) || 1, su = v3(lato, limita(cy - r[1 * 3 + 1] + 0.12 * h, -0.2 * h, 0.2 * h) / h, 0).normalize(), Z = v3(0, 0, 1), X = v3().crossVectors(su, Z).normalize(); Z.crossVectors(X, su)
     // più la specie è piccola più il petto è stretto e lungo: costole fitte; il ventre della lepre è quasi tutto intestino, quello del cervo ha il rumine largo
     const stretto = ventre ? (peso > 60 ? 1.12 : 0.92) : 0.9, lungo = ventre ? (peso > 60 ? 1.1 : 1.2) : (peso > 60 ? 1.12 : 1), fondo = peso > 60 ? 0.95 : 0.75, o = pezzo(ventre ? 'ventre' : 'torace'); o.matrixAutoUpdate = false; o.userData.senzaPiede = true
-    const riposo = new THREE.Matrix4().makeBasis(X, su, Z).scale(v3(raggio * stretto * 1.32, raggio * fondo * 1.2, raggio * lungo * 1.32)).setPosition(c.x - su.x * 0.030 * h, c.y - su.y * 0.030 * h, c.z), osso = T.osso < 3 ? T.osso : ventre ? 1 : 2
+    const riposo = new THREE.Matrix4().makeBasis(X, su, Z).scale(v3(raggio * stretto * 1.32, raggio * fondo * 1.2, raggio * lungo * 1.32)).setPosition(c.x - su.x * dentro, c.y - su.y * dentro, c.z), osso = T.osso < 3 ? T.osso : ventre ? 1 : 2
     const A = F.apre = { b, o, riposo, osso, t: 0, r: v3().copy(T.r), raggio, ventre, su, pozza: 0, p: v3(), d: v3() }; F.D.set([c.x, c.y, c.z, raggio, su.x, su.y, su.z, 0], F.D.length - 8)
     this.scena.add(o); this.aperti.push(A); if (this.aperti.length > APERTI) this.chiudi(this.aperti[0]); this.segui(A); sangue.getto(A.p, { x: A.d.x, y: 0.35, z: A.d.z }, 0.5 + 0.8 * h, 3 + 7 * h); if (peso > 12) sangue.brandelli(A.p, d.x * 2 + A.d.x * 2, 0.8, d.z * 2 + A.d.z * 2, peso > 60 ? 6 : 3)
   }
