@@ -29,6 +29,7 @@ export class DiscesaLibera extends Discesa {
   metti(x, z, rotta) { Object.assign(this, { x, z, s: -z, rotta, v: 3, y: null, vy: 0, aria: 0, spigolo: 0, sbando: 0, giro: 0, spinta: 0, daAtterrare: 0, piega: 0, derapata: 0, spazza: 0, rincorsa: 0, fresca: 0, affondo: 0, sprofonda: 0, tonfo: null, gelo: 0, lastra: 0, barcolla: 0, fuga: 0, frenaLento: 0, colpoFreno: 0, corsa: undefined, via: null, moto: undefined, sotto: undefined, trav: 0, spinge: 0, piedeFuori: 0, fakie: false, gira: 0 }) }
 
   passo(m, dt) {
+    if (this.mondo.lago?.passo(this, m, dt)) return // sul ghiaccio e sull'acqua del lago: src/sull-acqua.js
     if (this.attrezzo === 'tavola') return passoTavola(this, m, dt) // src/tavola.js
     dt = Math.min(dt, 0.05)
     if (this.trattieni) { this.trattieni = false; this.v = 0; this.spigolo *= 0.9; return } // al cancelletto di partenza
@@ -139,7 +140,7 @@ export class Giro {
     const K = this.stacco; if (K) { this.d.immune = Math.max(this.d.immune ?? 0, 0.6); if (!K.passo(dt, this.d)) return null; this.stacco = null; return K.fine?.() ?? null }
     if (this.d.piedi) return this.d.piedi.passo(m, dt) // src/a-piedi.js
     this.d.passo(m, dt); this.M.nevicata?.bufera?.scia(this.d, dt); this.riposo -= dt
-    if (this.riposo < 0 && !this.d.aria) for (const imp of this.M.impianti) if (Math.hypot(this.d.x - imp.valle[0], this.d.z - imp.valle[1]) < 13) { if (imp.tipo === 'cabinovia' && this.staccati(1, () => this.sali(imp))) return null; return this.sali(imp) } // in cabina gli sci si portano in mano
+    if (this.riposo < 0 && !this.d.aria) for (const imp of this.M.impianti) if (Math.hypot(this.d.x - imp.valle[0], this.d.z - imp.valle[1]) < 13) { if (this.M.ventoImpianti && !this.M.ventoImpianti.apre(imp)) continue; /* chiusa per vento: src/impianti-vento.js */ if (imp.tipo === 'cabinovia' && this.staccati(1, () => this.sali(imp))) return null; return this.sali(imp) } // in cabina gli sci si portano in mano
     return null
   }
 
