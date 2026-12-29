@@ -89,7 +89,7 @@ export class GentePaese {
     const oggi = this.giornata?.piano(p); if (oggi) return oggi // giornata.js: chi lavora e chi segue le ore
     const r = p.d.ruolo, salta = { k: 'assente' }
     if (r === 'passeggia') return [{ k: 'vai', a: 'ovest' }, { k: 'sta', t: fra(4, 12) }, { k: 'vai', a: uno(['piazza', 'fermata']) }, { k: 'sta', t: fra(6, 16), fa: 'parla' }, { k: 'vai', a: 'est' }, { k: 'sta', t: fra(4, 10) }, ...(Math.random() < 0.4 ? [{ k: 'vai', a: 'sala' }, { ...salta, da: 'sala', t: fra(20, 60) }] : [])]
-    if (r === 'parla') return [{ k: 'vai', a: uno(['piazza', 'fermata', 'parco']), largo: 3 }, { k: 'sta', t: fra(25, 60), fa: 'parla' }]
+    if (r === 'parla') return [uno([{ k: 'vai', a: 'angolo', largo: 4.4 }, { k: 'vai', a: 'fermata', largo: 3 }, { k: 'vai', a: 'parco', largo: 3 }]), { k: 'sta', t: fra(25, 60), fa: 'parla' }]
     if (r === 'attesa') return [{ k: 'vai', a: 'fermata', largo: 2.2 }, { k: 'bus' }, { ...salta, da: 'bus', t: fra(15, 40) }, { k: 'vai', a: 'cassa' }, { k: 'fila' }, { k: 'vai', a: 'sala' }, { ...salta, da: 'sala', t: fra(12, 40) }]
     const sale = [{ k: 'vai', a: 'cassa' }, { k: 'fila' }, { k: 'vai', a: 'scala' }, { k: 'scala', su: true }, { ...salta, da: 'scala', t: fra(12, 45) }, { k: 'scala', su: false }]
     if (r === 'auto') return [{ ...salta, da: 'auto', t: 0 }, ...sale, { k: 'vai', a: 'auto' }, { k: 'sale' }]
@@ -157,9 +157,9 @@ export class GentePaese {
     const c = p.corpo; let x = c.x + this.ox, z = c.z + this.oz, via; const u = p.m.uscita; if (u) { p.m.uscita = null; const v = [x, z]; [x, z] = u; const w = this.strada2(p, s, x, z); return w && [v, ...w] } return this.strada2(p, s, x, z)
   }
   strada2(p, s, x, z) {
-    let via
+    let via; p.m.posto = null
     if (s.a === 'auto') { const a = p.m.auto; if (!a) return null; const [q, r] = this.portiera(a); via = this.P.via('parco', x, z, p.d.lato); if (!via) return null; let k = 0, b = 1e9; via.forEach(([u, v], i) => { const l = Math.hypot(u - q, v - r); if (l < b) { b = l; k = i } }); return [...via.slice(0, k + 1), [q, r]] }
-    via = this.P.via(s.a, x, z, p.d.lato); if (via && s.largo) { const [u, v] = via.at(-1), a = p.seme * 2.4, q = [u + Math.cos(a) * s.largo * 0.7, v + Math.sin(a) * s.largo * 0.35]; if (![0, 2].includes(this.P.tipo(...q))) via[via.length - 1] = q }
+    via = this.P.via(s.a, x, z, p.d.lato); if (via && s.largo) { const [u, v] = via.at(-1), q = this.posto(p, u, v, s.largo); if (q) via[via.length - 1] = q }
     if (via && s.a === 'cassa') via = via.slice(0, -3); return via && via.length > 1 ? via : [[x, z], [x, z]]
   }
   /** Cammina lungo la sua strada: parte e si ferma con calma, scansa chi incontra, prima delle strisce guarda e aspetta. */
@@ -203,6 +203,16 @@ export class GentePaese {
     if (this.passo(p, m.via, dt, Math.min(0.72, p.d.passo * 0.6))) this.avanti(p)
   }
   pulmino() { return this.paese.traffico.auto.find((a) => a.bus) }
+  /** Dove ci si ferma attorno a una meta: il primo punto dove non c'è già qualcuno fermo o in arrivo. Prima tre gruppetti finivano uno dentro l'altro. */
+  posto(p, u, v, largo) {
+    let meglio = null, voto = -1; const L = this.gruppo.gente, io = L.indexOf(p)
+    for (let i = 0; i < 14; i++) {
+      const a = p.seme * 2.4 + i * 2.4, r = largo * (0.7 + 0.12 * (i >> 1)), q = [u + Math.cos(a) * r, v + Math.sin(a) * r * 0.5]; if ([0, 2].includes(this.P.tipo(...q))) continue
+      let d = 2.4; for (const o of L) { if (o === p || o.d.capo === io || o.rif.stato !== 'festa') continue; const f = o.m.posto; d = Math.min(d, (o.m.v ?? 0) < 0.3 ? Math.hypot(o.corpo.x + this.ox - q[0], o.corpo.z + this.oz - q[1]) : 9, f ? Math.hypot(f[0] - q[0], f[1] - q[1]) : 9) }
+      if (d > voto) { voto = d; meglio = q } if (d >= 2.4) break
+    }
+    return (p.m.posto = meglio)
+  }
   /** Il punto davanti alla porta scorrevole (a destra) o alla portiera di chi guida (a sinistra). */
   portiera(a, lato = 1, lungo = 0.35) { const l = (a.posa.modello.largo / 2 + 0.45) * lato; return [a.x + a.fx * lungo + a.fz * l, a.z + a.fz * lungo - a.fx * l] }
   bus(p, s, dt) {
