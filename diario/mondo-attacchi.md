@@ -1,0 +1,9 @@
+# Attacchi della tavola e regia della sosta
+
+Base a6c8e232, integrazione di ac0c63ec (Mencius) sul ramo codex/mondo-attacchi. Voto precedente 4/10. Mac 52443198552, allaccio-6-0, tavola a +131,73 mm dalla superficie analitica e gomito dentro il ginocchio.
+
+Il solo cambio della posa 6 non bastava. Ho usato AltriSciatori.muoviFermo per la regia con NPC 3, 45 e 87 a 30 e 60 Hz. Sulla nuova sagoma prima del raccordo, dopo 2 s il numero 3 a 30 Hz arriva a peso 0,791 con seduta a +139 mm e guanti distanti 99 e 103 mm dagli attacchi. Nel solo caso tavola + allaccia + scarponi, src/tecnica.js usa ora come sostegno la seduta, senza sommare lo spostamento in piedi. Conservati ritmo, selezione, sguardo e durata. Ridotta l'oscillazione dopo avere trovato 6 incroci sul numero 45. Abbassata di 1,5 mm la meta di una mano in src/allaccio-tavola.js.
+
+Passati prove/mondo-allaccio-tavola.mjs e prove/mondo-allaccio-regia.mjs. A 1,5 e 2 secondi tavola a meno di 3 mm dal piano tangente, seduta entro 10 mm e guanti entro 5 mm sui tre NPC ai due ritmi. Nessun incrocio delle braccia con gambe, scarponi, attacchi, testa o mano opposta nei campioni della chiusura. Al ritorno alla posa pesoS del numero 87 si osservano 8 coppie braccio-gamba a 3 s, da esaminare separatamente. In 3072 campioni di regia rispetto ad a6c8e232, 2952 invariati e 120 di chiusura. Restano da verificare orlo sotto il sedere (-61,55 mm sul piano tangente) e dettagli ridotti. Mencius sta studiando l'orlo.
+
+ALLACCIO=1 node prove/mondo-zip-npc.mjs contiene 9 viste ferme della posa piena e 90 quadri, confronto con a6c8e232 sul pendio del gioco. Dopo 60 passi a 30 Hz il compito cambia in guarda, nella scena isolata senza altri stimoli. Solo livello vicino delle sagome leggere durante la sequenza. Non è il modello con scheletro da vicinissimo. Per Mac usare --mac 5410 5420 con cartella nuova. Nessun voto dopo finché non disponibili le riprese. Nessuna pubblicazione.
