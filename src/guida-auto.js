@@ -319,7 +319,7 @@ export class GuidaAuto {
 
   // ───────── Le persone
   parla(g, i, che) { const q = g?.chi[i]; if (q) this.dici(g, i, frase(che, q.seme + (q.parole = (q.parole ?? 0) + 1)), 2.6) }
-  dici(g, i, testo, dura = 3.4) { const q = g?.chi[i], p = g?.gruppo.gente[i]; if (!p) return; const n = q.voce ??= { g: new THREE.Group(), x: 0, z: 0, t: 0 }; if (!n.g.parent) this.M.scena.add(n.g); this.segueVoce(q, p); n.t = dura + 0.4; dice(n, testo, dura, q.stato === 'siede' ? 1.75 : 2.2) }
+  dici(g, i, testo, dura = 3.4) { const q = g?.chi[i], p = g?.gruppo.gente[i]; if (!p) return; const n = q.voce ??= { g: new THREE.Group(), x: 0, z: 0, t: 0, persona: p, auto: true }; if (!n.g.parent) this.M.scena.add(n.g); this.segueVoce(q, p); n.t = dura + 0.4; dice(n, testo, dura, q.stato === 'siede' ? 1.75 : 2.2) }
   segueVoce(q, p) { const n = q.voce; if (!n) return; p.corpo.posa.punto(P1, 'Pelvis'); P1.applyMatrix4(p.gruppo.G.matrixWorld); n.g.position.set(P1.x, this.suolo(P1.x, P1.z), P1.z); n.x = P1.x; n.z = P1.z }
   persone(g, dt, d) {
     const G = g.gruppo, C = g.C, q = g.auto; if (!G.pronto) { if (q && !G.monta) this.togli(g); return } const v = q ? Math.abs(q.f.v) : 0, vivo_ = !!q; if (vivo_) { g.t += dt; g.ferma = g.parte !== null && v < 0.5 ? g.ferma + dt : 0; if (g.ferma === 0 && g.parte !== null) g.corsa = true }
