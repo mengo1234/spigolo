@@ -14,7 +14,7 @@ export function pezzi(alt) {
   for (const r of POSTI.rampe) metti(QUALE[r.id], r, alt(r.x, r.z), (C, K, s, q) => PARK[QUALE[r.id]](C, K, r, s, q))
   const F = POSTI.fuoco, T = POSTI.tavolo, A = POSTI.attrezzi; metti('fuoco', F, alt(F.x, F.z), (C, K, s) => PARK.fuoco(C, K, F.sedute.map((p) => quiete(F, p)), s)); metti('tavolo', T, alt(T.x, T.z), (C, K, s) => PARK.tavolo(C, K, T, s)); metti('attrezzi', A, alt(A.x, A.z), (C, K, s) => PARK.attrezzi(C, K, s))
   for (let k = 0; k < POSTI.spalti.length; k += 2) { const o = { x: POSTI.spalti[k].x, z: POSTI.spalti[k].z, giro: 0 }; metti('spalto' + k / 2, o, alt(o.x, o.z), (C, K, s) => PARK.spalto(C, K, POSTI.spalti.slice(k, k + 2).map((p) => quiete(o, p)), s, 11 + k * 9)) }
-  const E = { x: POSTI.entrata.via[0][0], z: POSTI.entrata.via[0][1], giro: 0 }; metti('imbocco', E, alt(E.x, E.z), (C, K, s) => PARK.imbocco(C, K, POSTI.entrata.via.map(([x, z]) => [x - E.x, z - E.z]), s)); return L
+  for (const [id, via, palizzata] of [['imbocco', POSTI.imbocco.via, true], ['varco', POSTI.entrata.via, false]]) { const E = { x: via[0][0], z: via[0][1], giro: 0 }; metti(id, E, alt(E.x, E.z), (C, K, s) => PARK.imbocco(C, K, via.map(([x, z]) => [x - E.x, z - E.z]), s, { palizzata })) } return L
 }
 /** La neve del posto, campionata a un metro: è quella che va al lavoratore, che il terreno del gioco non ce l'ha. */
 export const X0 = 105, Z0 = 1222, NX = 246, NZ = 156
