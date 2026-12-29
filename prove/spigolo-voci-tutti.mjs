@@ -4,16 +4,16 @@ import puppeteer from 'puppeteer-core'
 import { mkdirSync, writeFileSync } from 'node:fs'
 if (process.argv[2] === 'prima') { console.log('prima: niente da misurare'); process.exit(0) }
 const SEC = +(process.env.SECONDI ?? 240), uscite = process.env.USCITE ?? 'prove/uscite/spigolo', base = `http://127.0.0.1:${process.env.PORTA ?? 5410}/`, dorme = (t) => new Promise((f) => setTimeout(f, t)); mkdirSync(uscite, { recursive: true })
-const b = await puppeteer.launch({ executablePath: process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 300000, args: ['--autoplay-policy=no-user-gesture-required', `--use-angle=${process.env.ANGOLO ?? 'd3d11'}`, '--window-size=960,540'] })
+const b = await puppeteer.launch({ executablePath: process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 300000, args: ['--enable-gpu', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required', `--use-angle=${process.env.ANGOLO ?? 'd3d11'}`, '--window-size=960,540'] })
 let male = 0; const dico = (si, che) => { if (!si) male++; console.log(si ? 'ok' : 'NO', che) }
 try {
   const p = await b.newPage(), errori = [], presi = new Map(); let blocca = false, negati = 0
   await p.setViewport({ width: 960, height: 540 }); p.on('pageerror', (e) => errori.push(String(e.message).slice(0, 200))); await p.setRequestInterception(true)
   p.on('request', (r) => { if (blocca && /\/voci\/gente-/.test(r.url())) { negati++; r.abort() } else r.continue() })
   p.on('response', async (r) => { const m = r.url().match(/\/voci\/(gente-[^.]+)\./); if (m && r.ok()) presi.set(m[1], (await r.buffer().catch(() => [])).length) })
-  await p.evaluateOnNewDocument(() => { try { localStorage.setItem('livello', 'media') } catch {} })
+  await p.evaluateOnNewDocument(() => { try { localStorage.setItem('spigolo', JSON.stringify({ qualita: 'media', voce: true, scelto: true, pratico: true, modo: 'joystick', attrezzo: 'sci' })) } catch {} })
   await p.goto(base, { timeout: 180000 }); await p.waitForFunction('document.body.dataset.vivo', { timeout: 180000 }); await p.evaluate(() => document.getElementById('aperta').click())
-  await p.waitForFunction("window.__s?.S?.fase === 'scia' && __s.S.gente?.pronti && __s.S.R.mondo.mezzi?.A?.voce?.attorno && !document.body.classList.contains('sipario')", { timeout: 300000 })
+  await p.waitForFunction("window.__s?.S?.fase === 'scia' && __s.S.gente?.pronti && __s.S.R.mondo.mezzi?.A?.voce?.attorno && !document.body.classList.contains('sipario')", { timeout: 300000 }).catch(async () => { await p.screenshot({ path: `${uscite}/voci-ferma.jpg`, type: 'jpeg' }).catch(() => {}); throw Error('la partita non parte: ' + await p.evaluate(() => { const S = window.__s?.S, A = S?.R?.mondo?.mezzi?.A; return JSON.stringify({ fase: S?.fase, gente: !!S?.gente?.pronti, mezzi: !!S?.R?.mondo?.mezzi, A: !!A, voce: !!A?.voce, attorno: !!A?.voce?.attorno, corpo: document.body.className }) })) })
   await p.evaluate(async () => {
     const { voceDi } = await import('/src/voci-gente.js'), { labbra } = await import('/src/labbra-voce.js'), S = __s.S, X = S.R.extra, W = S.R.mondo.mezzi.A.voce, A = W.attorno, t = () => performance.now(), L = window.__voci = { fumetti: 0, sentite: [], perse: [], coperte: [], ripetute: [], doppie: 0, insieme: 0, quadri: 0 }
     if (X.gare) X.gare.tregua = 1e9; if (X.vivi) X.vivi.tregua = 1e9; if (X.giochi?.yeti) X.giochi.yeti.riposo = 1e9
