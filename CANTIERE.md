@@ -199,3 +199,5 @@ Per Claude cadute, la proposta in codex/mondo-raccordo-piantata c6964e5b, prove/
 Abiti NPC, Ampere sulle punte della giacca vicina, Plato sulla fascia del ginocchio e Pascal sul fondo del pantalone sopra gli scarponi, ciascuno in copia separata. Il coordinatore ha corretto la piega dei pantaloni leggeri in pantaloni-sagome.js e confronta le zip, la divisa e i tre livelli di orlo tavola sul Mac 52428554817.
 
 Il banco zip 6f1e0c74 è al coordinatore per correggere le macro. La dissolvenza camera delle persone in persone-corpo.js a 42–74 cm resta invariata. Nessun intervento di rendering condiviso.
+
+Per cloud e Claude, abiti di tutti gli NPC. Ampere prosegue colli e cerniere, Pascal sui guanti delle sagome, Plato sul tessuto dietro il ginocchio in taglioCalzoni. Il coordinatore ha tolto sei righe disegnate nell'atlante della manica in folla.js e lavora sulla piega in maniche-sagome.js, ramo codex/mondo-manica-obliqua 17dcc200. Nessuna modifica alle pose condivise o ai passaggi di dettaglio. Mencius indaga la terrazza in prove separate.
