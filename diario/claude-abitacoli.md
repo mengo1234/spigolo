@@ -50,3 +50,8 @@ Ruote viste nello studio (otto modelli) e nel gioco sulle auto parcheggiate (suv
 ## Carrozzerie delle auto
 - Guarnizioni e fughe continue (`src/guarnizioni.js`), portellone del pickup in tinta, sporco senza nuvolette, vaschette delle maniglie con l'orlo e lamiera spianata sotto (`spiana` in `src/auto.js`).
 - Visto nello studio su tutti i modelli, non in partita dopo le ultime maniglie. Difetto piccolo: la manica sinistra oltre il finestrino nella compatta.
+
+## Cosce che si avvitavano (29 dicembre 2026)
+- Sintomo visto in partita: a un uomo alla fermata le righe del fianco dei calzoni finivano davanti. Il disegno era giusto: era la coscia a essere girata. `Posa._punta` riparte dalla rotazione del quadro prima e camminando si accumulava una torsione, fino a 179° in due minuti, per tutta la gente a piedi.
+- Rimedio in `src/persone-ossa.js`: `piede()` rimette coscia e stinco a riposo (`_dritta`) prima di `due()`. Prova: `prove/gambe-dritte.mjs` (ora al massimo 6°). Foto: `prove/strisce-calzoni.mjs`, dopo due minuti di cammino, anche su Linux di GitHub.
+- Resta: le braccia hanno la stessa deriva (fino a 64° sul braccio), segnalata alla chat dei gesti. Pancia e profili delle corporature: alla chat dei corpi.

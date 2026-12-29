@@ -28,7 +28,7 @@ export class Bordo {
     if (segue) G.segue = (p, dt) => { const q = p.gruppo.gente[p.d.capo]; if (q?.m.bus && !p.m.bus && ['fila', 'sci', 'sale'].includes(q.m.bus.f)) this.prendi(p); if (p.m.bus) { this.passo(p, this.bus, dt); return } return segue(p, dt) }
     if (assente) G.assente = (p, dt) => { const k = p.m.piano?.[p.m.n]?.k; if (k === 'bordo' && !p.m.attende) return true; return assente(p, dt) }
     if (sgombera) G.sgombera = (p, dt) => (p.m.bus ? false : sgombera(p, dt))
-    if (sci) G.sci = (p, eng) => { const via = !!p.m.bus?.senzaSci; for (const q of p.cose) if (q.tipo === 'scio' && !!q.via !== via) { q.via = via; if (via) eng.cose.nascondi(q.h) } if (!via) sci(p, eng) }
+    if (sci) G.sci = (p, eng, dt) => { const via = !!p.m.bus?.senzaSci; for (const q of p.cose) if (q.tipo === 'scio' && !!q.via !== via) { q.via = via; if (via) eng.cose.nascondi(q.h) } if (!via) sci(p, eng, dt) }
     if (G.passa) { const passa = G.passa.bind(G); G.passa = (...a) => { const L = passa(...a), c = this.bus; return c ? L.filter(([x, z]) => !this.sagoma(c, x, z)) : L } } // chi viaggia non è un pedone in mezzo alla strada: il sedile davanti sta a un metro dal muso, e l'autobus aspettava per sempre il suo stesso passeggero
     for (const p of G.gruppo.gente) this.veste(p)
   }
