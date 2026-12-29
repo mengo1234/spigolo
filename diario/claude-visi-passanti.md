@@ -26,3 +26,10 @@ Hanno già il viso nuovo, perché passano da `persone.js`, `corpi-pista.js` o `c
 
 ## Non visto
 In partita niente: passaggio fra le due teste mentre ci si avvicina, chi parla, gli occhi in movimento.
+
+## 30 dicembre
+- Ogni gruppo ha il suo file (`visi-uomini.js`, `visi-donne.js`, `visi-bambini.js`; istruzioni in `visi-di.js`). Donne e anziani usano anche `visi-adulti.js`.
+- Dentro ci sono i capelli folti e il ramo delle donne.
+- Luce: tolti riflesso della neve e lume di sera messi a mano. Nel mondo aperto li dà già `luce.js`, con ombre e posti veri: contarli due volte accendeva i visi in ombra e di notte.
+- Colbacco di pelo anche in cima e dietro. I peli sono stati spostati dalla fascia, che sta quasi tutta sotto la falda.
+- Da misurare: quante teste da vicino e fin dove (`PARTI=quante`). La fa l'unione.
