@@ -5,7 +5,8 @@
 import puppeteer from 'puppeteer-core'
 import { mkdirSync, writeFileSync } from 'node:fs'
 
-async function confronto({ posto, moto, livello, su, attesa, campioni }) {
+// TRATTO62=1 confronta il filtro direzionale con il giro 55.
+async function confronto({ neve62, tratto62, ultra63, posto, moto, livello, su, attesa, campioni }) {
   const F = window.__giro, s = window.__s.scena, R = s.r, N = s.nitida
   const gl = R.getContext(), T = R.domElement, X = gl.getExtension('EXT_disjoint_timer_query_webgl2')
   const pausa = ms => new Promise(f => setTimeout(f,ms))
@@ -14,6 +15,10 @@ async function confronto({ posto, moto, livello, su, attesa, campioni }) {
     const d = Object.getOwnPropertyDescriptor(o,k)
     return () => { if (d) Object.defineProperty(o,k,d); else delete o[k] }
   }
+  const neve = neve62 && (await import('/prove/neve62.js')).primaNeve62
+  const filtro = tratto62 && (await import('/prove/tratto62.js')).tratto62
+  const variante = ultra63 && (await import('/prove/variante63.js')).variante63
+  if (ultra63 && typeof variante!=='function') throw Error('Manca variante63')
   const ripristinaPrima = ripristina(s,'contrastoPrima')
   const torna = ripristina(s,'ritrae'), ritrae = s.ritrae
   const richieste = [], terne = [], foto = []
@@ -41,12 +46,16 @@ async function confronto({ posto, moto, livello, su, attesa, campioni }) {
     }
     const misure = []
     const disegna = (a,v) => {
-      s.contrastoPrima = a; s.conta = conta
+      if (neve && !neve(s.ap,a)) throw Error('Nessun tassello da confrontare')
+      if (filtro) filtro(s,a)
+      if (variante) variante(s,a)
+      s.contrastoPrima = !ultra63 && !tratto62 && !neve62 && a; s.conta = conta
       if (misure.length) for (const ripetiPasso of ripeti) ripetiPasso()
-      const n = R.info.render.calls, q = gpu && gl.createQuery(), dati = { gpu: null }
+      const n = R.info.render.calls, tr = R.info.render.triangles, q = gpu && gl.createQuery(), dati = { gpu: null }
       if (q) { richieste.push([q,dati]); gl.beginQuery(X.TIME_ELAPSED_EXT,q) }
       try { ritrae.call(s) } finally { if (q) gl.endQuery(X.TIME_ELAPSED_EXT) }
       dati.chiamate = R.info.render.calls - n
+      if (ultra63) dati.triangoli = R.info.render.triangles - tr
       misure.push(dati)
       R.setRenderTarget(null)
       gl.readPixels(0,0,W,H,gl.RGBA,gl.UNSIGNED_BYTE,v)
@@ -71,13 +80,18 @@ async function confronto({ posto, moto, livello, su, attesa, campioni }) {
       }
       disegna(true,a); disegna(false,b)
       const prima = misura(a,W), dopo = misura(b,W), variazione = differenza(a,b)
-      disegna(true,b)
-      const rumore = differenza(a,b)
+      const c = ultra63 ? new Uint8Array(a.length) : b
+      disegna(true,c)
+      const rumore = differenza(a,c)
       if (!prima.bordi || !dopo.bordi) throw Error('Fotogramma vuoto')
-      return { t:s.t, velocita:window.__s.S.d.v, pos, rot, prima, dopo, variazione, rumore, misure }
+      const rgba = ultra63 ? controllo63(a,b,c,W) : undefined
+      return { t:s.t, velocita:window.__s.S.d.v, pos, rot, prima, dopo, variazione, rumore, misure, rgba }
     } finally {
       for (const f of tornaPassi) f()
+      if (neve) neve(s.ap,false)
+      if (filtro) filtro(s,false)
       tornaOra(); s.contrastoPrima = prima; R.setRenderTarget(bersaglio)
+      if (variante) variante(s,false)
     }
   }
   // Contrasto locale: media assoluta e quadratica delle differenze di
@@ -110,6 +124,28 @@ async function confronto({ posto, moto, livello, su, attesa, campioni }) {
     }
     const canali=a.length*.75
     return { punti, massimo, media:somma/canali, nuoviSaturiPc:100*nuoviSaturi/canali, recuperatiPc:100*recuperati/canali }
+  }
+  // Le statistiche RGB storiche restano identiche. Nel giro 63 leggiamo anche
+  // l'alfa e localizziamo i punti cambiati dove le due A coincidono esattamente.
+  function controllo63(a,b,c,w) {
+    let ab=0, aa=0, alfaAB=0, alfaAA=0, stabili=0, oltre3=0, massimo=0
+    let x0=w, y0=a.length/(4*w), x1=-1, y1=-1
+    for (let i=0;i<a.length;i+=4) {
+      let d=0, rumore=0
+      for (let j=i;j<i+4;j++) {
+        d=Math.max(d,Math.abs(a[j]-b[j]))
+        rumore=Math.max(rumore,Math.abs(a[j]-c[j]))
+      }
+      ab+=+(d>0); aa+=+(rumore>0)
+      alfaAB+=+(a[i+3]!==b[i+3]); alfaAA+=+(a[i+3]!==c[i+3])
+      if (rumore || !d) continue
+      stabili++; massimo=Math.max(massimo,d)
+      if (d<=3) continue
+      oltre3++
+      const x=(i/4)%w, y=a.length/(4*w)-1-Math.floor(i/(4*w))
+      x0=Math.min(x0,x); y0=Math.min(y0,y); x1=Math.max(x1,x); y1=Math.max(y1,y)
+    }
+    return { ab, aa, alfaAB, alfaAA, stabili, massimo, oltre3, riquadro:oltre3?[x0,y0,x1,y1]:null }
   }
   try {
     s.contrastoPrima = false
@@ -159,6 +195,9 @@ const misura=E.MISURA??'1920x1080', livello=E.LIVELLO??'ultra', radice='prove/us
 const [width,height]=misura.split('x').map(Number)
 const posti=(E.POSTI??'saxner').split(','), modi=(E.SU??'spento,qualita').split(',')
 const attesa=Number(E.ATTESA??3)*1000, campioni=Number(E.CAMPIONI??3)
+const ultra63=E.VARIANTE63==='1'
+if (ultra63 && (E.NEVE62==='1'||E.TRATTO62==='1'||modi.join()!=='spento'||posti.length!==1)) throw Error('Giro 63: seleziona un solo posto in modalità nativa')
+const prefisso=ultra63 ? 'ultra63-'+posti[0]+'-foto' : 'contrasto55-'+misura
 if (!/^\d+x\d+$/.test(misura) || !width || !height || !Number.isInteger(campioni) || campioni<1 || !Number.isFinite(attesa) || attesa<0) throw Error('Controlla MISURA, ATTESA e CAMPIONI')
 if (posti.some(p=>!/^\w+$/.test(p)) || modi.some(s=>!['spento','qualita'].includes(s))) throw Error('Controlla POSTI e SU')
 const b=await puppeteer.connect({ browserURL:'http://127.0.0.1:'+SPIA, defaultViewport:null, protocolTimeout:1200000 })
@@ -173,8 +212,8 @@ try {
     await cd.send('Emulation.setDeviceMetricsOverride',{ width,height,deviceScaleFactor:1,mobile:false })
     await new Promise(f=>setTimeout(f,400))
     for (const su of modi) for (const posto of posti) for (const moto of [false,true]) {
-      const { foto, ...r }=await p.evaluate(confronto,{ posto,moto,livello,su,attesa,campioni })
-      const nome='contrasto55-'+misura+'-'+posto+'-'+su+'-'+(moto?'moto':'fermo')
+      const { foto, ...r }=await p.evaluate(confronto,{ neve62:E.NEVE62==='1', tratto62:E.TRATTO62==='1', ultra63, posto,moto,livello,su,attesa,campioni })
+      const nome=(ultra63 ? prefisso : prefisso+'-'+posto+'-'+su)+'-'+(moto?'moto':'fermo')
       const media=f=>r.terne.reduce((a,t)=>a+f(t),0)/r.terne.length
       const gpu=i=>{
         const ms=r.terne.flatMap(t=>i.map(k=>t.misure[k].gpu)).filter(Number.isFinite)
@@ -194,7 +233,7 @@ try {
         return f
       })
       stati.push(r)
-      writeFileSync(radice+'/contrasto55-'+misura+'.json',JSON.stringify(stati,null,1))
+      writeFileSync(radice+'/'+prefisso+'.json',JSON.stringify(stati,null,1))
       const q=r.sintesi, ms=x=>x==null?'n.d.':x.toFixed(2)
       console.log(nome, r.dati.disegna.join('×')+' → '+r.dati.tela.join('×'), 'bordi %',q.bordiPc.toFixed(2),'energia %',q.energiaPc.toFixed(2),'nuovi saturi %',q.nuoviSaturiPc.toFixed(4),'scarto AB/AA',q.scartoAB.toFixed(3),q.scartoAA.toFixed(3),'GPU ms',ms(q.gpuPrima),'→',ms(q.gpuDopo))
       if (q.scartoAB<=q.scartoAA) console.warn('Differenza non distinguibile dalla ripetizione A/A',nome)

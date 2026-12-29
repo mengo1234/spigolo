@@ -96,6 +96,7 @@ export class Impostazioni {
       gioco: [
         ['Tempo', suo('tempo', TEMPI, 'auto', () => this.applica())],
         ['Sangue', { k: 'sangue', valori: () => [[false, 'No'], [true, 'Sì']], ora: () => io.sangue !== false, metti: (v) => { io.sangue = v; this.sangue(v) } }],
+        ['Effetti visivi', { k: 'visivi', valori: () => [[false, 'Pieni'], [true, 'Leggeri']], ora: () => !!io.sballo?.leggero, metti: (v) => { (io.sballo ??= {}).leggero = v }, nota: () => 'Leggeri: niente onde né dondolii' }], // UNITO: sballo
       ],
     }
   }
