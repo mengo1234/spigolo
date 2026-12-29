@@ -1,0 +1,20 @@
+# Incarico Spigolo E: primo bivio nel bosco
+
+Ramo claude/spigolo-bivio. Scritto dalla regia il 28 dicembre 2026.
+
+## Contesto e regole
+Spigolo è il gioco open world di sci e snowboard di Fabio (three.js senza framework, repo mengo1234/spigolo, codice su main). Fabio vuole qualità da grande gioco contemporaneo, con contenuti originali, e ha autorizzato più chat Claude in parallelo. La regia è la chat capofila su `claude/spigolo-coordinamento`: integra, lancia i giri Mac e pubblica. Sullo stesso gioco lavorano anche due chat Codex, locale e cloud. Confini e file di ciascuno stanno in `CANTIERE.md`, sezione «Claude · presa in carico»; leggi anche `MONDO_VIVO.md` e `diario/claude-coordinamento.md`.
+Regole comuni. Lavora solo nella tua copia e non aprire altre chat. Per prima cosa rinomina il tuo ramo con `git branch -m claude/spigolo-bivio` e pubblicalo; tieni il diario in `diario/claude-bivio.md`. Modifica solo i file del tuo tema; se serve una riga altrove scrivi nel diario `A <chat>:` con funzione e codice proposto. Prima di ogni pezzo e della consegna: `git fetch origin`, `git merge --no-edit origin/main`, `bash strumenti/novita.sh`, `node strumenti/sovrapposizioni.mjs <file>`. Commit con `git -c user.name=mengo1234 -c user.email=104265848+mengo1234@users.noreply.github.com commit`. Niente reset, push forzati, `git stash` semplice, modifiche alla configurazione Git, a `gh-pages` o alle copie altrui. Non unire su main e non pubblicare: lo fa la regia. Sul PC solo modifiche e prove Node leggere, senza browser né Vite; le prove in gioco girano sui Mac di GitHub e le lancia solo la regia. I moduli Node stanno nella cartella madre `C:/Progetti/Spigolo/node_modules`. Nessun acquisto, download pesante, dato personale o contenuto protetto. Comunica in italiano semplice e non chiamare finito ciò che non è stato visto in partita.
+
+## Incarico
+Tema E: fuoripista, sentieri, monete e premi. Tuoi: `src/percorsi-segreti.js`, `percorsi-linee.js`, `percorsi-porte.js`, `sentieri.js`, `gente-sentieri.js`, `pose-sentieri.js`, `monete.js`, `premi.js`, `progressi.js` e il nuovo `src/bivio-bosco.js`. `bosco-segreto.js` e `casette-gnomi.js` restano a codex/mondo-casetta; alberi e natura a Codex locale.
+
+Leggi ciò che esiste, compresi `sfide.js`, `segreti.js` e la fisica del salto, e scrivi nel diario una mappa breve: dove diverte, cosa si ripete, dove manca una scelta.
+
+Poi il primo percorso giocabile. Trova sul rilievo vero un tratto adatto vicino al bosco, lontano da impianti, strade, case, sentieri pedonali e percorsi esistenti. Ingresso intuibile e rientro in pista. Una linea morbida fra abeti e avvallamenti con piccoli dossi da pompare; una linea tecnica con curve in appoggio, salti concatenabili e atterraggi in pendenza; una deviazione nascosta che si scopre da una traccia. Le linee si incrociano e si cambia a metà. Un salto facoltativo con passaggio basso alternativo, una radura dove recuperare, una sorpresa che si capisce meglio alla seconda discesa. Nessun salto cieco obbligatorio, albero in ricezione, blocco fra rocce o teletrasporto.
+
+Archi di monete solo su traiettorie raggiungibili: uno suggerisce lo stacco, uno premia la curva pulita, una moneta rara invita a esplorare. Premia anche la discesa fluida senza salti. Un premio riconoscibile e persistente, senza doppioni dopo caduta o ricarica, nel rispetto di economia e salvataggi esistenti.
+
+Dopo: sentieri a piedi percorribili nei due sensi, poi le idee di Fabio adatte al terreno, cioè lo sci solitario nel canale, la prima traccia nella fresca, le gobbe del gatto delle nevi. Aggiungine di tue.
+
+Fatto quando: una prova Node simula con la fisica del gioco sci e snowboard, lento, veloce e dopo un errore, su tutte le linee e i cambi, e verifica rientro, atterraggi liberi da alberi e rocce, pendenze e monete raggiungibili; una seconda verifica salvataggi vecchi e premi non duplicati; `prove/spigolo-bivio.mjs` accetta `prima` o `dopo`, usa `PORTA`, lascia in `USCITE` le foto e i fotogrammi di una discesa completa e gira anche sulla versione vecchia. Spingi il ramo e chiudi riferendo hash, posizione dell'ingresso, prove, agganci richiesti e limiti.

@@ -1,0 +1,103 @@
+// Le cose che si lanciano, costruite al banco di pista invece che prese da un file: granata di ghisa con la leva di sicurezza, bomba di neve legata con le cinghie, batteria di botti incartata.
+// Si lavora in decimetri (così la trama delle sostanze resta fine su cose grandi come un pugno) e alla fine tutto torna in metri. Origine nel pugno, y in su.
+import * as THREE from 'three'
+import { Banco, caso, targa } from './banco.js'
+import { sostanza, tipografia } from './sostanze.js'
+
+const PI = Math.PI, PI2 = PI * 2, T = (k, w, h, f) => tipografia().zona(k, w, h, f), F = (n, p = 800) => `${p} ${n}px system-ui, "Segoe UI", sans-serif`
+/** Un nastro con il suo spessore lungo una curva: p(t) → [punto, fuori, di traverso]; largo(t), spesso. */
+function nastro(B, p, largo, spesso, passi, { metri = 1, chiuso = false } = {}) {
+  const S = [[-1, -0.6], [-0.93, 1], [-0.5, 1.12], [0, 1.15], [0.5, 1.12], [0.93, 1], [1, -0.6], [0.9, -1], [-0.9, -1]]
+  return B.griglia(S.length, passi, (u, v) => { const [q, n, w] = p(v), [a, b] = S[Math.round(u * S.length) % S.length], l = largo(v) / 2 * a, h = spesso / 2 * (b + 1); return [0, 1, 2].map((i) => q[i] + w[i] * l + n[i] * h) }, { giro: true, metri: [largo(0.5) * 2, metri], rovescia: true })
+}
+const lisca = (P) => { const c = new THREE.CatmullRomCurve3(P.map((p) => new THREE.Vector3(...p))); return (t) => c.getPoint(t).toArray() }
+
+/** La granata: ghisa a tasselli verniciata e scrostata, collo filettato, spoletta fusa, leva di lamiera piegata che scende sul fianco, spina con l'anello spaccato. */
+export function granata(B) {
+  const R = 0.335, H = 0.43, fila = 5, colonne = 8
+  B.con('#5c6a40', 'vernice', 0.05).griglia(96, 60, (u, v) => {
+    const a = u * PI2, t = v * PI, y = -Math.cos(t) * H, r0 = R * Math.sin(t) ** 0.78 * (1 - 0.05 * (y / H)), k = Math.min(1, Math.max(0, (0.93 - Math.abs(y / H)) * 7)), g = (x, l) => { const d = Math.abs(((x % 1) + 1) % 1 - 0.5) * 2; return Math.min(1, Math.max(0, (1 - d) / l)) }, s = (x) => x * x * (3 - 2 * x)
+    const fu = s(g(u * colonne, 0.30)), fv = s(g((y / H * 0.93 + 1) / 2 * fila, 0.26)), tass = Math.min(fu, fv), pieno = 0.036 * (tass - 1) * k + 0.008 * tass * k * Math.sin(Math.min(1, fu) * 1.57), ruga = 0.0016 * Math.sin(a * 31 + y * 60) * Math.sin(y * 90 - a * 17)
+    return [Math.cos(a) * (r0 + pieno + ruga), y, Math.sin(a) * (r0 + pieno + ruga)]
+  }, { giro: true, rovescia: true, metri: [2.1, 1.0] })
+  B.con('#d9a21c', 'vernice', 0.05).tornio([[0.150, 0.395], [0.176, 0.398], [0.180, 0.412], [0.176, 0.432], [0.150, 0.436]], 32)
+  // il collo con tre giri di filetto e la spoletta
+  B.con('#8f979c', 'zinco'); const giri = []; for (let i = 0; i < 4; i++) giri.push([0.118, 0.436 + i * 0.012], [0.127, 0.441 + i * 0.012]); B.tornio([...giri, [0.118, 0.486]], 26)
+  B.con('#a9afb2', 'alluminio').tornio([[0.10, 0.478], [0.142, 0.482], [0.148, 0.492], [0.148, 0.530], [0.142, 0.540], [0.118, 0.548], [0.108, 0.60], [0.098, 0.628], [0.08, 0.636], [0, 0.638]], 28)
+  for (let i = 0; i < 6; i++) { const g = i / 6 * PI2 + 0.2; B.qui([Math.cos(g) * 0.148, 0.511, Math.sin(g) * 0.148], [0, -g, 0], () => B.scatola([0.012, 0.030, 0.045], [0, 0, 0], null, 0.004)) }
+  for (const s of [-1, 1]) B.scatola([0.20, 0.075, 0.026], [0.02, 0.632, s * 0.066], null, 0.010) // le due guance che tengono la leva
+  // la leva: lamiera stampata, nervatura in mezzo, che segue la pancia e si arriccia in fondo
+  const P = lisca([[0.105, 0.640, 0], [0.02, 0.690, 0], [-0.10, 0.683, 0], [-0.205, 0.628, 0], [-0.290, 0.500, 0], [-0.362, 0.300, 0], [-0.398, 0.100, 0], [-0.400, -0.080, 0], [-0.392, -0.170, 0], [-0.420, -0.225, 0]])
+  B.con('#6b7a4c', 'vernice'); nastro(B, (t) => { const q = P(t), a = P(Math.max(0, t - 0.01)), b = P(Math.min(1, t + 0.01)), dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy); return [q, [dy / l, -dx / l, 0], [0, 0, 1]] }, (t) => 0.105 + 0.055 * Math.sin(Math.min(1, t * 1.6) * PI / 2) - 0.05 * Math.max(0, t - 0.85) / 0.15, 0.016, 44, { metri: 1.2 })
+  B.tubo(Array.from({ length: 16 }, (_, i) => { const t = 0.30 + i / 15 * 0.58, q = P(t), a = P(t - 0.01), b = P(t + 0.01), l = Math.hypot(b[0] - a[0], b[1] - a[1]); return [q[0] + (b[1] - a[1]) / l * -0.012, q[1] + (b[0] - a[0]) / l * 0.012, 0] }), (t) => 0.013 * Math.sin(Math.max(0.05, Math.min(0.95, t)) * PI) ** 0.4, 8)
+  // la spina a coppiglia, il perno e l'anello a due spire
+  B.con('#c3c8cc', 'zinco').tubo([[0.055, 0.632, -0.13], [0.055, 0.632, 0.14]], 0.013, 10); for (const s of [-1, 1]) B.curvo([[0.055, 0.632, -0.12], [0.055 + s * 0.014, 0.628, -0.15], [0.055 + s * 0.045, 0.612, -0.172]], 0.007, 6, 3)
+  B.tubo([[-0.055, 0.640, -0.098], [-0.055, 0.640, 0.098]], 0.018, 12); B.tornio([[0, 0], [0.026, 0], [0.028, 0.006], [0.02, 0.014], [0, 0.016]], 12, [-0.055, 0.640, 0.094], [PI / 2, 0, 0])
+  B.con('#b9bfc4', 'alluminio').curvo([[0.055, 0.632, 0.13], [0.055, 0.640, 0.158], [0.055, 0.625, 0.168], [0.055, 0.613, 0.150]], 0.009, 7, 4)
+  B.qui([0.105, 0.500, 0.185], [0.25, 0.35, 0.1], () => B.tubo(Array.from({ length: 65 }, (_, i) => { const g = i / 64 * PI2 * 1.85 + 1.9; return [Math.cos(g) * 0.128, Math.sin(g) * 0.128, (i / 64 - 0.5) * 0.030] }), 0.0095, 8))
+  // la scritta a mascherina, consumata
+  B.con('#d9a21c', 'liscio'); for (const [y, l] of [[0.052, 0.09], [-0.123, 0.06]]) B.griglia(6, 1, (u, v) => { const a = 1.18 + (u - 0.5) * l * 4, r = 0.3415 - 0.02 * Math.abs(y); return [Math.cos(a) * r, y + (v - 0.5) * 0.022, Math.sin(a) * r] }, { metri: [0.2, 0.04], rovescia: true })
+}
+
+/** La bomba di neve: palla pigiata a mano, due cinghie cucite che la strozzano, fibbia, testa col pulsante. */
+export function bombaNeve(B) {
+  const R = 0.555, assi = [[0, 1, 0], [0.98, 0.06, 0.18]].map((a) => { const l = Math.hypot(...a); return a.map((x) => x / l) }), CINGHIA = 0.17
+  const raggio = (d, s = 0) => { // la neve cede sotto la cinghia e si gonfia di fianco
+    let k = R; for (const a of assi) { const q = Math.abs(d[0] * a[0] + d[1] * a[1] + d[2] * a[2]) * R, w = CINGHIA / 2; k += -0.030 * Math.exp(-((q / (w * 0.95)) ** 6)) + 0.012 * Math.exp(-(((q - w * 1.5) / 0.07) ** 2)) }
+    if (s) return k; const [x, y, z] = d; return k + 0.009 * Math.sin(x * 5 + 1) * Math.sin(y * 4.3 + z * 3.1) + 0.006 * Math.sin(x * 13 + y * 7) * Math.sin(z * 11 - y * 9 + 2) + 0.0035 * Math.sin(x * 31 + z * 23) * Math.sin(y * 29 + x * 11) - 0.014 * Math.max(0, Math.sin(x * 3.1 + z * 2.2 + 0.5) * Math.sin(y * 3.7 + 1)) ** 4
+  }
+  B.con('#f1f5fb', 'neve').griglia(84, 48, (u, v) => { const a = u * PI2, t = v * PI, d = [Math.cos(a) * Math.sin(t), -Math.cos(t), Math.sin(a) * Math.sin(t)], r = raggio(d); return d.map((x) => x * r) }, { giro: true, rovescia: true, metri: [3.4, 1.7] })
+  const cinghia = (n, colore, giu) => {
+    const a = new THREE.Vector3(...assi[n]), e = new THREE.Vector3(n ? 0 : 1, n ? 1 : 0, 0).addScaledVector(a, -(n ? a.y : a.x)).normalize(), f = new THREE.Vector3().crossVectors(a, e), su = (g) => e.clone().multiplyScalar(Math.cos(g)).addScaledVector(f, Math.sin(g)), r = (g) => raggio(su(g).toArray(), 1) + giu + 0.003 * Math.sin(g * 5)
+    B.con(colore, 'tessuto', 0.12); nastro(B, (t) => { const g = t * PI2, d = su(g); return [d.clone().multiplyScalar(r(g)).toArray(), d.toArray(), a.toArray()] }, () => CINGHIA, 0.022, 72, { metri: 3.4 })
+    B.con('#e9e4d2', 'corda'); for (const s of [-1, 1]) for (let i = 0; i < 54; i++) { const g0 = (i + 0.2) / 54 * PI2, g1 = (i + 0.75) / 54 * PI2, q = (g, h) => su(g).multiplyScalar(r(g) + h).addScaledVector(a, s * CINGHIA * 0.40).toArray(); B.tubo([q(g0, 0.020), q((g0 + g1) / 2, 0.0275), q(g1, 0.020)], 0.0045, 4, { tappi: false }) }
+    return { su, r, a }
+  }
+  cinghia(1, '#1b8fa0', -0.004); const O = cinghia(0, '#17798a', 0.012)
+  // la fibbia davanti, con la linguetta e la coda della cinghia che avanza
+  const g = 1.15, d = O.su(g), giro = Math.atan2(d.x, d.z); B.qui(d.clone().multiplyScalar(O.r(g) + 0.036).toArray(), [0, giro, 0], () => {
+    B.con('#b9bfc4', 'zinco', 0.1); const c = targa(0.20, 0.23, 0.04, 4); c.push(c[0]); B.tubo(c.map(([x, y]) => [x, y, 0.004]), 0.0145, 9, { tappi: false }); B.tubo([[-0.10, 0, 0.012], [0.0, 0.002, 0.024], [0.104, 0, 0.020]], 0.0095, 8); B.tubo([[-0.10, -0.10, 0.004], [-0.10, 0.10, 0.004]], 0.012, 8)
+    B.con('#17798a', 'tessuto', 0.1).scatola([0.16, 0.15, 0.020], [0.17, -0.004, -0.004], [0, 0.34, 0.03], 0.008); B.con('#2a2d30', 'zinco'); for (const x of [0.15, 0.20]) B.tornio([[0.011, 0], [0.015, 0.002], [0.015, 0.006], [0.010, 0.008]], 10, [x, 0, 0.004 - (x - 0.17) * 0.34], [PI / 2, 0.34, 0])
+  })
+  for (const s of [0, PI]) { const h = new THREE.Vector3().crossVectors(new THREE.Vector3(...assi[0]), new THREE.Vector3(...assi[1])).normalize().multiplyScalar(Math.cos(s)); B.qui(h.clone().multiplyScalar(R + 0.030).toArray(), [0, Math.atan2(h.x, h.z), 0], () => { B.con('#b9bfc4', 'zinco').tornio([[0, 0.026], [0.018, 0.024], [0.034, 0.012], [0.038, 0]], 16, [0, 0, 0], [PI / 2, 0, 0]) }) }
+  // la testa: piattello di gomma, corpo avvitato a tacche, pulsante lucido col riflesso
+  B.con('#23262a', 'gomma', 0.2).tornio([[0.10, 0.515], [0.185, 0.525], [0.195, 0.540], [0.185, 0.556], [0.12, 0.562]], 30); B.con('#a9afb2', 'alluminio', 0.1).tornio([[0.12, 0.556], [0.140, 0.560], [0.144, 0.570], [0.144, 0.606], [0.134, 0.618], [0.096, 0.622], [0.090, 0.616]], 30)
+  for (let i = 0; i < 14; i++) { const q = i / 14 * PI2; B.qui([Math.cos(q) * 0.143, 0.588, Math.sin(q) * 0.143], [0, -q, 0], () => B.scatola([0.012, 0.034, 0.018], [0, 0, 0], null, 0.004)) }
+  B.con('#c4161f', 'vetro').tornio([[0.086, 0.612], [0.086, 0.634], [0.078, 0.650], [0.052, 0.664], [0.022, 0.669], [0, 0.670]], 26)
+  B.con('#f1f5fb', 'neve'); for (let i = 0; i < 9; i++) { const q = caso(i, 3) * PI2, r = 0.15 + 0.05 * caso(i, 4), k = 0.012 + 0.014 * caso(i, 5); B.griglia(8, 6, (u, v) => { const a = u * PI2, t = v * PI, w = k * (1 + 0.2 * Math.sin(a * 2 + i)); return [Math.cos(q) * r + Math.cos(a) * Math.sin(t) * w, 0.553 + Math.cos(t) * w * 0.7, Math.sin(q) * r + Math.sin(a) * Math.sin(t) * w] }, { giro: true, metri: [0.1, 0.05] }) }
+}
+
+const incarto = (lato) => T(`botti${lato}`, 320, 208, (x) => {
+  const g = x.createLinearGradient(0, 0, 0, 208); g.addColorStop(0, '#12204a'); g.addColorStop(0.62, '#4a1f63'); g.addColorStop(1, '#b3201f'); x.fillStyle = g; x.fillRect(0, 0, 320, 208)
+  const c = (i, k) => caso(i + lato * 31, k), raggi = (cx, cy, r, n, col) => { x.strokeStyle = col; x.lineCap = 'round'; for (let i = 0; i < n; i++) { const a = i / n * PI2, l = r * (0.72 + 0.28 * c(i, 7)); x.lineWidth = 2.4; x.beginPath(); x.moveTo(cx + Math.cos(a) * r * 0.16, cy + Math.sin(a) * r * 0.16); x.lineTo(cx + Math.cos(a) * l, cy + Math.sin(a) * l + r * 0.06); x.stroke(); x.fillStyle = '#fff3c4'; x.beginPath(); x.arc(cx + Math.cos(a) * l, cy + Math.sin(a) * l + r * 0.06, 2.6, 0, 7); x.fill() } }
+  raggi(66, 62, 52, 18, '#ffc02e'); raggi(256, 50, 44, 16, '#5fe0e6'); raggi(164, 34, 28, 12, '#ff6a8c'); for (let i = 0; i < 70; i++) { x.fillStyle = `rgba(255,255,255,${0.3 + 0.6 * c(i, 1)})`; x.fillRect(c(i, 2) * 320, c(i, 3) * 130, 1.6, 1.6) }
+  x.fillStyle = '#0c1226'; x.beginPath(); x.moveTo(0, 150); [[40, 112], [70, 132], [118, 92], [158, 128], [196, 104], [240, 138], [282, 110], [320, 134]].forEach((p) => x.lineTo(...p)); x.lineTo(320, 208); x.lineTo(0, 208); x.fill(); x.fillStyle = '#e9eef7'; for (const [a, b] of [[40, 112], [118, 92], [196, 104], [282, 110]]) { x.beginPath(); x.moveTo(a, b); x.lineTo(a - 12, b + 11); x.lineTo(a - 4, b + 8); x.lineTo(a + 2, b + 14); x.lineTo(a + 12, b + 10); x.fill() }
+  x.textAlign = 'center'; x.lineJoin = 'round'; x.font = F(lato ? 33 : 40, 900); x.lineWidth = 9; x.strokeStyle = '#3a0c12'; const t = lato ? 'NOVE COLPI' : 'BOTTI MATTI'; x.strokeText(t, 160, 172); x.fillStyle = '#ffd24a'; x.fillText(t, 160, 172); x.font = F(14, 700); x.fillStyle = '#ffffff'; x.fillText(lato ? 'accendi e allontanati · 25 m' : 'fatti in casa a Racines', 160, 194)
+  if (lato) { x.fillStyle = '#f3f2ec'; x.fillRect(14, 14, 62, 44); x.fillStyle = '#17181a'; for (let i = 0; i < 24; i++) if (c(i, 5) > 0.4) x.fillRect(19 + i * 2.2, 18, 1.5, 30); x.fillStyle = '#f3f2ec'; x.beginPath(); x.moveTo(292, 14); x.lineTo(312, 50); x.lineTo(272, 50); x.fill(); x.fillStyle = '#c4161f'; x.font = F(26, 900); x.fillText('!', 292, 46) }
+  x.strokeStyle = 'rgba(255,255,255,.22)'; x.lineWidth = 1; for (let i = 0; i < 9; i++) { x.beginPath(); x.moveTo(c(i, 8) * 320, c(i, 9) * 208); x.lineTo(c(i, 8) * 320 + 40 * (c(i, 10) - 0.5), c(i, 9) * 208 + 30 * c(i, 11)); x.stroke() }
+})
+/** La batteria di botti: scatola incartata con la stampa, nove tubi di cartone avvolto con la carta velina in cima, miccia verde fermata col nastro. */
+export function botti(B) {
+  const L = 1.5, y0 = -0.44, y1 = 0.52, a = incarto(0), b = incarto(1); B.con('#ffffff', 'pvc').scatola([L, y1 - y0, L], [0, (y0 + y1) / 2, 0], null, 0.03, { davanti: a, dietro: a, destra: b, sinistra: b })
+  // la carta che gira sul bordo, un filo mossa, e il piano di cartone ondulato
+  for (let k = 0; k < 4; k++) B.qui([0, 0, 0], [0, k * PI / 2, 0], () => { B.con('#1a2450', 'pvc').griglia(28, 6, (u, v) => { const x = (u - 0.5) * (L + 0.008), w = 0.014 * Math.sin(u * 19 + k * 3) + 0.009 * Math.sin(u * 47 + k), h = v * PI; return [x, y1 - 0.02 + (0.085 + w) * Math.sin(h * 0.5 + 0.0) * (v < 0.6 ? 1 : 1 - (v - 0.6) * 0.9), L / 2 + 0.006 - 0.022 * (1 - Math.cos(h)) - 0.006 * Math.sin(u * 23) * v] }, { metri: [L, 0.15] }) })
+  B.con('#b98a55', 'liscio').scatola([L - 0.05, 0.03, L - 0.05], [0, y1 + 0.012, 0], null, 0.006)
+  const tinte = ['#b3221c', '#e0b021', '#14808f', '#e7e3d6', '#b3221c', '#5a2f8f', '#14808f', '#e0b021', '#b3221c'], velina = ['#e8dcc0', '#d9b1b5', '#bcd8dc']
+  for (let i = 0; i < 9; i++) { const x = (i % 3 - 1) * 0.445, z = (Math.floor(i / 3) - 1) * 0.445, h = 0.30 + 0.05 * caso(i, 2), r = 0.200; B.qui([x, y1, z], [0.05 * (caso(i, 3) - 0.5), i, 0.05 * (caso(i, 4) - 0.5)], () => {
+    B.con(tinte[i], 'pvc').tornio([[r, 0], [r, h * 0.45], [r, h - 0.05]], 30); B.con('#c9a03a', 'oro').tornio([[r - 0.001, h * 0.5], [r + 0.004, h * 0.5 + 0.004], [r + 0.004, h * 0.5 + 0.034], [r - 0.001, h * 0.5 + 0.038]], 30)
+    B.con('#c79a62', 'liscio').tornio([[r, h - 0.052], [r + 0.002, h - 0.012], [r - 0.004, h], [r - 0.026, h + 0.001], [r - 0.032, h - 0.010], [r - 0.032, h - 0.07]], 30) // il cartone vivo in bocca, a strati
+    B.con('#8b6538', 'liscio').anello(r - 0.014, 0.0025, [0, h + 0.001, 0], [PI / 2, 0, 0], 30, 4)
+    B.con(velina[i % 3], 'tessuto').griglia(28, 6, (u, v) => { const g = u * PI2, q = (r - 0.030) * v, w = 0.5 + 0.5 * Math.sin(g * 11 + i); return [Math.cos(g) * q, h - 0.030 + 0.030 * Math.exp(-((v / 0.20) ** 2)) - 0.018 * Math.exp(-(((v - 0.45) / 0.25) ** 2)) + 0.012 * w * v * (1 - v) * 3, Math.sin(g) * q] }, { giro: true, rovescia: true, metri: [1, 0.2] })
+    // la giuntura a spirale del cartone avvolto
+    B.con('#1b1d20', 'liscio').tubo(Array.from({ length: 18 }, (_, k) => { const t = k / 17, g = t * PI2 * 0.8; return [Math.cos(g) * (r - 0.0005), 0.01 + (h - 0.07) * t, Math.sin(g) * (r - 0.0005)] }), 0.0028, 4, { tappi: false })
+  }) }
+  // la miccia: esce fra i tubi, scavalca il bordo, corre sul fianco sotto il nastro e si alza
+  B.con('#3f7a35', 'corda').curvo([[0.22, y1 + 0.03, 0.23], [0.42, y1 + 0.36, 0.42], [0.66, y1 + 0.40, 0.60], [0.79, y1 + 0.22, 0.70], [0.785, y1 - 0.10, 0.62], [0.80, y1 - 0.30, 0.48], [0.90, y1 - 0.22, 0.36], [0.97, y1 + 0.10, 0.30], [0.93, y1 + 0.50, 0.33]], 0.017, 8, 7)
+  B.con('#e0641c', 'liscio').tubo([[0.945, y1 + 0.38, 0.322], [0.93, y1 + 0.52, 0.331]], 0.027, 12); B.con('#d8cfa8', 'pvc').scatola([0.014, 0.10, 0.20], [0.777, y1 - 0.12, 0.60], [0.25, 0, 0.02], 0.005)
+  B.con('#ffcf70', 'rifrangente'); for (let k = 0; k < 7; k++) { const g = k * 0.9; B.tubo([[0.93, y1 + 0.515, 0.331], [0.93 + 0.018 * Math.cos(g), y1 + 0.565, 0.331 + 0.018 * Math.sin(g)]], 0.0045, 4) }
+}
+
+export const FATTE = { granata: [granata, 0.036], granataNeve: [bombaNeve, 0.058], botti: [botti, 0.075] }
+const pronte = new Map()
+/** La geometria in metri, costruita una volta sola. */
+export function fatta(id) { if (!pronte.has(id)) { const B = new Banco(2); B.qui([0, 0, 0], [], () => FATTE[id][0](B), 0.1); pronte.set(id, B.forma()) } const o = new THREE.Mesh(pronte.get(id), sostanza()); o.castShadow = o.receiveShadow = true; o.name = id; o.userData.condivisa = true; return o }

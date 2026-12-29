@@ -1,0 +1,33 @@
+// PORTA=5420 L=610 A=620 node prove/persone-studio.mjs prove/strati-gambe.studio strati.jpg 3
+const {Corpo,AZIONI,B}=await import('/src/movimenti.js')
+const {calza}=await import('/src/scarpe-passo.js')
+const {BPM}=await import('/src/schlager.js')
+const {s,THREE:T}=ST
+const panca=new T.Mesh(new T.BoxGeometry(1.45,.058,.33),new T.MeshStandardMaterial({color:0x9b6946,roughness:.72}))
+panca.castShadow=panca.receiveShadow=true
+panca.position.set(0,.441,0)
+s.add(panca)
+for(const [tipo,seme,modo,f,liv] of [
+  ['sciatore',91,'siede',77,0],['sciatrice',51,'piega',62,0],['anni80',7,'balla',117,0],
+  ['sciatore',91,'siede',77,1],['sciatrice',51,'piega',62,1],['anni80',7,'balla',117,1]
+]){
+  ST.pulisci()
+  const {spec,posa,riga}=ST.aggiungi(tipo,seme,0,0,liv)
+  const c=new Corpo(posa,seme,.85),m={fa:'mangia'}
+  calza(c,spec,{})
+  panca.visible=modo==='siede'
+  for(let i=0;i<f;i++) {
+    c.fermi=false
+    const t=i/60
+    m.b=t*BPM/60
+    if(modo==='piega'){
+      c.riposo()
+      c.T[B.ginocchia]=.28
+      c.T[B.largo]=.09
+      c.T[B.sx]=25
+    } else AZIONI[modo](c,t,m)
+    c.quadro(1/60,riga)
+  }
+  const centro=modo==='siede'?[0,.49,.30]:[0,.43,.09]
+  await foto(centro,modo==='balla'?-35:19,liv?2.16:1.55,modo==='siede'?.22:.07,32)
+}

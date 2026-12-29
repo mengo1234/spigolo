@@ -1,0 +1,129 @@
+ 0:09  principiante 9   «Scivola tutto, qui.»  [cadutoGhiaccio, a 9 m]
+ 0:12  bimbo 5          «Ehi.»  [sfiorato, a 3 m]
+ 0:14        ── chi gioca punta dritto su gruppo 27
+ 0:16  padre 27         «Ci sono i bambini. Piano.»  [sfiorato, a 3 m]
+ 0:17        ── chi gioca punta dritto su gruppo 37
+ 0:17        ── chi gioca urta gruppo 30
+ 0:18        ── chi gioca punta dritto su scia 10
+ 0:30  sbruffone 4      «Passo a sinistra.»  [passoSinistra, a 14 m]
+ 0:30        ── chi gioca cade
+ 0:34  gente 0          «A sinistra.»  [passoSinistra, a 24 m]
+ 0:37  gente 0          «Riesci ad alzarti?»  [tuATerra, a 3 m]
+ 0:38  gente 0          «Prendi fiato, prima.»  [tuInPiedi, a 3 m]
+ 0:38        ── chi gioca si rialza
+ 0:41  sbruffone 6      «Passo a destra.»  [passoDestra, a 6 m]
+ 0:47  sbruffone 12     «A destra.»  [passoDestra, a 13 m]
+ 1:05  maestro 45       «Occhio alla fila!»  [scuolaPiano, a 30 m]
+ 1:07  sbruffone 12     «Ah, è così? Ci vediamo in fondo.»  [superato, a 13 m]
+ 1:08        ── chi gioca punta dritto su scia 7
+ 1:09        ── chi gioca punta dritto su gruppo 21
+ 1:10  sbruffone 52     «Soccorso piste? Una persona a terra, il ginocchio.»  [chiamaSoccorso, a 31 m]
+ 1:10        ── chi gioca punta dritto su gruppo 20
+ 1:12        ── chi gioca punta dritto su scia 15
+ 1:20        ── chi gioca cade
+ 1:20  maestro 38       «Piano in curva. Così.»  [lezioneBimbi, a 16 m]
+ 1:22  gente 15         «Ti fa male qualcosa?»  [tuATerra, a 3 m]
+ 1:28  gente 15         «Bene. Riparti piano.»  [tuInPiedi, a 3 m]
+ 1:28        ── chi gioca si rialza
+ 1:31  bimbo 41         «Mi si sono incrociati gli sci.»  [allievoCade, a 15 m]
+ 1:39  maestro 38       «Con calma, ti aspettiamo qui.»  [aspettaBimbi, a 26 m]
+ 1:54        ── chi gioca punta dritto su scia 13
+ 1:56        ── chi gioca punta dritto su scia 2
+ 1:58  sbruffone 2      «Però. Vediamo se tieni.»  [superato, a 21 m]
+ 2:00        ── chi gioca punta dritto su scia 17
+ 2:01  principiante 17  «Piano, sto imparando.»  [sfiorato, a 3 m]
+ 2:02        ── chi gioca punta dritto su pattuglia 56
+ 2:02  turista 14       «Rechts, bitte.»  [passoDestra, a 24 m]
+ 2:03  carabiniere 56   «Più piano. C’è gente sotto.»  [pattugliaPiano, a 9 m]
+ 2:05  sbruffone 2      «Bella tirata.»  [ripassa, a 4 m]
+ 2:07  turista 24       «Alles gut bei dir?»  [fra loro, a 23 m]
+ 2:09  turista 28       «Ja. Kurze Pause, dann weiter.»  [fra loro, a 20 m]
+ 2:10        ── chi gioca cade
+ 2:10  turista 14       «Links, bitte.»  [passoSinistra, a 24 m]
+ 2:18  gente 0          «Meno male. Buona discesa.»  [tuInPiedi, a 3 m]
+ 2:18        ── chi gioca si rialza
+ 2:28        ── chi gioca si ferma vicino a scia 1
+ 2:28  maestro 45       «Qui sotto spiana. Provate a lasciar correre.»  [spiegaGrandi, a 16 m]
+ 2:31  gente 23         «Hai visto che botta?»  [quello che è appena successo, a 22 m]
+ 2:33        ── chi gioca passa a un’altra pista
+ 2:44        ── chi gioca punta dritto su scia 0
+ 2:53        ── chi gioca punta dritto su scia 4
+ 2:53  gente 35         «Prima vai tu?»  [fra loro, a 20 m]
+ 2:56  gente 20         «Vado io, ma non ridere.»  [fra loro, a 23 m]
+ 2:58  bimbo 11         «Ehi.»  [sfiorato, a 3 m]
+ 3:00        ── chi gioca cade
+ 3:08        ── chi gioca si rialza
+ 3:35  maestro 45       «Piano! C’è una classe!»  [scuolaPiano, a 30 m]
+ 3:46  principiante 37  «Tutto bene lì dietro?»  [arrivi, a 25 m]
+ 3:50        ── chi gioca cade
+ 3:52  gente 15         «Fai con calma. Guardo io dietro.»  [tuATerra, a 3 m]
+ 3:58        ── chi gioca si rialza
+ 4:06        ── chi gioca si ferma vicino a gruppo 36
+ 4:10  sbruffone 36     «Andiamo a vedere?»  [quello che è appena successo, a 23 m]
+ 4:13  principiante 37  «Aspetta. Si sta rialzando.»  [quello che è appena successo, a 31 m]
+ 4:15  principiante 27  «Ti fa ancora male il ginocchio?»  [fra loro, a 22 m]
+ 4:18  principiante 29  «Un po’. In piano non lo sento.»  [fra loro, a 15 m]
+ 4:20  sbruffone 32     «Ti aspetto in fondo.»  [ripassa, a 10 m]
+ 4:24        ── chi gioca punta dritto su scia 6
+ 4:28        ── chi gioca punta dritto su scia 10
+ 4:32        ── chi gioca punta dritto su scia 0
+ 4:40        ── chi gioca cade
+ 4:43  sbruffone 6      «Bella botta. Ti alzi?»  [tuATerra, a 3 m]
+ 4:48  sbruffone 6      «Dai, la prossima va meglio.»  [tuInPiedi, a 3 m]
+ 4:48        ── chi gioca si rialza
+ 5:17  turista 14       «Langsam, bitte.»  [sfiorato, a 2 m]
+ 5:17  maestro 45       «Passa dall’altra parte, grazie!»  [scuolaPiano, a 30 m]
+ 5:21  maestro 45       «Busto verso valle, girano le gambe.»  [lezioneGrandi, a 5 m]
+ 5:30        ── chi gioca cade
+ 5:31  gente 1          «Tutto a posto?»  [tuATerra, a 3 m]
+ 5:31        ── chi gioca urta scia 10
+ 5:34  gente 10         «Potevi farmi male sul serio.»  [urtato, a 2 m]
+ 5:34  gente 15         «Tutto bene?»  [altroATerra, a 4 m]
+ 5:38        ── chi gioca si rialza
+ 5:40  maestro 45       «Guardate due curve più avanti.»  [lezioneGrandi, a 20 m]
+ 6:01  turista 35       «Siehst du was?»  [fra loro, a 22 m]
+ 6:03  turista 23       «Kaum. Bleib bei den Stangen.»  [fra loro, a 14 m]
+ 6:05  principiante 17  «La giacca me la ricordo. Occhio.»  [riconosce, a 8 m]
+ 6:11        ── chi gioca punta dritto su scia 13
+ 6:12  anziano 28       «Ti fanno male i piedi?»  [fra loro, a 23 m]
+ 6:15  gente 20         «Il destro. Lo scarpone è nuovo.»  [fra loro, a 16 m]
+ 6:20        ── chi gioca cade
+ 6:26  turista 14       «Ah. Du schon wieder.»  [riconosce, a 14 m]
+ 6:28        ── chi gioca si rialza
+ 6:39        ── chi gioca passa a un’altra pista
+ 6:54        ── chi gioca punta dritto su scia 2
+ 7:00        ── chi gioca spara un colpo
+ 7:07        ── chi gioca urta scia 0
+ 7:09  sbruffone 12     «Serve una mano?»  [altroATerra, a 13 m]
+ 7:10        ── chi gioca cade
+ 7:10  gente 0          «Potevi farmi male sul serio.»  [urtato, a 16 m]
+ 7:18        ── chi gioca si rialza
+ 7:21  bimbo 19         «Ehi.»  [sfiorato, a 3 m]
+ 7:22        ── chi gioca urta scia 19
+ 7:24  bimbo 19         «Mi hai fatto cadere.»  [urtato, a 18 m]
+ 7:24        ── chi gioca si ferma vicino a soccorsi 52
+ 7:44  gente 35         «Troppo forte?»  [arrivi, a 15 m]
+ 7:46  gente 0          «Passo a sinistra.»  [passoSinistra, a 21 m]
+ 7:47  principiante 7   «Oddio. Piano.»  [sfiorato, a 2 m]
+ 7:50  maestro 45       «Passa dall’altra parte, grazie!»  [scuolaPiano, a 21 m]
+ 7:50  sbruffone 12     «A destra.»  [passoDestra, a 12 m]
+ 7:55  gente 10         «Passo a destra.»  [passoDestra, a 24 m]
+ 8:00        ── chi gioca cade
+ 8:07  turista 14       «Alles gut? Tutto bene?»  [tuATerra, a 3 m]
+ 8:08  turista 14       «Super. Schönen Tag noch.»  [tuInPiedi, a 3 m]
+ 8:08        ── chi gioca si rialza
+ 8:25  turista 14       «Alles gut?»  [altroATerra, a 22 m]
+ 8:27        ── chi gioca passa a un’altra pista
+ 8:34        ── chi gioca punta dritto su scia 14
+ 8:35  sbruffone 16     «A sinistra.»  [passoSinistra, a 20 m]
+ 8:39        ── chi gioca punta dritto su scia 2
+ 8:50        ── chi gioca cade
+ 8:58        ── chi gioca si rialza
+ 9:04        ── chi gioca si ferma vicino a scia 14
+ 9:20  gente 1          «Valanga! Giù!»  [valanga, a 5 m]
+ 9:20        ── chi gioca viene giù una valanga
+ 9:40        ── chi gioca cade
+ 9:46  gente 1          «Riesci ad alzarti?»  [tuATerra, a 4 m]
+ 9:48  gente 1          «Prendi fiato, prima.»  [tuInPiedi, a 3 m]
+ 9:48        ── chi gioca si rialza
+71 frasi · insieme al massimo 2

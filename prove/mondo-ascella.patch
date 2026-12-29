@@ -1,0 +1,15 @@
+diff --git a/src/sartoria.js b/src/sartoria.js
+--- a/src/sartoria.js
++++ b/src/sartoria.js
+@@ -1,3 +1,4 @@
++import { raccordaAscella } from './ascella-vicina.js'
+ import { cursoreTecnico, risvoltoCollo, raccordaCollo } from './abiti-npc-trama.js'
+ import { chiudiGhetta } from './ghetta-vicina.js'
+ import { tagliaGiacca, presaOrlo, foderaGiacca, ripiegaGiacca } from './abiti-npc-giacca.js'
+@@ -311,5 +312,6 @@
+       raccorda(V[i], ossa, pesi, pendenza, orlo ? presaOrlo(p, presaCosce, nome === 'piumino') : presaCosce)
+     }
+   }
++  if (nome === 'giacca') yield* raccordaAscella(V, T, gr)
+   yield; const X = [], agg = (q, p, nn, extra) => { V.push({ ...q, p, n: nn, ...extra }); return V.length - 1 }
+   // l'orlo: la stoffa gira, ha uno spessore e dentro si vede la fodera

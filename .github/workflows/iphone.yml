@@ -1,0 +1,21 @@
+# Il gioco in Safari su un iPhone simulato: parte solo dai rami claude/fluido-*, quando cambia prove/iphone-nuvola.txt (una versione di gh-pages per riga)
+name: iphone
+on:
+  push:
+    branches: ['claude/fluido-*']
+    paths: [prove/iphone-nuvola.txt]
+permissions:
+  contents: read
+jobs:
+  prova:
+    runs-on: macos-latest
+    timeout-minutes: 25
+    strategy: { fail-fast: false, matrix: { gruppo: [1, 2, 3, 4] } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: V=$(sed -n "${{ matrix.gruppo }}p" prove/iphone-nuvola.txt); [ -z "$V" ] || sh prove/iphone-nuvola.sh "$V"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: "iphone-${{ matrix.gruppo }}", path: prove/uscite/iphone, if-no-files-found: ignore }

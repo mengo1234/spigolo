@@ -1,0 +1,142 @@
+festa	F4	ospite	prost	de	Prost!	festa.js:25
+festa	F4	ospite	ciao	de	Servus!	festa.js:25
+festa	F4	ospite	paura	it	Sparano!	festa.js:25
+festa	F4	ospite	paura	it	Via, via!	festa.js:25
+agente	M5	sciatore, carabiniere	altroATerra	it	Come sta? Ha battuto la testa?	frasi.js:83
+agente	M5	sciatore, carabiniere	altroATerra	it	Stia giù un momento. Dove le fa male?	frasi.js:83
+scuola	F2	allievo	caduto	it	Ho la neve nel collo.	frasi.js:86
+pista-M	M2	sciatore, gente	cadutoLamina	it	Ho preso una lamina.	frasi.js:87
+pista-F	F3	sciatore, gente	cadutoLamina	it	Ho preso una lamina.	frasi.js:87
+pista-M	M2	sciatore, gente	cadutoLamina	it	Mi si è incastrato lo spigolo.	frasi.js:87
+pista-F	F3	sciatore, gente	cadutoLamina	it	Mi si è incastrato lo spigolo.	frasi.js:87
+pista-M	M2	sciatore, principiante	cadutoLamina	it	Lo sci è andato per conto suo.	frasi.js:87
+pista-F	F3	sciatore, principiante	cadutoLamina	it	Lo sci è andato per conto suo.	frasi.js:87
+pista-M	M2	sciatore, turista	cadutoLamina	de	Verkantet. Alles gut.	frasi.js:87
+pista-F	F3	sciatore, turista	cadutoLamina	de	Verkantet. Alles gut.	frasi.js:87
+pista-M	M2	sciatore, gente	cadutoGhiaccio	it	Qui è ghiaccio vivo.	frasi.js:88
+pista-F	F3	sciatore, gente	cadutoGhiaccio	it	Qui è ghiaccio vivo.	frasi.js:88
+pista-M	M2	sciatore, gente	cadutoGhiaccio	it	Occhio, sotto la neve è duro.	frasi.js:88
+pista-F	F3	sciatore, gente	cadutoGhiaccio	it	Occhio, sotto la neve è duro.	frasi.js:88
+pista-M	M2	sciatore, principiante	cadutoGhiaccio	it	Scivola tutto, qui.	frasi.js:88
+pista-F	F3	sciatore, principiante	cadutoGhiaccio	it	Scivola tutto, qui.	frasi.js:88
+pista-M	M2	sciatore, turista	cadutoGhiaccio	de	Eisplatte. Vorsicht.	frasi.js:88
+pista-F	F3	sciatore, turista	cadutoGhiaccio	de	Eisplatte. Vorsicht.	frasi.js:88
+pista-M	M2	sciatore, anziano	cadutoGhiaccio	it	Lastra di ghiaccio. Non l’ho vista.	frasi.js:88
+pista-F	F3	sciatore, anziano	cadutoGhiaccio	it	Lastra di ghiaccio. Non l’ho vista.	frasi.js:88
+scuola	F2	allievo	cadutoGhiaccio	it	Si scivola.	frasi.js:88
+pista-M	M2	sciatore, gente	cadutoIndietro	it	Ero seduto. Colpa mia.	frasi.js:89
+pista-F	F3	sciatore, gente	cadutoIndietro	it	Ero seduto. Colpa mia.	frasi.js:89
+pista-M	M2	sciatore, gente	cadutoIndietro	it	Andavo troppo forte.	frasi.js:89
+pista-F	F3	sciatore, gente	cadutoIndietro	it	Andavo troppo forte.	frasi.js:89
+pista-M	M2	sciatore, principiante	cadutoIndietro	it	Non riuscivo più a frenare.	frasi.js:89
+pista-F	F3	sciatore, principiante	cadutoIndietro	it	Non riuscivo più a frenare.	frasi.js:89
+pista-M	M2	sciatore, turista	cadutoIndietro	de	Zu schnell gewesen.	frasi.js:89
+pista-F	F3	sciatore, turista	cadutoIndietro	de	Zu schnell gewesen.	frasi.js:89
+pista-M	M2	sciatore, gente	chiedeMano	it	Mi dai una mano ad alzarmi?	frasi.js:91
+pista-F	F3	sciatore, gente	chiedeMano	it	Mi dai una mano ad alzarmi?	frasi.js:91
+pista-M	M2	sciatore, gente	chiedeMano	it	Da solo non mi tiro su. Mi aiuti?	frasi.js:91
+pista-F	F3	sciatore, gente	chiedeMano	it	Da solo non mi tiro su. Mi aiuti?	frasi.js:91
+pista-M	M2	sciatore, turista	chiedeMano	de	Kannst du mir helfen? Una mano?	frasi.js:91
+pista-F	F3	sciatore, turista	chiedeMano	de	Kannst du mir helfen? Una mano?	frasi.js:91
+pista-M	M2	sciatore, anziano	chiedeMano	it	Dammi la mano, per favore.	frasi.js:91
+pista-F	F3	sciatore, anziano	chiedeMano	it	Dammi la mano, per favore.	frasi.js:91
+pista-M	M2	sciatore, principiante	chiedeMano	it	Non so come ci si rialza.	frasi.js:91
+pista-F	F3	sciatore, principiante	chiedeMano	it	Non so come ci si rialza.	frasi.js:91
+pista-M	M2	sciatore, gente	chiedeMale	it	Il ginocchio. Non riesco ad appoggiarlo.	frasi.js:92
+pista-F	F3	sciatore, gente	chiedeMale	it	Il ginocchio. Non riesco ad appoggiarlo.	frasi.js:92
+pista-M	M2	sciatore, gente	chiedeMale	it	Mi sa che da solo non scendo.	frasi.js:92
+pista-F	F3	sciatore, gente	chiedeMale	it	Mi sa che da solo non scendo.	frasi.js:92
+pista-M	M2	sciatore, turista	chiedeMale	de	Das Knie. Non riesco.	frasi.js:92
+pista-F	F3	sciatore, turista	chiedeMale	de	Das Knie. Non riesco.	frasi.js:92
+pista-M	M2	sciatore, gente	grazieMano	it	Grazie. Adesso ci sto in piedi.	frasi.js:93
+pista-F	F3	sciatore, gente	grazieMano	it	Grazie. Adesso ci sto in piedi.	frasi.js:93
+pista-M	M2	sciatore, gente	grazieMano	it	Grazie, davvero. Buona discesa.	frasi.js:93
+pista-F	F3	sciatore, gente	grazieMano	it	Grazie, davvero. Buona discesa.	frasi.js:93
+pista-M	M2	sciatore, turista	grazieMano	de	Danke dir. Sehr nett.	frasi.js:93
+pista-F	F3	sciatore, turista	grazieMano	de	Danke dir. Sehr nett.	frasi.js:93
+pista-M	M2	sciatore, principiante	grazieMano	it	Grazie. Scendo pianissimo.	frasi.js:93
+pista-F	F3	sciatore, principiante	grazieMano	it	Grazie. Scendo pianissimo.	frasi.js:93
+pista-M	M2	sciatore, gente	grazieAltro	it	Ecco. Grazie.	frasi.js:94
+pista-F	F3	sciatore, gente	grazieAltro	it	Ecco. Grazie.	frasi.js:94
+pista-M	M2	sciatore, gente	grazieAltro	it	Va già meglio. Grazie.	frasi.js:94
+pista-F	F3	sciatore, gente	grazieAltro	it	Va già meglio. Grazie.	frasi.js:94
+pista-M	M2	sciatore, turista	grazieAltro	de	Danke. Geht schon.	frasi.js:94
+pista-F	F3	sciatore, turista	grazieAltro	de	Danke. Geht schon.	frasi.js:94
+pista-M	M2	sciatore, gente	grazieMale	it	Grazie che ti sei fermato.	frasi.js:95
+pista-F	F3	sciatore, gente	grazieMale	it	Grazie che ti sei fermato.	frasi.js:95
+pista-M	M2	sciatore, turista	grazieMale	de	Danke fürs Anhalten.	frasi.js:95
+pista-F	F3	sciatore, turista	grazieMale	de	Danke fürs Anhalten.	frasi.js:95
+pista-M	M2	sciatore, gente	chiamaSoccorso	it	Soccorso piste? Una persona a terra, il ginocchio.	frasi.js:96
+pista-F	F3	sciatore, gente	chiamaSoccorso	it	Soccorso piste? Una persona a terra, il ginocchio.	frasi.js:96
+pista-M	M2	sciatore, gente	chiamaSoccorso	it	Servirebbe il toboga. Siamo a bordo pista.	frasi.js:96
+pista-F	F3	sciatore, gente	chiamaSoccorso	it	Servirebbe il toboga. Siamo a bordo pista.	frasi.js:96
+pista-M	M2	sciatore, turista	chiamaSoccorso	de	Pistenrettung? Knieverletzung, am Pistenrand.	frasi.js:96
+pista-F	F3	sciatore, turista	chiamaSoccorso	de	Pistenrettung? Knieverletzung, am Pistenrand.	frasi.js:96
+agente	M5	sciatore, carabiniere	chiamaSoccorso	it	Centrale, serve il toboga. Un ginocchio.	frasi.js:96
+pista-M	M2	sciatore, soccorso	soccorsoArriva	it	Eccoci. Dove le fa male?	frasi.js:97
+pista-F	F3	sciatore, soccorso	soccorsoArriva	it	Eccoci. Dove le fa male?	frasi.js:97
+pista-M	M2	sciatore, soccorso	soccorsoArriva	it	Buongiorno. Non si muova, facciamo noi.	frasi.js:97
+pista-F	F3	sciatore, soccorso	soccorsoArriva	it	Buongiorno. Non si muova, facciamo noi.	frasi.js:97
+pista-M	M2	sciatore, gente	soccorsoSpiega	it	È il ginocchio destro. Non lo appoggia.	frasi.js:98
+pista-F	F3	sciatore, gente	soccorsoSpiega	it	È il ginocchio destro. Non lo appoggia.	frasi.js:98
+pista-M	M2	sciatore, gente	soccorsoSpiega	it	È giù da dieci minuti. Non ha battuto la testa.	frasi.js:98
+pista-F	F3	sciatore, gente	soccorsoSpiega	it	È giù da dieci minuti. Non ha battuto la testa.	frasi.js:98
+pista-M	M2	sciatore, turista	soccorsoSpiega	de	Das rechte Knie.	frasi.js:98
+pista-F	F3	sciatore, turista	soccorsoSpiega	de	Das rechte Knie.	frasi.js:98
+agente	M5	sciatore, carabiniere	soccorsoSpiega	it	Ginocchio. La testa non l’ha battuta.	frasi.js:98
+pista-M	M2	sciatore, soccorso	soccorsoVia	it	Scendiamo piano. Se fa male me lo dica.	frasi.js:99
+pista-F	F3	sciatore, soccorso	soccorsoVia	it	Scendiamo piano. Se fa male me lo dica.	frasi.js:99
+pista-M	M2	sciatore, soccorso	soccorsoVia	it	Tutto chiuso. Si va.	frasi.js:99
+pista-F	F3	sciatore, soccorso	soccorsoVia	it	Tutto chiuso. Si va.	frasi.js:99
+pista-M	M2	sciatore, gente	passaPiano	it	Piano! C’è uno a terra!	frasi.js:100
+pista-F	F3	sciatore, gente	passaPiano	it	Piano! C’è uno a terra!	frasi.js:100
+pista-M	M2	sciatore, gente	passaPiano	it	Passa largo! È a terra!	frasi.js:100
+pista-F	F3	sciatore, gente	passaPiano	it	Passa largo! È a terra!	frasi.js:100
+pista-M	M2	sciatore, turista	passaPiano	de	Langsam! Hier liegt jemand!	frasi.js:100
+pista-F	F3	sciatore, turista	passaPiano	de	Langsam! Hier liegt jemand!	frasi.js:100
+agente	M5	sciatore, carabiniere	passaPiano	it	Rallentare! Persona a terra!	frasi.js:100
+agente	M5	sciatore, carabiniere	pattugliaPiano	it	Più piano. C’è gente sotto.	frasi.js:102
+agente	M5	sciatore, carabiniere	pattugliaPiano	it	Moderi la velocità, grazie.	frasi.js:102
+agente	M5	sciatore, carabiniere	pattugliaPiano	it	Qui si scende piano.	frasi.js:102
+agente	M5	sciatore, carabiniere	pattugliaFermo	it	Lei, si fermi.	frasi.js:103
+agente	M5	sciatore, carabiniere	pattugliaFermo	it	Fermo lì.	frasi.js:103
+pista-M	M2	due sciatori, pattuglia	SCAMBI	it	Fondo?	frasi.js:166
+pista-F	F3	due sciatori, pattuglia	SCAMBI	it	Fondo?	frasi.js:166
+pista-M	M2	due sciatori, pattuglia	SCAMBI	it	Duro in alto. Sotto tiene.	frasi.js:166
+pista-F	F3	due sciatori, pattuglia	SCAMBI	it	Duro in alto. Sotto tiene.	frasi.js:166
+pista-M	M2	due sciatori, pattuglia	SCAMBI	it	Dopo passiamo dal rifugio?	frasi.js:166
+pista-F	F3	due sciatori, pattuglia	SCAMBI	it	Dopo passiamo dal rifugio?	frasi.js:166
+pista-M	M2	due sciatori, pattuglia	SCAMBI	it	Sì. Facciamo due parole con il gestore.	frasi.js:166
+pista-F	F3	due sciatori, pattuglia	SCAMBI	it	Sì. Facciamo due parole con il gestore.	frasi.js:166
+pista-M	M2	due sciatori, pattuglia	SCAMBI	it	Ultimo giro e poi scendiamo.	frasi.js:166
+pista-F	F3	due sciatori, pattuglia	SCAMBI	it	Ultimo giro e poi scendiamo.	frasi.js:166
+pista-M	M2	due sciatori, pattuglia	SCAMBI	it	Sì. Prima controlliamo il bordo.	frasi.js:166
+pista-F	F3	due sciatori, pattuglia	SCAMBI	it	Sì. Prima controlliamo il bordo.	frasi.js:166
+pista-M	M2	due sciatori, pattuglia	SCAMBI	it	Stiamo sul lato dei pali.	frasi.js:166
+pista-F	F3	due sciatori, pattuglia	SCAMBI	it	Stiamo sul lato dei pali.	frasi.js:166
+pista-M	M2	due sciatori, pattuglia	SCAMBI	it	Qui ieri tre cadute.	frasi.js:166
+pista-F	F3	due sciatori, pattuglia	SCAMBI	it	Qui ieri tre cadute.	frasi.js:166
+pista-M	M2	due sciatori, pattuglia	SCAMBI	it	Restiamo un attimo.	frasi.js:166
+pista-F	F3	due sciatori, pattuglia	SCAMBI	it	Restiamo un attimo.	frasi.js:166
+pista-M	M2	due sciatori, pattuglia	SCAMBI	it	Tutto tranquillo.	frasi.js:167
+pista-F	F3	due sciatori, pattuglia	SCAMBI	it	Tutto tranquillo.	frasi.js:167
+pista-M	M2	due sciatori, pattuglia	SCAMBI	it	Per ora.	frasi.js:167
+pista-F	F3	due sciatori, pattuglia	SCAMBI	it	Per ora.	frasi.js:167
+pista-M	M2	due sciatori, pattuglia	SCAMBI	it	Qui prendono tutti velocità.	frasi.js:167
+pista-F	F3	due sciatori, pattuglia	SCAMBI	it	Qui prendono tutti velocità.	frasi.js:167
+pista-M	M2	due sciatori, pattuglia	SCAMBI	it	Restiamo in vista. Rallentano da soli.	frasi.js:167
+pista-F	F3	due sciatori, pattuglia	SCAMBI	it	Restiamo in vista. Rallentano da soli.	frasi.js:167
+pista-M	M2	due sciatori, pattuglia	SCAMBI	it	Hai chiuso lo scarpone?	frasi.js:167
+pista-F	F3	due sciatori, pattuglia	SCAMBI	it	Hai chiuso lo scarpone?	frasi.js:167
+pista-M	M2	due sciatori, pattuglia	SCAMBI	it	Da stamattina. Non sento più il piede.	frasi.js:167
+pista-F	F3	due sciatori, pattuglia	SCAMBI	it	Da stamattina. Non sento più il piede.	frasi.js:167
+pista-M	M2	passante	GRIDA	it	Sparano!	panico.js:14
+pista-F	F3	passante	GRIDA	it	Sparano!	panico.js:14
+pista-M	M2	passante	GRIDA	it	Via, via!	panico.js:14
+pista-F	F3	passante	GRIDA	it	Via, via!	panico.js:14
+pista-M	M2	passante	festa	it	Che spettacolo!	panico.js:1
+pista-F	F3	passante	festa	it	Che spettacolo!	panico.js:1
+pista-M	M2	passante	festa	it	Uooo!	panico.js:1
+pista-F	F3	passante	festa	it	Uooo!	panico.js:1
+pista-M	M2	passante	festa	it	Bellissimo!	panico.js:1
+pista-F	F3	passante	festa	it	Bellissimo!	panico.js:1
