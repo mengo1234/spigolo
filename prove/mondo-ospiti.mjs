@@ -100,7 +100,7 @@ try{
   await page.waitForFunction(()=>window.__s?.S?.fase==='scia' && __s.S.gente?.pronti && !document.body.classList.contains('sipario'))
   await page.evaluate(vai)
   await page.waitForFunction(()=>window.posto.scena?.gruppo?.pronto && __s.scena.modo==='libero')
-  await page.evaluate(()=>{window.unPasso();window.corri(4);window.unPasso()})
+  await page.evaluate(()=>{window.unPasso(window.__s.S.R.extra.festa.prima);window.corri(4);window.unPasso()})
   const d=await page.evaluate(()=>window.resoconto())
   writeFileSync(out+fase+'-ospiti.json',JSON.stringify(d,null,2))
   console.log(fase,d.visite.length,d.primi.length,d.primi[0])

@@ -230,7 +230,7 @@ try {
     await page.waitForFunction(()=>window.__s?.S?.fase==='scia' && __s.S.gente?.pronti && !document.body.classList.contains('sipario'))
     await page.evaluate(posiziona)
     await page.waitForFunction(()=>window.posto.scena?.gruppo?.pronto && __s.scena.modo==='libero')
-    await page.evaluate(()=>window.unPasso())
+    await page.evaluate(()=>window.unPasso(window.__s.S.R.extra.festa.prima))
     await page.evaluate(osserva,copione)
     if(copione) await page.evaluate(prepara,true)
     for(const [i,p] of piani.entries()) {

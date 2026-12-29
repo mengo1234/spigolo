@@ -275,7 +275,7 @@ try {
         s.ap.prepara(S.d.x,S.d.z)
       })
       await page.waitForFunction(()=>window.posto.scena?.gruppo?.pronto && __s.scena.modo==='libero')
-      await page.evaluate(()=>window.unPasso())
+      await page.evaluate(()=>window.unPasso(window.__s.S.R.extra.festa.prima))
     } else await page.waitForFunction('window.pronto')
     seme=await page.evaluate(prepara,gioco,seme)
     for (const piano of piani.filter(p=>p.ambiente===ambiente)) {

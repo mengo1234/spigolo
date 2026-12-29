@@ -25,3 +25,22 @@ Il Mac 52434282062 esegue prove/mondo-ospiti.mjs su main 01fb7b9e e
 Intercetta i primi argomenti e le rotazioni non valide senza sostituire
 le pose. Riprendere dai JSON prima-ospiti e dopo-ospiti. Non pubblicare
 gli interventi sui clienti finché rimangono corpi incompleti.
+
+## Cambio del cronometro nella ripresa
+
+52434282062, centro del difetto su main e 8c4042ce. Dei 35 ospiti, i
+primi valori non finiti per 30 appaiono in Raccordo.avanza prima di
+Posa.avanti. Il Mac 52436040048 su 6fc97c30 rileva per tutti e 30
+dt -99,033 ms e durata zero. I primi quaternioni prima e dopo sono
+finiti, il risultato della divisione per zero li corrompe.
+Festa.passo usa performance.now, mentre prove/orologio.js iniziava il
+tempo fisso dalla data RAF, che precede la lettura del rifugio.
+Nessuna evidenza che l'orologio reale torni indietro durante il gioco.
+
+Aggiunto parametro facoltativo a unPasso per ripartire dall'ultimo
+campione del rifugio. Il tempo RAF continua ad avanzare da sé, senza
+saltare o aggiungere passi. Nessun altro chiamante passa argomenti.
+Prova mondo-orologio-festa, riprodotto il salto -99,033 ms e ottenuto
++16,667 ms con ancoraggio, 242 intervalli verificati per ciascun caso.
+Controllare di nuovo le quattro foto e l'integrità delle matrici.
+Nessuna modifica in src, nessun intervento sulla cadenza della folla.
