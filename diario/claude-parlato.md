@@ -243,3 +243,7 @@ Prove: scollo-misure pulita per i dodici coi loro vestiti in quattro pose, trann
 - **Palpebre**: il bordo (608 punti) era dipinto di rosso scuro al 75%, ora al 42% e color pelle. Aggiunta la luce del cielo riflessa sulla cornea.
 - **Capelli** di Rudi, Kassian, Loris, Fumagalli, Cardamone: lati da 3 a 4,6 cm invece di 1,4-2,2, sopra da 5,8 a 9,2, circa un terzo di peli in più; basette corte.
 Visto in Blender (`prove/forma-viso.mjs`), **nel gioco da vedere**. Build e prove una-copia, volto-vivo, scollo-misure, testa-nuova-conti passate.
+
+## 29 dicembre, 23:20: il collo di Greta visto in partita, e un difetto nuovo trovato
+Giro Mac 52602775847 (1303433e): altezza del collo e scollo giusti in partita. Però **Greta aveva la pelle a macchie e un anello nero sotto il collo**: ricalcolavo le normali coi triangoli della forma da lontano e 11.268 punti restavano a zero. Ora `rifaiNormali()` tocca solo i punti mossi e usa la forma piena; `scollo-misure.mjs` lo controlla (col vecchio codice fallisce, col nuovo passa).
+Puntini bianchi su giacche e lana: idea, da confermare con le foto: in controluce il rilievo del tessuto girava qualche punto verso il sole dietro, e i fori della mappa delle ombre lo lasciavano passare. Tre righe in `persone-corpo.js` e `berretti.js`.
