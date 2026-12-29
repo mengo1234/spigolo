@@ -1,11 +1,11 @@
 # Persone che capiscono la situazione · ramo `claude/spigolo-prossimita`
 
 - **Fatto:** i sei difetti delle prime foto, amici, famiglia, pericolo sentito (spento), memoria lunga, bambini in salvo. Prove Node tutte giuste.
-- **Visto in partita:** avvicinamento, blocco, insistenza, spalle e amici (giro Mac 52408258050). **Non visti in partita:** memoria, attesa di chi parla, bambini in salvo, scuola, famiglia, pericolo e i passi corti: la prova sul PC è stata tolta dalla fila prima di partire.
-- **Memoria:** fatta, prove Node giuste; mancano le foto e l'aggancio in `main.js`.
-- **Attesa di chi parla:** fatta, prove Node giuste; mancano le foto e chi apre il discorso.
-- **Bambini in salvo:** fatti, prove Node giuste; mancano le foto e gli agganci.
-- **Prossimo passo:** una prova sul PC con `prove/spigolo-prossimita.mjs`, filtro `^(parla|memoria|salvi-.*|scuola|famiglia|colpo-vicino)$`; guardare, correggere, poi gli agganci qui sotto.
+- **Visto in partita:** avvicinamento, blocco, insistenza, spalle e amici (giro Mac 52408258050). Sul PC, 29 dicembre: bambino per mano, bambino in braccio, famiglia, colpo vicino, classe dei bambini (nessuno toccato, al minimo 1,68 m; il maestro è quasi sempre fuori dall'inquadratura).
+- **Non visti in partita:** la gente che ti riconosce e chi ti aspetta quando resti indietro. Le due scene sono girate dopo lo sparo, col paese ancora in allarme: chi doveva camminare è rimasta ferma, e la scena della memoria è partita con il discorso ancora aperto. Corretto (ora il discorso interrotto da fuori si chiude da solo, gli spari sono per ultimi) e giusto nelle prove Node, ma non rifotografato.
+- **Difetto rimasto:** se segui da attaccato chi porta via il bambino con gli sci in spalla, gli sci ti arrivano al gomito (0,15 m, dovrebbero essere 0,20).
+- **Costo:** con 64 persone che parlano tutte insieme fra 0 e 0,6 ms in più, misura ballerina a PC carico; ogni tanto la prova supera il suo limite di 0,5.
+- **Prossimo passo:** gli agganci qui sotto; poi le sole scene `^(parla|memoria)$` di `prove/spigolo-prossimita.mjs`.
 
 ## La gente si ricorda di te (`src/memoria-incontri.js`)
 Il nervoso passa in un paio di minuti; il fatto resta: un blocco qualche discesa, uno spavento a un bambino quattro ore di gioco, un urto dieci, rissa e furto più di un giorno (tempo in cui si dimezza). 96 persone, via prima i fatti lievi e vecchi. Ti riconosce chi ti vede bene da vicino, dal viso o dagli stessi vestiti. Poi sguardo storto, un passo di lato, avvisa l'amico, borbotta, o fa finta di niente: due per volta, mai la stessa scena di fila. Scuse, aiuto, da bere e spazio lasciato fanno pace; chi hai aiutato ti saluta. Per i bambini se ne ricorda il grande.

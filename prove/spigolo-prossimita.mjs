@@ -69,9 +69,10 @@ try {
     // con un amico: uno ti vede e l'altro lo capisce guardandolo; insisti con uno e l'altro gli si mette accanto; uno resta indietro e l'altro aspetta
     'amici-sguardo': ['sta', 9, 'amici'], 'amici-accanto': ['sta', 18, 'amici'], 'amici-aspetta': ['vai', 13, 'amici'],
     // un grande col suo bambino; e un colpo: lontano 160 m, poi vicino (pericolo.js, acceso solo qui)
-    famiglia: ['sta', 18, 'famiglia'], 'colpo-lontano': ['sta', 12], 'colpo-vicino': ['sta', 8],
+    famiglia: ['sta', 18, 'famiglia'], 
     // ti ha già visto cinque minuti fa, quando gli hai sbarrato la strada; poi due famiglie a cui arrivi addosso di corsa (bambini-salvi.js)
-    parla: ['vai', 15], memoria: ['sta', 7], 'salvi-mano': ['sta', 9, 'famiglia'], 'salvi-braccio': ['sta', 9, 'famiglia'] }
+    parla: ['vai', 15], memoria: ['sta', 7], 'salvi-mano': ['sta', 9, 'famiglia'], 'salvi-braccio': ['sta', 9, 'famiglia'],
+    'colpo-lontano': ['sta', 12], 'colpo-vicino': ['sta', 8] } // per ultimi: dopo uno sparo il paese resta in allarme, e chi cammina va al riparo
   const CAMERA = { lato: 'lato', spalle: 'spalle', blocco: 'blocco', parla: 'blocco', 'amici-aspetta': 'blocco' }
   for (const [nome, [come, secondi, con = 'sola']] of Object.entries(SCENE)) {
     if (!filtro.test(nome)) continue
@@ -87,7 +88,7 @@ try {
       if (q.Sa) q.Sa.SALVI.prova = { 'salvi-mano': 'mano', 'salvi-braccio': 'braccio' }[nome] ?? null; if (q.Sa) q.Sa.SALVI.attivo = /^salvi/.test(nome)
       q.colpo = { 'colpo-lontano': [40, 155], 'colpo-vicino': [0.5, 6] }[nome] ?? null; if (q.Pe) q.colpo ? q.Pe.accendi() : q.Pe.spegni()
       const metti = (o, u, v, giro) => { const [x, z] = W(u, v), k = o.corpo; k.x = x - V.ox; k.z = z - V.oz; k.y = k.suolo(k.x, k.z); k.giro = giro + th; k.vx = k.vz = 0; k.nuovo = true }
-      if (come !== 'resta') { metti(p, come === 'vai' ? -4.5 : 0, 0, come === 'vai' ? Math.PI / 2 : 0); p.allarme = null; g.calma = 1e9; p.rif.stato = 'festa'; Object.assign(m, { entrato: true, attende: false, fuori: undefined, riparo: null, v: 0, f: 0, n: 0, k: 0, fermoDa: 0, sp: undefined, vuole: null, piano: [{ k: come === 'vai' ? 'vai' : 'sta', t: 1e9 }, { k: 'sta', t: 1e9 }], via: come === 'vai' ? [W(-4.5, 0), W(6, 0)] : null }); if (Pr) { Pr.mondoDi(P).memoria.L.clear(); const s = Pr.statoDi(p); if (s) { s.tensione = 0; s.vivo = false; s.disc = null } if (nome === 'memoria') { Pr.ricorda(P, p, 'blocco'); P.t += 300 } }
+      if (come !== 'resta') { metti(p, come === 'vai' ? -4.5 : 0, 0, come === 'vai' ? Math.PI / 2 : 0); p.allarme = null; g.calma = 1e9; p.rif.stato = 'festa'; Object.assign(m, { entrato: true, attende: false, fuori: undefined, riparo: null, v: 0, f: 0, n: 0, k: 0, fermoDa: 0, sp: undefined, vuole: null, piano: [{ k: come === 'vai' ? 'vai' : 'sta', t: 1e9 }, { k: 'sta', t: 1e9 }], via: come === 'vai' ? [W(-4.5, 0), W(6, 0)] : null }); if (Pr) { Pr.mondoDi(P).memoria.L.clear(); const s = Pr.statoDi(p); if (s) { s.tensione = 0; s.vivo = false; s.disc = null; s.modo = 'vita' } if (nome === 'memoria') { Pr.ricorda(P, p, 'blocco'); P.t += 300 } }
         if (amico) { const a = amico, k = a.corpo; metti(a, ...({ 'amici-sguardo': [0.1, 1, Math.PI], 'amici-accanto': [-1.05, -0.35, Math.PI / 2], 'amici-aspetta': [-4.7, 0.6, Math.PI / 2], famiglia: [0.8, 0.3, 0], 'salvi-mano': [1.4, 0.5, 0], 'salvi-braccio': [1.4, 0.5, 0] }[nome] ?? [-0.7, -0.2, 0])); a.allarme = null; a.rif.stato = 'festa'; Object.assign(a.m, { entrato: true, insieme: true, attende: false, fuori: undefined, riparo: null, v: 0, f: 0, orme: null }); const s = Pr?.statoDi(a); if (s) s.tensione = 0
           a.d.recitaVera ??= a.d.recita; a.d.recita = nome === 'amici-aspetta' ? (p, dt, e) => { if (q.t > 2 && q.t < 6.5) { k.vx = k.vz = 0; p.m.v = 0 } else a.d.recitaVera(p, dt, e) } : a.d.recitaVera } }
       const qui = () => D(c.x + V.ox, c.z + V.oz), giri = (a) => Math.atan2(Math.sin(a), Math.cos(a)); q.u = null

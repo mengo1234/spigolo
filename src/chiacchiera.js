@@ -30,7 +30,7 @@ export const spezza = (p) => { const S = APERTI.get(p); if (S) interrompe(p, S, 
 
 /** true: per questo fotogramma ha già deciso. */
 export function discorre(A, P, p, S, dt, { va, scorta, coda, tu }) {
-  let D = S.disc; if (!D) return false; const q = S.P, c = p.corpo, t = A.tratti(p)
+  let D = S.disc; if (!D?.aperto && /^(parla|accompagna|aspettati|congeda)$/.test(S.modo)) { S.verso = null; A.riprende(P, p, S, 'il discorso è chiuso') } /* interrotto da fuori: non resta lì ad aspettarti */ if (!D) return false; const q = S.P, c = p.corpo, t = A.tratti(p)
   if (!D.aperto) { // è tornato presto: si riprende da dove si era
     if (D.perche !== 'lontano' || D.volte > 2 || P.t - D.fine > PARLA.ripresa || S.sa < A.SA || q.dist > 2.3 || q.stringe < -0.2) return false
     D = apre(A, P, p, S, D.corto ? 0.5 : 0); vivo.manda('riattacca', { p, rif: p.rif })
