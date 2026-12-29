@@ -137,13 +137,26 @@ async function prepara({ id, panni }) {
     B.giro = 6000 + f
     n.s = s
     n.curva = curva
-    A.posa(n, u + tz*lato, v - tx*lato, yaw, .03)
+    // Ripeti la stessa sezione del pendio per vestire la figura.
+    // La neve caricata in due partite può differire di frazioni di mm.
+    const quote = [], altezza = A.altezza
+    function campione(x,z) {
+      const h = altezza.call(A,x,z)
+      const ref = riferimento?.[9]?.[quote.length]
+      if (!Number.isFinite(h) || (riferimento && (!ref || x!==ref[0] || z!==ref[1] ||
+          Math.abs(h-ref[2]) > .0005))) throw Error('Pendio diverso al quadro '+f+' in '+[x,z,h,ref])
+      quote.push(ref ?? [x,z,h])
+      return ref ? ref[2] : h
+    }
+    A.altezza = campione
+    try { A.posa(n, u + tz*lato, v - tx*lato, yaw, .03) }
+    finally { A.altezza = altezza }
     A.muovi(n, curva, 0, 0, .55)
     // Dietro gli sci. Distanza ottica dal centro della figura lungo il pendio.
     const mira = n.g.position.clone()
     mira.y += d === .85 ? 1.09 : .85
     const sx = Math.sin(yaw), sz = Math.cos(yaw)
-    const salita = A.altezza(n.x - sx*d, n.z - sz*d) - n.y
+    const salita = campione(n.x - sx*d, n.z - sz*d) - n.y
     c.position.set(-sx*d, salita + .34, -sz*d).setLength(d).add(mira)
     // La quota della neve può variare di pochi micrometri al caricamento.
     // Verifica il percorso grezzo prima di rimettere la camera esattamente sul binario salvato.
@@ -159,7 +172,7 @@ async function prepara({ id, panni }) {
     c.updateMatrixWorld()
     if (Math.abs(c.position.distanceTo(mira)-d) > 1e-6) throw Error('Camera fuori posizione')
     sc.t = 100 + f/60
-    return [f,d,...mira.toArray(),...c.position.toArray()]
+    return [f,d,...mira.toArray(),...c.position.toArray(),quote,n.g.quaternion.toArray(),c.quaternion.toArray(),c.projectionMatrix.toArray()]
   }
   window.turchese = async (modo,luce,passo,d,ferma,riferimento) => {
     if (ora !== luce) ap.cielo.ora(ora = luce,0)
@@ -279,7 +292,7 @@ async function foto(versione) {
         const riferimento=prima?.viste[viste.length]
         if(prima) assert.deepEqual(riferimento.slice(0,3),[ora,passo.f,d])
         const { vista, costo, jpeg } = await p.evaluate((...args) => window.turchese(...args), modo,ora,passo,d,ferma,riferimento)
-        assert(vista.every(Number.isFinite))
+        assert(vista.flat(2).every(Number.isFinite))
         viste.push([ora,...vista])
         if (!ferma) tempi.push({f:passo.f,...costo})
         const jpg = Buffer.from(jpeg,'base64')

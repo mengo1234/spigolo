@@ -92,7 +92,9 @@ export function orloGiacca(J, C, t, a, v, c, e = 0) {
     v.addScaledVector(D, .024 * liscio(.02, .26, t) * (1 - liscio(.36, .62, t)) * (.55 + .45 * fianco) / r)
   }
   const aderenza = liscio(.05, .75, dietro) * (1 - liscio(0, .20, t))
-  const spazio = .012 + .006 * alto - .006 * aderenza + .006 * bordo
+  // Sulla tavola la coscia sale di traverso sotto l'elastico.
+  // Lascia spazio al pannello che unisce fianco e ventre.
+  const spazio = .012 + (C.tavola ? .012 : .006) * alto - .006 * aderenza + .006 * bordo
   const rientro = .30 * Math.max(0, sale) * alto + .026 * aderenza
   // A ginocchia alte il fondo già sollevato si piega tra ventre e coscia.
   // Non spingerlo di nuovo oltre il ginocchio lungo il raggio del busto.

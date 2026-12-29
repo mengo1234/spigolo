@@ -37,3 +37,9 @@ Anomalia preesistente. Taglia 8 tavola, seconda posa ferma, t 0,60 e angolo π/9
 Mac, separare il confronto 8780958d contro il secondo commit per le sagome. Usare le inquadrature della 43 anche a 0,85 m dietro, verificare la piega ai polsi in spinta e la taglia 8 ferma. Giro rifugi 52410185403, dopo-studio-soccorre-sera-062 mostra la mano del soccorritore parzialmente coperta dalla giacca rossa. Servono vista opposta e profondità della mano in posa prima di decidere fra intervento sul gesto o sul tessuto. La panca resta in diagnosi separata.
 
 Prossimo passo dopo il riscontro del coordinatore, confrontare sui Mac il bordo in moto con la base e le nuove gambe. Richiesta di estensione da concordare per trama tecnica, zip e divise nei moduli condivisi. Nessuna pubblicazione o misura prestazionale locale.
+
+## Integrazione locale del coordinatore su codex/mondo-vestibilita
+
+Uniti 20c21b24 e 9f96f16c. Prove mondo-abiti-npc, mondo-abiti-npc-leggeri, mondo-cosce, mondo-cosce-moto, mondo-profilo-leggero e mondo-turchese (parte Node) superate. Due contatti dell'orlo di tavola con la coscia nella sagoma 8 distante, pose 10 e 11. In src/bacino-sagome.js aggiunti fino a 6 mm di spazio all'orlo di tavola. Passano mondo-orli, mondo-abiti-npc-leggeri, mondo-profilo-leggero, mondo-taglio, mondo-anatomia, mondo-gomiti e giacche-pista. Zero incroci nelle 477 pose normali e 360 transizioni. Restano contatti da verificare in 1 allaccio, 3 pose tavola e 28 cadute.
+
+Mac 52417338693 fallito per compressione e scarto di percorso di 0,05074 mm. In prove/mondo-turchese.mjs si ricampionano le stesse coordinate e si riusano le quote registrate del primo giro solo se entro 0,5 mm dalla neve caricata. Confronto esatto dopo la posa anche per rotazione e proiezione. Ripetere confronto su Mac contro dcc095d2, verificare orlo in curva e fascia del ginocchio, revisione indipendente prima di main. Nessun voto visivo alla versione unita.
