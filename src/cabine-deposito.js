@@ -3,6 +3,7 @@
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { colorati, griglia, sfoltisci } from './veicoli.js'
+import { FASCIA, FASCIA_ALTA, pancaMedia } from './guscio-sedili.js'
 
 const LIMITE = 24, VETRO_LONTANO = new THREE.Color(0x1a2530)
 const sagome = new WeakMap()
@@ -52,27 +53,17 @@ function conSedili(F) {
     position.getY(i)>=-3.061 && position.getY(i)<=-1.799
   for (let i = 0; i < color.count; i += 3) {
     tinta.fromBufferAttribute(color,i)
-    if (tinta.getHex()===0x1a2530 || (barra(i) && barra(i+1) && barra(i+2))) continue
+    if (tinta.getHex()===0x1a2530 || tinta.getHex()===FASCIA || (barra(i) && barra(i+1) && barra(i+2))) continue
     indici.push(i, i + 1, i + 2)
   }
   scocca.setIndex(indici)
   const parti = [[scocca, null]]
   guarnizioni(parti,F.vetro)
   const asse = (w, h, d, colore, x, y, z) => parti.push([new THREE.BoxGeometry(w, h, d), colore, x, y, z])
-  // Otto sedute alla stessa quota e negli stessi colori della poltrona
-  // intera. Un profilo continuo per cuscino, lombare e bordo alto.
-  const profilo = [[.50,-3.205], [.45,-3.12], [.58,-3.088], [.83,-3.092], [.90,-2.59], [.94,-2.54]]
+  // Lo stesso guscio della cabina intera, con meno punti: una panca per
+  // lato, quattro imbottiture incassate, stesse quote e stessi colori.
   for (const lato of [-1, 1]) {
-    for (let k = 0; k < 4; k++) {
-      const sedile = griglia(3, 5, (i, j) => {
-        const [d, y] = profilo[j], u = (1.5 - i) / 1.5, bordo = Math.abs(u) === 1
-        return [-.6 + k*.4 + lato*u*.196, y - (bordo ? .023 : 0), lato*(d + (bordo && j < 5 ? .021 : 0)),
-          bordo || j < 2 || j === 5 ? 0x1b2430 : 0x2b5290]
-      })
-      parti.push([sedile, null])
-    }
-    asse(1.64,.04,.44,0x59626a,0,-3.215,lato*.7)
-    asse(1.50,.035,.075,0xaab1b7,0,-2.535,lato*.955)
+    parti.push(...pancaMedia(lato))
     asse(1.48,.03,.03,0xa7b0b8,0,-2.475,lato*.905)
     for (const y of [-2.16,-1.93]) asse(1.55,.026,.026,0xc5cbd0,0,y,lato*(y < -2 ? .952 : .914))
     for (const x of [-.55,.55]) asse(.028,.06,.028,0x12151a,x,-2.51,lato*.905)
@@ -104,18 +95,21 @@ function vetratura(m) {
     // La brina e i riflessi restano quelli della cabina in linea. Fra 18
     // e 24 m il vetro si chiude sulla tinta della sagoma più distante.
     s.uniforms.uFondo = { value: VETRO_LONTANO }
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying float vDeposito;')
+    s.uniforms.uFascia = { value: new THREE.Color(FASCIA) } // il guscio dei sedili, come sulla sagoma lontana
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying float vDeposito; varying vec3 vPanca;')
       .replace('#include <project_vertex>', `#include <project_vertex>
         vec3 centro = (modelViewMatrix * vec4(instanceMatrix[3].xyz + vec3(0.,-2.6,0.), 1.)).xyz;
+        vPanca = position;
         vDeposito = smoothstep(324., ${LIMITE * LIMITE}., dot(centro,centro));`)
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vDeposito; uniform vec3 uFondo;')
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vDeposito; varying vec3 vPanca; uniform vec3 uFondo, uFascia;')
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
-        diffuseColor = mix(diffuseColor, vec4(uFondo,1.), vDeposito);
+        float panca = step(.88,abs(vPanca.z))*step(vPanca.y,${FASCIA_ALTA});
+        diffuseColor = mix(diffuseColor, vec4(mix(uFondo,uFascia,panca),1.), vDeposito);
         roughnessFactor = mix(roughnessFactor, ${m.scocca.roughness.toFixed(3)}, vDeposito);`)
       .replace('#include <metalnessmap_fragment>', `#include <metalnessmap_fragment>
         metalnessFactor = mix(metalnessFactor, ${m.scocca.metalness.toFixed(3)}, vDeposito);`)
   }
-  v.customProgramCacheKey = () => m.vetro.customProgramCacheKey() + '-deposito-1'
+  v.customProgramCacheKey = () => m.vetro.customProgramCacheKey() + '-deposito-2'
   return v
 }
 

@@ -42,7 +42,7 @@ function salone(posti, gira = false) {
   const shader = { ...T.ShaderLib.standard, uniforms:{} }
   vetri.material.onBeforeCompile(shader)
   assert(shader.vertexShader.includes('vDeposito = smoothstep'))
-  assert(shader.fragmentShader.includes('vec4(uFondo,1.)'))
+  assert(shader.fragmentShader.includes('mix(uFondo,uFascia,panca)'))
   assert(shader.fragmentShader.includes('float sporco'))
   assert.equal(shader.uniforms.uFondo.value.getHex(),0x1a2530)
   assert.equal(m.vetro.side,T.DoubleSide)
