@@ -1,6 +1,0 @@
-// La vernice in sala di posa come la chiamano i Mac, senza il gioco: node prove/spigolo-vernice.mjs prima|dopo   (PORTA, USCITE, CHROME, ANGOLO; SOLO=giacca,scia)
-import { spawnSync } from 'node:child_process'
-import { join } from 'node:path'
-const E = process.env; if (process.argv[2] === 'prima') process.exit(0)
-let ko = 0; for (const g of E.SOLO?.split(',') ?? ['volo', 'neve', 'muro', 'giacca', 'tuta', 'scia', 'velocita']) ko |= spawnSync(process.execPath, ['prove/vernice-studio.mjs', join(E.USCITE ?? 'prove/uscite/spigolo', 'vernice'), g], { stdio: 'inherit', timeout: 420000, env: E }).status ?? 1 // una scena per volta: se una si ferma le altre arrivano
-process.exit(ko)

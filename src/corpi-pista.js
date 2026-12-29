@@ -343,6 +343,7 @@ export class CorpiPista {
     passoPista(o, X, n, o.dt ?? 0)
     if (!a_) gestoInPista(o, X, n)
     if (o.tavola && !a_ && n.forma !== 'soccorso') pesoTavola(o, n); else if (o.tavola) o.guidaTavola = 0
+    n.addosso?.scrivi(X, o.k) // una palla di neve presa o tirata: palle-corpo.js
     if (o.leva > 0 && !(o.scioglie > 0)) { o.leva = Math.max(0, o.leva - (o.dt ?? 0) / 0.6); const e = o.leva * o.leva * (3 - 2 * o.leva), D = o.da; for (const i of QUATERNI) { let s = 0; for (let j = 0; j < 4; j++) s += X[i + j] * D[i + j]; if (s < 0) for (let j = 0; j < 4; j++) D[i + j] *= -1 } for (let j = 0; j < N; j++) X[j] += (D[j] - X[j]) * e } // si raddrizza dopo la caduta senza scatti
     if (o.scioglie > 0) { o.scioglie = Math.max(0, o.scioglie - (o.dt ?? 0) / 0.7); const e = o.scioglie * o.scioglie * (3 - 2 * o.scioglie), D = o.da; for (const i of QUATERNI) { let s = 0; for (let j = 0; j < 4; j++) s += X[i + j] * D[i + j]; if (s < 0) for (let j = 0; j < 4; j++) D[i + j] *= -1 } for (let j = 0; j < N; j++) if (j < 45 || (j > 70 && (j < 76 || !a_))) X[j] += (D[j] - X[j]) * e } (o.fatta ??= new Float32Array(N)).set(X) // da una serie di mosse all'altra senza scatti; gli sci no, quelli si staccano
     P.azzera(); su.fromArray(X, 3).normalize(); fr.fromArray(X, 6); fr.addScaledVector(su, -fr.dot(su)).normalize(); sx.crossVectors(su, fr); base(qT, sx, su, fr); ab.fromArray(X, 71); ab.addScaledVector(su, -ab.dot(su)).normalize(); base(qB, ab, su, a.crossVectors(ab, su)); qP.copy(qB).slerp(qT, 0.3)
@@ -367,7 +368,7 @@ export class CorpiPista {
       P.palmo(l, f.x, f.y, f.z, b.x, b.y, b.z); P.dita(l, 0.22 + 0.66 * tiene, 0.2 + 0.4 * tiene)
       ditaGesto(o, n, l)
     }
-    const T = P.R, VISO_ = VISO; VISO_.occhi = Math.sin(this.giro * 0.05 + n.i * 9) > 0.995 ? 1 : 0; VISO_.sorriso = n.stato === 'fermo' && n.fai === 'litiga' ? 0 : n.fai === 'chiacchiera' ? 0.55 : n.giu ? 0 : 0.18; VISO_.bocca = labbra(n)?.apertura ?? (n.parla > 0 ? 0.35 + 0.35 * Math.sin(this.giro * 0.4) : n.giu && n.giu < 2 ? 0.7 : 0); VISO_.stupore = n.giu && n.giu < 2 ? 1 : 0; VISO_.broncio = n.giu >= 2 || (n.stato === 'fermo' && n.fai === 'litiga') ? 1 : 0; P.viso(z?.semi ? smorfia(z) : VISO_); P.avanti(); P.marcia(o.g); P.scrivi(o.riga)
+    const T = P.R, VISO_ = VISO; VISO_.occhi = Math.sin(this.giro * 0.05 + n.i * 9) > 0.995 ? 1 : 0; VISO_.sorriso = n.stato === 'fermo' && n.fai === 'litiga' ? 0 : n.fai === 'chiacchiera' ? 0.55 : n.giu ? 0 : 0.18; VISO_.bocca = labbra(n)?.apertura ?? (n.parla > 0 ? 0.35 + 0.35 * Math.sin(this.giro * 0.4) : n.giu && n.giu < 2 ? 0.7 : 0); VISO_.stupore = n.giu && n.giu < 2 ? 1 : 0; VISO_.broncio = n.giu >= 2 || (n.stato === 'fermo' && n.fai === 'litiga') ? 1 : 0; { const F = z?.semi ? smorfia(z) : VISO_; n.addosso?.viso(F); P.viso(F) }; P.avanti(); P.marcia(o.g); P.scrivi(o.riga)
     cosaInMano(o, n, P, I, su, fr, sx) // il telefono, la cartina, la borraccia di chi si è fermato
     // gli attrezzi, il casco e lo zaino seguono le ossa
     if (o.sci) {
