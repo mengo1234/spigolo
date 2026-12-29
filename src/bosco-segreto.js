@@ -4,7 +4,7 @@ import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { fondi, metti, pannello, scatola, solido, stampa, tinta, tinto, tubo, vela, zona } from './oggetti.js'
 import { cumulo, lanterna, tronco } from './percorsi-porte.js'
-import { appoggioCeppo, casaGnomo, vetriCeppo } from './casette-gnomi.js'
+import { appoggioCeppo, casaGnomo } from './casette-gnomi.js'
 import { caso } from './pietra.js'
 import { PALCO } from './animali-specie.js'
 import { accendi } from './lumi.js'
@@ -29,8 +29,8 @@ function casetta(T, G, i, giro, x, quota, z, k, altezza) {
   const { y, fondo } = appoggioCeppo(x, quota, z, giro, k, altezza)
   G.add(casaGnomo(i, x, y, z, giro, k, fondo))
   const L = { solidi: [], teli: [] }
-  lanterna(L, [.62, 1.12, 1.3], '#ffb347', .8)
-  vetriCeppo(L.teli)
+  lanterna(L, [.62, 1.12, 1.3], '#ffb347', .8); L.lumi = [[.62, 1.12, 1.34, 2.3, '#ffa94d', { forza: 1.5, trema: .2, presto: true }]] // arriva alla porta, ai gradini e alla neve davanti
+  L.teli.length = 0 // i vetri li ha la casa, accesi anche di notte
   for (const g of [...L.solidi, ...L.teli]) porta(g, x, y, z, giro, k)
   portaLumi(T, L, x, y, z, giro, k)
   T.solidi.push(...L.solidi); T.teli.push(...L.teli)
