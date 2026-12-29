@@ -69,21 +69,32 @@ function disegna(op={}){
   const faccia=['volto','occhi','bocca','capelli'].includes(parte)
   if(viso) {
     for(const o of tu.capo??[]) o.visible=!faccia
-    if(attivo.gesto!==gesto||frame<attivo.frame||attivo.controllo||op.chiusura!==undefined){
-      viso.v.fill(0)
-      viso.tempo=viso.t=0
-      viso.battito=1.67
-      viso.giu=1
+    // Una posa campionata deve valere anche al quadro zero già disegnato
+    // da carica(), e a ogni cambio di angolo a parità di fotogramma.
+    if(op.pesi!==undefined){
+      if(op.chiusura!==undefined || op.pesi.length!==viso.v.length || !op.pesi.every(Number.isFinite))
+        throw Error('Pesi del volto non validi')
+      viso.v.set(op.pesi)
       viso.A.gola.value=0
-      viso.fai(['riposo','curva'].includes(gesto)?null:gesto)
-      attivo.frame=-1
-    }
-    for(let i=attivo.frame+1;i<=frame;i++) viso.passo(1/60)
-    attivo.controllo=op.chiusura!==undefined
-    if(attivo.controllo){
-      viso.v.fill(0)
-      viso.v[MOSSE.palpebre]=op.chiusura
+      attivo.controllo=true
       for(const o of viso.teste) for(let i=0;i<viso.v.length;i++) o.morphTargetInfluences[i]=viso.v[i]
+    }else{
+      if(attivo.gesto!==gesto||frame<attivo.frame||attivo.controllo||op.chiusura!==undefined){
+        viso.v.fill(0)
+        viso.tempo=viso.t=0
+        viso.battito=1.67
+        viso.giu=1
+        viso.A.gola.value=0
+        viso.fai(['riposo','curva'].includes(gesto)?null:gesto)
+        attivo.frame=-1
+      }
+      for(let i=attivo.frame+1;i<=frame;i++) viso.passo(1/60)
+      attivo.controllo=op.chiusura!==undefined
+      if(attivo.controllo){
+        viso.v.fill(0)
+        viso.v[MOSSE.palpebre]=op.chiusura
+        for(const o of viso.teste) for(let i=0;i<viso.v.length;i++) o.morphTargetInfluences[i]=viso.v[i]
+      }
     }
   } else for(const m of teste){
     const w=m.morphTargetInfluences

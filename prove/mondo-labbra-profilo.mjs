@@ -165,24 +165,15 @@ async function riprese(viste) {
         await pagina.evaluate(id=>studio.carica(id),vista.tipo)
         ultimo=vista.tipo
       }
-      const {dati,jpg,png}=await pagina.evaluate(async({nome,pesi,angolo})=>{
-        // Congela gli stessi pesi della prova CPU solo durante questa foto.
-        const {VisoMio}=await import('/src/viso-mio.js')
-        const passo=VisoMio.prototype.passo
-        try {
-          VisoMio.prototype.passo=function() {
-            this.v.set(pesi)
-            for(const m of this.teste)m.morphTargetInfluences.splice(0,pesi.length,...pesi)
-          }
-          const dati=studio.disegna({parte:'bocca',luce:'interno',zoom:1,angolo,gesto:nome,frame:0})
-          const canvas=document.querySelector('canvas')
-          // Conserva il centro senza compressione con perdita per distinguere aliasing e artefatti JPEG.
-          const ritaglio=document.createElement('canvas')
-          ritaglio.width=600
-          ritaglio.height=400
-          ritaglio.getContext('2d').drawImage(canvas,300,400,600,400,0,0,600,400)
-          return {dati,jpg:studio.foto(),png:ritaglio.toDataURL('image/png').split(',')[1]}
-        } finally {VisoMio.prototype.passo=passo}
+      const {dati,jpg,png}=await pagina.evaluate(({nome,pesi,angolo})=>{
+        const dati=studio.disegna({parte:'bocca',luce:'interno',zoom:1,angolo,gesto:nome,frame:0,pesi})
+        const canvas=document.querySelector('canvas')
+        // Conserva il centro senza compressione con perdita per distinguere aliasing e artefatti JPEG.
+        const ritaglio=document.createElement('canvas')
+        ritaglio.width=600
+        ritaglio.height=400
+        ritaglio.getContext('2d').drawImage(canvas,300,400,600,400,0,0,600,400)
+        return {dati,jpg:studio.foto(),png:ritaglio.toDataURL('image/png').split(',')[1]}
       },vista)
       assert.equal(dati.id,vista.tipo)
       assert.equal(dati.angolo,vista.angolo)
