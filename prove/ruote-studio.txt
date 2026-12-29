@@ -1,6 +1,4 @@
 suv:ruota50
-familiare:ruota50,dietro2
 compatta:ruota50
-fuoristrada:ruota50+curva,davanti2
-pickup:ruota50,fianco2
-furgoncino:fianco2,ruota50+sera
+fuoristrada:dietro2,dietro10
+pickup:fianco10,davanti10

@@ -34,6 +34,7 @@ const carica = () => (file ??= Promise.all(['macchine.json', 'macchine.bin', 'ab
       let q = n[k * 4 + 3]; const z = p[k * 4 + 2] / 10000
       n[k * 4 + 3] = 0
       for (let j = 0; j < 3; j++) P[k * 3 + j] = p[k * 4 + j] / 10000
+      if (q === TARGA && z < 0 && m.nome === 'fuoristrada') P[k * 3 + 1] -= 0.135 // sulla ruota di scorta copriva la scritta 4X4
       if (q === TARGA) P[k * 3 + 2] += Math.sign(z) * 0.016 // la targa sta sul suo portatarga, davanti ai listelli del paraurti
       const centro = m.ruote?.[(z > 0 ? 0 : 2) + (p[k * 4] > 0 ? 1 : 0)]
       const a = m.assi[z > 0 ? 0 : 1], y0 = centro?.[1] ?? a[0], z0 = centro?.[2] ?? a[1]

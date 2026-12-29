@@ -48,7 +48,7 @@ def gomma():
         for x,y,z in V:
             r=r0+y; a=a0-x/(r0+h/2); fianco=np.interp(r,[rc+.075,rc+.13,rc+.17,rc+.225],[L*.985,L,L,L*.975]); O.append((fianco+z,r*math.cos(a),r*math.sin(a)))
         su=[f for f in F if all(V[i][2]>0 for i in f)]; n=sum((B(*O[f[1]])-B(*O[f[0]])).cross(B(*O[f[2]])-B(*O[f[0]])).dot(B(1,0,0)) for f in su) # le facce del testo sono già coerenti fra loro: si girano tutte o nessuna
-        F=F if n>0 else [f[::-1] for f in F]; giuste=sum((B(*O[f[1]])-B(*O[f[0]])).cross(B(*O[f[2]])-B(*O[f[0]])).dot(B(1,0,0))>-1e-12 for f in [q if n>0 else q[::-1] for q in su]); print('scritta',t,giuste,'facce giuste su',len(su)); P.metti('gomma',nuovo(O,F),spigolo=.4,orienta=False)
+        F=F if n>0 else [f[::-1] for f in F]; giuste=sum((B(*O[f[1]])-B(*O[f[0]])).cross(B(*O[f[2]])-B(*O[f[0]])).dot(B(1,0,0))>-1e-12 for f in [q if n>0 else q[::-1] for q in su]); print('scritta',t,giuste,'facce giuste su',len(su)); P.metti('scritta',nuovo(O,F),spigolo=.4,orienta=False)
     for g in (0,math.pi): scritta('RACINES  NEVE',g,rc+.123,.062); scritta('205/55 R16  91T',g+math.pi/2,rc+.130,.036); scritta('M+S  TUBELESS',g+math.pi/2+.62,rc+.130,.026); scritta('RADIALE',g+math.pi/2-.60,rc+.130,.026)
     # i tasselli: due file di centro a V e le spalle, con le lamelle scavate
     n=52; p=2*math.pi/n
@@ -107,6 +107,7 @@ def cuoci(nome,P,raggi=32,lontano=.22):
     T=BVHTree.FromPolygons(VV,FF); g=np.random.default_rng(3).normal(size=(raggi,3)); g/=np.linalg.norm(g,axis=1)[:,None]; P.O={}
     for m,(V,N,I) in P.P.items():
         O=[]
+        if m=='scritta': P.O[m]=[.95 if n[0]>.5 else .45 for n in N]; continue # faccia chiara, bordi scuri: si leggono con ogni luce
         for p,n in zip(V,N):
             nn=Vector(n); o=Vector(p)+nn*.002; pieno=0
             for d in g:
@@ -124,7 +125,7 @@ for nome,P in PEZZI.items():
 json.dump({'largo':W,'pezzi':testa},open(ARG[0]+'/ruote.json','w'),separators=(',',':')); open(ARG[0]+'/ruote.bin','wb').write(dati); print('in tutto',tot,'triangoli',len(dati)//1024,'KB',flush=True)
 
 if len(ARG)>1:
-    COL={'gomma':(.012,.012,.013,.8,0),'cerchio':(.42,.43,.45,.3,1),'scuro':(.02,.02,.022,.3,0),'ombra':(.004,.004,.004,.9,0),'acciaio':(.3,.3,.31,.35,1),'coppa':(.28,.285,.29,.35,.6),'ferro':(.01,.01,.011,.5,0),'disco':(.30,.29,.28,.35,1),'pinza':(.10,.10,.105,.5,.6)}; M={}
+    COL={'gomma':(.012,.012,.013,.8,0),'scritta':(.03,.03,.032,.6,0),'cerchio':(.42,.43,.45,.3,1),'scuro':(.02,.02,.022,.3,0),'ombra':(.004,.004,.004,.9,0),'acciaio':(.3,.3,.31,.35,1),'coppa':(.28,.285,.29,.35,.6),'ferro':(.01,.01,.011,.5,0),'disco':(.30,.29,.28,.35,1),'pinza':(.10,.10,.105,.5,.6)}; M={}
     for k,(a,b,c,r,me) in COL.items(): x=bpy.data.materials.new(k); x.use_nodes=True; n=x.node_tree.nodes['Principled BSDF']; n.inputs['Base Color'].default_value=(a,b,c,1); n.inputs['Roughness'].default_value=r; n.inputs['Metallic'].default_value=me; M[k]=x
     for j in range(4):
         for t in (0,1):
