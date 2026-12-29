@@ -34,11 +34,28 @@ export const CAPPELLI = {
 
 // ───────── La testa nuda, vista dal suo centro: quanto è lontana la pelle in ogni direzione (a attorno, 0 davanti; s dalla cima, in radianti)
 const NA = 72, NS = 60, S1 = PI * 0.8; let raggi = null
+// Il cranio vero della gente, in millimetri: una riga ogni 15 gradi dalla fronte alla nuca, un valore ogni 9 gradi dalla cima (prove/figure-cranio.mjs).
+// Prima qui c'era la testa sotto i caschi del protagonista, più larga di un centimetro: i berretti galleggiavano. Le differenze fra una testa e l'altra le fa calzaLana() in figure-forme.js.
+const CRANIO = [
+  [106.7, 107.3, 109.1, 111, 113, 114.5, 115.2, 115.1, 112.5, 113.4, 116.3, 117.6, 142.6, 143.3, 149.5, 162.4, 177.4],
+  [106.7, 107.4, 109.1, 111, 113, 114.5, 115.2, 115.1, 113.2, 113.7, 115.4, 104.4, 113.2, 123.4, 137.9, 156, 170.4],
+  [106.7, 107.5, 108.9, 110.6, 112.1, 113.2, 113.4, 112.9, 108.9, 105.8, 108.8, 107, 113.7, 122.1, 129.4, 139.8, 152.8],
+  [106.7, 107.3, 108.5, 109.6, 110.3, 110.2, 109.4, 107.3, 100.5, 93.9, 94.8, 96.5, 101.4, 109.8, 116.8, 126.5, 137.1],
+  [106.7, 107.3, 107.9, 108.3, 107.8, 106.5, 104.5, 101.8, 94.3, 87.6, 86.4, 87.3, 91.6, 97.9, 106.6, 116.5, 126.6],
+  [106.7, 107.2, 107.6, 107.2, 105.7, 103.5, 100.4, 97.2, 91.2, 87.6, 84.9, 83.3, 85.1, 91.6, 99, 106.5, 115.1],
+  [106.7, 107.1, 107.3, 106.7, 104.7, 102.2, 98.9, 94.1, 88.1, 84.8, 83.6, 84.1, 88.1, 89, 90, 113.5, 113.5],
+  [106.7, 107.1, 107.6, 107.3, 105.8, 103.8, 101.1, 96.7, 91.2, 87.8, 86.8, 87.8, 89.4, 97.4, 94.7, 101.6, 114.5],
+  [106.7, 107.2, 108.2, 108.5, 108.3, 107.1, 105.1, 102.9, 100.4, 98, 96.8, 97, 96.4, 96.4, 97.6, 103.3, 114.7],
+  [106.7, 107.5, 108.9, 110.1, 111, 111.2, 110.3, 109, 107.2, 105.7, 105.1, 105.8, 107.4, 105, 103.1, 105.9, 115.8],
+  [106.7, 107.7, 109.3, 111.4, 113, 114.3, 114.6, 114.1, 113.1, 111.7, 111.1, 111.8, 113.6, 114.9, 109, 110.6, 116.9],
+  [106.7, 107.6, 109.6, 111.7, 114, 115.7, 116.5, 116.5, 115.8, 114.7, 114, 114.7, 116.2, 117.1, 110.3, 112.7, 117.8],
+  [106.7, 107.7, 109.6, 111.8, 114, 115.7, 116.5, 116.4, 115.6, 114.5, 113.9, 114.6, 116.1, 116.6, 111.3, 114.6, 121.1],
+]
 function raggio(a, s) {
   if (!raggi) {
     raggi = new Float32Array((NA + 1) * (NS + 1)); const g = new Float32Array(raggi.length)
-    for (let i = 0; i <= NA; i++) for (let j = 0; j <= NS; j++) { const az = i / NA * PI2, q = j / NS * S1; let r0 = 0.03, r1 = 0.2; for (let k = 0; k < 22; k++) { const r = (r0 + r1) / 2, y = Math.cos(q) * r, o = y > 0.099 ? testa(az, 0.1) * Math.sqrt(Math.max(0, 1 - ((y - 0.099) / 0.006) ** 2)) : testa(az, y); Math.sin(q) * r < o ? r0 = r : r1 = r } g[i * (NS + 1) + j] = r0 }
-    for (let giro = 0; giro < 3; giro++) { for (let i = 0; i <= NA; i++) for (let j = 0; j <= NS; j++) { let t = 0, w = 0; for (let x = -2; x <= 2; x++) for (let y = -2; y <= 2; y++) { const p = 1 / (1 + x * x + y * y); t += g[((i + x + NA) % NA) * (NS + 1) + lim(j + y, 0, NS)] * p; w += p } raggi[i * (NS + 1) + j] = Math.max(t / w, g[i * (NS + 1) + j]) } g.set(raggi) }
+    for (let i = 0; i <= NA; i++) for (let j = 0; j <= NS; j++) { const f = (180 - Math.abs(180 - i / NA * 360)) / 15, e = lim(j / NS * 144 / 9, 0, 16), k = Math.min(11, Math.floor(f)), h = Math.min(15, Math.floor(e)), u = f - k, v = e - h; raggi[i * (NS + 1) + j] = .001 * ((CRANIO[k][h] * (1 - v) + CRANIO[k][h + 1] * v) * (1 - u) + (CRANIO[k + 1][h] * (1 - v) + CRANIO[k + 1][h + 1] * v) * u) } g.set(raggi)
+    for (let giro = 0; giro < 2; giro++) { for (let i = 0; i <= NA; i++) for (let j = 0; j <= NS; j++) { let t = 0, w = 0; for (let x = -2; x <= 2; x++) for (let y = -2; y <= 2; y++) { const p = 1 / (1 + x * x + y * y); t += g[((i + x + NA) % NA) * (NS + 1) + lim(j + y, 0, NS)] * p; w += p } raggi[i * (NS + 1) + j] = t / w } g.set(raggi) }
   }
   const x = ((a / PI2 % 1) + 1) % 1 * NA, y = lim(s / S1, 0, 1) * NS, i = Math.min(NA - 1, Math.floor(x)), j = Math.min(NS - 1, Math.floor(y)), u = x - i, v = y - j, k = i * (NS + 1) + j, h = k + NS + 1
   return (raggi[k] * (1 - v) + raggi[k + 1] * v) * (1 - u) + (raggi[h] * (1 - v) + raggi[h + 1] * v) * u
@@ -92,7 +109,7 @@ const treccia = (x, y) => { const f = y / 8 * PI; let h = 0; for (const s of [0,
 function berretto(G, T, C, d, seme) {
   const Q = QUALITA_CAPPELLI, P = new Pelle(), corto = T.corto ?? 0, giri = Math.round(Q.giri[d] * (T.trecce && d < 2 ? 1.5 : 1)), nodo = (a, v) => T.trecce ? treccia((((a / PI2 + 0.5) * T.trecce) % 1) * 2 - 1, v * 47) * sfuma(0.02, 0.22, v) : 0
   // il sacco: aderente all'orlo, più lento salendo; in cima le otto diminuzioni e la stoffa che si raccoglie
-  const lento = (a, v) => { const su = 1 - v, dietro = Math.max(0, -Math.cos(a)); return 0.0042 - 0.006 * dietro * sfuma(0.7, 1, v) + T.cima * sfuma(0.12, 0.72, su) + (T.alto ?? 0) * sfuma(0.8, 0.12, v) + 0.0068 * nodo(a, v) + (T.risvolto ? 0 : 0.0042 * Math.max(0, Math.cos(a)) ** 0.6 * sfuma(0.3, 0.7, v)) + (T.dietro ?? 0) * dietro ** 1.5 * Math.exp(-(((v - 0.56) / 0.2) ** 2))
+  const lento = (a, v) => { const su = 1 - v, dietro = Math.max(0, -Math.cos(a)); return 0.0042 - 0.0008 * dietro * sfuma(0.7, 1, v) + T.cima * sfuma(0.12, 0.72, su) + (T.alto ?? 0) * sfuma(0.8, 0.12, v) + 0.0068 * nodo(a, v) + (T.risvolto ? 0 : 0.0042 * Math.max(0, Math.cos(a)) ** 0.6 * sfuma(0.3, 0.7, v)) + (T.dietro ?? 0) * dietro ** 1.5 * Math.exp(-(((v - 0.56) / 0.2) ** 2))
     + (0.0010 + 0.05 * (T.cima - 0.006)) * Math.sin(a * 5 + v * 5 + seme) * sfuma(0, 0.3, v) * sfuma(1, 0.6, v) + (T.dietro ? 0.0035 * Math.sin(v * 21 + 2 * Math.sin(a * 2)) * dietro * sfuma(0.1, 0.35, v) * sfuma(0.95, 0.6, v) : 0) - 0.0022 * (1 - Math.abs(Math.sin(a * 4))) ** 6 * sfuma(0.5, 0.15, v) * sfuma(0, 0.05, v) }
   // L'angolo del bordo è identico su ogni colonna di maglie. Calcolarlo una volta
   // permette di usare la stessa superficie per il tessuto e per la peluria.
@@ -173,7 +190,7 @@ function berretto(G, T, C, d, seme) {
   } else { const o = 0.0032; P.stendi(giri, [10, 6, 3][d], (u, v) => { const a = dove(u), g = v * PI2, s = lungo(angoli, a) - 0.012; return suTesta(a, s + Math.sin(g) * o * 5.2 + 0.014, 0.0038 + 0.003 * Math.max(0, Math.cos(a)) ** 0.6 + Math.cos(g) * o) }, (u, v) => uv(u, FASCIA + 2 + v * 6), null, { giro: true }) } // l'orlo a tubolare
   const peli = [], nappe = [], tinte = [C.base, C.secondo, C.terzo].map(lin)
   if (T.orecchie) for (const l of [1, -1]) { // i paraorecchi con la treccia
-    const a0 = l * 1.62, y0 = orlo(a0, corto) + 0.012, alto = 0.082, largo = (v) => 0.047 * Math.sqrt(Math.max(0, 1 - Math.max(0, (v - 0.25) / 0.75) ** 2.6)) + 0.002, p = (u, v, e) => { const y = y0 - v * alto, az = a0 + (u - 0.5) * 2 * largo(v) / 0.1; const r = testa(az, Math.max(-0.075, y)) + e; return [Math.sin(az) * r, y, -Math.cos(az) * r] }
+    const a0 = l * 1.62, y0 = orlo(a0, corto) + 0.012, alto = 0.082, largo = (v) => 0.047 * Math.sqrt(Math.max(0, 1 - Math.max(0, (v - 0.25) / 0.75) ** 2.6)) + 0.002, p = (u, v, e) => { const y = y0 - v * alto, az = a0 + (u - 0.5) * 2 * largo(v) / 0.1; const q = versoY(az, Math.max(-0.075, y)), r = Math.sin(q) * raggio(az, q) + e; return [Math.sin(az) * r, y, -Math.cos(az) * r] }
     const lati = [24, 14, 8][d], file = [18, 12, 6][d]
     const orlato = (u, v, s) => {
       const bordo = Math.max(Math.abs(2 * u - 1), v)
@@ -259,7 +276,7 @@ function fascia(G, T, C, d, seme) {
 // ───────── Il cappellino: sei spicchi cuciti, visiera curva a doppio strato, dietro l'asola con la fibbia
 function cappellino(G, T, C, d) {
   const B = new Banco(2 - d), nu = [96, 60, 30][d], nv = [26, 16, 8][d], fondo = (a) => { const q = davanti(a); return 0.034 - 0.034 * sfuma(0.7, 1.7, q) - 0.012 * sfuma(1.8, 2.8, q) }, asola = (a) => { const q = PI - davanti(a); return q < 0.44 ? 0.05 * Math.sqrt(1 - (q / 0.44) ** 2) : 0 }
-  const cresce = (a, v) => 0.0055 + 0.013 * Math.max(0, Math.cos(a)) ** 0.7 * sfuma(1, 0.6, v) * sfuma(0, 0.45, v) + 0.006 * sfuma(1, 0.5, v) - 0.007 * Math.max(0, -Math.cos(a)) * sfuma(0.6, 1, v), solco = (a) => Math.abs(((a / PI2 * 6) % 1 + 1) % 1 - 0.5) * PI2 / 6 // distanza dalla cucitura
+  const cresce = (a, v) => 0.0055 + 0.013 * Math.max(0, Math.cos(a)) ** 0.7 * sfuma(1, 0.6, v) * sfuma(0, 0.45, v) + 0.006 * sfuma(1, 0.5, v) - 0.0035 * Math.max(0, -Math.cos(a)) * sfuma(0.6, 1, v), solco = (a) => Math.abs(((a / PI2 * 6) % 1 + 1) % 1 - 0.5) * PI2 / 6 // distanza dalla cucitura
   const dove = (u) => (u - .5) * PI2
   const angolo = (a) => versoY(a, fondo(a) + asola(a))
   const su = (a, v, e = 0, s1 = angolo(a)) => {

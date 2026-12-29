@@ -48,14 +48,15 @@ export function chiomaPiena(p, f) {
 /** Sotto la maglia l'orecchio si schiaccia sulla tempia, non buca la lana. */
 export function orecchieSotto(p, lana, pressione) {
   const x = Math.abs(p[0]); if (x < .083 || p[1] < 1.60 || p[1] > 1.73) return
-  const t = pressione(lana, Math.atan2(x, p[2] - .012), p[1]); if (t) p[0] = Math.sign(p[0]) * (x + (Math.min(x, .083 + (x - .083) * .22) - x) * t)
+  const a = Math.atan2(x, p[2] - .012), t = lana === 'cappellino' || lana === 'tirolese' ? 0 : Math.max(pressione(lana, a, p[1]), pressione(lana, a, p[1] + .014)); // un dito sotto l'orlo il lobo è ancora tirato in dentro: se no esce attraverso la lana
+   if (t) p[0] = Math.sign(p[0]) * (x + (Math.min(x, .083 + (x - .083) * .08) - x) * t)
 }
-// Il cranio delle due teste e la testa di prova su cui sono disegnati i berretti (src/berretti.js), dal centro del berretto: fianco, fronte, nuca, cima.
-const CRANI = [[.0855, .1075, .1170, .1040], [.0835, .1075, .1040, .1030]], PROVA = [.0975, .1040, .1285, .1090], ARIA = [.0060, .0055, .0060, .0055]
+// Il cranio delle due teste e la prima, su cui sono disegnati i berretti (CRANIO in src/berretti.js), dal centro del berretto: fianco, fronte, nuca, cima.
+const CRANI = [[.0855, .1075, .1170, .1040], [.0835, .1075, .1040, .1030]], PROVA = [.0855, .1024, .1171, .1040], ARIA = [.0015, .0005, .0010, .0015]
 /** Come si calza un berretto su questa testa: scala nei tre versi e quanto va spostato avanti. K è src/persone-corpo.js. */
 export function calzaLana(f, K, su) {
-  const C = CRANI[f.maestra ? 1 : 0], o = K.scheletro(f), h = K.INDICE.Head * 3, m = f.bambino ? 1.6 : 1, q = (x, y, z) => { const p = [x, y, z]; K.deforma(p, f); return p }
+  const C = CRANI[f.maestra ? 1 : 0], o = K.scheletro(f), h = K.INDICE.Head * 3, m = f.bambino ? .0040 : 0, q = (x, y, z) => { const p = [x, y, z]; K.deforma(p, f); return p }
   const yc = o[h + 1] + su, zc = o[h + 2] + .010, fianco = q(C[0], 1.706, .008), davanti = q(0, 1.735, .018 + C[1] * .953), dietro = q(0, 1.706, .018 - C[2]), cima = q(0, 1.702 + C[3], .018)
-  const a = davanti[2] - zc + ARIA[1] * m, b = zc - dietro[2] + ARIA[2] * m, kz = (a + b) / (PROVA[1] + PROVA[2])
-  return { x: (fianco[0] + ARIA[0] * m) / PROVA[0], y: (cima[1] - yc + ARIA[3] * m) / PROVA[3], z: kz, dz: a - PROVA[1] * kz }
+  const a = davanti[2] - zc + ARIA[1] + m, b = zc - dietro[2] + ARIA[2] + m, kz = (a + b) / (PROVA[1] + PROVA[2])
+  return { x: (fianco[0] + ARIA[0] + m) / PROVA[0], y: (cima[1] - yc + ARIA[3] + m) / PROVA[3], z: kz, dz: a - PROVA[1] * kz }
 }
