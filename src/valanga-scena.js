@@ -45,6 +45,7 @@ const FORME = {
 
 /** Nives si prepara quando ci si avvicina alla via: nasce in qualche secondo, e all'ingresso dev'esserci già. */
 export const prepara = (X) => X?.vivi?.compagnia?.di(LEI)
+const chiede = (o) => compilaPrima(o)?.catch?.(() => {})
 
 export class ScenaValanga {
   constructor(giochi) { this.gi = giochi; this.M = giochi.M; this.V = giochi.percorsi.lista.find((v) => v.id === 'slavina'); this.S = this.V.vivo; this.coda = []; this.R = null; this.buio = 0; this.gonfio = 0; this.nome = {}; this.t = 0 }
@@ -167,7 +168,7 @@ export class ScenaValanga {
     this.scrivi(this.eBuio.children[2], 'fai', q.da === 'solo' ? `La neve sopra è poca. Scava verso la luce ${this.segno('si')}` : `Respira piano. Tieni premuto ${this.segno('si')} mentre il cerchio si allarga`)
   }
   quadro(d) {
-    const R = this.R, vivo_ = R && !['salva', 'aiutata'].includes(R.stato), su = !!vivo_; if (su !== this.nome.artva) { this.nome.artva = su; this.eArtva.classList.toggle('su', su) } if (!su) return
+    const R = this.R, vivo_ = R && !['salva', 'aiutata'].includes(R.stato), su = !!vivo_ && R.t > 2.2; if (su !== this.nome.artva) { this.nome.artva = su; this.eArtva.classList.toggle('su', su) } if (!su) return
     const E = this.eArtva, n = E.querySelector('.n'), F = E.querySelector('.f'), c = E.querySelector('.c'), vista = R.metri === null && R.stato === 'cerca', a = vista ? Math.atan2(R.x - d.x, d.z - R.z) - d.rotta : R.freccia, fine = R.stato !== 'cerca' || a === null && R.metri !== null
     this.scrivi(n, 'n', R.metri === null ? '– –' : R.metri.toFixed(1).replace('.', ',')); F.style.display = a === null ? 'none' : ''; c.style.display = fine ? '' : 'none'; if (a !== null) F.setAttribute('transform', `rotate(${(a * 57.3).toFixed(0)} 43 30)`)
     const piedi = this.X.inGiro?.P.attivo, [t, s] = !piedi ? (vista || R.metri > 22) && !R.scende ? ['Scendi verso Nives', 'L’hai vista sparire laggiù'] : ['Fermati e togli gli sci', 'Da qui si cerca a piedi'] : R.lavoro ? [{ sonda: 'Sondi…', scava: 'Scavi…', viso: 'Liberi il viso…', copre: 'Chiami il soccorso…' }[R.lavoro.che], { sonda: 'Dritta, fino in fondo', scava: 'Da valle, e via la neve', viso: 'Con le mani, piano', copre: 'Dove siete, quanti, come sta' }[R.lavoro.che]]
@@ -203,7 +204,7 @@ export class ScenaValanga {
   scalda() {
     if (this.caldi) return; this.caldi = true; for (const k of ['artva', 'sonda', 'pala', 'sonda2']) this.pezzo(k, this.M.scena).visible = false
     this.forma ??= cuscino(); this.stoffa ??= new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.62, side: THREE.DoubleSide })
-    for (const [g, m] of [[this.pezzi.artva.geometry, this.mat], [this.forma, this.stoffa]]) { const o = new THREE.Mesh(g, m); o.castShadow = true; compilaPrima(o)?.catch?.(() => {}) }
+    for (const [g, m] of [[this.pezzi.artva.geometry, this.mat], [this.forma, this.stoffa]]) { const o = new THREE.Mesh(g, m); o.castShadow = true; chiede(o) } for (const o of this.S.daPreparare()) chiede(o)
   }
   attrezzi(tu) {
     for (const o of Object.values(this.pezzi ?? {})) if (o !== this.pezzi.sonda2) o.visible = false; const q = this.tiene; if (!q) return; const o = this.pezzo(q.che, tu.gruppo); o.visible = true

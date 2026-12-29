@@ -115,6 +115,8 @@ export class Slavina {
   lato(u, s, metri = LARGO) { return this.L ? u * (this.L.bordo(s, Math.sign(u) || 1) + 4) * metri / LARGO : u * metri }
   fine() { if (this.f !== null && !this.quieta) this.quieta = 0.001 }
   /** Via quello che è rimasto della valanga di prima. */
+  /** Tutto quello che la valanga mostrerà, segni compresi: chi lo prepara prima lo vede al momento giusto (guardia.js). */
+  daPreparare() { this.segni ??= new Segni(this); return [this.segni.m, this.crepa, this.coltre, this.massi, this.velo, this.muro, this.blocchi?.m, this.fumo?.m].filter((o) => o?.material) }
   pulisci() { this.nata = undefined; this.blocchi.azzera(); this.blocchi.m.visible = this.crepa.visible = this.coltre.visible = this.massi.visible = this.velo.visible = false; this.righe = this.posate = this.capo = this.nm = this.massi.count = 0; this.coda = 1; this.gira = 0; this.offusca = 0; this.ferme = false; ARIA_BOSCO.uSoffio.value.w = 0; for (const m of [this.blocchi.m, this.massi, this.coltre]) m.frustumCulled = false }
 
   passo(dt, d, S) {
