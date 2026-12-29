@@ -6,6 +6,7 @@ import * as THREE from 'three'
 import * as K from './persone-corpo.js'
 import { visoFuori } from './sarto-fuori.js'
 import { senzaViso } from './ordine-triangoli.js'
+import { disegnabile } from './guardia.js'
 import { crudi, numeri, prende } from './visi-cuce.js'
 
 /** Quante teste insieme, fin dove (m), lato delle foto. */
@@ -61,7 +62,7 @@ const COLORE = /* glsl */`
     diffuseColor.rgb *= mix(vec3(1.), vec3(1.03, .78, .76), min(1., ro));
     if (eS.w > .01) { float m = max(smoothstep(.060, .070, q.x), max(smoothstep(.026, .034, q.y), smoothstep(-.020, -.028, q.y + .010 * smoothstep(.016, .004, q.x)))); m *= smoothstep(-.02, .03, vR.z) * smoothstep(1.55, 1.59, vR.y - giu); diffuseColor.rgb *= mix(vec3(1.), vec3(.86, .66, .58), m * eS.w) ; diffuseColor.rgb *= mix(vec3(1.), vec3(1.05, .74, .70), eS.w * .7 * mc(q, vec2(0., -.034), vec2(.02, .016)) * av); }
     if (a1.w > .02) { float dove = av * (mc(q, vec2(.030, -.028), vec2(.034, .016)) + .6 * mc(q, vec2(0., -.03), vec2(.016, .02)) + .2 * mc(q, vec2(.02, .05), vec2(.05, .02))), s = 0.; for (int i = 0; i < 2; i++) { vec2 w = u * 1024. / (i == 0 ? 6.5 : 4.1), k = floor(w), f = fract(w) - .5 - (vec2(cs(k + 3.), cs(k + 9.)) - .5) * .7; float t = cs(k + 21. + a6.w); s = max(s, step(t, dove * a1.w * .8) * smoothstep(.34, .10, length(f)) * (.4 + .6 * cs(k + 31.))); } s = mix(dove * a1.w * .10, s, fine); diffuseColor.rgb *= mix(vec3(1.), vec3(.72, .53, .41), s * .8); }
-    float li = smoothstep(1.15, 1.5, c.r / max(.05, c.g)) * mc(q, vec2(0., -.066), vec2(.038, .015)) * av; diffuseColor.rgb = mix(diffuseColor.rgb, pe * vec3(1.02, .78, .74) * dot(c, vec3(.3, .5, .2)), li * (1. - a6.z)); // labbra: quanto sono colorate cambia da persona a persona
+    float li = smoothstep(1.15, 1.5, c.r / max(.05, c.g)) * mc(q, vec2(0., -.066), vec2(.038, .015)) * av; diffuseColor.rgb = mix(diffuseColor.rgb, pe * vec3(1.02, .78, .74) * dot(c, vec3(.3, .5, .2)), li * (1. - a6.z)); { float ro = suo(7).y; diffuseColor.rgb *= mix(vec3(1.), ro < 1.5 ? vec3(.99, .74, .72) : ro < 2.5 ? vec3(1.02, .60, .66) : vec3(.92, .40, .42), li * a6.y * .8); } // lo stesso rossetto che ha da lontano. Labbra: quanto sono colorate cambia da persona a persona
     float labbro = smoothstep(.25, .6, mc(q, vec2(0., -.066), vec2(.028, .0115))), bar = max(vB.z * a3.z, a3.w * smoothstep(.35, .8, mc(q, vec2(.012, -.0515), vec2(.020, .0065))) * av) * (1. - labbro);
     diffuseColor.rgb = mix(diffuseColor.rgb, mix(diffuseColor.rgb * .55, a2.rgb * 1.1, smoothstep(.15, .9, bar)), min(.9, bar * .95)); // sotto le ciocche la pelle è già scura
     { float x = q.x * 1000., ar = 16.5 + 5. * sin(clamp((x - 11.) / 42., 0., 1.) * 2.3), al = mix(3.6, 1.4, smoothstep(26., 54., x)), so = (1. - smoothstep(al * .3, al * 1.25, abs(q.y * 1000. - ar))) * smoothstep(9., 17., x) * (1. - smoothstep(46., 55., x)) * av; diffuseColor.rgb = mix(diffuseColor.rgb, mix(a2.rgb, diffuseColor.rgb * .5, .45), so * .34); } // l'ombra dei peli delle sopracciglia
@@ -153,13 +154,13 @@ class Testa {
     const bimbo = !!spec.bambino; D[o + 2] = donna || bimbo ? 0 : 1; /* i bambini hanno la pelle liscia */ D[o + 3] = lim(eta ?? 0); D[o + 4] = pe[0] * .98; D[o + 5] = pe[1] * 1.06; D[o + 6] = pe[2] * 1.10; const v5 = num(P.viso + 5) // lentiggini, trucco, labbra, eta (persone-guardaroba.js)
     D[o + 7] = scura ? 0 : v5?.[1] ?? 0; D[o + 8] = ca[0]; D[o + 9] = ca[1]; D[o + 10] = ca[2]; D[o + 11] = spec.chioma && spec.chioma !== 'corona' ? .75 : 0; const br = ir0 > ir2 * 1.25; D[o + 12] = br ? 0 : ir1 > ir2 ? 2 : 1; D[o + 13] = br ? lim((ir0 + ir1) * 2.2, .35, 1.05) : 1; D[o + 14] = Math.max(num(P.viso)?.[2] ?? 0, 0); D[o + 15] = Math.max(num(P.viso)?.[3] ?? 0, 0)
     for (let k = 0; k < 3; k++) { D[o + 16 + k] = occhi[k]; D[o + 20 + k] = occhi[3 + k] } const sci = /sciat|maestro|montanaro/.test(spec.tipo); D[o + 19] = scura ? 0 : sci && seme % 3 === 0 ? .45 + .4 * (seme % 7) / 7 : 0; D[o + 23] = scura ? .15 : spec.tipo.startsWith('camerier') ? .12 : .25 + .6 * ((seme * 7 % 11) / 11)
-    D[o + 24] = apre; D[o + 25] = v5?.[2] ?? 0; D[o + 26] = bimbo ? .05 : donna ? .28 + .45 * (seme % 5) / 5 : .05; D[o + 28] = K.colloGiu(spec.forma); D[o + 27] = seme; this.pronta = true; maglia.add(this.o)
+    D[o + 24] = apre; D[o + 25] = donna && !bimbo ? v5?.[2] ?? 0 : 0; D[o + 26] = bimbo ? .05 : donna ? .28 + .45 * (seme % 5) / 5 : .05; D[o + 28] = K.colloGiu(spec.forma); D[o + 29] = (v5?.[3] ?? 0) * 4; D[o + 27] = seme; this.pronta = true; maglia.add(this.o)
   }
   /** Le mosse del viso, dalla posa. */
   muove(dt, t) {
     const { posa, riga, dist } = this.q, e = posa.faccia, o = this.i * LARGA * 4, D = dati, m = F.mosse; D[o] = riga; D[o + 1] = this.entra; this.livello(dist > 2.3 ? 1 : 0); D.fill(0, o + 32, o + 48); posa.cigliaSu = .0062 * this.entra; if (!e) return; const [bocca, so, occhi, st, br] = e, W = (n, x) => { D[o + 32 + m[n]] = x }
     const b = lim(bocca, 0, 1.1), s = lim(so, 0, 1.2), denti = lim((s - .92) / .5) + lim(b * 3) * s * .4, ira = lim(br - 1.6 * st, 0, 1.2), pena = lim(1.4 * Math.min(br, st)), on = Math.sin(t * 7.3 + this.i * 2) * .5 + .5
-    const pace = .30 * (1 - lim(ira * 2)) * (1 - lim(pena * 2)) * (1 - lim(b * 2)) /* a riposo gli angoli della bocca non pendono */; W('sorrisoS', pace + s * .62 * (1 - .4 * denti)); W('sorrisoD', pace + s * .57 * (1 - .4 * denti)); W('riso', lim(denti, 0, .62)); W('sigilla', lim(s * .25) * (1 - lim(b * 6)) * (1 - lim(denti * 3))); W('apri', b * .92); W('tonda', b * on * .45 * (1 - lim(s))); W('stretta', b * (1 - on) * .18 + lim(s) * .28 * (1 - lim(b * 4)) * (1 - denti)) /* sorridendo le labbra si tendono, non si gonfiano */; W('stupore', lim(st)); W('ira', ira * .75); W('pena', pena); W('triste', lim(br * .55) * (1 - lim(ira))); W('chiudi', lim(.07 + occhi * .95 + .06 * s + posa.sguardoY * .011 - .05 * st, -.1, 1) * D[o + 24])
+    const pace = .30 * (1 - lim(ira * 2)) * (1 - lim(pena * 2)) * (1 - lim(b * 2)) /* a riposo gli angoli della bocca non pendono */; W('sorrisoS', pace + s * .62 * (1 - .4 * denti)); W('sorrisoD', pace + s * .57 * (1 - .4 * denti)); W('riso', lim(denti, 0, .62)); W('apri', b * .92); W('tonda', b * on * .45 * (1 - lim(s))); W('stretta', b * (1 - on) * .18 - lim(s) * .27 * (1 - lim(b * 4)) * (1 - denti)) /* al contrario tende le labbra e le chiude: sorridendo non si gonfiano */; W('stupore', lim(st)); W('ira', ira * .75); W('pena', pena); W('triste', lim(br * .55) * (1 - lim(ira))); W('chiudi', lim(.07 + occhi * .95 + .06 * s + posa.sguardoY * .011 - .05 * st, -.1, 1) * D[o + 24])
   }
   lascia() { if (this.q && this.sua) { senzaViso(this.q.maglia.geometry, false); this.sua = false } if (this.q) this.q.posa.cigliaSu = 0; this.o.removeFromParent(); this.o.visible = false; this.chi = this.q = null; this.sarta = null; this.pronta = false; this.entra = 0 }
 }
@@ -174,10 +175,10 @@ export function passoVisi(dt, livello = 'alta', ms = .8) {
   L.sort(vicino); let n = 0; for (const T of TESTE) T.tiene = false
   for (const q of L) { if (n >= Q.quante || PROVA.spenti) break; const T = TESTE.find((x) => x.chi === q.chi); if (q.dist > Q.fino * (T ? 1.12 : 1)) break; n++; if (T) { T.tiene = true; if (T.q !== q || T.maglia !== q.maglia) { if (T.maglia !== q.maglia && T.pronta) { T.sua = false; q.maglia.add(T.o) } T.q = q } } else q.vuole = true }
   for (const T of TESTE) if (T.chi && !T.tiene) { // se ne va: torna il viso cucito, e questo svanisce sopra
-    if (!T.pronta || !L.some((q) => q.chi === T.chi)) { T.lascia(); continue } if (T.sua) { senzaViso(T.maglia.geometry, false); T.sua = false } T.entra -= PROVA.subito ? 1 : dt / .28; if (T.entra <= 0) T.lascia() }
+    if (!T.pronta || !T.vista || !L.some((q) => q.chi === T.chi)) { T.lascia(); continue } if (T.sua) { senzaViso(T.maglia.geometry, false); T.sua = false } T.entra -= PROVA.subito ? 1 : dt / .28; if (T.entra <= 0) T.lascia() }
   for (const q of L) if (q.vuole) { q.vuole = false; let T = TESTE.find((x) => !x.chi && x.rotta !== q.chi); if (!T && TESTE.length < Math.min(POSTI, Q.quante)) TESTE.push(T = new Testa(TESTE.length)); if (T) { T.prende(q); T.tiene = true; T.maglia = q.maglia } }
   let fette = 0; for (const T of TESTE) if (T.chi) {
-    T.maglia = T.q.maglia; if (T.sarta) { if (!fette++) T.cuce(ms) } if (!T.pronta) continue
+    T.maglia = T.q.maglia; if (T.sarta) { if (!fette++) T.cuce(ms) } if (!T.pronta || !(T.vista ||= disegnabile(T.o))) continue // finché la scheda non ha pronto il programma resta il viso di prima: mai una testa vuota
     if (T.tiene && T.entra < 1) T.entra = Math.min(1, T.entra + (PROVA.subito ? 1 : dt / .28)); if (T.tiene && T.entra >= 1 && !T.sua) T.sua = senzaViso(T.maglia.geometry, true); T.o.visible = true; T.muove(dt, tempo) }
   if (TESTE.some((T) => T.pronta)) vivi.needsUpdate = true
 }
