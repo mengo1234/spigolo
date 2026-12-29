@@ -82,3 +82,12 @@ Agganci attivi nel «dopo», nessuna foto nera nei fogli guardati, labbra che si
 - Guardati anche i fogli a 3 metri e il movimento di Sepp, Greta, Bomba e Milo: il buco nero di tre quarti si vede in quasi tutti i quadri a bocca aperta. A 3 metri la bocca si legge poco, tranne le vocali larghe.
 - La lente di Bomba compare una volta sola, durante le prime foto, e poi resta: sembra un caricamento della prova, non verificato.
 - **Prossimo passo:** guardare la prova sul PC (Toni e Bomba) e il giro 52417023621 con le correzioni; nessun altro giro finché non lo dice Fabio. Controllare prima di tutto l'interno della bocca di tre quarti, l'apertura delle vocali di Greta e lo scaldacollo di Bomba che torna su.
+
+## Giro Mac 52417023621 (solo «dopo», su f25bd9ca)
+Nessuna foto nera, agganci attivi, 43 controlli passati e 3 no (moto a 30/60/120 di Milo, Sepp e Bomba).
+- **Meglio:** di tre quarti la guancia interna è rosa e non più grigia, le vocali si aprono di più, lo scaldacollo di Bomba torna su.
+- **Difetto serio, Bomba senza testa:** la testa con la bocca si montava alla prima battuta e non si disegnava finché i programmi non erano pronti. Ora `palco.js` la monta mentre il gioco si carica (`BombaParla.prepara`). **Non ancora visto in partita.**
+- **Resta un buco nero** fra i denti e la guancia di tre quarti: il fondo ora ha un minimo di rosso scuro, da vedere. Le arcate strette sono di Codex (`arcate.js`).
+- Moto a 30/60/120: la prova partiva da bocche diverse; ora le chiude prima di ogni misura. In Node lo scarto è 0,17 mm. Da confermare.
+- Greta si apre ancora poco: nella sua battuta la «a» sta fra due consonanti che chiudono.
+- Alcuni cappelli e la maschera mancano nelle prime foto di ogni browser: la prova ora aspetta di più.

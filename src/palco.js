@@ -30,6 +30,7 @@ export class Palco {
     this.regia = new Regia(); this.regia.lascia = () => this.H.storia.lascia(); this.compagnia = new Compagnia(mondo); this.scenografia = new Scenografia(mondo); this.quadro = 0; this.conta = 0
     // chi ti aspetta ha le sue cose accanto: Luis la Brunhilde, Greta il baracchino
     this.arredi = [['brodo', 'baracchino', 2.4, 2.2], ['gatta', 'gatto', 5.2, 1]].map(([id, tipo, lato, dietro]) => { const M = MISSIONI.find((m) => m.id === id), P = this.H.storia.dove(M.dove), l = Math.sign(M.dove.lato); return { tipo, id, x: P.x - P.tz * l * lato - P.tx * dietro, z: P.z + P.tx * l * lato - P.tz * dietro, rotta: Math.atan2(P.tx, -P.tz) - l * 1.2 } })
+    this.bomba = new BombaParla(scena.tu); Promise.resolve(scena.tu.pronto).then(() => this.bomba.prepara()) // dietro al caricamento, non alla prima battuta
     const urto = mondo.urto.bind(mondo); mondo.urto = (x, z) => { for (const a of this.fermi()) { const d = Math.hypot(x - a.x, z - a.z), r = a.tipo === 'gatto' ? 2.6 : 1.5; if (d < r && d > 0.01) return [a.x + (x - a.x) / d * (r - 1.8), a.z + (z - a.z) / d * (r - 1.8)] } return urto(x, z) }
     const mira = mondo.mira; mondo.mira = (x, z, r) => this.H.mira(x, z, r) ?? mira(x, z, r)
     const aggiorna = mondo.aggiorna.bind(mondo); mondo.aggiorna = (camera, dove, t) => { aggiorna(camera, dove, t); this.fotogramma(camera, t) }

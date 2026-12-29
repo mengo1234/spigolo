@@ -95,7 +95,7 @@ function ombra(m, uFuori, chiave, bagnato) {
     era?.call(m, s, r); s.uniforms.uFuori = uFuori
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying float vDentro;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvDentro=smoothstep(.062,.1215,position.z);')
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vDentro; uniform float uFuori;')
-      .replace('#include <opaque_fragment>', `float luceBocca=mix(.13,mix(.42,.86,uFuori),vDentro*vDentro);\noutgoingLight*=luceBocca*vec3(1.05,.98,.90);\n${bagnato ? 'outgoingLight+=vec3(.05,.045,.045)*uFuori*vDentro*pow(max(0.,dot(normal,normalize(normalize(vViewPosition)+vec3(-.2,.75,.5)))),42.);\n' : ''}#include <opaque_fragment>`)
+      .replace('#include <opaque_fragment>', `float luceBocca=mix(.13,mix(.42,.86,uFuori),vDentro*vDentro);\noutgoingLight=max(outgoingLight*luceBocca*vec3(1.05,.98,.90),vec3(.05,.015,.013)*uFuori);\n${bagnato ? 'outgoingLight+=vec3(.05,.045,.045)*uFuori*vDentro*pow(max(0.,dot(normal,normalize(normalize(vViewPosition)+vec3(-.2,.75,.5)))),42.);\n' : ''}#include <opaque_fragment>`)
   }
   m.customProgramCacheKey = () => chiave; m.needsUpdate = true
 }
@@ -161,6 +161,11 @@ export class BoccaParla {
  *  const b = new BombaParla(tu) · b.passo(dt, detto, umore) a ogni quadro, con detto = null quando tace · b.cenno come sopra */
 export class BombaParla {
   constructor(tu) { this.tu = tu; this.w = new Float32Array(9); this.cenno = FERMO; this.dopo = 0; this.batte = 2 }
+  /** Da chiamare mentre il gioco si carica: la testa con la bocca vuole programmi nuovi, e finché la scheda grafica non li ha pronti non si disegna. Montata alla prima battuta, Bomba restava senza testa. */
+  prepara() {
+    const Y = this.tu.viso ??= new VisoMio(this.tu); if (!Y.teste) Y.monta(); if (!Y.teste || this.teste === Y.teste) return
+    this.teste = Y.teste; this.bocca = new BoccaParla(Y.teste, 28, true); this.w.set(Y.v); this.bocca.passo(0, { viso: this.w })
+  }
   passo(dt, detto = null, umore = NIENTE) {
     if (!detto && !(this.dopo > 0)) { // ha finito: lo scaldacollo torna su da solo, anche se nessun altro muove il viso
       this.cenno = FERMO; const Y = this.tu.viso; if (this.torna && Y && !Y.altrove) { if (Y.scopre || Y.fermo) this.torna = false; else Y.passo(dt) } return this
