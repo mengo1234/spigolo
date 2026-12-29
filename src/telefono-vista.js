@@ -4,6 +4,7 @@ import { figuraScelta } from './figure.js'
 import { Telefono, orario, chiScrive } from './telefono.js'
 import { foto, metti, togli, PIENO } from './album.js'
 import { inquadra } from './obiettivo.js'
+import { striscia, daSfida } from './obiettivi.js'
 import './telefono.css'
 
 const ico = (n) => `<svg class="ico" aria-hidden="true"><use href="#i-${n}"/></svg>`, fig = (n) => figuraScelta(n).replace('<svg', '<svg class="ico"')
@@ -63,9 +64,9 @@ export class Schermo {
     if (tasti && document.body.dataset.leva !== 'tocco') (da && this.m.querySelector(`[data-q="${CSS.escape(da.split(':').pop())}"]`) || this.m.querySelector('.scatto') || this.m.querySelector('button:not(:disabled)'))?.focus({ focusVisible: true })
   }
   casa() {
-    const T = this.T, sf = this.gioco.sfida(), P = T.previsto
+    const T = this.T, P = T.previsto
     return `<button type="button" class="carta-m" data-fa="vai" data-q="mappa"><canvas width="480" height="480"></canvas><b>${fig('mappa')}Mappa</b></button>
-      <div class="oggi"><span class="tempo">${P ? `${cielo(P.nome)}<b>${P.gradi}°</b>${TEMPO[P.nome]?.[0] ?? ''}` : 'Il meteo arriva quando prende'}</span><span class="sfida ${sf.fatta ? 'fatta' : ''}">${ico(sf.fatta ? 'coppa' : sf.figura)}<span><small>Sfida di oggi</small>${pulito(sf.nome)}</span><b>${sf.fatta ? '✓' : `${String(sf.n).replace('.', ',')}/${sf.fino}`}</b></span></div>
+      <div class="oggi"><span class="tempo">${P ? `${cielo(P.nome)}<b>${P.gradi}°</b>${TEMPO[P.nome]?.[0] ?? ''}` : 'Il meteo arriva quando prende'}</span>${(this.gioco.obiettivi?.() ?? [daSfida(this.gioco.sfida())]).map(striscia).join('')}</div>
       <nav>${APP.map(([k, n, i]) => `<button type="button" class="app a-${k}" data-fa="vai" data-q="${k}"><i>${i}${k === 'messaggi' && T.nuovi ? `<em>${T.nuovi}</em>` : ''}</i>${n}</button>`).join('')}</nav>`
   }
   /** Le file dei posti: una per volta, e quello scelto si accende sulla mappa. */
@@ -117,13 +118,13 @@ export class Schermo {
   // ───────── quello che si disegna dopo
   mappa() {
     const app = this.v.dataset.app, G = this.gioco
-    if (app === 'casa') { const c = this.m.querySelector('canvas'); if (c) G.piccola(c); return }
+    if (app === 'casa') { const c = this.m.querySelector('canvas'); if (c) { c.width = c.height = Math.round(Math.min(1400, Math.max(c.clientWidth, c.clientHeight, 200) * Math.min(devicePixelRatio, 2))); G.piccola(c) } return }
     if (app !== 'mappa') return
     if (!this.m.querySelector('.grande-m')) this.m.innerHTML = '<div class="grande-m"><canvas></canvas></div><div class="sotto-m"></div>'
     this.m.lastElementChild.innerHTML = this.lista(); this.segnaMappa()
   }
   segnaMappa() {
-    const t = this.m.querySelector('.grande-m canvas'); if (!t) return; const f = this.gioco.grande(t), q = (this.posti?.[this.fila] ?? []).find((p) => p.id === this.scelto), c = t.getContext('2d'), k = Math.min(devicePixelRatio, 2)
+    const t = this.m.querySelector('.grande-m canvas'); if (!t) return; const q = (this.posti?.[this.fila] ?? []).find((p) => p.id === this.scelto), f = this.gioco.grande(t, q), c = t.getContext('2d'), k = Math.min(devicePixelRatio, 2)
     if (!q?.p || !f) return; const [x, y] = f(q.p); c.lineWidth = 9 * k; c.strokeStyle = '#0f151f'; c.beginPath(); c.arc(x, y, 21 * k, 0, 7); c.stroke(); c.lineWidth = 5 * k; c.strokeStyle = '#ffc531'; c.stroke()
   }
   mirino() { if (this.T.risparmio) return; const c = this.m.querySelector('canvas'); this.scattata = null; requestAnimationFrame(() => { if (!c.isConnected) return; try { const f = this.scattata = this.gioco.inquadra(inquadra, { lente: this.lente, gira: this.gira, largo: c.width, alto: c.height }); c.getContext('2d').drawImage(f, 0, 0) } catch (e) { console.error('foto', e); this.scattata = null } }) }

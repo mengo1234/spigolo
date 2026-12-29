@@ -3,7 +3,7 @@
 import { PIEDE } from './scarpe-gente.js'
 import { misura } from './pieghe.js'
 import { molleggia } from './orli.js'
-import { misuraViso } from './muscoli-viso.js'
+import { misuraViso, VISO } from './muscoli-viso.js'
 import { NOSSA, ORDINE, PADRE, INDICE, scheletro, datiOssa, RIGA, comune } from './persone-corpo.js'
 const T = new Float64Array(64)
 // Seno e coseno degli angoli piccoli (sotto 46°): dita, viso e schiena ne chiedono più di cento a persona per quadro. Errore sotto un decimiliardesimo, meno di quanto tiene un Float32.
@@ -81,8 +81,8 @@ export class Posa {
   /** Rotazione di un osso nello spazio della persona, a cose fatte (dopo mano o palmo). */
   orienta(i, x, y, z, w) { T[40] = x; T[41] = y; T[42] = z; T[43] = w; this._mondo(i, 40) }
   /** Piede: caviglia sul punto (altezza della suola), punta girata di `verso` gradi, suola inclinata di `punta` gradi (+ = in punta). */
-  piede(lato, x, y, z, verso = 0, punta = 0, gx = 0, gz = 1, quanto = 1) {
-    const m = this.M[lato], s = lato === 'L' ? 1 : -1, a = verso * Math.PI / 180, b = punta * Math.PI / 180, h = this.L.caviglia; this.morbida = true; this.due(m.coscia, m.stinco, m.piede, x + Math.sin(a) * h * Math.sin(b) , y + h * Math.cos(b), z - Math.cos(a) * h * Math.sin(b) * -1, gx + Math.sin(a) * .8, .15, gz, quanto); this.morbida = false; qAsse(T, 8, 0, 1, 0, a - s * .28); qAsse(T, 12, 1, 0, 0, b); qPer(T, 40, T, 8, T, 12); this._mondo(m.piede, 40)
+  piede(lato, x, y, z, verso = 0, punta = 0, gx = 0, gz = 1, quanto = 1, gy = .15) {
+    const m = this.M[lato], s = lato === 'L' ? 1 : -1, a = verso * Math.PI / 180, b = punta * Math.PI / 180, h = this.L.caviglia; this.morbida = true; this.due(m.coscia, m.stinco, m.piede, x + Math.sin(a) * h * Math.sin(b) , y + h * Math.cos(b), z - Math.cos(a) * h * Math.sin(b) * -1, gx + Math.sin(a) * .8, gy, gz, quanto); this.morbida = false; qAsse(T, 8, 0, 1, 0, a - s * .28); qAsse(T, 12, 1, 0, 0, b); qPer(T, 40, T, 8, T, 12); this._mondo(m.piede, 40)
     qAsse(this.q, m.punta * 4, Math.cos(PIEDE.gira), 0, -s * Math.sin(PIEDE.gira), -Math.min(.62, Math.max(0, b) * .85)) // spingendo, le dita restano a terra: la scarpa morbida si piega
   }
   /** Dita: chiusura 0 (tese) .. 1 (pugno); largo = il diametro di quello che tengono, così la presa non lo attraversa. */
@@ -102,7 +102,7 @@ export class Posa {
   }
   /** Scrive la persona nella texture delle ossa. */
   scrivi(riga) {
-    const { R, P, r, scala: k, sposta: s } = this, D = datiOssa; let o = riga * RIGA; for (let i = 0; i < 8; i++) D[o + 872 + i] = this.mimica[i] /* caselle 218 e 219: i muscoli del viso, muscoli-viso.js */; qAsse(T, 0, 0, 1, 0, this.giro); if (this.piega || this.lato) { qAsse(T, 4, 1, 0, 0, this.piega); qPer(T, 8, T, 0, T, 4); qAsse(T, 4, 0, 0, 1, this.lato); qPer(T, 0, T, 8, T, 4) }
+    const { R, P, r, scala: k, sposta: s } = this, D = datiOssa; let o = riga * RIGA; for (let i = 0; i < 8; i++) D[o + VISO * 4 + i] = this.mimica[i] /* i muscoli del viso: muscoli-viso.js */; qAsse(T, 0, 0, 1, 0, this.giro); if (this.piega || this.lato) { qAsse(T, 4, 1, 0, 0, this.piega); qPer(T, 8, T, 0, T, 4); qAsse(T, 4, 0, 0, 1, this.lato); qPer(T, 0, T, 8, T, 4) }
     for (let i = 0; i < NOSSA; i++, o += 12) {
       qPer(T, 12, T, 0, R, i * 4); const x = T[12], y = T[13], z = T[14], w = T[15], a = i * 3; let px = P[a], py = P[a + 1], pz = P[a + 2]; if (s && (s[a] || s[a + 1] || s[a + 2])) { ruota(T, 24, R, PADRE[i] * 4, s[a], s[a + 1], s[a + 2]); px += T[24]; py += T[25]; pz += T[26] } ruota(T, 20, T, 0, px, py, pz); const rx = r[a], ry = r[a + 1], rz = r[a + 2]
       const m0 = (1 - 2 * (y * y + z * z)) * k, m1 = 2 * (x * y - z * w) * k, m2 = 2 * (x * z + y * w) * k, m4 = 2 * (x * y + z * w) * k, m5 = (1 - 2 * (x * x + z * z)) * k, m6 = 2 * (y * z - x * w) * k, m8 = 2 * (x * z - y * w) * k, m9 = 2 * (y * z + x * w) * k, m10 = (1 - 2 * (x * x + y * y)) * k
