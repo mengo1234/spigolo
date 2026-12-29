@@ -50,6 +50,7 @@ export function stringi(P, m, n, fai, giri = 120, forza = .45) {
   P = P.map((p) => [...p]); const W = m + 1, F = new Float64Array(P.length).fill(1), vic = (k) => { const i = k % W, j = k / W | 0, L = []; if (i) L.push(k - 1); if (i < m) L.push(k + 1); if (j) L.push(k - W); if (j < n) L.push(k + W); return L }
   let quanti = 0, g = 0, meglio = null; for (; g < giri; g++) {
     const s = fai(P, F), X = incroci(s.V, s.I); quanti = X.length; if (!meglio || quanti < meglio.incroci) meglio = { P: P.map((p) => [...p]), F: F.slice(), incroci: quanti }; if (!quanti) break; const chi = new Map(); for (const [u, v, t] of X) for (const q of [u, v, s.I[t * 3], s.I[t * 3 + 1], s.I[t * 3 + 2]]) { const k = s.K[q]; chi.set(k, 1); for (const h of vic(k)) if (!chi.has(h)) chi.set(h, .4) }
+    if (g > 120) for (const k of [...chi.keys()]) for (const h of vic(k)) if (!chi.has(h)) chi.set(h, .4) // un nodo che non si scioglie: si tende più largo
     const R = P.map((p) => [...p]); for (const [k, w] of chi) { F[k] = Math.max(g > 60 ? .12 : .4, F[k] * (1 - .12 * w)); const bordo = k % W === 0 || k % W === m || (k / W | 0) === n, V = bordo && g < 15 ? vic(k).filter((h) => h % W === 0 || h % W === m || (h / W | 0) === n) : vic(k); for (let a = 0; a < 3; a++) P[k][a] += w * forza * (V.reduce((s, h) => s + R[h][a], 0) / V.length - R[k][a]) }
   }
   return { ...meglio, giri: g }
@@ -57,14 +58,14 @@ export function stringi(P, m, n, fai, giri = 120, forza = .45) {
 /** Per i dettagli lontani, con poche maglie: prima si distendono le grinze più strette della maglia. */
 export function piana(P, m, n, giri) { P = P.map((p) => [...p]); const W = m + 1; for (let g = 0; g < giri; g++) { const R = P.map((p) => [...p]); for (let j = 0; j < n; j++) for (let i = 1; i < m; i++) { const k = j * W + i, V = j ? [k - 1, k + 1, k - W, k + W] : [k - 1, k + 1]; for (let a = 0; a < 3; a++) P[k][a] += .5 * (V.reduce((s, h) => s + R[h][a], 0) / V.length - R[k][a]) } } return P }
 /** I dettagli lontani, con poche maglie: lisciarli li farebbe crollare. Si spostano a piccoli tentativi solo i punti che si attraversano; ogni millimetro lontano dalla forma vera costa. */
-export function scuoti(P0, m, n, fai, prove, L, fermi = new Set(), seme = 7) { // fermi: gli estremi della sagoma
+export function scuoti(P0, m, n, fai, prove, L, fermi = new Set(), seme = 7, scatola = null) { // fermi: gli estremi della sagoma
   const caso = () => { seme = (seme * 1664525 + 1013904223) >>> 0; return seme / 4294967296 }, dado = () => caso() + caso() + caso() - 1.5
   const P = P0.map((p) => [...p]), F = new Float64Array(P.length).fill(1), W = m + 1, via = P.map(() => 0), misura = () => { const s = fai(P, F), X = incroci(s.V, s.I, L), chi = new Set(); for (const [u, v, t] of X) for (const q of [u, v, s.I[t * 3], s.I[t * 3 + 1], s.I[t * 3 + 2]]) chi.add(s.K[q]); const liberi = [...chi].filter((k) => !fermi.has(k)); if (X.length && !liberi.length) for (const k of chi) for (const h of [k - 1, k + 1, k - W, k + W]) if (h >= 0 && h < P.length && !fermi.has(h)) liberi.push(h); return [X.length, liberi] }
   let [quanti, chi] = misura(), costo = quanti, meglio = null, g = 0
   const tieni = () => { const c = quanti * 1e3 + via.reduce((a, b) => a + b, 0); if (!meglio || c < meglio.c) meglio = { c, P: P.map((p) => [...p]), F: F.slice(), incroci: quanti } }; tieni()
   for (; g < prove && quanti; g++) {
     const caldo = .8 * (1 - g / prove) ** 2 + .02, k = chi[caso() * chi.length | 0], vecchio = [...P[k]], fv = F[k], vv = via[k], passo = .004 + .022 * caso() * caso() * (caldo + .3)
-    for (let a = 0; a < 3; a++) P[k][a] += dado() * passo; if (caso() < .3) F[k] = Math.max(.4, Math.min(1, F[k] + dado() * .4))
+    for (let a = 0; a < 3; a++) { P[k][a] += dado() * passo; if (scatola) P[k][a] = Math.min(scatola[a][1], Math.max(scatola[a][0], P[k][a])) } /* mai fuori dalla sagoma del dettaglio pieno */ if (caso() < .3) F[k] = Math.max(.4, Math.min(1, F[k] + dado() * .4))
     via[k] = Math.hypot(P[k][0] - P0[k][0], P[k][1] - P0[k][1], P[k][2] - P0[k][2]) / .012; via[k] *= via[k]
     const [q, c] = misura(), nuovo = costo - vv * .4 + via[k] * .4 + (q - quanti)
     if (nuovo <= costo || caso() < Math.exp((costo - nuovo) / caldo)) { costo = nuovo; quanti = q; chi = c; tieni() } else { P[k] = vecchio; F[k] = fv; via[k] = vv }
