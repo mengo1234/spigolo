@@ -7,6 +7,7 @@ import { Moto, gira, lim, percepisci, percetto, rumoreDi, sale, verso, vistaLibe
 import { Memoria, chiE } from './memoria-incontri.js'
 import { avvisa, compagni, conMe, insieme } from './compagnia.js'
 import * as Pericolo from './pericolo.js'
+import * as Salvi from './bambini-salvi.js'
 const { PERICOLO } = Pericolo
 
 /** Metri e secondi. attento: da qui in poi ci si pensa; corpo: due persone in piedi non stanno mai più vicine di così; lontano: quanto ci si sposta al massimo dal proprio posto. */
@@ -67,7 +68,7 @@ function occupato(P, p, x, z, tranne = null) {
   if (P.mondo?.paese?.macchine?.urto?.(x + (v?.ox ?? 0), z + (v?.oz ?? 0))) return 'macchina'
   if (c.suolo && Math.abs(c.suolo(x, z) - c.suolo(c.x, c.z)) > 0.07 + 0.35 * Math.hypot(x - c.x, z - c.z)) return 'gradino'
   { const Z = P.mondo?.paesaggio?.sagome, ox = v?.ox ?? 0, oz = v?.oz ?? 0; if (Z?.scalino && v && c.suolo && Z.scalino(x + ox, z + oz, v.quota(c.x + ox, c.z + oz)) && !Z.scalino(c.x + ox, c.z + oz, v.quota(c.x + ox, c.z + oz))) return 'sasso' }
-  for (const q of p.gruppo.gente) { if (q === p || q === tranne || q.rif.stato === 'via') continue; const o = q.corpo, l = Math.hypot(o.x - x, o.z - z); if (l < 0.55 && l < Math.hypot(o.x - c.x, o.z - c.z) && Math.abs(o.y - c.y) < 1) return 'gente' }
+  for (const q of p.gruppo.gente) { if (q === p || q === tranne || q.rif.stato === 'via' || Salvi.legati(p, q)) continue; const o = q.corpo, l = Math.hypot(o.x - x, o.z - z); if (l < 0.55 && l < Math.hypot(o.x - c.x, o.z - c.z) && Math.abs(o.y - c.y) < 1) return 'gente' }
   return null
 }
 const libero = (P, p, a, l, tranne) => { const c = p.corpo, s = Math.sin(a), k = Math.cos(a); return !occupato(P, p, c.x + s * l * 0.5, c.z + k * l * 0.5, tranne) && !occupato(P, p, c.x + s * l, c.z + k * l, tranne) }
@@ -107,17 +108,17 @@ export function recita(P, p, dt) {
   const d = p.d, c = p.corpo, g = p.gruppo, dx = g.eroe.x - c.x, dz = g.eroe.z - c.z; let S = STATI.get(p)
   const vicino = dx * dx + dz * dz < MISURE.attento * MISURE.attento
   const teme = PERICOLO.attivo; if (teme) Pericolo.iscrivi(P, p, API); const desta = teme && Pericolo.desta(p)
-  if (!vicino && !S?.vivo && !desta) return copione(P, p, dt)
+  if (!vicino && !S?.vivo && !desta && !Salvi.dentro(p) && !(p.rif.bambino && Salvi.SALVI.attivo && !p.allarme && Salvi.allerta(P, p, motoTuo(P, g)))) return copione(P, p, dt)
   if (p.rif.stato !== 'festa' || p.allarme || p.m.riparo || c.nuovo) { if (S) lascia(S); return copione(P, p, dt) } // un pericolo vero, o appena comparsa
   if (!S) STATI.set(p, S = nuovo(p))
   if (!S.vivo) { S.vivo = true; S.dir = c.giro; S.incontro = false; S.contato = false; S.via = 9; S.tensione = Math.max(S.tensione, 0.6 * mondoDi(P).memoria.fastidio(chiE(p), P.t)) }
-  sente(P, p, S, dt); avvisa(API, P, p, S, dt); if (S.mira && (S.miraT -= dt) <= 0) S.mira = null; const A = teme ? Pericolo.segue(P, p, API, dt, motoTuo(P, g)) : null; if (A?.fugge) { scappano(p, S, A); g.calma = Math.min(g.calma, 1); return copione(P, p, dt) } if (A) allerta(P, p, S, A, dt); else { if (S.modo === 'allerta') { S.meta = null; S.corre = 0; S.verso = null; riprende(P, p, S, 'era passata: riprende') } decide(P, p, S, dt) }
+  sente(P, p, S, dt); avvisa(API, P, p, S, dt); if (S.mira && (S.miraT -= dt) <= 0) S.mira = null; const salvo = Salvi.segue(P, p, API, S, dt, motoTuo(P, g)); const A = teme && !salvo ? Pericolo.segue(P, p, API, dt, motoTuo(P, g)) : null; if (A?.fugge) { scappano(p, S, A); g.calma = Math.min(g.calma, 1); return copione(P, p, dt) } if (salvo) { } else if (A) allerta(P, p, S, A, dt); else { if (S.modo === 'allerta') { S.meta = null; S.corre = 0; S.verso = null; riprende(P, p, S, 'era passata: riprende') } decide(P, p, S, dt) }
   const v = d.passo, x = c.x, z = c.z, a = c.giro; if (v !== undefined) d.passo = v * S.ritmo; if (S.ritmo < 0.9 && p.m.fermoDa) p.m.fermoDa = 0 // la trattengo io: non è arrivata
   try { copione(P, p, dt) } finally { if (v !== undefined) d.passo = v }
   if (p.rif.stato !== 'festa' || p.allarme || p.m.riparo || c.nuovo) return lascia(S)
-  const K = g.gente[d.capo]?.corpo; if (S.via > 1) S.resta = false; else if (S.modo !== 'vita') S.resta = true; if (K && S.resta && S.modo !== 'attende' && Math.hypot(K.vx || 0, K.vz || 0) < 0.25 && Math.hypot(x - K.x, z - K.z) < 1.5) { c.x = x; c.z = z; c.vx = c.vz = 0 } // chi accompagna tornerebbe davanti al suo, cioè addosso a te: finché ci sei resta dov'è
+  if (salvo) { c.x = x; c.z = z; c.giro = a; c.vx = c.vz = 0 } const K = salvo ? null : g.gente[d.capo]?.corpo; if (S.via > 1) S.resta = false; else if (S.modo !== 'vita') S.resta = true; if (K && S.resta && S.modo !== 'attende' && Math.hypot(K.vx || 0, K.vz || 0) < 0.25 && Math.hypot(x - K.x, z - K.z) < 1.5) { c.x = x; c.z = z; c.vx = c.vz = 0 } // chi accompagna tornerebbe davanti al suo, cioè addosso a te: finché ci sei resta dov'è
   S.passo = Math.hypot(c.vx || 0, c.vz || 0); if (S.passo > 0.25) S.rotta = Math.atan2(c.vx, c.vz) // quello che vuole il copione, prima dei miei decimetri
-  const suo = d.x === c.x && d.z === c.z; sposta(P, p, S, dt, x, z, a); mostra(P, p, S, dt); if (suo) { d.x = c.x; d.z = c.z; d.y = c.y; d.giro = c.giro }
+  const suo = d.x === c.x && d.z === c.z; if (salvo && Salvi.inBraccio(p)) Salvi.colloca(Salvi.dentro(p)); else sposta(P, p, S, dt, x, z, a); mostra(P, p, S, dt); if (salvo) Salvi.posa(P, p, S, dt); if (suo) { d.x = c.x; d.z = c.z; d.y = c.y; d.giro = c.giro }
   if (!vicino && S.modo === 'vita' && S.peso < 0.01 && S.kg < 0.01 && !S.casa && S.via > 2 && !compagni(p).some((o) => STATI.get(o)?.casa)) spegne(P, p, S)
 }
 function lascia(S) { S.vivo = false; S.modo = 'vita'; S.da = 0; S.ritmo = 1; S.vx = S.vz = 0; S.meta = S.casa = S.gesto = null; S.peso = S.piedi = S.kg = S.testa = S.busto = S.occhi = S.faccia = S.chiude = 0; S.sa = 0; S.lato = 0; S.mira = S.verso = S.vedo = null; S.miraT = S.corre = S.manca = S.avviso = 0 }
@@ -230,30 +231,31 @@ function testimoni(P, p, S) {
 /** Qualche decimetro in più o in meno, mai dentro un muro, un altro o te. (x0, z0, a0): dov'era prima del suo copione. */
 function sposta(P, p, S, dt, x0, z0, a0) {
   const c = p.corpo, q = S.P, tu = motoTuo(P, p.gruppo), calmo = !S.corre && /^(scosta|discosta|chiusa|torna)$/.test(S.modo); let ux = 0, uz = 0 // calmo: per due palmi fa passi corti, non una falcata
-  if (S.meta) { const dx = S.meta.x - c.x, dz = S.meta.z - c.z, l = Math.hypot(dx, dz), v = Math.min(S.modo === 'torna' ? 0.62 : S.corre || 0.72 + 0.4 * S.tensione, Math.sqrt(2 * (calmo ? 0.22 + 3 * S.tensione : 1.6) * l)); if (l > 0.03) { ux = dx / l * v; uz = dz / l * v } else if (S.modo !== 'torna') S.meta = null }
+  if (S.spinta) { ux = S.spinta.x; uz = S.spinta.z } else if (S.meta) { const dx = S.meta.x - c.x, dz = S.meta.z - c.z, l = Math.hypot(dx, dz), v = Math.min(S.modo === 'torna' ? 0.62 : S.corre || 0.72 + 0.4 * S.tensione, Math.sqrt(2 * (calmo ? 0.22 + 3 * S.tensione : 1.6) * l)); if (l > 0.03) { ux = dx / l * v; uz = dz / l * v } else if (S.modo !== 'torna') S.meta = null }
   else if ((S.modo === 'scarta' || S.modo === 'aggira') && S.lato) { const h = Math.cos(S.dir), s = Math.sin(S.dir), fi = q.dx * h - q.dz * s, manca = (conSci(p) && S.lato > 0 ? 1.05 : 0.8) + fi * S.lato, v = lim(manca * 1.6, 0, S.modo === 'aggira' ? 0.75 : 0.55); ux = h * S.lato * v; uz = -s * S.lato * v } // manca: quanti metri per passarti accanto con le braccia
   if (q.dist < MISURE.corpo && Math.abs(tu.y - c.y) < 1.6) { const l = q.dist || 1, v = Math.min(1.4, 5 * (MISURE.corpo - q.dist) + 0.3); ux -= (q.dist > 0.02 ? q.dx / l : Math.sin(c.giro)) * v; uz -= (q.dist > 0.02 ? q.dz / l : Math.cos(c.giro)) * v }
-  const ax = ux - S.vx, az = uz - S.vz, l = Math.hypot(ax, az), k = l > 1e-6 ? Math.min(1, (S.meta && calmo && q.dist > MISURE.corpo ? 1.1 + 2 * S.tensione : MISURE.accelera) * dt / l) : 1; S.vx += ax * k; S.vz += az * k
+  const ax = ux - S.vx, az = uz - S.vz, l = Math.hypot(ax, az), k = l > 1e-6 ? Math.min(1, (S.spinta ? 6.5 : S.meta && calmo && q.dist > MISURE.corpo ? 1.1 + 2 * S.tensione : MISURE.accelera) * dt / l) : 1; S.vx += ax * k; S.vz += az * k
   const suoX = c.x, suoZ = c.z
   if (Math.hypot(S.vx, S.vz) > 0.004) { // metà passo di qua e metà di là: a 30 e a 120 fotogrammi si va uguale
     let nx = c.x + S.vx * dt, nz = c.z + S.vz * dt; const v = Math.hypot(S.vx, S.vz), px = c.x + S.vx / v * 0.12, pz = c.z + S.vz / v * 0.12
     if (occupato(P, p, px, pz) && !occupato(P, p, c.x, c.z)) { // chi torna al suo posto gira attorno a chi trova; gli altri si fermano
-      let gira1 = null; if (/^(torna|dietro|protegge|porta)$/.test(S.modo)) for (const s of [0.7, -0.7, 1.3, -1.3]) { const a = Math.atan2(S.vx, S.vz) + s, x = Math.sin(a), z = Math.cos(a); if (!occupato(P, p, c.x + x * 0.12, c.z + z * 0.12)) { gira1 = [x * v, z * v]; break } }
+      let gira1 = null; if (/^(torna|dietro|protegge|porta|salva)$/.test(S.modo)) for (const s of [0.7, -0.7, 1.3, -1.3]) { const a = Math.atan2(S.vx, S.vz) + s, x = Math.sin(a), z = Math.cos(a); if (!occupato(P, p, c.x + x * 0.12, c.z + z * 0.12)) { gira1 = [x * v, z * v]; break } }
       if (gira1) { S.vx = gira1[0]; S.vz = gira1[1]; nx = c.x + S.vx * dt; nz = c.z + S.vz * dt } else { nx = c.x; nz = c.z; S.vx = S.vz = 0; if (S.modo !== 'torna') S.meta = null } } c.x = nx; c.z = nz
   }
   // il copione non ti cammina dentro
   { const dx = c.x - tu.x, dz = c.z - tu.z, d = Math.hypot(dx, dz), prima = Math.hypot(x0 - tu.x, z0 - tu.z); if (d < MISURE.corpo && d < prima && Math.abs(tu.y - c.y) < 1.6 && d > 1e-3) { const m = Math.min(MISURE.corpo, prima), nx = tu.x + dx / d * m, nz = tu.z + dz / d * m; if (!occupato(P, p, nx, nz)) { c.x = nx; c.z = nz } else { c.x = x0; c.z = z0 } } }
   // e nemmeno dentro a chi è uscito con lei: se si incrociano uno aspetta che passi l'altro
-  for (const o of compagni(p)) if (o.rif.stato === 'festa') { const l = Math.hypot(c.x - o.corpo.x, c.z - o.corpo.z); if (l < 0.5 && l < Math.hypot(x0 - o.corpo.x, z0 - o.corpo.z) - 1e-6) { c.x = x0; c.z = z0; S.vx = S.vz = 0 } }
+  for (const o of compagni(p)) if (o.rif.stato === 'festa' && !Salvi.dentro(p)) { const l = Math.hypot(c.x - o.corpo.x, c.z - o.corpo.z); if (l < 0.5 && l < Math.hypot(x0 - o.corpo.x, z0 - o.corpo.z) - 1e-6) { c.x = x0; c.z = z0; S.vx = S.vz = 0 } }
   const mosso = c.x !== suoX || c.z !== suoZ, vx = (c.x - x0) / dt, vz = (c.z - z0) / dt; if (mosso) { c.vx = vx; c.vz = vz; const y = c.suolo ? c.suolo(c.x, c.z) : c.y; c.y += lim(y - c.y, -3 * dt, 3 * dt) }
   // i piedi: chi cammina va dove guarda il passo; chi è ferma si volta verso di te solo se serve davvero, il resto lo fa col busto
   { const a = Math.abs(gira(Math.atan2(q.dx, q.dz) - c.giro)); if (S.sa < SA || q.dist > 1.9 || a < 0.62) S.volta = false; else if (a > 1.9 && q.dist < 1.6 && S.modo !== 'vita' && S.da > 0.12) S.volta = true } // sei dietro: una volta cominciato, si gira fino a vederti
   let meta = null, svelta = 2.6; const v = Math.hypot(vx, vz)
   if (S.va && S.ritmo > 0.2 && mosso && v > 0.3) { meta = Math.atan2(vx, vz); svelta = 4 } else if (S.va && (S.modo === 'aspetta' || S.modo === 'chiede')) meta = S.dir + lim(gira(Math.atan2(q.dx, q.dz) - S.dir), -0.35, 0.35)
+  else if (S.spinta) { if (S.verso !== null) { meta = S.verso; svelta = 7 } }
   else if (S.verso !== null) { const a = gira(S.verso - a0); meta = a0 + Math.sign(a) * Math.max(0, Math.abs(a) - 0.45) }
   else if (S.modo === 'torna') { if (Math.hypot(c.x - S.casa?.x, c.z - S.casa?.z) < 0.35) meta = S.casa.giro } else if (!S.va && (S.modo === 'guarda' || S.modo === 'scosta' || S.modo === 'chiusa') && S.sa >= SA && p.m.sp === undefined && (S.addosso > 0.5 || S.tensione > 0.3 || S.volta || S.sorpreso === 2 && S.da > 0.35)) { const a = gira(Math.atan2(q.dx, q.dz) - a0), resta = S.modo === 'chiusa' ? 0.75 : 0.5; if (!S.casa && p.d.capo === undefined) S.casa = { x: c.x, z: c.z, giro: a0, n: p.m.n }; meta = a0 + Math.sign(a) * Math.max(0, Math.abs(a) - resta) }
   const vicino = conSci(p) && S.sa >= SA && q.dist < SCI.gira && Math.abs(tu.y - c.y) < 1.6; if (!vicino) S.fianco = q.dist > 2.6 ? 0 : S.fianco; else if ((!S.va || S.ritmo < 0.2) && S.modo !== 'attende' && p.m.sp === undefined && !(S.modo === 'vita' && !S.fianco && q.dist > 1.75)) { if (!S.casa && p.d.capo === undefined && !S.va) S.casa = { x: c.x, z: c.z, giro: a0, n: p.m.n }; meta = diFianco(S, a0, Math.atan2(q.dx, q.dz)); svelta = 3.4 }
-  S.piedi += ((meta === null ? 0 : 1) - S.piedi) * verso(dt, 5); if (meta !== null) { const a = gira(meta - a0), giro = lim(a * verso(dt, svelta), -3.4 * dt, 3.4 * dt); c.giro = a0 + lerp(gira(c.giro - a0), giro, S.va ? 1 : S.piedi) } else if (S.casa && !S.va) c.giro = a0
+  S.piedi += ((meta === null ? 0 : 1) - S.piedi) * verso(dt, 5); if (meta !== null) { const a = gira(meta - a0), giro = lim(a * verso(dt, svelta), -(S.spinta ? 6 : 3.4) * dt, (S.spinta ? 6 : 3.4) * dt); c.giro = a0 + lerp(gira(c.giro - a0), giro, S.va ? 1 : S.piedi) } else if (S.casa && !S.va) c.giro = a0
   if (c.giro !== a0 && conSci(p) && sciAddosso(p, a0, c.giro, tu)) c.giro = a0
 }
 
@@ -291,4 +293,4 @@ function mostra(P, p, S, dt) {
 }
 
 /** Quello che di qui serve a compagnia.js. */
-const API = { SA, statoDi, tratti, eta: (p) => tratti(p).eta, cambia, riprende, occupato, libero, gesto, alto, sguardo: (p) => (p.corpo.X[B.gx] || 0) / G, voltata: (p) => ((p.corpo.X[B.ty] || 0) + (p.corpo.X[B.sy] || 0)) / G }
+const API = { stato: (p) => STATI.get(p) ?? STATI.set(p, nuovo(p)).get(p), SA, statoDi, tratti, eta: (p) => tratti(p).eta, cambia, riprende, occupato, libero, gesto, alto, sguardo: (p) => (p.corpo.X[B.gx] || 0) / G, voltata: (p) => ((p.corpo.X[B.ty] || 0) + (p.corpo.X[B.sy] || 0)) / G }

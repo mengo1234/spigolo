@@ -6,6 +6,7 @@ import { AZIONI, B, liscio } from './movimenti.js'
 import { velocitaArrivo } from './partenze-corsa.js'
 import { Campo } from './fuga-campo.js'
 import * as Pericolo from './pericolo.js'
+import * as Salvi from './bambini-salvi.js'
 
 const VUOTO = {}, H = { x: 0, y: 0, z: 0 }, gira = (a) => Math.atan2(Math.sin(a), Math.cos(a)), lim = (x, a, b) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k
 const GRAVI = ['sparo', 'botto'], fra = (r, a, b) => a + (b - a) * r()
@@ -20,7 +21,7 @@ const pericolo = (g, p) => p?.stima ?? (g.daTe && g.eroe ? g.eroe : g.da ?? VUOT
 export function allarma(P, g, p, d, perche) {
   const st = p.rif.stato, c = p.corpo; if (st === 'giu' || st === 'via') return
   const suono = Math.min(.5, d / 340), r = dado(p.seme * 31 + (P.t * 7 | 0)); if (p.ritorno) return P.reagisce(p)
-  if (st === 'festa') { if (p.allarme || Pericolo.mio(P, p, perche)) return; p.stima = null; const spalle = Math.cos(Math.atan2(g.da.x - c.x, g.da.z - c.z) - c.giro) < -.1 ? r() * .26 : 0; p.allarme = { fra: suono + (p.rif.bambino ? .05 + r() * .14 : .07 + r() ** 1.7 * 1.1 + spalle + (d > 25 ? r() * .25 : 0)) }; return }
+  if (st === 'festa') { if (p.allarme || Pericolo.mio(P, p, perche) || Salvi.mio(P, p)) return; p.stima = null; const spalle = Math.cos(Math.atan2(g.da.x - c.x, g.da.z - c.z) - c.giro) < -.1 ? r() * .26 : 0; p.allarme = { fra: suono + (p.rif.bambino ? .05 + r() * .14 : .07 + r() ** 1.7 * 1.1 + spalle + (d > 25 ? r() * .25 : 0)) }; return }
   const F = p.fuga; if (F) { F.sussulto = suono + .05 + r() * .14; F.scosso = perche !== 'scontro' }
 }
 /** Il primo istante: molla quello che fa e si raccoglie. Che cosa farà dopo è già deciso, ma non si vede ancora. */
