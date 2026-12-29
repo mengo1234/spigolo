@@ -50,3 +50,13 @@ Ruote viste nello studio (otto modelli) e nel gioco sulle auto parcheggiate (suv
 ## Carrozzerie delle auto
 - Guarnizioni e fughe continue (`src/guarnizioni.js`), portellone del pickup in tinta, sporco senza nuvolette, vaschette delle maniglie con l'orlo e lamiera spianata sotto (`spiana` in `src/auto.js`).
 - Visto nello studio su tutti i modelli, non in partita dopo le ultime maniglie. Difetto piccolo: la manica sinistra oltre il finestrino nella compatta.
+
+## Cosce che si avvitavano (29 dicembre 2026)
+- Sintomo visto in partita: a un uomo alla fermata le righe del fianco dei calzoni finivano davanti. Il disegno era giusto: era la coscia a essere girata. `Posa._punta` riparte dalla rotazione del quadro prima e camminando si accumulava una torsione, fino a 179° in due minuti, per tutta la gente a piedi.
+- Rimedio in `src/persone-ossa.js`: `piede()` rimette coscia e stinco a riposo (`_dritta`) prima di `due()`. Prova: `prove/gambe-dritte.mjs` (ora al massimo 6°). Foto: `prove/strisce-calzoni.mjs`, dopo due minuti di cammino, anche su Linux di GitHub.
+- Resta: le braccia hanno la stessa deriva (fino a 64° sul braccio), segnalata alla chat dei gesti. Pancia e profili delle corporature: alla chat dei corpi.
+
+## Passeggeri che fanno qualcosa
+- `src/passatempi-autobus.js`: chi è seduto guarda il telefono (dalla tasca alla mano e ritorno), fuori dal finestrino, chiacchiera col vicino a turno, dorme. Cambia ogni 34 s; i bambini non hanno il telefono. Stesso codice in partita e nello studio (`autobus:passeggero50+telefono`, `+finestrino`, `+parla`, `+dorme`).
+- Gli sci restano nella gerla dietro: chi sale li lascia lì, a bordo nessuno li tiene in mano.
+- La prova in partita ora disegna ogni tanto mentre l'autobus arriva: prima la foto alla fermata poteva partire coi programmi ancora da preparare.
