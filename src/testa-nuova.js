@@ -44,8 +44,8 @@ uniform vec3 radice, pelo;
         float px = max(.02, max(du.x, du.y) * k.x), t = clamp((f.y - .12 * h.x) / .85, 0., 1.), w = .17 * (1. - t * .8) * step(.0, f.y - .12 * h.x), d = abs(f.x - .25 - .5 * h.y - (h.x - .5) * .5 * (f.y - .5)); float q = clamp((w - d) / px + .5, 0., 1.) * min(1., 2. * w / px); return mix(q * step(h.z, quanti), .17 * quanti, smoothstep(.45, 1.1, px)); }`).replace('#include <map_fragment>', `#include <map_fragment>
       vec2 du = fwidth(vU); float rad = smoothstep(.50, .95, vE.y), corta = smoothstep(.03, .34, vE.y) * (1. - rad); diffuseColor.rgb = mix(diffuseColor.rgb, radice * .75, rad * .86);
       if (corta > .001) { float q = 1. - (1. - pelini(vU, du, .16, corta)) * (1. - pelini(vU + .37, du, -.22, corta * .85)) * (1. - pelini(vU * 1.13 + .71, du, .42, corta * .6)); diffuseColor.rgb *= mix(vec3(1.), vec3(.74, .76, .80), corta * .55); diffuseColor.rgb = mix(diffuseColor.rgb, pelo, q * .80); }
-      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.42, .16, .12), max(vE.z * .75, 0.)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.10, .018, .014), vE.w);`)
-      .replace('#include <aomap_fragment>', `float ao = mix(1., vE.x, .66); vec3 aoc = pow(vec3(ao), vec3(.75, 1.05, 1.15)); float dentro = 1. - vE.w; reflectedLight.indirectDiffuse *= aoc * mix(.10, 1., dentro); reflectedLight.indirectSpecular *= ao * ao * (1. - .8 * rad) * dentro; reflectedLight.directSpecular *= smoothstep(.2, .7, vE.x) * (1. - .85 * rad) * dentro; reflectedLight.directDiffuse *= mix(vec3(1.), aoc, .35);` + NEVE('mix(1., vE.x, .6) * dentro'))
+      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.56, .31, .25), max(vE.z * .42, 0.)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.10, .018, .014), vE.w);`)
+      .replace('#include <aomap_fragment>', `float ao = mix(1., vE.x, .66); vec3 aoc = pow(vec3(ao), vec3(.92, 1.0, 1.04)); float dentro = 1. - vE.w; reflectedLight.indirectDiffuse *= aoc * mix(.10, 1., dentro); reflectedLight.indirectSpecular *= ao * ao * (1. - .8 * rad) * dentro; reflectedLight.directSpecular *= smoothstep(.2, .7, vE.x) * (1. - .85 * rad) * dentro; reflectedLight.directDiffuse *= mix(vec3(1.), aoc, .35);` + NEVE('mix(1., vE.x, .6) * dentro'))
   }
   return m
 }
@@ -70,7 +70,17 @@ function capelli(t, J, ciglia, corti, taglio = '') {
   return m
 }
 function semplice(che, t) {
-  if (che === 'cornea') return new THREE.MeshPhysicalMaterial({ color: 0, transparent: true, roughness: .03, blending: THREE.AdditiveBlending, depthWrite: false, specularIntensity: 1, envMapIntensity: 1.1 })
+  if (che === 'cornea') {
+    const c = new THREE.MeshPhysicalMaterial({ color: 0, transparent: true, roughness: .03, blending: THREE.AdditiveBlending, depthWrite: false, specularIntensity: 1, envMapIntensity: 1.1 }); c.name = 'cornea-nuova'; c.customProgramCacheKey = () => 'cornea-nuova-luce'
+    // la luce viva negli occhi: il cielo chiaro riflesso in alto, da una parte. Segue il sole, di notte si abbassa
+    c.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <aomap_fragment>', `#include <aomap_fragment>
+      { vec3 r_ = reflect(-normalize(vViewPosition), normal); float l_ = smoothstep(.955, .985, dot(r_, normalize(vec3(-.36, .52, .77)))) + .30 * smoothstep(.93, .99, dot(r_, normalize(vec3(.42, -.30, .86)))); vec3 q_ = ambientLightColor * .25;
+        #if NUM_DIR_LIGHTS > 0
+        q_ += directionalLights[0].color * .16;
+        #endif
+        reflectedLight.indirectSpecular += q_ * l_; }`) }
+    return c
+  }
   const m = new THREE.MeshPhysicalMaterial(che === 'occhio' ? { map: t, roughness: .4, specularIntensity: .3 } : { roughness: .22, color: 0xffffff }); m.name = che + '-nuovo'; m.customProgramCacheKey = () => m.name
   m.onBeforeCompile = (sh) => {
     vertici(sh); sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', che === 'occhio' ? '#include <map_fragment>\ndiffuseColor.rgb *= vE.x * vec3(.76, .70, .66);' : 'diffuseColor.rgb = (vE.y < .5 ? vec3(.72, .62, .47) : vE.y < 1.5 ? vec3(.40, .11, .09) : vec3(.42, .12, .10)) * mix(.35, 1., vE.x);')
@@ -115,12 +125,18 @@ function nastri(b, q, C, base) {
   if (q.da) { const da = numeriDa(b, q.da), M = C.pezzi.pelle0.mosse; g.userData.mosse = M.map((T) => { const o = new Float32Array(v * 3); for (let i = 0; i < m; i++) for (let j = 0; j < n * 2; j++) for (let x = 0; x < 3; x++) o[(i * n * 2 + j) * 3 + x] = T[da[i] * 3 + x]; return o }) }
   return { g, idx }
 }
-/** Il sorriso del modello allarga la bocca ma non alza gli angoli, e chi li ha all'ingiù fa una smorfia: qui salgono gli angoli, poi le guance. Le mosse sono in comune, si fa una volta sola. */
+/** Il sorriso del modello alza di 12 mm tutta la metà di fuori delle labbra: la bocca resta una riga dritta e sembra una smorfia. Qui il centro sta fermo e gli angoli salgono in curva, poi le guance e la palpebra di sotto.
+ *  Le mosse sono in comune, si fa una volta sola: i punti di riferimento sono gli stessi in tutte le teste. */
 function sorridi(C, P) {
-  const c = C.J.centro, M = C.pezzi.pelle0.mosse, n = C.J.mosse, g = (x, y, a, b, r) => Math.exp(-((x - a) ** 2 + (y - b) ** 2) / (r * r))
-  for (const [nome, su, guance] of [['sorrisoS', .0068, .0030], ['sorrisoD', .0068, .0030], ['riso', .0050, .0036]]) { const D = M[n.indexOf(nome)]; if (!D) continue
-    for (let i = 0; i < P.length; i += 3) { const x = P[i] + c[0], y = P[i + 1] + c[1], z = P[i + 2] + c[2]; if (z < .04 || Math.abs(y - 1.62) > .06) continue; const l = x > 0 ? 1 : -1; if (nome === 'sorrisoS' && l < 0 || nome === 'sorrisoD' && l > 0) continue
-      const a = Math.abs(x), k = g(a, y, .0225, 1.6165, .0125), q = g(a, y, .036, 1.640, .017); D[i] += l * .0016 * k; D[i + 1] += su * k + guance * q; D[i + 2] += -.0016 * k + .0016 * q } }
+  const c = C.J.centro, M = C.pezzi.pelle0.mosse, n = C.J.mosse, A = M[n.indexOf('apri')], g = (d, r) => Math.exp(-((d / r) ** 2))
+  for (const [nome, l] of [['sorrisoS', 1], ['sorrisoD', -1], ['riso', 0]]) { const D = M[n.indexOf(nome)]; if (!D) continue
+    let xc = 0, yc = 0, alto = 0; for (let i = 0; i < P.length; i += 3) { const x = (P[i] + c[0]) * (l || 1); if (x > .015 && P[i + 2] + c[2] > .10 && A[i + 1] > -.007 && A[i + 1] < -.003 && D[i + 1] > alto) { alto = D[i + 1]; xc = x; yc = P[i + 1] + c[1] } } if (!xc) continue // l'angolo della bocca
+    for (let i = 0; i < P.length; i += 3) { const x = P[i] + c[0], y = P[i + 1] + c[1], z = P[i + 2] + c[2], a = Math.abs(x), lato = x > 0 ? 1 : -1; if (z < .04 || l && l !== lato || y < yc - .06 || y > yc + .09) continue
+      if (l) { const q = Math.min(1, a / xc), m = Math.exp(-(((y - yc) / .016) ** 4)) * (1 - liscio(xc * .90, xc * 1.15, a)), su = .0152 * q ** 2.2 - .0008; D[i + 1] += (su - D[i + 1]) * m; D[i] += (lato * .0052 * q - D[i]) * m * .6; D[i + 2] += (-.0062 * q * q - D[i + 2]) * m * .7 }
+      else { const k = g(a - xc, .012) * g(y - yc, .012); D[i + 1] += .004 * k }
+      const u = g(a - .038, .017) * g(y - yc - .026, .016); D[i + 1] += .0026 * u; D[i + 2] += .0022 * u // la guancia
+      const p = g(a - .031, .015) * Math.exp(-(((y - yc - .058) / .0075) ** 4)); D[i + 1] += .0019 * p; D[i + 2] += .0004 * p // la palpebra di sotto: il sorriso arriva agli occhi
+    } }
 }
 const numeriDa = (b, q) => crudi(b, q)
 const OMBRA = {}
@@ -129,12 +145,19 @@ const OMBRA = {}
 export const GIU = .032
 export class TestaNuova {
   /** nome: il file. tono: moltiplica la pelle [r, g, b]; occhi e tinta (6 numeri: capelli scuri e chiari) al posto di quelli del file. */
+  /** Le teste che si stanno usando. Una pesa circa 70 MB sulla scheda (pelle 43, mosse 11, forme 6), le dodici insieme 400: chi non serve più li rende, e li riprende quando torna. */
+  static vive = new Set()
+  sveglia() { TestaNuova.vive.add(this) }
+  riposa() {
+    if (!TestaNuova.vive.delete(this)) return; for (const m of this.maglie) m.geometry.dispose()
+    const serve = new Set(); for (const t of TestaNuova.vive) for (const x of t.foto) serve.add(x); for (const x of this.foto) if (!serve.has(x)) x.dispose() // le pelli sono in comune: si lascia quella che non usa più nessuno
+  }
   static async nasce(nome, { tono = [1, 1, 1], occhi, tinta } = {}) {
     const [C, { J, b }] = await Promise.all([comune(), prende(nome)]); if (occhi) J.occhi = occhi; if (tinta) J.tinta = tinta
     const [c, n, ci, oc] = await Promise.all([foto(J.foto + '_c.jpg', 1), foto(J.foto + '_n.jpg'), foto('ciocche.png'), foto('occhio_' + J.occhi + '.jpg', 1)]); return new TestaNuova(nome, C, J, b, { c, n, ci, oc }, tono)
   }
   constructor(nome, C, J, b, T, tono) {
-    this.nome = nome; this.J = J; this.C = C; const G = this.gruppo = new THREE.Group(); G.name = 'testa-nuova:' + nome; this.maglie = []; this.mosse = Object.fromEntries(C.J.mosse.map((n, i) => [n, i])); this.L = -1
+    this.nome = nome; this.J = J; this.C = C; const G = this.gruppo = new THREE.Group(); G.name = 'testa-nuova:' + nome; this.maglie = []; this.foto = [T.c, T.n, T.ci, T.oc]; this.mosse = Object.fromEntries(C.J.mosse.map((n, i) => [n, i])); this.L = -1
     // sette ossa sue: le prime cinque seguono la persona, le ultime due sono gli occhi
     this.ossa = C.J.ossa.map((n) => { const o = new THREE.Bone(); o.name = n; o.matrixAutoUpdate = false; G.add(o); return o }); this.scheletro = new THREE.Skeleton(this.ossa, this.ossa.map(() => new THREE.Matrix4()))
     const base = [...J.base], ba = J.strisce.find((q) => q.che === 'barba'); if (ba && !(ba.m < 600)) { const P = numeri(b, ba.P), l = []; for (let i = 0; i < ba.m; i++) { const a = i * ba.q * 3, z = a + (ba.q - 1) * 3; l.push(Math.hypot(P[z] - P[a], P[z + 1] - P[a + 1], P[z + 2] - P[a + 2])) } base.barba = l.sort((x, y) => x - y)[l.length >> 1] } // la lunghezza della barba; i soli baffi non contano
@@ -182,7 +205,7 @@ export class TestaNuova {
     const m = new THREE.SkinnedMesh(g, this.mColletto = new THREE.MeshStandardMaterial({ color: colore, roughness: .92, vertexColors: true, side: THREE.DoubleSide })); m.material.name = 'colletto'; m.name = 'colletto'; m.frustumCulled = false; m.castShadow = m.receiveShadow = true; m.userData.finito = true; m.userData.idx = [g.index, giri(4), giri(8)]; g.setIndex(m.userData.idx[Math.max(0, this.L)]); m.bind(this.scheletro, new THREE.Matrix4()); this.gruppo.add(m); this.maglie.push(m)
   }
   /** I pesi delle mosse per nome, 0..1. Quelli che mancano vanno a zero. */
-  viso(p) { const w = this.w; w.fill(0); for (const n in p) if (n in this.mosse) w[this.mosse[n]] = p[n]; for (const m of this.maglie) if (m.morphTargetInfluences) for (let i = 0; i < w.length; i++) m.morphTargetInfluences[i] = w[i] }
+  viso(p) { const w = this.w; w.fill(0); for (const n in p) if (n in this.mosse) w[this.mosse[n]] = p[n]; if (w[this.mosse.chiudi] < 0) w[this.mosse.chiudi] *= Math.min(1, Math.max(.1, (1.15 - this.J.palpebre) / .32)) /* chi ha già gli occhi grandi non li spalanca */; for (const m of this.maglie) if (m.morphTargetInfluences) for (let i = 0; i < w.length; i++) m.morphTargetInfluences[i] = w[i] }
   /** Gradi: x verso la sua sinistra, y in su. */
   guarda(x, y) { this.sguardo[0] = x; this.sguardo[1] = y }
   /** P: la Posa (persone-ossa.js) dopo avanti(); K: persone-corpo.js. Il gruppo sta dove sta la maglia del corpo, con la sua stessa scala. */
@@ -254,7 +277,7 @@ export class TestaNuova {
       } A.needsUpdate = true
     } return mossi
   }
-  libera() { this.gruppo.removeFromParent(); for (const m of this.maglie) m.geometry.dispose(); for (const n in this.materiali) this.materiali[n].dispose(); this.scheletro.dispose() }
+  libera() { this.riposa(); this.gruppo.removeFromParent(); for (const m of this.maglie) m.geometry.dispose(); for (const n in this.materiali) this.materiali[n].dispose(); this.scheletro.dispose() }
 }
 const base2 = (J) => J.base[2], RAD = Math.PI / 180, A = new THREE.Matrix4(), B = new THREE.Matrix4(), Q = new THREE.Quaternion(), V = new THREE.Vector3(), U = new THREE.Vector3(), E1 = new THREE.Euler()
 
@@ -264,9 +287,10 @@ export function mosseDa(M, v, pesi, F, X, out = PESI) {
   const chiuse = lim(F?.chiuse ?? 0), voce = lim(F?.voce ?? 0), so = Math.max(0, v[M.sorriso]), ro = lim(v[M.stretta]), apri = Math.max(0, v[M.apri]) * (1 - .94 * chiuse), br = Math.max(0, v[M.broncio]), so2 = v[M.sopracciglia], ira = lim(v[M.rabbia], 0, 1.2), mezzo = X?.mezzo ?? 0, sx = (X?.lato ?? 1) > 0
   // il sorriso è a labbra chiuse; i denti si vedono solo quando ride o quando sorride forte
   const denti = lim((so - .72) / .5) * (1 - .6 * chiuse), dolce = lim(so, 0, 1) * (1 - .85 * denti) * (1 - .45 * voce)
-  out.sorrisoS = dolce * .85 + (sx ? .7 : .12) * mezzo; out.sorrisoD = dolce * .85 + (sx ? .12 : .7) * mezzo; out.riso = denti * .8 + .12 * so * voce * (1 - chiuse); out.apri = apri * .92
+  const calma = (1 - lim(br * 3)) * (1 - lim(ira * 3)) * (1 - .6 * voce) * (1 - lim(so * 2)) // a riposo: angoli della bocca appena su e occhi aperti, se no sembrano tutti scocciati
+  out.sorrisoS = .13 * calma + dolce + (sx ? .7 : .12) * mezzo; out.sorrisoD = .13 * calma + dolce + (sx ? .12 : .7) * mezzo; out.riso = denti * .8 + .12 * so * voce * (1 - chiuse); out.apri = apri * .92
   out.tonda = ro * lim(apri * 3); out.stretta = ro * (1 - lim(apri * 3)) * .85; out.sigilla = lim(chiuse * .8 + .3 * (pesi?.[1] ?? 0)); out.denti = lim((pesi?.[4] ?? 0) * .7 + .55 * (pesi?.[2] ?? 0)) * (1 - chiuse)
-  out.triste = lim(br * .8) * (1 - .5 * voce); out.pena = lim((X?.interne ?? 0) * .9 + br * .25) * (1 - lim(ira)); out.stupore = lim(so2, -.2, 1.1); out.ira = ira * .95
-  out.chiudi = lim(v[M.palpebre] + .33 * (X?.socchiude ?? 0) + .10 * so - .14 * v[M.guardaY] - .16 * lim(so2), -.12, 1)
+  out.triste = lim(br * .8) * (1 - .5 * voce); out.pena = lim((X?.interne ?? 0) * .9 + br * .25) * (1 - lim(ira)); out.stupore = lim(so2 + .10 * calma + .06 * lim(so), -.2, 1.1); out.ira = ira * .95
+  out.chiudi = lim(v[M.palpebre] + (.33 - .20 * lim(so)) * (X?.socchiude ?? 0) - .14 - .12 * calma - .14 * v[M.guardaY] - .16 * lim(so2), -.32, 1)
   return out
 }

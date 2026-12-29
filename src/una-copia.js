@@ -44,11 +44,12 @@ export function unaCopia(r, ogni = 1000) {
   const da = BufferGeometry.prototype.setAttribute; BufferGeometry.prototype.setAttribute = function (nome, a) { if (a && (nome === 'position' || nome === 'strato' || nome === 'gobba')) posizioni.add(a.data ?? a); return da.call(this, nome, a) }
   const salita = function () { // la chiama three.js appena mandati i vertici; se non sono passati di qui è un altro disegnatore
     const u = ultima; ultima = null; if (u === SALITA) return; const v = this.array; if (COPIA.spento || u?.dati !== v || posizioni.has(this) || this.usage !== StaticDrawUsage || this.isInstancedBufferAttribute || v.byteLength < COPIA.minimo || v.byteLength !== v.buffer.byteLength) return
+    if (!u.buffer) return // scheda persa: il posto dei vertici non c'è
     fila.push({ a: new WeakRef(this), buffer: u.buffer, versione: this.version, t: performance.now() })
   }
   BufferAttribute.prototype.onUploadCallback = InterleavedBuffer.prototype.onUploadCallback = salita
   // chi è stato buttato lo si segna da soli: chiederlo alla scheda (isBuffer) ferma il gioco finché lei non risponde, e alla festa costava 6 ms per fotogramma
-  const passo = () => { const ora = performance.now(); for (let n = 0; n < 200 && fila.length && ora - fila[0].t >= COPIA.aspetta; n++) { const f = fila.shift(), a = f.a.deref(); if (a && !COPIA.spento && a.version === f.versione && !morti.has(f.buffer) && !tolte.has(f.buffer) && !posizioni.has(a)) togli(a, f.buffer) } }
+  const passo = () => { if (gl.isContextLost?.()) return; const ora = performance.now(); for (let n = 0; n < 200 && fila.length && ora - fila[0].t >= COPIA.aspetta; n++) { const f = fila.shift(), a = f.a.deref(); if (a && !COPIA.spento && a.version === f.versione && !morti.has(f.buffer) && !tolte.has(f.buffer) && !posizioni.has(a)) togli(a, f.buffer) } }
   r.domElement.addEventListener?.('webglcontextrestored', () => { if (COPIA.tolte) location.reload() }) // persa la scheda, i vertici non ci sono più: si riapre
   if (r.render) { const vero = r.render; r.render = function (...q) { disegna++; try { return vero.apply(this, q) } finally { disegna-- } } }
   const giro = setInterval(passo, ogni); return { passo, ferma: () => clearInterval(giro) }
