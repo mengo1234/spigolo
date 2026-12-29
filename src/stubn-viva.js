@@ -104,7 +104,15 @@ class GenteStanza extends Persone {
     this.Q = { ...this.Q, vicini: ADESSO.nome === 'ultra' ? 4 : 2, d0: ADESSO.nome === 'ultra' ? 5.5 : 4, medi: 10, d1: 18, d2: 34, d3: CARICA, cose: 20, ombre: 30, folla: 0, ms: 2.5 }
   }
   qualita(q) { super.qualita(q) }
-  prendi(n) { const da = this.vera.righe; while (this.righe.length < n && da.length > 12) this.righe.push(da.pop()); return this.righe.length >= n }
+  /** Le righe delle ossa sono contate e le usano tutti. Se ne prendono solo quando nessun gruppo fuori si sta montando (conta le righe una volta sola, poi le toglie una alla volta), se ne resta un margine e se non le aspetta già qualcuno. */
+  prendi(n) {
+    const da = this.vera.righe, manca = n - this.righe.length; if (manca <= 0) return true
+    if (da.length < manca + 12 || this.vera.gruppi.some((g) => g.monta && !g.pronto || this.aspetta(g) && g.dati.length > da.length - manca)) return false
+    while (this.righe.length < n) this.righe.push(da.pop()); return true
+  }
+  aspetta(g) { return !g.pronto && !g.monta && g.dati.length > 0 && g.visto > 0 && g.visto < this.vera.Q.d3 * 0.8 }
+  /** Un gruppo vicino non si monta perché mancano proprio le nostre? Allora prima lui. */
+  servono(nostre) { const da = this.vera.righe.length; return this.vera.gruppi.some((g) => this.aspetta(g) && g.dati.length > da && g.dati.length <= da + nostre) }
   rendi() { this.vera.righe.push(...this.righe.splice(0)) }
   costruisci() {
     super.costruisci()
@@ -178,8 +186,8 @@ export class StubnViva {
   }
   /** Chi siede dietro alle facciate di questo lato: davanti alla terrazza sono due, e si vedono insieme. */
   gente(F) {
-    const P = (this.persone ??= new GenteStanza(STUBN.mondo, this.scena)); if (this.lato !== F.giro) { this.svuota(P); this.lato = F.giro }
-    if (!this.nuovi) {
+    const P = (this.persone ??= new GenteStanza(STUBN.mondo, this.scena)); if (this.lato !== F.giro || this.nuovi && P.servono(P.righe.length + P.gruppi.reduce((s, g) => s + g.gente.length, 0))) { this.svuota(P); this.lato = F.giro; if (!P.gruppi.length) P.rendi() }
+    P.gruppi = P.gruppi.filter((g) => !g.via || g.monta || g.pronto); if (!this.nuovi && !P.gruppi.length && P.righe.length && P.servono(P.righe.length)) { P.rendi(); return P } if (!this.nuovi && !P.gruppi.length) {
       const L = FACCIATE.filter((q) => q.giro === F.giro && q.lastra).flatMap((q) => q.dentro.map(({ k, T }) => ({ q, T, k, chi: ospiti(this.stanze[k].testa.posti, k) }))); if (!P.prendi(L.reduce((s, q) => s + q.chi.length, 0))) return P
       this.nuovi = L.map(({ q, T, k, chi }) => { const G = new THREE.Group(); G.visible = false; T.add(G); const g = P.gruppo({ G, nome: 'dentro la Stubn', gente: chi, seme: 7 + k }); g.campo = { pronto: true, ripari: [] } /* da qui non scappa nessuno: niente ripari da cercare */; g.facciata = q; return g })
     }

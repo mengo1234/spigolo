@@ -153,3 +153,7 @@ La differenza sta dentro lo scarto fra le mie due passate: nessun peso misurabil
 - Visti in partita e a posto: tende col bordo liscio (casa-3, Midls, Saxner), candele senza riquadri (casa-1, Midls), muro della Stubn senza spiragli, cerniere scure a tre nocche. Voti proposti: tende 7,5, candele 7,5, muro 7, cerniere 7.
 - Restano: righe scure sottili sui giunti del muro della Stubn; sedie dipinte nella stanza; numeri civici 26 e 15 coperti in parte dalla trave della tettoia (casa-1 e casa-3, 2 m); orli sgranati del muretto della strada a 50 cm; ricci della pelle a punta. Il tema resta aperto, sotto il 9.
 - Millisecondi non rimisurati dopo 4d8e010f: le modifiche seguenti aggiungono solo le cerniere, entro 30 m.
+
+## Stubn viva (ramo claude/spigolo-stubn-viva)
+- Da vedere (segnalato da gesti dalle foto Mac): verso (233, -1342), accanto alla Stubn, il lastricato sta più in alto della quota su cui cammina la gente e i piedi ci affondano. In `parcheggio()` di `paese.js` l'asfalto è posato 10 cm sopra il suolo; non ancora misurato lì, né corretto: è un pezzo a parte.
+- Righe delle ossa: la gente dietro ai vetri le prende solo se nessun gruppo fuori si sta montando e ne restano almeno 12; le rende se un gruppo vicino aspetta proprio quelle. Letto nel codice, non ancora visto in partita.
