@@ -27,6 +27,15 @@ function discesa(d) {
 // Le braccia della spinta doppia: tutte avanti a piantare, poi lunghe dietro i fianchi.
 const PIANTA = { sopraS: [-0.3, -0.5, 0.8], sottoS: [0.02, 0.32, 0.95], sopraD: [0.3, -0.5, 0.8], sottoD: [-0.02, 0.32, 0.95] }, DIETRO = { sopraS: [-0.34, -0.53, -0.8], sottoS: [-0.14, -0.94, -0.31], sopraD: [0.34, -0.53, -0.8], sottoD: [0.14, -0.94, -0.31] }
 
+// Accelerazione e frenata su un quinto della corsa ciascuna.
+// Nel tratto centrale la velocità angolare resta costante.
+function corsa(a, b, fase) {
+  const t = limita((fase - a) / (b - a), 0, 1)
+  if (t < .2) return t * t / .32
+  if (t > .8) return 1 - (1 - t) ** 2 / .32
+  return (t - .1) / .8
+}
+
 // La remata automatica segue un arco. Il gomito passa sotto la spalla
 // prima del pugno e rimane un po' flesso anche alla fine della spinta.
 function remare(B, lato, dietro, quanto, recupero = quanto, comando = false) {
@@ -37,10 +46,19 @@ function remare(B, lato, dietro, quanto, recupero = quanto, comando = false) {
       // Angolo nel piano sagittale: durante il tiro la mano passa sotto
       // il gomito senza accelerare quando i due vettori si compensano.
       const sopra = n === 'sopra'
-      const angolo = sopra ? misto(1.01, -.98, dietro) : misto(1.56, -.31, dietro)
+      const tiro = sopra ? misto(1.01, -.92, dietro) : misto(1.56, -.54, dietro)
       v[0] = misto(v[0], misto(PIANTA[k][0], DIETRO[k][0], dietro), peso)
-      v[1] = misto(v[1], -Math.cos(angolo), peso)
-      v[2] = misto(v[2], Math.sin(angolo), peso)
+      if (dietro > .5 && peso < 1) {
+        // Nel recupero l'avambraccio ruota di oltre un quarto di giro.
+        // Mescolare le direzioni accorcerebbe il raggio a metà corsa.
+        const angolo = misto(Math.atan2(v[2], -v[1]), tiro, peso)
+        const raggio = misto(Math.hypot(v[1], v[2]), 1, peso)
+        v[1] = -raggio * Math.cos(angolo)
+        v[2] = raggio * Math.sin(angolo)
+      } else {
+        v[1] = misto(v[1], -Math.cos(tiro), peso)
+        v[2] = misto(v[2], Math.sin(tiro), peso)
+      }
       continue
     }
     for (let j = 0; j < 3; j++) v[j] = misto(v[j], misto(PIANTA[k][j], DIETRO[k][j], dietro), peso)
@@ -128,9 +146,9 @@ export class Anima {
     let avambraccio = tasto?.quanto
     if (tasto && faseTasto) {
       const carica = sfuma(0, .20, faseTasto)
-      tasto.dietro = sfuma(.18, .61, faseTasto)
-      tasto.quanto = carica * (1 - sfuma(.60, 1, faseTasto))
-      avambraccio = carica * (1 - sfuma(.55, .96, faseTasto))
+      tasto.dietro = corsa(.18, .62, faseTasto)
+      tasto.quanto = carica * (1 - corsa(.59, 1, faseTasto))
+      avambraccio = carica * (1 - corsa(.54, .99, faseTasto))
     }
     const onda = Math.sin(this.fase), remata = 0.5 - 0.5 * Math.cos(2 * this.fase - 0.7) // una spinta doppia per ogni passo: 0 mani avanti, 1 mani dietro
     this.dito = (this.dito ?? 0) + ((faseTasto ? 1 : 0) - (this.dito ?? 0)) * (1 - Math.exp(-h * 6)) // col tasto le braccia seguono il tasto, non il passo
@@ -169,7 +187,11 @@ export class Anima {
     // Il passo pattinato flette già il torace. Evita di sommare due volte
     // il carico sulle spalle nel sollevamento delle braccia.
     const carico = paliAutomatici ? 24 - 8 * patt : 30
-    const busto = Math.max(posa.bustoAvanti, this.gioco ? 20 + posa.piega * 0.22 : 0) + molla * 0.5 - 12 * esce + vel * 4 + 16 * raccolta - 10 * pop + 4 * cerca + (this.gioco ? carico * spinta : (d.raccolto ?? 0) * 20) + sale * 0.75 + Math.max(0, cima) * 34 + fiato * (0.3 + 0.9 * calmo) + patt * (6 + 11 * remata)
+    // Evita una seconda flessione del torace al ritorno delle mani:
+    // il passo alternato delle gambe non è in fase col tiro simultaneo.
+    const sostegno = faseTasto ? sfuma(.21, .46, faseTasto) * (1 - sfuma(.46, .88, faseTasto)) : 0
+    const torace = paliAutomatici ? misto(remata, .45 + .54 * sostegno, sfuma(.55, .9, this.dito)) : remata
+    const busto = Math.max(posa.bustoAvanti, this.gioco ? 20 + posa.piega * 0.22 : 0) + molla * 0.5 - 12 * esce + vel * 4 + 16 * raccolta - 10 * pop + 4 * cerca + (this.gioco ? carico * spinta : (d.raccolto ?? 0) * 20) + sale * 0.75 + Math.max(0, cima) * 34 + fiato * (0.3 + 0.9 * calmo) + patt * (6 + 11 * torace)
     // Un lancio, un sorso, un urlo coinvolgono tutto il corpo: il busto si avvita dietro la mano, la testa va indietro. Dalle tue braccia di adesso, senza filtri.
     const mano = (l) => [1, 2].map((i) => posa.braccia['sopra' + l][i] * 0.29 + posa.braccia['sotto' + l][i] * 0.26), [aS, fS] = mano('S'), [aD, fD] = mano('D'), gesto = this.gioco && !d.aria && !sola ? 1 - uovo : 0
     const suS = sfuma(0.05, 0.4, aS), suD = sfuma(0.05, 0.4, aD), urlo = suS * suD * gesto, avvita = limita((fD - fS) * 34, -24, 24) * (1 - urlo) * Math.max(suS, suD, spinta) * gesto
