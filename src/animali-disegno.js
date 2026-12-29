@@ -80,11 +80,10 @@ export async function scaricaAnimale(nome, base = `${import.meta.env.BASE_URL}an
   const ib = new THREE.InterleavedBuffer(nor, 4), iv = new THREE.InterleavedBuffer(ver, 4)
   A.normal = new THREE.InterleavedBufferAttribute(ib, 3, 0, true); A.verso = new THREE.InterleavedBufferAttribute(iv, 3, 0, true); A.pelo = new THREE.BufferAttribute(pm, 4, true)
   A.osso = new THREE.BufferAttribute(prendi(Uint8Array, n * 4), 4, false); A.osso.gpuType = THREE.IntType; A.peso = new THREE.BufferAttribute(prendi(Uint8Array, n * 4), 4, true)
-  modellaMuso(T, A.position.array, nor, A.osso.array, A.peso.array, mat)
-  legaCranio(T, A, mat)
+  if (!T.finito) { modellaMuso(T, A.position.array, nor, A.osso.array, A.peso.array, mat); legaCranio(T, A, mat) } // finito: escono già completi da strumenti/uccelli.py
   mappa.colorSpace = THREE.SRGBColorSpace; mappa.flipY = false; mappa.anisotropy = 4
   const F = { ...T, attributi: A, indici: T.lod.map((q) => new THREE.BufferAttribute(prendi(Uint16Array, q * 3), 1)), mappa }
-  dettagliVicini(F, mat)
+  if (!T.finito) dettagliVicini(F, mat)
   return F
 }
 
@@ -105,7 +104,7 @@ export class Disegno {
   /** I materiali di una specie: pelle (col pelo solo dipinto) e gusci di pelo. */
   materiale(F, tipo) {
     const guscio = tipo === 'guscio', ciuffo = tipo === 'ciuffo'
-    const m = new THREE.MeshStandardMaterial({ map: F.mappa, roughness: 0.92, metalness: 0, envMapIntensity: 0.9 }), U = { ...this.U, uScatola: { value: new THREE.Vector4(...F.da, F.scala) }, uPelo: { value: F.pelo }, uIride: { value: new THREE.Color().setRGB(...(F.iride ?? [0.05, 0.02, 0.008])) }, uPupilla: { value: F.pupilla ?? 1 }, uTetto: { value: 0.030 * (F.pelo > 0.03 ? 1 : F.pelo / 0.03) }, uCiuffi: { value: tramaCiuffi() }, uBrina: { value: F.brina ?? 0.5 }, uFascia: { value: F.fascia ?? 0 }, uLucido: { value: F.lucido ?? 1 } }
+    const m = new THREE.MeshStandardMaterial({ map: F.mappa, roughness: F.ruvido ?? 0.92, metalness: 0, envMapIntensity: 0.9 }), U = { ...this.U, uScatola: { value: new THREE.Vector4(...F.da, F.scala) }, uPelo: { value: F.pelo }, uIride: { value: new THREE.Color().setRGB(...(F.iride ?? [0.05, 0.02, 0.008])) }, uPupilla: { value: F.pupilla ?? 1 }, uTetto: { value: 0.030 * (F.pelo > 0.03 ? 1 : F.pelo / 0.03) }, uCiuffi: { value: tramaCiuffi() }, uBrina: { value: F.brina ?? 0.5 }, uFascia: { value: F.fascia ?? 0 }, uLucido: { value: F.lucido ?? 1 } }
     if (ciuffo) m.side = THREE.DoubleSide
     // la trasparenza dei peli decide solo la copertura: se finisse nell'immagine, da lì si vedrebbe la pagina dietro al gioco (puntini chiari)
     if (guscio || ciuffo) { m.alphaToCoverage = true; m.alphaTest = 0.02; m.blending = THREE.CustomBlending; m.blendSrc = THREE.OneFactor; m.blendDst = THREE.ZeroFactor; m.blendSrcAlpha = THREE.ZeroFactor; m.blendDstAlpha = THREE.OneFactor }
