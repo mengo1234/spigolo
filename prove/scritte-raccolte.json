@@ -476,7 +476,119 @@
   ],
   [
    "fumagalli",
+   "Perché ti sei fermato?"
+  ],
+  [
+   "fumagalli",
+   "Dove corri?"
+  ],
+  [
+   "fumagalli",
+   "Perché mi stai alla larga?"
+  ],
+  [
+   "thea",
+   "Si muove. Togli spigolo, adesso."
+  ],
+  [
+   "fumagalli",
    "Sono Toni, insegno qui. Se passi dalla Saxner, ti faccio vedere una cosa."
+  ],
+  [
+   "ilse",
+   "Segui i paletti e non strattonare. Quel cavo costa."
+  ],
+  [
+   "bomba",
+   "Questo cavo arriva fino in fondo alla pista. Ma quanti pali ci vogliono attaccare?"
+  ],
+  [
+   "thea",
+   "Torcia forte, ti vede. Torcia bassa, vai."
+  ],
+  [
+   "bomba",
+   "Se mi beccano dico che cercavo il bagno."
+  ],
+  [
+   "sepp",
+   "Mettiti di fianco a ognuno e diglielo in faccia. Achtung lo capiscono tutti."
+  ],
+  [
+   "sepp",
+   "Non si spegne! La neve viene giù! Vai dritto, Bomba, non fermarti!"
+  ],
+  [
+   "toni",
+   "Sono in giro sulla Rinneralm. Mettiti di fianco e parla."
+  ],
+  [
+   "rudi",
+   "Dammi lo zaino e la chiudiamo qui!"
+  ],
+  [
+   "bomba",
+   "Mamma mia, come corre questo! E io ho appena mangiato!"
+  ],
+  [
+   "thea",
+   "Hanno riacceso i pali. Vai leggero."
+  ],
+  [
+   "sepp",
+   "Ci sei quasi. Da qui ti vedo."
+  ],
+  [
+   "ilse",
+   "Fermati accanto a ogni palo. Se tiri dritto resta un buco."
+  ],
+  [
+   "Zero",
+   "zero"
+  ],
+  [
+   "Sette",
+   "sette"
+  ],
+  [
+   "sepp",
+   "Più i colpi sono fitti, più sei vicino. Poi fermati sopra."
+  ],
+  [
+   "sepp",
+   "Ce ne sono altri. Uno di qua e uno di là."
+  ],
+  [
+   "kassian",
+   "Quanto paghi di stanza? Ah, già. Ci pensa la Brandner."
+  ],
+  [
+   "kassian",
+   "Anche al mutuo di casa mia. Pensa a tutto lei."
+  ],
+  [
+   "kassian",
+   "Manca una cassetta. Grande così, sta in uno zaino."
+  ],
+  [
+   "kassian",
+   "Dicono che la Thea parli troppo. Io dico che parla bene."
+  ],
+  [
+   "kassian",
+   "Fermati, Bomba. Oggi il turno ce l’ho."
+  ],
+  [
+   "loris",
+   "Passa dove mancano le casse! Non voltarti!"
+  ],
+  [
+   "thea",
+   "Quando ronza, sci piatti e lascia correre."
+  ],
+  [
+   "thea",
+   "Così, bravo. Non fermarti adesso."
   ],
   [
    "toni",
@@ -617,66 +729,6 @@
   [
    "cardamone",
    "I numeri salgono: l’hai passato! Torna su di qualche metro."
-  ],
-  [
-   "fumagalli",
-   "Perché ti sei fermato?"
-  ],
-  [
-   "fumagalli",
-   "Dove corri?"
-  ],
-  [
-   "fumagalli",
-   "Perché mi stai alla larga?"
-  ],
-  [
-   "thea",
-   "Si muove. Togli spigolo, adesso."
-  ],
-  [
-   "ilse",
-   "Segui i paletti e non strattonare. Quel cavo costa."
-  ],
-  [
-   "bomba",
-   "Questo cavo arriva fino in fondo alla pista. Ma quanti pali ci vogliono attaccare?"
-  ],
-  [
-   "thea",
-   "Torcia forte, ti vede. Torcia bassa, vai."
-  ],
-  [
-   "bomba",
-   "Se mi beccano dico che cercavo il bagno."
-  ],
-  [
-   "sepp",
-   "Mettiti di fianco a ognuno e diglielo in faccia. Achtung lo capiscono tutti."
-  ],
-  [
-   "sepp",
-   "Non si spegne! La neve viene giù! Vai dritto, Bomba, non fermarti!"
-  ],
-  [
-   "toni",
-   "Sono in giro sulla Rinneralm. Mettiti di fianco e parla."
-  ],
-  [
-   "rudi",
-   "Dammi lo zaino e la chiudiamo qui!"
-  ],
-  [
-   "bomba",
-   "Mamma mia, come corre questo! E io ho appena mangiato!"
-  ],
-  [
-   "thea",
-   "Hanno riacceso i pali. Vai leggero."
-  ],
-  [
-   "sepp",
-   "Ci sei quasi. Da qui ti vedo."
   ],
   [
    "greta",
@@ -853,58 +905,6 @@
   [
    "bomba",
    "Ha qualcosa in mano. Adesso basta nascondersi."
-  ],
-  [
-   "ilse",
-   "Fermati accanto a ogni palo. Se tiri dritto resta un buco."
-  ],
-  [
-   "Zero",
-   "zero"
-  ],
-  [
-   "Sette",
-   "sette"
-  ],
-  [
-   "sepp",
-   "Più i colpi sono fitti, più sei vicino. Poi fermati sopra."
-  ],
-  [
-   "sepp",
-   "Ce ne sono altri. Uno di qua e uno di là."
-  ],
-  [
-   "kassian",
-   "Quanto paghi di stanza? Ah, già. Ci pensa la Brandner."
-  ],
-  [
-   "kassian",
-   "Anche al mutuo di casa mia. Pensa a tutto lei."
-  ],
-  [
-   "kassian",
-   "Manca una cassetta. Grande così, sta in uno zaino."
-  ],
-  [
-   "kassian",
-   "Dicono che la Thea parli troppo. Io dico che parla bene."
-  ],
-  [
-   "kassian",
-   "Fermati, Bomba. Oggi il turno ce l’ho."
-  ],
-  [
-   "loris",
-   "Passa dove mancano le casse! Non voltarti!"
-  ],
-  [
-   "thea",
-   "Quando ronza, sci piatti e lascia correre."
-  ],
-  [
-   "thea",
-   "Così, bravo. Non fermarti adesso."
   ]
  ],
  "righe": [
@@ -953,16 +953,16 @@
    "Se lo scrivo, spengono la linea. Se spengono la linea, la strada chiude fino a primavera. E Rosa martedì ha l’ospedale. Anche giovedì. Anche sabato."
   ],
   [
+   "toni",
+   "È il ragioniere che hai mandato sulla pista nera. Se lo mandavi su quella facile, non ti leggeva il contratto. E noi, Bomba, domani ci alleniamo."
+  ],
+  [
    "p3",
    "Dopo sono arrivati loro, con la giacca viola. Sei inverni. Giorni di chiusura: zero. Lei mi chiede se credo alla Valquieta. Io le rispondo: zero."
   ],
   [
    "cardamone",
    "Chi ha slegato la corda paga la multa e perde il lavoro sulle piste. Lavorano qui tutti e due. Uno dei due, fra una settimana, non ci lavora più."
-  ],
-  [
-   "toni",
-   "È il ragioniere che hai mandato sulla pista nera. Se lo mandavi su quella facile, non ti leggeva il contratto. E noi, Bomba, domani ci alleniamo."
   ],
   [
    "rudi",
@@ -981,16 +981,16 @@
    "Adesso ascoltatemi. Giovedì accendiamo tutti i pali insieme e facciamo scendere la neve di tutto il versante. Pista chiusa, nessuno in giro."
   ],
   [
-   "milo",
-   "Quando ho finito di pagare la multa, forse. Adesso monto le corde con il soccorso. Nascondono uno zaino sotto la neve, e io lo devo trovare."
-  ],
-  [
    "cardamone",
    "Volpe sa sempre prima quello che fate voi. Qualcuno glielo racconta. E Rudi, il suo meccanico, ogni giorno a quest’ora incontra una persona."
   ],
   [
    "greta",
    "Sì, nell’89 ero io. Dopo quella caduta non ho più messo gli sci, e non ho mai avuto il coraggio di dirglielo. Oggi portalo tu fino in fondo."
+  ],
+  [
+   "milo",
+   "Quando ho finito di pagare la multa, forse. Adesso monto le corde con il soccorso. Nascondono uno zaino sotto la neve, e io lo devo trovare."
   ],
   [
    "sepp",
@@ -1005,10 +1005,6 @@
    "Devo portare le batterie ai pali, con il gatto della ditta. Ma la strada è piena di buche: il vento le scava, e la neve nuova le nasconde."
   ],
   [
-   "p2",
-   "Pensavo alla macchina. L’ho lasciata in seconda fila, giù al parcheggio. Uno crede che pensi alle cose grandi, e invece pensi alla multa."
-  ],
-  [
    "fumagalli",
    "Eccomi, la sfida l’ho scritta io, due pagine precise. Se Volpe perde la gara, deve rinunciare alla concessione e la pista resta di tutti."
   ],
@@ -1017,20 +1013,28 @@
    "Il problema è che in mezzo c’è la festa. Ballano e non guardano chi arriva. Bisogna passare piano, con curve corte, senza urtare nessuno."
   ],
   [
-   "toni",
-   "Sì. Però adesso sto fermo qui, la gente mi scende davanti, e io sento le curve che grattano. Marta dice che la correggo meglio di prima."
+   "p2",
+   "Pensavo alla macchina. L’ho lasciata in seconda fila, giù al parcheggio. Uno crede che pensi alle cose grandi, e invece pensi alla multa."
   ],
   [
    "cardamone",
    "È sveglio e parla, ma il ginocchio è messo male, e qui fa troppo freddo. La slitta l’abbiamo. Serve qualcuno che la porti giù con calma."
   ],
   [
-   "cardamone",
-   "Segua i numeri: più sono bassi, più è vicino. Quando è sopra di lui si fermi, usi la sonda, e poi scavi. Io vado incontro alla squadra."
+   "toni",
+   "Sì. Però adesso sto fermo qui, la gente mi scende davanti, e io sento le curve che grattano. Marta dice che la correggo meglio di prima."
   ],
   [
    "toni",
    "Non importa di chi è la colpa. Se il quaderno arriva a Volpe, conosce ogni curva come me. Mettiti basso, prendi velocità e raggiungilo!"
+  ],
+  [
+   "cardamone",
+   "Segua i numeri: più sono bassi, più è vicino. Quando è sopra di lui si fermi, usi la sonda, e poi scavi. Io vado incontro alla squadra."
+  ],
+  [
+   "sepp",
+   "Questa invece è sciolina da sci di fondo. È fatta per non scivolare indietro in salita. Se la metti sotto gli sci da discesa, frenano."
   ],
   [
    "p3",
@@ -1046,19 +1050,15 @@
   ],
   [
    "sepp",
-   "Questa invece è sciolina da sci di fondo. È fatta per non scivolare indietro in salita. Se la metti sotto gli sci da discesa, frenano."
-  ],
-  [
-   "p3",
-   "Gliel’ho già detto io. Lei dice che uno senza sonno sta a casa a guardare il soffitto. Uno che viene qui si è affezionato a qualcuno."
-  ],
-  [
-   "sepp",
    "Però adesso che ci penso bene, non mi viene più da ridere. Se a cento all’ora uno sci si pianta di colpo, Volpe si fa male sul serio."
   ],
   [
    "volpe",
    "Una cosa la dovete sapere. L’idea del cancello non era mia: la Valquieta vuole la montagna vuota. A me hanno detto solo di chiuderla."
+  ],
+  [
+   "p3",
+   "Gliel’ho già detto io. Lei dice che uno senza sonno sta a casa a guardare il soffitto. Uno che viene qui si è affezionato a qualcuno."
   ],
   [
    "toni",
@@ -1248,6 +1248,150 @@
   ],
   [
    [
+    "soldi",
+    "Quanto danno?"
+   ],
+   [
+    "calma",
+    "E lui?"
+   ]
+  ],
+  [
+   [
+    "no",
+    "No, grazie"
+   ],
+   [
+    "soldi",
+    "La prendo"
+   ]
+  ],
+  [
+   [
+    "spia",
+    "Perché io?"
+   ],
+   [
+    "ride",
+    "Tu no?"
+   ]
+  ],
+  [
+   [
+    "pugno",
+    "Mi hai usato"
+   ],
+   [
+    "calma",
+    "Racconta"
+   ]
+  ],
+  [
+   [
+    "no",
+    "Aspetta il soccorso"
+   ],
+   [
+    "aiuto",
+    "Vieni qua"
+   ]
+  ],
+  [
+   [
+    "no",
+    "È mia"
+   ],
+   [
+    "scusa",
+    "Te la ridò"
+   ]
+  ],
+  [
+   [
+    "soldi",
+    "Scrivo zero"
+   ],
+   [
+    "pugno",
+    "Scrivo sette"
+   ],
+   [
+    "aiuto",
+    "Firmiamo tutti"
+   ]
+  ],
+  [
+   [
+    "ride",
+    "Solo Bomba"
+   ],
+   [
+    "scusa",
+    "Colpa mia"
+   ]
+  ],
+  [
+   [
+    "segreto",
+    "Zero"
+   ],
+   [
+    "spia",
+    "Sette"
+   ]
+  ],
+  [
+   [
+    "no",
+    "Parla italiano"
+   ],
+   [
+    "parla",
+    "Sì, ronza"
+   ]
+  ],
+  [
+   [
+    "no",
+    "Vado solo"
+   ],
+   [
+    "calma",
+    "Volentieri"
+   ]
+  ],
+  [
+   [
+    "ride",
+    "È una piadina"
+   ],
+   [
+    "segreto",
+    "Non sento niente"
+   ]
+  ],
+  [
+   [
+    "brinda",
+    "E squacquerone"
+   ],
+   [
+    "soldi",
+    "Chi paga?"
+   ]
+  ],
+  [
+   [
+    "soldi",
+    "A Loris"
+   ],
+   [
+    "cuore",
+    "A Thea"
+   ]
+  ],
+  [
+   [
     "ride",
     "Male, eh?"
    ],
@@ -1358,80 +1502,6 @@
   ],
   [
    [
-    "soldi",
-    "Quanto danno?"
-   ],
-   [
-    "calma",
-    "E lui?"
-   ]
-  ],
-  [
-   [
-    "no",
-    "No, grazie"
-   ],
-   [
-    "soldi",
-    "La prendo"
-   ]
-  ],
-  [
-   [
-    "spia",
-    "Perché io?"
-   ],
-   [
-    "ride",
-    "Tu no?"
-   ]
-  ],
-  [
-   [
-    "pugno",
-    "Mi hai usato"
-   ],
-   [
-    "calma",
-    "Racconta"
-   ]
-  ],
-  [
-   [
-    "no",
-    "Aspetta il soccorso"
-   ],
-   [
-    "aiuto",
-    "Vieni qua"
-   ]
-  ],
-  [
-   [
-    "no",
-    "È mia"
-   ],
-   [
-    "scusa",
-    "Te la ridò"
-   ]
-  ],
-  [
-   [
-    "soldi",
-    "Scrivo zero"
-   ],
-   [
-    "pugno",
-    "Scrivo sette"
-   ],
-   [
-    "aiuto",
-    "Firmiamo tutti"
-   ]
-  ],
-  [
-   [
     "calma",
     "Devi smettere"
    ],
@@ -1482,76 +1552,6 @@
   ],
   [
    [
-    "ride",
-    "Solo Bomba"
-   ],
-   [
-    "scusa",
-    "Colpa mia"
-   ]
-  ],
-  [
-   [
-    "segreto",
-    "Zero"
-   ],
-   [
-    "spia",
-    "Sette"
-   ]
-  ],
-  [
-   [
-    "no",
-    "Parla italiano"
-   ],
-   [
-    "parla",
-    "Sì, ronza"
-   ]
-  ],
-  [
-   [
-    "no",
-    "Vado solo"
-   ],
-   [
-    "calma",
-    "Volentieri"
-   ]
-  ],
-  [
-   [
-    "ride",
-    "È una piadina"
-   ],
-   [
-    "segreto",
-    "Non sento niente"
-   ]
-  ],
-  [
-   [
-    "brinda",
-    "E squacquerone"
-   ],
-   [
-    "soldi",
-    "Chi paga?"
-   ]
-  ],
-  [
-   [
-    "soldi",
-    "A Loris"
-   ],
-   [
-    "cuore",
-    "A Thea"
-   ]
-  ],
-  [
-   [
     "no",
     "No, grazie"
    ],
@@ -1576,13 +1576,6 @@
   "Pronti…",
   "È a terra",
   "−128 m",
-  "Torna nella luce!",
-  "Troppo vicino!",
-  "Più piano!",
-  "Girato 128″ di 128″",
-  "Stagli dietro!",
-  "Più a destra",
-  "Più a sinistra",
   "Timbra…",
   "128/128 · 128″",
   "Troppo veloce",
@@ -1594,9 +1587,16 @@
   "Sci piatti!",
   "Più piano",
   "Sta per ronzare",
+  "Più a destra",
+  "Più a sinistra",
   "segno",
   "Vai!",
-  "Resta lì…"
+  "Resta lì…",
+  "Più piano!",
+  "Torna nella luce!",
+  "Troppo vicino!",
+  "Girato 128″ di 128″",
+  "Stagli dietro!"
  ],
  "fumetti": [
   "Liberate la strada! Verso ovest!",
