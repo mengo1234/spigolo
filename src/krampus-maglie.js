@@ -47,14 +47,15 @@ export function* snellisci(R, larga = 1, stanza = null) {
       const T = new (p.count > 65535 ? Uint32Array : Uint16Array)(tutti.reduce((s, x) => s + x.length, 0)); let u = 0; for (const x of tutti) { T.set(x, u); u += x.length } h.setIndex(new THREE.BufferAttribute(T, 1)); h.setDrawRange(...V[0]); h.userData = { ...h.userData, vero: I.length } // chi cammina sente solo la forma vera
       const b = new THREE.Box3(); for (let i = 0; i < I.length; i++) { const v = I[i], x = p.getX(v), y = p.getY(v), z = p.getZ(v); if (x < b.min.x) b.min.x = x; if (x > b.max.x) b.max.x = x; if (y < b.min.y) b.min.y = y; if (y > b.max.y) b.max.y = y; if (z < b.min.z) b.min.z = z; if (z > b.max.z) b.max.z = z; if (i % (FETTA * 3) === FETTA * 3 - 1) yield }
       h.boundingBox = b; h.boundingSphere = b.getBoundingSphere(new THREE.Sphere()); const s = { m, h, V, i: 0, minuzia, dentro, B: [b.min.x * k[0] + q.x, b.min.z * k[2] + q.z, b.max.x * k[0] + q.x, b.max.z * k[2] + q.z] }
-      if (dentro) m.castShadow = false; if (m.castShadow && !minuzia) { m.onBeforeShadow = () => h.setDrawRange(...V[Math.min(4, Math.max(OMBRA, s.i + 1))]); m.onAfterShadow = () => h.setDrawRange(...V[s.i]) } L.push(s); yield
+      if (dentro) m.castShadow = false; if (m.castShadow && !minuzia) { m.onBeforeShadow = () => h.setDrawRange(...V[m.children.length ? 0 : Math.min(4, Math.max(OMBRA, s.i + 1))]); m.onAfterShadow = () => h.setDrawRange(...V[s.i]) } L.push(s); yield
     }
   }
   return {
+    /** Una casa aperta da un botto (breccia.js attacca qui i bordi del buco) si disegna solo com'è davvero: le copie leggere il buco non ce l'hanno. */
     /** Quanto dista (a, b), nelle coordinate del pezzo, dal riquadro. */
     lontano: (s, a, b) => Math.hypot(Math.max(s.B[0] - a, 0, a - s.B[2]), Math.max(s.B[1] - b, 0, b - s.B[3])),
     /** `chiuso`: chi guarda sta dentro un'altra casa e di qui vede solo quello che passa dalla porta. */
-    passo(a, b, chiuso = false) { for (const s of L) { const d = this.lontano(s, a, b); if (s.minuzia) { const m = s.dentro ? 6 : MINUZIE; s.m.visible = !chiuso && d < m + (s.m.visible ? 1 : 0); continue } if (s.dentro) { s.m.visible = !chiuso && d < BUIO + (s.m.visible ? 2 : 0); if (!s.m.visible) continue } const D = s.dentro ? DENTRO : DA; let i = 0; for (let j = 0; j < D.length; j++) if (d > D[j] - (s.i > j ? 1 + j : 0)) i = j + 1; if (chiuso) i = Math.max(i, d > 11 ? 3 : 2); if (i !== s.i) { s.i = i; s.h.setDrawRange(...s.V[i]) } } },
+    passo(a, b, chiuso = false) { for (const s of L) { const d = this.lontano(s, a, b); if (s.minuzia) { const m = s.dentro ? 6 : MINUZIE; s.m.visible = !chiuso && d < m + (s.m.visible ? 1 : 0); continue } if (s.dentro) { s.m.visible = !chiuso && d < BUIO + (s.m.visible ? 2 : 0); if (!s.m.visible) continue } const D = s.dentro ? DENTRO : DA; let i = 0; for (let j = 0; j < D.length; j++) if (d > D[j] - (s.i > j ? 1 + j : 0)) i = j + 1; if (chiuso) i = Math.max(i, d > 11 ? 3 : 2); if (s.m.children.length) i = 0; if (i !== s.i) { s.i = i; s.h.setDrawRange(...s.V[i]) } } },
     conto: () => L.filter((s) => !s.minuzia).map((s) => s.V.map((v) => v[1] / 3)), pezzi: L,
   }
 }
