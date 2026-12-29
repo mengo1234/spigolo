@@ -5,6 +5,7 @@ import { PROFILO, tintaBosco } from './bosco-specie.js'
 import { SGOMBRA } from './davanti.js'
 import { alleSpalle } from './alle-spalle.js'
 import { festaNelCampo, nelLivello } from './campo-bosco.js'
+import { dividi } from './alberi-divisi.js'
 import * as THREE from 'three'
 import { GLSL_ARIA } from './luce.js'
 import { BORDI } from './paesaggio-misure.js'
@@ -685,6 +686,7 @@ export class Bosco {
     alleSpalle([...this.modelli, ...this.leggeri, ...this.sotto, ...this.ricchi], () => this.occhio, (o, c, m, n) => this.festaVicina ? n : nelLivello(o, c, m, n))
     this.materiali = { quasi, abeti, bimbi, la, giu }; this.cascata = new Cascata(this.scena)
     this.accendiRametti(); this.fotografa(alti) // la foto del cartello è quella dell'albero vero: il passaggio non si vede
+    dividi([...this.modelli, ...this.ricchi, ...this.leggeri, this.sotto[0]]) // lame e cuscini col loro programma, più corto: src/alberi-divisi.js
   }
 
   /** Rilegge le distanze di src/natura.js. */
