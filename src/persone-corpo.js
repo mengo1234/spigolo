@@ -587,7 +587,11 @@ ${BIANCO}  col *= mix(1., gOcc, .35); diffuseColor.rgb = col; diffuseColor.a = g
 const NORMALE = /* glsl */`
   { vec2 n2 = gNorm.xy * 2. - 1.; mat3 tn = getTangentFrame(-vViewPosition, normal, vUvp); normal = normalize(tn * vec3(n2 * mix(1.15, .8, smoothstep(6., 20., lont)), sqrt(max(.05, 1. - dot(n2, n2)))));
     if (tipo == 20) { if (!gl_FrontFacing) normal = -normal; /* un capello non ha rovescio */ normal = normalize(normal + tn[0] * gFilo.x * .9 * gFilo.z); vec3 T = tn[1]; float sh = gFilo.y * .18; gFilo = normalize(T + normal * sh + 1e-5); }
-    if (gAlt != 0.) { vec3 px = dFdx(-vViewPosition), py = dFdy(-vViewPosition); vec3 r1 = cross(py, normal), r2 = cross(normal, px); float de = dot(px, r1); vec3 g = sign(de) * (dFdx(gAlt) * r1 + dFdy(gAlt) * r2); normal = normalize(abs(de) * normal + clamp(g, -abs(de), abs(de)) * 1.); } }
+    if (gAlt != 0.) { vec3 piana_ = normal, px = dFdx(-vViewPosition), py = dFdy(-vViewPosition); vec3 r1 = cross(py, normal), r2 = cross(normal, px); float de = dot(px, r1); vec3 g = sign(de) * (dFdx(gAlt) * r1 + dFdy(gAlt) * r2); normal = normalize(abs(de) * normal + clamp(g, -abs(de), abs(de)) * 1.);
+  #if NUM_DIR_LIGHTS > 0
+  { vec3 so_ = directionalLights[0].direction; float a_ = dot(piana_, so_), b_ = dot(normal, so_) - max(a_, 0.); if (b_ > 0. && a_ < .25) normal = normalize(normal - so_ * b_ * (1. - smoothstep(0., .25, a_))); } // il rilievo non gira verso il sole una stoffa che gli dà le spalle: coi fori della mappa delle ombre faceva puntini bianchi
+  #endif
+    } }
 `
 // La neve al sole rimanda la luce dal basso: schiarisce i visi sotto il casco e la visiera, il mento, l'interno delle maniche. Segue il sole, quindi la sera si spegne da sola.
 const NEVE = /* glsl */`

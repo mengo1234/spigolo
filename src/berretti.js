@@ -99,7 +99,10 @@ function lana(nome, C, seme) {
     s.uniforms.uSchema = { value: dis }
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uSchema;').replace('#include <map_fragment>', `#include <map_fragment>
       { vec2 st=vec2(vMapUv.x,-vMapUv.y)*8.; float c=abs(fract(st.x)-.5); vec2 dim=vec2(${PUNTI}.,${FERRI}.); // il punto finisce a V: la riga sale verso i lati
-        vec2 cella=(vec2(floor(st.x),floor(st.y-(.5-c)*1.1+.28))+.5)/dim; diffuseColor.rgb*=textureGrad(uSchema,cella,dFdx(st/dim),dFdy(st/dim)).rgb; }`)
+        vec2 cella=(vec2(floor(st.x),floor(st.y-(.5-c)*1.1+.28))+.5)/dim; diffuseColor.rgb*=textureGrad(uSchema,cella,dFdx(st/dim),dFdy(st/dim)).rgb; }`).replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+  #if NUM_DIR_LIGHTS > 0
+  { vec3 so_ = directionalLights[0].direction; float a_ = dot(nonPerturbedNormal, so_), b_ = dot(normal, so_) - max(a_, 0.); if (b_ > 0. && a_ < .25) normal = normalize(normal - so_ * b_ * (1. - smoothstep(0., .25, a_))); } // il rilievo non gira verso il sole una stoffa che gli dà le spalle: coi fori della mappa delle ombre faceva puntini bianchi
+  #endif`)
   }
   m.customProgramCacheKey = () => 'lana'; return m
 }
