@@ -103,3 +103,21 @@ Prove Node seriali superate
 - node prove/mondo-abiti-npc-cursore.mjs e node prove/mondo-abiti-npc-trama.mjs --cursore con sette cursori, indici e pesi invariati, divisa in posa. Aggiornate le due impronte complete fuori cursori dopo confronto separato con 6f1e0c74 che escludeva solo posizioni, normali e colore del fondo sotto 900 mm. Impronte parziali coincidenti.
 
 Per Mac ripetere il taglio posteriore della 43 con stessa camera e stesse gambe sui due lati, prima e dopo questa sola correzione, anche al fotogramma 135. Verificare neve tra le superfici, punte laterali, centro e affioramenti dei pantaloni. Il test locale usa i calzoni del ramo senza 9f96f16c e campiona il bordo, non tutti i pixel. Non include molle, vento, snoda, cadute o profondità GPU effettiva. Restano da verificare visivamente anche i corpi diversi dalla 43. Nessun render o workflow locale.
+
+## 8 · Collo e tiretto vicini dopo le macro 52429907502
+
+Preflight 16 e 17 sul ramo codex/mondo-abiti-npc. Main 01fb7b9e. Il coordinatore ha già ripreso il risvolto inferiore in 0201f359. Integrare solo questa consegna sopra la versione con orlo e gambe, conservando la nota del coordinatore. Modifiche in src/sartoria.js limitate al collo dei due gusci e al raccordo del cursore. Geometria in src/abiti-npc-trama.js. Nessun cambio a orlo inferiore, gambe, camera, shader o livelli.
+
+Il margine interno del collo tornava fuori verso il diritto. Ora scende di 10 mm e rientra di 5 mm. Sulla cresta correggo le normali discordanti con le facce incidenti prima della codifica. Nel campione alto, 192 prodotti scalari negativi su 2694 per capo in 065379db, ora 0 su 2658. Il numero di campioni oltre 1525 mm cambia col risvolto. La griglia regolare visibile nella macro corrisponde anche al termine gq da 6 mm nello shader condiviso di persone-corpo.js. Per mondo-tessuti suggerisco di controllare il rilievo gAlt e il contrasto di gq al collo alla stessa distanza. Non ho modificato il lavoro sui materiali. Da distinguere in foto rispetto alle discontinuità geometriche.
+
+Corpo metallico, ponte e tiretto opaco sono tre solidi chiusi con sezioni esagonali rastremate e calotte. Seguono il binario cucito, con ganasce sul nastro e sovrapposizione ai due raccordi. La presa si sposta verso il lato libero delle patte. Misure nominali 10 × 17 mm prima dei fattori 1,1 e 0,85. Pesi rigidi dell'arresto invariati, nessuna nuova simulazione. Il tiretto può quindi allontanarsi dal tessuto in piega, specie sul piumino. Verificare anche la vista di profilo.
+
+Costo per cursore da 30 a 108 triangoli, sempre 60 vertici. Giacca da 22187 a 22499 triangoli, incremento 312 e 1872 byte di indici Uint16. Piumino da 28485 a 28719, incremento 234 e 1404 byte. Nessuna nuova chiamata di disegno o materiale. In costruzione una scansione aggiuntiva delle facce per le normali del collo e campionamento dei primi 55 mm di ciascun binario. Nessuna misura di tempi o GPU su Windows.
+
+Prove Node seriali superate
+
+- prove/mondo-abiti-npc-cursore.mjs controlla impronte di pesi, indici, dati fuori intervento rispetto a 065379db, 67 ritorni per collo, normali, chiusura orientata, dimensioni e aree.
+- prove/mondo-abiti-npc-zip.mjs usa guardaroba sciatrice 304, piumino 12, divisa 5 con pannelli binari e stesse ossa di pista della sciatrice in tutte le prove. Riposo e tre pose per 44 combinazioni. Incroci triangolo contro triangolo entro la zona locale e distanze campionate da vertici a facce. Tutte le ganasce incontrano il nastro, tutti i ponti toccano corpo e presa, nessun attraversamento rilevato con tessuto o patte. Minimi della presa sul tessuto 2,82 / 5,52 / 3,48 mm. Margine minimo sulle patte 0,22 mm sul corpo della zip, da controllare in movimento. Esclusi snoda, molle, vento, radio e accessori esterni.
+- prove/mondo-abiti-npc-trama.mjs --cursore, prove/mondo-abiti-npc-orlo.mjs e prove/mondo-abiti-npc.mjs --pezze passano senza cambio di soglie. Apertura 0,00 mm e allungamento massimo 6,97 mm come prima.
+
+Per Mac ripetere il banco del coordinatore 52429907502 a 1,15 m con identica camera, tre colli e patte delle tasche anche in curva. Verificare profilo, luci sulle calotte, griglia e triangoli scuri. Nessun browser, render o workflow eseguito qui.

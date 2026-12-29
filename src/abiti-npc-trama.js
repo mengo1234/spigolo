@@ -48,19 +48,112 @@ export function ripstop(ctx) {
   }
 }
 
-// Raccordo proposto per sartoria.cursore, senza cambiare il numero
-// di facce né spostare gli indici dei pannelli precalcolati.
-export function cursoreTecnico(E, verso, gr, scatola) {
+// Il collo è già ripiegato. Proseguire sotto il bordo, senza far
+// riemergere l'ultima fila scura sul diritto del tessuto.
+const collo = [[-.6,-1,-.68,.733],[-1.9,-1.7,-.5,.866],[-3.1,-3,-.84,.543],[-5,-10,-.966,.259]]
+export function risvoltoCollo([x,y,z],i) {
+  const [r,h,a,b]=collo[i], l=Math.hypot(x,z)
+  return {p:[x+x/l*r*.001,y+h*.001,z+z/l*r*.001],n:[a*x/l,b,a*z/l]}
+}
+
+const somma=(p,n,d)=>p.map((x,i)=>x+d*n[i])
+const delta=(p,q)=>somma(p,q,-1)
+const uni=p=>{const d=Math.hypot(...p)||1;return p.map(x=>x/d)}
+const croce=([a,b,c],[x,y,z])=>[b*z-c*y,c*x-a*z,a*y-b*x]
+
+// Il binario è già campionato sulla giacca. Misure lungo la sua curva
+// in mm a partire dall'arresto superiore, anche sulle tasche oblique.
+export function cursoreTecnico(E, gr, agg, lati, imbottita) {
   if (!E?.fine) return
-  const { me:q, lato } = E.fine
-  const [x,y,z] = q.n, [a,b,c] = lato
-  const asse = [y*c-z*b,z*a-x*c,x*b-y*a]
-  const segno = asse[1]*verso>0 ? 1 : -1
-  const inv = segno/(Math.hypot(...asse)||1)
-  const su = asse.map(v=>v*inv)
-  // Il ponte entra nel corpo metallico, la presa copre il ponte.
-  // La classe 2 rende opaca la presa, come le linguette dei polsi.
-  scatola(q,su,lato,[.009*gr,.013*gr,.004],[0,.003*gr,.0035],1)
-  scatola(q,su,lato,[.004*gr,.018*gr,.002],[0,-.010*gr,.0055],1)
-  scatola(q,su,lato,[.010*gr,.017*gr,.003],[0,-.024*gr,.0058],2)
+  const q=E.fine.me, r=[]
+  for(let i=E.file.length-1;i>=0;i--){
+    const fila=E.file[i], p=fila[fila.length>>1].p, prev=r.at(-1)
+    const s=prev?prev.s+1000*Math.hypot(...delta(p,prev.p)):0
+    if(prev && s-prev.s<.01) continue
+    r.push({p,s})
+    if(s>55) break
+  }
+  const punto=d=>{
+    let j=1
+    while(j<r.length-1 && r[j].s<d) j++
+    const a=r[j-1], b=r[j]
+    return somma(a.p,delta(b.p,a.p),(d-a.s)/(b.s-a.s))
+  }
+  const asse=uni(delta(punto(25),punto(0)))
+  let lato=uni(croce(asse,q.n))
+  if(lato[0]<0) lato=lato.map(x=>-x)
+  // Tre sezioni esagonali smussate e due calotte per elemento.
+  // Restano venti vertici per pezzo, con i pesi dell'arresto.
+  function pezzo(tipo,da,a,larghezza,spessore,quota,strozza) {
+    const anelli=[]
+    const sezioni=[0,.10,.5,.90,1].map(t=>{
+      const d=(da+(a-da)*t)*gr
+      const giu=uni(delta(punto(d+9),punto(d-9)))
+      const n=uni(croce(giu,lato)), x=uni(croce(n,giu))
+      // La linguetta cade sul lato libero della patta della tasca.
+      const scarto=gr<1?Math.sign(q.p[0])*Math.max(0,d-8)*.00014:0
+      const centro=somma(somma(punto(d),n,quota*.001),x,scarto)
+      return {t,centro,giu,n,x}
+    })
+    // L'offset su una superficie curva cambia la lunghezza della presa.
+    // Ripristina la misura nominale lungo l'asse, tenendo fermo il perno.
+    if(tipo===2){
+      const origine=sezioni[0].centro
+      let lunghezza=0
+      for(let i=1;i<sezioni.length;i++)
+        lunghezza+=Math.hypot(...delta(sezioni[i].centro,sezioni[i-1].centro))
+      for(const s of sezioni) s.centro=somma(origine,delta(s.centro,origine),(a-da)*gr*.001/lunghezza)
+    }
+    for(const {t,centro,giu,n,x} of sezioni){
+      const vertice=(p,norm)=>agg(q,p,uni(norm),{t:0,s:13,u:(tipo+.5)/8,v:.1})
+      if(t===0 || t===1){
+        anelli.push([vertice(centro,giu.map(v=>t?v:-v))])
+        continue
+      }
+      const k=t===.5?1:strozza
+      const sezione=[]
+      for(const [u,v] of [[1,0],[.68,1],[-.68,1],[-1,0],[-.68,-1],[.68,-1]]){
+        // Le ganasce inferiori mordono il nastro rialzato del piumino.
+        const presa=da===0 && v<0 ? (imbottita ? 1.85 : gr<1 ? .47 : .18) : 0
+        const bordo=da===0 && v<0 ? u*.56 : u
+        const p=somma(somma(centro,x,bordo*k*larghezza*gr*.0005),n,(v*spessore*.5-presa)*.001)
+        const norm=somma(somma(x.map(w=>w*u),n,v*1.65),giu,(t-.5)*1.5)
+        sezione.push(vertice(p,norm))
+      }
+      anelli.push(sezione)
+    }
+    for(let i=1;i<anelli.length;i++){
+      const a=anelli[i-1], b=anelli[i]
+      for(let j=0;j<6;j++){
+        const k=(j+1)%6
+        if(a.length>1) lati(a[j],a[k],b[j%b.length])
+        if(b.length>1) lati(a[k%a.length],b[k],b[j])
+      }
+    }
+  }
+  pezzo(1,0,13,9,4.2,3.8,.72)
+  pezzo(1,9,24,4,2.4,6,.83)
+  pezzo(2,20,37,10,3.2,gr<1?7.4:6,.75)
+}
+
+// La normale media originaria della cresta del collo può guardare
+// dietro la parete esterna. Limitare la correzione ai vertici in ombra
+// per inversione, dopo aver già fissato binari, pesi e pannelli.
+export function raccordaCollo(V,T) {
+  const facce=new Map()
+  for(let i=0;i<T.length;i+=3){
+    const a=V[T[i]], b=V[T[i+1]], c=V[T[i+2]]
+    if(Math.max(a.p[1],b.p[1],c.p[1])<1.525) continue
+    const n=uni(croce(delta(b.p,a.p),delta(c.p,a.p)))
+    for(const v of [a,b,c]) if(v.p[1]>=1.525){
+      if(!facce.has(v))facce.set(v,[])
+      facce.get(v).push(n)
+    }
+  }
+  for(const [v,lista] of facce){
+    for(let giro=0;giro<3;giro++) for(const n of lista){
+      const d=n[0]*v.n[0]+n[1]*v.n[1]+n[2]*v.n[2]
+      if(d<.15) v.n=uni(somma(v.n,n,.18-d))
+    }
+  }
 }

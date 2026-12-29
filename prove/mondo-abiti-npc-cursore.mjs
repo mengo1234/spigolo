@@ -1,5 +1,5 @@
-// Indici e pesi di b9c21c6b. Impronta completa fuori cursore aggiornata
-// per il risvolto inferiore di giacca e piumino.
+// Pesi di b9c21c6b. Confronto con 065379db fuori cursori e risvolto
+// superiore, più impronte integrali dei nuovi indici e della stoffa.
 // Nessun loader, sostituzione di sorgente o finto cursore.
 import assert from 'node:assert/strict'
 import { Vector3, Triangle } from 'three'
@@ -22,16 +22,16 @@ function misura(q) {
 
 const prima={
   giacca:{
-    n:11907,m:66561,prese:[10764,11058,11352,11637],
+    n:11907,m:67497,prese:[10764,11058,11352,11637],
     pesi:'dd2f69c4bf889273a48530a5e11bdb80779b5bf2cacec47e8baa422a37bd961b',
-    resto:'cd59de8c9ec1eca1de5da193af6a063e2ff94a63b459a8365b26ce4119b221e6',
-    indici:'7bc6215a784434d89c2b90425a2e7d50dcc45c8a3c5a25e345ecd7d46e3b554e',
+    resto:'e4c7aaf91580b4cc55639b033606075e7b5c1d343508de2c6cf112541411e119',
+    indici:'4373a3d982dac8de4fdc3cbdfa3ad2ada39244b3799251cf3865e59a31c8d7a2',
   },
   piumino:{
-    n:14975,m:85455,prese:[14327,14621,14915],
+    n:14975,m:86157,prese:[14327,14621,14915],
     pesi:'aec37794084abd148c00623cad2766c306dd4be1a4cacbeb67474543b175bbf1',
-    resto:'dd5f0ab673a988f06af1f7b44cde3c397c4752d1ab814de8452bd52787a388c0',
-    indici:'dc32436127669a9fbb18b5011d434f46f5ecdd4cd15696c97b2589848406273a',
+    resto:'204e9e60670dd6aeb0266e6479766562fc244f473e4993d1ee6a1bb7c1c5cfe4',
+    indici:'c27f5d22c27b2a3f14a9835ef85094de673ab32f73e2381043b10562f1e5dfd9',
   },
 }
 for(const [nome,base] of Object.entries(prima)){
@@ -40,11 +40,51 @@ for(const [nome,base] of Object.entries(prima)){
   const u=new Uint16Array(q.u8.buffer)
   const pos=i=>new Vector3().fromArray(q.i16,11*i).multiplyScalar(q.scala)
   const pesi=i=>q.u8.subarray(22*i+14,22*i+22)
+  const h=createHash('sha256')
+  const cursore=i=>base.prese.some(a=>i>=a&&i<a+60)
+  let collo=0
+  for(let i=0;i<q.n;i++){
+    if(cursore(i))continue
+    if(pos(i).y>1.48 && [0,1,2,3].some(j=>q.str[i+j]>=240)){
+      if(q.str[i]>=240){
+        const p=pos(i),r=pos(i-3)
+        assert(r.y-p.y>.008 && Math.hypot(r.x,r.z)-Math.hypot(p.x,p.z)>.004)
+        collo++
+      }
+      continue
+    }
+    // Sulla cresta può cambiare soltanto la normale.
+    if(pos(i).y>=1.5249)h.update(q.u8.subarray(i*22,i*22+6)).update(q.u8.subarray(i*22+9,i*22+22))
+    else h.update(q.u8.subarray(i*22,i*22+22))
+  }
+  assert.equal(collo,67)
+  let controlli=0
+  for(let j=0;j<q.m;j+=3){
+    const a=q.i[j],b=q.i[j+1],c=q.i[j+2]
+    if(pos(a).y<1.50 || (q.str[a]&15)===13)continue
+    const n=new Triangle(pos(a),pos(b),pos(c)).getNormal(new Vector3())
+    for(const i of [a,b,c])if(pos(i).y>=1.525){
+      assert(n.dot(new Vector3().fromArray(q.i8,22*i+6).normalize())>.1)
+      controlli++
+    }
+  }
+  assert.equal(controlli,2658)
+  h.update(q.i.filter(i=>!cursore(i)))
+  assert.equal(h.digest('hex'),nome==='giacca'
+    ? 'ca67c155dd220830961d33ddd3012bd0d08207f1bdff7990c789438cd13f16fa'
+    : 'a6c3a0aa38ea5210ed4654802bcce90644e4e6e27cee60982f66db8e8c3b9461')
   for(const [k,a] of base.prese.entries()){
     const indici=q.i.filter(i=>i>=a && i<a+60)
-    assert.equal(indici.length,90)
+    assert.equal(indici.length,324)
     assert.equal(new Set(indici).size,60)
-    for(let i=0;i<90;i+=3){
+    const archi=new Set()
+    for(let i=0;i<indici.length;i++){
+      const b=indici[i],c=indici[i%3===2?i-2:i+1]
+      assert(!archi.has(b*65536+c))
+      archi.add(b*65536+c)
+    }
+    for(const l of archi)assert(archi.has((l%65536)*65536+Math.floor(l/65536)))
+    for(let i=0;i<indici.length;i+=3){
       const f=new Triangle(...[...indici.slice(i,i+3)].map(pos))
       assert(f.getArea()>1e-7)
     }
@@ -56,11 +96,12 @@ for(const [nome,base] of Object.entries(prima)){
       const n=new Vector3().fromArray(q.i8,22*i+6)
       assert(Math.abs(n.length()/127-1)<.01)
     }
-    // Misura le due dimensioni vere della superficie di presa, non la diagonale.
-    const lati=[41,43].map(j=>pos(a+40).distanceTo(pos(a+j))).sort((a,b)=>a-b)
     const scala=k===0?1.1:.85
-    assert(Math.abs(lati[0]-.010*scala)<.00015)
-    assert(Math.abs(lati[1]-.017*scala)<.00015)
+    const centro=i=>pos(i).lerp(pos(i+3),.5)
+    const punti=[pos(a+40),centro(a+41),centro(a+47),centro(a+53),pos(a+59)]
+    const lunghezza=punti.slice(1).reduce((d,p,i)=>d+p.distanceTo(punti[i]),0)
+    assert(Math.abs(pos(a+47).distanceTo(pos(a+50))-.010*scala)<.00015)
+    assert(Math.abs(lunghezza-.017*scala)<.00015)
   }
-  console.log(nome,q.n,'vertici',q.m/3,'triangoli',base.prese.length,'cursori, indici e pesi invariati')
+  console.log(nome,q.n,'vertici',q.m/3,'triangoli',base.prese.length,'cursori, solidi chiusi, pesi invariati')
 }
