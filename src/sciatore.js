@@ -420,6 +420,10 @@ export class Sciatore {
       gamb.position.set(a.x + v.x * t, SNODO.y, a.z + v.z * t); gamb.rotation.set(-(av - PENDE_SCI), 0, limita(Math.atan2(-v.x, v.y), -0.4, 0.4))
     }
     // Il puntale di solito va indietro; sotto le braccia a uovo; sulla neve quando punti o spingi.
+    // Soltanto la remata automatica sugli sci fornisce quotaAsta. Conserva
+    // il comando originale di questo quadro prima che impugna orienti l'asta.
+    const appoggi = this.appoggiNeve = p.quotaAsta < .015 && p.leva && p.paliAutomatici &&
+      A?.tipo === 'tu' && !C && !p.sede && !p.manette && !this.dita.senza ? [] : null
     const punte = this.punti.punte = []
     for (const i of [0, 1]) {
       const l = i ? 1 : -1, polso = A ? A.braccia[i].polso : polsi[i], v = A ? A.braccia[i].polso.clone().sub(A.braccia[i].gomito).normalize() : avambracci[i]
@@ -443,6 +447,10 @@ export class Sciatore {
       const stretto = p.pugno?.[i]; if (stretto) { voluta.set(...stretto); voluta.addScaledVector(v, -voluta.dot(v)) } // a pugno chiuso il polso non si piega: nocche dritte sull'avambraccio (src/pugni.js)
       const molle = stretto ? 1 : (C?.sciolto ?? 0) * k
       const punta = limita((Math.max(p.punta?.[i] ?? 0, p.spinge ?? 0) - .42) * 2.5, 0, 1)
+      if (appoggi && !stretto && !molle && !kT(i) && !p.appeso?.[i] && !p.mani?.[i] &&
+          !p.presa?.[i] && !p.pollice?.[i] && !p.sparisce?.[i]) {
+        appoggi[i] = { polso, v, voluta: voluta.clone(), sciolto, punta }
+      }
       this.impugna(i, polso, v, voluta, Math.max(sciolto * (1 - k), molle), p.sede?.appesi ? p.sede.w : molle, punta, p.uovo ?? 0, p.paliAutomatici, !!stretto, p.quotaAsta)
       if (kT(i) > 0.02) this.afferra(i, polso, v, T[i], p); else if (!C && p.appeso?.[i] > 0.02) this.appendi(i, polso, p, limita(p.appeso[i], 0, 1))
       const b = this.bastoni[i], via = C ? C.cadute[i] : 0, appeso = kT(i) > 0.02 || !C && p.appeso?.[i] > 0.02, g = this.guanti[i].mano
@@ -545,6 +553,32 @@ export class Sciatore {
     this.atleta?.evidenzia(parte, forza, bene)
   }
 
+  // Solo ora conosciamo il piano degli sci nel mondo. Campiona il terreno
+  // sulla verticale del puntale, senza cambiare la base o il tempo della posa.
+  appoggiaPuntali(mondo, normale) {
+    const p = this.posa, g = this.gruppo
+    for (let i = 0; i < this.appoggiNeve.length; i++) {
+      const presa = this.appoggiNeve[i], fine = this.punti.punte[i]
+      if (!presa || fine.y >= .055) continue
+      const piano = V(fine.x, 0, fine.z).applyQuaternion(g.quaternion).add(g.position)
+      const salto = (mondo.altezza(piano.x, piano.z) - piano.y) * normale.y
+      // Lascia un decimo di millimetro di tolleranza su entrambi i lati
+      // e raccorda senza salti al caso di neve piana.
+      if (!Number.isFinite(salto) || Math.abs(salto) <= .0001) continue
+      const correzione = salto - Math.sign(salto) * .0001
+      // Sfuma quando la posa torna a tenere l'asta sollevata.
+      const k = limita((.015 - p.quotaAsta) / .009, 0, 1)
+      const peso = k * k * (3 - 2 * k) * limita((.055 - fine.y) / .025, 0, 1)
+      const quota = p.quotaAsta + limita(correzione, -.016, .016) * peso
+      const { polso, v, voluta, sciolto, punta } = presa
+      this.impugna(i, polso, v, voluta, sciolto, 0, punta, p.uovo ?? 0, true, false, quota)
+      const guanto = this.guanti[i], b = this.bastoni[i]
+      this.punti.manine[i].copy(guanto.mano.position)
+      fine.copy(b.position).addScaledVector(V(0, -1, 0).applyQuaternion(b.quaternion), LUNGA)
+      if (guanto.laccio?.visible) fasciaPolso(guanto, b)
+    }
+  }
+
   /** Appoggia lo sciatore sulla neve. rotta in radianti, + = destra */
   colloca(x, z, mondo, rotta, y = null) {
     const suolo = mondo.altezza(x, z), p = this.posa, q = mondo.normale(x, z), n = this.sotto ??= V(0, 1, 0), alto = (y ?? suolo) - suolo
@@ -560,6 +594,10 @@ export class Sciatore {
       const perno = V(0, 0.8, 0), g = this.gruppo, giro = new THREE.Quaternion().setFromEuler(new THREE.Euler((p.beccheggio ?? 0) * R, 0, -(p.rollio ?? 0) * R))
       g.position.add(perno.clone().sub(perno.clone().applyQuaternion(giro)).applyQuaternion(g.quaternion)); g.quaternion.multiply(giro)
     }
+    if (this.appoggiNeve && !this.tavola3d?.addosso && !p.beccheggio && !p.rollio && Math.abs(alto) < .001) {
+      this.appoggiaPuntali(mondo, n)
+    }
+    this.appoggiNeve = null
     this.gruppo.updateMatrixWorld()
     const C = p.caduto
     if (C?.sciVia && !this.tavola3d?.addosso) {

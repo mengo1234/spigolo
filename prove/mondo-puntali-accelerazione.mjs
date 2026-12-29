@@ -1,7 +1,7 @@
 // Node 24, pista analitica, fisica e attrezzatura del gioco.
 import assert from 'node:assert/strict'
 import { Vector3 } from 'three'
-import { tu, posaIdeale } from './giocatore-nodo.mjs'
+import { tu as giocatore, posaIdeale } from './giocatore-nodo.mjs'
 const { DiscesaLibera }=await import('../src/libero.js')
 const { Battuta }=await import('../src/racchette.js')
 const { carattere }=await import('../src/carattere.js')
@@ -18,7 +18,7 @@ function pista(segno) {
 }
 // Punto nominale a 1,11 m e distanza della maglia dalla superficie sono
 // misure distinte. Per la quota confronto tutti i vertici in spazio mondo.
-function leggi(M,d,i,prima){
+function leggi(M,d,i,prima,tu){
   const b=tu.bastoni[i], mesh=b.children[0], pos=mesh.geometry.attributes.position
   assert(mesh.visible && pos.count>0)
   const p=b.parent.localToWorld(tu.punti.punte[i].clone())
@@ -52,7 +52,7 @@ function leggi(M,d,i,prima){
   assert([h,piega,passo,rotazione].every(Number.isFinite))
   return {p,h,piano,scartoZ,passo,angolo:segno*piega,relativo,rotazione}
 }
-function prova(segno,sci,scarponi,hz=60){
+export function prova(segno,sci,scarponi,hz=60,tu=giocatore,osserva){
   const M=pista(segno),d=new DiscesaLibera(M),tasto=new Battuta(),a=new Anima(),dt=1/hz
   d.metti(0,0,0)
   d.v=2
@@ -78,12 +78,15 @@ function prova(segno,sci,scarponi,hz=60){
     tu.applica(posa)
     tu.colloca(d.x,d.z,M,d.rotta,d.y-d.affondo)
     assert(!d.caduta && !d.aria && d.y!=null && !d.affondo)
-    const punte=[0,1].map(i=>leggi(M,d,i,dati.at(-1)?.punte[i]))
+    const punte=[0,1].map(i=>leggi(M,d,i,dati.at(-1)?.punte[i],tu))
+    osserva?.(tu,posa,d)
     dati.push({f,v:d.v,pendenza:Math.atan(M.pendenza(d.z))/rad,
       impulso:d.racchette.forza===1,punte})
   }
   return dati
 }
+if(import.meta.main) riepilogo()
+function riepilogo(){
 const fmt=x=>x==null?'-':x.toFixed(2)
 const riga=(...d)=>console.log(d.join(' '))
 riga('set profilo f lato v gradi | hImp min@f sotto0 entro1 | passoImp cammino picco | polso(-1,0,+1) delta(-1→0,0→+1)')
@@ -91,7 +94,7 @@ const geometrie=new Set()
 let massima=0,penetrazioni=0,staccati=0
 for(const segno of [1,-1])for(const sci of ['cresta','fuorivia']){
   const D=prova(segno,sci,'s-'+sci)
-  geometrie.add(tu.bastoni[0].children[0].geometry)
+  geometrie.add(giocatore.bastoni[0].children[0].geometry)
   const impulsi=D.filter(p=>p.impulso).map(p=>p.f)
   assert.deepEqual(impulsi,[23,66,110,155])
   const oltre=D.find(p=>p.v>=7)
@@ -125,3 +128,4 @@ for(const segno of [1,-1])for(const sci of ['cresta','fuorivia']){
 }
 assert.equal(geometrie.size,2)
 console.log({massima,penetrazioni,staccati})
+}
