@@ -13,6 +13,7 @@ import { Tracce, Ombre, IMPRONTA as I } from './animali-tracce.js'
 import { Crollo } from './animali-crollo.js'
 import { Voci } from './animali-voci.js'
 import { Branco } from './animali-branco.js'
+import { Mucche } from './krampus-mucche.js'
 import { inPiazza } from './lago-ghiaccio.js'
 import { Spruzzi, GRANELLO, NUVOLA } from './spruzzi.js'
 
@@ -33,7 +34,7 @@ export class Animali {
     this.disegno = new Disegno(mondo.scena); this.tracce = new Tracce(mondo.scena, sole, this.suolo); this.ombre = new Ombre(mondo.scena, this.suolo); this.sp = new Spruzzi(mondo.scena, sole, 320); { const m = this.sp.m.material; m.uniforms.uLuce = this.luceNeve = { value: 1 }; m.fragmentShader = m.fragmentShader.replace('uniform sampler2D mappa;', 'uniform sampler2D mappa; uniform float uLuce;').replace('vec4(c,a)', 'vec4(c*uLuce,a)') } this.sole0 = mondo.sole?.intensity || 1; // la neve alzata dalle zampe si spegne col sole: di notte non fa puntini bianchi
     this.voci = new Voci(); this.sp.m.userData.senzaPiede = true
     this.boccone = new THREE.Mesh(new THREE.CapsuleGeometry(0.017, 0.12, 4, 10), new THREE.MeshStandardMaterial({ color: 0x7a2f1c, roughness: 0.45 })); this.boccone.visible = false; this.boccone.userData.senzaPiede = true; mondo.scena.add(this.boccone)
-    this.semina(); PALCO.animali = this
+    this.semina(); PALCO.animali = this; this.mucche = new Mucche(mondo, this)
     this.pronto = this.scarica(base)
     this.ascolti = [vivo.su('sparo', (e) => this.spavento(e.x, e.z, 330, 'sparo')), vivo.su('paura', (e) => e.da !== this && this.spavento(e.x, e.z, e.r ?? 60, e.perche)), vivo.su('colpito', (e) => e.chi === 'animale' && this.colpito(e))]
   }
@@ -41,7 +42,7 @@ export class Animali {
     for (const n of ['capriolo', 'cervo', 'camoscio', 'gracchio', 'lupo', 'lepre', 'volpe', 'stambecco', 'aquila', 'cane', 'marmotta']) try { this.disegno.aggiungi(await scaricaAnimale(n, base), SPECIE[n]) } catch (e) { console.warn('animale', n, e.message) }
     return this
   }
-  togli() { for (const f of this.ascolti) f(); if (PALCO.animali === this) PALCO.animali = null }
+  togli() { for (const f of this.ascolti) f(); this.mucche.libera(); if (PALCO.animali === this) PALCO.animali = null }
 
   // ───────── Dove vivono
   margine(x, z) { return this.mondo.piste.vicina(x, z, P).margine }
@@ -142,7 +143,7 @@ export class Animali {
   passo(S, dt, A) {
     const d = S.d, m = this.me; m.x = d.x; m.y = d.y ?? this.suolo(d.x, d.z); m.z = d.z; m.v = d.v; m.rotta = d.rotta; m.direzione = d.moto ?? d.corsa ?? d.rotta; this.voci.s = A.suono; this.voci.muto = false; this.sangue = A.sangue ? A.sangue() : true
     const G = S.R?.extra?.gare; this.quieto = !!(S.demo || S.passi || G?.attiva || G?.griglia)
-    passaggio(this,S)
+    passaggio(this,S); this.tu = d
     this.mosso = true; this.muovi(dt); if (this.toccato && !this.quieto) this.scontro(this.toccato, d, A); this.toccato = null
   }
   muovi(dt) {
@@ -154,7 +155,7 @@ export class Animali {
     for (let i = this.vivi.length - 1; i >= 0; i--) { const b = this.vivi[i]; if (b.stato !== 'attore' && !b.branco?.guidato) this.uno(b, dt) }
     for (const b of this.uccelli) this.vola(b, dt)
     for (const q of this.branchi) if (!q.guidato) q.passo(dt)
-    this.lupiInGiro(dt); this.sp.aggiorna(dt, this.occhio)
+    this.mucche?.passo(dt, this.tu); this.lupiInGiro(dt); this.sp.aggiorna(dt, this.occhio)
   }
   /** Fuori pista a lungo, o quando fa buio, un branco ti segue da lontano: non attacca, ti accompagna. */
   lupiInGiro(dt) {
@@ -315,7 +316,7 @@ export class Animali {
     const C = b.C, vista = (b.passaggio && b.passaggio.eta < b.passaggio.attesa) || b.stato === 'allerta' || b.stato === 'siede' && D < b.S.vede * 0.7 || b.stato === 'saluta' || b.stato === 'guarda' || !!b.branco && !b.branco.guardaAvanti || b.stato === 'ruba' && Math.sin(this.t * 0.9 + b.base) > 0.5, e = Math.min(1, dt * (vista ? 6 : 2.5)), q = giro(Math.atan2(b.gx !== undefined ? b.gx - b.x : dx, b.gz !== undefined ? b.gz - b.z : dz) - b.rotta)
     const yaw = vista ? limita(q, -1.25, 1.25) : b.stato === 'fugge' ? 0.10 * Math.sin(this.t * 1.7 + b.base) : 0.5 * Math.sin(this.t * 0.35 + b.base) * (b.stato === 'pascola' ? 0.5 : 1), alto = limita(Math.atan2(this.me.y + 1.2 - (b.y + C.O.anca * b.k * 1.4), D), -0.5, 0.32)
     C.gYaw += (yaw - C.gYaw) * e; C.gSu += ((vista ? b.branco ? Math.min(alto, 0.12) - 0.42 : alto + 0.12 : b.stato === 'ruba' ? -0.3 : 0) - C.gSu) * e; b.girati = (vista && Math.abs(q) > 1.15 && b.stato !== 'siede') ; if (b.girati && !b.vuole && !b.branco) b.verso = b.rotta + limita(q, -1.2, 1.2)
-    const su = b.stato === 'pascola' && !(b.t % 7 > 5.4) || b.stato === 'ruba' && b.ruba > 0 ? 1 : 0; C.bruca += (su - C.bruca) * Math.min(1, dt * 2.2)
+    const su = b.testaGiu ?? (b.stato === 'pascola' && !(b.t % 7 > 5.4) || b.stato === 'ruba' && b.ruba > 0 ? 1 : 0); C.bruca += (su - C.bruca) * Math.min(1, dt * 2.2)
     for (let i = 0; i < 2; i++) { const v = vista ? limita(q * (i ? -1 : 1) * 0.4, -0.5, 0.8) : Math.sin(this.t * (0.5 + 0.13 * i) + b.base * (i + 1)) > 0.6 ? 0.9 : 0; C.orecchie[i] += (v - C.orecchie[i]) * Math.min(1, dt * 7) }
     const sied = (b.stato === 'siede' || b.stato === 'guarda' && b.t > 1.2) && b.v < 0.1 ? 1 : 0; C.siede += (sied - C.siede) * Math.min(1, dt * 3.2); C.ansima = b.affanno * (b.v < 2 ? 1 : 0.4); if (C.bocca > 0 && !b.branco) C.bocca = Math.max(0, C.bocca - dt * 1.6)
     if (b.nome === 'capriolo' || b.nome === 'cervo' || b.nome === 'lepre') C.coda += ((b.stato === 'fugge' ? 0.9 : 0) - C.coda) * e
@@ -364,7 +365,7 @@ export class Animali {
       if (!b.vivo || b.nascosto || b.nome === 'cane' || b.stato === 'attore' && !b.visto) continue
       const ex = b.x - x, ez = b.z - z, ey = b.y + 0.5 - y, l = ex * dx + ey * dy + ez * dz; if (l < -3 || l > T + 3 || ex * ex + ey * ey + ez * ez - l * l > 9) continue // fuori dal cono, si passa oltre
       const C = b.C, q = C.P, h = C.O.anca * b.k
-      prova(b, q[0], q[1] - 0.10 * h, q[2], q[6], q[7] - 0.10 * h, q[8], 0.25 * h, 'corpo'); prova(b, q[9], q[10], q[11], q[15], q[16], q[17], 0.12 * h, 'collo'); prova(b, q[15], q[16], q[17], C.muso[0], C.muso[1], C.muso[2], 0.085 * h, 'testa')
+      prova(b, q[0], q[1] - 0.10 * h, q[2], q[6], q[7] - 0.10 * h, q[8], (b.S.tozza ?? 0.25) * h, 'corpo'); prova(b, q[9], q[10], q[11], q[15], q[16], q[17], 0.12 * h, 'collo'); prova(b, q[15], q[16], q[17], C.muso[0], C.muso[1], C.muso[2], 0.085 * h, 'testa')
       for (let i = 0; i < 4; i++) { const G = C.O.gambe[i].ossa; for (let j = 0; j < 3; j++) prova(b, q[G[j] * 3], q[G[j] * 3 + 1], q[G[j] * 3 + 2], q[G[j + 1] * 3], q[G[j + 1] * 3 + 1], q[G[j + 1] * 3 + 2], (j ? 0.035 : 0.09) * h, 'zampa') }
     }
     for (const b of this.uccelli) if (b.vivo) { const s = Math.sin(b.rotta) * b.S.raggio * 0.6, c = Math.cos(b.rotta) * b.S.raggio * 0.6; prova(b, b.x - s, b.y, b.z - c, b.x + s, b.y, b.z + c, b.S.raggio * 0.35, 'ala') }

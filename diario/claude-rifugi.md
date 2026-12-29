@@ -209,3 +209,15 @@ A calpestio: una riga mia in `raccogli`: se `geometry.userData.vero` c'è, si se
 - `src/arredi-entrata.js` (nuovo): cassonetti, sbarra, lettore, garitta, lampioni, aiuola, cavalletto e tombino; `attorno-valle.js` dice solo dove stanno. `facciata-valle.js`: massi del torrente a spacco, con crepe e neve. `biglietteria.js`: le sdraio di `sdraio.js`.
 - La regia li ha visti sul foglio: 8. Resta un difetto piccolo: da 50 cm il bordo della neve sui massi è spezzettato.
 - Il negozio di sci nuovo (stanza e facciata) NON è qui: resta sul ramo `claude/spigolo-stubn-viva`.
+
+## 29 dicembre, sera: il villaggio si rompe e pesa meno
+- Le case dei Krampus si sfondano e bruciano con lo stesso sistema dei rifugi. `node prove/krampus-rotture.mjs` (13 case, tutto giusto; solo conti, non visto in partita).
+- Copie leggere rifatte col semplificatore di meshoptimizer, in un lavoratore a parte (`krampus.worker.js`, `krampus-snelle.js`): dallo spiazzo 1,74 milioni di triangoli → 0,57; ombra 0,62 → 0,17; nella pagina il passo più lungo 147 → 9 ms.
+- A chi tiene `breccia.js`: una riga in `vicine()`, `n = g.userData.vero ?? I.length` (le copie leggere in coda all'indice non sono muro).
+- A chi tiene `fabbrica.js`: `risposta()` è la stessa funzione di prima col nome; in più `aParte()`/`congeda()` per il lavoratore dei Krampus e `parti`/`lontana` passate a `userData` in `metti()`. Per rifugi e case non cambia niente.
+
+## 29 dicembre, notte: il villaggio dei Krampus si stringe (niente visto in partita)
+- Pianta nuova in `src/krampus-posti.js`: le case stanno a cerchio attorno ai due fuochi, a 2,5-4 m una dall'altra, con la porta verso il fuoco; nove vicoli, ognuno esce dietro. `POSTI.vicoli`, `POSTI.riempi` (cataste, steccati, slitta da carico: ingombri), `POSTI.corno` (corno d'allarme alla vedetta), `POSTI.armi[]` {di, capanna, x, z, giro, alto, prendi}: i ganci accanto a ogni porta.
+- `node prove/krampus-vicoli.mjs`: distanze fra le case, due vie d'uscita diverse da ogni porta, ganci e corno raggiungibili, nessuna foto dello studio presa da dentro un muro.
+- Recinto con mangiatoia e serra (`src/krampus-fattoria.js`), incendio della serra (`src/krampus-rogo.js`, provato con `node prove/krampus-serra.mjs` su fuochi finti). Mancano gli agganci nel gioco, quando il villaggio entra in partita: `new RogoSerra(mondo, serra)` dove si monta `mondo.krampus`, e in `persone.js` la riga dei `gruppi` che comprende `mondo.krampus.userData.pavimenti`.
+- Mucche dei Krampus (`src/krampus-mucche.js`, `node prove/krampus-mucche.mjs`): mangiano, si agitano, caricano, escono se il cancello è rotto. Primo modello, DA RIFARE (occhi, zampe dietro, manto); mai viste in partita. A chi tiene `animali*.js`: aggancio di `Mucche`, `testaGiu`, `tozza`, `colloCorto`, voce `mucca` e suoi suoni; le altre specie restano come prima.
