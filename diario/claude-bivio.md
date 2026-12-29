@@ -73,3 +73,8 @@ Nuovi: `src/bivio-bosco.js` (forma e regole), `src/bivio-arredo.js` (quello che 
 Restano da vedere: luce dei lumi di notte, fluidità sui telefoni.
 
 Dopo, non in questo giro: sentieri a piedi e altre attività.
+
+## Dove mi sono fermato
+- **Fatto**: chi arriva piano al salto finisce nel passaggio basso; radura senza la costa di neve in mezzo (con prova); frasche del salto più folte, penne e frecce più grandi, borchie attaccate ai campanacci. Terreno e costo passano sulla versione finale. Le discese con sci e tavola passavano prima dell'ultimo ritocco (la spalla che sfuma ai bordi della radura); dopo, a PC carico, sono scadute a 75 s senza esito.
+- **Non visto in partita**: tutto ciò che è venuto dopo il primo giro (imbocchi, bosco fra le linee, salto, larice, ghiandaia, insegna). Le forme le ho viste solo in un disegno di prova fatto con Node, senza luci, bosco e materiali del gioco. La prova coi costi in Ultra non ha ancora girato.
+- **Prossimo passo**: rifare `bivio-discese` sci e tavola, poi guardare le foto. Il giro Mac 52408881788 è in coda ma fotografa `61be83c7`, senza questi ultimi ritocchi.
