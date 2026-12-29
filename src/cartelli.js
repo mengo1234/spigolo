@@ -146,14 +146,16 @@ function* bacheca(B, mappa) {
   B.qui([0, 3.3, 0.16], [0.16, 0, 0], () => { const m = B.grado > 1 ? 12 : 1; for (let k = 0; k < m; k++) B.con(['#6a4629', '#745032', '#5f3f26'][k % 3], 'legno', 0.3).scatola([4.1 / m - 0.008, 0.04, 1.2], [(k + 0.5) / m * 4.1 - 2.05, 0, 0], null, 0.008); B.cappello([4.06, 1.18], [0, 0.022, 0], null, 0.23, 7) })
   B.con('#2b2e32', 'vernice', 0.05).scatola([1.5, 0.045, 0.07], [0, 3.17, 0.5], [0.5, 0, 0], 0.01) // la plafoniera che di sera fa leggere la cartina
 }
-const disegnaLed = (impianti) => T('ledImpianti', 320, 280, (x) => {
+/** Il tabellone: verde aperto, giallo vento, rosso chiuso (lo stato è in imp.vento, impianti-vento.js; lo ridisegna led-vento.js). */
+export const dipingiLed = (impianti) => (x) => {
   x.scale(320 / 384, 280 / 336); const w = 384, h = 336
-  x.fillStyle = '#07090b'; x.fillRect(0, 0, w, h); x.fillStyle = '#ffb52e'; x.font = font(38); x.textBaseline = 'middle'; x.textAlign = 'left'; x.fillText('IMPIANTI · LIFTE', 18, 30); x.textAlign = 'right'; x.fillText(`${impianti.length}/${impianti.length}`, w - 18, 30); x.fillStyle = '#5b3d0c'; x.fillRect(14, 56, w - 28, 3)
-  impianti.forEach((i, k) => { const y = 82 + k * 37; x.fillStyle = '#25e05c'; x.beginPath(); x.arc(30, y, 9, 0, 7); x.fill(); x.textAlign = 'left'; x.fillStyle = '#ffd98a'; x.font = font(31, 700); x.fillText(i.nome, 54, y + 1, 200); x.textAlign = 'right'; x.fillStyle = '#25e05c'; x.font = font(26, 700); x.fillText('aperto · offen', w - 18, y + 1, 118) }); x.globalAlpha = 0.34; x.fillStyle = '#000'; for (let y = 0; y < h; y += 4) x.fillRect(0, y, w, 1.4); for (let a = 0; a < w; a += 4) x.fillRect(a, 0, 1.4, h)
-})
+  x.fillStyle = '#07090b'; x.fillRect(0, 0, w, h); x.fillStyle = '#ffb52e'; x.font = font(38); x.textBaseline = 'middle'; x.textAlign = 'left'; x.fillText('IMPIANTI · LIFTE', 18, 30); x.textAlign = 'right'; x.fillText(`${impianti.filter((i) => i.vento?.stato !== 'chiuso').length}/${impianti.length}`, w - 18, 30); x.fillStyle = '#5b3d0c'; x.fillRect(14, 56, w - 28, 3)
+  impianti.forEach((i, k) => { const y = 82 + k * 37, [tinta, dice] = i.vento?.stato === 'chiuso' ? ['#ff3b30', 'chiuso · zu'] : i.vento?.stato === 'avviso' ? ['#ffb52e', 'vento · wind'] : ['#25e05c', 'aperto · offen']; x.fillStyle = tinta; x.beginPath(); x.arc(30, y, 9, 0, 7); x.fill(); x.textAlign = 'left'; x.fillStyle = '#ffd98a'; x.font = font(31, 700); x.fillText(i.nome, 54, y + 1, 200); x.textAlign = 'right'; x.fillStyle = tinta; x.font = font(26, 700); x.fillText(dice, w - 18, y + 1, 118) }); x.globalAlpha = 0.34; x.fillStyle = '#000'; for (let y = 0; y < h; y += 4) x.fillRect(0, y, w, 1.4); for (let a = 0; a < w; a += 4) x.fillRect(a, 0, 1.4, h); x.globalAlpha = 1
+}
+const disegnaLed = (impianti) => T('ledImpianti', 320, 280, dipingiLed(impianti))
 function* quadro(B, led) {
   const b = B.suolo(0, -0.14); zincato(B).scatola([0.18, 4.5 - b, 0.18], [0, (4.0 + b - 0.5) / 2, -0.16], null, 0.02); B.qui([0, b, -0.16], [], () => piede(B, { r: 0.09, largo: 0.2, quadro: true, alto: 1.7, colore: '#c2551a', segni: 0 })); B.con('#1a1c1f', 'vernice', 0.35).scatola([2.0, 1.8, 0.2], [0, 3.15, 0.02], null, 0.025); B.con('#2a2d31', 'alluminio', 0.4).scatola([2.1, 0.04, 0.44], [0, 4.09, 0.06], null, 0.008); for (const l of [-1, 1]) B.scatola([0.02, 0.5, 0.2], [l * 1.03, 3.85, 0.16], null, 0.004); B.cappello([2.02, 0.4], [0, 4.11, 0.06], null, 0.14, 4)
-  B.con('#ffffff', 'oro').scatola([1.84, 1.62, 0.004], [0, 3.15, 0.122], null, 0.001, { davanti: led }); if (B.grado > 1) { zincato(B); for (const h of [2.6, 3.6]) B.scatola([0.7, 0.07, 0.06], [0, h, -0.1], null, 0.006); B.con('#17191b', 'gomma').curvo([[0.3, 2.3, -0.08], [0.25, 2.0, -0.12], [0.12, 1.75, -0.2], [0.11, 0.2, -0.26]], 0.012, 5) } B.cumulo(0, -0.16, 0.8, 0.18, 0.14, 3)
+  B.con('#ffffff', 'oro').scatola([1.84, 1.62, 0.004], [0, 3.15, 0.122], null, 0.001, { davanti: led }); if (B.grado > 1) { zincato(B); for (const h of [2.6, 3.6]) B.scatola([0.7, 0.07, 0.06], [0, h, -0.1], null, 0.006); B.con('#17191b', 'gomma').curvo([[0.3, 2.3, -0.08], [0.25, 2.0, -0.12], [0.12, 1.75, -0.2], [0.11, b - 0.12, -0.265]], 0.012, 5) } B.cumulo(0, -0.16, 0.8, 0.18, 0.14, 3)
 }
 
 /** Cartina e tabellone per chi ha un muro dove appenderli (quadri-biglietteria.js): gli stessi della pista, disegnati una volta sola. */
