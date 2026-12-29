@@ -21,6 +21,16 @@ def godrone(c,asse,r,l,denti=30):
             a=math.pi*j/denti; q=r*k*(1 if j%2 or abs(t)>0.45 else 0.93); u,v,w=q*math.cos(a),q*math.sin(a),l*t; o[-1].append((c[0]+w,c[1]+u,c[2]+v) if asse=='x' else (c[0]+u,c[1]+w,c[2]+v) if asse=='y' else (c[0]+u,c[1]+v,c[2]+w))
     return anelli(o)
 
+def dolce(L,giri=2):
+    """Un profilo a spezzate reso tondo: gli angoli si tagliano due volte, le punte restano."""
+    for _ in range(giri): L=[L[0]]+[tuple(np.array(a)*(1-k)+np.array(b)*k) for a,b in zip(L,L[1:]) for k in (0.25,0.75)]+[L[-1]]
+    return L
+def scritta(P,riga,ua,ub,z,y,alto,lato,x=None,tubo=None):
+    """Una scritta stampigliata o a mascherina (righe del foglio in src/armi-modelli.js, scritte()). lato: +1 destra, -1 sinistra. x: faccia piana a quella distanza; tubo: (x,y,raggio) del tubo che la porta."""
+    l=alto*(ub-ua)*16; zs,zd=(z+l/2,z-l/2) if lato>0 else (z-l/2,z+l/2); k=(zd-zs)/(ub-ua); va=1-(riga+1)/16
+    if tubo: cx,cy,q=tubo; o=taglia(tornito([(z-l/2-0.002,q+0.0002),(z+l/2+0.002,q+0.0002)],72,(cx,cy)),scatola((cx+lato*q,y,z),(q*1.2,alto,l),0),'INTERSECT')
+    else: o=scatola((lato*(x+0.00005),y,z),(0.0003,alto,l),0)
+    P.metti('scritte',o,0.5,uv=('fianco',zs-ua*k,zs-ua*k+k,y-alto/2-va*16*alto,y-alto/2-va*16*alto+16*alto))
 def caccia():
     P=Pezzo()
     calcio=corpo([(-0.372,0,0.029,0.003,0.004,0),(-0.368,0,0.029,0.0105,0.009,0),(-0.355,0,0.028,0.0165,0.0145,0.1),(-0.3,0,0.0265,0.0205,0.0205,0.25),(-0.2,0,0.0245,0.0232,0.0245,0.35),(-0.1,0,0.024,0.0245,0.028,0.45),(-0.03,0,0.0225,0.0235,0.0275,0.4),(0.012,0,0.0155,0.0195,0.0235,0.15),(0.05,0,0.0125,0.0172,0.0225,0.05),(0.095,0,0.0125,0.0192,0.031,0.12),(0.16,0,0.004,0.0212,0.0465,0.22),(0.258,0,-0.0075,0.0208,0.0635,0.3)],90,56)
@@ -57,6 +67,7 @@ def caccia():
     P.metti('cuoio',nastro(C,0.0125,0.0016,80)); P.metti('cuoio',nastro([(0.0098,-0.1185,-0.07),(0.0098,-0.1175,-0.035),(0.0095,-0.1135,0.03)],0.0118,0.0014,14)); P.metti('ottone',anello((0.0112,-0.1165,-0.034),0.0125,0.0014,'y',36,8))
     for z,yy in ((-0.32,-0.001),(0.207,-0.054)): P.metti('acciaio',cilindro((0,yy+0.012,z),(0,yy-0.003,z),0.0032,16)); P.metti('acciaio',lungo([(-0.0135,yy-0.006,z,0.0015,0.0015,0),(0,yy-0.0035,z,0.0015,0.0015,0),(0.0135,yy-0.006,z,0.0015,0.0015,0)],10,8)); P.metti('acciaio',lungo([(-0.0135,yy-0.006,z,0.0015,0.0015,0),(-0.0135,yy-0.0125,z,0.0015,0.0015,0),(0,yy-0.013,z,0.0015,0.0015,0),(0.0135,yy-0.0125,z,0.0015,0.0015,0),(0.0135,yy-0.006,z,0.0015,0.0015,0)],20,8))
     P.pezzo('munizione',(0,0,0),True); palla_lunga(P)
+    P.pezzo(); scritta(P,5,0,0.62,-0.040,F,0.0044,-1,tubo=(0,F,0.0158))
     P.scrivi(OUT,'caccia',dict(espulsione=[0.02,F+0.01,-0.05],manoD=[0,0,0],manoS=[0,0.002,-0.215],presaCaricatore=[0.014,F+0.02,-0.05],mosse=dict(grilletto=GR,otturatore=dict(fasi=[[0,0,0,0,0,0,0],[0.38,0,0,0,0,0,1.05],[1,0,0,0.082,0,0,1.05]]),munizione=dict(fasi=[[0,0.020,F+0.034,-0.040,0.25,0.12,0],[0.6,0.010,F+0.010,-0.050,0.05,0.03,0],[1,0,F,-0.085,0,0,0]])),bocca=[0,F,-0.8],calcio=[0,0,0.275],avanti=[0,0.002,-0.215],espelle=[0.02,F+0.01,-0.05]))
 
 def doppietta():
@@ -85,6 +96,8 @@ def doppietta():
     P.metti('argento',scatola((0,-0.024,0.19),(0.014,0.0016,0.02),0.0006)); ponte(P,'brunito',-0.03,0.008,0.0062,0.05,True); P.metti('brunito',nastro([(0,0.01,0.02),(0,0.0,0.045),(0,-0.008,0.09)],0.0052,0.0012,20))
     P.pezzo('munizione',(0,0,0),True)
     for x in (-G,G): cartuccia(P,(x,0,0))
+    P.pezzo('canne',P.perni['canne']) if 'canne' in P.perni else P.pezzo()
+    for s in (-1,1): scritta(P,6,0,0.62,-0.066,F,0.0040,s,tubo=(s*G,F,0.0146))
     P.scrivi(OUT,'doppietta',dict(espulsione=[0,0.079,-0.043],manoD=[0,0,0],manoS=[0,0.006,-0.225],presaCaricatore=[0,0.10,-0.012],mosse=dict(grilletto=GR,canne=dict(r=[-0.6,0,0]),munizione=dict(fasi=[[0,0,0.118,0.015,-0.6,0,0],[0.25,0,0.101,-0.010,-0.6,0,0],[1,0,0.059,-0.071,-0.6,0,0]])),bocca=[0,F,-0.75],calcio=[0,-0.004,0.269],avanti=[0,0.006,-0.225],espelle=[0,F+0.02,-0.06],doppia=G))
 
 def biathlon():
@@ -116,6 +129,7 @@ def biathlon():
     P.metti('scuro',scatola((0,-0.0005,-0.195),(0.0165,0.0085,0.128),0.002)); ponte(P,'scuro',-0.045,0.006,0.0055,0.034)
     for s in (-1,1): P.metti('tessuto',nastro([(s*0.013,0.012,-0.13),(s*0.045,-0.004,-0.115),(s*0.082,-0.03,-0.05),(s*0.094,-0.042,0.03),(s*0.075,-0.045,0.12),(s*0.03,-0.03,0.2),(s*0.012,-0.02,0.222)],0.0175,0.0042,60)); P.metti('nero',scatola((s*0.05,-0.039,0.163),(0.03,0.007,0.02),0.002,ry=s*0.75))
     P.pezzo('munizione',(0,0,0),True); colpo(P,(0,0,0),-1,0.0245,0.0029)
+    P.pezzo(); scritta(P,7,0,0.62,-0.035,F,0.0042,-1,x=0.0136)
     P.scrivi(OUT,'biathlon',dict(espulsione=[0.018,F+0.008,-0.04],manoD=[0,0,0],manoS=[0,0,-0.265],presaCaricatore=[0,-0.03,-0.098],mosse=dict(grilletto=GR,otturatore=dict(p=[0,0,0.046]),caricatore=dict(p=[0,-0.10,0]),munizione=dict(p=[0,0,0])),bocca=[0,F,-0.742],calcio=[0,-0.012,0.268],avanti=[0,0.0,-0.265],espelle=[0.018,F+0.008,-0.04]))
 
 def neve():
@@ -164,6 +178,8 @@ def neve():
     P.metti('gomma',tornito([(-0.078,0.012),(-0.077,0.0165),(-0.05,0.0178),(-0.03,0.0168),(-0.01,0.0178),(0.0,0.0168),(0.002,0.014)],36,(0,-0.25),'y')); P.metti('acciaio',cilindro((0,0.0,-0.25),(0,0.016,-0.25),0.011,24)); P.metti('acciaio',scatola((0,0.0125,-0.25),(0.026,0.012,0.05),0.003))
     for s in (-1,1): P.metti('acciaio',lungo([(s*0.022,y-0.025,0.14,0.0052,0.0052,0),(s*0.02,0.044,0.19,0.0052,0.0052,0),(s*0.014,0.032,0.25,0.0052,0.0052,0)],24,14))
     P.metti('gomma',fondi([corpo([(0.248,0,0.02,0.0185,0.058,0.4),(0.262,0,0.02,0.0215,0.0635,0.35),(0.274,0,0.02,0.0195,0.06,0.3)],12,44)],0.002,3,2400))
+    P.pezzo()
+    for s in (-1,1): scritta(P,8,0,0.80,-0.272,c[1],0.0170,s,tubo=(c[0],c[1],0.0665)); scritta(P,4,0,0.55,-0.272,c[1]-0.024,0.0120,s,tubo=(c[0],c[1],0.0665))
     P.scrivi(OUT,'neve',dict(espulsione=[0.02,y,0],manoD=[0,0,0],manoS=[0,-0.045,-0.25],presaCaricatore=[0,y+0.20,-0.02],mosse=dict(grilletto=GR,tamburo=dict(fasi=[[0,0,0,0,0,0,0],[0.3,0,0.014,0,0,0,0],[1,0,0.020,0.012,0.75,0,0]]),munizione=dict(fasi=[[0,0,0.36,0.16,0.7,0,0],[1,0,0.225,0.075,0.7,0,0]])),bocca=[0,y,-0.63],calcio=[0,0.01,0.272],avanti=[0,-0.045,-0.25],espelle=[0.02,y,0],grossa=1))
 
 def lanci():
@@ -222,6 +238,7 @@ def pistola():
     P.metti('scuro',lungo([(-0.0134,y-0.0165,-0.028,0.0012,0.0022,0.5),(-0.0142,y-0.0165,-0.004,0.0014,0.003,0.5),(-0.0146,y-0.0145,0.004,0.0018,0.0044,0.5)],14,14)); P.metti('scuro',lungo([(-0.0136,y-0.0135,0.026,0.0014,0.0034,0.5),(-0.0142,y-0.010,0.036,0.0014,0.0026,0.5)],8,14)); P.metti('scuro',cilindro((-0.0118,0.0085,-0.0095),(-0.0138,0.0085,-0.0095),0.0034,18,0.0006))
     P.pezzo('otturatore',(0,y,0)); P.metti('scuro',scatola((0,y+0.0172,-0.108),(0.0036,0.0056,0.0085),0.0007)); P.metti('bianco_l',sfera((0,y+0.0178,-0.1035),0.0012,n=10))
     P.pezzo('munizione',(0,0,0),True); colpo(P)
+    P.pezzo('otturatore',(0,y,0)); scritta(P,9,0,0.62,-0.062,y-0.001,0.0044,-1,x=0.0131); scritta(P,9,0.66,1,-0.085,y-0.004,0.0040,1,x=0.0131); P.pezzo()
     P.scrivi(OUT,'pistola',dict(espulsione=[0.013,y+0.0095,-0.03],manoD=[0,0,0],manoS=[-0.012,-0.02,-0.004],presaCaricatore=[0,-0.066,0.029],mosse=dict(grilletto=GR,otturatore=dict(p=[0,0,0.036]),caricatore=dict(p=[0,-0.115,0.0223]),munizione=dict(p=[0,0,0])),bocca=[0,y+0.003,-0.142],espelle=[0.013,y+0.0095,-0.03]),0.03)
 
 def cartuccia(P,c=(0,0,0),asse='z',verso=1,plastica='plastica'):
@@ -243,13 +260,14 @@ def pompa():
     # il castello: vuoto dentro, finestra a destra, bocca di caricamento sotto
     c=smussa(prisma([(-0.196,0.0135),(-0.196,0.0735),(-0.012,0.0735),(0.024,0.064),(0.035,0.050),(0.035,0.020),(0.024,0.0135)],-0.0172,0.0172,0.005),0.0052,4)
     taglia(c,scatola((0,F,-0.09),(0.0258,0.0262,0.226),0.003)); taglia(c,scatola((0.0165,F+0.0015,-0.105),(0.02,0.0205,0.076),0.004)); taglia(c,scatola((0,0.02,-0.132),(0.0236,0.045,0.082),0.004))
-    for s in (-1,1): taglia(c,prisma([(-0.186,0.0195),(-0.186,0.0225),(-0.03,0.0225),(-0.012,0.0345),(0.02,0.0345),(0.02,0.0315),(-0.0095,0.0315),(-0.028,0.0195)],s*0.0166,s*0.03)) # la linea fresata sul fianco
+    for s in (-1,1): taglia(c,prisma([(-0.186,0.0195),(-0.186,0.0225),(-0.03,0.0225),(-0.012,0.0345),(0.02,0.0345),(0.02,0.0315),(-0.0095,0.0315),(-0.028,0.0195)],s*0.0161,s*0.03)) # la linea fresata sul fianco
     for k in range(20): taglia(c,scatola((0,0.0737,-0.188+k*0.0082),(0.0072,0.0011,0.0022),0)) # rigatura contro i riflessi
     P.metti('brunito',c,0.4,fitta=0.02)
     P.metti('scuro',scatola((0,0.0205,-0.130),(0.0215,0.0026,0.078),0.001,rx=-0.05)); P.metti('acciaio',scatola((0,0.0193,-0.1),(0.0095,0.0012,0.012),0.0004)) # l'elevatore
     for z,y in ((-0.028,0.041),(-0.074,0.0275)):
         for s in (-1,1): P.metti('acciaio',cilindro((s*0.0165,y,z),(s*0.0178,y,z),0.0031,22,0.0005))
     for s in (-1,1): P.metti('acciaio',vite((s*0.0172,0.0425,0.0215),0.0036,(s,0,0),0.4+s*0.5))
+    scritta(P,0,0,0.66,-0.128,0.0290,0.0046,1,x=0.0172); scritta(P,0,0.70,1,-0.030,0.0585,0.0040,1,x=0.0172); scritta(P,1,0,0.80,-0.098,0.0560,0.0054,-1,x=0.0172); scritta(P,1,0.82,1,-0.128,0.0290,0.0042,-1,x=0.0172)
     # canna, bindella coi ponticelli, mirino d'ottone
     P.metti('brunito',tornito([(-0.17,0.0158),(-0.206,0.0158),(-0.209,0.0150),(-0.235,0.0132),(-0.33,0.0119),(-0.668,0.0113),(-0.6815,0.0112),(-0.6835,0.0107),(-0.6838,0.0101),(-0.682,0.0094),(-0.62,0.0092)],60,(0,F))); P.metti('buio',tornito([(-0.622,0.0093),(-0.621,0.0001)],28,(0,F)))
     b=scatola((0,F+0.0178,-0.434),(0.0074,0.0024,0.486),0.0005,2)
@@ -295,10 +313,11 @@ def lanciavernice():
     """Lanciavernice da officina di pista: corpo di lamiera verniciata e scrostata, serbatoio trasparente avvitato sopra, bombola sotto il calcio, tubo a spirale, ugello largo incrostato. Forma nostra."""
     P=Pezzo(); SZ,SY=-0.105,F+0.024 # dove si avvita il serbatoio
     # corpo: un tubo grosso con la culatta tonda e due fasce
-    c=tornito([(0.060,0.004),(0.058,0.016),(0.050,0.0235),(0.036,0.0275),(0.020,0.0285),(-0.205,0.0285),(-0.216,0.0265),(-0.222,0.021)],56,(0,F)); taglia(c,scatola((0.030,F,-0.03),(0.008,0.024,0.09),0.003)); P.metti('giallo',c,0.5,fitta=0.02)
+    c=tornito([(0.020+0.040*math.sin(t*math.pi/28),0.0285*max(0.02,math.cos(t*math.pi/28))**0.55) for t in range(14,-1,-1)]+dolce([(-0.200,0.0285),(-0.214,0.0282),(-0.222,0.0255),(-0.222,0.021)]),72,(0,F)); taglia(c,scatola((0.030,F,-0.03),(0.008,0.024,0.09),0.003)); P.metti('giallo',c,0.5,fitta=0.02)
     P.metti('scuro',scatola((0.0258,F,-0.03),(0.002,0.0225,0.0885),0.0008))
     for z in (-0.062,0.002): P.metti('acciaio',vite((0.0268,F+0.0065,z),0.0028,(1,0,0),z*20)); P.metti('acciaio',vite((0.0268,F-0.0065,z),0.0028,(1,0,0),1+z*9))
     for z in (0.012,-0.168): P.metti('acciaio',tornito([(z-0.006,0.0286),(z-0.006,0.0302),(z-0.005,0.0308),(z+0.005,0.0308),(z+0.006,0.0302),(z+0.006,0.0286)],56,(0,F))); P.metti('acciaio',scatola((0,F-0.034,z),(0.011,0.009,0.010),0.0014)); P.metti('acciaio',vite((0.0055,F-0.034,z),0.0032,(1,0,0),0.3))
+    B_=(0,F,0.0285); scritta(P,2,0,0.72,-0.108,F-0.0125,0.0078,1,tubo=B_); scritta(P,3,0,0.86,-0.092,F+0.002,0.0085,-1,tubo=B_); scritta(P,4,0,0.62,-0.092,F-0.0125,0.0080,-1,tubo=B_)
     # canna grossa col manicotto forato e l'ugello a tromba
     P.metti('acciaio',tornito([(-0.21,0.0165),(-0.40,0.0165)],44,(0,F)))
     m=taglia(tornito([(-0.222,0.0215),(-0.224,0.0236),(-0.372,0.0236),(-0.376,0.0218)],52,(0,F)),cilindro((0,F,-0.5),(0,F,-0.1),0.0205,44,0))
@@ -328,10 +347,11 @@ def lanciavernice():
     for k in range(7): P.metti('gomma',anello((0,F-0.056-k*0.0078,-0.2965+k*0.0013),0.0158,0.0015,'y',30,8))
     P.metti('scuro',nastro([(0,0.022,0.0),(0,0.0,-0.013),(0,-0.0145,-0.034),(0,-0.0165,-0.058),(0,-0.008,-0.080),(0,0.012,-0.088),(0,F-0.027,-0.088)],0.0068,0.0014))
     # bombola d'aria come calcio, con la valvola, il manometro e la fascia
-    BY=0.022; P.metti('acciaio',tornito([(0.052,0.0085),(0.076,0.0085),(0.078,0.0150),(0.088,0.0150),(0.090,0.0100)],36,(0,BY+0.012))); P.metti('verde',tornito([(0.088,0.0110),(0.094,0.0190),(0.104,0.0262),(0.118,0.0305),(0.132,0.0318),(0.245,0.0318),(0.260,0.0300),(0.271,0.0245),(0.277,0.0150),(0.279,0.0001)],56,(0,BY+0.012)),0.7,fitta=0.03)
+    BY=0.022; P.metti('acciaio',tornito([(0.052,0.0085),(0.076,0.0085),(0.078,0.0150),(0.088,0.0150),(0.090,0.0100)],36,(0,BY+0.012))); P.metti('verde',tornito([(0.088+0.044*(1-math.cos(t*math.pi/24)),0.011+0.0208*math.sin(t*math.pi/24)) for t in range(13)]+[(0.245+0.034*math.sin(t*math.pi/20),max(0.0001,0.0318*math.cos(t*math.pi/20))) for t in range(11)],64,(0,BY+0.012)),0.7,fitta=0.03)
     for z in (0.142,0.226): P.metti('cuoio',tornito([(z-0.009,0.0318),(z-0.009,0.0336),(z+0.009,0.0336),(z+0.009,0.0318)],48,(0,BY+0.012)))
     P.metti('gomma',taglia(tornito([(0.262,0.030),(0.268,0.0345),(0.283,0.0350),(0.290,0.0325),(0.291,0.0001)],48,(0,BY+0.012)),cilindro((0,BY+0.012,0.2),(0,BY+0.012,0.262),0.0322,40,0)))
     P.metti('ottone',cilindro((0,BY+0.026,0.083),(0,BY+0.045,0.083),0.0052,18,0.0006)); P.metti('scuro',cilindro((-0.004,BY+0.058,0.083),(0.009,BY+0.058,0.083),0.0150,36,0.0012)); P.metti('quadrante',cilindro((0.0088,BY+0.058,0.083),(0.0094,BY+0.058,0.083),0.0132,36,0),uv=('fianco',0.0698,0.0962,BY+0.0448,BY+0.0712)); P.metti('acciaio',taglia(cilindro((0.0085,BY+0.058,0.083),(0.0112,BY+0.058,0.083),0.0152,36,0.0005),cilindro((0.0,BY+0.058,0.083),(0.03,BY+0.058,0.083),0.0130,36,0)))
+    for s in (-1,1): scritta(P,12,0,0.50,0.184,BY+0.016,0.0100,s,tubo=(0,BY+0.012,0.0318))
     # il tubo a spirale dalla bombola al collo del serbatoio
     T=[(-0.010,BY+0.030,0.083),(-0.030,BY+0.036,0.074)]
     for k in range(97): t=k/96; a=t*math.pi*2*8; T.append((-0.0375+0.0082*math.cos(a),F+0.002+0.0082*math.sin(a),0.058-t*0.128))
@@ -342,7 +362,7 @@ def lanciavernice():
     # ───── i pezzi mobili
     P.pezzo('grilletto',(0,0.022,-0.046)); P.metti('acciaio',lungo([(0,0.024,-0.046,0.0052,0.0042,0.4),(0,0.010,-0.0485,0.0052,0.0032,0.4),(0,-0.002,-0.0475,0.0054,0.0026,0.4),(0,-0.0105,-0.0425,0.0048,0.0018,0.4)],22,16))
     P.pezzo('serbatoio',(0,SY+0.007,SZ)); b=SY+0.007
-    def bott(d,su=0.0): return [(b+0.004+d,0.0245-d),(b+0.012+d*0.7,0.0252-d),(b+0.020+d*0.4,0.0330-d),(b+0.030,0.0410-d),(b+0.042,0.0440-d),(b+0.128,0.0440-d),(b+0.138,0.0415-d),(b+0.144-d,0.0350-d)]
+    def bott(d,su=0.0): return dolce([(b+0.004+d,0.0245-d),(b+0.012+d*0.7,0.0252-d),(b+0.020+d*0.4,0.0330-d),(b+0.030,0.0410-d),(b+0.042,0.0440-d),(b+0.128,0.0440-d),(b+0.138,0.0415-d),(b+0.144-d,0.0350-d)])
     P.metti('scuro',godrone((0,b+0.007,SZ),'y',0.0258,0.013,40))
     P.metti('vetro_t',tornito(bott(0)+bott(0.0022)[::-1],64,(0,SZ),'y'),0.9)
     for y in (b+0.048,b+0.122): P.metti('vetro_t',anello((0,y,SZ),0.0440,0.0012,'y',64,8),1.2)
@@ -419,6 +439,7 @@ def mitraglietta():
     P.pezzo('otturatore',(0,y+0.008,-0.06)); P.metti('acciaio',smussa(scatola((0,y+0.008,-0.058),(0.0232,0.0195,0.066),0),0.0016,2),0.5); P.metti('scuro',scatola((0.0112,y+0.0118,-0.076),(0.0016,0.0048,0.022),0.0004)); P.metti('scuro',cilindro((-0.010,y+0.0115,-0.080),(-0.0330,y+0.0115,-0.080),0.0032,16,0.0005)); P.metti('scuro',godrone((-0.0300,y+0.0115,-0.080),'x',0.0056,0.0145,18))
     P.pezzo('caricatore',(0,0.012,-0.1115)); caricatore_curvo(P,(0,0.030,-0.1115),0.168,0.0205,0.0345,'brunito',0.020)
     P.pezzo('munizione',(0,0,0),True); colpo(P)
+    P.pezzo(); scritta(P,10,0,0.62,-0.120,0.0480,0.0062,-1,x=0.0175); scritta(P,11,0,0.30,0.020,0.0400,0.0050,-1,x=0.0175); scritta(P,10,0.66,1,-0.015,0.0400,0.0055,1,x=0.0175)
     P.scrivi(OUT,'mitraglietta',dict(bocca=[0,y,-0.314],calcio=[0,0.045,0.064],avanti=[0,0.026,-0.215],espelle=[0.018,y+0.009,-0.052],espulsione=[0.018,y+0.009,-0.052],manoD=[0,0,0],manoS=[0,0.026,-0.215],presaCaricatore=[0,-0.075,-0.116],
         mosse=dict(otturatore=dict(p=[0,0,0.046]),grilletto=dict(r=[-0.28,0,0]),caricatore=dict(p=[0,-0.19,0.012],r=[-0.10,0,0]),munizione=dict(p=[0,0,0]))),0.04)
 
