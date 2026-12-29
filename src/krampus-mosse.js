@@ -15,7 +15,9 @@ const gobba = (a, b, c, d, u) => liscio(a, b, u) * (1 - liscio(c, d, u))
 const QUI = { x: 0, y: 0, z: 0 }, QUA = { x: 0, y: 0, z: 0 }
 
 /** Quanto vicino deve esserci un bambino, un allievo o un maestro perché smettano di fare i bulli (metri). */
-export const CALMA = 7
+export const CALMA = 14
+/** Quanto prima il bacino si prepara a un piede lontano (secondi). */
+const ANTICIPO = .16, T_GIU = (c) => max(0, c.T[B.ginocchia] - c.T[B.by])
 
 // ───────── Gli attrezzi delle pose. x è «dalla sua parte»: + in fuori, − oltre il centro. Punti e versi seguono il busto, tranne quanto `m` li inchioda a un punto fermo.
 function arto(c, i, k, p, d, q, dita, g, m = 0) {
@@ -219,8 +221,12 @@ export class Mosse {
     // la partenza: prima il peso
     const voltare = g != null && abs(gira(g - c.giro)) > .25, muove = vuole > .08 || voltare; let aspetta = false
     if (muove && !this.partito && this.v < .06) { if (this.partenza <= 0) { this.partenza = .32; const G = c.giro, d = (i) => (c.piedi[i].x - c.x) * sin(G) + (c.piedi[i].z - c.z) * cos(G); if (abs(d(0) - d(1)) > .05) c.turno = d(0) < d(1) ? 0 : 1; else if (abs(c.X[B.bx]) > .015) c.turno = c.X[B.bx] > 0 ? 1 : 0 } this.partenza -= dt; this.peso(1); if (this.partenza > 0) { vuole = 0; aspetta = true } else this.partito = true } else if (this.v > .06) this.partito = true; else if (!muove) { this.partito = false; this.partenza = 0 } else if (this.v < .3) this.peso(.6)
-    const a = vuole > this.v ? 1.35 : 1.7; this.v += stringi(vuole - this.v, -a * dt, a * dt); if (this.v < .005) this.v = 0
-    if (M && this.v > 0) { this.dx = dx; this.dz = dz } const G = c.giro, e = 1 - exp(-dt * 16); this.iv = lerp(this.iv ?? 0, this.imp, e); this.il = lerp(this.il ?? 0, this.lat, e)
+    // in una curva stretta un piede può restare di fianco, dove la camminata non lo cerca: il corpo rallenta e quel piede si muove subito
+    if (this.v > .15) { let i = -1, d = 0; for (const n of [0, 1]) { const p = c.piedi[n]; if (p.t < 1) continue; const h = c.casa(n, QUI, 0), l = hypot(p.x - h.x, p.z - h.z) / c.k; if (l > d) { d = l; i = n } } const o = c.piedi[1 - i]
+      if (i >= 0) { vuole *= 1 - .75 * liscio(.40, .60, d); const p = c.piedi[i], h = c.casa(i, QUI, 0), fianco = abs((p.x - h.x) * (this.dz ?? 0) - (p.z - h.z) * (this.dx ?? 0)); if (d > .33 && (fianco > .10 || this.v < 1.0) && o.t >= .5) { c.passo(i, h.x + c.vx * .42, h.z + c.vz * .42, h.g, .40, .12); c.turno = 1 - i } } }
+    // la velocità è una freccia con un peso: cambiando strada non scatta nella direzione nuova, prima perde quella vecchia
+    { const x = (this.dx ?? 0) * this.v, z = (this.dz ?? 0) * this.v, qx = (M ? dx : this.dx ?? 0) * vuole - x, qz = (M ? dz : this.dz ?? 0) * vuole - z, q = hypot(qx, qz), dritto = this.v > .05 && M ? dx * this.dx + dz * this.dz : 1, a = lerp(2.6, vuole > this.v ? 1.35 : 1.7, liscio(.80, .98, dritto)) * dt, w = q > a ? a / q : 1, nx = x + qx * w, nz = z + qz * w; this.v = hypot(nx, nz); if (this.v < .005) this.v = 0; else { this.dx = nx / this.v; this.dz = nz / this.v } }
+    const G = c.giro, e = 1 - exp(-dt * 16); this.iv = lerp(this.iv ?? 0, this.imp, e); this.il = lerp(this.il ?? 0, this.lat, e)
     // le botte: spingono per qualche centesimo, poi i passi le mangiano
     for (const b of this.botte) { const w = min(dt, .08 - b.t) / .08; if (w > 0) { this.sx += b.x * b.f * w; this.sz += b.z * b.f * w; const lx = b.x * cos(G) - b.z * sin(G), lz = b.x * sin(G) + b.z * cos(G), V = c.V; V[B.sx] += 150 * lz * b.f * w; V[B.sz] -= 130 * lx * b.f * w; V[B.tx] -= 120 * lz * b.f * w; V[B.tz] += 110 * lx * b.f * w; V[B.ginocchia] += .5 * b.f * w } b.t += dt } this.botte = this.botte.filter((b) => b.t < .08); const f = exp(-dt * 3.4); this.sx *= f; this.sz *= f
     let vx = (this.dx ?? 0) * this.v + sin(G) * this.iv + cos(G) * this.il + this.sx, vz = (this.dz ?? 0) * this.v + cos(G) * this.iv - sin(G) * this.il + this.sz
@@ -313,6 +319,8 @@ export class Mosse {
   /** Prima di staccare un piede il bacino va sull'altro. Il piede che sta per partire è c.turno. */
   portaPeso(dt) {
     const c = this.c; if (this.scioglie) { const A = this.scioglie; A.tono = 1; A.peso = max(0, A.peso - dt * 2.6); if (A.peso <= 0 || this.R) { if (!this.R) c.cade = null; this.scioglie = null } else A.avanti(c, dt, c.suolo) }
+    // un piede sta per restare troppo lontano: il bacino comincia a scendere prima che la gamba sia tesa, così non cade di colpo
+    if (this.stare === 'piedi' && !c.cade && !c.nuovo) { const L = c.posa.L, lg = (L.coscia + L.stinco) * c.k * .985; let g = 0; for (const f of c.piedi) for (const t of [.05, ANTICIPO]) { const a = (.10 * c.k) * f.s, X = c.x + c.vx * t + a * cos(c.giro), Z = c.z + c.vz * t - a * sin(c.giro), D = hypot(f.x - X, f.z - Z); if (f.t < 1 && (f.t > .5 && t > .06 || f.t < .5 && abs(this.wg) < .25 && this.v > .75 && this.meta && this.v > this.meta.v - .12)) continue; g = max(g, lg - Math.sqrt(max(.05, lg * lg - D * D))) } for (const f of c.piedi) if (f.t < 1 && f.t > .3) { const r = (1 - f.t) * f.T * .4, a = .10 * c.k * f.s, D = hypot(f.x1 - c.x - c.vx * r - a * cos(c.giro), f.z1 - c.z - c.vz * r + a * sin(c.giro)); g = max(g, (lg - Math.sqrt(max(.05, lg * lg - D * D))) * liscio(.3, .7, f.t)) } this.scesa = lerp(this.scesa ?? 0, stringi(g / c.k, 0, .30), 1 - exp(-dt * 22)); const gia = T_GIU(c); if (this.scesa > gia) c.T[B.ginocchia] += (this.scesa - gia) }
     const k = this.cl = lerp(this.cl ?? 0, this.caricoLato, 1 - exp(-dt * 13)); if (k < .01 || this.stare !== 'piedi') return; const s = c.turno ? 1 : -1 // regge l'altra gamba
     piu(c, k, { bx: s * .075, brz: -s * 3, sz: -s * 3, sx: 3, ginocchia: .02 })
   }

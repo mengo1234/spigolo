@@ -4,7 +4,7 @@
 import { banco } from './gesti-nodo.mjs'
 import { spawn } from 'node:child_process'
 if (!process.argv[2]) { // pezzi che non dipendono l'uno dall'altro: quattro alla volta
-  const coda = ['cammina', 'incontro', 'berretto', 'siede', 'mangia', 'assopito', 'dorme', 'ripensa', 'resa', 'vanto', 'inchino', 'botte', 'ozio', 'interrompe', 'peso', 'contatto', 'protetti', 'zuffa', 'scherzi', 'costo'], T0 = Date.now(), male = []; const uno = (n) => new Promise((ok) => { let t = ''; const f = spawn(process.execPath, [process.argv[1], n], { stdio: ['ignore', 'pipe', 'pipe'] }); for (const o of [f.stdout, f.stderr]) o.on('data', (x) => { t += x }); f.on('close', (e) => { if (e) male.push(n); console.log(t.trim().split('\n').filter((r) => !/^(passa|NON PASSA)$/.test(r)).join('\n')); ok() }) })
+  const coda = ['cammina', 'curve', 'incontro', 'berretto', 'siede', 'mangia', 'assopito', 'dorme', 'ripensa', 'resa', 'vanto', 'inchino', 'botte', 'ozio', 'interrompe', 'peso', 'contatto', 'protetti', 'zuffa', 'scherzi', 'costo'], T0 = Date.now(), male = []; const uno = (n) => new Promise((ok) => { let t = ''; const f = spawn(process.execPath, [process.argv[1], n], { stdio: ['ignore', 'pipe', 'pipe'] }); for (const o of [f.stdout, f.stderr]) o.on('data', (x) => { t += x }); f.on('close', (e) => { if (e) male.push(n); console.log(t.trim().split('\n').filter((r) => !/^(passa|NON PASSA)$/.test(r)).join('\n')); ok() }) })
   const solo = coda.pop(); await Promise.all([0, 1, 2, 3].map(async () => { while (coda.length) await uno(coda.shift()) })); await uno(solo); console.log(`${male.length ? 'NON PASSA: ' + male.join(', ') : 'passa'} in ${((Date.now() - T0) / 1000).toFixed(0)} s`); process.exit(male.length ? 1 : 0)
 }
 const B = await banco('.'), { K } = B, { Corpo, AZIONI, B: C } = await B.usa('movimenti'), { Posa } = await B.usa('persone-ossa'), { Mosse, Scherzi, GESTI, CALMA } = await B.usa('krampus-mosse')
@@ -16,6 +16,7 @@ const tu = (x = 0, z = 2.6, o = {}) => ({ x, y: 0, z, ...o }), LETTO = { x: 0, z
 // scene: [secondi, cosa] sul primo Krampus; M: il mondo
 const SCENE = {
   cammina: [14, [[.5, (k) => k.vai(2.4, 3)], [6, (k) => k.vai(-1, 1, { v: 1.2, giro: 0 })]]],
+  curve: [16, [[.3, (k) => k.vai(2, 2, { v: 1.4 })], [2.2, (k) => k.vai(-2, 1.5, { v: 1.4 })], [4.6, (k) => k.vai(1, -2, { v: 1.4 })], [6.6, (k) => k.vai(1.5, 2, { v: 1.4 })], [8, (k) => k.vai(-1.5, 0, { v: 1.4 })], [9.3, (k) => k.vai(2, .5, { v: 1.4 })]]],
   incontro: [12, [[.6, (k) => k.chiedi('fissa')], [3, (k) => k.chiedi('avanza')], [6.2, (k) => k.chiedi('spintone')], [9, (k) => k.chiedi('testata')]]],
   berretto: [10, [[.3, (k) => k.chiedi('berretto')], [6.5, (k) => k.chiedi('rende')]]],
   siede: [15, [[.2, (k) => k.siedi(SEDIA)], [10, (k) => k.alza()]]],

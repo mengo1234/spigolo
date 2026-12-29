@@ -115,6 +115,11 @@ Bomba muove spalle, peso e testa insieme alle braccia; Toni usa tutte e due le m
 - Richieste: `chiedi('fissa' | 'avanza' | 'spintone' | 'testata' | 'berretto' | 'rende' | 'resa' | 'rispetto' | 'vanto' | 'ride')`, fra loro `chiedi('pacca' | 'spallata' | 'corno', { altro })` o la classe `Scherzi([...])`; `vai(x, z, { v, giro })`, `siedi(posto, 'stravacca' | 'mangia' | 'dorme')`, `sdraia(letto)`, `alza()`, `urto(x, z, forza)`, `zuffa(casa)` (la `casa` di reazione.js), `prende(colpo)`, `smetti()`.
 - Eventi: spintone (x, z, forza), manca, testata, berretto, reso, pacca, spallata, corno, passo, rintocco (forza), petto, morso, russa, rutto, tonfo, resa, vinto, inchino, muro. Il berretto rubato sta nella mano destra finché `k.tiene`.
 - Campanacci: `k.campane.avanti` e `.lato` in radianti, già con peso, partenze, frenate e talloni. Mentre fissa si fermano e il rintocco cala.
-- Protetti: `protetto()` di armi.js, dentro 7 m o come bersaglio. Un gesto cattivo in corso si ferma e diventa un inchino.
+- Protetti: `protetto()` di armi.js, dentro 14 m (come krampus.js) o come bersaglio. Un gesto cattivo in corso si ferma e diventa un inchino.
 - Dopo la resa `k.rispetta` resta vero: ai gesti cattivi risponde col pugno sul petto.
-- Prova: `node prove/krampus-mosse.mjs` (mezzo minuto, senza schermo). Strisce: `prove/krampus-studio.mjs`.
+- Prova: `node prove/krampus-mosse.mjs` (mezzo minuto, senza schermo). Strisce: `prove/krampus-mosse-studio.mjs`.
+- **Agganciarli alla giornata:** `src/krampus-guida.js`. Per ogni Krampus: `const g = new Guida(mosse, k, { banda, origine, casa, finita, vede })`; a ogni quadro `g.passo(dt, { tu, vicini })` dopo `krampus.passo`; ogni evento `krampus:<nome>` col suo `chi` va a `g.sente(nome, d)`. Traduce stato, fase e posti (letti, fuoco, tavolo), chiama lei `finita(id, 'tu' | 'lui' | 'niente')`. Torna `false` quando il corpo non è suo: scia, salta o non si vede.
+- `rotta` (0 = verso −z) resta dentro krampus.js; il corpo usa solo `giro` (0 = verso +z). Passa tutto da `giroDa` e `rottaDa`.
+- Prova: `node prove/krampus-guida.mjs` (parte quando nel ramo c'è anche `src/krampus.js`). Sette minuti di villaggio con sette corpi, due casi diversi: tutti si siedono, di notte vanno a letto, con un bambino vicino solo inchini.
+- Difetto trovato così e corretto: girandosi stretto mentre riparte, un piede restava indietro e il bacino cadeva a 45 cm da terra. Ora il bacino scende prima, la velocità cambia direzione poco alla volta e il piede rimasto fuori si muove subito. Scena `curve` nella prova.
+- **Non ancora visti:** solo conti e figure schematiche. Mancano le strisce coi corpi veri e la partita.
