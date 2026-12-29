@@ -37,6 +37,6 @@ for quanti in (T,T//5):
     x=o.copy(); x.data=o.data.copy(); bpy.context.scene.collection.objects.link(x); [q.select_set(False) for q in bpy.context.scene.objects]; x.select_set(True); bpy.context.view_layer.objects.active=x; m=x.modifiers.new('d','DECIMATE'); m.ratio=min(1,quanti*1.55/n); bpy.ops.object.modifier_apply(modifier='d'); m=x.modifiers.new('t','TRIANGULATE'); bpy.ops.object.modifier_apply(modifier='t')
     k='' if quanti==T else '1'
     print('viste',visibili(x.data),'triangoli'); bpy.ops.object.mode_set(mode='OBJECT')
-    if not k: bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.smart_project(angle_limit=1.15,island_margin=.004,area_weight=.6); bpy.ops.object.mode_set(mode='OBJECT'); u=np.zeros(len(x.data.loops)*2,np.float32); x.data.uv_layers.active.data.foreach_get('uv',u); out['uv']=u.reshape(-1,3,2)
+    if not k: bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.smart_project(angle_limit=.96,island_margin=.003,area_weight=.6); bpy.ops.object.mode_set(mode='OBJECT'); u=np.zeros(len(x.data.loops)*2,np.float32); x.data.uv_layers.active.data.foreach_get('uv',u); out['uv']=u.reshape(-1,3,2)
     d=x.data; p=np.zeros(len(d.vertices)*3,np.float32); d.vertices.foreach_get('co',p); f=np.zeros(len(d.loops),np.int32); d.loops.foreach_get('vertex_index',f); out['p'+k]=p.reshape(-1,3); out['f'+k]=f.reshape(-1,3); print(k,len(f)//3)
 np.savez(a[1],**out)
