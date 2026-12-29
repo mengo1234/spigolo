@@ -22,4 +22,6 @@ let male = 0; try {
   const chi = await p.evaluate(() => chi); console.log('chi porta lo zaino', JSON.stringify(chi)); const L = [...chi.cresta.slice(0, 2), ...chi.lampo.slice(0, 2)]
   for (const [k, i] of L.entries()) for (const [q, m, s] of [['leggera', 'fermo', 1], ['leggera', 'curva', 1], ['leggera', 'fermo'], ['ultra', ['curva', 'raccolto'][k % 2]]]) { const r = await p.evaluate((i, q, m, s) => fila(i, q, m, s), i, q, m, s); console.log(i, q, m, s ? 'sagoma' : 'corpo', 'cucito in', r.ms, 'ms', r.visibili); writeFileSync(`${dir}/zaino-${i}-${q}-${m}${s ? '-sagoma' : ''}.jpg`, Buffer.from(r.jpg, 'base64')) }
 } finally { await b.close() }
+// la stessa scena in partita: dal menu, qualità leggera, la gente attorno alla partenza
+if ((process.argv[2] ?? 'dopo') === 'dopo' && process.env.GIOCO !== '0') { const { spawnSync } = await import('node:child_process'); if (spawnSync(process.execPath, ['prove/spigolo-tavola-visibile.mjs', 'dopo'], { stdio: 'inherit', timeout: 8 * 60000, env: { ...process.env, SALTO: '0', USCITE: (process.env.USCITE ?? 'prove/uscite/zaino') + '/gioco' } }).status !== 0) male++ }
 console.log(male ? `NO: ${male} errori` : 'tutto ok'); process.exit(male ? 1 : 0)
