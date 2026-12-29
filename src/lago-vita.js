@@ -4,12 +4,12 @@ import * as THREE from 'three'
 import { limita } from './corpo.js'
 import { cadi } from './caduta.js'
 import { vivo } from './vivo.js'
-import { CAMPO } from './lago-ghiaccio.js'
+import { CAMPO, PICCOLI } from './lago-ghiaccio.js'
 import { NOLEGGIO, arredo, formaDaube, formaDisco, formaLama, formaMazza, formaStock, vasca } from './lago-cose.js'
 import { Crepe, Solchi } from './lago-solchi.js'
 import { GhiaccioParla } from './ghiaccio-parla.js'
 import { Pattini } from './pattini.js'
-import { fermaCampo } from './hockey-conti.js'
+import { fermaCampo, fermaPiccoli } from './hockey-conti.js'
 import { HockeyLago } from './hockey-lago.js'
 import { Birilli } from './birilli-ghiaccio.js'
 import { GenteLago } from './lago-gente.js'
@@ -35,11 +35,11 @@ export class LagoVita {
   pattini() { const m = new Pattini(this.P, this); if (!this.dettoP) { this.dettoP = 1; this.avviso('Spingi di lato, inclinati per curvare, tira indietro per frenare', 'info', 3600) } return m }
 
   // ───────── Chi non passa attraverso sponde e porte
-  ferma(S, x0, z0, resta) { return this.acceso ? fermaCampo(S, x0, z0, resta) : 0 }
-  vicinoCampo(x, z) { return this.acceso && Math.abs(x - CAMPO.x) < CAMPO.a + 2 && Math.abs(z - CAMPO.z) < CAMPO.b + 2 }
-  fermaPedone(P, x0, z0) { const d = P.d; if (!this.vicinoCampo(d.x, d.z) || (d.y ?? 0) > this.y + 0.6) return; const S = (this.sP ??= {}); S.x = d.x; S.z = d.z; S.vx = P.vx; S.vz = P.vz; fermaCampo(S, x0, z0, 0, 0.24); d.x = S.x; d.z = S.z; P.vx = S.vx; P.vz = S.vz }
+  ferma(S, x0, z0, resta) { return this.acceso ? Math.max(fermaCampo(S, x0, z0, resta), fermaPiccoli(S, x0, z0)) : 0 }
+  vicinoCampo(x, z) { return this.acceso && (Math.abs(x - CAMPO.x) < CAMPO.a + 2 && Math.abs(z - CAMPO.z) < CAMPO.b + 2 || Math.hypot(x - PICCOLI.x, z - PICCOLI.z) < PICCOLI.r + 2) }
+  fermaPedone(P, x0, z0) { const d = P.d; if (!this.vicinoCampo(d.x, d.z) || (d.y ?? 0) > this.y + 0.6) return; const S = (this.sP ??= {}); S.x = d.x; S.z = d.z; S.vx = P.vx; S.vz = P.vz; fermaCampo(S, x0, z0, 0, 0.24); fermaPiccoli(S, x0, z0, 0.2); d.x = S.x; d.z = S.z; P.vx = S.vx; P.vz = S.vz }
   /** Chi arriva con gli sci: contro le sponde ci si ferma, e forte si cade. */
-  fermaSci(d, x0, z0) { if (!this.vicinoCampo(d.x, d.z)) return; const a = d.corsa ?? d.rotta, S = { x: d.x, z: d.z, vx: Math.sin(a) * d.v, vz: -Math.cos(a) * d.v }, c = fermaCampo(S, x0, z0, 0.1, 0.45); if (!c) return; d.x = S.x; d.z = S.z; d.v = Math.hypot(S.vx, S.vz) * 0.8; vivo.manda('hockey', { che: 'sponda', x: d.x, z: d.z, forza: limita(c / 10, 0.1, 1), corpo: true }); if (c > 5) { d.immune = 0; cadi(d, 'scontro', 0.6) } else if (d.v > 0.3) d.rotta = Math.atan2(S.vx, -S.vz) }
+  fermaSci(d, x0, z0) { if (!this.vicinoCampo(d.x, d.z)) return; const a = d.corsa ?? d.rotta, S = { x: d.x, z: d.z, vx: Math.sin(a) * d.v, vz: -Math.cos(a) * d.v }, c = Math.max(fermaCampo(S, x0, z0, 0.1, 0.45), fermaPiccoli(S, x0, z0, 0.45)); if (!c) return; d.x = S.x; d.z = S.z; d.v = Math.hypot(S.vx, S.vz) * 0.8; vivo.manda('hockey', { che: 'sponda', x: d.x, z: d.z, forza: limita(c / 10, 0.1, 1), corpo: true }); if (c > 5) { d.immune = 0; cadi(d, 'scontro', 0.6) } else if (d.v > 0.3) d.rotta = Math.atan2(S.vx, -S.vz) }
 
   passo(dt, d, S, A) {
     const c = this.M.paesaggio.centro, l = Math.hypot(d.x - c[0], d.z - c[1]); dt = Math.min(dt, 0.1); void S; void A

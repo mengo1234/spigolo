@@ -24,8 +24,8 @@ export class Solchi {
   lama(e, q, gratta = 0, rotta = 0) {
     if (!e) return; const dx = q.x - e.x, dz = q.z - e.z, l = Math.hypot(dx, dz); if (l < 0.004 || l > 1.2) return; const tr = limita(gratta / 3, 0, 1)
     // dritta è un filo di 9 mm (la lama ne fa 3, il ghiaccio attorno si sbianca); di traverso è larga quanto la lama vista da chi scivola
-    let wx = -dz / l, wz = dx / l, w = 0.007 + 0.003 * tr; if (tr > 0.05) { const a = Math.sin(rotta), b = -Math.cos(rotta), s = Math.abs(a * wx + b * wz); w = Math.max(w, 0.15 * s * tr); wx = wx * (1 - tr) + a * tr * Math.sign(a * wx + b * wz || 1); wz = wz * (1 - tr) + b * tr * Math.sign(a * wx + b * wz || 1); const m = Math.hypot(wx, wz) || 1; wx /= m; wz /= m }
-    this.tratto(e.x, e.z, q.x, q.z, wx * w, wz * w, 0.8 + 0.15 * tr, tr)
+    let wx = -dz / l, wz = dx / l, w = 0.0105; if (tr > 0.05) { const a = Math.sin(rotta), b = -Math.cos(rotta), s = Math.abs(a * wx + b * wz); w = Math.max(w, 0.15 * s * tr); wx = wx * (1 - tr) + a * tr * Math.sign(a * wx + b * wz || 1); wz = wz * (1 - tr) + b * tr * Math.sign(a * wx + b * wz || 1); const m = Math.hypot(wx, wz) || 1; wx /= m; wz /= m }
+    this.tratto(e.x, e.z, q.x, q.z, wx * w, wz * w, 0.95, tr)
   }
   tratto(x0, z0, x1, z1, wx, wz, forte, tr) {
     const i = this.k, p = this.P.array, s = this.S.array, y = this.y; this.k = (i + 1) % this.n; this.pieno = Math.max(this.pieno, i + 1)
