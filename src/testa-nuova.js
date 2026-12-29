@@ -1,0 +1,164 @@
+// Le teste nuove: forma dal modello di teste scansionate di Google (GNM Head, Apache 2.0), pelle dalle foto Rocketbox (MIT), capelli a ciocche. Si fanno con strumenti/volti-nuovi/.
+// Tutte hanno la stessa maglia: triangoli, mosse del viso e ossa stanno in comune.bin una volta sola, ognuno porta solo la sua forma e i suoi capelli.
+//   const t = await TestaNuova.nasce('ragazza') · t.segui(posa) mette le ossa · t.viso({ apri, sorriso, … }) · t.guarda(gradiX, gradiY) · t.livello(0..2)
+import * as THREE from 'three'
+
+export let DOVE = `${import.meta.env?.BASE_URL ?? '/'}gente/teste/`
+export const dove = (d) => { DOVE = d }
+const TIPI = { i2: Int16Array, u2: Uint16Array, i1: Int8Array, u1: Uint8Array, f4: Float32Array, u4: Uint32Array }, FONDO = { i2: 32767, u2: 65535, i1: 127, u1: 255 }
+const prende = async (n) => { const [J, b] = await Promise.all([fetch(DOVE + n + '.json').then((r) => { if (!r.ok) throw new Error('testa ' + n + ': ' + r.status); return r.json() }), fetch(DOVE + n + '.bin').then((r) => r.arrayBuffer())]); return { J, b } }
+/** I numeri di una voce del file: q = { t tipo, o dove, n quanti, s scala }. Quelli interi (indici) restano com'erano. */
+const crudi = (b, q) => new TIPI[q.t](b, q.o, q.n)
+const numeri = (b, q) => { const a = crudi(b, q); if (q.t === 'f4') return a; const k = (q.t === 'u1' && q.s === 2) ? 1 : (q.s < 1.00001 && q.s > 1 ? 1 : q.s) / FONDO[q.t], o = new Float32Array(q.n); for (let i = 0; i < q.n; i++) o[i] = a[i] * k; return o }
+
+// ───────── Le trame e i materiali
+const TL = new THREE.TextureLoader(), FOTO = {}
+const foto = (n, colore) => FOTO[n] ??= TL.loadAsync(DOVE + n).then((t) => { t.flipY = false; t.anisotropy = 8; t.colorSpace = colore ? THREE.SRGBColorSpace : THREE.NoColorSpace; return t })
+/** Entra nella luce di three: sostituisce la risposta alla luce diretta e lascia al loro posto ombre, nebbia e luce del cielo. */
+const luce = (sh, testa, corpo) => { sh.fragmentShader = sh.fragmentShader.replace('#include <lights_physical_pars_fragment>', `#include <lights_physical_pars_fragment>\n${testa}\nvoid Mia(const in IncidentLight directLight, const in vec3 geometryPosition, const in vec3 geometryNormal, const in vec3 geometryViewDir, const in vec3 geometryClearcoatNormal, const in PhysicalMaterial material, inout ReflectedLight reflectedLight){ ${corpo} }\n#undef RE_Direct\n#define RE_Direct Mia`) }
+const vertici = (sh) => {
+  sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 ext; attribute vec3 tan3; varying vec4 vE; varying vec3 vTg; varying vec2 vU; varying vec3 vNg;')
+    .replace('#include <fog_vertex>', '#include <fog_vertex>\nvE = ext; vec3 tg_ = tan3;\n#ifdef USE_SKINNING\ntg_ = (skinMatrix * vec4(tan3, 0.)).xyz;\n#endif\nvTg = normalize(normalMatrix * tg_); vU = uv; vNg = normalize(normalMatrix * objectNormal);')
+  sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vE; varying vec3 vTg; varying vec2 vU; varying vec3 vNg;')
+}
+function pelle(col, nor, J, tono) {
+  const m = new THREE.MeshPhysicalMaterial({ map: col, normalMap: nor, normalScale: new THREE.Vector2(.9, .9), roughness: .5, specularIntensity: .75, color: new THREE.Color(...tono) }); m.name = 'testa-nuova'; m.customProgramCacheKey = () => 'testa-nuova-pelle'
+  m.onBeforeCompile = (sh) => {
+    vertici(sh); sh.uniforms.radice = { value: new THREE.Color(...J.tinta.slice(0, 3)) }
+    luce(sh, '', `
+      float g = dot(normalize(vNg), directLight.direction), n = dot(geometryNormal, directLight.direction);
+      // la luce entra nella pelle: il rosso gira oltre il bordo dell'ombra, il blu no
+      vec3 w = vec3(.17, .075, .05), a = vec3(mix(n, g, .75), mix(n, g, .35), mix(n, g, .15)), d = clamp((a + w) / ((1. + w) * (1. + w)), 0., 1.);
+      reflectedLight.directDiffuse += d * directLight.color * BRDF_Lambert(material.diffuseColor);
+      float N = saturate(n); if (N > 0.) { PhysicalMaterial q = material; q.roughness = .60; vec3 s1 = BRDF_GGX(directLight.direction, geometryViewDir, geometryNormal, q); q.roughness = .34; s1 = mix(s1, BRDF_GGX(directLight.direction, geometryViewDir, geometryNormal, q), .28); reflectedLight.directSpecular += N * directLight.color * s1; }`)
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 radice;').replace('#include <map_fragment>', `#include <map_fragment>
+      float grana = fract(sin(dot(floor(vU * 2400.), vec2(12.9, 78.2))) * 43758.5), rad = smoothstep(.12, .90, vE.y + .30 * (grana - .5) * smoothstep(.02, .2, vE.y)); diffuseColor.rgb = mix(diffuseColor.rgb, radice * .75, rad * .86);
+      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.42, .16, .12), max(vE.z * .75, 0.)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.10, .018, .014), vE.w);`)
+      .replace('#include <aomap_fragment>', `float ao = mix(1., vE.x, .8); vec3 aoc = pow(vec3(ao), vec3(.75, 1.05, 1.15)); float dentro = 1. - vE.w; reflectedLight.indirectDiffuse *= aoc * mix(.10, 1., dentro); reflectedLight.indirectSpecular *= ao * ao * (1. - .8 * rad) * dentro; reflectedLight.directSpecular *= smoothstep(.2, .7, vE.x) * (1. - .85 * rad) * dentro; reflectedLight.directDiffuse *= mix(vec3(1.), aoc, .35);`)
+  }
+  return m
+}
+function capelli(t, J, ciglia) {
+  const m = new THREE.MeshPhysicalMaterial({ side: THREE.DoubleSide, roughness: .55, alphaTest: ciglia ? 0 : .30, alphaToCoverage: !ciglia, color: 0xffffff }); if (!ciglia) m.map = t; m.name = ciglia ? 'ciglia-nuove' : 'capelli-nuovi'; m.customProgramCacheKey = () => m.name
+  m.onBeforeCompile = (sh) => {
+    vertici(sh); if (ciglia) { sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', 'diffuseColor.rgb = vec3(.012, .008, .006);').replace('#include <aomap_fragment>', 'reflectedLight.indirectSpecular *= .15;'); return }
+    sh.uniforms.scuro = { value: new THREE.Color(...J.tinta.slice(0, 3)) }; sh.uniforms.chiaro = { value: new THREE.Color(...J.tinta.slice(3)) }
+    luce(sh, 'float gT_ = 0., gO_ = 1.; vec3 gC_ = vec3(0.);', `
+      vec3 T = normalize(vTg + geometryNormal * gT_), L = directLight.direction, V = geometryViewDir, H = normalize(L + V); float tl = dot(T, L), s_ = sqrt(max(0., 1. - tl * tl)), nl = dot(geometryNormal, L);
+      float avvolto = clamp((nl + .45) / 1.45, 0., 1.); reflectedLight.directDiffuse += directLight.color * BRDF_Lambert(material.diffuseColor) * mix(s_, 1., .3) * avvolto * gO_;
+      float a1 = dot(normalize(T + geometryNormal * .10), H), a2 = dot(normalize(T - geometryNormal * .16), H), p1 = pow(max(0., 1. - a1 * a1), 60.), p2 = pow(max(0., 1. - a2 * a2), 14.);
+      reflectedLight.directSpecular += directLight.color * gO_ * smoothstep(-.1, .45, nl) * (vec3(.032) * p1 + gC_ * .26 * p2);
+      reflectedLight.directDiffuse += directLight.color * gC_ * .10 * pow(saturate(dot(-V, L)), 5.) * gO_;`)
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 scuro, chiaro;').replace('#include <map_fragment>', `vec4 tt = texture2D(map, vU); float lod = max(0., log2(max(length(dFdx(vU * 1024.)), length(dFdy(vU * 1024.)))));
+      diffuseColor.a = tt.a * (1. + lod * .30) * smoothstep(0., .11, vE.x + .02 + (tt.r - .7) * .22);
+      float fondo = clamp(vE.w, 0., 1.); vec3 cc = mix(scuro, chiaro, clamp(tt.r * .75 + (vE.y - .5) * .30 + (vE.z - .5) * .35 + vE.x * .22 - .12, 0., 1.)); cc *= mix(.62, 1.1, tt.g); diffuseColor.rgb = cc;`)
+      .replace('#include <lights_fragment_begin>', 'gT_ = (tt.r - .7) * .25; gO_ = mix(.50, 1., smoothstep(0., .7, fondo)) * mix(.65, 1., smoothstep(0., .2, vE.x)); gC_ = diffuseColor.rgb;\n#include <lights_fragment_begin>')
+      .replace('#include <aomap_fragment>', 'reflectedLight.indirectDiffuse *= gO_ * 1.7; reflectedLight.indirectSpecular *= gO_ * .22;')
+  }
+  return m
+}
+function semplice(che, t) {
+  if (che === 'cornea') return new THREE.MeshPhysicalMaterial({ color: 0, transparent: true, roughness: .03, blending: THREE.AdditiveBlending, depthWrite: false, specularIntensity: 1, envMapIntensity: 1.1 })
+  const m = new THREE.MeshPhysicalMaterial(che === 'occhio' ? { map: t, roughness: .4, specularIntensity: .3 } : { roughness: .22, color: 0xffffff }); m.name = che + '-nuovo'; m.customProgramCacheKey = () => m.name
+  m.onBeforeCompile = (sh) => {
+    vertici(sh); sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', che === 'occhio' ? '#include <map_fragment>\ndiffuseColor.rgb *= vE.x * vec3(.76, .70, .66);' : 'diffuseColor.rgb = (vE.y < .5 ? vec3(.72, .62, .47) : vE.y < 1.5 ? vec3(.40, .11, .09) : vec3(.42, .12, .10)) * mix(.35, 1., vE.x);')
+    if (che === 'bocca') sh.fragmentShader = sh.fragmentShader.replace('#include <aomap_fragment>', 'reflectedLight.indirectDiffuse *= vec3(1., .82, .70) * vE.x; reflectedLight.indirectSpecular *= .10 * vE.x;') // in bocca il cielo non si specchia
+  }
+  return m
+}
+
+// ───────── La maglia
+let COMUNE = null
+const comune = () => COMUNE ??= prende('comune').then(({ J, b }) => {
+  const C = { J, pezzi: {} }
+  for (const [n, q] of Object.entries(J.pezzi)) C.pezzi[n] = { v: q.v, che: q.che, da: q.da && crudi(b, q.da), idx: q.idx.map((x) => x && new THREE.BufferAttribute(crudi(b, x), 1)), uv: q.uv && new THREE.BufferAttribute(crudi(b, q.uv), 2, true), ext2: q.ext2 && crudi(b, q.ext2), oi: q.oi && new THREE.BufferAttribute(crudi(b, q.oi), 4), op: q.op && new THREE.BufferAttribute(crudi(b, q.op), 4, true), mosse: q.mosse?.map((x) => numeri(b, x)), mosseN: q.mosseN?.map((x) => numeri(b, x)) }
+  return C
+}).catch((e) => { COMUNE = null; throw e })
+const fisso = (v, osso) => { const i = new Uint8Array(v * 4), w = new Uint8Array(v * 4); for (let k = 0; k < v; k++) { i[k * 4] = osso; w[k * 4] = 255 } return [new THREE.BufferAttribute(i, 4), new THREE.BufferAttribute(w, 4, true)] }
+const zeri = {}, tre = (v) => zeri[v] ??= new THREE.BufferAttribute(new Float32Array(v * 3), 3), due = (v) => zeri['d' + v] ??= new THREE.BufferAttribute(new Float32Array(v * 2), 2)
+const liscio = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }
+/** Una mano di ciocche: dalle linee del file ai nastri, tre livelli di triangoli. base: il centro della testa, per sapere dove i capelli lunghi passano dal capo alle spalle. */
+function nastri(b, q, C, base) {
+  const { m, q: n } = q, [tondo, punta] = q.forma, P = numeri(b, q.P), NN = numeri(b, q.NN), larg = numeri(b, q.larg), col = numeri(b, q.col), alfa = numeri(b, q.alfa), tinta = numeri(b, q.tinta), strato = numeri(b, q.strato), v = m * n * 2, c = C.J.centro
+  const pos = new Float32Array(v * 3), nor = new Float32Array(v * 3), tan = new Float32Array(v * 3), uv = new Float32Array(v * 2), ext = new Float32Array(v * 4), oi = new Uint8Array(v * 4), op = new Uint8Array(v * 4), e = punta < .9 ? 2 : 1.3
+  for (let i = 0; i < m; i++) for (let j = 0; j < n; j++) {
+    const k = i * n + j, a = (i * n + Math.max(0, j - 1)) * 3, z = (i * n + Math.min(n - 1, j + 1)) * 3; let tx = P[z] - P[a], ty = P[z + 1] - P[a + 1], tz = P[z + 2] - P[a + 2], l = Math.hypot(tx, ty, tz) || 1; tx /= l; ty /= l; tz /= l
+    const nx = NN[k * 3], ny = NN[k * 3 + 1], nz = NN[k * 3 + 2]; let bx = ty * nz - tz * ny, by = tz * nx - tx * nz, bz = tx * ny - ty * nx; l = Math.hypot(bx, by, bz) || 1; bx /= l; by /= l; bz /= l
+    const ox = by * tz - bz * ty, oy = bz * tx - bx * tz, oz = bx * ty - by * tx, t = j / (n - 1), w = larg[i] * (1 - punta * t ** e) * Math.min(1, .6 + t * 4) * .5, y = P[k * 3 + 1] + c[1], giu = q.che === 'ciglia' ? 0 : .72 * (1 - liscio(base[1] - .26, base[1] - .12, y))
+    for (const s of [0, 1]) { const o = k * 2 + s, d = s ? 1 : -1; pos[o * 3] = P[k * 3] + c[0] + bx * w * d; pos[o * 3 + 1] = y + by * w * d; pos[o * 3 + 2] = P[k * 3 + 2] + c[2] + bz * w * d; const px = ox + bx * tondo * d, py = oy + by * tondo * d, pz = oz + bz * tondo * d, h = Math.hypot(px, py, pz) || 1; nor[o * 3] = px / h; nor[o * 3 + 1] = py / h; nor[o * 3 + 2] = pz / h; tan[o * 3] = tx; tan[o * 3 + 1] = ty; tan[o * 3 + 2] = tz
+      uv[o * 2] = col[i] / 4 + (s ? .244 : .006); uv[o * 2 + 1] = t * alfa[i]; ext[o * 4] = t; ext[o * 4 + 1] = tinta[i * 2]; ext[o * 4 + 2] = tinta[i * 2 + 1]; ext[o * 4 + 3] = strato[i]; oi[o * 4] = 2; oi[o * 4 + 1] = 0; op[o * 4 + 1] = Math.round(giu * 255); op[o * 4] = 255 - op[o * 4 + 1] }
+  }
+  const g = new THREE.BufferGeometry(), idx = []; for (const [k, A, s] of [['position', pos, 3], ['normal', nor, 3], ['tan3', tan, 3], ['uv', uv, 2], ['ext', ext, 4], ['skinIndex', oi, 4]]) g.setAttribute(k, new THREE.BufferAttribute(A, s)); g.setAttribute('skinWeight', new THREE.BufferAttribute(op, 4, true))
+  // da lontano meno nodi: fitti vicino alla cute, dove il capo è curvo, e la prima mano resta intera perché copre
+  const nodi = [[...Array(n).keys()], n > 8 ? [0, 1, 2, 4, 6, 9, n - 1] : [...Array(n).keys()].filter((j) => j % 2 === 0 || j === n - 1), n > 8 ? [0, 2, 4, 8, n - 1] : [0, n >> 1, n - 1]]
+  for (const l of [0, 1, 2]) { const I = [], N = nodi[l]; if (q.che === 'ciglia' ? l < 2 : !(l === 2 && strato[0] >= .6)) for (let i = 0; i < m; i++) { if (q.che === 'ciglia' ? l && i % 2 : l === 2 && strato[0] >= .3 && i % 2) continue; for (let x = 0; x + 1 < N.length; x++) { const a = (i * n + N[x]) * 2, z = (i * n + N[x + 1]) * 2; I.push(a, a + 1, z, a + 1, z + 1, z) } } idx.push(I.length ? new THREE.BufferAttribute(v > 65535 ? new Uint32Array(I) : new Uint16Array(I), 1) : null) }
+  if (q.da) { const da = numeriDa(b, q.da), M = C.pezzi.pelle0.mosse; g.userData.mosse = M.map((T) => { const o = new Float32Array(v * 3); for (let i = 0; i < m; i++) for (let j = 0; j < n * 2; j++) for (let x = 0; x < 3; x++) o[(i * n * 2 + j) * 3 + x] = T[da[i] * 3 + x]; return o }) }
+  return { g, idx }
+}
+const numeriDa = (b, q) => crudi(b, q)
+const OMBRA = {}
+
+export class TestaNuova {
+  /** nome: il file. tono: moltiplica la pelle [r, g, b]; occhi e tinta (6 numeri: capelli scuri e chiari) al posto di quelli del file. */
+  static async nasce(nome, { tono = [1, 1, 1], occhi, tinta } = {}) {
+    const [C, { J, b }] = await Promise.all([comune(), prende(nome)]); if (occhi) J.occhi = occhi; if (tinta) J.tinta = tinta
+    const [c, n, ci, oc] = await Promise.all([foto(J.foto + '_c.jpg', 1), foto(J.foto + '_n.jpg'), foto('ciocche.png'), foto('occhio_' + J.occhi + '.jpg', 1)]); return new TestaNuova(nome, C, J, b, { c, n, ci, oc }, tono)
+  }
+  constructor(nome, C, J, b, T, tono) {
+    this.nome = nome; this.J = J; this.C = C; const G = this.gruppo = new THREE.Group(); G.name = 'testa-nuova:' + nome; this.maglie = []; this.mosse = Object.fromEntries(C.J.mosse.map((n, i) => [n, i])); this.L = -1
+    // sette ossa sue: le prime cinque seguono la persona, le ultime due sono gli occhi
+    this.ossa = C.J.ossa.map((n) => { const o = new THREE.Bone(); o.name = n; o.matrixAutoUpdate = false; G.add(o); return o }); this.scheletro = new THREE.Skeleton(this.ossa, this.ossa.map(() => new THREE.Matrix4()))
+    const M = { pelle: pelle(T.c, T.n, J, tono), capelli: capelli(T.ci, J), ciglia: capelli(null, J, true), occhio: semplice('occhio', T.oc), cornea: semplice('cornea'), bocca: semplice('bocca') }; this.materiali = M
+    const cen = C.J.centro, metti = (che, g, idx, mosse, normali) => {
+      if (mosse) { g.morphTargetsRelative = true; g.morphAttributes.position = mosse.map((x, i) => { const a = new THREE.BufferAttribute(C.J.mosse[i] === 'chiudi' ? x.map((y) => y * J.palpebre) : x, 3); a.name = C.J.mosse[i]; return a }); if (normali) g.morphAttributes.normal = normali.map((x) => new THREE.BufferAttribute(x, 3)) }
+      g.setIndex(idx[0]); const m = new THREE.SkinnedMesh(g, M[che]); m.name = che; m.frustumCulled = false; m.castShadow = che === 'pelle' || che === 'capelli'; m.receiveShadow = che !== 'cornea'; M[che].shadowSide = THREE.DoubleSide; m.renderOrder = che === 'cornea' ? 5 : 0; m.userData.idx = idx; m.userData.finito = true; if (mosse) m.updateMorphTargets()
+      if (che === 'capelli') m.customDepthMaterial = OMBRA.capelli ??= new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: T.ci, alphaTest: .5 }); m.bind(this.scheletro, new THREE.Matrix4()); G.add(m); this.maglie.push(m)
+    }
+    for (const [n, q] of Object.entries(J.pezzi)) {
+      const p = C.pezzi[n], v = p.v, P = numeri(b, q.pos), g = new THREE.BufferGeometry(), che = n.slice(0, -1), lato = +n.at(-1); for (let i = 0; i < P.length; i++) P[i] += cen[i % 3]
+      g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(crudi(b, q.nor), 3, true)); g.setAttribute('uv', p.uv ?? (q.uv ? new THREE.BufferAttribute(crudi(b, q.uv), 2, true) : due(v))); g.setAttribute('tan3', tre(v))
+      const E = new Float32Array(v * 4), e = q.ext && crudi(b, q.ext); for (let i = 0; i < v; i++) if (che === 'pelle') { E[i * 4] = e[i * 2] / 255; E[i * 4 + 1] = e[i * 2 + 1] / 255; E[i * 4 + 2] = p.ext2[i * 2] / 255; E[i * 4 + 3] = p.ext2[i * 2 + 1] / 255 } else if (che === 'occhio') E[i * 4] = e[i] / 255; else if (che === 'bocca') { E[i * 4 + 1] = p.che; E[i * 4] = .25 + .75 * liscio(base2(J) + .015, base2(J) + .05, P[i * 3 + 2]) }
+      g.setAttribute('ext', new THREE.BufferAttribute(E, 4)); const [oi, op] = p.oi ? [p.oi, p.op] : fisso(v, che === 'occhio' || che === 'cornea' ? 5 + lato : 2); g.setAttribute('skinIndex', oi); g.setAttribute('skinWeight', op); metti(che, g, p.idx, p.mosse, p.mosseN)
+    }
+    for (const q of J.strisce) { const { g, idx } = nastri(b, q, C, J.base), mo = g.userData.mosse; delete g.userData.mosse; metti(q.che, g, idx, mo) }
+    this.w = new Float32Array(C.J.mosse.length); this.sguardo = [0, 0]; this.livello(0)
+  }
+  livello(l) { if (l === this.L) return; this.L = l; for (const m of this.maglie) { const I = m.userData.idx[l]; m.visible = !!I; if (I) m.geometry.setIndex(I) } }
+  /** I pesi delle mosse per nome, 0..1. Quelli che mancano vanno a zero. */
+  viso(p) { const w = this.w; w.fill(0); for (const n in p) if (n in this.mosse) w[this.mosse[n]] = p[n]; for (const m of this.maglie) if (m.morphTargetInfluences) for (let i = 0; i < w.length; i++) m.morphTargetInfluences[i] = w[i] }
+  /** Gradi: x verso la sua sinistra, y in su. */
+  guarda(x, y) { this.sguardo[0] = x; this.sguardo[1] = y }
+  /** P: la Posa (persone-ossa.js) dopo avanti(); K: persone-corpo.js. Il gruppo sta dove sta la maglia del corpo, con la sua stessa scala. */
+  segui(P, K) {
+    for (let i = 0; i < 5; i++) { const o = K.INDICE[this.ossa[i].name], r = K.RIPOSO[o]; this.osso(i, P, o, r) }
+    const T = this.ossa[2].matrix, [x, y] = this.sguardo; for (const l of [0, 1]) { const c = this.J.centri[l]; A.makeRotationFromEuler(E1.set(-y * RAD, x * RAD, 0, 'YXZ')); B.makeTranslation(-c[0], -c[1], -c[2]); this.ossa[5 + l].matrix.makeTranslation(c[0], c[1], c[2]).multiply(A).multiply(B).premultiply(T); this.ossa[5 + l].matrixWorldNeedsUpdate = true }
+  }
+  osso(i, P, o, r) { const k = P.scala; Q.fromArray(P.R, o * 4); this.ossa[i].matrix.compose(V.set(P.P[o * 3] * k, P.P[o * 3 + 1] * k, P.P[o * 3 + 2] * k), Q, U.setScalar(k)).multiply(B.makeTranslation(-r[0], -r[1], -r[2])); this.ossa[i].matrixWorldNeedsUpdate = true }
+  /** Un cappello sopra i capelli. punti: i suoi, nello spazio a riposo della testa. Sotto il bordo i capelli si schiacciano sul capo, sopra rientrano nella cute. Torna di quanto va allargato perché la testa ci stia. */
+  calza(punti) {
+    const c = this.J.base, N = 48, H = 24, P = this.maglie[0].geometry.attributes.position.array, capo = new Float32Array(N * H), dentro = new Float32Array(N * H).fill(9), orlo = new Float32Array(N).fill(9)
+    const via = (x, y, z) => { X = x - c[0]; Y = y - c[1]; Z = z - c[2]; R = Math.hypot(X, Y, Z) || 1e-6; I = Math.floor((Math.atan2(X, Z) / 6.28318 + .5) * N) % N; J = Math.min(H - 1, Math.floor(Math.acos(Math.max(-1, Math.min(1, Y / R))) / Math.PI * H)); return I * H + J }; let X, Y, Z, R, I, J
+    for (let i = 0; i < P.length; i += 3) { const k = via(P[i], P[i + 1], P[i + 2]); capo[k] = Math.max(capo[k], R) }
+    for (let giro = 0; giro < 4; giro++) for (let i = 0; i < N; i++) for (let j = 0; j < H; j++) if (!capo[i * H + j]) capo[i * H + j] = Math.max(capo[(i + 1) % N * H + j], capo[(i + N - 1) % N * H + j], j ? capo[i * H + j - 1] : 0, j < H - 1 ? capo[i * H + j + 1] : 0)
+    for (let i = 0; i < punti.length; i += 3) { const k = via(punti[i], punti[i + 1], punti[i + 2]); dentro[k] = Math.min(dentro[k], R); if (Math.hypot(X, Z) > .055) orlo[I] = Math.min(orlo[I], punti[i + 1]) }
+    for (let i = 0; i < N; i++) { orlo[i] = Math.max(orlo[i], c[1] - .03); if (orlo[i] > 8) orlo[i] = c[1] + .06 } const bordo = orlo.map((y, i) => (orlo[(i + N - 1) % N] + 2 * y + orlo[(i + 1) % N]) / 4), stretti = []
+    for (let i = 0; i < N * H; i++) if (dentro[i] < 9 && capo[i] && i % H < H * .42) stretti.push((capo[i] + .002) / dentro[i]); stretti.sort((a, b) => a - b); const largo = Math.min(1.14, Math.max(1, stretti[Math.floor(stretti.length * .93)] ?? 1))
+    for (const m of this.maglie) if (m.name === 'capelli') { const A = m.geometry.attributes.position, p = A.array; for (let i = 0; i < p.length; i += 3) { const y = p[i + 1]; if (y < c[1] - .10) continue; const k = via(p[i], y, p[i + 2]), su = y - bordo[I]; if (su < -.07) continue; const r = capo[k], vuole = su > .004 ? r - .006 : Math.min(R, r + .004), t = liscio(-.07, -.008, su), n = R + (vuole - R) * t; p[i] = c[0] + X / R * n; p[i + 1] = c[1] + Y / R * n; p[i + 2] = c[2] + Z / R * n } A.needsUpdate = true }
+    return largo
+  }
+  libera() { this.gruppo.removeFromParent(); for (const m of this.maglie) m.geometry.dispose(); for (const n in this.materiali) this.materiali[n].dispose(); this.scheletro.dispose() }
+}
+const base2 = (J) => J.base[2], RAD = Math.PI / 180, A = new THREE.Matrix4(), B = new THREE.Matrix4(), Q = new THREE.Quaternion(), V = new THREE.Vector3(), U = new THREE.Vector3(), E1 = new THREE.Euler()
+
+const lim = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), PESI = {}
+/** Dai canali di chi parla (volti.js: v, nove numeri; bocca-parla.js: pesi e forma della bocca) alle mosse vere della testa. X: volto-vivo.js, il sorriso da una parte e gli occhi socchiusi. */
+export function mosseDa(M, v, pesi, F, X, out = PESI) {
+  const chiuse = lim(F?.chiuse ?? 0), voce = lim(F?.voce ?? 0), so = Math.max(0, v[M.sorriso]), ro = lim(v[M.stretta]), apri = Math.max(0, v[M.apri]) * (1 - .94 * chiuse), br = Math.max(0, v[M.broncio]), so2 = v[M.sopracciglia], ira = lim(v[M.rabbia], 0, 1.2), mezzo = X?.mezzo ?? 0, sx = (X?.lato ?? 1) > 0
+  // il sorriso è a labbra chiuse; i denti si vedono solo quando ride o quando sorride forte
+  const denti = lim((so - .72) / .5) * (1 - .6 * chiuse), dolce = lim(so, 0, 1) * (1 - .85 * denti) * (1 - .45 * voce)
+  out.sorrisoS = dolce * .85 + (sx ? .7 : .12) * mezzo; out.sorrisoD = dolce * .85 + (sx ? .12 : .7) * mezzo; out.riso = denti * .8 + .12 * so * voce * (1 - chiuse); out.apri = apri * .92
+  out.tonda = ro * lim(apri * 3); out.stretta = ro * (1 - lim(apri * 3)) * .85; out.sigilla = lim(chiuse * .8 + .3 * (pesi?.[1] ?? 0)); out.denti = lim((pesi?.[4] ?? 0) * .7 + .55 * (pesi?.[2] ?? 0)) * (1 - chiuse)
+  out.triste = lim(br * .8) * (1 - .5 * voce); out.pena = lim((X?.interne ?? 0) * .9 + br * .25) * (1 - lim(ira)); out.stupore = lim(so2, -.2, 1.1); out.ira = ira * .95
+  out.chiudi = lim(v[M.palpebre] + .33 * (X?.socchiude ?? 0) + .10 * so - .14 * v[M.guardaY] - .16 * lim(so2), -.12, 1)
+  return out
+}

@@ -8,3 +8,6 @@ Ordine, copiando questi file in una cartella di lavoro: `combacia.py tu` (dalla 
 Prima di `fai.py`: `espressioni.py` (serve anche `gnm/expression_decoder_model.npz`) e `mosse.py` (le undici mosse del viso).
 `fai.py` e `vedi.py` vogliono anche `sesso.npz`: media di 300 donne (`F`) e 300 uomini (`M`) di `gnm.persona(s, sesso, 2)`.
 Alla luce del gioco: `prove/volto-nuovo.html` con `prove/volto-nuovo.mjs`; legge i file da `prove/uscite/volti-nuovi/`.
+
+Per il gioco: `leggere.mjs <lavoro>/fatti <nome>` (versioni leggere, basta la prima persona della lista) e poi `RADICE=$PWD python strumenti/volti-nuovi/impacca.py <lavoro> public/gente/teste ragazza uomo …`: triangoli, mosse e ossa stanno una volta sola in `comune.bin`, ogni persona pesa circa 450 KB.
+Controlli: `node prove/testa-nuova-conti.mjs` (senza browser), `prove/volto-nuovo.mjs` e `prove/testa-attore.mjs` (col turno del PC).

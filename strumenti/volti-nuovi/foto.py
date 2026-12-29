@@ -20,6 +20,10 @@ X=C*np.clip(gf(Mi,8)*2-1,0,1)[...,None]; w=np.clip(gf(Mi,8)*2-1,0,1)[...,None]; 
 # angoli della bocca: la riga scura oltre il labbro si spegne
 yy,xx=np.mgrid[:2048,:2048]
 for cx in ((910,1138) if chi[0]=='m' else (916,1132)): a=np.exp(-(((xx-cx)/20)**2+((yy-829)/15)**2)**2)[...,None]; X=X*(1-a)+a*np.maximum(X,np.stack([gf(X[700:960,800:1250,i],16) for i in range(3)],2).mean((0,1))*0+X[850:870,cx-20:cx+20].mean((0,1))*.92)
+# ciglia dipinte: attorno agli occhi i tratti scuri e sottili si chiudono (le ciglia vere sono maglie), restano la piega e il filo della palpebra
+from scipy.ndimage import maximum_filter as mx, minimum_filter as mn
+for cx in (476*k,626*k):
+    x0,x1,y0,y1=int(cx-75*k),int(cx+75*k),int(285*k),int(362*k); Z=X[y0:y1,x0:x1]; ch=np.stack([gf(mn(mx(Z[...,i],23),23),3) for i in range(3)],2); u=(xx[y0:y1,x0:x1]-cx)/k; v=(yy[y0:y1,x0:x1]-313*k)/k; e=np.hypot(u/37,v/13.5); a=np.clip((e-.93)/.08,0,1)*np.clip((2.1-e)/.4,0,1)*np.clip((v+3+np.maximum(0,abs(u)-30)*.9)/4,0,1); t=(ch-Z).mean(2)/ch.mean(2); a=gf(np.maximum(a*np.clip((mx(t,5)-.13)/.12,0,1),0),1.2)[...,None]; ch=ch*(1+.05*gr[y0:y1,x0:x1,None]*.5); X[y0:y1,x0:x1]=Z*(1-a)+np.maximum(Z,ch)*a
 # via le ombre grosse della foto (sotto il mento, fianchi del naso): la luce la fa il gioco
 L=X@[.21,.72,.07]; B=np.exp(gf(np.log(L+1e-4),70)); rif=np.exp(np.log(B[700:1000,700:1350]).mean()); X*=(np.clip(rif/B,.6,1.9)**.65)[...,None]
 Image.fromarray((np.clip(X,0,1)**(1/2.2)*255).round().astype(np.uint8)).save(f'{fuori}/{chi}_c.jpg',quality=93)
