@@ -6,7 +6,8 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 const versione = process.argv[2]; if (!['prima', 'dopo'].includes(versione)) { console.error('Scrivi prima o dopo'); process.exit(2) }
-const DOVE = join(process.env.USCITE ?? fileURLToPath(new URL('uscite/trama', import.meta.url)), 'trama-' + versione); mkdirSync(DOVE, { recursive: true })
+const STORIE = !!process.env.STORIE // le quattro storie personali: prove/spigolo-storie.mjs
+const DOVE = join(process.env.USCITE ?? fileURLToPath(new URL('uscite/trama', import.meta.url)), (STORIE ? 'storie-' : 'trama-') + versione); mkdirSync(DOVE, { recursive: true })
 const MISURE = { telefono: [412, 915], steso: [915, 412], computer: [1280, 800] }
 // m: missione, i: tappa, s: metri sciati prima della foto; d: proposta; scena: tappa parlata; riga: quale battuta; scelta: ci si ferma alla domanda; chi: la presenza nel mondo
 const SCENE = {
@@ -20,6 +21,15 @@ const SCENE = {
   'firma-fuga': { m: 'firma', tipo: 'fuga', s: 90 }, 'firma-scelta': { m: 'firma', scena: 2, scelta: 1 }, 'fine-zero': { m: 'firma', scena: 2, fine: 'zero', riga: 2 }, 'fine-sette': { m: 'firma', scena: 2, fine: 'sette', riga: 0 }, 'fine-tutti': { m: 'firma', scena: 2, fine: 'tutti', riga: 1 },
   'mondo-zero': { chi: 'ilse', epilogo: 'zero' }, 'mondo-sette': { chi: 'sepp', epilogo: 'sette' }, 'mondo-tutti': { chi: 'greta', epilogo: 'tutti' },
 }
+// quando: si scia finché succede; scelte: quello che è stato deciso prima; pista: quale delle presenze con quella faccia; notte: per ultima
+const PERSONALI = {
+  'toni-greta': { d: 'macchia', riga: 4 }, 'segno-toni': { m: 'macchia', tipo: 'pedina', quando: 't.C.scruta && t.C.s - t.s < 40' }, 'toni-abete': { m: 'macchia', scena: 2, riga: 4 }, bufera: { m: 'bianco', tipo: 'bufera', s: 60, quando: 't.fase === "raffica"' }, 'bufera-calma': { m: 'bianco', tipo: 'bufera', s: 40, quando: 't.fase === "calma" && t.prossimo && t.prossimo.s - t.s < 18' }, 'bufera-toni': { m: 'bianco', scena: 0, riga: 2 }, 'lezione-scelta': { m: 'lezione', scena: 3, scelta: 1 },
+  'rudi-lezione': { m: 'perdere', tipo: 'perdi', s: 120 }, 'slitta-storta': { m: 'colletta', tipo: 'slitta', s: 90 }, 'volpe-prima': { m: 'domenica', scena: 0, riga: 0 }, domenica: { m: 'domenica', tipo: 'perdi', s: 415 }, 'volpe-capisce': { m: 'domenica', scena: 3, arrivo: 'secondo', di: 'volpe' },
+  'milo-corda': { m: 'riprese', scena: 2, scelta: 1 }, riprendi: { m: 'riprese', tipo: 'riprendi', s: 90, quando: 't.dentro' }, artva: { m: 'sotto', tipo: 'artva', s: 30, quando: 't.metri && t.metri < 16' }, scava: { m: 'sotto', tipo: 'artva', quando: 't.fase === "scava" && t.fatto > 0.6' }, 'samuel-fuori': { m: 'sotto', scena: 1, riga: 2 }, 'segno-milo': { m: 'scheda', tipo: 'pedina', quando: 't.C.scruta && t.C.s - t.s < 40' }, 'milo-scheda': { m: 'scheda', scena: 3, scelta: 1 },
+  'dopo-toni-detto': { chi: 'toni', scelte: { occhi: 1 } }, 'dopo-toni-zitto': { chi: 'p1', scelte: { occhi: 0 } }, 'dopo-negozio-chiuso': { chi: 'rudi', scelte: { gara: 1 } }, 'dopo-negozio-aperto': { chi: 'rudi', scelte: { gara: 0 } }, 'dopo-slitta-nuova': { chi: 'p4', scelte: { gara: 1 } }, 'dopo-slitta-vecchia': { chi: 'p4', scelte: { gara: 0 } }, 'dopo-strada-chiusa': { chi: 'p3', scelte: { sbarra: 1 } }, 'dopo-strada-aperta': { chi: 'p3', scelte: { sbarra: 0 }, epilogo: 'zero' }, 'dopo-strada-tardi': { chi: 'p3', scelte: { sbarra: 0 }, epilogo: 'tutti' }, 'dopo-milo-corda': { chi: 'milo', scelte: { video: 1 } }, 'dopo-samuel': { chi: 'p2', scelte: { video: 0 } }, 'dopo-otto-parla': { chi: 'p3', scelte: { sbarra: 1 }, parla: 1 },
+  'otto-proposta': { d: 'notte', riga: 4 }, 'otto-rosa': { m: 'notte', scena: 1, riga: 6, notte: 1 }, 'sbarra-scelta': { m: 'sbarra', scena: 3, scelta: 1, notte: 1 }, fari: { m: 'notte', tipo: 'fari', s: 90, quando: 't.messe > 0', notte: 1 },
+}
+if (STORIE) { for (const k of Object.keys(SCENE)) delete SCENE[k]; Object.assign(SCENE, PERSONALI) }
 const lancia = () => puppeteer.launch({ executablePath: process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 900000, args: ['--enable-gpu', `--use-angle=${process.env.ANGOLO ?? 'd3d11'}`, '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] })
 let b = await lancia()
 const solo = process.env.SCENE?.split(','), esiti = [], errori = []; let no = 0 // SCENE=filo,fuga: solo quelle
@@ -42,11 +52,11 @@ async function apri() {
     window.__scena = async (C) => {
       H.interrompi(); vivo.azzera?.(); H.incontri.smetti?.(); d.caduta = null; d.v = 0; H.storia.no.clear(); document.querySelectorAll('.cartello,.stampa').forEach((e) => e.remove()); sc.salta = true; let s = 7; H.caso = () => { s = (s * 16807) % 2147483647; return s / 2147483647 }
       const id = C.m ?? C.d; if (id && !MISSIONI.some((m) => m.id === id) || C.chi && !H.storia.presenze) return { manca: true }
-      const T = H.storia.T; T.scelte = { registro: 1, nastro: C.nastro ?? 1, giacca: 0, loris: 1, milo: 1 }; T.epilogo = C.epilogo ?? null; T.ora = null; T.fatte = Object.fromEntries(MISSIONI.filter((m) => m.id !== id).map((m) => [m.id, 3])); H.storia.lui = null; H.storia.aggiorna(); const g = H.storia.datori.find((q) => q.M.id === id); let ok = true
+      const T = H.storia.T; T.scelte = { registro: 1, nastro: C.nastro ?? 1, giacca: 0, loris: 1, milo: 1, ...C.scelte }; T.epilogo = C.epilogo ?? null; T.ora = null; T.fatte = Object.fromEntries(MISSIONI.filter((m) => m.id !== id).map((m) => [m.id, 3])); H.storia.lui = null; H.storia.aggiorna(); const g = H.storia.datori.find((q) => q.M.id === id); let ok = true
       if (C.d) { vai(g); passo(fermo()); H.proponi(g); ok = battute(C) }
       else if (C.m) {
-        const i = C.scena ?? g.M.tappe.findIndex((t) => t.tipo === C.tipo); vai(g); passo(fermo()); T.ora = { id, tappa: i, s: 300, arrivo: null }; H.storia.parte(g, i)
-        if (C.tipo) { const da = H.storia.ora.t.s; for (let n = 0; n < 60 * 90 && H.storia.ora?.t && H.storia.ora.t.s - da < C.s; n++) passo(sciatore(H, S, true)); for (let n = 0; n < 60 * (C.fermati ?? 0); n++) { d.trattieni = true; d.v = 0; passo({ ...fermo(), lato: 0 }) } ok = !!H.storia.ora?.t } else { if (C.fine) H.dialogo = null, H.dopo = null, H.storia.finale(C.fine); ok = battute(C) }
+        const i = C.scena ?? g.M.tappe.findIndex((t) => t.tipo === C.tipo); vai(g); passo(fermo()); T.ora = { id, tappa: i, s: 300, arrivo: C.arrivo ?? null }; H.storia.parte(g, i)
+        if (C.tipo) { const da = H.storia.ora.t.s; for (let n = 0; n < 60 * 150 && H.storia.ora?.t && (H.storia.ora.t.s - da < (C.s ?? 0) || C.quando && !new Function('t', 'return ' + C.quando)(H.storia.ora.t)); n++) passo(sciatore(H, S, true)); for (let n = 0; n < 60 * (C.fermati ?? 0); n++) { d.trattieni = true; d.v = 0; passo({ ...fermo(), lato: 0 }) } ok = !!H.storia.ora?.t } else { if (C.fine) H.dialogo = null, H.dopo = null, H.storia.finale(C.fine); ok = battute(C) }
       } else { const q = H.storia.presenze().find((p) => p.Q.chi === C.chi); vai({ x: q.x, z: q.z, tx: q.cose[0].tx, tz: q.cose[0].tz }, C.parla ? 5 : 16); for (let n = 0; n < 60; n++) { d.trattieni = true; d.v = 0; passo({ ...fermo(), lato: 0 }) } // di traverso si girerebbe, e nella foto non ci sarebbe nessuno
         if (C.parla) { H.salutaPresenza(); ok = battute({ riga: 0 }) } }
       const t = H.storia.ora?.t; return { ok, riga: H.dialogo?.riga?.testo, scelte: H.dialogo?.scelta?.opzioni.map((o) => o.parole), compito: t?.compito?.()?.testo, a: t && Math.round(t.s), dove: [d.x, d.z].map((v) => +v.toFixed(1)), chi: H.tutte().filter((c) => Math.hypot(c.x - d.x, c.z - d.z) < 60).map((c) => c.chi.id) }
@@ -69,9 +79,9 @@ try {
   // le battute sono lunghe quanto serve: qui si misurano tutte, una per una, sui tre schermi e coi tasti della scelta quando ci sono
   if (versione === 'dopo' && (!solo || solo.includes('testi'))) for (const [m, [width, height]] of Object.entries(MISURE)) {
     await p.setViewport({ width, height, deviceScaleFactor: 1 }); await new Promise((r) => setTimeout(r, 200)); const T = await p.evaluate(async () => {
-      const { MISSIONI, FINALI } = await import('/src/trama.js'), { EPILOGHI, DOPO } = await import('/src/trama-firma.js'), { PRESENZE } = await import('/src/trama-valquieta.js'), R = __s.S.R.extra.vivi.regia, B = R.box, male = [], X = document.querySelector('#sci > .chiudi').getBoundingClientRect(), giro = document.createRange(); let quante = 0, alta = 0; await document.fonts.ready
+      const { MISSIONI, FINALI } = await import('/src/trama.js'), { EPILOGHI, DOPO } = await import('/src/trama-firma.js'), { PRESENZE } = await import('/src/trama-valquieta.js'), { TRACCE = [] } = await import('/src/trama-storie.js').catch(() => ({})), R = __s.S.R.extra.vivi.regia, B = R.box, male = [], X = document.querySelector('#sci > .chiudi').getBoundingClientRect(), giro = document.createRange(); let quante = 0, alta = 0; await document.fonts.ready
       B.classList.remove('radio'); B.classList.add('su', 'scena'); const [nome, testo] = R.r.children
-      for (const c of [...MISSIONI.flatMap((M) => [M.proposta, ...M.tappe.map((t) => t.scena ?? [])]), ...Object.values(FINALI).map((f) => f.scena), ...Object.values(EPILOGHI).map((f) => f.scena), ...[...PRESENZE, ...DOPO].map((q) => q.dice)]) c.forEach((b, i) => {
+      for (const c of [...MISSIONI.flatMap((M) => [M.proposta, ...M.tappe.map((t) => t.scena ?? [])]), ...Object.values(FINALI).map((f) => f.scena), ...Object.values(EPILOGHI).map((f) => f.scena), ...[...PRESENZE, ...DOPO, ...TRACCE].map((q) => q.dice)]) c.forEach((b, i) => {
         if (!Array.isArray(b)) return; quante++; const S = c[i + 1]?.scelte; nome.textContent = b[0]; testo.textContent = b[1]; B.classList.toggle('conScelta', !!S); R.s.replaceChildren(...(S ?? []).map(([, parole], k) => { const q = document.createElement('button'); q.className = ['no', 'si', 'parla'][k]; q.innerHTML = '<i></i>'; q.append(parole); return q }))
         const r = R.r.getBoundingClientRect(), tasti = [...R.s.children].map((q) => q.getBoundingClientRect().top), sotto = Math.min(innerHeight, ...tasti); alta = Math.max(alta, r.height / innerHeight); if (r.top < 0 || r.left < 0 || r.right > innerWidth || r.bottom > sotto + 1 || r.height > innerHeight * 0.45 || (giro.selectNodeContents(testo), [...giro.getClientRects()].some((q) => q.right > X.left && q.left < X.right && q.bottom > X.top && q.top < X.bottom)) /* finisce sotto la X */) male.push(`${b[1].slice(0, 50)}… alta ${Math.round(r.height)} fino a ${Math.round(r.bottom)} su ${Math.round(sotto)}`)
       })
@@ -80,7 +90,7 @@ try {
   }
   // dopo una grafica persa il browser può essere morto del tutto: se ne apre uno nuovo, così una scena sola non boccia le altre
   const riapri = async () => { await Promise.race([b.close().catch(() => {}), new Promise((r) => setTimeout(r, 8000))]); b.process()?.kill('SIGKILL'); b = await lancia(); p = await apri(); fatte = 0 }
-  const lista = Object.entries(SCENE).filter(([n]) => !solo || solo.includes(n)).map(([nome, C]) => ({ nome, C, prove: 0 })).sort((x, y) => (x.nome === 'guardie-buio') - (y.nome === 'guardie-buio')) // la notte per ultima: sui Mac del giro fa cadere la scheda grafica
+  const lista = Object.entries(SCENE).filter(([n]) => !solo || solo.includes(n)).map(([nome, C]) => ({ nome, C, prove: 0 })).sort((x, y) => (x.nome === 'guardie-buio' || !!x.C.notte) - (y.nome === 'guardie-buio' || !!y.C.notte)) // la notte per ultima: sui Mac del giro fa cadere la scheda grafica
   for (const L of lista) for (const { nome, C } = L; ;) try {
     if (fatte >= 10) await riapri() // memoria pulita ogni dieci scene
     L.prove++; fatte++
