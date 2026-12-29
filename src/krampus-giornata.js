@@ -157,6 +157,7 @@ export class Banda {
     if (!k.meta) { this.frena(k, dt); if (k.perso) return; const q = k.sta; if (q && k.v < 0.05) { const a = Math.min(1, dt * 4); k.x += (q.x - k.x) * a; k.z += (q.z - k.z) * a } // l'ultimo palmo, fino al posto esatto
       if (k.stato === 'park' && k.guarda_ && this.t > k.guardaFino) return this.rampa(k); if (k.gira !== undefined) this.volta(k, k.gira, dt); return }
     if (k.salta_) return this.giuDalSalto(k, dt)
+    if ((k.rivedi = (k.rivedi ?? 0) - dt) < 0) { k.rivedi = 0.7; if (!k.capanna && this.sviato(k)) { const [M, ...L] = this.attorno(k, k.meta, false); k.meta = M; k.strada.unshift(...L) } }
     if (!this.va(k, k.meta, dt, 1, k.strada.length > 0 && !k.meta.sosta)) return
     if (k.strada.length) { if (k.meta.sosta) { k.aspetta = k.meta.sosta; k.gira = k.meta.giro } k.meta = k.strada.shift(); return }
     const giro = k.meta.giro, dopo = k.dopo; k.gira = giro; k.sta = dopo === 'rampa' || dopo === 'pista' || dopo === 'scia' || k.stato === 'torna' ? null : k.meta; k.meta = null
@@ -166,7 +167,7 @@ export class Banda {
     else if (dopo === 'lavora') this.dice('lavora', { chi: k.id })
     else if (dopo === 'giro') this.dice('visita', { chi: k.id })
     else if (dopo === 'pista' && this.pista) { const s = this.pista.entra + 14; k.dopo = 'scia'; k.meta = { ...posto(this.via, s, k.i % 2 ? 5 : -5) }; k.sPronta = s }
-    else if (dopo === 'scia') { const g = k.chi.gemello && this.di(k.chi.gemello); if (g?.stato === 'vaInPista' && !g.fermo && dist(g, k) > 14 && k.tempo < 240) { k.meta = { x: k.x, z: k.z, giro: k.rotta }; k.dopo = 'scia'; k.aspetta = 0.5; return } // aspetta il gemello, poi giù insieme
+    else if (dopo === 'scia') { const g = k.chi.gemello && this.di(k.chi.gemello); if (g?.stato === 'vaInPista' && !g.fermo && !(g.dopo === 'scia' && g.meta && !g.strada?.length && dist(g, g.meta) < 1.5) && (k.atteso = (k.atteso ?? 0) + 0.5) < 240) { k.meta = { x: k.x, z: k.z, giro: k.rotta }; k.dopo = 'scia'; k.aspetta = 0.5; return } k.atteso = 0 // aspetta il gemello, contando da quando è arrivato, poi giù insieme
       k.dopo = null; k.s = k.sPronta; k.l = k.i % 2 ? 5 : -5; if (k.cerca) { this.cercaLungo(k); return } this.stato(k, 'scia') }
     else if (k.stato === 'torna') { this.dice('tornato', { chi: k.id }); this.comincia(k, k.b.fame > 0.35 ? 'mangia' : 'siede') }
   }
@@ -267,6 +268,8 @@ export class Banda {
       if (v !== null) L.push(p = su(b, c.r))
     } return this.aggira(k, [...L, M])
   }
+  /** Scansando gli altri si può finire fuori strada, e da lì la linea dritta passerebbe in mezzo a chi sta seduto al fuoco. */
+  sviato(k) { const M = k.meta; return !M.giusto && dist(k, M) > 2.5 && this.anelli.some((c) => { if (dist(M, c) < c.r + 0.5) return false; const dx = M.x - k.x, dz = M.z - k.z, u = lim(((c.x - k.x) * dx + (c.z - k.z) * dz) / (dx * dx + dz * dz), 0, 1); return u > 0 && Math.hypot(k.x + dx * u - c.x, k.z + dz * u - c.z) < c.r + 0.2 }) }
   /** Un giro intero, un pezzo per volta. */
   strade(da, L) { return L.flatMap((q, i) => this.attorno(i ? L[i - 1] : da, q, false)) }
   /** Verso qualcuno che si muove: il giro si rifà ogni mezzo secondo. */

@@ -204,3 +204,8 @@ A trama: `lavori.luis` è Vigil; chi suona (`burga`) sta a terra davanti al palc
 - `src/krampus-case.js`: palafitta (Zack), cucina (Perchta), cantiere (Gidi), officina a mezzo bidone (Urschl), doppia (Hias e Hois), secchio (Vigil). `POSTI.letti[].di`, `fuoco.sedute[].di` e `ganci[].di` dicono di chi è ogni posto; la strada d'arrivo passa fra le case.
 - `src/krampus-maglie.js`: quello che sta sotto i tetti si disegna solo da vicino e non fa ombra.
 A calpestio: una riga mia in `raccogli`: se `geometry.userData.vero` c'è, si sentono solo i primi `vero` indici (gli altri sono copie leggere). Altrove non cambia niente.
+
+### 29 dicembre, notte: arredi dell'entrata rifatti (visto nello studio, NON in partita)
+- `src/arredi-entrata.js` (nuovo): cassonetti, sbarra, lettore, garitta, lampioni, aiuola, cavalletto e tombino; `attorno-valle.js` dice solo dove stanno. `facciata-valle.js`: massi del torrente a spacco, con crepe e neve. `biglietteria.js`: le sdraio di `sdraio.js`.
+- La regia li ha visti sul foglio: 8. Resta un difetto piccolo: da 50 cm il bordo della neve sui massi è spezzettato.
+- Il negozio di sci nuovo (stanza e facciata) NON è qui: resta sul ramo `claude/spigolo-stubn-viva`.
