@@ -15,6 +15,6 @@ export function giacca(L = .014, { manica = 1.045, busto = 1.03 } = {}) {
     Q = { pos: R.pos, F: R.F, pesi, liscia: Array.from(P, (x) => +x.toFixed(6)) }; writeFileSync(file, JSON.stringify(Q)) }
   const n = Q.pos.length / 3, rip = new Float32Array(n * 3), fermi = new Uint8Array(n)
   for (let i = 0; i < n; i++) { const [x, y, z] = [0, 1, 2].map((k) => Q.pos[i * 3 + k]), q = lungo(x, y, z), b = braccio(Q.pesi[i]), du = Math.max(0, q.u) * (manica - 1), dt = Math.max(0, Math.min(q.t, .285)) * (manica - 1); rip[i * 3] = (x + b * (q.k.x * dt + q.h.x * du)) * scala; rip[i * 3 + 1] = (y + b * (q.k.y * dt + q.h.y * du) - (1 - b) * Math.max(0, 1.30 - y) * (busto - 1)) * scala; rip[i * 3 + 2] = (z + b * (q.k.z * dt + q.h.z * du)) * scala
-    if (y > 1.493 || Math.abs(x) > .36 && q.u > .212) fermi[i] = 1 }
+    if (y > 1.478 || Math.abs(x) > .36 && q.u > .212) fermi[i] = 1 }
   return { ...Q, n, rip, fermi, tela: t }
 }
