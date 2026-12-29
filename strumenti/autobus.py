@@ -145,7 +145,7 @@ for s in (1,-1):
     for y,z in ASSI:
         P=[(z+math.cos(a)*(R+.112),y+math.sin(a)*(R+.112)) for a in np.linspace(-.30,math.pi+.30,46)]; C.metti('plastica',lungo([(s*(fianco(q,h)+.002),h,q,.030,.016,.7) for q,h in P if h>.29],70,12))
         # il parafango dentro: un guscio nero, e la parete verso il telaio
-        V=[(x,y+math.sin(a)*(R+.104),z+math.cos(a)*(R+.104)) for x in (s*.70,s*1.155) for a in np.linspace(-.38,math.pi+.38,40)]; o=nuovo(V,[(i,i+1,41+i,40+i) for i in range(39)]); C.metti('plastica',o,spigolo=1.5,orienta=False,verso=(0,y,z),rovescia=True); C.metti('buio',cilindro((s*.69,y,z),(s*.70,y,z),R+.104,40,0))
+        V=[(x,y+math.sin(a)*(R+.104),z+math.cos(a)*(R+.104)) for x in (s*.70,s*1.182) for a in np.linspace(-.20,math.pi+.20,40)]; o=nuovo(V,[(i,i+1,41+i,40+i) for i in range(39)]); C.metti('plastica',o,spigolo=1.5,orienta=False,verso=(0,y,z),rovescia=True); C.metti('buio',cilindro((s*.69,y,z),(s*.70,y,z),R+.104,40,0))
         a0=math.asin((.62-y)/(R+.125)); g=[(y+math.sin(a)*(R+.125),z+math.cos(a)*(R+.125)) for a in np.linspace(a0,math.pi-a0,44)]; o=nuovo([(x,h,q) for x in (s*.655,s*.675,s*1.15) for h,q in ([(h+(-.02 if x==s*.655 else 0),q) for h,q in g])],[(i+k*44,i+1+k*44,45+i+k*44,44+i+k*44) for k in (0,1) for i in range(43)]+[tuple(range(44))]); D.metti('rivesti',o,spigolo=.9,orienta=False,verso=(0,y,z)); C.metti('ferro',cilindro((s*.35,y,z),(s*.80,y,z),.085,18,.004))
     # il faro: fondo nero, due proiettori nella loro conca, la striscia di giorno, la freccia
     V=[];
@@ -214,8 +214,8 @@ print('fuori',round(time.time()-T0),'s',flush=True)
 
 # ───────── Dentro
 PIANO=.65
+def ruote_(o): return taglia(o,unisci([cilindro((s*.68,y,z),(s*1.3,y,z),R+.112,48,0) for s in (1,-1) for y,z in ASSI])) # il piano si ferma ai passaruota
 def pavimento():
-    def ruote_(o): return taglia(o,unisci([cilindro((s*.68,y,z),(s*1.3,y,z),R+.112,48,0) for s in (1,-1) for y,z in ASSI])) # il piano si ferma ai passaruota
     # piano con i due vani dei gradini, bordo giallo sul ciglio
     pezzi=[(-.93,1.13,-4.18,4.05)]; x0,x1,z0,z1=pezzi[0]; D.metti('piano',ruote_(scatola(((x0+x1)/2,PIANO-.03,(z0+z1)/2),(x1-x0,.06,z1-z0),0)),fitta=.3)
     da=-4.18
@@ -262,7 +262,7 @@ def inclina(o,a,c):
     return o
 cv=(.62,1.32,3.56); D.metti('gomma',inclina(vol,-.62,cv)); [D.metti('plastica',inclina(lungo([(math.cos(a)*.05,-.022,math.sin(a)*.05,.022,.008,.5),(math.cos(a)*.215,-.002,math.sin(a)*.215,.013,.007,.5)],8,10),-.62,cv)) for a in (.15,2.99,4.05,5.37)]; D.metti('plastica',inclina(tornito([(-.05,.03),(-.04,.066),(-.012,.070),(-.004,.056),(-.002,.001)],32,(0,0),'y'),-.62,cv)); D.metti('plastica',lungo([(.62,1.29,3.58,.036,.036,.2),(.62,1.10,3.70,.045,.045,.2),(.62,.70,3.78,.06,.05,.2)],14,14))
 sedile(.62,3.02,1.09); D.metti('stoffa',lungo([(.62,1.72,2.735,.09,.02,.6),(.62,1.76,2.73,.125,.042,.6),(.62,1.86,2.72,.12,.040,.6),(.62,1.91,2.715,.08,.018,.6)],14,20),spigolo=1.2); D.metti('plastica',scatola((.62,.84,3.0),(.36,.36,.34),.05)); D.metti('gomma',cilindro((.62,.65,3.0),(.62,.68,3.0),.24,32,.008))
-D.metti('rivesti',scatola((.64,1.12,2.58),(.98,.94,.035),.012)); D.metti('giallo',filo([(.14,.65,2.58),(.14,1.7,2.58),(.14,2.70,2.58)],.0165,4,14)); D.metti('vetro',scatola((.65,1.93,2.58),(.98,.66,.008),.003)); D.metti('nero',scatola((-.02,1.12,3.42),(.20,.30,.16),.02)); D.metti('schermo',scatola((-.105-.018,1.20,3.42),(.006,.10,.11),.002)); D.metti('ferro',scatola((-.02,.84,3.46),(.07,.36,.07),.01))
+D.metti('rivesti',ruote_(scatola((.64,1.12,2.58),(.98,.94,.035),.012))); D.metti('giallo',filo([(.14,.65,2.58),(.14,1.7,2.58),(.14,2.70,2.58)],.0165,4,14)); D.metti('vetro',scatola((.65,1.93,2.58),(.98,.66,.008),.003)); D.metti('nero',scatola((-.02,1.12,3.42),(.20,.30,.16),.02)); D.metti('schermo',scatola((-.105-.018,1.20,3.42),(.006,.10,.11),.002)); D.metti('ferro',scatola((-.02,.84,3.46),(.07,.36,.07),.01))
 D.metti('nero',scatola((0,2.53,3.72),(1.66,.25,.07),.01)); D.metti('nero',scatola((0,2.62,2.66),(.72,.16,.05),.012)); D.metti('rosso',cilindro((-.95,.66,2.72),(-.95,1.02,2.72),.055,24,.012)); D.metti('ferro',cilindro((-.95,1.02,2.72),(-.95,1.09,2.72),.016,14,.003))
 print('dentro',round(time.time()-T0),'s',flush=True)
 
