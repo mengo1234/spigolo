@@ -168,7 +168,7 @@ export function geometriaSci(id, lato, livello = 0, o = new Officina(livello, tr
   const D = DA_SCI[id] ?? DA_SCI['s-cresta'], C = COSA, P2 = Math.PI / 2; o.ossa = true
   // ── suola: gomma sotto, risalti davanti (19 mm) e dietro (30 mm), larghi 69: sono loro che entrano nell'attacco; davanti sale un poco, per camminare
   const g0 = SUOLA_SCI
-  suola(o, [[-0.186, 0.022, g0 + 0.0052, g0 + 0.0185], [-0.183, 0.0305, g0 + 0.0042, g0 + 0.019], [-0.172, 0.0345, g0 + 0.0022, g0 + 0.019], [-0.165, 0.0353, g0 + 0.00184, g0 + 0.01905], [-0.145, 0.0375, g0 + 0.0008, g0 + 0.0192], [-0.138, 0.043, g0 + 0.0012, g0 + 0.021]], C.gomma, D.scuro)
+  suola(o, [[-0.186, 0.022, g0 + 0.0052, g0 + 0.0185], [-0.183, 0.0305, g0 + 0.0042, g0 + 0.019], [-0.172, 0.0345, g0 + 0.0022, g0 + 0.019], [-0.165, 0.0353, g0 + 0.00184, g0 + 0.01905], [-0.1585, 0.0361, g0 + 0.0015, g0 + 0.0191], [-0.145, 0.0375, g0 + 0.0008, g0 + 0.0192], [-0.138, 0.043, g0 + 0.0012, g0 + 0.021]], C.gomma, D.scuro)
   // Il ponte fra i due risalti è lo stesso pezzo del guscio, scavato sotto l'arco. Di gomma sono soltanto punta e tacco.
   suola(o, [[-0.143, 0.044, g0 + 0.005, g0 + 0.026], [-0.08, 0.0475, g0 + 0.0052, g0 + 0.027], [-0.02, 0.0415, g0 + 0.013, g0 + 0.027], [0.05, 0.0385, g0 + 0.0135, g0 + 0.027], [0.112, 0.0405, g0 + 0.005, g0 + 0.029]], C.guscio, D.guscio)
   suola(o, [[0.108, 0.0385, g0 + 0.001, g0 + 0.03], [0.14, 0.0365, g0, g0 + 0.03], [0.158, 0.0345, g0 + 0.0004, g0 + 0.03], [0.166, 0.029, g0 + 0.0016, g0 + 0.0295], [0.169, 0.02, g0 + 0.004, g0 + 0.027]], C.gomma, D.scuro)

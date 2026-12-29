@@ -193,7 +193,7 @@ export class Officina {
   }
   /** Cilindro fra due punti, coi tappi. */
   tondo(A, B, r, cosa, colore, lati = 10, r2 = r) {
-    const a = new THREE.Vector3(...A), b = new THREE.Vector3(...B), d = b.clone().sub(a), g = this.fino && lati > 6 && Math.min(r, r2) > 0.0022 ? tornito(r, r2, d.length(), Math.min(22, Math.round(lati * (r > 0.006 ? 1.5 : 1.15)))) : new THREE.CylinderGeometry(r2, r, d.length(), this.livello === 2 ? Math.max(5, lati >> 1) : lati), q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()), e = new THREE.Euler().setFromQuaternion(q), m = a.add(b).multiplyScalar(0.5)
+    const a = new THREE.Vector3(...A), b = new THREE.Vector3(...B), d = b.clone().sub(a), g = this.fino && lati > 6 && Math.min(r, r2) > 0.0022 ? tornito(r, r2, d.length(), Math.min(24, Math.round(lati * (r > 0.006 ? 0.375 : 0.29)) * 4)) : new THREE.CylinderGeometry(r2, r, d.length(), this.livello === 2 ? Math.max(5, lati >> 1) : lati), q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()), e = new THREE.Euler().setFromQuaternion(q), m = a.add(b).multiplyScalar(0.5)
     return this.metti(g, cosa, colore, m.x, m.y, m.z, e.x, e.y, e.z)
   }
   /** Tondino piegato lungo i punti. */
