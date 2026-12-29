@@ -1,9 +1,9 @@
 # Tute, attrezzi, divise e vestiti (ramo `claude/spigolo-tute-attrezzi`)
 
-**PRONTO PER MAIN: `9b5dde9d`** (il commit dopo cambia solo questo diario). La spinta su main la fa la regia. `PROVA=1 su-main` verde: unione con main 07ebec6c, costruzione, tagli-vestiti, giacche-pista, rifiniture-pista, colletto-camicia, protetti-urti.
-- Dentro c'è già la **strisciolina sul fianco dell'orlo**: elastico, tasche e tessera non seguivano la nuova misura della giacca (`sulCorpo` non riconosceva le rifiniture). Ora sì, in tutte le giacche. Anche la punta dietro è tolta e i calzoni rientrano sotto l'elastico.
-- Prove Node, prima dell'ultima unione e della strisciolina: 618, di cui 159 rosse; 158 sono rosse uguali anche in main da solo, l'altra (`suono-luoghi`) misura il tempo e da sola è verde. Dopo: solo le prove dette sopra.
-- Il lavoro nuovo su gambe e pantaloni è a parte e arriva con un secondo ingresso.
+**PRONTO PER MAIN, secondo ingresso: `acac03e8`** (il commit dopo cambia solo questo diario). Gambe e pantaloni; contiene anche il primo ingresso `9b5dde9d`. La spinta su main la fa la regia.
+- `PROVA=1 su-main` verde: unione con main eb69c6eb, costruzione, gamba-viva, gambe-pista, tagli-vestiti, giacche-pista, rifiniture-pista, colletto-camicia, orlo-atleta, strati-gambe, protetti-urti.
+- Giro Node prima di quest'ultima unione: 618 prove, 164 rosse. Le 9 che non erano già rosse nel giro precedente, controllate a parte: quattro (mondo-vestiti-famiglia, ponte-valle, prendi-posto, prossimita-parla) sono rosse uguali senza questo lavoro; tre volevano il gioco costruito e dopo la costruzione sono verdi; due (prossimita-folla, visi-disegno) rilanciate da sole sono verdi.
+- Dopo l'unione: foto rifatte in otto viste, tutto a posto.
 
 ## Gambe e pantaloni di chi scia (secondo ingresso)
 Fogli prima/dopo: `tute-pantaloni-pose.jpg` (in piedi, conduzione, piega, salto, seduto, caduta), `tute-pantaloni-giro.jpg` (davanti, lato, dietro; 1, 4, 15 m), `tute-pantaloni-atleta.jpg` (chi gioca). Uomo, donna, bambino. `tute-orlo.jpg` è di prima dell'ultimo orlo.
