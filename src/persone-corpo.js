@@ -144,7 +144,7 @@ export function deforma(p, f) {
   }
   if (z < 0 && d && !b && !f.nudo && y < 1.08) { // il sedere: i calzoni lo seguono morbidi, giacca e gonna si appoggiano al punto più sporgente e da lì cadono dritte
     const di = S(.0, .085, -z) * (1 - br)
-    if (f.cade || f.gonna) z -= di * d * (f.gonna ? .018 + .040 * SE : .008 + .052 * SE) * S(f.gonna ? 1.015 : 1.13, f.gonna ? .885 : .925, y) * (f.gonna ? 1 : 1 - .55 * S(.91, .80, y)) * (1 - S(.085, .235, x)) * (1 - .10 * Math.exp(-((x / .03) ** 2)))
+    if (f.cade || f.gonna) z -= di * d * (f.gonna ? .018 + .040 * SE : .008 + .040 * SE) * S(f.gonna ? 1.015 : 1.13, f.gonna ? .885 : .925, y) * (f.gonna ? 1 : 1 - .55 * S(.91, .80, y)) * (1 - S(.085, .235, x)) * (1 - .10 * Math.exp(-((x / .03) ** 2)))
     else if (y > .70) z -= di * d * (.016 + .068 * SE) * (1 - .4 * cade) * Math.pow(1 - S(.0, 1.12, Math.hypot((x - .076) / (x < .076 ? .100 : .108), (y - .885) / (y < .885 ? .165 : .150))), .85) * (1 - .7 * S(.17, .25, -z))
   }
   if (gam > 0) { const t = Math.max(0, Math.min(1, (.895 - y) / .8)), ax = .088 + .029 * t, k = 1 + gam * (S(.12, .4, y)) * (-.06 * d + .13 * r + (.05 + .13 * FI) * d * S(.52, .80, y)); x = ax + (x - ax) * k; z *= k }

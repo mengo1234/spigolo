@@ -80,7 +80,7 @@ export class Posa {
   }
   /** A braccio alzato clavicola e scapola salgono col braccio: senza, tutta l'alzata cadeva sul deltoide e l'ascella tirava il fianco. Aggiunge solo quello che manca, così chiamarla due volte non somma. */
   _spalla(m, s, x, y, z, quanto) {
-    const { r, R, P, q } = this, a = m.braccio, c = PADRE[a], l = this.L.braccio + this.L.avambraccio, su = (y - P[a * 3 + 1]) / l, oltre = Math.min(1, Math.max(0, (.10 - s * x) / .16)) * quanto; if (oltre > .01 && z > P[a * 3 + 2] + .08) { this.gira(c, 0, -s * 15 * oltre, 0); qPer(R, c * 4, R, PADRE[c] * 4, q, c * 4); this._figlio(c, a) } /* la mano che passa davanti al petto porta avanti la spalla */ if (su < .12) return
+    const { r, R, P, q } = this, a = m.braccio, c = PADRE[a], l = this.L.braccio + this.L.avambraccio, su = (y - P[a * 3 + 1]) / l, dav = Math.min(1, Math.max(0, (z - P[a * 3 + 2] - .04) / .14)), tr = Math.min(1, Math.max(0, (.10 - s * x) / .16)), oltre = tr * tr * (3 - 2 * tr) * dav * dav * (3 - 2 * dav) * quanto; if (oltre > .001) { this.gira(c, 0, -s * 15 * oltre, 0); qPer(R, c * 4, R, PADRE[c] * 4, q, c * 4); this._figlio(c, a) } /* la mano che passa davanti al petto porta avanti la spalla */ if (su < .12) return
     const t = Math.min(1, (su - .12) / .80), vuole = 33 * t * t * (3 - 2 * t) * quanto, ha = 2 * Math.atan2(q[c * 4 + 2], q[c * 4 + 3]) * 180 / Math.PI * s, manca = vuole - Math.max(0, ha); if (manca < .05) return
     this.gira(c, 0, 0, s * manca); qPer(R, c * 4, R, PADRE[c] * 4, q, c * 4); this._figlio(c, a)
   }
