@@ -58,7 +58,7 @@ export function posaPattini(S, O, alto = 1) {
   O.busto = tra(0.09, 0.24, liscio(0.3, 3, v)) + 0.42 * corre * (0.4 + 0.6 * f) + 0.22 * f; O.rolla = pi * 0.8 - T * S.lato * 0.12 - 0.05 * f * Math.sign(sx) * liscio(0, 0.05, Math.abs(sx)); O.gira = -0.22 * f * Math.cos(S.fase * 2 * Math.PI) - T * S.lato * 0.55
   // le braccia: larghe per l'equilibrio, opposte alle gambe quando si spinge
   const b = Math.cos(S.fase * 2 * Math.PI)
-  for (const i of [0, 1]) { const l = i ? 1 : -1, o = i ? 1 : -1, d = f * b * o; O.m[i][0] = O.a[0] + l * (0.36 + 0.10 * (1 - fermo) + 0.07 * T - 0.10 * Math.max(0, d)); O.m[i][1] = O.a[1] + 0.05 + 0.07 * (1 - fermo) + 0.1 * Math.max(0, d) + 0.1 * T + l * pi * 0.25; O.m[i][2] = O.a[2] + 0.18 + 0.30 * d + 0.18 * O.busto + 0.1 * T }
+  for (const i of [0, 1]) { const l = i ? 1 : -1, o = i ? 1 : -1, d = f * b * o; O.m[i][0] = O.a[0] + l * (0.29 + 0.05 * (1 - fermo) + 0.07 * T - 0.10 * Math.max(0, d)); O.m[i][1] = O.a[1] + 0.05 + 0.07 * (1 - fermo) + 0.1 * Math.max(0, d) + 0.1 * T + l * pi * 0.25; O.m[i][2] = O.a[2] + 0.18 + 0.30 * d + 0.18 * O.busto + 0.1 * T }
   if (alto !== 1) { for (const q of [O.a, O.m[0], O.m[1]]) for (let j = 0; j < 3; j++) q[j] *= alto; for (const q of O.p) { q.x *= alto; q.z *= alto } }
   return O
 }

@@ -5,7 +5,7 @@ import { limita } from './corpo.js'
 import { cadi } from './caduta.js'
 import { vivo } from './vivo.js'
 import { CAMPO } from './lago-ghiaccio.js'
-import { NOLEGGIO, arredo, formaDaube, formaDisco, formaLama, formaMazza, formaPettorina, formaStock, vasca } from './lago-cose.js'
+import { NOLEGGIO, arredo, formaDaube, formaDisco, formaLama, formaMazza, formaStock, vasca } from './lago-cose.js'
 import { Crepe, Solchi } from './lago-solchi.js'
 import { GhiaccioParla } from './ghiaccio-parla.js'
 import { Pattini } from './pattini.js'
@@ -25,7 +25,6 @@ export class LagoVita {
     const s = this.M.scena; const a = arredo(); let r; while (!(r = a.next()).done) yield; this.ferme = r.value; this.ferme.position.y = this.y; s.add(this.ferme); yield
     this.solchi = new Solchi(s, this.L.livello); this.crepe = new Crepe(s, this.L.livello, (x, z) => this.L.spesso(x, z) > 0.03); this.parla = new GhiaccioParla(this); yield
     this.lame = vasca(s, formaLama(), 28); yield; this.mazze = vasca(s, formaMazza(), 8); yield; this.disco = vasca(s, formaDisco(), 1); this.stock = ['#b3261e', '#1f4fa3'].map((c) => vasca(s, formaStock(c), 8)); yield; this.dadi = vasca(s, formaDaube(), 4)
-    this.pettorine = vasca(s, formaPettorina(), 7, new THREE.MeshStandardMaterial({ roughness: 0.82, side: THREE.DoubleSide })); this.pettorine.setColorAt(0, new THREE.Color(1, 1, 1)); yield
     this.hockey = new HockeyLago(this); yield; this.birilli = new Birilli(this); yield; this.gente = new GenteLago(this); this.offerte()
   }
   offerte() {
@@ -45,7 +44,7 @@ export class LagoVita {
   passo(dt, d, S, A) {
     const c = this.M.paesaggio.centro, l = Math.hypot(d.x - c[0], d.z - c[1]); dt = Math.min(dt, 0.1); void S; void A
     if (!this.finito) { if (l > VICINO && !this.nascita) return; this.nascita ??= this.nasce(); const t = performance.now(); while (performance.now() - t < 3) if (this.nascita.next().done) { this.finito = true; break } if (!this.finito) return }
-    const ora = l < (this.acceso ? LONTANO : VICINO); if (ora !== this.acceso) { this.acceso = ora; for (const o of [this.ferme, this.lame, this.mazze, this.disco, ...this.stock, this.dadi, this.pettorine]) o.visible = ora; if (!ora) { this.solchi.o.visible = false; this.hockey.esce() } } if (!ora) return
+    const ora = l < (this.acceso ? LONTANO : VICINO); if (ora !== this.acceso) { this.acceso = ora; for (const o of [this.ferme, this.lame, this.mazze, this.disco, ...this.stock, this.dadi]) o.visible = ora; if (!ora) { this.solchi.o.visible = false; this.hockey.esce() } } if (!ora) return
     this.t += dt; this.parla.passo(dt, d); this.crepe.passo(dt); this.hockey.passo(dt, d); this.birilli.passo(dt, d); this.gente.passo(dt, d); this.disegna(); this.solchi.passo(dt)
   }
   // ───────── Le cose che si muovono: chi le ha le scrive in lista, qui vanno sullo schermo
@@ -54,7 +53,6 @@ export class LagoVita {
     const H = this.hockey, D = H.partita.disco; this.metti(this.disco, 0, D.x, this.y + D.y, D.z, D.gira); this.disco.count = 1; this.disco.instanceMatrix.needsUpdate = true
     let n = 0; const lame = (figure) => { for (const f of figure) for (const q of f.lame ?? []) if (n < 28) this.metti(this.lame, n++, q.x, this.y + q.y, q.z, -q.r, 0, -q.rolla) }; lame(H.persone); lame(this.gente.persone); this.lame.count = n; this.lame.instanceMatrix.needsUpdate = true
     n = 0; for (const e of H.mazze()) { M.fromArray(e); this.mazze.setMatrixAt(n++, M) } this.mazze.count = n; this.mazze.instanceMatrix.needsUpdate = true
-    n = 0; for (const [e, c] of H.pettorine()) { M.fromArray(e); this.pettorine.setMatrixAt(n, M); this.pettorine.setColorAt(n++, c) } this.pettorine.count = n; this.pettorine.instanceMatrix.needsUpdate = true; this.pettorine.instanceColor.needsUpdate = true
     this.birilli.disegna(this.stock, this.dadi)
   }
 }
