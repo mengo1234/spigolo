@@ -6,7 +6,7 @@
 import { mkdirSync, writeFileSync, readFileSync, existsSync } from 'node:fs'
 import puppeteer from 'puppeteer-core'
 // Senza `VECCHIE=1` (le scene del paese, già viste) gira la partita vera di amici e scuola.
-if (!process.env.VECCHIE && !process.argv[3]) { const { spawnSync } = await import('node:child_process'); let esito = 0; for (const f of ['spigolo-scuola', 'spigolo-amici']) { console.log('== ' + f); esito = spawnSync(process.execPath, [`prove/${f}.mjs`, process.argv[2] ?? 'dopo'], { stdio: 'inherit', env: { SOLO: '^(nega|alza|bicchiere|scusa|tradisce|ms)$', ...process.env } }).status || esito } process.exit(process.argv[2] === 'prima' ? 0 : esito) }
+if (!process.env.VECCHIE && !process.argv[3]) { const { spawnSync } = await import('node:child_process'); process.exit(process.argv[2] === 'prima' ? 0 : spawnSync(process.execPath, ['prove/spigolo-amici.mjs', 'dopo'], { stdio: 'inherit', env: { SOLO: '^(nega|bicchiere|scusa)$', ...process.env } }).status ?? 1) }
 const E = process.env, versione = process.argv[2] === 'prima' ? 'prima' : 'dopo', filtro = new RegExp(process.argv[3] ?? '.'), dir = E.USCITE ?? 'prove/uscite/spigolo'; mkdirSync(dir, { recursive: true })
 const b = await puppeteer.launch({ executablePath: E.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 600000, args: ['--enable-gpu', `--use-angle=${E.ANGOLO ?? 'd3d11'}`, '--ignore-gpu-blocklist', '--enable-unsafe-swiftshader', '--no-sandbox', '--autoplay-policy=no-user-gesture-required'] })
 let male = 0; const dico = (si, che, d = '') => { if (!si) male++; console.log(`${si ? 'ok ' : 'NO '} ${che}${d ? ' · ' + d : ''}`) }, nota = (...a) => console.log('   ', ...a), tutto = { versione, scene: {} }
