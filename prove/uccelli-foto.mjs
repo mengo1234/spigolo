@@ -8,7 +8,7 @@ const v = await createServer({ server: { port: 0, host: '127.0.0.1', hmr: false,
 const b = await puppeteer.launch({ executablePath: process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 280000, args: ['--enable-gpu', `--use-angle=${process.env.ANGOLO ?? 'd3d11'}`, '--ignore-gpu-blocklist'] })
 let errori = 0
 try {
-  const p = await b.newPage(); await p.setViewport({ width: cosa === 'foglio' ? 1140 : 780, height: 600 }); p.on('pageerror', (e) => { errori++; console.log('ERR', e.message) }); p.on('console', (m) => ['error', 'warn'].includes(m.type()) && !/404|GPU stall|non-indexed/.test(m.text()) && console.log(m.text().slice(0, 900)))
+  const p = await b.newPage(); await p.setViewport({ width: cosa === 'foglio' ? 1140 : 780, height: 600 }); p.on('pageerror', (e) => { errori++; console.log('ERR', e.message) }); p.on('console', (m) => ['error', 'warn'].includes(m.type()) && !/404|GPU stall|non-indexed/.test(m.text()) && (/Shader Error/.test(m.text()) && errori++, console.log(m.text().slice(0, 900))))
   await p.goto(`http://127.0.0.1:${porta}/prove/alberi-banco.html?livello=ultra`); await p.waitForFunction('window.pronto', { timeout: 200000 })
   await p.evaluate(async () => { // il banco del bosco vero: qui si aggiungono solo gli uccelli, la neve sotto e un ramo
     const THREE = await import('/prove/uccelli-tre.js'), { Disegno, scaricaAnimale } = await import('/src/animali-disegno.js'), { SPECIE_UCCELLI } = await import('/src/uccelli-specie.js'), { Pennuto, ombraSotto } = await import('/src/uccelli-volo.js'), { Ombre, Tracce, IMPRONTA } = await import('/src/animali-tracce.js')
