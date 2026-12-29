@@ -4,7 +4,7 @@ import * as THREE from 'three'
 import { strade } from './strade-sci.mjs'
 import { vivo } from '../src/vivo.js'
 let ko = 0; const ok = (c, t) => { if (!c) ko++; console.log(c ? '  ok ' : '  NO ', t) }, { hypot, sin, cos, atan2, abs, max, min, PI } = Math
-const M = await mondoVero(), nuda = M.altezza.bind(M), { Tunnel, TUNNEL } = await import('../src/tunnel-ghiaccio.js'); M.materialeNeve = null
+const M = await mondoVero(), nuda = M.altezza.bind(M), { Tunnel, TUNNEL } = await import('../src/tunnel-ghiaccio.js'); await import('../src/tunnel-cuccioli.js').catch(() => {}); M.materialeNeve = null
 const A = { record: {}, soldi: 0, detti: [], salvati: 0, avviso(t) { this.detti.push(t) }, moneta(n) { this.soldi += n }, salva() { this.salvati++ }, suono: { n: 0, nota() { this.n++ } } }
 const V = strade(M), R = { M, scena: new THREE.Scene(), A, G: null }, U = new Tunnel(R), d = { x: 0, z: 0, v: 9, rotta: 0, y: null }, k = { d, puoToccare: true, interagisce: true }
 const solo = process.argv[2]; if (!solo || solo === 'cuccioli') await (await import('../src/mammut.js')).forme(0) // nel gioco lo fa un lavoratore a parte
@@ -47,6 +47,6 @@ for (const T of U.lista) { if (solo && T.G.id !== solo) continue
     for (let s = G.da - 7; s <= G.a + 8; s += 1.5) for (const l of [-1.5, 0, 1.5]) { const p = G.posto(s, l), y = M.altezza(p.x, p.z); ray.set(new THREE.Vector3(p.x, y + 1.2, p.z), giu); let m = -9; for (const o of L) { const h = ray.intersectObject(o)[0]; if (h) m = Math.max(m, h.point.y - y) } if (m > -9) { su = Math.max(su, m); sotto = Math.min(sotto, m) } }
     ok(su < 0.05 && sotto > -0.05, `la neve disegnata sta sotto gli sci: da ${(sotto * 100).toFixed(0)} a ${(su * 100).toFixed(0)} cm`) }
   // quanto pesa per chi è lontano
-  { d.x = -1500; d.z = 400; const t = performance.now(); for (let i = 0; i < 20000; i++) M.altezza(-1500 + i % 50, 400); const con = performance.now() - t, t1 = performance.now(); for (let i = 0; i < 20000; i++) nuda(-1500 + i % 50, 400); const senza = performance.now() - t1, t2 = performance.now(); for (let i = 0; i < 2000; i++) U.passo(1 / 60, k); ok(con < senza * 1.6 + 5 && (performance.now() - t2) / 2000 < 0.05, `da lontano non pesa: altezza ${con.toFixed(0)} contro ${senza.toFixed(0)} ms, passo ${((performance.now() - t2) / 2).toFixed(1)} µs`) }
+  { d.x = -1500; d.z = 400; const cronometro = (f) => Math.min(...Array.from({ length: 7 }, () => { const t = performance.now(); for (let i = 0; i < 20000; i++) f(-1500 + i % 50, 400); return performance.now() - t })), con = cronometro((x, z) => M.altezza(x, z)), senza = cronometro((x, z) => nuda(x, z)), t2 = performance.now(); for (let i = 0; i < 2000; i++) U.passo(1 / 60, k); ok(con < senza * 1.6 + 5 && (performance.now() - t2) / 2000 < 0.05, `da lontano non pesa: altezza ${con.toFixed(0)} contro ${senza.toFixed(0)} ms, passo ${((performance.now() - t2) / 2).toFixed(1)} µs`) }
 }
 console.log(ko ? `\n${ko} NO` : '\ntutto bene'); process.exit(ko ? 1 : 0)
