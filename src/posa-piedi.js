@@ -90,7 +90,7 @@ export function andatura(F, P, o, h) {
   const alto = F.a[1] - 0.955 // le mani dei passi veri sono misurate da terra, su un bacino a 95 cm
   for (const i of [0, 1]) {
     const l = i ? 1 : -1, q = 12 + i * 3, e = 18 + i * 3
-    F.m[i] = [tra(l * 0.305, -M[q] - l * 0.02, w), tra(0.86, M[q + 1], w) + alto + 0.004 * respira, tra(-0.05, -M[q + 2], w)]
+    F.m[i] = [tra(l * 0.305, -M[q] - l * 0.02, w), tra(0.885, M[q + 1], w) + alto + 0.004 * respira, tra(-0.1, -M[q + 2], w)]
     F.g[i] = [tra(l * 0.55, -M[e], w), tra(-0.2, M[e + 1], w), tra(0.85, -M[e + 2], w)]
     if (prima) for (const m of [F.m[i], F.g[i]]) { const x = m[0]; m[0] = x * cl - m[2] * sl; m[2] = m[2] * cl + x * sl }
     if (g > 0) { misto(F.m[i], i ? [0.15, 1.36 + alto, -0.24] : [-0.13, 1.4 + alto, -0.36], g); misto(F.g[i], [l * 0.55, -0.85, -0.05], g) } // guardia: le mani davanti al mento

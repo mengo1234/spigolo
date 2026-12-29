@@ -25,7 +25,7 @@ export function taglia(g, d, M, dentro = false) {
     const P = [leggi(I[t]), leggi(I[t + 1]), leggi(I[t + 2])], x = (P[0][oP] + P[1][oP] + P[2][oP]) / 3 * k, y = (P[0][oP + 1] + P[1][oP + 1] + P[2][oP + 1]) / 3 * k, z = (P[0][oP + 2] + P[1][oP + 2] + P[2][oP + 2]) / 3 * k, m = P[0][oF]
     if (dentro && Math.hypot(x - W.o, y - W.y, z - W.z) < W.r + 0.025) { const a = (y - W.y) * vn[0] - (z - W.z) * vn[1]; if (Math.abs(a) < 0.05) { poligono(pezzi.volante, gr, P); continue } }
     const cima = d.cintura, lim = y < cima ? fianco : fianco - (y - cima) * 0.62; let resta = null
-    if (Math.abs(x) > lim && !(dentro && y > cima + 0.03) && !(!dentro && y < M.soglia + 0.16 && Math.abs(x) > M.X + 0.045) && !(iF >= 0 && (m === 2 || m > 4.5))) for (const v of V) {
+    if (Math.abs(x) > lim && !(dentro && y > cima + 0.03) && !(!dentro && y < M.soglia + 0.16 && Math.abs(x) > M.X + 0.056) && !(iF >= 0 && (m === 2 || m > 4.5))) for (const v of V) {
       if (x * v.lato < 0) continue
       if (!dentro && v.davanti && Math.abs(x) > M.X + 0.05 && y > cima - 0.12 && z > v.h - 0.5 && z < v.h + 0.12) { resta = []; poligono(pezzi[v.nome], gr, P); break } // lo specchietto va tutto con la sua porta
       let Q = resta ? resta : [P]; const fuori = []
