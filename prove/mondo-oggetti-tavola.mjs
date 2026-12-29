@@ -352,7 +352,17 @@ async function mac(B,porta,out,ritardo=false){
       browser=await apri()
       const ctx=await browser.createBrowserContext()
       const page=await ctx.newPage(),errori=[]
+      let conflitti=0, compilazioni=0
+      if(process.env.BANCO_CORPO){
+        page.on('console',m=>{
+          if(!m.text().startsWith('CORPO_LUCE '))return
+          const dati=m.text().slice('CORPO_LUCE '.length)
+          salva('corpo-'+modo+'-'+(++compilazioni)+'.json',dati)
+          console.log(modo,'corpo',dati)
+        })
+      }
       if(process.env.SONDA_SAMPLER==='1'){
+        page.on('console',m=>{if(m.text().startsWith('SAMPLER_CONFLITTO '))conflitti++})
         const {sorvegliaSampler}=await import('./mondo-sampler.mjs')
         let numero=0
         page.on('console',m=>{
@@ -424,6 +434,10 @@ async function mac(B,porta,out,ritardo=false){
           }
         }
         assert.deepEqual(errori,[])
+      }
+      if(process.env.BANCO_CORPO){
+        assert(compilazioni>0,'Nessuna compilazione osservata in '+modo)
+        if(process.env.BANCO_CORPO==='correggi')assert.equal(conflitti,0,modo+' conflitti residui')
       }
       await ctx.close()
       await browser.close()
