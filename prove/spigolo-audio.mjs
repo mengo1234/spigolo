@@ -110,12 +110,12 @@ await parte('guidata', async () => {
   })
   await tappa('caccia', async () => {
     await p.evaluate(() => { const S = __s.S, d = S.d; S.R.extra.azione.carabinieri.caccia.scalda({ x: d.x, z: d.z, peso: 3.2 }) }); const v = await scia(12)
-    return p.evaluate((velocita) => { const C = __s.S.R.extra.azione.carabinieri, stelle = C.stelle; C.azzera(); C.caccia.voci.length = 0; return { velocita, stelle } }, v)
+    return p.evaluate((velocita) => { const C = __s.S.R.extra.azione.carabinieri, stelle = C.stelle; C.azzera(); __vivo.manda('ricercato', { stelle: 0 }); /* azzera() da solo non lo dice agli incontri, che tengono addormentato lo yeti */ C.caccia.voci.length = 0; return { velocita, stelle } }, v)
   })
   // lo yeti dorme finché c'è altro in corso (carabinieri, sfide, dialoghi): prima si aspetta di essere liberi, poi ci si va incontro, tre volte al massimo
   await tappa('yeti', async () => {
     const perche = () => p.evaluate(() => { const S = __s.S, X = S.R.extra, Y = X.giochi.yeti, F = X.giochi.sfide, H = F?.H; return JSON.stringify({ stato: Y.stato, D: Y.D.toFixed(1), riposo: Y.riposo, v: S.d.v.toFixed(1), caduta: !!S.d.caduta, scena: !!S.d.scena, puo: !!F?.puo(S), base: !!H?.puo?.(S), fermati: !!S.fermati, sfida: F?.fase ?? null, storia: !!H?.storia?.ora, dialogo: !!H?.dialogo, stelle: H?.stelle, ricercato: X.azione?.carabinieri?.caccia?.stelle, manette: !!X.azione?.carabinieri?.occupato, percorso: !!X.giochi.percorsi?.attiva, sorpresa: !!X.sorprese?.occupa, gara: !!(X.gare.attiva || X.gare.griglia) }) })
-    await p.waitForFunction(() => { const S = __s.S, X = S.R.extra, F = X.giochi.sfide; if (F?.fase) F.nuovoGiro(); if (X.azione.carabinieri.caccia.stelle) X.azione.carabinieri.azzera(); return !!F?.puo(S) && !F.fase }, { timeout: 25000 }).catch(async () => { throw Error('mai libero: ' + await perche()) })
+    await p.waitForFunction(() => { const S = __s.S, X = S.R.extra, F = X.giochi.sfide; if (F?.fase) F.nuovoGiro(); if (X.azione.carabinieri.caccia.stelle) { X.azione.carabinieri.azzera(); __vivo.manda('ricercato', { stelle: 0 }) } return !!F?.puo(S) && !F.fase }, { timeout: 25000 }).catch(async () => { throw Error('mai libero: ' + await perche()) })
     for (let i = 0; ; i++) {
       await p.evaluate(() => { const S = __s.S, Y = S.R.extra.giochi.yeti; if (!Y.C) Y.crea(); const q = Y.tane[0]; Y.tana = q; Y.riposo = 0; Y.liv = 0; Y.acasa(); __via(q.x + q.tx * 13, q.z + q.tz * 13, Math.atan2(-q.tx, q.tz), 5) })
       if (await p.waitForFunction('__s.S.R.extra.giochi.yeti.caccia', { timeout: 8000 }).then(() => true, () => false)) break
