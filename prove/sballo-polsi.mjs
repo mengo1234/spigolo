@@ -7,11 +7,12 @@ const V = (x, y, z) => new THREE.Vector3(x, y, z), R = 180 / Math.PI, parla = pr
 // quanto un polso va da sé: su e giù (dorso/palmo) e di lato (pollice/mignolo), in gradi; un polso vero arriva a circa 75 e 45
 const PIEGA = 70, LATO = 45, SCATTO = 1500, F = new Fumata(), V0 = tu.viso ??= new VisoMio(tu); V0.comincia()
 const { posaIdeale } = await import('../src/sciatore.js'), base = () => ({ ...posaIdeale(0), piega: 12, bustoAvanti: 6, uovo: 0 }), caso = () => 0.5, dt = 1 / 60
-for (const [nome, P] of [['scambio', partituraScambio()], ['fuma', partituraFumo({ tiri: 3, caso })]]) {
+for (const [nome, P] of [['scambio', partituraScambio()], ['scambio-sinistra', partituraScambio()], ['fuma', partituraFumo({ tiri: 3, caso })]]) {
   F.azzera(); F.comincia(P); const peggio = {}, prima = [null, null], canna = new Canna(); let vicina = Infinity
   while (F.attiva) {
     for (const e of F.passo(dt)) if (e.che === 'nude') tu.dita.nude(!!e.dato)
-    if (!F.attiva) break; F.K.punto = (i) => (i ? V(0.13, 1.10, -0.47) : V(-0.10, 1.06, -0.45)); tu.applica(F.posa(base())); tu.gruppo.updateMatrixWorld(true); V0.passo(dt); F.segui(tu, { canna: canna.gruppo })
+    if (!F.attiva) break; const l = nome === 'scambio' ? 0.707 : -0.707; F.K.punto = (i) => (i ? V(l * 0.43 + 0.16, 1.10, -0.707 * 0.43) : V(l * 0.41 - 0.15, 1.06, -0.707 * 0.41)) // lui sta a quarantacinque gradi, dall'una o dall'altra parte: come in accosta() e punti()
+    ; tu.applica(F.posa(base())); tu.gruppo.updateMatrixWorld(true); V0.passo(dt); F.segui(tu, { canna: canna.gruppo })
     if (F.k < 0.98) { prima[0] = prima[1] = null; continue }
     for (const i of [0, 1]) { const m = tu.dita.pezzi[i].mano, a = tu.atleta.braccia[i], v = a.polso.clone().sub(a.gomito).normalize().applyQuaternion(m.quaternion.clone().invert()), lato = Math.asin(v.y) * R, piega = Math.atan2(v.x, -v.z) * R, B = battuta(P.mani[i], F.t), dove = B.a === B.b || B.u > 0.97 ? B.b : B.u < 0.03 ? B.a : `${B.a}→${B.b}`, w = prima[i] ? m.quaternion.angleTo(prima[i].q) * R / dt : 0, gomito = 180 - a.gomito.clone().sub(a.spalla).angleTo(a.polso.clone().sub(a.gomito)) * R, staccata = a.polso.distanceTo(tu.guanti[i].polso.position); prima[i] = { q: m.quaternion.clone() }
       const c = `${i ? 'destra' : 'sinistra'} ${dove}`, q = (peggio[c] ??= { t: F.t, piega: 0, lato: 0, scatto: 0, gomito: 180, staccata: 0 }); for (const [k, n] of [['piega', piega], ['lato', lato], ['scatto', w], ['staccata', staccata]]) if (Math.abs(n) > Math.abs(q[k])) q[k] = n; q.gomito = Math.min(q.gomito, gomito) }

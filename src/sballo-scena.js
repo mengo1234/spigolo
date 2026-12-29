@@ -28,7 +28,7 @@ export const PIANO = 6
 
 const STILE = `#fumoTasti{position:fixed;z-index:15;left:50%;bottom:calc(112px + var(--giu,0px));transform:translateX(-50%);display:flex;gap:10px;pointer-events:none}#fumoTasti[hidden]{display:none}#fumoTasti button{pointer-events:auto;touch-action:manipulation;min-height:46px;padding:7px 17px;border-radius:23px;border:1px solid #ffffff70;background:#102239e6;color:#fff;font:700 17px/1 var(--t,Barlow,sans-serif);display:flex;gap:8px;align-items:center;white-space:nowrap}#fumoTasti.occhio button{border-color:#ffc62b;box-shadow:0 0 0 2px #ffc62b55}`
 
-class Sballata {
+export class Sballata {
   constructor(S, azioni, scena, io) {
     const X = S.R.extra, M = (this.M = scena.ap); Object.assign(this, { S, A: azioni, scena, io, X, vita: dentro(), H: X.vivi.H, palco: X.vivi, gente: X.gente ?? S.gente, t: 0 }); io.sballo = sano(io.sballo); this.B = io.sballo; this.caso = Math.random
     this.posti = M.case.filter((c) => POSTI[c.n]).map((c) => { const [x, z, rotta, a, b] = POSTI[c.n]; return { x, z, rotta, arrivo: [a, b], c, nome: c.n } })
@@ -110,7 +110,7 @@ class Sballata {
   }
   scambia(U, x) { if (!U.corpo) { this.paga(U, x); return } this.oggetti(); this.fumata.comincia(partituraScambio()); this.scambio = { U, x, t: 0 }; this.punti(U) }
   /** Dove si incontrano le mani: due punti fra voi, all'altezza della vita alta. */
-  punti(U) { const d = this.S.d, v = U.v, s = Math.sin(d.rotta), c = -Math.cos(d.rotta), h = this.M.altezza(d.x, d.z), lx = (v.x - d.x), lz = (v.z - d.z), l = Math.hypot(lx, lz) || 1, a = lx / l, b = lz / l, dx = -c, dz = s, q = this.scambio; q.monete = V(d.x + a * 0.45 - dx * 0.10, h + 1.06, d.z + b * 0.45 - dz * 0.10); q.bustina = V(d.x + a * 0.47 + dx * 0.13, h + 1.10, d.z + b * 0.47 + dz * 0.13); void s }
+  punti(U) { const d = this.S.d, v = U.v, s = Math.sin(d.rotta), c = -Math.cos(d.rotta), h = this.M.altezza(d.x, d.z), lx = (v.x - d.x), lz = (v.z - d.z), l = Math.hypot(lx, lz) || 1, a = lx / l, b = lz / l, dx = -c, dz = s, q = this.scambio; q.monete = V(d.x + a * 0.41 - dx * 0.15, h + 1.06, d.z + b * 0.41 - dz * 0.15); q.bustina = V(d.x + a * 0.43 + dx * 0.16, h + 1.10, d.z + b * 0.43 + dz * 0.16); void s }
   paga(U, x) { const p = U.v.venduto(); this.A.moneta?.(-p); this.B.canne++; x.fatto = true; vivo.manda('acquisto', { id: 'canna', prezzo: p }); this.suona('nota', 988, 0.08, 0.05); this.A.salva?.() }
   finito() { const T = this.tappa; this.tappa = null; if (this.fumata.ora?.nome === 'scambio') { this.fumata.azzera(); this.scambio = null } for (const U of this.V) { this.H.comparse = this.H.comparse.filter((C) => C !== U.C); if (U.v.stato === 'tratta') { U.v.finisce(); const p = U.v.posto; if (p) U.v.meta = { x: p.x, z: p.z, v: 0.75 } } U.C.guarda = null; U.C.senti() } void T }
 
@@ -145,7 +145,7 @@ class Sballata {
   fatti(dt) {
     const F = this.fumata, o = this.o, tu = this.scena.tu, Y = tu.viso, B = this.B; if (!F.attiva) return; const nome = F.ora.nome
     for (const { che, dato } of F.passo(dt)) {
-      if (che === 'nude') tu.dita.nude(!!dato); else if (che === 'apri') { dato ? tu.zaino?.apri?.() : tu.zaino?.chiudi?.(); this.suona('soffio', 2600, 4200, 0.2, 0.05) } else if (che === 'bocca' && nome === 'fuma') { Y?.fai(dato === 'apre' ? 'beve' : null); this.stringe = dato === 'stringe' } /* labbra appena dischiuse: «apre» è la bocca per un boccone; poi si chiudono sulla canna */
+      if (che === 'nude') tu.dita.nude(!!dato); else if (che === 'cerniera') this.suona('soffio', dato ? 2600 : 4200, dato ? 4200 : 2600, 0.2, 0.05) else if (che === 'bocca' && nome === 'fuma') { Y?.fai(dato === 'apre' ? 'beve' : null); this.stringe = dato === 'stringe' } /* labbra appena dischiuse: «apre» è la bocca per un boccone; poi si chiudono sulla canna */
       else if (che === 'scatto') { this.scatto = this.t; this.suona('soffio', 5600, 3000, 0.045, 0.34); this.suona('nota', 2350, 0.025, 0.05); if (!dato) this.scintille() } else if (che === 'fiamma' && dato) this.suona('soffio', 420, 260, 1.5, 0.05)
       else if (che === 'accesa') o.canna.accendi(); else if (che === 'tiro' && nome === 'fuma') { B.mezza = Math.max(0, B.mezza - 1); if (this.sballo.tiro(dato.forza > 0.6 ? 1 : 0.8)) { this.poi = 14; B.fumate++ } this.boccata = dato.forza } else if (che === 'sbuffo') this.suona('soffio', 1500, 480, dato.dura * 0.95, 0.085, { q: 0.7, attacco: 0.22 })
       else if (che === 'tosse') { F.tosse = 0.75; for (const q of [0, 0.32]) this.suona('soffio', 1100, 380, 0.17, 0.2, { q: 0.9, quando: q }) } else if (che === 'cenere') { this.cade = 1; o.canna.cenere(0); this.grigio = 0; this.suona('nota', 1500, 0.015, 0.02) } else if (che === 'spenta') { o.canna.spegni(); this.suona('soffio', 3400, 1200, 0.3, 0.05) } else if (che === 'latta') this.suona('nota', dato ? 1760 : 1320, 0.05, 0.05)
@@ -243,7 +243,7 @@ class Sballata {
     if (S !== this.S) { this.S = S; this.lascia(); this.sballo.azzera(); this.visioni.sgombra() } this.t += dt; const d = S.d, F = this.fumata; this.gente = this.X.gente ?? S.gente
     if (S.giro.salita) { if (F.attiva) this.lascia(); return } if (this.fraPoco > 0) { this.fraPoco -= dt; if (this.pronto) this.accendi() } else if (!this.pronto && (this.roba || this.tappa)) this.vesti(); this.attorno(dt); this.venditori(dt); this.ritocco(d); this.sballo.leggero = this.leggero
     if (F.attiva) {
-      const solo = F.ora.nome === 'fuma', m = this.minori(d); if (d.caduta || d.aria) { if (solo && F.stato.canna === null && !this.o.canna.accesa) this.B.mezza = Math.max(this.B.mezza, 1); this.lascia() } else if (solo && (d.v > PIANO + 1.5 || m < 26 || this.H.dialogo || this.vita?.locanda.attiva || this.vita?.aperto.attiva)) { if (m < 26) this.A.voce?.di?.('Ci sono dei bambini. La metto via', { forza: true }); this.viaDiQui('nascondi') } else if (!this.H.dialogo && this.scambio) this.lascia()
+      const solo = F.ora.nome === 'fuma', m = this.minori(d); if (d.caduta || d.aria) { if (solo && F.stato.canna === null && !this.o.canna.accesa) this.B.mezza = Math.max(this.B.mezza, 1); this.lascia() } else if (solo && (d.v > PIANO + 1.5 || m < REGOLE.minori || this.H.dialogo || this.vita?.locanda.attiva || this.vita?.aperto.attiva)) { if (m < REGOLE.minori) this.A.voce?.di?.('Ci sono dei bambini. La metto via', { forza: true }); this.viaDiQui('nascondi') } else if (!this.H.dialogo && this.scambio) this.lascia()
       if (this.scambio) { d.v = 0; d.trattieni = true } else if (F.attiva && d.v < 0.8 && !(S.m?.spinta > 0.3)) d.trattieni = true /* chi si è fermato a fumare non scivola via */
     }
     if (this.o) this.fatti(dt); if (this.visoVia) { const Y = this.scena.tu.viso; if (Y?.fermo) { Y.altrove = false; this.visoVia = 0 } } if (F.attiva || this.visoVia) { this.scena.tu.viso?.passo(dt); this.labbra(dt) } this.occhi(dt)
