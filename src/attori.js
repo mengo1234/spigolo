@@ -34,6 +34,8 @@ export const GESTI = {
   cartina: (u, t) => ({ D: [[0.26, -0.78, 0.55], [-0.12, 0.34, 0.92]], S: [[0.26, -0.78, 0.55], [-0.12, 0.34, 0.92]], su: -20, no: 8 * Math.sin(t * 1.4) }),
 }
 const SEDUTO = { t: 1.75, causa: 'busto', lato: 1, s: 4 } // seduto nella neve, le mani dietro: un istante della caduta
+// Le gambe di chi sta seduto e parla: distese avanti e un po' piegate, una più dell'altra, ginocchia sopra i piedi e punte in su. Nella caduta erano a metà del rialzarsi, storte.
+const GAMBE_SEDUTE = { p: [[0.02, 0.14, -0.48], [0.31, 0.14, -0.35]], gi: [[-0.1, 1, -0.3], [0.12, 1, -0.3]], sc: [[-0.12, 0.75, -0.65], [0.14, 0.7, -0.7]] }
 const IN_BARELLA = { t: 1.62, causa: 'busto', lato: 1, s: 4 }
 const TESTA_SU = 36 // il busto seduto è chinato di 24°: la testa si rialza e guarda un po' in su, verso chi sta in piedi
 // Le lettere e la bocca: [apri, stretta, larga]
@@ -90,7 +92,7 @@ export class Attore {
     if (C.fa === 'caduto') { const c = { t: C.giu, causa: C.causa ?? 'busto', lato: C.lato, s: (C.v0 ?? 2) * Math.min(1, C.giu) }; p = posaCaduta({ ...posaIdeale(0), rotta: 0 }, c); corico = c }
     else if (C.fa === 'seduto') { // sulla neve il bacino tocca (src/appoggi-caduta.js: seduti 6 cm) e la testa cerca chi ascolta; sulla barella, più alta, resta com'era
       const barella = (C.y ?? -1e9) >= mondo.altezza(C.x, C.z) + 0.05; corico = barella ? IN_BARELLA : SEDUTO; p = posaCaduta({ ...posaIdeale(0), rotta: 0 }, corico)
-      if (!barella) { p.caduto.a = [p.caduto.a[0], 0.07, p.caduto.a[2]]; p.caduto.te = [limita(TESTA_SU + P.su, 5, 48), limita(P.no * 0.8, -60, 60)] }
+      if (!barella) { p.caduto.a = [p.caduto.a[0], 0.07, p.caduto.a[2]]; p.caduto.te = [limita(TESTA_SU + P.su, 5, 48), limita(P.no * 0.8, -60, 60)]; Object.assign(p.caduto, GAMBE_SEDUTE) }
     }
     else {
       const k = P.scia, in_piedi = k < 0.999 && { piega: P.piega, spigolo: 0, angolazione: P.lato, bustoAvanti: P.busto, giroSpalle: P.spalle, avanti: P.avanti * 60, base: 1.05, rotta: 0, braccia: P, testaG: P.no + (this.bocca?.cenno.no ?? 0), testaS: P.su + 5 + (this.bocca?.cenno.su ?? 0) + (this.volto?.out.cenno.su ?? 0), testaL: P.piegata + (this.bocca?.cenno.lato ?? 0) + (this.volto?.out.cenno.lato ?? 0), alzaS: P.alzaS, alzaD: P.alzaD }
