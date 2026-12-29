@@ -3,16 +3,18 @@
 import { Color } from 'three'
 
 const ANGOLI = [[0,.34,.61,.86,1.07,1.25],[0,.25,.48,.74,1,1.25]]
-const LUNGHEZZE = [[9.5,8.6,9.2,8.1,7.7],[7.6,7.8,7.85,7.2,6.8]]
+// Il bordo inferiore scende dal centro verso la guancia. In tre quarti
+// i denti del lato opposto restano dietro il labbro quando si beve.
+const LUNGHEZZE = [[9.54,8.6,8.61,8.1,7.7],[7.6,7.04,6.78,6.05,6.03]]
 const DAVANTI = [-1,-.87,-.52,0,.52,.87,1]
 const DIETRO = [-1,-.75,0,.75,1]
 // Dal colletto al margine incisale, poi all'interno. Frazione di altezza,
 // rilievo, larghezza, intensità del colore e quota fredda dello smalto.
 const CORONA = [
-  [.045,-.38,.94,.60,.08],
-  [.48,.17,.995,.86,.46],
-  [.84,.02,.99,.97,.72],
-  [1,-.52,.91,.93,1],
+  [.045,-.38,.986,.60,.08],
+  [.48,.17,.999,.86,.46],
+  [.84,.02,.998,.97,.72],
+  [1,-.52,.958,.93,1],
   [.96,-1.62,.83,.68,.77],
   [0,-2.14,.76,.38,.18]
 ]
@@ -52,20 +54,22 @@ export function arcate(P,C,I,sotto,bocca) {
           tono.copy(mucosa).lerp(margine,j===1 ? .78 : .12)
         } else {
           const [t,profilo,ampiezza,luce,freddo]=CORONA[j-2]
-          // Incisivo centrale quasi piano, laterale più tondo, cuspide
-          // e cresta sul canino, bordo più largo sulle corone posteriori.
-          const punta=d===2?1.38*Math.abs(u):d===1 ? .48*bordo:.22*bordo
+          // Raccordo quadratico sulla cuspide e sulla cresta del canino
+          // per evitare la punta in tre quarti.
+          const punta=(d===2 ? .42 : d===1 ? .36 : .22)*bordo
           // Il margine rientra verso la guancia. Gli ultimi denti emergono
           // meno dalla gengiva e si perdono nel colore della parete.
           const rientro = (giu ? .12 : .27) + .11*d*d + (d===4 ? .42*u : 0)
-          const taglio=L-punta-.51*solco-.11*u-rientro
+          const taglio=L-punta-.35*solco-.11*u-rientro
           h=collo+(taglio-collo)*t
+          // Contatto più stretto al centro della corona. Il margine
+          // mantiene una piccola rientranza e l'ombra dello smalto.
           largo=ampiezza
-          fuori=profilo-.4*bordo-.27*solco+(d===2 ? .26*(1-Math.abs(u)):0)
+          fuori=profilo-.34*bordo-.18*solco+(d===2 ? .18*(1-bordo):0)
           if(d>2 && j>=5) fuori-=.46*t
           tono.copy(avorio).lerp(smalto,freddo*(d===2 ? .83:1))
           tono.lerp(mucosa, .22*(d/4)**3)
-          tono.multiplyScalar(luce*(1-.35*solco)*(1+.018*Math.sin(d*3+lato+giu)))
+          tono.multiplyScalar(luce*(1-.19*solco)*(1+.018*Math.sin(d*3+lato+giu)))
         }
         const a=lato*(centro+mezzo*largo*u)
         tono.multiplyScalar(1-.48*a*a)
