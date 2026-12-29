@@ -5,7 +5,7 @@ import puppeteer from 'puppeteer-core'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { spawnSync } from 'node:child_process'
 const fase = process.argv[2] === 'prima' ? 'prima' : 'dopo', dove = process.env.USCITE ?? 'prove/uscite/animali-colpiti', casi = (process.env.CASI ?? 'cervo,lepre,gracchio').split(','); mkdirSync(dove, { recursive: true })
-let male = 0; const b = await puppeteer.launch({ executablePath: process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 280000, args: ['--enable-gpu', `--use-angle=${process.env.ANGOLO ?? 'd3d11'}`, '--ignore-gpu-blocklist'] })
+let male = 0; const b = await puppeteer.launch({ executablePath: process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 280000, args: ['--enable-gpu', `--use-angle=${process.env.ANGOLO ?? 'd3d11'}`, '--ignore-gpu-blocklist', '--enable-unsafe-swiftshader', '--no-sandbox'] })
 try {
   const p = await b.newPage(), errori = []; p.on('pageerror', (e) => errori.push(e.stack.slice(0, 500))); p.on('console', (m) => { if (/GL_INVALID|shader error|VALIDATE|ERROR:|carne/i.test(m.text())) errori.push(m.text().slice(0, 900)) })
   await p.evaluateOnNewDocument(() => { let s = 127; Math.random = () => (s = s * 16807 % 2147483647) / 2147483647; window.semina = (k) => { s = k } })
@@ -45,5 +45,5 @@ try {
   if (errori.length) { console.log('ERRORI', [...new Set(errori)].slice(0, 5).join('\n')); if (fase === 'dopo') male++ }
 } finally { await b.close() }
 // Sui Mac, sul ramo, seguono gli animali e i colpi nel gioco vero
-if (process.env.GITHUB_ACTIONS && fase === 'dopo') for (const a of [['animali', dove], ['colpi', dove, 'animale']]) { const r = spawnSync(process.execPath, [`prove/${a[0]}.mjs`, ...a.slice(1)], { stdio: 'inherit', timeout: 14 * 60e3 }); console.log(a[0], 'esito', r.status, r.signal ?? ''); if (r.status) male++ }
+if (process.env.GITHUB_ACTIONS && !process.env.SOLO_STUDIO) for (const a of fase === 'prima' ? [['animali', dove, 'fughe,lupi'], ['animali', dove, 'fughe,lupi']] : [['animali', dove], ['animali', dove, 'fughe,lupi'], ['colpi', dove, 'animale']]) { const r = spawnSync(process.execPath, [`prove/${a[0]}.mjs`, ...a.slice(1)], { stdio: 'inherit', timeout: 14 * 60e3 }); console.log(a[0], 'esito', r.status, r.signal ?? ''); if (r.status && fase === 'dopo') male++ }
 process.exit(male ? 1 : 0)

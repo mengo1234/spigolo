@@ -6,19 +6,34 @@ import { Quaternion, Ray, Triangle, Vector3 } from 'three'
 
 // Costruisci le maglie con le UV vere. Solo il campo dei pantaloni cambia
 // fra i due caricamenti. Anche i riferimenti interni usano la stessa versione.
+// Il confronto coi pantaloni di prima (prima, ora) si fa sulle pose per cui
+// quei pantaloni furono corretti, fissate qui sotto: b1d10a74 ha poi messo
+// più dritto chi scia. I limiti assoluti valgono sulle pose di oggi
+// (primaoggi, oggi).
+const POSE = [
+  ['const SPORT = { piega: 42, avanti: 17 }','const SPORT = { piega: 52, avanti: 30 }'],
+  ['posaSci({ spigolo: 34, piega: 52, avanti: 22 })','posaSci({ spigolo: 34, piega: 58, avanti: 32 })'],
+  ['posaSci({ spigolo: -34, piega: 52, avanti: 22 })','posaSci({ spigolo: -34, piega: 58, avanti: 32 })']
+]
 const hook = registerHooks({load(url, ctx, next) {
   const m = next(url, ctx)
-  if (!/\/(folla|bacino-sagome|pantaloni-sagome|fianco-leggero)\.js\?(prima|ora)$/.test(url)) return m
+  if (!/\/(folla|bacino-sagome|pantaloni-sagome|fianco-leggero)\.js\?(prima|ora|primaoggi|oggi)$/.test(url)) return m
   const { pathname, search } = new URL(url)
   const file = pathname.split('/').pop()
-  let source = search === '?prima' && file === 'fianco-leggero.js'
+  let source = search.startsWith('?prima') && file === 'fianco-leggero.js'
     ? execFileSync('git',['show','9851413d:src/'+file],{encoding:'utf8'}) : m.source.toString()
   source = source.replace(/(\.\/(?:bacino-sagome|pantaloni-sagome|fianco-leggero)\.js)'/g,"$1"+search+"'")
+  if (file === 'folla.js' && !search.endsWith('oggi')) for (const [a,b] of POSE) {
+    assert(source.includes(a),'posa cambiata: '+a)
+    source = source.replace(a,b)
+  }
   if (file === 'folla.js') source += '\nexport { gamba, griglia, bacino, nuovoBanco, Z, uvQ, Q }'
   return {...m, source}
 }})
 const prima = await import('../src/folla.js?prima')
 const ora = await import('../src/folla.js?ora')
+const primaoggi = await import('../src/folla.js?primaoggi')
+const oggi = await import('../src/folla.js?oggi')
 hook.deregister()
 
 function maglia(mod, C, k, giro, lod) {
@@ -111,10 +126,11 @@ function sezione(maglie,pesi) {
   return {gola:piega(-125),rovesci}
 }
 let max = 0
-for (const [id,C] of ora.officina.CORPI.entries()) {
+const basse = []
+for (const deOggi of [false,true]) for (const [id,C] of ora.officina.CORPI.entries()) {
   const pose = [[],[]]
   for (const [k,giro,lod] of [[0,0,0],[1,0,0],[2,0,0],[3,0,0],[3,-25,0],[3,25,0],[3,0,1],[3,0,2]]) {
-    const [a,b] = [prima,ora].map(mod=>maglia(mod,C,k,giro,lod))
+    const [a,b] = (deOggi ? [primaoggi,oggi] : [prima,ora]).map(mod=>maglia(mod,C,k,giro,lod))
     const mm = controlla(a,b)
     max = Math.max(max,mm)
     if (C.tavola || lod) assert.deepEqual(b,a)
@@ -130,11 +146,14 @@ for (const [id,C] of ora.officina.CORPI.entries()) {
         return (z(0)-(z(2)+z(16))/2)*1000
       }
       const [x,y] = pose.map(rilievo)
-      assert(y>x+.5 && y<5)
-      console.log(frame,'rilievo e gola mm',...[x,y,a.gola,b.gola].map(n=>n.toFixed(2)))
+      console.log(deOggi ? 'oggi' : 'allora',frame,'rilievo e gola mm',...[x,y,a.gola,b.gola].map(n=>n.toFixed(2)))
+      assert(y<5)
+      if (!deOggi) assert(y>x+.5)
     }
     if (id===2 && frame===90) {
-      assert(b.gola>10 && a.gola-b.gola>6)
+      if (!(b.gola>10)) basse.push((deOggi ? 'oggi ' : 'allora ')+b.gola.toFixed(2)) // si dice in fondo, dopo gli altri controlli
+      if (deOggi) continue
+      assert(a.gola-b.gola>6)
       const [x,y] = pose.map(bordo)
       const minimo = v => Math.min(...v)
       assert(minimo(y)-minimo(x)>3)
@@ -146,6 +165,7 @@ for (const [id,C] of ora.officina.CORPI.entries()) {
 }
 assert(max<12)
 console.log('Massimo mm',max)
+assert.deepEqual(basse,[],'gola meno fonda di 10 mm')
 
 function confronto(pose,pesi,nome) {
   const [a,b] = pose.map(d=>sezione(d,pesi))
