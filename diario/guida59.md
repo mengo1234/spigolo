@@ -1,5 +1,0 @@
-# Tempo di guida nei fotogrammi lunghi
-
-A mezzi: in src/guidare.js le motoslitte e i gatti delle nevi perdevano ogni millisecondo oltre i primi 50 del fotogramma, anche con un autista NPC. Il ciclo principale arriva a 100 ms. Divido il passo lungo in due parti uguali e controllo gli urti in entrambe, interrompendo se chi guida viene espulso. Il comando si legge una sola volta. Il limite generale di 100 ms resta invariato.
-
-Con node prove/guida59.mjs, 30 secondi su piano al 50% di acceleratore, entrambe le modalità di guida. A 60 Hz, 12 Hz e tempi misti da 12 a 100 ms la motoslitta percorreva 648,36 / 345,80 / 406,28 metri. Ora 648,36 / 648,40 / 648,41. Il gatto passava da 81,30 a 47,70 e 54,42 m, ora sempre 81,30 m. Superate anche fisica-mezzi e meccanica-mezzi. La prova inietta l'espulsione al primo controllo e verifica che non si esegua il secondo passo. Gli urti con le persone rimangono nel ciclo esterno. Il piano non misura frenata in fresca, risposta della lama o costo delle particelle sul telefono.
