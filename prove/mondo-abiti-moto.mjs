@@ -55,6 +55,9 @@ function leggera(J,C,lod,prima){
   const limite=A.Z.length
   for(const i of [0,1]){
     const m=(prima?iniziale.manicaSagoma:manicaSagoma)(J,C,i,lod,tab)
+    // Misura la sola trazione a parità di calotta. Il confronto della
+    // calotta con 8c3e85d3 è in mondo-spalle-leggere, anche nei morph.
+    if(prima)m.posa=manicaSagoma(J,C,i,lod,tab).posa
     tubo(A,{...m,zona,uv})
   }
   return {v:A.Z.map((_,j)=>V().fromArray(A.P,3*j)),A,limite}

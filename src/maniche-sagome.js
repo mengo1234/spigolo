@@ -95,6 +95,17 @@ export function manicaSagoma(J,C,i,lod,tab) {
     const carico = taglioManica(t,tiro,flessione,curvaSpalla,C.piuma,lod)
     sezioni.set(t,{ carico, risvolto, teso:cupola*cupola, sx:delta.dot(asse), sz:delta.dot(fronte), asse, x:x*scala, z:z*scala, a:interno.dot(asse), b:interno.dot(fronte) })
   }
+  // Il carré scende dal collo. Abbassa il colmo della calotta
+  // e accompagna la discesa lungo l'omero, solo sul quadrante superiore.
+  // La correzione sfuma se il braccio è sollevato o passa davanti al petto.
+  const appoggio = sat(-omero.dot(J.su)*2) * (1-incrocio) * (C.piuma ? .6 : 1)
+  function posa(t,a,v,c) {
+    if (!appoggio || !t || t>=.24) return
+    const h = (v.x-c.x)*J.su.x + (v.y-c.y)*J.su.y + (v.z-c.z)*J.su.z
+    const peso = sat(h/.055)
+    const quota = t<.1 ? .009 : t<=.16 ? .011 : .005
+    v.addScaledVector(J.su,-quota*appoggio*peso*peso)
+  }
   const assi = t => sezioni.get(t).asse
   function raggi(t,a) {
     const q = sezioni.get(t)
@@ -118,5 +129,5 @@ export function manicaSagoma(J,C,i,lod,tab) {
     const bordo = t===1 && lod===2 ? .93 : 1
     return [Math.min(limite,(q.x+rilievo+grinza+spessore)*bordo),Math.min(limite,(q.z+rilievo+grinza+spessore)*bordo)]
   }
-  return { tagli, lati, centro, assi, giro:i ? -Math.PI : 0, raggi }
+  return { tagli, lati, centro, assi, posa, giro:i ? -Math.PI : 0, raggi }
 }
