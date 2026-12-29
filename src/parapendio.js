@@ -4,7 +4,7 @@
 import * as THREE from 'three'
 import { AriaDiVolo, limita, liscio } from './parapendio-aria.js'
 import { Volo } from './parapendio-volo.js'
-import { Decolli, bersaglio, ventoContro } from './parapendio-luoghi.js'
+import { Decolli, altoOstacolo, bersaglio, ventoContro } from './parapendio-luoghi.js'
 import { bretella, calza, cosciali, dorso, FORMA, maniglia, palo, seduta, Vela } from './parapendio-vela.js'
 import { Steso, bersaglio as disegno } from './aereo-forme.js'
 import { OmbraVela } from './parapendio-ombra.js'
@@ -66,7 +66,7 @@ export class Parapendio {
   }
   prendi(q) {
     const no = this.vieta(q), S = this.R.S; if (no) { this.R.A?.avviso?.(no, 'occhio', 2400); return false } const G = S.giro, d = S.d; if (G.mezzo || G.salita || G.stacco || d.caduta || d.aria) return false
-    this.togli(); this.apiedi = !!d.piedi; this.G = G; this.d = d; this.fase = 'stende'; this.t = 0; this.da = [d.x, d.z, d.rotta]; this.q = q; this.volo.sci = !this.apiedi; this.volo.metti(q.x, q.z, q.rotta); this.vela ??= new Vela(); this.veste ??= this.monta(); this.g.add(this.vela.o, this.veste.g); this.vela.o.visible = this.veste.g.visible = true; this.rac = 1; this.fr = [0, 0]; this.yaw = undefined; this.piatto = this.dove = this.ancora = null; this.oss = { t: 0 }
+    this.togli(); this.apiedi = !!d.piedi; this.G = G; this.d = d; this.fase = 'stende'; this.t = 0; this.da = [d.x, d.z, d.rotta]; this.q = q; this.volo.sci = !this.apiedi; this.volo.metti(q.x, q.z, q.rotta); this.vela ??= new Vela(); this.veste ??= this.monta(); this.g.add(this.vela.o, this.veste.g); this.vela.o.visible = this.veste.g.visible = true; this.rac = 1; this.fr = [0, 0]; this.yaw = undefined; this.piatto = this.dove = this.ancora = null; this.suP = this.racP = undefined; this.oss = { t: 0 }
     G.mezzo = this; d.mezzo = this; d.trick = null; d.v = 0; document.body.classList.add('guida'); vivo.manda('parapendio', { stato: 'stende', x: q.x, z: q.z }); return true
   }
   /** Chiamato anche dal gioco quando porta altrove chi sta volando. */
@@ -101,7 +101,7 @@ export class Parapendio {
   /** In volo si guarda dove si sarà fra poco. */
   avvista(dt) {
     if ((this.ta = (this.ta ?? 0) - dt) > 0) return; this.ta = 0.35; const { M, R, volo: v } = this; if (v.durata < 1.5) return; let che = null
-    for (let t = 1; t <= 6 && !che; t += 0.5) { const x = v.x + v.vx * t, z = v.z + v.vz * t, y = v.y + v.sale * t, h = y - M.altezza(x, z); if (h < -4) break; che = this.cavo(x, y, z, 9) ? 'Cavi davanti: gira!' : h < 9 && M.urto?.(x, z) ? 'Ostacolo davanti: gira!' : h < 3.5 && t < 4 && R.gente?.(x, z, 3) ? 'Gente davanti: gira!' : null }
+    for (let t = 1; t <= 6 && !che; t += 0.5) { const x = v.x + v.vx * t, z = v.z + v.vz * t, y = v.y + v.sale * t, h = y - M.altezza(x, z); if (h < -4) break; che = this.cavo(x, y, z, 9) ? 'Cavi davanti: gira!' : h < 24 && h < altoOstacolo(M, x, z) + 1.2 ? 'Ostacolo davanti: gira!' : h < 3.5 && t < 4 && R.gente?.(x, z, 3) ? 'Gente davanti: gira!' : null }
     if (che) { this.ta = 5; R.A?.avviso?.(che, 'occhio', 2600); vivo.manda('parapendio', { stato: 'pericolo', che, x: v.x, y: v.y, z: v.z }) }
   }
 
@@ -134,7 +134,7 @@ export class Parapendio {
     } else if (this.fase === 'urta' && this.cala(dt)) return
     if (this.fase === 'vola') {
       const terra = v.fase !== 'vola', giu = c.corpo ? c.gas : max(0, -c.gas), freno = terra ? (c.su && v.fase === 'corsa' && v.t > 1.2 || giu > 0.9 ? 1 : 0) : c.su ? 1 : giu * 0.82, spinta = !terra && !c.corpo ? max(0, c.gas) : 0
-      v.passo(dt, { peso: terra ? c.sterzo : this.confine(c.sterzo), freno, spinta }); if (v.fase === 'vola' && v.h < 8.5 && v.durata > 1) { const u = this.M.urto?.(v.x, v.z); if (u) this.sbatte(u) } // alberi, piloni e case fermano chi passa basso
+      v.passo(dt, { peso: terra ? c.sterzo : this.confine(c.sterzo), freno, spinta }); if (v.fase === 'vola' && v.h < 22 && v.durata > 1) { const u = this.M.urto?.(v.x, v.z); if (u && v.h < altoOstacolo(this.M, v.x, v.z)) this.sbatte(u) } // alberi, piloni e case fermano chi passa basso
       for (const e of v.eventi.splice(0)) if (this.fatto(e)) return
       if (v.fase === 'vola') { this.mira(dt); this.aquila(dt); this.meteo(dt); this.avvista(dt); if (d.trattieni) d.trattieni = false }
       if (v.fase === 'giu' && c.corpo && v.t > 3) this.riponi()
@@ -177,7 +177,7 @@ export class Parapendio {
   // ───────── Quel che si vede ogni fotogramma (RegiaMontagna.passo): arredo, e la vela lasciata a terra dopo una caduta
   mondo(dt, k) {
     this.aggancia(); this.aria.passo(dt); const d = k.d; this.arreda(d, dt); this.offri(d, k); { const q = this.puo ?? (this.fase === 'stesa' ? this.q : null); if (q) this.annusa(q, dt) } this.racco = false; if (this.fase || !this.vela?.o.parent) return
-    if (this.resta > 0) { const v = this.volo, o = this.dove ??= { x: v.x, y: v.y + REGOLE.petto, z: v.z, rotta: v.rotta }, c = this.sc?.c; if (this.rac < 1) { this.volo.passo(dt, {}); o.y += (this.M.altezza(o.x, o.z) + 0.3 - o.y) * (1 - exp(-dt * 5)); const l = hypot(d.x - o.x, d.z - o.z), stanca = l > 28 || (this.via = (this.via ?? 0) + dt) > REGOLE.aspetta; if (stanca) this.rac = min(1, this.rac + dt * 0.7); this.racco = !stanca && l < REGOLE.vela && !!k.interagisce && !d.caduta && (d.v ?? 0) < 3; if (this.racco && !this.detta2) { this.detta2 = true; this.R.A?.avviso?.('Raccogli la vela', 'info', 2400) } const D = c ? hypot(o.x - c.position.x, o.z - c.position.z) : 14; this.disponi(o, D); this.getta(D) } else { this.detta2 = false; this.togli() } }
+    if (this.resta > 0) { const v = this.volo, o = this.dove ??= { x: v.x, y: v.y + REGOLE.petto, z: v.z, rotta: v.rotta }, c = this.sc?.c; if (this.rac < 1) { this.volo.passo(dt, {}); o.y += (this.M.altezza(o.x, o.z) + 0.3 - o.y) * (1 - exp(-dt * 5)); const l = hypot(d.x - o.x, d.z - o.z), stanca = l > 28 || (this.via = (this.via ?? 0) + dt) > REGOLE.aspetta; if (stanca) this.rac = min(1, this.rac + dt * 0.7); this.racco = !stanca && l < REGOLE.vela && !!k.interagisce && !d.caduta && (d.v ?? 0) < 3; if (this.racco && !this.detta2) { this.detta2 = true; this.R.A?.avviso?.('Raccogli la vela', 'info', 2400) } const D = c ? hypot(o.x - c.position.x, o.z - c.position.z) : 14; this.disponi(o, D); this.sbuffa(dt, o); this.getta(D) } else { this.detta2 = false; this.togli() } }
   }
   /** Con la vela in aria l'ombra è la sua sagoma disegnata sulla neve; stesa a terra è quella vera del sole. */
   getta(D) {
@@ -185,11 +185,20 @@ export class Parapendio {
     if (alta) { this.ombra ??= new OmbraVela(); if (!this.ombra.s.m.parent) this.g.add(this.ombra.s.m); let s = null; if (S) { s = this.ss ??= { x: 0, y: 1, z: 0 }; const l = hypot(S.x, S.y, S.z) || 1; s.x = S.x / l; s.y = S.y / l; s.z = S.z / l } const M = this.M, lontana = D > 160; si = this.ombra.passo(W, s, s ? (1 - (C.T?.grigio ?? 0)) * liscio(0.10, 0.28, s.y) * (1 - (C.notte ?? 0)) : 0, (x, z) => (lontana ? M.grezza(x, z) : M.altezza(x, z)), D) } else this.ombra?.via()
     W.m.castShadow = W.funi.castShadow = !alta; return si
   }
+  /** La neve che la stoffa muove: strisciando mentre la si tira, con uno sbuffo largo quando cade, un poco mentre la si raccoglie. o: dove è appesa. */
+  sbuffa(dt, o) {
+    const N = this.R.neve, v = this.volo; if (!N?.striscio || !o || !(dt > 0)) return; const su = this.fase === 'stende' || this.fase === 'stesa' ? 0 : v.su, prima = this.suP ?? su, rac = this.rac, primaR = this.racP ?? rac; this.suP = su; this.racP = rac
+    const c = cos(o.rotta), s = sin(o.rotta), a = (x, z, f) => { const u = o.x + x * c - z * s, w = o.z + x * s + z * c; f(u, this.M.altezza(u, w), w) }, av = (k) => [s * k, -c * k]
+    if (su > prima && su < 0.42 && v.fase === 'gonfia') { const k = 1 - liscio(0.25, 0.42, su), [x, z] = av(1.6 + v.v * 0.4); a(0, 7.2 - 3 * su, (u, y, w) => N.striscio(u, y, w, x, z, 8.6, 150 * k * dt)) } // il bordo di dietro striscia finché non si stacca
+    if (prima > 0.2 && su <= 0.2 && rac < 0.3) for (const x of [-4, -2, 0, 2, 4]) a(x, 6.3 - 0.05 * x * x, (u, y, w) => N.tonfo(u, y, w, 1.1, 0.42, -s * 1.5, c * 1.5)) // tocca: l'aria sotto scappa e porta via la neve
+    else if (su < prima && su < 0.2 && rac < 0.3) { const k = 70 * dt, [x, z] = av(-2.2); a(0, 7.6, (u, y, w) => N.striscio(u, y, w, x, z, 9, k)); for (const l of [-1, 1]) a(l * 4.9, 6.4, (u, y, w) => N.striscio(u, y, w, c * l * 1.8, s * l * 1.8, 2.6, k * 0.4)) }
+    if (rac !== primaR && rac > 0.02 && rac < 0.85) { const [x, z] = av(rac > primaR ? 1.3 : -1.3); a(0, 6.4 - 5 * rac, (u, y, w) => N.striscio(u, y, w, x, z, 9 - 7.5 * rac, 34 * dt)) }
+  }
   /** La vela attorno al punto a cui è appesa. dove: { x, y, z, rotta } del petto. */
   disponi(o, D) {
     if (!o) return; const v = this.volo, W = this.vela, g = W.o, su = this.fase === 'stende' || this.fase === 'stesa' ? 0 : v.su, alto = su >= 0.999; g.position.set(o.x, o.y, o.z); g.quaternion.setFromEuler(E.set(alto ? v.becco : 0, -o.rotta, alto ? -v.rollio : 0, 'YXZ'))
     const s = this.s ??= {}; s.su = su; s.a = alto ? (v.stato === 'stallo' ? 0.35 : v.stato === 'riprende' ? 0.5 + 0.5 * liscio(0, 1.2, v.ts) : 1) : liscio(0.04, 0.55, su); s.freni = this.fr; s.chiusa = v.stato === 'chiusa' ? v.chiusa : v.stato === 'stallo' ? 0.25 : 0; s.lato = v.lato; s.raccolta = this.rac; s.t = this.aria.t; s.mani = this.fase ? this.mani : null; s.bretelle = 1 - liscio(0.1, 0.7, su); s.scuote = limita(0.25 + this.aria.mossa + (v.stato === 'bene' ? 0 : 1.6) + (1 - s.a) * su * 2, 0, 2.4)
-    if (!this.fase) s.bretelle = 1.6; W.aggiorna(s, D, alto ? null : this.neve(o))
+    s.sfatta = this.fase === 'stende' || this.fase === 'stesa' || (this.fase === 'vola' && v.fase !== 'giu') ? 0 : 1; if (!this.fase) s.bretelle = 1.6; W.aggiorna(s, D, alto ? null : this.neve(o))
   }
   /** La neve attorno, nel sistema della vela: letta a maglie di settanta centimetri e tenuta finché ci si sta sopra. */
   neve(o) {
@@ -202,13 +211,14 @@ export class Parapendio {
     this.sc = sc; const v = this.volo, d = this.d, tu = sc.tu, tf = v.fase, urta = this.fase === 'urta', aria = this.fase === 'vola' && tf === 'vola' || urta, posa = this.scende = (this.scende ?? 0) + ((aria && !urta && v.durata > 8 && v.h < 7 && v.sale < 0.4 ? 1 : 0) - (this.scende ?? 0)) * (1 - exp(-dt * 2.4)), w = this.siede = (this.siede ?? 0) + ((aria && !urta && v.h > 0.9 && v.durata > 0.4 ? 1 - 0.82 * posa : 0) - (this.siede ?? 0)) * (1 - exp(-dt * (aria && !urta ? 2.4 : 6))), corre = this.fase === 'vola' && (tf === 'corsa' || tf === 'gonfia'); tu.chi = d; sc.saliva = false; sc.trAp.ult = null
     if (tu.zaino) { this.conZaino ??= tu.zaino.visible; tu.zaino.visible = false } // a ogni fotogramma: chi scende dagli sci se lo rimette
     const passo = this.passoT = (this.passoT ?? 0) + dt * (2.2 + v.v * 1.15), piedi = this.apiedi ? 1 : 0, f = v.freno, chino = this.fase === 'stende' ? sin(PI * limita(this.t / REGOLE.stende, 0, 1)) : this.fase === 'ripone' ? sin(PI * limita(this.t / REGOLE.raccoglie, 0, 1)) : 0
-    const p = { ...posaIdeale(0), rotta: 0, spigolo: 0, angolazione: v.peso * 24 * w, giroSpalle: v.peso * 14, bustoAvanti: (corre ? 30 - 12 * v.su : 12) * (1 - w) + (-17 - 7 * v.spinta + 9 * f) * w + 10 * posa + (urta ? 26 : 0) + 38 * chino, piega: (corre ? 34 : tf === 'giu' && this.fase === 'vola' ? 30 + 40 * exp(-v.t * 3) : 22) * (1 - w) + (96 - 42 * v.spinta) * w + 20 * chino, base: 1, larghi: [0.02, 0.02], scalzo: piedi, passi: piedi && corre ? [0.42 * sin(passo), -0.42 * sin(passo)] : [(0.13 * v.peso + 0.02 * sin(sc.t * 1.3)) * w, (-0.13 * v.peso - 0.02 * sin(sc.t * 1.3 + 0.7)) * w], alzaS: piedi && corre ? 0.16 * max(0, cos(passo)) : (0.26 + 0.07 * max(0, v.peso)) * w, alzaD: piedi && corre ? 0.16 * max(0, -cos(passo)) : (0.26 + 0.07 * max(0, -v.peso)) * w, sede: { w, y: 0.80, z: 0.36 - 0.14 * v.spinta, appesi: true }, sparisce: [1, 1], testaG: v.peso * 22 * w, testaS: aria ? -10 : corre && v.su < 0.9 ? 6 : 0, tempo: sc.t, vento: limita(v.va / 16, 0, 1) }
+    const ripido = piedi ? 0 : this.ripido = (this.ripido ?? 0) + (max(0, -atan2(this.M.altezza(d.x + sin(d.rotta) * 0.8, d.z - cos(d.rotta) * 0.8) - this.M.altezza(d.x - sin(d.rotta) * 0.8, d.z + cos(d.rotta) * 0.8), 1.6)) * 57.3 - (this.ripido ?? 0)) * (1 - exp(-dt * 6)) // gli sci seguono il pendio, il busto no: chi tira la vela è chino verso valle, non sdraiato
+    const p = { ...posaIdeale(0), rotta: 0, spigolo: 0, angolazione: v.peso * 24 * w, giroSpalle: v.peso * 14, bustoAvanti: max(-12, (corre ? 34 - 14 * v.su : 14) - 0.85 * ripido) * (1 - w) + (-17 - 7 * v.spinta + 9 * f) * w + 10 * posa + (urta ? 26 : 0) + 38 * chino, piega: (corre ? 34 : tf === 'giu' && this.fase === 'vola' ? 30 + 40 * exp(-v.t * 3) : 22) * (1 - w) + (96 - 42 * v.spinta) * w + 20 * chino, base: 1, larghi: [0.02, 0.02], scalzo: piedi, passi: piedi && corre ? [0.42 * sin(passo), -0.42 * sin(passo)] : [(0.13 * v.peso + 0.02 * sin(sc.t * 1.3)) * w, (-0.13 * v.peso - 0.02 * sin(sc.t * 1.3 + 0.7)) * w], alzaS: piedi && corre ? 0.16 * max(0, cos(passo)) : (0.26 + 0.07 * max(0, v.peso)) * w, alzaD: piedi && corre ? 0.16 * max(0, -cos(passo)) : (0.26 + 0.07 * max(0, -v.peso)) * w, sede: { w, y: 0.80, z: 0.36 - 0.14 * v.spinta, appesi: true }, sparisce: [1, 1], testaG: v.peso * 22 * w, testaS: aria ? -10 : corre && v.su < 0.9 ? 6 : 0, tempo: sc.t, vento: limita(v.va / 16, 0, 1) }
     // le mani: sulle bretelle mentre la vela sale, poi sui comandi
     const T = this.appigli(p, corre || aria || this.fase === 'stesa' || tf === 'giu' ? 1 - chino : 0); if (tu.dita?.pronte) p.tiene = (t, petto) => { for (const i of [0, 1]) { this.presa(t, i, T[i], petto) } return TIENE }
     const X = d.x, Y = d.y ?? this.M.altezza(d.x, d.z), Z = d.z, P = REGOLE.petto; tu.gruppo.rotation.order = 'XYZ'; this.giro(X, Z, aria, piedi, dt, QT); tu.gruppo.quaternion.copy(QT); tu.applica(p); Q.copy(QT); A.set(0, P * this.sospeso, 0).applyQuaternion(Q); tu.gruppo.quaternion.copy(Q); tu.gruppo.position.set(X - A.x, Y + P * this.sospeso - A.y, Z - A.z); if (piedi) d.piedi?.spoglia?.(tu, true); tu.gruppo.updateMatrixWorld(true); tu.gruppo.visible = true; sc.posaPrima = tu.posa
     // il petto vero di questo fotogramma: lì sono agganciate bretelle e vela
     const N = tu.punti; if (N?.petto) { tu.gruppo.localToWorld(TANA.copy(N.petto)) } else TANA.set(X, Y + P, Z); const o = this.dove ??= {}; o.x = TANA.x; o.y = TANA.y; o.z = TANA.z; o.rotta = d.rotta
-    const D = sc.c.position.distanceTo(TANA); this.veste.g.visible = this.vela.o.visible = true; this.vesti(tu, N, o); this.disponi(this.ancora ? this.accosta(o) : o, D); this.getta(D); this.inquadra(sc, dt, o, aria)
+    const D = sc.c.position.distanceTo(TANA); this.veste.g.visible = this.vela.o.visible = true; this.vesti(tu, N, o); const dv = this.ancora ? this.accosta(o) : o; this.disponi(dv, D); this.sbuffa(dt, dv); this.getta(D); this.inquadra(sc, dt, o, aria)
   }
   /** Chi torna alla vela non se la tira dietro: resta dov'era finché le si arriva accanto. */
   accosta(o) { const a = this.ancora, b = this.appo ??= {}, k = liscio(0.5, 1.3, this.t); for (const n of ['x', 'y', 'z']) b[n] = a[n] + (o[n] - a[n]) * k; b.rotta = a.rotta; return b }
@@ -220,7 +230,7 @@ export class Parapendio {
   /** Dove vanno le mani, nel sistema del petto della vela. */
   appigli(p, k) {
     const v = this.volo, sale = this.fase === 'vola' && (v.fase === 'gonfia' || v.fase === 'giu') ? 1 - liscio(0.7, 1, v.su) : this.fase === 'stesa' || this.fase === 'ripone' ? 1 : 0, posa = this.fase === 'ripone' ? liscio(0, 0.35, this.t) : 0; // a terra le mani scendono con la vela, e chi raccoglie lascia le maniglie appoggiate agli spallacci
-     for (const i of [0, 1]) { const l = i ? 1 : -1, f = this.fr[i], m = this.mani[i]; m.set(l * (0.27 + 0.06 * sin(PI * f)), 0.36 - 0.62 * f, -0.17 - 0.06 * f - 0.12 * sin(PI * f)); if (sale) m.lerp(B.set(l * 0.27, -0.06 + 0.34 * v.su, -0.20 - 0.04 * v.su), sale); if (posa) m.lerp(B.set(l * 0.20, -0.17, -0.12), posa); m.k = k } return this.mani
+     for (const i of [0, 1]) { const l = i ? 1 : -1, f = this.fr[i], m = this.mani[i]; m.set(l * (0.27 + 0.06 * sin(PI * f)), 0.39 - 0.65 * f, -0.235 - 0.09 * sin(PI * f)); if (sale) m.lerp(this.fase === 'vola' && v.fase === 'gonfia' ? B.set(l * 0.31, 0.12 + 0.26 * v.su, -0.215) : B.set(l * 0.27, -0.06 + 0.34 * v.su, -0.20 - 0.04 * v.su), sale); if (posa) m.lerp(B.set(l * 0.20, -0.17, -0.12), posa); m.k = k } return this.mani
   }
   presa(tu, i, m, c) {
     const l = i ? 1 : -1, f = this.fr[i], T = TIENE[i]; // le nocche in su con le mani alte, in avanti quando si tira
@@ -232,7 +242,7 @@ export class Parapendio {
   storta(q) { const v = this.volo, alto = v.su >= 0.999 && this.fase === 'vola'; return q.setFromEuler(E.set(alto ? v.becco * 0.25 : 0, -this.d.rotta, alto ? -v.rollio : 0, 'YXZ')) }
   vesti(tu, N, o) {
     const W = this.veste, v = this.volo; W.g.position.set(o.x, o.y, o.z); W.g.quaternion.identity(); if (N?.petto) { BY.copy(N.petto).sub(N.anche).normalize(); BX.copy(N.assS).addScaledVector(BY, -N.assS.dot(BY)).normalize(); BZ.crossVectors(BX, BY); W.dorso.quaternion.copy(tu.gruppo.quaternion).multiply(Q1.setFromRotationMatrix(M4.makeBasis(BX, BY, BZ))); W.dorso.position.set(0, 0, -0.03 * (this.siede ?? 0)).applyQuaternion(W.dorso.quaternion); A.copy(N.anche).sub(N.petto).applyQuaternion(tu.gruppo.quaternion); W.seduta.position.copy(A); BZ.set(0, 0, 1); BX.copy(N.assB).normalize(); BY.crossVectors(BZ, BX).normalize(); BZ.crossVectors(BX, BY); W.seduta.quaternion.copy(tu.gruppo.quaternion).multiply(Q1.setFromRotationMatrix(M4.makeBasis(BX, BY, BZ))); W.lacci.position.copy(W.seduta.position); W.lacci.quaternion.copy(W.seduta.quaternion); const su = 1 - (this.siede ?? 0); W.seduta.position.add(B.set(0, -0.12 * su, 0.085 * su).applyQuaternion(W.seduta.quaternion)); W.seduta.quaternion.multiply(Q1.setFromAxisAngle(ASSE, -1.32 * su)) }
-    this.storta(Q); const giu = 1 - liscio(0.1, 0.7, this.fase === 'vola' || this.fase === 'ripone' ? v.su : 0); for (const i of [0, 1]) { const b = W.bret[i], l = i ? 1 : -1; b.position.set(l * FORMA.largo, 0, 0).applyQuaternion(Q); b.quaternion.copy(Q).multiply(Q1.setFromEuler(E.set(giu * 1.9, 0, 0, 'YXZ'))); const h = W.man[i], m = this.mani[i]; h.position.copy(m).applyQuaternion(Q); this.asse(i, m, BX, BY); BZ.crossVectors(BX, BY); h.quaternion.copy(Q).multiply(Q1.setFromRotationMatrix(M4.makeBasis(BX, BY, BZ))); h.visible = this.rac < 0.5 && !(this.fase === 'ripone' && this.t > 0.3) }
+    this.storta(Q); const giu = 1 - liscio(0.1, 0.7, this.fase === 'vola' || this.fase === 'urta' || this.fase === 'ripone' ? v.su : 0); for (const i of [0, 1]) { const b = W.bret[i], l = i ? 1 : -1; b.position.set(l * FORMA.largo, 0, 0).applyQuaternion(Q); b.quaternion.copy(Q).multiply(Q1.setFromEuler(E.set(giu * 1.9, 0, 0, 'YXZ'))); const h = W.man[i], m = this.mani[i]; h.position.copy(m).applyQuaternion(Q); this.asse(i, m, BX, BY); BZ.crossVectors(BX, BY); h.quaternion.copy(Q).multiply(Q1.setFromRotationMatrix(M4.makeBasis(BX, BY, BZ))); h.visible = this.rac < 0.5 && !(this.fase === 'ripone' && this.t > 0.3) }
   }
   /** La camera sta dietro e un poco sotto la vela: si vedono la persona, la stoffa e la valle. */
   inquadra(sc, dt, o, aria) {

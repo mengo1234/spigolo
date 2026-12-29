@@ -39,7 +39,7 @@ export class Volo {
     // quanto porta: freni giù piega il bordo di dietro, la pedalina abbassa il muso
     let cl = VELA.cl * (1 - 0.34 * this.spinta) + VELA.clFreno * b ** 1.15; const vMin = sqrt(2 * VELA.massa * g / (VELA.densa * VELA.ala * VELA.clMax))
     if (this.stato === 'bene' || this.stato === 'chiusa') { // troppo piano: la vela cede e cade all'indietro
-      const cede = b > VELA.freno ? 1 : b > 0.72 && V < vMin * 0.93 ? 0.9 : -1.6; if (b < 0.6 || this.h > 40) this.posa = false; else if (this.h < 7) this.posa = true; this.troppo = limita(this.troppo + cede * dt, 0, this.posa ? 4 : 2.2); if (this.troppo > VELA.regge && !this.posa && !terra) { this.stato = 'stallo'; this.ts = 0; this.troppo = 0; this.dici('stallo', { h: this.h }) } // chi frena a fondo da meno di sette metri si sta posando: non precipita, anche se il pendio gli scende sotto
+      const cede = b > VELA.freno ? 1 : b > 0.72 && V < vMin * 0.93 ? 0.9 : -1.6; if (b < 0.6 || this.h > 40) { if (this.posa) this.troppo = min(this.troppo, VELA.regge * 0.4); this.posa = false } /* chi molla i freni non deve stallare per la frenata di prima */ else if (this.h < 7) this.posa = true; this.troppo = limita(this.troppo + cede * dt, 0, this.posa ? 4 : 2.2); if (this.troppo > VELA.regge && !this.posa && !terra) { this.stato = 'stallo'; this.ts = 0; this.troppo = 0; this.dici('stallo', { h: this.h }) } // chi frena a fondo da meno di sette metri si sta posando: non precipita, anche se il pendio gli scende sotto
     }
     let cd = VELA.cd + VELA.cdLift * cl * cl + 0.035 * b ** 3 + 0.012 * this.spinta
     if (this.posa && !terra) { const k = liscio(VELA.regge, 3, this.troppo); cl *= 1 - 0.12 * k; cd += 0.34 * k } // tenuta a lungo, la vela scende dritta come un paracadute
