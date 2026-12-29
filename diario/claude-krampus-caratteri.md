@@ -118,3 +118,4 @@ Fabio ne vuole almeno quattordici. I testi dei primi sette sono rimasti uguali; 
 - `neveSu` mancava fra gli import di `krampus-altri.js` dopo l'unione della pianta nuova: due pezzi morivano. Rimesso.
 - `prove/spigolo-krampus.mjs` pesa nello stesso posto: senza, col villaggio, coi corpi, smontato.
 - Da fare: reazione guidata di sballo (claude/spigolo-rissa 9598de1a) dopo che è su main, col ritocco a `lotta()` in krampus-mosse.js.
+- Giro 52618539391, in partita sul Mac: il villaggio si monta (416 quadri, 400 di attesa, 69 s con la prova che va a circa 6 quadri al secondo). Memoria JavaScript nello stesso posto: 1.725 MB senza Krampus, 2.017 col villaggio (villaggio 246 MB nella pagina, 324 sulla scheda, nessuna immagine). Poi la scheda cade, sempre all'avvicinamento; nel giro 52605071978 cadde nello stesso punto senza villaggio montato. Prossimo giro: quattro casi separati (`SOLO=senza|case|corpi`, poi tutto).
