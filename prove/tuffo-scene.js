@@ -34,7 +34,9 @@ function ciglio(tipo) {
 /** Giù da un ciglio vero, con un salto piccolo. */
 function* dalBordo(quale, tipo) {
   leva = quale; __s.S.pilota = (d) => { const [x, y] = d.aria ? leva(d.aria) : [0, 0]; d.carica = 0; return misura({ x, y }, d, { t: performance.now(), carica: 0 }) }
-  const q = ciglio(tipo), P = [q.x - Math.sin(q.r) * 9, q.z + Math.cos(q.r) * 9, q.r]; via(P, 15); for (let i = 0; i < 24; i++) { passi(1); scatto(''); yield { aspetta: 250 }; via(P, 15) }
+  const q = ciglio(tipo), P = [q.x - Math.sin(q.r) * 9, q.z + Math.cos(q.r) * 9, q.r]; console.warn(`${quale} a ${P.map((v) => v.toFixed(1)).join(' ')}`)
+  // il posto nuovo si prepara un poco per volta: tutto in un colpo il Mac perdeva la scheda video
+  for (let i = 0; i < 14; i++) { via(P, 15); yield { aspetta: 600 }; const I = __s.scena.r.info; if (i < 4) console.warn(`${i} disegni ${I.render.calls} triangoli ${I.render.triangles} forme ${I.memory.geometries} figure ${I.memory.textures}`) } via(P, 15)
   passi(30); const d = D(); d.spinta = 4; passi(1); yield* fotografa(d, 0.2, 12)
 }
 function* tuffo(attrezzo, quale, alto, da = 1.1, fino = 9) {
