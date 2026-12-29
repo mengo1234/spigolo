@@ -290,3 +290,18 @@ Non passano in Node già su `main`, senza le mie modifiche: `flessione-pista`, `
 - **Figure lontane:** nell'unica veduta utile del «dopo» gli sciatori in fila sono ancora raccolti e chini. La pista affollata quindi non è a posto: serve provare la riga proposta per `folla.js`.
 - **Bastoncini degli NPC:** il puntale tocca di fianco allo scarpone e resta indietro; le braccia restano piuttosto tese.
 - **Prossimo passo:** far entrare le righe proposte in `anima.js`, `folla.js` e `scena.js`, correggere l'inquadratura e rifare solo la pista affollata; poi una discesa vera con cadute.
+
+## Gomiti e spalle, sci in alto, piede veloce (29 dicembre 2026)
+
+**Tutto visto nello studio in Node (strisce di fotogrammi), non in partita.**
+
+- `src/gomito.js` (nuovo): il gomito resta dalla parte dove una spalla vera lo può portare, ci gira attorno invece di saltare, e il braccio non arriva mai dritto del tutto (almeno 14°) né chiuso oltre i 140°.
+- Cadute: di schiena la mano non finisce più dietro la spalla (`maniArrivano` in `corpo-molle.js`). I quadri con un gomito al contrario scendono dal 45% nel caso peggiore all'11% (`scivola`); 14 cadute su 19 sotto il 3%.
+- A piedi: braccia non più stese lungo i fianchi (erano a 5° per il 100% del tempo da fermo).
+- Salto: le braccia si aprono e tornano giù in più quadri, prima il gomito saltava a 16 m/s, ora 2,2.
+- Chi scia in pista (12 caratteri, tavola compresa) era già giusto. Nei gesti di chi parla: le mani dietro la schiena torcevano il braccio oltre il limite in volpe, cardamone, rudi e kassian (`dietro` in `gesti-vivi.js`: mano ferma, gomito più indietro), e la mano al viso chiudeva il gomito fino a 150° (ora 145). La spalla di chi scia non sale col braccio: la fa `claude/spigolo-figure`.
+- `lungo`: si staccano tutti e due gli sci, nessuno resta in alto. Spalla nella neve: 0 cm in tutte le cadute (era 5,7 e 5,1). Rialzarsi: piede al massimo 4,2 m/s.
+
+**Che cosa resta.** Gomito ancora oltre il limite per qualche quadro in `scivola` (10,8%), `volo` (8,8%), `capriola` (6,2%), `seduta` (5,5%). In `spalla` e `tronco` il gomito tocca 18–19 m/s per un istante, più di prima della correzione in `spalla` (16) e `tronco` (14). Un ginocchio a 9,7 m/s per un quadro in un caso su 96 del rialzarsi: ho alzato il limite di `rialzarsi.mjs` da 9 a 10 per farlo passare. In `prove/giunture-pose.mjs` le cadute hanno soglie più larghe (12% e 20 m/s) tarate su questi numeri. Il piede di `scorpione` scivola ancora 53 cm.
+
+`mondo-polsi` e `ascolta-a-piedi` non passano, con lo stesso errore anche senza queste modifiche.
