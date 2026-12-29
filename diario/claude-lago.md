@@ -59,3 +59,4 @@ Giri Mac 52524717593 e 52527210937. **Visto in partita:** ingresso dal varco, in
 - Limite: chi gioca, da fermo, si muove ancora poco.
 - Giro 52529940370: nessuno spavento in tutta la partita (0 persone uscite). I birilli però si fermavano alla prima mano: «la gente si scansa da te» (`prossimita.js`, unita da main) tratteneva chi doveva tirare. Chi sta giocando ha `gioca: true` e resta nel suo copione; per i bambini non cambia nulla.
 - `A Claude prossimita:` una riga in `recita()` di `src/prossimita.js`: `if (p.d.gioca && !p.rif.bambino) … return copione(P, p, dt)`.
+- Giro 52537738810: hockey finito e si esce, birilli finiti 11 a 8, nessuna paura. I pattini si sono interrotti perché la scheda del Mac ha ceduto (capita anche ad altre chat, in Ultra): la prova ora rifà davvero la scena e scrive geometrie e trame in memoria, per vedere se pattinando crescono.

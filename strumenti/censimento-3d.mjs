@@ -508,6 +508,7 @@ for (const id of righe.keys()) {
   if (tipo === 'atleta' || tipo === 'gente') {
     const cartella = tipo === 'atleta' ? 'atleti' : 'gente'
     collega(id, 'public/' + cartella + '/paramenti.bin', 'src/sartoria.js', 'src/tute-dettagli.js', 'src/tute-tessuto.js')
+    if (tipo === 'gente') collega(id, 'public/gente/rifiniture.bin', 'src/rifiniture-pista.js')
   }
   if (tipo === 'atleta') collega(id, 'src/atleta.js', 'public/atleti/' + nome + (nome === 'tuta' ? '.json' : '.gltf'))
   if ((tipo === 'armi' || tipo === 'mezzi') && righe.get(id).fonte.endsWith('.bin')) collega(id, 'public/' + id + '.json')
