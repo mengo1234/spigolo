@@ -14,7 +14,7 @@ const pareti = new Map()
 // Dove stanno i due ganci e a che altezza li tocca l'arma: le lunghe poggiano
 // a ±34 cm, le corte su ganci fatti per la loro sagoma.
 const LUNGHE = [[-.34,-.118],[.34,-.118]]
-const GANCI = { pistola:[[.07,.023],[-.06,-.070]], mitraglietta:[[.12,.048],[-.10,-.138]] }
+const GANCI = { pistola:[[.07,.023],[-.06,-.070]], mitraglietta:[[.12,.042],[-.155,-.056]] }
 export const ganci = (id) => GANCI[id] ?? LUNGHE
 
 function muro(id) {

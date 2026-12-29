@@ -18,11 +18,14 @@ const rete=globalThis.fetch
 try {
   globalThis.fetch=async via=>new Response(await readFile(new URL('../public'+via,import.meta.url)))
   for(const id of Object.keys(ARMI)) {
-    const {parti}=await scarica(id)
-    const g=modelli[id]=new T.Group()
-    for(const [nome,geo] of parti) {
+    const {parti,dati}=await scarica(id)
+    const g=modelli[id]=new T.Group(), pezzi=g.userData.pezzi={}
+    // come src/armi-modelli.js: i pezzi mobili stanno in gruppi col loro perno
+    for(const [nome,c] of Object.entries(dati?.pezzi??{})) { const o=pezzi[nome]=new T.Group(); o.name=nome; o.position.set(...c); o.visible=nome!=='munizione'; g.add(o) }
+    for(const [nome,geo,pezzo] of parti) {
       const o=new T.Mesh(geo)
-      o.name=nome; g.add(o)
+      o.name=nome; if(dati?.scosta?.[pezzo]) o.position.set(...dati.scosta[pezzo])
+      ;(pezzi[pezzo]??g).add(o)
     }
     g.userData.pronto=Promise.resolve(g)
   }
@@ -73,7 +76,8 @@ for (const q of muri) {
   const L=LISTINO[q.id]
   await vai(q)
   assert.ok(q.g.visible && q.arma?.visible)
-  assert.equal(q.arma.children[0].children[0].geometry,modelli[q.id].children[0].geometry)
+  assert.equal(q.arma.children[0].children.find(o=>o.isMesh).geometry,modelli[q.id].children.find(o=>o.isMesh).geometry)
+  assert.ok(!q.arma.getObjectByName('munizione'))
   const box=new T.Box3().setFromObject(q.arma)
   assert.ok(box.getSize(new T.Vector3()).length()<1.25)
   const parent=q.g

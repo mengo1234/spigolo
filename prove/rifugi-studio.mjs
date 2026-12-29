@@ -85,7 +85,8 @@ const scene={
 }
 if (import.meta.url === pathToFileURL(process.argv[1]).href) await riprendi(scene)
 
-export async function riprendi(scene) {
+/** `prima(pagina)`: per aggiungere qualcosa al rifugio, con window.arreda(nome, gruppo). */
+export async function riprendi(scene, prima) {
 const [out='prove/uscite/studio-rifugi',...v]=process.argv.slice(2)
 mkdirSync(out,{recursive:true})
 const b=await pptr.launch({executablePath:process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true,protocolTimeout:300000,args:['--no-sandbox','--use-angle='+(process.env.ANGOLO||'swiftshader'),'--enable-unsafe-swiftshader','--ignore-gpu-blocklist']})
@@ -118,6 +119,7 @@ try{
       for(const q of case_.values())q.visible=false
       if(!case_.has(nome)){
         const q=creaRifugio(nome);case_.set(nome,q);s.add(q)
+        if(window.arreda) await window.arreda(nome,q)
         await finito()
       }
       const q=case_.get(nome);q.visible=true;q.userData.quota=(x,z)=>z < inizio ? .095 : quota
@@ -129,6 +131,7 @@ try{
       return r.domElement.toDataURL('image/jpeg',.95).split(',')[1]
     }
   })
+  await prima?.(p)
   for(const n of v.length?v:Object.keys(scene)){
     const b64=await p.evaluate(q=>window.vedi(q),scene[n])
     writeFileSync(out+'/'+n+'.jpg',Buffer.from(b64,'base64'))
