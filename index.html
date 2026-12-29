@@ -168,16 +168,16 @@
 <div class="coriandoli" id="coriandoli" aria-hidden="true"></div>
 
 <div id="attesa">
-  <div class="quadro bomba" aria-hidden="true"><i class="luogo"></i><i class="figura"></i></div>
-  <div class="quadro toni" aria-hidden="true"><i class="luogo"></i><i class="figura"></i></div>
-  <div class="quadro greta" aria-hidden="true"><i class="luogo"></i><i class="figura"></i></div>
-  <div class="quadro volpe" aria-hidden="true"><i class="luogo"></i><i class="figura"></i></div>
-  <div class="quadro milo" aria-hidden="true"><i class="luogo"></i><i class="figura"></i></div>
+  <div class="scorcio bomba" aria-hidden="true"><i class="luogo"></i><i class="figura"></i></div>
+  <div class="scorcio toni" aria-hidden="true"><i class="luogo"></i><i class="figura"></i></div>
+  <div class="scorcio greta" aria-hidden="true"><i class="luogo"></i><i class="figura"></i></div>
+  <div class="scorcio volpe" aria-hidden="true"><i class="luogo"></i><i class="figura"></i></div>
+  <div class="scorcio milo" aria-hidden="true"><i class="luogo"></i><i class="figura"></i></div>
   <p><b>Spigolo</b><span id="attesaT" role="status">Preparo la montagna</span><i class="gira" aria-hidden="true"></i></p>
 </div>
 <script>/* i quadri del caricamento (src/caricamento.css): ogni volta si comincia da un altro. Il primo si scarica appena la copertina è pronta, gli altri quando servono; sul telefono bastano tre */
 (function () {
-  var A = document.getElementById('attesa'), B = document.body, Q = [].slice.call(A.querySelectorAll('.quadro')), n = matchMedia('(pointer: coarse)').matches ? 3 : Q.length, via = 0, su = false, fine = 0
+  var A = document.getElementById('attesa'), B = document.body, Q = [].slice.call(A.querySelectorAll('.scorcio')), n = matchMedia('(pointer: coarse)').matches ? 3 : Q.length, via = 0, su = false, fine = 0
   try { via = (+localStorage.getItem('spigolo-quadro') || 0) % Q.length } catch (e) {}
   function ordine() { Q.forEach(function (q, i) { var k = (i - via + Q.length) % Q.length; q.className = q.className.replace(/ (primo|dopo|via)/g, '') + (k ? k < n ? ' dopo' : ' via' : ' primo'); q.style.setProperty('--k', k) }); A.style.setProperty('--n', n); A.dataset.n = n }
   function guarda() {
