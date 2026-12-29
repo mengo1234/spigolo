@@ -156,7 +156,7 @@ export class Disegno {
           { float vv=clamp(dot(normal,normalize(vViewPosition)),0.,1.), luce=dot(reflectedLight.directDiffuse,vec3(.333))/max(.012,dot(diffuseColor.rgb,vec3(.333)));
             outgoingLight+=reflectedLight.indirectDiffuse*(.18+1.05*(.5-.5*vOcchio.w))*(1.-eOcchio);   // la neve rimanda la luce da sotto
             ${F.finito ? `{ float piuma=(1.-eOcchio)*(1.-duro); outgoingLight-=(reflectedLight.indirectSpecular+reflectedLight.directSpecular)*uOpaco*piuma;   // le barbe rompono il riflesso: il nero resta nero
-              float taglio=pow(1.-vv,2.6); outgoingLight+=uLustro*mix(vec3(1.),vec3(1.9,.7,1.15),smoothstep(.35,.75,cio.g))*taglio*piuma*(reflectedLight.indirectDiffuse+reflectedLight.directDiffuse)/max(.012,dot(diffuseColor.rgb,vec3(.333)))*.20; }   // blu e viola solo di taglio` : ''}
+              float taglio=pow(1.-vv,4.); outgoingLight+=uLustro*mix(vec3(1.),vec3(1.9,.7,1.15),smoothstep(.35,.75,cio.g))*taglio*piuma*(reflectedLight.indirectDiffuse+reflectedLight.directDiffuse)/max(.012,dot(diffuseColor.rgb,vec3(.333)))*.20; }   // blu e viola solo di taglio` : ''}
             outgoingLight+=diffuseColor.rgb*pow(1.-vv,3.)*(reflectedLight.directDiffuse+reflectedLight.indirectDiffuse)*1.1*ePelo;   // il pelo si accende di taglio
             #if NUM_DIR_LIGHTS > 0
             if(ePelo>.5){ vec3 Lp=directionalLights[0].direction, Hp=normalize(Lp+normalize(vViewPosition)); float t1=dot(normalize(Tp+normal*(.10+.25*(cio.g-.5))),Hp), t2=dot(normalize(Tp-normal*.18),Hp);
