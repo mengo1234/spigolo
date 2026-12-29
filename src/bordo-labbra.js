@@ -12,7 +12,9 @@ function raccorda(p,moti,bordo,fuori) {
   const margine=[0,-.000024,.000045]
   for(let j=1;j<24;j++) {
     const a=bordo[(indice+j)%48], b=bordo[(indice+48-j)%48]
-    const lato=apri.getY(a)>apri.getY(b) ? 1 : -1
+    // Anche la geometria statica deve chiudersi senza bersagli di animazione.
+    const asse=apri??p
+    const lato=asse.getY(a)>asse.getY(b) ? 1 : -1
     const peso=lato*Math.min(1,j/4,(24-j)/4)
     for(let h=0;h<3;h++) {
       const centro=(p.getComponent(a,h)+p.getComponent(b,h))/2
@@ -22,8 +24,8 @@ function raccorda(p,moti,bordo,fuori) {
         // A piena apertura o sorriso recupera la forma del gesto originale.
         for(const k of [i,fuori.get(i)]) {
           p.setComponent(k,h,orlo)
-          apri.setComponent(k,h,apri.getComponent(k,h)+scarto)
-          sorriso.setComponent(k,h,sorriso.getComponent(k,h)+scarto)
+          if(apri) apri.setComponent(k,h,apri.getComponent(k,h)+scarto)
+          if(sorriso) sorriso.setComponent(k,h,sorriso.getComponent(k,h)+scarto)
         }
       }
     }
