@@ -25,8 +25,8 @@ export function* cuciViso(F, { ricetta, testa, forma, capo }) {
   const { J, NV, N, pezzi, ci, primo, spost } = F, [w, z] = pesiDi(ricetta, J.nomi), P = new Float32Array(N * 3), L = new Float32Array(NV), base = F.base[testa]; P.set(base)
   for (let i = 0; i < NV; i++) L[i] = Math.max(-1, Math.min(1, base[i * 3] / .012))
   for (let j = 0; j < w.length; j++) { if (!w[j] && !z[j]) continue; const { a, k } = spost[j], u = w[j] * k, d = z[j] * k; if (d) for (let i = 0; i < NV; i++) { const q = u + d * L[i]; P[i * 3] += a[i * 3] * q; P[i * 3 + 1] += a[i * 3 + 1] * q; P[i * 3 + 2] += a[i * 3 + 2] * q } else for (let i = 0; i < NV * 3; i++) P[i] += a[i] * u; if (j % 6 === 5) yield }
-  const f = { ...forma, tratti: { fatto: true } }, p = [0, 0, 0], occhi = new Float32Array(6); let apre = J.apre.base
-  const passa = () => { p[1] += 1.6; sulCorpo(p, capo.taglia || capo.n); if (capo.lana) orecchieSotto(p, capo.lana, pressioneLana); deforma(p, f) }
+  const f = { ...forma, tratti: { fatto: true } }, p = [0, 0, 0], occhi = new Float32Array(6); let apre = J.apre.base; const coperta = !['fascia', 'norvegese'].includes(capo.lana)
+  const passa = () => { p[1] += 1.6; sulCorpo(p, capo.taglia || capo.n); if (capo.lana) { orecchieSotto(p, capo.lana, pressioneLana); if (coperta && p[1] > 1.72) { const t = Math.min(1, (p[1] - 1.72) / .022), k = 1 - .07 * t * t * (3 - 2 * t); p[0] *= k; p[1] = 1.70 + (p[1] - 1.70) * k; p[2] = .012 + (p[2] - .012) * k } } deforma(p, f) } // sotto il cappello il cranio rientra: non deve bucare la lana
   for (let i = 0; i < NV; i++) { p[0] = P[i * 3]; p[1] = P[i * 3 + 1]; p[2] = P[i * 3 + 2]; passa(); P[i * 3] = p[0]; P[i * 3 + 1] = p[1]; P[i * 3 + 2] = p[2]; if (i % 1500 === 1499) yield }
   for (let j = 0; j < w.length; j++) apre += w[j] * J.apre.spost[j]
   // il centro del bulbo: la media dei suoi punti, che sono una sfera quasi intera
