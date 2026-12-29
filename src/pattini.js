@@ -37,7 +37,7 @@ export class Pattini {
       const lx = c?.x ?? 0, ly = c?.y ?? 0, q = Math.min(1, Math.hypot(lx, ly)); this.comando = { x: lx, y: ly, q, verso: q > 0.05 ? P.yaw + Math.atan2(lx, ly) : null, salto: !!c?.salto }
       if (c?.salto) this.salto?.()
       const lento = M.lago.gelo.attivo ? M.lago.gelo.lento : 1; S.passo(dt, { verso: this.comando.verso, quanto: q, corri: !!c?.corri, frena: !!this.frena, tetto: 8.6 * lento, guarda: this.guarda ?? null })
-      const colpo = this.vita.ferma(S, x0, z0, 0.22); if (colpo > 1.2) { vivo.manda('hockey', { che: 'sponda', x: S.x, z: S.z, forza: limita(colpo / 8, 0, 1), corpo: true }); M.urti?.scrolla?.('legno', limita(colpo / 9, 0.1, 0.7), S.x, S.z) } if (colpo > 6.6) { d.x = S.x; d.z = S.z; d.v = colpo; d.immune = 0; cadi(d, 'scontro', 0.6) }
+      this.vita.scosta(S, dt); const colpo = this.vita.ferma(S, x0, z0, 0.22); if (colpo > 1.2) { vivo.manda('hockey', { che: 'sponda', x: S.x, z: S.z, forza: limita(colpo / 8, 0, 1), corpo: true }); M.urti?.scrolla?.('legno', limita(colpo / 9, 0.1, 0.7), S.x, S.z) } if (colpo > 6.6) { d.x = S.x; d.z = S.z; d.v = colpo; d.immune = 0; cadi(d, 'scontro', 0.6) }
       this.neve(dt)
     }
     this.metri += Math.hypot(S.x - x0, S.z - z0); d.x = S.x; d.z = S.z; d.rotta = S.rotta; d.v = S.v; d.y = L.quota(d.x, d.z, M.altezza(d.x, d.z)); d.piega = S.piega * 57.3; d.max = Math.max(d.max ?? 0, d.v); d.s = -d.z; d.ripido = 0; P.vx = S.vx; P.vz = S.vz; P.w = S.w; P.corpoY = d.y; P.suolo = P.duro = 'ghiaccio'; P.volo = 0; M.piste.vicina(d.x, d.z, d.dove); P.ultimo = Object.assign(P.ultimo ?? {}, { x: d.x, z: d.z, y: d.y }); P.guida(dt, this.comando ?? null); return null

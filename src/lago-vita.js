@@ -36,6 +36,10 @@ export class LagoVita {
 
   // ───────── Chi non passa attraverso sponde e porte
   ferma(S, x0, z0, resta) { return this.acceso ? Math.max(fermaCampo(S, x0, z0, resta), fermaPiccoli(S, x0, z0)) : 0 }
+  /** Coi pattini non si passa attraverso la gente: ci si appoggia e si gira attorno. Contro i bambini ci si ferma prima. */
+  scosta(S, dt) {
+    for (const G of [this.hockey?.gruppo, this.birilli?.gruppo, this.gente?.gruppo]) { if (!G?.pronto) continue; const o = G.G.position; for (const p of G.gente) { if (p.rif.stato !== 'festa') continue; const x = S.x - p.corpo.x - o.x, z = S.z - p.corpo.z - o.z, l = Math.hypot(x, z), r = p.rif.bambino ? 0.95 : 0.56; if (l >= r || l < 1e-3) continue; const nx = x / l, nz = z / l, q = (r - l) * Math.min(1, dt * 16); S.x += nx * q; S.z += nz * q; S.tocca(nx, nz); S.rimbalza(nx, nz, 0) } }
+  }
   vicinoCampo(x, z) { return this.acceso && (Math.abs(x - CAMPO.x) < CAMPO.a + 2 && Math.abs(z - CAMPO.z) < CAMPO.b + 2 || Math.hypot(x - PICCOLI.x, z - PICCOLI.z) < PICCOLI.r + 2) }
   fermaPedone(P, x0, z0) { const d = P.d; if (!this.vicinoCampo(d.x, d.z) || (d.y ?? 0) > this.y + 0.6) return; const S = (this.sP ??= {}); S.x = d.x; S.z = d.z; S.vx = P.vx; S.vz = P.vz; fermaCampo(S, x0, z0, 0, 0.24); fermaPiccoli(S, x0, z0, 0.2); d.x = S.x; d.z = S.z; P.vx = S.vx; P.vz = S.vz }
   /** Chi arriva con gli sci: contro le sponde ci si ferma, e forte si cade. */
@@ -51,7 +55,7 @@ export class LagoVita {
   metti(v, i, x, y, z, ry = 0, rx = 0, rz = 0) { v.setMatrixAt(i, M.compose(P.set(x, y, z), Q.setFromEuler(E.set(rx, ry, rz)), UNO)) }
   disegna() {
     const H = this.hockey, D = H.partita.disco; this.metti(this.disco, 0, D.x, this.y + D.y, D.z, D.gira); this.disco.count = 1; this.disco.instanceMatrix.needsUpdate = true
-    let n = 0; const lame = (figure) => { for (const f of figure) for (const q of f.lame ?? []) if (n < 28) this.metti(this.lame, n++, q.x, this.y + q.y, q.z, -q.r, 0, -q.rolla) }; lame(H.persone); lame(this.gente.persone); this.lame.count = n; this.lame.instanceMatrix.needsUpdate = true
+    let n = 0; const lame = (figure) => { for (const f of figure) if (f.p.liv < 4 && f.p.riga >= 0) for (const q of f.lame ?? []) if (n < 28) this.metti(this.lame, n++, q.x, this.y + q.y, q.z, -q.r, 0, -q.rolla) }; lame(H.persone); lame(this.gente.persone); this.lame.count = n; this.lame.instanceMatrix.needsUpdate = true
     n = 0; for (const e of H.mazze()) { M.fromArray(e); this.mazze.setMatrixAt(n++, M) } this.mazze.count = n; this.mazze.instanceMatrix.needsUpdate = true
     this.birilli.disegna(this.stock, this.dadi)
   }
