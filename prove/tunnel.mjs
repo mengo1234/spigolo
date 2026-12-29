@@ -1,12 +1,14 @@
-// I tunnel di ghiaccio sul terreno vero, senza grafica: node prove/tunnel.mjs
+// I tunnel di ghiaccio sul terreno vero, senza grafica: node prove/tunnel.mjs [organo | cuccioli]
 import { mondoVero } from './mondo-vero.mjs'
 import * as THREE from 'three'
 import { strade } from './strade-sci.mjs'
+import { vivo } from '../src/vivo.js'
 let ko = 0; const ok = (c, t) => { if (!c) ko++; console.log(c ? '  ok ' : '  NO ', t) }, { hypot, sin, cos, atan2, abs, max, min, PI } = Math
 const M = await mondoVero(), nuda = M.altezza.bind(M), { Tunnel, TUNNEL } = await import('../src/tunnel-ghiaccio.js'); M.materialeNeve = null
 const A = { record: {}, soldi: 0, detti: [], salvati: 0, avviso(t) { this.detti.push(t) }, moneta(n) { this.soldi += n }, salva() { this.salvati++ }, suono: { n: 0, nota() { this.n++ } } }
 const V = strade(M), R = { M, scena: new THREE.Scene(), A, G: null }, U = new Tunnel(R), d = { x: 0, z: 0, v: 9, rotta: 0, y: null }, k = { d, puoToccare: true, interagisce: true }
-for (const T of U.lista) {
+const solo = process.argv[2]; if (!solo || solo === 'cuccioli') await (await import('../src/mammut.js')).forme(0) // nel gioco lo fa un lavoratore a parte
+for (const T of U.lista) { if (solo && T.G.id !== solo) continue
   const G = T.G; console.log(`\n${G.nome}: ${(G.a - G.da)} m al coperto, quota ${G.fondo(G.da).toFixed(0)} → ${G.fondo(G.a).toFixed(0)}`)
   // il posto
   { const a = G.posto(0), b = G.posto(G.n), i = V.arriva([a.x, a.z]), o = V.torna([b.x, b.z]); ok(i && o, `ci si arriva sciando da ${i?.dove} (${i?.metri} m) e si torna in ${o?.dove} (${o?.metri} m)`) }
@@ -29,7 +31,17 @@ for (const T of U.lista) {
   const vai = (q) => { d.x = q.x; d.z = q.z; d.v = 1; U.passo(1 / 60, k); U.passo(1 / 60, k) }, B = T.S.baule, p = G.posto(B.s, B.l + 1.6); A.record = {}; vai(p); const uno = A.record.tunnel?.[G.id]?.baule; A.soldi = 0; const s0 = T.S.baule.preso; vai(G.posto(G.da - 5)); vai(p); ok(uno === 1 && s0 && A.soldi < 30, 'il baule si apre una volta sola')
   vai(T.S.rara); ok(A.record.tunnel[G.id].rara === 1, 'la moneta nascosta si prende e resta presa'); A.soldi = 0; vai(G.posto(G.da - 5)); vai(T.S.rara); ok(A.soldi < 15, 'e non torna')
   // di fianco si sbatte, e le canne hanno suonato
-  { const q = G.posto(G.sala, G.mezza(G.sala) + 2), w = G.posto(G.sala, 1), z = G.posto(G.da - 4, 0); ok(M.urto(q.x, q.z) && !M.urto(w.x, w.z) && !M.urto(z.x, z.z), 'la duna si urta di fianco; dentro e davanti alla bocca no') } ok(A.suono.n > 20, `le canne suonano: ${A.suono.n} note`)
+  { const q = G.posto(G.sala, G.mezza(G.sala) + 2), w = G.posto(G.sala, 1), z = G.posto(G.da - 4, 0); ok(M.urto(q.x, q.z) && !M.urto(w.x, w.z) && !M.urto(z.x, z.z), 'la duna si urta di fianco; dentro e davanti alla bocca no') } if (T.S.canne.length) ok(A.suono.n > 20, `le canne suonano: ${A.suono.n} note`)
+  // a colpi: il geode si rompe una volta, la canna suona; se spara un altro non succede niente
+  if (T.S.geodi.length) { vai(G.posto(G.sala, 0)); const o = G.posto(G.sala - 2, 0), y = G.fondo(G.sala - 2) + 1.5, spara = (p, q, da = 'tu') => vivo.manda('sparo', { x: o.x, y, z: o.z, dx: p.x - o.x, dy: q - y, dz: p.z - o.z, da }), g = T.S.geodi, rotti = () => g.filter((e) => e.rotto).length; A.soldi = 0; spara(g[1], g[1].y, 'carabiniere'); const altri = rotti(); spara(g[1], g[1].y); spara(g[1], g[1].y); for (let i = 0; i < 40; i++) U.passo(1 / 60, k); ok(!altri && rotti() === 1 && A.soldi === 3, `un colpo rompe il geode una volta sola: ${rotti()} rotto, ${A.soldi} monete`); const n0 = A.suono.n, c = T.S.canne[6]; spara(c, G.fondo(c.s) + (c.fine + c.alto) / 2); ok(A.suono.n > n0 && rotti() === 1, 'un colpo a una canna la fa suonare'); for (const e of g) spara(e, e.y); ok(rotti() === g.length && A.record.tunnel[G.id].geodi === 1, 'rotti tutti: il premio arriva') }
+  // i cuccioli: si svegliano, spruzzano una volta, corrono dietro restando nel ghiaccio; i lupi si scacciano con uno sparo o andandogli addosso
+  if (T.S.cuccioli) { await 0; const C = T.S.cuccioli, fermi = () => { d.x = 1e4; for (let i = 0; i < 5; i++) U.passo(1 / 60, k) }, B = (o) => ({ ...o, modo: 'accosta', lupi: [0, 1, 2].map((i) => ({ x: o.x + i, z: o.z, vivo: true })), corre() {}, via() { this.modo = 'via'; this.w = 3 }, togli() { this.lupi = [] }, passo(dt) { if (this.modo === 'via' && (this.w -= dt) < 0) this.togli() } })
+    M.animali = { ...M.animali, branco: B }
+    for (const come of ['sparo', 'addosso']) { fermi(); C.tregua = 0; A.soldi = 0; A.detti.length = 0; const p = G.posto(1); Object.assign(d, { x: p.x, z: p.z, v: 7, caduta: null }); let t = 0, fuori = 0, nan = 0, via = 0; const o = {}, w = {}
+      while (t < 45) { const q = G.dove(d.x, d.z, o), s = q ? q.s : 99; d.v = s > G.a + 3 ? (come === 'addosso' && C.branco?.modo !== 'via' && s < G.n + 3 ? 6 : 0) : abs(s - T.S.nido.s) < 3 && t < 14 ? 0.3 : 7; const a = G.posto(min(G.n + 6, s + 5), 0); d.rotta = atan2(a.x - d.x, d.z - a.z); d.x += sin(d.rotta) * d.v / 60; d.z -= cos(d.rotta) * d.v / 60; U.passo(1 / 60, k); if (come === 'sparo' && C.branco && C.branco.modo !== 'via' && s > G.a) vivo.manda('sparo', { x: d.x, y: 0, z: d.z, dx: 0, dy: 1, dz: 0, da: 'tu' }); if (C.branco?.modo === 'via') via = 1
+        for (const m of C.L) { if (!Number.isFinite(m.x + m.z + m.rotta + m.o.position.y)) nan++; const e = G.dove(m.x, m.z, w); if (e && e.s > G.da && e.s < G.a && abs(e.l) > G.mezza(e.s) - 0.4) fuori++ } t += 1 / 60 }
+      const lontani = max(...C.L.map((m) => hypot(m.x - d.x, m.z - d.z))); ok(C.L.length === 3 && C.L.every((m) => m.spruzzato && !m.siede) && !fuori && !nan, `cuccioli (${come}): svegli, hanno spruzzato, fuori dal ghiaccio ${fuori}, numeri rotti ${nan}`); ok(via && !C.branco && A.detti.some((t) => /salvi/.test(t)) && lontani < 25, `lupi scacciati (${come}): ${A.detti.join(' · ')}; i cuccioli ti sono arrivati vicino: ${lontani.toFixed(0)} m`) }
+    fermi(); ok(!C.branco && C.L.every((m) => !m.o.visible), 'andando via spariscono, e niente lupi rimasti in giro') }
   // quanto pesa per chi è lontano
   { d.x = -1500; d.z = 400; const t = performance.now(); for (let i = 0; i < 20000; i++) M.altezza(-1500 + i % 50, 400); const con = performance.now() - t, t1 = performance.now(); for (let i = 0; i < 20000; i++) nuda(-1500 + i % 50, 400); const senza = performance.now() - t1, t2 = performance.now(); for (let i = 0; i < 2000; i++) U.passo(1 / 60, k); ok(con < senza * 1.6 + 5 && (performance.now() - t2) / 2000 < 0.05, `da lontano non pesa: altezza ${con.toFixed(0)} contro ${senza.toFixed(0)} ms, passo ${((performance.now() - t2) / 2).toFixed(1)} µs`) }
 }

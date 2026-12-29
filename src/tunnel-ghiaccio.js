@@ -6,6 +6,7 @@ import { neveAttorno } from './appoggio.js'
 import { nuvole, rumore } from './scultura.js'
 import { vivo } from './vivo.js'
 import { arreda } from './tunnel-arredo.js'
+import { cuccioli } from './tunnel-cuccioli.js'
 
 const { sin, cos, abs, max, min, hypot, PI, exp, sign, atan2, floor, round, sqrt } = Math
 export const liscio = (a, b, x) => { const t = min(1, max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }
@@ -14,6 +15,7 @@ const lim = (x, a, b) => min(b, max(a, x))
 /** I tunnel della montagna. linea: per dove si scende, da monte a valle; da, a: metri della linea coperti. */
 export const TUNNEL = [
   { id: 'organo', nome: 'L’Organo di Ghiaccio', linea: [[1910, 672], [1904, 659], [1899, 646], [1892, 634], [1884, 623], [1876, 611], [1868, 600]], da: 16, a: 68, sala: 42 },
+  { id: 'cuccioli', nome: 'La Culla dei Mammut', linea: [[-900, 1150], [-910, 1144], [-919, 1136], [-927, 1127], [-934, 1117], [-939, 1106], [-942, 1094], [-943, 1084]], da: 16, a: 64, sala: 38 },
 ]
 
 /** La via al coperto: punti ogni metro, fondo liscio sopra la neve, larghezza e altezza della volta. l positivo = a sinistra di chi scende. */
@@ -59,10 +61,10 @@ let _trama
 /** Una carta che si ripete: crepe (r), bolle (g), grana fine (b), nuvole larghe (a). */
 function* trama() {
   if (_trama) return _trama
-  const N = 256, D = new Uint8Array(N * N * 4), caso = (a, b) => { const v = sin(a * 127.1 + b * 311.7) * 43758.5453; return v - floor(v) }, giro = (v, m) => ((v % m) + m) % m
+  const N = 512, D = new Uint8Array(N * N * 4), caso = (a, b) => { const v = sin(a * 127.1 + b * 311.7) * 43758.5453; return v - floor(v) }, giro = (v, m) => ((v % m) + m) % m
   const val = (x, y, m, k) => { const i = floor(x), j = floor(y), f = x - i, g = y - j, u = f * f * (3 - 2 * f), v = g * g * (3 - 2 * g), c = (a, b) => caso(giro(a, m) + k * 17, giro(b, m) + k * 31); return (c(i, j) * (1 - u) + c(i + 1, j) * u) * (1 - v) + (c(i, j + 1) * (1 - u) + c(i + 1, j + 1) * u) * v }
   const bordo = (x, y, m, k) => { const i = floor(x), j = floor(y); let a = 9, b = 9; for (let p = -1; p < 2; p++) for (let q = -1; q < 2; q++) { const u = giro(i + p, m), v = giro(j + q, m), d = hypot(i + p + caso(u + k, v) - x, j + q + caso(v, u + k + 9) - y); if (d < a) { b = a; a = d } else if (d < b) b = d } return [a, b - a] }
-  for (let j = 0; j < N; j++) { if (j % 4 === 3) yield; for (let i = 0; i < N; i++) {
+  for (let j = 0; j < N; j++) { if (j % 2) yield; for (let i = 0; i < N; i++) {
     const x = i / N, y = j / N, wx = 0.35 * (val(x * 8, y * 8, 8, 1) - 0.5), wy = 0.35 * (val(x * 8, y * 8, 8, 2) - 0.5), [, e1] = bordo(x * 4 + wx * 1.6, y * 4 + wy * 1.6, 4, 3), [, e2] = bordo(x * 9 + wx, y * 9 + wy, 9, 5), [b1] = bordo(x * 22, y * 22, 22, 7), [b2] = bordo(x * 41, y * 41, 41, 11), o = (j * N + i) * 4
     const viva = liscio(0.42, 0.62, val(x * 4, y * 4, 4, 4)), viva2 = liscio(0.5, 0.7, val(x * 6, y * 6, 6, 6)), bolle = liscio(0.45, 0.7, val(x * 5, y * 5, 5, 8))
     D[o] = 255 * min(1, exp(-e1 * 26) * (0.35 + 0.65 * viva) + 0.6 * exp(-e2 * 30) * viva2); D[o + 1] = 255 * min(1, (liscio(0.2, 0.1, b1) + 0.8 * liscio(0.24, 0.12, b2)) * bolle)
@@ -72,10 +74,10 @@ function* trama() {
 }
 /** dati: giorno che arriva fin lì, lume delle lanterne, spessore del ghiaccio (metri), brina. asse: verso della via, per i riflessi delle bocche. */
 export function materialeGhiaccio(note, carta) {
-  return new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { uTr: { value: carta }, uGiorno: LUCE.uGiorno, uGrigio: LUCE.uGrigio, uSoleV: LUCE.uSoleV, uT: note.uT, uNote: note.uNote },
+  return new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { uTr: { value: carta }, uGiorno: LUCE.uGiorno, uGrigio: LUCE.uGrigio, uSoleV: LUCE.uSoleV, uT: note.uT, uNote: note.uNote, uTu: note.uTu },
     vertexShader: 'attribute vec4 dati; attribute vec3 asse; varying vec4 vD; varying vec3 vA,vM,vN; void main(){ vD=dati; vA=asse; vec4 w=modelMatrix*vec4(position,1.); vM=w.xyz; vN=normal; gl_Position=projectionMatrix*viewMatrix*w; }',
     fragmentShader: /* glsl */`
-      varying vec4 vD; varying vec3 vA,vM,vN; uniform sampler2D uTr; uniform vec4 uGiorno, uNote[8]; uniform float uT,uGrigio; uniform vec3 uSoleV;
+      varying vec4 vD; varying vec3 vA,vM,vN; uniform sampler2D uTr; uniform vec4 uGiorno, uNote[8]; uniform vec3 uTu; uniform float uT,uGrigio; uniform vec3 uSoleV;
       vec4 tre(vec3 p, vec3 w, float s){ return texture2D(uTr,p.zy*s)*w.x+texture2D(uTr,p.xz*s)*w.y+texture2D(uTr,p.xy*s)*w.z; }
       void main(){
         vec3 n=normalize(vN), v=normalize(cameraPosition-vM), A=normalize(vA); if(dot(n,v)<0.) n=-n; float dst=length(cameraPosition-vM), vic=1.-smoothstep(9.,30.,dst);
@@ -85,14 +87,14 @@ export function materialeGhiaccio(note, carta) {
         vec3 gr=vec3(med.a-lar.a,fin.b-.5,med.b-.5); vec3 nn=normalize(n+(gr-n*dot(gr,n))*(.34+.5*brina)*mix(.45,1.,vic));
         // dentro: lo sguardo si piega ed entra nel ghiaccio; crepe d'argento e bolle a tre profondità
         vec3 rr=refract(-v,nn,.763); float giu=max(.25,-dot(rr,n)); vec3 p1=vM+rr*.10/giu, p2=vM+rr*.34/giu, p3=vM+rr*.95/giu;
-        vec4 a1=tre(p1,w,.31), a2=tre(p2+3.1,w,.17), a3=tre(p3+7.7,w,.085);
-        float spesso=max(.05,vD.z*(.55+.9*lar.a)+.25*(1.-dot(nn,v))); vec3 passa=exp(-spesso*vec3(1.55,.42,.20));
+        vec4 a1=tre(p1,w,.31), a2=tre(p2+3.1,w,.17), a3=tre(p3+7.7,w,.085); a1.r*=a1.r; a2.r*=a2.r*1.2; a3.r*=a3.r;
+        float spesso=max(.05,vD.z*(.55+.9*lar.a)+.25*(1.-dot(nn,v))); vec3 passa=exp(-spesso*vec3(1.95,.55,.22));
         float gio=vD.x*uGiorno.x, sole=(1.-uGrigio)*(1.-uGiorno.w); vec3 cielo=mix(vec3(.95,.99,1.04),vec3(.40,.55,.95),uGiorno.w);
         float tremo=.88+.12*sin(uT*7.3+vM.x*.7)*sin(uT*4.1+vM.z*.6); vec3 lume=vec3(1.,.50,.17)*vD.y*tremo*mix(.62,1.5,uGiorno.w);
         vec3 luce=cielo*gio+lume*.8+vec3(.020,.045,.085);
         vec3 c=passa*luce*(.62+.7*a3.a);
         c+=luce*mix(vec3(.45,.8,1.),vec3(1.),passa.r)*(a1.r*.34*vic+a2.r*.30+a3.r*.17)*(1.-brina*.7);     // le crepe prendono la luce di taglio
-        c+=luce*vec3(.8,.95,1.)*(a1.g*.22*vic+a2.g*.12)*(1.-brina*.8);                                     // bolle
+        c+=luce*vec3(.8,.95,1.)*(fin.g*.26*vic+a1.g*.09*vic+a2.g*.05)*(1.-brina*.8);                                     // bolle
         // quello che si specchia: le bocche chiare in fondo alla via, la volta azzurra, la neve sotto
         vec3 r=reflect(-v,nn); float fr=.03+.97*pow(1.-max(0.,dot(nn,v)),5.), lungo=pow(abs(dot(r,A)),5.);
         vec3 att=mix(vec3(.16,.40,.62)*(.35+gio),vec3(.92,.97,1.05)*uGiorno.x,lungo*.75)+lume*.5; att=mix(att,vec3(.70,.80,.92)*(gio+.05),smoothstep(-.1,-.7,r.y)*.6);
@@ -100,6 +102,8 @@ export function materialeGhiaccio(note, carta) {
         // la brina: aghi bianchi opachi, con qualche punta che brilla
         vec3 bianca=vec3(.80,.87,.95)*(luce*1.05+.02)*(.70+.5*fin.b+.12*dot(n,vec3(0.,1.,0.))); c=mix(c,bianca,brina*.86);
         float punta=step(.80,fin.b)*pow(max(0.,sin(dot(floor(vM*95.),vec3(12.9,78.2,37.7))+dot(v,vec3(31.,17.,23.)))),40.); c+=punta*vic*(.25+brina)*luce*2.2;
+        // sotto chi scia l'ombra sta attaccata agli sci
+        { vec3 q=vM-uTu; float o=exp(-dot(q.xz,q.xz)*1.7)*smoothstep(.9,.0,abs(q.y))*max(0.,n.y); c*=1.-.62*o; }
         // le note: chi suona manda un'onda di luce dentro il ghiaccio
         for(int i=0;i<8;i++){ float t=uT-uNote[i].w; if(t<0.||t>2.2) continue; float d=distance(vM,uNote[i].xyz), o=exp(-d*d*.55)*exp(-t*2.6)+.42*exp(-pow((d-t*7.)*.9,2.))*exp(-t*2.); c+=o*mix(vec3(.12,.85,1.),vec3(1.,.78,.36),.5+.5*sin(float(i)*2.4))*(.30+.9*a2.a+.8*a1.r); }
         gl_FragColor=vec4(c,1.);
@@ -114,38 +118,46 @@ export const griglia = (nu, nv, P, verso = 1) => { const p = new Float32Array((n
 export function* costruisci(G, M, note) {
   const g = new THREE.Group(), pezzi = [], { da, a } = G, quota = (x, z) => M.altezza(x, z), o = {}; g.name = 'tunnel-' + G.id
   // la luce del giorno lungo la via: dalle bocche, dal ghiaccio sottile in alto, dal lucernario della sala
-  const giorno = (s, y, l) => 0.95 * exp(-max(0, s - da) / 6.5) + 0.95 * exp(-max(0, a - s) / 7.5) + (0.10 + 0.20 * y * y) + 0.72 * exp(-(((s - G.sala) / 5.2) ** 2) - (l / 3.6) ** 2) * (0.35 + 0.65 * y) + 0.10 * G.ampio(s)
+  const giorno = (s, y, l) => 0.92 * exp(-max(0, s - da) / 4.4) + 0.92 * exp(-max(0, a - s) / 5) + (0.10 + 0.13 * y * y) + 0.60 * exp(-(((s - G.sala) / 5.2) ** 2) - (l / 3.6) ** 2) * (0.35 + 0.65 * y) + 0.10 * G.ampio(s)
   /** Veste un pezzo di ghiaccio: la luce si calcola vertice per vertice. cosa = { spesso, brina, piu }, numeri o funzioni di (s, l, y). */
-  const vesti = (h, { spesso = 1, brina = 0.15, piu = 1, luce } = {}) => {
+  const vesti = (h, { spesso = 1, brina = 0.15, piu = 1, lume = 0, luce, solo } = {}) => {
     const p = h.attributes.position, n = p.count, D = new Float32Array(n * 4), A = new Float32Array(n * 3), f = (q, ...x) => (typeof q === 'function' ? q(...x) : q)
-    for (let i = 0; i < n; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i); if (!G.dove(x, z, o)) { o.s = da; o.l = 0 } const q = G.posto(o.s), alto = lim((y - G.fondo(o.s)) / G.volta(o.s), 0, 1.4); let cal = 0; for (const L of note.lumi) { const d2 = (x - L[0]) ** 2 + (y - L[1]) ** 2 + (z - L[2]) ** 2; cal += L[3] / (0.35 + d2 * 0.9) } D.set([(luce ? luce(o.s, alto, o.l) : giorno(o.s, alto, o.l)) * f(piu, o.s, o.l, alto), min(1.6, cal), f(spesso, o.s, o.l, alto), f(brina, o.s, o.l, alto)], i * 4); A.set([q.tx, 0, q.tz], i * 3) }
-    h.setAttribute('dati', new THREE.BufferAttribute(D, 4)); h.setAttribute('asse', new THREE.BufferAttribute(A, 3)); if (h.attributes.uv) h.deleteAttribute('uv'); pezzi.push(h); return h
+    for (let i = 0; i < n; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i); if (!G.dove(x, z, o)) { o.s = da; o.l = 0 } const q = G.posto(o.s), alto = lim((y - G.fondo(o.s)) / G.volta(o.s), 0, 1.4); let cal = 0; for (const L of note.lumi) { const d2 = (x - L[0]) ** 2 + (y - L[1]) ** 2 + (z - L[2]) ** 2; cal += L[3] / (0.35 + d2 * 0.9) } D.set([(luce ? luce(o.s, alto, o.l) : giorno(o.s, alto, o.l)) * f(piu, o.s, o.l, alto), min(1.6, cal + f(lume, o.s, o.l, y)), f(spesso, o.s, o.l, alto), f(brina, o.s, o.l, alto)], i * 4); A.set([q.tx, 0, q.tz], i * 3) }
+    h.setAttribute('dati', new THREE.BufferAttribute(D, 4)); h.setAttribute('asse', new THREE.BufferAttribute(A, 3)); if (h.attributes.uv) h.deleteAttribute('uv'); if (!solo) pezzi.push(h); return h
   }
   const S = arreda.prepara(G, note); yield
   const nS = round((a - da) / 0.36), nT = 54, vicinoBocca = (s) => exp(-max(0, min(s - da, a - s)) / 2.4)
-  { const t = griglia(nS, nT, (u, t) => G.parete(da + (a - da) * u, t)); yield; vesti(t, { spesso: (s, l, y) => 0.55 + 1.25 * (1 - y) + 0.5 * sin(s * 0.23) - 0.42 * exp(-(((s - G.sala) / 4.5) ** 2)) * y, brina: (s, l, y) => 0.05 + 0.75 * vicinoBocca(s) + 0.45 * liscio(0.22, 0.02, y) }) } yield
+  { const t = griglia(nS, nT, (u, t) => G.parete(da + (a - da) * u, t)); yield; vesti(t, { spesso: (s, l, y) => 0.95 + 1.1 * (1 - y) + 0.5 * sin(s * 0.23) - 0.55 * exp(-(((s - G.sala) / 4.5) ** 2)) * y, brina: (s, l, y) => 0.03 + 0.5 * vicinoBocca(s) + 0.45 * liscio(0.22, 0.02, y) }) } yield
   // il fondo: neve portata dentro dal vento e pressata, che risale contro le pareti
-  const s0 = da - 7, s1 = a + 8, nN = round((s1 - s0) / 0.42)
-  { const h = griglia(nN, 22, (u, t) => { const s = s0 + (s1 - s0) * u, W = G.mezza(s) + 0.25, l = (0.5 - t) * 2 * W, p = G.posto(s, l), e = abs(l) / W, k = G.peso(s, 0), sotto = quota(p.x, p.z); return [p.x, max(sotto - (1 - k) * 0.12, G.fondo(s) * k + sotto * (1 - k) - (1 - k) * 0.12) + 0.035 + k * (0.5 * liscio(0.76, 1.02, e) ** 1.4 + 0.035 * (nuvole(p.x * 0.8, p.z * 0.8, 2, 3) - 0.5)), p.z] })
-    vesti(h, { spesso: 0.2, brina: (s) => 1.25, luce: (s, y, l) => lim(giorno(s, 0.6, l) * 1.05, 0, 1.0) }) } yield
+  const s0 = da - 0.6, s1 = a + 0.6, nN = round((s1 - s0) / 0.42)
+  { const h = griglia(nN, 22, (u, t) => { const s = s0 + (s1 - s0) * u, W = G.mezza(s) + 0.25, l = (0.5 - t) * 2 * W, p = G.posto(s, l), e = abs(l) / W, k = G.peso(s, 0), sotto = quota(p.x, p.z); return [p.x, max(sotto - (1 - k) * 0.12, G.fondo(s) * k + sotto * (1 - k) - (1 - k) * 0.12) - 0.012 + k * (0.5 * liscio(0.76, 1.02, e) ** 1.4 + 0.02 * (nuvole(p.x * 0.8, p.z * 0.8, 2, 3) - 0.5)), p.z] })
+    vesti(h, { spesso: 0.2, brina: (s) => 1.25, luce: (s, y, l) => lim(giorno(s, 0.6, l) * 1.05, 0, 1.0) * (1 - 0.42 * liscio(0.62, 1, abs(l) / G.mezza(s))) }) } yield
   // ───── fuori: la duna. Un campo di quote sopra la via, che muore nella neve ai lati
   const colmo = (s) => G.volta(s) + 1.3 + 0.5 * sin(s * 0.17 + 0.6), viso = (s, l) => { const q = max(0, abs(l) - G.mezza(s) * 0.7); return 0.10 * q * q }
-  const largo = (s) => G.mezza(s) + 4.6 + 1.2 * sin(s * 0.13) + 2.1 * liscio(0, 14, min(s - da, a - s))
+  const largo = (s) => G.mezza(s) + 6.6 + 1.2 * sin(s * 0.13) + 0.8 * liscio(0, 14, min(s - da, a - s))
   const duna = (s, l) => { const W = largo(s), e = abs(l) / W, K = G.mezza(s) + 0.75, p = G.posto(s, l), n = nuvole(p.x * 0.16, p.z * 0.16, 1, 4) - 0.5, spalla = abs(l) < K ? 1 - 0.13 * (abs(l) / K) ** 2.6 : 0.87 * (1 - liscio(0, 1, (abs(l) - K) / (W - K))) ** 0.92; return { p, h: e >= 1 ? 0 : spalla * (colmo(s) + n * 1.3) + 0.35 * n * (1 - e), e } }
   const cima = (s, l) => { const { p, h, e } = duna(s, l), sotto = quota(p.x, p.z), base = min(G.fondo(s), sotto + 0.5); return [p.x, max(sotto, sotto * liscio(0.6, 1, e) + base * (1 - liscio(0.6, 1, e)) + h) - 0.12 * liscio(0.86, 1, e), p.z] }
   const lungo = (u, l) => { const i0 = da + viso(da, l), i1 = a - viso(a, l); return i0 + (i1 - i0) * u }
-  { const nU = round((a - da) / 0.8), nV = 64, h = griglia(nU, nV, (u, t) => { const x = (0.5 - t) * 2, l0 = sign(x) * abs(x) ** 1.15, W = largo(da + (a - da) * u), l = l0 * W; return cima(lungo(u, l), l) }), p = h.attributes.position, C = new Float32Array(p.count * 4), DT = new Float32Array(p.count * 3), GO = new Float32Array(p.count * 3)
-    for (let i = 0; i < p.count; i++) { const t = (i % (nV + 1)) / nV, e = abs((0.5 - t) * 2); C.set([1, 1, 1, 1 - liscio(0.88, 1, e)], i * 4); DT.set([20, -6, 0], i * 3) } h.setAttribute('color', new THREE.BufferAttribute(C, 4)); h.setAttribute('dati', new THREE.BufferAttribute(DT, 3)); h.setAttribute('gobba', new THREE.BufferAttribute(GO, 3))
-    const mat = M.materialeNeve ? neveAttorno(M) : (neveFinta ??= new THREE.MeshStandardMaterial({ color: '#e4ebf5', roughness: 0.8, vertexColors: true, transparent: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2, side: THREE.DoubleSide })), m = new THREE.Mesh(h, mat); m.castShadow = m.receiveShadow = true; m.matrixAutoUpdate = false; g.add(m); g.userData.duna = m } yield
+  // la neve vera: quella della montagna, con i bordi che sfumano. sfuma(i) = quanto si vede il vertice i
+  const mat = M.materialeNeve ? neveAttorno(M) : (neveFinta ??= new THREE.MeshStandardMaterial({ color: '#e4ebf5', roughness: 0.8, vertexColors: true, transparent: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2, side: THREE.DoubleSide }))
+  const nevica = (h, sfuma) => { const n = h.attributes.position.count, C = new Float32Array(n * 4), DT = new Float32Array(n * 3); for (let i = 0; i < n; i++) { C.set([1, 1, 1, sfuma(i)], i * 4); DT.set([20, -6, 0], i * 3) } h.setAttribute('color', new THREE.BufferAttribute(C, 4)); h.setAttribute('dati', new THREE.BufferAttribute(DT, 3)); h.setAttribute('gobba', new THREE.BufferAttribute(new Float32Array(n * 3), 3)); const m = new THREE.Mesh(h, mat); m.castShadow = m.receiveShadow = true; m.matrixAutoUpdate = false; g.add(m); return m }
+  // davanti alle bocche: la rampa di neve muore ai lati nella montagna ed entra un poco nella galleria
+  for (const [q0, q1] of [[da - 9.4, da + 3.2], [a - 2.6, a + 10.4]]) { const nU = 34, nV = 30, W = (s) => G.mezza(s) + 0.2 + 3 * (s < da ? liscio(da, da - 1.6, s) : s > a ? liscio(a, a + 1.6, s) : 0), S1 = (u) => q0 + (q1 - q0) * u
+    nevica(griglia(nU, nV, (u, t) => { const s = S1(u), w = W(s), l = (0.5 - t) * 2 * w, p = G.posto(s, l), k = G.peso(s, l), sotto = quota(p.x, p.z), e = abs(l) / G.mezza(s), dentro = s > da && s < a ? 1 : 0; return [p.x, sotto + max(0, G.fondo(s) - sotto) * k + 0.006 + dentro * 0.5 * liscio(0.76, 1.02, e) ** 1.4, p.z] }), (i) => { const u = floor(i / (nV + 1)) / nU, e = abs((0.5 - (i % (nV + 1)) / nV) * 2), s = S1(u), fuori = s < da + 0.3 || s > a - 0.3, n = nuvole(u * 7, e * 5, q0, 3) - 0.5; return (fuori ? 1 - liscio(0.72, 1, e + 0.25 * n) : 1) * liscio(0, 0.22, u + 0.1 * n) * liscio(1, 0.78, u + 0.1 * n) }); yield }
+  { const nU = round((a - da) / 0.8), nV = 72, h = griglia(nU, nV, (u, t) => { const x = (0.5 - t) * 2, l0 = sign(x) * abs(x) ** 1.15, W = largo(da + (a - da) * u), l = l0 * W; return cima(lungo(u, l), l) })
+    g.userData.duna = nevica(h, (i) => 1 - liscio(0.88, 1, abs((0.5 - (i % (nV + 1)) / nV) * 2))) } yield
   // le bocche: ghiaccio vivo a strati fra la volta e la neve, più spesso in alto, con il labbro che sporge
   for (const [s, v] of [[da, -1], [a, 1]]) {
-    const h = griglia(12, 84, (u, t) => { const A = G.parete(s, t), x = cos(PI * t), l = sign(x) * abs(x) ** 0.8 * largo(s) * 0.985, B = cima(v < 0 ? s + viso(s, l) : s - viso(s, l), l), P = G.posto(s), k = u, n = nuvole(A[0] * 0.7 + k * 3, A[1] * 0.7, A[2] * 0.7, 4) - 0.5, y = sin(PI * t), gonfia = v * (sin(PI * min(1, k * 1.02)) * (0.34 + 0.5 * y + 1.1 * n) + 0.10 * sin(k * 26 + n * 7) * sin(PI * k)); return [A[0] + (B[0] - A[0]) * k + P.tx * gonfia, A[1] + (B[1] - A[1]) * k - (k > 0.99 ? 0.03 : 0), A[2] + (B[2] - A[2]) * k + P.tz * gonfia] }, v)
+    const faccia = (k, t) => { const A = G.parete(s, t), x = cos(PI * t), l = sign(x) * abs(x) ** 0.8 * largo(s) * 0.985, B = cima(v < 0 ? s + viso(s, l) : s - viso(s, l), l), P = G.posto(s), n = nuvole(A[0] * 0.7 + k * 3, A[1] * 0.7, A[2] * 0.7, 4) - 0.5, y = sin(PI * t), gonfia = v * (sin(PI * min(1, k * 1.02)) * (0.34 + 0.5 * y + 1.1 * n) + 0.10 * sin(k * 26 + n * 7) * sin(PI * k)); return [A[0] + (B[0] - A[0]) * k + P.tx * gonfia, A[1] + (B[1] - A[1]) * k - (k > 0.99 ? 0.03 : 0), A[2] + (B[2] - A[2]) * k + P.tz * gonfia] }, h = griglia(14, 96, faccia, v); yield
+    // la cornice: la neve della duna scavalca il ghiaccio e pende sulla bocca, a lingue; ai lati scende fino a terra
+    const scende = (t) => { const y = sin(PI * t), n = nuvole(t * 9 + s, 3, v, 3) - 0.5; return lim(0.30 + 0.62 * liscio(0.62, 0.1, y) + 0.75 * n, 0.12, 0.93) }
+    nevica(griglia(12, 110, (u, t) => { const c = faccia(1 - scende(t) * u, t), P = G.posto(s), n = nuvole(c[0] * 1.3, c[1] * 1.3, c[2] * 1.3, 3) - 0.5, o = v * (u < 0.02 ? 0 : (0.10 + 0.34 * sin(PI * min(1, u * 0.86 + 0.08)) + 0.22 * n) * (1 - liscio(0.86, 1, u) * 1.35)), giu = 0.16 * sin(PI * u) * sin(PI * t); return [c[0] + P.tx * o, c[1] - giu * liscio(0.6, 1, u) + 0.12 * sin(PI * u), c[2] + P.tz * o] }, -v), () => 1); yield
     vesti(h, { luce: (q, y) => 0.62 + 0.3 * y, spesso: (q, l, y) => 0.75 + 0.7 * (1 - y), brina: (q, l, y) => 0.14 + 0.5 * liscio(0.95, 1.22, y) + 0.6 * liscio(0.3, 0.02, y) + 0.5 * liscio(3.6, 6, abs(l)) }) } yield
-  yield* arreda.riempi({ G, g, vesti, S, note, giorno, quota })
+  yield* arreda.riempi({ G, g, vesti, S, note, giorno, quota }); if (G.id === 'cuccioli') yield* cuccioli.riempi({ G, g, S, M })
   // un pezzo solo per tutto il ghiaccio
   const tot = pezzi.reduce((q, h) => q + h.attributes.position.count, 0), H = new THREE.BufferGeometry(), I = []; let base = 0; for (const [n, k] of [['position', 3], ['normal', 3], ['dati', 4], ['asse', 3]]) { const A = new Float32Array(tot * k); let i = 0; for (const h of pezzi) { A.set(h.attributes[n].array, i); i += h.attributes[n].array.length } H.setAttribute(n, new THREE.BufferAttribute(A, k)) }
   for (const h of pezzi) { const n = h.attributes.position.count; if (h.index) for (const i of h.index.array) I.push(i + base); else for (let i = 0; i < n; i++) I.push(i + base); base += n; h.dispose() } H.setIndex(I); H.computeBoundingSphere()
-  const m = new THREE.Mesh(H, materialeGhiaccio(note, yield* trama())); m.matrixAutoUpdate = false; g.add(m); g.userData.ghiaccio = m; return Object.assign(S, { g })
+  const m = new THREE.Mesh(H, materialeGhiaccio(note, yield* trama())); m.matrixAutoUpdate = false; g.add(m); g.userData.ghiaccio = m; for (const e of S.geodi) e.m.material = m.material; return Object.assign(S, { g })
 }
 let neveFinta = null
 
@@ -153,8 +165,9 @@ let neveFinta = null
 export class Tunnel {
   constructor(R, lista = TUNNEL) {
     this.R = R; const { M } = R, prima = M.altezza.bind(M), urto = M.urto.bind(M), o = {}; this.uT = { value: 0 }; this.t = 0
-    this.lista = lista.map((D) => ({ G: new Galleria(D, prima), stato: 'lontano', note: { uT: this.uT, uNote: { value: Array.from({ length: 8 }, () => new THREE.Vector4(0, 0, 0, -99)) }, lumi: [], prossima: 0 } }))
+    this.lista = lista.map((D) => ({ G: new Galleria(D, prima), stato: 'lontano', note: { uT: this.uT, uNote: { value: Array.from({ length: 8 }, () => new THREE.Vector4(0, 0, 0, -99)) }, uTu: { value: new THREE.Vector3(0, -999, 0) }, lumi: [], prossima: 0 } }))
     M.altezza = (x, z) => { const h = prima(x, z); for (const { G } of this.lista) { const q = G.dove(x, z, o); if (!q) continue; const k = G.peso(q.s, q.l); return k > 0 ? h + max(0, G.fondo(q.s) - h) * k : h } return h }
+    this.zitto = vivo.su('sparo', (e) => { for (const T of this.lista) if (T.S && T.qui) { arreda.colpo(this, T, e); if (e.da === 'tu') cuccioli.colpo(this, T, e) } })
     // chi arriva di fianco trova una duna dura, non ci passa attraverso
     M.urto = (x, z) => { for (const { G, S } of this.lista) { const q = G.dove(x, z, o); if (!q || q.s < G.da + 0.4 || q.s > G.a - 0.4) continue; const C = S?.colonna; if (C && hypot(x - C.x, z - C.z) < C.r + 0.3) return [C.x, C.z]; const W = G.mezza(q.s), l = abs(q.l); if (l > W + 0.7 && l < W + 3.4) { const p = G.posto(q.s, sign(q.l) * (l - 1.5)); return [p.x, p.z] } } return urto(x, z) }
   }
@@ -169,9 +182,9 @@ export class Tunnel {
       const { G } = T, l = hypot(d.x - G.centro[0], d.z - G.centro[1])
       if (T.stato === 'lontano') { if (l < 420) { T.lavoro = costruisci(G, R.M, T.note); T.stato = 'nasce' } continue }
       if (T.stato === 'nasce') { const da = performance.now(); let q; do q = T.lavoro.next(); while (!q.done && performance.now() - da < 2); if (q.done) { T.S = q.value; T.stato = 'pronto'; T.lavoro = null; R.scena.add(T.S.g); T.S.g.updateMatrixWorld(true) } continue }
-      const S = T.S, vede = l < 380; S.g.visible = vede; if (!vede) continue
+      const S = T.S, vede = l < 380; S.g.visible = vede; if (!vede) { T.dentro = false; T.qui = null; if (S.cuccioli) cuccioli.passo(dt, this, T, k); continue }
       if (S.g.userData.ghiaccio) S.g.userData.ghiaccio.visible = l < 240
-      this.scia(dt, d, T, k); arreda.passo(dt, this, T, k, camera)
+      T.note.uTu.value.set(d.x, d.y ?? R.M.altezza(d.x, d.z), d.z); this.scia(dt, d, T, k); arreda.passo(dt, this, T, k, camera); if (S.cuccioli) { this.occhio = camera?.position; cuccioli.passo(dt, this, T, k) }
     }
   }
   /** Le pareti ti fanno scivolare lungo, non ti buttano giù. */
@@ -188,5 +201,5 @@ export class Tunnel {
     const stringi = (p, bordo, tetto) => { const q = G.dove(p.x, p.z, this.w ??= {}); if (!q || q.s < G.da - 2.5 || q.s > G.a + 0.5) return; const s = lim(q.s, G.da, G.a), W = G.mezza(s) - bordo; if (abs(q.l) > W) { const c = G.posto(q.s, sign(q.l) * W); p.x = c.x; p.z = c.z; q.l = sign(q.l) * W } const e = min(0.95, abs(q.l) / G.mezza(s)), H = G.fondo(s) + G.volta(s) * sqrt(1 - e * e) - tetto; p.y = max(G.fondo(s) + 0.75, min(p.y, H)) }
     stringi(pos, 0.95, 0.75); stringi(mira, 0.5, 0.6)
   }
-  butta() { for (const T of this.lista) T.S?.g.removeFromParent() }
+  butta() { this.zitto?.(); for (const T of this.lista) { T.S?.g.removeFromParent(); cuccioli.butta(T.S) } }
 }
