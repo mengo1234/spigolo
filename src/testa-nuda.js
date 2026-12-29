@@ -2,7 +2,7 @@
 // Sotto c'è la testa di quella persona: i capelli si cuciono quando la lite comincia, un pezzetto per volta, e si vedono solo a casco volato.
 import * as THREE from 'three'
 import * as K from './persone-corpo.js'
-import { taglioPiano } from './capelli.js'
+import { taglioPiano, CHIOME } from './capelli.js'
 import { misura, persa } from './sfuse.js'
 import { lenteDi } from './casco-via.js'
 
@@ -20,7 +20,7 @@ export function lanciaCapo(sfuse, scena, pezzi, tipo, v, w = null, seRotto = nul
 }
 
 /** I capelli che aveva sotto: quelli del suo corpo se si vedevano già, se no quelli del suo tipo. */
-function taglioDi(o, n) { const s = o.spec, c = o.C?.capelli ?? s.chioma, i = n?.i ?? 0; return c === 'coda' || c === 'lunghi' || c === 'trecce' || c === 'raccolti' || c === 'caschetto' || c === 'ricci' || c === 'corona' || c === 'ciuffo' || c === 'corti' ? c : o.C?.donna ? ['caschetto', 'raccolti'][i % 2] : c === null && i % 3 === 0 ? null : 'corti' }
+function taglioDi(o, n) { const s = o.spec, c = o.C?.capelli ?? s.chioma, i = n?.i ?? 0; return CHIOME.includes(c) ? c : o.C?.donna ? ['caschetto', 'raccolti'][i % 2] : ['spettinato', 'scalato', 'corti', 'mosso'][i % 4] }
 
 /** Cuce i capelli di un corpo, un pezzetto per volta. Restano suoi (o.maglie[2]) e se ne vanno con lui. */
 async function pettina(o, n) {
