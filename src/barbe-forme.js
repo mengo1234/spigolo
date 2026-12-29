@@ -63,7 +63,7 @@ export function zone(p, s, M, seme = 0) {
   // i baffi: dal naso al bordo del labbro, più bassi verso gli angoli
   if (prof > .80 && k < 1.6) {
     const basso = labbroSu(s, x) + .0006, tetto = mis(s.naso - .0012 - .0105 * S(.35, 1.35, k), basso + .0065, k < 1.1 ? 1 - (M.sottile ? 0 : 1) : 0), alto = M.sottile ? basso + (s.naso - s.su) * M.sottile * (1 - .35 * S(.5, 1.05, k)) : tetto, lar = M.largo ?? 1.2
-    Z.baffo = S(alto + .0008, alto - .0030, y) * S(basso - .0012 - (k > 1 ? .010 * (k - 1) * 2.2 : 0), basso + .0008, y) * S(lar + .10, lar - .16, k) * mis(.42, 1, S(.02, .16, k))
+    Z.baffo = S(alto + .0008, alto - .0030, y) * S(basso - .0012 - (k > 1 ? .010 * (k - 1) * 2.2 : 0), basso + .0008, y) * S(lar + .10, lar - .16, k) * mis(.70, 1, S(.02, .16, k))
   }
   const labbra = x < ax * 1.07 && y > labbroGiu(s, x) - .0010 && y < labbroSu(s, x) + .0004
   if (!labbra) {
