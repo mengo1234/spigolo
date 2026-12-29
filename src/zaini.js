@@ -38,7 +38,7 @@ const angolo = (s) => { if (s <= 0 || s >= PI) return s; let a = 0, b = 720; whi
 const tra = (a0, a1, u) => angolo(arco(a0) + (arco(a1) - arco(a0)) * u)
 
 /** La giacca a riposo, interrogabile: dov'è la stoffa vicino a un punto, dove guarda, quali ossa la muovono. */
-class Giacca {
+export class Giacca {
   /** k: quanto è grande questo corpo rispetto alla tuta del giocatore (spalle a 1,43 m). Dentro si lavora sempre a misura di giocatore. */
   constructor(g, k = 1) {
     this.k = k; this.trovati = new Map(); const P = this.P = k === 1 ? g.attributes.position : new THREE.Float32BufferAttribute(Array.from({ length: g.attributes.position.count * 3 }, (_, i) => g.attributes.position.array[i] / k), 3), D = g.attributes.disegno; this.N = g.attributes.normal; this.W = g.attributes.skinWeight; this.J = g.attributes.skinIndex; this.G = new Map(); this.schiena = new Map()
@@ -433,7 +433,7 @@ const fermi = new Map()
 export function zainoFermo(giacca, tipo = 'cresta', colori = COLORI_ZAINI.tu, lod = 1, pieno = .85) {
   const T = geometria(giacca, tipo, colori, lod), Z = ZAINI[tipo], k = `${tipo}|${colori.base}|${colori.scritta}|${pieno}`; let materiale = fermi.get(k)
   if (!materiale) fermi.set(k, (materiale = stoffa({ uPieno: { value: pieno }, uApre: { value: 0 }, uMoto: { value: V() }, uTempo: { value: new THREE.Vector2() }, uNeve: { value: 0 }, uCerniera: { value: V(0, Z.y[1] - 0.045, T.G.dorso(Z.y[1] - 0.05).z - 0.02) }, uStampa: { value: stampa(Z.nome, colori) } })))
-  return { geometria: T.g, materiale, punti: T.punti }
+  return { geometria: T.g, materiale, punti: T.punti, corpo: T.solo.drawRange.count, giacca: T.G, stampo: tipo + lod }
 }
 /** Lo zaino addosso a un Atleta (src/atleta.js) o a un altro corpo con lo scheletro: allora `atleta` = { gruppo, B: { Spine2: osso del petto }, scala: 1,
  *  pelle: SkinnedMesh della giacca (a riposo in piedi, metri, y in su, davanti = +z), rapporto: altezza delle spalle / 1.43 }.
