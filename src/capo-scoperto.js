@@ -2,10 +2,15 @@
 import * as THREE from 'three'
 import { cuciFuori } from './sarto-fuori.js'
 import { ombraCorta } from './ordine-triangoli.js'
+import { CHIOME } from './capelli.js'
 import * as K from './persone-corpo.js'
 
 /** Il capo di chi scia a testa nuda: il taglio della persona, un po' schiacciato dal casco. */
-export const capoSotto = (spec) => ({ posto: K.POSTO.capelli, disegno: K.DISEGNO.ciocche, testa: spec.capi.some((c) => c.n === 'testa_maestro') ? 'maestro' : 'tu', seme: 1, ...spec.pettine, n: spec.chioma ?? 'corti', vol: (spec.pettine?.vol ?? 1) * .6 })
+export const capoSotto = (spec) => {
+  const portati = spec.capi.find((c) => CHIOME.includes(c.n)) // chi li ha lunghi fuori dal casco tiene il suo taglio
+  if (portati) return { ...portati, lana: undefined, cala: undefined, vol: (portati.vol ?? 1) * .6 }
+  return { posto: K.POSTO.capelli, disegno: K.DISEGNO.ciocche, testa: spec.capi.some((c) => c.n === 'testa_maestro') ? 'maestro' : 'tu', seme: 1, ...spec.pettine, n: spec.chioma ?? 'corti', vol: (spec.pettine?.vol ?? 1) * .6 }
+}
 async function cuci(o) {
   const S = o.sciolti
   for (const l of [1, 0]) {

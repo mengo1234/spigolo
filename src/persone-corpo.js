@@ -224,7 +224,7 @@ export function* cuciPiano(persone, livello) {
         // Nei quattro bit alti dello strato, liberi sulle ciocche, 15
         // blocca il vento sotto la maglia. Le punte libere restano mobili.
         if (livello < 2 && c.disegno === DISEGNO.ciocche) freno = 16 * Math.min(15,Math.round(22*t))
-        if (gonfi && c.lana !== 'fascia' && a < 1.12 && t < 1 && p[1] > 1.655 && p[1] < 1.745) { p[0] *= .80; p[2] = .012 + z * .80 } // la frangia corta resta sotto il cappello: se no ne spuntavano pezzetti sulla fronte
+        if (gonfi && c.lana !== 'fascia' && a < 1.12 && t < 1 && p[1] > 1.655 && p[1] < 1.745) { p[0] *= .68; p[2] = .012 + z * .68 } // la frangia corta resta sotto il cappello: se no ne spuntavano pezzetti sulla fronte
         else if (t) { const y = p[1] - 1.702, r = Math.hypot(p[0] / .073, z / .092, y > 0 ? y / .1 : 0); if (r > 1) { const k = 1 + (1 / r - 1) * t; p[0] *= k; p[2] = .012 + z * k; if (y > 0) p[1] = 1.702 + y * k } } }
       const latoCalzone = p[0], quotaCalzone = p[1], zManica = p[2]
       const visoVicino = livello < 2 && forma?.tratti && c.disegno === DISEGNO.testa && p[1] > 1.50 // la luce segue i tratti scolpiti in visi.js
