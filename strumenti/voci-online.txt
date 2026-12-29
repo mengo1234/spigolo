@@ -1,5 +1,5 @@
 # Che cosa fanno le macchine di GitHub (.github/workflows/voci.yml). Cambiare questo file e spingere fa partire il lavoro.
-# cerca N: prova 160 timbri diversi (giro 52409626568, cinque macchine). prove: rifà alcuni personaggi. storia N: un dodicesimo delle battute della storia. rifai N: le battute dubbie di storie, con più prese. storie N: lo stesso per le 554 battute delle storie nuove, dei passanti e delle prove in pista. scena: incide strumenti/scena-prova.json.
+# cerca N: prova 160 timbri diversi (giro 52409626568, cinque macchine). prove: rifà alcuni personaggi. storia N: un dodicesimo delle battute della storia. rifai N: le battute dubbie di storie, con più prese. passanti N: un ventesimo delle 2094 frasi di tutti i giorni dei sei passanti. storie N: lo stesso per le 554 battute delle storie nuove, dei passanti e delle prove in pista. scena: incide strumenti/scena-prova.json.
 set -eo pipefail
 mkdir -p uscita
 case "$1" in
@@ -8,6 +8,7 @@ case "$1" in
   scena) python strumenti/timbri.py scena /tmp/modello strumenti/scena-prova.json uscita/scena 5 | tee uscita/scena.txt ;;
   rifai) python strumenti/timbri.py incidi /tmp/modello strumenti/battute-storie.json uscita/rifai "$2" 12 strumenti/battute-storie-rifai.json | tee "uscita/rifai-$2.txt" ;;
   corse) python strumenti/timbri.py incidi /tmp/modello strumenti/battute-storie.json uscita/corse/storie "$2" 5 strumenti/battute-storie-rifai.json; python strumenti/timbri.py incidi /tmp/modello strumenti/battute-storia.json uscita/corse/storia "$2" 5 strumenti/battute-storia-rifai.json ;;
+  passanti) python strumenti/timbri.py incidi /tmp/modello strumenti/battute-passanti.json uscita/passanti "$2" 20 | tee "uscita/passanti-$2.txt" ;;
   storie) python strumenti/timbri.py incidi /tmp/modello strumenti/battute-storie.json uscita/storie "$2" 12 | tee "uscita/storie-$2.txt" ;;
   storia) python strumenti/timbri.py incidi /tmp/modello strumenti/battute-storia.json uscita/storia "$2" 12 | tee "uscita/storia-$2.txt" ;;
 esac

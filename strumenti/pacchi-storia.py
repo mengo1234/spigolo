@@ -1,8 +1,9 @@
 """Monta le battute della storia incise online nei pacchetti del gioco, una scena per file.
 
 python strumenti/pacchi-storia.py CARTELLA [ALTRE]   (le cartelle storia-* e storie-* scaricate dai giri: vanno date tutte insieme). Serve ffmpeg.
-Aggiorna public/voci/storia26-*, src/battute-incise.json, prove/testi-voce.json e l'elenco in CREDITI_AUDIO.md. Si può rilanciare.
+Aggiorna public/voci/storia26-*, src/battute-incise.json, prove/testi-voce.json e l'elenco in CREDITI_AUDIO.md. Si può rilanciare: ricomprime solo i pacchetti cambiati (impronte in prove/uscite). Con --impronte non comprime: segna i file che ci sono come già fatti.
 """
+import hashlib
 import json
 import re
 import subprocess
@@ -26,7 +27,16 @@ def prese(cartella):
     return sorted(o, key=lambda q: q['n'])
 
 
+def comprimi(y, f, codec, kb):
+    subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-f', 'f32le', '-ar', str(R), '-ac', '1', '-i', 'pipe:0', '-c:a', codec, '-b:a', kb, '-metadata', 'comment=Spigolo - voci sintetiche, Supertonic 3 di Supertone', str(f)], input=y.astype('<f4').tobytes(), check=True)
+    d = subprocess.run(['ffmpeg', '-loglevel', 'error', '-i', str(f), '-f', 'f32le', '-ac', '1', 'pipe:1'], stdout=subprocess.PIPE, check=True).stdout
+    return float(abs(np.frombuffer(d, '<f4')).max())
+
+
 def main(*cartelle):
+    segna, cartelle = '--impronte' in cartelle, [c for c in cartelle if c != '--impronte']
+    pimp = QUI / 'prove/uscite/impronte-storia.json'
+    fatti = json.loads(pimp.read_text(encoding='utf8')) if pimp.exists() else {}
     cast = json.loads((QUI / 'strumenti/cast-timbri.json').read_text(encoding='utf8'))
     voci, gruppi = QUI / 'public/voci', {}
     for q in [q for c in cartelle for q in prese(c)]:
@@ -35,8 +45,6 @@ def main(*cartelle):
         if L[-1] and sum(x['dura'] for x in L[-1]) + q['dura'] > LUNGO:
             L.append([])
         L[-1].append(q)
-    for f in voci.glob('storia26-*'):
-        f.unlink()
     pi, pt = QUI / 'src/battute-incise.json', QUI / 'prove/testi-voce.json'
     indice, testi = json.loads(pi.read_text(encoding='utf8')), json.loads(pt.read_text(encoding='utf8'))
     testi = [r for r in testi if not r['pacco'].startswith('storia26-')]
@@ -64,10 +72,23 @@ def main(*cartelle):
             if not pezzi:
                 continue
             nomi.append(pacco)
+            y = np.concatenate(pezzi)
+            segno = hashlib.sha256(y.astype('<f4').tobytes()).hexdigest()
             for est, codec, kb in (('ogg', 'libopus', '32k'), ('m4a', 'aac', '56k')):
                 f = voci / f'{pacco}.{est}'
-                subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-f', 'f32le', '-ar', str(R), '-ac', '1', '-i', 'pipe:0', '-c:a', codec, '-b:a', kb, '-metadata', 'comment=Spigolo - voci sintetiche, Supertonic 3 di Supertone', str(f)], input=np.concatenate(pezzi).astype('<f4').tobytes(), check=True)
+                if not segna and (fatti.get(f.name) != segno or not f.exists()):
+                    for tetto in (.9, .8, .7, .6):  # la compressione può far risalire i picchi sopra il massimo: allora si arrotondano prima
+                        z = np.where(abs(y) > tetto - .3, np.sign(y) * (tetto - .3 + .3 * np.tanh((abs(y) - tetto + .3) / .3)), y) if tetto < .9 else y
+                        picco = comprimi(z, f, codec, kb)
+                        if picco < .98:
+                            break
+                    print(f.name, 'picco', round(picco, 2))
+                fatti[f.name] = segno
                 peso += f.stat().st_size
+    for f in voci.glob('storia26-*'):
+        if f.stem not in nomi:
+            f.unlink()
+    pimp.write_text(json.dumps(fatti, indent=0), encoding='utf8')
     pi.write_text(json.dumps(indice, ensure_ascii=False, indent=1), encoding='utf8')
     pt.write_text(json.dumps(testi, ensure_ascii=False, indent=1), encoding='utf8')
     pc = QUI / 'CREDITI_AUDIO.md'

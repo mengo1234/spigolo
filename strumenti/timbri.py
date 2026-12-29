@@ -412,19 +412,19 @@ def incidi(modello, copione, cartella, parte, parti, rifai=None):
             sentito, err = O.sente(y, q['testo'], q['lingua'])
             via = 0 if tedesco else perse(q['testo'], sentito)
             fuori = 0
-            if rifai:
-                tono, passo = toni[str(i)]
-                fuori = max(0, abs(np.log2(max(v['f0'], 1) / tono)) - .2) + max(0, len(re.findall(r'\w', q['testo'])) / (len(y) / R) / passo - 1.15)
-            prese.append((-3 * fuori - 4 * via - 2 * err + .5 * vivo * min(v['corsa'], 14) / 14 + .5 * v['pulita'], n, y, sentito, err, via, v, nome))
+            if rifai or 'tono' in q:
+                tono, passo = toni[str(i)] if rifai else (q['tono'], q['passo'])
+                fuori = max(0, abs(np.log2(max(v['f0'], 1) / tono)) - .2) + max(0, len(re.findall(r'\w', q['testo'])) / (len(y) / R) / passo - (1.15 if rifai else 1.35))
+            prese.append((-3 * fuori - 4 * via - 2 * err + .5 * vivo * min(v['corsa'], 14) / 14 + .5 * v['pulita'], n, y, sentito, err, via, v, nome, fuori))
         for n in range(20, 28) if rifai else range(3):
             presa(n, ACCENTI[P['accento']], P['accento'])
-        if P['accento'] != 'pulito' and min(p[5] for p in prese) > .04:
+        if P['accento'] != 'pulito' and min(p[5] + (p[8] if 'tono' in q and not rifai else 0) for p in prese) > .04:
             for n in range(28, 36) if rifai else range(3, 7):
                 presa(n, lieve if P['accento'] == 'altoatesino' else pulito, 'lieve')
         elif min(p[5] for p in prese) > .04:
             for n in range(28, 36) if rifai else range(3, 6):
                 presa(n, pulito, 'pulito')
-        voto, n, y, sentito, err, via, v, nome = max(prese, key=lambda p: p[0])
+        voto, n, y, sentito, err, via, v, nome, _ = max(prese, key=lambda p: p[0])
         y = y * (10**((-19 + forza) / 20) / np.sqrt(np.mean(y[abs(y) > .02]**2)))
         y = np.where(abs(y) > .6, np.sign(y) * (.6 + .3 * np.tanh((abs(y) - .6) / .3)), y).astype(np.float32)
         sf.write(cartella / f'{i:03}.wav', y, R, subtype='PCM_16')
