@@ -221,3 +221,7 @@ Giro 52573181911 (codice b064dbd4, Ultra). **Visto in partita**: barba di pochi 
 Corretto dopo, da rivedere: basette rade di Milo (700 ciocche di barba scambiate per soli baffi), tre o quattro ciuffi isolati sulla fronte sotto il berretto (Rudi, Kassian), tempie a macchie.
 **Aperto**: sul PC la prima immagine di una persona resta ferma circa due minuti, coi visi e coi Krampus; `prove/testa-attore.mjs … compila` misura pezzo per pezzo.
 Dal disco tolti 6 GB di mie copie vecchie.
+
+## 29 dicembre, 20:10: lo scollo di Greta (segnalato da Fabio)
+Fabio: «questa tipa atacco magletta da fixare per bene». Il maglione ha un girocollo normale: era la pelle della testa nuova che lo bucava, fino a 2,4 cm, a dentini. Ora la pelle segue il tubo vero del colletto e sta 6 mm sotto la stoffa. `prove/scollo-misure.mjs`: 0 punti fuori con maglione, giacca e piumino su Greta, Thea, Ilse, Sepp e Toni; col codice di prima ne trova 153 su 374. **Da vedere** in studio e in partita.
+Visto in partita nel giro 52583791453 (3670cbab, riuscito): grigi non più viola, barba di Milo a posto. Corretti dopo: ciuffetti sotto il berretto di Rudi e Kassian.
