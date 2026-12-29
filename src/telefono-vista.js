@@ -64,7 +64,7 @@ export class Schermo {
   }
   casa() {
     const T = this.T, sf = this.gioco.sfida(), P = T.previsto
-    return `<button type="button" class="quadro" data-fa="vai" data-q="mappa"><canvas width="480" height="480"></canvas><b>${fig('mappa')}Mappa</b></button>
+    return `<button type="button" class="carta-m" data-fa="vai" data-q="mappa"><canvas width="480" height="480"></canvas><b>${fig('mappa')}Mappa</b></button>
       <div class="oggi"><span class="tempo">${P ? `${cielo(P.nome)}<b>${P.gradi}°</b>${TEMPO[P.nome]?.[0] ?? ''}` : 'Il meteo arriva quando prende'}</span><span class="sfida ${sf.fatta ? 'fatta' : ''}">${ico(sf.fatta ? 'coppa' : sf.figura)}<span><small>Sfida di oggi</small>${pulito(sf.nome)}</span><b>${sf.fatta ? '✓' : `${String(sf.n).replace('.', ',')}/${sf.fino}`}</b></span></div>
       <nav>${APP.map(([k, n, i]) => `<button type="button" class="app a-${k}" data-fa="vai" data-q="${k}"><i>${i}${k === 'messaggi' && T.nuovi ? `<em>${T.nuovi}</em>` : ''}</i>${n}</button>`).join('')}</nav>`
   }

@@ -43,7 +43,8 @@ export class Telefono {
     if (this.segnale && !this.risparmio) this.previsto = { h: q.h, nome: q.meteo, gradi: g, vento: q.vento, quota: q.quota }
     if (this.segnale) for (const m of this.T.arrivati) if (m.attesa) this.consegna(m)
     if (q.occupato || (this.calma -= dt) > 0 || !this.segnale) return null
-    const x = { ...q.x, meteo: q.meteo, h: q.h, batt: this.T.batt }, M = this.messaggi.find((M) => !this.T.arrivati.some((m) => m.id === M.id) && M.quando(x)); if (!M) { this.calma = 3; return null }
+    const x = { ...q.x, meteo: q.meteo, h: q.h, batt: this.T.batt }, scaduto = (M) => M.porta && (x.fatte[M.porta] || x.ora?.id === M.porta) // chi ti chiamava per una missione già presa o finita non scrive più
+    const M = this.messaggi.find((M) => !scaduto(M) && !this.T.arrivati.some((m) => m.id === M.id) && M.quando(x)); if (!M) { this.calma = 3; return null }
     const m = { id: M.id, h: q.h, letto: false, r: null, foto: null, attesa: false }; this.T.arrivati.push(m); if (this.T.arrivati.length > TENUTI) this.T.arrivati.shift()
     this.calma = CALMA; this.salva(); this.arriva(M); return M
   }
@@ -73,8 +74,8 @@ export class Telefono {
     const visti = new Set([...missioni.filter((M) => x.fatte[M.id]).map((M) => M.chi), ...Object.keys(x.gente), ...this.T.arrivati.map((m) => this.di(m)?.da), ...Object.keys(cerca)])
     return [...visti].map(chiScrive).filter((c) => c && !c.ufficio).map((chi) => {
       const g = x.gente[chi.id], b = g?.b ?? 0, fatte = missioni.filter((M) => M.chi === chi.id && x.fatte[M.id])
-      return { chi, b, umore: b >= 2 ? 'Si fida di te' : b > 0 ? 'Gli piaci' : b < 0 ? 'Ce l’ha con te' : fatte.length ? 'Ti conosce' : 'Sa chi sei', ricordo: b < 0 ? RICORDI[g.perche] ?? 'Non gli è piaciuto come ti sei comportato.' : fatte.length ? `Con te: ${fatte.map((M) => M.titolo).join(', ')}.` : 'Non avete ancora fatto niente insieme.', cerca: cerca[chi.id] ?? null }
+      return { chi, b, umore: b >= 2 ? 'Si fida di te' : b > 0 ? 'Vi trovate bene' : b < 0 ? 'Ce l’ha con te' : fatte.length ? 'Ti conosce' : 'Sa chi sei', ricordo: b < 0 ? RICORDI[g.perche] ?? 'L’ultima volta è finita male.' : fatte.length ? `Con te: ${fatte.map((M) => M.titolo).join(', ')}.` : 'Non avete ancora fatto niente insieme.', cerca: cerca[chi.id] ?? null }
     }).sort((a, b) => !!b.cerca - !!a.cerca || b.b - a.b || a.chi.nome.localeCompare(b.chi.nome))
   }
 }
-const RICORDI = { urto: 'Gli sei andato addosso e non ti sei fermato.', lasciato: 'Aveva bisogno di aiuto e l’hai lasciato lì.' }
+const RICORDI = { urto: 'Uno scontro in pista, e non ti sei fermato.', lasciato: 'Serviva aiuto e hai tirato dritto.' }

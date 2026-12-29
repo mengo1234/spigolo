@@ -633,7 +633,7 @@ vivo.su('foto', ({ tela, nome }) => telefono.tieni(tela, nome))
 function tasca(dt) {
   const M = scena.ap, sal = S.giro.salita, [x, z] = sal ? M.puntoFune(sal.imp, sal.s) : [S.d.x, S.d.z], h = M.grezza(x, z), C = M.cielo, H = S.R.extra.vivi.H; if (S.demo || S.passi) return
   let stazione = 1e9; for (const i of M.impianti) stazione = Math.min(stazione, Math.hypot(x - i.valle[0], z - i.valle[1]), Math.hypot(x - i.monte[0], z - i.monte[1]))
-  telefono.T.passo(dt, { stazione, bosco: sal ? 0 : M.bosco(x, z, h, S.d.dove?.margine ?? 0), alto: !!sal, caldo: !!dentro()?.locanda?.attiva, quota: Math.round((h + M.M.h0) / 10) * 10, h: C.h, meteo: C.nome, vento: C.T.vento, occupato: !!(H.dialogo || H.storia.ora || S.R.extra.gare.attiva || S.d.caduta || occupato() || S.tempo < 14), x: { ...io.trama, apre: (id) => H.storia.datori.some((g) => g.M.id === id) } }); telefono.segna()
+  telefono.T.passo(dt, { stazione, bosco: sal ? 0 : M.bosco(x, z, h, S.d.dove?.margine ?? 0), alto: !!sal, caldo: !!dentro()?.locanda?.attiva, quota: Math.round((h + M.M.h0) / 10) * 10, h: C.h, meteo: C.nome, vento: C.T.vento, occupato: !!(H.dialogo || S.R.extra.vivi.regia.radio || H.storia.ora || S.R.extra.gare.attiva || S.d.caduta || occupato() || S.tempo < 14), x: { ...io.trama, apre: (id) => H.storia.datori.some((g) => g.M.id === id) } }); telefono.segna()
 }
 $('minimappa').onclick = () => {
   if (S?.fase !== 'scia' || !S.giro || telefono.fuori) return
