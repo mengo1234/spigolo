@@ -404,7 +404,7 @@ float altezza_(vec3 d,float tipo){
     this.osso('Pelvis', qB); this.osso('Spine', qB.clone().slerp(qS, 0.25)); this.osso('Spine1', qB.clone().slerp(qS, 0.65)); this.osso('Spine2', qS)
     const sB = qB.clone().invert().multiply(qS), grado = 2 * Math.sign(sB.w || 1); this.busto.value.set(limita(-sB.x * grado / 0.75, 0, 1), limita(sB.y * grado / 0.45, -1, 1), limita(-sB.z * grado / 0.4, -1, 1)) // quanto si piega, si avvita, si inclina
     this.busto.value.z = limita(this.busto.value.z + (J.pende ?? 0), -1, 1); this.molle.value.set(-(J.molle?.x ?? 0) * 0.11, -(J.molle?.z ?? 0) * 0.07) // la maglia guarda all'indietro: x e z sono rovesciate
-    this.brina.value = J.coperta?.brina ?? 0
+    this.brina.value = J.coperta?.brina ?? 0; { const N = J.coperta, dura = N ? Math.max(0.55 * N.bagnato, 0.85 * N.brina) : 0; if (dura > 0.01) this.molle.value.multiplyScalar(1 - dura) } // fradicia pesa, gelata è rigida: la giacca non molleggia più
     { const N = J.coperta, n = J.neve?.[0] ?? 0, g = J.neve?.[1] ?? 0; this.neve.value.set(n, g); if (N) { this.neveB.value.fromArray(N.busto); this.neveC.value.fromArray(N.cosce); this.neveG.value.set(N.alta / this.scala, N.farina) } else { this.neveB.value.setScalar(n); this.neveC.value.setScalar(n); this.neveG.value.set(0.42, 0.5) } }
     const qT = Q().setFromEuler(J.testa)
     this.osso('Neck', qS.clone().slerp(qT, 0.5)); this.osso('Head', qT)
