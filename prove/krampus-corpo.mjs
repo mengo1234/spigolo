@@ -14,5 +14,6 @@ try {
     if (parti.includes('visi')) await foglio(id + '-visi', [[id, 'fermo', .8, 8, 1.25, 1.74, 30], [id, 'fermo', .8, 42, 1.25, 1.74, 30], [id, 'fermo', .8, 88, 1.35, 1.74, 32], [id, 'fermo', .8, 22, .75, 1.68, 24, 1]], 2, 800, 760)
     if (parti.includes('interi')) await foglio(id + '-intero', [[id, 'fermo', .8, 10, 5, 1.12, 28], [id, 'agguato', .8, 40, 5, 1.12, 28], [id, 'fermo', .8, 160, 5, 1.12, 28]], 3, 640, 1000)
     if (parti.includes('mosso')) await foglio(id + '-mosso', [[id, 'corre', 1.5, 70, 5, 1.12, 28], [id, 'corre', 1.72, 200, 5, 1.12, 28], [id, 'fermo', .8, 180, 1.5, 1.0, 34]], 3, 640, 900)
+    if (parti.includes('parla')) await foglio(id + '-parla', [[id, 'chino', .8, 90, 1.7, 1.62, 30], [id, 'chino', .8, 45, 1.7, 1.62, 30], [id, 'fermo', .8, 90, 1.7, 1.66, 30], [id, 'chino', .8, 5, 1.7, 1.62, 30]], 4, 480, 640)
     if (parti.includes('costo')) for (const d of [1.5, 5, 12, 25]) console.log('costo', JSON.stringify(await p.evaluate((...a) => window.costo(...a), id, d))) }
 } catch (e) { male = 1; console.log('ERR', String(e.stack ?? e).slice(0, 500)) } finally { await b?.close().catch(() => {}); await server.close() } process.exit(male)
