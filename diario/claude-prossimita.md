@@ -164,3 +164,11 @@ Panca, bastoncini, posto negato, sorso e allegria: **visti nello studio** (giri 
 - Costo: 4,1 → 4,4 ms a metà classifica, 10,4 → 13,3 nel 5% peggiore.
 
 **Secondo giro** (Mac 52591945987): il sorso ora funziona, **visto in partita**: preso di mano, bevuto, restituito, scalda. Chi non ha strada fino a te tiene il posto invece di offrire. Provato anche in Node (`favori.mjs`).
+
+## Strada e orari (29 dicembre, sera)
+- **Orari** (`src/orari.js`, un posto solo): quanta della gente possibile è in giro a ogni ora in paese, sulle piste, sui sentieri, a lezione, a tavola; col brutto tempo meno, sabato e domenica si comincia prima e si finisce tardi (la settimana avanza a ogni mezzanotte del gioco). Le piste tirano vicino agli impianti al mattino, vicino ai rifugi a pranzo, verso valle alla fine. I numeri massimi non sono cambiati.
+- **Fila del pulmino** (`src/strada-viva.js`, `FilaBus`): posti veri lungo il bordo interno del marciapiede, coppie vicine, si sale uno per volta e gli altri avanzano; il pulmino aspetta al massimo 26 s. Prima otto persone si ammucchiavano fino a 0,13 m.
+- **Chi aspetta** (`attende`): guarda la strada, l'ora, incrocia le braccia, si scalda le mani, parla con chi ha accanto. Non si appoggia: alla fermata non c'è niente a cui appoggiarsi.
+- **Incontro a te** (`devia`): comincia a 5 metri, una curva sola, sempre dalla stessa parte; senza posto gira la spalla. `prossimita.js` ora passa dalla stessa parte: prima poteva scegliere l'altra e le due spinte si annullavano.
+- Le foto di prima senza sci in spalla e senza carrozzerie: la prova non disegnava fra una foto e l'altra, e il gioco prepara gli oggetti nuovi disegnando. Da confermare con le foto nuove.
+- Prove: `orari.mjs`, `strada-viva.mjs`; in partita `spigolo-strada.mjs`, `spigolo-orari.mjs`.

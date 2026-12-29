@@ -2,6 +2,7 @@
 // lasciano passare, attraversano guardando a monte; arrivati leggono il menu, si sfilano i guanti, si siedono, chiacchierano, e dopo un po' scendono. Mai sugli sci.
 // Le strade e i posti li trova sentieri.js; corpi, livelli, paura e cadute sono di persone.js, i fumetti di parlata.js. Qui c'è il copione: `passa` pensa per le comitive
 // a ogni fotogramma, `recita` muove una persona. Sul sentiero ognuno è (s, l): metri dalla valle e di lato, così dalla traccia controllata non si esce mai.
+import { suiSentieri } from './orari.js'
 import * as THREE from 'three'
 import { Sentiero, murato } from './sentieri.js'
 import { AZIONI, B, vaga } from './movimenti.js'
@@ -129,11 +130,14 @@ export class GenteSentieri {
     for (const com of this.comitive) this.pensaPer(com, dt)
     if (this.t > (this.incontro ?? 0)) { this.incontro = this.t + 0.2; this.incontri() }
   }
+  /** A quest'ora e con questo tempo quella comitiva è in giro? (orari.js) Chi è già per strada finisce il suo giro. */
+  tocca(com) { const C = this.mondo.cielo, L = this.comitive; return (L.indexOf(com) + 0.5) / L.length < suiSentieri(C?.h ?? 11, C?.nome) }
   tuSu = { s: 0, l: 0, v: 0, dir: 1 }
   pensaPer(com, dt) {
     const V = this.sent.via, L = com.membri; com.t += dt
+    if (com.fase === 'nuova' && !this.tocca(com)) { com.fase = 'fuori'; com.t = 0; com.torna = fra(5, 60); com.entra = false; return }
     if (com.fase === 'nuova') { const [f, k] = INIZIO[com.n % INIZIO.length]; com.t = 0; com.fase = f; com.dir = f === 'scende' ? -1 : 1; if (f === 'rifugio') { com.fino = fra(25, 90); L.forEach((p) => this.appareAlRifugio(p)) } else { com.entra = true; com.entrata = true; L.forEach((p, i) => this.suVia(p, V.lunga * k - com.dir * i * 0.95, (i % 2 ? 0.15 : -0.6) * com.dir, com.dir)) } return }
-    if (com.fase === 'fuori') { if (com.t > com.torna) { com.fase = 'sale'; com.dir = 1; com.entra = true; com.entrata = false; com.t = 0; com.foto = com.panorama = false; com.visti.clear(); com.sosta = com.passa = null; for (const p of L) Object.assign(p.u, { ferma: null, stanco: 0.1, attende: false, dir: 1, dove: 'via', dentro: undefined }) } return }
+    if (com.fase === 'fuori') { if (com.t > com.torna && this.tocca(com)) { com.fase = 'sale'; com.dir = 1; com.entra = true; com.entrata = false; com.t = 0; com.foto = com.panorama = false; com.visti.clear(); com.sosta = com.passa = null; for (const p of L) Object.assign(p.u, { ferma: null, stanco: 0.1, attende: false, dir: 1, dove: 'via', dentro: undefined }) } return }
     const qui = L.filter((p) => p.rif.stato === 'festa' && !p.u.fuori), via = qui.filter((p) => p.u.dove === 'via'), guai = L.find((p) => p.rif.stato !== 'festa' && !p.u.fuori)
     if (com.fase === 'sale' && qui.some((p) => p.u.dove === 'casa')) { com.fase = 'rifugio'; com.t = 0; com.fino = fra(70, 170); com.giro = null; if (qui.length) this.parla(uno(qui), 'sentieroArrivo', 1) }
     if (com.fase === 'rifugio' && (via.some((p) => p.u.dir > 0) || guai)) com.t = min(com.t, com.fino - 30) // si conta da quando ci sono tutti

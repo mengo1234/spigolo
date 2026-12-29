@@ -81,7 +81,8 @@ export function devia(N, ex, ez, dx, dz, v, ox, oz, passa) {
   if (av > DA) return 0; const tempo = Math.min(4, Math.max(0, av) / chiude), poi = fi + (ox * dz - oz * dx) * tempo
   if (!N.lato) { if (Math.abs(poi) > LARGO) { N.stretto = 0; return 0 } N.lato = Math.abs(poi) < 0.14 ? -1 : -Math.sign(poi); if (!passa(N.lato) && passa(-N.lato)) N.lato = -N.lato; N.chiuso = !passa(N.lato) }
   const manca = LARGO - (poi * -N.lato); N.stretto = lim((manca - 0.18) / 0.4, 0, 1) * (N.chiuso ? 1 : 1 - liscio(1.3, 2.4, av)) * (1 - liscio(2.2, 3.2, av)); if (manca <= 0 || av < 0) return 0
-  return N.lato * lim(manca / Math.max(0.45, (av - 0.3) * v / chiude), 0, N.chiuso ? 0.12 : 0.85) // i metri che faccio io prima di incrociarlo
+  if (N.chiuso) return 0 // fra due muri non ci si sposta: ci si mette di taglio
+  return N.lato * lim(manca / Math.max(0.45, (av - 0.3) * v / chiude), 0, 0.85) // i metri che faccio io prima di incrociarlo
 }
 /** La spalla dalla parte di chi passa va indietro: il busto si mette di taglio e i piedi continuano. */
 export function spalla(p, N, dt) { const m = p.m, c = p.corpo; m.taglio_ = (m.taglio_ ?? 0) + ((N.stretto ?? 0) * -(N.lato || 0) - (m.taglio_ ?? 0)) * Math.min(1, dt * 5); const k = m.taglio_; if (Math.abs(k) < 0.02) return; c.T[B.sy] += 40 * k; c.T[B.ty] -= 26 * k; c.T[B.sz] += 3 * k }
