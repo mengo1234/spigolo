@@ -156,7 +156,7 @@ function testa(P, C, fine, spec, capo) {
   G.traverse((o) => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; o.userData.condivisa = true } }); return G
 }
 /** Una persona di pista da sola, per le prove dei visi (prove/visi-studio.html): il guardaroba e quello che ha in testa. */
-export function unoDiPista(i) { const C = F.corporatura(i), P = panniPista(i), spec = abito({ i }, P, C), capo = misuraCapo(spec.forma), T = testa(P, C, 0, spec, capo); T.scale.setScalar(capo[1] * spec.scala); if (C.berretto) { const t = calzaLana(spec.forma, K, capo[0]), k = capo[1]; for (const h of T.children) if (!h.userData.impronta?.punto) { h.scale.set(t.x / k, t.y / k, t.z / k); h.position.z = -t.dz / k } } return { spec, T, capo } }
+export function unoDiPista(i, C) { const P = panniPista(i), spec = abito({ i }, P, C), capo = misuraCapo(spec.forma), T = testa(P, C, 0, spec, capo); T.scale.setScalar(capo[1] * spec.scala); if (C.berretto) { const t = calzaLana(spec.forma, K, capo[0]), k = capo[1]; for (const h of T.children) if (!h.userData.impronta?.punto) { h.scale.set(t.x / k, t.y / k, t.z / k); h.position.z = -t.dz / k } } return { spec, T, capo } }
 /** I calzoni delle feste hanno il cavallo a mezza coscia: per sciare sale di una spanna, e le gambe si vedono. */
 function cavallo(g) {
   const p = g.attributes.position, chi = g.attributes.chi, S = (a, b, x) => { const u = Math.min(1, Math.max(0, (x - a) / (b - a))); return u * u * (3 - 2 * u) }
