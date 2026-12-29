@@ -3,7 +3,7 @@ import { limita } from './corpo.js'
 import { fila } from './scoppi.js'
 const TIPI = {
   slitta: { minimo: 46, tetto: 215, tono: 420, apre: 3300, forte: 0.26, corpo: 190, metallo: 2600, ferro: 0.2 },
-  gatto: { minimo: 27, tetto: 62, tono: 260, apre: 900, forte: 0.25, corpo: 95, metallo: 1500, ferro: 0.42 },
+  gatto: { minimo: 27, tetto: 62, tono: 260, apre: 900, forte: 0.2, corpo: 95, metallo: 1500, ferro: 0.42 },
 }
 export class Motore {
   constructor(S, di, tipo) {

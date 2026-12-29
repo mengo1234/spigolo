@@ -91,7 +91,7 @@ Fotogramma più caro di tutta la sequenza: 4,9 → 6,8 ms. `scia()` in questo gi
 ## Costo di vento e neve
 - Fra i due giri che davano 40 e 101 µs il codice di `scia()` era identico: la differenza è della macchina o della lunghezza della prova, non di una modifica.
 - Il costo vero erano i comandi all'audio: 30 per fotogramma, anche per strati muti. Ora 13,5 a 60 Hz e 15 a 30 Hz. Si salta ciò che è muto o cambia meno di 0,1 dB, e si aggiorna una trentina di volte al secondo; una sterzata passa subito (ritardo 45 ms, come prima).
-- In Node il tempo del solo codice resta circa 1,5 µs: il guadagno si può vedere solo in un browser. Da misurare nel giro Mac 52408636278.
+- In Node il tempo del solo codice resta circa 1,5 µs: il guadagno si può vedere solo in un browser. Giro Mac 52408636278: `scia()` 19 µs nella discesa registrata (nei due giri di prima 40 e 101 con lo stesso codice, quindi la macchina pesa molto).
 
 ## Musica che segue la partita (`src/colonna.js`)
 - Cinque strati originali a 100 battiti sullo stesso orologio: aria (archi), cetra, polso (tamburi e bassi), tensione, corsa. Entrano sul battito. Due chiuse brevi per missione riuscita e persa.
@@ -101,7 +101,15 @@ Fotogramma più caro di tutta la sequenza: 4,9 → 6,8 ms. `scia()` in questo gi
 - A orecchio restano da giudicare melodia, volume rispetto al vento e quanto stanca.
 
 ## Partita guidata
-La parte `guidata` di `prove/spigolo-audio.mjs` sale su motoslitta e gatto coi tasti, spara, sveglia lo yeti e scia mentre passano i fatti di aereo ed eventi. L'aereo vero sta sul suo ramo: qui i suoi fatti sono mandati a mano sul bus. Giro Mac 52408636278, in attesa.
+La parte `guidata` di `prove/spigolo-audio.mjs` sale su motoslitta e gatto coi tasti, spara, sveglia lo yeti e scia mentre passano i fatti di aereo ed eventi. L'aereo vero sta sul suo ramo: qui i suoi fatti sono mandati a mano sul bus. 
+- Giro 52408636278: **prova sbagliata, non i suoni.** Partiva dal giro dimostrativo, dove il gioco non lascia guidare, sparare né svegliare lo yeti, e la musica tace apposta. Valgono solo aereo (52 fatti su 52 suonati, -20,0/-3,2) ed eventi (tutti suonati, -28,7/-2,7), senza saturazione né scatti.
+- Ora parte con le levette, e ci sono anche una sciata e un inseguimento per la musica. Giro 52410179257, in attesa.
+
+## Storia nuova: 447 battute da incidere (29/12)
+- Elenco della trama: `diario/battute-da-incidere.json` sul ramo `claude/spigolo-trama` (visto a 3d2012e1), 39.244 lettere. Prima avevano la voce 149 battute su 324, ora 4 su 400: le altre le legge la voce del dispositivo.
+- I dodici personaggi principali sono tutti in `strumenti/cast-timbri.json`; Bomba ne ha 89. Mancano quattro passanti (`p1`, `p2`, `p4`, `p5`), una battuta ciascuno.
+- Due battute sono in tedesco. Gli umori (`serio`, `sornione`, `felice`, `triste`, `preoccupato`, `seccato`, `stupito`, `arrabbiato`) vanno tradotti in ritmo, pause e forza.
+- **Non si incide ancora:** i testi possono cambiare. Si parte quando la regia ha unito il ramo della trama e Fabio ha ascoltato i timbri. `prove/voci.mjs` va rilanciata dopo l'unione.
 
 ## Voci di prova incise (28/12, dopo il sì di Fabio)
 - Supertonic 3 dalla pagina ufficiale di Supertone, versione `3cadd1ee`, licenza Open RAIL-M, circa 401 MB. Dimensioni e impronte dei file grandi verificate. Pacchetto `supertonic` 1.3.1 in un ambiente separato.

@@ -3,6 +3,13 @@ import { VENTO } from './vento.js'
 import { canaleMusica } from './incisioni.js'
 import { StratiDiscesa } from './strati-discesa.js'
 // Vento, sci sulla neve e segnali, con un banco di effetti e strati generati al volo. Vento, neve, lamina, raschio e fresca, legati a velocità, spigolo, carico e tipo di neve, stanno in strati-discesa.js.
+/** L'ultimo argine prima delle casse: sotto -3 dB non tocca niente, sopra piega i picchi invece di tagliarli. Motore, urto e musica insieme arrivavano a fondo scala. */
+export function argine(c) {
+  if (!c.createWaveShaper) return c.destination
+  const g = c.createGain(), w = c.createWaveShaper(), n = 8193, y = new Float32Array(n); g.gain.value = 0.25 // la curva copre fino a quattro volte il fondo scala
+  for (let i = 0; i < n; i++) { const x = (i / (n - 1) * 2 - 1) * 4, a = Math.abs(x); y[i] = Math.sign(x) * (a < 0.7 ? a : 0.7 + 0.25 * Math.tanh((a - 0.7) / 0.25)) }
+  w.curve = y; g.connect(w).connect(c.destination); return g
+}
 export class Suono {
   avvia() {
     if (this.c) return this.c.resume()
@@ -17,7 +24,7 @@ export class Suono {
     const fine = c.createDynamicsCompressor(); fine.threshold.value = -12; fine.ratio.value = 4; this.fine = fine
     // quattro manopole: tutto, le voci, gli effetti, la musica. `insieme` è quello che le orecchie ovattate coprono (src/armi-suoni.js)
     const manopola = (dove) => { const g = c.createGain(); g.connect(dove); return g }
-    this.tutto = manopola(c.destination); fine.connect(this.tutto); this.vocale = manopola(fine); this.insieme = manopola(fine); this.g = manopola(this.insieme); this.musica = manopola(this.insieme); canaleMusica(c, this.musica); this.alza(); this.buf = liscio; this.grani = grani
+    this.tutto = manopola(argine(c)); fine.connect(this.tutto); this.vocale = manopola(fine); this.insieme = manopola(fine); this.g = manopola(this.insieme); this.musica = manopola(this.insieme); canaleMusica(c, this.musica); this.alza(); this.buf = liscio; this.grani = grani
     this.effetti = new EffettiNeve(this)
     this.corsa = manopola(this.g); this.strati = new StratiDiscesa(c, this.corsa)
   }
