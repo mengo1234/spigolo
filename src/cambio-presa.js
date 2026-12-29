@@ -29,11 +29,29 @@ export function preparaCambio(o, pesi, mosse) {
   const { X } = o
   const base = o.lontano ??= new Float32Array(X.length)
   base.set(X)
+  abbassa(o, base)
   for (let i=9; i<=10; i++) {
     if (!(pesi[i]>.003)) continue
     const f = mosse[i+1], zero = mosse[0]
     for (let j=0; j<X.length; j++) X[j] -= (f[j]-zero[j])*pesi[i]
   }
+}
+
+// La sagoma lontana è più bassa delle sue pose: misure-sagome.js le abbassa
+// bacino e capo. Senza la stessa quota, durante la dissolvenza si vedevano
+// due teste, una tredici centimetri sopra l'altra. Qui scende il bacino di
+// quanto serve al capo, e le ginocchia si piegano da sole.
+function abbassa(o, X) {
+  const testa = o.n?.misura?.testa, P = o.P
+  if (!testa || o.tavola || !P?.L) return
+  const terra = (X[28]+X[31])/2, gamba = (P.L.coscia+P.L.stinco)*.995*P.scala
+  const corte = Math.min(1, gamba/(.866*o.k))
+  const dritto = X[4]/Math.hypot(X[3],X[4],X[5])
+  const sua = terra+(X[1]-terra)*corte+.77*P.scala*dritto // il centro del casco, non l'osso alla base del cranio
+  const d = Math.max(-.28, Math.min(.12, testa-sua))/corte
+  X[1] += d
+  X[16] += .7*d
+  X[19] += .7*d
 }
 
 export function raccordaCambio(o) {

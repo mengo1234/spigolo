@@ -218,7 +218,7 @@ export class Persone {
     for (const p of O) {
       const k = p.liv <= 0 ? 1.12 : 1, k1 = p.liv <= 1 ? 1.08 : 1, k2 = p.liv <= 2 ? 1.05 : 1; let vuole = p.rif.stato === 'via' ? 4 : p.dist < Q.d0 * k && n0 < Q.vicini ? 0 : p.dist < Q.d1 * k1 && n1 < Q.medi ? 1 : p.dist < Q.d2 * k2 ? 2 : 3
       if (!p.davanti && vuole < 2) vuole = p.maglie[vuole] ? vuole : 2; if (vuole === 0) n0++; else if (vuole === 1) n1++
-      if (vuole < 2 && !p.maglie[vuole]) { this.chiedi(p, vuole); vuole = vuole === 0 && p.maglie[1] ? 1 : p.maglie[vuole] ? vuole : p.liv < 2 && p.maglie[p.liv] ? p.liv : 2 }
+      if (vuole < 2 && !p.maglie[vuole]) { if (!p.maglie[1]) this.chiedi(p, 1); if (vuole === 0) this.chiedi(p, 0); vuole = vuole === 0 && p.maglie[1] ? 1 : p.maglie[vuole] ? vuole : p.liv < 2 && p.maglie[p.liv] ? p.liv : 2 }
       if (vuole !== p.liv && p.mix >= 1) { p.nuovo = vuole < 2; p.prima = p.liv; p.liv = vuole; p.mix = 0 }
       if (p.mix < 1) p.mix = Math.min(1, p.mix + (this.fretta ? 1 : dt / .28)); if (p.liv < 4) this.conti[p.liv]++
       this.muovi(p, dt, b, coro, hey)
@@ -230,7 +230,8 @@ export class Persone {
   chiedi(p, l) { for (const q of this.coda) if (q.p === p && q.l === l) return; this.coda.push({ p, l, g: null }) }
   /** Cuce i corpi dettagliati a fettine da pochi millesimi, uno per volta, il più vicino per primo; butta quelli che non servono più. */
   costruisci() {
-    const t0 = performance.now(); let q = this.fetta; if (!q && this.coda.length) { let m = 0; for (let i = 1; i < this.coda.length; i++) if (this.coda[i].p.dist < this.coda[m].p.dist) m = i; q = this.fetta = this.coda.splice(m, 1)[0]; if (q.p.riga < 0 || q.p.dist > this.Q.d1 * 1.4 || q.p.maglie[q.l] || !q.p.gruppo.pronto) { this.fetta = null; return } q.g = cuciFuori([{ ...q.p.spec, riga: q.p.riga }], q.l) }
+    // Il corpo medio si cuce in pochi quadri, quello intero in tanti: prima si dà il medio a chi è lì intorno. Prima ognuno aspettava il suo intero con la figura da lontano addosso, e in piazza restava così anche a quindici metri.
+    const turno = (q) => q.p.dist * (q.l ? 1 : 2.5), t0 = performance.now(); let q = this.fetta; if (!q && this.coda.length) { let m = 0; for (let i = 1; i < this.coda.length; i++) if (turno(this.coda[i]) < turno(this.coda[m])) m = i; q = this.fetta = this.coda.splice(m, 1)[0]; if (q.p.riga < 0 || q.p.dist > this.Q.d1 * 1.4 || q.p.maglie[q.l] || !q.p.gruppo.pronto) { this.fetta = null; return } q.g = cuciFuori([{ ...q.p.spec, riga: q.p.riga }], q.l) }
     if (q) while (performance.now() - t0 < (this.fretta ? 200 : this.Q.ms)) { if (!q.p.gruppo.pronto) { this.fetta = null; break } const r = q.g.next(); if (r.value?.then) break; if (r.done) { const o = new THREE.Mesh(r.value, this.mat.m), Q = this.Q; o.customDepthMaterial = this.mat.d; genteNelCampo(ombraCorta(o), pallaDi(q.p), () => this.mondo); o.castShadow = Q.ombre > 0; o.receiveShadow = true; o.userData.condivisa = true; o.visible = false; /* la accende muovi() quando tocca a lei */ q.p.maglie[q.l] = o; q.p.gruppo.G.add(o); this.fetta = null; break } }
     if ((this.giro = (this.giro ?? 0) + 1) % 90 === 0) for (const l of [0, 1]) { let n = 0; for (const p of this.ordine) if (p.maglie[l]) n++; const max = (l ? this.Q.medi * 1.6 : this.Q.vicini * 1.8) | 0; for (let i = this.ordine.length - 1; i >= 0 && n > max; i--) { const p = this.ordine[i]; if (p.maglie[l] && p.liv !== l && !(p.mix < 1)) { p.gruppo.G.remove(p.maglie[l]); p.maglie[l].geometry.dispose(); p.maglie[l] = null; n-- } } }
   }
