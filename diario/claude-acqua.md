@@ -95,3 +95,11 @@ Restano: polso staccato alla vista quando la mano passa sotto il pelo dell'acqua
 
 ## Dopo il voto 6 della regia
 Anelli bianchi quasi tolti; al loro posto onde vere nel riflesso del lago (`uOnde` in `acqua.js`, le accende `Lago.onda` in `sull-acqua.js`): partono dalle mani a ogni bracciata e dai tonfi. Giro Mac `dopo` lanciato su questa versione.
+
+## Giro Mac 52445218220 (commit dfc48bf1): voto dell'autore 8
+Tutte le verifiche passano, nessun errore di pagina. **Visto in partita:** onde vere attorno a chi nuota (`dopo-nuoto-6`), niente più cerchi bianchi, uscita a riva sul ghiaccio chiaro e leggibile (`dopo-gelo-bordo-2_1`, `dopo-nuoto-fuori`), brina più leggera sulla giacca (`dopo-gelo-vicino`).
+Dopo le foto non è cambiato codice. Restano:
+- fiorellini di puntini attorno alle gambe a 35 s dall'uscita (a 15 s non ci sono): la correzione alla neve che si stacca non basta, causa da trovare;
+- brina sui pantaloni ancora a chiazze, disegno di `atleta.js`;
+- mano che sembra staccata sotto il pelo dell'acqua;
+- motoslitta che plana un po' alta.
