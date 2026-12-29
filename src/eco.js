@@ -4,11 +4,14 @@
 const SUONO = 343, ANELLO = [0.0293, 0.0371, 0.0437, 0.0533]
 const limita = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x))
 
+/** Il browser ricalcola un filtro che si muove a ogni campione, 48.000 volte al secondo. A blocchi di 128 l'orecchio non se ne accorge e il lavoro scende di molto. */
+export const aBlocchi = (f) => { for (const k of ['frequency', 'Q', 'gain', 'detune']) if (f[k]) f[k].automationRate = 'k-rate'; return f }
+
 export class Eco {
   /** sorgente: da dove prende il suono; uscita: dove lo rimanda. */
   constructor(c, sorgente, uscita) {
     Object.assign(this, { c, sorgente, acceso: false, detto: new Map(), muta: 0 })
-    const g = (v) => { const n = c.createGain(); n.gain.value = v; return n }, f = (tipo, hz) => { const n = c.createBiquadFilter(); n.type = tipo; n.frequency.value = hz; n.Q.value = tipo === 'lowpass' ? -3 : 0; return n }, pan = (x) => { const n = c.createStereoPanner(); n.pan.value = x; return n }, r = (max, t) => { const n = c.createDelay(max); n.delayTime.value = t; return n }
+    const g = (v) => { const n = c.createGain(); n.gain.value = v; return n }, f = (tipo, hz) => { const n = c.createBiquadFilter(); n.type = tipo; n.frequency.value = hz; n.Q.value = tipo === 'lowpass' ? -3 : 0; return aBlocchi(n) }, pan = (x) => { const n = c.createStereoPanner(); n.pan.value = x; return n }, r = (max, t) => { const n = c.createDelay(max); n.delayTime.value = t; return n }
     this.entra = f('highpass', 220) // i bassi del vento non rimbalzano: impasterebbero e basta
     this.vicini = Array.from({ length: 4 }, () => { const d = r(0.3, 0.02), k = f('lowpass', 4000), v = g(0), p = pan(0); this.entra.connect(d).connect(k).connect(v).connect(p).connect(uscita); return { d, k, v, p } })
     this.lontani = Array.from({ length: 2 }, () => { const d = r(1.9, 0.6), k = f('lowpass', 1100), v = g(0), p = pan(0); this.entra.connect(d).connect(k).connect(v).connect(p).connect(uscita); return { d, k, v, p } })

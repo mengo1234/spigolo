@@ -1,13 +1,14 @@
 import { EffettiNeve } from './effetti-neve.js'
 import { VENTO } from './vento.js'
 import { canaleMusica } from './incisioni.js'
+import { aBlocchi } from './eco.js'
 import { StratiDiscesa } from './strati-discesa.js'
 // Vento, sci sulla neve e segnali, con un banco di effetti e strati generati al volo. Vento, neve, lamina, raschio e fresca, legati a velocità, spigolo, carico e tipo di neve, stanno in strati-discesa.js.
 /** L'ultimo argine prima delle casse: sotto -3 dB non tocca niente, sopra piega i picchi invece di tagliarli. Motore, urto e musica insieme arrivavano a fondo scala. */
 export function argine(c) {
   if (!c.createWaveShaper) return c.destination
   const g = c.createGain(), w = c.createWaveShaper(), n = 8193, y = new Float32Array(n); g.gain.value = 0.25 // la curva copre fino a quattro volte il fondo scala
-  for (let i = 0; i < n; i++) { const x = (i / (n - 1) * 2 - 1) * 4, a = Math.abs(x); y[i] = Math.sign(x) * (a < 0.7 ? a : 0.7 + 0.25 * Math.tanh((a - 0.7) / 0.25)) }
+  for (let i = 0; i < n; i++) { const x = (i / (n - 1) * 2 - 1) * 4, a = Math.abs(x); y[i] = Math.sign(x) * (a < 0.7 ? a : 0.7 + 0.2 * Math.tanh((a - 0.7) / 0.2)) }
   w.curve = y; g.connect(w).connect(c.destination); return g
 }
 export class Suono {
@@ -40,15 +41,15 @@ export class Suono {
     if (T && d.piedeFuori > 0.6 && d.passata > 0.05 && d.passata < 0.25) { if (!this.passo) { this.passo = true; this.soffio(this.grani, 'lowpass', 1100, 0.16, 0.16) } } else this.passo = false
   }
   ferma() { if (!this.c) return; this.strati.ferma(); this.sospesi = true; this.fiato() }
-  filtro(tipo, hz, Q) { const f = this.c.createBiquadFilter(); f.type = tipo; f.frequency.value = hz; f.Q.value = Q; return f }
+  filtro(tipo, hz, Q) { const f = this.c.createBiquadFilter(); f.type = tipo; f.frequency.value = hz; f.Q.value = Q; return aBlocchi(f) }
   /** Quanto si sente il fondo dei luoghi (src/luoghi.js): meno se qualcuno parla, quasi niente nei momenti in cui si trattiene il fiato, zero in pausa. */
   fiato() { const p = this.trattiene ?? 0; this.letti.gain.setTargetAtTime(this.sospesi ? 0 : (1 - 0.88 * p) * (this.parla ? 0.55 : 1), this.c.currentTime, this.sospesi ? 0.2 : p ? 0.07 : this.parla ? 0.06 : 0.7) }
   /** 0..1: in volo e dopo una botta il mondo si ferma. La musica lo legge da qui (src/colonna.js). */
   trattieni(k) { this.sospesi = false; this.trattiene = k; if (this.c) this.fiato() }
   /** Dentro il rifugio: vento e musica della terrazza restano di là dal muro. fra: secondi, quando l'anta si chiude davvero. */
   chiudi(k, fra = 0) { if (!this.c) return; const t = this.c.currentTime + fra; this.fuori.gain.setTargetAtTime(1 - 0.9 * k, t, 0.09); this.muro.frequency.setTargetAtTime(k ? 330 : 20000, t, 0.09) }
-  /** Mentre qualcuno parla vento e neve si tirano indietro di 5 dB, poi tornano con calma: a 80 all'ora coprivano le consonanti. */
-  sottoVoce(parla) { if (!this.c) return; this.parla = parla; const t = this.c.currentTime, k = parla ? 0.04 : 0.28; this.corsa.gain.setTargetAtTime(parla ? 0.56 : 1, t, k); this.sotto.gain.setTargetAtTime(parla ? -7 : 0, t, k); this.fiato() }
+  /** Mentre qualcuno parla vento e neve si tirano indietro di 7 dB, poi tornano con calma: a 80 all'ora coprivano le consonanti. */
+  sottoVoce(parla) { if (!this.c) return; this.parla = parla; const t = this.c.currentTime, k = parla ? 0.04 : 0.28; this.corsa.gain.setTargetAtTime(parla ? 0.44 : 1, t, k); this.sotto.gain.setTargetAtTime(parla ? -9 : 0, t, k); this.fiato() }
   /** Un colpo di rumore filtrato, che si spegne da sé. */
   soffio(buf, tipo, freq, vol, dur) {
     if (!this.c) return; const c = this.c, t = c.currentTime, s = c.createBufferSource(), k = c.createBiquadFilter(), g = c.createGain()
