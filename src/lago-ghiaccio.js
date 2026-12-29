@@ -47,6 +47,6 @@ vec2 righeGhiaccio(vec2 p,float w){
     c.y=RIGA(a.y-5.2,.09); vec2 g=vec2(a.x,a.y-${f(CAMPO.porta)}); if(g.y<0.) c.x=max(c.x,RIGA(length(g)-1.5,.03));
   }
   for(int i=0;i<2;i++){ vec2 r=p-vec2(i==0?${f(CORSIE.x[0])}:${f(CORSIE.x[1])},${f(CORSIE.z)}); if(abs(r.x)<${f(CORSIE.a)}&&abs(r.y)<${f(CORSIE.b)}){
-    vec2 h=r-vec2(0.,${f(CORSIE.casa)}); c.x=max(c.x,max(RIGA(abs(h.y)-3.,.025)*step(abs(h.x),1.5),RIGA(abs(r.x)-1.5,.02))); c.y=max(c.y,max(RIGA(h.x,.012),RIGA(h.y,.012))*step(length(h),.35)); c.x=max(c.x,RIGA(r.y+12.,.03)); } }
+    vec2 h=vec2(r.x,abs(r.y)-${f(CORSIE.casa)}); c.x=max(c.x,max(RIGA(abs(h.y)-3.,.025)*step(abs(h.x),1.5),RIGA(abs(r.x)-1.5,.02))); c.y=max(c.y,max(RIGA(h.x,.012),RIGA(h.y,.012))*step(length(h),.35)); } }
   return c;
 }`

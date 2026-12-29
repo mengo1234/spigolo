@@ -10,6 +10,7 @@ import { spigoloDa, chinato, raccoltoDa } from './fisica.js'
 import { attrito, frenando, leggiFreno } from './frenata.js'
 import { Gelo } from './gelo.js'
 import { regge, spessoreLago } from './lago-ghiaccio.js'
+import { LagoVita } from './lago-vita.js'
 import { perLivello } from './qualita.js'
 import { Gocce, Scia } from './schizzi-lago.js'
 import { vivo } from './vivo.js'
@@ -85,7 +86,7 @@ export class Lago {
       d.v = Math.max(0, d.v - (g * 0.018 + aria + 0.35 * attrito(d, 1)) * dt); d.spingi(m, dt, 0.6)
       if (!frenando(d)) { if (esce > 0.1 && d.v < 2.6) d.v = Math.min(2.6, d.v + 1.6 * dt); else if (d.v < 1.2) d.rotta += giro(Math.atan2(ux, -uz) - d.rotta) * Math.min(1, dt * 1.1) } // fermi sul ghiaccio ci si gira piano verso riva e si spinge coi bastoni
     }
-    this.avanti(d, dt); return true
+    const x0 = d.x, z0 = d.z; this.avanti(d, dt); this.vita?.fermaSci(d, x0, z0); return true
   }
   /** Sul ghiaccio e sull'acqua la lamina non morde: si gira poco e largo. */
   verso(d, m, dt, quanto) {
@@ -145,6 +146,6 @@ export class Lago {
     const F = this.galleggia; if (F) { F.t += dt; const u = limita(F.t / F.dura, 0, 1), k = u * u * (3 - 2 * u), x = F.da[0] + (F.a[0] - F.da[0]) * k, z = F.da[1] + (F.a[1] - F.da[1]) * k; F.G.position.set(x, 0.025 * Math.sin(F.t * 1.7), z); F.G.rotation.y = 0.5 * Math.sin(F.t * 0.35); if (u >= 1 || this.dentro(x, z) <= 0.5 || Math.hypot(d.x - F.a[0], d.z - F.a[1]) < 6 || !F.I.esiste(F.q)) this.approda() }
     this.acqua?.passo(dt); this.ondaDa = (this.ondaDa ?? 9) + dt; for (const o of this.M.paesaggio.onde ?? []) o.z = Math.min(99, o.z + dt); if (this.nastro) { if (!this.nastro.fresco) this.nastro.passo(dt, 0, 0, 0, 0); this.nastro.fresco = false }
     if (this.su && (d.piedi || d.mezzo || this.dentro(d.x, d.z) <= 0)) { this.su = false; d.plana = null; this.s.z = 0 } // portati altrove dalla cartina
-    this.gelo.passo(dt, d, S)
+    this.gelo.passo(dt, d, S); if (this.vale && this.M.persone) (this.vita ??= new LagoVita(this)).passo(dt, d, S, A) // chi ci pattina, ci gioca, e il ghiaccio che parla
   }
 }
