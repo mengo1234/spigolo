@@ -12,7 +12,7 @@ const pagina = async (nome, porta = E.PORTA ?? 5410) => {
   p.on('pageerror', (e) => errori.push(e.message)); p.on('console', (m) => m.type() === 'error' && !/404/.test(m.text()) && errori.push(m.text().slice(0, 400)))
   await p.evaluateOnNewDocument(() => { window.__gente = 'ultra'; let s = 127; Math.random = () => (s = s * 16807 % 2147483647) / 2147483647 })
   await p.exposeFunction('salva', (n, foto) => { writeFileSync(join(DOVE, `${versione}-${n}.jpg`), Buffer.from(foto, 'base64')); console.log(versione, n) })
-  await p.goto(`http://127.0.0.1:${porta}/prove/${nome}.html`); await p.waitForFunction('window.pronto'); return p
+  await p.goto(`http://127.0.0.1:${porta}/prove/${nome}.html`); for (let k = 0; ; k++) try { await p.waitForFunction('window.pronto', { timeout: 60000 }); break } catch (e) { if (k > 2) throw e; errori.length = 0; await p.reload() } return p
 }
 const ORA = ['alzate', 'ms'] // senza argomenti (i giri sui Mac) solo quello che si sta rifacendo; vuoto = tutto
 const vuole = (n) => parti.length ? parti.includes(n) : !ORA.length || ORA.includes(n)
@@ -117,7 +117,7 @@ try {
   if (vuole('ms') && versione === 'dopo') {
     const scrivi = (n, o) => { writeFileSync(join(DOVE, n + '.json'), JSON.stringify(o)); console.log(n, JSON.stringify(o)) }, qui = +(E.PORTA ?? 5410); let altro
     if (existsSync('prima/prove/persone-studio.html')) {
-      altro = spawn('node', ['node_modules/vite/bin/vite.js', '--port', String(qui + 1), '--strictPort'], { cwd: 'prima', stdio: 'ignore' }); for (let i = 0; i < 60; i++) { if (await fetch(`http://127.0.0.1:${qui + 1}/`).then((r) => r.ok, () => false)) break; await new Promise((r) => setTimeout(r, 1000)) }
+      altro = spawn('node', ['--input-type=module', '-e', `const { createServer } = await import('vite'); await (await createServer({ cacheDir: '.vite-main', server: { port: ${qui + 1}, strictPort: true } })).listen()`], { cwd: 'prima', stdio: 'ignore' }) /* la sua cartella di moduli pronti: in comune con l'altro, uno dei due restava con quelli vecchi (504) */; for (let i = 0; i < 60; i++) { if (await fetch(`http://127.0.0.1:${qui + 1}/`).then((r) => r.ok, () => false)) break; await new Promise((r) => setTimeout(r, 1000)) }
       const T = { main: [], ramo: [] }; for (let g = 0; g < 4; g++) for (const [n, porta] of [['main', qui + 1], ['ramo', qui]]) { const p = await pagina('persone-studio', porta); T[n].push(await p.evaluate(VENTI)); await p.close() } scrivi('ms-aba', T); altro.kill()
     }
     const U = {}; for (const tre of [['divisi', 'soloCapelli', 'soloVestiti'], ['petto', 'senzaTrecce'], ['calvi', 'calviMedi'], ['senzaSpalla', 'figuraMedia']]) { const p = await pagina('persone-studio'); Object.assign(U, await p.evaluate(VENTI, tre)); await p.close() } scrivi('ms-pezzi', U)
