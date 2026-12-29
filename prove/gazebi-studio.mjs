@@ -11,6 +11,6 @@ try {
   await p.goto(`http://127.0.0.1:${porta}/prove/gazebi-studio.html`); await p.waitForFunction('window.pronto', { timeout: 150000, polling: 200 }); const quanti = await p.evaluate(() => window.quanti)
   for (let n = 0; n < quanti; n++) { if (chiesti.length ? !chiesti.includes(n) : n < 5) continue; const m = await p.evaluate((n) => window.metti(n, 'Rifugio'), n), C = []
     for (const [v, q] of Object.entries(VISTE)) { writeFileSync(`${dir}/${n}-${v}.jpg`, Buffer.from(await p.evaluate((q) => window.scatta(...q), q), 'base64')); if (v === 'lontano' || v === 'ordini') C.push(v, await p.evaluate(() => window.costo())) }
-    console.log(n, m.stile, 'triangoli', m.tri, 'costruito in ms', m.ms, 'costo ms', ...C) }
+    if (E.PESI) console.log(n, m.stile, JSON.stringify(await p.evaluate(() => window.pesi()))); console.log(n, m.stile, 'triangoli', m.tri, 'costruito in ms', m.ms, 'costo ms', ...C) }
 } catch (e) { errori.push(String(e.stack ?? e).slice(0, 700)) } finally { await b.close(); await server.close() }
 console.log(errori.length ? 'ERRORI\n' + errori.join('\n') : `nessun errore, ${((Date.now() - t0) / 1000).toFixed(0)} s`); process.exit(errori.length ? 1 : 0)

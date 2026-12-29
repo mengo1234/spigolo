@@ -286,7 +286,7 @@ export const ABITI = [
   { camicia: '#8c3630', bretelle: '#1f1a17', seme: 10 },
   { camicia: '#2b3038', grembiule: '#7c4c2c', fiocco: -0.65, seme: 11 },
   { camicia: '#d9cfb6', bretelle: '#2c4a34', traversa: true, seme: 12 },
-  { camicia: '#f2efe8', grembiule: '#f0ebe0', righe: '#b3262a', fiocco: 0.7, seme: 13 },
+  { camicia: '#ddd6c8', grembiule: '#a3242a', righe: '#f0ebe0', fiocco: 0.7, seme: 13 },
   { corpo: '#33472c', pettorina: '#b9a27a', filo: '#c9a86a', grembiule: '#8a6a45', righe: '#e0cfa6', fiocco: -0.62, collo: 'nastro', manica: 0.2, seme: 14 },
   { corpo: '#5a1a2c', pettorina: '#2a2226', filo: '#d8b25a', grembiule: '#4f6b57', righe: '#d8cfae', fiocco: 0.6, collo: 'catenina', scollo: 1.385, corpetto: 1.338, manica: 0.16, seme: 5 },
 ]
