@@ -76,8 +76,8 @@ export function insieme(A, P, p, S, dt, { va, scorta, coda, comodo }) {
   if (va && !scorta || S.modo === 'attende') {
     let dietro = null, l = 0; for (const o of L) if (conMe(p, o)) { const d = Math.hypot(o.corpo.x - c.x, o.corpo.z - c.z); if (d > l) { l = d; dietro = o } }
     if (S.modo === 'attende') {
-      S.ritmo = 0; if (dietro && l > INSIEME.ripresa && l < 14 && S.da < INSIEME.pazienta) { S.mira = dietro.corpo; S.miraT = 0.3; S.miraDi = 'aspetta'; S.verso = Math.atan2(dietro.corpo.x - c.x, dietro.corpo.z - c.z); return true }
-      S.ritmo = 1; S.manca = 0; S.verso = null; if (S.da >= INSIEME.pazienta) S.pausa.attende = 20; S.mira = null; A.cambia(P, p, S, 'vita', dietro && l <= INSIEME.ripresa ? 'di nuovo insieme: riparte' : 'non viene: riparte'); return false
+      S.ritmo = 0; if (dietro && l > INSIEME.ripresa && l < 14 && S.da < (A.parla(dietro) ? 10 + 16 * A.tratti(p).pazienza : INSIEME.pazienta)) { S.mira = dietro.corpo; S.miraT = 0.3; S.miraDi = 'aspetta'; S.verso = Math.atan2(dietro.corpo.x - c.x, dietro.corpo.z - c.z); return true }
+      S.ritmo = 1; S.manca = 0; S.verso = null; if (dietro && l > INSIEME.ripresa) S.pausa.attende = 20; S.mira = null; A.cambia(P, p, S, 'vita', dietro && l <= INSIEME.ripresa ? 'di nuovo insieme: riparte' : 'non viene: riparte'); return false
     }
     S.manca = l > INSIEME.resta && l < 14 ? (S.manca ?? 0) + dt : 0
     if (S.manca > 0.5 + 0.9 * A.tratti(p).fretta && (S.pausa.attende ?? 0) <= 0 && (S.modo === 'vita' || S.modo === 'guarda')) { S.ritmo = 0; A.cambia(P, p, S, 'attende', 'si volta: il compagno è rimasto indietro'); return true }

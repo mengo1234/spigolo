@@ -7,6 +7,10 @@
 ## La gente si ricorda di te (`src/memoria-incontri.js`)
 Il nervoso passa in un paio di minuti; il fatto resta: un blocco qualche discesa, uno spavento a un bambino quattro ore di gioco, un urto dieci, rissa e furto più di un giorno (tempo in cui si dimezza). 96 persone, via prima i fatti lievi e vecchi. Ti riconosce chi ti vede bene da vicino, dal viso o dagli stessi vestiti. Poi sguardo storto, un passo di lato, avvisa l'amico, borbotta, o fa finta di niente: due per volta, mai la stessa scena di fila. Scuse, aiuto, da bere e spazio lasciato fanno pace; chi hai aiutato ti saluta. Per i bambini se ne ricorda il grande.
 
+## Chi ti parla resta con te (`src/chiacchiera.js`)
+Finché il discorso è aperto si ferma, o cammina al tuo passo guardandoti ogni tanto; se resti indietro rallenta, si volta, ti fa cenno. Il paziente regge mezzo minuto da solo e quasi un minuto di silenzio; chi ha fretta parla camminando e dopo 15 secondi circa saluta; chi ce l'ha con te non si ferma e taglia corto. Prima finisce la frase, poi saluta, poi si volta. Se te ne vai chiude coi suoi tempi; se torni entro un minuto e mezzo riprende. L'amico aspetta, poi va avanti piano. Pericolo e bambini interrompono subito.
+Oggi con chi passeggia in paese non si parla ancora: serve chi apre il discorso (agganci). Gli incontri sugli sci non li ho toccati.
+
 ## Bambini in salvo (`src/bambini-salvi.js`)
 Prevede la strada di chi arriva fino a 3,4 secondi prima. Il bambino corre dal grande; poi mano, braccio, dietro di lui o dietro un riparo, secondo tempo, distanza, taglia, carattere, mani libere e ultima scelta. Chi è solo va dall'adulto più vicino o si toglie da sé. Dopo, il grande ti fa segno di smettere e se ne ricorda. Al terzo spavento in due minuti e mezzo `senzaBambini(P, x, z)` dice di non farne nascere lì per dieci minuti e parte l'avviso `bambini-spaventati` con fase `chiama`.
 Se il tempo non basta, `cedi` (mezzi) e `devia` (sci, tavola) tolgono la velocità che porterebbe addosso: niente colpi, niente cadute.
@@ -28,6 +32,8 @@ Senza il primo non succede niente di tutto questo.
 - A incontri: come terzo argomento di `collega`, `{ leggi: (id) => H.storia.T.gente[id], scrivi: (id, n, perche) => incontri.ricorda(id, n, perche) }`, e `d.chi = id` alle persone con un nome.
 - A chi fa risse, furti, spinte, aiuti, scuse: `vivo.manda('ricordo', { rif, fatto })`, con `fatto` fra spintone, urto, rissa, furto, scuse, aiuto, bere.
 - Al parlato: `vivo.su('borbotta', ({ rif, fatto }) => …)`: la bocca si muove già, manca la voce.
+- Al parlato, o a chi apre un dialogo con una persona a piedi: `vivo.manda('discorso', { rif, fase: 'apre' })`, a ogni frase `{ rif, fase: 'battuta', secondi }`, alla fine `{ rif, fase: 'chiude' }`. Ascoltare `'congedo'` `{ rif, perche }` (lontano, fretta, taglia, zitto, finito, pericolo) per dire la frase di saluto e chiudere il dialogo, e `'riattacca'` `{ rif }` per riprenderlo. In `conversazione.js` non serve niente.
+- A Codex locale: `movimenti.js`, chi cammina ha scatti del busto e della testa fino a 1270 gradi al secondo (una decina di fotogrammi al minuto o più), anche senza il mio aggancio. Da guardare.
 - Al guardaroba: tenere aggiornato `ASPETTO` (`casco`, `maschera`, `abito`) di `memoria-incontri.js`. Senza, vale sempre casco e maschera, stessi vestiti.
 
 ## Difetti visti nelle foto e corretti
@@ -91,7 +97,7 @@ Per accendere anche il pericolo, dopo averlo visto: `import { accendi } from './
 ## Prove
 Tutte a 30, 60 e 120 Hz, senza browser; ognuna sta sotto il minuto tranne la folla.
 - `prossimita.mjs`: le scene con una persona. `prossimita-corpi.mjs`: corpi e sci veri, suolo. `prossimita-insieme.mjs`: amici. `prossimita-famiglia.mjs`. `prossimita-pericolo.mjs`. `prossimita-tu.mjs`: il giocatore a piedi delle foto.
-- `prossimita-memoria.mjs`: cinque e trenta minuti dopo, ricarica, rimedi, tetto, costo. `bambini-salvi.mjs`: 48 arrivi da 14 a 108 km/h, spari, muri, chi è solo, scuola vera (circa 70 s).
+- `prossimita-memoria.mjs`: cinque e trenta minuti dopo, ricarica, rimedi, tetto, costo. `prossimita-parla.mjs`: tu fermo, lento, svelto, via e ritorno, tre caratteri, amici, pericolo. `bambini-salvi.mjs`: 48 arrivi da 14 a 108 km/h, spari, muri, chi è solo, scuola vera (circa 70 s).
 - `prossimita-folla.mjs`: sei minuti a caso e il costo. 64 persone in 7×7 m con te in mezzo: da 0,4 a 0,9 ms in più a fotogramma secondo quanto è occupato il PC; prima delle correzioni 0,06-0,8.
 - `spigolo-prossimita.mjs prima|dopo [filtro]`: le stesse scene in partita, con tre camere.
 - `fuga.mjs`, dopo aver toccato `panico-piedi.js`: due giri su due tutto a posto (prima del ramo era instabile). `scansa.mjs`: tutto giusto.

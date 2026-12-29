@@ -7,6 +7,7 @@ import { velocitaArrivo } from './partenze-corsa.js'
 import { Campo } from './fuga-campo.js'
 import * as Pericolo from './pericolo.js'
 import * as Salvi from './bambini-salvi.js'
+import { spezza } from './chiacchiera.js'
 
 const VUOTO = {}, H = { x: 0, y: 0, z: 0 }, gira = (a) => Math.atan2(Math.sin(a), Math.cos(a)), lim = (x, a, b) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k
 const GRAVI = ['sparo', 'botto'], fra = (r, a, b) => a + (b - a) * r()
@@ -21,13 +22,13 @@ const pericolo = (g, p) => p?.stima ?? (g.daTe && g.eroe ? g.eroe : g.da ?? VUOT
 export function allarma(P, g, p, d, perche) {
   const st = p.rif.stato, c = p.corpo; if (st === 'giu' || st === 'via') return
   const suono = Math.min(.5, d / 340), r = dado(p.seme * 31 + (P.t * 7 | 0)); if (p.ritorno) return P.reagisce(p)
-  if (st === 'festa') { if (p.allarme || Pericolo.mio(P, p, perche) || Salvi.mio(P, p)) return; p.stima = null; const spalle = Math.cos(Math.atan2(g.da.x - c.x, g.da.z - c.z) - c.giro) < -.1 ? r() * .26 : 0; p.allarme = { fra: suono + (p.rif.bambino ? .05 + r() * .14 : .07 + r() ** 1.7 * 1.1 + spalle + (d > 25 ? r() * .25 : 0)) }; return }
+  if (st === 'festa') { if (p.allarme || Pericolo.mio(P, p, perche) || Salvi.mio(P, p)) return; p.stima = null; spezza(p); const spalle = Math.cos(Math.atan2(g.da.x - c.x, g.da.z - c.z) - c.giro) < -.1 ? r() * .26 : 0; p.allarme = { fra: suono + (p.rif.bambino ? .05 + r() * .14 : .07 + r() ** 1.7 * 1.1 + spalle + (d > 25 ? r() * .25 : 0)) }; return }
   const F = p.fuga; if (F) { F.sussulto = suono + .05 + r() * .14; F.scosso = perche !== 'scontro' }
 }
 /** Il primo istante: molla quello che fa e si raccoglie. Che cosa farà dopo è già deciso, ma non si vede ancora. */
 export function reagisce(P, p) {
   const g = p.gruppo, r = dado(p.seme * 5 + (P.t * 3 | 0)), c = p.corpo, D = pericolo(g, p), d = Math.hypot(c.x - (D.x ?? c.x), c.z - (D.z ?? c.z)), grave = GRAVI.includes(g.perche ?? 'sparo'), old = vecchio(p), piccolo = !!p.rif.bambino
-  p.allarme = null; p.ritorno = false; p.da = g.da; c.siede = 0; c.posa.piega = c.posa.lato = 0; p.tf = 0; p.meta = null; p.scivola = -1; p.lasciate = p.d.fa !== 'siede' || r() < .7
+  spezza(p); p.allarme = null; p.ritorno = false; p.da = g.da; c.siede = 0; c.posa.piega = c.posa.lato = 0; p.tf = 0; p.meta = null; p.scivola = -1; p.lasciate = p.d.fa !== 'siede' || r() < .7
   const n = r(), modo = piccolo ? 'segue' : old ? (n < .55 ? 'gela' : 'scatta') : n < .30 ? 'scatta' : n < .52 ? 'coperto' : n < .68 ? 'gela' : n < .82 ? 'butta' : d > 16 && grave && p.cose.some((q) => q.tipo === 'telefono') ? 'filma' : 'guarda'
   const F = p.fuga = { modo, grave, t: 0, gesto: r() * 4 | 0, sussulto: -1, scossa: 0, giri: 0, prove: 0, strada: null, k: 0, riparo: null, porta: null, chiesto: false,
     decide: piccolo ? .16 + r() * .2 : modo === 'scatta' ? fra(r, .22, .5) : modo === 'gela' ? fra(r, 1.0, 2.3) : modo === 'guarda' ? fra(r, .7, 1.5) : modo === 'butta' ? fra(r, .2, .45) : fra(r, .3, .85), volge: r() < .75 ? fra(r, .35, 1) : 0,

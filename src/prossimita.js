@@ -9,6 +9,7 @@ import { vivo } from './vivo.js'
 import { avvisa, compagni, conMe, insieme } from './compagnia.js'
 import * as Pericolo from './pericolo.js'
 import * as Salvi from './bambini-salvi.js'
+import * as Chiac from './chiacchiera.js'
 const { PERICOLO } = Pericolo
 
 /** Metri e secondi. attento: da qui in poi ci si pensa; corpo: due persone in piedi non stanno mai più vicine di così; lontano: quanto ci si sposta al massimo dal proprio posto. */
@@ -38,6 +39,12 @@ export function ricorda(P, p, fatto, quanto = 1) {
 let ULTIMO = null
 /** Gli altri moduli lo dicono così, senza conoscere questo: vivo.manda('ricordo', { rif, fatto }). */
 vivo.su('ricordo', ({ rif, p, fatto, quanto } = {}) => { if (!ULTIMO) return; for (const g of ULTIMO.gruppi ?? []) for (const q of g.gente ?? []) if (q === p || rif && q.rif === rif) return ricorda(ULTIMO, q, fatto, quanto) })
+/** Parli con lei. fase: 'apre' (o riprende), 'battuta' (secondi: quanto dura la frase, sua o tua), 'chiude'. Con un bambino si parla per mezzo del suo grande. */
+export function discorso(P, p, fase = 'apre', secondi) {
+  if (p?.rif?.bambino) p = compagni(p).find((q) => !q.rif.bambino); if (!p || p.rif.stato !== 'festa' || p.allarme) return null; const S = API.stato(p); if (fase === 'chiude') { Chiac.chiude(S); return p }
+  if (fase === 'apre' && !Chiac.parlaCon(S)) Chiac.apre(API, P, p, S, mondoDi(P).memoria.rancore(chiE(p), P.t)); if (secondi) Chiac.battuta(S, secondi); return p
+}
+vivo.su('discorso', ({ rif, p, fase, secondi } = {}) => { if (!ULTIMO) return; for (const g of ULTIMO.gruppi ?? []) for (const q of g.gente ?? []) if (q === p || rif && q.rif === rif) return discorso(ULTIMO, q, fase, secondi) })
 function motoTuo(P, g) {
   const W = mondoDi(P); let m = W.moti.get(g); if (!m) W.moti.set(g, m = { moto: new Moto(), t: null, tu: { x: 0, y: 0, z: 0, vx: 0, vz: 0, rumore: 0 } })
   if (m.t !== P.t) { const M = m.moto.segui(g.eroe.x, g.eroe.y, g.eroe.z, m.t === null ? 0.016 : P.t - m.t), u = m.tu; if (P.t - m.t > 0.5) { M.vx = M.vz = M.v = 0 } u.x = M.x; u.y = M.y; u.z = M.z; u.vx = M.vx; u.vz = M.vz; u.rumore = rumoreDi(M.v, !!P.mondo?.pedone?.attivo); m.t = P.t } return m.tu
@@ -121,14 +128,14 @@ export function recita(P, p, dt) {
   const vicino = dx * dx + dz * dz < MISURE.attento * MISURE.attento
   const teme = PERICOLO.attivo; if (teme) Pericolo.iscrivi(P, p, API); const desta = teme && Pericolo.desta(p)
   if (!vicino && !S?.vivo && !desta && !Salvi.dentro(p) && !(p.rif.bambino && Salvi.SALVI.attivo && !p.allarme && Salvi.allerta(P, p, motoTuo(P, g)))) return copione(P, p, dt)
-  if (p.rif.stato !== 'festa' || p.allarme || p.m.riparo || c.nuovo) { if (S) lascia(S); return copione(P, p, dt) } // un pericolo vero, o appena comparsa
+  if (p.rif.stato !== 'festa' || p.allarme || p.m.riparo || c.nuovo) { if (S) { Chiac.interrompe(p, S, 'altro'); lascia(S) } return copione(P, p, dt) } // un pericolo vero, o appena comparsa
   if (!S) STATI.set(p, S = nuovo(p))
   if (!S.vivo) { S.vivo = true; S.dir = c.giro; S.incontro = false; S.contato = false; S.via = 9; S.nota = 0; S.ric = 0; S.reagisce = null; S.rimedio = 0; S.detto2 = false; S.tensione = Math.max(S.tensione, 0.6 * mondoDi(P).memoria.fastidio(chiE(p), P.t)) }
-  mondoDi(P).memoria.scrivi(P.t); sente(P, p, S, dt); avvisa(API, P, p, S, dt); if (S.mira && (S.miraT -= dt) <= 0) S.mira = null; const salvo = Salvi.segue(P, p, API, S, dt, motoTuo(P, g)); const A = teme && !salvo ? Pericolo.segue(P, p, API, dt, motoTuo(P, g)) : null; if (A?.fugge) { scappano(p, S, A); g.calma = Math.min(g.calma, 1); return copione(P, p, dt) } if (salvo) { } else if (A) allerta(P, p, S, A, dt); else { if (S.modo === 'allerta') { S.meta = null; S.corre = 0; S.verso = null; riprende(P, p, S, 'era passata: riprende') } decide(P, p, S, dt) }
+  mondoDi(P).memoria.scrivi(P.t); sente(P, p, S, dt); avvisa(API, P, p, S, dt); if (S.mira && (S.miraT -= dt) <= 0) S.mira = null; const salvo = Salvi.segue(P, p, API, S, dt, motoTuo(P, g)); const A = teme && !salvo ? Pericolo.segue(P, p, API, dt, motoTuo(P, g)) : null; if (salvo || A) Chiac.interrompe(p, S, 'pericolo'); if (A?.fugge) { scappano(p, S, A); g.calma = Math.min(g.calma, 1); return copione(P, p, dt) } if (salvo) { } else if (A) allerta(P, p, S, A, dt); else { if (S.modo === 'allerta') { S.meta = null; S.corre = 0; S.verso = null; riprende(P, p, S, 'era passata: riprende') } decide(P, p, S, dt); if (S.va && /^(vita|guarda)$/.test(S.modo) && compagni(p).some((o) => Chiac.parlaCon(STATI.get(o)) && conMe(p, o) && Math.hypot(o.corpo.x - c.x, o.corpo.z - c.z) < 14)) S.ritmo = Math.min(S.ritmo, 0.45) } // un amico sta parlando con te: va avanti piano
   const v = d.passo, x = c.x, z = c.z, a = c.giro; if (v !== undefined) d.passo = v * S.ritmo; if (S.ritmo < 0.9 && p.m.fermoDa) p.m.fermoDa = 0 // la trattengo io: non è arrivata
   try { copione(P, p, dt) } finally { if (v !== undefined) d.passo = v }
   if (p.rif.stato !== 'festa' || p.allarme || p.m.riparo || c.nuovo) return lascia(S)
-  if (salvo) { c.x = x; c.z = z; c.giro = a; c.vx = c.vz = 0 } const K = salvo ? null : g.gente[d.capo]?.corpo; if (S.via > 1) S.resta = false; else if (S.modo !== 'vita') S.resta = true; if (K && S.resta && S.modo !== 'attende' && Math.hypot(K.vx || 0, K.vz || 0) < 0.25 && Math.hypot(x - K.x, z - K.z) < 1.5) { c.x = x; c.z = z; c.vx = c.vz = 0 } // chi accompagna tornerebbe davanti al suo, cioè addosso a te: finché ci sei resta dov'è
+  if (!salvo) Chiac.trattiene(p, S, x, z); if (salvo) { c.x = x; c.z = z; c.giro = a; c.vx = c.vz = 0 } const K = salvo ? null : g.gente[d.capo]?.corpo; if (S.via > 1) S.resta = false; else if (S.modo !== 'vita') S.resta = true; if (K && S.resta && S.modo !== 'attende' && Math.hypot(K.vx || 0, K.vz || 0) < 0.25 && Math.hypot(x - K.x, z - K.z) < 1.5) { c.x = x; c.z = z; c.vx = c.vz = 0 } // chi accompagna tornerebbe davanti al suo, cioè addosso a te: finché ci sei resta dov'è
   S.passo = Math.hypot(c.vx || 0, c.vz || 0); if (S.passo > 0.25) S.rotta = Math.atan2(c.vx, c.vz) // quello che vuole il copione, prima dei miei decimetri
   const suo = d.x === c.x && d.z === c.z; if (salvo && Salvi.inBraccio(p)) Salvi.colloca(Salvi.dentro(p)); else sposta(P, p, S, dt, x, z, a); mostra(P, p, S, dt); if (salvo) Salvi.posa(P, p, S, dt); if (suo) { d.x = c.x; d.z = c.z; d.y = c.y; d.giro = c.giro }
   if (!vicino && S.modo === 'vita' && S.peso < 0.01 && S.kg < 0.01 && !S.casa && S.via > 2 && !compagni(p).some((o) => STATI.get(o)?.casa)) spegne(P, p, S)
@@ -152,7 +159,7 @@ function decide(P, p, S, dt) {
   S.da += dt; S.tieni -= dt; S.riposo -= dt; S.occhiata -= dt; S.va = va; for (const n in S.pausa) S.pausa[n] -= dt
   if (va) S.dir = strada(P, p, S)
   // quanto spazio vuole: davanti di più, in fila molto meno, chi ricorda che l'hai infastidita ne vuole di più
-  const noto = Math.max(W.fastidio(chiE(p), P.t), riconosce(P, p, S, dt, t)), comodo = S.comodo = MISURE.comodo * (0.86 + 0.32 * t.prudenza) * (q.parte === 'fronte' ? 1 : q.parte === 'fianco' ? 0.82 : 0.92) * (coda ? 0.45 : k === 'scala' ? 0.6 : 1) * (1 + 0.35 * Math.max(noto, S.tensione * 0.6)), dentro = lim((comodo - q.dist) / comodo, 0, 1)
+  const noto = Math.max(W.fastidio(chiE(p), P.t), riconosce(P, p, S, dt, t)), comodo = S.comodo = MISURE.comodo * (0.86 + 0.32 * t.prudenza) * (q.parte === 'fronte' ? 1 : q.parte === 'fianco' ? 0.82 : 0.92) * (coda ? 0.45 : k === 'scala' ? 0.6 : 1) * (Chiac.parlaCon(S) ? 0.6 : 1) * (1 + 0.35 * Math.max(noto, S.tensione * 0.6)), dentro = lim((comodo - q.dist) / comodo, 0, 1)
   const punta = q.stringe > 0.35 && q.fra < 1.5 && q.passa < 0.55, fermo = q.stringe < 0.35 && Math.hypot(q.dx, q.dz) < comodo
   // la strada sbarrata: sei lì davanti, sulla linea, e non te ne stai andando
   const s = Math.sin(S.dir), h = Math.cos(S.dir), av = q.dx * s + q.dz * h, fi = q.dx * h - q.dz * s, tu = motoTuo(P, p.gruppo), tua = tu.vx * h - tu.vz * s, tue = tu.vx * s + tu.vz * h
@@ -162,6 +169,7 @@ function decide(P, p, S, dt) {
   S.via = q.dist > Math.max(2.6, comodo + 1.3) ? S.via + dt : 0
   if (sa && q.dist < 2.6 && !S.contato) { S.contato = true; W.segna(chiE(p), P.t, 'incontro', S.tensione) }
   if (S.tensione > 0.55 && S.segnato < 1) { S.segnato = 1; ricorda(P, p, 'insistenza'); W.segna(chiE(p), P.t, 'incontro', S.tensione); testimoni(P, p, S) } else if (S.tensione < 0.25 && S.segnato) S.segnato = 0
+  if (Chiac.discorre(API, P, p, S, dt, { va, scorta, coda, tu })) return
   if (insieme(API, P, p, S, dt, { va, scorta, coda, comodo })) return
   const M = S.modo
   if (!sa) { if (M !== 'vita' && M !== 'torna' && M !== 'discosta') riprende(P, p, S, 'non ti percepisce più'); return torna(P, p, S, dt, va) }
@@ -296,12 +304,13 @@ function sposta(P, p, S, dt, x0, z0, a0) {
   else if (S.modo === 'torna') { if (Math.hypot(c.x - S.casa?.x, c.z - S.casa?.z) < 0.35) meta = S.casa.giro } else if (!S.va && (S.modo === 'guarda' || S.modo === 'scosta' || S.modo === 'chiusa') && S.sa >= SA && p.m.sp === undefined && (S.addosso > 0.5 || S.tensione > 0.3 || S.volta || S.sorpreso === 2 && S.da > 0.35)) { const a = gira(Math.atan2(q.dx, q.dz) - a0), resta = S.modo === 'chiusa' ? 0.75 : 0.5; if (!S.casa && p.d.capo === undefined) S.casa = { x: c.x, z: c.z, giro: a0, n: p.m.n }; meta = a0 + Math.sign(a) * Math.max(0, Math.abs(a) - resta) }
   const vicino = conSci(p) && S.sa >= SA && q.dist < SCI.gira && Math.abs(tu.y - c.y) < 1.6; if (!vicino) S.fianco = q.dist > 2.6 ? 0 : S.fianco; else if ((!S.va || S.ritmo < 0.2) && S.modo !== 'attende' && p.m.sp === undefined && !(S.modo === 'vita' && !S.fianco && q.dist > 1.75)) { if (!S.casa && p.d.capo === undefined && !S.va) S.casa = { x: c.x, z: c.z, giro: a0, n: p.m.n }; meta = diFianco(S, a0, Math.atan2(q.dx, q.dz)); svelta = 3.4 }
   S.piedi += ((meta === null ? 0 : 1) - S.piedi) * verso(dt, 5); if (meta !== null) { const a = gira(meta - a0), giro = lim(a * verso(dt, svelta), -(S.spinta ? 4.6 : 3.4) * dt, (S.spinta ? 4.6 : 3.4) * dt); c.giro = a0 + lerp(gira(c.giro - a0), giro, S.va ? 1 : S.piedi) } else if (S.casa && !S.va) c.giro = a0
+  { const m = Chiac.volta(S, dt), a = gira(c.giro - a0); if (Math.abs(a) > m) c.giro = a0 + Math.sign(a) * m }
   if (c.giro !== a0 && conSci(p) && sciAddosso(p, a0, c.giro, tu)) c.giro = a0
 }
 
 // ───────── Farsi capire
 /** Un gesto per volta; lo stesso non riparte finché non è passata la sua pausa. */
-const CONTA = { cenno: 1, permesso: 2, basta: 3, sussulto: 4 }
+const CONTA = { cenno: 1, vieni: 1.5, ciao: 1.8, permesso: 2, basta: 3, sussulto: 4 }
 function gesto(S, nome, dura, pausa) { if ((S.pausa[nome] ?? 0) > 0) return false; const g = S.gesto; if (g && CONTA[g.nome] >= CONTA[nome]) return false; S.gesto = { nome, t: 0, dura }; S.pausa[nome] = dura + pausa; return true }
 function manoLibera(p) { let L = true, R = !p.d.sci; for (const q of p.cose ?? []) if (!q.via && !q.persa) { if (q.lato === 'L') L = false; if (q.lato === 'R') R = false } if (p.m.bicchiere === 0) L = false; if (p.m.bicchiere === 1) R = false; return L && R ? (p.seme % 5 === 0 ? 0 : 1) : R ? 1 : L ? 0 : -1 }
 /** Porta una mano verso una posa, con quanto peso: come posa1 in movimenti.js. */
@@ -327,10 +336,12 @@ function mostra(P, p, S, dt) {
   muso(S, T, dt); if (!S.gesto) return; const n = S.gesto.nome, k = S.kg, u = S.gesto.t
   if (n === 'cenno') { T[B.tx] += 11 * Math.sin(Math.PI * lim(u / 0.62, 0, 1)) * k; T[B.sorriso] = Math.max(T[B.sorriso], 0.2 + 0.55 * k * t.socievole) }
   else if (n === 'sussulto') { T[B.spL] += 16 * k; T[B.spR] += 16 * k; T[B.sx] += 5 * k; T[B.stupore] = Math.max(T[B.stupore], 0.7 * k); T[B.ginocchia] += 0.02 * k }
-  else { if (!S.gesto.nato) { S.gesto.nato = true; S.mano = manoLibera(p) } const i = S.mano; if (n === 'permesso') T[B.tx] += 3 * k; else T[B.sx] -= 3 * k; if (i < 0 || piccolo) return
+  else { if (!S.gesto.nato) { S.gesto.nato = true; S.mano = manoLibera(p) } const i = S.mano; if (n === 'permesso' || n === 'vieni') T[B.tx] += 3 * k; else if (n === 'ciao') T[B.sorriso] = Math.max(T[B.sorriso], (0.2 + 0.5 * t.socievole) * k); else T[B.sx] -= 3 * k; if (i < 0) { if (n !== 'permesso') T[B.tx] += 8 * Math.sin(Math.PI * lim(u / 0.7, 0, 1)) * k; return } if (piccolo) return // mani piene: lo dice con la testa
+    if (n === 'ciao') { const o = 0.2 * Math.sin(u * 8.5) * sale(0.2, 0.5, u); porta(T, i, k, 0.29 + o * 0.25, 1.4, 0.24, 0.1 + o, 0.97, 0.1, -0.1, -0.1, 0.98, 0.06, 0.8, -0.75, -0.35); return } // la mano su, dondola appena
+    if (n === 'vieni') { const o = 0.5 - 0.5 * Math.cos(Math.max(0, u - 0.3) * 7); porta(T, i, k, 0.2, 1.1 + 0.07 * o, 0.38 - 0.08 * o, 0.05, 0.15 + 0.55 * o, 0.9 - 0.3 * o, -0.15, 0.9 - 0.35 * o, -0.2 - 0.5 * o, 0.12 + 0.4 * o, 0.7, -1, -0.3); return } // palmo in su, le dita ti chiamano
     if (n === 'permesso') { const o = Math.sin(lim((u - 0.35) / 0.9, 0, 1) * Math.PI) * 0.13; porta(T, i, k, 0.21 + o, 1.09, 0.36 - o * 0.4, 0.35 + o, -0.05, 0.9, -0.25, 0.92, 0.2, 0.12, 0.7, -1, -0.3) } // la mano aperta, palmo in su, indica di lato
     else porta(T, i, k, 0.17, 1.27, 0.37 - 0.12 * sale(0.75, 0.5, q.dist), -0.05, 0.97, 0.2, -0.1, -0.15, 0.98, 0.1, 0.75, -0.9, -0.2) } // il palmo verso di te, senza toccarti
 }
 
 /** Quello che di qui serve a compagnia.js. */
-const API = { stato: (p) => STATI.get(p) ?? STATI.set(p, nuovo(p)).get(p), SA, statoDi, tratti, eta: (p) => tratti(p).eta, cambia, riprende, occupato, libero, gesto, alto, sguardo: (p) => (p.corpo.X[B.gx] || 0) / G, voltata: (p) => ((p.corpo.X[B.ty] || 0) + (p.corpo.X[B.sy] || 0)) / G }
+const API = { parla: (p) => Chiac.parlaCon(STATI.get(p)), stato: (p) => STATI.get(p) ?? STATI.set(p, nuovo(p)).get(p), SA, statoDi, tratti, eta: (p) => tratti(p).eta, cambia, riprende, occupato, libero, gesto, alto, sguardo: (p) => (p.corpo.X[B.gx] || 0) / G, voltata: (p) => ((p.corpo.X[B.ty] || 0) + (p.corpo.X[B.sy] || 0)) / G }
