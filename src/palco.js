@@ -6,6 +6,7 @@ import { Copione } from './copione.js'
 import { Regia } from './regia.js'
 import { vivo } from './vivo.js'
 import { Compagnia } from './attori.js'
+import { Tuo } from './gesti-vivi.js' // UNITO: gesti
 import { Scenografia } from './scenografia.js'
 import { vie } from './vie.js'
 import { vestito } from './folla.js'
@@ -19,7 +20,7 @@ const V = () => new THREE.Vector3(), A = V(), B = V()
 const TINTE = { giacca: 0x2b3b52, spalle: 0x17222f, pantaloni: 0x20242b, filo: 0xffffff }
 
 const limita = (x, a, b) => Math.min(b, Math.max(a, x))
-const RIPOSO = { sopraS: [-0.3, -0.95, -0.02], sottoS: [-0.1, -0.86, 0.5], sopraD: [0.3, -0.95, -0.02], sottoD: [0.1, -0.86, 0.5] }
+
 export class Palco {
   /** scena, io, salva, azioni, voce, suono: quelli di main.js. */
   constructor({ mondo, scena, io, salva, mappa, extra, azioni, voce, suono }) {
@@ -58,7 +59,7 @@ export class Palco {
   /** Si lascia il mondo aperto (a casa, a Scuola): il punto della missione resta salvato, a schermo non resta niente. */
   esci() {
     if (this.parlaQui) this.parlaQui.hidden = true
-    const H = this.H, s = this.scena; if (!H.S) return; H.interrompi(); H.attivo = this.eraAttivo = false; this.regia.mostra(null); this.regia.scriviCompito(null); if (this.primaD) { this.primaD = false; this.regia.inquadra(s.c, null); s.dimensiona() }
+    const H = this.H, s = this.scena; if (!H.S) return; H.interrompi(); H.attivo = this.eraAttivo = false; this.regia.mostra(null); this.regia.scriviCompito(null); if (this.primaD) { this.primaD = false; s.aFuoco = null; this.regia.inquadra(s.c, null); s.dimensiona() }
     if (this.eraNotte) this.scenografia.buio(0, s.r, s.c, H.d, this.tu.occhio(A)); this.eraNotte = 0; this.compagnia.passo(0, [], s.c, this.tu); this.inMano({})
   }
   /** Dal mondo aperto, a ogni fotogramma, dopo la camera del gioco. */
@@ -66,15 +67,17 @@ export class Palco {
     const H = this.H, S = H.S, dt = Math.min(0.05, Math.max(0.001, t - (this.tPrima ?? t))); this.tPrima = t; this.regia.passo(dt); const su = !!S?.giro?.salita; if (su !== this.inSalita) { this.inSalita = su; if (su) { H.interrompi(); this.regia.mostra(null); this.regia.scriviCompito(null) } } if (!S || !H.attivo && !this.eraAttivo) return; this.eraAttivo = H.attivo; const d = H.d, tu = this.tu; tu.x = d.x; tu.z = d.z
     const notte = H.attivo && H.aria.notte ? 1 : 0; if (notte !== this.eraNotte) { if (this.eraNotte !== undefined) this.tenda(notte ? 900 : 500); this.eraNotte = notte; if (notte) requestAnimationFrame(() => this.scena.r.compileAsync?.(this.mondo.scena, camera).catch(() => {})) } this.scenografia.buio(notte, this.scena.r, camera, d, tu.occhio(A))
     const L = H.tutte(); for (const C of L) if (C.fa === 'seduto' && H.storia.ora?.t?.sl && C === H.storia.ora.t.C) C.y = this.mondo.altezza(C.x, C.z) + 0.16
-    this.scenografia.passo(dt, { cose: this.tutte(H), aria: H.aria, storia: H.storia, dialogo: H.dialogo, attivo: H.attivo && !su }, camera, d); this.compagnia.passo(dt, L, H.dialogo && this.regia.fov ? this.regia.vista : camera /* mentre si parla conta la camera della scena: quella di gioco sta dietro di te, e chi parla restava in versione semplice */, tu, H.dialogo ? 4 : 3); this.inMano(d)
+    this.scenografia.passo(dt, { cose: this.tutte(H), aria: H.aria, storia: H.storia, dialogo: H.dialogo, attivo: H.attivo && !su }, camera, d); this.compagnia.voceTua = H.dialogo?.riga?.chi === 'bomba' ? H.dialogo.riga : null /* UNITO: gesti */; this.compagnia.passo(dt, L, H.dialogo && this.regia.fov ? this.regia.vista : camera /* mentre si parla conta la camera della scena: quella di gioco sta dietro di te, e chi parla restava in versione semplice */, tu, H.dialogo ? 4 : 3); this.inMano(d)
     pulsanteInvito(this, camera, A)
-    if (H.dialogo) { this.regia.inquadra(camera, H.dialogo, this.compagnia, this.mondo, tu, dt); this.primaD = true; this.scena.tu.gruppo.visible = true } else if (this.primaD) { this.primaD = false; this.regia.inquadra(camera, null); this.scena.dimensiona() }
+    if (H.dialogo) { this.regia.inquadra(camera, H.dialogo, this.compagnia, this.mondo, tu, dt); this.scena.aFuoco = this.regia.fermoA ? camera.position.distanceTo(this.regia.fermoA) : null; this.primaD = true; this.scena.tu.gruppo.visible = true } else if (this.primaD) { this.primaD = false; this.scena.aFuoco = null; this.regia.inquadra(camera, null); this.scena.dimensiona() }
   }
   /** Chi gioca, mentre parla, si tira su e abbassa le braccia: così non copre chi ha davanti. */
   inPiedi(p, dt) {
     const k = this.su = limita((this.su ?? 0) + (this.H.dialogo ? dt : -dt) / 0.45, 0, 1); if (!k) return p
-    const e = k * k * (3 - 2 * k), m = (a, b) => (a ?? b) + (b - (a ?? b)) * e, B = p.braccia ?? BRACCIA, b = {}; for (const n in RIPOSO) b[n] = RIPOSO[n].map((x, i) => m(B[n]?.[i], x))
-    return { ...p, piega: m(p.piega, 14), bustoAvanti: m(p.bustoAvanti, 5), spigolo: m(p.spigolo, 0), angolazione: m(p.angolazione, 0), giroSpalle: m(p.giroSpalle, 0), braccia: b }
+    const e = k * k * (3 - 2 * k)
+    const D = this.H.dialogo, R = D?.riga, C = R && D.persone[R.chi], mia = R?.chi === 'bomba' ? R : null // UNITO: chi gioca parla coi suoi gesti, diario claude-gesti; i cenni sono quelli di claude-parlato
+    const o = (this.tuo ??= new Tuo('bomba')).posa(p, e, dt, { detto: mia, riga: C?.detto && { detto: C.detto, voce: null, x: C.x, z: C.z }, tocca: !!D?.scelta, neutre: BRACCIA })
+    return { ...o, testaS: (o.testaS ?? 0) + (this.bomba?.cenno.su ?? 0), testaG: (o.testaG ?? 0) + (this.bomba?.cenno.no ?? 0) }
   }
   tutte(H) { const L = this.lista ??= []; L.length = 0; for (const c of H.cose) L.push(c); for (const a of this.arredi) if (Math.hypot(a.x - H.d.x, a.z - H.d.z) < 240) L.push(a); return L }
   /** Il thermos legato davanti, finché lo porti. */

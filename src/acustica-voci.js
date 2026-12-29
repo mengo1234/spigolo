@@ -43,3 +43,11 @@ export function uscitaVoce(suono, ambiente) {
   uscite.set(ambiente, ingresso)
   return ingresso
 }
+
+/** Quanto c'è in mezzo fra chi parla e chi ascolta, 0 libero e 1 un muro pieno. Un tronco solo non basta: il suono gli gira attorno. */
+export function coperto(mondo, a, b) {
+  if (!mondo?.urto || Math.hypot(a.x-b.x, a.z-b.z) < 6) return 0 // a due passi ci si sente comunque
+  let n = 0
+  for (const k of [.22, .36, .5, .64, .78]) { try { if (mondo.urto(a.x + (b.x-a.x)*k, a.z + (b.z-a.z)*k)) n++ } catch { return 0 } }
+  return n < 2 ? 0 : Math.min(1, n/4)
+}

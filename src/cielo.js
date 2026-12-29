@@ -1,7 +1,7 @@
 // Il cielo di Racines aperta: l'ora del giorno, il tempo che fa, le nuvole che passano, la luna. Da qui escono tutti i numeri
 // della luce (src/luce.js), calcolati dall'aria vera (src/aria.js), così sole, ombre, foschia e neve vanno sempre d'accordo.
 //   mondo.cielo.ora(17.5, 60)          → arriva alle 17:30 in un minuto; senza numeri dice che ora è
-//   mondo.cielo.meteo('nevicata', 40)  → sereno · variabile · velato · coperto · nevicata · bufera · nebbia; senza nome dice che tempo fa
+//   mondo.cielo.meteo('nevicata', 40)  → sereno · variabile · velato · coperto · nevicata · bufera · schiarita · nebbia; senza nome dice che tempo fa
 import * as THREE from 'three'
 import { LUCE, GLSL_CIELO, GLSL_NUBI } from './luce.js'
 import { ASPETTO, TEMPO, seCambia } from './aspetto.js'
@@ -11,9 +11,12 @@ import { tramaCielo } from './cielo-trame.js'
 import { Nuvole } from './nuvole.js'
 import { Nevicata } from './nevicata.js'
 import { passoLumi } from './lumi.js'
+import { Fronte, NOMI, SCHIARITA, TETTO, CORRE, LUNGA, fra } from './fronte.js'
+import { FronteVista } from './fronte-vista.js'
 
 // nubi: quanto cielo coprono i cumuli · veli: cirri · grigio: strato uniforme · foschia: metri a cui l'aria si mangia due terzi del colore
 // valle: lo stesso, per il velo in fondovalle · neve: fiocchi che cadono · vento: folate e pennacchi sulle creste
+// Sono il tempo di fondo, uguale per tutti. La bufera e la nebbia invece stanno in un posto: arrivano, hanno un sopra e un sotto (src/fronte.js). `mare`: la nebbia in valle, col sereno sopra
 export const TEMPI = {
   sereno: { nubi: 0.16, veli: 0.62, grigio: 0, foschia: 260e3, valle: 60e3, neve: 0, vento: 0.8 },
   variabile: { nubi: 0.42, veli: 0.70, grigio: 0.03, foschia: 170e3, valle: 40e3, neve: 0, vento: 1 },
@@ -21,19 +24,19 @@ export const TEMPI = {
   coperto: { nubi: 0.72, veli: 0.5, grigio: 0.85, foschia: 17e3, valle: 9e3, neve: 0.12, vento: 0.9 },
   nevicata: { nubi: 0.8, veli: 0, grigio: 1, foschia: 1500, valle: 2600, neve: 0.7, vento: 0.8 },
   bufera: { nubi: 0.9, veli: 0, grigio: 1, foschia: 240, valle: 900, neve: 1, vento: 2.6 },
-  nebbia: { nubi: 0.5, veli: 0, grigio: 0.9, foschia: 260, valle: 500, neve: 0, vento: 0.2 },
+  nebbia: { nubi: 0.12, veli: 0.5, grigio: 0, foschia: 200e3, valle: 60e3, neve: 0, vento: 0.35, mare: 1, tetto: TETTO },
+  schiarita: SCHIARITA,
 }
-const NOMI = Object.keys(TEMPI.sereno), RITMO = 0.16 / 60 // ore al secondo, mentre si gioca: un'ora ogni sei minuti, dalla pista liscia del mattino alle gobbe del pomeriggio in tre quarti d'ora
+for (const T of Object.values(TEMPI)) { T.mare ??= 0; T.tetto ??= TETTO }
+const RITMO = 0.16 / 60 // ore al secondo, mentre si gioca: un'ora ogni sei minuti, dalla pista liscia del mattino alle gobbe del pomeriggio in tre quarti d'ora
 const FORZA = 5.2, BILANCIA = [1.104, 1.182, 1.306] // il sole fuori dall'aria, e il bianco della macchina da presa: fisso, così la sera resta calda
 const ESPOSTA = 0.96, NEVE = 0.8, lum = (c) => c[0] * 0.2126 + c[1] * 0.7152 + c[2] * 0.0722
 const mescola = (a, b, t) => a + (b - a) * t
-/** I tempi vanno mescolati per «quanto si vede», non per metri: da 260 m a 110 km si passa per i valori di mezzo. */
-const fra = (n, a, b, t) => (n === 'foschia' || n === 'valle' ? Math.exp(mescola(Math.log(a), Math.log(b), t)) : mescola(a, b, t))
 const GUARDA = [[0, 0.4], [25, 0.35], [70, 0.25]] // dove guarda l'occhio per abituarsi: metri davanti, quanto conta
 
 export class Cielo {
   constructor(ap, sole) {
-    this.nevicata = ap.nevicata = new Nevicata(ap); this.ap = ap; this.sole = sole; this.h = 10; this.nome = 'sereno'; this.T = { ...TEMPI.sereno }; this.versoOra = null; this.versoTempo = null
+    this.nevicata = ap.nevicata = new Nevicata(ap); this.ap = ap; this.sole = sole; this.h = 10; this.nome = 'sereno'; this.B = { ...TEMPI.sereno }; this.T = { ...TEMPI.sereno }; this.fronte = new Fronte(); this.finoA = 16.1; this.qui = [0, 100, 0]; this.versoOra = null; this.versoTempo = null
     this.auto = true; this.prossimo = 200 + 200 * Math.random() // da solo il tempo cambia ogni qualche minuto; chi racconta una storia mette auto = false
     this.grezzo = new Float32Array(W * H * 4); this.pronto = new Float32Array(W * H * 4)
     const t = this.tela = new THREE.DataTexture(new Uint16Array(W * H * 4).fill(15360), W, H, THREE.RGBAFormat, THREE.HalfFloatType); t.minFilter = t.magFilter = THREE.LinearFilter
@@ -52,39 +55,59 @@ export class Cielo {
     this.versoOra = { da: this.h, d, t: 0, s: secondi }; return this
   }
   meteo(nome, secondi = 0) {
-    if (nome === undefined) return this.nome
+    if (nome === undefined) return this.fronte.nome(this.qui[0], this.qui[2]) ?? this.nome
     if (!TEMPI[nome]) { console.warn('cielo: tempo sconosciuto', nome); return this }
-    this.nome = nome; this.prossimo = 420
-    if (!(secondi > 0)) { this.T = { ...TEMPI[nome] }; this.versoTempo = null; this.subito(); return this }
-    this.versoTempo = { da: { ...this.T }, a: TEMPI[nome], t: 0, s: secondi }; return this
+    this.nome = nome; this.prossimo = 420; const F = this.fronte, [x, , z] = this.qui
+    if (nome === 'bufera') { // si fa venire un fronte, e resta finché non si sceglie altro
+      const d = secondi > 0 ? Math.min(F.dista(x, z), Math.max(2500, secondi * CORRE)) : -LUNGA / 2; F.parte({ lontano: d, tieni: true, x, z }); this.versoTempo = null; if (!(secondi > 0)) this.subito(); return this
+    }
+    const da = F.attivo ? { ...this.T, mare: F.passata(x, z) > 0 ? this.T.mare : 0 } : { ...this.B }; F.smetti()
+    if (!(secondi > 0)) { this.B = { ...TEMPI[nome] }; this.versoTempo = null; this.subito(); return this }
+    this.B = { ...da }; this.versoTempo = { da, a: TEMPI[nome], t: 0, s: secondi }; return this
   }
   /** Tutto pronto adesso, senza aspettare i fotogrammi. */
   * ombreMonti(sole) { yield* this.monti.calcola(sole); yield* this.catene.calcola(sole) }
-  subito() { this.astri(); this.lavoro = this.rifai(); while (!this.lavoro.next().done); this.lavoro = null; this.applica(); for (const _ of this.ombreMonti(this.sole)); this.mLavoro = null; this.riflessi(true) }
+  subito() { this.fronte.tempo(this.B, ...this.qui, this.T); this.astri(); this.lavoro = this.rifai(); while (!this.lavoro.next().done); this.lavoro = null; this.applica(); for (const _ of this.ombreMonti(this.sole)); this.mLavoro = null; this.riflessi(true) }
 
   /** Notte adesso, con la luna dove serve a chi racconta (null: dov'è davvero). Da fare su uno stacco: le ombre delle montagne arrivano nei fotogrammi dopo. */
   notteCon(h, luna) { this.lunaFissa = luna; this.h = h; this.versoOra = null; this.astri(); this.lavoro = this.rifai(); while (!this.lavoro.next().done); this.lavoro = null; this.applica(); this.riflessi(true) }
 
   // ───────── Ogni fotogramma
   aggiorna(t, camera, x, y, z) {
-    const dt = Math.min(0.1, Math.max(0, t - this.tempo)); this.tempo = t; const corre = !!(this.versoOra || this.versoTempo)
-    if (this.versoOra) { const q = this.versoOra; q.t += dt; const k = Math.min(1, q.t / q.s); this.h = (q.da + q.d * k + 24) % 24; if (k >= 1) this.versoOra = null } else if (this.auto && this.h > 7 && this.h < 17.2) this.h += dt * RITMO // il pomeriggio scorre piano; la notte non arriva da sola
+    const dt = Math.min(0.1, Math.max(0, t - this.tempo)); this.tempo = t; const F = this.fronte, c = camera.position; this.qui[0] = c.x; this.qui[1] = c.y; this.qui[2] = c.z; const corre = !!(this.versoOra || this.versoTempo)
+    if (this.versoOra) { const q = this.versoOra; q.t += dt; const k = Math.min(1, q.t / q.s); this.h = (q.da + q.d * k + 24) % 24; if (k >= 1) this.versoOra = null } else if (this.auto && this.h > 7 && this.h < 17.2) this.h += dt * (F.dentro(x, z) > 0.98 && !F.tieni ? Math.max(RITMO, (this.finoA - this.h) / Math.max(4, F.finisce(x, z) / F.fretta)) : RITMO) // una bufera dura ore: sotto le nubi il sole cammina, e la schiarita arriva bassa e dorata
+    // il pomeriggio scorre piano; la notte non arriva da sola
     if (this.scelto !== TEMPO.scelto && this.auto) { const c = this.scelto = TEMPO.scelto; if (c && c !== this.nome) this.meteo(c, 14); else if (!c) this.prossimo = 20 } // il tasto «Tempo» della cartina
-    if (this.versoTempo) { const q = this.versoTempo; q.t += dt; const k = liscio(0, 1, q.t / q.s); for (const n of NOMI) this.T[n] = fra(n, q.da[n], q.a[n], k); if (q.t >= q.s) this.versoTempo = null }
-    else if (this.auto && !TEMPO.scelto && (this.prossimo -= dt) < 0) { const r = Math.random(); this.meteo(this.nome === 'nevicata' ? (r < 0.3 ? 'bufera' : r < 0.7 ? 'variabile' : 'sereno') : this.nome === 'bufera' ? (r < 0.5 ? 'nevicata' : 'variabile') : r < 0.34 ? 'sereno' : r < 0.56 ? 'variabile' : r < 0.70 ? 'velato' : 'nevicata', 60); this.prossimo = this.nome === 'bufera' ? 110 + 60 * Math.random() : 260 + 200 * Math.random() }
+    if (this.versoTempo) { const q = this.versoTempo; q.t += dt; const k = liscio(0, 1, q.t / q.s); for (const n of NOMI) this.B[n] = fra(n, q.da[n], q.a[n], k); if (q.t >= q.s) this.versoTempo = null }
+    else if (this.auto && !TEMPO.scelto && !F.attivo && (this.prossimo -= dt) < 0) { // la bufera non si estrae a sorte: è un fronte che si vede arrivare, e lascia dietro la schiarita
+      const r = Math.random(); if (this.nome !== 'schiarita' && r < 0.4) this.perturba(); else { this.meteo(this.nome === 'schiarita' ? (r < 0.6 ? 'sereno' : 'variabile') : r < 0.55 ? 'sereno' : r < 0.72 ? 'variabile' : r < 0.80 ? 'velato' : r < 0.90 && this.h < 13 ? 'nebbia' : 'nevicata', 90); this.prossimo = 240 + 200 * Math.random() } }
+    if (F.dentro(x, z) < 0.5) this.finoA = this.h < 12 ? this.h + 2 : Math.max(this.h, 16.1)
+    if (F.passo(dt, x, z)) { F.smetti(); this.nome = 'schiarita'; this.B = { ...TEMPI.schiarita }; this.prossimo = 150 + 120 * Math.random() }
+    F.tempo(this.B, c.x, c.y, c.z, this.T); this.aria()
     LUCE.uGrigio.value = this.T.grigio; this.nevicata.passo(dt, this.T, Math.max(0, this.vS.y) * (1 - this.T.grigio))
     // la carta del cielo si rifà una riga per volta; quando è pronta cambia tutto insieme
     if (!this.lavoro && t - this.passata > (corre ? 0 : 6)) { this.passata = t; this.astri(); this.lavoro = this.rifai() }
     if (this.lavoro) for (let k = 0; k < (corre ? 5 : 1) && this.lavoro; k++) if (this.lavoro.next().done) { this.lavoro = null; this.applica(); this.riflessi() }
+    if (!this.lavoro && !corre) this.ritocca(t)
     if (!this.mLavoro && ASPETTO.ombraMonti > 0 && this.monti.verso.dot(this.sole) < (corre ? 0.9999 : 0.99997)) this.mLavoro = this.ombreMonti(this.sole.clone())
     if (this.mLavoro?.next().done) this.mLavoro = null
     const v = LUCE.uNubiDove.value, w = 5 + 4 * this.T.vento; v.x += dt * w * 0.8; v.y -= dt * w * 0.6
     LUCE.uPresa.value.z = Math.max(0, Math.round(ASPETTO.grana * 5)) + (t * 7 % 1) // la grana si muove, come nella pellicola
-    this.vm.uniforms.uTempo.value = t; this.ap.volta.position.copy(camera.position); this.nuvole.aggiorna(t, camera, this.T, this.sole, v, LUCE.uNubiDove.value.z)
+    this.vm.uniforms.uTempo.value = t; this.ap.volta.position.copy(camera.position); this.nuvole.aggiorna(t, camera, this.T, this.sole, v, LUCE.uNubiDove.value.z, F); this.vista.aggiorna(camera, F, this.T)
     this.abitua(dt, camera, x, y, z)
     if (LUCE.uGiorno.value.w > 0.01 && (this.conta = (this.conta ?? 0) + 1) % 20 === 1) this.lumi(x, z)
     passoLumi(dt, camera)
   }
+
+  /** Ne fa partire una vera, da lontano: si vede arrivare, passa, lascia la schiarita (src/fronte.js). */
+  perturba(lontano) { this.fronte.parte({ lontano, x: this.qui[0], z: this.qui[2] }); return this }
+  /** Il fronte e la quota cambiano il tempo di continuo: la luce si rifà solo quando la differenza si vedrebbe, e senza ricalcolare l'aria. Dopo un salto di posto tutta insieme. */
+  ritocca(t) {
+    const T = this.T, k = this.fatto ??= {}, quanto = Math.abs(T.grigio - k.grigio) * 3 + Math.abs(T.nubi - k.nubi) + Math.abs(T.veli - k.veli) + Math.abs(Math.log(T.foschia / k.foschia)) * 0.06
+    if (!(quanto > 0.05) || (quanto < 0.6 && t - (this.ritoccata ?? -9) < 0.12)) return; this.ritoccata = t; this.applica(); this.riflessi(); this.passata = Math.min(this.passata, t - 4)
+  }
+  /** Quanto e dove l'aria nasconde. Col mare di nebbia il velo di valle diventa basso e fitto: sfuma l'attacco fra il pelo e i pendii. */
+  aria() { const T = this.T, m = liscio(0, 0.5, T.mare); LUCE.uAria.value.set(1 / T.foschia, mescola(1 / T.valle, mescola(1 / 1100, 1 / 260, T.sotto ?? 0), m), mescola(210, 20, m), mescola(-560, T.tetto, m)) }
 
   /** Quanto il punto sta all'ombra di una nuvola, 0-1: gli stessi conti di `ombreGrandi` in luce.js. */
   ombraNuvola(x, y, z) {
@@ -137,7 +160,7 @@ export class Cielo {
     LUCE.uGiorno.value.set(vista / espo, mescola(0.4, 1.5, liscio(0.25, 0.8, n)), vista / espo, liscio(0.25, 0.85, n))
     const tinta = terra.map((v) => v / Math.max(1e-4, E)), chi = Math.min(1.05, vista ** 0.48); LUCE.uNeveLuce.value.set(...tinta.map((v) => chi * mescola(1, Math.min(1.3, v) ** 0.45, 0.6)))
     LUCE.uRay.value.set(5.0e-6, 10.6e-6, 23.5e-6)
-    LUCE.uAria.value.set(1 / T.foschia, 1 / T.valle, 210, -560) // il velo sta in fondo alla valle: a 600 m di dislivello è già sottile
+    this.aria(); Object.assign(this.fatto ??= {}, { grigio: T.grigio, nubi: T.nubi, veli: T.veli, foschia: T.foschia }) // il velo sta in fondo alla valle: a 600 m di dislivello è già sottile
     const q = T.nubi, soglia = mescola(0.70, 0.36, q); LUCE.uNubiQ.value.set(soglia, soglia + 0.10, ASPETTO.nubi && ASPETTO.ombraNubi && seno > 0.03 ? ASPETTO.ombraNubi * 0.80 * (1 - G) * liscio(0.05, 0.16, q) : 0, 0)
     LUCE.uMontiDove.value.z = ASPETTO.ombraMonti
     const e = LUCE.uPresa.value; e.x = 1; e.y = ASPETTO.vignetta; e.w = 1.08
@@ -236,6 +259,7 @@ export class Cielo {
       }`,
     })
     const v = this.ap.volta, vecchio = this.vm; this.vm = m; v.material = m; v.renderOrder = 1000; vecchio?.dispose()
+    if (this.vista) this.vista.u.uSoleC = m.uniforms.uSoleC; else this.vista = new FronteVista(this.ap, m)
     if (this.nuvole) Object.assign(this.nuvole.u, { uSoleC: m.uniforms.uSoleC, uSoleVero: m.uniforms.uSoleVero }) // cielo rifatto: le nuvole seguono il sole nuovo
     else { this.nuvole = new Nuvole(m); this.ap.scena.add(this.nuvole.o) }
   }

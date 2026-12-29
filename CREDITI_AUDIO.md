@@ -400,3 +400,38 @@ Il campione di ascolto `prove/ascolto/toni.mp3` è un estratto delle prese di To
 `prove/ascolto/toni-parlato.mp3` è la seconda lettura accelerata del 3% senza alzare l'intonazione. `prove/ascolto/toni-in-gioco.mp3` contiene le due battute del pacco `neve26-trama-0` con il testo originale, montate per frase e accelerate del 3%. Supertone, Supertonic 3, preset M3, Open RAIL-M.
 
 `public/voci/allegri26.ogg` e `public/voci/allegri26.m4a` contengono una risata, risate di gruppo, un grido di gioia della scuola sci e un'esultanza della folla adulta. Effetti non verbali originali di Spigolo generati con OpenAI Sound, senza registrazioni di persone reali. Uso e distribuzione secondo le [condizioni di OpenAI](https://openai.com/policies/terms-of-use/).
+
+## Strati continui della discesa
+
+Vento, neve, lamina, raschio, fresca e cassa della tavola sono generati al momento da `src/strati-discesa.js` con rumore matematico. Nessun campione e nessuna fonte esterna.
+
+Motori, elica, pale, spari, ruggito dello yeti, eventi della montagna e ronzio dei pali nascono allo stesso modo da `src/scoppi.js`, `src/guida-suoni.js`, `src/armi-suoni.js`, `src/ruggito.js` e `src/montagna-suoni.js`.
+
+## Musica che segue la partita
+
+`public/voci/colonna26-*` (aria, cetra, polso, tensione, corsa, fatta, persa) è musica originale di Spigolo: note scritte per il gioco e suoni calcolati da `strumenti/incidi-colonna.py`. Nessun campione, nessun brano esistente, nessun modello generativo.
+
+Fischio, accendino e sbuffo nascono da `src/fumo-suoni.js`, calcolati al momento: nessun campione.
+
+## Strumenti usati per provare le voci nuove
+
+- Voci: [Supertonic 3](https://huggingface.co/Supertone/supertonic-3) di Supertone, versione `3cadd1ee`, licenza Open RAIL-M. I timbri sono miscele dei dieci di serie: nessuna registrazione e nessuna clonazione di persone.
+- Riascolto delle parole: [faster-whisper](https://github.com/SYSTRAN/faster-whisper) (MIT) con il modello Whisper «small» di OpenAI (MIT).
+- Confronto fra i timbri: [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) (Apache 2.0) con il modello CAM++ di [WeSpeaker](https://github.com/wenet-e2e/wespeaker) (codice Apache 2.0; modello CC BY 4.0, come i dati VoxCeleb su cui è addestrato).
+
+I modelli di riascolto e confronto servono solo a misurare: non sono nel gioco né nel repository.
+
+I file `voce-*` e `scena-*` in `prove/ascolto-audio` sono incisi con Supertonic 3 (Open RAIL-M) su macchine di GitHub.
+
+I file in `prove/ascolto-audio` servono solo al confronto: suoni generati dal codice del gioco e ritagli delle voci sintetiche elencate sopra.
+
+## I luoghi (29 dicembre 2026)
+
+Fondi e segni dei luoghi: cresta, bosco, conca, paese, interno del rifugio, stazione degli impianti, uccelli, rami, neve che cade, campana, cane, bandiera, fune e porta. **Tutti originali**, calcolati da `strumenti/incidi-luoghi.py` (rumori filtrati, modi risonanti, frequenze modulate): nessuna registrazione altrui, nessun campione scaricato. Il brusio della gente nel rifugio e in paese è fatto con le battute dei tavoli già presenti nel gioco (sintesi Supertonic 3, licenza e fonte sopra), sovrapposte e in gran parte rovesciate; non contiene le voci della storia né persone reali.
+
+- `public/voci/luoghi26-cresta`, `-bosco`, `-conca`, `-paese`, `-stube`, `-stazione`, `-segni`, ognuno in `.ogg` e `.m4a`
+
+## La radio della valle (`radio26-*`)
+
+- **Musica e sigle** (`radio26-valle-*`, `radio26-notte-*`, `radio26-garage-*`, `radio26-sigla-*`): nove brani e quattro sigle originali, composti e suonati da `strumenti/incidi-radio.py` con soli calcoli. Nessun campione, nessun brano esistente. Stessa licenza del gioco.
+- **Voci** (`radio26-voci-*`): 99 battute scritte per il gioco (`strumenti/testi-radio.py`), incise con Supertonic 3 (Supertone Inc., pesi con licenza OpenRAIL-M, codice MIT) usando quattro timbri già del gioco, ottenuti mescolando le voci di serie: nessuna voce clonata da una persona reale. Radio Valle, Quota Notte, Garage Giovo, l'azienda Valquieta e chi parla sono inventati.
