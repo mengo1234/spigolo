@@ -24,7 +24,7 @@ function materiali({ materie, lampade, cubo }, comuni) {
   vec3 urta(vec3 N, float h, float k){ vec3 X=dFdx(vP), Y=dFdy(vP), a=cross(Y,N), b=cross(N,X); float t=dot(X,a); vec3 g=sign(t)*(dFdx(h)*a+dFdy(h)*b); return normalize(abs(t)*N-k*g); }
   void stanza(){`)
   f = cambia(f, 'riflesso=attorno(normalize(mix(R,N,liscio*liscio)));', 'riflesso=attorno(normalize(mix(R,N,liscio*liscio))); if(fotoSi>.5) riflesso=mix(stanzaIn(vP,R,sqrt(clamp(liscio-.02,0.,1.))),riflesso,smoothstep(.55,.9,liscio));')
-  f = cambia(f, 'else if(cl==3.){', `else if(cl>=15.){ // le cose fatte dall'uomo, viste da vicino: vernice a polvere, acciaio spazzolato, tessuto tecnico, gomma e cuoio, pietra e cartone
+  f = cambia(f, 'else if(cl==3.){', `else if(cl>=15.&&cl<20.){ // le cose fatte dall'uomo, viste da vicino: vernice a polvere, acciaio spazzolato, tessuto tecnico, gomma e cuoio, pietra e cartone
       vec3 N0=N; float px=length(fwidth(vP)), f1=1.-smoothstep(.0003,.0013,px), f2=1.-smoothstep(.0012,.005,px), m=ru(vQ*6.+vCaso*19.)*.6+ru(vQ*27.+vCaso*7.)*.4, curva=length(fwidth(vN))/max(px,1e-5);
       if(cl==15.){ float g=ru(vQ*1150.)*.6+ru(vQ*560.)*.4, riga=smoothstep(.80,.93,ru(vec3(vQ.x*23.,vQ.y*640.,vQ.z*23.)+vCaso*31.))*smoothstep(.45,.7,m), u=smoothstep(90.,240.,curva)*smoothstep(.50,.66,ru(vQ*70.+vCaso*5.)*.6+ru(vQ*230.)*.4)*f2;
         N=urta(N,g*.00009*f1-riga*.00004*f1,1.); liscio=clamp(liscio+.24*(m-.5)+.10*(g-.5)*f1+.12*riga*f2,.14,1.); col*=mix(.88,1.06,m)*(1.+.10*riga*f2); col=mix(col,vec3(.36,.35,.33),u*.75); metallo=mix(metallo,.65,u*.8);
@@ -36,6 +36,22 @@ function materiali({ materie, lampade, cubo }, comuni) {
       else if(cl==18.){ float g=abs(ru(vQ*640.+vCaso*9.)-.5)*2., h=ru(vQ*210.); N=urta(N,(g*.00016+h*.00022)*f1,1.); liscio=clamp(liscio+.20*(m-.5)+.14*(.5-g)*f1,.25,1.); col*=mix(.82,1.12,m)*mix(1.,.86+.24*g,f1); col=mix(col,vec3(.30,.28,.26),.10*smoothstep(.6,.85,m)); }
       else { float g=ru(vQ*820.+vCaso*9.), h=ru(vQ*240.); N=urta(N,(g*.00022+h*.0003)*f1,1.); col=mix(vA.rgb,vB.rgb,h*.6+m*.4)*mix(1.,.80+.40*g,f1); }
       luceQui*=max(.25,1.+1.5*dot(N-N0,normalize(vec3(0.,.8,0.)+E*.45))); } // la luce è cotta nei punti: i rilievi la girano verso le lampade
+    else if(cl==20.){ // rovere vero: un tronco per ogni asse, tagliato dov'è; gli anelli aprono le fiamme da soli. Poi i pori e il filo
+      vec3 q=vQ; vec2 k=floor(q.yz/.185+.5), z=q.yz-k*.185; float h1=ca(vec3(k*7.3+3.,vCaso*91.)), h2=ca(vec3(k*3.1+11.,vCaso*57.)), h3=ca(vec3(k*5.7+29.,vCaso*23.)), px=length(fwidth(q));
+      vec2 c=vec2((h1-.5)*.16,(.035+.13*h2)*(h3>.5?1.:-1.))+q.x*vec2(.03,.05)*(h3-.5)+(vec2(ru(vec3(q.x*1.7+h1*40.,h2*9.,1.)),ru(vec3(q.x*1.3+h2*40.,h1*9.,5.)))-.5)*.045, w=z-c;
+      float r=(length(w)+.0035*ru(vec3(q.x*5.+h1*30.,z*46.)))*215., s=fract(r), largo=fwidth(length(w))*215., tardi=mix(smoothstep(.05,.80,s)*(1.-smoothstep(.93,1.,s)),.45,smoothstep(.35,1.1,largo));
+      float f1=1.-smoothstep(.0004,.0018,px), f2=1.-smoothstep(.0015,.007,px), poro=smoothstep(.60,.80,ru(vec3(q.x*30.+h2*50.,z*760.)))*(1.-.65*tardi), filo=ru(vec3(q.x*9.+h1*50.,z*210.)), macchia=ru(vec3(q.x*1.6,z*9.)+h1*60.);
+      col=mix(vA.rgb,vB.rgb,.62*tardi*(.65+.6*macchia)+.20*(macchia-.4))*mix(.80,1.13,h2)*mix(vec3(1.),vec3(1.04,.99,.93),h3); col*=1.+(filo-.5)*.20*f2; col*=mix(.93,1.-.42*poro,f1);
+      vec2 b=(.0925-abs(z))/max(fwidth(q.yz),vec2(1e-5)); float fuga=1.-clamp(min(b.x,b.y)-.4,0.,1.); col*=1.-.55*fuga*f2;
+      N=urta(N,((1.-poro)*.00010+filo*.00003)*f1,1.); liscio=clamp(liscio+.16*poro*f1+.12*(macchia-.5)-.07*tardi,.2,1.); }
+    else if(cl==21.){ // il muro dato a rullo: buccia fine, velature larghe, in basso i segni delle scarpe
+      float px=length(fwidth(vP)), f1=1.-smoothstep(.0006,.0025,px), g=ru(vP*330.)*.6+ru(vP*150.)*.4, l=ru(vP*vec3(1.1,1.7,1.1))*.6+ru(vP*vec3(4.3,3.1,4.3))*.4, basso=1.-smoothstep(.10,.62,vP.y-${piano.toFixed(2)});
+      N=urta(N,g*.00030*f1,1.); col=mix(vA.rgb,vB.rgb,l)*(.965+.07*l); col*=1.-basso*(.05+.16*smoothstep(.62,.80,ru(vP*vec3(9.,46.,9.)))); }
+    else if(cl==22.){ // il tappeto: ciuffi, pelo pettinato dai passi, il mezzo più consumato
+      float px=length(fwidth(vP)), f1=1.-smoothstep(.0006,.0026,px), f2=1.-smoothstep(.003,.012,px); vec2 t=vP.xz*330.; float ciuffo=abs(sin(t.x+sin(t.y*.5)*.4)*sin(t.y)), pelo=ru(vP*760.), passo=ru(vec3(vP.x*4.5,1.,vP.z*3.1))*.6+ru(vec3(vP.x*13.,2.,vP.z*11.))*.4;
+      col=mix(vA.rgb,vB.rgb,ru(vP*180.)*.5+passo*.5)*mix(.86,1.16,passo)*mix(1.,.58+.62*ciuffo,f1)*mix(1.,.86+.28*pelo,f2); N=urta(N,(ciuffo*.0011+pelo*.0005)*f1,1.); float b=1.-max(dot(N,E),0.); piu=col*luceQui*b*b*.35; }
+    else if(cl==23.){ // il piano di quarzo: grani di tre misure sotto una faccia liscia
+      float px=length(fwidth(vP)), f1=1.-smoothstep(.0006,.003,px), a=ru(vP*690.), b=ru(vP*310.+7.), c=ru(vP*3.)*.6+ru(vP*11.)*.4; col=mix(vA.rgb,vB.rgb,c); col*=1.+f1*(.10*smoothstep(.70,.85,a)-.26*smoothstep(.74,.88,b)); liscio=clamp(liscio+.10*(c-.5)+.05*(a-.5)*f1,.1,1.); }
     else if(cl==12.){ float n=`+'ru(vP*vec3(2.3,1.,2.3)+vCaso*9.)*.6+ru(vP*vec3(9.,1.,9.))*.4, g=ru(vP*vec3(230.,1.,230.)); col=mix(vA.rgb,vB.rgb,n)*mix(.93,1.06,vCaso)*mix(1.,.86+.28*g,vicino); liscio=clamp(liscio+.16*(n-.5)+.08*(g-.5)*vicino,.12,1.); }\n    else if(cl==3.){')
   // la luce è cotta senza le persone: l'ombra raccolta sotto le scarpe, un piede per parte, e quella larga del corpo
   f += '\n  void main(){ stanza(); if(vP.y<' + (piano + 0.03).toFixed(3) + ') for(int i=0;i<3;i++){ vec4 q=piedi[i]; vec2 d=vP.xz-q.xy; if(q.w>0.&&dot(d,d)<1.2){ float c=cos(q.z), s=sin(q.z); vec2 l=vec2(d.x*c-d.y*s,d.x*s+d.y*c); float a=length(vec2((abs(l.x)-.115)/.075,(l.y-.045)/.165)), b=length(l/vec2(.46,.40)); gl_FragColor.rgb*=1.-q.w*max(.74*(1.-smoothstep(.45,1.45,a)),.40*exp(-b*b*1.6)); } } gl_FragColor.rgb*=forza;\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}'
