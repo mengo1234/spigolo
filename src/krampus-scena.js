@@ -100,11 +100,17 @@ export class KrampusScena {
   // ───────── a ogni quadro
   fotogramma(camera, dove, t) {
     const dt = lim(t - (this.t ?? t), 0, .05); this.t = t; if (!dt) return; const H = this.H, S = H.S, d = S?.d ?? dove, lont = Math.hypot(d.x - OX, d.z - OZ); this.camera = camera; camera.getWorldDirection(DIR); this.monta(d, lont)
-    const C = this.M.cielo, luce = luceDi(C?.ora?.() ?? 12), bufera = C?.meteo?.() === 'bufera' ? 1 : 0, p = camera.position, tu = { x: d.x, z: d.z, v: d.v ?? 0 }; const testa = this.palco.tu; { const q = this.tuM; q.x = d.x - OX; q.z = d.z - OZ; q.y = this.M.altezza(d.x, d.z); testa.occhio(A); Object.assign(q.testa, { x: A.x - OX, y: A.y, z: A.z - OZ }); Object.assign(q.petto, { x: q.x, y: A.y - .33, z: q.z }) }
+    const C = this.M.cielo, luce = luceDi(C?.ora?.() ?? 12), bufera = C?.meteo?.() === 'bufera' ? 1 : 0, p = camera.position, tu = { x: d.x, z: d.z, v: d.v ?? 0, rotta: d.rotta }; const testa = this.palco.tu; { const q = this.tuM; q.x = d.x - OX; q.z = d.z - OZ; q.y = this.M.altezza(d.x, d.z); testa.occhio(A); Object.assign(q.testa, { x: A.x - OX, y: A.y, z: A.z - OZ }); Object.assign(q.petto, { x: q.x, y: A.y - .33, z: q.z }) }
     if (this.dopo && (this.dopo[0] -= dt) < 0) { const f = this.dopo[1]; this.dopo = null; f() } const con = this.K.con; if (con?.fase === 'faccia' && !this.dopo && !(this.mio && H.dialogo === this.mio)) { if ((this.solo = (this.solo ?? 0) + dt) > .6) { this.solo = 0; this.mio = null; this.K.fa(con, 'pace', { n: 0 }) } } else this.solo = 0
     this.bimbiQui.length = 0; if (lont < 1100) for (const q of protetti(this.M, this.gente(), d.x, d.z, 24)) this.bimbiQui.push({ x: q.x - OX, z: q.z - OZ, y: this.tuM.y, bimbo: true })
     this.K.passo(dt, tu, lont < 1100 ? { x: p.x, y: p.y, z: p.z, dx: DIR.x, dy: DIR.y, dz: DIR.z } : null, { luce, freddo: .3 + .5 * (1 - luce), bufera }, !!H.dialogo || !!H.storia.ora || !!S?.giro?.salita || !!S?.demo)
-    this.corpi(dt, camera); if ((this.salvato += dt) > 45 && H.io.trama) { this.salvato = 0; H.io.trama.krampus = { ...this.K.banda.esporta(), freddo: Math.round(this.K.lite.freddo) } }
+    this.campo(dt, lont, luce); this.corpi(dt, camera); if ((this.salvato += dt) > 45 && H.io.trama) { this.salvato = 0; H.io.trama.krampus = { ...this.K.banda.esporta(), freddo: Math.round(this.K.lite.freddo) } }
+  }
+  /** Una volta al secondo dice a krampus-musica.js com'è il campo: di sera Burga suona, forte se sono in tanti attorno al fuoco, piano se restano in pochi. */
+  campo(dt, lont, luce) {
+    if ((this.battito = (this.battito ?? 0) + dt) < 1) return; this.battito = 0; if (lont > 200) return; const F = POSTI.fuoco, tu = this.K.tu; if (!tu || Math.hypot(tu.x - F.x, tu.z - F.z) > 120) return
+    const qui = this.K.L.filter((k) => !k.nascosto && !k.capanna && !k.lite && !k.sci && k.stato !== 'dorme' && Math.hypot(k.x - F.x, k.z - F.z) < 14), b = qui.find((k) => k.id === 'burga')
+    vivo.manda('krampus:campo', { x: F.x, z: F.z, fuoco: 1 - .4 * luce, musica: b && luce < .5 && !this.K.lite.accesa ? (qui.length > 4 ? 'ballo' : 'sera') : null, burga: b ? { x: b.x, z: b.z } : null })
   }
   corpi(dt, camera) {
     const p = camera.position; for (const k of this.K.L) {
