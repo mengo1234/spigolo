@@ -1,8 +1,4 @@
-**Pronto per main: `83fd302d`** (terzo giro, gli scatti; main unita fino a 928ce355). Non l'ho portato io su main perché il mio incarico lo vieta: lo fa la regia. Quello che viene dopo questo hash sul ramo è lavoro ancora aperto (percorsi, meno copione).
-
-- Prove: 106 fatte sul ramo unito con cac5a6c6. 15 rosse, 13 lo sono anche su main con lo stesso errore. Le altre due: `appoggi-pedule` era colpa mia (corretta qui: chi camminava staccava tutti e due i piedi), `gente-insieme` va a sorte (stessa prova, otto semi: main rossa 4 volte, questo ramo 1).
-- Altre 60 prove già rosse su main prima di questo giro le ho rilanciate con 100 secondi di tempo: restano rosse, 59 su 60 arrivate in fondo; non le ho confrontate una per una con la main di oggi.
-- Dopo l'ultima unione ho rifatto solo le sedici del pezzo e delle casette, e la costruzione.
+**Pronto per main: `29b7780f`**, con dentro scatti (A), percorsi (B) e meno copione (C), unito a main 3b429621. Chi vuole solo gli scatti prende `83fd302d`. Non li ho portati io su main perché il mio incarico lo vieta: lo fa la regia. I messaggi alla regia da qui non partono (rifiutati), quindi vale questo diario.
 
 # Gente viva — chi scia e chi fa festa
 
@@ -171,7 +167,7 @@ Costo: Stub'n, Saxner e Kalcher come prima di questo giro (differenze entro il 3
 
 ## Quanto costa
 
-Quarto giro (B e C) contro main di oggi, in Node, tre misure alternate, valore a metà: Stub'n 1,88 → 1,98 ms, Saxner 0,70 → 0,80, paese 1,12 → 1,07, sentieri 0,79 → 0,86. Circa un decimo di millisecondo in più; il tetto è 1.
+Quarto giro (B e C) contro main di oggi, in Node, tre misure alternate, valore a metà: Stub'n 1,99 → 2,04 ms, Saxner 0,81 → 0,85, paese 1,32 → 1,02, sentieri 0,79 → 0,81. Meno di un decimo di millisecondo in più; il tetto è 1.
 
 Prima di questo giro:
 
@@ -192,7 +188,7 @@ Il comportamento nuovo da solo costava **di più** (+0,15 alla Stub'n). Il guada
 
 ## Prove
 
-Quarto giro, unito a main d389132f: 106 prove, 12 rosse. Undici sono rosse anche su main con lo stesso errore. `gente-insieme` va a sorte: su otto semi 69 cadute contro le 70 di main. Le altre 60, già rosse su main, non le ho rilanciate.
+Quarto giro, unito a main d389132f: 106 prove, 12 rosse. Undici sono rosse anche su main con lo stesso errore. Dopo l'ultima unione (3b429621) ho rifatto le 50 del pezzo e di quello che è cambiato su main: 15 rosse, tutte rosse anche su main. `gente-insieme` va a sorte: su otto semi 69 cadute contro le 70 di main. Le altre 60, già rosse su main, non le ho rilanciate.
 
 Giri precedenti:
 
@@ -203,6 +199,7 @@ Giri precedenti:
 ## Non è finito
 
 - In paese lo strappo è 33, ancora sopra il limite di 30 di `PASSA=1`: scalini della cassa con gli sci in spalla.
+- Alla Saxner chi è in primo piano nel filmino resta quasi fermo e di spalle per tutti i trenta secondi: è ancora la scena meno viva.
 - Restano scatti rari di un braccio oltre i 1000 °/s: in paese, e alla Stub'n chi barcolla mentre si siede o cade.
 - `giornata-paese.mjs`: la storia «ritrovo» parte sempre, ma quando lo decide il caso. Prima di unire `main` arrivava una volta dopo 561 s e la prova ne aspetta 480; unito `main` è verde. Se torna rossa, guardare prima quello.
 - Non visto: il gioco vero sul PC di Fabio, i 45 fps, il costo della scheda grafica con le tracce più lunghe. Paese e sentieri sono misurati e disegnati dall'alto, mai filmati da vicino.
