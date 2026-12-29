@@ -24,3 +24,12 @@ Resta: la piega del pollice destro sta dentro il legno di pompa (15 mm) e fucile
 **Costo:** quello scritto sopra, misurato in Node su un PC occupato. In partita e sulla scheda video non è misurato.
 
 **Mancano:** I bossoli e il caricatore a terra suonano sempre «neve», anche in paese. Nessun tasto per ricaricare a mano: il comando `ricarica` c'è, ma in `comandi.js` non è legato a niente.
+
+## 29 dicembre 2026 — armi in movimento (secondo passaggio chiesto dalla regia)
+- **Superfici nuove di oggetti** unite qui (approvate dalla regia). Il lanciavernice resta `provvisoria`, le granate nuove restano a peso 0, il cecchino non è ancora un'arma.
+- **Armi alla spalla** (pompa, caccia, doppietta, biathlon): il calcio sta nell'incavo, la testa si inclina quanto serve perché l'occhio destro vada dietro la canna. Prima pendeva dalla parte sbagliata e il corpo spingeva via l'arma, a volte con uno scatto di un fotogramma.
+- **Mitraglietta:** la sinistra tiene il caricatore, lontana dal viso e dalla bocca; ogni colpo dà una botta a spalla, busto e testa, e ogni raffica ha un carattere suo; la fiamma è corta e cambia a ogni colpo.
+- **Pompa:** strappo secco, un attimo fermi in fondo, ritorno deciso; busto e spalla accompagnano. La corsa dell'astina resta 8 cm, quella del modello.
+- **Lanciavernice:** più chino, si appoggia alla spinta, l'arma arretra e trema, il serbatoio dondola. In tavola è già chino e non si piega di più. La lattina fucsia staccata è il serbatoio vecchio che si butta in ricarica: è voluto. Il getto non si vede perché manca ancora `vernice.js` di furto-auto.
+- **Cambio arma:** la mano porta la vecchia sopra la spalla e giù nello zaino, poi ne tira fuori la nuova. Non si spara nei primi 0,6 s.
+- `bestie()` e il raggio dei colpi leggono anche `mondo.uccelli` (`lista`, `mira`), quando ci sarà. Non provato: `uccelli.js` non è ancora su main.
