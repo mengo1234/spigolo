@@ -34,11 +34,13 @@ const VILLAGGIO = new Set(['dorme', 'siede', 'mangia', 'parla', 'park', 'lavora'
 
 /** I posti del villaggio (krampus-posti.js) girati come li vuole la giornata: là 0 guarda verso +z, qui, come per chi scia, verso −z. */
 export function posti(V = POSTI) {
+  // un posto può dire di chi è ({ di: 'zack' }): allora l'ordine dell'elenco non conta
+  const suoi = (L) => (L.some((q) => q.di) ? [...CHI.map((c) => L.find((q) => q.di === c.id)).filter(Boolean), ...L.filter((q) => !q.di)] : L)
   const G = (q) => ({ ...q, giro: gira(Math.PI - q.giro) }), via = (L) => L.map(([x, z]) => ({ x, z })), T = V.tavolo
   // lavori: { id: posto o elenco di posti }. Chi non ce l'ha non lavora. visite: dove si passa quando si va in giro
   const lavori = Object.fromEntries(Object.entries(V.lavori ?? {}).map(([k, p]) => [k, [p].flat().map(G)])), accanto = (q) => ({ x: q.x + Math.cos(q.giro) * 1.5, z: q.z + Math.sin(q.giro) * 1.5, giro: gira(q.giro - Math.PI / 3) })
-  return { lavori, visite: [...Object.values(V.porte).map((p) => G(p.fuori)), ...Object.values(lavori).map((L) => accanto(L[0])), ...V.spalti.map(G).map((q) => accanto(q))], muri: [...(V.capanne ?? []).map((c) => ({ ...c, m: 0.5 })), { x: V.fuoco.x, z: V.fuoco.z, giro: 0, w: 1.9, d: 1.9, m: 0.35, o: 1.7 }, { ...T, m: 0.3, o: 1.1 }, ...(V.ingombri ?? []).map((c) => ({ m: 0.4, ...c }))],
-    letti: V.letti.map((l) => ({ ...G(l), sponda: G(l.sponda) })), porte: Object.fromEntries(Object.entries(V.porte).map(([k, p]) => [k, { dentro: G(p.dentro), fuori: G(p.fuori) }])), fuoco: V.fuoco.sedute.map(G),
+  return { lavori, visite: [...Object.values(V.porte).map((p) => G(p.fuori)), ...Object.values(lavori).map((L) => accanto(L[0])), ...V.spalti.map(G).map((q) => accanto(q)), ...(V.luoghi ?? []).map(G)], muri: [...(V.capanne ?? []).map((c) => ({ ...c, m: 0.5 })), { x: V.fuoco.x, z: V.fuoco.z, giro: 0, w: 1.9, d: 1.9, m: 0.35, o: 1.7 }, { ...T, m: 0.3, o: 1.1 }, ...[...(V.ingombri ?? []), ...(V.altre ?? []).filter((q) => !q.vuoto)].map((c) => ({ m: 0.4, w: 2 * (c.r ?? 0), d: 2 * (c.r ?? 0), ...c }))],
+    letti: suoi(V.letti).map((l) => ({ ...G(l), sponda: G(l.sponda) })), porte: Object.fromEntries(Object.entries(V.porte).map(([k, p]) => [k, { dentro: G(p.dentro), fuori: G(p.fuori) }])), fuoco: suoi(V.fuoco.sedute).map(G),
     // una sedia in meno: la cuoca serve, e sta in piedi a capotavola
     tavolo: [...V.tavolo.sedute.map(G), { ...G(nelMondo(T, T.w / 2 + 0.6, 0, -Math.PI / 2)), piedi: true }], spalti: V.spalti.map(G), rampe: V.rampe.map((r) => ({ ...r, giro: gira(Math.PI - r.giro), ingresso: G(r.ingresso), uscita: G(r.uscita) })), partenza: G(V.partenza), scende: via(V.partenza.via), arrivo: G(V.arrivo), entra: via(V.entrata.via) }
 }
@@ -245,7 +247,7 @@ export class Banda {
 
   /** Chi ha un altro davanti gli passa di fianco, tutti dallo stesso lato: così due che si incrociano non si bloccano. */
   scansa(k, tx, tz, l) { if (l < 1.4 || k.cerca) return 0; let a = 0; for (const q of this.L) { if (q === k || q.nascosto) continue; const dx = q.x - k.x, dz = q.z - k.z, u = dx * tx + dz * tz, w = dx * tz - dz * tx; if (u < 0.1 || u > 1.6 + 0.5 * k.v || u > l - 0.6 || Math.abs(w) > 0.85) continue; a = Math.max(a, 0.75 * (1 - Math.abs(w) / 0.85) + 0.2) }
-    const g = Math.atan2(tx, -tz), libero = (s) => { const q = { x: k.x + 1.1 * Math.sin(g + s), z: k.z - 1.1 * Math.cos(g + s) }; return !this.P.muri.some((m) => { if (!s && m.id) return false; const [u, w] = versoLocale(m, q.x, q.z); return Math.abs(u) < m.w / 2 + 0.25 && Math.abs(w) < m.d / 2 + 0.25 }) }; if (!a) { if (libero(0)) return 0; a = 0.8 } return libero(a) ? a : libero(-a) ? -a : 0 }
+    const g = Math.atan2(tx, -tz), libero = (s) => { const q = { x: k.x + 1.1 * Math.sin(g + s), z: k.z - 1.1 * Math.cos(g + s) }; return !this.P.muri.some((m) => { if (!s && m.id || Math.abs(m.x - q.x) + Math.abs(m.z - q.z) > m.w + m.d + 1) return false; const [u, w] = versoLocale(m, q.x, q.z); return Math.abs(u) < m.w / 2 + 0.25 && Math.abs(w) < m.d / 2 + 0.25 }) }; if (!a) { if (libero(0)) return 0; a = 0.8 } return libero(a) ? a : libero(-a) ? -a : 0 }
 
   /** L'orologio del gioco è saltato avanti (la notte, un altro giorno): i bisogni vanno avanti lo stesso, e chi era fuori è a casa. */
   salta(ore, { luce = 1 } = {}) { for (const k of this.L) { const b = k.b, notte = luce < 0.4 || ore > 5; Object.assign(k, { perso: false, nascosto: false, inFondo: false, cerca: null, dopo: null, meta: null, strada: [], casa: false, salta_: false, volo: null, alto: 0, ansia: 0 }); b.sonno = lim(b.sonno + ore * (notte ? -0.12 : 0.06), 0.05, 1); b.fame = lim(b.fame + ore * 0.05, 0, 0.8); b.stanco = 0; b.noia = lim(b.noia + ore * 0.03, 0, 0.7); b.freddo = 0.1; const n = luce < 0.4 && b.sonno > 0.4 ? 'dorme' : 'siede', M = n === 'dorme' ? this.P.letti[k.i] : this.P.fuoco[k.i]; k.stato = n; k.tempo = 60 * this.caso(); k.x = M.x; k.z = M.z; k.rotta = M.giro; k.capanna = n === 'dorme' ? M.capanna : null; k.v = 0 } }
