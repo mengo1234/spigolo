@@ -1,6 +1,8 @@
 // Il tuffo dall'alto: chi cade da un precipizio o da un salto enorme non resta in piedi per aria. Si stende a pancia in giù, tenendo avanti
 // va giù di testa e accelera, indietro si riapre e frena, di lato si piega e si sposta. Poco prima della neve le gambe tornano sotto, se non è di testa.
 // Un salto normale non passa mai di qui: servono 1,2 secondi d'aria, 12 metri sotto e più di un altro secondo di caduta davanti.
+//   Campi fermi, li legge anche il parapendio (src/parapendio.js): d.tuffo.stato 'pancia' | 'testa' | 'aperto' | 'piedi' · manca: secondi alla neve
+//   velocita: metri al secondo verso il basso · assetto: gradi, 0 in piedi, -90 a pancia, -180 a testa in giù. Chi mette d.mezzo chiude il tuffo.
 //   d.tuffo  { k: quanto è steso, testa: quanto va di testa, apre: quanto frena, lato: quanto si piega (+ destra), piedi: gambe sotto }  0..1
 import * as THREE from 'three'
 import { limita } from './corpo.js'
@@ -40,7 +42,8 @@ export function leggiTuffo(d, m, dt) {
   va('k', 1); va('testa', T.giu ? 0 : Math.max(0, su)); va('apre', T.giu ? 0 : Math.max(0, -su)); va('lato', T.giu ? 0 : x); T.sotto = T.giu ? Math.min(1, (T.sotto ?? 0) + dt / 0.28) : 0; va('piedi', T.sotto)
   T.resto *= Math.exp(-dt * 4); d.rotta += T.lato * TUFFO.gira * dt
   T.scivola += (T.lato * TUFFO.sposta * (1 - 0.35 * T.testa) - T.scivola) * (1 - Math.exp(-dt * 1.8)); d.v *= 1 - Math.min(1, dt * (0.22 * T.testa + 0.35 * T.apre)) // di testa e aperti si perde la corsa in avanti
-  d.spigolo *= Math.exp(-dt * 6); return true
+  d.spigolo *= Math.exp(-dt * 6)
+  T.stato = T.giu ? 'piedi' : T.testa > 0.5 ? 'testa' : T.apre > 0.5 ? 'aperto' : 'pancia'; T.velocita = -d.vy; T.assetto = assetto(T); return true
 }
 /** Di quanto ci si sposta di lato in questo passo: [x, z]. */
 export const spostaTuffo = (d, dt) => { const l = (d.tuffo?.scivola ?? 0) * dt; return [Math.cos(d.rotta) * l, Math.sin(d.rotta) * l] }

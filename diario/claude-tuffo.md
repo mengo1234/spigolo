@@ -1,0 +1,17 @@
+# Tuffo dall'alto
+
+Chiesto da Fabio: «quando volo dall'alto, tipo da un precipizio, andare giù di testa come in GTA».
+
+- **Quando parte:** 1,2 secondi in aria, almeno 12 metri sotto e più di un secondo alla neve. Un salto fino a 13 metri resta quello di prima, con la stessa caduta.
+- **Comandi:** la levetta di sempre, cioè tastiera, pad e telefono. Avanti va di testa, indietro si apre e frena, di lato si piega e si sposta. Finché dura non si fanno trick.
+- **Velocità limite:** 34 m/s a pancia, 62 di testa, 25 aperto. I numeri sono in `TUFFO`, in cima a `src/tuffo.js`.
+- **Arrivo:** a 0,9 secondi dalla neve le gambe tornano sotto, se non si è di testa. Poi valgono le regole di caduta di sempre. Di testa si cade sempre e forte; la neve fonda toglie poco.
+- **Tavola:** si mette di traverso, così il petto guarda in giù. Braccia, spalle e testa seguono.
+- **Camera:** dietro e sopra, più lontana e più larga con la velocità. **Vento:** è quello della discesa, con la velocità della caduta.
+
+## Per la vela (chat aereo)
+
+Campi che restano fermi in `d.tuffo`: `stato` ('pancia', 'testa', 'aperto', 'piedi'), `manca` (secondi alla neve), `velocita` (m/s verso il basso), `assetto` (gradi: 0 in piedi, -90 a pancia, -180 a testa in giù).
+`d.tuffo` è `null` quando non si è in tuffo. Aprendo la vela basta mettere `d.mezzo`: il tuffo si chiude da solo.
+
+Prove: `node prove/tuffo.mjs` (velocità, passaggi, atterraggio, sci e tavola, 30 e 60 fotogrammi). `node prove/tuffo-tela.mjs file.png sci tutto` disegna la striscia senza browser in meno di un minuto. In partita: `prove/spigolo-tuffo-volo.mjs`, sui Mac.
