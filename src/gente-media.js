@@ -228,7 +228,7 @@ export class GenteMedia {
     for (let l = 0; l < 3; l++) { const da = k; parti.forEach((q, j) => { const I = q.livelli[l]; for (let i = 0; i < I.length && k + 3 <= indici; i += 3) { const a = basi[j] + I[i], b = basi[j] + I[i + 1], c = basi[j] + I[i + 2]; if (Math.max(a, b, c) >= vertici) continue; this.I.array[i0 + k++] = v0 + a; this.I.array[i0 + k++] = v0 + b; this.I.array[i0 + k++] = v0 + c } }); L.push([i0 + da, k - da]) }
     for (const q of Object.values(A)) { q.addUpdateRange(v0 * q.itemSize, vertici * q.itemSize); q.needsUpdate = true } this.I.addUpdateRange(i0, indici); this.I.needsUpdate = true; return Object.assign(L, { vertici: n })
   }
-  togli(n) { const o = this.di.get(n); if (!o) return; this.di.delete(n); n.media = null; this.libere.push(o.riga) }
+  togli(n) { const o = this.di.get(n); if (!o) return; this.di.delete(n); n.media = null; this.libere.push(o.riga); const lod = n.maglie?.[0]?.parent; if (lod && !(n.corpoVero?.copre >= 1)) lod.visible = true } // senza di me torna la figura leggera: se no, cambiando qualità, la gente spariva
 
   /** Quanto è lontano per l'occhio: metri veri, corretti da cannocchiale, mirino o cinepresa. Fuori dall'inquadratura conta di più. */
   apparente(n, dist) { const o = this.occhio; if (!o.c) return dist; const p = n.g.position, l = Math.hypot(p.x - o.x, p.y - o.y, p.z - o.z); return Math.max(.1, Math.min(dist, l) * 1272 / o.ppm) }

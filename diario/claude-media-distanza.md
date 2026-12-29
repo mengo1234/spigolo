@@ -27,3 +27,7 @@
 Memoria 35,5 MB sulla scheda, fissa, più altrettanti in memoria normale. Le pose costano 1,3–2,2 ms per quadro (tetto: 14 pose). Cucire una persona: 94–134 ms in tutto, a pezzetti.
 
 **Difetti che restano:** il casco bianco a 60 m ha una fascia scura troppo alta; il pettorale e gli sci dei bambini sono meno colorati di prima; i movimenti non li ho ancora guardati in un filmato.
+
+**Giro Mac in partita** (52616863336, su d4677c77, prima della correzione dei puntini neri). Quattro posti, persone nell'inquadratura entro 200 m: pista scelta dalla prova 43, fila 33, terrazza 34, paese 77. La prova ha inquadrato tavoli e palco, non la pista piena né la coda alla seggiovia: quelle due restano da fotografare. In paese 65 persone su 77 sono al livello 2 di persone.js, anche a 15–25 m.
+
+**Trovato nelle foto e corretto:** passando da Ultra a una qualità più bassa la gente in pista spariva (la figura leggera restava spenta). Ora lo controlla `prove/gente-media.mjs`.
