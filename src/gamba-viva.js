@@ -1,13 +1,15 @@
 // La gamba dentro il calzone. La tela da sola faceva un tubo: qui si leggono coscia, rotula e polpaccio, il fondo si ammucchia sullo scarpone
 // e il cavo del ginocchio si chiude a pieghe quando la gamba piega. La stessa altezza sposta i vertici e fa l'ombra punto per punto, come in pieghe.js,
 // quindi nessun triangolo in più. Segue il carico da sola: la gamba esterna in curva è tesa e si distende, quella interna piega e fa le pieghe.
-/** Altezza in metri, a raggio dal centro della gamba. p a riposo, g = dove sta il ginocchio e quanto piega (rad), mor = morbidezza della stoffa. Vuole cresta() e storto(). */
-export const GAMBA = /* glsl */`
-// la forma: il quadricipite davanti, il polpaccio dietro, la stretta sopra e sotto la rotula. u = quota dal ginocchio
+/** Quella che serve anche a chi gioca (atleta.js). */
+export const FORMA = /* glsl */`// la forma: il quadricipite davanti, il polpaccio dietro, la stretta sopra e sotto la rotula. u = quota dal ginocchio
 float formaGamba(float u, float av, float di){
   float a = (u - .175) / .105, b = (u + .125) / .062, d = (u + .052) / .034, e = (u - .078) / .032, o = u / .036;
   return .0080 * av * av * exp(-a * a) + .0100 * di * di * exp(-b * b) - .0060 * (.35 + .65 * di) * exp(-d * d) - .0045 * av * exp(-e * e) + .0075 * av * av * av * exp(-o * o); }
-// Da lontano la maglia è rada: solo la forma, più l'orlo raccolto sullo scarpone e la stoffa che ci si gonfia sopra, com'è da vicino. Le pieghe le fa il pixel.
+`
+/** Altezza in metri, a raggio dal centro della gamba. p a riposo, g = dove sta il ginocchio e quanto piega (rad), mor = morbidezza della stoffa. Vuole cresta() e storto(). */
+export const GAMBA = /* glsl */`
+${FORMA}// Da lontano la maglia è rada: solo la forma, più l'orlo raccolto sullo scarpone e la stoffa che ci si gonfia sopra, com'è da vicino. Le pieghe le fa il pixel.
 float pGambaLontana(vec3 p, vec4 g){
   if (p.y > .82) return 0.; vec2 q = vec2(abs(p.x) - .109, p.z - .004); vec2 c = q / max(length(q), .01); float f = (p.y - .205) / .060;
   return formaGamba(p.y - g.y, max(c.y, 0.), max(-c.y, 0.)) - .010 * smoothstep(.165, .105, p.y) + .009 * exp(-f * f); }
