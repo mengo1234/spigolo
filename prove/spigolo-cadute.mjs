@@ -1,10 +1,10 @@
 // Le cadute del protagonista e i bastoncini di chi scia in pista, nel gioco disegnato: PORTA=5410 USCITE=… node prove/spigolo-cadute.mjs prima|dopo
 // Gli stessi istanti, da due lati, sulle due versioni. Non importa niente che manchi in quella di prima. Le misure fini stanno in prove/misura-cadute.mjs.
-// I primi otto fogli sono sul banco, senza neve mossa: si guardano le pose. I fogli `neve-…` sono nella pista del gioco, con solco, impronta e sbuffi veri. I fogli `postura-…` mostrano come si sta sugli sci: stesse persone, stesso punto; in `dopo` con le righe proposte in prove/postura-agganci.mjs. SOLO=banco|neve|postura ne fa una parte; QUALI=salto,urto solo quelle cadute.
+// I primi otto fogli sono sul banco, senza neve mossa: si guardano le pose. I fogli `neve-…` sono nella pista del gioco, con solco, impronta e sbuffi veri. I fogli `postura-…` mostrano come si sta sugli sci: stesse persone, stesso punto; in `dopo` con le righe proposte in prove/spigolo-cadute-agganci.mjs. SOLO=banco|neve|postura ne fa una parte; QUALI=salto,urto solo quelle cadute.
 import puppeteer from 'puppeteer-core'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { arcoPista } from './arco-pista.mjs'
-import { aggancia } from './postura-agganci.mjs'
+import { aggancia } from './spigolo-cadute-agganci.mjs'
 
 const versione = process.argv[2]
 if (versione !== 'prima' && versione !== 'dopo') { console.error('dire prima o dopo'); process.exit(2) }

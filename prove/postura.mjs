@@ -26,9 +26,9 @@ export async function gente(quanti = 8) {
       const b = L.map((m) => m.busto); out.push({ chi: tipo + (tavola ? ' tavola' : ''), passo: nome, ...media(L), 'busto da-a': Math.min(...b) + '…' + Math.max(...b) }) } }
   return { out, gobbi }
 }
-/** Chi gioca con le levette: comandi veri, anima vera, scheletro vero. proposte = con le righe di prove/postura-agganci.mjs. */
+/** Chi gioca con le levette: comandi veri, anima vera, scheletro vero. proposte = con le righe di prove/spigolo-cadute-agganci.mjs. */
 export async function tua(proposte) {
-  if (proposte) { const { registerHooks } = await import('node:module'), { aggancia } = await import('./postura-agganci.mjs'); registerHooks({ load(url, o, next) { const r = next(url, o); return /\/src\/anima\.js$/.test(url) ? { ...r, source: aggancia('anima.js', r.source.toString()) } : r } }) }
+  if (proposte) { const { registerHooks } = await import('node:module'), { aggancia } = await import('./spigolo-cadute-agganci.mjs'); registerHooks({ load(url, o, next) { const r = next(url, o); return /\/src\/anima\.js$/.test(url) ? { ...r, source: aggancia('anima.js', r.source.toString()) } : r } }) }
   const { tu } = await import('./giocatore-nodo.mjs'), { Anima } = await import('../src/anima.js'), { misura: comandi } = await import('../src/comandi.js'), { BRACCIA } = await import('../src/sciatore.js'), out = [], N = V().set(0, 1, 0), mondo = { altezza: () => 0, normale: () => N.clone() }
   for (const [chi, L, altro] of [['dritto', { x: 0, y: 0 }], ['curva', { x: .7, y: 0 }], ['levetta avanti', { x: 0, y: 1 }], ['uovo', { x: 0, y: 1 }, { uovo: 1 }], ['frena', { x: 0, y: -.7 }]]) for (const [nome, v] of PASSI) { if (chi !== 'dritto' && v < 5) continue
     const anima = new Anima(), mio = [], d = { v, spigolo: 0, attrezzo: 'sci', gradi: 15, raccolto: altro?.uovo ?? 0, racchette: { forza: 0, moto: 0 } }; anima.gioco = true
