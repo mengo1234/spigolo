@@ -35,19 +35,21 @@ if (process.env.SOLO !== 'scritte') {
   const p = await pagina('fumetti-persone.html'), L = lungo(T.fumetti)[0], C = 'Bel salto! Però la prossima volta guarda chi c’è sotto.'
   const CASI = { // la camera del gioco sta dietro chi scia, a due metri e poco: chi è vicino ha la testa in cima allo schermo
     lontano: { chi: [[0, 0, C]], camera: [0, 2.6, 12], mira: [0, 1.2, 0] }, vicino: { chi: [[0, 0, C]], camera: [0, 1.9, 2.4], mira: [0, 1.1, 0] }, inalto: { chi: [[0, 0, L]], camera: [0, 1.4, 2.2], mira: [0, 0.45, 0] },
-    bordo: { chi: [[-1.1, 0, C]], camera: [0, 1.9, 3], mira: [0.35, 0.8, 0] }, due: { chi: [[-0.7, 0, 'Vai tu, io non ce la faccio.'], [1.5, -1, 'Via dalla strada! Andate a est!']], camera: [0, 2, 4.6], mira: [0.3, 1.1, 0] },
+    bordo: { bordo: true, chi: [[0, 0, C]], camera: [0, 1.9, 3], mira: [0, 0.8, 0] }, due: { chi: [[-0.7, 0, 'Vai tu, io non ce la faccio.'], [1.5, -1, 'Via dalla strada! Andate a est!']], camera: [0, 2, 4.6], mira: [0.3, 1.1, 0] },
   }
+  const corpo = ({ fumetto: f, lettera: k }) => [f[0] + k * 0.8, f[1] + k * 0.8, f[2] - k * 0.8, f[3] - k * 0.8] // senza l'orlo trasparente dove sta la coda
   const copre = (A, B) => Math.min(A[2], B[2]) > Math.max(A[0], B[0]) + 1 && Math.min(A[3], B[3]) > Math.max(A[1], B[1]) + 1
   for (const [v, [w, h, modo]] of Object.entries(VISTE)) { if (modo === 'corpo') continue
     await p.setViewport({ width: w, height: h })
     for (const [n, q] of Object.entries(CASI)) {
+      if (q.bordo) q.chi[0][0] = -1.73 * (w / h) * 0.86 // la testa a un palmo dal bordo sinistro, in ogni formato
       const R = await p.evaluate((q) => window.scena(q), { ...q, w, h }); viste++; await p.screenshot({ path: `${USCITE}/${v}-fumetto-${n}.png` })
       for (const { testa: t, fumetto: f, lettera, vede } of R) {
         const dentro = t[0] > 0 && t[0] < w && t[1] > 0 && t[1] < h; if (dentro !== vede && dentro) no(`${v} ${n}: il fumetto non si vede`); if (!vede) continue
         if (f[0] < 0 || f[1] < 0 || f[2] > w || f[3] > h) no(`${v} ${n}: il fumetto esce ${f.map(Math.round)}`); if (lettera < 15) no(`${v} ${n}: lettere di ${lettera.toFixed(1)} px`)
         for (const o of R) if (copre(f, [o.testa[0] - o.testa[2], o.testa[1] - o.testa[2], o.testa[0] + o.testa[2], o.testa[1] + o.testa[2]])) no(`${v} ${n}: il fumetto copre una faccia`)
       }
-      if (R[1]?.vede && R[0].vede && copre(R[0].fumetto, R[1].fumetto)) no(`${v} ${n}: un fumetto copre l'altro`)
+      if (R[1]?.vede && R[0].vede && copre(corpo(R[0]), corpo(R[1]))) no(`${v} ${n}: un fumetto copre l'altro`)
     }
     console.log(`${v}: fumetti visti, ${((Date.now() - t0) / 1000).toFixed(0)} s`)
   }
