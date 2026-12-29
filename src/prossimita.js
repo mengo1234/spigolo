@@ -135,7 +135,7 @@ export function recita(P, p, dt) {
   const vicino = dx * dx + dz * dz < MISURE.attento * MISURE.attento
   const teme = PERICOLO.attivo; if (teme) Pericolo.iscrivi(P, p, API); const desta = teme && Pericolo.desta(p)
   if (!vicino && !S?.vivo && !desta && !Salvi.dentro(p) && !(p.rif.bambino && Salvi.SALVI.attivo && !p.allarme && Salvi.allerta(P, p, motoTuo(P, g)))) { copione(P, p, dt); Voci.segni(P, p, dt); return }
-  if (p.d.gioca && !p.rif.bambino) { if (S) { Chiac.interrompe(p, S, 'altro'); lascia(S) } return copione(P, p, dt) } // a metà partita non ci si scansa e non si saluta (lago: hockey, birilli)
+  if (p.rif.suBus || p.d.gioca && !p.rif.bambino) { if (S) { Chiac.interrompe(p, S, 'altro'); lascia(S) } return copione(P, p, dt) } // a metà partita non ci si scansa e non si saluta (lago: hockey, birilli); e chi sale o viaggia in autobus tira dritto, se no blocca la porta a tutti (bordo-autobus.js)
   if (p.rif.stato !== 'festa' || p.allarme || p.m.riparo || c.nuovo) { if (S) { Chiac.interrompe(p, S, 'altro'); lascia(S) } return copione(P, p, dt) } // un pericolo vero, o appena comparsa
   if (!S) STATI.set(p, S = nuovo(p))
   if (!S.vivo) { S.vivo = true; S.dir = c.giro; S.incontro = false; S.contato = false; S.via = 9; S.nota = 0; S.ric = 0; S.reagisce = null; S.rimedio = 0; S.detto2 = false; S.tensione = Math.max(S.tensione, 0.6 * mondoDi(P).memoria.fastidio(chiE(p), P.t)) }

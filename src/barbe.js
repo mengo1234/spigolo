@@ -8,8 +8,6 @@ const lim = (x, a, b) => Math.min(b, Math.max(a, x)), S = (a, b, x) => { const t
 const caso = (i, j = 0) => { const v = Math.sin(i * 127.1 + j * 269.5 + 311.7) * 43758.5453; return v - Math.floor(v) }
 
 export const BARBE = Object.keys(MODELLI)
-/** Quelle che cambiano la forma della testa: restano anche da lontano, in pochi nastri. */
-export const BARBE_LONTANE = ['barbapiena', 'barbalunga', 'montanara']
 /** La pelle scurita sotto (persone-corpo.js, tipo 8): [barba, baffi]. Chi non c'è è rasato. */
 export const RASATURA = { ricrescita: [.40, .36], barbacorta: [.74, .66], barbaincolta: [.52, .50], barbapiena: [.92, .85], barbalunga: [.95, .9], montanara: [.97, .92], pizzo: [.12, .08], pizzetto: [.12, .72], basettoni: [.14, .08], soli_baffi: [.07, .62], baffoni: [.07, .60], baffetti: [.05, .30] }
 /** Che barba porta un uomo. b: un numero 0..1; maturo: chi ha passato i sessanta o vive in quota. Su tre uomini uno ha la barba, su dieci uno i baffi; gli altri sono rasati, qualcuno da due giorni. */
@@ -20,12 +18,12 @@ const PELLI = {}
 /** La pelle di una delle due teste, pronta per piantarci i peli: si prepara una volta. */
 function pelleDi(testa) { const M = MAGLIE[testa]; if (!M) return null; const g = PELLI[testa]; if (g?.M === M) return g.p; const n = M.V.length, P = new Float32Array(n * 3), N = new Float32Array(n * 3); M.V.forEach((v, i) => { P.set(v.p, i * 3); N.set(v.n, i * 3) }); const p = new Pelle(P, N, M.T, SEGNI[testa], (i) => !M.V[i].fermo); PELLI[testa] = { M, p }; return p }
 const ossaDi = (testa, o) => { const V = MAGLIE[testa].V, l = legame(V[o.tri[0]], V[o.tri[1]], V[o.tri[2]], o.bar[1], o.bar[2]); return () => l }
-/** Per livello: quanti peli tenere, quante volte più larghi, quanti nodi. Da vicino uno per uno, a dieci metri a ciuffi di dodici, oltre solo la massa. */
-const LIVELLI = [[.72, 1.12, 5], [.058, 11, 3], [.0075, 46, 3], [.0024, 80, 2]]
+/** Per livello: quanti peli tenere, quante volte più larghi, quanti nodi. Da vicino uno per uno, più in là a ciuffi di dodici. */
+const LIVELLI = [[.72, 1.12, 5], [.058, 11, 3]] // più in là solo la pelle scurita: i pochi nastri rimasti sembravano schegge
 function* barba(N, liv, testa, seme, nome) {
-  if (liv > 1 && !BARBE_LONTANE.includes(nome) || liv && nome === 'ricrescita') return
+  if (liv > 1 || liv && nome === 'ricrescita') return
   const pelle = pelleDi(testa); if (!pelle) return; const [q, lar, nodi] = LIVELLI[liv], M = MODELLI[nome], lunga = M.lungo.mento > 34, tri = lunga ? 8 : 6, k = liv ? 1 : FOLTO.k < .35 ? .5 : 1 /* solo la qualità più bassa dirada: una barba rada si vede subito */, B = yield* seminaBarba(pelle, nome, { seme, quanti: Math.min(q * k, (liv === 0 ? 26400 / tri : liv === 1 ? 300 : 1e9) / M.peli), guide: liv ? 90 : 0 }), w0 = lar * (k < 1 ? 1.35 : 1), resta = N.fine; N.fine = null; let fatti = 0
-  for (const [i, o] of B.entries()) { if (++fatti % 150 === 0) yield; if (liv && o.matto || liv > 1 && o.baffo) continue
+  for (const [i, o] of B.entries()) { if (++fatti % 150 === 0) yield; if (liv && o.matto) continue
     const nn = liv || lunga ? nodi : Math.min(nodi, 4); let pt = o.p; if (pt.length > nn) pt = Array.from({ length: nn }, (_, j) => o.p[Math.round(j / (nn - 1) * (o.p.length - 1))])
     const w = o.largo * w0, g = caso(i, 9); N.ciocca(pt, pt.map(() => o.n), (t) => w * mis(.72, 1, S(0, .22, t)) * (1 - (liv ? .5 : .82) * t * t), { tinta: caso(i, 34) < o.grigio * .42 ? 4 : g < .2 ? 3 : g > .74 ? 2 : 0, seme: caso(i, 36) * 31.9, molle: o.L > .012 ? Math.min(11, Math.max(1, Math.round(o.L * (o.baffo ? 60 : 115)))) : 0, storta: liv ? 0 : (caso(i, 37) - .5) * 1.1, ossa: ossaDi(testa, o), tonda: .5 }) }
   N.fine = resta
