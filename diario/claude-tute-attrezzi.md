@@ -48,6 +48,8 @@ Le stampe, i calzoni, le divise e i vestiti delle feste sono disegno: zero trian
 - Da seduti, sotto la coscia dell'npc 21 si vede ancora un pezzetto scuro della giacca.
 - A braccia alzate il colletto ora si alza intero (media delle ossa vicine, vela più stretta sulle spalle); resta una piega scura piccola sulla spalla. Con la testa girata o china è a posto.
 - A braccia alzate la manica si strozza alla spalla e si gonfia in mezzo: c'era già prima del colletto.
+  Provato insieme a `claude/spigolo-figure` 58af1533 (copia di prova, non spinta): lì è corretto e il colletto regge.
+- Unendo le due cose c'è un solo conflitto, in `src/persone-corpo.js`, sulle righe `tipo == 2` e `tipo == 3`: tenere tutte e due le righe di `spigolo-figure` e, solo in `tipo == 2`, aggiungere `vela` (la definizione, `&& !vela` in `man`, e `if (vela) q += vec2(.31, .43);` prima di `vec2 f`).
 
 Fogli prima e dopo: `prove/fogli/tute-orlo.jpg`, `tute-seduti.jpg`, `tute-ascella.jpg`, `tute-colletto.jpg` (anche braccia alzate e testa girata).
 
