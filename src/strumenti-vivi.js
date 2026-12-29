@@ -9,7 +9,7 @@ const W = 1024, H = 360, F = 'system-ui, "Segoe UI", Roboto, Arial, sans-serif',
 export const SCALA = { da: 0.78 * PI, lunga: 1.44 * PI }
 /** Le due facce di ogni mezzo: [centro x, fino a, tacche grosse, che numeri]; la prima è il motore, la seconda la strada (km/h). */
 export const QUADRI = {
-  auto: { giri: [7, 7, 1], strada: [220, 11, 20], minimo: 0.8, massimo: 6.4, unita: '×1000/min' },
+  auto: { giri: [7, 7, 1], strada: [240, 6, 40], minimo: 0.8, massimo: 6.4, unita: '×1000/min' },
   gatto: { giri: [24, 6, 4], strada: [30, 6, 5], minimo: 8, massimo: 19, unita: '×100/min' },
   slitta: { giri: [10, 5, 2], strada: [140, 7, 20], minimo: 1.4, massimo: 8.6, unita: '×1000/min' },
 }
@@ -72,7 +72,7 @@ export class Strumenti {
       const k = di === 'auto' ? cruscotto(q.M, q.m.dentro, occhio) : { o: 0, y: 1.778, z: 1.4, a: 0.5 }, gira = [-k.a, PI, 0]; metti(lastra(0.300, 0.1055, [k.o, k.y, k.z], gira, 0.0125, 1), this.u, QUADRO)
       const s = new THREE.Shape(), w = 0.158, h = 0.060, r = 0.016; s.moveTo(-w + r, -h).lineTo(w - r, -h).quadraticCurveTo(w, -h, w, -h + r).lineTo(w, h - r).quadraticCurveTo(w, h, w - r, h).lineTo(-w + r, h).quadraticCurveTo(-w, h, -w, h - r).lineTo(-w, -h + r).quadraticCurveTo(-w, -h, -w + r, -h)
       const g = new THREE.ExtrudeGeometry(s, { depth: 0.018, bevelEnabled: true, bevelSize: 0.003, bevelThickness: 0.003, bevelSegments: 2, curveSegments: 5 }).translate(0, 0, -0.010), piede = new THREE.BoxGeometry(0.11, 0.09, 0.05).translate(0, -0.085, -0.028)
-      for (const p of [g, piede]) { p.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(k.o, k.y, k.z), new THREE.Quaternion().setFromEuler(new THREE.Euler(...gira, 'YXZ')), new THREE.Vector3(1, 1, 1))); const o = new THREE.Mesh(p, new THREE.MeshStandardMaterial({ color: 0x0b0c0e, roughness: 0.62, metalness: 0.05 })); o.name = 'guscio-strumenti'; o.frustumCulled = false; o.userData.senzaPiede = true; casa.add(o); this.maglie.push(o) }
+      for (const p of [g, piede]) { p.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(k.o, k.y, k.z), new THREE.Quaternion().setFromEuler(new THREE.Euler(...gira, 'YXZ')), new THREE.Vector3(1, 1, 1))); const o = new THREE.Mesh(p, new THREE.MeshStandardMaterial({ color: 0x0b0c0e, roughness: 0.62, metalness: 0.05, userData: { insieme: [1, 0, 0] } })); o.name = 'guscio-strumenti'; o.frustumCulled = false; o.userData.senzaPiede = true; casa.add(o); this.maglie.push(o) }
     }
     if (di !== 'slitta') { this.s = tela(480, 300); this.sx = this.s.getContext('2d'); this.schermo = trama(this.s); this.uS = { tFondo: { value: this.schermo }, uAcceso: { value: 1 } }; metti(di === 'auto' ? pezzoDi(q.m.dentro.g, ZONA(0.5, 0.8125, 0.1953)) : lastra(0.296, 0.186, [-0.545, 1.815, 1.285], [0.18, PI + 0.5, 0], 0.0085, 1), this.uS, SCHERMO) }
   }

@@ -373,7 +373,7 @@ export class GuidaAuto {
   alVolante(q, giraV) { const M = q.M, S = M.guido, f = q.f, l = limita(f.lat * 0.9, -7, 7), a = limita(f.acc * 0.9, -7, 8), retro = f.retro && f.v < -0.3, ped = M.volante.z + 0.12, b = { p: [S.o, S.y, S.z], psi: 0, lean: S.lean - a * 0.6, fianco: l, piedi: [{ p: [S.o + 0.11, M.piano, ped], psi: 6, giu: 1, u: 0 }, { p: [S.o - 0.10, M.piano, ped + (f.frena_ ? -0.02 : 0.02)], psi: -4, giu: 1, u: 0 }], mani: [1, -1].map((w) => ({ p: corona(M.volante, w * 74 * R, giraV), k: 1, dove: 'volante' })), guarda: [S.o - f.volante * 2.2, S.y + 0.72, S.z + (retro ? -4 : 5)] }; b.B = busto(b); return b }
   stringe(tu, q, giraV, k, gomiti) {
     const W = q.M.volante; for (const i of [0, 1]) { const w = i ? -1 : 1, a = w * 74 * R + giraV, T = TIENE[i], p = corona(W, w * 74 * R, giraV), h = (x, y, z) => V3(-x, y, -z), su = h(Math.cos(a), -Math.sin(a) * Math.cos(W.pende), -Math.sin(a) * Math.sin(W.pende)), fuori = h(Math.sin(a), Math.cos(a) * Math.cos(W.pende), Math.cos(a) * Math.sin(W.pende)), n = h(0, Math.sin(W.pende), -Math.cos(W.pende)); if (su.y < 0) su.negate()
-      const Y = su.normalize(), Z = fuori.multiplyScalar(0.65).addScaledVector(n, 0.76); Z.addScaledVector(Y, -Z.dot(Y)).normalize(); const X = V3().crossVectors(Y, Z); TB.makeBasis(X, Y, Z).setPosition(-p[0], p[1], -p[2]); tu.dita.per(i, 'barra', TB, T); T.k = k; T.polo.set(...gomiti[i]) } return TIENE
+      const Y = su.normalize(), Z = fuori.multiplyScalar(0.65).addScaledVector(n, 0.76); Z.addScaledVector(Y, -Z.dot(Y)).normalize(); const X = V3().crossVectors(Y, Z); TB.makeBasis(X, Y, Z).setPosition(-p[0], p[1], -p[2]); tu.dita.per(i, 'sbarra', TB, T); T.k = k; T.polo.set(...gomiti[i]) } return TIENE
   }
   inquadra(sc, dt, q) {
     const f = q.f, M = this.M, v = Math.hypot(f.vx, f.vz), va = v > 2 ? Math.atan2(f.vx, -f.vz) : f.rotta, d1 = gira(va - f.rotta), vai = Math.abs(d1) < 1.6 ? f.rotta + d1 * 0.55 : f.rotta; if (sc.salta) sc.yaw = f.rotta; sc.yaw += gira(vai - sc.yaw) * (1 - Math.exp(-dt * 3))
@@ -386,4 +386,4 @@ export class GuidaAuto {
     sc.yaw = Math.atan2(a.x - p.x, p.z - a.z); sc.allarga(dt, 0); const giu = sc.molleggia(dt); sc.fissa = !!sc.d.ripresa?.(p, a); sc.inquadra(p, a, dt, 3.6, 0); sc.c.position.y += giu; if (!sc.fissa) sc.libera?.applica(sc.c, a, (x, z) => M.altezza(x, z))
   }
 }
-const TIENE = [0, 1].map(() => ({ k: 0, p: V3(), q: new THREE.Quaternion(), polo: V3(), presa: 'barra' })), TB = new THREE.Matrix4()
+const TIENE = [0, 1].map(() => ({ k: 0, p: V3(), q: new THREE.Quaternion(), polo: V3(), presa: 'sbarra' })), TB = new THREE.Matrix4()

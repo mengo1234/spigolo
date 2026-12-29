@@ -5,9 +5,9 @@ import { accendi } from './lumi.js'
 
 /** [di lato, da terra, avanti, raggio, forza] per ogni mezzo. */
 export const FASCI = {
-  auto: [[0, 1.3, 6.5, 4.2, 0.95], [0.4, 2.1, 15, 7.5, 0.75], [0, 3.6, 30, 13, 0.45]],
-  slitta: [[0, 1.2, 5, 3.4, 0.9], [0, 2.0, 13, 6.5, 0.6]],
-  gatto: [[0, 1.9, 7.5, 5.5, 1.0], [0, 2.8, 17, 9, 0.75], [0, 4.5, 33, 14, 0.4]],
+  auto: [[0, 1.3, 6.5, 4.4, 2.6], [0.4, 2.3, 15, 8, 2.4], [0, 3.8, 30, 13, 1.7]],
+  slitta: [[0, 1.2, 5, 3.6, 2.2], [0, 2.2, 13, 7, 1.8]],
+  gatto: [[0, 1.9, 7.5, 5.5, 2.4], [0, 3.0, 17, 9, 2.2], [0, 4.8, 33, 14, 1.5]],
 }
 export class Fari {
   constructor() { this.gruppi = new Map(); this.acceso = null }

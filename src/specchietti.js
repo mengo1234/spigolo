@@ -3,7 +3,7 @@
 import * as THREE from 'three'
 import { LUCE } from './luce.js'
 
-export const RIPRESA = { w: 640, h: 192, campo: 34, ogni: 3, lontano: 6000 }
+export const RIPRESA = { w: 640, h: 192, campo: 34, ogni: 4, lontano: 6000 }
 const Q = new THREE.Quaternion(), A = new THREE.Vector3(), B = new THREE.Vector3(), C = new THREE.Vector3(), N = new THREE.Vector3(), M3 = new THREE.Matrix4()
 const VERT = 'attribute float curvo; varying vec3 vP, vN; varying float vC; varying vec4 vE; uniform mat4 uCasa; void main(){ vP=position; vN=normal; vC=curvo; vE=uCasa*vec4(cameraPosition,1.); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }'
 const FRAG = /* glsl */`uniform sampler2D tDietro; uniform vec4 uLunotto, uCampo; uniform float uPronto, uFianco; varying vec3 vP, vN; varying float vC; varying vec4 vE;
@@ -13,7 +13,7 @@ const FRAG = /* glsl */`uniform sampler2D tDietro; uniform vec4 uLunotto, uCampo
       vede=t>0. ? smoothstep(0.,.03,s)*smoothstep(l,l-.03,s)*smoothstep(uFianco,uFianco-.05,abs(h.x)) : 0.;
       vec3 k=vP+d*((uLunotto.x*.45-vP.z)/min(d.z,-.001)); vec2 o=vec2(abs(k.x)-uFianco*.52,k.y-uLunotto.y-.02); float te=smoothstep(.012,-.012,length(max(abs(o)-vec2(.085,.045),0.))-.045); vede*=1.-te; }
     vec2 u=vec2(d.x/max(-d.z,.05)/uCampo.x,(d.y+uCampo.z*-d.z)/max(-d.z,.05)/uCampo.y); vec2 q=clamp(u*.5+.5,vec2(.004),vec2(.996));
-    vec3 r=texture2D(tDietro,q).rgb; float luce=dot(r,vec3(.3,.5,.2)); c=mix(vec3(.05,.052,.055)*mix(.25,luce,.5),r*.86,vede); c=mix(vec3(.10),c,uPronto);
+    vec3 r=texture2D(tDietro,q).rgb; vec3 buio=(texture2D(tDietro,vec2(.3,.35)).rgb+texture2D(tDietro,vec2(.7,.35)).rgb+texture2D(tDietro,vec2(.5,.2)).rgb)*.022; c=mix(buio,r*.92,vede)*uPronto; // l'interno dell'auto prende un filo della luce che c'è fuori
     gl_FragColor=vec4(c,1.);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
@@ -31,10 +31,15 @@ export function specchiDi(q) {
   }
   if (!P.length) return null; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(NO, 3)); g.setAttribute('curvo', new THREE.Float32BufferAttribute(K, 1)); return g
 }
+/** Chi guida gli specchi se li regola: ognuno mira dal suo occhio al lunotto, o alla strada dietro lungo il fianco. */
+function mira(g, e, lunotto) {
+  const P = g.attributes.position, K = g.attributes.curvo, O = g.attributes.normal, gruppi = new Map(); for (let i = 0; i < P.count; i++) { const k = K.getX(i) < 0.5 ? 0 : Math.sign(P.getX(i)); if (!gruppi.has(k)) gruppi.set(k, []); gruppi.get(k).push(i) }
+  for (const [k, L] of gruppi) { const c = new THREE.Vector3(); for (const i of L) c.add(A.fromBufferAttribute(P, i)); c.divideScalar(L.length); B.copy(c).sub(A.fromArray(e)).normalize(); if (k === 0 && lunotto) C.fromArray(lunotto).sub(c).normalize(); else C.set(k * 0.16, -0.07, -1).normalize(); N.copy(C).sub(B).normalize(); const bombato = k ? 0.6 : 0; for (const i of L) { A.fromBufferAttribute(P, i).sub(c); A.addScaledVector(N, -A.dot(N)).multiplyScalar(bombato).add(N).normalize(); O.setXYZ(i, A.x, A.y, A.z) } }
+}
 let bersaglio = null, occhio = null
 export class Specchietti {
-  constructor(q, casa) {
-    this.q = q; this.n = 0; const g = specchiDi(q); if (!g) return; const t = Math.tan(RIPRESA.campo * Math.PI / 360), d = q.auto ? q.m.dentro : null
+  constructor(q, casa, occhio_) {
+    this.q = q; this.n = 0; const g = specchiDi(q); if (!g) return; mira(g, occhio_, q.auto ? [0, (q.m.dentro.lunotto[1] + q.m.dentro.lunotto[3]) / 2, (q.m.dentro.lunotto[0] + q.m.dentro.lunotto[2]) / 2] : null); const t = Math.tan(RIPRESA.campo * Math.PI / 360), d = q.auto ? q.m.dentro : null
     if (!bersaglio) { bersaglio = new THREE.WebGLRenderTarget(RIPRESA.w, RIPRESA.h, { type: THREE.HalfFloatType, generateMipmaps: false }); bersaglio.texture.colorSpace = THREE.SRGBColorSpace; bersaglio.isXRRenderTarget = true /* gli stessi programmi dello schermo, come in fabbrica.js */; occhio = new THREE.PerspectiveCamera(RIPRESA.campo, RIPRESA.w / RIPRESA.h, 0.4, RIPRESA.lontano); occhio.userData.occhio = true }
     this.u = { tDietro: { value: bersaglio.texture }, uCasa: { value: new THREE.Matrix4() }, uPronto: { value: 0 }, uCampo: { value: new THREE.Vector4(t * RIPRESA.w / RIPRESA.h, t, 0.06, 0) }, uLunotto: { value: d && d.coda !== 'cabina' ? new THREE.Vector4(d.lunotto[0], d.lunotto[1], d.lunotto[2], d.lunotto[3]) : new THREE.Vector4() }, uFianco: { value: (d?.fianco ?? 1) * 0.86 } }
     this.o = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: this.u, vertexShader: VERT, fragmentShader: FRAG, side: THREE.DoubleSide })); this.o.name = 'specchietti'; this.o.frustumCulled = false; this.o.userData.senzaPiede = true; casa.add(this.o); this.casa = casa
