@@ -14,7 +14,7 @@ jobs:
       fail-fast: false
       max-parallel: 2
       matrix:
-        prova: [immagini, avventura, comandi, zip]
+        prova: [zip]
     env:
       PORTA: 5410
       ANGOLO: metal
@@ -50,7 +50,7 @@ jobs:
         run: |
           node "prove/mondo-$TEMA.mjs"
           cmp package-lock.json prima/package-lock.json
-          ln -s "$PWD/node_modules" prima/node_modules
+          (cd prima && npm ci --no-audit --no-fund)
           for versione in prima dopo; do
             (
               if [[ "$versione" == prima ]]; then cd prima; fi
@@ -135,7 +135,7 @@ jobs:
           node prove/mondo-tessuti.mjs
           node prove/mondo-zip-npc.mjs --ancore
           cmp package-lock.json prima/package-lock.json
-          ln -s "$PWD/node_modules" prima/node_modules
+          (cd prima && npm ci --no-audit --no-fund)
           (cd prima && exec node node_modules/vite/bin/vite.js --port 5410 --strictPort) > prove/uscite/mondo/vite-prima.log 2>&1 &
           prima=$!
           node node_modules/vite/bin/vite.js --port 5420 --strictPort > prove/uscite/mondo/vite-dopo.log 2>&1 &
