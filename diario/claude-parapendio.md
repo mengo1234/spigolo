@@ -36,6 +36,13 @@ Pagina `prove/parapendio-studio.html`, corpo e mani veri: `giro-mac.sh montagna-
 ## Primo giro nel gioco, 52530926109: volo interrotto
 La prova girava il vento contro e premeva subito, ma il gioco guarda la media del vento e rifiutava, con ragione. Ora la prova aspetta. Vista la corsa a piedi: bella, ma lo zaino normale spuntava sopra l'imbrago (corretto). Con bufera e nevicata non si parte. Dall'alto, in Ultra sul Mac: 189, 131 e 127 ms; manca il confronto con prima.
 
+## Secondo giro nel gioco, 52532895353: partenza bella, volo finito contro una casa
+Visti in partita: vela stesa, tirata e corsa sugli sci, stacco, posa seduta, mani sulle maniglie (scarto 1–2 cm), virata, corsa a piedi senza zaino doppio. **Non visti: un volo alto, lo stallo, l'atterraggio.**
+- **Difetto vero, corretto:** il prato di -248,-815 guardava un albergo a 167 m ed era troppo piano: si volava a 5 m sopra gli sciatori e poi dentro la facciata in 17 s. Ora un prato vale solo se chi plana si stacca dal pendio e non ha case davanti. Restano sei prati; 12 partenze su 12 volano da 167 a 469 s (Node).
+- **La prova mentiva:** diceva «tutto bene» dopo lo schianto. Ora boccia chi cade o vola meno di un minuto, e parte da un prato alto.
+- **Da migliorare:** il pilota di prova arriva entro 22 m dal bersaglio 5 volte su 12, con molti atterraggi duri.
+- In volo, Ultra sul Mac: 166 ms, 176 senza vela: la vela non si sente, il gioco lì è già pesante.
+
 ## Da vedere in partita
 - La persona vera: posa seduta, mani sulle maniglie, corsa a piedi, scarponi. Nei disegni c'è una sagoma: non dicono niente su questo.
 - La camera in volo, la neve all'atterraggio, i suoni, il cartellino dei tasti.
