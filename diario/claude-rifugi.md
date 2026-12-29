@@ -223,3 +223,9 @@ A calpestio: una riga mia in `raccogli`: se `geometry.userData.vero` c'è, si se
 - La Scala dei Diavoli (`SCALA` in `krampus-posti.js`, forme in `krampus-salti.js`, `node prove/krampus-salti.mjs`): cinque salti in fila sulla parete nord, da 6 a 42 m di volo (3,3 s). Parte da (310, 1180), si arriva in pista a (179, 1047). Solo conti con la fisica del gioco, non vista in partita.
 - A chi tiene `fabbrica.js`: `aParte()` adesso tiene fino a due lavoratori dei Krampus insieme; `krampus-villaggio.js` chiede tre pezzi alla volta invece di uno. Per rifugi e case niente cambia.
 - `krampus-cartello.js`: la scritta d'arrivo è più piccola e sta nel suo riquadro.
+
+## 29 dicembre, notte: difetti visti nelle foto del villaggio
+- Neve che si apriva (triangoli scuri sulla Gola e sul Batacchio): i riquadri di una maglia a livelli diversi non combaciavano sul confine. Ora i punti del confine stanno fermi (`krampus-snelle.js`). Prova `prove/krampus-assi.mjs`: guarda ogni rampa dall'alto, anche coi riquadri a livelli alterni; prima 1288 e 1074 punti scoperti, ora zero. Tempo del lavoratore uguale. Da rivedere nelle foto.
+- Gerla: le gomme davanti bucavano la rampa di qualche centimetro, abbassate.
+- Mucche: chiazze lisce perché il 13,2% del pelo stava sotto la pelle, ora 1,6% (`gusci=10000` nella scheda, gli altri animali non cambiano). Da rivedere nelle foto e da misurare sulla scheda grafica.
+- A regia / a chi tiene `src/disegni.js`: in `muratura()` la riga `reflectedLight.indirectDiffuse+=diffuseColor.rgb*vec3(1.,.95,.88)*(.05+.42*su*su)` (e quella di `st==14`) è il riflesso del sole sulla neve, ma non si spegne di notte: nello studio, di sera, neve e muri delle case restano circa il doppio più chiari del prato. Proposta: moltiplicarle per `mix(1.,.08,uGiorno.w)` (`uGiorno` c'è già in quello shader). Cambia tutte le case del gioco di notte: non l'ho toccata.
