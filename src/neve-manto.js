@@ -21,7 +21,7 @@ function piano(id, F, g, tavola) {
   }
   // riempire le conche: si alza tutto al massimo dei vicini e poi si torna giù (chiusura), entro 26 mm
   const alza = (A, seg) => { const B = new Float32Array(A.length), R = 0.026; for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const k = j * nx + i; let m = A[k]; for (let q = j; q >= 0 && Z[j] - Z[q] < R; q--) for (let p = 0; p < nx; p++) { const o = q * nx + p; if (Math.abs(X[o] - X[k]) < R * 0.7) m = seg > 0 ? Math.max(m, A[o]) : Math.min(m, A[o]) } for (let q = j + 1; q < nz && Z[q] - Z[j] < R; q++) for (let p = 0; p < nx; p++) { const o = q * nx + p; if (Math.abs(X[o] - X[k]) < R * 0.7) m = seg > 0 ? Math.max(m, A[o]) : Math.min(m, A[o]) } B[k] = m } return B }
-  const alto = (tavola ? F.alto : F.alto) + 0.034; for (let k = 0; k < Y.length; k++) if (Y[k] > alto) { Y[k] = alto; via[k] = 2 }
+  for (let k = 0; k < Y.length; k++) { const w = W[(k / nx) | 0], alto = w.y + w.sp + 0.034; if (Y[k] > alto) { Y[k] = alto; via[k] = 2 } } // la quota si misura dal dorso di quel punto: in punta lo sci sale
   const C = alza(alza(Y, 1), -1); for (let k = 0; k < C.length; k++) C[k] = lim(C[k] - Y[k], 0, 0.017)
   if (tavola) for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const k = j * nx + i, r = Math.hypot(X[k] * 0.86, Math.abs(Z[j]) - 0.275); C[k] = Math.max(C[k], 0.013 * Math.exp(-(((r - 0.10) / 0.028) ** 2))) }
   const M = []; for (let j = 0; j + 1 < nz; j++) for (let i = 0; i + 1 < nx; i++) { const a = j * nx + i, b = a + 1, c = a + nx, d = c + 1; if (via[a] === 1 || via[b] === 1 || via[c] === 1 || via[d] === 1) continue; M.push(a, c, b, b, c, d) }

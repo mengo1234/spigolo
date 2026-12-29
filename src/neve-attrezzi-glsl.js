@@ -8,7 +8,7 @@ export const uniformiNeve = (pezzo = 0, piede = 0) => ({ uZone: v4(4), uStatoN: 
 export const GRUMI = /* glsl */`
   float casoG(vec3 p){ return fract(sin(dot(p,vec3(12.98,78.23,37.72)))*43758.5); }
   float grumoN(vec3 p){ vec3 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); vec2 e=vec2(0.,1.); return mix(mix(mix(casoG(i),casoG(i+e.yxx),f.x),mix(casoG(i+e.xyx),casoG(i+e.yyx),f.x),f.y),mix(mix(casoG(i+e.xxy),casoG(i+e.yxy),f.x),mix(casoG(i+e.xyy),casoG(i+e.yyy),f.x),f.y),f.z); }
-  float sogliaN(float k, float su){ return 1.02-.95*k-.30*smoothstep(-.3,.8,su)*smoothstep(0.,.3,k); }`
+  float sogliaN(float k, float su){ return 1.02-.86*k-.34*smoothstep(.05,.75,su)*smoothstep(0.,.3,k)+.34*(1.-smoothstep(-.1,.45,su)); } // sui fianchi dritti scivola via: resta a chiazze`
 
 export const VERTICE = /* glsl */`
   uniform vec4 uZone[4], uStatoN[2]; uniform float uPiede, uPezzoN; varying vec4 vNz;
@@ -33,14 +33,14 @@ export const POSTO = /* glsl */`
 
 /** Nel colore, dopo che si sa di che cosa è fatto il pezzo. */
 export const COLORE = /* glsl */`
-  if(uPezzoN>.5&&cosa!=2&&cosa!=3){ float qN=vNz.x*(1.+.45*aderisce), crosta=vNz.y, umida=vNz.z, bagnata=vNz.w; if(cosa==1) qN*=.35;
+  if(uPezzoN>.5&&cosa!=2&&cosa!=3){ float qN=vNz.x*(1.+.45*aderisce), crosta=vNz.y, umida=vNz.z, bagnata=vNz.w; if(cosa==1) qN*=.18; else if(int(uPezzoN+.5)==5&&cosa!=8&&cosa!=9) qN*=.84; /* il guscio liscio ne tiene meno di stoffa e cuoio */
     vec3 tN=mix(mix(vec3(.84,.885,.955),vec3(.67,.735,.82),umida*.75),vec3(.60,.70,.79),crosta*.8);
     #ifndef LEGGERA
     float px=length(fwidth(vO)), su=vNo.y; vec3 o=vO*31.; float g2=.5, g3=.5, g=.5, n=0.;
     if(px<.02&&qN>.004){ float fine=1.-smoothstep(.0006,.003,px); g2=grumoN(o*2.42+5.); g3=mix(.5,grumoN(o*6.1+9.),1.-smoothstep(.002,.008,px)); float g4=mix(.5,grumoN(o*23.+3.),fine); g=.5*grumoN(o)+.3*g2+.2*g3+.09*(g4-.5); float so=sogliaN(min(qN,1.),su); n=smoothstep(-.012-px*6.,.02+px*6.,g-so); 
       float orlo=n*(1.-smoothstep(.03,.13,g-so)); // il bordo è più sottile: si intravede sotto e fa un filo d'ombra
       tN*=1.-.16*orlo*fine; gPende=mix(gPende,vec2(g2-.5,g3-.5)*(.9-.5*crosta)+vec2(g4-.5,g3-g4)*.5*fine,n*vic); tN*=.93+.10*g2+.08*(g4-.5)*fine; }
-    float media=smoothstep(.03,.95,qN+.24*smoothstep(-.3,.8,su)*smoothstep(0.,.3,qN)); n=mix(n,media,smoothstep(.004,.018,px));
+    float media=smoothstep(.03,.95,qN+.24*smoothstep(.05,.75,su)*smoothstep(0.,.3,qN))*mix(.28,1.,smoothstep(-.1,.45,su)); n=mix(n,media,smoothstep(.004,.018,px));
     if(vic>0.&&bagnata+umida*qN>.02){ // si scioglie: velo d'acqua attorno alle chiazze, e gocce
       float bg=max(bagnata*smoothstep(.2,.55,us.g+.25*bagnata),umida*qN*smoothstep(.10,.0,abs(g-.45)))*(1.-n)*vic, h1; vec2 gc=p*190., gi=floor(gc); h1=fract(sin(dot(gi,vec2(127.1,311.7)))*43758.5453); float h2=fract(h1*57.31), r=.10+.32*h2*h2; vec2 gd=fract(gc)-.5-(vec2(h2,fract(h1*91.7))-.5)*(.9-2.*r)*.9;
       float gg=(1.-smoothstep(r*.82,r,length(gd)))*step(h1,(bagnata*.62+bg*.3)*smoothstep(-.3,.6,su))*(1.-n)*(1.-smoothstep(.25,.7,max(fwidth(gc.x),fwidth(gc.y))));

@@ -9,7 +9,7 @@ export const ZONE = ['spatola', 'davanti', 'puntale', 'talloniera', 'dietro', 's
 const [SPATOLA, DAVANTI, PUNTALE, TALLONIERA, DIETRO, SOTTO, FIBBIE, ROTELLA] = ZONE.map((_, i) => i)
 //                 spat  dav   punt  tall  diet  sotto fibb  rot
 const SPRUZZO = [0.16, 0.50, 0.62, 0.52, 0.36, 0.00, 0.34, 0.10] // la curva: arriva dove c'è un ostacolo che la ferma
-const FRESCA =  [0.55, 0.86, 1.00, 0.95, 0.82, 0.15, 0.85, 0.70] // la spatola galleggia e resta più scoperta
+const FRESCA =  [0.50, 0.80, 0.92, 0.86, 0.74, 0.15, 0.72, 0.60] // la spatola galleggia e resta più scoperta
 const DERAPA =  [0.08, 0.34, 0.58, 0.44, 0.26, 0.00, 0.40, 0.05]
 const CADUTA =  [0.70, 0.86, 0.98, 0.95, 0.84, 0.30, 0.95, 0.80]
 const VENTO =   [1.00, 0.62, 0.10, 0.08, 0.40, 0.00, 0.30, 0.20] // il puntale e lo scarpone riparano quello che hanno dietro
