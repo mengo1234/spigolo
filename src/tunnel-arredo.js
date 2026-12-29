@@ -38,7 +38,7 @@ function geode(seme) {
   for (let i = 0; i < 11; i++) { const a = i * 2.4 + seme, e = i ? 0.35 + 0.75 * caso(seme, i) : 0.05, o = i ? 0.05 + 0.11 * caso(seme, i + 20) : 0; lancia(V(cos(a) * o, sin(a) * o, 0), V(cos(a) * sin(e), sin(a) * sin(e), cos(e)), (i ? 0.20 : 0.42) + 0.16 * caso(seme, i + 40), 0.030 + 0.030 * caso(seme, i + 60), i + seme) }
   for (let i = 0; i < 16; i++) { const a = i * 2.4 + seme * 1.3, o = 0.10 + 0.13 * caso(seme, i + 80); lancia(V(cos(a) * o, sin(a) * o, -0.05), V(cos(a) * 0.45, sin(a) * 0.45, 0.9).normalize(), 0.07 + 0.09 * caso(seme, i + 100), 0.040 + 0.035 * caso(seme, i + 120), i * 1.7) } // la crosta attorno, dove escono dalla parete
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.computeVertexNormals()
-  const n = P.length / 3, L = new Float32Array(n), N = g.attributes.normal; for (let i = 0; i < n; i++) { const f = N.getX(i) * 0.5 + N.getY(i) * 0.75 + N.getZ(i) * 0.2, d = hypot(P[i * 3], P[i * 3 + 1], P[i * 3 + 2]); L[i] = (0.55 + 0.55 * f + 0.16 * sin(f * 23)) * (0.35 + 1.5 * min(1, d / 0.5)) } g.userData.faccia = L; return g // ogni faccia prende la luce a modo suo, le punte di più
+  const n = P.length / 3, L = new Float32Array(n), N = g.attributes.normal; for (let i = 0; i < n; i++) { const f = N.getX(i) * 0.5 + N.getY(i) * 0.75 + N.getZ(i) * 0.2, d = hypot(P[i * 3], P[i * 3 + 1], P[i * 3 + 2]); L[i] = (0.72 + 0.36 * f + 0.14 * sin(f * 23)) * (0.35 + 1.5 * min(1, d / 0.5)) } g.userData.faccia = L; return g // ogni faccia prende la luce a modo suo, le punte di più
 }
 /** Un vecchio sci di legno, punta in su: lungo y, soletta verso −z. */
 function sciVecchio() {
