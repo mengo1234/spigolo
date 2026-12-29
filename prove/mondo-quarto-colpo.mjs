@@ -348,6 +348,15 @@ async function riprendi(){
       // Raggruppa le viste per avere due sequenze continue per ogni caso.
       sequenza.sort((a,b)=>a.dopo.localeCompare(b.dopo))
       writeFileSync(out+'quarto-colpo-coppie.json',JSON.stringify(sequenza,null,2))
+      // Mostra entrambe le finestre a metà velocità senza interpolazione.
+      const {affianca}=await import('./mondo-video.mjs')
+      const titoli=sequenza.map(({prima,dopo,titolo})=>{
+        const f=Number(titolo.split(' ').at(-1))
+        const colpo=f<100?'2°':'4°'
+        const nome=titolo.replace('quarto-','').replace('-a ',' + ').replace('-b ',' − ')
+        return {prima,dopo,titolo:colpo+' impulso · '+nome+' · 0,5×'}
+      })
+      await affianca(p,titoli,out+'quarto-colpo.ivf',30)
     }
   }finally{await browser.close()}
 }
