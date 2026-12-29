@@ -4,7 +4,7 @@
 import * as THREE from 'three'
 import { Krampus } from './krampus.js'
 import { pistaDi, posti } from './krampus-giornata.js'
-import { KrampusCorpo, KRAMPUS } from './krampus-corpo.js'
+import { KrampusCorpo } from './krampus-corpo.js'
 import { Mosse } from './krampus-mosse.js'
 import { Guida } from './krampus-guida.js'
 import { Corpo, B } from './movimenti.js'
@@ -16,15 +16,6 @@ import { vivo } from './vivo.js'
 const PI = Math.PI, lim = (x, a, b) => Math.min(b, Math.max(a, x)), gira = (a) => Math.atan2(Math.sin(a), Math.cos(a)), V = () => new THREE.Vector3(), A = V(), DIR = V(), OX = CENTRO.x, OZ = CENTRO.z
 /** Da che distanza c'è il villaggio, da che distanza chi ci vive ha un corpo, e quanti corpi insieme. */
 const LONTANO = { villaggio: 950, corpo: 95, via: 130, corpi: 7 }
-/** Chi porta quale maschera. Finché le altre non ci sono, le due fatte con altro pelo e altre corna: si riconosce chi è dalla stazza. */
-const VESTE = {
-  murl: 'capo', vroni: 'destro',
-  zottel: { ...KRAMPUS.capo, forma: { petto: .7, robusto: 1, spalle: .5 }, corna: { tipo: 'caprone', lunghe: .7 }, pelo: { ...KRAMPUS.capo.pelo, scuro: [.045, .024, .012], chiaro: [.30, .19, .10], macchie: .5, seme: 31 } },
-  zack: { ...KRAMPUS.destro, forma: { petto: .2, robusto: 0, spalle: .35 }, corna: { tipo: 'stambecco', lunghe: 1.15 }, pelo: { ...KRAMPUS.destro.pelo, scuro: [.012, .012, .014], chiaro: [.55, .55, .56], macchie: .25, seme: 41 } },
-  perchta: { ...KRAMPUS.destro, forma: { donna: 1, petto: .5, robusto: .45, spalle: .2 }, corna: { tipo: 'caprone', lunghe: .6 }, pelo: { ...KRAMPUS.destro.pelo, scuro: [.10, .085, .07], chiaro: [.62, .56, .47], macchie: .8, seme: 53 } },
-  ploff: { ...KRAMPUS.capo, forma: { petto: .8, robusto: .9, spalle: 1 }, corna: { tipo: 'caprone', lunghe: 1.1 }, pelo: { ...KRAMPUS.capo.pelo, scuro: [.02, .018, .017], chiaro: [.10, .085, .07], macchie: .3, seme: 61 } },
-  lumpi: { ...KRAMPUS.destro, forma: { petto: .1, robusto: .1, spalle: .1 }, corna: { tipo: 'stambecco', lunghe: .55 }, pelo: { ...KRAMPUS.destro.pelo, scuro: [.09, .045, .02], chiaro: [.42, .30, .17], macchie: .6, seme: 71 } },
-}
 /** Quanta luce c'è a quell'ora: la giornata la sente così, non guarda l'orologio. */
 const luceDi = (h) => { const q = (a, b) => { const t = lim((h - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) }; return q(6.6, 8.2) * (1 - q(16.4, 17.9)) }
 const GESTO = { ride: 'ride', petto: 'vanto', accusa: 'fissa', saluta: 'rispetto', applaude: 'ride' }
@@ -114,7 +105,7 @@ export class KrampusScena {
   corpi(dt, camera) {
     const p = camera.position; for (const k of this.K.L) {
       const l = Math.hypot(k.x - p.x, k.z - p.z), v = this.vivi.get(k.id), su = !k.nascosto && l < (v?.corpo.gruppo.visible ? LONTANO.via : LONTANO.corpo)
-      if (!v) { if (su && !this.nasce && this.M.persone?.righe?.length > 4) { this.nasce = true; const segno = { vero: false, corpo: { gruppo: {} } }; this.vivi.set(k.id, segno); KrampusCorpo.nasce(KRAMPUS[k.id] ?? VESTE[k.id], this.M).then(async (c) => { if (!c) { this.vivi.delete(k.id); return } c.suona = (i, forza, q) => { if (k.campane) vivo.manda('krampus:campana', { chi: k.id, i, forza, quale: q.nome, x: k.x, z: k.z }) }; c.gruppo.visible = false; this.G.add(c.gruppo); await compilaPrima(c.gruppo).catch(() => {}); this.vivi.set(k.id, new Vivo(this, k, c)) }).catch((e) => console.error('krampus', k.id, e)).finally(() => { this.nasce = false }) } continue }
+      if (!v) { if (su && !this.nasce && this.M.persone?.righe?.length > 4) { this.nasce = true; const segno = { vero: false, corpo: { gruppo: {} } }; this.vivi.set(k.id, segno); KrampusCorpo.nasce(k.id, this.M).then(async (c) => { if (!c) { this.vivi.delete(k.id); return } c.suona = (i, forza, q) => { if (k.campane) vivo.manda('krampus:campana', { chi: k.id, i, forza, quale: q.nome, x: k.x, z: k.z }) }; c.gruppo.visible = false; this.G.add(c.gruppo); await compilaPrima(c.gruppo).catch(() => {}); this.vivi.set(k.id, new Vivo(this, k, c)) }).catch((e) => console.error('krampus', k.id, e)).finally(() => { this.nasce = false }) } continue }
       if (!v.vero) continue; if (su && !v.corpo.gruppo.visible) v.guida.torna(); v.corpo.gruppo.visible = su; if (su) v.passo(dt, l, this.tuM)
     }
   }
