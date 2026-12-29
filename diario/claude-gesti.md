@@ -100,3 +100,9 @@ Aperti: causa della grafica persa sul Mac; `atleta.js` (bacino sul pendio, salto
 
 ### 29 dicembre, visto nello studio (Mac 52520673182)
 Bomba muove spalle, peso e testa insieme alle braccia; Toni usa tutte e due le mani e il guanto non entra più nella giacca. I turni di parola della folla sono più morbidi. La prova degli accenti usa ora quelli della voce: vedi `claude-giornata.md`.
+
+### Braccia conserte di chi parla, 29 dicembre, visto nello studio (Mac 52548440966)
+- `conserte(id)` in `src/gesti-vivi.js` dà le misure di ognuno: più avanti con petto grosso o piumino, alle donne tutte e due le mani posate sopra. La mano piega sul braccio opposto.
+- `incrocia()`: le braccia girano con le spalle, ognuna per conto suo. Prima gli avambracci si staccavano di 10 cm e più, e se una mano gesticolava l'altra affondava nella giacca. Ora fra le ossa ci sono 2-4 cm.
+- `src/corpo-attore.js`: chi incrocia le braccia porta avanti le spalle, come la gente.
+- Limiti: da 80 cm la mano di sotto di Greta e Ilse entra un poco nella manica; in Sepp la mano di sopra resta quasi coperta dai polsini.

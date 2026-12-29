@@ -77,3 +77,5 @@ In più, misurato: **chi entra nella sala rispunta subito fuori.** Nel paese del
 - **Gente che affondava nella rampa della cabinovia:** il piano del pranzo finiva in cima alla scala e quello dopo ripartiva da terra. Ora riscendono. Era già su main; adesso la prova conta i quadri col corpo sotto terra.
 - **`prove/gesti-vivi.mjs`:** gli accenti della parte 3 sono quelli della voce (`accenti` di `labbra-voce.js`), non più la stima dalle lettere. Main aveva cambiato i tempi stimati: la vecchia misura dava 1,06, la nuova 1,21 con la stessa soglia (1,15). Con gli accenti spostati apposta di 0,4 o 0,7 s dà da 0,99 a 1,13 e boccia.
 - Limiti: con gli sci dritti chi li porta non li scansa da chi gioca (gli agganci di `sci-in-spalla.js` valgono solo in spalla); sulla scala della cabinovia ci si sfiora ancora ogni tanto.
+
+- **Boccale passato, visto nello studio** (Mac 52544057862, dall'altra testata): la cameriera lo posa in testa, chi sta di fronte lo spinge, chi sta in mezzo lo prende e se lo avvicina. La forchetta resta in mano a chi spinge.
