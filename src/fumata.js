@@ -147,7 +147,7 @@ export class Fumata {
   segui(tu, o) {
     const s = this.stato, D = tu.dita; if (!D?.pronte) return; const su = (g, si, i, nome) => { if (!g) return; g.visible = !!si; if (si) { D.dove(i, nome, M); M.decompose(g.position, g.quaternion, g.scale) } }
     if (s.canna === 'labbra') { const K = this.K; if (!tu.viso?.labbra(K.L)) return; POSTI.bocca(K, 1, this.a, 1); const P = D.posto(1, 'spinello'); N.compose(this.a.p, this.a.q, UNO); if (P) N.multiply(P); o.canna.visible = true; N.decompose(o.canna.position, o.canna.quaternion, o.canna.scale) } else if (s.canna !== 'aria') su(o.canna, s.canna === 'mano', 1, 'spinello')
-    su(o.accendino, s.accendino, 0, 'accendino'); su(o.guanti, s.guanti, 0, 'paioGuanti'); su(o.scatoletta, s.scatoletta, 0, 'scatoletta'); su(o.bustina, s.bustina === 'mano', 1, 'bustina'); if (s.monete !== 'sua') su(o.monete, s.monete === 'mano', 0, 'monetine')
+    su(o.accendino, s.accendino, 0, 'accendino'); su(o.guanti, s.guanti, 0, 'paioGuanti'); su(o.scatoletta, s.scatoletta, 0, 'scatoletta'); su(o.bustina, s.bustina === 'mano', 1, 'bustina'); su(o.monete, s.monete === 'mano', 0, 'monetine') // quando le ha prese lui, sono le sue a vedersi
   }
   /** Quanto manca, in metri, fra la bocca della canna e le labbra: serve alle prove. */
   scarto(tu, canna) { return tu.viso?.labbra(OF) ? canna.position.distanceTo(OF) : NaN }
