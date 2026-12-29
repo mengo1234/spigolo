@@ -8,14 +8,14 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import puppeteer from 'puppeteer-core'
 const E = process.env, versione = process.argv[2] === 'prima' ? 'prima' : 'dopo', parti = process.argv.slice(3), dir = E.USCITE ?? 'prove/uscite/spigolo'; mkdirSync(dir, { recursive: true })
 const vuole = (n) => !parti.length || parti.includes(n), W = +(E.L ?? 1920), H = +(E.A ?? 1080)
-const b = await puppeteer.launch({ executablePath: E.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 900000, args: ['--enable-gpu', `--use-angle=${E.ANGOLO ?? 'd3d11'}`, '--ignore-gpu-blocklist', '--enable-unsafe-swiftshader', '--no-sandbox', '--autoplay-policy=no-user-gesture-required'] })
+const b = await puppeteer.launch({ executablePath: E.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 2200000, args: ['--enable-gpu', `--use-angle=${E.ANGOLO ?? 'd3d11'}`, '--ignore-gpu-blocklist', '--enable-unsafe-swiftshader', '--no-sandbox', '--autoplay-policy=no-user-gesture-required'] })
 let male = 0; const tutto = { versione }
 try {
   const p = await b.newPage(); await p.evaluateOnNewDocument((l) => { window.__gente = l; let s = 20261229; Math.random = () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296 }, E.LIVELLO ?? 'ultra')
   await p.setViewport({ width: W, height: H }); let n = 0; p.on('pageerror', (e) => { male++; if (n++ < 8) console.log('ERR', (e.stack ?? e.message).split('\n').slice(0, 4).join(' | ')) }); p.on('console', (m) => { if (/^\[prova\]|corpi in pista|media/.test(m.text())) console.log(m.text().slice(0, 600)) })
   await p.exposeFunction('salva', (nome, foto) => { writeFileSync(`${dir}/distanza-${versione}-${nome}.jpg`, Buffer.from(foto.split(',')[1], 'base64')); console.log('foto', nome) })
-  await p.goto(`http://127.0.0.1:${E.PORTA ?? 5410}/`); await p.waitForFunction('window.__s?.scena && document.body.dataset.vivo', { timeout: 180000 })
-  await p.evaluate(() => { __s.scena.bloccaQualita = true; document.getElementById('giretto').click() }); await p.waitForFunction("document.body.dataset.schermo === 'sci' && !document.body.classList.contains('sipario') && __s.scena.modo === 'libero' && __s.S.gente?.pronti && __s.S.gente?.fermiPronti", { timeout: 420000 })
+  await p.goto(`http://127.0.0.1:${E.PORTA ?? 5410}/`); await p.waitForFunction('window.__s?.scena && document.body.dataset.vivo', { timeout: 600000 })
+  await p.evaluate(() => { __s.scena.bloccaQualita = true; document.getElementById('giretto').click() }); await p.waitForFunction("document.body.dataset.schermo === 'sci' && !document.body.classList.contains('sipario') && __s.scena.modo === 'libero' && __s.S.gente?.pronti && __s.S.gente?.fermiPronti", { timeout: 900000 })
   await p.addStyleTag({ content: 'body > *:not(canvas):not(:has(canvas)) { visibility: hidden !important } .schermo, .schermo * { visibility: hidden !important }' })
   await p.evaluate(async (livello) => {
     const S = __s.S, sc = __s.scena, M = sc.ap, G = S.gente, dormi = (ms) => new Promise((r) => setTimeout(r, ms)), disegna = sc.disegna.bind(sc); S.fase = 'foto'; sc.passo = () => {}; sc.disegna = () => {}
@@ -42,7 +42,7 @@ try {
   }, E.LIVELLO ?? 'ultra')
   console.log('livello', await p.evaluate(() => __q.livello))
 
-  if (vuole('conta')) for (const posto of ['pista', 'fila', 'terrazza', 'paese']) {
+  if (vuole('conta')) for (const posto of E.POSTI?.split(',') ?? ['pista', 'fila', 'terrazza', 'paese']) {
     const r = await p.evaluate(async (posto) => {
       const { sc, M, G, P, d, occhio, sposta, conta, foto, info } = __q, alto = (x, z, h) => [x, M.altezza(x, z) + h, z]; let x, z, X, Z, h = 2.2
       if (posto === 'pista') { const Q = G.percorsi, L = G.quanta.punti, voto = (p) => L.reduce((a, q) => a + (Math.hypot(q.x - p.x, q.z - p.z) < 110 ? q.peso : 0), 0), m = L.filter((p) => p.s > 60 && p.s < Q[p.q].lunga - 300).map((p) => [voto(p), p]).sort((a, b) => b[0] - a[0])[0][1], v = Q[m.q]; [x, z] = v.p(m.s); [X, Z] = v.p(m.s + 30) }
