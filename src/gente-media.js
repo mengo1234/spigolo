@@ -141,7 +141,7 @@ const COLORE = /* glsl */`
   { float n = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))); if (vCop >= 0. ? n > vCop : n < -vCop) discard; }
   int strato = int(vTipo / 16. + .01), tipo = int(mod(vTipo + .1, 16.)); vec3 col = pow(vTinta.rgb, vec3(2.2)), gNorm = vec3(.5, .5, 1.); gStoffa = 0.; gVello = 0.; gAlt = 0.; gOcc = 1.; gRuvido = .8; gLente = vec3(0.);
   float pmm = length(fwidth(vRest)) * 600.;
-  if (tipo == 1) { vec4 a = suo(4), b = suo(5), c = suo(6); gRuvido = .8; giaccaNeve(col = a.rgb, a.rgb, b.rgb, c.rgb, int(a.w + .5 * sign(a.w + .5)), b.w > .5, false, max(pmm, 12.), 0., .5, .5, 0.); }
+  if (tipo == 1) { vec4 a = suo(4), b = suo(5), c = suo(6); gRuvido = .8; col = a.rgb; giaccaNeve(col, a.rgb, b.rgb, c.rgb, int(floor(a.w + .5)), b.w > .5, false, max(pmm, 12.), 0., .5, .5, 0.); }
   else if (tipo == 2) { vec4 a = suo(7); float bo; int mo = int(floor(a.w + .5)); if (mo >= 0 && mo < 7) col = taglioCalzone(col, a.rgb, mo, max(.0004, pmm * .0006), bo); float pw = max(fwidth(vRest.y), .001); col = mix(col, vec3(.03, .034, .043), .8 * smoothstep(.262 + pw, .262 - pw, vRest.y)); gStoffa = 1.; gRuvido = .84; gVello = .25; }
   else if (tipo == 3) { vec3 pe = texture(pelli, vec3(vUvp, suo(6).w), -.5).rgb; pe = mix(vec3(.500, .223, .134), pe, smoothstep(.004, .075, vRest.y - 1.479)); col = pe * col * vec3(1.85, 2.9, 3.6); col = mix(col, vec3(dot(col, vec3(.3, .55, .15))), .16); gRuvido = .55; }
   else if (tipo == 4) gRuvido = .36;
