@@ -262,6 +262,19 @@ Non passano in Node già su `main`, senza le mie modifiche: `flessione-pista`, `
 
 ## Fermo qui (29 dicembre 2026)
 
-- **Fatto:** postura più dritta in `stile-pista.js`, `urto` uguale a 30, 60 e 120 Hz. Viste sul PC le foto `postura-gente-dopo` e `postura-tu-dopo`: schiena dritta, sguardo avanti, uovo intatto, nessun difetto da correggere.
-- **Non visto:** il «prima» e la pista affollata. La prova sul PC si è fermata a 10 minuti; li fa il giro Mac 52419812814 (`5005936f`, `confronto`), ancora in coda.
-- **Prossimo passo:** guardare quei fogli, poi far entrare le righe proposte in `anima.js`, `folla.js` e `scena.js`.
+- **Giro Mac 52419812814** (`5005936f`, `confronto`): riuscito. Fra 30 e 120 Hz tutte le cadute stanno entro 0,042 s e 0,07 m. Postura prima e dopo vista di lato e di schiena: schiena più dritta, sguardo avanti. Le gambe tese in frenata di chi gioca sono state ammorbidite dopo quelle foto (`postura.js`) e non riviste.
+- **Unica prova sul PC** (codice di `a1f3fbf8`, porta 5487, con controllo che il server fosse il mio): sette cadute riviste nel banco del gioco, non sciando in partita. Stesse misure: 0,042 s e 0,07 m al massimo.
+
+| Caduta | Che cosa si vede adesso | Che cosa resta |
+|---|---|---|
+| `incrocio` | gli sci si incrociano davvero | a 0,5 s le gambe restano alte mentre il petto è già giù |
+| `salto` | giro storto, gambe diverse fra loro | a 0,48 s il peso sembra tutto sul casco |
+| `arresto` | a 1,07 s le gambe sono scese | a 0,70 s il corpo è una tavola rigida |
+| `urto` | una gamba scende, corpo un po' più basso | l'altra gamba sale ancora molto tesa |
+| `scivolata` | busto più su, bacino più basso | cambio piccolo |
+| `lungo`, `spigolo` | quasi uguali al giro precedente negli istanti confrontati | la correzione si nota poco |
+
+- **Pista affollata, NON confrontabile:** nel «dopo» la camera ha mancato il gruppo. La inquadra la mediana di tutti i vivi entro 60 m, non quella dei 14 messi dalla prova: va presa solo su questi. In più «da vicino 0» in entrambe: non è accertato se fossero corpi pieni o figure lontane.
+- **Figure lontane:** nell'unica veduta utile del «dopo» gli sciatori in fila sono ancora raccolti e chini. La pista affollata quindi non è a posto: serve provare la riga proposta per `folla.js`.
+- **Bastoncini degli NPC:** il puntale tocca di fianco allo scarpone e resta indietro; le braccia restano piuttosto tese.
+- **Prossimo passo:** far entrare le righe proposte in `anima.js`, `folla.js` e `scena.js`, correggere l'inquadratura e rifare solo la pista affollata; poi una discesa vera con cadute.
