@@ -77,7 +77,8 @@ export function creaBosco({ V, G, altezza, polvere }) {
     const case3 = [[106, 1, 1], [182, -1, 1.15], [310, 1, 0.95]]
     for (const [i, [s, l, k]] of case3.entries()) {
       const [x, y, z, p] = Y(s, l * (m + 3.6))
-      casetta(T, G, i, Math.atan2(-l * p.tz - p.tx * 0.7, l * p.tx - p.tz * 0.7), x, y, z, k, altezza)
+      const giro = Math.atan2(-l * p.tz - p.tx * 0.7, l * p.tx - p.tz * 0.7), spalato = V.soglie?.some((q) => q[0] === s) // c'è lo spiazzo (percorsi-segreti.js): la soglia sta un gradino sopra la neve
+      casetta(T, G, i, giro, x, spalato ? Math.max(y, altezza(x + 1.6 * k * Math.sin(giro), z + 1.6 * k * Math.cos(giro)) + 0.07 * k) : y, z, k, altezza)
       V.ostacoli.push([x, z, 1.9 * k])
     }
     const posti = [[99, 1, 2], [111, 1, 2.1], [113, -1, 1.7], [175, -1, 2], [188, -1, 2.2], [250, 1, 1.8], [303, 1, 2.1], [316, 1, 1.9], [400, -1, 1.7]].map(([s, l, f], i) => { const [x, y, z] = Y(s, l * (m + f - 0.6)); return { x, y, z, s, i } })

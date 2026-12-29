@@ -109,5 +109,12 @@ export class CorpoTavola {
     B(o.a, a); B(o.su, su); B(o.fr, uno('fr', A(o.fr), 15 + svelto)); o.fr.addScaledVector(o.su, -o.fr.dot(o.su)).normalize()
   }
 }
+/** Il gomito gira attorno alla linea spalla-mano, mai di colpo. g: dove dovrebbe puntare (cambiato sul posto); prima: dove stava, dalla spalla; asse: da spalla a mano. Tutti Vector3. */
+export function gomitoPiano(g, prima, asse, dt, svelto = 8) {
+  const d = asse.clone().normalize(), a = prima.clone().addScaledVector(d, -prima.dot(d)), b = g.clone().addScaledVector(d, -g.dot(d)), la = a.length(), lb = b.length(); if (la < 0.02) return
+  if (lb < 0.12) { g.copy(a.divideScalar(la)); return } // fra due versi opposti non sa dove andare: resta dove sta
+  a.divideScalar(la); b.divideScalar(lb); const v = Math.acos(limita(a.dot(b), -1, 1)), m = svelto * dt; if (v <= m) return
+  const n = a.clone().cross(b); if (n.lengthSq() < 1e-6) n.copy(d); g.copy(a.applyAxisAngle(n.normalize(), m))
+}
 const CORPI = new WeakMap()
 export const corpoDi = (d) => { let c = CORPI.get(d); if (!c) CORPI.set(d, c = new CorpoSci()); return c }
