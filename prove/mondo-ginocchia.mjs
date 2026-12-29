@@ -1,0 +1,250 @@
+// Node 24, dalla radice con a12ecf41 disponibile. Nessun renderer o file generato.
+import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
+import { registerHooks } from 'node:module'
+import { readFile } from 'node:fs/promises'
+import { Vector3 } from 'three'
+
+// Ripresa 52406851604, dopo-turchese-corpo.json, viste 4..139.
+// Quota neve in micrometri rispetto a 300 m (mira meno .85 e sollevamento .03).
+// Serve a pesoPista che risponde anche alle accelerazioni verticali.
+const quote = [
+  1663700,1657062,1650260,1643418,1636520,1629550,1624764,1620752,1616617,1612341,1607542,1600582,
+  1593470,1583927,1573902,1563642,1553131,1542288,1531075,1519573,1507771,1495511,1482030,1471677,
+  1461936,1450878,1439509,1427828,1415839,1403161,1390161,1376868,1363292,1349441,1335636,1324257,
+  1312612,1300732,1288630,1276322,1263035,1245791,1228399,1210875,1193234,1176726,1161410,1142355,
+  1123275,1106623,1089907,1073102,1056200,1037571,1018899,1004353,989928,975504,961081,945466,
+  929496,913518,897525,881658,867975,854121,840101,825934,811628,797195,783010,769201,
+  751337,733787,716156,698457,680699,662896,644078,623907,603719,583502,563305,543142,
+  523024,507047,492045,477125,462204,446559,431035,416101,403489,391035,378753,366654,
+  354749,338582,320833,301693,282551,263404,244245,225071,205682,185914,165948,145951,
+  125921,105858,85762,66983,51081,35764,21341,6898,-7561,-22031,-38118,-54559,
+  -70993,-87414,-102044,-115944,-132027,-151106,-170144,-189126,-208041,-226379,-242805,-259644,
+  -275364,-290930,-306355,-321649
+]
+const V = () => new Vector3()
+const base = process.argv.includes('--base')
+const variante = process.argv.includes('--shader')
+const espone = {
+  'src/persone-corpo.js': 'B, VICINI',
+  'src/corpi-pista.js': 'abito, cavallo',
+}
+
+async function misura() {
+  const hook = registerHooks({
+    load(url,ctx,next) {
+      const m = next(url,ctx)
+      for (const [nome,ids] of Object.entries(espone))
+        if (url.endsWith('/'+nome)) m.source += '\nexport { '+ids+' }'
+      if (url.endsWith('/src/sartoria.js') && base)
+        m.source = execFileSync('git',['show','a12ecf41:src/sartoria.js'],{encoding:'utf8'})
+      return m
+    }
+  })
+  const { sciatore } = await import('./figurante-pista.mjs')
+  const { AltriSciatori } = await import('../src/gente-pista.js')
+  const { abito,cavallo } = await import('../src/corpi-pista.js')
+  const { officina, panniPista, vestito } = await import('../src/folla.js')
+  const { cuciCapo } = await import('../src/sartoria.js')
+  const { caricaPezze,foderaGente } = await import('../src/tute-dettagli.js')
+  const { B,VICINI,caricaCorpi,cuci,datiOssa,INDICE } = await import('../src/persone-corpo.js')
+  hook.deregister()
+  const {n,o,vai} = sciatore(43,2,false,'sciatrice')
+  Object.assign(n,{taglia:2,vc:9,v:9,giu:0,spinta:0,stoffa:officina.CORPI[2]})
+  n.maglie = Array.from({length:3},()=>({parent:{},morphTargetInfluences:Array(32).fill(0)}))
+  o.C = n.stoffa
+  const panni = panniPista(n.i,n.taglia)
+  assert.deepEqual(panni,vestito(217))
+  const spec = abito(n,panni,o.C)
+  o.spec = spec
+  o.P = new o.P.constructor(spec.forma,spec.scala)
+  const d = await caricaCorpi()
+  const cucitura = cuciCapo(B,d.pezzi.calzoni,'calzoni',d.scala)
+  let r
+  do { r = cucitura.next() } while (!r.done)
+  const rete = globalThis.fetch
+  try {
+    globalThis.fetch = async f => new Response(await readFile('public'+f))
+    const pezze = await caricaPezze('/gente/')
+    assert.equal(r.value.n,pezze.calzoni.base)
+    VICINI.calzoni = foderaGente(r.value,pezze.calzoni)
+  } finally { globalThis.fetch = rete }
+  // Il capo superiore concorre alla forma del bacino anche se non lo triangoliamo.
+  const capi = spec.capi.map(c=>c.n==='calzoni' ? c : {...c,da:1})
+  const g = cuci([{...spec,capi,riga:0}],0)
+  cavallo(g)
+  const {position,ossa4,pesi4,normal,chi} = g.attributes
+  assert.equal(position.count,VICINI.calzoni.n)
+  for (let i=0; i<r.value.n; i++) {
+    // Solo calzoni di livello zero, disegno liscio e strato 3. Niente pannelli.
+    assert.equal(chi.getW(i),0)
+    assert.equal(chi.getZ(i)%16,3)
+    assert.ok(chi.getZ(i)>15 && chi.getX(i)>=25 && chi.getX(i)<30)
+  }
+  const tela = Array.from({length:r.value.n},(_,i)=>V().fromBufferAttribute(position,i))
+  const pose = [], P = o.P, scala = P.scala
+  const gambe = ['L','R'].map(l=>['Thigh','Calf','Foot'].map(k=>INDICE[l+'_'+k]))
+  for (let f=0; f<=135; f++) {
+    n.y = 300 + quote[f]/1e6
+    n.s = 200 + 9*f/60
+    n.curva = -.7*Math.sin(f*Math.PI/90)
+    AltriSciatori.prototype.muovi(n,n.curva,0,0,.55)
+    for (let k=0;k<(f ? 1 : 30);k++) vai(1/60,4)
+    if (![45,90,135].includes(f)) continue
+    const D = datiOssa.slice(0,4*215)
+    for (const j of gambe.flat()) {
+      const articolazione = V().fromArray(P.P,j*3).multiplyScalar(scala)
+      assert.ok(applica(D,j,V().fromArray(P.r,j*3)).distanceTo(articolazione)<.00001)
+    }
+    pose.push({f,D})
+  }
+  g.dispose()
+  return {normal,tela,indici:r.value.i,ossa4,pesi4,pose,scala}
+}
+function applica(D,id,p) {
+  const v = V()
+  for (let k=0;k<3;k++) {
+    const i = id*12 + k*4
+    v.setComponent(k,D[i]*p.x+D[i+1]*p.y+D[i+2]*p.z+D[i+3])
+  }
+  return v
+}
+
+// Ramo gamba di persone-corpo.js, comprese le altezze di pieghe.js.
+// Calcolo in double. Per gli smoothstep a estremi invertiti usiamo il
+// polinomio con denominatore negativo (in GLSL il risultato non è garantito).
+const S = (a,b,x)=>{
+  const t = Math.min(1,Math.max(0,(x-a)/(b-a)))
+  return t*t*(3-2*t)
+}
+const mix = (a,b,t)=>a+(b-a)*t
+const vettore = (D,id,v)=>V().set(
+  v.x*D[id*12]+v.y*D[id*12+1]+v.z*D[id*12+2],
+  v.x*D[id*12+4]+v.y*D[id*12+5]+v.z*D[id*12+6],
+  v.x*D[id*12+8]+v.y*D[id*12+9]+v.z*D[id*12+10])
+
+function pAnca(p,a,piega) {
+  const x = Math.abs(p.x)-Math.abs(a.x)
+  const d = p.y-a.y+.092-.48*x
+  const h = .009*(1-S(0,.054,Math.abs(d))) - .003*(1-S(0,.033,Math.abs(d+.054)))
+  return S(.25,1.5,piega)*h*S(-.03,.05,p.z)*(1-S(.04,.12,Math.abs(x)))*S(.86,.80,p.y)
+}
+function pSnodo(p,t,interno,b) {
+  if (b<.06 || Math.abs(t)>.08*3.2) return 0
+  const st = .5*Math.sin(p.x*31+p.y*19+1)+.5*Math.sin(p.y*43-p.z*37+p.x*11)
+  const u = t/.08+(1-interno)*.27+.065*st
+  const h = .13*(1-S(0,.48,Math.abs(u+.52)))+.10*(1-S(0,.42,Math.abs(u-.39)))
+    -.05*(1-S(0,.32,Math.abs(u)))
+  return S(.10,1.5,b)*.08*S(-.18,.85,interno)*h
+}
+function catena(D,s) {
+  const A = 2+4*s, B = A+1
+  const cella = i=>V().fromArray(D,4*(i+s))
+  const g = cella(194), de = cella(210), anca = cella(212)
+  const asse = g.clone().sub(anca).add(V().set(0,1e-6,0)).normalize()
+  const righe = i=>[0,1,2].map(j=>V().fromArray(D,i*12+j*4))
+  const a = righe(A), b = righe(B), k2 = a[0].lengthSq()
+  const h = V().set(b[2].dot(a[1])-b[1].dot(a[2]), b[0].dot(a[2])-b[2].dot(a[0]),
+    b[1].dot(a[0])-b[0].dot(a[1])).divideScalar(k2)
+  const sn = h.length(), co = .5*((b[0].dot(a[0])+b[1].dot(a[1])+b[2].dot(a[2]))/k2-1)
+  h.divideScalar(Math.max(sn,.0001))
+  assert.ok(Math.abs(de.length()-1)<.001 && k2>0)
+  return {A,B,g,de,anca,asse,h,sn,co,angolo:D[4*(194+s)+3],flessione:D[4*(212+s)+3]}
+}
+function snoda(p,n,D,id,w,cat) {
+  const {A,B,g,de,anca,asse,h,sn,co,angolo,flessione} = cat
+  const t = V(), nn = V(), riga = V()
+  let wa = 0, wb = 0
+  for (let j=0;j<4;j++) {
+    const osso = id[j], peso = w[j]
+    if (peso<=.003) continue
+    if (osso===A) wa += peso
+    if (osso===B) wb += peso
+    t.addScaledVector(applica(D,osso,p),peso)
+    nn.addScaledVector(vettore(D,osso,n),peso)
+    riga.addScaledVector(V().fromArray(D,osso*12),peso)
+  }
+  const n0 = nn.clone().normalize(), lineare = t.clone(), scala = riga.length()
+  const q = p.clone().sub(g), l = q.dot(asse)
+  const interno = q.clone().addScaledVector(asse,-l).addScalar(.00001).normalize().dot(de)
+  if (wa+wb>.5 && wa>.004 && wb>.004 && angolo>.02) {
+    const u = wb/(wa+wb)
+    const v = mix(u,S(.16,.84,u),variante ? .8-.5*S(0,.8,interno) : .8)
+    const ruota = x=>vettore(D,A,x).lerp(vettore(D,B,x),v)
+    const lungo = 1/Math.max(.22,Math.sqrt(Math.max(0,(1-v)**2+v*v+2*v*(1-v)*co)))
+    const st = mix(Math.min(lungo,1.05),lungo,S(.55,-.35,interno))
+    const pieno = x=>sn<.01 ? x : x.clone().multiplyScalar(st).addScaledVector(h,(1-st)*h.dot(x))
+    const d = pieno(ruota(q))
+    d.addScaledVector(ruota(de),-st*S(.3,1.7,angolo)*Math.exp(-l*l/(.08*.08*.8))*Math.max(0,-interno)**2*.08*.20)
+    const entra = S(.55,.95,wa+wb)*S(.01,.06,sn)
+    t.lerp(applica(D,A,g).lerp(applica(D,B,g),v).add(d),entra)
+    nn.lerp(pieno(ruota(n)),entra)
+  }
+  const perno = t.clone()
+  const ginocchio = wa+wb>.5 ? pSnodo(p,l,interno,angolo) : 0
+  t.addScaledVector(nn.normalize(),scala*(ginocchio+pAnca(p,anca,flessione)))
+  assert.ok(Number.isFinite(t.lengthSq()))
+  return {lineare,perno,finale:t,n0,nn}
+}
+
+// Ogni riga riporta totale, segno invertito ai tre stadi e area
+// proiettata finale sotto il 20% (inclusi i triangoli invertiti).
+// --base sostituisce solo sartoria.js. --shader simula la proposta isolata.
+const limiti = {45:[14,34],90:[17,100],135:[24,95]}
+const {normal,tela,indici,ossa4,pesi4,pose,scala} = await misura()
+const media = (a,b,c)=>a.clone().add(b).add(c).normalize()
+const area = (a,b,c)=>b.clone().sub(a).cross(c.clone().sub(a))
+for (const {f,D} of pose) {
+  const catene = [0,1].map(s=>catena(D,s))
+  const punti = tela.map((p,i)=>{
+    if (p.y<.34 || p.y>.66) return
+    const leggi = a=>[0,1,2,3].map(k=>a.getComponent(i,k))
+    const n = V().fromBufferAttribute(normal,i)
+    return {p,n,...snoda(p,n,D,leggi(ossa4),leggi(pesi4),catene[+(p.x<0)])}
+  })
+  const conteggi = {retro:[0,0,0,0,0],davanti:[0,0,0,0,0]}
+  const fascia = [[0,0,0,0,0],[0,0,0,0,0]]
+  for (let k=0;k<indici.length;k+=3) {
+    const a=punti[indici[k]], b=punti[indici[k+1]], c=punti[indici[k+2]]
+    if (!a || !b || !c) continue
+    const y = (a.p.y+b.p.y+c.p.y)/3
+    if (y<.39 || y>.61) continue
+    const zona = a.p.z+b.p.z+c.p.z < -.06 ? 'retro' : 'davanti'
+    const cont = conteggi[zona]
+    const riposo = area(a.p,b.p,c.p)
+    const verso = Math.sign(riposo.dot(media(a.n,b.n,c.n)))
+    if (!verso || riposo.lengthSq()<1e-12) continue
+    // Area orientata rispetto alla normale interpolata, con il verso di riposo.
+    // Una proiezione negativa segnala rischio di rovescio, non visibilità.
+    const centro = zona==='retro' && y>=.455 && y<=.54
+    const lato = fascia[+(a.p.x<0)]
+    cont[0]++
+    if (centro) lato[0]++
+    for (const [j,key] of ['lineare','perno','finale'].entries()) {
+      const n = j===0 ? 'n0' : 'nn'
+      const rapporto = verso * area(a[key],b[key],c[key]).dot(media(a[n],b[n],c[n]))
+        / (riposo.length()*scala*scala)
+      assert.ok(Number.isFinite(rapporto))
+      if (rapporto<=0) {
+        cont[j+1]++
+        if (centro) lato[j+1]++
+      }
+      if (j===2 && rapporto<.2) {
+        cont[4]++
+        if (centro) lato[4]++
+      }
+    }
+  }
+  console.log(f,conteggi,fascia)
+  assert.equal(conteggi.retro[0],2081)
+  assert.equal(conteggi.davanti[0],3582)
+  assert.deepEqual(fascia.map(l=>l[0]),[318,401])
+  if (!base && !variante) {
+    const [rovesci,compressi] = limiti[f]
+    assert.ok(conteggi.retro[3]<=rovesci && conteggi.retro[4]<=compressi)
+    if (f===90) {
+      assert.ok(fascia[0][4]<=35 && fascia[1][4]<=58)
+      assert.ok(fascia[0][3]+fascia[1][3]<=13)
+    }
+  }
+}
