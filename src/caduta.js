@@ -71,6 +71,7 @@ export function aTerra(d, dt) {
   if (d.caduta.sepolto) { d.v = 0; d.giro = 0; return } // sotto la neve non ci si muove: valanga.js
   const c = d.caduta; c.v0 ??= Math.max(d.v, 8); const era = c.t, vola = d.aria > 0.06, batte = c.batte ?? 0.45; for (let n = Math.max(1, Math.ceil(dt * 240 - 1e-6)), k = n; k--;) c.t += dt / n * ritmo(c) // a passi fini: l'attesa a terra è breve e a 30 fotogrammi verrebbe saltata
   if (c.trascina && c.modo) c.t = Math.min(c.t, Math.max(era, (stileDi(c).da ?? 0.5) + 0.5)) // finché la neve ti porta si continua a ruzzolare
+  if (c.pianta && (c.vero ?? 0) < c.pianta) { c.t = Math.min(c.t, 0.04); d.v *= Math.exp(-9 * dt) } // infilato di testa nella neve fonda: src/tuffo.js
   if (vola && era < batte) c.t = Math.max(era, Math.min(c.t, batte - 0.04)) // chi è ancora per aria batte quando tocca, non prima
   c.vero = (c.vero ?? 0) + dt
   // ci si tira su quando la neve ha finito di portarti via, non in corsa

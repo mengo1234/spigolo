@@ -266,6 +266,35 @@ cv=(.62,1.32,3.56); D.metti('gomma',inclina(vol,-.62,cv)); [D.metti('plastica',i
 sedile(.62,3.02,1.09); D.metti('stoffa',lungo([(.62,1.72,2.735,.09,.02,.6),(.62,1.76,2.73,.125,.042,.6),(.62,1.86,2.72,.12,.040,.6),(.62,1.91,2.715,.08,.018,.6)],14,20),spigolo=1.2); D.metti('plastica',scatola((.62,.84,3.0),(.36,.36,.34),.05)); D.metti('gomma',cilindro((.62,.65,3.0),(.62,.68,3.0),.24,32,.008))
 D.metti('rivesti',ruote_(scatola((.64,1.12,2.58),(.98,.94,.035),.012))); D.metti('giallo',filo([(.14,.65,2.58),(.14,1.7,2.58),(.14,2.70,2.58)],.0165,4,14)); D.metti('vetro',scatola((.65,1.93,2.58),(.98,.66,.008),.003)); D.metti('nero',scatola((-.02,1.12,3.42),(.20,.30,.16),.02)); D.metti('schermo',scatola((-.105-.018,1.20,3.42),(.006,.10,.11),.002)); D.metti('ferro',scatola((-.02,.84,3.46),(.07,.36,.07),.01))
 D.metti('nero',scatola((0,2.53,3.72),(1.66,.25,.07),.01)); D.metti('nero',scatola((0,2.62,2.66),(.72,.16,.05),.012)); D.metti('rosso',cilindro((-.95,.66,2.72),(-.95,1.02,2.72),.055,24,.012)); D.metti('ferro',cilindro((-.95,1.02,2.72),(-.95,1.09,2.72),.016,14,.003))
+# quello che un autobus vero ha addosso: cornici dei vetri, riscaldamento a terra, viti, martelletti, convalidatrice, profili, retro dei sedili
+def parete(y): return prof(y)[0]-.045
+lastra(-.0395,.054,buchi(.026),'plastica',buchi(-.002),D,.3)
+for s,L in ((1,VETRI_S[:-1]),(-1,VETRI_D[:3])): # i vetri apribili: la traversa, la guida, i due fermi
+    for a,b in L: x=s*(parete(2.02)+.012); D.metti('nero',scatola((x,2.02,(a+b)/2),(.030,.026,b-a-.02),.005)); [D.metti('plastica',scatola((x-s*.020,2.045,z),(.020,.030,.060),.005)) for z in (a+.16,b-.16)]
+for s,L in ((1,((-1.66,1.52),(-4.05,-3.02))),(-1,((-1.66,-.36),(1.06,1.52),(-4.05,-3.02)))): # il convettore: cassetta, feritoie, zoccolo
+    for a,b in L:
+        x=s*(parete(.76)-.032); D.metti('chiara',scatola((x,.775,(a+b)/2),(.070,.150,b-a),.012)); D.metti('acciaio',scatola((s*(parete(.70)-.070),.672,(a+b)/2),(.006,.040,b-a),.002)); n=int((b-a)/.045)
+        for i in range(n): D.metti('buio',scatola((x-s*.0345,.785,a+(b-a)*(i+.5)/n),(.003,.070,.018),0))
+    for z in ((-2.70,1.26) if s>0 else (-2.70,-1.38)): # il martelletto rosso nella sua staffa
+        x=s*(parete(1.86)-.012); D.metti('plastica',scatola((x,1.86,z),(.018,.17,.050),.006)); D.metti('rosso',cilindro((x-s*.020,1.80,z),(x-s*.020,1.92,z),.0095,14,.002)); D.metti('rosso',cilindro((x-s*.020,1.925,z-.032),(x-s*.020,1.925,z+.032),.0125,14,.002)); D.metti('acciaio',cilindro((x-s*.020,1.925,z+.030),(x-s*.020,1.925,z+.046),.006,12,.001,r2=.001))
+    for y in (2.285,2.445): D.metti('acciaio',scatola((s*(parete(y)-.002),y,-.55),(.009,.010,6.5),.002)) # le guide dei cartelli
+    for z in np.arange(-3.55,2.9,.92): # i pannelli dei cassonetti: la fuga e due chiavistelli
+        D.metti('buio',lungo([(s*.93,2.545,z-.0018,.1062,.0862,.55),(s*.93,2.545,z+.0018,.1062,.0862,.55)],3,28)); [D.metti('ferro',cilindro((s*.838,2.515,z+t),(s*.828,2.511,z+t),.010,14,.002)) for t in (.10,.82) if z+t<2.95]
+for x,Z in ((.80,(1.15,.3,-.55,-1.4,-3.75)),(.38,(2.0,1.15,.3,-.55,-1.4,-3.1,-3.75)),(-.80,(-.75,-1.6,-3.75)),(-.38,(-1.6,-3.1,-3.75))): # il guscio dietro ogni schienale: pannello riportato, quattro viti, il bordo di gomma
+    for z in Z:
+        D.metti('plastica',lungo([(x,1.07+b,z+c,w,.0065,.72) for b,c,w in ((.095,-.229,.120),(.115,-.232,.146),(.22,-.250,.156),(.46,-.290,.148),(.585,-.306,.132),(.605,-.308,.108))],16,26),spigolo=.8)
+        for a,b,c in ((.118,.155,-.2465),(-.118,.155,-.2465),(.108,.55,-.3085),(-.108,.55,-.3085)): D.metti('acciaio',cilindro((x+a,1.07+b,z+c),(x+a,1.07+b-.0006,z+c-.0035),.0062,12,.001))
+# la paratia di chi guida: profilo, zoccolo d'acciaio, viti, gancio, espositore dei pieghevoli
+D.metti('nero',scatola((.645,1.592,2.58),(.985,.022,.046),.006)); D.metti('acciaio',scatola((.62,.735,2.5605),(.90,.16,.004),.001)); D.metti('nero',scatola((.158,1.12,2.58),(.018,.93,.044),.005))
+for x in (.20,.62,1.04):
+    for y in (.80,1.54): D.metti('acciaio',cilindro((x,y,2.5625),(x,y,2.5585),.0085,14,.0012))
+D.metti('plastica',scatola((.93,1.08,2.535),(.24,.15,.045),.008)); D.metti('chiara',scatola((.93,1.045,2.508),(.235,.085,.006),.002)); [D.metti(m,scatola((.93+.058*t,1.135,2.536),(.052,.15,.018),.001,rx=.06)) for t,m in ((-1.5,'rosso'),(-.5,'bianca'),(.5,'giallo'),(1.5,'stoffa'))]
+D.metti('ferro',filo([(.30,1.56,2.56),(.30,1.545,2.52),(.30,1.52,2.51),(.30,1.53,2.495)],.004,10,8))
+for x,z in ((-.50,2.88),(.150,-1.715)): # la convalidatrice sul palo
+    D.metti('giallo',corpo([(z-.070,x,1.30,.040,.090,.45),(z-.062,x,1.30,.055,.112,.45),(z+.0,x,1.30,.062,.120,.45),(z+.055,x,1.30,.055,.112,.45),(z+.062,x,1.30,.040,.090,.45)],14,28),spigolo=1.); D.metti('nero',scatola((x,1.345,z-.071),(.076,.056,.006),.004)); D.metti('schermo',scatola((x,1.347,z-.0745),(.060,.036,.002),.001)); D.metti('buio',scatola((x,1.262,z-.071),(.066,.008,.010),.001)); D.metti('nero',scatola((x,1.262,z-.070),(.082,.026,.006),.003))
+for z in (-3.05,1.70): # la telecamera a cupola e l'altoparlante nel soffitto
+    D.metti('nero',tornito([(2.852,.062),(2.832,.060),(2.826,.048)],28,(0,z),'y')); D.metti('buio',tornito([(2.828,.046),(2.806,.040),(2.792,.024),(2.788,.001)],28,(0,z),'y'))
+for z in (.9,2.45): D.metti('plastica',anello((0,2.832,z),.30,.010,'y',44,8)); D.metti('rosso',scatola((0,2.812,z),(.16,.018,.030),.006))
 print('dentro',round(time.time()-T0),'s',flush=True)
 
 # ───────── Le ruote: gomma da neve per mezzi pesanti, cerchio d'acciaio a dieci dadi; davanti bombato in fuori, dietro cavo con le ruote doppie

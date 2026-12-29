@@ -39,7 +39,7 @@ function sezione(m) {
   }
 }
 const costi=[], attivi=STILI.map((S,n)=>S.cose.includes('spina')?n:-1).filter(n=>n>=0)
-assert.deepEqual(attivi,[0,3,4])
+assert.deepEqual(attivi,[0,3,4,9,12,16]) // gli ultimi tre: bombardino, panorama, pizzeria (src/gazebi-altri.js)
 for(const [fine,primaDelLavoro] of [[.4,6988],[.52,8322],[.7,11146],[1,17352]]) {
   for(const n of attivi) {
     const d=[]
