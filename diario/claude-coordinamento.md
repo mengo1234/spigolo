@@ -85,3 +85,5 @@ Fabio vuole che nessuno stia fermo: più Mac possibile e il PC quando è libero.
 ## Pausa, 29 dicembre 2026
 Fabio sta finendo i token: ogni chat chiude e salva il pezzo che ha in mano, poi si ferma. Nessun lavoro o giro nuovo finché non lo dice lui. Nessun ramo Claude è ancora in main, il gioco online non è cambiato.
 Alla ripresa, in quest'ordine: guardare le foto dei giri già finiti, postura più dritta (tema cadute), agganci della bocca (gesti, audio, parlato), voci scelte da Fabio, voti, unione a main un ramo alla volta.
+
+**Correzione dello stesso giorno:** la pausa qui sopra era troppo stretta. Fabio vuole che ogni chat finisca il lavoro in mano e quello già in coda (foto dei giri partiti, difetti noti, incarichi già dati), e solo dopo si fermi. Nessun incarico nuovo dopo questi.
