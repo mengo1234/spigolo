@@ -21,7 +21,7 @@ export const NEGOZIO = { merce: null }
 
 /** Un capo da solo, coi piedi a zero e il davanti verso +z. Torna { g, via }: `via` rende i fogli dei disegni. */
 export function pezzo(fila, id, livello = 1) {
-  const g = new THREE.Group(), fogli = [], materie = [], maglia = (geo, m) => { const o = new THREE.Mesh(geo, m); o.receiveShadow = true; o.userData.fatto = true; if (geo.morphAttributes.position) o.morphTargetInfluences = geo.morphAttributes.position.map(() => 0); return o }
+  const g = new THREE.Group(), fogli = [], materie = [], maglia = (geo, m) => { const o = new THREE.Mesh(geo, m); o.receiveShadow = true; o.userData.fatto = o.userData.senzaUrto = true; if (geo.morphAttributes.position) o.morphTargetInfluences = geo.morphAttributes.position.map(() => 0); return o }
   const materia = (foglio, o = {}) => { const m = materiaAttrezzi(foglio, { neve: 0, consumo: 0.06, ...o }); materie.push(m); return m }, disegno = (quale) => { const q = prendiFoglio(quale, livello); fogli.push(q); return q.t }
   if (fila === 'sci') { // il paio in piedi, dorso in fuori
     const F = formaSci(id), m = materia(disegno(id)), geo = geometriaAttrezzo(id, livello)

@@ -1,0 +1,15 @@
+// node prove/negozio-cammina.mjs — senza grafica: si entra dalla porta del negozio, si arriva davanti a ogni reparto, e muri e mobili tengono.
+// Usa gli ostacoli veri (negozio-urti.js) e i passi veri di chi cammina (calpestio.js).
+import * as THREE from 'three'
+const { urtoNegozio } = await import('../src/negozio-urti.js'), { Calpestio } = await import('../src/calpestio.js'), { REPARTI } = await import('../src/negozio-reparti.js'), { STANZA } = await import('../src/negozio-misure.js'), { ferme } = await import('../src/appoggi.js')
+let male = 0; const va = (s, t) => { console.log(s ? 'ok ' : 'NO ', t); if (!s) male++ }
+const R = new THREE.Group(), casa = new THREE.Group(), muro = new THREE.Mesh(new THREE.BoxGeometry(0.1, 1, 0.1).translate(30, 0, 0), new THREE.MeshBasicMaterial()), U = new THREE.Mesh(urtoNegozio(), new THREE.MeshBasicMaterial({ visible: false })), o = new THREE.Group()
+casa.add(muro); U.userData.urto = true; R.add(casa, U); R.userData.terra = true; o.add(R); o.updateMatrixWorld(true); va(ferme(R).length === 2, 'muri della casa e ostacoli del negozio si sentono insieme')
+const C = new Calpestio({ case: [{ p: [0, 0], o }] }); const pronto = (x, z, y) => { for (let i = 0; i < 400 && !(C.ora && !C.dopo && Math.hypot(C.ora.x - x, C.ora.z - z) < 3); i++) { C.riposa = 0; C.passo(x, z, y, 0, 0, 50) } }
+/** Cammina a passetti lungo una strada di punti; torna dove è arrivato. */
+const cammina = (p, vie) => { let y = p.y; for (const [x, z] of vie) for (let i = 0; i < 400; i++) { const l = Math.hypot(x - p.x, z - p.z); if (l < 0.06) break; const k = Math.min(0.05, l) / l; pronto(p.x, p.z, y); p.x += (x - p.x) * k; p.z += (z - p.z) * k; C.spingi(p, y); const q = C.piano(p.x, p.z, y); y = q ? q.y : 0 } p.y = y; return p }
+const dentro = () => cammina({ x: 0.5, z: 1.5, y: 0 }, [[0.5, -0.9], [0.4, -1.5]]), p = dentro(); va(Math.hypot(p.x - 0.4, p.z + 1.5) < 0.1 && Math.abs(p.y - STANZA.piano) < 0.02, `si entra dalla porta (${p.x.toFixed(2)}, ${p.z.toFixed(2)}, alto ${p.y.toFixed(2)})`)
+const VIE = { sci: [[-0.9, -1.5], [-4.4, -1.5], [-5.2, -3]], racchette: [[-1, -1.6], [-2.4, -1.7]], tavola: [[-0.4, -3.3], [-3.6, -3.9], [-4, -5.2]], testa: [[1.4, -1.6], [1.55, -3.65], [3.6, -4.2], [3.6, -5.2]], occhiali: [[1.4, -1.6], [3.1, -1.8]], scarponi: [[1.4, -1.6], [5.1, -1.8], [5.2, -2.9]], morbidi: [[1.4, -1.6], [5.1, -1.8], [5.2, -2.9]] }
+for (const r of REPARTI) { const q = dentro(); cammina(q, VIE[r.fila]); const d = Math.min(...r.capi.map((c) => Math.hypot(c.p[0] - q.x, c.p[2] - q.z))); va(d < 1.35, `si arriva davanti a: ${r.nome} (${d.toFixed(2)} m)`) }
+for (const [nome, da, a] of [['il fondo', [-0.0, -5.2], [0, -8]], ['la vetrina', [4.3, -1.5], [4.3, 2]], ['il banco', [0, -3], [0, -4.6]], ['il muro degli sci', [-5, -2], [-8, -2]], ["l'anta chiusa", [-0.55, 1], [-0.55, -1]]]) { const q = { x: da[0], z: da[1], y: da[1] > 0 ? 0 : STANZA.piano }; cammina(q, [a]); va(Math.hypot(q.x - a[0], q.z - a[1]) > 0.8, `tiene: ${nome} (fermo a ${q.x.toFixed(2)}, ${q.z.toFixed(2)})`) }
+console.log(male ? male + ' errori' : 'tutto ok'); if (male) process.exitCode = 1

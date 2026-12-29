@@ -141,7 +141,7 @@ export class StubnViva {
     for (const F of FACCIATE) {
       const G = F.gruppo = new THREE.Group(); G.visible = false; this.casa.add(G)
       F.dentro = F.stanze.map(([k, x, y, z]) => { const T = new THREE.Group(); T.position.set(x, y, z); T.rotation.y = F.giro; const o = new THREE.Mesh(this.stanze[k].g, this.stanze[k].m); o.onBeforeRender = (r, s, c) => this.stanze[k].m[0].uniforms.occhio.value.setFromMatrixPosition(c.matrixWorld).applyMatrix4(this.inv.copy(o.matrixWorld).invert()); T.add(o); G.add(T); return { k, T } })
-      const l = this.lastra(F); if (l) { this.R.add(l); this.lastre.push(l) } else console.warn('[stubn] vetri non trovati:', F.nome)
+      const l = this.lastra(F); if (l) { l.userData.senzaUrto = true; this.R.add(l); this.lastre.push(l) } else console.warn('[stubn] vetri non trovati:', F.nome)
     }
   }
   inv = new THREE.Matrix4()

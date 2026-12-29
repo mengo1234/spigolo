@@ -1,0 +1,63 @@
+// La stanza del negozio di sci: la costruisce e la illumina strumenti/negozio.py, qui si monta dietro ai vetri veri e si cammina dentro.
+// La luce è già nei punti (Cycles); i riflessi di pavimento, metalli e specchi vengono da una foto della stanza stessa, fatta una volta dal suo centro e
+// raddrizzata sulle pareti. Di giorno e di notte segue la luce del gioco, come le lampade di lumi.js. Muri e mobili fermano chi cammina: scatole semplici.
+import * as THREE from 'three'
+import { FRAMMENTO, VERTICE, leggi } from './stubn-viva.js'
+import { LUCE } from './luce.js'
+import { DENTRO } from './lumi.js'
+import { POSTO, STANZA } from './negozio-misure.js'
+import { urtoNegozio } from './negozio-urti.js'
+
+const CARICA = 85, SPARISCE = 100, LONTANO = 150, CENTRO = [0, 1.55, -1.95]
+/** Quanto è chiara la stanza rispetto alla luce del cielo: da fuori un po' meno, che è giorno. */
+export const NEGOZIO_LUCE = { fuori: 0.8, dentro: 0.95 }
+
+const cambia = (s, a, b) => { if (!s.includes(a)) throw new Error('negozio: manca nello shader ' + a.slice(0, 40)); return s.replace(a, () => b) }
+function materiali({ materie, lampade, cubo }, comuni) {
+  const N = materie.length, L = Math.max(1, lampade.length), v4 = (f) => ({ value: materie.map((m) => new THREE.Vector4(...f(m))) }), { W, D, H, piano } = STANZA
+  const u = { matA: v4((m) => [...m.col, m.cl]), matB: v4((m) => [...m.col2, m.ru]), matC: v4((m) => [m.em, m.me, 0.035, 0]), lampade: { value: Array.from({ length: L }, (_, i) => new THREE.Vector4(...(lampade[i] ?? [0, 0, 0, 0]))) }, cubo: { value: cubo.map((c) => new THREE.Vector3(...c)) }, occhio: { value: new THREE.Vector3() }, tempo: { value: 0 }, notte: { value: 0 }, ...comuni }
+  const vertice = VERTICE(N).split('\n').filter((r) => !r.includes('p.x-=sign')).join('\n').replace('vP=p;', 'vP=position*8.;').replace('vec4(p,1.)', 'vec4(position*8.,1.)')
+  let f = cambia(FRAMMENTO(L), 'void main(){', `uniform samplerCube foto; uniform float fotoSi, forza;
+  // dove guarda il riflesso: si cerca la parete che incontra e la si legge nella foto fatta dal centro
+  vec3 stanzaIn(vec3 p, vec3 r, float ruvido){ vec3 a=vec3(${(-W).toFixed(2)},${piano.toFixed(2)},${(-D).toFixed(2)}), b=vec3(${W.toFixed(2)},${H.toFixed(2)},0.), t=max((a-p)/(r+1e-5),(b-p)/(r+1e-5)); float k=max(min(min(t.x,t.y),t.z),0.); return textureLod(foto,p+r*k-vec3(${CENTRO.map((v) => v.toFixed(2)).join(',')}),ruvido*7.).rgb; }
+  void stanza(){`)
+  f = cambia(f, 'riflesso=attorno(normalize(mix(R,N,liscio*liscio)));', 'riflesso=attorno(normalize(mix(R,N,liscio*liscio))); if(fotoSi>.5) riflesso=mix(stanzaIn(vP,R,sqrt(clamp(liscio-.02,0.,1.))),riflesso,smoothstep(.55,.9,liscio));')
+  f = cambia(f, 'else if(cl==3.){', 'else if(cl==12.){ float n=ru(vP*vec3(2.3,1.,2.3)+vCaso*9.)*.6+ru(vP*vec3(9.,1.,9.))*.4, g=ru(vP*vec3(230.,1.,230.)); col=mix(vA.rgb,vB.rgb,n)*mix(.93,1.06,vCaso)*mix(1.,.86+.28*g,vicino); liscio=clamp(liscio+.16*(n-.5)+.08*(g-.5)*vicino,.12,1.); }\n    else if(cl==3.){')
+  f += '\n  void main(){ stanza(); gl_FragColor.rgb*=forza;\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}'
+  const pieno = new THREE.ShaderMaterial({ uniforms: u, vertexShader: vertice, fragmentShader: f, side: THREE.DoubleSide }), vetro = pieno.clone(); vetro.uniforms = u
+  Object.assign(vetro, { transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor }); return [pieno, vetro]
+}
+
+export class NegozioStanza {
+  constructor(casa) {
+    this.G = new THREE.Group(); this.G.name = 'Stanza del negozio'; this.G.position.set(POSTO.x, POSTO.y, POSTO.z); this.G.rotation.y = POSTO.giro; this.G.visible = false; casa.add(this.G); this.inv = new THREE.Matrix4()
+    const U = this.urto = new THREE.Mesh(urtoNegozio(), new THREE.MeshBasicMaterial({ visible: false })); U.position.copy(this.G.position); U.rotation.copy(this.G.rotation); U.userData.urto = true; U.userData.tipo = 'pietra'; U.visible = false; casa.add(U)
+    this.comuni = { foto: { value: null }, fotoSi: { value: 0 }, forza: { value: 1 }, uLineare: LUCE.uLineare, uPresa: LUCE.uPresa, uSchermo: LUCE.uSchermo, uScarto: LUCE.uScarto ?? { value: 0 } }
+  }
+  distanza(d) {
+    if (d < CARICA && !this.lavoro && !this.o && !this.rotta) this.lavoro = this.prepara().catch((e) => { console.warn('[negozio]', e); this.rotta = true }).finally(() => { this.lavoro = null })
+    this.G.visible = !!this.o && d < SPARISCE; if (d > LONTANO && this.o) this.via()
+  }
+  async prepara() {
+    const r = await fetch(`${import.meta.env?.BASE_URL ?? '/'}interni/negozio.bin`); if (!r.ok) throw new Error('manca la stanza del negozio'); let b = await r.arrayBuffer(); const t = new Uint8Array(b, 0, 2)
+    if (t[0] === 0x1f && t[1] === 0x8b) b = await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() // chi serve i file a volte li apre da solo
+    const q = leggi(b), m = materiali(q.testa, this.comuni), o = this.o = new THREE.Mesh(q.g, m); q.g.addGroup(0, q.testa.solidi, 0); if (q.testa.indici > q.testa.solidi) q.g.addGroup(q.testa.solidi, q.testa.indici - q.testa.solidi, 1)
+    o.userData.senzaUrto = o.userData.fatto = true; o.castShadow = o.receiveShadow = false
+    o.onBeforeRender = (R, s, c) => {
+      const U = m[0].uniforms; if (!this.comuni.fotoSi.value && !this.scatta) this.fotografa(R); U.occhio.value.setFromMatrixPosition(c.matrixWorld).applyMatrix4(this.inv.copy(o.matrixWorld).invert())
+      const su = LUCE.uCubo.value[2], k = NEGOZIO_LUCE.fuori + (NEGOZIO_LUCE.dentro - NEGOZIO_LUCE.fuori) * DENTRO.k; this.comuni.forza.value = this.scatta ? 1 : Math.max(LUCE.uGiorno.value.w, (su.x + su.y + su.z) / 3 * k); m[0].uniformsNeedUpdate = m[1].uniformsNeedUpdate = true
+    }
+    this.G.add(o)
+  }
+  /** La foto della stanza vuota, dal centro, per i riflessi. Una volta sola, fuori dal disegno in corso. */
+  fotografa(R) {
+    this.scatta = true; queueMicrotask(() => {
+      if (!this.o) { this.scatta = false; return }
+      const T = this.foto = new THREE.WebGLCubeRenderTarget(512, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }), K = new THREE.CubeCamera(0.05, 20, T), S = new THREE.Scene(), o = new THREE.Mesh(this.o.geometry, this.o.material), ombre = R.shadowMap.autoUpdate, lin = LUCE.uLineare?.value
+      o.onBeforeRender = (r, s, c) => { this.o.material[0].uniforms.occhio.value.setFromMatrixPosition(c.matrixWorld); this.comuni.forza.value = 1; this.o.material[0].uniformsNeedUpdate = this.o.material[1].uniformsNeedUpdate = true }
+      S.add(o); K.position.set(...CENTRO); R.shadowMap.autoUpdate = false; if (lin !== undefined) LUCE.uLineare.value = 1
+      const era = this.comuni.foto.value; this.comuni.foto.value = null; K.update(R, S); this.comuni.foto.value = T.texture ?? era; this.comuni.fotoSi.value = 1; R.shadowMap.autoUpdate = ombre; if (lin !== undefined) LUCE.uLineare.value = lin; this.scatta = false
+    })
+  }
+  via() { this.o.geometry.dispose(); for (const m of this.o.material) m.dispose(); this.o.removeFromParent(); this.o = null; this.foto?.dispose(); this.foto = null; this.comuni.foto.value = null; this.comuni.fotoSi.value = 0; this.G.visible = false }
+}
