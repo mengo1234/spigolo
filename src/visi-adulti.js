@@ -1,18 +1,23 @@
-// Visi di donne adulte, anziani e anziane: chi sono (tratti, età, origine, carnagione), che pelle hanno da vicino e come stanno a riposo. Le forme in più stanno in public/gente/teste/adulti.* (strumenti/volti-nuovi/forme_adulti.py).
-// Lo leggono visi.js (ricetta e tinte) e visi-vicini.js (pelle e mosse). Niente three.js: passa anche dall'operaio che cuce.
-const lim = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x))
-
-/** La carnagione vera al sole: quanta luce rimanda la pelle, dalla più chiara alla più scura. Le tinte di prima arrivavano a tre quarti, come il gesso; la pelle chiara vera ne rimanda poco più di metà nel rosso. */
-const NOSTRANE = [0xcf9e85, 0xc79379, 0xc08c70, 0xbd8a72, 0xb58166, 0xad7a5e]
-export const CARNAGIONI = { nostrana: NOSTRANE, asia: [0xc49877, 0xb88b69, 0xad7d5b], latina: [0xb07f62, 0xa17152, 0x8f6146], africa: [0x7d5641, 0x6a4633, 0x573727, 0x472c1f] }
-
-/** Le foto della pelle con gli anni e il loro colore medio sulla guancia (strumenti/volti-nuovi/rughe.py): prendono il posto di f001v e m002v, che restano a Greta e Toni. */
-export const FOTO_ANNI = ['nonna', 'nonno'], MEDIE_ANNI = [[.513, .275, .180], [.412, .234, .165]]
-/** Quanto conta il rilievo della pelle: con gli anni di più. a0.w: quanti anni, da 0 a 1. */
-export const RILIEVO_ADULTI = 'mix(.9, 1.5, a0.w)'
-/** Dentro il colore della pelle da vicino, dopo il rossetto. u: posto nella foto; q, av, pe, a0..a6: vedi visi-vicini.js. Riga 7: z trucco degli occhi, w couperose. */
-export const COLORE_ADULTI = ''
-/** Le caselle di questa persona, dopo quelle comuni. o: dove comincia la sua riga. */
-export function pelleAdulti(D, o, spec) { }
-/** Le mosse a riposo, dopo quelle comuni. m: nome → numero della mossa. */
-export function mosseAdulti(D, o, m, q, t) { }
+// La pelle da vicino di donne adulte, anziani e anziane: le foto con gli anni, il rilievo e i ritocchi di colore. Chi sono e che lineamenti hanno sta in visi-donne.js. Lo legge solo visi-vicini.js.
+/** Le foto con gli anni (strumenti/volti-nuovi/rughe.py) e il loro colore lineare medio sulla guancia. Greta e Toni tengono f001v e m002v. */
+export const FOTO_PRONTE = true, FOTO_ANNI = ['nonna', 'nonno'], MEDIE_ANNI = [[.549, .286, .194], [.529, .300, .216]]
+/** Quanto conta il rilievo: con gli anni di più, ma solo per chi sta in visi-donne.js (riga 12, y). */
+export const RILIEVO_ADULTI = 'mix(.9, 1.35, a0.w * suo(12).y)'
+/** Dopo il rossetto. u: posto nella foto, q: metri dagli occhi, pe: la pelle sua. Riga 12: x trucco degli occhi, y uno di noi, z quanto è a chiazze, w dove cominciano. Solo colore: la luce la dà la scena. */
+export const COLORE_ADULTI = /* glsl */`{ vec4 ad = suo(12); if (ad.y > .5) { vec2 w = vec2(abs(u.x * 1100. - 549.), u.y * 1100.), h = u * 1100. + ad.w * 37.; float ap = smoothstep(302., 296., w.y - 14. * pow((w.x - 76.) / 37., 2.));
+  vec2 k1 = h / 23., k2 = h / 8.5, i1 = floor(k1), i2 = floor(k2), f1 = fract(k1), f2 = fract(k2); f1 *= f1 * (3. - 2. * f1); f2 *= f2 * (3. - 2. * f2);
+  float n1 = mix(mix(cs(i1), cs(i1 + vec2(1., 0.)), f1.x), mix(cs(i1 + vec2(0., 1.)), cs(i1 + 1.), f1.x), f1.y), n2 = mix(mix(cs(i2), cs(i2 + vec2(1., 0.)), f2.x), mix(cs(i2 + vec2(0., 1.)), cs(i2 + 1.), f2.x), f2.y), n = n1 * .6 + n2 * .4;
+  // la pelle viva non è di un colore solo: chiazze appena più rosse, e il freddo sulle guance che si rompe invece di fare un tondo
+  diffuseColor.rgb *= 1. + (.5 - n) * vec3(.03, .12, .12) * (1. + ad.z); diffuseColor.rgb *= mix(vec3(1.), vec3(1.03, .80, .78), ad.z * smoothstep(.36, .66, n) * min(1., mc(w, vec2(106., 376.), vec2(44., 32.)) + .8 * mc(w, vec2(0., 372.), vec2(24., 20.))));
+  // nella foto le palpebre sono truccate: chi non si trucca le ha di pelle
+  diffuseColor.rgb = mix(diffuseColor.rgb, pe * vec3(.90, .80, .77), .62 * (1. - .8 * ad.x) * mc(w, vec2(76., 289.), vec2(39., 13.)) * ap);
+  if (ad.x > .02) { float yl = 295. + 14. * pow((w.x - 74.) / 37., 2.); diffuseColor.rgb *= mix(vec3(1.), vec3(.74, .62, .60), ad.x * .7 * mc(w, vec2(80., 284.), vec2(38., 11.)));
+    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.030, .020, .017), ad.x * .7 * smoothstep(3.4, .8, abs(w.y - yl)) * smoothstep(42., 58., w.x) * smoothstep(118., 108., w.x)); diffuseColor.rgb *= mix(vec3(1.), vec3(1.04, .84, .84), ad.x * .5 * mc(w, vec2(116., 366.), vec2(34., 18.))); }
+} }`
+/** Le caselle di questa persona (riga 12). */
+export function pelleAdulti(D, o, spec) {
+  if (spec.forma.tratti?.ricetta?.di !== 'donne') return; const seme = Math.abs(Math.round(spec.forma.naso * 1e4)) % 97, trucco = spec.forma.vecchio || !spec.donna ? 0 : (spec.num.find((t) => t[0] === 60)?.[2] ?? 0) // 60: trucco, da persone-guardaroba.js
+  D[o] = Math.max(0, trucco - .15); D[o + 1] = 1; D[o + 2] = spec.forma.vecchio ? .75 : .25 + .6 * (seme % 7) / 7; D[o + 3] = seme
+}
+/** Le mosse a riposo stanno in visi-donne.js (riposo): qui niente in più. */
+export function mosseAdulti() { }

@@ -4,14 +4,16 @@ a=sys.argv[sys.argv.index('--')+1:]; D,usc,chi,giri,px=a[0],a[1],a[2].split(';')
 def apri(n): J=json.load(open(f'{D}/{n}.json')); B=open(f'{D}/{n}.bin','rb').read(); return J,lambda q:np.frombuffer(B,'<'+q['t'],q['n'],q['o'])*(1. if q['s']==0 else q['s']/{'i1':127,'i2':32767,'u1':255,'u2':65535}[q['t']]),lambda q:np.frombuffer(B,'<'+q['t'],q['n'],q['o']).astype(int)
 J,g,gi=apri('gente'); C,cg,ci=apri('comune'); base=g(J['base']['tu']).reshape(-1,3); SP=[g(q).reshape(-1,3) for q in J['spost']]
 if os.environ.get('ADULTI'): # anche le forme di forme_adulti.py, dalla cartella detta qui
-    AJ=json.load(open(os.environ['ADULTI']+'/adulti.json')); AB=open(os.environ['ADULTI']+'/adulti.bin','rb').read(); J['nomi']+=AJ['nomi']; SP+=[(np.frombuffer(AB,'<i2',q['n'],q['o'])*(q['s']/32767)).reshape(-1,3) for q in AJ['spost']]
+    AJ=json.load(open(os.environ['ADULTI']+'/gente-adulti.json')); AB=open(os.environ['ADULTI']+'/gente-adulti.bin','rb').read(); J['nomi']+=AJ['nomi']; SP+=[(np.frombuffer(AB,'<i2',q['n'],q['o'])*(q['s']/32767)).reshape(-1,3) for q in AJ['spost']]
 PELLI=os.environ.get('PELLI','f001_c.jpg,m002_c.jpg').split(',') # donna, uomo
 bpy.ops.wm.read_factory_settings(use_empty=True); sc=bpy.context.scene; M={}
+D_=lambda f:f if '/' in f else f'{D}/{f}'
 def mat(n,f,donna=1):
     if (n,f) in M: return M[n,f]
     m=bpy.data.materials.new(n); m.use_nodes=True; t=m.node_tree; b=t.nodes['Principled BSDF']; M[n,f]=m
-    if f: i=t.nodes.new('ShaderNodeTexImage'); i.image=bpy.data.images.load(f'{D}/{f}',check_existing=True); t.links.new(i.outputs[0],b.inputs['Base Color'])
+    if f: i=t.nodes.new('ShaderNodeTexImage'); i.image=bpy.data.images.load(D_(f),check_existing=True); t.links.new(i.outputs[0],b.inputs['Base Color'])
     else: b.inputs['Base Color'].default_value=(.45,.28,.24,1)
+    if n=='pelle' and os.path.exists(D_(f).replace('_c.','_n.')): q=t.nodes.new('ShaderNodeTexImage'); q.image=bpy.data.images.load(D_(f).replace('_c.','_n.'),check_existing=True); q.image.colorspace_settings.name='Non-Color'; v=t.nodes.new('ShaderNodeNormalMap'); w_=t.nodes.new('ShaderNodeSeparateColor'); z_=t.nodes.new('ShaderNodeCombineColor'); g_=t.nodes.new('ShaderNodeMath'); g_.operation='SUBTRACT'; g_.inputs[0].default_value=1; t.links.new(q.outputs[0],w_.inputs[0]); t.links.new(w_.outputs[1],g_.inputs[1]); t.links.new(w_.outputs[0],z_.inputs[0]); t.links.new(g_.outputs[0],z_.inputs[1]); t.links.new(w_.outputs[2],z_.inputs[2]); t.links.new(z_.outputs[0],v.inputs['Color']); t.links.new(v.outputs[0],b.inputs['Normal'])
     b.inputs['Roughness'].default_value=.45 if n=='pelle' else .1
     if n=='pelle': b.inputs['Subsurface Weight'].default_value=.3; b.inputs['Subsurface Scale'].default_value=.006
     return m
