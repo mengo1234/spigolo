@@ -84,3 +84,11 @@ Aperti: motoslitta, un salto di 2,67 m a 0,62 s non spiegato, e chi scende su gh
 - **Una bracciata sola:** passando da rana a stile libero la mano attraversava la spalla e il gomito si ribaltava (fino a 12 m/s, trovato su Linux nel giro 52436535264; le prove di prima passavano per caso). Ora sempre a rana, più svelta quando si spinge: al massimo 5,6 m/s in 16 combinazioni di ritmo e momento.
 - **Bracciata:** le mani arrivano 35 cm oltre le spalle e si aprono fino a 60 cm di lato; busto a 60°, corpo più basso, gambe stese.
 - **Brina:** anche su giacca, maniche, guanti e casco, visibile prima; il fatto `brina` parte da 0,25. Foto da vicino nella prova.
+
+## Giro Mac 52437584436 (commit bf475113): voto dell'autore 7
+Visto bene: spruzzi e scia credibili (`dopo-surf-1_5`), tonfo, testa fuori e bracciata a rana, uscita sul bordo in ginocchio, chi scende dal gatto resta a terra, motoslitta che affonda. Surf 52,1 m, tavola 38 m, brina 9 s dopo l'uscita. Le 4 voci «NO» erano della prova: tre contavano come salto la messa in posto del mezzo, una pretendeva di restare asciutti cadendo nel buco del mezzo. Corretto dopo le foto:
+- brina troppo bianca e a chiazze come una mimetica: dimezzata; e non cade più a grumi di continuo;
+- chi usciva sembrava in piedi sull'acqua: il lago disegnato contava la distanza verso il centro, non dalla riva vera; ora usa `riva()` e il ghiaccio è più chiaro.
+
+**Queste ultime correzioni, se qui sotto non c'è altro, NON sono state viste in partita.**
+Restano: polso staccato alla vista quando la mano passa sotto il pelo dell'acqua (`dopo-nuoto-6`), motoslitta che plana un po' alta sull'acqua.
