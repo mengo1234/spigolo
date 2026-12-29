@@ -12,8 +12,9 @@ const VISTE = {
 }
 // senza PORTA il gioco lo serve lei
 const server = E.PORTA ? null : await createServer({ server: { port: 5483, strictPort: true, host: '127.0.0.1', hmr: false, watch: null }, logLevel: 'error' }); await server?.listen()
-const b = await puppeteer.launch({ executablePath: E.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 600000, args: ['--no-sandbox', '--enable-gpu', '--use-angle=' + (E.ANGOLO || 'd3d11'), '--ignore-gpu-blocklist', '--mute-audio'] })
+const b = await puppeteer.launch({ executablePath: E.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 1500000, args: ['--no-sandbox', '--enable-gpu', '--use-angle=' + (E.ANGOLO || 'd3d11'), '--ignore-gpu-blocklist', '--mute-audio'] })
 const GAZEBI = ['Kalcheralm', 'Jaufenalm', 'Pizzeria zum Sepp'], BANCO = { ordini: [[0.05, 1.62, 1.35], [0, 1.4, -1], 64], cliente: [[2.35, 1.55, 2.0], [0.75, 1.05, 0.7], 42] }
+const GIRI = +(E.GIRI ?? 16) // coppie di fotogrammi con e senza; sul Linux senza scheda grafica bastano 1: là si guarda solo che lo script giri
 let foto = 0
 try {
   const p = await b.newPage(); await p.setViewport({ width: 1600, height: 900 }); p.on('pageerror', (e) => errori.push(e.message.slice(0, 400))); p.on('console', (m) => { if (/VALIDATE_STATUS|GL_INVALID|ERROR:/.test(m.text())) errori.push(m.text().slice(0, 400)) })
@@ -27,11 +28,11 @@ try {
     const cerca = () => { let m = null; for (const [o, intero] of [[imp.veicoli[0], true], ...imp.leggeri.filter(Boolean).slice(0, 2).map((o) => [o, false])]) for (let i = 0; i < o.count; i++) { const M4 = c.matrix.clone(); o.getMatrixAt(i, M4); const e = M4.elements, d = Math.hypot(e[12] - qui.x, e[13] - qui.y, e[14] - qui.z); if (!m || d < m.d) m = { d, M4, intero } } return m }
     window.__vai = async (tipo) => {
       imp = tipo === 'cabina' ? M.impianti.find((i) => i.tipo === 'cabinovia') : M.impianti.find((i) => i.nome === 'Saxner') ?? M.impianti.find((i) => i.tipo !== 'cabinovia' && i.posti >= 6); const s = imp.L * 0.4, [x, z] = imp.punto(s), y = imp.quota(s)
-      M.prepara(x, z); await M.pronto; M.prepara(x, z); await finito(); for (let k = 0; k < 40 && !(imp.gente.length && imp.vivi); k++) await aspetta(250)
+      M.prepara(x, z); await M.pronto; M.prepara(x, z); await finito(); imp.sempre = true; for (let k = 0; k < 480 && !(imp.gente.length && imp.vivi); k++) await aspetta(250) // sempre: tutti i veicoli pieni
       await metti(new T3(x + 14, y, z + 14), new T3(x, y - 2, z), 80, 6)
       // il più vicino con gente a bordo
       let m = null; for (const g of imp.gente) for (let i = 0; i < g.count; i++) { const M4 = c.matrix.clone(); g.getMatrixAt(i, M4); const e = M4.elements, d = Math.hypot(e[12] - x, e[14] - z); if (!m || d < m.d) m = { d, e: [...e], q: imp.gente.indexOf(g) } }
-      if (!m) return null; qui = new T3(m.e[12], m.e[13], m.e[14]); return { nome: imp.nome, posti: imp.posti, gente: m.q, d: +m.d.toFixed(1) }
+      if (!m) return { male: `squadre ${imp.gente.length}, in vista ${imp.gente.map((g) => g.count)}, veicoli ${imp.veicoli[0].count}, sagome ${imp.leggeri.map((g) => g?.count)}` }; qui = new T3(m.e[12], m.e[13], m.e[14]); return { nome: imp.nome, posti: imp.posti, gente: m.q, d: +m.d.toFixed(1) }
     }
     /** Quanto costano: O tutti insieme, poi ogni voce da sola. Un giro con e uno senza, alternati. */
     const pesa = async (voci, n) => { const gl = sc.r.getContext(), px = new Uint8Array(4), me = (a) => a.sort((x, y) => x - y)[a.length >> 1], R = {}, giro = () => { sc.r.shadowMap.needsUpdate = true; const t = performance.now(); sc.ritrae(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); return performance.now() - t }
@@ -60,11 +61,11 @@ try {
   }, livello); await p.addStyleTag({ content: 'body > *:not(canvas):not(:has(canvas)), .schermo, .schermo * { visibility: hidden !important }' }); console.log('gioco pronto', ora())
   const salva = (n, f) => { writeFileSync(join(dir, n + '.jpg'), Buffer.from(f.split(',')[1], 'base64')); foto++ }, vuole = (n) => !chiesti.length || chiesti.includes(n)
   for (const tipo of ['cabina', 'seggiola'].filter(vuole)) {
-    const q = await p.evaluate((t) => window.__vai(t), tipo); console.log(tipo, JSON.stringify(q)); if (!q) { errori.push(tipo + ': nessuno a bordo'); continue }
-    for (const [n, v] of Object.entries(VISTE[tipo])) { const r = await p.evaluate((v, k) => window.__foto(v, k), v, /^dentro|-10$|-40$|dietro-3/.test(n) ? 24 : 0); writeFileSync(join(dir, `${tipo}-${n}.jpg`), Buffer.from(r.foto.split(',')[1], 'base64')); foto++
+    const q = await p.evaluate((t) => window.__vai(t), tipo); console.log(tipo, JSON.stringify(q)); if (q.male) { errori.push(tipo + ': nessuno a bordo'); continue }
+    for (const [n, v] of Object.entries(VISTE[tipo])) { const r = await p.evaluate((v, k) => window.__foto(v, k), v, /^dentro|-10$|-40$|dietro-3/.test(n) ? GIRI : 0); writeFileSync(join(dir, `${tipo}-${n}.jpg`), Buffer.from(r.foto.split(',')[1], 'base64')); foto++
       console.log(tipo, n, r.intero ? 'intera' : 'sagoma', 'scarto', r.scarto, r.ms ? `fotogramma ${r.ms[0]} ms, veicoli ${r.ms[1]} ms` : '', ora()); if (r.persa) errori.push('scheda persa a ' + n); if (n === 'prima-del-cambio' && !r.intero || n === 'dopo-il-cambio' && r.intero) errori.push(n + ': forma sbagliata') }
   }
-  if (vuole('gazebi') || vuole('fumo')) for (const [i, nome] of GAZEBI.entries()) { const r = await p.evaluate((n, v, m) => window.__gazebo(n, v, m), nome, BANCO, 16); if (!r?.oste) errori.push(nome + ': oste non arrivato'); for (const [n, f] of Object.entries(r?.foto ?? {})) salva(`gazebo-${i}-${n}`, f); console.log(nome, 'ms', JSON.stringify(r?.ms), ora()) }
-  if (vuole('fumo')) { const { foto: F, ...ms } = await p.evaluate((m) => window.__fumo(m), 24); for (const [n, f] of Object.entries(F)) salva('fumo-' + n, f); console.log('fumo ms', JSON.stringify(ms), ora()) }
+  if (vuole('gazebi') || vuole('fumo')) for (const [i, nome] of (vuole('gazebi') ? GAZEBI : GAZEBI.slice(0, 1)).entries()) { const r = await p.evaluate((n, v, m) => window.__gazebo(n, v, m), nome, BANCO, GIRI); if (!r?.oste) errori.push(nome + ': oste non arrivato'); for (const [n, f] of Object.entries(r?.foto ?? {})) salva(`gazebo-${i}-${n}`, f); console.log(nome, 'ms', JSON.stringify(r?.ms), ora()) }
+  if (vuole('fumo')) { const { foto: F, ...ms } = await p.evaluate((m) => window.__fumo(m), GIRI); for (const [n, f] of Object.entries(F)) salva('fumo-' + n, f); console.log('fumo ms', JSON.stringify(ms), ora()) }
 } catch (e) { errori.push(String(e.stack ?? e).slice(0, 600)) } finally { await b.close(); await server?.close() }
 console.log(`${foto} foto, errori: ${errori.length ? '\n' + [...new Set(errori)].join('\n') : 0}, ${ora()}`); process.exit(errori.length ? 1 : 0)
