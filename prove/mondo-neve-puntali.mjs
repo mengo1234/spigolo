@@ -47,16 +47,13 @@ for(const segno of [1,-1])for(const sci of ['cresta','fuorivia']){
   const impulsi=b.dati.filter(p=>p.impulso).map(p=>p.f)
   assert.deepEqual(impulsi,[23,66,110,155])
   // Quarto impulso in dissolvenza. Inclusi gli otto quadri precedenti e i tredici successivi.
-  // Il quarto colpo ora si avvicina alla neve. Identità fuori dalla
-  // correzione di quota, con margini espliciti per il tratto attivo.
+  // Durante la presa il braccio si muove, il polso resta solidale
+  // all'avambraccio. Dopo la dissolvenza torna l'identità di posizione.
   for(let f=147;f<=168;f++)for(const i of [0,1]){
     const x=a.dati[f].punte[i],y=b.dati[f].punte[i]
-    if(!(b.stati[f][6]<.027)) {
-      assert.deepEqual(y.p,x.p)
-      assert.deepEqual(y.relativo,x.relativo)
-    }
-    assert(Math.abs(y.h-x.h)<1.6 && y.p.distanceTo(x.p)<.012)
+    if(!b.stati[f][6] || b.dati[f].v>=7) assert.deepEqual(y.p,x.p)
     assert(y.relativo.angleTo(x.relativo)<.012)
+    if(f===155 || f===156)assert(y.h>=0 && y.h<=1)
   }
   for(const [z,d] of [[base,a.dati],[dopo,b.dati]]){
     const h=d.flatMap(p=>p.punte.map(t=>t.h))
@@ -67,7 +64,7 @@ for(const segno of [1,-1])for(const sci of ['cresta','fuorivia']){
     const x=misura(a.dati,f,i), y=misura(b.dati,f,i)
     bilancio(base,x)
     bilancio(dopo,y)
-    if(f<155) assert(y[4]>=0 && y[4]<=1)
+    assert(y[4]>=0 && y[4]<=1)
     console.log(sci,segno,f,i,x.map(fmt).join('/'),y.map(fmt).join('/'))
   }
 }
@@ -75,7 +72,7 @@ console.log({base,dopo})
 assert.equal(base.sotto,53)
 assert(Math.abs(base.min+8.43)<.01)
 assert.equal(dopo.sotto,0)
-assert.equal(dopo.senza,8)
+assert.equal(dopo.senza,0)
 for(const k of ['picco','cammino','polso']) assert(dopo[k]<=base[k]+1e-6,k)
 
 // A parità di terreno curvo una posa esclusa deve coincidere con quella
