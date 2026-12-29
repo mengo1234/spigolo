@@ -12,7 +12,7 @@ const sfuma = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a)
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z)
 const M = new THREE.Matrix4(), I = new THREE.Quaternion(), G = new THREE.Quaternion(), P0 = V(), P1 = V(), UNO = V(1, 1, 1), IN_SPALLA = new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.3, 0.06, 0))
 /** Quando scatta ogni attacco (sinistro, destro) e quando gli sci lasciano la neve, da 0 (ai piedi) a 1 (in spalla). */
-const PASSI = [[0.06, 0.3], [0.3, 0.54]], ALZA = [0.60, 0.98]
+const PASSI = [[0.06, 0.3], [0.3, 0.54]], ALZA = [0.60, 0.98], GRATTA = { dura: 0.8, da: 0.2 } // con la neve pigiata sotto la suola l'attacco non chiude: prima la si gratta via
 
 /** Il tempo dell'azione: `verso` 1 toglie, -1 mette. `fine` parte quando è finita. */
 export class Stacco {
@@ -23,6 +23,7 @@ export class Stacco {
     const x = x0 + Math.sin(d.rotta) * d.v * dt, z = z0 - Math.cos(d.rotta) * d.v * dt; if (M.urto(x, z)) d.v = 0; else { d.x = x; d.z = z } M.barriere?.ferma(d, x0, z0, dt)
     d.s = -d.z; d.piega = 0; d.verticale(dt, 40)
     if (d.v > 0.6) return false
+    if (this.verso < 0) for (const i of [1, 0]) { const [a, b] = this.passi[i], g = this.gratta ??= [0, 0]; if (this.u <= (a + b) / 2 && this.u > a && g[i] < GRATTA.dura && (g[i] > 0 || (this.suole?.[i] ?? 0) > GRATTA.da)) { g[i] = Math.min(GRATTA.dura, g[i] + dt); return false } }
     const prima = this.u; this.u = Math.min(1, Math.max(0, this.u + this.verso * dt / this.dura))
     for (const [i, [a, b]] of this.passi.entries()) { const q = this.verso > 0 ? a + 0.02 : a + 0.05; if ((prima - q) * (this.u - q) < 0) this.colpi.push(i) }
     return this.verso > 0 ? this.u >= 1 : this.u <= 0
@@ -55,6 +56,7 @@ export function vestiStacco(scena, u, da, entra = 1, st = {}) {
   p.alzaD += sfuma(.385,.48,u) * (.14 * rientro - .13 * su[1])
   if (entra < 1 && da) for (const k of ['piega', 'bustoAvanti', 'giroSpalle', 'base', 'spigolo', 'angolazione']) if (typeof da[k] === 'number') p[k] = da[k] + ((p[k] ?? (k === 'base' ? 1 : 0)) - da[k]) * entra
   if (entra < 1 && da?.braccia?.sopraS) p.braccia = braccia(da.braccia, p.braccia, entra)
+  if (st.gratta) for (const i of [0, 1]) { const r = st.gratta[i] / GRATTA.dura; if (r > 0 && r < 1) { const m = Math.sin(Math.PI * r); p.passi[i] += 0.045 * m * Math.sin(r * 6 * Math.PI); p[i ? 'alzaD' : 'alzaS'] -= 0.028 * m; p.piega += 5 * m } } // avanti e indietro sul puntale, tre volte
   const h = sfuma(ALZA[0], ALZA[1], u)
   const presa = reggiSci(tu,p,h,sfuma(.45,.64,u),sfuma(.53,.67,u))
   tu.applica(p)
@@ -70,6 +72,7 @@ export function vestiStacco(scena, u, da, entra = 1, st = {}) {
 /** Nella discesa libera, al posto della posa di sempre: true se ha vestito lui. */
 export function inStacco(scena, K, p, dt) {
   if (!K) return false; K.entra = Math.min(1, K.entra + dt / 0.22); if (K.veste) K.veste(scena, p, dt); else vestiStacco(scena, K.u, p, K.verso > 0 ? sfuma(0, 1, K.entra) : 1, K) // sgancio.js: gli attrezzi restano lì
+  const nevi = scena.tu.attrezzi?.nevi; if (nevi && !K.veste) { K.suole = nevi.piedi.map((P) => P.q[5]); for (const i of [0, 1]) if ((K.gratta?.[i] ?? 0) > 0.25 && !(K.grattata ??= [])[i]) { K.grattata[i] = true; nevi.batte(i, 0.92, true); (scena.ap?.pedone ?? scena.pedone)?.suoni?.('passo', 0.5, scena.d) } }
   for (const i of K.colpi.splice(0)) { // l'attacco che scatta: due scatti di ferro, e la neve che salta da sotto il tallone
     const c = scena.suonoStacco; c?.(K.verso, i); const q = scena.tu.piedi[i].getWorldPosition(V()), sp = scena.fxAp?.sp; if (sp) for (let n = 0; n < 9; n++) sp.lancia(q.x + (Math.random() - 0.5) * 0.24, q.y + 0.03, q.z + (Math.random() - 0.5) * 0.3, (Math.random() - 0.5) * 1.3, 0.4 + Math.random() * 0.9, (Math.random() - 0.5) * 1.3, 0.03 + Math.random() * 0.03, 1)
   }
