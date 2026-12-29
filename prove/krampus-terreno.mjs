@@ -1,0 +1,29 @@
+// node prove/krampus-terreno.mjs [carta] — il terreno vero attorno al villaggio dei Krampus: da quali piste ci si arriva con gli sci e verso quali si riparte, senza risalire.
+// Conto a energia: ogni metro costa attrito, la velocità si limita a 16 m/s, niente boschi fitti, niente pendii oltre 38 gradi. Le vie trovate sono quelle che guidano la gente.
+import { montagna } from './montagna.mjs'
+import { gunzipSync } from 'node:zlib'
+import { readFileSync, writeFileSync } from 'node:fs'
+import { Aperto } from '../src/aperto.js'
+const { mondo: M } = montagna(), V = process.argv[3]?.split(',').map(Number) ?? [1552, 1532]; M.selva = gunzipSync(readFileSync(new URL('../public/racines/bosco.dat', import.meta.url))); M.coperto = Aperto.prototype.coperto
+const h = (x, z) => M.altezza(x, z), P = 10, X0 = V[0] - 1700, X1 = Math.min(M.max[0] - 60, V[0] + 740), Z0 = V[1] - 1500, Z1 = Math.min(M.max[1] - 60, V[1] + 430), W = Math.floor((X1 - X0) / P), H = Math.floor((Z1 - Z0) / P), N = W * H, q = new Float32Array(N), no = new Uint8Array(N), pista = new Int16Array(N).fill(-1), px = (i) => X0 + (i % W) * P, pz = (i) => Z0 + Math.floor(i / W) * P, idx = (x, z) => Math.round((z - Z0) / P) * W + Math.round((x - X0) / P)
+for (let i = 0; i < N; i++) { const x = px(i), z = pz(i); q[i] = h(x, z); if (M.coperto(x, z) > 0.45) no[i] = 1; const p = M.piste.vicina(x, z, {}); if (p?.margine > -2) { pista[i] = 1; no[i] = 0 } }
+const ATT = 0.075, TETTO = 16 ** 2 / 19.62, MINIMA = 2.5 ** 2 / 19.62, LATI = []; for (const [a, b] of [[1, 0], [0, 1], [1, 1], [1, -1], [2, 1], [1, 2], [2, -1], [1, -2]]) LATI.push([a, b], [-a, -b])
+/** Da dove si arriva a `mete` senza spingere: quanta energia serve in ogni punto, e il passo dopo. */
+function verso(mete) {
+  const R = new Float32Array(N).fill(1e9), poi = new Int32Array(N).fill(-1), heap = []; const su = (i) => { heap.push(i); let k = heap.length - 1; while (k) { const p = (k - 1) >> 1; if (heap[p][0] <= heap[k][0]) break; [heap[p], heap[k]] = [heap[k], heap[p]]; k = p } }, giu = () => { const t = heap[0], u = heap.pop(); if (heap.length) { heap[0] = u; let k = 0; for (;;) { let c = 2 * k + 1; if (c >= heap.length) break; if (c + 1 < heap.length && heap[c + 1][0] < heap[c][0]) c++; if (heap[c][0] >= heap[k][0]) break; [heap[c], heap[k]] = [heap[k], heap[c]]; k = c } } return t }
+  for (const i of mete) { R[i] = q[i] + MINIMA; su([0, i]) } const D = new Float32Array(N).fill(1e9); for (const i of mete) D[i] = 0
+  while (heap.length) { const [d, i] = giu(); if (d > D[i]) continue; const x = i % W, y = Math.floor(i / W)
+    for (const [a, b] of LATI) { const X = x - a, Y = y - b; if (X < 1 || Y < 1 || X >= W - 1 || Y >= H - 1) continue; const j = Y * W + X; if (no[j]) continue; const L = Math.hypot(a, b) * P, s = (q[j] - q[i]) / L; if (Math.abs(s) > 0.78) continue; const serve = Math.max(q[j] + MINIMA, R[i] + ATT * L); if (serve > q[j] + TETTO) continue
+      const costo = d + L * (1 + (s < 0.08 ? 1.5 : 0) + (s > 0.55 ? 1 : 0)) + Math.max(0, serve - q[j] - 3) * 6; if (costo < D[j]) { D[j] = costo; R[j] = serve; poi[j] = i; su([costo, j]) } } }
+  return { R, D, poi }
+}
+const via = (poi, i) => { const L = []; for (let n = 0; i >= 0 && n < 900; n++) { L.push([Math.round(px(i)), Math.round(pz(i)), Math.round(q[i])]); i = poi[i] } return L }, qui = idx(...V)
+if (process.argv[2] === 'carta') { for (let z = V[1] - 200; z <= V[1] + 200; z += 20) { let r = String(z).padStart(5) + ' '; for (let x = V[0] - 200; x <= V[0] + 200; x += 20) r += h(x, z).toFixed(0).padStart(5); console.log(r) } }
+const A = verso([qui]); let da = []; for (let i = 0; i < N; i++) if (pista[i] === 1 && A.D[i] < 1e8 && A.R[i] <= q[i] + 2.2) da.push([A.D[i], i]); da.sort((a, b) => a[0] - b[0]); console.log('punti di pista da cui si arriva:', da.length); const visti = []
+for (const [d, i] of da) { if (visti.length >= 5) break; const nome = M.piste.vicina(px(i), pz(i), {}); if (visti.some((j) => Math.hypot(px(i) - px(j), pz(i) - pz(j)) < 250)) continue; visti.push(i); console.log(' arrivo da', nome.pista?.n ?? nome.nome ?? nome.i ?? '', Math.round(px(i)), Math.round(pz(i)), 'quota', q[i].toFixed(0), 'costo', d.toFixed(0)); console.log('   ', JSON.stringify(via(A.poi, i).filter((_, k, L) => k % 6 === 0 || k === L.length - 1))) }
+const mete = []; for (let i = 0; i < N; i++) if (pista[i] === 1) mete.push(i); const B = verso(mete); console.log('villaggio', q[qui].toFixed(1), 'si riparte:', B.D[qui] < 1e8, 'spinta che serve (m)', (B.R[qui] - q[qui]).toFixed(1), 'costo', B.D[qui].toFixed(0)); if (B.D[qui] < 1e8) { const v = via(B.poi, qui); console.log('   ', JSON.stringify(v.filter((_, k, L) => k % 6 === 0 || k === L.length - 1))) }
+// quanto manca, e da dove: la spinta minima di ogni punto di pista, e le piste più alte attorno
+{ const L = []; for (let i = 0; i < N; i++) if (pista[i] === 1) L.push([A.D[i] < 1e8 ? A.R[i] - q[i] : 999, i]); L.sort((a, b) => a[0] - b[0]); console.log('spinta minima per arrivare dalle piste', L.slice(0, 1).map(([m, i]) => [m.toFixed(1), Math.round(px(i)), Math.round(pz(i)), q[i].toFixed(0)].join(' ')), 'raggiungibili anche spingendo', L.filter((l) => l[0] < 900).length)
+  const alte = L.map(([, i]) => i).sort((a, b) => q[b] - q[a]).filter((i, k, T) => k % 400 === 0).slice(0, 8); console.log('piste alte', alte.map((i) => [Math.round(px(i)), Math.round(pz(i)), q[i].toFixed(0)].join(',')).join(' | '))
+  let n = 0, est = [1e9, -1e9, 1e9, -1e9], alto = -1e9, dove = 0; for (let i = 0; i < N; i++) if (A.D[i] < 1e8 && A.R[i] <= q[i] + 2.2) { n++; est = [Math.min(est[0], px(i)), Math.max(est[1], px(i)), Math.min(est[2], pz(i)), Math.max(est[3], pz(i))]; if (q[i] > alto) { alto = q[i]; dove = i } } console.log('da cui si arriva senza spingere:', n, 'caselle, x', est.slice(0, 2).map(Math.round), 'z', est.slice(2).map(Math.round), 'la più alta', Math.round(px(dove)), Math.round(pz(dove)), alto.toFixed(0)) }
+process.exit(0)
