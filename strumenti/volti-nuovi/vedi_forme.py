@@ -15,7 +15,7 @@ nr=len(chi)
 for r,c in enumerate(chi):
     w=np.zeros(len(SP)); 
     for x in c.split(','): k,v=(x.split(':')+['1'])[:2]; w[int(k) if k.isdigit() else J['nomi'].index(k)]+=float(v)
-    P=base+sum(s*q for s,q in zip(SP,w)); o=0; f=[i for i in range(8) if w[i]]; uomo=(f[0] if f else 0)>=4
+    P=base+sum(s*q for s,q in zip(SP,w)); o=0; f=[i for i in range(16) if w[i]]; uomo=(f[0] if f else 0) in (4,5,6,7,12,13,14,15)
     for n,v in J['pezzi']:
         p=P[o:o+v].copy(); o+=v; pe=C['pezzi'][n]; I=ci(pe['idx'][0]).reshape(-1,3)
         if pe.get('mosse'): p+=sum(cg(pe['mosse'][C['mosse'].index(k)]).reshape(-1,3)*x for k,x in mo.items()) if mo else 0

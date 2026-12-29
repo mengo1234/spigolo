@@ -146,10 +146,10 @@ class Testa {
   }
   veste({ pos, nor, occhi, apre }) {
     this.P.array.set(pos); this.P.needsUpdate = true; this.N.array.set(nor); this.N.needsUpdate = true; const { spec, maglia } = this.q, o = this.i * LARGA * 4, D = dati, donna = !!spec.donna, eta = spec.forma.tratti.ricetta.f.eta, T = (s) => spec.tinte.find((t) => t[0] === s)?.[1] ?? 0x888888, li = (h) => [h >> 16, h >> 8 & 255, h & 255].map((x) => { x /= 255; return x < .04045 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4 }), P = K.POSTO, num = (s) => spec.num.find((t) => t[0] === s), pe = li(T(P.pelle)), ca = li(T(P.capelli)), ir = T(P.viso + 2), [ir0, ir1, ir2] = li(ir), seme = Math.abs(Math.round(spec.forma.naso * 1e4)) % 97, scura = pe[1] < .17
-    D[o + 2] = donna ? 0 : 1; D[o + 3] = lim(eta ?? 0); D[o + 4] = pe[0] * .925; D[o + 5] = pe[1] * .859; D[o + 6] = pe[2] * .817; const v5 = num(P.viso + 5) // lentiggini, trucco, labbra, eta (persone-guardaroba.js)
+    const bimbo = !!spec.bambino; D[o + 2] = donna || bimbo ? 0 : 1; /* i bambini hanno la pelle liscia */ D[o + 3] = lim(eta ?? 0); D[o + 4] = pe[0] * .925; D[o + 5] = pe[1] * .859; D[o + 6] = pe[2] * .817; const v5 = num(P.viso + 5) // lentiggini, trucco, labbra, eta (persone-guardaroba.js)
     D[o + 7] = scura ? 0 : v5?.[1] ?? 0; D[o + 8] = ca[0]; D[o + 9] = ca[1]; D[o + 10] = ca[2]; D[o + 11] = spec.chioma && spec.chioma !== 'corona' ? .75 : 0; const br = ir0 > ir2 * 1.25; D[o + 12] = br ? 0 : ir1 > ir2 ? 2 : 1; D[o + 13] = br ? lim((ir0 + ir1) * 2.2, .35, 1.05) : 1; D[o + 14] = Math.max(num(P.viso)?.[2] ?? 0, 0); D[o + 15] = 0
     for (let k = 0; k < 3; k++) { D[o + 16 + k] = occhi[k]; D[o + 20 + k] = occhi[3 + k] } const sci = /sciat|maestro|montanaro/.test(spec.tipo); D[o + 19] = scura ? 0 : sci && seme % 3 === 0 ? .45 + .4 * (seme % 7) / 7 : 0; D[o + 23] = scura ? .15 : spec.tipo.startsWith('camerier') ? .12 : .25 + .6 * ((seme * 7 % 11) / 11)
-    D[o + 24] = apre; D[o + 25] = v5?.[2] ?? 0; D[o + 26] = donna ? .45 + .5 * (seme % 5) / 5 : .25; D[o + 27] = seme; this.pronta = true; maglia.add(this.o)
+    D[o + 24] = apre; D[o + 25] = v5?.[2] ?? 0; D[o + 26] = bimbo ? .15 : donna ? .45 + .5 * (seme % 5) / 5 : .25; D[o + 27] = seme; this.pronta = true; maglia.add(this.o)
   }
   /** Le mosse del viso, dalla posa. */
   muove(dt, t) {
@@ -160,7 +160,7 @@ class Testa {
   lascia() { if (this.q && this.sua) { senzaViso(this.q.maglia.geometry, false); this.sua = false } this.o.removeFromParent(); this.o.visible = false; this.chi = this.q = null; this.sarta = null; this.pronta = false; this.entra = 0 }
 }
 let proposte = [], tempo = 0
-/** Chi è vicino si propone a ogni quadro. chi: una chiave che resta la stessa; q: { chi, spec, posa, riga, maglia, dist }, sempre lo stesso oggetto. Chi non ha la ricetta (bambini, file mancanti) resta com'è. */
+/** Chi è vicino si propone a ogni quadro. chi: una chiave che resta la stessa; q: { chi, spec, posa, riga, maglia, dist }, sempre lo stesso oggetto. Chi non ha la ricetta (file mancanti) resta com'è. */
 export function propone(q) { if (q.spec.forma?.tratti?.ricetta && q.maglia) proposte.push(q) }
 const vicino = (a, b) => a.dist - b.dist
 /** Una volta per quadro, dopo che tutti si sono proposti. */
