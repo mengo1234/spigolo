@@ -122,6 +122,7 @@ Tempo sui Mac, stessa pagina, casa Stella a 2 m con e senza, cinque volte a test
 | 52570783308 | nuova, prima consegna (928ce355) | 55,1 ms | 55,2 ms |
 | 52573499665 | vecchia | 40,9 ms | 42,9 ms |
 | 52573499665 | nuova, coi ritocchi | 44,9 ms | 46,4 ms |
+| 52575852087 | nuova, coi ritocchi e la neve a valle | 51,2 ms | 50,4 ms |
 
 La differenza cambia segno da un giro all'altro: il costo della casa sta dentro il rumore della misura, che è di qualche millisecondo. Un costo piccolo non si può escludere.
 
@@ -138,5 +139,6 @@ Casa Luna sta sul pendio: a valle la neve ai lati dei gradini restava per aria c
 - Padiglione: sul fronte del banco c'è una macchia di legno di un altro colore, con bordi a triangolo. C'era già prima.
 - Mano nuda sul bastone: il mignolo entra nel manico di quasi 5 mm. C'era già prima, non si vede col guanto.
 - La latifoglia fra 30 e 60 m ha i rametti un po' più grossi che da vicino.
+- Casa Luna: a valle, guardando i gradini dall'alto, fra la neve di sinistra e la base resta una fessura stretta.
 - Casette: di notte i vetri della lanterna sono quasi bianchi, la fiamma si distingue poco.
 - Casetta Abete: nella foto a 2 m c'è una conca davanti alla porta. C'era già: è la camera che taglia un dosso di neve.
