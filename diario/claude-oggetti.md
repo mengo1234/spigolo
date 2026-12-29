@@ -73,3 +73,7 @@ Le correzioni sono provate solo con Node e col visore: il giro seguente le mostr
 - **Materassi dell'arrivo**: sul ripido i blocchi fanno gradino e le cinghie scendevano storte. Corretto dopo il giro: cinghie alla stessa quota vera sui due blocchi, testate dei cuscini chiuse. Controllato col visore su un pendio del 20 %, **non ancora in partita**.
 
 Aperti: pedana delle Folate (il telaio è in `src/premi.js`), sedili lisci della seggiola (`sedile` in `src/veicoli.js`: servono cuciture e usura), bordo grigio dell'arco al piede, zaino, armi, cubo.
+
+## Prova sul PC: materassi corretti, visti in partita
+Codice d98c9684, solo `materassi`, 4 foto, nessun errore. Le cinghie uniscono i blocchi senza scendere storte e le testate sono chiuse.
+Restano: un tirante dell'arco entra nel primo cuscino (`src/archi.js`: spostare il picchetto o il blocco); da 50 cm le punte di alcune cinghie affondano nel cuscino e sembrano tagliate di sbieco.
