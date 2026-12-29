@@ -1,0 +1,37 @@
+# Parapendio
+
+Ramo `claude/spigolo-parapendio`, partito da `claude/spigolo-aereo` (`ca4c3725`) unito a origin/main. 29/12. **Non ancora visto in partita**: ci sono le prove in Node e i disegni fatti sul PC, non le foto del gioco.
+
+## Come si gioca
+- Vicino alle cime degli impianti ci sono sette prati di partenza, segnati da una manica a vento vera (si gira e si riempie col vento del posto). Si cercano da soli: discesa giusta, niente alberi, piste, funi o monte davanti.
+- «usa»: la vela esce dal sacco e si stende. «salto»: si tirano le bretelle, la vela sale mentre si corre o si scivola, poi si stacca. Vale con gli sci e a piedi.
+- In volo: levetta di lato = peso, indietro = freni, avanti = pedalina, «salto» = freni a fondo. Senza tasti si vola col corpo: ci si piega di lato, le ginocchia frenano.
+- A terra «usa» raccoglie la vela. Dopo una botta resta lì e sparisce quando ci si allontana.
+- Motivi: il bersaglio steso al rifugio più vicino (centro 120, qualcosa anche entro 22 m); sei secondi entro 45 m dall'aquila del gioco (80).
+
+## Il volo (`src/parapendio-volo.js`, `parapendio-aria.js`)
+| | misura in Node |
+|---|---|
+| mani alte | 38 km/h, scende 1,1 m/s |
+| freni a metà | 30 km/h, scende 0,9 |
+| pedalina | 47 km/h, scende 2,0 |
+| stallo | dopo 1,5 s di freni a fondo (2,3 s vicino a terra), circa 22 m persi |
+| atterraggio | morbido 1,2 m/s col colpo di freni; stallato da 12 m 7,6 m/s e si cade |
+- Aria: vento di `campo.soffio`, che sale davanti alle creste e scende dietro; colonne calde solo dalle pareti al sole; aria fredda che cola in ombra; aria mossa sul bordo delle colonne e sottovento. Un colpo d'aria può chiudere mezza vela.
+- Non si parte: bufera, nevicata, nebbia, notte, fronte a meno di 6 km, vento oltre 8 m/s, alle spalle o di traverso. Se il tempo peggiora in volo arriva un avviso, non uno stop.
+- Alberi, piloni e case fermano chi passa sotto gli 8,5 m. Al bordo della valle si torna indietro.
+
+## Prove
+- `node prove/parapendio.mjs`: volo, aria, monte, bersaglio, partita. 14 partenze su 14 volano (sette prati, sci e piedi). Dal prato al rifugio un pilota che usa solo i comandi di chi gioca arriva entro 22 m in circa metà dei casi, quindi **centrare è difficile**: da giudicare in partita.
+- `node prove/aereo-anteprime.mjs cartella 10-para`: disegni, con una sagoma al posto della persona.
+- Costo in Node: vela, funi e imbrago 0,26 ms a fotogramma mentre si vola, il passo del volo circa 0,05 ms, da spento 0,002 ms. **I ms del gioco e quelli visti dall'alto in Ultra non sono misurati.**
+
+## Da vedere in partita
+- La persona vera: posa seduta, mani sulle maniglie, corsa a piedi, scarponi. Nei disegni c'è una sagoma: non dicono niente su questo.
+- La camera in volo, la neve all'atterraggio, i suoni, il cartellino dei tasti.
+
+## Alla regia
+- Giro Mac: `prove/spigolo-mac.txt` = `<hash di prima> parapendio`. La prova `prove/spigolo-parapendio.mjs` fa un volo continuo dalla cima all'atterraggio, più partenza a piedi, divieti e tre viste dall'alto uguali prima e dopo coi ms.
+- La prova dichiara due aiuti: gira il vento contro se quello vero non fa partire (`ventoFinto`) e porta vicino una delle aquile del gioco (`aquila.spostata`).
+- A chi fa il meteo: leggo solo `cielo.nome`, `cielo.T.grigio`, `cielo.fronte.attivo/dista/passata` e il vento del campo.
+- `Mezzi.tasti`, `usa`, `cartello` e `spara` sono avvolti dal mio file mentre si vola o davanti a un prato: `guidare.js` non è toccato.

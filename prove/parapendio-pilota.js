@@ -1,0 +1,16 @@
+// Chi vola nelle prove: usa solo i comandi di chi gioca (levetta e tasto dei freni). Va verso il bersaglio, smaltisce la quota girandoci attorno, poi scende dritto e dà il colpo di freni.
+// pilota(v, b, quota) → { x: −1..1, y: −1..1, su }    v: il Volo · b: { x, z } · quota(x, z): il terreno
+export function pilota(v, b, quota) {
+  const S = pilota.s ??= new WeakMap(), s = S.get(v) ?? { senso: 1, finale: false }; S.set(v, s); const dx = b.x - v.x, dz = b.z - v.z, l = Math.hypot(dx, dz), alto = v.y - quota(b.x, b.z), giro = (a) => Math.atan2(Math.sin(a), Math.cos(a)); let mira = Math.atan2(dx, -dz), y = 0
+  if (v.fase !== 'vola') return { x: 0, y: 0, su: false }
+  const suolo = Math.max(alto, 0), dritto = suolo <= l / 7.6 + 2.5 + 2.5 * Math.min(1, Math.abs(giro(mira - v.rotta)))
+  if (!s.finale && l < 130 && !dritto) { if (!s.gira) { s.gira = true; s.senso = Math.sign(giro(mira - v.rotta)) || 1 } mira += s.senso * (Math.PI / 2) * Math.max(0.5, Math.min(1.4, 1 + (30 - l) / 34)); if (l < 60) y = -0.45 } // troppo alti: in tondo stretto attorno al bersaglio
+  else if (l < 60 && dritto) s.finale = true
+  if (s.finale && suolo > l / 6 + 8) s.finale = false
+  if (s.finale && l > 6 && alto > l / 7.5) { y = -0.85; if (v.h > 6 && l > 25) mira += 0.95 * Math.sin(v.durata * 1.5) * Math.min(1, (alto - l / 7.5) / 5) } // un po' lunghi: freni e qualche esse
+  let a = giro(mira - v.rotta); const k = Math.sin(v.rotta), c = -Math.cos(v.rotta); if (!s.finale && v.y - quota(v.x + k * 55, v.z + c * 55) < 9 && v.durata > 6) { const d = quota(v.x + k * 40 - c * 40, v.z + c * 40 + k * 40), q = quota(v.x + k * 40 + c * 40, v.z + c * 40 - k * 40); a = d < q ? 1 : -1 } // la montagna davanti risale: si gira dove scende
+  if (v.durata < 12 && v.h < 22 && !s.finale) a = Math.max(-0.25, Math.min(0.25, giro((s.via ??= v.rotta) - v.rotta))) // prima ci si stacca dal monte
+  if (v.h < 5) a = Math.max(-0.22, Math.min(0.22, a)) // vicino a terra si sta dritti
+  if (v.stato !== 'bene') y = v.stato === 'chiusa' ? -0.4 : 0
+  return { x: Math.max(-1, Math.min(1, a * 1.5 - v.vr * 0.4)), y, su: v.h < 1.5 && v.durata > 5 }
+}
