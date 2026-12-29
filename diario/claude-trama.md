@@ -469,3 +469,13 @@ Parole sue: «battute senza voce incisa non va bene, ognuna incisa con la tonali
 - `identita-voci` era rossa anche su main (7f7f20ba): voleva le labbra a metà esatta, ma seguono la cadenza vera; scarto massimo misurato 0,005, limite portato a 0,01.
 - `voci` ha trovato due mancanze vere: la prima frase delle voci di paese non era preparata in anticipo (aggiunte le `aperture` di p0-p5/voce in `battute-incise.json`; vanno riportate anche in `claude/spigolo-audio`) e i 25 annunci «titolo. Fatta!» di Valquieta, storie ed epiloghi, chiesti ad audio.
 - **Aperto:** voci mai sentite in partita. Studio (guardia, segno di Toni, scelte, vestiti da vicino) in fila.
+
+## 29 dicembre, pomeriggio: studio sui Mac
+
+- **Visto nello studio** (non in partita), 39 scene in tre formati più i primi piani a 10 m, 2 m e 50 cm: tre macchine insieme, `prove/spigolo-studiostorie.mjs` con `GRUPPO=0|1|2`. Errori dei programmi grafici: nessuno.
+- **La guardia di «Cercavo il bagno»**: chiamata a inizio missione è pronta dopo 12,5 s, contro i 25,4 s di quando la si chiamava a 110 m; la seconda 15 s contro 68,1. Una misura sola per versione, a pagina fredda.
+- Vestiti a 2 m e a 50 cm interi, anche con le mani sulla testa. A 50 cm le persone diventano trasparenti: è voluto (`src/carne.js`).
+- **Tre errori erano dello studio, non del gioco**, e sono corretti: primi piani stirati quando cambia la forma dello schermo; camera che seguiva gli sci invece della scivolata, così frenando chi ti guarda usciva dal quadro; `milo-scheda` fotografata prima che tutti fossero pronti. Le foto rifatte sono ancora da guardare.
+- `identita-voci`: tenuta la correzione di parlato, tolta la mia.
+- Il ronzio dei pali ha il suo suono (pezza di audio). Mai ascoltato in partita.
+- Annunci di fine missione: 23 frasi scritte, si cercano con «titolo. Fatta!». Finché audio non le incide, `voci` resta rossa.
