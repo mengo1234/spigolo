@@ -22,7 +22,7 @@ void accoscia(vec4 a, vec4 b, vec4 c, inout vec3 nn, inout vec3 t){
     if (tiene > .001) {
       float fr = smoothstep(-.01, .15, p.z), sopra = .915 + (.095 - .13 * cos(th)) / max(sin(min(th, 2.2)), .62), cima = .165 + .06 * smoothstep(1.95, 2.5, th), su = cima * tanh(max(sopra - .80, 0.) / cima) * fr * smoothstep(.45, 1.15, th);
       float s = clamp((p.y - .80) / .32, 0., 1.), ramo = (1. - s) * (1. - s) * (1. + s);
-      vec3 q = p; q.x *= 1. + .05 * fondo - .11 * lato * ramo * smoothstep(.9, 1.6, max(g0, g1)); q.y += su * ramo + .040 * lato * ramo * (1. - fr) * smoothstep(.9, 1.5, th); q.z += (d.z) - su * .10 * ramo; { float sotto = smoothstep(.875, .79, p.y) * smoothstep(.07, -.10, p.z); q.z += .010 * sotto * chino; q.y += .021 * sotto * sotto * ramo * chino; } /* dietro l'elastico gira sotto il sedere: dritto faceva una punta */
+      vec3 q = p; q.x *= 1. + .05 * fondo - .11 * lato * ramo * smoothstep(.9, 1.6, max(g0, g1)); q.y += su * ramo + .040 * lato * ramo * (1. - fr) * smoothstep(.9, 1.5, th); q.z += (d.z) - su * .10 * ramo; q.y += .070 * smoothstep(1.95, 2.4, max(g0, g1)) * smoothstep(1.35, 2., min(g0, g1)) * exp(-(p.z + .040) * (p.z + .040) / .0060) * smoothstep(.09, .145, abs(p.x)) * ramo; /* seduti, l'angolo dell'orlo sul fianco non buca i calzoni */ { float sotto = smoothstep(.875, .79, p.y) * smoothstep(.07, -.10, p.z); q.z += .010 * sotto * chino; q.y += .021 * sotto * sotto * ramo * chino; } /* dietro l'elastico gira sotto il sedere: dritto faceva una punta */
       vec3 qo = osso(0, int(chi.y + .5), q), o0 = osso(0, int(chi.y + .5), vec3(0.)), nq = osso(0, int(chi.y + .5), normalize(normal.xyz)) - o0, mo = cella(216).xyz * .4;
       t = mix(t, qo + mo * min(1., .012 / max(length(mo), 1e-5)) * ramo, tiene); nn = normalize(mix(normalize(nn), nq, tiene)); return;
     }
@@ -49,9 +49,13 @@ void accoscia(vec4 a, vec4 b, vec4 c, inout vec3 nn, inout vec3 t){
   if (calzone && p.y > .84) { // la cintola resta tutta sul bacino e rientra: a coscia alzata una parte la seguiva e sbucava a scheggia fra giacca e gamba
     float su = smoothstep(.75, 1.25, max(cella(212).w, cella(213).w)) * smoothstep(.86, .93, p.y); if (su > .001) { vec3 q = p; q.xz *= .84 - .22 * smoothstep(.90, 1., p.y); q.y -= .85 * max(p.y - .91, 0.); q.z -= .035 * smoothstep(.90, .98, p.y); t = mix(t, osso(0, int(chi.y + .5), q), su); }
   }
+  if (calzone && p.y > .46) { // coscia al petto: la piega viva all'interno, davanti, si arrotonda
+    float viva = smoothstep(1.95, 2.35, cella(is > .5 ? 213 : 212).w) * exp(-pow((abs(p.x) - .025) / .035, 2.)) * smoothstep(-.01, .06, p.z) * smoothstep(.46, .60, p.y) * smoothstep(.73, .65, p.y);
+    vec3 e = vec3(sign(p.x) * .020, 0., -.034) * viva; t += vec3(dot(a.xyz, e), dot(b.xyz, e), dot(c.xyz, e));
+  }
   if (calzone && p.y > .62) { // coscia al petto (chi è finito a terra): il sedere resta sul bacino, se no gira via con la gamba e da dietro si vede dentro la giacca
     float su = smoothstep(1.95, 2.45, max(cella(212).w, cella(213).w)) * mix(smoothstep(.76, .90, p.y), smoothstep(.66, .80, p.y), smoothstep(.075, -.02, p.z));
-    if (su > .001) { vec3 q = p; q.xz *= 1. - .22 * smoothstep(.80, .90, p.y); q.z -= .012 * smoothstep(.95, .80, p.y); t = mix(t, osso(0, int(chi.y + .5), q), su); }
+    if (su > .001) { vec3 q = p; q.xz *= 1. - .22 * smoothstep(.80, .90, p.y); q.z -= .012 * smoothstep(.95, .80, p.y); { float due = smoothstep(1.35, 2., min(cella(212).w, cella(213).w)) /* solo con tutte e due le cosce al petto */, alto = due * smoothstep(.71, .83, p.y), fianco = smoothstep(.07, .165, abs(p.x)); q.z += .080 * smoothstep(.05, -.07, p.z) * alto; q.x *= 1. - (.14 + .16 * fianco) * alto; q.y += due * (.004 + .076 * fianco) * smoothstep(.87, .75, p.y); } /* il dietro sale dentro la giacca: se no l'orlo spuntava fuori come una coppa vuota */ t = mix(t, osso(0, int(chi.y + .5), q), su); }
     float cav = smoothstep(1.95, 2.45, max(cella(212).w, cella(213).w)) * smoothstep(-.06, .08, p.z) * smoothstep(.24, .05, abs(p.x)) * smoothstep(.66, .84, p.y); // il cavallo davanti rientra fra le cosce: se no pende sotto a grinze
     if (cav > .001) t = mix(t, osso(0, int(chi.y + .5), vec3(p.x * .95, p.y + .03, p.z * .55)), .7 * cav);
   }

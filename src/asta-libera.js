@@ -11,7 +11,7 @@ const morbido = (x) => { const t = x < 0 ? 0 : x > 1 ? 1 : x; return t * t * (3 
 const PEZZI = [['Thigh', 'Calf', .138, .122, 6], ['Calf', 'Foot', .118, .128, 6], ['Foot', 'Toe0', .115, .075, 2]], LARGO = .045, SPESSO = .185
 let GAMBA = null // le ossa hanno un numero solo dopo che i corpi sono arrivati
 const ossa = () => GAMBA = PEZZI.flatMap(([x, y, ...z]) => ['L_', 'R_'].map((l) => [I[l + x], I[l + y], ...z])).filter((g) => g[0] !== undefined && g[1] !== undefined)
-const POMO = .13
+const POMO = .13, MANICA = .1
 const PIENO = 1.02 // quanto può girare, radianti
 
 /** asse: verso il pomo, unitario, viene girato. centro: la presa. s: 1 sinistra, -1 destra. lungo: dalla presa al puntale. P: Posa già risolta (gambe comprese). Torna di quanto ha girato. */
@@ -28,6 +28,8 @@ export function scansaCorpo(asse, centro, s, lungo, P) {
   for (let j = -1; j <= 5; j++) { c.lerpVectors(a, b, j / 5).addScaledVector(lato, LARGO).multiplyScalar(k); gira = serve(c, centro, lungo, SPESSO * k, gira) }
   // con la mano alzata l'asta pende accanto alla spalla e alla testa, non ci passa in mezzo
   for (const [x, R] of [[s > 0 ? I.L_UpperArm : I.R_UpperArm, .125], [I.Neck, .13], [I.Head, .17]]) { c.fromArray(p, x * 3).multiplyScalar(k); if (c.y < centro.y - .12 * k) gira = serve(c, centro, lungo, R * k, gira) }
+  // e nel saluto non taglia la manica del suo stesso braccio, fra spalla e gomito
+  if (alta) { a.fromArray(p, (s > 0 ? I.L_UpperArm : I.R_UpperArm) * 3); b.fromArray(p, (s > 0 ? I.L_Forearm : I.R_Forearm) * 3); for (const t of [.25, .5, .75]) { c.lerpVectors(a, b, t).multiplyScalar(k); gira = serve(c, centro, lungo, MANICA * alta * k, gira) } }
   if (gira > 1e-4) { if (gira > PIENO) gira = PIENO; asse.copy(volta(d, gira)).negate() } else gira = 0
   // il pomo, dall'altra parte del pugno: con le mani al petto si inclina in fuori invece di entrare nella giacca
   a.fromArray(p, I.Pelvis * 3); b.fromArray(p, I.Spine2 * 3); e.subVectors(b, a); c.copy(centro).addScaledVector(asse, POMO * k).divideScalar(k)
