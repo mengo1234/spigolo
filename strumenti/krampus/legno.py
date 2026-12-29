@@ -11,7 +11,7 @@ def altezza(P): # il rilievo fine, in centimetri: venatura, tagli stretti di sca
 def anelli(P):
     x,y,z=P.T; w=.42*rum(P,(.22,.10,.22))+.10*rum(P,(.9,.35,.9),1); nodo=np.zeros(len(P)); ra=np.hypot(x+3.2+.05*y,z+15)+w
     for c,s in NODI: d=np.sqrt((((P-c)*[1,.62,1])**2).sum(1)); e=np.exp(-(d/s)**2); ra=ra+e*s*1.5; nodo=np.maximum(nodo,ss(.62*s,.30*s,d))
-    t=(ra/.47)%1; lat=ss(.45,.93,t)*ss(1.,.95,t); return ra,lat,nodo
+    z=np.zeros(len(P)); g=ra/.40+1.5*rum(np.c_[ra,z,z],(.55,1,1)); t=g%1; an=np.floor(g); lat=ss(.35,.93,t)*ss(1.,.95,t)*(.35+.65*((an*.61803)%1)); return ra,lat,nodo # anni buoni e anni magri
 NODI=[(np.array([r.uniform(-9,9),r.uniform(-17,12),r.uniform(6,12)]),r.uniform(1.,1.9)) for _ in range(4)]
 for pezzo,lato in (('sopra',2048),('sotto',1024)):
     D=np.load(f'{DA}/{chi}-{pezzo}.npz'); M=np.load(f'{DA}/{chi}-{pezzo}-m.npz'); lo,h=D['lo'],float(D['h']); T=D['tutto']; p,f,uv=M['p'],M['f'],M['uv']; S=lato
@@ -35,7 +35,7 @@ for pezzo,lato in (('sopra',2048),('sotto',1024)):
         ved=np.clip(1.02-1.25*ss(.05,.42,cur+.10*rum(P,(1.6,1.0,1.6)))-.55*ss(1.0,1.9,rum(P,(.8,.35,.8),2)),0,1); v=lin(F['velo'])*(1+.12*rum(P,(2,2,2)))[:,None]*(1-.62*ss(.2,.8,solco))[:,None]; col=mix(col,v,.90*ved); rug=rug-.14*ved
     # labbra e sopracciglia di colore
     lb=((camp(D['denti'],P)<1.15)&legno&(P[:,2]>6)); lb=lb*ss(1.15,.55,camp(D['denti'],P)); col=mix(col,lin(F['labbra']),.72*lb*(1-.7*spig)); rug-=.12*lb
-    if pezzo=='sopra': ira=F.get('ira',1); yb=np.interp(ax,[0,2.2,5.2,8.4,10.2],[2.6-ira*.6,2.0-ira*.2,3.4+ira*.6,5.2+ira*1.6,6.4+ira*2.6]); so=np.exp(-((y-yb-.5)/.95)**2)*ss(1.2,2.2,ax)*ss(10.4,8.6,ax)*(P[:,2]>4); so=np.clip(so*1.25-.35*np.clip(rum(P,(5,1.2,5),2),0,2),0,1); col=mix(col,lin((.012,.008,.006)),.86*so*(1-.45*spig))
+    if pezzo=='sopra': ira=F.get('ira',1); yb=np.interp(ax,[0,2.2,5.2,8.4,10.2],[2.6-ira*.6,2.0-ira*.2,3.4+ira*.6,5.2+ira*1.6,6.4+ira*2.6]); y=y/np.where(y>0,*F.get('cranio',(1,1))[:2]); so=np.exp(-((y-yb-.5)/.95)**2)*ss(1.2,2.2,ax)*ss(10.4,8.6,ax)*(P[:,2]>4); so=np.clip(so*1.25-.35*np.clip(rum(P,(5,1.2,5),2),0,2),0,1); col=mix(col,lin((.012,.008,.006)),.86*so*(1-.45*spig))
     k=osso; col[k]=mix(np.broadcast_to(lin((.66,.55,.37)),(k.sum(),3)),lin((.20,.105,.04)),np.clip(1.1*ss(.1,.8,solco[k])+.12*rum(P[k],(6,1,6)),0,.9)); rug[k]=.30
     k=lingua; col[k]=lin((.33,.028,.022))*(1+.13*rum(P[k],(3,3,3)))[:,None]*(1-.6*ss(.1,.8,solco[k]))[:,None]; rug[k]=.27
     def riempi(v,base): # il bordo delle isole si allarga, se no da lontano si vedono le cuciture
@@ -46,9 +46,9 @@ for pezzo,lato in (('sopra',2048),('sotto',1024)):
     sal(riempi(np.clip(col,0,1)**(1/2.2),.2),'c',90); sal(riempi(nn*.5+.5,.5),'n',92); sal(riempi(np.stack([ao,np.clip(rug,.15,1),osso*1.],1),.6),'r',86,S//2)
     q={}; V,inv=np.unique(np.c_[f.reshape(-1),np.round(uv.reshape(-1,2)*65535)].astype(np.int64),axis=0,return_inverse=True); mette((p[V[:,0]]*1000).round().astype(np.int16),'p',q); mette(V[:,1:].astype(np.uint16),'uv',q); mette(inv.reshape(-1).astype(np.uint16),'i',q); mette((M['p1']*1000).round().astype(np.int16),'p1',q); mette(M['f1'].reshape(-1).astype(np.uint16),'i1',q)
     vc=V[:,0]; nb=no(p.astype(float)); mette(np.clip(nb[vc]*127,-127,127).astype(np.int8),'n',q); mette(np.clip(no(M['p1'].astype(float))*127,-127,127).astype(np.int8),'n1',q); kd=__import__('scipy.spatial',fromlist=['x']).cKDTree(P); j=kd.query(M['p1'])[1]; mette((np.clip(col[j]*(.35+.65*ao[j,None]),0,1)**(1/2.2)*255).astype(np.uint8),'c1',q); J['pezzi'][pezzo]=q; print(chi,pezzo,'vertici',len(V),'triangoli',len(f),len(M['f1']),'texel',int(C.sum()))
-st,fa=F.get('storta',.4),F.get('fase',1.)
+st,fa=F.get('storta',.4),F.get('fase',1.); su,giu,fro,mas=F.get('cranio',(1,1,1,1))
 def dritto(x,y,z): # dal disegno pari al legno storto (scolpisci.py): dove sta davvero un punto
-    X=x; Y=y
+    y=y*(su if y>0 else giu); x=x*(1+(fro-1)*float(ss(3,12,y))+(mas-1)*float(ss(-3,-13,y))); X=x; Y=y
     for _ in range(6): Y=y-st*.35*np.tanh((X+st*np.sin(Y*.21+fa)+.25*st*np.sin(z*.5+Y*.33))*.4); X=x-st*np.sin(Y*.21+fa)-.25*st*np.sin(z*.5+Y*.33)
     return [round(float(v),2) for v in (X,Y,z)]
-J.update(occhi=[dritto(s*4.25,-.7,11.) for s in (1,-1)],corna=[dritto(s*F['corno'][0],*F['corno'][1:]) for s in (1,-1)],fatto='strumenti/krampus'); open(f'{USC}/{chi}.bin','wb').write(b''.join(B)); json.dump(J,open(f'{USC}/{chi}.json','w'))
+J.update(cranio=[su,giu,fro,mas],occhi=[dritto(s*4.25,-.7,11.) for s in (1,-1)],corna=[dritto(s*F['corno'][0],*F['corno'][1:]) for s in (1,-1)],fatto='strumenti/krampus'); open(f'{USC}/{chi}.bin','wb').write(b''.join(B)); json.dump(J,open(f'{USC}/{chi}.json','w'))

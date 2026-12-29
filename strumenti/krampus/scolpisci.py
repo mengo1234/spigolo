@@ -2,14 +2,16 @@
 # Lascia <chi>-<pezzo>.npz con i volumi: tutto, denti, lingua. Disegno nostro: nessuna maschera vera e' stata ricalcata.
 import numpy as np,torch,sys,os; from facce import FACCE
 chi,DOVE=sys.argv[1],sys.argv[2]; F=FACCE[chi]; H=float(os.environ.get('GRANA','.17')); torch.set_num_threads(12)
-LO=np.array([-20.,-25.,-10.]); N=[int(v/H) for v in (40,43,35)]; ax=[torch.arange(n,dtype=torch.float32)*H+l for n,l in zip(N,LO)]; X,Y,Z=torch.meshgrid(*ax,indexing='ij')
+LO=np.array([-20.,-25.,-10.]); N=[int(v/H) for v in (40,46,35)]; ax=[torch.arange(n,dtype=torch.float32)*H+l for n,l in zip(N,LO)]; X,Y,Z=torch.meshgrid(*ax,indexing='ij')
 st=F.get('storta',.4); XS=X+st*torch.sin(Y*.21+F.get('fase',1.))+.25*st*torch.sin(Z*.5+Y*.33); lato=torch.sign(XS); XA=XS.abs(); YA=Y+st*.35*torch.tanh(XS*.4) # il legno non e' mai pari
+su,giu,fro,mas=F.get('cranio',(1,1,1,1)); s3=lambda a,b,v:(lambda t:t*t*(3-2*t))(((v-a)/(b-a)).clamp(0,1)) # il cranio di ognuno: fronte alta o bassa, viso lungo o corto, tempie e mascella larghe o strette
+wx=1+(fro-1)*s3(3.,12.,YA)+(mas-1)*s3(-3.,-13.,YA); XS=XS/wx; XA=XS.abs(); YA=YA*(1/giu+(1/su-1/giu)*torch.sigmoid(YA/1.5))
 def ell(c,r,x=None): # ellissoide, distanza approssimata
     x=XA if x is None else x; a=torch.sqrt(((x-c[0])/r[0])**2+((YA-c[1])/r[1])**2+((Z-c[2])/r[2])**2); b=torch.sqrt(((x-c[0])/r[0]**2)**2+((YA-c[1])/r[1]**2)**2+((Z-c[2])/r[2]**2)**2); return a*(a-1)/b.clamp(min=1e-4)
 def curva(P,m=5): # punti morbidi
     P=np.array(P,float); n=len(P); t=np.linspace(0,n-1,(n-1)*m+1); i=np.clip(t.astype(int),0,n-2); u=(t-i)[:,None]; g=lambda k:P[np.clip(k,0,n-1)]; a,b,c,d=g(i-1),g(i),g(i+1),g(i+2); return .5*(2*b+(c-a)*u+(2*a-5*b+4*c-d)*u**2+(3*b-a-3*c+d)*u**3)
 def fetta(Q,m,x): # solo la parte di volume attorno al tratto: oltre, la distanza vale 3 cm e non serve
-    i=lambda v,j:int(np.clip((v-LO[j])/H,0,N[j])); sx=i(-Q[:,0].max()-m-1.2,0),i(Q[:,0].max()+m+1.2,0)+1
+    Q=Q.copy(); m0,m=m,m*max(1,su,giu); Q[:,1]*=np.where(Q[:,1]>0,su,giu); lx=max(1,fro,mas)+.03; Q[:,0]*=lx; i=lambda v,j:int(np.clip((v-LO[j])/H,0,N[j])); sx=i(-Q[:,0].max()-m-1.2,0),i(Q[:,0].max()+m+1.2,0)+1
     if x is XS: sx=i(Q[:,0].min()-m-1.2,0),i(Q[:,0].max()+m+1.2,0)+1
     k=slice(*sx),slice(i(Q[:,1].min()-m-.6,1),i(Q[:,1].max()+m+.6,1)+1),slice(i(Q[:,2].min()-m,2),i(Q[:,2].max()+m,2)+1) if Q.shape[1]>2 else slice(i(2.,2),N[2]); return k,x[k],YA[k],Z[k]
 def rotolo(P,x=None,m=4,sch=1.): # tubo che cambia raggio: [x,y,z,r]
