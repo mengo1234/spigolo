@@ -1,6 +1,6 @@
 """Monta le battute della storia incise online nei pacchetti del gioco, una scena per file.
 
-python strumenti/pacchi-storia.py CARTELLA   (le cartelle storia-* scaricate dal giro). Serve ffmpeg.
+python strumenti/pacchi-storia.py CARTELLA [ALTRE]   (le cartelle storia-* e storie-* scaricate dai giri: vanno date tutte insieme). Serve ffmpeg.
 Aggiorna public/voci/storia26-*, src/battute-incise.json, prove/testi-voce.json e l'elenco in CREDITI_AUDIO.md. Si può rilanciare.
 """
 import json
@@ -26,10 +26,10 @@ def prese(cartella):
     return sorted(o, key=lambda q: q['n'])
 
 
-def main(cartella):
+def main(*cartelle):
     cast = json.loads((QUI / 'strumenti/cast-timbri.json').read_text(encoding='utf8'))
     voci, gruppi = QUI / 'public/voci', {}
-    for q in prese(cartella):
+    for q in [q for c in cartelle for q in prese(c)]:
         nome = re.sub('[^a-z]+', '', unicodedata.normalize('NFD', q['dove'].replace(' in pista', '')).encode('ascii', 'ignore').decode().lower())
         L = gruppi.setdefault(nome, [[]])
         if L[-1] and sum(x['dura'] for x in L[-1]) + q['dura'] > LUNGO:
@@ -77,4 +77,4 @@ def main(cartella):
 
 
 if __name__ == '__main__':
-    main(sys.argv[1])
+    main(*sys.argv[1:])
