@@ -97,3 +97,7 @@ f.material.map = segno(segnoDi(t.q.tipo, C.scruta)); f.scale.set(l * 0.8, l, 1) 
 ## Foto sul PC, primo giro coi pezzi nuovi
 44 foto guardate, quattro formati da telefono, 8 segnalazioni. Corretti: nome di chi parla illeggibile sulla neve nelle scelte di traverso; fascia del capitolo con la lastra sbagliata e alta mezzo schermo; radio di tre righe che toccava l’avviso; stelle accese che sembravano spente; contatore dei fotogrammi sotto i tasti di banco e zaino e sopra la fascia; colori del banco che restavano quelli vecchi.
 Limiti delle foto: il cibo sul banco è una moneta segnaposto, il riquadro nero in alto a sinistra è la telecamera che la prova non ha. Restano da rivedere.
+
+## Giro Mac 52409419576, sulla versione ee2e9310
+189 foto guardate, sette formati, 14 segnalazioni: tutte già fra quelle corrette in 771b9588, nessun difetto nuovo. Lo schermo largo non ha segnalazioni; telefono piccolo e computer solo il contatore sotto i tasti di banco e zaino. Da confermare con le foto sul PC della versione corretta.
+Resta aperto, a giudizio di Fabio: col corpo in piedi le lastre sono grandi e coprono la testa di chi scia.
