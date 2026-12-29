@@ -100,22 +100,39 @@ export function salaAlta(C, { px, pw, zc, pd, su = 0 }, scatola) {
 
 /** Un masso di torrente e la neve che ci sta sopra: la stessa forma, gonfia dove guarda in su. Dove non nevica la coltre entra nella pietra, così
  *  il bordo è l'incontro di due superfici e non una fila di triangoli tagliati. Al filo dell'acqua la pietra è bagnata, quindi più scura. */
-function masso(r, seme, d) {
-  const g = mergeVertices(new THREE.IcosahedronGeometry(r, d).deleteAttribute('normal').deleteAttribute('uv')), p = g.attributes.position, S = [0, 1, 2, 3, 4].map((k) => { const a = sorte(seme + k * 3.1) * 2 * PI, b = (sorte(seme + k * 7.7) - 0.35) * 1.6; return [Math.cos(a) * Math.cos(b), Math.sin(b), Math.sin(a) * Math.cos(b), 0.62 + 0.24 * sorte(seme + k)] })
+function forma(r, seme, d) {
+  const g = mergeVertices(new THREE.IcosahedronGeometry(r, d).deleteAttribute('normal').deleteAttribute('uv')), p = g.attributes.position, fine = d > 3, lx = 1.12 + 0.5 * sorte(seme + 41), ly = 0.72 + 0.34 * sorte(seme + 43)
+  // le facce di spacco: tante, orientate a caso, tagliate nette; ognuna un po' più dentro o più fuori
+  const S = Array.from({ length: 13 }, (_, k) => { const y = 1 - 2 * (k + 0.5) / 13 + 0.12 * (sorte(seme + k) - 0.5), a = k * 2.399 + seme * 1.7 + sorte(seme + k * 3.1), q = Math.sqrt(Math.max(0, 1 - y * y)); return [Math.cos(a) * q, y, Math.sin(a) * q, 0.66 + 0.24 * sorte(seme + k * 7.7)] })
+  const nodi = (x, y, z) => { let a = 0, k = 0.5, f = 2.3; for (let o = 0; o < 4; o++) { a += k * (1 - Math.abs(2 * aspro(x * f + seme, y * f + o * 7, z * f - seme) - 1)); k *= 0.5; f *= 2.1 } return a }
   for (let i = 0; i < p.count; i++) {
-    let x = p.getX(i) / r, y = p.getY(i) / r, z = p.getZ(i) / r; const o = 1 + 0.13 * Math.sin(x * 3.1 + seme) * Math.cos(z * 2.7 - seme * 2) + 0.08 * Math.sin(y * 5 + seme * 3); x *= o; y *= o; z *= o
-    for (const [a, b, c, q] of S) { const e = x * a + y * b + z * c - q; if (e > 0) { const t = 0.85 * e * e / (e + 0.05); x -= a * t; y -= b * t; z -= c * t } } // le facce spaccate, con lo spigolo consumato dall'acqua
-    if (d > 3) { const k = 1 + 0.05 * (aspro(x * 2.1 + seme, y * 2.1, z * 2.1) - 0.5); x *= k; y *= k; z *= k } // creste e scheggiature, solo sulla pietra che si guarda da vicino
-    p.setXYZ(i, x * r * 1.25, y * r * 0.98, z * r)
+    let x = p.getX(i) / r, y = p.getY(i) / r, z = p.getZ(i) / r
+    for (const [a, b, c, q] of S) { const e = x * a + y * b + z * c - q; if (e > 0) { const t = e * e / (e + 0.012); x -= a * t; y -= b * t; z -= c * t } }
+    if (fine) { // creste, scaglie a gradino lungo gli strati, e una fessura che lo attraversa
+      const n = nodi(x, y, z), st = (y * 5.2 + x * 1.1 + seme) % 1, gradino = 0.016 * morbido(0, 0.16, st < 0 ? st + 1 : st), f = Math.abs(x * Math.cos(seme) + z * Math.sin(seme) + 0.35 * y - 0.16 + 0.09 * (aspro(y * 3 + seme, x * 3, z * 3) - 0.5)), k = 1 + 0.085 * (n - 0.6) + gradino - 0.055 * (1 - morbido(0, 0.045, f)); x *= k; y *= k; z *= k }
+    p.setXYZ(i, x * r * lx, y * r * ly * 1.15, z * r * 1.04)
   }
-  g.computeVertexNormals(); const c = g.clone(), q = c.attributes.position, n = g.attributes.normal, h = new Float32Array(q.count), tieni = [], col = new Float32Array(q.count * 3), base = new THREE.Color(0x7b786f), y0 = -r * 0.25
+  g.computeVertexNormals(); const c = g.clone(), q = c.attributes.position, n = g.attributes.normal, h = new Float32Array(q.count), tieni = [], col = new Float32Array(q.count * 3), base = new THREE.Color([0x7b786f, 0x86807a, 0x6f706c, 0x8a8275][Math.floor(sorte(seme + 5) * 4) % 4]), y0 = -r * 0.25, tanta = 0.55 + 0.75 * sorte(seme + 13)
+  let cima = 0; for (let i = 0; i < p.count; i++) cima = Math.max(cima, p.getY(i))
   for (let i = 0; i < q.count; i++) {
-    const w = 0.42 + 0.58 * morbido(y0 + 0.06, y0 + 0.24, p.getY(i)); col[i * 3] = base.r * w; col[i * 3 + 1] = base.g * w; col[i * 3 + 2] = base.b * w
-    const k = h[i] = morbido(0.36, 0.74, n.getY(i)); q.setXYZ(i, q.getX(i) * (0.95 + 0.09 * k), q.getY(i) + r * (0.27 * Math.sqrt(k) - 0.07), q.getZ(i) * (0.95 + 0.09 * k))
+    const X = p.getX(i), Y = p.getY(i), Z = p.getZ(i), w = 0.42 + 0.58 * morbido(y0 + 0.06, y0 + 0.24, Y); col[i * 3] = base.r * w; col[i * 3 + 1] = base.g * w; col[i * 3 + 2] = base.b * w
+    // la neve si ferma dove la pietra è quasi piana e in alto; il vento l'ha mangiata da un lato e il bordo è frastagliato
+    const m = fine ? 0.5 * (aspro(X * 5 + seme, Y * 5, Z * 5) - 0.5) + 0.10 * (aspro(X * 11, Y * 11 + seme, Z * 11) - 0.5) : 0, vento = 0.16 * (X / r) * Math.cos(seme) + 0.16 * (Z / r) * Math.sin(seme), k = morbido(0.52, 0.9, n.getY(i) + m + vento) * morbido(-0.10 * cima, 0.6 * cima, Y + m * r * 0.5); h[i] = k
+  }
+  // il vento liscia: il bordo della coltre non segue le scaglie una per una
+  if (fine) { const I = g.index.array, somma = new Float32Array(h.length), quanti = new Float32Array(h.length); for (let giro = 0; giro < 3; giro++) { somma.fill(0); quanti.fill(0); for (let i = 0; i < I.length; i += 3) for (let e = 0; e < 3; e++) { const a = I[i + e], b = I[i + (e + 1) % 3]; somma[a] += h[b]; somma[b] += h[a]; quanti[a]++; quanti[b]++ } for (let i = 0; i < h.length; i++) h[i] = 0.4 * h[i] + 0.6 * somma[i] / quanti[i] } for (let i = 0; i < h.length; i++) h[i] = morbido(0.10, 0.80, h[i]) }
+  for (let i = 0; i < q.count; i++) { const X = p.getX(i), Y = p.getY(i), Z = p.getZ(i), k = h[i]
+    q.setXYZ(i, X * (0.97 + 0.045 * k), Y + r * tanta * (0.23 * Math.sqrt(k) + 0.055) - r * 0.09, Z * (0.97 + 0.045 * k))
   }
   g.setAttribute('color', new THREE.BufferAttribute(col, 3))
   const I = c.index.array; for (let i = 0; i < I.length; i += 3) if (h[I[i]] + h[I[i + 1]] + h[I[i + 2]] > 0) tieni.push(I[i], I[i + 1], I[i + 2])
   c.setIndex(tieni); c.computeVertexNormals(); return [g, c]
+}
+const FORME = new Map()
+/** Dodici massi diversi, scolpiti una volta sola: misura e giro li fanno sembrare tutti differenti. */
+function masso(r, seme, d) {
+  const n = Math.floor(sorte(seme) * 12), k = n * 32 + d; let f = FORME.get(k); if (!f) FORME.set(k, (f = forma(0.6, 3.7 + n * 5.3, d)))
+  return f.map((g) => g.clone().scale(r / 0.6, r / 0.6, r / 0.6))
 }
 export function torrente(C, { x, lungo, zf, bx }) {
   // l'acqua corre scura in mezzo, si increspa dove passa fra i sassi e gela lungo le rive
@@ -127,7 +144,7 @@ export function torrente(C, { x, lungo, zf, bx }) {
   const PASSO = 8, tratti = new Map(), ROCCIA = T('roccia', 0x7b786f) // le rive a tratti di otto metri: massi fini in quello dove si è, radi negli altri
   const posa = (r, u, y, v, k) => {
     const i = Math.floor((u - x) / PASSO), giro = sorte(k) * 6.28, grosso = r > 0.3; let q = tratti.get(i); if (!q) tratti.set(i, (q = [[], [], [], []]))
-    ;[grosso ? 7 : 4, grosso ? 2 : 1].forEach((d, j) => { const [g, n] = masso(r, k * 1.7, d); q[j * 2].push([g, u, y, v, 0, giro]); if (sorte(k * 5) > 0.1) q[j * 2 + 1].push([n, u, y, v, 0, giro]) })
+    ;[grosso ? 13 : 6, grosso ? 3 : 1].forEach((d, j) => { const [g, n] = masso(r, k * 1.7, d); q[j * 2].push([g, u, y, v, 0, giro]); if (sorte(k * 5) > 0.1) q[j * 2 + 1].push([n, u, y, v, 0, giro]) })
   }
   for (let u = -lungo / 2, k = 0; u < lungo / 2; u += 1.15, k++) for (const l of [-1, 1]) {
     if (Math.abs(x + u - bx) < 3.6) continue // passaggio sgombro fra le spalle del ponte
@@ -135,4 +152,5 @@ export function torrente(C, { x, lungo, zf, bx }) {
     if (sorte(s * 9) > 0.55) posa(0.16 + 0.14 * sorte(s), x + u + 0.5, 0.46, zf + l * (1.45 + 0.3 * sorte(s * 2)), s + 400) // qualche sasso piccolo nell'acqua
   }
   for (const [i, [a, b, c, d]] of tratti) C.tratto(x + (i + 0.5) * PASSO, zf, 9, [[a, ROCCIA], [b, C.neve]], [[c, ROCCIA], [d, C.neve]])
+  FORME.clear()
 }

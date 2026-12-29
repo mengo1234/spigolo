@@ -13,6 +13,7 @@ import { Tracce, Ombre, IMPRONTA as I } from './animali-tracce.js'
 import { Crollo } from './animali-crollo.js'
 import { Voci } from './animali-voci.js'
 import { Branco } from './animali-branco.js'
+import { inPiazza } from './lago-ghiaccio.js'
 import { Spruzzi, GRANELLO, NUVOLA } from './spruzzi.js'
 
 const ACCENDI = 270, SPEGNI = 340, VISTA = 420, TETTO = 46 // metri, e quanti a terra tutti insieme
@@ -157,9 +158,9 @@ export class Animali {
   }
   /** Fuori pista a lungo, o quando fa buio, un branco ti segue da lontano: non attacca, ti accompagna. */
   lupiInGiro(dt) {
-    const m = this.me; this.tregua -= dt; if ((this.contaP = (this.contaP ?? 0) + dt) > 0.5) { const fuori = this.margine(m.x, m.z) < -45; this.lontanoDaPista = fuori ? this.lontanoDaPista + this.contaP : 0; this.contaP = 0 }
-    const b = this.seguace; if (b) { if (b.tempo > 100 || (!this.lontanoDaPista && this.notte < 0.4 && b.tempo > 8) || this.quieto) { b.via(); this.seguace = null; this.tregua = 200 } else b.corre(m.x, m.z); return }
-    if (this.quieto || this.tregua > 0 || this.branchi.length || !this.disegno.specie.has('lupo') || (this.lontanoDaPista < 14 && this.notte < 0.5)) return
+    const m = this.me; this.tregua -= dt; if ((this.contaP = (this.contaP ?? 0) + dt) > 0.5) { this.gente = inPiazza(m.x, m.z) /* sul lago c'è il paese che gioca: il branco sta alla larga */; const fuori = !this.gente && this.margine(m.x, m.z) < -45; this.lontanoDaPista = fuori ? this.lontanoDaPista + this.contaP : 0; this.contaP = 0 }
+    const b = this.seguace; if (b) { if (b.tempo > 100 || (!this.lontanoDaPista && this.notte < 0.4 && b.tempo > 8) || this.quieto || this.gente) { b.via(); this.seguace = null; this.tregua = 200 } else b.corre(m.x, m.z); return }
+    if (this.quieto || this.gente || this.tregua > 0 || this.branchi.length || !this.disegno.specie.has('lupo') || (this.lontanoDaPista < 14 && this.notte < 0.5)) return
     this.seguace = new Branco(this, { x: m.x, z: m.z, quanti: 4, modo: 'segue' }); this.tregua = 200
   }
   /** Il branco del finale: { passo(dt), corre(x, z), attacca(), togli(), lupi } (MONDO_VIVO.md). */
