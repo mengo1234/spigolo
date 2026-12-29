@@ -44,7 +44,7 @@ export function creaRete(Via) {
       for (const V of ['Q', 'C']) { const nuove = this.rami.map((R) => R[V].map((q, i) => { let W = 0, H = 0; for (const O of this.rami) { if (i * 2 < O.da || i * 2 > O.a) continue; const w = 1 - liscio(1.5, 13, Math.abs(R.f(i * 2) - O.f(i * 2))); W += w; H += w * O[V][i] } return W ? H / W : q })); this.rami.forEach((R, k) => { R[V] = nuove[k] }) }
       for (const { Q } of this.rami) { for (let k = 0; k < 6; k++) { let prima = Q[0]; for (let i = 1; i < n; i++) { const q = Q[i]; Q[i] = (prima + 2 * q + Q[i + 1]) / 4; prima = q } } for (let i = 1; i <= n; i++) Q[i] = Math.min(Q[i], Q[i - 1] - 0.18) }
       this.ramo = Object.fromEntries(this.rami.map((R) => [R.id, R])); this.raggio += 30
-      this.sgomberi = [[BIVIO.larice, 0, 6], [...BIVIO.cartello, 2.6], [...BIVIO.mangiatoia, 4], [...BIVIO.catasta, 4]] // dove c'è qualcosa in piedi fra due linee
+      this.sgomberi = [[BIVIO.larice, 0, 6], [...BIVIO.cartello, 3.2], [49.5, 0, 4.4], [44, 0, 3.6] /* davanti alle frecce niente abeti: si devono leggere arrivando */, [...BIVIO.mangiatoia, 4], [...BIVIO.catasta, 4]] // dove c'è qualcosa in piedi fra due linee
     }
     /** Metà larghezza in più: attorno al salto, nella radura. */
     largo(id, s) { return (id === 'tecnica' ? 2.7 * sopra(BIVIO.larghi[0], BIVIO.larghi[0] + 14, BIVIO.larghi[1] - 12, BIVIO.larghi[1])(s) : 0) + 7.5 * sopra(BIVIO.radura[0], BIVIO.radura[0] + 18, BIVIO.radura[1] - 16, BIVIO.radura[1])(s) }

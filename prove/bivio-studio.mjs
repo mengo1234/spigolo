@@ -4,11 +4,11 @@ import { createServer } from 'vite'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { BIVIO as B } from '../src/bivio-bosco.js'
 const J = B.salto.labbro, E = process.env, VISTE = {
-  'cartello-30m': { da: 24 }, 'cartello-10m': { da: 44 }, 'cartello-2m': { mira: [54, 0, 3.3], lontano: 3, su: 0.1, campo: 45 }, 'cartello-notte': { da: 32, notte: true },
+  'cartello-30m': { da: 24 }, 'cartello-10m': { da: 44 }, 'cartello-2m': { mira: [54, 0, 3.3], lontano: 3, su: 0.1, campo: 45 }, 'cartello-notte': { da: 40, notte: true },
   'salto-25m': { id: 'tecnica', da: J - 25, l: 1.5 }, 'salto-10m': { id: 'tecnica', da: J - 10, l: 2.6 }, 'salto-notte': { id: 'tecnica', da: J - 22, l: 1, notte: true },
   'radura-entrata': { da: 262 }, 'radura-mezzo': { da: 284, l: 2 }, 'radura-notte': { da: 276, notte: true, lumi: 3 }, 'radura-notte-spenta': { da: 276, notte: true },
-  'mangiatoia-10m': { mira: [B.mangiatoia[0], B.mangiatoia[1], 1.1], lontano: 9, su: 0.8, gira: 35, campo: 40 }, 'mangiatoia-2m': { mira: [B.mangiatoia[0], B.mangiatoia[1], 1.2], lontano: 3, su: 0.2, gira: 25, campo: 48 }, 'mangiatoia-50cm': { mira: [B.mangiatoia[0], B.mangiatoia[1], 1.15], lontano: 1.1, su: 0.15, gira: 10, campo: 45 },
-  'catasta-10m': { mira: [B.catasta[0], B.catasta[1], 0.8], lontano: 9, su: 0.9, gira: -35, campo: 40 }, 'catasta-2m': { mira: [B.catasta[0], B.catasta[1], 0.8], lontano: 3.4, su: 0.5, gira: -15, campo: 50 }, 'catasta-50cm': { mira: [B.catasta[0] - 0.6, B.catasta[1], 0.7], lontano: 1, su: 0.1, campo: 45 }, 'catasta-notte': { mira: [B.catasta[0], B.catasta[1], 0.9], lontano: 7, su: 0.9, gira: -30, campo: 45, notte: true },
+  'mangiatoia-10m': { mira: [B.mangiatoia[0], B.mangiatoia[1], 1.1], lontano: 9, su: 1.6, gira: -20, campo: 40 }, 'mangiatoia-2m': { mira: [B.mangiatoia[0], B.mangiatoia[1], 1.2], lontano: 3, su: 0.2, gira: 25, campo: 48 }, 'mangiatoia-50cm': { mira: [B.mangiatoia[0], B.mangiatoia[1], 1.15], lontano: 1.1, su: 0.15, gira: 10, campo: 45 },
+  'catasta-10m': { mira: [B.catasta[0], B.catasta[1], 0.8], lontano: 9, su: 2.2, gira: 25, campo: 40 }, 'catasta-2m': { mira: [B.catasta[0], B.catasta[1], 0.8], lontano: 3.4, su: 0.5, gira: -15, campo: 50 }, 'catasta-50cm': { mira: [B.catasta[0] - 0.6, B.catasta[1], 0.7], lontano: 1, su: 0.1, campo: 45 }, 'catasta-notte': { mira: [B.catasta[0], B.catasta[1], 0.9], lontano: 7, su: 1.8, gira: 25, campo: 45, notte: true },
 }
 const chiesti = process.argv.slice(2), dir = `${E.USCITE ?? 'prove/uscite'}/bivio-studio`, errori = [], t0 = Date.now(); mkdirSync(dir, { recursive: true })
 const porta = +(E.PORTA_STUDIO ?? 5469), server = await createServer({ server: { port: porta, strictPort: true, host: '127.0.0.1', fs: { strict: false }, hmr: false, watch: null }, logLevel: 'error' }); await server.listen()
