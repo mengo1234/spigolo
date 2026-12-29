@@ -93,7 +93,7 @@ export class Cielo {
     if (this.mLavoro?.next().done) this.mLavoro = null
     const v = LUCE.uNubiDove.value, w = 5 + 4 * this.T.vento; v.x += dt * w * 0.8; v.y -= dt * w * 0.6
     LUCE.uPresa.value.z = Math.max(0, Math.round(ASPETTO.grana * 5)) + (t * 7 % 1) // la grana si muove, come nella pellicola
-    this.vm.uniforms.uTempo.value = t; this.ap.volta.position.copy(camera.position); this.nuvole.aggiorna(t, camera, this.T, this.sole, v, LUCE.uNubiDove.value.z); this.vista.aggiorna(camera, F, this.T)
+    this.vm.uniforms.uTempo.value = t; this.ap.volta.position.copy(camera.position); this.nuvole.aggiorna(t, camera, this.T, this.sole, v, LUCE.uNubiDove.value.z, F); this.vista.aggiorna(camera, F, this.T)
     this.abitua(dt, camera, x, y, z)
     if (LUCE.uGiorno.value.w > 0.01 && (this.conta = (this.conta ?? 0) + 1) % 20 === 1) this.lumi(x, z)
     passoLumi(dt, camera)
