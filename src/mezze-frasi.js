@@ -15,4 +15,17 @@ export const FRASI_VOCI = {
   copre: { sempre: ['Se chiedono, tu non c’eri.', 'Qui non è passato nessuno.', 'Ti cercano. Gira largo.'] },
   difende: { sempre: ['A me ha dato una mano.', 'Lui? Non ci credo.'] },
   scusato: { sempre: ['Però si è scusato.', 'Dai, ha chiesto scusa.'] },
+  posto: { sempre: ['Vieni, c’è posto.', 'Qui. Te l’ho tenuto.', 'Siediti con noi, dai.'] },
+  nega: { sempre: ['È occupato.', 'No. Aspetto gente.', 'C’è posto là in fondo. Molto in fondo.'], furto: ['Qui ci tengo la giacca. E la guardo.'] },
+  alza: { sempre: ['Vado dentro. Si sta meglio.', 'Mi è passata la sete.', 'Tieni il tavolo. Io no.'] },
+  rinfaccia: {
+    sempre: ['Tu e io non abbiamo finito.'], blocco: ['Mi hai fatto da casello, prima.', 'La strada è di tutti, sai?'], insistenza: ['Mi sei stato addosso mezz’ora.'], spintone: ['Mi hai spinto. Davanti a tutti.'],
+    urto: ['Mi sei venuto addosso e non ti sei fermato.'], rissa: ['Il livido ce l’ho ancora.', 'Hai menato le mani. Con me.'], furto: ['I miei sci. Dove sono?'], spavento: ['Mi hai fatto prendere un colpo.', 'Ti sembrava divertente?'], danni: ['Quello che rompi lo paghi.'],
+  },
+  accetta: { sempre: ['Va bene. Finita qui.', 'D’accordo. Però occhio.', 'Scuse prese. Vai.'] },
+  nonbasta: { sempre: ['Le parole costano poco.', 'Scusa non basta.', 'Ti sento. Non ti credo.'] },
+  ripagato: { sempre: ['Un bicchiere aiuta. Un po’.', 'Così cominciamo a ragionare.', 'Questo lo bevo. Poi vediamo.'] },
+  rifiutato: { sempre: ['Più per me.', 'Come vuoi. Si scalda.'] },
+  dilà: { sempre: ['Di là! È sceso di là!', 'L’ho visto. Andava giù, da quella parte.'] },
+  tradisce: { sempre: ['È lui! È qui!', 'Ehi! Quello che cercate è lì!'] },
 }
