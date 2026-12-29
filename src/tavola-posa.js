@@ -27,9 +27,10 @@ const sfumaF = (a, b, k) => { const o = {}; for (const n of ['a', 'su', 'fr', 'c
 
 /** Le prese: quale mano (0 avanti, 1 dietro), dove sulla tavola [verso le punte, lungo la tavola], e come si mette il corpo.
     gomito: da che parte punta il gomito. lungo: quanto deve distare la spalla dal polso, se non basta quella di serie. sta: dove sta il bacino rispetto alla tavola [punte, su, coda], il verso del busto e del petto: nel METHOD le cosce scendono e la tavola sale dietro la schiena.
+    libera: dove va l'altra mano, dal petto [punte dei piedi, su, dalla sua parte]: distesa fa da bilanciere, piegata finiva dietro la testa. alza: gradi in più di sguardo, per vedere dove si va.
     t: assetto della tavola; dietro: metri verso i talloni; basso: quota minima del bacino; chino: busto in partenza; busto: quanto si china per arrivarci. */
 export const PRESE = {
-  indy: { mano: 1, p: [0.13, 0.03], piega: 102, t: [6, 0, 10] }, melon: { mano: 0, p: [-0.13, -0.04], piega: 104, t: [-3, 0, -36], siede: 0.22, busto: 0.6, basso: 0.27, chino: 30 },
+  indy: { mano: 1, p: [0.13, 0.03], piega: 102, t: [6, 0, 10] }, melon: { mano: 0, p: [-0.13, -0.04], piega: 104, t: [-3, 0, -36], siede: 0.22, busto: 0.6, basso: 0.27, chino: 30, libera: [0.04, 0.24, 0.66], alza: 14 },
   method: { mano: 0, p: [-0.13, -0.06], piega: 74, t: [0, -10, -69], inarca: 1, busto: 1.4, basso: 0.18, chino: -14, dietro: 0, lungo: 0.5, gomito: [-0.8, -0.15, -0.5], sta: { a: [0.35, 0.46, 0], su: [-0.48, 0.8, -0.4], fr: [1, 0.4, -0.3] } }, nose: { mano: 0, p: [0.02, -0.7], piega: 90, t: [26, 0, 0], stende: 1 }, tail: { mano: 1, p: [0.02, 0.7], piega: 90, t: [-26, 0, 0], stende: 0 },
 }
 
@@ -103,7 +104,7 @@ export class Posa {
       if (!volo) { const f = G.forza, giu = botta(G.dopo, 0.2), su = botta(G.dopo - 0.18, 0.24); m[i][1] += f * (0.17 * su - 0.1 * giu); m[i][0] += 0.07 * f * su; if (sotto > 0.03) { const q = G.dopo * 8.5 + i * 2.2; M([0.14 + 0.2 * Math.cos(q), 0.04 + 0.24 * Math.sin(q), z * 0.45], sotto) } }
     }
     const g = [[-0.25, -0.5, -0.5], [-0.3, -0.5, 0.5]], gi = [[1, 0.12, -0.42 - 0.2 * tall], [1, 0.12, 0.42 - 0.35 * punte]]
-    const f = { a, su: busto, fr, m, g, c, t, te: [(p.testaS ?? 0) * 0.5 - fa / R * 0.42 + 4, te1], gi, curva: Math.tan(Math.min(1, Math.abs(e) * R)) * (1 - tr) + 0, galla: (d?.fresca ?? 0) * dolce(1, 7, v) * (1 - aria), scarico: d?.aria ? dolce(0, 0.12, d.aria) : 0, carica: d?.nollie ? 0 : carica + pop * 0.7, punta: d?.nollie ? carica + pop * 0.7 : 0, w, presa, mie, sole }
+    const f = { a, su: busto, fr, m, g, c, t, te: [(p.testaS ?? 0) * 0.5 - fa / R * 0.42 + 4 - (presa?.alza ?? 0) * w, te1], gi, curva: Math.tan(Math.min(1, Math.abs(e) * R)) * (1 - tr) + 0, galla: (d?.fresca ?? 0) * dolce(1, 7, v) * (1 - aria), scarico: d?.aria ? dolce(0, 0.12, d.aria) : 0, carica: d?.nollie ? 0 : carica + pop * 0.7, punta: d?.nollie ? carica + pop * 0.7 : 0, w, presa, mie, sole }
     if (spinge > 0) this.spinta(f, d, spinge)
     if (d?.male) acciacchi(f, d, F)
     if (vivo) { this.volo.attrezzo(f, dt); f.molle = true }
@@ -200,6 +201,7 @@ export class Posa {
       if (f.molle && (P.inarca || P.siede)) o.g[j].lerp(dovePolso.clone().sub(spalla()).multiplyScalar(0.5).add(sopra).normalize().addScaledVector(P.gomito ? S(P.gomito) : V(F * -0.75, 0.3, j === D ? -0.5 : 0.5), 0.6), f.w) // mano dietro, dalla parte dei talloni: l'avambraccio scende dritto sul polso, che non si piega
       if (pieno > f.w) { o.a.lerpVectors(da[0], o.a, f.w); o.su.lerpVectors(da[1], o.su, f.w).normalize(); o.fr.lerpVectors(da[2], o.fr, f.w).addScaledVector(o.su, -o.fr.dot(o.su)).normalize() }
       o.m[j].lerp(mira, f.w)
+      if (P.libera && f.molle) o.m[1 - j].lerp(V(F * P.libera[0], P.libera[1], (P.mano ? -1 : 1) * P.libera[2]).add(o.a).addScaledVector(o.su, 0.47), f.w)
       if (P.inarca) o.m[1 - j].lerp(f.molle ? V(F * 0.28, o.a.y + 0.86, (P.mano ? -1 : 1) * 0.68) : V(F * 0.05, o.a.y + 1.05, P.mano ? -0.35 : 0.5), f.w)
     }
     if (f.molle) {
