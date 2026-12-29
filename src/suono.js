@@ -35,7 +35,7 @@ export class Suono {
   alza(v = this.volumi ?? {}) { this.volumi = v; if (!this.c) return; for (const [chi, k] of [['tutto', 'tutto'], ['vocale', 'voci'], ['g', 'effetti'], ['segnali', 'effetti'], ['musica', 'musica'], ['radio', 'musica']]) this[chi].gain.setTargetAtTime((v[k] ?? 1) ** 1.7, this.c.currentTime, 0.03) }
   /** d: la discesa, se c'è (volo, frenata, neve fresca). */
   scia(v, spigolo, sbando, d = null) {
-    if (!this.c) return
+    if (!this.c) return; if (d?.tuffo && d.aria) v = Math.hypot(v, d.vy) // in tuffo il vento è quello della caduta
     const T = d?.attrezzo === 'tavola' ? 1 : 0, gelo = d?.gelo ?? 0; this.strati.passo(v, spigolo, sbando, d, VENTO.brezza, VENTO.qui)
     if (!d?.aria && gelo > .15) { const gratta = Math.max(sbando, Math.abs(d.derapata ?? 0), .4 * (d.spazza ?? 0)), e = Math.min(1, Math.abs(spigolo) / 55); this.effetti?.crepa(gelo * Math.min(1, v / 7) * (gratta + e * e * (3 - 2 * e) * (1 - gratta) * .32), T) }
     if (T && d.piedeFuori > 0.6 && d.passata > 0.05 && d.passata < 0.25) { if (!this.passo) { this.passo = true; this.soffio(this.grani, 'lowpass', 1100, 0.16, 0.16) } } else this.passo = false
