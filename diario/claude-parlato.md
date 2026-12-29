@@ -231,3 +231,7 @@ Visto nello studio (`n8`): fronti di Rudi e Kassian pulite, colletti delle giacc
 
 ## 29 dicembre, 21:10: «scollo di greta regolare deve essere»
 La prima versione del girocollo non andava: ai lati la pelle passava sopra il bordo, e la prova non lo vedeva. Ora la pelle entra dentro l'anello (raggio e altezza lisciati, `anello()`), e `scollo-misure.mjs` controlla anche che nessun punto lo passi e che il bordo non faccia gradini (0,28 mm). Forma vista in Blender da quattro lati; **nel gioco ancora da vedere**.
+
+## 29 dicembre, 22:00: «è il manichino del collo che devi mettere più in basso»
+Fabio aveva ragione: dal mento alle spalle c'erano circa 12-13 cm invece di 8-9. Testa, collo e spalle delle teste nuove scendono di 3,2 cm (`GIU` in `testa-nuova.js`), col cappello (`testaGiu` in `sciatore.js`). Lo scollo del maglione scende 3,4 cm davanti e resta su dietro; i colletti delle giacche scendono di 2-3 cm, se no il mento li tocca (`scolla`). Tolta una piega alla gola: i punti sull'asse della testa prendevano l'altezza dell'orlo di dietro.
+Prove: scollo-misure pulita per i dodici coi loro vestiti in quattro pose, tranne Luis chinato in avanti (mento nell'imbottitura, 4 cm, sotto la barba). Forma vista in Blender (`prove/forma-collo.mjs`), **nel gioco da vedere**.
