@@ -160,3 +160,11 @@ Dopo ogni incisione per il gioco: `node strumenti/allinea-parlato.mjs --nuove` (
 
 ## Resta aperto
 Scelta di Fabio sulle voci, animali, fatti del tema acqua. Ascolto in partita di tutto.
+
+## Le 554 battute senza voce e i sei passanti (29 dicembre 2026)
+La trama aveva 554 battute senza la voce di chi le dice: storie nuove, voci di paese, frasi durante le prove. Incise online (giro 52512232580), con le 447 di prima fanno **1001 battute in 87 pacchetti `storia26-*`, 55 MB**. Restano su questo ramo finché Fabio non le ha ascoltate.
+- **Timbri nuovi:** Luca (`p0`) e Otto (`p3`) nell'elenco; le quattro frasi della folla alla festa hanno quattro voci diverse (campo `timbro`).
+- **Misurato:** 503 battute su 554 riconosciute senza perdere parole; quasi tutto il resto sono numeri scritti in cifre. 23 rifatte (giro 52516010689) con 8-16 prese, scelte anche per restare vicine al tono abituale di chi parla: 20 nuove, 3 vecchie tenute (23, 93, 282).
+- **Da giudicare a orecchio:** 20, 23, 222, 282, 310, 369, 406, in fondo alla pagina.
+- **Controllo della trama** (`battute-da-incidere.mjs --controlla`, loro ramo a ebc1623e): zero battute senza voce. Prove Node `voci`, `identita-voci`, `regia-voci` verdi. Non provato in partita.
+- **Una voce sola per i passanti:** nei dialoghi di tutti i giorni Luca, Marta, Samuel, Otto, Nives e Jonas parlano ancora con le voci di serie (2094 frasi, 154 pacchetti `incontri-*` solo loro). Fabio ha detto sì a rifarle. Copione pronto: `strumenti/copione-passanti.py`, `strumenti/battute-passanti.json`. Si incide dopo che ha scelto le voci su `prove/ascolto-passanti.html`.
