@@ -1,1 +1,1 @@
-[{"dove":"ubuntu","nome":"gioco","fai":"export CHROME=$(which google-chrome) ANGOLO=swiftshader USCITE=prove/uscite/nuvola GIRI=0 LARGO=320 PAZIENZA=1500; mkdir -p $USCITE; node prove/spigolo-stiva.mjs dopo || true"}]
+[{"dove":"ubuntu","nome":"gioco","fai":"export CHROME=$(which google-chrome) ANGOLO=swiftshader USCITE=prove/uscite/nuvola GIRI=0 LARGO=320 PAZIENZA=1200; mkdir -p $USCITE; node prove/spigolo-stiva.mjs dopo || true"}]
