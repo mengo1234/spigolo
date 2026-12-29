@@ -247,3 +247,7 @@ Visto in Blender (`prove/forma-viso.mjs`), **nel gioco da vedere**. Build e prov
 ## 29 dicembre, 23:20: il collo di Greta visto in partita, e un difetto nuovo trovato
 Giro Mac 52602775847 (1303433e): altezza del collo e scollo giusti in partita. Però **Greta aveva la pelle a macchie e un anello nero sotto il collo**: ricalcolavo le normali coi triangoli della forma da lontano e 11.268 punti restavano a zero. Ora `rifaiNormali()` tocca solo i punti mossi e usa la forma piena; `scollo-misure.mjs` lo controlla (col vecchio codice fallisce, col nuovo passa).
 Puntini bianchi su giacche e lana: idea, da confermare con le foto: in controluce il rilievo del tessuto girava qualche punto verso il sole dietro, e i fori della mappa delle ombre lo lasciavano passare. Tre righe in `persone-corpo.js` e `berretti.js`.
+
+## 29 dicembre, 00:15: foto di studio nella nuvola
+Fabio: «ma anche github windows o linux». Provato: `testa-attore.mjs` con `ANGOLO=swiftshader` fa le foto su Linux e Windows di GitHub in 30-50 secondi, senza turno del PC. Non vale per i tempi. Lì si è visto subito un errore di scrittura nello shader delle persone (riga `#endif`), corretto in 5aecab19.
+Visto nello studio (Linux): Thea e Greta sorridono e la pelle di Greta è pulita; Rudi, Loris e Kassian con capelli pieni, berretti presenti, giacche senza puntini. I puntini dei berretti erano i peletti della lana col riflesso bianco (`fibra`): abbassato in dd48eb4e, da rivedere. **Nel gioco ancora da vedere** (giro Mac lanciato su dd48eb4e, confronto con main).
