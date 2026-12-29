@@ -198,6 +198,11 @@ export class GentePaese {
     const c = p.corpo, m = p.m; if (!m.via) { m.via = this.strada(p, s); m.k = 0; if (!m.via) return this.avanti(p) }
     if (this.passo(p, m.via, dt)) this.avanti(p)
   }
+  /** Sulle strisce c'è una macchina ferma: si passa davanti o dietro, invece di aspettare che si muova. j: il primo punto in strada. */
+  attorno(m, j, L) {
+    const V = m.via, G = this.paese.traffico.sbarra?.(L); if (!G) return; let n = j; while (n < V.length && n < j + 40 && [2, 3].includes(this.P.tipo(...V[n]))) n++; if (n >= V.length) return
+    for (const [a, b] of G) { const N = V.map((q, i) => (i >= j && i < n ? [q[0] + a, q[1] + b] : q)); if (N.slice(j, n).every((q) => this.P.tipo(...q) !== 0 && !this.paese.traffico.arriva(...q))) { m.via = N; return } }
+  }
   passo(p, V, dt, v = p.d.passo) {
     const c = p.corpo, m = p.m, x = c.x + this.ox, z = c.z + this.oz, E = p.gruppo.eroe; let k = m.k ?? 0
     while (k < V.length - 1 && Math.hypot(V[k][0] - x, V[k][1] - z) < (k < V.length - 2 ? 1.25 : 0.75)) k++; m.k = k; const ultimo = k === V.length - 1; let dx = V[k][0] - x, dz = V[k][1] - z; const d = Math.hypot(dx, dz)
@@ -205,7 +210,7 @@ export class GentePaese {
     if (ultimo && (d < 0.18 || m.fermoDa > 6 || m.presso > 0.8)) { c.vx = c.vz = 0; m.v = 0; m.fermoDa = m.presso = 0; return true } if (m.tu_?.lato && !ultimo) { const q = V[Math.min(V.length - 1, k + 3)], t = this.P.tipo((x + q[0]) / 2, (z + q[1]) / 2); if (t !== 0 && t === this.P.tipo(x, z)) { dx = q[0] - x; dz = q[1] - z } } /* mentre ci si scosta si mira più avanti: il punto vicino tirava indietro */ { const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l }
     // le strisce: chi ci arriva si ferma finché chi guida non si è fermato
     const qui = this.P.tipo(x, z), su = qui === 2 || qui === 3; m.vuole = null; let fermo = false
-    if (!su) for (let j = k, l = d; j < V.length && l < 1.7; j++) { const t = this.P.tipo(...V[j]); if (t === 2 || t === 3) { const L = []; for (let i = j; i < V.length && i < j + 14; i++) { const w = this.P.tipo(...V[i]); if (w !== 2 && w !== 3) break; if ((i - j) % 3 === 0) L.push([V[i][0], V[i][1], PRIMA, true]) } if (L.some(([a, b]) => this.paese.traffico.arriva(a, b))) { fermo = true; m.vuole = L } break } if (j + 1 < V.length) l += Math.hypot(V[j + 1][0] - V[j][0], V[j + 1][1] - V[j][1]) }
+    if (!su) for (let j = k, l = d; j < V.length && l < 1.7; j++) { const t = this.P.tipo(...V[j]); if (t === 2 || t === 3) { const L = []; for (let i = j; i < V.length && i < j + 14; i++) { const w = this.P.tipo(...V[i]); if (w !== 2 && w !== 3) break; if ((i - j) % 3 === 0) L.push([V[i][0], V[i][1], PRIMA, true]) } if (L.some(([a, b]) => this.paese.traffico.arriva(a, b))) { fermo = true; m.vuole = L; if (V === m.via) this.attorno(m, j, L) } break } if (j + 1 < V.length) l += Math.hypot(V[j + 1][0] - V[j][0], V[j + 1][1] - V[j][1]) }
     // chi viene incontro: ci si sposta a destra; chi sta davanti e va piano: si rallenta
     let spinta = 0, freno = 1; const altri = (a, b, r, muove) => { const ex = a - c.x, ez = b - c.z, l = Math.hypot(ex, ez), av = (ex * dx + ez * dz) / (l || 1); if (l < r && av > 0.2) { const lato = ex * dz - ez * dx; spinta += (Math.abs(lato) < 0.05 ? -1 : -Math.sign(lato)) * (1 - l / r); if (l < 0.75 && av > 0.75) freno = Math.min(freno, muove ? 0.45 : 0.25) } }
     const N = (m.tu_ ??= { lato: 0, stretto: 0 }), passa = (l) => { for (const a of [0.8, 1.9]) { const t = this.P.tipo(x + dx * a + dz * l * 0.8, z + dz * a - dx * l * 0.8); if (t === 0 || !su && (t === 2 || t === 3)) return false } return true }, tu = this.tu_ ?? { vx: 0, vz: 0 } // strada-viva.js: chi gioca lo si schiva già da lontano, con una curva sola
