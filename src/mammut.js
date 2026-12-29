@@ -33,13 +33,13 @@ function materiale(tipo, U) {
       .replace('#include <begin_vertex>', `vec3 transformed=position; vQui=position; vNq=normal; vSu=0.; ${tipo === 3 ? 'vRuvido=ruvido;' : ''} ${tipo < 2 ? 'vPelo=pelo; vVerso=normalMatrix*verso;' : ''}
         ${tipo === 1 ? 'vSu=guscio; { float l=pelo.x*uPelo; transformed+=normal*l*guscio*(1.-.42*guscio)*.75+verso*l*guscio*(.25+.95*guscio)-vec3(0.,.22,0.)*l*guscio*guscio+uVento.xyz*l*guscio*guscio*(.5+.5*sin(uVento.w+dot(position,vec3(13.,7.,9.)))); }' : ''}
         ${tipo === 2 ? 'vSu=uv.y; transformed+=uVento.xyz*.05*uv.y*uv.y*(.4+.6*sin(uVento.w*1.3+dot(position,vec3(11.,5.,17.))));' : ''}`)
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\n${tipo < 2 ? 'varying vec4 vPelo; varying vec3 vVerso;' : ''} ${tipo === 3 ? 'varying float vRuvido;' : ''} varying vec3 vQui, vNq; varying float vSu; uniform sampler2D uCio; uniform vec3 uDentro; uniform float uBrina;
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\n${tipo < 2 ? 'varying vec4 vPelo; varying vec3 vVerso;' : ''} ${tipo === 3 ? 'varying float vRuvido;' : ''} varying vec3 vQui, vNq; varying float vSu; uniform sampler2D uCio; uniform vec3 uDentro; uniform float uBrina; uniform vec4 uGiorno;
       vec4 cio3(float s){ vec3 w=abs(vNq); w*=w; w*=w; w/=w.x+w.y+w.z+1e-5; return texture2D(uCio,vQui.zy*vec2(1.,.42)*s)*w.x+texture2D(uCio,vQui.xz*vec2(1.,.6)*s)*w.y+texture2D(uCio,vQui.xy*vec2(1.,.42)*s)*w.z; }`)
       .replace('#include <color_fragment>', `#include <color_fragment>\nvec4 cio=cio3(${tipo === 1 ? '3.6' : '4.6'}); float largo=cio3(.55).a;
-        ${tipo === 0 ? 'float eP=smoothstep(.03,.14,vPelo.x); diffuseColor.rgb*=mix(.78+.5*cio.b,(.34+.22*cio.g),eP); diffuseColor.rgb*=1.-.35*vPelo.y*(1.-eP)*smoothstep(.2,-.6,sin(vQui.y*210.+9.*abs(vQui.x)));' : ''}
+        ${tipo === 0 ? 'float eP=smoothstep(.03,.14,vPelo.x); diffuseColor.rgb*=mix(.78+.5*cio.b,(.34+.22*cio.g),eP); diffuseColor.rgb*=1.-.35*vPelo.y*(1.-eP)*smoothstep(.2,-.6,sin(vQui.y*112.+9.*abs(vQui.x)));' : ''}
         ${tipo === 1 ? 'if(vPelo.x<.035) discard; float lun=cio.r*(.62+.55*largo); if(lun<vSu-.04) discard; diffuseColor.rgb*=(.38+1.02*smoothstep(0.,.9,vSu))*(.72+.60*cio.g)*(.80+.4*largo);' : ''}
         ${tipo === 2 ? 'diffuseColor.rgb*=(.45+.85*smoothstep(0.,.8,vSu));' : ''}
-        ${tipo === 1 || tipo === 2 ? '{ float neve=uBrina*smoothstep(.45,.95,vNq.y)*smoothstep(.35,.95,vSu)*smoothstep(.42,.62,largo); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.84,.89,.95),neve*.85); }' : ''}`)
+        ${tipo === 1 || tipo === 2 ? '{ float neve=uBrina*smoothstep(.45,.95,vNq.y)*smoothstep(.35,.95,vSu)*smoothstep(.42,.62,largo); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.84,.89,.95),neve*' + (tipo === 2 ? '.30' : '.85') + '); }' : ''}`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>\n${tipo === 3 ? 'roughnessFactor=vRuvido;' : tipo === 0 ? 'roughnessFactor=mix(.62,.95,smoothstep(.03,.14,vPelo.x));' : ''}`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n${tipo === 1 ? '{ vec3 T=normalize(vVerso-normal*dot(vVerso,normal)+1e-5), B=cross(normal,T); normal=normalize(normal+B*((cio.g-.5)*.95+(largo-.5)*.9)+T*(cio.b-.5)*.35); }' : ''}`)
       .replace('#include <opaque_fragment>', `{ float vv=clamp(dot(normal,normalize(vViewPosition)),0.,1.); vec3 w=(vec4(normal,0.)*viewMatrix).xyz; outgoingLight+=diffuseColor.rgb*uDentro*(.45+.55*w.y)*(.75+.5*(1.-vv)); ${tipo === 3 ? 'if(vRuvido<.1){ vec3 R=(vec4(reflect(-normalize(vViewPosition),normal),0.)*viewMatrix).xyz; outgoingLight+=(vec3(.55,.75,.95)*smoothstep(-.1,.8,R.y)*(.05+.6*pow(1.-vv,3.))+vec3(1.)*smoothstep(.955,.985,dot(R,normalize(vec3(.3,.85,.4)))))*(.25+.75*uGiorno.x); }' : 'outgoingLight+=diffuseColor.rgb*pow(1.-vv,3.)*(reflectedLight.directDiffuse+reflectedLight.indirectDiffuse+uDentro*.4)*.9;'} }\n#include <opaque_fragment>`)
@@ -50,17 +50,17 @@ function materiale(tipo, U) {
 const A = V()
 /** Un mammut vivo. alto: metri alla spalla. Chi lo comanda scrive x, z, rotta (0 = −z, come chi scia), v; il resto lo fa passo(). */
 export class Mammut {
-  constructor(forme, { alto = 1, gusci = 18, quota, seme = 0 } = {}) {
+  constructor(forme, { alto = 1, gusci = 13, quota, seme = 0 } = {}) {
     Object.assign(this, { forme, alto, quota, seme, x: 0, z: 0, rotta: 0, v: 0, t: seme * 7.3, fase: seme * 0.37, guarda: null, alza: 0, alzaV: 0, gioia: 0, spavento: 0, siede: 0, siedeV: 0, dist: 0 })
     const U = this.U = { uPelo: { value: forme.e ? 0.125 : 0.085 }, uDentro: { value: V() }, uVento: { value: new THREE.Vector4() }, uBrina: { value: forme.e ? 0.7 : 0.45 } }, o = this.o = new THREE.Group(), K = forme.K; o.scale.setScalar(alto); o.userData.senzaPiede = true
     const b = this.ossa = Array.from({ length: N }, () => new THREE.Bone()), dove = [], sta = (i, p, padre) => { dove[i] = p; const q = padre === undefined ? [0, 0, 0] : dove[padre]; b[i].position.set(p[0] - q[0], p[1] - q[1], p[2] - q[2]); (padre === undefined ? o : b[padre]).add(b[i]) }
     sta(0, [0, 0.62, 0]); sta(1, K.testa, 0); for (let i = 0; i < 7; i++) sta(TROMBA + i, K.tromba[i], i ? TROMBA + i - 1 : 1); sta(ORECCHIE, K.orecchio(1), 1); sta(ORECCHIE + 1, K.orecchio(-1), 1); K.zampe.forEach((z, i) => { sta(ZAMPE + i * 2, z.anca, 0); sta(ZAMPE + i * 2 + 1, z.ginocchio, ZAMPE + i * 2) }); sta(CODA, K.coda[0], 0); sta(CODA + 1, K.coda[1], CODA)
     o.updateMatrixWorld(true); const sk = this.sk = new THREE.Skeleton(b), gu = this.gu = new THREE.InstancedBufferGeometry(); for (const [n, a] of Object.entries(forme.pelle.attributes)) gu.setAttribute(n, a); gu.setIndex(forme.pelle.index); this.gusci = gusci; gu.setAttribute('guscio', new THREE.InstancedBufferAttribute(Float32Array.from({ length: gusci }, (_, i) => (i + 1) / gusci), 1)); gu.instanceCount = gusci
-    this.maglie = [forme.pelle, gu, forme.ciocche, forme.duro].map((g, i) => { const m = new THREE.SkinnedMesh(g, materiale(i, U)); m.frustumCulled = false; m.castShadow = i !== 1; m.receiveShadow = true; o.add(m); m.bind(sk, m.matrixWorld); return m })
+    this.maglie = [forme.pelle, gu, forme.ciocche, forme.duro].map((g, i) => { const m = new THREE.SkinnedMesh(g, materiale(i, U)); m.frustumCulled = false; m.castShadow = i !== 1; m.receiveShadow = true; o.add(m); m.updateMatrixWorld(true); m.bind(sk, m.matrixWorld); return m })
     this.piedi = K.zampe.map(() => ({ y: 0 }))
   }
   /** Quanto si vede: da vicino tutti gli strati, da lontano solo pelle e ciocche. */
-  lontano(d) { this.dist = d; const n = d < 9 ? this.gusci : d < 22 ? Math.ceil(this.gusci * 0.6) : d < 48 ? Math.ceil(this.gusci * 0.3) : 0; this.gu.instanceCount = n; this.maglie[1].visible = n > 0; this.o.visible = d < 260 }
+  lontano(d) { this.dist = d; const n = d < 6 * this.alto + 2 ? this.gusci : d < 24 ? Math.ceil(this.gusci * 0.6) : d < 48 ? Math.ceil(this.gusci * 0.3) : 0; this.gu.instanceCount = n; this.maglie[1].visible = n > 0; this.o.visible = d < 260 }
   passo(dt) {
     const { ossa: b, forme: { K }, alto } = this; this.t += dt; const t = this.t, v = this.v / alto, passoLungo = 0.62 + 0.16 * v, corre = liscio(1.6, 4, v); this.fase += dt * v / passoLungo; const f = this.fase, q = (y, k) => y + (k - y) * (1 - exp(-dt * 5)), an = lim(v * 1.4, 0, 1)
     this.alzaV = q(this.alzaV, this.alza); this.siedeV = q(this.siedeV, this.siede); const S = this.siedeV
