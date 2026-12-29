@@ -25,7 +25,7 @@ export class ViaggioAutobus {
   /** Una volta per ogni pedone: a bordo comandiamo noi, a terra resta tutto com'era. */
   aggancia(P) {
     this.P = P; const passo = P.passo.bind(P), disegna = P.disegna.bind(P), via = P.via.bind(P), monta = P.monta.bind(P), T = this.T, io = this
-    P.passo = (m, dt) => (io.c ? io.cammina(m, dt) : passo(m, dt)); P.disegna = (sc, dt) => (io.c ? io.disegna(sc, dt) : disegna(sc, dt)); P.via = () => { io.lascia(); return via() }; P.monta = () => { io.lascia(); return monta() }; P.offri((x, z) => io.offre(x, z))
+    P.passo = (m, dt) => (io.c ? io.cammina(m, dt) : passo(m, dt)); P.disegna = (sc, dt) => (io.c ? io.disegna(sc, dt) : disegna(sc, dt)); P.via = () => { io.lascia(); return via() }; P.monta = () => { io.lascia(); return monta() }; P.offri((x, z) => io.offre(x, z)); const vicino = P.vicino.bind(P); P.vicino = () => (io.c ? io.offre(P.d.x, P.d.z) || null : vicino()) // a bordo contano solo i posti e le porte: «Chiedi scusa» a un passeggero copriva «Scendi»
     if (T.autobusAgganciato) return; T.autobusAgganciato = true; const libero = T.libero.bind(T), occupata = T.occupata.bind(T) // chi è a bordo non è un pedone davanti al muso
     T.libero = (c, O) => libero(c, io.c ? O.filter((o, i) => i > 1) : O); T.occupata = (c, o) => { if (!io.c) return occupata(c, o); const v = T.vx, w = T.vz; T.vx = T.vz = 0; const r = occupata(c, o); T.vx = v; T.vz = w; return r }
   }

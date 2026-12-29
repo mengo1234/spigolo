@@ -33,5 +33,7 @@ ok(!B.c && P.attivo, 'di nuovo per strada'); { const [x] = B.locale(c, d.x, d.z)
 { // chi è seduto nel posto davanti non è un pedone davanti al muso: l'autobus restava fermo per sempre
   const [x, z] = B.mondo(c, 0.38, 2.0), L = [[x, z, 1.7]], O = (L) => L.map(([x, z, r]) => ({ x, z, r, piedi: true })), G = { piano: () => [], bus() {}, gruppo: { gente: [] }, passa: () => L }, b = VV.bordo; b.bus = c; b.adatta(G); const f = B.mondo(c, 0, 5.4)
   ok(T.libero(c, O(L)) < 3 && T.libero(c, O(G.passa())) > 90, 'il passeggero del posto davanti non ferma l’autobus'); L.push([...f, 1.7]); ok(G.passa().length === 1 && T.libero(c, O(G.passa())) < 6, 'un pedone vero davanti al muso sì')
+  const S = (z) => { const [x, z1] = B.mondo(c, 0, 3 + z); return T.libero(c, [{ x, z: z1, r: 4.6, piedi: true, strisce: true }]) }; ok(S(-4.2) > 90 && S(-2) > 90 && S(4.3) < 3, 'le strisce già passate non fermano più, quelle davanti sì')
+  const a = { }, e = { chi: a }, f2 = { chi: e }; ok(!T.giro(f2) && !T.giro(e), 'chi è in coda non passa attraverso chi è fermo'); a.chi = e; ok(T.giro(e) && T.giro(a), 'due che si aspettano a vicenda si sbloccano')
 }
 console.log(male ? `${male} cose non vanno` : 'tutto bene'); process.exit(male ? 1 : 0)
