@@ -4,7 +4,7 @@ import puppeteer from 'puppeteer-core'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 const e = process.env, giro = /^(prima|dopo)$/.test(process.argv[2] ?? ''); if (process.argv[2] === 'prima') process.exit(0) // sul Mac il confronto lo fa già lo studio
-const [dir = e.USCITE ?? 'prove/uscite/neve-attrezzi', ...scelti] = giro ? [e.USCITE, ...(e.STORIE?.split(',') ?? ['curve', 'gente', 'gratta'])] : process.argv.slice(2), LATO = +(e.L ?? 640), STORIE = ['pulito', 'curve', 'fresca', 'caduta', 'corsa', 'rifugio', 'crosta'], fa = (n) => !scelti.length || scelti.includes(n); mkdirSync(dir, { recursive: true })
+const [dir = e.USCITE ?? 'prove/uscite/neve-attrezzi', ...scelti] = giro ? [e.USCITE, ...(e.STORIE?.split(',') ?? ['gratta'])] : process.argv.slice(2), LATO = +(e.L ?? 640), STORIE = ['pulito', 'curve', 'fresca', 'caduta', 'corsa', 'rifugio', 'crosta'], fa = (n) => !scelti.length || scelti.includes(n); mkdirSync(dir, { recursive: true })
 let v = null, porta = e.PORTA; if (!porta) { const { createServer } = await import('vite'); porta = 5498; v = await createServer({ server: { port: porta, strictPort: true, hmr: false }, logLevel: 'error' }); await v.listen() }
 const b = await puppeteer.launch({ executablePath: e.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 280000, args: ['--no-sandbox', '--use-angle=' + (e.ANGOLO ?? (process.platform === 'win32' ? 'd3d11' : 'metal')), '--ignore-gpu-blocklist'] }); let male = 0
 //          nome       sci avanti  y    x    az  alzo dist campo
