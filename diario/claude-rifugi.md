@@ -167,3 +167,15 @@ La differenza sta dentro lo scarto fra le mie due passate: nessun peso misurabil
 - Civici: abbassati di 20 cm sotto il puntone (`facciate.js`), da guardare nello studio.
 - **Villaggio dei Krampus** (ramo `claude/spigolo-krampus-villaggio`, 212, 1306). Posti in `krampus-posti.js`, cose rimediate in `krampus-cose.js`, case in `krampus-capanne.js`, campo in `krampus-park.js`, elenco dei pezzi in `krampus-officina.js` (gira nel lavoratore), montaggio in `krampus-villaggio.js`. Una riga in `officina-case.js` per il tipo `krampus`. 1,16 milioni di triangoli, 440 mila solo sotto i 95 m. Prove: `krampus-posti`, `krampus-conta` (numeri sani, neve disegnata entro 7 cm da quella che si sente). Foto: `krampus-studio.mjs`. Non ancora agganciato al gioco.
 - Entrata: massi con la neve dal bordo morbido, etichette dei cassonetti e della sbarra leggibili, piumino e cassetta nella garitta. Solo prova dei numeri, foto in arrivo dai Mac.
+
+## 29 dicembre, sera: l'entrata degli impianti e il negozio di sci
+
+Chiesto dall'utente: l'entrata in paese deve essere come quella vera, col negozio dove si compra davvero. Guardata in Street View da ogni lato; nel gioco nessuna immagine, nessun marchio, nomi inventati.
+
+- **Edificio** (`facciata-valle.js`, `stazioni.js`): piano terra a vetri scuri per tutta la lunghezza, col deposito sci dietro; via il negozio finto e i portoni in mezzo. Il tetto finisce tondo verso le scale.
+- **Biglietteria** (`biglietteria.js`): nastro di vetri scuri in alto, fascia grigia dietro ai quadri, fronte scuro sotto la mensola, pannello dei servizi, quattro colonnine alla scala, totem scuro col cestino d'acciaio.
+- **Piazzale** (`ponte-valle.js`): cubetti di porfido ad archi al posto dei masselli; via i cavalletti di legno.
+- **Attorno** (`attorno-valle.js`, nuovo): sbarra, garitta, due lampioni, cassonetti, aiuola, tombino, cavalletto del negozio. Con i loro muri.
+- **Negozio** «Lamina», sotto le arcate della Stub'n (`negozio-misure`, `-reparti`, `-casa`, `-merce`, `negozio.js`): ci si ferma sul cerchio davanti alla porta, si entra, si gira fra sette reparti, si compra con le monete del gioco e il capo è subito addosso. Prezzi e gradi sono quelli dell'armadio. Le racchette sono una fila nuova (`bastoncini.js`).
+- Righe in file altrui: `edile.js` (apertura vuota), `progressi.js`, `pagina-mia.js`, `guardaroba.js`, `attrezzatura.js`, `figurine.js` (racchette), `main.js` (`azioni.negozio`), `sopravvivi.js` (aggancio del negozio accanto alla locanda).
+- Prove: `node prove/entrata-conta.mjs`, `node prove/negozio.mjs <cartella>`. In partita non ancora visto.
