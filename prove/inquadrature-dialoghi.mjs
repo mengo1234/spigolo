@@ -1,4 +1,4 @@
-// La camera dei dialoghi senza schermo: niente numeri rotti, chi si guarda sta dentro il quadro e nessuno lo copre. node prove/inquadrature.mjs
+// La camera dei dialoghi senza schermo: niente numeri rotti, chi si guarda sta dentro il quadro e nessuno lo copre. node prove/inquadrature-dialoghi.mjs
 import * as THREE from 'three'
 import { inquadra } from '../src/inquadrature.js'
 import { Dialogo } from '../src/dialogo.js'
