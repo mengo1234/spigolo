@@ -9,7 +9,7 @@ export const SPECIE_UCCELLI = {
 }
 // Secondo gruppo. fitto: vola fra i tronchi, non sopra le chiome; quota: a che altezza passa quando fugge.
 Object.assign(SPECIE_UCCELLI, {
-  galloForcello: { battito: 8.2, ampiezza: 0.68, ritto: 0.30, diedro: -0.08, coda: 0.25, raggio: 0.2, peso: 1.25, vita: 1, velo: 16, passo: 0.4, fugge: 6, quota: [8, 15], orma: 0.055, mangia: 'aghi di mugo e di cirmolo, gemme' },
+  galloForcello: { chiudeCoda: -0.10, battito: 8.2, ampiezza: 0.68, ritto: 0.30, diedro: -0.08, coda: 0.25, raggio: 0.2, peso: 1.25, vita: 1, velo: 16, passo: 0.4, fugge: 6, quota: [8, 15], orma: 0.055, mangia: 'aghi di mugo e di cirmolo, gemme' },
   picchioNero: { battito: 4.6, ampiezza: 0.66, ritto: 0.26, diedro: 0.04, coda: 0.15, raggio: 0.15, peso: 0.32, vita: 1, velo: 9, passo: 0.1, fugge: 17, fitto: true, orma: 0.03, mangia: 'formiche e larve dentro il legno' },
   nocciolaia: { battito: 6.4, ampiezza: 0.64, ritto: 0.45, diedro: 0.06, coda: 0.25, raggio: 0.12, peso: 0.17, vita: 1, velo: 10, passo: 0.4, fugge: 13, orma: 0.03, mangia: 'pinoli di cirmolo, che nasconde sotto la neve e ritrova' },
   civettaCapogrosso: { battito: 5.6, ampiezza: 0.60, ritto: 0.98, diedro: 0.05, coda: 0.2, raggio: 0.12, peso: 0.11, vita: 1, velo: 7, passo: 0.1, fugge: 6, fitto: true, orma: 0.02, mangia: 'arvicole e topi, di notte' },
