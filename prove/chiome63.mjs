@@ -30,8 +30,9 @@ for (const faccia of vetri.children) faccia.userData.occhio = true
 const orto = new T.OrthographicCamera(-40,40,40,-40,.1,500)
 const luce = new T.DirectionalLight().shadow.camera
 const f = Math.fround
+const unMateriale = (o) => [o.material].flat().at(-1) // gli alberi divisi per specie ne hanno tre: three.js ne passa uno alla volta
 function controlla(o, i) {
-  const u = o.material.userData.u, I = o.instanceMatrix.array
+  const u = unMateriale(o).userData.u, I = o.instanceMatrix.array
   const x = I[16*i+12], z = I[16*i+14], dx = f(x-f(c.matrixWorld.elements[12])), dz = f(z-f(c.matrixWorld.elements[14]))
   const d = f(Math.sqrt(f(f(dx*dx)+f(dz*dz))))
   const a = x * f(.37), b = z * f(.73)
@@ -40,7 +41,7 @@ function controlla(o, i) {
     assert.ok(s <= f(u.uEntra.value.x) || s >= f(u.uEsce.value.y), 'fascia visibile esclusa')
   }
 }
-function disegna(o, occhio, materiale = o.material) {
+function disegna(o, occhio, materiale = unMateriale(o)) {
   const n = o.count, v = o.instanceMatrix.version
   o.onBeforeRender(null,ap.scena,occhio,o.geometry,materiale)
   const messi = o.count
@@ -102,14 +103,14 @@ t.dispose()
 
 // Piedi sui limiti delle fasce e discontinuità di fract a coordinate grandi.
 primaBosco63(B,false)
-const o = B.modelli[0], I = o.instanceMatrix.array, u = o.material.userData.u
+const o = B.modelli[0], I = o.instanceMatrix.array, u = unMateriale(o).userData.u
 for (let i=0;i<20000;i++) {
   I[12] = (i%2 ? i%137-68 : Math.cos(i*13.53)*60)*100
   I[14] = (i%2 ? i%29-14 : Math.sin(i*17.27)*60)*100
   const q = I[12]*.37 + I[14]*.73
   const d = (i%3 ? u.uEsce.value.y : u.uEntra.value.x)/(.9+.2*(q-Math.floor(q))) + (i%91-45)*.002
   c.position.set(I[12]+d,0,I[14]); c.updateMatrixWorld()
-  if (!nelLivello(o,c,o.material,1)) controlla(o,0)
+  if (!nelLivello(o,c,unMateriale(o),1)) controlla(o,0)
 }
 o.matrixWorld.makeTranslation(8,0,0)
-assert.equal(nelLivello(o,c,o.material,1),1)
+assert.equal(nelLivello(o,c,unMateriale(o),1),1)
