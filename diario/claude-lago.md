@@ -25,5 +25,18 @@ Manca un fatto per lo scorrere continuo: si legge `mondo.pedone.modo?.S.v` e `.S
 ## Prove
 - Node, `prove/lago.mjs` (quattro semi): fisica uguale a 30, 60 e 120 passi al secondo, mezz'ora di hockey col disco sempre dentro, partita e birilli dall'inizio alla fine coi comandi, bambini nel loro angolo, cedimento con preavviso. `prove/acqua.mjs` passa ancora.
 
+- Movimenti da vicino: `prove/lago-mani.mjs` (corpi veri, senza disegno) misura quanto le mani distano da mazza e birillo; `prove/lago-studio.mjs` è il lago da solo, con strisce di fotogrammi della persona intera e delle mani o dei piedi.
+
+## Secondo passaggio: movimenti
+Difetti visti da vicino nel giro 52501995482 e che cosa è cambiato:
+- il birillo volava a 30 cm dalla mano: ora si raccoglie da terra chinandosi, si porta appeso, si posa alla riga, e il lancio è un pendolo col ginocchio a terra; errore della mano al massimo 1,8 cm;
+- la mazza passava dal polso e a volte dal berretto: ora si disegna dove sono davvero le due mani, e la mano bassa scorre sull'asta fin dove il braccio arriva;
+- alla velocità massima le gambe si fermavano: il peso continua a passare da una lama all'altra; chi scivola tiene l'equilibrio;
+- i bambini stavano accucciati per un errore di scala; chi girava in tondo attraversava il muretto dei piccoli; all'inizio della frenata il piede scattava (11,8 m/s, ora 3,7); i segni della frenata erano rettangoli staccati.
+
+Acqua e meteo: mano di chi nuota tutta sotto il pelo, cingolo della motoslitta che pesca 6–13 cm in più mentre plana, nebbia di valle bianca e non più ciano (`luce.js`, `aria_`, due righe). I puntini attorno alle gambe venivano dalla vecchia brina fatta di neve, che si staccava a fiocchi: la brina a velo non ne ha più.
+
+`persone.js`: una riga, `g.scene?.dopo?.(g, dt)`, alla fine del passo della gente. Chi ha cose in mano le disegna lì, dopo che i corpi si sono mossi, e non un fotogramma prima.
+
 ## Per l'unione
 `src/atleta.js` è toccato anche da `claude/spigolo-volti-vivi`; `a-piedi.js`, `in-giro.js`, `acqua.js`, `peso.js` e `atleta.js` anche da `claude/spigolo-unito`.

@@ -12,7 +12,7 @@ import { china, impugna, maniMazza, matriceMazza, mazzaDaMani, mazzaInMano, pugn
 import { Lame, Voce, radice } from './lago-gente.js'
 
 const TINTE = [[0xb3161c, 0x7d0f14], [0x1a4db0, 0x12357c]] // rossi e blu: la maglia di sopra e i suoi disegni
-const CORPI = [['sciatore', 31], ['montanaro', 32], ['sciatrice', 35], ['sciatore', 38], ['maestro', 41], ['montanaro', 44]]
+const CORPI = [['sciatore', 30], ['sciatore', 36], ['sciatrice', 35], ['sciatore', 38], ['sciatore', 60], ['sciatrice', 44]] /* tutti coi guanti: a mani nude non si gioca */
 const DICE = { gol: ['Goool!', 'Dentro! L’avete vista?', 'Bravo, bel tiro!'], tuo: ['Gran gol! Da dove sbuchi?', 'Questo lo teniamo con noi!'], entra: ['Dai, vieni coi blu! Porta di là, verso monte.', 'Ci manca uno: entra!'], fine: ['Buona partita! Il vin brulé lo pagano loro.', 'Stretta di mano e si rigioca.'], guarda: ['Alza la testa, passala!', 'Dai blu, dai!', 'Che partita, oggi.'] }
 
 export class HockeyLago {
