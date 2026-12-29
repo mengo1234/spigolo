@@ -45,4 +45,6 @@ Conflitto noto con `claude/spigolo-unito` in `src/percorsi-segreti.js`: si tengo
 
 **Viste nello studio col browser** (codice di `eca8b905`, sei viste), non in partita: reggono da 10 m, 2 m e 50 cm. Difetto piccolo: nel distacco, dove le crepe laterali incrociano la grande, il loro labbro chiaro la taglia in due punti. Mai visto: il riquadro della valanga sul telefono in verticale.
 
-Corretto: le crepe laterali si fermano prima della grande e non la tagliano più (visto in un disegno Node, foto nel browser da rifare). Il riquadro sul telefono si guarda con `prove/valanga-telefono.mjs`.
+Corretto: le crepe laterali si fermano prima della grande e non la tagliano più (rivisto nello studio col browser, sei viste). Il riquadro sul telefono si guarda con `prove/valanga-telefono.mjs`.
+
+Telefono, visto nello studio coi comandi veri: il tasto dell'airbag copriva «Nuota! Resta a galla» in verticale, e in orizzontale restava sempre sullo schermo. Ora il tasto sparisce quando non serve, la scritta ha il suo riquadro scuro e sta sopra il tasto.
