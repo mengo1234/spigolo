@@ -9,9 +9,9 @@ const liscia = x => sat(x)**2 * (3 - 2*sat(x))
 // Quota nell'atlante, raggio laterale e profondità. La fascia centrale
 // della rotula e la piega del polpaccio sopravvivono ai tagli ridotti.
 const misure = [
-  [0,.074,.088], [.1,.092,.110], [.22,.098,.115], [.34,.089,.101],
-  [.41,.081,.092], [.46,.076,.087], [.50,.074,.085], [.55,.074,.083],
-  [.61,.069,.075], [.72,.076,.082], [.84,.070,.076], [.92,.079,.086],
+  [0,.074,.088], [.1,.092,.110], [.22,.098,.115], [.34,.096,.109],
+  [.41,.089,.100], [.46,.086,.095], [.50,.080,.088], [.55,.076,.083],
+  [.61,.073,.076], [.72,.081,.080], [.84,.074,.076], [.92,.078,.083],
   [.985,.081,.088], [1,.048,.056],
 ]
 const tagli = [
@@ -50,8 +50,7 @@ export function pantalone(J,C,i,lod,tab) {
   const rot=Math.atan2(J.assB.dot(davanti),J.assB.dot(asse))
   const c=Math.cos(rot), s=Math.sin(rot)
   const piega=Math.sqrt(sat((1-coscia.dot(stinco))*.5))
-  // Le creste sopra e sotto il ginocchio convergono sul fianco esterno
-  // quando si carica la gamba. In estensione si distendono insieme.
+  // Solo il tessuto sul lato compresso si raccoglie in flessione.
   const carico=liscia(piega)
   const co=Math.sqrt(1-piega*piega)
   const k=C.largo>1 ? 1.12 : C.donna ? .925 : 1
@@ -81,24 +80,33 @@ export function pantalone(J,C,i,lod,tab) {
       rz+=.009*fronte*(1-u/.41)
     }
     const spazio=1-liscia((piega-.69)/.22)*dietro
-    const tensione=piega*(.45+.55*dietro)*spazio
-    if(u>=.34 && u<=.72){
-      const cresta=u<=.40 ? 1 : u<=.46 ? -1 : u<=.5 ? .9 : u<.6 ? -.6 : u<.7 ? .8 : -.5
-      rx+=.006*tensione*cresta*(.86+.25*esterno)
-      rz+=.008*piega*cresta*dietro*spazio
+    // Il volume della coscia scende verso l'interno del ginocchio.
+    // Una sola piega sul fianco posteriore, senza strozzare la rotula.
+    if(u===.34 || u===.41 || u===.46){
+      const pieno=u===.34 ? .005 : u===.41 ? .004 : .002
+      rx+=pieno*Math.max(0,-esterno)
+      rz+=pieno*fronte
     }
-    if(u===.72)rz+=.016*dietro // il polpaccio
-    if(u===.61)rz+=.006*dietro
-    if(u===.61 || u===.5)rz+=.004*fronte*piega
+    if(u===.5 || u===.55 || u===.61){
+      const incavo=carico*spazio*dietro*(1+.45*esterno)
+      const rilievo=u===.55 ? -.005 : .002
+      rx+=rilievo*incavo
+      rz+=rilievo*incavo+.003*fronte*piega
+    }
+    // Il ventre del polpaccio sporge dietro, lo stinco resta teso.
+    if(u===.61 || u===.64 || u===.72 || u===.84){
+      const ventre=u===.72 ? .021 : u===.64 ? .013 : .008
+      rz+=ventre*dietro*spazio
+      if(u===.72)rx+=.003*Math.max(0,-esterno)
+    }
     if(lod===1 && (u===.61 || u===.84)){rx+=.002; rz+=.003}
     if(u>.75 && u<1){
-      // Pieghe più ampie sullo scarponcino morbido. La piega laterale
-      // scende obliqua sul collo del piede e si richiude davanti.
-      const arriccia=(u===.92 ? 1 : -.6)*(.003+.004*piega)*(.78+.27*esterno)
-      const ampiezza=C.tavola?.006:.003
-      rx+=ampiezza
-      rz+=ampiezza+.003*fronte
-      rx+=arriccia; rz+=arriccia
+      // L'orlo si apre in modo continuo. Solo sul fianco esterno
+      // la stoffa si solleva in diagonale sopra la chiusura.
+      const agio=C.tavola?.006:.003
+      const lembo=u===.92 ? (.002+.003*carico)*Math.max(0,esterno)*(1-fronte) : 0
+      rx+=agio+lembo
+      rz+=agio+.003*fronte+lembo
     }
     if(u===1){
       // La fodera rientra sotto la ghetta in tutti i livelli. Anche nel
@@ -108,15 +116,15 @@ export function pantalone(J,C,i,lod,tab) {
     }
     // Due raccordi quadratici: corto sulla rotula, lungo dietro. Con
     // grande flessione la stoffa si comprime tra coscia e polpaccio.
-    const r=.115+.155*dietro*piega+.018*fronte
+    const r=.115+.155*dietro*piega+.038*fronte
     let da=Math.min(0,d), di=Math.max(0,d), mezzo=0
     if(Math.abs(d)<r){
       const t=.5+.5*d/r
       da=-r*(1-t)**2; di=r*t*t; mezzo=2*t*(1-t)
     }
     // La ghetta conserva la propria inclinazione anche a gamba tesa.
-    const obliqua=u===.5 ? .004*(1-dietro) : u===.46 ? -.004 : u===.61 ? -.009 : 0
-    const sposta=spazio*esterno*(u===.92 ? .009 : obliqua*carico)
+    const obliqua=u===.5 ? .006 : u===.55 ? .010 : u===.61 ? .004 : 0
+    const sposta=spazio*esterno*(u===.92 ? .009 : obliqua*carico*dietro)
     const laterale=a*rx, prof=b*rz
     v.copy(K).addScaledVector(coscia,da).addScaledVector(stinco,di)
     const inizio=Math.max(0,-da/r), fine=Math.max(0,di/r)
