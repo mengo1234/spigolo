@@ -26,7 +26,8 @@ export function mani(c, t, m, B, F = steso(m.ferito, (m.steso ??= {}))) {
   T[B.sx] = 72 + 3 * ascolta - 9 * chiama + 1.4 * onda; T[B.brx] = 35 - 4 * chiama
   T[B.spL] = T[B.spR] = -6; T[B.sy] = (capo ? -1 : 1) * (6 + 12 * ascolta) * -1; c.guarda(F.t[0], F.t[1], F.t[2], .85 * (1 - chiama)); T[B.tz] = (capo ? 1 : -1) * 20 * ascolta
   T[B.stupore] = .6; T[B.broncio] = .8 - .3 * chiama; T[B.sorriso] = 0; T[B.bocca] = Math.max(.08, (.18 + .42 * Math.abs(Math.sin(t * 8.3))) * Math.max(scuote * .8, chiama))
-  if (chiama > 0) { const i = capo, s = i ? -1 : 1, o = i ? B.R : B.L, L = [s * (.34 + .07 * Math.sin(t * 7)), 1.34, .24, s, -.6, -.2, s * .1, .95, .2, 0, -.1, 1, .1, .1]; for (let j = 0; j < 14; j++) T[o + j] += (L[j] - T[o + j]) * chiama; T[B.ty] += (55 * Math.sin(t * .9 + c.s * 5) - T[B.ty]) * chiama; T[B.tx] += (-8 - T[B.tx]) * chiama }
+  // Il busto resta chino per tenere la mano sul petto: per chiamare alza la testa, altrimenti griderebbe verso terra.
+  if (chiama > 0) { const i = capo, s = i ? -1 : 1, o = i ? B.R : B.L, L = [s * (.34 + .07 * Math.sin(t * 7)), 1.34, .24, s, -.6, -.2, s * .1, .95, .2, 0, -.1, 1, .1, .1]; for (let j = 0; j < 14; j++) T[o + j] += (L[j] - T[o + j]) * chiama; T[B.ty] += (55 * Math.sin(t * .9 + c.s * 5) - T[B.ty]) * chiama; T[B.tx] += (-50 - T[B.tx]) * chiama }
   return true
 }
 /** Il ferito si sta rialzando: chi gli sta accanto lo regge per il braccio, piegandosi con lui. Dopo AZIONI.sta. */
