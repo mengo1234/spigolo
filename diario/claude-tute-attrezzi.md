@@ -1,6 +1,6 @@
 # Tute, attrezzi, divise e vestiti (ramo `claude/spigolo-tute-attrezzi`)
 
-**PRONTO PER MAIN, nono ingresso: `b5a8f15f`** (sostituisce `abf829cd`) (il commit dopo cambia solo questo diario). Sedere degli sciatori e delle sciatrici in una forma sola, e uomini e donne adulti in costume. Contiene tutti gli ingressi di prima.
+**PRONTO PER MAIN, decimo ingresso: `6a6120a4`** (sostituisce `b5a8f15f`) (il commit dopo cambia solo questo diario). Sedere degli sciatori e delle sciatrici in una forma sola, e uomini e donne adulti in costume. Contiene tutti gli ingressi di prima.
 - `PROVA=1 su-main` verde: costruzione, gambe-pista, strati-gambe, tagli-vestiti, gamba-viva, rifiniture-pista, giacche-pista, orlo-atleta, figure-giunture, colletto-camicia, tessili, protetti-urti. A parte: bastoni-corpo (13 264 pose) e bastoni-corpo-tu (960), zero contatti.
 - **Sedere** (`src/accosciato.js`, `src/calzoni-pista.js`): piegati, la tela scavalca la valle che la maglia ha a riposo fra le due metà; via l'ombra dipinta nel solco; la luce non prende più al contrario qualche triangolo (`DRITTA`).
 - **Costume** (`src/corpo-nudo.js`, `src/pelle-nuda.js`, foglio `tute-costume.jpg`): ginocchia con rotula, fossette, incavo dietro e attacco del polpaccio; piegate non fanno più la palla (la sporgenza della stoffa valeva anche per la pelle). Fianchi e cosce della donna senza scalini, spalle dell'uomo meno gonfie. Proporzioni naturali, solo adulti.
@@ -11,6 +11,9 @@
 - **Spalle** (`src/corpo-nudo.js`, foglio `tute-spalle.jpg`): scendono dal collo e sono tonde anche con le braccia giù; prima la cima del braccio saliva e faceva uno spigolo. Un po' più di trapezio, deltoide pieno più in basso.
 - **Fessura dietro i pantaloncini da seduti, da lontano**: chiusa, mancava un anello sotto il sedere. All'ultimo livello ora 591 triangoli la donna e 567 l'uomo (erano 515 e 483).
 - **Visti sulla terrazza con la gente vera** (Stub'n: tinozza, chi trema, chi balla), sempre sul banco e non nel gioco intero. `prove/tinozza-studio.mjs` è rimasta indietro: cerca l'acqua con una forma che non c'è più («Acqua calda mancante»); non l'ho toccata.
+- **Bagnati nella tinozza** (`bagnata()` in `src/pelle-nuda.js`, foglio `tute-bagnati.jpg`): chi ha `acqua` fra i suoi dati (quota dell'acqua, casella 53 delle tinte) ha pelle e costume più scuri e lucidi, gocce ferme, gocce che colano, un filo d'acqua dove il corpo entra e la rete di luce subito sopra. Le gocce si spengono fra 2,5 e 6 m. Nessuna derivata in più.
+- **Acqua della tinozza** (`attornoAiCorpi()` in `src/terrazza.js`): cerchi attorno a chi è dentro, e il riflesso di corpi e legno calcolato con forme semplici, senza ridisegnare la scena; vale anche con la terrazza girata. Zero triangoli in più. Il riflesso è una sagoma color pelle: non ha viso, costume né boccale.
+- `tinteggia` azzera le caselle 53 e 54, perché una riga può venire da chi era in costume.
 - **Restano**: tempo della scheda e PC di Fabio non misurati.
 
 Sesto ingresso: `38fe0600` (sostituisce `be7f0bef`) (il commit dopo cambia solo questo diario). Sedere rifatto da capo, caduta con la gamba al petto, orlo della giacca; ora anche senza la puntina dell'orlo sui fianchi; contiene anche gli ingressi di prima. La spinta su main la fa la regia.
