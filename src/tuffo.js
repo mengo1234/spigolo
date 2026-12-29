@@ -1,6 +1,8 @@
 // Il tuffo dall'alto: chi cade da un precipizio o da un salto enorme non resta in piedi per aria. Si stende a pancia in giù, tenendo avanti
 // va giù di testa e accelera, indietro si riapre e frena, di lato si piega e si sposta. Poco prima della neve le gambe tornano sotto, se non è di testa.
 // Un salto normale non passa mai di qui: servono 1,2 secondi d'aria, 12 metri sotto e più di un altro secondo di caduta davanti.
+//   Campi fermi, li legge anche il parapendio (src/parapendio.js): d.tuffo.stato 'pancia' | 'testa' | 'aperto' | 'piedi' · manca: secondi alla neve
+//   velocita: metri al secondo verso il basso · assetto: gradi, 0 in piedi, -90 a pancia, -180 a testa in giù. Chi mette d.mezzo chiude il tuffo.
 //   d.tuffo  { k: quanto è steso, testa: quanto va di testa, apre: quanto frena, lato: quanto si piega (+ destra), piedi: gambe sotto }  0..1
 import * as THREE from 'three'
 import { limita } from './corpo.js'
@@ -9,7 +11,7 @@ import { dolce, Molla } from './volo-corpo.js'
 const g = 9.81, R = Math.PI / 180, giro = (a) => Math.atan2(Math.sin(a), Math.cos(a))
 export const TUFFO = { aria: 1.2, sotto: 12, manca: 1, pancia: 34, testa: 62, frena: 25, piedi: 40, sposta: 8, gira: 0.45, raddrizza: 0.9 } // secondi in volo · metri sotto · secondi alla neve · velocità limite in m/s, a pancia, di testa, aperto e in piedi · m/s di lato · radianti al secondo · a quanti secondi dalla neve tornano sotto le gambe
 /** Gradi del corpo rispetto a chi sta in piedi: a pancia in giù, di testa, aperto per frenare. */
-const ASSETTO = { pancia: -96, testa: -172, frena: -70 }
+const ASSETTO = { pancia: -96, testa: -172, frena: -56 }
 
 /** Secondi alla neve con questa caduta, contando quanto il pendio ti scappa da sotto. */
 export function manca(d) {
@@ -40,7 +42,8 @@ export function leggiTuffo(d, m, dt) {
   va('k', 1); va('testa', T.giu ? 0 : Math.max(0, su)); va('apre', T.giu ? 0 : Math.max(0, -su)); va('lato', T.giu ? 0 : x); T.sotto = T.giu ? Math.min(1, (T.sotto ?? 0) + dt / 0.28) : 0; va('piedi', T.sotto)
   T.resto *= Math.exp(-dt * 4); d.rotta += T.lato * TUFFO.gira * dt
   T.scivola += (T.lato * TUFFO.sposta * (1 - 0.35 * T.testa) - T.scivola) * (1 - Math.exp(-dt * 1.8)); d.v *= 1 - Math.min(1, dt * (0.22 * T.testa + 0.35 * T.apre)) // di testa e aperti si perde la corsa in avanti
-  d.spigolo *= Math.exp(-dt * 6); return true
+  d.spigolo *= Math.exp(-dt * 6)
+  T.stato = T.giu ? 'piedi' : T.testa > 0.5 ? 'testa' : T.apre > 0.5 ? 'aperto' : 'pancia'; T.velocita = -d.vy; T.assetto = assetto(T); return true
 }
 /** Di quanto ci si sposta di lato in questo passo: [x, z]. */
 export const spostaTuffo = (d, dt) => { const l = (d.tuffo?.scivola ?? 0) * dt; return [Math.cos(d.rotta) * l, Math.sin(d.rotta) * l] }
@@ -55,7 +58,7 @@ export const diTesta = (d) => (d.tuffo && d.tuffo.testa * d.tuffo.k > 0.4 && d.t
 const POSE = {
   pancia: { piega: 44, bustoAvanti: -4, base: 1.3, apre: 0.42, testaS: 34, b: [[0.9, 0.2, -0.3], [0.5, 0.8, -0.3]] },
   testa: { piega: 9, bustoAvanti: 1, base: 0.68, apre: 0, testaS: 20, b: [[0.3, -0.93, -0.2], [0.1, -0.99, -0.1]] },
-  frena: { piega: 62, bustoAvanti: 6, base: 1.45, apre: 0.65, testaS: 22, b: [[0.95, 0.12, -0.1], [0.75, 0.62, -0.2]] },
+  frena: { piega: 70, bustoAvanti: 2, base: 1.5, apre: 0.7, testaS: 14, b: [[0.9, 0.42, 0.05], [0.45, 0.88, 0.1]] },
   piedi: { piega: 38, bustoAvanti: 18, base: 1.1, apre: 0.08, testaS: -8, b: [[0.75, -0.45, 0.45], [0.4, 0.02, 0.9]] },
 }
 /** La posa del corpo in tuffo, mischiata a quella che c'era. `p.tempo` muove braccia e gambe nell'aria. */
@@ -88,7 +91,7 @@ export const assetto = (T) => { const a = ASSETTO.pancia + (ASSETTO.testa - ASSE
 /** Dopo colloca(): il corpo intero si stende attorno al bacino. A terra, caduto di testa, quel che resta si scioglie nella caduta. */
 export function giraTuffo(gruppo, d, dt = 0) {
   const T = d?.tuffo; if (!T) return; let k = 1
-  if (d.caduta) { T.fine = (T.fine ?? 0) + dt; k = 1 - dolce(0, 0.34, T.fine); if (k <= 0) { d.tuffo = null; return } }
+  if (d.caduta) { T.fine = (T.fine ?? 0) + dt; k = 1 - dolce(0, 0.42, T.fine); if (k <= 0) { d.tuffo = null; return } }
   const diritto = k * dolce(0, 1, T.k) * (1 - T.piedi), alto = 0.86; P0.set(0, alto, 0).applyQuaternion(gruppo.quaternion).add(gruppo.position)
   if (diritto > 0) gruppo.quaternion.slerp(Q0.setFromAxisAngle(SU, -d.rotta), diritto) // per aria conta il cielo, non il pendio
   gruppo.quaternion.multiply(Q0.setFromEuler(E.set(0, 0, -T.lato * 34 * R * (1 - 0.35 * T.testa) * diritto))).multiply(Q1.setFromEuler(E.set(k * assetto(T) * R, 0, 0)))
@@ -99,8 +102,8 @@ export function giraTuffo(gruppo, d, dt = 0) {
 /** La camera: dietro e un po' sopra, tanto più lontana quanto si va forte. Cambia pos e mira sul posto e torna di quanto allargare il campo, in m/s. */
 export function inquadraTuffo(d, yaw, x, y, z, pos, mira, dt = 1 / 60) {
   const T = d.tuffo; if (!T || d.caduta) return 0; const k = dolce(0, 1, T.k) * (1 - 0.75 * dolce(0, 1, T.piedi)), giu = Math.max(0, -d.vy), forte = limita((giu - 10) / 40, 0, 1)
-  const fx = Math.sin(yaw), fz = -Math.cos(yaw), die = 5 + 2.6 * forte, su = 2.9 + 2.4 * forte + 0.9 * T.testa, c = y + 0.86
+  const fx = Math.sin(yaw), fz = -Math.cos(yaw), die = 4.7 + 1.1 * forte, su = 2.7 + 1.3 * forte + 0.8 * T.testa, c = y + 0.86
   P0.set(x - fx * die, c + su, z - fz * die); P1.set(x + fx * (1.6 - 0.8 * T.testa), c - 1.1 - 1.7 * forte - 0.8 * T.testa, z + fz * (1.6 - 0.8 * T.testa))
   const f = 1 - Math.exp(-dt * 9), resta = (a) => giu * dt * (1 - Math.min(1, a)) / Math.max(0.01, Math.min(1, a)); P0.y -= resta(f * 1.6); P1.y -= resta(f * 2.2) // la camera insegue: senza questo, a sessanta metri al secondo chi cade esce dal quadro
-  pos.lerp(P0, k); mira.lerp(P1, k); return k * giu * 0.55
+  pos.lerp(P0, k); mira.lerp(P1, k); return k * giu * 0.36
 }

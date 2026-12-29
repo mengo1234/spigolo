@@ -1,4 +1,5 @@
 // La striscia del tuffo senza browser: il giocatore vero (sci o tavola), fisica e camera del gioco, disegnato a triangoli qui in Node. Serve a vedere la posa in pochi secondi, non la luce.
+// Con MISURA=1 non disegna: dice quanto passano lontani gli sci da gambe, busto e testa, e se si incrociano.
 //   node prove/tuffo-tela.mjs <file.png> <sci|tavola> <scena> [ogni] [da] [quanti]   scena: pancia, testa, frena, destra, tutto
 import { tu } from './giocatore-nodo.mjs'
 import * as THREE from 'three'
@@ -38,13 +39,25 @@ function disegna(lato) {
   }); return C
 }
 if (attrezzo === 'tavola') { (await import('../src/tavola-scena.js')).posaDi(S); await new Promise((r) => setTimeout(r, 1500)) }
+const osso = {}; tu.gruppo.traverse((o) => { if (o.isBone) osso[o.name.trim()] = o })
+const minimo = {}, A = new THREE.Vector3(), B = new THREE.Vector3(), Q = new THREE.Vector3(), tratto = new THREE.Line3()
+/** Centimetri fra la superficie degli sci e i cilindri di gambe, busto e testa: sotto zero ci passano dentro. */
+function misuraSci() {
+  const corpo = []; for (const l of ['L', 'R']) corpo.push([`${l}_Calf`, `${l}_Foot`, 0.07, l], [`${l}_Thigh`, `${l}_Calf`, 0.085, l]); corpo.push(['Pelvis', 'Neck', 0.15], ['Neck', 'Head', 0.1])
+  const cento = [[], []]
+  tu.piedi.forEach((P, i) => P.userData.sci.traverse((m) => { if (!m.isMesh || !m.visible) return; const n = m.geometry.attributes.position.count; for (let v = 0; v < n; v += 3) {
+    m.getVertexPosition(v, Q).applyMatrix4(m.matrixWorld); cento[i].push(Q.clone())
+    for (const [a, b, r, l] of corpo) { osso[a].getWorldPosition(A); osso[b].getWorldPosition(B); if (b.endsWith('Foot')) B.lerp(A, 0.4); tratto.set(A, B); tratto.closestPointToPoint(Q, true, A); const cm = (A.distanceTo(Q) - r) * 100, k = `${b}`; if (!(minimo[k]?.cm < cm)) minimo[k] = { cm, aria: d.aria.toFixed(2), sci: i ? 'destro' : 'sinistro' } } } }))
+  const fianco = new THREE.Vector3(1, 0, 0).applyQuaternion(tu.gruppo.quaternion); let sin = -1e9, des = 1e9; for (const q of cento[0]) sin = Math.max(sin, q.dot(fianco)); for (const q of cento[1]) des = Math.min(des, q.dot(fianco)); const cm = (des - sin) * 100; if (!(minimo.fraGliSci?.cm < cm)) minimo.fraGliSci = { cm, aria: d.aria.toFixed(2) }
+}
 const dt = 1 / 60; let prossimo = +da
 for (let t = 0; celle.length < quanti * 2 && t < 20; t += dt) {
   const [x, y] = d.aria ? LEVA(d.aria) : [0, 0], m = misura({ x, y }, d, { t: t * 1000, carica: 0 }); d.passo(m, dt); S.t += dt; d.eventi.length = 0
   const posa = { leva: true, spigolo: 0, piega: m.piegaS, angolazione: m.angolazione ?? 0, bustoAvanti: m.bustoAvanti, giroSpalle: 0, avanti: 0, base: m.base, braccia: m.braccia, testaG: m.testaGiro ?? 0 }, p = { ...S.anima.passo(posa, d, dt), spigolo: 0, rotta: 0, spazza: 0 }; equilibra(S, d, p, posa, dt); const sue = p.braccia; if (attrezzo === 'tavola') bracciaTavola(p, posa, sue)
   const T = inTavola(S, d, d.tuffo ? posaTuffo(p, d) : p, posa, dt); if (!T) tu.applica(posaCaduta(posaTuffo(p, d), d.caduta)); tu.colloca(d.x, d.z, M, d.rotta, d.y - (d.affondo ?? 0)); if (!T) corica(tu.gruppo, d.caduta); giraTuffo(tu.gruppo, d, dt); tu.gruppo.updateMatrixWorld(true)
-  if (d.aria >= prossimo || (!d.aria && t > 2 && t >= prossimo)) { prossimo += +ogni; celle.push(disegna(true), disegna(false)); if (process.env.DICE) console.log(t.toFixed(2), 'aria', d.aria.toFixed(2), 'vy', d.vy.toFixed(1), 'testa', d.tuffo?.testa.toFixed(2), 'piedi', d.tuffo?.piedi.toFixed(2), d.caduta ? 'caduta' : '') }
+  if (d.aria >= prossimo || (!d.aria && t > 2 && t >= prossimo)) { prossimo += +ogni; if (process.env.MISURA) { if (d.tuffo && !d.caduta) misuraSci(); celle.push(1, 1); continue } celle.push(disegna(true), disegna(false)); if (process.env.DICE) console.log(t.toFixed(2), 'aria', d.aria.toFixed(2), 'vy', d.vy.toFixed(1), 'testa', d.tuffo?.testa.toFixed(2), 'piedi', d.tuffo?.piedi.toFixed(2), d.caduta ? 'caduta' : '') }
 }
+if (process.env.MISURA) { console.log(scena, Object.entries(minimo).map(([k, v]) => `${k} ${v.cm.toFixed(1)} cm (${v.aria} s)`).join(' · ')); process.exit() }
 const n = celle.length / 2, col = Math.min(12, n), righe = Math.ceil(n / col) * 2, w = W * col, h = H * righe, raw = Buffer.alloc((w * 3 + 1) * h, 255)
 celle.forEach((C, q) => { const i = q >> 1, x = (i % col) * W, y = ((i / col | 0) * 2 + (q & 1)) * H; for (let r = 0; r < H; r++) Buffer.from(C.buffer, r * W * 3, W * 3).copy(raw, (y + r) * (w * 3 + 1) + 1 + x * 3) }); for (let r = 0; r < h; r++) raw[r * (w * 3 + 1)] = 0
 const crc = (b) => { let c = ~0; for (const x of b) { c ^= x; for (let k = 0; k < 8; k++) c = c >>> 1 ^ (c & 1 ? 0xedb88320 : 0) } return ~c >>> 0 }, pezzo = (t, b) => { const q = Buffer.concat([Buffer.from(t), b]), l = Buffer.alloc(4), z = Buffer.alloc(4); l.writeUInt32BE(b.length); z.writeUInt32BE(crc(q)); return Buffer.concat([l, q, z]) }, I = Buffer.alloc(13); I.writeUInt32BE(w, 0); I.writeUInt32BE(h, 4); I[8] = 8; I[9] = 2

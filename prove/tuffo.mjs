@@ -1,4 +1,5 @@
 // Il tuffo dall'alto, in Node: quando parte, quanto si va forte, quanto sono morbidi i passaggi, come si atterra. Fisica vera, sci e tavola, 30 e 60 fotogrammi.
+process.on('unhandledRejection', (e) => { if (!/BASE_URL/.test(e?.message)) throw e }) // gli atleti si caricano solo nel browser
 import assert from 'node:assert/strict'
 import { DiscesaLibera } from '../src/libero.js'
 import { misura } from '../src/comandi.js'
@@ -46,6 +47,12 @@ for (const attrezzo of ['sci', 'tavola']) for (const dt of [1 / 60, 1 / 30]) {
   // la caduta si riprende: dopo, il tuffo non resta appeso
   const q = cade({ alto: 60, attrezzo, dt, leva: () => [0, 1] }).d; for (let i = 0; i < 8 / dt; i++) q.passo(null, dt); assert(!q.caduta && !q.aria, `${dove}: dopo si torna a sciare`)
 }
+// i campi che legge il parapendio, e un mezzo che si apre in aria chiude il tuffo
+{
+  const M = mondo(420), d = new DiscesaLibera(M); d.metti(0, 6, 0); Object.assign(d, { trattieni: false, attrezzo: 'sci', v: 11, cade: true }); const visti = new Set(); let t = 0
+  for (; t < 6; t += 1 / 60) { d.passo(misura({ x: 0, y: d.aria > 3.5 ? -1 : d.aria > 1.8 ? 1 : 0 }, d, { t: t * 1000, carica: 0 }), 1 / 60); const T = d.tuffo; if (!T) continue; visti.add(T.stato); assert(T.manca > 0 && T.velocita > 0 && T.assetto <= 0 && T.assetto > -181) }
+  assert.deepEqual([...visti], ['pancia', 'testa', 'pancia', 'aperto'].filter((q, i, a) => a.indexOf(q) === i)); d.mezzo = {}; d.passo(null, 1 / 60); assert.equal(d.tuffo, null)
+}
 // la posa: niente salti fra un fotogramma e l'altro, numeri sempre buoni
 {
   const r = cade({ alto: 420, leva: (T) => (T ? [Math.sin(T.t * 2), Math.sin(T.t)] : [0, 0]) }), p0 = { piega: 40, bustoAvanti: 20, base: 1, braccia: { sopraS: [-0.5, -0.8, 0.3], sottoS: [-0.3, 0, 0.95], sopraD: [0.5, -0.8, 0.3], sottoD: [0.3, 0, 0.95] } }; let prima = null, max = 0; for (const n in p0.braccia) p0.braccia[n] = p0.braccia[n].map((v, i, a) => v / Math.hypot(...a))
@@ -54,4 +61,4 @@ for (const attrezzo of ['sci', 'tavola']) for (const dt of [1 / 60, 1 / 30]) {
   // la camera: continua anche lei, sempre sopra e dietro
   const pos = new THREE.Vector3(), mira = new THREE.Vector3(); let P = null, salto = 0; for (const f of r.F) { pos.set(0, 1.9, 4.9); mira.set(0, 1, -5); if (!f.T) continue; inquadraTuffo({ tuffo: f.T, vy: f.vy }, 0, 0, 0, 0, pos, mira); if (P) salto = Math.max(salto, pos.distanceTo(P) * 60); P = pos.clone(); assert(pos.z > 3) } dico('la camera rispetto a chi cade si sposta al massimo di', salto.toFixed(1), 'm/s'); assert(salto < 9)
 }
-console.log('tuffo: tutto a posto')
+console.log('tuffo: tutto a posto'); process.exit(0)
