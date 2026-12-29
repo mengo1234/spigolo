@@ -57,7 +57,7 @@ const retro = (y) => { for (let j = 18; j < 22; j++) { const a = GIRO[j], b = GI
 /** Quello che si vede da fuori: nervature stampate, viti e le staffe che tengono il guscio alla parete. Poi i segni dell'uso. */
 export function dietroGuscio(v, poco = false) {
   const P = []
-  const costa = (x, w, s) => { const ys = [-2.565, -2.70, -2.88, -3.03], n = [[-0.5, 0], [-0.32, 1], [0.32, 1], [0.5, 0]]; P.push([griglia(3, 3, (i, j) => { const [a, h] = n[v < 0 ? 3 - i : i]; return [x + a * w, ys[j], v * (retro(ys[j]) - 0.003 + h * s * (j === 0 || j === 3 ? 0.35 : 1)), h ? GUSCIO : NERVO] }), null]) }
+  const costa = (x, w, s) => { const ys = [-2.550, -2.70, -2.88, -3.03], n = [[-0.5, 0], [-0.32, 1], [0.32, 1], [0.5, 0]]; P.push([griglia(3, 3, (i, j) => { const [a, h] = n[v < 0 ? 3 - i : i]; return [x + a * w, ys[j], v * (retro(ys[j]) - 0.003 + h * s * (j === 3 ? 0.35 : 1)), h ? GUSCIO : NERVO] }), null]) }
   for (const x of poco ? [-0.4, 0, 0.4] : [-0.6, -0.4, -0.2, 0, 0.2, 0.4, 0.6]) costa(x, 0.036, 0.011)
   if (poco) return P
   // due fasce orizzontali fra le coste, le viti nei loro pozzetti e le quattro staffe d'alluminio avvitate sotto il vetro
@@ -84,8 +84,8 @@ export function segniScarponi(v) {
 export const pancaIntera = (v) => [guscioPanca(v), ...[0, 1, 2, 3].map((k) => imbottitura(-0.6 + k * 0.4, v)), ...dietroGuscio(v), ...segniScarponi(v)]
 export const pancaMedia = (v) => [guscioPanca(v, true), ...[0, 1, 2, 3].map((k) => imbottitura(-0.6 + k * 0.4, v, true)), ...dietroGuscio(v, true)]
 
-/** Da lontano i vetri sono pieni e scuri: il retro del guscio è una fascia un po' più chiara dietro al vetro, larga quanto la panca. */
-export const FASCIA = 0x3f4951, FASCIA_ALTA = -2.505
+/** Da lontano i vetri sono pieni e scuri: del retro del guscio resta la striscia chiara fra la scritta sul vetro e il corrimano, com'è da vicino. */
+export const RETRO_LONTANO = 0x77828a, RETRO_BASSO = -2.62, RETRO_ALTO = -2.505
 
 /** Il guscio dietro i sedili di una seggiola larga `L`: una vasca sola da un fianco all'altro, dove i posti stanno incassati. */
 const VASCA = [[0.160, -3.012], [0.140, -2.998], [-0.150, -2.962], [-0.235, -2.905], [-0.262, -2.800], [-0.284, -2.600], [-0.300, -2.440], [-0.312, -2.372], [-0.330, -2.345], [-0.356, -2.336], [-0.384, -2.348], [-0.398, -2.384], [-0.402, -2.480], [-0.400, -2.640], [-0.378, -2.800], [-0.340, -2.920], [-0.262, -3.010], [-0.120, -3.034], [0.140, -3.026], [0.160, -3.012]]

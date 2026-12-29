@@ -6,7 +6,7 @@ import { gruppoDiGente } from './folla.js'
 import { piantato, portata, sceltaGente } from './attrezzi-gente.js'
 import { giogo, orliGiogo, staffa, fianco, poggiapiedi, soffietto, morsettiera, neveSopra, bulloni } from './pezzi-seggiola.js'
 import { unite } from './attrezzi-forme.js'
-import { FASCIA, FASCIA_ALTA, pancaIntera, vascaSeggiola } from './guscio-sedili.js'
+import { RETRO_ALTO, RETRO_BASSO, RETRO_LONTANO, pancaIntera, vascaSeggiola } from './guscio-sedili.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 
 const PI = Math.PI
@@ -445,7 +445,7 @@ export function cabina() {
     nero.push([gomiti([[-0.66, -1.69, z * 0.60], [-0.66, -1.85, z * 0.62], [0.66, -1.85, z * 0.62], [0.66, -1.69, z * 0.60]], 0.0165, 0.08, 10), ARG]); for (const x of [-0.66, 0.66]) nero.push([tornito(0.034, 0.034, 0.012, 14), ARG, x, -1.70, z * 0.60]); nero.push([smussata(0.42, 0.034, 0.045, 0.012), SCURO, 0, -1.85, z * 0.62])
     for (const x of [-0.42, 0.42]) { nero.push([smussata(0.30, 0.018, 0.12, 0.007), 0x3a4148, x, -1.668, z * 0.42]); for (let k = -2; k <= 2; k++) nero.push([box(0.26, 0.008, 0.009), 0x15191d, x, -1.679, z * 0.42 + k * 0.021]) }
     // la maniglia per salire, ai lati della porta: tubo piegato giallo con le sue flange
-    nero.push([gomiti([[0.80, -2.92, z * 0.80], [0.735, -2.88, z * 0.735], [0.705, -2.25, z * 0.705], [0.755, -2.21, z * 0.755]], 0.0145, 0.06, 10), 0xd9b01c]); for (const y of [-2.92, -2.21]) nero.push([tornito(0.028, 0.028, 0.014, 12), ARG, y < -2.5 ? 0.80 : 0.757, y, z * (y < -2.5 ? 0.80 : 0.757), PI / 2, z * PI / 4, 0])
+    nero.push([gomiti([[0.86, -2.92, z * 0.835], [0.760, -2.88, z * 0.745], [0.705, -2.25, z * 0.705], [0.755, -2.21, z * 0.755]], 0.0145, 0.06, 10), 0xd9b01c]); for (const y of [-2.92, -2.21]) nero.push([tornito(0.028, 0.028, 0.014, 12), ARG, y < -2.5 ? 0.855 : 0.757, y, z * (y < -2.5 ? 0.831 : 0.757), PI / 2, z * PI / 4, 0])
   }
   for (const z of [-1, 1]) nero.push([smussata(0.145, 0.27, 0.034, 0.012), 0xd7dce0, -0.862, -2.24, z * 0.862, 0, z > 0 ? 3 * PI / 4 : PI / 4]); nero.push([tornito(0.017, 0.017, 0.014, 14), 0xc81e1e, -0.838, -2.302, 0.838, PI / 2, 0, PI / 4]) // interfono e cartello: la faccia stampata sta sulla targa
   // il finestrino scorrevole in alto, sul lato chiuso
@@ -461,7 +461,7 @@ export function cabina() {
     return [x, -1.668 + h * (0.118 + 0.022 * onda - scavo) + 0.018 * (1 - q * q), z, q > 0.95 ? 0xd3deeb : 0xf2f6fb] }), null])
   const vetro = lembo(SOTTO, SOPRA, ...VANO, -0.006)
   const numero = mergeGeometries([[2.38, 2.62], [6.38, 6.62], [4.42, 4.58]].map(([a, b]) => lembo(-3.4, -3.2, a, b, 0.006)))
-  const lontano = colorati([[cassa(0.32, 0.3, 0.32), 0x6f787f, 0.2, 0.05], [cassa(0.12, 0.03, 0.58), 0xc3c9ce, 0.18, 0.335], [asta([0.36, 0, 0], [0.38, -0.85, 0], 0.055, 4), 0x8d959d], [asta([0.38, -0.85, 0], [0, -1.5, 0], 0.055, 4), 0x8d959d], [lembo(-3.68, SOTTO, 0, 8, 0, 1), CHIARO], [lembo(SOTTO, SOPRA, 0, 8, -0.004, 1), 0x1a2530], ...[2, 6].map((c) => [lembo(SOTTO, FASCIA_ALTA, c + 0.05, c + 0.95, 0.004, 1), FASCIA]), [lembo(SOPRA, -1.585, 0, 8, 0, 1), CHIARO], [cassa(0.4, 0.006, 0.5), CHIARO, 0, -1.584],
+  const lontano = colorati([[cassa(0.32, 0.3, 0.32), 0x6f787f, 0.2, 0.05], [cassa(0.12, 0.03, 0.58), 0xc3c9ce, 0.18, 0.335], [asta([0.36, 0, 0], [0.38, -0.85, 0], 0.055, 4), 0x8d959d], [asta([0.38, -0.85, 0], [0, -1.5, 0], 0.055, 4), 0x8d959d], [lembo(-3.68, SOTTO, 0, 8, 0, 1), CHIARO], [lembo(SOTTO, SOPRA, 0, 8, -0.004, 1), 0x1a2530], ...[2, 6].map((c) => [lembo(RETRO_BASSO, RETRO_ALTO, c + 0.05, c + 0.95, 0.004, 1), RETRO_LONTANO]), [lembo(SOPRA, -1.585, 0, 8, 0, 1), CHIARO], [cassa(0.4, 0.006, 0.5), CHIARO, 0, -1.584],
     ...[1, 3, 5, 7].map((c) => [lembo(SOTTO, SOPRA, c - 0.05, c + 1.05, 0.012, 1), CHIARO]), ...[0, 4].flatMap((c) => [0.27, 0.73].map((u) => [lembo(SOTTO, SOPRA, c + u - 0.016, c + u + 0.016, 0.01, 1), CHIARO])), ...[-1, 1].map((s) => [cassa(0.12, 0.36, 1.5), 0x7d868e, s * 1.02, -3.25])])
   return { ferro: colorati(ferro), guscio: colorati(guscio), vetro, nero: colorati(nero), ante: ante.map(colorati), vetriAnte: ANTE.map(([a, b]) => lembo(SOTTO, SOPRA, a, b, -0.004)), numero, lontano }
 }
@@ -541,9 +541,9 @@ export function materialiVeicoli() {
       s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vMio;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvMio=position;')
       s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vMio; ${RUMORE}`).replace('#include <color_fragment>', `#include <color_fragment>
         vec3 facc=abs(cross(dFdx(vMio),dFdy(vMio))); vec2 uq=facc.z>facc.y&&facc.z>facc.x?vMio.xy:facc.x>facc.y?vMio.zy:vMio.xz; float uv0=1.-smoothstep(3.,13.,length(vViewPosition)), u1=gV(uq*5.), u2=gV(uq*${pelle ? '150.' : '62.'}), liso=smoothstep(.62,.95,gV(uq*vec2(13.,4.)+9.))*uv0;
-        diffuseColor.rgb*=.88+.2*u1+(u2-.5)*${pelle ? '.26' : '.2'}*uv0; diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*.55+vec3(${pelle ? '.09,.095,.1' : '.1,.095,.085'}),liso*${pelle ? '.3' : '.4'});${pelle ? ' if(vColor.b>vColor.r*2.4&&vColor.b>.12){ vec2 tr=uq*1900.; float netta=1.-smoothstep(.7,2.2,max(fwidth(tr.x),fwidth(tr.y))); float filo=mod(floor(tr.x/3.14159)+floor(tr.y/3.14159),2.)<.5?abs(sin(tr.x)):abs(sin(tr.y)); diffuseColor.rgb*=1.+(filo-.62)*.34*netta; }' : ''}`) // l'inserto blu è tessuto: si vede l'intreccio solo da vicino
+        ${pelle ? 'float pelleQ=1.-.72*smoothstep(.1,.24,min(vColor.r,vColor.b));' : ''} diffuseColor.rgb*=.98+(.2*(u1-.5)+(u2-.5)*${pelle ? '.26' : '.2'}*uv0)${pelle ? '*pelleQ' : ''}; diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*.55+vec3(${pelle ? '.09,.095,.1' : '.1,.095,.085'}),liso*${pelle ? '.3' : '.4'});${pelle ? ' if(vColor.b>vColor.r*2.4&&vColor.b>.12){ vec2 tr=uq*1900.; float netta=1.-smoothstep(.7,2.2,max(fwidth(tr.x),fwidth(tr.y))); float filo=mod(floor(tr.x/3.14159)+floor(tr.y/3.14159),2.)<.5?abs(sin(tr.x)):abs(sin(tr.y)); diffuseColor.rgb*=1.+(filo-.62)*.34*netta; }' : ''}`) // l'inserto blu è tessuto: si vede l'intreccio solo da vicino
         .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>\nroughnessFactor=clamp(roughnessFactor+(u1-.5)*.26+liso*.2${pelle ? '-.12*uv0*u2' : ''},.1,1.);`)
-      if (pelle) s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nif(vMio.y<-3.5&&abs(vMio.z)<.43){ vec2 bq=fract(vMio.xz/.052+vec2(step(1.,mod(vMio.z/.052,2.))*.5,0.))-.5; float bd=length(bq), bo=smoothstep(.40,.33,bd)*smoothstep(.22,.31,bd); normal=normalize(normal+(viewMatrix*vec4(bq.x,0.,bq.y,0.)).xyz*bo*2.4*uv0); }\nif(uv0>.02){ float e=.02, h0=gV(uq*11.); vec3 pz=vec3(gV((uq+vec2(e,0.))*11.)-h0,(u2-.5)*.12,gV((uq+vec2(0.,e))*11.)-h0); normal=normalize(normal-pz*.75*uv0); }')
+      if (pelle) s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nif(vMio.y<-3.5&&abs(vMio.z)<.43){ vec2 bq=fract(vMio.xz/.052+vec2(step(1.,mod(vMio.z/.052,2.))*.5,0.))-.5; float bd=length(bq), bo=smoothstep(.40,.33,bd)*smoothstep(.22,.31,bd); normal=normalize(normal+(viewMatrix*vec4(bq.x,0.,bq.y,0.)).xyz*bo*2.4*uv0); }\nif(uv0>.02){ float e=.02, h0=gV(uq*11.); vec3 pz=vec3(gV((uq+vec2(e,0.))*11.)-h0,(u2-.5)*.12,gV((uq+vec2(0.,e))*11.)-h0); normal=normalize(normal-pz*.75*uv0*pelleQ); }')
     }
     m.customProgramCacheKey = () => 'usata' + pelle; return m
   }
