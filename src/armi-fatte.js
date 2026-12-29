@@ -3,6 +3,7 @@
 import * as THREE from 'three'
 import { Banco, caso, targa } from './banco.js'
 import { sostanza, tipografia } from './sostanze.js'
+import { rovinata } from './superfici-armi.js'
 
 const PI = Math.PI, PI2 = PI * 2, T = (k, w, h, f) => tipografia().zona(k, w, h, f), F = (n, p = 800) => `${p} ${n}px system-ui, "Segoe UI", sans-serif`
 /** Un nastro con il suo spessore lungo una curva: p(t) → [punto, fuori, di traverso]; largo(t), spesso. */
@@ -175,9 +176,9 @@ export function granataVernice(B, parte = 'corpo') {
 
 /** nome: [come si costruisce, raggio in metri, pezzi che si muovono, cerniera della leva in metri] */
 export const FATTE = { granata: [granata, 0.036, ['leva', 'spina'], [-0.0055, 0.064, 0]], fumogena: [fumogena, 0.032, ['leva', 'spina'], [-0.002, 0.0764, 0]], accecante: [accecante, 0.027, ['leva', 'spina'], [-0.002, 0.0706, 0]], incendiaria: [incendiaria, 0.034, ['spina']], appiccicosa: [appiccicosa, 0.018, ['spina']], granataVernice: [granataVernice, 0.034, ['spina']], granataNeve: [bombaNeve, 0.058], botti: [botti, 0.075] }
-const pronte = new Map()
+const pronte = new Map(); let vissuta = null
 /** La geometria in metri, costruita una volta sola. */
-function maglia(id, parte) { const k = `${id}/${parte}`; if (!pronte.has(k)) { const c = parte === 'leva' ? FATTE[id][3] : [0, 0, 0], B = new Banco(2); B.qui([-c[0], -c[1], -c[2]], [], () => FATTE[id][0](B, parte), 0.1); pronte.set(k, B.forma()) } const o = new THREE.Mesh(pronte.get(k), sostanza()); o.castShadow = o.receiveShadow = true; o.name = parte === 'corpo' ? id : parte; o.userData.condivisa = true; return o }
+function maglia(id, parte) { const k = `${id}/${parte}`; if (!pronte.has(k)) { const c = parte === 'leva' ? FATTE[id][3] : [0, 0, 0], B = new Banco(2); B.qui([-c[0], -c[1], -c[2]], [], () => FATTE[id][0](B, parte), 0.1); pronte.set(k, B.forma()) } const o = new THREE.Mesh(pronte.get(k), id === 'granataNeve' || id === 'botti' ? sostanza() : (vissuta ??= rovinata(sostanza()))); o.castShadow = o.receiveShadow = true; o.name = parte === 'corpo' ? id : parte; o.userData.condivisa = true; return o }
 export function fatta(id) { return maglia(id, 'corpo') }
 /** I pezzi che si muovono: { leva, spina }, ognuno già al suo posto. La leva gira sulla sua cerniera. */
 export function mobili(id) { return Object.fromEntries((FATTE[id][2] ?? []).map((p) => { const o = maglia(id, p); if (p === 'leva') o.position.set(...FATTE[id][3]); return [p, o] })) }
