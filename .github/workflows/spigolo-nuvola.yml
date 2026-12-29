@@ -8,6 +8,10 @@ on:
     paths: [prove/spigolo-nuvola.json]
 permissions:
   contents: read
+  actions: read
+concurrency: # un giro nuovo dello stesso tema ferma quello vecchio
+  group: ${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   scelta:
     runs-on: ubuntu-latest
@@ -16,7 +20,7 @@ jobs:
       - uses: actions/checkout@v4
         with: { persist-credentials: false }
       - id: s
-        run: echo "lavori=$(jq -ce 'if length > 6 then error("troppi lavori") else . end' prove/spigolo-nuvola.json)" >> "$GITHUB_OUTPUT"
+        run: echo "lavori=$(jq -ce 'if length > 15 then error("troppi lavori") else . end' prove/spigolo-nuvola.json)" >> "$GITHUB_OUTPUT"
   prova:
     needs: scelta
     name: ${{ matrix.dove }} ${{ matrix.nome }}
@@ -24,7 +28,7 @@ jobs:
     timeout-minutes: 40
     strategy:
       fail-fast: false
-      max-parallel: 6
+      max-parallel: 15
       matrix:
         include: "${{ fromJSON(needs.scelta.outputs.lavori) }}"
     env:
@@ -42,3 +46,17 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: "nuvola-${{ matrix.dove }}-${{ matrix.nome }}", path: prove/uscite/nuvola, if-no-files-found: ignore }
+  riassunto:
+    needs: prova
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/download-artifact@v4
+        with: { path: esiti, pattern: nuvola-* }
+        continue-on-error: true
+      - env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          export LAVORI=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs?per_page=50" --jq '[.jobs[] | {name, conclusion}]')
+          node strumenti/prove-nuvola.mjs riassunto esiti
