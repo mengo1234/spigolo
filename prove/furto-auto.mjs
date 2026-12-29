@@ -2,7 +2,7 @@
 // attraversano, portiera che non passa addosso a nessuno, ripensamenti a metà, muro accanto, bambini.
 import fs from 'node:fs'
 import { APERTA, avanza, busto, CARATTERI, misure, porta, posto, scena, scendeDa, specchio, spalla, sullaPorta, tempi, USCITA } from '../src/furto-auto.js'
-const leggi = (n) => JSON.parse(fs.readFileSync(new URL(`../public/auto/${n}.json`, import.meta.url))), MOD = leggi('macchine'), DEN = leggi('abitacoli'), D3 = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]); let male = 0; const NO = new Map(), no = (k, v, dove) => { const o = NO.get(k); if (!o || v > o.v) NO.set(k, { v, dove, n: (o?.n ?? 0) + 1 }); else o.n++ }
+const leggi = (n) => JSON.parse(fs.readFileSync(`${process.env.AUTO_DATI ?? 'public/auto'}/${n}.json`)), MOD = leggi('macchine'), DEN = leggi('abitacoli'), D3 = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]); let male = 0; const NO = new Map(), no = (k, v, dove) => { const o = NO.get(k); if (!o || v > o.v) NO.set(k, { v, dove, n: (o?.n ?? 0) + 1 }); else o.n++ }
 const segue = (c, x) => c ?? x, BRACCIO = 0.62, GAMBA = 0.905; let quadri = 0, scene = 0; const tutto = { braccio: 0, gamba: 0, contatto: 0 }
 const anca = (b, i) => [0, 1, 2].map((k) => b.p[k] + b.B.l[k] * (i ? -0.095 : 0.095))
 function corpo(b, chi, dove, pavimento) {
@@ -23,6 +23,7 @@ for (const m of MOD) { if (process.argv[2] && !process.argv[2].split(',').includ
     const c = Math.cos(S.porta), s = Math.sin(S.porta), lung = M.h - M.z0; if (S.porta > 0.05) for (const [n, a] of [['ladro', S.io], ['chi guida', S.lui]]) if (a && a.p[0] > M.X + 0.12) { const x = a.p[0] - M.X, z = M.h - a.p[2], u = Math.min(lung, Math.max(0, x * s + z * c)), d = Math.hypot(x - u * s, z - u * c); if (d < 0.17) no(`${n}: la portiera gli passa addosso`, 0.17 - d, dove) }
     // la testa passa sotto il tetto
     for (const [n, a] of [['ladro', S.io], ['chi guida', S.lui]]) if (a && a.p[0] < M.X - 0.02) { const y = a.p[1] + a.B.su[1] * 0.72 + 0.02; if (a.p[0] + a.B.su[0] * 0.72 < M.X - 0.08 && y > M.tetto + 0.05) no(`${n}: testa nel tetto`, y - M.tetto, dove) }
+    if (t > T.siede) { const a = S.io, y = a.p[1] + a.B.su[1] * 0.74 + 0.22; if (y > M.tetto + (t === T.tutto ? 0 : 0.03)) no('il casco esce dal tetto', y - M.tetto, dove) }
     P = { t, S } }
   const f = scena(T.tutto, M, W); if (f.porta !== 0) no('portiera rimasta aperta', f.porta, nome); if (!f.io.mani.every((h) => h.dove === 'volante')) no('mani non sul volante', 1, nome); const w = specchio(f.io, -1); if (Math.abs(w.p[0] + f.io.p[0]) > 1e-9 || w.mani[0].p[0] !== -f.io.mani[1].p[0]) no('specchio storto', 1, nome)
 } 

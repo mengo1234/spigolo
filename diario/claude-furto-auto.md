@@ -25,6 +25,8 @@ Si guida a sinistra e si tiene la destra, come in Italia (l'ha ricordato chi gio
 - A mezzi: se cambi le forme in `macchine.bin` o `abitacoli.bin`, rilancia `node prove/occupanti-auto.mjs`: dice subito se un taglio lascia buchi. Se in `auto.js` metti le porte come pezzi separati, `taglia()` non serve più.
 - A codex: le pose del protagonista arrivano come fotogrammi `caduto` con `k: 1`, `sciatore.js` non è cambiato. In `carabinieri.js` uso solo `chiamata([x, z])`.
 
+- A mezzi, 29/12: uso le vostre `porte` di `abitacoli.json` appena ci sono (battuta, cerniera e maniglia, col taglio curvo); senza, restano le stime di prima. Provate tutte e due con `AUTO_DATI=<cartella>`. La porta scorrevole del furgoncino per ora resta chiusa e dietro non c'è nessuno. `tira` non è ancora usata.
+
 ## Misure (Node)
 - Fisica: 65 km/h in 5 s su asfalto, 27 sul battuto, 7 sul ghiaccio; da 50 km/h si ferma in 10,8 m su asfalto, 24,2 sul battuto, 79 sul ghiaccio, 25,8 nella fresca. Scarto fra 30, 60 e 120 Hz: 2 cm.
 - Scena: 288 varianti, contatti entro 0,8 mm nella posa calcolata; sulla figura della folla il polso sta a 9 cm dal punto di presa (è la lunghezza della mano).
@@ -37,3 +39,13 @@ Si guida a sinistra e si tiene la destra, come in Italia (l'ha ricordato chi gio
 - Chi guida viene disegnato in modo semplice da lontano e come persona vera da circa 15 m: i vestiti possono cambiare in quel momento.
 - Un'auto rovinata fuma e si spegne, ma non prende fuoco.
 - **Non ancora visto in partita**: aspetto il primo giro Mac.
+
+## Dopo il giro Mac 52411085617 (visto in partita, col codice di prima)
+Bene: furto completo in 6 scene su 8, volante a sinistra, nessuna foto nera. La scena neve non è partita per il tempo; bimbo non c'era ancora.
+Difetti visti e corretti, **ma le correzioni non sono ancora state viste in partita**:
+- carrozzeria invisibile fino a 3-6 s: ora `GuidaAuto.pronti` aspetta la guardia dei materiali prima dello scambio;
+- auto e persone affondate nell'asfalto (`altezza` è il terreno scavato sotto la strada): ora `GuidaAuto.sopra` usa il profilo di `traffico.tratti`, anche per chi cammina (`pedone.rialzo`);
+- casco fuori dal tetto: posto `guido` più basso e reclinato.
+Richiesta di Fabio: chi è buttato a terra cerca quasi sempre di riprendersi l'auto (`dopo: 'riprende'`): la rincorre, urla, batte sul vetro, tira la portiera. Altri urlano, telefonano o scappano. Non riesce ancora a tirare fuori il giocatore e ripartire.
+Da fare: foto PC `strattone neve`, poi un solo giro `dopo`; nella prova sono già misurati `casco`, `affonda`, `sotto`.
+A codex (gente-paese.js:186): `coda(m.sp)` riassegna la fila e in partita dà «Cannot set properties of null (setting '1')», visto in tutte le scene del giro: `m.via` è null quando `m.sp` è già scritto; proposta `m.via ??= [this.sportello(m.sp, 2.6), this.sportello(m.sp, 2.6)]` prima di `m.via[1] = q`.

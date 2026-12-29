@@ -6,7 +6,7 @@ import { cose, forme } from '../src/abitacolo.js'
 import { CARATTERI, misure, scena, specchio } from '../src/furto-auto.js'
 import { taglia, varchi } from '../src/portiere-auto.js'
 let male = 0; const ok = (si, che, d = '') => { if (!si) male++; console.log(`${si ? 'ok ' : 'NO '} ${che}${d ? ' · ' + d : ''}`) }
-const buf = (n) => { const b = readFileSync('public/auto/' + n); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length) }, MM = JSON.parse(readFileSync('public/auto/macchine.json')), D = forme(JSON.parse(readFileSync('public/auto/abitacoli.json')), buf('abitacoli.bin'))
+const buf = (n) => { const b = readFileSync((process.env.AUTO_DATI ?? 'public/auto') + '/' + n); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length) }, MM = JSON.parse(readFileSync((process.env.AUTO_DATI ?? 'public/auto') + '/macchine.json')), D = forme(JSON.parse(readFileSync((process.env.AUTO_DATI ?? 'public/auto') + '/abitacoli.json')), buf('abitacoli.bin'))
 const conti = {}, fanno = {}; let bimbi = 0, sfuggiti = 0, uguali = true, bimboFuori = 0
 for (let n = 0; n < 20000; n++) {
   const s = 0.35 + 0.65 * ((n * 0.61803) % 1), k = n % 8, chi = [n % 4, n % 5 < 2 ? 4 + n % 2 : -1], c = cose(s * 977 + k, D[k], { ferma: false, accanto: chi[1] > 0 }), o = { seme: 5000 + n, chi, cose: c, s, dietro: n % 3 > 0 }, B = aBordo(o)
