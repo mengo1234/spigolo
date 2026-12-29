@@ -92,6 +92,10 @@ export function alzaOrlo(J, C, grezzo) {
   const pendenza = J.assB.dot(F.su)
   F.curva = J.seduto || C.tavola || F.pieghe ? 0
     : Math.sign(pendenza) * liscio(.003, .012, -pendenza * ginocchia.dot(F.su))
+  // Solo in assetto raccolto sugli sci. Escludi torsioni, seduta
+  // e cadute in cui i piedi si staccano dal piano di appoggio.
+  F.elastico = !C.tavola && !J.seduto && J.sci && J.sci.every(f => f.p.y < .10)
+    ? liscio(.41, .50, F.su.z) * (1 - liscio(.04, .10, Math.abs(F.su.x))) * liscio(.60, .69, F.su.y) : 0
   const limite = ALTEZZA + .05 * F.raccolta
   const p = Math.max(F.apertura, liscio(.34, .62, F.piega)), basta = -.020 + .046 * p // in piedi la stoffa cede un po' e non sale
   for (let j = 0; j < GIRO; j++) {
@@ -149,8 +153,12 @@ export function orloGiacca(J, C, t, a, v, c, e = 0) {
   // Lascia spazio al pannello che unisce fianco e ventre.
   const agio = .012 + (C.tavola ? .012 : .006) * alto - .006 * aderenza + .006 * bordo
   // Dietro la stoffa è già aderente. Raccogli solo il margine disponibile.
-  const spazio = agio - Math.min(presa * (.005 - .002 * bordo), Math.max(0, agio - .0117))
-  const rientro = (F.distende ? .12 : .30) * Math.max(0, sale) * alto + .026 * aderenza + .006 * presa
+  // Il rigonfiamento della seconda fila apriva l'elastico a campana.
+  // Recupera agio fra cucitura laterale e vita, senza stringere il retro.
+  const fascia = (F.elastico || 0) * fianco ** 4 * (1 - liscio(.08, .24, t)) * (1 - liscio(.18, .52, s))
+  const richiamo = fascia * (.005 + .006 * bordo)
+  const spazio = agio - Math.min(richiamo + presa * (.005 - .002 * bordo), Math.max(0, agio - .0117))
+  const rientro = (F.distende ? .12 : .30) * Math.max(0, sale) * alto + .026 * aderenza + .006 * presa + richiamo
   // A ginocchia alte il fondo già sollevato si piega tra ventre e coscia.
   // Non spingerlo di nuovo oltre il ginocchio lungo il raggio del busto.
   const spinta = J.seduto ? .03 : .12 * (1 - F.raccolta * liscio(.15, .26, sale))

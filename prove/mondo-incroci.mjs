@@ -5,7 +5,7 @@ import { registerHooks } from 'node:module'
 import { Box3, Ray, Triangle, Vector3 } from 'three'
 
 const sorgenti=new Map()
-for(const [query,rev] of [['?base','390d9e29'],['?orli','a8a2b11b'],['?fianco','cbba789f'],['?seduta','050e1d46'],['?primaCurva','9851413d']]) for(const nome of ['bacino-sagome','pantaloni-sagome']){
+for(const [query,rev] of [['?base','390d9e29'],['?orli','a8a2b11b'],['?fianco','cbba789f'],['?seduta','050e1d46'],['?primaCurva','9851413d'],['?primaFianchi','8c3e85d3']]) for(const nome of ['bacino-sagome','pantaloni-sagome']){
   const file='src/'+nome+'.js'
   const codice=execFileSync('git',['show',rev+':'+file],{encoding:'utf8'})
   sorgenti.set(new URL('../'+file+query,import.meta.url).href,
@@ -27,6 +27,7 @@ const orli={...await import('../src/folla.js?orli'),...await import('../src/baci
 const fianco={...await import('../src/folla.js?fianco'),...await import('../src/bacino-sagome.js?fianco')}
 const seduta={...await import('../src/folla.js?seduta'),...await import('../src/bacino-sagome.js?seduta')}
 const primaCurva={...await import('../src/folla.js?primaCurva'),...await import('../src/bacino-sagome.js?primaCurva')}
+const primaFianchi={...await import('../src/folla.js?primaFianchi'),...await import('../src/bacino-sagome.js?primaFianchi')}
 const nuova={...await import('../src/folla.js'),...await import('../src/bacino-sagome.js')}
 hook.deregister()
 
@@ -132,7 +133,7 @@ for(const id of [8,0,2,5]) for(const fermo of [false,true]){
     const estremita=id===8 ? fermo && [6,7].includes(k) : !fermo && [8,9].includes(k)
     // L'orlo risponde anche al carico laterale. Isola il vecchio confronto
     // sugli stessi pantaloni e verifica poi la nuova superficie in curva.
-    const curva=!fermo && !C.tavola && [1,2,15,16].includes(k)
+    const curva=!C.tavola && (fermo ? [1,8,14] : [0,1,2,3,15,16]).includes(k)
     const ora=curva ? superfici(primaCurva,primaCurva.sarto.giunti(posa),C,lod) : estremita ? superfici(seduta,seduta.sarto.giunti(posa),C,lod) : reale
     // Ripeti tutte le verifiche di cbba789f sulle superfici originali in caduta.
     const b=superfici(fianco,fianco.sarto.giunti(posa),C,lod)
@@ -186,6 +187,11 @@ for(const id of [8,0,2,5]) for(const fermo of [false,true]){
       rotola++
     } else {
       for(const capo of ['T','B','G']) assert.deepEqual(ora[capo],b[capo],nome+' '+capo)
+    }
+    if(curva){
+      const inizio=superfici(primaFianchi,primaFianchi.sarto.giunti(posa),C,lod)
+      integrita(inizio,reale)
+      assert(scoperti(reale,lod)<=scoperti(inizio,lod),nome+' copertura rispetto a 8c3e85d3')
     }
     if(estremita || curva){
       assert.deepEqual(misura(reale,parte),{coppie:0,mm:0},nome)
