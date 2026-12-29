@@ -1,0 +1,3 @@
+# bash strumenti/krampus/fai.sh <cartella di lavoro> capo destro … : dal disegno al file del gioco, in public/krampus/
+K="$(cd "$(dirname "$0")" && pwd -W 2>/dev/null || pwd)"; U="$K/../../public/krampus"; mkdir -p "$U" "$1"; cd "$1"; L="$(pwd -W)"; shift; B="C:/Program Files/Blender Foundation/Blender 5.3/blender.exe"
+for c in "$@"; do ( python "$K/scolpisci.py" $c "$L" && ("$B" -b --factory-startup -P "$K/pelle.py" -- "$L/$c-sopra.npz" "$L/$c-sopra-m.npz" 17000 & "$B" -b --factory-startup -P "$K/pelle.py" -- "$L/$c-sotto.npz" "$L/$c-sotto-m.npz" 9000 & wait) 2>&1 | grep -iE "error|triangoli" ; python "$K/legno.py" $c "$L" "$U" ) & done; wait
