@@ -15,7 +15,7 @@ import { vivo } from './vivo.js'
 
 const PI = Math.PI, lim = (x, a, b) => Math.min(b, Math.max(a, x)), gira = (a) => Math.atan2(Math.sin(a), Math.cos(a)), V = () => new THREE.Vector3(), A = V(), DIR = V(), OX = CENTRO.x, OZ = CENTRO.z
 /** Da che distanza c'è il villaggio, da che distanza chi ci vive ha un corpo, e quanti corpi insieme. */
-const LONTANO = { villaggio: 950, corpo: 95, via: 130, corpi: 7 }
+const LONTANO = { villaggio: 950, smonta: 1300, corpo: 95, via: 130, corpi: 7 }
 /** Hanno già il corpo ma non ancora la maschera scolpita: fuori finché non arriva. */
 const SENZA = new Set(['vigil'])
 /** Quanta luce c'è a quell'ora: la giornata la sente così, non guarda l'orologio. */
@@ -119,12 +119,21 @@ export class KrampusScena {
       if (!v.vero) continue; if (su && !v.corpo.gruppo.visible) v.guida.torna(); v.corpo.gruppo.visible = su; if (su) v.passo(dt, l, this.tuM)
     }
   }
-  /** Il villaggio: un po' per quadro, e si vede solo quando è pronto. */
+  /** Il villaggio: un po' per quadro, e si vede solo quando è pronto. Troppo lontano si smonta, e torna quando ci si riavvicina. */
   monta(d, lont) {
-    if (!this.casa) { if (lont > LONTANO.villaggio) return; this.lavori ??= villaggio((x, z) => this.M.altezza(x, z)); const Q = this.montaggio ??= { passi: 0, quadri: 0, pezzo: '' }, t0 = performance.now(); let q, vuoti = 0; Q.quadri++
-      // tre millesimi per quadro, non un pezzetto per quadro: sono migliaia. Tre pezzetti a vuoto di fila vogliono dire che si aspetta il lavoratore, e allora basta così
-      do { const a = performance.now(); q = this.lavori.next(); if (q.done) break; Q.passi++; Q.pezzo = q.value; vuoti = performance.now() - a < .03 ? vuoti + 1 : 0 } while (vuoti < 3 && performance.now() - t0 < 3)
-      if (!q.done) return; this.casa = q.value; this.casa.visible = false; this.M.scena.add(this.casa); compilaPrima(this.casa).catch(() => {}).then(() => { this.casa.visible = true; this.pronto = true; this.M.krampus = this.casa /* da qui i muri e i pavimenti valgono anche a piedi: calpestio.js */ }); return }
+    if (lont > LONTANO.smonta && (this.casa || this.lavori)) return this.smonta(); if (this.guasto) return
+    if (!this.casa) {
+      if (lont > LONTANO.villaggio) return; this.lavori ??= villaggio((x, z) => this.M.altezza(x, z)); const Q = this.montaggio ??= { passi: 0, quadri: 0, attese: 0, pezzo: '', da: performance.now(), pronto: 0 }, t0 = performance.now(); let q; Q.quadri++
+      // tre millesimi per quadro. 'attesa' vuol dire che il pezzo è ancora dal lavoratore o la scheda prepara i colori: insistere adesso non serve
+      try { do { q = this.lavori.next(); if (q.done) break; if (q.value === 'attesa') { Q.attese++; break } Q.passi++; Q.pezzo = q.value } while (performance.now() - t0 < 3) } catch (e) { this.guasto = true; this.lavori = null; console.error('krampus: il villaggio non si monta, fermo a', Q.pezzo, e); return } // se un pezzo è rotto la giornata va avanti lo stesso
+      if (!q.done) return; const casa = this.casa = q.value; casa.visible = false; this.lavori = null; this.M.scena.add(casa); compilaPrima(casa).catch(() => {}).then(() => { if (this.casa !== casa) return; casa.visible = true; this.pronto = true; Q.pronto = Math.round(performance.now() - Q.da); this.M.krampus = casa /* da qui i muri e i pavimenti valgono anche a piedi: calpestio.js */ }); return
+    }
     if (this.pronto && ((this.giro = (this.giro ?? 0) + 1) % 10 === 0)) this.casa.userData.distanza(this.camera.position.x, this.camera.position.z)
+  }
+  /** Case e corpi lasciano la memoria. Le persone no: la loro giornata continua. */
+  smonta() {
+    if (this.lavori) { if (this.montaggio?.pezzo !== 'via') this.montaggio.pezzo = 'via'; let q; try { q = this.lavori.next() } catch (e) { this.guasto = true; this.lavori = null; console.error('krampus: il villaggio non si smonta', e); return } if (!q.done) return; this.casa = q.value; this.lavori = null } // a metà si finisce prima, un passo per quadro: i pezzi già dal lavoratore non si possono richiamare
+    const casa = this.casa; this.casa = null; this.pronto = false; this.montaggio = null; if (this.M.krampus === casa) this.M.krampus = null; casa.removeFromParent(); for (const R of casa.children) R.userData.butta?.()
+    if (!this.nasce && !this.mio) for (const [id, v] of [...this.vivi]) if (v.vero) { v.corpo.libera(); this.vivi.delete(id) }
   }
 }

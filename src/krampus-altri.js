@@ -2,7 +2,7 @@
 // il muro di Nandl, i cavalletti di Gidi e i ganci per le maschere. Posti e misure: krampus-posti.js. Tutto rimediato, niente marche vere.
 import * as THREE from 'three'
 import { duefacce } from './scultura.js'
-import { PI, caso, gira, box, metti, tronco, curvo, mossa, balla, pallet, gomma, lamiera, corno, teschio, campanaccio, pelliccia, sasso, corda, colora, ruggine, tornio, velo, fili, bidone, nuvole, rumore } from './krampus-cose.js'
+import { PI, caso, gira, box, metti, tronco, curvo, mossa, balla, pallet, gomma, lamiera, corno, teschio, campanaccio, pelliccia, neveSu, sasso, corda, colora, ruggine, tornio, velo, fili, bidone, nuvole, rumore } from './krampus-cose.js'
 import { lanterna, candela, botte } from './arredi-fini.js'
 import { slitta, sciPiantati } from './edile.js'
 import { fondo, gradini, letto, stufaBidone, appesi, mensola } from './krampus-capanne.js'
