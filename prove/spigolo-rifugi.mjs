@@ -78,10 +78,11 @@ async function prova() {
         for (let i = 0; i < 3; i++) { sc.r.shadowMap.needsUpdate = true; sc.ritrae(); await new Promise((r) => setTimeout(r, 30)) } // le prime passate sistemano ombre e riflessi
         const I = sc.r.info; I.autoReset = false; I.reset(); sc.r.shadowMap.needsUpdate = true; sc.ritrae()
         const o = { triangoli: I.render.triangles, chiamate: I.render.calls, geometrie: I.memory.geometries, trame: I.memory.textures, foto: sc.r.domElement.toDataURL('image/jpeg', 0.9) }; I.autoReset = true
+        { const q = document.createElement('canvas'); q.width = 32; q.height = 20; const x = q.getContext('2d'); x.drawImage(sc.r.domElement, 0, 0, 32, 20); const D = x.getImageData(0, 0, 32, 20).data; let luce = 0; for (let i = 0; i < D.length; i += 4) luce = Math.max(luce, D[i], D[i + 1], D[i + 2]); o.nera = luce < 12 || sc.r.getContext().isContextLost() } // subito: dopo una pausa la tela è già vuota e sembrerebbe nera
         if (misura) { // quanto dura un fotogramma intero, ombre comprese: si legge un punto della tela, così la scheda grafica deve aver finito davvero
           const gl = sc.r.getContext(), uno = new Uint8Array(4), ms = []; for (let i = 0; i < misura + 8; i++) { sc.r.shadowMap.needsUpdate = true; const t = performance.now(); sc.ritrae(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, uno); if (i > 7) ms.push(performance.now() - t); if (i % 8 === 7) await new Promise((r) => setTimeout(r)) }
           ms.sort((a, b) => a - b); o.ms = +ms[ms.length >> 1].toFixed(2); o.ms90 = +ms[Math.floor(ms.length * 0.9)].toFixed(2) }
-        const q = document.createElement('canvas'); q.width = 32; q.height = 20; const x = q.getContext('2d'); x.drawImage(sc.r.domElement, 0, 0, 32, 20); const D = x.getImageData(0, 0, 32, 20).data; let luce = 0; for (let i = 0; i < D.length; i += 4) luce = Math.max(luce, D[i], D[i + 1], D[i + 2]); o.nera = luce < 12 || sc.r.getContext().isContextLost(); return o
+        return o
       }
     }, livello)
     await p.addStyleTag({ content: 'body > *:not(canvas):not(:has(canvas)), .schermo, .schermo * { visibility: hidden !important }' }); console.log('gioco pronto', ora())

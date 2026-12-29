@@ -131,19 +131,19 @@ const MURO_COLORE = /* glsl */`
   vec3 gu=(a*d0.x+b*d1.x)/det, gv=(a*d0.y+b*d1.y)/det, V=normalize(vViewPosition); float lon=length(vViewPosition), presso=1.-smoothstep(16.,30.,lon), vicino=1.-smoothstep(3.,8.,lon); bool lastra=u.y>20.;
   vec4 t=vec4(.24,.23,.21,.5); float larga=mun(vPmu*.55), media=mun(vPmu*3.1+7.);
   if(!lastra){
-    if(presso>.0){ float co=max(dot(gN,V),.16), passi=mix(22.,9.,co); vec3 W=(gN*dot(gN,V)-V)/co*${FONDO}*presso; vec2 giu=vec2(dot(gu,W),dot(gv,W))/passi; float s=1., h=textureGrad(map,u,d0,d1).a, hp=h, sp=1.;
-      for(int i=0;i<22;i++){ if(h>=s||float(i)>=passi) break; sp=s; hp=h; s-=1./passi; u+=giu; h=textureGrad(map,u,d0,d1).a; }
-      float x0=sp-hp, x1=h-s; u-=giu*(x0+x1>1e-5?clamp(x1/(x0+x1),0.,1.):0.); }
+    if(presso>.0){ float co=max(dot(gN,V),.16), passi=mix(28.,10.,co); vec3 W=(gN*dot(gN,V)-V)/co*${FONDO}*presso; vec2 giu=vec2(dot(gu,W),dot(gv,W))/passi; float s=1., h=textureGrad(map,u,d0,d1).a;
+      for(int i=0;i<28;i++){ if(h>=s||float(i)>=passi) break; s-=1./passi; u+=giu; h=textureGrad(map,u,d0,d1).a; }
+      if(h>=s&&s<1.){ vec2 m=giu*.5; float q=.5/passi; u-=m; s+=q; for(int i=0;i<4;i++){ m*=.5; q*=.5; if(textureGrad(map,u,d0,d1).a>=s){ u-=m; s+=q; } else { u+=m; s-=q; } } } }
     t=textureGrad(map,u,d0,d1); vec2 e=max(vec2(1./1024.,1./512.),.7*vec2(length(vec2(d0.x,d1.x)),length(vec2(d0.y,d1.y))));
     float hx=textureGrad(map,u+vec2(e.x,0.),d0,d1).a-textureGrad(map,u-vec2(e.x,0.),d0,d1).a, hy=textureGrad(map,u+vec2(0.,e.y),d0,d1).a-textureGrad(map,u-vec2(0.,e.y),d0,d1).a;
     muStorta=(gu*hx/(2.*e.x)+gv*hy/(2.*e.y))*${FONDO};
-    t.rgb*=mix(.34,1.,smoothstep(.10,.55,t.a)); // in fondo ai giunti arriva poca luce
+    t.rgb*=mix(.40,1.55,smoothstep(.08,.50,t.a)); // in fondo ai giunti arriva poca luce
     #if NUM_DIR_LIGHTS > 0
       if(presso>.0){ vec3 L=directionalLights[0].direction; float su=dot(gN,L); if(su>.03){ vec3 W=(L-gN*su)/max(su,.22)*${FONDO}; vec2 v=vec2(dot(gu,W),dot(gv,W)); float om=0.; for(int i=1;i<=7;i++){ float k=float(i)/7.*(1.-t.a); om=max(om,(textureGrad(map,u+v*k,d0,d1).a-t.a-k)*(1.2-float(i)/14.)); } muSole=1.-presso*smoothstep(.02,.16,om)*.9; } }
     #endif
   } else { float pezzo=muh(vec3(floor(u.y*.1),floor(u.y),3.)); t.rgb*=.80+.5*mun(vPmu*9.)*media+.25*larga; }
   if(vicino>0.){ // da vicino la grana della pietra, che la mappa non può tenere
-    float g1=mun(vPmu*95.), g2=mun(vPmu*260.), g3=mun(vPmu*31.+4.); t.rgb*=1.+vicino*((g1-.5)*.34+(g2-.5)*.26+(g3-.5)*.20); vec3 dg=vec3(mun(vPmu*95.+vec3(.35,0.,0.))-g1,mun(vPmu*95.+vec3(0.,.35,0.))-g1,mun(vPmu*95.+vec3(0.,0.,.35))-g1); muStorta+=mat3(viewMatrix)*dg*vicino*.42; }
+    vec3 pg=vPmu*190.; float g1=mun(pg), g2=mun(vPmu*430.); t.rgb*=1.+vicino*((g1-.5)*.20+(g2-.5)*.24); vec3 dg=vec3(mun(pg+vec3(.35,0.,0.))-g1,mun(pg+vec3(0.,.35,0.))-g1,mun(pg+vec3(0.,0.,.35))-g1); muStorta+=mat3(viewMatrix)*dg*vicino*.26; }
   t.rgb*=mix(vec3(.80,.79,.78),vec3(1.12,1.10,1.06),larga)*(.90+.2*media); // le ripetizioni non si riconoscono più
   float cola=smoothstep(.56,.82,mun(vec3(vPmu.xz*3.4,vPmu.y*.5)))*(lastra?0.:1.); t.rgb*=1.-.30*cola*smoothstep(.2,.7,larga); // l'acqua che cola dalla copertina
   vec3 nW=normalize(inverseTransformDirection(normalize(gN-muStorta),viewMatrix)); if(!lastra) muNeve=smoothstep(.40,.68,nW.y+.30*(mun(vPmu*23.)-.5))*smoothstep(.44,.66,mun(vPmu*1.7+3.)*.65+media*.35)*(1.-smoothstep(26.,60.,lon)*.6);
