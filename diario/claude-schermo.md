@@ -107,3 +107,8 @@ Di traverso, con le scelte, la frase sta in alto e poteva finire sotto la X. Ora
 
 ### Il segno visto in partita, e rifatto
 Prima foto vera (trama, scena `fianco`, di giorno): a venti metri era alto 24 pixel sul computer e 16 sul telefono steso, quasi tutto nero. Ora la lastra è piena del colore, con bordo e figura scuri, e a `punta` va data una misura più grande: `l = 0.55 + r * 0.028`. Il rosso sulla notte più chiara si misura con la soglia dei segni grafici, 3, non quella dei testi; col bordo resta 4,5. Versione nuova vista solo incollata sulle foto, non ancora nel gioco. La notte manca.
+
+## Foto sul PC con le correzioni (7cef1c0a)
+60 foto guardate: quattro formati da telefono e il computer. Confermati: nomi leggibili nelle scelte di traverso, frase lunga fuori dalla X, radio e avviso separati, contatore lontano dai tasti, stelle accese distinguibili, banco e zaino coi colori nuovi, avvisi in fila.
+Quattro segnalazioni della prova, tutte false: misurava durante una dissolvenza e la foto subito dopo era giusta. Ora aspetta che lo schermo sia fermo; le soglie sono le stesse.
+Corretti dopo queste foto: la fascia del capitolo aveva ancora la lastra vecchia; con una frase molto lunga l'ombra non arrivava alle prime righe.
