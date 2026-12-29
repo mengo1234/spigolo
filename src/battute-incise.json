@@ -16837,86 +16837,86 @@
   ],
   "toni/Riprendiamo da dove eravamo?": [
    [
-    "riprese",
-    0.0,
-    1.205
+    "storia26-ripresa-0",
+    35.37313,
+    1.41025
    ]
   ],
   "toni/Quando vuoi. Sono qui.": [
    [
-    "riprese",
-    1.305,
-    1.285
+    "storia26-ripresa-0",
+    36.88338,
+    1.59117
    ]
   ],
   "fumagalli/Riprendiamo da dove eravamo?": [
    [
-    "riprese",
-    2.69,
-    1.69342
+    "storia26-ripresa-0",
+    38.57454,
+    2.32213
    ]
   ],
   "fumagalli/Quando vuoi. Sono qui.": [
    [
-    "riprese",
-    4.48342,
-    1.3255
+    "storia26-ripresa-0",
+    40.99667,
+    1.62492
    ]
   ],
   "sepp/Riprendiamo da dove eravamo?": [
    [
-    "riprese",
-    5.90892,
-    1.355
+    "storia26-ripresa-0",
+    42.72158,
+    1.44637
    ]
   ],
   "sepp/Quando vuoi. Sono qui.": [
    [
-    "riprese",
-    7.36392,
-    1.145
+    "storia26-ripresa-0",
+    44.26796,
+    1.33158
    ]
   ],
   "cardamone/Riprendiamo da dove eravamo?": [
    [
-    "riprese",
-    8.60892,
-    2.275
+    "storia26-ripresa-0",
+    45.69954,
+    2.28083
    ]
   ],
   "cardamone/Quando vuoi. Sono qui.": [
    [
-    "riprese",
-    10.98392,
-    1.705
+    "storia26-ripresa-0",
+    48.08037,
+    1.93087
    ]
   ],
   "greta/Riprendiamo da dove eravamo?": [
    [
-    "riprese",
-    12.78892,
-    1.955
+    "storia26-ripresa-0",
+    50.11125,
+    2.006
    ]
   ],
   "greta/Quando vuoi. Sono qui.": [
    [
-    "riprese",
-    14.84392,
-    1.825
+    "storia26-ripresa-0",
+    52.21725,
+    1.90129
    ]
   ],
   "milo/Riprendiamo da dove eravamo?": [
    [
-    "riprese",
-    16.76892,
-    1.53812
+    "storia26-ripresa-0",
+    54.21854,
+    1.51913
    ]
   ],
   "milo/Quando vuoi. Sono qui.": [
    [
-    "riprese",
-    18.40704,
-    1.2905
+    "storia26-ripresa-0",
+    55.83767,
+    1.44463
    ]
   ],
   "Ahi! Quella era una curva o una lite?": [
@@ -40543,6 +40543,104 @@
     45.60575,
     1.55121
    ]
+  ],
+  "ilse/Riprendiamo da dove eravamo?": [
+   [
+    "storia26-ripresa-0",
+    0.0,
+    3.04742
+   ]
+  ],
+  "ilse/Quando vuoi. Sono qui.": [
+   [
+    "storia26-ripresa-0",
+    3.14742,
+    1.33142
+   ]
+  ],
+  "kassian/Riprendiamo da dove eravamo?": [
+   [
+    "storia26-ripresa-0",
+    4.57883,
+    2.78362
+   ]
+  ],
+  "kassian/Quando vuoi. Sono qui.": [
+   [
+    "storia26-ripresa-0",
+    7.46246,
+    2.54712
+   ]
+  ],
+  "loris/Riprendiamo da dove eravamo?": [
+   [
+    "storia26-ripresa-0",
+    10.10958,
+    2.40096
+   ]
+  ],
+  "loris/Quando vuoi. Sono qui.": [
+   [
+    "storia26-ripresa-0",
+    12.61054,
+    2.14838
+   ]
+  ],
+  "thea/Riprendiamo da dove eravamo?": [
+   [
+    "storia26-ripresa-0",
+    14.85892,
+    1.89267
+   ]
+  ],
+  "thea/Quando vuoi. Sono qui.": [
+   [
+    "storia26-ripresa-0",
+    16.85158,
+    2.40983
+   ]
+  ],
+  "rudi/Riprendiamo da dove eravamo?": [
+   [
+    "storia26-ripresa-0",
+    19.36142,
+    1.39
+   ]
+  ],
+  "rudi/Quando vuoi. Sono qui.": [
+   [
+    "storia26-ripresa-0",
+    20.85142,
+    2.00025
+   ]
+  ],
+  "p4/Riprendiamo da dove eravamo?": [
+   [
+    "storia26-ripresa-0",
+    22.95167,
+    3.13179
+   ]
+  ],
+  "p4/Quando vuoi. Sono qui.": [
+   [
+    "storia26-ripresa-0",
+    26.18346,
+    3.29679
+   ]
+  ],
+  "p3/Riprendiamo da dove eravamo?": [
+   [
+    "storia26-ripresa-0",
+    29.58025,
+    3.09317
+   ]
+  ],
+  "p3/Quando vuoi. Sono qui.": [
+   [
+    "storia26-ripresa-0",
+    32.77342,
+    2.49971
+   ]
   ]
  },
  "coppie": {
@@ -41818,7 +41916,21 @@
   "sepp/Grüß Gott. Du fährst mit Toni, oder?": "Grüß Gott. Du fährst mit Toni, oder?",
   "sepp/Gut. Dann warte ich auf das Ersatzteil.": "Gut. Allora aspetto il ricambio.",
   "sepp/Schon gut. Vielleicht besser so.": "Va bene. Magari è meglio così.",
-  "sepp/Wie du willst. Aber wenn er stürzt, ist es deine Sache.": "Come vuoi. Però se cade, ci pensi tu."
+  "sepp/Wie du willst. Aber wenn er stürzt, ist es deine Sache.": "Come vuoi. Però se cade, ci pensi tu.",
+  "ilse/Riprendiamo da dove eravamo?": "Sei tornato, finalmente. Riprendiamo da dove eravamo?",
+  "ilse/Quando vuoi. Sono qui.": "Va bene. Me lo segno, però.",
+  "kassian/Riprendiamo da dove eravamo?": "Eccoti. Ripartiamo da dove ci siamo fermati?",
+  "kassian/Quando vuoi. Sono qui.": "Fai con calma. Io sono qui, a contare.",
+  "loris/Riprendiamo da dove eravamo?": "Oh, sei tornato! Si riparte da lì?",
+  "loris/Quando vuoi. Sono qui.": "Quando ti va. Tanto io non scappo.",
+  "thea/Riprendiamo da dove eravamo?": "Allora, riprendiamo da dove eravamo?",
+  "thea/Quando vuoi. Sono qui.": "D’accordo. Però non farmi aspettare troppo.",
+  "rudi/Riprendiamo da dove eravamo?": "Si riprende da dove stavamo?",
+  "rudi/Quando vuoi. Sono qui.": "Fai pure. Tanto, dove vuoi che vada?",
+  "p4/Riprendiamo da dove eravamo?": "Eccoti, avevo tenuto il segno. Riprendiamo?",
+  "p4/Quando vuoi. Sono qui.": "Quando vuoi. Io sono in segreteria, più o meno.",
+  "p3/Riprendiamo da dove eravamo?": "Avevo segnato il punto esatto. Riprendiamo da lì?",
+  "p3/Quando vuoi. Sono qui.": "Come vuole. Io sono qui fino alle sei."
  },
  "aperture": {
   "p0/voce": "storia26-vocidipaese-0",

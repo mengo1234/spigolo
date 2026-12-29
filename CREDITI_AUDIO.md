@@ -528,3 +528,4 @@ Battute della storia incise su macchine di GitHub con [Supertonic 3](https://hug
 - `public/voci/storia26-vocidipaese-2.ogg` e `public/voci/storia26-vocidipaese-2.m4a`
 - `public/voci/storia26-vocidipaese-3.ogg` e `public/voci/storia26-vocidipaese-3.m4a`
 - `public/voci/storia26-vocidipaese-4.ogg` e `public/voci/storia26-vocidipaese-4.m4a`
+- `public/voci/storia26-ripresa-0.ogg` e `public/voci/storia26-ripresa-0.m4a`
