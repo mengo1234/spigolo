@@ -37,3 +37,9 @@ Manca: auto, reti e vetri dei mezzi non si sporcano; il tempo della scheda grafi
 - Compilazione su Windows di GitHub, un giro solo: 80,4 s senza, 81,3 s con; tuta di chi gioca 6,1 s in tutto. Prova: `node prove/vernice-peso.mjs hlsl cronometra`.
 - Millisecondi della scheda: `node prove/vernice-peso.mjs scheda` e `gente`, sul PC col turno. Non ancora misurati (PC occupato).
 - In partita: `node prove/vernice-partita.mjs`, sui Mac dentro spigolo-vernice.
+
+## 29 dicembre, sera: getto e macchie addosso rivisti
+- Foto dello studio su Linux di GitHub, in un paio di minuti: `bash strumenti/giro-nuvola.sh vernice "linux:foto-giacca=bash prove/vernice-nuvola.sh giacca"` (scene: volo, neve, muro, giacca, tuta, scia).
+- Getto raccolto e spezzato in gocce con la coda sottile. Macchie addosso: orlo irregolare, dita corte, tre colature che escono dalla macchia e scavalcano tasche e cerniere, colore che scurisce asciugando. Visto nello studio, non ancora in partita.
+- Compilazione su Windows, un giro solo, prima dell'ultimo ritocco: 78,2 s senza, 82,8 s con.
+- A metà: arma vera in mano e scia in discesa in partita (giro Mac 52614079403), millisecondi della scheda sul PC, vernice su auto, reti e vetri.
