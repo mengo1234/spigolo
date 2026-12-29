@@ -5,7 +5,7 @@ import * as THREE from 'three'
 import { FRAMMENTO, STUBN, VERTICE, leggi } from './stubn-viva.js'
 import { LUCE } from './luce.js'
 import { DENTRO } from './lumi.js'
-import { POSTO, STANZA } from './negozio-misure.js'
+import { POSTO, STANZA, DENTRO_NEGOZIO } from './negozio-misure.js'
 import { urtoNegozio } from './negozio-urti.js'
 
 const GENTE = 30, CARICA = 85, SPARISCE = 100, LONTANO = 150, CENTRO = [0, 1.55, -1.95]
@@ -17,7 +17,7 @@ function materiali({ materie, lampade, cubo }, comuni) {
   const N = materie.length, L = Math.max(1, lampade.length), v4 = (f) => ({ value: materie.map((m) => new THREE.Vector4(...f(m))) }), { W, D, H, piano } = STANZA
   const u = { matA: v4((m) => [...m.col, m.cl]), matB: v4((m) => [...m.col2, m.ru]), matC: v4((m) => [m.em, m.me, 0.035, 0]), lampade: { value: Array.from({ length: L }, (_, i) => new THREE.Vector4(...(lampade[i] ?? [0, 0, 0, 0]))) }, cubo: { value: cubo.map((c) => new THREE.Vector3(...c)) }, occhio: { value: new THREE.Vector3() }, tempo: { value: 0 }, notte: { value: 0 }, ...comuni }
   const vertice = VERTICE(N).split('\n').filter((r) => !r.includes('p.x-=sign')).join('\n').replace('vP=p;', 'vP=position*8.;').replace('vec4(p,1.)', 'vec4(position*8.,1.)')
-  let f = cambia(FRAMMENTO(L), 'void main(){', `uniform samplerCube foto; uniform float fotoSi, forza;
+  let f = cambia(FRAMMENTO(L), 'void main(){', `uniform samplerCube foto; uniform float fotoSi, forza; uniform vec4 piedi[3]; // chi sta in piedi: x, z, giro, quanto si vede
   // dove guarda il riflesso: si cerca la parete che incontra e la si legge nella foto fatta dal centro
   vec3 stanzaIn(vec3 p, vec3 r, float ruvido){ vec3 a=vec3(${(-W).toFixed(2)},${piano.toFixed(2)},${(-D).toFixed(2)}), b=vec3(${W.toFixed(2)},${H.toFixed(2)},0.), t=max((a-p)/(r+1e-5),(b-p)/(r+1e-5)); float k=max(min(min(t.x,t.y),t.z),0.); return textureLod(foto,p+r*k-vec3(${CENTRO.map((v) => v.toFixed(2)).join(',')}),ruvido*7.).rgb; }
   // la grana si vede da come piega il riflesso: h è l'altezza della superficie, in metri
@@ -37,7 +37,8 @@ function materiali({ materie, lampade, cubo }, comuni) {
       else { float g=ru(vQ*820.+vCaso*9.), h=ru(vQ*240.); N=urta(N,(g*.00022+h*.0003)*f1,1.); col=mix(vA.rgb,vB.rgb,h*.6+m*.4)*mix(1.,.80+.40*g,f1); }
       luceQui*=max(.25,1.+1.5*dot(N-N0,normalize(vec3(0.,.8,0.)+E*.45))); } // la luce è cotta nei punti: i rilievi la girano verso le lampade
     else if(cl==12.){ float n=`+'ru(vP*vec3(2.3,1.,2.3)+vCaso*9.)*.6+ru(vP*vec3(9.,1.,9.))*.4, g=ru(vP*vec3(230.,1.,230.)); col=mix(vA.rgb,vB.rgb,n)*mix(.93,1.06,vCaso)*mix(1.,.86+.28*g,vicino); liscio=clamp(liscio+.16*(n-.5)+.08*(g-.5)*vicino,.12,1.); }\n    else if(cl==3.){')
-  f += '\n  void main(){ stanza(); gl_FragColor.rgb*=forza;\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}'
+  // la luce è cotta senza le persone: l'ombra raccolta sotto le scarpe, un piede per parte, e quella larga del corpo
+  f += '\n  void main(){ stanza(); if(vP.y<' + (piano + 0.03).toFixed(3) + ') for(int i=0;i<3;i++){ vec4 q=piedi[i]; vec2 d=vP.xz-q.xy; if(q.w>0.&&dot(d,d)<1.2){ float c=cos(q.z), s=sin(q.z); vec2 l=vec2(d.x*c-d.y*s,d.x*s+d.y*c); float a=length(vec2((abs(l.x)-.115)/.075,(l.y-.045)/.165)), b=length(l/vec2(.46,.40)); gl_FragColor.rgb*=1.-q.w*max(.74*(1.-smoothstep(.45,1.45,a)),.40*exp(-b*b*1.6)); } } gl_FragColor.rgb*=forza;\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}'
   const pieno = new THREE.ShaderMaterial({ uniforms: u, vertexShader: vertice, fragmentShader: f, side: THREE.DoubleSide }), vetro = pieno.clone(); vetro.uniforms = u
   Object.assign(vetro, { transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor }); return [pieno, vetro]
 }
@@ -51,7 +52,7 @@ export class NegozioStanza {
   constructor(casa) {
     this.G = new THREE.Group(); this.G.name = 'Stanza del negozio'; this.G.position.set(POSTO.x, POSTO.y, POSTO.z); this.G.rotation.y = POSTO.giro; this.G.visible = false; casa.add(this.G); this.inv = new THREE.Matrix4()
     const U = this.urto = new THREE.Mesh(urtoNegozio(), new THREE.MeshBasicMaterial({ visible: false })); U.position.copy(this.G.position); U.rotation.copy(this.G.rotation); U.userData.urto = true; U.userData.tipo = 'pietra'; U.visible = false; casa.add(U)
-    this.comuni = { foto: { value: null }, fotoSi: { value: 0 }, forza: { value: 1 }, uLineare: LUCE.uLineare, uPresa: LUCE.uPresa, uSchermo: LUCE.uSchermo, uScarto: LUCE.uScarto ?? { value: 0 } }
+    this.comuni = { foto: { value: null }, fotoSi: { value: 0 }, forza: { value: 1 }, piedi: { value: [0, 1, 2].map(() => new THREE.Vector4()) }, uLineare: LUCE.uLineare, uPresa: LUCE.uPresa, uSchermo: LUCE.uSchermo, uScarto: LUCE.uScarto ?? { value: 0 } }
   }
   distanza(d) {
     if (d < CARICA && !this.lavoro && !this.o && !this.rotta) this.lavoro = this.prepara().catch((e) => { console.warn('[negozio]', e); this.rotta = true }).finally(() => { this.lavoro = null })
@@ -64,6 +65,7 @@ export class NegozioStanza {
     o.userData.senzaUrto = o.userData.fatto = true; o.castShadow = o.receiveShadow = false
     o.onBeforeRender = (R, s, c) => {
       const U = m[0].uniforms; if (!this.comuni.fotoSi.value && !this.scatta) this.fotografa(R); U.occhio.value.setFromMatrixPosition(c.matrixWorld).applyMatrix4(this.inv.copy(o.matrixWorld).invert())
+      const Q = this.comuni.piedi.value, io = DENTRO_NEGOZIO.io; Q.forEach((v, i) => { const c = !this.scatta && this.gruppo?.pronto && this.gruppo.gente[i]?.corpo; if (c) v.set(c.x, c.z, c.giro ?? 0, 1); else v.set(0, 0, 0, 0) }); if (io && !this.scatta) Q[2].set(io.x, io.z, io.giro, 1)
       const su = LUCE.uCubo.value[2], k = NEGOZIO_LUCE.fuori + (NEGOZIO_LUCE.dentro - NEGOZIO_LUCE.fuori) * DENTRO.k; this.comuni.forza.value = this.scatta ? 1 : Math.max(LUCE.uGiorno.value.w, (su.x + su.y + su.z) / 3 * k); m[0].uniformsNeedUpdate = m[1].uniformsNeedUpdate = true
     }
     this.G.add(o)
