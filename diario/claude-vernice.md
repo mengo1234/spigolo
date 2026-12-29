@@ -29,3 +29,11 @@ Manca: auto, reti e vetri dei mezzi non si sporcano; il tempo della scheda grafi
 - Suoni (già su main): getto, spiaccica su neve, legno, giacca e maschera. Non ancora ascoltati in partita.
 - Granata (oggetti): `granate.vernice({ x, y, z, vx, vz, colore, raggio })`, la imposta azione.js. Tinta più vicina al colore dato. Prove dei protetti comprese.
 - Limite di peso: 2 ms in Ultra (Fabio, dalla regia). Scheda grafica ancora da misurare.
+
+## Dopo il parere della regia (29 dicembre, notte)
+- Getto rifatto: più sottile e veloce, si spezza in fili e gocce di misura diversa, capi a punta, orli trasparenti. Da guardare.
+- Addosso rifatto: il taglio dritto era l'inizio di una colatura troppo larga, non una cucitura. Ora la macchia è misurata lungo la stoffa, cola in tre righe, le pieghe si vedono sotto, asciugando scurisce di più sull'orlo. Da guardare.
+- **Su Windows il programma dei vestiti può usare 16 immagini e nello studio ne usa già 15.** La prima versione ne aggiungeva due e non si compilava (X4510): sui Mac non si vedeva. Adesso i dati stanno nella riga delle ossa (caselle 224-242) e la forma è calcolata.
+- Compilazione su Windows di GitHub, un giro solo: 80,4 s senza, 81,3 s con; tuta di chi gioca 6,1 s in tutto. Prova: `node prove/vernice-peso.mjs hlsl cronometra`.
+- Millisecondi della scheda: `node prove/vernice-peso.mjs scheda` e `gente`, sul PC col turno. Non ancora misurati (PC occupato).
+- In partita: `node prove/vernice-partita.mjs`, sui Mac dentro spigolo-vernice.
