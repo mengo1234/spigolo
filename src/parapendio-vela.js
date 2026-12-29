@@ -7,7 +7,7 @@ import { asta, cuci, di, forma, palla, scatola, cordone, anelloDi, tondo, bandie
 import { limita, liscio } from './parapendio-aria.js'
 const { sin, cos, max, min, hypot, abs, PI, sqrt, floor } = Math
 const CREMA = '#efe6cf', OTTANIO = '#17606b', ARANCIO = '#e8762a', SCURO = '#22272d', CORDA = '#a9a494', GIALLO = '#f0b92f'
-export const FORMA = { cassoni: 36, passi: 4, giro: 23, arco: 1.08, raggio: 5.6, alta: 6.7, corda: 2.78, bretelle: 0.50, largo: 0.21 } // cassoni · punti per cassone · punti attorno al profilo · mezzo arco (rad) e raggio · metri sopra il petto · corda al centro · lunghezza e distanza delle bretelle
+export const FORMA = { cassoni: 36, passi: 4, giro: 23, arco: 1.08, raggio: 5.6, alta: 6.7, corda: 2.78, bretelle: 0.56, largo: 0.21 } // cassoni · punti per cassone · punti attorno al profilo · mezzo arco (rad) e raggio · metri sopra il petto · corda al centro · lunghezza e distanza delle bretelle
 const { cassoni: NC, passi: K, giro: NP } = FORMA, COL = NC * K, VERT = COL * NP
 
 // Il profilo: dal bordo di dietro sopra la schiena fino al naso, e sotto di nuovo indietro. [quanto indietro 0..1, quanto in alto, è sopra]
@@ -56,7 +56,7 @@ export class Vela {
         if (s.su < 0.999) { // dietro alle spalle: ruota attorno al petto; in basso si adagia sulla neve, bordo di dietro verso chi parte
           const y1 = y * ca - z * sa * 0.9, z1 = y * sa + z * ca; y = y1; z = z1
           if (bassa > 0) { const k = i * 4, X = F[k], Z = 5.0 + (1 - q) * c * 0.94 + 0.35 * u * u, Y = suolo ? suolo(X, Z) + F[k + 1] : -1.2; x += (X - x) * bassa; z += (Z - z) * bassa; y += (Y - y) * bassa }
-          if (rac > 0) { const k = liscio(0, 1, rac), X = 0.46 * u + 0.05 * sin(q * 5), Z = 1.12 + 0.52 * (q - 0.5) * (1 - 0.45 * u * u) + 0.03 * sin(u * 23), piega = 0.5 + 0.5 * sin(u * 62 + q * 2.2), Y = (suolo ? suolo(X, Z) : -1.2) + 0.035 + (0.09 + 0.20 * piega ** 0.7) * (1 - 0.7 * u * u) * sin(PI * limita(0.12 + 0.76 * q, 0, 1)) + (PROFILO[j][2] ? 0.012 : 0); x += (X - x) * k; z += (Z - z) * k; y += (Y - y) * k + 0.5 * sin(PI * k) } // raccolta a fisarmonica fra le braccia, una piega per cassone
+          if (rac > 0) { const k = liscio(0, 1, rac), X = 0.46 * u + 0.05 * sin(q * 5), Z = 1.12 + 0.52 * (q - 0.5) * (1 - 0.45 * u * u) + 0.03 * sin(u * 23), piega = 0.5 + 0.5 * sin(u * 62 + q * 2.2), Y = (suolo ? suolo(X, Z) : -1.2) + 0.035 + (0.09 + 0.20 * piega ** 0.7) * (1 - 0.7 * u * u) * sin(PI * limita(0.12 + 0.76 * q, 0, 1)) + (PROFILO[j][2] ? 0.012 : 0); x += (X - x) * k; z += (Z - z) * k; y += (Y - y) * k + 0.10 * sin(PI * k) } // raccolta a fisarmonica fra le braccia, una piega per cassone
           if (tocca) y = max(y, suolo(x, z) + 0.03 + F[i * 4 + 1] * bassa)
         }
         P[o] = x; P[o + 1] = y; P[o + 2] = z
@@ -72,11 +72,11 @@ export class Vela {
     const giu = s.bretelle ?? 0 // a terra le bretelle pendono sulle braccia
     for (const q of GRAPPOLI) { T[0] = q.l * (L + 0.02 * q.fila); T[1] = B - giu * 0.35; T[2] = -0.02 + 0.022 * q.fila + giu * 0.18; this.sotto(q.u, q.c, A); this.sotto(q.u + q.rami[1], q.c, E); const k = 0.66; for (let i = 0; i < 3; i++) M[i] = T[i] + ((A[i] + E[i]) / 2 - T[i]) * k; if (rac) for (let i = 0; i < 3; i++) M[i] += (T[i] - M[i]) * rac; if (suolo) M[1] = max(M[1], suolo(M[0], M[2]) + 0.012); filo(T, M, molle); filo(M, this.sotto(q.u + q.rami[0], q.c, A), molle * 0.4); filo(M, this.sotto(q.u + q.rami[1], q.c, A), molle * 0.4) }
     for (const l of [0, 1]) { const S = l ? 1 : -1; A[0] = S * 1.35; A[1] = FORMA.alta * 0.62; A[2] = 0.95; if (s.su < 0.999) { const c = cos((1 - s.su) * PI / 2), e = sin((1 - s.su) * PI / 2), y = A[1]; A[1] = y * c - A[2] * e; A[2] = y * e + A[2] * c } if (rac) { A[0] *= 1 - rac * 0.8; A[2] += (0.9 - A[2]) * rac; A[1] += (0 - A[1]) * rac } if (suolo) A[1] = max(A[1], suolo(A[0], A[2]) + 0.012)
-      for (const q of FRENI) if (q.l === S) filo(A, this.sotto(q.u, 0.995, E), 0.12 * (1 - s.freni[l]) + molle * 0.5); T[0] = S * (L + 0.05); T[1] = B * 0.92 - giu * 0.35; T[2] = 0.07 + giu * 0.18; filo(T, A, 0.10 * (1 - s.freni[l]) + molle); const m = s.mani?.[l]; if (m) { const x = T[0] - m.x, y = T[1] - m.y, z = T[2] - m.z, l = 0.112 / (hypot(x, y, z) || 1); E[0] = m.x + x * l; E[1] = m.y + y * l; E[2] = m.z + z * l } else { E[0] = T[0]; E[1] = T[1] - 0.05; E[2] = T[2] } filo(E, T, 0.03) }
+      for (const q of FRENI) if (q.l === S) filo(A, this.sotto(q.u, 0.995, E), 0.12 * (1 - s.freni[l]) + molle * 0.5); T[0] = S * (L + 0.05); T[1] = B * 0.92 - giu * 0.35; T[2] = 0.005 + giu * 0.18; filo(T, A, 0.10 * (1 - s.freni[l]) + molle); const m = s.mani?.[l]; if (m) { const x = T[0] - m.x, y = T[1] - m.y, z = T[2] - m.z, l = 0.112 / (hypot(x, y, z) || 1); E[0] = m.x + x * l; E[1] = m.y + y * l; E[2] = m.z + z * l } else { E[0] = T[0]; E[1] = T[1] - 0.05; E[2] = T[2] } filo(E, T, 0.03) }
     this.tubi(D)
   }
   tubi(D) { // mai più sottili di mezzo punto da lontano
-    const r0 = max(0.0008, D * 0.00023), F = this.nodi, P = this.fp.array, N = this.f.attributes.normal.array
+    const r0 = max(0.0008, D * 0.0003), F = this.nodi, P = this.fp.array, N = this.f.attributes.normal.array
     for (let s = 0; s < TRATTI; s++) { const r = s >= GRAPPOLI.length * 3 ? r0 * 1.1 : r0; for (let k = 0; k < NODI; k++) {
       const i = (s * NODI + k) * 3, a = (s * NODI + max(0, k - 1)) * 3, b = (s * NODI + min(NODI - 1, k + 1)) * 3; let tx = F[b] - F[a], ty = F[b + 1] - F[a + 1], tz = F[b + 2] - F[a + 2]; const l = hypot(tx, ty, tz) || 1; tx /= l; ty /= l; tz /= l
       const piano = abs(ty) < 0.9; let ux = piano ? -tz : 0, uy = piano ? 0 : tz, uz = piano ? tx : -ty; const m = hypot(ux, uy, uz) || 1; ux /= m; uy /= m; uz /= m; const vx = ty * uz - tz * uy, vy = tz * ux - tx * uz, vz = tx * uy - ty * ux
@@ -104,7 +104,7 @@ export const seduta = forma('paraSeduta', () => { const P = []; di('tessuto'); P
 /** I cosciali: restano legati al bacino anche quando la seduta si ripiega dietro le gambe. */
 export const cosciali = forma('paraCosciali', () => { const P = []; di('tessuto'); for (const l of [-1, 1]) P.push(cinghia([[l * 0.20, -0.13, -0.20], [l * 0.16, 0.05, -0.17], [l * 0.10, 0.06, -0.14], [l * 0.05, -0.08, -0.12]], 0.040, SCURO), cinghia([[l * 0.205, -0.12, -0.10], [l * 0.21, 0.02, 0.0], [l * 0.208, 0.17, 0.03]], 0.040, ARANCIO)); return cuci(P) })
 /** Una bretella: tre nastri che si aprono verso le tre file di funi, con le maglie d'acciaio in cima e la puleggia del freno. */
-export const bretella = forma('paraBretella', () => { const P = [], B = FORMA.bretelle; for (const i of [0, 1, 2]) { di('tessuto'); P.push(asta([0, 0.02, 0], [0.02 * i, B - 0.02, -0.02 + 0.022 * i], 0.010, i === 0 ? ARANCIO : SCURO, 0.32, 8)); di('zinco'); P.push(anelloDi(0.010, 0.0024, '#c9ced3', [0.02 * i, B - 0.012, -0.02 + 0.022 * i], [0, 0.6, 0], 14)) } P.push(anelloDi(0.012, 0.003, '#8e959a', [0.05, B * 0.92, 0.07], [0, PI / 2, 0], 14)); return cuci(P) })
+export const bretella = forma('paraBretella', () => { const P = [], B = FORMA.bretelle; for (const i of [0, 1, 2]) { di('tessuto'); P.push(asta([0, 0.02, 0], [0.02 * i, B - 0.02, -0.02 + 0.022 * i], 0.010, i === 0 ? ARANCIO : SCURO, 0.32, 8)); di('zinco'); P.push(anelloDi(0.010, 0.0024, '#c9ced3', [0.02 * i, B - 0.012, -0.02 + 0.022 * i], [0, 0.6, 0], 14)) } P.push(anelloDi(0.012, 0.003, '#8e959a', [0.05, B * 0.92, 0.005], [0, PI / 2, 0], 14)); return cuci(P) })
 /** La maniglia del freno: un anello di nastro con l'anima di plastica, da stringere nel pugno. */
 export const maniglia = forma('paraManiglia', () => { di('gomma'); const P = [tondo(0.0115, 0.0115, 0.112, SCURO, [0, 0, 0], [0, 0, PI / 2], 18)]; di('tessuto'); P.push(cordone([[-0.058, 0, 0], [-0.062, 0.030, 0], [-0.046, 0.072, 0], [0, 0.112, 0], [0.046, 0.072, 0], [0.062, 0.030, 0], [0.058, 0, 0]], 0.0042, ARANCIO, 40, 9)); return cuci(P) })
 /** La manica a vento del prato di partenza: il palo resta fermo, la calza si gira e si riempie. */
