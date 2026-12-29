@@ -73,8 +73,8 @@ export class Telefono {
     const visti = new Set([...missioni.filter((M) => x.fatte[M.id]).map((M) => M.chi), ...Object.keys(x.gente), ...this.T.arrivati.map((m) => this.di(m)?.da), ...Object.keys(cerca)])
     return [...visti].map(chiScrive).filter((c) => c && !c.ufficio).map((chi) => {
       const g = x.gente[chi.id], b = g?.b ?? 0, fatte = missioni.filter((M) => M.chi === chi.id && x.fatte[M.id])
-      return { chi, b, umore: b >= 2 ? 'Si fida di te' : b > 0 ? 'Gli piaci' : b < 0 ? 'Ce l’ha con te' : fatte.length ? 'Ti conosce' : 'Sa chi sei', ricordo: b < 0 ? RICORDI[g.perche] ?? 'Non gli è piaciuto come ti sei comportato.' : fatte.length ? `Con te: ${fatte.map((M) => M.titolo).join(', ')}.` : 'Non avete ancora fatto niente insieme.', cerca: cerca[chi.id] ?? null }
+      return { chi, b, umore: b >= 2 ? 'Si fida di te' : b > 0 ? 'Vi trovate bene' : b < 0 ? 'Ce l’ha con te' : fatte.length ? 'Ti conosce' : 'Sa chi sei', ricordo: b < 0 ? RICORDI[g.perche] ?? 'L’ultima volta è finita male.' : fatte.length ? `Con te: ${fatte.map((M) => M.titolo).join(', ')}.` : 'Non avete ancora fatto niente insieme.', cerca: cerca[chi.id] ?? null }
     }).sort((a, b) => !!b.cerca - !!a.cerca || b.b - a.b || a.chi.nome.localeCompare(b.chi.nome))
   }
 }
-const RICORDI = { urto: 'Gli sei andato addosso e non ti sei fermato.', lasciato: 'Aveva bisogno di aiuto e l’hai lasciato lì.' }
+const RICORDI = { urto: 'Uno scontro in pista, e non ti sei fermato.', lasciato: 'Serviva aiuto e hai tirato dritto.' }

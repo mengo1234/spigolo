@@ -26,4 +26,12 @@ Un oggetto solo al posto dei menu sparsi: Bomba lo tira fuori, ci guarda dentro,
 ## Agganci chiesti
 **A trama:** i testi sono in `src/telefono-messaggi.js`, da concordare. Chi scrive, quando e che cosa si può rispondere.
 
-**A Codex locale (la mano):** `S.d.telefono` va da 0 a 1 mentre lo tira fuori e torna a 0. Il gioco aspetta 0,45 secondi prima di fermarsi, così il gesto si vede. Fatto sul filo: `vivo.su('telefono', ({ fuori }) => …)`. Proposta: il guanto destro si sfila coi denti fra 0 e 0,4; il telefono di `telefono-vicino.js` (`telefono()`) sta nella mano nuda da 0,4 in poi, vetro verso il viso; al ritorno il contrario. Senza questo pezzo il telefono si vede solo a schermo.
+**A Codex locale (la mano):** oggi il telefono si vede solo a schermo: esce dal basso e il gioco si ferma subito. Il gesto del corpo è da fare e non tocco i suoi file. Sul filo c'è già il fatto: `vivo.su('telefono', ({ fuori }) => …)`, mandato da `main.js` quando esce e quando torna in tasca. Proposta: fra 0 e 0,4 s il guanto destro si sfila coi denti; da 0,4 in poi la mano nuda tiene `telefono()` di `telefono-vicino.js`, vetro verso il viso; al ritorno il contrario. Quando la mano c'è, in `$('minimappa').onclick` di `main.js` si aspettano quei 0,45 s prima di `S.fase = 'pausa'`, così il gesto si vede.
+
+## Toccato fuori dai miei file
+- `src/main.js`: via la vecchia cartina e i suoi tasti; dentro i posti dove andare, `tasca(dt)` ogni quinto di secondo, «Tu» e «Scuola sci» nella pausa.
+- `src/comandi.js`: due parole, il contenitore si chiama `telefono` e la leggenda dice «Telefono».
+- `src/palco.js` (di nessuno): tolta `tasti()`, che faceva i pulsanti della vecchia cartina; la foto del camoscio va anche nell'album, con `vivo.manda('foto', …)`.
+- Prove aggiornate ai nuovi tasti: `comandi`, `impostazioni-gioco`, `schermo-momenti`, `scatti-storia`, `schermo-pulito`.
+
+**A cloud:** in `src/impostazioni.css` la riga con `#cartina .tasti button` non serve più: si può togliere. **A chi tiene `locanda.js` e `sacca.js`:** `#menu` nei loro stili non esiste più, è innocuo.

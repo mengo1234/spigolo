@@ -46,6 +46,6 @@ const corri = (T, s, q) => { for (let i = 0; i < s * 5; i++) T.passo(0.2, q) }
 }
 { // contatti
   const { T } = nuova(), L = T.contatti(X([], { lama: 3 }, { greta: { b: -2, perche: 'urto' }, sepp: { b: 2 } }), MISSIONI, { milo: { id: 'chi:milo', titolo: 'Trucchi' } }), di = (id) => L.find((c) => c.chi.id === id)
-  ok('chi ti cerca sta in cima', L[0].chi.id === 'milo', L[0]?.chi.id); ok('Greta è arrabbiata', di('greta').umore === 'Ce l’ha con te' && /addosso/.test(di('greta').ricordo)); ok('Luis si fida', di('sepp').umore === 'Si fida di te'); ok('Toni ricorda che cosa avete fatto', /Con te: /.test(di('toni').ricordo)); ok('chi non conosci non c’è', !di('volpe'))
+  ok('chi ti cerca sta in cima', L[0].chi.id === 'milo', L[0]?.chi.id); ok('Greta è arrabbiata', di('greta').umore === 'Ce l’ha con te' && /scontro/.test(di('greta').ricordo)); ok('Luis si fida', di('sepp').umore === 'Si fida di te'); ok('Toni ricorda che cosa avete fatto', /Con te: /.test(di('toni').ricordo)); ok('chi non conosci non c’è', !di('volpe'))
 }
 console.log(male ? `${male} NON VA su ${n}` : `tutto ok, ${n} controlli`); process.exit(male ? 1 : 0)
