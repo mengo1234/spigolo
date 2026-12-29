@@ -247,6 +247,14 @@ Registrato in partita sui Mac (giri annotati sopra), **mai ascoltato da una pers
 - **A strade:** la radio parte da sola quando `giro.mezzo.q.auto` è vero. Sul telefono manca il pulsante per cambiare stazione: `vivo.manda('radio', { cambia: true })`.
 - **A schermo:** il riquadro `#radioBox` sta a sinistra, a metà altezza, e appare per pochi secondi: se dà fastidio ad altro, spostatelo.
 
+## Nessuna battuta muta (29 dicembre 2026, sera, ramo `claude/spigolo-annunci`)
+- **23 annunci di fine missione** (`storia26-premi`), voce F3 come quelli di `premi`, testi della trama: `strumenti/incidi-annunci.py`, `strumenti/battute-annunci.json`. Parole riconosciute tutte.
+- **26 frasi con cui chi dà una missione ti riaccoglie** (`storia26-ripresa-0`): 14 erano mute e nessun elenco le vedeva, le altre 12 avevano ancora la voce di serie. Ognuno ha una frase sua, col tu o col lei giusto: `strumenti/battute-riprese.json`.
+- **12 battute della storia rifatte:** parole ripetute, tono che saltava di un'ottava.
+- **Controllo nuovo:** `strumenti/controlla-incise.py` confronta i suoni, non le lettere, e guarda anche tono e velocità. Ha trovato frasi in cui la voce continuava a borbottare dopo un «Grazie.» detto da solo: quelle si incidono in un fiato (terzo numero nell'elenco dei rifacimenti di `timbri.py`).
+- `strumenti/pacchi-storia.py` ricomprime solo i pacchetti cambiati, controlla il picco dopo la compressione, rifà le `aperture` delle voci di paese e lascia stare `storia26-premi`. Dopo ogni montaggio: `node strumenti/allinea-parlato.mjs --nuove`.
+- Mai sentite in partita: controllate da un programma, da giudicare a orecchio.
+
 ## I sei passanti con una voce sola (29 dicembre 2026, sera, ramo `claude/spigolo-passanti`)
 - **2.094 frasi rifatte**, 154 pacchetti, 75 minuti di parlato: ognuno dei sei ha la stessa voce che ha nella storia. Fabio ha ascoltato il campione (`prove/ascolto-passanti.html`) e ha detto «Vanno bene, incidi».
 - Incise online con Supertonic 3 (`strumenti/battute-passanti.json`, `strumenti/timbri.py`), montate da `strumenti/pacchi-passanti.py`. Rifatte 49 che non convincevano, e 8 di queste una seconda volta. I pacchetti scendono da 62 a 52 MB.
