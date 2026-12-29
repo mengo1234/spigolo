@@ -21,4 +21,4 @@ for (const [tipo, seme, testa] of [['sciatore', 0, 0], ['sciatore', 3, 1], ['sci
   assert.equal(su, giu ? 0 : 1, 'il cappuccio non arriva in fondo'); peggio = Math.max(peggio, lontana); console.log(tipo, seme, giu ? 'giù' : 'su', 'mano–orlo al massimo cm', (lontana * 100).toFixed(1), riga.join(' '))
 }
 console.log('peggio cm', (peggio * 100).toFixed(1), 'passo più lungo della mano in un quadro cm', (salto * 100).toFixed(1), 'salita più svelta in un quadro', scatto.toFixed(3))
-assert(peggio < .05, 'la mano non tiene la stoffa'); assert(salto < .06, 'la mano scatta')
+assert(peggio < .05, 'la mano non tiene la stoffa'); assert(salto < .06, 'la mano scatta'); assert(scatto < .045, 'la stoffa scatta')

@@ -51,6 +51,12 @@ function controlla(z) {
   assert.equal(z.n-spigoli.size/2+z.m/3,2)
 }
 const pezzi = cappucciGiacca(K.INDICE)
+// Il diritto sta fuori e la fodera dentro: il volume del guscio, coi triangoli che guardano fuori, è positivo
+for (const g of pezzi) for (const z of [g,g.trapunta,g.felpa,g.giaccone]) if (z) {
+  let vol=0; const q=(k)=>new Vector3().fromArray(z.i16,k*11).multiplyScalar(SCALA)
+  for (let i=0;i<z.i.length;i+=3) vol+=q(z.i[i]).dot(q(z.i[i+1]).cross(q(z.i[i+2])))/6
+  assert(vol>1e-4,'la stoffa è rovesciata')
+}
 for (const g of pezzi) for (const z of [g,g.trapunta,g.felpa,g.giaccone]) if (z) controlla(z)
 
 // Stesse matrici delle ossa inviate al vertice. Misuriamo anche la
