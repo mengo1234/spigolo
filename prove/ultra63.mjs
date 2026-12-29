@@ -5,6 +5,7 @@ import puppeteer from 'puppeteer-core'
 import { execFile } from 'node:child_process'
 import { mkdirSync, readFileSync, writeFileSync, appendFileSync } from 'node:fs'
 import { promisify } from 'node:util'
+import { conti } from './conti-giro.mjs'
 import { cadenza } from './cadenza62.mjs'
 
 const env = { ...process.env, MISURA:'1920x1080', LIVELLO:'ultra', SU:'spento', ATTESA:process.env.ATTESA??'3', SPRECHI:'', TRATTO62:'', NEVE62:'' }
@@ -39,10 +40,17 @@ try {
   async function tratto(i,etichetta) {
     await modalita(etichetta[0]==='A')
     const id=nome+'-'+i+'-'+etichetta
-    await esegui('prove/giro-fluido.mjs','giro',id,String(secondi))
-    const {posti,dati}=leggi(dir+id+'-'+env.MISURA), c=posti[posto]
-    const {q,fine}=await p.evaluate(()=>({q:window.__giro.q.slice(2).filter(o=>o.t>0),fine:window.__giro.dati()}))
-    if (q.length!==c.quadri || !nativa(dati) || !nativa(fine)) throw Error('Misura incompleta o dimensioni diverse in '+id)
+    const {dati,fine,intervalli}=await p.evaluate(async (posto,attesa,durata)=>{
+      const F=window.__giro
+      await F.vai(posto)
+      await new Promise(r=>setTimeout(r,attesa*1000))
+      const dati=F.dati()
+      const intervalli=await F.conta(durata)
+      return {dati,fine:F.dati(),intervalli}
+    },posto,Number(env.ATTESA),secondi)
+    const c=conti(intervalli), q=intervalli.slice(2).filter(o=>o.t>0)
+    if (!nativa(dati) || !nativa(fine)) throw Error('Dimensioni diverse in '+id+JSON.stringify({dati,fine}))
+    writeFileSync(dir+id+'-'+env.MISURA+'.json',JSON.stringify({dati,fine,intervalli}))
     const ritmo=cadenza(q.map(o=>o.t)), lettureGPU=q.filter(o=>o.g>0).length
     const gpuValida=!!c.gpu && lettureGPU>=.8*c.quadri
     if (!gpuValida) { c.gpu=null; c.gpu99=null }
@@ -66,6 +74,16 @@ try {
         log((moto?'moto':'fermo')+' '+JSON.stringify({ripetibile,rgba,triangoli:[a.triangoli,b.triangoli,c.triangoli]}))
       }
     }
+    // Chiudendo una sessione CDP Chrome può tornare alla misura della
+    // finestra. Per tutti i tratti mantieni un solo viewport e ridimensiona
+    // anche la tela già allocata prima della prima misurazione.
+    const cd=await p.createCDPSession()
+    await cd.send('Emulation.setDeviceMetricsOverride',{width:1920,height:1080,deviceScaleFactor:1,mobile:false})
+    await p.waitForFunction(()=>innerWidth===1920 && innerHeight===1080)
+    await p.evaluate(()=>{
+      window.__giro.regola('ultra','spento')
+      window.__s.scena.dimensiona()
+    })
     out.dati=foto[0].dati
     salva(out)
     for (let i=1;i<=serie;i++) {
