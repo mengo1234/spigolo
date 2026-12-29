@@ -1,0 +1,26 @@
+# Armi in mano (ramo `claude/spigolo-armi-mano`)
+
+## 29 dicembre 2026 — ricarica vera, fucile a pompa, cinque armi, mitraglietta e lanciavernice
+**Stato: visto nello studio Node (posa, taglia e maglie vere, luce semplice). Non visto in partita. Aspetta il giudizio della regia sul foglio, poi `su-main`.**
+
+- `src/ricarica-armi.js`: una sola sequenza di momenti, letta da mano, pezzi e suoni. `ciclo(id)` è il gesto fra un colpo e l'altro (pompa, caccia).
+- `src/arma-in-mano.js` (nuovo): dai momenti ai posti delle due mani e ai pezzi che si muovono. I pezzi sono quelli veri di oggetti (`muovi` di armi-modelli.js): cartuccia, caricatore, serbatoio, canne, otturatore e tamburo si vedono in mano e nell'arma. `SORREGGE`: la sinistra attorno al pugno della pistola e sull'impugnatura del lanciavernice.
+- `src/armi.js`: munizioni dentro l'arma (`a.dentro`) e in tutto (`a.colpi`); si ricarica da sola quando è vuota, o quando la abbassi con metà colpi o meno; caduta e trick interrompono e resta quello già infilato; con la pompa e il fucile da caccia si può sparare a metà ricarica. Rinculo che passa alla spalla e al busto, dito fuori dal grilletto finché non si mira, cambio arma dallo zaino.
+- `a-piedi.js`, `tavola-posa.js`, `sciatore.js`: una riga ciascuno, perché a piedi e sulla tavola busto e testa seguano chi mira o ricarica (`p.inPiedi`).
+- Bastoncini: non spariscono più mirando, pendono dal polso.
+
+**Cambi di gioco da sapere:** pistola da 9 a 14 colpi (7 per caricatore), fucile da caccia da 5 a 8 (4 per volta), per avere una scorta da ricaricare. Le altre hanno gli stessi colpi di prima. La doppietta ora ricarica con le mani (1,8 s) invece di aspettare 1,6 s.
+Pompa e mitraglietta si trovano nei cubi (peso 0,018 e 0,01): oggetti ha guardato i modelli nello studio. Per non far salire le armi e le quattro granate nuove oltre il 35 % dei cubi, i pesi delle armi di prima sono scesi: caccia, doppietta e biathlon da 0,035 a 0,022, sparaneve da 0,045 a 0,03. Il lanciavernice aspetta la vernice di furto-auto.
+Bossoli e caricatori a terra li fa `src/resti-armi.js`; lo zaino mostra anche i pezzi mobili; i suoni si preparano quando l'arma arriva in mano (`suoni.prepara`).
+
+**Ritocchi chiesti dalla regia:** la raffica ora si legge: a ogni colpo una botta secca sull'arma, e la canna sale di circa 8° mentre la spalla destra arretra; lasciato il grilletto torna giù (`calcia` e `riprende` in armi.js, prova `raffica`). È solo figura: i colpi vanno sempre dove punta il mirino. Il lanciavernice si imbraccia sotto l'ascella: il serbatoio resta sotto il mento.
+
+**Corpo e arma non si attraversano (chiesto da Fabio):** `src/arma-corpo.js` (nuovo). `respingi` spinge l'arma fuori da busto, zaino, testa e braccia libere; `gomito` sceglie il gomito che non fa passare il braccio nell'arma né nel petto e lascia dritto il polso. La mano destra aspetta al fianco e l'arma le arriva nel palmo. In ricarica l'arma sta davanti al petto con la canna alta; lo sparaneve si corica e si scosta solo mentre ci versi la neve. Nel biathlon la leva la tira la destra. In `sciatore.js` tre parole: chi tiene un'arma può dire il gomito come punto (`T.gomito`, `T.oltre`).
+Prova nuova `node prove/arma-corpo.mjs [armi] [modi] [tutto]`: misura sulle maglie vere, otto armi per piedi, sci e tavola, dalla schiena alla mira in cinque direzioni, colpo e ricarica. Da ferma l'arma può solo schiacciare la giacca (fino a 2 cm); in movimento un contatto è ammesso solo di passaggio, mai oltre 6,5 cm. All'inizio erano oltre 120 contatti, fino a 18 cm.
+Costo in Node: circa 0,3–0,5 ms con l'arma sulla schiena, 0,4–0,8 in mira, 0,6–1,4 in ricarica; il primo quadro della prima ricarica circa 25 ms, una volta sola per arma.
+Resta: la piega del pollice destro sta dentro il legno di pompa (15 mm) e fucile da caccia (23 mm); non si vede da fuori.
+
+**Prove:** `arma-in-mano` (otto armi × piedi, sci, tavola; mano sotto 7 m/s e a meno di 4 cm dal posto; pompa interrotta spara dopo 0,33 s; nessuna arma spara verso un bambino), `ricarica-armi`, `zaino-armi`, `armi conti`, `protetti-urti`. Foto: `prove/foto-ricarica.mjs`, `prove/foto-prese.mjs`. `armi conti` ora lascia più colpi alle armi a raffica e a getto (al massimo due cariche).
+**Costo:** quello scritto sopra, misurato in Node su un PC occupato. In partita e sulla scheda video non è misurato.
+
+**Mancano:** I bossoli e il caricatore a terra suonano sempre «neve», anche in paese. Nessun tasto per ricaricare a mano: il comando `ricarica` c'è, ma in `comandi.js` non è legato a niente.
