@@ -396,8 +396,8 @@ export class Sciatore {
         go.lerp(piegaIn(sp, q, 0.31, 0.3, V((i ? 1 : -1) * 0.9, 0.1, 0.5)), presa); ma.lerp(q, presa)
       }
       if (kT(i) > 0) { // la mano sta dove dice chi tiene la cosa: da lì si trova il polso, e dal polso il braccio
-        const t = T[i], gt0 = t.q ? null : piegaIn(sp, t.p, 0.285, 0.25 + PUGNO, t.polo), q = t.q ?? inPugno(t.asse, t.p.clone().sub(gt0).normalize()), w = V(POLSO.x * (i ? 1 : -1), POLSO.y, POLSO.z).applyQuaternion(q).add(t.p); (this.giroMano ??= [])[i] = q
-        go.lerp(t.sci ? w.clone().add(t.polo) : piegaIn(sp, w, 0.285, 0.25, t.polo), kT(i)); ma.lerp(w, kT(i))
+        const t = T[i], gt0 = t.q ? null : t.gomito ?? piegaIn(sp, t.p, 0.285, 0.25 + PUGNO, t.polo), q = t.q ?? inPugno(t.asse, t.p.clone().sub(gt0).normalize()), w = V(POLSO.x * (i ? 1 : -1), POLSO.y, POLSO.z).applyQuaternion(q).add(t.p); (this.giroMano ??= [])[i] = q
+        go.lerp(t.oltre ?? (t.sci ? w.clone().add(t.polo) : piegaIn(sp, w, 0.285, 0.25, t.polo)), kT(i)); ma.lerp(w, kT(i))
       }
       gomiti.push(go); manine.push(ma); poli.push(C && (!(kT(i) > 0) || T[i].piano) && !(presa > 0) ? C.poli_?.[i] ?? null : null)
       const pre = sp.clone().addScaledVector(assS, i ? -0.05 : 0.05)

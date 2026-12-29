@@ -1,6 +1,7 @@
 // Le mani e i pezzi dell'arma durante la ricarica: dai momenti di ricarica-armi.js escono due file di posti (mano sinistra, mano destra) e quanto è mosso ogni pezzo.
 // Il modello, se li ha, porta userData.pezzi = { nome: Object3D col perno nell'origine } e userData.mosse = { nome: { p, r } } (dove va il pezzo quando è tutto mosso). Se mancano si usano i POSTI di qui.
 import * as THREE from 'three'
+import { gomito } from './arma-corpo.js'
 import { POLSO } from './mani-addosso.js'
 import { muovi } from './armi-modelli.js'
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), v3 = (a) => new THREE.Vector3(...a), UNO = V(1, 1, 1)
@@ -14,7 +15,7 @@ export const POSTI = {
   pistola: { asse: [0, 1, -.19], leva: [0, .06, .026], pezzoLeva: 'otturatore', tiene: 'caricatore', presaLeva: 'carrello' },
   biathlon: { asse: [0, 1, 0], leva: [.043, .062, .014], pezzoLeva: 'otturatore', tiene: 'caricatore', presaLeva: 'pomello' },
   mitraglietta: { asse: [0, 1, -.06], leva: [-.034, .061, -.06], pezzoLeva: 'otturatore', tiene: 'caricatore', presaLeva: 'pomello' },
-  neve: { porta: [0, .225, .075], da: [0, .33, .13], asse: [0, 1, 0], leva: [0, .262, -.07], pezzoLeva: 'tamburo', tiene: 'munizione', presaLeva: 'pomello', presa: 'pallaNeve' },
+  neve: { porta: [0, .225, .075], da: [0, .35, .05], asse: [0, 1, 0], leva: [0, .272, -.07], pezzoLeva: 'tamburo', tiene: 'munizione', presaLeva: 'pomello', presa: 'pallaNeve' },
   vernice: { asse: [0, 1, 0], tiene: 'serbatoio', scende: .09 },
 }
 const PRESE_COSE = { munizione: 'cartuccia', caricatore: 'caricatore', serbatoio: 'bottiglia' }, presaDi = (P) => P.presa ?? PRESE_COSE[P.tiene]
@@ -43,7 +44,7 @@ export function chiavi(S, id) {
     else if (x.pezzo === 'canne') { pezzo('canne', t(x.nome === 'apre' ? .15 : .1), x.nome === 'apre' ? 0 : 1); pezzo('canne', t(x.nome === 'apre' ? .85 : .7), x.nome === 'apre' ? 1 : 0); if (x.nome === 'chiude') mani.S.push([t(.12), 'avanti'], [t(1), 'avanti']) }
     else if (x.nome === 'arma') { if (x.mano === 'D') M.push([t(0), 'pugno']); M.push([t(.28), 'leva0'], [t(.6), 'leva1'], [t(.94), 'leva0']); pezzo(x.pezzo, t(.28), 0); pezzo(x.pezzo, t(.6), 1); pezzo(x.pezzo, t(x.pezzo === 'pompa' ? .94 : .72), 0); if (x.mano === 'D') M.push([t(1), 'pugno']) }
     else if (x.nome === 'apre') { if (x.mano === 'D') M.push([t(0), 'pugno']); M.push([t(.38), 'leva0'], [t(.7), 'leva1']); if (x.mano === 'D') M.push([t(1), S.ciclo ? 'leva1' : 'pugno']); pezzo(x.pezzo, t(.38), 0); pezzo(x.pezzo, t(.7), 1) }
-    else if (x.nome === 'chiude') { M.push([t(.36), 'leva1'], [t(.7), 'leva0']); if (x.mano === 'D') M.push([t(1), 'pugno']); pezzo(x.pezzo, t(.36), 1); pezzo(x.pezzo, t(.7), 0) }
+    else if (x.nome === 'chiude') { const era = M.at(-1)[1]; if (era === 'pugno' || era === 'avanti') M.push([t(0), era]); /* fin lì la mano resta dov'era, non ci striscia per tutta la ricarica */ M.push([t(.36), 'leva1'], [t(.7), 'leva0']); if (x.mano === 'D') M.push([t(1), 'pugno']); pezzo(x.pezzo, t(.36), 1); pezzo(x.pezzo, t(.7), 0) }
     else if (x.nome === 'torna') { mani.S.push([t(1), 'avanti']); mani.D.push([t(1), 'pugno']) } }
   return { mani, pezzi, tiene, vola, P }
 }
@@ -53,9 +54,11 @@ export const quanto = (L, t) => { if (!L) return 0; const [a, b, u] = fra(L, t);
 
 const M1 = new THREE.Matrix4(), Qr = new THREE.Quaternion(), GIU = V(0, 1, 0)
 /** La mano su una cosa tonda può arrivarci da ogni parte: qui si sceglie una volta sola il giro che lascia il polso più dritto, e resta quello. */
-function giroComodo(tu, i, nome, M, spalla, polo) {
-  let meglio = 0, voto = 1e9
-  for (let k = 0; k < 24; k++) { const a = k / 24 * Math.PI * 2, H = tu.dita.per(i, nome, M1.copy(M).multiply(new THREE.Matrix4().makeRotationY(a))), w = V(POLSO.x * (i ? 1 : -1), POLSO.y, POLSO.z).applyQuaternion(H.q).add(H.p), d = w.clone().sub(spalla), l = Math.min(.52, d.length()), h = Math.sqrt(Math.max(0, .285 ** 2 - (l / 2) ** 2)); d.normalize(); const n = polo.clone().addScaledVector(d, -polo.dot(d)).normalize(), go = spalla.clone().addScaledVector(d, l / 2).addScaledVector(n, h), fo = w.sub(go).normalize(), av = V(0, 0, -1).applyQuaternion(H.q), q = av.angleTo(fo); if (q < voto) { voto = q; meglio = a } }
+function giroComodo(tu, i, nome, M, spalla, polo, g, C) {
+  let meglio = 0, voto = 1e9, base = 0
+  for (let k = 0; k < 14; k++) { // dodici giri larghi, poi i due vicini al migliore: questo conto cade tutto in un quadro
+    if (k === 12) { base = meglio } const a = k < 12 ? k / 6 * Math.PI : base + (k === 12 ? -1 : 1) * Math.PI / 12, H = tu.dita.per(i, nome, M1.copy(M).multiply(new THREE.Matrix4().makeRotationY(a))), w = V(POLSO.x * (i ? 1 : -1), POLSO.y, POLSO.z).applyQuaternion(H.q).add(H.p), lungo = Math.max(0, w.distanceTo(spalla) - .56) * 9; if (lungo >= voto) continue; const m = { tetto: voto - lungo }
+    gomito(spalla, w, polo.clone(), g, C.punti ?? [], C.corpo, m, 1, w.clone().sub(H.p).normalize()); const q = m.costo + lungo; if (q < voto) { voto = q; meglio = a } }
   return meglio
 }
 
@@ -84,7 +87,7 @@ export class ArmaInMano {
     if (nome === 'avanti') return { avanti: true }
     if (nome === 'pugno') return { pugno: true }
     const cosa = presaDi(P), lungo = (a) => new THREE.Quaternion().setFromUnitVectors(GIU, v3(a).normalize()), nel = (p, q, presa) => ({ M: new THREE.Matrix4().compose(v3(p).applyQuaternion(g.quaternion).add(g.position), g.quaternion.clone().multiply(q), UNO), presa })
-    if (nome === 'tasca') return { M: new THREE.Matrix4().compose(C.petto.clone().addScaledVector(C.assS, -.175).addScaledVector(C.su, -.36).addScaledVector(C.fronte, .13), new THREE.Quaternion().setFromUnitVectors(GIU, C.fronte.clone().multiplyScalar(.8).addScaledVector(C.su, .6).normalize()), UNO), presa: cosa }
+    if (nome === 'tasca') return { M: new THREE.Matrix4().compose(C.petto.clone().addScaledVector(C.assS, -.19).addScaledVector(C.su, -.36).addScaledVector(C.fronte, .19 + C.corpo.onda.z * .2), new THREE.Quaternion().setFromUnitVectors(GIU, C.fronte.clone().multiplyScalar(.8).addScaledVector(C.su, .6).normalize()), UNO), presa: cosa }
     if (nome === 'dentro') return nel(this.stretta(U).dentro, lungo(P.asse), cosa)
     if (nome === 'da') return nel(this.stretta(U).da, lungo(P.asse), cosa)
     const k = nome === 'leva1' ? 1 : 0, o = U.pezzi[P.pezzoLeva], L = v3(P.leva).sub(o.userData.casa); muovi(g, P.pezzoLeva, k); L.applyQuaternion(o.quaternion).add(o.position) // la leva sta dove la porta il pezzo
@@ -96,14 +99,16 @@ export class ArmaInMano {
     for (const [i, h] of ['S', 'D'].entries()) {
       const [a, b, u] = fra(this.K.mani[h], t), A = this.mano(a, i, tu, g, C, avanti, pugno), B = a === b ? A : this.mano(b, i, tu, g, C, avanti, pugno); if (!A.q || !B.q) continue
       const p = A.p.clone().lerp(B.p, u), q = A.q.clone().slerp(B.q, u), corsa = A.p.distanceTo(B.p); if (a !== b && corsa > .14) p.addScaledVector(C.fronte, Math.sin(Math.PI * u) * Math.min(.05, corsa * .16)) // passa davanti alla giacca, non dentro
+      if (i && a !== b && (a === 'pugno' || b === 'pugno')) p.addScaledVector(V(1, 0, 0).applyQuaternion(g.quaternion), Math.sin(Math.PI * u) * .05) // dall'impugnatura alla leva e ritorno: attorno al calcio
+      if (a !== b && !i && b === 'avanti' && corsa > .14) p.addScaledVector(V(-1, 0, 0).applyQuaternion(g.quaternion), Math.sin(Math.PI * u) * (this.id === 'neve' ? .13 : .04)) // e torna sull'astina girando di fianco all'arma
       T[i].p.copy(p); (T[i].q ??= new THREE.Quaternion()).copy(q); T[i].presa = (u < .5 ? A : B).presa
     }
     this.pezziOra(g, tu, T)
   }
   mano(nome, i, tu, g, C, avanti, pugno) {
     const P = this.posto(nome, g, C); if (P.avanti) return { presa: 'canna', ...avanti(P.sposta) }; if (P.pugno) return { ...pugno(), presa: 'guardia' }
-    const l = i ? 1 : -1, polo = C.assS.clone().multiplyScalar(l * .55).addScaledVector(C.su, -1), chiave = `${this.id}${nome}${i}`; let a = this.giri.get(chiave)
-    if (a === undefined) { a = giroComodo(tu, i, P.presa, P.M, C.petto.clone().addScaledVector(C.assS, l * .172), polo); this.giri.set(chiave, a) }
+    const l = i ? 1 : -1, polo = C.assS.clone().multiplyScalar(l * .55).addScaledVector(C.su, -1), chiave = `${this.id}${nome.replace(/[01]$/, '')}${i}` /* la leva avanti e indietro si tiene con la stessa mano */; let a = this.giri.get(chiave)
+    if (a === undefined) { a = giroComodo(tu, i, P.presa, P.M, C.petto.clone().addScaledVector(C.assS, C.corpo.s[i].x).addScaledVector(C.su, C.corpo.s[i].y).addScaledVector(C.fronte, C.corpo.s[i].z), polo, g, C); this.giri.set(chiave, a) }
     const H = tu.dita.per(i, P.presa, P.M.multiply(new THREE.Matrix4().makeRotationY(a))); return { p: H.p.clone(), q: H.q.clone(), presa: P.presa }
   }
   pezziOra(g, tu, T) {

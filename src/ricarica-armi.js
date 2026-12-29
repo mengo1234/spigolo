@@ -3,10 +3,10 @@
 // Nomi: apre, stacca, butta, prende, infila, chiude, arma, torna. Prova: node prove/ricarica-armi.mjs
 const m = (nome, dura, pezzo, mano = 'S') => ({ nome, dura, pezzo, mano })
 /** prima: una volta all'inizio · giro: una volta per ogni munizione (solo dove si infilano una alla volta) · fine: per chiudere · vuota: in più quando non c'era più niente in canna. */
-const A_CARICATORE = (k, arma = 'otturatore') => ({ prima: [m('stacca', .22 * k, 'caricatore'), m('butta', .2 * k, 'caricatore'), m('prende', .42 * k, 'caricatore'), m('infila', .34 * k, 'caricatore')], vuota: [m('arma', .3 * k, arma)], fine: [m('torna', .24 * k, null)] })
+const A_CARICATORE = (k, arma = 'otturatore', chi = 'S') => ({ prima: [m('stacca', .22 * k, 'caricatore'), m('butta', .2 * k, 'caricatore'), m('prende', .42 * k, 'caricatore'), m('infila', .34 * k, 'caricatore')], vuota: [m('arma', .3 * k, arma, chi)], fine: [m('torna', .24 * k, null)] })
 export const RICARICHE = {
   pistola: A_CARICATORE(1),
-  biathlon: A_CARICATORE(1.25),
+  biathlon: A_CARICATORE(1.25, 'otturatore', 'D'), // la leva sta a destra: la tira la destra
   mitraglietta: A_CARICATORE(1.1),
   caccia: { prima: [m('apre', .3, 'otturatore', 'D')], giro: [m('prende', .34, 'munizione'), m('infila', .26, 'munizione')], fine: [m('chiude', .32, 'otturatore', 'D'), m('torna', .22, null)] },
   pompa: { prima: [], giro: [m('prende', .32, 'munizione'), m('infila', .28, 'munizione')], vuota: [m('arma', .42, 'pompa')], fine: [m('torna', .2, null)] },

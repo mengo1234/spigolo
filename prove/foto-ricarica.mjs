@@ -1,4 +1,4 @@
-// Le armi in mano, a strisce, da due lati, senza browser: node prove/foto-ricarica.mjs <foglio.png> <arma> [piedi|sci|tavola] [ricarica|mezza|colpo|cambio] [vicino]
+// Le armi in mano, a strisce, da due lati, senza browser: node prove/foto-ricarica.mjs <foglio.png> <arma> [piedi|sci|tavola] [ricarica|mezza|colpo|cambio|imbraccia] [vicino]
 // Disegna in Node maglie e posa vere del gioco; luce e colori sono semplici. Due righe: da davanti a destra, da davanti a sinistra.
 import { Vector3, Group } from 'three'
 import { tu, posaIdeale } from './giocatore-nodo.mjs'
@@ -24,7 +24,7 @@ if (modo === 'piedi') { ped = new Pedone({ altezza: () => 0, urto: () => null, p
 const vesti = (p) => { armi.vesti(p); return p }
 let lx = 0, k = 0, via = null, dura = 2; const quando = []
 for (let f = 0; f < 60 * 14 && k < n; f++) { const t = f * dt; scena.t = t
-  if (f === 60) { if (cosa === 'ricarica') { armi.arma.dentro = 0; armi.arma.colpi = ARMI[id].colpi - ARMI[id].dentro } if (cosa === 'mezza') { armi.arma.dentro = Math.max(1, Math.floor(ARMI[id].dentro / 2)); armi.carica() } if (cosa === 'colpo') armi.comando({ che: 'mira', giu: true, dx: 0, dy: 0 }); if (cosa === 'cambio') armi.equipaggia(armi.zaino[0]) }
+  if (f === 60) { if (cosa === 'ricarica') { armi.arma.dentro = 0; armi.arma.colpi = ARMI[id].colpi - ARMI[id].dentro } if (cosa === 'mezza') { armi.arma.dentro = Math.max(1, Math.floor(ARMI[id].dentro / 2)); armi.carica() } if (cosa === 'colpo' || cosa === 'imbraccia') armi.comando({ che: 'mira', giu: true, dx: 0, dy: 0 }); if (cosa === 'cambio') armi.equipaggia(armi.zaino[0]) }
   if (cosa === 'colpo' && f === 130) armi.comando({ che: 'spara', giu: true }); if (cosa === 'colpo' && f === (ARMI[id].raffica || ARMI[id].getto ? 130 + 60 * +(process.env.TIENI ?? .85) : 132)) armi.comando({ che: 'spara', giu: false })
   armi.passo(S, dt, scena, null)
   if (via === null && ((cosa === 'ricarica' || cosa === 'mezza') ? armi.ric : f === (cosa === 'colpo' ? 126 : 60))) { via = f; dura = armi.ric ? armi.ric.S.durata + .75 : cosa === 'colpo' ? .9 : 1.5 }

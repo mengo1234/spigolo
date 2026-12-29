@@ -13,6 +13,8 @@
 Pompa e mitraglietta si trovano nei cubi (peso 0,018 e 0,01): oggetti ha guardato i modelli nello studio. Per non far salire le armi e le quattro granate nuove oltre il 35 % dei cubi, i pesi delle armi di prima sono scesi: caccia, doppietta e biathlon da 0,035 a 0,022, sparaneve da 0,045 a 0,03. Il lanciavernice aspetta la vernice di furto-auto.
 Bossoli e caricatori a terra li fa `src/resti-armi.js`; lo zaino mostra anche i pezzi mobili; i suoni si preparano quando l'arma arriva in mano (`suoni.prepara`).
 
+**Ritocchi chiesti dalla regia:** la raffica ora si legge: a ogni colpo una botta secca sull'arma, e la canna sale di circa 8° mentre la spalla destra arretra; lasciato il grilletto torna giù (`calcia` e `riprende` in armi.js, prova `raffica`). È solo figura: i colpi vanno sempre dove punta il mirino. Il lanciavernice si imbraccia sotto l'ascella: il serbatoio resta sotto il mento.
+
 **Prove:** `arma-in-mano` (otto armi × piedi, sci, tavola; mano sotto 7 m/s e a meno di 4 cm dal posto; pompa interrotta spara dopo 0,33 s; nessuna arma spara verso un bambino), `ricarica-armi`, `zaino-armi`, `armi conti`, `protetti-urti`. Foto: `prove/foto-ricarica.mjs`, `prove/foto-prese.mjs`. `armi conti` ora lascia più colpi alle armi a raffica e a getto (al massimo due cariche).
 **Costo:** circa 0,01 ms per quadro in più con l'arma, anche ricaricando, misurato in Node. In partita e sulla scheda video non è misurato.
 
