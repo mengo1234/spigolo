@@ -6,7 +6,7 @@ import { COPRICAPI, copricapo } from './copricapi.js'
 /** Veste lo sciatore: { tuta: { c }, sci, tavola, scarponi, morbidi: { id }, testa: { id, casco }, occhiali: { occhiali } }. Si può chiamare quante volte si vuole. */
 export function vesti(tu, capi) {
   tu.pronto?.then(() => tu.atleta?.colora?.(capi.tuta.c))
-  tu.attrezzi.veste({ sci: capi.sci?.id, scarponi: capi.scarponi?.id }); tu.capoTavola = capi.tavola?.id; tu.capoMorbidi = capi.morbidi?.id // la tavola nasce quando serve (tavola-scena.js)
+  tu.attrezzi.veste({ sci: capi.sci?.id, scarponi: capi.scarponi?.id, racchette: capi.racchette?.id }); tu.capoTavola = capi.tavola?.id; tu.capoMorbidi = capi.morbidi?.id // la tavola nasce quando serve (tavola-scena.js)
   vestiTesta(tu, capi)
 }
 

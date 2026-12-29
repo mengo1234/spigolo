@@ -1,6 +1,6 @@
 # Vernice (ramo claude/spigolo-vernice) · 29 dicembre
 
-Stato: solo letture, nessun codice ancora. Regole: `armi-regole.md` nelle note della regia.
+Stato: primo pezzo visto nello studio (giro Mac 52590369858), non in partita e non su main: aspetta il parere della regia. Regole: `armi-regole.md` nelle note della regia.
 
 Che cosa si può riusare, letto in main (bcbc0783):
 - `sangue-muri.js`, classe `SangueMuri`: raccoglie le facce vere vicine, segue ogni goccia fino al muro (`segue`), ritaglia la macchia (`scrivi`) e la fa colare. Manca il colore per macchia: ora è scritto nel materiale (`materia`). È la base per muri, legno e vetri.
@@ -22,4 +22,10 @@ A rifugi: per la gente dei rifugi mandiamo `ricordo` «spavento»; il gesto (pul
 Prove: `node prove/vernice-protetti.mjs` (bambini, scuola, maestri, reazioni), `node prove/vernice-conti.mjs` (tempo del processore), `prove/vernice-studio.mjs` (foto).
 Il segno «ha vernice addosso» è la casella 224 della riga delle ossa: la riga è diventata larga 225.
 
-Manca: auto, reti e vetri dei mezzi non si sporcano; nel gioco intero non è ancora stata vista; la mano e il grilletto veri.
+Manca: auto, reti e vetri dei mezzi non si sporcano; il tempo della scheda grafica in Ultra con e senza non è misurato (solo il processore: 0,1-0,3 ms di media) e nemmeno quanto allunga la prima compilazione dei vestiti (ne parla anche fluido-45); nel gioco intero non è ancora stata vista; la mano e il grilletto veri.
+
+## Agganci fatti (29 dicembre, sera)
+- `armi.getto` (cadute, ramo spigolo-armi-mano) → `azione.vernice.getto(q)`; null spegne. Finché quel ramo non è su main nel gioco non spara nessuno.
+- Suoni (già su main): getto, spiaccica su neve, legno, giacca e maschera. Non ancora ascoltati in partita.
+- Granata (oggetti): `granate.vernice({ x, y, z, vx, vz, colore, raggio })`, la imposta azione.js. Tinta più vicina al colore dato. Prove dei protetti comprese.
+- Limite di peso: 2 ms in Ultra (Fabio, dalla regia). Scheda grafica ancora da misurare.

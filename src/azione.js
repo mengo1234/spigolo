@@ -32,7 +32,7 @@ export class Azione {
     this.panico = new Panico({ azione: this, gente, mondo, sangue: this.sangue, suoni: this.suoni }); this.carabinieri = new Carabinieri({ azione: this, mondo, gente, suoni: this.suoni }); this.fermo = new Fermo(this.carabinieri)
     this.festaColpita = new FestaColpita({ mondo, sangue: this.sangue, segna: (...a) => this.panico.segnaColpo(...a) })
     this.mozzati = new Mozzati({ mondo, sangue: this.sangue, quota: (x, z) => this.quota(x, z), righe: () => mondo.persone?.righe }); this.mozzati.via = (p) => (this.S?.d ? Math.hypot(p.x - this.S.d.x, p.z - this.S.d.z) : 0); this.mozzati.tonfo = (p) => this.suoni.neve?.(1 / (1 + this.mozzati.via(p) / 12))
-    this.vernice = new VerniceInGioco({ mondo, gente, quota: (x, z) => this.quota(x, z), dice, tronco: this.sangue.muri.tronco, tuta: () => (this.tuta ??= this.cerca()) }) // finché nessuno spara vernice non costruisce niente
+    this.vernice = new VerniceInGioco({ mondo, gente, quota: (x, z) => this.quota(x, z), dice, tronco: this.sangue.muri.tronco, tuta: () => (this.tuta ??= this.cerca()), suoni: this.suoni }); this.armi.getto = (q) => this.vernice.getto(q); this.granate.vernice = (q) => this.vernice.scoppia(q) // finché nessuno spara vernice non costruisce niente
     this.festaColpita.mozzati = this.mozzati; this.riquadro = new Riquadro(this); this.armi.mostra = this.granate.mostra = () => this.riquadro.arma()
     this.armi.preso = (...a) => this.preso(...a); this.armi.rompi = (...a) => this.rompi(...a); this.armi.palla = (q) => this.granate.palla(q)
     vivo.su('comando', (c) => this.comando(c)); vivo.su('sparo', (e) => this.panico.sparo(e)); vivo.su('botto', (e) => this.panico.sparo({ ...e, botto: true }))

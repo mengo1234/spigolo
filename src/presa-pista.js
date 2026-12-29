@@ -111,7 +111,8 @@ export function impugnaPista(o,n,i) {
   // L'inerzia della punta assorbe le inversioni rapide del polso.
   // Durante la battuta comanda invece il punto fisso sulla neve.
   if (g.attiva && !presa && o.dt>0 && o.dt<=.2) {
-    const tratto = 7.7*o.dt
+    // A braccio alzato la punta passa vicino all'avambraccio: più svelta di così il polso e l'omero si avvitano (prove/cambio-presa.mjs).
+    const tratto = 6.2*o.dt
     for (let j=0;j<3;j++) {
       orienta(s)
       finale.copy(polso).addScaledVector(orto,a).addScaledVector(palmo,h).addScaledVector(asse,b-distanza*k)

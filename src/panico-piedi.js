@@ -21,6 +21,7 @@ const pericolo = (g, p) => p?.stima ?? (g.daTe && g.eroe ? g.eroe : g.da ?? VUOT
 /** Uno sparo o un botto a d metri: chi è tranquillo sobbalza quando il rumore arriva, chi scappa già o è al riparo ha un sussulto. */
 export function allarma(P, g, p, d, perche) {
   const st = p.rif.stato, c = p.corpo; if (st === 'giu' || st === 'via') return
+  if (p.lagoL && st === 'festa' && !p.rif.bambino && ['scontro', 'mezzo', 'rissa'].includes(perche)) return // sul ghiaccio una spallata è gioco: src/hockey-lago.js
   const suono = Math.min(.5, d / 340), r = dado(p.seme * 31 + (P.t * 7 | 0)); if (p.ritorno) return P.reagisce(p)
   if (st === 'festa') { if (p.allarme || Pericolo.mio(P, p, perche) || Salvi.mio(P, p)) return; p.stima = null; spezza(p); const spalle = Math.cos(Math.atan2(g.da.x - c.x, g.da.z - c.z) - c.giro) < -.1 ? r() * .26 : 0; p.allarme = { fra: suono + (p.rif.bambino ? .05 + r() * .14 : .07 + r() ** 1.7 * 1.1 + spalle + (d > 25 ? r() * .25 : 0)) }; return }
   const F = p.fuga; if (F) { F.sussulto = suono + .05 + r() * .14; F.scosso = perche !== 'scontro' }

@@ -25,16 +25,28 @@ const uno = (l) => l[Math.random() * l.length | 0]
 
 export class VerniceInGioco {
   /** mondo: Mondo · gente: chi scia · quota(x, z): la neve com'è disegnata · dice(n, testo, secondi, alto, peso, motivo) · tronco: quello di armi.js · rifugi(rif, parte, che): la gente dei rifugi, che ha i suoi gesti. */
-  constructor({ mondo, gente, quota, dice, tronco = null, rifugi = null, tuta = null }) { Object.assign(this, { M: mondo, gente, quota, dice, tronco, rifugi, tuta, fatto: false, sporchi: new Map(), sci: new WeakMap(), L: [], d: null }) }
+  constructor({ mondo, gente, quota, dice, tronco = null, rifugi = null, tuta = null, suoni = null }) { Object.assign(this, { M: mondo, gente, quota, dice, tronco, rifugi, tuta, suoni, tinta: 'fucsia', fatto: false, sporchi: new Map(), sci: new WeakMap(), L: [], d: null }) }
   crea() {
     if (this.fatto) return this.V; this.fatto = true; const M = this.M; this.A = new Addosso({ gente: (x, z, r) => this.attorno(x, z, r), colpito: (p, parte, q) => this.colpito(p.rif, parte, q) })
     this.V = new Vernice(M.scena, { quota: this.quota, mondo: M, tronco: this.tronco, protetti: (x, z, r) => this.protetti(x, z, r), addosso: (q) => this.A.prova(q), vento: () => [VENTO.x * 9 * VENTO.qui, VENTO.z * 9 * VENTO.qui] })
-    this.V.scia = new Scia(M.scena, { quota: this.quota, U: this.V.U, pelle: PELLE_GLSL, rumore: RUMORE, tinta: (k) => TINTE[NOMI[k]], vietato: (x, y, z) => this.V.vietato(x, y, z) }); this.V.scalda(); return this.V
+    this.V.scia = new Scia(M.scena, { quota: this.quota, U: this.V.U, pelle: PELLE_GLSL, rumore: RUMORE, tinta: (k) => TINTE[NOMI[k]], vietato: (x, y, z) => this.V.vietato(x, y, z) }); this.V.batte = (dove, q) => this.suona(dove, q); this.V.scalda(); return this.V
   }
   spruzza(...a) { return this.crea().spruzza(...a) }
   palla(...a) { return this.crea().palla(...a) }
   scoppio(...a) { return this.crea().scoppio(...a) }
   lascia() { this.V?.lascia() }
+  /** Da armi.js, a ogni quadro col grilletto premuto: { bocca, dir, dt, vx, vz }; null quando si lascia. */
+  getto(q) {
+    const s = this.suoni; if (!q) { this.lascia(); s?.getto?.(0); return false } const D = this.da ??= {}, b = q.bocca, v = q.dir; D.x = b.x; D.y = b.y; D.z = b.z; D.dx = v.x; D.dy = v.y; D.dz = v.z; D.vx = q.vx ?? 0; D.vy = 0; D.vz = q.vz ?? 0
+    const esce = this.spruzza(D, q.dt, 1, this.tinta); s?.getto?.(esce ? 1 : 0, 0.3); return esce
+  }
+  /** Da granate.js, quando la granata si rompe: { x, y, z, vx, vz, colore, raggio }. */
+  scoppia(q) { this.scoppio({ raggio: 4, ...q }, q.colore ?? this.tinta) }
+  /** Il rumore di quello che batte: una decina al secondo al massimo, le gocce non si sentono. */
+  suona(dove, q) {
+    const s = this.suoni, d = this.d, t = this.V.t; if (!s?.spiaccica || !d || q.figlia || q.r < 0.012 || t - (this.suonato ?? -9) < (q.sola ? 0.03 : 0.1)) return; const x = q.x - d.x, z = q.z - d.z, l = Math.hypot(x, z); if (l > 45) return
+    this.suonato = t; s.spiaccica(dove, l, Math.sin(Math.atan2(x, -z) - (d.rotta ?? 0)) * 0.8, q.sola ? 1 : 0.28)
+  }
 
   /** Bambini, scuola di sci e maestri, in pista e ai rifugi, anche se in quel momento non si disegnano. */
   protetti(x, z, r) {
@@ -61,7 +73,7 @@ export class VerniceInGioco {
 
   // ───────── Come reagisce
   colpito(n, parte, q) {
-    if (protetto(n)) return; const S = this.sporchi.get(n) ?? { volte: 0, dopo: -9, t: 0 }; this.sporchi.set(n, S); const t = this.V.t; if (t < S.dopo) return // un getto intero è un colpo solo
+    if (protetto(n)) return; this.suona(parte === 'testa' ? 'maschera' : 'giacca', q); const S = this.sporchi.get(n) ?? { volte: 0, dopo: -9, t: 0 }; this.sporchi.set(n, S); const t = this.V.t; if (t < S.dopo) return // un getto intero è un colpo solo
     S.volte++; S.dopo = t + 2.2; const pista = this.gente?.lista.includes(n), nome = pista ? indole(n).nome : null, che = S.che = reazione(nome, S.volte), R = REAZIONI[che]; if (S.volte === 3) vivo.manda('reato', { tipo: 'danni', x: n.x, z: n.z, gravita: 0.4 }) // un dispetto è un dispetto: conta poco, e solo se insisti
     if (!pista) { vivo.manda('ricordo', { rif: n, fatto: 'spavento' }); return void this.rifugi?.(n, parte, S.volte) } // ai rifugi se lo ricordano, come una palla di neve
     if (n.azione?.terra || n.giu) return
@@ -84,5 +96,5 @@ export class VerniceInGioco {
   passa(n, x, z, verso, terra) { let S = this.sci.get(n); if (!S) this.sci.set(n, (S = [{}, {}])); if (!terra) { S[0] = {}; S[1] = {}; return } for (const i of [0, 1]) { const l = i ? 0.11 : -0.11; const era = S[i].ha ?? 0; this.V.scia.passa(S[i], x + Math.cos(verso) * l, z + Math.sin(verso) * l, this.V.t); if (n === this.d && S[i].ha > era + 0.02 && !(this.dopoMio > 0) && Math.random() < 0.12) { this.dopoMio = 0.5; this.tuo(i ? 0.6 : -0.6, true, 0.02 + 0.02 * Math.random(), S[i].c) } } }
   /** La neve caduta in tutto (metri): copre macchie e scia. */
   nevica(scesa) { this.V?.scia.riempi(scesa) }
-  via() { if (!this.fatto) return; this.mia?.material.userData.schizzi?.lava(); for (const n of this.sporchi.keys()) this.A.lava(n); this.sporchi.clear(); this.V.via() }
+  via() { if (!this.fatto) return; this.suoni?.getto?.(0); this.mia?.material.userData.schizzi?.lava(); for (const n of this.sporchi.keys()) this.A.lava(n); this.sporchi.clear(); this.V.via() }
 }
