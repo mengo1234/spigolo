@@ -14,11 +14,21 @@ function spartisci(p, I, c) {
   const X = (c.w ?? c.r * 1.7) / 2 - 0.14, Z = (c.d ?? c.r * 1.7) / 2 - 0.14, tondo = c.tonda || c.r, in_ = (v) => { const y = p[v * 3 + 1]; if (y < -0.05 || y > 1.72) return false; const x = p[v * 3], z = p[v * 3 + 2]; return tondo ? Math.hypot(x, z) < X : Math.abs(x) < X && Math.abs(z) < Z }, A = new Uint32Array(I.length), B = new Uint32Array(I.length); let a = 0, b = 0
   for (let i = 0; i < I.length; i += 3) if (in_(I[i]) && in_(I[i + 1]) && in_(I[i + 2])) { A[a++] = I[i]; A[a++] = I[i + 1]; A[a++] = I[i + 2] } else { B[b++] = I[i]; B[b++] = I[i + 1]; B[b++] = I[i + 2] } return [B.slice(0, b), A.slice(0, a)]
 }
-/** La copia vera e quelle leggere. Normali, ombra negli angoli e materia contano: uno spigolo resta uno spigolo e il legno non sfuma nella neve. */
-function copie(m, I, larga, quante) {
-  const n = m.p.length / 3, A = new Float32Array(n * 7), k = RIDUCI.getScale(m.p, 3), L = [I]; let J = I
-  for (let v = 0; v < n; v++) { for (let j = 0; j < 3; j++) { A[v * 7 + j] = m.n[v * 4 + j] / 127; A[v * 7 + 3 + j] = m.c[v * 4 + j] / 255 } A[v * 7 + 6] = m.s[v * 4] }
-  for (const e0 of ERRORE.slice(0, quante)) { const e = e0 * larga, w = e / k, [r] = RIDUCI.simplifyWithAttributes(J, m.p, 3, A, 7, [w * 2, w * 2, w * 2, w * 3, w * 3, w * 3, w * 20], null, 0, e, ['ErrorAbsolute', 'Prune', 'Permissive']); J = Uint32Array.from(r); L.push(J) } return L
+/** La copia vera e quelle leggere di un gruppo di triangoli. Normali, ombra negli angoli e materia contano: uno spigolo resta uno spigolo e il legno non sfuma nella neve.
+ *  `fermi`: i punti sul confine con un altro riquadro, che non si spostano: due riquadri vicini possono stare a livelli diversi e la neve non si apre. */
+function copie(m, I, larga, errori, fermi = null) {
+  const N = new Int32Array(m.p.length / 3).fill(-1), O = [], J0 = new Uint32Array(I.length); for (let i = 0; i < I.length; i++) { let v = N[I[i]]; if (v < 0) { N[I[i]] = v = O.length; O.push(I[i]) } J0[i] = v }
+  const n = O.length, P = new Float32Array(n * 3), A = new Float32Array(n * 7), F = fermi && new Uint8Array(n), L = [I]; let J = J0
+  for (let v = 0; v < n; v++) { const o = O[v]; for (let j = 0; j < 3; j++) { P[v * 3 + j] = m.p[o * 3 + j]; A[v * 7 + j] = m.n[o * 4 + j] / 127; A[v * 7 + 3 + j] = m.c[o * 4 + j] / 255 } A[v * 7 + 6] = m.s[o * 4]; if (F) F[v] = fermi[o] }
+  const k = RIDUCI.getScale(P, 3)
+  for (const e0 of errori) { const e = e0 * larga, w = e / k, [r] = RIDUCI.simplifyWithAttributes(J, P, 3, A, 7, [w * 2, w * 2, w * 2, w * 3, w * 3, w * 3, w * 20], F, 0, e, ['ErrorAbsolute', 'Prune', 'Permissive']); J = Uint32Array.from(r); L.push(J.map((v) => O[v])) } return L
+}
+/** I punti toccati da più di un gruppo di triangoli, contando insieme quelli che stanno nello stesso posto. */
+function confine(p, gruppi) {
+  const n = p.length / 3, F = new Uint8Array(n), chi = new Int32Array(n).fill(-1), primo = new Int32Array(n).fill(-1), M = (1 << Math.ceil(Math.log2(n * 2 + 2))) - 1, T = new Int32Array(M + 1).fill(-1), B = new Int32Array(p.buffer, p.byteOffset, p.length)
+  const posto = (v) => { const x = B[v * 3], y = B[v * 3 + 1], z = B[v * 3 + 2]; let h = Math.imul(x, 73856093) ^ Math.imul(y, 19349663) ^ Math.imul(z, 83492791); h = (h ^ (h >>> 15)) & M; for (;;) { const o = T[h]; if (o < 0) return T[h] = v; if (B[o * 3] === x && B[o * 3 + 1] === y && B[o * 3 + 2] === z) return o; h = (h + 1) & M } }
+  gruppi.forEach((I, g) => { for (const v of I) { if (primo[v] < 0) primo[v] = posto(v); const o = primo[v]; if (chi[o] === -1) chi[o] = g; else if (chi[o] !== g) chi[o] = -2 } })
+  for (let v = 0; v < n; v++) if (primo[v] >= 0 && chi[primo[v]] === -2) F[v] = 1; return F
 }
 /** Più elenchi in uno solo, e dove comincia ognuno: { T, V: [[da, quanti], …], box }. */
 function fila(p, L, vertici) {
@@ -30,13 +40,13 @@ export function snelle(maglie, id) {
   const stanza = STANZE.find((c) => c.id === id), larga = FOGLI[id] ?? 1
   for (const m of maglie) {
     if (m.tipo === 'vetro' || !m.i.length) continue; const n = m.p.length / 3, I = Uint32Array.from(m.i), minuzia = m.g === 1, [f, d] = stanza ? spartisci(m.p, I, stanza) : [I, I.subarray(0, 0)]; m.parti = []
+    const errori = ERRORE.slice(0, minuzia ? 3 : 5), Q = []
     if (f.length) {
-      const L = copie(m, f, larga, minuzia ? 3 : 5), b = fila(m.p, [f], 1e6).box, w = b[3] - b[0], z = b[5] - b[2], sola = Math.max(w, z) < LATO * 1.5, nx = sola ? 1 : Math.max(1, Math.round(w / LATO)), nz = sola ? 1 : Math.max(1, Math.round(z / LATO))
-      if (nx * nz === 1) m.parti.push({ ...fila(m.p, L, n), dentro: false }); else {
-        const per = Array.from({ length: nx * nz }, () => L.map(() => [])); L.forEach((J, l) => { for (let i = 0; i < J.length; i += 3) { const v = J[i] * 3; per[Math.min(nx - 1, Math.floor((m.p[v] - b[0]) / w * nx)) + nx * Math.min(nz - 1, Math.floor((m.p[v + 2] - b[2]) / z * nz))][l].push(J[i], J[i + 1], J[i + 2]) } })
-        for (const Q of per) if (Q[0].length) m.parti.push({ ...fila(m.p, Q, n), dentro: false }); if (!minuzia && m.parti.length > 1) m.lontana = fila(m.p, L.slice(INTERA), n)
-      }
+      const b = fila(m.p, [f], 1e6).box, w = b[3] - b[0], z = b[5] - b[2], sola = Math.max(w, z) < LATO * 1.5, nx = sola ? 1 : Math.max(1, Math.round(w / LATO)), nz = sola ? 1 : Math.max(1, Math.round(z / LATO)), per = Array.from({ length: nx * nz }, () => [])
+      for (let i = 0; i < f.length; i += 3) { const v = f[i] * 3; per[Math.min(nx - 1, Math.floor((m.p[v] - b[0]) / w * nx)) + nx * Math.min(nz - 1, Math.floor((m.p[v + 2] - b[2]) / z * nz))].push(f[i], f[i + 1], f[i + 2]) } for (const q of per) if (q.length) Q.push(Uint32Array.from(q))
     }
-    if (d.length) m.parti.push({ ...fila(m.p, copie(m, d, larga, minuzia ? 3 : 5), n), dentro: true })
+    const F = Q.length + (d.length ? 1 : 0) > 1 ? confine(m.p, d.length ? [...Q, d] : Q) : null, C = Q.map((q) => copie(m, q, larga, errori, F)); for (const L of C) m.parti.push({ ...fila(m.p, L, n), dentro: false })
+    if (!minuzia && C.length > 1) { const J = new Uint32Array(C.reduce((a, L) => a + L[INTERA - 1].length, 0)); let u = 0; for (const L of C) { J.set(L[INTERA - 1], u); u += L[INTERA - 1].length } m.lontana = fila(m.p, copie(m, J, larga, ERRORE.slice(INTERA - 1), d.length ? confine(m.p, [f, d]) : null).slice(1), n) } // da lontano si disegna tutta insieme: qui i confini fra riquadri non servono
+    if (d.length) m.parti.push({ ...fila(m.p, copie(m, d, larga, errori, F), n), dentro: true })
   } return maglie
 }
