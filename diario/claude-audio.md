@@ -160,3 +160,35 @@ Dopo ogni incisione per il gioco: `node strumenti/allinea-parlato.mjs --nuove` (
 
 ## Resta aperto
 Scelta di Fabio sulle voci, animali, fatti del tema acqua. Ascolto in partita di tutto.
+
+## Il paesaggio sonoro (29 dicembre, ramo `claude/spigolo-suono-vivo`)
+**Yeti, chiuso.** Giro Mac 52458535733 su f66c228b: otto tappe riuscite, lo yeti si sveglia e insegue. Era la prova, non il gioco: `carabinieri.azzera()` non manda `ricercato {stelle: 0}` e gli incontri credevano ancora alle cinque stelle. Nel gioco vero l'arresto lo manda; chi usa `azzera()` da solo se lo ricordi.
+
+**Dieci minuti di partita, com'era** (giro 52457435408, 15 tappe, 580 s). Misurato, non ascoltato da una persona:
+- **La musica stava al contrario.** Andava a orologio: suonava da fermi in cresta e nella conca, coprendo tutto (-26 e -30 dB, suono quasi mono 0,03), e taceva in piena discesa.
+- **Vuoti.** Bosco da fermi -47 dB, niente sopra 1000 Hz: solo un soffio. Interno del rifugio -42 dB, mono, come fuori: né porta, né gente, né stufa.
+- **Nessun luogo riconoscibile:** cresta, bosco e conca avevano lo stesso vento.
+- **Suoni secchi:** l'eco c'era solo per gli spari (finta, sempre uguale) e per le voci (fissa).
+- **Voci in velocità:** il fondo scendeva di 5 dB, ma solo vento e neve; motori ed effetti no.
+- **Sci:** neve piatta e lamina avevano quasi lo stesso timbro (2572 e 2508 Hz); neve bagnata e pista battuta non esistevano.
+
+**Rifatto**
+- `src/luoghi.js`: guarda chiome, rilievo e case attorno, una direzione per volta, e ne ricava fondo, segni (cince, picchio, corvo, gracchi, civetta di notte, rami, neve che cade, cane, campana all'ora del gioco), tronchi che passano accanto, stazioni, porta del rifugio.
+- `src/eco.js`: quattro riflessi col ritardo della distanza vera, due versanti, una coda corta. All'aperto si stacca.
+- `src/strati-discesa.js`: pista battuta che canta con la velocità, ghiaccio che stride, neve bagnata, fresca larga, respiro fra una curva e l'altra.
+- `src/colonna.js`: la musica cresce con lo slancio della discesa, si scioglie da fermi, tace in cima e nel rifugio.
+- `src/suono.js`: in volo e dopo una botta il fondo si ritira; quando qualcuno parla si scava tutto il mondo fra 1 e 4 kHz.
+- `strumenti/incidi-luoghi.py` fa i suoni: tutti nostri, nessun download. 3,4 MB fra ogg e m4a; se ne carica solo quello che serve.
+- Prove Node: `prove/suono-luoghi.mjs` (nuova), audio-discesa, colonna, audio-mondo e le cinque prove delle voci riuscite.
+
+**In partita, com'è ora** (tre giri Mac con prima e dopo sulla stessa macchina: 52461018234, 52467346467 e 52472101104; l'ultimo è sul codice finale dfca05bc). Misurato:
+- Cresta, bosco, conca, rifugio e notte riconosciuti giusti dal gioco. Cresta ferma da -29,5 a -33,7 dB, larghezza da 0,05 a 0,58; conca da -30,1 a -38,6; bosco da -45,5 a -36,3; dentro il rifugio, livello mediano da -45 a -30. In paese il fondo entra solo in parte (peso 0,45 vicino alla Stub'n): lì comanda la musica della terrazza.
+- Musica: ferma in cresta e in conca tace, in discesa cresce.
+- Voce del maestro a 19 m/s, fra 1 e 4 kHz: 19,0 dB sul fondo contro 13,1 (giro prima 17,4 contro 12,7).
+- **Costo, filo principale:** `luoghi` ed eco 1,5 µs medi per fotogramma in Node, col contesto audio finto; sul Mac `scia` più `intorno` 0,17 ms contro 0,05, con un orologio che segna solo i decimi.
+- **Costo, filo audio:** sul giro finale 45 ms di calcolo per secondo di suono senza eco e 63 con l'eco sempre piena, contro 92 della versione vecchia. **Non è una prova solida:** nei due giri prima, con l'eco a due canali e un'altra misura, il nuovo costava 70 ms in più (231 contro 161, 152 contro 82). Le macchine ballano: il peso su Ultra va misurato dalla chat delle prestazioni.
+- Ultimo giro segnato rosso per un solo campione a fondo scala in «veloce» (1,13). Il freno finale taglia a 0,9: con ogni probabilità è la compressione della registrazione. Zero nel giro 52467346467.
+
+**Da ascoltare:** `prove/ascolto-luoghi.html` (11,5 MB, un file solo): gioco «A occhi chiusi» e dodici confronti prima/dopo. Si rifà con `strumenti/pagina-luoghi.py CARTELLA_DEL_GIRO`.
+
+**Non verificato:** nessuna persona ha ancora ascoltato. Da giudicare a orecchio: uccelli e corvo (sintetici), porta, brusio, eco vicino alle case, quanto cresce la musica. Mai sentiti in una registrazione: neve bagnata, campana all'ora, tronchi che passano presi da soli. La pagina non è stata aperta in un browser.

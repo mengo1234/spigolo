@@ -121,6 +121,23 @@ const TAPPE = {
   },
   /** Bagnati fradici si torna a sciare: niente deve restare acceso. */
   ancora: async () => { const r = await p.evaluate(async () => { const { d } = T, P = T.pista(), [x, z] = P.p(120), [u, w] = P.p(128); await T.libera(); await T.metti(x, z, Math.atan2(u - x, z - w), 5); if (d.piedi) { await T.tocca('KeyF'); await T.va(5, { basta: () => !d.piedi }) } T.giu.add('KeyW'); await T.va(8, { ogni: 1.5, nome: 'ancora' }); T.giu.clear(); return { monete: T.monete(), dopo: T.dove(), scritte: T.scritte().map((e) => e.textContent.trim().slice(0, 60)).filter(Boolean), ok: !d.piedi && d.v > 2 } }); await pagina('ancora'); return r },
+  /** Dieci minuti di fila nella stessa pagina: piste diverse, cadute, seggiovie, passeggiate in paese, incontri e tempo che cambia da soli. Ogni mezzo minuto si pesa tutto: quello che cresce sempre è una perdita. */
+  dieci: async () => {
+    await p.evaluate(async () => { await T.libera(); const { M, X } = T; if (M.cielo) M.cielo.auto = true; for (const q of ['gare', 'vivi']) if (X[q]) X[q].tregua = 0; if (X.giochi?.percorsi) X.giochi.percorsi.tregua = 0; T.piste = T.S.gente.percorsi.filter((q) => q.lunga > 400); T.dialoghi = 0; T.eraD = null })
+    const giri = []; for (let k = 0; k < 20; k++) giri.push(await p.evaluate(async (k) => {
+      const { S, M, X, d, sc } = T, H = X.vivi.H, che = ['pista', 'caduta', 'seggiovia', 'paese'][k % 4], P = T.piste[k * 7 % T.piste.length], da = performance.now(), ora = T.ora; T.giu.clear(); T.salti.length = 0; let passi = 0, conti = 0
+      const risponde = () => { passi++; const D = H.dialogo; if (D && D !== T.eraD) { T.dialoghi++; T.eraD = D } if (D?.scelta?.t > 0.6) H.comando('si') }
+      if (d.piedi) { await T.tocca('KeyF'); await T.va(4, { basta: () => !d.piedi }) }
+      if (che === 'pista' || che === 'caduta') {
+        let s = 40; const [x, z] = P.p(s), [u, w] = P.p(s + 8); await T.metti(x, z, Math.atan2(u - x, z - w), 5)
+        await T.va(30, { ogni: k < 12 ? 29 : 14, nome: `${k} ${che}`, guida: () => { risponde(); if (S.giro.salita || d.caduta) return; let m = 1e9; for (let q = s; q < s + 30 && q < P.lunga; q += 2) { const [a, c] = P.p(q), l = Math.hypot(a - d.x, c - d.z); if (l < m) { m = l; s = q } } const [a, c] = P.p(Math.min(P.lunga - 1, s + 14)); T.verso(a, c, 16); if (che === 'caduta' && passi === 480 && !d.aria) { d.immune = 0; d.cade = true; d.caduta = { t: 0, causa: 'interno', lato: 1 }; d.eventi.push({ tipo: 'caduta', causa: 'interno' }) } } })
+      } else if (che === 'seggiovia') { const I = M.impianti[k * 3 % M.impianti.length]; S.giro.sali(I); await T.va(30, { ogni: 29, nome: `${k} ${I.nome}`.slice(0, 26), guida: risponde }) }
+      else { await T.metti(256 - k, -1340 + k, 0); M.pedone?.scendi?.(d.rotta); T.giu.add('KeyW'); await T.va(30, { ogni: 29, nome: `${k} paese`, guida: () => { risponde(); if (M.pedone && passi % 240 === 0) M.pedone.yaw += 1.3 } }) }
+      T.giu.clear(); const reali = performance.now() - da; sc.scenaAp.traverse(() => conti++); const I = sc.r.info, t0 = performance.now(); for (let i = 0; i < 20; i++) sc.disegna(1 / 60); const dis = (performance.now() - t0) / 20
+      return { k, che, reali: +(reali / 1000).toFixed(0), sim: +(T.ora - ora).toFixed(0), disegna: +dis.toFixed(1), js: Math.round((performance.memory?.usedJSHeapSize ?? 0) / 1e6), geo: I.memory.geometries, tex: I.memory.textures, prog: I.programs.length, nodi: conti, dom: document.querySelectorAll('*').length, salti: T.salti.length, dialoghi: T.dialoghi, dove: T.dove(), scritte: T.scritte().map((e) => (e.id || e.className) + ':' + e.textContent.trim().slice(0, 40)).slice(0, 6), classi: document.body.className }
+    }, k)), console.log('  dieci', JSON.stringify(giri.at(-1)))
+    await pagina('dieci-fine'); const g = (q) => giri.map((o) => o[q]); return { minuti: +(g('sim').reduce((a, b) => a + b, 0) / 60).toFixed(1), js: g('js'), geo: g('geo'), tex: g('tex'), nodi: g('nodi'), dom: g('dom'), disegna: g('disegna'), dialoghi: giri.at(-1).dialoghi, ok: await p.evaluate(() => T.mai === 0 && Number.isFinite(T.d.x + T.d.z + T.d.v)) }
+  },
 }
 const nomi = coda.length ? coda : Object.keys(TAPPE); let male = 0
 try {

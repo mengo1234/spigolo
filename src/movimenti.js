@@ -8,7 +8,7 @@ import { saluto } from './saluto-rifugio.js'
 import { pesoPanca, bacino, appoggioPanca } from './prendi-posto.js'
 import { sottoTavolo } from './piedi-panca.js'
 import { cambiaSeduta, raccordaPiedi, alzaPunta } from './raccordi-passo.js'
-import { INDICE } from './persone-corpo.js'
+import { INDICE, ORDINE, PADRE } from './persone-corpo.js'
 import { passiBallo, raccordaBallo, ginocchioBallo } from './passi-ballo.js'
 import { reggiVassoio } from './gesto-vassoio.js'
 import { raccordaCorsa, lasciaGesto } from './partenze-corsa.js'
@@ -30,6 +30,20 @@ export const liscio = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) /
 const lerp = (a, b, k) => a + (b - a) * k, frac = (x) => x - Math.floor(x), caso = (n) => frac(sin(n * 127.1 + 311.7) * 43758.5453), gira = (a) => Math.atan2(sin(a), cos(a))
 /** Rumore lento e senza periodo: ognuno ha il suo. */
 export const vaga = (t, s) => (sin(t * .61 + s * 5.1) + sin(t * 1.07 + s * 9.7) * .6 + sin(t * 1.73 + s * 3.3) * .35) / 1.95
+// Il confronto di prova riattiva le due visite complete con gli stessi tempi e gesti.
+// Solo il banco può attivare il prototipo. Il giro sulla festa ha peggiorato l’1% lento.
+export const MOTO_FESTA = { prima63: true }
+let tronco, estremita
+function cateneIK() {
+  // Prima di risolvere braccia e gambe servono spalle, anche e i loro ascendenti.
+  // Sono prese a peso pieno: mano e piede ricostruiscono gomito, ginocchio e polso.
+  const basi = [INDICE.L_Thigh, INDICE.R_Thigh, INDICE.L_UpperArm, INDICE.R_UpperArm]
+  const fisse = new Set()
+  for (const osso of basi) for (let p = PADRE[osso]; p >= 0; p = PADRE[p]) fisse.add(p)
+  tronco = ORDINE.filter(i => fisse.has(i) || basi.includes(i))
+  // La seconda visita ricostruisce anche volto e dita. Il tronco non è cambiato.
+  estremita = ORDINE.filter(i => !fisse.has(i))
+}
 export class Corpo {
   /** p: posa (persone-ossa), seme, energia 0..1. La posizione sta in x, y, z, giro nel sistema del gruppo. */
   constructor(posa, seme = 1, energia = .6) {
@@ -117,7 +131,10 @@ export class Corpo {
     // Quando il pericolo passa accompagna anche le mani in discesa.
     if (this.protegge) this.riparo = Math.min(1, (this.riparo || 0) + dt / .16) // le braccia salgono in fretta, ma non in un fotogramma solo
     else if (this.riparo) this.riparo = Math.max(0, this.riparo - dt / .46)
-    P.avanti(); const sp = I.Spine2 * 4, sv = I.Spine2 * 3
+    // Cadute e rialzate possono cambiare anche il bacino o leggere ossa intermedie.
+    const dividi = !this.cade && !this.leva && !MOTO_FESTA.prima63
+    if (dividi && !tronco) cateneIK()
+    P.avanti(0, dividi ? tronco : ORDINE); const sp = I.Spine2 * 4, sv = I.Spine2 * 3
     for (let i = 0; i < 2; i++) {
       const f = this.piedi[i], l = i ? 'R' : 'L', a = gira(f.g - this.giro), b = f.punta + (this.punte || 0) + (i === dietro && gin > .01 ? 70 * gin : 0)
       if (danza) ginocchioBallo(this, f, i ? I.R_Thigh : I.L_Thigh, QX[i], QY[i], QZ[i], a, b, danza)
@@ -132,7 +149,7 @@ export class Corpo {
         z += .194 * arco
       }
       this.gomitoLiscio(i, dt, x, y, z, X[o + 3], X[o + 4], X[o + 5]); P.mano(l, x, y, z, VV[0], VV[1], VV[2]); P.palmo(l, X[o + 6], X[o + 7], X[o + 8], X[o + 9], X[o + 10], X[o + 11]); this.polsoLiscio(i, dt) }
-    this.va = 0; if (this.cade) this.cade.posa(this); if (this.leva) levata(this, dt); P.avanti(); if (riga >= 0) P.scrivi(riga)
+    this.va = 0; if (this.cade) this.cade.posa(this); if (this.leva) levata(this, dt); P.avanti(0, dividi ? estremita : ORDINE); if (riga >= 0) P.scrivi(riga)
   }
   /** Il gomito gira attorno alla linea spalla-mano con una sua molla: quando un gesto lo vuole dall'altra parte ci arriva passando, non saltando. Lascia il verso in VV. */
   gomitoLiscio(i, dt, x, y, z, px, py, pz) {

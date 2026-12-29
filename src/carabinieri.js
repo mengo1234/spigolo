@@ -1,3 +1,4 @@
+import { PATTUGLIE } from './dicerie-segni.js' // UNITO: chi ti vuole bene sa dove sono i carabinieri
 import { vestePistola } from './pistola-servizio.js'
 // I carabinieri sugli sci: chi hanno visto, come si muovono, che cosa gridano, l'arresto. La testa dell'inseguimento è in inseguimento.js.
 // Divisa inventata: blu notte, banda rossa, casco bianco, nessuno stemma. Presi non si resta mai bloccati: multa e si riparte da valle.
@@ -24,6 +25,7 @@ const CORPI = ['c0', 'c1', 'c2'], DURA = { mani: 1.5, manette: 3.7, buio: 4.4, v
 export class Carabinieri {
   constructor({ azione, mondo, gente, suoni }) {
     Object.assign(this, { az: azione, M: mondo, gente, suoni, forme: new Map(), figure: [], moto: [], abbandonate: [], lista: [], stelle: 0, arresto: null, volumi: [0, 0, 0], buio: 0 })
+    PATTUGLIE.add(() => this.caccia?.unita ?? []) // UNITO: prossimita
     const q = {}; this.T = {
       altezza: (x, z) => mondo.altezza(x, z), urto: (x, z) => mondo.urto(x, z),
       coperto: (x, z) => { const m = mondo.piste.vicina(x, z, q).margine; return m > -4 ? 0 : Math.max(0, mondo.coperto(x, z)) * limita((-4 - m) / 7, 0, 1) },

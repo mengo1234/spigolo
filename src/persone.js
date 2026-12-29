@@ -263,7 +263,7 @@ export class Persone {
   gesto(p, h, b, coro, hey) {
     const { corpo: c, m, gruppo: g, rif } = p
     m.b = b; m.coro = coro && g.musica && !g.spaventati; m.hey = hey && g.musica && !g.spaventati; c.fermi = false; c.punte = 0; c.fretta = 1; if (!m.hey) c.aria = 0
-    const st = rif.stato; if (st === 'festa') { if (!this.riparo.pensa(p, h)) this.vive(p, h) } else if (st === 'entra') this.riparo.entra(p, h, AZIONI); else if (st === 'giu') Urto.giu(this, p, h); else this.scappa(p, h)
+    const st = rif.stato; if (st === 'festa') { if (!this.riparo.pensa(p, h)) { this.vive(p, h); Prossimo.presenza(this, p, h) } /* UNITO: le voci che girano, diario claude-prossimita */ } else if (st === 'entra') this.riparo.entra(p, h, AZIONI); else if (st === 'giu') Urto.giu(this, p, h); else this.scappa(p, h)
     if (rif.stato === 'festa' && m.bicchiere >= 0 && p.d.fa !== 'siede' && !p.d.recita) gestoSorso(c, p.t, m, p, p.d.fa)
     this.riparo.gesto(p, h)
     const voce = st === 'festa' && labbra(rif)

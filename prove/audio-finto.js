@@ -154,8 +154,9 @@ export class ContestoFinto {
     if (this.eventi.length) { for (const f of this.eventi.splice(0)) f(); this.tutti = this.tutti.filter(n => !n.via) }
   }
 }
-export function decodifica(b, sr = 24000) {
-  const q = spawnSync('ffmpeg', ['-loglevel', 'error', '-i', 'pipe:0', '-ac', '1', '-ar', String(sr), '-f', 'f32le', 'pipe:1'], { input: Buffer.from(b), maxBuffer: 1 << 30 }); if (q.status || !q.stdout?.length) throw Error('ffmpeg: ' + q.stderr)
+export function decodifica(b, sr = 24000, canali = 1) {
+  const q = spawnSync('ffmpeg', ['-loglevel', 'error', '-i', 'pipe:0', '-ac', String(canali), '-ar', String(sr), '-f', 'f32le', 'pipe:1'], { input: Buffer.from(b), maxBuffer: 1 << 30 }); if (q.status || !q.stdout?.length) throw Error('ffmpeg: ' + q.stderr)
+  if (canali > 1) { const y = new Float32Array(q.stdout.buffer.slice(q.stdout.byteOffset, q.stdout.byteOffset + (q.stdout.length & ~3))), m = new Memoria(canali, y.length / canali | 0, sr); for (let k = 0; k < canali; k++) for (let i = 0; i < m.length; i++) m.d[k][i] = y[i * canali + k]; return m }
   const m = new Memoria(1, q.stdout.length >> 2, sr); m.d[0].set(new Float32Array(q.stdout.buffer.slice(q.stdout.byteOffset, q.stdout.byteOffset + (q.stdout.length & ~3)))); return m
 }
 /** Caso ripetibile, contesto finto e file letti dal disco. */

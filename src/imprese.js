@@ -42,13 +42,13 @@ class Tappa {
     C.segui(this.via, { s, v, amp, onda, scarto }); C.scatto = 4.5
   }
   /** Il suo passo è il tuo, `meta` metri più avanti. Se resti indietro rallenta, poi si ferma e ti aspetta; se cadi o ti fermi si ferma anche lui; riparte quando gli sei quasi accanto. */
-  passoCon(C, { meta = 3, corre = 13 } = {}) {
+  passoCon(C, { meta = 7, corre = 13 } = {}) {
     const { d } = this.X, g = C.s - this.s, fermo = d.caduta || d.v < 0.8
     if (C.attende) { if (!fermo && g < 6 + d.v * 1.2) C.attende = false } else if (g > 25 || fermo && g > -1) C.attende = true
     return C.attende ? 0 : fermo ? 4 : limita(d.v + (meta - g) * 0.5, 0, corre)
   }
   /** Sta di fianco a te, non sulla tua riga; e quando aspetta si mette di traverso e ti guarda arrivare. */
-  accanto(dt, C, largo = 3.8) {
+  accanto(dt, C, largo = 2.5) {
     const w = this.via.w / 2 - 2, l0 = this.l; C.parte ??= C.l < l0 ? -1 : 1; if (Math.abs(l0 + C.parte * largo) > w && Math.abs(l0) < w) C.parte = l0 > 0 ? -1 : 1
     C.scarto += limita(limita(l0 + C.parte * largo, -w, w) - C.scarto, -1.8 * dt, 1.8 * dt) * Math.min(1, C.v / 4)
     const { d } = this.X, base = Math.atan2(this.tx, -this.tz), q = Math.atan2(d.x - C.x, -(d.z - C.z)) - base, vuole = C.v < 1 && this.lontani(C) > 2 ? limita(Math.atan2(Math.sin(q), Math.cos(q)), -1.45, 1.45) : 0
@@ -386,7 +386,7 @@ class Ascolto extends Tappa {
 
 /** Scendere accanto a chi ti sospetta. Lui tiene il tuo passo e ti aspetta: il dubbio cresce solo se scappi via, gli stai alla larga o ti pianti senza motivo, e quando ti guarda conta il doppio. */
 class Fianco extends Tappa {
-  inizia() { const C = this.C = this.X.persona(this.q.chi); this.dubbio = this.q.sospetto ?? 0; this.sguardo = 9; this.guarda = false; this.bene = 0; this.pianta = 0; this.insieme(C, this.da + 9, () => this.passoCon(C)) }
+  inizia() { const C = this.C = this.X.persona(this.q.chi); this.dubbio = this.q.sospetto ?? 0; this.sguardo = 9; this.guarda = false; this.bene = 0; this.pianta = 0; this.insieme(C, this.da + 9, () => this.passoCon(C), { amp: 0.6 }) }
   get conTe() { return true }
   get g() { return this.C.s - this.s }
   get vicino() { const g = this.g; return g > -12 && g < 20 && Math.abs(this.C.l - this.l) < 13 }
@@ -508,10 +508,10 @@ class Raggiungi extends Tappa {
   }
   get g() { return this.lista.find((g) => !g.fatto) }
   /** Va piano finché non arrivi, e se lo superi ti raggiunge lui: nessuno resta indietro per sempre. */
-  suo(g) { const C = g.C; if (g.parla > 0) return this.passoCon(C, { meta: 1, corre: 9 }); if (C.s > this.a - 14 || g.fatto) return 0; if (g === this.g && this.lontani(C) < 14) return this.X.d.caduta ? 0 : limita(this.X.d.v + (1 - C.s + this.s) * 0.3, 0, 9) /* sei arrivato: scende con te */; if (g !== this.g) return this.s < C.s - 60 ? 0 : 2.4; const e = C.s - this.s; return e < -4 ? 8.5 : e > 70 ? 2 : 5.2 }
+  suo(g) { const C = g.C; if (g.parla > 0) return this.passoCon(C, { meta: 6, corre: 10 }); if (C.s > this.a - 14 || g.fatto) return 0; if (g === this.g && this.lontani(C) < 14) return this.X.d.caduta ? 0 : limita(this.X.d.v + (1 - C.s + this.s) * 0.3, 0, 9) /* sei arrivato: scende con te */; if (g !== this.g) return this.s < C.s - 60 ? 0 : 2.4; const e = C.s - this.s; return e < -4 ? 8.5 : e > 70 ? 2 : 5.2 }
   passo(dt) {
     const via = this.segui(dt); if (via) return via
-    for (const q of this.lista) if (q.parla > 0) { this.accanto(dt, q.C, 3.4); if ((q.parla -= dt) <= 0) q.C.guarda = null } // finché ti sta parlando resta con te
+    for (const q of this.lista) if (q.parla > 0) { this.accanto(dt, q.C); if ((q.parla -= dt) <= 0) q.C.guarda = null } // finché ti sta parlando resta con te
     const { d } = this.X, g = this.g; this.C = g?.C; if (!g) return 'fatta'
     if ((this.resta -= dt) <= 0) return { persa: this.q.perde ?? 'Troppo tardi' }
     const r = this.r = Math.hypot(g.C.x - d.x, g.C.z - d.z), pari = Math.abs(d.v - g.C.v)
