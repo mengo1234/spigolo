@@ -60,4 +60,4 @@ export const ASFALTO_GLSL = /* glsl */`uniform sampler2D uGrana, uMacchie;
   // la neve rotta dalla lama: briciole di tre misure, prese dalla grana del pietrisco; x altezza, y grana fine
   vec2 briciole_(vec3 p){ vec2 q=vec2(p.x*.83+p.z*.56+p.y*.21,p.y*.94+(p.z*.83-p.x*.56)*.34); float a=texture2D(uGrana,q/4.3).r, b=texture2D(uGrana,q.yx/1.55+.3).r, c=texture2D(uGrana,q/.62+.7).r; return vec2(a*.52+b*.31+c*.17,b*.4+ c*.6); }
   // la pendenza delle stesse briciole, letta dalla trama: con le derivate dello schermo verrebbe a blocchetti
-  vec3 pendio_(vec3 p,float fino){ vec3 ex=vec3(.83,.21,.56), ey=vec3(-.19,.94,.282); vec2 q=vec2(dot(p,ex),dot(p,ey)); vec2 a=texture2D(uGrana,q/4.3).ba-.5, b=texture2D(uGrana,q.yx/1.55+.3).ab-.5, c=texture2D(uGrana,q/.62+.7).ba-.5; vec2 g=a*2.3+b*2.1+c*1.5*fino; return ex*g.x+ey*g.y; }`
+  vec3 pendio_(vec3 p,float fino){ vec3 ex=vec3(.83,.21,.56), ey=vec3(-.19,.94,.282); vec2 q=vec2(dot(p,ex),dot(p,ey)); vec2 a=texture2D(uGrana,q/4.3).ba-.5, b=texture2D(uGrana,q.yx/1.55+.3).ab-.5, c=texture2D(uGrana,q/.62+.7).ba-.5; vec2 g=a*3.0+b*3.4+c*2.8*fino; return ex*g.x+ey*g.y; }`

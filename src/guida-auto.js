@@ -95,6 +95,7 @@ class MotoreAuto {
 const C_X = (q) => q.M.X + 0.5 // dove si mette chi rivuole la sua auto: accanto alla portiera di guida
 /** Nelle auto piccole chi guida tiene ginocchio e gomito lontani dalla portiera. */
 const stretto = (M) => limita((0.42 - (M.X - M.siede.o)) / 0.12, 0, 1)
+const TOCCA = ['L_Hand', 'R_Hand', 'L_Foot', 'R_Foot', 'L_Forearm', 'R_Forearm', 'Head']
 const SPAZIO = 0.7 // metri liberi fra la fiancata e chi è a terra: si rialza senza toccare l'auto
 const DURO = 0.045 // la caduta di cadere.js è fatta per la neve, dove il corpo entra di qualche centimetro
 export class GuidaAuto {
@@ -339,6 +340,7 @@ export class GuidaAuto {
   scosta(g, dt) {
     const L = g.gruppo.gente.filter((p, i) => g.chi[i]?.stato === 'fuori' && p.rif.stato !== 'via'), k = Math.min(1, dt * 7)
     for (const p of L) { const c = p.corpo, su = p.fis?.su, vuole = p.rif.stato === 'giu' && this.duro_(g, c) ? DURO * (su ? Math.max(0, 1 - su / 1.6) : 1) : 0; if (vuole && !c.rialzata) { const era = c.suolo; c.rialzata = { h: 0 }; c.suolo = (x, z) => era(x, z) + c.rialzata.h } if (c.rialzata) c.rialzata.h += (vuole - c.rialzata.h) * Math.min(1, dt * 12) }
+    for (const p of L) if (p.fis?.su && g.C?.M) { const c = p.corpo, l = Math.sign(c.x) || 1, X = g.C.M.X + 0.14; let e = 0; for (const o of TOCCA) { c.posa.punto(P2, o); if (Math.abs(P2.z) < g.C.posa.modello.lungo / 2) e = Math.max(e, X - P2.x * l) } if (e > 0) c.x += l * Math.min(e, dt * 0.35) } // mani e piedi di chi si rialza restano fuori dalla lamiera
     for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) {
       const a = L[i], b = L[j], A = a.corpo, B = b.corpo, ga = a.rif.stato === 'giu', gb = b.rif.stato === 'giu', min = ga || gb ? 0.92 : 0.66; if (ga && gb) continue; let x = B.x - A.x, z = B.z - A.z; const l = Math.hypot(x, z); if (l >= min) continue
       if (l < 0.02) { x = Math.cos(i + j * 2); z = Math.sin(i + j * 2) } else { x /= l; z /= l } const s = (min - l) * k; A.x -= x * s * (ga ? 0 : gb ? 1 : 0.5); A.z -= z * s * (ga ? 0 : gb ? 1 : 0.5); B.x += x * s * (gb ? 0 : ga ? 1 : 0.5); B.z += z * s * (gb ? 0 : ga ? 1 : 0.5) }
