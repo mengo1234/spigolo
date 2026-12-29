@@ -34,10 +34,10 @@ export class Sarta {
       const i = q.i, s = this.sal[i], M = this.ossa(S, i), inv = M.clone().invert(); if (!this.pezza[i]) { for (let k = 0; k < 3; k++) Q[i * 3 + k] = NN[s * 3 + k]; cur[i] = -conca[s] }
       v.set(W[i * 3], W[i * 3 + 1], W[i * 3 + 2]).applyMatrix4(inv); d[i * 3] = v.x - A.position.getX(i); d[i * 3 + 1] = v.y - A.position.getY(i); d[i * 3 + 2] = v.z - A.position.getZ(i)
       v.set(Q[i * 3], Q[i * 3 + 1], Q[i * 3 + 2]).applyMatrix3(m3.setFromMatrix4(inv)).normalize(); n[i * 3] = v.x; n[i * 3 + 1] = v.y; n[i * 3 + 2] = v.z
-      if (q.sotto > 0) { const t = 1 - q.sotto; for (let k = 0; k < 3; k++) { d[i * 3 + k] *= t; n[i * 3 + k] = n[i * 3 + k] * t + A.normal.array[i * 3 + k] * q.sotto } cur[i] *= t } // sotto le cinghie resta la giacca di prima
     } return { d, n, cur, W }
   }
   /** Di quanto spostare le coordinate dei colori: cuciture e strisce si disegnano sulla tela liscia, non sulla vecchia forma piegata. */
+  quanto() { const o = new Float32Array(NV); for (const q of this.v) o[q.i] = 1 - q.sotto; return o } // sotto le cinghie 0: resta il disegno di prima
   colori() { const o = new Float32Array(NV * 3); for (const q of this.v) for (let k = 0; k < 3; k++) o[q.i * 3 + k] = (q.q[k] - A.position.array[q.i * 3 + k]) * (1 - q.sotto); return o }
   /** Le ossa di un vertice, col braccio che si torce poco alla volta: la stessa somma di giacca-sarto.js nel disegno. */
   ossa(S, i) {
