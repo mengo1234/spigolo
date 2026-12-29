@@ -64,6 +64,10 @@ const uomo = (x, i = 1, o = {}) => casa({ i, x, z: -2, stoffa: { donna: false },
   for (const k of Object.values(PERCHE)) assert.ok(RISPOSTE[k], k)
 }
 { const V = nuovo(); c.currentTime = 200; Math.random = () => .1; V.passo({ ...S, d: { x: 0, z: 0, caduta: {} } }, camera, .02); c.currentTime += .6; V.passo({ ...S, d: { x: 0, z: 0, caduta: {} } }, camera, .02); assert.equal(V.vive[0]?.voce, 'bomba', 'cade e si lamenta') }
+{ // nei dialoghi la risposta che scegli la dice Bomba; un gesto no
+  const { Dialogo } = await import('../src/dialogo.js'), gesto = [...GESTI][0], toni = { chi: { voce: {} }, dice() {}, senti() {}, fai() {} }, prova = (parole) => { const D = new Dialogo([{ scelte: [['no', 'No.', 'no'], ['si', parole, 'si']], muto: 'no' }, '#si', ['toni', 'Bene.'], '>fine', '#no', '>fine'], { persone: { toni } }); D.scelta.t = 1; D.comando(D.scelta.opzioni[1].che); return D.riga }
+  assert.equal(prova('Vengo con te.').chi, 'bomba'); assert.equal(prova(gesto).chi, 'toni')
+}
 Math.random = caso
 console.log('ok Direzione, distanza, muro, urto, musica, bocca, fumetto, tre voci al massimo, letture alternate, Bomba risponde')
 

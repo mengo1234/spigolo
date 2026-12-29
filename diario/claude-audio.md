@@ -275,3 +275,13 @@ Tutto sintesi nostra, calcolata campione per campione: niente registrazioni, nie
 - Peso provato in Chrome su una macchina di GitHub (`prove/armi-browser.mjs`): il lavoratore parte e ogni chiamata sta sotto il millisecondo. Non ancora misurato dentro il gioco.
 - La voce «Fischio alle orecchie» c'è già nelle impostazioni, fatta da schermo.
 - Mai sentite in partita.
+
+## La voce di tutti (29 dicembre 2026, notte, ramo `claude/spigolo-voci-tutti`)
+Chiunque abbia un fumetto si sente, con una voce sua; Bomba risponde.
+- **Prima:** 1.038 frasi della gente, 580 sempre mute, 174 con la voce sbagliata per qualcuno. **La prova resta:** `node prove/voci-tutte.mjs` elenca tutte le frasi (`strumenti/frasi-vicine.mjs`) e dice NO se una non ha l'incisione, se un file nuovo contiene frasi che nessuno ha guardato, o se la voce non va d'accordo con età e sesso. `--conta` dà solo i numeri. Ha già trovato le frasi nuove del lago.
+- **Chi parla come:** `src/voci-gente.js`. Dodici voci nuove per la gente (timido, sbruffone, adulto, anziano, turista tedesco, bambino, uomo e donna), cinque per i carabinieri del fermo, più Larice, Turbo, Luis e Agnes: tutte miscele nostre (`strumenti/cast-timbri.json`), nessuna copia una persona. La stessa persona ha sempre la stessa; tre amici vicini ne hanno tre.
+- **In gioco:** `src/voci-intorno.js`. Distanza, direzione, muri, musica più bassa, massimo tre insieme, chi è urtato si interrompe, il fumetto resta finché la voce finisce. Pacchetti da mezzo minuto, caricati solo per chi è vicino e fuori dallo scarico senza rete.
+- **Bomba:** `src/risposte-bomba.js`. Risponde a chi ha detto qualcosa a te, si lamenta se urtato o caduto; nei dialoghi dice la risposta che scegli.
+- **Frase nuova?** `node strumenti/copione-gente.mjs`, incisione online (`strumenti/timbri.py incidi`), `python strumenti/pacchi-gente.py CARTELLE`, `node strumenti/allinea-parlato.mjs --nuove`.
+- `A auto:` `src/guida-auto.js`, `A dicerie:` `src/dicerie-segni.js`, `A sentieri:` `src/gente-sentieri.js`, `A lago:` `src/lago-gente.js`: ho aggiunto `persona: p` al fumetto, così la voce sa sesso ed età. Lasciatelo.
+- `A parlato:` quando Bomba risponde per strada esce l'evento `bomba-dice` `{ testo, secondi }`: non ha ancora fumetto né bocca che si muove.
