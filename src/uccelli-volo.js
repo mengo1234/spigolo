@@ -10,7 +10,7 @@ export class Pennuto {
     this.batte = 0; this.aperte = 1; this.zampe = 0; this.gYaw = 0; this.gSu = 0; this.coda = 0; this.diedro = O.S.diedro; this.indietro = 0
     this.beccata = 0 // 0 su, 1 il becco tocca dove poggiano i piedi
     this.passi = 0; this.falcata = 0 // a che punto è il passo e quanto è lungo (metri)
-    this.presa = 0; this.basso = 0; this.gonfia = 0; this.cresta = 0; this.quote = [0, 0] // dita strette, accucciato, piume gonfie, ciuffo, e quanto più su sta il terreno sotto ogni zampa
+    this.presa = 0; this.basso = 0; this.gonfia = 0; this.cresta = 0; this.parete = 0; this.quote = [0, 0] // dita strette, accucciato, piume gonfie, ciuffo, e quanto più su sta il terreno sotto ogni zampa
     const a = K.femoreS * 3, b = K.tibiaS * 3, c = K.piedePS * 3; O.gamba ??= { l1: Math.hypot(r[b + 1] - r[a + 1], r[b + 2] - r[a + 2]), l2: Math.hypot(r[c + 1] - r[b + 1], r[c + 2] - r[b + 2]), a1: Math.atan2(r[b + 2] - r[a + 2], r[b + 1] - r[a + 1]), a2: Math.atan2(r[c + 2] - r[b + 2], r[c + 1] - r[b + 1]), y: r[c + 1] - r[a + 1], z: r[c + 2] - r[a + 2] }
     O.china ??= this.cercaChina()
   }
@@ -56,7 +56,16 @@ export class Pennuto {
       this.osso(anca, 0, 0, (x1 - china) * z + 1.25 * v, 0, 1); this.osso(anca + 1, anca, 0, x2 * z + 0.55 * v, 0, 1); this.osso(anca + 3, anca + 1, 0, (-x1 - x2 - (terra ? 0 : 0.55 * Math.sin(q * Math.PI))) * z - 1.0 * v, 0, 1)
       const stringe = limita(this.presa * z + 0.75 * v, 0, 1.2); this.osso(anca + 2, anca + 3, 0, 1.15 * stringe, 0, 1); this.osso(l ? K.piedeAD : K.piedeAS, anca + 3, 0, -1.15 * stringe, 0, 1)
     }
+    if (this.parete > 0.001) this.appendi()
     const m = O.muso, q = K.testa * 9, i = K.testa * 3; T[0] = (m[0] - r[i]) * k; T[1] = (m[1] - r[i + 1]) * k; T[2] = (m[2] - r[i + 2]) * k; for (let j = 0; j < 3; j++) this.muso[j] = P[i + j] + R[q + j] * T[0] + R[q + 3 + j] * T[1] + R[q + 6 + j] * T[2]
+  }
+  /** Sul tronco: tutto il corpo gira attorno ai piedi, il davanti va in su e la schiena sta verso l'aria. */
+  appendi() {
+    const { R, P } = this, a = 1.52 * this.parete, c = Math.cos(a), s = Math.sin(a), fx = Math.sin(this.rotta), fz = Math.cos(this.rotta), py = this.y - this.O.alto * this.k
+    for (let i = 0; i < 31; i++) {
+      for (let j = 0; j < 3; j++) { const o = i * 9 + j * 3, f = R[o] * fx + R[o + 2] * fz, u = R[o + 1], d = c * f - s * u - f; R[o] += fx * d; R[o + 2] += fz * d; R[o + 1] = s * f + c * u }
+      const p = i * 3, x = P[p] - this.x, z = P[p + 2] - this.z, u = P[p + 1] - py, f = x * fx + z * fz, d = c * f - s * u - f; P[p] += fx * d; P[p + 2] += fz * d; P[p + 1] = py + s * f + c * u
+    }
   }
   scrivi(out, da, ox, oy, oz) {
     const { R, P, k } = this, r = this.O.r
