@@ -151,7 +151,11 @@ async function prepara(v){
     if(taglia!==(v.corpo??2)) throw Error('Taglia inattesa')
     if(v.fermo) await F.fermati()
     const o=new Mesh(...F.figura(v.seme,v.l,v.corpo??taglia,!!v.fermo))
-    o.position.set(x0,y0,z0)
+    if(v.corpo!==undefined){
+      // Stesso riferimento degli sciatori in pista. L'oggetto non è figlio del gruppo
+      // di produzione, quindi gli passiamo direttamente la trasformazione della radice.
+      A.posa({g:o,corpo:{rotation:o.rotation.clone()}},x0,z0,0,v.fermo ? .065 : .03)
+    }else o.position.set(x0,y0,z0)
     o.castShadow=true
     if(v.corpo!==undefined){
       const w=o.morphTargetInfluences
@@ -220,6 +224,33 @@ async function scatta(v,mira,prima){
   if(!mira.every(Number.isFinite) || Math.hypot(...mira.map((x,i)=>x-bersaglio[i]))>.005)
     throw Error('Mira differente oltre 5 mm '+v.nome)
   c.position.set(bersaglio[0]+v.d*Math.sin(az),bersaglio[1],bersaglio[2]+v.d*Math.cos(az))
+  let terreno=null
+  if(v.corpo!==undefined){
+    const {A}=window.palestra
+    const p=c.position
+    p.y=Math.max(p.y,A.altezza(p.x,p.z)+.68)
+    // Tieni anche il segmento di mira fuori dal pendio, lasciando
+    // un margine per la triangolazione della superficie nevosa.
+    for(let i=1;i<32;i++){
+      const t=i/32, x=p.x+(bersaglio[0]-p.x)*t,z=p.z+(bersaglio[2]-p.z)*t
+      p.y=Math.max(p.y,(A.altezza(x,z)+.20-t*bersaglio[1])/(1-t))
+    }
+    o.updateMatrixWorld(true)
+    const punto=p.clone(),zone=o.geometry.userData.zone
+    const minimi={}
+    for(let i=0;i<zone.length;i++){
+      const parte=zone[i]>>6
+      if(parte!==10 && parte!==11 && parte!==16)continue
+      o.getVertexPosition(i,punto).applyMatrix4(o.matrixWorld)
+      const delta=1000*(punto.y-A.altezza(punto.x,punto.z))
+      if(!Number.isFinite(delta))throw Error('Vertice non valido '+v.nome)
+      minimi[parte]=Math.min(minimi[parte]??Infinity,delta)
+    }
+    if(!Object.keys(minimi).length)throw Error('Attrezzi assenti '+v.nome)
+    terreno={quotaCamera:p.y-A.altezza(p.x,p.z),minimiMm:minimi,radice:o.matrixWorld.toArray()}
+    if(prima && terreno.radice.some((x,i)=>Math.abs(x-prima.terreno.radice[i])>1e-8))
+      throw Error('Appoggio differente '+v.nome)
+  }
   c.lookAt(...bersaglio)
   c.updateMatrixWorld(true)
   if(S) S.mondo.aggiorna(c,S.casa,S.t)
@@ -266,7 +297,7 @@ async function scatta(v,mira,prima){
       await new Promise(ok=>setTimeout(ok,10))
     if(gl.isContextLost() || !gl.getQueryParameter(query,gl.QUERY_RESULT_AVAILABLE) ||
       !gl.getQueryParameter(query,gl.QUERY_RESULT)) throw Error('Nessun campione visibile '+v.nome)
-    return {png,copertura,mira:bersaglio,centro:mira,camera:c.matrixWorld.toArray(),proiezione:c.projectionMatrix.toArray(),
+    return {png,copertura,terreno,mira:bersaglio,centro:mira,camera:c.matrixWorld.toArray(),proiezione:c.projectionMatrix.toArray(),
       triangoli:o.geometry.index.count/3}
   } finally {
     o.onBeforeRender=inizio
