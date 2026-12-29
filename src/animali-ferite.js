@@ -5,7 +5,7 @@ import * as THREE from 'three'
 import { N_OSSA } from './animali-corpo.js'
 import { FERITE_GLSL } from './ferite.js'
 import { battito, forma, pezzo } from './carne.js'
-import { STRAPPO_GLSL, dentro, orlo } from './animali-aperti.js'
+import { STRAPPO_GLSL, dentro, orlo, piega } from './animali-aperti.js'
 import { CORONA, GOCCIA, NEBBIA, SCHEGGIA, VAPORE } from './spari.js'
 
 export const QUANTE = 6, CASELLE = QUANTE * 4 + 2, DA = N_OSSA * 3, APERTI = 3
@@ -106,14 +106,11 @@ export class FeriteAnimali {
     const lato = Math.sign(T.r.x) || 1, su = v3(lato, limita(cy - r[1 * 3 + 1] + 0.12 * h, -0.2 * h, 0.2 * h) / h, 0).normalize(), Z = v3(0, 0, 1), X = v3().crossVectors(su, Z).normalize(), seme = fra(0.5, 40)
     const bordo = orlo(b.X.F, c, X, su, Z, raggio, seme, piccolo), o = pezzo(ventre ? 'ventre' : 'torace'); o.geometry = dentro(ventre ? 'ventre' : 'torace', piccolo); o.matrixAutoUpdate = false; o.userData.senzaPiede = true
     const m = new THREE.Mesh(bordo, o.material); m.frustumCulled = false; m.receiveShadow = true; m.matrixAutoUpdate = false; m.userData.senzaPiede = true; o.add(m) // l'orlo con lo spessore vero, appoggiato alla pelle di quella specie
-    const riposo = new THREE.Matrix4().makeBasis(X, su, Z).scale(v3(raggio, raggio, raggio)).setPosition(c), osso = T.osso < 3 ? T.osso : ventre ? 1 : 2
-    const A = F.apre = { b, o, bordo, riposo, osso, t: 0, r: v3().copy(T.r), raggio, ventre, su, pozza: 0, p: v3(), d: v3() }; F.D.set([c.x, c.y, c.z, raggio, su.x, su.y, su.z, seme], F.D.length - 8)
+    const riposo = new THREE.Matrix4().makeBasis(X, su, Z).scale(v3(raggio, raggio, raggio)).setPosition(c)
+    const A = F.apre = { b, o, bordo, riposo, t: 0, r: v3().copy(T.r), raggio, ventre, su, pozza: 0, p: v3(), d: v3() }; F.D.set([c.x, c.y, c.z, raggio, su.x, su.y, su.z, seme], F.D.length - 8)
     this.scena.add(o); this.aperti.push(A); if (this.aperti.length > APERTI) this.chiudi(this.aperti[0]); this.segui(A); this.zampillo(sangue, A.p, { x: A.d.x, y: 0.35, z: A.d.z }, 0.5 + 0.8 * h, 4 + 9 * h); if (peso > 12) sangue.brandelli(A.p, d.x * 2 + A.d.x * 2, 0.8, d.z * 2 + A.d.z * 2, peso > 60 ? 6 : 3)
   }
-  segui(A) {
-    const C = A.b.C, R = C.R, P = C.P, r = C.O.r, i = A.osso * 3, w = A.osso * 9, k = C.k, m = A.o.matrix, a = r[i], b = r[i + 1], c = r[i + 2], f = (j) => [R[w + j] * k, R[w + 3 + j] * k, R[w + 6 + j] * k], [x0, x1, x2] = f(0), [y0, y1, y2] = f(1), [z0, z1, z2] = f(2)
-    m.set(x0, x1, x2, P[i] - x0 * a - x1 * b - x2 * c, y0, y1, y2, P[i + 1] - y0 * a - y1 * b - y2 * c, z0, z1, z2, P[i + 2] - z0 * a - z1 * b - z2 * c, 0, 0, 0, 1).multiply(A.riposo); A.o.matrixWorldNeedsUpdate = true; A.p.setFromMatrixPosition(m); A.d.setFromMatrixColumn(m, 1).normalize()
-  }
+  segui(A) { const m = A.o.matrix; A.b.C.scrivi(M, 0, 0, 0, 0); piega(A.bordo, M, A.riposo, m); A.o.matrixWorldNeedsUpdate = true; A.p.setFromMatrixPosition(m); A.d.setFromMatrixColumn(m, 1).normalize() }
   chiudi(A) { A.o.removeFromParent(); A.bordo.dispose(); const i = this.aperti.indexOf(A); if (i >= 0) this.aperti.splice(i, 1); const F = A.b.ferite; if (F?.apre === A) { F.apre = null; F.D.fill(0, F.D.length - 8) } }
   /** Sangue spento, o l'animale non c'è più. */
   lava(b) { if (b.ferite?.apre) this.chiudi(b.ferite.apre); b.ferite = null; this.vivi.delete(b) }
@@ -130,7 +127,7 @@ export class FeriteAnimali {
       const A = F.apre, p = this.p; if (A) { A.t += dt; const vede = A.o.visible = !b.nascosto && !b.fuoriVista && b.D < 60; if (vede) { this.segui(A); p.copy(A.p) } else continue } else if (F.n) nelMondo(b.C, F.L[0].r, F.L[0].osso, p)
       const h = p.y - quota(p.x, p.z), caldo = Math.exp(-F.t / 14), fred = b.D < 16
       if (A && A.t < 14 && Math.random() < dt * (2 + 24 * Math.exp(-A.t / 3)) * limita(b.C.O.anca * b.k, 0.12, 1)) this.zampillo(S, p, A.d, 0.25 + 0.7 * Math.exp(-A.t / 3), 1) // cola a battiti, sempre meno
-      if (fred && Math.random() < dt * (A ? 7 : 2.2) * caldo) S.spari.lancia(VAPORE, p.x, p.y + 0.02, p.z, fra(-0.05, 0.05), fra(0.12, 0.3), fra(-0.05, 0.05), (A ? 0.07 : 0.035) * fra(0.7, 1.3), fra(1.2, 2.4), [0.86, 0.90, 0.95], (A ? 0.16 : 0.09) * caldo, { attrito: 0.8, cresce: 3.2 }) // il caldo che fuma nel freddo
+      if (fred && Math.random() < dt * (A ? 7 : 2.2) * caldo) S.spari.lancia(VAPORE, p.x, p.y + 0.02, p.z, fra(-0.05, 0.05), fra(0.12, 0.3), fra(-0.05, 0.05), (A ? 0.07 : 0.035) * fra(0.7, 1.3), fra(1.2, 2.4), [0.86, 0.90, 0.95], (A ? 0.07 : 0.06) * caldo, { attrito: 0.8, cresce: 3.2 }) // il caldo che fuma nel freddo
       if (terra && b.D < 90) { const l = Math.max(0.12, b.C.O.anca * b.k), v = b.crollo?.andatura ?? 0; if (v > 0.5 && h < 0.5) S.striscia(F, p.x, p.z, Math.min(0.8, 0.25 + v / 9)); else if (v < 0.3 && !F.pozza && F.t > 1.2) { F.pozza = 1; const w = A ? 1 : 0.6; S.macchia(p.x, p.z, 0, l * 1.1 * w, l * 0.95 * w, undefined, 1, 14) } else if (A && F.pozza === 1 && F.t > 9 && v < 0.3) { F.pozza = 2; S.macchia(p.x, p.z, 0, l * 1.6, l * 1.4, undefined, 0.9, 26) } }
     }
   }
