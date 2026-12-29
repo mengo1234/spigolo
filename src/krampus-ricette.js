@@ -1,12 +1,12 @@
 // Le ricette dei suoni dei Krampus: campanacci, corno, armi di fortuna, botte, tamburo, urla dietro la maschera. Tutto calcolato, nessuna registrazione.
 //   cuoci(nome, seme) → Float32Array a FS, picco attorno a 0,9. Si cuoce una volta e poi si tiene (krampus-suoni.js, krampus-suoni.worker.js).
 export const FS = 32000
-const TAU = 2 * Math.PI, limita = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), liscio = (a, b, x) => { const t = limita((x - a) / (b - a)); return t * t * (3 - 2 * t) }
-const dado = (seme) => { let s = seme >>> 0; return () => { s = (s + 0x9e3779b9) >>> 0; let x = Math.imul(s ^ (s >>> 16), 0x21f0aaad); x = Math.imul(x ^ (x >>> 15), 0x735a2d97); return ((x ^ (x >>> 15)) >>> 0) / 4294967296 } }
-const tela = (s) => new Float32Array(Math.ceil(s * FS))
+export const TAU = 2 * Math.PI, limita = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), liscio = (a, b, x) => { const t = limita((x - a) / (b - a)); return t * t * (3 - 2 * t) }
+export const dado = (seme) => { let s = seme >>> 0; return () => { s = (s + 0x9e3779b9) >>> 0; let x = Math.imul(s ^ (s >>> 16), 0x21f0aaad); x = Math.imul(x ^ (x >>> 15), 0x735a2d97); return ((x ^ (x >>> 15)) >>> 0) / 4294967296 } }
+export const tela = (s) => new Float32Array(Math.ceil(s * FS))
 
 /** Un corpo che risuona: ogni modo è [altezza, forza, secondi]. `duro` 0…1: quanto è secco il colpo, cioè quanti acuti partono. */
-function corpo(y, da, modi, vol, duro = 1) {
+export function corpo(y, da, modi, vol, duro = 1) {
   const n0 = Math.round(da * FS)
   for (const [f, k, s] of modi) {
     if (f > FS * 0.45) continue; const w = TAU * f / FS, r = Math.exp(-1 / (s * FS)), c = 2 * r * Math.cos(w), g = vol * k * Math.exp(-(1 - duro) * f / 1400), n = Math.min(y.length, n0 + Math.round(s * 7 * FS)); let a = Math.sin(w) * r, b = 0
@@ -14,13 +14,13 @@ function corpo(y, da, modi, vol, duro = 1) {
   }
 }
 /** Rumore in una fascia: basso, alto in hertz (numeri o funzioni del tempo), forza nel tempo. */
-function fascia(y, r, da, dura, basso, alto, vol) {
+export function fascia(y, r, da, dura, basso, alto, vol) {
   const n0 = Math.round(da * FS), n = Math.min(y.length, n0 + Math.round(dura * FS)), B = typeof basso === 'function' ? basso : () => basso, A = typeof alto === 'function' ? alto : () => alto; let l1 = 0, l2 = 0, h = 0, a = 0, b = 0
   for (let i = n0; i < n; i++) { const t = (i - n0) / FS; if (!((i - n0) & 31)) { a = 1 - Math.exp(-TAU * A(t) / FS); b = 1 - Math.exp(-TAU * B(t) / FS) } l1 += a * (r() * 2 - 1 - l1); l2 += a * (l1 - l2); h += b * (l2 - h); y[i] += (l2 - h) * vol(t) }
 }
-const cala = (tau, su = 0.001) => (t) => Math.min(1, t / su) * Math.exp(-t / tau)
+export const cala = (tau, su = 0.001) => (t) => Math.min(1, t / su) * Math.exp(-t / tau)
 /** Il tonfo: una nota che scende in fretta, come una pelle o un petto. */
-function tonfo(y, da, f0, f1, tau, vol, giu = 0.03) { let w = 0; const n0 = Math.round(da * FS), n = Math.min(y.length, n0 + Math.round(tau * 7 * FS)); for (let i = n0; i < n; i++) { const t = (i - n0) / FS; w += TAU * (f1 + (f0 - f1) * Math.exp(-t / giu)) / FS; y[i] += Math.sin(w) * Math.exp(-t / tau) * Math.min(1, t / 0.002) * vol } }
+export function tonfo(y, da, f0, f1, tau, vol, giu = 0.03) { let w = 0; const n0 = Math.round(da * FS), n = Math.min(y.length, n0 + Math.round(tau * 7 * FS)); for (let i = n0; i < n; i++) { const t = (i - n0) / FS; w += TAU * (f1 + (f0 - f1) * Math.exp(-t / giu)) / FS; y[i] += Math.sin(w) * Math.exp(-t / tau) * Math.min(1, t / 0.002) * vol } }
 const granelli = (y, r, da, quanti, dura, basso, alto, vol, tau = 0.004) => { for (let k = 0; k < quanti; k++) { const v = vol * (0.3 + 0.7 * r()), q = cala(tau * (0.4 + r()), 0.0004); fascia(y, r, da + dura * r() ** 1.6, 0.03, basso, alto * (0.6 + 0.7 * r()), (t) => v * q(t)) } }
 /** Porta il picco dove deve stare e chiude la coda. */
 function chiudi(y, picco = 0.9) { let m = 1e-9, s = 0; for (const x of y) s += x; s /= y.length; const n = y.length, f = Math.min(n, Math.round(0.02 * FS)); for (let i = 0; i < n; i++) { y[i] = (y[i] - s) * (i < 24 ? i / 24 : 1) * (i > n - f ? (n - i) / f : 1); m = Math.max(m, Math.abs(y[i])) } for (let i = 0; i < n; i++) y[i] *= picco / m; return y }
@@ -29,10 +29,10 @@ function chiudi(y, picco = 0.9) { let m = 1e-9, s = 0; for (const x of y) s += x
 const BRONZO = [[0.5, 0.35, 1], [1, 1, 0.9], [1.19, 0.55, 0.7], [1.5, 0.3, 0.45], [2, 0.75, 0.5], [2.67, 0.3, 0.28], [3.01, 0.26, 0.22], [4.17, 0.18, 0.13]]
 const FERRO = [[1, 1, 1], [1.41, 0.7, 0.8], [2.08, 0.62, 0.55], [2.63, 0.5, 0.42], [3.37, 0.42, 0.3], [4.4, 0.3, 0.2], [5.71, 0.22, 0.12]]
 export const CAMPANE = { ferro: { f: 268, s: 0.34, modi: FERRO }, ferroPiccola: { f: 455, s: 0.24, modi: FERRO }, bronzo: { f: 610, s: 0.85, modi: BRONZO }, bronzoPiccola: { f: 965, s: 0.6, modi: BRONZO } }
-function campana(y, r, da, quale, vol, duro, alt = 1) { const C = CAMPANE[quale]; corpo(y, da, C.modi.flatMap(([m, k, s]) => { const f = C.f * alt * m * (1 + 0.008 * (r() - 0.5)); return [[f, k * (0.75 + 0.5 * r()), C.s * s], [f * (1.004 + 0.004 * r()), k * 0.35, C.s * s * 0.8]] }), vol, duro); fascia(y, r, da, 0.03, 900, 6500, ((v) => (t) => v * Math.exp(-t / 0.004))(vol * 0.8 * duro)) }
+export function campana(y, r, da, quale, vol, duro, alt = 1) { const C = CAMPANE[quale]; corpo(y, da, C.modi.flatMap(([m, k, s]) => { const f = C.f * alt * m * (1 + 0.008 * (r() - 0.5)); return [[f, k * (0.75 + 0.5 * r()), C.s * s], [f * (1.004 + 0.004 * r()), k * 0.35, C.s * s * 0.8]] }), vol, duro); fascia(y, r, da, 0.03, 900, 6500, ((v) => (t) => v * Math.exp(-t / 0.004))(vol * 0.8 * duro)) }
 
 // ───────── Gli attrezzi
-const LEGNO = (f, s) => [[f, 1, s], [f * 2.31, 0.55, s * 0.6], [f * 3.9, 0.35, s * 0.4], [f * 5.6, 0.2, s * 0.25]]
+export const LEGNO = (f, s) => [[f, 1, s], [f * 2.31, 0.55, s * 0.6], [f * 3.9, 0.35, s * 0.4], [f * 5.6, 0.2, s * 0.25]]
 const LAMIERA = [[410, 0.8, 0.16], [668, 1, 0.2], [1130, 0.8, 0.17], [1790, 0.6, 0.13], [2540, 0.5, 0.1], [3720, 0.35, 0.07], [5200, 0.2, 0.04]]
 const imbottito = (y, r, da, f, vol) => { tonfo(y, da, 165 * f, 62 * f, 0.055, 0.9 * vol); fascia(y, r, da, 0.12, 120, 1100, ((v) => (t) => v * Math.min(1, t / 0.001) * Math.exp(-t / 0.022))(5.5 * vol)); fascia(y, r, da + 0.008, 0.16, 500, 3200, ((v) => (t) => v * Math.min(1, t / 0.01) * Math.exp(-t / 0.045))(0.7 * vol)) }
 const anelli = (y, r, da, quanti, dura, vol) => { for (let k = 0; k < quanti; k++) { const f = 2100 * (0.7 + 0.9 * r()), t = da + dura * (k + r()) / quanti; corpo(y, t, [[f, 1, 0.018], [f * 1.47, 0.8, 0.014], [f * 2.09, 0.5, 0.009]], vol * (0.25 + 0.75 * r())); fascia(y, r, t, 0.012, 1500, 7000, ((v) => (q) => v * Math.exp(-q / 0.002))(vol * 0.8)) } }
@@ -40,7 +40,7 @@ const anelli = (y, r, da, quanti, dura, vol) => { for (let k = 0; k < quanti; k+
 const fende = (y, r, dura, colmo, da, a, vol) => fascia(y, r, 0, dura, (t) => da * (0.5 + liscio(0, colmo, t)), (t) => a * (0.35 + 0.65 * liscio(0, colmo, t)) * (1 - 0.45 * liscio(colmo, dura, t)), (t) => vol * (t < colmo ? (t / colmo) ** 2.2 : Math.exp(-(t - colmo) / ((dura - colmo) * 0.28))))
 
 // ───────── La gola: una voce rozza dietro il legno. tappe: [secondi, altezza, F1, F2, forza]
-function gola(r, tappe, { ruvida = 0.25, aria = 0.15, legno = 1, spinta = 0.96 } = {}) {
+export function gola(r, tappe, { ruvida = 0.25, aria = 0.15, legno = 1, spinta = 0.96 } = {}) {
   const dura = tappe.at(-1)[0] + 0.06, n = Math.ceil(dura * FS), o = new Float32Array(n); let ph = 0, vaga = 0, j = 0, tel = 1, lp = 0, pr = 0; const st = [[0, 0], [0, 0], [0, 0]], q = [0, 0, 0, 0]
   for (let i = 0; i < n; i++) {
     const t = i / FS; if (!(i & 31)) { while (j < tappe.length - 2 && t > tappe[j + 1][0]) j++; const A = tappe[j], B = tappe[j + 1], u = liscio(A[0], B[0], t); for (let k = 0; k < 4; k++) q[k] = A[k + 1] + (B[k + 1] - A[k + 1]) * u; vaga = vaga * 0.97 + (r() - 0.5) * 0.012 }
@@ -50,7 +50,7 @@ function gola(r, tappe, { ruvida = 0.25, aria = 0.15, legno = 1, spinta = 0.96 }
   }
   if (legno) { const e = Math.round(0.0021 * FS), y = Float32Array.from(o); for (let i = e; i < n; i++) o[i] += 0.42 * y[i - e] } return o // la cavità della maschera: un'eco vicinissima che la fa sembrare una scatola
 }
-const mischia = (y, x, da, vol) => { const n0 = Math.round(da * FS); let m = 1e-9; for (const v of x) m = Math.max(m, Math.abs(v)); for (let i = 0; i < x.length && n0 + i < y.length; i++) y[n0 + i] += x[i] / m * vol }
+export const mischia = (y, x, da, vol) => { const n0 = Math.round(da * FS); let m = 1e-9; for (const v of x) m = Math.max(m, Math.abs(v)); for (let i = 0; i < x.length && n0 + i < y.length; i++) y[n0 + i] += x[i] / m * vol }
 
 const FARE = {
   ferro(r) { const y = tela(1.5); campana(y, r, 0, 'ferro', 1, 0.75); return y }, ferroPiccola(r) { const y = tela(1.1); campana(y, r, 0, 'ferroPiccola', 1, 0.8); return y }, bronzo(r) { const y = tela(2.6); campana(y, r, 0, 'bronzo', 1, 0.8); return y }, bronzoPiccola(r) { const y = tela(1.9); campana(y, r, 0, 'bronzoPiccola', 1, 0.85); return y },
