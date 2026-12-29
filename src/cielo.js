@@ -107,7 +107,7 @@ export class Cielo {
     if (!(quanto > 0.05) || (quanto < 0.6 && t - (this.ritoccata ?? -9) < 0.12)) return; this.ritoccata = t; this.applica(); this.riflessi(); this.passata = Math.min(this.passata, t - 4)
   }
   /** Quanto e dove l'aria nasconde. Col mare di nebbia il velo di valle diventa basso e fitto: sfuma l'attacco fra il pelo e i pendii. */
-  aria() { const T = this.T, m = liscio(0, 0.5, T.mare); LUCE.uAria.value.set(1 / T.foschia, mescola(1 / T.valle, 1 / 260, m), mescola(210, 20, m), mescola(-560, T.tetto, m)) }
+  aria() { const T = this.T, m = liscio(0, 0.5, T.mare); LUCE.uAria.value.set(1 / T.foschia, mescola(1 / T.valle, mescola(1 / 1100, 1 / 260, T.sotto ?? 0), m), mescola(210, 20, m), mescola(-560, T.tetto, m)) }
 
   /** Quanto il punto sta all'ombra di una nuvola, 0-1: gli stessi conti di `ombreGrandi` in luce.js. */
   ombraNuvola(x, y, z) {
