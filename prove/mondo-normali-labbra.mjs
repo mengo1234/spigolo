@@ -1,4 +1,4 @@
-// Node 24. PARLATO_REF=3402899a per includere anche il ramo di Claude.
+// Node 24. PARLATO_REF=3402899a (parete separata) oppure e4e6596d (lingua integrata).
 // I due moduli volti tengono cache separate, con gli stessi GLTF.
 import assert from 'node:assert/strict'
 import { registerHooks } from 'node:module'
@@ -8,7 +8,7 @@ import { modelli } from './volti-modello.mjs'
 import { VisoMio } from '../src/viso-mio.js'
 
 const ref=process.env.PARLATO_REF
-const voce=new Set(['bocca-parla.js','labbra-voce.js','visemi.js','visemi-dati.js','accenti-parole.js'])
+const voce=new Set(['bocca-parla.js','labbra-voce.js','visemi.js','visemi-dati.js','accenti-parole.js','volto-vivo.js'])
 const hook=registerHooks({
   resolve(id,ctx,next) {
     if(ctx.parentURL?.endsWith('?base') && ['./volti.js','./bordo-labbra.js'].includes(id))
@@ -69,11 +69,34 @@ for(const tipo of ['tu','maestro']){
   }
   confronta(a,b,9)
   if(parlato){
+    const vive=parlato.NUOVE.length===8
+    const attese=['sigilla','preme','morde','tende','scopre']
+    if(vive)attese.push('mezzo','socchiude','interne')
+    assert.deepEqual(parlato.NUOVE,attese)
+    const iniziali=dopo[1].geometry.morphAttributes.position.length
+    const vertici=b.attributes.position.count
     const p=new parlato.BoccaParla(prima,28,true),q=new parlato.BoccaParla(dopo,28,true)
-    confronta(a,b,14)
-    confronta(p.parete.geometry,q.parete.geometry,14)
-    assert.equal(q.parete.geometry.index.count,384)
-    assert.equal(b.attributes.position.count,n+200)
+    confronta(a,b,vive?17:14)
+    if(vive){
+      for(const voce of [p,q]){
+        assert(voce.loro>0)
+        assert.equal(voce.loro,iniziali)
+        assert(!voce.parete && !voce.lingua)
+        voce.passo(1/60,{viso:new Float32Array(9)})
+        for(const m of voce.teste.slice(0,2)){
+          const M=m.geometry.morphAttributes
+          assert.equal(m.morphTargetInfluences.length,M.position.length)
+          assert(m.morphTargetInfluences.every(Number.isFinite))
+          if(M.normal)assert.equal(M.normal.length,M.position.length)
+        }
+      }
+      confronta(prima[1].geometry,dopo[1].geometry,iniziali+10)
+      assert.equal(b.attributes.position.count,vertici)
+    }else{
+      confronta(p.parete.geometry,q.parete.geometry,14)
+      assert.equal(q.parete.geometry.index.count,384)
+      assert.equal(b.attributes.position.count,n+200)
+    }
   }
   console.log(tipo,{cambiati,max,esterni:b.attributes.position.count-cambiati,morph:b.morphAttributes.position.length})
 }
