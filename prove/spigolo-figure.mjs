@@ -58,11 +58,24 @@ try {
       ST.pulisci(); const q = ST.aggiungi(tipo, seme), c = new Corpo(q.posa, seme); c.suolo = () => 0; for (let i = 0; i <= 90; i++) { K.aria(i / 60, 0, 0, 0); c.riposo(); c.quadro(1 / 60, q.riga) } const D = lana(q), y = 1.68 * q.spec.scala * (q.spec.bambino ? .99 : 1); for (const [v, az] of [['fronte', 12], ['lato', 88], ['dietro', 168]]) await foto(`testa-${nome}-${v}`, y, az, 1, 24); if (D) ST.s.remove(D)
     }
     const B = { giu: [[.10, -.93, .10], [.3, -.3, -1]], avanti: [[-.05, -.05, .90], [.5, -1, -.2]], alto: [[.10, .90, .10], [1, .1, .4]], incrociate: [[-.42, -.36, .34], [.6, -1, .3]], bastoncini: [[.06, -.45, .60], [.4, -1, -.5]], bicchiere: [[-.26, .10, .30], [.6, -1, .2]] }, tra = (a, b, t) => a.map((r, i) => r.map((x, j) => x + (b[i][j] - x) * t))
-    for (const [nome, tipo, seme] of [['uomo-nudo', 'bagnante', 1], ['donna-nuda', 'dirndl', 3], ['giacca', 'sciatore', 6], ['giacca-donna', 'sciatrice', 14], ['maglione', 'nonno', 3]]) {
+    for (const [nome, tipo, seme] of [['uomo-nudo', 'bagnante', 1], ['donna-nuda', 'bagnina', 3], ['dirndl', 'dirndl', 3], ['giacca', 'sciatore', 6], ['giacca-donna', 'sciatrice', 14], ['maglione', 'nonno', 3]]) {
       ST.pulisci(); const q = ST.aggiungi(tipo, seme, 0, 0, 0, 0, { cappello: true }), P = q.posa, l = P.L.braccio + P.L.avambraccio, metti = (b) => { P.azzera(); P.avanti(); for (const [L, s] of [['L', 1], ['R', -1]]) { const a = P.M[L].braccio * 3; P.mano(L, P.P[a] + s * b[0][0] * l, P.P[a + 1] + b[0][1] * l, P.P[a + 2] + b[0][2] * l, s * b[1][0], b[1][1], b[1][2]) } P.avanti(); P.scrivi(q.riga) }
       for (const [posa, b] of Object.entries(B)) { metti(b); for (const [v, az, d] of [['fronte', 10, 2.4], ['lato', 80, 2.4], ['dietro', 170, 2.4], ['vicino', 55, 1.2]]) await foto(`giunture-${nome}-${posa}-${v}`, 1.27 * q.spec.scala, az, d, d > 2 ? 30 : 32) }
       if (nome !== 'maglione') for (let i = 0; i <= 7; i++) { metti(tra(B.giu, B.alto, i / 7)); await foto(`moto-${nome}-${i}`, 1.35 * q.spec.scala, 25, 2.4, 34) }
     }
   }, LANA)
+  // il protagonista e il maestro, con la loro tuta: spalle e gomiti nelle stesse pose, e il braccio che sale e si piega
+  if (vuole('tu')) await (await pagina('persone-studio')).evaluate(async () => {
+    const { THREE: T } = ST; (await import('/src/qualita.js')).metti('ultra'); const { Sciatore, posaIdeale } = await import('/src/sciatore.js'); ST.pulisci()
+    const due = (a, b, c = a, d = b) => ({ sopraS: a.map((v, i) => i ? v : -v), sottoS: b.map((v, i) => i ? v : -v), sopraD: c, sottoD: d }), misto = (a, b, k) => Object.fromEntries(Object.keys(a).map((n) => [n, a[n].map((v, i) => v + (b[n][i] - v) * k)]))
+    const B = { giu: due([.20, -.97, .05], [.08, -.95, .28]), avanti: due([.15, -.10, .98], [-.05, .05, 1]), alto: due([.55, .82, .12], [.05, .98, .10]), incrociate: due([.25, -.78, .55], [-.92, .05, .38]), bastoncini: due([.42, -.78, .46], [-.02, .12, .99]), bicchiere: due([.40, -.35, .85], [-.45, .85, -.10], [.40, -.35, .85], [-.45, .85, -.10]), gomito90: due([.25, -.96, .05], [.05, .05, 1]), gomito140: due([.25, -.96, .05], [-.05, .80, .60]) }
+    for (const chi of ['tu', 'maestro']) {
+      const q = new Sciatore(chi); await q.pronto; ST.s.add(q.gruppo); q.gruppo.traverse((m) => { m.frustumCulled = false })
+      const metti = (b, n = 24) => { for (let k = 0; k < n; k++) q.applica({ ...posaIdeale(0), piega: 14, bustoAvanti: 6, tempo: k / 60, vento: 0, braccia: b }); q.gruppo.updateMatrixWorld(true) }
+      const foto = async (n, az, d, campo, y = 1.32) => { ST.scatta([0, y, 0], az, d, .06, campo); await window.salva(n, ST.r.domElement.toDataURL('image/jpeg', .93).split(',')[1]) }
+      for (const [posa, b] of Object.entries(B)) { metti(b); for (const [v, az, d] of [['fronte', 10, 2.4], ['lato', 80, 2.4], ['dietro', 170, 2.4], ['vicino', 55, 1.2]]) await foto(`${chi}-${posa}-${v}`, az, d, d > 2 ? 32 : 34) }
+      for (let i = 0; i <= 7; i++) { metti(misto(B.giu, B.alto, i / 7), 4); await foto(`moto-${chi}-${i}`, 25, 2.4, 34, 1.4) } ST.s.remove(q.gruppo)
+    }
+  })
 } finally { await b.close(); console.log(errori.length, 'errori', errori.slice(0, 6)) }
 if (errori.length) process.exit(1)

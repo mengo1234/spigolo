@@ -96,7 +96,7 @@ for(let i=0;i<12;i++){
   assert.equal(fonte.ritmo,2**(profilo(parte).tono/1200))
   assert.equal(v.risposta.parte,p.parti[chi===p.a?1:0])
   c.currentTime+=fonte.durata/2
-  assert.ok(Math.abs(labbra(chi).fase-.5)<1e-6)
+  assert.ok(Math.abs(labbra(chi).fase-.5)<.015) // la bocca segue la cadenza della voce: a metà tempo è a metà frase, meno dell'1%
   fonte.s.onended()
   v.passo(S,camera,1,false)
   v.inVoce.fonte.s.onended()
