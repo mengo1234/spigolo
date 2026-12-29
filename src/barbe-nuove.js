@@ -55,7 +55,7 @@ function materiale(nome, J, U, n, quante, { luce, NEVE }, chiare = 1) {
       .replace('#include <map_fragment>', `vec3 cc = mix(scuro, chiaro, clamp(vE.y * .72 + vE.x * .30 - .04, 0., 1.)); cc = mix(cc, vec3(.50, .485, .46) * (.75 + .5 * vE.y), step(.5, vE.z) * .62);
       cc = mix(cc, vec3(.80, .85, .91), uBrina * smoothstep(.45, 1., vE.x + (vE.y - .5) * .5) * .85); diffuseColor.rgb = cc; gO_ = mix(${barba ? '.46' : '.78'}, 1., smoothstep(0., .62, vE.x)) * (1. - .38 * vE.w * (1. - .5 * vE.x)); gC_ = cc;`)
       .replace('#include <normal_fragment_begin>', 'float faceDirection = 1.; vec3 normal = normalize(vNormal), nonPerturbedNormal = normal;')
-      .replace('#include <aomap_fragment>', 'reflectedLight.indirectDiffuse *= gO_ * 1.45; reflectedLight.indirectSpecular *= gO_ * .20;' + NEVE('gO_ * .55'))
+      .replace('#include <aomap_fragment>', 'reflectedLight.indirectDiffuse *= gO_; reflectedLight.indirectSpecular *= gO_ * .20;' + NEVE('gO_ * .55'))
   }
   return m
 }
