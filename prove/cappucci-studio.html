@@ -7,7 +7,7 @@ import { Posa } from '/src/persone-ossa.js'
 import { vesti, tinteggia } from '/src/persone-guardaroba.js'
 import { Corpo } from '/src/movimenti.js'
 import { vestiTesta, abbina } from '/src/caschi.js'
-import { gestoCappuccio, segue, DURA } from '/src/al-riparo.js'
+import * as RIPARO from '/src/al-riparo.js'; const { gestoCappuccio, segue, DURA } = RIPARO // su main «segue» non c'è ancora: solo le foto ferme
 const W = innerWidth, H = innerHeight, r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(W, H); r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = .8; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; document.body.append(r.domElement)
 const scena = new THREE.Scene(), A = luceStudio({ r, scena }), camera = new THREE.PerspectiveCamera(24, W / H, .05, 300); Object.assign(A.sole.shadow.camera, { left: -1.5, right: 1.5, top: 2.5, bottom: -1.5, near: 1, far: 60 }); A.sole.shadow.camera.updateProjectionMatrix()
 const terra = new THREE.Mesh(new THREE.PlaneGeometry(60, 60).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xcfd9e8, roughness: .92 })); terra.receiveShadow = true; scena.add(terra)
@@ -37,5 +37,12 @@ T.gesto = async (n, giu, az, dist, tempi, col) => {
     K.copri(q.riga, su, 1, testa * .22); K.comune.ossaT.value.needsUpdate = true; camera.position.set(Math.sin(az) * dist, q.alto + .12 * dist, Math.cos(az) * dist); camera.lookAt(0, q.alto, 0); camera.updateMatrixWorld(true); r.render(scena, camera); if (!k) { await new Promise((f) => setTimeout(f, 200)); r.render(scena, camera) }
     const X = k % col * W, Y = (k / col | 0) * H; x.drawImage(r.domElement, X, Y); x.fillStyle = '#000a'; x.fillRect(X, Y, 130, 20); x.fillStyle = '#fff'; x.fillText(`${t.toFixed(2)} s  su ${su.toFixed(2)}`, X + 4, Y + 15) }
   return F.toDataURL('image/jpeg', .88).split(',')[1] }
+/** Quanto costa: ventiquattro persone vicine tutte col cappuccio, a 1920 × 1080; millisecondi di un quadro finito (mediana e il più lento su dieci). */
+T.costo = async (su) => {
+  r.setPixelRatio(1); r.setSize(1920, 1080); const copie = [], N = Object.keys(L); for (let i = 0; i < 24; i++) { const q = L[N[i % N.length]]; for (const o of q.liv) o.visible = false; if (q.casco) q.casco.visible = false; const o = new THREE.Mesh(q.liv[0].geometry, mat.m); o.customDepthMaterial = mat.d; o.castShadow = o.receiveShadow = true; o.frustumCulled = false; o.position.set((i % 8 - 3.5) * .75, 0, -(i / 8 | 0) * 1.1); scena.add(o); copie.push(o) }
+  for (const k of N) { for (let i = 0; i < 40; i++) L[k].c.quadro(1 / 60, L[k].riga); K.copri(L[k].riga, su, 1, 0) } K.comune.ossaT.value.needsUpdate = true
+  camera.aspect = 16 / 9; camera.updateProjectionMatrix(); camera.position.set(0, 1.8, -10); camera.lookAt(0, 1.1, 0); camera.updateMatrixWorld(true); const gl = r.getContext(), px = new Uint8Array(4), t = []
+  for (let i = 0; i < 260; i++) { const a = performance.now(); r.render(scena, camera); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); if (i > 60) t.push(performance.now() - a); if (i % 20 === 0) await new Promise((f) => setTimeout(f)) }
+  for (const o of copie) scena.remove(o); t.sort((a, b) => a - b); return [t[t.length >> 1], t[t.length * .9 | 0]].map((x) => +x.toFixed(2)) }
 window.pronto = true
 </script>
