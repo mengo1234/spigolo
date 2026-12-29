@@ -103,3 +103,10 @@ Fabio ne vuole almeno quattordici. I testi dei primi sette sono rimasti uguali; 
 - I danni a chi gioca e quelli delle armi vere li collega cadute, con `colpito()` e l'evento `krampus:colpo`.
 - 289 incisioni nuove, testi **non ancora letti da Fabio**.
 - Aperto: in `krampus-guida.mjs vita` resta lo strappo del bacino, 1,16 e 1,22 m/s (gesti).
+
+### Strade, aggancio e pezzi uniti (29 dicembre 2026, sera)
+- Uniti pianta stretta di rifugi, modelli delle armi e suoni. La pianta non è ancora votata.
+- Strade: mappa degli spigoli e percorso più corto (`sentiero` in `krampus-giornata.js`). Prima 316 percorsi su 4.290 tagliavano una casa, ora nessuno.
+- Colpi e reazioni: un solo oggetto `botta`, proposto a sballo (`BOTTA` in `krampus-lite.js`). Aspetta la sua risposta.
+- **In partita non ancora visti:** sui Mac la pagina si riapre prima che nascano. Giro con la diagnosi in corso (52605071978), fatto prima della pianta stretta.
+- Aperto: con alcuni semi la giornata esce dai limiti (Lumpi o Zottel sfiniti, Zack poco al park, qualcuno mai in pista). `krampus-guida.mjs`: bacino a 0,68 m/s, limite 0,62 (gesti).
