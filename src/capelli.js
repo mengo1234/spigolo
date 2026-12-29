@@ -148,7 +148,7 @@ export const TAGLI = {
   *sottoCasco(N, liv, c, seme, testa) {
     if(!liv) yield* radiciFini(N,'sottoCasco',testa,seme,MAGLIE[testa],sullaPelle,peli,attaccatura)
     // quelli veri non spariscono sotto il guscio: escono schiacciati sulla nuca e davanti alle orecchie, a ciuffi, uno diverso dall'altro
-    if (!liv) yield* peli(N, yield* sullaPelle(testa, 1500, (p) => p[1] < 1.688 && p[1] > 1.60 && p[2] < -.026 && p[1] > attaccatura(angolo(p), .1) - .001 ? 1 : 0, seme + 41), { lungo: (p) => mis(.016, .034 - .003 * (seme % 3), S(1.61, 1.68, p[1])), largo: .00095, passi: 5, alza: (p, i) => .0052 + .004 * caso(i, 5), base: -.0004, attacco: true, punta: .93, storta: .8, molle: 3, verso: (p, n, i) => { const f = Math.sin(p[0] * 210 + seme * 2) ; return [f * .45 + .25 * (caso(i, 3) - .5), -1, -.10 + .12 * f] } })
+    if (!liv) yield* peli(N, yield* sullaPelle(testa, 650, (p) => p[1] < 1.688 && p[1] > 1.60 && p[2] < -.026 && p[1] > attaccatura(angolo(p), .1) - .001 ? 1 : 0, seme + 41), { lungo: (p) => mis(.016, .034 - .003 * (seme % 3), S(1.61, 1.68, p[1])), largo: .00135, passi: 4, alza: (p, i) => .0052 + .004 * caso(i, 5), base: -.0004, attacco: true, punta: .93, storta: .8, molle: 3, verso: (p, n, i) => { const f = Math.sin(p[0] * 210 + seme * 2) ; return [f * .45 + .25 * (caso(i, 3) - .5), -1, -.10 + .12 * f] } })
   },
   *basette(N, liv, c, seme, testa) {
     yield* basette(N, liv, testa, seme, sullaPelle, peli)

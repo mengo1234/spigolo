@@ -1,7 +1,7 @@
 // I capelli di tutta la gente: le stesse persone prima e dopo, a 1, 3, 8 e 15 metri, davanti, di lato e dietro, al sole e all'ombra, con e senza cappello e casco; più il passaggio fra i livelli e i ms.
 // node prove/spigolo-chiome-folte.mjs prima|dopo    USCITE, PORTA, CHROME, ANGOLO, PARTI=uomini,donne,…  Sul Mac: strumenti/giro-mac.sh chiome-folte confronto
 import puppeteer from 'puppeteer-core'
-import { mkdirSync, writeFileSync, rmSync } from 'node:fs'
+import { existsSync, mkdirSync, writeFileSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
 import { createServer } from 'vite'
 const E = process.env, v = process.argv[2] ?? 'dopo', dove = join(E.USCITE ?? 'prove/uscite/spigolo', 'chiome-' + v), porta = +(E.PORTA ?? 5443), parti = (E.PARTI ?? 'vicino,ombra,passanti,cappelli,caschi,livelli,lontano,mio,pista,costo').split(','); mkdirSync(dove, { recursive: true })
@@ -17,7 +17,7 @@ import { vesti, tinteggia } from '/src/persone-guardaroba.js'
 import { Cose } from '/src/persone-cose.js'
 import { misuraCapo } from '/src/persone.js'
 import { faccia } from '/src/facce-gente.js'
-const CM = await import('/src/chioma-mia.js').catch(() => null)
+${existsSync('src/chioma-mia.js') ? "import * as CM from '/src/chioma-mia.js'" : 'const CM = null'}
 const r = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), antialias: true, preserveDrawingBuffer: true }); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.toneMapping = THREE.CustomToneMapping; r.toneMappingExposure = 0.76; r.setPixelRatio(1)
 const A = { r, scena: new THREE.Scene() }; luceStudio(A); const s = A.scena, c = new THREE.PerspectiveCamera(30, 1, 0.05, 200), forte = A.sole.intensity
 Object.assign(A.sole.shadow.camera, { left: -1.2, right: 1.2, top: 1.2, bottom: -1.2 }); A.sole.shadow.camera.updateProjectionMatrix(); A.sole.target.position.set(0, 1.4, 0); A.sole.target.updateMatrixWorld(); A.sole.position.copy(SOLE).multiplyScalar(80).add(A.sole.target.position)
