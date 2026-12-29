@@ -149,9 +149,9 @@ function ceppo(B, C, l) {
 function cresta(B, seme, l) {
   const n = l > 1 ? 12 : 6, m = l > 1 ? 8 : 4, file = []
   for (let j = 0; j <= n; j++) {
-    const q = j / n, t = .13 + .80 * q, w = liscio(-.05, .55, q) * (.88 + .12 * sin(seme + q * 6)), r = .24 - .113 * t, x = .09 * t, y = .48 - .77 * t, z = .78 + .79 * t
+    const q = j / n, t = .13 + .80 * q, w = Math.sqrt(1 - (1 - Math.min(1, q / .42)) ** 2) * (.70 + .14 * sin(seme + q * 8) + .22 * liscio(.45, 1, q)), r = .24 - .113 * t, x = .09 * t, y = .48 - .77 * t, z = .78 + .79 * t
     file.push(Array.from({ length: m + 1 }, (_, k) => { // attorno alla radice, sopra; lo spessore va a zero sui due orli e in basso entra nel manto
-      const e = k / m * 2 - 1, a = e * (.05 + 1.12 * w * (1 + .10 * sin(q * 9 + seme + e * 2))) + .10 * sin(q * 5 + seme), g = r - .010 + (.012 + .062 * w) * Math.max(0, 1 - e * e)
+      const e = k / m * 2 - 1, a = e * (.05 + 1.12 * w * (1 + .17 * sin(q * 13 + seme + e * 2.4))) + .10 * sin(q * 5 + seme), g = r - .010 + (.012 + .062 * w) * Math.max(0, 1 - e * e)
       return B.punto([x + g * sin(a), y + g * cos(a) * .72, z + g * cos(a) * .69], NEVE)
     }))
   }
@@ -399,7 +399,7 @@ function fungo(B, C, l) {
     B.angolo = 0
     for (let j = 0; j < 6; j++) {
       const a = (j * 2 + .47) * TAU / 12, p = neve(a, 0, 0)
-      B.asta([p[0], p[1] + .03, p[2]], [p[0], p[1] - .15 - .072 * sin(j + fase), p[2]], .024, 0xa8cde0, 6, .003)
+      B.asta([p[0] * .985, p[1] + .055, p[2] * .985], [p[0], p[1] - .15 - .072 * sin(j + fase), p[2]], .024, 0xa8cde0, 6, .003)
     }
   }
   const x = C.camino, z = -.42
