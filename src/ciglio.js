@@ -29,7 +29,7 @@ export const CIGLIO_COLORE = `
       // il taglio della lama: strati scuri e chiari in basso, schizzi delle ruote, neve pulita in cima
       float basso=1.-smoothstep(.05,.55,d+(t1-.5)*.5), schizzo=smoothstep(.62,.85,t2*.5+t1*.5)*(1.-smoothstep(.4,1.8,d)); float sp=clamp((basso*(.10+.60*smoothstep(.34,.72,str))+schizzo*.35)*(1.35-.9*br.x)+(basso*.5+.1)*smoothstep(.70,.82,br.y)*.35,0.,.72);
       vec3 pulita=mix(diffuseColor.rgb,vec3(.84,.87,.915)*vColor.rgb,.5); diffuseColor.rgb=mix(pulita,vec3(.43,.405,.38)*vColor.rgb,sp*.8);
-      if(vic>.01){ float zo=zolle_(vPg,vic), rotta=1.-smoothstep(.5,1.9,d+(t1-.5)*.8); diffuseColor.rgb*=1.-vic*rotta*.22*(1.-smoothstep(.12,.55,zo)); diffuseColor.rgb*=mix(vec3(1.),vec3(.66,.71,.80)+vec3(.50,.44,.34)*br.x*1.3,vic*(.35+.65*rotta)); } } }`
+      if(vic>.01){ float zo=zolle_(vPg,vic), rotta=1.-smoothstep(.5,1.9,d+(t1-.5)*.8); diffuseColor.rgb*=1.-vic*rotta*.22*(1.-smoothstep(.12,.55,zo)); diffuseColor.rgb*=mix(vec3(1.),vec3(.72,.745,.79)+vec3(.42,.385,.32)*br.x*1.3,vic*(.35+.65*rotta)); } } }`
 /** I piazzali d'inverno (senza foglio: il colore dei vertici dice solo quanta neve c'è): asfalto bagnato e salato, chiazze di neve pressata dall'orlo mangiato, ghiaino. */
 export const PIAZZALE_COLORE = `
   { float dc=length(vViewPosition), quanta=clamp((diffuseColor.g-.24)/.34,0.,1.); vec2 q=vPg.xz; vec4 a1=texture2D(uMacchie,q/23.+.2), a2=texture2D(uMacchie,q/5.3); vec3 asf=asfalto_(q,0.,0.,0.,dc);
@@ -38,7 +38,7 @@ export const PIAZZALE_COLORE = `
     if(dc<18.){ float gh=ghiaia_(q*32.,.03+.22*smoothstep(.45,.75,a1.g))*(1.-smoothstep(8.,18.,dc)); asf=mix(asf,mix(vec3(.10,.095,.09),vec3(.36,.34,.31),gh),step(.01,gh)*.9); }
     pzBagnato=asLucido; diffuseColor.rgb=asf; }`
 /** Nel rilievo della neve (l'altezza `hn` di strade.js): i grumi della lama, che si perdono salendo. */
-export const CIGLIO_RILIEVO = `if(vMapUv.x>.77&&dg<26.){ float d=(vMapUv.x-.785)/.175*3.4; float fi=1.-smoothstep(9.,22.,dg); if(fi>0.){ vec2 br=briciole_(vPg); hn+=(br.x*.075+br.y*.010*(1.-smoothstep(2.,6.,dg)))*fi*(1.-.7*smoothstep(.6,2.2,d)); } hn+=zolle_(vPg,1.-smoothstep(6.,14.,dg))*.09*(1.-smoothstep(.5,1.9,d+(ng(vPg.xz*1.1+vPg.y*2.)-.5)*.8))*(1.-smoothstep(12.,26.,dg)); }`
+export const CIGLIO_RILIEVO = `if(vMapUv.x>.77&&dg<26.){ float d=(vMapUv.x-.785)/.175*3.4; float fi=1.-smoothstep(9.,22.,dg); if(fi>0.){ vec3 pe=pendio_(vPg,1.-smoothstep(2.,6.,dg))*fi*(1.-.7*smoothstep(.6,2.2,d))*quanto; pe=mat3(viewMatrix)*pe; normal=normalize(normal-(pe-normal*dot(pe,normal))); } hn+=zolle_(vPg,1.-smoothstep(6.,14.,dg))*.09*(1.-smoothstep(.5,1.9,d+(ng(vPg.xz*1.1+vPg.y*2.)-.5)*.8))*(1.-smoothstep(12.,26.,dg)); }`
 
 /** Un blocco di neve rotta: palla schiacciata a facce, mai uguale. Usata anche dai vialetti (appoggio.js). */
 export function blocco(seme, giri = 1) {
