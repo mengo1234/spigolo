@@ -94,6 +94,8 @@ const PIEGA = /* glsl */`
   varying vec4 vChi; varying vec2 vPelo;
   mat4x3 unOsso(uint i,int r){ int b=int(i); vec4 a=texelFetch(uOssa,ivec2(b*3,r),0), c=texelFetch(uOssa,ivec2(b*3+1,r),0), d=texelFetch(uOssa,ivec2(b*3+2,r),0); return mat4x3(a.x,c.x,d.x, a.y,c.y,d.y, a.z,c.z,d.z, a.w,c.w,d.w); }
   mat4x3 piega(){ int r=int(chi.x+.5); mat4x3 m=unOsso(osso.x,r)*peso.x; if(peso.y>0.) m+=unOsso(osso.y,r)*peso.y; if(peso.z>0.) m+=unOsso(osso.z,r)*peso.z; if(peso.w>0.) m+=unOsso(osso.w,r)*peso.w; return m; }`
+/** Il pelo ha una maglia più larga della pelle: dove il corpo si piega la pelle fine sbucava a chiazze lisce. Sotto il pelo folto, e solo da vicino, sta un po' più in dentro (anche la sua ombra). */
+const AFFONDA = 'transformed-=normalize(mat3(MP)*normal)*(1.-chi.y)*smoothstep(.22,.38,pelo.x)*min(pelo.x*uPelo,.030)*length(MP[1])*.5;'
 const VARIE = 'varying vec3 vPett; varying vec4 vOcchio;'
 
 export class Disegno {
@@ -118,7 +120,7 @@ export class Disegno {
           if(uBrilla>0.&&vPelo.y>3.5&&vPelo.y<4.5) transformed+=objectNormal*uBrilla*clamp(-(modelViewMatrix*vec4(transformed,1.)).z-3.,0.,60.)*.0011;   // al buio, da lontano, restano due punti accesi
           ${VERTICE.corpo}
           ${guscio ? 'float hG=chi.y, lG=min(pelo.x*uPelo,uTetto)*length(MP[1]); vec3 vG=objectNormal*lG*hG*(1.-.40*hG)*.70+pett*lG*hG*(.35+.95*hG)-vec3(0.,.16*lG*hG*hG,0.)+uVento.xyz*lG*hG*hG*(.6+.4*sin(uVento.w+dot(transformed,vec3(9.,5.,7.)))); transformed+=vG+objectNormal*max(0.,lG*hG*.26-dot(vG,objectNormal)); /* dove il corpo si piega o è girato il pelo non affonda mai sotto la pelle: niente chiazze nude */' : ''}
-          ${guscio || ciuffo ? '' : 'transformed+=(objectNormal*.42+pett*.36-vec3(0.,.10,0.))*pelo.x*uPelo*length(MP[1])*chi.y;'} // chi è troppo lontano per avere i peli tiene il volume del mantello (chi.y: quanto)
+          ${guscio || ciuffo ? '' : 'transformed+=(objectNormal*.42+pett*.36-vec3(0.,.10,0.))*pelo.x*uPelo*length(MP[1])*chi.y; ' + AFFONDA} // chi è troppo lontano per avere i peli tiene il volume del mantello (chi.y: quanto)
           ${ciuffo ? `{ vNastro=nastro; float t=nastro.x, r=nastro.z, r2=fract(nastro.w), lC=pelo.x*uPelo*length(MP[1])*(.75+.55*r2); vec3 L=normalize(cross(pett,objectNormal)+vec3(1e-4,0.,0.)), dir=normalize(pett*(.95+.25*r)+objectNormal*(.62-.34*r)+L*(r2-.5)*.38), lato=normalize(L+objectNormal*(r-.5)*1.1);
             transformed+=dir*lC*t+(pett*.22-vec3(0.,.30,0.)-objectNormal*.16)*lC*t*t+lato*nastro.y*lC*(.135+.08*r)*(1.-.25*t)-objectNormal*lC*.05+uVento.xyz*lC*t*t*(.7+.5*sin(uVento.w+dot(transformed,vec3(9.,5.,7.)))); }` : ''}`)
       s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec4 vChi; varying vec2 vPelo; ${VARIE} ${FRAMMENTO} uniform sampler2D uCiocche; uniform vec3 uIride; uniform float uPupilla, uBrilla, uBrina, uFascia, uLucido; ${ciuffo ? 'varying vec4 vNastro; uniform sampler2D uCiuffi;' : ''}`)
@@ -166,7 +168,7 @@ export class Disegno {
   }
   ombra(F) {
     const m = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }), U = { ...this.U, uScatola: { value: new THREE.Vector4(...F.da, F.scala) }, uPelo: { value: F.pelo } }
-    m.onBeforeCompile = (s) => { Object.assign(s.uniforms, U); s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\n${PIEGA}`).replace('#include <begin_vertex>', 'mat4x3 MP=piega(); vec3 transformed=MP*vec4(position*uScatola.w+uScatola.xyz,1.); vChi=chi; vPelo=vec2(0.);') }
+    m.onBeforeCompile = (s) => { Object.assign(s.uniforms, U); s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\n${PIEGA}`).replace('#include <begin_vertex>', 'mat4x3 MP=piega(); vec3 transformed=MP*vec4(position*uScatola.w+uScatola.xyz,1.); vChi=chi; vPelo=vec2(0.); ' + AFFONDA) }
     m.customProgramCacheKey = () => 'animaleOmbra'; return m
   }
   /** Una specie pronta da disegnare. */
