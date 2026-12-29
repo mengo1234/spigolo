@@ -2,6 +2,7 @@
 // Tutto cucito nel corpo (una maglia sola con la persona), appoggiato alla giacca vera: ogni pezzo segue le ossa del punto dove è agganciato.
 // I colori stanno nel posto «costume»: 0 nero, 1 metallo, 2 grigio scuro, 3 rosso.
 import * as THREE from 'three'
+import { alleggerisciCavo } from './spirale-radio.js'
 import { Nastri } from './capelli.js'
 import { appoggi, raccordo, VITA, RADIO, SPALLA } from './fascia-divisa.js'
 
@@ -271,11 +272,12 @@ export function dotazione(z, fine = 0) {
   metti(g,new THREE.Matrix4(),0,i=>anelli[Math.floor(i/(lati+1))])
   const pezzo=F.pezzo(7)
   if (!fine) {
-    // Conserva il profilo dei risvolti e gli anelli del cavo. Un collasso
+    // Conserva il profilo dei risvolti e la sezione del cavo. Un collasso
     // trasversale può unire due spire o invertire la luce sullo smusso.
     const fermi=new Uint8Array(pezzo.n)
     fermi.fill(1,0,fineCintura)
     fermi.fill(1,inizioCavo)
+    alleggerisciCavo(fermi,inizioCavo,passi,lati)
     pezzo.fermi=fermi
   }
   return pezzo
