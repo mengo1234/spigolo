@@ -4,6 +4,7 @@ import './aereo-forme.js'
 import './montagna-marmotta.js'
 import './montagna-cose.js'
 import './montagna-pallone.js'
+import './parapendio-vela.js'
 onmessage = ({ data: { salta } }) => {
   const L = [...PEZZI].flatMap(([nome, { fai, livelli }]) => Array.from({ length: livelli }, (_, i) => [nome, fai, i])).filter(([nome, , i]) => i >= Math.min(salta, PEZZI.get(nome).livelli - 1)).sort((a, b) => b[2] - a[2]) // prima quelle leggere: qualcosa c'è subito
   for (const [nome, fai, i] of L) try {
