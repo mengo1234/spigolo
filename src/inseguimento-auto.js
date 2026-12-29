@@ -66,9 +66,11 @@ export class InseguimentoAuto {
     if (viva && l < 32 && v.sulla < 9) { const s = Math.sin(d.rotta), c = -Math.cos(d.rotta), lato = (f.x - d.x) * s + (f.z - d.z) * c > 0 ? 1 : -1; meta = l < 11 && d.v > 2 ? null : [d.x + s * 7.2 * lato, d.z + c * 7.2 * lato]; if (l < 8.2 || Math.hypot(f.x - meta?.[0], f.z - meta?.[1]) < 2.2) vel = d.v < 1.5 ? 0 : Math.min(vel, d.v) } // si accosta dietro, a due passi: mai addosso
     if (viva && l < 5.4) vel = 0; const fuori = v.sulla > 12 && P.resta < 9; if (fuori && viva) vel = 0
     P.passo(dt, { v: vel, liberi: v.davanti, meta }); if (vel < 0.5 || v.davanti < 3) P.fermo = 0
-    this.io.G.urti?.passo?.(v.q, x0, z0, dt, false); f.eventi.length = 0; const vero = Math.hypot(f.vx, f.vz); v.ferma = vero < 0.7 && (viva && d.v < 1.2 && l < REGOLE.ferme || fuori && viva && l < 60) ? v.ferma + dt : 0
+    this.urta(v, x0, z0, dt); f.eventi.length = 0; const vero = Math.hypot(f.vx, f.vz); v.ferma = vero < 0.7 && (viva && d.v < 1.2 && l < REGOLE.ferme || fuori && viva && l < 60) ? v.ferma + dt : 0
     if (v.ferma > REGOLE.fermo && !v.fuori && !this.privata) this.scendono(v, d, C, forza, l)
   }
+  /** Muri, pali e cose, come per la tua. Sta anche nella lista del traffico: mentre si prova va tolta di lì, se no sbatte contro sé stessa e non parte. */
+  urta(v, x0, z0, dt) { const c = v.c, m = c.mezza; c.mezza = -9; try { this.io.G.urti?.passo?.(v.q, x0, z0, dt, false) } finally { c.mezza = m } }
   /** Due agenti giù dalle portiere: da qui in poi sono quelli di sempre. */
   scendono(v, d, C, forza, l) {
     const f = v.f, s = Math.sin(f.rotta), c = Math.cos(f.rotta); v.fuori = 0.01; v.agenti = [1, -1].map((k) => { const u = { tipo: 'sci', x: f.x + c * 1.5 * k + s * 0.4, z: f.z + s * 1.5 * k - c * 0.4, v: 0, yaw: Math.atan2(d.x - f.x, d.z - f.z), t: 0, fase: this.caso() * 6.28, indole: 1, fiato: 40, attesa: 2, n: (C.contati = (C.contati ?? 0) + 1), vede: true, curva: 0, senzaPistola: true }; C.unita.push(u); C.manda('arriva', { u }); return u }); forza?.suoni?.fischietto?.(); if (l < 40) this.A?.avviso?.('«Carabinieri! Spenga il motore!»', 'male', 2400)
@@ -76,7 +78,7 @@ export class InseguimentoAuto {
   /** Finita: sirena spenta, se ne va piano per la sua strada. */
   torna(v, dt, d) {
     const f = v.f, x0 = f.x, z0 = f.z, W = this.rete; v.agenti = null; if (!v.via || v.P.resta < 8) { const da = W.presso(f.x, f.z); let m = null, w = -1; W.tratti.forEach((t, i) => { if (t.viva !== false) for (const k of [6, t.P.length - 7]) if (t.P[k]) { const l = Math.hypot(t.P[k][0] - d.x, t.P[k][2] - d.z); if (l > w && l < 500) { const r = W.cammino(da, { i, k }); if (r && r.P.length > 10) { w = l; m = r } } } }); v.via = m?.P ?? W.tratti[da.i].P; v.P.segui(v.via); v.P.mano = 1.6 }
-    if ((v.occhio -= dt) < 0) { v.occhio = 0.2; v.davanti = davanti(v.P, ostacoli(this.io, v.q)) } v.P.passo(dt, { v: 9, liberi: v.davanti }); if (v.davanti < 3) v.P.fermo = 0; this.io.G.urti?.passo?.(v.q, x0, z0, dt, false); f.eventi.length = 0; if (Math.hypot(f.x - d.x, f.z - d.z) > REGOLE.via) { const i = this.T.auto.indexOf(v.c); if (i >= 0) this.T.auto.splice(i, 1) }
+    if ((v.occhio -= dt) < 0) { v.occhio = 0.2; v.davanti = davanti(v.P, ostacoli(this.io, v.q)) } v.P.passo(dt, { v: 9, liberi: v.davanti }); if (v.davanti < 3) v.P.fermo = 0; this.urta(v, x0, z0, dt); f.eventi.length = 0; if (Math.hypot(f.x - d.x, f.z - d.z) > REGOLE.via) { const i = this.T.auto.indexOf(v.c); if (i >= 0) this.T.auto.splice(i, 1) }
   }
   scrivi(v) { const f = v.f, c = v.c; matrice(f, c.posa.m); Object.assign(c, { x: f.x, y: f.y, z: f.z, fx: Math.sin(f.rotta), fz: -Math.cos(f.rotta), v: Math.abs(f.v) }); c.posa.x = f.x; c.posa.z = f.z; c.posa.moto[0] = f.giro[0]; c.posa.moto[1] = -f.sterzo; c.posa.moto[2] = 1; c.posa.moto[3] = f.frena_ ? 1 : 0 }
   luci(t) { for (const v of this.lista) { const g = this.T.accessori?.get(v.c); if (!g) continue; const n = v.fa === 'via' ? 0 : sequenza(t * 1.1 + v.c.seme * 0.13); for (const [k, w] of [['sx', -1], ['dx', 1]]) { const o = g.getObjectByName(k); if (o) o.visible = n === w } g.matrix.copy(v.c.posa.m); g.matrixWorldNeedsUpdate = true } }
