@@ -95,16 +95,11 @@ void Mia(const in IncidentLight directLight, const in vec3 geometryPosition, con
       .replace('#include <aomap_fragment>', `
 float ao = mix(1., gAO, .66); vec3 aoc = pow(vec3(ao), vec3(.75, 1.05, 1.15)); reflectedLight.indirectDiffuse *= aoc * mix(.10, 1., gDentro); reflectedLight.indirectSpecular *= ao * ao * (1. - .8 * gRad) * gDentro * gSpec; reflectedLight.directSpecular *= smoothstep(.2, .7, gAO) * (1. - .85 * gRad) * gDentro * gSpec; reflectedLight.directDiffuse *= mix(vec3(1.), aoc, .35);
 if (vCh > 1.5) { reflectedLight.indirectDiffuse *= vec3(1., .84, .73); reflectedLight.indirectSpecular *= .10; }
-#if NUM_DIR_LIGHTS > 0
-{ vec3 su = normalize((viewMatrix * vec4(0., 1., 0., 0.)).xyz); float alto = max(0., dot(directionalLights[0].direction, su)), giu = .5 - .5 * dot(normal, su); reflectedLight.indirectDiffuse += diffuseColor.rgb * RECIPROCAL_PI * directionalLights[0].color * vec3(.86, .85, .84) * alto * giu * .95 * mix(1., gAO, .6) * gDentro;
-  if (vCh > .5 && vCh < 1.5) { // il velo umido: un pezzo di cielo in alto e la neve in basso
-    vec3 v = normalize(vViewPosition); float ci = dot(normal, normalize(v + vec3(-.36, .34, .82))), ne = dot(normal, normalize(v + vec3(.18, -.35, .91))), lu = clamp(dot(reflectedLight.indirectDiffuse + reflectedLight.directDiffuse, vec3(.333)) / max(.003, dot(diffuseColor.rgb, vec3(.333))), 0., 1.4); reflectedLight.indirectSpecular += lu * smoothstep(.35, .8, gAO) * (vec3(.85, .93, 1.) * smoothstep(.9970, .9992, ci) + vec3(.06, .07, .08) * smoothstep(.986, .999, ne)); } }
-#endif`)
-      .replace('void main() {', 'uniform float seraLume;\nvoid main() {').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * vec3(1., .62, .32) * seraLume * 1.05 * (.55 + .45 * dot(normal, normalize((viewMatrix * vec4(.35, .8, .3, 0.)).xyz))) * mix(.4, 1., gAO) * gDentro;')
+if (vCh > .5 && vCh < 1.5) reflectedLight.indirectSpecular *= smoothstep(.35, .8, gAO); // neve, cielo e lumi li dà la scena (luce.js): qui non si aggiunge luce, solo l'ombra delle palpebre sul velo umido`)
   }
   return m
 }
-const U = { mosseT: { value: null }, coloriT: { value: null }, normaliT: { value: null }, iridiT: { value: null }, seraLume: { value: 0 } }
+const U = { mosseT: { value: null }, coloriT: { value: null }, normaliT: { value: null }, iridiT: { value: null } }
 let F = null, promessa = null, mat = null, lato = 0
 const TESTE = []
 /** Il sorriso del modello allarga la bocca ma non alza gli angoli: qui salgono gli angoli, poi le guance (come in testa-nuova.js). */
@@ -115,7 +110,7 @@ function sorridi(M, nomi, P) {
 /** I pezzi in comune: attributi, triangoli, mosse, foto. */
 export function caricaVisi(foto = 1024) {
   return promessa ??= (async () => {
-    await K.caricaCorpi(); const [{ J, b }, { J: CJ, b: cb }, { sera }] = await Promise.all([prende('gente'), prende('comune'), import('./lanterne.js')]); U.seraLume = sera
+    await K.caricaCorpi(); const [{ J, b }, { J: CJ, b: cb }] = await Promise.all([prende('gente'), prende('comune')])
     const ci = J.ciglia, da = crudi(b, ci.da); let NV = 0; for (const [, v] of J.pezzi) NV += v; const N = NV + ci.n * ci.q * 2, pel = CJ.pezzi.pelle0
     const uv = new Uint16Array(N * 2), ext = new Uint8Array(N * 4), ext2 = new Uint8Array(N * 4), oi = new Uint8Array(N * 4), op = new Uint8Array(N * 4), mv = new Uint16Array(N), OI = crudi(cb, pel.oi), OP = crudi(cb, pel.op), e2 = crudi(cb, pel.ext2), ao = crudi(b, J.ao), rD = crudi(b, J.radiceD), rU = crudi(b, J.radiceU), ba = crudi(b, J.barba), ossa = CJ.ossa.slice(0, 5).map((n) => K.INDICE[n]), testa = K.INDICE.Head
     uv.set(crudi(cb, pel.uv)); for (let i = 0; i < 12532; i++) { ext[i * 4] = ao[i]; ext[i * 4 + 2] = e2[i * 2]; ext[i * 4 + 3] = e2[i * 2 + 1]; ext2[i * 4] = rD[i]; ext2[i * 4 + 1] = rU[i]; ext2[i * 4 + 2] = ba[i]; for (let k = 0; k < 4; k++) { oi[i * 4 + k] = ossa[OI[i * 4 + k]] ?? testa; op[i * 4 + k] = OP[i * 4 + k] } }
