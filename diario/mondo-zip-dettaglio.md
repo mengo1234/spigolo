@@ -1,5 +1,0 @@
-## Confronti in studio 52428554817
-
-Mencius sulle 18 coppie prodotte con 720a7ee0. Tre colli vuoti, tre tasche trasparenti e patta puntinata, inservibili per il dettaglio. La dissolvenza camera delle persone inizia a 74 cm dall'asse del busto e a 42 cm la figura è quasi sparita. Anche pochi pixel passano la query WebGL. Rifare solo queste sette viste con SOLO_MACRO=1 e controllo su un quadrato centrale 128x128. Prova separata a 1,15 m con campo verticale equivalente sul piano di mira. Le viste originarie a 22 e 32 cm restano un limite di prossimità, le macro ottiche non sono una misura di resa a quella distanza. Nessuna modifica al gioco per ottenere queste immagini.
-
-Voti per le viste valide. Fronte sciatrice e piumino 7,5 invariato, divisa radio e fronte 8 invariato, divisa curva 7 → 7,5, leggera 43 a 2 m 6,5 → 7 e a 16 m 7 invariato. Limitata visibilità dei dettagli lontani, spigoli rigidi degli accessori, spalle squadrate. Non usare il banco a 16 metri per valutare l'appoggio degli sci. Le persone sono posizionate nell'ambiente dalla prova.

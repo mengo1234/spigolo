@@ -1,6 +1,0 @@
-# Tasche delle sagome
-codex/mondo-tasche-pantaloni da a6c8e232. Controllati novita.sh fuori copia, main, rami remoti, PR e sovrapposizioni ripetute dopo errore DNS. La scheda storica di Plato cita toppe-pista.js, invariato dal 26 su tutti i rami. I suoi due rami del ginocchio usano pieghe.js e prove. Raccordo di due righe in src/toppe-pista.js prima degli elementi esistenti, solo disegno in src/abiti-npc-tasche.js.
-
-52445417062 retro 45, 90 e 135 sciatrice 43. Sotto la fascia di folla.js ho aggiunto patte smussate con ombre e travette, sprone impunturato, saia, soffietto posteriore e bordo a coste sulle ghette. Solo valori neutri moltiplicati dalla palette originale. La zona centrale del bacino usa una sola riga a y=19,64 per x=32..58. Lasciata uniforme per evitare strisce. La linea scura della cintura è applicata dopo dal codice condiviso e resta presente. Atlante comune a tutte le sagome, nessuna modifica a geometria, palette, UV, risoluzione, materiali, rotule o livelli.
-
-node prove/mondo-tasche-pantaloni.mjs verifica i comandi del modulo nel vero toppePista, margini, zona riservata e simmetria ai tre livelli. 25 operazioni di disegno alla preparazione dell'atlante, nessuna nuova lettura per fotogramma. Nessuna rasterizzazione. Ricontrollare sul Mac le tre viste indicate, continuità in curva, visibilità sotto la giacca e riduzione a distanza.

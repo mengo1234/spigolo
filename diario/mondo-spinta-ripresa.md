@@ -1,5 +1,0 @@
-# Ripresa della spinta e misura delle punte
-
-Nel Mac 52450540770, acquisita la base aa689c19, 157 fotogrammi per angolo. Al 23 la punta nominale sinistra avanza in valore assoluto di 224 mm nel piano XZ. Al 24, 25 e 26 il passo resta di 176, 126 e 99 mm, con quota nominale di circa 30 mm. Nella variante il controllo WebGL ha fermato la pagina al fotogramma zero. Il vecchio messaggio non distingue un codice GL da un contesto perso.
-
-Aggiunti identificazione della fase, codice GL, evento di perdita contesto, e quota verticale minima sul terreno analitico dei vertici dell'asta entro 35 mm dal puntale nominale. La selezione è fissa per geometria, il bastone è rigido. In --secco le due viste sul piano selezionano 75 vertici per bastone e confermano al quadro 66 le quote di 27,26 e 27,38 mm. Si tratta di una verifica geometrica sulla base, senza neve renderizzata. Misura da ripetere in partita Ultra su Mac, insieme alla variante di Maxwell dopo la verifica della presa. Rimane esclusa dal tempo di posa. Nessuna modifica del gioco.
