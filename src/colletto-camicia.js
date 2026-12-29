@@ -9,7 +9,7 @@ const S = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); 
 const piu = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k], meno = (a, b) => piu(a, b, -1), mis = (a, b, t) => a.map((x, i) => x + (b[i] - x) * t)
 const cro = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], pun = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], lung = (a) => Math.hypot(...a), uni = (a) => { const l = lung(a) || 1; return a.map((x) => x / l) }
 const CENTRO = [0, 1.36, -.026], tavola = (T) => (gradi) => { const a = Math.min(180, Math.abs(gradi)) / 30, i = Math.min(5, Math.floor(a)); return T[i] + (T[i + 1] - T[i]) * (a - i) }
-const PIEGA_R = tavola([.099, .099, .095, .089, .070, .062, .060]), PIEGA_Y = tavola([1.512, 1.518, 1.531, 1.544, 1.555, 1.559, 1.560]) // il collo, un dito più largo
+const PIEGA_R = tavola([.0985, .0980, .0865, .0765, .0600, .0520, .0475]), PIEGA_Y = tavola([1.514, 1.521, 1.536, 1.550, 1.560, 1.564, 1.565]) // la gola, sette millimetri più larga: sta sul collo, non attorno
 
 /** La camicia attorno al collo: i triangoli in alto, e dove un raggio dal centro ne esce. */
 function camicia(B, z) {
@@ -26,10 +26,12 @@ function camicia(B, z) {
 const verso = (gradi, alzo) => { const a = gradi * Math.PI / 180, e = alzo * Math.PI / 180; return [Math.sin(a) * Math.cos(e), Math.sin(e), Math.cos(a) * Math.cos(e)] }
 /** Una colonna: dove sta la piega, e la vela che da lì cade sulla camicia. g = gradi dal davanti. */
 function colonna(C, g) {
-  const a = Math.abs(g), s = Math.sign(g), punta = Math.max(0, 1 - a / 74), largo = .040 + .048 * punta ** 1.35 - .014 * Math.exp(-(((a - 86) / 30) ** 2)) /* sulle spalle è più stretta: non arriva al braccio che si alza */, fino = s * (a + 27 * punta), quanti = 64
+  const a = Math.abs(g), s = Math.sign(g), punta = Math.max(0, 1 - a / 74), largo = .040 + .048 * punta ** 1.9 + .007 * S(55, 120, a) /* sulle spalle è più stretta: non arriva al braccio che si alza */, fino = s * (a + 15 * punta), quanti = 64
   const P = []; for (let i = 0; i <= quanti; i++) { const e = 72 - i * 1.05, k = Math.min(1, P.length / 24), d = verso(g + (fino - g) * k, e), r = C.raggio(d); if (r > 0) { if (!P.length) { let su = e + 1.05, giu = e; for (let q = 0; q < 6; q++) { const m = (su + giu) / 2; C.raggio(verso(g, m)) > 0 ? giu = m : su = m } const d0 = verso(g, giu); P.push(piu(CENTRO, d0, C.raggio(d0))) } P.push(piu(CENTRO, d, r)) } }
+  const dir = [Math.sin(g * Math.PI / 180), 0, Math.cos(g * Math.PI / 180)], rb = Math.hypot(P[0][0], P[0][2] + .03), rn = Math.min(PIEGA_R(g) + .005, rb - .004), base = [dir[0] * rn, Math.max(PIEGA_Y(g) - .034, P[0][1] + .003), -.03 + dir[2] * rn] // dove il colletto è cucito: alla base del collo. Lo scollo del file ai lati è largo il doppio: fin lì arriva lo sprone
+  const bordo = P[0], orlo = P[Math.min(3, P.length - 1)]; P.unshift(base, piu(mis(base, bordo, .5), [0, -1, 0], .1 * lung(meno(base, bordo))))
   const via = [P[0]]; let l = 0; for (let i = 1; i < P.length && l < largo; i++) { const q = lung(meno(P[i], P[i - 1])); if (l + q >= largo) { via.push(mis(P[i - 1], P[i], (largo - l) / q)); l = largo } else { l += q; via.push(P[i]) } }
-  const dir = [Math.sin(g * Math.PI / 180), 0, Math.cos(g * Math.PI / 180)]; return { g, dir, bordo: P[0], cima: [dir[0] * PIEGA_R(g), PIEGA_Y(g), -.03 + dir[2] * PIEGA_R(g)], via, largo: l }
+  return { g, dir, base, mezzo: P[1], bordo, orlo, cima: [dir[0] * PIEGA_R(g), PIEGA_Y(g), -.03 + dir[2] * PIEGA_R(g)], via, largo: l }
 }
 const lungo = (via, t) => { const L = [0]; for (let i = 1; i < via.length; i++) L.push(L[i - 1] + lung(meno(via[i], via[i - 1]))); const x = t * L.at(-1); let i = 1; while (i < via.length - 1 && L[i] < x) i++; return mis(via[i - 1], via[i], (x - L[i - 1]) / Math.max(1e-6, L[i] - L[i - 1])) }
 
@@ -45,17 +47,20 @@ function cuci(C, I, liv, fiocco) {
     const u = i / (giro.length - 1), os = C.ossa(q.bordo), oc = colCollo(os, .30), fuori = [], sotto = [], lato = Math.min(i, giro.length - 1 - i), dalFianco = lato * .012
     const su = (t) => { // la vela: dalla piega scavalca il bordo dello scollo e scende sulla stoffa
       const v = lungo(q.via, t), n = uni(piu(meno(v, CENTRO), [0, .10, 0])), arco = piu(piu(q.cima, q.dir, .006 + .016 * t), [0, 1, 0], -.030 * t * t), k = S(.05, .55, t); return mis(arco, piu(v, n, .0105 - .0035 * t), k) }
-    const O = [metti(piu(piu(q.bordo, q.dir, -.010), [0, -1, 0], .012), os, u, .05, false), metti(mis(piu(q.bordo, q.dir, -.008), q.cima, .55), oc, u, .05, false), metti(piu(q.cima, q.dir, -.0012), oc, u, .05, false), metti(piu(piu(q.cima, q.dir, .003), [0, 1, 0], .0030), oc, u, .05, false)]
+    const O = [metti(piu(piu(q.base, q.dir, -.007), [0, -1, 0], .010), os, u, .05, false), metti(mis(piu(q.base, q.dir, -.004), q.cima, .55), oc, u, .05, false), metti(piu(q.cima, q.dir, -.0012), oc, u, .05, false), metti(piu(piu(q.cima, q.dir, .003), [0, 1, 0], .0030), oc, u, .05, false)]
     for (let j = 0; j <= righe; j++) { const t = (j + .35) / (righe + .35), p = su(t), o = t > .3 ? C.ossa(p) : oc; fuori.push(metti(p, o, u, Math.min(q.largo * (1 - t), j ? dalFianco : .05), false)); if (j) { const n = uni(meno(p, CENTRO)); sotto.push(metti(piu(p, n, -.0034), o, u, .05, false)) } }
     return [...O, ...fuori, ...sotto.reverse()]
   })
   const quad = (a, b, c, d) => g.I.push(a, b, c, c, b, d), n = colonne[0].length
   for (let i = 0; i < colonne.length - 1; i++) for (let j = 0; j < n - 1; j++) quad(colonne[i][j], colonne[i][j + 1], colonne[i + 1][j], colonne[i + 1][j + 1])
+  // lo sprone: la stoffa della camicia fra lo scollo e la base del collo; finisce sullo scollo, sotto la vela
+  const sprone = giro.map((q) => { const os = C.ossa(q.bordo), sopra = (p, k) => piu(p, uni(piu(meno(p, CENTRO), [0, .10, 0])), k), v = (p, o) => { const i = metti(p, o, 0, .05, false); g.U[i * 2] = .05; return i }; return [v(piu(q.base, q.dir, -.003), colCollo(os, .30)), ...(liv ? [] : [v(sopra(q.mezzo, .001), colCollo(os, .12))]), v(sopra(q.orlo, .0012), os)] })
+  for (let i = 0; i < sprone.length - 1; i++) for (let j = 0; j < sprone[0].length - 1; j++) quad(sprone[i][j], sprone[i][j + 1], sprone[i + 1][j], sprone[i + 1][j + 1])
   const primo = 4 + 1, chiudi = (c, giraLo) => { for (let j = 0; j < righe - 1; j++) { const a = c[primo + j], b = c[primo + j + 1], x = c[n - 1 - j], y = c[n - 2 - j]; giraLo ? quad(a, x, b, y) : quad(a, b, x, y) } }; chiudi(colonne[0], true); chiudi(colonne.at(-1), false)
   if (fiocco) { // due ali strozzate dal nodo, davanti alla chiusura
-    const base = C.raggio(verso(0, 40)), dove = piu(piu(CENTRO, verso(0, 40), base), [0, .004, .012]), os = C.ossa(dove), A = liv ? 5 : 9, giri = liv ? 6 : 10
+    const base = C.raggio(verso(0, 40)), dove = piu(piu(CENTRO, verso(0, 40), base), [0, .004, .0185]), os = C.ossa(dove), A = liv ? 5 : 9, giri = liv ? 6 : 10
     const tubo = (sez) => { const a = sez.map(([c, h, s]) => Array.from({ length: giri }, (_, i) => { const w = i / giri * Math.PI * 2; return metti([dove[0] + c[0], dove[1] + c[1] + Math.sin(w) * h, dove[2] + c[2] + Math.cos(w) * s], os, 0, .05, true) })); for (let k = 0; k < a.length - 1; k++) for (let i = 0; i < giri; i++) { const j = (i + 1) % giri; quad(a[k][i], a[k + 1][i], a[k][j], a[k + 1][j]) } for (const [r, v] of [[a[0], 1], [a.at(-1), 0]]) for (let i = 1; i < giri - 1; i++) v ? g.I.push(r[0], r[i], r[i + 1]) : g.I.push(r[0], r[i + 1], r[i]) }
-    for (const s of [-1, 1]) { const sez = Array.from({ length: A }, (_, i) => { const t = i / (A - 1); return [[s * (.003 + .047 * t), 0, -.010 * t * t], .0062 + .0165 * S(0, .85, t), .0040 + .0042 * Math.sin(Math.PI * Math.min(1, t * 1.05 + .05))] }); tubo(s < 0 ? sez.reverse() : sez) }
+    for (const s of [-1, 1]) { const sez = Array.from({ length: A }, (_, i) => { const t = i / (A - 1); return [[s * (.003 + .047 * t), 0, -.001 * t * t], .0062 + .0165 * S(0, .85, t), .0040 + .0042 * Math.sin(Math.PI * Math.min(1, t * 1.05 + .05))] }); tubo(s < 0 ? sez.reverse() : sez) }
     tubo([-.0078, -.0066, .0066, .0078].map((x, i) => [[x, 0, .0022], i % 3 ? .0098 : .0080, i % 3 ? .0076 : .0056]))
   }
   for (let i = 0; i < g.I.length; i += 3) { const [a, b, c] = [0, 1, 2].map((e) => g.P.slice(g.I[i + e] * 3, g.I[i + e] * 3 + 3)), v = cro(meno(b, a), meno(c, a)); for (let e = 0; e < 3; e++) for (let k = 0; k < 3; k++) g.N[g.I[i + e] * 3 + k] += v[k] }

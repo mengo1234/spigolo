@@ -43,13 +43,18 @@ Le stampe, i calzoni, le divise e i vestiti delle feste sono disegno: zero trian
 - **Bordo a denti sotto l'ascella.** Non era la cucitura del corpo ma il disegno (`giacche-pista.js`): la pezza scura tagliava le righe a schegge e le curve bianche uscivano dal pannello. Spalle, gomiti e corpo non toccati.
 - **Colletto della camicia in rilievo.** `colletto-camicia.js`: fascetta, piega, vele con punte e spessore, impuntura; per i camerieri col gilet anche il farfallino. Copre lo scollo largo attorno al collo. 1 172 triangoli da vicino (1 600 col farfallino), 368 (524) al secondo livello, zero oltre: lì torna quello disegnato. Nessuna chiamata in più. Le prime tre correzioni non aggiungono triangoli.
 
+## Secondo ritocco, dopo i voti della regia (orlo 6, seduti 7, colletto 7)
+- **Orlo**: le punte nascevano perché l'orlo seguiva in parte il bacino e in parte le cosce. Ora da piegati è tutto sul bacino, e davanti sale quanto serve per posarsi sulla coscia (si calcola dove passa). Gira continuo, senza angoli.
+- **Seduti a terra**: sale tutto il davanti della giacca, quindi non spunta più sotto la coscia distesa. Il cavallo dei calzoni rientra e la cintola resta sul bacino: spariti i pezzetti accartocciati e una scheggia di stoffa fra giacca e gamba.
+- **Colletto**: lo scollo della camicia del file ai lati è largo quasi il doppio del collo. Aggiunto uno sprone cucito fra scollo e collo: il colletto sta sette millimetri dalla gola, è più stretto di circa tre centimetri per lato e ha le punte strette. 1316/404 triangoli, col farfallino 1744/560, solo ai livelli 0 e 1.
+- Provato anche insieme a `claude/spigolo-figure` 58af1533, in copia: orlo, seduti e colletto reggono, il conflitto è sempre e solo quello scritto sotto.
+
 ## Difetti rimasti
-- Nella piega forte resta una punta piccola all'angolo davanti dell'orlo (npc 21), e dietro l'angolo dell'orlo è ancora un po' vivo.
-- Da seduti, sotto la coscia dell'npc 21 si vede ancora un pezzetto scuro della giacca.
+- A mezza piega si vede un po' più di cintola dei calzoni davanti; da seduti, sulla tuta bianca, resta un angolo della giacca un po' vivo sul fianco e qualche grinza piccola sotto il cavallo.
 - A braccia alzate il colletto ora si alza intero (media delle ossa vicine, vela più stretta sulle spalle); resta una piega scura piccola sulla spalla. Con la testa girata o china è a posto.
 - A braccia alzate la manica si strozza alla spalla e si gonfia in mezzo: c'era già prima del colletto.
   Provato insieme a `claude/spigolo-figure` 58af1533 (copia di prova, non spinta): lì è corretto e il colletto regge.
-- Unendo le due cose c'è un solo conflitto, in `src/persone-corpo.js`, sulle righe `tipo == 2` e `tipo == 3`: tenere tutte e due le righe di `spigolo-figure` e, solo in `tipo == 2`, aggiungere `vela` (la definizione, `&& !vela` in `man`, e `if (vela) q += vec2(.31, .43);` prima di `vec2 f`).
+- Unendo le due cose c'è un solo conflitto, in `src/persone-corpo.js`, sulle righe `tipo == 2` e `tipo == 3`: tenere tutte e due le righe di `spigolo-figure` e, solo in `tipo == 2`, aggiungere `vela` (la definizione, `&& !vela` in `man`, e `if (vela && vUvp.x > .12) q += vec2(.31, .43);` prima di `vec2 f`).
 
 Fogli prima e dopo: `prove/fogli/tute-orlo.jpg`, `tute-seduti.jpg`, `tute-ascella.jpg`, `tute-colletto.jpg` (anche braccia alzate e testa girata).
 
@@ -61,3 +66,5 @@ Unendo `main` l'unico conflitto era in `scarponi.js`: tenuto il battistrada di `
 `main` non è stato toccato: Fabio ha chiesto di non unirci; la regia propone la regola nuova, decide lui.
 
 Giro sui quattro difetti (3f39de9c): 568 prove, 124 rosse. 122 lo sono già su `claude/spigolo-nuvola` 4105aa35. Le altre due, `gara-misure` e `podio-misure`, sono rosse anche su `main` af1671c9 da solo: l'arco d'arrivo di `archi.js` passa i 65 536 vertici. Non viene dalle tute e qui non è stato toccato.
+
+Giro sul secondo ritocco, con `main` 6d25250c dentro: 602 prove, 134 rosse. 133 sono rosse anche su `main` da solo, con lo stesso errore. L'altra, `breccia`, misura il tempo: a macchina scarica è verde due volte su due. `npx vite build` verde. Restano da vedere la partita vera e i fps sul PC di Fabio.
