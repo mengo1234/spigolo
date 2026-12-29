@@ -39,8 +39,24 @@ export function teloSciolto(N, liv, c, seme, { riga, fine, mossi, frangia }, A, 
         const r = A.raggio(u, c) + alto * (.62 + .38 * S(0, .3, t)) + .0016 * Math.sin(q * 23 + seme) * S(0, .4, t); pt.push([u[0] * r, CY + u[1] * r, CZ + u[2] * r])
       }
       const da = pt[sopra], zc = -.012, dx = da[0], dz = da[2] - zc, l0 = Math.hypot(dx, dz), ux = dx / l0, uz = dz / l0, giu = fine + .012 * (caso(j % J, seme + (s > 0 ? 1 : j === J ? 1 : 2)) - .5) + .030 * (1 - S(0, .3, q)) - .012 * S(.6, 1, q)
-      let l = l0; for (let k = 1; k <= sotto; k++) {
-        const t = k / sotto, y = mis(da[1], giu, t), m = A.attorno(y, uz < 0) * (Math.abs(ux) * .72 + .28 + Math.abs(uz) * .06) + .004, schiena = uz < 0 ? mis(.108, .142, S(1.54, 1.43, y)) * S(.25, .8, -uz) : 0; l = Math.max(mis(l, .080, .10), m, schiena) + .003 * mossi * Math.sin(t * 7 + q * 17 + seme) * t
+      const caschetto = fine > 1.5
+      const nuca = S(.25, .8, -uz)
+      let l = l0
+      for (let k = 1; k <= sotto; k++) {
+        const t = k / sotto, y = mis(da[1], giu, t)
+        const m = A.attorno(y, uz < 0) * (Math.abs(ux) * .72 + .28 + Math.abs(uz) * .06) + .004
+        const onda = .003 * mossi * Math.sin(t * 7 + q * 17 + seme) * t
+        if (caschetto) {
+          // Il caschetto finisce al collo. Il volume della schiena qui
+          // apriva di colpo le ciocche, soprattutto sul cranio meno profondo.
+          // Un arco unico per i due lati, con le punte rivolte all'interno.
+          const punta = mis(l0, .084 + .006 * nuca, .72)
+          const arco = (.006 + .004 * nuca) * Math.sin(Math.PI * t)
+          l = Math.max(m, mis(l0, punta, S(0, 1, t)) + arco + onda)
+        } else {
+          const schiena = mis(.108, .142, S(1.54, 1.43, y)) * nuca
+          l = Math.max(mis(l, .080, .10), m, schiena) + onda
+        }
         pt.push([ux * l, y, zc + uz * l])
       }
       col.push(pt)
