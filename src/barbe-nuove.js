@@ -27,9 +27,9 @@ function trama(C) {
   const t = new THREE.DataTexture(d, LARGA, H, THREE.RGBAFormat, THREE.HalfFloatType); t.minFilter = t.magFilter = THREE.NearestFilter; t.needsUpdate = true; return { value: t, n, quante: M.length }
 }
 const VERTICI = (n, quante) => `
-attribute vec3 tan3; attribute vec4 ext, chi, bar; attribute float lar; uniform highp sampler2D uMosse; uniform float uPesi[${quante}], uLargo, uPx; varying vec4 vE; varying vec3 vTg; varying float vCop;
+attribute vec3 tan3; attribute vec4 ext, chi, bar; attribute float lar; uniform highp sampler2D uMosse; uniform float uPesi[${quante}], uLargo, uPx; varying vec4 vE; varying vec3 vTg;
 vec3 mossa(){ vec3 d = vec3(0.); for (int k = 0; k < ${quante}; k++) { float w = uPesi[k]; if (abs(w) < .002) continue; for (int j = 0; j < 3; j++) { int i = k * ${n} + int((j == 0 ? chi.x : j == 1 ? chi.y : chi.z) + .5); d += texelFetch(uMosse, ivec2(i % ${LARGA}, i / ${LARGA}), 0).xyz * w * (j == 0 ? bar.x : j == 1 ? bar.y : bar.z); } } return d * .01; }`
-function vertici(sh, U, n, quante, ombra, nome) {
+function vertici(sh, U, n, quante, ombra) {
   Object.assign(sh.uniforms, U); sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>' + VERTICI(n, quante)).replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed += mossa();')
     .replace('#include <project_vertex>', `#include <project_vertex>
   { vec3 tg_ = tan3;
@@ -37,23 +37,21 @@ function vertici(sh, U, n, quante, ombra, nome) {
     tg_ = mat3(boneMatX) * tan3 * skinWeight.x + mat3(boneMatY) * tan3 * skinWeight.y;
   #endif
     vTg = normalize((modelViewMatrix * vec4(tg_, 0.)).xyz); vec3 guarda = isOrthographic ? vec3(0., 0., 1.) : normalize(-mvPosition.xyz); float w = abs(lar) * uLargo * length(modelViewMatrix[0].xyz), m = ${ombra ? '0.' : '.5 * uPx * -mvPosition.z'}; vE = ext;
-    // più sottile di un pixel: invece di sbiadire tutti insieme (la barba diventava un velo), i peli restano pieni e ne rimane uno ogni tanti, sempre gli stessi: a occhio copre uguale
-    float cop = m > 0. ? ${nome === 'ciglio' ? '.000080' : '.000105'} * uLargo * length(modelViewMatrix[0].xyz) / m : 1.; vCop = 1.; if (fract(ext.y * 97.31 + ext.w * 41.7) > cop * 1.25 + .06) { vCop = 0.; gl_Position = vec4(2., 2., 2., 1.); }
-    mvPosition.xyz += normalize(cross(vTg, guarda) + 1e-5) * max(w, m * mix(1., .55, ext.x)) * sign(lar); if (vCop > .5) gl_Position = projectionMatrix * mvPosition; }`)
+    mvPosition.xyz += normalize(cross(vTg, guarda) + 1e-5) * max(w, m * mix(1., .55, ext.x)) * sign(lar); gl_Position = projectionMatrix * mvPosition; }`)
 }
 /** Il materiale dei peli. rovescio: la risposta alla luce di testa-nuova.js (luce, NEVE). */
 function materiale(nome, J, U, n, quante, { luce, NEVE }) {
-  const m = new THREE.MeshPhysicalMaterial({ side: THREE.DoubleSide, roughness: .55 }); m.name = nome; m.customProgramCacheKey = () => 'peli-nuovi-3' + nome
+  const m = new THREE.MeshPhysicalMaterial({ side: THREE.DoubleSide, roughness: .55 }); m.name = nome; m.customProgramCacheKey = () => 'peli-nuovi-4' + nome
   const t = J.tintaBarba ?? J.tinta, barba = nome === 'barba', V = { ...U, scuro: { value: new THREE.Color(t[0], t[1], t[2]).multiplyScalar(barba ? 1.05 : 1.45) }, chiaro: { value: barba ? new THREE.Color(t[3] * 1.10, t[4] * .98, t[5] * .90) : new THREE.Color(t[3], t[4], t[5]).lerp(new THREE.Color(t[0], t[1], t[2]), .55) } } // la barba è un filo più calda dei capelli, le sopracciglia più scure
   m.onBeforeCompile = (sh) => {
-    vertici(sh, V, n, quante, false, nome)
+    vertici(sh, V, n, quante, false)
     luce(sh, 'float gO_ = 1.; vec3 gC_ = vec3(0.);', `
       vec3 T = normalize(vTg), L = directLight.direction, V = geometryViewDir, H = normalize(L + V); float tl = dot(T, L), s_ = sqrt(max(0., 1. - tl * tl)), nl = dot(geometryNormal, L);
       float avvolto = clamp((nl + .42) / 1.42, 0., 1.); reflectedLight.directDiffuse += directLight.color * BRDF_Lambert(material.diffuseColor) * mix(s_, 1., .35) * avvolto * gO_;
       float a1 = dot(normalize(T + geometryNormal * .10), H), a2 = dot(normalize(T - geometryNormal * .16), H), p1 = pow(max(0., 1. - a1 * a1), 50.), p2 = pow(max(0., 1. - a2 * a2), 12.);
       reflectedLight.directSpecular += directLight.color * gO_ * smoothstep(-.1, .45, nl) * (vec3(.020) * p1 + gC_ * .22 * p2);
       reflectedLight.directDiffuse += directLight.color * gC_ * .10 * pow(saturate(dot(-V, L)), 5.) * gO_;`)
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 scuro, chiaro; uniform float uBrina; varying vec4 vE; varying vec3 vTg; varying float vCop;')
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 scuro, chiaro; uniform float uBrina; varying vec4 vE; varying vec3 vTg;')
       .replace('#include <map_fragment>', `vec3 cc = mix(scuro, chiaro, clamp(vE.y * .72 + vE.x * .30 - .04, 0., 1.)); cc = mix(cc, vec3(.50, .485, .46) * (.75 + .5 * vE.y), step(.5, vE.z) * .62);
       cc = mix(cc, vec3(.80, .85, .91), uBrina * smoothstep(.45, 1., vE.x + (vE.y - .5) * .5) * .85); diffuseColor.rgb = cc; gO_ = mix(${barba ? '.46' : '.78'}, 1., smoothstep(0., .62, vE.x)) * (1. - .38 * vE.w * (1. - .5 * vE.x)); gC_ = cc;`)
       .replace('#include <normal_fragment_begin>', 'float faceDirection = 1.; vec3 normal = normalize(vNormal), nonPerturbedNormal = normal;')
@@ -74,6 +72,8 @@ function maglia(B, grigi, collo) {
   const nodi = [[...Array(K).keys()], K > 3 ? [0, K >> 1, K - 1] : [...Array(K).keys()], [0, K - 1]], idx = [1, .42, .13].map((q, l) => { const n = Math.ceil(B.length * q), N = nodi[l], I = []; for (let i = 0; i < n; i++) for (let x = 0; x + 1 < N.length; x++) { const a = (i * K + N[x]) * 2, z = (i * K + N[x + 1]) * 2; I.push(a, a + 1, z, a + 1, z + 1, z) } return new THREE.BufferAttribute(v > 65535 ? new Uint32Array(I) : new Uint16Array(I), 1) })
   return { g, idx }
 }
+/** Disegna solo la prima parte dei peli. */
+const V = new THREE.Vector3(), quanti = (m, q) => { const g = m.geometry, p = m.userData.passi[m.userData.idx.indexOf(g.index)] ?? 6; g.drawRange.count = Math.ceil(g.index.count / p * q) * p }
 const LARGHI = [1, 1.75, 4.2], mescolaDado = (B, s = 7) => { for (let i = B.length - 1; i > 0; i--) { s = s * 48271 % 2147483647; const j = s % (i + 1), t = B[i]; B[i] = B[j]; B[j] = t } return B }
 
 /** Tutto il pelo del viso di una testa. T: la TestaNuova; come: PORTA[nome] o { barba, seme, grigi, corta, cigli }. Va avanti a fettine: rendi(ms) torna quando si può continuare. */
@@ -94,8 +94,12 @@ export class PeloNuovo {
     if (c.cigli) { const a = this.arco; const B = yield* seminaCigli(this.pelle, a.arco, a.da, { seme: c.seme ?? 0, folte: c.cigli.folte, lunghe: c.cigli.lunghe, disordine: c.cigli.disordine }); if (B.length) this.metti('ciglio', mescolaDado(B), c.grigi ?? 0, null, false) }
   }
   metti(nome, B, grigi, collo, scura) {
-    const { g, idx } = maglia(B, grigi, collo), U = this.U, n = this.mosse.n, q = this.mosse.quante; g.setIndex(idx[0]); const m = new THREE.SkinnedMesh(g, materiale(nome, this.T.J, U, n, q, this.luci)); m.name = nome; m.frustumCulled = false; m.receiveShadow = true; m.castShadow = scura; if (scura) m.customDepthMaterial = ombra({ ...U, uLargo: { value: 2.4 } }, n, q); m.userData.idx = idx; m.userData.finito = true; m.userData.nodi = B[0].p.length; m.userData.pelo = true;
-    m.onBeforeRender = (r, s, c) => { const t = r.getRenderTarget(), h = t ? t.height : r.domElement.height, px = c.isPerspectiveCamera ? 2 / (c.projectionMatrix.elements[5] * h) : 1e-4, l = LARGHI[Math.max(0, this.T.L)]; if (U.uPx.value !== px || U.uLargo.value !== l) { U.uPx.value = px; U.uLargo.value = l } m.material.uniformsNeedUpdate = true }
+    const { g, idx } = maglia(B, grigi, collo), U = this.U, n = this.mosse.n, q = this.mosse.quante; g.setIndex(idx[0]); const m = new THREE.SkinnedMesh(g, materiale(nome, this.T.J, U, n, q, this.luci)); m.name = nome; m.frustumCulled = false; m.receiveShadow = true; m.castShadow = scura; if (scura) m.customDepthMaterial = ombra({ ...U, uLargo: { value: 6.5 } }, n, q); m.userData.idx = idx; m.userData.finito = true; m.userData.nodi = B[0].p.length; m.userData.pelo = true; m.userData.passi = idx.map((x) => x.count / Math.ceil(B.length * [1, .42, .13][idx.indexOf(x)]))
+    m.onBeforeRender = (r, s, c) => { const t = r.getRenderTarget(), h = t ? t.height : r.domElement.height, px = c.isPerspectiveCamera ? 2 / (c.projectionMatrix.elements[5] * h) : 1e-4, l = LARGHI[Math.max(0, this.T.L)]; if (U.uPx.value !== px || U.uLargo.value !== l) { U.uPx.value = px; U.uLargo.value = l } m.material.uniformsNeedUpdate = true
+      // Più sottili di mezzo pixel: invece di sbiadire tutti insieme (la barba diventava un velo) i peli restano pieni e se ne disegna una parte, sempre la stessa: sono in ordine sparso, basta fermarsi prima. Così costa solo quello che si vede
+      const T = this.T, k = m.matrixWorld.getMaxScaleOnAxis(), z = -V.fromArray(T.C.J.centro).applyMatrix4(T.ossa[2].matrixWorld).applyMatrix4(c.matrixWorldInverse).z, mezzo = .5 * px * (c.isPerspectiveCamera ? Math.max(.05, z) : 1)
+      quanti(m, Math.min(1, (nome === 'ciglio' ? .000080 : .000105) * l * k / mezzo * 1.25 + .06)) }
+    m.onBeforeShadow = () => quanti(m, this.T.L > 0 ? .6 : .3) // l'ombra è fatta di macchie: meno peli, più larghi
     m.bind(this.T.scheletro, new THREE.Matrix4()); this.T.gruppo.add(m); this.T.maglie.push(m); this.T.materiali['pelo-' + nome] = m.material; this.maglie.push(m)
   }
   brina(q) { this.U.uBrina.value = q }
