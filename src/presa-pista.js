@@ -3,6 +3,7 @@
 // coincide con quello dell'avambraccio, né il centro con un osso.
 import { Matrix4, Quaternion, Vector3 } from 'three'
 import { INDICE, POSTO } from './persone-corpo.js'
+import { scansaCorpo } from './asta-libera.js'
 
 const V = () => new Vector3()
 const piano = new Matrix4(), neutro = new Quaternion(), torsione = new Quaternion(), locale = new Quaternion()
@@ -121,13 +122,30 @@ export function impugnaPista(o,n,i) {
       asse.addScaledVector(finale.sub(g.punta),(1-tratto/d)/(distanza*k-b)).normalize()
     }
   }
-  for (let j = 0; j < 4; j++) {
-    orienta(s)
-    const y = (polso.y + a*orto.y + h*palmo.y + (n.alto || 0) + .015 + .015*presa) / (distanza*k-b)
-    if (asse.y <= y) break
-    if (Math.hypot(asse.x,asse.z)<1e-6) asse.z = 1
-    const f = Math.sqrt(Math.max(0,1-y*y)) / Math.hypot(asse.x,asse.z)
-    asse.set(asse.x*f,y,asse.z*f)
+  // Dopo l'inerzia e prima della neve: l'asta gira attorno alla gamba, mai dentro.
+  for (let giro = 0; giro < 3; giro++) {
+    orienta(s); finale.copy(polso).addScaledVector(orto,a).addScaledVector(asse,b).addScaledVector(palmo,h)
+    const g = scansaCorpo(asse,finale,s,distanza*k,P)
+    if (giro && !g) break
+    for (let j = 0; j < 4; j++) {
+      orienta(s)
+      const y = (polso.y + a*orto.y + h*palmo.y + (n.alto || 0) + .015 + .015*presa) / (distanza*k-b)
+      if (asse.y <= y) break
+      if (Math.hypot(asse.x,asse.z)<1e-6) asse.z = 1
+      const f = Math.sqrt(Math.max(0,1-y*y)) / Math.hypot(asse.x,asse.z)
+      asse.set(asse.x*f,y,asse.z*f)
+    }
+  }
+  // Girando attorno alla gamba la punta resta svelta come una punta vera, senza scatti da un fotogramma all'altro.
+  if (g.attiva && !presa && o.dt>0 && o.dt<=.2) {
+    const tratto = 8.4*o.dt
+    for (let j=0;j<3;j++) {
+      orienta(s)
+      finale.copy(polso).addScaledVector(orto,a).addScaledVector(palmo,h).addScaledVector(asse,b-distanza*k)
+      const d = finale.distanceTo(g.punta)
+      if (d < tratto) break
+      asse.addScaledVector(finale.sub(g.punta),(1-tratto/d)/(distanza*k-b)).normalize()
+    }
   }
   orienta(s)
   dita.copy(orto).multiplyScalar(co).addScaledVector(asse,si)
