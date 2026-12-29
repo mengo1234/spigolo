@@ -51,7 +51,7 @@ export class Pattini {
   }
   fotogramma(F, dt) {
     const { S, P } = this, O = (posaPattini(S, this.O), this.chino?.(this.O), this.O), cb = Math.cos(O.busto), sb = Math.sin(O.busto), cr = Math.cos(O.rolla), sr = Math.sin(O.rolla), sg = Math.sin(O.gira), cg = Math.cos(O.gira); F.fusi = null; F.libere = false
-    F.a = [O.a[0], O.a[1] + 0.055, -O.a[2]]; F.su = [sr * cb, cr * cb, -sb]; F.fr = [sg, -sb * cg, -cb * cg]; const occhi = limita(giro(P.yaw - P.d.rotta) * 38, -52, 52); F.te = [limita(O.busto * 40 + (P.alza ?? 0) * 18, -20, 40), occhi * (P.scena?.libera ? 1 : 0)]
+    F.a = [O.a[0], O.a[1] + 0.055, -O.a[2]]; F.su = [sr * cb, cr * cb, -sb]; F.fr = [sg, -sb * cg, -cb * cg]; const occhi = limita(giro(P.yaw - P.d.rotta) * 38, -52, 52); F.te = [limita(O.busto * 40 + (P.alza ?? 0) * 18, -20, 40), occhi * (P.scena?.libera ? 1 : 0) + 17 * Math.max(0, 1 - S.v / 0.6) * Math.sin(S.t * 0.53) * Math.sin(S.t * 0.19 + 1)] /* da fermi ci si guarda attorno */
     for (const i of [0, 1]) {
       const l = i ? 1 : -1, q = O.p[i]; E.set(-q.punta, -q.r, -q.rolla); const Q = this.fissi[i].setFromEuler(E); V.set(0, CAVIGLIA, TALLONE).applyQuaternion(Q); F.p[i] = [q.x + V.x, q.y + V.y, -q.z + V.z - TALLONE]
       V.set(0, 0, -1).applyQuaternion(Q); F.sc[i] = [V.x, V.y, V.z]; F.gi[i] = [Math.sin(q.r) + l * 0.12 + sr * 0.4, 0.15, -1]; F.m[i] = [O.m[i][0], O.m[i][1] + 0.055, -O.m[i][2]]; F.g[i] = [l * 0.32, -0.45, 0.9]

@@ -5,6 +5,7 @@ import * as THREE from 'three'
 import { COSA, Officina, normali } from './attrezzi-forme.js'
 import { rotella } from './ghiere-scarponi.js'
 import { impronta, ombraLaccio } from './ombre-scarponi.js'
+import { battistrada } from './suole-scarponi.js'
 import { fibbia, occhiello } from './fibbie-scarponi.js'
 import { scafo, snodi, tomaia, collare, linguetta, luceScarpa, stringicavo } from './sagome-scarponi.js'
 
@@ -172,7 +173,7 @@ export function geometriaSci(id, lato, livello = 0, o = new Officina(livello)) {
   // Il ponte fra i due risalti è lo stesso pezzo del guscio, scavato sotto l'arco. Di gomma sono soltanto punta e tacco.
   suola(o, [[-0.143, 0.044, g0 + 0.005, g0 + 0.026], [-0.08, 0.0475, g0 + 0.0052, g0 + 0.027], [-0.02, 0.0415, g0 + 0.013, g0 + 0.027], [0.05, 0.0385, g0 + 0.0135, g0 + 0.027], [0.112, 0.0405, g0 + 0.005, g0 + 0.029]], C.guscio, D.guscio)
   suola(o, [[0.108, 0.0385, g0 + 0.001, g0 + 0.03], [0.14, 0.0365, g0, g0 + 0.03], [0.158, 0.0345, g0 + 0.0004, g0 + 0.03], [0.166, 0.029, g0 + 0.0016, g0 + 0.0295], [0.169, 0.02, g0 + 0.004, g0 + 0.027]], C.gomma, D.scuro)
-  if (livello < 2) for (const [z, n, w] of [[-0.126, 3, 0.021], [-0.108, 3, 0.022], [-0.09, 3, 0.022], [-0.072, 3, 0.021], [0.092, 3, 0.019]]) for (let k = 0; k < n; k++) o.scatola(w, 0.006, 0.0115, C.gomma, D.acceso === 0xeafffb ? 0x2fd0c0 : k === 1 ? D.scuro : D.scuro, (k - 1) * w * 1.22, g0 + 0.0035, z, 0, 0, 0, 0.0016)
+  if (livello < 2) battistrada(o, false, lato, g0, D.acceso === 0xeafffb ? 0x2fd0c0 : D.scuro)
   if (D.pin) for (const [z, y] of [[-0.168, 0.0105], [0.156, 0.018]]) for (const x of [-1, 1]) o.tondo([x * 0.0335, g0 + y, z], [x * 0.0362, g0 + y, z], 0.0042, C.metallo, 0xc7ccd1, 10) // gli incavi per l'attacco da salita
   // ── guscio basso: la punta arretrata sullo scalino della suola, il collo del piede con la sovrapposizione, il tallone, e il collo che sale dentro il gambale
   const sovr = (t, a) => { // la falda esterna che passa sopra quella interna, nervature di fianco, conca per il gancio
@@ -279,7 +280,8 @@ export function geometriaTavola(id, lato, livello = 0) {
   telo(o, S, tutto(-1, fine), 54, 44, 0, D.cuoio ? C.cuoio : C.stoffa, D.tela, { chiusi: [0, 0, 0, 0], tutto: true })
   // suola: intersuola morbida, battistrada con la punta che sale, tacchetti
   suola(o, [[-0.176, 0.016, 0.0145, 0.036], [-0.17, 0.033, 0.0095, 0.0345], [-0.15, 0.047, 0.0045, 0.0315], [-0.11, 0.0565, 0.0035, 0.029], [-0.06, 0.0545, 0.0035, 0.028], [-0.01, 0.0485, 0.0045, 0.0285], [0.05, 0.048, 0.004, 0.0295], [0.1, 0.0475, 0.0035, 0.031], [0.122, 0.041, 0.004, 0.032], [0.132, 0.026, 0.0065, 0.0325], [0.135, 0.012, 0.01, 0.031]].map((r) => [...r, lato * -0.0045 * Math.max(0, (-r[0] - 0.05) / 0.12)]), C.gomma, D.suola, 0.42)
-  if (livello < 2) { for (const [z, n, w] of [[-0.138, 3, 0.023], [-0.116, 4, 0.0215], [-0.094, 4, 0.022], [-0.072, 4, 0.0215], [-0.05, 3, 0.027], [0.044, 3, 0.024], [0.066, 3, 0.024], [0.088, 3, 0.0235], [0.109, 3, 0.02]]) for (let k = 0; k < n; k++) o.scatola(w, 0.0055, 0.014, C.gomma, D.scuro, (k - (n - 1) / 2) * w * 1.17, 0.0024, z, 0, (k - (n - 1) / 2) * 0.28, 0, 0.0014) } else o.scatola(0.088, 0.004, 0.23, C.gomma, D.scuro, 0, 0.0022, -0.015)
+  if (livello < 2) battistrada(o, true, lato, 0, D.scuro)
+  else o.scatola(0.088, 0.004, 0.23, C.gomma, D.scuro, 0, 0.002, -0.015)
   // fascione di gomma: più alto in punta e sul tallone
   telo(o, S, (u, v) => [-1 + u * (2.2 + 0.35 * Math.abs(v - 0.5) * 2), -0.42 + v * (Math.PI + 0.84)], 10, 34, 0.0021, C.gomma, D.scuro, { chiusi: [0, 1, 1, 1] })
   const pelle = D.lucida ? C.plastica : C.cuoio
