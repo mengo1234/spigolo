@@ -1,4 +1,4 @@
-// Corpi e abiti da soli, con la luce del gioco, senza caricare il gioco: PORTA=5431 node prove/codex-corpi-studio.mjs prima|dopo [pista|sala …]
+// Corpi e abiti da soli, con la luce del gioco, senza caricare il gioco: PORTA=5431 node prove/spigolo-codex-abiti.mjs prima|dopo [pista|sala …]
 // pista: sciatore, sciatrice 43, snowboarder e un bambino, fermi e in curva, col corpo vero a 10 m, 2 m e 50 cm (inquadratura) e la sagoma leggera. sala: divisa, cameriera, cameriere e ospiti seduti.
 // Stessa posa e stessa camera nelle due versioni. In USCITE/codex-corpi-studio/<versione>-<nome>.jpg; confronto con strumenti a parte.
 import puppeteer from 'puppeteer-core'
