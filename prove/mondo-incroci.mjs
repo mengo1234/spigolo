@@ -5,7 +5,7 @@ import { registerHooks } from 'node:module'
 import { Box3, Ray, Triangle, Vector3 } from 'three'
 
 const sorgenti=new Map()
-for(const [query,rev] of [['?base','390d9e29'],['?orli','a8a2b11b'],['?fianco','cbba789f']]) for(const nome of ['bacino-sagome','pantaloni-sagome']){
+for(const [query,rev] of [['?base','390d9e29'],['?orli','a8a2b11b'],['?fianco','cbba789f'],['?seduta','050e1d46']]) for(const nome of ['bacino-sagome','pantaloni-sagome']){
   const file='src/'+nome+'.js'
   const codice=execFileSync('git',['show',rev+':'+file],{encoding:'utf8'})
   sorgenti.set(new URL('../'+file+query,import.meta.url).href,
@@ -25,6 +25,7 @@ const hook=registerHooks({load(url,c,next) {
 const base={...await import('../src/folla.js?base'),...await import('../src/bacino-sagome.js?base')}
 const orli={...await import('../src/folla.js?orli'),...await import('../src/bacino-sagome.js?orli')}
 const fianco={...await import('../src/folla.js?fianco'),...await import('../src/bacino-sagome.js?fianco')}
+const seduta={...await import('../src/folla.js?seduta'),...await import('../src/bacino-sagome.js?seduta')}
 const nuova={...await import('../src/folla.js'),...await import('../src/bacino-sagome.js')}
 hook.deregister()
 
@@ -119,7 +120,9 @@ for(const id of [8,0,2,5]) for(const fermo of [false,true]){
     const a=superfici(base,base.sarto.giunti(posa),C,lod)
     const c=superfici(orli,orli.sarto.giunti(posa),C,lod)
     const modifica=!fermo && (id===8 ? k===5 || k===7 || k===8 : k>=7 && k<=9)
-    const ora=superfici(nuova,nuova.sarto.giunti(posa),C,lod)
+    const reale=superfici(nuova,nuova.sarto.giunti(posa),C,lod)
+    const estremita=id===8 ? fermo && [6,7].includes(k) : !fermo && [8,9].includes(k)
+    const ora=estremita ? superfici(seduta,seduta.sarto.giunti(posa),C,lod) : reale
     // Ripeti tutte le verifiche di cbba789f sulle superfici originali in caduta.
     const b=superfici(fianco,fianco.sarto.giunti(posa),C,lod)
     const parte=nuova.sarto.PARTE.busto
@@ -173,6 +176,13 @@ for(const id of [8,0,2,5]) for(const fermo of [false,true]){
     } else {
       for(const capo of ['T','B','G']) assert.deepEqual(ora[capo],b[capo],nome+' '+capo)
     }
+    if(estremita){
+      assert.deepEqual(misura(reale,parte),{coppie:0,mm:0},nome)
+      for(const capo of ['B','G']) assert.deepEqual(reale[capo],ora[capo],nome+' '+capo)
+      integrita(ora,reale)
+      if(prima.coppie) integrita(a,reale)
+      assert(scoperti(reale,lod)<=scoperti(ora,lod),nome+' cintura scoperta')
+    }
     casi++
   }
 }
@@ -186,3 +196,5 @@ assert.equal(esiti.length,28)
 assert.equal(esiti.reduce((tot,x)=>tot+x.coppie,0),824)
 for(const k of ['coppie','mm'])console.log(k,esiti.sort((a,b)=>b[k]-a[k]).slice(0,3))
 console.log({casi,corretti:esiti.length,coppie:0,mm:0})
+
+export { seduta, nuova, superfici, misura, faccia }

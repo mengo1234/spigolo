@@ -139,7 +139,26 @@ export function orloGiacca(J, C, t, a, v, c, e = 0) {
   // A ginocchia alte il fondo già sollevato si piega tra ventre e coscia.
   // Non spingerlo di nuovo oltre il ginocchio lungo il raggio del busto.
   const spinta = J.seduto ? .03 : .12 * (1 - F.raccolta * liscio(.15, .26, sale))
-  if (!F.pieghe) return appoggia(F, v, W, spazio + e, 2, spinta, rientro)
+  if (!F.pieghe) {
+    appoggia(F, v, W, spazio + e, 2, spinta, rientro)
+    if (C.tavola && Math.abs(F.X.z) < .1 && J.anca.y < .19) {
+      if (J.anca.y < .10 && F.su.z > .6) {
+        // Allaccio. Il davanti si raccoglie lungo il busto, il retro
+        // torna verso il bacino. Distribuisci la piega anche sui fianchi.
+        const piega = 1 - liscio(0, .32, t)
+        v.addScaledVector(F.su, (.102 + .028 * fianco ** 2) * piega * ((1 + s) * .5) ** 3)
+          .addScaledVector(F.Z, .019 * dietro * dietro * (1 - liscio(0, .22, t)) + .025 * fianco ** 2 * piega * Math.max(0, s))
+          .addScaledVector(F.X, .033 * Math.cos(a) * piega * liscio(-1, .65, s))
+      } else if (F.su.z < 0) {
+        // Nella seduta arretrata trattieni il pannello fra le cosce.
+        const piega = 1 - liscio(.05, .40, t)
+        v.addScaledVector(F.Z, -.035 * piega * Math.max(0, s) ** 2)
+          .addScaledVector(F.X, -.030 * piega * Math.cos(a) * liscio(-.30, .55, s))
+      }
+    }
+    if (!C.tavola && F.distende && F.su.y < .55) raccogliRetro(F, t, dietro, .027, v)
+    return v
+  }
   const libera = 1 - liscio(.02, .15, sale)
   appoggia(F, v, W, spazio + e, 2, spinta * libera, rientro * libera)
   // La normale del piano ha modulo quadro 1.25. Il bordo scivola
@@ -155,8 +174,17 @@ export function orloGiacca(J, C, t, a, v, c, e = 0) {
       * (.85 + .15 * liscio(-1, -.72, s))
     v.addScaledVector(F.X, margine * Math.cos(a)).addScaledVector(F.Z, margine * s)
   }
+  if (!C.tavola && F.agio && F.su.y < .5) raccogliRetro(F, t, dietro, .034, v)
   return v
 }
+
+// Accompagna il lembo posteriore mentre il busto ruota quasi orizzontale.
+// Il risvolto si esaurisce prima della terza fascia.
+function raccogliRetro(F, t, dietro, salita, v) {
+  const peso = dietro * dietro * (1 - liscio(0, .23, t))
+  v.addScaledVector(F.su, salita * peso).addScaledVector(F.Z, .005 * peso)
+}
+
 export function bacino(B, J, C, lod, griglia, zona, uv) {
   const n = LAT[lod], m = LON[lod], F = fiancoLeggero(fianchi(J, C), J, C, lod)
   // Gli anelli radi rientrano sotto la giacca oltre la soglia di versoForma.
