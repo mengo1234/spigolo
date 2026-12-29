@@ -61,7 +61,7 @@ function macchie(L, k, x, y, z) { for (const [cx, cy, lx, ly, dx, dy, dz, zm] of
 const SEMPLICI = Object.keys(T).filter((k) => !['donna', 'vecchia', 'uomo', 'occhi'].includes(k))
 /** Sposta un punto della testa a riposo. p in metri, x già positiva. d: quanto è donna, b: quanto è bambino. */
 export function scolpisciViso(p, v, d, b, testa, lato) {
-  if (v.ricetta && sposta(p, v.ricetta, testa, lato)) return true
+  if (v.fatto || v.ricetta && sposta(p, v.ricetta, testa, lato)) return true
   const x = p[0] * 1000, y = (p[1] - 1.6) * 1000, z = p[2] * 1000; if (y < -110 || y > 175) return
   O[0] = O[1] = O[2] = 0
   if (z > -20 && y > -60) {

@@ -244,9 +244,14 @@ export function* cuciPiano(persone, livello) {
     }
     v += n; i += m; yield
   } }
-  if (!SARTO) return maglia({ pos, nor, chi, uv, oss, pes, idx }); const pieno = senzaNiente(idx); if (!corti) return maglia({ pos, nor, chi, uv, oss, pes, idx: pieno })
-  const tutti = new idx.constructor(corti.reduce((s, l) => s + l.length, pieno.length)), fasce = [[0, pieno.length, 0]]; tutti.set(pieno); let da = pieno.length; corti.forEach((l, q) => { tutti.set(l, da); fasce.push([da, l.length, FASCE_MM[q] ?? Infinity]); da += l.length })
+  if (!SARTO) return maglia({ pos, nor, chi, uv, oss, pes, idx, fasce: !livello && persone.length === 1 && [[0, idx.length, 0, testaInFondo(idx, 0, idx.length, pos, chi)]] }); const pieno = senzaNiente(idx), solo = !livello && persone.length === 1; if (!corti) return maglia({ pos, nor, chi, uv, oss, pes, idx: pieno, fasce: solo && [[0, pieno.length, 0, testaInFondo(pieno, 0, pieno.length, pos, chi)]] })
+  const tutti = new idx.constructor(corti.reduce((s, l) => s + l.length, pieno.length)), fasce = [[0, pieno.length, 0]]; tutti.set(pieno); let da = pieno.length; corti.forEach((l, q) => { tutti.set(l, da); fasce.push([da, l.length, FASCE_MM[q] ?? Infinity]); da += l.length }); for (const f of fasce) f[3] = testaInFondo(tutti, f[0], f[1], pos, chi)
   return maglia({ pos, nor, chi, uv, oss, pes, idx: tutti, fasce })
+}
+/** I triangoli del viso vanno in fondo al loro elenco: quando arriva la testa da vicino (visi-vicini.js) basta disegnarne meno. Il collo resta. Torna quanti indici restano senza il viso. */
+function testaInFondo(I, da, n, pos, chi) {
+  const T = [], su = (v) => pos[v * 3 + 1] > 1.522 && chi[v * 4 + 3] % 32 === DISEGNO.testa; let q = da; for (let i = da; i < da + n; i += 3) { const a = I[i], b = I[i + 1], c = I[i + 2]; if (su(a) && su(b) && su(c)) T.push(a, b, c); else { I[q++] = a; I[q++] = b; I[q++] = c } }
+  for (let i = 0; i < T.length; i++) I[q + i] = T[i]; return q - da
 }
 /** Quanti punti ha un capo a un livello. */
 export const quanti = (c, l) => ((c.da ?? 0) > l ? 0 : prendi1(c, l).n)
@@ -273,7 +278,7 @@ async function pilaAPassi(file, lato, srgb, G) {
   }
   return t
 }
-async function pila(file, lato, srgb, vuoto) {
+export async function pila(file, lato, srgb, vuoto) {
   if (SCHEDA.guardia) return pilaAPassi(file, lato, srgb, SCHEDA.guardia)
   const t = new THREE.DataArrayTexture(new Uint8Array(lato * lato * 4 * file.length).fill(vuoto), lato, lato, file.length); t.format = THREE.RGBAFormat; t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = PESO.filo
   const c = typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(lato, lato) : Object.assign(document.createElement('canvas'), { width: lato, height: lato }), x = c.getContext('2d', { willReadFrequently: true })
