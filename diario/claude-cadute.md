@@ -1,6 +1,97 @@
 # Chat Claude «cadute»
 
-Ramo `claude/spigolo-cadute`. Solo prove Node: **nessuna di queste pose è stata ancora vista in partita**. I voti sono dati sulle misure e vanno confermati sulle immagini del Mac.
+Ramo `claude/spigolo-cadute`.
+
+## Terza consegna: sci da calzare, rialzate diverse, neve vera
+
+**Che cosa ho guardato.** Nel gioco vero, livello Ultra controllato, su questo PC: `spigolo` e `salto` nella pista, con solco, impronta e sbuffi. Tutte le altre pose solo in disegni fatti in Node con le maglie vere. Niente è stato giocato a mano. Il voto finale lo dà un'altra chat.
+
+### I fogli del giro Mac 52399050863
+
+Quel giro ha fotografato `5c4223ec`, non `98083a0e`: è partito prima della mia spinta. Voti severi sui dieci istanti, dai due lati.
+
+| Foglio | Fotogramma e difetto | Voto | Ora |
+|---|---|---|---|
+| `spigolo` | 1,07: seduto col bacino staccato dalla neve; 1,97: sci che si incrociano mentre si alza | 6 | pose riscritte (`PERSO`) |
+| `incrocio` | 0,47: sospeso a mezz'aria di piatto; 1,52–2,28: quattro istanti quasi uguali, sci puntati fra le mani | 4 | riscritto (`FACCIA`) |
+| `arresto` | 1,07: gambe rigide in aria, bastone impugnato che buca la neve; 2,72: sci già ai piedi senza averli messi | 4 | riscritto (`TUFFO`) |
+| `scivolata` | 0,48–0,70: corpo sospeso, ombra lontana; 1,97: bastone sventolato; 2,32: gambe incrociate | 3 | riscritta (`SCIVOLA`) |
+| `lungo`, `salto`, `urto` | corpo sospeso, bastone dritto accanto a chi è a terra, sci che tornano da soli | 5, 4, 4 | `salto` e `urto` riscritti, `lungo` corretto |
+| `bastoncini` | il gesto si legge; a questa distanza il puntale non si distingue | 6 | riga ravvicinata |
+
+### I sette punti della regia
+
+1. **Sci che si riattaccano da soli**: `src/calza-sci.js`. Gli sci persi scivolano fino a fermarsi accanto, una mano ne raddrizza uno, il piede entra di punta, il tallone pesta e solo allora scatta. Prima quello a valle.
+2. **Rialzata uguale per tutti**: in ginocchio solo senza sci, dal fianco o coi bastoni se uno è ancora ai piedi; poi, a caso ma ripetibile, si pulisce la gamba, si sistema il casco, si scrolla o riprende fiato sui bastoni.
+3. **Corpo sospeso**: misurato qui sotto. `spalla` restava davvero 15 cm in aria fra 0,56 e 0,80, perché braccia e gambe sollevavano il busto: ora poggia. Uno scarpone senza sci affondava di 6 cm da disteso: corretto.
+4. **Sci dentro testa o busto**: `prove/sci-e-corpo.mjs`. Dentro il casco mai. Nel busto `capriola` 6 cm nello 0,5% dei fotogrammi con lo sci al piede, `faccia` 9 cm nello 0,8% (staccato 6 cm, 0,9%), `tuffo` 5 cm nello 0,4%, `scorpione` 6 cm nello 0,3%. Le altre: `fianco`, `spalla`, `stella`, `scivola`, `rotola`, `seduta`, `trottola`, `schiaffo` e `volo` sfiorano la coscia da seduti, 1–4 cm.
+5. **`urto` e bastone dritto**: riscritto. A terra il bastone sta coricato al lacciolo; ci sono entrati anche `anca` e `tuffo`.
+6. **La neve non reagisce**: nel gioco reagiva già, era la scena di prova a non accenderla. `spigolo-cadute.mjs` fa anche i fogli `neve-…` nella pista vera e fallisce se non resta impronta: 7,5 cm misurati in `spigolo` e `salto`.
+7. **Puntale**: `bastoncini` ha una terza riga a 75 cm dalla punta.
+
+### Pelle e neve
+
+`node prove/contatto-cadute.mjs`: punto più basso del corpo in millimetri sopra la neve (negativo: dentro), a 13 m/s, pendenza 30%. Gli sci non contano: uno scarpone a 57 è sopra lo sci poggiato. Dopo 1,95 si è sempre sui piedi o in ginocchio.
+
+| Modo | 0,31 | 0,46 | 0,56 | 0,68 | 0,85 | 1,05 | 1,3 | 1,52 | 1,75 | 1,95 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| tronco | 102 scarpone | -5 tuta | -26 zaino | -44 tuta | -45 zaino | -90 zaino | -70 zaino | -42 zaino | -22 tuta | 3 zaino |
+| fianco | 88 scarpone | -23 guanto | -25 guanto | -32 zaino | -55 zaino | -45 guanto | -21 tuta | -36 tuta | -9 tuta | -3 zaino |
+| faccia | 243 tuta | 24 guanto | -9 guanto | 5 guanto | 15 scarpone | -43 zaino | -31 zaino | -15 guanto | -57 guanto | -50 guanto |
+| spalla | 146 guanto | -1 guanto | -32 zaino | -37 zaino | -83 zaino | -90 zaino | -6 tuta | -26 tuta | -28 tuta | -2 zaino |
+| tuffo | 232 tuta | -29 guanto | -50 guanto | -45 guanto | -61 zaino | -66 zaino | -23 zaino | -17 guanto | -11 scarpone | -41 guanto |
+| capriola | 183 tuta | -5 casco | -62 casco | -84 zaino | 8 zaino | -47 guanto | 3 tuta | -55 guanto | -59 guanto | -54 guanto |
+| scivola | 70 scarpone | -51 guanto | -46 zaino | -52 zaino | -49 zaino | -85 zaino | -61 zaino | -51 guanto | -58 guanto | -53 guanto |
+| stella | 481 tuta | 279 zaino | 232 scarpone | 46 casco | 224 guanto | 1 casco | -67 zaino | -107 zaino | -51 guanto | -5 zaino |
+| inciampo | 71 scarpone | 58 scarpone | 57 scarpone | 57 scarpone | 57 scarpone | 57 scarpone | 57 scarpone | 57 scarpone | 57 scarpone | 57 scarpone |
+
+`stella` vola ancora fra un appoggio e l'altro della ruota. I numeri alti a 0,31 sono la caduta prima del colpo. Lo zaino affonda fino a 11 cm.
+
+### Le misure di adesso
+
+`node prove/misura-cadute.mjs`, valori peggiori fra velocità, pendenze e semi.
+
+| Modo | sotto la neve cm | strappo m/s | appoggio che slitta cm | fra 30 e 120 Hz: s | metri | posa cm |
+|---|---|---|---|---|---|---|
+| fianco | 0.6 | 7.2 | 19 | 0.050 | 0.17 (2.3%) | 6.1 |
+| scivola | 0.0 | 9.9 | 17 | 0.042 | 0.22 (1.8%) | 6.0 |
+| trottola | 0.0 | 8.5 | 18 | 0.025 | 0.21 (1.8%) | 5.9 |
+| rotola | 0.0 | 8.4 | 18 | 0.058 | 0.26 (1.9%) | 6.0 |
+| tuffo | 0.0 | 12.4 | 33 | 0.050 | 0.18 (2.4%) | 4.6 |
+| faccia | 7.0 | 9.8 | 30 | 0.033 | 0.17 (4.5%) | 1.5 |
+| capriola | 0.0 | 9.0 | 18 | 0.058 | 0.23 (2.7%) | 6.0 |
+| seduta | 0.0 | 7.3 | 16 | 0.033 | 0.21 (2.3%) | 6.0 |
+| volo | 0.0 | 10.7 | 20 | 0.075 | 0.22 (2.1%) | 6.1 |
+| schiaffo | 0.0 | 6.8 | 20 | 0.042 | 0.21 (2.3%) | 6.1 |
+| botta | 0.0 | 7.5 | 20 | 0.050 | 0.21 (2.3%) | 6.1 |
+| rimbalzo | 0.0 | 7.7 | 23 | 0.050 | 0.21 (2.3%) | 6.1 |
+| inciampo | 0.0 | 5.9 | 6 | 0.033 | 0.21 (3.4%) | 2.4 |
+| anca | 0.0 | 11.0 | 15 | 0.050 | 0.18 (1.8%) | 1.0 |
+| schienata | 0.0 | 11.1 | 22 | 0.042 | 0.18 (2.0%) | 6.0 |
+| scorpione | 6.2 | 13.9 | 40 | 0.075 | 0.18 (2.9%) | 6.4 |
+| spalla | 6.0 | 9.7 | 25 | 0.058 | 0.27 (2.1%) | 6.1 |
+| stella | 0.0 | 14.9 | 23 | 0.058 | 0.28 (1.1%) | 1.9 |
+| tronco | 4.2 | 11.0 | 30 | 0.058 | 0.52 (1.9%) | 2.0 |
+
+- Meglio: `inciampo` da 25,1 a 5.9 m/s di strappo. Resta in piedi sui due sci; prima si inginocchiava con lo sci dritto in aria.
+- Peggio di prima: l'appoggio slitta fino a 40 cm in `scorpione`, 33 in `tuffo`, 30 in `faccia` e `tronco`: è il piede che va verso lo sci. La mano della `capriola` va ancora a 14,5 m/s (14,7): **non risolto**, il colpo è a testa in giù e il braccio deve arrivare alla neve in due decimi.
+- Durate: `lungo` 7,2 s, `urto` 3,8, `salto` 3,7, `arresto` 3,9. Chi è ferito forte arriva a 10 s.
+- Con la tavola la caduta aspettava e rallentava per calzare sci che non ci sono: `tavola.mjs` falliva circa una volta su venti. Ora 45 riuscite su 45.
+- `equilibrio.mjs` e `cadute.mjs` avevano trovato due miei errori (rialzata di 4,0 s, scarpone sotto la neve): corretti, prove non toccate.
+
+### Limiti di adesso
+
+- In `salto`, mentre calza il secondo sci (c.t 2,6), i due sci formano una V larga prima di tornare paralleli.
+- Il puntale buca la neve in `scorpione` (14 cm), `anca` (12) e `inciampo` (9), all'1% dei fotogrammi.
+- `stella`, `rotola`, `volo`, `botta`, `schiaffo`, `rimbalzo`, `anca`, `seduta`, `schienata` e `trottola` non sono riscritte posa per posa.
+
+A Codex locale: `aTiro` in `caduta.js` accorcia verso la spalla le mani scritte fuori portata del braccio, e `alLacciolo` ora riporta il manico nella mano fra c.t 2,34 e 2,62 strisciando il puntale. Tocca la presa: va approvato da te.
+
+---
+
+# Consegne precedenti
+
+Le tabelle e i limiti qui sotto valgono per `98083a0e`.
 
 ## Censimento e misure, prima → dopo
 
@@ -9,30 +100,43 @@ Ramo `claude/spigolo-cadute`. Solo prove Node: **nessuna di queste pose è stata
 | Modo | Difetto di prima | Strappo m/s | Appoggio che slitta cm | Gambe che girano da fermo ° | Fra 30 e 120 Hz: durata s | metri | posa finale cm | Voto |
 |---|---|---|---|---|---|---|---|---|
 | inciampo | ginocchio che si ribalta | 60.0 → 25.1 | 86 → 11 | 0 → 0 | 0.050 | 0.17 (3.5%) | 3.5 | 2 → 5 |
-| stella | gomito che scatta, piedi che pattinano | 27.1 → 9.4 | 401 → 8 | 0 → 19 | 0.050 | 0.31 (1.7%) | 1.9 | 2 → 6 |
-| tronco | ginocchi e gomiti ribaltati, piedi che pattinano in piedi | 56.1 → 16.5 | 458 → 12 | 0 → 28 | 0.033 | 0.55 (1.8%) | 1.8 | 2 → 7 |
+| stella | gomito che scatta, piedi che pattinano | 27.1 → 15.1 | 401 → 8 | 0 → 19 | 0.050 | 0.31 (1.7%) | 1.9 | 2 → 6 |
+| tronco | ginocchi e gomiti ribaltati, piedi che pattinano in piedi | 56.1 → 14.0 | 458 → 12 | 0 → 28 | 0.033 | 0.55 (1.8%) | 1.8 | 2 → 7 |
 | rotola | ginocchio che si ribalta, piedi che pattinano | 47.1 → 8.4 | 190 → 16 | 71 → 61 | 0.067 | 0.26 (2.0%) | 1.4 | 3 → 6 |
-| volo | ginocchio che si ribalta | 40.8 → 8.4 | 110 → 14 | 63 → 48 | 0.067 | 0.24 (2.1%) | 2.0 | 3 → 6 |
-| spalla | ginocchio che si ribalta, piedi che pattinano | 43.0 → 14.3 | 166 → 9 | 50 → 46 | 0.092 | 0.27 (2.1%) | 2.0 | 3 → 6 |
-| scivola | gomito rapido, piedi che pattinano | 12.8 → 8.3 | 88 → 16 | 83 → 53 | 0.050 | 0.22 (1.7%) | 1.4 | 4 → 6 |
-| trottola | piedi che pattinano | 9.5 → 8.3 | 110 → 16 | 74 → 56 | 0.050 | 0.21 (1.6%) | 2.8 | 4 → 6 |
-| capriola | piedi che pattinano | 8.1 → 9.4 | 145 → 16 | 55 → 56 | 0.067 | 0.24 (2.7%) | 2.2 | 4 → 6 |
-| schiaffo | ginocchio che scatta | 29.7 → 5.1 | 74 → 16 | 82 → 73 | 0.042 | 0.20 (2.1%) | 2.3 | 4 → 6 |
-| botta | gomito che scatta | 25.7 → 8.5 | 71 → 15 | 60 → 18 | 0.067 | 0.21 (2.1%) | 2.8 | 4 → 6 |
-| rimbalzo | gomito che scatta | 25.0 → 7.3 | 82 → 17 | 58 → 20 | 0.067 | 0.21 (2.1%) | 2.9 | 4 → 6 |
+| volo | ginocchio che si ribalta | 40.8 → 8.6 | 110 → 14 | 63 → 48 | 0.067 | 0.24 (2.1%) | 2.0 | 3 → 6 |
+| spalla | ginocchio che si ribalta, piedi che pattinano | 43.0 → 15.5 | 166 → 9 | 50 → 47 | 0.092 | 0.27 (2.1%) | 2.0 | 3 → 6 |
+| scivola | gomito rapido, piedi che pattinano | 12.8 → 7.3 | 88 → 16 | 83 → 53 | 0.050 | 0.22 (1.7%) | 1.4 | 4 → 6 |
+| trottola | piedi che pattinano | 9.5 → 6.7 | 110 → 16 | 74 → 56 | 0.050 | 0.21 (1.6%) | 2.8 | 4 → 6 |
+| capriola | piedi che pattinano | 8.1 → 9.0 | 145 → 16 | 55 → 56 | 0.067 | 0.24 (2.7%) | 2.2 | 4 → 6 |
+| schiaffo | ginocchio che scatta | 29.7 → 6.6 | 74 → 16 | 82 → 73 | 0.042 | 0.20 (2.1%) | 2.3 | 4 → 6 |
+| botta | gomito che scatta | 25.7 → 7.9 | 71 → 15 | 60 → 18 | 0.067 | 0.21 (2.1%) | 2.8 | 4 → 6 |
+| rimbalzo | gomito che scatta | 25.0 → 8.4 | 82 → 17 | 58 → 20 | 0.067 | 0.21 (2.1%) | 2.9 | 4 → 6 |
 | anca | piedi che pattinano | 7.1 → 8.0 | 113 → 15 | 34 → 17 | 0.033 | 0.20 (2.7%) | 0.4 | 4 → 6 |
 | fianco | gambe che girano da fermo | 7.5 → 7.6 | 66 → 16 | 96 → 48 | 0.042 | 0.20 (2.1%) | 2.1 | 5 → 6 |
 | tuffo | ginocchio rapido nel tirarsi su | 11.1 → 12.4 | 35 → 8 | 46 → 11 | 0.033 | 0.21 (2.0%) | 2.7 | 5 → 6 |
 | faccia | gambe che girano da fermo | 6.9 → 6.9 | 28 → 7 | 100 → 46 | 0.025 | 0.20 (3.9%) | 2.5 | 5 → 6 |
-| seduta | gambe che girano da fermo | 7.2 → 7.2 | 68 → 16 | 92 → 48 | 0.042 | 0.20 (2.1%) | 1.5 | 5 → 6 |
-| schienata | piedi che pattinano | 11.9 → 11.7 | 80 → 16 | 52 → 17 | 0.050 | 0.18 (1.8%) | 2.8 | 5 → 6 |
+| seduta | gambe che girano da fermo | 7.2 → 6.9 | 68 → 16 | 92 → 48 | 0.042 | 0.20 (2.1%) | 1.5 | 5 → 6 |
+| schienata | piedi che pattinano | 11.9 → 8.8 | 80 → 16 | 52 → 17 | 0.050 | 0.18 (1.8%) | 2.8 | 5 → 6 |
 | scorpione | ginocchio rapido nel tirarsi su | 13.3 → 13.6 | 37 → 10 | 63 → 17 | 0.033 | 0.21 (2.3%) | 2.7 | 5 → 6 |
 
-- Terreno: penetrazione 0 prima e dopo (ci pensava già `sopraNeve`). Giri: nessuna differenza fra le frequenze.
+- Giri: nessuna differenza fra le frequenze.
 - Ripresa: tornando in piedi la velocità saltava da 0 a 3 m/s in un fotogramma; ora 0, riparte a 2,2 m/s².
 - Deviazione dichiarata fra 30, 60 e 120 Hz: al massimo 0,09 s, 0,55 m sulla caduta più lunga (1,8%), 3,9% su quella più corta, 3,5 cm nella posa finale.
-- Peggiorati: la mano nella `capriola` va a 15,7 m/s (era 11,7); `tuffo`, `capriola`, `anca` e `scorpione` hanno uno strappo fino a 1,3 m/s più alto; `stella` e `tronco` girano di 19° e 28° da fermi perché prima non si fermavano mai.
+- Peggiorati: la mano nella `capriola` va a 14,7 m/s (era 11,7); `tuffo`, `capriola`, `anca` e `scorpione` hanno uno strappo fino a 1,3 m/s più alto; `stella` e `tronco` girano di 19° e 28° da fermi perché prima non si fermavano mai.
 - `inciampo` a 18 m/s strappa ancora 25 m/s. Il gioco lo sceglie quasi sempre sotto i 7 m/s, dove è passato da 36 a 12.
+
+### Sulle maglie vere
+
+La prima consegna diceva «niente dentro la neve» misurando uno scheletro semplificato: era incompleto. Con la tuta, lo zaino e i bastoni veri (`contatto-cadute.mjs`, `foto-cadute.mjs`) sono usciti difetti che non avevo visto:
+
+| Difetto | Prima | Dopo |
+|---|---|---|
+| Seduti, il bacino resta sopra la neve | 10–17 cm | da −3 a 2 cm |
+| `capriola`: tutto il corpo in aria dopo il colpo | fino a 48 cm | tocca sempre |
+| Puntale del bastone dentro la neve | fino a 89 cm, 20–30% dei fotogrammi in cinque modi | 0–17 cm, al massimo 1% (`anca` 22 cm, 6%) |
+| Bastone che frusta in un fotogramma | fino a 172 rad/s | fino a 26, tranne all'inizio di `spalla` e `schienata` (65 e 55) e in `anca` (34) |
+
+Lo zaino affonda ancora di 4–11 cm quando si è di schiena.
 
 ### Gli altri gesti
 
@@ -52,10 +156,13 @@ Chi scia con poca `pianta` (prudenti, meno di 0,2) non pianta: è voluto. A 120 
 - **`src/appoggi-caduta.js`, per tutti i modi**: ci si tira su solo quando si è fermi; un piede per volta, mentre l'altro regge; la mano d'appoggio resta dove preme; ginocchia e gomiti non passano più di scatto da un lato all'altro; gli sci si mettono di traverso scivolando, non da fermi.
 - L'ultimo passo di ogni piede arriva sotto il corpo prima che lo sci sganciato torni allo scarpone. Una mia versione intermedia girava lo sci di 143° in un fotogramma nella `schienata`: l'ha trovata `volo-sci.mjs`, ora 11,8°.
 - **`src/pianta-pista.js`**: porta avanti, punta ferma sulla neve mentre il corpo passa, distacco, richiamo. Se comincia una spinta le cede il puntale.
+- **Peso** (`posaPeso`): chi è seduto o coricato poggia davvero, e nella capriola si resta a contatto. **Bastoni** (`LACCIOLI`, `alLacciolo`): chi finisce lungo apre la mano, il bastone resta al lacciolo coricato accanto al polso e lo si riprende in piedi.
 - La caduta lunga di `spigolo-cadute.mjs` (61 km/h, pendenza 45%) fa 39,0 m in 6,7 s invece di 37,4 m in 5,1 s: ora si ferma prima di alzarsi. Le altre sei durano uguale, tranne il salto (3,7 s invece di 3,4).
+- `prove/ruzzolone.mjs` pretendeva il bacino a 14 cm in ogni posa: è la quota che faceva galleggiare chi sta seduto. Ora la chiede solo da coricati, e 6 cm da seduti.
 
 ## Limiti
 
+- `stella`: fra un appoggio e l'altro della ruota si vola ancora, fino a 34 cm.
 - Riscritta posa per posa solo `tronco`. Perdita di spigolo (`fianco`), incrocio (`faccia`), urto laterale (`spalla`), arresto (`tuffo`), salto sbilanciato (`capriola`) e scivolata (`scivola`) sono migliorate solo attraverso la meccanica comune: i loro fotogrammi sono quelli di prima.
 - Con la tavola non ho toccato le pose; `tavola.mjs` passa e i vincoli dei due piedi restano quelli di `tavola-posa.js`.
 - Le cadute di chi scia in pista passano da `posaCaduta` senza velocità di partenza, quindi restano al fotogramma pulito: i nuovi appoggi valgono per il protagonista.
@@ -64,13 +171,13 @@ Chi scia con poca `pianta` (prudenti, meno di 0,2) non pianta: è voluto. A 120 
 
 Riuscite in Node: cadute, caduta-impulso, attrito-caduta, sci-in-caduta, pista56-caduta, volo-sci, ruzzolone, equilibrio, levetta, tavola, tecnica-gesti, gesti-pista, passo-pista, cambio-presa, bastoni, pose-bastoni, presa-bastoni.
 
-Servono i Mac: `cadute-gente.mjs` (apre il browser) e `spigolo-cadute.mjs prima|dopo` (tema `cadute`). Di quest'ultima ho controllato qui solo la sintassi e i sette casi nel motore delle cadute. Lascia in `USCITE` sette fogli di cadute con dieci istanti da due lati e uno dei bastoncini, e una tabella a 30, 60 e 120 Hz. Per il confronto vale come versione di prima `d3725fce`.
+Servono i Mac: `cadute-gente.mjs` (apre il browser) e `spigolo-cadute.mjs prima|dopo` (tema `cadute`). Per guardare senza browser: `node prove/foto-cadute.mjs <cartella> <caso>` (con `FILM=10` a tempo vero) e `node prove/foto-bastoncini.mjs <file.png>`. Di `spigolo-cadute.mjs` ho controllato qui solo la sintassi e i sette casi nel motore delle cadute. Lascia in `USCITE` sette fogli di cadute con dieci istanti da due lati e uno dei bastoncini, e una tabella a 30, 60 e 120 Hz. Per il confronto vale come versione di prima `d3725fce`.
 
 ## Agganci
 
 Nessuna riga altrui è indispensabile.
 
-A Codex locale: in `caduta.js` ho spostato i punti d'appoggio delle mani (`m`) e i poli dei gomiti (`g`) di `TRONCO`, e `piantaAppoggi` sposta la mano a terra fino a 30 cm fra c.t 1,9 e 2,98. Dita, presa e direzione dell'asta non sono toccate.
+A Codex locale: in `caduta.js` ho spostato i punti d'appoggio delle mani (`m`) e i poli dei gomiti (`g`) di `TRONCO`, e `piantaAppoggi` sposta la mano a terra fino a 30 cm fra c.t 1,9 e 2,98. Da `LACCIOLI` in poi la mano si apre e il bastone sta al lacciolo per quasi tutta la caduta, con lo stesso meccanismo già usato per i bastoni persi (`cadute`, `astaVia`): **tocca la presa, quindi va approvato da te**. Il motivo: `orientaBastone` non può coricare l'asta quando la mano è a terra e il puntale finiva fino a 89 cm nella neve. Per tornare indietro basta svuotare `LACCIOLI`.
 
 A chi tiene `presa-pista.js` e `passo-pista.js`: `piantaInCurva` scrive `o.passo.punta` e `o.passo.presa` dopo `passoPista`, come fa la spinta. Se cambia il significato di quei due campi va aggiornato anche `src/pianta-pista.js`.
 
