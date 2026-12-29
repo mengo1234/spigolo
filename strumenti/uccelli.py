@@ -178,7 +178,7 @@ class Uccello:
             p = pas * np.interp(t, [0, .3, .45, .8], [.9, 1.2, 1.9, 2.3]); m = X[int(t * 24)]; giro = np.linalg.norm(np.diff(m, axis=0), axis=1).sum(); largo = p * Lq * np.interp(t, [0, .4, .8], [.95, .85, .55]); cols = max(3, int(giro / (largo * 1.8)))
             for c in range(cols + 1):
                 b = -.90 + 1.8 * (c + .5 * (fila % 2) + .2 * (r.random() - .5)) / cols
-                if b < .93: u.linguetta(X, t * 24, (b + 1) * 5, p * np.interp(t, [0, .4, .8], [2.4, 3., 3.4]) * 24, largo / giro * 10, (.03 + .04 * r.random()) * (1 - .9 * liscio(.30, .62, t)), celle[int(np.argmin(np.abs(np.linspace(.12, .86, 7) - t - p)))][int(np.clip(round((b + .62) / .62), 0, 2))], W, .0010 * k_, mat=11); n += 1
+                if b < .93 and (t < .22 or abs(b) < .72): u.linguetta(X, t * 24, (b + 1) * 5, p * np.interp(t, [0, .4, .8], [2.4, 3., 3.4]) * 24, largo / giro * 10, (.03 + .04 * r.random()) * (1 - .9 * liscio(.30, .62, t)), celle[int(np.argmin(np.abs(np.linspace(.12, .86, 7) - t - p)))][int(np.clip(round((b + .62) / .62), 0, 2))], W, .0010 * k_, mat=11); n += 1
             t += p * 1.5; fila += 1
         X = np.concatenate([u.coscia, u.coscia[:, :1]], 1); W = lambda P: u.pesi(len(P), dict(femoreS=1)); ce = [u.cella('coscia', i=i, j=.5) for i in (.2, .6)]; cal = S['zampa'].get('calze', False); righe = 5 if cal else 3
         for f in range(righe):

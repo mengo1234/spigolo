@@ -51,9 +51,9 @@ def col_pernice(u, parte, d):
     bianco = A3((.80, .81, .83)); nero = A3((.010, .010, .011))
     if parte in ('sopra', 'sotto'): return base(d, (.016, .015, .016)) * (1 + .4 * (rumore(d['s'] * 14, d['t'] * 5) - .5))[..., None]
     if parte == 'corpo':
-        c = mescola(base(d, bianco), A3((.40, .48, .64)), .62 * liscio(.62, .22, d['s'])); c = penna_tinta(c, d['s'], d['t'], d['n'], .42, stelo=.04); c *= (1 - .10 * liscio(.55, 1, d['a']))[..., None] * A3((1, .995, .985)); z, a = d['z'], d['a']; zo, ao, r = u.S['occhio']; briglia = np.exp(-np.maximum(np.abs(a - ao - .01 - .10 * (z - zo) / .02) - .035, 0) ** 2 / .0009) * liscio(zo - .011, zo - .005, z); c = mescola(c, nero, np.clip(briglia, 0, 1) * .96)
+        c = mescola(base(d, bianco), A3((.50, .56, .66)), .46 * liscio(.62, .22, d['s'])); c = penna_tinta(c, d['s'], d['t'], d['n'], .42, stelo=.04); c *= (1 - .10 * liscio(.55, 1, d['a']))[..., None] * A3((1, .995, .985)); z, a = d['z'], d['a']; zo, ao, r = u.S['occhio']; briglia = np.exp(-np.maximum(np.abs(a - ao - .01 - .10 * (z - zo) / .02) - .035, 0) ** 2 / .0009) * liscio(zo - .011, zo - .005, z); c = mescola(c, nero, np.clip(briglia, 0, 1) * .96)
         ciglio = np.exp(-(((z - zo) / .0050) ** 2 + ((a - ao + .125) / .040) ** 2)); return mescola(c, lin('#c02a18'), np.clip(1.5 * ciglio, 0, .9))
-    if parte in ('copritrici', 'chiusa'): return penna_tinta(mescola(base(d, bianco), A3((.40, .48, .64)), .62 * liscio(.60, .20, d['s'])), d['s'], d['t'], d['n'], .46, stelo=.06)
+    if parte in ('copritrici', 'chiusa'): return penna_tinta(mescola(base(d, bianco), A3((.50, .56, .66)), .46 * liscio(.60, .20, d['s'])), d['s'], d['t'], d['n'], .46, stelo=.06)
     if parte == 'coscia': return penna_tinta(base(d, bianco), d['s'], d['t'], d['n'], .26, stelo=0)
     if parte == 'timoniera':
         if d['k'] < 1: return lunga(base(d, bianco), d, .4)
