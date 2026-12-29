@@ -1,5 +1,6 @@
 // Il paese ai piedi della cabinovia (Racines di Dentro), i masi, le strade e i parcheggi, e dove stanno davvero i rifugi.
 // Posizioni, misure e versi letti dalle mappe viste dall'alto; le forme e i disegni sono nostri, nessuna immagine è copiata.
+import { STUBN } from './stubn-viva.js'
 import { iscrivi } from './breccia.js'
 import { STRATI } from './disegni-misure.js'
 import * as THREE from 'three'
@@ -547,7 +548,7 @@ function abbaino(M, P, a, h, alzata, l, v, riga, hex, neve) {
 
 export class Paese {
   constructor(mondo) {
-    this.mondo = mondo; this.gruppo = new THREE.Group(); this.edifici = []
+    this.mondo = STUBN.mondo = mondo; this.gruppo = new THREE.Group(); this.edifici = []
     this.celle = new Set(); this.muri = new Map(); this._p = {}
     this.zone = new Map()
     // i contorni veri di OpenStreetMap; CASE (a occhio) serve a dare tipo e colori, vedi strumenti/edifici.mjs

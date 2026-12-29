@@ -165,3 +165,20 @@ La differenza sta dentro lo scarto fra le mie due passate: nessun peso misurabil
 - Piedi nei piazzali: l'asfalto di `parcheggio()` sta 10 cm sopra il terreno e chi gioca camminava alla quota del terreno. I passanti (`passeggio.js`) erano già giusti. Ora `sopraAsfalto` in `paese.js` dà la stessa altezza a chi disegna e a `a-piedi.js` (una riga). Misurato in Node su 4.386 punti: da 10 cm a 2,4 al massimo. La correzione di furto-auto (`guida-auto.js`) copre le strade e prende il maggiore fra i due valori: le due stanno insieme. Prova: `piazzali-piedi.mjs`.
 - Pelle: via le ciocche a punta, ora riccioli tondi sull'orlo e vello più fitto (2.505 → 6.218 triangoli da vicino, nel paese quasi uguale). Vista solo in anteprima.
 - Civici: abbassati di 20 cm sotto il puntone (`facciate.js`), da guardare nello studio.
+
+## 29 dicembre, sera: l'entrata degli impianti e il negozio di sci
+
+Chiesto dall'utente: l'entrata in paese deve essere come quella vera, col negozio dove si compra davvero. Guardata in Street View da ogni lato; nel gioco nessuna immagine, nessun marchio, nomi inventati.
+
+- **Edificio** (`facciata-valle.js`, `stazioni.js`): piano terra a vetri scuri per tutta la lunghezza, col deposito sci dietro; via il negozio finto e i portoni in mezzo. Il tetto finisce tondo verso le scale.
+- **Biglietteria** (`biglietteria.js`): nastro di vetri scuri in alto, fascia grigia dietro ai quadri, fronte scuro sotto la mensola, pannello dei servizi, quattro colonnine alla scala, totem scuro col cestino d'acciaio.
+- **Piazzale** (`ponte-valle.js`): cubetti di porfido ad archi al posto dei masselli; via i cavalletti di legno.
+- **Attorno** (`attorno-valle.js`, nuovo): sbarra, garitta, due lampioni, cassonetti, aiuola, tombino, cavalletto del negozio. Con i loro muri.
+- **Negozio** «Lamina», sotto le arcate della Stub'n (`negozio-misure`, `-reparti`, `-casa`, `-merce`, `negozio.js`): ci si ferma sul cerchio davanti alla porta, si entra, si gira fra sette reparti, si compra con le monete del gioco e il capo è subito addosso. Prezzi e gradi sono quelli dell'armadio. Le racchette sono una fila nuova (`bastoncini.js`).
+- Righe in file altrui: `edile.js` (apertura vuota), `progressi.js`, `pagina-mia.js`, `guardaroba.js`, `attrezzatura.js`, `figurine.js` (racchette), `main.js` (`azioni.negozio`), `sopravvivi.js` (aggancio del negozio accanto alla locanda).
+- Prove: `node prove/entrata-conta.mjs`, `node prove/negozio.mjs <cartella>`. In partita non ancora visto.
+
+### 29 dicembre, notte: arredi dell'entrata rifatti (visto nello studio, NON in partita)
+- `src/arredi-entrata.js` (nuovo): cassonetti, sbarra, lettore, garitta, lampioni, aiuola, cavalletto e tombino; `attorno-valle.js` dice solo dove stanno. `facciata-valle.js`: massi del torrente a spacco, con crepe e neve. `biglietteria.js`: le sdraio di `sdraio.js`.
+- La regia li ha visti sul foglio: 8. Resta un difetto piccolo: da 50 cm il bordo della neve sui massi è spezzettato.
+- Il negozio di sci nuovo (stanza e facciata) NON è qui: resta sul ramo `claude/spigolo-stubn-viva`.
