@@ -210,7 +210,7 @@ export class GentePaese {
   coda(k) { const l = this.file.get(k) ?? []; this.file.set(k, l.filter((q) => q.gruppo === this.gruppo && q.rif.stato === 'festa' && q.m.sp === k)); return this.file.get(k) }
   fila(p, s, dt) {
     const c = p.corpo, m = p.m; if (m.sp === undefined) { let k = 0, n = 99; for (let i = 0; i < 6; i++) { const q = this.coda(i).length + 0.1 * Math.abs(i - 2); if (q < n) { n = q; k = i } } m.sp = k; this.file.get(k).push(p); m.via = [this.sportello(k, 2.6), this.sportello(k, 2.6)]; m.k = 0; m.servito = 0 }
-    const i = Math.max(0, this.coda(m.sp).indexOf(p)), q = this.sportello(m.sp, 0.62 + i * 1.0); m.via[1] = q; const x = c.x + this.ox, z = c.z + this.oz, d = Math.hypot(q[0] - x, q[1] - z)
+    const i = Math.max(0, this.coda(m.sp).indexOf(p)), q = this.sportello(m.sp, 0.62 + i * 1.0); m.via ??= [this.sportello(m.sp, 2.6), q]; m.via[1] = q; const x = c.x + this.ox, z = c.z + this.oz, d = Math.hypot(q[0] - x, q[1] - z)
     if (d > 0.3 || m.v > 0.15) { this.passo(p, m.via, dt, 0.8); return } c.vx = c.vz = 0; m.v = 0; c.giro += gira(this.S.giro + Math.PI - c.giro) * Math.min(1, dt * 4)
     if (i) return AZIONI.sta(c, p.t, VUOTO); m.servito += dt; AZIONI.parla(c, p.t, VUOTO); if (m.servito > 6 + p.seme % 8) { m.uscita = this.sportello(m.sp, 2.7); m.sp = undefined; this.avanti(p) }
   }
@@ -271,7 +271,7 @@ export class GentePaese {
   sci(p, eng) {
     const c = p.corpo, m = p.m, H = p.cose.filter((q) => q.tipo === 'scio').map((q) => q.h); if (H.length < 2) return; c.mano(1, -0.25, 1.32, 0.34); c.palmo(1, 0.3, 0.4, 0.7, 0.6, -0.7, 0); c.dita(1, 0.8, 0.5); c.gomito(1, -0.7, -1, -0.1)
     m.sci = 'spalla'; if (p.dist > eng.Q.cose * 2.4) return; const coppia = (m.sciTetto ??= [{ dx: 0, dy: 0, dz: 0 }, { dx: 0, dy: 0, dz: 0 }]), guanti = (m.guantiSci ??= p.spec?.capi.some((k) => k.n === 'guanti') ?? true), Q = SPALLA
-    if (c.nuovo) { Q.x = c.x - 0.2 * c.k * Math.cos(c.giro); Q.y = c.y + 1.4 * c.k; Q.z = c.z + 0.2 * c.k * Math.sin(c.giro) } else { c.posa.punto(Q, 'R_UpperArm'); const a = c.giro - c.posa.giro, dx = Q.x - c.posa.x, dz = Q.z - c.posa.z; Q.x = c.x + dx * Math.cos(a) + dz * Math.sin(a); Q.z = c.z - dx * Math.sin(a) + dz * Math.cos(a); Q.y += c.y - c.posa.y }
+    if (c.nuovo) { Q.x = c.x - 0.2 * c.k * Math.cos(c.giro); Q.y = c.y + 1.4 * c.k; Q.z = c.z + 0.2 * c.k * Math.sin(c.giro) } else { c.posa.punto(Q, 'R_UpperArm'); const a = c.giro - c.posa.giro, dx = Q.x - c.posa.x, dz = Q.z - c.posa.z; Q.x = c.x + dx * Math.cos(a) + dz * Math.sin(a); Q.z = c.z - dx * Math.sin(a) + dz * Math.cos(a); const su = c.y - c.posa.y; Q.y += c.cala && Math.abs(su) < 0.3 ? c.cala[3] / 60 : su /* sui gradini la spalla sale col corpo, non coi piedi */ }
     const limite = eng.Q.casco; for (const i of [0, 1]) { const h = H[i], q = mettiSci(c, i, Q, c.piedi[i], 0, 0, coppia[i]); q.h = h; afferraSci(c, i, q, 0, B, guanti); if (limite > 0 && h.v.inAttesa && p.dist < limite + 8) h.v.pronta ??= eng.cose.preparaVicino(h.v); q.lontano = limite <= 0 || p.dist > limite * (h.banda ? 1 : 1.15) }
   }
 }

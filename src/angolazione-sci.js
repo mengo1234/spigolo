@@ -18,12 +18,13 @@ export function preparaArco(s, n, forza, dt) {
   const prima = s.arco || 0
   s.arco = 0
   if (n.tavola || !n.liv || n.bimbo || !(n.onda > 0) || !(n.amp > 0) || !forza) return
-  const p = (n.s * 6.283 / n.onda + n.fase) / Math.PI
+  // la fase della curva che sta facendo davvero (tecnica.js); l'onda regolare serve solo a chi non ne ha una
+  const p = (n.fase_ ?? n.s * 6.283 / n.onda + n.fase) / Math.PI
   const semionda = Math.floor(p), t = Math.min(7.999999, 8 * (p - semionda)), j = Math.floor(t) * 4, u = t - j / 4
   const verso = semionda % 2 ? -1 : 1
   // Quando l'NPC schiva qualcuno o si sposta verso la sosta, prevale la
   // deviazione comandata dalla pista. I piccoli archi hanno meno angolazione.
-  const amp = Math.min(1, n.amp * 6.283 / n.onda * n.v * (n.liv === 2 ? .24 : .2)) * (1 - (n.blend || 0) * .8)
+  const amp = n.fase_ == null ? Math.min(1, n.amp * 6.283 / n.onda * n.v * (n.liv === 2 ? .24 : .2)) * (1 - (n.blend || 0) * .8) : Math.min(1, n.forza || 0)
   const errore = Math.abs((n.curva || 0) - amp * Math.sin(Math.PI * p))
   const w = forza * amp * Math.max(0, 1 - errore * 2.5)
   if (!Number.isFinite(w)) return

@@ -40,6 +40,7 @@ function tornisci(o,profilo,r,h,n,gambo=0) {
 }
 
 export function brugola(o,x,y,z,r,verso,diametro=12,gambo=0) {
+  if(o.fino) diametro=18 // tonda anche da un palmo: le facce si contavano
   o.entro(x,y,z,verso==='su' ? -Math.PI/2 : 0,verso==='su' ? 0 : verso*Math.PI/2,0,
     ()=>tornisci(o,SCI,r,r,diametro,gambo))
 }
@@ -47,5 +48,5 @@ export function brugola(o,x,y,z,r,verso,diametro=12,gambo=0) {
 export function brugolaTavola(o,x,y,z,r,h,rx=0,rz=0) {
   if(o.livello===2) return
   o.entro(x,y,z,rx,0,rz,()=>o.entro(0,0,0,-Math.PI/2,0,0,
-    ()=>tornisci(o,o.livello?RIDOTTA:TAVOLA,r,h,o.livello?6:12)))
+    ()=>tornisci(o,o.livello?RIDOTTA:TAVOLA,r,h,o.livello?6:o.fino?18:12)))
 }

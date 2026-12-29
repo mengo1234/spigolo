@@ -1,4 +1,4 @@
-// Il bosco di Racines d'inverno: abete rosso (tre forme), larice spoglio, cirmolo e alberelli.
+// Il bosco di Racines d'inverno: abete rosso (tre forme), larice spoglio, cirmolo, latifoglia spoglia (src/latifoglia.js) e alberelli.
 // Tre livelli di dettaglio che si sfumano uno nell'altro, tutti nati dallo stesso albero: modelli veri vicino, gli stessi con un quarto delle facce a media distanza,
 // lontano un cartello per albero con la foto di quello vero da otto lati (src/alberi-lontani.js).
 import { PROFILO, tintaBosco } from './bosco-specie.js'
@@ -13,7 +13,8 @@ import { neveSulRamo, ramettoLegno } from './natura-rami.js'
 import { NATURA } from './natura.js'
 import { CaricoRami } from './neve-rami.js'
 import { fotografa, materialeLontano } from './alberi-lontani.js'
-import { fotografaRametti } from './rametti.js'
+import { fotografaRametti, COLONNE, RIGHE } from './rametti.js'
+import { FUSTO, latifoglia } from './latifoglia.js'
 import * as FRONDE from './fronde.js'
 import { Palchi, SCUOTE, VENTO_ALBERI } from './palchi.js'
 import { NUDO, nudo, sfronda, unisci } from './boschetto.js'
@@ -267,6 +268,11 @@ function cembro(leggero, mezzo = false) {
   return F.chiudi()
 }
 
+/** La latifoglia spoglia: chioma larga e tonda, rami che si dividono in due. Lo scheletro sta in src/latifoglia.js; qui la neve al piede. Niente rametti secchi sul fusto: quelli sono delle conifere. */
+function spoglia(quale) {
+  const F = new Forma(61); latifoglia(F, quale, SCORZA); if (quale !== 'mezzo') F.colletto(FUSTO, 0.036, 0.011, quale === 'ricco' ? 18 : 14); return F.chiudi()
+}
+
 /** Gli alberelli, mezzi sepolti. */
 function alberello() {
   const F = new Forma(83)
@@ -290,9 +296,10 @@ function alberello() {
   return F.chiudi()
 }
 
-/** L'albero che hai addosso, dagli stessi rami di quello di mezzo (g): src/fronde.js. tipo: 0..2 abeti, 3 larice, 4 cirmolo, 5 alberello. */
+/** L'albero che hai addosso, dagli stessi rami di quello di mezzo (g): src/fronde.js. tipo: 0..2 abeti, 3 larice, 4 cirmolo, 5 latifoglia, 6 alberello. */
 function ricco(tipo, g) {
-  const F = new Forma([3, 11, 29, 47, 71, 83][tipo]), { palchi, rami } = g.userData, P = palchi; F.rami = rami
+  if (tipo === 5) return spoglia('ricco')
+  const F = new Forma([3, 11, 29, 47, 71, 61, 83][tipo]), { palchi, rami } = g.userData, P = palchi; F.rami = rami
   const legno = (F, A, B, r, luce) => ramettoLegno(F, SCORZA, A, B, r, luce)
   if (tipo < 5) for (const p of P) if (p?.num) mozzo(F, p.P, tipo === 4 ? 0.16 + 0.10 * caso(p.num, 71) : 0.10 + 0.12 * caso(p.num, tipo === 3 ? 47 : tipo), rami[p.num].R * 1.05, p.num)
   if (tipo < 3) { FRONDE.abete(F, P, legno); FRONDE.cima(F, 0.90, 1.0, 0.034); secchi(F, 0.036, CHIOMA[tipo].piede + 0.055, 0.012); F.tronco(18, 0.017, 0.97, 1, 0.42); F.colletto(0.017, 0.040, 0.012, 18) }
@@ -459,22 +466,18 @@ attribute float fronda, ramo; attribute vec4 perno; attribute vec2 pendio; attri
        varying vec2 vSoglie; uniform vec2 uEntra,uEsce; uniform float uTempo,uVento,uArbusto,uAlVolante; uniform float uBotte; uniform vec4 uChi, uSoffio, uScosse[8], uScia[6]; uniform vec3 uVa, uSciaV[6]; uniform vec2 uSoffioV;${SCUOTE}${SGOMBRA}`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>
         ${NUDO}
-        bool latifoglia_=false;
-        #ifdef USE_INSTANCING_COLOR
-          latifoglia_=instanceColor.g<0.; vColor.g=abs(vColor.g);
-        #endif
         // .5 = legno che segue il ramo o mazzetto del cirmolo
         vCasa=position*14.; vFronda=fronda==.5 ? -.03 : fronda; vManca=abs(fronda)<.1 || (fronda>3.4 && fronda<3.6) ? 0. : mancaA(perno.y>=1. ? vec3(cos(fract(perno.y)*6.2831853)*.1,perno.x,sin(fract(perno.y)*6.2831853)*.1) : position); // la neve si stacca dal ramo intero
         { vec3 q=(instanceMatrix*vec4(position,1.)).xyz-instanceMatrix[3].xyz; vAlto=q.y-(uArbusto>.5 ? .14+.2*length(instanceMatrix[1].xyz) : fronda>.005 && fronda<.02 ? .0 : .25)-dot(pend_,q.xz); if(uArbusto<.5 && spoglio.x>=246000.) vAlto=1.; } // metri sopra la neve, che qui segue il pendio; un fusto caduto non ha più niente di sepolto
         { vec3 pie=(modelMatrix*instanceMatrix*vec4(0.,0.,0.,1.)).xyz; float lontananza=distance(pie.xz, cameraPosition.xz); ${SOGLIE} ${ADDOSSO} ${ARIA}
           bool appeso_=ramo!=0. && pende(int(abs(ramo)+.5)); if(potato_ ? ramo>=0. : ramo!=0. && !(appeso_ && ramo<0.) && (((int(moto.z)>>(int(abs(ramo)+.5)-1))&1)==1)==(ramo>0.)){ gl_Position=vec4(2.,2.,2.,1.); return; } // il ramo che si è spezzato non c'è più, e al suo posto si vede il moncone (src/rami-rotti.js)
-          if(uArbusto<.5 && abs(fronda)<.1 && spoglio.x<246000. && instanceMatrix[1].y>5.) vSoglie.x*=smoothstep(1.75,2.75,lontananza); // un fusto a un passo dall'obiettivo svanisce tutto insieme, non a pezzi
+          if(uArbusto<.5 && abs(fronda)<.1 && !(fronda>.001 && fronda<.003) && spoglio.x<246000. && instanceMatrix[1].y>5.) vSoglie.x*=smoothstep(1.75,2.75,lontananza); // un fusto a un passo dall'obiettivo svanisce tutto insieme, non a pezzi
           if(uChi.w>0. && uArbusto<.5 && uAlVolante<.5) vSoglie.x*=scansa_(pie,cameraPosition,uChi.xyz,(modelMatrix*instanceMatrix*vec4(position,1.)).y-uChi.y);
           if(vSoglie.x<=0. || vSoglie.y>=1.){ gl_Position=vec4(2.,2.,2.,1.); return; } // ha già lasciato il posto a un altro livello: niente vento, niente pixel (l'ombra la fa lo stesso)
           float grande_=length(instanceMatrix[1].xyz);
           if(grande_>5. && !(fronda>3.4 && fronda<3.6)){ // ogni albero ha la sua sagoma: palchi più alti o più bassi, più larghi o più stretti, il fusto appena curvo. Sono conti che dipendono solo dall'altezza, così il cartello lontano li rifà identici da ogni lato (src/alberi-lontani.js)
             vec3 H=fract(sin(vec3(dot(pie.xz,vec2(.129898,.78233)),dot(pie.xz,vec2(.39346,.11135)),dot(pie.xz,vec2(.73156,.52235))))*437.585)*6.2831853; float q_=position.y;
-            transformed.xz=transformed.xz*(1.+profiloBosco(q_,latifoglia_ ? -.46-.013*H.x : H.x)+.07*sin(q_*13.+H.y))+vec2(cos(H.y),sin(H.y))*.045*q_*q_; transformed.y+=q_*.055*sin(q_*6.+H.z); }
+            transformed.xz=transformed.xz*(1.+profiloBosco(q_,H.x)+.07*sin(q_*13.+H.y))+vec2(cos(H.y),sin(H.y))*.045*q_*q_; transformed.y+=q_*.055*sin(q_*6.+H.z); }
           if(nudo_>0. && fronda<-.1 && uArbusto<.5 && transformed.y<nudo_) transformed=vec3(transformed.x*.55,nudo_+.02,transformed.z*.55); // il buio fra i rami comincia dove cominciano i rami
           transformed.xz*=ritira_;
           if(fronda>=.5 && perno.y<1.) transformed.y+=vManca*length(position.xz)*.17; // scarico, il ramo si rialza
@@ -641,13 +644,14 @@ export function materiaRamo() {
 
 /** Le forme una per una, per le pagine di prova. */
 export const PEZZI_BOSCO = { Forma, NEVE, CIUFFO, SCORZA, ramettoLegno, cespuglio: SAGOMA.cespuglio, erba: SAGOMA.erba } // per src/mughi.js
-export const FORME_BOSCO = { ricco, abete, larice, cembro, alberello, cespuglio, ceppo, caduto, zolla, moncone }
+export const FORME_BOSCO = { ricco, abete, larice, cembro, spoglia, alberello, cespuglio, ceppo, caduto, zolla, moncone }
 
 // ───────── Il bosco del mondo aperto
-const TIPI = 5 // abete alto, abete stretto, abete largo, larice, cirmolo (il sesto, l'alberello, si vede solo da vicino)
+const TIPI = 6 // abete alto, abete stretto, abete largo, larice, cirmolo, latifoglia (il settimo, l'alberello, si vede solo da vicino)
+const LATIFOGLIA = 5
 
 /** Quanto è largo un albero rispetto alla sua altezza. */
-const stazza = (tipo, x, z) => (tipo < 3 ? 0.82 : 0.92) + 0.22 * caso(x, z)
+const stazza = (tipo, x, z) => (tipo < 3 || tipo === LATIFOGLIA ? 0.82 : 0.92) + 0.22 * caso(x, z)
 
 /** Quanto un punto è lontano dalla fune di un impianto, di traverso. */
 const lungoFune = (q, x, z) => { const dx = x - q.valle[0], dz = z - q.valle[1], t = dx * q.ux + dz * q.uz; return t > -20 && t < q.L + 20 ? Math.abs(dx * q.uz - dz * q.ux) : 1e9 }
@@ -670,10 +674,10 @@ export class Bosco {
     }
     const quasi = materialeBosco([-2, -1], va(ADDOSSO_A)), abeti = materialeBosco(arriva(ADDOSSO_A), va(VICINO)), bimbi = materialeBosco(arriva(ADDOSSO_A), SOTTOBOSCO), la = materialeBosco(arriva(VICINO), va(MEDIO))
     quasi.userData.u.uRicco.value = 1 // rametti più fitti: ognuno porta meno neve
-    const alti = [abete(0, false), abete(1, false), abete(2, false), larice(false), cembro(false)]
-    const bassi = [abete(0, false, false, true), abete(1, false, false, true), abete(2, false, false, true), larice(false, true), cembro(false, true)]
+    const alti = [abete(0, false), abete(1, false), abete(2, false), larice(false), cembro(false), spoglia('vicino')]
+    const bassi = [abete(0, false, false, true), abete(1, false, false, true), abete(2, false, false, true), larice(false, true), cembro(false, true), spoglia('mezzo')]
     this.modelli = alti.map((g, t) => { const o = ombra(ist(g, abeti, t < 3 ? 90 : 60)); o.renderOrder = -1; return o }) // prima i vicini: quello che coprono non si colora due volte
-    const piccolo = alberello(); this.ricchi = [...alti, piccolo].map((g, k) => { const o = ist(ricco(k, g), quasi, k < 3 ? 12 : k < 5 ? 8 : 14); o.renderOrder = -2; return o }) // i pochi che hai addosso
+    const piccolo = alberello(); this.ricchi = [...alti, piccolo].map((g, k) => { const o = ist(ricco(k, g), quasi, k < 3 ? 12 : k < TIPI ? 8 : 14); o.renderOrder = -2; return o }) // i pochi che hai addosso
     this.leggeri = bassi.map((g, t) => { const o = ombra(ist(g, la, t < 3 ? 520 : 300)); o.renderOrder = -0.5; return o })
     const giu = materialeBosco([-2, -1], SOTTOBOSCO)
     this.sotto = [ombra(ist(piccolo, bimbi, 220)), ombra(ist(cespuglio(), giu, 160)), ombra(ist(ceppo(), giu, 40)), ombra(ist(caduto(), giu, 24)), ist(zolla(), giu, 260), ombra(ist(moncone(), giu, 24))]
@@ -693,7 +697,7 @@ export class Bosco {
   }
 
   /** Le foto dei rametti veri (src/rametti.js): servono prima di quelle dei cartelli. */
-  accendiRametti() { if (!this.M.r) return; const R = fotografaRametti(this.M.r); R.scatta(); posa(this.M.r, R.rt); ARIA_BOSCO.uRametti.value = R.trama; ARIA_BOSCO.uTagliaR.value.set(R.W * 6 / 2048, R.H * 3 / 1536) }
+  accendiRametti() { if (!this.M.r) return; const R = fotografaRametti(this.M.r); R.scatta(); posa(this.M.r, R.rt); ARIA_BOSCO.uRametti.value = R.trama; ARIA_BOSCO.uTagliaR.value.set(R.W * COLONNE / 2048, R.H * RIGHE.length / 1536) }
 
   /** Il cartello di ogni specie: l'albero vero fotografato da otto lati (src/alberi-lontani.js), appena l'atlante è arrivato. */
   fotografa(forme) {
@@ -737,15 +741,22 @@ export class Bosco {
       // la specie la dicono la foto all'infrarosso e la carta dei boschi (strumenti/specie-laser.py): 0 abete, 1 larice, 2 cirmolo, 3 latifoglia, 4 secco, 5 cespuglio d'ontano
       const s2 = caso(cx + 61, cz + 29)
       if (specie === 5) { cespi.push(x, M.quotaNeve(x, z, p.margine) - 0.1, z, Math.min(2, 0.5 + rilevato * 0.25), s2 * 40, tinta, 0, 0); continue }
-      const tipo = specie === 2 ? 4 : specie ? 3 : s2 < 0.5 ? 0 : s2 < 0.77 ? 1 : 2, colore = tintaBosco(specie, tinta)
-      out.push(x, M.quotaNeve(x, z, p.margine) - 0.25, z, Math.min(27, rilevato), caso(cx + 5, cz + 5) * 6.283); tipi.push(tipo, colore, unisci(gx, spoglia(x, z, Math.min(27, rilevato)) * (tipo === 4 ? 0.75 : 1) * smooth(-3, -10, p.margine) * (0.8 + 0.35 * s2)), gz) // al bordo della pista le chiome restano intere
+      const tipo = specie === 2 ? 4 : specie === 3 && this.ciSta(x, z, Math.min(27, rilevato)) ? LATIFOGLIA : specie ? 3 : s2 < 0.5 ? 0 : s2 < 0.77 ? 1 : 2, colore = tintaBosco(specie, tinta)
+      out.push(x, M.quotaNeve(x, z, p.margine) - 0.25, z, Math.min(27, rilevato), caso(cx + 5, cz + 5) * 6.283); tipi.push(tipo, colore, unisci(gx, spoglia(x, z, Math.min(27, rilevato)) * (tipo === 4 ? 0.75 : tipo === LATIFOGLIA ? 0.45 : 1) * smooth(-3, -10, p.margine) * (0.8 + 0.35 * s2)), gz) // al bordo della pista le chiome restano intere
     }
     // in paese, gli alberi dove stanno davvero (src/alberi-paese.js)
     for (const [x, z, tipo, alto] of alberiVeri(x0, z0, TASS)) {
       M.piste.vicina(x, z, p); if (p.margine > -4 || !M.paese?.perPiante(x, z) || M.coperto(x, z) > 0.45 || M.impianti.some((q) => Math.hypot(x - q.valle[0], z - q.valle[1]) < 26 || lungoFune(q, x, z) < 7)) continue
-      const h = M.grezza(x, z); out.push(x, M.quotaNeve(x, z, p.margine) - 0.25, z, alto, caso(x, z) * 6.283); tipi.push(tipo, 0.78 + 0.36 * caso(z, x), (M.grezza(x + 3, z) - h) / 3, (M.grezza(x, z + 3) - h) / 3)
+      const h = M.grezza(x, z); out.push(x, M.quotaNeve(x, z, p.margine) - 0.25, z, alto, caso(x, z) * 6.283); tipi.push(tipo === 3 && this.ciSta(x, z, alto) ? LATIFOGLIA : tipo /* sulle rive e nelle siepi sono ontani e aceri */, 0.78 + 0.36 * caso(z, x), (M.grezza(x + 3, z) - h) / 3, (M.grezza(x, z + 3) - h) / 3)
     }
     this.foreste.set(k, new Float32Array(out)); this.piante.set(k, { tipi: new Float32Array(tipi), giovani: new Float32Array(giovani), cespi: new Float32Array(cespi), legna: new Float32Array(legna), zolle: new Float32Array(zolle) })
+  }
+
+  /** Una chioma larga sta qui senza entrare in una casa o nelle funi? Se no resta il larice, che è stretto. */
+  ciSta(x, z, h) {
+    const M = this.M, r = 0.36 * h; if (M.impianti.some((q) => lungoFune(q, x, z) < r + 3)) return false
+    for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4, u = x + Math.cos(a) * r, v = z + Math.sin(a) * r; if (M.paese?.occupato?.(u, v) && M.coperto(u, v) > 0.45) return false }
+    return !M.M.rifugi.some((q) => Math.abs(x - q.p[0]) < 24 + r && Math.abs(z - q.p[1]) < 24 + r)
   }
 
   /** Dove tira vento la neve è sottile: lo stesso disegno del materiale della neve (src/aperto.js), così i ciuffi stanno sulle chiazze scoperte. */
@@ -826,8 +837,7 @@ export class Bosco {
       m.compose(v.set(f[k], f[k + 1], f[k + 2]), q.setFromAxisAngle(su, f[k + 4]), s.set(largo, h, largo)); const o = n++ * 24
       if (tipo === TIPI + 4) m.compose(v, q.premultiply(Q.setFromUnitVectors(su, nn.set(-gx, 1, -gz).normalize())), s.set(h, h, h)) // la zolla sta coricata sul pendio
       buf.set(m.elements, o); buf[o + 16] = tipo; buf[o + 17] = f[k]; buf[o + 18] = f[k + 2]
-      const chiaro = Math.abs(tinta)
-      buf[o + 19] = chiaro * (0.95 + 0.08 * caso(f[k], 3)); buf[o + 20] = tinta; buf[o + 21] = chiaro * (0.96 + 0.1 * caso(f[k + 2], 7)); buf[o + 22] = gx; buf[o + 23] = gz
+      buf[o + 19] = tinta * (0.95 + 0.08 * caso(f[k], 3)); buf[o + 20] = tinta; buf[o + 21] = tinta * (0.96 + 0.1 * caso(f[k + 2], 7)); buf[o + 22] = gx; buf[o + 23] = gz
     }
     for (let j = Math.max(0, Math.floor((z - R - M.min[1]) / TASS)); j <= Math.min(M.nz - 1, Math.floor((z + R - M.min[1]) / TASS)); j++) for (let i = Math.max(0, Math.floor((x - R - M.min[0]) / TASS)); i <= Math.min(M.nx - 1, Math.floor((x + R - M.min[0]) / TASS)); i++) {
       const f = this.foresta(i, j), P = this.piante.get(j * 100 + i)

@@ -173,7 +173,7 @@ export function rialzati(c, avanti, { attesa = 0 } = {}) {
   c.leva = { p, specchio, segni: {}, era: null, t: 0, prima, T: prima + T * (prima ? 1 - DA : 1), da, x: vb.x, y: vb.y, z: vb.z, pend }; c.alza = 0; c.crollo = 0; P.piega = 0; c.nuovo = true
 }
 const caso = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x) }
-const VELOCE = 13, STACCA = [.58, .70], VICINO = [[.06, .98], [-.37, .90]] /* dove si ripiantano le mani quando le ginocchia reggono */, RACCOLTA = .85, DA = .37 // secondi per raccogliersi sul fianco; da che punto della presa si riparte (prima c'era un corpo dritto su mani e punte)
+const VELOCE = 13, PASSO = 4.2 /* m/s: il più svelto che va un piede */, STACCA = [.58, .70], VICINO = [[.06, .98], [-.37, .90]] /* dove si ripiantano le mani quando le ginocchia reggono */, RACCOLTA = .85, DA = .37 // secondi per raccogliersi sul fianco; da che punto della presa si riparte (prima c'era un corpo dritto su mani e punte)
 let sotto = null, fianco = null
 /** Quanto sta sopra la neve un osso, tenendo conto del corpo inclinato e del pendio (serve P.avanti() già fatto). */
 function quota(c, i) { const { P: p, piega } = c.posa, cp = Math.cos(piega), sp = Math.sin(piega), cg = Math.cos(c.giro), sg = Math.sin(c.giro), x = p[i * 3], y = p[i * 3 + 1] * cp - p[i * 3 + 2] * sp, z = p[i * 3 + 1] * sp + p[i * 3 + 2] * cp; return y - (c.suolo ? (c.suolo(c.x + (x * cg + z * sg) * c.k, c.z + (-x * sg + z * cg) * c.k) - c.y) / c.k : 0) }
@@ -225,5 +225,7 @@ export function levata(c, dt) {
   const era = l.era; if (era) for (const o of OSSA) { const i = I[o] * 4; qa.fromArray(era, i); qb.fromArray(q, i).normalize(); qa.rotateTowards(qb, VELOCE * dt).toArray(q, i) }
   // un piede rimasto indietro nel passaggio non attraversa la neve
   if (l.prima && prima > 0) { P.avanti(); for (const s of ['L', 'R']) { const p = P.P, a = I[s + '_Thigh'], b = I[s + '_Calf'], d = I[s + '_Foot'], h = .05 - quota(c, d); if (h > 0) P.due(a, b, d, p[d * 3], p[d * 3 + 1] + h / Math.cos(P.piega), p[d * 3 + 2], ...[0, 1, 2].map((i) => p[b * 3 + i] * 2 - p[a * 3 + i] - p[d * 3 + i])) } }
-  (l.era ??= new Float32Array(q.length)).set(q)
+  // e un piede che cambia posto fa un passo, non un salto: sul ripido di traverso bacino e gamba si sommano
+  { P.avanti(); const F = l.piedi ??= {}; for (const s of ['L', 'R']) { const p = P.P, a = I[s + '_Thigh'], b = I[s + '_Calf'], d = I[s + '_Foot'], o = d * 3, e = F[s]; if (e) { const D = [0, 1, 2].map((i) => p[o + i] - e[i]), n = Math.hypot(...D), k = PASSO * dt / n; if (k < 1) P.due(a, b, d, e[0] + D[0] * k, e[1] + D[1] * k, e[2] + D[2] * k, ...[0, 1, 2].map((i) => (p[b * 3 + i] * k + e[3 + i] * (1 - k)) * 2 - p[a * 3 + i] - e[i] - D[i] * k)); for (let n = 0, h = 1; n < 4; n++) { const g = Math.hypot(p[b * 3] - e[3], p[b * 3 + 1] - e[4], p[b * 3 + 2] - e[5]); if (g < 1.4 * PASSO * dt) break; h = Math.min(h * .6, 1.3 * PASSO * dt / g); P.due(a, b, d, p[o], p[o + 1], p[o + 2], ...[0, 1, 2].map((i) => (p[b * 3 + i] * h + e[3 + i] * (1 - h)) * 2 - p[a * 3 + i] - p[o + i])) } /* il ginocchio non cambia lato di colpo */ } F[s] = [p[o], p[o + 1], p[o + 2], p[b * 3], p[b * 3 + 1], p[b * 3 + 2]] } }
+  ;(l.era ??= new Float32Array(q.length)).set(q)
 }

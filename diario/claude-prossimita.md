@@ -120,3 +120,12 @@ Tutte a 30, 60 e 120 Hz, senza browser; ognuna sta sotto il minuto tranne la fol
 - Nel giro a caso due persone arrivano a 0,24 m fra loro, con e senza il mio lavoro.
 - Non provati: terrazze, gruppi fuori dal paese, fila dell'impianto, sci in mano o altri oggetti lunghi.
 - Le famiglie e gli amici reagiscono da fermi; se camminano resta il comportamento della persona singola.
+
+## Bambini in salvo dopo la gente viva (29 dicembre)
+Tolto un pezzo alla volta con `bambini-salvi.mjs`, cinque cause:
+- **mano 0,38 m**: `strada()` (`intenzioni.js`) restava calma e sfumava le mani per un secondo anche mentre il pericolo le portava alla mano del grande. Ora con `m.salvo_` si fa da parte.
+- **testa 523-567°/s**: `voltati()` girava il corpo dopo che testa e mani erano già state calcolate. Ora chi è vicino a te si gira prima (`voltato`), e il collo fa meno strada se il corpo va già da quella parte.
+- **mano 0,17 m**: chi corre incontro mirava dov'era la mano, non dove sarebbe arrivata.
+- **mano lasciata vicino a un muro (0,70 m, prima non lo misurava nessuno)**: per slancio il bambino passava oltre il grande fermo. Ora il braccio lo trattiene (`trattiene`).
+- **muri**: chi accompagna andava a mettersi a filo del muro; `segue()` e `discosta()` (`gente-paese.js`) lasciano il posto per le spalle.
+Risultato: fra i polsi al massimo 0,12 m, testa 417°/s, muri mai. Misurato in Node, non guardato nello studio né in partita.

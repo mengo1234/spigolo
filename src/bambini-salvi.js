@@ -159,6 +159,11 @@ function porta(F, c, T, e) {
   const giu = liscio(0, 0.2, F.su) * (1 - liscio(0.26, 0.56, F.su)), fianco = liscio(0.55, 0.85, F.su), k = liscio(0.02, 0.2, F.su); piega(T, giu); T[B.sz] += F.lato * 7 * fianco; T[B.bx] += F.lato * 0.035 * fianco; T[B.sx] -= 5 * fianco
   for (const i of [0, 1]) { const s = i ? -1 : 1; e.posa.punto(H2, 'Spine2', -s * 0.13, -0.05, 0.02); const x = H2.x, y = H2.y, z = H2.z, sotto = i === F.i; if (sotto) e.posa.punto(H2, 'Pelvis', 0, -0.1, 0.02); else e.posa.punto(H2, 'Spine1', 0, 0.02, -0.12); H2.x = lerp(x, H2.x, fianco); H2.y = lerp(y, H2.y, fianco); H2.z = lerp(z, H2.z, fianco); mano(c, i, H2, k, s, 0.3); if (sotto) c.palmo(i, -s * 0.6, 0.1, 0.7, 0, 1, 0); else c.palmo(i, s * 0.2, 0.5, 0.7, 0, 0, -1) }
 }
+/** Mano nella mano: arrivato alla mano del grande, il braccio lo trattiene. Per slancio non va mai più in là di dove le due braccia arrivano. */
+export function trattiene(p, S) {
+  const F = DI.get(p); if (!F?.g || p !== F.p || F.su > 0 || F.fase !== 'mano' && F.fase !== 'riparo') return; const c = p.corpo, e = F.g.corpo, dx = c.x - e.x, dz = c.z - e.z, l = Math.hypot(dx, dz) || 1
+  if (F.presi !== F.g) { if (l < 0.72) F.presi = F.g; else return } const ux = dx / l, uz = dz / l, via = (S.vx - (e.vx || 0)) * ux + (S.vz - (e.vz || 0)) * uz, max = l < 0.76 ? Math.sqrt(12 * (0.76 - l)) : -Math.min(1, 6 * (l - 0.76)); if (via > max) { S.vx -= (via - max) * ux; S.vz -= (via - max) * uz }
+}
 /** Dove sta il bambino in braccio: da terra, davanti, al fianco del grande, una curva sola. */
 export function colloca(F) {
   const c = F.p.corpo, e = F.g.corpo, u = liscio(0.2, 0.62, F.su), f = liscio(0.5, 0.85, F.su), g = liscio(0.02, 0.5, F.su)
