@@ -1,0 +1,32 @@
+/* ───── La pagina iniziale: la stessa mano del caricamento ─────
+   La striscia storta con la cresta al tramonto, davanti la banda, il nome sulle loro gambe e un tasto solo. Le figure sono quelle dei quadri (src/caricamento/): chi tocca Entra le ha già scaricate.
+   --u è la misura della banda: x è la distanza dal centro, y quanto sta su, h quanto è alta. */
+.cop { position: absolute; inset: 0; overflow: hidden; background: #0f151f; --u: min(1vh, .68vw); --base: 16% } .aScuola .cop { display: none }
+.cop i { position: absolute; display: block; background: center bottom / contain no-repeat }
+.cop .cop-luogo { inset: 0; clip-path: polygon(0 11.5%, 100% 9%, 100% 77.5%, 0 80%) } .cop-luogo::before { content: ""; position: absolute; inset: 6% -3% 18%; background: url(./caricamento/copertina.webp) center / cover; animation: cop-va 26s ease-in-out infinite alternate }
+.cop .cop-chi { left: 50%; bottom: calc(var(--base) + var(--y) * var(--u)); height: calc(var(--h) * var(--u)); width: calc(var(--h) * var(--u)); margin-left: calc((var(--x) - var(--h) / 2) * var(--u)); --m: 1; animation: cop-va 22s ease-in-out infinite alternate }
+.cop-chi.c-volpe { background-image: url(./caricamento/volpe.webp); --x: -52; --y: 2; --h: 70 } .cop-chi.c-milo { background-image: url(./caricamento/milo.webp); --x: 47; --y: 6; --h: 76 }
+.cop-chi.c-toni { background-image: url(./caricamento/toni.webp); --x: -27; --y: -2; --h: 74 } .cop-chi.c-greta { background-image: url(./caricamento/greta.webp); --x: 26; --y: -2; --h: 70 }
+.cop-chi.c-bomba { background-image: url(./caricamento/bomba.webp); --x: 0; --y: -6; --h: 86 }
+/* ognuno scorre un po' diverso: chi sta davanti di più, le montagne al contrario */
+.cop .c-volpe, .cop .c-milo { --m: -.5 } .cop .c-toni, .cop .c-greta { --m: -.9 } .cop .c-bomba { --m: -1.5 }
+@keyframes cop-va { from { transform: translate3d(calc(var(--m, 1) * -.8vw), 0, 0) } to { transform: translate3d(calc(var(--m, 1) * .8vw), 0, 0) } }
+.cop::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 60%, rgba(15, 21, 31, .75) 73%, #0f151f 81%) }
+body:not(.aScuola) #casa::before { content: none }
+
+body:not(.aScuola) #casa { --tasto: clamp(50px, 9vh, 76px); --sotto: calc(max(3.6vh, 12px) + var(--giu)) }
+#casa .logo { top: auto; bottom: calc(var(--sotto) + var(--tasto) + max(2.6vh, 9px)) }
+#casa .logo h1 { font-size: min(27vh, 23vw); line-height: .84; white-space: nowrap }
+#casa .nastro { margin-top: max(1vh, 3px); font-size: clamp(19px, min(6.2vh, 6.6vw), 58px); line-height: 1; letter-spacing: .22em; text-indent: .22em; color: var(--oro); white-space: nowrap }
+body:not(.aScuola) #casa .foglio { padding: 0 20px var(--sotto) }
+#casa #aperta { width: min(100%, 340px); min-height: 0; height: var(--tasto); margin: 0 auto; padding: 0; border: 0; border-image: none; border-radius: 0; box-shadow: none; background: var(--oro); clip-path: polygon(.5em 0, 100% 0, calc(100% - .5em) 100%, 0 100%); font-size: calc(var(--tasto) * .62); animation: none }
+#casa #aperta:is(::before, ::after) { content: none } #casa #aperta b { font: 700 1em/1 "Barlow Condensed", var(--t); letter-spacing: .06em; text-transform: uppercase; color: #0f151f; filter: none; translate: none }
+@media (hover: hover) { #casa #aperta:hover { background: #ffd766 } } #casa #aperta:active { background: #fff } #casa #aperta:focus-visible { background: #fff; outline: none }
+
+/* in piedi la banda si stringe: due dietro e più in alto, tre davanti */
+@media (orientation: portrait) {
+  .cop { --u: min(1.14vw, .58vh); --base: 27% } .cop .cop-luogo { clip-path: polygon(0 10.5%, 100% 8%, 100% 73%, 0 75.5%) } .cop-luogo::before { inset: 6% -3% 23% }
+  .cop .c-volpe { --x: -24; --y: 34; --h: 66 } .cop .c-milo { --x: 20; --y: 30; --h: 76 } .cop .c-toni { --x: -24; --h: 74 } .cop .c-greta { --x: 24; --y: -4 } .cop .c-bomba { --y: -10; --h: 84 }
+  .cop::after { background: linear-gradient(180deg, transparent 56%, rgba(15, 21, 31, .72) 68%, #0f151f 77%) }
+  body:not(.aScuola) #casa { --tasto: clamp(56px, 8.4vh, 84px); --sotto: calc(max(5.5vh, 16px) + var(--giu)) } #casa .logo { bottom: calc(var(--sotto) + var(--tasto) + max(4vh, 14px)) } }
+@media (prefers-reduced-motion: reduce) { .cop i, .cop-luogo::before { animation: none !important } }

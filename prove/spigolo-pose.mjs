@@ -1,11 +1,11 @@
 // Le figure del caricamento in posa, col fondo trasparente (prove/caricamento-studio.html). Accende il suo server e lo spegne. Un minuto.
-// node strumenti/turno-pc.mjs menu --minuti 5 -- node prove/spigolo-pose.mjs dopo [nome,nome]      PICCOLE=1 per provare le pose in fretta
+// node strumenti/turno-pc.mjs menu --minuti 5 -- node prove/spigolo-pose.mjs dopo [nome,nome]      POSE=prove/caricamento-pose.json per i quadri      PICCOLE=1 per provare le pose in fretta
 import puppeteer from 'puppeteer-core'
 import { mkdirSync, writeFileSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { createServer } from 'vite'
 const E = process.env, [quando = 'dopo', solo = ''] = process.argv.slice(2), dove = join(E.USCITE ?? 'prove/uscite/pose', quando), H = E.PICCOLE ? 700 : 2000; mkdirSync(dove, { recursive: true })
-const POSE = JSON.parse(readFileSync(E.POSE ?? 'prove/caricamento-pose.json', 'utf8'))
+const POSE = JSON.parse(readFileSync(E.POSE ?? 'prove/copertina-pose.json', 'utf8'))
 const server = await createServer({ root: process.cwd(), logLevel: 'error', server: { port: +(E.PORTA_MIA ?? 5463), strictPort: true, host: '127.0.0.1', watch: null, hmr: false } }); await server.listen(); let b = null, no = 0
 try {
   b = await puppeteer.launch({ executablePath: E.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 280000, args: ['--enable-gpu', `--use-angle=${E.ANGOLO ?? 'd3d11'}`, '--ignore-gpu-blocklist', '--no-sandbox'] }); const p = await b.newPage(); await p.evaluateOnNewDocument(() => { addEventListener('error', (e) => { window.rotto ??= String(e.message) }) })
