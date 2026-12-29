@@ -274,6 +274,8 @@ export class Banda {
     if (!k.via_ || (k.via_.t -= dt) < 0) k.via_ = { t: 0.5, L: this.attorno(k, M) }
     const V = k.via_.L; if (V.length > 1) { if (this.va(k, V[0], dt, V[0].stretto ? Math.min(fretta, 1.15) : fretta, true)) V.shift(); return false } return this.va(k, M, dt, fretta)
   }
+  /** Un punto è dentro quel muro? */
+  dentro(m, q) { const [u, w] = versoLocale(m, q.x, q.z); return Math.abs(u) < m.w / 2 + 0.3 && Math.abs(w) < m.d / 2 + 0.3 }
   /** Qui si può stare in piedi: né dentro un muro né nel fuoco o sulla tavola. */
   libero(x, z, m_ = 0.35) { return !this.P.muri.some((m) => { const [u, w] = versoLocale(m, x, z); return Math.abs(u) < m.w / 2 + m_ && Math.abs(w) < m.d / 2 + m_ }) }
   /** Chi ha un altro davanti gli passa di fianco, tutti dallo stesso lato: così due che si incrociano non si bloccano. */
