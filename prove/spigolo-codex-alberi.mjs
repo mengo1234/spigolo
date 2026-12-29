@@ -18,5 +18,9 @@ try {
       writeFileSync(join(DOVE, `${versione}-${nome}-${v}.jpg`), Buffer.from(foto, 'base64')); console.log(versione, nome, v, tri, 'triangoli')
     }
   }
+  // la latifoglia nel vento forte (11 m/s), otto istanti in due secondi: i rami devono ondeggiare senza staccarsi
+  if (versione === 'dopo') for (let k = 0; k < 8; k++) {
+    const foto = await p.evaluate((k) => { const x = 13.7, z = -90; pianta([[x, z, 13, 5]]); const u = ARIA.uBrezza.value, d = u.image.data; for (let i = 0; i < d.length; i += 4) { d[i] = 0x4900; d[i + 1] = 0x4400 } u.needsUpdate = true; ARIA.uVento.value = 1; ARIA.uTempo.value = 20 + k * 0.28; const f = () => { ARIA.uVento.value = 1; guarda(x + 5, 1.75, z + 13, x, 6, z, 60) }; f(); ARIA.uVento.value = 1; f(); return document.getElementById('c').toDataURL('image/jpeg', 0.9).split(',')[1] }, k); writeFileSync(join(DOVE, `vento-${k}.jpg`), Buffer.from(foto, 'base64'))
+  }
 } finally { await b.close(); console.log(errori.length, 'errori', errori.slice(0, 5)) }
 if (errori.length) process.exit(1)

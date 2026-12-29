@@ -15,7 +15,7 @@ const fuori = ([x, y, z]) => Math.hypot(x / CHIOMA.largo, (y - CHIOMA.y) / CHIOM
 // le branche che partono dal fusto: a che altezza, verso dove, quanto si alzano, quanto è lungo il primo tratto, quanto sono grosse. Le prime tre sono il fusto che si divide
 const BRANCHE = [
   [0.335, 0.5, 1.30, 0.235, 0.0100], [0.340, 2.75, 1.16, 0.215, 0.0088], [0.345, 4.75, 1.08, 0.205, 0.0082],
-  [0.268, 1.65, 0.58, 0.170, 0.0056], [0.296, 3.75, 0.55, 0.170, 0.0058], [0.318, 5.75, 0.60, 0.165, 0.0056], [0.358, 0.05, 0.72, 0.160, 0.0052], [0.348, 2.15, 0.66, 0.155, 0.0050],
+  [0.286, 1.65, 0.58, 0.170, 0.0056], [0.296, 3.75, 0.55, 0.170, 0.0058], [0.318, 5.75, 0.60, 0.165, 0.0056], [0.358, 0.05, 0.72, 0.160, 0.0052], [0.348, 2.15, 0.66, 0.155, 0.0050],
 ]
 
 let fatto = null
@@ -66,7 +66,7 @@ export function latifoglia(F, quale, SCORZA) {
     const da = 0.04 + 0.2 * caso(seme, 51), a = Math.min(0.97, da + 0.35 + 0.4 * caso(seme, 52)), alza = (q.r0 + q.r1) * 0.42; F.cuscino((u) => somma(P(u), [0, alza, 0]), da, a, 0.0060 + q.r0 * 1.35, 0.0052 + q.r0 * 0.55, seme * 3, D.neve[0] + (g ? 0 : 2), D.neve[1], 0.05)
   }
   F.palco(); F.ombraDa()
-  for (const q of pezzi) if (q.g < 3) { con(q); F.arco(q.P, q.g ? -0.03 : 0, 1, q.r0 * (q.g ? 1 : 1.12), q.r1, D.tratti[q.g], D.lati[q.g], 0.80 + 0.04 * q.g, 0.84 + 0.04 * q.g) }
+  for (const q of pezzi) if (q.g < 3) { con(q); F.arco(q.P, q.g ? -0.03 : 0, 1, q.r0 * (q.g ? 1 : 1.12), q.r1, D.tratti[q.g], D.lati[q.g], 0.80 + 0.04 * q.g, 0.84 + 0.04 * q.g, q.g === 0 || (q.g === 1 && q.ramo < 3) ? 0 : 0.5) } // i rami grossi hanno la corteccia a scaglie del fusto (fronda 0)
   F.palco(); fusto(F, quale === 'ricco' ? 18 : 12, SCORZA)
 }
 
