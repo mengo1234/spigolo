@@ -1,0 +1,30 @@
+<!doctype html><meta charset=utf8><base href="../"><style>body{margin:0;overflow:hidden}canvas{display:block}</style><canvas id=c></canvas>
+<script type=module>
+// I fumetti sopra persone vere, con la luce del gioco: vicine, lontane, ai bordi e in alto. Si usa con prove/spigolo-scritte.mjs
+import * as THREE from 'three'
+import { Scena } from '/src/scena.js'
+import { centro } from '/src/mondo.js'
+import { folla } from '/src/folla.js'
+import { AltriSciatori, dice } from '/src/gente-pista.js'
+import { parlata } from '/src/parlata.js'
+const S = new Scena(document.getElementById('c')); S.bloccaQualita = true; S.scala = 1; S.vaiCasa(); S.maestro.gruppo.visible = S.tu.gruppo.visible = false
+await S.mondo.pronto; await S.tu.pronto; for (let i = 0; i < 4; i++) S.passo(1 / 60, S.tu.posa); S.tu.gruppo.visible = S.maestro.gruppo.visible = false
+const F = await folla(); await F.muoviti(); const x0 = centro(S.casa), z0 = -S.casa, alt = (x, z) => S.mondo.altezza(x, z), y0 = alt(x0, z0)
+const A = new AltriSciatori({ scena: S.s, altezza: alt, percorsi: [{ p: (s) => [x0, z0 + 10 - s], lunga: 400, w: 14 }], quanti: 14 }), d = { x: 1e4, y: 0, z: 1e4, v: 0, s: 0 }
+for (let i = 0; i < 240 && !(A.lista?.length); i++) { A.passo(1 / 60, d); await new Promise((r) => setTimeout(r, 20)) }
+const P = new THREE.Vector3(), M = new THREE.Vector3(), G = A.lista.filter((n) => !n.bimbo)
+/** q: { w, h, fov, chi: [[x, z, testo]], camera: [x, y, z], mira: [x, y, z] } in metri dalla piazzola. Torna dove stanno teste e fumetti sullo schermo. */
+window.scena = async (q) => {
+  for (const n of A.lista) { n.g.visible = false; n.parla = 0; if (n.fum) { n.fum.visible = false; n.fum.userData = {} } } parlata.attivi = []; parlata.dette.clear(); parlata.zitti = parlata.allarme = parlata.chiacchiera = 0; parlata.d = null
+  const usati = q.chi.map(([x, z, testo], i) => { const n = G[i]; n.vivo = true; n.g.visible = true; n.x = x0 + x; n.z = z0 + z; n.g.position.set(n.x, alt(n.x, n.z), n.z); n.g.rotation.set(0, 0, 0); n.g.scale.setScalar(1); if (!dice(n, testo, 9, 2.35, 4)) throw new Error('non parla: ' + testo); return n })
+  S.r.setPixelRatio(1); S.r.setSize(q.w, q.h, false); Object.assign(S.c, { fov: q.fov ?? 60, aspect: q.w / q.h, near: 0.05 }); S.c.updateProjectionMatrix(); S.c.up.set(0, 1, 0)
+  S.c.position.set(x0 + q.camera[0], y0 + q.camera[1], z0 + q.camera[2]); S.c.lookAt(x0 + q.mira[0], y0 + q.mira[1], z0 + q.mira[2]); S.c.updateMatrixWorld(); S.mondo.aggiorna(S.c, S.casa, S.t)
+  for (let i = 0; i < 14; i++) { S.r.render(S.s, S.c); await new Promise((r) => setTimeout(r, 40)) }
+  return usati.map((n) => {
+    M.copy(n.g.position).y += 1.65; P.copy(M).project(S.c); const z = M.distanceTo(S.c.position), r = 0.13 * S.c.projectionMatrix.elements[5] * q.h / 2 / z, t = [(P.x + 1) / 2 * q.w, (1 - P.y) / 2 * q.h, r]
+    const e = n.fum.matrixWorld.elements, D = n.fum.material.userData.fumetto; P.setFromMatrixPosition(n.fum.matrixWorld).project(S.c); const k = S.c.projectionMatrix.elements[5] * q.h / 2, l = e[0] * k, a = e[5] * k, cx = (P.x + 1) / 2 * q.w, cy = (1 - P.y) / 2 * q.h
+    return { testa: t, fumetto: [cx - l / 2, cy - a / 2, cx + l / 2, cy + a / 2], lato: D.lato, lettera: 46 * a / D.h, vede: l > 1 }
+  })
+}
+window.pronto = true
+</script>
