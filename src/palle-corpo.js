@@ -114,7 +114,7 @@ export class PalleCorpo {
   /** Quando si rialza chi è stato buttato giù da una palla non fa la solita scenata: si tira su da com'era finito, lì dov'è, e poi reagisce a modo suo. */
   prestaSgrida(P) {
     if (P.palla) return; P.palla = true; const { sgrida, calmato } = P
-    const alza = (n, a) => { const G = P.gente; for (let k = 0; k < 3; k++) { const q = G.dove(n, n.s); n.s = limita(n.s + (n.x - q[0]) * q[2] + (n.z - q[1]) * q[3], 1, n.q.lunga - 8) } const b = P.comincia(n, 'sgrida', { urto: a.urto, v: 0, senza: a.senza, cede: a.cede, perso: a.perso, dura: 1.7, pianta: a.pianta, muto: true }); if (b) b.linea = undefined; this.dopo.push({ t: this.t + tra(1.9, 2.3), fa: () => this.reagisci(n, { caduto: true }) }) }
+    const alza = (n, a) => { const G = P.gente; for (let k = 0; k < 3; k++) { const q = G.dove(n, n.s); n.s = limita(n.s + (n.x - q[0]) * q[2] + (n.z - q[1]) * q[3], 1, n.q.lunga - 8) } const b = P.comincia(n, 'sgrida', { urto: a.urto, v: 0, senza: a.senza, cede: a.cede, perso: a.perso, dura: 1.7, pianta: a.pianta, muto: true }); if (b) { b.linea = undefined; if (a.perso?.via?.[0] && a.perso.via[1]) n.corpo.position.y = -0.055 } /* senza gli sci sotto, gli scarponi toccano la neve */ this.dopo.push({ t: this.t + tra(1.9, 2.3), fa: () => this.reagisci(n, { caduto: true }) }) }
     P.sgrida = (n, a) => (a.urto?.palla ? alza(n, a) : sgrida.call(P, n, a)); P.calmato = (n, a) => (a.terra && a.urto?.palla ? alza(n, a) : calmato.call(P, n, a)) // chi è lontano da te passa dritto di qui
   }
 
