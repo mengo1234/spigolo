@@ -16,7 +16,13 @@ float dirndl(inout vec3 col, vec3 t1, vec3 t3, float vic){
   float gr = a - mix(.235, .515, clamp((1.035 - y) / .505, 0., 1.)), rg = .150 + .215 * pow(clamp((1.03 - y) / .53, 0., 1.), .72), dg = max(gr * 1.5708 * rg, .528 - y); // il grembiule, in metri dal suo bordo
   float pg = max(fwidth(dg), .0003);
   if (dav > .5 && y < 1.010) {
+    vec3 gonna = col;
     float g = 1. - smoothstep(-pg, pg, dg); col = mix(col * (1. - .30 * (1. - smoothstep(.0, .010, dg))), t1, g); h += .0012 * (1. - smoothstep(-.0015, .0015, dg)); float vg = 1. - smoothstep(.0005, .0018, pg); col *= 1. - .22 * (1. - smoothstep(.0, .0012, abs(dg + .011))) * vg; col = mix(col, min(vec3(1.), col * 1.5 + .04), (1. - smoothstep(.0004, .0009, abs(dg + .0092))) * step(.4, fract((p.x + y) * 210.)) * vg * .7);
+    // Risvolto sul lato interno del grembiule. L'ombra esterna è già sulla gonna.
+    float risvolto = g * (1. - smoothstep(.001, .005 + pg, abs(dg + .005)))
+                   * (1. - smoothstep(.005, .012, pg));
+    col *= 1. + .14 * risvolto;
+    h += .00055 * risvolto;
     // Passamaneria del grembiule. Losanghe a passo 28 mm dentro due
     // cimose. Le coordinate a riposo restano solidali con la gonna.
     if (y > .54 && y < .62) {
@@ -33,6 +39,12 @@ float dirndl(inout vec3 col, vec3 t1, vec3 t3, float vic){
       float filo = nastro * scalaFilo * max(cimosa, max(ricamo, nodo));
       col *= 1. - .18 * nastro;
       col = mix(col, t3, .64 * filo);
+      // Quando il filo diventa subpixel, integra il ricamo in un centro
+      // chiaro sul fondo del corpetto. Stessa passamaneria, stessi margini.
+      float fondo = nastro * (1. - scalaFilo);
+      float centro = fondo * (1. - smoothstep(.005 - px, .005 + px, distanza));
+      col = mix(col, gonna, .34 * fondo);
+      col = mix(col, t3, .40 * centro);
       h += .00032 * nastro + .00048 * filo;
     }
     float arr = smoothstep(.945, 1.0, y) * g; h += arr * .0016 * sin(p.x * 420. + 2. * sin(p.x * 90.)); col *= 1. - .12 * arr * (.5 + .5 * sin(p.x * 420. + 2. * sin(p.x * 90.))) * fi; } // arricciato sotto la cintura
