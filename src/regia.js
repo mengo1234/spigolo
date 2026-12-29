@@ -9,7 +9,7 @@ const V = () => new THREE.Vector3(), A = V(), B = V(), P = V(), M = V(), L = V()
 
 export class Regia {
   constructor(dove = document.getElementById('sci')) {
-    this.box = el('div'); this.box.id = 'dialogo'; this.box.setAttribute('aria-live', 'polite'); this.box.append(el('div', 'ombra'), (this.r = el('div', 'riga', '<b></b><span></span>')), (this.attesa = el('div', 'attesa', '<i></i>')), (this.s = el('div', 'scelte')))
+    this.box = el('div'); this.box.id = 'dialogo'; this.box.setAttribute('aria-live', 'polite'); globalThis.ResizeObserver && queueMicrotask(() => new ResizeObserver(() => this.r.offsetHeight && document.body.style.setProperty('--h-radio', `${this.r.offsetHeight}px`)).observe(this.r)); this.box.append(el('div', 'ombra'), (this.r = el('div', 'riga', '<b></b><span></span>')), (this.attesa = el('div', 'attesa', '<i></i>')), (this.s = el('div', 'scelte')))
     this.compito = el('div', '', '<svg class="ico"></svg><b></b><span class="quanto"><i></i></span><button aria-label="Lascia la missione">✕</button>'); this.compito.id = 'impresa'
     this.lampo = el('div'); this.lampo.id = 'lampo'; this.buio = el('div'); this.buio.id = 'buio'; dove.append(this.compito, this.box, this.lampo, this.buio)
     this.compito.lastChild.onclick = () => this.lascia?.(); this.t = 0; this.scatto = 0
@@ -56,7 +56,7 @@ export class Regia {
   /** La fotografia appena scattata. */
   stampa(tela) { const f = el('div', 'stampa'); f.append(tela); this.box.parentNode.append(f); setTimeout(() => f.remove(), 3600) }
   /** Missione finita. q: { titolo, stelle, monete, capi, atto } */
-  cartello(q) { this.carta?.remove(); const c = this.carta = el('div', 'cartello', `<small>${q.atto ? `Atto ${['', 'primo', 'secondo', 'terzo'][q.atto]} finito` : q.primo ? 'Missione fatta' : 'Fatto'}</small><b></b><span class="st">${'★'.repeat(q.stelle)}<i>${'★'.repeat(3 - q.stelle)}</i></span><span class="mo">+${q.monete}<svg class="ico"><use href="#i-moneta"/></svg>${q.capi.length ? '<em>+ vestito nuovo</em>' : ''}</span>`); c.children[1].textContent = q.titolo; this.box.parentNode.append(c); setTimeout(() => c.remove(), 5200) }
+  cartello(q) { this.carta?.remove(); const c = this.carta = el('div', `cartello${q.capitolo ? ' capitolo' : ''}`, `<small>${q.capitolo ? `Capitolo ${['', 'primo', 'secondo', 'terzo', 'quarto'][q.capitolo]} finito` : q.atto ? `Atto ${['', 'primo', 'secondo', 'terzo'][q.atto]} finito` : q.primo ? 'Missione fatta' : 'Fatto'}</small><b></b><span class="st">${'★'.repeat(q.stelle)}<i>${'★'.repeat(3 - q.stelle)}</i></span><span class="mo">+${q.monete}<svg class="ico"><use href="#i-moneta"/></svg>${q.capi.length ? '<em>+ vestito nuovo</em>' : ''}</span>`); c.children[1].textContent = q.titolo; this.box.parentNode.append(c); setTimeout(() => c.remove(), q.capitolo ? 7500 : 5200) }
   scatta() { this.lampo.classList.remove('su'); void this.lampo.offsetWidth; this.lampo.classList.add('su') }
 
   /** La camera del dialogo. attori: chi disegna le comparse; tu: { x, z, occhio(v) }. Va chiamata dopo la camera del gioco. */
