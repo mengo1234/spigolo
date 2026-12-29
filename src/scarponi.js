@@ -5,6 +5,7 @@ import * as THREE from 'three'
 import { COSA, Officina, normali } from './attrezzi-forme.js'
 import { rotella } from './ghiere-scarponi.js'
 import { impronta, ombraLaccio } from './ombre-scarponi.js'
+import { battistrada } from './suole-scarponi.js'
 import { fibbia, occhiello } from './fibbie-scarponi.js'
 import { scafo, snodi, tomaia, collare, linguetta, luceScarpa, stringicavo } from './sagome-scarponi.js'
 
@@ -172,7 +173,7 @@ export function geometriaSci(id, lato, livello = 0, o = new Officina(livello, tr
   // Il ponte fra i due risalti è lo stesso pezzo del guscio, scavato sotto l'arco. Di gomma sono soltanto punta e tacco.
   suola(o, [[-0.143, 0.044, g0 + 0.005, g0 + 0.026], [-0.08, 0.0475, g0 + 0.0052, g0 + 0.027], [-0.02, 0.0415, g0 + 0.013, g0 + 0.027], [0.05, 0.0385, g0 + 0.0135, g0 + 0.027], [0.112, 0.0405, g0 + 0.005, g0 + 0.029]], C.guscio, D.guscio)
   suola(o, [[0.108, 0.0385, g0 + 0.001, g0 + 0.03], [0.14, 0.0365, g0, g0 + 0.03], [0.158, 0.0345, g0 + 0.0004, g0 + 0.03], [0.166, 0.029, g0 + 0.0016, g0 + 0.0295], [0.169, 0.02, g0 + 0.004, g0 + 0.027]], C.gomma, D.scuro)
-  if (livello < 2) for (const [z, n, w] of [[-0.126, 3, 0.021], [-0.108, 3, 0.022], [-0.09, 3, 0.022], [-0.072, 3, 0.021], [0.092, 3, 0.019]]) for (let k = 0; k < n; k++) o.scatola(w, 0.006, 0.0115, C.gomma, D.acceso === 0xeafffb ? 0x2fd0c0 : k === 1 ? D.scuro : D.scuro, (k - 1) * w * 1.22, g0 + 0.0035, z, 0, 0, 0, 0.0016)
+  if (livello < 2) battistrada(o, false, lato, g0, D.acceso === 0xeafffb ? 0x2fd0c0 : D.scuro)
   if (o.fino) { // sotto: viti che tengono punta e tacco e le nervature dell'arco
     for (const [z, x, y] of [[-0.156, 0, 0.00152], [0.126, 0.018, 0.0006], [0.126, -0.018, 0.0006]]) o.tondo([x, g0 + y + 0.002, z], [x, g0 + y - 0.0002, z], 0.0042, C.metallo, 0x9aa1a9, 12)
     for (const x of [-0.026, -0.009, 0.009, 0.026]) o.scatola(0.0042, 0.006, 0.096, C.guscio, D.guscio, x, g0 + 0.0125, 0.022, 0, 0, 0, 0.0016)
@@ -295,11 +296,8 @@ export function geometriaTavola(id, lato, livello = 0) {
     suola(o, pianta.map(([z, w, b, a, x]) => [z, w, b, b + (a - b) * 0.3, x]), C.gomma, D.scuro, 0.42)
     for (const s of [0, Math.PI]) { o.riga(dentro, 0.42, s ? Math.PI - 0.34 : 0.34, -0.168, 0.13, 0.0008, C.gomma, D.scuro); o.riga(dentro, 0.42, s ? Math.PI - 0.06 : 0.06, -0.15, 0.03, 0.0006, C.gomma, D.lacci ?? D.rotella?.[0] ?? D.pelle) }
   }
-  if (o.fino) { // tasselli: a freccia nel mezzo, sul bordo più grossi e girati verso fuori
-    const largo = (z) => { let k = 1; while (k < pianta.length - 1 && pianta[k][0] < z) k++; const [a, b] = [pianta[k - 1], pianta[k]], t = (z - a[0]) / (b[0] - a[0]); return [a[1] + (b[1] - a[1]) * t, a[4] + (b[4] - a[4]) * t] }
-    for (const z of [-0.137, -0.118, -0.098, -0.078, -0.058, 0.046, 0.067, 0.088, 0.109]) { const [w, x] = largo(z), v = z < 0 ? 1 : -1; for (const s of [-1, 1]) { o.scatola(0.017, 0.0055, 0.0125, C.gomma, D.scuro, x + s * (w - 0.0095), 0.0024, z + 0.003 * v, 0, s * 0.34 * v, 0, 0.0014); o.scatola(w * 0.42, 0.0055, 0.0072, C.gomma, D.scuro, x + s * w * 0.235, 0.0024, z - 0.002 * v, 0, -s * 0.62 * v, 0, 0.0012) } }
-    for (const z of [-0.026, -0.012, 0.002, 0.016]) o.scatola(0.052, 0.003, 0.0036, C.gomma, D.scuro, 0, 0.0032, z, 0, 0, 0, 0.0008) // le coste sotto l'arco, dove il piede libero poggia sulla tavola
-  } else if (livello < 2) { for (const [z, n, w] of [[-0.138, 3, 0.023], [-0.116, 4, 0.0215], [-0.094, 4, 0.022], [-0.072, 4, 0.0215], [-0.05, 3, 0.027], [0.044, 3, 0.024], [0.066, 3, 0.024], [0.088, 3, 0.0235], [0.109, 3, 0.02]]) for (let k = 0; k < n; k++) o.scatola(w, 0.0055, 0.014, C.gomma, D.scuro, (k - (n - 1) / 2) * w * 1.17, 0.0024, z, 0, (k - (n - 1) / 2) * 0.28, 0, 0.0014) } else o.scatola(0.088, 0.004, 0.23, C.gomma, D.scuro, 0, 0.0022, -0.015)
+  if (livello < 2) battistrada(o, true, lato, 0, D.scuro)
+  else o.scatola(0.088, 0.004, 0.23, C.gomma, D.scuro, 0, 0.002, -0.015)
   // fascione di gomma: più alto in punta e sul tallone
   telo(o, S, (u, v) => [-1 + u * (2.2 + 0.35 * Math.abs(v - 0.5) * 2), -0.42 + v * (Math.PI + 0.84)], 10, 34, 0.0021, C.gomma, D.scuro, { chiusi: [0, 1, 1, 1] })
   const pelle = D.lucida ? C.plastica : C.cuoio

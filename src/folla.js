@@ -887,10 +887,10 @@ export const CADUTA_ALTRI = [0.2, 0.55, 1.05, 1.6, 2.05, 2.55]
 /** Le altre cadute, in fondo alle mosse di chi scia: [secondi, come]. Tre fotogrammi in avanti e due di schiena. */
 const DI_FACCIA = { modo: 'faccia', rialzo: 'ginocchio', sci: [1], asta: [0], seme: 0.31, v0: 9 }, DI_SCHIENA = { modo: 'botta', rialzo: 'dondolo', sci: [], asta: [1], seme: 0.62, v0: 9 }
 export const ALTRE_CADUTE = [[0.4, DI_FACCIA], [0.95, DI_FACCIA], [1.7, DI_FACCIA], [0.42, DI_SCHIENA], [0.9, DI_SCHIENA]]
-const SPORT = { piega: 52, avanti: 30 }
+const SPORT = { piega: 42, avanti: 17 }
 /** Le mosse di chi scia: curva a destra, a sinistra, più raccolto, la caduta, la protesta (due), il puntale a sinistra e a destra. */
 const mosseSci = () => [
-  () => posaSci(SPORT), () => posaSci({ spigolo: 34, piega: 58, avanti: 32 }), () => posaSci({ spigolo: -34, piega: 58, avanti: 32 }), () => posaSci({ piega: 78, avanti: 46, braccia: [[0.3, -0.7, 0.64], [-0.2, 0.1, 0.97]] }),
+  () => posaSci(SPORT), () => posaSci({ spigolo: 34, piega: 52, avanti: 22 }), () => posaSci({ spigolo: -34, piega: 52, avanti: 22 }), () => posaSci({ piega: 78, avanti: 46, braccia: [[0.3, -0.7, 0.64], [-0.2, 0.1, 0.97]] }),
   ...CADUTA_ALTRI.map((t) => () => cadutaSci(t)), () => protesta([[-0.5, 0.45, 0.74], [0.1, 1, 0.15]]), () => protesta([[-0.62, 0.3, 0.72], [0.45, 0.75, 0.48]]),
   () => posaSci({ piega: 42, avanti: 17, punta: 0 }), () => posaSci({ piega: 42, avanti: 17, punta: 1 }), () => spazzaneve(),
   // 14-15 la conduzione dell'esperto: tanto angolo, molto giù; 16 la distensione fra una curva e l'altra

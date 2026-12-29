@@ -7,9 +7,9 @@ import { solido, pannello, zona } from './oggetti.js'
 const { PI, sin, cos, sqrt } = Math, TAU = 2 * PI
 const NEVE = 0xf6faff, OMBRA = 0xb8cbe6, FERRO = 0x27232a, MIELE = 0xe7a35a, ORO = 0xf3b548
 const CASE = [
-  { nome: 'Stella', porta: 0xb63c2b, vena: 0xd76236, bordo: 0x76251a, seme: .4, camino: .77 },
-  { nome: 'Luna', porta: 0x246079, vena: 0x4994a1, bordo: 0x183951, seme: 2.9, camino: -.75 },
-  { nome: 'Abete', porta: 0x35704a, vena: 0x65a24e, bordo: 0x183e35, seme: 5.1, camino: .47 },
+  { nome: 'Stella', porta: 0xb63c2b, vena: 0xd76236, bordo: 0x76251a, seme: .4, camino: .77, cupola: -.044, piega: -.06, spalla: .04 },
+  { nome: 'Luna', porta: 0x246079, vena: 0x4994a1, bordo: 0x183951, seme: 2.9, camino: -.75, cupola: .055, piega: .24, spalla: .09 },
+  { nome: 'Abete', porta: 0x35704a, vena: 0x65a24e, bordo: 0x183e35, seme: 5.1, camino: .47, cupola: .295, piega: -.105, spalla: -.22 },
 ]
 const VETRI = [-.91, .91, 2.6], CENTRO = 1.075, BASE = .078, ARCO = .77
 const mezzoGiro = (a, r, y) => [r * sin(a), y, r * cos(a)]
@@ -214,7 +214,31 @@ function intaglio(B, i) {
   }
 }
 
+// Sopracciglio in legno sopra la porta. La fascia aggetta rispetto agli
+// stipiti, con un intradosso scuro e un labbro chiaro continuo in controluce.
+function riparo(B, C, l) {
+  const n = [6, 10, 14][l]
+  const sezione = j => {
+    const a = 1.16 * (2 * j / n - 1), centro = cos(a) ** 4
+    const p = (r, z) => [r * sin(a), ARCO + r * cos(a), z]
+    const r = .471 + .029 * centro
+    return [p(.402, .84), p(.402, 1.095 + .055 * centro),
+      p(.426, 1.112 + .055 * centro), p(r, 1.10 + .055 * centro), p(r, .84)]
+  }
+  let prima = sezione(0)
+  B.faccia([...prima].reverse(), C.bordo)
+  for (let j = 1; j <= n; j++) {
+    const ora = sezione(j)
+    const tinte = [0x563222, MIELE, C.bordo, 0x85502e]
+    for (let i = 0; i < 4; i++) B.faccia([prima[i], ora[i], ora[i+1], prima[i+1]], tinte[i], j % 3 === 0 ? .87 : 1)
+    prima = ora
+  }
+  B.faccia(prima, C.bordo)
+  B.tavola([[-.041, 1.174], [.041, 1.174], [.064, 1.292], [-.064, 1.292]], 1.18, .22, C.vena, .007)
+}
+
 function porticina(B, i, C, l) {
+  riparo(B, C, l)
   const n = [8, 12, 20][l]
   vano(B, ARCO, .406, .379, n, true)
   cornice(B, ARCO, n, [[.321, .85], [.325, .99, 0x633116], [.342, 1.012, MIELE],
@@ -268,6 +292,13 @@ function fungo(B, C, l) {
   const forma = (a, r, h) => {
     const k = r / 1.62, d = (h - 1.59) / 1.5
     const p = mezzoGiro(a, r * (1 + .023 * sin(3 * a + fase) + .014 * cos(5 * a)), h)
+    // Grembiule rosso e neve seguono la stessa curva a tutti i livelli.
+    // Stella è bassa, Luna gonfia da un lato, Abete ha la punta stretta.
+    const u = Math.max(0, (h - 1.84) / 1.165)
+    const spalla = 1 + C.spalla * 4 * u * (1 - u)
+    p[0] = p[0] * spalla + C.piega * u * u
+    p[2] *= spalla
+    p[1] += C.cupola * u * u
     p[0] += .11 * d * sin(fase - 1)
     p[2] += .076 * d * cos(fase)
     p[1] += k * (.117 * sin(a + fase) + .052 * sin(3 * a - fase) + .026 * cos(7 * a))
@@ -355,9 +386,40 @@ function mestiere(B, i, l) {
 }
 const CILIEGIO = 0xb74520
 
+// Il piano è orizzontale. Campioniamo il bordo dei due gradini e
+// raccordiamo la neve sotto le radici al pendio, una volta alla creazione.
+const LATI = 20
+export function appoggioCeppo(x, quota, z, giro, k, altezza) {
+  const terreno = (u, v) => {
+    const [dx, , dz] = attorno(giro, u * k, 0, v * k)
+    return altezza(x + dx, z + dz)
+  }
+  let y = quota
+  for (const u of [-.52, 0, .52]) for (const v of [.88, 1.24, 1.48]) {
+    y = Math.max(y, terreno(u, v) - k * (v < 1.24 ? .055 : .018))
+  }
+  const fondo = Array.from({ length: LATI }, (_, j) => {
+    const a = j * TAU / LATI
+    return Math.min(-.16, (terreno(1.82 * sin(a), 1.82 * cos(a)) - y) / k - .14)
+  })
+  return { y, fondo }
+}
+
+function basamento(B, fondo) {
+  // L'orlo esterno entra nel pendio anche sul lato a valle. La neve
+  // si ferma sotto la pedata, senza nascondere la seconda alzata.
+  B.tornio(LATI, [[1.82, 0, OMBRA, .68], [1.69, 1, OMBRA, .9],
+    [1.56, 2, NEVE], [.83, 3, NEVE]], (a, r, h) => {
+    const b = fondo[Math.round(a * LATI / TAU)]
+    const y = h === 0 ? b : h === 1 ? .34 * b - .038 : h === 2 ? -.043 + .014 * sin(5*a) : -.017
+    return mezzoGiro(a, r, y)
+  })
+}
+
 /** 0 distante, 1 vicino su leggera e media, 2 vicino su alta e ultra. */
-export function formaCeppo(i, l) {
+export function formaCeppo(i, l, fondo) {
   const B = new Bottega(l), C = CASE[i]
+  if (fondo) basamento(B, fondo)
   ceppo(B, C, l)
   porticina(B, i, C, l)
   for (const a of VETRI) { B.angolo = a; finestra(B, C, l) }
@@ -383,13 +445,13 @@ export function vetriCeppo(teli) {
 }
 
 const VICINO = [8, 12, 17, 24]
-export function casaGnomo(i, x, y, z, giro, k) {
+export function casaGnomo(i, x, y, z, giro, k, fondo) {
   const casa = new THREE.LOD()
   casa.name = 'Ceppo ' + CASE[i].nome
   casa.position.set(x, y, z); casa.rotation.y = giro; casa.scale.setScalar(k)
   const livello = qualita.ora.dettaglio
   for (const l of [livello < 2 ? 1 : 2, 0]) {
-    const m = new THREE.Mesh(formaCeppo(i, l), solido())
+    const m = new THREE.Mesh(formaCeppo(i, l, fondo), solido())
     m.castShadow = m.receiveShadow = true
     casa.addLevel(m, l ? 0 : VICINO[livello], .09)
   }

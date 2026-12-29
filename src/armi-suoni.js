@@ -1,5 +1,6 @@
 // I suoni dell'azione, campioni e sintesi: lo schiocco, il tuono in petto e la valle che risponde; botti, urla, sirena, motori.
 import { vivo } from './vivo.js'
+import { fila } from './scoppi.js'
 const VOCI = {
   caccia: { schiocco: 0.95, petto: 0.9, f: 68, coda: 0.55, eco: 1 }, doppietta: { schiocco: 0.8, petto: 1.15, f: 52, coda: 0.75, eco: 0.95 },
   biathlon: { schiocco: 0.62, petto: 0.28, f: 120, coda: 0.16, eco: 0.45 }, pistola: { schiocco: 0.8, petto: 0.5, f: 92, coda: 0.24, eco: 0.6 }, botto: { schiocco: 0.75, petto: 1.7, f: 36, coda: 1.5, eco: 1.2 },
@@ -8,26 +9,27 @@ export class SuoniAzione {
   constructor(suono) { this.s = suono }
   get c() { return this.s?.c }
   rumore() { if (!this.b) { const c = this.c, n = c.sampleRate * 2; this.b = c.createBuffer(1, n, c.sampleRate); const d = this.b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1 } return this.b }
-  /** La valle: quattro pareti a distanze diverse, ognuna più lontana, più tarda e più scura. */
-  valle() {
-    if (this.v) return this.v; const c = this.c, entra = this.v = c.createGain()
-    for (const [t, g, f, p] of [[0.31, 0.34, 1500, -0.7], [0.62, 0.25, 950, 0.75], [1.05, 0.17, 620, -0.35], [1.7, 0.11, 400, 0.45]]) { const r = c.createDelay(2.5), k = c.createBiquadFilter(), v = c.createGain(), s = c.createStereoPanner(), b = c.createGain(); r.delayTime.value = t; k.type = 'lowpass'; k.frequency.value = f; v.gain.value = g; s.pan.value = p; b.gain.value = 0.22; entra.connect(r); r.connect(k); k.connect(v); k.connect(b); b.connect(r); v.connect(s); s.connect(this.s.g) }
-    return entra
-  }
   /** Un soffio di rumore. */
-  soffio(f0, f1, dur, vol, { tipo = 'lowpass', q = 0.7, quando = 0, attacco = 0.002, pan = 0, eco = 0 } = {}) {
+  soffio(f0, f1, dur, vol, { tipo = 'lowpass', q = 0.7, quando = 0, attacco = 0.002, pan = 0 } = {}) {
     if (!this.c || vol < 0.002) return; const c = this.c, t = c.currentTime + quando, s = c.createBufferSource(), k = c.createBiquadFilter(), g = c.createGain(), p = c.createStereoPanner(); s.buffer = this.rumore(); s.loop = true; k.type = tipo; k.Q.value = q; p.pan.value = pan
-    k.frequency.setValueAtTime(f0, t); k.frequency.exponentialRampToValueAtTime(f1, t + dur); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + attacco); g.gain.exponentialRampToValueAtTime(0.0006, t + dur); s.connect(k).connect(g).connect(p).connect(this.s.g); if (eco) { const e = c.createGain(); e.gain.value = eco; g.connect(e).connect(this.valle()) } s.start(t, Math.random()); s.stop(t + dur + 0.05)
+    k.frequency.setValueAtTime(f0, t); k.frequency.exponentialRampToValueAtTime(f1, t + dur); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + attacco); g.gain.exponentialRampToValueAtTime(0.0006, t + dur); s.connect(k).connect(g).connect(p).connect(this.s.g); s.start(t, Math.random()); s.stop(t + dur + 0.05)
   }
   tono(f0, f1, dur, vol, { tipo = 'sine', quando = 0, pan = 0, attacco = 0.004, vibra = 0 } = {}) {
     if (!this.c || vol < 0.002) return; const c = this.c, t = c.currentTime + quando, o = c.createOscillator(), g = c.createGain(), p = c.createStereoPanner(); o.type = tipo; p.pan.value = pan; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur)
     if (vibra) { const l = c.createOscillator(), m = c.createGain(); l.frequency.value = 7 + Math.random() * 4; m.gain.value = f0 * vibra; l.connect(m).connect(o.frequency); l.start(t); l.stop(t + dur) }
     g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + attacco); g.gain.exponentialRampToValueAtTime(0.0006, t + dur); o.connect(g).connect(p).connect(this.s.g); o.start(t); o.stop(t + dur + 0.05)
   }
-  /** Uno sparo a `d` metri: da lontano arriva tardi, senza lo schiocco, solo il tuono. */
+  /** Uno sparo a `d` metri: da lontano arriva tardi, senza lo schiocco, solo il tuono. Poi risponde la valle. */
   sparo(id, d = 0, pan = 0) {
-    const V = VOCI[id] ?? VOCI.caccia, l = 1 / (1 + d / 28), quando = Math.min(1.2, d / 340)
-    this.soffio(9000, 1400, 0.055, V.schiocco * l * l, { tipo: 'highpass', quando, pan }); this.soffio(5200, 300, 0.17 + V.coda * 0.22, V.schiocco * l, { quando, pan, eco: V.eco * l }); this.soffio(700, 60, V.coda, V.petto * 0.8 * l, { quando: quando + 0.008, pan, eco: V.eco * l * 0.8 }); this.tono(V.f * 2.2, V.f * 0.6, 0.16 + V.coda * 0.3, V.petto * 0.6 * l, { quando, pan })
+    const V = VOCI[id] ?? VOCI.caccia, l = 0.72 / (1 + d / 28), quando = Math.min(1.2, d / 340), r = 0.93 + 0.14 * Math.random(), k = 0.92 + 0.16 * Math.random() // due colpi uguali non esistono
+    this.soffio(9000 * r, 1400, 0.055, V.schiocco * l * l * k, { tipo: 'highpass', quando, pan, attacco: 0.0008 }); this.soffio(5200 * r, 300, 0.17 + V.coda * 0.22, V.schiocco * l, { quando, pan }); this.soffio(700 * r, 60, V.coda, V.petto * 0.8 * l * k, { quando: quando + 0.008, pan }); this.tono(V.f * 2.2 * r, V.f * 0.6, 0.16 + V.coda * 0.3, V.petto * 0.6 * l, { quando, pan })
+    this.risponde(V, l, quando, pan)
+  }
+  /** I versanti rimandano il colpo uno dopo l'altro: ogni ritorno è più tardo, più scuro, più largo, da un'altra parte. In fondo resta un rotolio. */
+  risponde(V, l, quando, pan) {
+    const E = V.eco * Math.sqrt(l) * Math.min(1, l * 25); let t = quando + 0.17 + 0.1 * Math.random(), lato = Math.random() < 0.5 ? -1 : 1
+    for (let i = 0; i < 7; i++) { const u = i / 6, v = E * 0.42 * (1 - 0.8 * u) * (0.65 + 0.7 * Math.random()); this.soffio(2300 * (1 - u) ** 1.6 + 340, 150, 0.28 + 0.75 * u, v, { quando: t, attacco: 0.012 + 0.13 * u, pan: Math.max(-1, Math.min(1, pan * 0.3 + lato * (0.35 + 0.55 * Math.random()))) }); lato = -lato; t += 0.16 + 0.34 * Math.random() + 0.14 * u }
+    this.soffio(420, 90, 2.6 + 1.2 * V.eco, E * 0.2, { quando: quando + 0.35, attacco: 0.5 })
   }
   neve() { this.soffio(260, 1300, 0.16, 0.7, { tipo: 'bandpass', q: 1.1 }); this.tono(190, 60, 0.2, 0.45) }
   vuoto() { this.soffio(4200, 2600, 0.03, 0.3, { tipo: 'bandpass', q: 5 }) }
@@ -54,10 +56,10 @@ export class SuoniAzione {
   fondo(sirena, moto, eli) {
     if (!this.c || (!this.f && !(sirena || moto || eli))) return; const c = this.c, t = c.currentTime
     if (!this.f) {
-      const v = (tipo, f, F, q = 1) => { const o = c.createOscillator(), k = c.createBiquadFilter(), g = c.createGain(); o.type = tipo; o.frequency.value = f; k.type = 'lowpass'; k.frequency.value = F; k.Q.value = q; g.gain.value = 0; o.connect(k).connect(g).connect(this.s.g); o.start(); return { o, k, g } }, S = v('triangle', 392, 1800), Mt = v('sawtooth', 74, 620, 2), E = v('sawtooth', 26, 210), l = c.createOscillator(), a = c.createGain(), s = c.createBufferSource(), k = c.createBiquadFilter(), n = c.createGain(), b = c.createOscillator(), h = c.createGain()
+      const v = (tipo, f, F, q = 1) => { const o = c.createOscillator(), k = c.createBiquadFilter(), g = c.createGain(); o.type = tipo; o.frequency.value = f; k.type = 'lowpass'; k.frequency.value = F; k.Q.value = q; g.gain.value = 0; o.connect(k).connect(g).connect(this.s.g); o.start(); return { o, k, g } }, S = v('triangle', 392, 1800), motore = (tipo, F) => { const k = c.createBiquadFilter(), g = c.createGain(); k.type = 'lowpass'; k.frequency.value = F; g.gain.value = 0; k.connect(g).connect(this.s.g); return { o: fila(c, tipo, k), k, g } }, Mt = motore('slitta', 900), E = motore('pale', 700), l = c.createOscillator(), a = c.createGain(), s = c.createBufferSource(), k = c.createBiquadFilter(), n = c.createGain(), b = c.createOscillator(), h = c.createGain()
       l.type = 'square'; l.frequency.value = 0.85; a.gain.value = 58; l.connect(a).connect(S.o.frequency); l.start(); s.buffer = this.rumore(); s.loop = true; k.type = 'lowpass'; k.frequency.value = 480; n.gain.value = 0; b.frequency.value = 13; h.gain.value = 0; b.connect(h).connect(n.gain); s.connect(k).connect(n).connect(this.s.g); s.start(); b.start(); this.f = { S, Mt, E, n, h }
     }
-    const { S, Mt, E, n, h } = this.f, vai = (p, x, k = 0.15) => p.setTargetAtTime(x, t, k); vai(S.g.gain, sirena * 0.05); vai(Mt.g.gain, moto * 0.13); vai(Mt.o.frequency, 62 + 70 * moto); vai(E.g.gain, eli * 0.22); vai(n.gain, eli * 0.16); vai(h.gain, eli * 0.15)
+    const { S, Mt, E, n, h } = this.f, vai = (p, x, k = 0.15) => p.setTargetAtTime(x, t, k); vai(S.g.gain, sirena * 0.05); vai(Mt.g.gain, moto * 0.34); Mt.o.giri(62 + 70 * moto, 0.15); vai(Mt.k.frequency, 400 + 1900 * moto); vai(E.g.gain, eli * 0.27); vai(E.k.frequency, 220 + 1500 * eli); vai(n.gain, eli * 0.07); vai(h.gain, eli * 0.06)
   }
   /** Dopo un botto vicino le orecchie fischiano e il mondo arriva ovattato. */
   ovatta(k) {

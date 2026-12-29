@@ -1,6 +1,7 @@
 // Tiene insieme quello che succede oltre a sciare: gli altri sciatori, le gare in giro per Racines e le sorprese.
 import { ghiaccio } from './neve.js'
 import { Mezzi } from './guidare.js'
+import { partenza } from './partenza.js'
 import { AltriSciatori } from './gente-pista.js'
 import { GareAperte, PREMI, discese, percorso } from './gare-aperte.js'
 import { Sorprese } from './sorprese.js'
@@ -26,6 +27,9 @@ import { Azione } from './azione.js'
 import { Animali } from './animali.js'
 import { Urti } from './urti.js'
 import { neveCalpestata } from './neve-calpestata.js'
+import { deviaInPista } from './bambini-salvi.js'
+import { protetto } from './armi.js'
+import { calca, tempoGioco } from './tempo-gioco.js'
 
 const scarto = (t) => `${t < 0 ? '−' : '+'}${Math.abs(t).toFixed(1).replace('.', ',')}`
 const secondi = (t) => `${t.toFixed(1).replace('.', ',')} s`
@@ -48,7 +52,7 @@ export async function riempiRacines(mondo, mappa, stelleSalvate, uscita) {
   const percorsi = intere.filter((q) => q.lunga > 150).map((q) => Object.assign(percorso(q.punti, q.w), { c: q.c, nome: q.nome, punti: q.punti, larghi: q.larghi }))
   // ci si ferma a bordo pista dove spiana: non sui trampolini, sulle partenze, davanti a pupazzi e stazioni
   const evita = [...gare.lista.map((g) => [...g.a, 40]), ...sorprese.rampe.map((r) => [r.x, r.z, 30]), ...sorprese.pupazzi.map((p) => [p.x, p.z, 8])]
-  const gente = new AltriSciatori({ scena: mondo.scena, altezza, percorsi, affolla: true, impianti: mondo.impianti, rifugi: mondo.M.rifugi, clima: () => ({ ora: mondo.cielo.ora(), meteo: mondo.cielo.meteo() }), gelo: (x, z) => ghiaccio(mondo, x, z, mondo.piste.vicina(x, z).margine), persone: () => mondo.persone, scie: () => mondo.scie, soste: { vicina: (x, z) => mondo.piste.vicina(x, z), evita,
+  const gente = new AltriSciatori({ scena: mondo.scena, altezza, percorsi, affolla: true, impianti: mondo.impianti, rifugi: mondo.M.rifugi, clima: () => ({ ora: mondo.cielo.ora(), meteo: mondo.cielo.meteo(), calca: calca(mondo) }), gelo: (x, z) => ghiaccio(mondo, x, z, mondo.piste.vicina(x, z).margine), persone: () => mondo.persone, scie: () => mondo.scie, soste: { vicina: (x, z) => mondo.piste.vicina(x, z), evita,
     // né sulle vie segrete, né addosso a pedane e cubi (che a quel punto ci sono già: i posti si cercano dopo)
     libero: (x, z) => libero(x, z) && !giochi.percorsi.occupa(x, z, 6) && [...(giochi.pedane?.lista ?? []), ...(giochi.cubi?.lista ?? [])].every((q) => Math.hypot(x - q.x, z - q.z) > 9) } })
   mondo.sciatori = gente // chi va a piedi li guarda arrivare: src/gente-sentieri.js
@@ -129,8 +133,9 @@ export function dallAlto(S, dt) { const d = S.d; if (S.giro) S.gente?.passo(dt, 
 export function incontri(S, dt, A) {
   const d = S.d, x = S.giro ? d.x : centro(d.s) + d.x, z = S.giro ? d.z : -d.s
   const U = S.giro ? S.R?.mondo.urti : null; U?.passo(dt, d, A.suono, S.gente, S)
+  if (!S.giro && S.gente) deviaInPista(d, S.gente.lista, centro, dt) // in gara: davanti a un bambino, a un allievo o al maestro si curva e si frena, senza cadere
   const n = S.gente?.passo(dt, { x, z, y: d.y, rotta: d.rotta, v: d.v, a: d.aria, caduta: !!d.caduta })
-  if (n && S.giro?.mezzo) { /* chi guida non inciampa: ci pensa urti-mezzi.js */ } else if (n && U) U.persona(n, S, A); else if (n && !d.caduta && !(d.immune > 0)) {
+  if (n && S.giro?.mezzo) { /* chi guida non inciampa: ci pensa urti-mezzi.js */ } else if (n && U) U.persona(n, S, A); else if (n && protetto(n)) { /* bambini e scuola: mai */ } else if (n && !d.caduta && !(d.immune > 0)) {
     const lato = Math.random() < 0.5 ? -1 : 1
     S.gente.butta(n, -lato, x, z); A.suono.botta(); S.R?.extra?.vivi?.H.urtato(n)
     if (d.v > 4) cadi(d, 'scontro', lato)
@@ -139,6 +144,7 @@ export function incontri(S, dt, A) {
   if (!S.giro) return
   S.R.mondo.mezzi?.mondo(dt, S, A)
   VENTO.value += dt; { const v = SOFFIO.value, k = 1 - Math.exp(-dt * 1.8); v.x += (Math.min(1.1, ARIA.brezza ?? 0.3) - v.x) * k; v.y += (Math.min(1, ARIA.qui ?? 0) - v.y) * k }
+  tempoGioco(S, dt, A)
   S.R.mondo.animali?.passo(S, dt, A)
   const { gare, sorprese, festa } = S.R.extra
   const corsa = gare.griglia?.g ?? gare.attiva?.g ?? null
@@ -150,7 +156,7 @@ export function incontri(S, dt, A) {
   if (!S.demo && !S.passi && !corsa) festa.ospite(d, dt, A)
   for (const e of gare.passo(dt, d)) {
     if (e.tipo === 'conta') { A.avviso(String(e.n), 'conta', 800); A.suono.nota(523, 0.15) }
-    else if (e.tipo === 'via') { A.avviso('Via!', 'bene', 1500); A.suono.nota(523, 0.12); A.suono.nota(1046, 0.3, 0.16, 0.14); A.voce.di('Via!'); A.ombra?.(e.rif) }
+    else if (e.tipo === 'via') { A.avviso('Via!', 'bene', 1500); A.suono.nota(523, 0.12); A.suono.nota(1046, 0.3, 0.16, 0.14); if (!partenza.radio()) A.voce.di('Via!'); A.ombra?.(e.rif) }
     else if (e.tipo === 'intermedio') { const su = e.scarto <= 0; A.avviso(`${scarto(e.scarto)} s`, su ? 'bene' : 'occhio', 1700); if (su) A.suono.bene() }
     else if (e.tipo === 'porta') { if (e.ok) A.suono.nota(880, 0.1); else A.avviso('Porta saltata: +3 s', 'occhio', 1400) }
     else if (e.tipo === 'annullata') { A.avviso('Gara lasciata', 'info', 1800); A.ombra?.(null) }
