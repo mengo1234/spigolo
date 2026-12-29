@@ -136,7 +136,7 @@ export class KrampusScena {
   }
   /** Il villaggio: un pezzo per quadro, e si vede solo quando è pronto. */
   monta(d, lont) {
-    if (!this.casa) { if (lont > LONTANO.villaggio) return; this.lavori ??= villaggio((x, z) => this.M.altezza(x, z)); const q = this.lavori.next(); if (!q.done) return; this.casa = q.value; this.casa.visible = false; this.M.scena.add(this.casa); compilaPrima(this.casa).catch(() => {}).then(() => { this.casa.visible = true; this.pronto = true }); return }
+    if (!this.casa) { if (lont > LONTANO.villaggio) return; this.lavori ??= villaggio((x, z) => this.M.altezza(x, z)); const q = this.lavori.next(); if (!q.done) return; this.casa = q.value; this.casa.visible = false; this.M.scena.add(this.casa); compilaPrima(this.casa).catch(() => {}).then(() => { this.casa.visible = true; this.pronto = true; this.M.krampus = this.casa /* da qui i muri e i pavimenti valgono anche a piedi: calpestio.js */ }); return }
     if (this.pronto && ((this.giro = (this.giro ?? 0) + 1) % 10 === 0)) this.casa.userData.distanza(this.camera.position.x, this.camera.position.z)
   }
 }
