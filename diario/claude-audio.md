@@ -262,11 +262,13 @@ Registrato in partita sui Mac (giri annotati sopra), **mai ascoltato da una pers
 - **Difetto piccolo rimasto:** cinque numeri gridati da Otto e Jonas («Settantacinque all'ora!») il programma li riconosce quasi del tutto ma non perfettamente. Da giudicare a orecchio.
 - Mai sentite in partita.
 
-## Armi e granate: da dove si parte (29 dicembre 2026, ramo `claude/spigolo-armi-suoni`)
-Letto il codice e le regole della regia (`armi-regole.md`). **Nessun suono nuovo è ancora scritto.**
-- **Com'è adesso:** `src/armi-suoni.js` fa ogni colpo con tre soffi di rumore, un tono e sette ritorni a caso della valle, uguali in bosco, in paese e al chiuso. La ricarica è quattro scatti a tempi fissi. `bossolo()` esiste ma nessuno lo chiama. Fumo, accecante, colla e vernice non hanno suono.
-- **Il posto si sa già:** `src/luoghi.js`, `stato()` dà cresta, bosco, conca, paese, dentro, fitto e muro. La coda del colpo deve leggere da lì; `src/eco.js` aggiunge già riflessi a tutto quello che passa da `suono.g`, quindi attenzione a non contarli due volte.
-- **Chi chiama:** `armi.js` (254-275), `granate.js` (94-155), `carabinieri.js` (248-255), `risposta-pista.js`, `azione.js`, `disarmo.js`, `scorte-monte.js`. Le firme `sparo(id, d, pan)`, `botto(d)`, `ricarica(id)` e `ovatta(k)` devono continuare a funzionare.
-- **Ordine:** fucile a pompa, vernice, mitraglietta e altre armi, bossoli e ricarica (tempi da `ricarica-armi.js` della chat cadute), granate, livelli, pagina d'ascolto prima e dopo.
-- **Prove da allargare:** `prove/audio-mondo.mjs` (sparo, sparo_lontano, pistola, botto) misura già picco, coda e quanto due colpi si somigliano.
-- Solo sintesi nostra: niente da scaricare.
+## Armi, vernice e granate (29 dicembre 2026, ramo `claude/spigolo-armi-suoni`)
+Tutto sintesi nostra, calcolata campione per campione: niente registrazioni, niente licenze di altri.
+- **`src/armi-sintesi.js`** fa i suoni, **`src/armi-ricette.js`** dice quante versioni di ognuno, **`src/armi-suoni.worker.js`** li cuoce fuori dal filo del gioco, **`src/armi-suoni.js`** li suona. Se un suono serve prima che sia pronto si fa al volo (da 1 a 30 ms, una volta sola): per evitarlo chi prende in mano un'arma chiama `prepara(id, sequenza)`.
+- **Colpo:** schiaffo d'aria col riflesso del suolo, gas, corpo, petto, ferro. Pompa, caccia e biathlon riarmano da soli dentro `sparo()`; i tempi stanno in `CICLO`, per chi muove l'arma.
+- **Coda secondo il posto** (`suono.posto`, scritto da `src/luoghi.js`): conca 3,9 s, cresta 4,2, bosco 0,7, paese 0,7, al chiuso 0,6, fresca 1,3. Prima era uguale dappertutto. L'eco di `src/eco.js` è compresa nella misura.
+- **Misurato:** nessun campione saturo; picchi degli spari fra -8 e -1 dB (silenziato -13); a 220 metri gli acuti scendono dal 30% allo 0,2%; due colpi della stessa arma si somigliano al massimo 0,74 su 1. Un colpo crea al massimo 14 nodi invece di 47. I gesti della ricarica sono circa 16 dB più forti di prima: da giudicare a orecchio.
+- **Da chiamare:** `momento(id, nome, dura, pezzo)` · `cade(che, dove, d, pan)` · `vernice(d, pan)` · `getto(forza, denso)` a ogni quadro, 0 per spegnere · `spiaccica(dove, d, pan, k)` · `spoletta()` `leva()` `rimbalzo(dove, d, pan, k)` · `soffia(chi, forza, d, pan)` e `brucia(...)` a ogni quadro, 0 per spegnere · `acceca(d, pan, k)` · `attacca(d, pan)` `conta(d, pan)`.
+- **A schermo:** serve una voce nelle impostazioni, «Fischio alle orecchie», che scriva `volumi.fischio` da 0 a 1 (oggi vale 1). A zero toglie il fischio e accorcia l'ovatta.
+- **Prove:** `node prove/armi-suoni.mjs` (26 scene) e `node prove/armi-browser.mjs` (col turno: lavoratore e costo). Pagina: `python strumenti/pagina-armi.py`.
+- Mai sentite in partita. Il voto è di Fabio.
