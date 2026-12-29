@@ -169,6 +169,7 @@ async function prepara({ id, panni }) {
       mira.fromArray(riferimento,3)
       c.position.fromArray(riferimento,6)
     }
+    c.up.set(0,1,0)
     c.lookAt(mira)
     c.updateMatrixWorld()
     if (Math.abs(c.position.distanceTo(mira)-d) > 1e-6) throw Error('Camera fuori posizione')
@@ -192,12 +193,13 @@ async function prepara({ id, panni }) {
       c.position.fromArray(riferimento.camera)
       mira.fromArray(riferimento.mira)
     }
+    c.up.set(0,1,0)
     c.lookAt(mira)
     c.updateMatrixWorld()
     const schermo = punti.map(p=>p.clone().project(c).toArray())
     if (schermo.flat().some(v=>!Number.isFinite(v) || Math.abs(v)>=1))
       throw Error('Braccio fuori campo '+JSON.stringify(schermo))
-    return {lato:i, camera:c.position.toArray(), mira:mira.toArray(), schermo,
+    return {lato:i, camera:c.position.toArray(), mira:mira.toArray(), schermo, rotazione:c.quaternion.toArray(), proiezione:c.projectionMatrix.toArray(),
       punti:locali.map(p=>p.toArray()), punta:g.punta.toArray(),
       mondo:o.aste.localToWorld(g.punta.clone()).toArray(),
       fase:o.pianta?.lato===i ? o.pianta.fase : ''}
@@ -262,11 +264,12 @@ async function prepara({ id, panni }) {
     try {
       mira.y -= .16
       c.position.set(verso*delta.z,0,-verso*delta.x).setLength(2).add(mira)
+      c.up.set(0,1,0)
       c.lookAt(mira)
       c.updateMatrixWorld()
       sc.ritrae()
       if (!vistaInCamera || r.getContext().isContextLost()) throw Error('Profilo assente')
-      return { binario:[...mira.toArray(),...c.position.toArray()],
+      return { binario:[...mira.toArray(),...c.position.toArray(),...c.quaternion.toArray(),...c.projectionMatrix.toArray()],
         jpeg:r.domElement.toDataURL('image/jpeg',.96).split(',')[1] }
     } finally {
       g.onAfterRender = dopo
@@ -328,7 +331,7 @@ async function foto(versione) {
         const vista=[12,...q.vista]
         if (prima) {
           assert.deepEqual(vista,rif.vista)
-          for (const k of ['lato','camera','mira']) assert.deepEqual(q.presa[k],rif.presa[k])
+          for (const k of ['lato','camera','mira','rotazione','proiezione']) assert.deepEqual(q.presa[k],rif.presa[k])
         }
         campioni.push({vista,presa:q.presa,costo:q.costo})
         if(f%15===0 || [51,53,123,125].includes(f)){
@@ -388,7 +391,7 @@ async function foto(versione) {
           const { binario, jpeg } = await p.evaluate((...args) => window.profilo(...args),viste.at(-1),verso,modo)
           const nomeProfilo = base+'-profilo-'+passo.f
           assert(binario.every(Number.isFinite))
-          assert(Math.abs(Math.hypot(...binario.slice(3).map((v,i)=>v-binario[i]))-2) < 1e-6)
+          assert(Math.abs(Math.hypot(...binario.slice(3,6).map((v,i)=>v-binario[i]))-2) < 1e-6)
           if (prima) assert.deepEqual(binario,JSON.parse(readFileSync(out+'prima'+nomeProfilo+'.json','utf8')))
           const profilo = Buffer.from(jpeg,'base64')
           assert(profilo.length > 2000 && profilo.readUInt16BE() === 0xffd8)
