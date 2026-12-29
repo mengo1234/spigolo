@@ -110,7 +110,9 @@ export function manicaSagoma(J,C,i,lod,tab) {
     const inclinazione = trasversale * (C.piuma ? .003 : .005)
     const cresta = t===.47 ? .003 + inclinazione :
       t===.58 ? .003 - inclinazione : t===.66 ? .35*inclinazione : 0
-    const grinza = q.carico*(.40+.40*dentro+.20*trasversale) + q.risvolto*(.45+.55*dentro) + piegato*(cresta - .012*q.teso*dentro)
+    // La trazione cambia lo spessore lungo la piega, senza una seconda
+    // inclinazione laterale che sbilancerebbe il dorso e la cresta del gomito.
+    const grinza = q.carico*(.40+.40*dentro) + q.risvolto*(.45+.55*dentro) + piegato*(cresta - .012*q.teso*dentro)
     const calotta = t>0 && t<.40 ? Math.max(0, q.sx*Math.cos(a) + q.sz*Math.sin(a)) : 0
     const spessore = Math.min(.036,calotta*compenso)*sat((.40-t)/.22)
     const bordo = t===1 && lod===2 ? .93 : 1
