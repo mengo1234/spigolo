@@ -125,7 +125,7 @@ export const POSTI = {
     { id: 'cerchio', x: 209, z: 1361.5, giro: PI, r: 6.4, vuoto: true }, { id: 'bottega', ...cerchio(FUOCO2, 15, 8.6, 4), w: 5.8, d: 4, dentro: true }, { id: 'tenda', ...cerchio(FUOCO2, 170, 6.6, 5.8), r: 2.9, dentro: true },
     { id: 'vedetta', x: 246.6, z: 1308.8, giro: -0.4, r: 1.7 }, { id: 'albero', x: 223.4, z: 1347.2, giro: PI, r: 0.6 }, { id: 'gigante', x: 231.2, z: 1319.4, giro: PI / 2 + 0.5, r: 1.4 }, { id: 'giogo', x: 215, z: 1348.6, giro: PI + 0.15, w: 5.2, d: 0.6 }, { id: 'carbonaia', x: 248.8, z: 1321, giro: 0.4, r: 2.2 },
     { id: 'palco', ...PALCO }, { id: 'muro', ...MURO }, { id: 'cavalletti', ...CAVALLETTI }, ...RASTRELLIERE,
-    { id: 'recinto', ...RECINTO, vuoto: true }, { id: 'serra', ...SERRA, dentro: true },
+    { id: 'recinto', ...RECINTO, vuoto: true }, { id: 'serra', ...SERRA, dentro: true }, { id: 'faro', x: 221.1, z: 1359.2, giro: PI, r: 2.5 },
   ],
   vicoli: VICOLI, riempi: RIEMPI,
   lavori: LAVORI, ganci: GANCI, corno: CORNO, armi: ARMI, luoghi: [['cancello', RECINTO, 0, 5.6], ['serra', SERRA, 0, 2.7]].map(([id, c, a, b]) => ({ id, ...nelMondo(c, a, b, PI) })), // dove si sta in piedi, e da che parte si guarda
