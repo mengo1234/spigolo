@@ -9,7 +9,7 @@ Prima ho misurato, poi ho cambiato, poi ho rimisurato con lo stesso strumento.
 | --- | --- |
 | `node prove/gente-viva.mjs [stubn saxner kalcher paese sentieri]` | due minuti delle terrazze vere (e del paese e dei sentieri, con `banco-paese.mjs`), senza grafica. Per ogni cosa che si fa: velocità di busto, testa e braccia, strappi, durata e pausa dei gesti, quante volte torna lo stesso gesto, quanto è un ciclo, quanti vicini fanno la stessa cosa nello stesso momento, piedi che scivolano. Circa 30 s a terrazza |
 | `node prove/sciatori-vivi.mjs` | chi scia: velocità per livello e pendenza, frenate, spinte, curve tutte uguali, quanto dura una traccia |
-| `node prove/gente-viva-film.mjs cartella pista scia stubn saxner kalcher` | filmini e strisce, sempre dalla stessa inquadratura (server Vite acceso, `PORTA=`) |
+| `node prove/gente-viva-film.mjs cartella pista scia esperto stubn saxner kalcher` | filmini e strisce, sempre dalla stessa inquadratura (server Vite acceso, `PORTA=`) |
 
 `SRC=cartella src` misura un'altra versione, `PASSA=1` fa uscire con errore se si torna indietro.
 
@@ -72,6 +72,29 @@ Chi scia, km/h, media (95º centesimo), sulla ripida: principiante 10 (16) → 1
 Spinta laterale 99º: 5,3 / 12,8 / 24,0 → 4,4 / 7,4 / 15,2 m/s². Un pezzo di traccia resta 45 s invece di 19,5, con forza 1,06 invece di 0,61.
 (Il «prima» di chi scia è di `main` all'inizio del lavoro, 0a983230.)
 
+## Secondo giro (sopra `claude/spigolo-nuvola`)
+
+Dopo aver visto i film: la fila della Stub'n, le schiene ferme al braciere, il busto fermo di chi scia, gli angoli nelle tracce, i piedi che scivolano.
+
+- **I piedi stanno fermi.** Il piede rotolava attorno a un asse sbagliato rispetto alla gamba. Ora l'asse è lo stesso per suola, caviglia e appoggio (`VERSO_OSSO`). Il rilevatore misura il punto della suola che tocca terra, non più la caviglia: per questo i numeri «scivola» qui sotto non si confrontano con la tabella di sopra.
+- **La «fila» erano i quattro della sci-grappa**, sempre in posa, e nel film lo sci mancava. `src/sci-grappa.js`: fra un giro e l'altro lo sci sta in piedi accanto al primo e loro chiacchierano in cerchio; poi si allineano, bevono insieme, ridono e si sciolgono.
+- **Chi sta fermo si muove** (`passetti` in `intenzioni.js`): passo piccolo, mezzo giro, schiena al fuoco e poi di nuovo mani.
+- **Le spalle anticipano la curva** (`mossa` in `gente-pista.js`): guardano dove si andrà fra mezzo secondo; chi impara gira con le spalle, e gli sci dietro.
+- **Il bastone pianta.** La piantata c'era già (`pianta-pista.js`) ma scattava solo se il peso superava 0,2: un medio non piantava due cambi su tre. Ora ognuno decide a ogni cambio se piantare. Fra una piantata e l'altra il puntale sta 4 cm sopra la neve: prima in curva strisciava per metri.
+- **Tracce**: il solco segue i piedi con mezzo sci di ritardo, e passa da due solchi a uno con un margine. Gli zig-zag però venivano dalla strada: chi scansava piano andava di lato come un granchio. Ora lo scarto di lato dipende dalla velocità (`cervello.js`); con qualcuno a meno di 14 m resta tutto com'era.
+
+| | prima di questo giro | dopo |
+| --- | --- | --- |
+| suola che scivola, cm/min: Stub'n, Saxner, Kalcher | 15,8 · 8,4 · 11,0 | 4,5 · 2,6 · 2,5 |
+| lo stesso: paese, sentieri | 72,4 · 91,9 | 8,2 · 7,7 |
+| strappo m/s²: Stub'n, Saxner, Kalcher, paese, sentieri | 13 · 9 · 5 · 42 · 22 | 15 · 10 · 5 · 34 · 19 |
+| spalle che girano per curva (principiante, medio, esperto; studio) | 10° · 24° · 51° | 29° · 38° · 68° |
+| cambi di curva col bastone (medio, esperto) | 33% · 63% | 44% · 70% |
+| puntale che striscia a terra, il peggiore | 5,3 m | 0,1 m |
+| pieghe secche nella strada, ogni km | 8,7 | 4,2 |
+
+Costo: Stub'n, Saxner e Kalcher come prima di questo giro (differenze entro il 3%); paese e sentieri circa 5% in più, ancora sotto l'originale di `main`.
+
 ## Quanto costa
 
 Millisecondi di processore a fotogramma, in Node, versioni alternate, valore a metà:
@@ -94,14 +117,14 @@ Il comportamento nuovo da solo costava **di più** (+0,15 alla Stub'n). Il guada
 
 ## Non è finito
 
-- In paese lo strappo è 40, sopra il limite di 30 di `PASSA=1`: sono soprattutto gli scalini della cassa per chi porta gli sci in spalla (61; prima 189).
-- Restano scatti rari di un braccio (massimi sopra i 1000 °/s) e un po' di piedi che scivolano: in paese e sui sentieri non è migliorato.
-- Qualche angolo secco nella linea di chi scia, visto anche nel filmino da vicino (`scia`).
+- In paese lo strappo è 34, ancora sopra il limite di 30 di `PASSA=1`: scalini della cassa con gli sci in spalla.
+- Restano scatti rari di un braccio oltre i 1000 °/s: in paese, e alla Stub'n chi barcolla mentre si siede o cade.
+- `giornata-paese.mjs` è rossa sulla storia «ritrovo»: in 480 s ne partono due su tre. Con altri semi (da 1 a 22) parte sempre, ma una volta dopo 561 s. È il caso che è cambiato, non la storia; la prova non l'ho toccata.
 - Non visto: il gioco vero sul PC di Fabio, i 45 fps, il costo della scheda grafica con le tracce più lunghe. Paese e sentieri sono misurati, non filmati.
 
 ## Dove tocco il lavoro degli altri
 
-- `giornata` ha riscritto molto di `gente-paese.js`: lì cambio una riga sola, l'altezza della spalla in `sci()`.
+- `giornata` ha riscritto molto di `gente-paese.js`: lì cambio l'altezza della spalla in `sci()`, e in `passo` e `segue` la velocità che non può cambiare di colpo (`vira`).
 - `gesti` ha portato `turno` di `gesti-vivi.js` in `movimenti.js`: nella fusione chi ha una mente segue il suo discorso, gli altri il loro turno.
 - `prossimita`: `raccorda` del sorso sta in `gesto-sorso.js`, così non ci pestiamo le righe.
 - Oste e camerieri restano della chat `gesti`: non li ho toccati.
