@@ -23,10 +23,11 @@ const Y = V(0, 1, 0), q1 = new THREE.Quaternion(), q2 = new THREE.Quaternion()
 
 const sfumaF = (a, b, k) => { const o = {}; for (const n of ['a', 'su', 'fr', 'c', 't', 'te']) o[n] = mischia(a[n], b[n], k); for (const n of ['m', 'g', 'gi']) o[n] = a[n].map((v, i) => mischia(v, b[n][i], k)); return o }
 
-/** Le prese: quale mano (0 avanti, 1 dietro), dove sulla tavola [verso le punte, lungo la tavola], e come si mette il corpo. */
+/** Le prese: quale mano (0 avanti, 1 dietro), dove sulla tavola [verso le punte, lungo la tavola], e come si mette il corpo.
+    t: assetto della tavola; dietro: metri verso i talloni; basso: quota minima del bacino; chino: busto in partenza; busto: quanto si china per arrivarci. */
 export const PRESE = {
-  indy: { mano: 1, p: [0.13, 0.03], piega: 102, t: [6, 0, 10] }, melon: { mano: 0, p: [-0.13, -0.04], piega: 104, t: [-3, 0, -24], siede: 0.17 },
-  method: { mano: 0, p: [-0.13, -0.06], piega: 74, t: [0, -16, -46], inarca: 1 }, nose: { mano: 0, p: [0.02, -0.7], piega: 90, t: [26, 0, 0], stende: 1 }, tail: { mano: 1, p: [0.02, 0.7], piega: 90, t: [-26, 0, 0], stende: 0 },
+  indy: { mano: 1, p: [0.13, 0.03], piega: 102, t: [6, 0, 10] }, melon: { mano: 0, p: [-0.13, -0.04], piega: 104, t: [-3, 0, -36], siede: 0.22, busto: 0.6, basso: 0.27, chino: 30 },
+  method: { mano: 0, p: [-0.13, -0.06], piega: 74, t: [0, -16, -50], inarca: 1, busto: 0.7, basso: 0.18, chino: -14, dietro: 0 }, nose: { mano: 0, p: [0.02, -0.7], piega: 90, t: [26, 0, 0], stende: 1 }, tail: { mano: 1, p: [0.02, 0.7], piega: 90, t: [-26, 0, 0], stende: 0 },
 }
 
 export class Posa {
@@ -69,13 +70,13 @@ export class Posa {
     const t = [10 * pop - 8 * raccolta * (1 - w), 0, -e]; if (w) for (let i = 0; i < 3; i++) t[i] = tra(t[i], presa.t[i] * (0.8 + 0.3 * tiro), w)
     const G = gira, spalle = G ? limita(G.guida, -1, 1) : 0, sotto = G ? G.barcolla : 0, verso = G?.verso ?? 1, piatta = d?.nollie ? -1 : 1
     if (G) { t[0] += piatta * (6 * G.pop * dolce(0, 0.05, G.aria) - 4 * G.grande * dolce(0.16, 0.4, G.aria) * (1 - G.cerca) * (1 - w)) + piatta * 3 * G.carica; t[1] += 20 * F * spalle; t[2] += 7 * sotto * Math.sin(G.dopo * 7) * F } // la tavola resta indietro sulle spalle e poi le riprende
-    const c = [0, su + tira, 0]
+    const c = [-(presa?.dietro ?? 0) * w, su + tira, 0]
     // il bacino: sopra la tavola, verso le punte o seduto indietro; la caviglia sta un po' dietro il centro del piede
     const L = lean * R, sx = -TALLONE + 0.07 * punte - dietro * (0.62 + 0.3 * tall) - 0.02, avanti = -0.03 - 0.1 * carica * -1 + 0.05 * tr * 0 - 0.05 * dolce(6, 20, v) + 0.1 * (d?.fresca ?? 0) * dolce(2, 8, v) // in fresca il peso sta sul piede dietro
     const alto = SUOLA + SOPRA - 0.02 + h * (1 - 0.0 * w) + tira * 0.35
     const a = [sx * Math.cos(L) + alto * Math.sin(L), alto * Math.cos(L) - sx * Math.sin(L), avanti - 0.1 * spinge]
     // busto: piegato verso le punte, resta più dritto delle gambe; le spalle si aprono verso valle
-    const vx = (p.vita?.x ?? 0) * F, fa = limita(tra((((p.bustoAvanti ?? 26) + 8 * scatto) * 0.62 + 6 + 17 * tall - 7 * punte + 10 * raccolta) - 10 * vx, presa?.inarca ? -10 : 46, w), -14, 78) * R, ps = L * 0.52 + fa
+    const vx = (p.vita?.x ?? 0) * F, fa = limita(tra((((p.bustoAvanti ?? 26) + 8 * scatto) * 0.62 + 6 + 17 * tall - 7 * punte + 10 * raccolta) - 10 * vx, presa?.chino ?? 46, w), -14, 78) * R, ps = L * 0.52 + fa
     const vuole = tra(limita(24 - (p.giroSpalle ?? 0) * F * 0.9 + 16 * (d?.raccolto ?? 0) + 30 * tr * 0, -40, 66), 50, spinge); this.apre += (vuole - this.apre) * (dt ? k(9) : 1); const ap = this.apre * R
     const busto = unito([Math.sin(ps), Math.cos(ps), -0.07 - 0.1 * dolce(5, 18, v) * (1 - aria) + 0.16 * carica]), fr = [Math.cos(ap), -Math.sin(ps) * 0.6, -Math.sin(ap)]
     const guarda = -(90 - this.apre) * 0.86; this.testa += (limita(guarda - (p.testaG ?? 0) * 0.4 * F, -78, 60) - this.testa) * (dt ? k(7) : 1)
@@ -181,13 +182,13 @@ export class Posa {
       const mira = t.p, su = o.su.clone().normalize(), x = V().crossVectors(o.fr, su).normalize()
       // Per la lamina dei talloni e le estremità ci si inclina di più
       // col busto per non chiudere tutta la gamba sul tallone.
-      const rannicchia = P.p[0] > 0.1 || P.inarca, bacino = P.siede && f.molle ? 0.5 : rannicchia ? 0.45 : 0.29, busto = P.siede && f.molle ? 0.5 : P.inarca && f.molle ? 0.8 : rannicchia ? 0.8 : 1.3
+      const rannicchia = P.p[0] > 0.1 || P.inarca, bacino = P.siede && f.molle ? 0.5 : rannicchia ? 0.45 : 0.29, busto = f.molle && P.busto !== undefined ? P.busto : rannicchia ? 0.8 : 1.3
       const da = [o.a.clone(), o.su.clone(), o.fr.clone()], pieno = this.volo.R.k > 0 || f.w >= 1 ? 1 : f.w // il corpo intero si calcola già sulla presa, poi ci si va col peso della mano: niente tuffi
       // la spalla vera (la clavicola la porta avanti e giù) e il polso vero: il braccio arriva quasi disteso, mai tirato
       const E = (f.molle && this.spalle?.[j]) || [j ? 0.17 : -0.17, 0.46, 0], spalla = () => o.a.clone().addScaledVector(V().crossVectors(o.fr, o.su).normalize(), E[0]).addScaledVector(o.su, E[1]).addScaledVector(o.fr, E[2]), dovePolso = f.molle ? V(POLSO.x * (j ? 1 : -1), POLSO.y, POLSO.z).applyQuaternion(t.q).add(mira) : mira, lungo = f.molle ? 0.548 : 0.5, corto = f.molle ? 0.4 : 0.43
       if (f.molle) f.arriva = { t, spalla, dovePolso }
       if (P.siede && f.molle) { o.a.y -= P.siede; o.a.x += F * 0.03 } // ci si siede sui talloni invece di tuffarsi a testa in giù
-      for (let n = 0; n < (f.molle ? 16 : 5); n++) { const sp = f.molle ? spalla() : o.a.clone().addScaledVector(su, 0.46).addScaledVector(x, j ? 0.17 : -0.17), v = dovePolso.clone().sub(sp), l = v.length() - lungo; if (l <= 0) break; v.normalize(); o.a.addScaledVector(v, l * bacino * pieno); if (f.molle) o.a.y = Math.max(o.a.y, c.y + (P.inarca ? 0.16 : 0.36)); su.addScaledVector(v, l * busto * pieno).normalize(); o.su.copy(su); o.fr.addScaledVector(su, -o.fr.dot(su)).normalize() }
+      for (let n = 0; n < (f.molle ? 16 : 5); n++) { const sp = f.molle ? spalla() : o.a.clone().addScaledVector(su, 0.46).addScaledVector(x, j ? 0.17 : -0.17), v = dovePolso.clone().sub(sp), l = v.length() - lungo; if (l <= 0) break; v.normalize(); o.a.addScaledVector(v, l * bacino * pieno); if (f.molle) o.a.y = Math.max(o.a.y, c.y + (P.basso ?? 0.36)); su.addScaledVector(v, l * busto * pieno).normalize(); o.su.copy(su); o.fr.addScaledVector(su, -o.fr.dot(su)).normalize() }
       // La mano parte dal petto che sta già ruotando. Lasciarla ferma
       // nello spazio durante questa fase invertiva il piano del gomito.
       if (P.stende !== undefined) o.m[j].addScaledVector(centroPrima.sub(o.a).addScaledVector(o.su, -0.47), -0.6)

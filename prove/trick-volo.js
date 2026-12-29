@@ -7,7 +7,7 @@ import { Trick, TRICK, giraTrick, posaTrick } from '../src/trick.js'
 import { TRICK_TAVOLA } from '../src/trick-tavola.js'
 import { direzione } from '../src/trick-leva.js'
 import { avanzaTonfo, tocca } from '../src/atterraggio.js'
-import { posaCaduta, corica, equilibrio } from '../src/caduta.js'
+import { aTerra, posaCaduta, corica } from '../src/caduta.js'
 import { bracciaTavola, inTavola, togliTavola } from '../src/tavola-scena.js'
 import { misura } from '../src/comandi.js'
 
@@ -49,7 +49,7 @@ export class Volo {
     }
     const presa = O.prese?.find(([da, fino]) => a >= da && a < fino), avv = O.avvita && a > 0.02 && a < (O.finoA ?? VOLO - 0.35) ? O.avvita : 0
     const D = presa && direzione(presa[2]), m = this.m = misura({ x: avv, y: 0 }, d, { t: this.t * 1000, carica: d.carica, trick: { giu: !!presa, x: D?.[0] ?? 0, y: D?.[1] ?? 0 } })
-    if (d.caduta) equilibrio(d, m, dt)
+    if (d.caduta) aTerra(d, dt) // a terra il tempo della caduta lo manda avanti il gioco: senza, il corpo restava in piedi
     const e = this.T.passo(dt, d, m, null); if (e) this.esito = e.tipo
     if (O.errore && a >= O.errore && !this.sbagliato && d.trick) { this.sbagliato = true; d.trick.sbanda = 0.75; d.trick.sbagli = 1; d.trick.latoS = 1 }
     if (d.attrezzo === 'tavola' && d.aria) { const w = avv * 4.6 * 1.05 * lim((d.aria - 0.12) / 0.23, 0, 1); d.gira = (d.gira ?? 0) + (w - (d.gira ?? 0)) * (1 - Math.exp(-dt * 9)); d.rotta += d.gira * dt }
