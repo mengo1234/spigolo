@@ -5,7 +5,7 @@ import { striscia, daSfida, daTraguardo } from './obiettivi.js'
 const ico = (n) => `<svg class="ico" aria-hidden="true"><use href="#i-${n}"/></svg>`
 // public/attrezzi/armadio.webp: una fotografia per capo, in quest'ordine (la fa prove/caschi.mjs ritratti)
 const RITRATTI = [...ARMADIO.testa, ...ARMADIO.occhiali].map((q) => q.id), esa = (c) => (typeof c === 'number' ? '#' + c.toString(16).padStart(6, '0') : c)
-export const FILE = [['tuta', 'Tuta'], ['sci', 'Sci'], ['scarponi', 'Scarponi da sci'], ['tavola', 'Tavola'], ['morbidi', 'Scarponi da tavola'], ['testa', 'In testa'], ['occhiali', 'Occhiali']]
+export const FILE = [['tuta', 'Tuta'], ['sci', 'Sci'], ['scarponi', 'Scarponi da sci'], ['racchette', 'Racchette'], ['tavola', 'Tavola'], ['morbidi', 'Scarponi da tavola'], ['testa', 'In testa'], ['occhiali', 'Occhiali']]
 
 export function testata(pro, monete) {
   const fila = pro.fila()

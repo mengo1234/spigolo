@@ -217,15 +217,22 @@ export function vivo(c, t) {
 }
 /** Porta una mano (quanto k 0..1) verso una posa: p posto, d verso delle dita, q palmo, [chiuse, pollice], g gomito. x e i versi laterali sono «dalla sua parte». */
 function posa1(c, i, k, p, d, q, f, g) { const s = i ? -1 : 1, T = c.T, o = i ? B.R : B.L, L = [s * p[0], p[1], p[2], s * g[0], g[1], g[2], s * d[0], d[1], d[2], s * q[0], q[1], q[2], f[0], f[1]]; for (let j = 0; j < 14; j++) T[o + j] = lerp(T[o + j], L[j], k) }
+/** Braccia conserte: gli avambracci uno sull'altro appoggiati al petto. La mano di sotto sparisce fra il petto e il braccio opposto, quella di sopra avvolge il bicipite. Chi ha il seme dispari le incrocia al contrario. */
+export function conserte(c, k) {
+  const su = c.seme & 1, giu = 1 - su, f = c.posa.forma ?? {}
+  if (f.donna && !f.bambino) posa1(c, giu, k, [-.030, 1.232, .125], [-.66, .52, -.54], [-.52, .10, -.85], [.30, .24], [.62, -1, .12]) // col seno sotto non c'è posto: si posa anche lei sul braccio
+  else posa1(c, giu, k, [-.045, 1.218, .085], [-.78, .10, -.62], [-.52, .10, -.85], [.05, .10], [.62, -1, .12])
+  posa1(c, su, k, [-.078, 1.220, .232], [-.76, .44, -.60], [-.52, -.10, -.85], [.46, .34], [.62, -1, .38])
+}
 // come tiene le mani chi non ha niente da fare: cambia ogni tanto, e ognuno ha le sue abitudini
 const RIPOSI = [
   () => {},
   (c, k) => { for (const i of [0, 1]) posa1(c, i, k, [.212, .978, .055], [-.25, -.8, .5], [-.8, 0, -.4], [.25, .2], [1, -.1, -.8]) },          // in tasca tutte e due
   (c, k) => posa1(c, c.seme & 1, k, [.212, .978, .055], [-.25, -.8, .5], [-.8, 0, -.4], [.25, .2], [1, -.1, -.8]),                              // una sola
-  (c, k) => { posa1(c, 0, k, [-.10, 1.21, .22], [-1, .05, 0], [0, 0, -1], [.35, .2], [1, -.7, .3]); posa1(c, 1, k, [-.11, 1.17, .245], [-1, .15, -.15], [0, 0, -1], [.35, .2], [1, -.7, .3]) }, // conserte
+conserte, // conserte
   (c, k) => { const i = c.seme >> 1 & 1; posa1(c, i, k, [.185, 1.045, .035], [-.35, -.5, .75], [-.9, 0, -.3], [.3, .1], [1, .05, -.75]); c.T[B.brz] += (i ? -1 : 1) * 2 * k }, // una mano sul fianco
   (c, k) => { posa1(c, 0, k, [.03, .985, .185], [-.75, -.5, .3], [-.1, 0, -1], [.35, .3], [.9, -.8, 0]); posa1(c, 1, k, [.0, .96, .215], [-.75, -.5, .3], [-.1, 0, -1], [.4, .3], [.9, -.8, 0]) }, // una nell'altra, davanti
-  (c, k) => { for (const i of [0, 1]) posa1(c, i, k, [.05, .955, -.165], [-.7, -.6, -.1], [0, 0, -1], [.35, .3], [1, .05, -.6]); c.T[B.sx] -= 2 * k },                        // dietro la schiena
+  (c, k) => { const g = c.posa.forma?.gonnella; for (const i of [0, 1]) posa1(c, i, k, g ? [.055, 1.01, -.205] : [.05, .955, -.165], g ? [-.93, -.3, -.12] : [-.7, -.6, -.1], [0, 0, -1], [.35, .3], [1, .05, -.6]); c.T[B.sx] -= 2 * k }, /* con la gonna le mani stanno più su, alla cintura: più giù ci entravano dentro */                        // dietro la schiena
 ]
 // piccole cose che si fanno senza pensarci: (c, k = quanto, u = 0..1 lungo il gesto, i = quale mano)
 const VEZZI = [
@@ -321,7 +328,7 @@ export const AZIONI = {
   },
   /** A terra: molle, le braccia finiscono dove capita; m.ang 0..1 quanto e' caduto, m.come. */
   giu(c, t, m) { c.riposo(); const T = c.T, g = m.ang, v = m.verso; T[B.occhi] = g > .9 ? .9 : 0; T[B.stupore] = 1 - g; T[B.bocca] = .35 * (1 - g) + .15; T[B.sx] = v > 0 ? -14 * g : 10 * (1 - g); T[B.tx] = v > 0 ? -18 * g : 22 * (1 - g) - 6; T[B.ty] = 34 * g * (caso(c.seme) > .5 ? 1 : -1); T[B.sz] = 6 * g * sin(c.s); for (const i of [0, 1]) { const s = i ? -1 : 1, q = caso(c.seme * 3 + i); c.mano(i, s * lerp(.55, .38 + .22 * q, g), lerp(1.35, .95 + .75 * q, g), v > 0 ? .10 : lerp(.35, -.06, g)); c.palmo(i, s * .6, .7 * (q - .3), 0, 0, 0, v > 0 ? 1 : -1); c.dita(i, .3, .2) } if (m.muove) { const e = sin(t * 1.7) * m.muove; T[B.sx] += 5 * e; T[B.broncio] = 1; c.mano(0, .06, 1.12, .16); c.palmo(0, -.9, 0, .1, 0, 0, -1) } },
-  sta(c, t, m) { c.riposo(); vivo(c, t); if (m.mani === 'tasche') for (const i of [0, 1]) { const s = i ? -1 : 1; c.mano(i, s * .215, .985, .075); c.palmo(i, -s * .25, -.8, .5, -s * .8, 0, -.4); c.dita(i, .25, .2); c.gomito(i, s, -.1, -.8) } else if (m.mani === 'conserte') { c.mano(0, -.10, 1.21, .22); c.palmo(0, -1, .05, 0, 0, 0, -1); c.dita(0, .35, .2); c.gomito(0, 1, -.7, .3); c.mano(1, .11, 1.17, .245); c.palmo(1, 1, .15, -.15, 0, 0, -1); c.dita(1, .35, .2); c.gomito(1, -1, -.7, .3) } else if (m.libere) daFermo(c, t); c.T[B.ginocchia] += .012 * colpo((m.b ?? 0)) * (m.dentro ?? .5) },
+  sta(c, t, m) { c.riposo(); vivo(c, t); if (m.mani === 'tasche') for (const i of [0, 1]) { const s = i ? -1 : 1; c.mano(i, s * .215, .985, .075); c.palmo(i, -s * .25, -.8, .5, -s * .8, 0, -.4); c.dita(i, .25, .2); c.gomito(i, s, -.1, -.8) } else if (m.mani === 'conserte') conserte(c, 1); else if (m.libere) daFermo(c, t); c.T[B.ginocchia] += .012 * colpo((m.b ?? 0)) * (m.dentro ?? .5) },
   balla(c, t, m) { balla(c, m.b, m) },
   /** Parla con chi ha davanti: le mani accompagnano, si ferma ad ascoltare, ride. */
   parla(c, t, m) { AZIONI.sta(c, t, m); c.parlava = t; spazioGiacca(c, B, m); const T = c.T, M = c.mente, fase = M ? M.fase : turnoVivo(t, c.s), turno = frac(fase) < .5, u = t * 1.4 + c.s; if (M) { if (M.voce > .03) canta(c, t * 2.1 + c.s, .55 * M.voce); if (M.rido > .02) ridi(c, t, .85 * M.rido) } if (turno) { maniInAscolto(c, B); if (!M) canta(c, t * 2.1 + c.s, .55); for (const i of [0, 1]) { if (i === (m.bicchiere ?? -1)) continue; const s = i ? -1 : 1, g = liscio(.1, .7, vaga(u * .8, c.s + i * 4) * .5 + .5); c.mano(i, s * (.25 + .06 * vaga(u, i)), lerp(.96, 1.22, g), lerp(.12, .34, g)); c.palmo(i, -s * .1, .25 * g - .4 * (1 - g), .9, -s * .6, .7 * g, 0); c.dita(i, .22 + .1 * vaga(u, i + 9), .2) } T[B.tx] += (M ? 2.2 : 4) * sin(u * 2.3) } else if (!M) { T[B.tx] += 3 * sin(t * 2.6 + c.s) * liscio(.6, .9, vaga(t * .5, c.s) * .5 + .5); if (frac(t * .057 + c.s * .7) < .22) ridi(c, t, .8) } conversazione(c, B, m, fase); if (m.bicchiere >= 0) beveOgniTanto(c, t, m) },
@@ -333,7 +340,7 @@ export const AZIONI = {
     if (m.centro) c.guarda(m.centro.x, m.centro.y, m.centro.z, .8); const j = 1 - i; if (f > .7) { AZIONIgesto(c, j, t) } },
   /** Seduto: m.quota = altezza del sedile (sopra c.y), m.tavolo = altezza del piano, m.fa = mangia|beve|parla|canta|dorme|ride. */
   siede(c, t, m) {
-    c.riposo(); const T = c.T, k = c.k, tav = (m.tavolo ?? .82) / k, sed = (m.quota ?? .47) / k; c.siede = 1; c.suPanca = true; if (k >= .8) c.panca = m.panca; T[B.by] = sed + .095 - c.posa.L.bacino; T[B.bz] = -.02; T[B.ginocchia] = 0; T[B.largo] = .09 + .03 * vaga(t * .1, c.s); vivo(c, t * .8); T[B.ginocchia] = 0; T[B.brz] *= .28; T[B.bx] *= .4; T[B.sx] += 9; T[B.brx] = -4
+    c.riposo(); const T = c.T, k = c.k, tav = (m.tavolo ?? .82) / k, sed = (m.quota ?? .47) / k; c.siede = 1; c.suPanca = true; if (k >= .8) c.panca = m.panca; const F = c.posa.forma ?? {}, pieno = F.bambino ? 0 : (F.donna || 0) * (.020 * (F.fianchi || 0) + .007 * (F.sedere || 0)) + .012 * Math.max(0, F.robusto || 0); /* chi è più pieno siede un dito più su, se no affonda nella panca */ T[B.by] = sed + .095 + pieno / k - c.posa.L.bacino; T[B.bz] = -.02; T[B.ginocchia] = 0; T[B.largo] = .09 + .03 * vaga(t * .1, c.s); vivo(c, t * .8); T[B.ginocchia] = 0; T[B.brz] *= .28; T[B.bx] *= .4; T[B.sx] += 9; T[B.brx] = -4
     if (m.panca) appoggioPanca(c,B)
     const appoggia = (i, x = .22, z = .40, y = 0) => { const s = i ? -1 : 1; c.mano(i, s * x, tav + .035 + y, z, 1); c.palmo(i, -s * .55, -.06, .85, 0, -1, 0); c.dita(i, .28, .2); c.gomito(i, s, -.35, -.5) }
     const fa = m.ora ?? m.fa ?? 'parla', i = fa === 'parla' && m.bicchiere === -1 ? 0 : m.bicchiere ?? 1; appoggia(0); appoggia(1)
