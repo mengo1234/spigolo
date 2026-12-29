@@ -29,6 +29,8 @@ Racines diventa un gioco a mondo aperto, come i grandi giochi d'azione ma sugli 
 | `animale` | `{ specie, stato: 'ferito', 'morto' o 'scontro', x, z, rif, come }` | animali |
 | `frasca` | `{ x, z, forza }` | alberi |
 | `missione` | `{ id, stato: 'parte', 'passo', 'fatta' o 'persa' }` | storia |
+| `acqua` | `{ che, x, z, forza }`: `plana` (si surfa), `riva` (si esce sciando), `tonfo` (con `da`), `riemerge`, `bordo` (mani sull’orlo), `fuori` (con `secondi`); per i mezzi `cede` (con `chi`), `motore` (si spegne), `fondo`, `salvo` (l’autista è a riva) | sull-acqua, nuoto, peso |
+| `gelo` | `{ che: 'zuppo', 'brina' o 'passato', quanto: 0..1 }` (solo ai cambi) | gelo |
 
 ## Comandi
 Chi ha bisogno di un gesto non legge né la fotocamera né i tasti: ascolta `vivo.su('comando', ({ che, giu, dx, dy }) => …)`. `giu` è vero quando comincia e falso quando finisce; `dx, dy` (da -1 a 1) servono a `mira`.
