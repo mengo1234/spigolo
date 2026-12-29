@@ -2,11 +2,12 @@
 // cache è incompleta o incompatibile resta il capo originale. Le pezze
 // condividono scheletro, materiale e chiamata di disegno con il capo.
 import { BufferAttribute } from 'three'
+import { GRUPPI } from './rifiniture-pista.js'
 
 const NOMI = ['atleta', 'giacca', 'piumino', 'calzoni']
-export async function caricaPezze(cartella) {
+export async function caricaPezze(cartella, file = 'paramenti.bin', nomi = NOMI) {
   try {
-    const risposta = await fetch(cartella + 'paramenti.bin')
+    const risposta = await fetch(cartella + file)
     if (risposta.ok === false) return
     let b = await risposta.arrayBuffer()
     if (new Uint8Array(b)[0] === 31) {
@@ -22,18 +23,28 @@ export async function caricaPezze(cartella) {
     if (vista.getUint32(0) !== 0x54555431) return
     for (let o = 4; o < b.byteLength;) {
       const [id, base, n, m] = new Uint32Array(b, o, 4)
-      if (!NOMI[id] || n < 3 || n > 16000 || m % 3 || m > 100000) return
-      const passo = id ? 22 : 32
+      if (!nomi[id] || n < 3 || n > 16000 || m % 3 || m > 100000) return
+      const passo = id || nomi !== NOMI ? 22 : 32
       o += 16
       const dati = new Uint8Array(b, o, n * passo)
       o += n * passo
       const i = new Uint16Array(b, o, m)
       if (i.some(j => j >= n)) return
       o += m * 2; o += o % 4
-      pezze[NOMI[id]] = { base, n, m, dati, i }
+      pezze[nomi[id]] = { base, n, m, dati, i }
     }
     return pezze
   } catch { return undefined }
+}
+
+/** Le rifiniture che non toccano a tutti: ogni gruppo diventa un capo a sé, nel formato di persone-corpo.js. Senza il file ci si veste lo stesso. */
+export async function caricaRifiniture(cartella) {
+  const pezze = await caricaPezze(cartella, 'rifiniture.bin', GRUPPI), capi = {}
+  for (const n in pezze) {
+    const { n: quanti, m, dati, i } = pezze[n], b = dati.slice().buffer
+    capi[n] = { i16: new Int16Array(b), i8: new Int8Array(b), u8: new Uint8Array(b), i: i.slice(), v0: 0, n: quanti, i0: 0, m, strato: 13, str: new Uint8Array(quanti).fill(13 + 16 * 8) }
+  }
+  return capi
 }
 
 function indici(vecchi, p) {

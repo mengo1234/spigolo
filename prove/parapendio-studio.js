@@ -1,20 +1,23 @@
 // Il parapendio da solo nello studio della montagna: vela, bretelle, corsa, imbrago e mani a strisce di fotogrammi.
 // PAGINA='parapendio-studio.html?pende=0.32' PORTA=5410 node prove/montagna-studio.mjs cartella partenza piedi volo atterra
 import * as THREE from 'three'
-import { cam, Foglio, M, persona, presso, scatto, scena, tu } from './montagna-studio.js'
+import { cam, Foglio, M, persona, presso, scatto as scatta, scena, tu } from './montagna-studio.js'
 import { posaIdeale } from '../src/sciatore.js'
 import { Parapendio } from '../src/parapendio.js'
 const V = (...a) => new THREE.Vector3(...a), { hypot, min, round } = Math; for (const k in PEZZI) delete PEZZI[k]; M.urto = () => null; M.M = { rifugi: [] }
+let vista = null
+/** Le funi si vedono grosse quanto tocca da dove si guarda, non dalla camera del gioco. */
+const scatto = (pos, ...q) => { if (vista?.vela?.o.parent && vista.dove) vista.vela.tubi(pos.distanceTo(new THREE.Vector3(vista.dove.x, vista.dove.y, vista.dove.z))); return scatta(pos, ...q) }
 function campo(piedi) {
-  const d = persona(), giro = {}, detti = [], R = { M, scena, S: { d, giro }, G: null, A: { avviso: (t) => detti.push(t), moneta() {} }, neve: null, caso: () => 0.5, soffio: (x, z, h) => { const k = min(1.1, 0.5 + 0.2 * Math.log(1 + 9 * h)); return [0.2 * k, 0, 2.6 * k] } }, q = { x: 0, z: 0, rotta: 0 }; d.v = 0; d.x = 0.4; d.z = 0.6; if (piedi) d.piedi = { scendi() {}, spoglia: (tu, si) => { for (const P of tu.piedi) P.userData.sci.visible = !si } }
-  const P = new Parapendio(R), G = {}, sc = { tu, c: cam, t: 0, d, giro, trAp: {}, verticale: false, allarga() {}, molleggia: () => 0, colpo() {}, inquadra(pos, mira) { G.da = pos.clone(); G.a = mira.clone(); cam.position.copy(pos) } }; let parla = {}
-  const passo = (n = 1) => { for (let i = 0; i < n; i++) { const dt = 1 / 60; sc.t += dt; Object.assign(P.c, { gas: 0, sterzo: 0, su: false }, parla); P.letto = true; if (P.fase) P.passo(dt, {}); P.aria.passo(dt); if (P.fase) P.scena(sc, dt, posaIdeale) } }, fino = (f, sec = 20) => { let t = 0; while (!f() && t < sec) { passo(); t += 1 / 60 } return +t.toFixed(2) }
+  const d = persona(), giro = {}, detti = [], R = { M, scena, S: { d, giro }, gente: () => false, G: null, A: { avviso: (t) => detti.push(t), moneta() {} }, neve: null, caso: () => 0.5, soffio: (x, z, h) => { const k = min(1.1, 0.5 + 0.2 * Math.log(1 + 9 * h)); return [0.2 * k, 0, 2.6 * k] } }, q = { x: 0, z: 0, rotta: 0 }; d.v = 0; d.x = 0.4; d.z = 0.6; if (piedi) d.piedi = { scendi() {}, spoglia: (tu, si) => { for (const P of tu.piedi) P.userData.sci.visible = !si } }
+  const P = vista = new Parapendio(R), G = {}, sc = { tu, c: cam, t: 0, d, giro, trAp: {}, verticale: false, allarga() {}, molleggia: () => 0, colpo() {}, inquadra(pos, mira) { G.da = pos.clone(); G.a = mira.clone(); cam.position.copy(pos) } }; let parla = {}
+  const passo = (n = 1) => { for (let i = 0; i < n; i++) { const dt = 1 / 60; sc.t += dt; Object.assign(P.c, { gas: 0, sterzo: 0, su: false }, parla); P.letto = true; if (P.fase) P.passo(dt, {}); P.aria.passo(dt); if (P.fase) P.scena(sc, dt, posaIdeale); else P.mondo(dt, { d, interagisce: true }) } }, fino = (f, sec = 20) => { let t = 0; while (!f() && t < sec) { passo(); t += 1 / 60 } return +t.toFixed(2) }
   if (!P.prendi(q)) throw Error('non parte: ' + detti.at(-1)); return { P, d, G, sc, detti, passo, fino, fa: (c) => { parla = c }, via: () => { P.togli(); P.g.removeFromParent(); tu.gruppo.rotation.order = 'XYZ'; for (const p of tu.piedi) p.userData.sci.visible = true } }
 }
 const W = 360, H = 360, petto = (P) => V(P.dove.x, P.dove.y, P.dove.z), da = (P, av, la, su) => petto(P).add(presso({ x: 0, z: 0, rotta: P.dove.rotta }, av, la, su))
 const mani = () => [0, 1].map((i) => tu.guanti[i].mano.getWorldPosition(V()))
 /** Quanti centimetri separano il centro del pugno dalla maniglia. */
-const presa = (P) => [0, 1].map((i) => { const m = tu.guanti[i].mano, Q = tu.dita.posto(i, P.mani && 'sbarra'), c = V().setFromMatrixPosition(new THREE.Matrix4().multiplyMatrices(m.matrixWorld, Q)); return +(100 * c.distanceTo(P.veste.man[i].getWorldPosition(V()))).toFixed(1) })
+const presa = (P) => [0, 1].map((i) => { const m = tu.guanti[i].mano, Q = tu.dita.posto(i, 'freno'), c = V().setFromMatrixPosition(new THREE.Matrix4().multiplyMatrices(m.matrixWorld, Q)); return +(100 * c.distanceTo(P.veste.man[i].getWorldPosition(V()))).toFixed(1) })
 function momento(F, i, C, testo) {
   const { P, G } = C, o = { w: W, h: H }; F.metti(i, 0, scatto(G.da, G.a, { ...o, fov: 60, raggio: 9, centro: petto(P) }), testo); F.metti(i, 1, scatto(da(P, 2, 13, 1.5), da(P, -1, 0, 3), { ...o, fov: 50, raggio: 9, centro: da(P, 0, 0, 3) }), 'di lato'); F.metti(i, 2, scatto(da(P, 2.3, 1.5, 0.4), da(P, 0, 0, -0.1), { ...o, fov: 46, raggio: 3 }), 'davanti'); F.metti(i, 3, scatto(da(P, -1.7, 1.6, 0.5), da(P, 0, 0, -0.15), { ...o, fov: 46, raggio: 3 }), 'dietro')
 }
@@ -36,4 +39,14 @@ PEZZI.volo = async () => {
 }
 PEZZI.atterra = async () => {
   const C = campo(), F = new Foglio('para-atterra', 6, 4, W, H), v = C.P.volo; stacca(C); C.fino(() => v.durata > 3.5, 8); v.y = M.altezza(v.x, v.z) + 3.2; C.passo(20); momento(F, 0, C, `finale ${v.h.toFixed(1)} m`); C.fa({ su: true }); C.passo(30); momento(F, 1, C, 'freni a fondo'); C.fino(() => v.fase === 'giu', 12); momento(F, 2, C, 'tocca'); C.fa({}); if (C.P.fase) { C.passo(40); momento(F, 3, C, 'si sgonfia'); C.passo(70); momento(F, 4, C, 'a terra'); C.P.riponi(); C.passo(50); momento(F, 5, C, 'raccoglie') } C.via(); return { fase: v.fase, detti: C.detti }
+}
+PEZZI.stacco = async () => { const C = campo(), F = new Foglio('para-stacco', 5, 4, W, H), v = C.P.volo; stacca(C); for (const [i, t] of [0.3, 0.9, 1.6, 2.6, 5].entries()) { C.fino(() => v.durata > t, 8); momento(F, i, C, `${v.h.toFixed(1)} m, ${t} s`) } C.via() }
+PEZZI.sagoma = async () => {
+  const C = campo(), F = new Foglio('para-ombra', 5, 2, 480, 420), v = C.P.volo, o = { w: 480, h: 420 }, n = []; C.fino(() => C.P.fase === 'stesa'); C.P.tira(); const vede = (i, testo) => { const s = C.P.ombra?.s.m, a = s?.visible ? s.position.clone() : petto(C.P), l = C.P.ombra?.larga ?? [8, 8, 0], r = Math.max(...l) + 2; n.push([testo, l.map((q) => +q.toFixed(1)), +(C.P.ombra?.s.mat.opacity ?? 0).toFixed(2)]); F.metti(i, 0, scatto(a.clone().add(V(r * 0.9, r * 1.1, r * 0.9)), a, { ...o, fov: 50, raggio: 12, centro: a }), testo); const p = petto(C.P), h = Math.max(12, p.distanceTo(a) * 1.1); F.metti(i, 1, scatto(p.clone().add(V(h * 0.8, h * 0.35, h * 0.9)), p.clone().lerp(a, 0.5), { ...o, fov: 60, raggio: 14, centro: p }), 'insieme') }
+  C.fino(() => v.su > 0.45); vede(0, 'tira'); C.fino(() => v.fase === 'corsa'); C.passo(10); vede(1, 'sopra'); C.fino(() => v.fase === 'vola'); C.passo(200); for (const [i, h] of [[2, 8], [3, 25], [4, 70]]) { v.y = M.altezza(v.x, v.z) + h; C.passo(12); vede(i, `a ${h} m`) } C.via(); return n
+}
+PEZZI.urto = async () => {
+  const C = campo(), F = new Foglio('para-urto', 6, 2, 460, 420), v = C.P.volo, o = { w: 460, h: 420 }; stacca(C); C.fino(() => v.durata > 3.5, 8); v.y = M.altezza(v.x, v.z) + 5; v.vy = -1.5; C.passo(6); const muro = v.z - 3.5, casa = new THREE.Mesh(new THREE.BoxGeometry(16, 11, 6), new THREE.MeshStandardMaterial({ color: 0xcfc8ba, roughness: 0.9 })); casa.position.set(v.x, M.altezza(v.x, muro) + 3, muro - 3.4); casa.castShadow = casa.receiveShadow = true; scena.add(casa); M.urto = (x, z) => (z < muro ? [x, z] : null)
+  const vede = (i, testo) => { const p = petto(C.P), da9 = V(p.x + 9, M.altezza(p.x, p.z) + 4.5, p.z + 9.5), a9 = V(p.x, M.altezza(p.x, p.z) + 3, p.z + 1); F.metti(i, 0, scatto(da9, a9, { ...o, fov: 58, raggio: 11, centro: a9 }), testo); F.metti(i, 1, scatto(p.clone().add(V(3.4, 0.6, 2.6)), p, { ...o, fov: 50, raggio: 4 }), `${v.h.toFixed(1)} m · vela ${v.su.toFixed(2)}`) }
+  vede(0, 'verso la casa'); C.fino(() => C.P.fase === 'urta', 6); vede(1, 'sbatte'); C.passo(28); vede(2, 'scende'); C.fino(() => !C.P.fase, 6); vede(3, 'a terra'); C.passo(130); vede(4, 'la vela resta'); const caduta = C.d.caduta?.causa ?? null; C.d.caduta = null; C.d.v = 0; C.passo(3); const racco = C.P.racco; C.P.usa(); C.passo(100); vede(5, 'si raccoglie'); M.urto = () => null; casa.removeFromParent(); C.via(); return { caduta, racco, detti: C.detti }
 }

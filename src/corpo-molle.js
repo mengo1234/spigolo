@@ -4,7 +4,7 @@
 const limita = (x, a, b) => Math.min(b, Math.max(a, x)), morbido = (x) => { const t = limita(x, 0, 1); return t * t * (3 - 2 * t) }
 const piu = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k], meno = (a, b) => piu(a, b, -1), punto = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
 const vetto = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], unita = (a) => { const l = Math.hypot(...a) || 1; return a.map((v) => v / l) }
-const G = 9.81, PASSO = 1 / 240, PETTO = .5, ATTRITO = .55
+const G = 9.81, PASSO = 1 / 240, PETTO = .5, ATTRITO = .55, SPALLA = .07
 // petto, mani, piedi: rigidità di chi si irrigidisce e di chi ha mollato (rad/s), smorzamento, spessore sulla neve, quanto è lungo l'arto
 const TIPI = { petto: { duro: 26, molle: 13, z: .8, r: .15 }, mano: { duro: 16, molle: 5.5, z: .42, r: .07, da: .2, a: .5 }, piede: { duro: 18, molle: 6.5, z: .5, r: .1, da: .34, a: .815 } }
 
@@ -32,6 +32,8 @@ export function pesa(c, C, gira = 0) {
   const dir = unita(meno(M.x[0], C.a)), su0 = unita(C.su), w = 1 - saldo // il petto porta con sé la fronte: gira dello stesso arco
   if (w > 0) { const su = unita(su0.map((v, j) => v + (dir[j] - v) * w)); let fr = C.fr; const asse = vetto(su0, su), sn = Math.hypot(...asse), cs = punto(su0, su); if (sn > 1e-4) { const u = asse.map((v) => v / sn), k = punto(u, fr) * (1 - cs), q = vetto(u, fr); fr = fr.map((v, j) => v * cs + q[j] * sn + u[j] * k) } C.su = su; C.fr = fr
     const t = C.a[1] + .8 * su[1] + .05 * fr[1] - .11 - .06 * Math.max(0, -su[1]); if (t < 0) C.su = unita([su[0], su[1] - t * w / .8, su[2]]) } // il casco si ferma sulla neve
+  { const su = unita(C.su), y = Math.min(...radici(C).slice(0, 2).map((q) => q[1])), manca = Math.max(0, SPALLA - y) * w // la spalla si appoggia, non affonda: il petto si alza; a testa in giù sale tutto il corpo
+    if (manca > 0) { const leva = limita((su[1] + .75) / .4, 0, 1); C.su = unita([su[0], su[1] + manca * leva / .458, su[2]]); C.a[1] += Math.max(0, SPALLA - Math.min(...radici(C).slice(0, 2).map((q) => q[1]))) * w } }
   const Q = radici(C)
   for (let i = 1; i < 5; i++) { const o = i < 3 ? TIPI.mano : TIPI.piede, d = meno(M.x[i], Q[i - 1]), l = Math.hypot(...d) || 1, k = limita(l, o.da, o.a) / l, q = piu(Q[i - 1], d, k), f = i < 3 ? C.m[i - 1] : C.p[i - 3]; q[1] = Math.max(q[1], o.r); for (let j = 0; j < 3; j++) f[j] += (q[j] - f[j]) * w }
   C.mollezza = 1 - s
@@ -58,4 +60,11 @@ export function schiena(C, quanto = 1) {
   C.ba = unita(piu(piu(su, fr, -Math.tan(pi)), x, -Math.tan(la)))
   const storta = limita(.3 * punto(meno(cosce[1], cosce[0]), fr), -.3, .3) * quanto
   C.xb = unita(piu(x, fr, Math.tan(storta))); return C
+}
+/** Di schiena la mano non può stare dietro la spalla e addosso al corpo: nessun braccio ci arriva. Va in fuori, sulla neve, tanto più quanto è indietro; in basso, vicino al fianco, può restare. */
+export function maniArrivano(C) {
+  const su = unita(C.su), x = unita(vetto(C.fr, su)), fr = unita(vetto(su, x)), Q = radici(C)
+  for (const i of [0, 1]) { const l = i ? 1 : -1, d = meno(C.m[i], Q[i]), a = -punto(d, fr), b = morbido((a - .02) / .16) * (1 - morbido((-punto(d, su) - .24) / .2)); if (b <= 0) continue
+    const f = l * punto(d, x), r = .06, manca = r * Math.log1p(Math.exp((.41 - f) / r)) * b, alta = C.m[i][1]; C.m[i] = piu(C.m[i], x, l * manca); C.m[i][1] = Math.max(.07, C.m[i][1] + (alta - C.m[i][1]) * .7) }
+  return C
 }
