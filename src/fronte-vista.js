@@ -42,13 +42,14 @@ export class FronteVista {
       vertexShader: /* glsl */`uniform float uT, uTetto; varying vec3 vP; varying float vL; ${ONDE}
       void main(){ vec3 p=vec3(position.x+cameraPosition.x,0.,position.z+cameraPosition.z); float l=length(position.xz); p.y=uTetto+onde(p.xz)*(1.-smoothstep(4000.,11000.,l))-l*l/12.7e6; vP=p; vL=l; gl_Position=projectionMatrix*viewMatrix*vec4(p,1.); }`,
       fragmentShader: testa + /* glsl */`varying vec3 vP; varying float vL;
-      float gonfio(vec2 p){ return texture2D(uNubi,p/3900.+uT*vec2(.00042,-.0003)).r*150.+texture2D(uNubi,p*mat2(.8,.6,-.6,.8)/1150.+uT*vec2(.0011,-.0007)).r*46.; } // i dorsi larghi e le bolle sopra
-      void main(){
+      vec2 gx, gy; float gonfio(vec2 p){ const mat2 R=mat2(.8,.6,-.6,.8); return textureGrad(uNubi,p/2900.+uT*vec2(.00056,-.0004),gx/2900.,gy/2900.).r*128.+textureGrad(uNubi,p*R/870.+uT*vec2(.0014,-.0009),gx*R/870.,gy*R/870.).r*68.; } // i dorsi larghi e le bolle sopra
+      void main(){ gx=dFdx(vP.xz); gy=dFdy(vP.xz); vec3 v=vP-cameraPosition; float d=length(v), su=min(46.,max(0.,cameraPosition.y-vP.y)*.7), giu=max(.045,-v.y/d); vec2 P=vP.xz, w=v.xz/d/giu;
+        if(su>4.){ float z=su, passo=2.*su/7., k=su/98., era=z-(gonfio(P-w*z)-98.)*k; for(int i=0;i<7;i++){ z-=passo; float ora=z-(gonfio(P-w*z)-98.)*k; if(ora<0.){ z+=passo*ora/(ora-era); break; } era=ora; } P-=w*z; }
         vec2 q=(vP.xz-uTerraDove.x+uTerraDove.z)*uTerraDove.y; float g=texture2D(uNubi,vP.xz/310.+uT*vec2(.003,-.002)).a-.5;
-        float dentro=step(max(abs(q.x-.5),abs(q.y-.5)),.495), h=gonfio(vP.xz), spesso=mix(400.,vP.y+(h-98.)*.16-texture2D(uTerra,q).r,dentro)+g*16.; // l'orlo si sfila contro i pendii, mai una riga
+        float dentro=step(max(abs(q.x-.5),abs(q.y-.5)),.495), h=gonfio(P), spesso=mix(400.,vP.y+(h-98.)*.16-texture2D(uTerra,q).r,dentro)+g*16.; // l'orlo si sfila contro i pendii, mai una riga
         float a=(1.-exp(-max(0.,spesso)/15.))*smoothstep(18.,110.,vL)*uDentro*uMare; if(a<.012) discard;
-        vec3 v=vP-cameraPosition; float d=length(v), e=max(14.,d*.012);
-        vec3 n=normalize(vec3(h-gonfio(vP.xz+vec2(e,0.)),e*1.5,h-gonfio(vP.xz+vec2(0.,e))));
+        float e=max(16.,d*.009);
+        vec3 n=normalize(vec3(h-gonfio(P+vec2(e,0.)),e*1.25,h-gonfio(P+vec2(0.,e))));
         vec2 m=(vP.xz-uMontiDove.x)/uMontiDove.y; float s=1.; if(uMontiDove.z>0.&&max(abs(m.x-.5),abs(m.y-.5))<.498) s-=uMontiDove.z*smoothstep(uMontiDove.w,uMontiDove.w*4.2,textureLod(uMonti,m,0.).r-vP.y);
         float conca=smoothstep(40.,150.,h), luce=dot(n,uSoleV), avanti=pow(max(0.,dot(v/d,uSoleV)),6.); // il vapore si accende verso il sole e resta azzurro nelle conche
         vec3 c=.29*(uSoleC*s*(max(0.,luce*.82+.18)*mix(.72,1.,conca)+.34*avanti)+uCubo[2]*mix(.62,1.,conca)*(.7+.3*n.y));
@@ -59,16 +60,16 @@ export class FronteVista {
         float c=uC-uQuanto*((2.-position.z)*1250.+position.x*position.x*11000.); vec2 q=w*c+t*l; vM=vec2(l,mix(-900.,6200.,position.y)); vP=vec3(q.x,vM.y,q.y); vK=position.z;
         vVia=abs(c-dot(cameraPosition.xz,w)); gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.); }`,
       fragmentShader: testa + /* glsl */`varying vec3 vP; varying vec2 vM; varying float vK, vVia;
-      float bolle(vec2 p){ return texture2D(uNubi,p/vec2(17000.,12500.)+vK*.31+uT*vec2(.0004,0.)).r*.58+texture2D(uNubi,p/vec2(5200.,4300.)+vK*.57-uT*vec2(0.,.0011)).r*.29+texture2D(uNubi,p/1500.+vK*.13-uT*vec2(0.,.003)).a*.13; }
+      float bolle(vec2 p){ return texture2D(uNubi,p/vec2(17000.,12500.)+vK*.31+uT*vec2(.0004,0.)).r*.66+texture2D(uNubi,p/vec2(6800.,4900.)+vK*.57-uT*vec2(0.,.0011)).r*.27+texture2D(uNubi,p/1900.+vK*.13-uT*vec2(0.,.003)).a*.07; }
       void main(){
-        float b=bolle(vM), cima=1700.+3900.*b-420.*(2.-vK), corpo=smoothstep(-120.,620.,cima-vM.y); // la cresta del muro ribolle
+        float b=bolle(vM), cima=1700.+3900.*b-420.*(2.-vK), corpo=smoothstep(-160.,760.,cima-vM.y); // la cresta del muro ribolle
         float fili=texture2D(uNubi,vec2(vM.x/1900.+vM.y/9000.+vK*.4,vM.y/21000.)+uT*vec2(.002,.004)).b, neve=1.-smoothstep(250.,1500.,vM.y); // sotto la base la neve cade a tende storte
         float bordo=abs(vM.x-dot(cameraPosition.xz,vec2(${(-VERSO[1]).toFixed(1)},${VERSO[0].toFixed(1)})))/${LARGO}., a=corpo*mix(.96,.66+.34*fili,neve)*(1.-smoothstep(.62,.97,bordo))*smoothstep(150.,1500.,vVia); if(a<.012) discard;
-        const float e=260.; float dx=bolle(vM+vec2(e,0.))-b, dy=bolle(vM+vec2(0.,e))-b;
+        const float e=420.; float dx=bolle(vM+vec2(e,0.))-b, dy=bolle(vM+vec2(0.,e))-b;
         vec3 v=vP-cameraPosition, giu=vec3(${(-VERSO[0]).toFixed(1)},0.,${(-VERSO[1]).toFixed(1)}), lato=vec3(${(-VERSO[1]).toFixed(1)},0.,${VERSO[0].toFixed(1)}); float d=length(v); giu*=dot(giu,v)>0.?-1.:1.; // la faccia che guarda noi
-        vec3 n=normalize(giu-(lato*dx+vec3(0.,1.,0.)*dy)*8.5); float alto=smoothstep(-200.,3600.,vM.y), s=max(0.,dot(n,uSoleV)*.8+.2);
-        vec3 c=.27*(uSoleC*s*mix(.42,1.,alto)+uCubo[2]*mix(.30,.95,alto)*(.75+.25*n.y))*mix(vec3(.80,.90,1.05),vec3(1.),alto); // livido alla base, bianco in cima
-        c=lontano(c,v,d); ${FINE} }` })
+        vec3 n=normalize(giu-(lato*dx+vec3(0.,1.,0.)*dy)*5.); float alto=smoothstep(-200.,3600.,vM.y), s=dot(n,uSoleV)*.5+.5, conca=smoothstep(.30,.66,b), orlo=pow(max(0.,dot(v/d,uSoleV)),5.)*(1.-smoothstep(.35,1.,corpo)); s*=s; vec3 cielo=mix(uCubo[2],vec3(dot(uCubo[2],vec3(.2126,.7152,.0722))),.72); // dentro una nube la luce rimbalza tante volte: l'ombra è grigia, non azzurra
+        vec3 c=.27*(uSoleC*((s*mix(.22,.80,alto)+.05+.17*alto)*mix(.62,1.,conca)+.5*orlo)+cielo*mix(.42,.95,alto)*mix(.75,1.,conca)*(.75+.25*n.y))*mix(vec3(.90,.95,1.03),vec3(1.),alto); // livido alla base, chiaro in cima
+        c=lontano(c,v,d*.55); ${FINE} }` })
     this.mare = new THREE.Mesh(raggiera(), mare); this.muro = new THREE.Mesh(cortine(), muro); this.per = this.muro.geometry.index.count / 3
     for (const [o, k] of [[this.muro, 1000.4], [this.mare, 1000.6]]) { o.frustumCulled = false; o.renderOrder = k; o.matrixAutoUpdate = false; o.visible = false; o.userData.senzaPiede = true; ap.scena.add(o) } // dopo la volta (1000), prima dei cumuli (1001)
     this.P = P

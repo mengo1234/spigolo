@@ -7,7 +7,8 @@ const limita = (v, a, b) => Math.min(b, Math.max(a, v))
 export const REGGE = { cabinovia: 2.62, seggiovia: 1.9 }, AVVISO = 13000, CHIUDE = 8000, RIAPRE = 1900, ULTIMI = 6 // vento retto · metri del fronte dalla cima · quante seggiole ci vogliono per chi è già in coda
 
 export class ImpiantiVento {
-  constructor(M) { this.M = M; this.T = {}; this.cambi = [] }
+  constructor(M) { this.M = M; this.T = {}; this.cambi = []; this.giri = this.led = 0 // quante volte qualcosa è cambiato, e a che punto è il tabellone
+  }
   regge(imp) { return REGGE[imp.tipo === 'cabinovia' ? 'cabinovia' : 'seggiovia'] }
   /** Il vento che farà lassù nel mezzo della bufera. */
   atteso(F, imp) { const [x, z] = imp.monte, y = imp.quotaMonte ??= this.M.altezza(x, z), c = F.c, a = F.attivo; F.attivo = true; F.c = x * 0.8 - z * 0.6 + LUNGA / 2; const v = F.tempo({ vento: 1, foschia: 1e5, valle: 1e5 }, x, y, z, this.T).vento; F.c = c; F.attivo = a; return v }
@@ -18,7 +19,7 @@ export class ImpiantiVento {
       w.stato = troppo && D < CHIUDE && R < RIAPRE ? 'chiuso' : troppo && D < AVVISO && R < 0 ? 'avviso' : 'aperto'
       w.fra = w.stato === 'avviso' ? (D - CHIUDE) / corre : w.stato === 'chiuso' ? (F.tieni ? Infinity : (D + LUNGA + RIAPRE) / corre) : 0
       w.soffia += ((F.attivo ? F.dentro(x, z) * limita(w.atteso / 2.9, 0, 1) : 0) - w.soffia) * (1 - Math.exp(-dt * 0.7))
-      if (w.stato !== prima) this.cambi.push({ imp, stato: w.stato, prima })
+      if (w.stato !== prima) this.giri++, this.cambi.push({ imp, stato: w.stato, prima })
       if (!K || imp.tempo === undefined) continue
       const ora = Math.ceil((imp.tempo - K.quando(Math.max(0, -K.da))) / K.ogni), arrivo = (n) => imp.tempo - K.quando(imp.L - K.da) > n * K.ogni, salto = imp.tVento !== undefined && Math.abs(imp.tempo - imp.tVento) > 5; imp.tVento = imp.tempo // ora: la seggiola che sta per caricare
       if (w.stato !== 'aperto') { if (imp.fermaDa === undefined || imp.riapreDa !== undefined || salto) { imp.fermaDa = ora + (salto ? 4 : prima === 'aperto' && w.stato === 'chiuso' ? 0 : ULTIMI); imp.riapreDa = undefined } } // salto: ci sei salito tu e il convoglio si è rimesso in fase
