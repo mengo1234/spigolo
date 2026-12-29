@@ -12,6 +12,9 @@ import { SuoniGioco } from './suoni-gioco.js'
 import { Vassoio, Pila, DURATA } from './lavoretto.js'
 import { limita } from './corpo.js'
 import { PIANO, DAVANTI } from './oste.js'
+import { commento, offerta, vendi } from './selvaggina.js'
+/** Chi si serve nella ciotola: la posata scende più ripida. */
+const fonda = (id) => id === 'canederli' || id === 'selvaggina'
 
 const sfuma = (a, b, x) => { const t = limita((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) }
 const ICO = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`
@@ -75,20 +78,20 @@ export class Locanda {
 
   // ───────── le schede
   carte(id = null) {
-    const M = menu(this.posto.nome, { monete: this.io.monete ?? 0, energia: this.fiato.energia, zaino: this.fiato.v.zaino, giro: this.giro }); this.voci = M; this.i = Math.max(0, id ? M.findIndex((q) => q.id === id) : 0)
+    const M = menu(this.posto.nome, { vita: this.fiato.v, monete: this.io.monete ?? 0, energia: this.fiato.energia, zaino: this.fiato.v.zaino, giro: this.giro }); this.voci = M; this.i = Math.max(0, id ? M.findIndex((q) => q.id === id) : 0)
     this.giostra.replaceChildren(...M.map((q, i) => {
       const b = document.createElement('div'); b.className = `carta${q.casa ? ' casa' : ''}${q.caro || q.pieno ? ' caro' : ''}`; b.setAttribute('role', 'button'); b.setAttribute('aria-label', `${q.nome}${q.prezzo ? `, ${q.prezzo} monete` : ''}`)
-      const foto = CIBI[q.id] || q.id === 'lavoro' ? fotografa(this.scena.r, q.id === 'lavoro' ? 'piatto' : q.id) : null
+      const foto = CIBI[q.id] || q.id === 'lavoro' || q.id === 'carne' ? fotografa(this.scena.r, q.id === 'lavoro' ? 'piatto' : q.id === 'carne' ? 'pacco' : q.id) : null
       if (foto) { const c = document.createElement('canvas'); c.width = c.height = foto.width; const x = c.getContext('2d'); if (q.id === 'lavoro') for (let k = 4; k >= 0; k--) x.drawImage(foto, 24 + 6 * Math.sin(k * 2), 90 - 60 + k * 17, 272, 272); else x.drawImage(foto, 0, 0); b.append(c) } else b.insertAdjacentHTML('beforeend', `<div class="fig">${DISEGNI.esci}</div>`)
       const n = document.createElement('b'); n.textContent = q.nome; b.append(n)
       const f = CIBI[q.id] ? rende(q.id, this.posto.nome) : 0, moneta = '<svg class="ico"><use href="#i-moneta"/></svg>'
-      b.insertAdjacentHTML('beforeend', `<div class="r">${q.id === 'esci' ? '' : `<span class="p">${q.id === 'lavoro' ? `+25${moneta}` : q.offerto ? 'Offre la casa' : `${q.prezzo}${moneta}`}</span>`}${f ? `<span class="f">${q.tipo === 'zaino' ? DISEGNI.zaino : ''}${fulmini(f)}</span>` : ''}</div>`)
+      b.insertAdjacentHTML('beforeend', `<div class="r">${q.id === 'esci' ? '' : `<span class="p">${q.id === 'lavoro' ? `+25${moneta}` : q.id === 'carne' ? `+${q.incassa}${moneta}` : q.offerto ? 'Offre la casa' : `${q.prezzo}${moneta}`}</span>`}${f ? `<span class="f">${q.tipo === 'zaino' ? DISEGNI.zaino : ''}${fulmini(f)}</span>` : ''}</div>`)
       b.onclick = (e) => { e.stopPropagation(); if (this.fase !== 'menu') return; if (i === this.i) vivo.manda('comando', { che: 'si', giu: true, dx: 0, dy: 0, da: 'dito' }); else { this.i = i; this.disponi(); this.A.suono.nota(620, 0.06, 0.07) } }; return b
     })); this.disponi()
   }
   disponi() {
     const n = this.voci.length; [...this.giostra.children].forEach((b, i) => { let q = i - this.i; if (q > n / 2) q -= n; if (q < -n / 2) q += n; const l = Math.abs(q); b.style.transform = `translateX(${q * 74}%) scale(${l ? 0.72 : 1})`; b.style.opacity = l > 1 ? 0 : l ? 0.75 : 1; b.style.zIndex = 5 - l; b.style.pointerEvents = l > 1 ? 'none' : 'auto'; b.setAttribute('aria-current', !l) })
-    const v = this.voci[this.i]; this.bSi.firstElementChild.textContent = { esci: 'Vado', lavoro: 'Ci sto' }[v.id] ?? 'Prendo'
+    const v = this.voci[this.i]; this.bSi.firstElementChild.textContent = { esci: 'Vado', lavoro: 'Ci sto', carne: 'Vendo' }[v.id] ?? 'Prendo'
   }
 
   /** Le levette nel menu: destra e sinistra scorrono, tenendole si continua. */
@@ -104,7 +107,7 @@ export class Locanda {
     if (che === 'no') { this.i = (this.i + 1) % this.voci.length; this.disponi(); this.A.suono.nota(620, 0.06, 0.07) } else if (che === 'si') this.prendi(this.voci[this.i]); else if (che === 'usa') this.esci()
   }
   prendi(v) {
-    if (v.id === 'esci') return this.esci(); if (v.id === 'lavoro') return this.lavora()
+    if (v.id === 'esci') return this.esci(); if (v.id === 'lavoro') return this.lavora(); if (v.id === 'carne') return this.vende()
     if (v.caro || v.pieno) { const b = this.giostra.children[this.i]; b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); this.A.suono.nota(180, 0.18, 0.14); if (!this.sentito[v.pieno ? 'p' : 'c']) { this.sentito[v.pieno ? 'p' : 'c'] = 1; this.dici(v.pieno ? 'Lo zaino è pieno' : (this.io.monete ?? 0) < 14 ? 'Non ti bastano. Mi aiuti coi piatti?' : 'Non ti bastano le monete') } return }
     if (v.offerto) this.giro.offerto = true; if (v.prezzo) this.A.moneta(-v.prezzo); this.giro.preso = true; vivo.manda('acquisto', { id: v.id, prezzo: v.prezzo })
     this.gioco.cubo(); this.id = v.id; this.t = 0; this.colpi = 0; this.box.classList.add('tavola')
@@ -118,6 +121,19 @@ export class Locanda {
   }
   pezzo(id) { let m = this.pezzi.get(id); if (!m) this.pezzi.set(id, (m = modello(id))); return m }
 
+  /** I pacchi sul banco: l'oste li guarda, dice la sua, paga e li porta via. */
+  vende() {
+    const v = this.fiato.v, r = this.posto.nome, testo = commento(offerta(v, r), r, v), O = vendi(v, r); if (!O) { this.dici(testo); this.A.suono.nota(180, 0.18, 0.14); return }
+    this.fiato.salva(); this.fase = 'vende'; this.t = 0; this.colpi = 0; this.incassa = O.monete; this.frase = testo; this.box.classList.add('tavola'); this.corpo.vai('banco', 0.3); this.banco.fai('aspetta')
+    this.pacchi = O.pacchi.map((p, i) => { const o = modello('pacco'), s = Math.max(0.5, Math.cbrt(p.kg / 6)) * 0.86; o.scale.setScalar(s); o.userData.a = [-0.19 + 0.27 * (i % 2) - (O.pacchi.length < 2 ? -0.13 : 0), PIANO + (i > 1 ? 0.105 * s : 0), DAVANTI[1] - 0.06]; this.banco.G.add(o); return o })
+  }
+  vendendo(t) {
+    this.pacchi.forEach((o, i) => { const [x, y, z] = o.userData.a, k = sfuma(0.08 * i, 0.4 + 0.08 * i, t), via = sfuma(1.75 + 0.1 * i, 2.35 + 0.1 * i, t); o.position.set(x, y + 0.22 * (1 - k) - 0.5 * via * via, z + 0.3 * (1 - k) - 0.62 * via); o.rotation.y = 0.25 - 0.5 * (i % 2) })
+    if (this.colpi < 1 && t > 0.42) { this.colpi = 1; this.gioco.neve(); this.dici(this.frase) } if (this.colpi < 2 && t > 1.6) { this.colpi = 2; this.A.moneta(this.incassa); this.A.avviso(`+${this.incassa}`, 'bene', 1500, { figura: 'moneta' }); this.gioco.premio(); vivo.manda('carne-venduta', { monete: this.incassa, rifugio: this.posto.nome }) }
+    if (t > 2.55) { this.portaVia(); this.apri() }
+  }
+  portaVia() { for (const o of this.pacchi ?? []) o.removeFromParent(); this.pacchi = null }
+
   lavora() { this.giro.lavorato = true; this.fase = 'lavoro'; this.t = 0; this.spinta = 0; this.V = new Vassoio(); this.pila = new Pila(); this.corpo.nascondi(); this.corpo.vai('vassoio', 0.5); this.box.classList.add('tavola', 'lavoro'); this.dici('Tienili dritti!'); this.giraCam = 0 }
 
   esci() { this.fase = 'esce'; this.t = 0; this.box.classList.remove('su'); this.nero.classList.add('su'); this.dici(['Buona discesa!', 'Torna presto!', 'Occhio alle curve!'][Math.floor(Math.random() * 3)]); this.banco.fai('saluta') }
@@ -129,7 +145,7 @@ export class Locanda {
   }
   /** Tutto com'era, da qualunque punto della scena. */
   sgombra() {
-    if (!this.attiva) return; this.attiva = false; this.cartelli = rimettiBollini(this.cartelli); this.dita.finisce(); this.riunisci(); this.fase = null; this.k = 0; this.scelta.azzera(); this.box.className = ''; this.nero.classList.remove('su'); document.body.classList.remove('inLocanda'); this.banco.oste.lascia(); this.pila?.togli(); this.pila = null; for (const m of this.pezzi.values()) m.removeFromParent(); this.giostra.replaceChildren(); this.banco.fai('calmo'); vivo.lascia('rifugio')
+    if (!this.attiva) return; if (this.pacchi) { if (this.colpi < 2) this.A.moneta(this.incassa); this.portaVia() } this.attiva = false; this.cartelli = rimettiBollini(this.cartelli); this.dita.finisce(); this.riunisci(); this.fase = null; this.k = 0; this.scelta.azzera(); this.box.className = ''; this.nero.classList.remove('su'); document.body.classList.remove('inLocanda'); this.banco.oste.lascia(); this.pila?.togli(); this.pila = null; for (const m of this.pezzi.values()) m.removeFromParent(); this.giostra.replaceChildren(); this.banco.fai('calmo'); vivo.lascia('rifugio')
   }
 
   passo(dt, m) {
@@ -140,6 +156,7 @@ export class Locanda {
     if (this.fase === 'entra') { if (t > 0.34 && !this.k) this.metti(); // il nero si apre quando chi serve è già lì, vestita e con le mani sue (al massimo due secondi e mezzo in più)
       if (t > 0.5 && !this.visti && (this.banco.oste.vicino || t > 3)) { this.visti = t; this.nero.classList.remove('su'); this.banco.fai('saluta') } const v = this.visti ? t - this.visti : 0; if (v > 0.2 && !this.sentito.s) { this.sentito.s = 1; this.saluto() } if (v > 0.85) this.apri() }
     else if (this.fase === 'menu') { if (m?.leva) this.leva(m.sterzo ?? 0, dt); const q = this.scelta.passo(m, dt); this.bSi.style.setProperty('--k', q.verso > 0 ? q.k.toFixed(2) : 0); this.bNo.style.setProperty('--k', q.verso < 0 ? q.k.toFixed(2) : 0) }
+    else if (this.fase === 'vende') this.vendendo(t)
     else if (this.fase === 'serve') this.serve(t)
     else if (this.fase === 'tavola') this.tavola(t)
     else if (this.fase === 'riempie') this.riempie(t)
@@ -169,10 +186,10 @@ export class Locanda {
       una(10, F, () => { K.viso.fai('sorride'); corpoVai(this, 'banco', 0.5); K.posa(1, casa, 10); if (caldo) K.riposo(0) }); una(11, F + 0.52, () => { K.lascia(1); this.pulisce() })
     } else {
       const posata = id === 'tagliere' ? 'fetta' : id === 'strudel' ? 'forchetta' : 'boccone', f = this.pezzo(posata), nome = posata === 'fetta' ? 'speck' : 'posata', n = Math.floor((t - 1.05) / GIRO_MORSO), u = t - 1.05 - n * GIRO_MORSO, quanti = Math.max(1, Math.floor((D - 0.6) / GIRO_MORSO))
-      una(1, 0.5, () => { corpoVai(this, 'raccoglie', 0.4); K.gettoni(0); if (posata !== 'fetta') { f.userData.boccone.visible = false; f.visible = true; this.banco.G.add(f); f.position.set(0.3, PIANO + 0.004, 0.16); f.quaternion.copy(verso([-0.35, 0, -0.94])); K.prende(1, f, nome, { scosta: [0.03, 0.06, 0.03] }) } K.appoggia(0, id === 'canederli' ? -0.055 : -0.08, id === 'canederli' ? 0.2 : 0.21, -0.55) }); una(2, 0.75, () => this.dici(C.detto))
+      una(1, 0.5, () => { corpoVai(this, 'raccoglie', 0.4); K.gettoni(0); if (posata !== 'fetta') { f.userData.boccone.visible = false; f.visible = true; this.banco.G.add(f); f.position.set(0.3, PIANO + 0.004, 0.16); f.quaternion.copy(verso([-0.35, 0, -0.94])); K.prende(1, f, nome, { scosta: [0.03, 0.06, 0.03] }) } K.appoggia(0, fonda(id) ? -0.055 : -0.08, fonda(id) ? 0.2 : 0.21, -0.55) }); una(2, 0.75, () => this.dici(C.detto))
       una(3, 0.95, () => { if (posata !== 'fetta') K.stringe(1, f, nome) })
       if (t > 1.05 && n < quanti) {
-        if (this.giroM !== n) { this.giroM = n; this.tempo = 0; corpoVai(this, 'raccoglie', 0.3); const q = p.position, g = this.doveMorde(id, n, quanti); if (posata === 'fetta') { const k = p.userData.fette; this.presaF = k[k.length - 1 - n]; if (n) f.removeFromParent(); K.mani[1].cosa = null; K.mani[1].nome = 'speck'; K.posa(1, (M) => M.compose(V1.set(q.x + g[0], q.y + g[1], q.z + g[2]), verso([0.25, 0.3, 0.9]), UNO), 12) } else K.posa(1, (M) => { const z = verso(id === 'canederli' ? [-0.62, -0.62, -0.5] : [-0.5, -0.74, -0.45], [-0.3, 1, -0.2], Q1); M.compose(V2.set(q.x + g[0], q.y + g[1], q.z + g[2]).sub(V1.set(0, 0.004, 0.066).applyQuaternion(z)), z, UNO) }, 12) }
+        if (this.giroM !== n) { this.giroM = n; this.tempo = 0; corpoVai(this, 'raccoglie', 0.3); const q = p.position, g = this.doveMorde(id, n, quanti); if (posata === 'fetta') { const k = p.userData.fette; this.presaF = k[k.length - 1 - n]; if (n) f.removeFromParent(); K.mani[1].cosa = null; K.mani[1].nome = 'speck'; K.posa(1, (M) => M.compose(V1.set(q.x + g[0], q.y + g[1], q.z + g[2]), verso([0.25, 0.3, 0.9]), UNO), 12) } else K.posa(1, (M) => { const z = verso(fonda(id) ? [-0.62, -0.62, -0.5] : [-0.5, -0.74, -0.45], [-0.3, 1, -0.2], Q1); M.compose(V2.set(q.x + g[0], q.y + g[1], q.z + g[2]).sub(V1.set(0, 0.004, 0.066).applyQuaternion(z)), z, UNO) }, 12) }
         const fatto = (k, quando, fa) => { if (u >= quando && this.tempo < k) { this.tempo = k; fa() } }
         fatto(1, 0.42, () => { morsicato(p, (n + 1) / quanti * 0.985); if (posata === 'fetta') { this.presaF.visible = false; f.visible = true; morsicato(f, 0); this.banco.G.add(f); this.presaF.geometry.computeBoundingBox(); f.position.copy(this.presaF.geometry.boundingBox.getCenter(V1).applyQuaternion(p.quaternion).add(p.position)); f.quaternion.copy(verso([0.25, 0.3, 0.9])); K.stringe(1, f, 'speck') } else f.userData.boccone.visible = true; corpoVai(this, 'mangia', 0.34); K.porta(1, (M) => { const z = posata === 'fetta' ? verso([0.35, 0.1, 0.9], [0.1, 1, 0.35], Q1) : verso([-0.9, 0.06, 0.43], [0, 1, 0.12], Q1); M.compose(V1.copy(K.labbra).sub(V2.set(...(posata === 'fetta' ? [-0.03, 0.006, 0] : [0, 0.006, 0.06])).applyQuaternion(z)), z, UNO) }, 11) })
         fatto(1.5, 0.62, () => K.viso.fai('apre')); fatto(2, 0.9, () => { K.viso.fai('mastica'); if (posata === 'fetta') morsicato(f, 0.55); else f.userData.boccone.visible = false; this.gioco.soffio(1900, 700, 0.12, 0.13, { q: 2 }) }); if (posata === 'fetta') fatto(3, 1.02, () => { morsicato(f, 1) })
@@ -185,7 +202,7 @@ export class Locanda {
   solo(p) { const a = p.userData.accanto; if (a.parent === p) { this.accanto = a; this.suo = p; this.banco.G.add(a); a.position.copy(p.position); a.quaternion.copy(p.quaternion) } return p }
   riunisci() { if (this.accanto) { this.suo.add(this.accanto); this.accanto.position.set(0, 0, 0); this.accanto.quaternion.identity(); this.accanto = this.suo = null } }
   /** Dove affonda la posata, dal centro del piatto. */
-  doveMorde(id, n, tot) { const k = n / tot; if (id === 'canederli') { const c = [[0.028, 0.0545, 0.013], [-0.026, 0.0545, 0.01], [0.0015, 0.055, -0.0325]][Math.min(2, Math.floor(k * 3))]; return [c[0] + 0.012, c[1] + 0.008, c[2] + 0.006] } if (id === 'strudel') { const s = 0.034 - 0.09 * k; return GIRA_V.set(-0.006 + s * Math.sin(1.15), 0.034, -0.008 + s * Math.cos(1.15)).applyAxisAngle(ASSE, 0.5).toArray() } return GIRA_V.set(-0.06, 0.036, -0.05 + (6 - n) * 0.0152).applyAxisAngle(ASSE, 0.5).toArray() }
+  doveMorde(id, n, tot) { const k = n / tot; if (fonda(id)) { const c = [[0.028, 0.0545, 0.013], [-0.026, 0.0545, 0.01], [0.0015, 0.055, -0.0325]][Math.min(2, Math.floor(k * 3))]; return [c[0] + 0.012, c[1] + 0.008, c[2] + 0.006] } if (id === 'strudel') { const s = 0.034 - 0.09 * k; return GIRA_V.set(-0.006 + s * Math.sin(1.15), 0.034, -0.008 + s * Math.cos(1.15)).applyAxisAngle(ASSE, 0.5).toArray() } return GIRA_V.set(-0.06, 0.036, -0.05 + (6 - n) * 0.0152).applyAxisAngle(ASSE, 0.5).toArray() }
   /** Il dorso della mano sulla bocca, e di nuovo giù. */
   pulisce() { const K = this.dita; K.alla(1, (p, q) => { verso([0.86, -0.42, 0.18], [0.25, 0.3, -0.9], q); p.copy(K.labbra).add(V1.set(0.03 + 0.03 * Math.sin(K.t * 9), -0.012, -0.035)) }, 'sciolta', 12) }
   /** Quello che compri per strada vola nello zaino. */

@@ -1,0 +1,73 @@
+// La carne presa sul posto: a piedi, accanto a un animale fermo a terra, ci si china, si lavora di coltello e un pacco di carta con lo spago finisce nello zaino.
+// Un pacco per volta. La camera resta la sua e il taglio lo coprono schiena e mani. Col sangue spento niente coltello: solo il pacco.
+// Quanta, quanto vale e chi non si tocca mai: selvaggina.js.
+import * as THREE from 'three'
+import { vivo } from './vivo.js'
+import { dentro } from './sopravvivi.js'
+import { modello } from './cibi.js'
+import { materia, pezzo, velo, ricco, fondiMaterie } from './scultura.js'
+import { liscio, misto } from './posa-piedi.js'
+import { daCarne, infila, liberi, resa, sequestra, SELVAGGINA } from './selvaggina.js'
+
+const COL_COLTELLO = 2.7, SENZA = 1.6, M = new THREE.Matrix4(), UNO = new THREE.Vector3(1, 1, 1)
+/** Il coltello da tasca: manico di corno, lama corta. La lama va verso −z, il filo in giù, come vuole la presa «coltello». */
+function coltello() {
+  const lama = velo((u, v) => { const a = u * Math.PI * 2, z = -0.055 - v * 0.098, punta = 1 - Math.max(0, (v - 0.55) / 0.45) ** 2.2, c = Math.cos(a), s = Math.sin(a); return [c * 0.0013 * (s > 0 ? 1 : 1 + s * 0.85), s > 0 ? s * 0.006 * (0.35 + 0.65 * punta) : s * 0.011 * punta, z] }, 24, 30)
+  const manico = velo((u, v) => { const a = u * Math.PI * 2, k = 0.86 + 0.16 * Math.sin(v * Math.PI) + 0.1 * Math.max(0, v - 0.8) * 5; return [Math.cos(a) * 0.0082 * k, Math.sin(a) * 0.0115 * k, -0.055 + v * 0.108] }, 28, 26)
+  return new THREE.Mesh(fondiMaterie([materia(lama, '#cfd6dc', { ruvido: 0.24, metallo: 1, doppio: true }), materia(manico, '#5a3b22', { tipo: 'legno', ruvido: 0.5, scala: 2, doppio: true }), materia(pezzo(0.019, 0.026, 0.006, 0.002).translate(0, 0, -0.056), '#b08a45', { ruvido: 0.3, metallo: 1 })]), ricco())
+}
+
+export class Raccolta {
+  /** I: chi va in giro a piedi (in-giro.js). */
+  constructor(I) {
+    this.I = I; this.conti = new WeakMap(); this.botti = []; I.P.offri((x, z) => this.offerta(x, z))
+    vivo.su('animale', ({ rif, stato, come }) => { if (!rif || !SELVAGGINA[rif.nome] || (stato !== 'ferito' && stato !== 'morto')) return; const q = this.conta(rif); if (come === 'sparo') q.colpi++; if (stato === 'morto') q.quando = I.t })
+    vivo.su('botto', ({ x, z, tipo }) => { if (tipo === 'neve') return; this.botti.push([x, z, I.t]); if (this.botti.length > 12) this.botti.shift() })
+    const via = () => { const v = this.v, n = v ? sequestra(v) : 0; if (!n) return; dentro().fiato.salva(); setTimeout(() => I.avviso?.('Carne sequestrata', 'info', 2600), 2800) }; vivo.su('arresto', via); vivo.su('fermo', via)
+  }
+  get v() { return dentro()?.fiato.v }
+  conta(b) { let q = this.conti.get(b); if (!q) this.conti.set(b, (q = { colpi: 0, presi: 0, quando: -1 })); return q }
+  /** Che cosa c'è ancora da prendere da questo animale. */
+  resta(b) { if (!daCarne(b)) return null; const q = this.conta(b); q.resa ??= resa(b.nome, { colpi: Math.max(1, q.colpi), botto: q.quando >= 0 && this.botti.some(([x, z, t]) => Math.abs(t - q.quando) < 0.8 && Math.hypot(x - b.x, z - b.z) < 9) }); return q.resa.pezzi > q.presi ? q : null }
+  /** Fermo davvero: chi rotola o cade ancora non si tocca. */
+  giace(b) { return !b.ruzzola && !b.nascosto && !b.via3 && (b.crollo ? b.crollo.fermo || (b.crollo.t > 1.2 && b.crollo.andatura < 0.12) : !b.C || Math.abs(b.y - this.I.M.altezza(b.x, b.z)) < 0.5) }
+  offerta(x, z) {
+    const I = this.I, A = I.M.animali, S = I.S; if (!A || !S || !this.v || I.fase || I.mano || I.P.porta || S.d.caduta || S.d.v > 2.4 || !I.puo(S)) return null; let m = null, l = 9
+    for (const L of [A.vivi, A.uccelli]) for (const b of L ?? []) if (!b.vivo) { const d = Math.hypot(b.x - x, b.z - z); if (d < 2.6 && d < l && Math.abs(b.y - I.P.y) < 1.4 && this.giace(b) && this.resta(b)) { l = d; m = b } }
+    return m ? { x: m.x, z: m.z, r: 2.6, prima: -0.4, figura: 'pacco', nome: `Prendi la carne ${SELVAGGINA[m.nome].di}`, fai: () => this.comincia(m) } : null
+  }
+  comincia(b) {
+    const I = this.I, d = I.P.d; if (liberi(this.v) < 1) { I.avviso?.('Zaino pieno', 'occhio', 1700); I.suona('legno', 0.3); return }
+    const a = Math.atan2(b.x - d.x, d.z - b.z), D = Math.hypot(b.x - d.x, b.z - d.z), l = D - 0.5 - 0.45 * Math.min(0.6, b.S.raggio); I.pugni.azzera()
+    I.P.porta = { x: d.x + Math.sin(a) * l, z: d.z - Math.cos(a) * l, rotta: a, fine: () => { if (this.resta(b)) I.fase = { che: 'taglia', t: 0, b, lama: I.X.azione?.io?.sangue !== false } } }
+  }
+  /** Un istante della fase. */
+  avanti(F, dt) {
+    const I = this.I, D = F.lama ? COL_COLTELLO : SENZA, b = F.b; if (I.S.d.caduta) { I.fase = null; return }
+    if (F.lama && F.t > 0.55 && F.t < 1.5 && F.t > (F.suono ?? 0)) { F.suono = F.t + 0.34; I.suona('neve', 0.16) }
+    if (!F.preso && F.t > D - 1.05) { F.preso = true; this.prende(b) } if (!F.dentro && F.t > D - 0.28) { F.dentro = true; I.suona('attacco', 0.35) } if (F.t > D) I.fase = null
+  }
+  prende(b) {
+    const I = this.I, v = this.v, q = this.resta(b); if (!q || !infila(v, b.nome, q.resa.q)) return; q.presi++; dentro().fiato.salva(); this.kg = SELVAGGINA[b.nome].kg; I.suona('neve', 0.3)
+    if (SELVAGGINA[b.nome].pezzi < 2) { b.via3 = true; b.nascosto = true; b.visto = false } else this.segno(b, q.presi)
+    vivo.manda('carne', { specie: b.nome, kg: this.kg, x: b.x, z: b.z }); const z = I.X.azione?.carabinieri; if (z?.testimoni?.(b.x, b.z) >= 1) vivo.manda('reato', { tipo: 'animale', x: b.x, z: b.z, gravita: 0.7, chi: 'animale' })
+  }
+  /** Dove hai preso il pezzo il pelo resta aperto, un po' più largo ogni volta. */
+  segno(b, n) { const A = this.I.M.animali, C = b.C; if (!A?.sangue || !C?.P) return; const d = this.I.P.d, i = n % 2 ? 2 : 1; if (!b.ferita?.[3]) A.apri(b, C.P[i * 3] + (d.x - C.P[i * 3]) * 0.12, C.P[i * 3 + 1] + 0.05, C.P[i * 3 + 2] + (d.z - C.P[i * 3 + 2]) * 0.12); if (b.ferita) b.ferita[3] = Math.min(0.24 * C.O.anca + 0.02, b.ferita[3] + 0.035 * C.O.anca) }
+
+  // ───────── Il corpo e le cose in mano
+  posa(f, F, p) {
+    const D = f.lama ? COL_COLTELLO : SENZA, t = f.t, c = liscio(0, 0.42, t) * (1 - liscio(D - 0.75, D - 0.2, t)), su = liscio(D - 1.05, D - 0.8, t), alto = 0.16 + Math.min(0.2, f.b.S.peso * 0.002), sega = f.lama ? Math.sin(t * 13) * liscio(0.45, 0.7, t) * (1 - liscio(1.4, 1.62, t)) : 0, dietro = liscio(D - 0.55, D - 0.2, t) * (1 - liscio(D - 0.12, D, t))
+    F.a[1] -= 0.4 * c; F.a[2] += 0.1 * c; misto(F.su, [0, 0.64, -0.72], c); misto(F.fr, [0, -0.72, -0.68], c); F.te[0] += 24 * c
+    const k = Math.max(c, su * (1 - liscio(D - 0.18, D, t))), y = alto + (0.82 - alto) * liscio(D - 0.8, D - 0.45, t), z = -0.46 + 0.1 * su
+    misto(F.m[0], [-0.13 - 0.02 * sega, y + 0.01, z - 0.03], k); misto(F.m[1], [0.12 + 0.035 * sega, y + 0.035 * (1 - su), z + 0.045 * sega], k * (1 - dietro)); misto(F.g[0], [-0.8, -0.35, 0.3], k); misto(F.g[1], [0.85, -0.25, 0.3], k)
+    if (dietro > 0) { misto(F.m[1], [0.3 + F.a[0], F.a[1] + 0.42, 0.16], dietro); misto(F.g[1], [0.8, 0.3, 0.1], dietro) }
+    if (f.lama && t > 0.3 && t < D - 1.05) (p.mani ??= ['sciolta', 'sciolta'])[1] = 'coltello'
+  }
+  /** Dopo il corpo: coltello e pacco seguono le mani vere. */
+  dopo(tu) {
+    const f = this.I.fase, si = f?.che === 'taglia', D = f?.lama ? COL_COLTELLO : SENZA, lama = si && f.lama && f.t > 0.34 && f.t < D - 1.08, pacco = si && f.preso && f.t < D - 0.26
+    if (lama && tu.dita?.pronte) { const o = (this.coltello ??= coltello()); o.castShadow = true; if (o.parent !== tu.gruppo) tu.gruppo.add(o); tu.dita.dove(1, 'coltello', M); M.decompose(o.position, o.quaternion, o.scale); o.scale.copy(UNO) } if (this.coltello) this.coltello.visible = lama
+    if (pacco) { const o = (this.pacco ??= modello('pacco')), m = tu.punti?.manine; if (o.parent !== tu.gruppo) tu.gruppo.add(o); const s = Math.max(0.5, Math.cbrt((this.kg ?? 5) / 6)) * liscio(D - 1.05, D - 0.9, f.t); o.scale.setScalar(Math.max(0.01, s)); if (m) { o.position.copy(m[0]).lerp(m[1], 0.5 + 0.5 * liscio(D - 0.6, D - 0.3, f.t)); o.position.y -= 0.05 * s } o.rotation.set(0.2, 0.15, 0) } if (this.pacco) this.pacco.visible = !!pacco
+  }
+}
