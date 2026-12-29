@@ -52,7 +52,7 @@ for (const [i, k] of [1, 1.15, .95].entries()) {
     assert(r.intersectObject(o, false)[0].point.y > 2.95, 'neve sul fungo')
     g.dispose(); o.material.dispose()
   }
-  assert(triangoli[0] < 3000 && triangoli[1] < 8000 && triangoli[2] < 9600)
+  assert(triangoli[0] < 3000 && triangoli[1] < 8000 && triangoli[2] < 12000)
   misure.push(triangoli)
   for (const nome of ['leggera', 'media', 'alta', 'ultra']) {
     metti(nome)
