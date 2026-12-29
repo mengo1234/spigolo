@@ -30,6 +30,8 @@ export function ciSta(mondo, { x, z, rot }) {
   for (const [a, b] of [...PIANTA, ...OCCHIO]) if (mondo.paese?.urto(x + a * k + b * s, z - a * s + b * k)) return false
   return true
 }
+/** Davanti al banco si arriva e si ordina: niente sci in rastrelliera, cestini o motoslitte fra chi compra e l'oste. Punti fitti: a due metri l'uno dall'altro una rastrelliera ci passava in mezzo. */
+export function davantiLibero(mondo, { x, z, rot }) { const s = Math.sin(rot), k = Math.cos(rot); for (let b = 0.7; b <= 4.2; b += 0.7) for (let a = -2.1; a <= 2.11; a += 0.7) if (mondo.urto(x + a * k + b * s, z - a * s + b * k)) return false; return true }
 export function cercaPosto(mondo, c, { feste = [], sgombro = () => true } = {}) {
     const [mezza, da, a] = c.piazzale ?? [10.5, -5, 11], s = Math.sin(c.rot), k = Math.cos(c.rot), P = {}
     let meglio = null
@@ -44,7 +46,7 @@ export function cercaPosto(mondo, c, { feste = [], sgombro = () => true } = {}) 
       if (alto - basso > 1.5) return
       if (c.terra && !ciSta(mondo, { x, z, rot: Math.atan2(x - c.p[0], z - c.p[1]) })) return
       const voto = (alto - basso) * 9 + Math.max(0, -m - 9) * 0.6 + fatica
-      if (!meglio || voto < meglio.voto) meglio = { voto, x, z, margine: m }
+      if ((!meglio || voto < meglio.voto) && davantiLibero(mondo, { x, z, rot: Math.atan2(x - c.p[0], z - c.p[1]) })) meglio = { voto, x, z, margine: m }
     }
     for (let v = a + 2.2; v <= a + 26; v += 1.6) for (let u = -mezza - 10; u <= mezza + 10; u += 1.7) prova(u, v, (v - a) * 0.12 + Math.abs(u) * 0.08)
     for (let v = da; v <= a + 2; v += 1.8) for (const l of [-1, 1]) for (let u = mezza + 3.5; u <= mezza + 22; u += 1.7) prova(l * u, v, 2 + (u - mezza) * 0.12)
