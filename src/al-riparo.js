@@ -7,6 +7,7 @@ import { PorteVive } from './porta-viva.js'
 import { nevica, scuoti } from './manto-gente.js'
 import { copri, DISEGNO, INDICE, POSTO } from './persone-corpo.js'
 import { orlo } from './cappuccio-su.js'
+import { ARIA_VIVA } from './spruzzi.js'
 import { cambia } from './panico-piedi.js'
 import { lascia, lasciaPanca } from './lascia-panca.js'
 
@@ -97,10 +98,10 @@ export function posataSulTavolo(M, S, alto, k) {
 }
 
 export class AlRiparo {
-  constructor(persone) { this.vive = new PorteVive(); this.P = persone; this.nevica = false; this.t = 0; this.volta = 0 }
+  constructor(persone) { this.vive = new PorteVive(); this.P = persone; this.nevica = this.tira = false; this.vento = 0; this.t = 0; this.volta = 0 }
   passo(dt) {
     const n = this.P.mondo?.nevicata?.cade ?? 0; this.t += dt; nevica(n, dt); this.vive.passo(dt)
-    const era = this.nevica; const C = this.P.mondo?.cielo, su = C?.fronte?.allarme(C.qui[0], C.qui[2]) ?? 0 /* si copre già quando il muro è vicino */; if (n > .30 || su > .75) this.nevica = true; else if (n < .08 && su < .1) this.nevica = false; if (era !== this.nevica) this.volta++
+    const era = this.nevica; const C = this.P.mondo?.cielo, su = C?.fronte?.allarme(C.qui[0], C.qui[2]) ?? 0 /* si copre già quando il muro è vicino */; if (n > .30 || su > .75) this.nevica = true; else if (n < .08 && su < .1) this.nevica = false; const tirava = this.tira; const w = C?.qui && ARIA_VIVA.campo?.soffio(C.qui[0], C.qui[2], 1.4), v = w ? Math.hypot(w[0], w[2]) : 0; this.vento += (v - this.vento) * (1 - Math.exp(-dt / (v > this.vento ? 3 : 40))); /* m/s: una raffica si sente subito, e ci si scopre solo quando è calma da un pezzo */ if (this.vento > 4.2) this.tira = true; else if (this.vento < 2.2) this.tira = false; if (era !== this.nevica || !this.nevica && tirava !== this.tira) this.volta++
   }
   /** Le porte del rifugio a cui appartiene il gruppo, nel sistema del gruppo: [x, z, verso fuori x, z]. */
   porte(g) {
@@ -118,6 +119,7 @@ export class AlRiparo {
     const c = p.cop, d = p.d, r = caso(p.seme * 3.7 + this.volta * 11.3), occupato = d.sul || ['dj', 'fisa', 'male', 'gioca', 'angelo', 'dorme', 'sdraio'].includes(d.fa)
     c.volta = this.volta; c.fra = 1 + 15 * caso(p.seme * 1.9 + this.volta * 5.1); c.vuole = null
     if (copioneFisso(d) || p.spec.bambino) return
+    if (!this.nevica && this.tira && !p.dentro) { if (r < .6 && !occupato && c.gi >= 1 && c.alza && c.su < 1) { c.vuole = 'copre'; c.fra += 6 } return } // col vento forte si copre un po' di gente, chi prima e chi dopo; al riparo non va nessuno
     if (!this.nevica) { c.vuole = p.dentro ? 'esce' : c.su > .5 ? 'giu' : null; c.fra += p.dentro ? 10 : 4; return }
     const porta = !occupato && !d.via && r < .42 && this.vicina(p); if (porta) { c.vuole = 'entra'; p.porta = porta; return }
     c.vuole = 'copre'
