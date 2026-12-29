@@ -28,10 +28,10 @@ export class RestiArmi {
   /** Un caricatore (o il serbatoio) che cade: si dà il gruppo del pezzo, se ne fa una copia che condivide le forme. */
   caricatore(pezzo, v) {
     const g = pezzo.clone(true); pezzo.updateWorldMatrix(true, false); pezzo.matrixWorld.decompose(g.position, g.quaternion, g.scale); this.scena.add(g); g.visible = true
-    if (this.C.length >= 5) this.C.shift().g.removeFromParent(); const q = { g, x: g.position.x, y: g.position.y, z: g.position.z, vx: v.x, vy: v.y, vz: v.z, r: 0.012, giro: caso(3, 6), asse: new THREE.Vector3(1, 0, caso(-0.4, 0.4)).normalize(), q: g.quaternion.clone(), t: 0, tipo: 'caricatore' }; this.C.push(q); return q
+    if (this.C.length >= 5) this.C.shift().g.removeFromParent(); const q = { g, x: g.position.x, y: g.position.y, z: g.position.z, vx: v.x, vy: v.y, vz: v.z, r: 0.012, giro: caso(3, 6), asse: new THREE.Vector3(1, 0, caso(-0.4, 0.4)).normalize(), q: g.quaternion.clone(), t: 0, tipo: pezzo.name === 'serbatoio' ? 'serbatoio' : 'caricatore' }; this.C.push(q); return q
   }
   muove(q, dt, asseLungo) {
-    q.t += dt; if (q.ferma) return; if (cadeSulla(q, dt, this.alt)) { const o = this.occhio?.(); this.suoni?.cade?.(q.tipo === 'caricatore' || q.tipo === 'cartuccia' ? q.tipo : 'bossolo', 'neve', o ? Math.hypot(o.x - q.x, o.z - q.z) : 1.5) }
+    q.t += dt; if (q.ferma) return; if (cadeSulla(q, dt, this.alt)) { const o = this.occhio?.(); this.suoni?.cade?.(q.tipo in PROFILI && q.tipo !== 'cartuccia' ? 'bossolo' : q.tipo, 'neve', o ? Math.hypot(o.x - q.x, o.z - q.z) : 1.5) }
     q.q.premultiply(_r.setFromAxisAngle(q.asse, q.giro * dt)); if (q.sdraia) { const l = _a.copy(asseLungo).applyQuaternion(q.q), e = 0.5, n = _n.set(this.alt(q.x - e, q.z) - this.alt(q.x + e, q.z), 2 * e, this.alt(q.x, q.z - e) - this.alt(q.x, q.z + e)).normalize(), m = _m.copy(l).addScaledVector(n, -l.dot(n)); q.ritto = Math.abs(l.dot(n)); if (m.lengthSq() > 1e-4) q.q.premultiply(_r.setFromUnitVectors(l, m.normalize()).slerp(_i, 1 - Math.min(1, dt * 14))) } // si corica lungo il pendio
   }
   passo(dt) {
