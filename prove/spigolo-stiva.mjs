@@ -4,8 +4,9 @@
 // Tempo a passi esatti, tasti veri. Ogni tappa lascia un foglio (la camera di gioco, ogni tanto) e la pagina intera coi comandi nei momenti importanti.
 // Foto nere: la pagina si riapre e la tappa si rifà, due volte al massimo; se resta nera si scrive.
 import puppeteer from 'puppeteer-core'
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { createWriteStream, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { OROLOGIO } from './orologio.js'
+import { chiTiene } from './spigolo-chi-tiene.mjs'
 const DATI = readFileSync(new URL('./spigolo-memoria-lunga-dati.mjs', import.meta.url), 'utf8') + '\n__datiAvvia()\n//# sourceURL=dati45.js'
 const E = process.env, [versione, ...coda] = process.argv.slice(2); if (!['prima', 'dopo'].includes(versione)) { console.error('Uso: node prove/spigolo-unito.mjs prima|dopo [tappa …]'); process.exit(2) }
 const cartella = `${E.USCITE ?? 'prove/uscite/spigolo'}/memoria-${versione}`, t0 = Date.now(), esiti = {}, errori = []; mkdirSync(cartella, { recursive: true })
@@ -82,7 +83,7 @@ const TAPPE = {
       T.giu.clear(); const reali = performance.now() - da; sc.scenaAp.traverse(() => conti++); const I = sc.r.info, t0 = performance.now(); for (let i = 0; i < 2; i++) sc.disegna(1 / 60); const dis = (performance.now() - t0) / 2
       return { k, che, reali: +(reali / 1000).toFixed(0), sim: +(T.ora - ora).toFixed(0), disegna: +dis.toFixed(1), js: Math.round((performance.memory?.usedJSHeapSize ?? 0) / 1e6), geo: I.memory.geometries, tex: I.memory.textures, prog: I.programs.length, nodi: conti, dom: document.querySelectorAll('*').length, salti: T.salti.length, dialoghi: T.dialoghi, dove: T.dove(), scritte: T.scritte().map((e) => (e.id || e.className) + ':' + e.textContent.trim().slice(0, 40)).slice(0, 6), classi: document.body.className }
     }, k)); Object.assign(giri.at(-1), await pulita()); console.log('  dieci', JSON.stringify(giri.at(-1))); if (k === 3) await dove() }
-    await stazioni(); await dove(); const conta = await elenco(); writeFileSync(`${cartella}/dati.json`, JSON.stringify({ giri, conta }, null, 1))
+    await stazioni(); await dove(); const conta = await elenco(); await tiene(); writeFileSync(`${cartella}/dati.json`, JSON.stringify({ giri, conta }, null, 1))
     await pagina('dieci-fine'); const g = (q) => giri.map((o) => o[q]); return { minuti: +(g('sim').reduce((a, b) => a + b, 0) / 60).toFixed(1), js: g('js'), resta: g('resta'), dati: g('dati'), geo: g('geo'), tex: g('tex'), nodi: g('nodi'), dom: g('dom'), disegna: g('disegna'), dialoghi: giri.at(-1).dialoghi, ok: await p.evaluate(() => T.mai === 0 && Number.isFinite(T.d.x + T.d.z + T.d.v)) }
   },
 }
@@ -97,6 +98,15 @@ async function stazioni() {
   const L = await p.evaluate(() => { const M = T.M, q = (n, x, z) => ({ n, x, z }), I = M.impianti; return [q('valle ' + I[0].nome, ...I[0].valle), q('monte ' + I[3].nome, ...I[3].monte), q('valle ' + I.at(-1).nome, ...I.at(-1).valle), ...M.case.filter((c) => /Rinner|Saxner/.test(c.n)).slice(0, 1).map((c) => q(c.n, ...c.p))] })
   for (const [i, l] of L.entries()) { const e = await p.evaluate(async ({ x, z }) => { const { STIVA } = await import('/src/stiva.js'), sc = __s.scena, a0 = STIVA.aMano, m0 = STIVA.msAMano, r0 = STIVA.riaperte; await T.daMonte(x, z, 24, 0); const da = performance.now(); let peggio = 0, pronte = null; for (let k = 0; k < 60; k++) { const t = performance.now(); sc.passo?.length; await T.va(1 / 30); sc.disegna(1 / 60); peggio = Math.max(peggio, performance.now() - t); await T.riposa(30); const manca = [...(sc.stiva?.poste ?? [])].some((p) => p.chi.some((q) => sc.stiva.vicina(q.L))); if (!manca) pronte ??= Math.round(performance.now() - da) } T.pronta(); return { pronte, peggio: Math.round(peggio), aMano: STIVA.aMano - a0, msAMano: Math.round(STIVA.msAMano - m0), riaperte: STIVA.riaperte - r0 } }, l); dice('STIVA arrivo', l.n, JSON.stringify(e)); await pagina('stiva-' + (i + 1)) }
   dice('STIVA fine', JSON.stringify(await S()))
+}
+/** Chi tiene in vita i blocchi che in scena non ci sono: si segnano, si fotografa la memoria e si cerca la strada più corta. Se la fotografia non riesce, il resto della prova vale lo stesso. */
+async function tiene() {
+  const file = `${cartella}/memoria.heapsnapshot`, da = Date.now(); let c
+  try {
+    const q = await p.evaluate(() => { const di = new Set(); __s.scena.scenaAp.traverse((o) => { const g = o.geometry; if (!g) return; for (const a of [...Object.values(g.attributes), g.index, o.instanceMatrix, o.instanceColor, ...Object.values(g.morphAttributes ?? {}).flat()]) { const z = a?.data ?? a; if (z && !Object.getOwnPropertyDescriptor(z, 'array')?.get) di.add(z.array?.buffer) } }); const chiavi = {}; let n = 0; for (const [b, peso, k] of __datiVivi()) { if (di.has(b) || peso < 65536) continue; const t = `ORFANO|${__salite.has(b) ? 'era salita' : 'mai salita'} ${k.replace(/\(?node_modules\/\.vite\/deps\/[^ ]*/g, '(3)').slice(0, 110)}`; chiavi[t] = 1; b.__orfano = Object.keys({ [t]: 1 })[0]; n++ } return n })
+    c = await p.createCDPSession(); const f = createWriteStream(file); c.on('HeapProfiler.addHeapSnapshotChunk', ({ chunk }) => f.write(chunk)); await c.send('HeapProfiler.enable'); await c.send('HeapProfiler.takeHeapSnapshot', { reportProgress: false }); await new Promise((r) => f.end(r)); dice('TIENE', q, 'blocchi segnati, fotografia di', Math.round(statSync(file).size / 1e6), 'MB in', Math.round((Date.now() - da) / 1000), 's')
+    const R = await chiTiene(file, 45); dice('TIENE', R.nodi, 'nodi,', R.trovati, 'blocchi ritrovati'); for (const [k, n] of R.righe) console.log(`TIENE (${n}) ${k.replace('\n', ' §').replace(/ +/g, ' ')}`)
+  } catch (e) { dice('TIENE non riuscita', String(e.message ?? e).slice(0, 300)) } finally { await c?.detach().catch(() => {}); rmSync(file, { force: true }) }
 }
 /** Ogni blocco vivo: se è di una forma in scena, se è mai salito sulla scheda, quanto è lontano chi lo usa. */
 async function dove() { await new Promise((r) => setTimeout(r, 22000)); await pulita(); const R = await p.evaluate(async () => {
