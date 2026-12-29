@@ -81,5 +81,6 @@ Aperti: motoslitta, un salto di 2,67 m a 0,62 s non spiegato, e chi scende su gh
 - **Salto di 2,67 m della motoslitta:** non è fisica (in Node al massimo 12 cm per passo). Prima della prima foto il ciclo vero del browser faceva qualche fotogramma che nessuno registrava; ora la prova ferma il tempo dall'inizio.
 - **Tonfo preteso dove il ghiaccio regge:** nuova scena `sponda` (si scende in piedi, niente tonfo, mai più di 40 cm da terra); `slitta` parte a 13 m/s e affonda al largo.
 - **Testa sott'acqua:** il segno dell'inclinazione della testa era al contrario, a busto steso si guardava il fondo (−87°). Ora lo sguardo è orizzontale.
+- **Una bracciata sola:** passando da rana a stile libero la mano attraversava la spalla e il gomito si ribaltava (fino a 12 m/s, trovato su Linux nel giro 52436535264; le prove di prima passavano per caso). Ora sempre a rana, più svelta quando si spinge: al massimo 5,6 m/s in 16 combinazioni di ritmo e momento.
 - **Bracciata:** le mani arrivano 35 cm oltre le spalle e si aprono fino a 60 cm di lato; busto a 60°, corpo più basso, gambe stese.
 - **Brina:** anche su giacca, maniche, guanti e casco, visibile prima; il fatto `brina` parte da 0,25. Foto da vicino nella prova.

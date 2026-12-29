@@ -79,12 +79,11 @@ export class Nuoto {
   fotogramma(F) {
     F.fissi = F.fusi = null; F.libere = false; const T = this.L.gelo.t, trema = this.L.gelo.tremore; let bac, incl, avanti = 0
     if (this.fase === 'esce') { const [, , su, st, sotto] = chiave(this.te); const w = liscio(0, 0.4, this.te); bac = tra(this.da.bac, H + su, w); incl = tra(this.da.incl, st, w); this.sullOrlo(F, bac, incl, sotto) } else {
-      const f = this.forza, respira = 0.03 * Math.sin(this.t * 1.5), c = this.ciclo, k = liscio(14, 48, this.incl); bac = H - tra(0.3, 0.21, k) + Math.max(-1.5, this.off) + respira; incl = this.incl; const a = incl * Math.PI / 180, S = Math.sin(a), C = Math.cos(a), rolla = 0.3 * k * this.stile * Math.sin(c), gambe = a * 1.12
-      this.tronco(F, bac, a, rolla); const P = (u, l, da) => [l, bac + C * u - S * da, -S * u - C * da] // u lungo il busto, da: davanti al petto
+      const f = this.forza, respira = 0.03 * Math.sin(this.t * 1.5), c = this.ciclo, k = liscio(14, 48, this.incl); bac = H - tra(0.3, 0.21, k) + Math.max(-1.5, this.off) + respira; incl = this.incl; const a = incl * Math.PI / 180, S = Math.sin(a), C = Math.cos(a), gambe = a * 1.12
+      this.tronco(F, bac + 0.045 * f * Math.sin(c + 0.4), a - 0.09 * f * Math.sin(c + 0.4)) /* tirando il petto sale, scivolando scende */; const P = (u, l, da) => [l, bac + C * u - S * da, -S * u - C * da] // u lungo il busto, da: davanti al petto
       for (const i of [0, 1]) {
         const l = i ? 1 : -1, b = c + (i ? Math.PI : 0), su = Math.sin(b), av = Math.cos(b), via = c * 1.0 + (i ? 0.5 : -0.5)
-        const fermo = P(0.18 + 0.05 * Math.sin(via), l * (0.42 + 0.13 * Math.sin(via * 1)), 0.3 + 0.08 * Math.cos(via)), cane = rana(l, c, S * 0.52), stile = [l * (0.29 + 0.08 * Math.max(0, su)), Math.max(H - 0.42, H + 0.02 + 0.36 * su), -S * 0.52 - 0.56 * av - 0.04]
-        const libera = misto(cane, stile, this.stile); { const q = 4 * this.stile * (1 - this.stile); libera[0] += l * 0.2 * q; libera[2] -= 0.22 * q } /* passando da una bracciata all'altra le mani restano lontane dal petto */ F.m[i] = misto(fermo, libera, f); if (F.m[i][1] < 0.1) F.m[i][1] = 0.1; F.g[i] = [l * 0.8, tra(-0.6, 0.45 * Math.max(0, su), f), 0.4]
+        const fermo = P(0.18 + 0.05 * Math.sin(via), l * (0.42 + 0.13 * Math.sin(via * 1)), 0.3 + 0.08 * Math.cos(via)), cane = rana(l, c, S * 0.52) /* una bracciata sola anche a tutta forza, solo più svelta: con scarponi, zaino e giacca zuppa lo stile libero non regge, e nel cambio il gomito si ribaltava */; F.m[i] = misto(fermo, cane, f); if (F.m[i][1] < 0.1) F.m[i][1] = 0.1; F.g[i] = [l * 0.8, -0.6, 0.4]
         // le gambe: a rana lenta da fermi, a forbice corta coi scarponi pesanti mentre si va
         const g1 = Math.sin(c * 1.6 + (i ? Math.PI : 0)), lungo = 0.8 - 0.1 * Math.abs(g1), ap = 0.12 + 0.12 * (1 - f) * (0.5 + 0.5 * Math.sin(via)), an = gambe + 0.3 * g1 - 0.15; F.p[i] = [l * ap, Math.max(0.08, bac - Math.cos(an) * lungo), Math.sin(an) * lungo]; F.gi[i] = [l * 0.25, tra(0, -0.9, k), tra(-1, -0.45, k)]; F.sc[i] = [l * 0.15, tra(-0.35, -0.95, k), tra(-0.94, -0.1, k)]
       }

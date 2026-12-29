@@ -1,3 +1,3 @@
-ae1ef57ca98394a17e11363df985dad692933699 acqua node
-ae1ef57ca98394a17e11363df985dad692933699 1798512781
-acqua:sci acqua:tavola acqua:piedi acqua:mezzi acqua:stacco acqua:gelo acqua:gente acqua:attrezzi tavola fisica-mezzi meccanica-mezzi guida59 pedone-scarponi contatti-pedone camminata guida-rifugi
+01fb7b9ee5e5ace0e644783a2e54a3562d5cf0c5 acqua dopo
+bf475113119d2253e082f597625ea4e5f1438b0c 1798513251
+
