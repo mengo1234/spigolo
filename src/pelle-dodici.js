@@ -59,7 +59,7 @@ export const RISPOSTA = `
       // la luce entra nella pelle: il rosso gira oltre il bordo dell'ombra, il blu no
       vec3 w = vec3(.17, .075, .05), a = vec3(mix(n, g, .75), mix(n, g, .35), mix(n, g, .15)), d = clamp((a + w) / ((1. + w) * (1. + w)), 0., 1.);
       reflectedLight.directDiffuse += d * directLight.color * BRDF_Lambert(material.diffuseColor);
-      float N = saturate(n); if (N > 0.) { PhysicalMaterial q = material; q.roughness = min(1., material.roughness * 1.2); vec3 s1 = BRDF_GGX(directLight.direction, geometryViewDir, geometryNormal, q); q.roughness = material.roughness * .68; s1 = mix(s1, BRDF_GGX(directLight.direction, geometryViewDir, geometryNormal, q), .28); reflectedLight.directSpecular += N * directLight.color * s1; }`
+      float N = saturate(n); if (N > 0.) { PhysicalMaterial q = material; q.roughness = min(1., material.roughness * 1.2); vec3 s1 = BRDF_GGX(directLight.direction, geometryViewDir, geometryNormal, q); q.roughness = material.roughness * .68; s1 = mix(s1, BRDF_GGX(directLight.direction, geometryViewDir, geometryNormal, q), .28); reflectedLight.directSpecular += N * directLight.color * s1 * .75; }`
 /** Chi usa questi pezzi deve avere: vU (disegno della pelle), vE (x buio, y barba, z labbro, w dentro la bocca), vNg, rad (0..1 dove la pelle è cute sotto i capelli) e gSole (conSole in luce-pelle.js). */
 export const PEZZI = {
   testa: 'varying vec4 vS; uniform sampler2D uGrana; uniform vec4 uPelle, uPelle2; vec4 gr_ = vec4(.5, .5, 1., .5);',
