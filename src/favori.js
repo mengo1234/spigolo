@@ -106,7 +106,7 @@ const BEVI = {
 export const bevuta = () => BEVI
 /** Ti giri verso chi hai davanti e, se sei lontano, ci vai: poi si comincia. */
 function davanti(P, p, l, poi) { const D = P.mondo?.pedone, d = D?.d; if (!d) return poi(); const dx = p.rif.x - d.x, dz = p.rif.z - d.z, q = Math.hypot(dx, dz) || 1, k = q > l + 0.15 ? q - l : 0; D.porta = { x: d.x + dx / q * k, z: d.z + dz / q * k, rotta: Math.atan2(dx, -dz), t: 0, fine: poi } }
-async function prende(P) { const O = stato(P).off; if (!O || O.fase !== 'porge' || O.chiesto) return; O.chiesto = true; O.t = Math.min(O.t, 4); const C = await pronti(), z = C?.dentro()?.zaino; if (!z || z.ora) { O.chiesto = false; return } davanti(P, O.p, 1.02, () => { O.chiesto = false; if (stato(P).off !== O || O.fase !== 'porge') return; O.t = Math.min(O.t, 4); const tu = z.tu; if (tu) (z.viso = tu.viso ??= new C.VisoMio(tu)).comincia(); BEVI.parte(z, 'beve', O, P.mondo?.pedone) }) }
+async function prende(P) { const O = stato(P).off; if (!O || O.fase !== 'porge' || O.chiesto) return; O.chiesto = true; O.t = Math.min(O.t, 4); const C = await pronti(), z = C?.dentro()?.zaino; if (!z || z.ora) { O.chiesto = false; return } davanti(P, O.p, 1.02, () => { O.chiesto = false; if (stato(P).off !== O || O.fase !== 'porge') return; O.t = Math.min(O.t, 4); const tu = z.tu; if (tu?.viso?.altrove) return; if (tu) (tu.viso ??= new C.VisoMio(tu)).comincia(); BEVI.parte(z, 'beve', O, P.mondo?.pedone) }) }
 const gestoTuo = (P, che) => pronti()?.then((C) => { const z = C?.dentro()?.zaino; if (z && !z.ora) BEVI.parte(z, che, null, P.mondo?.pedone) })
 
 // ───────── Chiedere scusa, riparare
