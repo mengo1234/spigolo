@@ -47,7 +47,8 @@ this.fermo = new Fermo(this.carabinieri)
 - **La camera** non resta dietro la schiena di un agente: `regia.js` prova anche il primo piano.
 - Le frasi nuove non sono incise: parla la voce di riserva.
 - **Visto nello studio, non in partita** (`node strumenti/turno-pc.mjs fermo --minuti 5 -- node prove/fermo-studio.mjs [auto erba bugia]`): tre scene intere. Auto 27 s, erba 37, bugia 39. Nessun cambio di corpo, nessun viso coperto a lungo, documento passato con le mani a 2,5 e 0,7 cm.
-- **Difetti piccoli rimasti**: a mani in vista il bastone pende accanto al palmo aperto; per un attimo il casco di chi gioca tocca il viso di chi parla (bugia, 28 s). La bustina sequestrata è stata rimpicciolita dopo le foto.
+- **Rivisto nello studio con la camera nuova dei dialoghi** (`src/inquadrature.js`, arrivata da main; ora evita anche i due agenti): auto 26 s, erba 37, bugia 40. I visi si vedono e la bustina sta nella mano.
+- **Difetti piccoli rimasti**: a mani in vista il bastone pende accanto al palmo; sopra la spalla il casco di chi gioca sfiora quello dell'agente (bugia, 15 e 23 s); sul bordo a volte si vede mezzo secondo agente.
 
 ## Prima di questo giro
 - **Fatto:** decisioni, parole, scena, memoria, fatti dello sballo. `node prove/fermo.mjs` passa tutto, con carabinieri finti e corpi semplificati.
