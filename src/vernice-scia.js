@@ -48,7 +48,7 @@ export class Scia {
     const k = this.testa, { P, M, D, T } = this, col = this.tinta(c); this.memoria.salva(k, N, this.visto); this.visto[k] = this.scesa; const e = 0.15, y0 = this.quota(x, z), nx = -(this.quota(x + e, z) - this.quota(x - e, z)) / (2 * e), nz = -(this.quota(x, z + e) - this.quota(x, z - e)) / (2 * e), nl = Math.hypot(nx, 1, nz)
     for (let j = 0; j < C; j++) { const u = j / (C - 1) * 2 - 1, i = k * C + j, X = x - dz * u * largo, Z = z + dx * u * largo; P.setXYZ(i, X, this.quota(X, Z) + alta * Math.max(0, 1 - 2.2 * u * u) - 0.002, Z); M.setXYZ(i, nx / nl, 1 / nl, nz / nl); D.setXYZW(i, u, this.s, quanto, t); T.setXYZW(i, col[0], col[1], col[2], tirata ? -largo : largo) }
     for (const q of [P, M, D, T]) { q.addUpdateRange(k * C * q.itemSize, C * q.itemSize); q.needsUpdate = true } this.testa = (k + 1) % N; if (!this.testa) this.piena = true; this.g.setDrawRange(0, (this.piena ? N : Math.max(0, this.testa - 1)) * (C - 1) * 6); this.m.visible = true; if (y0 === undefined) return
-    if (quanto) { const q = chiave(x, z); let L = this.celle.get(q); if (!L) { if (this.celle.size > 1500) this.celle.clear(); this.celle.set(q, (L = [])) } if (L.length > 60) L.splice(0, 30); L.push([k, x, z, largo, c]) }
+    if (quanto && !tirata) { /* quella tirata è un velo: non sporca un'altra volta gli sci che la lasciano */ const q = chiave(x, z); let L = this.celle.get(q); if (!L) { if (this.celle.size > 1500) this.celle.clear(); this.celle.set(q, (L = [])) } if (L.length > 60) L.splice(0, 30); L.push([k, x, z, largo, c]) }
   }
   /** Una palla del getto q.getto tocca terra. Vero: è entrata nella striscia; falso: è troppo lontana dalla precedente, fa macchia da sola. */
   cade(q, y, t) {

@@ -20,7 +20,7 @@ float vernAltezza; vec4 vernColora; float vernVecchia;
 // macchia per macchia, la più nuova sopra: dita attorno al colpo, gocce staccate, colature grosse
 void vernAddosso(vec3 P,int riga){ vernAltezza=0.; vernColora=vec4(0.); vernVecchia=0.;
   for(int i=0;i<${QUANTE};i++){ vec4 a=texelFetch(vernT,ivec2(i*2,riga),0); if(a.w<=0.) continue; vec4 b=texelFetch(vernT,ivec2(i*2+1,riga),0); float R=a.w, eta=max(0.,vernOra-b.y), cola=b.z*(1.-exp(-max(0.,eta-.3)/7.)), s=b.w; vec3 q=P-a.xyz; float d=length(q); if(d>R*2.5+cola) continue;
-    float cresce=1.-exp(-eta/.05); vec3 v=q/max(d,.0004); float dita=vaN(v*3.1+s), fine=vaN(v*7.3+s*2.), l=R*(.52+1.15*pow(dita,2.6)+.30*(fine-.5))*cresce; float f=1.-d/max(.001,l), k=smoothstep(-.02,.05,f+(vaN(P*160.)-.5)*.06), h=smoothstep(0.,.55,f)*(.8+.4*vaN(P*70.+s));
+    float cresce=1.-exp(-eta/.05); vec3 v=q/max(d,.0004); float dita=vaN(v*3.1+s), fine=vaN(v*5.2+s*2.), l=R*(.60+.34*(dita-.5)+1.25*pow(fine,3.2))*cresce; float f=1.-d/max(.001,l), k=smoothstep(-.02,.05,f+(vaN(P*160.)-.5)*.06), h=smoothstep(0.,.55,f)*(.8+.4*vaN(P*70.+s));
     vec3 u=P*48.+s, c=floor(u); float g=vaH(c+3.7), rg=.14+.34*vaH(c+9.1), sp=step(g,.42*(1.-d/(R*2.4)))*(1.-length(fract(u)-.5-.3*(vec3(vaH(c+1.),vaH(c+2.),vaH(c+5.))-.5))/rg); k=max(k,smoothstep(0.,.14,sp)*cresce); h=max(h,sp*.6);
     float giu=-q.y, lato=length(q.xz); if(cola>.004&&giu>0.&&lato<R*.85){ float o=(vaN(vec3(P.y*13.,s,1.))-.5)*.010, r=vaN(vec3((q.x+o)*38.,(q.z+o)*38.,s)), lungo=cola*smoothstep(.45,.9,r)+R*.45, t=giu/lungo, rivo=(r-.52-.05*t)*7.*(1.-smoothstep(R*.6,R*.85,lato)); rivo=max(rivo*step(t,1.),0.); k=max(k,smoothstep(0.,.35,rivo)); h=max(h,min(1.,rivo)*(.55+.4*smoothstep(.6,1.,t))); }
     if(k>.01){ vernColora=vec4(mix(vernColora.rgb,vernTinte[int(b.x+.5)],k),max(vernColora.a,k)); vernAltezza=mix(vernAltezza,max(vernAltezza*.6,h),k); vernVecchia=mix(vernVecchia,eta,k); } } }
@@ -35,6 +35,7 @@ export function nuovaVernice() {
 export function verniciabile(s, F, posto) {
   Object.assign(s.uniforms, F.U); const cambia = (da, poi) => { if (!s.fragmentShader.includes(da)) throw Error('vernice: ferite.js è cambiato, manca «' + da + '»'); s.fragmentShader = s.fragmentShader.replace(da, poi) }
   cambia('#include <common>', '#include <common>\nuniform float vernSu;\n' + ADDOSSO_GLSL)
-  cambia('diffuseColor.rgb=insanguina(diffuseColor.rgb,fer);', `vernColora=vec4(0.); if(vernSu>.5){ vernAddosso(${posto},0); diffuseColor.rgb=mix(diffuseColor.rgb,vernColore(vernColora.rgb,vernAltezza,vernVecchia),vernColora.a); stoffa*=1.-vernColora.a; } diffuseColor.rgb=insanguina(diffuseColor.rgb,fer);`)
-  cambia('roughnessFactor=mix(roughnessFactor,mix(.42,.17,fer.y),fer.x*.9);', 'roughnessFactor=mix(roughnessFactor,vernRuvida(vernVecchia,vernAltezza),vernColora.a); roughnessFactor=mix(roughnessFactor,mix(.42,.17,fer.y),fer.x*.9);')
+  cambia('diffuseColor.rgb=insanguina(diffuseColor.rgb,fer);', `vernColora=vec4(0.); if(vernSu>.5){ vernAddosso(${posto},0); diffuseColor.rgb=mix(diffuseColor.rgb,vernColore(vernColora.rgb,vernAltezza,vernVecchia),vernColora.a); } diffuseColor.rgb=insanguina(diffuseColor.rgb,fer);`)
+  cambia('stoffa *= (1. - neve) * (1. - fer.x);', 'stoffa *= (1. - neve) * (1. - fer.x) * (1. - vernColora.a);')
+  cambia('#include <metalnessmap_fragment>', 'roughnessFactor=mix(roughnessFactor,vernRuvida(vernVecchia,vernAltezza),vernColora.a);\n#include <metalnessmap_fragment>') // dopo la ruvidità della tuta, che la riscrive
 }
