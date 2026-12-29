@@ -30,7 +30,8 @@ function quota(a, b, t, d, x, z, o) {
   const f = Math.min(1, u / o.largo), cresta = 1 - liscio(0.25, o.muro ? 0.9 : 1.25, u), fitte = zolle(x * 3.3, z * 3.3, 31), fini = zolle(x * 7.9, z * 7.9, 47)
   const parete = o.H * (0.30 * f + 0.70 * f * f * (3 - 2 * f)) * (0.88 + 0.24 * rum(x * 9, z * 9, 5))
   const sopra = o.muro ? parete + 0.10 * o.vivo * liscio(0, 0.6, u) * rum(x * 0.9, z * 0.9, 8) : parete * cresta + Math.max(0, base + 0.02) * (1 - cresta) * f
-  return Math.max(base + 0.014, sopra + (0.085 * fitte + 0.036 * fini) * o.vivo * liscio(0.01, 0.12, u) * (0.12 + 0.88 * cresta))
+  const w = o.muro ? 0.055 : 0.13, tetto = Math.max(base, profilo(a.P, d - w) * (1 - t) + profilo(b.P, d - w) * t, profilo(a.P, d + w) * (1 - t) + profilo(b.P, d + w) * t) // gli spigoli della striscia sotto cadono fra un nodo e l'altro: senza questo spuntavano in una riga scura
+  return Math.max(tetto + 0.014, sopra + (0.085 * fitte + 0.036 * fini) * o.vivo * liscio(0.01, 0.12, u) * (0.12 + 0.88 * cresta))
 }
 /** Un nodo della maglia: colonna c lungo il passo, riga r dal piede in su. Torna [x, y, z, metri dal piede, altezza]. */
 function nodo(a, b, c, r, M, k) {
