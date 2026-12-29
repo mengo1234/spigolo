@@ -1,9 +1,6 @@
 {
-"bomba-scia-a": {"chi": "bomba", "alta": 2.15, "basso": -0.12, "largo": 1.35, "sotto": 0.9, "giro": 28, "scia": 38},
-"bomba-scia-b": {"chi": "bomba", "alta": 2.15, "basso": -0.12, "largo": 1.35, "sotto": 0.9, "giro": -28, "scia": -38},
-"bomba-scia-c": {"chi": "bomba", "alta": 2.15, "basso": -0.12, "largo": 1.35, "sotto": 0.9, "giro": 55, "scia": 30, "sole": 45},
-"bomba-alza": {"chi": "bomba", "alta": 2.75, "basso": -0.12, "largo": 1.35, "sotto": 0.9, "giro": -22, "posa": {"piega": 16, "braccia": {"sopraS": [-0.42, -0.78, 0.46], "sottoS": [0.02, 0.12, 0.99], "sopraD": [0.55, 0.8, 0.25], "sottoD": [0.12, 0.97, 0.2]}}},
-"bomba-spinta": {"chi": "bomba", "alta": 2.15, "basso": -0.12, "largo": 1.35, "sotto": 0.9, "giro": 30, "posa": {"piega": 42, "bustoAvanti": 34, "braccia": {"sopraS": [-0.4, 0.1, 0.9], "sottoS": [0, -0.3, 0.95], "sopraD": [0.4, 0.1, 0.9], "sottoD": [0, -0.3, 0.95]}}},
+"bomba-scia": {"chi": "bomba", "alta": 1.72, "basso": -0.1, "largo": 1.6, "sotto": 0.9, "giro": 28, "scia": 38},
+"bomba-scia-2": {"chi": "bomba", "alta": 1.72, "basso": -0.1, "largo": 1.6, "sotto": 0.9, "giro": -28, "scia": -38},
 "g-tirolese": {"gente": {"tipo": "tirolese", "fa": "sta", "m": {"bicchiere": 1}, "cose": [["R", "boccale"]], "seme": 4}, "giro": 22, "alta": 2.2, "basso": 0.25, "largo": 1.05, "sole": 45},
 "g-dirndl": {"gente": {"tipo": "dirndl", "fa": "brinda", "m": {"bicchiere": 1}, "cose": [["R", "boccale"]], "seme": 7}, "giro": -20, "alta": 2.4, "basso": 0.25, "largo": 1.05},
 "g-anni80": {"gente": {"tipo": "anni80", "fa": "balla", "seme": 12}, "giro": 24, "alta": 2.5, "basso": 0.25, "largo": 1.05, "t": 3.2, "musica": 1, "sole": 45},

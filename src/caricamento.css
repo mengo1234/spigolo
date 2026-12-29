@@ -34,7 +34,7 @@ body:is([data-schermo=carica], .sipario) #fps { opacity: 0 !important; pointer-e
 
 /* in basso a destra, sul buio sotto la striscia: il nome del gioco e che cosa sta facendo */
 #attesa p { position: absolute; right: calc(max(3vmin, 14px) + var(--dx)); bottom: calc(max(1.6vmin, 8px) + var(--giu)); max-width: calc(100% - 28px); margin: 0; display: flex; align-items: center; gap: .7em; padding: .35em .8em .4em 1.1em; font: 600 clamp(17px, 3.1vmin, 30px)/1.1 "Barlow Condensed", var(--t); background: #0f151f; clip-path: polygon(.7em 0, 100% 0, 100% 100%, 0 100%) }
-#attesa b { font: 400 1.35em/1 var(--st) } #attesaT { color: #d7dde7; text-wrap: balance }
+#attesa b { flex: none; height: 1.75em; aspect-ratio: 480 / 192; font-size: inherit; color: transparent; overflow: hidden; background: url(./caricamento/nome.svg) center / contain no-repeat } #attesaT { color: #d7dde7; text-wrap: balance }
 .gira { flex: none; width: 1.05em; height: 1.05em; border-radius: 50%; border: .16em solid rgba(255, 255, 255, .22); border-top-color: #ffc531; animation: gira .9s linear infinite } @keyframes gira { to { transform: rotate(1turn) } }
 
 /* telefono in piedi: la striscia prende quasi tutto lo schermo e la figura si allarga fino ai bordi */
