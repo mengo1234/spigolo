@@ -8,7 +8,7 @@ const T = {
   donna: [
     [0, 107, 60, 13, 0, 0, -5.5, 70], [40, 100, 16, 8, -.5, 1.4, -1.5, 60], // arcata delle sopracciglia senza lo spigolo
     [0, 132, 50, 20, 0, 0, -2.4, 60], // fronte meno bombata
-    [0, 50, 14, 17, -.27, 0, -4.4, 105], [0, 80, 11, 15, -.16, 0, -1.8, 100], [15, 41, 8, 8, -2.0, 1.0, -.6, 100], [0, 40, 10, 7, 0, -.9, -.4, 105], // naso più stretto e corto, ali strette, base bassa: le narici non si vedono da davanti
+    [0, 50, 14, 18, -.29, .8, -6.6, 105], [0, 80, 11, 15, -.16, 0, -1.8, 100], [15, 41, 8, 8, -2.0, 1.0, -.6, 100], [0, 40, 10, 7, 0, -.9, -.4, 105], // naso più stretto e corto, ali strette, base bassa: le narici non si vedono da davanti
     [54, 62, 17, 13, 1.2, .8, 2.2, 45], [50, 30, 14, 16, -2.2, 0, -1.2, 45], // zigomi, e sotto la guancia che rientra
     [62, 4, 22, 30, -6.5, 1.5, 0, 5], [38, -22, 20, 17, -5.0, 1.0, 0, 30], [0, -20, 30, 16, -.06, 5.2, -2.8, 60], // mandibola e mento
     [24, 17.5, 9, 9, -1.8, 1.9, .2, 90], [0, 17, 34, 13, 0, 1.4, 0, 80],
@@ -44,7 +44,7 @@ export const DONNE = [
   { nome: 'dolce', occhi: .9, taglio: 0, distanza: .2, nasoLargo: -.1, gobba: -.6, punta: .4, labbra: .5, bocca: -.4, zigomi: -.1, guancePiene: .7, mascella: -.4, mento: -.5, arcate: -.1, lentiggini: .1, trucco: .2, rosso: 0 },
   { nome: 'rossa', occhi: .4, taglio: .4, distanza: -.1, nasoLargo: -.4, gobba: 0, punta: .5, labbra: .1, bocca: .2, zigomi: .4, guancePiene: 0, mascella: -.3, mento: .1, mentoStretto: .6, arcate: .3, lentiggini: 1, trucco: 0, rosso: 0 },
   { nome: 'decisa', occhi: .1, taglio: .3, distanza: .1, nasoLargo: .2, gobba: .6, nasoLungo: .4, punta: -.3, labbra: .3, bocca: .6, zigomi: .8, guancePiene: -.5, mascella: .8, mento: .5, arcate: .2, lentiggini: 0, trucco: .5, rosso: 1 },
-  { nome: 'mediterranea', occhi: .8, taglio: .5, distanza: -.2, nasoLargo: .3, gobba: .7, nasoLungo: .2, punta: -.2, labbra: .8, bocca: .2, zigomi: .2, guancePiene: .2, mascella: .1, mento: 0, arcate: .7, lentiggini: 0, trucco: .7, rosso: 2 },
+  { nome: 'mediterranea', occhi: .8, taglio: .5, distanza: -.2, nasoLargo: .3, gobba: .6, nasoLungo: .1, punta: -.2, labbra: .8, bocca: .2, zigomi: .2, guancePiene: .2, mascella: .1, mento: 0, arcate: .7, lentiggini: 0, trucco: .7, rosso: 2 },
   { nome: 'minuta', occhi: 1, taglio: .7, distanza: .3, nasoLargo: -.2, gobba: -.8, punta: .3, labbra: .5, bocca: -.5, zigomi: .3, guancePiene: .3, mascella: -.7, mento: -.6, mentoStretto: .7, arcate: 0, lentiggini: 0, trucco: .4, rosso: 1 },
   { nome: 'sportiva', occhi: .2, taglio: .1, distanza: .1, nasoLargo: 0, gobba: .1, punta: .1, labbra: 0, bocca: .3, zigomi: .6, guancePiene: -.4, mascella: .3, mento: .2, arcate: -.2, lentiggini: .55, trucco: 0, rosso: 0 },
 ]
