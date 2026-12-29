@@ -235,3 +235,10 @@ A calpestio: una riga mia in `raccogli`: se `geometry.userData.vero` c'è, si se
 - Gola, Batacchio, Gerla senza buchi, mucche senza chiazze: visti nello studio (Linux).
 - Restano: mucchio di neve della serra col bordo netto, mucca morta affondata e con la pancia rosa.
 - Peso nello studio sul PC, 1280x800: piazza 20 ms, dall'alto 14, schiena-corsa 11 (limite 2). Quasi tutto colore dei punti, non triangoli. `COSTO=2` in `krampus-studio.mjs` conta quante volte si ridipinge un punto e prova due rimedi.
+
+## 30 dicembre — Il faro dei Krampus (chiesto da Fabio)
+- `src/krampus-faro.js` la torre (17,6 m: piede di sassi, fusto di assi cerchiate, scala attorno, ballatoio coi campanacci, lanterna col fuoco e la lente, tetto di rame, due corna), in `POSTI.altre` a x 221,1 z 1359,2, la quota alta accanto al cerchio dei totem. `src/krampus-fascio.js` la luce che gira: una maglia sola da 4.522 triangoli, nessuna luce di three.js, un giro in 12 s; di giorno non si disegna.
+- Di notte il fascio si disegna anche oltre i 900 m, dove il villaggio sparisce: dalle piste entro 2 km si vede dal 15% dei punti (conto in Node con terreno e bosco). `prove/krampus-nascosto.mjs` salta il faro di proposito.
+- Peso: 343.124 triangoli, 115.680 solo da vicino; copie leggere 190k → 106k → 44k → 15k → 2,6k. Posti, vicoli, nomi, attacco, nascosto e magre passano. `krampus-conta` è rossa per «vita» (476.372), non per il faro.
+- Mucca a terra: provato un petto più largo in `animali-crollo.js`, ma da 0,155 in su la testa resta alta, appoggiata al corno. Tolto: affonda di pochi centimetri, resta così.
+- Il bordo del mucchio della serra: nello studio la neve attorno è un materiale semplice, quindi lo stacco va giudicato in partita.
