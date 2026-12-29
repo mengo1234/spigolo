@@ -95,6 +95,28 @@ Dopo aver visto i film: la fila della Stub'n, le schiene ferme al braciere, il b
 
 Costo: Stub'n, Saxner e Kalcher come prima di questo giro (differenze entro il 3%); paese e sentieri circa 5% in più, ancora sotto l'originale di `main`.
 
+## Terzo giro: scatti (A), percorsi (B), meno copione (C)
+
+**Ho letto le richieste della regia del 29 dicembre: A scatti, B percorsi, C meno copione; 30 fps stabili in Ultra e al massimo 1 ms in più per la gente.**
+
+### A. Gli scatti
+
+`prove/gente-scatti.mjs` guarda bacino, testa e piedi a ogni fotogramma come si vedono sullo schermo (1080 righe), a 45 e 30 fps e con fotogrammi irregolari da 15 a 40 ms, a 5, 15, 40 e 100 metri. Un corpo non può stare lontano dalla curva che passa per i fotogrammi vicini: quanto ne sta fuori è lo scatto. Salti visibili al minuto per persona, a 5 metri (15 per la pista):
+
+| | online il 29 mattina | main | adesso |
+| --- | --- | --- | --- |
+| paese, 45 fps | 64 | 0,1 | 0,1 |
+| paese, 30 fps | 123 | 1,4 | 0,2 |
+| paese, irregolari | 87 | 0,5 | 0,1 |
+| sentieri, 30 fps | 61 | 0 | 0 |
+| Stub'n, 30 fps | 3,3 | 0,1 | 0 |
+| pista, irregolari, quando uno va a fermarsi | – | 115 | 0 |
+
+- Quasi tutto quello che si vede online viene da prima del primo giro.
+- Trovato adesso: chi scia e va a fermarsi al bordo prendeva lo spostamento di lato dal fotogramma prima. A tempi irregolari saltellava di 10–17 cm. Corretto in `scia()`.
+- Le ipotesi della regia: `diretto` non c'entra in paese e sui sentieri (lì vale sempre) e in Ultra riguarda solo chi sta oltre 140 m; ora comunque decide la durata media dei fotogrammi, con un margine fra acceso e spento. Il rientro nell'inquadratura rifà subito la posa: nessun salto misurato.
+- Sui gradini la quota prende velocità come un corpo (`Corpo.sale`), il ginocchio cede prima, chi riparte non resta con una gamba tutta indietro. Chi porta gli sci si gira piano (`ingombro`).
+
 ## Quanto costa
 
 Millisecondi di processore a fotogramma, in Node, versioni alternate, valore a metà:

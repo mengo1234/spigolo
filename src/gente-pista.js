@@ -553,6 +553,8 @@ export class AltriSciatori {
     // La posizione visibile è alla fine di questo passo. Ripetere quella
     // iniziale faceva percorrere in un quadro breve i metri del quadro lungo.
     n.s = Math.min(n.s, n.q.lunga - 2)
+    // anche lo spostamento verso il bordo: col posto di prima, a tempi irregolari, chi andava a fermarsi saltellava di 10–17 cm
+    if ((n.stato === 'arriva' || n.stato === 'frena') && n.posto) n.blend = Math.max(n.blend, liscio(0, 1, (n.s - n.da) / Math.max(1, n.posto.s - n.da - 3)))
     const posto = this.dove(n, n.s), qx = posto[0] - x, qz = posto[1] - z, D = Math.hypot(qx, qz), M = 3 * n.vc * dt + .12
     if (D > M && D < 30) { // anche vicino a un gomito della pista
       const dx = qx * (1 - M / D), dz = qz * (1 - M / D)
