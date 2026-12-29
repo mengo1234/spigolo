@@ -65,17 +65,25 @@ function fondo(x,y,z) {
   const basso = 1-sfuma(.81,.88,y)
   const lato = sfuma(.08,.18,Math.abs(x))
   const davanti = sfuma(.047,.128,z)
+  // Coda arrotondata sotto il bacino. La ripresa si arresta prima
+  // delle anche e lascia libere le estremità che seguono la coscia.
+  const retro = basso * sfuma(.025,.081,-z)
+  const centro = 1-sfuma(.050,.125,Math.abs(x))
+  const caduta = retro * .014*centro
+  const rientro = retro * .022*centro
   return [x*(1-.09*basso*lato),
-    y+basso*(.023*davanti-.006*(1-davanti)*(1-lato)),z]
+    y-caduta+basso*(.023*davanti-.006*(1-davanti)*(1-lato)),z+rientro]
 }
 export function ripiegaGiacca(q) {
   const [x,y,z]=q.p, [a,b,c]=q.n
   const p=fondo(x,y,z), e=.0001
   // Inversa trasposta della deformazione locale per le normali.
   const dx=fondo(x+e,y,z), dy=fondo(x,y+e,z), dz=fondo(x,y,z+e)
-  const xx=dx[0]-p[0], xy=dy[0]-p[0], yx=dx[1]-p[1], yy=dy[1]-p[1]
-  const nx=(yy*a-yx*b)*e, ny=(xx*b-xy*a)*e
-  const nz=(xx*yy-xy*yx)*c-ny*(dz[1]-p[1])/e
+  const xx=dx[0]-p[0], xy=dy[0]-p[0], yx=dx[1]-p[1], yy=dy[1]-p[1], yz=dz[1]-p[1]
+  const zx=dx[2]-p[2], zy=dy[2]-p[2], zz=dz[2]-p[2]
+  const nx=(yy*zz-yz*zy)*a+(yz*zx-yx*zz)*b+(yx*zy-yy*zx)*c
+  const ny=-xy*zz*a+xx*zz*b+(xy*zx-xx*zy)*c
+  const nz=xy*yz*a-xx*yz*b+(xx*yy-xy*yx)*c
   const l=Math.hypot(nx,ny,nz)
   q.p=p
   if(l>0) q.n=[nx/l,ny/l,nz/l]

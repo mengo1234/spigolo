@@ -93,11 +93,11 @@ for(const nome of ['giacca','piumino']){
     const fodera=base.str[i]>=240 && A.position.getY(i)<.96
     h.update(base.u8.subarray(22*i+(fodera?9:0),22*i+22))
   }
-  // Da 0eae5bc4 con il raccordo del giromanica. Solo posizione e normale delle tre file interne
-  // sono libere. Anche lo spessore della prima fila resta identico.
+  // Coda sagomata dopo la cucitura. Si vincolano anche gli attacchi
+  // e la prima fila. Restano libere solo posizione e normale delle tre interne.
   assert.equal(h.digest('hex'),nome==='giacca'
-    ? 'e48ad4d78e0fe7169a2831fbdf1f6a9aaf916651fc828b8477aa7ea0a76ff04a'
-    : '3629720d8cc62ed02c280c475a7980fe619539f3d55a9352d2c23cb0551233c4')
+    ? '568ace3e715cecabaac092e6955bd4b38b69e6046ddcec779bd14a80ae3ef049'
+    : '7f6dad0bd076c2e1c14cdc86235d42968a5cda94ca8ccc629133aa56697e2601')
   assert.equal(bordo.length,104)
   const punto=i=>V().fromArray(base.i16,11*i).multiplyScalar(base.scala)
   for(let j=0;j<base.m;j+=3){
@@ -185,7 +185,7 @@ for(const nome of ['giacca','piumino']){
     const posaNome=f===136?'seduta':f===137?'allaccio':f
     console.log(nome,posaNome,'contatti',contatti,'attraversamenti guscio',fori,
       'scarto prima e dopo occlusione mm',mm(Math.max(0,scarto)),mm(Math.max(0,scoperto)))
-    assert.equal(righe.length,32)
+    assert.equal(righe.length,34)
     assert.equal(contatti,righe.length)
     assert.equal(fori,0)
     assert(Number.isFinite(scarto))
