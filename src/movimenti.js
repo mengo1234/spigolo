@@ -112,7 +112,7 @@ export class Corpo {
   }
   /** Un quadro: molle, piedi, cinematica inversa, scrittura. riga = riga della texture (o -1 per non scrivere). */
   quadro(dt, riga) {
-    this.voltati(dt); if (this.pianoParla && !this.siede) lasciaTavolo(this, B, dt)
+    if (this.voltato) this.voltato = false; else this.voltati(dt); if (this.pianoParla && !this.siede) lasciaTavolo(this, B, dt)
     const { T, X, V, posa: P, k } = this; if (this.nuovo) { this.gom = this.pol = null; X.set(T); V.fill(0); this.A1.set(T); this.A2.set(T); this.moto.x = this.x; this.moto.z = this.z; this.moto.g = this.giro; this.pianta(); this.era = this.siede; this.carico = null; this.seduta = null; this.riparo = 0; this.nuovo = false }
     const { A1, A2, O } = this, tempo = this.tempo = this.nuovo ? this.presto : (this.tempo ?? 0) + ((this.presto || 0) - (this.tempo ?? 0)) * (1 - Math.exp(-dt * ((this.presto || 0) < (this.tempo ?? 0) ? 40 : 7))), svelto = this.fretta * this.pronto; this.inerzia(Math.max(.002, dt)); let w0 = 0, z0 = 0, e = 0, co = 0, si = 0, wd = 1, r1 = 0, k1 = 0, w1 = 0, q1 = 0 // i canali vicini hanno la stessa prontezza: l'esponenziale si calcola una volta
     for (let i = 0; i < N; i++) {
