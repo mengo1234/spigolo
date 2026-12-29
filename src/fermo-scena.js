@@ -67,7 +67,9 @@ class Voce {
 const CARTA = { w: 0.086, h: 0.054 }
 export class Fermo {
   constructor(C, { filo = vivo } = {}) {
-    this.C = C; this.filo = filo; this.q = null; this.reati = []; this.attesa = null; this.t = 0; this.fonti = []; this.M = memoriaNuova(null); C.fermo = this
+    this.C = C; this.filo = filo; this.q = null; this.reati = []; this.attesa = null; this.t = 0; this.fonti = []; this.M = memoriaNuova(null);
+    // Carabinieri ha già un metodo fermo() (in gara l'inseguimento si ferma): il nome vale per tutti e due, chiamato fa quello di prima, come oggetto è questo
+    const gara = C.fermo?.bind(C); C.fermo = new Proxy(() => {}, { apply: () => { if (this.q) this.lascia(); this.attesa = null; return gara?.() }, get: (_, k) => { const v = this[k]; return typeof v === 'function' ? v.bind(this) : v }, set: (_, k, v) => { this[k] = v; return true } })
     const di = (n) => C[n].bind(C); this.suo = { comincia: di('comincia'), scena: di('scena'), vesti: di('vesti'), regia: di('regia'), veste: di('veste'), passo: di('passo'), salita: di('salita'), azzera: di('azzera'), vaVia: C.caccia.vaVia.bind(C.caccia) }
     C.comincia = (S, A, e) => this.comincia(S, A, e); C.scena = (S, dt, A) => (this.q ? this.passo(S, dt, A) : this.suo.scena(S, dt, A)); C.vesti = (p) => (this.q ? this.vesti(p) : this.suo.vesti(p)); C.regia = (...a) => (this.q ? this.regia(...a) : this.suo.regia(...a))
     C.veste = (u, dt, d) => (u.gesti ? this.veste(u, dt, d) : this.suo.veste(u, dt, d)); C.passo = (S, dt, A) => { this.prima(S, dt, A); this.suo.passo(S, dt, A) }; C.salita = (S, dt, A) => { this.biglietto(S, A); passaTempo(this.M, dt); this.suo.salita(S, dt, A) }

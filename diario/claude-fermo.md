@@ -8,6 +8,7 @@ F.ferma({ reati: ['erbaPoca'], visto: 2, addosso: { erba: 2, roba: 0, arma: fals
 ```
 - `reati`: nomi o `{ tipo, visto }`. Tipi: `pericoloso urto insulti danni animale erbaPoca erbaTanta attrezzi rissa arma fuga auto sparo ferito resistenza sospetto`.
 - `visto`: 2 l'hanno visto loro, 1 l'ha raccontato chi c'era, 0 è un sospetto. `addosso`: `erba` in grammi (oltre 5 è tanta); se manca, guarda il gioco. `pattuglia`: le persone della ronda, se si sa quali; se manca, usa chi è entro 60 m.
+- **Attenzione al nome:** `Carabinieri` ha già un metodo `fermo()` per le gare. Con l'aggancio convivono; senza, `carabinieri.fermo` è quel metodo e `ferma` non c'è. Controllate `carabinieri.fermo?.ferma`, non solo `carabinieri.fermo`.
 - Torna `'subito'`, `'attesa'` (arrivano appena possono, al massimo 12 s) o `false`: nessuno qui vicino, o c'è già una scena. Il reato resta in mente lo stesso.
 - **Di solito non serve chiamarlo**: basta `vivo.manda('reato', …)`. Se la pattuglia ti raggiunge o ti arrendi, il fermo parte da solo con i reati degli ultimi tre minuti.
 - Fatti mandati su `vivo`: `'fermo' { esito, livello, multa }`, con esito `lascia ramanzina multaPiccola multaGrande valle skipass arresto fuga`; `'sequestro' { cosa: 'erba' | 'roba' | 'arma' }`.
