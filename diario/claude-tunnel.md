@@ -12,3 +12,10 @@
 ## Prove
 - `prove/tunnel.mjs organo` senza grafica; `prove/spigolo-organo.mjs` studio e partita; `prove/tunnel-partita.mjs` scende nel gioco vero e misura neve sopra gli sci e tempi di entrata e uscita.
 - Mammut, lupi e yeti stanno nel ramo `claude/spigolo-tunnel` e arrivano dopo.
+
+## Visto in partita sui Mac
+- **La prima volta dentro la galleria la neve saliva fino al tetto**: solchi e impronte leggevano la cima della duna. Ora sotto la volta non la leggono.
+- **Duna e rampe avevano la faccia in giù**: di fianco e dall'alto si vedeva il guscio di ghiaccio. Ora guardano in su, e `prove/tunnel.mjs` lo controlla.
+- **Attacco col pendio**: fianchi larghi e irregolari, sponde di neve soffiata ai lati delle bocche, che si sentono sotto gli sci.
+- Ghiaccio scavato a conche; il raggio di sole si spegne quando la camera ci entra.
+- Discesa intera senza cadute né scatti. **Manca la misura dei ms sul PC di Fabio.**
