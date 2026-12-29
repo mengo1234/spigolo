@@ -67,7 +67,7 @@ function piede(K, l) {
   const f = fondiForme(L, 0.028); return (x, y, z) => max(f(x, y, z) + 0.004 * (nuvole(x * 20, y * 20, z * 20, 2) - 0.5), 0.006 - y)
 }
 
-const fatte = new Map(), BIANCO = '#f0f1ee', OMBRA = '#b9bdc3', PELLE = '#5a6c8c', SCURA = '#27324b'
+const fatte = new Map(), BIANCO = '#f0f1ee', OMBRA = '#b9bdc3', PELLE = '#66605f', SCURA = '#2b2829'
 /** Il modello di un'età: pelle, ciocche, parti dure (occhi, palpebre, denti, corna, unghie, ghiaccio). */
 export function* scolpisciYeti(e = 1) {
   if (fatte.has(e)) return fatte.get(e)
@@ -87,7 +87,7 @@ export function* scolpisciYeti(e = 1) {
     const p = K.polso(l), c = K.caviglia(l); yield* pezzo('mano', mano(K, l), [p[0] - 0.24, p[1] - 0.50, p[2] - 0.22], [p[0] + 0.24, p[1] + 0.18, p[2] + 0.30], 0.0160 * m(1.15, 1) * k, (x, y) => { const w = liscio(p[1] + 0.10, p[1] - 0.02, y); return w > 0.99 ? [[MANO[i], 1]] : [[MANO[i], w], [AV[i], 1 - w]] })
     yield* pezzo('piede', piede(K, l), [c[0] - 0.30, -0.03, -0.24], [c[0] + 0.30, 0.46, 0.56], 0.0200 * m(1.15, 1) * k, (x, y) => { const w = liscio(0.26, 0.14, y); return w > 0.99 ? [[PIEDE[i], 1]] : [[PIEDE[i], w], [GAM[i], 1 - w]] })
   }
-  const n = pezzi.reduce((s, z) => s + z.g.attributes.position.count, 0), P = new Float32Array(n * 3), Nn = new Float32Array(n * 3), si = new Uint16Array(n * 4), sw = new Float32Array(n * 4), pelo = new Float32Array(n * 4), verso = new Float32Array(n * 3), col = new Float32Array(n * 3), I = [], parte = new Uint8Array(n), c = new THREE.Color(), bianco = new THREE.Color(BIANCO), ombra = new THREE.Color(OMBRA), pelle = new THREE.Color(m(1, 0) > 0.5 ? '#7d8fae' : PELLE), scura = new THREE.Color(SCURA)
+  const n = pezzi.reduce((s, z) => s + z.g.attributes.position.count, 0), P = new Float32Array(n * 3), Nn = new Float32Array(n * 3), si = new Uint16Array(n * 4), sw = new Float32Array(n * 4), pelo = new Float32Array(n * 4), verso = new Float32Array(n * 3), col = new Float32Array(n * 3), I = [], parte = new Uint8Array(n), c = new THREE.Color(), bianco = new THREE.Color(BIANCO), ombra = new THREE.Color(OMBRA), pelle = new THREE.Color(m(1, 0) > 0.5 ? '#8d827e' : PELLE), scura = new THREE.Color(SCURA)
   let o = 0
   for (const { nome, g, pesi, dopo } of pezzi) {
     const A = g.attributes.position, B = g.attributes.normal; for (const i of g.index.array) I.push(i + o)
@@ -123,8 +123,8 @@ export function* scolpisciYeti(e = 1) {
     g.setAttribute('position', new THREE.Float32BufferAttribute(pp, 3)); g.setIndex(xx); g.computeVertexNormals(); { const M = g.attributes.normal; for (let i = 0; i <= nu; i++) { const A = i * (nv + 1), B = A + nv; M.setXYZ(B, M.getX(A), M.getY(A), M.getZ(A)) } } let i = 0; add(g, b, (k, x, y, z) => tinta(k, U[i++], x, y, z), ruvido, su) }
   const osseo = (chiaro, scuro) => (k, u, x, y, z) => k.set(scuro).lerp(new THREE.Color(chiaro), lim(0.15 + u * 0.9 + 0.5 * (nuvole(x * 60, y * 60, z * 60, 2) - 0.5), 0, 1)), R = m(0.066, 0.049)
   for (const [i, l] of [-1, 1].entries()) {
-    const [ex, ey, ez] = [l * OCCHIO[0], OCCHIO[1], OCCHIO[2] - m(0.012, 0)], asse = V(l * 0.20, 0.0, 1).normalize(), iride = m(0.80, 0.845)
-    add(new THREE.SphereGeometry(R, 40, 44).rotateX(PI / 2).rotateY(l * 0.20).translate(ex, ey, ez), TESTA, (k, x, y, z) => { const w = V(x - ex, y - ey, z - ez).normalize(), a = w.dot(asse), an = Math.atan2(w.y, w.x), raggi = 0.75 + 0.25 * sin(an * 23) * sin(an * 7 + 1); if (a > 0.972) k.set('#02060c'); else if (a > iride) k.set('#1a86c8').lerp(new THREE.Color('#8ff0ff'), lim((a - iride) / (0.972 - iride) * 1.1, 0, 1) * raggi).multiplyScalar(liscio(iride, iride + 0.02, a) * 0.8 + 0.2); else k.set('#1a2030') }, 0.05, true)
+    const [ex, ey, ez] = [l * OCCHIO[0], OCCHIO[1], OCCHIO[2] - m(0.012, 0)], asse = V(l * 0.20, 0.0, 1).normalize(), iride = m(0.865, 0.880)
+    add(new THREE.SphereGeometry(R, 40, 44).rotateX(PI / 2).rotateY(l * 0.20).translate(ex, ey, ez), TESTA, (k, x, y, z) => { const w = V(x - ex, y - ey, z - ez).normalize(), a = w.dot(asse), an = Math.atan2(w.y, w.x), raggi = 0.75 + 0.25 * sin(an * 23) * sin(an * 7 + 1); if (a > 0.982) k.set('#02060c'); else if (a > iride) k.set('#1f6c96').lerp(new THREE.Color('#86cfe0'), lim((a - iride) / (0.982 - iride) * 1.1, 0, 1) * raggi).multiplyScalar(liscio(iride, iride + 0.02, a) * 0.8 + 0.2); else k.set('#2a2523') }, 0.05, true)
     add(palla(R * 1.10, [ex, ey, ez], [1, 1, 1], 28, 10, 0, 2 * PI, 0, PI / 2), PALP, PELLE, 0.5, true); add(palla(R * 1.07, [0, 0, 0], [1, 1, 1], 28, 8, 0, 2 * PI, PI * 0.5, PI / 2).rotateX(0.38).translate(ex, ey, ez), TESTA, PELLE, 0.5, true)
     const dente = (b, x, y, z, su, lungo, r) => tubo([[l * x, y - su * 0.02, z - 0.006], [l * x, y + su * lungo * 0.5, z + 0.006], [l * (x - 0.004), y + su * lungo, z - 0.004]], (u) => r * (1 - u ** 1.6) ** 0.8, 8, 9, osseo('#f4ecd8', '#b99f6e'), b, 0.28, true), zz = m(-0.03, 0)
     dente(MAND, m(0.070, 0.112), m(2.306, 2.290), m(0.690, 0.668) + zz, 1, m(0.036, 0.105), m(0.010, 0.020)); if (e) for (const [x, z, a] of [[0.078, 0.708, 0.034], [0.050, 0.727, 0.028], [0.018, 0.736, 0.028]]) dente(MAND, x, 2.290, z + zz, 1, a * m(0.6, 1), 0.0125)

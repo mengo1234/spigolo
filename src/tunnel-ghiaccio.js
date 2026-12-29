@@ -49,6 +49,12 @@ export class Galleria {
   fondo(s) { const u = lim(s, 0, this.n), i = min(this.n - 1, floor(u)); return this.Q[i] + (this.Q[i + 1] - this.Q[i]) * (u - i) }
   /** Quanto il fondo costruito prende il posto della neve di sotto: sale dolce prima della bocca e muore dopo l'uscita. */
   peso(s, l) { return liscio(this.da - 9, this.da - 1, s) * (1 - liscio(this.a + 1, this.a + 10, s)) * (1 - liscio(this.mezza(s) + 0.4, this.mezza(s) + 2.6, abs(l))) }
+  /** La neve che il vento ha ammucchiato ai lati delle bocche: due sponde che partono alte contro il ghiaccio e muoiono nel pendio. */
+  ala(s, l, x, z) {
+    const m = s < this.n / 2, fuori = max(0, m ? this.da - s : s - this.a), e = abs(l) - this.mezza(m ? this.da : this.a) - 0.15; if (e <= 0 || fuori > 11 || e > 14) return 0
+    const k = (m ? 0 : 7) + (l > 0 ? 0 : 3.3), a = rumore(k + 0.3, 1.7, 4.1), n = rumore(x * 0.23 + k, 2.2, z * 0.23) - 0.5, n2 = rumore(x * 0.9, k, z * 0.9) - 0.5
+    return max(0, (2.5 + 1.5 * a + 1.5 * n) * liscio(0, 2.1 + 0.9 * n, e) * (1 - liscio(1.6, 9.5 + 3.5 * a, e)) * (1 - liscio(-0.6, 6.2 + 4 * a + 3 * n, fuori)) ** 1.25 + 0.16 * n2 * liscio(0.4, 1.6, e) * (1 - liscio(5, 9, e)) * (1 - liscio(2, 7, fuori)))
+  }
   dentro(s, l) { return s > this.da - 0.5 && s < this.a + 0.5 && abs(l) < this.mezza(s) + 0.6 }
   /** La volta: u lungo la via (metri), t da sinistra (0) a destra (1). Ghiaccio scavato dal vento: conche larghe, creste vive. */
   parete(s, t, fuori = 0) {
@@ -151,8 +157,8 @@ export function* costruisci(G, M, note, quota = (x, z) => M.altezza(x, z)) { // 
     vesti(h, { spesso: 0.2, brina: (s) => 1.25, luce: (s, y, l) => lim(giorno(s, 0.6, l) * 1.05, 0, 1.0) * (1 - 0.42 * liscio(0.62, 1, abs(l) / G.mezza(s))) }) } yield
   // ───── fuori: la duna. Un campo di quote sopra la via, che muore nella neve ai lati
   const colmo = (s) => G.volta(s) + 1.3 + 0.5 * sin(s * 0.17 + 0.6), viso = (s, l) => { const q = max(0, abs(l) - G.mezza(s) * 0.7); return 0.10 * q * q }
-  const largo = (s) => G.mezza(s) + 6.6 + 1.2 * sin(s * 0.13) + 0.8 * liscio(0, 14, min(s - da, a - s))
-  const duna = (s, l) => { const W = largo(s), e = abs(l) / W, K = G.mezza(s) + 0.75, p = G.posto(s, l), n = nuvole(p.x * 0.16, p.z * 0.16, 1, 4) - 0.5, spalla = abs(l) < K ? 1 - 0.13 * (abs(l) / K) ** 2.6 : 0.87 * (1 - liscio(0, 1, (abs(l) - K) / (W - K))) ** 0.92; return { p, h: e >= 1 ? 0 : spalla * (colmo(s) + n * 1.3) + 0.35 * n * (1 - e), e } }
+  const largo = (s, l = 0) => G.mezza(s) + 11.5 + 5 * (rumore(s * 0.09, l > 0 ? 1.3 : 8.6, 0.5) - 0.5) + 1.5 * liscio(0, 14, min(s - da, a - s))
+  const duna = (s, l) => { const W = largo(s, l), e = abs(l) / W, K = G.mezza(s) + 0.75, p = G.posto(s, l), n = nuvole(p.x * 0.16, p.z * 0.16, 1, 4) - 0.5, spalla = abs(l) < K ? 1 - 0.13 * (abs(l) / K) ** 2.6 : 0.87 * (1 - lim((abs(l) - K) / (W - K), 0, 1)) ** (1.75 + 0.5 * n); return { p, h: e >= 1 ? 0 : spalla * (colmo(s) + n * 2.1) + 0.9 * n * (1 - e) * liscio(0, 0.5, e), e } }
   const cima = (s, l) => { const { p, h, e } = duna(s, l), sotto = quota(p.x, p.z), base = min(G.fondo(s), sotto + 0.5); return [p.x, max(sotto, sotto * liscio(0.6, 1, e) + base * (1 - liscio(0.6, 1, e)) + h) - 0.12 * liscio(0.86, 1, e), p.z] }
   const lungo = (u, l) => { const i0 = da + viso(da, l), i1 = a - viso(a, l); return i0 + (i1 - i0) * u }
   // la neve vera: quella della montagna, con i bordi che sfumano. sfuma(i) = quanto si vede il vertice i
@@ -161,15 +167,18 @@ export function* costruisci(G, M, note, quota = (x, z) => M.altezza(x, z)) { // 
   // davanti alle bocche: la rampa di neve muore ai lati nella montagna ed entra un poco nella galleria
   for (const [q0, q1] of [[da - 9.4, da + 3.2], [a - 2.6, a + 10.4]]) { const nU = 34, nV = 30, W = (s) => G.mezza(s) + 0.2 + 3 * (s < da ? liscio(da, da - 1.6, s) : s > a ? liscio(a, a + 1.6, s) : 0), S1 = (u) => q0 + (q1 - q0) * u
     nevica(griglia(nU, nV, (u, t) => { const s = S1(u), w = W(s), l = (0.5 - t) * 2 * w, p = G.posto(s, l), k = G.peso(s, l), sotto = quota(p.x, p.z), e = abs(l) / G.mezza(s), dentro = s > da && s < a ? 1 : 0; return [p.x, sotto + max(0, G.fondo(s) - sotto) * k + 0.006 + dentro * 0.5 * liscio(0.76, 1.02, e) ** 1.4, p.z] }), (i) => { const u = floor(i / (nV + 1)) / nU, e = abs((0.5 - (i % (nV + 1)) / nV) * 2), s = S1(u), fuori = s < da + 0.3 || s > a - 0.3, n = nuvole(u * 7, e * 5, q0, 3) - 0.5; return (fuori ? 1 - liscio(0.72, 1, e + 0.25 * n) : 1) * liscio(0, 0.22, u + 0.1 * n) * liscio(1, 0.78, u + 0.1 * n) }); yield }
-  { const nU = round((a - da) / 0.8), nV = 72, h = griglia(nU, nV, (u, t) => { const x = (0.5 - t) * 2, l0 = sign(x) * abs(x) ** 1.15, W = largo(da + (a - da) * u), l = l0 * W; return cima(lungo(u, l), l) })
+  // le sponde: la neve soffiata contro la bocca, un campo di quote che copre i piedi del ghiaccio
+  for (const v of [-1, 1]) for (const k of [-1, 1]) { const nU = 40, nV = 34, s9 = v < 0 ? da : a, m0 = G.mezza(s9) - 0.35, q0 = v < 0 ? da - 11.5 : a - 6, q1 = v < 0 ? da + 6 : a + 11.5
+    nevica(griglia(nU, nV, (u, t) => { const s = q0 + (q1 - q0) * u, l = k * (m0 + 14.6 * t ** 1.35), p = G.posto(s, l), h = G.ala(s, l, p.x, p.z), sotto = quota(p.x, p.z), w = G.peso(s, l); return [p.x, sotto + max(0, G.fondo(s) - sotto) * w + h - 0.10 * (1 - liscio(0, 0.12, h)), p.z] }, k), (i) => { const t = (i % (nV + 1)) / nV, u = floor(i / (nV + 1)) / nU; return liscio(0, 0.06, u) * liscio(1, 0.94, u) * liscio(1, 0.9, t) }); yield }
+  { const nU = round((a - da) / 0.8), nV = 84, h = griglia(nU, nV, (u, t) => { const x = (0.5 - t) * 2, l0 = sign(x) * abs(x) ** 1.15, W = largo(da + (a - da) * u, l0), l = l0 * W; return cima(lungo(u, l), l) })
     g.userData.duna = nevica(h, (i) => 1 - liscio(0.88, 1, abs((0.5 - (i % (nV + 1)) / nV) * 2))) } yield
   // le bocche: ghiaccio vivo a strati fra la volta e la neve, più spesso in alto, con il labbro che sporge
   for (const [s, v] of [[da, -1], [a, 1]]) {
-    const faccia = (k, t) => { const A = G.parete(s, t), x = cos(PI * t), l = sign(x) * abs(x) ** 0.8 * largo(s) * 0.985, B = cima(v < 0 ? s + viso(s, l) : s - viso(s, l), l), P = G.posto(s), n = nuvole(A[0] * 0.7 + k * 3, A[1] * 0.7, A[2] * 0.7, 4) - 0.5, y = sin(PI * t), gonfia = v * (sin(PI * min(1, k * 1.02)) * (0.34 + 0.5 * y + 1.1 * n) + 0.10 * sin(k * 26 + n * 7) * sin(PI * k)); return [A[0] + (B[0] - A[0]) * k + P.tx * gonfia, A[1] + (B[1] - A[1]) * k - (k > 0.99 ? 0.03 : 0), A[2] + (B[2] - A[2]) * k + P.tz * gonfia] }, h = griglia(14, 96, faccia, v); yield
+    const faccia = (k, t) => { const A = G.parete(s, t), x = cos(PI * t), l = sign(x) * abs(x) ** 0.8 * largo(s, x) * 0.985, B = cima(v < 0 ? s + viso(s, l) : s - viso(s, l), l), P = G.posto(s), n = nuvole(A[0] * 0.7 + k * 3, A[1] * 0.7, A[2] * 0.7, 4) - 0.5, y = sin(PI * t), gonfia = v * (sin(PI * min(1, k * 1.02)) * (0.34 + 0.5 * y + 1.1 * n) + 0.10 * sin(k * 26 + n * 7) * sin(PI * k)); return [A[0] + (B[0] - A[0]) * k + P.tx * gonfia, A[1] + (B[1] - A[1]) * k - (k > 0.99 ? 0.03 : 0), A[2] + (B[2] - A[2]) * k + P.tz * gonfia] }, h = griglia(14, 96, faccia, v); yield
     // la cornice: la neve della duna scavalca il ghiaccio e pende sulla bocca, a lingue; ai lati scende fino a terra
     const scende = (t) => { const y = sin(PI * t), n = nuvole(t * 9 + s, 3, v, 3) - 0.5; return lim(0.30 + 0.34 * liscio(0.62, 0.1, y) + 0.75 * n, 0.12, 0.66) }
     nevica(griglia(12, 110, (u, t) => { const c = faccia(1 - scende(t) * u, t), P = G.posto(s), n = nuvole(c[0] * 1.3, c[1] * 1.3, c[2] * 1.3, 3) - 0.5, o = v * (u < 0.02 ? 0 : (0.10 + 0.34 * sin(PI * min(1, u * 0.86 + 0.08)) + 0.22 * n) * (1 - liscio(0.86, 1, u) * 1.35)), giu = 0.16 * sin(PI * u) * sin(PI * t); return [c[0] + P.tx * o, c[1] - giu * liscio(0.6, 1, u) + 0.12 * sin(PI * u), c[2] + P.tz * o] }, -v), (i) => { const t = (i % 111) / 110, u = floor(i / 111) / 12; return liscio(0.015, 0.09, t) * liscio(0.985, 0.91, t) * (1 - 0.9 * liscio(0.86, 1, u)) }); yield
-    vesti(h, { luce: (q, y) => 0.62 + 0.3 * y, spesso: (q, l, y) => 0.75 + 0.7 * (1 - y), brina: (q, l, y) => 0.14 + 0.5 * liscio(0.95, 1.22, y) + 0.6 * liscio(0.3, 0.02, y) + 0.5 * liscio(3.6, 6, abs(l)) }) } yield
+    vesti(h, { luce: (q, y) => 0.62 + 0.3 * y, spesso: (q, l, y) => 0.75 + 0.7 * (1 - y), brina: (q, l, y) => 1.1 * liscio(1.5, 0.1, y * G.volta(s) - G.ala(s, l, G.posto(s, l).x, G.posto(s, l).z)) + 0.14 + 0.5 * liscio(0.95, 1.22, y) + 0.6 * liscio(0.3, 0.02, y) + 0.5 * liscio(3.6, 6, abs(l)) }) } yield
   yield* arreda.riempi({ G, g, vesti, S, note, giorno, quota }); if (OSPITI[G.id]) yield* OSPITI[G.id].riempi({ G, g, S, M })
   // un pezzo solo per tutto il ghiaccio
   const tot = pezzi.reduce((q, h) => q + h.attributes.position.count, 0), H = new THREE.BufferGeometry(), I = []; let base = 0; for (const [n, k] of [['position', 3], ['normal', 3], ['dati', 4], ['asse', 3]]) { const A = new Float32Array(tot * k); let i = 0; for (const h of pezzi) { A.set(h.attributes[n].array, i); i += h.attributes[n].array.length } H.setAttribute(n, new THREE.BufferAttribute(A, k)) }
@@ -183,10 +192,15 @@ export class Tunnel {
   constructor(R, lista = TUNNEL) {
     this.R = R; const { M } = R, prima = this.prima = M.altezza.bind(M), urto = M.urto.bind(M), o = {}; this.uT = { value: 0 }; this.t = 0
     this.lista = lista.map((D) => ({ G: new Galleria(D, prima), stato: 'lontano', note: { uT: this.uT, uNote: { value: Array.from({ length: 8 }, () => new THREE.Vector4(0, 0, 0, -99)) }, uTu: { value: new THREE.Vector3(0, -999, 0) }, lumi: [], prossima: 0 } }))
-    M.altezza = (x, z) => { const h = prima(x, z); for (const { G } of this.lista) { const q = G.dove(x, z, o); if (!q) continue; const k = G.peso(q.s, q.l); return k > 0 ? h + max(0, G.fondo(q.s) - h) * k : h } return h }
+    M.altezza = (x, z) => { const h = prima(x, z); for (const { G } of this.lista) { const q = G.dove(x, z, o); if (!q) continue; const k = G.peso(q.s, q.l), su = q.s < G.da + 0.4 || q.s > G.a - 0.4 ? G.ala(q.s, q.l, x, z) : 0; return k > 0 ? h + max(0, G.fondo(q.s) - h) * k + su : h + su } return h }
     this.zitto = vivo.su('sparo', (e) => { for (const T of this.lista) if (T.S && T.qui) { arreda.colpo(this, T, e); if (e.da === 'tu') OSPITI[T.G.id]?.colpo(this, T, e) } })
     // chi arriva di fianco trova una duna dura, non ci passa attraverso
     M.urto = (x, z) => { for (const { G, S } of this.lista) { const q = G.dove(x, z, o); if (!q || q.s < G.da + 0.4 || q.s > G.a - 0.4) continue; const C = S?.colonna; if (C && hypot(x - C.x, z - C.z) < C.r + 0.3) return [C.x, C.z]; const W = G.mezza(q.s), l = abs(q.l); if (l > W + 0.7 && l < W + 3.4) { const p = G.posto(q.s, sign(q.l) * (l - 1.5)); return [p.x, p.z] } } return urto(x, z) }
+  }
+  /** La neve riportata (manto.js) è la cima che si vede dall'alto: sotto la volta sarebbe il tetto, e solchi e impronte salirebbero fin lassù. */
+  sottoIlTetto() {
+    const M = this.R.M.manto; if (!M || this.manto === M) return; this.manto = M; const quota = M.quota.bind(M), o = {}
+    M.quota = (x, z) => { for (const { G, S } of this.lista) { if (!S) continue; const q = G.dove(x, z, o); if (q && q.s > G.da - 11 && q.s < G.a + 11 && (abs(q.l) < G.mezza(q.s) + 1.2 || q.s < G.da + 0.4 || q.s > G.a - 0.4)) { M.tinta = 0; return -1e9 } } return quota(x, z) }
   }
   /** Quello che resta salvato: premi presi una volta sola. */
   preso(id, cosa) { return !!this.R.A?.record?.tunnel?.[id]?.[cosa] }
@@ -194,7 +208,7 @@ export class Tunnel {
   /** In che tunnel è (x, z), se è al coperto. */
   sotto(x, z) { const o = (this.q ??= {}); for (const T of this.lista) if (T.S && T.G.dove(x, z, o) && T.G.dentro(o.s, o.l)) return T; return null }
   passo(dt, k, camera) {
-    const { R } = this, d = k.d; this.t += dt; this.uT.value = this.t; if (!d) return
+    const { R } = this, d = k.d; this.t += dt; this.uT.value = this.t; this.sottoIlTetto(); if (!d) return
     for (const T of this.lista) {
       const { G } = T, l = hypot(d.x - G.centro[0], d.z - G.centro[1])
       if (T.stato === 'lontano') { if (l < 420) { T.lavoro = costruisci(G, R.M, T.note, this.prima); T.stato = 'nasce' } continue }
