@@ -8,6 +8,7 @@
 import * as THREE from 'three'
 import { qualita } from './qualita.js'
 import { impuntura, ricamo, spicchi } from './frontino.js'
+import { apriFili, sagomaPompon } from './pompon-rifugi.js'
 import { Banco, caso } from './banco.js'
 import { tipografia } from './sostanze.js'
 import { misura, occhiali, testa } from './caschi.js'
@@ -213,7 +214,17 @@ function berretto(G, T, C, d, seme) {
   if (T.pompon) { const cima = sacco(0, 0), O = [cima[0], cima[1] + T.pompon * 0.72, cima[2]], n = Q.pompon[d], palla = new Pelle(), col = lin(C.pompon ?? C.secondo)
     if (d < 2) G.userData.lanaMobile = { cima, r:T.pompon, nappe }
     ciuffo(peli, O, T.pompon * 1.08, n, [C.pompon ?? C.secondo, C.pompon ?? C.secondo, C.pompon ?? C.terzo].map(lin), d ? 0.0056 : 0.0021)
-    palla.stendi([20, 14, 12][d], [12, 8, 8][d], (u, v) => { const r = T.pompon * (n ? 0.66 : 0.98) * (1 + (n ? 0 : 0.34) * (caso(Math.round(u * 12) % 12, Math.round(v * 8)) - 0.5)); return [O[0] + Math.cos(u * PI2) * Math.sin(v * PI) * r, O[1] + Math.cos(v * PI) * r, O[2] + Math.sin(u * PI2) * Math.sin(v * PI) * r] }, undefined, (u, v) => col.map((x) => x * (n ? 0.4 : 0.62 + 0.3 * caso(Math.round(u * 12) % 12, Math.round(v * 8)))), { giro: true }); pezzo(G, palla.forma(), fibra()) }
+    if (n) {
+      apriFili(peli, n, T.pompon, seme)
+      const r = T.pompon * .66
+      palla.stendi([20, 14][d], [12, 8][d], (u, v) => [
+        O[0] + Math.cos(u * PI2) * Math.sin(v * PI) * r,
+        O[1] + Math.cos(v * PI) * r,
+        O[2] + Math.sin(u * PI2) * Math.sin(v * PI) * r
+      ], undefined, () => col.map(x => x * .4), { giro: true })
+    } else sagomaPompon(palla, O, T.pompon, col, seme)
+    pezzo(G, palla.forma(), fibra())
+  }
   peluria(peli, Q.peluria[d], (i) => { const a = (caso(i, 21) - .5) * PI2, v = Math.sqrt(caso(i, 22)); if (T.risvolto && v > 0.72) { const h = (v - 0.72) / 0.28; return [(e) => costa(a, h, .01245, e), tinte[SCHEMI[T.disegno](0, FASCIA + 5)]] } return [(e) => sacco(a, v, e), tinte[SCHEMI[T.disegno](Math.floor((a / PI2 + 0.5) * PUNTI), Math.floor(v * righe))]] })
   if (peli.length) pezzo(G, pelo(peli), fibra(), d === 0)
   // l'etichetta di stoffa cucita sul risvolto
