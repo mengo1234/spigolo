@@ -14,7 +14,7 @@ Incarico: `diario/claude-incarichi/sballo.md`. Ramo `claude/spigolo-sballo`. Vot
 `Comparsa`, `Attore` e `CorpoAttore` per i corpi · `Dialogo`, `Copione` e `Regia` per parlare, con il pulsante «Parla» già esistente · `Sacca` e `Zaino` per lo zaino · `VisoMio` per le labbra · `prese.js` e `Mano` per dita e guanti · `Fumo` per il fumo · `ARIA_VIVA` per il vento · `scultura.js` per tutti gli oggetti · `svolta` di `fiato.js` per la sciata · il fatto `reato` per inseguimento e arresto · `mondo.urto`, piste, alberi veri e percorsi segreti per trovare i posti.
 
 ## Limiti fissi, e dove stanno
-- Bambini entro 45 m, o maestro con una classe di bambini entro 60 m: non si vende, non si offre, la voce «Canna» non compare nello zaino (`vietato` in `spaccio.js`). Entro 20 m il venditore se ne va. Se arrivano mentre fumi (26 m) la canna si mette via da sola.
+- Bambini entro 45 m, o maestro con una classe di bambini entro 60 m: non si vende, non si offre, la voce «Canna» non compare nello zaino (`vietato` in `spaccio.js`). Entro 20 m il venditore se ne va. Se arrivano mentre fumi (45 m) la canna si mette via da sola.
 - Solo erba già pronta. Nessuna istruzione su dosi, coltivazione o acquisto.
 - Modalità leggera (`io.sballo.leggero`, o «riduci movimento» del sistema): niente onde, rollio o campo che respira. Mai lampi: le onde stanno sotto 0,3 Hz.
 
@@ -67,7 +67,11 @@ Il mondo ovattato è un passa-basso fra `suono.insieme` e `suono.fine`, da 20 kH
 
 **Corretto guardando**: polso che si ripiegava andando allo zaino da sopra la spalla (ora va sul fianco); prese di canna, bustina e monete; canna fra le labbra chiuse; pelle dei venditori, che moltiplica una pelle chiara e a 0,5 restava solo abbronzata; vestiti «color neve», che erano colpa della prova (spegneva la carta delle quote della neve) e non del gioco.
 
+**Col main nuovo** (giro Mac 52524995385 su 2257324f, tutte le scene, nessuna foto nera): incontro e scambio alla Waldhütte coi bambini a 108 m, fumata a 107 m, Turbo alla Flecknerhütte coi bambini a 72 m da chi gioca. Nello studio la mano del venditore arriva a 0,5-3,3 cm dalle monete e a 1,4 cm dalla bustina. La pattuglia è stata vista solo nel giro 52517275950, sul ramo di prova: qui il fermo non c'è ancora.
+
 ## Limiti che restano
+- Finché il fermo dei carabinieri non è su main, la pattuglia segnala il reato ma la scena del controllo non parte.
+- In largo la visione dei fiori esce dall'inquadratura in 3 foto su 8.
 - Durante il fermo l'immagine è sfocata: vedi la segnalazione qui sopra.
 - Il volto di Turbo dimostra meno di quarantasei anni.
 - I suoni sono sintetici finché non arrivano le registrazioni.
