@@ -11,17 +11,28 @@
 | Bomba | `viso-mio.js` | mangia, beve, sorride. Quando parla è fermo e coperto dallo scaldacollo; non ha ancora una voce incisa | sempre |
 
 ## Com'è fatto adesso
-- `strumenti/allinea-parlato.mjs` + `.py`: dai testi e dalle 4890 registrazioni impara da solo come suona ogni lettera (nessun modello scaricato) e scrive `src/visemi-dati.js` (275 KB, 151 compressi, si carica alla prima voce). I confini vanno poi sul salto vero dell'onda. Si rilancia dopo ogni nuova incisione (3–10 minuti).
+- `strumenti/allinea-parlato.mjs` + `.py`: dai testi e dalle 4890 registrazioni impara da solo come suona ogni lettera (nessun modello scaricato) e scrive `src/visemi-dati.js` (275 KB, 151 compressi, si carica alla prima voce). I confini vanno poi sul salto vero dell'onda. Dopo ogni nuova incisione: `node strumenti/allinea-parlato.mjs --nuove` rifà solo i pacchetti cambiati (40 battute in 44 secondi, stesso risultato del giro intero); se cambia tutto il cast si lancia senza `--nuove`, così reimpara dalle voci nuove. `--controlla` dice che cosa è rimasto indietro. Legge `public/voci/*.ogg`, `src/battute-incise.json` e `prove/testi-voce.json`: i testi di ogni pacchetto vanno nell'ordine dei tagli.
 - `src/visemi.js`: suoni → mascella, labbra, lingua. I vicini si mescolano; p, b, m, f, v arrivano sempre in fondo.
 - `src/labbra-voce.js`: stessa interfaccia di prima (`labbra(detto).apertura`), più `forma` e `forza`. Tiene conto di cadenza, accento, velocità della sorgente e ritardo delle cuffie. Festa, oste, pista e pattuglia ne guadagnano senza cambiare niente.
 - `src/bocca-parla.js`: `BoccaParla` (labbra che si chiudono a mandibola aperta, denti sul labbro, lingua vera, ombra e saliva, sopracciglia, ciglia e cenni sugli accenti) e `BombaParla`.
 
 ## Agganci chiesti
-Tutti in `strumenti/agganci-parlato.mjs`; la regia li mette con `node strumenti/agganci-parlato.mjs --scrivi`. La prova in partita li mette da sola se mancano.
-- A audio: `src/incisioni.js` `crea()`, il taglio porta `orologio` (da dove viene nella registrazione). Senza, dopo la cadenza i suoni preparati non si trovano e si ripiega sulla stima dal testo. In `prove/voci.mjs` cinque controlli volevano la bocca spalancata appena c'è suono: ora chiedono che la bocca segua.
-- A chi tiene `attori.js`: `BoccaParla` montata con la testa e chiamata in fondo a `faccia()`; i cenni prendono il posto dell'onda fissa della testa.
-- A trama: `src/palco.js` (Bomba muove la bocca quando la battuta è sua) e `src/regia.js` (`detto: C?.detto ?? riga`, così anche Bomba segue la sua registrazione).
+Tutti in `strumenti/agganci-parlato.mjs`; si mettono con `node strumenti/agganci-parlato.mjs --scrivi <file> <file>`, solo i propri. La prova in partita li mette da sola se mancano.
+
+| File | Proprietario | Che cosa si aggiunge | Senza |
+|---|---|---|---|
+| `src/attori.js` | **gesti (S)**, sul suo ramo (deciso dalla regia) | import di `BoccaParla`; `this.vuole` (il viso prima della voce); `this.bocca` montata dopo `daiVolto`; i cenni sommati alla testa; `this.bocca.passo(...)` in fondo a `faccia()` | **nel gioco non si vede niente della bocca nuova**: resta la lettera per lettera |
+| `src/incisioni.js` | **audio (H)**, sul suo ramo (deciso dalla regia) | `crea()` restituisce il taglio con `orologio` | dopo la cadenza i tempi preparati non si trovano: si stima dal testo |
+| `src/palco.js` | **parlato (deciso dalla regia), già scritto** | `BombaParla` a ogni quadro, e i cenni di Bomba in `inPiedi()`; più `fermi()`, che rende solida la piadineria di Loris quando c'è `storia.presenze` | Bomba parla a bocca ferma |
+| `src/regia.js` | **audio (H)**; ci lavora anche schermo (I) | `detto:C?.detto ?? riga` | la voce di Bomba, quando ci sarà, non guida la sua bocca |
+| `prove/voci.mjs` | **audio (H)** | sei controlli che volevano la bocca spalancata appena c'è suono | la prova fallisce |
+
+Provati, senza scriverli, sulle versioni di main, audio, trama e gesti: si attaccano tutti. Festa, oste, pista e pattuglia non chiedono agganci: guadagnano già dal nuovo `apertura`.
 - A audio: Bomba non ha una voce incisa. Finché manca, la bocca segue il testo.
+
+- A audio: quando incidi voci nuove rilancia lo strumento qui sopra nello stesso commit. Un pacchetto senza tempi non si rompe: la bocca ripiega sulla stima dal testo.
+- A gesti: `accenti(detto)` di `labbra-voce.js` dà ora, fine e vocali forti della battuta coi loro tempi.
+- A Codex viso (`codex/mondo-mac-viso-c`): provato in Node con le tue teste, le prove dei denti passano. Unendo i due rami però chi parla avrebbe due lingue, la tua ferma dentro i denti e la mia che si muove: la tua può restare per chi mangia e beve, ma va tolta da chi ha `BoccaParla`. Da decidere insieme.
 
 ## Misure (Node, `node prove/parlato.mjs`)
 ```
@@ -50,3 +61,18 @@ La prova `prove/offline.mjs` è stata lanciata per sbaglio sul PC: apre un brows
 ## Limiti
 - Bomba senza voce incisa: tempi stimati dal testo.
 - La gente alla festa e in pista ha solo la mandibola: niente labbra tonde né chiusura separata.
+
+## Giro Mac 52407944257 (confronto, 28/12) e correzioni
+Agganci attivi nel «dopo», nessuna foto nera nei fogli guardati, labbra che si toccano sulla p per tutti e sette. Il giro risulta fallito per due controlli su Bomba.
+- **Tre quarti:** la parete interna della bocca era grigia e il fondo nero. Era fatta con la pelle del viso e rifletteva il cielo. Ora ha un materiale suo, color guancia e in ombra.
+- **Vocali troppo chiuse:** mandibola da 0,60 a 0,74 di quella di `volti.js`; il labbro di sotto scende meno, quello di sopra scopre un po' di più.
+- **Bomba, «poi torna com'era»:** difetto vero, lo scaldacollo restava giù se nessun altro muoveva il viso. Corretto.
+- **Bomba, «stesso moto a 30, 60 e 120»:** la prova partiva ogni volta da una bocca diversa. Ora aspetta che si chiuda.
+- **Aperto:** nelle prime tre colonne di Bomba manca la lente a specchio della maschera, nelle altre c'è. Causa non trovata: si riguarda al prossimo giro.
+- Samuel (`p2`) ha la mentoniera davanti alla bocca: al suo posto c'è Nives (`p4`), solo dal prossimo giro.
+
+## Pause e battute non incise
+- La vocale prima di un punto si prendeva anche il silenzio: bocca aperta per mezzo secondo. Ora la pausa si cerca nell'onda: 1966 pause in 1715 frasi su 4251.
+- `src/accenti-parole.js`: dove cade l'accento quando non è sulla penultima (tàvola, scìvola, piadinerìa). Vale per bocca e gesti.
+- `stima` usa le durate misurate nelle voci del gioco. Scarto dai tempi veri: mediano da 47 a 35 ms, 90% entro 109 invece di 128 (misurato sulle stesse frasi da cui vengono le durate). Se il testo resta sullo schermo più della voce, la bocca finisce e si chiude.
+- `node prove/parlato-nuove.mjs <elenco>`: le 447 battute della trama, 1973 chiusure su 1973. Non serve preparare un file di tempi: si calcolano dal testo nel gioco.

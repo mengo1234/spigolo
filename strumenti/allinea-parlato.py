@@ -10,6 +10,7 @@ from scipy.fft import dct
 
 DOVE = Path(sys.argv[1]); VOCI = Path('public/voci'); FS = 16000; SALTO = 80; FIN = 320
 SUONI = '_aeiouyOQjwpbmfvtdnlrszSCGTkgNLhx'; S3 = 3 * len(SUONI)
+PRONTO = sys.argv[sys.argv.index('--modello') + 1] if '--modello' in sys.argv else None # un modello già imparato: si salta l'addestramento
 FILI = min(4, os.cpu_count() or 1)
 
 def banco(n=26, nf=512):
@@ -67,7 +68,7 @@ def verosimile(X, M, quali):
 W = {}
 def allinea(a):
     i, giro = a
-    if W['giro'] != giro: W['M'] = None if giro == 0 else tuple(np.load(DOVE / f'modello-{giro}.npz').values()); W['giro'] = giro
+    if W['giro'] != giro: W['M'] = None if giro == 0 else tuple(np.load(PRONTO or DOVE / f'modello-{giro}.npz').values()); W['giro'] = giro
     X = np.asarray(W['X'][i]); s, salta, chi = W['S'][i]
     if W['M'] is None: # partenza: silenzio dove l'energia è bassa, il resto in parti uguali
         e = X[:, 0]; vivi = np.flatnonzero(e > e.max() - 9); a0, b0 = (vivi[0], vivi[-1] + 1) if len(vivi) else (0, len(X))
@@ -105,13 +106,18 @@ def adatta(X, S, vie, n, caso):
     return pesi, mu.astype(np.float32), prec.astype(np.float32), cost.astype(np.float32)
 
 def onda(pacco):
-    return np.frombuffer(subprocess.run(['ffmpeg', '-loglevel', 'error', '-threads', '1', '-i', str(VOCI / (pacco + '.ogg')), '-f', 'f32le', '-ac', '1', '-ar', str(FS), 'pipe:1'], check=True, stdout=subprocess.PIPE).stdout, '<f4')
+    """La registrazione a FS campioni al secondo. Quando il PC è carico Windows a volte rifiuta di avviare ffmpeg: si riprova."""
+    for prova in range(5):
+        try: return np.frombuffer(subprocess.run(['ffmpeg', '-loglevel', 'error', '-threads', '1', '-i', str(VOCI / (pacco + '.ogg')), '-f', 'f32le', '-ac', '1', '-ar', str(FS), 'pipe:1'], check=True, stdout=subprocess.PIPE).stdout, '<f4')
+        except OSError:
+            if prova == 4: raise
+            time.sleep(1 + prova)
 
 def rifinisci(a):
     """Il modello è in ritardo di due o tre centesimi quando un suono finisce: ogni confine va sul salto che si vede nell'onda (soffio delle s, chiusura e scoppio
     delle occlusive), se c'è ed è vicino. Inizio e fine della frase vanno dove la voce comincia e smette davvero."""
     pacco, tagli = a; y = onda(pacco); out = []; VOC, SOF, TAP = set('aeiouyOQjw'), set('szSTCGfx'), set('pbmtdkgnv')
-    for i, da, dura, tempi in tagli:
+    for i, da, dura, tempi, parole, pause in tagli:
         x = y[round(da * FS):round((da + dura) * FS)]; n = max(0, len(x) - 320) // 40; b = [q[1] for q in tempi]; nomi = [q[0] for q in tempi]
         if n > 60:
             P = np.abs(np.fft.rfft(np.lib.stride_tricks.sliding_window_view(x, 320)[::40][:n] * np.hanning(320))) ** 2; tot = P[:, 4:].sum(1) + 1e-9
@@ -127,12 +133,28 @@ def rifinisci(a):
             if nomi[0] != '_': nomi.insert(0, '_'); b.insert(0, 0)
             if nomi[-1] != '_': nomi.append('_'); b.append(b[-1])
             b[0] = max(0, min(b[1] - .03, ora(vivi[0]) - (.05 if nomi[1] in TAP else .012))); b[-2] = max(b[-3] + .03, min(b[-2], ora(vivi[-1]) + .012))
+            # Fra una parola e l'altra il modello dà il silenzio alla vocale di prima, e la bocca resterebbe aperta: dove la voce tace davvero si mette una pausa.
+            if sum(q != '_' for q in nomi) == sum(map(len, parole)) and nomi[0] == nomi[-1] == '_' and '_' not in nomi[1:-1]:
+                tace = np.r_[0, (E < np.percentile(E, 95) - 30).astype(int), 0]; salti = np.flatnonzero(np.diff(tace)); capi = np.cumsum([len(w) for w in parole])[:-1]; usati = set(); nuovi = []
+                for p0, p1 in zip(salti[::2], salti[1::2]):
+                    z0, z1 = float(ora(p0)), float(ora(p1 - 1))
+                    if z0 < b[1] or z1 > b[-3]: continue
+                    lontano = lambda c: max(z0 - b[c], b[c] - z1, 0) # c: ultimo suono della parola; il silenzio iniziale sta al posto 0
+                    scelte = [(lontano(c) - (.12 if pause[w] else 0), c, w) for w, c in enumerate(capi) if c not in usati and lontano(c) < (.2 if pause[w] else .08) and z1 - z0 > (.07 if pause[w] else .13)]
+                    if scelte: _, c, w = min(scelte); usati.add(c); nuovi.append((int(c), z0 + .015, z1 - (.05 if nomi[c + 1] in TAP else .01)))
+                for c, z0, z1 in sorted(nuovi, reverse=True):
+                    if z1 - z0 < .04: continue
+                    prima, dopo = b[:c + 1], b[c + 1:]; prima[c] = z0
+                    for k in range(c - 1, -1, -1): prima[k] = min(prima[k], prima[k + 1] - .025) if k else min(prima[k], prima[k + 1])
+                    for k in range(len(dopo) - 1): dopo[k] = max(dopo[k], (dopo[k - 1] if k else z1) + .025)
+                    if dopo[-1] < (dopo[-2] if len(dopo) > 1 else z1) or min(prima) < 0: continue
+                    b = prima + [z1] + dopo; nomi = nomi[:c + 1] + ['_'] + nomi[c + 1:]
         out.append((i, [[s, round(q, 3)] for s, q in zip(nomi, b)]))
     return out
 
 def finale(L, gruppi, fili):
     grezzi = json.loads((DOVE / 'tempi-grezzi.json').read_text()); esito = list(grezzi)
-    for r in fili.imap_unordered(rifinisci, [(p, [(i, a, d, grezzi[i]) for i, a, d in t if grezzi[i]]) for p, t in gruppi.items()], 4):
+    for r in fili.imap_unordered(rifinisci, [(p, [(i, a, d, grezzi[i], L[i]['parole'], L[i]['pause']) for i, a, d in t if grezzi[i]]) for p, t in gruppi.items()], 4):
         for i, q in r: esito[i] = q
     (DOVE / 'tempi.json').write_text(json.dumps(esito))
 
@@ -152,7 +174,7 @@ if __name__ == '__main__':
     X = Fette(np.load(DOVE / 'tratti.npy', mmap_mode='r'), np.load(DOVE / 'inizi.npy')); print('tratti', len(X.T), 'quadri', ora(), flush=True)
     S = [stati(q['parole']) for q in L]; caso = np.random.default_rng(28); campione = [i for i in caso.permutation(len(L)) if len(X[i]) < 700][:900]
     with Pool(FILI, prepara, (str(DOVE), S)) as p:
-        for giro, n in enumerate([1, 1, 1, 1, 2, 2, 4, 4, 8, 0]):
+        for giro, n in [(9, 0)] if PRONTO else enumerate([1, 1, 1, 1, 2, 2, 4, 4, 8, 0]):
             quali = range(len(L)) if n == 0 else campione
             R = p.map(allinea, [(int(i), giro) for i in quali], 25); print(giro, n, 'verosimiglianza', round(float(np.mean([v for *_, v in R])), 3), ora(), flush=True)
             if n: np.savez(DOVE / f'modello-{giro + 1}.npz', *adatta(X, S, {i: P for i, P, _ in R}, n, caso))

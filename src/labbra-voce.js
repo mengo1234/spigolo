@@ -1,7 +1,7 @@
 // La bocca segue l'istante vero della voce. La chiave è la singola battuta della comparsa: il testo resta intatto per i sottotitoli.
 // Nessun dato del giocatore o del microfono. I suoni coi loro tempi arrivano già pronti da visemi-dati.js, preparati da strumenti/allinea-parlato.mjs.
 //   labbra(detto) → null se non sta suonando niente, altrimenti { fase, apertura, pronunciato, forma, forza, traccia }
-import { FORMA, apertura, forma, leggi, stima } from './visemi.js'
+import { FORMA, apertura, fonemi, forma, leggi, stima } from './visemi.js'
 import { accento } from './cast-voci.js'
 const inCorso = new WeakMap()
 const DATI = new Map(); let chiesti = null
@@ -105,10 +105,35 @@ export function labbra(detto) {
 }
 
 const MUTI = new WeakMap()
+function muto(detto) {
+  const testo = detto?.suona ?? detto?.testo; if (!testo || detto.attendiAudio || INCISI.has(detto) || detto.t < ATTESA) return null
+  let q = MUTI.get(detto); if (!q) MUTI.set(detto, (q = { suoni: null, F: FORMA(), traccia: detto })); if (q.testo !== testo) { q.testo = testo; q.suoni = stima(testo, detto.lingua ?? detto.voce?.lingua, Math.max(.4, detto.dura - .35 - ATTESA), 1.12) /* se il testo resta più a lungo, chi ha finito tace: niente bocca al rallentatore */ } return q
+}
 /** Quando non c'è una registrazione (voce del telefono, o Bomba che ancora non ha la sua): la bocca dice il testo nel tempo della battuta.
  *  Prima si aspetta un attimo, perché l'incisione può ancora arrivare; e chi l'ha avuta, quando finisce, tace. */
 export function labbraMute(detto) {
-  const testo = detto?.suona ?? detto?.testo; if (!testo || detto.attendiAudio || INCISI.has(detto) || detto.t < ATTESA) return null
-  let q = MUTI.get(detto); if (!q) MUTI.set(detto, (q = { suoni: null, F: FORMA(), traccia: detto })); if (q.testo !== testo) { q.testo = testo; q.suoni = stima(testo, detto.lingua ?? detto.voce?.lingua, Math.max(.4, detto.dura - .35 - ATTESA)) }
+  const q = muto(detto); if (!q) return null
   const F = forma(q.suoni, detto.t - ATTESA, q.F); return { traccia: detto, pronunciato: detto.testo, fase: Math.min(1, detto.t / detto.dura), forma: F, forza: 1, apertura: Math.min(1, 1.75 * apertura(F)) }
+}
+
+/** L'inverso di punto(): a che ora si sente il secondo x della registrazione d'origine. */
+function quando(q, x) {
+  let s = Math.min(q.durata, Math.max(0, x / q.passo))
+  if (q.curva) { const u = s / q.durata; let i = 0; while (i < 47 && q.curva[i + 1] < u) i++; s = q.durata * (i + (u - q.curva[i]) / Math.max(1e-9, q.curva[i + 1] - q.curva[i])) / 48 }
+  return q.inizio + s / q.ritmo - q.scarto
+}
+/** Le vocali accentate di un elenco di suoni, ognuna con la sua parola. Se testo e suoni non hanno gli stessi accenti la parola è null: meglio niente che sbagliata. */
+function forti(L, testo, lingua, ora, parte) {
+  const V = L.filter((x) => x.forte), conta = (l) => fonemi(testo ?? '', l).flatMap((w, i) => w.some(([, f]) => f) ? [i] : []); let P = conta(lingua ?? 'it'); if (P.length !== V.length) P = conta(lingua === 'de' ? 'it' : 'de')
+  return V.map((x, i) => { const t = ora(x.a); return { t, dura: ora(x.b) - t, parola: P.length === V.length ? P[i] : null, parte } })
+}
+/** Gli accenti della battuta, per chi muove mani e testa: null se non si sa ancora niente, altrimenti { ora, fine, lista: [{ t, dura, parola, parte }] } in secondi.
+ *  `ora` è l'istante che si sente adesso, sullo stesso orologio di t. parola: posto della parola nel testo pronunciato di quella parte (i tagli di una battuta composta, da 0); l'apostrofo non divide. */
+export function accenti(detto) {
+  const traccia = inCorso.get(detto)
+  if (!traccia) { const q = muto(detto); if (!q) return null; const o = (x) => x + ATTESA; return { ora: detto.t, fine: o(q.suoni.at(-1).b), lista: (q.accenti ??= {})[q.testo] ??= forti(q.suoni, q.testo, detto.lingua ?? detto.voce?.lingua, o, 0) } }
+  const S = traccia.parti.map(suoni); if (S.some((L) => !L)) return null
+  const ora = adesso(traccia), ultima = traccia.parti.at(-1), corsa = traccia.parti.reduce((n, q) => n + q.scarto, 0) // la lista si rifà solo se la voce ha cambiato passo
+  if (!traccia.accenti || Math.abs(corsa - traccia.corsa) > .02) { traccia.corsa = corsa; traccia.accenti = traccia.parti.flatMap((q, i) => forti(S[i], q.pronunciato, detto.lingua, (x) => quando(q, x), i)) }
+  return { ora, fine: quando(ultima, Infinity), lista: traccia.accenti }
 }

@@ -9,7 +9,7 @@ import { VisoMio } from './viso-mio.js'
 
 const BOCCA = 1.6141, CARDINE = [1.655, 0.012], ANGOLO = 0.27
 /** Quanto della mandibola di volti.js (15 gradi) si usa parlando: nel parlato normale fra i denti passa un dito, non un pugno. */
-const PARLATO = 0.6
+const PARLATO = 0.74
 export const NUOVE = ['sigilla', 'preme', 'morde', 'tende', 'scopre']
 const limita = (x, a, b) => Math.min(b, Math.max(a, x)), liscio = (a, b, x) => { const t = limita((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) }, gob = (d, w) => Math.exp(-((d / w) ** 2))
 const caso = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x) }
@@ -28,7 +28,7 @@ export function mosse(x, y, z, dy, dz, out) {
   // tende: gli angoli vanno di lato e un filo indietro, le labbra si assottigliano. Non è un sorriso: gli zigomi restano fermi.
   out[3] = [s * 0.0056 * angolo + x * 0.07 * labbro, 0.0009 * angolo - (y - BOCCA) * 0.12 * labbro, -0.0026 * angolo - 0.0008 * labbro]
   // scopre: si vedono i denti, sopra e sotto
-  out[4] = [0, sotto ? -0.0024 * labbro : 0.0023 * labbro, 0.0005 * labbro]
+  out[4] = [0, sotto ? -0.0006 * labbro : 0.0030 * labbro, 0.0005 * labbro] // parlando si vedono soprattutto quelli di sopra
   return out
 }
 
@@ -78,6 +78,16 @@ function linguaPer(denti) {
   LINGUE.set(denti.geometry, g); return g
 }
 
+/** La parete interna di labbra.js è fatta con la pelle del viso, e di tre quarti rifletteva il cielo: grigia. Gli stessi triangoli, stessi vertici, ma color guancia e in ombra. */
+const PARETI = new WeakMap(), GUANCIA = [202 / 1024, 910 / 1024]
+function parete(g) {
+  if (PARETI.has(g)) return PARETI.get(g)
+  const U = g.attributes.uv, I = g.index?.array, dentro = [], fuori = []; let q = null
+  if (U && I) for (let i = 0; i < I.length; i += 3) ([0, 1, 2].every((k) => Math.abs(U.getX(I[i + k]) - GUANCIA[0]) < 1e-4 && Math.abs(U.getY(I[i + k]) - GUANCIA[1]) < 1e-4) ? dentro : fuori).push(I[i], I[i + 1], I[i + 2])
+  if (dentro.length) { q = new THREE.BufferGeometry(); for (const [k, a] of Object.entries(g.attributes)) q.setAttribute(k, a); q.morphTargetsRelative = g.morphTargetsRelative; q.morphAttributes = { position: g.morphAttributes.position }; q.setIndex(dentro); g.setIndex(fuori) }
+  PARETI.set(g, q); return q
+}
+
 /** Poca luce entra fra le labbra: più in fondo è più buio, e tutto si spegne quando si chiudono. uFuori: quanto la bocca lascia passare. */
 function ombra(m, uFuori, chiave, bagnato) {
   const era = m.onBeforeCompile
@@ -85,7 +95,7 @@ function ombra(m, uFuori, chiave, bagnato) {
     era?.call(m, s, r); s.uniforms.uFuori = uFuori
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying float vDentro;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvDentro=smoothstep(.062,.1215,position.z);')
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vDentro; uniform float uFuori;')
-      .replace('#include <opaque_fragment>', `float luceBocca=mix(.05,mix(.42,.86,uFuori),vDentro*vDentro);\noutgoingLight*=luceBocca;\n${bagnato ? 'outgoingLight+=vec3(.05,.045,.045)*uFuori*vDentro*pow(max(0.,dot(normal,normalize(normalize(vViewPosition)+vec3(-.2,.75,.5)))),42.);\n' : ''}#include <opaque_fragment>`)
+      .replace('#include <opaque_fragment>', `float luceBocca=mix(.13,mix(.42,.86,uFuori),vDentro*vDentro);\noutgoingLight*=luceBocca*vec3(1.05,.98,.90);\n${bagnato ? 'outgoingLight+=vec3(.05,.045,.045)*uFuori*vDentro*pow(max(0.,dot(normal,normalize(normalize(vViewPosition)+vec3(-.2,.75,.5)))),42.);\n' : ''}#include <opaque_fragment>`)
   }
   m.customProgramCacheKey = () => chiave; m.needsUpdate = true
 }
@@ -100,6 +110,7 @@ export class BoccaParla {
     this.da = []; teste.forEach((o, i) => { if (i === 1 || !o.geometry.morphAttributes.position) return; this.da[i] = cuci(o.geometry); this.aggiorna(o) })
     const denti = teste[1], g = linguaPer(denti), M = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.34, side: THREE.DoubleSide, envMapIntensity: 0.5 })
     this.lingua = new THREE.SkinnedMesh(g, M); this.lingua.frustumCulled = false; this.lingua.name = 'lingua'; denti.parent.add(this.lingua); if (denti.skeleton) this.lingua.bind(denti.skeleton, denti.bindMatrix); this.lingua.updateMorphTargets()
+    const p = parete(teste[0].geometry); if (p) { const c = new THREE.MeshStandardMaterial({ color: '#8f413e', roughness: 0.62, side: THREE.DoubleSide, envMapIntensity: 0.25 }); this.parete = new THREE.SkinnedMesh(p, c); this.parete.name = 'guancia-dentro'; this.parete.frustumCulled = false; denti.parent.add(this.parete); if (teste[0].skeleton) this.parete.bind(teste[0].skeleton, teste[0].bindMatrix); this.parete.updateMorphTargets(); ombra(c, this.uFuori, 'guancia-parla', false) }
     ombra(M, this.uFuori, 'lingua-parla', true); if (!giocatore) ombra(denti.material, this.uFuori, 'denti-parla', true)
   }
   /** Le mosse nuove si contano da capo, senza perdere i pesi di adesso. */
@@ -126,6 +137,7 @@ export class BoccaParla {
       v[MOSSE.sopracciglia] = Math.min(1.1, v[MOSSE.sopracciglia] + this.arco); v[MOSSE.palpebre] = Math.max(v[MOSSE.palpebre], this.chiude)
     }
     this.teste.forEach((o, i) => { const w = o.morphTargetInfluences; if (!w) return; if (v) for (let k = 0; k < 9; k++) w[k] = v[k]; const da = this.da[i]; if (da !== undefined) for (let k = 0; k < 5; k++) w[da + k] = pesi[k] })
+    if (this.parete) { const w = this.parete.morphTargetInfluences, o = this.teste[0].morphTargetInfluences; for (let k = 0; k < w.length; k++) w[k] = o[k] }
     const L = this.lingua.morphTargetInfluences, a = v ? v[MOSSE.apri] : apri; L[0] = a; L[1] = C.punta * (1 - 0.35 * chiuse); L[2] = a * L[1]; L[3] = C.dorso; L[4] = a * C.dorso * (1 - L[1]); L[5] = C.tondo
   }
   /** Le sopracciglia e i cenni stanno sugli accenti, le palpebre sulle pause. Non tutti gli accenti: qualcuno sì, qualcuno no, mai due uguali di fila. */
@@ -150,7 +162,9 @@ export class BoccaParla {
 export class BombaParla {
   constructor(tu) { this.tu = tu; this.w = new Float32Array(9); this.cenno = FERMO; this.dopo = 0; this.batte = 2 }
   passo(dt, detto = null, umore = NIENTE) {
-    if (!detto && !(this.dopo > 0)) { this.cenno = FERMO; return this }
+    if (!detto && !(this.dopo > 0)) { // ha finito: lo scaldacollo torna su da solo, anche se nessun altro muove il viso
+      this.cenno = FERMO; const Y = this.tu.viso; if (this.torna && Y && !Y.altrove) { if (Y.scopre || Y.fermo) this.torna = false; else Y.passo(dt) } return this
+    }
     const Y = this.tu.viso ??= new VisoMio(this.tu); this.dopo = detto ? 0.9 : this.dopo - dt
     if (!Y.altrove && !this.suo) { Y.comincia(); this.suo = true } else if (!Y.teste) Y.monta(); if (!Y.teste) return this
     if (this.teste !== Y.teste) { this.teste = Y.teste; this.bocca = new BoccaParla(Y.teste, 28, true) }
@@ -159,7 +173,7 @@ export class BombaParla {
     w[M.sorriso] = Math.min(1, w[M.sorriso] + E[0]); w[M.broncio] = Math.max(w[M.broncio], E[1]); w[M.sopracciglia] = Math.max(w[M.sopracciglia], E[2]); w[M.rabbia] = Math.max(w[M.rabbia], E[3])
     this.batte -= dt; if (this.batte < -0.13) this.batte = 1.7 + 3 * caso(this.batte * 97 + this.bocca.t); if (this.batte < 0) w[M.palpebre] = Math.max(w[M.palpebre], Math.sin(Math.PI * -this.batte / 0.13))
     this.bocca.passo(dt, { detto, umore, viso: w }); this.cenno = this.bocca.cenno
-    if (!detto && this.dopo <= 0 && this.suo) { this.suo = false; if (!Y.altrove) Y.finisce() } return this
+    if (!detto && this.dopo <= 0 && this.suo) { this.suo = false; if (!Y.altrove) { Y.finisce(); this.torna = true } } return this
   }
 }
 const FERMO = { su: 0, no: 0, lato: 0 }, NIENTE = {}, CAN = ['mascella', 'tondo', 'largo', 'scopre', 'punta', 'dorso', 'chiuse', 'morso', 'voce']
