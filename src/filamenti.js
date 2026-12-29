@@ -143,14 +143,14 @@ export function dietroOrecchio(p, maestro) {
 // nel riferimento di Persone.posaCose. La pressione cala fuori dall'orlo.
 export function pressioneLana(lana, a, y, lunga = false) {
   if (lana==='fascia') {
-    const centro = 1.742 - .052*S(.5,1.5,a) + .004*S(1.9,2.9,a)
-    const b = (a-1.6)/.62
-    const altezza = .027 + .017*Math.exp(-b*b)
+    const c = Math.cos(a), centro = 1.7085 + (c>0 ? .030 : .005)*c*c
+    const b = (a-1.6)/.7
+    const altezza = .022 + .016*Math.exp(-b*b) + .004*Math.max(0,c)
     return 1-S(altezza-.002,altezza+.016,Math.abs(y-centro))
   }
   const bordo = lana==='cappellino' ? 1.740 - .034*S(.7,1.7,a) - .012*S(1.8,2.8,a)
     : lana==='tirolese' ? 1.734 + .018*S(.55,1,a) - .010*S(1.2,2.6,a)
-    : (lana==='marinaio'?1.744:1.722) - .052*S(.55,1.45,a) - .014*S(1.7,2.9,a)
+    : 1.6995 + .0235*Math.cos(a) + (lana==='marinaio' ? .0132 + .0044*Math.cos(a) : 0)
   // Un fascio lungo si distende progressivamente sotto il risvolto.
   // Il punto di compressione massima rimane dentro la maglia.
   const t=lunga && lana==='berretto' ? S(bordo-.041,bordo+.008,y) : S(bordo-.022,bordo+.004,y)
