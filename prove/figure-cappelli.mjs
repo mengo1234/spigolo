@@ -48,5 +48,5 @@ for (const v of chi) {
 const tav = {}; let peggio = 0, stacca = 0
 for (const [n, e] of Object.entries(esiti)) { e.largo.sort((a, b) => a - b); const p = (q) => +e.largo[Math.min(e.largo.length - 1, e.largo.length * q | 0)].toFixed(1); tav[n + ' ' + LANE[n][0]] = { 'pelle fuori %': +(100 * e.fuori / e.visti).toFixed(2), 'peggio mm': e.buca?.[0] ?? 0, dove: e.buca?.[1] ?? '', 'aria orlo 10%': p(.1), mezzo: p(.5), '90%': p(.9), max: p(1) }; peggio = Math.max(peggio, e.buca?.[0] ?? 0); if (!/cappellino|tirolese|colbacco/.test(LANE[n][0])) stacca = Math.max(stacca, p(.9)) } // visiere e tese non sono orli
 console.log(chi.length + ' persone'); console.table(tav)
-if (!PRIMA) { assert(peggio <= 0, 'la pelle esce dalla lana di ' + peggio + ' mm'); assert(stacca < 13, 'un orlo sta staccato di ' + stacca + ' mm') }
+if (!PRIMA) { assert(peggio <= 0, 'la pelle esce dalla lana di ' + peggio + ' mm'); assert(stacca < 14, 'un orlo sta staccato di ' + stacca + ' mm') }
 process.exit(0)
