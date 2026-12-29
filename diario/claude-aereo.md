@@ -85,6 +85,22 @@ Il **cielo nero** era solo della prova: la volta segue la camera del gioco e la 
 | E13–E15 pallone | si corica, si svuota, resta un telo a pieghe | 7 | — |
 | E11, E11b fune | non ancora afferrata; causa più probabile (non misurata nel gioco): un saltello sulle gobbe vietava la presa | — | corretto (`montagna-mongolfiera.js`, `montagna-mani.js`): **non rivisto** |
 
+## Ultima prova sul PC (`63472c54`, livello media, 33 foto): cinque NO
+| Foto | Che cosa si vede | Voto | Dopo |
+|---|---|---|---|
+| E12, E15, E16 pallone | fasce a punta col bordo continuo, niente quadretti, sia gonfio sia steso | 8 | — |
+| E3, E4b, E4c, E6 aereo a terra | come prima: motore, sci, solchi e ombra tengono | 8 | — |
+| C1 scendendo, l'aereo | sopra la cresta, minuscolo | 5 | limite |
+| A3–A6c telo e cassa | **non ci sono**: l'aereo è passato senza lanciare | — | orso, lanterne e mano che stringe **mai visti nel gioco** |
+| C2 scendendo, il telo | anche qui nessun lancio | — | sguardo di lato **mai visto nel gioco** |
+| E11, E11b fune | il capo è ai piedi di chi scia ma le mani restano sui bastoncini; la fune è stata presa solo dopo le due foto | 4 | **aperto** |
+
+- **Perché non ha lanciato**: non si sa. La prova non scriveva il motivo. L'aereo rinuncia per vento, tempo, posto occupato o gente sulla radura; in Node succede 28 volte su 468 e sempre per vento, due di fila sarebbe raro. La stessa prova su `b417494b` aveva lanciato in A e in C, e fra i due commit la parte che decide il lancio (`aereo-evento.js`, `aereo-luogo.js`) non è cambiata.
+- **Perché la fune non è presa subito**: non si sa. La correzione del saltello non è bastata, o la causa è un'altra. Ipotesi da controllare: un percorso o una sfida attiva lungo la pista, che vieta di toccare le cose.
+- **Millisecondi con l'aereo vicino**: non misurati. È uscito 0 perché la prova leggeva l'orologio finto del gioco, che era fermo.
+- **Costo della regia**: 342 ms in 300 passi (1,1 ms a passo), contro 36 della prova prima. Non spiegato: può essere il PC carico, va rimisurato.
+- **Prova corretta, non ancora rifatta** (`prove/spigolo-aereo.mjs`): scrive il motivo della rinuncia e riprova il lancio fino a tre volte, scrive tutto quello che può vietare la fune, misura i fotogrammi col tempo vero.
+
 Le mani passano da `d.vesti` e `p.tiene`, lo sguardo da `d.regia`: `src/montagna-mani.js`, nessun file altrui toccato. Fermo entro 3,6 m dalla cassa, chi scia si accosta da solo di fianco.
 
 ## Misure (Node, rilievo vero, dadi fissi)
@@ -109,8 +125,8 @@ Difetti trovati dalle prove e corretti: col vento forte le funi non bastavano e 
 - **Alla regia**: giro Mac con `prove/spigolo-mac.txt` = `<hash di prima> aereo`.
 
 ## Limiti
-- I modelli nuovi, l'operaio e il giro C della prova non sono mai girati in un browser. Suono e fluidità mai giudicati nel gioco; gesti di chi apre la cassa e vassoio in mano neppure.
+- Suono e fluidità mai giudicati nel gioco; gesti di chi apre la cassa e vassoio in mano neppure.
 - Il vassoio segue la mano, ma la posa di chi scia non cambia.
 - Il costo misurato è solo di calcolo, su questo PC; quello della scheda grafica e del telefono non è misurato.
-- Le due mani sulla fune e lo sguardo di lato sono provati solo in Node. Il telo entra nell'inquadratura in poco più di metà dei passaggi, l'aereo in più di nove su dieci.
+- Le due mani sulla fune, lo sguardo di lato, la mano che stringe l'orlo, l'orso e le lanterne sono provati solo in Node o in disegni fatti sul PC. Il telo entra nell'inquadratura in poco più di metà dei passaggi, l'aereo in più di nove su dieci.
 - Il tessuto del pallone a terra mostra ancora un filo di cuciture aperte da vicino.
