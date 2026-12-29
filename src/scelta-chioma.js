@@ -4,10 +4,10 @@ const mischia = (h, k, f = 1) => [16, 8, 0].reduce((o, b) => o << 8 | Math.max(0
 const PESI = {
   uomo: { scalato: 17, corti: 13, riga: 12, mosso: 14, spettinato: 14, ciuffo: 10, ricci: 8, mediolungo: 9, lunghi: 2, stempiati: 1 },
   anziano: { riga: 27, corti: 18, scalato: 14, mosso: 14, ciuffo: 7, ricci: 5, mediolungo: 5, stempiati: 6, corona: 3, rasato: 1 },
-  donna: { lunghi: 14, lisci: 14, frangia: 10, boccoli: 11, caschetto: 12, coda: 10, codabassa: 7, raccolti: 7, trecce: 4, treccia: 6, ricci: 5 },
+  donna: { lunghi: 16, lisci: 14, frangia: 10, boccoli: 14, caschetto: 13, coda: 7, codabassa: 6, raccolti: 4, trecce: 5, treccia: 5, ricci: 6 },
   anziana: { caschetto: 28, mosso: 13, ricci: 17, raccolti: 17, scalato: 9, mediolungo: 16 },
   bambino: { scodella: 24, scalato: 18, spettinato: 18, corti: 14, mosso: 15, ricci: 11 },
-  bambina: { coda: 16, lisci: 16, trecce: 18, frangia: 16, lunghi: 12, treccia: 12, caschetto: 10 },
+  bambina: { coda: 9, lisci: 18, trecce: 18, frangia: 16, lunghi: 12, treccia: 12, caschetto: 10 },
   dirndl: { trecce: 30, raccolti: 22, treccia: 18, codabassa: 12, boccoli: 9, lunghi: 9 },
 }
 const pesca = (P, x) => { let s = 0; for (const k in P) s += P[k]; x *= s; for (const k in P) if ((x -= P[k]) < 0) return k === 'rasato' ? null : k; return Object.keys(P)[0] }
