@@ -30,7 +30,7 @@ const sfumaF = (a, b, k) => { const o = {}; for (const n of ['a', 'su', 'fr', 'c
     libera: dove va l'altra mano, dal petto [punte dei piedi, su, dalla sua parte]: distesa fa da bilanciere, piegata finiva dietro la testa. alza: gradi in più di sguardo, per vedere dove si va.
     t: assetto della tavola; dietro: metri verso i talloni; basso: quota minima del bacino; chino: busto in partenza; busto: quanto si china per arrivarci. */
 export const PRESE = {
-  indy: { mano: 1, p: [0.13, 0.03], piega: 102, t: [6, 0, 10] }, melon: { mano: 0, p: [-0.13, -0.04], piega: 104, t: [-3, 0, -36], siede: 0.22, busto: 0.6, basso: 0.27, chino: 30, libera: [0.04, 0.24, 0.66], alza: 14 },
+  indy: { mano: 1, p: [0.13, 0.03], piega: 102, t: [6, 0, 10] }, melon: { mano: 0, p: [-0.13, -0.04], piega: 104, t: [-3, 0, -36], siede: 0.22, busto: 0.6, basso: 0.27, chino: 30, libera: [0, 0.24, 0.76], alza: 14 },
   method: { mano: 0, p: [-0.13, -0.06], piega: 74, t: [0, -10, -69], inarca: 1, busto: 1.4, basso: 0.18, chino: -14, dietro: 0, lungo: 0.5, gomito: [-0.8, -0.15, -0.5], sta: { a: [0.35, 0.46, 0], su: [-0.48, 0.8, -0.4], fr: [1, 0.4, -0.3] } }, nose: { mano: 0, p: [0.02, -0.7], piega: 90, t: [26, 0, 0], stende: 1 }, tail: { mano: 1, p: [0.02, 0.7], piega: 90, t: [-26, 0, 0], stende: 0 },
 }
 
@@ -217,6 +217,7 @@ export class Posa {
     const A = (v) => [v.x, v.y, v.z], C = this.C ??= { k: 1, sganci: [0, 0], cadute: [0, 0], sc: [[0, 0, -1], [0, 0, -1]], as: [[0, -1, 0], [0, -1, 0]] }
     // Durante il grab la presa della lamina sostituisce le altre prese.
     // Anche questa usa il percorso delle mani libere di Sciatore.applica.
+    C.disteso = f.presa?.libera ? 0.13 * f.w : 0 // la clavicola va dietro alla mano: con la misura solita il braccio teso restava piegato
     Object.assign(C, { a: A(o.a), su: A(o.su), fr: A(o.fr), m: o.m.map(A), g: o.g.map(A), gi: o.gi.map(A), p: piedi.map(A), te: [f.te[0], f.te[1] * F], fissi, libere: !!d && !d.caduta && (!f.w || !!presa), t: d?.caduta ? d.caduta.t : 9, s: d?.caduta?.s ?? 0, lato: F, causa: d?.caduta?.causa })
     if (this.fuso) this.sfuma(C)
     const tiene = presa ? (...arg) => { p.tiene?.(...arg); return presa } : p.tiene
