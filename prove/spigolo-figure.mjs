@@ -13,7 +13,7 @@ const pagina = async (nome) => {
   await p.exposeFunction('salva', (n, foto) => { writeFileSync(join(DOVE, `${versione}-${n}.jpg`), Buffer.from(foto, 'base64')); console.log(versione, n) })
   await p.goto(`http://127.0.0.1:${E.PORTA ?? 5410}/prove/${nome}.html`); await p.waitForFunction('window.pronto'); return p
 }
-const ORA = ['tre', 'donne'] // senza argomenti (i giri sui Mac) solo quello che si sta rifacendo; vuoto = tutto
+const ORA = ['donne', 'cinghia'] // senza argomenti (i giri sui Mac) solo quello che si sta rifacendo; vuoto = tutto
 const vuole = (n) => parti.length ? parti.includes(n) : !ORA.length || ORA.includes(n)
 try {
   if (vuole('pista')) await (await pagina('gente')).evaluate(async () => {
@@ -73,6 +73,14 @@ try {
       for (const [v, az] of [['fronte', 5], ['trequarti', 45], ['lato', 90], ['dietro', 175]]) { await foto(`figura-${nome}-2m-${v}`, 1.12 * q.spec.scala, az, 2, 40); if (v !== 'dietro') await foto(`figura-${nome}-5m-${v}`, .92 * q.spec.scala, az, 5, 23) } if (D) ST.s.remove(D)
     }
   }, LANA)
+  // chi ha lo snowboard: dalle mani puntate dietro alle cinghie (src/braccia-seduta.js), davanti e di lato
+  if (vuole('cinghia')) await (await pagina('tute-attrezzi')).evaluate(async () => {
+    const { FERMO } = await import('/src/folla.js'); await S.npc(0); let fatti = 0
+    for (let i = 1; i < 60 && fatti < 2; i++) {
+      const C = S.F.corporatura(i); if (!C.tavola || C.bimbo) continue; S.via(); const n = await S.npc(i); Object.assign(n, { forma: 'ferma', stato: 'fermo', fai: 'allaccia', v: 0, vc: 0 }); fatti++
+      for (const t of [0, .25, .5, .75, 1]) { await S.npc(i, { pesi: { [FERMO.seduto - 1]: 1 - t, [FERMO.allaccia - 1]: t } }); for (const [v, az] of [['fronte', 12], ['lato', 80]]) { const mira = [0, .42, .05]; await window.salva(`cinghia-${fatti}-${t * 100}-${v}`, S.foto(S.giro(mira, az, 14, 2.3), mira, 40, 720, 720).jpeg) } }
+    }
+  })
   // le tre cose bocciate da Fabio: braccia che salgono (60-180 gradi), braccia conserte, orlo di berretti e fascia
   if (vuole('tre')) await (await pagina('persone-studio')).evaluate(async (prendi) => {
     const { K } = ST, lana = await (0, eval)(prendi), { Corpo, conserte } = await import('/src/movimenti.js'), foto = async (n, y, az, d, campo) => { ST.scatta([0, y, 0], az, d, .06, campo); await window.salva(n, ST.r.domElement.toDataURL('image/jpeg', .93).split(',')[1]) }
