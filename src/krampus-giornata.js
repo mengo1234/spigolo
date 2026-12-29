@@ -62,6 +62,7 @@ export class Krampus {
 /** La banda. mondo: { quota(x, z), pista: { via, entra, esce } (pistaDi), vede(x, z): chi gioca può vedere quel punto }. */
 export class Banda {
   constructor({ chi, posti: P = posti(), quota = () => 0, pista = null, vede = () => false, caso = Math.random } = {}) {
+    { const C = chi ?? CHI, suo = (L) => { if (!L.some((q) => q.di)) return L; const S = C.map((c) => L.find((q) => q.di === c.id)); return S.every(Boolean) ? [...S, ...L.filter((q) => !S.includes(q))] : L }; P = { ...P, letti: suo(P.letti), fuoco: suo(P.fuoco) } } // chi c'è ha casa sua, anche se manca qualcuno prima di lui
     this.P = P; this.quota = quota; this.pista = pista; this.via = pista?.via; this.vede = vede; this.caso = caso; this.t = 0; this.eventi = []; this.L = (chi ?? CHI).slice(0, P.letti.length).map((c, i) => new Krampus(c, i, P, caso)); this.quanti = this.L.length // tanti quanti i letti: finché il villaggio è piccolo gli ultimi arrivati non ci sono
   }
   di(id) { return this.L.find((k) => k.id === id) }
