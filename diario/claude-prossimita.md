@@ -172,3 +172,6 @@ Panca, bastoncini, posto negato, sorso e allegria: **visti nello studio** (giri 
 - **Incontro a te** (`devia`): comincia a 5 metri, una curva sola, sempre dalla stessa parte; senza posto gira la spalla. `prossimita.js` ora passa dalla stessa parte: prima poteva scegliere l'altra e le due spinte si annullavano.
 - Le foto di prima senza sci in spalla e senza carrozzerie: la prova non disegnava fra una foto e l'altra, e il gioco prepara gli oggetti nuovi disegnando. Da confermare con le foto nuove.
 - Prove: `orari.mjs`, `strada-viva.mjs`; in partita `spigolo-strada.mjs`, `spigolo-orari.mjs`.
+- **Sci appesi per aria** (visto in partita, difetto vero): `bordo-autobus.js` avvolgeva `G.sci` e perdeva `dt`; conti nulli, sci fermi dov'erano. Corretto, da solo su main. Prova `sci-in-spalla.mjs`.
+- **Si tirano indietro** (`src/scansa.js`): chi è grande si scosta di lato se arrivi veloce con sci o macchina, e arretra da un'arma in mano che vede. Usa la `minaccia` di `bambini-salvi.js`. In Node ti passa a 1,8 m invece che addosso, poi torna al suo posto. Prova `scansa.mjs`. In partita non ancora visto.
+- Chi accompagna non cammina più nel mucchio di neve a bordo strada (ci spariva fino alla vita).
