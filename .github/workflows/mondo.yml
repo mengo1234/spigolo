@@ -1,0 +1,76 @@
+name: Mondo Windows su Mac
+run-name: Mondo ${{ github.event.head_commit.message }}
+on:
+  push:
+    branches: ['codex/mondo-mac-*']
+    paths: [prove/mondo-mac.txt]
+permissions:
+  contents: read
+jobs:
+  confronto:
+    runs-on: macos-latest
+    timeout-minutes: 55
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        prova: [originale, laterale, alta]
+    env:
+      PORTA: 5410
+      ANGOLO: metal
+      CHROME: /Applications/Google Chrome.app/Contents/MacOS/Google Chrome
+      LIVELLO: ultra
+      SU: spento
+      PASSO_FISSO: 1
+      PROVA: ${{ matrix.prova }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - id: base
+        run: |
+          read -r base tema < prove/mondo-mac.txt
+          [[ "$base" =~ ^[0-9a-f]{40}$ && "$tema" =~ ^[a-z-]+$ ]]
+          echo "sha=$base" >> "$GITHUB_OUTPUT"
+          echo "TEMA=$tema" >> "$GITHUB_ENV"
+          npm ci --no-audit --no-fund
+          mkdir -p prove/uscite/mondo
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.base.outputs.sha }}
+          path: prima
+          persist-credentials: false
+      - shell: bash
+        run: |
+          cmp package-lock.json prima/package-lock.json
+          ln -s "$PWD/node_modules" prima/node_modules
+          node prove/mondo-vestiti-personale.mjs
+          node prove/mondo-vestiti-famiglia.mjs
+          node prove/mondo-maniche-famiglia.mjs
+          node prove/mondo-orologio-festa.mjs
+          esito=0
+          for versione in prima dopo; do
+            (
+              if [[ "$versione" == prima ]]; then cd prima; fi
+              exec node node_modules/vite/bin/vite.js --port 5410 --strictPort
+            ) > "prove/uscite/mondo/vite-$versione.log" 2>&1 &
+            pid=$!
+            trap 'kill "$pid" || true' EXIT
+            curl --retry 20 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:5410/ >/dev/null
+            PANCA="$PROVA" SOCCORSO="$PROVA" node prove/mondo-oggetti-tavola.mjs --mac 5410 "prove/uscite/mondo/$versione" || esito=1
+            kill "$pid"
+            wait "$pid" || true
+            trap - EXIT
+          done
+          exit "$esito"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mondo-${{ github.run_id }}-${{ matrix.prova }}
+          path: |
+            prove/uscite/mondo
+            !prove/uscite/mondo/sequenze/**
+          if-no-files-found: warn
