@@ -22,3 +22,5 @@
 - Bimbi: mascherina larga 1,04, e la fascia sale sul casco prima (`sale` in `taglio`): con la salita degli altri l'imbottitura della tempia le passava attraverso (visto nello studio, poi a raggi).
 - A chi tiene `fermo-scena.js`: su main `cac5a6c6` la prova `refurtiva` è caduta una volta su due con «Cannot set properties of undefined (setting 'dopo')» (azione.js `azzera` ← fermo-scena.js `lascia`).
 - `refurtiva` da noi è caduta una volta su tre in un altro modo: presa la mascherina a chi è steso, la persona esce dalla lotta prima che si prenda il casco.
+- Giro finale (su `75575b02`): filo alla tempia chiuso, refurtiva passata due volte su due da noi e su main, tempo mediano 7,2 ms contro 7,1. Le chiamate di disegno del banco salgono da 113 a 141 perché ogni berretto ha la sua mascherina.
+- Difettino rimasto: sui bimbi una scheggia nera sottile sulla fascia, accanto al gancio. È un pezzo della mascherina, c'era già prima più grande.
