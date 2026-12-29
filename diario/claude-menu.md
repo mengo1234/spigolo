@@ -61,3 +61,4 @@ Stessa mano dei quadri (`src/copertina.css`): striscia storta con la cresta al t
 **La neve** (`strumenti/copertina-neve.py`): tre strati, dietro, in mezzo e davanti alla gente, in diagonale e con le raffiche. Tolta la vecchia `.neve` a puntini da `stile.css`.
 **File d'altri toccati:** `src/main.js` (un import), `src/stile.css` (fondo e neve), `public/manifest.webmanifest`. Le vecchie `src/copertina-v.webp` e `-o.webp` non servono più ma restano lì.
 **Attenti ai nomi:** `.primo` e `.quadro` erano già di altri pezzi e rendevano nera la prima scena; qui si usano `sc-*` e `cop-*`.
+**Visto in partita** sui Mac (giro 52579655411), formato PC e telefono: prima schermata, quadri mentre carica, ingresso in pista; zero difetti. Sul PC di Fabio la prima schermata non è ancora stata vista. Difetti piccoli: gli occhi gialli del krampus si spengono nel disegno; sul telefono in piedi una mano di Milo tocca il bordo.

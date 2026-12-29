@@ -3,7 +3,7 @@
    Si muovono solo trasparenza e posizione: le porta avanti la scheda grafica anche mentre il gioco si prepara e il filo principale è fermo. Chi è il primo e quanti sono lo decide index.html. I disegni nascono da foto nostre: strumenti/caricamento-disegni.py */
 #attesa { position: fixed; inset: 0; z-index: 40; overflow: hidden; color: #fff; background: #0f151f; transition: opacity .5s, visibility 0s }
 body:not([data-schermo=carica], .sipario) #attesa { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .5s, visibility 0s .5s }
-body:is([data-schermo=carica], .sipario) #fps { opacity: 0 !important; pointer-events: none } /* mentre si prepara i fotogrammi non dicono niente */
+body:is([data-schermo=casa], [data-schermo=carica], .sipario) #fps { opacity: 0 !important; pointer-events: none } /* nella prima schermata e mentre si prepara i fotogrammi non dicono niente */
 .scorcio { position: absolute; inset: 0; opacity: 0; display: none; --su-s: 11.5%; --su-d: 8%; --giu-s: 6.5%; --giu-d: 10% } .scorcio:nth-of-type(even) { --su-s: 8%; --su-d: 11.5%; --giu-s: 10%; --giu-d: 6.5% }
 /* nomi solo nostri: «primo» e «quadro» nel gioco sono già di altri pezzi */
 #attesa.pronta .sc-apre, #attesa.va :is(.sc-apre, .sc-segue) { display: block }
