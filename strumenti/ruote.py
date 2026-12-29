@@ -41,6 +41,14 @@ def gomma():
     for s in (-1,1): # cordoni e righe del fianco
         for r,x in ((rc+.050,.966),(rc+.105,.998),(rc+.205,.990)): P.metti('gomma',giro([(s*L*(x-.004),r-.007),(s*L*(x+.010),r-.004),(s*L*(x+.010),r+.004),(s*L*(x-.004),r+.007)],96),spigolo=.6)
         P.metti('gomma',solido([pol(rc+.225,-.022),pol(rc+.270,-.018),pol(rc+.270,.018),pol(rc+.225,.022)],s*L*.90,s*L*.968,.004,1),giri=52)
+    # le scritte in rilievo sul fianco che si vede, piegate lungo il cerchio
+    def scritta(t,a0,r0,h,spesso=.0045):
+        c=bpy.data.curves.new('t','FONT'); c.body=t; c.size=h/.70; c.extrude=spesso; c.resolution_u=3; c.align_x='CENTER'; o=bpy.data.objects.new('t',c); bpy.context.scene.collection.objects.link(o); bpy.context.view_layer.update(); me=bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get())); bpy.data.objects.remove(o)
+        bm=bmesh.new(); bm.from_mesh(me); bmesh.ops.triangulate(bm,faces=bm.faces); V=[tuple(v.co) for v in bm.verts]; bm.verts.index_update(); F=[tuple(v.index for v in f.verts) for f in bm.faces]; bm.free(); O=[]
+        for x,y,z in V:
+            r=r0+y; a=a0-x/(r0+h/2); fianco=np.interp(r,[rc+.075,rc+.13,rc+.17,rc+.225],[L*.985,L,L,L*.975]); O.append((fianco+z,r*math.cos(a),r*math.sin(a)))
+        P.metti('gomma',volta(nuovo(O,F)),spigolo=.4)
+    for g in (0,math.pi): scritta('RACINES  NEVE',g,rc+.123,.062); scritta('205/55 R16  91T',g+math.pi/2,rc+.130,.036); scritta('M+S  TUBELESS',g+math.pi/2+.62,rc+.130,.026); scritta('RADIALE',g+math.pi/2-.60,rc+.130,.026)
     # i tasselli: due file di centro a V e le spalle, con le lamelle scavate
     n=52; p=2*math.pi/n
     def blocco(x0,x1,a0,a1,incl,r0=.955,r1=1.0,spalla=0):
@@ -75,7 +83,7 @@ def cinque(): # cinque razze doppie
         P.metti('cerchio',smussa(volta(nuovo([(L*.42,y,z) for y,z in C]+[(cima(y),y,z) for y,z in C],[tuple(range(k))[::-1],tuple(range(k,2*k))]+[(i,(i+1)%k,k+(i+1)%k,k+i) for i in range(k)])),.010,2,.6),giri=5,spigolo=.35)
     P.metti('cerchio',tornito([(L*.40,.200),(L*.60,.198),(L*.635,.188),(L*.655,.165),(L*.66,.10),(L*.66,.01)],72,asse='x')); mozzo(P,.072,5,.130,.665)
 def dieci(): # dieci razze sottili
-    P=Parte('cerchio1'); canale(P); raggi(P,10,[(.10,.030),(.24,.021),(.42,.019),(.56,.024),(.655,.046)],L*.45,L*.93,.085); P.metti('cerchio',tornito([(L*.40,.205),(L*.62,.200),(L*.665,.186),(L*.68,.160),(L*.685,.01)],72,asse='x')); mozzo(P,.070,5,.132,.69)
+    P=Parte('cerchio1'); canale(P); raggi(P,10,[(.150,.026),(.24,.021),(.42,.019),(.56,.024),(.655,.046)],L*.45,L*.93,.085); P.metti('cerchio',tornito([(L*.40,.205),(L*.66,.200),(L*.715,.186),(L*.735,.160),(L*.74,.01)],72,asse='x')); mozzo(P,.070,5,.132,.745)
 def coppa(): # cerchio di ferro col copriruota di plastica a sette razze larghe
     P=Parte('cerchio2'); canale(P); raggi(P,7,[(.10,.040),(.24,.078),(.40,.098),(.54,.118),(.60,.150),(.652,.170)],L*.70,L*.955,.050,'coppa',2,.012)
     P.metti('coppa',giro([(L*.80,.662),(L*.955,.660),(L*.975,.645),(L*.965,.618),(L*.93,.606),(L*.80,.602)],112)); P.metti('coppa',tornito([(L*.60,.230),(L*.80,.226),(L*.835,.212),(L*.845,.180),(L*.840,.110),(L*.855,.100),(L*.875,.085),(L*.880,.01)],72,asse='x'))

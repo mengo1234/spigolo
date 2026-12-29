@@ -31,12 +31,13 @@ const carica = () => (file ??= Promise.all(['macchine.json', 'macchine.bin', 'ab
     const p = new Int16Array(b, o, v * 4); o += v * 8; const n = new Int16Array(b, o, v * 4); o += v * 8; const t = new Uint16Array(b, o, v * 2); o += v * 4; const I = new Uint16Array(b, o, i); o += i * 2 + (i % 2) * 2
     const P = new Float32Array(v * 3), c = new Float32Array(v * 4) // c: di che è fatto, spessore della neve, e per le ruote il centro (y, z)
     for (let k = 0; k < v; k++) {
-      const q = n[k * 4 + 3], z = p[k * 4 + 2] / 10000
+      let q = n[k * 4 + 3]; const z = p[k * 4 + 2] / 10000
       n[k * 4 + 3] = 0
       for (let j = 0; j < 3; j++) P[k * 3 + j] = p[k * 4 + j] / 10000
       if (q === TARGA) P[k * 3 + 2] += Math.sign(z) * 0.016 // la targa sta sul suo portatarga, davanti ai listelli del paraurti
       const centro = m.ruote?.[(z > 0 ? 0 : 2) + (p[k * 4] > 0 ? 1 : 0)]
       const a = m.assi[z > 0 ? 0 : 1], y0 = centro?.[1] ?? a[0], z0 = centro?.[2] ?? a[1]
+      if (q === 0 && centro && Math.abs(P[k * 3]) > Math.abs(centro[0]) - 0.05 && Math.hypot(P[k * 3 + 1] - y0, z - z0) < centro[3] * 0.7) q = RUOTA // le razze del suv erano segnate come carrozzeria: restavano ferme mentre la ruota girava
       const gira = q === RUOTA && Math.hypot(P[k * 3 + 1] - y0, z - z0) < (centro?.[3] ?? a[2]) * 1.05
       c.set([q, p[k * 4 + 3] / 10000, gira ? y0 : 0, z0], k * 4)
     }
@@ -119,7 +120,7 @@ function materiali(tinte, dati, assi, ruote, perni, stanza, fascia, lenti) { // 
           vNd=mat3(modelViewMatrix)*(mat3(instanceMatrix)*vec3(-position.x*1.3,-(position.y-scatola_.x)*1.1,-(position.z-(parabrezza.x+lunotto.x)*.5)*.22)); /* da dentro, verso il centro della cabina: cambia piano da un punto all'altro */ vChe=vec4(fatto.x,neve.x,abs(neve.y),position.x-centroX); vPos=position; vFog=uv;
           vLuci=vec4(position.yz-fatto.zw,moto.z,moto.w-2.*step(1.5,moto.w));`).replace('#include <color_vertex>', '')
       s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-          uniform sampler2D tinte, dati, targhe; uniform vec4 assi; uniform vec3 tergi; uniform float fascia; varying float vBanda; varying vec3 vTin, vPos, vNd; varying vec4 vIn; varying vec4 vChe, vLuci; varying vec2 vFog; float stoffaD=0.; float faroQ=-1.; uniform vec3 lenti[2];
+          uniform sampler2D tinte, dati, targhe; uniform vec4 assi; uniform vec3 tergi; uniform float fascia; varying float vBanda; varying vec3 vTin, vPos, vNd; varying vec4 vIn; varying vec4 vChe, vLuci; varying vec2 vFog; float stoffaD=0.; float faroQ=-1.; float fanaleQ=1.; uniform vec3 lenti[2];
           float hA(vec3 p){ p=fract(p*.3183099+.1); p*=17.; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
           float nA(vec3 p){ vec3 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(mix(hA(i),hA(i+vec3(1,0,0)),f.x),mix(hA(i+vec3(0,1,0)),hA(i+vec3(1,1,0)),f.x),f.y),mix(mix(hA(i+vec3(0,0,1)),hA(i+vec3(1,0,1)),f.x),mix(hA(i+vec3(0,1,1)),hA(i+vec3(1,1,1)),f.x),f.y),f.z); }
           /* schizzi di fango: goccioline tonde sparse, ognuna della sua misura */
@@ -149,13 +150,20 @@ function materiali(tinte, dati, assi, ruote, perni, stanza, fascia, lenti) { // 
               cF=mix(cF,lenteF,palla); float k=dentroF*chiaroF; tA=mix(tA,cF,k); dA.rg=mix(dA.rg,mix(vec2(.16,.85),vec2(.06,0.),palla),k); faroQ=max(faroQ,k*(palla*(.55+1.9*exp(-dl*dl*2.6))+(1.-palla)*smoothstep(1.02,1.25,d)*.035*coste)); }
             faroQ+=chiaroF*.018*mx; // il resto del vetro raccoglie appena la luce
           }
+          if(che==3.&&vPos.z<0.){ // i fanali di dietro: il colore viene dal foglio, sfocato; prismi e riflettore sono veri, a due profondità diverse
+            float vicF=1.-smoothstep(3.,9.,length(vViewPosition)); if(vicF>0.){ vec3 dF=normalize(vPos-vIn.xyz); vec2 giuF=dF.xy/max(dF.z,.42); float px=max(length(fwidth(vPos.xy)),.0002);
+              vec3 tinta=mix(tA,texture2D(tinte,vFog,2.5).rgb,.75); float mx=max(tinta.r,max(tinta.g,tinta.b)); tinta=mix(tinta,tinta*tinta/max(mx,.03),.6);
+              vec2 cp=vPos.xy/.0075, fp=fract(cp)-.5; float prisma=1.-smoothstep(.0,.75,length(fp)); prisma=mix(.45,prisma,1.-smoothstep(.15,.45,px/.0075));
+              vec2 cf=(vPos.xy+giuF*.028)/.034, ff=fract(cf)-.5; float conca=smoothstep(.62,.10,length(ff)), bordoF=smoothstep(.40,.47,max(abs(ff.x),abs(ff.y)));
+              vec3 vF=tinta*(.42+.75*conca+.45*prisma)*(1.-.45*bordoF)+vec3(.05)*prisma*conca; tA=mix(tA,vF,vicF); fanaleQ=mix(1.,.45+1.3*conca*conca+.5*prisma*conca,vicF); }
+          }
           float n1=nA(qA*5.), n2=nA(qA*23.), nz=n1*.55+n2*.45;
           // il sale: una fascia bassa, i ventagli dietro le ruote, il velo sulla coda
           float dF=vPos.z-assi.x, dR=vPos.z-assi.y, ven=max(exp(-pow((dF+.42)/.34,2.)),exp(-pow((dR+.40)/.32,2.))*.8)*step(.55,abs(vPos.x)), coda=smoothstep(assi.y-.55,assi.y-1.,vPos.z);
           float sale=(1.-bianco)*clamp(smoothstep(.62,.16,vPos.y+(n1-.5)*.35-ven*.34-coda*.28)+coda*.18*n1,0.,1.)*(che==2.?.55:1.)*(.3+.6*vChe.z);
           // asciutto è un velo che sfuma in alto; da vicino si vedono le gocce seccate e le colature, non una macchia
-          float lA=length(vViewPosition), finoA=1.-smoothstep(3.,14.,lA), gr=finoA>0.?nA(qA*vec3(170.,170.,170.)):.5, co=nA(vec3(qA.x*46.,qA.y*3.5,qA.z*46.));
-          sale*=.66+.2*n1+.16*co+finoA*(.42*smoothstep(.52,.86,gr)-.12);
+          float lA=length(vViewPosition), finoA=1.-smoothstep(3.,14.,lA), gr=finoA>0.?.62*nA(mat3(.36,.48,-.8,-.8,.6,0.,.48,.64,.6)*qA*230.)+.38*nA(mat3(.8,0.,.6,.36,.8,-.48,-.48,.6,.64)*qA*610.):.5 /* girato: allineato agli assi si vedevano i quadretti */, co=nA(vec3(qA.x*46.,qA.y*3.5,qA.z*46.));
+          sale*=.66+.2*n1+.16*co+finoA*(.17*smoothstep(.34,.76,gr)-.08);
           // nessuna è appena lavata, e nessuna è sporca come quella accanto: un velo dappertutto, di più sui piani e in coda, con le righe dell'acqua che cola
           float sporca=.35+.65*fract(vChe.z*7.31+.17), alto_=smoothstep(.35,.95,abs(vNormal.y)), righe=smoothstep(.45,.8,nA(vec3(qA.x*31.,qA.y*1.6,qA.z*31.)))*(1.-alto_);
           float basso_=smoothstep(.92,.34,vPos.y+(n1-.5)*.22-ven*.22), velo_=(1.-bianco)*sporca*(.010+.014*n1+(basso_*.62+coda*.36*smoothstep(1.15,.7,vPos.y))*(.03+.12*n1+.11*righe)+basso_*.05*alto_), schizzi=(1.-bianco)*sporca*finoA*max(spruzzi(qA*vec3(92.,78.,92.)),max(spruzzi(qA*vec3(170.,150.,170.)+7.3),.7*spruzzi(qA*310.+3.7)))*smoothstep(.30,.62,n1)*smoothstep(1.05,.3,vPos.y)*(.12+.5*n2*n2);
@@ -187,7 +195,7 @@ function materiali(tinte, dati, assi, ruote, perni, stanza, fascia, lenti) { // 
         .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=bianco>.5?.94:mix(max(dA.r*mix(1.,.72,vernice),vernice*mix(.46,.31,metallo)),.93,max(sqrt(sale),crosta));').replace('#include <metalnessmap_fragment>', 'float metalnessFactor=(bianco>.5||che==1.)?0.:max(dA.g,vernice*mix(.10,.36,metallo))*(1.-sale)*(1.-crosta)*(1.-dentroA);')
         .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n if(stoffaD>.5) normal=normalize(mix(normal,normalize(vNd),.9));')
         .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-          if(che==3.&&vLuci.z>0.){ float bi=min(tA.r,min(tA.g,tA.b)), ro=max(0.,tA.r-tA.g*1.6); totalEmissiveRadiance+=vPos.z>0.?(faroQ>=0.?vec3(1.,.95,.85)*faroQ*(1.2+7.*pow(max(0.,-normalize(vPos-vIn.xyz).z),6.)):vec3(1.,.93,.80)*bi*(.25+.9*bi))*vLuci.z*(1.-.45*sale):vec3(1.,.03,.02)*ro*(1.2+5.*vLuci.w)*vLuci.z; }`)
+          if(che==3.&&vLuci.z>0.){ float bi=min(tA.r,min(tA.g,tA.b)), ro=max(0.,tA.r-tA.g*1.6); totalEmissiveRadiance+=vPos.z>0.?(faroQ>=0.?vec3(1.,.95,.85)*faroQ*(1.2+7.*pow(max(0.,-normalize(vPos-vIn.xyz).z),6.)):vec3(1.,.93,.80)*bi*(.25+.9*bi))*vLuci.z*(1.-.45*sale):vec3(1.,.03,.02)*ro*fanaleQ*(1.2+5.*vLuci.w)*vLuci.z; }`)
         .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\nmaterial.clearcoat*=max(vernice*.85,max(eVetro,che==3.?.8:0.))*(1.-min(1.,sale*1.35))*(1.-dentroA)*(1.-bianco); material.clearcoatRoughness=clamp(.03+vernice*.012+.6*sale+.03*n2*(1.-vernice*.6),.03,.7); material.clearcoatF0=mix(material.clearcoatF0,vec3(.058),vernice);')
         .replace('#include <lights_fragment_maps>', '#include <lights_fragment_maps>\n#if defined( RE_IndirectSpecular )\n clearcoatRadiance=specchiata(clearcoatRadiance,geometryViewDir,geometryClearcoatNormal,eVetro>.5?.0:material.clearcoatRoughness); if(dA.g>.6&&che<2.5){ radiance=specchiata(radiance,geometryViewDir,normal,material.roughness); radiance=mix(radiance,vec3(dot(radiance,vec3(.3,.5,.2))),.6); } \n#endif')
       if (vetri) s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `float dietroV=smoothstep(scatola_.w+.05,scatola_.w-.05,vPos.z), velo=mix(mix(.07,fract(vChe.z*5.31)>.62?.74:.2,dietroV),.92,sale); vec3 spec_=(clearcoatSpecularDirect+clearcoatSpecularIndirect)*material.clearcoat*2.; float rifl=clamp(dot(spec_,vec3(.33))*.6,0.,.9); diffuseColor.a=velo+(1.-velo)*rifl; outgoingLight=(totalDiffuse*velo+spec_)/max(diffuseColor.a,.02);\n#include <opaque_fragment>`)
