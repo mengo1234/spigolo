@@ -28,7 +28,7 @@ const CHI = [
 import { uscita } from './rinforzi.js'
 import { SCI, sciDa } from './sci-in-spalla.js'
 /** Il punto del gesto di sci-spalla.js in cui gli sci sono dritti e ancora uniti, con tutt'e due le mani sopra. */
-const DRITTI = 0.27
+const DRITTI = 0.3
 /** Da `o` al punto più vicino degli sci di p: [dx, dz, quanto]. In spalla sporgono avanti, dritti stanno mezzo metro davanti al petto. */
 const punta = (p, o) => { const c = p.corpo, s = Math.sin(c.giro), k = Math.cos(c.giro), dx = o.x - c.x, dz = o.z - c.z, su = p.m.alti > 0.5, av = su ? 0.47 : Math.max(SCI.z0, Math.min(SCI.z1, dx * s + dz * k)), la = su ? 0 : SCI.x, x = c.x + s * av + k * la, z = c.z + k * av - s * la; return [x - o.x, z - o.z, Math.hypot(x - o.x, z - o.z)] }
 const FERMI = ['fila', 'scala', 'spala', 'scopa', 'posaCassa', 'prendePane', 'mettiLavagna', 'togliLavagna', 'sale']
