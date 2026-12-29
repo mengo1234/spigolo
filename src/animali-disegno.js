@@ -106,6 +106,7 @@ export class Disegno {
     const guscio = tipo === 'guscio', ciuffo = tipo === 'ciuffo'
     const m = new THREE.MeshStandardMaterial({ map: F.mappa, roughness: F.ruvido ?? 0.92, metalness: 0, envMapIntensity: 0.9 }), U = { ...this.U, uScatola: { value: new THREE.Vector4(...F.da, F.scala) }, uPelo: { value: F.pelo }, uIride: { value: new THREE.Color().setRGB(...(F.iride ?? [0.05, 0.02, 0.008])) }, uPupilla: { value: F.pupilla ?? 1 }, uTetto: { value: 0.030 * (F.pelo > 0.03 ? 1 : F.pelo / 0.03) }, uCiuffi: { value: tramaCiuffi() }, uBrina: { value: F.brina ?? 0.5 }, uFascia: { value: F.fascia ?? 0 }, uLucido: { value: F.lucido ?? 1 } }
     if (ciuffo) m.side = THREE.DoubleSide
+    if (F.finito) m.userData.insieme = [1, 0, 0] // uccelli: la neve del posto e i suoi luccichii non gli si attaccano addosso (src/luce.js)
     // la trasparenza dei peli decide solo la copertura: se finisse nell'immagine, da lì si vedrebbe la pagina dietro al gioco (puntini chiari)
     if (guscio || ciuffo) { m.alphaToCoverage = true; m.alphaTest = 0.02; m.blending = THREE.CustomBlending; m.blendSrc = THREE.OneFactor; m.blendDst = THREE.ZeroFactor; m.blendSrcAlpha = THREE.ZeroFactor; m.blendDstAlpha = THREE.OneFactor }
     m.onBeforeCompile = (s) => {
@@ -146,11 +147,12 @@ export class Disegno {
             { float verso=max(dot(normalize(vViewPosition),normalize(vNormal)),0.); brillaO=uBrilla*vec3(.82,1.10,.44)*(smoothstep(.25,.9,verso)*2.2+.25)*mix(1.-smoothstep(.38,.84,R),1.,smoothstep(3.,8.,length(vViewPosition))); } }`)
         .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
           vec3 Tp=normalize(vPett-normal*dot(vPett,normal)+vec3(1e-5)), Bp=cross(normal,Tp);
-          normal=normalize(normal+ePelo*(Tp*(cio.g-.5)*.42+Bp*((cio.g-.5)*.5+(ciuffo-.55)*.75))+umido*(1.-ePelo)*(Tp*(cio.r-.4)*.5+Bp*(cio.g-.5)*.4)+duro*(Tp*(cio.b-.5)*.5+Bp*((cio.g-.5)*.9+(ciuffo-.55)*1.1)));`)
+          normal=normalize(normal+ePelo*(Tp*(cio.g-.5)*.42+Bp*((cio.g-.5)*.5+(ciuffo-.55)*.75))+umido*(1.-ePelo)*(Tp*(cio.r-.4)*.5+Bp*(cio.g-.5)*.4)+duro*(Tp*(cio.b-.5)*.5+Bp*((cio.g-.5)*.9+(ciuffo-.55)*1.1))${F.finito ? '+(1.-ePelo)*step(vPelo.y,.4)*(Tp*(cio.g-.5)*.22+Bp*((cio.g-.5)*.34+(ciuffo-.55)*.30))' : ''});`)
         .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(mix(mix(roughnessFactor,.27,umido),.46,duro),.30,pelle*.8); if(eOcchio>.5) roughnessFactor=.045;')
         .replace('#include <opaque_fragment>', `
           { float vv=clamp(dot(normal,normalize(vViewPosition)),0.,1.), luce=dot(reflectedLight.directDiffuse,vec3(.333))/max(.012,dot(diffuseColor.rgb,vec3(.333)));
             outgoingLight+=reflectedLight.indirectDiffuse*(.18+1.05*(.5-.5*vOcchio.w))*(1.-eOcchio);   // la neve rimanda la luce da sotto
+            ${F.finito ? 'outgoingLight-=reflectedLight.indirectSpecular*.6*(1.-eOcchio);   // le piume rompono il riflesso del cielo: il nero resta nero' : ''}
             outgoingLight+=diffuseColor.rgb*pow(1.-vv,3.)*(reflectedLight.directDiffuse+reflectedLight.indirectDiffuse)*1.1*ePelo;   // il pelo si accende di taglio
             #if NUM_DIR_LIGHTS > 0
             if(ePelo>.5){ vec3 Lp=directionalLights[0].direction, Hp=normalize(Lp+normalize(vViewPosition)); float t1=dot(normalize(Tp+normal*(.10+.25*(cio.g-.5))),Hp), t2=dot(normalize(Tp-normal*.18),Hp);
@@ -161,7 +163,7 @@ export class Disegno {
             outgoingLight+=brillaO+magia*(diffuseColor.rgb*.85+vec3(1.,.55,.16)*pow(1.-vv,2.)*.55); }
           #include <opaque_fragment>`)
     }
-    m.customProgramCacheKey = () => `animale${tipo || ''}${F.fitto ?? 9}`; return m
+    m.customProgramCacheKey = () => `animale${tipo || ''}${F.fitto ?? 9}${F.finito ? 'piume' : ''}`; return m
   }
   ombra(F) {
     const m = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }), U = { ...this.U, uScatola: { value: new THREE.Vector4(...F.da, F.scala) }, uPelo: { value: F.pelo } }
