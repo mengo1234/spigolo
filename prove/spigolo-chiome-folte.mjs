@@ -71,6 +71,7 @@ try {
   if (parti.includes('vicino')) for (const k in G) await f(k + '-1m', G[k], { angoli: [20, 90, 180] }); if (parti.includes('vicino')) await f('sciatrice6', [['sciatrice', 6]], { angoli: [0, 20, 90, 180] })
   if (parti.includes('ombra')) await f('ombra-1m', [...U.slice(0, 3), ...D.slice(0, 3)], { ombra: true, angoli: [20, 110] })
   if (parti.includes('passanti')) { const T = ['sciatore', 'sciatrice', 'piumino', 'montanaro', 'tirolese', 'cameriera', 'nonno', 'bambino', 'maestro', 'nonna', 'anni80', 'cameriere']; for (const [n, z] of [['a', 0], ['b', 12]]) await f('passanti-3m-' + n, Array.from({ length: 12 }, (_, i) => [T[i], (i + z) * 23 + 11]), { dist: 3, fov: 13, lato: [220, 300], angoli: [15, 150], giu: .06 }) }
+  if (parti.includes('ciuffi')) await f('ciuffi-1m', [['sciatore', 3], ['sciatore', 4], ['sciatore', 12], ['montanaro', 5], ['nonno', 12], ['sciatore', 11]], { angoli: [0, 20, 90, 180] })
   if (parti.includes('cappelli')) await f('cappelli-1m', [['sciatore', 6], ['sciatore', 14], ['sciatrice', 7], ['sciatrice', 24], ['montanaro', 3], ['bambina', 7]], { come: 'vestita', fov: 32, angoli: [20, 90, 180] })
   if (parti.includes('caschi')) await f('caschi-1m', [['sciatore', 3], ['sciatore', 21], ['sciatore', 54], ['maestro', 7], ['nonno', 20], ['bambino', 8]], { come: 'casco', fov: 32, angoli: [20, 90, 180] })
   if (parti.includes('livelli')) for (const [n, [t, s]] of [['uomo', U[0]], ['uomo2', U[2]], ['donna', D[0]], ['bambino', B[0]]]) await f('livelli-' + n, [0, 1, 2, 3].map((l) => [t, s, l]), { dist: 4, fov: 9, angoli: [20, 160] })

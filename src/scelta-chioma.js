@@ -3,7 +3,7 @@
 const mischia = (h, k, f = 1) => [16, 8, 0].reduce((o, b) => o << 8 | Math.max(0, Math.min(255, Math.round((h >> b & 255) * k * (b === 16 ? f : b === 0 ? 1 / f : 1)))), 0), verso = (h, m, t) => [16, 8, 0].reduce((o, b) => o << 8 | Math.round((h >> b & 255) * (1 - t) + (m >> b & 255) * t), 0)
 const PESI = {
   uomo: { ricci: 17, scalato: 14, corti: 12, riga: 11, mosso: 13, spettinato: 12, ciuffo: 9, mediolungo: 9, lunghi: 2, stempiati: 1 },
-  anziano: { riga: 27, corti: 18, scalato: 14, mosso: 14, ciuffo: 6, ricci: 10, mediolungo: 5, stempiati: 6, corona: 3, rasato: 1 },
+  anziano: { riga: 27, corti: 18, scalato: 14, mosso: 14, ciuffo: 6, ricci: 10, mediolungo: 8, stempiati: 2, corona: .4, rasato: .2 },
   donna: { lunghi: 15, lisci: 13, ricci: 15, frangia: 9, boccoli: 13, caschetto: 11, coda: 7, codabassa: 5, raccolti: 3, trecce: 5, treccia: 4 },
   anziana: { caschetto: 28, mosso: 13, ricci: 17, raccolti: 17, scalato: 9, mediolungo: 16 },
   bambino: { scodella: 24, scalato: 18, spettinato: 18, corti: 13, mosso: 14, ricci: 16 },
