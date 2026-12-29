@@ -30,3 +30,9 @@ Buona la base; da rifare facciata gonfia, neve ritagliata davanti alla bocca, ra
 - Prove: `prove/yeti.mjs` (maglia intera, nessuna posa la strappa), `prove/yeti-piccoli.mjs` (terreno vero: presi tutti 3 volte su 4 da un inseguitore automatico). Studio: `prove/yeti-studio.html`.
 - Peso sulla scheda grafica: `prove/pesa-tunnel.mjs`, col turno del PC.
 - Limiti: mai visto in partita.
+
+## Dopo la prima prova in partita
+- **Dentro la galleria la neve saliva fino al tetto.** Solchi e impronte leggono la neve riportata (`manto.js`), che per loro era la cima della duna. Ora `Tunnel.sottoIlTetto()` la toglie dalla via; la prova lo misura.
+- **Attacco col terreno.** Fianchi più larghi e irregolari che muoiono nel pendio, e due sponde di neve soffiata ai lati di ogni bocca (`Galleria.ala`), che si sentono anche sotto gli sci.
+- **Ghiaccio** scavato a conche, raggio di sole che si spegne quando la camera ci passa dentro.
+- **Mammut**: palpebre, iride bruna, orecchie, gonna di pelo, zampe a colonna, avorio caldo. **Yeti**: pelle grigia asciutta e grinzosa, iridi più piccole.
