@@ -175,6 +175,12 @@ export function pantalone(J,C,i,lod,tab) {
         .addScaledVector(gambo,prof*t).addScaledVector(dopo,-prof*t)
     }
   }
-  const luce=(h,j,v,n)=>taglio[h]<ALTA ? versoForma(F,v,n) : null
+  // Sui primi due anelli il centro delle normali si sposta dal bacino
+  // verso il ginocchio. I 16 mm per lato mantengono la piega fra le cosce.
+  const luce=lod && F.disteso ? (h,j,v,n)=>{
+    if(h>1) return null
+    perno.copy(F.O).lerp(K,taglio[h]*.75).addScaledVector(F.X,lato*.016)
+    return n.subVectors(v,perno)
+  } : (h,j,v,n)=>taglio[h]<ALTA ? versoForma(F,v,n) : null
   return {tagli:taglio,lati:lati[lod],punto,luce}
 }

@@ -38,7 +38,10 @@ export function fianchi(J, C) {
     apertura = Math.max(apertura, laterale, arretrata)
   }
   raccolta *= chiusuraBusto
-  pronti.set(J, F = { campo, O, X, su, Z, raccolta, apertura, chiusuraBusto, piega: Math.max(...G.map((g) => Math.hypot(Math.max(0, g.d[2]), .7 * g.d[0]))) }); return F
+  // Tavola in caduta, busto quasi orizzontale e cosce aperte dietro l'orlo.
+  // Questa scelta riguarda la luce della posa precalcolata. Il morph interpola le normali.
+  const disteso = C.tavola && su.y < .3 && apertura > .9
+  pronti.set(J, F = { campo, O, X, su, Z, disteso, raccolta, apertura, chiusuraBusto, piega: Math.max(...G.map((g) => Math.hypot(Math.max(0, g.d[2]), .7 * g.d[0]))) }); return F
 }
 /** Porta v sulla pelle: se è più dentro di `fuori` esce lungo la direzione che lo allontana da c. massimo = quanto può uscire, rientra = quanto può tornare in dentro se sporge. */
 export function appoggia(F, v, c, fuori, quale = 2, massimo = .07, rientra = 0) {
@@ -107,9 +110,15 @@ export function orloGiacca(J, C, t, a, v, c, e = 0) {
 }
 export function bacino(B, J, C, lod, griglia, zona, uv) {
   const n = LAT[lod], m = LON[lod], F = fianchi(J, C)
+  // Gli anelli radi rientrano sotto la giacca oltre la soglia di versoForma.
+  // Usa il gradiente di un ellissoide largo sui fianchi. Lo normalizza griglia.
+  const luce = lod && F.disteso ? (i, j, v, normale) => {
+    normale.subVectors(v, F.O)
+    return normale.addScaledVector(F.su, .45 * normale.dot(F.su))
+  } : (i, j, v, normale) => versoForma(F, v, normale)
   griglia(B, n, m, (i, j, v) => {
     const b = -Math.PI / 2 + (i / n) ** .9 * (Math.PI / 2 + .75), a = -Math.PI / 2 + j / m * Math.PI * 2, x = Math.cos(b) * Math.cos(a), y = Math.sin(b), z = Math.cos(b) * Math.sin(a)
     let da = .02, di = .36; for (let q = 0; q < 13; q++) { const c = (da + di) / 2; if (F.campo(x * c, y * c, z * c, 2, true) < [-.004, -.016, -.022][lod]) /* un filo sotto alle gambe: si vede solo nella piega in mezzo */ da = c; else di = c } // la forma è stellata: una bisezione basta
     v.copy(F.O).addScaledVector(F.X, x * da).addScaledVector(F.su, y * da).addScaledVector(F.Z, z * da)
-  }, zona, uv, 0, true, (i, j, v, m_) => versoForma(F, v, m_))
+  }, zona, uv, 0, true, luce)
 }
