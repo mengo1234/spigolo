@@ -9,6 +9,6 @@ for (const id of Object.keys(RICARICHE)) for (const vuota of [false, true]) { co
 const P = ricarica('pompa', { mancano: 5 }); assert.equal(dentro(P, 1.3, 5), 2) // interrotto: restano le due già infilate
 for (const id of ['pistola', 'mitraglietta', 'biathlon']) { const mezza = ricarica(id), vuota = ricarica(id, { vuota: true }); assert(mezza.durata < vuota.durata); assert(!mezza.momenti.some((x) => x.nome === 'butta') && vuota.momenti.some((x) => x.nome === 'butta')) }
 { // fra un colpo e l'altro: mano e suono partono e finiscono insieme
-  const { CICLO } = await import('../src/armi-suoni.js'), { CICLI, ciclo } = await import('../src/ricarica-armi.js'); assert.deepEqual(Object.keys(CICLO).sort(), Object.keys(CICLI).sort())
-  for (const id in CICLO) { const C = ciclo(id), q = CICLO[id]; assert(Math.abs(C.momenti[0].t - q.t) < .011 && Math.abs(C.durata - q.t - q.dura) < .011, id + ': il suono non segue la mano') } }
+  const { CICLO } = await import('../src/armi-suoni.js'), { CICLI, ciclo } = await import('../src/ricarica-armi.js'); for (const id in CICLI) assert(CICLO[id], id + ': il gesto non ha suono') // un suono può arrivare prima della sua arma, un gesto muto no
+  for (const id in CICLI) { const C = ciclo(id), q = CICLO[id]; assert(Math.abs(C.momenti[0].t - q.t) < .011 && Math.abs(C.durata - q.t - q.dura) < .011, id + ': il suono non segue la mano') } }
 console.log('Ricariche: tutto a posto', Object.keys(RICARICHE).map((k) => `${k} ${ricarica(k, { mancano: 1, vuota: true }).durata.toFixed(2)} s`).join(' · '))

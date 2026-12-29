@@ -15,7 +15,12 @@ Bossoli e caricatori a terra li fa `src/resti-armi.js`; lo zaino mostra anche i 
 
 **Ritocchi chiesti dalla regia:** la raffica ora si legge: a ogni colpo una botta secca sull'arma, e la canna sale di circa 8° mentre la spalla destra arretra; lasciato il grilletto torna giù (`calcia` e `riprende` in armi.js, prova `raffica`). È solo figura: i colpi vanno sempre dove punta il mirino. Il lanciavernice si imbraccia sotto l'ascella: il serbatoio resta sotto il mento.
 
+**Corpo e arma non si attraversano (chiesto da Fabio):** `src/arma-corpo.js` (nuovo). `respingi` spinge l'arma fuori da busto, zaino, testa e braccia libere; `gomito` sceglie il gomito che non fa passare il braccio nell'arma né nel petto e lascia dritto il polso. La mano destra aspetta al fianco e l'arma le arriva nel palmo. In ricarica l'arma sta davanti al petto con la canna alta; lo sparaneve si corica e si scosta solo mentre ci versi la neve. Nel biathlon la leva la tira la destra. In `sciatore.js` tre parole: chi tiene un'arma può dire il gomito come punto (`T.gomito`, `T.oltre`).
+Prova nuova `node prove/arma-corpo.mjs [armi] [modi] [tutto]`: misura sulle maglie vere, otto armi per piedi, sci e tavola, dalla schiena alla mira in cinque direzioni, colpo e ricarica. Da ferma l'arma può solo schiacciare la giacca (fino a 2 cm); in movimento un contatto è ammesso solo di passaggio, mai oltre 6,5 cm. All'inizio erano oltre 120 contatti, fino a 18 cm.
+Costo in Node: circa 0,3–0,5 ms con l'arma sulla schiena, 0,4–0,8 in mira, 0,6–1,4 in ricarica; il primo quadro della prima ricarica circa 25 ms, una volta sola per arma.
+Resta: la piega del pollice destro sta dentro il legno di pompa (15 mm) e fucile da caccia (23 mm); non si vede da fuori.
+
 **Prove:** `arma-in-mano` (otto armi × piedi, sci, tavola; mano sotto 7 m/s e a meno di 4 cm dal posto; pompa interrotta spara dopo 0,33 s; nessuna arma spara verso un bambino), `ricarica-armi`, `zaino-armi`, `armi conti`, `protetti-urti`. Foto: `prove/foto-ricarica.mjs`, `prove/foto-prese.mjs`. `armi conti` ora lascia più colpi alle armi a raffica e a getto (al massimo due cariche).
-**Costo:** circa 0,01 ms per quadro in più con l'arma, anche ricaricando, misurato in Node. In partita e sulla scheda video non è misurato.
+**Costo:** quello scritto sopra, misurato in Node su un PC occupato. In partita e sulla scheda video non è misurato.
 
 **Mancano:** I bossoli e il caricatore a terra suonano sempre «neve», anche in paese. Nessun tasto per ricaricare a mano: il comando `ricarica` c'è, ma in `comandi.js` non è legato a niente.
