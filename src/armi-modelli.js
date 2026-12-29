@@ -6,7 +6,7 @@ import { FATTE, fatta, mobili } from './armi-fatte.js'
 import { cruscotto, manometro, pelleElicottero, pelleMotoslitta, similpelle } from './pelli-mezzi.js'
 import { GLSL_FUOCO, grana as tramaViva } from './spari.js'
 import { GLSL_ARIA } from './luce.js'
-import { GOCCE, superficie } from './superfici-armi.js'
+import { GOCCE, lente, superficie } from './superfici-armi.js'
 
 const caso = (n) => { const x = Math.sin(n * 91.7 + 13.1) * 43758.5453; return x - Math.floor(x) }
 const tela = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d', { willReadFrequently: true }); f(x, w, h); return c }
@@ -146,6 +146,7 @@ const scritte = () => tela(1024, 1024, (x, W) => {
   riga(0, 'SPG 3 · CAL. 12 / 70', 0, 0.66, P, nero, 1); riga(0, 'N. 04817', 0.7, 1, M, nero, 1); riga(1, 'OFFICINE DI VALQUIETA', 0, 0.8, P, nero, 1); riga(1, '◊ 7 ◊', 0.82, 1, P, nero, 1)
   riga(2, 'PRESSIONE MAX 12 BAR', 0, 0.72, T, nero); riga(3, "AGITARE PRIMA DELL'USO", 0, 0.86, T, nero); riga(5, 'CAL. 7 × 64   N. 21390', 0, 0.62, P, nero, 1); riga(6, 'CAL. 12 / 70   N. 1187', 0, 0.62, P, nero, 1); riga(7, 'PISTA 22   N. 0362', 0, 0.62, P, bianco)
   riga(8, 'TENERE LONTANO DAL VISO', 0, 0.8, T, nero); riga(9, 'SPG 9 · CAL. 9', 0, 0.62, P, bianco); riga(9, 'A 55012', 0.66, 1, M, bianco); riga(10, 'V-9 · GUARDIE', 0, 0.62, P, bianco); riga(10, 'N. 7730', 0.66, 1, M, bianco); riga(11, 'S   1   R', 0, 0.3, T, bianco); riga(12, 'ARIA 200 BAR', 0, 0.5, T, bianco)
+  riga(13, 'QUOTA 3200 · ALPINA', 0, 0.66, P, nero); riga(13, 'N. 0043', 0.7, 1, M, nero); riga(14, 'CAL. 8 × 68   N. 0043', 0, 0.6, P, nero, 1)
   x.save(); x.beginPath(); x.rect(4, 260, 627, 56); x.clip(); x.fillStyle = nero; for (let i = -1; i < 16; i++) { x.beginPath(); x.moveTo(i * 44, 316); x.lineTo(i * 44 + 22, 316); x.lineTo(i * 44 + 66, 260); x.lineTo(i * 44 + 44, 260); x.fill() } x.restore()
   x.globalCompositeOperation = 'destination-out'; for (let i = 0; i < 2600; i++) { const q = caso(i + 40) ** 4 * 5 + 0.5; x.globalAlpha = 0.4 + 0.6 * caso(i + 9); x.beginPath(); x.ellipse(caso(i + 1) * W, caso(i + 5000) * W, q * 2, q, 0, 0, 7); x.fill() } x.globalAlpha = 1; x.globalCompositeOperation = 'source-over' // si sono consumate
 })
@@ -157,14 +158,14 @@ export function materialiArmi() {
   const N = (m, k) => ({ normalMap: m.normalMap, normalScale: new THREE.Vector2(k, k) }), S = superficie, noce = { nudo: 0xa07a54, fondo: 0x2a1910 }, betulla = { nudo: 0xe0c08c, fondo: 0x7d5630 }, ferro = 0xb4b1ab, D = THREE.DoubleSide, fogl = scritte(), solco = (c) => tela(c.width, c.height, (x, W, H) => { x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); x.filter = 'brightness(0) blur(1.2px)'; x.drawImage(c, 0, 0); x.filter = 'none' }) // dove c'è inchiostro il metallo è scavato
   MA = Object.assign(Object.create(M), {
     scritte: std({ map: trama(fogl, true), normalMap: trama(rilievo(solco(fogl), 2.4)), normalScale: new THREE.Vector2(1, 1), roughness: 0.62, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }),
-    brunito: S(std({ color: 0x5e5b57, metalness: 0.78, roughness: 0.40 }), 'metallo', { nudo: ferro, uso: [0.7, 0.8, 0.8, 0.6] }), scuro: S(std({ color: 0x353331, metalness: 0.45, roughness: 0.55 }), 'metallo', { nudo: 0x8b8883, uso: [0.6, 0.8, 0.65, 0.4] }),
-    acciaio: S(std({ color: 0xa5a39f, metalness: 0.95, roughness: 0.34 }), 'metallo', { nudo: 0xdedcd6, uso: [0.8, 1, 0.5, 1] }), argento: S(std({ color: 0xaba696, metalness: 0.92, roughness: 0.36 }), 'metallo', { nudo: 0xdcd8ca, uso: [0.5, 1, 0.5, 0.3] }),
-    inciso: S(std({ color: 0xaaa595, metalness: 0.9, roughness: 0.38, ...N(M.inciso, 1) }), 'metallo', { nudo: 0xdcd8ca, uso: [0.5, 1, 0.5, 0.2] }), ottone: S(std({ color: 0xa87d38, metalness: 0.93, roughness: 0.34 }), 'metallo', { nudo: 0xdab766, uso: [0.6, 1, 0.7, 0.7] }), rame: S(std({ color: 0x9c5836, metalness: 0.93, roughness: 0.36 }), 'metallo', { nudo: 0xd08a62, uso: [0.5, 0.8, 0.6, 0.5] }),
-    zigrino_f: S(std({ color: 0x8f918f, metalness: 0.9, roughness: 0.44, ...N(M.zigrino_f, 0.9) }), 'metallo', { nudo: 0xd6d4ce, uso: [0.3, 1, 0.5, 0] }),
-    noce: S(fis({ color: 0x744a2e, roughness: 0.46, clearcoat: 0.22, clearcoatRoughness: 0.42 }), 'legno', { ...noce, uso: [0.4, 0.6, 0.35, 0] }), noce_v: S(fis({ color: 0x70492f, roughness: 0.58, clearcoat: 0.10, clearcoatRoughness: 0.5 }), 'legno', { ...noce, uso: [0.9, 0.9, 0.9, 0] }), betulla: S(fis({ color: 0xc09461, roughness: 0.48, clearcoat: 0.2, clearcoatRoughness: 0.4 }), 'legno', { ...betulla, uso: [0.5, 0.7, 0.5, 0] }),
-    zigrino: S(std({ color: 0x5c3b26, roughness: 0.72, ...N(M.zigrino, 1.1) }), 'legno', { ...noce, uso: [0.3, 1, 0.5, 0] }), zigrino_b: S(std({ color: 0xa88256, roughness: 0.72, ...N(M.zigrino_b, 1) }), 'legno', { ...betulla, uso: [0.3, 1, 0.5, 0] }), ebano: S(fis({ color: 0x1b1310, roughness: 0.42, clearcoat: 0.25, clearcoatRoughness: 0.35 }), 'legno', { nudo: 0x4a382c, fondo: 0x0b0706, uso: [0.6, 0.6, 0.5, 0] }),
+    brunito: S(std({ color: 0x5e5b57, metalness: 0.78, roughness: 0.40 }), 'metallo', { fondo: 0xffffff, nudo: ferro, uso: [0.7, 0.8, 0.8, 0.6] }), scuro: S(std({ color: 0x353331, metalness: 0.45, roughness: 0.55 }), 'metallo', { fondo: 0x808080, nudo: 0x8b8883, uso: [0.6, 0.8, 0.65, 0.4] }),
+    acciaio: S(std({ color: 0xa5a39f, metalness: 0.95, roughness: 0.34 }), 'metallo', { fondo: 0, nudo: 0xdedcd6, uso: [0.8, 1, 0.5, 1] }), argento: S(std({ color: 0xaba696, metalness: 0.92, roughness: 0.36 }), 'metallo', { fondo: 0, nudo: 0xdcd8ca, uso: [0.5, 1, 0.5, 0.3] }),
+    inciso: S(std({ color: 0xaaa595, metalness: 0.9, roughness: 0.38, ...N(M.inciso, 1) }), 'metallo', { fondo: 0, nudo: 0xdcd8ca, uso: [0.5, 1, 0.5, 0.2] }), ottone: S(std({ color: 0xa87d38, metalness: 0.93, roughness: 0.34 }), 'metallo', { fondo: 0, nudo: 0xdab766, uso: [0.6, 1, 0.7, 0.7] }), rame: S(std({ color: 0x9c5836, metalness: 0.93, roughness: 0.36 }), 'metallo', { fondo: 0, nudo: 0xd08a62, uso: [0.5, 0.8, 0.6, 0.5] }),
+    zigrino_f: S(std({ color: 0x8f918f, metalness: 0.9, roughness: 0.44, ...N(M.zigrino_f, 0.9) }), 'metallo', { fondo: 0, nudo: 0xd6d4ce, uso: [0.3, 1, 0.5, 0] }),
+    noce: S(fis({ color: 0x744a2e, roughness: 0.46, clearcoat: 0.22, clearcoatRoughness: 0.42 }), 'legno', { ...noce, uso: [0.4, 0.6, 0.35, 0] }), noce_v: S(fis({ color: 0x64432e, roughness: 0.58, clearcoat: 0.10, clearcoatRoughness: 0.5 }), 'legno', { ...noce, uso: [0.9, 0.9, 0.9, 0] }), betulla: S(fis({ color: 0xc09461, roughness: 0.48, clearcoat: 0.2, clearcoatRoughness: 0.4 }), 'legno', { ...betulla, uso: [0.5, 0.7, 0.5, 0] }),
+    zigrino: S(std({ color: 0x533626, roughness: 0.72, ...N(M.zigrino, 1.1) }), 'legno', { ...noce, uso: [0.3, 1, 0.5, 0] }), zigrino_b: S(std({ color: 0xa88256, roughness: 0.72, ...N(M.zigrino_b, 1) }), 'legno', { ...betulla, uso: [0.3, 1, 0.5, 0] }), ebano: S(fis({ color: 0x1b1310, roughness: 0.42, clearcoat: 0.25, clearcoatRoughness: 0.35 }), 'legno', { nudo: 0x4a382c, fondo: 0x0b0706, uso: [0.6, 0.6, 0.5, 0] }),
     polimero: S(std({ color: 0x303234, roughness: 0.62, ...N(M.polimero, 0.4) }), 'stampo', { nudo: 0x5b5d5f, uso: [0.7, 0.8, 0.7, 1] }), nero: S(std({ color: 0x1b1c1d, roughness: 0.6 }), 'stampo', { nudo: 0x46484a, uso: [0.6, 0.7, 0.6, 0.7] }), gomma: S(std({ color: 0x18191a, roughness: 0.88, ...N(M.gomma, 0.5) }), 'stampo', { nudo: 0x55534f, uso: [0.5, 1, 0.8, 1] }), zigrino_n: S(std({ color: 0x17191b, roughness: 0.74, ...N(M.zigrino_n, 1.1) }), 'stampo', { nudo: 0x4b4d4f, uso: [0.3, 1, 0.7, 0] }),
-    cuoio: S(std({ color: 0x54301a, roughness: 0.68, ...N(M.cuoio, 0.7) }), 'stampo', { nudo: 0xa3764c, uso: [0.8, 1, 0.9, 0.8] }), plastica: S(fis({ color: 0x9a1c15, roughness: 0.46, clearcoat: 0.15, clearcoatRoughness: 0.4 }), 'stampo', { nudo: 0xc4665a, uso: [0.6, 0.5, 0.5, 0.4] }),
+    cuoio: S(std({ color: 0x54301a, roughness: 0.68, ...N(M.cuoio, 0.7) }), 'stampo', { nudo: 0xa3764c, uso: [0.8, 1, 0.9, 0.8] }), plastica: S(fis({ color: 0x74160f, roughness: 0.46, clearcoat: 0.15, clearcoatRoughness: 0.4 }), 'stampo', { nudo: 0xc4665a, uso: [0.6, 0.5, 0.5, 0.4] }),
     giallo: S(fis({ color: 0xdb9b14, roughness: 0.46, clearcoat: 0.2, clearcoatRoughness: 0.35 }), 'vernice', { nudo: 0x8e8b85, uso: [0.8, 1, 0.9, 0] }), vernice: S(fis({ color: 0x137b8a, roughness: 0.42, clearcoat: 0.3, clearcoatRoughness: 0.3, side: D }), 'vernice', { nudo: 0x8e8b85, uso: [0.8, 0.9, 0.85, 0] }), bianco_v: S(fis({ color: 0xcfd1d0, roughness: 0.44, clearcoat: 0.25, clearcoatRoughness: 0.3 }), 'vernice', { nudo: 0x8e8b85, fondo: 0x7b4a3a, uso: [0.8, 1, 0.8, 0] }),
     verde: S(std({ color: 0x3b4529, roughness: 0.62 }), 'vernice', { nudo: 0x8e8b85, fondo: 0x7b4a3a, uso: [0.8, 1, 0.9, 0] }), rosso: S(fis({ color: 0xa8161c, roughness: 0.42, clearcoat: 0.25 }), 'vernice', { nudo: 0x8e8b85, uso: [0.6, 0.8, 0.6, 0] }), azzurro: S(fis({ color: 0x147f90, roughness: 0.42, clearcoat: 0.25, side: D }), 'vernice', { nudo: 0x8e8b85, uso: [0.6, 0.8, 0.6, 0] }),
   })
@@ -174,11 +175,13 @@ export function materialiArmi() {
 
 /** Dove si consuma ogni arma: [x, y, z, raggio] in metri, nello spazio dell'arma. Le mani, la cinghia, la bocca di caricamento, il fodero: da un'arma all'altra cambia. */
 const MANI = {
+  cecchino: [[0, -0.018, 0.012, 0.060], [0, 0.030, -0.300, 0.075], [0, 0.070, 0.170, 0.060], [0.050, 0.024, 0.038, 0.040]],
   pompa: [[0, -0.012, 0.026, 0.062], [0, 0.018, -0.385, 0.088], [0, 0.012, -0.135, 0.060], [0.012, 0.060, -0.012, 0.045]],
 }
 const PER_ARMA = new Map()
 /** Il materiale di un pezzo di un'arma: quello comune, con le sue zone consumate spostate nello spazio del pezzo. */
-function materialeArma(nome, id, sposta) {
+function materialeArma(nome, id, sposta, g) {
+  if (nome === 'lente' || nome === 'lente_r') { const k = `${id}/${nome}`; if (!PER_ARMA.has(k)) PER_ARMA.set(k, lente(materiali()[nome].clone(), g, nome === 'lente' ? {} : { fondo: 6, tinta: 0x9a86d8 })); return PER_ARMA.get(k) }
   const M = materialiArmi(), base = M[nome] ?? M.nero, q = base.userData.superficie; if (!q || !MANI[id]) return base
   const k = `${id}/${nome}/${sposta.map((v) => v.toFixed(4))}`; if (PER_ARMA.has(k)) return PER_ARMA.get(k)
   const m = superficie(base.clone(), q[0], { ...q[1], mani: MANI[id].map(([x, y, z, r]) => [x - sposta[0], y - sposta[1], z - sposta[2], r]) }); if (base.userData.gelata) gelata(m); PER_ARMA.set(k, m); return m
@@ -210,7 +213,7 @@ export function scarica(id, dove = 'armi') {
       const P = new Float32Array(v * 3), C = new Uint8Array(v * 4); for (let k = 0; k < v; k++) { for (let j = 0; j < 3; j++) P[k * 3 + j] = T.min[j] + q[k * 4 + j] / 65535 * T.passo[j]; C[k * 4] = C[k * 4 + 1] = C[k * 4 + 2] = q[k * 4 + 3] >> 8; C[k * 4 + 3] = 255 }
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(n, 4, true)); g.setAttribute('uv', new THREE.BufferAttribute(u, 2)); g.setAttribute('color', new THREE.BufferAttribute(C, 4, true)); g.setIndex(new THREE.BufferAttribute(I, 1)); return [m, g, p]
     })
-    const punti = {}; for (const k of ['bocca', 'calcio', 'avanti', 'espelle', 'sella', 'dietro', 'mani', 'piedi', 'lampo', 'rotore', 'coda', 'faro', 'espulsione', 'manoD', 'manoS', 'presaCaricatore']) if (T[k]) punti[k] = new THREE.Vector3(...T[k]); for (const k of ['doppia', 'grossa', 'raggio']) punti[k] = T[k]; punti.mosse = T.mosse; punti.livello = T.livello
+    const punti = {}; for (const k of ['bocca', 'calcio', 'avanti', 'espelle', 'sella', 'dietro', 'mani', 'piedi', 'lampo', 'rotore', 'coda', 'faro', 'espulsione', 'manoD', 'manoS', 'presaCaricatore', 'occhio']) if (T[k]) punti[k] = new THREE.Vector3(...T[k]); for (const k of ['doppia', 'grossa', 'raggio']) punti[k] = T[k]; punti.mosse = T.mosse; punti.livello = T.livello
     patto({ parti, dati: T }); return { parti, punti, dati: T }
   }).catch((e) => { FILE.delete(id); throw e })) // senza rete si riprova la volta dopo
   return FILE.get(id)
@@ -220,7 +223,7 @@ export function modello(id, dove = 'armi') {
   if (dove === 'armi' && FATTE[id]) { const g = new THREE.Group(); g.add(fatta(id)); const pezzi = mobili(id); g.add(...Object.values(pezzi)); g.userData = { id, pezzi, raggio: FATTE[id][1], pronto: Promise.resolve(g) }; return g } // queste nascono al banco, senza file: src/armi-fatte.js
   const g = new THREE.Group(); g.userData = { id, pronto: scarica(id, dove).then(({ parti, punti, dati }) => { Object.assign(g.userData, punti); const m = dove === 'armi' ? materialiArmi() : materiali(), P = (g.userData.pezzi = { corpo: g })
     for (const [k, c] of Object.entries(dati.pezzi ?? {})) { const o = (P[k] = new THREE.Group()); o.name = k; o.position.set(...c); o.userData.casa = o.position.clone(); if (k === 'munizione') o.visible = false; g.add(o) }
-    for (const [n, q, p] of parti) { const o = new THREE.Mesh(q, dove === 'armi' ? materialeArma(n, id, (dati.pezzi?.[p] ?? [0, 0, 0]).map((v, i) => v + (dati.scosta[p]?.[i] ?? 0))) : m[n] ?? m.nero); o.castShadow = o.receiveShadow = true; if (n === 'scritte') { o.castShadow = false; o.renderOrder = 1 } o.name = n; o.userData.condivisa = true; if (dati.scosta[p]) o.position.set(...dati.scosta[p]); (P[p] ?? g).add(o) } return g }) }
+    for (const [n, q, p] of parti) { const o = new THREE.Mesh(q, dove === 'armi' ? materialeArma(n, id, (dati.pezzi?.[p] ?? [0, 0, 0]).map((v, i) => v + (dati.scosta[p]?.[i] ?? 0)), q) : m[n] ?? m.nero); o.castShadow = o.receiveShadow = true; if (n === 'scritte') { o.castShadow = false; o.renderOrder = 1 } o.name = n; o.userData.condivisa = true; if (dati.scosta[p]) o.position.set(...dati.scosta[p]); (P[p] ?? g).add(o) } return g }) }
   g.userData.pronto.catch((e) => console.warn('[armi]', e)); return g
 }
 

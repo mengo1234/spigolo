@@ -42,10 +42,10 @@ const DOPO = /* glsl */` if(uGocce>.01&&vicS>.02){ vec2 gq=(wU.x>wU.y&&wU.x>wU.z
   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.050,.039,.030),spoU*.72); ruS+=(aU.g-.5)*.22+spoU*.34; metS-=spoU*.8;`
 const CORPO = {
   // segni di lavorazione lungo il pezzo, spigoli nudi, chiazze dove si sfrega
-  metallo: /* glsl */`{ vec4 lu=texture2D(uUsa,vec2(vPu.z*1.1+.2,(vPu.y+vPu.x)*1.6)); float ri=texture2D(uUsa,vec2(vPu.z*2.2,(vPu.x+vPu.y*1.31)*26.)).b-.5, liso=maU*smoothstep(.30,.72,bU.a*.55+aU.a*.45);
+  metallo: /* glsl */`{ /* uFondo.r: quanto è brunito, 0–1 */ vec4 lu=texture2D(uUsa,vec2(vPu.z*1.1+.2,(vPu.y+vPu.x)*1.6)); float ri=texture2D(uUsa,vec2(vPu.z*2.2,(vPu.x+vPu.y*1.31)*26.)).b-.5, liso=maU*smoothstep(.30,.72,bU.a*.55+aU.a*.45);
     float nudo=clamp(spU*smoothstep(.30,.60,aU.a*.6+bU.a*.4+maU*.30)*uUso.z*1.15+smoothstep(.70,.92,lu.g*.6+aU.a*.4)*uUso.z*.22+liso*uUso.z*.42+grU*.55,0.,1.);
-    diffuseColor.rgb*=mix(vec3(.80,.90,1.10),vec3(1.16,.98,.84),smoothstep(.25,.75,lu.g))*(.80+.40*lu.a)+ri*.13*uUso.w*vicS; diffuseColor.rgb=mix(diffuseColor.rgb,uNudo,nudo*.86);
-    ruS=(lu.a-.5)*.22+ri*.20*uUso.w*vicS-nudo*.10-liso*.08+grU*.10; metS=nudo*.3; altoS=ri*.000012*uUso.w-aU.r*.00005*uUso.x+(lu.g-.5)*.0011; }`, // l'ultima parte: la faccia limata a mano non è mai un piano perfetto, e il riflesso cammina
+    diffuseColor.rgb*=mix(vec3(1.),mix(vec3(.90,.95,1.04),vec3(1.08,.99,.91),smoothstep(.1,.9,lu.g)),uFondo.r)*(.91+.18*lu.a)+ri*.13*uUso.w*vicS; diffuseColor.rgb=mix(diffuseColor.rgb,uNudo,nudo*.86);
+    ruS=(lu.a-.5)*(.10+.12*uFondo.r)+ri*.20*uUso.w*vicS-nudo*.10-liso*.08+grU*.10; metS=nudo*.3; altoS=ri*.000012*uUso.w-aU.r*.00005*uUso.x+(lu.g-.5)*.0011*(.25+.75*uFondo.r); }`, // l'ultima parte: la faccia limata a mano non è mai un piano perfetto, e il riflesso cammina
   // la vernice salta a scaglie: prima il fondo, poi la lamiera; fra le schegge sbiadisce e si riga
   vernice: /* glsl */`{ float q=spU*.44*uUso.z+aU.a*.60+bU.a*.17+(1.-omU)*.03, fo=smoothstep(.660,.672,q)*uUso.z, la=smoothstep(.705,.720,q)*uUso.z;
     diffuseColor.rgb*=.84+.30*bU.g; diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*.55+vec3(.30,.29,.27),grU*.55); diffuseColor.rgb=mix(diffuseColor.rgb,uFondo,fo); diffuseColor.rgb=mix(diffuseColor.rgb,mix(uNudo,vec3(.17,.075,.035),smoothstep(.45,.75,aU.g)*.8),la);
@@ -92,7 +92,7 @@ export function rovinata(base, liquido = false) {
         #ifdef LIQUIDO
         if(so==13){ // vetro ambrato col liquido dentro: il pelo resta orizzontale comunque la giri, sotto è denso, sopra ci passa la luce
           float fr=1.-abs(dot(normalize(vNormal),normalize(vViewPosition))), li=.006-vSu, w=max(fwidth(vSu),.00012), sotto=smoothstep(-w,w,li), orlo=smoothstep(.0011+w,.0002,abs(li)); vec3 ch=diffuseColor.rgb;
-          vec3 aria=mix(vec3(.74,.58,.34),ch*.55,smoothstep(.35,1.,fr)), liq=mix(ch*vec3(1.05,.62,.34),ch*vec3(.26,.11,.05),smoothstep(.10,.92,fr))*(.78+.5*smoothstep(.034,.0,li));
+          vec3 aria=mix(vec3(.50,.35,.17),ch*.55,smoothstep(.35,1.,fr)), liq=mix(ch*vec3(1.05,.62,.34),ch*vec3(.26,.11,.05),smoothstep(.10,.92,fr))*(.78+.5*smoothstep(.034,.0,li));
           diffuseColor.rgb=mix(mix(aria,liq,sotto),vec3(.93,.72,.40),orlo*.75); ruS=-gr.a+.07+.25*smoothstep(.12,.8,tU(vPu*13.,vec3(.5,0.,.5)).r); meS=-METALLO[so]; }
         #endif
         float roughnessFactor=clamp(mix(gr.a+ruS,.82,nevosa),.05,1.);`)
@@ -101,4 +101,23 @@ export function rovinata(base, liquido = false) {
         #include <clearcoat_normal_fragment_begin>`)
   }
   const chiave = base.customProgramCacheKey(); m.customProgramCacheKey = () => chiave + 'rovinata' + liquido; return m
+}
+/**
+ * La lente di un'ottica: vetro trattato che riflette cielo e neve, e dietro il tubo nero con la luce in fondo, che scorre quando ci si sposta. Non è una finestra vera: dentro è calcolato.
+ * g: la geometria della lente (serve il suo centro e il raggio); fondo: quanto è lungo il tubo, in raggi; tinta: il colore del trattamento.
+ */
+export function lente(m, g, { fondo = 4.5, tinta = 0x6fd0a4 } = {}) {
+  g.computeBoundingBox(); const b = g.boundingBox, c = b.getCenter(new THREE.Vector3()), R = (b.max.y - b.min.y) / 2
+  m.color.set(0xffffff); m.emissive.set(0); m.metalness = 0; m.roughness = 0.04; m.specularColor.set(tinta); m.ior = 1.9; m.clearcoat = 0.35; m.clearcoatRoughness = 0.02; m.iridescence = 0.5
+  m.onBeforeCompile = (s) => {
+    Object.assign(s.uniforms, { uUsa: trama(), uLente: { value: new THREE.Vector4(c.x, c.y, R, fondo) } })
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vPu,vOc;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvPu=position; vOc=position-(inverse(modelMatrix)*vec4(cameraPosition,1.)).xyz;')
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vPu,vOc; uniform sampler2D uUsa; uniform vec4 uLente; float poS;')
+      .replace('#include <color_fragment>', `#include <color_fragment>
+        { vec2 q=(vPu.xy-uLente.xy)/uLente.z; vec3 d=normalize(vOc); vec2 v=d.xy/max(.08,abs(d.z)); float a=length(q+v*.7), b=length(q+v*uLente.w*.5), f=length(q+v*uLente.w); // tre diaframmi, uno dietro l'altro
+          float anello=smoothstep(1.02,.94,a)*(1.-smoothstep(.90,.97,b)*.6), gole=.5+.5*sin(b*46.), pupilla=smoothstep(.44,.30,f)*smoothstep(1.,.9,b)*smoothstep(1.,.92,a);
+          diffuseColor.rgb=vec3(.006,.007,.009)+vec3(.030,.033,.040)*gole*smoothstep(.55,1.,b)*anello+vec3(.16,.24,.30)*pupilla; vec4 po=texture2D(uUsa,vPu.xy*14.); poS=smoothstep(.62,.9,po.a)*.5+smoothstep(.1,.7,po.r)*.4; diffuseColor.rgb+=poS*.035; }`)
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor+=poS*.18;')
+  }
+  m.customProgramCacheKey = () => 'lente'; return m
 }
