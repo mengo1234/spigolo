@@ -7,6 +7,7 @@ import * as PARK from './krampus-park.js'
 import { fuori, vie, viePezzo } from './krampus-vita.js'
 import * as STRANE from './krampus-strane.js'
 import * as ALTRI from './krampus-altri.js'
+import * as NUOVE from './krampus-case.js'
 import { POSTI, quotaPark, nelMondo, versoLocale, pavimento } from './krampus-posti.js'
 
 const QUALE = { est: 'dente', ovest: 'schiena', sud: 'lingua', tubo: 'costola', pallet: 'bara', seggiolino: 'forca' }
@@ -14,7 +15,7 @@ const QUALE = { est: 'dente', ovest: 'schiena', sud: 'lingua', tubo: 'costola', 
 export function pezzi(alt) {
   const L = [], nudo = (o, y) => (a, b) => { const p = nelMondo(o, a, b); return alt(p.x, p.z) - y }, alza = (o) => (a, b) => { const p = nelMondo(o, a, b); return quotaPark(p.x, p.z) }
   const metti = (id, o, y, fa) => L.push({ id, x: o.x, z: o.z, giro: o.giro ?? 0, y, fa: (C, K) => fa(C, K, nudo(o, y), alza(o)) }), quiete = (o, p) => { const [a, b] = versoLocale(o, p.x, p.z); return { ...p, a, b, giro: p.giro - o.giro } }
-  for (const c of POSTI.capanne) metti(c.id, c, pavimento(c, alt), (C, K, s) => (CASE[c.id] ?? ALTRI[c.id])(C, K, c, s))
+  for (const c of POSTI.capanne) metti(c.id, c, pavimento(c, alt), (C, K, s) => (CASE[c.id] ?? NUOVE[c.id] ?? ALTRI[c.id])(C, K, c, s))
   metti('piazza', { x: POSTI.fuoco.x, z: POSTI.fuoco.z, giro: 0 }, alt(POSTI.fuoco.x, POSTI.fuoco.z), (C, K, s) => vie(C, K, s))
   metti('vita', { x: POSTI.fuoco.x, z: POSTI.fuoco.z, giro: 0 }, alt(POSTI.fuoco.x, POSTI.fuoco.z), (C, K, s) => fuori(C, K, s, PARK.maschera))
   for (const c of POSTI.altre) metti(c.id, c, c.w && c.dentro ? pavimento(c, alt) : alt(c.x, c.z), (C, K, s) => (STRANE[c.id] ?? ALTRI[c.id])(C, K, c, s))
