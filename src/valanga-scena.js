@@ -13,16 +13,16 @@ const LEI = PASSANTI.find((p) => p.id === 'p4'), TU = { id: 'tu', nome: 'Tu', ti
 const ABITO = { giacca: '#c8324a', spalle: '#25303d', pantaloni: '#25303d', filo: '#ffd23e' }
 const SOTTO = ['«…ti sento! Respira piano, sono qui sopra!»', '«La sonda ha toccato. Sei qui. Adesso scavo!»', '«Vedo la giacca! Ancora un attimo, ci sono quasi!»']
 const STILE = `
-#valMano{position:fixed;z-index:9;right:calc(18px + env(safe-area-inset-right));top:34%;width:104px;padding:12px 6px 10px;border:0;border-radius:18px;background:rgba(12,16,22,.78);color:#fff;font:600 15px/1.15 inherit;font-family:inherit;text-align:center;touch-action:none;transform:translateX(150%);transition:transform .22s ease;pointer-events:none}
+#valMano{position:fixed;z-index:9;right:calc(18px + env(safe-area-inset-right));top:43%;width:104px;padding:12px 6px 10px;border:0;border-radius:18px;background:rgba(12,16,22,.78);color:#fff;font:600 15px/1.15 inherit;font-family:inherit;text-align:center;touch-action:none;transform:translateX(150%);transition:transform .22s ease;pointer-events:none}
 #valMano.su{transform:none;pointer-events:auto}#valMano svg{display:block;width:46px;height:52px;margin:0 auto 6px}#valMano b{display:block;font-size:13px;font-weight:600;opacity:.82}
 #valBuio{position:fixed;inset:0;z-index:7;pointer-events:none;opacity:0;visibility:hidden;color:#dfe9f7;background:radial-gradient(120% 70% at 50% -8%,rgba(150,190,235,var(--luce,0)) 0,rgba(38,62,98,calc(var(--luce,0)*.9)) 34%,transparent 62%),#020409}
 #valBuio.su{visibility:visible;pointer-events:auto;touch-action:none}#valBuio i{position:absolute;left:50%;top:52%;width:34vmin;height:34vmin;margin:-17vmin 0 0 -17vmin;border-radius:50%;border:2px solid rgba(190,214,242,.5);background:radial-gradient(circle,rgba(150,185,225,.2),rgba(150,185,225,.03) 70%);transform:scale(var(--fiato,.6))}
 #valBuio p{position:absolute;left:8%;right:8%;margin:0;text-align:center;text-wrap:balance}#valBuio .voce{top:20%;font-size:clamp(19px,4.6vmin,32px);line-height:1.3;opacity:0;transition:opacity .5s}#valBuio .voce.su{opacity:.95}#valBuio .fai{bottom:calc(9% + env(safe-area-inset-bottom));font-size:clamp(16px,3.6vmin,24px);line-height:1.35;opacity:.85}
-#valNuota{position:fixed;z-index:7;left:0;right:0;bottom:24%;text-align:center;color:#fff;font-weight:700;font-size:clamp(20px,5vmin,34px);text-shadow:0 2px 10px rgba(10,20,40,.75);pointer-events:none;opacity:0}#valNuota.su{opacity:1}
-#valArtva{position:fixed;z-index:6;left:50%;top:calc(58px + var(--su,0px));transform:translate(-50%,-14px);opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;width:min(330px,calc(100vw - 28px));display:grid;grid-template-columns:86px 1fr;align-items:center;gap:4px 12px;padding:10px 14px 11px;border-radius:16px;background:rgba(12,17,23,.84);color:#fff}
-#valArtva.su{opacity:1;transform:translate(-50%,0)}#valArtva .quadro{width:86px;height:86px;border-radius:12px;background:#cfd8c4;color:#141a12;position:relative;overflow:hidden}#valArtva .quadro svg{position:absolute;inset:0;width:100%;height:100%}#valArtva .n{position:absolute;left:0;right:0;bottom:5px;text-align:center;font-weight:800;font-size:27px;line-height:1;font-variant-numeric:tabular-nums}
+#valNuota{position:fixed;z-index:7;left:0;right:0;bottom:37%;text-align:center;color:#fff;font-weight:700;font-size:clamp(20px,5vmin,34px);text-shadow:0 2px 10px rgba(10,20,40,.75);pointer-events:none;opacity:0}#valNuota.su{opacity:1}
+#valArtva{position:fixed;z-index:6;left:calc(12px + env(safe-area-inset-left));top:calc(172px + var(--su,0px));transform:translate(-14px,0);opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;width:min(286px,calc(100vw - 24px));display:grid;grid-template-columns:86px 1fr;align-items:center;gap:4px 12px;padding:10px 14px 11px;border-radius:16px;background:rgba(12,17,23,.84);color:#fff}
+#valArtva.su{opacity:1;transform:none}#valArtva .quadro{width:86px;height:86px;border-radius:12px;background:#cfd8c4;color:#141a12;position:relative;overflow:hidden}#valArtva .quadro svg{position:absolute;inset:0;width:100%;height:100%}#valArtva .n{position:absolute;left:0;right:0;bottom:5px;text-align:center;font-weight:800;font-size:27px;line-height:1;font-variant-numeric:tabular-nums}
 #valArtva strong{display:block;font-size:17px;line-height:1.2}#valArtva span{display:block;font-size:14px;line-height:1.3;opacity:.86;margin-top:3px}#valArtva em{font-style:normal;font-variant-numeric:tabular-nums;font-size:13px;opacity:.7}
-@media (orientation:landscape) and (max-height:520px){#valArtva{left:calc(14px + env(safe-area-inset-left));transform:translate(0,-14px)}#valArtva.su{transform:none}#valMano{top:14%}}`
+@media (orientation:landscape) and (max-height:520px){#valArtva{top:calc(128px + var(--su,0px));width:250px;padding:7px 10px}#valMano{top:16%;right:calc(176px + env(safe-area-inset-right))}}`
 const elle = (id, html = '', tag = 'div') => { const e = document.getElementById(id) ?? document.createElement(tag); e.id = id; e.innerHTML = html; (document.getElementById('sci') ?? document.body).append(e); return e }
 
 /** I due cuscini dell'airbag: un arco solo che nasce ai fianchi dello zaino e passa dietro la testa. Coordinate del modello in piedi. */
@@ -50,6 +50,7 @@ export class ScenaValanga {
     this.eBuio = elle('valBuio', '<p class="voce" aria-live="polite"></p><i></i><p class="fai"></p>'); this.eNuota = elle('valNuota')
     this.eArtva = elle('valArtva', '<div class="quadro"><svg viewBox="0 0 86 86" aria-hidden="true"><path class="f" d="M43 9l13 19H48v15H38V28H30z" fill="currentColor"/><g class="c" fill="none" stroke="currentColor" stroke-width="4"><path d="M43 10v9M43 41v9M23 30h9M54 30h9"/><circle cx="43" cy="30" r="5" fill="currentColor"/></g></svg><div class="n"></div></div><div><strong></strong><span></span><em></em></div>')
     const manda = (che) => (e) => { e.preventDefault(); e.stopPropagation(); vivo.manda('comando', { che, giu: e.type === 'pointerdown', dx: 0, dy: 0, da: 'dito' }) }; this.eMano.onpointerdown = manda('zaino'); for (const n of ['onpointerdown', 'onpointerup', 'onpointercancel']) this.eBuio[n] = manda('si')
+    { const radio = X.vivi.radio.bind(X.vivi); this.radio = radio; X.vivi.radio = (chi, t, f) => { if (this.R || this.L?.corre && this.gi.percorsi.attiva?.V === this.V) (this.attesa ??= []).push([chi, t, f]); else radio(chi, t, f) } } // chi chiama per altro aspetta che sia finita
     vivo.su('comando', Object.assign((c) => this.comando(c), { soli: ['si', 'zaino'] }))
     const I = X.inGiro; if (I) { const P = I.P, sopra = P.sopra, dopo = P.dopo, rialzo = P.rialzo; P.sopra = (F, p, dt) => { sopra(F, p, dt); this.posa(F, p, dt) }; P.dopo = (tu, dt) => { dopo(tu, dt); this.attrezzi(tu) }; P.rialzo = (x, z) => rialzo(x, z) + this.S.sopra(x, z); P.offri((x, z) => this.offre(x, z)) }
   }
@@ -65,19 +66,19 @@ export class ScenaValanga {
   di(chi, testo, dopo = 0) { this.coda.push({ chi, testo, dopo }) }
   parla(dt) {
     if (this.dura > 0) { this.dura -= dt; return } const q = this.coda[0]; if (!q || (q.dopo -= dt) > 0) return; this.coda.shift(); this.dura = 1.5 + q.testo.length / 17
-    if (q.chi === LEI && this.C) this.C.dice(q.testo, this.dura); this.X.vivi?.radio(q.chi, q.testo, true)
+    if (q.chi === LEI && this.C) this.C.dice(q.testo, this.dura); this.radio?.(q.chi, q.testo, true)
   }
 
   /** I fatti del percorso che racconta questo file. Torna true se ci ha pensato lui. */
   racconta(e, S, A, G) {
     if (e.V !== this.V) return false; this.prepara(S, A, G); const d = S.d, T = e.tipo
-    if (T === 'entra') { this.chiudi(); this.C = new Comparsa(LEI, { abito: ABITO }); this.C.passo = () => {}; this.gonfio = 0; this.di(LEI, 'Scendo con te. Artva acceso, pala e sonda nello zaino: qui sopra ha caricato il vento.', 0.6); return false }
-    if (T === 'crepe') { G.graffio(); this.di(LEI, 'Ferma lo sguardo lì: crepe nella neve. Questo pendio non mi piace.') }
+    if (T === 'entra') { this.chiudi(); this.C = new Comparsa(LEI, { abito: ABITO }); this.C.passo = () => {}; this.gonfio = 0; this.di(LEI, 'Scendo con te. Artva acceso? Qui sopra ha caricato il vento.', 0.2); return false }
+    if (T === 'crepe') { G.graffio(); this.coda.length = 0; this.dura = 0; this.di(LEI, 'Ferma lo sguardo lì: crepe nella neve. Questo pendio non mi piace.') }
     else if (T === 'tonfo') { G.tonfo(); d.scossa = 0.75; this.coda.length = 0; this.dura = 0; this.di(LEI, 'Hai sentito il tonfo? Lo strato sotto ha ceduto. Teniamoci larghi!') }
     else if (T === 'cede') { G.crepa(); G.tonfo(); d.scossa = 1 }
     else if (T === 'stacco') { G.crepa(); A.voce.di('Valanga! Scappa, giù a uovo!'); this.coda.length = 0; this.dura = 0; this.di(LEI, 'VALANGA! Fuori di lato! Se ti prende tira l’airbag!', 0.2); vivo.manda('paura', { x: d.x, z: d.z, r: 130, perche: 'valanga' }) }
     else if (T === 'preso') { G.crepa(); G.neve(); d.scossa = 1 }
-    else if (T === 'schivata') { const Q = this.gi.percorsi.attiva; if (Q) Q.sguardo = 0.001; A.avviso('Sei fuori dalla neve', 'bene', 2200) }
+    else if (T === 'schivata') A.avviso('Sei fuori dalla neve', 'bene', 2200)
     else if (T === 'galla') A.avviso('L’airbag ti ha tenuto a galla', 'bene', 2600)
     else if (T === 'seminata') A.avviso('L’hai seminata!', 'bene', 2200)
     else if (T === 'lei-presa') { this.coda.length = 0; this.dura = 0; this.di(LEI, 'Mi ha presa! Aiut…') }
@@ -110,12 +111,13 @@ export class ScenaValanga {
   }
   ricerca(dt, S, A, G) {
     const R = this.R, d = S.d, I = this.X.inGiro, P = I?.P, L = Math.hypot(d.x - R.x, d.z - R.z), C = this.C
-    if (!P?.attivo && R.stato !== 'salva' && R.stato !== 'aiutata') { if (d.v > 0.4) d.v *= Math.exp(-dt * 1.5); if (d.v < 2.8 && !d.caduta && R.t < 6) d.trattieni = true; if ((R.scende += dt) > 1.6 && L < 70 && !S.giro.stacco) { R.scende = 0; I?.scendi() } }
+    R.via ??= L; if (!P?.attivo && R.stato !== 'salva' && R.stato !== 'aiutata') { // sugli sci fin quasi sopra; negli ultimi metri si frena e si scende
+      if (L < 34 && d.v > 4 + L * 0.2) d.v *= Math.exp(-dt * 2.2); R.scende = L < 20 ? R.scende + dt : 0; if (L < 20) { if (d.v > 0.4) d.v *= Math.exp(-dt * 2); if (d.v < 2.8 && !d.caduta) d.trattieni = true; if (R.scende > 1.2 && !S.giro.stacco) { R.scende = 0.6; I?.scendi() } } }
     if (R.lavoro) d.trattieni = true
     for (const e of R.passo(dt, { x: d.x, z: d.z, rotta: d.rotta, v: d.v })) {
       if (e.tipo === 'bip') G.bip(e.f); else if (e.tipo === 'palata') { G.pala(e.mani ? 0.35 : 0.8); this.zolla(d, e.mani) }
       else if (e.tipo === 'vuota') { G.sondata(true); if (e.n % 3 === 0) A.avviso('Niente. Torna dove il numero è più basso', 'info', 2200) }
-      else if (e.tipo === 'colpita') { G.sondata(); this.fissa = { x: R.sonde.at(-1).x, z: R.sonde.at(-1).z }; A.avviso('La sonda ha toccato!', 'bene', 2200); this.di(TU, 'È qui sotto, nemmeno un metro. Tieni duro!', 0.2) }
+      else if (e.tipo === 'colpita') { G.sondata(); this.fissa = { x: R.sonde.at(-1).x, z: R.sonde.at(-1).z }; this.di(TU, 'È qui sotto, nemmeno un metro. Tieni duro!', 0.2) }
       else if (e.tipo === 'scavata') this.di(TU, 'Vedo la giacca. Prima il viso: deve respirare.')
       else if (e.tipo === 'viva') { C.fa = 'seduto'; C.guarda = 'tu'; C.senti({ stupore: 0.5, triste: 0.35 }); G.fiato(1); A.avviso('Respira!', 'bene', 2400); this.di(LEI, '…Aria. Aria…', 0.9); this.di(LEI, 'Sentivo la tua sonda e non riuscivo a gridare. Era tutto buio, non sapevo più dov’era il sopra.', 0.4); this.di(TU, 'È finita. Muovi le dita? Brava, così. Adesso chiamo.', 0.3) }
       else if (e.tipo === 'salva' || e.tipo === 'aiutata') this.salva(e, S, A, G)
@@ -123,7 +125,7 @@ export class ScenaValanga {
     if (this.R !== R) return
     this.S.nScava ??= 0; if (R.scavato > this.S.nScava + 0.04 || R.scavato >= 1 && this.S.nScava < 1) { this.S.nScava = R.scavato >= 1 ? 1 : R.scavato; this.S.scava(R.x, R.z, this.S.nScava) }
     C.visibile = R.scavato > 0.32; C.y = this.M.altezza(R.x, R.z) + 0.02; C.x = R.x; C.z = R.z; C.t += dt; if (C.gesto && (C.gesto.t += dt) > C.gesto.dura) C.gesto = null; if (C.detto && (C.detto.t += dt) > C.detto.dura) C.detto = null; if (C.fa === 'seduto' && !C.gesto && !C.detto) C.fai('freddo', 3)
-    R.lontano = L > 95 || S.fermati ? R.lontano + dt : 0; if (R.lontano > 5 && !R.chiusa) { if (R.stato === 'salva' || R.stato === 'aiutata') this.chiudi(); else { this.X.vivi?.radio(ALPINO, 'Qui Soccorso alpino: abbiamo il segnale di Nives. La raggiungiamo noi, è viva.', true); this.chiudi() } return }
+    R.lontano = L > Math.max(95, R.via + 30) || S.fermati ? R.lontano + dt : 0; if (R.lontano > 5 && !R.chiusa) { if (R.stato === 'salva' || R.stato === 'aiutata') this.chiudi(); else { this.radio(ALPINO, 'Qui Soccorso alpino: abbiamo il segnale di Nives. La raggiungiamo noi, è viva.', true); this.chiudi() } return }
     if ((R.stato === 'salva' || R.stato === 'aiutata') && !this.coda.length && (R.dopo = (R.dopo ?? 0) + dt) > 14 && L > 24) this.chiudi()
   }
   salva(e, S, A, G) {
@@ -139,17 +141,18 @@ export class ScenaValanga {
 
   // ───────── A ogni passo del gioco
   passo(S, dt, A, G) {
-    const T = this.gi.percorsi.attiva, mio = T?.V === this.V; if (!this.fatto) return; if (!mio && !this.R && !this.C && !this.buio && !this.gonfio) return; const L = this.L, d = S.d; this.t += dt
+    const T = this.gi.percorsi.attiva, mio = T?.V === this.V; if (!this.fatto) return; if (this.attesa?.length && !mio && !this.R && !(this.dura > 0) && !this.coda.length) this.radio(...this.attesa.shift()); if (!mio && !this.R && !this.C && !this.buio && !this.gonfio) return; const L = this.L, d = S.d; this.t += dt
     if (mio && L?.corre || L?.fase === 'sotto') this.compagna(dt, d, L); else if (mio && L) this.compagna(dt, d, L); else if (this.C && !this.R) this.resta(dt, d)
     if (this.R) this.ricerca(dt, S, A, G); this.parla(dt)
     if (this.C) { const H = this.X.vivi?.H; if (H && !(H.passanti ??= []).includes(this.C)) H.passanti.push(this.C) }
     if (this.vola > 0 && this.S.f === null) { this.vola -= dt; this.S.blocchi.aggiorna(dt, 0.12); this.S.fumo.passo(dt, d); if (this.vola <= 0) this.S.fumo.m.visible = false }
     const giu = mio && (L.fase === 'preso' || L.fase === 'sotto'); if (giu) d.scena = true
+    if (mio && L) { L.parla = L.fase === 'uscito' && (this.dura > 0 || this.coda.length > 0); if (L.parla && !d.caduta) d.trattieni = true } // appena fuori ci si guarda in faccia, poi si riparte
     // schermo: si tocca solo quello che cambia
     const mano = !!(mio && L?.maniglia); if (mano !== this.nome.mano) { this.nome.mano = mano; this.eMano.classList.toggle('su', mano); this.eMano.lastElementChild.innerHTML = mano ? this.segno('zaino') : '' }
     const nuota = mio && L?.fase === 'preso' && !L.airbag; if (nuota !== this.nome.nuota) { this.nome.nuota = nuota; this.eNuota.classList.toggle('su', !!nuota); if (nuota) this.eNuota.innerHTML = `Nuota! Resta a galla ${this.segno('si')}` } if (nuota) this.eNuota.style.transform = `scale(${1 + 0.06 * Math.max(0, Math.sin(this.t * 13))})`
     this.schermo(dt, mio ? L : null); this.quadro(d)
-    const g = L?.airbag && (mio || this.R) ? L.airbag : 0; this.gonfio += (g - this.gonfio) * (1 - Math.exp(-dt * (g ? 14 : 3))); if (!g && this.gonfio < 0.02) this.gonfio = 0
+    const g = L?.airbag && (mio || this.R && !this.X.inGiro?.P.attivo) ? L.airbag : 0; this.gonfio += (g - this.gonfio) * (1 - Math.exp(-dt * (g ? 14 : 3))); if (!g && this.gonfio < 0.02) this.gonfio = 0
   }
   schermo(dt, L) {
     const q = L?.fase === 'sotto' ? L.sotto : null, vuole = q ? 1 - 0.82 * q.luce : 0; this.buio += (vuole - this.buio) * (1 - Math.exp(-dt * (vuole > this.buio ? 7 : 2.4))); if (!q && this.buio < 0.01) this.buio = 0; const su = this.buio > 0; if (su !== this.nome.buio) { this.nome.buio = su; this.eBuio.classList.toggle('su', su) } if (!su) return
@@ -159,9 +162,9 @@ export class ScenaValanga {
   }
   quadro(d) {
     const R = this.R, vivo_ = R && !['salva', 'aiutata'].includes(R.stato), su = !!vivo_; if (su !== this.nome.artva) { this.nome.artva = su; this.eArtva.classList.toggle('su', su) } if (!su) return
-    const E = this.eArtva, n = E.querySelector('.n'), F = E.querySelector('.f'), c = E.querySelector('.c'), a = R.freccia, fine = R.stato !== 'cerca' || a === null && R.metri !== null
+    const E = this.eArtva, n = E.querySelector('.n'), F = E.querySelector('.f'), c = E.querySelector('.c'), vista = R.metri === null && R.stato === 'cerca', a = vista ? Math.atan2(R.x - d.x, d.z - R.z) - d.rotta : R.freccia, fine = R.stato !== 'cerca' || a === null && R.metri !== null
     this.scrivi(n, 'n', R.metri === null ? '– –' : R.metri.toFixed(1).replace('.', ',')); F.style.display = a === null ? 'none' : ''; c.style.display = fine ? '' : 'none'; if (a !== null) F.setAttribute('transform', `rotate(${(a * 57.3).toFixed(0)} 43 30)`)
-    const piedi = this.X.inGiro?.P.attivo, [t, s] = !piedi ? ['Fermati e togli gli sci', 'Nives è sotto la neve: si cerca a piedi'] : R.lavoro ? [{ sonda: 'Sondi…', scava: 'Scavi…', viso: 'Liberi il viso…', copre: 'Chiami il soccorso…' }[R.lavoro.che], { sonda: 'Dritta, fino in fondo', scava: 'Da valle, e via la neve', viso: 'Con le mani, piano', copre: 'Dove siete, quanti, come sta' }[R.lavoro.che]]
+    const piedi = this.X.inGiro?.P.attivo, [t, s] = !piedi ? vista || R.metri > 22 ? ['Scendi verso Nives', 'L’hai vista sparire laggiù'] : ['Fermati e togli gli sci', 'Da qui si cerca a piedi'] : R.lavoro ? [{ sonda: 'Sondi…', scava: 'Scavi…', viso: 'Liberi il viso…', copre: 'Chiami il soccorso…' }[R.lavoro.che], { sonda: 'Dritta, fino in fondo', scava: 'Da valle, e via la neve', viso: 'Con le mani, piano', copre: 'Dove siete, quanti, come sta' }[R.lavoro.che]]
       : R.stato === 'colpita' ? ['Scava', 'La sonda resta piantata: segna il punto'] : R.stato === 'scavata' ? ['Libera il viso', 'Prima di tutto deve respirare'] : R.stato === 'viva' ? ['Chiama il 112', 'È viva. Ora serve l’elicottero'] : R.metri === null ? ['Nessun segnale', 'Avvicinati a dove la neve l’ha portata via'] : a !== null ? ['Segui la freccia', 'La strada curva: è il segnale che fa così'] : ['Cerca il numero più basso', `Poi sonda ${this.segno('attacchi')}`]
     this.scrivi(E.querySelector('strong'), 'st', t); this.scrivi(E.querySelector('span'), 'sp', s); this.scrivi(E.querySelector('em'), 'em', `Sepolta da ${Math.floor(R.t / 60)}:${String(Math.floor(R.t % 60)).padStart(2, '0')}`)
   }
@@ -182,7 +185,7 @@ export class ScenaValanga {
   // ───────── Le mani e gli attrezzi, a piedi
   posa(F, p, dt) {
     const R = this.R; this.tiene = null; if (!R || ['salva', 'aiutata'].includes(R.stato)) { this.kp = 0; return } const L = R.lavoro, a = F.a, k = this.kp = limita((this.kp ?? 0) + dt * 3, 0, 1), piega = (c) => { a[1] -= 0.3 * c; a[2] += 0.12 * c; misto(F.su, [0, 0.72, -0.62], c); misto(F.fr, [0, -0.62, -0.74], c); F.te[0] += 12 * c }, mani = (p.mani ??= ['sciolta', 'sciolta'])
-    if (!L) { if (R.stato !== 'cerca') return; misto(F.m[0], [a[0] - 0.09, a[1] + 0.27, a[2] - 0.36], k); misto(F.g[0], [-0.75, -0.65, 0.15], k); F.te[0] -= 15 * k; mani[0] = 'bastone'; this.tiene = { che: 'artva', m: F.m[0] }; return }
+    if (!L) { if (R.stato !== 'cerca') return; misto(F.m[0], [a[0] - 0.12, a[1] + 0.36, a[2] - 0.42], k); misto(F.g[0], [-0.85, -0.6, 0.1], k); F.te[0] -= 15 * k; mani[0] = 'bastone'; this.tiene = { che: 'artva', m: F.m[0] }; return }
     const u = L.t / L.dura, w = liscio(0, 0.16, u) * (1 - liscio(0.9, 1, u))
     if (L.che === 'sonda') { const g = liscio(0.2, 0.42, u) * 0.5 + liscio(0.5, 0.75, u) * 0.5, y = 1.42 - 0.62 * g; piega(0.42 * g * w); misto(F.m[0], [-0.03, y - 0.3, -0.45], w); misto(F.m[1], [0.03, y, -0.45], w); misto(F.g[0], [-0.9, -0.3, 0.2], w); misto(F.g[1], [0.9, -0.2, 0.2], w); F.te[0] -= 12 * w; mani[0] = mani[1] = 'bastone'; this.tiene = { che: 'sonda', y: y + 0.55 } }
     else if (L.che === 'scava') { const q = (L.t % 0.72) / 0.72, giu = liscio(0, 0.32, q) * (1 - liscio(0.4, 0.62, q)), via = liscio(0.42, 0.72, q) * (1 - liscio(0.8, 1, q)); piega((0.62 + 0.3 * giu - 0.15 * via) * w); misto(F.m[1], [0.14 - 0.1 * via, 0.86 - 0.16 * giu + 0.06 * via, -0.28 - 0.08 * giu], w); misto(F.m[0], [-0.06 - 0.34 * via, 0.52 - 0.22 * giu + 0.22 * via, -0.56 - 0.1 * giu], w); misto(F.g[0], [-0.95, 0.1, 0.1], w); misto(F.g[1], [0.95, 0.15, 0.3], w); mani[0] = mani[1] = 'bastone'; this.tiene = { che: 'pala', a: F.m[1], b: F.m[0] } }
@@ -192,7 +195,7 @@ export class ScenaValanga {
   pezzo(che, dove) { const O = this.pezzi ??= {}; let o = O[che]; if (!o) { o = O[che] = new THREE.Mesh(FORME[che.replace(/2$/, '')](), this.mat ??= new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.5 })); o.castShadow = true; o.frustumCulled = false } if (o.parent !== dove) dove.add(o); return o }
   attrezzi(tu) {
     for (const o of Object.values(this.pezzi ?? {})) if (o !== this.pezzi.sonda2) o.visible = false; const q = this.tiene; if (!q) return; const o = this.pezzo(q.che, tu.gruppo); o.visible = true
-    if (q.che === 'artva') { o.position.set(q.m[0] + 0.02, q.m[1] + 0.045, q.m[2] - 0.045); o.rotation.set(-0.75, 0, 0) } else if (q.che === 'sonda') { o.position.set(0, q.y, -0.45); o.rotation.set(0, 0, 0) }
+    if (q.che === 'artva') { o.position.set(q.m[0] + 0.02, q.m[1] + 0.07, q.m[2] - 0.075); o.rotation.set(-0.75, 0, 0); o.scale.setScalar(1.25) } else if (q.che === 'sonda') { o.position.set(0, q.y, -0.45); o.rotation.set(0, 0, 0) }
     else { const a = V(...q.a), n = V(...q.b).sub(a).normalize(), x = V(1, 0, 0).addScaledVector(n, -n.x).normalize(), z = V().crossVectors(x, n.clone().negate()); o.position.copy(a); o.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, n.clone().negate(), z)) }
   }
   /** A ogni quadro, dopo la posa: il cuscino addosso e la sonda che resta piantata. */

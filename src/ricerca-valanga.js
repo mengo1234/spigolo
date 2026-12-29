@@ -2,7 +2,7 @@
 // La muove valanga-scena.js. Le prove: prove/valanga.mjs.
 const limita = (v, a, b) => Math.min(b, Math.max(a, v)), giro = (a) => Math.atan2(Math.sin(a), Math.cos(a))
 export const ARTVA = { portata: 55, fine: 3, ogni: 0.33 }
-export const TEMPI = { sonda: 1.15, scava: 6.5, viso: 2.6, copre: 2.4, aiuto: 170 }
+export const TEMPI = { sonda: 2.2, scava: 6.5, viso: 2.6, copre: 2.4, aiuto: 170 }
 
 export class Ricerca {
   /** x, z: dov'è chi cerchi. asse: come è girata la sua bobina. fondo: metri di neve sopra. caso: per le prove. */

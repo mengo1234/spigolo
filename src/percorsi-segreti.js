@@ -200,7 +200,7 @@ export class Percorsi {
     A.t += dt
     const V = A.V, qui = e?.V === V && Math.abs(e.s - A.s) < 60 ? e : null
     if (qui) { A.s = Math.max(A.s, qui.s); A.l = qui.l }
-    const impegna = !!V.vivo?.impegna; A.fuori = impegna || qui && qui.a < V.P.mezza + 7 ? 0 : A.fuori + dt
+    const impegna = !!V.vivo?.impegna; A.fuori = impegna || V.vivo?.L?.rientra || qui && qui.a < V.P.mezza + 7 ? 0 : A.fuori + dt
     if (A.fuori > 3) { this.lascia(); out.push({ tipo: 'lasciata', V }); return out }
     if (d.caduta && !A.giu) A.cadute++; A.giu = !!d.caduta
     // chi resta incastrato torna in mezzo al sentiero
