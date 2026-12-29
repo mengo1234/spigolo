@@ -19,7 +19,7 @@ const CORONA = [
   [0,-2.14,.76,.38,.18]
 ]
 
-export function arcate(P,C,I,sotto,bocca) {
+export function arcate(P,C,I,sotto,bocca,giocatore=null) {
   const tono=new Color(), avorio=new Color('#e0cba9'), smalto=new Color('#e8e5dc')
   const mucosa=new Color('#883a40'), margine=new Color('#b85d5b')
   const righe=2+CORONA.length
@@ -32,7 +32,10 @@ export function arcate(P,C,I,sotto,bocca) {
     for(const lato of [-1,1]) for(let d=0;d<5;d++){
       const latoDente=d<3 ? DAVANTI : DIETRO, n=latoDente.length
       const centro=(A[d]+A[d+1])/2, mezzo=(A[d+1]-A[d])/2
-      const L=LUNGHEZZE[giu][d]+.09*lato*Math.cos(4*d+giu)
+      // Alza insieme i margini dei quattro incisivi centrali del giocatore.
+      // La gengiva resta ferma, il morso conserva il distacco a riposo.
+      const quota=giocatore==='tu' && d===0 ? .68 : 0
+      const L=LUNGHEZZE[giu][d]+segno*quota+.09*lato*Math.cos(4*d+giu)
       const indici=[]
       const triangolo=(a,b,c)=>{
         if(lato===segno) I.push(indici[a],indici[b],indici[c])

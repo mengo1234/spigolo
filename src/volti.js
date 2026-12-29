@@ -331,10 +331,10 @@ function bordoOrale(g) {
 
 const ARCATE = new WeakMap()
 /** I denti: due arcate basse, nelle coordinate della testa. Quella di sotto segue la mandibola. */
-function denti(da) {
+function denti(da, giocatore = null) {
   if (ARCATE.has(da)) return ARCATE.get(da)
   const P = [], C = [], I = [], sotto = [], w = new THREE.Color()
-  arcate(P, C, I, sotto, BOCCA)
+  arcate(P, C, I, sotto, BOCCA, giocatore)
   // Dall'apertura alla gola con un'unica superficie. Le sezioni si
   // stringono dietro i premolari e risalgono a coprire le basi dei denti.
   // Profondità, semilarghezza, volta, pavimento (mm), quota di moto labiale.
@@ -541,7 +541,7 @@ function materialeBocca() {
 export function conBocca(sciatore, base) {
   let o = null; sciatore.atleta.gruppo.traverse((q) => { if (q.isSkinnedMesh && q.material.name === 'testa') o = q }); const g = o.geometry = testa({ id: `gioca:${base}`, base }, o.geometry); o.updateMorphTargets()
   const M = materialeBocca()
-  const m = new THREE.SkinnedMesh(denti(g), M); m.frustumCulled = false; o.parent.add(m); m.bind(o.skeleton, o.bindMatrix); m.updateMorphTargets(); return [o, m]
+  const m = new THREE.SkinnedMesh(denti(g, base), M); m.frustumCulled = false; o.parent.add(m); m.bind(o.skeleton, o.bindMatrix); m.updateMorphTargets(); return [o, m]
 }
 
 /** Mette a `sciatore` (quando è pronto) la faccia di `chi`. Restituisce { mosse: Float32Array, teste: [mesh] }. */
