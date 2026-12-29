@@ -7,7 +7,7 @@ import { gira, lim } from './percezione.js'
 import { compagni } from './compagnia.js'
 import { vivo } from './vivo.js'
 
-export const SALVI = { attivo: true, svelto: 3.2, prima: 3.4, largo: 1.5, vede: 22, calma: 1.6, sgrida: 9, spaventi: 3, finestra: 150, vuota: 600, mano: 0.46 } // m/s da cui conta, secondi d'anticipo, metri a lato, …
+export const SALVI = { attivo: true, svelto: 3.2, prima: 3.4, largo: 1.5, vede: 22, calma: 1.6, sgrida: 9, spaventi: 3, finestra: 150, vuota: 600, mano: 0.46, prova: null } // m/s da cui conta, secondi d'anticipo, metri a lato, …
 const DI = new WeakMap(), MONDI = new WeakMap(), ULTIMA = new WeakMap(), VISTI = new WeakMap(), H = {}, H2 = {}, caso = (n) => { const x = Math.sin(n * 91.7 + 47.3) * 43758.5453; return x - Math.floor(x) }, lerp = (a, b, k) => a + (b - a) * k
 const lontani = (p, q) => Math.hypot(p.corpo.x - q.corpo.x, p.corpo.z - q.corpo.z)
 
@@ -57,13 +57,13 @@ function riparo(A, P, p, M) {
 const mani = (g) => { const carichi = g.d.sci || (g.cose ?? []).some((q) => !q.via && !q.persa && (q.lato === 'R' || q.lato === 'X')), sinistra = (g.cose ?? []).some((q) => !q.via && !q.persa && q.lato === 'L'); return { sinistra: !sinistra, destra: !carichi } }
 /** Che cosa si fa, secondo quanto tempo c'è, quanto è lontano il grande, com'è il bambino, com'è il grande, che cosa c'è attorno. L'ultima scelta pesa: non è mai la stessa di fila. */
 export function scegli({ t, l, k, prudente, anziano, libere, coperto, seme, ultima = null }) {
-  const v = { dietro: 0.95 + (t < 1.3 ? 0.7 : 0) + (l > 2 ? -0.6 : 0.2) - 0.3 * prudente, mano: (libere.sinistra || libere.destra ? 0.55 : -9) + (t > 1.2 ? 0.35 : -0.2), braccio: (libere.sinistra && libere.destra ? 0.62 : -9) + (k < 0.72 ? 0.35 : -0.5) + (anziano ? -2 : 0) + 0.4 * prudente + (t < 0.8 ? -0.6 : 0), riparo: coperto ? 0.75 + 0.5 * prudente + (t < 1 ? -0.5 : 0) : -9 }
+  const v = { dietro: 0.95 + (t < 1.3 ? 0.7 : 0) + (l > 2 ? -0.6 : 0.2) - 0.3 * prudente, mano: (libere.sinistra || libere.destra ? 0.55 : -9) + (t > 1.2 ? 0.35 : -0.2), braccio: (libere.sinistra && libere.destra ? 0.62 : -9) + (k < 0.72 ? 0.35 : -0.5) + (anziano ? -2 : 0) + 0.4 * prudente + (t < 0.8 ? -0.6 : 0), riparo: coperto ? 1.2 + 0.4 * prudente + (t < 1 ? -0.5 : 0) : -9 }
   let m = 'dietro', b = -99; for (const n in v) { const q = v[n] + 0.75 * caso(seme + n.length * 3.7) - (n === ultima ? 0.8 : 0); if (q > b) { b = q; m = n } } return m
 }
 function crea(P, p, A, M) {
   const [g, suo] = grandeDi(p), F = { p, g, suo, M, t: 0, fase: 'capisce', da: 0, k: 0, su: 0, conta: 0, lato: 1, a: null, capo: null, tardi: 0, fuori: 0 }, conto = Math.floor(P.t)
   F.attesa = 0.12 + 0.28 * caso(p.seme + conto); F.coperto = riparo(A, P, g ?? p, M); DI.set(p, F); const S = casa(A, p); A.cambia(P, p, S, 'salva', 'arriva qualcosa: si spaventa')
-  if (g) { DI.set(g, F); const T = A.tratti(g), libere = mani(g); F.scelta = scegli({ t: M.t, l: lontani(p, g), k: p.corpo.k, prudente: T.prudenza, anziano: T.eta === 'anziano', libere, coperto: F.coperto, seme: p.seme + g.seme + conto, ultima: ULTIMA.get(p) }); F.i = libere.sinistra ? 0 : 1; F.lato = F.i ? -1 : 1; const Q = casa(A, g); A.cambia(P, g, Q, 'salva', `protegge il bambino: ${F.scelta}`); A.gesto(Q, 'sussulto', 0.4, 3) } else F.scelta = 'solo'
+  if (g) { DI.set(g, F); const T = A.tratti(g), libere = mani(g); F.scelta = scegli({ t: M.t, l: lontani(p, g), k: p.corpo.k, prudente: T.prudenza, anziano: T.eta === 'anziano', libere, coperto: F.coperto, seme: p.seme + g.seme + conto, ultima: ULTIMA.get(p) }); if (SALVI.prova) F.scelta = SALVI.prova; F.i = libere.sinistra ? 0 : 1; F.lato = F.i ? -1 : 1; const Q = casa(A, g); A.cambia(P, g, Q, 'salva', `protegge il bambino: ${F.scelta}`); A.gesto(Q, 'sussulto', 0.4, 3) } else F.scelta = 'solo'
   ULTIMA.set(p, F.scelta); spavento(P, p, M); return F
 }
 function casa(A, p) { const S = A.stato(p), c = p.corpo; if (!S.casa && !(Math.hypot(c.vx || 0, c.vz || 0) > 0.25 && p.d.capo === undefined)) S.casa = { x: c.x, z: c.z, giro: c.giro, n: p.m.n }; S.meta = null; S.corre = 0; S.gesto = null; S.kg = 0; return S }
@@ -105,7 +105,7 @@ function passo(P, F, A, dt, tu) {
   const { p, g } = F, c = p.corpo; F.t += dt; F.da += dt; F.vp = { x: 0, z: 0 }; F.vg = { x: 0, z: 0 }
   if (p.rif.stato !== 'festa' || p.allarme || g && (g.rif.stato !== 'festa' || g.allarme)) return chiudi(P, F, A)
   const N = minaccia(P, p, tu); if (N) { F.M = N; F.tardi = 0 } else { F.tardi += dt; if (F.M.tipo === 'tu') { F.M.x = tu.x; F.M.z = tu.z; F.M.vx = tu.vx; F.M.vz = tu.vz } }
-  F.guarda = { x: F.M.x, y: c.y, z: F.M.z }; F.ap = F.ag = null; if (F.fase === 'capisce') { F.ap = Math.atan2(F.M.x - c.x, F.M.z - c.z); if (F.da < F.attesa) return; fase(F, g ? 'incontra' : 'solo') }
+  F.guarda = { x: F.M.x, y: c.y, z: F.M.z }; F.ap = F.ag = null; if (F.fase === 'capisce') { F.ap = Math.atan2(F.M.x - c.x, F.M.z - c.z); F.giu = false; F.terra = null; if (F.da < F.attesa) return; fase(F, g ? 'incontra' : 'solo') }
   if (F.fase === 'posa' || F.fase === 'calma') return dopo(P, F, A, dt, tu)
   const verso = (q, x, z, v, stacco = 0) => { const k = q.corpo, dx = x - k.x, dz = z - k.z, l = Math.hypot(dx, dz) - stacco; if (l < 0.02) return { x: 0, z: 0 }; const L = Math.hypot(dx, dz), w = Math.min(v, l * 3.2); return { x: dx / L * w, z: dz / L * w } }, libero = F.tardi > SALVI.calma
   if (F.fase === 'solo') { // nessun grande vicino: un riparo, o via di traverso
@@ -159,12 +159,16 @@ function porta(F, c, T, e) {
   for (const i of [0, 1]) { const s = i ? -1 : 1; e.posa.punto(H2, 'Spine2', -s * 0.13, -0.05, 0.02); const x = H2.x, y = H2.y, z = H2.z, sotto = i === F.i; if (sotto) e.posa.punto(H2, 'Pelvis', 0, -0.1, 0.02); else e.posa.punto(H2, 'Spine1', 0, 0.02, -0.12); H2.x = lerp(x, H2.x, fianco); H2.y = lerp(y, H2.y, fianco); H2.z = lerp(z, H2.z, fianco); mano(c, i, H2, k, s, 0.3); if (sotto) c.palmo(i, -s * 0.6, 0.1, 0.7, 0, 1, 0); else c.palmo(i, s * 0.2, 0.5, 0.7, 0, 0, -1) }
 }
 /** Dove sta il bambino in braccio: da terra, davanti, al fianco del grande, una curva sola. */
-export function colloca(F, dt = 0) {
-  const c = F.p.corpo, e = F.g.corpo, u = liscio(0.2, 0.62, F.su), f = liscio(0.5, 0.85, F.su), s = Math.sin(e.giro), k = Math.cos(e.giro), av = lerp(0.42, 0.2, f), la = F.lato * 0.2 * f
-  if (F.su <= 0.2 || !F.terra) { if (!F.terra) F.terra = { dx: c.x - e.x, dz: c.z - e.z, g: gira(c.giro - e.giro) } }
-  const px = k * la + s * av, pz = -s * la + k * av, g = liscio(0, 0.4, F.su), x = lerp(F.terra.dx, px, g), z = lerp(F.terra.dz, pz, g), l = Math.hypot(x, z), m = Math.max(1, 0.27 / (l || 1))
-  c.x = e.x + x * m; c.z = e.z + z * m; c.y = e.y + u * Math.max(0, 1.0 * e.k - 0.93 * c.k + 0.02) + 0.05 * Math.sin(Math.PI * u); c.giro = e.giro + lerp(F.terra.g, Math.PI + F.lato * 0.5, g) * 1; c.vx = e.vx; c.vz = e.vz; F.alza = u; void dt
+export function colloca(F) {
+  const c = F.p.corpo, e = F.g.corpo, u = liscio(0.2, 0.62, F.su), f = liscio(0.5, 0.85, F.su), g = liscio(0.02, 0.5, F.su)
+  F.terra ??= { a: Math.atan2(c.x - e.x, c.z - e.z), l: Math.hypot(c.x - e.x, c.z - e.z), g: c.giro } // in tondo attorno al grande, mai attraverso
+  const a = F.terra.a + gira(e.giro + F.lato * 0.8 * f - F.terra.a) * g, l = lerp(F.terra.l, lerp(0.38, 0.29, f), g)
+  c.x = e.x + Math.sin(a) * l; c.z = e.z + Math.cos(a) * l; c.y = e.y + u * Math.max(0, e.k - 0.93 * c.k + 0.02) + 0.05 * Math.sin(Math.PI * u); c.giro = F.terra.g + gira(e.giro + Math.PI + F.lato * 0.5 - F.terra.g) * g; c.vx = e.vx; c.vz = e.vz; F.alza = u
+  if (F.fase === 'posa' && F.su < 0.75 && !F.giu) { F.giu = true; F.terra = { a: e.giro, l: 0.46, g: e.giro + Math.PI } } // lo mette giù davanti a sé
 }
+/** Chi porta un bambino occupa anche il suo posto. */
+export function ingombro(p, x, z, o) { const F = DI.get(p); if (!F || F.g !== p || F.su < 0.3) return null; o.x = x + F.p.corpo.x - p.corpo.x; o.z = z + F.p.corpo.z - p.corpo.z; return o }
+/** In braccio: le braccia al collo, le gambe attorno al fianco. */
 function portato(F, c, T, e) {
   const u = F.alza ?? 0, s = Math.sin(c.giro), k = Math.cos(c.giro); c.riposo(); T[B.stupore] = 0.5; T[B.broncio] = 0.5; T[B.sorriso] = 0; T[B.tx] = 12 * u; T[B.tz] = F.lato * 14 * u; T[B.sx] = 10 * u
   for (const i of [0, 1]) { const q = i ? -1 : 1; e.posa.punto(H2, 'Neck', -q * 0.09, 0.0, -0.05); mano(c, i, H2, liscio(0.25, 0.7, F.su), q, 0.4); c.gomito(i, q, 0.1, 0.1) } // le braccia al collo
@@ -187,6 +191,12 @@ export function cedi(m, L, dt) {
     const via = chiude - max; m.vx -= nx * via; m.vz -= nz * via; tolto += via // resta la parte di traverso: scivola di lato
   }
   if (tolto) { const v = Math.hypot(m.vx, m.vz); if (v > v0) { m.vx *= v0 / v; m.vz *= v0 / v } } void vx0; void vz0; return tolto
+}
+
+/** Lo stesso per chi scia o ha la tavola: `d` è lo sciatore (x, z, rotta, v). Lo fa curvare e frenare, mai cadere. Torna vero se è servito. */
+export function devia(d, L, dt) {
+  const r = d.moto !== undefined && d.attrezzo === 'tavola' ? d.moto : d.rotta, m = { x: d.x, z: d.z, vx: Math.sin(r) * d.v, vz: -Math.cos(r) * d.v, raggio: 0.4, frena: 10 }; if (!cedi(m, L, dt)) return false
+  d.v = Math.hypot(m.vx, m.vz); if (d.v > 0.3) { const g = gira(Math.atan2(m.vx, -m.vz) - r); d.rotta += g; if (d.moto !== undefined) d.moto += g } return true
 }
 
 // ───────── La scuola di sci

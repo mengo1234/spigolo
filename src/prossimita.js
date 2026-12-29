@@ -70,8 +70,10 @@ function sciAddosso(p, a0, a1, tu) {
 }
 const BORDO = [[0, 0], [0.4, 0], [-0.4, 0], [0, 0.4], [0, -0.4]], neveAttorno = (v, x, z) => { let n = 0; for (const [a, b] of BORDO) if (v.P.tipo(x + a, z + b) === 1) n++; return n }
 /** Lì non ci si sta: muro, tavolo, gradino, carreggiata, un'altra persona. */
+const OI = {}
 function occupato(P, p, x, z, tranne = null) {
   if (P.chiuso?.(p, x, z, 0.24)) return 'muro'
+  { const o = Salvi.ingombro(p, x, z, OI); if (o && P.chiuso?.(p, o.x, o.z, 0.2)) return 'muro' }
   const v = p.gruppo.nome === 'paese' ? P.mondo?.paese?.gente : null, t = v?.P?.tipo?.(x + v.ox, z + v.oz); if (t === 0) return 'muro'
   const c = p.corpo; if (t === 2 && v.P.tipo(c.x + v.ox, c.z + v.oz) !== 2) return 'strada'
   if (v && neveAttorno(v, x + v.ox, z + v.oz) > neveAttorno(v, c.x + v.ox, c.z + v.oz)) return 'neve' // dal pulito non si finisce nel mucchio a bordo strada, fra sassi e cespugli
@@ -289,11 +291,11 @@ function sposta(P, p, S, dt, x0, z0, a0) {
   { const a = Math.abs(gira(Math.atan2(q.dx, q.dz) - c.giro)); if (S.sa < SA || q.dist > 1.9 || a < 0.62) S.volta = false; else if (a > 1.9 && q.dist < 1.6 && S.modo !== 'vita' && S.da > 0.12) S.volta = true } // sei dietro: una volta cominciato, si gira fino a vederti
   let meta = null, svelta = 2.6; const v = Math.hypot(vx, vz)
   if (S.va && S.ritmo > 0.2 && mosso && v > 0.3) { meta = Math.atan2(vx, vz); svelta = 4 } else if (S.va && (S.modo === 'aspetta' || S.modo === 'chiede')) meta = S.dir + lim(gira(Math.atan2(q.dx, q.dz) - S.dir), -0.35, 0.35)
-  else if (S.spinta) { if (S.verso !== null) { meta = S.verso; svelta = 7 } }
+  else if (S.spinta) { if (S.verso !== null) { meta = S.verso; svelta = 5 } }
   else if (S.verso !== null) { const a = gira(S.verso - a0); meta = a0 + Math.sign(a) * Math.max(0, Math.abs(a) - 0.45) }
   else if (S.modo === 'torna') { if (Math.hypot(c.x - S.casa?.x, c.z - S.casa?.z) < 0.35) meta = S.casa.giro } else if (!S.va && (S.modo === 'guarda' || S.modo === 'scosta' || S.modo === 'chiusa') && S.sa >= SA && p.m.sp === undefined && (S.addosso > 0.5 || S.tensione > 0.3 || S.volta || S.sorpreso === 2 && S.da > 0.35)) { const a = gira(Math.atan2(q.dx, q.dz) - a0), resta = S.modo === 'chiusa' ? 0.75 : 0.5; if (!S.casa && p.d.capo === undefined) S.casa = { x: c.x, z: c.z, giro: a0, n: p.m.n }; meta = a0 + Math.sign(a) * Math.max(0, Math.abs(a) - resta) }
   const vicino = conSci(p) && S.sa >= SA && q.dist < SCI.gira && Math.abs(tu.y - c.y) < 1.6; if (!vicino) S.fianco = q.dist > 2.6 ? 0 : S.fianco; else if ((!S.va || S.ritmo < 0.2) && S.modo !== 'attende' && p.m.sp === undefined && !(S.modo === 'vita' && !S.fianco && q.dist > 1.75)) { if (!S.casa && p.d.capo === undefined && !S.va) S.casa = { x: c.x, z: c.z, giro: a0, n: p.m.n }; meta = diFianco(S, a0, Math.atan2(q.dx, q.dz)); svelta = 3.4 }
-  S.piedi += ((meta === null ? 0 : 1) - S.piedi) * verso(dt, 5); if (meta !== null) { const a = gira(meta - a0), giro = lim(a * verso(dt, svelta), -(S.spinta ? 6 : 3.4) * dt, (S.spinta ? 6 : 3.4) * dt); c.giro = a0 + lerp(gira(c.giro - a0), giro, S.va ? 1 : S.piedi) } else if (S.casa && !S.va) c.giro = a0
+  S.piedi += ((meta === null ? 0 : 1) - S.piedi) * verso(dt, 5); if (meta !== null) { const a = gira(meta - a0), giro = lim(a * verso(dt, svelta), -(S.spinta ? 4.6 : 3.4) * dt, (S.spinta ? 4.6 : 3.4) * dt); c.giro = a0 + lerp(gira(c.giro - a0), giro, S.va ? 1 : S.piedi) } else if (S.casa && !S.va) c.giro = a0
   if (c.giro !== a0 && conSci(p) && sciAddosso(p, a0, c.giro, tu)) c.giro = a0
 }
 
