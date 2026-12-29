@@ -43,8 +43,8 @@ function libera(P, a, x, z) { if (!a.p?.gruppo) return true; const p = a.p, ox =
 
 // ───────── Un giro ogni 0,4 secondi
 function attore(p) {
-  let a = ATTORI.get(p); if (!a) ATTORI.set(p, a = { chi: chiE(p), t: A.tratti(p), p, x: 0, y: 0, z: 0, vx: 0, vz: 0, verso: 0, libero: false, presente: false, visto: -1 })
-  const c = p.corpo, g = p.gruppo.angolo || 0, s = Math.sin(g), k = Math.cos(g), vx = c.vx || 0, vz = c.vz || 0; a.x = p.rif.x; a.y = p.rif.y; a.z = p.rif.z; a.vx = vx * k + vz * s; a.vz = vz * k - vx * s; a.verso = c.giro + g + (c.X[B.ty] || 0) / G; a.presente = p.rif.stato === 'festa' && !p.allarme; a.libero = a.presente && !p.rif.bambino && !FERMI.test(p.d.fa ?? '') && !p.m.riparo && !p.lotta && !A.preso(p); return a
+  let a = ATTORI.get(p); if (!a) ATTORI.set(p, a = { chi: chiE(p), t: A.tratti(p), p, x: 0, y: 0, z: 0, vx: 0, vz: 0, siede: false, verso: 0, libero: false, presente: false, visto: -1 })
+  const c = p.corpo, g = p.gruppo.angolo || 0, s = Math.sin(g), k = Math.cos(g), vx = c.vx || 0, vz = c.vz || 0; a.x = p.rif.x; a.y = p.rif.y; a.z = p.rif.z; a.vx = vx * k + vz * s; a.vz = vz * k - vx * s; a.verso = c.giro + g + (c.X[B.ty] || 0) / G; a.siede = !!c.siede; a.presente = p.rif.stato === 'festa' && !p.allarme; a.libero = a.presente && !p.rif.bambino && !FERMI.test(p.d.fa ?? '') && !p.m.riparo && !p.lotta && !A.preso(p); return a
 }
 function sciatore(n) { let a = ATTORI.get(n); if (!a) ATTORI.set(n, a = { chi: 'pista/' + n.i, t: tipoDi(n), p: n, visto: -1 }); a.x = n.x; a.y = n.y ?? n.g?.position?.y ?? 0; a.z = n.z; a.verso = n.yaw ?? 0; a.vx = Math.sin(a.verso) * (n.vc ?? 0); a.vz = Math.cos(a.verso) * (n.vc ?? 0); a.presente = !!n.vivo && !n.giu; a.libero = a.presente && !n.fuga; return a }
 function attori(P, W) { const L = W.gente; L.length = 0; for (const g of P.gruppi) if (g.pronto) for (const p of g.gente) if (!p.rif.bambino) { const a = attore(p); a.visto = P.t; L.push(a) } for (const n of PISTA.lista?.() ?? []) if (n.vivo && !fuori(n)) { const a = sciatore(n); a.visto = P.t; L.push(a) } return L }
@@ -78,7 +78,7 @@ function segueBolle(P, W) { for (let i = W.bolle.length - 1; i >= 0; i--) { cons
 const visto = (p) => VISTI.get(p) ?? VISTI.set(p, { k: 0, ty: 0, sy: 0, r: null, dice: false, u: 0, mano: -2, ric: 0, rea: null, t: 0, dura: 0, pausa: 0, km: 0, f: 0, sorriso: 0, detto: false, meta: 0, nota: 0 }).get(p)
 const rivolto = (p, x, z) => gira(Math.atan2(x - p.rif.x, z - p.rif.z) - p.corpo.giro - (p.gruppo.angolo || 0))
 /** Testa e busto verso un punto, con peso k: gli occhi arrivano prima. */
-function volge(p, V, a, k, dt, busto = 0.3) { const T = p.corpo.T; a = lim(a, -1.5, 1.5); V.ty += lim((a - V.ty) * verso(dt, 6), -3.2 * dt, 3.2 * dt); V.sy += lim((a * busto - V.sy) * verso(dt, 3), -1.2 * dt, 1.2 * dt); T[B.sy] = lerp(T[B.sy], V.sy * G, k); T[B.ty] = lerp(T[B.ty], lim(V.ty * G - T[B.sy] * 0.8, -62, 62), k); T[B.gx] = lerp(T[B.gx], lim(a * G - T[B.ty] - T[B.sy], -24, 24), k) }
+function volge(p, V, a, k, dt, busto = 0.3) { const T = p.corpo.T; a = lim(a, -1.5, 1.5); V.ty += lim((a - V.ty) * verso(dt, 6), -3.2 * dt, 3.2 * dt); V.sy += lim((a * busto - V.sy) * verso(dt, 3), -1.2 * dt, 1.2 * dt); if (T[B.sx] > 6) T[B.sx] = lerp(T[B.sx], 6 + 0.4 * (T[B.sx] - 6), k) /* chi sta chino sul tavolo si tira su */; T[B.tx] = lerp(T[B.tx], 1 - T[B.sx] * 0.7, k); T[B.gy] = lerp(T[B.gy], 0, k); T[B.sy] = lerp(T[B.sy], V.sy * G, k); T[B.ty] = lerp(T[B.ty], lim(V.ty * G - T[B.sy] * 0.8, -62, 62), k); T[B.gx] = lerp(T[B.gx], lim(a * G - T[B.ty] - T[B.sy], -24, 24), k) }
 /** Chi racconta e chi ascolta. Non serve che tu sia vicino: si vede da lontano che parlottano. */
 export function segni(P, p, dt, libero = true) {
   const W = mondo(P); if (W.bolle.length && W.segue !== P.t) { W.segue = P.t; segueBolle(P, W) } if (!W.scena.size && !VISTI.has(p)) return false; const Q = W.scena.get(p), V = Q ? visto(p) : VISTI.get(p); if (!V) return false

@@ -6,9 +6,9 @@ import { FATTI, chiE, deposito } from './memoria-incontri.js'
 import { lim } from './percezione.js'
 import { vivo } from './vivo.js'
 
-/** Persone che sanno qualcosa e storie per testa; secondi fra un controllo e l'altro; metri a cui ci si parla; secondi per dirla (chi è socievole meno); passaggi al massimo; metri da te sotto cui stanno zitti. */
-export const DICE = { attive: true, quante: 120, per: 3, ogni: 0.4, vicino: 2.1, dice: [4, 13], frase: 4.2, mani: 4, zitti: 2.4, tace: 0.2, conta: 0.3, soglia: 0.05, assente: 20, giro: 45, giri: 8, viaggi: 24 }
-const SCALA = ['insistenza', 'blocco', 'spintone', 'urto', 'rissa'], caso = (n) => { const x = Math.sin(n * 91.7 + 47.3) * 43758.5453; return x - Math.floor(x) }, lerp = (a, b, k) => a + (b - a) * k
+/** Persone che sanno qualcosa e storie per testa; secondi fra un controllo e l'altro; metri a cui ci si parla, in piedi e a tavola, e fin dove si origlia al tavolo accanto; secondi per dirla (chi è socievole meno); passaggi al massimo; metri da te sotto cui stanno zitti. */
+export const DICE = { attive: true, quante: 120, per: 3, ogni: 0.4, vicino: 2.1, tavola: 2.8, origlia: 4.5, dice: [4, 13], frase: 4.2, mani: 4, zitti: 2.4, tace: 0.2, conta: 0.3, soglia: 0.05, assente: 20, giro: 45, giri: 8, viaggi: 24 }
+const SCALA = ['insistenza', 'blocco', 'spintone', 'urto', 'rissa'], lungo = (a, b) => (a.siede && b.siede ? DICE.tavola : DICE.vicino), caso = (n) => { const x = Math.sin(n * 91.7 + 47.3) * 43758.5453; return x - Math.floor(x) }, lerp = (a, b, k) => a + (b - a) * k
 const conta = (s) => { let h = 7; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 99991; return h }
 const NOMI = Object.keys(FATTI), num = (v, a, b, se) => (Number.isFinite(v) ? Math.min(b, Math.max(a, v)) : se)
 
@@ -63,12 +63,12 @@ export class Dicerie {
   // ───────── Chi si incontra davvero
   /** gente: [{ chi, t, x, y, z, vx, vz, libero, p, visto: ora }], sempre lo stesso oggetto per la stessa persona, tutti quelli in scena; tu: { x, z }; vede(a, b): niente muri in mezzo. Ogni 0,4 secondi. */
   incontra(gente, tu, ora, dt, vede = null, cuore = null) {
-    for (const [k, r] of this.racconti) { const a = r.a, b = r.b, l = Math.hypot(a.x - b.x, a.z - b.z); if (l > DICE.vicino + 0.7 || !a.libero || !b.libero || a.visto !== ora || b.visto !== ora) { this.racconti.delete(k); this.incontri.delete(k + '>' + b.chi); continue } if (Math.hypot(a.x - tu.x, a.z - tu.z) < DICE.zitti || Math.hypot(b.x - tu.x, b.z - tu.z) < DICE.zitti) { r.zitto = ora; continue } r.f += dt; if (r.f >= r.dura) { r.esito = this.dice(a, b, r.v, ora, cuore); r.fine = ora; this.racconti.delete(k); this.incontri.delete(k + '>' + b.chi); vivo.manda('diceria', { da: a.p, a: b.p, v: r.v, esito: r.esito }) } }
+    for (const [k, r] of this.racconti) { const a = r.a, b = r.b, l = Math.hypot(a.x - b.x, a.z - b.z); if (l > lungo(a, b) + 0.7 || !a.libero || !b.libero || a.visto !== ora || b.visto !== ora) { this.racconti.delete(k); this.incontri.delete(k + '>' + b.chi); continue } if (Math.hypot(a.x - tu.x, a.z - tu.z) < DICE.zitti || Math.hypot(b.x - tu.x, b.z - tu.z) < DICE.zitti) { r.zitto = ora; continue } r.f += dt; if (r.f >= r.dura) { r.esito = this.dice(a, b, r.v, ora, cuore); if (a.siede && r.esito === 'sa') this.origliano(gente, a, b, r.v, ora, cuore); r.fine = ora; this.racconti.delete(k); this.incontri.delete(k + '>' + b.chi); vivo.manda('diceria', { da: a.p, a: b.p, v: r.v, esito: r.esito }) } }
     if (!this.L.size) return; const presi = new Set(); for (const r of this.racconti.values()) { presi.add(r.a.chi); presi.add(r.b.chi) }
     for (const a of gente) {
       if (!a.libero || !this.L.has(a.chi) || presi.has(a.chi) || a.t.socievole < DICE.tace && !this.L.get(a.chi).some((v) => v.mani === 0 && v.peso > 0.6)) continue
       for (const b of gente) {
-        if (b === a || !b.libero || presi.has(b.chi) || Math.abs(a.x - b.x) > DICE.vicino || Math.abs(a.z - b.z) > DICE.vicino || Math.abs(a.y - b.y) > 1.2) continue; if (Math.hypot(a.x - b.x, a.z - b.z) > DICE.vicino || Math.hypot((a.vx ?? 0) - (b.vx ?? 0), (a.vz ?? 0) - (b.vz ?? 0)) > 0.45) continue
+        if (b === a || !b.libero || presi.has(b.chi) || Math.abs(a.x - b.x) > DICE.tavola || Math.abs(a.z - b.z) > DICE.tavola || Math.abs(a.y - b.y) > 1.2) continue; if (Math.hypot(a.x - b.x, a.z - b.z) > lungo(a, b) || Math.hypot((a.vx ?? 0) - (b.vx ?? 0), (a.vz ?? 0) - (b.vz ?? 0)) > 0.45) continue
         const v = this.daDire(a.chi, b.chi, ora); if (!v || vede && !vede(a, b)) continue; const k = a.chi + '>' + b.chi, c = this.incontri.get(k) ?? { t: 0, visto: ora }; if (ora - c.visto > 3) c.t = 0; c.t += Math.min(1, ora - c.visto || dt); c.visto = ora; this.incontri.set(k, c)
         if (c.t < lerp(DICE.dice[1], DICE.dice[0], a.t.socievole) * (0.7 + 0.6 * caso(conta(k)))) continue
         this.racconti.set(a.chi, { a, b, v, f: 0, dura: DICE.frase * (0.8 + 0.5 * a.t.socievole), zitto: -9 }); presi.add(a.chi); presi.add(b.chi); break
@@ -76,12 +76,14 @@ export class Dicerie {
     }
     if (this.incontri.size > 80) for (const [k, c] of this.incontri) if (ora - c.visto > 5) this.incontri.delete(k)
   }
+  /** A tavola si parla forte: chi è al tavolo accanto, se è un curioso, ne coglie metà. */
+  origliano(gente, a, b, v, ora, cuore) { for (const q of gente) if (q !== a && q !== b && q.libero && Math.abs(q.y - a.y) < 1.2 && Math.hypot(q.x - a.x, q.z - a.z) < DICE.origlia && caso(conta(q.chi) + v.id) < 0.75 * q.t.socievole && !this.L.get(q.chi)?.some((k) => k.id === v.id)) { const era = v.certo; v.certo *= 0.6; this.dice(a, q, v, ora, cuore); v.certo = era } }
   /** Un gruppo si spegne (te ne sei andato): ci si ricorda chi era fermo accanto a chi. */
-  fotografa(nome, gente, ora) { this.quadri.set(nome, { ora, L: gente.map(({ chi, t, x, y, z, vx = 0, vz = 0, libero }) => ({ chi, t, x, y, z, libero: libero && Math.hypot(vx, vz) < 0.3 })) }); if (this.quadri.size > 12) this.quadri.delete(this.quadri.keys().next().value) }
+  fotografa(nome, gente, ora) { this.quadri.set(nome, { ora, L: gente.map(({ chi, t, x, y, z, vx = 0, vz = 0, siede, libero }) => ({ chi, t, x, y, z, siede, libero: libero && Math.hypot(vx, vz) < 0.3 })) }); if (this.quadri.size > 12) this.quadri.delete(this.quadri.keys().next().value) }
   /** Sei tornato: chi era fermo insieme ha continuato a parlarsi, uno per volta. Chi stava da solo non ha saputo niente. */
   recupera(nome, ora, cuore = null) {
     const Q = this.quadri.get(nome); if (!Q) return 0; this.quadri.delete(nome); if (ora - Q.ora < DICE.assente) return 0; let n = 0; const giri = Math.min(DICE.giri, Math.floor((ora - Q.ora) / DICE.giro))
-    for (let g = 0; g < giri; g++) { const quando = Q.ora + (g + 1) * DICE.giro, presi = new Set(); for (const a of Q.L) { if (!a.libero || presi.has(a.chi) || !this.L.has(a.chi) || a.t.socievole < DICE.tace) continue; for (const b of Q.L) { if (b === a || !b.libero || presi.has(b.chi) || Math.hypot(a.x - b.x, a.z - b.z) > DICE.vicino || Math.abs(a.y - b.y) > 1.2) continue; const v = this.daDire(a.chi, b.chi, quando); if (!v) continue; presi.add(a.chi); presi.add(b.chi); if (this.dice(a, b, v, quando, cuore) === 'sa') n++; break } } } return n
+    for (let g = 0; g < giri; g++) { const quando = Q.ora + (g + 1) * DICE.giro, presi = new Set(); for (const a of Q.L) { if (!a.libero || presi.has(a.chi) || !this.L.has(a.chi) || a.t.socievole < DICE.tace) continue; for (const b of Q.L) { if (b === a || !b.libero || presi.has(b.chi) || Math.hypot(a.x - b.x, a.z - b.z) > lungo(a, b) || Math.abs(a.y - b.y) > 1.2) continue; const v = this.daDire(a.chi, b.chi, quando); if (!v) continue; presi.add(a.chi); presi.add(b.chi); if (this.dice(a, b, v, quando, cuore) === 'sa') n++; break } } } return n
   }
   // ───────── Chi va altrove se la porta dietro
   /** Uno che sa qualcosa parte (cabinovia, discesa) e fra `secondi` arriva a `dove`, il nome di un gruppo. */
