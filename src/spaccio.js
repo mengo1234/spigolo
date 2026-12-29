@@ -5,7 +5,7 @@
 const limita = (x, a, b) => Math.min(b, Math.max(a, x))
 
 /** Distanze in metri. minori: più vicino di così non si vende e non si fuma. */
-export const REGOLE = { minori: 45, scuola: 60, sente: 26, vicino: 3.4, cenno: 24, zitto: 60, via: 32, corre: 13, massimo: 3 }
+export const REGOLE = { minori: 45, addosso: 20, scuola: 60, sente: 26, vicino: 3.4, cenno: 24, zitto: 60, via: 32, corre: 13, massimo: 3 }
 
 /** Le abitudini. peso: quanto è probabile · da, a: secondi · mani: che gesto fanno · cosa: che cosa ha in mano. Ognuno ci mette le sue (chi.abitudini). */
 export const ABITUDINI = {
@@ -76,13 +76,15 @@ export class Venditore {
     const no = vietato(W)
     if (this.stato === 'assente') { if (this.nello > this.torna && l > 45 && !no && !(P && P.d < 90)) { this.cambia(l); this.entra('lavora'); this.resta = this.quanto(); this.nuova() } return this.vuota() }
     // minori vicino: non si vende, e basta. Ci si allontana con calma
-    if (no && this.stato !== 'via' && this.stato !== 'corre') this.parte('via', W, 'minori')
-    else if (P && this.stato !== 'corre') {
+    if (no && this.stato !== 'via' && this.stato !== 'corre') {
+      if ((W.minori ?? Infinity) < REGOLE.addosso || (W.scuola ?? Infinity) < REGOLE.scuola || this.stato === 'zitto' && this.nello > 25) this.parte('via', W, 'minori') // si fermano qui: ci si allontana
+      else if (this.stato !== 'zitto') { if (this.stato === 'tratta') this.dice('interrotto', { da: 'minori' }); this.entra('zitto'); this.meta = null } // passano: intanto si chiude
+    } else if (P && this.stato !== 'corre') {
       if (P.allerta && P.d < REGOLE.zitto || P.d < REGOLE.corre && this.caso() < dt * (0.4 + 1.8 * this.chi.nervi)) this.parte('corre', W, 'pattuglia')
-      else if (P.d < REGOLE.via && this.stato === 'zitto' && this.nello > 1.5 + 5 * (1 - this.chi.nervi) && this.stato !== 'via') this.parte('via', W, 'pattuglia')
+      else if (P.d < REGOLE.via && this.stato === 'zitto' && this.nello > 1.5 + 5 * (1 - this.chi.nervi)) this.parte(this.caso() < 0.8 * this.chi.nervi ** 2 ? 'corre' : 'via', W, 'pattuglia') // chi ha i nervi corti non cammina: scappa
       else if (P.d < REGOLE.zitto && (this.stato === 'lavora' || this.stato === 'tratta')) { if (this.stato === 'tratta') this.dice('interrotto', { da: 'pattuglia' }); this.entra('zitto'); this.meta = null; this.dice('nasconde') }
     }
-    if (this.stato === 'zitto' && (!P || P.d > REGOLE.zitto + 14) && this.nello > 3) { this.entra('lavora'); this.nuova() }
+    if (this.stato === 'zitto' && !no && (!P || P.d > REGOLE.zitto + 14) && this.nello > 3) { this.entra('lavora'); this.nuova() }
     if (this.stato === 'via' || this.stato === 'corre') { if (this.cammina(dt) || this.nello > 14) { this.torna = (this.stato === 'corre' ? 90 : 45) + 80 * this.caso(); this.meta = null; this.entra('assente') } return this.vuota() }
     if (this.stato === 'lavora') { const o = this.ora; o.t += dt; if (o.t > o.dura && !this.meta) this.nuova(); this.cammina(dt); this.chiama(l, tu); if ((this.resta -= dt) < 0 && l > 70) { this.cambia(l); this.resta = this.quanto() } }
     return this.vuota()
@@ -91,13 +93,16 @@ export class Venditore {
 
   /** Quando gli passi vicino decide una volta sola: fischio, cenno, due parole, o niente. */
   chiama(l, tu) {
-    if (l > REGOLE.sente + 10) { this.dentro = false; return } if (l > REGOLE.sente || this.dentro) return
+    if (l > REGOLE.sente + 10) { this.dentro = this.aspetta = false; return }
+    if (this.aspetta && l < 11) { this.aspetta = false; if (tu.libero !== false && tu.v < 9 && this.disponibile) this.dice('chiama', { come: 'voce', ritardo: 0.25 + 0.5 * this.caso() }) }
+    if (l > REGOLE.sente || this.dentro) return
     this.dentro = true; if (tu.libero === false || tu.v > 9 || !this.disponibile || !this.m.scorta) return
     const m = this.m, p = limita(0.62 - 0.16 * m.no + 0.08 * Math.min(3, m.comprate) - 0.12 * m.guai, 0.08, 0.8); if (this.caso() > p) { this.dice('ignora'); return }
-    const c = this.caso(), come = l > 12 || c < 0.42 ? (c < 0.5 * this.chi.fischia ? 'fischio' : 'cenno') : c < 0.75 ? 'voce' : 'cenno'; this.dice('chiama', { come, ritardo: 0.3 + 1.1 * this.caso() })
+    const c = this.caso(); if (c > 0.68) this.aspetta = true // a parole, ma solo se passi vicino
+    else this.dice('chiama', { come: c < 0.68 * 0.55 * this.chi.fischia ? 'fischio' : 'cenno', ritardo: 0.3 + 1.1 * this.caso() })
   }
   cambia(l) {
-    if (this.posti.length < 2 || l < 45) return this.mettiti(); let k = this.m.posto; for (let i = 0; i < 6 && k === this.m.posto; i++) k = this.caso() * this.posti.length | 0
+    if (this.posti.length < 2 || l < 45) return this.mettiti(); let k = this.scelta?.() ?? this.m.posto; for (let i = 0; i < 6 && k === this.m.posto; i++) k = this.caso() * this.posti.length | 0
     if (k === this.m.posto) k = (k + 1) % this.posti.length; if (this.presi?.(k)) return this.mettiti(); this.m.posto = k; this.mettiti(); this.dice('posto', { posto: k })
   }
   parte(stato, W, da) {

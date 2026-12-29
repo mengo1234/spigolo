@@ -52,7 +52,10 @@ export const POSTI = {
   spegne: (K, i, o, l) => { metti(o, K, 0.075 * l, -0.18, 0.3); dirige(o, K, [0.25 * l, 0.95, -0.1], [0.75 * l, -0.05, -0.65]); gomito(o, K, 0.9 * l, -0.7, 0) },
   regge: (K, i, o, l) => { metti(o, K, 0.05 * l, -0.265, 0.32); dirige(o, K, [0, 0.25, 0.95], [0.75 * l, 0.25, -0.6]); gomito(o, K, 0.8 * l, -0.8, 0) },
   // lo scambio: il punto lo dà la mano dell'altro
-  incontro: (K, i, o, l) => { const p = K.punto?.(i); if (p) o.p.copy(p); else metti(o, K, 0.12 * l, -0.22, 0.52); dirige(o, K, i ? [0.3 * l, 0.35, 0.3] : [0.1 * l, 0.8, 0.2], [0.12 * l, 0.12, -1]); gomito(o, K, 0.6 * l, -0.9, -0.2) },
+  incontro: (K, i, o, l) => {
+    dirige(o, K, i ? [0.3 * l, 0.8, 0.3] : [0.1 * l, 0.8, 0.2], [0.12 * l, 0.12, -1]); gomito(o, K, 0.6 * l, -0.9, -0.2); const p = K.punto?.(i); if (!p) return void metti(o, K, 0.12 * l, -0.22, 0.52)
+    const P = K.posto(i, i ? 'bustina' : 'monetine'); FINE.set(0, 0, 0); if (P) FINE.setFromMatrixPosition(P); o.p.copy(p).sub(FINE.applyQuaternion(o.q)) // è la cosa a trovarsi nel punto, non il polso
+  },
   // via, lontano: la butta
   lancia: (K, i, o, l) => { metti(o, K, 0.5 * l, -0.1, 0.32); dirige(o, K, [-0.2 * l, 0.8, 0.3], [-0.5 * l, 0.1, -0.85]); gomito(o, K, 0.7 * l, -0.6, -0.4) },
 }

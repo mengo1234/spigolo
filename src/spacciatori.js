@@ -79,7 +79,7 @@ const GESTI_MANI = {
 export class CorpoVenditore {
   constructor(attore, comparsa, mondo) {
     this.a = attore; this.C = comparsa; this.mondo = mondo; this.t = attore.t; this.piedi = [1, -1].map((s) => ({ s, x: null, z: 0, r: 0, u: 1 })); this.mani = [1, -1].map((s) => ({ s, k: 0, p: null, d: V(0, -1, 0), n: V(0, 0, 1), g: V(s, -1, -0.3), dita: 0.3, pollice: 0.2, indice: null, forza: 0 }))
-    this.gesto = 'tasche'; this.punta = [null, null]; this.v = 0; this.molla = 0; this.cose = { telefono: telefono(), bustina: bustina(), monete: monetine() }; for (const g of Object.values(this.cose)) { g.visible = false; attore.corpo.g.add(g) } this.tiene = { telefono: 0, bustina: 0, monete: 0 }
+    this.gesto = 'tasche'; this.punta = [null, null]; this.v = 0; this.molla = 0; this.sceso = 0; this.cose = { telefono: telefono(), bustina: bustina(), monete: monetine() }; for (const g of Object.values(this.cose)) { g.visible = false; attore.corpo.g.add(g) } this.tiene = { telefono: 0, bustina: 0, monete: 0 }
     const P = attore.corpo.P, scrivi = P.scrivi.bind(P); P.scrivi = (riga) => { this.ritocca(P); scrivi(riga) }; this.sciolto = () => { P.scrivi = scrivi; for (const g of Object.values(this.cose)) g.removeFromParent() }
   }
   /** Prima della comparsa: dt e quanto sta camminando. */
@@ -92,6 +92,8 @@ export class CorpoVenditore {
     if (peggio && w > 1 && piedi.every((q) => q.u >= (vv > 2.4 ? 0.72 : 1))) { const q = peggio, [x, z] = q.casa; q.dura = limita(0.46 - 0.07 * vv, 0.19, 0.46); q.da = [q.x, q.z, q.r]; const avanti = q.dura + 0.5 * q.dura; q.a = [x + vx * avanti * 0.72, z + vz * avanti * 0.72, C.rotta + 0.06 * q.s * -1]; q.u = 0 }
     for (const q of piedi) if (q.u < 1 && q.da) { const u = morbida(q.u); q.x = q.da[0] + (q.a[0] - q.da[0]) * u; q.z = q.da[1] + (q.a[1] - q.da[1]) * u; q.r = q.da[2] + Math.atan2(Math.sin(q.a[2] - q.da[2]), Math.cos(q.a[2] - q.da[2])) * u; q.su = Math.sin(Math.PI * u) * (0.055 + 0.035 * Math.min(3, vv)) } else q.su = 0
   }
+  /** Un colpetto alla neve con la punta del piede. */
+  calcia() { const { C } = this, q = this.piedi[1]; if (q.x === null || this.piedi.some((p) => p.u < 1)) return; q.dura = 0.3; q.da = [q.x, q.z, q.r]; q.a = [q.x + Math.sin(C.rotta) * 0.17, q.z - Math.cos(C.rotta) * 0.17, q.r]; q.u = 0 }
   /** Quanto è basso il bacino: cammina, saltella dal freddo. */
   get giu() { return 0.012 + 0.018 * Math.min(1, this.v) + 0.012 * this.molla * (0.5 + 0.5 * Math.sin(this.t * 11)) }
 
@@ -99,9 +101,9 @@ export class CorpoVenditore {
     const g = this.a.corpo.g, I = INDICE, k = P.scala, s = this.a.s; g.updateWorldMatrix(true, false); this.P = P
     // ── le gambe: la caviglia va dove il piede è piantato, e lo scarpone con lei
     for (const [i, q] of this.piedi.entries()) {
-      if (q.x === null) continue; const l = i ? 'R' : 'L', boot = s.piedi[i], fi = P.M[l].piede * 3; W.set(q.x, this.mondo.altezza(q.x, q.z) + (q.su ?? 0), q.z); g.worldToLocal(W); const dx = W.x + boot.position.x, dy = W.y - 0.0, dz = W.z + boot.position.z
-      // boot è nello spazio dello sciatore (−z avanti): la persona ha x e z rovesciate
-      const alza = W.y - (this.riposoY ?? 0), punta = q.u < 1 ? 26 * Math.sin(Math.PI * Math.min(1, q.u * 1.5)) * (q.u < 0.66 ? 1 : 0) : 0; void dy
+      if (q.x === null) continue; const l = i ? 'R' : 'L', boot = s.piedi[i], fi = P.M[l].piede * 3, M = this.mondo; W.set(q.x, 0, q.z); g.worldToLocal(W); const dx = W.x + boot.position.x, dz = W.z + boot.position.z
+      // boot è nello spazio dello sciatore (−z avanti): la persona ha x e z rovesciate. In altezza conta solo quanto cambia la neve da qui a lì, più quanto il bacino è sceso
+      U.set(-boot.position.x, 0, -boot.position.z); g.localToWorld(U); const alza = (M.altezza(q.x, q.z) - M.altezza(U.x, U.z) + (q.su ?? 0) + this.sceso) / (s.gruppo.scale.y || 1), punta = q.u < 1 ? 26 * Math.sin(Math.PI * Math.min(1, q.u * 1.5)) * (q.u < 0.66 ? 1 : 0) : 0
       P.due(P.M[l].coscia, P.M[l].stinco, P.M[l].piede, P.P[fi] + dx / k, P.P[fi + 1] + alza / k, P.P[fi + 2] + dz / k, 0.12 * q.s, 0.1, 1); boot.position.x -= dx; boot.position.z -= dz; boot.position.y += alza; const giro = Math.atan2(Math.sin(q.r - this.C.rotta), Math.cos(q.r - this.C.rotta)); boot.rotateY(-giro); if (punta) boot.rotateX(-punta * Math.PI / 180)
     }
     // ── le mani
