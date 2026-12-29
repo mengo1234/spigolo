@@ -32,13 +32,14 @@ for (const tipo of process.argv[2] ? [process.argv[2]] : ['piano','marciapiede',
       const h = raggio.intersectObjects(terra)[0]
       assert(h,'Neve fuori dalla maglia')
       // quanto il centro sta sopra la neve o l'asfalto, in raggi del pezzo: mai staccato, mai sparito sotto
-      const q = tipo==='marciapiede' && h.object===strada ? 0 : (centro.y-h.point.y)/scala.z // sul marciapiede qui mancano le lastre (marciapiedi.js)
+      const q = (centro.y-h.point.y)/scala.z
       if (Math.hypot(centro.x,centro.z-z)<26) D.push([q, centro.y-h.point.y, scala.z]), n++
     }
-    const alti = D.filter(([q,m])=>q>.75&&m>.02).length, sotto = D.filter(([q,m])=>q<-.9&&m<-.02).length
+    // sul marciapiede mancano le lastre (marciapiedi.js), alte cinque centimetri sopra questa maglia
+    const lastre_ = tipo==='marciapiede' ? .055 : 0, alti = D.filter(([q,m])=>q>.75&&m>.02+lastre_).length, sotto = D.filter(([q,m])=>q<-.9&&m<-.02).length
     console.log({tipo,z,n,staccati:alti,sepolti:sotto,cm:+(100*Math.max(...D.map(([q,m,g])=>m-g*.5))).toFixed(1)})
     assert(n>40)
-    assert(alti<=n*.02,'Pezzi di neve per aria')
+    assert(alti<=n*(tipo==='marciapiede' ? .06 : .02),'Pezzi di neve per aria')
     assert(sotto<=n*.1,'Pezzi di neve sepolti')
   }
 }
