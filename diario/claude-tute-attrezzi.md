@@ -1,14 +1,17 @@
 # Tute, attrezzi, divise e vestiti (ramo `claude/spigolo-tute-attrezzi`)
 
-**PRONTO PER MAIN, ottavo ingresso: `abf829cd`** (sostituisce `f7ac70af`) (il commit dopo cambia solo questo diario). Sedere degli sciatori e delle sciatrici in una forma sola, e uomini e donne adulti in costume. Contiene tutti gli ingressi di prima.
+**PRONTO PER MAIN, nono ingresso: `b5a8f15f`** (sostituisce `abf829cd`) (il commit dopo cambia solo questo diario). Sedere degli sciatori e delle sciatrici in una forma sola, e uomini e donne adulti in costume. Contiene tutti gli ingressi di prima.
 - `PROVA=1 su-main` verde: costruzione, gambe-pista, strati-gambe, tagli-vestiti, gamba-viva, rifiniture-pista, giacche-pista, orlo-atleta, figure-giunture, colletto-camicia, tessili, protetti-urti. A parte: bastoni-corpo (13 264 pose) e bastoni-corpo-tu (960), zero contatti.
 - **Sedere** (`src/accosciato.js`, `src/calzoni-pista.js`): piegati, la tela scavalca la valle che la maglia ha a riposo fra le due metà; via l'ombra dipinta nel solco; la luce non prende più al contrario qualche triangolo (`DRITTA`).
 - **Costume** (`src/corpo-nudo.js`, `src/pelle-nuda.js`, foglio `tute-costume.jpg`): ginocchia con rotula, fossette, incavo dietro e attacco del polpaccio; piegate non fanno più la palla (la sporgenza della stoffa valeva anche per la pelle). Fianchi e cosce della donna senza scalini, spalle dell'uomo meno gonfie. Proporzioni naturali, solo adulti.
 - **Pantaloncini**: camminando o da seduti la pelle li bucava in vita e sulla coscia; ora no, a tutti e quattro i livelli. Chi li porta si riconosce con `daBagno()`: la cintola non rientra come quella dei calzoni sotto la giacca.
-- Triangoli della figura intera da vicino: donna 119 141 → 118 232, uomo 92 036 → 90 029. Foto solo sul banco (`prove/persone-studio.html`), non alla festa né nella tinozza; tempo della scheda e PC di Fabio non misurati.
+- Triangoli della figura intera da vicino: donna 119 141 → 118 232, uomo 92 036 → 90 029. Foto sul banco (`prove/persone-studio.html`).
 - **Ginocchio di fronte** (`src/pelle-nuda.js`): rotula in rilievo, fossette, tendine e due pieghe leggere, solo nel disegno della pelle; piegando si spegne.
 - **Da lontano** (ultimi due livelli, `src/corpo-nudo.js`): via le punte su spalle, ascelle e orlo dei pantaloncini. Busto e braccia si misurano ognuno per conto suo e si compenetrano. Triangoli a figura: donna 1513 → 1567 e 515 → 573, uomo 1467 → 1487 e 483 → 549.
-- **Restano**: all'ultimo livello, da seduti, una fessura sottile dietro i pantaloncini, visibile solo ingrandendo.
+- **Spalle** (`src/corpo-nudo.js`, foglio `tute-spalle.jpg`): scendono dal collo e sono tonde anche con le braccia giù; prima la cima del braccio saliva e faceva uno spigolo. Un po' più di trapezio, deltoide pieno più in basso.
+- **Fessura dietro i pantaloncini da seduti, da lontano**: chiusa, mancava un anello sotto il sedere. All'ultimo livello ora 591 triangoli la donna e 567 l'uomo (erano 515 e 483).
+- **Visti sulla terrazza con la gente vera** (Stub'n: tinozza, chi trema, chi balla), sempre sul banco e non nel gioco intero. `prove/tinozza-studio.mjs` è rimasta indietro: cerca l'acqua con una forma che non c'è più («Acqua calda mancante»); non l'ho toccata.
+- **Restano**: tempo della scheda e PC di Fabio non misurati.
 
 Sesto ingresso: `38fe0600` (sostituisce `be7f0bef`) (il commit dopo cambia solo questo diario). Sedere rifatto da capo, caduta con la gamba al petto, orlo della giacca; ora anche senza la puntina dell'orlo sui fianchi; contiene anche gli ingressi di prima. La spinta su main la fa la regia.
 - `PROVA=1 su-main` verde: unione con main, costruzione, gambe-pista, strati-gambe, tagli-vestiti, gamba-viva, rifiniture-pista, giacche-pista, orlo-atleta, figure-giunture, protetti-urti. A parte, sullo stesso codice unito, verdi: bastoni-corpo (13 264 pose, zero contatti), bastoni-corpo-tu, gesti-pista, cambio-presa, appoggi-pista, bastoni, caviglia-scarpone, colletto-camicia.
