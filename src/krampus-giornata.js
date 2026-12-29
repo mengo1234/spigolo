@@ -166,7 +166,7 @@ export class Banda {
     else if (dopo === 'lavora') this.dice('lavora', { chi: k.id })
     else if (dopo === 'giro') this.dice('visita', { chi: k.id })
     else if (dopo === 'pista' && this.pista) { const s = this.pista.entra + 14; k.dopo = 'scia'; k.meta = { ...posto(this.via, s, k.i % 2 ? 5 : -5) }; k.sPronta = s }
-    else if (dopo === 'scia') { const g = k.chi.gemello && this.di(k.chi.gemello); if (g?.stato === 'vaInPista' && !g.fermo && dist(g, k) > 14 && k.tempo < 240) { k.meta = { x: k.x, z: k.z, giro: k.rotta }; k.dopo = 'scia'; k.aspetta = 0.5; return } // aspetta il gemello, poi giù insieme
+    else if (dopo === 'scia') { const g = k.chi.gemello && this.di(k.chi.gemello); if (g?.stato === 'vaInPista' && !g.fermo && !(g.dopo === 'scia' && g.meta && !g.strada?.length && dist(g, g.meta) < 1.5) && (k.atteso = (k.atteso ?? 0) + 0.5) < 240) { k.meta = { x: k.x, z: k.z, giro: k.rotta }; k.dopo = 'scia'; k.aspetta = 0.5; return } k.atteso = 0 // aspetta il gemello, contando da quando è arrivato, poi giù insieme
       k.dopo = null; k.s = k.sPronta; k.l = k.i % 2 ? 5 : -5; if (k.cerca) { this.cercaLungo(k); return } this.stato(k, 'scia') }
     else if (k.stato === 'torna') { this.dice('tornato', { chi: k.id }); this.comincia(k, k.b.fame > 0.35 ? 'mangia' : 'siede') }
   }
