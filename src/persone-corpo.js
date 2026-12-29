@@ -398,8 +398,8 @@ vec3 gFilo; float gDir = 0., gLuce, gAlfa = 1.;
 ${PELLE_VISO}
 // dove cominciano i capelli: la stessa formula di attaccatura() in capelli.js (se cambia, cambia in tutte e due)
 float attaccatura(float an, float st){ if (an < 50.) return 1.7462 + .003 * cos(an * .1) + .0013 * sin(an * .37 + 1.) + .0008 * sin(an * .93) + st * .030 * smoothstep(10., 34., an) - .024 * smoothstep(32., 50., an) * (1. - st * .5); if (an < 65.) return mix(1.7245 + st * .042, 1.664, smoothstep(50., 65., an)); if (an < 98.) return mix(1.664, 1.7005, smoothstep(73., 83., an)); return mix(1.7005, 1.588, smoothstep(96., 122., an)); }
-/* la forma della testa da vesti(): donna, quanto è cresciuta (1 solo i bambini), costume, corona di capelli e spalle curve dall'età. Torna le misure del modello, dove sono disegnati capelli e sopracciglia. */
-vec3 testaModello(vec3 q, inout vec4 fo){ float bi = step(.9, fo.y), co = step(.45, fo.w), cu = step(.1, fo.w - .5 * co), kb = bi > .5 ? 1.24 : 1. + .25 * fo.y; fo.y = bi; fo.w = co; q.z -= .030 * cu; q.y = 1.55 + (q.y + .05 * bi - 1.55) / kb; q.xz /= kb; q.y = 1.66 + (q.y - 1.66) / (1. - .035 * fo.x); q.x /= 1. - .045 * fo.x; return q; }
+/* la forma della testa da vesti(): donna, quanto è cresciuta (da .45 a 1 solo i bambini: visi-bambini.js), costume, corona di capelli e spalle curve dall'età. Torna le misure del modello, dove sono disegnati capelli e sopracciglia. */
+vec3 testaModello(vec3 q, inout vec4 fo){ float bi = step(.42, fo.y), co = step(.45, fo.w), cu = step(.1, fo.w - .5 * co), kb = 1. + (.25 - .01 * bi) * fo.y; q.z -= .030 * cu; q.y = 1.55 + (q.y + .05 * bi * fo.y - 1.55) / kb; fo.y = bi; fo.w = co; q.xz /= kb; q.y = 1.66 + (q.y - 1.66) / (1. - .035 * fo.x); q.x /= 1. - .045 * fo.x; return q; }
 `
 const COLORE = /* glsl */`
   { float n = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))); if (vDis >= 0. ? n > vDis : n < -vDis) discard; if (n > smoothstep(.42, .74, vVia)) discard; }  // chi finisce addosso alla camera si scioglie
@@ -430,8 +430,8 @@ const COLORE = /* glsl */`
         su *= mix(mix(.35, 1., pu), 1., smoothstep(.45, .9, v1.x)); float ciocca = onde(vec2(an * 1.7, q.y * 14. + q.z * 9.)) * .6 + onde(vec2(an * 5.3, q.y * 22.)) * .4; col = mix(col, mix(ca, col, .3 * fo.w) * mix(.50 + .42 * ciocca, .8, fo.w), clamp(su, 0., .95)); rasa = su; gOcc *= 1. - .2 * su; }
       vec3 mo = texture(masch, vec3(vUvp, 8.), 4.).rgb; // la maschera sfumata: a grana piena faceva macchie chiare sotto i peli
       float gb = mix(.5, onde(vUvp * 2600.) * .55 + onde(vUvp * 1500. + 7.) * .45, 1. - smoothstep(.2, .7, fwidth(vUvp.x) * 2600.)), pb = clamp(max(mo.g * v0.y, mo.b * v0.z) * 2.1 * (.82 + .24 * gb), 0., .92); col = mix(col, mix(ba * (.70 + .4 * gb), col * .5, .18), pb);
-      pelleViso(col, t.rgb * PELLE_K, tinta(9.).rgb * .9 + .012, grezza(58.).x, step(.9, grezza(58.).y), lont);
-      { float du = grezza(58.).x * (1. - step(.9, grezza(58.).y)) * step(.1, vRest.z); if (du > .5) { // il rossetto, ognuna il suo: solo le adulte
+      pelleViso(col, t.rgb * PELLE_K, tinta(9.).rgb * .9 + .012, grezza(58.).x, step(.42, grezza(58.).y), lont);
+      { float du = grezza(58.).x * (1. - step(.42, grezza(58.).y)) * step(.1, vRest.z); if (du > .5) { // il rossetto, ognuna il suo: solo le adulte
         vec2 q = abs(vUvp * 1024. - vec2(512., 413.)); bool giu = vUvp.y * 1024. > 413.; float bo = (giu ? 18.5 : 16.5) * sqrt(max(0., 1. - pow(q.x / 50., 2.2))), la = smoothstep(1.2, -1.2, q.y - bo) * step(q.x, 50.), h = caso(vec2(floor(vChi.y) * 1.7 + 3., 8.)), ro = grezza(60.).z * 4., k = la * mix(.30, .85, grezza(60.).y);
         vec3 rs = ro < 1.5 ? vec3(.99, .74, .72) : ro < 2.5 ? vec3(1.02, .60, .66) : vec3(.92, .40, .42); col *= mix(vec3(1.), rs, k); gLabbra = la; } }
       gRuvido = mix(.50, .72, pb); gRuvido = mix(gRuvido, .30, gLabbra); gRuvido = mix(gRuvido, .86, clamp(rasa, 0., 1.)); gRuvido -= .10 * exp(-pow(mz.x / .03, 2.)) * step(1.62, mz.y); vec2 ru = texture(rilievo, vec3(vUvp, 11.)).xy - .5; gNorm.xy += ru * v0.w * 1.5; gAlt = (gr * .00012 + pb * gr * .0006) * vic; col = mix(col, col * vec3(.9, .82, .8), v0.w * .3);

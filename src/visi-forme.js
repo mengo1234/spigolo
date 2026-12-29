@@ -18,6 +18,7 @@ export const DONNE = ['chiara', 'nora', 'marta', 'amina', 'giulia', 'irene', 'el
 /** Da dove viene: la pelle, i capelli e gli occhi vanno d'accordo coi lineamenti. */
 const ORIGINE = { marta: 'asia', amina: 'africa', omar: 'africa', sari: 'latina', kenji: 'asia', rafael: 'latina' }
 export const TINTE = {
+  ...Object.assign({}, ...Object.values(DI).map((m) => m.tinte)), // quelle dei gruppi: visi-di.js
   asia: { pelle: [0xcaa07f, 0xc2946f, 0xb98a68], capelli: [0x15100c, 0x1c1410, 0x2a1a10], iride: [0x3a2616, 0x2c1c12] },
   latina: { pelle: [0xc29077, 0xb0806a, 0x9c6e54], capelli: [0x15100c, 0x2a1a10, 0x3d2616], iride: [0x3a2616, 0x5b3d22] },
   africa: { pelle: [0x8e6450, 0x74503d, 0x63402e, 0x523425], capelli: [0x15100c, 0x1a120d], iride: [0x3a2616, 0x2a1a10] },
