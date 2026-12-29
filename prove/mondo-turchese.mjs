@@ -339,6 +339,21 @@ async function foto(versione) {
         sequenza.push({ prima:frames+'prima'+nome, dopo:frames+'dopo'+nome, titolo:'Sciatrice 43 a 4 m / '+modo })
       }
       if (modo === 'leggera') {
+        // Sono ingrandimenti delle tre maglie alla stessa distanza di studio.
+        // Il cambio automatico di dettaglio si misura nella serie a distanza.
+        const orli = []
+        for (const livello of [0,1,2]) for (const gradi of [0,65]) {
+          const foto = await p.evaluate(varianti,{ livello, gradi })
+          assert.equal(foto.length,1)
+          const [{id,taglia,camera,jpeg}] = foto
+          assert(id===3 && taglia===8 && camera.length===23 && camera.every(Number.isFinite))
+          orli.push({id,taglia,livello,gradi,camera})
+          const jpg = Buffer.from(jpeg,'base64')
+          assert(jpg.length>2000 && jpg.readUInt16BE()===0xffd8)
+          writeFileSync(out+versione+'-orlo-tavola-'+livello+'-'+gradi+'.jpg',jpg)
+        }
+        if (prima) assert.deepEqual(orli,JSON.parse(readFileSync(out+'prima-orli.json','utf8')))
+        writeFileSync(out+versione+'-orli.json',JSON.stringify(orli))
         const taglie = await p.evaluate(varianti)
         assert.equal(new Set(taglie.map(v=>v.taglia)).size,8)
         for (const {id,taglia,jpeg} of taglie) {

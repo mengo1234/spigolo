@@ -71,3 +71,11 @@ for(const lod of [0,1,2]){
 }
 console.log(tot)
 ```
+
+## Tavola in caduta, ramo codex/mondo-orlo-cadute
+
+Base a12ecf41. Nel campione 8, posa di sciata 25 sulle ginocchia, i femori arretrano rispetto al busto, con componente longitudinale -0,84 e -0,86. Prima la giacca scendeva ancora sul retro. In src/bacino-sagome.js la parte posteriore viene raccolta prima, in base alla direzione della coscia. Il rialzo tiene conto della piega anche dietro. Nessun cambio di topologia o di ossa.
+
+Prove mondo-orli e mondo-abiti-npc-leggeri superate. Sulle 120 pose di caduta 28 → 24 con intersezioni e 805 → 709 coppie. La posa 25 del tipo 8 è libera nei tre livelli, con controllo dedicato in mondo-orli.mjs. Restano 3 pose critiche tavola e un allaccio oltre alle 24 cadute. Le altre 477 pose e 360 transizioni restano libere. Conteggi geometrici, anche sotto la stoffa.
+
+Ripresa aggiunta a prove/mondo-varianti.mjs e prove/mondo-turchese.mjs, controllo Node e sintassi superati. Confrontare orlo-tavola ai tre livelli ingranditi, due angoli per livello sulla stessa figura NPC 3 in posa 25. Dopo il giro 52424513993 programmare il prossimo Mac con questa modifica, senza duplicare i test in corso. Ancora da vedere in gioco, nessun voto né pubblicazione.

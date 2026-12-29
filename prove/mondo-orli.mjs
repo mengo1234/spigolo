@@ -68,6 +68,9 @@ const { allaccio, tavola, cadute, altre, transizioni } = gruppi
 assert.equal(allaccio.prove + tavola.prove + cadute.prove + altre.prove, 615)
 assert.equal(transizioni.prove, 360)
 if (!soloMisura) {
+  // Caduta con tavola, cosce dietro al busto. Tutti e tre i livelli.
+  assert.deepEqual(dettagli.filter(q => q.serie === 'scia' && q.n === 8 && q.a === 25), [],
+    'Orlo posteriore dentro la coscia durante la caduta in avanti')
   assert.equal(transizioni.incrociate, 0, 'Incroci durante le curve')
   assert.equal(altre.incrociate, 0, 'Incroci fuori dalle pose critiche')
   assert.ok(allaccio.incrociate + tavola.incrociate + cadute.incrociate < 64, 'Pose con incroci')

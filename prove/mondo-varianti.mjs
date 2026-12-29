@@ -1,5 +1,5 @@
 // Da passare direttamente a p.evaluate dopo il filmato leggero, prima di B.veste.
-export async function varianti() {
+export async function varianti(caduta = null) {
   const gioco = window.__s
   const sc = gioco?.scena, A = gioco?.S?.gente
   const n = A?.lista?.find(o => o.i === 43)
@@ -21,27 +21,38 @@ export async function varianti() {
   try {
     lod.visible = false
     for (const [taglia,id] of esempi) {
+      if (caduta && taglia !== 8) continue
+      const livello = caduta?.livello ?? 0
       const origine = A.lista.find(o => o.i === id)
       if (!origine || (origine.taglia ?? A.F.corpoPista(id)) !== taglia)
         throw Error('Esempio non disponibile per la taglia ' + taglia)
       const C = A.F.corporatura(id,taglia)
-      const [geometria,materiale] = A.F.figura(id,0,taglia)
+      const [geometria,materiale] = A.F.figura(id,livello,taglia)
       // Il materiale personale può essere separato dalla banca al cambio di pista.
-      const m = new Mesh(geometria,origine.maglie[0].material ?? materiale)
-      m.customDepthMaterial = origine.maglie[0].customDepthMaterial
+      const m = new Mesh(geometria,origine.maglie[livello].material ?? materiale)
+      m.customDepthMaterial = origine.maglie[livello].customDepthMaterial
       m.castShadow = true
       const s = origine.misura
       const vettori = s?.v.map(v => v.clone()), bacino = s?.bacino.value
       try {
         // Pesi propri della maglia temporanea. Nessuna posa scritta sugli altri NPC.
         if (!C.tavola) m.morphTargetInfluences[2] = .35
+        if (caduta) {
+          if (!C.tavola || id !== 3 || ![0,1,2].includes(livello) ||
+              m.morphTargetInfluences.length < 25) throw Error('Tavola o posa assente')
+          // Indice di posa 25, la base in piedi non occupa un canale.
+          m.morphTargetInfluences.fill(0)
+          m.morphTargetInfluences[24] = 1
+        }
         if (s) formaSagoma({ forma:'scia', misura:{ ...s }, maglie:[m], vc:9 })
         n.corpo.add(m)
         // Azimut posteriore di 35 gradi nel riferimento inclinato degli sci.
-        const angolo = 35 * Math.PI / 180
-        const mira = n.g.localToWorld(n.g.position.clone().set(0,C.bimbo ? .60 : .82,0))
+        const angolo = (caduta?.gradi ?? 35) * Math.PI / 180
+        const centro = caduta ? [-.02,.46,0] : [0,C.bimbo ? .60 : .82,0]
+        const mira = n.g.localToWorld(n.g.position.clone().set(...centro))
         const da = mira.clone().set(Math.sin(angolo),.17,-Math.cos(angolo))
-        c.position.copy(da.setLength(2).applyQuaternion(n.g.quaternion)).add(mira)
+        c.position.copy(da.setLength(caduta ? 1.18 : 2).applyQuaternion(n.g.quaternion)).add(mira)
+        c.up.set(0,1,0)
         c.lookAt(mira)
         c.updateMatrixWorld(true)
         let vista = false
@@ -52,7 +63,7 @@ export async function varianti() {
         if (!vista || r.getContext().isContextLost()) throw Error('Maglia assente ' + taglia)
         const url = r.domElement.toDataURL('image/jpeg',.96)
         if (!url.startsWith('data:image/jpeg;base64,/9j/')) throw Error('JPEG mancante ' + taglia)
-        foto.push({ id, taglia, jpeg:url.split(',')[1] })
+        foto.push({ id, taglia, camera:[...c.position.toArray(),...c.quaternion.toArray(),...c.projectionMatrix.toArray()], jpeg:url.split(',')[1] })
       } finally {
         m.removeFromParent()
         // Geometria, materiale e ombra appartengono al gioco.

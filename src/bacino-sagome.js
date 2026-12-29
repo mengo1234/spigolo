@@ -31,7 +31,11 @@ export function fianchi(J, C) {
     // Se sale una gamba sola, la stoffa può scorrere sull'altro fianco.
     chiusuraBusto = Math.min(chiusuraBusto,liscio(.05, .40, y))
     raccolta = Math.max(raccolta, liscio(.26, .55, y) * liscio(.52, .69, z))
-    apertura = Math.max(apertura, liscio(-.55, -.15, y) * liscio(.56, .85, Math.max(Math.abs(x), -z)))
+    // Quando il bacino ruota in avanti il retro della giacca deve
+    // superare la coscia anche prima che il femore sia orizzontale.
+    const laterale = liscio(-.55, -.15, y) * liscio(.56, .85, Math.abs(x))
+    const arretrata = liscio(-.65, -.32, y) * liscio(.50, .79, -z)
+    apertura = Math.max(apertura, laterale, arretrata)
   }
   raccolta *= chiusuraBusto
   pronti.set(J, F = { campo, O, X, su, Z, raccolta, apertura, chiusuraBusto, piega: Math.max(...G.map((g) => Math.hypot(Math.max(0, g.d[2]), .7 * g.d[0]))) }); return F
@@ -59,7 +63,7 @@ export function alzaOrlo(J, C, grezzo) {
   const F = fianchi(J, C); let A = new Float32Array(GIRO)
   const dx = J.ginocchia[0].clone().sub(J.ginocchia[1]).dot(F.Z)
   const limite = ALTEZZA + .05 * F.raccolta
-  const p = liscio(.34, .62, F.piega), basta = -.020 + .046 * p // in piedi la stoffa cede un po' e non sale
+  const p = Math.max(F.apertura, liscio(.34, .62, F.piega)), basta = -.020 + .046 * p // in piedi la stoffa cede un po' e non sale
   for (let j = 0; j < GIRO; j++) {
     const a = j / GIRO * Math.PI * 2, w = Math.max(F.apertura, liscio(-.30, .45 - .15 * p, Math.sin(a))); if (!w) continue
     const v = grezzo(a).sub(F.O), x = v.dot(F.X), y = v.dot(F.su), z = v.dot(F.Z); let s = 0; while (s < limite && F.campo(x, y + s, z) < basta) s += .008
@@ -80,7 +84,7 @@ export function orloGiacca(J, C, t, a, v, c, e = 0) {
   // La fascia elastica si comprime sul fianco. La seconda fila scende
   // con la prima e torna gradualmente nella stoffa del busto.
   const bordo = liscio(0, .085, t) * (1 - liscio(.085, .32, t))
-  const fondo = (.028 + .016 * dietro * dietro) * dietro
+  const fondo = (1 - F.apertura) * (.028 + .016 * dietro * dietro) * dietro
   const su = sale * (1 - t / .62) - alto * (J.seduto ? 0 : fondo)
     - bordo * (.013 + .008 * fianco) * (1 - liscio(0, .18, sale))
   W.copy(c).addScaledVector(F.su, su)
