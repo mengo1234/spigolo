@@ -26,11 +26,11 @@ function trama(C) {
   M.forEach((m, k) => { for (let i = 0; i < n; i++) for (let e = 0; e < 3; e++) d[(k * n + i) * 4 + e] = f(m[i * 3 + e] * 100) }) // in centimetri: i mezzi numeri sono più fini attorno a uno
   const t = new THREE.DataTexture(d, LARGA, H, THREE.RGBAFormat, THREE.HalfFloatType); t.minFilter = t.magFilter = THREE.NearestFilter; t.needsUpdate = true; return { value: t, n, quante: M.length }
 }
-const VERTICI = (n, quante, ombra) => `
+const VERTICI = (n, quante) => `
 attribute vec3 tan3; attribute vec4 ext, chi, bar; attribute float lar; uniform highp sampler2D uMosse; uniform float uPesi[${quante}], uLargo, uPx; varying vec4 vE; varying vec3 vTg; varying float vCop;
 vec3 mossa(){ vec3 d = vec3(0.); for (int k = 0; k < ${quante}; k++) { float w = uPesi[k]; if (abs(w) < .002) continue; for (int j = 0; j < 3; j++) { int i = k * ${n} + int((j == 0 ? chi.x : j == 1 ? chi.y : chi.z) + .5); d += texelFetch(uMosse, ivec2(i % ${LARGA}, i / ${LARGA}), 0).xyz * w * (j == 0 ? bar.x : j == 1 ? bar.y : bar.z); } } return d * .01; }`
-function vertici(sh, U, n, quante, ombra) {
-  Object.assign(sh.uniforms, U); sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>' + VERTICI(n, quante, ombra)).replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed += mossa();')
+function vertici(sh, U, n, quante, ombra, nome) {
+  Object.assign(sh.uniforms, U); sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>' + VERTICI(n, quante)).replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed += mossa();')
     .replace('#include <project_vertex>', `#include <project_vertex>
   { vec3 tg_ = tan3;
   #ifdef USE_SKINNING
@@ -38,15 +38,15 @@ function vertici(sh, U, n, quante, ombra) {
   #endif
     vTg = normalize((modelViewMatrix * vec4(tg_, 0.)).xyz); vec3 guarda = isOrthographic ? vec3(0., 0., 1.) : normalize(-mvPosition.xyz); float w = abs(lar) * uLargo * length(modelViewMatrix[0].xyz), m = ${ombra ? '0.' : '.5 * uPx * -mvPosition.z'}; vE = ext;
     // più sottile di un pixel: invece di sbiadire tutti insieme (la barba diventava un velo), i peli restano pieni e ne rimane uno ogni tanti, sempre gli stessi: a occhio copre uguale
-    float cop = m > 0. ? .000105 * uLargo * length(modelViewMatrix[0].xyz) / m : 1.; vCop = 1.; if (fract(ext.y * 97.31 + ext.w * 41.7) > cop * 1.25 + .06) { vCop = 0.; gl_Position = vec4(2., 2., 2., 1.); }
+    float cop = m > 0. ? ${nome === 'ciglio' ? '.000080' : '.000105'} * uLargo * length(modelViewMatrix[0].xyz) / m : 1.; vCop = 1.; if (fract(ext.y * 97.31 + ext.w * 41.7) > cop * 1.25 + .06) { vCop = 0.; gl_Position = vec4(2., 2., 2., 1.); }
     mvPosition.xyz += normalize(cross(vTg, guarda) + 1e-5) * max(w, m * mix(1., .55, ext.x)) * sign(lar); if (vCop > .5) gl_Position = projectionMatrix * mvPosition; }`)
 }
 /** Il materiale dei peli. rovescio: la risposta alla luce di testa-nuova.js (luce, NEVE). */
 function materiale(nome, J, U, n, quante, { luce, NEVE }) {
-  const m = new THREE.MeshPhysicalMaterial({ side: THREE.DoubleSide, roughness: .55 }); m.name = nome; m.customProgramCacheKey = () => 'peli-nuovi-2'
-  const t = J.tintaBarba ?? J.tinta, barba = nome === 'barba', V = { ...U, scuro: { value: new THREE.Color(t[0], t[1], t[2]).multiplyScalar(barba ? .92 : .8) }, chiaro: { value: barba ? new THREE.Color(t[3] * 1.10, t[4] * .98, t[5] * .90) : new THREE.Color(t[3], t[4], t[5]).lerp(new THREE.Color(t[0], t[1], t[2]), .55) } } // la barba è un filo più calda dei capelli, le sopracciglia più scure
+  const m = new THREE.MeshPhysicalMaterial({ side: THREE.DoubleSide, roughness: .55 }); m.name = nome; m.customProgramCacheKey = () => 'peli-nuovi-3' + nome
+  const t = J.tintaBarba ?? J.tinta, barba = nome === 'barba', V = { ...U, scuro: { value: new THREE.Color(t[0], t[1], t[2]).multiplyScalar(barba ? .95 : 1.15) }, chiaro: { value: barba ? new THREE.Color(t[3] * 1.10, t[4] * .98, t[5] * .90) : new THREE.Color(t[3], t[4], t[5]).lerp(new THREE.Color(t[0], t[1], t[2]), .55) } } // la barba è un filo più calda dei capelli, le sopracciglia più scure
   m.onBeforeCompile = (sh) => {
-    vertici(sh, V, n, quante, false)
+    vertici(sh, V, n, quante, false, nome)
     luce(sh, 'float gO_ = 1.; vec3 gC_ = vec3(0.);', `
       vec3 T = normalize(vTg), L = directLight.direction, V = geometryViewDir, H = normalize(L + V); float tl = dot(T, L), s_ = sqrt(max(0., 1. - tl * tl)), nl = dot(geometryNormal, L);
       float avvolto = clamp((nl + .42) / 1.42, 0., 1.); reflectedLight.directDiffuse += directLight.color * BRDF_Lambert(material.diffuseColor) * mix(s_, 1., .35) * avvolto * gO_;
@@ -54,8 +54,8 @@ function materiale(nome, J, U, n, quante, { luce, NEVE }) {
       reflectedLight.directSpecular += directLight.color * gO_ * smoothstep(-.1, .45, nl) * (vec3(.020) * p1 + gC_ * .22 * p2);
       reflectedLight.directDiffuse += directLight.color * gC_ * .10 * pow(saturate(dot(-V, L)), 5.) * gO_;`)
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 scuro, chiaro; uniform float uBrina; varying vec4 vE; varying vec3 vTg; varying float vCop;')
-      .replace('#include <map_fragment>', `vec3 cc = mix(scuro, chiaro, clamp(vE.y * .72 + vE.x * .30 - .04, 0., 1.)); cc = mix(cc, vec3(.50, .485, .46) * (.75 + .5 * vE.y), step(.5, vE.z));
-      cc = mix(cc, vec3(.80, .85, .91), uBrina * smoothstep(.45, 1., vE.x + (vE.y - .5) * .5) * .85); diffuseColor.rgb = cc; gO_ = mix(.42, 1., smoothstep(0., .62, vE.x)) * (1. - .38 * vE.w * (1. - .5 * vE.x)); gC_ = cc;`)
+      .replace('#include <map_fragment>', `vec3 cc = mix(scuro, chiaro, clamp(vE.y * .72 + vE.x * .30 - .04, 0., 1.)); cc = mix(cc, vec3(.50, .485, .46) * (.75 + .5 * vE.y), step(.5, vE.z) * .62);
+      cc = mix(cc, vec3(.80, .85, .91), uBrina * smoothstep(.45, 1., vE.x + (vE.y - .5) * .5) * .85); diffuseColor.rgb = cc; gO_ = mix(${barba ? '.46' : '.78'}, 1., smoothstep(0., .62, vE.x)) * (1. - .38 * vE.w * (1. - .5 * vE.x)); gC_ = cc;`)
       .replace('#include <normal_fragment_begin>', 'float faceDirection = 1.; vec3 normal = normalize(vNormal), nonPerturbedNormal = normal;')
       .replace('#include <aomap_fragment>', 'reflectedLight.indirectDiffuse *= gO_ * 1.45; reflectedLight.indirectSpecular *= gO_ * .20;' + NEVE('gO_ * .55'))
   }
@@ -86,10 +86,12 @@ export class PeloNuovo {
     this.U = { uMosse: this.mosse, uPesi: { value: T.w }, uLargo: { value: 1 }, uPx: { value: .001 }, uBrina: { value: 0 } }; this.dipingi(e)
   }
   /** La pelle scurita sotto i peli: quella del file valeva solo per la barba con cui la testa era nata. */
-  dipingi(e) { const c = this.come; for (let i = 0; i < e.count; i++) { const x = Math.abs(this.uv[i * 2] * 1100 - 549), y = this.uv[i * 2 + 1] * 1100; if (x > 228 || y < 372 || y > 640) continue; const o = this.M ? ombraBarba([this.P[i * 3], this.P[i * 3 + 1], this.P[i * 3 + 2]], this.segni, c.barba, c.seme ?? 0) * (c.ombra ?? 1) : 0, k = S(y > 470 ? 396 : 372, y > 470 ? 400 : 400, y); e.setY(i, Math.max(o, e.getY(i) * (1 - k))) } e.needsUpdate = true }
+  dipingi(e) { const c = this.come; for (let i = 0; i < e.count; i++) { const x = Math.abs(this.uv[i * 2] * 1100 - 549), y = this.uv[i * 2 + 1] * 1100; if (x > 228 || y < 372 || y > 640) continue; const o = this.M ? ombraBarba([this.P[i * 3], this.P[i * 3 + 1], this.P[i * 3 + 2]], this.segni, c.barba, c.seme ?? 0) * (c.ombra ?? 1) : 0, k = S(y > 470 ? 396 : 372, y > 470 ? 400 : 400, y); e.setY(i, Math.max(o, e.getY(i) * (1 - k))) } if (c.cigli) { // un'ombra tenue anche sotto le sopracciglia: fra un pelo e l'altro non si vede il bianco della fronte
+      const a = this.arco = arcoDaDisegno(this.P, this.uv, this.I, { ...c.cigli, uomo: c.uomo ?? !!(this.M || c.cigli.uomo) }); for (let i = 0; i < e.count; i++) { const x = Math.abs(this.P[i * 3]); if (x < a.da[0] - .002 || x > a.da[1] || this.P[i * 3 + 2] < .06) continue; const [y, h] = a.arco(x), d = Math.abs(this.P[i * 3 + 1] - y); if (d < h + .003) e.setY(i, Math.max(e.getY(i), .30 * (c.cigli.folte ?? 1) * S(h + .0025, h * .3, d))) } }
+    e.needsUpdate = true }
   *semina() {
     const c = this.come, m = c.corta ?? 1; if (this.M) { const B = yield* seminaBarba(this.pelle, c.barba, { seme: c.seme ?? 0, corta: m }); if (B.length) { const s = this.segni, lungo = this.M.lungo.mento * m > 30; this.metti('barba', mescolaDado(B), c.grigi ?? 0, lungo ? (p) => .45 * S(s.sotto - .004, s.sotto - .06, p[1]) : null, this.M.lungo.mento * m > 12 || this.M.lungo.baffo > 10); yield } }
-    if (c.cigli) { const a = arcoDaDisegno(this.P, this.uv, this.I, { ...c.cigli, uomo: c.uomo ?? !!(this.M || c.cigli.uomo) }); const B = yield* seminaCigli(this.pelle, a.arco, a.da, { seme: c.seme ?? 0, folte: c.cigli.folte, lunghe: c.cigli.lunghe, disordine: c.cigli.disordine }); if (B.length) this.metti('ciglio', mescolaDado(B), c.grigi ?? 0, null, false) }
+    if (c.cigli) { const a = this.arco; const B = yield* seminaCigli(this.pelle, a.arco, a.da, { seme: c.seme ?? 0, folte: c.cigli.folte, lunghe: c.cigli.lunghe, disordine: c.cigli.disordine }); if (B.length) this.metti('ciglio', mescolaDado(B), c.grigi ?? 0, null, false) }
   }
   metti(nome, B, grigi, collo, scura) {
     const { g, idx } = maglia(B, grigi, collo), U = this.U, n = this.mosse.n, q = this.mosse.quante; g.setIndex(idx[0]); const m = new THREE.SkinnedMesh(g, materiale(nome, this.T.J, U, n, q, this.luci)); m.name = nome; m.frustumCulled = false; m.receiveShadow = true; m.castShadow = scura; if (scura) m.customDepthMaterial = ombra({ ...U, uLargo: { value: 2.4 } }, n, q); m.userData.idx = idx; m.userData.finito = true; m.userData.nodi = B[0].p.length; m.userData.pelo = true;
