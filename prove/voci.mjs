@@ -728,7 +728,7 @@ const { MISSIONI, FINALI } = await import('../src/trama.js')
 for (const {titolo} of [...MISSIONI.filter(m=>!m.capitolo && !m.tappe.some(t=>t.finale)), ...Object.values(FINALI)]) {
   const chiave = titolo + '. Fatta!'
   assert.deepEqual(segmenti(chiave),[chiave])
-  assert.equal(indice.frasi[chiave][0][0],'premi')
+  assert.ok(['premi','storia26-premi'].includes(indice.frasi[chiave][0][0]),chiave)
 }
 assert.equal(indice.frasi['Ben fatto'].length,4)
 ok('Annunci delle missioni, finali alternativi e quattro varianti per lavoretti e ripetizioni')

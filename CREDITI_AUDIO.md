@@ -190,6 +190,7 @@ In ogni riga i due file contengono la stessa registrazione. Montaggio per Spigol
 | uscite.ogg, uscite.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Ritorno in pista, fughe e record |
 | oggetti.ogg, oggetti.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Primo utilizzo degli oggetti |
 | premi.ogg, premi.m4a | Supertone, Supertonic 3 F3 | Open RAIL-M | Speaker a fine missione, lavoretti e quattro finali |
+| storia26-premi.ogg, storia26-premi.m4a | Supertone, Supertonic 3 F3 | Open RAIL-M | Speaker a fine missione, storie e Valquieta |
 | incarichi-luca-0.ogg, incarichi-luca-0.m4a | Supertone, Supertonic 3 M2 | Open RAIL-M | Luca, consegne e assistenza |
 | incarichi-luca-1.ogg, incarichi-luca-1.m4a | Supertone, Supertonic 3 M2 | Open RAIL-M | Luca, slalom, fiaccolata e foto |
 | incarichi-luca-2.ogg, incarichi-luca-2.m4a | Supertone, Supertonic 3 M2 | Open RAIL-M | Luca, sfida, furto e salti |
