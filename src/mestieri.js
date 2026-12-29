@@ -44,11 +44,11 @@ const PUNTA = new THREE.Vector3()
 
 // ───────── La pala
 /** Un colpo di pala, u da 0 a 1: spinge, carica, alza, butta di lato, torna. l: da che parte butta (+1 sinistra). Torna quanta neve c'è sulla lama. */
-export function colpoDiPala(c, u, l, forza = 1) {
+export function colpoDiPala(c, u, l, forza = 1, { alto = 1, lungo = 1, basso: giuPiu = 0 } = {}) {
   const T = c.T, spinge = onda(0.02, 0.26, 0.34, 0.50, u), alza = onda(0.36, 0.56, 0.66, 0.84, u), butta = onda(0.52, 0.64, 0.72, 0.94, u), basso = 1 - liscio(0.38, 0.58, u) + liscio(0.72, 0.97, u), bassa = l > 0 ? 0 : 1, s = bassa ? -1 : 1 // la mano bassa è dalla parte dove si butta
-  c.riposo(); T[B.by] = -0.05 - 0.10 * basso; T[B.bz] = -0.05 * basso; T[B.ginocchia] = 0.03; T[B.largo] = 0.13; T[B.sx] = 11 + 25 * basso + 4 * spinge; T[B.brx] = 5 + 7 * basso; T[B.sy] = l * (-8 * basso + 42 * butta); T[B.bry] = l * 16 * butta; T[B.sz] = -l * 5 * alza; T[B.tx] = 9 * basso - 6 * butta; T[B.ty] = l * 20 * butta; T[B.gy] = 5 * basso; T[B.bocca] = 0.10 + 0.22 * butta * forza; T[B.broncio] = 0.35 * alza * forza; T[B.sorriso] = 0; c.presto = 0.55
+  c.riposo(); T[B.by] = -0.05 - 0.10 * basso; T[B.bz] = -0.05 * basso; T[B.ginocchia] = 0.03; T[B.largo] = 0.13; T[B.sx] = 11 + 25 * basso + 4 * spinge; T[B.brx] = 5 + 7 * basso; T[B.sx] += giuPiu * basso; T[B.sy] = l * (-8 * basso + 42 * butta * lungo); T[B.bry] = l * 16 * butta; T[B.sz] = -l * 5 * alza; T[B.tx] = 9 * basso - 6 * butta; T[B.ty] = l * 20 * butta; T[B.gy] = 5 * basso; T[B.bocca] = 0.10 + 0.22 * butta * forza; T[B.broncio] = 0.35 * alza * forza; T[B.sorriso] = 0; c.presto = 0.55
   // la punta e l'impugnatura volute; le mani stanno sulla retta fra le due
-  const bx = s * lerp(0.05, 0.78, butta), by = lerp(0.03, 0.98, alza), bz = lerp(0.98 + 0.22 * spinge, 0.86, alza) * (1 - 0.34 * butta), ax = -s * (0.13 - 0.05 * butta), ay = lerp(0.90 - 0.04 * spinge, 1.03, alza), az = 0.10 + 0.12 * spinge + 0.05 * alza
+  const bx = s * lerp(0.05, 0.78 * lungo, butta), by = lerp(0.03, 0.98 * alto, alza), bz = lerp(0.98 + 0.22 * spinge * lungo, 0.86, alza) * (1 - 0.34 * butta), ax = -s * (0.13 - 0.05 * butta), ay = lerp(0.90 - 0.04 * spinge, 1.03, alza), az = 0.10 + 0.12 * spinge + 0.05 * alza
   const dx = bx - ax, dy = by - ay, dz = bz - az, L = Math.hypot(dx, dy, dz), k = 0.50 / L; c.fermi = u > 0.30 && u < 0.96
   impugna(c, 1 - bassa, 1, ax, ay, az, dx, dy, dz, [0, -0.7, 0.7], [1, -0.1, -0.7]); impugna(c, bassa, 1, ax + dx * k, ay + dy * k, az + dz * k, dx, dy, dz, [0, 1, 0.2], [0.9, -0.8, -0.1])
   return onda(0.30, 0.38, 0.60, 0.67, u)
@@ -72,7 +72,8 @@ export function spala(G, p, s, dt, eng) {
     if (f > 1.4 && f < 2.9 && W.n % 2 === 0) { const k = onda(1.4, 1.8, 2.5, 2.9, f); braccio(c, 1, k, [lerp(0.06, -0.09, liscio(1.8, 2.5, f)), 1.63, 0.15], [0.9, 0.3, -0.1], [0, 0, -1], 0.3, [1, 0.1, 0]) } // si asciuga la fronte
     if (h) { const x = c.x + Math.sin(c.giro) * 0.40, zz = c.z + Math.cos(c.giro) * 0.40; piantata(p, eng, h, x, zz, c.giro) } return
   }
-  const prima = W.u; W.u += dt / (2.5 + 0.5 * caso(p.seme) + 0.35 * Math.sin(W.n * 1.7)); const u = Math.min(1, W.u), carico = colpoDiPala(c, u, z.lato)
+  // nessuna palata è la copia di quella prima: piena o mezza, alta o rasoterra, svelta o di malavoglia, e più si va avanti più si rallenta
+  const q = (k) => caso(W.n * 3.7 + p.seme * 0.31 + k), piena = q(1) < 0.22 ? 0.55 : 0.85 + 0.3 * q(2), ritmo = 0.86 + 0.3 * q(3), curva = (v) => Math.pow(Math.min(1, v), ritmo), prima = curva(W.u); W.u += dt / ((2.35 + 0.5 * caso(p.seme) + 0.9 * q(4) + 0.08 * (W.n % (5 + p.seme % 3))) * (piena < 0.6 ? 0.78 : 1)); const u = curva(W.u), carico = piena * colpoDiPala(c, u, z.lato, piena, { alto: 0.78 + 0.34 * q(5) * piena, lungo: 0.80 + 0.32 * q(6), basso: 5 * q(7) - 2 })
   if (u < 0.30) { const v = 0.95 * onda(0.02, 0.10, 0.22, 0.30, u); c.vx = sin * v; c.vz = cos * v; c.x += c.vx * dt; c.z += c.vz * dt } c.y = c.suolo(c.x, c.z)
   z.fatto = Math.max(z.fatto, Math.min(1, ((c.x - z.a[0]) * sin + (c.z - z.a[1]) * cos + 0.75) / z.lungo))
   const davanti = [Math.sin(c.giro) * 0.4, 1, Math.cos(c.giro) * 0.4], P = manico(p, h, z.lato > 0 ? 1 : 0, eng, davanti, LUNGA.pala, PUNTA, u < 0.34 || u > 0.97 ? c.y + 0.015 : null), lx = cos * z.lato, lz = -sin * z.lato
@@ -84,10 +85,12 @@ export function spala(G, p, s, dt, eng) {
 // ───────── La scopa
 export function scopa(G, p, s, dt, eng) {
   const c = p.corpo, m = p.m, h = cosaDi(p, 'scopa')?.h, W = (m.su ??= { giro: c.giro, u: 0, x: c.x, z: c.z }); c.y = c.suolo(c.x, c.z); if (m.f > s.t) { m.su = null; fermo(c); return G.avanti(p) }
-  // avanza piano lungo il muro e in fondo si volta
-  const a = s.verso ?? 0, lungo = s.lungo ?? 4, k = Math.floor(m.f / (lungo / 0.22)) % 2, giro = a + (k ? Math.PI : 0), v = Math.abs(gira(giro - c.giro)) < 0.4 ? 0.22 : 0; volta(c, giro, dt, 2); c.vx = Math.sin(giro) * v; c.vz = Math.cos(giro) * v; c.x += c.vx * dt; c.z += c.vz * dt
-  W.u += dt * (0.62 + 0.12 * caso(p.seme)); const u = frac(W.u), da = u < 0.42 ? -1 + 2 * liscio(0, 0.42, u) : 1 - 2 * liscio(0.46, 1, u), sfrega = u > 0.04 && u < 0.40, T = c.T // colpo svelto di qua, ritorno più lento e sollevato
-  AZIONI.sta(c, p.t, VUOTO); T[B.sx] = 15; T[B.brx] = 4; T[B.sy] = 17 * da; T[B.bry] = 7 * da; T[B.bx] = 0.03 * da; T[B.tx] = 12; T[B.ty] = -6 * da; T[B.gy] = 6; T[B.largo] = 0.07; c.presto = 0.45
+  // avanza piano lungo il muro e in fondo si volta; mentre riposa non cammina
+  const a = s.verso ?? 0, lungo = s.lungo ?? 4, k = Math.floor(m.f / (lungo / 0.22)) % 2, giro = a + (k ? Math.PI : 0), v = Math.abs(gira(giro - c.giro)) < 0.4 && !(W.pausa > 0) ? 0.22 : 0; volta(c, giro, dt, 2); c.vx = Math.sin(giro) * v; c.vz = Math.cos(giro) * v; c.x += c.vx * dt; c.z += c.vz * dt
+  const n = Math.floor(W.u), sorte = (k) => caso(n * 5.3 + p.seme * 0.17 + k); if (n !== W.n) { W.n = n; if (n && n % (6 + p.seme % 4) === 0) W.pausa = W.dura = 2.2 + 2.6 * sorte(9) }
+  if (W.pausa > 0) W.pausa -= dt; else W.u += dt * (0.52 + 0.30 * sorte(1)); const ferma = W.pausa > 0, largo = ferma ? 0 : 0.62 + 0.48 * sorte(2) // qualche colpo corto, qualcuno largo; ogni tanto si ferma, si raddrizza e guarda chi passa
+  const u = frac(W.u), da = largo * (u < 0.42 ? -1 + 2 * liscio(0, 0.42, u) : 1 - 2 * liscio(0.46, 1, u)), sfrega = !ferma && u > 0.04 && u < 0.40, T = c.T // colpo svelto di qua, ritorno più lento e sollevato
+  AZIONI.sta(c, p.t, VUOTO); T[B.sx] = 15; T[B.brx] = 4; T[B.sy] = 17 * da; T[B.bry] = 7 * da; T[B.bx] = 0.03 * da; T[B.tx] = 12; T[B.ty] = -6 * da; T[B.gy] = 6; T[B.largo] = 0.07; c.presto = 0.45; if (ferma) { const f = W.dura - W.pausa, s = onda(0, 0.6, W.dura - 0.6, W.dura, f); T[B.sx] = lerp(15, 3, s); T[B.tx] = lerp(12, -4, s); T[B.ty] = s * (sorte(3) < 0.5 ? -1 : 1) * (18 + 26 * sorte(4)) * liscio(0.4, 1.1, f); T[B.gy] = lerp(6, 0, s); c.presto = 0 }
   const bx = 0.10 + 0.40 * da, by = sfrega ? 0.01 : 0.05, bz = 0.86 - 0.10 * da * da, ax = -0.10 - 0.05 * da, ay = 1.27, az = 0.20, dx = bx - ax, dy = by - ay, dz = bz - az, L = Math.hypot(dx, dy, dz), q = 0.47 / L
   impugna(c, 1, 1, ax, ay, az, dx, dy, dz, [0.2, -0.3, 0.9], [1, -0.4, -0.5]); impugna(c, 0, 1, ax + dx * q, ay + dy * q, az + dz * q, dx, dy, dz, [-0.6, 0.2, -0.3], [1, -0.7, -0.2])
   if (manico(p, h, 1, eng, [Math.sin(c.giro), 0, Math.cos(c.giro)], LUNGA.scopa, PUNTA, c.y + (sfrega ? 0 : 0.035)) && sfrega && Math.random() < dt * 34) spruzza(p, eng, PUNTA.x, c.y + 0.015, PUNTA.z, 1, Math.cos(c.giro) * 1.1, -Math.sin(c.giro) * 1.1, 0.45, 0.009, 0.25)
@@ -145,7 +148,10 @@ export function legge(G, p, s, dt) {
   braccio(c, 0, k, [0.10, 0.98, -0.02], [-0.5, -0.8, 0.1], [0, 0, 1], 0.25, [1, 0.1, -0.7]); braccio(c, 1, onda(1.4, 1.9, 4.6, 5.1, f), [-0.10, 1.10 - 0.05 * (f * 0.9 % 4), 0.46], [0.05, -0.45, 0.9], [0.3, -0.9, 0], 0.55, [1, -0.8, -0.1]); braccio(c, 1, onda(5.2, 5.7, 7.2, 7.8, f), [-0.02 + 0.03 * Math.sin(f * 7), 1.08, 0.19], [0.95, 0, 0.1], [0, 0, -1], 0.2, [1, -0.6, 0.1]); T[B.sorriso] = 0.7 * liscio(5, 6, f); if (f > (s.t ?? 8)) G.avanti(p)
 }
 /** Dopo la giornata: bastoni e sci giù non si può, ma si beve qualcosa in piedi e si ride. */
-export function stiracchia(G, p, s, dt) { const c = p.corpo, f = p.m.f; fermo(c); AZIONI.sta(c, p.t, VUOTO); const k = onda(0.5, 1.4, 2.6, 3.4, f); if (k) { c.T[B.sx] -= 11 * k; c.T[B.tx] -= 14 * k; c.T[B.occhi] = 0.9 * k; c.T[B.bocca] = 0.75 * onda(0.9, 1.5, 2.2, 2.8, f); for (const i of p.d.sci ? [0] : [0, 1]) braccio(c, i, k, [(i ? -1 : 1) * 0.26, 1.92, -0.02], [0, 1, 0.1], [0, 0, 1], 0.8, [1, 0.6, -0.2]) } if (f > (s.t ?? 5)) G.avanti(p) }
+export function stiracchia(G, p, s, dt) { const c = p.corpo, f = p.m.f; fermo(c); AZIONI.sta(c, p.t, VUOTO); const quale = (p.m.stira ??= Math.floor(3 * Math.random())), k = onda(0.5, 1.4, 2.6, 3.4, f)
+  if (k && quale === 1) { c.T[B.sx] -= 13 * k; c.T[B.tx] -= 10 * k; c.T[B.occhi] = 0.7 * k; c.T[B.sz] += 5 * k * Math.sin(f * 2.1); for (const i of p.d.sci ? [0] : [0, 1]) braccio(c, i, k, [(i ? -1 : 1) * 0.13, 1.02, -0.14], [(i ? 1 : -1) * 0.5, -0.75, 0.1], [0, 0.1, 1], 0.2, [1, 0.1, -0.7]) } // le mani sulle reni
+  else if (k && quale === 2) { c.T[B.tz] += 17 * k * Math.sin((f - 0.5) * 2.2); c.T[B.tx] += 7 * k; c.T[B.spL] += 9 * k * (0.5 + 0.5 * Math.sin(f * 3.1)); c.T[B.spR] += 9 * k * (0.5 + 0.5 * Math.sin(f * 3.1 + 2)); c.T[B.occhi] = 0.8 * k; braccio(c, 0, k, [0.07, 1.60, -0.06], [-0.7, 0.4, -0.4], [0, 0, 1], 0.4, [1, 0.3, 0.2]) } // il collo e le spalle
+  else if (k) { c.T[B.sx] -= 11 * k; c.T[B.tx] -= 14 * k; c.T[B.occhi] = 0.9 * k; c.T[B.bocca] = 0.75 * onda(0.9, 1.5, 2.2, 2.8, f); for (const i of p.d.sci ? [0] : [0, 1]) braccio(c, i, k, [(i ? -1 : 1) * 0.26, 1.92, -0.02], [0, 1, 0.1], [0, 0, 1], 0.8, [1, 0.6, -0.2]) } if (f > (s.t ?? 5)) { p.m.stira = undefined; G.avanti(p) } }
 
 /** Questi passi tengono già in mano quello che serve: niente braccia da trasporto sopra. */
 export const DA_SE = ['spala', 'scopa', 'posaCassa', 'prendePane', 'mettiLavagna', 'togliLavagna']
