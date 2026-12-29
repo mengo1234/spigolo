@@ -12,5 +12,6 @@ export function pilota(v, b, quota) {
   if (v.durata < 12 && v.h < 22 && !s.finale) a = Math.max(-0.25, Math.min(0.25, giro((s.via ??= v.rotta) - v.rotta))) // prima ci si stacca dal monte
   if (v.h < 5) a = Math.max(-0.22, Math.min(0.22, a)) // vicino a terra si sta dritti
   if (v.stato !== 'bene') y = v.stato === 'chiusa' ? -0.4 : 0
-  return { x: Math.max(-1, Math.min(1, a * 1.5 - v.vr * 0.4)), y, su: v.h < 1.5 && v.durata > 5 }
+  const arriva = -v.vy + quota(v.x + v.vx, v.z + v.vz) - quota(v.x, v.z) // a quanti metri al secondo viene incontro la neve: contro la salita si frena prima
+  return { x: Math.max(-1, Math.min(1, a * 1.5 - v.vr * 0.4)), y, su: v.durata > 5 && (v.h < 1.5 || v.h < 6 && v.h < arriva * 0.95) }
 }
