@@ -36,7 +36,7 @@ export function mosse(P, p, { male, sentito, umore, dist }) {
   if (umore !== 'paura' && dist < 4 && postoVuoto(p) >= 0) L.nega = 0.75 + 0.3 * (1 - t.pazienza); if (umore !== 'paura' && !sentito && dist < 4.5) L.rinfaccia = 0.7 + 0.7 * (1 - t.prudenza) + 0.3 * male; return L
 }
 /** Il bicchiere si offre solo se può arrivarti in mano: una mano libera, un tavolo da cui prenderlo, e tu dalla parte giusta. */
-export function puoOffrire(P, p) { const F = stato(P); if (F.off || !p.corpo.siede || !(p.m.tavolo > 0)) return -1; const c = p.corpo, e = p.gruppo.eroe, a = gira(Math.atan2(e.x - c.x, e.z - c.z) - c.giro), M = mani(p); if (Math.abs(a) > 2) return -1; const i = a >= 0 ? 0 : 1; return M[i] ? i : M[1 - i] && Math.abs(a) < 0.5 ? 1 - i : -1 }
+export function puoOffrire(P, p) { const F = stato(P); if (F.off || !p.corpo.siede || !(p.m.tavolo > 0)) return -1; const c = p.corpo, e = p.gruppo.eroe, a = gira(Math.atan2(e.x - c.x, e.z - c.z) - c.giro), M = mani(p); if (Math.abs(a) > 2 || P.mondo?.pedone?.d && !raggiunge(P, p)) return -1; const i = a >= 0 ? 0 : 1; return M[i] ? i : M[1 - i] && Math.abs(a) < 0.5 ? 1 - i : -1 }
 export function offre(P, p, i) { const F = stato(P); F.off = { P, p, i, t: 0, fase: 'porge', h: null, k: 0, tenuto: 0, ti: 0, mondo: new THREE.Matrix4(), presa: false }; if (typeof document !== 'undefined') pronti(); return F.off }
 export const offerta = (P) => A.mondo(P).F?.off ?? null
 /** Si alza (lascia-panca.js) e se ne va dentro, dalla porta vera. Torna quando te ne sei andato. */
@@ -64,7 +64,7 @@ export function nega(P, p, i, k, t, a, dt) {
 const TIPI = ['casco0', 'casco1', 'casco2'], CASCHI = 3, lerp = (a, b, k) => a + (b - a) * k
 /** Quando un rifugio si riempie, chi non ha il casco in testa e ha un posto vuoto accanto ha già il suo casco sul tavolo, dove non c'è altro. Così quando lo prende c'era. */
 function apparecchia(P, F) {
-  for (const g of P.gruppi ?? []) { if (!g.pronto || !g.posate || F.messi.get(g) === g.posate) continue; F.messi.set(g, g.posate); for (const q of F.caschi) if (q.p.gruppo === g && q.h) P.cose.lascia(q.h); F.caschi = F.caschi.filter((q) => q.p.gruppo !== g); const w = g.G.matrixWorld.elements; let n = 0
+  for (const g of P.gruppi ?? []) { if (!g.pronto || !g.posate || F.messi.get(g) === g.posate) continue; for (const q of F.caschi) if (q.p.gruppo === g && q.h) P.cose.lascia(q.h); F.caschi = F.caschi.filter((q) => q.p.gruppo !== g); if (g.gente.some((p) => p.m.panca && p.rif.stato === 'festa' && !p.corpo.siede) && P.t - (g.attesaCaschi ??= P.t) < 5) continue /* appena nati nessuno è ancora seduto */; g.attesaCaschi = undefined; F.messi.set(g, g.posate); const w = g.G.matrixWorld.elements; let n = 0
     for (const p of g.gente) { if (n >= CASCHI) break; const c = p.corpo, tav = p.m.tavolo; if (p.rif.bambino || p.d.recita || !tav || !c.siede || !p.m.panca || p.cose?.some((q) => q.lato === 'T' && /^casco/.test(q.tipo) && !q.via)) continue; const i = postoVuoto(p, true); if (i < 0) continue
       const s = i ? -1 : 1, G = c.giro, z0 = p.m.panca.d < 0.6 ? 0.42 : 0.51, lungo = (p.m.panca.d < 0.6 ? 1.1 : 1) - 0.13, d = Math.sign(p.m.panca.v) || 1
       for (const [x, z] of [0, 0.07, -0.05].flatMap((a) => [0.5, 0.56, 0.44, 0.62, 0.38, 0.67].map((x) => [x, z0 + a]))) { const X = c.x + Math.cos(G) * s * x + Math.sin(G) * z, Z = c.z - Math.sin(G) * s * x + Math.cos(G) * z, wx = w[0] * X + w[8] * Z + w[12], wz = w[2] * X + w[10] * Z + w[14]
@@ -146,8 +146,15 @@ const BEVI = {
 }
 export const bevuta = () => BEVI
 /** Ti giri verso chi hai davanti e, se sei lontano, ci vai: poi si comincia. */
-function davanti(P, p, l, poi) { const D = P.mondo?.pedone, d = D?.d; if (!d) return poi(); const dx = p.rif.x - d.x, dz = p.rif.z - d.z, q = Math.hypot(dx, dz) || 1, k = q > l + 0.15 ? q - l : 0; D.porta = { x: d.x + dx / q * k, z: d.z + dz / q * k, rotta: Math.atan2(dx, -dz), t: 0, fine: poi } }
-async function prende(P) { const O = stato(P).off; if (!O || O.fase !== 'porge' || O.chiesto) return; O.chiesto = true; O.t = Math.min(O.t, 4); const C = await pronti(), z = C?.dentro()?.zaino; if (!z || z.ora) { O.chiesto = false; return } davanti(P, O.p, 1.02, () => { O.chiesto = false; if (stato(P).off !== O || O.fase !== 'porge') return; O.t = Math.min(O.t, 4); const tu = z.tu; if (tu?.viso?.altrove) return; if (tu) (tu.viso ??= new C.VisoMio(tu)).comincia(); BEVI.parte(z, 'beve', O, P.mondo?.pedone) }) }
+/** Dove ti puoi mettere davanti a lei camminando dritto, senza tavoli, panche o muri in mezzo: { x, z }, o null. Si prova verso di te, poi un po' di lato. */
+export function raggiunge(P, p, l = 1.02) {
+  const D = P.mondo?.pedone, d = D?.d; if (!d) return null; const R = p.rif, dx = d.x - R.x, dz = d.z - R.z, q = Math.hypot(dx, dz) || 1; if (q <= l + 0.15) return { x: d.x, z: d.z }
+  const y = d.y ?? R.y ?? 0, C = {}, chiuso = (x, z) => { if (D.muro?.(x, z)) return true; C.x = x; C.z = z; return !!(D.calp?.pronto && D.calp.spingi(C, y, 0.2)) }, a0 = Math.atan2(dx, dz)
+  for (const k of [0, 0.3, -0.3, 0.6, -0.6, 0.9, -0.9]) { const x = R.x + Math.sin(a0 + k) * l, z = R.z + Math.cos(a0 + k) * l, n = Math.max(1, Math.ceil(Math.hypot(x - d.x, z - d.z) / 0.12)); if (p.gruppo.gente?.some((o) => o !== p && o.rif.stato !== 'via' && Math.hypot(o.rif.x - x, o.rif.z - z) < 0.45)) continue; let libero = true; for (let i = 1; i <= n && libero; i++) libero = !chiuso(d.x + (x - d.x) * i / n, d.z + (z - d.z) * i / n); if (libero) return { x, z } } return null
+}
+/** Ti ci porta il gioco. Se non c'è strada resti dove sei e ti giri soltanto: niente passi contro la panca. */
+function davanti(P, p, l, poi) { const D = P.mondo?.pedone, d = D?.d; if (!d) return poi(); const o = raggiunge(P, p, l) ?? d; D.porta = { x: o.x, z: o.z, rotta: Math.atan2(p.rif.x - o.x, o.z - p.rif.z), t: 0, fine: poi } }
+async function prende(P) { const O = stato(P).off; if (!O || O.fase !== 'porge' || O.chiesto) return; O.chiesto = true; O.t = Math.min(O.t, 4); const C = await pronti(), z = C?.dentro()?.zaino; if (!z || z.ora) { O.chiesto = false; return } if (P.mondo?.pedone?.d && !raggiunge(P, O.p)) { O.chiesto = false; return } davanti(P, O.p, 1.02, () => { O.chiesto = false; if (stato(P).off !== O || O.fase !== 'porge') return; O.t = Math.min(O.t, 4); const tu = z.tu; if (tu?.viso?.altrove) return; if (tu) (tu.viso ??= new C.VisoMio(tu)).comincia(); BEVI.parte(z, 'beve', O, P.mondo?.pedone) }) }
 const gestoTuo = (P, che) => pronti()?.then((C) => { const z = C?.dentro()?.zaino; if (z && !z.ora) BEVI.parte(z, che, null, P.mondo?.pedone) })
 
 // ───────── Chiedere scusa, riparare
@@ -163,7 +170,7 @@ const paga = (n) => { const v = pezzi?.ora?.dentro(), io = v?.io; if (!io || !((
 /** Che cosa c'è da fare con chi hai davanti, a piedi: prendere il bicchiere, scusarsi, pagare da bere. (pedone.offri, a-piedi.js) */
 export function proposta(P, x, z) {
   const F = stato(P); if (F.qt >= 0 && P.t - F.qt < 0.15 && P.t >= F.qt) return F.q; F.qt = P.t; F.q = null; const O = F.off; if (BEVI.z) return null
-  if (O?.fase === 'porge' && O.t > 0.8 && !O.chiesto && Math.hypot(O.p.rif.x - x, O.p.rif.z - z) < 2.4) return (F.q = { x: O.p.rif.x, z: O.p.rif.z, r: 2.4, prima: 1.5, nome: 'Prendi il bicchiere', figura: 'mano', fai: () => prende(P) })
+  if (O?.fase === 'porge' && O.t > 0.8 && !O.chiesto && Math.hypot(O.p.rif.x - x, O.p.rif.z - z) < 2.4 && (!P.mondo?.pedone?.d || raggiunge(P, O.p))) return (F.q = { x: O.p.rif.x, z: O.p.rif.z, r: 2.4, prima: 1.5, nome: 'Prendi il bicchiere', figura: 'mano', fai: () => prende(P) })
   let m = null, D = 9; const r0 = P.mondo?.pedone?.d?.rotta; for (const g of P.gruppi) if (g.pronto) for (const p of g.gente) { const dx = p.rif.x - x, dz = p.rif.z - z, lontano = Math.hypot(dx, dz), l = lontano + (r0 === undefined ? 0 : 0.7 * (1 - Math.cos(Math.atan2(dx, -dz) - r0))) /* fra due arrabbiati conta quello che guardi */; if (lontano >= 2.2 || l >= D || p.rif.bambino || p.rif.stato !== 'festa' || p.allarme) continue; const r = rancore(P, p); if (Math.max(r.mio, r.voce) < 0.13) continue; D = l; m = p } if (!m) return null; const chi = chiE(m), o = { x: m.rif.x, z: m.rif.z, r: 2.2, prima: 0.2 }
   if (P.t - (F.scuse.get(chi) ?? -1e9) >= FAVORI.scuse) return (F.q = { ...o, nome: 'Chiedi scusa', figura: 'fumetto', fai: () => davanti(P, m, 1.25, () => scusa(P, m)) })
   if (P.t - (F.scuse.get(chi) ?? 0) > 3 && m.gruppo.nome !== 'paese' && P.t - (F.pagato.get(chi) ?? -1e9) >= 3600) { if (typeof document !== 'undefined') pronti(); return (F.q = { ...o, nome: `Offri da bere · ${FAVORI.prezzo} monete`, figura: 'moneta', fai: () => davanti(P, m, 1.25, () => ripara(P, m, paga)) }) } return null
