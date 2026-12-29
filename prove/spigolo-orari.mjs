@@ -11,7 +11,7 @@ p.on('console', (m) => { if (/Metal command buffer|context lost|CONTEXT_LOST/i.t
 const nomi = [], foto = async (nome) => { if (persa) return; const u = await p.evaluate(() => __d.foto()); if (persa) return; nomi[n] = `orari-${ver}-${String(n).padStart(3, '0')}-${nome}.jpg`; writeFileSync(`${dir}/${nomi[n++]}`, Buffer.from(u.split(',')[1], 'base64')) }
 /** Una striscia: k foto ogni `ogni` secondi di gioco. */
 const striscia = async (nome, k, ogni) => { for (let i = 0; i < k; i++) { const t = await p.evaluate(() => __d.P.t); await foto(nome); await p.evaluate((t) => __d.fino(t), t + ogni) } }
-const scena = async (nome, f) => { if (SOLO && !SOLO.test(nome)) return; for (let volta = 0; volta < 2; volta++) { const da = n; if (persa) { persa = false; await apri() } await una(nome, f); if (!persa) return; for (let k = da; k < n; k++) rmSync(`${dir}/${nomi[k]}`, { force: true }) } dico(false, nome + ': la scheda grafica è caduta due volte, niente foto') }
+const scena = async (nome, f) => { if (SOLO && !SOLO.test(nome)) return; for (let volta = 0; volta < 2; volta++) { const da = n; for (let k = 0; persa && k < 3; k++) { persa = false; try { await apri() } catch { persa = true } } await una(nome, f); if (!persa) return; for (let k = da; k < n; k++) rmSync(`${dir}/${nomi[k]}`, { force: true }) } dico(false, nome + ': la scheda grafica è caduta due volte, niente foto') }
 const una = async (nome, f) => { nota(`— ${nome}`); try { await p.evaluate(() => __d.azzera()); await f(); const m = await p.evaluate(() => __d.misure()); tutto[nome] = m; nota(JSON.stringify(m)) } catch (e) { dico(false, nome, e.stack?.split('\n').slice(0, 2).join(' | ')) } }
 async function apri() {
   await p.goto(`http://127.0.0.1:${E.PORTA ?? 5410}/`); await p.waitForFunction('window.__s?.scena && document.body.dataset.vivo', { timeout: 180000 })
@@ -44,7 +44,7 @@ async function apri() {
   }, LIV); if (i.errore) throw new Error(i.errore); nota(JSON.stringify(i)); dico(i.livello === LIV && i.fuori > 5, 'in partita, a piedi in paese', `${i.fuori} per strada`)
 }
 try {
-  await apri(); if (persa) { persa = false; await apri() }
+  for (let k = 0; ; k++) { persa = false; try { await apri(); if (!persa) break } catch (e) { if (k > 2) throw e; nota('si riapre:', e.message) } if (k > 2) break } // all'apertura la scheda dei Mac cade spesso
   const posti = await p.evaluate(() => {
     const D = __d, M = D.M, G = window.__gentePista = D.S.gente ?? D.S.R.extra.gente ?? D.S.R.gente, Q = G?.quanta, y = (x, z) => M.altezza(x, z); D.lista = G
     D.orari = (si) => { const g = D.V.giornata; delete g.tocca; if (!si) g.tocca = () => true; if (Q) { delete Q.adesso; delete Q.ora; if (!si) { Object.defineProperty(Q, 'adesso', { configurable: true, get: () => 1 }); Object.defineProperty(Q, 'ora', { configurable: true, get: () => 11 }) } } }
