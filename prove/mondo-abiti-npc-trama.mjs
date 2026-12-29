@@ -102,7 +102,7 @@ if(process.argv.includes('--cursore')) for(const [q,numero] of [[g,4],[persona('
   for(let i=0;i<q.n;i++){
     if(tipo(i)!==2 || tipo(i-1)!==1) continue
     for(let j=i-40;j<i+20;j++)assert.deepEqual(pesi(q,j),pesi(q,i))
-    assert(pos(q,i).distanceTo(pos(q,i+1))>.007)
+    assert(pos(q,i+7).distanceTo(pos(q,i+10))>.007)
     prese++
   }
   assert.equal(prese,numero)

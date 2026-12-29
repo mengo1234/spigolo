@@ -1,4 +1,4 @@
-import { cursoreTecnico } from './abiti-npc-trama.js'
+import { cursoreTecnico, risvoltoCollo, raccordaCollo } from './abiti-npc-trama.js'
 import { chiudiGhetta } from './ghetta-vicina.js'
 import { tagliaGiacca, presaOrlo, foderaGiacca, ripiegaGiacca } from './abiti-npc-giacca.js'
 // La sartoria: prende un capo liscio e, solo per chi è vicino, lo infittisce, ci scolpisce le pieghe, dà spessore ai bordi e ci cuce zip, cursori e linguette.
@@ -321,6 +321,10 @@ export function* cuciCapo(B, z, nome, scala, aggiunte) {
       const A = V[q], d = uni(D.get(gr[q])), n = A.n
       const P = [[.0022, -.0004, .8, .6], [.0030, -.0022, 1, -.1], [.0014, -.0040, .4, -.9], [-.0220, -.0046, 0, -1]]
       const r = [q, ...P.map(([x, y, a, b], i) => {
+        if (guscio && A.p[1] > 1.48) {
+          const interno = risvoltoCollo(A.p, i)
+          return agg(A, interno.p, interno.n, { fod: i === 3 })
+        }
         if (guscio && A.p[1] < .90) {
           const interno = foderaGiacca(A.p, i)
           return agg(A, interno.punto, uni(interno.n), { fod: i > 0 })
@@ -345,15 +349,15 @@ export function* cuciCapo(B, z, nome, scala, aggiunte) {
     if (c.tesa) { const P = file.map((r) => r.map((q) => q.p)), w = 3; file.forEach((r, i) => r.forEach((q, j) => { const a = [0, 0, 0]; let k = 0; for (let d = -w; d <= w; d++) { const o = P[i + d]?.[j]; if (o) { k++; a[0] += o[0]; a[1] += o[1]; a[2] += o[2] } } const g = a.map((x) => x / k), su = dot(meno(q.p, g), q.n); q.p = più(su > 0 ? q.p : g, q.n, .0032) })) }
     for (let i = 0; i < file.length; i++) { const r = file[i]; const me = r[r.length >> 1]; if (pp) l += Math.hypot(...meno(me.p, pp)); pp = me.p; const lato = uni(meno(r[r.length - 1].p, r[0].p)), fine = i === 0 || i === file.length - 1 ? .25 : 1
       const q = r.map((a, j) => { const s0 = j ? prof[j][1] - prof[j - 1][1] : prof[1][1] - prof[0][1], s1 = j < prof.length - 1 ? prof[j + 1][1] - prof[j][1] : s0, x0 = j ? prof[j][0] - prof[j - 1][0] : 1, x1 = j < prof.length - 1 ? prof[j + 1][0] - prof[j][0] : 1, pe = (s0 / (x0 || .1) + s1 / (x1 || .1)) / 2; return cosa({ ...a, o: me.o, w: me.w }, che, (prof[j][0] - prof[0][0]) / w, l, uni(più(a.n, lato, -pe * .7)), prof[j][1] / 1000 * fine) })
-      if (prima) for (let j = 0; j < q.length - 1; j++) { lati(prima[j], prima[j + 1], q[j]); lati(prima[j + 1], q[j + 1], q[j]) } prima = q; capo ??= { me, lato }; capo.fine = { me, lato, l } } return capo }
-  const scatola = (q, avanti, lato, [x, y, zz], [cx, cy, cz], che) => { const n = q.n, F = [[n, avanti, lato, zz, y, x], [avanti, n, lato, y, zz, x], [avanti.map((a) => -a), n, lato, y, zz, x], [lato, n, avanti, x, zz, y], [lato.map((a) => -a), n, avanti, x, zz, y]], ce = più(più(più(q.p, avanti, cy), lato, cx), n, cz); for (const [nn, a, b, d, da, db] of F) { const c4 = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => agg({ ...q, t: 0 }, più(più(più(ce, nn, d / 2), a, i * da / 2), b, j * db / 2), uni(più(nn, più(a.map((r) => r * i), b, j), .22)), { s: 13, u: (che + .5) / 8, v: .1 })); lati(c4[0], c4[1], c4[2]); lati(c4[0], c4[2], c4[3]) } }
-  const cursore = (E, verso, gr = 1) => cursoreTecnico(E, verso, gr, scatola)
-  yield; if (c.zip) cursore(striscia(.25, .034, .25, .600, [[-12, .1], [-11, 1.5], [-6.5, 1.9], [-3.6, 1.7], [-2.6, .9], [0, 1.6], [2.6, .9], [3.6, 1.7], [6.5, 1.9], [11, 1.5], [12, .1]], 0), 1, 1.1)
-  for (const [a, b, d, e] of c.tasche ?? []) cursore(striscia(a, b, d, e, [[-7.5, .1], [-6.5, 1.5], [-3.2, 1.8], [-2.2, .7], [0, 1.3], [2.2, .7], [3.2, 1.8], [6.5, 1.5], [7.5, .1]], 0), 1, .85)
+      if (prima) for (let j = 0; j < q.length - 1; j++) { lati(prima[j], prima[j + 1], q[j]); lati(prima[j + 1], q[j + 1], q[j]) } prima = q; capo ??= { me, lato }; capo.fine = { me, lato, l } } if (capo) capo.file = file; return capo }
+  const cursore = (E, gr) => cursoreTecnico(E, gr, agg, lati, c.tesa)
+  yield; if (c.zip) cursore(striscia(.25, .034, .25, .600, [[-12, .1], [-11, 1.5], [-6.5, 1.9], [-3.6, 1.7], [-2.6, .9], [0, 1.6], [2.6, .9], [3.6, 1.7], [6.5, 1.9], [11, 1.5], [12, .1]], 0), 1.1)
+  for (const [a, b, d, e] of c.tasche ?? []) cursore(striscia(a, b, d, e, [[-7.5, .1], [-6.5, 1.5], [-3.2, 1.8], [-2.2, .7], [0, 1.3], [2.2, .7], [3.2, 1.8], [6.5, 1.5], [7.5, .1]], 0), .85)
   if (c.polsi) for (const [a, b] of [[.228, .300], [.728, .800]]) striscia(a, .9515, b, .9515, [[-12, .1], [-11.4, 2.4], [-9, 3], [0, 3.2], [9, 3], [11.4, 2.4], [12, .1]], 2)
   // Il generatore offline ricava i pannelli dalla stessa superficie già cucita.
   if (aggiunte) yield* aggiunte(V, T, nome, c, su, agg, lati)
   if (nome === 'giacca' || nome === 'piumino') {
+    raccordaCollo(V,T)
     for (let i=0; i<V.length; i++) {
       if (i%500===0) yield
       if (V[i].p[1]<.88) ripiegaGiacca(V[i])
