@@ -70,6 +70,25 @@ function taglioCalzoni(q) {
   const rotula = G(y, .484, .094) * retro * S(.31, .40, y) * (1 - S(.55, .60, y))
   p[0] += lato * .105 * S(0, .051, x) * (x - .109) * rotula
   p[2] += .065 * (z - .016) * rotula
+  // Il bordo esterno non rientra tra rotula e quadricipite. Conserva
+  // l'appoggio della pezza anteriore e sfuma prima della tasca laterale.
+  const fianco = S(.002, .068, x) * (1 - S(.012, .049, z))
+  const latoLibero = 1 - S(.580, .630, y) * S(-.085, -.037, z)
+  const coscia = G(y,.554,.080) * S(.398,.495,y) * (1 - S(.615,.734,y))
+  const polpaccio = G(y,.364,.057) * S(.31,.345,y)
+  const radiale = Math.max(-1, Math.min(1, (x-.107)/.071))
+  // La cucitura interna ha meno agio. Lascia libero il cavallo e
+  // interrompi il rialzo prima che le gambe si tocchino.
+  p[0] += lato * radiale * fianco * latoLibero * (
+    coscia * (.005 + .007 * S(.104,.170,x)) + .005 * polpaccio)
+  // Sagoma posteriore continua dal gluteo alla piega del ginocchio.
+  // Il colmo del polpaccio resta distinto dalla parte convessa della coscia.
+  const posteriore = 1 - S(-.076, -.016, z)
+  const pieno = G(y,.586,.100) * S(.442,.523,y) * (1 - S(.650,.765,y))
+  const cavo = G(y,.457,.049) * S(.31,.39,y)
+  p[2] -= posteriore * S(.010,.060,x) *
+    (.014 * pieno + .006 * polpaccio + .003 * cavo)
+
   // La piega centrale risale fra due volumi distinti. Evitare uno
   // scalino fra il sottogluteo e l'inizio della coscia.
   const seduta = G(y, .709, .104) * retro * interno * (1 - S(.78, .87, y))
