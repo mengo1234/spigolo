@@ -4,6 +4,8 @@ import { execFileSync } from 'node:child_process'
 import { Vector3 } from 'three'
 const hook=registerHooks({load(url,c,next){
   const m=next(url,c)
+  if(url.endsWith('/dorso-sagome.js?scapole'))
+    m.source=execFileSync('git',['show','9851413d:src/dorso-sagome.js'],{encoding:'utf8'})
   if(url.endsWith('?original')){
     const f=url.split('/').pop().split('?')[0]
     m.source=execFileSync('git',['show','31238c81:src/'+f],{encoding:'utf8'})
@@ -21,6 +23,7 @@ const {VICINI,cuci,datiOssa:D}=await import('../src/persone-corpo.js')
 const {persona}=await import('../strumenti/tute-officina.mjs')
 const iniziale=await import('../src/maniche-sagome.js?original')
 const vecchio=await import('../src/dorso-sagome.js?original')
+const scapole=await import('../src/dorso-sagome.js?scapole')
 hook.deregister()
 function figurante(id,taglia){
   const C=officina.CORPI[taglia]
@@ -46,7 +49,7 @@ function leggera(J,C,lod,prima){
   const A=nuovoBanco()
   const {tagli}=sezioniGiacca(tagliBusto(lod),BANDE_BUSTO[lod],lod)
   const L=lineaBusto(J,C),lati=[18,10,6][lod]
-  const raggi=prima ? vecchio.dorsoSagoma(J,C,tab) : L.raggi
+  const raggi=prima==='scapole' ? scapole.dorsoSagoma(J,C,tab) : prima ? vecchio.dorsoSagoma(J,C,tab) : L.raggi
   const zona=k=>k,uv=(u,t)=>[u,t]
   tubo(A,{tagli,lati,centro:L.centro,assi:L.assi,raggi,zona,uv,posa:(t,a,v,c)=>orloGiacca(J,C,t,a,v,c)})
   const limite=A.Z.length
@@ -86,12 +89,16 @@ for(const lod of [0,1,2]){
     const serie=ordine.map(k=>{
       const J=sarto.giunti(mosse[k])
       const a=leggera(J,C,lod,true),b=leggera(J,C,lod,false)
+      const storico=leggera(J,C,lod,'scapole')
       for(const f of ['I','Z','U'])assert.deepEqual(a.A[f],b.A[f])
       for(let i=0;i<b.v.length;i++){
         const d=b.v[i].distanceTo(a.v[i]),t=b.A.U[2*i+1]
         assert(Number.isFinite(d))
         if(i<b.limite){
-          if(t<=.48||t>=.89)assert.equal(d,0)
+          // Le scapole conservano la finestra originale. La nuova piega
+          // si sovrappone solo fra .48 e .55 e non muove il bordo inferiore.
+          if(t<=.48||t>=.89)assert.equal(storico.v[i].distanceTo(a.v[i]),0)
+          if(t<=.21||t>=.55)assert.equal(b.v[i].distanceTo(storico.v[i]),0)
           dorso=Math.max(dorso,d)
         }else{
           if(t<=.14||t>=.72)assert.equal(d,0)
