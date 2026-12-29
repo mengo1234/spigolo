@@ -77,3 +77,8 @@ Da guardare nelle foto del Mac: niente di questo è ancora visto in partita.
 - `spigolo-stazioni.mjs` ha dieci viste `vero-*` nel gioco intero; il giro fallisce se il livello non è quello chiesto.
 - **Tornelli, cassa, casotto**: tolte tutte le facce coincidenti di colore diverso (erano 14 gruppi sui pannelli e sulla cassa); bande più staccate dal pannello. Vale per tutte le stazioni. Restano alcune facce di testa coincidenti nella sala macchine, in alto e al buio.
 - **Pedana d'imbarco** di Saxner: scivoli di gomma fino alla neve, pettini, bulloni, bordo giallo, gomma a coste. Tetto della prova alzato a 236.000 e 271.000 triangoli per questo pezzo.
+
+**Chiusura (29 dicembre)**
+- Fatto: Saxner punti 1-7, pedana, tornelli; Rinneralm a valle con portale di larice. Prove Node a posto; foto di studio di Saxner (e74e8dfb) guardate in parte: cartelli, divieto, casetta e fianco buoni, neve del plinto migliore ma col bordo ancora un po' visibile.
+- Non visto in partita: niente. Nel giro 52407605374 le dieci foto `vero-*` sono nere, prima e dopo: posa sbagliata che manda in NaN velocità e camera nella prima scena, più un errore Metal. La posa è corretta ma non riprovata; il conteggio dei triangoli dà 0. Pedana, tornelli e Rinneralm mai fotografati.
+- Prossimo passo: un giro `dopo`; se le `vero-*` restano nere, cercare l'errore Metal. Poi rete arancio e bordo della neve al plinto.
