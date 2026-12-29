@@ -14,12 +14,16 @@ const acceso = !!E.CI /* sul Mac il giro ha già acceso il gioco giusto su PORTA
 const errori = new Set(), dati = {}; let b = null
 try {
   if (!acceso && await fetch(`http://127.0.0.1:${porta}/${segno}`).then((r) => r.text()) !== segno) throw new Error('il codice servito non è di questa cartella')
-  b = await puppeteer.launch({ executablePath: E.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 280000, args: ['--enable-gpu', `--use-angle=${E.ANGOLO ?? 'd3d11'}`, '--ignore-gpu-blocklist'] }); const p = await b.newPage(); await p.setViewport({ width: 640, height: 360 })
+  b = await puppeteer.launch({ executablePath: E.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 280000, ...(E.PROFILO ? { userDataDir: E.PROFILO } : {}), args: ['--enable-gpu', `--use-angle=${E.ANGOLO ?? 'd3d11'}`, '--ignore-gpu-blocklist'] }); const p = await b.newPage(); await p.setViewport({ width: 640, height: 360 })
   p.on('pageerror', (e) => errori.add(String(e.stack ?? e).slice(0, 400))); p.on('console', (m) => { const t = m.text(); if (/Shader Error|ERROR:/.test(t)) errori.add('programma grafico: ' + (t.match(/ERROR:.*/)?.[0] ?? t.slice(0, 300))) })
   await p.goto(`http://127.0.0.1:${porta}/prove/visi-studio.html`); await p.waitForFunction('window.pronto', { timeout: 120000 })
   const foglio = async (n, chi, o) => { const q = await p.evaluate((c, o) => window.foglio(c, o), chi, o); writeFileSync(join(dove, n + '.jpg'), Buffer.from(q.u.split(',')[1], 'base64')); dati[n] = q.dati }
   for (const k in F) if (parti.includes(k)) { await foglio(k + '-50', F[k], { dist: .5 }); await foglio(k + '-1m', F[k], { dist: 1, giu: .09, angoli: [0, 45, 135] }) }
   if (parti.includes('berretti')) await foglio('berretti-1m', [...DONNE, ...UOMINI, ...VECCHI], { dist: .8, nuda: false, lato: [240, 300], giu: .03 })
+  if (parti.includes('caso')) { // dodici passanti presi a caso, vestiti come in strada, a un metro: il dado sceglie, noi no
+    let d = +(E.DADO ?? 20261229); const caso = (n) => (d = d * 48271 % 2147483647) % n, T = ['sciatore', 'sciatrice', 'piumino', 'montanaro', 'tirolese', 'dirndl', 'anni80', 'cameriere', 'cameriera', 'nonno', 'nonna', 'bambino', 'bambina', 'maestro'], Q = Array.from({ length: 12 }, () => [T[caso(T.length)], 1 + caso(300)])
+    for (const [i, n] of ['a', 'b', 'c'].entries()) await foglio('caso-' + n, Q.slice(i * 4, i * 4 + 4), { dist: 1, nuda: false, lato: [480, 560], giu: .03, angoli: [8, 50] })
+  }
   if (parti.includes('facce')) for (const f of ['allegria', 'paura', 'stima']) await foglio('facce-' + f, [...DONNE.slice(0, 4), ...VECCHI].map(([t, s]) => [t, s, f]), { dist: .5, angoli: [20], lato: [260, 320] })
   if (parti.includes('costo')) for (const [t, s] of [DONNE[0], DONNE[1], UOMINI[0]]) for (const d of [.5, 1]) { const [a, z] = await p.evaluate((...q) => window.costo(...q), t, s, d); (dati.costo ??= []).push({ tipo: t, seme: s, dist: d, ms: +(a - z).toFixed(2), scena: +z.toFixed(2) }) }
 } catch (e) { errori.add(String(e.stack ?? e).slice(0, 500)) } finally { await b?.close().catch(() => {}); rmSync(segno, { force: true }); await server?.close() }
