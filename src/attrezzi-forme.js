@@ -107,9 +107,40 @@ export function normali(P, N, I, da = 0) {
   for (let i = da; i < N.length; i += 3) { const l = Math.hypot(N[i], N[i + 1], N[i + 2]) || 1; N[i] /= l; N[i + 1] /= l; N[i + 2] /= l }
 }
 
+/** Per chi si guarda da un palmo: le sezioni di un corpo passano una nell'altra con una curva che non supera mai le misure date (così gli
+ *  incastri restano quelli), i tratti dritti non si toccano, e i due capi hanno il bordo tondo invece dello spigolo vivo. */
+export function raccorda(sez, tappi = true) {
+  const n = sez.length, S = sez.map((s) => [s[0], s[1], s[2], s[3], s[4] ?? 0]); if (n < 2) return S
+  const verso = Math.sign(S[n - 1][0] - S[0][0]) || 1, X = S.map((s) => s[0] * verso), M = S.map(() => [0, 0, 0, 0, 0])
+  for (let k = 1; k < 5; k++) for (let i = 1; i < n - 1; i++) { const h0 = X[i] - X[i - 1], h1 = X[i + 1] - X[i], a = (S[i][k] - S[i - 1][k]) / h0, b = (S[i + 1][k] - S[i][k]) / h1; if (h0 > 1e-6 && h1 > 1e-6 && a * b > 0) M[i][k] = 3 * (h0 + h1) / ((2 * h1 + h0) / a + (h1 + 2 * h0) / b) }
+  for (let k = 1; k < 5; k++) if (n > 2) for (const [e, i] of [[0, 1], [n - 1, n - 2]]) { const h = Math.abs(X[i] - X[e]), d = (S[i][k] - S[e][k]) / (X[i] - X[e] || 1e-9), m = 1.5 * d - 0.5 * M[i][k]; M[e][k] = h < 1e-6 || m * d <= 0 ? 0 : Math.abs(m) > 3 * Math.abs(d) ? 3 * d : m } else M[0][k] = M[1][k] = (S[1][k] - S[0][k]) / (X[1] - X[0] || 1e-9)
+  const fra = (i, t) => { const h = X[i + 1] - X[i], t2 = t * t, t3 = t2 * t; return [verso * (X[i] + h * t), ...[1, 2, 3, 4].map((k) => S[i][k] * (2 * t3 - 3 * t2 + 1) + M[i][k] * h * (t3 - 2 * t2 + t) + S[i + 1][k] * (3 * t2 - 2 * t3) + M[i + 1][k] * h * (t3 - t2))] }
+  const R = []
+  for (let i = 0; i < n - 1; i++) {
+    R.push(S[i]); let storto = 0; for (const t of [0.25, 0.5, 0.75]) { const q = fra(i, t); for (let k = 1; k < 5; k++) storto = Math.max(storto, Math.abs(q[k] - (S[i][k] + (S[i + 1][k] - S[i][k]) * t))) }
+    const passi = storto > 0.0022 ? 4 : storto > 0.001 ? 3 : storto > 0.0003 ? 2 : 1; for (let j = 1; j < passi; j++) R.push(fra(i, j / passi))
+  }
+  R.push(S[n - 1]); if (!tappi) return R
+  for (const capo of [0, 1]) { // il bordo tondo dei capi
+    const L = capo ? R.reverse() : R, [z, w, b, a, x] = L[0], lungo = Math.abs(L[1][0] - z), d = Math.sign(L[1][0] - z), r = Math.min(0.0016, w * 0.3, (a - b) * 0.24, lungo * 0.6); if (r < 0.0003) { if (capo) R.reverse(); continue }
+    const t = r / lungo, q = L[1].map((v, k) => L[0][k] + (v - L[0][k]) * t), dentro = (p, k, zz) => [zz, p[1] - k, p[2] + k, p[3] - k, p[4]]
+    L.splice(0, 1, dentro([z, w, b, a, x], r, z), dentro([z, w, b, a, x], r * 0.3, z + d * r * 0.3), q); if (capo) R.reverse()
+  }
+  return R
+}
+/** Un cilindro con lo smusso sui due bordi, come esce dal tornio; asse y, centrato. */
+function tornito(r0, r1, h, n, posato = false) { // posato: sotto non si vede, e non si fa
+  const c = Math.min(0.0009, Math.min(r0, r1) * 0.24, h * 0.3), P = [], N = [], U = [], I = [], pend = (r0 - r1) / h, q = Math.SQRT1_2
+  // raggio, quota, normale: ogni riga ha la sua luce, così lo smusso si legge e il fianco resta dritto
+  const giri = [[0, -h / 2, 0, -1], [r0 - c, -h / 2, 0, -1], [r0 - c * 0.3, -h / 2 + c * 0.3, q, -q], [r0, -h / 2 + c, 1, pend], [r1, h / 2 - c, 1, pend], [r1 - c * 0.3, h / 2 - c * 0.3, q, q], [r1 - c, h / 2, 0, 1], [0, h / 2, 0, 1]].slice(posato ? 3 : 0)
+  const inizio = []
+  for (const [r, y, nr, ny] of giri) { inizio.push(P.length / 3); for (let j = 0; j < (r ? n + 1 : n); j++) { const a = j / n * Math.PI * 2, l = Math.hypot(nr, ny); P.push(r * Math.sin(a), y, r * Math.cos(a)); N.push(nr * Math.sin(a) / l, ny / l, nr * Math.cos(a) / l); U.push(j / n, y / h + 0.5) } }
+  for (let i = 0; i < giri.length - 1; i++) for (let j = 0; j < n; j++) { const a = inizio[i] + j, b = a + 1, d = inizio[i + 1] + j, e = d + 1; if (giri[i][0] > 0) I.push(a, b, giri[i + 1][0] ? e : d); if (giri[i + 1][0] > 0) I.push(a, e, d) }
+  const g = new THREE.BufferGeometry(); for (const [k, a, m] of [['position', P, 3], ['normal', N, 3], ['uv', U, 2]]) g.setAttribute(k, new THREE.Float32BufferAttribute(a, m)); g.setIndex(I); return g
+}
 /** Il banco dei pezzi piccoli: ognuno col suo materiale (COSA) e il suo colore, e alla fine una maglia sola. `freno`: pezzi che si aprono quando lo scarpone esce (terza forma). */
 export class Officina {
-  constructor(livello = 0) { this.livello = livello; this.P = []; this.N = []; this.U = []; this.C = []; this.T = []; this.I = []; this.F = []; this.W = []; this.muovi = null; this.pesa = 0; this.M = new THREE.Matrix4(); this.pila = [] }
+  constructor(livello = 0, fino = false) { this.livello = livello; this.fino = fino && !livello; this.P = []; this.N = []; this.U = []; this.C = []; this.T = []; this.I = []; this.F = []; this.W = []; this.muovi = null; this.pesa = 0; this.M = new THREE.Matrix4(); this.pila = [] }
   /** Quello che si monta dentro `fai` nasce in un punto di una superficie: x lungo a, y in fuori (la normale), z lungo b. */
   sopra({ p, n, a }, fai) { const z = new THREE.Vector3().crossVectors(a, n).normalize(), x = new THREE.Vector3().crossVectors(n, z); this.pila.push(this.M.clone()); this.M.multiply(new THREE.Matrix4().makeBasis(x, n, z).setPosition(p)); fai(); this.M = this.pila.pop() }
   /** Quello che si monta dentro `fai` sta in un sistema spostato e girato. */
@@ -138,6 +169,7 @@ export class Officina {
   }
   /** Corpo sagomato lungo z: sezioni [z, mezza larghezza, basso, alto, spostato di lato], con gli angoli tondi quanto dice `e` (1 ellisse, 0,3 quasi quadrato). */
   corpo(sez, cosa, colore, { e = 0.45, lati = 16, tappi = true } = {}) {
+    if (this.fino) { const grosso = Math.max(...sez.map((s) => Math.min(s[1], (s[3] - s[2]) / 2))); sez = raccorda(sez, tappi); lati = Math.min(24, Math.ceil(lati * (e < 0.3 || grosso < 0.008 ? 1 : 1.3) / 4) * 4) } // lastre e nervature sottili non hanno bisogno di altre facce
     lati = this.livello === 2 ? Math.max(6, lati >> 1) : lati; const P = [], N = [], I = [], k = lati + 1, pot = (v) => Math.sign(v) * Math.abs(v) ** e
     for (const [z, w, y0, y1, x = 0] of sez) for (let j = 0; j <= lati; j++) { const a = j / lati * Math.PI * 2; P.push(x + pot(Math.cos(a)) * w, (y0 + y1) / 2 + pot(Math.sin(a)) * (y1 - y0) / 2, z); N.push(0, 0, 0) }
     const avanza = sez.at(-1)[0] > sez[0][0]
@@ -146,15 +178,28 @@ export class Officina {
     if (tappi) for (const [i, v] of [[0, avanza ? -1 : 1], [sez.length - 1, avanza ? 1 : -1]]) { const da = P.length / 3, [z, , y0, y1, x = 0] = sez[i]; for (let j = 0; j < lati; j++) { const q = (i * k + j) * 3; P.push(P[q], P[q + 1], P[q + 2]); N.push(0, 0, v) } P.push(x, (y0 + y1) / 2, z); N.push(0, 0, v); for (let j = 0; j < lati; j++) { const a = da + j, b = da + (j + 1) % lati; I.push(...(v > 0 ? [da + lati, a, b] : [da + lati, b, a])) } }
     return this.aggiungi(P, N, I, cosa, colore)
   }
+  /** Una riga sulla pelle di un `corpo` (la giunta fra due mezzi gusci, un filetto): stesse sezioni, stesso `e`, all'angolo `a`, fra due quote. */
+  riga(sez, e, a, z0, z1, r, cosa, colore) {
+    if (!this.fino) return this
+    const pot = (v) => Math.sign(v) * Math.abs(v) ** e, punti = raccorda(sez, false).filter(([z]) => z >= Math.min(z0, z1) && z <= Math.max(z0, z1)).map(([z, w, b, t, x]) => [x + pot(Math.cos(a)) * w, (b + t) / 2 + pot(Math.sin(a)) * (t - b) / 2, z])
+    return punti.length < 2 ? this : this.filo(punti, r, cosa, colore, { lati: 4, passi: Math.max(5, Math.round(punti.length * 1.1)) })
+  }
+  /** Il marchio inventato delle nostre montagne: due cime, stampate piane. In un piano x–z, la cima verso −z; `s`: mezza larghezza. */
+  cime(s, cosa, colore) {
+    if (!this.fino) return this
+    const T = [[-1, 0.5, -0.28, -0.62, 0.02, -0.02, -0.3, 0.5], [0, 0.5, 0.42, -0.28, 1, 0.5, 1, 0.5]], P = [], N = [], I = []
+    for (const t of T) { const k = P.length / 3; for (let i = 0; i < 8; i += 2) { P.push(t[i] * s, 0, t[i + 1] * s); N.push(0, 1, 0) } I.push(k, k + 2, k + 1, k, k + 3, k + 2) }
+    return this.aggiungi(P, N, I, cosa, colore)
+  }
   /** Cilindro fra due punti, coi tappi. */
   tondo(A, B, r, cosa, colore, lati = 10, r2 = r) {
-    const a = new THREE.Vector3(...A), b = new THREE.Vector3(...B), d = b.clone().sub(a), g = new THREE.CylinderGeometry(r2, r, d.length(), this.livello === 2 ? Math.max(5, lati >> 1) : lati), q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()), e = new THREE.Euler().setFromQuaternion(q), m = a.add(b).multiplyScalar(0.5)
+    const a = new THREE.Vector3(...A), b = new THREE.Vector3(...B), d = b.clone().sub(a), g = this.fino && lati > 6 && Math.min(r, r2) > 0.0022 ? tornito(r, r2, d.length(), Math.min(24, Math.round(lati * (r > 0.006 ? 0.375 : 0.29)) * 4)) : new THREE.CylinderGeometry(r2, r, d.length(), this.livello === 2 ? Math.max(5, lati >> 1) : lati), q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()), e = new THREE.Euler().setFromQuaternion(q), m = a.add(b).multiplyScalar(0.5)
     return this.metti(g, cosa, colore, m.x, m.y, m.z, e.x, e.y, e.z)
   }
   /** Tondino piegato lungo i punti. */
-  filo(punti, r, cosa, colore, { lati = 6, passi = 18, chiuso = false, teso = 0.5 } = {}) { const k = [1, 0.7, 0.45][this.livello]; return this.metti(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(punti.map((p) => new THREE.Vector3(...p)), chiuso, 'catmullrom', teso), Math.max(4, Math.round(passi * k)), r, this.livello === 2 ? 4 : lati, chiuso), cosa, colore) }
+  filo(punti, r, cosa, colore, { lati = 6, passi = 18, chiuso = false, teso = 0.5 } = {}) { const k = [1, 0.7, 0.45][this.livello]; return this.metti(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(punti.map((p) => new THREE.Vector3(...p)), chiuso, 'catmullrom', teso), Math.max(4, Math.round(passi * k * (this.fino ? 1.3 : 1))), r, this.livello === 2 ? 4 : this.fino && r > 0.001 ? lati + 3 : lati, chiuso), cosa, colore) }
   /** Vite a testa svasata con l'impronta. */
-  vite(x, y, z, r = 0.0042, colore = 0xb9bfc6) { if (this.livello === 2) return this; this.metti(new THREE.CylinderGeometry(r * 0.86, r, 0.0016, 10), COSA.metallo, colore, x, y + 0.0008, z); this.metti(new THREE.CylinderGeometry(r * 0.44, r * 0.44, 0.0003, 6), COSA.gomma, 0x0b0c0e, x, y + 0.00175, z); return this }
+  vite(x, y, z, r = 0.0042, colore = 0xb9bfc6) { if (this.livello === 2) return this; this.metti(this.fino ? tornito(r, r * 0.9, 0.0016, 14, true) : new THREE.CylinderGeometry(r * 0.86, r, 0.0016, 10), COSA.metallo, colore, x, y + 0.0008, z); this.metti(new THREE.CylinderGeometry(r * 0.44, r * 0.44, 0.0003, 6), COSA.gomma, 0x0b0c0e, x, y + 0.00175, z); return this }
   /** Fascia che passa per i punti: larga (lungo z, o come dice t) e spessa; `cuciture`: il bordo ha il filo a vista. */
   fascia(punti, larga, spessa, cosa, colore, passi = 26) {
     passi = Math.round(passi * [1, 0.7, 0.45][this.livello]); const c = new THREE.CatmullRomCurve3(punti.map((p) => new THREE.Vector3(...p))), L = c.getLength(), P = [], N = [], U = [], Q = [], I = [], prof = [[-1, -0.55], [-0.94, 0.6], [-0.6, 1], [0, 1.12], [0.6, 1], [0.94, 0.6], [1, -0.55], [0.7, -1], [-0.7, -1]], k = prof.length + 1
