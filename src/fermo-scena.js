@@ -117,7 +117,13 @@ export class Fermo {
   /** Prima di ogni passo dei carabinieri. */
   prima(S, dt, A) {
     this.S = S; this.memoria(); this.t += dt; passaTempo(this.M, dt); this.reati = this.reati.filter((r) => this.t - r.t < 180); if (this.C.caccia.stato === 'insegue' && !this.C.arresto) { if ((this.corsa = (this.corsa ?? 0) + dt) > 9 && S.d?.v > 5) this.nota('fuga', 2) } else if (!this.C.caccia.stelle) this.corsa = 0
+    if (this.attesa || this.reati.length || this.C.caccia.stelle) this.cuce()
     if (this.attesa) { this.attesa.t += dt; if (!this.prova(S, A) && this.attesa?.t > 12) { for (const r of this.attesa.reati) this.nota(r.tipo, r.visto, this.attesa); this.attesa = null } }
+  }
+  /** I corpi veri si cuciono prima, appena c'è qualcosa da chiedere: a scena cominciata il primo gesto li troverebbe ancora leggeri. Uno per volta, li tiene il gioco. */
+  cuce() {
+    const C = this.C, V = C.veri; if (!V?.chiedi || !V.tutti || !C.pronti || V.inCorso?.size) return; const A = C.agenti ?? (this.agenti(), C.agenti), quali = C.caccia.unita.filter((u) => !u.terra && u.f && (u.tipo === 'sci' || u.tipo === 'moto')).slice(0, 2).map((u) => (u.ronda ? (u.ronda.da.taglia === 4 ? 2 : 0) : u.f.i % 3)), voluti = quali.length ? quali : [0, 2]
+    for (const i of new Set(voluti)) if (V.tutti.filter((o) => o.nome === A[i].nome).length < voluti.filter((q) => q === i).length && !V.liberi.some((o) => o.nome === A[i].nome)) return void V.chiedi(A[i].nome, A[i])
   }
   /** Skipass sospeso: in seggiovia si sale lo stesso, ma si paga la corsa. */
   biglietto(S, A) { const s = S.giro?.salita; if (!s || s === this.pagata) return; this.pagata = s; this.memoria(); if (this.M.skipass > 0) { const m = Math.min(5, this.io.monete ?? 0); if (m) A.moneta?.(-m); A.avviso?.(m ? `Skipass sospeso: corsa a ${m} monete` : 'Skipass sospeso: per stavolta si sale', 'info', 2600) } }
@@ -173,12 +179,13 @@ export class Fermo {
   }
   gesto(nome, q) {
     const Q = this.q; if (!Q) return; if (nome === 'fuga') { Q.deciso = 'fuga'; Q.D?.chiudi('fuga') } else if (nome === 'esito') { Q.deciso = 'esito'; Q.D?.chiudi('esito') } else if (nome === 'spinta') { Q.scossa = 0.5; Q.a.gesti.scossa = 0.5; this.C.suoni?.colpito?.(0.6) }
-    else { Q.gesto = { nome, t: 0, dura: q?.pausa ?? 0.6, r: Math.random(), preso: false }; if (Q.D) { Q.D.piano = nome === 'zaino' || nome === 'documento' || nome === 'rende' ? 'due' : 'spalla'; Q.D.cambi++; if (nome === 'radio' && Q.persone.b) Q.D.chi = 'b' } if (nome === 'radio') this.C.suoni?.radio?.(); if (nome === 'sequestro') this.sequestra() }
+    else { Q.gesto = { nome, t: 0, dura: q?.pausa ?? 0.6, r: Math.random(), preso: false }; if (Q.D) { Q.D.piano = nome === 'zaino' || nome === 'sequestro' || nome === 'documento' || nome === 'rende' ? 'due' : 'spalla'; Q.D.cambi++; if ((nome === 'radio' || nome === 'sequestro') && Q.persone.b) Q.D.chi = 'b' /* si inquadra chi lo fa */ } if (nome === 'radio') this.C.suoni?.radio?.(); if (nome === 'sequestro') this.sequestra() }
   }
   /** Dentro un gesto: quando le mani si toccano la cosa cambia mano. */
   gestoPassa(dt, d) {
     const Q = this.q, g = Q.gesto; g.t += dt; const Z = this.C.A?.corpo?.()?.zaino ?? this.A?.corpo?.()?.zaino
     if (g.nome === 'zaino') { if (g.t > 1.1 && !g.preso) { g.preso = true; Z?.apri?.(); this.C.az.suoni?.neve?.(0.4) } if (g.t > g.dura - 0.25 && !Q.trovato) Z?.chiudi?.() }
+    if ((g.nome === 'documento' || g.nome === 'rende') && !g.preso && g.t > g.dura * 0.55 && !this.manoSua(Q.a, Q.a.gesti.s > 0 ? 0 : 1, this.ma ??= new THREE.Vector3())) { g.preso = true; g.tp = g.t; Q.carta = g.nome === 'documento' ? 'loro' : 'mia' } // il corpo vero non c'è ancora: la carta passa lo stesso, se no alla fine non ha niente da ridarti
     if (g.t > g.dura) { if (g.nome === 'documento' && Q.carta === 'mia') Q.carta = 'loro'; if (g.nome === 'rende' && Q.carta === 'loro') Q.carta = 'mia'; if (g.nome === 'sequestro') Z?.chiudi?.(); Q.gesto = null; Q.ultimo = g.nome; Q.dopo = 0 } void d
   }
   sequestra() {

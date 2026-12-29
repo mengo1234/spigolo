@@ -37,7 +37,10 @@ this.fermo = new Fermo(this.carabinieri)
 - `fermo-scena.js`: si accostano, segnale con la mano, documento, zaino, taccuino, radio, congedo. Lo mostra il palco di sempre. L'arresto passa alla scena con le manette che c'era già.
 - Skipass sospeso: si sale lo stesso, ma la corsa si paga 5 monete per tre minuti. Nessuno resta bloccato.
 
-## Stato, 29 dicembre 2026 (chiuso per limite di utilizzo)
-- **Fatto:** decisioni, parole, scena, memoria, fatti dello sballo; le prove Node (`node prove/fermo.mjs`) passano, con carabinieri finti e corpi semplificati, senza browser.
-- **Non visto in partita:** niente. La prova sul PC non è mai partita: gesti, contatti, camera e scelte a schermo non hanno né foto né voto, e `prove/spigolo-fermo.mjs` non è mai stato eseguito.
-- **Prossimo passo:** `node strumenti/turno-pc.mjs fermo --minuti 12 -- node prove/spigolo-fermo.mjs`, guardare le foto in `prove/uscite/fermo`, correggere, e solo dopo unire l'aggancio in `azione.js`.
+## Stato, 29 dicembre 2026
+- **Fatto:** decisioni, parole, scena, memoria, fatti dello sballo. `node prove/fermo.mjs` passa tutto, con carabinieri finti e corpi semplificati.
+- **Prova nel gioco vero sul PC (codice di `2e75e90e`):** tre scene fino in fondo, chi gioca torna sempre libero. Erba: ramanzina e sequestro in 54 s. Auto rubata: manette a 78 s, a valle a 85 s. «Scappo» a 23 s: l'inseguimento riparte con tre stelle. Guardata una parte delle foto, non tutte.
+- **Si vede bene:** l'alt, i due che si mettono davanti e dietro, le mani in vista, chi fruga nello zaino, il passaggio alle manette, la fuga, le scelte a schermo.
+- **Rotto in partita e corretto dopo, NON rivisto in partita:** il corpo con le ossa arrivava a 21 s, dopo il documento; la carta non passava e alla fine le mani restavano a 69 cm. Ora i corpi si cuciono prima (`cuce`) e la carta passa comunque. Nella prova Node col corpo in ritardo la resa sta sotto i 3 cm. Il sequestro si inquadra di lato, da chi lo fa (prima la busta non si vedeva); le tre risposte arrivano sempre dopo una domanda; niente resa se il documento non è stato chiesto.
+- **Aperto:** attorno ai piedi crescono mucchietti di neve con un buco che coprono in parte gli sci: causa non trovata, il fermo non scrive neve. Il cambio dal corpo leggero a quello vero si vede se arriva a scena iniziata. Nella scena dell'auto il saldo è salito di 20 monete: il fermo le monete le toglie soltanto, da dove vengano non è accertato. Il caso grave è lungo: 78 s prima delle manette.
+- **Prossimo passo:** una prova sul PC dopo l'aggancio in `azione.js`, guardando documento, resa e sequestro.

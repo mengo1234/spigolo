@@ -83,8 +83,8 @@ export class Colloquio {
   scrive() {
     const K = this.K, r = K.principale, G = REATI[r.tipo].grave && K.provato(r); this.dico(this.resa ? 'resa' : K.ricordaBugia ? 'bugiardo' : this.M.agenti[K.agente.id]?.ultimo === 'fuga' ? 'fuggito' : K.conosce ? 'conosce' : 'apre', { p: 'spalla' })
     const erba = r === K.erba && r.visto === 2 ? (K.buttata ? 'buttata2' : K.visti.comprare && !K.visti.fumare ? 'compra2' : null) : null; this.dico(erba ?? (B[`${r.tipo}${r.visto}`] ? `${r.tipo}${r.visto}` : 'sospetto2'), { u: G ? 'serio' : undefined })
-    if (G) this.dico('mani'); else if (r.tipo !== 'sospetto' || this.R() < 0.6) { this.dico('documento'); this.fa('documento', 2.7) }
-    this.fa('ascolta'); if (G || this.R() < 0.5) this.dico('domanda', { p: 'spalla' })
+    if (G) this.dico('mani'); else if (r.tipo !== 'sospetto' || this.R() < 0.6) { this.dico('documento'); this.fa('documento', 2.7); this.carta = true }
+    this.fa('ascolta'); this.dico('domanda', { p: 'spalla' }) // le tre risposte arrivano sempre dopo una domanda
     this.chiede('mente', 'scusa', G ? 'scappa' : this.R() < 0.5 ? 'battuta' : 'spiega')
   }
   /** Chiamata dal dialogo: la risposta è arrivata, si scrive il seguito. */
@@ -105,7 +105,7 @@ export class Colloquio {
     const K = this.K, E = K.esito(); if (this.finito) return; this.finito = true
     if (this.seconda && E.livello >= 1 && (E.livello >= 3 || this.R() < 0.7)) { this.dico('fraA', { p: 'due' }); this.fa('radio', 1.5); this.dico(this.M.precedenti >= 2 ? 'fraNoto' : 'fraPulito', {}, 'b'); if (E.livello >= 3) this.dico('fraRisposta') }
     if (/multa|skipass/.test(E.tipo)) this.fa('taccuino', 2.3)
-    this.dico(E.tipo, { p: 'primo' }); if (E.occhio && E.livello < 4) this.dico('occhio'); if (E.tipo !== 'arresto') this.fa('rende', 2); this.fa('esito')
+    this.dico(E.tipo, { p: 'primo' }); if (E.occhio && E.livello < 4) this.dico('occhio'); if (E.tipo !== 'arresto' && this.carta) this.fa('rende', 2); this.fa('esito')
   }
   /** Il punto `x` del dialogo. */
   get x() { return { fa: (nome, q) => (nome === 'risponde' ? this.risponde(q.che) : this.gesto(nome, q)) } }
