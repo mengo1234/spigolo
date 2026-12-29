@@ -56,7 +56,7 @@ export class Corpo {
     // Tutti i campi nascono qui, nello stesso ordine: i corpi hanno la stessa forma per il motore di JavaScript, e leggerli costa meno (prima c'erano diciassette forme in una festa).
     this.punte = this.va = this.vaS = this.inGin = this.tempo = this.alza = this.riparo = this.posato = this.quotaBallo = this.pianoParla = this.staccoParla = this.wGiro = 0; this.fermi = this.gambeBallo = false
     this.gom = this.pol = this.carico = this.seduta = this.cala = this.cade = this.leva = this.calzata = this.fiacca = this.giroPrima = this.qu = this.ultimoBallo = this.ub = this.inBallo = this.giroVoluto = this.tc = this.fase = this.eraPanca = this.sorso = this.primaDelGesto = this.parlava = this.fermata = this.ultimoServizio = this.fumo = undefined
-    this.vq = 0; this.ingombro = false; this.mani = [[0,0,0,0],[0,0,0,0]]; this.piedi = [0, 1].map((i) => ({ s: i ? -1 : 1, x: 0, y: 0, z: 0, g: 0, x0: 0, y0: 0, z0: 0, g0: 0, x1: 0, y1: 0, z1: 0, g1: 0, t: 1, T: 1, su: 0, punta: 0, vp: 0, gx: undefined, gz: undefined })); this.turno = 0; this.suolo = null; this.aria = 0; this.fretta = 1; this.riposo()
+    this.vq = 0; this.ingombro = false; this.guida = 0; this.peso = 0; this.pesoVuole = 0; this.mani = [[0,0,0,0],[0,0,0,0]]; this.piedi = [0, 1].map((i) => ({ s: i ? -1 : 1, x: 0, y: 0, z: 0, g: 0, x0: 0, y0: 0, z0: 0, g0: 0, x1: 0, y1: 0, z1: 0, g1: 0, t: 1, T: 1, su: 0, punta: 0, vp: 0, gx: undefined, gz: undefined })); this.turno = 0; this.suolo = null; this.aria = 0; this.fretta = 1; this.riposo()
   }
   /** Il punto di partenza di ogni azione: in piedi, rilassati, braccia lungo i fianchi, il respiro. */
   riposo() {
@@ -81,8 +81,10 @@ export class Corpo {
       if (f.t === 1 && (dietro > .26 && o.t >= .42 || dietro > .5)) { const k = T + .05 / v, q = this.casa(i, H, 0); this.passo(i, q.x + this.vx * k, q.z + this.vz * k, q.g, T, .10 + .045 * v); this.turno = 1 - i } else if (scappa && f.t < 1) { const k = T * .8 + .16 / v; this.passo(1 - i, ho.x + this.vx * k, ho.z + this.vz * k, ho.g, T * .8, .12) }
       return
     }
-    let tardi = false; if (mosso) { for (let i = 0; i < 2; i++) { const f = this.piedi[i], o = this.piedi[1 - i]; if (v > .8 && f.t >= 1 && o.t > .55 && o.t < 1) { const h = this.casa(i, H, 0); if ((h.x - f.x) * this.vx + (h.z - f.z) * this.vz > .36 * this.k * v) tardi = true } } if (!tardi) return } // chi accelera dopo una sosta non aspetta l'altro piede: con la gamba tutta indietro si accucciava di mezzo metro
+    let tardi = false; if (mosso) { for (let i = 0; i < 2; i++) { const f = this.piedi[i], o = this.piedi[1 - i]; if (v > .8 && f.t >= 1 && o.t > .55 && o.t < 1) { const h = this.casa(i, H, 0), indietro = ((h.x - f.x) * this.vx + (h.z - f.z) * this.vz) / (this.k * v); if (indietro > .36 && o.t > lerp(.94, .55, liscio(.40, .50, indietro) * liscio(.15, .5, (this.moto.ax * this.vx + this.moto.az * this.vz) / v))) tardi = true } /* solo chi accelera ha fretta: a passo normale l'altro deve essere quasi giù: se no per un attimo volano tutti e due */ } if (!tardi) return } // chi accelera dopo una sosta non aspetta l'altro piede: con la gamba tutta indietro si accucciava di mezzo metro
     let peggio = 0, chi = -1; for (let i = 0; i < 2; i++) { const f = this.piedi[i], h = this.casa(i, H, 0); if (f.t < 1) continue; const d = Math.hypot(f.x - h.x, f.z - h.z) + abs(gira(f.g - h.g)) * .13 - (v > .2 && i !== this.turno ? .35 : 0), q = d + (i === this.turno ? .03 : 0); if (q > peggio) { peggio = q; chi = i } }
+    // chi sta per partire carica prima il piede che resta: il bacino ci va sopra e l'altro si libera
+    if (this.calmo && v > .02 && v < .75 && a.t >= 1 && b.t >= 1) { const i = this.turno; this.pesoVuole = (i ? 1 : -1) * -.05 * liscio(.004, .04, Math.hypot(this.casa(i, H, 0).x - this.piedi[i].x, H.z - this.piedi[i].z)) }
     if (chi >= 0 && peggio > (v > .2 ? .07 : .10)) {
       const scarpe = this.va ? this.calzata : null
       // chi sta accelerando mette il piede più avanti e più in fretta: dove sarà, non dov'è
@@ -103,14 +105,16 @@ export class Corpo {
     const m = this.moto, O = this.O, X = this.X, c = cos(this.giro), s = sin(this.giro), vx = (this.x - m.x) / dt, vz = (this.z - m.z) / dt, w = gira(this.giro - m.g) / dt; m.x = this.x; m.z = this.z; m.g = this.giro; O.fill(0); if (Math.hypot(vx, vz) > 9 || this.siede) { m.vx = m.vz = m.ax = m.az = m.w = 0; return }
     const q = 1 - Math.exp(-dt * 9), lx = vx * c - vz * s, lz = vx * s + vz * c, ax = Math.max(-7, Math.min(7, (lx - m.vx) / dt)), az = Math.max(-7, Math.min(7, (lz - m.vz) / dt)); m.vx = lx; m.vz = lz; m.ax += (ax - m.ax) * q; m.az += (az - m.az) * q; m.w += (Math.max(-6, Math.min(6, w)) - m.w) * q
     O[B.sx] = 3.4 * m.az; O[B.brx] = 1.2 * m.az; O[B.tx] = -2.2 * m.az; O[B.sz] = -3 * m.ax - 1.6 * m.w * lz; O[B.tz] = 1.6 * m.ax; O[B.sy] = -5 * m.w; O[B.ty] = 11 * m.w
+    if (abs(this.guida) > 2 && this.calmo) { const g = this.guida, t = this.T[B.ty], a = Math.max(-66, Math.min(66, t + g * .72)) - t; if (a * g > 0) { O[B.ty] += a; O[B.gx] += Math.max(-16, Math.min(16, g * .3)); O[B.sy] += g * .14 } } // gli occhi e la testa ci arrivano prima, il busto dopo, i piedi per ultimi
+    if (this.pesoVuole || abs(this.peso) > .001) { this.peso += (this.pesoVuole - this.peso) * (1 - Math.exp(-dt * 11)); O[B.bx] += this.peso; O[B.brz] += this.peso * 45; this.pesoVuole = 0 }
     for (const [o, k] of [[B.L, B.mL], [B.R, B.mR]]) { const z = 1 - X[k], g = -.09 * m.w; O[o] = z * (-.012 * m.ax + X[o + 2] * g); O[o + 1] = z * .004 * abs(m.az); O[o + 2] = z * (-.014 * m.az - X[o] * g) }
   }
   /** Nessuno si volta di colpo. Chi comanda chiede un verso e spesso ci va in proporzione a quanto manca: mezzo giro partiva a mille gradi al secondo.
    *  Qui la rotazione prende velocità, ha un massimo e si ferma piano. Chi corre o balla può girare più in fretta; chi cade, si rialza o è seduto non passa di qui. */
   voltati(dt) {
-    const p = this.giroPrima; if (this.nuovo || p === undefined || this.siede || this.cade || this.leva || this.aria || dt <= 0) { this.wGiro = 0; this.giroPrima = this.giro; return }
-    const d = gira(this.giro - p), corre = Math.max(liscio(1.7, 3, Math.hypot(this.vx, this.vz)), Math.min(1, (this.presto || 0) * 2)), A = lerp(50, 90, corre), W = Math.min(this.ingombro ? 2.8 : lerp(7, 11, corre) /* con due metri di sci in spalla ci si gira piano */, Math.sqrt(2 * A * abs(d)), abs(d) / dt), vuole = Math.sign(d) * W, era = this.wGiro || 0
-    const v = vuole * era >= 0 && abs(vuole) < abs(era) ? vuole : era + Math.max(-A * dt, Math.min(A * dt, vuole - era)); this.wGiro = v; this.giro = this.giroPrima = p + (abs(v) * dt >= abs(d) && v * d > 0 ? d : v * dt)
+    const p = this.giroPrima; if (this.nuovo || p === undefined || this.siede || this.cade || this.leva || this.aria || dt <= 0) { this.wGiro = 0; this.guida = 0; this.giroPrima = this.giro; return }
+    const calma = this.calmo && !(this.presto > .05), d = gira(this.giro - p), corre = Math.max(liscio(1.7, 3, Math.hypot(this.vx, this.vz)), Math.min(1, (this.presto || 0) * 2)), A = calma ? lerp(this.vx * this.vx + this.vz * this.vz < .06 ? 11 : 26, 90, corre) : lerp(50, 90, corre) /* da fermi e tranquilli i piedi partono piano: prima si voltano gli occhi e la testa */, W = Math.min(this.ingombro ? 2.8 : lerp(7, 11, corre) /* con due metri di sci in spalla ci si gira piano */, Math.sqrt(2 * A * abs(d)), abs(d) / dt), vuole = Math.sign(d) * W, era = this.wGiro || 0
+    const v = vuole * era >= 0 && abs(vuole) < abs(era) ? vuole : era + Math.max(-A * dt, Math.min(A * dt, vuole - era)); this.guida += ((calma ? Math.max(-58, Math.min(58, d / Math.max(dt, .004) * 17)) : 0) - this.guida) * (1 - Math.exp(-dt * 10)); this.wGiro = v; this.giro = this.giroPrima = p + (abs(v) * dt >= abs(d) && v * d > 0 ? d : v * dt)
   }
   /** Un quadro: molle, piedi, cinematica inversa, scrittura. riga = riga della texture (o -1 per non scrivere). */
   quadro(dt, riga) {
