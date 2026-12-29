@@ -86,3 +86,10 @@ Dopo, non in questo giro: sentieri a piedi e altre attività.
 - **Costo in Ultra**: il bivio pesa 163-183 mila triangoli e 23 chiamate, su 2,3-4,0 milioni e 318-525 della scena. I millisecondi misurati (50-340) ballano troppo, su macchine condivise, per dire quanto costi il bivio da solo.
 - **Fatto dopo le foto, non visto in partita**: il cartello del primo bivio, che da 30 m era piccolo e dietro allo sciatore, ora è 1,7 volte più grande e sopra la sua testa. Visto solo nel disegno di prova con Node.
 - **Prossimo passo**: rivedere il primo bivio col cartello nuovo. Restano da vedere le lanterne di notte e il gioco sul telefono.
+
+## Secondo giro nello studio (29 dicembre)
+Visto nello studio, non in partita (`node strumenti/turno-pc.mjs bivio --minuti 5 -- node prove/bivio-studio.mjs`): 18 foto, nessun errore.
+- Cartello: davanti non ci sono più alberi, si legge da 10 m e da 30 si vede dove sta. Di notte la lanterna sta sopra le frecce e le due scritte si leggono.
+- Salto: il labbro si distingue anche in ombra, con le righe arancioni e i rametti; di notte pure.
+- Radura: albero secco con le lanterne, mangiatoia, catasta con la panca, campana.
+- Restano: le lanterne si vedono accese ma non schiariscono la neve attorno; il fieno da 50 cm sembra ancora una palla pettinata; `radura-entrata` ha la camera dietro un palo (è la prova, non il gioco). Gli alberi delle foto sono segnaposto dello studio.
