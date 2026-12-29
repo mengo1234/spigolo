@@ -4,7 +4,7 @@ import * as THREE from 'three'
 import { limita } from './corpo.js'
 import { posaIdeale } from './sciatore.js'
 import { Stacco } from './stacco.js'
-import { CLIC, dolce, dove, fotografa, LARGO, MEZZO, scorre, vesti } from './attacco.js'
+import { SOSTE, CLIC, dolce, dove, fotografa, LARGO, MEZZO, scorre, vesti } from './attacco.js'
 import { posaDi } from './tavola-scena.js'
 import { fotogramma, liscio as sf } from './posa-piedi.js'
 
@@ -18,7 +18,7 @@ const Xt = FIANCO.tavola // il corpo che lascia la tavola: [u, bacino x y z, qua
 const CORPO = [[0, -0.03, 0.86, 0, 0.08, 1, 0], [0.11, -0.16, 0.56, 0.08, 0.62, 0.8, 0], [0.2, -0.16, 0.55, 0.08, 0.64, 0.78, 0], [0.31, 0.02, 0.72, -0.04, 0.4, 0.9, 0], [0.42, 0.08, 0.6, -0.05, 0.6, 0.8, 0], [0.48, 0.09, 0.59, -0.06, 0.62, 0.78, 0], [0.57, 0.36, 0.82, 0.08, 0.25, 0.97, 0], [0.71, Xt, 0.9, 0, 0.06, 1, 0], [0.82, Xt - 0.02, 0.43, 0.08, 0.62, 0.7, 0.42], [0.87, Xt - 0.02, 0.45, 0.07, 0.56, 0.75, 0.36], [1, Xt, 0.925, 0.02, 0.04, 1, 0]]
 
 export class Sgancio extends Stacco {
-  constructor(verso, d, fine, { mezzo, aste } = {}) { super(verso, fine); this.tipo = d.attrezzo === 'tavola' ? 'tavola' : 'sci'; this.dura = (verso > 0 ? LASCIA : RIMETTI)[this.tipo]; this.mezzo = mezzo; this.aste = aste; this.passi = this.tipo === 'tavola' ? SCATTI : verso > 0 ? CLIC.lascia.map((s) => [s - 0.02, 1]) : CLIC.rimette.map((s) => [0.95 - s, 1]); this.F = fotogramma(); this.lato = d.guardia === 'goofy' ? -1 : 1; this.fakie = d.fakie; this.cam = 0 }
+  constructor(verso, d, fine, { mezzo, aste } = {}) { super(verso, fine); this.tipo = d.attrezzo === 'tavola' ? 'tavola' : 'sci'; this.dura = (verso > 0 ? LASCIA : RIMETTI)[this.tipo]; this.mezzo = mezzo; this.aste = aste; this.passi = this.tipo === 'tavola' ? SCATTI : verso > 0 ? CLIC.lascia.map((s) => [s - 0.02, 1]) : CLIC.rimette.map((s) => [0.95 - s, 1]); if (verso < 0 && this.tipo === 'sci') this.soste = SOSTE; this.F = fotogramma(); this.lato = d.guardia === 'goofy' ? -1 : 1; this.fakie = d.fakie; this.cam = 0 }
   /** Dove sta chi è sceso, rispetto agli attrezzi: { x, z, rotta }. */
   static accanto(q) { const l = q.tipo === 'tavola' ? FIANCO.tavola * (q.lato ?? 1) : (q.mezzo ?? MEZZO) + LARGO; return { x: q.x + Math.cos(q.rotta) * l, z: q.z + Math.sin(q.rotta) * l, rotta: q.rotta } }
 
