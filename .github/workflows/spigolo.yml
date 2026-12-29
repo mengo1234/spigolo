@@ -1,4 +1,5 @@
-# I giri Mac delle chat Claude: partono solo dai rami claude/spigolo-mac-*, quando cambia prove/spigolo-mac.txt («<hash di prima> <tema>»). Li lancia solo la regia.
+# I giri Mac delle chat Claude: partono solo dai rami claude/spigolo-mac-*, quando cambia prove/spigolo-mac.txt («<hash di prima> <tema> <confronto|tutto>»).
+# confronto: solo immagini e misure, per correggere in fretta. tutto: anche avventura, fiato, comandi, salite e build, prima della consegna. Li lancia solo la regia, con strumenti/giro-mac.sh.
 name: Spigolo Claude su Mac
 run-name: Claude ${{ github.event.head_commit.message }}
 on:
@@ -8,13 +9,24 @@ on:
 permissions:
   contents: read
 jobs:
+  scelta:
+    runs-on: ubuntu-latest
+    outputs: { prove: "${{ steps.s.outputs.prove }}" }
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - id: s
+        run: |
+          read -r _ _ modo < prove/spigolo-mac.txt
+          if [[ "$modo" == confronto ]]; then echo 'prove=["confronto"]'; else echo 'prove=["confronto","avventura","comandi"]'; fi >> "$GITHUB_OUTPUT"
   prova:
+    needs: scelta
     runs-on: macos-latest
     timeout-minutes: 50
     strategy:
       fail-fast: false
       matrix:
-        prova: [confronto, avventura, comandi]
+        prova: "${{ fromJSON(needs.scelta.outputs.prove) }}"
     env:
       PORTA: 5410
       ANGOLO: metal
@@ -33,7 +45,7 @@ jobs:
         with: { node-version: 24 }
       - id: base
         run: |
-          read -r base tema < prove/spigolo-mac.txt
+          read -r base tema _ < prove/spigolo-mac.txt
           [[ "$base" =~ ^[0-9a-f]{40}$ && "$tema" =~ ^[a-z-]+$ ]]
           echo "sha=$base" >> "$GITHUB_OUTPUT"
           echo "TEMA=$tema" >> "$GITHUB_ENV"
