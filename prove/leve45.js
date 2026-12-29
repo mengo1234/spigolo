@@ -24,7 +24,7 @@ async function quadro() {
 }
 
 /** Il fotogramma a fette: a ogni cambio di famiglia si chiude un cronometro e se ne apre un altro. Le fette costano un filo in più dell'intero, ma dicono dove vanno i millisecondi. */
-export async function fette(quanti = 8, perOggetto = false) {
+export async function fette(quanti = 8, perOggetto = false, soloVertici = false) {
   const S = s(), R = S.r, G = gl(), F = S.finitura, M = S.ap, T = new Map(), peso = new Map(); let ora = null, coda = []
   const via = (k) => { if (ora?.k === k) return; if (ora) { G.endQuery(X.TIME_ELAPSED_EXT); ora.tr = R.info.render.triangles - ora.tr; ora.ch = R.info.render.calls - ora.ch; coda.push(ora) } ora = null; if (k) { ora = { k, q: G.createQuery(), tr: R.info.render.triangles, ch: R.info.render.calls }; G.beginQuery(X.TIME_ELAPSED_EXT, ora.q) } }
   const B = M.boschi, vicini = new Set([...(B?.modelli ?? []), ...(B?.ricchi ?? [])]), medi = new Set(B?.leggeri ?? []), lontani = new Set([...(B?.lontani?.values() ?? [])]), gente = new Set((M.persone?.gruppi ?? []).map((g) => g.gruppo))
@@ -33,7 +33,7 @@ export async function fette(quanti = 8, perOggetto = false) {
   const strada = new WeakMap(), chiE = (o, m) => { let k = strada.get(o); if (!k) { const L = []; let q = o; while (q && q !== M.scena && L.length < 5) { const u = Object.keys(q.userData).filter((x) => typeof q.userData[x] !== 'function').slice(0, 3).join('+'); L.push((q.name || q.type) + (u ? `{${u}}` : '')); q = q.parent } strada.set(o, k = L.reverse().join('/') + `#${o.geometry?.attributes.position?.count}`) } return `${chi(o, m)} ‹${k} ${m.name || m.type}${o.isInstancedMesh ? ' ist' : ''}›` }
   const disegna = R.renderBufferDirect, fai = F.fai, risolvi = G.blitFramebuffer
   const nomi = new Map(Object.entries(F).filter(([k, v]) => /^m[A-Z]/.test(k) && v?.isMaterial).map(([k, v]) => [v, k]))
-  R.renderBufferDirect = function (c, sc, g, m, o, gr) { if (!dentroPassata) via(c.isOrthographicCamera ? `ombra${c.right > 200 ? ' lontana' : ''} · ${(perOggetto ? chiE : chi)(o, [o.material ?? m].flat()[0])}` : (perOggetto ? chiE : chi)(o, m)); return disegna.call(this, c, sc, g, m, o, gr) }
+  R.renderBufferDirect = function (c, sc, g, m, o, gr) { if (!dentroPassata) via(c.isOrthographicCamera ? `ombra${c.right > 200 ? ' lontana' : ''} · ${(perOggetto ? chiE : chi)(o, [o.material ?? m].flat()[0])}` : (perOggetto ? chiE : chi)(o, m)); if (!soloVertici || dentroPassata) return disegna.call(this, c, sc, g, m, o, gr); G.enable(G.SCISSOR_TEST); G.scissor(0, 0, 1, 1); try { disegna.call(this, c, sc, g, m, o, gr) } finally { G.disable(G.SCISSOR_TEST) } } // un punto solo: resta il costo dei vertici
   let dentroPassata = false; F.fai = function (m, d) { via('passata ' + (nomi.get(m) ?? '?')); dentroPassata = true; try { return fai.call(this, m, d) } finally { dentroPassata = false } }
   G.blitFramebuffer = function (...a) { via('unione dei campioni'); return risolvi.apply(G, a) }
   try { for (let i = 0; i < quanti; i++) { coda = []; R.info.autoReset = false; R.info.reset(); via('inizio'); S.ritrae(); via(null); G.flush(); const U = {}
