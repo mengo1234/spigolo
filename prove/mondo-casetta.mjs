@@ -25,7 +25,7 @@ for (const [i,k] of [1,1.15,.95].entries()) {
   for (let l=0;l<=2;l++) {
     const g = formaCeppo(i,l,fondo), o = new Mesh(g)
     const p = g.attributes.position, idx = g.index.array
-    assert.ok(idx.length/3 < [3000,8600,15500][l])
+    assert.ok(idx.length/3 < [3000,9000,16000][l])
     for (let j=0;j<p.count;j++) assert.ok(Math.hypot(p.getX(j),p.getZ(j)) < 1.9)
     for (let j=0;j<idx.length;j+=3) {
       triangolo.setFromAttributeAndIndices(p,idx[j],idx[j+1],idx[j+2])

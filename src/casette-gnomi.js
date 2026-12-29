@@ -2,7 +2,6 @@
 // restano nella tela comune, i solidi di una casetta sono un'unica maglia.
 import * as THREE from 'three'
 import { qualita } from './qualita.js'
-import { pannello, zona } from './oggetti.js'
 import { GLSL_NEVE_SOPRA, conNeveSopra, luccica } from './neve-sopra.js'
 
 const { PI, sin, cos, sqrt } = Math, TAU = 2 * PI
@@ -111,7 +110,7 @@ function ceppo(B, C, l) {
   const corteccia = (a, b, basso, alto) => {
     const n = Math.max(2, Math.ceil((b - a) * [3, 5, 8][l]))
     for (let i = 0; i < n; i++) {
-      const f = C.seme + 2.3 * i + a, tinta = legni[(i + Math.floor(a + C.seme)) % legni.length]
+      const f = C.seme + 2.3 * i + a, tinta = legni[(i + legni.length + Math.floor(a + C.seme)) % legni.length] // senza il giro in più, con a negativo l'asse usciva bianca
       const punto = (u, y) => {
         const t = (i + u) / n, d = (b - a) * t + a, k = Math.min(1, t * n, (1 - t) * n)
         const solco = u === 0 || u === 1
@@ -148,11 +147,11 @@ function ceppo(B, C, l) {
 
 // La neve rimasta sulla schiena di una radice: una striscia che nasce e muore a zero, più larga dove la radice è piana.
 function cresta(B, seme, l) {
-  const n = l > 1 ? 9 : 5, m = l > 1 ? 6 : 4, file = []
+  const n = l > 1 ? 12 : 6, m = l > 1 ? 8 : 4, file = []
   for (let j = 0; j <= n; j++) {
-    const t = .10 + .80 * j / n, w = sin(PI * j / n) ** .6 * (.82 + .30 * sin(seme + j * 1.3)), r = .24 - .113 * t, x = .09 * t, y = .48 - .77 * t, z = .78 + .79 * t
-    file.push(Array.from({ length: m + 1 }, (_, k) => { // attorno alla radice, sopra; lo spessore va a zero sui due orli
-      const a = (k / m * 2 - 1) * (.18 + .72 * w), g = r - .012 + .058 * w * Math.max(0, 1 - (k / m * 2 - 1) ** 2)
+    const q = j / n, t = .13 + .80 * q, w = liscio(-.05, .55, q) * (.88 + .12 * sin(seme + q * 6)), r = .24 - .113 * t, x = .09 * t, y = .48 - .77 * t, z = .78 + .79 * t
+    file.push(Array.from({ length: m + 1 }, (_, k) => { // attorno alla radice, sopra; lo spessore va a zero sui due orli e in basso entra nel manto
+      const e = k / m * 2 - 1, a = e * (.05 + 1.12 * w * (1 + .10 * sin(q * 9 + seme + e * 2))) + .10 * sin(q * 5 + seme), g = r - .010 + (.012 + .062 * w) * Math.max(0, 1 - e * e)
       return B.punto([x + g * sin(a), y + g * cos(a) * .72, z + g * cos(a) * .69], NEVE)
     }))
   }
@@ -272,11 +271,12 @@ function gradino(B, z, y, w, h, d, seme, l) {
 
 // La neve ai lati dei gradini. Il labbro segue la testa delle tavole, pedata per pedata: ci si appoggia sopra di un dito, non le attraversa.
 function sponda(B, s, seme, l) {
-  const V = l > 1 ? [.96, 1.02, 1.08, 1.14, 1.20, 1.245, 1.262, 1.32, 1.38, 1.43, 1.473, 1.492, 1.54, 1.60, 1.66] : l ? [.96, 1.08, 1.2, 1.245, 1.262, 1.36, 1.473, 1.492, 1.58, 1.66] : [.96, 1.245, 1.262, 1.473, 1.492, 1.66]
+  const V = l > 1 ? [.96, 1.02, 1.08, 1.14, 1.20, 1.246, 1.254, 1.30, 1.36, 1.42, 1.474, 1.482, 1.53, 1.58, 1.62, 1.66] : l ? [.96, 1.08, 1.2, 1.246, 1.254, 1.36, 1.474, 1.482, 1.58, 1.66] : [.96, 1.246, 1.254, 1.474, 1.482, 1.66]
   const file = V.map((v) => {
-    const alto = v < 1.25 ? .087 : v < 1.48 ? .0435 : -.10, orlo = v < 1.25 ? .4985 : .5215, vivo = 1 - liscio(1.44, 1.70, v), m = .5 + .5 * sin(v * 17 + seme) * cos(v * 9 - seme), su = (.055 + .075 * m) * vivo + .012, largo = (.15 + .07 * m) * (.45 + .55 * vivo)
-    const x = orlo - .012 - .034 * m
-    return [[x, alto + .001], [x + .014, alto + .004 + .32 * su], [x + .045, alto + .004 + .74 * su], [x + .10, alto * .6 + .035 + su * .9], [x + .10 + largo * .5, -.01 + su * .75], [x + .10 + largo, -.045 + su * .28], [x + .12 + largo * 1.7, -.10]].filter((_, k) => l || k !== 2).map(([u, h]) => B.punto([s * u, h, v], NEVE))
+    const alto = v < 1.25 ? .087 : v < 1.48 ? .0435 : -.10, orlo = v < 1.25 ? .4985 : .5215, vivo = 1 - liscio(1.40, 1.68, v), m = .5 + .5 * sin(v * 9 + seme), piede = .087 - .06 * liscio(1.12, 1.46, v) - .12 * liscio(1.42, 1.68, v)
+    const x = orlo - .010 - .022 * (.5 + .5 * sin(v * 23 + seme)), su = (.045 + .040 * m) * vivo + .006, largo = (.20 + .06 * m) * (.55 + .45 * vivo)
+    // il labbro sta sulla tavola; il dosso dietro ha una linea sua, morbida, che non sente il salto fra una pedata e l'altra
+    return [[x, alto + .001], ...[.12, .28, .46, .64, .82, 1].filter((_, k) => l > 1 || k % 2).map((q) => { const f = sin(PI * Math.min(1, .16 + q * .84)), h = piede + su * f - (.13 + piede * .5) * q ** 2.2; return [x + .012 + (largo + .10) * q, q < .2 ? Math.max(alto + .010, h) : h] })].map(([u, h]) => B.punto([s * u, h, v], NEVE))
   })
   for (let j = 1; j < file.length; j++) for (let k = 1; k < file[j].length; k++) { const a = file[j - 1][k - 1], b = file[j - 1][k], c = file[j][k - 1], d = file[j][k]; if (s > 0) B.i.push(a, c, b, b, c, d); else B.i.push(a, b, c, b, d, c) }
 }
@@ -381,13 +381,13 @@ function fungo(B, C, l) {
   }
   B.genere = 0
   // La neve sul cappello: segue la cappella, spessa dove il vento l'ha lasciata; verso il basso si assottiglia e cola a lingue.
-  const orlo = (a) => .205 - .085 * (.5 + .5 * sin(a * 3 + fase)) ** 2 - .05 * (.5 + .5 * sin(a * 7 - fase * 1.7)) ** 3 - .022 * sin(a * 11 + fase * 2.1)
+  const orlo = (a) => .235 - .080 * (.5 + .5 * sin(a * 3 + fase)) ** 2 - .085 * (.5 + .5 * sin(a * 7 - fase * 1.7)) ** 4 - .020 * sin(a * 11 + fase * 2.1)
   const spessa = (a, u) => (.185 - Math.max(0, C.spalla - .04) * .6) * (1 + .20 * sin(a * 2 + fase * 1.3) * (1 - u) + .13 * sin(a * 3 - fase + u * 5) * (1 - u) + .07 * sin(a * 6 + fase + u * 9) * (1 - u))
   const neve = (a, t, fuori) => { // t: 0 all'orlo, 1 in cima; fuori: quanto dello spessore
     const u = orlo(a) + (1 - orlo(a)) * t, [r, h, nr, nh] = curva(u), g = fuori * spessa(a, u)
     return forma(a, Math.max(0, r + nr * g), h + nh * g)
   }
-  const T = l > 1 ? [[0, -.12], [0, .06], [.012, .20], [.035, .37], [.075, .56], [.13, .74], [.20, .87], [.29, .95], [.40, 1], [.53, 1], [.67, 1], [.80, 1.05], [.91, 1.12], [1, 1.16]] : [[0, -.12], [0, .08], [.03, .34], [.09, .62], [.19, .86], [.30, .97], [.42, 1], [.55, 1], [.78, 1.05], [1, 1.16]]
+  const T = [[0, -.10], [0, .05], [.012, .12], [.04, .22], [.08, .34], [.14, .49], [.21, .64], [.30, .79], [.40, .90], [.52, .98], [.66, 1.02], [.80, 1.07], [.91, 1.12], [1, 1.16]].filter((_, k) => l || k % 2 || k > 12)
   B.tornio(n, T.map(([t, f], j) => [t === 1 ? 0 : j + 1, 0, j < 2 ? OMBRA : NEVE]), (a, j) => neve(j ? a : 0, ...(j ? T[j - 1] : T.at(-1))))
   if (l) {
     for (let j = 0; j < 13; j++) {
@@ -490,10 +490,10 @@ export function legnoNeve() {
   const m = PELLE = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .62, metalness: .05 })
   m.onBeforeCompile = (s) => {
     conNeveSopra(s)
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float fatta; varying float vFatta; varying vec3 vCasa, vMondoC;')
-      .replace('#include <project_vertex>', '#include <project_vertex>\nvFatta=fatta; vCasa=position; vMondoC=(modelMatrix*vec4(transformed,1.)).xyz;')
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float fatta; varying float vFatta; varying vec3 vCasa, vMondoC, vLant;')
+      .replace('#include <project_vertex>', `#include <project_vertex>\nvFatta=fatta; vCasa=position; vMondoC=(modelMatrix*vec4(transformed,1.)).xyz; vLant=(modelMatrix*vec4(${LANTERNA.map((x) => x.toFixed(2)).join(',')},1.)).xyz-vMondoC;`)
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-      varying float vFatta; varying vec3 vCasa, vMondoC;
+      varying float vFatta; varying vec3 vCasa, vMondoC, vLant;
       float ch(vec3 p){ p=fract(p*.1031); p+=dot(p,p.zyx+31.32); return fract((p.x+p.y)*p.z); }
       float cn(vec3 p){ vec3 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(mix(ch(i),ch(i+vec3(1,0,0)),f.x),mix(ch(i+vec3(0,1,0)),ch(i+vec3(1,1,0)),f.x),f.y),mix(mix(ch(i+vec3(0,0,1)),ch(i+vec3(1,0,1)),f.x),mix(ch(i+vec3(0,1,1)),ch(i+vec3(1,1,1)),f.x),f.y),f.z); }
       ${GLSL_NEVE_SOPRA}
@@ -506,16 +506,18 @@ export function legnoNeve() {
         diffuseColor.rgb*=(.66+.34*larga+.26*media)*(.86+.28*mix(.5,fibra,cFine))*(.88+.24*grana); diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.46,.40,.42),bordo*.62*step(1.2,vCasa.y));
         diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.40,.17,.09),smoothstep(.62,.80,media*.6+larga*.4)*.40);
         cBrina=smoothstep(.50,.78,media*.42+grana*.26+poro*.14+larga*.18+.16*smoothstep(1.75,2.05,vCasa.y))*.72; diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.70,.75,.82),cBrina); cRuga=(fibra-.5)*.6+(grana-.5)*.5; }
+      else if(vFatta>3.5){ vec3 v=vCasa-vec3(${LANTERNA.map((x) => x.toFixed(2)).join(',')}); if(abs(v.y)<.14&&max(abs(v.x),abs(v.z))<.12){ float u=abs(v.x)>.103?v.z:v.x; diffuseColor.rgb=mix(vec3(1.,.40,.08),vec3(1.,.74,.30),exp(-dot(vec2(u,v.y),vec2(u,v.y))*90.)); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.,.95,.74),smoothstep(1.,.35,length(vec2(u/.026,(v.y-.012)/.058)))); if(abs(u)<.022&&v.y<-.045) diffuseColor.rgb=vec3(.92,.62,.30); } }
       else if(vFatta>2.5){ float g=atan(vCasa.x,vCasa.z), q=length(vCasa.xz); diffuseColor.rgb*=(.74+.40*cn(vec3(g*60.,q*2.,1.)))*(.55+.45*smoothstep(.95,1.5,q)); }
       vec3 cTinta=vec3(1.), cN=vec3(0.,1.,0.);`)
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(vFatta>1.5?mix(.60-cRuga*.25,.92,cBrina):roughnessFactor,.93,cNeve);')
       .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor*=1.-min(1.,vFatta);')
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-      if(cNeve>.01){ cN=neveSopra(vMondoC,inverseTransformDirection(normal,viewMatrix),cDst,cTinta); normal=normalize(mix(normal,(viewMatrix*vec4(cN,0.)).xyz,cNeve)); diffuseColor.rgb=mix(diffuseColor.rgb,cTinta*mix(vec3(1.),diffuseColor.rgb,.35),cNeve); }
+      if(cNeve>.01){ cN=neveSopra(vMondoC,inverseTransformDirection(normal,viewMatrix),cDst,cTinta); normal=normalize(mix(normal,(viewMatrix*vec4(cN,0.)).xyz,cNeve*.62)); diffuseColor.rgb=mix(diffuseColor.rgb,cTinta*mix(vec3(1.),diffuseColor.rgb,.35),cNeve); }
       else if(vFatta>1.5&&cFine>.01){ vec3 sg=vec3(cn(vCasa*31.),cn(vCasa*31.+9.),cn(vCasa*31.+17.))-.5+(vec3(cn(vCasa*90.),cn(vCasa*90.+9.),cn(vCasa*90.+17.))-.5)*.6; normal=normalize(normal+(viewMatrix*vec4(sg,0.)).xyz*.26*cFine); }`)
       .replace('#include <opaque_fragment>', luccica('cNeve', 'vMondoC', 'cDst') + `
       #ifdef USE_FOG
-      if(uGiorno.w>.002){ vec3 v=vec3(${LANTERNA.map((x) => x.toFixed(2)).join(',')})-vCasa; float d2=dot(v,v); vec3 dx=dFdx(vCasa), dy=dFdy(vCasa), nl=normalize(cross(dx,dy)); // presto la sera: scende quando arrivano i lumi comuni
+      if(vFatta>3.5) outgoingLight=diffuseColor.rgb*mix(vec3(.85),vec3(1.7),smoothstep(0.,.12,uGiorno.w));
+      else if(uGiorno.w>.002){ vec3 v=vLant; float d2=dot(v,v); vec3 nl=inverseTransformDirection(normal,viewMatrix); // presto la sera: scende quando arrivano i lumi comuni
         outgoingLight+=diffuseColor.rgb*vec3(1.,.56,.22)*(.18+.82*max(0.,dot(nl,v)/sqrt(d2+.01)))*2.1*smoothstep(.0,.16,uGiorno.w)*(1.-.62*smoothstep(.3,.9,uGiorno.w))/(1.+d2*2.6+d2*d2*1.6); }
       #endif
       #include <opaque_fragment>`)
@@ -529,6 +531,7 @@ export function formaCeppo(i, l, fondo) {
   if (fondo) basamento(B, C, l, fondo)
   ceppo(B, C, l)
   porticina(B, i, C, l)
+  vetriCeppo(B, l)
   for (const a of VETRI) { B.angolo = a; finestra(B, C, l) }
   B.angolo = 0
   fungo(B, C, l)
@@ -541,14 +544,14 @@ export function formaCeppo(i, l, fondo) {
 
 /** I vetri luminosi mantengono il gradiente disegnato per le casette del sentiero.
  * Il piombo a croce, i battenti e i fregi sono modellati davanti alla luce. */
-export function vetriCeppo(teli) {
-  const vetro = zona('gnfin', 64, 64, c => {
-    const g = c.createRadialGradient(32, 36, 2, 32, 32, 34)
-    g.addColorStop(0, '#fff6c4'); g.addColorStop(1, '#ff9d2e')
-    c.fillStyle = g; c.beginPath(); c.arc(32, 32, 31, 0, TAU); c.fill()
-  })
-  for (const a of VETRI) teli.push(pannello(vetro, .39, .39, mezzoGiro(a, .827, CENTRO), a))
-  teli.push(pannello(vetro, .205, .205, [0, .805, .902]))
+function vetriCeppo(B, l) {
+  const n = [8, 14, 24][l]; B.genere = 4
+  const tondo = (y, z, r) => { const c = B.punto([0, y + r * .1, z], 0xfff0b0), o = [.55, 1].map((q) => Array.from({ length: n + 1 }, (_, k) => B.punto([r * q * sin(TAU * k / n), y + r * q * cos(TAU * k / n), z], q < 1 ? 0xffd070 : 0xff9d2e))); for (let k = 0; k < n; k++) B.i.push(c, o[0][k + 1], o[0][k], o[0][k], o[0][k + 1], o[1][k + 1], o[0][k], o[1][k + 1], o[1][k]) }
+  for (const a of VETRI) { B.angolo = a; tondo(CENTRO, .827, .195) }
+  B.angolo = 0; tondo(.805, .902, .1025)
+  const [x, y, z] = LANTERNA // i quattro vetri della lanterna; la fiamma dentro la disegna la pelle
+  for (let q = 0; q < 4; q++) { const g = q * PI / 2, S = sin(g), K = cos(g); B.faccia([[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([u, h]) => [x + S * .104 + K * u * .099, y + h * .128, z + K * .104 - S * u * .099]), 0xffb347) }
+  B.genere = 0
 }
 
 const VICINO = [8, 12, 17, 24]
