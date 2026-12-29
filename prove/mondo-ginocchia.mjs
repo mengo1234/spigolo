@@ -26,7 +26,8 @@ const V = () => new Vector3()
 const base = process.argv.includes('--base')
 const confronto = process.argv.includes('--confronta')
 const variante = process.argv.includes('--shader')
-const analisi = process.argv.includes('--perno')
+const esperimento = process.argv.includes('--bimbo')
+const analisi = esperimento || process.argv.includes('--perno')
 const piega = process.argv.includes('--piega')
 const espone = {
   'src/persone-corpo.js': 'B, VICINI',
@@ -99,7 +100,7 @@ async function misura(prima=false,piccolo=false,indice=piccolo ? 5 : 43) {
     n.curva = -.7*Math.sin(f*Math.PI/90)
     AltriSciatori.prototype.muovi(n,n.curva,0,0,.55)
     for (let k=0;k<(f ? 1 : 30);k++) vai(1/60,4)
-    if (![45,90,135].includes(f)) continue
+    if (!(esperimento ? [15,30,45,60,75,90,105,120,135] : [45,90,135]).includes(f)) continue
     const D = datiOssa.slice(0,4*215)
     for (const j of gambe.flat()) {
       const articolazione = V().fromArray(P.P,j*3).multiplyScalar(scala)
@@ -172,7 +173,7 @@ function catena(D,s) {
   assert.ok(Math.abs(de.length()-1)<.001 && k2>0)
   return {A,B,g,de,anca,asse,h,sn,co,angolo:D[4*(194+s)+3],flessione:D[4*(212+s)+3]}
 }
-function snoda(p,n,D,id,w,cat,profilo) {
+function snoda(p,n,D,id,w,cat,profilo,attivo) {
   const {A,B,g,de,anca,asse,h,sn,co,angolo,flessione} = cat
   const t = V(), nn = V(), riga = V()
   let wa = 0, wb = 0
@@ -189,7 +190,8 @@ function snoda(p,n,D,id,w,cat,profilo) {
   const q = p.clone().sub(g), l = q.dot(asse)
   const interno = q.clone().addScaledVector(asse,-l).addScalar(.00001).normalize().dot(de)
   if (wa+wb>.5 && wa>.004 && wb>.004 && angolo>.02) {
-    const u = wb/(wa+wb)
+    const m=wb/(wa+wb), c=attivo && Math.abs(g.y-.472317)<.001 ? S(.04,.065,-q.z)*S(.3,1.15,angolo) : 0
+    const u=m+c*.23*4*m*(1-m)*(.5-m)
     const v = mix(u,S(.16,.84,u),variante ? .8-.5*S(0,.8,interno) : .8)
     const ruota = x=>vettore(D,A,x).lerp(vettore(D,B,x),v)
     const lungo = 1/Math.max(.22,Math.sqrt(Math.max(0,(1-v)**2+v*v+2*v*(1-v)*co)))
@@ -199,6 +201,10 @@ function snoda(p,n,D,id,w,cat,profilo) {
     d.addScaledVector(ruota(de),-st*S(.3,1.7,angolo)*Math.exp(-l*l/(.08*.08*.8))*Math.max(0,-interno)**2*.08*.20)
     const entra = S(.55,.95,wa+wb)*S(.01,.06,sn)
     t.lerp(applica(D,A,g).lerp(applica(D,B,g),v).add(d),entra)
+    if (c>0) {
+      const r=de.clone().multiplyScalar(.0033).addScaledVector(asse,.075*l)
+      t.addScaledVector(ruota(r),entra*c*4*v*(1-v))
+    }
     nn.lerp(pieno(ruota(n)),entra)
   }
   const perno = t.clone()
@@ -256,13 +262,13 @@ if (precedente) {
 }
 const media = (a,b,c)=>a.clone().add(b).add(c).normalize()
 const area = (a,b,c)=>b.clone().sub(a).cross(c.clone().sub(a))
-function valuta({indice,normal,tela,indici,ossa4,pesi4,scala,piccolo},{f,D},selezione,profilo) {
+function valuta({attivo,indice,normal,tela,indici,ossa4,pesi4,scala,piccolo},{f,D},selezione,profilo) {
   const catene = [0,1].map(s=>catena(D,s))
   const punti = tela.map((p,i)=>{
     if (p.y<.34 || p.y>.66) return
     const leggi = a=>[0,1,2,3].map(k=>a.getComponent(i,k))
     const n = V().fromBufferAttribute(normal,i)
-    return {p,n,...snoda(p,n,D,leggi(ossa4),leggi(pesi4),catene[+(p.x<0)],profilo)}
+    return {p,n,...snoda(p,n,D,leggi(ossa4),leggi(pesi4),catene[+(p.x<0)],profilo,attivo)}
   })
   // Pendenza del rilievo su lati della tela già deformata. La stessa
   // altezza alimenta gAlt e, quando negativa, oscura colore e occlusione.
@@ -352,7 +358,7 @@ function valuta({indice,normal,tela,indici,ossa4,pesi4,scala,piccolo},{f,D},sele
       retro:[totale,lineare,perno,finale],salti,compressi,
       area:areaStadi.map(mm),davanti:conteggi.davanti,ripidi,massimo:mm(massimo)
     }
-    return {dati,comuni}
+    return {dati,comuni,punti:esperimento ? punti : undefined}
   }
   console.log(f,conteggi,fascia,'area negativa mm²',areaNegativa.toFixed(2))
   const originale = base || confronto
@@ -362,11 +368,50 @@ function valuta({indice,normal,tela,indici,ossa4,pesi4,scala,piccolo},{f,D},sele
   if (piega) console.log({lati:lati.size,ripidi,oscurati,massimo,rilievo})
   return {davanti,rovesciDavanti,bersagli,frontali:conteggi.davanti,retro:conteggi.retro,fascia,invertiti,areaNegativa,ripidi,oscurati,massimo,rilievo}
 }
+// --bimbo applica la variante di mondo-perno-bimbo.mjs sulla tela già selezionata.
+function confrontaPerno(m) {
+  for (const pose of m.pose) {
+    const a=valuta(m,pose,m.tela,pSnodo)
+    const b=valuta({...m,attivo:true},pose,m.tela,pSnodo)
+    if (!m.piccolo) {
+      assert.deepEqual(a.dati,b.dati)
+      assert.deepEqual(a.punti,b.punti)
+      continue
+    }
+    let max=0
+    let campioni=0
+    const err=[0,0]
+    const perni=[0,1].map(s=>catena(pose.D,s))
+    a.punti.forEach((v,i)=>{
+      if (!v) return
+      const w=b.punti[i]
+      max=Math.max(max,1000*v.finale.distanceTo(w.finale))
+      const {g,A}=perni[+(v.p.x<0)]
+      if (v.p.z>=-.024 || Math.abs(v.p.y-g.y)>.055) return
+      campioni++
+      const centro=applica(pose.D,A,g)
+      const r=v.p.distanceTo(g)*m.scala
+      for (const [j,x] of [v,w].entries()) err[j]+=Math.abs(x.perno.distanceTo(centro)-r)
+    })
+    assert.ok(campioni>0 && err[1]<err[0] && max>0 && max<8)
+    const dati=[a.dati,b.dati]
+    for (const j of [2,3]) assert.ok(b.dati.retro[j]<a.dati.retro[j])
+    assert.ok(b.dati.compressi[2]<a.dati.compressi[2] && b.dati.area[2]<a.dati.area[2])
+    console.log(m.indice,pose.f,...dati.map(d=>[d.retro[2],d.retro[3],d.compressi[2],Math.round(d.area[2]),d.ripidi,d.massimo].join('/')),max.toFixed(2),err.map(x=>(1000*x/campioni).toFixed(3)))
+    assert.deepEqual(a.dati.davanti,b.dati.davanti)
+  }
+}
 // --perno misura il percorso corrente dal peso lineare alla rotazione,
 // poi alle pieghe. Stesso moto e stesse quote per le taglie 2, 0 e 6.
 if (analisi) {
   assert.ok(!piega && !base && !confronto && !variante)
   const modelli = [attuale,await misura(false,false,0),await misura(false,true),await misura(false,true,11)]
+  if (esperimento) {
+    for (const m of modelli) confrontaPerno(m)
+  }
+  if (!esperimento) verificaMassimi(modelli)
+}
+function verificaMassimi(modelli) {
   // Massimi misurati su 3b43f2a9 per i fotogrammi 45, 90 e 135.
   // Sono limiti di regressione per l'analisi, non obiettivi di resa.
   const massimi = {
@@ -392,7 +437,8 @@ if (analisi) {
       assert.ok(dati.retro[2]<=rotazione && dati.retro[3]<=fine)
     }
   }
-} else for (const posa of attuale.pose) {
+}
+if (!analisi) for (const posa of attuale.pose) {
   const {f} = posa
   const selezione = precedente?.tela ?? attuale.tela
   const prima = precedente && valuta(precedente,posa,selezione,precedenteSnodo)
