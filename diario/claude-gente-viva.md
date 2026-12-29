@@ -123,7 +123,58 @@ Costo: Stub'n, Saxner e Kalcher come prima di questo giro (differenze entro il 3
 - Le ipotesi della regia: `diretto` non c'entra in paese e sui sentieri (lì vale sempre) e in Ultra riguarda solo chi sta oltre 140 m; ora comunque decide la durata media dei fotogrammi, con un margine fra acceso e spento. Il rientro nell'inquadratura rifà subito la posa: nessun salto misurato.
 - Sui gradini la quota prende velocità come un corpo (`Corpo.sale`), il ginocchio cede prima, chi riparte non resta con una gamba tutta indietro. Chi porta gli sci si gira piano (`ingombro`).
 
+### B. I percorsi
+
+`prove/percorsi.mjs` segue tutti per otto minuti (`MAPPA=` disegna le strade dall'alto, `DIMMI=1` racconta i motivi); `prove/percorsi-film.mjs` fa il filmino dall'alto. Fogli: `prove/fogli/gente-viva-percorsi.jpg`.
+
+| | paese, main | paese, adesso | sentieri (uguali) |
+| --- | --- | --- | --- |
+| dietrofront senza motivo, a testa ogni dieci minuti | 2,87 | 0,62 | 0,45 |
+| giri su sé stessi | 1,28 | 0,62 | 0,15 (era 0,23) |
+| strada fatta rispetto alla più corta | 1,35 | 1,03 | 1,07 |
+| zigzag | 22,0 | 15,4 | 23,9 |
+| soste senza niente davanti | 5% | 6% | 1% |
+| spigoli ogni cento metri | 4,7 | 5,0 | 2,0 |
+
+- Ognuno va in un posto perché gli manca qualcosa: scaldarsi, mangiare, leggere il menu, la vista, chi sale, un amico, il pulmino, la macchina, casa (`mete-paese.js`, motivo in `p.m.perche`). Il negozio non c'è: sta fuori dalla zona dove si cammina.
+- Le strade: filo tirato sulla griglia e poi curva (`Passeggio.tira`). Chi accompagna sta di fianco, dal lato dove già si trova, e punta a dove l'altro sarà fra poco: prima gli girava attorno.
+- **Non migliorati**: soste a vuoto e spigoli. Chi scia e le terrazze non li ho misurati con questo strumento.
+
+### C. Meno copione
+
+`prove/copione.mjs` segue ognuno per tre minuti.
+
+| | online il 29 mattina | main | adesso |
+| --- | --- | --- | --- |
+| gesti uguali a uno già fatto, Stub'n | 64% | 23% | 18% |
+| gesti uguali, Saxner | 33% | 23% | 22% |
+| tornano alla neutra fra due gesti, paese | 54% | 7% | 14% |
+| la testa parte prima dei piedi, paese | 18% | 36% | 80% |
+| la testa parte prima dei piedi, sentieri | 43% | 53% | 85% |
+| strappo della mano ai cambi, paese (m/s², 99º) | 1736 | 186 | 176 |
+| strappo della mano ai cambi, Stub'n | 34 | 24 | 81 |
+| strappo della mano ai cambi, Saxner | 30 | 16 | 84 |
+| partono insieme (1 = per caso), Stub'n | 1,81 | 1,30 | 1,32 |
+
+- Dentro `movimenti.js`: prima si voltano occhi e testa, poi il busto, poi i piedi (`guida`); le mani girano attorno al fianco invece di attraversare la pancia; prima del primo passo il peso va sul piede che resta (`carica`, per ora solo in paese).
+- Dentro `intenzioni.js`: alla festa si sceglie per sete, freddo, stanchezza, curiosità, compagnia; ogni gesto fa una strada un po' sua (`arco`); chi racconta usa ora una mano, ora l'altra, ora tutte e due.
+- I gesti uguali rimasti sono quasi tutti contatti: sorsi, brindisi, chi mangia, chi si abbraccia, chi batte le mani.
+- **Peggiorati rispetto a main**: lo strappo della mano ai cambi alla Stub'n e alla Saxner (la punta massima delle braccia invece scende), e il ritorno alla neutra in paese. Il passaggio del peso si misura appena: 0,7 cm.
+
+### Come si aggancia un gruppo nuovo (i Krampus)
+
+1. I posti e i bisogni: `p.bisogni ??= new Bisogni(p.seme, gusti, tempi)` (`src/bisogni.js`). I bisogni possono essere suoi, per esempio `{ sciare: 300, fame: 500, sonno: 900 }`, coi secondi che ci mettono a salire.
+2. Quando uno ha finito, non a ogni fotogramma: `p.bisogni.passa(t, ambiente(mondo))`, poi `scegli(offerte)`. Ogni offerta è `{ nome, toglie: { fame: 1 }, metri, passi }`. Fatta la cosa, `fatto(offerta)`. L'esempio completo è `src/mete-paese.js`.
+3. Camminare: `Passeggio.via()` dà la strada morbida; `Corpo.sale()` la quota; `Corpo.carica()` il peso prima di partire.
+4. Il corpo: la persona ha `assente` e `recita` nella scheda, e `strada()` in `intenzioni.js` pensa da sola a sfumare le pose, agli occhi e alle chiacchiere. Il copione sceglie solo la posa del momento, e deve darne una a **ogni** fotogramma, anche in quello in cui finisce una cosa.
+5. Un campo nuovo su `Corpo` va dichiarato nel costruttore, dopo aver controllato che il nome non ci sia già: `posato` c'era, l'ho riusato, e i piedi hanno cominciato a scivolare.
+
 ## Quanto costa
+
+Quarto giro (B e C) contro main di oggi, in Node, tre misure alternate, valore a metà: Stub'n 1,88 → 1,98 ms, Saxner 0,70 → 0,80, paese 1,12 → 1,07, sentieri 0,79 → 0,86. Circa un decimo di millisecondo in più; il tetto è 1.
+
+Prima di questo giro:
+
 
 Millisecondi di processore a fotogramma, in Node, versioni alternate, valore a metà:
 
@@ -141,16 +192,20 @@ Il comportamento nuovo da solo costava **di più** (+0,15 alla Stub'n). Il guada
 
 ## Prove
 
+Quarto giro, unito a main d389132f: 106 prove, 12 rosse. Undici sono rosse anche su main con lo stesso errore. `gente-insieme` va a sorte: su otto semi 69 cadute contro le 70 di main. Le altre 60, già rosse su main, non le ho rilanciate.
+
+Giri precedenti:
+
 `npx vite build` a posto; `fuga.mjs`, `protetti-urti.mjs`, `gente-sentieri.mjs` verdi. Restano rosse, uguali su `main` pulito: appoggi e misure della festa (contatti-conversazione, distesi, gesti-npc, ghette-festa, inerzia-gente, maniche-festa, misure-sagome, movimenti-misura, panca-calzoni, righe-festa, snodi-folla, sorso-festa, tute-officina) e sedici della pista e degli abiti (fra queste flessione-pista, presa-pista, pista56, ruzzolone, angolazione-sci).
 
 `bambini-salvi.mjs` ha fermato un mio errore: la spinta in avanti delle mani valeva anche per l'adulto che prende per mano un bambino, e la presa scivolava di 4 cm. Ora vale solo per chi è tranquillo.
 
 ## Non è finito
 
-- In paese lo strappo è 34, ancora sopra il limite di 30 di `PASSA=1`: scalini della cassa con gli sci in spalla.
+- In paese lo strappo è 32, ancora sopra il limite di 30 di `PASSA=1`: scalini della cassa con gli sci in spalla.
 - Restano scatti rari di un braccio oltre i 1000 °/s: in paese, e alla Stub'n chi barcolla mentre si siede o cade.
 - `giornata-paese.mjs`: la storia «ritrovo» parte sempre, ma quando lo decide il caso. Prima di unire `main` arrivava una volta dopo 561 s e la prova ne aspetta 480; unito `main` è verde. Se torna rossa, guardare prima quello.
-- Non visto: il gioco vero sul PC di Fabio, i 45 fps, il costo della scheda grafica con le tracce più lunghe. Paese e sentieri sono misurati, non filmati.
+- Non visto: il gioco vero sul PC di Fabio, i 45 fps, il costo della scheda grafica con le tracce più lunghe. Paese e sentieri sono misurati e disegnati dall'alto, mai filmati da vicino.
 
 ## Dove tocco il lavoro degli altri
 
