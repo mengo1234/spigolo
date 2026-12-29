@@ -30,7 +30,7 @@ await p.goto(base + '/'); await p.waitForFunction('document.body.dataset.vivo');
 await p.waitForFunction("window.__s?.S?.fase === 'scia' && !!window.__presa"); await p.waitForFunction("__s.S.gente?.pronti && __s.S.R.mondo.mezzi?.A && !document.body.classList.contains('sipario')", { timeout: 180000 })
 esito.luoghi = await p.evaluate(async () => {
   const S = __s.S, X = S.R.extra, M = S.R.mondo, A = M.mezzi.A; S.passi = null; X.gare.tregua = X.giochi.percorsi.tregua = 1e9; if (X.vivi) X.vivi.tregua = 1e9; X.giochi.yeti.riposo = 1e9
-  window.__vita = (await import('/src/sopravvivi.js')).dentro; window.__A = A
+  window.__vivo = (await import('/src/vivo.js')).vivo; window.__vita = (await import('/src/sopravvivi.js')).dentro; window.__A = A
   // quanto costa al gioco: i due punti in cui il suono lavora a ogni fotogramma
   const T = window.__costo = { scia: [], intorno: [], quadro: [] }, conta = (o, k, dove) => { const f = o[k].bind(o); o[k] = (...a) => { const t = performance.now(), r = f(...a); dove.push(performance.now() - t); return r } }
   conta(A.suono, 'scia', T.scia); conta(A.voce, 'intorno', T.intorno); let prima = performance.now(); const giro = t => { T.quadro.push(t - prima); prima = t; requestAnimationFrame(giro) }; requestAnimationFrame(giro)
@@ -56,7 +56,7 @@ esito.luoghi = await p.evaluate(async () => {
   return Object.fromEntries(Object.entries(D).map(([k, q]) => [k, q && Object.fromEntries(Object.entries(q).map(([a, v]) => [a, +(+v).toFixed(2)]))]))
 })
 console.log(JSON.stringify(esito.luoghi))
-const calma = async () => { await p.evaluate(() => { const S = __s.S, X = S.R.extra; if (X.azione.carabinieri.caccia.stelle) X.azione.carabinieri.azzera(); if (X.giochi.sfide?.fase) X.giochi.sfide.nuovoGiro() }); await dorme(1500); await p.waitForFunction(() => __s.S.R.mondo.pronta(__s.S.d.x, __s.S.d.z), { timeout: 25000 }).catch(() => {}) }
+const calma = async () => { await p.evaluate(() => { const S = __s.S, X = S.R.extra; if (X.azione.carabinieri.caccia.stelle) { X.azione.carabinieri.azzera(); __vivo.manda('ricercato', { stelle: 0 }) } if (X.giochi.sfide?.fase) X.giochi.sfide.nuovoGiro() }); await dorme(1500); await p.waitForFunction(() => __s.S.R.mondo.pronta(__s.S.d.x, __s.S.d.z), { timeout: 25000 }).catch(() => {}) }
 const tappa = async (nome, secondi, prepara, durante) => {
   if (solo && !solo.includes(nome)) return; let nota = null
   try { await prepara?.(); await calma() } catch (e) { nota = 'preparazione: ' + String(e.message ?? e).slice(0, 300) }
@@ -85,7 +85,7 @@ await tappa('rifugio', 45, null, async () => {
   await dorme(4000); await p.evaluate(() => { __pilota = null; const V = __vita(), q = __rif, S = __s.S; S.d.v = 0; if (!V.locanda.attiva && !V.locanda.entra({ S, A: __A, scena: V.scena, io: V.io, posto: q })) throw Error('non si entra') })
   await dorme(27000); await p.keyboard.press('KeyE', { delay: 120 }); await p.waitForFunction('!__vita().locanda.attiva', { timeout: 9000 })
 })
-await tappa('caccia', 40, vai('veloce', { v: 15 }), async () => { await dorme(6000); await p.evaluate(() => { const S = __s.S, d = S.d; S.R.extra.azione.carabinieri.caccia.scalda({ x: d.x, z: d.z, peso: 3.2 }) }); await dorme(18000); await p.evaluate(() => { const C = __s.S.R.extra.azione.carabinieri; C.azzera(); C.caccia.voci.length = 0 }) })
+await tappa('caccia', 40, vai('veloce', { v: 15 }), async () => { await dorme(6000); await p.evaluate(() => { const S = __s.S, d = S.d; S.R.extra.azione.carabinieri.caccia.scalda({ x: d.x, z: d.z, peso: 3.2 }) }); await dorme(18000); await p.evaluate(() => { const C = __s.S.R.extra.azione.carabinieri; C.azzera(); __vivo.manda('ricercato', { stelle: 0 }); C.caccia.voci.length = 0 }) })
 await tappa('voci', 40, vai('veloce', { v: 19 }), () => p.evaluate(async () => { for (const t of ['Piega di più le gambe', 'Il petto guarda a valle', 'Mani su e avanti', 'Alza il petto', 'Allarga i piedi', 'Bacino dentro, spalle fuori']) { __A.voce.di(t); await new Promise(f => setTimeout(f, 6000)) } }))
 await tappa('notte', 35, async () => { await p.evaluate(() => { __s.S.R.mondo.cielo?.ora?.(20.5, .1); __vai('bosco', {}) }) })
 esito.secondi = +esito.tappe.reduce((s, t) => s + t.misure.secondi, 0).toFixed(1); if (errori.length) esito.note.push('errori in pagina: ' + [...new Set(errori)].slice(0, 8).join(' | '))
