@@ -21,3 +21,5 @@
 ## Limiti
 - Se blocchi la strada stando al volante, chi è dietro suona ma non scende: scende solo se sei a piedi.
 - Chi ha un bambino in macchina non scende mai a protestare.
+- A chi cura `persone.js` (riga 214): chi passa a `via` può lasciare in aria il berretto, perché `posaCose` mette già `vista = false` durante la sfumatura e poi nessuno lo nasconde. Proposta: togliere `if (p.vista)` e chiamare sempre `cose.nascondi` (esce subito se è già nascosto). Intanto alla fermata lo rimedia `strade-vive.js`.
+- In-giro, riga 163: finché si è su un'auto rimetto a zero `passato` da `guida-auto.js`, così gli sci non tornano da soli.
