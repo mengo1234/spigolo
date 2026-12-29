@@ -6,10 +6,12 @@ import { createServer } from 'vite'
 const E = process.env, dove = process.argv[2], CHI = (process.argv[3] ?? 'thea,volpe').split(','), parti = (process.argv[4] ?? 'foto,costo').split(','), porta = +(E.PORTA ?? 5437); mkdirSync(dove, { recursive: true }); let male = 0
 const server = await createServer({ root: process.cwd(), logLevel: 'error', server: { port: porta, strictPort: true, host: '127.0.0.1', watch: null, hmr: false } }); await server.listen(); let b
 try {
-  b = await puppeteer.launch({ executablePath: E.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 200000, args: ['--enable-gpu', `--use-angle=${E.ANGOLO ?? 'd3d11'}`, '--ignore-gpu-blocklist'] }); const p = await b.newPage(); await p.setViewport({ width: 640, height: 360 })
+  b = await puppeteer.launch({ executablePath: E.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 290000, ...(E.PROFILO ? { userDataDir: E.PROFILO } : {}), args: ['--enable-gpu', `--use-angle=${E.ANGOLO ?? 'd3d11'}`, '--ignore-gpu-blocklist'] }); const p = await b.newPage(); await p.setViewport({ width: 640, height: 360 })
   p.on('pageerror', (e) => { male = 1; console.log('ERR', String(e.stack ?? e).slice(0, 500)) }); p.on('console', (m) => { const t = m.text(); if (/^foto|\[testa\]|\[corpo\]/.test(t)) console.log(t); if (/Shader Error|ERROR:/.test(t)) { male = 1; console.log('ERR', t.match(/ERROR:.*/g)?.slice(0, 6).join('\n') ?? t.slice(0, 400)) } })
   await p.goto(`http://127.0.0.1:${porta}/prove/testa-attore.html`); await p.waitForFunction('window.pronto', { timeout: 120000 }); console.log('pagina pronta')
   const DICE = 'Ma guarda chi si vede! Vieni qui, dai, fammi compagnia.', foglio = async (n, celle, col, w, h) => { const u = await p.evaluate((...a) => window.scene(...a), celle, col, w, h); writeFileSync(join(dove, n + '.jpg'), Buffer.from(u.split(',')[1], 'base64')); console.log(n) }
+  if (parti.includes('varianti')) await p.evaluate((id) => window.varianti(id), CHI[0])
+  if (parti.includes('disegni')) await p.evaluate((id) => window.varianti(id, 0, true), CHI[0])
   if (parti.includes('compila')) await p.evaluate((id) => window.compila(id), CHI[0])
   if (parti.includes('foto')) for (const id of CHI) {
     await foglio(id, [[id, 'serio', null, .8, 12, .75, .02], [id, 'felice', null, 1, 12, .75, .02], [id, 'felice', DICE, .55, 25, .75, .02], [id, 'felice', DICE, 1.05, 25, .75, .02], [id, 'arrabbiato', null, 1, 12, .75, .02], [id, 'stupito', null, .7, 12, .75, .02], [id, 'triste', null, 1, 12, .75, .02], [id, 'serio', null, .8, 90, .75, .02]], 4, 400, 480)
