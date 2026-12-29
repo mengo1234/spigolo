@@ -1,0 +1,1 @@
+[{"dove":"ubuntu","nome":"la","fai":"ANGOLO=swiftshader node prove/luci-visi.mjs prove/uscite/nuvola loris,thea"},{"dove":"ubuntu","nome":"lb","fai":"ANGOLO=swiftshader node prove/luci-visi.mjs prove/uscite/nuvola toni,loris*"}]
