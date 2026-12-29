@@ -36,7 +36,7 @@ def main(modello, cartella, *resto):
                 sentito = O.sente(prese[i][n].astype(np.float32), q['testo'], 'it')[0]
                 esito.append([i, n, round(distanza(q['testo'], sentito), 3), round(len(prese[i][n]) / R, 2), sentito])
                 print(*esito[-1], flush=True)
-        (cartella / 'ascolto.json').write_text(json.dumps(esito, ensure_ascii=False), encoding='utf8')
+        (cartella / 'ascolto.json').write_text(json.dumps(esito, ensure_ascii=False), encoding='utf8', newline='\n')
         return
     passo = [[len(re.findall(r'\w', q['testo'])) / (len(y) / R) / RITMO[q['umore']] for y in L] for q, L in zip(Q, prese)]
     ascolto = cartella / 'ascolto.json'
@@ -56,8 +56,8 @@ def main(modello, cartella, *resto):
     y = np.concatenate(pezzi)
     for est, codec, kb in (('ogg', 'libopus', '40k'), ('m4a', 'aac', '64k')):
         print(est, 'picco', round(P.comprimi(y, I.OUT / f'{PACCO}.{est}', codec, kb), 2))
-    pi.write_text(json.dumps(indice, ensure_ascii=False, indent=1), encoding='utf8')
-    pt.write_text(json.dumps(testi, ensure_ascii=False, indent=1), encoding='utf8')
+    pi.write_text(json.dumps(indice, ensure_ascii=False, indent=1), encoding='utf8', newline='\n')
+    pt.write_text(json.dumps(testi, ensure_ascii=False, indent=1), encoding='utf8', newline='\n')
 
 
 if __name__ == '__main__':

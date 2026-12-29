@@ -91,15 +91,15 @@ def main(*cartelle):
     for f in voci.glob('storia26-*'):
         if f.stem not in nomi and f.stem != 'storia26-premi':  # gli annunci li fa incidi-annunci.py
             f.unlink()
-    pimp.write_text(json.dumps(fatti, indent=0), encoding='utf8')
+    pimp.write_text(json.dumps(fatti, indent=0), encoding='utf8', newline='\n')
     for p in NOMI:  # la prima frase delle «voci di paese» si prepara mentre ti avvicini (voce.js)
         if k := F.get(p + '/Ehi, tu sei quello di Cesenatico, no?'):
             indice['aperture'][p + '/voce'] = k[0][0]
-    pi.write_text(json.dumps(indice, ensure_ascii=False, indent=1), encoding='utf8')
-    pt.write_text(json.dumps(testi, ensure_ascii=False, indent=1), encoding='utf8')
+    pi.write_text(json.dumps(indice, ensure_ascii=False, indent=1), encoding='utf8', newline='\n')
+    pt.write_text(json.dumps(testi, ensure_ascii=False, indent=1), encoding='utf8', newline='\n')
     pc = QUI / 'CREDITI_AUDIO.md'
     c = re.sub(r'\n## Voci della storia\n.*?(?=\n## |\Z)', '', pc.read_text(encoding='utf8'), flags=re.S).rstrip()
-    pc.write_text(c + '\n\n## Voci della storia\n\nBattute della storia incise su macchine di GitHub con [Supertonic 3](https://huggingface.co/Supertone/supertonic-3) di Supertone, versione `3cadd1ee`, licenza Open RAIL-M. I timbri sono miscele originali dei dieci di serie (`strumenti/cast-timbri.json`): nessuna registrazione e nessuna clonazione di persone reali.\n\n' + '\n'.join(f'- `public/voci/{n}.ogg` e `public/voci/{n}.m4a`' for n in nomi) + '\n', encoding='utf8')
+    pc.write_text(c + '\n\n## Voci della storia\n\nBattute della storia incise su macchine di GitHub con [Supertonic 3](https://huggingface.co/Supertone/supertonic-3) di Supertone, versione `3cadd1ee`, licenza Open RAIL-M. I timbri sono miscele originali dei dieci di serie (`strumenti/cast-timbri.json`): nessuna registrazione e nessuna clonazione di persone reali.\n\n' + '\n'.join(f'- `public/voci/{n}.ogg` e `public/voci/{n}.m4a`' for n in nomi) + '\n', encoding='utf8', newline='\n')
     print(sum(len(v) for g in gruppi.values() for v in g), 'battute in', len(nomi), 'pacchetti,', round(peso / 1e6, 1), 'MB')
 
 
