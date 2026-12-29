@@ -49,7 +49,7 @@ export function unaCopia(r, ogni = 1000) {
   }
   BufferAttribute.prototype.onUploadCallback = InterleavedBuffer.prototype.onUploadCallback = salita
   // chi è stato buttato lo si segna da soli: chiederlo alla scheda (isBuffer) ferma il gioco finché lei non risponde, e alla festa costava 6 ms per fotogramma
-  const passo = () => { if (gl.isContextLost()) { fila.length = 0; return } /* quello che c'era sulla scheda non c'è più: le copie rimaste si tengono */ const ora = performance.now(); for (let n = 0; n < 200 && fila.length && ora - fila[0].t >= COPIA.aspetta; n++) { const f = fila.shift(), a = f.a.deref(); if (a && !COPIA.spento && a.version === f.versione && !morti.has(f.buffer) && !tolte.has(f.buffer) && !posizioni.has(a)) togli(a, f.buffer) } }
+  const passo = () => { if (gl.isContextLost()) { fila.length = 0; return } /* quello che c'era sulla scheda non c'è più: le copie rimaste si tengono */ const ora = performance.now(); for (let n = 0; n < 200 && fila.length && ora - fila[0].t >= COPIA.aspetta; n++) { const f = fila.shift(), a = f.a.deref(); if (a && !COPIA.spento && !Object.getOwnPropertyDescriptor(a, 'array')?.get /* riposta in stiva.js */ && a.version === f.versione && !morti.has(f.buffer) && !tolte.has(f.buffer) && !posizioni.has(a)) togli(a, f.buffer) } }
   // persa la scheda, i vertici tolti non ci sono più: si riapre il gioco (src/scheda-persa.js)
   if (r.render) { const vero = r.render; r.render = function (...q) { disegna++; try { return vero.apply(this, q) } finally { disegna-- } } }
   const giro = setInterval(passo, ogni); return { passo, ferma: () => clearInterval(giro) }

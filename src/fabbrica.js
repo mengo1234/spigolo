@@ -125,7 +125,7 @@ class Edificio {
     return this.R
   }
   metti(m) { const o = maglia(m, geometria(m), true); this.basi.push(o); this.R.add(o); return o }
-  finita({ box }) { this.box = box; EDIFICI.add(this) }
+  finita({ box }) { this.box = box; EDIFICI.add(this); const k = Math.hypot(Math.max(-box[0], box[3]), Math.max(-box[2], box[5])); for (const o of this.basi) if (o.userData.gruppo) o.userData.stiva = { r: [0, DISTANZE.particolari, DISTANZE.arredi, DISTANZE.fumo][o.userData.gruppo], k } } // spente da lontano: i vertici si tengono stretti (stiva.js)
   /** Da lontano spariscono telai, ghiaccioli, tazze e tavoli: a quella distanza sono meno di un punto. Da vicino (x, z nel mondo) si accendono i pezzi veri. */
   distanza(d, x, z) {
     const k = (d < DISTANZE.particolari ? 1 : 0) + (d < DISTANZE.arredi ? 2 : 0) + (d < DISTANZE.fumo ? 4 : 0)
