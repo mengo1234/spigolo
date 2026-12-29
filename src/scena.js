@@ -426,7 +426,7 @@ export class Scena {
     G.piano = this.macchina.apple && (sipario || G.anteprima || G.ripresa)
     const quanti = G.piano ? 4 : sipario ? 6 : 1
     if (sipario && libero && !this.tavolaPronta && !this.macchina.telefono) this.preparaTavola()
-    G.finisci(quanti); if (libero) this.anticipo?.passo(this.scenaAp, this.c, quanti); this.stiva?.passo(this.scenaAp, this.c)
+    G.finisci(quanti); if (libero) { this.anticipo?.passo(this.scenaAp, this.c, quanti); this.stiva?.passo(this.scenaAp, this.c) }
     this.ritrae(); G.viva = false; G.passo(quanti); this.fusione?.passo()
     if (G.ripresa && G.libera && !G.mancano) G.ripresa = false
     this.sopra?.(this.r, dt) // lo zaino aperto si disegna sopra il gioco: src/sacca.js
