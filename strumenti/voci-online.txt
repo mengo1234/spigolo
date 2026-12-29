@@ -10,6 +10,7 @@ case "$1" in
   corse) python strumenti/timbri.py incidi /tmp/modello strumenti/battute-storie.json uscita/corse/storie "$2" 5 strumenti/battute-storie-rifai.json; python strumenti/timbri.py incidi /tmp/modello strumenti/battute-storia.json uscita/corse/storia "$2" 5 strumenti/battute-storia-rifai.json ;;
   passanti) python strumenti/timbri.py incidi /tmp/modello strumenti/battute-passanti.json uscita/passanti "$2" 20 | tee "uscita/passanti-$2.txt" ;;
   passanti-rifai) python strumenti/timbri.py incidi /tmp/modello strumenti/battute-passanti.json uscita/rifai "$2" 8 strumenti/battute-passanti-rifai.json | tee "uscita/rifai-$2.txt"; python strumenti/timbri.py incidi /tmp/modello strumenti/battute-storia.json uscita/storia "$2" 8 strumenti/battute-storia-rifai.json; python strumenti/timbri.py incidi /tmp/modello strumenti/battute-storie.json uscita/storie "$2" 8 strumenti/battute-storie-rifai.json;;
+  annunci) python strumenti/incidi-annunci.py /tmp/modello uscita/annunci --ascolta ;;
   storie) python strumenti/timbri.py incidi /tmp/modello strumenti/battute-storie.json uscita/storie "$2" 12 | tee "uscita/storie-$2.txt" ;;
   storia) python strumenti/timbri.py incidi /tmp/modello strumenti/battute-storia.json uscita/storia "$2" 12 | tee "uscita/storia-$2.txt" ;;
 esac
