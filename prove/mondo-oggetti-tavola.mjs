@@ -342,28 +342,46 @@ async function mac(B,porta,out,ritardo=false){
   mkdirSync(out)
   const salva=(nome,dati)=>writeFileSync(join(out,nome),dati,{flag:'wx'})
   const {default:puppeteer}=await import('puppeteer-core')
-  const browser=await puppeteer.launch({executablePath:process.env.CHROME,headless:true,protocolTimeout:600000,
+  const apri=()=>puppeteer.launch({executablePath:process.env.CHROME,headless:true,protocolTimeout:600000,
     args:['--enable-gpu','--ignore-gpu-blocklist','--use-angle='+(process.env.ANGOLO||'metal'),'--autoplay-policy=no-user-gesture-required']})
+  let browser
   const viste=[],riferimenti={},indice=[],tempi=[]
   try{
     for(const copione of [true,false]){
+      // Nuovo processo per la scena. Dal copione passano solo i dati della regia.
+      browser=await apri()
       const ctx=await browser.createBrowserContext()
       const page=await ctx.newPage(),errori=[]
       page.on('pageerror',e=>errori.push(e.message))
       const modo=copione?'copione':'scena'
+      page.on('error',e=>console.error(modo,'pagina',e.message))
+      page.on('console',m=>{if(/WebGL|GL_INVALID|CONTEXT_LOST/i.test(m.text()))console.log(modo,m.text().slice(0,320))})
+      await page.evaluateOnNewDocument(()=>{
+        document.addEventListener('webglcontextlost',e=>console.error('WebGL perso',e.statusMessage),true)
+      })
       await B.avvia(page,{...process.env,PORTA:porta},OROLOGIO,B.posiziona,B.osserva,copione,B.prepara)
       await page.evaluate(installa,tipi)
       for(const [i,p] of B.piani.entries()){
         if(ritardo&&i>0)break
         if(copione)viste[i]=await page.evaluate(p=>window.inizia(p),p)
         else await page.evaluate(B.controllo,viste[i],p.ora)
-        let avvio=-24
+        let avvio=-24, fotogramma=0
+        console.log('Ripresa',modo,p.tema,p.ora,p.ripresa?.nome ?? 'originale')
         const passi=ritardo?sequenzaRitardo(B,p,()=>!tutti(tempi.at(-1).righe)):B.sequenza(p)
         for(const x of passi){
           const misura=misuraPasso(x)
           const esito=ritardo
             ?await page.evaluate(B.cronometra,{copione,...x,completo:misura})
             :await page.evaluate(misura?B.misura:B.passo,{copione,...x})
+          // Coda limitata nel confronto visivo. Nessuna barriera nella misura dei ritardi.
+          if(!ritardo && (++fotogramma%8===0 || x.foto)){
+            const perso=await page.evaluate(()=>{
+              const gl=window.__s.scena.r.getContext()
+              gl.finish()
+              return gl.isContextLost()
+            })
+            assert(!perso,'Contesto perso '+nomePasso(modo,p,x))
+          }
           if(ritardo){
             const n=x.t<0?avvio++:Math.round(x.t*30)
             const {righe,fila,corso}=esito
@@ -374,6 +392,7 @@ async function mac(B,porta,out,ritardo=false){
           if(!misura)continue
           const {foto,d}=esito
           const nome=nomePasso(modo,p,x)
+          console.log('Campione',nome)
           const righe=riassumi(d)
           salva(nome+'.json',JSON.stringify({vista:viste[i],...d},null,2))
           for(const tipo of tipi)assert(righe.some(q=>q.tipo===tipo),nome+' senza '+tipo)
@@ -395,6 +414,8 @@ async function mac(B,porta,out,ritardo=false){
         assert.deepEqual(errori,[])
       }
       await ctx.close()
+      await browser.close()
+      browser=null
     }
     assert.equal(indice.length,ritardo?18:34)
     if(ritardo)rapporto(tempi,salva)
@@ -402,13 +423,46 @@ async function mac(B,porta,out,ritardo=false){
     try{
       salva('indice.json',JSON.stringify(indice,null,2))
       salva('visibilita.tsv',tabella(indice))
-    }finally{await browser.close()}
+    }finally{await browser?.close()}
   }
+}
+
+// Controllo fra revisioni, aggiuntivo al confronto copione/scena di ogni avvio.
+function confrontaRevisioni(prima,dopo) {
+  function leggi(dir,nome) {
+    return JSON.parse(readFileSync(join(dir,nome+'.json'),'utf8'))
+  }
+  const elenco=dir=>leggi(dir,'indice').map(x=>x.nome)
+  const a=elenco(prima), b=elenco(dopo)
+  assert.deepEqual(a,b)
+  assert.equal(new Set(a).size,34)
+  assert.equal(a.length,34)
+  const scarti=[]
+  for(const modo of ['copione','scena'])for(const tema of ['panca','soccorre']){
+    const nome=modo+'-'+tema+'-11-120'
+    assert(a.includes(nome))
+    const [x,y]=[prima,dopo].map(dir=>{
+      const d=leggi(dir,nome+'-corpi')
+      assert.equal(d.camera.length,32)
+      assert(d.camera.every(Number.isFinite))
+      assert.deepEqual(d.camera,leggi(dir,nome).finale)
+      assert.equal(d.aggiunte.length,modo==='scena'?0:2)
+      assert(d.ospiti.length>0)
+      for(const ospite of d.ospiti)assert(Number.isInteger(ospite.seme))
+      return d
+    })
+    assert.deepEqual(x.ospiti.map(o=>o.seme),y.ospiti.map(o=>o.seme),nome+' ospiti')
+    const scarto=Math.max(...x.camera.map((v,i)=>Math.abs(v-y.camera[i])))
+    assert(scarto<1e-7,nome+' camera '+scarto)
+    scarti.push({nome,scarto,ospiti:x.ospiti.length})
+  }
+  console.table(scarti)
 }
 
 const B=banco()
 const [modo,porta,out]=process.argv.slice(2)
-if(modo==='--secco')secco(B)
+if(modo==='--coppia')confrontaRevisioni(porta,out)
+else if(modo==='--secco')secco(B)
 else if(modo==='--mac'||modo==='--ritardo')await mac(B,porta,out,modo==='--ritardo')
 else if(modo==='--archivio')rapporto(archivio(porta))
 else{
