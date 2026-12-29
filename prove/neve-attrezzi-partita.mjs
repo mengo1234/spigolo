@@ -16,7 +16,7 @@ await p.evaluate((liv) => {
 }, process.env.LIVELLO ?? 'ultra')
 const ev = (f, ...a) => p.evaluate(f, ...a), salva = (n, j) => { writeFileSync(`${DOVE}/partita-${n}.jpg`, Buffer.from(j, 'base64')); console.log('foto', n) }, tre = async (n) => { await ev(() => { unPasso(); unPasso() }); salva(n + '-gioco', Buffer.from(await p.screenshot({ type: 'jpeg', quality: 88 })).toString('base64')); salva(n + '-1m', await ev(() => foto(0.7, 0.45, 1.3))); salva(n + '-vicino', await ev(() => foto(0.5, 0.25, 0.62))) }
 await ev(() => { corri(0.5) }); await tre('partenza')
-await ev(() => { corri(9, (d, t) => { __pad.axes[0] = 0.75 * Math.sin(t * 1.5) }); __pad.axes[0] = 0 }); const dopo = await ev(q); console.log('dopo la discesa', JSON.stringify(dopo)); await tre('discesa'); ok(dopo.flat().some((v) => v > 0.05), 'sciando si sporcano')
+await ev(() => { corri(9, (d, t) => { __pad.axes[0] = 0.75 * Math.sin(t * 1.5) }); __pad.axes[0] = 0 }); const dopo = await ev(() => window.q()); console.log('dopo la discesa', JSON.stringify(dopo)); await tre('discesa'); ok(dopo.flat().some((v) => v > 0.05), 'sciando si sporcano')
 await ev(() => { S.d.caduta = null; corri(3, (d) => { d.trattieni = true }); S.d.v = 0; tocca(13); corri(4) }); ok(await ev(() => !!S.d.piedi), 'si scende dagli sci')
 await ev(() => { corri(5, (d, t) => { __pad.axes[0] = 0.5; __pad.axes[1] = -0.8; return t > 5 }); __pad.axes[0] = __pad.axes[1] = 0; corri(0.4) }); let suola = await ev(() => nevi.piedi.map((P) => +P.q[5].toFixed(2))); console.log('sotto la suola dopo i passi', suola); ok(Math.max(...suola) > 0.1, 'camminando la neve si pigia sotto')
 if (Math.min(...suola) < 0.5) { await ev(() => { for (const P of nevi.piedi) P.q[5] = 0.7 }); console.log('(portata a 0,7 per vedere bene il gesto)') }

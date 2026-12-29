@@ -58,7 +58,7 @@ export function vestiStacco(scena, u, da, entra = 1, st = {}) {
   p.alzaD += sfuma(.385,.48,u) * (.14 * rientro - .13 * su[1])
   if (entra < 1 && da) for (const k of ['piega', 'bustoAvanti', 'giroSpalle', 'base', 'spigolo', 'angolazione']) if (typeof da[k] === 'number') p[k] = da[k] + ((p[k] ?? (k === 'base' ? 1 : 0)) - da[k]) * entra
   if (entra < 1 && da?.braccia?.sopraS) p.braccia = braccia(da.braccia, p.braccia, entra)
-  if (st.gratta) for (const i of [0, 1]) { const r = st.gratta[i] / GRATTA.dura; if (r > 0 && r < 1) { const m = Math.sin(Math.PI * r); p.passi[i] += 0.045 * m * Math.sin(r * 6 * Math.PI); p[i ? 'alzaD' : 'alzaS'] -= 0.028 * m; p.piega += 5 * m } } // avanti e indietro sul puntale, tre volte
+  if (st.gratta) for (const i of [0, 1]) { const r = st.gratta[i] / GRATTA.dura; if (r > 0 && r < 1) { const m = Math.sin(Math.PI * r); p.passi[i] += 0.045 * m * Math.sin(r * 6 * Math.PI); p[i ? 'alzaD' : 'alzaS'] -= 0.062 * Math.min(1, 2.2 * m); p.piega += 5 * m } } // avanti e indietro sul puntale, tre volte
   const h = sfuma(ALZA[0], ALZA[1], u)
   const presa = reggiSci(tu,p,h,sfuma(.45,.64,u),sfuma(.53,.67,u))
   tu.applica(p)
