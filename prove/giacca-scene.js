@@ -12,7 +12,8 @@ SCENE.altre['giacca-curva'] = function* () {
     via(P, 14); comando({}); passi(30); comando({ gambe: 16 * verso, angolazione: 14 * verso, piegaS: 82, piegaD: 82, base: 1.2, bustoAvanti: 38 }); passi(34); yield scatto('curva, camera di gioco'); yield* giro('curva', 0.95)
   }
 }
-SCENE.altre['giacca-seduto'] = function* () {
-  const S = __s.S, i = __s.scena.ap.impianti.find((q) => q.tipo !== 'cabinovia'); via([i.valle[0] + 9, i.valle[1] + 6, Math.atan2(-9, 6)], 3); passi(20); if (!S.giro.salita) S.giro.sali(i); passi(900); yield scatto('seggiovia, camera di gioco'); yield* giro('seduto', 0.75)
+SCENE.altre['giacca-seduto'] = function* () { // la risalita dura una decina di secondi: le foto si fanno nella prima inquadratura, appena seduti
+  const S = __s.S, i = __s.scena.ap.impianti.find((q) => q.tipo !== 'cabinovia'); via([i.valle[0] + 9, i.valle[1] + 6, Math.atan2(-9, 6)], 3); passi(20); if (!S.giro.salita) S.giro.sali(i)
+  for (let k = 0; k < 20; k++) { passi(3); scatto(''); yield { aspetta: 150 } } passi(30); yield scatto(`seggiovia, camera di gioco, ${S.giro.salita ? 'sulla linea a ' + S.giro.salita.s.toFixed(0) + ' m' : 'GIA SCESO'}`); yield* giro('seduto', 0.75)
 }
 window.TRICK_PRONTI = true
