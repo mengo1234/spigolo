@@ -40,3 +40,7 @@ Importano un file che su main non c'è: da soli rompono la build. In `diario/agg
 - `fluido-45` 244aa75e: `persone.js` (chi si vede davvero) e `scena.js` (prima foto). Righe diverse dalle mie.
 - `codex-corpi`: quando ho guardato era ancora uguale a main. `folla.js` e `anima.js` sono da ricontrollare quando spinge.
 - `volti-vivi` 4a01788c e `telefono` 8a954f3a toccano `palco.js`; `volti-vivi` anche `atleta.js`, in un'altra riga.
+
+Unione di prova con i rami vicini: nessun conflitto con fluido-45, telefono, prossimita, cadute, fermo, gesti, rifugi, meteo, oggetti, stazioni. Due conflitti di una riga:
+- **acqua** in `a-piedi.js` (3b9dac49): si tiene la riga di acqua (`if (duro) { d.fresca = d.affondo = 0; d.gelo = duro === 'ghiaccio' ? 0.6 : 0 }`) e dopo si aggiunge l'`else if (M.paese?.asfalto…)` della mia. In `claude/spigolo-unito` è già così.
+- **volti-vivi** in `palco.js` (28641152): si tiene la riga di volti-vivi e si aggiungono i tre `aFuoco`.
