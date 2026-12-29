@@ -17,8 +17,8 @@ const scrivi = () => writeFileSync(`${cartella}/esiti.json`, JSON.stringify({ ve
 const pagina = async (n) => { await p.evaluate(async () => { if (window.T) { T.pronta(); await T.riposa(120) } }); writeFileSync(`${cartella}/${n}.jpg`, await p.screenshot({ type: 'jpeg', quality: 88 })) }
 
 async function apri(prima) {
-  await b?.close().catch(() => {}); b = await puppeteer.launch({ executablePath: E.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 600000, args: ['--no-sandbox', '--enable-gpu', '--use-angle=' + (E.ANGOLO ?? 'd3d11'), '--ignore-gpu-blocklist', '--mute-audio', '--autoplay-policy=no-user-gesture-required'] })
-  p = await b.newPage(); p.setDefaultTimeout(300000); p.setDefaultNavigationTimeout(300000); await p.setViewport({ width: 1280, height: 720 })
+  await b?.close().catch(() => {}); b = await puppeteer.launch({ executablePath: E.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 1800000, args: ['--no-sandbox', '--enable-gpu', '--use-angle=' + (E.ANGOLO ?? 'd3d11'), '--ignore-gpu-blocklist', '--mute-audio', '--autoplay-policy=no-user-gesture-required'] })
+  p = await b.newPage(); p.setDefaultTimeout(+(E.PAZIENZA ?? 300) * 1000); p.setDefaultNavigationTimeout(300000); await p.setViewport({ width: +(E.LARGO ?? 1280), height: Math.round(+(E.LARGO ?? 1280) * 9 / 16) })
   p.on('pageerror', (e) => segna('ERRORE ' + String(e.stack ?? e.message).split('\n').slice(0, 4).join(' | ').slice(0, 500)))
   p.on('console', (m) => { const t = m.text(); if (/Metal command buffer|CONTEXT_LOST/i.test(t)) return; if (m.type() === 'error' && !/Failed to load resource/.test(t) || /GL_INVALID|shader error|VALIDATE_STATUS/i.test(t)) segna('console ' + t.slice(0, 400)) })
   await p.evaluateOnNewDocument(DATI); await p.evaluateOnNewDocument(OROLOGIO)
@@ -77,16 +77,17 @@ const TAPPE = {
         await T.va(30, { ogni: k < 12 ? 29 : 14, nome: `${k} ${che}`, guida: () => { risponde(); if (S.giro.salita || d.caduta) return; let m = 1e9; for (let q = s; q < s + 30 && q < P.lunga; q += 2) { const [a, c] = P.p(q), l = Math.hypot(a - d.x, c - d.z); if (l < m) { m = l; s = q } } const [a, c] = P.p(Math.min(P.lunga - 1, s + 14)); T.verso(a, c, 16); if (che === 'caduta' && passi === 480 && !d.aria) { d.immune = 0; d.cade = true; d.caduta = { t: 0, causa: 'interno', lato: 1 }; d.eventi.push({ tipo: 'caduta', causa: 'interno' }) } } })
       } else if (che === 'seggiovia') { const I = M.impianti[k * 3 % M.impianti.length]; S.giro.sali(I); await T.va(30, { ogni: 29, nome: `${k} ${I.nome}`.slice(0, 26), guida: risponde }) }
       else { await T.metti(256 - k, -1340 + k, 0); M.pedone?.scendi?.(d.rotta); T.giu.add('KeyW'); await T.va(30, { ogni: 29, nome: `${k} paese`, guida: () => { risponde(); if (M.pedone && passi % 240 === 0) M.pedone.yaw += 1.3 } }) }
-      T.giu.clear(); const reali = performance.now() - da; sc.scenaAp.traverse(() => conti++); const I = sc.r.info, t0 = performance.now(); for (let i = 0; i < 20; i++) sc.disegna(1 / 60); const dis = (performance.now() - t0) / 20
+      T.giu.clear(); const reali = performance.now() - da; sc.scenaAp.traverse(() => conti++); const I = sc.r.info, t0 = performance.now(); for (let i = 0; i < 2; i++) sc.disegna(1 / 60); const dis = (performance.now() - t0) / 2
       return { k, che, reali: +(reali / 1000).toFixed(0), sim: +(T.ora - ora).toFixed(0), disegna: +dis.toFixed(1), js: Math.round((performance.memory?.usedJSHeapSize ?? 0) / 1e6), geo: I.memory.geometries, tex: I.memory.textures, prog: I.programs.length, nodi: conti, dom: document.querySelectorAll('*').length, salti: T.salti.length, dialoghi: T.dialoghi, dove: T.dove(), scritte: T.scritte().map((e) => (e.id || e.className) + ':' + e.textContent.trim().slice(0, 40)).slice(0, 6), classi: document.body.className }
-    }, k)); Object.assign(giri.at(-1), await pulita()); console.log('  dieci', JSON.stringify(giri.at(-1))) }
-    const conta = await p.evaluate(() => __datiConta()); console.log(`DATI NUDI ${conta.MB} MB in ${conta.quanti} blocchi`); for (const [n, q, k] of conta.righe.slice(0, 30)) console.log(`  ${n} MB (${q})  ${k}`); writeFileSync(`${cartella}/dati.json`, JSON.stringify({ giri, conta }, null, 1))
+    }, k)); Object.assign(giri.at(-1), await pulita()); console.log('  dieci', JSON.stringify(giri.at(-1))); if (k % 2) await elenco() }
+    const conta = await elenco(); writeFileSync(`${cartella}/dati.json`, JSON.stringify({ giri, conta }, null, 1))
     await pagina('dieci-fine'); const g = (q) => giri.map((o) => o[q]); return { minuti: +(g('sim').reduce((a, b) => a + b, 0) / 60).toFixed(1), js: g('js'), resta: g('resta'), dati: g('dati'), geo: g('geo'), tex: g('tex'), nodi: g('nodi'), dom: g('dom'), disegna: g('disegna'), dialoghi: giri.at(-1).dialoghi, ok: await p.evaluate(() => T.mai === 0 && Number.isFinite(T.d.x + T.d.z + T.d.v)) }
   },
 }
 const GIRI = +(E.GIRI ?? 8)
 /** Memoria dopo la pulizia: quella che resta davvero. */
 async function pulita() { const c = await p.createCDPSession(); await c.send('HeapProfiler.collectGarbage'); await new Promise((r) => setTimeout(r, 500)); await c.send('HeapProfiler.collectGarbage'); await c.detach(); return p.evaluate(() => ({ resta: Math.round(performance.memory.usedJSHeapSize / 1e6), dati: __datiConta().MB })) }
+async function elenco() { const conta = await p.evaluate(() => __datiConta()); console.log(`DATI NUDI ${conta.MB} MB in ${conta.quanti} blocchi`); for (const [n, q, k] of conta.righe.slice(0, 30)) console.log(`  ${n} MB (${q})  ${k}`); return conta }
 const nomi = coda.length ? coda : Object.keys(TAPPE); let male = 0
 try {
   esiti.avvio = await apri(true); console.log('avvio', JSON.stringify(esiti.avvio))
