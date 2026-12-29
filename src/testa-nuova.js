@@ -2,6 +2,8 @@
 // Tutte hanno la stessa maglia: triangoli, mosse del viso e ossa stanno in comune.bin una volta sola, ognuno porta solo la sua forma e i suoi capelli.
 //   const t = await TestaNuova.nasce('ragazza') · t.segui(posa) mette le ossa · t.viso({ apri, sorriso, … }) · t.guarda(gradiX, gradiY) · t.livello(0..2)
 import * as THREE from 'three'
+import { PORTA, PeloNuovo } from './barbe-nuove.js'
+import { MODELLI } from './barbe-forme.js'
 
 export let DOVE = `${import.meta.env?.BASE_URL ?? '/'}gente/teste/`
 export const dove = (d) => { DOVE = d }
@@ -28,7 +30,7 @@ const NEVE = (quanto) => `
   #endif
 `
 function pelle(col, nor, J, tono) {
-  const m = new THREE.MeshPhysicalMaterial({ map: col, normalMap: nor, normalScale: new THREE.Vector2(.9, .9), roughness: .5, specularIntensity: .75, color: new THREE.Color(...tono) }); m.name = 'testa-nuova'; m.customProgramCacheKey = () => 'testa-nuova-pelle'
+  const m = new THREE.MeshPhysicalMaterial({ map: col, normalMap: nor, normalScale: new THREE.Vector2(.9, .9), roughness: .5, specularIntensity: .75, color: new THREE.Color(...tono) }); m.name = 'testa-nuova'; m.customProgramCacheKey = () => 'testa-nuova-pelle-2'
   m.onBeforeCompile = (sh) => {
     vertici(sh); sh.uniforms.radice = { value: new THREE.Color(...J.tinta.slice(0, 3)) }; sh.uniforms.pelo = { value: new THREE.Color(...(J.tintaBarba ?? J.tinta).slice(0, 3)).lerp(new THREE.Color(...(J.tintaBarba ?? J.tinta).slice(3)), .3) }
     luce(sh, '', `
@@ -40,10 +42,10 @@ function pelle(col, nor, J, tono) {
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
 uniform vec3 radice, pelo;
       // i peli di un paio di giorni: tratti sottili, uno per casella, con la punta fina. Da lontano diventano la loro ombra media, senza brulicare
-      float pelini(vec2 u, vec2 du, float a, float quanti) { float c = cos(a), s = sin(a); mat2 R = mat2(c, -s, s, c); vec2 k = vec2(680., 210.), p = R * u * k.yy * vec2(k.x / k.y, 1.), i = floor(p), f = p - i; vec3 h = fract(sin(vec3(dot(i, vec2(12.9, 78.2)), dot(i, vec2(39.3, 11.1)), dot(i, vec2(73.1, 52.2)))) * 43758.5);
-        float px = max(.02, max(du.x, du.y) * k.x), t = clamp((f.y - .12 * h.x) / .85, 0., 1.), w = .17 * (1. - t * .8) * step(.0, f.y - .12 * h.x), d = abs(f.x - .25 - .5 * h.y - (h.x - .5) * .5 * (f.y - .5)); float q = clamp((w - d) / px + .5, 0., 1.) * min(1., 2. * w / px); return mix(q * step(h.z, quanti), .17 * quanti, smoothstep(.45, 1.1, px)); }`).replace('#include <map_fragment>', `#include <map_fragment>
+      float pelini(vec2 u, vec2 du, float a, float quanti) { float c = cos(a), s = sin(a); mat2 R = mat2(c, -s, s, c); vec2 k = vec2(1250., 430.), p = R * u * k.yy * vec2(k.x / k.y, 1.), i = floor(p), f = p - i; vec3 h = fract(sin(vec3(dot(i, vec2(12.9, 78.2)), dot(i, vec2(39.3, 11.1)), dot(i, vec2(73.1, 52.2)))) * 43758.5);
+        float px = max(.02, max(du.x, du.y) * k.x), t = clamp((f.y - .12 * h.x) / .85, 0., 1.), w = .21 * (1. - t * .8) * step(.0, f.y - .12 * h.x), d = abs(f.x - .25 - .5 * h.y - (h.x - .5) * .5 * (f.y - .5)); float q = clamp((w - d) / px + .5, 0., 1.) * min(1., 2. * w / px); return mix(q * step(h.z, quanti), .17 * quanti, smoothstep(.45, 1.1, px)); }`).replace('#include <map_fragment>', `#include <map_fragment>
       vec2 du = fwidth(vU); float rad = smoothstep(.50, .95, vE.y), corta = smoothstep(.03, .34, vE.y) * (1. - rad); diffuseColor.rgb = mix(diffuseColor.rgb, radice * .75, rad * .86);
-      if (corta > .001) { float q = 1. - (1. - pelini(vU, du, .16, corta)) * (1. - pelini(vU + .37, du, -.22, corta * .85)) * (1. - pelini(vU * 1.13 + .71, du, .42, corta * .6)); diffuseColor.rgb *= mix(vec3(1.), vec3(.74, .76, .80), corta * .55); diffuseColor.rgb = mix(diffuseColor.rgb, pelo, q * .80); }
+      if (corta > .001) { float ap = (.499 - vU.x) * 1.6; /* il verso del pelo: in fuori man mano che ci si allontana dal mento */ float q = 1. - (1. - pelini(vU, du, .16 + ap, corta)) * (1. - pelini(vU + .37, du, ap - .34, corta * .85)) * (1. - pelini(vU * 1.13 + .71, du, ap + .62, corta * .6)); diffuseColor.rgb *= mix(vec3(1.), vec3(.74, .76, .80), corta * .55); diffuseColor.rgb = mix(diffuseColor.rgb, pelo, q * .80); }
       diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.56, .31, .25), max(vE.z * .42, 0.)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.10, .018, .014), vE.w);`)
       .replace('#include <aomap_fragment>', `float ao = mix(1., vE.x, .66); vec3 aoc = pow(vec3(ao), vec3(.92, 1.0, 1.04)); float dentro = 1. - vE.w; reflectedLight.indirectDiffuse *= aoc * mix(.10, 1., dentro); reflectedLight.indirectSpecular *= ao * ao * (1. - .8 * rad) * dentro; reflectedLight.directSpecular *= smoothstep(.2, .7, vE.x) * (1. - .85 * rad) * dentro; reflectedLight.directDiffuse *= mix(vec3(1.), aoc, .35);` + NEVE('mix(1., vE.x, .6) * dentro'))
   }
@@ -116,8 +118,8 @@ function nastri(b, q, C, base) {
   const pos = new Float32Array(v * 3), nor = new Float32Array(v * 3), tan = new Float32Array(v * 3), uv = new Float32Array(v * 2), ext = new Float32Array(v * 4), oi = new Uint8Array(v * 4), op = new Uint8Array(v * 4), corta = q.che === 'barba' && base.barba < .009, e = punta < .9 ? 2 : 1.3
   if (q.che === 'barba') for (let i = 0; i < m; i++) { const a = i * n * 3, z = a + (n - 1) * 3, l = Math.hypot(P[z] - P[a], P[z + 1] - P[a + 1], P[z + 2] - P[a + 2]); larg[i] = base.barba < .009 ? .00034 + .00016 * tinta[i * 2] : larg[i] * (.45 + .55 * liscio(.008, .020, l)) } // la barba di due giorni è fatta di peli, non di trattini
   // la barba scurisce la cute, e i capelli ci nascevano sopra come fosse testa: sotto le basette diventano peli di barba, lunghi e fini come gli altri
-  if (q.che === 'capelli' && base.barba) for (let i = 0; i < m; i++) { const a = i * n * 3, z = a + (n - 1) * 3, basso = liscio(-.022, -.045, P[a + 1] + c[1] - base[1]) * liscio(-.012, -.002, P[a + 2] + c[2]); if (!basso) continue
-    const l = Math.hypot(P[z] - P[a], P[z + 1] - P[a + 1], P[z + 2] - P[a + 2]), k = 1 + (Math.min(1, base.barba * 1.1 / l) - 1) * basso; larg[i] *= 1 + ((base.barba < .009 ? .35 : .7) - 1) * basso; for (let j = 3; j < n * 3; j++) P[a + j] = P[a + j % 3] + (P[a + j] - P[a + j % 3]) * k }
+  if (q.che === 'capelli' && (base.barba || base.rasa)) for (let i = 0; i < m; i++) { const a = i * n * 3, z = a + (n - 1) * 3, basso = liscio(-.022, -.045, P[a + 1] + c[1] - base[1]) * liscio(-.012, -.002, P[a + 2] + c[2]); if (!basso) continue
+    const l = Math.hypot(P[z] - P[a], P[z + 1] - P[a + 1], P[z + 2] - P[a + 2]), k = base.barba ? 1 + (Math.min(1, base.barba * 1.1 / l) - 1) * basso : 1, fuori = base.rasa ? basso * Math.max(liscio(-.002, .008, P[a + 2] + c[2] - base[2]), liscio(-.045, -.056, P[a + 1] + c[1] - base[1]) * liscio(-.034, -.020, P[a + 2] + c[2] - base[2])) : 0 /* davanti all'orecchio la barba la fa barbe-nuove.js: i ciuffi nati lì per sbaglio spariscono */; larg[i] *= (1 - fuori) * (base.barba ? 1 + ((base.barba < .009 ? .35 : .7) - 1) * basso : 1); for (let j = 3; j < n * 3; j++) P[a + j] = P[a + j % 3] + (P[a + j] - P[a + j % 3]) * k }
   // tempie e basette dei tagli corti: ciocche strette, o da vicino sono macchie
   if (q.che === 'capelli' && n < 9) for (let i = 0; i < m; i++) { const a = i * n * 3; larg[i] *= 1 - .42 * liscio(.030, -.010, P[a + 1] + c[1] - base[1]) * liscio(.040, .058, Math.abs(P[a] + c[0] - base[0])) }
   for (let i = 0; i < m; i++) for (let j = 0; j < n; j++) {
@@ -162,15 +164,15 @@ export class TestaNuova {
     if (!TestaNuova.vive.delete(this)) return; for (const m of this.maglie) m.geometry.dispose()
     const serve = new Set(); for (const t of TestaNuova.vive) for (const x of t.foto) serve.add(x); for (const x of this.foto) if (!serve.has(x)) x.dispose() // le pelli sono in comune: si lascia quella che non usa più nessuno
   }
-  static async nasce(nome, { tono = [1, 1, 1], occhi, tinta } = {}) {
+  static async nasce(nome, { tono = [1, 1, 1], occhi, tinta, pelo = PORTA[nome] } = {}) {
     const [C, { J, b }] = await Promise.all([comune(), prende(nome)]); if (occhi) J.occhi = occhi; if (tinta) J.tinta = tinta
-    const [c, n, ci, oc] = await Promise.all([foto(J.foto + '_c.jpg', 1), foto(J.foto + '_n.jpg'), foto('ciocche.png'), foto('occhio_' + J.occhi + '.jpg', 1)]); return new TestaNuova(nome, C, J, b, { c, n, ci, oc }, tono)
+    const [c, n, ci, oc] = await Promise.all([foto(J.foto + '_c.jpg', 1), foto(J.foto + '_n.jpg'), foto('ciocche.png'), foto('occhio_' + J.occhi + '.jpg', 1)]); const t = new TestaNuova(nome, C, J, b, { c, n, ci, oc }, tono, pelo); if (pelo) await t.cresce(pelo); return t
   }
-  constructor(nome, C, J, b, T, tono) {
+  constructor(nome, C, J, b, T, tono, pelo = null) {
     this.nome = nome; this.J = J; this.C = C; const G = this.gruppo = new THREE.Group(); G.name = 'testa-nuova:' + nome; this.maglie = []; this.foto = [T.c, T.n, T.ci, T.oc]; this.mosse = Object.fromEntries(C.J.mosse.map((n, i) => [n, i])); this.L = -1
     // sette ossa sue: le prime cinque seguono la persona, le ultime due sono gli occhi
     this.ossa = C.J.ossa.map((n) => { const o = new THREE.Bone(); o.name = n; o.matrixAutoUpdate = false; G.add(o); return o }); this.scheletro = new THREE.Skeleton(this.ossa, this.ossa.map(() => new THREE.Matrix4()))
-    const base = [...J.base], ba = J.strisce.find((q) => q.che === 'barba'); if (ba && !(ba.m < 600)) { const P = numeri(b, ba.P), l = []; for (let i = 0; i < ba.m; i++) { const a = i * ba.q * 3, z = a + (ba.q - 1) * 3; l.push(Math.hypot(P[z] - P[a], P[z + 1] - P[a + 1], P[z + 2] - P[a + 2])) } base.barba = l.sort((x, y) => x - y)[l.length >> 1] } // la lunghezza della barba; i soli baffi non contano
+    const base = [...J.base], ba = (base.rasa = !!pelo, !pelo) && J.strisce.find((q) => q.che === 'barba'), Mb = MODELLI[pelo?.barba]; if (Mb?.folta.basetta) base.barba = Mb.lungo.basetta * .001 * (pelo.corta ?? 1); else if (ba && !(ba.m < 600)) { const P = numeri(b, ba.P), l = []; for (let i = 0; i < ba.m; i++) { const a = i * ba.q * 3, z = a + (ba.q - 1) * 3; l.push(Math.hypot(P[z] - P[a], P[z + 1] - P[a + 1], P[z + 2] - P[a + 2])) } base.barba = l.sort((x, y) => x - y)[l.length >> 1] } // la lunghezza della barba; i soli baffi non contano
     const M = { pelle: pelle(T.c, T.n, J, tono), capelli: capelli(T.ci, J, false, false, J.strisce.find((q) => q.che === 'capelli')?.q < 9 ? '-corti' : ''), ciglia: capelli(null, J, true), barba: capelli(T.ci, { tinta: J.tintaBarba ?? J.tinta }, false, false, base.barba < .009 ? '-barba-corta' : '-barba'), ciglio: capelli(T.ci, { tinta: J.tintaBarba ?? J.tinta }, false, true), occhio: semplice('occhio', T.oc), cornea: semplice('cornea'), bocca: semplice('bocca') }; this.materiali = M
     const cen = C.J.centro, metti = (che, g, idx, mosse, normali) => {
       if (mosse) { g.morphTargetsRelative = true; g.morphAttributes.position = mosse.map((x, i) => { const a = new THREE.BufferAttribute(C.J.mosse[i] === 'chiudi' ? x.map((y) => y * J.palpebre) : x, 3); a.name = C.J.mosse[i]; return a }); if (normali) g.morphAttributes.normal = normali.map((x) => new THREE.BufferAttribute(x, 3)) }
@@ -185,10 +187,12 @@ export class TestaNuova {
       g.setAttribute('ext', new THREE.BufferAttribute(E, 4)); const [oi, op] = p.oi ? [p.oi, p.op] : fisso(v, che === 'occhio' || che === 'cornea' ? 5 + lato : 2); g.setAttribute('skinIndex', oi); g.setAttribute('skinWeight', op); metti(che, g, p.idx, p.mosse, p.mosseN)
     }
     const fine = () => { for (const m of this.maglie) { const p = m.geometry.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, p.getY(i) - GIU) } this.J = { ...J, base: J.base.map((x, i) => x - (i === 1 ? GIU : 0)), centri: J.centri.map((q) => [q[0], q[1] - GIU, q[2]]) } }
-    for (const q of J.strisce) { const { g, idx } = nastri(b, q, C, base), mo = g.userData.mosse; delete g.userData.mosse; metti(q.che, g, idx, mo); this.maglie.at(-1).userData.nodi = q.q }
+    for (const q of J.strisce) { if (pelo && (q.che === 'barba' || q.che === 'ciglio')) continue /* li fa barbe-nuove.js */; const { g, idx } = nastri(b, q, C, base), mo = g.userData.mosse; delete g.userData.mosse; metti(q.che, g, idx, mo); this.maglie.at(-1).userData.nodi = q.q }
     this.allarga(); fine(); this.giu = GIU
     this.w = new Float32Array(C.J.mosse.length); this.sguardo = [0, 0]; this.livello(0)
   }
+  /** Barba, baffi e sopracciglia, a fettine: chi gioca non se ne accorge. pelo: come in PORTA (barbe-nuove.js). */
+  async cresce(pelo) { this.pelo = await PeloNuovo.nasce(this, pelo, { luce, NEVE }, () => new Promise((k) => setTimeout(k, 0))); const l = this.L; this.L = -1; this.livello(l) }
   livello(l) { if (l === this.L) return; this.L = l; for (const m of this.maglie) { const I = m.userData.idx[l]; m.visible = !!I; if (I) m.geometry.setIndex(I) } }
   /** Il collo della testa Google è sottile (10,4 cm) e scende dritto come un tubo: qui prende la larghezza vera (12-12,5 cm gli uomini, 11 le donne) e in basso si apre nel trapezio, verso le spalle. Capelli della nuca e barba lo seguono. */
   allarga() {
@@ -289,6 +293,11 @@ export class TestaNuova {
       for (const m of this.maglie) if (m.name === 'pelle') { const g = m.geometry, p = g.attributes.position.array, I = g.attributes.skinIndex.clone(), W = g.attributes.skinWeight.clone(); for (let i = 0; i < I.count; i++) { const x = p[i * 3], y = p[i * 3 + 1], z = p[i * 3 + 2], t = liscio(giro(bordo, spic(x, z) + NA - .5) + .024, giro(bordo, spic(x, z) + NA - .5) - .010, y); if (t <= 0) continue; if (!sfumati(x, y, z)) continue; w.fill(0); for (let k = 0; k < 4; k++) { const o = I.getComponent(i, k); if (o < 5) w[o] += W.getComponent(i, k) * (1 - t) } for (let k = 0; k < 5; k++) w[k] += media[k] * t; const q = [0, 1, 2, 3, 4].sort((a, b) => w[b] - w[a]).slice(0, 4), s = q.reduce((a, k) => a + w[k], 0) || 1; q.forEach((o, k) => { I.setComponent(i, k, o); W.setComponent(i, k, w[o] / s) }) } g.setAttribute('skinIndex', I); g.setAttribute('skinWeight', W) }
     }
     if (orlata && pesi) this.colletto(orlata, anello, pesi, giro, AZ, NA)
+    // la barba lunga si posa sull'orlo del colletto e scivola in avanti: né dentro, né larga come i capelli
+    for (const m of this.maglie) if (m.name === 'barba' && m.userData.pelo) { const A = m.geometry.attributes.position, p = A.array, n = m.userData.nodi; let toccati = 0
+      for (let i = 0; i < p.length; i += 6) { if (!(i / 6 % n)) continue; let x = p[i], y = p[i + 1], z = p[i + 2]; const u = spic(x, z), o = giro(bordo, u + NA - .5) + .003, h = Math.floor((y - basso_) * 100), l = Math.hypot(x, z - AZ), t = h >= 0 && h < HT ? tubo[Math.floor(u) % NA * HT + h] : 9
+        if (y < o && t < 9 && l < t + .004) { const giu = Math.min(.05, o - y); y = o + giu * .10; z += Math.min(.012, giu * .45) } else if (y < o) { const e = stoffa(x, y, z) + .003; if (R < e) { const k = 1 + Math.min(.014, e - R) / R; x = B.x + (x - B.x) * k; y = B.y + (y - B.y) * k; z = B.z + (z - B.z) * k } else continue } else continue
+        toccati++; for (const q of [i, i + 3]) { p[q] = x; p[q + 1] = y; p[q + 2] = z } } if (toccati) A.needsUpdate = true; this.barbaPosata = toccati }
     let mossi = 0; for (const m of this.maglie) if (m.name === 'capelli') {
       const A = m.geometry.attributes.position, p = A.array, n = m.userData.nodi, D = new Float32Array(n * 3), Q_ = new Float32Array(n * 3)
       for (let s = 0; s < A.count / 2 / n; s++) {
