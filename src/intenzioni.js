@@ -1,14 +1,15 @@
 // Che cosa vuole ognuno alla festa e in rifugio. Un'intenzione dura (segue il discorso, beve, aspetta, cerca qualcuno, balla, riprende fiato), e i gesti nascono da lei:
 // partono quando servono, durano ogni volta un po' diverso, poi c'è una pausa vera, e nessuno rifà subito quello che ha appena fatto.
 // Chi è vicino si divide la parola: uno racconta, gli altri lo guardano, annuiscono, ridono della battuta ognuno col suo ritardo.
-// Qui si decide soltanto, e di rado: le pose restano in movimenti.js, gesto-sorso.js e gesto-tavola.js. Chi non ha una mente (paese, sentieri, prove) si muove come prima.
+// Qui si decide soltanto, e di rado: le pose restano in movimenti.js, gesto-sorso.js e gesto-tavola.js. In paese e sui sentieri comanda il copione, e strada() ci aggiunge la persona. Chi non ha una mente (prove, soccorsi) sceglie i gesti come prima.
+import { faSci } from './sci-grappa.js'
 import { B, canta, daFermo, liscio } from './movimenti.js'
 
 const TAU = Math.PI * 2, frac = (x) => x - Math.floor(x), caso = (n) => frac(Math.sin(n * 127.1 + 311.7) * 43758.5453), lerp = (a, b, k) => a + (b - a) * k
 const angolo = (a) => Math.atan2(Math.sin(a), Math.cos(a))
 
 export class Mente {
-  constructor(seme) { this.seme = seme; this.k = 0; this.giri = {}; this.vuole = ''; this.fine = 0; this.fatti = ['', '', '']; this.voce = 0; this.rido = 0; this.cenno = 0; this.su = null; this.occhio = 0; this.fase = .75; this.fiato = .5 + .5 * caso(seme * 2.2); this.brio = 1; this.passo = 1; this.figura = ''; this.frase = -1e9; this.tra = 1; this.quanto = 1; this.T0 = new Float32Array(57); this.ultima = new Float32Array(57); /* la posa del quadro prima */ this.gesto = { n: seme % 5, da: 0, a: 0, pausa: caso(seme * 3.9) * 2 }; this.chi = null; this.vispo = caso(seme * 5.7); this.t = -1; this.poi = 0; this.conta = 0; this.vicini = null; this.con = null; this.chiamato = 0; this.quanto_ = 0; this.zitto = false; this.battuta = -99; this.rideFra = 99; this.ridePer = 1; this.rideForte = 1; this.cambia = 0; this.scelto = null; this.svaga = 0; this.guardaVia = false; this.gira_ = 0; this.boccone = false; this.posto = 0; this.lato = -1; this.qdj = -1; this.batte = false; this.foto = null; this.libera = false }
+  constructor(seme) { this.seme = seme; this.k = 0; this.giri = {}; this.vuole = ''; this.fine = 0; this.fatti = ['', '', '']; this.px = 0; this.pz = 0; this.giraPosto = 0; this.muoviti = -1; this.schiena = false; this.voce = 0; this.rido = 0; this.cenno = 0; this.su = null; this.occhio = 0; this.fase = .75; this.fiato = .5 + .5 * caso(seme * 2.2); this.brio = 1; this.passo = 1; this.figura = ''; this.frase = -1e9; this.tra = 1; this.quanto = 1; this.T0 = new Float32Array(57); this.ultima = new Float32Array(57); /* la posa del quadro prima */ this.gesto = { n: seme % 5, da: 0, a: 0, pausa: caso(seme * 3.9) * 2 }; this.chi = null; this.vispo = caso(seme * 5.7); this.t = -1; this.poi = 0; this.conta = 0; this.vicini = null; this.con = null; this.chiamato = 0; this.quanto_ = 0; this.zitto = false; this.battuta = -99; this.rideFra = 99; this.ridePer = 1; this.rideForte = 1; this.cambia = 0; this.scelto = null; this.svaga = 0; this.guardaVia = false; this.gira_ = 0; this.boccone = false; this.posto = 0; this.lato = -1; this.qdj = -1; this.batte = false; this.foto = null; this.libera = false }
   /** Un numero a caso, sempre suo: la stessa persona fa la stessa serata. */
   dado(a = 0, b = 1) { return a + (b - a) * caso(++this.k * 1.37 + this.seme * 3.11) }
   /** Un gesto che torna, ma non a orologio. Va da 0 a x in x·p secondi (ogni volta un po' diversi), poi resta a x fra da e a secondi. */
@@ -126,10 +127,25 @@ function discorso(p, M, D, chi, ridi, zitto, t, dt) {
 export function adesso(p, fa) {
   const M = p.mente, v = M.vuole
   if (fa === 'balla') return v === 'riposa' ? p.m.bicchiere >= 0 ? 'beve' : 'sta' : v === 'chiacchiera' ? 'parla' : 'balla'
+  if (fa === 'scigrappa') return faSci(p)
+  if (fa === 'scalda' && M.schiena) return 'sta' // si scalda la schiena, le mani in tasca
   if (fa === 'brinda') return p.m.fase < 1 ? 'brinda' : 'parla'
   if (fa === 'siede') p.m.ora = p.m.fa === 'canta' && v !== 'canta' ? 'parla' : null
   return fa
 }
+/** Nessuno resta piantato: ogni tanto mezzo passo, un quarto di giro, chi è al fuoco gli volta la schiena. Chi ha un posto preciso da un copione (m.meta) ci va camminando. */
+const STANNO = new Set(['parla', 'beve', 'fuma', 'scalda', 'sta'])
+export function passetti(p, dt) {
+  const { d, corpo: c, m, mente: M, gruppo: g } = p, q = m.meta; if (!M || !q && (!STANNO.has(d.fa) || d.via || d.sul || m.davanti)) return
+  if (!q && p.t > M.muoviti) {
+    const prima = M.muoviti < 0; M.muoviti = p.t + (prima ? M.dado(1, 7) : M.dado(5, 14)); if (prima) return
+    if (d.fa === 'scalda') { const era = M.schiena; M.schiena = !era && M.dado() < .38; const v = M.dado(-1, 1) * .16; M.px = Math.cos(d.giro) * v; M.pz = -Math.sin(d.giro) * v; M.giraPosto = M.schiena ? (v > 0 ? 1 : -1) * M.dado(2.2, 2.9) : M.dado(-.35, .35); m.libere = true; if (M.schiena) m.mani = 'tasche'; else m.mani = undefined; if (era !== M.schiena) M.svolta(c, 1.4) }
+    else { const a = M.dado(0, TAU), r = M.dado(.04, .17), x = Math.sin(a) * r, z = Math.cos(a) * r; if (!stretto(p, d.x + x, d.z + z)) { M.px = x; M.pz = z } M.giraPosto = M.dado(-.38, .38) }
+  }
+  const dx = (q ? q.x : d.x + M.px) - c.x, dz = (q ? q.z : d.z + M.pz) - c.z, l = Math.hypot(dx, dz); if (l < .004 || p.rientra > 0) return
+  const v = Math.min(q ? .6 : .34, l * 2.4) * dt / l; c.x += dx * v; c.z += dz * v
+}
+function stretto(p, x, z) { const g = p.gruppo; for (const o of g.ostacoli ?? []) { const s = Math.sin(o.giro ?? 0), k = Math.cos(o.giro ?? 0), ax = x - o.x, az = z - o.z; if (Math.abs(ax * k - az * s) < o.w / 2 + .24 && Math.abs(ax * s + az * k) < o.d / 2 + .24) return true } for (const q of p.vicini_ ?? []) if (Math.hypot(q.corpo.x - x, q.corpo.z - z) < .52) return true; return false }
 /** Dopo il gesto: sguardo, cenni, il passaggio morbido. */
 export function rifinisci(p, dt) {
   const M = p.mente, c = p.corpo, T = c.T, fa = p.d.fa, libera = M.libera && !(fa === 'siede' && M.boccone) && !(fa === 'balla' && p.fa_ === 'balla') && !(p.m.bicchiere >= 0 && M.inCorso('sorso', p.t))
