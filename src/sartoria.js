@@ -114,7 +114,9 @@ function taglioCalzoni(q) {
   const femore = lato > 0 ? 2 : 6, altro = 8 - femore
   // Distendi la transizione femore-tibia sul retro della rotula.
   // Il perno resta a 498 mm e la pezza anteriore conserva i suoi pesi.
-  const piega = .20 * (quota - .498) * G(quota, .498, .078) * posteriore
+  // snoda concentra la rotazione al centro. Distribuiscila su un tratto
+  // più lungo, sfumando verso il rialzo della cucitura interna.
+  const piega = .30 * (quota - .498) * G(quota, .498, .135) * posteriore * S(.030, .085, x)
   const tibia = 1 - S(.311, .685, quota - piega)
   const bacino = .47 * S(.63, .902, quota) + .086 * vita
   const ponte = .5 * (1 - S(0, .069, x)) * S(.54, .69, quota)
