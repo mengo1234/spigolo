@@ -486,7 +486,7 @@ export function targaCabina() {
   return { g, m: new THREE.MeshStandardMaterial({ map: t, roughness: 0.25, metalness: 0.2, side: THREE.DoubleSide, transparent: true }) }
 }
 /** Quattro persone sedute in cabina, due per panca, faccia a faccia. */
-export const POSTI_CABINA = [[-0.42, -0.6, 0, 1], [0.42, -0.6, 0, 3], [-0.42, 0.6, PI, 4], [0.42, 0.6, PI, 6]].map(([x, z, giro, giacca]) => ({ posa: 'cabina', giacca, x, y: -3.54, z, giro, scala: 0.88 }))
+export const POSTI_CABINA = [[-0.6, -0.7, 0, 1], [0.2, -0.7, 0, 3], [-0.6, 0.7, PI, 4], [0.2, 0.7, PI, 6]].map(([x, z, giro, giacca]) => ({ posa: 'cabina', giacca, x, y: -3.54, z, giro, scala: 0.88 }))
 export const genteCabina = (F) => gruppoDiGente(F, POSTI_CABINA)
 /** Gli sci di chi è dentro, infilati a coppie nei portasci della porta chiusa, soletta contro soletta: gli stessi disegni della gente in pista. */
 export function sciCabina() {
@@ -541,7 +541,7 @@ export function materialiVeicoli() {
       s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vMio;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvMio=position;')
       s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vMio; ${RUMORE}`).replace('#include <color_fragment>', `#include <color_fragment>
         vec3 facc=abs(cross(dFdx(vMio),dFdy(vMio))); vec2 uq=facc.z>facc.y&&facc.z>facc.x?vMio.xy:facc.x>facc.y?vMio.zy:vMio.xz; float uv0=1.-smoothstep(3.,13.,length(vViewPosition)), u1=gV(uq*5.), u2=gV(uq*${pelle ? '150.' : '62.'}), liso=smoothstep(.62,.95,gV(uq*vec2(13.,4.)+9.))*uv0;
-        diffuseColor.rgb*=.88+.2*u1+(u2-.5)*${pelle ? '.26' : '.2'}*uv0; diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*.55+vec3(${pelle ? '.09,.095,.1' : '.1,.095,.085'}),liso*${pelle ? '.3' : '.4'});`)
+        diffuseColor.rgb*=.88+.2*u1+(u2-.5)*${pelle ? '.26' : '.2'}*uv0; diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*.55+vec3(${pelle ? '.09,.095,.1' : '.1,.095,.085'}),liso*${pelle ? '.3' : '.4'});${pelle ? ' if(vColor.b>vColor.r*2.4&&vColor.b>.12){ vec2 tr=uq*1900.; float netta=1.-smoothstep(.7,2.2,max(fwidth(tr.x),fwidth(tr.y))); float filo=mod(floor(tr.x/3.14159)+floor(tr.y/3.14159),2.)<.5?abs(sin(tr.x)):abs(sin(tr.y)); diffuseColor.rgb*=1.+(filo-.62)*.34*netta; }' : ''}`) // l'inserto blu è tessuto: si vede l'intreccio solo da vicino
         .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>\nroughnessFactor=clamp(roughnessFactor+(u1-.5)*.26+liso*.2${pelle ? '-.12*uv0*u2' : ''},.1,1.);`)
       if (pelle) s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nif(vMio.y<-3.5&&abs(vMio.z)<.43){ vec2 bq=fract(vMio.xz/.052+vec2(step(1.,mod(vMio.z/.052,2.))*.5,0.))-.5; float bd=length(bq), bo=smoothstep(.40,.33,bd)*smoothstep(.22,.31,bd); normal=normalize(normal+(viewMatrix*vec4(bq.x,0.,bq.y,0.)).xyz*bo*2.4*uv0); }\nif(uv0>.02){ float e=.02, h0=gV(uq*11.); vec3 pz=vec3(gV((uq+vec2(e,0.))*11.)-h0,(u2-.5)*.12,gV((uq+vec2(0.,e))*11.)-h0); normal=normalize(normal-pz*.75*uv0); }')
     }

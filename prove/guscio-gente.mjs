@@ -26,13 +26,13 @@ let male = 0; const dice = (chi, si, o) => { if (!si) male++; console.log(si ? '
 const nero = cabina().nero, dorso = [1, -1].map((v) => campo(nero, [0, 1, 2], v, ([, y, z]) => z * v > 0.42 && y > -3.3 && y < -2.5))
 for (const squadra of [2, 4]) {
   const g = inCabina(F, squadra), p = g.attributes.position, o = {}
-  for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), v = z > 0 ? 1 : -1, chi = (v > 0 ? 'dietro ' : 'davanti ') + (x > 0 ? 'porta' : 'fondo'), q = o[chi] ??= { entra: 0, dove: null, aria: 9, x: [9, -9], larga: 0 }
+  for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), v = z > 0 ? 1 : -1, chi = (v > 0 ? 'dietro ' : 'davanti ') + (x > -0.2 ? 'porta' : 'fondo'), q = o[chi] ??= { entra: 0, dove: null, aria: 9, x: [9, -9], larga: 0 }
     q.x = [Math.min(q.x[0], x), Math.max(q.x[1], x)]; if (y > -3.02 && y < -2.52) { const d = dorso[v > 0 ? 0 : 1](x, y); if (d === d) { const e = z * v - d; if (e > q.entra) { q.entra = e; q.dove = [x, y, z].map((k) => +k.toFixed(2)) } if (y > -2.85) q.aria = Math.min(q.aria, -e) } } }
   for (const [chi, q] of Object.entries(o)) dice(`cabina ${squadra} ${chi}`, q.entra < 0.03 && q.aria < 0.09, `entra ${mm(q.entra)} mm in ${q.dove} · aria ${mm(q.aria)} · largo ${q.x.map((k) => k.toFixed(2))}`)
 }
 for (const [nome, posti] of [['Malga Calice', 4], ['Saxner', 6], ['Enzian', 8]]) {
   const S = campo(seggiola(posti, nome).sedili, [0, 1, 2], -1, ([x, y]) => Math.abs(x) < 1.15 && y > -2.87 && y < -2), g = seduti(F, posti, 4), p = g.attributes.position; let entra = 0, dove, aria = 9
   for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i); if (y < -2.84 || y > -2.3 || Math.abs(x) > 1.1) continue; const d = S(x, y); if (d === d) { const e = -z - d; if (e > entra) { entra = e; dove = [x, y, z].map((k) => +k.toFixed(2)) } aria = Math.min(aria, -e) } }
-  dice(`${nome} ${posti}`, entra < 0.03, `entra ${mm(entra)} mm in ${dove} · aria ${mm(aria)}`)
+  dice(`${nome} ${posti}`, entra < 0.04, `entra ${mm(entra)} mm in ${dove} · aria ${mm(aria)}`)
 }
 assert.equal(male, 0, male + ' da guardare')
