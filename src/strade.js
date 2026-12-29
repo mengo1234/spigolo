@@ -3,6 +3,7 @@
 // le paline da neve e, in paese, gli steccati di legno. Tutto disegnato qui: nessuna immagine copiata.
 import * as THREE from 'three'
 import { GRUMI_GLSL, CIGLIO_COLORE, CIGLIO_RILIEVO, PIAZZALE_COLORE } from './ciglio.js'
+import { FONDO, FONDO_COLORE } from './fondo-strada.js'
 
 const caso = (a, b = 0) => { const n = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return n - Math.floor(n) }
 
@@ -57,9 +58,10 @@ export function granito(m) {
   m.onBeforeCompile = (s) => {
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vPg;').replace('#include <project_vertex>', '#include <project_vertex>\nvec4 pg_=vec4(transformed,1.);\n#ifdef USE_INSTANCING\npg_=instanceMatrix*pg_;\n#endif\nvPg=(modelMatrix*pg_).xyz;')
     const ciglio = !!m.map // solo la strada, che ha il foglio con i bordi: src/ciglio.js
+    if (ciglio) Object.assign(s.uniforms, FONDO) // ghiaccio, neve e strada spalata: src/fondo-strada.js
     const orlo = m.transparent ? 'diffuseColor.a=smoothstep(.34,.6,diffuseColor.a+(ng(vPg.xz*1.3)-.5)*.42+(ng(vPg.xz*5.)-.5)*.2);' : '' // il bordo dove la neve si ritira è netto e frastagliato, non sfumato
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-      varying vec3 vPg; float hg(vec2 p){ p=fract(p*vec2(.1031,.1030)); p+=dot(p,p.yx+33.33); return fract((p.x+p.y)*p.x); }
+      ${ciglio ? 'uniform sampler2D uCarta; uniform vec4 uCartaDove; ' : ''}varying vec3 vPg; float hg(vec2 p){ p=fract(p*vec2(.1031,.1030)); p+=dot(p,p.yx+33.33); return fract((p.x+p.y)*p.x); }
       float ng(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(hg(i),hg(i+vec2(1,0)),f.x),mix(hg(i+vec2(0,1)),hg(i+vec2(1,1)),f.x),f.y); }${GRUMI_GLSL}${m.transparent ? '\nfloat pzBagnato=0.;' : ''}`)
       .replace('#include <color_fragment>', `#include <color_fragment>${m.transparent ? PIAZZALE_COLORE : ''}
         { float dg=length(vViewPosition), chiaro=smoothstep(.2,.6,diffuseColor.g); if(dg<16.){ float q=(1.-smoothstep(4.,16.,dg)); diffuseColor.rgb*=1.+q*((ng(vPg.xz*70.)-.5)*.3+(ng(vPg.xz*21.)-.5)*.16)*(1.-.75*chiaro); }
@@ -74,8 +76,8 @@ export function granito(m) {
             float vicino=via*(1.-smoothstep(9.,24.,dg)); if(vicino>.01){ float stanco=smoothstep(.62,.8,ng(vPg.xz*.17+4.)*.7+ng(vPg.xz*.9)*.3); if(stanco>.01){
               vec2 p=vPg.xz*2.6+(vec2(ng(vPg.xz*5.),ng(vPg.zx*5.+3.))-.5)*.9, i=floor(p), f2=fract(p); float d1=9., d2=9.; for(int a=-1;a<2;a++) for(int b=-1;b<2;b++){ vec2 g=vec2(a,b), o=vec2(hg(i+g),hg(i+g+17.))-f2+g; float q=dot(o,o); if(q<d1){ d2=d1; d1=q; } else d2=min(d2,q); }
               float largo=length(fwidth(vPg.xz))*1.4+.012+.05*ng(vPg.xz*9.), orlo2=sqrt(d2)-sqrt(d1), cr=(1.-smoothstep(largo*.4,largo*1.6,orlo2))*smoothstep(.3,.62,ng(vPg.xz*3.3+11.));
-              diffuseColor.rgb=mix(diffuseColor.rgb*(1.-.12*stanco*vicino),mix(diffuseColor.rgb*.52,vec3(.55,.57,.6),smoothstep(.55,.75,ng(vPg.xz*1.7+2.))),cr*stanco*vicino*.75); } } } }${ciglio ? CIGLIO_COLORE : ''}`)
-      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>' + (ciglio ? '\nroughnessFactor=mix(roughnessFactor,.32,cgBagnato*.8);' : m.transparent ? '\nroughnessFactor=mix(roughnessFactor,.36,pzBagnato*.75);' : ''))
+              diffuseColor.rgb=mix(diffuseColor.rgb*(1.-.12*stanco*vicino),mix(diffuseColor.rgb*.52,vec3(.55,.57,.6),smoothstep(.55,.75,ng(vPg.xz*1.7+2.))),cr*stanco*vicino*.75); } } } }${ciglio ? CIGLIO_COLORE + FONDO_COLORE : ''}`)
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>' + (ciglio ? '\nroughnessFactor=mix(mix(roughnessFactor,.32,cgBagnato*.8),.13,fsGhiaccio*.9);' : m.transparent ? '\nroughnessFactor=mix(roughnessFactor,.36,pzBagnato*.75);' : ''))
       // la neve spalata è a grumi, non liscia: il rilievo piega la luce
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
         { float dg=length(vViewPosition), quanto=smoothstep(.62,.8,diffuseColor.g)*(1.-smoothstep(16.,36.,dg)); if(dg<36.){ // mai una condizione sul colore: le derivate qui sotto si romperebbero in puntini neri
@@ -109,9 +111,9 @@ export function sassi() {
 }
 
 export function materialiStrade() {
-  const foglioT = foglio(), pietra = sassi()
+  const foglioT = foglio(), pietra = sassi(), asfalto = (m) => { m.userData.insieme = [1, 1, 0]; return m } // la neve che si posa la disegna fondo-strada.js: dove passa la lama non resta
   return {
-    via: granito(new THREE.MeshStandardMaterial({ map: foglioT, vertexColors: true, roughness: 0.86, envMapIntensity: 0.55, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -6, side: THREE.DoubleSide })),
+    via: asfalto(granito(new THREE.MeshStandardMaterial({ map: foglioT, vertexColors: true, roughness: 0.86, envMapIntensity: 0.55, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -6, side: THREE.DoubleSide }))),
     muro: new THREE.MeshStandardMaterial({ map: pietra, vertexColors: true, roughness: 0.95, side: THREE.DoubleSide }),
   }
 }
