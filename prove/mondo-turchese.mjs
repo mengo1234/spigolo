@@ -43,7 +43,15 @@ for (const p of moto) {
 }
 console.log('Sciatrice 43, taglia di pista 2, vestito 217', colori, panni.attrezzi)
 
-async function prepara({ id, panni }) {
+// Trasla la fase di angolazione-sci sulla progressiva 200 della S.
+// Senza questa inizializzazione parte() lascia una fase casuale nel bacino.
+const onda = 27 * 6.283 / (2*Math.PI)
+const arco = { onda, amp:.7*onda/(6.283*9*.24), fase:Math.PI-200*6.283/onda }
+for (const p of moto) {
+  const prevista = arco.amp*6.283/onda*9*.24*Math.sin(p.s*6.283/onda+arco.fase)
+  assert(Math.abs(prevista-p.curva)<1e-12)
+}
+async function prepara({ id, panni, arco }) {
   window.fermaTurchese = true
   const gioco = window.__s
   if (!gioco?.scena?.ap || !gioco.S?.gente?.pronti) throw Error('Avvio incompleto del mondo libero')
@@ -78,7 +86,9 @@ async function prepara({ id, panni }) {
   A.vestiForma(n, 'scia')
   Object.assign(n, { vivo:true, stato:'scia', stoffa:C, ombra:true, q, qi:pista, v:9, vc:9,
     liv:2, tipo:'esperto', gesto:null, salto:null, molla:0, alto:0, sbilancia:0,
-    sguardo:null, sbilico:null, spinta:0, daTerra:false, ossuto:false })
+    sguardo:null, sbilico:null, spinta:0, daTerra:false, ossuto:false,
+    ...arco, blend:0, basso:0, frenata:0, plow:0, giu:0, stanco:0, ritmo:1,
+    fai:null, azione:null, tec:null, modi_:null, aiuta:false, guardaTe:false })
   n.g.visible = true
   n.g.scale.setScalar(1)
   n.corpo.scale.setScalar(1)
@@ -95,6 +105,8 @@ async function prepara({ id, panni }) {
       const corpo = B.pronti.get(n)
       if (!corpo) throw Error('Corpo 43 assente')
       await corpo.rifinisci()
+      corpo.tecnica = corpo.passo = corpo.stile = corpo.peso = corpo.pianta = null
+      corpo.scioglie = corpo.leva = 0
       if (!corpo.maglie[0]) throw Error('Corpo vicino incompleto')
       // Il ciclo è sospeso. Come in Scena.disegna, completa i lavori del
       // giro precedente e avvia quelli richiesti da disegnabile dentro veste.
@@ -135,6 +147,7 @@ async function prepara({ id, panni }) {
     const [u,v,tx,tz] = q.qui(s, [])
     const yaw = Math.atan2(tx,tz) + Math.atan(deriva)
     B.giro = 6000 + f
+    A.t = B.tempo = 100 + f/60
     n.s = s
     n.curva = curva
     // Ripeti la stessa sezione del pendio per vestire la figura.
@@ -190,6 +203,10 @@ async function prepara({ id, panni }) {
           throw Error('Pesi inattesi al quadro ' + passo.f + ' a ' + d + ' m')
       }
     } else maglia = await indossa(d,ferma)
+    // Registra i punti della posa sotto i vestiti, senza imporli alla figura.
+    const ossa = modo === 'corpo' ? Array.from(n.corpoVero.X.slice(0,33)) :
+      Array.from(maglia.morphTargetInfluences)
+    vista.push(ossa)
     if (!n.g.visible || !n.corpo.visible || !maglia?.visible || !maglia.material.visible)
       throw Error('Maglia invisibile ' + modo + ' a ' + d + ' m')
     ap.aggiorna(c,n.g.position,sc.t)
@@ -279,7 +296,7 @@ async function foto(versione) {
       document.getElementById('giretto').click()
     })
     await p.waitForFunction(() => window.__s?.S?.fase === 'scia' && window.__s.S.gente?.pronti && !document.body.classList.contains('sipario'))
-    const stato = await p.evaluate(prepara, { id, panni })
+    const stato = await p.evaluate(prepara, { id, panni, arco })
     assert.deepEqual(stato.panni, panni)
     console.log(versione, stato)
     // Prima l'intera serie leggera, video compreso. Il corpo entra solo nella seconda serie.

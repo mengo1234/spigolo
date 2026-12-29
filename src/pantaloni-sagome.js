@@ -126,7 +126,10 @@ export function pantalone(J,C,i,lod,tab) {
     }
     // La ghetta conserva la propria inclinazione anche a gamba tesa.
     const obliqua=u===.5 ? .006 : u===.55 ? .010 : u===.61 ? .004 : 0
-    const sposta=spazio*esterno*(u===.92 ? .009 : obliqua*carico*dietro)
+    // Le due fasce laterali convergono sull'esterno del ginocchio.
+    // Sfuma sui quadranti, lasciando intatti rotula e incavo posteriore.
+    const stringi=u===.5 ? .0035 : u===.61 ? -.005 : 0
+    const sposta=spazio*esterno*(u===.92 ? .009 : carico*(obliqua*dietro + stringi*a*a))
     const laterale=a*rx, prof=b*rz
     v.copy(K).addScaledVector(coscia,da).addScaledVector(stinco,di)
     const inizio=Math.max(0,-da/r), fine=Math.max(0,di/r)
