@@ -2,6 +2,7 @@
 // Se ti sposti cambia quello che ci vedi, e nello specchio di mezzo si vede il lunotto col suo bordo e i poggiatesta. Una ripresa sola per tutti e tre, un fotogramma ogni pochi.
 import * as THREE from 'three'
 import { LUCE } from './luce.js'
+import { specchioDiMezzo } from './interni-veri.js'
 
 export const RIPRESA = { w: 640, h: 192, campo: 34, ogni: 4, lontano: 6000 }
 const Q = new THREE.Quaternion(), A = new THREE.Vector3(), B = new THREE.Vector3(), C = new THREE.Vector3(), N = new THREE.Vector3(), M3 = new THREE.Matrix4()
@@ -22,8 +23,9 @@ const FRAG = /* glsl */`uniform sampler2D tDietro; uniform vec4 uLunotto, uCampo
 export function specchiDi(q) {
   const P = [], NO = [], K = []
   if (q.auto) {
+    const mezzo = specchioDiMezzo(q.m.dentro); if (mezzo) for (let i = 0; i < mezzo.length; i += 3) { P.push(mezzo[i], mezzo[i + 1], mezzo[i + 2]); NO.push(0, 0, -1); K.push(0) }
     const g = q.m.dentro.g, X = g.attributes.position, CH = g.attributes.che, NN = g.attributes.normal, I = g.index.array, cinta = q.m.dentro.cintura
-    for (let i = 0; i < I.length; i += 3) { const t = [I[i], I[i + 1], I[i + 2]]; if (!t.every((v) => CH.getX(v) === 5)) continue; const p = t.map((v) => [X.getX(v) * 1e-4, X.getY(v) * 1e-4, X.getZ(v) * 1e-4]), lato = Math.abs(p[0][0]) > 0.45; if (!lato && p[0][1] < cinta + 0.1) continue
+    for (let i = 0; i < I.length; i += 3) { const t = [I[i], I[i + 1], I[i + 2]]; if (!t.every((v) => CH.getX(v) === 5)) continue; const p = t.map((v) => [X.getX(v) * 1e-4, X.getY(v) * 1e-4, X.getZ(v) * 1e-4]), lato = Math.abs(p[0][0]) > 0.45; if (!lato && (mezzo || p[0][1] < cinta + 0.1)) continue
       t.forEach((v, j) => { N.set(NN.getX(v), NN.getY(v), NN.getZ(v)).normalize(); P.push(p[j][0] + N.x * 0.0015, p[j][1] + N.y * 0.0015, p[j][2] + N.z * 0.0015); NO.push(N.x, N.y, N.z); K.push(lato ? 1 : 0) }) }
   } else {
     const L = q.T.di === 'gatto' ? [1, -1].map((l) => [0.168, 0.315, [l * 1.163, 2.26, 1.3155], [-0.10, l * -0.34, 0], [0, l * 0.18, 0]]) : q.nome === 'motoslitta' ? [1, -1].map((l) => [0.13, 0.064, [l * 0.425, 1.07, 0.248], [0, l * -0.10, 0], [0.05, l * 0.14, l * 0.05]]) : []
@@ -41,7 +43,7 @@ export class Specchietti {
   constructor(q, casa, occhio_) {
     this.q = q; this.n = 0; const g = specchiDi(q); if (!g) return; mira(g, occhio_, q.auto ? [0, (q.m.dentro.lunotto[1] + q.m.dentro.lunotto[3]) / 2, (q.m.dentro.lunotto[0] + q.m.dentro.lunotto[2]) / 2] : null); const t = Math.tan(RIPRESA.campo * Math.PI / 360), d = q.auto ? q.m.dentro : null
     if (!bersaglio) { bersaglio = new THREE.WebGLRenderTarget(RIPRESA.w, RIPRESA.h, { type: THREE.HalfFloatType, generateMipmaps: false }); bersaglio.texture.colorSpace = THREE.SRGBColorSpace; bersaglio.isXRRenderTarget = true /* gli stessi programmi dello schermo, come in fabbrica.js */; occhio = new THREE.PerspectiveCamera(RIPRESA.campo, RIPRESA.w / RIPRESA.h, 0.4, RIPRESA.lontano); occhio.userData.occhio = true }
-    this.u = { tDietro: { value: bersaglio.texture }, uCasa: { value: new THREE.Matrix4() }, uPronto: { value: 0 }, uCampo: { value: new THREE.Vector4(t * RIPRESA.w / RIPRESA.h, t, 0.06, 0) }, uLunotto: { value: d && d.coda !== 'cabina' ? new THREE.Vector4(d.lunotto[0], d.lunotto[1], d.lunotto[2], d.lunotto[3]) : new THREE.Vector4() }, uFianco: { value: (d?.fianco ?? 1) * 0.86 } }
+    this.u = { tDietro: { value: bersaglio.texture }, uCasa: { value: new THREE.Matrix4() }, uPronto: { value: 0 }, uCampo: { value: new THREE.Vector4(t * RIPRESA.w / RIPRESA.h, t, 0.06, 0) }, uLunotto: { value: d && d.coda !== 'cabina' ? new THREE.Vector4(d.lunotto[0], d.lunotto[1], d.lunotto[2], d.lunotto[3]) : new THREE.Vector4(0, 0, 0, 0) /* di suo w vale 1, e lo specchio restava buio */ }, uFianco: { value: (d?.fianco ?? 1) * 0.86 } }
     this.o = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: this.u, vertexShader: VERT, fragmentShader: FRAG, side: THREE.DoubleSide })); this.o.name = 'specchietti'; this.o.frustumCulled = false; this.o.userData.senzaPiede = true; casa.add(this.o); this.casa = casa
     this.da = q.auto ? [0, d.tetto * 0.82, -q.m.lungo / 2 + 0.1] : q.T.di === 'gatto' ? [0, 2.3, -3.2] : [0, 1.15, -1.5]
   }
