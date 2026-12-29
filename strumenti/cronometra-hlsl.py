@@ -3,18 +3,26 @@ Usa la d3dcompiler_47.dll di Chrome con le stesse scelte di ANGLE. I file li scr
 import ctypes, glob, os, re, subprocess, sys, time
 
 def pronto(s, vs):
-    # ANGLE riempie questi segnaposto quando lega il programma: qui ne basta una forma qualunque
-    if '@@ PIXEL OUTPUT @@' in s:
-        n = sorted(set(int(k) for k in re.findall(r'\bout_\w*?(\d)\b', s))) or [0]
-        s = s.replace('@@ PIXEL OUTPUT @@', 'struct PS_OUTPUT { float4 c : SV_TARGET0; };\nPS_OUTPUT uscita() { PS_OUTPUT o; o.c = COLORE; return o; }\n')
-    return s
+    """ANGLE riempie i segnaposto @@ quando lega il programma: qui si mettono ingressi e uscite equivalenti, così niente diventa costante e sparisce."""
+    if '@@' not in s: return s
+    if vs:
+        blocco = re.search(r'// Attributes\n(.*?)(?=\n\n|\n(?!static))', s, re.S)
+        dentro = re.findall(r'^static\s+(\w+) (_u\w+) = ', blocco.group(1), re.M) if blocco else re.findall(r'^static (float\d?) (_u(?:position|normal|chi|uvp|ossa4|pesi4|uv|tangent|color)) = ', s, re.M)
+        fuori = re.findall(r'^static\s+(?:nointerpolation )?\s*(\w+) (_uv\w+)((?:\[\d+\])?) = ', s[s.index('// Varyings'):], re.M)
+        s = s.replace('@@ VERTEX ATTRIBUTES @@', 'struct VS_INPUT {' + ''.join(f'{t} {n} : TEXCOORD{i};' for i, (t, n) in enumerate(dentro)) + ' uint iId : SV_InstanceID; };')
+        s = s.replace('@@ VERTEX OUTPUT @@', 'struct VS_OUTPUT { float4 p : SV_Position;' + ''.join(f'{t} {n}{q} : A{i}_;' for i, (t, n, q) in enumerate(fuori)) + ' };\nVS_OUTPUT generateOutput(VS_INPUT input) { VS_OUTPUT o; o.p = gl_Position;' + ''.join(f'o.{n} = {n};' for _, n, _ in fuori) + ' return o; }')
+        return s.replace('@@ MAIN PROLOGUE @@', ''.join(f'{n} = input.{n};' for _, n in dentro))
+    v = re.findall(r'^static\s+(nointerpolation )?\s*(\w+) (_uv\w+)((?:\[\d+\])?) = ', s[s.index('// Varyings'):], re.M)
+    s = s.replace('@@ PIXEL OUTPUT @@', 'struct PS_OUTPUT { float4 c : SV_TARGET0; };\nPS_OUTPUT generateOutput() { PS_OUTPUT o; o.c = out_pc_fragColor; return o; }')
+    s = s.replace('@@ PIXEL MAIN PARAMETERS @@', 'float4 dove : SV_Position, ' + ''.join(f'{q}{t} i{n}{l} : A{i}_, ' for i, (q, t, n, l) in enumerate(v)) + 'bool davanti : SV_IsFrontFace')
+    return s.replace('@@ MAIN PROLOGUE @@', 'gl_FragCoord = dove; gl_FrontFacing = davanti; ' + ''.join(f'{n} = i{n}; ' for _, _, n, _ in v))
 
 def compila(f):
     d = ctypes.WinDLL(sorted(glob.glob(r'C:\Program Files\Google\Chrome\Application\*\d3dcompiler_47.dll'))[-1])
-    b = open(f, 'rb').read(); out, err = ctypes.c_void_p(), ctypes.c_void_p()
-    prof = b'vs_5_0' if '-vs' in os.path.basename(f) else b'ps_5_0'
+    vs = '-vs' in os.path.basename(f); b = pronto(open(f, encoding='utf8').read(), vs).replace('\r', '').encode(); out, err = ctypes.c_void_p(), ctypes.c_void_p()
+    prof = b'vs_5_0' if vs else b'ps_5_0'
     t = time.perf_counter()
-    r = d.D3DCompile(b, ctypes.c_size_t(len(b)), b'p', None, None, b'main', prof, 1 << 14 | 1 << 15 if os.environ.get('LIVELLO') == '2' else int(os.environ.get('SCELTE', '0')), 0, ctypes.byref(out), ctypes.byref(err))
+    r = d.D3DCompile(b, ctypes.c_size_t(len(b)), b'p', None, None, b'main', prof, int(os.environ.get('SCELTE', str(1 << 14 | 1 << 15))), 0, ctypes.byref(out), ctypes.byref(err))
     dt = time.perf_counter() - t
     def testo(p, i):
         v = ctypes.cast(ctypes.cast(p, ctypes.POINTER(ctypes.c_void_p))[0], ctypes.POINTER(ctypes.c_void_p)); return ctypes.WINFUNCTYPE(ctypes.c_size_t, ctypes.c_void_p)(v[i])(p)
