@@ -35,3 +35,8 @@ this.fermo = new Fermo(this.carabinieri)
 - `fermo-dialoghi.js`: tre caratteri (paziente, rigido, ironico), cinque persone. Il copione si scrive mentre si parla.
 - `fermo-scena.js`: si accostano, segnale con la mano, documento, zaino, taccuino, radio, congedo. Lo mostra il palco di sempre. L'arresto passa alla scena con le manette che c'era già.
 - Skipass sospeso: si sale lo stesso, ma la corsa si paga 5 monete per tre minuti. Nessuno resta bloccato.
+
+## Stato, 29 dicembre 2026 (chiuso per limite di utilizzo)
+- **Fatto:** decisioni, parole, scena, memoria, fatti dello sballo; le prove Node (`node prove/fermo.mjs`) passano, con carabinieri finti e corpi semplificati, senza browser.
+- **Non visto in partita:** niente. La prova sul PC non è mai partita: gesti, contatti, camera e scelte a schermo non hanno né foto né voto, e `prove/spigolo-fermo.mjs` non è mai stato eseguito.
+- **Prossimo passo:** `node strumenti/turno-pc.mjs fermo --minuti 12 -- node prove/spigolo-fermo.mjs`, guardare le foto in `prove/uscite/fermo`, correggere, e solo dopo unire l'aggancio in `azione.js`.
