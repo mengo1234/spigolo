@@ -129,7 +129,7 @@ export function impugnaPista(o,n,i) {
     if (giro && !g) break
     for (let j = 0; j < 4; j++) {
       orienta(s)
-      const y = (polso.y + a*orto.y + h*palmo.y + (n.alto || 0) + .015 + .015*presa) / (distanza*k-b)
+      const y = (polso.y + a*orto.y + h*palmo.y + (n.alto || 0) + .03*presa + (n.forma === 'ferma' ? .015 : -.04*Math.max(0,1-3*presa))) / (distanza*k-b)
       if (asse.y <= y) break
       if (Math.hypot(asse.x,asse.z)<1e-6) asse.z = 1
       const f = Math.sqrt(Math.max(0,1-y*y)) / Math.hypot(asse.x,asse.z)
