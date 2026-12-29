@@ -16,7 +16,7 @@ export function lamiera({ X, davanti, dietro, bomba = 0.12, raggio = 0.34, coda 
   /** Il punto sulla lamiera; `fuori` metri lungo la normale di pianta (o in su, sul tetto). */
   const P = (s, v, fuori = 0) => {
     const [x, z, nx, nz] = pianta(s); let d = rientra(Math.min(v, gronda)) + inclina(Math.min(v, gronda)) * Math.max(0, nz) ** 2, y = v, a = 0; if (v > gronda) { a = Math.min(Math.PI / 2, (v - gronda) / tondo); d += tondo * (1 - Math.cos(a)); y = gronda + tondo * Math.sin(a) }
-    d -= fuori * Math.cos(a); y += fuori * Math.sin(a); let px = x - nx * d, pz = z - nz * d; if (v > alto) { const q = Math.min(1, (v - alto) / X); px *= 1 - q; pz = fine + (pz - fine) * (1 - q * X / mezza); y += colmo * (1 - (1 - q) ** 2) } return [px, y, pz]
+    if (fuori < 0) fuori *= 1 + 0.6 * Math.sin(a); d -= fuori * Math.cos(a); y += fuori * Math.sin(a); let px = x - nx * d, pz = z - nz * d; if (v > alto) { const q = Math.min(1, (v - alto) / X); px *= 1 - q * Math.min(1, mezza / X); pz = fine + (pz - fine) * (1 - q * Math.min(1, X / mezza)); y += colmo * (1 - (1 - q) ** 2) } return [px, y, pz]
   }
   const zs = M.filter((p) => p[2] > 0.9999), s0 = zs[0][4], z0 = zs[0][1]
   return { P, giro, pianta, gronda, alto, cima, lato: (z, sinistra) => (sinistra ? 1 : -1) * (s0 + (z0 - z)), M, muso: s0 }
@@ -73,7 +73,9 @@ export function ruotaPesante(r, w, dentro = false) {
 }
 
 /** Un pannello luminoso a puntini, come quelli veri. */
-export function puntini(testo, w, h, { colore = '#ffb52e', righe: n = 16 } = {}) {
-  if (typeof document === 'undefined') return null; const m = Math.round(n * w / h), a = document.createElement('canvas'); a.width = m; a.height = n; const x = a.getContext('2d', { willReadFrequently: true }); if (!x?.getImageData) return null; x.fillStyle = '#000'; x.fillRect(0, 0, m, n); x.fillStyle = '#fff'; x.textBaseline = 'middle'; x.textAlign = 'center'; x.font = `700 ${Math.round(n * 0.86)}px Arial, sans-serif`; x.fillText(testo, m / 2, n * 0.55, m * 0.96)
-  const D = x.getImageData(0, 0, m, n).data, k = 12, c = document.createElement('canvas'); c.width = m * k; c.height = n * k; const y = c.getContext('2d'); y.fillStyle = '#060708'; y.fillRect(0, 0, c.width, c.height); for (let j = 0; j < n; j++) for (let i = 0; i < m; i++) { const l = D[(j * m + i) * 4]; y.fillStyle = l > 110 ? colore : '#15120c'; y.beginPath(); y.arc((i + 0.5) * k, (j + 0.5) * k, k * 0.4, 0, 7); y.fill() } const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t
+const SETTE = { A: '01110100011000111111100011000110001', E: '11111100001000011110100001000011111', F: '11111100001000011110100001000010000', I: '111010010010010010111', L: '10000100001000010000100001000011111', N: '10001110011010110011100011000110001', U: '10001100011000110001100011000101110', V: '10001100011000110001100010101000100', 7: '11111000010001000100010000100001000', '-': '000000000111000000000', ' ': '00000000000000' }
+/** Il cartello a puntini, coi caratteri da sette righe dei cartelli veri: ogni lettera ha lo stesso spessore. */
+export function puntini(testo, w, h, { colore = '#ffb52e' } = {}) {
+  if (typeof document === 'undefined') return null; const L = [...testo].map((q) => SETTE[q] ?? SETTE[' ']), largo = L.reduce((a, q) => a + q.length / 7 + 1, -1), n = Math.max(9, Math.ceil((largo + 2) * h / w)), m = Math.round(n * w / h), acceso = new Uint8Array(m * n), y0 = (n - 7) >> 1; let x0 = Math.max(0, (m - largo) >> 1); for (const q of L) { const k = q.length / 7; for (let i = 0; i < q.length; i++) if (q[i] === '1' && x0 + i % k < m) acceso[(y0 + Math.floor(i / k)) * m + x0 + i % k] = 1; x0 += k + 1 }
+  const k = 16, c = document.createElement('canvas'); c.width = m * k; c.height = n * k; const y = c.getContext('2d'); if (!y?.fillRect) return null; y.fillStyle = '#060708'; y.fillRect(0, 0, c.width, c.height); for (let j = 0; j < n; j++) for (let i = 0; i < m; i++) { y.fillStyle = acceso[j * m + i] ? colore : '#17130c'; y.beginPath(); y.arc((i + 0.5) * k, (j + 0.5) * k, k * (acceso[j * m + i] ? 0.45 : 0.34), 0, 7); y.fill() } const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t
 }

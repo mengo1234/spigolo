@@ -135,10 +135,10 @@ export class GuidaAuto {
   }
   /** La quota dove si appoggia davvero: `h` è il terreno, sulla strada vale l'asfalto e ai lati si torna piano al terreno. */
   sopra(x, z, h) {
-    const k = this.spiazzo(x, z), l = this.lastre(x, z), t = h + 0.11 * k; if (l !== null && l - h < 1.2) return Math.max(t, l); return Math.max(t, this.carreggiata(x, z, h)) }
+    let k = this.spiazzo(x, z); if (k) { const v = this.via(x, z); if (v && Math.abs(v.y - h) < 0.9) k *= liscio(v.m - 0.4, v.m + 0.1, v.d) } /* dove passa la strada il manto del piazzale non c'è */ const l = this.lastre(x, z), t = h + 0.105 * k; if (l !== null && l - h < 1.2) return Math.max(t, l); return Math.max(t, this.carreggiata(x, z, h)) }
   /** Sul duro: carreggiata, piazzale o lastre. Qui la neve non cede sotto i piedi. */
   duro(x, z) { if (this.spiazzo(x, z) > 0.3 || this.lastre(x, z) !== null) return true; const v = this.via(x, z); return !!v && v.d < v.m + 0.15 && v.y > this.M.altezza(x, z) - 0.05 }
-  carreggiata(x, z, h) { const v = this.via(x, z); if (!v || v.y <= h || v.y - h > 2.5) return h; const [a, b] = v.y - h < 0.9 ? [v.m + 1.5, v.m + 4] : [v.m + 0.4, v.m + 1.2]; return h + (v.y - h) * (1 - liscio(a, b, v.d)) }
+  carreggiata(x, z, h) { const v = this.via(x, z); if (!v || v.y <= h || v.y - h > 2.5) return h; const [a, b] = v.y - h < 0.9 ? [v.m + 1.5, this.spiazzo(x, z) > 0.3 ? v.m + 2.4 : v.m + 4] : [v.m + 0.4, v.m + 1.2]; return h + (v.y - h) * (1 - liscio(a, b, v.d)) }
   suolo(x, z) { return this.sopra(x, z, this.M.altezza(x, z)) }
 
   // ───────── Ogni fotogramma
