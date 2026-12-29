@@ -4,6 +4,7 @@
 import * as THREE from 'three'
 import { GRUMI_GLSL, CIGLIO_COLORE, CIGLIO_RILIEVO, PIAZZALE_COLORE } from './ciglio.js'
 import { FONDO, FONDO_COLORE } from './fondo-strada.js'
+import { ASFALTO_GLSL, uniAsfalto } from './asfalto.js'
 
 const caso = (a, b = 0) => { const n = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return n - Math.floor(n) }
 
@@ -58,17 +59,17 @@ export function granito(m) {
   m.onBeforeCompile = (s) => {
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vPg;').replace('#include <project_vertex>', '#include <project_vertex>\nvec4 pg_=vec4(transformed,1.);\n#ifdef USE_INSTANCING\npg_=instanceMatrix*pg_;\n#endif\nvPg=(modelMatrix*pg_).xyz;')
     const ciglio = !!m.map // solo la strada, che ha il foglio con i bordi: src/ciglio.js
-    if (ciglio) Object.assign(s.uniforms, FONDO) // ghiaccio, neve e strada spalata: src/fondo-strada.js
+    if (ciglio) Object.assign(s.uniforms, FONDO); if (ciglio || m.transparent) Object.assign(s.uniforms, uniAsfalto()) // ghiaccio, neve e strada spalata: src/fondo-strada.js
     const orlo = m.transparent ? 'diffuseColor.a=smoothstep(.34,.6,diffuseColor.a+(ng(vPg.xz*1.3)-.5)*.42+(ng(vPg.xz*5.)-.5)*.2);' : '' // il bordo dove la neve si ritira è netto e frastagliato, non sfumato
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
       ${ciglio ? 'uniform sampler2D uCarta; uniform vec4 uCartaDove; ' : ''}varying vec3 vPg; float hg(vec2 p){ p=fract(p*vec2(.1031,.1030)); p+=dot(p,p.yx+33.33); return fract((p.x+p.y)*p.x); }
-      float ng(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(hg(i),hg(i+vec2(1,0)),f.x),mix(hg(i+vec2(0,1)),hg(i+vec2(1,1)),f.x),f.y); }${GRUMI_GLSL}${m.transparent ? '\nfloat pzBagnato=0.;' : ''}`)
+      float ng(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(hg(i),hg(i+vec2(1,0)),f.x),mix(hg(i+vec2(0,1)),hg(i+vec2(1,1)),f.x),f.y); }${GRUMI_GLSL}${ciglio || m.transparent ? '\n' + ASFALTO_GLSL : ''}${m.transparent ? '\nfloat pzBagnato=0.;' : ''}`)
       .replace('#include <color_fragment>', `#include <color_fragment>${m.transparent ? PIAZZALE_COLORE : ''}
         { float dg=length(vViewPosition), chiaro=smoothstep(.2,.6,diffuseColor.g); if(dg<16.){ float q=(1.-smoothstep(4.,16.,dg)); diffuseColor.rgb*=1.+q*((ng(vPg.xz*70.)-.5)*.3+(ng(vPg.xz*21.)-.5)*.16)*(1.-.75*chiaro); }
           // i rappezzi di tono diverso e le crepe lunghe sigillate col catrame: in metri veri, così non si ripetono col foglio
           ${orlo}
           float grigio=(1.-smoothstep(.02,.06,max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b))-min(diffuseColor.r,min(diffuseColor.g,diffuseColor.b))))*(1.-smoothstep(.34,.5,diffuseColor.g));
-          if(dg<130.&&grigio>.01){
+          if(${ciglio || m.transparent ? 'false' : 'dg<130.&&grigio>.01'}){ // strade e piazzali: src/asfalto.js
             float via=grigio*(1.-smoothstep(70.,130.,dg)); vec2 w=vPg.xz+(ng(vPg.xz*.6)-.5)*.5, r=vec2(w.x*.86+w.y*.5,w.y*.86-w.x*.5), c=floor(r/vec2(5.2,3.1)), f=abs(fract(r/vec2(5.2,3.1))-.5);
             float t=hg(c+3.7), bordo=.5-.32*hg(c+9.1); float dentro=max(f.x,f.y*1.02)+(ng(vPg.xz*2.1)-.5)*.05; diffuseColor.rgb*=1.+via*(1.-smoothstep(bordo-.02-dg*.0015,bordo+.02+dg*.0015,dentro))*(t>.8?-.1:t>.7?.06:0.)*(.6+.8*ng(vPg.xz*.8+2.));
             diffuseColor.rgb*=1.+via*(ng(vPg.xz*.11)-.5)*.3;
@@ -77,9 +78,10 @@ export function granito(m) {
               vec2 p=vPg.xz*2.6+(vec2(ng(vPg.xz*5.),ng(vPg.zx*5.+3.))-.5)*.9, i=floor(p), f2=fract(p); float d1=9., d2=9.; for(int a=-1;a<2;a++) for(int b=-1;b<2;b++){ vec2 g=vec2(a,b), o=vec2(hg(i+g),hg(i+g+17.))-f2+g; float q=dot(o,o); if(q<d1){ d2=d1; d1=q; } else d2=min(d2,q); }
               float largo=length(fwidth(vPg.xz))*1.4+.012+.05*ng(vPg.xz*9.), orlo2=sqrt(d2)-sqrt(d1), cr=(1.-smoothstep(largo*.4,largo*1.6,orlo2))*smoothstep(.3,.62,ng(vPg.xz*3.3+11.));
               diffuseColor.rgb=mix(diffuseColor.rgb*(1.-.12*stanco*vicino),mix(diffuseColor.rgb*.52,vec3(.55,.57,.6),smoothstep(.55,.75,ng(vPg.xz*1.7+2.))),cr*stanco*vicino*.75); } } } }${ciglio ? CIGLIO_COLORE + FONDO_COLORE : ''}`)
-      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>' + (ciglio ? '\nroughnessFactor=mix(mix(roughnessFactor,.32,cgBagnato*.8),.13,fsGhiaccio*.9);' : m.transparent ? '\nroughnessFactor=mix(roughnessFactor,.36,pzBagnato*.75);' : ''))
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>' + (ciglio ? '\nroughnessFactor=mix(mix(roughnessFactor,.16,cgBagnato),.13,fsGhiaccio*.9);' : m.transparent ? '\nroughnessFactor=mix(roughnessFactor,.18,pzBagnato*.95);' : ''))
       // la neve spalata è a grumi, non liscia: il rilievo piega la luce
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+        ${ciglio || m.transparent ? 'normal=normalize(normal-mat3(viewMatrix)*asPiega*1.5);' : ''}
         { float dg=length(vViewPosition), quanto=smoothstep(.62,.8,diffuseColor.g)*(1.-smoothstep(16.,36.,dg)); if(dg<36.){ // mai una condizione sul colore: le derivate qui sotto si romperebbero in puntini neri
 
           float hn=ng(vPg.xz*2.3+vPg.y)*.09+ng(vPg.xz*6.+vPg.y*3.)*.028*(1.-smoothstep(5.,14.,dg));
@@ -250,6 +252,7 @@ function una({ p, largo }, id, q, altra, aggancia) {
   })
   // agli incroci, ai vialetti e ai piazzali il mucchio cala fino a terra in tre o quattro passi: tagliato di netto faceva una punta a spigoli
   const MUCCHIO = { piano: 1, monte: 1, marciapiede: 1 }, cala = (tipo, k) => { let d = 0; while (d < 4 && MUCCHIO[tipo[k - d]] && MUCCHIO[tipo[k + d]] && ok[k - d] && ok[k + d]) d++; return [0, 0.1, 0.45, 0.8, 1][d] }
+  const quanto = (tipo, k) => { let d = 0; while (d < 4 && tipo[k - d] === tipo[k] && tipo[k + d] === tipo[k] && ok[k - d] && ok[k + d]) d++; return Math.min(1, d * 0.3) } // l'argine davanti al parapetto muore dove il parapetto finisce
   const col = main ? [8 / 512, 232 / 512] : [264 / 512, 376 / 512]
   // i vertici del passo prima, ricopiati se si è cambiato quartiere (e quindi foglio)
   const porta = (da, a, ids) => ids.map((i) => a.punto(da.p[i * 3], da.p[i * 3 + 1], da.p[i * 3 + 2], da.u[i * 2], da.u[i * 2 + 1], { r: da.c[i * 3], g: da.c[i * 3 + 1], b: da.c[i * 3 + 2] }))
@@ -278,12 +281,12 @@ function una({ p, largo }, id, q, altra, aggancia) {
       else if (t === 'piazza') { const e = q.suolo(...su(k, s, m)) + 0.12 - y; P = [0, 0.02, 0.04, 0.06, 0.08, 0.1].map((d, i) => [d, e - 0.02 * i, ORLO]) } // sul piazzale l'asfalto continua
       else if (t === 'piano') P = [[0, -0.005, ORLO], [0.24 + 0.16 * caso(k, 5), alto * 0.42, NEVE], [0.62 + 0.22 * caso(k, 6), alto * (0.78 + 0.2 * caso(k, 7)), NEVE], [1.08 + 0.2 * onda, alto * (0.74 + 0.22 * caso(k, 8)), NEVE], [1.5, alto * 0.36 + 0.55 * Math.max(-0.1, Math.min(0.9, g(1.5) - y)), NEVE], [largo2, Math.min(0.9, g(largo2) - y - 0.12), NEVE]]
       else if (t === 'marciapiede' && q.pulito?.(...su(k, s, m + 2.6))) { const e = g(2.3) + 0.09 - y; P = [[0, -0.005, ORLO], [0.05, -0.05, ORLO], [1.6, -0.05, ORLO], [1.72, -0.04, ORLO], [2.3, e, ORLO], [2.9, g(2.9) + 0.05 - y, ORLO]] } // fermata e parcheggi: niente neve in mezzo
-      else if (t === 'marciapiede') P = [[0, -0.005, ORLO], [0.05, -0.05, ORLO], [1.6, -0.05, ORLO], [1.72, (0.1 + 0.12 * mosso) * giu, NEVE], [2.35, 0.16 * giu + alto * 1.1, NEVE], [3.5, Math.min(0.9, g(3.5) - y - 0.1), NEVE]] // sotto le lastre (marciapiedi.js) e poi la neve spalata dietro
+      else if (t === 'marciapiede') P = [[0, -0.005, ORLO], [0.05, -0.05, ORLO], [1.6, -0.05, ORLO], [1.8, -0.03, ORLO], [2.35, 0.16 * giu + alto * 1.1, NEVE], [3.5, Math.min(0.9, g(3.5) - y - 0.1), NEVE]] // sotto le lastre (marciapiedi.js) e poi la neve spalata dietro
       else if (t === 'varco') { const e = g(2.6) - y; P = [[0, -0.005, ORLO], [0.3, -0.07, ORLO], ...[0.6, 0.9, 1.4, 2].map((d) => [d, Math.min(e + 0.6, g(d) - y) - 0.09, NEVE])] } // sotto la rampa (marciapiedi.js)
       else if (t === 'valle') P = [[0, -0.005, ORLO], [0.2, 0.12, ORLO], [0.34, 0.17, NEVE], [0.45, 0.08, NEVE], [0.5, -0.05, NEVE], [0.55, -0.15, ORLO]]
       else { const wh = alzato(diff[k]); P = [[0, -0.005, ORLO], [0.35, 0.16 * mosso * giu, NEVE], [0.72, 0.02, ORLO], [1.3, wh + 0.04, NEVE], [2.2, Math.max(wh, wh * 0.5 + (g(2.2) - y) * 0.5 + 0.1), NEVE], [3.6, g(3.6) - y - 0.12, NEVE]] }
       const ids = P.map(([d, dy, c], i) => { const [a, b] = su(k, s, m + d); return A.punto(a, y + dy, b, 0.785 + 0.175 * Math.min(1, d / 3.4), v * 2, c) })
-      const grumi = q.grumo && GRUMOSI[t] !== undefined ? { x: x + N[k][0] * s * m, z: z + N[k][1] * s * m, y, nx: N[k][0] * s, nz: N[k][1] * s, P, da: GRUMOSI[t] } : null; if (grumi && prima?.bordi[(s + 1) / 2].t === t && prima.bordi[(s + 1) / 2].grumi) q.grumo(prima.bordi[(s + 1) / 2].grumi, grumi)
+      const grumi = q.grumo && GRUMOSI[t] !== undefined ? { x: x + N[k][0] * s * m, z: z + N[k][1] * s * m, y, nx: N[k][0] * s, nz: N[k][1] * s, P, da: GRUMOSI[t], t, vivo: t === 'valle' ? quanto(tipo, k) : giu } : null; if (grumi && prima?.bordi[(s + 1) / 2].t === t && prima.bordi[(s + 1) / 2].grumi) q.grumo(prima.bordi[(s + 1) / 2].grumi, grumi)
       return { t, ids, grumi }
     })
     if (prima) {
