@@ -22,13 +22,17 @@ function proietta(g,i) {
 import { execFileSync } from 'node:child_process'
 import { registerHooks } from 'node:module'
 const src=execFileSync('git',['show','390d9e29:src/guanti-sagome.js'],{encoding:'utf8'})
+const curva=execFileSync('git',['show','ba6025cc:src/guanti-sagome.js'],{encoding:'utf8'})
 const hook=registerHooks({load(url,ctx,next){
   const m=next(url,ctx)
   if(url.endsWith('/folla.js?base')) m.source=String(m.source).replace("'./guanti-sagome.js'","'./guanti-sagome.js?base'")
   if(url.endsWith('/guanti-sagome.js?base')) m.source=src
+  if(url.endsWith('/folla.js?curva')) m.source=String(m.source).replace("'./guanti-sagome.js'","'./guanti-sagome.js?curva'")
+  if(url.endsWith('/guanti-sagome.js?curva')) m.source=curva
   return m
 }})
 const originale=await import('../src/folla.js?base')
+const intermedia=await import('../src/folla.js?curva')
 hook.deregister()
 
 // Sull'inviluppo inferiore misuriamo quanto cambia direzione nel punto
@@ -49,7 +53,10 @@ function profilo(g,i) {
 }
 
 for(const serie of ['scia','fermo']){
-  const a=originale.modella(serie,2,0), b=modella(serie,2,0)
+  const a=originale.modella(serie,2,0), b=intermedia.modella(serie,2,0), attuale=modella(serie,2,0)
+  // Isola la prima modifica del profilo dalle successive varianti del palmo e del polsino.
+  assert.deepEqual(attuale.index.array,b.index.array)
+  assert.deepEqual(attuale.userData.zone.map(z=>z>>6),b.userData.zone.map(z=>z>>6))
   assert.deepEqual(b.index.array,a.index.array)
   assert.deepEqual(b.userData.zone,a.userData.zone)
   const guanti=Array.from(b.userData.zone.keys()).filter(k=>b.userData.zone[k]>>6===sarto.PARTE.guanto)
@@ -70,7 +77,11 @@ for(const serie of ['scia','fermo']){
     const x=profilo(a,i), y=profilo(b,i)
     console.log('Mano',i,'deviazione massima in gradi',x,y)
     assert(y<x)
+    const oggi=profilo(attuale,i)
+    console.log('Profilo integrato',oggi)
+    assert(oggi<=y+1e-6)
   }
   a.dispose()
   b.dispose()
+  attuale.dispose()
 }
