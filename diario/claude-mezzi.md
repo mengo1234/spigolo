@@ -97,11 +97,26 @@ Cresce anche col gioco che gira da solo, non solo fra uno scatto e l'altro: non 
 
 Viste in partita (due volumi, navetta, soccorso, 23 foto): cingolo senza quadri neri, mascherina chiusa, auto intere, maniglie e volante a posto.
 
-Ancora da fare:
-1. Motoslitta del soccorso: pattini ancora sotto la neve, spuntano le punte. Il terreno calcolato sale solo 2-6 cm sopra la base, il pattino è alto circa 5: basta a coprirlo. A chi tiene `src/arredo-pista.js`: in `metti` alzare `y` di quanto il terreno supera il piano sotto pattini e cingolo.
-2. Interno delle auto troppo scuro in ombra: sotto la plancia è quasi nero.
-3. Moto dei carabinieri e le altre auto: mai giudicate, rifare le foto con la prova corretta.
-4. Trovare chi crea le texture che restano.
+## Chi fa crescere la memoria (PC, ultra, 29 dicembre)
+Prova `node prove/spigolo-mezzi.mjs dopo memoria`: 3 giri con la gente viva, 5 con gente e traffico fermi, 60 s sul posto. Segue ogni forma dal carico alla liberazione e dice chi la rimette nel conto.
+
+- Colpevole: `src/anticipo.js`. Teneva in fila le forme da mandare in anticipo; se intanto `aperto.js` buttava il tassello di neve (`dispose()` giusto), poco dopo la fila lo rimandava alla scheda e nessuno lo liberava più. 476 forme ricaricate dopo la liberazione, tutte da lì.
+- Dopo 60 s, codice vecchio → correzione nel ramo (0f05414f): geometrie nel conto 2747 → 2226; buttate ma ancora contate 517 → 1; nessuna forma ricaricata dopo la liberazione.
+- I MB dei vertici NON calano: 510 e 510. Fra una prova e l'altra variano da soli (codice vecchio 510, 516, 536 e 648; correzione applicata al volo 598), probabilmente secondo quali stazioni si caricano. La correzione toglie una perdita del conto e carichi inutili, non dimostra memoria risparmiata.
+- Texture: a gente ferma restano ferme per cinque giri (306, 1225 MB). Il salto iniziale è riserva: le due pile dei corpi (`persone-corpo.js:228`, 304 MB, una volta sola) e i caschi (`caschi.js:146`, circa 11 MB l'uno, al massimo 24).
+- Altre riserve che si riempiono e si fermano: `Bosco.cartelli` (`alberi.js:756`), un pezzo per quadrato di bosco.
+- La correzione: chi non è più in scena esce dalla fila, chi è liberato viene dimenticato e quindi risale se torna. Prova: `node prove/anticipo.mjs` (sul codice vecchio fallisce).
+
+## Difetti visti nelle foto della regia
+| Difetto | Causa | Stato |
+|---|---|---|
+| Soccorso, pattini sepolti | posa sul terreno calcolato, più basso di quello disegnato | visto in partita, a posto |
+| Soccorso, cingolo staccato dalle ruote e senza tratto a terra | ruote piccole e in fuori; la moto si metteva sopra un mucchio di neve di 5-7 cm | visto in partita, a posto |
+| Carabinieri, pattini sepolti | da ferma la neve le si alzava attorno a ogni appoggio; mancava `senzaPiede` | visto in partita, a posto |
+| Furgoncino e familiare, triangoli neri vicino alla targa | il rivestimento del bagagliaio (`strumenti/abitacoli.mjs`) usciva dal portellone; anche su SUV e fuoristrada, di poco. Un primo tentativo in `src/auto.js` era sbagliato ed è stato tolto | visto in partita su furgoncino e familiare, a posto; SUV e fuoristrada solo nell'anteprima |
+
+Voto della regia: moto 7, auto 7. Resta: interni delle auto quasi neri sotto la plancia; alone del faro largo sul muso dei carabinieri.
+Già rotta prima e non mia: `prove/arredo-piazzole.mjs` si ferma perché il suo mondo finto non ha `altezza`, che `src/orme-mezzi.js:114` chiede.
 
 ## Limiti
 - L'anteprima salta i triangoli che passano dietro la camera: dal posto di guida possono mancare pezzi grandi che in partita ci sono.
