@@ -67,3 +67,23 @@ Le altre sono in `src/krampus.js` (`SFIDE`, `FRASI`, `DISCORSI`). L'elenco per a
 - Non è agganciato al gioco: niente corpi, villaggio, rissa o voci. Nessuno l'ha visto.
 - Dal fondo della pista risalgono «fuori dalla vista», col tempo vero dell'impianto. Farli sedere davvero in seggiovia è un lavoro a parte.
 - Oggi l'orologio del gioco si ferma alle 17:12: la notte al villaggio si vede solo quando la notte c'è.
+
+## Da sette a quattordici (29 dicembre 2026)
+Fabio ne vuole almeno quattordici. I testi dei primi sette sono rimasti uguali; quelli dei nuovi stanno in `src/krampus-nuovi.js`: 7 sfide, 2 varianti per il gemello rimasto solo, 49 frasi, 22 discorsi.
+
+| Nome | Al villaggio | In pista | Se lo fissi | Come si fa pace |
+| --- | --- | --- | --- | --- |
+| **Gidi** | costruisce, litiga con Zack | dritto e lento | ti fa reggere un'asse | «Che bell'incastro» |
+| **Urschl** | ripara, fa gare con Vroni | veloce, curve lunghe | ti svita gli attacchi (poi te li ridà sempre) | un motore che gira bene |
+| **Hias** e **Hois** | scommettono su tutto | sempre in coppia, a specchio | uno comincia la frase, l'altro la finisce a modo suo | giocare con loro |
+| **Burga** | suona, traduce Ploff meglio di tutti | serpentine larghe | ti fa tenere il tempo | fare la pausa |
+| **Luis** | racconta il '78 | lento e largo | ti racconta la Coppa del Secchio | «Che neve c'era?» |
+| **Nandl** | dipinge, insegue Zottel col pennello | curve strette e saltini | ti fa una riga sulla giacca | capire il disegno |
+
+- **Quanti sono:** `Banda` prende chi le si passa, e mai più dei letti che ci sono in `POSTI`. In gioco entrano solo quelli che hanno già un corpo.
+- **Di nuovo nella giornata:** `lavora` (ai posti `POSTI.lavori[id]`) e `giro` (passano a trovare gli altri). In pista si va in due o tre. Quando un posto è affollato la voglia di andarci cala.
+- **Strade:** girano attorno a capanne, fuoco e tavola, si scansano, si alzano da tavola all'indietro. Chi passa sciando accanto a uno che si è perso si ferma a prenderlo.
+- **Eventi nuovi:** `krampus:asse, asseCade, svita, riavvita, ritmo {n, tu}, balla, bastone, dipinge`; dalla giornata `lavora, visita`.
+- **Prove:** `prove/krampus.mjs` (22), `prove/krampus-sfida.mjs` (22). Finché i posti veri sono sette, gli altri sono di prova (`prove/krampus-quattordici.js`).
+
+**Visto in partita (Mac, giro 52573807746), solo Murl e solo da vicino:** lo fissi, viene, parla, compaiono le tre scelte. Lo studio in quel giro non è partito (porta già occupata, corretto). I sette nuovi non li ha ancora visti nessuno: mancano i corpi.
