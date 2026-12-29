@@ -10,7 +10,7 @@ jobs:
   storie:
     runs-on: macos-latest
     timeout-minutes: 60
-    strategy: { fail-fast: false, matrix: { scene: ["testi", "segno-toni,milo-corda,samuel-fuori", "otto-proposta,otto-rosa,guardia-guarda"] } }
+    strategy: { fail-fast: false, matrix: { scene: ["samuel-fuori,toni-abete", "segno-toni,slitta-storta"] } }
     env: { SCENE: "${{ matrix.scene }}", PORTA: 5410, ANGOLO: metal, LIVELLO: ultra, SU: spento, CHROME: "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", USCITE: "${{ github.workspace }}/prove/uscite/spigolo" }
     defaults: { run: { shell: bash } }
     steps:
