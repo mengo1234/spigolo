@@ -99,6 +99,35 @@ function taglioCalzoni(q) {
   p[2] -= .012 * seduta * G(x, .083, .050)
   p[1] += .016 * G(x, 0, .044) * G(y, .552, .075) * retro * (1 - S(.70, .78, y))
 
+  // Il rialzo di pista raccoglie la cucitura centrale sopra le cosce.
+  // Scavare in profondità, lasciando ferme in quota le file ripiegate
+  // sotto la seduta. Il tassello si allarga scendendo verso l'interno.
+  if (y > .52 && z < .005 && x < .168) {
+    const tela = (1 - S(-.094, .005, z)) * (1 - S(.122, .168, x))
+      * S(.52, .60, y) * (1 - S(.772, .828, y))
+    const tassello = G(x, 0, .044 + .015 * (1 - S(.56,.74,y)))
+    const piegaSotto = y - .38 * (x - .075)
+    const appoggio = G(x, .081, .058)
+    // La piega obliqua finisce prima della tasca. Tra seduta e coscia
+    // il tessuto rientra e torna in rilievo sul bicipite femorale.
+    // Il margine interno risale con la cucitura. Sul fianco il taglio
+    // scende sotto l'appoggio e si tende verso l'esterno della coscia.
+    p[1] += tela * (.009 * tassello * (1 - S(.045,.085,x)) * G(y, .571, .054) * (1 - S(.59,.645,y))
+      - .006 * S(.027,.070,x) * S(.660,.707,y) * appoggio * G(piegaSotto, .704, .064))
+    p[2] += tela * (
+      .010 * tassello * G(y, .698, .143)
+      + appoggio * (.007 * G(piegaSotto, .649, .042) - .006 * G(y, .734, .057))
+      - .005 * G(x, .070, .036) * G(piegaSotto, .584, .049))
+  }
+  // Riprese corte sul lato posteriore esterno, sfalsate fra le
+  // gambe. Il cavo centrale resta libero per la piega mobile di snoda.
+  if (y > .528 && y < .61 && z < -.025 && x > .112) {
+    const bordo = S(.112,.143,x) * (1 - S(.148,.188,x))
+      * (1 - S(-.058,-.025,z)) * S(.528,.555,y) * (1 - S(.58,.61,y))
+    const alta = y - (.31 + .07 * lato) * (x - .133) - .005 * lato
+    p[2] += bordo * (.003 * G(alta,.564,.020) - .004 * G(alta,.587,.021))
+  }
+
   // Il rialzo di pista porta i punti centrali inizialmente a metà coscia
   // vicino al bacino. Stima la quota indossata solo per ripartire i pesi.
   const salita = G(x, 0, .062) * S(.424, .539, y) * (1 - S(.597, .789, y))
