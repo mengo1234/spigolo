@@ -29,12 +29,24 @@ function lisciaNormali(g) {
   for (let i = 0; i < p.length; i += 3) { const k = `${p[i].toFixed(3)},${p[i + 1].toFixed(3)},${p[i + 2].toFixed(3)}`, q = m.get(k) ?? [0, 0, 0, []]; for (let a = 0; a < 3; a++) q[a] += n[i + a]; q[3].push(i); m.set(k, q) }
   for (const [a, b, c, l] of m.values()) { const L = Math.hypot(a, b, c) || 1; for (const i of l) { n[i] = a / L; n[i + 1] = b / L; n[i + 2] = c / L } }
 }
+/** I becchi: dove la maglia, semplificandosi, ha lasciato una punta sottile, il vertice torna verso i vicini. I piani e gli spigoli lunghi restano dove sono. */
+function smussaBecchi(g, forza) {
+  const p = g.attributes.position.array, I = g.index.array, di = new Int32Array(p.length / 3), m = new Map(), Q = [], V = []
+  for (let i = 0; i < di.length; i++) { const k = `${p[i * 3].toFixed(4)},${p[i * 3 + 1].toFixed(4)},${p[i * 3 + 2].toFixed(4)}`; let j = m.get(k); if (j === undefined) { m.set(k, (j = Q.length)); Q.push([p[i * 3], p[i * 3 + 1], p[i * 3 + 2]]); V.push(new Set()) } di[i] = j }
+  for (let t = 0; t < I.length; t += 3) for (let e = 0; e < 3; e++) { const a = di[I[t + e]], b = di[I[t + (e + 1) % 3]]; if (a !== b) { V[a].add(b); V[b].add(a) } }
+  for (let giro = 0; giro < 2; giro++) {
+    const N = Q.map((q, i) => { const v = V[i]; if (v.size < 3) return q; const c = [0, 0, 0]; let l = 0; for (const j of v) { for (let a = 0; a < 3; a++) c[a] += Q[j][a] / v.size; l += Math.hypot(Q[j][0] - q[0], Q[j][1] - q[1], Q[j][2] - q[2]) / v.size }
+      const k = forza * smooth(0.22, 0.62, Math.hypot(c[0] - q[0], c[1] - q[1], c[2] - q[2]) / (l || 1)); return q.map((x, a) => x + (c[a] - x) * k) })
+    for (let i = 0; i < Q.length; i++) Q[i] = N[i]
+  }
+  for (let i = 0; i < di.length; i++) p.set(Q[di[i]], i * 3)
+}
 /** Le maglie: [forma][livello]. */
 export function maglieRocce({ J, b }) {
-  return J.forme.map((f) => f.livelli.map(([da, nv, ni]) => {
+  return J.forme.map((f) => f.livelli.map(([da, nv, ni], l) => {
     const q = new Uint16Array(b, da, nv * 5), I = new Uint16Array(b, da + nv * 10, ni).slice(), p = new Float32Array(nv * 3), uv = new Float32Array(nv * 2), g = new THREE.BufferGeometry()
     for (let i = 0; i < nv; i++) { for (let a = 0; a < 3; a++) p[i * 3 + a] = (q[i * 5 + a] / 65535 - 0.5) * 2 * J.estensione; for (let a = 0; a < 2; a++) uv[i * 2 + a] = q[i * 5 + 3 + a] / 65535 }
-    g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.setIndex(new THREE.BufferAttribute(I, 1)); lisciaNormali(g); return g
+    g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.setIndex(new THREE.BufferAttribute(I, 1)); if (l < 2) smussaBecchi(g, l ? 0.4 : 0.6); lisciaNormali(g); return g
   }))
 }
 
@@ -43,13 +55,17 @@ export function materialeRocce(mondo, { direzioni, tinte }) {
   const U = mondo.paesaggio.U, m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.92, metalness: 0, envMapIntensity: 0.55 }); m.shadowSide = THREE.BackSide; m.defines = { USE_UV: '' }
   m.onBeforeCompile = (s) => {
     conNeveSopra(s); Object.assign(s.uniforms, { uRoccia: U.uRoccia, uRumore: U.uRumore, uGneiss: { value: tramaGneiss() }, uNeve: { value: tramaNeve() }, uNeveFine: NEVE_FINE, uDirezioni: { value: direzioni }, uTinte: { value: tinte } })
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 suolo, curva; varying vec3 vM, vL, vPiano, vTonda; varying float vSu; varying mat3 vG;')
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 suolo, curva; varying vec3 vM, vL, vPiano, vTonda; varying float vSu, vNeve; varying mat3 vG;')
       .replace('#include <begin_vertex>', `#include <begin_vertex>
         mat4 MM=modelMatrix*instanceMatrix; float gr_=length(MM[0].xyz); vG=mat3(MM)/gr_; vec3 dove_=MM[3].xyz; vTonda=vG*normal;
-        vM=(MM*vec4(position,1.)).xyz; vL=position*gr_+fract(dove_*.137)*17.;                 // gli strati della trama seguono quelli scolpiti
+        vM=(MM*vec4(position,1.)).xyz;
+        // la coltre ha un corpo: dove la pietra regge si alza di qualche centimetro, piu' alta sottovento, e muore in pendenza
+        { float regge_=smoothstep(.52,.93,vTonda.y), onda_=.5+.5*sin(vM.x*1.9+1.4*sin(vM.z*1.3))*sin(vM.z*2.3+vM.y*1.7); vNeve=clamp(regge_*(.50+.42*onda_+.30*dot(vTonda.xz,vec2(-.8,.6))),0.,1.);
+          float alta_=.095*min(gr_,1.5)*vNeve; vM.y+=alta_; transformed+=(vec3(0.,1.,0.)*vG)*alta_/gr_; }
+        vL=position*gr_+fract(dove_*.137)*17.;                 // gli strati della trama seguono quelli scolpiti
         vPiano=normalize(vec3(-suolo.x,1.,-suolo.y)); { vec2 q_=vM.xz-dove_.xz; vSu=(vM.y-suolo.z-dot(suolo.xy,q_)-dot(curva,vec3(q_*q_,q_.x*q_.y)))*vPiano.y; }`)
       .replace('#include <shadowmap_vertex>', '#if defined(USE_SHADOWMAP)\nworldPosition.xyz+=normalize(vG*normal)*.08;\n#endif\n#include <shadowmap_vertex>')
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nuniform sampler2D uDirezioni, uTinte; varying vec3 vM, vL, vPiano, vTonda; varying float vSu; varying mat3 vG;\n${GLSL_ROCCIA}\n${GLSL_GNEISS}\n${GLSL_NEVE}\n${GLSL_NEVE_SOPRA}`)
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nuniform sampler2D uDirezioni, uTinte; varying vec3 vM, vL, vPiano, vTonda; varying float vSu, vNeve; varying mat3 vG;\n${GLSL_ROCCIA}\n${GLSL_GNEISS}\n${GLSL_NEVE}\n${GLSL_NEVE_SOPRA}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
         vec3 nl=normalize(texture2D(uDirezioni,vUv).xyz*2.-1.), tin=texture2D(uTinte,vUv).xyz, nw=normalize(vG*nl), dn, d2, d3=vec3(0.); float lon=length(vViewPosition), presso=1.-smoothstep(7.,24.,lon);
         vec2 s1=strato(vL,nl,1./3.4,dn), s2=strato(vL*vec3(.30,1.7,.30)+3.7,nl,1./1.5,d2), st=s1*.66+s2*.34;   // la seconda e' stirata: le fasce chiare e scure dello gneiss
@@ -62,12 +78,21 @@ export function materialeRocce(mondo, { direzioni, tinte }) {
         float grani_=1.-smoothstep(2.5,7.,lon); if(grani_>.01){ vec3 al=abs(nl)*vec3(1.,1.15,1.); vec2 g_=al.y>max(al.x,al.z)?vL.xz:al.x>al.z?vL.zy:vL.xy; vec4 t1=texture2D(uRumore,g_/.115), t2=texture2D(uRumore,g_.yx/.047+.3);   // da vicinissimo: quarzo, feldspato e mica, coi grani allungati negli strati
           float chiari=smoothstep(.52,.68,t1.g*.6+t2.a*.4), scuri=smoothstep(.54,.70,t1.a*.55+t2.g*.45); sasso_*=1.+grani_*(.34*chiari-.36*scuri+.22*(t2.b-.5)); d3+=grani_*.32*vec3(t1.g-t2.a,t2.g-.5,t1.a-t2.b); }
         // la neve scolpita ha il bordo netto e sbriciolato; attorno una spolverata sugli appigli
-        float bordo_=1.-abs(tin.y*2.-1.), briciole=(r3.g-.5)*.7+ruvido*.8+(texture2D(uRumore,vM.xz/.43+vM.y*.7).a-.5)*.7*presso, nv=smoothstep(.40,.60,tin.y+briciole*bordo_);
-        nv=max(nv,smoothstep(.80,.93,nw.y*.86+ruvido*.55+(rr.a-.5)*.22)*.94); nv=max(nv,smoothstep(.70,.84,s2.x*.42+max(0.,nw.y)*.66+(r3.a-.5)*.30)*.9*smoothstep(.22,.55,nw.y));
+        float bordo_=1.-abs(tin.y*2.-1.), briciole=(r3.g-.5)*.7+ruvido*.8+(texture2D(uRumore,vM.xz/.43+vM.y*.7).a-.5)*.7*presso, a_=vNeve;
+        // il disegno dell'orlo: letto di fronte alla faccia, cosi' sulle pareti ripide non si stira in frange
+        { vec3 to_=normalize(vTonda); float oriz_=smoothstep(.55,.85,to_.y), lato_=smoothstep(.35,.65,to_.x*to_.x/max(to_.x*to_.x+to_.z*to_.z,1e-4)); vec4 g1_=mix(mix(texture2D(uRumore,vM.xy/1.3),texture2D(uRumore,vM.zy/1.3),lato_),texture2D(uRumore,vM.xz/1.3),oriz_);
+          a_+=(g1_.a-.5)*.20+(g1_.g-.5)*.10; if(presso>0.){ vec4 g2_=mix(mix(texture2D(uRumore,vM.xy/.29),texture2D(uRumore,vM.zy/.29),lato_),texture2D(uRumore,vM.xz/.29),oriz_); a_+=(g2_.a-.5)*.055*presso; } }
+        // la neve scolpita resta solo dove il piano la regge; il resto e' la coltre alzata qui sopra, che finisce con un orlo a briciole
+        float nv=smoothstep(.40,.60,tin.y+briciole*bordo_)*smoothstep(.02,.16,a_); nv=max(nv,smoothstep(.28,.32,a_));
+        float spolvero_=smoothstep(.70,.84,s2.x*.42+max(0.,nw.y)*.62+(r3.a-.5)*.34)*.8*smoothstep(.22,.55,nw.y); nv=max(nv,spolvero_);
         nv=max(nv,smoothstep(.86,1.,nw.y*.7+.12*max(0.,dot(nw.xz,vec2(-.8,.6)))+ruvido*.8+uFresca.x*.62)*step(.004,uFresca.x));
         vec2 pf_=abs(nw.y)>.62?vM.xz:abs(nw.x)>abs(nw.z)?vM.zy:vM.xy; vec4 f1_=texture2D(uRumore,pf_/2.7), f2_=texture2D(uRumore,pf_/.47); float su=vSu+(f1_.g-.5)*.20+(f1_.a-.5)*.10+(f2_.a-.5)*.09*presso, sale=(1.-smoothstep(.0,.05,su-.20*max(0.,dot(normalize(vec3(nw.x,.001,nw.z)),vec3(-.8,0.,.6)))));   // il vento l'accumula da una parte; il bordo e' sottile, non una tenda
         vec3 cNeve, nNeve=neveSopra(vM,normalize(mix(mix(nw,normalize(vTonda),.65)+vec3(0.,.2,0.),normalize(vPiano)+nw*.30,sale)),lon,cNeve); nv=max(nv,sale);
-        float umido=(1.-nv)*smoothstep(.02,.35,tin.y), ombra_=mix(tin.x,1.,max(max(sale,nv*.45),mezza*.55));
+        // l'orlo tondo: vicino al bordo la normale si piega in fuori; sotto, la pietra e' bagnata e in ombra
+        { float orlo_=(1.-smoothstep(.27,.58,a_))*(1.-sale)*(1.-smoothstep(14.,45.,lon)); vec3 to_=normalize(vTonda); nNeve=normalize(nNeve+vec3(to_.x,-.10,to_.z)*orlo_*1.15);
+          cNeve*=mix(vec3(.87,.925,1.),vec3(1.),max(sale,smoothstep(.28,.50,a_))); }
+        float sotto_=smoothstep(.10,.27,a_)*(1.-nv)*(1.-smoothstep(12.,40.,lon));
+        float umido=max((1.-nv)*smoothstep(.02,.35,tin.y),sotto_*1.25), ombra_=mix(tin.x,1.,max(max(sale,nv*.45),mezza*.55));
         diffuseColor.rgb=mix(sasso_*(1.-.35*umido)*mix(.72,1.,ombra_)*mix(.7,1.,smoothstep(.0,.7,vSu)),cNeve*mix(.84,1.,ombra_),nv); float posata=nv;`)
       .replace('#include <normal_fragment_maps>', 'normal=normalize((viewMatrix*vec4(mix(normalize(nw+vG*(dn*1.3+d2*.6+d3.zyx*vec3(-1.,1.,1.)*1.2)),nNeve,nv),0.)).xyz);')
       .replace('#include <aomap_fragment>', 'reflectedLight.indirectDiffuse*=mix(.34,1.,ombra_); reflectedLight.indirectSpecular*=ombra_*.8; reflectedLight.directDiffuse*=mix(.8,1.,ombra_);')
