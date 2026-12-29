@@ -5,7 +5,7 @@ import puppeteer from 'puppeteer-core'
 import { spawnSync } from 'node:child_process'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-const [versione, ...nomi_] = process.argv.slice(2), E = process.env, scelti = nomi_.includes('tutti') ? [] : nomi_.length ? nomi_ : ['forcello', 'forcello-vola', 'picchio', 'civetta', 'cincia', 'costo']
+const [versione, ...nomi_] = process.argv.slice(2), E = process.env, scelti = nomi_.includes('tutti') ? [] : nomi_.length ? nomi_ : ['forcello', 'forcello-vola', 'picchio', 'civetta', 'cincia', 'colpito', 'costo']
 if (!['prima', 'dopo'].includes(versione)) { console.error('Uso: node prove/spigolo-uccelli.mjs prima|dopo [pezzo …]'); process.exit(2) }
 const DOVE = join(E.USCITE ?? 'prove/uscite/spigolo', 'uccelli-' + versione), L = +(E.L ?? 1280), A = +(E.A ?? 800)
 mkdirSync(DOVE, { recursive: true })
@@ -55,6 +55,8 @@ async function catalogo() {
   }
   T.gipeto = async () => { const g = gruppi('gipeto')[0]; alla(11); const L = await zona(g), b = L[0]; me(b.x + 200, b.z); let k = 0; while (b.modo !== 'arriva' && k++ < 400) { corri(0.5); me(b.x + 200, b.z); U.scendi(b, b.x + b.vx * 4, b.z + b.vz * 4) } corri(30, () => b.modo === 'posato'); corri(3); return ritratto(b, 1.6) }
   T['gipeto-vola'] = async () => striscia(await cerca('gipeto', 11, (q) => q.modo === 'vola' && q.t > 4 && q.C.batte > 0.4))
+  // Uno sparo vero su un corvo in volo: ferita, caduta fino a terra, e nessuno resta appeso in aria
+  T.colpito = async () => { const b = await cerca('corvoImperiale', 11, (q) => q.modo === 'vola' && q.t > 3), { vivo } = await import('/src/vivo.js'), e = { x: b.x, y: b.y, z: b.z, vx: 30, vy: 0, vz: 0, dir: { x: 1, y: 0, z: 0 }, come: 'sparo', forza: 1, dist: 30 }, A = M.animali; A.ferisce?.(b, e, Object.values(X).find((v) => v?.sangue?.acceso !== undefined)?.sangue ?? A.ferite?.sangue); vivo.manda('colpito', { chi: 'animale', rif: b, ...e }); if (b.vivo || !U.lista.includes(b)) throw Error('lo sparo non lo prende'); if (!corri(20, () => b.giu)) throw Error('non arriva a terra'); const su = b.y - M.altezza(b.x, b.z); if (Math.abs(su) > 0.4) throw Error('resta in aria: ' + su.toFixed(2)); return [vista('a-terra', b, 1.6, 40, { su: 0.7 })] }
   T['forcello-buca'] = async () => { const b = await cerca('galloForcello', 12, (q) => q.sotto > 1.9 && q.t > 3); me(b.x + 3, b.z, 8); corri(6, () => b.modo === 'vola' && b.t > 0.3); return [vista('esplode-3m', b, 3, 44, { su: 0.1 })] }
   /** Quanto costano: prima i conti della vita vera, poi il disegno con due uccelli per specie schierati fra 3 e 9 metri, con e senza, alternati nella stessa pagina. */
   C.costo = async () => {

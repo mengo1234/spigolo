@@ -66,7 +66,7 @@ export class Uccelli {
     }
     if (!g.lista.length && SPECIE_UCCELLI[g.s].peso < 1) { g.acceso = false; g.riprova = this.t + 3 } // il bosco qui non è ancora cresciuto
   }
-  spegni(g) { g.acceso = false; for (const b of g.lista) { const i = this.lista.indexOf(b); if (i >= 0) this.lista.splice(i, 1); if (!b.vivo) g.n = Math.max(0, g.n - 1) } g.lista.length = 0; if (g.x0 !== undefined) { g.x = g.x0; g.z = g.z0 } }
+  spegni(g) { g.acceso = false; for (const b of g.lista) { b.ferite && this.mondo.animali?.ferite?.lava(b); const i = this.lista.indexOf(b); if (i >= 0) this.lista.splice(i, 1); if (!b.vivo) g.n = Math.max(0, g.n - 1) } g.lista.length = 0; if (g.x0 !== undefined) { g.x = g.x0; g.z = g.z0 } }
 
   // ───────── Come sentono
   spavento(x, z, r) { for (const b of this.lista) { const d = Math.hypot(b.x - x, b.z - z); if (b.vivo && d < r && b.modo !== 'vola') b.paura = 0.02 + d / 340 + 0.3 * Math.random(); if (b.vivo && d < r) { b.mx = x; b.mz = z } } }
@@ -221,13 +221,13 @@ export class Uccelli {
   // ───────── Colpiti. Stessa forma di Animali.mira e Animali.colpito
   mira(x, y, z, dx, dy, dz, portata = 600) { let T = portata, rif = null; for (const b of this.lista) { if (!b.vivo) continue; const ex = b.x - x, ey = b.y - y, ez = b.z - z, l = ex * dx + ey * dy + ez * dz, r = b.S.raggio * 0.55; if (l < 0 || l - r > T || ex * ex + ey * ey + ez * ez - l * l > r * r) continue; T = l; rif = b } return rif ? { rif, x: x + dx * T, y: y + dy * T, z: z + dz * T, dist: T, parte: 'ala' } : null }
   colpito({ rif: b, vx = 0, vz = 0, come = 'sparo' }) { if (!b?.vivo || !this.lista.includes(b)) return false; if (come === 'palla') { b.paura = 0.01; return true } const l = Math.hypot(vx, vz) || 1; b.vivo = false; b.vx += vx / l * 1.5; b.vz += vz / l * 1.5; this.inAria(b); this.spavento(b.x, b.z, 60); vivo.manda('animale', { specie: b.nome, stato: 'morto', x: b.x, z: b.z, rif: b, come }); return true }
-  cade(b, dt) { const C = b.C; if (b.giu) return; b.vy -= 9.81 * dt; const f = Math.exp(-dt * (b.S.peso < 0.1 ? 1.8 : 0.7)); b.vx *= f; b.vz *= f; b.vy *= Math.exp(-dt * (b.S.peso < 0.1 ? 1.6 : 0.4)); b.x += b.vx * dt; b.y += b.vy * dt; b.z += b.vz * dt; C.rollio += dt * 5; C.becca = -0.7; C.batte = 0; C.aperte = 0.8; const h = this.suolo(b.x, b.z) + b.X.O.alto * b.k * 0.4; if (b.y < h) { b.y = h; b.giu = true; C.rollio = 2.7; C.becca = 0.05; C.aperte = 0.5; this.sbuffo(b, 10, 1.4) } this.posa(b, dt) }
+  cade(b, dt) { const C = b.C; if (b.giu) return; b.vy -= 9.81 * dt; const f = Math.exp(-dt * (b.S.peso < 0.1 ? 1.8 : 0.7)); b.vx *= f; b.vz *= f; b.vy *= Math.exp(-dt * (b.S.peso < 0.1 ? 1.6 : 0.4)); b.x += b.vx * dt; b.y += b.vy * dt; b.z += b.vz * dt; C.rollio += dt * 5; C.becca = -0.7; C.batte = 0; C.aperte = 0.8; const h = this.suolo(b.x, b.z) + b.X.O.alto * b.k * 0.4; if (b.y < h) { b.y = h; b.giu = b.giuInTerra = true; C.rollio = 2.7; C.becca = 0.05; C.aperte = 0.5; this.sbuffo(b, 10, 1.4) } this.posa(b, dt) }
 
   // ───────── Si vedono
   disegna(camera, t, sciatore) {
     if (!this.mosso && sciatore) { const m = this.me; m.x = sciatore.x; m.y = sciatore.y; m.z = sciatore.z; m.v = 0; this.muovi(limita(t - (this.tPrima ?? t), 0, 0.1)) } this.mosso = false; this.tPrima = t
     const c = camera.position, e = camera.matrixWorld.elements, D = this.disegno; D.comincia(c.x, c.y, c.z); this.ombre.comincia(); this.osso.visible = false; let suoi = 0
-    if (this.attivo) for (const b of this.lista) { const dx = b.x - c.x, dy = b.y - c.y, dz = b.z - c.z, d = Math.hypot(dx, dy, dz); if (d > VISTA[b.nome] || (d > 8 && -(dx * e[8] + dy * e[9] + dz * e[10]) < d * 0.25)) continue; D.metti(b.X, b.C, d, b.tinta); suoi++; if (b.modo === 'posato' && !b.posto && b.vivo) ombraSotto(this.ombre, b.C, d); if (b.g.osso && b.nome === 'gipeto' && b.modo === 'vola') { this.osso.visible = true; this.osso.position.set(b.x, b.y - 0.13, b.z); this.osso.rotation.set(Math.PI / 2, 0, -b.rotta) } }
+    if (this.attivo) for (const b of this.lista) { const dx = b.x - c.x, dy = b.y - c.y, dz = b.z - c.z, d = Math.hypot(dx, dy, dz); if (d > VISTA[b.nome] || (d > 8 && -(dx * e[8] + dy * e[9] + dz * e[10]) < d * 0.25)) continue; D.metti(b.X, b.C, d, b.tinta, b.ferite); suoi++; if (b.modo === 'posato' && !b.posto && b.vivo) ombraSotto(this.ombre, b.C, d); if (b.g.osso && b.nome === 'gipeto' && b.modo === 'vola') { this.osso.visible = true; this.osso.position.set(b.x, b.y - 0.13, b.z); this.osso.rotation.set(Math.PI / 2, 0, -b.rotta) } }
     const o = this.giuOsso; if (o) { this.osso.visible = true; this.osso.position.set(o.x, o.y, o.z); this.osso.rotation.set(o.g, 0.6, 1.5) }
     if (D.U.uVento?.value) D.U.uVento.value.w = t; D.finisci(); this.ombre.finisci(); this.visti = suoi
   }
