@@ -213,3 +213,19 @@ Giro `nuvola1`, main prima (`d5292097`) e dopo alternati due volte nello stesso 
 In moto, fps mediani: festa 10 / 10 → 6 / 5,5; bosco 20 → 20; discesa veloce 30 → 30. Processore: nessuna differenza chiara (festa 48,4 / 45,0 → 45,4 / 50,5 ms).
 
 I triangoli non lo spiegano: è il programma della gente. Sospetti: `accoscia()` nei vertici; `divisaGente`, `camiciaGente`, `calzoniNeve`, `mimeticaGente`, `cuoioGente` e la rifinitura delle tute nel colore. Leve in `prove/nuvola45.js`, giro `nuvola2`.
+
+### Quale pezzo pesa (`nuvola2`, festa, 14 coppie per leva)
+
+| Tolto | Scheda, differenza a coppie |
+|---|---|
+| tutto il nuovo | −67,6 ms |
+| i soli disegni nuovi nel colore | **−66,6 ms** |
+| `accoscia()` | −3,3 (non sicuro: da −16 a +4) |
+| divisa | −5,7 (non sicuro) |
+| camicia e calzoni | −3,0 (non sicuro) |
+| rifinitura delle tute | −2,0 (non sicuro) |
+| «teste svelte» (non toglie niente) | **−12,5 ms** (da −20 a −10) |
+
+Il peso sta nei disegni nuovi del colore; presi uno alla volta quelli provati non bastano. Restano mimetica e cuoio, o un effetto di soglia: `bottoncino` usa `fwidth` dentro rami annidati e D3D non può saltare i conti da cui dipende una derivata. Giro `derivate1`, che salva anche il programma tradotto per studiarlo con `fxc`.
+
+«Teste svelte», foto a festa: ferma 138 punti su 2 milioni diversi (5 oltre tre livelli; A/A 13 e 0); in quattro scatti a gioco in corsa e poi fermato 190-495 (al più 27 oltre tre livelli). Il guadagno è misurato solo alla festa: stazione e Saxner non rifatte.
