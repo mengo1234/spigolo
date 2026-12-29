@@ -9,6 +9,7 @@ import { chiusuraPalpebre } from './palpebre.js'
 import { profiloViso } from './profilo-viso.js'
 import { arcate } from './arcate.js'
 import { cappelloDialogo } from './berretti.js'
+import { calzaSciatore, lana, premi } from './mascherine.js'
 import { occhiali as maschera } from './caschi.js'
 import { BORDI } from './paesaggio-misure.js'
 
@@ -557,10 +558,13 @@ export function daiVolto(sciatore, chi) {
   const cresceTutto = (tipo, q) => { const n = teste.length; cresce(tipo, { ...q, lunga: q.lunga * 0.5 }, 5); peli(tipo, q, tipo === 'barba' ? 1500 : 420); vecchi.push(...teste.slice(n)) }
   if (chi.barba?.lunga) cresceTutto('barba', chi.barba); if (chi.baffi?.lunga) cresceTutto('baffi', chi.baffi); if (chi.barba?.lunga && !chi.baffi) cresceTutto('baffi', { ...chi.barba, lunga: Math.min(0.012, chi.barba.lunga) })
   if (chi.rughe >= 0.5 && !chi.donna) peli('ciglia', { lunga: 0.0095, colore: '#' + colore(chi.capelli).multiplyScalar(0.8).getHexString() }, 130, 0.0022)
+  calzaSciatore(sciatore) // il casco e la mascherina che aveva, sulla faccia nuova
   if (chi.addosso) {
     for (const o of [...sciatore.testa.children]) if (!chi.casco) o.visible = false
-    const opachi = [], vetri = [], pelosi = []; for (const [tipo, q] of chi.addosso) if (tipo === 'testa') { const c = cappelloDialogo(q), k = 1 + (chi.forma?.largo ?? 0); c.scale.set(k, 1, 1); c.traverse((o) => { o.castShadow = o.isMesh }); sciatore.testa.add(c) } else if (tipo === 'mascherina') { const c = maschera(q.modello ?? 'sfera', q, 0, { casco: 'monte', dove: 'casco' }), k = 1 + (chi.forma?.largo ?? 0); c.scale.set(k * 1.02, 1, 1.03); sciatore.testa.add(c) } // sulla fronte, sopra la lana: l'elastico gira attorno al berretto
+    const sotto = chi.addosso.find(([t, q]) => t === 'testa' && chi.addosso.some(([u]) => u === 'mascherina') && q.cappello)?.[1]; let berretto = null, sopra = null
+    const opachi = [], vetri = [], pelosi = []; for (const [tipo, q] of chi.addosso) if (tipo === 'testa') { const c = cappelloDialogo(q), k = 1 + (chi.forma?.largo ?? 0); c.scale.set(k, 1, 1); c.traverse((o) => { o.castShadow = o.isMesh }); sciatore.testa.add(c); berretto = c } else if (tipo === 'mascherina') { const c = maschera(q.modello ?? 'sfera', q, 0, { dove: 'casco', ...(sotto ? { lana: lana(sotto.cappello, sotto.seme ?? 1) } : { casco: 'monte' }) }), k = 1 + (chi.forma?.largo ?? 0); c.scale.set(k, 1, 1); sciatore.testa.add(c); sopra = c } // sulla fronte, sopra la lana: l'elastico gira attorno al berretto
       else (LUCIDI.has(tipo) ? vetri : tipo === 'chioma' || tipo === 'treccia' ? pelosi : opachi).push(...FATTI[tipo](q))
+    if (berretto && sopra) premi(berretto, sopra)
     for (const [L, r, k] of [[opachi, 0.86, 0], [vetri, 0.12, 0.55], [pelosi, 0.86, 0]]) if (L.length) { const o = new THREE.Mesh(mergeGeometries(L.map((q) => { q.deleteAttribute('uv'); return q.index ? q.toNonIndexed() : q })), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: r, metalness: k, side: THREE.DoubleSide })); o.castShadow = true; sciatore.testa.add(o); if (L === pelosi) vecchi.push(o) }
   }
   return teste

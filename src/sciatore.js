@@ -16,6 +16,7 @@ import { orientaBastone } from './presa-bastoni.js'
 import { oscillaLana } from './inerzia-lana.js'
 import { ManiAddosso, carica as caricaMani, POLSO, PUGNO } from './mani-addosso.js'
 import { casco, occhiali, BRINA } from './caschi.js'
+import { calzaSciatore } from './mascherine.js'
 import { Zaino, ZAINI_DI } from './zaini.js'
 import { Attrezzatura, passoRigido } from './attrezzatura.js'
 import { manette } from './manette.js'
@@ -198,7 +199,7 @@ export class Sciatore {
     // Se la giacca non si può leggere, tieni lo zaino semplice e monta comunque viso e guanti.
     try { this.metti(...ZAINI_DI[tipo]) } catch (e) { console.warn('[zaino]', e) }
     this.testa.children[0].visible = false; this.testa.scale.setScalar(1.02) // il viso è quello del modello
-    this.dita.monta(C.spalle); this.applica(this.posa); if (this.fine) this.dettaglio(this.fine)
+    this.dita.monta(C.spalle); this.applica(this.posa); if (this.fine) this.dettaglio(this.fine); calzaSciatore(this)
   }
 
   /** Che zaino ha addosso: metti('vetta', { base: '#…' }), i tipi e i colori stanno in src/zaini.js. */
@@ -218,8 +219,8 @@ export class Sciatore {
   acconcia(cosa = {}) {
     const A = this.inTesta = { ...this.inTesta, ...cosa }, d = this.fine ?? 0, k = JSON.stringify([A, d]); if (k === this.chiaveTesta) return this; this.chiaveTesta = k
     for (const o of this.capo ?? []) { this.testa.remove(o); o.traverse((m) => { m.geometry?.dispose(); if (m.material?.map?.isCanvasTexture && m.material.isMeshPhysicalMaterial) m.material.dispose() }) }
-    this.capo = [casco(A.casco.tipo, A.casco.colori, d)]; if (A.occhiali && A.casco.tipo !== 'visiera') this.capo.push(occhiali(A.occhiali.tipo, A.occhiali.colori, d, { casco: A.casco.tipo, dove: A.occhiali.dove }))
-    this.testa.add(...this.capo); return this
+    this.capo = [casco(A.casco.tipo, A.casco.colori, d)]; if (A.occhiali && A.casco.tipo !== 'visiera') this.capo.push(occhiali(A.occhiali.tipo, A.occhiali.colori, d, { casco: A.casco.tipo, dove: A.occhiali.dove, brina: this.lente ??= { value: 0.12 } }))
+    this.testa.add(...this.capo); calzaSciatore(this); return this
   }
 
   /** Quanto è fine lo sciatore: 0 tutto, 1 telefoni medi, 2 telefoni deboli (meno triangoli, vernici semplici, niente grana e neve sulla tuta).
@@ -248,6 +249,8 @@ export class Sciatore {
     if (!this.miei || (this.contaMiei = (this.contaMiei ?? 0) + 1) % 120 === 0) { this.miei = new Set(); this.gruppo.traverse((q) => { for (const m of Array.isArray(q.material) ? q.material : q.material ? [q.material] : []) if (!m.transparent && !m.isShaderMaterial) this.miei.add(materia(m)) }) }
     for (const u of this.miei) u.value.z = k
     if (this.mio) BRINA.value = 0.12 + 0.52 * this.posata // e sul casco
+    // chi cade in neve si ritrova la lente bianca dai bordi: l'aria e il calore la puliscono in una ventina di secondi
+    this.schizzo = o.caduto ? Math.min(1, (this.schizzo ?? 0) + dt * 1.6) : Math.max(0, (this.schizzo ?? 0) - dt * (0.035 + 0.0022 * o.v)); if (this.lente) this.lente.value = Math.min(0.86, 0.12 + 0.52 * this.posata + 0.62 * this.schizzo)
   }
 
   innevato(p) {
@@ -386,7 +389,7 @@ export class Sciatore {
       const l = i ? 'D' : 'S'
       const sp = petto.clone().addScaledVector(assS, i ? 0.172 : -0.172).addScaledVector(su, -0.012), go = sp.clone().addScaledVector(dirB(B['sopra' + l]), 0.285), ma = go.clone().addScaledVector(dirB(B['sotto' + l]), 0.25)
       if (C) { // in caduta le mani vanno a cercare la neve: il braccio si distende fin dove arriva
-        const mc = vec(C.m[i]), d = mc.clone().sub(sp); { const l = d.length(); if (l > 0.53 && !(p.pugno && this.atleta)) mc.copy(sp).addScaledVector(d, 0.53 / l); else if (l < 0.27) { if (l < 0.02) d.copy(fronte); mc.copy(sp).addScaledVector(d.normalize(), 0.27) } } /* con la giacca il gomito non si chiude oltre i 120 gradi: di più la manica si accartoccia */ mc.y = Math.max(mc.y, 0.07)
+        const mc = vec(C.m[i]), d = mc.clone().sub(sp); { const l = d.length(), M = 0.53 + (this.atleta && C.disteso || 0); if (l > M && !(p.pugno && this.atleta)) mc.copy(sp).addScaledVector(d, M / l); else if (l < 0.27) { if (l < 0.02) d.copy(fronte); mc.copy(sp).addScaledVector(d.normalize(), 0.27) } } /* con la giacca il gomito non si chiude oltre i 120 gradi: di più la manica si accartoccia */ mc.y = Math.max(mc.y, 0.07)
         const polo = vec(C.g[i]); if (C.sciVia) gomitoSano(mc.clone().sub(sp).normalize(), polo, assS.clone().multiplyScalar(i ? 1 : -1), su, fronte); const gc = piegaIn(sp, mc, 0.285, 0.25, polo, .075); (C.poli_ ??= [])[i] = polo
         go.lerp(gc, k); ma.lerp(mc, k)
       }
