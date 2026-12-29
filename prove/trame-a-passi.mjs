@@ -10,6 +10,7 @@ try {
     for (const come of ['insieme', 'a passi']) { const g = come === 'a passi' ? { r, quando: async (f) => { await new Promise((s) => setTimeout(s)); f() } } : null; let t0; K.misure({ pelli: 512 }); await K.caricaTrame(); K.SCHEDA.guardia = g; salite = massimo = 0; t0 = performance.now(); K.misure({ pelli: 1024 }); await K.caricaTrame(); const o = out[come] = {}; for (const n of ['rilievo', 'masch', 'pelli']) o[n] = await impronta(K.comune[n].value); o.salite = salite; o.MB = massimo / 1048576; o.ms = Math.round(performance.now() - t0); o.errore = gl.getError() }
     return out })
   const [a, c] = [r.insieme, r['a passi']]; let no = 0; const ok = (n, v, q = '') => { console.log(v ? 'ok' : 'NO', n, q); if (!v) no++ }
+  for (const n of ['rilievo', 'masch', 'pelli']) for (let i = 0; i < a[n].length; i += 3) if (a[n].slice(i, i + 3).join() !== c[n].slice(i, i + 3).join() || i < 3) console.log(' ', n, 'foglio', i / 3, a[n].slice(i, i + 3).join(' '), '|', c[n].slice(i, i + 3).join(' '))
   for (const n of ['rilievo', 'masch', 'pelli']) ok(`${n}: ${a[n].length} fogli e miniature uguali`, a[n].join() === c[n].join() && new Set(a[n]).size > a[n].length / 2)
   ok('un foglio per volta', c.MB <= 16 && c.salite === 25, `prima ${a.salite} salite, la più grande ${a.MB} MB; ora ${c.salite}, ${c.MB} MB; ${a.ms} → ${c.ms} ms`); ok('nessun errore della scheda', !a.errore && !c.errore); console.log(no ? `${no} NO` : 'TUTTO BENE'); process.exitCode = no ? 1 : 0
 } finally { await b.close() }

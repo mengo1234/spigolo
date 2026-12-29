@@ -240,12 +240,15 @@ const prendi = (f) => fetch(DOVE + f).then((r) => { if (!r.ok) throw new Error(f
 export const SCHEDA = { guardia: null }
 /** La stessa pila, un foglio per volta e uno per fotogramma. In un colpo solo i tessuti chiedevano alla scheda 256 MB appena arrivava la prima persona, e altri 192 restavano per sempre in memoria: qui resta solo quello che sta sulla scheda. */
 async function pilaAPassi(file, lato, srgb, G) {
-  const fogli = [], t = new THREE.DataArrayTexture({ BYTES_PER_ELEMENT: 1, subarray: (a) => fogli[a / (lato * lato * 4)] }, lato, lato, file.length); t.format = THREE.RGBAFormat; t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = PESO.filo
-  const c = typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(lato, lato) : Object.assign(document.createElement('canvas'), { width: lato, height: lato }), x = c.getContext('2d', { willReadFrequently: true }), blob = await Promise.all(file.map((f) => prendi(f).then((r) => r.blob())))
+  const fogli = [], t = new THREE.DataArrayTexture({ BYTES_PER_ELEMENT: 1, subarray: (a) => fogli[a / (lato * lato * 4)] }, lato, lato, file.length); t.format = THREE.RGBAFormat; t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = PESO.filo
+  const c = typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(lato, lato) : Object.assign(document.createElement('canvas'), { width: lato, height: lato }), x = c.getContext('2d', { willReadFrequently: true }), gl = G.r.getContext(), blob = await Promise.all(file.map((f) => prendi(f).then((r) => r.blob())))
   for (let k = 0; k < blob.length; k++) {
     const im = await createImageBitmap(blob[k], { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }); x.drawImage(im, 0, 0, lato, lato); im.close(); fogli[k] = x.getImageData(0, 0, lato, lato).data
-    t.generateMipmaps = !k || k === blob.length - 1; t.addLayerUpdate(k); t.needsUpdate = true // le miniature: la prima volta per farne il posto, l'ultima quando ci sono tutti
-    await G.quando(() => { G.r.initTexture(t); fogli[k] = null })
+    t.addLayerUpdate(k); t.needsUpdate = true
+    await G.quando(() => { // le miniature di tutta la pila si fanno una volta sola, con l'ultimo foglio. Non si può spegnere t.generateMipmaps nel mezzo: per three.js sarebbe un'altra immagine, e butterebbe i fogli già saliti
+      const fa = gl.generateMipmap; if (k < blob.length - 1) gl.generateMipmap = () => {}
+      try { G.r.initTexture(t) } finally { gl.generateMipmap = fa; fogli[k] = null }
+    })
   }
   return t
 }
