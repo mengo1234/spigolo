@@ -7,6 +7,8 @@ const inCorso = new WeakMap()
 const DATI = new Map(); let chiesti = null
 /** I tempi preparati: si scaricano alla prima voce, una volta sola. Finché mancano la bocca segue il testo e la forza del suono. */
 export const datiPronti = () => (chiesti ??= import('./visemi-dati.js').then((m) => { for (const [pacco, riga] of Object.entries(m.default)) DATI.set(pacco, riga) }).catch(() => {}))
+/** I tempi delle voci della gente comune: arrivano con il loro indice (voci-intorno.js). */
+export const altriDati = (dati) => { for (const [pacco, riga] of Object.entries(dati)) DATI.set(pacco, riga) }
 /** I suoni di un taglio del pacchetto, o null. `dura` controlla che i dati siano di questa incisione e non di una vecchia. */
 export function suoniDi(pacco, da, dura) {
   let M = DATI.get(pacco); if (!M) return null

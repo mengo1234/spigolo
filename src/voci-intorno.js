@@ -6,7 +6,7 @@ import { Incisioni } from './incisioni.js'
 import { voceDi } from './voci-gente.js'
 import { proiezione, alTavolo } from './voci-vicine.js'
 import { uscitaVoce, coperto } from './acustica-voci.js'
-import { legaBocca } from './labbra-voce.js'
+import { legaBocca, altriDati } from './labbra-voce.js'
 import { parlaOra } from './chi-parla.js'
 import { registro, profilo } from './profili-voci.js'
 import { RISPOSTE, PERCHE } from './risposte-bomba.js'
@@ -22,7 +22,7 @@ export class VociIntorno {
   constructor(suono, indice = null) {
     this.suono = suono; this.banca = new Incisioni(suono); this.banca.quanti = VOCI.memoria; this.indice = indice && apri(indice); this.vive = []; this.attesa = []; this.ultime = new Map(); this.sentiti = []; this.risposta = null; this.zitto = 0; this.pronte = 0; this.mute = []; this.eraCaduto = false
   }
-  prepara() { return (this.chiesto ??= this.indice ? Promise.resolve() : import('./voci-gente-indice.json').then((m) => { this.indice = apri(m.default) }).catch(() => { this.chiesto = null })) }
+  prepara() { return (this.chiesto ??= this.indice ? Promise.resolve() : import('./voci-gente-indice.json').then((m) => { this.indice = apri(m.default); return import('./visemi-gente.js').then((v) => altriDati(v.default)).catch(() => {}) }).catch(() => { this.chiesto = null })) }
   /** Una lettura della frase con questa voce, mai la stessa di prima se ce n'è un'altra. */
   presa(voce, testo) {
     const L = this.indice?.[voce]?.get(nudo(testo)); if (!L) return null; const k = voce + '/' + testo, ieri = this.ultime.get(k), P = L.length > 1 ? L.filter((t) => t !== ieri) : L, t = uno(P); this.ultime.set(k, t); return t
@@ -52,7 +52,7 @@ export class VociIntorno {
     v.stacca = legaBocca(io ? this.bocca ?? {} : p.parlante ?? p.persona?.rif ?? q.n, c, fonte.s.buffer, fonte.taglio, q.testo, passo); if (!io) this.aTempo(q.n, dura)
     if (u.r < VOCI.chiara) parlaOra(this.suono, fonte, true)
     fonte.parti(() => { this.vive = this.vive.filter((x) => x !== v); parlaOra(this.suono, fonte, false); v.stacca?.(); filtro.disconnect(); stereo.disconnect() }); this.vive.push(v)
-    if (io) vivo.manda('bomba-dice', { testo: q.testo, secondi: dura }); else this.replica(q, u.r, dura); return true
+    if (io) vivo.manda('bomba-dice', { testo: q.testo, secondi: dura }); else { this.replica(q, u.r, dura); this.detta_?.(q.n, S) } return true
   }
   /** Il fumetto resta finché la persona ha finito di parlare. */
   aTempo(n, dura) {

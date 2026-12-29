@@ -9,7 +9,7 @@ b.classe = {maestro:m,allievi:[b],stato:'scende'}
 const q = {x:3,z:2,nome:'Test'}
 const S = {giro:{},d:{x:0,z:0},gente:{lista:[b]},R:{extra:{festa:{posti:[q]}}}}
 let sentito
-v.dici = (p,taglio)=>{sentito = taglio; v.inVoce = {p,fonte:{ferma(){}}}}
+v.dici = (p,taglio)=>{sentito = taglio; v.inVoce = {p,fonte:{ferma(){}}}; return true}
 assert.ok(v.allegria(S))
 const primo=sentito[1]
 v.ferma()

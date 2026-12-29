@@ -10,18 +10,13 @@ const assenti = new Set()
 const viste = new Set()
 for (const r of righe) {
   const [chi,,scena,canale,varianti,fonte] = r.split('\t')
-  if (!fonte || !fonte.includes('.js:') || scena==='storia' || (canale!=='fumetto' && scena!=='incontri' && chi!=='committente')) continue
+  // I fumetti della gente li controlla prove/voci-tutte.mjs, voce per voce.
+  if (!fonte || !fonte.includes('.js:') || scena==='storia' || (scena!=='incontri' && chi!=='committente')) continue
   for(const t of varianti.split(' / ')){
     if(t.includes('{')) continue // prove/misure-neve.mjs
-    let ruoli = ['pista-M','pista-F']
-    if (scena==='incontri' || chi==='committente') ruoli = PASSANTI.map(p=>p.id)
-    else if (chi==='ospite') ruoli=['festa']
-    else if (chi==='maestro scuola') ruoli=['istruttore']
-    else if (chi==='allievo') ruoli=['scuola']
-    else if (chi==='pattuglia' || chi.includes('carabiniere')) ruoli=['agente']
+    const ruoli = PASSANTI.map(p=>p.id)
     for (const ruolo of ruoli) {
-      // La battuta delle manette è già affidata all'evento dedicato.
-      const k = t==='Lei viene con noi' ? t : ruolo+'/'+t
+      const k = ruolo+'/'+t
       viste.add(k)
       if(!indice.frasi[k]?.length) assenti.add(fonte+' '+k)
     }

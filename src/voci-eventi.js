@@ -18,7 +18,8 @@ export function ascoltaEventi(voce, vivo = mondo) {
     ...(voce.suono ? [(voce.colonna = new Colonna(voce.suono)).ascolta(vivo), (voce.luoghi = new Luoghi(voce.suono)).ascolta(vivo), (voce.radio = new Radio(voce.suono)).ascolta(vivo)] : []),
     vivo.su('fumetto', ({n,testo}) => {
       const u = parlata.registro.at(-1)
-      if (voce.accesa) voce.attorno.fumetto(n, testo, u?.testo === testo ? u.motivo : '')
+      // la frase delle manette la dice già l'evento qui sotto
+      if (voce.accesa && testo !== 'Lei viene con noi') voce.attorno.fumetto(n, testo, u?.testo === testo ? u.motivo : '')
     }),
     // ti hanno urtato o colpito: Bomba se ne lamenta
     vivo.su('colpito', ({chi}) => { if (chi === 'tu' && voce.accesa) voce.attorno.dice('urtato', .25, 2) }),

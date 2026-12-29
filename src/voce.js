@@ -77,6 +77,7 @@ export class Voce {
     this.banca.fisse = new Set(pacchi)
     this.vicine = new VociVicine(this.banca, incise.scene, incise.coppie, incise.frasi)
     this.attorno = new VociIntorno(suono)
+    this.attorno.detta_ = (n, S) => { if (n.ruolo === 'maestro') this.vicine.rispondi(n, S) }
     this.coda = []
     this.ultime = new Map()
     this.dette = new Map()
@@ -181,8 +182,8 @@ export class Voce {
     const D = S.R?.extra?.vivi?.H?.dialogo
     this.attorno.passo(S, camera, dt, { scena: !!D && !D.finito || !!this.ora?.o.detto, voce: !!this.ora })
     // Le chiacchiere di sottofondo aspettano che chi ha un fumetto abbia finito.
-    if (this.attorno.vive.length || this.attorno.attesa.length) { this.vicine.ferma(); this.vicine.ritardo = 2 }
-    this.vicine.passo(S, camera, dt, !!this.ora)
+    if (this.attorno.vive.length || this.attorno.attesa.length) this.vicine.cede()
+    else this.vicine.passo(S, camera, dt, !!this.ora)
     if (S.giro && this.locanda && !(this.attesaBanco > this.suono.c.currentTime)) {
       this.attesaBanco = this.suono.c.currentTime + 2
       preparaBanco(this.locanda(), S.d, this.banca, incise.frasi)

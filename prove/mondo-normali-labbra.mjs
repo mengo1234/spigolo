@@ -8,7 +8,7 @@ import { modelli } from './volti-modello.mjs'
 import { VisoMio } from '../src/viso-mio.js'
 
 const ref=process.env.PARLATO_REF
-const voce=new Set(['bocca-parla.js','labbra-voce.js','visemi.js','visemi-dati.js','accenti-parole.js','volto-vivo.js'])
+const voce=new Set(['bocca-parla.js','labbra-voce.js','visemi.js','visemi-dati.js','visemi-gente.js','accenti-parole.js','volto-vivo.js'])
 const hook=registerHooks({
   resolve(id,ctx,next) {
     if(ctx.parentURL?.endsWith('?base') && ['./volti.js','./bordo-labbra.js'].includes(id))

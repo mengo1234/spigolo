@@ -52,5 +52,7 @@ export async function dialoghiVicini() {
   for (const f of readdirSync(qui).filter((f) => /^(incontri|strade-missioni|spacciatori|trama.*|fermo-dialoghi)\.js$/.test(f))) for (const b of leggi(f.slice(0, -3)).matchAll(/scelte: \[(\[.*?\])\]/g)) for (const m of b[1].matchAll(new RegExp("\\['\\w+', " + apici, 'g'))) u('bomba', m[1], 'scelte di ' + f.slice(0, -3))
   // un incontro qualunque può capitare con tutti e sei i passanti: ognuno dice le frasi con la sua voce
   { const scelte = new Set([...L.values()].filter((q) => q.da === 'scelte di incontri').map((q) => q.testo)), s = leggi('incontri').replace(/scelte: \[(\[.*?\])\]/g, ''); for (const r of s.matchAll(/\['p', ((?:[^{}]|\{ ?\w+: \[[^{}]*\} ?)*)/g)) for (const m of r[1].matchAll(new RegExp(apici, 'g'))) if (FRASE.test(m[1]) && FINE.test(m[1]) && !scelte.has(m[1])) for (let k = 0; k < 6; k++) u('p' + k, m[1], 'incontri') }
+  // imprese.js: alla radio parla chi ti ha dato il lavoro
+  for (const p of ['p0', 'p1', 'p2', 'p3', 'p4', 'p5']) for (const t of ['Perché ti sei fermato?', 'Dove corri?', 'Perché mi stai alla larga?', 'Si muove. Togli spigolo, adesso.']) u(p, t, 'incontri')
   return [...L.values()]
 }
