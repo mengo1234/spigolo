@@ -4,6 +4,7 @@
 import * as THREE from 'three'
 import '../src/scena.js'
 import { luceStudio, SOLE } from '/prove/luce-studio.js'
+import { LUCI, seiLuci, media } from '/prove/sei-luci.js'
 import * as K from '/src/persone-corpo.js'
 import { Posa } from '/src/persone-ossa.js'
 import { vesti, tinteggia } from '/src/persone-guardaroba.js'
@@ -32,5 +33,13 @@ window.foglio = async (chi, { dist = 0.5, lato = [330, 400], angoli = [0, 45, 90
 }
 /** Quanto costa un quadro della persona in scena, in ms: molti disegni e poi una lettura che li aspetta tutti. */
 window.costo = async (tipo, seme, dist, n = 60, altro = {}) => { await window.metti(tipo, seme, altro); r.setSize(1280, 720, false); c.aspect = 16 / 9; const gl = r.getContext(), b = new Uint8Array(4), leggi = () => gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, b); const misura = () => { leggi(); const t = performance.now(); for (let i = 0; i < n; i++) scatta(20, dist); leggi(); return (performance.now() - t) / n }; misura(); const con = [misura(), misura(), misura()].sort((a, b) => a - b)[1]; g.o.visible = false; const senza = [misura(), misura(), misura()].sort((a, b) => a - b)[1]; g.o.visible = true; return [con, senza] }
+/** Le sei luci su gente comune: [tipo, seme]. Torna anche il massimo a luci spente. */
+window.luci = async (chi, w = 330, h = 400) => {
+  const F = document.createElement('canvas'), q = F.getContext('2d'), dati = []; F.width = 6 * w; F.height = chi.length * h; q.font = '13px sans-serif'; q.fillStyle = '#fff'
+  for (const [j, [tipo, seme]] of chi.entries()) { await window.metti(tipo, seme, {}); const L = seiLuci(A, g.mira.y - .02), riga = { tipo, seme }; r.setSize(w, h, false); c.aspect = w / h
+    for (const [i, n] of LUCI.entries()) { L.metti(n); neve.visible = n !== 'interno'; scatta(18, .85, .02); if (i < 6) { q.drawImage(r.domElement, i * w, j * h); q.fillText(`${tipo} ${seme} ${n}`, i * w + 6, j * h + 15) } else riga.spente = +media(r, s, c, L.volta).max.toFixed(5) }
+    neve.visible = true; dati.push(riga); L.via() }
+  return { u: F.toDataURL('image/jpeg', .93), dati }
+}
 window.pronto = true
 </script>
