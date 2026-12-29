@@ -128,7 +128,7 @@ async function gioco(p) {
 /** Come sta sugli sci chi scia: la gente per carattere, chi gioca, e una pista piena. */
 async function postura(apri, salva, errori) {
   const con = async (p) => { if (versione !== 'dopo') return p; await p.setRequestInterception(true); p.on('request', async (r) => { const f = /\/src\/(anima|folla)\.js/.exec(r.url()); if (!f) return r.continue(); try { r.respond({ contentType: 'text/javascript', body: aggancia(f[1] + '.js', await (await fetch(r.url())).text()) }) } catch (e) { errori.push(e.message); r.continue() } }); return p }
-  let p = await con(await apri()); await palestra(p)
+  let p; if (process.env.PARTI !== 'pista') { p = await con(await apri()); await palestra(p) // PARTI=pista: solo la pista affollata
   const archi = [0, 1, 2].map((l) => Array.from({ length: 100 }, (_, j) => arcoPista(l, j / 30, .7)))
   salva('postura-gente', await p.evaluate(async (archi) => {
     const { S, A, F, x0, y0, z0 } = window.palestra, C = A.corpi, chi = ['imbranato', 'prudente', 'tranquillo', 'testardo', 'esperto', 'velocista', 'tavola', 'bimbo'], liv = { imbranato: 0, prudente: 0, bimbo: 0, esperto: 2, velocista: 2 }, foglio = window.foglio(chi.length, 4), centro = S.c.position.clone(), presi = new Set()
@@ -152,7 +152,7 @@ async function postura(apri, salva, errori) {
       S.tu.colloca(x0, z0, S.mondo, 0); centro.set(x0, y0 + .85, z0); window.scatta(foglio, centro, 90, .1, 3.7, col, 0, `${nome} · ${v * 3.6 | 0} km/h`); window.scatta(foglio, centro, 0, .15, 3.7, col, 1, 'di spalle')
     }
     return foglio.f.toDataURL('image/jpeg', .93)
-  })); await p.close()
+  })); await p.close() }
   p = await con(await apri()); await gioco(p)
   const R = await p.evaluate(async () => {
     const { posto, via, passi, daQui, D } = window.SCENE, A = window.__gente, C = A.corpi, S = window.__s.S, w = 1280, h = 800, f = document.createElement('canvas'), g = f.getContext('2d')
@@ -162,7 +162,7 @@ async function postura(apri, salva, errori) {
     for (const n of A.lista) { n.vivo = false; n.g.visible = false } A.nati = true; Object.assign(C.Q, { quanti: 14, tieni: 16, entra: 60, oltre: 90 }); let messi = 0
     for (const n of A.lista) if (n.ruolo === 'scia' && messi < 14 && A.semina(n, d, rot, true, { q, s: dove + 9 + messi * 2.1, lat: ((messi * 5) % 11 - 5) * 1.35, stretto: true })) messi++
     for (let j = 0; j < 260; j++) { if (j > 200 || C.usati >= messi || j % 4 === 0) A.passo(j > 200 ? 1 / 60 : 1 / 600, { ...d, a: false }); await new Promise((r) => setTimeout(r, 25)) }
-    Math.random = caso; f.width = 2 * w; f.height = 2 * h; const vivi = A.lista.filter((n) => n.vivo && n.g.visible), foto = [[[2, 6.5, 2.2], [16, 0, .6], 'pista piena · di lato'], [[1, 0, 2.6], [18, 0, .5], 'pista piena · di spalle'], [[34, 3, 2.4], [16, 0, .8], 'pista piena · da valle'], [[14, 10, 1.8], [16, 0, .8], 'pista piena · da vicino']]
+    Math.random = caso; f.width = 2 * w; f.height = 2 * h; const vivi = A.lista.filter((n) => n.vivo && n.g.visible), mezzo = (k) => { const L = vivi.map((n) => (n.x - d.x) * (k ? Math.cos(rot) : Math.sin(rot)) + (n.z - d.z) * (k ? Math.sin(rot) : -Math.cos(rot))).filter((q) => Math.abs(q) < 60).sort((a, b) => a - b); return L[L.length >> 1] ?? (k ? 0 : 16) }, U = mezzo(0), V = mezzo(1), foto = [[[U, V + 13, 2.2], [U, V, .8], 'pista piena · di lato'], [[U - 13, V, 2.6], [U, V, .8], 'pista piena · di spalle'], [[U + 14, V + 3, 2.2], [U, V, .8], 'pista piena · da valle'], [[U + 1, V - 13, 2.2], [U, V, .8], 'pista piena · altro lato']]
     window.__s.scena.tu.gruppo.visible = false
     for (const [k, [a, b, dice]] of foto.entries()) { const i = new Image(); i.src = daQui(a, b, dice, 44).foto; await i.decode(); const X = k % 2 * w, Y = (k >> 1) * h; g.drawImage(i, X, Y, w, h); g.font = '600 24px sans-serif'; g.fillStyle = '#091d2ec0'; g.fillRect(X + 10, Y + 10, g.measureText(dice).width + 20, 36); g.fillStyle = '#fff'; g.fillText(dice, X + 20, Y + 37) }
     return { jpg: f.toDataURL('image/jpeg', .92), messi, vivi: vivi.length, veri: C.usati }
