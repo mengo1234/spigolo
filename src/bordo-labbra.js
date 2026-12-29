@@ -80,28 +80,53 @@ export function arrotondaLabbra(g) {
       campioni.push([anello[(j+47)%48],a,b,anello[(j+2)%48]])
     }
   }
+  // Sezioni mediane dei due GLTF, dalla pelle alla linea di contatto.
+  // La suddivisione quadratica resta nell'inviluppo della sezione in
+  // ogni posa. Gli estremi e i 96 punti della chiusura restano fermi.
+  const sezioni=origine===1721 ? [[909,917,924,1077],[903,904,916,1367,1483]] :
+    origine===1724 ? [[928,933,1375,1502],[924,925,932,936,1499]] : []
+  const profilo=new Map(), mezzi=[]
+  for(const fila of sezioni) for(let j=1;j<fila.length;j++) {
+    const a=fila[j-1], b=fila[j]
+    const m=origine+mezzi.length
+    profilo.set(a*n+b,m)
+    profilo.set(b*n+a,m)
+    mezzi.push([a,b])
+  }
+  // Lascia in coda i campioni della parete orale e della spline.
+  const indice=i=>i<origine ? i : i+mezzi.length
   const facce=[]
   for(let k=0;k<I.length;k+=3) {
     let divisa=false
     for(let j=0;j<3;j++){
       const a=I[k+j], b=I[k+(j+1)%3], c=I[k+(j+2)%3], m=lati.get(a*n+b)
-      if (m===undefined) continue
-      facce.push(a,m,c,m,b,c)
+      const medio=m===undefined ? profilo.get(a*n+b) : indice(m)
+      if (medio===undefined) continue
+      facce.push(indice(a),medio,indice(c),medio,indice(b),indice(c))
       divisa=true
       break
     }
-    if (!divisa) facce.push(I[k],I[k+1],I[k+2])
+    if (!divisa) facce.push(indice(I[k]),indice(I[k+1]),indice(I[k+2]))
   }
-  if(facce.length!==I.length+3*campioni.length) return
+  if(facce.length!==I.length+3*(campioni.length+2*mezzi.length)) return
   function estendi(A,nome) {
-    const B=A.array, d=A.itemSize, out=new B.constructor((n+campioni.length)*d)
-    out.set(B)
+    const B=A.array, d=A.itemSize, out=new B.constructor(indice(n+campioni.length)*d)
+    out.set(B.subarray(0,origine*d))
+    out.set(B.subarray(origine*d),indice(origine)*d)
+    for(const [j,[a,b]] of mezzi.entries()) for(let h=0;h<d;h++) {
+      const x=B[a*d+h], y=B[b*d+h]
+      out[(origine+j)*d+h]=nome==='skinIndex' || nome==='skinWeight' ? x : (x+y)/2
+    }
+    if(nome==='position') for(const fila of sezioni) for(let j=1;j<fila.length-1;j++) {
+      const a=fila[j-1], b=fila[j], c=fila[j+1]
+      for(let h=0;h<d;h++) out[b*d+h]=(B[a*d+h]+6*B[b*d+h]+B[c*d+h])/8
+    }
     for (const [j,[l,a,b,r]] of campioni.entries()) {
       for(let h=0; h<d; h++) {
         const x=B[a*d+h], y=B[b*d+h]
         // Interpolazione cubica nel punto medio, senza spostare gli
         // estremi o arrotondare gli identificatori delle ossa.
-        out[(n+j)*d+h]=nome==='position' ? (9*(x+y)-B[l*d+h]-B[r*d+h])/16 :
+        out[indice(n+j)*d+h]=nome==='position' ? (9*(x+y)-B[l*d+h]-B[r*d+h])/16 :
           nome==='skinIndex' || nome==='skinWeight' ? x : (x+y)/2
       }
     }
