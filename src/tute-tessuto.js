@@ -83,6 +83,7 @@ vec3 tessutoCucito(vec2 uvPezza, vec3 base, vec3 spalla, vec3 bordo, inout float
 // Il colore del davanti alla quota y, lungo la lampo: le stesse soglie di giaccaNeve() in giacche-pista.js. Senza modello, come prima.
 vec3 davantiPista(float y, int modello, vec3 base, vec3 spalla, vec3 filo) {
   if (modello < 0) return mix(base, spalla, step(1.318, y));
+  if (modello > 6) modello -= 7;
   if (modello == 1) return y > 1.383 ? spalla : y > 1.353 ? filo : base;
   if (modello == 2) return y > 1.304 ? filo : y > 1.178 ? spalla : base;
   if (modello == 3) return y > 1.383 ? spalla : base;
