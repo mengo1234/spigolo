@@ -141,11 +141,11 @@ def cambio():
     P=Parte('cambio'); R=[]
     # cuffia di pelle a quattro costole che si piega su sé stessa, cornice, collare e pomello
     for y,r,on in ((0,.0560,0),(.010,.0540,.05),(.020,.0440,.10),(.027,.0455,.12),(.034,.0360,.11),(.041,.0375,.12),(.049,.0275,.10),(.057,.0285,.10),(.068,.0180,.05),(.084,.0125,.02),(.092,.0118,0)):
-        R.append([((r*(1+on*math.cos(4*a)+on*.35*math.cos(11*a+y*60)))*math.cos(a),y,(r*(1+on*math.cos(4*a)+on*.35*math.cos(11*a+y*60)))*1.12*math.sin(a)) for a in (2*math.pi*j/96 for j in range(96))])
-    H=np.array(R); C=curva(H.reshape(len(R),-1),60); P.metti('pelle',anelli([[tuple(q) for q in r.reshape(-1,3)] for r in C]),fitta=0,spigolo=1.2)
+        R.append([((r*(1+on*math.cos(4*a)+on*.35*math.cos(11*a+y*60)))*math.cos(a),y,(r*(1+on*math.cos(4*a)+on*.35*math.cos(11*a+y*60)))*1.12*math.sin(a)) for a in (2*math.pi*j/56 for j in range(56))])
+    H=np.array(R); C=curva(H.reshape(len(R),-1),36); P.metti('pelle',anelli([[tuple(q) for q in r.reshape(-1,3)] for r in C]),fitta=0,spigolo=1.2)
     for k in range(4):
-        a=math.pi/4+k*math.pi/2; L=[r.reshape(-1,3) for r in C]; n=int(round(a/(2*math.pi)*96))%96
-        for i in range(3,50,2): p,q=L[i][n],L[i+1][n]; o=np.array([math.cos(a),0,math.sin(a)])*.0006; P.metti('filo',filo([tuple(p+o),tuple((p+q)/2+o*1.6),tuple(q+o)],.00045,4,6),fitta=0)
+        a=math.pi/4+k*math.pi/2; L=[r.reshape(-1,3) for r in C]; n=int(round(a/(2*math.pi)*56))%56
+        for i in range(3,32,2): p,q=L[i][n],L[i+1][n]; o=np.array([math.cos(a),0,math.sin(a)])*.0006; P.metti('filo',filo([tuple(p+o),tuple((p+q)/2+o*1.6),tuple(q+o)],.00045,3,5),fitta=0)
     P.metti('nero',tornito([(-.002,.0700),(.003,.0700),(.0062,.0680),(.0070,.0640),(.0060,.0590),(.0010,.0560)],72,asse='y')); P.metti('satin',tornito([(.0050,.0590),(.0076,.0594),(.0082,.0612),(.0070,.0630)],72,asse='y'))
     P.metti('satin',tornito([(.088,.0135),(.090,.0146),(.104,.0140),(.106,.0128)],48,asse='y'))
     P.metti('pelle',corpo([(-.0265,0,.128,.0060,.0080,.1),(-.0225,0,.129,.0165,.0170,.2),(-.010,0,.131,.0215,.0235,.3),(.008,0,.131,.0220,.0235,.3),(.021,0,.128,.0175,.0180,.2),(.0258,0,.126,.0070,.0080,.1)],36,40),fitta=0)
@@ -175,8 +175,8 @@ def cielo():
     P.metti('morbida',f([(.010,-.002),(0,-.002),(-.0070,.0),(-.0120,.0040),(-.0140,.0120)],m),fitta=.012)
     for s in (-1,1):
         P.metti('nero',f([(-.0120,0),(-.0150,0),(-.0158,.0008),(-.0158,.0020)],(.0265,.0215,.0070),s*.0310,.0520),fitta=0); P.metti('luce',f([(-.0140,0),(-.0162,0),(-.0168,.0010),(-.0172,.0060)],(.0235,.0185,.0055),s*.0310,.0520),fitta=0)
-        P.metti('tasto',f([(-.0120,0),(-.0158,0),(-.0166,.0010),(-.0168,.0030)],(.0150,.0085,.0030),s*.0375,.0180),fitta=0); P.icona('luce',(s*.0375,-.01710,.0180),.0120,(0,0,1))
-    P.metti('nero',f([(-.0120,0),(-.0156,0),(-.0164,.0010),(-.0166,.0030)],(.0180,.0085,.0030),0,.0180),fitta=0); P.icona('sos',(0,-.01690,.0180),.0140,(0,0,1))
+        P.metti('tasto',f([(-.0120,0),(-.0158,0),(-.0166,.0010),(-.0168,.0030)],(.0150,.0085,.0030),s*.0375,.0180),fitta=0); P.icona('luce',(s*.0375,-.01710,.0180),.0120,(0,0,-1))
+    P.metti('nero',f([(-.0120,0),(-.0156,0),(-.0164,.0010),(-.0166,.0030)],(.0180,.0085,.0030),0,.0180),fitta=0); P.icona('sos',(0,-.01690,.0180),.0140,(0,0,-1))
     # lo sportello degli occhiali
     P.metti('buio',f([(-.0120,0),(-.0143,0),(-.0143,.002)],(.0560,.0405,.0140),0,-.0420),fitta=.02); P.metti('morbida',f([(-.0120,0),(-.0152,0),(-.0164,.0010),(-.0172,.0040),(-.0176,.0120)],(.0550,.0395,.0135),0,-.0420),fitta=.012); P.metti('morbida',f([(-.0150,0),(-.0186,.0004),(-.0190,.0016)],(.0160,.0030,.0020),0,-.0100),fitta=0)
 
@@ -217,4 +217,4 @@ if len(ARG)>1: # un foglio di prova: ogni pezzo di fronte e di tre quarti
     S=bpy.context.scene; w=bpy.data.worlds.new('w'); S.world=w; w.use_nodes=True; w.node_tree.nodes['Background'].inputs[0].default_value=(.55,.62,.72,1); w.node_tree.nodes['Background'].inputs[1].default_value=.7
     for p,e,s in (((1.5,3,2),120,1.2),((-3,2.5,1),60,.5)): l=bpy.data.lights.new('l','AREA'); l.energy=e; l.size=s; q=bpy.data.objects.new('l',l); q.location=p; q.rotation_euler=(Vector((-.7,0,-.4))-Vector(p)).to_track_quat('-Z','Y').to_euler(); S.collection.objects.link(q)
     c=bpy.data.cameras.new('c'); c.type='ORTHO'; c.ortho_scale=1.86; q=bpy.data.objects.new('c',c); q.location=(-.69,3,-.38); q.rotation_euler=(math.pi/2,0,math.pi); S.collection.objects.link(q); S.camera=q
-    S.render.engine='CYCLES'; S.cycles.samples=20; S.cycles.use_denoising=True; S.render.resolution_x=2000; S.render.resolution_y=1180; S.view_settings.view_transform='AgX'; S.view_settings.exposure=1.2; S.render.image_settings.file_format='PNG'; S.render.filepath=os.path.abspath(ARG[1]); bpy.ops.render.render(write_still=True)
+    S.render.engine='CYCLES'; S.cycles.samples=10; S.cycles.use_denoising=True; S.render.resolution_x=1800; S.render.resolution_y=1060; S.view_settings.view_transform='AgX'; S.view_settings.exposure=1.2; S.render.image_settings.file_format='PNG'; S.render.filepath=os.path.abspath(ARG[1]); bpy.ops.render.render(write_still=True)

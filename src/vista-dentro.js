@@ -11,6 +11,7 @@ import { Specchietti } from './specchietti.js'
 import { Fari } from './fari-mezzi.js'
 import { luceCabina } from './materie-dentro.js'
 import { volanteVero } from './volante-vero.js'
+import { interniVeri, RICCO } from './interni-veri.js'
 import { VOLANTE } from './cabina-gatto.js'
 /** I vetri della cabina del gatto, come li vuole la luce (src/abitacolo.js): z e y sotto e sopra davanti, lo stesso dietro. */
 const CABINA = { parabrezza: [1.75, 1.62, 1.35, 2.74], lunotto: [-0.5, 1.7, -0.45, 2.74], cintura: 1.66, tetto: 2.80, fianco: 0.95, montanti: [0.45] }
@@ -52,11 +53,14 @@ export class VistaDentro {
   }
   arreda(C) { const q = C.q; C.nuovo = false; C.strumenti = new Strumenti(q, C.g, this.G, occhioDi(q)); if (C.m) C.vetro = new Vetro(C.m, C.tergi, C.g, q); C.specchi = new Specchietti(q, C.g, occhioDi(q)); this.volante(C); fuoriDallaCabina(this.sc) }
   /** Il volante da vicino prende il posto di quello dell'abitacolo, solo mentre si guarda da dentro. */
-  volante(C) { const q = C.q, P = q.auto && q.vera?.pezzi?.volante; if (!P) return; C.luce = luceCabina(q.m.dentro, q.m.alto); C.giro = volanteVero(q.M, C.luce); C.grezzi = [...P.children]; P.add(C.giro.g); C.g.add(C.giro.fermo) }
-  scambia(C, si) { if (!C?.giro || C.perno /* quello del gatto si vede sempre */) return; C.giro.g.visible = si; for (const o of C.grezzi) o.visible = !si }
+  volante(C) { const q = C.q, P = q.auto && q.vera?.pezzi?.volante; if (!P) return; C.luce = luceCabina(q.m.dentro, q.m.alto); C.giro = volanteVero(q.M, C.luce); C.grezzi = [...P.children]; P.add(C.giro.g); C.g.add(C.giro.fermo)
+    if (q.m.dentro.pose) interniVeri(q.m.dentro, C.luce).then((I) => { if (this.corredo !== C) return I.togli(); C.interni = I; C.g.add(I.g); this.semplici(C, !this.dentro) }).catch((e) => console.warn('interni', e)) }
+  /** Specchietto, schermo e bocchette semplici dell'abitacolo: si vedono da fuori, da dentro ci sono quelli veri. */
+  semplici(C, si) { const a = C?.interni && C.q.vera?.abita; if (!a) return; const v = a.array[0], ha = Math.floor(v / RICCO) % 2 === 1; if (ha !== si) { a.array[0] = v + (si ? RICCO : -RICCO); a.needsUpdate = true } }
+  scambia(C, si) { this.semplici(C, !si); if (!C?.giro || C.perno /* quello del gatto si vede sempre */) return; C.giro.g.visible = si; for (const o of C.grezzi) o.visible = !si }
   /** In cabina si guida a mani nude, coi guanti sfilati; in motoslitta restano. */
   manine(tu, si) { if (this.nudo === si || !tu?.dita?.pronte) return; this.nudo = si; tu.dita.nude(si) }
-  lascia() { const C = this.corredo; this.esci(); this.fari.spegni(); if (!C) return; this.corredo = null; C.g.removeFromParent(); C.tergi?.togli(); C.strumenti?.togli(); C.vetro?.togli(); C.specchi?.togli(); if (C.giro) { this.scambia(C, false); C.giro.togli() } }
+  lascia() { const C = this.corredo; this.esci(); this.fari.spegni(); if (!C) return; this.corredo = null; C.g.removeFromParent(); C.tergi?.togli(); C.strumenti?.togli(); C.vetro?.togli(); C.specchi?.togli(); this.semplici(C, true); C.interni?.togli(); if (C.giro) { this.scambia(C, false); C.giro.togli() } }
   /** Sotto un tetto la neve non si posa su giacca e guanti, né sulla plancia del gatto (che è un pezzo solo con la scocca). */
   asciutto(sc, si) { if (si) { this.neve = []; { const p = this.corredo?.q.T?.di === 'gatto' && this.corredo.q.visto.pelle; if (p) { const u = materia(p); this.neve.push([u, u.value.z]); u.value.z = 0 } } sc.tu.gruppo.traverse((o) => { for (const m of o.material ? [o.material].flat() : []) { const u = materia(m); if (u.value.z && !this.neve.some((q) => q[0] === u)) { this.neve.push([u, u.value.z]); u.value.z = 0 } } }) } else { for (const [u, z] of this.neve ?? []) u.value.z = z; this.neve = null } }
   esci() { if (!this.dentro) return; this.dentro = false; this.asciutto(this.sc, false); const sc = this.sc; sc.c.near = this.vicino; sc.c.updateProjectionMatrix(); this.capo(sc.tu, true); sc.salta = true; fuoriDallaCabina.metri.value = 0; if (this.corredo) { this.corredo.g.visible = false; this.scambia(this.corredo, false) } }

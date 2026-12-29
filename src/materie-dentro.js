@@ -19,7 +19,7 @@ export function grana() {
   T = new THREE.DataTexture(D, L, L); T.wrapS = T.wrapT = THREE.RepeatWrapping; T.magFilter = THREE.LinearFilter; T.minFilter = THREE.LinearMipmapLinearFilter; T.generateMipmaps = true; T.anisotropy = 8; T.needsUpdate = true; return T
 }
 
-/** Sostanze: [ruvido, metallo, trama]. trama: 1 pelle, 2 pelle forata, 3 plastica morbida, 0 liscio. */
+/** Sostanze: [ruvido, metallo, trama]. trama: 1 pelle, 2 pelle forata, 3 plastica morbida, 4 stampa, 5 lucina accesa, 0 liscio. Sotto l'intero, fino a −0,49, l'ombra cotta delle fessure. */
 export const COSA = { pelle: [0.5, 0, 1], forata: [0.56, 0, 2], morbida: [0.7, 0, 3], nero: [0.13, 0, 0], satinato: [0.3, 1, 0], cromo: [0.12, 1, 0], filo: [0.75, 0, 0], gomma: [0.82, 0, 3], stampa: [0.45, 0, 4] }
 export class Bozza {
   constructor() { this.P = []; this.N = []; this.K = []; this.C = []; this.U = []; this.I = [] }
@@ -57,11 +57,12 @@ export function materiaFine(L) {
       .replace('#include <shadowmap_vertex>', `#if defined(USE_SHADOWMAP)\nworldPosition=uCasa*vec4(vPd.x*.8,${(L.alto + 0.12).toFixed(3)},vPd.z*.8,1.);\n#endif\n#include <shadowmap_vertex>`)
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\n ${FINESTRE} uniform mat4 uCasaI; uniform sampler2D tGrana, tStampe; uniform float uAcceso, uFuori; varying vec3 vCosa, vPd; varying vec2 vMt;`)
       .replace('#include <color_fragment>', `#include <color_fragment>
-        float tr=floor(vCosa.z+.5), foro=0., ruv=vCosa.x; vec3 brilla=vec3(0.); vec2 gr=vec2(0.);
+        float tr=floor(vCosa.z+.5), foro=0., ruv=vCosa.x, chiaro=clamp(1.+(vCosa.z-tr)/.49,0.,1.); if(tr==5.) chiaro=1.; vec3 brilla=vec3(0.); vec2 gr=vec2(0.);
         if(tr==1.||tr==2.){ gr=(texture2D(tGrana,vMt*12.5).xy-.5)*1.5; ruv+=.10*(texture2D(tGrana,vMt*2.1).x-.5); }
         else if(tr==3.) gr=(texture2D(tGrana,vMt*12.5).zw-.5)*.85;
         if(tr==2.){ vec2 q=vMt/.0021; q.x+=.5*mod(floor(q.y),2.); q=fract(q)-.5; float d=length(q), w=fwidth(vMt.x+vMt.y)/.0021; foro=smoothstep(.24+w,.20,d)*(1.-smoothstep(.45,1.1,w)); diffuseColor.rgb*=1.-.86*foro-.11*smoothstep(.45,1.1,w); gr+=q*smoothstep(.36,.24,d)*step(.18,d)*1.4*(1.-smoothstep(.45,1.1,w)); }
-        if(tr==4.){ float a=texture2D(tStampe,vMt).r; diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.78),a); brilla=vec3(.95,.97,1.)*a*uAcceso*.55; }`)
+        if(tr==4.){ float a=texture2D(tStampe,vMt).r; diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.78),a); brilla=vec3(.95,.97,1.)*a*uAcceso*.55; }
+        if(tr==5.) brilla=diffuseColor.rgb*(.35+.5*uAcceso);`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=clamp(ruv+foro*.4,.05,1.);').replace('#include <metalnessmap_fragment>', 'float metalnessFactor=vCosa.y;')
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
         if(tr>.5&&tr<3.5){ vec3 q0=dFdx(-vViewPosition), q1=dFdy(-vViewPosition); vec2 s0=dFdx(vMt), s1=dFdy(vMt); vec3 a1=cross(q1,normal), a0=cross(normal,q0); vec3 TT=a1*s0.x+a0*s1.x, BB=a1*s0.y+a0*s1.y; float dm=max(dot(TT,TT),dot(BB,BB)); if(dm>0.) normal=normalize(normal+(TT*gr.x+BB*gr.y)*inversesqrt(dm)); }`)
@@ -71,7 +72,7 @@ export function materiaFine(L) {
         #if NUM_DIR_LIGHTS > 0
           so=passaSole(vPd,normalize(mat3(uCasaI)*inverseTransformDirection(directionalLights[0].direction,viewMatrix)));
         #endif
-        reflectedLight.directDiffuse*=so; reflectedLight.directSpecular*=so; reflectedLight.indirectDiffuse*=uFuori; reflectedLight.indirectSpecular*=mix(.55,.9,vCosa.y); }`)
+        so*=smoothstep(.0,.55,chiaro); reflectedLight.directDiffuse*=so; reflectedLight.directSpecular*=so; reflectedLight.indirectDiffuse*=uFuori*chiaro; reflectedLight.indirectSpecular*=mix(.55,.9,vCosa.y)*chiaro*chiaro; }`)
   }
   m.customProgramCacheKey = () => 'materia-fine'; return m
 }

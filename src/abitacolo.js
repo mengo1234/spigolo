@@ -8,7 +8,7 @@ const caso = (a, b = 0) => { const n = Math.sin(a * 91.7 + b * 47.3) * 24634.634
 const C = { disco: 1, raschietto: 2, sci: 3, berretto: 4, tazza: 5, telefono: 6, cuore: 7, skipass: 8, mappa: 9, giacca: 10, casco: 11, seggiolino: 12, bottiglia: 13, zaino: 14, occhiali: 15, fazzoletti: 16, coperta: 17, guanti: 18, scontrino: 19 }
 /** Che cosa c'è in questa macchina: un numero con un bit per cosa. ferma: parcheggiata; accanto: qualcuno siede di fianco a chi guida. */
 export function cose(seme, d, { ferma = true, accanto = false } = {}) {
-  let n = 0; const si = (nome, p) => { const ok = caso(seme, C[nome] + 3) < p && !d.cose.includes(nome); if (ok) n += 2 ** C[nome]; return ok }, vano = d.coda === 'vano'
+  let n = 2 ** 20 /* specchietto, schermo, bocchette… semplici: chi guarda da dentro li cambia coi pezzi veri (interni-veri.js) */; const si = (nome, p) => { const ok = caso(seme, C[nome] + 3) < p && !d.cose.includes(nome); if (ok) n += 2 ** C[nome]; return ok }, vano = d.coda === 'vano'
   if (ferma) { si('disco', 0.72); si('scontrino', 0.4) } si('tazza', 0.4); si('telefono', ferma ? 0.12 : 0.6); si('bottiglia', 0.45); si('occhiali', 0.3); si(caso(seme, 1) < 0.5 ? 'cuore' : 'skipass', 0.75)
   if (ferma && !accanto) si('raschietto', 0.5); if (caso(seme, 2) < 0.4) { si('berretto', 0.8); si('guanti', 0.8) } else if (vano && caso(seme, 2) < 0.6) si('fazzoletti', 0.8); else { si('mappa', 0.75); si('guanti', 0.35) } if (!vano) si('fazzoletti', 0.3)
   const sci = si('sci', 0.34); if (caso(seme, 4) < 0.2) si('seggiolino', 1); else if (caso(seme, 4) < 0.62) si('casco', 0.9); if (vano) si('coperta', 0.4); else if (caso(seme, 4) > 0.62) si('coperta', 0.4); if (!sci) si('zaino', 0.45); si('giacca', 0.5)

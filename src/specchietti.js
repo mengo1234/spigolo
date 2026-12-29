@@ -2,6 +2,7 @@
 // Se ti sposti cambia quello che ci vedi, e nello specchio di mezzo si vede il lunotto col suo bordo e i poggiatesta. Una ripresa sola per tutti e tre, un fotogramma ogni pochi.
 import * as THREE from 'three'
 import { LUCE } from './luce.js'
+import { specchioDiMezzo } from './interni-veri.js'
 
 export const RIPRESA = { w: 640, h: 192, campo: 34, ogni: 4, lontano: 6000 }
 const Q = new THREE.Quaternion(), A = new THREE.Vector3(), B = new THREE.Vector3(), C = new THREE.Vector3(), N = new THREE.Vector3(), M3 = new THREE.Matrix4()
@@ -22,8 +23,9 @@ const FRAG = /* glsl */`uniform sampler2D tDietro; uniform vec4 uLunotto, uCampo
 export function specchiDi(q) {
   const P = [], NO = [], K = []
   if (q.auto) {
+    const mezzo = specchioDiMezzo(q.m.dentro); if (mezzo) for (let i = 0; i < mezzo.length; i += 3) { P.push(mezzo[i], mezzo[i + 1], mezzo[i + 2]); NO.push(0, 0, -1); K.push(0) }
     const g = q.m.dentro.g, X = g.attributes.position, CH = g.attributes.che, NN = g.attributes.normal, I = g.index.array, cinta = q.m.dentro.cintura
-    for (let i = 0; i < I.length; i += 3) { const t = [I[i], I[i + 1], I[i + 2]]; if (!t.every((v) => CH.getX(v) === 5)) continue; const p = t.map((v) => [X.getX(v) * 1e-4, X.getY(v) * 1e-4, X.getZ(v) * 1e-4]), lato = Math.abs(p[0][0]) > 0.45; if (!lato && p[0][1] < cinta + 0.1) continue
+    for (let i = 0; i < I.length; i += 3) { const t = [I[i], I[i + 1], I[i + 2]]; if (!t.every((v) => CH.getX(v) === 5)) continue; const p = t.map((v) => [X.getX(v) * 1e-4, X.getY(v) * 1e-4, X.getZ(v) * 1e-4]), lato = Math.abs(p[0][0]) > 0.45; if (!lato && (mezzo || p[0][1] < cinta + 0.1)) continue
       t.forEach((v, j) => { N.set(NN.getX(v), NN.getY(v), NN.getZ(v)).normalize(); P.push(p[j][0] + N.x * 0.0015, p[j][1] + N.y * 0.0015, p[j][2] + N.z * 0.0015); NO.push(N.x, N.y, N.z); K.push(lato ? 1 : 0) }) }
   } else {
     const L = q.T.di === 'gatto' ? [1, -1].map((l) => [0.168, 0.315, [l * 1.163, 2.26, 1.3155], [-0.10, l * -0.34, 0], [0, l * 0.18, 0]]) : q.nome === 'motoslitta' ? [1, -1].map((l) => [0.13, 0.064, [l * 0.425, 1.07, 0.248], [0, l * -0.10, 0], [0.05, l * 0.14, l * 0.05]]) : []

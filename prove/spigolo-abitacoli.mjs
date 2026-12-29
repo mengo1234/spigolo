@@ -9,6 +9,8 @@ const [versione, ...chiesti] = process.argv.slice(2), E = process.env; if (versi
 const SCENE = { familiare: { k: 3 }, suv: { k: 4 }, gatto: { m: 'gatto0' }, soccorso: { m: 'motoslitta' }, sportiva: { m: 'sportiva' }, compatta: { k: 0 }, berlina: { k: 2 }, pickup: { k: 6 }, 'due-volumi': { k: 1 }, furgoncino: { k: 5 }, fuoristrada: { k: 7 } }
 const nomi = chiesti.length ? chiesti : versione === 'prima' ? ['gatto'] : ['gatto', 'soccorso', 'familiare', 'suv', 'compatta', 'berlina']; for (const n of nomi) if (!SCENE[n]) { console.error('Mezzo sconosciuto', n); process.exit(2) }
 const cartella = `${E.USCITE ?? 'prove/uscite/spigolo'}/abitacoli-${versione}`, t0 = Date.now(), errori = [], manca = [], misure = {}; mkdirSync(cartella, { recursive: true })
+// prove/abitacoli-studio.txt: finché c'è, il giro fotografa nello studio dei soli mezzi (prove/mezzi-studio.mjs) le viste scritte lì, senza caricare il gioco
+if (!E.GRUPPO && !chiesti.length && existsSync('prove/abitacoli-studio.txt')) { if (versione === 'prima') process.exit(0); const r = spawnSync(process.execPath, ['prove/mezzi-studio.mjs', 'studio', ...readFileSync('prove/abitacoli-studio.txt', 'utf8').trim().split(/\s+/)], { stdio: 'inherit', timeout: 40 * 60e3, env: { ...E, PORTA: '', FOTO: cartella, ANGOLO: E.ANGOLO ?? 'swiftshader' } }); process.exit(r.status ?? 1) }
 if (!E.GRUPPO) {
   const T = { versione, misure: {}, manca: [], errori: [] }; let restano = nomi
   for (const livello of [E.LIVELLO ?? 'ultra', 'alta']) { const da = restano; restano = []; for (const n of da) {

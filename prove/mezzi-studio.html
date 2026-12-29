@@ -55,6 +55,7 @@ window.foto = async (nome, { sera = false, sterzo = 0, nevica = 0 } = {}) => {
   const w = q.auto ? q.M.volante : q.T.di === 'gatto' ? { o: 0, y: 1.94, z: 1.14 } : null, vicino = { mani: w ? [[w.o + 0.10, Math.min(w.y + 0.34, (q.auto ? q.M.tetto : 9) - 0.13), w.z - 0.46], [w.o + 0.03, w.y - 0.02, w.z], 58] : [[-0.68, 1.5, -0.42], [-0.2, 1.08, 0], 50] }[nome], dentro = /^(dentro|sinistra|destra|specchio)$/.test(nome) || !!vicino
   G.io.vistaDentro = dentro; f.sterzo = sterzo * (q.auto ? 0.45 : 1); f.volante = sterzo; c.near = 0.05
   passo(nevica ? 500 : 130); if (nevica) for (let i = 0; i < 260; i++) { const t = vista.corredo?.tergi; if (t && t.a > 0.8 && t.a < 1.4) break; passo() }
+  if (dentro && q.auto) for (let i = 0; i < 400 && !vista.corredo?.interni; i++) await new Promise((ok) => setTimeout(ok, 25))
   await r.compileAsync(scena, c); passo(2); const fuori = !dentro && dove(nome), F = vicino ?? fuori; if (!dentro && !fuori) throw Error('vista sconosciuta: ' + nome)
   if (F) { mezzo.telaio.updateWorldMatrix(true, false); const V = (a) => mezzo.telaio.localToWorld(new THREE.Vector3(...a)); c.position.copy(V(F[0])); c.up.set(0, 1, 0); c.fov = F[2]; c.near = 0.03; c.updateProjectionMatrix(); c.lookAt(V(F[1])) }
   if (nome === 'sinistra' || nome === 'destra') c.rotateOnWorldAxis(new THREE.Vector3(0, 1, 0), nome === 'sinistra' ? 0.85 : -0.75); if (nome === 'specchio') { c.fov = 26; c.updateProjectionMatrix(); c.rotateOnWorldAxis(new THREE.Vector3(0, 1, 0), -0.55); c.rotateX(0.16) }
