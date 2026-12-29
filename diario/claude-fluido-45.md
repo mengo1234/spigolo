@@ -100,3 +100,11 @@ Sulla scheda nessuna differenza fuori dal rumore. Nel bosco e alla stazione il r
 - **Oggetti invisibili**: quasi metà del mondo (2.100 su 4.000-5.400) rifaceva le matrici senza essere disegnato. La leva misurata era un prototipo e poteva lasciare indietro un ramo che torna visibile. La versione vera è `src/rami.js`: salta solo durante la foto, e il ramo che riappare si rimette in pari prima del disegno. `prove/rami.mjs` la confronta con quella di three su 400 fotogrammi a caso.
 - File di Codex toccato: `src/scena.js`, un import e una riga (`inFoto(() => this.ritrae())`). `claude/spigolo-unito` e `spigolo-mac-unito` cambiano lo stesso file: controllare alla fusione.
 - **Rischio aperto**: un pezzo del gioco potrebbe leggere la posizione di un oggetto nascosto che intanto si è mosso. `prove/spia-rami45.js` segna chi lo fa. Finché il giro `spia1` non è letto, il cambio non è approvato.
+
+## Folla corta: si tiene
+
+Giro `folla1`, 20 coppie, 1920×1080, gioco fermo, ms di scheda. Con la folla intera la festa costa **1,89 ms in più [0,84…3,33]**, contro un rumore di −0,36 [−1,76…0,37], e disegna 366 mila triangoli in più. Alla stazione non cambia niente: −0,71 [−1,20…0,53], rumore −0,19 [−0,59…0,91], stessi triangoli. Processore dentro il rumore in tutti e due. Foto uguale: 20 punti diversi su 2.073.600 contro 18 rifacendo la stessa foto, massimo 2 livelli su 255.
+
+## Corpi da vicino: ordine e copie, strada chiusa
+
+Conto in Node su quattro personaggi, senza la scheda. I triangoli sono già in un ordine quasi ideale: un vertice si calcola 1,03-1,19 volte. Le copie identiche sono al massimo lo 0,4%, e anche guardando la sola posizione si arriva al 2,5-4%. Riordinare o unire i vertici non renderebbe. Restano il costo del programma dei vertici (giro `vertici2`) e l'ombra dei corpi.
