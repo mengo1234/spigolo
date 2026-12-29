@@ -16,3 +16,5 @@ Ramo `claude/spigolo-palle-neve`. Chiesto da Fabio: presa mentre si scia fa cade
 - La palla in mano a chi si vendica restava sospesa se il gesto si interrompeva.
 - Chi si rialzava passava da terra a in piedi in un fotogramma (66-96 cm); ora si tira su da dov'era finito.
 - Chi veniva preso in aria scattava in su; chi si rialzava senza sci stava sollevato dalla neve.
+- In partita chi era colpito lontano da te spariva per un secondo o due: la figura della caduta non era ancora pronta sulla scheda grafica e la guardia la teneva nascosta. Ora chi hai attorno si prepara prima (`scalda`), e se non è pronto si usa la caduta di sempre (`siVede`).
+- Prendere un bambino dava comunque una moneta: tolta.

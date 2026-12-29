@@ -2,7 +2,7 @@
 // Si entra in pista, si tira col comando «usa» a chi scia e a chi è fermo, e se ne ricevono da veloci, da fermi e in faccia. Strisce di fotogrammi vicini e i millisecondi del pezzo.
 import puppeteer from 'puppeteer-core'
 import { mkdirSync, writeFileSync } from 'node:fs'
-const E = process.env, prima = process.argv[2] === 'prima', dove = E.USCITE ?? 'prove/uscite/palle-neve', casi = (E.CASI ?? 'tiro-veloce,tiro-fermo,presa-veloce,presa-ferma,presa-viso').split(','); mkdirSync(dove, { recursive: true }); let male = 0
+const E = process.env, prima = process.argv[2] === 'prima', dove = E.USCITE ?? 'prove/uscite/palle-neve', casi = (E.CASI ?? 'tiro-veloce2,tiro-veloce0,tiro-fermo5,presa-veloce,presa-ferma,presa-viso').split(','); mkdirSync(dove, { recursive: true }); let male = 0
 const b = await puppeteer.launch({ executablePath: E.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 280000, args: ['--enable-gpu', `--use-angle=${E.ANGOLO ?? 'd3d11'}`, '--ignore-gpu-blocklist', '--no-sandbox'] })
 try {
   const p = await b.newPage(), errori = []; p.setDefaultTimeout(240000); p.setDefaultNavigationTimeout(240000); await p.setViewport({ width: 960, height: 600 }); p.on('pageerror', (e) => errori.push(String(e.stack ?? e.message).slice(0, 500))); p.on('console', (m) => { if (/GL_INVALID|shader error|VALIDATE_STATUS|^CICLO/i.test(m.text())) errori.push(m.text().slice(0, 500)) })
