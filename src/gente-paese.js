@@ -27,6 +27,8 @@ const CHI = [
 
 import { uscita } from './rinforzi.js'
 const SENZA = { nota: () => false, recita() {} } // le prove della prossimità montano la gente senza giornata
+/** Quanto si può già camminare verso (dx, dz): prima ci si gira, poi si va. */
+const volto = (c, dx, dz) => { const l = Math.hypot(dx, dz) || 1, k = (dx * Math.sin(c.giro) + dz * Math.cos(c.giro)) / l; return k > 0.5 ? 1 : Math.max(0.3, 0.3 + k * 1.4) }
 export class GentePaese {
   constructor(paese) { this.paese = paese; this.mondo = paese.mondo; this.gente = []; this.punti = []; this.file = new Map(); this.G = new THREE.Object3D(); this.giornata = new Giornata(this); this.rifugi = new RifugiOre(this.mondo) }
   /** A ogni fotogramma, prima del traffico: restituisce i punti dove le macchine devono fermarsi. */
@@ -177,11 +179,11 @@ export class GentePaese {
     // chi viene incontro: ci si sposta a destra; chi sta davanti e va piano: si rallenta
     let spinta = 0, freno = 1; const altri = (a, b, r, muove) => { const ex = a - c.x, ez = b - c.z, l = Math.hypot(ex, ez), av = (ex * dx + ez * dz) / (l || 1); if (l < r && av > 0.2) { const lato = ex * dz - ez * dx; spinta += (Math.abs(lato) < 0.05 ? -1 : -Math.sign(lato)) * (1 - l / r); if (l < 0.75 && av > 0.75) freno = Math.min(freno, muove ? 0.45 : 0.25) } }
     altri(E.x, E.z, 1.7, false); { const L = this.giornata?.lavagna; if (L?.fuori && !(ultimo && d < 1.2)) altri(L.x, L.z, 1.5, true) } for (const q of p.gruppo.gente) if (q !== p && q.rif.stato !== 'via' && q.d.capo !== p.gruppo.gente.indexOf(p)) altri(q.corpo.x, q.corpo.z, 1.3, true)
-    const eroe = Math.hypot(E.x - c.x, E.z - c.z) < 0.7; const vuole = fermo ? 0 : v * (su ? 1.15 : 1) * freno * (ultimo ? Math.min(1, 0.25 + d) : 1) * (eroe ? 0.3 : 1)
+    const eroe = Math.hypot(E.x - c.x, E.z - c.z) < 0.7; const vuole = fermo ? 0 : v * (su ? 1.15 : 1) * freno * (ultimo ? Math.min(1, 0.25 + d) : 1) * (eroe ? 0.3 : 1) * volto(c, dx, dz)
     m.v = (m.v ?? 0) + (vuole - (m.v ?? 0)) * Math.min(1, dt * (vuole > (m.v ?? 0) ? 2.4 : 4.5)); m.fermoDa = m.v < 0.12 && !fermo ? (m.fermoDa ?? 0) + dt : 0
     const l = Math.max(-0.9, Math.min(0.9, spinta)), ux = dx - dz * -l, uz = dz + dx * -l, n = Math.hypot(ux, uz) || 1, nx = c.x + ux / n * m.v * dt, nz = c.z + uz / n * m.v * dt
     const muro = l && this.P.tipo(nx + this.ox, nz + this.oz) === 0; c.vx = (muro ? dx : ux / n) * m.v; c.vz = (muro ? dz : uz / n) * m.v; c.x += c.vx * dt; c.z += c.vz * dt; const y = c.suolo(c.x, c.z); c.y += Math.max(-3 * dt, Math.min(3 * dt, y - c.y))
-    if (m.v > 0.08) c.giro += gira(Math.atan2(c.vx, c.vz) - c.giro) * Math.min(1, dt * 6); else c.vx = c.vz = 0
+    if (m.v > 0.08 || vuole > 0.02) c.giro += gira(Math.atan2(ux, uz) - c.giro) * Math.min(1, dt * 6); if (m.v <= 0.08) c.vx = c.vz = 0
     if (m.v > 0.08) AZIONI.cammina(c, p.t, m); else { AZIONI.sta(c, p.t, VUOTO); if (fermo) c.T[B.ty] += 55 * Math.sin(p.t * 1.5 + p.seme) } // guarda di qua e di là
     return false
   }
@@ -243,9 +245,10 @@ export class GentePaese {
     // resta indietro: ripassa dove è passato l'altro, così trova il ponte e le strisce anche lui
     const O = (m.orme ??= []); if (!m.insieme) { m.insieme = true; O.length = 0; c.x = o.x - 0.6 * Math.cos(o.giro); c.z = o.z + 0.6 * Math.sin(o.giro); if (this.P.tipo(c.x + this.ox, c.z + this.oz) === 0) { c.x = o.x; c.z = o.z } c.y = c.suolo(c.x, c.z); c.nuovo = true }
     const u = O.at(-1); if (!u || Math.hypot(u[0] - o.x, u[1] - o.z) > 0.5) O.push([o.x, o.z]); const via = Math.hypot(c.x - o.x, c.z - o.z); if (via < 1.8) O.length = 0; while (O.length > 1 && Math.hypot(O[0][0] - c.x, O[0][1] - c.z) < 0.6) O.shift()
-    const mv = q.m.v ?? 0, cam = mv > 0.15 || O.length > 1, lato = p.seme % 2 ? 0.62 : -0.62, k = Math.cos(o.giro), s = Math.sin(o.giro), av = cam ? -0.25 : 0.75, fi = cam ? lato : lato * 0.35; let X = o.x + s * av + k * fi, Z = o.z + k * av - s * fi; if (!cam && m.v < 0.1 && Math.hypot(c.x - o.x, c.z - o.z) < 1.25 && Math.hypot(c.x - o.x, c.z - o.z) > 0.6) { X = c.x; Z = c.z }
+    const mv = q.m.v ?? 0, cam = mv > 0.15 || O.length > 1, lato = p.seme % 2 ? 0.62 : -0.62, k = Math.cos(o.giro), s = Math.sin(o.giro), av = cam ? -0.25 : 0.75, fi = cam ? lato : lato * 0.35; let X = o.x + s * av + k * fi, Z = o.z + k * av - s * fi; const R = q.m.storia; if (R?.nome === 'ritrovo') { const e = R.chi[1 - R.chi.indexOf(q)].corpo, l = Math.hypot(e.x - o.x, e.z - o.z) || 1, ux = (e.x - o.x) / l, uz = (e.z - o.z) / l, w = Math.sign(lato); X = o.x - ux * 1.25 - uz * w * 0.95; Z = o.z - uz * 1.25 + ux * w * 0.95 } // mentre l'altro ritrova un amico si resta due passi indietro: l'abbraccio è loro
+    else if (!cam && m.v < 0.1 && Math.hypot(c.x - o.x, c.z - o.z) < 1.25 && Math.hypot(c.x - o.x, c.z - o.z) > 0.6) { X = c.x; Z = c.z }
     if (O.length > 1) [X, Z] = O[0]; else if (this.P.tipo(X + this.ox, Z + this.oz) === 0) { X = o.x - s * 0.8; Z = o.z - k * 0.8 } const dx = X - c.x, dz = Z - c.z, d = Math.hypot(dx, dz), v = O.length > 1 ? q.d.passo * 1.35 : Math.min(q.d.passo * 1.45, cam ? mv + (d - 0.12) * 1.1 : d * 1.6)
-    m.v = (m.v ?? 0) + (Math.max(0, d < 0.1 ? 0 : v) - (m.v ?? 0)) * Math.min(1, dt * 4); if (m.v > 0.1 && d > 0.03) { const l = Math.min(m.v * dt, d); c.vx = dx / d * m.v; c.vz = dz / d * m.v; c.x += dx / d * l; c.z += dz / d * l; c.giro += gira(Math.atan2(c.vx, c.vz) - c.giro) * Math.min(1, dt * 5); AZIONI.cammina(c, p.t, m) }
+    m.v = (m.v ?? 0) + (Math.max(0, d < 0.1 ? 0 : v * (d > 0.3 ? volto(c, dx, dz) : 1)) - (m.v ?? 0)) * Math.min(1, dt * 4); if (m.v > 0.1 && d > 0.03) { const l = Math.min(m.v * dt, d); c.vx = dx / d * m.v; c.vz = dz / d * m.v; c.x += dx / d * l; c.z += dz / d * l; c.giro += gira(Math.atan2(c.vx, c.vz) - c.giro) * Math.min(1, dt * 5); AZIONI.cammina(c, p.t, m) }
     else { c.vx = c.vz = 0; c.giro += gira(Math.atan2(o.x - c.x, o.z - c.z) - c.giro) * Math.min(1, dt * 3); AZIONI[q.m.piano?.[q.m.n]?.fa === 'parla' ? 'parla' : 'sta'](c, p.t, (m.posa ??= { mani: ['tasche', undefined][p.seme % 2], bicchiere: -1 })) }
     const y = c.suolo(c.x, c.z); c.y += Math.max(-3 * dt, Math.min(3 * dt, y - c.y))
   }

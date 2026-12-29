@@ -80,9 +80,16 @@ export class Corpo {
     O[B.sx] = 3.4 * m.az; O[B.brx] = 1.2 * m.az; O[B.tx] = -2.2 * m.az; O[B.sz] = -3 * m.ax - 1.6 * m.w * lz; O[B.tz] = 1.6 * m.ax; O[B.sy] = -5 * m.w; O[B.ty] = 11 * m.w
     for (const [o, k] of [[B.L, B.mL], [B.R, B.mR]]) { const z = 1 - X[k], g = -.09 * m.w; O[o] = z * (-.012 * m.ax + X[o + 2] * g); O[o + 1] = z * .004 * abs(m.az); O[o + 2] = z * (-.014 * m.az - X[o] * g) }
   }
+  /** Nessuno si volta di colpo. Chi comanda chiede un verso e spesso ci va in proporzione a quanto manca: mezzo giro partiva a mille gradi al secondo.
+   *  Qui la rotazione prende velocità, ha un massimo e si ferma piano. Chi corre o balla può girare più in fretta; chi cade, si rialza o è seduto non passa di qui. */
+  voltati(dt) {
+    const p = this.giroPrima; if (this.nuovo || p === undefined || this.siede || this.cade || this.leva || this.aria || dt <= 0) { this.wGiro = 0; this.giroPrima = this.giro; return }
+    const d = gira(this.giro - p), corre = Math.max(liscio(1.7, 3, Math.hypot(this.vx, this.vz)), Math.min(1, (this.presto || 0) * 2)), A = lerp(50, 90, corre), W = Math.min(lerp(7, 11, corre), Math.sqrt(2 * A * abs(d)), abs(d) / dt), vuole = Math.sign(d) * W, era = this.wGiro || 0
+    const v = vuole * era >= 0 && abs(vuole) < abs(era) ? vuole : era + Math.max(-A * dt, Math.min(A * dt, vuole - era)); this.wGiro = v; this.giro = this.giroPrima = p + (abs(v) * dt >= abs(d) && v * d > 0 ? d : v * dt)
+  }
   /** Un quadro: molle, piedi, cinematica inversa, scrittura. riga = riga della texture (o -1 per non scrivere). */
   quadro(dt, riga) {
-    if (this.pianoParla && !this.siede) lasciaTavolo(this, B, dt)
+    this.voltati(dt); if (this.pianoParla && !this.siede) lasciaTavolo(this, B, dt)
     const { T, X, V, posa: P, k } = this; if (this.nuovo) { this.gom = this.pol = null; X.set(T); V.fill(0); this.A1.set(T); this.A2.set(T); this.moto.x = this.x; this.moto.z = this.z; this.moto.g = this.giro; this.pianta(); this.era = this.siede; this.carico = null; this.seduta = null; this.riparo = 0; this.nuovo = false }
     const { A1, A2, O } = this, tempo = this.tempo = this.nuovo ? this.presto : (this.tempo ?? 0) + ((this.presto || 0) - (this.tempo ?? 0)) * (1 - Math.exp(-dt * ((this.presto || 0) < (this.tempo ?? 0) ? 40 : 7))), svelto = this.fretta * this.pronto; this.inerzia(Math.max(.002, dt)); let w0 = 0, z0 = 0, e = 0, co = 0, si = 0, wd = 1
     for (let i = 0; i < N; i++) {
