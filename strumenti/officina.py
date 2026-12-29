@@ -155,7 +155,13 @@ def sagoma(fuori,buchi,spesso,smusso=0.004,seg=4,x=0.0,ris=10):
     for v in me.vertices: a,b,c=v.co; v.co=B(c+x,b,a)
     o=bpy.data.objects.new('m',me); bpy.context.collection.objects.link(o); bm=bmesh.new(); bm.from_mesh(me); bmesh.ops.remove_doubles(bm,verts=bm.verts,dist=0.00005); bmesh.ops.recalc_face_normals(bm,faces=bm.faces); bm.to_mesh(me); bm.free(); return o
 def taglia(o,con,come='DIFFERENCE',tieni=False):
-    m=o.modifiers.new('b','BOOLEAN'); m.operation=come; m.object=con; m.solver='EXACT'; applica(o)
+    # una forma che si accavalla un filo negli smussi può sparire tutta senza un avviso: si guarda, si riprova badando agli accavallamenti, poi ci si ferma
+    prima=o.data.copy(); d0=o.dimensions.copy()
+    for se in (False,True):
+        m=o.modifiers.new('b','BOOLEAN'); m.operation=come; m.object=con; m.solver='EXACT'; m.use_self=se; applica(o); bpy.context.view_layer.update()
+        if len(o.data.polygons) and (come!='DIFFERENCE' or max(o.dimensions)>0.5*max(d0)): break
+        o.data=prima.copy()
+    else: raise RuntimeError(f'taglio andato a vuoto: {len(prima.polygons)} facce, {come}')
     if not tieni: bpy.data.objects.remove(con)
     return o
 def copia(o): q=o.copy(); q.data=o.data.copy(); bpy.context.collection.objects.link(q); return q
@@ -210,6 +216,7 @@ def stonda(P,r,m=5):
     return out
 def prisma(P,x0,x1,r=0.0):
     """Il poligono (z,y) tirato di lato da x0 a x1: serve per tagliare."""
+    x0,x1=min(x0,x1),max(x0,x1) # al rovescio il taglio terrebbe solo l'incisione e cancellerebbe il pezzo
     Q=stonda(P,r) if r else [np.array(p,float) for p in P]; n=len(Q); return volta(nuovo([(x0,q[1],q[0]) for q in Q]+[(x1,q[1],q[0]) for q in Q],[tuple(range(n)),tuple(range(2*n-1,n-1,-1))]+[(i,i+n,(i+1)%n+n,(i+1)%n) for i in range(n)]))
 def allarga_p(P,d):
     P=[np.array(p[:2],float) for p in P]; c=sum(P)/len(P); area=sum(P[i-1][0]*p[1]-p[0]*P[i-1][1] for i,p in enumerate(P)); s=1 if area>0 else -1; out=[]

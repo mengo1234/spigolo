@@ -71,8 +71,8 @@ function gelata(m) {
         #if defined(USE_COLOR_ALPHA)||defined(USE_COLOR)
         om=vColor.r;
         #endif
-        float b=smoothstep(.95,.35,om)*.35+su*.55, br=smoothstep(1.02-uGelo.x*.75,1.32-uGelo.x*.75,b+g*.75)*(.45+.55*nG(vGp*1500.)), ne=smoothstep(.62,.86,gn.y+(g-.5)*.9)*smoothstep(1.-uGelo.y,1.25-uGelo.y,g+.25);
-        geloS=max(br*.8,ne); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.86,.91,.97),geloS); }
+        float b=smoothstep(.95,.35,om)*.35+su*.55, br=smoothstep(1.02-uGelo.x*.75,1.32-uGelo.x*.75,b+g*.75)*(.75+.25*nG(vGp*1500.)), ne=smoothstep(.62,.86,gn.y+(g-.5)*.9)*smoothstep(1.-uGelo.y,1.25-uGelo.y,g+.25);
+        geloS=max(br*.55,ne); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.86,.91,.97),geloS); }
         #include <roughnessmap_fragment>\n roughnessFactor=mix(roughnessFactor,.82,geloS);`)
       .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\n metalnessFactor*=1.-geloS;')
   }
@@ -97,8 +97,8 @@ function vernicePiena() {
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vLp; uniform vec4 uPelo; uniform vec2 uOnda; uniform mat3 normalMatrix; float peloS;
       float hL(vec2 p){ return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5); } float nL(vec2 x){ vec2 i=floor(x),f=fract(x); f=f*f*(3.-2.*f); return mix(mix(hL(i),hL(i+vec2(1,0)),f.x),mix(hL(i+vec2(0,1)),hL(i+vec2(1,1)),f.x),f.y); }`)
       .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
-        float su=vLp.y-(uPelo.x+dot(vLp.xz,uPelo.yz)+uOnda.x*sin(vLp.x*95.+uOnda.y)*cos(vLp.z*80.-uOnda.y*.7)), an=atan(vLp.z,vLp.x), cola=nL(vec2(an*7.,vLp.y*9.))*.7+nL(vec2(an*23.,vLp.y*26.))*.3; peloS=0.;
-        if(su>0.){ if(!gl_FrontFacing||su>uPelo.w*cola*cola*1.9) discard; peloS=.5; } else if(!gl_FrontFacing) peloS=1.;`)
+        float su=vLp.y-(uPelo.x+dot(vLp.xz,uPelo.yz)+uOnda.x*sin(vLp.x*95.+uOnda.y)*cos(vLp.z*80.-uOnda.y*.7)), an=atan(vLp.z,vLp.x), cola=nL(vec2(an*2.6+3.,1.))*.62+nL(vec2(an*6.5,4.))*.38; cola=smoothstep(.12,.95,cola);  peloS=0.;
+        if(su>0.){ if(!gl_FrontFacing||su>uPelo.w*(.10+.62*cola)) discard; peloS=.5; } else if(!gl_FrontFacing) peloS=1.;`)
       .replace('#include <normal_fragment_begin>', `#include <normal_fragment_begin>
         if(peloS>.75) normal=normalize(normalMatrix*vec3(-uPelo.y-uOnda.x*95.*cos(vLp.x*95.+uOnda.y),1.,-uPelo.z)); `)
       .replace('#include <color_fragment>', '#include <color_fragment>\n if(peloS>.75) diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.),.10); else if(peloS>.25) diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.),.16);')
@@ -119,7 +119,7 @@ export function materiali() {
     zigrino: std({ map: noce, color: 0xb59a88, roughness: 0.7, ...N(R, 1.1) }), zigrino_b: std({ map: betulla, color: 0xbfae98, roughness: 0.7, ...N(R, 1) }), zigrino_n: std({ color: 0x17191c, roughness: 0.72, ...N(R, 1.1) }), zigrino_f: std({ color: 0xaab0b6, metalness: 0.9, roughness: 0.4, ...N(R, 0.9) }),
     betulla: fis({ map: betulla, roughness: 0.4, clearcoat: 0.55, clearcoatRoughness: 0.24, ...N(fine, 0.2) }),
     brunito: consumato(std({ color: 0x4b4f56, metalness: 0.86, roughness: 0.36, ...N(fine, 0.22) }), 0xaeb6bd), scuro: consumato(std({ color: 0x15171a, metalness: 0.55, roughness: 0.46, ...N(buccia, 0.18) }), 0x8d9399, 0.8), acciaio: consumato(std({ color: 0xbfc5cb, metalness: 0.96, roughness: 0.24, ...N(fine, 0.2) }), 0xf2f5f7, 0.6, 0.18), argento: std({ color: 0xc9c5b8, metalness: 0.92, roughness: 0.3 }), inciso: std({ color: 0xc6c1b2, metalness: 0.9, roughness: 0.33, ...N(inciso, 0.9) }), ottone: std({ color: 0xc9973f, metalness: 0.95, roughness: 0.24 }), rame: std({ color: 0xb8653a, metalness: 0.95, roughness: 0.3 }),
-    nero: std({ color: 0x0f1113, roughness: 0.55 }), polimero: consumato(std({ color: 0x202327, roughness: 0.6, ...N(buccia, 0.5) }), 0x4a4e54, 0.5, 0.5), gomma: std({ color: 0x17181a, roughness: 0.88, ...N(buccia, 0.6) }), cuoio: std({ color: 0x5b3216, roughness: 0.66, ...N(cuoio, 0.6) }), tessuto: std({ color: 0x16181c, roughness: 0.95, ...N(trama(rilievo(tessuto(), 1.4), false, 20, 14), 0.8) }), corda: std({ color: 0x1b1c1f, roughness: 0.95 }), cartone: std({ color: 0xb98a55, roughness: 0.92 }), carta: std({ color: 0xc31f2c, roughness: 0.62 }),
+    nero: std({ color: 0x0f1113, roughness: 0.55 }), polimero: consumato(std({ color: 0x2f3338, roughness: 0.55, ...N(buccia, 0.5) }), 0x4a4e54, 0.5, 0.5), gomma: std({ color: 0x17181a, roughness: 0.88, ...N(buccia, 0.6) }), cuoio: std({ color: 0x5b3216, roughness: 0.66, ...N(cuoio, 0.6) }), tessuto: std({ color: 0x16181c, roughness: 0.95, ...N(trama(rilievo(tessuto(), 1.4), false, 20, 14), 0.8) }), corda: std({ color: 0x1b1c1f, roughness: 0.95 }), cartone: std({ color: 0xb98a55, roughness: 0.92 }), carta: std({ color: 0xc31f2c, roughness: 0.62 }),
     lente: fis({ color: 0x081022, roughness: 0.03, metalness: 0.35, clearcoat: 1, clearcoatRoughness: 0.02, iridescence: 0.9, iridescenceIOR: 1.7, emissive: 0x1a0f3c, emissiveIntensity: 0.35, vertexColors: false }), lente_r: fis({ color: 0x07140f, roughness: 0.03, metalness: 0.35, clearcoat: 1, iridescence: 0.7, vertexColors: false }), buio: new THREE.MeshStandardMaterial({ color: 0x030304, roughness: 1, side: THREE.DoubleSide }),
     rosso: fis({ color: 0xc4161f, roughness: 0.3, clearcoat: 0.7 }), azzurro: fis({ color: 0x1597aa, roughness: 0.3, clearcoat: 0.7, side: THREE.DoubleSide }), vernice: consumato(fis({ color: 0x1596a8, roughness: 0.32, clearcoat: 0.85, clearcoatRoughness: 0.12, ...N(buccia, 0.05), side: THREE.DoubleSide }), 0xc9ced2, 0.8), giallo: consumato(fis({ color: 0xf5b51c, roughness: 0.34, clearcoat: 0.6 }), 0xd8d2c0, 0.6), bianco_v: consumato(fis({ color: 0xe9edf0, roughness: 0.34, clearcoat: 0.7 }), 0xb7bcc0, 0.5),
     neve: std({ color: 0xf5f9ff, roughness: 0.96, emissive: 0x2c4468, emissiveIntensity: 0.25, ...N(cristalli, 0.7) }), verde: std({ color: 0x3f4c2b, roughness: 0.56, metalness: 0.3, ...N(buccia, 0.35) }), quadrante: std({ map: trama(manometro(), true), roughness: 0.4 }), scintilla: new THREE.MeshBasicMaterial({ color: 0xffc050, toneMapped: false }),
