@@ -22,10 +22,11 @@ const PRESA = { granata: 'granata', granataNeve: 'bomba', botti: 'scatola', fumo
 export const LANCI = {
   granata: { nome: 'Granata', quante: 2, peso: 0.03, miccia: 2.6, raggio: 7.5 },
   granataNeve: { nome: 'Bomba di neve', quante: 3, peso: 0.04, miccia: 1.9, raggio: 7 },
-  fumogena: { nome: 'Fumogena', quante: 2, peso: 0.03, miccia: 1.5, raggio: 6, fumo: true },
-  accecante: { nome: 'Accecante', quante: 2, peso: 0.03, miccia: 1.4, raggio: 8 },
-  incendiaria: { nome: 'Incendiaria', quante: 2, peso: 0.025, miccia: 9, raggio: 3 },
-  appiccicosa: { nome: 'Appiccicosa', quante: 2, peso: 0.025, miccia: 12, raggio: 5.5 },
+  // peso 0: non escono ancora dai cubi. La fumogena finché non sta nei 2 ms sul PC di Fabio, le altre tre finché l'effetto non è visto in foto e in partita (poi 0.03, 0.03, 0.025, 0.025)
+  fumogena: { nome: 'Fumogena', quante: 2, peso: 0, miccia: 1.5, raggio: 6, fumo: true },
+  accecante: { nome: 'Accecante', quante: 2, peso: 0, miccia: 1.4, raggio: 8 },
+  incendiaria: { nome: 'Incendiaria', quante: 2, peso: 0, miccia: 9, raggio: 3 },
+  appiccicosa: { nome: 'Appiccicosa', quante: 2, peso: 0, miccia: 12, raggio: 5.5 },
   botti: { nome: 'Scatola di botti', quante: 1, peso: 0.04, miccia: 2.2, raggio: 2.5 },
 }
 const G = 9.81, POSTO = new THREE.Matrix4()
@@ -71,7 +72,8 @@ export class Granate {
       const g = this.inMano?.userData.id === h.id ? this.inMano : (this.inMano && (this.inMano.visible = false), this.inMano = this.miei?.[h.id] ?? ((this.miei ??= {})[h.id] = modello(h.id), this.miei[h.id].userData.id = h.id, scena.tu.gruppo.add(this.miei[h.id]), this.miei[h.id]))
       g.visible = manoLibera && !d.caduta && this.braccio > 0.7; if (g.parent !== scena.tu.gruppo) scena.tu.gruppo.add(g); scena.tu.dita.dove(1, PRESA[h.id], POSTO); POSTO.decompose(g.position, g.quaternion, g.scale) // stretta fra le dita
       if (!d.caduta && !d.trick && manoLibera) { const e = this.gesti.leggi(S.m, 'lancio'); if (e) { this.lancio = true; this.dx = this.dy = 0 } }
-      this.sicura(g, dt); if (this.lancio && !d.caduta && !d.trick) { this.lancio = false; this.braccio = 0; this.da0 = TIRO.carico * this.k; this.daLanciare = TIRO.parte - this.da0 } // chi stava già mirando è già carico
+      this.sicura(g, dt)
+      if (this.lancio && !d.caduta && !d.trick) { this.lancio = false; this.braccio = 0; this.da0 = TIRO.carico * this.k; this.daLanciare = TIRO.parte - this.da0 } // chi stava già mirando è già carico
     } else this.lancio = false
     if (this.daLanciare && (this.daLanciare -= dt) <= 0) { this.daLanciare = 0; if (h && mano) { const q = this.tiro(d, mano); this.butta(h.id, q); if (--h.n <= 0) this.via(); else this.mostra?.() } }
     // l'arco: dove va e dove si ferma

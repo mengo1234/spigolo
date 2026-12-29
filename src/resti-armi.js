@@ -1,7 +1,7 @@
 // Quello che le armi lasciano sulla neve: bossoli, cartucce sparate e caricatori vuoti. Rimbalzano poco, affondano un dito, restano un po' e poi spariscono sotto.
 // Un disegno solo per tipo, a posti contati: chi arriva quando è pieno prende il posto del più vecchio.
 import * as THREE from 'three'
-import { materiali } from './armi-modelli.js'
+import { materialiArmi } from './armi-modelli.js'
 const G = 9.81, POSTI = 48, RESTA = 40, SPARISCE = 3, caso = (a, b) => a + Math.random() * (b - a), O = new THREE.Object3D()
 /** [materiale, profilo [y, raggio]]: vuoti dentro, il fondello sta in basso. raggio: quanto sta alto da sdraiato. */
 const PROFILI = {
@@ -21,7 +21,7 @@ export class RestiArmi {
   /** altezza(x, z): la neve disegnata. suoni: quelli delle armi. occhio(): dove sei, per la distanza. */
   constructor(scena, altezza, suoni, occhio) { Object.assign(this, { scena, alt: altezza, suoni, occhio, T: {}, C: [] }) }
   tipo(n) {
-    return (this.T[n] ??= (() => { const P = PROFILI[n], M = materiali(), D = P.parti.map(([m, p]) => { const g = new THREE.LatheGeometry(p.map(([y, r]) => new THREE.Vector2(r, y)), 14); g.setAttribute('color', new THREE.BufferAttribute(new Uint8Array(g.attributes.position.count * 4).fill(255), 4, true)); const o = new THREE.InstancedMesh(g, M[m], POSTI); o.count = 0; o.frustumCulled = false; o.castShadow = o.receiveShadow = true; o.instanceMatrix.setUsage(THREE.DynamicDrawUsage); this.scena.add(o); return o }); return { P, D, L: [], sporco: false } })())
+    return (this.T[n] ??= (() => { const P = PROFILI[n], M = materialiArmi(), D = P.parti.map(([m, p]) => { const g = new THREE.LatheGeometry(p.map(([y, r]) => new THREE.Vector2(r, y)), 14); g.setAttribute('color', new THREE.BufferAttribute(new Uint8Array(g.attributes.position.count * 4).fill(255), 4, true)); const o = new THREE.InstancedMesh(g, M[m], POSTI); o.count = 0; o.frustumCulled = false; o.castShadow = o.receiveShadow = true; o.instanceMatrix.setUsage(THREE.DynamicDrawUsage); this.scena.add(o); return o }); return { P, D, L: [], sporco: false } })())
   }
   /** Un bossolo fuori dall'arma: p e v in coordinate del mondo. */
   bossolo(id, p, v) { const n = BOSSOLO[id]; if (!n) return null; const t = this.tipo(n), q = { x: p.x, y: p.y, z: p.z, vx: v.x, vy: v.y, vz: v.z, r: t.P.r, giro: caso(18, 34) * (Math.random() < 0.5 ? -1 : 1), asse: new THREE.Vector3(caso(-1, 1), caso(-0.3, 0.3), caso(-1, 1)).normalize(), q: new THREE.Quaternion().setFromEuler(new THREE.Euler(caso(0, 6), caso(0, 6), 0)), t: 0, tipo: n }; if (t.L.length >= POSTI) t.L.shift(); t.L.push(q); return q }
