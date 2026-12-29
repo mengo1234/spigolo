@@ -761,7 +761,7 @@ assert.ok(incaricati.length)
 let nIncarichi=0
 for(const chi of [...castStoria,...incaricati]){
   const nome=incaricati.includes(chi) ? chi.nome.toLowerCase() : chi.id
-  const timbro=copione.find(q=>q.personaggio===nome).voce
+  const timbro=copione.findLast(q=>q.personaggio===nome && (incaricati.includes(chi) || q.pacco.startsWith('storia26-'))).voce // la voce della storia
   const frasi=incaricati.includes(chi)?[...domande,...rifiuto,...radio]:ripresa
   for(const testo of frasi) {
     const chiave=chi.id+'/'+testo

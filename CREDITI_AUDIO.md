@@ -439,7 +439,7 @@ Fondi e segni dei luoghi: cresta, bosco, conca, paese, interno del rifugio, staz
 
 ## Voci della storia
 
-Testi originali per Spigolo, incisi con Supertonic 3: stessa licenza e stessi crediti delle altre voci sintetiche.
+Battute della storia incise su macchine di GitHub con [Supertonic 3](https://huggingface.co/Supertone/supertonic-3) di Supertone, versione `3cadd1ee`, licenza Open RAIL-M. I timbri sono miscele originali dei dieci di serie (`strumenti/cast-timbri.json`): nessuna registrazione e nessuna clonazione di persone reali.
 
 - `public/voci/storia26-chiamata-0.ogg` e `public/voci/storia26-chiamata-0.m4a`
 - `public/voci/storia26-timbro-0.ogg` e `public/voci/storia26-timbro-0.m4a`
