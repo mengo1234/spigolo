@@ -1,4 +1,8 @@
+import { MANICHE_FAMIGLIA } from './abiti-npc-maniche.js'
+import { FAMIGLIA } from './abiti-npc-famiglia.js'
+import { PERSONALE } from './abiti-npc-personale.js'
 import { deposita } from './manto-gente.js'
+import { MOTO_PISTA } from './abiti-npc-moto.js'
 import { U0, V0, LARGO, FONDO } from './cappuccio-stoffa.js'
 // La stoffa che non è cucita addosso si muove: l'orlo della giacca, la gonna, il cappuccio, il fondo dei calzoni. Ognuno è un peso appeso a una molla:
 // quando il corpo parte resta indietro, quando si ferma va avanti e torna. Il conto si fa qui, quattro molle a persona; il disegno (ORLI) sposta i vertici, niente triangoli in più.
@@ -13,7 +17,7 @@ export function molleggia(s, D, o, I, t) {
   const nuovo = !s; s ??= { t, m: new Float64Array(PESI.length * 12), g: 0, vg: 0, r: 0, vr: 0 }; const dt = t - s.t; if (!nuovo && dt < .004) return s; s.t = t; const fermo = nuovo || dt > .2, n = fermo ? 1 : Math.min(8, Math.ceil(dt / .017)), h = dt / n, ax = D[o + 828], ay = D[o + 829], az = D[o + 830] // casella 207: l'aria che sente
   const su = D[o + 884] > .4; let scossa = 0; if (s.su !== su) { s.su = su; s.cambia = true } // il cappuccio alzato lo porta la testa, abbassato le spalle
   for (let j = 0; j < PESI.length; j++) {
-    const [osso, x, y, z, w, z2, max, aria, sente] = j === 1 && su ? TESTA : PESI[j], b = o + I[osso] * 12, m = s.m, k = j * 12, c = o + (ORLO + j) * 4
+    const Q = j === 1 && su ? TESTA : PESI[j], x = Q[1], y = Q[2], z = Q[3], w = Q[4], z2 = Q[5], max = Q[6], aria = Q[7], sente = Q[8], b = o + I[Q[0]] * 12, m = s.m, k = j * 12, c = o + (ORLO + j) * 4
     for (let a = 0; a < 3; a++) {
       const p = D[b + a * 4] * x + D[b + a * 4 + 1] * y + D[b + a * 4 + 2] * z + D[b + a * 4 + 3], v0 = m[k + 3 + a]; let v = fermo ? 0 : (p - m[k + a]) / dt; if (Math.abs(v) > 12 || j === 1 && s.cambia) v = v0; m[k + a] = p; m[k + 3 + a] = v; if (fermo) { m[k + 6 + a] = m[k + 9 + a] = 0; D[c + a] = 0; continue }
       const acc = Math.max(-45, Math.min(45, (v - v0) / dt)); if (j === 1) scossa += acc * acc; const spinta = aria * (a === 0 ? ax : a === 1 ? ay * .4 : az); let d = m[k + 6 + a], u = m[k + 9 + a]
@@ -34,11 +38,14 @@ export function molleggia(s, D, o, I, t) {
 export const ORLI = /* glsl */`
 void orla(vec4 a, vec4 b, vec4 c, inout vec3 nn, inout vec3 t){
   if (chi.w > 63.5 || dot(a, a) < 1e-9) return; float tipo = mod(chi.w + .1, 32.) - .1, z = floor(chi.z + .5), strato = z > 254.5 ? 9. : capoBase(mod(z, 16.)), w = 0., dentro = .004, giro = 0., onda = 1.; bool testa = false; vec4 m; float x = abs(position.x), y = position.y;
+${PERSONALE}
   // Zip, linguette e tasche condividono il movimento del pannello.
   if (strato == 13. && ((chi.x >= 15. && chi.x < 20.) || chi.x >= 64.)) strato = 0.;
   bool guscio = strato < .5 && ((chi.x >= 15. && chi.x < 20.) || chi.x >= 64.);
+${MANICHE_FAMIGLIA}
   bool calzone = strato == 3. && chi.x >= 25. && chi.x < 30.;
   if (strato < 2.5) {
+${MOTO_PISTA}
     if (x > .34 || y > 1.06) return;
     w = 1. - smoothstep(.80, 1.06, y);
     w *= w * (strato < .5 ? 1. : strato < 1.5 ? .6 : .55);
@@ -61,6 +68,7 @@ void orla(vec4 a, vec4 b, vec4 c, inout vec3 nn, inout vec3 t){
       // originale, così la cerniera e gli inserti seguono la stessa curva.
       vec3 bacino = osso(0,int(chi.y+.5),p);
       t = mix(t,bacino,bordo * (.29 + .31 * piega + .32 * fronte));
+${FAMIGLIA}
       w *= .40; giro *= .52; onda = .58; dentro = .002;
     }
   }

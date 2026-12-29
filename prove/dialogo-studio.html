@@ -1,0 +1,59 @@
+<!doctype html><meta charset=utf8><base href="../"><link rel=stylesheet href=/src/stile.css><style>body{margin:0;overflow:hidden;background:#222}canvas{display:block;position:static!important}</style><canvas id=c></canvas>
+<script type=module>
+// Un dialogo vero (attori, Bomba, volti, gesti, camera, vapore) su neve piana con la luce di prova: niente gioco attorno. Si usa con: node prove/dialogo-studio.mjs
+import * as THREE from 'three'
+import '../src/scena.js'
+import { luceStudio } from '/prove/luce-studio.js'
+import { Sciatore, posaIdeale, BRACCIA } from '../src/sciatore.js'
+import { Banco } from '../src/banco.js'
+import { trame } from '../src/sostanze.js'
+import { Compagnia } from '../src/attori.js'
+import { Comparsa } from '../src/comparse.js'
+import { Dialogo } from '../src/dialogo.js'
+import { PERSONE } from '../src/personaggi.js'
+import { BombaParla } from '../src/bocca-parla.js'
+import { Tuo } from '../src/gesti-vivi.js'
+import { umoreDi } from '../src/volto-vivo.js'
+import { labbra, labbraMute } from '../src/labbra-voce.js'
+import { Alito } from '../src/alito.js'
+import { inquadra, pettoDi } from '../src/inquadrature.js'
+const r = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), antialias: true, preserveDrawingBuffer: true }); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.toneMapping = THREE.CustomToneMapping; r.toneMappingExposure = 0.76; r.setPixelRatio(1)
+const A = { r, scena: new THREE.Scene() }; luceStudio(A); const s = A.scena, c = new THREE.PerspectiveCamera(34, 16 / 9, 0.05, 500), SOLE = new THREE.Vector3(-0.56, 0.47, 0.68).normalize()
+Object.assign(A.sole.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4 }); A.sole.shadow.camera.updateProjectionMatrix(); A.sole.position.copy(SOLE).multiplyScalar(80)
+const T = new Banco(2); T.con('#e4eaf4', 'neve'); T.griglia(40, 40, (u, v) => [(u - 0.5) * 60, 0, (v - 0.5) * 60], { metri: [60, 60], rovescia: true }); s.add(T.maglia(false)); trame(); await trame().userData.pronto
+let seme = 7; const caso = () => { seme = (seme * 16807) % 2147483647; return seme / 2147483647 }; Math.random = caso
+const mondo = { scena: s, altezza: () => 0, normale: (x, z, v) => (v?.set ? v.set(0, 1, 0) : new THREE.Vector3(0, 1, 0)), urto: () => null, segni: { qui: [] } }, tu = new Sciatore('tu'); await tu.pronto; s.add(tu.gruppo)
+const bomba = new BombaParla(tu); await bomba.prepara(); const C = new Compagnia(mondo), alito = new Alito(s), dt = 1 / 60
+const io = { x: 0, z: 0, occhio: (v) => { tu.testa.updateWorldMatrix(true, false); return v.setFromMatrixPosition(tu.testa.matrixWorld) }, fronte: (v) => { tu.testa.updateWorldMatrix(true, false); return v.set(0, 0, -1).transformDirection(tu.testa.matrixWorld) }, petto: (v) => pettoDi(tu, v) }
+const dormi = (ms) => new Promise((k) => setTimeout(k, ms)), tela = (w, h) => { const o = document.createElement('canvas'); o.width = w; o.height = h; return o }
+const persona = (id, lato, avanti, giro = 0) => new Comparsa(PERSONE[id], { x: Math.cos(giro) * lato + Math.sin(giro) * avanti, z: Math.sin(giro) * lato - Math.cos(giro) * avanti, rotta: giro + Math.PI, guarda: 'tu', sci: false })
+let tuo = null, su = 0
+function passo(D, persone, R) { // come palco.js, senza il resto
+  for (const p of Object.values(persone)) p.passo(dt); D?.passo(dt); const riga = D?.riga, mia = riga?.chi === 'bomba' ? riga : null, P = riga && persone[riga.chi]; if (mia) { mia.umore ??= umoreDi(D.copione[D.i - 1]?.[2]?.u); if (mia.dura < 2) mia.dura = 0.8 + mia.testo.length / 15 }
+  C.voceTua = mia; C.gelo = 0.4; const ascolto = P?.detto ? { detto: P.detto, voce: labbra(P.detto) ?? labbraMute(P.detto), umore: P.umore, x: P.x, z: P.z } : null
+  C.passo(dt, Object.values(persone), R?.fov ? R.vista : c, io, 4); bomba.passo(dt, mia, mia?.umore, { scena: !!D, riga: ascolto, freddo: 0.4, fatica: 0 })
+  su = Math.min(1, su + dt / 0.45); const k = bomba.cenno, q = (tuo ??= new Tuo('bomba')).posa({ ...posaIdeale(0), piega: 14, bustoAvanti: 6, rotta: 0 }, su, dt, { detto: mia, umore: mia?.umore, riga: ascolto, tocca: false, neutre: BRACCIA }); q.testaS += k.su; q.testaG += k.no; q.testaL += k.lato
+  tu.applica(q); for (const a of C.attori.values()) if (a.volto && a.s.gruppo.visible) alito.da(a.s.testa, a.volto.out, a.volto.gelo, dt); if (D) alito.da(tu.testa, bomba.volto.out, 0.4, dt); alito.passo(dt)
+}
+const attendi = async (persone) => { for (const p of Object.values(persone)) C.di(p.chi); while (![...Object.values(persone)].every((p) => C.di(p.chi).pronto)) await dormi(50) }
+/** Il dialogo per intero: una foto per taglio (mezzo secondo dopo) e, se vuoi, il filmato. giro: come sta girata la scena rispetto al sole. */
+window.dialogo = async (copione, posti, { giro = 0, sorte = 7, film = 0 } = {}) => {
+  seme = sorte; su = 0; tuo = null; tu.gruppo.rotation.y = -giro; tu.gruppo.visible = true; const persone = Object.fromEntries(Object.entries(posti).map(([id, [l, a]]) => [id, persona(id, l, a, giro)])); await attendi(persone); r.setSize(640, 360, false); c.aspect = 16 / 9; c.updateProjectionMatrix()
+  for (const a of C.attori.values()) a.s.gruppo.visible = false; const R = { t: 0 }, D = new Dialogo(copione, { persone, tu: { x: 0, z: 0 } }), foto = [], quadri = []; let n = -1, da = 0, t = 0, k = 0
+  while (!D.finito && t < 70) { passo(D, persone, R); if (D.finito) break; t += dt; R.t += dt; inquadra(R, c, D, C, mondo, io, dt); const m = R.montaggio.ora; if (m.n !== n) { n = m.n; da = 0 } else da++
+    const scatta = da === 45, gira = film && k++ % film === 0; if (scatta || gira) { r.render(s, c); if (gira) quadri.push(r.domElement.toDataURL('image/jpeg', 0.8)); if (scatta) { const o = tela(640, 360); o.getContext('2d').drawImage(r.domElement, 0, 0); const F = new THREE.Vector3(), G = new THREE.Vector3(), O = new THREE.Vector3(), q = m.chi === 'tu' ? io : C.attori.get(persone[m.chi].chi.id); q.fronte(F); q.petto(G); q.occhio(O); const v = c.position.clone().sub(O).setY(0).normalize(); foto.push({ o, t, parla: D.riga?.chi, ...m, testa: F.setY(0).normalize().dot(v), petto: G.setY(0).normalize().dot(v) }) } if (k % 40 === 0) await dormi(1) } }
+  const F = tela(4 * 640, Math.ceil(foto.length / 4) * 384), g = F.getContext('2d'); g.fillStyle = '#111'; g.fillRect(0, 0, 9999, 9999); g.font = '16px sans-serif'; foto.forEach((q, i) => { g.drawImage(q.o, i % 4 * 640, (i >> 2) * 384 + 24); g.fillStyle = q.reazione ? '#ffb347' : '#fff'; g.fillText(`${q.t.toFixed(1)} s · parla ${q.parla} · ${q.piano} su ${q.chi} · viso ${q.testa.toFixed(2)} petto ${q.petto.toFixed(2)}${q.reazione ? ' · REAZIONE' : ''}`, i % 4 * 640 + 8, (i >> 2) * 384 + 17) })
+  window.quadri = quadri; return { foglio: F.toDataURL('image/jpeg', 0.88), n: quadri.length, tagli: foto.map(({ o, ...q }) => q) }
+}
+/** Una bocca che parla da vicino: righe = persone, colonne = istanti della frase. dist in metri. */
+window.bocche = async (chi, frase, istanti, dist, lato = 0.45) => {
+  const L = 300, H = 330, F = tela(istanti.length * L, chi.length * (H + 22)), g = F.getContext('2d'); g.fillStyle = '#111'; g.fillRect(0, 0, 9999, 9999); g.font = '15px sans-serif'; r.setSize(L, H, false); tu.gruppo.rotation.y = 0
+  for (const [j, id] of chi.entries()) { seme = 11; const mio = id === 'bomba', persone = mio ? {} : { [id]: persona(id, 0, 0) }; tu.gruppo.visible = mio; for (const a of C.attori.values()) a.s.gruppo.visible = false; if (!mio) { await attendi(persone); persone[id].rotta = 0 }
+    const D = new Dialogo([[id, 'Eccomi.'], [id, frase], [id, 'Fine.']], { persone, tu: { x: 0, z: 0 } }); let i = 0; c.position.set(0, 1.6, -1); c.updateMatrixWorld()
+    for (let k = 0; k < 3000 && i < istanti.length && !D.finito; k++) { passo(D, persone, null); const R = D.riga; if (R?.testo !== frase || R.t / R.dura < istanti[i]) continue
+      const q = mio ? io : C.attori.get(persone[id].chi.id), O = q.occhio(new THREE.Vector3()), v = q.fronte(new THREE.Vector3()), a = Math.atan2(v.x, v.z) + (mio && dist < 0.3 ? 0.2 : lato), giu = dist < 0.3 ? 0.085 : 0.06, d = dist + 0.09; c.aspect = L / H; c.fov = 32; c.near = 0.02; c.position.set(O.x + Math.sin(a) * d, O.y - giu, O.z + Math.cos(a) * d); c.lookAt(O.x, O.y - giu, O.z); c.updateProjectionMatrix(); c.updateMatrixWorld(); r.render(s, c); g.drawImage(r.domElement, i * L, j * (H + 22) + 22); i++ }
+    g.fillStyle = '#fff'; g.fillText(`${id} a ${Math.round(dist * 100)} cm · «${frase}»`, 8, j * (H + 22) + 16); await dormi(1) }
+  c.near = 0.05; return F.toDataURL('image/jpeg', 0.92)
+}
+window.pronto = true
+</script>

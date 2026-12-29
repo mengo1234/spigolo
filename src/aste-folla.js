@@ -29,7 +29,7 @@ export function appoggiaAste(J) {
     if(!b?.piantato || b.d.y>=0)continue
     // Regola solo l'inclinazione. Una piccola apertura impedisce che
     // l'asta si sovrapponga al braccio quando il pugno è molto alto.
-    const d=b.d.clone().normalize(), y=max(-1.093,-b.p.y-.020)
+    const d=b.d.clone().normalize(), y=max(-1.093,-b.p.y-(b.rialzoPista ?? .020))
     const r=sqrt(ASTA*ASTA-y*y), x=d.x*r/(Math.hypot(d.x,d.z)||1)
     // In coda la corsia vicina deve restare libera.
     const lato=Math.max(-.116,Math.min(.116,x))
