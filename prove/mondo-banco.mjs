@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { mkdirSync, writeFileSync } from 'node:fs'
 
 // Eseguita nel browser dopo il primo morso. Sistema di riferimento di VisoMio.labbra.
-function riprendi() {
+async function riprendi() {
   const { scena:sc, S } = window.__s
   const { c, r, tu } = sc
   const z = window.merenda, v = z.viso
@@ -28,39 +28,86 @@ function riprendi() {
   c.updateProjectionMatrix()
   const tela = r.domElement, ctx = document.createElement('canvas').getContext('2d',{willReadFrequently:true})
   ctx.canvas.width = ctx.canvas.height = 96
-  function scatto(nome,angolo) {
+  async function scatto(nome,angolo) {
     c.position.copy(mira).add(c.position.clone().set(Math.sin(angolo),0,Math.cos(angolo)).transformDirection(M).multiplyScalar(.69))
     c.lookAt(mira)
     c.updateMatrixWorld()
     const q = labbra.clone().project(c)
     if (!(Math.abs(q.x)<.7 && Math.abs(q.y)<.7 && Math.abs(q.z)<1)) throw Error('Labbra fuori campo')
     const x = Math.round((1+q.x)*tela.width/2), y = Math.round((1-q.y)*tela.height/2)
-    function zona() {
+    const gl = r.getContext()
+    const dati = window.diagnosiBanco = { nome, angolo, labbra:[x,y], t:z.ora.t,
+      tempoViso:v.t, apertura, camera:c.matrixWorld.toArray(), matrici:M.toArray(),
+      errori:[], disegni:[], inquadratura:[tela.width,tela.height] }
+    function stato(fase) {
+      const errore = gl.getError()
+      if (errore) dati.errori.push({fase,errore})
+      if (gl.isContextLost()) throw Error('Contesto perso in '+fase)
+    }
+    function zona(fase) {
+      if (r.getRenderTarget() || gl.getParameter(gl.READ_FRAMEBUFFER_BINDING))
+        throw Error('Lettura fuori dallo schermo in '+fase)
+      ctx.clearRect(0,0,96,96)
       ctx.drawImage(tela,x-48,y-48,96,96,0,0,96,96)
-      return ctx.getImageData(0,0,96,96).data
+      const canvas = ctx.getImageData(0,0,96,96).data
+      const gpu = new Uint8Array(96*96*4)
+      // L'origine di readPixels è in basso. Si confrontano due letture
+      // con lo stesso orientamento per ciascuna sorgente.
+      gl.readPixels(x-48,tela.height-y-48,96,96,gl.RGBA,gl.UNSIGNED_BYTE,gpu)
+      stato(fase)
+      return {canvas,gpu}
     }
-    // Il solo draw della testa non esclude un ostacolo davanti alla bocca.
-    let disegnata = false
-    const dopo = testa.onAfterRender
-    testa.onAfterRender = function(...args) {
-      if (args[2] === c) disegnata = true
-      dopo.apply(this,args)
+    const differenza = (a,b) => {
+      let pixel=0
+      for(let j=0;j<a.length;j+=4)
+        if(Math.abs(a[j]-b[j])+Math.abs(a[j+1]-b[j+1])+Math.abs(a[j+2]-b[j+2])>45)pixel++
+      return pixel
     }
-    try { sc.ritrae(); sc.ritrae() } finally { testa.onAfterRender = dopo }
-    if (!disegnata || r.getContext().isContextLost()) throw Error('Volto non renderizzato')
-    const jpeg = tela.toDataURL('image/jpeg',.965).split(',')[1], con = zona()
+    const diretto=r.renderBufferDirect, G=sc.guardia
+    const inizio=performance.now()
+    let passata=0, consecutive=0
+    // Osserva il contatore a valle di Guardia sul bersaglio principale.
+    // onAfterRender scatta anche se il materiale è ancora in coda.
+    r.renderBufferDirect=function(camera,scena,geometria,materiale,oggetto,gruppo){
+      if(oggetto!==testa || camera!==c || scena!==G.ora || !G.viva)
+        return diretto.apply(this,arguments)
+      const n=r.info.render.calls, target=r.getRenderTarget()
+      const esito=diretto.apply(this,arguments)
+      if(r.info.render.calls>n && target===G.dove)dati.disegni.push(passata)
+      return esito
+    }
+    try {
+      stato('entrata')
+      while(consecutive<2 && passata<60 && performance.now()-inizio<15000){
+        await new Promise(resolve=>window.requestAnimationFrame(resolve))
+        passata++
+        sc.disegna(0)
+        stato('testa '+passata)
+        consecutive=dati.disegni.at(-1)===passata ? consecutive+1 : 0
+      }
+    } finally { r.renderBufferDirect=diretto }
+    dati.passate=passata
+    dati.coda=[G.fila.length,G.corso.length]
+    if(!window.fermaBanco || z.ora.t!==dati.t || v.t!==dati.tempoViso || testa.morphTargetInfluences[0]!==apertura)
+      throw Error('Posa del morso cambiata durante la cattura')
+    const con=zona('visibile')
+    const jpeg = dati.jpeg = tela.toDataURL('image/jpeg',.965).split(',')[1]
     let senza
-    try { testa.visible = false; sc.ritrae(); senza = zona() }
-    finally { testa.visible = true }
-    let pixel = 0
-    for (let j=0;j<con.length;j+=4)
-      if (Math.abs(con[j]-senza[j])+Math.abs(con[j+1]-senza[j+1])+Math.abs(con[j+2]-senza[j+2]) > 45) pixel++
-    if (pixel < 900 || !jpeg) throw Error('Visibilità insufficiente vicino alle labbra in ' + nome + ' ' + pixel)
-    return { nome, jpeg, pixel, labbra:[x,y], angolo }
+    try {
+      testa.visible=false
+      sc.disegna(0)
+      senza=zona('controllo')
+    } finally { testa.visible=true; sc.disegna(0) }
+    stato('ripristino')
+    const pixel=dati.pixel=differenza(con.canvas,senza.canvas)
+    dati.pixelGPU=differenza(con.gpu,senza.gpu)
+    if(consecutive<2 || dati.errori.length || pixel<900 || dati.pixelGPU<900 || !jpeg)
+      throw Error('Visibilità insufficiente vicino alle labbra in '+nome+' '+pixel+' GPU '+dati.pixelGPU+' GL '+JSON.stringify(dati.errori))
+    return { ...dati }
   }
   try {
     return { fase:S.fase, gesto:v.nome, t:z.ora.t, morsi:z.ora.morsi, apertura,
-      tela:[tela.width,tela.height], viste:[scatto('fronte',0),scatto('tre-quarti',-Math.PI/4)] }
+      tela:[tela.width,tela.height], viste:[await scatto('fronte',0),await scatto('tre-quarti',-Math.PI/4)] }
   } finally {
     c.position.copy(prima.position)
     c.quaternion.copy(prima.quaternion)
@@ -111,6 +158,9 @@ async function foto(versione) {
     args:['--enable-gpu','--ignore-gpu-blocklist','--mute-audio','--use-angle='+(process.env.ANGOLO ?? 'metal')] })
   try {
     const p = await browser.newPage(), errori = []
+    p.on('console',m=>{
+      if(/WebGL|GL_INVALID|shader error|context lost/i.test(m.text()))console.log('[banco GL]',m.text().slice(0,400))
+    })
     p.on('pageerror', e => { errori.push(e.message); console.error(e.message) })
     p.setDefaultTimeout(90000)
     await p.setViewport({width:1600,height:900,deviceScaleFactor:1})
@@ -169,6 +219,14 @@ async function foto(versione) {
       writeFileSync(base+'.json',JSON.stringify(dati,null,2)+'\n')
       console.log(dati)
     } catch (e) {
+      const d=await p.evaluate(()=>window.diagnosiBanco).catch(()=>null)
+      if(d){
+        const base='prove/uscite/mondo/'+versione+'-banco-diagnosi'
+        mkdirSync('prove/uscite/mondo',{recursive:true})
+        if(d.jpeg)writeFileSync(base+'.jpg',Buffer.from(d.jpeg,'base64'))
+        delete d.jpeg
+        writeFileSync(base+'.json',JSON.stringify(d,null,2)+'\n')
+      }
       console.error('[banco] errore',e.message,await p.evaluate(statoBanco).catch(() => null))
       throw e
     } finally {
