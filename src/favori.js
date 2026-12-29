@@ -76,13 +76,14 @@ function pronti() { return (pezzi ??= Promise.all([import('./sopravvivi.js'), im
 const ORLO = [0.1235, 0.0345], X = new THREE.Vector3(1, 0, 0), UNO = new THREE.Vector3(1, 1, 1), LAB = new THREE.Vector3(0, 1.6, -0.12), P1 = new THREE.Vector3(), P2 = new THREE.Vector3(), Q1 = new THREE.Quaternion(), Q2 = new THREE.Quaternion(), EU = new THREE.Euler(), S1 = new THREE.Vector3(), N1 = new THREE.Matrix4(), OUT = { p: new THREE.Vector3(), q: new THREE.Quaternion() }, DURA = 5.6, PRENDE = 0.6, RENDE = 4.7
 /** La bevuta (o l'inchino di chi si scusa) passa sopra la posa dello zaino, solo finché dura: poi lo zaino torna com'era.
  *  D: chi va a piedi (a-piedi.js). Finché dura la posa è quella «semplice», come quando si mangia: con l'altra le braccia non le comanda nessuno da qui. */
+const GIU = { sopraS: [-0.16, -0.98, 0.04], sottoS: [-0.04, -0.96, 0.26], sopraD: [0.16, -0.98, 0.04], sottoD: [0.04, -0.96, 0.26] }
 const BEVI = {
-  O: null, z: null, t: 0, che: null, h: { p: new THREE.Vector3(), q: new THREE.Quaternion(), k: 0, polo: new THREE.Vector3(0.8, -0.75, 0.1), presa: BERE },
+  O: null, z: null, t: 0, che: null, h: { p: new THREE.Vector3(), q: new THREE.Quaternion(), k: 0, polo: new THREE.Vector3(0.35, -1, 0.1), presa: BERE },
   parte(z, che, O = null, D = null) { if (this.z) return false; const io = this; if (D) { const era = D.semplice; D.semplice = () => true; this.rimetti = () => { D.semplice = era } } const N = Object.getPrototypeOf(z); Object.assign(this, { z, che, O, t: 0, preso: false }); z.apri = () => null; z.posa = function (p, avanti) { return io.vesti(N.posa.call(this, p, avanti), this) }; z.segui = function (tu) { N.segui.call(this, tu); io.segui(tu) }; return true },
   via() { const z = this.z; if (!z) return; this.rimetti?.(); this.rimetti = null; this.modello?.removeFromParent(); delete z.posa; delete z.segui; delete z.apri; if (this.che === 'beve') z.viso?.finisce(); z.peso = 0; this.z = this.O = this.che = null },
   k() { return sale(0, 0.4, this.t) * (1 - sale(this.che === 'beve' ? DURA - 0.4 : 1.5, this.che === 'beve' ? DURA : 2, this.t)) },
   vesti(p, z) {
-    const k = this.k(), t = this.t; if (k < 0.001) return p; const m = (a, b) => a.map((v, j) => v + (b[j] - v) * k), via = (n, d) => { p.braccia[n] = m(p.braccia[n], d) }; p.braccia = { ...p.braccia }; z.peso = Math.max(z.peso, k); p.uovo = (p.uovo ?? 0) * (1 - k)
+    const k = this.k(), t = this.t, m = (a, b) => a.map((v, j) => v + (b[j] - v) * k), via = (n, d) => { p.braccia[n] = m(p.braccia[n], d) }; p.braccia = { ...p.braccia, ...GIU }; z.peso = 1; /* si parte e si torna con le braccia lungo i fianchi, non in posa da sci */ p.uovo = (p.uovo ?? 0) * (1 - k)
     if (this.che === 'scusa') { const g = Math.sin(Math.PI * lim((t - 0.25) / 1.2, 0, 1)); p.testaS = (p.testaS ?? 0) - 24 * g; p.bustoAvanti = (p.bustoAvanti ?? 0) + 13 * g; via('sopraD', [0.42, -0.82, 0.38]); via('sottoD', [-0.75, 0.42, 0.5]); return p } // la mano sul petto, la testa giù
     if (this.che === 'paga') { via('sopraD', [0.2, -0.6, 0.78]); via('sottoD', [-0.05, -0.05, 1]); return p }
     const su = this.su(); via('sopraD', [0.3, -0.6, 0.74]); via('sottoD', [-0.45, 0.45, 0.77]); p.testaS = (p.testaS ?? 0) + 15 * su; p.sparisce = [p.sparisce?.[0] ?? 0, Math.max(p.sparisce?.[1] ?? 0, k)]; p.ciondola = [0, k]; p.mani = [p.mani?.[0], t > 0.2 ? BERE : 'tesa']

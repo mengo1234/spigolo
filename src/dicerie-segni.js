@@ -104,7 +104,7 @@ export function amico(P, p, bene, bicchiere) {
 }
 /** Chi sta ai rifugi. Da chiamare dopo la posa e prima di quadro(), per chi non ha un copione suo. */
 export function presenza(P, p, dt) {
-  if (p.d.recita || !A) return; const g = p.gruppo, c = p.corpo, dx = g.eroe.x - c.x, dz = g.eroe.z - c.z, d2 = dx * dx + dz * dz, W = giro(P, p); if (segni(P, p, dt)) return
+  if (p.d.recita || !A) return; const g = p.gruppo, c = p.corpo, dx = g.eroe.x - c.x, dz = g.eroe.z - c.z, d2 = dx * dx + dz * dz, W = giro(P, p); if (Favori.offerta(P)?.p !== p && segni(P, p, dt)) return // chi ti porge il bicchiere non si mette a raccontare
   let V = VISTI.get(p); if (d2 > 100 || p.rif.stato !== 'festa' || p.allarme || p.rif.bambino) { if (!V || V.f < 0.01 && V.sorriso < 0.01 && !V.rea) return } if (!W.D.size && !A.mondoDi(P).memoria.size && !V?.rea) return
   V ??= visto(p); const M = A.mondoDi(P), dist = Math.sqrt(d2), a = gira(Math.atan2(dx, dz) - c.giro), T = c.T
   if ((V.pausa -= dt) <= 0 && d2 < 100) { // cinque volte al secondo si pensa, a ogni fotogramma si muove
