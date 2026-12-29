@@ -3,7 +3,7 @@
 // I suoni li fa strumenti/incidi-luoghi.py. Nei momenti forti il fondo si ritira: in volo, dopo una caduta.
 import { VENTO } from './vento.js'
 import { formati } from './incisioni.js'
-import { Eco } from './eco.js'
+import { Eco, aBlocchi } from './eco.js'
 import tagli from './luoghi-tagli.json' with { type: 'json' }
 const limita = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), liscio = (a, b, x) => { const t = limita((x - a) / (b - a)); return t * t * (3 - 2 * t) }, tra = (a, b) => a + (b - a) * Math.random(), uno = (L) => L[Math.random() * L.length | 0]
 const VERSI = Array.from({ length: 8 }, (_, k) => [Math.sin(k * Math.PI / 4), Math.cos(k * Math.PI / 4)]), CAMPANILE = [516, -1424]
@@ -25,7 +25,7 @@ class Letto {
     if (x < 0.004) { if (!this.s) return; if (this.x) { this.x = 0; this.g.gain.setTargetAtTime(0, t, k); this.zitto = t + 4 * k + 6 } else if (t > this.zitto) { this.s.stop(); for (const n of [this.s, this.f, this.g, this.p]) n.disconnect(); this.s = null; if (L.memoria > 3) { this.buf = null; this.chiesto = false; L.memoria-- } } return }
     if (!this.buf) { if (!this.chiesto) { this.chiesto = true; L.apri(this.nome, 2).then((b) => { this.buf = b; if (b) L.memoria++; else this.riprova = c.currentTime + 30 }) } else if (this.riprova && t > this.riprova) { this.riprova = 0; this.chiesto = false } return }
     if (!this.s) {
-      this.s = c.createBufferSource(); this.f = c.createBiquadFilter(); this.g = c.createGain(); this.p = c.createStereoPanner(); const giro = tagli.giri[this.nome]; this.s.buffer = this.buf; this.s.loop = true; this.s.loopStart = tagli.testa; this.s.loopEnd = tagli.testa + giro
+      this.s = c.createBufferSource(); this.f = aBlocchi(c.createBiquadFilter()); this.g = c.createGain(); this.p = c.createStereoPanner(); const giro = tagli.giri[this.nome]; this.s.buffer = this.buf; this.s.loop = true; this.s.loopStart = tagli.testa; this.s.loopEnd = tagli.testa + giro
       this.f.type = 'lowpass'; this.f.frequency.value = this.hz = taglio; this.g.gain.value = 0; this.p.pan.value = this.lato = lato; this.s.connect(this.f).connect(this.g).connect(this.p).connect(this.nome === 'stube' ? L.s.g : L.s.letti); this.s.start(t, tagli.testa + Math.random() * giro)
     }
     if (Math.abs(x - this.x) > 0.04 * Math.max(this.x, 0.01)) { this.x = x; this.g.gain.setTargetAtTime(x, t, k) }
@@ -135,7 +135,9 @@ export class Luoghi {
     // correndo l'aria nelle orecchie copre il posto: lo si lascia sotto, senza spegnerlo
     const lascia = fuori * (1 - 0.45 * liscio(5, 20, v)) * (mezzo ? 0.5 : 1), aria = { cresta: 0.4 + 0.75 * tira, bosco: 0.6 + 0.6 * tira, conca: 1, paese: 1 - 0.6 * limita((M.festa?.forza ?? 0) * 3) }, taglio = cabina ? 620 : 12000
     for (const n of NOMI) this.letti[n].vai(FORZA[n] * P[n] * aria[n] * lascia * (cabina ? 0.7 : 1), salto ? 0.25 : 0.9, 0, taglio)
-    this.letti.stube.vai(FORZA.stube * this.dentro, this.dentro ? 0.35 : 0.12)
+    // da fuori la gente del rifugio si sente attraverso il muro: bassa, sorda, dalla parte della casa
+    let casa = 1e9, H = null; if (!this.dentro) for (const h of M.case ?? []) { const r = Math.hypot(h.p[0] - d.x, h.p[1] - d.z); if (r < casa) { casa = r; H = h.p } }
+    this.letti.stube.vai(this.dentro ? FORZA.stube : casa < 45 && !sale ? 0.26 * lascia * (1 - liscio(12, 45, casa)) : 0, this.dentro ? 0.35 : 0.2, H && casa < 45 ? this.verso(H[0], H[1]) * liscio(3, 12, casa) : 0, this.dentro ? 12000 : 650)
     let D = 1e9, q = null; this.fune = 1e9; for (const i of M.impianti ?? []) { for (const p of [i.valle, i.monte]) { const r = Math.hypot(p[0] - d.x, p[1] - d.z); if (r < D) { D = r; q = p } } const a = d.x - i.valle[0], b = d.z - i.valle[1], s = a * i.ux + b * i.uz; if (s > 0 && s < i.L) this.fune = Math.min(this.fune, Math.abs(a * i.uz - b * i.ux)) }
     this.letti.stazione.vai(D < 110 ? FORZA.stazione * lascia * (1 - liscio(50, 110, D)) / (1 + D / 11) : 0, 0.3, q ? this.verso(q[0], q[1]) * liscio(3, 12, D) : 0, cabina ? 700 : 900 + 9000 * Math.exp(-D / 35))
     this.risponde(salto); if (this.dentro) return

@@ -1,6 +1,7 @@
 // Gli strati continui della discesa: vento, neve, lamina, raschio, fresca e cassa della tavola.
 // Un giro di tre secondi che si ripete l'orecchio lo impara subito. Qui ogni strato pesca pezzi di rumore da punti a caso
 // di una traccia di sei secondi, a velocità appena diverse, e li sfuma uno nell'altro: non torna mai uguale.
+import { aBlocchi } from './eco.js'
 const TAU = Math.PI * 2, fra = (a, b) => a + (b - a) * Math.random(), limita = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), liscio = (x) => { x = limita(x); return x * x * (3 - 2 * x) }
 const SALE = Float32Array.from({ length: 33 }, (_, i) => Math.sin(i / 32 * Math.PI / 2)), SCENDE = SALE.slice().reverse() // a potenza costante: l'incrocio non si sente
 const SUONA = 0.0006
@@ -22,7 +23,7 @@ const strappi = (d, R) => { let resta = 0, forza = 0, e = 0, su = 0; const sale 
 class Strato {
   constructor(c, traccia, filtri, uscita, lato = 0) {
     Object.assign(this, { c, traccia, passo: 1, fino: -1, vive: [], livello: 0 })
-    this.f = filtri.map(([tipo, hz, Q]) => { const k = c.createBiquadFilter(); k.type = tipo; k.frequency.value = hz; k.Q.value = Q; return k }); this.k = this.f[0]
+    this.f = filtri.map(([tipo, hz, Q]) => { const k = c.createBiquadFilter(); k.type = tipo; k.frequency.value = hz; k.Q.value = Q; return aBlocchi(k) }); this.k = this.f[0]
     this.g = c.createGain(); this.g.gain.value = 0; [...this.f, this.g].reduce((a, b) => a.connect(b))
     if (lato) { const p = c.createStereoPanner(); p.pan.value = lato; this.g.connect(p).connect(uscita) } else this.g.connect(uscita)
   }
