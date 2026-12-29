@@ -115,7 +115,14 @@ function taglioCalzoni(q) {
   // Il perno resta a 498 mm e la pezza anteriore conserva i suoi pesi.
   // snoda concentra la rotazione al centro. Distribuiscila su un tratto
   // più lungo, sfumando verso il rialzo della cucitura interna.
-  const piega = .30 * (quota - .498) * G(quota, .498, .135) * posteriore * S(.030, .085, x)
+  // Lascia spazio al lembo interno quando coscia e polpaccio si chiudono.
+  // Il rialzo del cavallo dipende da x. Accompagna il rientro della tela
+  // anticipando la distribuzione della rotazione verso la cucitura.
+  const incavo = posteriore * S(.37, .43, quota) * (1 - S(.57, .63, quota))
+  p[0] += lato * .004 * incavo * G(quota, .498, .075) * G(x, .050, .035) * S(0, .030, x)
+  const presaRotula = S(.030, .085, x)
+  const piega = .30 * (quota - .498) * G(quota, .498, .135)
+    * (posteriore * presaRotula + incavo * (S(0, .090, x) - presaRotula))
   const tibia = 1 - S(.311, .685, quota - piega)
   const bacino = .47 * S(.63, .902, quota) + .086 * vita
   const ponte = .5 * (1 - S(0, .069, x)) * S(.54, .69, quota)
