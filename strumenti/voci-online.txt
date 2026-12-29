@@ -1,5 +1,5 @@
 # Che cosa fanno le macchine di GitHub (.github/workflows/voci.yml). Cambiare questo file e spingere fa partire il lavoro.
-# quattro N: le ultime 24 dubbie. due N: le 262 battute nuove della gente, i Krampus, e le dubbie del primo giro con più prese. gente N: un ventesimo delle frasi di chi non ha un nome, dei carabinieri del fermo e di Bomba in giro. cerca N: prova 160 timbri diversi (giro 52409626568, cinque macchine). prove: rifà alcuni personaggi. storia N: un dodicesimo delle battute della storia. rifai N: le battute dubbie di storie, con più prese. passanti N: un ventesimo delle 2094 frasi di tutti i giorni dei sei passanti. storie N: lo stesso per le 554 battute delle storie nuove, dei passanti e delle prove in pista. scena: incide strumenti/scena-prova.json.
+# lite N: le frasi della lite dei Krampus. quattro N: le ultime 24 dubbie. due N: le 262 battute nuove della gente, i Krampus, e le dubbie del primo giro con più prese. gente N: un ventesimo delle frasi di chi non ha un nome, dei carabinieri del fermo e di Bomba in giro. cerca N: prova 160 timbri diversi (giro 52409626568, cinque macchine). prove: rifà alcuni personaggi. storia N: un dodicesimo delle battute della storia. rifai N: le battute dubbie di storie, con più prese. passanti N: un ventesimo delle 2094 frasi di tutti i giorni dei sei passanti. storie N: lo stesso per le 554 battute delle storie nuove, dei passanti e delle prove in pista. scena: incide strumenti/scena-prova.json.
 set -eo pipefail
 mkdir -p uscita
 case "$1" in
@@ -19,4 +19,5 @@ case "$1" in
   due) python strumenti/timbri.py incidi /tmp/modello strumenti/battute-gente-due.json uscita/due "$2" 20 | tee "uscita/due-$2.txt"; python strumenti/timbri.py incidi /tmp/modello strumenti/battute-gente.json uscita/rifai "$2" 20 strumenti/battute-gente-rifai.json | tee "uscita/rifai-$2.txt" ;;
   tre) python strumenti/timbri.py incidi /tmp/modello strumenti/battute-gente-tre.json uscita/tre "$2" 20 strumenti/battute-gente-tre-rifai.json | tee "uscita/tre-$2.txt" ;;
   quattro) python strumenti/timbri.py incidi /tmp/modello strumenti/battute-gente-quattro.json uscita/quattro "$2" 20 strumenti/battute-gente-quattro-rifai.json | tee "uscita/quattro-$2.txt" ;;
+  lite) python strumenti/timbri.py incidi /tmp/modello strumenti/battute-krampus-lite.json uscita/lite "$2" 20 | tee "uscita/lite-$2.txt" ;;
 esac
