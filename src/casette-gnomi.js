@@ -138,7 +138,7 @@ function ceppo(B, C, l) {
     B.angolo = .75 + i * (TAU - 1.5) / 6 + .055 * sin(i + C.seme)
     B.asta([0, .48, .78], [.09, -.29, 1.57], .24, 0x63402b, l ? 9 : 5, .127)
     if (l) B.asta([0, .46, .92], [.09, -.14, 1.56], .12, NEVE, 10, .07)
-    B.sfera(.015, .034, 1.34, .27, .16, .31, NEVE, l ? 9 : 5)
+    neveSpalata(B, .015, -.04, 1.34, .26, .23, .29, C.seme + i * 2.7, l, [6, 10, 14][l])
   }
   B.angolo = 0
 }
@@ -255,8 +255,8 @@ function gradino(B, z, y, w, h, d, seme, l) {
 }
 
 // Neve buttata con la pala: bassa, larga, mai tonda. L'orlo finisce sotto il manto.
-function neveSpalata(B, x, y, z, rx, ry, rz, seme, l) {
-  const n = [8, 14, 22][l], gobbe = (a) => 1 + .16 * sin(2 * a + seme) + .11 * sin(3 * a - seme * 1.7) + .06 * cos(5 * a + seme * 2.3)
+function neveSpalata(B, x, y, z, rx, ry, rz, seme, l, n = [8, 14, 22][l]) {
+  const gobbe = (a) => 1 + .16 * sin(2 * a + seme) + .11 * sin(3 * a - seme * 1.7) + .06 * cos(5 * a + seme * 2.3)
   B.tornio(n, [[1.06, -.35, OMBRA, .95], [1, .06, 0xe6eefa], [.86, .36, NEVE], [.64, .66, NEVE], [.36, .90, NEVE], [0, .98, NEVE]].filter((_, j) => l || j % 2 || !j), (a, r, h) => {
     const k = r * gobbe(a), alto = h * (1 + .18 * r * sin(3 * a + seme * 3) + .12 * r * cos(4 * a - seme))
     return [x + rx * k * sin(a), y + ry * alto, z + rz * k * cos(a)]
