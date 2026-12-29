@@ -82,10 +82,11 @@ try {
       if (o.auto !== undefined) { const p = M.paese.macchine.posti.find((p) => p.k === o.auto && !p.chi); if (!p) return null; const e = p.m.elements; return posa(e[12], e[13], e[14], Math.atan2(e[8], e[10])) }
       if (o.pattuglia) { const q = S.gente.percorsi.filter((o) => o.lunga > 500)[0], [x, z] = q.p(220), [u, w] = q.p(224), yaw = Math.atan2(u - x, w - z); T.moto?.togli(); T.moto = new T.Motoslitta(M.scena, (a, b) => M.altezza(a, b)); T.moto.passo(1 / 30, { x, z, yaw, v: 0, curva: 0 }); return posa(x, M.altezza(x, z), z, yaw) }
     }
+    T.calma = () => { if (sc.guardia && !sc.guardia.libera) { T.zitta = 0; return false } if (T.auto && !M.paese.macchine.maglie) return false; return (T.zitta = (T.zitta ?? 0) + 1) > 4 }
     T.Motoslitta = (await import('/src/mezzi.js')).Motoslitta
     /** Si va all'oggetto: chi gioca sta qualche metro dietro la camera, poi si aspetta che la scorta abbia finito di costruire. */
     T.vai = async (q, da) => { const v = q.punto(da), dx = v[0] - q.x, dz = v[2] - q.z, l = Math.hypot(dx, dz) || 1, k = (l + 3) / l; T.metti(q.x + dx * k, q.z + dz * k, Math.atan2(-dx, dz)); d.v = 0; let calmi = 0; return T.muto(420, (i) => { d.v = 0; calmi = SC.coda ? 0 : calmi + 1; return i > 12 && calmi > 8 }) }
-    T.scatta = async (n = 3) => { for (let i = 0; i < n; i++) { d.v = 0; T.passo(); await new Promise((r) => setTimeout(r, 15)) } sc.disegna(0); const I = sc.r.info, jpg = sc.r.domElement.toDataURL('image/jpeg', 0.92), k = document.createElement('canvas'); k.width = 32; k.height = 18; const x = k.getContext('2d'); x.drawImage(sc.r.domElement, 0, 0, 32, 18); const v = x.getImageData(0, 0, 32, 18).data; let luce = 0; for (let i = 0; i < v.length; i += 4) luce = Math.max(luce, v[i], v[i + 1], v[i + 2]); return { jpg, nera: luce < 24 || sc.r.getContext().isContextLost(), triangoli: I.render.triangles, chiamate: I.render.calls, ...(window.__conto?.(I) ?? { geometrie: I.memory.geometries, trame: I.memory.textures }) } }
+    T.scatta = async (n = 3) => { for (let i = 0; i < n; i++) { d.v = 0; T.passo(); await new Promise((r) => setTimeout(r, 15)) } for (let i = 0; i < 150 && !T.calma(); i++) { d.v = 0; T.passo(); await new Promise((r) => setTimeout(r, 25)) } /* la guardia prepara un programma per fotogramma: prima di allora i pezzi nuovi mancano */ sc.disegna(0); const I = sc.r.info, jpg = sc.r.domElement.toDataURL('image/jpeg', 0.92), k = document.createElement('canvas'); k.width = 32; k.height = 18; const x = k.getContext('2d'); x.drawImage(sc.r.domElement, 0, 0, 32, 18); const v = x.getImageData(0, 0, 32, 18).data; let luce = 0; for (let i = 0; i < v.length; i += 4) luce = Math.max(luce, v[i], v[i + 1], v[i + 2]); return { jpg, nera: luce < 24 || sc.r.getContext().isContextLost(), triangoli: I.render.triangles, chiamate: I.render.calls, ...(window.__conto?.(I) ?? { geometrie: I.memory.geometries, trame: I.memory.textures }) } }
   })
   const salva = (nome, r) => { if (r.nera) throw new Error('foto nera: ' + nome); delete r.nera; writeFileSync(`${cartella}/${nome}.jpg`, Buffer.from(r.jpg.split(',')[1], 'base64')); delete r.jpg; misure[nome] = r }
   // quanto pesano i modelli, senza disegnarli: triangoli per grado
@@ -99,7 +100,7 @@ try {
     const [dove, camere] = OGGETTI[n], t = Date.now(); let prima = true
     for (const [vista, [da, a, fov]] of Object.entries(camere)) {
       const r = await p.evaluate(async (dove, da, a, fov, nuovo) => {
-        if (nuovo) T.ora = T.trova(dove); const q = T.ora; if (!q) return null; const A = q.punto(da), B = q.punto(a); A[1] = Math.max(A[1], T.M.altezza(A[0], A[2]) + 0.18); T.fissa = { da: A, a: B, fov }; const passi = await T.vai(q, da); return { passi, ...await T.scatta(nuovo ? 6 : 3) }
+        if (nuovo) { T.ora = T.trova(dove); T.auto = dove.auto !== undefined } const q = T.ora; if (!q) return null; const A = q.punto(da), B = q.punto(a); A[1] = Math.max(A[1], T.M.altezza(A[0], A[2]) + 0.18); T.fissa = { da: A, a: B, fov }; const passi = await T.vai(q, da); return { passi, ...await T.scatta(nuovo ? 6 : 3) }
       }, dove, da, a, fov, prima); prima = false
       if (!r) { manca.push(n); break } salva(`${n}-${vista}`, r)
     }
@@ -114,6 +115,9 @@ try {
       for (let k = 0; k < 3; k++) { await T.muto(600, () => { T.d.v = 0 }); await gira(); conta(`fermo ${(k + 1) * 20} s`) }
       return out
     }, 6)
+    misure['posa-moto'] = await p.evaluate(() => { // quanto la neve sale sopra i pattini e il cingolo delle moto ferme: metri sopra il piano su cui sono posate
+      const { M, SC } = T, out = []; for (const n of ['motoslitta', 'slitta-montagna0', 'slitta-sportiva0', 'gatto0']) for (const e of SC.serie.get(n)?.lista ?? []) { const s = Math.sin(e.giro), c = Math.cos(e.giro), H = (a, v) => M.altezza(e.x + a * c + v * s, e.z - a * s + v * c), gx = (H(0.9, 0) - H(-0.9, 0)) / 1.8, gz = (H(0, 0.9) - H(0, -0.9)) / 1.8; out.push([n, Math.round(e.x), Math.round(e.z), +(H(0, 0) - e.y).toFixed(3), ...[[0.56, 0.8], [-0.56, 0.8], [0, -1.1], [0.375, -0.4], [-0.375, -0.4]].map(([a, v]) => +(H(a, v) - e.y - a * gx - v * gz).toFixed(3))]) } return out
+    }); console.log('posa', JSON.stringify(misure['posa-moto']))
     const c0 = giri[5].chi, c1 = giri[17].chi; misure['memoria-giri'] = { giri: giri.map(({ chi, ...q }) => q), cresciuti: Object.entries(c1).map(([k, n]) => [k, n - (c0[k] ?? 0)]).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]).slice(0, 15), fermo: Object.entries(giri.at(-1).chi).map(([k, n]) => [k, n - (c1[k] ?? 0)]).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]).slice(0, 10) }; console.table(misure['memoria-giri'].giri); console.log(JSON.stringify(misure['memoria-giri'].cresciuti)); console.log('fermo', JSON.stringify(misure['memoria-giri'].fermo))
   }
   // alla guida: la camera del gioco, poi quello che si vede dal posto di guida
