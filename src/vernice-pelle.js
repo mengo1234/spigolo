@@ -36,6 +36,5 @@ export function verniciabile(s, F, posto) {
   Object.assign(s.uniforms, F.U); const cambia = (da, poi) => { if (!s.fragmentShader.includes(da)) throw Error('vernice: ferite.js è cambiato, manca «' + da + '»'); s.fragmentShader = s.fragmentShader.replace(da, poi) }
   cambia('#include <common>', '#include <common>\nuniform float vernSu;\n' + ADDOSSO_GLSL)
   cambia('diffuseColor.rgb=insanguina(diffuseColor.rgb,fer);', `vernColora=vec4(0.); if(vernSu>.5){ vernAddosso(${posto},0); diffuseColor.rgb=mix(diffuseColor.rgb,vernColore(vernColora.rgb,vernAltezza,vernVecchia),vernColora.a); } diffuseColor.rgb=insanguina(diffuseColor.rgb,fer);`)
-  cambia('stoffa *= (1. - neve) * (1. - fer.x);', 'stoffa *= (1. - neve) * (1. - fer.x) * (1. - vernColora.a);')
-  cambia('#include <metalnessmap_fragment>', 'roughnessFactor=mix(roughnessFactor,vernRuvida(vernVecchia,vernAltezza),vernColora.a);\n#include <metalnessmap_fragment>') // dopo la ruvidità della tuta, che la riscrive
+  cambia('roughnessFactor=mix(roughnessFactor,mix(.42,.17,fer.y),fer.x*.9);', 'roughnessFactor=mix(roughnessFactor,vernRuvida(vernVecchia,vernAltezza),vernColora.a); stoffa*=1.-vernColora.a; roughnessFactor=mix(roughnessFactor,mix(.42,.17,fer.y),fer.x*.9);') // qui la tuta ha già detto dov'è stoffa
 }
