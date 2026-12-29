@@ -3,7 +3,7 @@
 import * as THREE from 'three'
 import { materiaNeve, pallaPigiata } from './palle-neve.js'
 import { limita } from './corpo.js'
-import { modello } from './armi-modelli.js'
+import { gela, modello } from './armi-modelli.js'
 import { cadi } from './caduta.js'
 import { bestie } from './armi.js'
 import { Gesti } from './gesti.js'
@@ -41,7 +41,7 @@ export function vola(q, dt, altezza) {
 /** L'onda dello scoppio: un velo tondo che sfuma da tutte e due le parti e sta coricato sul pendio. */
 function anello() { const g = new THREE.RingGeometry(0.5, 1, 72, 6).rotateX(-Math.PI / 2), p = g.attributes.position, c = new Float32Array(p.count * 4).fill(1); for (let i = 0; i < p.count; i++) { const r = (Math.hypot(p.getX(i), p.getZ(i)) - 0.5) / 0.5; c[i * 4 + 3] = r * r * Math.min(1, (1 - r) * 4) * 1.6 } g.setAttribute('color', new THREE.BufferAttribute(c, 4)); return g }
 export class Granate {
-  constructor({ mondo, suoni }) { Object.assign(this, { M: mondo, suoni, ho: null, volo: [], palle: [], gesti: new Gesti(), leve: [], pozze: [], botti: [], slavine: [], crateri: [], t: 0, braccio: 9, premuto: false, dx: 0, dy: 0, k: 0 }); this.alt = (x, z) => mondo.altezza(x, z) }
+  constructor({ mondo, suoni }) { Object.assign(this, { M: mondo, suoni, ho: null, volo: [], palle: [], gesti: new Gesti(), leve: [], pozze: [], botti: [], slavine: [], crateri: [], t: 0, braccio: 9, premuto: false, dx: 0, dy: 0, k: 0 }); this.alt = (x, z) => mondo.altezza(x, z); vivo.su('rifugio', (e) => { this.alCaldo = !!e.dentro }) }
   crea(scena, scena3) {
     if (this.pronto) return; this.pronto = true; this.scena = scena; this.fumo = new Fumo(scena); this.cortina = new Cortina(scena, this.alt)
     this.punti = new THREE.InstancedMesh(new THREE.SphereGeometry(0.045, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.85, toneMapped: false, depthTest: true }), 30); this.punti.frustumCulled = false; this.punti.count = 0; scena.add(this.punti)
@@ -84,7 +84,7 @@ export class Granate {
       if (q.id !== 'granataNeve' && Math.random() < dt * 26) this.fumo.lancia(FUMO, q.x, q.y + 0.06, q.z, caso(-0.2, 0.2), 0.5, caso(-0.2, 0.2), 0.05, 0.6, 0.75)
       if (q.t > q.miccia) { this.volo.splice(i, 1); q.g.visible = false; q.g.removeFromParent(); if (q.id === 'botti') this.accendi(q); else if (q.id === 'accecante') this.lampeggia(S, scena, az, q); else this.scoppia(S, scena, az, q.x, q.y, q.z, q.id) }
     }
-    this.leveInGiro(dt); this.ardono(S, dt, az); this.nevica(S, dt, scena, az); this.festaDiBotti(S, dt, az); this.scivola(S, dt, scena, az)
+    gela(dt, this.M.cielo?.h, this.M.nevicata?.addosso ?? 0, this.alCaldo, Math.min(1, (S.d.v ?? 0) / 25)); this.leveInGiro(dt); this.ardono(S, dt, az); this.nevica(S, dt, scena, az); this.festaDiBotti(S, dt, az); this.scivola(S, dt, scena, az)
   }
   /** Lampo, onda e fumo si spengono sempre, anche se sei su un mezzo o dentro una scena. */
   sfuma(dt) {

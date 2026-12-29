@@ -55,6 +55,10 @@ function consumato(m, nudo, forza = 1, lucido = 0.3) {
 
 /** Il freddo addosso alle armi: x = brina 0–1, y = neve posata sopra 0–1. Una manopola sola per tutte. */
 export const GELO = { value: new THREE.Vector2(0, 0) }
+/** Quanta brina e quanta neve vuole il tempo che fa. ora 0–24, addosso: la neve sulle persone (nevicata.js). Di notte e all'alba gela, a mezzogiorno resta solo nelle fessure in ombra. */
+export function geloDi(ora = 12, addosso = 0, caldo = false) { if (caldo) return [0, 0]; const sole = Math.max(0, Math.sin((ora - 6.5) / 11 * Math.PI)) * (ora > 6.5 && ora < 17.5 ? 1 : 0); return [Math.min(1, 0.72 - 0.60 * sole + 0.2 * addosso), Math.min(0.8, addosso * 0.85)] }
+/** A ogni quadro: la brina cresce in un paio di minuti, al caldo se ne va in venti secondi. mosso: quanto scuoti l'arma, che fa cadere la neve. */
+export function gela(dt, ora, addosso, caldo = false, mosso = 0) { const g = GELO.value, [b, posa] = geloDi(ora, addosso, caldo), n = posa * (1 - 0.6 * Math.min(1, mosso)); g.x += (b - g.x) * (1 - Math.exp(-dt / (b > g.x ? 45 : 7))); g.y += (n - g.y) * (1 - Math.exp(-dt / (n > g.y ? 25 : 4))); if (b < g.x && g.x < 0.004) g.x = 0; if (n < g.y && g.y < 0.004) g.y = 0; return g }
 /** La brina cresce a cristalli dalle fessure e sulle facce in alto; la neve si posa solo dove l'arma guarda in su. Con GELO a zero il ramo si salta. */
 function gelata(m) {
   const prima = m.onBeforeCompile, chiave = m.customProgramCacheKey?.() ?? ''
