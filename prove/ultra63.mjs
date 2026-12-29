@@ -46,11 +46,12 @@ try {
       await new Promise(r=>setTimeout(r,attesa*1000))
       const dati=F.dati()
       const intervalli=await F.conta(durata)
-      return {dati,fine:F.dati(),intervalli}
+      return {dati,fine:{...F.dati(),fase:window.__s.S.fase,nascosta:document.hidden,perso:window.__s.scena.r.getContext().isContextLost()},intervalli}
     },posto,Number(env.ATTESA),secondi)
     const c=conti(intervalli), q=intervalli.slice(2).filter(o=>o.t>0)
     if (!nativa(dati) || !nativa(fine)) throw Error('Dimensioni diverse in '+id+JSON.stringify({dati,fine}))
     writeFileSync(dir+id+'-'+env.MISURA+'.json',JSON.stringify({dati,fine,intervalli}))
+    if (q.length < 2) throw Error(id+" intervalli insufficienti "+JSON.stringify(fine))
     const ritmo=cadenza(q.map(o=>o.t)), lettureGPU=q.filter(o=>o.g>0).length
     const gpuValida=!!c.gpu && lettureGPU>=.8*c.quadri
     if (!gpuValida) { c.gpu=null; c.gpu99=null }
@@ -63,15 +64,17 @@ try {
   try {
     // Le terne a inquadratura ferma e in moto scaldano entrambe le versioni.
     await modalita(false)
-    env.VARIANTE63='1'
-    await esegui('prove/contrasto55.mjs')
-    const foto=leggi(base+'-foto')
-    for (const {dati,moto,terne} of foto) {
-      if (!nativa(dati)) throw Error('Foto fuori misura')
-      for (const t of terne) {
-        const {rgba,misure:[a,b,c]}=t
-        const ripetibile=a.chiamate===c.chiamate && a.triangoli===c.triangoli
-        log((moto?'moto':'fermo')+' '+JSON.stringify({ripetibile,rgba,triangoli:[a.triangoli,b.triangoli,c.triangoli]}))
+    if (env.SOLO_TEMPI !== '1') {
+      env.VARIANTE63='1'
+      await esegui('prove/contrasto55.mjs')
+      const foto=leggi(base+'-foto')
+      for (const {dati,moto,terne} of foto) {
+        if (!nativa(dati)) throw Error('Foto fuori misura')
+        for (const t of terne) {
+          const {rgba,misure:[a,b,c]}=t
+          const ripetibile=a.chiamate===c.chiamate && a.triangoli===c.triangoli
+          log((moto?'moto':'fermo')+' '+JSON.stringify({ripetibile,rgba,triangoli:[a.triangoli,b.triangoli,c.triangoli]}))
+        }
       }
     }
     // Chiudendo una sessione CDP Chrome può tornare alla misura della
@@ -84,7 +87,14 @@ try {
       window.__giro.regola('ultra','spento')
       window.__s.scena.dimensiona()
     })
-    out.dati=foto[0].dati
+    if (env.SOLO_TEMPI === '1') {
+      await p.evaluate(async posto=>{
+        await window.__giro.vai(posto)
+        await new Promise(r=>setTimeout(r,12000))
+      },posto)
+    }
+    out.dati=await p.evaluate(()=>window.__giro.dati())
+    if (!nativa(out.dati)) throw Error('Riscaldamento fuori misura')
     salva(out)
     for (let i=1;i<=serie;i++) {
       const tratti=[]
