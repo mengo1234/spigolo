@@ -89,17 +89,17 @@ export class Solchi {
     if (this.vuoto) { this.vuoto = false; this.m.visible = this.k.visible = true } // i programmi sono già pronti: scena.js li prepara anche per le cose nascoste
     this.memoria?.salva(this.testa, this.usa, this.visto); const prima = this.testa
     if (!T) { T = this.tratto = { o: { ...o }, da: this.testa }; const D = o.davanti ?? 0.9
-      if (o.aperto) { const q = { ...o, x: o.x - o.dx * 0.35, z: o.z - o.dz * 0.35 }; this.apre(q) } else { // si esce da un'altra buca
+      if (o.aperto) { const q = { ...o, x: o.x - o.dx * 0.35, z: o.z - o.dz * 0.35 }; q.falda = 0; T.nasce = 0; this.apre(q) } else { // si esce da un'altra buca
       this.chiusa(this.testa, o, -D - 0.12); this.testa = this.dopo(1) // si comincia con una parete: la neve era intera fino a qui
       for (const [a, k] of [[1, 0], [0.86, 0.7], [0.5, 1]]) { this.s += PASSO; this.sezione(this.testa, { ...o, x: o.x - o.dx * a * D, z: o.z - o.dz * a * D }, k, 0); this.testa = this.dopo(1) } } }
     const u = T.o, d = Math.hypot(o.x - u.x, o.z - u.z), quante = Math.floor(d / PASSO)
     for (let i = 1; i <= Math.min(quante, 18); i++) {
-      const f = i / Math.max(1, Math.min(quante, 18)) * (quante * PASSO / d), q = {}; for (const c in o) q[c] = u[c] + (o[c] - u[c]) * f
+      const f = i / Math.max(1, Math.min(quante, 18)) * (quante * PASSO / d), q = {}; for (const c in o) q[c] = u[c] + (o[c] - u[c]) * f; if (T.nasce < 1) q.falda = T.nasce = Math.min(1, T.nasce + 0.14) // nato in una buca: l'orlo cresce un po' per volta, senza lembi quadrati
       this.s += PASSO; this.sezione(this.testa, q, 1, 0); this.testa = this.dopo(1)
     }
     if (quante) T.o = { ...o, x: u.x + (o.x - u.x) * (quante * PASSO / d), z: u.z + (o.z - u.z) * (quante * PASSO / d) }
     // la parte viva: dai piedi alla punta, rifatta a ogni fotogramma
-    const D = o.davanti ?? 0.9, m = o.mucchio ?? 0, passo = this.s + Math.hypot(o.x - T.o.x, o.z - T.o.z), vivo = { ...o, viva: true }; for (let i = 0; i < DAVANTI; i++) { const a = D * [0, 0.4, 0.72, 0.9, 1][i], k = [1, 1, 0.9, 0.66, 0][i]; this.sezione(this.dopo(i), { ...vivo, s: passo + a, x: o.x + o.dx * a, z: o.z + o.dz * a, orlo: o.orlo * (1 - (o.molle ?? 0) * [0, 0.2, 0.45, 0.7, 1][i]) }, k, (o.mucchio ?? 0) * [0, 0.2, 0.7, 1, 0.8][i]) }
+    const D = o.davanti ?? 0.9, m = o.mucchio ?? 0, passo = this.s + Math.hypot(o.x - T.o.x, o.z - T.o.z), vivo = { ...o, viva: true, falda: T.nasce ?? 1 }; for (let i = 0; i < DAVANTI; i++) { const a = D * [0, 0.4, 0.72, 0.9, 1][i], k = [1, 1, 0.9, 0.66, 0][i]; this.sezione(this.dopo(i), { ...vivo, s: passo + a, x: o.x + o.dx * a, z: o.z + o.dz * a, orlo: o.orlo * (1 - (o.molle ?? 0) * [0, 0.2, 0.45, 0.7, 1][i]) }, k, (o.mucchio ?? 0) * [0, 0.2, 0.7, 1, 0.8][i]) }
     this.chiusa(this.dopo(DAVANTI), o, D + 0.12 + 1.2 * m)
     const v = this.dopo(DAVANTI + 1), e = this.dopo(DAVANTI + 2); this.schiaccia(v, e) // il posto vuoto fra la testa e la coda
     const primo = (prima - 1 + this.usa) % this.usa, quanti = Math.min(this.usa, (this.testa - prima + this.usa) % this.usa + DAVANTI + 4); this.normali(primo, quanti); this.manda(primo, quanti)
@@ -116,15 +116,16 @@ export class Solchi {
     const px = -o.dz, pz = o.dx, D = o.prof * forza, R = o.rotta, w = o.largo * (0.55 + 0.45 * forza), S = o.mezzo + w, s = (o.s ?? this.s) / PASSO, H = this.h, Q = this.q, P = this.P.array, A = this.D.array, mar = Math.min(4, this.margine(o.x, o.z)) /* come nel terreno: oltre 6 il manto la prende per neve scavata, e la scurisce */
     const dentro = Math.max(0, o.mezzo - w), due = dentro * 1.5 > D + 0.04, filo = Math.min(0.024, 0.007 + D * 0.3), dorso = dentro - D * 0.45 - 0.01 - 0.012 * (o.stretto ?? 0) * grumo(o.x * 9, o.z * 9) // filo: quanto sta sopra la neve il coperchio
     const V = this.v_ ??= [0, 0]; let colmo = 0
-    const st = o.stretto ?? 0; for (let lato = 0; lato < 2; lato++) {
+    const st = o.stretto ?? 0, falda = o.falda ?? 1; for (let lato = 0; lato < 2; lato++) {
       const v = lato ? 1 : -1, ciglio = this.in_piu(o.x + px * v * (S + 0.06), o.z + pz * v * (S + 0.06)),  gr = onda(s * 0.31, lato + 3), md = onda(s * 0.83, lato + 5), fi = caso(Math.floor(s), lato + 9) * 2 - 1, z = limita(R * (0.4 * gr + 0.34 * md + (0.24 + 0.35 * st) * fi), -0.68, 1), sb = st * 0.016 * (caso(Math.floor(s) * 1.7, lato + 21) * 2 - 1), su = monte * (1 + 0.45 * z) // sb: il ciglio sbocconcellato
       const orlo = 0.16 * ciglio * forza * (1 + z) + Math.max(filo + 0.004, o.orlo * (0.4 + 0.6 * forza) * (1 + 0.9 * v * o.fuori) * (1 + z)), a = (D * (0.5 + 0.35 * z) + 0.008) * (1 - 0.45 * st) + ciglio * forza * (0.42 + 0.3 * z), r = (0.02 + 0.6 * Math.min(0.04, D) + Math.min(0.62, (orlo * 2.1 + su * 1.7) / (1 + 0.8 * z))) * (1 - 0.62 * st) /* sul battuto la lamina alza un filo di briciole, non un argine */, jj = R * D * 0.14
-      const f = o.stretto ? 1.25 : 1.6 // la falda: larga e bassa nella farina, corta sul battuto
-      const pos = [S + a + r * (f + 0.55), S + a + r * f, S + a + r * (0.62 * f), S + a + r * 0.6, S + a + r * 0.3, S + a + sb * 0.3, S + a * (0.66 + 0.2 * R * md), S + a * (0.3 + 0.2 * R * gr), S + jj * gr, dentro, due ? dorso : dentro * 0.55, due ? dorso - 0.025 : 0]
-      const alt = [-0.05, orlo * 0.1 + su * 0.12, orlo * 0.42 + su * 0.5, orlo * 0.82 + su * 0.85, orlo + su, filo + 0.002 + su * 0.9, -D * 0.34 + su * 0.75, -D * (0.76 + 0.14 * R * md) + su * 0.65, -D + jj * 0.4 * (1 + fi) + su * 0.6, -D + su * 0.6, due ? filo + 0.004 : -D + Math.min(D * 0.8, dentro * 0.8) + su * 0.6, due ? -0.04 : -D + Math.min(D * 0.9, dentro * 1.1) + su * 0.6]
+      const f = (o.stretto ? 1.25 : 1.6) * (0.2 + 0.8 * falda) // la falda: larga e bassa nella farina, corta sul battuto
+      const lembo = 0.7 + 0.65 * zolle(o.x * 1.2 + lato * 7, o.z * 1.2) // il piede dell'orlo va e viene
+      const pos = [S + a + r * f * lembo + r * 0.55, S + a + r * f * lembo, S + a + r * (0.6 * f), S + a + r * 0.6, S + a + r * 0.3, S + a + sb * 0.3, S + a * (0.66 + 0.2 * R * md), S + a * (0.3 + 0.2 * R * gr), S + jj * gr, dentro, due ? dorso : dentro * 0.55, due ? dorso - 0.025 : Math.min(0.02, dentro * 0.2)] // la cresta in mezzo ha la cima tonda
+      const alt = [-0.05, orlo * 0.1 + su * 0.12, orlo * 0.42 + su * 0.5, orlo * 0.82 + su * 0.85, orlo + su, filo + 0.002 + su * 0.9, -D * 0.34 + su * 0.75, -D * (0.76 + 0.14 * R * md) + su * 0.65, -D + jj * 0.4 * (1 + fi) + su * 0.6, -D + su * 0.6, due ? filo + 0.004 : -D + Math.min(D * 0.66, dentro * 0.66) + su * 0.6, due ? -0.04 : -D + Math.min(D * 0.9, dentro * 1.1) + su * 0.6]
       for (let j = 0; j < M; j++) { const i = lato ? C - 1 - j : j, x = o.x + px * v * pos[j], z = o.z + pz * v * pos[j]; let h = alt[j]
         if (j && !(due && j > FONDO)) { const g = zolle(x, z) - 0.5 // sull'orlo mucchietti e vuoti, sulle pareti neve franata, sul fondo quasi niente
-          h += j < CIGLIO ? (h > 0 ? h : 0) * g * (1.1 + 1.1 * st) * Math.min(1, R * 1.4) : j === CIGLIO ? 0 : j > FONDO ? D * 0.5 * g * R : D * R * g * (j < FONDO - 1 ? 0.62 : 0.16) }
+          if (j < CIGLIO && h > 0) h *= falda; h += j < CIGLIO ? (h > 0 ? h : 0) * g * (1.1 + 1.1 * st) * Math.min(1, R * 1.4) : j === CIGLIO ? 0 : j > FONDO ? D * 0.5 * g * R : D * R * g * (j < FONDO - 1 ? 0.62 : 0.16) }
         Q[i] = v * pos[j]; H[i] = forza || j < CIGLIO ? h : filo + 0.006 + su }
       const t = (k * L + (lato ? 2 : 0)) * 3, K = this.K.array, E = [[S + a, alt[CIGLIO] - 0.002], [due ? dorso : 0, filo + su * 0.9]]; if (lato) E.reverse()
       for (let e = 0; e < 2; e++) { const x = o.x + px * v * E[e][0], z = o.z + pz * v * E[e][0]; K[t + e * 3] = x; const u = this.in_piu(x, z); colmo = Math.max(colmo, u); K[t + e * 3 + 1] = this.quota(x, z) + E[e][1] + u * 1.08; K[t + e * 3 + 2] = z }
@@ -156,6 +157,9 @@ export class Solchi {
   /** Il canale finisce alla sezione e: subito dopo la neve risale fino in superficie. */
   tappa(e) {
     const P = this.P.array, D = this.D.array, n = this.usa, k = (e + 1) % n, a = ((e - 1 + n) % n * C) * 3, b = e * C * 3, z = b + (C - 1) * 3, l = Math.hypot(P[b] - P[a], P[b + 2] - P[a + 2]) || 1, x = (P[b] + P[z]) / 2 + (P[b] - P[a]) / l * 0.07, y = (P[b + 2] + P[z + 2]) / 2 + (P[b + 2] - P[a + 2]) / l * 0.07
+    // l'ultimo tratto risale: la neve è franata dentro, niente parete quadrata
+    for (let j = 0; j < 6; j++) { const g = (e - j + n) % n, f = [0.12, 0.34, 0.58, 0.78, 0.92, 0.98][j]; for (let i = 0; i < C; i++) { const q = (g * C + i) * 3, y0 = this.quota(P[q], P[q + 2]), h = P[q + 1] - y0; if (h > -0.6) { P[q + 1] = y0 + h * f; D[q + 2] *= f } } }
+    this.normali((e - 6 + n) % n, 6); this.N.array.copyWithin(b, a, a + C * 3); this.manda((e - 6 + n) % n, 7)
     this.punto(k, x, this.quota(x, y) - 0.05, y); const N = this.N.array, dx = (P[b] - P[a]) / l, dz = (P[b + 2] - P[a + 2]) / l
     for (let i = 0; i < C; i++) { const q = (k * C + i) * 3; D[q + 1] = 6; N[q] = -dx * 0.75; N[q + 1] = 0.66; N[q + 2] = -dz * 0.75 } // guarda indietro, verso il canale; le luci della sezione e restano le sue
   }
