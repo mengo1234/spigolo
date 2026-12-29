@@ -29,3 +29,7 @@ export function nelLivello(o, camera, materiale, n) {
   }
   return n
 }
+
+// Anche persone.js usa la distanza minore fra la camera e chi scia.
+// Copre l'intera zona dei primi piani delle terrazze.
+export const festaNelCampo = g => g.musica && g.visto < 90

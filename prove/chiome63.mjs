@@ -4,7 +4,7 @@ import * as T from 'three'
 import { Bosco } from '../src/alberi.js'
 import { LIVELLI } from '../src/qualita.js'
 import { regolaNatura } from '../src/natura.js'
-import { nelLivello } from '../src/campo-bosco.js'
+import { festaNelCampo, nelLivello } from '../src/campo-bosco.js'
 import { primaBosco63 } from './bosco63.js'
 
 class Studio extends Bosco {
@@ -88,6 +88,9 @@ for (const [livello, param] of Object.entries(LIVELLI)) {
           assert.equal(o.geometry.drawRange.start,0)
         }
       }
+      B.festaVicina = festaNelCampo({ musica:true, visto:10 })
+      assert.deepEqual(B.carico.stampi.map(o => disegna(o,c)),prima)
+      B.festaVicina = festaNelCampo({ musica:true, visto:100 })
       primaBosco63(B,true)
       assert.deepEqual(B.carico.stampi.map(o => disegna(o,c)),prima)
     }

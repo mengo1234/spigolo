@@ -3,7 +3,7 @@
 // lontano un cartello per albero con la foto di quello vero da otto lati (src/alberi-lontani.js).
 import { SGOMBRA } from './davanti.js'
 import { alleSpalle } from './alle-spalle.js'
-import { nelLivello } from './campo-bosco.js'
+import { festaNelCampo, nelLivello } from './campo-bosco.js'
 import * as THREE from 'three'
 import { GLSL_ARIA } from './luce.js'
 import { BORDI } from './paesaggio-misure.js'
@@ -656,7 +656,7 @@ export class Bosco {
     this.sotto = [ombra(ist(piccolo, bimbi, 220)), ombra(ist(cespuglio(), giu, 160)), ombra(ist(ceppo(), giu, 40)), ombra(ist(caduto(), giu, 24)), ist(zolla(), giu, 260), ombra(ist(moncone(), giu, 24))]
     for (const o of [...this.modelli, ...this.leggeri, ...this.sotto, ...this.ricchi]) o.geometry.setAttribute('pendio', new THREE.InstancedBufferAttribute(new Float32Array(o.instanceMatrix.count * 2), 2).setUsage(THREE.DynamicDrawUsage))
     this.carico = new CaricoRami(this, [...this.modelli, ...this.leggeri, ...this.sotto, ...this.ricchi], TIPI) // la neve su ogni albero toccato, chi si piega e chi si spezza: src/neve-rami.js
-    alleSpalle([...this.modelli, ...this.leggeri, ...this.sotto, ...this.ricchi], () => this.occhio, nelLivello)
+    alleSpalle([...this.modelli, ...this.leggeri, ...this.sotto, ...this.ricchi], () => this.occhio, (o, c, m, n) => this.festaVicina ? n : nelLivello(o, c, m, n))
     this.materiali = { quasi, abeti, bimbi, la, giu }; this.cascata = new Cascata(this.scena)
     this.accendiRametti(); this.fotografa(alti) // la foto del cartello è quella dell'albero vero: il passaggio non si vede
   }
@@ -864,6 +864,9 @@ export class Bosco {
   /** A ogni fotogramma: un pezzo di bosco nuovo se serve, e si rismista quando chi guarda si sposta o si gira. */
   aggiorna(camera, t) {
     const { x, z } = camera.position; this.occhio = camera
+    // In terrazza il confronto Ultra 63 non giustifica i due controlli
+    // extra su alberi e neve. Usa la distanza già calcolata dalla folla.
+    this.festaVicina = this.M.persone?.gruppi?.some(festaNelCampo) ?? false
     if (t !== undefined) { ARIA_BOSCO.uTempo.value = t; this.cascata.passo(t, camera, this.vicini); this.carico.camera = camera; this.carico.passo(t) }
     if (!this.messo || Math.hypot(x - this.messo.x, z - this.messo.z) > 60) { this.servono(x, z); (this.messo ??= new THREE.Vector3()).set(x, 0, z) }
     this.inCoda(); const B = LUCE_.uPiani.value; B.x += ((this.folto ?? 0) - B.x) * 0.04; if (B.x < 0.005) B.x = 0

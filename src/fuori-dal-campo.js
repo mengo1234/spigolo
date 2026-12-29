@@ -91,7 +91,7 @@ export const campoDellOcchio = (f) => (attivo ? (principale ??= f) : null)
     if (!occhio || this.isSkinnedMesh || this.isInstancedMesh) return true
     const g = this.geometry, cima = cimaDi(g, this.matrixWorld.elements); S.copy(g.boundingSphere).applyMatrix4(this.matrixWorld)
     if (!CAMPO.senzaMonti && qui.vale && qui.nasconde(S.center, S.radius, cima)) { CAMPO.dietro++; return false }
-    if (this.material === qui.ap.matNeve && this.parent === qui.ap.gruppoNeve) return neveInCampo(this, f)
+    if (this.material === qui.ap.matNeve && this.parent === qui.ap.gruppoNeve && !qui.ap.boschi?.festaVicina) return neveInCampo(this, f)
     return !(qui.coperti && this.material !== qui.ap.matNeve && qui.coperti.salta(this, S.center.distanceTo(qui.e) - S.radius, cima < 1e9 && g.boundingBox))
   }
 }
