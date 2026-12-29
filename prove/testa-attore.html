@@ -25,6 +25,12 @@ window.scene = async (celle, colonne, w, h) => {
     for (let t = 0; t < fino; t += 1 / 30) { C.passo(1 / 30); a.passo(1 / 30, C, mondo, tu, null) } inquadra(a, az, d, giu, fov, w, h); g.drawImage(r.domElement, i % colonne * w, Math.floor(i / colonne) * h); g.fillText(`${id} ${typeof umore === 'string' ? umore : ''} ${frase ? 'parla' : ''}`, i % colonne * w + 6, Math.floor(i / colonne) * h + 17); console.log('foto', i, Math.round(performance.now() - T0))
   } return F.toDataURL('image/jpeg', .93)
 }
+/** Il collo da vicino, vestito e poi con la sola pelle della testa: si vede dove finisce sotto il colletto. */
+window.collo = async (id, giri) => {
+  const a = await prendi(id), F = document.createElement('canvas'), g = F.getContext('2d'); F.width = giri.length * 640; F.height = 1280; for (const q of Object.values(ATTORI)) q.s.gruppo.visible = q === a; const C = new Comparsa(a.chi, { x: 0, z: 0, rotta: Math.PI, guarda: tu }); C.lontano = .8; for (let i = 0; i < 24; i++) { C.passo(1 / 30); a.passo(1 / 30, C, mondo, tu, null) }
+  for (const nuda of [0, 1]) { const M = []; if (nuda) a.s.gruppo.traverseVisible((m) => { if (m.isMesh && m.name !== 'pelle') M.push([m, m.layers.mask]) }); for (const [m] of M) m.layers.mask = 0; giri.forEach((az, i) => { inquadra(a, az, .8, .17, 13, 640, 640); g.drawImage(r.domElement, i * 640, nuda * 640) }); for (const [m, v] of M) m.layers.mask = v }
+  return F.toDataURL('image/jpeg', .93)
+}
 /** Di chi è un punto della foto: spegne una maglia alla volta e dice quali cambiano il riquadro (x, y, largo, alto della cella). */
 window.dichi = async (id, az, [x, y, l, h]) => {
   const a = await prendi(id), C = new Comparsa(a.chi, { x: 0, z: 0, rotta: Math.PI, guarda: tu }); C.lontano = .8; for (const q of Object.values(ATTORI)) q.s.gruppo.visible = q === a; for (let i = 0; i < 24; i++) { C.passo(1 / 30); a.passo(1 / 30, C, mondo, tu, null) }
