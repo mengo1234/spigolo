@@ -1,5 +1,6 @@
 import { cursoreTecnico } from './abiti-npc-trama.js'
 import { tagliaGiacca, presaOrlo } from './abiti-npc-giacca.js'
+import { chiudiGhetta } from './ghetta-vicina.js'
 // La sartoria: prende un capo liscio e, solo per chi è vicino, lo infittisce, ci scolpisce le pieghe, dà spessore ai bordi e ci cuce zip, cursori e linguette.
 // Tutto sta nelle misure a riposo del corpo: le ossa e la corporatura arrivano dopo, come per gli altri pezzi.
 const PASSO = 22, S = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }, G = (x, c, l) => { const q = (x - c) / l; return Math.exp(-q * q) }
@@ -55,7 +56,7 @@ function taglioCalzoni(q) {
     // attorno all'asse della caviglia, non verso il centro del corpo.
     const t = 1 - S(.110, .152, y)
     p[0] -= lato * (x - .117) * .27 * t
-    p[2] -= (z + .010) * .18 * t
+    p[2] = chiudiGhetta(z, t)
     // Al fondo il piede prende gradualmente il 45% del carico.
     const tibia = lato > 0 ? 3 : 7
     let piede = 0
