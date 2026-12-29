@@ -192,8 +192,8 @@ export class Telo {
   piega(vx, vz) {
     const A = this.fissi, l = hypot(vx, vz) || 1, wx = vx / l, wz = vz / l; for (const k of ['l1', 'w1', 'h1', 'h2', 'cw', 'kw']) A[k] = new Float32Array(VERT)
     this.U.forEach(([an, v, , gobba, s], i) => {
-      const c = cos(an) * wx + sin(an) * wz, lato = cos(an) * wz - sin(an) * wx, su = 0.5 - 0.5 * c, w = 2.75 * sin(min(1.5, v * 1.62 + 0.03)) ** 0.55 * min(1, 0.25 + 6 * v) * (1 + 0.10 * sin(an * 4 + 1) * v), L1 = 5.7 + (1 - v) ** 1.15 * 3.9 - 0.5 * lato * lato * (1 - v) + 0.06 * sin(lato * 4 + 1) * (1 - v) + (0.55 * sin(an * 2 + 0.7) + 0.28 * sin(an * 5) + 0.16 * (1 - gobba)) * v * v, W1 = lato * w + 0.35 * sin(L1 * 0.8) - 0.1
-      const piega = (0.15 * gobba + 0.10 * (0.5 + 0.5 * sin(W1 * 4.1 + 1.3 * sin(L1 * 0.9 + s))) ** 2 + 0.07 * (0.5 + 0.5 * sin(L1 * 3.1 + 2 * sin(W1 * 1.3)))) * (0.35 + 0.65 * v), orlo = sqrt(max(0, 1 - lato * lato * 0.9))
+      const c = cos(an) * wx + sin(an) * wz, lato = cos(an) * wz - sin(an) * wx, su = 0.5 - 0.5 * c, w = 2.75 * sin(min(1.5, v * 1.62 + 0.03)) ** 0.55 * min(1, 0.25 + 6 * v) * (1 + 0.10 * sin(an * 4 + 1) * v), L1 = 5.7 + (1 - v ** 1.75) * 3.5 + (0.30 * sin(an * 3 + 0.4) + 0.16 * sin(an * 7 + 2)) * min(1, v * 3) * (1 - v) - 0.5 * lato * lato * (1 - v) + 0.06 * sin(lato * 4 + 1) * (1 - v) + (0.55 * sin(an * 2 + 0.7) + 0.28 * sin(an * 5) + 0.16 * (1 - gobba)) * v * v, W1 = lato * w + 0.35 * sin(L1 * 0.8) - 0.1
+      const piega = (0.15 * gobba + 0.10 * (0.5 + 0.5 * sin(W1 * 4.1 + 1.3 * sin(L1 * 0.9 + s))) ** 2 + 0.07 * (0.5 + 0.5 * sin(L1 * 3.1 + 2 * sin(W1 * 1.3)))) * (0.62 + 0.38 * v), orlo = sqrt(max(0, 1 - lato * lato * 0.9))
       A.l1[i] = L1; A.w1[i] = W1; A.cw[i] = c; A.kw[i] = lato; A.h1[i] = 0.03 + su * (0.06 + piega) * orlo; A.h2[i] = su * 0.62 * Math.exp(-((L1 - 8.0) ** 2 * 0.55 + (W1 - 0.3) ** 2 * 0.8)) * orlo
     })
   }
