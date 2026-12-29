@@ -351,5 +351,81 @@ def tabella(esito):
         print(f"{k:10} {v['miscela']:14} {q['f0']:5.0f} Hz  corsa {q['corsa']:4.1f}  tempo {q['tempo']:.2f}  errore {q['errore']:.2f} (liscia {v['liscia'][1]:.2f})  più vicino {altro} {d:.2f} (stessa persona {float(np.dot(I[k]['e'], I[altro]['e'])):.2f})\n{'':10} letto: {v['letto']}\n{'':10} sentito: {q['sentito']}")
 
 
-if __name__ == '__main__' and sys.argv[1] in ('cerca', 'provini', 'scena'):
+def perse(vero, sentito):
+    """Quota di parole che chi ascolta non ritrova. I nomi propri non contano: Whisper non li conosce. Due parole attaccate valgono come staccate."""
+    from difflib import SequenceMatcher
+    import re
+    parole = re.findall(r"[A-Za-zÀ-ú']+", vero.replace('’', "'"))
+    inizio = {m.start(1) for m in re.finditer(r"(?:^|[.!?…]\s*)([A-Za-zÀ-ú])", vero)}
+    posti = [m.start() for m in re.finditer(r"[A-Za-zÀ-ú']+", vero.replace('’', "'"))]
+    conta = [nudo(w) for w, q in zip(parole, posti) if q in inizio or not w[0].isupper()]
+    tutto, da, male = nudo(sentito), 0, 0
+    for w in filter(None, conta):
+        zona, k = tutto[da:da + len(w) + 26], len(w)
+        meglio = max(((SequenceMatcher(None, w, zona[i:i + k], False).ratio() - .004 * i, i) for i in range(max(1, len(zona) - k + 1))), default=(0, 0))
+        if meglio[0] < .74 if k > 3 else meglio[0] < .6:
+            male += 1
+        else:
+            da += meglio[1] + k - 1
+    return male / max(1, len(conta))
+
+
+def incidi(modello, copione, cartella, parte, parti):
+    """Le battute della storia, una per file. Tre prese con l'accento; se si perde una parola altre quattro, più leggere. Tiene la più chiara, e fra le chiare la più viva."""
+    import re
+    import soundfile as sf
+    sys.path.insert(0, str(Path(__file__).parent))
+    from accenti import ACCENTI, lieve, pulito
+    cast, righe = json.loads((Path(__file__).parent / 'cast-timbri.json').read_text(encoding='utf8')), json.loads(Path(copione).read_text(encoding='utf8'))
+    S, O, cartella, esito = Studio(modello), Orecchio(), Path(cartella), []
+    cartella.mkdir(parents=True, exist_ok=True)
+    for i, q in list(enumerate(righe))[int(parte)::int(parti)]:
+        P = cast[{'p1': 'marta', 'p2': 'samuel', 'p4': 'nives', 'p5': 'jonas'}.get(q['chi'], q['chi'])]
+        ritmo, forza, pausa, vivo = UMORI[q['umore']]
+        st, tedesco = S.stile(P['pesi'], P['passo'], P['intreccio']), q['lingua'] == 'de'
+        unite = []
+        for f in (f.strip() for f in re.findall(r'[^.!?…]*[.!?…]+|[^.!?…]+$', q['testo'])):
+            if not re.search(r'\w', f):
+                continue
+            if unite and len(unite[-1]) < 14:
+                unite[-1] += ' ' + f
+            else:
+                unite.append(f)
+        if len(unite) > 1 and len(unite[-1]) < 9:
+            unite[-2:] = [unite[-2] + ' ' + unite[-1]]
+        prese = []
+        def presa(n, legge, nome):
+            pezzi = []
+            for k, f in enumerate(unite):
+                lingua, letto = ('de', f) if tedesco else legge(f)
+                y = S.dice(letto, st, 5000 + 41 * i + 11 * n + k, lingua, P['ritmo'] * ritmo, 14, P['corpo'])
+                forte = np.flatnonzero(abs(y) > .012)
+                if not len(forte):
+                    return
+                y = y[max(0, forte[0] - 480):forte[-1] + 1900].copy()
+                y[:240] *= np.linspace(0, 1, 240)
+                y[-1400:] *= np.linspace(1, 0, 1400)**2
+                pezzi += [y] + ([np.zeros(int(pausa * R), np.float32)] if k < len(unite) - 1 else [])
+            y = np.concatenate(pezzi)
+            v = impronta(y)
+            sentito, err = O.sente(y, q['testo'], q['lingua'])
+            via = 0 if tedesco else perse(q['testo'], sentito)
+            prese.append((-4 * via - 2 * err + .5 * vivo * min(v['corsa'], 14) / 14 + .5 * v['pulita'], n, y, sentito, err, via, v, nome))
+        for n in range(3):
+            presa(n, ACCENTI[P['accento']], P['accento'])
+        if P['accento'] != 'pulito' and min(p[5] for p in prese) > .04:
+            for n in range(3, 7):
+                presa(n, lieve if P['accento'] == 'altoatesino' else pulito, 'lieve')
+        elif min(p[5] for p in prese) > .04:
+            for n in range(3, 6):
+                presa(n, pulito, 'pulito')
+        voto, n, y, sentito, err, via, v, nome = max(prese, key=lambda p: p[0])
+        y = y * (10**((-19 + forza) / 20) / np.sqrt(np.mean(y[abs(y) > .02]**2)))
+        y = np.where(abs(y) > .6, np.sign(y) * (.6 + .3 * np.tanh((abs(y) - .6) / .3)), y).astype(np.float32)
+        sf.write(cartella / f'{i:03}.wav', y, R, subtype='PCM_16')
+        esito.append({**q, 'n': i, 'dura': round(len(y) / R, 3), 'sentito': sentito, 'errore': round(err, 3), 'perse': round(via, 3), 'f0': round(v['f0']), 'lettura': nome, 'presa': n})
+        (cartella / f'parte-{parte}.json').write_text(json.dumps(esito, ensure_ascii=False, indent=1), encoding='utf8')
+        print(f"{i:03} {q['chi']:9} {nome:12} perse {via:.2f}  {sentito}", flush=True)
+
+if __name__ == '__main__' and sys.argv[1] in ('cerca', 'provini', 'scena', 'incidi'):
     globals()[sys.argv[1]](*sys.argv[2:])

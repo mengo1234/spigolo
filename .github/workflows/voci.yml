@@ -15,9 +15,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        che: [prove, scena]
+        parte: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 90
     env:
       FILI_VOCE: 4
       PYTHONDONTWRITEBYTECODE: 1
@@ -37,10 +37,10 @@ jobs:
           python -c "from huggingface_hub import snapshot_download as s; s('Supertone/supertonic-3', revision='3cadd1ee6394adea1bd021217a0e650ede09a323', local_dir='/tmp/modello', allow_patterns=['onnx/*','voice_styles/*','config.json','LICENSE'])"
           curl -sSfL -o "$MODELLO_VOCI" "https://github.com/k2-fsa/sherpa-onnx/releases/download/speaker-recongition-models/wespeaker_en_voxceleb_CAM++.onnx"
       - name: Voci
-        run: bash strumenti/voci-online.txt ${{ matrix.che }}
+        run: bash strumenti/voci-online.txt storia ${{ matrix.parte }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: voci-${{ matrix.che }}
+          name: storia-${{ matrix.parte }}
           path: uscita
           retention-days: 14

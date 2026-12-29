@@ -33375,6 +33375,3135 @@
     15.58,
     1.945
    ]
+  ],
+  "ilse/Bombardino, il turno è cominciato. Ti aspetto sulla Enzian.": [
+   [
+    "storia26-chiamata-0",
+    0.0,
+    3.51529
+   ]
+  ],
+  "ilse/Bombardino, sei in ritardo di sei minuti. Il turno comincia alle otto, non quando ti svegli.": [
+   [
+    "storia26-timbro-0",
+    0.0,
+    5.59683
+   ]
+  ],
+  "ilse/Sul contratto c’è scritto Bombardino. Bomba te lo dicono al bar, e qui non siamo al bar.": [
+   [
+    "storia26-timbro-0",
+    5.69683,
+    4.965
+   ]
+  ],
+  "ilse/Tranquillo, ti ho segnato puntuale lo stesso. Io i favori li faccio volentieri. Poi però me li ricordo.": [
+   [
+    "storia26-timbro-0",
+    10.76183,
+    6.44454
+   ]
+  ],
+  "ilse/Sei qui da poco, quindi te lo rispiego. Io sono Ilse Brandner e dirigo la Valquieta: diamo lavoro a mezza valle.": [
+   [
+    "storia26-timbro-0",
+    17.30637,
+    7.6875
+   ]
+  ],
+  "ilse/A te diamo anche la stanza. Per questo ci tengo che il lavoro sia fatto come dico io.": [
+   [
+    "storia26-timbro-0",
+    25.09388,
+    4.99696
+   ]
+  ],
+  "bomba/Sono venuto su dalla Romagna apposta per lavorare. Dimmi che cosa devo fare e lo faccio.": [
+   [
+    "storia26-timbro-0",
+    30.19083,
+    5.09683
+   ]
+  ],
+  "ilse/Lungo questa pista ci sono quattro pali che misurano se la neve si muove. Ti fermi a ognuno, leggi il numero e timbri.": [
+   [
+    "storia26-timbro-0",
+    35.38767,
+    7.42988
+   ]
+  ],
+  "bomba/E che numero devo trovare?": [
+   [
+    "storia26-timbro-0",
+    42.91754,
+    1.43104
+   ]
+  ],
+  "ilse/Zero vuol dire che la neve è ferma e in paese si dorme tranquilli. Se leggi un altro numero non lo dici in giro: lo dici a me.": [
+   [
+    "storia26-timbro-0",
+    44.44858,
+    8.48588
+   ]
+  ],
+  "ilse/Quando vuoi. Però il turno l’ho già messo a tuo nome: se non lo fai, resta scritto che mancavi tu.": [
+   [
+    "storia26-timbro-0",
+    53.03446,
+    6.22117
+   ]
+  ],
+  "ilse/Fermati accanto a ogni palo. Se tiri dritto resta un buco.": [
+   [
+    "storia26-timbro-0",
+    59.35563,
+    3.34083
+   ]
+  ],
+  "bomba/Segna sette. E ronza. Sarà la radio dei crucchi.": [
+   [
+    "storia26-timbro-0",
+    62.79646,
+    3.29396
+   ]
+  ],
+  "ilse/Quattro pali, quattro timbri. Bravo. Dimmi solo una cosa: il palo quattro che numero segnava?": [
+   [
+    "storia26-timbro-0",
+    66.19042,
+    5.89575
+   ]
+  ],
+  "ilse/Sette non è possibile. Sarà un guasto del palo, ogni tanto succede. Tu sul registro scrivi zero.": [
+   [
+    "storia26-timbro-1",
+    0.0,
+    6.31508
+   ]
+  ],
+  "bomba/Ma io ho letto sette. Se scrivo zero, scrivo una cosa che non è vera.": [
+   [
+    "storia26-timbro-1",
+    6.41508,
+    4.50954
+   ]
+  ],
+  "ilse/Se scrivi sette chiudono la pista, e domani venti persone restano a casa senza paga. Vuoi spiegarglielo tu?": [
+   [
+    "storia26-timbro-1",
+    11.02463,
+    6.74446
+   ]
+  ],
+  "ilse/Bravo. È quello che scriviamo tutti. Vedo che hai capito in fretta come si lavora qui.": [
+   [
+    "storia26-timbro-1",
+    17.86908,
+    5.17604
+   ]
+  ],
+  "bomba/Veramente c’era un sette. Ho detto zero perché mi sembrava la risposta che volevi.": [
+   [
+    "storia26-timbro-1",
+    23.14513,
+    4.87079
+   ]
+  ],
+  "ilse/Appunto. Hai capito in fretta.": [
+   [
+    "storia26-timbro-1",
+    28.11592,
+    1.93133
+   ]
+  ],
+  "bomba/Va bene, zero. Però quel palo ronzava. Lo sentivo fin dentro gli scarponi.": [
+   [
+    "storia26-timbro-1",
+    30.14725,
+    4.46104
+   ]
+  ],
+  "ilse/D’inverno ronza tutto, anche il mio frigo. Non è una cosa di cui ti devi preoccupare.": [
+   [
+    "storia26-timbro-1",
+    34.70829,
+    5.45504
+   ]
+  ],
+  "ilse/A proposito, la stanza te l’ho rinnovata fino ad aprile. Non ringraziare: basta che continui così.": [
+   [
+    "storia26-timbro-1",
+    40.26333,
+    6.04233
+   ]
+  ],
+  "bomba/Io ho solo letto un numero, e mi regalano tre mesi di stanza. C’è qualcosa che non mi torna.": [
+   [
+    "storia26-timbro-1",
+    46.40567,
+    5.43204
+   ]
+  ],
+  "sepp/Bomba. Hörst du das auch?": [
+   [
+    "storia26-ronzio-0",
+    0.0,
+    1.48642
+   ]
+  ],
+  "sepp/Io di lingue ne parlo due. Tu sei fermo a una e mezza, e la mezza è il dialetto.": [
+   [
+    "storia26-ronzio-0",
+    1.58642,
+    5.34138
+   ]
+  ],
+  "sepp/Allora le orecchie ce l’hai. Al bar ti sento sempre parlare, pensavo avessi solo la bocca.": [
+   [
+    "storia26-ronzio-0",
+    7.02779,
+    6.65629
+   ]
+  ],
+  "sepp/Io sono Luis, guido il gatto delle nevi. Lei è la Brunhilde, e da un mese di notte mi trema tutta.": [
+   [
+    "storia26-ronzio-0",
+    13.78408,
+    7.05121
+   ]
+  ],
+  "bomba/Sarà vecchia. Tremo anch’io, la mattina.": [
+   [
+    "storia26-ronzio-0",
+    20.93529,
+    2.26775
+   ]
+  ],
+  "sepp/Non è lei. È la neve sotto che si muove. Qualcuno ci ha messo dentro qualcosa, e nessuno mi dice che cosa.": [
+   [
+    "storia26-ronzio-0",
+    23.30304,
+    7.5815
+   ]
+  ],
+  "bomba/Ieri un palo della Valquieta ronzava allo stesso modo. E la Brandner mi ha detto di lasciar perdere.": [
+   [
+    "storia26-ronzio-0",
+    30.98454,
+    5.70933
+   ]
+  ],
+  "sepp/Allora aiutami a trovarlo. Scendi adagio e ascolta: se corri, senti solo il vento nel casco.": [
+   [
+    "storia26-ronzio-0",
+    36.79387,
+    7.63237
+   ]
+  ],
+  "sepp/Va bene, come vuoi. Tanto domani ronza ancora, e io sono sempre qui.": [
+   [
+    "storia26-ronzio-0",
+    44.52625,
+    4.97104
+   ]
+  ],
+  "sepp/Più i colpi sono fitti, più sei vicino. Poi fermati sopra.": [
+   [
+    "storia26-ronzio-0",
+    49.59729,
+    3.96963
+   ]
+  ],
+  "bomba/Un palo della Valquieta. Arrivano fin sotto la neve.": [
+   [
+    "storia26-ronzio-0",
+    53.66692,
+    3.04554
+   ]
+  ],
+  "sepp/Ce ne sono altri. Uno di qua e uno di là.": [
+   [
+    "storia26-ronzio-0",
+    56.81246,
+    3.03946
+   ]
+  ],
+  "bomba/Eccone un altro. E questo ha un cavo nuovo.": [
+   [
+    "storia26-ronzio-0",
+    59.95192,
+    2.54263
+   ]
+  ],
+  "thea/Ehi, giù le mani da lì! Quel cavo costa più della tua giacca, e se lo strappi si accorgono che siamo qui.": [
+   [
+    "storia26-ronzio-0",
+    62.59454,
+    5.36383
+   ]
+  ],
+  "bomba/E questa chi è? La spia dei crucchi?": [
+   [
+    "storia26-ronzio-0",
+    68.05837,
+    2.15354
+   ]
+  ],
+  "thea/Sono nata a Vipiteno, in quell’ospedale laggiù. Se c’è una spia sei tu, che giri con il badge della Valquieta.": [
+   [
+    "storia26-ronzio-1",
+    0.0,
+    6.58779
+   ]
+  ],
+  "sepp/Eins zu null.": [
+   [
+    "storia26-ronzio-1",
+    6.68779,
+    0.87083
+   ]
+  ],
+  "thea/Mi chiamo Thea, sono ingegnere. Fino a un mese fa lavoravo per loro, e questi pali li ho disegnati io.": [
+   [
+    "storia26-ronzio-1",
+    7.65862,
+    6.14608
+   ]
+  ],
+  "bomba/Allora spiegamelo tu, che cosa fanno. A me hanno detto solo di leggere il numero.": [
+   [
+    "storia26-ronzio-1",
+    13.90471,
+    4.51246
+   ]
+  ],
+  "thea/Fanno vibrare la neve pian piano, finché si assesta e non scivola più. Dovevano proteggere il paese dalle valanghe.": [
+   [
+    "storia26-ronzio-1",
+    18.51717,
+    7.02517
+   ]
+  ],
+  "thea/Poi la Brandner ha fatto alzare la potenza. Adesso li usa al contrario: vuole sapere quanto serve per far partire una valanga.": [
+   [
+    "storia26-ronzio-1",
+    25.64233,
+    9.36875
+   ]
+  ],
+  "bomba/Aspetta. Una valanga qui? Dove la gente scia?": [
+   [
+    "storia26-ronzio-1",
+    35.11108,
+    3.03125
+   ]
+  ],
+  "thea/Proprio qui. Zero vuol dire neve ferma. Da sette in su la neve si sta muovendo.": [
+   [
+    "storia26-ronzio-1",
+    38.24233,
+    5.11742
+   ]
+  ],
+  "thea/Ho visto il sette che avevi letto tu, prima che lo cancellassero. In tutto il registro è l’unico numero vero.": [
+   [
+    "storia26-ronzio-1",
+    43.45975,
+    5.43262
+   ]
+  ],
+  "thea/Sul registro, però, il palo quattro segna zero. E sotto quello zero c’è la tua firma.": [
+   [
+    "storia26-ronzio-1",
+    48.99238,
+    4.66404
+   ]
+  ],
+  "thea/In questa cassetta ci sono tutte le misure vere. Devo portarla a valle, ma a me controllano lo zaino ogni sera. A te no.": [
+   [
+    "storia26-ronzio-1",
+    53.75642,
+    6.521
+   ]
+  ],
+  "bomba/Si vede che a me vogliono bene. Sono simpatico.": [
+   [
+    "storia26-ronzio-1",
+    60.37742,
+    2.81683
+   ]
+  ],
+  "thea/No. È perché pensano che non capisci niente. Per una volta ci fa comodo.": [
+   [
+    "storia26-ronzio-1",
+    63.29425,
+    4.93221
+   ]
+  ],
+  "bomba/Va bene, dammi la cassetta. Però sia chiaro: lo faccio per la gente sotto, non per te.": [
+   [
+    "storia26-ronzio-1",
+    68.32646,
+    5.19958
+   ]
+  ],
+  "thea/Mi basta. Mettila in fondo allo zaino, e non farti fermare da nessuno.": [
+   [
+    "storia26-ronzio-2",
+    0.0,
+    4.65667
+   ]
+  ],
+  "kassian/Ciao, Bomba. Scendi a valle? Allora vengo anch’io, ti faccio compagnia.": [
+   [
+    "storia26-fianco-0",
+    0.0,
+    4.72621
+   ]
+  ],
+  "kassian/Non era una domanda. Me l’hanno chiesto dall’ufficio, quindi scendiamo insieme.": [
+   [
+    "storia26-fianco-0",
+    4.82621,
+    4.86404
+   ]
+  ],
+  "kassian/Che gentile. Di solito a quest’ora ti lamenti dei canederli e di noi che li facciamo.": [
+   [
+    "storia26-fianco-0",
+    9.79025,
+    5.30237
+   ]
+  ],
+  "kassian/Io sono Kassian, faccio la sicurezza per la Valquieta. È sparita una cassetta con delle misure, e oggi controllo chi scende.": [
+   [
+    "storia26-fianco-0",
+    15.19262,
+    8.4825
+   ]
+  ],
+  "bomba/Ecco, perfetto. Cerca la cassetta di Thea, e io ce l’ho nello zaino che ronza. Adesso devo fare finta di niente.": [
+   [
+    "storia26-fianco-0",
+    23.77512,
+    6.71587
+   ]
+  ],
+  "kassian/Tu resta di fianco a me. Se scappi avanti o resti indietro, penso che hai qualcosa da nascondere.": [
+   [
+    "storia26-fianco-0",
+    30.591,
+    6.39817
+   ]
+  ],
+  "kassian/Aspetto. Oggi sulla lista ho solo il tuo nome, quindi di tempo ne ho.": [
+   [
+    "storia26-fianco-0",
+    37.08917,
+    4.51696
+   ]
+  ],
+  "kassian/Quanto paghi di stanza? Ah, già. Ci pensa la Brandner.": [
+   [
+    "storia26-fianco-0",
+    41.70613,
+    3.84592
+   ]
+  ],
+  "kassian/Anche al mutuo di casa mia. Pensa a tutto lei.": [
+   [
+    "storia26-fianco-0",
+    45.65204,
+    2.90096
+   ]
+  ],
+  "kassian/Manca una cassetta. Grande così, sta in uno zaino.": [
+   [
+    "storia26-fianco-0",
+    48.653,
+    3.34321
+   ]
+  ],
+  "kassian/Dicono che la Thea parli troppo. Io dico che parla bene.": [
+   [
+    "storia26-fianco-0",
+    52.09621,
+    3.15879
+   ]
+  ],
+  "kassian/Bomba, fermati un momento. Il tuo zaino ronza.": [
+   [
+    "storia26-fianco-0",
+    55.355,
+    3.067
+   ]
+  ],
+  "kassian/Una piadina che ronza. Da noi il pane sta zitto. Si vede che lo cuociamo meglio.": [
+   [
+    "storia26-fianco-0",
+    58.522,
+    5.82221
+   ]
+  ],
+  "kassian/Strano, perché si sente benissimo. Però se non lo senti tu, non lo sento neanch’io.": [
+   [
+    "storia26-fianco-0",
+    64.44421,
+    5.035
+   ]
+  ],
+  "kassian/Guarda l’ora: ho finito il turno due minuti fa. Adesso sono solo uno che scia, e uno che scia non controlla gli zaini.": [
+   [
+    "storia26-fianco-1",
+    0.0,
+    7.32667
+   ]
+  ],
+  "bomba/Ma tu lo sai, che cosa c’è dentro?": [
+   [
+    "storia26-fianco-1",
+    7.42667,
+    1.67617
+   ]
+  ],
+  "kassian/So che i miei abitano qui sotto, e che da un mese la notte tremano i vetri. Il resto non lo voglio sapere.": [
+   [
+    "storia26-fianco-1",
+    9.20283,
+    6.586
+   ]
+  ],
+  "kassian/Però domani alle sei torno in servizio, e domani lo zaino lo apro. Fai in modo che sia vuoto.": [
+   [
+    "storia26-fianco-1",
+    15.88883,
+    6.05454
+   ]
+  ],
+  "bomba/Grazie, Kassian. Cioè, danke. Si dice così, no?": [
+   [
+    "storia26-fianco-1",
+    22.04338,
+    6.98296
+   ]
+  ],
+  "kassian/Lascia stare. Detto con quell’accento dovrei farti la multa.": [
+   [
+    "storia26-fianco-1",
+    29.12633,
+    3.75621
+   ]
+  ],
+  "loris/Bomba! Finalmente uno di casa! Sono Loris, di Cesenatico. Qua non mi capisce nessuno!": [
+   [
+    "storia26-nastro-0",
+    0.0,
+    5.88271
+   ]
+  ],
+  "loris/Apro una piadineria proprio qui, in mezzo alla pista. Vipiteno la conquistiamo così, col crudo e lo squacquerone.": [
+   [
+    "storia26-nastro-0",
+    5.98271,
+    6.28246
+   ]
+  ],
+  "bomba/Dammi un anno di piadina, e qui nessuno si ricorda più che cos’è un canederlo.": [
+   [
+    "storia26-nastro-0",
+    12.36517,
+    4.37271
+   ]
+  ],
+  "loris/Un socio, uno della valle. Mi anticipa l’affitto e tutto il resto. Oh, ma adesso fai le domande come i crucchi?": [
+   [
+    "storia26-nastro-0",
+    16.83788,
+    6.80342
+   ]
+  ],
+  "bomba/Io intanto ho un problema. Devo portare via una cosa di nascosto, e Kassian domani mi apre lo zaino.": [
+   [
+    "storia26-nastro-0",
+    23.74129,
+    6.31525
+   ]
+  ],
+  "loris/Senti, so che hai la cassetta con le misure. Dalla a me: conosco un giornalista a Rimini, e domani è su tutti i giornali.": [
+   [
+    "storia26-nastro-0",
+    30.15654,
+    7.79913
+   ]
+  ],
+  "loris/Pensaci pure. Però fra romagnoli ci si fida, no? Se non ci aiutiamo fra noi, quassù chi ci aiuta?": [
+   [
+    "storia26-nastro-0",
+    38.05567,
+    5.875
+   ]
+  ],
+  "thea/Bomba, aspetta. Prima di dargli la cassetta, chiedigli chi gli paga l’affitto del locale.": [
+   [
+    "storia26-nastro-0",
+    44.03067,
+    4.57642
+   ]
+  ],
+  "loris/Ma la senti? Questi arrivano e vogliono subito comandare. Dai retta a me, che parlo come te.": [
+   [
+    "storia26-nastro-0",
+    48.70708,
+    5.35779
+   ]
+  ],
+  "thea/Io qui ci sono arrivata trent’anni fa, quando sono nata. Tu sei arrivato in ottobre, con un furgone.": [
+   [
+    "storia26-nastro-0",
+    54.16488,
+    5.84571
+   ]
+  ],
+  "thea/In quella cassetta c’è la prova che i pali muovono la neve. Se finisce nelle mani sbagliate, non ci crede più nessuno.": [
+   [
+    "storia26-nastro-0",
+    60.11058,
+    6.26983
+   ]
+  ],
+  "loris/Decidi, Bomba. O ti fidi di uno di casa, o ti fidi di una che conosci da due giorni.": [
+   [
+    "storia26-nastro-0",
+    66.48042,
+    5.82258
+   ]
+  ],
+  "thea/La dai a lui perché parla come te. Va bene, è una tua scelta. Spero solo che tu abbia ragione.": [
+   [
+    "storia26-nastro-1",
+    0.0,
+    6.56525
+   ]
+  ],
+  "loris/Grande, Bomba! Io la porto giù dal bosco, tu scendi dalla pista così guardano te. Se vedi Kassian, corri!": [
+   [
+    "storia26-nastro-1",
+    6.66525,
+    7.49383
+   ]
+  ],
+  "loris/La dai a lei? A una crucca, e non a me? E a tua madre chi glielo racconta?": [
+   [
+    "storia26-nastro-1",
+    14.25908,
+    4.17625
+   ]
+  ],
+  "bomba/Mia madre mi ha insegnato a guardare sempre chi paga il conto. E tu, Loris, chi paga il tuo non me l’hai detto.": [
+   [
+    "storia26-nastro-1",
+    18.53533,
+    6.31525
+   ]
+  ],
+  "thea/Dobbiamo scendere adesso, e stanno provando i pali. Il pendio può partire: tieni gli sci piatti e non fare movimenti bruschi.": [
+   [
+    "storia26-nastro-1",
+    24.95058,
+    7.27937
+   ]
+  ],
+  "kassian/Fermati, Bomba. Oggi il turno ce l’ho.": [
+   [
+    "storia26-nastro-1",
+    32.32996,
+    2.68817
+   ]
+  ],
+  "loris/Passa dove mancano le casse! Non voltarti!": [
+   [
+    "storia26-nastro-1",
+    35.11812,
+    2.92592
+   ]
+  ],
+  "thea/Quando ronza, sci piatti e lascia correre.": [
+   [
+    "storia26-nastro-1",
+    38.14404,
+    2.252
+   ]
+  ],
+  "thea/Così, bravo. Non fermarti adesso.": [
+   [
+    "storia26-nastro-1",
+    40.49604,
+    2.11758
+   ]
+  ],
+  "ilse/Grazie della cassetta, Bomba. Loris me l’ha portata subito, è sempre molto puntuale.": [
+   [
+    "storia26-nastro-1",
+    42.71363,
+    6.09046
+   ]
+  ],
+  "bomba/Loris, dimmi che non è vero. L’hai data a lei?": [
+   [
+    "storia26-nastro-1",
+    48.90408,
+    2.6155
+   ]
+  ],
+  "loris/Non guardarmi così. Il locale, la piastra, il furgone: ha anticipato tutto lei. Come facevo a dirle di no?": [
+   [
+    "storia26-nastro-1",
+    51.61958,
+    8.10046
+   ]
+  ],
+  "bomba/E il giornalista di Rimini?": [
+   [
+    "storia26-nastro-1",
+    59.82004,
+    1.66596
+   ]
+  ],
+  "loris/Il giornalista è mio cugino. E poi non fa proprio il giornalista: scrive gli annunci delle case in vendita.": [
+   [
+    "storia26-nastro-1",
+    61.586,
+    7.54154
+   ]
+  ],
+  "ilse/Adesso guarda bene questi registri, Bomba. Da ottobre, sotto ogni zero, c’è la tua firma. Non la mia: la tua.": [
+   [
+    "storia26-nastro-2",
+    0.0,
+    7.324
+   ]
+  ],
+  "ilse/Una volta avevi scritto sette. L’ho corretto io in zero, così sei in regola. Prego.": [
+   [
+    "storia26-nastro-2",
+    7.424,
+    5.02646
+   ]
+  ],
+  "ilse/Se un giorno viene giù una valanga, chiederanno chi ha scritto che la neve era ferma. E verranno a cercare te.": [
+   [
+    "storia26-nastro-2",
+    12.55046,
+    7.12433
+   ]
+  ],
+  "bomba/Ma gli zeri me li hai fatti scrivere tu!": [
+   [
+    "storia26-nastro-2",
+    19.77479,
+    2.34142
+   ]
+  ],
+  "ilse/E chi lo dice? C’è un foglio con il tuo nome, e poi c’è la tua parola. Secondo te a chi credono?": [
+   [
+    "storia26-nastro-2",
+    22.21621,
+    6.21617
+   ]
+  ],
+  "ilse/Ma perché dovrebbe succedere? Tu continua a timbrare, tieniti la stanza e non fare domande. Così stiamo bene tutti.": [
+   [
+    "storia26-nastro-2",
+    28.53237,
+    7.57242
+   ]
+  ],
+  "bomba/Io ce l’avevo con quelli che parlano tedesco. E mi ha fregato l’unico che parla come me.": [
+   [
+    "storia26-nastro-2",
+    36.20479,
+    4.52088
+   ]
+  ],
+  "thea/Senti che silenzio? Prima ronzava tutto. Vuol dire che hanno spento la prova, per oggi è finita.": [
+   [
+    "storia26-nastro-2",
+    40.82567,
+    5.90988
+   ]
+  ],
+  "thea/Io adesso metto qui delle bandiere. Così chi scende vede dove la neve è pericolosa e ci gira intorno.": [
+   [
+    "storia26-nastro-2",
+    46.83554,
+    5.92004
+   ]
+  ],
+  "bomba/Danke, Thea. Questa almeno l’ho detta bene?": [
+   [
+    "storia26-nastro-2",
+    52.85558,
+    2.45025
+   ]
+  ],
+  "thea/No, per niente. Però si è capito, ed è già qualcosa.": [
+   [
+    "storia26-nastro-2",
+    55.40583,
+    2.93542
+   ]
+  ],
+  "ilse/Ma che bella coppia. Thea, alla mensa sentiamo la tua mancanza. E tu, Bomba, non dovresti essere al lavoro?": [
+   [
+    "storia26-nastro-2",
+    58.44125,
+    7.39292
+   ]
+  ],
+  "thea/Non può cancellare quello che abbiamo misurato. Quei registri li riscriviamo giusti, una riga per volta.": [
+   [
+    "storia26-nastro-2",
+    65.93417,
+    6.54283
+   ]
+  ],
+  "toni/Ehi, tu, aspetta un attimo. Ti ho visto scendere, e ti devo dire una cosa.": [
+   [
+    "storia26-lama-0",
+    0.0,
+    5.03671
+   ]
+  ],
+  "toni/Scendi, sì. Ma gli sci li giri a forza, con le spalle. A metà giornata sei già stanco, vero?": [
+   [
+    "storia26-lama-0",
+    5.13671,
+    5.86446
+   ]
+  ],
+  "toni/Male no, perché non cadi. Però gli sci li giri a forza, e così ti stanchi il doppio.": [
+   [
+    "storia26-lama-0",
+    11.10117,
+    5.83158
+   ]
+  ],
+  "toni/Mi chiamo Toni. Ho insegnato a sciare qui per cinquant’anni, a tre generazioni di questa valle.": [
+   [
+    "storia26-lama-0",
+    17.03275,
+    5.82817
+   ]
+  ],
+  "bomba/Piacere, Bomba. Io ho imparato da solo, guardando gli altri.": [
+   [
+    "storia26-lama-0",
+    22.96092,
+    3.55492
+   ]
+  ],
+  "toni/Si vede. Guardavi quelli sbagliati.": [
+   [
+    "storia26-lama-0",
+    26.61583,
+    2.75417
+   ]
+  ],
+  "toni/Lo sci ha una lamina di ferro sul bordo. Se inclini le gambe e la tieni in presa sulla neve, la curva la fa lei da sola.": [
+   [
+    "storia26-lama-0",
+    29.47,
+    8.45508
+   ]
+  ],
+  "toni/Ho messo giù dei pali. Passaci in mezzo e ti dico io dove sbagli.": [
+   [
+    "storia26-lama-0",
+    38.02508,
+    4.60846
+   ]
+  ],
+  "toni/Come vuoi, non scappo. La mattina mi trovi sempre qui.": [
+   [
+    "storia26-lama-0",
+    42.73354,
+    3.33446
+   ]
+  ],
+  "toni/Girati e guarda la tua traccia sulla neve. Due righe sottili e pulite. Vuol dire che non hai mai sbandato. Così si fa.": [
+   [
+    "storia26-lama-0",
+    46.168,
+    7.27267
+   ]
+  ],
+  "toni/Girati e guarda la tua traccia. Metà curve sono pulite, l’altra metà le hai sbandate. Per il primo giorno va bene.": [
+   [
+    "storia26-lama-0",
+    53.54067,
+    8.06442
+   ]
+  ],
+  "toni/Lo sai che una volta qui si correva una gara? Si chiamava la Discesa del Giovo.": [
+   [
+    "storia26-lama-0",
+    61.70508,
+    4.85092
+   ]
+  ],
+  "toni/Si partiva lassù, dal Blosegg, e si arrivava giù alle case. Veniva a vederla tutta la valle, i tedeschi e gli italiani insieme.": [
+   [
+    "storia26-lama-0",
+    66.656,
+    9.16629
+   ]
+  ],
+  "bomba/E perché non si fa più?": [
+   [
+    "storia26-lama-1",
+    0.0,
+    1.14171
+   ]
+  ],
+  "toni/Perché è arrivato uno che si chiama Volpe. Ha comprato i diritti della pista e la vuole chiudere, per farci un club privato.": [
+   [
+    "storia26-lama-1",
+    1.24171,
+    8.026
+   ]
+  ],
+  "toni/Al bar ha detto davanti a tutti che, se qualcuno lo batte sulla Discesa, lascia perdere. Io ho settant’anni. Tu no. Pensaci.": [
+   [
+    "storia26-lama-1",
+    9.36771,
+    8.85546
+   ]
+  ],
+  "toni/E c’è un’altra cosa. Il permesso per chiudere gliel’ha dato la Valquieta, cioè chi paga te. Pensa anche a questo.": [
+   [
+    "storia26-lama-1",
+    18.32317,
+    7.35342
+   ]
+  ],
+  "greta/Ciao! Sei tu quello che scia con Toni? Mi ha parlato di te. Bene, ma non dirgli che te l’ho detto.": [
+   [
+    "storia26-brodo-0",
+    0.0,
+    7.07325
+   ]
+  ],
+  "greta/Io sono Greta. Il baracchino della zuppa, quello laggiù, è mio. Toni viene a mangiare da me tutti i giorni.": [
+   [
+    "storia26-brodo-0",
+    7.17325,
+    7.4735
+   ]
+  ],
+  "greta/Oggi però non è venuto. È rimasto bloccato con la schiena, giù in fondo alla pista. Gli porti tu il brodo caldo?": [
+   [
+    "storia26-brodo-0",
+    14.74675,
+    7.67275
+   ]
+  ],
+  "bomba/Certo. È solo un thermos, che ci vuole?": [
+   [
+    "storia26-brodo-0",
+    22.5195,
+    2.46104
+   ]
+  ],
+  "greta/Ci vuole che il tappo chiude male. Se freni di colpo o curvi a scatti, si rovescia tutto. Devi scendere con curve larghe e tonde.": [
+   [
+    "storia26-brodo-0",
+    25.08054,
+    8.87417
+   ]
+  ],
+  "greta/Va bene, non importa. Se più tardi scendi da quella parte, passa da me che il brodo è ancora caldo.": [
+   [
+    "storia26-brodo-0",
+    34.05471,
+    7.02771
+   ]
+  ],
+  "toni/Oh, grazie, ci voleva proprio. È da stamattina che non riesco neanche a piegarmi per slacciare gli scarponi.": [
+   [
+    "storia26-brodo-0",
+    41.18242,
+    7.03367
+   ]
+  ],
+  "toni/Però ne manca un bel po’. Hai frenato di colpo, vero? Il brodo dice sempre la verità su come uno scia.": [
+   [
+    "storia26-brodo-0",
+    48.31608,
+    6.82225
+   ]
+  ],
+  "toni/Ed è ancora pieno! Allora le curve le stai imparando davvero. Il brodo dice sempre la verità su come uno scia.": [
+   [
+    "storia26-brodo-0",
+    55.23833,
+    7.06996
+   ]
+  ],
+  "greta/Toni, il medico ti aveva detto di stare fermo una settimana. E tu il giorno dopo eri già qui a piantare pali.": [
+   [
+    "storia26-brodo-0",
+    62.40829,
+    7.86113
+   ]
+  ],
+  "toni/Senti chi parla. Lei vive in mezzo alle piste e non scia. In tanti anni non l’ho mai vista con gli sci ai piedi.": [
+   [
+    "storia26-brodo-1",
+    0.0,
+    6.87079
+   ]
+  ],
+  "bomba/Davvero, Greta? Neanche una volta?": [
+   [
+    "storia26-brodo-1",
+    6.97079,
+    2.23088
+   ]
+  ],
+  "greta/…No. Non fa per me. Vado, che ho la zuppa sul fuoco.": [
+   [
+    "storia26-brodo-1",
+    9.30167,
+    4.36358
+   ]
+  ],
+  "fumagalli/Scusi, mi può aiutare? Per scendere in paese la pista è questa?": [
+   [
+    "storia26-smarrito-0",
+    0.0,
+    3.67325
+   ]
+  ],
+  "fumagalli/Una pista nera? Ma quella è la più difficile! E a me avevano detto che questa era facile!": [
+   [
+    "storia26-smarrito-0",
+    3.77325,
+    5.39054
+   ]
+  ],
+  "fumagalli/Però mi sembra molto ripida. Io in tutta la vita ho fatto due lezioni, e una era teoria.": [
+   [
+    "storia26-smarrito-0",
+    9.26379,
+    6.63358
+   ]
+  ],
+  "fumagalli/Mi chiamo Fumagalli, sono ragioniere. Sono qui in ferie con un gruppo, ma loro sono andati avanti e mi hanno perso.": [
+   [
+    "storia26-smarrito-0",
+    15.99737,
+    7.61408
+   ]
+  ],
+  "fumagalli/Mi accompagnerebbe giù lei? Io le vengo dietro e faccio le stesse curve. Basta che vada piano, perché ho paura.": [
+   [
+    "storia26-smarrito-0",
+    23.71146,
+    6.64408
+   ]
+  ],
+  "bomba/Stia tranquillo. Le faccio strada io, e se vede che corro mi chiami.": [
+   [
+    "storia26-smarrito-0",
+    30.45554,
+    4.07012
+   ]
+  ],
+  "fumagalli/Capisco. Allora aspetto qui. Magari si accorgono che manco e tornano a prendermi.": [
+   [
+    "storia26-smarrito-0",
+    34.62567,
+    5.46208
+   ]
+  ],
+  "fumagalli/Siamo arrivati! Non ci credo. Grazie davvero, da solo sarei ancora lassù a guardare giù.": [
+   [
+    "storia26-smarrito-0",
+    40.18775,
+    5.58017
+   ]
+  ],
+  "fumagalli/Vuole sapere chi mi ha mandato su quella pista? Un signore tutto vestito di bianco. Un certo Volpe.": [
+   [
+    "storia26-smarrito-0",
+    45.86792,
+    5.4885
+   ]
+  ],
+  "fumagalli/Mi ha detto che la pista facile è riservata ai soci del suo club, e che io dovevo passare di qui. Ma è vero?": [
+   [
+    "storia26-smarrito-0",
+    51.45642,
+    6.454
+   ]
+  ],
+  "bomba/No che non è vero! Le piste sono di tutti. Quello comincia a darmi sui nervi.": [
+   [
+    "storia26-smarrito-0",
+    58.01042,
+    4.62063
+   ]
+  ],
+  "fumagalli/Anche a me. Sa, di mestiere leggo contratti tutto il giorno. Se un giorno volete vedere bene le carte di quel Volpe, io ci sono.": [
+   [
+    "storia26-smarrito-0",
+    62.73104,
+    8.62625
+   ]
+  ],
+  "sepp/Io sono Luis, quello del gatto delle nevi. E lei è la Brunhilde: ha più anni di te e lavora di più.": [
+   [
+    "storia26-gatta-0",
+    0.0,
+    5.88892
+   ]
+  ],
+  "sepp/Stasera devo sistemare la pista per domani, ma ho un faro rotto. La parte bassa, nel bosco, non la vedo.": [
+   [
+    "storia26-gatta-0",
+    5.98892,
+    8.09913
+   ]
+  ],
+  "sepp/Ho messo delle torce. Tu scendi davanti con la lampada, da una torcia all’altra, e io ti vengo dietro con il gatto.": [
+   [
+    "storia26-gatta-0",
+    14.18804,
+    8.30233
+   ]
+  ],
+  "bomba/Fammi capire: scendo al buio, con dietro un bestione di dieci tonnellate?": [
+   [
+    "storia26-gatta-0",
+    22.59038,
+    4.50446
+   ]
+  ],
+  "sepp/Undici. Per questo devi guardare avanti, e non cadere.": [
+   [
+    "storia26-gatta-0",
+    27.19483,
+    3.86796
+   ]
+  ],
+  "volpe/Ma che bello spettacolo. Di notte, con un faro rotto. È così che tenete le piste, da queste parti?": [
+   [
+    "storia26-gatta-0",
+    31.16279,
+    6.47421
+   ]
+  ],
+  "sepp/Questa pista la tengo io da trent’anni, e non si è mai lamentato nessuno. Tu chi saresti?": [
+   [
+    "storia26-gatta-0",
+    37.737,
+    5.66492
+   ]
+  ],
+  "volpe/Mi chiamo Volpe. Da lunedì prossimo qui ci sarà un cancello, e passeranno solo i soci del mio club. Chi vuole sciare, paga.": [
+   [
+    "storia26-gatta-0",
+    43.50192,
+    8.93471
+   ]
+  ],
+  "volpe/Era di tutti. Adesso io ho una concessione firmata, quindi decido io chi scende e chi no.": [
+   [
+    "storia26-gatta-0",
+    52.53663,
+    5.79971
+   ]
+  ],
+  "volpe/Tu sfidi me? Io correvo in Coppa quando tu cadevi dallo slittino. Quando hai cominciato a sciare, ieri?": [
+   [
+    "storia26-gatta-0",
+    58.43633,
+    6.684
+   ]
+  ],
+  "volpe/Se fate sul serio, scrivetemi la sfida su un foglio, con le regole. Domani sono alla festa, giù al prato. Portatemela lì.": [
+   [
+    "storia26-gatta-0",
+    65.22033,
+    9.06971
+   ]
+  ],
+  "sepp/Ne conosciamo uno, che sa scrivere i contratti. Vero, Bomba?": [
+   [
+    "storia26-gatta-1",
+    0.0,
+    4.06617
+   ]
+  ],
+  "bomba/Il ragioniere. Domani mattina lo chiamo.": [
+   [
+    "storia26-gatta-1",
+    4.16617,
+    2.37317
+   ]
+  ],
+  "fumagalli/Eccomi, la sfida l’ho scritta io, due pagine precise. Se Volpe perde la gara, deve rinunciare alla concessione e la pista resta di tutti.": [
+   [
+    "storia26-festa-0",
+    0.0,
+    8.55908
+   ]
+  ],
+  "fumagalli/Adesso qualcuno gliela deve consegnare a mano. Volpe è là in fondo al prato, in mezzo alla sua gente.": [
+   [
+    "storia26-festa-0",
+    8.65908,
+    6.04321
+   ]
+  ],
+  "fumagalli/Il problema è che in mezzo c’è la festa. Ballano e non guardano chi arriva. Bisogna passare piano, con curve corte, senza urtare nessuno.": [
+   [
+    "storia26-festa-0",
+    14.80229,
+    8.61971
+   ]
+  ],
+  "bomba/In mezzo a una festa ci passo volentieri. È uscirne che mi viene difficile.": [
+   [
+    "storia26-festa-0",
+    23.522,
+    4.561
+   ]
+  ],
+  "fumagalli/Va bene. Io intanto la rileggo, che una virgola fuori posto può costare una montagna.": [
+   [
+    "storia26-festa-0",
+    28.183,
+    5.88308
+   ]
+  ],
+  "volpe/Guarda, guarda. Alla fine sei venuto davvero. Rudi, prendi quel foglio e leggimi che cosa vogliono.": [
+   [
+    "storia26-festa-0",
+    34.16608,
+    8.7375
+   ]
+  ],
+  "rudi/Vogliono una gara, capo. C’è scritto che se perdi rinunci alla concessione. E qui sotto devi firmare.": [
+   [
+    "storia26-festa-0",
+    43.00358,
+    5.50096
+   ]
+  ],
+  "volpe/Va bene, ci sto. La Discesa del Giovo intera, io contro di te. Ma se vinco io, il cancello resta e voi non parlate più.": [
+   [
+    "storia26-festa-0",
+    48.60454,
+    8.88387
+   ]
+  ],
+  "volpe/Se vinci tu, firmo e me ne vado. Tanto non succede.": [
+   [
+    "storia26-festa-0",
+    57.58842,
+    2.92738
+   ]
+  ],
+  "bomba/Allora la penna tienila a portata di mano.": [
+   [
+    "storia26-festa-0",
+    60.61579,
+    2.21696
+   ]
+  ],
+  "cardamone/Buongiorno, sono il maresciallo Cardamone. Ha due minuti per me?": [
+   [
+    "storia26-ombra-0",
+    0.0,
+    4.00713
+   ]
+  ],
+  "cardamone/Lei niente, stia tranquillo. È Volpe che mi interessa. Ci sono delle cose che non mi tornano.": [
+   [
+    "storia26-ombra-0",
+    4.10712,
+    5.33767
+   ]
+  ],
+  "cardamone/Si tratta di Volpe. Quello che le dico deve restare fra noi, d’accordo?": [
+   [
+    "storia26-ombra-0",
+    9.54479,
+    4.70171
+   ]
+  ],
+  "cardamone/Volpe sa sempre prima quello che fate voi. Qualcuno glielo racconta. E Rudi, il suo meccanico, ogni giorno a quest’ora incontra una persona.": [
+   [
+    "storia26-ombra-0",
+    14.3465,
+    9.92142
+   ]
+  ],
+  "cardamone/Voglio sapere chi è. Lei lo segua da lontano: se Rudi si volta, si fermi subito dov’è, così non si insospettisce.": [
+   [
+    "storia26-ombra-0",
+    24.36792,
+    8.90742
+   ]
+  ],
+  "bomba/Maresciallo, io a fare la spia non sono tanto portato. Parlo troppo.": [
+   [
+    "storia26-ombra-0",
+    33.37533,
+    4.10025
+   ]
+  ],
+  "cardamone/Allora per dieci minuti stia zitto. È un ordine, ma detto con simpatia.": [
+   [
+    "storia26-ombra-0",
+    37.57558,
+    5.08871
+   ]
+  ],
+  "cardamone/Peccato. Io non posso farlo: mi conosce, e in divisa sugli sci mi vede da un chilometro.": [
+   [
+    "storia26-ombra-0",
+    42.76429,
+    6.63329
+   ]
+  ],
+  "cardamone/Allora, ha visto qualcosa? Con chi si è incontrato Rudi?": [
+   [
+    "storia26-ombra-0",
+    49.49758,
+    3.20621
+   ]
+  ],
+  "bomba/Con un ragazzo giovane. Aveva un berretto viola e una telecamera in mano. E Rudi gli ha dato una busta.": [
+   [
+    "storia26-ombra-0",
+    52.80379,
+    6.10896
+   ]
+  ],
+  "cardamone/Berretto viola e telecamera. Allora è Milo, il ragazzo che fa i video per la scuola sci. Non me l’aspettavo.": [
+   [
+    "storia26-ombra-0",
+    59.01275,
+    7.73375
+   ]
+  ],
+  "cardamone/Milo è sempre in giro con Toni, è stato un suo allievo. Che cosa può avere da vendere a uno come Volpe?": [
+   [
+    "storia26-ombra-0",
+    66.8465,
+    6.97546
+   ]
+  ],
+  "cardamone/Per ora non dica niente a Toni, gli farebbe male. Prima voglio esserne sicuro.": [
+   [
+    "storia26-ombra-1",
+    0.0,
+    4.98963
+   ]
+  ],
+  "greta/Senti questa. Per avere la concessione, Volpe ha scritto al Comune che in quel bosco non vive nessun animale.": [
+   [
+    "storia26-camoscio-0",
+    0.0,
+    7.21858
+   ]
+  ],
+  "greta/Peccato che io, da quel bosco, vedo uscire un camoscio tutte le mattine. Mi guarda pure, mentre accendo il fuoco.": [
+   [
+    "storia26-camoscio-0",
+    7.31858,
+    7.9475
+   ]
+  ],
+  "bomba/Allora basta dirlo al Comune, no?": [
+   [
+    "storia26-camoscio-0",
+    15.36608,
+    1.68367
+   ]
+  ],
+  "greta/A me non credono, dicono che parlo per antipatia. Ma con una foto il Comune deve ricontrollare tutto. Il testimone è lui.": [
+   [
+    "storia26-camoscio-0",
+    17.14975,
+    8.30621
+   ]
+  ],
+  "greta/Tu avvicinati piano e fermati un po’ prima. Se freni forte, sente il rumore della neve e scappa nel bosco.": [
+   [
+    "storia26-camoscio-0",
+    25.55596,
+    7.40313
+   ]
+  ],
+  "greta/Va bene, sarà per un’altra volta. Di solito ripassa. Lui abita qui, a differenza di Volpe.": [
+   [
+    "storia26-camoscio-0",
+    33.05908,
+    6.99108
+   ]
+  ],
+  "greta/Fammi vedere la foto. Che bello, si vede benissimo! Domani mattina la porto in Comune e voglio vedere che cosa dicono.": [
+   [
+    "storia26-camoscio-0",
+    40.15017,
+    7.88508
+   ]
+  ],
+  "greta/E ho visto come hai frenato. Senza rumore, con il peso sullo sci a valle. Proprio come si deve.": [
+   [
+    "storia26-camoscio-0",
+    48.13525,
+    6.86696
+   ]
+  ],
+  "greta/No, io no. Forse da ragazza, qualche volta. È passato tanto tempo, lascia stare.": [
+   [
+    "storia26-camoscio-0",
+    55.10221,
+    5.93079
+   ]
+  ],
+  "greta/Sto qui tutto il giorno a guardare la gente che scende. Dopo un po’ impari a capire chi scia bene.": [
+   [
+    "storia26-camoscio-0",
+    61.133,
+    6.57383
+   ]
+  ],
+  "greta/Però fammi un favore: non dire a Toni che abbiamo parlato di questo.": [
+   [
+    "storia26-camoscio-0",
+    67.80683,
+    4.87625
+   ]
+  ],
+  "bomba/In questa valle mi chiedete tutti di non dire le cose a Toni. Va bene, sto zitto anche stavolta.": [
+   [
+    "storia26-camoscio-1",
+    0.0,
+    5.26754
+   ]
+  ],
+  "cardamone/Meno male che l’ho trovata! Venga, è per Toni. Stava provando la Discesa da solo ed è caduto.": [
+   [
+    "storia26-soccorso-0",
+    0.0,
+    6.07787
+   ]
+  ],
+  "cardamone/Ho chiamato il soccorso, ma è fermo al passo. C’è un pullman di traverso sulla strada, e ci vorrà almeno un’ora.": [
+   [
+    "storia26-soccorso-0",
+    6.17788,
+    6.77062
+   ]
+  ],
+  "bomba/Come sta? È grave?": [
+   [
+    "storia26-soccorso-0",
+    13.0485,
+    1.07354
+   ]
+  ],
+  "cardamone/È sveglio e parla, ma il ginocchio è messo male, e qui fa troppo freddo. La slitta l’abbiamo. Serve qualcuno che la porti giù con calma.": [
+   [
+    "storia26-soccorso-0",
+    14.22204,
+    9.63979
+   ]
+  ],
+  "cardamone/Capisco, è una responsabilità. Allora resto io con lui finché arriva il soccorso.": [
+   [
+    "storia26-soccorso-0",
+    23.96183,
+    5.45729
+   ]
+  ],
+  "toni/Ciao, Bomba. È il ginocchio. Lo so, non dire niente: alla mia età potevo anche farne a meno.": [
+   [
+    "storia26-soccorso-0",
+    29.51912,
+    7.50633
+   ]
+  ],
+  "bomba/Ma perché la provavi tu, la Discesa? Avevi settant’anni anche ieri.": [
+   [
+    "storia26-soccorso-0",
+    37.12546,
+    3.90717
+   ]
+  ],
+  "toni/Volevo essere sicuro di insegnartela giusta.": [
+   [
+    "storia26-soccorso-0",
+    41.13262,
+    3.17579
+   ]
+  ],
+  "toni/Adesso ascolta. La slitta gira sempre un po’ dopo di te. Comincia la curva prima del solito e falla larga, se no mi sballotti tutto.": [
+   [
+    "storia26-soccorso-0",
+    44.40842,
+    9.31513
+   ]
+  ],
+  "toni/Grazie, mi hai portato giù come un uovo. Però la gara contro Volpe, a questo punto, non posso più prepararla con te sulla neve.": [
+   [
+    "storia26-soccorso-0",
+    53.82354,
+    9.90404
+   ]
+  ],
+  "toni/Devi correre da solo. Ma ti do il mio quaderno: c’è dentro tutta la Discesa, curva per curva. L’ho scritto in quarant’anni.": [
+   [
+    "storia26-soccorso-0",
+    63.82758,
+    8.768
+   ]
+  ],
+  "greta/Toni, adesso basta con la gara. Pensa al ginocchio, per una volta.": [
+   [
+    "storia26-soccorso-1",
+    0.0,
+    4.44117
+   ]
+  ],
+  "toni/No, questa la deve sapere. Nell’89 l’ultima Discesa la stava vincendo una ragazza. Andava fortissimo. Cadde a due curve dalla fine.": [
+   [
+    "storia26-soccorso-1",
+    4.54117,
+    11.41029
+   ]
+  ],
+  "toni/Io ero in gara dietro di lei. Mi fermai ad aiutarla e persi. Aveva il pettorale 7. Come si chiamava non l’ho mai saputo.": [
+   [
+    "storia26-soccorso-1",
+    16.05146,
+    9.71071
+   ]
+  ],
+  "greta/…Scusate. Devo tornare al baracchino, ho lasciato il fuoco acceso.": [
+   [
+    "storia26-soccorso-1",
+    25.86217,
+    5.47942
+   ]
+  ],
+  "sepp/Vieni qui e parla piano. Vedi quella rastrelliera là sotto? Ci sono gli sci da gara di Volpe, e Rudi fa la guardia.": [
+   [
+    "storia26-sciolina-0",
+    0.0,
+    8.50404
+   ]
+  ],
+  "sepp/Questa invece è sciolina da sci di fondo. È fatta per non scivolare indietro in salita. Se la metti sotto gli sci da discesa, frenano.": [
+   [
+    "storia26-sciolina-0",
+    8.60404,
+    9.26475
+   ]
+  ],
+  "bomba/Luis, ma questo è barare.": [
+   [
+    "storia26-sciolina-0",
+    17.96879,
+    1.16221
+   ]
+  ],
+  "sepp/Lui ha mandato un ragioniere sulla nera. Io metto solo un po’ di cera.": [
+   [
+    "storia26-sciolina-0",
+    19.231,
+    5.05125
+   ]
+  ],
+  "sepp/Avvicinati piano. Quando Rudi si gira verso di te ti fermi e non ti muovi più. Quando guarda da un’altra parte, vai avanti.": [
+   [
+    "storia26-sciolina-0",
+    24.38225,
+    8.50204
+   ]
+  ],
+  "sepp/Fatto! Con quella roba sotto, domani Volpe resta fermo anche in discesa. Mi viene da ridere solo a pensarci.": [
+   [
+    "storia26-sciolina-0",
+    32.98429,
+    7.59008
+   ]
+  ],
+  "sepp/Però adesso che ci penso bene, non mi viene più da ridere. Se a cento all’ora uno sci si pianta di colpo, Volpe si fa male sul serio.": [
+   [
+    "storia26-sciolina-0",
+    40.67437,
+    9.60371
+   ]
+  ],
+  "sepp/Gli sci sono ancora qui. Siamo in tempo per pulirli. Decidi tu, che la gara la corri tu.": [
+   [
+    "storia26-sciolina-0",
+    50.37808,
+    6.98371
+   ]
+  ],
+  "sepp/Gut. Sono contento. Passami lo straccio, che facciamo in due. Se si vince, si vince sciando.": [
+   [
+    "storia26-sciolina-0",
+    57.46179,
+    6.69304
+   ]
+  ],
+  "milo/Ciao! Tu sei quello che corre contro Volpe, vero? Io sono Milo, faccio i video per la scuola sci.": [
+   [
+    "storia26-trucchi-0",
+    0.0,
+    5.82471
+   ]
+  ],
+  "milo/Ne parlano tutti in valle. Vorrei fare un video su di te prima della gara, con un po’ di salti qui al parco.": [
+   [
+    "storia26-trucchi-0",
+    5.92471,
+    5.98446
+   ]
+  ],
+  "bomba/Berretto viola e telecamera. Mi sembra di averti già visto da qualche parte.": [
+   [
+    "storia26-trucchi-0",
+    12.00917,
+    4.5395
+   ]
+  ],
+  "milo/Ah sì? Boh, può darsi. Giro sempre da queste parti.": [
+   [
+    "storia26-trucchi-0",
+    16.64867,
+    2.683
+   ]
+  ],
+  "milo/Allora, ho batteria per tre minuti. Prendi i trampolini e fammi vedere qualcosa. Però atterra pulito, se no non lo posso usare.": [
+   [
+    "storia26-trucchi-0",
+    19.43167,
+    7.69933
+   ]
+  ],
+  "milo/Nessun problema, quando vuoi. Io resto qui fino a stasera.": [
+   [
+    "storia26-trucchi-0",
+    27.231,
+    3.42008
+   ]
+  ],
+  "milo/Fortissimo! Questa viene bene, quando la monto con la musica ti chiedono tutti l’autografo.": [
+   [
+    "storia26-trucchi-0",
+    30.75108,
+    5.64454
+   ]
+  ],
+  "milo/Senti, una curiosità. Toni ce l’ha ancora quel quaderno con tutte le curve della Discesa? Lo tiene sempre nella giacca?": [
+   [
+    "storia26-trucchi-0",
+    36.49562,
+    7.15267
+   ]
+  ],
+  "milo/No, niente, così. Era per… per il video. Volevo riprendere due pagine, che fanno scena.": [
+   [
+    "storia26-trucchi-0",
+    43.74829,
+    5.45692
+   ]
+  ],
+  "milo/Ah, ok. No, niente, chiedevo solo per sapere. Tu non dirgli niente, che gli faccio una sorpresa.": [
+   [
+    "storia26-trucchi-0",
+    49.30521,
+    6.17792
+   ]
+  ],
+  "milo/Oh, si è fatto tardi. Devo proprio andare. Ci vediamo alla gara, in bocca al lupo!": [
+   [
+    "storia26-trucchi-0",
+    55.58313,
+    4.73804
+   ]
+  ],
+  "bomba/Che strano. Nessuno scappa così, da uno che gli chiede l’autografo.": [
+   [
+    "storia26-trucchi-0",
+    60.42117,
+    4.11025
+   ]
+  ],
+  "toni/Bomba, mi hanno rubato il quaderno! Era nella giacca, appesa qui fuori. È stato Milo, l’ho visto scendere un minuto fa!": [
+   [
+    "storia26-ladro-0",
+    0.0,
+    6.59475
+   ]
+  ],
+  "toni/A sciare gli ho insegnato io, quando era alto così. Da tutti me lo potevo aspettare, ma non da lui.": [
+   [
+    "storia26-ladro-0",
+    6.69475,
+    7.23262
+   ]
+  ],
+  "bomba/È colpa mia. Mi ha chiesto dove lo tenevi, e io non ci ho pensato.": [
+   [
+    "storia26-ladro-0",
+    14.02737,
+    3.98479
+   ]
+  ],
+  "toni/Non importa di chi è la colpa. Se il quaderno arriva a Volpe, conosce ogni curva come me. Mettiti basso, prendi velocità e raggiungilo!": [
+   [
+    "storia26-ladro-0",
+    18.11217,
+    8.56167
+   ]
+  ],
+  "toni/Va bene, lascia stare. Provo a chiamare il maresciallo, ma ho paura che sia tardi.": [
+   [
+    "storia26-ladro-0",
+    26.77383,
+    6.65313
+   ]
+  ],
+  "milo/Basta, basta, mi fermo! Hai vinto. Dovevo portare il quaderno a Volpe, oggi, prima della gara.": [
+   [
+    "storia26-ladro-0",
+    33.52696,
+    6.88179
+   ]
+  ],
+  "bomba/Ma perché, Milo? Toni ti vuole bene come a un nipote.": [
+   [
+    "storia26-ladro-0",
+    40.50875,
+    2.81075
+   ]
+  ],
+  "milo/Lo so, e mi vergogno. Sono indietro con l’affitto e mi buttano fuori di casa. Volpe mi ha offerto di pagarmi tre mesi.": [
+   [
+    "storia26-ladro-0",
+    43.4195,
+    7.90546
+   ]
+  ],
+  "milo/Aspetta, zitto un momento. Lo senti anche tu, questo rumore? Viene da lassù.": [
+   [
+    "storia26-ladro-0",
+    51.42496,
+    4.47758
+   ]
+  ],
+  "milo/È passata a dieci metri da noi! Se restavamo lì seduti a parlare, ci portava via. Guarda, mi tremano ancora le gambe.": [
+   [
+    "storia26-ladro-0",
+    56.00254,
+    7.04042
+   ]
+  ],
+  "cardamone/State bene tutti e due? Ho visto la valanga da sopra, e ho visto anche il resto. Il quaderno, per favore.": [
+   [
+    "storia26-ladro-0",
+    63.14296,
+    7.73212
+   ]
+  ],
+  "cardamone/E c’è un’altra cosa strana. Oggi non c’era vento e la neve era ferma da giorni. Però i pali della Valquieta ronzavano.": [
+   [
+    "storia26-ladro-1",
+    0.0,
+    8.15137
+   ]
+  ],
+  "milo/Grazie. Non me lo merito. A Toni però glielo dico io, di persona, e gli chiedo scusa guardandolo in faccia.": [
+   [
+    "storia26-ladro-1",
+    8.25137,
+    8.23792
+   ]
+  ],
+  "cardamone/Il quaderno è tornato e il proprietario è contento. Per me può finire qui. Ma che non succeda più, ragazzo.": [
+   [
+    "storia26-ladro-1",
+    16.58929,
+    7.23717
+   ]
+  ],
+  "milo/È giusto, me lo merito. Però mi dispiace, Bomba. Dillo tu a Toni, se io non riesco.": [
+   [
+    "storia26-ladro-1",
+    23.92646,
+    6.11062
+   ]
+  ],
+  "cardamone/Venga con me, Milo. Andiamo in caserma con calma, così mi racconta anche che cosa le ha promesso Volpe.": [
+   [
+    "storia26-ladro-1",
+    30.13708,
+    7.33275
+   ]
+  ],
+  "toni/Ci siamo, Bomba. È il giorno della gara. Due chilometri e mezzo, da qui fino alle case. Sotto c’è tutta la valle che aspetta.": [
+   [
+    "storia26-finale-0",
+    0.0,
+    8.5505
+   ]
+  ],
+  "bomba/Tutta la valle? Potevi dirmelo dopo.": [
+   [
+    "storia26-finale-0",
+    8.6505,
+    2.27312
+   ]
+  ],
+  "toni/Se vinci, Volpe rinuncia e la pista resta di tutti. Se perdi, da lunedì c’è il cancello. Ma tu pensa solo alla prossima curva.": [
+   [
+    "storia26-finale-0",
+    11.02362,
+    9.13012
+   ]
+  ],
+  "toni/Nelle curve te la giochi. Lui però è più veloce sul piano, ed è lì che ti può staccare. In quel pezzo devi stare più basso che puoi.": [
+   [
+    "storia26-finale-0",
+    20.25375,
+    8.201
+   ]
+  ],
+  "toni/Allora, vuoi rifarla? Ho sentito Volpe, e dice che ci sta. Secondo me non dorme da quel giorno.": [
+   [
+    "storia26-finale-0",
+    28.55475,
+    6.39629
+   ]
+  ],
+  "toni/Tieni la lamina nelle curve e stai basso sul piano. Io non ho più niente da insegnarti: sai già tutto.": [
+   [
+    "storia26-finale-0",
+    35.05104,
+    6.51058
+   ]
+  ],
+  "toni/Prenditi pure il tempo che ti serve. La gara senza di te non parte, e io ti aspetto qui.": [
+   [
+    "storia26-finale-0",
+    41.66163,
+    6.01363
+   ]
+  ],
+  "volpe/Prima di partire, ti faccio una proposta fra persone intelligenti. Ti do trecento monete, adesso, e tu dici a tutti che ti fa male una gamba.": [
+   [
+    "storia26-finale-0",
+    47.77525,
+    10.46692
+   ]
+  ],
+  "volpe/Come vuoi. Era per risparmiarti una brutta figura. Ci vediamo giù, se arrivi.": [
+   [
+    "storia26-finale-0",
+    58.34217,
+    5.85142
+   ]
+  ],
+  "greta/Aspetta, Bomba. Prima di partire mettiti questo. È il pettorale 7. Era il mio.": [
+   [
+    "storia26-finale-0",
+    64.29358,
+    6.75108
+   ]
+  ],
+  "bomba/Il pettorale 7? Ma allora la ragazza di cui parlava Toni sei tu!": [
+   [
+    "storia26-finale-0",
+    71.14467,
+    4.35438
+   ]
+  ],
+  "greta/Sì, nell’89 ero io. Dopo quella caduta non ho più messo gli sci, e non ho mai avuto il coraggio di dirglielo. Oggi portalo tu fino in fondo.": [
+   [
+    "storia26-finale-1",
+    0.0,
+    9.67021
+   ]
+  ],
+  "ilse/Bombardino, eccoti. In paese parlano tutti della gara e di te. Anche troppo, per i miei gusti.": [
+   [
+    "storia26-giacca-0",
+    0.0,
+    5.56058
+   ]
+  ],
+  "ilse/Ho una proposta. Da lunedì Kassian va a lavorare in magazzino, quindi il suo posto alla sicurezza è libero. Lo vuoi tu?": [
+   [
+    "storia26-giacca-0",
+    5.66058,
+    8.82033
+   ]
+  ],
+  "ilse/Il doppio di quello che prendi adesso. E ti do anche una stanza più grande, con la finestra.": [
+   [
+    "storia26-giacca-0",
+    14.58092,
+    5.31625
+   ]
+  ],
+  "ilse/In magazzino almeno sta al caldo. Un mese fa ha lasciato passare uno zaino che ronzava, e io queste cose le vengo a sapere.": [
+   [
+    "storia26-giacca-0",
+    19.99717,
+    8.57658
+   ]
+  ],
+  "ilse/Non mi devi rispondere subito. Prima c’è un cavo nuovo da portare giù, dal primo paletto all’ultimo. Dritto, se ci riesci.": [
+   [
+    "storia26-giacca-0",
+    28.67375,
+    7.7025
+   ]
+  ],
+  "bomba/Un altro cavo? E a che cosa serve?": [
+   [
+    "storia26-giacca-0",
+    36.47625,
+    2.05587
+   ]
+  ],
+  "ilse/A lavorare meglio. Tu tiralo, poi ne parliamo.": [
+   [
+    "storia26-giacca-0",
+    38.63213,
+    2.86025
+   ]
+  ],
+  "ilse/Pensaci pure. Però mi serve qualcuno entro giovedì, e se non sei tu sarà un altro.": [
+   [
+    "storia26-giacca-0",
+    41.59237,
+    5.69633
+   ]
+  ],
+  "ilse/Segui i paletti e non strattonare. Quel cavo costa.": [
+   [
+    "storia26-giacca-0",
+    47.38871,
+    2.9055
+   ]
+  ],
+  "bomba/Questo cavo arriva fino in fondo alla pista. Ma quanti pali ci vogliono attaccare?": [
+   [
+    "storia26-giacca-0",
+    50.39421,
+    4.80588
+   ]
+  ],
+  "ilse/Bel lavoro, è venuto dritto. Vedi che quando vuoi sei bravo anche tu?": [
+   [
+    "storia26-giacca-0",
+    55.30008,
+    3.58529
+   ]
+  ],
+  "kassian/Ciao, Bomba. Mi hanno detto di darti il mio badge e la mia giacca. Te li consegno io, così facciamo prima.": [
+   [
+    "storia26-giacca-0",
+    58.98537,
+    7.58675
+   ]
+  ],
+  "bomba/Kassian, ma ti mandano via per colpa mia? Per quella storia dello zaino?": [
+   [
+    "storia26-giacca-0",
+    66.67212,
+    4.021
+   ]
+  ],
+  "kassian/Quella sera ho scelto io che cosa vedere. Adesso scegli tu, e non guardare me.": [
+   [
+    "storia26-giacca-0",
+    70.79313,
+    5.36583
+   ]
+  ],
+  "ilse/Allora, che cosa fai? La giacca è già della tua misura. Il doppio della paga, e un lavoro sicuro anche d’estate.": [
+   [
+    "storia26-giacca-1",
+    0.0,
+    6.98496
+   ]
+  ],
+  "kassian/Tieni, è tua. Occhio alla cerniera, che si incastra sempre a metà.": [
+   [
+    "storia26-giacca-1",
+    7.08496,
+    5.03392
+   ]
+  ],
+  "bomba/Kassian, aspetta. Io quei soldi li devo mandare a casa. Non è contro di te.": [
+   [
+    "storia26-giacca-1",
+    12.21888,
+    4.66504
+   ]
+  ],
+  "kassian/Lo so. Anch’io ho un mutuo da pagare, per questo ho portato quella giacca per sei anni. Lascia stare.": [
+   [
+    "storia26-giacca-1",
+    16.98392,
+    6.93604
+   ]
+  ],
+  "ilse/Peccato, mi deludi. Vorrà dire che la stanza con la finestra la do a un altro.": [
+   [
+    "storia26-giacca-1",
+    24.01996,
+    4.45679
+   ]
+  ],
+  "kassian/Ma sei scemo? Ti dava il doppio! Io in magazzino ci vado lo stesso, che tu la prenda o no.": [
+   [
+    "storia26-giacca-1",
+    28.57675,
+    5.64017
+   ]
+  ],
+  "bomba/Eh, lo so. Me lo sto dicendo anche da solo. Però il posto tuo io non lo prendo.": [
+   [
+    "storia26-giacca-1",
+    34.31692,
+    4.84108
+   ]
+  ],
+  "ilse/Adesso ascoltatemi. Giovedì accendiamo tutti i pali insieme e facciamo scendere la neve di tutto il versante. Pista chiusa, nessuno in giro.": [
+   [
+    "storia26-giacca-1",
+    39.258,
+    9.80637
+   ]
+  ],
+  "bomba/Tutto il versante? Ma è mezza montagna! E perché mai vuoi far partire una valanga?": [
+   [
+    "storia26-giacca-1",
+    49.16437,
+    5.483
+   ]
+  ],
+  "ilse/Perché il paese di mio padre non c’è più. Una notte è venuta giù la neve, e la mattina dopo erano rimasti in quattro.": [
+   [
+    "storia26-giacca-1",
+    54.74737,
+    8.10833
+   ]
+  ],
+  "ilse/Nessuno li aveva avvisati. Io non voglio più aspettare che decida la montagna: la prossima valanga decido io quando scende.": [
+   [
+    "storia26-giacca-1",
+    62.95571,
+    8.24317
+   ]
+  ],
+  "bomba/E se sotto c’è qualcuno?": [
+   [
+    "storia26-giacca-1",
+    71.29887,
+    1.17658
+   ]
+  ],
+  "ilse/Sul registro ci sarà scritto che non c’era nessuno. Lo firmi tu, come sempre.": [
+   [
+    "storia26-giacca-2",
+    0.0,
+    5.02117
+   ]
+  ],
+  "thea/Giovedì? Sei proprio sicuro che la Brandner ha detto giovedì? È fra due giorni!": [
+   [
+    "storia26-ufficio-0",
+    0.0,
+    4.691
+   ]
+  ],
+  "bomba/Sicuro. Vuole far venire giù tutto il versante, e me l’ha detto con la calma di una che legge il menù.": [
+   [
+    "storia26-ufficio-0",
+    4.791,
+    5.94367
+   ]
+  ],
+  "thea/I pali non sono precisi. Li ho disegnati io e lo so: la neve può arrivare molto più in basso di quello che pensa lei.": [
+   [
+    "storia26-ufficio-0",
+    10.83467,
+    6.82021
+   ]
+  ],
+  "thea/Per fermarla ci servono i registri veri, quelli di carta. Sono giù in ufficio, e stanotte li vai a prendere tu.": [
+   [
+    "storia26-ufficio-0",
+    17.75487,
+    6.76992
+   ]
+  ],
+  "thea/Perché il tuo badge apre ancora la porta. Il mio l’hanno bloccato: se lo passo, suona l’allarme.": [
+   [
+    "storia26-ufficio-0",
+    24.62479,
+    5.43154
+   ]
+  ],
+  "thea/Se vedono me, chiamano subito i carabinieri. Se vedono te, sbuffano e ti dicono di andare a letto.": [
+   [
+    "storia26-ufficio-0",
+    30.15633,
+    5.98942
+   ]
+  ],
+  "thea/Lungo la pista ci sono le guardie con la torcia. Quando guardano verso di te stai fermo, quando si girano passi.": [
+   [
+    "storia26-ufficio-0",
+    36.24575,
+    6.5355
+   ]
+  ],
+  "thea/Va bene, ma non aspettare troppo. Giovedì arriva lo stesso, che tu ci vada o no.": [
+   [
+    "storia26-ufficio-0",
+    42.88125,
+    4.45488
+   ]
+  ],
+  "thea/Torcia forte, ti vede. Torcia bassa, vai.": [
+   [
+    "storia26-ufficio-0",
+    47.43612,
+    2.832
+   ]
+  ],
+  "bomba/Se mi beccano dico che cercavo il bagno.": [
+   [
+    "storia26-ufficio-0",
+    50.36812,
+    2.26792
+   ]
+  ],
+  "bomba/Thea, li ho presi! Tutti i registri dell’inverno. Pesano come un prosciutto.": [
+   [
+    "storia26-ufficio-0",
+    52.73604,
+    4.58462
+   ]
+  ],
+  "thea/Bravissimo. Dammi, fammi vedere subito il mese di ottobre.": [
+   [
+    "storia26-ufficio-0",
+    57.42067,
+    3.07442
+   ]
+  ],
+  "bomba/Aspetta un momento, l’ho già guardato io. Il primo zero falso non l’ho firmato io. Questa è la tua firma, Thea.": [
+   [
+    "storia26-ufficio-0",
+    60.59508,
+    6.15067
+   ]
+  ],
+  "thea/…Sì. È la mia. Speravo di dirtelo prima che la vedessi.": [
+   [
+    "storia26-ufficio-0",
+    66.84575,
+    3.58354
+   ]
+  ],
+  "thea/All’inizio sì, ti ho usato. Mi serviva qualcuno con il badge. Mi dispiace, perché poi ho capito che di te mi fido.": [
+   [
+    "storia26-ufficio-1",
+    0.0,
+    8.10083
+   ]
+  ],
+  "thea/Quando ho acceso i primi pali ero felice, capisci? Funzionavano davvero, la neve stava ferma. Pensavo di salvare delle persone.": [
+   [
+    "storia26-ufficio-1",
+    8.20083,
+    8.92171
+   ]
+  ],
+  "thea/Poi hanno alzato la potenza, e alla prima prova la neve ha portato via una malga intera. Per fortuna era vuota.": [
+   [
+    "storia26-ufficio-1",
+    17.22254,
+    7.65417
+   ]
+  ],
+  "thea/Ilse mi ha chiesto di scrivere che era stata la neve pesante. E io l’ho scritto. È cominciato tutto da lì.": [
+   [
+    "storia26-ufficio-1",
+    24.97671,
+    6.53208
+   ]
+  ],
+  "bomba/Ma se facciamo vedere questi fogli a tutti, ci vai di mezzo anche tu. Lo sai?": [
+   [
+    "storia26-ufficio-1",
+    31.60879,
+    4.80196
+   ]
+  ],
+  "thea/Lo so. Portali fuori lo stesso. Preferisco rispondere di una firma che di quello che succede giovedì.": [
+   [
+    "storia26-ufficio-1",
+    36.51075,
+    5.79662
+   ]
+  ],
+  "bomba/Allora siamo in due a dover spiegare delle firme. Almeno non ci vado da solo.": [
+   [
+    "storia26-ufficio-1",
+    42.40738,
+    4.53113
+   ]
+  ],
+  "sepp/Bomba, meno male che sei qui! Fra poco accendono tutti i pali. Hanno chiuso la pista, ma sotto c’è ancora gente che scia!": [
+   [
+    "storia26-versante-0",
+    0.0,
+    7.69437
+   ]
+  ],
+  "sepp/Il cartello l’hanno scritto solo in italiano, e quelli lì sotto non l’hanno capito. Sei contento adesso?": [
+   [
+    "storia26-versante-0",
+    7.79437,
+    6.24333
+   ]
+  ],
+  "bomba/…No. Per niente. Dimmi che cosa posso fare.": [
+   [
+    "storia26-versante-0",
+    14.13771,
+    2.95608
+   ]
+  ],
+  "sepp/Io salgo alla centrale e provo a spegnere tutto. Tu scendi, raggiungi quelle quattro persone e mandale via dalla pista.": [
+   [
+    "storia26-versante-0",
+    17.19379,
+    8.41079
+   ]
+  ],
+  "sepp/Come sarebbe, dopo? Bomba, c’è gente lì sotto! Muoviti!": [
+   [
+    "storia26-versante-0",
+    25.70458,
+    3.82054
+   ]
+  ],
+  "sepp/Mettiti di fianco a ognuno e diglielo in faccia. Achtung lo capiscono tutti.": [
+   [
+    "storia26-versante-0",
+    29.62513,
+    4.69787
+   ]
+  ],
+  "p1/La pista è chiusa? Ma il cartello non si capiva! Vado via subito.": [
+   [
+    "storia26-versante-0",
+    34.423,
+    4.11521
+   ]
+  ],
+  "p2/Una valanga? Va bene, esco subito di qui. Grazie!": [
+   [
+    "storia26-versante-0",
+    38.63821,
+    4.63808
+   ]
+  ],
+  "p4/Danke! Chiamo mio marito e usciamo dalla pista.": [
+   [
+    "storia26-versante-0",
+    43.37629,
+    4.04575
+   ]
+  ],
+  "p5/Oh, okay, ho capito! Vado, vado!": [
+   [
+    "storia26-versante-0",
+    47.52204,
+    1.75754
+   ]
+  ],
+  "sepp/Non si spegne! La neve viene giù! Vai dritto, Bomba, non fermarti!": [
+   [
+    "storia26-versante-0",
+    49.37958,
+    4.97513
+   ]
+  ],
+  "loris/Bomba! Bomba, sono qua! Ero nel furgone, stavo portando via la piastra. Il furgone non c’è più, l’ha preso la neve!": [
+   [
+    "storia26-versante-0",
+    54.45471,
+    8.41871
+   ]
+  ],
+  "loris/Ho una gamba bloccata sotto la neve e non riesco a muoverla. Tirami fuori, dai, ti prego!": [
+   [
+    "storia26-versante-0",
+    62.97342,
+    5.26904
+   ]
+  ],
+  "loris/Eh, hai ragione. Dopo quello che ho combinato, me la sono cercata.": [
+   [
+    "storia26-versante-0",
+    68.34246,
+    4.42542
+   ]
+  ],
+  "bomba/Se tiro io, rischio di farti male. Il soccorso sta arrivando. Tieni la mia sciarpa e copriti.": [
+   [
+    "storia26-versante-1",
+    0.0,
+    5.65817
+   ]
+  ],
+  "loris/Ma perché mi aiuti? Io ti ho venduto alla Brandner per una piastra!": [
+   [
+    "storia26-versante-1",
+    5.75817,
+    4.14692
+   ]
+  ],
+  "loris/Ma perché mi aiuti? Se mi davi quella cassetta, io ti vendevo alla Brandner!": [
+   [
+    "storia26-versante-1",
+    10.00508,
+    4.41775
+   ]
+  ],
+  "bomba/Perché sei un cretino, ma sei un cretino sotto la neve. Dai, spingi con l’altra gamba!": [
+   [
+    "storia26-versante-1",
+    14.52283,
+    5.12867
+   ]
+  ],
+  "loris/Bomba, senti. Ho tenuto tutte le ricevute dei soldi che mi ha dato la Brandner. Se ti servono, sono tue.": [
+   [
+    "storia26-versante-1",
+    19.7515,
+    6.63633
+   ]
+  ],
+  "ilse/Non doveva arrivare fin qui. Avevamo fatto tutti i calcoli, doveva fermarsi molto più in alto.": [
+   [
+    "storia26-versante-1",
+    26.48783,
+    5.64971
+   ]
+  ],
+  "bomba/C’era gente sotto, Ilse! Quattro persone che sciavano! Se non passavo io, adesso dov’erano?": [
+   [
+    "storia26-versante-1",
+    32.23754,
+    5.28717
+   ]
+  ],
+  "ilse/Sul registro c’è scritto che la pista era vuota. Io ho dato l’ordine guardando il registro.": [
+   [
+    "storia26-versante-1",
+    37.62471,
+    5.349
+   ]
+  ],
+  "bomba/E chi l’ha scritto, che era vuota? Chi l’ha firmato?": [
+   [
+    "storia26-versante-1",
+    43.07371,
+    2.75446
+   ]
+  ],
+  "ilse/Tu, Bomba. C’è il tuo nome in fondo alla pagina. Come sempre.": [
+   [
+    "storia26-versante-1",
+    45.92817,
+    4.62488
+   ]
+  ],
+  "toni/Bomba, siediti un momento. Domani sera in paese c’è l’assemblea, e la Brandner dirà a tutti che è stata una valanga naturale.": [
+   [
+    "storia26-squadra-0",
+    0.0,
+    8.68483
+   ]
+  ],
+  "toni/Tu hai i registri, ma sotto c’è la tua firma. Se ti presenti da solo, daranno la colpa a te. Ti servono altri che firmino la verità.": [
+   [
+    "storia26-squadra-0",
+    8.78483,
+    9.31375
+   ]
+  ],
+  "bomba/E chi vuoi che firmi insieme a me? Li ho presi in giro tutto l’inverno. E poi scommetto che parlano tutti tedesco.": [
+   [
+    "storia26-squadra-0",
+    18.19858,
+    6.34375
+   ]
+  ],
+  "toni/Quelli che giovedì hanno visto, parlano. In che lingua non importa. Vai da loro e chiediglielo per favore, che non ti fa male.": [
+   [
+    "storia26-squadra-0",
+    24.64233,
+    8.28967
+   ]
+  ],
+  "toni/Va bene, dormici su. Ma dormi poco, perché l’assemblea è domani.": [
+   [
+    "storia26-squadra-0",
+    33.032,
+    4.49188
+   ]
+  ],
+  "toni/Sono in giro sulla Rinneralm. Mettiti di fianco e parla.": [
+   [
+    "storia26-squadra-0",
+    37.62387,
+    3.62846
+   ]
+  ],
+  "sepp/Io c’ero e ho visto. Firmo. Però la penna poi me la ridai.": [
+   [
+    "storia26-squadra-0",
+    41.35233,
+    4.35208
+   ]
+  ],
+  "greta/Nell’89 sono stata zitta e l’ho sempre rimpianto. Stavolta firmo.": [
+   [
+    "storia26-squadra-0",
+    45.80442,
+    5.10388
+   ]
+  ],
+  "fumagalli/Ho letto i contratti che fanno per le stanze. Se posso, firmo due volte.": [
+   [
+    "storia26-squadra-0",
+    51.00829,
+    4.48917
+   ]
+  ],
+  "cardamone/Io porto la divisa, non posso firmare. Però domani arrivo presto e ascolto tutto.": [
+   [
+    "storia26-squadra-0",
+    55.59746,
+    5.18163
+   ]
+  ],
+  "kassian/Guarda chi c’è. Bella giacca, Bomba. Però ti tira un po’ sulle spalle.": [
+   [
+    "storia26-squadra-0",
+    60.87908,
+    4.20667
+   ]
+  ],
+  "bomba/Kassian, sto cercando gente che firmi per giovedì. Lo so che proprio a te non dovrei chiederlo.": [
+   [
+    "storia26-squadra-0",
+    65.18575,
+    5.21837
+   ]
+  ],
+  "kassian/Tienila addosso, che fa freddo. Mi bastava sentirtelo dire. Allora, dov’è che si firma?": [
+   [
+    "storia26-squadra-0",
+    70.50413,
+    5.64525
+   ]
+  ],
+  "kassian/Ho capito. Allora ti auguro buon lavoro, capo. Per la firma cerca qualcun altro.": [
+   [
+    "storia26-squadra-1",
+    0.0,
+    6.47408
+   ]
+  ],
+  "kassian/In magazzino mi annoiavo, e così ho contato i pali che hanno comprato. Sono ventisei.": [
+   [
+    "storia26-squadra-1",
+    6.57408,
+    5.61133
+   ]
+  ],
+  "kassian/Sui permessi del Comune, invece, ce ne sono scritti nove. Ho copiato tutto. Dov’è che si firma?": [
+   [
+    "storia26-squadra-1",
+    12.28542,
+    6.9405
+   ]
+  ],
+  "bomba/Qui sotto, accanto a me. Grazie, Kassian. E stavolta lo dico in italiano, così non mi fai la multa.": [
+   [
+    "storia26-squadra-1",
+    19.32592,
+    10.33946
+   ]
+  ],
+  "milo/Ciao. Mi ha chiamato Toni e sono venuto subito. Giovedì ero sulla cresta con la telecamera, stavo filmando.": [
+   [
+    "storia26-squadra-1",
+    29.76537,
+    7.05821
+   ]
+  ],
+  "milo/Si vede tutto: la neve che parte dai pali, e la gente che c’era sotto. Dopo quella storia del quaderno, ve lo dovevo.": [
+   [
+    "storia26-squadra-1",
+    36.92358,
+    7.91508
+   ]
+  ],
+  "toni/Ho chiamato anche Milo, che giovedì stava filmando. Non viene. Dice che quando ha chiesto scusa, nessuno l’ha ascoltato.": [
+   [
+    "storia26-squadra-1",
+    44.93867,
+    9.00713
+   ]
+  ],
+  "bomba/Non l’ho ascoltato io. Va bene, faremo con quelli che ci sono.": [
+   [
+    "storia26-squadra-1",
+    54.04579,
+    3.32704
+   ]
+  ],
+  "thea/Bomba, ci siamo. L’assemblea comincia fra un’ora, giù in paese. I registri li hai portati?": [
+   [
+    "storia26-firma-0",
+    0.0,
+    5.01525
+   ]
+  ],
+  "bomba/Sono nello zaino, sotto la piadina. Lì non li cerca nessuno.": [
+   [
+    "storia26-firma-0",
+    5.11525,
+    3.91921
+   ]
+  ],
+  "thea/Stai attento, perché Rudi ti sta cercando. Adesso lavora per la Valquieta, e gli hanno detto di prenderti lo zaino.": [
+   [
+    "storia26-firma-0",
+    9.13446,
+    6.00354
+   ]
+  ],
+  "thea/Se arrivi giù con quei registri, tutti sapranno la verità. Anche quello che abbiamo fatto noi due.": [
+   [
+    "storia26-firma-0",
+    15.238,
+    5.56375
+   ]
+  ],
+  "bomba/Lo so. Ho paura, se è questo che mi chiedi. Però scendo lo stesso.": [
+   [
+    "storia26-firma-0",
+    20.90175,
+    3.81108
+   ]
+  ],
+  "thea/Ci penso spesso, a quella discesa con i registri nello zaino. Se potessi tornare indietro, sceglieresti la stessa cosa?": [
+   [
+    "storia26-firma-0",
+    24.81283,
+    7.39808
+   ]
+  ],
+  "thea/Io ti aspetto. Però l’assemblea non aspetta nessuno, quindi non metterci troppo.": [
+   [
+    "storia26-firma-0",
+    32.31092,
+    4.3215
+   ]
+  ],
+  "rudi/Dammi lo zaino e la chiudiamo qui!": [
+   [
+    "storia26-firma-0",
+    36.73242,
+    1.36071
+   ]
+  ],
+  "bomba/Mamma mia, come corre questo! E io ho appena mangiato!": [
+   [
+    "storia26-firma-0",
+    38.19313,
+    3.22917
+   ]
+  ],
+  "thea/Hanno riacceso i pali. Vai leggero.": [
+   [
+    "storia26-firma-0",
+    41.52229,
+    2.47571
+   ]
+  ],
+  "sepp/Ci sei quasi. Da qui ti vedo.": [
+   [
+    "storia26-firma-0",
+    44.098,
+    2.08942
+   ]
+  ],
+  "ilse/Bomba, fermati. Prima di entrare ascoltami. Dammi quei registri, e io faccio in modo che il tuo nome non esca mai.": [
+   [
+    "storia26-firma-0",
+    46.28742,
+    6.98308
+   ]
+  ],
+  "ilse/Manca solo la riga di giovedì. Tu ci scrivi zero, come le altre volte, e la stanza è tua. Per sempre, non fino ad aprile.": [
+   [
+    "storia26-firma-0",
+    53.3705,
+    7.59021
+   ]
+  ],
+  "thea/Giovedì il palo quattro segnava sette, e lo sai. Decidi tu, io non ti dico niente. Ma stavolta leggi, prima di firmare.": [
+   [
+    "storia26-firma-0",
+    61.06071,
+    7.41583
+   ]
+  ],
+  "toni/Hai vinto, Bomba! Hai vinto! Alla mia età non pensavo più di vedere un giorno così.": [
+   [
+    "storia26-finaleoro-0",
+    0.0,
+    5.76308
+   ]
+  ],
+  "greta/La pista resta di tutti, il cancello non si mette. Oggi la zuppa la offro io, a tutta la valle!": [
+   [
+    "storia26-finaleoro-0",
+    5.86308,
+    6.34029
+   ]
+  ],
+  "toni/Goditi la festa, te la meriti. Però i pali della Valquieta sono ancora lì, Bomba. E sui registri la firma è la tua.": [
+   [
+    "storia26-finaleoro-0",
+    12.30338,
+    8.37375
+   ]
+  ],
+  "volpe/Complimenti. Però io ero a terra, nella neve. Mi hai visto, e hai tirato dritto.": [
+   [
+    "storia26-finaleoro-0",
+    20.77713,
+    6.47325
+   ]
+  ],
+  "volpe/E Rudi ha guardato i miei sci. Sotto c’era della sciolina da fondo. Non è stata una caduta, me l’avete fatta voi.": [
+   [
+    "storia26-finaleoro-0",
+    27.35037,
+    6.55063
+   ]
+  ],
+  "volpe/Al tuo posto avrei fatto la stessa cosa, e non ne vado fiero. Adesso lo sai anche tu che effetto fa.": [
+   [
+    "storia26-finaleoro-0",
+    34.001,
+    7.87462
+   ]
+  ],
+  "toni/La valle è salva, e ti ringrazio. Però nell’89 anch’io potevo vincere, e mi sono fermato. Pensaci, qualche volta.": [
+   [
+    "storia26-finaleoro-0",
+    41.97563,
+    8.36146
+   ]
+  ],
+  "volpe/Oggi hai sciato meglio tu, e non ho scuse. Dammi quel foglio, che firmo. Una parola è una parola.": [
+   [
+    "storia26-finaleoro-0",
+    50.43708,
+    5.54917
+   ]
+  ],
+  "volpe/Non capisco. Eri davanti, stavi vincendo, bastava tirare dritto. Perché ti sei fermato ad aiutarmi?": [
+   [
+    "storia26-finalecorda-0",
+    0.0,
+    6.90142
+   ]
+  ],
+  "volpe/Non è vero, non eri stanco per niente. Però grazie. Mi hai portato giù tu.": [
+   [
+    "storia26-finalecorda-0",
+    7.00142,
+    4.6005
+   ]
+  ],
+  "volpe/Per te è così semplice. Io, al tuo posto, non so se l’avrei fatto. Grazie.": [
+   [
+    "storia26-finalecorda-0",
+    11.70192,
+    6.05317
+   ]
+  ],
+  "toni/Aspetta, ho guardato i suoi sci. Sotto c’è della sciolina da fondo, per questo è caduto. Bomba, ne sai qualcosa?": [
+   [
+    "storia26-finalecorda-0",
+    17.85508,
+    6.46229
+   ]
+  ],
+  "bomba/Sì. L’ho lasciata lì io. Potevo pulirla e non l’ho fatto.": [
+   [
+    "storia26-finalecorda-0",
+    24.41737,
+    3.43321
+   ]
+  ],
+  "volpe/Ah, ecco perché frenavano! Va bene. Io volevo comprarti, tu mi hai frenato gli sci. Direi che siamo pari.": [
+   [
+    "storia26-finalecorda-0",
+    27.95058,
+    6.90071
+   ]
+  ],
+  "volpe/Ho deciso. Il cancello non lo metto, e domani restituisco la concessione. La pista resta di tutti.": [
+   [
+    "storia26-finalecorda-0",
+    34.95129,
+    6.53133
+   ]
+  ],
+  "greta/Lo sapete? Nell’89 qualcuno si fermò così anche per me. Non lo vidi bene in faccia, ma aveva una giacca rossa.": [
+   [
+    "storia26-finalecorda-0",
+    41.58263,
+    7.96829
+   ]
+  ],
+  "toni/La giacca rossa era la mia. Greta, ma allora eri tu, il pettorale 7?": [
+   [
+    "storia26-finalecorda-0",
+    49.65092,
+    5.04554
+   ]
+  ],
+  "greta/Sì, ero io. Ti ho dato da mangiare per trent’anni e non ti ho mai ringraziato. Grazie, Toni. Vieni, che la zuppa è calda.": [
+   [
+    "storia26-finalecorda-0",
+    54.79646,
+    8.78879
+   ]
+  ],
+  "volpe/Una cosa la dovete sapere. L’idea del cancello non era mia: la Valquieta vuole la montagna vuota. A me hanno detto solo di chiuderla.": [
+   [
+    "storia26-finalecorda-0",
+    63.68525,
+    9.47
+   ]
+  ],
+  "bomba/Vuota. Così nessuno vede che cosa fanno i pali. Allora non è finita qui.": [
+   [
+    "storia26-finalecorda-1",
+    0.0,
+    4.5105
+   ]
+  ],
+  "volpe/Ho vinto io. I patti sono patti: lunedì mettiamo il cancello, e da quel giorno passano solo i soci.": [
+   [
+    "storia26-finaleconto-0",
+    0.0,
+    7.62462
+   ]
+  ],
+  "fumagalli/Un attimo solo, signor Volpe. Io la sua concessione l’ho letta tutta. Anche le parti scritte in piccolo.": [
+   [
+    "storia26-finaleconto-0",
+    7.72462,
+    6.99304
+   ]
+  ],
+  "fumagalli/A pagina ventotto c’è scritto che il passaggio sulla pista resta pubblico, sempre, per chiunque.": [
+   [
+    "storia26-finaleconto-0",
+    14.81767,
+    6.02771
+   ]
+  ],
+  "fumagalli/Quindi il cancello lo può anche mettere, se le piace. Però deve restare aperto, giorno e notte.": [
+   [
+    "storia26-finaleconto-0",
+    20.94537,
+    5.2095
+   ]
+  ],
+  "volpe/Ma questo che cosa vuole? E lei chi è?": [
+   [
+    "storia26-finaleconto-0",
+    26.25487,
+    2.01154
+   ]
+  ],
+  "toni/È il ragioniere che hai mandato sulla pista nera. Se lo mandavi su quella facile, non ti leggeva il contratto. E noi, Bomba, domani ci alleniamo.": [
+   [
+    "storia26-finaleconto-0",
+    28.36642,
+    9.97558
+   ]
+  ],
+  "volpe/Ecco qua, trecento monete. Contale pure. È stato un piacere fare affari con te. Lunedì arriva il cancello.": [
+   [
+    "storia26-finalevenduto-0",
+    0.0,
+    7.49896
+   ]
+  ],
+  "toni/Ti sei venduto la gara. Se non te la sentivi potevi dirmelo prima, e avrei cercato qualcun altro. C’era tutta la valle, lì sotto.": [
+   [
+    "storia26-finalevenduto-0",
+    7.59896,
+    10.28142
+   ]
+  ],
+  "greta/Io ti avevo portato una cosa a cui tengo molto. Adesso me la riporto a casa.": [
+   [
+    "storia26-finalevenduto-0",
+    17.98037,
+    5.77396
+   ]
+  ],
+  "toni/Però se ci ripensi, Volpe la rivincita la accetta: è troppo sicuro di sé per dire di no. Io sono qui. Arrabbiato, ma sono qui.": [
+   [
+    "storia26-finalevenduto-0",
+    23.85433,
+    10.03742
+   ]
+  ],
+  "ilse/Zero. Bravo, hai fatto la cosa giusta per tutti. Vedrai che fra un mese non ci pensa più nessuno.": [
+   [
+    "storia26-finalezero-0",
+    0.0,
+    6.58583
+   ]
+  ],
+  "thea/Io ci penserò. Anche quando ti incontrerò al bar e tu farai finta di niente.": [
+   [
+    "storia26-finalezero-0",
+    6.68583,
+    4.93479
+   ]
+  ],
+  "ilse/Vieni, ti faccio vedere la stanza nuova. Dalla finestra si vede tutto il paese, con il campanile. Ti piacerà.": [
+   [
+    "storia26-finalezero-0",
+    11.72063,
+    6.04821
+   ]
+  ],
+  "bomba/È bella, sì. Ma che cos’è questo rumore? Ronza anche qui?": [
+   [
+    "storia26-finalezero-0",
+    17.86883,
+    3.49254
+   ]
+  ],
+  "ilse/Solo di notte. Dopo un po’ non lo senti più. Ci siamo abituati tutti.": [
+   [
+    "storia26-finalezero-0",
+    21.46138,
+    4.32758
+   ]
+  ],
+  "cardamone/Ho letto i registri. Il sette di giovedì è vero. Però qui ci sono anche tutti gli zeri che ha firmato lei. Lo sa?": [
+   [
+    "storia26-finalesette-0",
+    0.0,
+    7.85396
+   ]
+  ],
+  "bomba/Lo so, maresciallo. Li ho scritti io. Mi avevano detto di non fare domande, e a me andava bene così.": [
+   [
+    "storia26-finalesette-0",
+    7.95396,
+    5.97521
+   ]
+  ],
+  "cardamone/Dovrà risponderne, e non sarà una cosa breve. Ma è venuto qui da solo, con le prove in mano, e questo conta.": [
+   [
+    "storia26-finalesette-0",
+    14.02917,
+    7.33854
+   ]
+  ],
+  "thea/Maresciallo, guardi la prima pagina. Prima della sua firma c’è la mia. Se deve cominciare da qualcuno, cominci da me.": [
+   [
+    "storia26-finalesette-0",
+    21.46771,
+    7.58375
+   ]
+  ],
+  "bomba/E io adesso ho perso il lavoro e anche la stanza. Stanotte dove dormo?": [
+   [
+    "storia26-finalesette-0",
+    29.15146,
+    4.30358
+   ]
+  ],
+  "thea/Mia zia affitta una camera, e costa poco. Però ti avviso: a tavola si parla solo tedesco.": [
+   [
+    "storia26-finalesette-0",
+    33.55504,
+    6.01358
+   ]
+  ],
+  "bomba/Ecco, lo sapevo. Maresciallo, il carcere duro me l’hanno già dato. A che ora si cena?": [
+   [
+    "storia26-finalesette-0",
+    39.66862,
+    5.32888
+   ]
+  ],
+  "sepp/Comincio io. Mi chiamo Luis, giovedì ero alla centrale. Palo quattro, sette. Qui sotto metto la mia firma.": [
+   [
+    "storia26-finaletutti-0",
+    0.0,
+    8.12446
+   ]
+  ],
+  "greta/Io sono Greta. Palo quattro, sette. E accanto ci scrivo la data di giovedì, così nessuno la può cambiare.": [
+   [
+    "storia26-finaletutti-0",
+    8.22446,
+    8.19258
+   ]
+  ],
+  "ilse/Ma vi rendete conto? Se la Valquieta chiude, chiude mezza valle. Il lavoro, le stanze, gli affitti. Chi ci pensa, voi?": [
+   [
+    "storia26-finaletutti-0",
+    16.51704,
+    6.91533
+   ]
+  ],
+  "greta/Sì, ci pensiamo noi. Riapriamo una stanza alla volta e un lavoro alla volta. Ci metteremo di più, ma dormiremo la notte.": [
+   [
+    "storia26-finaletutti-0",
+    23.53237,
+    9.14746
+   ]
+  ],
+  "ilse/…Mio padre parlava così, dopo la valanga. Voleva rifare il paese una casa alla volta. Me l’ero dimenticato.": [
+   [
+    "storia26-finaletutti-0",
+    32.77983,
+    8.54879
+   ]
+  ],
+  "sepp/In fondo alla pagina c’è ancora una riga vuota, Ilse. Se vuoi dire anche tu com’è andata, la penna è qui.": [
+   [
+    "storia26-finaletutti-0",
+    41.42862,
+    7.05729
+   ]
+  ],
+  "bomba/Scusate, manco io. In che lingua si firma, qua?": [
+   [
+    "storia26-finaletutti-0",
+    48.58592,
+    2.69346
+   ]
+  ],
+  "sepp/In stampatello, Bomba. La tua scrittura non la capisce nessuno, né in italiano né in tedesco.": [
+   [
+    "storia26-finaletutti-0",
+    51.37938,
+    6.00146
+   ]
+  ],
+  "loris/Crudo e squacquerone, tieni. Offre la casa. Cioè, a dire la verità offre la Brandner.": [
+   [
+    "storia26-dopolastoria-0",
+    0.0,
+    6.22558
+   ]
+  ],
+  "bomba/È buona. Mi hai venduto, e la piadina è pure buona. Mi dà proprio fastidio.": [
+   [
+    "storia26-dopolastoria-0",
+    6.32558,
+    4.63442
+   ]
+  ],
+  "loris/Dopo la valanga è venuta la Brandner. Mi ha chiesto di raccontare ai clienti che è stato il vento.": [
+   [
+    "storia26-dopolastoria-0",
+    11.06,
+    6.38596
+   ]
+  ],
+  "bomba/E tu che cosa racconti?": [
+   [
+    "storia26-dopolastoria-0",
+    17.54596,
+    1.38763
+   ]
+  ],
+  "loris/Io racconto il menù. Non dormo bene, Bomba.": [
+   [
+    "storia26-dopolastoria-0",
+    19.03358,
+    3.35217
+   ]
+  ],
+  "loris/Lo sai chi sono i miei clienti? Tutti tedeschi. Fanno la fila, pagano e ringraziano. Mai visti dei clienti così.": [
+   [
+    "storia26-dopolastoria-0",
+    22.48575,
+    7.54696
+   ]
+  ],
+  "thea/Oggi il palo segna tre. Non è zero, ma si può sciare. Se senti ronzare, resta lontano dalle bandiere.": [
+   [
+    "storia26-dopolastoria-0",
+    30.13271,
+    6.463
+   ]
+  ],
+  "bomba/E se non sento niente, come faccio a saperlo?": [
+   [
+    "storia26-dopolastoria-0",
+    36.69571,
+    2.42408
+   ]
+  ],
+  "thea/Allora chiudi la bocca un momento. Di solito aiuta.": [
+   [
+    "storia26-dopolastoria-0",
+    39.21979,
+    3.23604
+   ]
+  ],
+  "thea/Ho controllato le misure: la valanga è partita dal palo quattro. Proprio quello che sul registro segna zero.": [
+   [
+    "storia26-dopolastoria-0",
+    42.55583,
+    6.90575
+   ]
+  ],
+  "bomba/E quello zero porta la mia firma. Lo so.": [
+   [
+    "storia26-dopolastoria-0",
+    49.56158,
+    2.41617
+   ]
+  ],
+  "thea/Allora sai anche che cosa dobbiamo sistemare.": [
+   [
+    "storia26-dopolastoria-0",
+    52.07775,
+    2.38125
+   ]
+  ],
+  "thea/Lo sai che la tua pronuncia migliora? Quando parli tedesco, adesso, sembri solo molto raffreddato.": [
+   [
+    "storia26-dopolastoria-0",
+    54.559,
+    5.15417
+   ]
+  ],
+  "ilse/Buongiorno, Bomba. Stamattina tutti i pali segnano zero. Una bella giornata tranquilla, vero?": [
+   [
+    "storia26-dopolastoria-0",
+    59.81317,
+    5.70058
+   ]
+  ],
+  "bomba/Eh, tranquillissima. Come tutte le altre, sul registro.": [
+   [
+    "storia26-dopolastoria-0",
+    65.61375,
+    3.43542
+   ]
+  ],
+  "ilse/Sorridi un po’, Bomba. Adesso sei uno importante e la gente ti guarda.": [
+   [
+    "storia26-dopolastoria-0",
+    69.14917,
+    4.11333
+   ]
+  ],
+  "sepp/Guarda qua: undici pali li abbiamo già tolti. Ne mancano ancora quindici. Se hai due braccia libere, servono.": [
+   [
+    "storia26-dopolastoria-1",
+    0.0,
+    7.66654
+   ]
+  ],
+  "bomba/Domani vengo ad aiutarti. Però dopo il corso di tedesco, che la zia di Thea mi interroga.": [
+   [
+    "storia26-dopolastoria-1",
+    7.76654,
+    5.60917
+   ]
+  ],
+  "sepp/Lo sai che stanotte la Brunhilde non ha tremato neanche una volta? Ha dormito lei, e ho dormito anch’io.": [
+   [
+    "storia26-dopolastoria-1",
+    13.47571,
+    6.21975
+   ]
+  ],
+  "greta/Il baracchino adesso è di tutti. Abbiamo votato: zuppa di giorno e piadina la sera.": [
+   [
+    "storia26-dopolastoria-1",
+    19.79546,
+    5.73708
+   ]
+  ],
+  "bomba/E quanti voti ha preso, la piadina?": [
+   [
+    "storia26-dopolastoria-1",
+    25.63254,
+    1.75321
+   ]
+  ],
+  "greta/Due. Uno era il tuo. L’altro era il mio, ma se lo dici in giro nego tutto.": [
+   [
+    "storia26-dopolastoria-1",
+    27.48575,
+    5.73367
+   ]
+  ],
+  "greta/Il martedì viene anche Ilse. Si siede in fondo, mangia la zuppa e paga il suo conto. Parla poco, ma viene.": [
+   [
+    "storia26-dopolastoria-1",
+    33.31942,
+    8.26258
+   ]
   ]
  },
  "coppie": {
@@ -34644,7 +37773,9 @@
   "Aaah! Il ginocchio! Aiuto!": "Aiuto, il ginocchio! Fa un male cane!",
   "Aspetti! Non la vedo più!": "Aspetti, non la vedo più! Dove va?",
   "Era un trick o un ricovero?": "Era un salto o un ricovero?",
-  "Il ginocchio! Fermati!": "Il ginocchio! Aspetta, ti prego!"
+  "Il ginocchio! Fermati!": "Il ginocchio! Aspetta, ti prego!",
+  "sepp/Bomba. Hörst du das auch?": "Bomba. Lo senti anche tu?",
+  "sepp/Eins zu null.": "Uno a zero."
  },
  "aperture": {
   "p0/consiglio": "incontri-luca-0",

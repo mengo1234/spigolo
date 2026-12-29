@@ -42,6 +42,12 @@ def altoatesino(t):
     return 'de', re.sub(r'(^|[.!?…]\s+)([a-z])', lambda m: m.group(1) + m.group(2).upper(), t)
 
 
+def lieve(t):
+    """L'altoatesino di chi parla bene italiano: si legge in italiano, con le doppie corte e «gli» quasi «li». Si usa quando la lettura tedesca si mangia una parola."""
+    t = re.sub(rf'(?<={vocali})([bdfglmnprtv])\1(?={vocali})', r'\1', t)
+    return 'it', re.sub(r'\b([Gg])li\b', lambda m: 'Li' if m.group(1) == 'G' else 'li', t)
+
+
 def romagnolo(t):
     """Vocali larghe, zeta che diventa esse, e la esse strascicata una volta per frase: di più sarebbe una macchietta."""
     t = _parole(t, {'perché': 'parchè', 'bello': 'bèl', 'bella': 'bèla', 'questo': 'quèsto', 'questa': 'quèsta', 'bene': 'bèn', 'adesso': 'adès', 'dentro': 'dèntro', 'sempre': 'sèmpre'})
