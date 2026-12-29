@@ -130,8 +130,9 @@ export class Valanga {
       if (this.fase !== 'corsa' && (this.fase !== 'preso' || !this.airbag)) return
       if (this.f > C.s - 1.8 && !this.fuori(C.s, C.l, 0.5)) { C.stato = 'presa'; C.t = 0; E.push({ tipo: 'lei-presa' }) }
     } else if (C.stato === 'presa') {
-      C.t += dt; C.v = C.t < 1.5 ? C.v + (this.v * 0.8 - C.v) * (1 - Math.exp(-dt * 2.4)) : Math.max(0, C.v - 8 * dt); C.s = Math.min(L - 26, C.s + C.v * dt); C.l += (Math.sign(C.l) * 5 - C.l) * dt * 0.4
-      if (C.v < 0.2 && C.t > 1.5) { C.stato = 'sotto'; C.v = 0; E.push({ tipo: 'lei-sotto', s: C.s, l: C.l }) }
+      C.t += dt; C.v = C.t < 2.6 ? C.v + (this.v * 0.8 - C.v) * (1 - Math.exp(-dt * 2.4)) : Math.max(0, C.v - 8 * dt); C.s = Math.min(L - 26, C.s + C.v * dt); C.l += (Math.sign(C.l) * 5 - C.l) * dt * 0.4
+      if (C.t > 1.8 && this.resta === null) this.resta = Math.min(L - 14, this.f + 32) // la neve che l'ha presa si ferma poco più in là
+      if (C.v < 0.2 && C.t > 2.6) { C.stato = 'sotto'; C.v = 0; E.push({ tipo: 'lei-sotto', s: C.s, l: C.l }) }
     }
   }
 }

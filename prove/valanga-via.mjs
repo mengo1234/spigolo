@@ -17,6 +17,7 @@ for (const come of Object.keys(ATTESI)) {
     d.eventi.length = 0; d.passo(c, dt); const t0 = performance.now(), E = P.passo(dt, d, false); if (V.vivo.f !== null) C.push(performance.now() - t0); t += dt; for (const e of E) F.push(e.tipo); if (d.caduta && !giu) cadute++; giu = !!d.caduta
   }
   const [fine, esito] = ATTESI[come]; C.sort((a, b) => a - b); righe.push({ come, secondi: t.toFixed(1), esito: V.vivo.L.esito, finisce: F.at(-1), cadute, 'ms metà': C[C.length >> 1].toFixed(2), 'ms 95%': C[Math.floor(C.length * 0.95)].toFixed(2) })
+  { const S = V.vivo, C = V.vivo.L.lei; if (fine === 'ricerca') { for (let i = 0; i < 360; i++) S.anima(t + i / 60, 1 / 60, d, null); const p = V.posto(C.s, C.l), su = S.sopra(p.x, p.z); S.copri(p.x, p.z, 0.95); const colmo = S.sopra(p.x, p.z); S.scava(p.x, p.z, 1); const buca = S.sopra(p.x, p.z); assert(su > 0.05 && colmo > 0.7 && buca < 0.15, `${come}: deposito ${su}, cumulo ${colmo}, buca ${buca}`) } else if (esito === 'sepolto') assert(S.righe > 50, `${come}: il deposito resta (${S.righe} file)`) }
   assert.equal(F.at(-1), fine, `${come}: finisce con ${F.at(-1)}`); assert.equal(V.vivo.L.esito, esito, come); assert(!F.includes('lasciata') && !F.includes('riporta'), `${come}: mai rimesso o lasciato mentre succede qualcosa`); assert(cadute <= 1, `${come}: una caduta sola`)
 }
 console.table(righe); console.log('via della valanga: tutto a posto'); process.exit(0)

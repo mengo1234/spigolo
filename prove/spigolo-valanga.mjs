@@ -51,11 +51,11 @@ async function partita(come) {
     P.lascia(); P.tregua = 0; const a = V.posto(-16), q = V.posto(-10); via([a.x, a.z, Math.atan2(q.x - a.x, a.z - q.z)], 9); P.tregua = 0; d.immune = 0
   }, come)
   await p.evaluate(async () => { const u = performance.getEntriesByType('resource').map((r) => r.name).filter((u) => u.includes('/src/vivo.js')).pop() ?? '/src/vivo.js'; window.__vivo = (await import(u)).vivo })
-  await p.addStyleTag({ content: 'body.nuda *:not(canvas):not(:has(canvas)){visibility:hidden!important}' })
+  await p.addStyleTag({ content: 'body.nuda *:not(.quadroVero){visibility:hidden!important}body.nuda .quadroVero{visibility:visible!important}' })
   const LEI = '({ x: G.Z.C.x, z: G.Z.C.z, r: G.Z.C.rotta })', foto = [], fino = (c, max = 40) => p.evaluate((c, m) => G.fino(c, m), c, max), stato = () => p.evaluate(() => G.stato())
   const scatta = async (dice, tipo) => { const st = await stato(); foto.push({ jpg: Buffer.from(await p.screenshot({ type: 'jpeg', quality: 88 })).toString('base64'), dice: `${dice}${tipo ? '' : ' · come si gioca'} · ${st.t} s · ${st.v} km/h` }); console.log(come, dice, JSON.stringify(st)) }
   const gioco = async (dice, n = 24) => { await p.evaluate((n) => G.disegna(n), n); await scatta(dice) }
-  const lato = async (dice, dove, da, a, fov) => { await p.evaluate((dove, da, a, fov) => { const q = new Function('G', 'return ' + dove)(G); G.da(q.x, q.z, q.r ?? G.d.rotta, da, a, fov, q.y) }, dove, da, a, fov); await p.evaluate(() => document.body.classList.add('nuda')); await scatta(dice, 1); await p.evaluate(() => document.body.classList.remove('nuda')) }
+  const lato = async (dice, dove, da, a, fov) => { await p.evaluate((dove, da, a, fov) => { const q = new Function('G', 'return ' + dove)(G); G.da(q.x, q.z, q.r ?? G.d.rotta, da, a, fov, q.y) }, dove, da, a, fov); await p.evaluate(() => { [...document.querySelectorAll('canvas')].sort((a, b) => b.clientWidth * b.clientHeight - a.clientWidth * a.clientHeight)[0].classList.add('quadroVero'); document.body.classList.add('nuda') }); await scatta(dice, 1); await p.evaluate(() => document.body.classList.remove('nuda')) }
   const deve = async (c, max, che) => { if (!(await fino(c, max))) { errori.push(`${come}: non succede «${che}» · ${JSON.stringify(await stato())}`); await gioco('NON SUCCEDE ' + che); return false } return true }
   const fatto = (t) => `G.fatti.some((f) => f[1] === '${t}')`, TU = '({ x: G.d.x, z: G.d.z, y: G.d.y })', via = "({ ...G.V.posto(G.V.vivo.f ?? 60, 0), r: Math.atan2(G.V.posto(G.V.vivo.f ?? 60, 0).tx, -G.V.posto(G.V.vivo.f ?? 60, 0).tz) })", M = (misure[come] = {})
   await deve("G.P.attiva?.V.id === 'slavina'", 12, 'entrare nella via')
