@@ -10,6 +10,7 @@ import { sciatore, corpo } from '/prove/pilota.mjs'
 import { Sciatore, posaIdeale } from '../src/sciatore.js'
 import { Compagnia } from '../src/attori.js'
 import { Persone } from '../src/persone.js'
+import { apriSarto } from '../src/sarto-fuori.js'
 import { Scenografia } from '../src/scenografia.js'
 import { Regia } from '../src/regia.js'
 import { Copione } from '../src/copione.js'
@@ -19,6 +20,7 @@ import { Vivo } from '../src/vivo.js'
 import { Guardia } from '../src/guardia.js'
 import { chiCompila } from '../src/ombre.js'
 import * as K from '../src/persone-corpo.js'
+apriSarto() // come scena.js: i vestiti si cuciono fuori dal filo principale
 const dormi = (ms) => new Promise((f) => setTimeout(f, ms)), dt = 1 / 60, Q = new URLSearchParams(location.search)
 const r = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), antialias: true, preserveDrawingBuffer: true }); r.setPixelRatio(1); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.toneMapping = THREE.CustomToneMapping; r.toneMappingExposure = 0.76
 const s = new THREE.Scene(), c = new THREE.PerspectiveCamera(58, 1, 0.1, 20000), A = { r, scena: s }; luceStudio(A); Object.assign(A.sole.shadow.camera, { left: -30, right: 30, top: 30, bottom: -30 }); A.sole.shadow.camera.updateProjectionMatrix(); s.fog = new THREE.Fog('#b9cbe2', 250, 1400)
@@ -79,5 +81,6 @@ window.tempi = async (id, tipo) => {
     const L = O.guardie ? O.guardie.map((z) => z.C) : [O.C]; for (const p of L) { const l = Math.hypot(p.x - d.x, p.z - d.z), a = C.attori.get(p.chi.id), sec = +((adesso - da) / 1000).toFixed(1); if (l < 110) visti[p.chi.id] ??= sec; if (a?.pronto) pronti[p.chi.id] ??= sec; if (l < 60 && !a?.pronto && p === O.g?.C) perso += q / 1000 } if (L.every((p) => pronti[p.chi.id])) { fine = 'tutti pronti'; break } }
   return { id, visti, pronti, invisibileVicino: +perso.toFixed(1), quadri: n, lento: Math.round(lento), fine, chiamati: [...C.attori.keys()] }
 }
+{ const t = performance.now(); await K.carica(); await K.caricaTrame(); window.guardaroba = Math.round(performance.now() - t) } // i vestiti di tutti: in partita sono già cuciti per la gente in pista quando comincia una missione
 window.pronto = true
 </script></body></html>

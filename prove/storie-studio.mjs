@@ -12,7 +12,7 @@ const casa = `http://127.0.0.1:${server.config.server.port}/`, segno = `prove/se
 const lancia = () => puppeteer.launch({ executablePath: E.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 200000, args: ['--enable-gpu', `--use-angle=${E.ANGOLO ?? 'd3d11'}`, '--ignore-gpu-blocklist'] });
 const pagina = async (coda = '', B = b) => {
   const p = await B.newPage(); await p.setViewport({ width: 1280, height: 800, deviceScaleFactor: 1 }); p.on('pageerror', (e) => errori.add(String(e.stack ?? e).slice(0, 500))); p.on('console', (m) => { const t = m.text(); if (/Shader Error|ERROR:/.test(t)) errori.add('programma grafico: ' + (t.match(/ERROR:[^]{0,300}/)?.[0] ?? t.slice(0, 300))) })
-  const t0 = Date.now(); await p.goto(casa + 'prove/storie-studio.html' + coda); await p.waitForFunction('window.pronto', { timeout: 120000 }); console.log('· pagina pronta in', ((Date.now() - t0) / 1000).toFixed(1), 's'); return p }
+  const t0 = Date.now(); await p.goto(casa + 'prove/storie-studio.html' + coda); await p.waitForFunction('window.pronto', { timeout: 120000 }); console.log('· pagina pronta in', ((Date.now() - t0) / 1000).toFixed(1), 's', 'vestiti', await p.evaluate(() => window.guardaroba), 'ms'); return p }
 try {
   if (await fetch(casa + segno).then((q) => q.text()) !== segno) throw new Error('il codice servito non è di questa cartella')
   b = await lancia(); let p = null
