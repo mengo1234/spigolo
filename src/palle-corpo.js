@@ -79,9 +79,9 @@ export class PalleCorpo {
     return nelMondo(corpoSemplice(seduto ? alto * 0.62 : alto, limita((n.basso ?? 0) * 0.8 + 0.15, 0, 1), !n.fermo), n.x, y, n.z, n.yaw ?? 0)
   }
   /** Un tratto di volo contro la gente: chi è stato preso e dove, o null. */
-  trova(a, b, r, salta) {
+  trova(a, b, r, salta, arma = false) { // arma: la palla viene dallo sparaneve, e chi è protetto non lo tocca
     let meglio = null; for (const n of this.cubi.gente()) {
-      if (!n.vivo || n === salta || n.g?.visible === false || Math.hypot(n.x - b[0], n.z - b[2]) > 1.9 + Math.hypot(b[0] - a[0], b[2] - a[2])) continue
+      if (!n.vivo || n === salta || (arma && protetto(n)) || n.g?.visible === false || Math.hypot(n.x - b[0], n.z - b[2]) > 1.9 + Math.hypot(b[0] - a[0], b[2] - a[2])) continue
       const h = tocca(this.corpo(n), a, b, r); if (h && (!meglio || h.u < meglio.h.u)) meglio = { n, h }
     } return meglio
   }
@@ -94,7 +94,7 @@ export class PalleCorpo {
     const c = this.cubi, [wx, wz] = n.azione?.terra ? [n.azione.vx ?? 0, n.azione.vz ?? 0] : c.corsa(n), w = [wx, 0, wz], prot = protetto(n), yaw = n.yaw ?? 0, o = ossa(n), fx = c.mondo?.fx
     const E = giudica({ v, w, yaw, massa, parte: h.parte, pieno: h.pieno, curva: limita(n.curva ?? 0, -1, 1), aria: (n.alto ?? 0) > 0.15, protetto: prot }); E.punto = limita((h.x - n.x) * Math.cos(yaw) - (h.z - n.z) * Math.sin(yaw), -0.3, 0.3)
     schizza(fx, h, { x: h.nx, y: h.ny, z: h.nz }, v, w, E.forza); this.suono(E, Math.hypot(h.x - this.S.d.x, h.z - this.S.d.z), false)
-    if (!(prot && h.parte === 'testa')) this.neve.attacca(n, o ? telaioOsso(n, o, this.osso(o, h)) : (m) => { if (!n.vivo || ossa(n)) return false; m.copy(n.g.matrixWorld); return true }, h, { x: h.nx, y: h.ny, z: h.nz }, v, E.forza)
+    if (!prot) this.neve.attacca(n, o ? telaioOsso(n, o, this.osso(o, h)) : (m) => { if (!n.vivo || ossa(n)) return false; m.copy(n.g.matrixWorld); return true }, h, { x: h.nx, y: h.ny, z: h.nz }, v, E.forza)
     if (n.sta) { c.dico(n, null); return 'sporco' } // il rivale di una sfida: conta i punti lui
     const r = this.ricordo(n); r.volte = this.t - r.t > 150 ? 1 : r.volte + 1; r.t = this.t; r.viso = E.viso; const giaGiu = n.azione?.terra || n.giu > 0
     if (!giaGiu) { const a = (n.addosso ??= new Addosso(n)); this.attivi.add(n); a.pulita = a.rotola = false; a.C.prendi(E); if (E.esito === 'caduta' && a.tiro) { a.tiro.via?.(); a.tiro = null } }
@@ -215,15 +215,15 @@ export class PalleCorpo {
   nevePistola(dt) {
     const az = this.S?.R?.extra?.azione, G = az?.granate; if (G) G.corpoVero = true; if (!G?.palle?.length || !G.pronto) return
     for (let i = G.palle.length - 1; i >= 0; i--) {
-      const q = G.palle[i]; let a = [q.x, q.y, q.z], vy = q.vy, preso = null; for (let k = 0; k < 4 && !preso; k++) { const h = dt / 4; vy -= 9.81 * h; const b = [a[0] + q.vx * h, a[1] + vy * h, a[2] + q.vz * h], v = [q.vx, vy, q.vz], m = this.trova(a, b, 0.045); if (m) { preso = true; this.prendi(m.n, m.h, v) } else preso = this.festa(a, b, v); a = b }
+      const q = G.palle[i]; let a = [q.x, q.y, q.z], vy = q.vy, preso = null; for (let k = 0; k < 4 && !preso; k++) { const h = dt / 4; vy -= 9.81 * h; const b = [a[0] + q.vx * h, a[1] + vy * h, a[2] + q.vz * h], v = [q.vx, vy, q.vz], m = this.trova(a, b, 0.045, null, true); if (m) { preso = true; this.prendi(m.n, m.h, v) } else preso = this.festa(a, b, v); a = b }
       if (preso) G.palle.splice(i, 1)
     }
   }
   /** La gente ai rifugi: è ferma, quindi non cade. Chi è in piedi traballa, tutti si ritrovano la neve addosso. */
   festa(a, b, v) {
-    const P = this.cubi.mondo?.persone, l = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]); if (!P?.mira || l < 1e-5) return null; const u = [(b[0] - a[0]) / l, (b[1] - a[1]) / l, (b[2] - a[2]) / l], m = P.mira(a[0], a[1], a[2], u[0], u[1], u[2], l + 0.05); if (!m || m.t > l + 0.05) return null
+    const P = this.cubi.mondo?.persone, l = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]); if (!P?.mira || l < 1e-5) return null; const u = [(b[0] - a[0]) / l, (b[1] - a[1]) / l, (b[2] - a[2]) / l], m = P.mira(a[0], a[1], a[2], u[0], u[1], u[2], l + 0.05); if (!m || m.t > l + 0.05 || protetto(m.rif)) return null
     const n = { x: -u[0], y: 0.1, z: -u[2] }, h = { x: a[0] + u[0] * m.t, y: a[1] + u[1] * m.t, z: a[2] + u[2] * m.t, nx: n.x, ny: n.y, nz: n.z }; schizza(this.cubi.mondo.fx, h, n, v, [0, 0, 0], 1); this.suono({ parte: 'busto', forza: 1 }, Math.hypot(h.x - this.S.d.x, h.z - this.S.d.z), false)
-    if (protetto(m.rif)) return true; for (const g of P.gruppi ?? []) if (g.pronto) for (const p of g.gente) if (p.rif === m.rif && !p.fis && !p.regge && !p.corpo.siede) { const k = Math.cos(-g.angolo), s = Math.sin(-g.angolo), x = u[0] * 1.3, z = u[2] * 1.3; traballa(P, p, x * k + z * s, -x * s + z * k) } vivo.manda('ricordo', { rif: m.rif, fatto: 'spavento' }); return true
+    for (const g of P.gruppi ?? []) if (g.pronto) for (const p of g.gente) if (p.rif === m.rif && !p.fis && !p.regge && !p.corpo.siede) { const k = Math.cos(-g.angolo), s = Math.sin(-g.angolo), x = u[0] * 1.3, z = u[2] * 1.3; traballa(P, p, x * k + z * s, -x * s + z * k) } vivo.manda('ricordo', { rif: m.rif, fatto: 'spavento' }); return true
   }
   via() { this.neve.lista.length = 0; this.attivi.forEach((n) => { n.addosso = null }); this.attivi.clear(); this.dopo.length = 0; this.caccia?.clear(); this.colpo.fill(0) }
 }
