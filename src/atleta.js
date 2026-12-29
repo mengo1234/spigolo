@@ -14,7 +14,7 @@ import { insanguinabile, nuoveFerite } from './ferite.js'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { clone } from 'three/addons/utils/SkeletonUtils.js'
 import { limita } from './corpo.js'
-import { cuciSarto, nuoveForme } from './giacca-sarto.js'
+import { cuciSarto, muoviSarto, nuoveForme } from './giacca-sarto.js'
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), Q = () => new THREE.Quaternion(), M4 = new THREE.Matrix4()
 const terna = (x, y) => { const a = x.clone().normalize(), z = V().crossVectors(a, y).normalize(), u = V().crossVectors(z, a); return Q().setFromRotationMatrix(M4.makeBasis(a, u, z)) }
@@ -214,7 +214,7 @@ float altezza_(vec3 d,float tipo){
           float t=(ax-mis.w)*.72+(mis.y-z)*.69, manica=sopra(mis.w-.004,ax)*step(-.03,t)*(1.-sopra(.1,abs((ax-mis.w)*.69-(mis.y-z)*.72))), busto=1.-manica;
           float davanti=step(-.012,f);
           if(manica>.5 && t>uManica) discard;                                                         // la punta della manica sta dentro il manicotto del guanto
-          if(tipo<.5 && z>mis.x+.05+.13*uSarto) discard;                                                      // la vita dei pantaloni sta sempre sotto la giacca: non si disegna
+          if(tipo<.5 && z>mis.x+.05) discard;                                                      // la vita dei pantaloni sta sempre sotto la giacca: non si disegna
           // ── giacca: carre' scuro su petto, spalle e attacco delle maniche, con il filetto chiaro
           float yl=mis.y-mix(.074,.108,davanti)+max(0.,ax-.05)*.34-max(0.,ax-.095)*.5;
           // un solo contorno: il carre' gira tondo sulla spalla e scende sotto l'ascella fino al fianco; niente punte chiare contro la manica
@@ -468,5 +468,6 @@ float altezza_(vec3 d,float tipo){
     this.dentro ??= this.maglia.matrixWorld.clone().invert().multiply(this.gruppo.matrixWorld)
     this.gambe.forEach((g, i) => { this.cosce.value[i * 2].copy(g.anca).applyMatrix4(this.dentro); this.cosce.value[i * 2 + 1].copy(g.ginocchio).applyMatrix4(this.dentro) })
     this.cima.copy(this.posto('Head', 'Neck'))
+    muoviSarto(this.sarto, W)
   }
 }

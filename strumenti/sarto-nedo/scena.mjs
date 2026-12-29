@@ -57,6 +57,10 @@ export function corpo({ manica = .036 } = {}) {
 const mat = () => OSSA.map((b, i) => new T.Matrix4().multiplyMatrices(b.matrixWorld, INV[i]).multiply(M.bindMatrix))
 /** L'osso del braccio gira su se stesso come vuole il gomito (torsione() in giunti.js): per gli urti gli si toglie quel giro, se no trascina la manica. g: i due angoli. */
 export const dritte = (R, g) => { ['L', 'R'].forEach((l, i) => { const { S, k } = snodi[l], m = new T.Matrix4().makeTranslation(S.x, S.y, S.z).multiply(new T.Matrix4().makeRotationAxis(k, g[i])).multiply(new T.Matrix4().makeTranslation(-S.x, -S.y, -S.z)), o = I[l + '_UpperArm']; R[o] = R[o].clone().multiply(m) }); return R }
+/** Quanto è lontano lo zaino (spallacci, schienale, cintura) da un punto della giacca a riposo, in metri: lì sotto la stoffa è schiacciata e non si muove. */
+const CASE = new Map(), LC = .03, chiave = (a, b, c) => a + ',' + b + ',' + c
+if (tu.zaino?.maglia) { const p = tu.zaino.maglia.geometry.attributes.position; for (let i = 0; i < p.count; i++) { const q = [p.getX(i), p.getY(i), p.getZ(i)], k = chiave(...q.map((x) => Math.floor(x / LC))); (CASE.get(k) ?? CASE.set(k, []).get(k)).push(q) } }
+export function zainoVicino(x, y, z) { const c = [x, y, z].map((v) => Math.floor(v / LC)); let m = LC; for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) for (let d = -1; d < 2; d++) for (const q of CASE.get(chiave(c[0] + a, c[1] + b, c[2] + d)) ?? []) m = Math.min(m, Math.hypot(q[0] - x, q[1] - y, q[2] - z)); return m }
 export const giri = () => A.giri.slice()
 const foto = () => OSSA.concat(A.radice, OSSA[0].parent).map((b) => ({ b, q: b.quaternion.clone(), p: b.position.clone() }))
 tu.gruppo.updateMatrixWorld(true)

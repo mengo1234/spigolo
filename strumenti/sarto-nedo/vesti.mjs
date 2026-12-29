@@ -2,7 +2,7 @@
 // poi per ogni forma simulata si ricava di quanto spostarlo PRIMA delle ossa: d. Nel gioco: ossa(riposo + d). Così la forma segue lo scheletro.
 import * as T from 'three'
 import { giacca } from './cuci.mjs'
-import { scala, snodi, tu } from './scena.mjs'
+import { scala, snodi, tu, zainoVicino } from './scena.mjs'
 import { cercatore } from './maglia.mjs'
 const g = tu.atleta.maglia.geometry, A = g.attributes, NV = A.position.count, li = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }
 const normali = (P, F, n) => { const N = new Float64Array(n * 3); for (const [a, b, c] of F) { const u = [0, 1, 2].map((k) => P[b * 3 + k] - P[a * 3 + k]), t = [0, 1, 2].map((k) => P[c * 3 + k] - P[a * 3 + k]), m = [u[1] * t[2] - u[2] * t[1], u[2] * t[0] - u[0] * t[2], u[0] * t[1] - u[1] * t[0]]; for (const v of [a, b, c]) for (let k = 0; k < 3; k++) N[v * 3 + k] += m[k] } for (let i = 0; i < n; i++) { const l = Math.hypot(N[i * 3], N[i * 3 + 1], N[i * 3 + 2]) || 1; for (let k = 0; k < 3; k++) N[i * 3 + k] /= l } return N }
@@ -14,7 +14,7 @@ export class Sarta {
       const w = A.disegno.getW(i); if (w < .5 || w > 1.5) continue; const p = [A.position.getX(i), A.position.getY(i), A.position.getZ(i)]; let q
       if (t.chi[i] >= 0) q = [0, 1, 2].map((k) => lis[t.chi[i] * 3 + k]); else { // una pezza cucita: sta sopra la giacca vera di tot millimetri, e altrettanti sulla liscia
         this.pezza[i] = 1; const h = suVera(...p), f = t.F[h.f], b = [h.u, h.v, h.w], m = (Z) => [0, 1, 2].map((k) => f.reduce((s, v, j) => s + Z[v * 3 + k] * b[j], 0)), n = m(NF), s = m(t.pos), al = (p[0] - s[0]) * n[0] + (p[1] - s[1]) * n[1] + (p[2] - s[2]) * n[2], l = m(lis); q = l.map((x, k) => x + n[k] * Math.max(.0012, Math.min(.02, al))) }
-      const h = suTela(...q); if (!h) continue; const f = G.F[h.f], c = this.punto(G.pos, this.Nr, f, h), R = this.terna(G.pos, this.Nr, f, h), r = q.map((x, k) => x - c[k]); this.v.push({ i, f, h, r: R.map((e) => e[0] * r[0] + e[1] * r[1] + e[2] * r[2]), R })
+      const h = suTela(...q); if (!h) continue; const f = G.F[h.f], c = this.punto(G.pos, this.Nr, f, h), R = this.terna(G.pos, this.Nr, f, h), r = q.map((x, k) => x - c[k]); const vz = zainoVicino(...p); this.v.push({ i, q, sotto: 1 - li(.012, .028, vz), f, h, r: R.map((e) => e[0] * r[0] + e[1] * r[1] + e[2] * r[2]), R })
     }
     console.log('vertici vestiti', this.v.length, 'scarto dalla tela mm: metà', (this.v.map((q) => Math.hypot(...q.r)).sort((a, b) => a - b)[this.v.length >> 1] * 1000).toFixed(2), 'max', (Math.max(...this.v.map((q) => Math.hypot(...q.r))) * 1000).toFixed(1))
     const id = new Map(); this.sal = new Int32Array(NV); for (let i = 0; i < NV; i++) { const k = [A.position.getX(i), A.position.getY(i), A.position.getZ(i)].map((x) => Math.round(x * 2e4)).join() + (this.pezza[i] ? 'p' + i : ''); if (!id.has(k)) id.set(k, i); this.sal[i] = id.get(k) }
@@ -34,8 +34,11 @@ export class Sarta {
       const i = q.i, s = this.sal[i], M = this.ossa(S, i), inv = M.clone().invert(); if (!this.pezza[i]) { for (let k = 0; k < 3; k++) Q[i * 3 + k] = NN[s * 3 + k]; cur[i] = -conca[s] }
       v.set(W[i * 3], W[i * 3 + 1], W[i * 3 + 2]).applyMatrix4(inv); d[i * 3] = v.x - A.position.getX(i); d[i * 3 + 1] = v.y - A.position.getY(i); d[i * 3 + 2] = v.z - A.position.getZ(i)
       v.set(Q[i * 3], Q[i * 3 + 1], Q[i * 3 + 2]).applyMatrix3(m3.setFromMatrix4(inv)).normalize(); n[i * 3] = v.x; n[i * 3 + 1] = v.y; n[i * 3 + 2] = v.z
+      if (q.sotto > 0) { const t = 1 - q.sotto; for (let k = 0; k < 3; k++) { d[i * 3 + k] *= t; n[i * 3 + k] = n[i * 3 + k] * t + A.normal.array[i * 3 + k] * q.sotto } cur[i] *= t } // sotto le cinghie resta la giacca di prima
     } return { d, n, cur, W }
   }
+  /** Di quanto spostare le coordinate dei colori: cuciture e strisce si disegnano sulla tela liscia, non sulla vecchia forma piegata. */
+  colori() { const o = new Float32Array(NV * 3); for (const q of this.v) for (let k = 0; k < 3; k++) o[q.i * 3 + k] = (q.q[k] - A.position.array[q.i * 3 + k]) * (1 - q.sotto); return o }
   /** Le ossa di un vertice, col braccio che si torce poco alla volta: la stessa somma di giacca-sarto.js nel disegno. */
   ossa(S, i) {
     const M = new T.Matrix4(), e = M.elements; e.fill(0); const x = A.position.getX(i), p = new T.Vector3(x, A.position.getY(i), A.position.getZ(i))
