@@ -10,6 +10,7 @@ import { RIVALI } from './sfide-gente.js'
 
 const T = 'fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"', P = 'fill="currentColor" fill-rule="evenodd"'
 const FIGURE = {
+  bivio: `<path ${T} d="M24 44V30C24 20 12 22 11 10M24 30c0-10 12-8 13-20M6 15l5-7 5 7M32 15l5-7 5 7"/>`,
   slavina: `<path ${P} d="M4 42L22 8l10 14 12 20z"/>`, sassi: `<path ${P} d="M5 41c-2-12 4-20 11-20s10 8 9 20zM27 41c-1-18 4-31 10-31s8 14 7 31z"/>`,
   grotta: `<path ${P} d="M4 42C4 18 14 7 24 7s20 11 20 35zM15 42h18c0-12-4-20-9-20s-9 8-9 20z"/>`, gnomi: `<path ${P} d="M24 4l11 21H13zM15 28h18c1 9-3 16-9 16s-10-7-9-16z"/>`,
   capriolo: `<path ${T} d="M17 20c-6-3-7-8-6-14M12 13l-6-2M31 20c6-3 7-8 6-14M36 13l6-2"/><path ${P} d="M15 20h18l-4 18c-1 6-9 6-10 0z"/>`, serpentina: `<path ${T} d="M12 6c26 4 26 12 12 17s-12 14 14 19"/>`,

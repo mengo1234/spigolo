@@ -129,6 +129,8 @@ export class Corpo {
     P.metti(I.L_Clavicle, 0, 0, X[B.spL]); P.metti(I.R_Clavicle, 0, 0, -X[B.spR]); P.dita('L', X[B.L + 12], X[B.L + 13], X[B.ditaL]); P.dita('R', X[B.R + 12], X[B.R + 13], X[B.ditaR]); VISO.bocca = X[B.bocca]; VISO.sorriso = X[B.sorriso]; VISO.occhi = X[B.occhi]; VISO.stupore = X[B.stupore]; VISO.broncio = X[B.broncio]; VISO.sx = X[B.gx]; VISO.sy = X[B.gy]; P.viso(VISO)
     // il bacino scende quanto basta perché le gambe arrivino ai piedi
     for (let i = 0; i < 2; i++) { const f = this.piedi[i], dx = f.x - this.x, dz = f.z - this.z; QX[i] = (dx * c + dz * s) / k; QZ[i] = (-dx * s + dz * c) / k; QY[i] = (f.y - this.y) / k - X[B.su] + (this.aria ? X[B.su] * this.aria : 0); if (this.va) { const p = f.punta * PI / 180, d = levaSuola(this, p); QZ[i] += d * (1 - cos(p)); QY[i] += d * sin(p) } /* il piede rotola: sul tallone quando arriva, sulla punta quando parte */ if (gin > .01) { QX[i] = lerp(QX[i], (i ? -1 : 1) * (i === dietro ? .11 : .17), gin); QZ[i] = lerp(QZ[i], i === dietro ? -.43 : .25, gin); QY[i] += .06 * sin(PI * gin) } if (this.crollo) { const s = i ? -1 : 1, w = this.crollo; QX[i] = lerp(QX[i], s * (.13 + .05 * sin(this.s + i * 2)), w); QY[i] = lerp(QY[i], .05 + .16 * (.5 + .5 * sin(this.s * 3 + i * 2.6)), w); QZ[i] = lerp(QZ[i], .02 + .10 * sin(this.s * 2 + i), w) } }
+    // Soccorso in ginocchio: il piede arretrato ruota sulla punta.
+    if (gin > .01) QY[dietro] += levaSuola(this, 1) * sin(70 * gin * PI / 180)
     // L'anca vera (il bacino gira e pende) e la caviglia vera (il piede rotola): il ginocchio non arriva mai dritto di schianto, e il limite dell'una o dell'altra gamba subentra piano
     const posato = this.va < .02 && !danza && this.piedi[0].t >= 1 && this.piedi[1].t >= 1 ? 1 : 0, fermo = this.posato = this.nuovo ? posato : posato ? Math.min(1, (this.posato || 0) + dt / .9) : Math.max(0, (this.posato || 0) - dt / .35), molle = MOLLE * (1 - .6 * fermo) // chi sta fermo in piedi ha le gambe quasi dritte, non accovacciate
     const lg = (P.L.coscia + P.L.stinco) * (.985 + .013 * fermo - .011 * danza), pel = I.Pelvis * 3; P.bx = X[B.bx]; P.bz = X[B.bz]; const giu = X[B.by] - X[B.ginocchia]; P.by = giu
@@ -145,7 +147,9 @@ export class Corpo {
     for (let i = 0; i < 2; i++) {
       const f = this.piedi[i], l = i ? 'R' : 'L', a = gira(f.g - this.giro), b = f.punta + (this.punte || 0) + (i === dietro && gin > .01 ? 70 * gin : 0)
       if (danza) ginocchioBallo(this, f, i ? I.R_Thigh : I.L_Thigh, QX[i], QY[i], QZ[i], a, b, danza)
-      P.piede(l, QX[i], QY[i], QZ[i], a * 180 / PI, b, danza ? f.gx : (i ? -1 : 1) * (this.siede ? .12 : .08), danza ? f.gz : 1)
+      // In appoggio la punta e il ginocchio arretrati si allineano al bacino.
+      const allinea = i === dietro ? 1 - gin : 1
+      P.piede(l, QX[i], QY[i], QZ[i], a * 180 / PI * allinea, b, danza ? f.gx : (i ? -1 : 1) * (this.siede ? .12 : .08) * allinea, danza ? f.gz : 1)
     }
     for (let i = 0; i < 2; i++) { const o = i ? B.R : B.L, l = i ? 'R' : 'L', m = X[i ? B.mR : B.mL]; let x = X[o], y = X[o + 1], z = X[o + 2]; if (m < .999) { ruotaV(P.R, sp, x - P.r[sv], y - P.r[sv + 1], z - P.r[sv + 2]); x = lerp(P.P[sv] + VV[0], x, m); y = lerp(P.P[sv + 1] + VV[1], y, m); z = lerp(P.P[sv + 2] + VV[2], z, m) }
       // Le mani salgono davanti alle spalle per proteggere la testa.
