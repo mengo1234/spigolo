@@ -3,7 +3,7 @@
 import { nomeRifugio } from './insegne.js'
 import * as THREE from 'three'
 import { caso, fondiMaterie, ricco } from './scultura.js'
-import { costruisci, foglio, rinominaLavagna, vetroTinto, vapore, leva, LAMPADE, SPINA, STILI } from './chiosco.js'
+import { costruisci, foglio, rinominaLavagna, vetroTinto, vapore, leva, chiarori, SPINA, STILI } from './chiosco.js'
 import { arredoDi } from './gazebi.js'
 import { qualita, calma } from './qualita.js'
 import { Oste } from './oste.js'
@@ -81,7 +81,7 @@ export class Bancone {
     this.mondo = mondo; this.posti = posti; this.qui = null; this.t = 0
     const G = this.G = new THREE.Group(); G.visible = false; mondo.scena.add(G); this.oste = new Oste(G)
     // casa si vede da lontano; dentro, vetri, carte e vapore solo da vicino; fuoco è quello che brucia
-    const ric = ricco({ lampade: [...LAMPADE.map((l) => [...l, 0.13]), [0, 2.1, -0.55, 0.16]] }), vuota = () => new THREE.BufferGeometry(), fai = (m, om = true) => { const o = new THREE.Mesh(vuota(), m); o.castShadow = om; o.receiveShadow = true; o.visible = false; G.add(o); return o }
+    const ric = ricco({ lampade: chiarori() }), vuota = () => new THREE.BufferGeometry(), fai = (m, om = true) => { const o = new THREE.Mesh(vuota(), m); o.castShadow = om; o.receiveShadow = true; o.visible = false; G.add(o); return o }
     this.casa = fai(ric); this.dentro = fai(ric); this.vetri = fai(vetroTinto(), false); this.vetri.renderOrder = 2; this.carte = fai(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, side: THREE.DoubleSide }), false); this.fuoco = fai(new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }), false); this.leva = new THREE.Mesh(leva(), ric); this.leva.visible = false; this.leva.position.set(SPINA.x - 0.085, SPINA.y + 0.335, SPINA.z - 0.062); this.leva.rotation.x = -0.25; G.add(this.leva); this.vapore = vapore(); this.vapore.visible = false; this.insegna = insegna(); G.add(this.vapore, this.insegna); this.arredo = -1; this.pronta = -1
     this.segno = segnale(); this.segno.visible = false; mondo.scena.add(this.segno); this.rovina = mondo.chiosco = new Rovina(this)
     // chi scende addosso al banco si ferma, come con i gatti delle nevi
