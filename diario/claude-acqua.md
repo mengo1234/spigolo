@@ -76,3 +76,10 @@ Bene: surf 51,9 m, tavola 38,3 m, nuoto con tonfo, riemersione, bordo e uscita; 
 
 **Tutte queste correzioni, e quelle a scia e schizzi di 8f97d96e, NON sono state viste in partita.** Rilanciate in Node solo `piedi` e `stacco`.
 Aperti: motoslitta, un salto di 2,67 m a 0,62 s non spiegato, e chi scende su ghiaccio che regge non fa il tonfo che la prova pretende; bracciata ancora raccolta, con la testa bassa; voto da rifare con un giro nuovo.
+
+## Ripresa dopo il voto 5
+- **Salto di 2,67 m della motoslitta:** non è fisica (in Node al massimo 12 cm per passo). Prima della prima foto il ciclo vero del browser faceva qualche fotogramma che nessuno registrava; ora la prova ferma il tempo dall'inizio.
+- **Tonfo preteso dove il ghiaccio regge:** nuova scena `sponda` (si scende in piedi, niente tonfo, mai più di 40 cm da terra); `slitta` parte a 13 m/s e affonda al largo.
+- **Testa sott'acqua:** il segno dell'inclinazione della testa era al contrario, a busto steso si guardava il fondo (−87°). Ora lo sguardo è orizzontale.
+- **Bracciata:** le mani arrivano 35 cm oltre le spalle e si aprono fino a 60 cm di lato; busto a 60°, corpo più basso, gambe stese.
+- **Brina:** anche su giacca, maniche, guanti e casco, visibile prima; il fatto `brina` parte da 0,25. Foto da vicino nella prova.

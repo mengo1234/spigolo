@@ -14,7 +14,7 @@ const PIATTO = { altezza: () => 0, normale: () => PIATTO.n, n: new THREE.Vector3
 // Il corpo che esce dall'acqua: secondo · metri dal bordo · bacino sull'acqua · quanto è steso (gradi) · piede sotto (0 dietro, 1 sotto il bacino)
 const ESCE = [[0, -0.42, -0.5, 14, 0], [0.5, -0.4, -0.58, 10, 0], [1.05, -0.2, -0.06, 42, 0], [1.55, 0.35, 0.17, 84, 0], [2.05, 0.8, 0.42, 58, 0.55], [2.7, 1.15, 0.975, 4, 1]]
 /** La bracciata a rana di chi ha addosso i vestiti zuppi: mani avanti insieme a pelo d'acqua, si aprono larghe, tornano sotto il mento. */
-const rana = (l, c, spalle) => { const a = Math.cos(c), b = Math.sin(c); return [l * (0.27 - 0.17 * a + 0.2 * Math.max(0, b)), spalle - 0.13 - 0.1 * Math.max(0, -b) - 0.05 * Math.max(0, b), -0.57 - 0.2 * a] }
+const rana = (l, c, avanti) => { const a = Math.cos(c), b = Math.sin(c), apre = Math.max(0, b); return [l * (0.27 - 0.13 * a + 0.36 * apre), H + 0.01 - 0.12 * apre - 0.05 * Math.max(0, -b), -avanti - 0.34 - 0.2 * a] } // `avanti`: dove stanno le spalle
 const chiave = (t) => { let i = 0; while (i < ESCE.length - 2 && ESCE[i + 1][0] < t) i++; const a = ESCE[i], b = ESCE[i + 1], k = liscio(a[0], b[0], t); return a.map((v, j) => tra(v, b[j], k)) }
 
 export class Nuoto {
@@ -41,7 +41,7 @@ export class Nuoto {
     this.quieto = q ? 0 : this.quieto + dt; const auto = this.auto = !legato && (this.finito() || this.quieto > NUOTA.attesa); if (auto && !(q && !this.finito())) { const [a, b] = L.fuori(d.x, d.z); verso = Math.atan2(a, -b); q = 0.7 }
     const piena = this.stanco ? NUOTA.stanco : auto ? 0.7 : c?.corri ? NUOTA.forte : NUOTA.piano, e = q ? giro(verso - d.rotta) : 0; d.rotta += limita(e, -NUOTA.gira * dt, NUOTA.gira * dt); const va = sotto ? 0 : piena * q * (0.35 + 0.65 * Math.max(0, Math.cos(e))), onda = 1 + 0.22 * Math.sin(this.ciclo * 2) * liscio(0.3, 0.9, d.v)
     const k = 1 - Math.exp(-dt * 1.7), sx = Math.sin(d.rotta) * va * onda, sz = -Math.cos(d.rotta) * va * onda, v0 = Math.hypot(this.vx, this.vz), tira = 1 / (1 + 0.75 * Math.max(0, v0 - 1.6) * dt); this.vx = this.vx * tira + (sx - this.vx * tira) * k; this.vz = this.vz * tira + (sz - this.vz * tira) * k; d.v = Math.hypot(this.vx, this.vz)
-    this.forza += ((q ? Math.min(1, piena * q / NUOTA.piano) : 0) - this.forza) * Math.min(1, dt * 3); const corre = c?.corri && !this.stanco && q ? 1 : 0; this.stile += (corre - this.stile) * Math.min(1, dt * 1.8); this.ciclo += dt * tra(3.1, 4.3 + 1.3 * this.stile, this.forza); this.incl += (tra(8, 50 + 16 * corre, liscio(0.15, 0.9, d.v)) - this.incl) * Math.min(1, dt * 2.6)
+    this.forza += ((q ? Math.min(1, piena * q / NUOTA.piano) : 0) - this.forza) * Math.min(1, dt * 3); const corre = c?.corri && !this.stanco && q ? 1 : 0; this.stile += (corre - this.stile) * Math.min(1, dt * 1); this.ciclo += dt * tra(3.1, 4.3 + 1.3 * this.stile, this.forza); this.incl += (tra(8, 60 + 8 * corre, liscio(0.15, 0.9, d.v)) - this.incl) * Math.min(1, dt * 2.6)
     if (q && !auto) P.saltati = (P.saltati ?? 0) + dt * NUOTA.fatica * (1 + corre); this.spuma(dt)
     this.muovi(dt, q, verso)
     d.y = L.livello - H + Math.min(0, this.off)
@@ -79,22 +79,22 @@ export class Nuoto {
   fotogramma(F) {
     F.fissi = F.fusi = null; F.libere = false; const T = this.L.gelo.t, trema = this.L.gelo.tremore; let bac, incl, avanti = 0
     if (this.fase === 'esce') { const [, , su, st, sotto] = chiave(this.te); const w = liscio(0, 0.4, this.te); bac = tra(this.da.bac, H + su, w); incl = tra(this.da.incl, st, w); this.sullOrlo(F, bac, incl, sotto) } else {
-      const f = this.forza, respira = 0.03 * Math.sin(this.t * 1.5), c = this.ciclo, k = liscio(14, 48, this.incl); bac = H - tra(0.3, 0.1, k) + Math.max(-1.5, this.off) + respira; incl = this.incl; const a = incl * Math.PI / 180, S = Math.sin(a), C = Math.cos(a), rolla = 0.3 * k * this.stile * Math.sin(c), gambe = a * 0.92
+      const f = this.forza, respira = 0.03 * Math.sin(this.t * 1.5), c = this.ciclo, k = liscio(14, 48, this.incl); bac = H - tra(0.3, 0.21, k) + Math.max(-1.5, this.off) + respira; incl = this.incl; const a = incl * Math.PI / 180, S = Math.sin(a), C = Math.cos(a), rolla = 0.3 * k * this.stile * Math.sin(c), gambe = a * 1.12
       this.tronco(F, bac, a, rolla); const P = (u, l, da) => [l, bac + C * u - S * da, -S * u - C * da] // u lungo il busto, da: davanti al petto
       for (const i of [0, 1]) {
         const l = i ? 1 : -1, b = c + (i ? Math.PI : 0), su = Math.sin(b), av = Math.cos(b), via = c * 1.0 + (i ? 0.5 : -0.5)
-        const fermo = P(0.18 + 0.05 * Math.sin(via), l * (0.42 + 0.13 * Math.sin(via * 1)), 0.3 + 0.08 * Math.cos(via)), cane = rana(l, c, bac + C * 0.45), stile = [l * (0.27 + 0.06 * Math.max(0, su)), bac + C * 0.45 + 0.08 + 0.36 * su, -S * 0.45 - 0.48 * av - 0.04]
-        const libera = misto(cane, stile, this.stile); { const q = 4 * this.stile * (1 - this.stile); libera[0] += l * 0.12 * q; libera[2] -= 0.12 * q } /* passando da una bracciata all'altra le mani restano lontane dal petto */ F.m[i] = misto(fermo, libera, f); if (F.m[i][1] < 0.1) F.m[i][1] = 0.1; F.g[i] = [l * 0.8, tra(-0.6, 0.45 * Math.max(0, su), f), 0.4]
+        const fermo = P(0.18 + 0.05 * Math.sin(via), l * (0.42 + 0.13 * Math.sin(via * 1)), 0.3 + 0.08 * Math.cos(via)), cane = rana(l, c, S * 0.52), stile = [l * (0.29 + 0.08 * Math.max(0, su)), Math.max(H - 0.42, H + 0.02 + 0.36 * su), -S * 0.52 - 0.56 * av - 0.04]
+        const libera = misto(cane, stile, this.stile); { const q = 4 * this.stile * (1 - this.stile); libera[0] += l * 0.2 * q; libera[2] -= 0.22 * q } /* passando da una bracciata all'altra le mani restano lontane dal petto */ F.m[i] = misto(fermo, libera, f); if (F.m[i][1] < 0.1) F.m[i][1] = 0.1; F.g[i] = [l * 0.8, tra(-0.6, 0.45 * Math.max(0, su), f), 0.4]
         // le gambe: a rana lenta da fermi, a forbice corta coi scarponi pesanti mentre si va
         const g1 = Math.sin(c * 1.6 + (i ? Math.PI : 0)), lungo = 0.8 - 0.1 * Math.abs(g1), ap = 0.12 + 0.12 * (1 - f) * (0.5 + 0.5 * Math.sin(via)), an = gambe + 0.3 * g1 - 0.15; F.p[i] = [l * ap, Math.max(0.08, bac - Math.cos(an) * lungo), Math.sin(an) * lungo]; F.gi[i] = [l * 0.25, tra(0, -0.9, k), tra(-1, -0.45, k)]; F.sc[i] = [l * 0.15, tra(-0.35, -0.95, k), tra(-0.94, -0.1, k)]
       }
     }
     if (trema > 0.02) { for (const i of [0, 1]) for (let j = 0; j < 3; j++) F.m[i][j] += 0.006 * trema * brivido(T, i * 3 + j); F.te[0] += trema * brivido(T, 7) } F.k = 1; F.sganci = [1, 1]; F.cadute = [0, 0]; F.nascosta = true; return F
   }
-  tronco(F, y, a, rolla = 0) { const S = Math.sin(a), C = Math.cos(a), r = Math.sin(rolla); F.a = [0, y, 0]; F.su = [0, C, -S]; F.fr = [r, -S * Math.cos(rolla), -C]; F.te = [-limita(a * 57.3 * 0.95, 0, 58), rolla * 40] }
+  tronco(F, y, a, rolla = 0) { const S = Math.sin(a), C = Math.cos(a), r = Math.sin(rolla); F.a = [0, y, 0]; F.su = [0, C, -S]; F.fr = [r, -S * Math.cos(rolla), -C]; F.te = [limita(a * 57.3 * 0.95, 0, 66), rolla * 40] /* più il busto si stende, più il viso si alza: si guarda dove si va */ }
   /** Sul bordo: le mani restano ferme sull'orlo finché il corpo non le ha passate. */
   sullOrlo(F, bac, gradi, sotto) {
-    const a = gradi * Math.PI / 180, t = this.te, [, s] = chiave(t), S = Math.sin(a), C = Math.cos(a); this.tronco(F, bac, a); const orlo = H + 0.1, w = liscio(0, 0.4, t), passa = liscio(1.45, 1.9, t), fine = liscio(2.15, 2.7, t)
+    const a = gradi * Math.PI / 180, t = this.te, [, s] = chiave(t), S = Math.sin(a), C = Math.cos(a); this.tronco(F, bac, a); const orlo = H + 0.1, w = liscio(0, 0.62, t), passa = liscio(1.45, 1.9, t), fine = liscio(2.15, 2.7, t)
     for (const i of [0, 1]) {
       const l = i ? 1 : -1, ferma = [l * 0.25, orlo, -(0.16 - s)], dopo = [l * 0.24, orlo, -S * 0.5 - 0.22], fianco = [l * 0.31, bac - 0.1, -0.05]; const m = misto(misto(ferma, dopo, passa), fianco, fine); F.m[i] = m; F.g[i] = [l * 0.75, tra(0.35, -0.3, fine), 0.65]
       const b = tra(a * 0.95 - 0.1, 0, fine), scalcia = 0.16 * Math.sin(t * 9 + i * Math.PI) * (1 - liscio(1.2, 1.7, t)), gin = i ? sotto : liscio(0.75, 1, sotto), su = F.a[1], steso = [l * 0.11, Math.max(t > 1.5 ? H + 0.1 : 0.1, su - Math.cos(b + scalcia) * 0.8), Math.sin(b + scalcia) * 0.8], sottoCorpo = [l * 0.11, H + 0.095, i ? -0.06 : 0.12 * (1 - fine)]
