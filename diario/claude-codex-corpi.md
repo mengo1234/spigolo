@@ -84,3 +84,9 @@ Rosse anche senza le mie modifiche: cappucci-giacca, panca-calzoni (i calzoni en
 - `gente-scatti`: difetto della prova, non del gioco. Su main non esiste. Il banco della pista sostituisce la folla mentre carica `gente-pista.js`, ma il banco del paese l'aveva già caricato vero: ora la pista gira in un processo suo.
 - `prendi-posto`: pretendeva la quota di prima. Ora la calcola per ogni corpo, con la stessa tolleranza di 1 mm, e confronta 25 persone con loro stesse sedute alla quota vecchia. Bicchiere e piedi uguali; la mano appoggiata si sposta di meno di 4 mm.
 - Restano rosse anche su main `panca-calzoni` e `mondo-ginocchia --piega`: non toccate.
+## Tuffo: vivo in volo, camera di lato, testa nella neve fonda
+
+- In volo il corpo corregge di continuo: braccia, spalle, gambe, testa e inclinazione, più spesso quando va forte, e mai uguale a un altro tuffo. Giacca e lacci sbattono di più con la velocità, gli sci vibrano appena, e sterzando di testa ci si inclina.
+- Di testa la camera gira di lato di circa sessanta gradi e scende di quasi due metri, con calma. Sceglie la parte senza massi e alberi; se non ce n’è una resta dietro. Guarda sempre in basso, verso l’arrivo.
+- Chi arriva di testa nella neve fonda ci resta infilato, scalcia per circa un secondo e poi ricade. Sulla neve battuta cade come prima.
+- `prove/tuffo.mjs` controlla tutto questo.
