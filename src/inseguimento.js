@@ -35,6 +35,7 @@ export class Caccia {
 
   /** Da qui ti vede? Il bosco e i dossi coprono. */
   vista(u, d) {
+    if (u.cieca > this.t) return false // un'accecante: src/abbaglio.js
     const R = u.tipo === 'eli' ? 170 : 85, l = Math.hypot(d.x - u.x, d.z - u.z); if (l > R || d.nascosto === 'su') return false; if (d.nascosto && l > 22) return false
     const T = this.T, sotto = T.coperto(d.x, d.z); if (l > 2.5 && VISTA.copre?.(u.x, T.altezza(u.x, u.z) + (u.tipo === 'eli' ? 25 : 1.7), u.z, d.x, T.altezza(d.x, d.z) + 1.2, d.z)) return false; if (u.tipo === 'eli') return sotto < 0.35 && !d.nascosto
     if (l < 6) return true; if (sotto > 0.4 && l > 34) return false; const y0 = T.altezza(u.x, u.z) + 1.7, y1 = T.altezza(d.x, d.z) + 1.2, n = Math.ceil(l / 7); let fitto = 0

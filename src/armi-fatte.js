@@ -120,8 +120,25 @@ export function fumogena(B, parte = 'corpo') {
   if (parte === 'spina') { const y = Y1 + 0.142; B.con('#c3c8cc', 'zinco').tubo([[0.05, y, -0.12], [0.05, y, 0.13]], 0.012, 10); B.con('#d8b43a', 'vernice'); B.qui([0.09, y - 0.12, 0.17], [0.25, 0.35, 0.1], () => B.tubo(Array.from({ length: 65 }, (_, i) => { const g = i / 64 * PI2 * 1.85 + 1.9; return [Math.cos(g) * 0.125, Math.sin(g) * 0.125, (i / 64 - 0.5) * 0.030] }), 0.0095, 8)) }
 }
 
+/** L'accecante: gabbia di acciaio con otto stecche attorno al cilindro del lampo, due teste esagonali che non la fanno rotolare via, spoletta corta. */
+export function accecante(B, parte = 'corpo') {
+  const R = 0.235, Y0 = -0.62, Y1 = 0.56
+  if (parte === 'corpo') {
+    B.con('#e9ecee', 'vernice', 0.05).tornio([[0, Y0 + 0.16], [R - 0.055, Y0 + 0.16], [R - 0.045, Y0 + 0.175], [R - 0.045, -0.12]], 40); B.con('#2f6fb5', 'vernice', 0.05).tornio([[R - 0.045, -0.12], [R - 0.045, 0.06]], 40); B.con('#e9ecee', 'vernice', 0.05).tornio([[R - 0.045, 0.06], [R - 0.045, Y1 - 0.175], [R - 0.055, Y1 - 0.16], [0, Y1 - 0.16]], 40)
+    B.con('#3d4248', 'zinco')
+    for (let i = 0; i < 8; i++) { const g = i / 8 * PI2; B.qui([Math.cos(g) * R, (Y0 + Y1) / 2, Math.sin(g) * R], [0, -g, 0], () => B.scatola([0.034, Y1 - Y0 - 0.24, 0.062], [0, 0, 0], null, 0.010)) }
+    for (const y of [-0.30, 0.24]) B.tornio([[R - 0.018, y - 0.026], [R + 0.018, y - 0.026], [R + 0.024, y - 0.018], [R + 0.024, y + 0.018], [R + 0.018, y + 0.026], [R - 0.018, y + 0.026], [R - 0.018, y - 0.026]], 48)
+    const esa = (y0, y1) => { const S = [[y0, 0.90], [y0 + 0.018, 1], [y1 - 0.018, 1], [y1, 0.90]], P = (g) => { const a = ((g + PI / 6) % (PI / 3)) - PI / 6; return 0.300 * Math.cos(PI / 6) / Math.cos(a) }; B.griglia(72, 5, (u, v) => { const j = Math.round(v * 5), g = u * PI2, [y, k] = j === 0 ? [y0, 0] : j === 5 ? [y1, 0] : S[j - 1], r = Math.min(P(g), 0.288) * k; return [Math.cos(g) * r, y, Math.sin(g) * r] }, { giro: true, rovescia: true, metri: [1.8, 0.3] }) }
+    esa(Y0, Y0 + 0.16); esa(Y1 - 0.16, Y1)
+    B.con('#17191c', 'liscio'); for (let i = 0; i < 6; i++) { const g = i * PI / 3 + PI / 6; B.qui([Math.cos(g) * 0.2605, Y0 + 0.08, Math.sin(g) * 0.2605], [0, -g, -PI / 2], () => B.tornio([[0.032, 0], [0.028, 0.0012], [0, 0.0014]], 16)) }
+    B.con('#a9afb2', 'alluminio').tornio([[0.10, Y1 - 0.002], [0.112, Y1 + 0.010], [0.112, Y1 + 0.070], [0.100, Y1 + 0.082], [0.094, Y1 + 0.140], [0.080, Y1 + 0.152], [0, Y1 + 0.154]], 26); for (const s of [-1, 1]) B.scatola([0.18, 0.066, 0.022], [0, Y1 + 0.146, s * 0.058], null, 0.009)
+  }
+  if (parte === 'leva') { const P = lisca([[0.09, Y1 + 0.152, 0], [0.0, Y1 + 0.196, 0], [-0.13, Y1 + 0.186, 0], [-0.25, Y1 + 0.120, 0], [-0.318, Y1 + 0.0, 0], [-0.330, Y1 - 0.18, 0], [-0.330, Y1 - 0.52, 0], [-0.362, Y1 - 0.60, 0]]); B.con('#2f6fb5', 'vernice'); nastro(B, (t) => { const q = P(t), a = P(Math.max(0, t - 0.01)), b = P(Math.min(1, t + 0.01)), dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy); return [q, [dy / l, -dx / l, 0], [0, 0, 1]] }, (t) => 0.10 + 0.04 * Math.min(1, t * 3), 0.013, 40, { metri: 1.2 }) }
+  if (parte === 'spina') { const y = Y1 + 0.146; B.con('#c3c8cc', 'zinco').tubo([[0.05, y, -0.115], [0.05, y, 0.125]], 0.012, 10); B.qui([0.09, y - 0.12, 0.165], [0.25, 0.35, 0.1], () => B.tubo(Array.from({ length: 4 }, (_, i) => { const g = i * PI2 / 3 + 1.57; return [Math.cos(g) * 0.150, Math.sin(g) * 0.150, 0] }), 0.012, 8)) } // l'anello è un triangolo: si sente col guanto
+}
+
 /** nome: [come si costruisce, raggio in metri, pezzi che si muovono, cerniera della leva in metri] */
-export const FATTE = { granata: [granata, 0.036, ['leva', 'spina'], [-0.0055, 0.064, 0]], fumogena: [fumogena, 0.032, ['leva', 'spina'], [-0.002, 0.0764, 0]], granataNeve: [bombaNeve, 0.058], botti: [botti, 0.075] }
+export const FATTE = { granata: [granata, 0.036, ['leva', 'spina'], [-0.0055, 0.064, 0]], fumogena: [fumogena, 0.032, ['leva', 'spina'], [-0.002, 0.0764, 0]], accecante: [accecante, 0.027, ['leva', 'spina'], [-0.002, 0.0706, 0]], granataNeve: [bombaNeve, 0.058], botti: [botti, 0.075] }
 const pronte = new Map()
 /** La geometria in metri, costruita una volta sola. */
 function maglia(id, parte) { const k = `${id}/${parte}`; if (!pronte.has(k)) { const c = parte === 'leva' ? FATTE[id][3] : [0, 0, 0], B = new Banco(2); B.qui([-c[0], -c[1], -c[2]], [], () => FATTE[id][0](B, parte), 0.1); pronte.set(k, B.forma()) } const o = new THREE.Mesh(pronte.get(k), sostanza()); o.castShadow = o.receiveShadow = true; o.name = parte === 'corpo' ? id : parte; o.userData.condivisa = true; return o }

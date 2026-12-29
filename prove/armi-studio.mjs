@@ -19,6 +19,7 @@ const SCENE = {
   neveAperta: { armi: [['neve', 0]], muovi: { tamburo: 1, munizione: 0.4 }, viste: { lato: [[1.0, 0.4, 0.3], [0, 0.12, -0.08], 44] } },
   pistolaAperta: { armi: [['pistola', 0]], muovi: { otturatore: 1, caricatore: 0.6 }, viste: { lato: [[0.42, 0.1, -0.03], [0, -0.01, -0.02], 40] } },
   granate: { armi: [['fumogena', 0]], viste: { fumogena: [[-0.16, 0.12, 0.26], [0, 0.005, 0], 34] } },
+  accecante: { armi: [['accecante', 0]], viste: { accecante: [[-0.16, 0.12, 0.26], [0, 0.005, 0], 32] } },
   granateOggi: { armi: [['granata', 0]], viste: { granata: [[-0.14, 0.11, 0.24], [0, 0.01, 0], 34] } },
   confronto: { armi: [['pompa', 0.42], ['lanciavernice', 0.14], ['caccia', -0.04], ['doppietta', -0.27]], viste: { fianco: [[2.3, 0.2, -0.22], [0, 0.03, -0.22], 34] } },
 }
