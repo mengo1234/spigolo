@@ -25,8 +25,14 @@ export function arredaPista({ mondo, altezza: h, libero }) {
   }
   const cerca = (cx, cz, r0, r1, a0, opz) => { for (let r = r0; r <= r1; r += 2.5) for (let k = 0; k < 14; k++) { const a = a0 + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.42, x = cx + Math.sin(a) * r, z = cz + Math.cos(a) * r; if (buono(x, z, opz)) return { x, z, a } } return null }
 
+  /** La neve com'è disegnata: a triangoli di 1,25 m (aperto.js, tassello fine), più alta di quella calcolata dove il terreno è a conca. Delle due diagonali vale la più alta. */
+  const disegnata = (x, z) => { const [x0, z0] = mondo.min ?? [0, 0], p = 1.25, i = Math.floor((x - x0) / p), j = Math.floor((z - z0) / p), u = (x - x0) / p - i, v = (z - z0) / p - j, H = (a, b) => h(x0 + (i + a) * p, z0 + (j + b) * p), a = H(0, 0), b = H(1, 0), c = H(0, 1), d = H(1, 1)
+    return Math.max(h(x, z), u + v < 1 ? a + (b - a) * u + (c - a) * v : d + (c - d) * (1 - u) + (b - d) * (1 - v), u > v ? a + (b - a) * u + (d - b) * v : a + (c - a) * v + (d - c) * u) }
+  /** La motoslitta del soccorso posa sui pattini: si alza finché la suola (a 24 mm dalla base) affonda al massimo un centimetro. */
+  const suiPattini = (es) => { const [gx, gz] = pend(es.x, es.z), c = Math.cos(es.giro), s = Math.sin(es.giro); let su = 0; for (const a of [-0.56, 0.56]) for (const b of [0.35, 0.6, 0.85, 1.1]) { const dx = a * c + b * s, dz = -a * s + b * c; su = Math.max(su, disegnata(es.x + dx, es.z + dz) - es.y - dx * gx - dz * gz - 0.034) } es.y += su; if (es.casa) es.casa[3] = es.y }
+
   /** Una motoslitta parcheggiata, con la traccia di quando è arrivata. */
-  const moto = (tipo, m, g) => { const es = metti(tipo, m.x, m.z, g, [[0, 0.75, 0.75], [0, -0.75, 0.75]]).es; (mondo.parcheggio ??= []).push({ nome: tipo, x: m.x, z: m.z, giro: g, e: es, spegni: () => { es.acceso = false; for (const o of es.ost) o.r = 0; S.ultimo = null; mondo.urti?.rifai(es.s) } }) /* da qui in poi è di guidare.js */; orme(mondo).arrivo(tipo.startsWith('montagna') ? 1 : 0, m.x, m.z, Math.sin(g), Math.cos(g), { dietro: 0.3, lungo: 70, curva: 0.05 * Math.sin(m.x), buono: (x, z, s) => (s < 5 || !mondo.urto(x, z)) && mondo.coperto(x, z) < 0.2 && !lago(x, z) && !sulTorrente(mondo, x, z, 1) }) }, MOTO = ['sportiva0', 'montagna0', 'montagna1', 'sportiva1']; let nMoto = 0
+  const moto = (tipo, m, g) => { const es = metti(tipo, m.x, m.z, g, [[0, 0.75, 0.75], [0, -0.75, 0.75]]).es; if (tipo === 'motoslitta') suiPattini(es); (mondo.parcheggio ??= []).push({ nome: tipo, x: m.x, z: m.z, giro: g, e: es, spegni: () => { es.acceso = false; for (const o of es.ost) o.r = 0; S.ultimo = null; mondo.urti?.rifai(es.s) } }) /* da qui in poi è di guidare.js */; orme(mondo).arrivo(tipo.startsWith('montagna') ? 1 : 0, m.x, m.z, Math.sin(g), Math.cos(g), { dietro: 0.3, lungo: 70, curva: 0.05 * Math.sin(m.x), buono: (x, z, s) => (s < 5 || !mondo.urto(x, z)) && mondo.coperto(x, z) < 0.2 && !lago(x, z) && !sulTorrente(mondo, x, z, 1) }) }, MOTO = ['sportiva0', 'montagna0', 'montagna1', 'sportiva1']; let nMoto = 0
 
   // ai rifugi: sci in rastrelliera, il cestino accanto, gli slittini in fila e una panchina
   for (const [i, c] of mondo.case.entries()) {

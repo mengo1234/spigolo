@@ -21,7 +21,7 @@ const limita = (v, a, b) => Math.min(b, Math.max(a, v)), liscio = (a, b, v) => {
 const TEMPI = { posata: [150, 420], addosso: [70, 60], pista: [260, 240], fuori: [320, 1500] }
 
 export class Nevicata {
-  constructor(ap) { this.ap = ap; this.cade = 0; this.posata = 0; this.addosso = 0; this.pista = 0; this.fuori = 0; this.umida = 0; this.scesa = 0; this.orme = new Map(); this.scrollata = new Scrollata(this); this.legno = new OrmeLegno(this); ap.terrazze = new Terrazze(ap); this.bufera = new Bufera(this); this.manda() }
+  constructor(ap) { this.ap = ap; this.cade = 0; this.posata = 0; this.addosso = 0; this.pista = 0; this.fuori = 0; this.umida = 0; this.soffiata = 0; this.scesa = 0; this.orme = new Map(); this.scrollata = new Scrollata(this); this.legno = new OrmeLegno(this); ap.terrazze = new Terrazze(ap); this.bufera = new Bufera(this); this.manda() }
 
   /** T: i numeri del tempo che fa adesso (cielo.T); sole 0..1: quanto scalda. */
   passo(dt, T, sole = 0) {
@@ -30,6 +30,7 @@ export class Nevicata {
     // appena caduta è farina; poi il sole la bagna e diventa pesante, finché non ne cade altra
     this.umida = limita(this.umida + dt * (sole * 0.9 / 240 - (forte > 0.02 ? forte / 45 : 0) - (sole < 0.05 ? 1 / 500 : 0)), 0, this.pista + this.fuori > 0.02 ? 1 : 0)
     if (forte > 0.02) this.scesa += dt * forte / TEMPI.pista[0]
+    this.soffiata = limita(this.soffiata + dt * (T.vento > 1.5 ? (T.vento - 1.5) / 70 : -1 / 700), 0, this.pista + this.fuori > 0.02 ? 1 : 0) // il vento la sposta: src/fronte.js, `accumulo`
     this.manda(); this.scrollata.passo(dt); this.legno.passo(dt); this.bufera.passo(dt, T)
   }
   /** Un colpo su una cosa: la neve che ha sopra cade (src/scrollata.js). */
@@ -49,7 +50,12 @@ export class Nevicata {
   sotto(x, z, margine) {
     if (this.pista + this.fuori < 0.004) return 0
     const dentro = liscio(-1.5, 1, margine), chiazze = 1 + 0.22 * Math.sin(x * 0.071 + 1.7 * Math.sin(z * 0.043)) + 0.12 * Math.sin(z * 0.19 + x * 0.11)
-    return (PIENA * this.pista * dentro + FONDA * this.fuori * (1 - dentro)) * chiazze
+    return (PIENA * this.pista * dentro + FONDA * this.fuori * (1 - dentro)) * chiazze * this.portata(x, z)
+  }
+  /** Quanta ne ha portata o tolta il vento in quel punto: una gobba spoglia da una parte e piena dall'altra. */
+  portata(x, z) {
+    const M = this.ap, F = M.cielo?.fronte; if (this.soffiata < 0.03 || !F || !M.altezza) return 1
+    return F.accumulo((M.altezza(x + 7, z) - M.altezza(x - 7, z)) / 14, (M.altezza(x, z + 7) - M.altezza(x, z - 7)) / 14, this.soffiata)
   }
 }
 
