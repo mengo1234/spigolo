@@ -9,6 +9,7 @@ import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { limita } from './corpo.js'
 import { NeveAddosso } from './neve-addosso.js'
+import { aria } from './neve-cadute.js'
 import { LUCE, materia } from './luce.js'
 import { Atleta, atletiPronti } from './atleta.js'
 import { materiali } from './attrezzi.js'
@@ -261,14 +262,14 @@ export class Sciatore {
       const su = U.petto.clone().sub(U.anche).normalize(), verso = (a) => { const f = su.clone().cross(a); return [-f.y, a.y] }
       Object.assign(o, { petto: U.petto.y, anche: U.anche.y, testa: U.testa.y, mani: Math.min(U.manine[0].y, U.manine[1].y), verso: verso(U.assS), verso2: verso(U.assB) })
     }
-    N.passo(dt, o); this.nevicaSu(dt, o); return [N.corpo, N.gambe, N.bagnato]
+    N.passo(dt, o); this.nevicaSu(dt, o); if (dt > 0) this.attrezzi.nevica(dt, Object.assign(aria(this.mondoN, d, this.ariaN ??= {}), { v: o.v, spigolo: p.spigolo, fresca: o.fresca, affondo: o.affondo, sbando: o.sbando, aria: !!o.aria, impatto: d?.impatto, caduto: !!C && !C.nascosta && !!C.causa, duro: d?.gelo ?? 0, tavola: !!this.tavola3d?.addosso })); return [N.corpo, N.gambe, N.bagnato]
   }
 
   /** p: { piega, spigolo, angolazione, bustoAvanti, giroSpalle, avanti, braccia, rotta } in gradi, + = destra.
    *  In volo anche: raccolta (0..1, i piedi salgono sotto il bacino), apre (0..1, gambe larghe e sci a ventaglio),
    *  presa [S, D] (0..1, la mano va ad afferrare lo sci), beccheggio e rollio del corpo intero (gradi, li usa colloca). */
   applica(p) {
-    this.posa = p; { const [n, g] = this.addosso = this.innevato(p); const S = this.neve; this.M.neve.value = S ? S.testa : n; this.M.neveMani.value = S ? S.mani : n; this.M.neveGiu.value = Math.max(n, g); this.attrezzi.neve(n, g, this.addosso[2]) }
+    this.posa = p; { const [n, g] = this.addosso = this.innevato(p); const S = this.neve; this.M.neve.value = S ? S.testa : n; this.M.neveMani.value = S ? S.mani : n; this.M.neveGiu.value = Math.max(n, g); if (p.tempo === undefined) this.attrezzi.neve(n, g, this.addosso[2]) }
     const lato = Math.sign(p.spigolo) || 1, e = p.spigolo, fi = e * 0.74 * R
     const b = 0.17 * limita(p.base ?? 1, 0.55, 1.5) + 0.02 * Math.min(1, Math.abs(e) / 40), piega = limita(p.piega, 4, 105)
     // Bacino: altezza e arretramento dalla piega, con la tibia che va avanti insieme al ginocchio
@@ -380,7 +381,7 @@ export class Sciatore {
     this.testa.position.copy(petto).addScaledVector(su, 0.245).addScaledVector(fronte, 0.05).add(V(0, 0.02, 0))
     // La testa segue la tua: la giri, la alzi, la pieghi.
     this.testa.rotation.set(-0.08 + limita(p.testaS ?? 0, -35, 40) * R, limita((p.rotta ?? 0) * 0.7, -50, 50) * R - limita(p.testaG ?? 0, -75, 75) * R, -psi * 0.35 - limita(p.testaL ?? 0, -35, 35) * R, 'YXZ')
-    if (C) this.testa.quaternion.slerp(terna(assS, su).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(C.te[0] * R, -C.te[1] * R, 0, 'YXZ'))), k)
+    if (C) this.testa.quaternion.slerp(terna(assS, su).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(C.te[0] * R, -C.te[1] * R, -(C.te[2] ?? 0) * R, 'YXZ'))), k)
     if (!(this.zaino instanceof Zaino)) { const M = new THREE.Matrix4().makeBasis(assS, su, V().crossVectors(assS, su)); this.zaino.quaternion.setFromRotationMatrix(M); this.zaino.position.copy(petto).addScaledVector(su, -0.13).addScaledVector(fronte, -0.178) }
     // Braccia
     const Q = p.tiene?.(this, petto, assS, su, fronte), T = C && !C.libere ? null : Q, kT = (i) => T?.[i].k ?? 0 // chi tiene un'arma: dove stringono le mani (src/armi.js)
@@ -399,8 +400,8 @@ export class Sciatore {
         go.lerp(piegaIn(sp, q, 0.31, 0.3, V((i ? 1 : -1) * 0.9, 0.1, 0.5)), presa); ma.lerp(q, presa)
       }
       if (kT(i) > 0) { // la mano sta dove dice chi tiene la cosa: da lì si trova il polso, e dal polso il braccio
-        const t = T[i], gt0 = t.q ? null : piegaIn(sp, t.p, 0.285, 0.25 + PUGNO, t.polo), q = t.q ?? inPugno(t.asse, t.p.clone().sub(gt0).normalize()), w = V(POLSO.x * (i ? 1 : -1), POLSO.y, POLSO.z).applyQuaternion(q).add(t.p); (this.giroMano ??= [])[i] = q
-        go.lerp(t.sci ? w.clone().add(t.polo) : piegaIn(sp, w, 0.285, 0.25, t.polo), kT(i)); ma.lerp(w, kT(i))
+        const t = T[i], gt0 = t.q ? null : t.gomito ?? piegaIn(sp, t.p, 0.285, 0.25 + PUGNO, t.polo), q = t.q ?? inPugno(t.asse, t.p.clone().sub(gt0).normalize()), w = V(POLSO.x * (i ? 1 : -1), POLSO.y, POLSO.z).applyQuaternion(q).add(t.p); (this.giroMano ??= [])[i] = q
+        go.lerp(t.oltre ?? (t.sci ? w.clone().add(t.polo) : piegaIn(sp, w, 0.285, 0.25, t.polo)), kT(i)); ma.lerp(w, kT(i))
       }
       gomiti.push(go); manine.push(ma); poli.push(C && (!(kT(i) > 0) || T[i].piano) && !(presa > 0) ? C.poli_?.[i] ?? null : null)
       const pre = sp.clone().addScaledVector(assS, i ? -0.05 : 0.05)

@@ -538,13 +538,13 @@ function zaino(B, J, C, lod) {
   }
   const G = Math.PI / 2, cima = Math.min(0.86, alla(S.alto * 0.86)), fondo = alla(S.alto * 0.16) // lo spallaccio nasce dietro il sacco, sotto la sua cima; in basso ci torna
   for (const l of [-1, 1]) {
-    cinghia([[cima, -G + l * 0.36], [0.925, -G + l * 0.56], [0.955, l > 0 ? 0 : -Math.PI], [0.90, -G + l * (Math.PI - 0.80)], [0.76, -G + l * (Math.PI - 0.62)], [0.60, -G + l * (Math.PI - 0.66)], [0.47, -G + l * (Math.PI - 0.86)]], lod ? 6 : 14, 0.056, 0.014, Z('zaino', 0))
-    cinghia([[0.47, -G + l * (Math.PI - 0.86)], [0.40, -G + l * 1.75], [(0.40 + fondo) / 2, -G + l * 1.1], [fondo, -G + l * 0.5]], lod ? 3 : 7, 0.022, 0.004, Z('zaino', 2))
+    cinghia([[cima, -G + l * 0.36], [0.925, -G + l * 0.56], [0.955, l > 0 ? 0 : -Math.PI], [0.90, -G + l * (Math.PI - 0.80)], [0.76, -G + l * (Math.PI - 0.62)], [0.60, -G + l * (Math.PI - 0.66)], [0.47, -G + l * (Math.PI - 0.86)]], lod ? 10 : 14, 0.056, 0.014, Z('zaino', 0))
+    cinghia([[0.47, -G + l * (Math.PI - 0.86)], [0.40, -G + l * 1.75], [(0.40 + fondo) / 2, -G + l * 1.1], [fondo, -G + l * 0.5]], lod ? 9 : 10, lod ? 0.026 : 0.022, 0.005, Z('zaino', 2)) // tratti corti: con tre la fettuccia tagliava la curva del fianco e spariva nella giacca
     if (!lod) for (const y of [0.32, 0.66]) { const x = l * S.w, p = (z, o) => V(x * 0.99 + l * o, y * S.alto, z).applyQuaternion(q).add(base).addScaledVector(J.fr, dz); scatola(B, p(-S.d * 0.52, 0.004), 0.008, 0.020, S.d * 0.62, q, Z('zaino', 2), 0.3); scatola(B, p(-S.d * 0.60, 0.008), 0.012, 0.027, 0.036, q, Z('zaino', 2), 0.6) }
   }
   if (lod) return
   cinghia([[0.68, G + 0.62], [0.67, G], [0.68, G - 0.62]].reverse(), 5, 0.020, 0.005, Z('zaino', 2)); { const p = L.punto(0.67, G, 0.007); scatola(B, p, 0.036, 0.024, 0.010, q, Z('zaino', 3), 0.6) } // sul petto, con la fibbia
-  if (C.zaino !== 'lampo') { cinghia([[0.215, -0.9], [0.20, 0], [0.195, 0.8], [0.19, G]], 9, 0.036, 0.007, Z('zaino', 2)); cinghia([[0.19, G], [0.195, Math.PI - 0.8], [0.20, Math.PI], [0.215, Math.PI + 0.9]], 9, 0.036, 0.007, Z('zaino', 2)); scatola(B, L.punto(0.19, G, 0.008), 0.050, 0.034, 0.012, q, Z('zaino', 2), 0.6) }
+  if (C.zaino !== 'lampo') { /* la cintura esce da dietro il sacco, non dal vuoto */ cinghia([[fondo, -G + 0.42], [(fondo + 0.21) / 2, -0.82], [0.20, 0], [0.195, 0.8], [0.19, G]], 9, 0.036, 0.007, Z('zaino', 2)); cinghia([[0.19, G], [0.195, Math.PI - 0.8], [0.20, Math.PI], [(fondo + 0.21) / 2, Math.PI + 0.82], [fondo, Math.PI + G - 0.42]], 9, 0.036, 0.007, Z('zaino', 2)); scatola(B, L.punto(0.19, G, 0.008), 0.050, 0.034, 0.012, q, Z('zaino', 2), 0.6) }
   const su = S.alto * 0.985, man = (x, y, z) => V(x, y, z).applyQuaternion(q).add(base).addScaledVector(J.fr, dz); scatola(B, man(0, su + 0.016, -0.022), 0.072, 0.008, 0.016, q, Z('zaino', 2)); for (const l of [-1, 1]) scatola(B, man(l * 0.034, su + 0.002, -0.022), 0.008, 0.032, 0.016, q, Z('zaino', 2))
   for (const l of [-1, 1]) { const f = S.file[S.tasca[1]], y = f[0] * S.alto + 0.006; scatola(B, man(l * 0.03, y, -(S.d * f[2] + 0.017)), 0.058, 0.010, 0.006, q, Z('zaino', 2), 0.3) } scatola(B, man(0.062, S.file[S.tasca[1]][0] * S.alto - 0.008, -(S.d * S.file[S.tasca[1]][2] + 0.016)), 0.006, 0.024, 0.006, q, Z('zaino', 3)) // cerniera e tirante
 }

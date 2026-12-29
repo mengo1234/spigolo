@@ -442,6 +442,7 @@ function eventi() {
     else if (e.tipo === 'ribatte') suono.atterra(0.6 * e.forza, { soffice: e.soffice, fondo: 0.4 * e.forza, vn: 7 * e.forza, giu: 0.05, fermo: 0.05 }, S.d.attrezzo === 'tavola')
     else if (e.tipo === 'rialzo') avviso('Di nuovo in piedi', 'info', 1100)
     else if (e.tipo === 'stacco') suono.stacco(S.d)
+    else if (e.tipo === 'tuffo') { if ((S.tuffi = (S.tuffi ?? 0) + 1) < 4) avviso('Avanti: di testa · Indietro: frena', 'info', 2200) } // le prime volte si dice come: src/tuffo.js
     else if (e.tipo === 'atterra' && e.durata > (S.leva ? 1 : 0.35)) { if (S.fatta > S.tempo - 0.3) continue; if (S.lezione.tipo === 'gara') { S.punti += Math.round(e.durata * 200); S.voli++ } avviso(`Volo ${e.durata.toFixed(1).replace('.', ',')} s`, 'info', 1400) }
     else if (e.tipo === 'morbido') { if (S.lezione.tipo === 'gara') S.punti += 100; if (S.leva) continue; suono.bene(); avviso('Atterraggio perfetto!', 'bene', 1400) }
     else if (e.tipo === 'urto') { suono.correggi(); avviso('Attento agli ostacoli', 'occhio', 1500) }
@@ -769,7 +770,7 @@ await Promise.race([document.fonts.load('700 40px "Barlow Condensed"'), new Prom
 await new Promise((r) => setTimeout(r, 60))
 try {
   const nuova = new Scena($('pista'), { ...opzioni.perScena, tacca: io.grafica?.tacca, adagio: true }); for (const _ of nuova.passi) await calma(4)
-  scheda = new SchedaPersa(nuova.r.domElement, { riapre: !nuova.macchina.telefono, salva, ferma: () => suono.ferma(), ...copertaScheda() }); if (nuova.r.getContext().isContextLost()) scheda.perde()
+  scheda = new SchedaPersa(nuova.r.domElement, { riapre: !nuova.macchina.telefono, salva, ferma: () => suono.ferma(), ...copertaScheda() }); if (nuova.r.getContext().isContextLost()) scheda.perde(); if (!nuova.macchina.telefono) scheda.sorveglia(nuova.r.getContext())
   nuova.vaiCasa(); scena = nuova; opzioni.grafica(); scena.suonoStacco = clac(suono); scena.inPiedi = io; vestiti(); await calma(4)
   if (io.grafica && io.grafica.gpu !== scena.macchina.gpu) { io.grafica = null; scena.regola.tacca = indovina(scena.macchina); scena.scegli(io.qualita ?? 'auto') } // stessa memoria, altra scheda grafica: si riparte da capo
   if (import.meta.env.DEV) window.__s = { get S() { return S }, get scena() { return scena }, posa, avvia, avviso, guida, pausa, riquadro, pro, aiuto, mio, rifai, allaPartenza, incontri: azioni, get ombra() { return ombra }, LEZIONI, GARE, LIBERO, io, comandi, scelta, opzioni, telefono }

@@ -6,6 +6,7 @@ import { parlaOra } from './chi-parla.js'
 import { uscitaVoce } from './acustica-voci.js'
 import { legaSequenza } from './labbra-voce.js'
 import { VociVicine } from './voci-vicine.js'
+import { VociIntorno } from './voci-intorno.js'
 import { aperturaMisurata, misuraDetta } from './misure-voci.js'
 import incise from './battute-incise.json' with { type: 'json' }
 
@@ -75,6 +76,8 @@ export class Voce {
     this.banca = new Incisioni(suono)
     this.banca.fisse = new Set(pacchi)
     this.vicine = new VociVicine(this.banca, incise.scene, incise.coppie, incise.frasi)
+    this.attorno = new VociIntorno(suono, null, incise.frasi)
+    this.attorno.detta_ = (n, S) => { if (n.ruolo === 'maestro') this.vicine.rispondi(n, S) }
     this.coda = []
     this.ultime = new Map()
     this.dette = new Map()
@@ -151,7 +154,7 @@ export class Voce {
     if (this.colonna) this.colonna.radio = this.radio?.livello ?? 0
     this.colonna?.passo(S, dt, this.accesa)
     this.luoghi?.passo(S, camera, dt) // i luoghi non sono voci: restano anche con la voce spenta
-    if (!this.accesa || this.suono?.c?.state !== 'running') return this.vicine.ferma()
+    if (!this.accesa || this.suono?.c?.state !== 'running') { this.attorno.zittisci(); return this.vicine.ferma() }
     const salti = S.m && !S.leva && !S.m.leva && (S.giro || S.lezione?.tipo === 'gara')
     this.gesti(salti ? (S.d.attrezzo === 'tavola' ? 'evoluzioni-tavola' : 'evoluzioni-sci') : null)
     this.sfide = S.R?.extra?.giochi?.sfide
@@ -176,7 +179,11 @@ export class Voce {
         }
       }
     } else if (!C) this.inArrivo = null
-    this.vicine.passo(S, camera, dt, !!this.ora)
+    const D = S.R?.extra?.vivi?.H?.dialogo
+    this.attorno.passo(S, camera, dt, { scena: !!D && !D.finito || !!this.ora?.o.detto, voce: !!this.ora })
+    // Le chiacchiere di sottofondo aspettano che chi ha un fumetto abbia finito.
+    if (this.attorno.vive.length || this.attorno.attesa.length) this.vicine.cede()
+    else this.vicine.passo(S, camera, dt, !!this.ora)
     if (S.giro && this.locanda && !(this.attesaBanco > this.suono.c.currentTime)) {
       this.attesaBanco = this.suono.c.currentTime + 2
       preparaBanco(this.locanda(), S.d, this.banca, incise.frasi)
@@ -248,6 +255,7 @@ export class Voce {
   async parti(q) {
     this.ora = q
     this.vicine.ferma()
+    this.attorno.zittisci()
     const c = this.suono?.c
     // A cache fredda una richiesta lenta non deve bloccare la coda in volo.
     if (q.ciglio !== null) q.timer = setTimeout(() => this.fatto(q), Math.max(0, q.scade - performance.now()))
@@ -359,5 +367,6 @@ export class Voce {
     this.taglia()
     for (const q of this.coda.splice(0)) q.fine()
     this.vicine.ferma()
+    this.attorno.zittisci()
   }
 }

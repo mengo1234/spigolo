@@ -62,3 +62,7 @@ Stessa mano dei quadri (`src/copertina.css`): striscia storta con la cresta al t
 **File d'altri toccati:** `src/main.js` (un import), `src/stile.css` (fondo e neve), `public/manifest.webmanifest`. Le vecchie `src/copertina-v.webp` e `-o.webp` non servono più ma restano lì.
 **Attenti ai nomi:** `.primo` e `.quadro` erano già di altri pezzi e rendevano nera la prima scena; qui si usano `sc-*` e `cop-*`.
 **Visto in partita** sui Mac (giro 52579655411), formato PC e telefono: prima schermata, quadri mentre carica, ingresso in pista; zero difetti. Sul PC di Fabio la prima schermata non è ancora stata vista. Difetti piccoli: gli occhi gialli del krampus si spengono nel disegno; sul telefono in piedi una mano di Milo tocca il bordo.
+
+## Lo scuro dietro le frasi
+Chiesto dalla trama: nei dialoghi il velo saliva quasi fino in cima e spegneva i visi (la maschera di Murl). In `src/segnavia.css` il velo ora resta in basso, al massimo a metà schermo e più leggero; il grosso lo fa un alone rotondo senza bordo dietro la frase (una sfumatura, non `blur`: sopra la scena costa ed è vietato da `schermo-lingua`). Di traverso, quando si sceglie, la frase sta in alto e lì il velo è dimezzato. La radio non cambia.
+**Visto in partita** sui Mac (giro 52589532989, sette formati, più un dialogo vero con Toni su PC e telefono): visi in luce, frasi leggibili sulla neve. L'ultima forma dell'alone, che toglie un contorno leggero, è vista solo in una pagina di prova, non in partita.
