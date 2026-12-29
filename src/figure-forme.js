@@ -64,5 +64,5 @@ export function calzaLana(f, K, su) {
   const a = davanti[2] - zc + ARIA[1] + m, b = zc - dietro[2] + ARIA[2] + m, kz = (a + b) / (PROVA[1] + PROVA[2])
   return { x: (fianco[0] + ARIA[0] + m) / PROVA[0], y: (cima[1] - yc + ARIA[3] + m) / PROVA[3], z: kz, dz: a - PROVA[1] * kz }
 }
-/** Quanto siede più su chi ha più fianchi e sedere, in metri prima della taglia: il bacino si alza sulla panca e la coda della giacca si allunga uguale, così l'orlo ci arriva ancora. */
+/** Quanto siede più su chi ha più fianchi e sedere, in metri: il bacino si alza sulla panca e la coda della giacca si allunga uguale, così l'orlo ci arriva ancora. */
 export const rialzo = (f) => (f.bambino ? 0 : (f.donna || 0) * (.020 * (f.fianchi || 0) + .007 * (f.sedere || 0)) + .012 * Math.max(0, f.robusto || 0))
