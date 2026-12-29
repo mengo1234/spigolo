@@ -29,7 +29,7 @@ export class CorpoYeti {
     this.g = new THREE.Group(); this.g.rotation.order = 'YXZ'; this.dentro = new THREE.Group(); this.g.add(this.dentro); this.dentro.add(ossa[0]); this.dentro.updateMatrixWorld(true)
     this.sk = new THREE.Skeleton(ossa); this.U = { uPelo: { value: eta ? 0.150 : 0.120 }, uDentro: { value: new THREE.Vector3(0.05, 0.055, 0.065) }, uVento: { value: new THREE.Vector4() }, uBrina: { value: 0.35 }, uLargo: { value: 0.30 }, uChiusi: { value: 0 }, uOcchi: { value: 0.5 }, uScala: { value: 0.62 } }
     this.A = new Float32Array(ossa.length * 3); this.B = new Float32Array(ossa.length * 3); this.su = 0; this.suB = 0; this.quanti = -1; scena.add(this.g); this.f = 0; this.sp = 0; this.sv = 0; this.pz = 0; this.pv = 0; this.batti = 2; this.ba = 0; this.bv = 0; this.suPrima = 0; this.tt = 0; this.maglie = []
-    this.brace = new THREE.SpriteMaterial({ map: alone(), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 }); for (const l of [-1, 1]) { const b = new THREE.Sprite(this.brace), o = K.occhio(l), t = K.ossa[TESTA][1]; b.position.set(o[0], o[1] - t[1], o[2] - t[2] + 0.09); b.scale.setScalar(0.34); ossa[TESTA].add(b) }
+    this.brace = new THREE.SpriteMaterial({ map: alone(), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 }); for (const l of [-1, 1]) { const b = new THREE.Sprite(this.brace), o = K.occhio(l), t = K.ossa[TESTA][1]; b.position.set(o[0], o[1] - t[1], o[2] - t[2] + 0.09); b.scale.setScalar(0.20); ossa[TESTA].add(b) }
     this.pronto = formeYeti(eta).then((F) => { if (!this.morto) this.vesti(F) })
   }
   vesti(F) {
