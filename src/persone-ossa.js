@@ -70,12 +70,12 @@ export class Posa {
   _davanti(x, y, z) {
     const f = this.forma; if (f.nudo && !f.donna) return 0; const i = INDICE.Spine2, a = i * 3, dy = y - this.P[a + 1]; if (dy > .10 || dy < -.42) return 0; ruota(T, 44, this.R, i * 4, 0, 0, 1); if (T[46] < .5) return 0
     const d = f.bambino ? 0 : f.donna || 0, w = Math.max(0, 1 - Math.max(0, Math.abs(x - this.P[a]) - .11) / .10) * Math.min(1, (.10 - dy) / .06, (dy + .42) / .10), pe = d * (.030 + .055 * (f.petto ?? .5)) * Math.exp(-(((dy + .06) / .13) ** 2)), pa = f.bambino ? 0 : .075 * (f.pancia || 0) * Math.exp(-(((dy + .27) / .16) ** 2)) + .02 * Math.max(0, f.robusto || 0)
-    const z0 = this.P[a + 2] - T[45] / T[46] * -dy * -1 + .230 + pe + pa; return z < z0 && z > z0 - .24 ? (z0 - z) * w : 0
+    const z0 = this.P[a + 2] - T[45] / T[46] * -dy * -1 + .230 + pe + pa; return z < z0 + .05 && z > z0 - .24 ? (z0 + Math.max(0, z - z0 + .10) / 3 - z) * w : 0 // due mani una sull'altra restano una sull'altra
   }
   /** A braccio alzato clavicola e scapola salgono col braccio: senza, tutta l'alzata cadeva sul deltoide e l'ascella tirava il fianco. Aggiunge solo quello che manca, così chiamarla due volte non somma. */
   _spalla(m, s, x, y, z, quanto) {
-    const { r, R, P, q } = this, a = m.braccio, c = PADRE[a], l = this.L.braccio + this.L.avambraccio, su = (y - P[a * 3 + 1]) / l; if (su < .12) return
-    const t = Math.min(1, (su - .12) / .80), vuole = 25 * t * t * (3 - 2 * t) * quanto, ha = 2 * Math.atan2(q[c * 4 + 2], q[c * 4 + 3]) * 180 / Math.PI * s, manca = vuole - Math.max(0, ha); if (manca < .05) return
+    const { r, R, P, q } = this, a = m.braccio, c = PADRE[a], l = this.L.braccio + this.L.avambraccio, su = (y - P[a * 3 + 1]) / l, oltre = Math.min(1, Math.max(0, (.10 - s * x) / .16)) * quanto; if (oltre > .01 && z > P[a * 3 + 2] + .08) { this.gira(c, 0, -s * 15 * oltre, 0); qPer(R, c * 4, R, PADRE[c] * 4, q, c * 4); this._figlio(c, a) } /* la mano che passa davanti al petto porta avanti la spalla */ if (su < .12) return
+    const t = Math.min(1, (su - .12) / .80), vuole = 33 * t * t * (3 - 2 * t) * quanto, ha = 2 * Math.atan2(q[c * 4 + 2], q[c * 4 + 3]) * 180 / Math.PI * s, manca = vuole - Math.max(0, ha); if (manca < .05) return
     this.gira(c, 0, 0, s * manca); qPer(R, c * 4, R, PADRE[c] * 4, q, c * 4); this._figlio(c, a)
   }
   /** Orienta la mano: le dita verso (dx,dy,dz), il palmo verso (px,py,pz). */
