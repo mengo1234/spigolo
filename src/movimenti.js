@@ -340,7 +340,7 @@ export const AZIONI = {
     if (m.centro) c.guarda(m.centro.x, m.centro.y, m.centro.z, .8); const j = 1 - i; if (f > .7) { AZIONIgesto(c, j, t) } },
   /** Seduto: m.quota = altezza del sedile (sopra c.y), m.tavolo = altezza del piano, m.fa = mangia|beve|parla|canta|dorme|ride. */
   siede(c, t, m) {
-    c.riposo(); const T = c.T, k = c.k, tav = (m.tavolo ?? .82) / k, sed = (m.quota ?? .47) / k; c.siede = 1; c.suPanca = true; if (k >= .8) c.panca = m.panca; T[B.by] = sed + .095 - c.posa.L.bacino; T[B.bz] = -.02; T[B.ginocchia] = 0; T[B.largo] = .09 + .03 * vaga(t * .1, c.s); vivo(c, t * .8); T[B.ginocchia] = 0; T[B.brz] *= .28; T[B.bx] *= .4; T[B.sx] += 9; T[B.brx] = -4
+    c.riposo(); const T = c.T, k = c.k, tav = (m.tavolo ?? .82) / k, sed = (m.quota ?? .47) / k; c.siede = 1; c.suPanca = true; if (k >= .8) c.panca = m.panca; const F = c.posa.forma ?? {}, pieno = F.bambino ? 0 : (F.donna || 0) * (.020 * (F.fianchi || 0) + .007 * (F.sedere || 0)) + .012 * Math.max(0, F.robusto || 0); /* chi è più pieno siede un dito più su, se no affonda nella panca */ T[B.by] = sed + .095 + pieno / k - c.posa.L.bacino; T[B.bz] = -.02; T[B.ginocchia] = 0; T[B.largo] = .09 + .03 * vaga(t * .1, c.s); vivo(c, t * .8); T[B.ginocchia] = 0; T[B.brz] *= .28; T[B.bx] *= .4; T[B.sx] += 9; T[B.brx] = -4
     if (m.panca) appoggioPanca(c,B)
     const appoggia = (i, x = .22, z = .40, y = 0) => { const s = i ? -1 : 1; c.mano(i, s * x, tav + .035 + y, z, 1); c.palmo(i, -s * .55, -.06, .85, 0, -1, 0); c.dita(i, .28, .2); c.gomito(i, s, -.35, -.5) }
     const fa = m.ora ?? m.fa ?? 'parla', i = fa === 'parla' && m.bicchiere === -1 ? 0 : m.bicchiere ?? 1; appoggia(0); appoggia(1)
