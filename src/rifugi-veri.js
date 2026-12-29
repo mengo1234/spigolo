@@ -17,6 +17,7 @@ import { capriataKalcher, portichettoKalcher, tendaKalcher } from './kalcher-fro
 import { zoccolatura, giunti } from './facciate.js'
 import { finestrePanorama, frontePanorama, segnaleGiovo } from './panorama-passo.js'
 import { padiglione } from './stubn-padiglione.js'
+import { aperturaNegozio, insegnaNegozio, negozioCasa } from './negozio-casa.js'
 import { Cantiere, caso, corpo, faccia, fila, balcone, parapetto, terrazza, tavolo, ombrellone, sciPiantati, rastrelliera, bandiera, lanterna, botte, legnaia, alberello, lavagna, lucine, inPiedi, tetto, tettoia, camino, coltre, cuscino, rami, menuMuro, festone, slitta, fungo, panca, steccato, boccale } from './edile.js'
 
 const PI = Math.PI
@@ -680,7 +681,7 @@ function* stubn(M) {
   // le sta davanti il corpo basso a filo del muro, e verso est esce un secondo frontone bianco con la capriata a vista.
   const W = 18.6, X = 0.4, R = -15.3, F = -5.85, D = 12.2, sabbia = M.T('intonaco', 0xd9cfb8), crema = M.T('tinta', 0xf3ead6), bruna = M.T('scandole', 0x8a5638)
   C.impronta(X, -4.6, W, 3, 0, false, 0, 1.05); C.impronta(X, -8.2, W, 4.4, 0, false, F) // la neve si ammucchia a due livelli: sopra la terrazza, sotto la strada; davanti alle arcate è spalata
-  corpo(C, M, { x: X, z: R + D / 2, w: W, d: D, h: 3.5, pend: 0.4, giu: 6.4, quota: null, base: chiara, zoccolo: 0.02, muto: 'r', fasce: { f: [{ a: 2.55, m: M.panna }, { m: ambraV, sp: 0.1 }], d: [{ m: M.panna }], s: [{ a: 2.55, m: M.panna }, { m: ambraV, sp: 0.1 }] }, ap: { f: [fin({ x: -7.4, w: 1.15, telaio: M.telaioScuro }), porta(-4.75, { w: 1.5, h: 2.15, doppia: true, m: M.vecchio, cornice: M.scuro }), fin({ x: -1.95, w: 1.05, telaio: M.telaioScuro }), fin({ x: -2.7, y: 3.55, w: 1.1, h: 1.15, telaio: M.telaioScuro }), fin({ x: -0.55, y: 3.55, w: 1.1, h: 1.15, telaio: M.telaioScuro })], s: fila(4, 2.7, fin({})), d: fila(2, 2.6, fin({}), -4.2) }, copri: { manto: bruna, sporto: 0.95, sf: 1.55, sfr: 1.9, sp: 0.5, legno: ambra, sotto: ambra, seme: 2 } })
+  corpo(C, M, { x: X, z: R + D / 2, w: W, d: D, h: 3.5, pend: 0.4, giu: 6.4, quota: null, base: chiara, zoccolo: 0.02, muto: 'r', fasce: { f: [{ a: 2.55, m: M.panna }, { m: ambraV, sp: 0.1 }], d: [{ m: M.panna }], s: [{ a: 2.55, m: M.panna }, { m: ambraV, sp: 0.1 }] }, ap: { f: [fin({ x: -7.4, w: 1.15, telaio: M.telaioScuro, luce: true }), porta(-4.75, { w: 1.5, h: 2.15, doppia: true, m: M.vecchio, cornice: M.scuro }), fin({ x: -1.95, w: 1.05, telaio: M.telaioScuro, luce: true }), fin({ x: -2.7, y: 3.55, w: 1.1, h: 1.15, telaio: M.telaioScuro }), fin({ x: -0.55, y: 3.55, w: 1.1, h: 1.15, telaio: M.telaioScuro })], s: fila(4, 2.7, fin({})), d: fila(2, 2.6, fin({}), -4.2) }, copri: { manto: bruna, sporto: 0.95, sf: 1.55, sfr: 1.9, sp: 0.5, legno: ambra, sotto: ambra, seme: 2 } })
   yield
   davanti(C, X, R + D / 2, 0, D, () => {
     // Il frontone di larice: il cordolo sopra l'intonaco, il cavalletto a croce sotto la falda, i listelli ai due capi delle finestre.
@@ -697,7 +698,9 @@ function* stubn(M) {
   yield
   // l'ala di traverso verso la cabinovia: intonaco fino in cima, la trave a quota di gronda, il monaco e i puntoni staccati dal muro
   const ala = { x: 6.6, z: -9.4, w: 9.2, d: 9.6 }
-  corpo(C, M, { ...ala, giro: PI / 2, h: 3.15, pend: 0.37, giu: 6.4, quota: null, base: chiara, zoccolo: 0.02, muto: 'r', fasce: [{ m: M.panna }], ap: { f: [...[-3.0, -1.55, 0, 1.55, 3.0].map((x) => fin({ x, y: 1.5, w: Math.abs(x) === 1.55 ? 0.75 : 1.2, h: 1.0 })), fin({ x: -2.6, y: -2.6, w: 1.1, h: 1.2 }), fin({ x: 2.6, y: -2.6, w: 1.1, h: 1.2 })], d: [fin({ x: 3.6 })], s: [fin({ x: -3.2 })] }, copri: { manto: bruna, neve: 0.66, sporto: 0.9, sf: 1.35, sfr: 0, sp: 0.38, legno: ambra, sotto: ambra, seme: 8, saette: false } })
+  corpo(C, M, { ...ala, giro: PI / 2, h: 3.15, pend: 0.37, giu: 6.4, quota: null, base: chiara, zoccolo: 0.02, muto: 'rd', fasce: [{ m: M.panna }], ap: { f: [...[-3.0, -1.55, 0, 1.55, 3.0].map((x) => fin({ x, y: 1.5, w: Math.abs(x) === 1.55 ? 0.75 : 1.2, h: 1.0 })), fin({ x: -2.6, y: -2.6, w: 1.1, h: 1.2 }), fin({ x: 2.6, y: -2.6, w: 1.1, h: 1.2 })], s: [fin({ x: -3.2 })] }, copri: { manto: bruna, neve: 0.66, sporto: 0.9, sf: 1.35, sfr: 0, sp: 0.38, legno: ambra, sotto: ambra, seme: 8, saette: false } })
+  // il fianco verso la strada si fa solo dove sporge dalla casa: intero passava dentro l'ultima arcata e murava la vetrata della sala
+  C.entro(10.475, 0, ala.z - ala.w / 2, PI, () => { faccia(C, M, { w: 1.85, y0: 0.57, cima: [[-0.925, 3.72], [0.925, 3.72]], fasce: [{ a: null, m: M.panna }], par: 1 }); C.quad(chiara, [-0.995, -5.83, 0.07], [0.925, -5.83, 0.07], [0.925, 0.59, 0.07], [-0.995, 0.59, 0.07], null, undefined, { par: 1, alto: 1.25 }); C.quad(chiara, [-0.995, 0.59, 0.07], [0.925, 0.59, 0.07], [0.925, 0.59, -0.02], [-0.995, 0.59, -0.02]) })
   yield
   davanti(C, ala.x, ala.z, PI / 2, ala.d, () => {
     const su = 0.57 + 3.15, colmo = su + 0.37 * 4.6, q = (x) => colmo - 0.37 * Math.abs(x)
@@ -717,13 +720,15 @@ function* stubn(M) {
   // il lato della strada, guardato in Street View: due piani di pietra chiara a mosaico con le arcate alte, l'insegna sul pilastro, il ballatoio lungo tutta la casa, il timpano intagliato con la bandiera
   C.entro(X, 0, R, PI, () => {
     const arc = [-6.7, -2.35, 2.0], L = 3.6, H = W / 2, alto = 4.07, colmo = alto + 0.4 * H
-    faccia(C, M, { w: W + 0.14, y0: F - 1.6, cima: [[-H - 0.07, 0.42], [H + 0.07, 0.42]], fasce: [{ a: null, m: chiara, sp: 0.12 }], ap: arc.map((x) => ({ x, y: F, w: L, h: 5.45, tipo: 'buia', arco: 0.62, p: 2, spalla: chiara })) })
+    faccia(C, M, { w: W + 0.14, y0: F - 1.6, cima: [[-H - 0.07, 0.42], [H + 0.07, 0.42]], fasce: [{ a: null, m: chiara, sp: 0.12 }], ap: arc.map((x) => ({ x, y: F, w: L, h: 5.45, tipo: 'vuota', arco: 0.62, p: 2, spalla: chiara })) })
     C.scatola(5.2, 7, 0.4, chiara, 6.75, F + 2.75, 0.22); C.scatola(5.36, 0.12, 0.56, M.lastre, 6.75, 0.46, 0.24)
     for (const [k, x] of arc.entries()) C.entro(x, 0, -1.55, 0, () => {
-      faccia(C, M, { w: L, y0: F, cima: [[-L / 2, -0.2], [L / 2, -0.2]], fasce: [{ a: null, m: M.panna }], ap: [k === 1 ? { x: 0, y: F, w: 1.9, h: 2.2, tipo: 'porta', doppia: true, m: M.scuro, cornice: M.scuro } : { x: 0, y: F + 0.35, w: 2.9, h: 1.85, tipo: 'vetrata', n: 3, telaio: M.bianco, luce: true }, { x: 0, y: F + 3.05, w: 2.5, h: 1.45, tipo: 'vetrata', n: 3, telaio: M.telaioLegno, luce: k !== 0 }] })
+      faccia(C, M, { w: L, y0: F, cima: [[-L / 2, -0.2], [L / 2, -0.2]], fasce: [{ a: null, m: M.panna }], ap: [aperturaNegozio(k, F), { x: 0, y: F + 3.05, w: 2.5, h: 1.45, tipo: 'vetrata', n: 3, telaio: M.telaioLegno, luce: k !== 0 }] })
       C.scatola(L, 0.24, 1.5, M.scuro, 0, F + 2.62, 0.75); parapetto(C, M, [[-L / 2, 1.5], [L / 2, 1.5]], F + 2.74, { m: ambra, legno: ambra, alto: 0.95, taglio: 'fessure', neve: false })
+      if (k === 1) C.entro(0, F, 0, 0, () => insegnaNegozio(C, M))
       C.scatola(1.7, 0.2, 0.24, M.scuro, 0, F + 3.72, 1.66); rami(C, M, -0.8, 0.8, F + 3.84, 1.66)
     })
+    C.entro(arc[1], F, -1.55, 0, () => negozioCasa(C, M)) // il negozio di sci: tre arcate, una stanza sola
     // l'insegna bianca centinata col nome in gotico
     C.entro(6.75, -1.75, 0.44, 0, () => { C.scatola(4.5, 1.05, 0.06, crema, 0, 0, 0); C.metti(new THREE.CylinderGeometry(0.95, 0.95, 0.06, 20, 1, false, -PI / 2, PI).rotateX(-PI / 2).scale(1, 0.42, 1), crema, 0, 0.52, 0); C.scritta("Ratschingser Stub'n", 4.2, 0, -0.06, 0.045, { colore: '#5c1318', stile: 'gotica', alto: 0.2 }); C.in(1, () => { for (const [x, y] of [[-0.09, 0.62], [0.05, 0.66], [0.13, 0.58], [-0.02, 0.55]]) C.tondo([x, y, 0.03], [x, y, 0.05], 0.05, M.azzurro, 8); for (const l of [-1, 1]) C.tondo([l * 0.24, 0.6, 0.03], [l * 0.24, 0.6, 0.045], 0.07, M.abete, 6) }) })
     // l'ultimo piano bianco con le cornici sabbia e il timpano
@@ -752,7 +757,7 @@ function* stubn(M) {
   yield
   // davanti, a destra: il corpo basso del bar, bianco fin sotto la gronda e sopra il frontone di larice a tavole coricate; tegole brune con la neve a chiazze
   const B = { x: 4.75, z: -1.3, w: 9.5, d: 6 }
-  corpo(C, M, { ...B, h: 2.62, pend: 0.42, zoccolo: 0.02, base: chiara, fasce: { f: [{ a: 2.62, m: M.panna }, { m: ambra, sp: 0.1 }], d: [{ m: M.panna }], s: [{ m: M.panna }] }, ap: { f: [fin({ x: -3.0, y: 0.95, w: 1.25, h: 0.88 }), fin({ x: -0.95, y: 0.95, w: 1.25, h: 0.88 }), porta(1.55, { w: 1.05, h: 1.96, m: ambra, cornice: ambra }), fin({ x: 3.6, y: 0.95, w: 0.95, h: 0.88 })], d: [{ x: 0.4, y: 0.98, w: 3.4, h: 1.05, tipo: 'buia', cornice: ambra, p: 0.7, spalla: ambra }], s: [fin({ x: 1.2 })] }, muto: 'r', copri: { manto: bruna, neve: 0.5, sporto: 0.85, sf: 1.7, sfr: 0.3, sp: 0.3, legno: ambra, sotto: ambra, seme: 6, travetti: 0.62, saette: false } })
+  corpo(C, M, { ...B, h: 2.62, pend: 0.42, zoccolo: 0.02, base: chiara, fasce: { f: [{ a: 2.62, m: M.panna }, { m: ambra, sp: 0.1 }], d: [{ m: M.panna }], s: [{ m: M.panna }] }, ap: { f: [fin({ x: -3.0, y: 0.95, w: 1.25, h: 0.88, luce: true }), fin({ x: -0.95, y: 0.95, w: 1.25, h: 0.88, luce: true }), porta(1.55, { w: 1.05, h: 1.96, m: ambra, cornice: ambra }), fin({ x: 3.6, y: 0.95, w: 0.95, h: 0.88, luce: true })], d: [{ x: 0.4, y: 0.98, w: 3.4, h: 1.05, tipo: 'buia', cornice: ambra, p: 0.7, spalla: ambra }], s: [fin({ x: 1.2 })] }, muto: 'r', copri: { manto: bruna, neve: 0.5, sporto: 0.85, sf: 1.7, sfr: 0.3, sp: 0.3, legno: ambra, sotto: ambra, seme: 6, travetti: 0.62, saette: false } })
   yield
   C.entro(B.x, 0, 1.7, 0, () => {
     C.scritta("Ratschingser Stub'n", 3.7, -0.7, 2.845, 0.02, { colore: rosso, stile: 'gotica', alto: 0.155 })
