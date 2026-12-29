@@ -46,6 +46,8 @@ this.fermo = new Fermo(this.carabinieri)
 - **Le 20 monete erano il premio di un'impresa** arrivato in mezzo alla scena: ora i premi aspettano che il fermo sia finito (`main.js`).
 - **La camera** non resta dietro la schiena di un agente: `regia.js` prova anche il primo piano.
 - Le frasi nuove non sono incise: parla la voce di riserva.
+- **Visto nello studio, non in partita** (`node strumenti/turno-pc.mjs fermo --minuti 5 -- node prove/fermo-studio.mjs [auto erba bugia]`): tre scene intere. Auto 27 s, erba 37, bugia 39. Nessun cambio di corpo, nessun viso coperto a lungo, documento passato con le mani a 2,5 e 0,7 cm.
+- **Difetti piccoli rimasti**: a mani in vista il bastone pende accanto al palmo aperto; per un attimo il casco di chi gioca tocca il viso di chi parla (bugia, 28 s). La bustina sequestrata è stata rimpicciolita dopo le foto.
 
 ## Prima di questo giro
 - **Fatto:** decisioni, parole, scena, memoria, fatti dello sballo. `node prove/fermo.mjs` passa tutto, con carabinieri finti e corpi semplificati.
