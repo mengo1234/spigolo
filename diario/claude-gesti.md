@@ -58,3 +58,14 @@ Misure Node, due persone e quattro battute senza registrazione (tempi stimati da
 Causa: i primi colpi partivano nei primi 0,35 s, quando il tempo vero non si sa ancora. Ora la mano aspetta; se l'accento è a meno di 0,4 s quel colpo si salta (18 colpi invece di 20).
 
 La scena `insieme` di `prove/spigolo-gesti.mjs` lega a Toni le sue registrazioni vere e misura le tre cose nel gioco, con i fotogrammi sull'accento segnati in arancione. Non ancora girata.
+
+## Visto in partita: giro Mac 52411912891 (d9eabf12, prima e dopo)
+Toni e Greta riusciti, in Ultra, nessuna foto nera. I gesti di Toni si leggono e si raccordano; quelli di prima restavano fermi col dito puntato per 3 secondi. Non riuscite: `attesa` (i passanti non erano pronti, nel prima e nel dopo) e `tu` nel dopo (grafica persa). Nessun voto.
+
+Difetti visti e corretti **dopo** quel giro, provati solo in Node, non ancora rivisti in partita:
+- **Sul pendio la gente stava perpendicolare alla neve** (anche nel prima). `dritto()` in `attori.js` riporta il bacino sopra i piedi e busto, testa e braccia verso la verticale; gli scarponi restano sulla neve entro 2 mm. A 22 gradi: bacino da 24 a 2,6 gradi fuori dal filo a piombo, busto da 23 a 10-13. Prova: `node prove/gesti-vivi.mjs 6`.
+- **Il saluto di Greta** restava su oltre 3 secondi: ora scende dopo circa 2.
+
+Restano: la mano di Toni passa davanti al viso fra 0,7 e 1,1 s; i berretti compaiono dopo qualche secondo (non è dei gesti).
+
+**A chi tiene `atleta.js` (riga 394):** `qB` usa come alto la normale della neve, quindi il bacino resta inclinato e il busto si raddrizza solo a metà. Serve poter passare l'alto vero, per esempio `J.alto ?? U`, dalla posa.

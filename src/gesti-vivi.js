@@ -192,12 +192,12 @@ export class Gesti {
   // ───────── il copione: gesti con un nome
   recita(g, parlando) {
     const n = g.nome, d = g.dura, l = this.libera(this.manoMia) ? this.manoMia : this.manoMia === 'D' ? 'S' : 'D', b = l === 'D' ? 'S' : 'D', x = this.fra(0.92, 1.08) * Math.min(1.06, this.io.ampio + 0.08), due = (f, T, k, o = {}) => { for (const [j, q] of [l, b].entries()) if (this.libera(q)) this.forma(q, F[f], T + j * 0.03, { ampio: j ? k * 0.95 : k, fra: j * 0.03, ...o }) }, una = (f, T, k = x, o = {}) => this.libera(l) && this.forma(l, F[f], T, { ampio: k, ...o }), T = (f) => this.quanto(l, F[f]) + 0.06
-    this.alzate = 'due'; this.segna(n); this.tiene = null
+    this.alzate = 'due'; this.segna(n); this.tiene = null; this.scende = null
     switch (n) {
       case 'annuisce': this.annuisci(lim(Math.round(d / 0.5), 2, 4), 1.15); this.alzate = false; return
       case 'nega': this.scuoti(d > 1.8 ? 3 : 2, 1); this.alzate = false; return
       case 'indica': { const v = g.v ?? 0, s = Math.sin(v), c = Math.cos(v), q = Math.abs(v) < 0.25 ? l : v > 0 ? 'D' : 'S', w = this.libera(q) ? q : l, m = w === 'D' ? 1 : -1, f = mano([0.18 + 0.8 * s * m, -0.12, 0.96 * c], [0.98 * s * m, 0.05, 0.98 * c], -60, 0, 'punta'), t = this.quanto(w, f) + 0.1; if (!this.libera(w)) return; this.forma(w, f, t); this.K.dopo(I['f2' + w], f[3] + 0.05, 0.24, t + 0.35); this.K.dopo(I['f2' + w], f[3], 0.3, t + 0.62); this.corpo({ spalle: -lim(v * 17, -25, 25), no: lim(v * 28, -45, 45) }, t); this.K.dopo(I.no, 0, 0.5, Math.max(t + 0.3, d * 0.5)); return }
-      case 'saluta': una('salutone', T('salutone')); this.onda('saluta' + l, 0.34, 1.5 * this.fra(0.92, 1.1), 0.3, T('salutone') * 0.7, Math.max(0.5, d - 1.1)); this.corpo({ su: 3 }, 0.5); return
+      case 'saluta': una('salutone', T('salutone')); { const su = Math.min(d, this.fra(1.7, 2.1)); this.onda('saluta' + l, 0.42, 1.5 * this.fra(0.92, 1.1), 0.3, T('salutone') * 0.7, Math.max(0.5, su - 1.1)); this.scende = this.t + su } this.corpo({ su: 3 }, 0.5); return // un saluto è breve, anche se la battuta è lunga
       case 'aiuto': due('aiuto', T('aiuto'), 1); this.onda('salutaD', 0.45, 1.05, 0.4, 0.3, d - 0.8); this.onda('salutaS', 0.45, 0.94, 0.4, 0.35, d - 0.8); this.corpo({ su: 6 }, 0.5); return
       case 'spalle': { const t = T('dubbio'); due('dubbio', t, x); this.corpo({ alza: 1, piegata: this.a() < 0.5 ? 8 : -8, su: 3, arco: 0.4 }, t * 0.9, 0.04); this.lasciaFra = t + this.fra(0.45, 0.8); return }
       case 'fianchi': due('fianco', T('fianco') + 0.1, 1); this.corpo({ busto: -1 }, 0.6); return
@@ -277,8 +277,10 @@ export class Gesti {
     const parla = s.detto && s.detto.t < s.detto.dura - 0.25, g = s.gesto, fisico = g && FISICI.has(g.nome) && s.guida
     if (g !== this.gesto) { // un gesto del copione comincia, o finisce, o ne prende il posto un altro
       const prima = this.gesto; this.gesto = g; this.zitte(); this.lasciaFra = null
+      if (g !== prima) this.scende = null
       if (g && !fisico) this.recita(g, parla); else if (!g && prima) { this.alzate = 'due'; if (this.colpi.length && parla && MODI[prima.nome] !== undefined) this.alzate = 'una'; else this.posa(0.75); this.corpo({}, 0.7) }
     }
+    if (this.scende && this.t >= this.scende) { this.scende = null; this.posa(0.75); this.corpo({}, 0.8) }
     if (fisico) { const L = s.guida(0.14 - dt / 2), w = 10 + 12 * liscio(0, 0.4, g.t - dt / 2); // entra piano nella traccia, poi la tiene stretta
       for (const l of ['D', 'S']) for (const [i, b] of [[0, SOPRA], [1, SOTTO]]) { const q = angoli(L[l][i], b); K.segue(I[(i ? 'f1' : 'a1') + l], q[0], w); K.segue(I[(i ? 'f2' : 'a2') + l], q[1], w) } for (const n of ['busto', 'spalle', 'su', 'no', 'piegata', 'avanti']) K.segue(I[n], (L[n] ?? 0) + (n === 'busto' && L.busto === undefined ? 2 : 0), n === 'busto' ? w : 15); K.segue(I.piega, Math.max(8, L.piega ?? 0), w); this.fisico = true; for (const l of ['D', 'S']) { const d = DITA[L.dita?.[l] ?? 'molle']; ['chiuse', 'pollice', 'indice', 'sparse'].forEach((n, k) => K.segue(I[n + l], d[k], 26)); K.segue(I['giro' + l], L.giro ?? 0, 16); K.segue(I['polso' + l], L.polso ?? 0, 16) } this.detto = s.detto ?? null; this.colpi = [] }
     else {

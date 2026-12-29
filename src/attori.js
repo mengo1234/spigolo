@@ -82,7 +82,7 @@ export class Attore {
     // gli occhi vanno avanti, la testa li raggiunge
     const via = G2.occhiVia, ox = limita(((via ? via[0] : gx) - P.no + G2.sguardo.x) / 26, -1, 1), oy = limita(((via ? via[1] : gy) - P.su + G2.sguardo.y) / 22, -0.8, 0.5), ke = 1 - Math.exp(-d * 30); this.occhi.x += (ox - this.occhi.x) * ke; this.occhi.y += (oy - this.occhi.y) * ke
     // la posa intera
-    let p, corico = null, rotta = C.rotta, passi = 0
+    let p, corico = null, rotta = C.rotta, passi = 0, dietro = 0
     if (C.fa === 'caduto') { const c = { t: C.giu, causa: C.causa ?? 'busto', lato: C.lato, s: (C.v0 ?? 2) * Math.min(1, C.giu) }; p = posaCaduta({ ...posaIdeale(0), rotta: 0 }, c); corico = c }
     else if (C.fa === 'seduto') { p = posaCaduta({ ...posaIdeale(0), rotta: 0 }, SEDUTO); corico = SEDUTO; p = { ...p, testaG: P.no * 0.6, testaS: P.su } }
     else {
@@ -90,9 +90,10 @@ export class Attore {
       if (k > 0.001) { const e = C.spigolo; this.fr = (this.fr ?? 0) + ((C.frena ? 1 : 0) - (this.fr ?? 0)) * (1 - Math.exp(-d * 5)); const q = posaIdeale(e); p = { ...q, rotta: 0, spazza: this.fr * 0.8, testaG: P.no, testaS: P.su * 0.6 }; const mano = this.K1 = (this.K1 ?? 0) + ((g ? 1 : 0) - (this.K1 ?? 0)) * (1 - Math.exp(-d * 7)); p.braccia = braccia(BRACCIA, P, mano); if (C.uovo) Object.assign(p, { piega: 92, bustoAvanti: 55, uovo: 1, braccia: UOVO })
         if (in_piedi) { const b = braccia(P, p.braccia, k); p = mesci(in_piedi, p, k); p.braccia = b } }
       else p = in_piedi
-      if (!scia) rotta = P.rotta; passi = P.peso * (1 - k); p.larghi = [passi, -passi] // il peso passa da una gamba all'altra: il bacino si sposta, i piedi no
+      if (!scia) rotta = P.rotta; passi = P.peso * (1 - k); const o = this.piombo ??= { sposta: [0, 0], B: { sopraS: [0, 0, 0], sottoS: [0, 0, 0], sopraD: [0, 0, 0], sottoD: [0, 0, 0] } }; if (k < 0.999) dritto(p, S.sotto ?? mondo.normale(C.x, C.z), rotta, 1 - k, o); else o.sposta[0] = o.sposta[1] = 0
+      passi += o.sposta[0]; dietro = o.sposta[1]; p.passi = [dietro, dietro]; p.larghi = [passi, -passi] // il peso passa da una gamba all'altra: il bacino si sposta, i piedi no
     }
-    p.tempo = t; S.applica(p); S.colloca(C.x, C.z, mondo, rotta, C.y); if (passi) S.gruppo.position.add(V1.set(passi * S.gruppo.scale.x, 0, 0).applyQuaternion(S.gruppo.quaternion))
+    p.tempo = t; S.applica(p); S.colloca(C.x, C.z, mondo, rotta, C.y); if (passi || dietro) S.gruppo.position.add(V1.set(passi * S.gruppo.scale.x, 0, dietro * S.gruppo.scale.x).applyQuaternion(S.gruppo.quaternion))
     if (corico) { corica(S.gruppo, corico); S.gruppo.updateMatrixWorld() }
     if (this.corpo) { this.corpo.casaMia(mondo); this.corpo.passo(d, C, C.lontano) }
     // bastoni in mano solo quando scia; fermo li ha piantati nella neve (li disegna la compagnia) e le mani sono libere
@@ -122,6 +123,20 @@ export class Attore {
   }
   /** Il punto fra gli occhi, nel mondo. */
   occhio(v = new THREE.Vector3()) { return this.s.testa.localToWorld(v.set(0, -0.035, -0.09)) }
+}
+// ───────── In piedi sul pendio: gli sci seguono la neve, la persona no. sciatore.js gira tutto secondo la pendenza; qui il bacino torna sopra i piedi e busto, testa e braccia tornano sul filo a piombo.
+const SU = new THREE.Vector3(0, 1, 0), U1 = new THREE.Vector3(), N1 = new THREE.Vector3(), F1 = new THREE.Vector3(), D1 = new THREE.Vector3(), Q1 = new THREE.Quaternion(), Q2 = new THREE.Quaternion(), E1 = new THREE.Euler()
+const bacino = (piega) => { const g = Math.max(4, piega) / G, t = 3 / G + g * 0.33; return [0.43 * Math.cos(t) + 0.44 * Math.cos(g - t), 0.44 * Math.sin(g - t) - 0.43 * Math.sin(t)] } // altezza e arretramento, come in Sciatore.applica
+/** Cambia la posa p (rotta 0) e torna di quanto il bacino si sposta dai piedi: [di lato, indietro]. quanto 0..1. */
+export function dritto(p, normale, rotta, quanto, o) {
+  const n = N1.copy(normale), f = F1.set(Math.sin(rotta), 0, -Math.cos(rotta)); f.addScaledVector(n, -f.dot(n)).normalize(); D1.crossVectors(f, n)
+  const u = U1.set(D1.y, n.y, -f.y); u.lerp(SU, 1 - quanto).normalize(); o.sposta[0] = o.sposta[1] = 0; if (u.y > 0.99999) return p
+  Q1.setFromUnitVectors(SU, u)
+  const [h, dietro] = bacino(p.piega); let a = p.piega, b = 100; for (let i = 0; i < 22; i++) { const m = (a + b) / 2; if (bacino(m)[0] > h * u.y) a = m; else b = m } p.piega = a; o.sposta[0] = h * u.x; o.sposta[1] = h * u.z + dietro - bacino(a)[1]
+  const psi = -(p.angolazione ?? 0) * 1.35 / G, fa = (p.bustoAvanti ?? 0) / G, s = V1.set(Math.sin(psi), Math.cos(psi) * Math.cos(fa), -Math.cos(psi) * Math.sin(fa)).applyQuaternion(Q1), ps = Math.asin(limita(s.x, -1, 1)); p.angolazione = -ps * G / 1.35; p.bustoAvanti = Math.atan2(-s.z, s.y) * G
+  E1.set(-0.08 + p.testaS / G, -p.testaG / G, -psi * 0.35 - p.testaL / G, 'YXZ'); E1.setFromQuaternion(Q2.setFromEuler(E1).premultiply(Q1), 'YXZ'); p.testaS = (E1.x + 0.08) * G; p.testaG = -E1.y * G; p.testaL = -(E1.z + limita(ps * G, -30, 58) / G * 0.35) * G
+  const B = o.B; for (const k of ['sopraS', 'sottoS', 'sopraD', 'sottoD']) { const v = p.braccia[k]; V1.set(v[0], v[1], -v[2]).applyQuaternion(Q1); B[k][0] = V1.x; B[k][1] = V1.y; B[k][2] = -V1.z } p.braccia = B
+  return p
 }
 const V1 = new THREE.Vector3(), UOVO = { sopraS: [-0.16, -0.62, 0.76], sottoS: [0.3, 0.3, 0.9], sopraD: [0.16, -0.62, 0.76], sottoD: [-0.3, 0.3, 0.9] }
 

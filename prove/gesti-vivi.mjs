@@ -3,9 +3,9 @@
 // scatti: di quanto cambia la velocità di una mano in un solo quadro. Se il moto è liscio, a 120 quadri il cambio è un quarto di quello a 30; se è uno strappo resta uguale.
 import { banco } from './gesti-nodo.mjs'
 import { spawn } from 'node:child_process'
-const [parte, dove] = /^[1-5]$/.test(process.argv[2] ?? '') ? [process.argv[2], process.argv[3]] : [null, process.argv[2]]
-if (!parte) { // cinque prove che non dipendono l'una dall'altra: insieme, tre alla volta
-  const T0 = Date.now(), coda = [1, 2, 3, 4, 5], testi = [], esce = []; await Promise.all([0, 1, 2].map(async () => { for (let n; (n = coda.shift());) await new Promise((ok) => { let t = ''; const f = spawn(process.execPath, [process.argv[1], String(n), ...(dove ? [dove] : [])]); f.stdout.on('data', (b) => { t += b }); f.stderr.on('data', (b) => { t += b }); f.on('close', (c) => { testi[n] = t; esce[n] = c; ok() }) }) }))
+const [parte, dove] = /^[1-6]$/.test(process.argv[2] ?? '') ? [process.argv[2], process.argv[3]] : [null, process.argv[2]]
+if (!parte) { // sei prove che non dipendono l'una dall'altra: insieme, tre alla volta
+  const T0 = Date.now(), coda = [1, 2, 3, 4, 5, 6], testi = [], esce = []; await Promise.all([0, 1, 2].map(async () => { for (let n; (n = coda.shift());) await new Promise((ok) => { let t = ''; const f = spawn(process.execPath, [process.argv[1], String(n), ...(dove ? [dove] : [])]); f.stdout.on('data', (b) => { t += b }); f.stderr.on('data', (b) => { t += b }); f.on('close', (c) => { testi[n] = t; esce[n] = c; ok() }) }) }))
   console.log(testi.join('').trimEnd()); console.log(`${dove ? 'misurato' : esce.some(Boolean) ? 'NON PASSA' : 'passa'} in ${((Date.now() - T0) / 1000).toFixed(0)} s`); process.exit(esce.some(Boolean) ? 1 : 0)
 }
 const radice = dove ?? '.', nuovo = !dove, B = await banco(radice), { K } = B, I = K.INDICE, V = B.T.Vector3, esiti = [], dice = (n, x, ok) => { esiti.push(ok !== false); console.log(`${nuovo ? ok === false ? '✗ ' : '✓ ' : '  '}${n}: ${x}`) }
@@ -60,4 +60,13 @@ if (nuovo && parte === '5') { const { FORME, RIPOSI, COLPI } = await B.usa('gest
   // e in movimento: due minuti di parlato e attesa
   let max = 0, quando = '', stretto = 9; for (const c of S.C) c.n = 5; const R = ['No, tutta la montagna è mia, capisci?', 'Aspetta. Io non lo so, forse domani.', 'Ecco, guarda laggiù: uno, due, tre. Poi basta!']; for (let i = 0; i < 120 * 30; i++) { for (const [q, c] of S.C.entries()) if (i % 420 === q * 140 + 20) c.dice(R[(i / 420 + q) % 3 | 0]); S.passo(1 / 30); for (const a of S.A) { const g = dentro(a), m = dist(palma(a, 'L'), palma(a, 'R')); if (g > max) { max = g; quando = `${a.chi.id} ${a.g.tipo} riposo ${a.g.riposo} a ${(i / 30).toFixed(1)}` } if (m < stretto) stretto = m } }
   dice('due minuti di vita: mano più a fondo nel busto', (max * 100).toFixed(1) + ' cm (' + quando + ')', max < 0.03); dice('mani più vicine fra loro', (stretto * 100).toFixed(1) + ' cm', stretto > 0.04) }
+
+// ───────── 6. Sul pendio si sta dritti: il corpo sul filo a piombo, gli scarponi sulla neve
+if (parte === '6') { const g = Math.PI / 180, su = new V(0, 1, 0), righe = []; for (const gradi of [0, 12, 22]) { const n = new V(Math.sin(gradi * g), Math.cos(gradi * g), 0), alt = (x) => -x * Math.tan(gradi * g); B.mondo.altezza = (x) => alt(x); B.mondo.normale = () => n.clone()
+    const S = await B.scena([0, 90, 180, 270].map((r, i) => [['toni', 'greta', 'milo', 'volpe'][i], { x: 0, z: -3 - i * 3, rotta: r * g, guarda: null }])), M = S.A.map(() => ({ busto: 0, testa: 0, piede: [9, -9], via: 0, vel: 0 }))
+    for (let i = 0; i < 12 * 60; i++) { if (i === 200) S.C.forEach((c) => c.dice('Aspetta, guarda laggiù. Tutta la montagna è nostra oggi.')); S.passo(1 / 60); if (i < 30) continue; S.A.forEach((a, q) => { const m = M[q], o = (x) => nelMondo(a, x), inc = (x, y) => o(y).sub(o(x)).normalize().angleTo(su) / g, L = o('L_Foot'), R = o('R_Foot'), c = L.clone().add(R).multiplyScalar(0.5), C = S.C[q], p = new V(C.x, alt(C.x), C.z)
+      m.busto = Math.max(m.busto, inc('Pelvis', 'Neck')); const b = o('Pelvis').sub(c).normalize().angleTo(su) / g; m.gambe = Math.max(m.gambe ?? 0, b); for (const f of [L, R]) { const h = f.clone().sub(p).dot(n); m.piede[0] = Math.min(m.piede[0], h); m.piede[1] = Math.max(m.piede[1], h) } const v = c.clone().sub(p); v.addScaledVector(n, -v.dot(n)); m.via = Math.max(m.via, v.length()); if (m.c) m.vel = Math.max(m.vel, m.c.distanceTo(c)); m.c = c }) }
+    const mas = (k) => Math.max(...M.map((m) => m[k])), basso = Math.min(...M.map((m) => m.piede[0])), alto = Math.max(...M.map((m) => m.piede[1])); righe.push({ basso, alto, via: mas('via') }); const z = righe[0]
+    dice(`pendio di ${gradi} gradi: busto, al massimo fuori dal filo a piombo`, M.map((m) => m.busto.toFixed(1)).join(', ') + ' gradi (voltati a 0, 90, 180, 270)', mas('busto') < 13); dice(`pendio di ${gradi} gradi: bacino rispetto ai piedi`, M.map((m) => m.gambe.toFixed(1)).join(', ') + ' gradi', mas('gambe') < 11)
+    dice(`pendio di ${gradi} gradi: caviglie sulla neve, scarto dal piano`, `${((basso - z.basso) * 100).toFixed(1)} e ${((alto - z.alto) * 100).toFixed(1)} cm; piedi spostati ${((mas('via') - z.via) * 100).toFixed(1)} cm`, Math.abs(basso - z.basso) < 0.015 && Math.abs(alto - z.alto) < 0.015 && Math.abs(mas('via') - z.via) < 0.03) } }
 process.exit(nuovo && esiti.includes(false) ? 1 : 0)
