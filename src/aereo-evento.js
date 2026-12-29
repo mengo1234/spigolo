@@ -60,6 +60,7 @@ export class Aereo {
 
   /** d: chi gioca, { x, z, y, v }. puo: si può interagire (niente gare, dialoghi, voli, mezzi). */
   passo(dt, d, puo = true) {
+    if (this.sospeso && this.luoghi.finito) this.rimetti(this.sospeso)
     if (!(dt > 0) || (this.stato === 'fermo' && !this.vola && !this.traccia && !this.npc)) return
     if (this.stato === 'cerca') return this.cerca()
     this.t += dt; if (this.vola) this.naviga(dt, d)
@@ -153,12 +154,22 @@ export class Aereo {
     if (q.eta > SCORDA && D > 260) this.traccia = null
   }
 
-  // ───────── Memoria: quello che è a terra resta anche riaprendo il gioco; quello che era in aria no
-  salva() { const t = this.traccia ?? (this.pacco && ['posato', 'aperto'].includes(this.stato) ? { x: this.pacco.x, z: this.pacco.z, giro: this.giro, contenuto: this.contenuto, chi: this.stato === 'aperto' ? this.chi : 'altri', eta: 0, trovata: this.stato === 'aperto' && this.chi !== 'altri' } : null); if (!t) return null; const r = (v) => Math.round(v * 100) / 100; return { x: r(t.x), z: r(t.z), giro: r(t.giro ?? 0), contenuto: t.contenuto, chi: t.chi, eta: Math.round(t.eta), trovata: !!t.trovata } }
+  // ───────── Memoria: quello che è a terra resta anche riaprendo il gioco, e il pacco ancora in aria riprende a scendere da dov'era
+  salva() {
+    const r = (v) => Math.round(v * 100) / 100, p = this.pacco; if (p && ['scende', 'posato'].includes(this.stato)) return { vivo: true, x: r(p.x), y: r(p.y), z: r(p.z), vx: r(p.vx), vy: r(p.vy), vz: r(p.vz), t: r(p.t), giro: r(p.giro), terra: !!p.terra, meta: [r(this.meta.x), r(this.meta.z)], contenuto: this.contenuto }
+    const t = this.traccia ?? (p && this.stato === 'aperto' ? { x: p.x, z: p.z, giro: this.giro, contenuto: this.contenuto, chi: this.chi, eta: 0, trovata: this.chi !== 'altri' } : null); if (!t) return null; return { x: r(t.x), z: r(t.z), giro: r(t.giro ?? 0), contenuto: t.contenuto, chi: t.chi, eta: Math.round(t.eta), trovata: !!t.trovata }
+  }
   riprendi(q) {
-    if (!q || !Number.isFinite(q.x) || !Number.isFinite(q.z) || !CONTENUTI.includes(q.contenuto) || this.luoghi.vieta(q.x, q.z)) return false
+    if (!q || !Number.isFinite(q.x) || !Number.isFinite(q.z) || !CONTENUTI.includes(q.contenuto) || this.luoghi.vieta(q.x, q.z) && !q.vivo) return false; if (q.vivo) return this.rimetti(q)
     this.traccia = { x: q.x, z: q.z, giro: +q.giro || 0, contenuto: q.contenuto, chi: q.chi === 'altri' || q.chi === 'insieme' ? q.chi : 'tu', eta: limita(+q.eta || 0, 0, SCORDA), trovata: !!q.trovata }; this.nuovaTraccia = true; return true
   }
+  /** Il pacco di prima, chiuso: in aria se era in aria, a terra se era a terra. La radura si ritrova quando la regia ha finito di cercarle. */
+  rimetti(q) {
+    if (!Array.isArray(q.meta) || !q.meta.every(Number.isFinite) || ![q.y, q.vx, q.vy, q.vz, q.t].every(Number.isFinite)) return false; if (!this.luoghi.finito) { this.sospeso = q; return true } this.sospeso = null
+    let b = null, m = 30; for (const o of this.luoghi.lista) { const l = hypot(o.x - q.meta[0], o.z - q.meta[1]); if (l < m) { m = l; b = o } } if (!b || this.attivo || this.luoghi.spiazzo(b.x, b.z, true)) return false
+    const giu = q.terra || q.y - this.quota(q.x, q.z) < 1 || hypot(q.x - b.x, q.z - b.z) > 260; this.q = b; this.meta = { x: b.x, z: b.z }; this.R = null; this.contenuto = q.contenuto; this.id = (this.id ?? 0) + 1; this.npc = null; this.chi = null; this.preso = 0; this.gioco = null; this.visto = false; this.giro = +q.giro || 0; this.t = 0
+    const x = q.terra ? q.x : b.x, z = q.terra ? q.z : b.z; this.pacco = new Pacco(giu ? { x, z, y: this.quota(x, z), t: 60, telo: 1, terra: 20, toccaX: x, toccaZ: z, giro: this.giro, aria: [0.8, -0.6] } : { x: q.x, y: q.y, z: q.z, vx: limita(q.vx, -40, 40), vy: limita(q.vy, -50, 5), vz: limita(q.vz, -40, 40), t: max(0, q.t), giro: this.giro, meta: { ...this.meta } }); this.stato = giu ? 'posato' : 'scende'; return true
+  }
   /** Si esce dal mondo aperto, o comincia una modalità protetta: via tutto, senza lasciare niente a metà. */
-  azzera() { this.R = null; this.lavoro = null; this.pacco = null; this.npc = null; this.gioco = null; this.stato = 'fermo' }
+  azzera() { this.R = null; this.sospeso = null; this.lavoro = null; this.pacco = null; this.npc = null; this.gioco = null; this.stato = 'fermo' }
 }

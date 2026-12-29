@@ -1,6 +1,6 @@
 # Claude · aereo, pacco e regia degli eventi
 
-Ramo `claude/spigolo-aereo`. Incarico F, 28/12. Visto in partita una volta, giro Mac 52399109359 sul commit `90541012`: esiti A e B riusciti, nessun errore. **I modelli e le correzioni di questa pagina sono successivi a quelle foto**: serve un giro nuovo.
+Ramo `claude/spigolo-aereo`. Incarico F, 28/12. Visto in partita una volta, giro Mac 52399109359 sul commit `90541012`: esiti A e B riusciti, nessun errore. Il giro 52408497593 sul commit `f518b41e` si è fermato per due errori della prova (imponeva una radura fuori vista, che il gioco ora rifiuta) e del lavoro nuovo ha dato solo due foto, senza aereo: ora la prova va a tratti indipendenti. **I modelli e gli eventi nuovi di questa pagina non sono ancora stati visti in partita.**
 
 ## Che cosa c'era già
 | Che cosa | Quando | Che cosa si ripete |
@@ -24,25 +24,44 @@ Il tempo cambia ogni 200–400 s, una raffica ogni 26–60 s, un'ora di gioco du
 - **Regia**: uno per volta, 150–300 s di quiete, mai uno degli ultimi due, e per 40 minuti mai lo stesso evento entro 380 m. Cometa e pupazzo aspettano mentre un evento è in corso, e viceversa.
 - **Marmotta gonfiabile**: arriva da monte, rimbalza, scavalca la gente. Toccandola si sgonfia; se no resta impigliata sull'orlo della pista. Dopo un pacco «festa» è più vicina.
 - **Fiaccolata** (16.4–20.5): nove lanterne su slittini. Nella scia se ne accendono fino a nove, che in cielo si mettono a stella; se no ne salgono tre.
+- **Aereo che atterra** (`montagna-atterraggio.js`): si posa in salita su una striscia di neve vicino alla pista (45 su tutta la carta), alza la neve con gli sci, lascia i solchi, gira in cima e si ferma. Se vai accanto all'ala il pilota ti saluta; poi riparte in discesa, e se gli scii accanto dondola le ali. Se sei tu sulla striscia riattacca. Se lo ignori restano solo i solchi, da trovare.
+- **Mongolfiera** (`montagna-mongolfiera.js`): passa bassa trascinando una fune. Meccanica nuova: la raggiungi, la tieni e scendi alla sua velocità finché tocca terra; se tiri troppo la fune scappa e la riprendi. Tenerla in una volta sola rende di più. Poi il pallone si affloscia e chi pilota scende. Se la ignori butta la zavorra e riparte: un sacchetto resta sulla neve, anche riaprendo il gioco.
+- **Neve in polvere** (`montagna-neve.js`): sbuffo e grumi attorno alla cassa, polvere lungo l'orlo del telo, scia degli sci e vento dell'elica, tonfo del cesto.
 - **Vassoi**: da un banchetto all'altro vicino a un rifugio. Ogni strattone rovescia un bicchiere.
 
-File nuovi: `aereo-materia`, `aereo-officina`, `aereo.worker`, `montagna-cose`, `aereo-volo`, `aereo-luogo`, `aereo-evento`, `aereo-forme`, `aereo-scena`, `regia-montagna`, `montagna-vie`, `montagna-marmotta`, `montagna-lanterne`, `montagna-vassoi`. Agganci in `stranezze.js`: 7 righe. Nessun file altrui, tranne la documentazione in `MONDO_VIVO.md`.
+File nuovi: `aereo-materia`, `aereo-officina`, `aereo.worker`, `montagna-cose`, `aereo-volo`, `aereo-luogo`, `aereo-evento`, `aereo-forme`, `aereo-scena`, `regia-montagna`, `montagna-vie`, `montagna-marmotta`, `montagna-lanterne`, `montagna-vassoi`, `montagna-neve`, `montagna-atterraggio`, `montagna-mongolfiera`, `montagna-pallone`. Agganci in `stranezze.js`: 7 righe. Nessun file altrui, tranne la documentazione in `MONDO_VIVO.md`.
 
 ## Dopo le prime foto
-- **Il difetto più grosso**: chi scia non vedeva mai il paracadute (0 passaggi su 60) e l'aereo in meno della metà, perché al momento del lancio la radura era già alle spalle. Ora radura e rotta si scelgono per dove sarai fra una quarantina di secondi. Ora su 48 passaggi l'aereo entra nell'inquadratura nel 96%, il telo aperto nel 60%, nessuno dei due nel 4%. Misura: `node prove/aereo.mjs vista 0` e `vista 1`.
+- **Il difetto più grosso**: chi scia non vedeva mai il paracadute (0 passaggi su 60) e l'aereo in meno della metà, perché al momento del lancio la radura era già alle spalle. Ora radura e rotta si scelgono per dove sarai fra una quarantina di secondi. Ora su 48 passaggi l'aereo entra nell'inquadratura nel 96%, il telo aperto nel 56%, nessuno dei due nel 4%. Misura: `node prove/aereo.mjs vista 0` e `vista 1`.
 - **Niente scatti**: la rotta si cerca a fette di circa un millesimo per fotogramma; i modelli li scolpisce `aereo.worker.js` fuori dalla partita. Senza operaio si fanno in pagina, più semplici.
 - **Modelli rifatti** con le sostanze di `sostanze.js`. Aereo: fori veri con guarnizioni e cornice spessa, ribattini, battistrada, comandi che si muovono, pilota, abitacolo. Cassa: cinghie avvolte con fibbia, maniglie di corda, assi smussate. Telo: orlo doppio, si rovescia sottovento e si affloscia a pieghe. Marmotta: saldature incavate, si schiaccia quando rimbalza, si sgonfia in una pelle grinzosa.
 - **Tre livelli**: aereo 152.000 triangoli entro 55 m, 45.000 fino a 190 m, 20.000 oltre; sui telefoni lenti il più fitto non si chiede.
 - `prove/spigolo-aereo.mjs`: il cielo segue la camera (nelle foto di prima era nero per colpa della prova), giro C su una pista vera visto dagli occhi di chi scia, giocatore vicino quando la cassa la apre un altro, foto di marmotta, vassoi e fiaccolata.
 - `prove/aereo-anteprime.mjs` disegna le forme in Node, senza browser: serve a giudicare la sagoma, **non è un'immagine del gioco**.
 
+## Voti severi alle foto del giro 52399109359 (modelli vecchi)
+| Foto | Camera | Difetto | Voto | Che cosa è cambiato dopo |
+|---|---|---|---|---|
+| A1, A3, B1 | del gioco, a 190 m dalla radura | aereo e telo non si vedono | 2 | radura e rotta scelte per dove sarai |
+| B3 | del gioco | telo tagliato dal bordo in alto, si vede solo la cassa | 4 | come sopra |
+| A2 aereo | teleobiettivo, lontano | sagoma giusta, piccola | 6 | modello rifatto; foto da 13 m |
+| A4, B4 telo in discesa | 26 m | cielo nero; in A4 mancano le funi | 4 | cielo e funi seguono la camera della prova |
+| A5, B5 cassa appena giù | 13 m | telo ancora gonfio sopra la cassa; cielo nero; in A5 niente funi | 3 | foto ogni secondo circa mentre si affloscia (A5b) |
+| A6, A7 cassa aperta | 3 e 6,5 m | cassa cruda, palline segnaposto, mani sui bastoncini | 4 | assi, cinghie, fibbie, doni riconoscibili, neve spostata; **le mani restano da fare** |
+| A6, B8 telo a terra | 5–10 m | piatto, tre punte rigide in piedi | 3 | pieghe e spessore; **la cima è ancora troppo a punta** |
+| B6, B7 | 9 e 14 m | non c'è nessuno, cielo nero | 1 | chi gioca sta vicino, così la persona compare |
+
+Il **cielo nero** era solo della prova: la volta segue la camera del gioco e la prova la spostava senza portarsela dietro. In partita non succede. I **blocchi azzurri** di B3 sono i cubi di ghiaccio da raccogliere (`src/cubi.js`), non di questo lavoro.
+
 ## Misure (Node, rilievo vero, dadi fissi)
 - **Lanci**: 468 partiti con dodici venti (da 0 a 6 m/s liberi, metà con raffiche), 440 posati, 28 rinunce per vento, **0 in zone vietate**. Scarto dalla radura: massimo 1,7 m; colpo massimo 8,4 m/s; dal via al contatto 59 s (mediana); l'aereo sta almeno 72 m sopra la neve sul tratto del lancio.
 - **Radure**: 117 su tutta la carta, cercate un millesimo per fotogramma. Lo stesso lancio a 20, 60 e 144 fotogrammi finisce entro 2 cm.
 - **Esiti**: rinuncia per vento, nebbia e gente; aperto da te con tutti e quattro i contenuti; da altri; insieme; arrivo tardi; allontanamento a 3 km; tracce dopo la riapertura; salvataggio rotto; uscita a metà.
 - **Regia**: in dieci ore finte 91 eventi, uno ogni 6,6 minuti, mai due insieme, almeno 156 s di quiete. Zero eventi in quindici minuti di Scuola, dimostrazione, primi passi, gara, griglia, percorso, yeti, seggiovia.
-- **Calcolo per fotogramma** (mediana / 99%, con altre sei prove accese): aereo 0,01 / 0,4 ms; discesa 1,1 / 5,9; telo che si posa 1,2 / 6,0 per 6 secondi (il telo più fitto costa di più); cassa aperta 0,01 / 0,1; nessun evento 0,006.
-- Come si rifà: `node prove/aereo.mjs lanci 0`, `lanci 1`, `esiti`, `regia`, `altre`, `gente`, `scena`; ognuna sotto i 35 s, anche insieme.
+- **Calcolo per fotogramma** (mediana / 99%, con altre sei prove accese): aereo 0,01 / 0,4 ms; il telo in discesa è passato da 0,94 a circa 0,15 di mediana e mentre si posa da 1,05 a circa 0,25, con la stessa maglia; atterraggio 0,02–0,14; mongolfiera 0,07, mentre si affloscia 0,47 per 15 secondi; cassa aperta 0,01 / 0,1; nessun evento 0,006.
+- Come si rifà: `node prove/aereo.mjs lanci 0`, `lanci 1`, `esiti`, `regia`, `altre`, `neve 0`, `neve 1`, `neve 2`, `gente`, `scena`. Le soglie di tempo di `scena` e `vista` cadono se il PC è carico: con 31 processi Node di altre chat sono fallite, a PC più libero la stessa `scena` era passata.
+- **Atterraggio**: 6 su 6 si fermano e ripartono; 33 m/s al contatto. **Mongolfiera**: chi la segue con cura la porta a terra 8 volte su 8, 6 senza mai perdere la fune; chi inchioda la perde.
+- **Pacco salvato in volo**: appena lanciato, a metà discesa, a terra chiuso e con un salvataggio rotto.
 
 Difetti trovati dalle prove e corretti: col vento forte le funi non bastavano e quattro pacchi finivano sul ripido; sul pendio il tempo di discesa si contava dalla neve sotto il pacco e non dalla radura; `persone.vicine` salta i bambini, quindi per gli spazi liberi si leggono i gruppi.
 
@@ -50,6 +69,7 @@ Difetti trovati dalle prove e corretti: col vento forte le funi non bastavano e 
 - **A prossimità**: chi sta entro 400 m alzi la testa. `vivo.su('paracadute', (d) => { if (d.stato === 'visto') … })` con `d.x, d.y, d.z`; per la marmotta `vivo.su('marmotta', …)` con `stato: 'passa'`.
 - **A cadute (E)**: per dare tu i premi, `vivo.su('pacco', (d) => { if (d.premio) { d.preso = true; … } })`. Lo stesso per `marmotta`, `fiaccolata`, `vassoio`. Sci solitario, traccia nella neve fresca e gobbe del gatto restano tue: si possono aggiungere a `mondo.montagna.eventi`.
 - **A audio (H)**: `vivo.su('motore', (d) => …)` dà posizione e velocità ogni 0,5 s; appena ascolti, il ronzio di ripiego tace. Servono anche apertura del telo, tonfo della cassa, sfiato della marmotta (`stato: 'presa'`), bicchiere (`stato: 'cade'`), con `d.suonato = true`. Nessuna frase nuova registrata.
+- **A audio (H)**, in più: `atterraggio` (`tocca`, `decolla`), `mongolfiera` (`presa`, `scappa`, `atterra`) e `bruciatore` a ogni fiammata, con `forza`.
 - **A schermo (I)**: scritte brevi mandate da `A.avviso` in `regia-montagna.js`, metodo `manda`. Nessuno stile nuovo.
 - **A trama (L)**: contenuto «indizio» usa le frasi delle sorprese già scritte. Se ne vuoi una della storia, basta un testo da mettere in `indizio()`.
 - **Alla regia**: giro Mac con `prove/spigolo-mac.txt` = `<hash di prima> aereo`.
@@ -58,4 +78,6 @@ Difetti trovati dalle prove e corretti: col vento forte le funi non bastavano e 
 - I modelli nuovi, l'operaio e il giro C della prova non sono mai girati in un browser. Suono e fluidità mai giudicati nel gioco; gesti di chi apre la cassa e vassoio in mano neppure.
 - Il vassoio segue la mano, ma la posa di chi scia non cambia.
 - Il costo misurato è solo di calcolo, su questo PC; quello della scheda grafica e del telefono non è misurato.
-- Un pacco ancora in aria quando si chiude il gioco si perde.
+- Atterraggio e mongolfiera mai visti in partita: solo prove Node e disegni di `aereo-anteprime.mjs`, che non mostrano la neve sollevata.
+- Chi apre la cassa non la tocca con la mano: la posa di chi scia è di un altro tema. **A gesti**: serve una posa «mano sul coperchio» chiamabile con un punto nel mondo.
+- Il tessuto del pallone a terra mostra ancora un filo di cuciture aperte da vicino.
