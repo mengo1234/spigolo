@@ -22,14 +22,14 @@ export class Solchi {
   }
   /** Un tratto. e: { x, z } di un attimo prima (o null). */
   lama(e, q, gratta = 0, rotta = 0) {
-    if (!e) return; const dx = q.x - e.x, dz = q.z - e.z, l = Math.hypot(dx, dz); if (l < 0.004 || l > 1.2) return; const tr = limita(gratta / 3, 0, 1)
+    if (!e) return { x: q.x, z: q.z, wx: 0, wz: 0, tr: 0, f: 0 }; const dx = q.x - e.x, dz = q.z - e.z, l = Math.hypot(dx, dz); if (l < 0.012) return e; if (l > 1.2) return { x: q.x, z: q.z, wx: 0, wz: 0, tr: 0, f: 0 }; const tr = e.tr + (limita(gratta / 3, 0, 1) - e.tr) * (1 - Math.exp(-l * 9)) // il graffio nasce e finisce in pochi centimetri, non a scatti
     // dritta è un filo di 9 mm (la lama ne fa 3, il ghiaccio attorno si sbianca); di traverso è larga quanto la lama vista da chi scivola
     let wx = -dz / l, wz = dx / l, w = 0.0105; if (tr > 0.05) { const a = Math.sin(rotta), b = -Math.cos(rotta), s = Math.abs(a * wx + b * wz); w = Math.max(w, 0.15 * s * tr); wx = wx * (1 - tr) + a * tr * Math.sign(a * wx + b * wz || 1); wz = wz * (1 - tr) + b * tr * Math.sign(a * wx + b * wz || 1); const m = Math.hypot(wx, wz) || 1; wx /= m; wz /= m }
-    this.tratto(e.x, e.z, q.x, q.z, wx * w, wz * w, 0.95, tr)
+    wx *= w; wz *= w; const f = Math.min(0.95, e.f + l * 6), gira = e.wx * wx + e.wz * wz < 0 ? -1 : 1; this.tratto(e.x, e.z, q.x, q.z, wx, wz, f, tr, e.f ? e.wx * gira : wx, e.f ? e.wz * gira : wz, e.f, e.tr); return { x: q.x, z: q.z, wx, wz, tr, f }
   }
-  tratto(x0, z0, x1, z1, wx, wz, forte, tr) {
+  tratto(x0, z0, x1, z1, wx, wz, forte, tr, ax = wx, az = wz, forte0 = forte, tr0 = tr) { // ogni tratto comincia largo e forte come finiva quello prima: il segno è un nastro solo
     const i = this.k, p = this.P.array, s = this.S.array, y = this.y; this.k = (i + 1) % this.n; this.pieno = Math.max(this.pieno, i + 1)
-    p.set([x0 - wx, y, z0 - wz, x0 + wx, y, z0 + wz, x1 - wx, y, z1 - wz, x1 + wx, y, z1 + wz], i * 12); for (let j = 0; j < 4; j++) { const a = i * 16 + j * 4; s[a] = j & 1 ? 1 : -1; s[a + 1] = forte; s[a + 2] = tr; s[a + 3] = this.ora.value } this.da = Math.min(this.da, i); this.a = Math.max(this.a, i)
+    p.set([x0 - ax, y, z0 - az, x0 + ax, y, z0 + az, x1 - wx, y, z1 - wz, x1 + wx, y, z1 + wz], i * 12); for (let j = 0; j < 4; j++) { const a = i * 16 + j * 4; s[a] = j & 1 ? 1 : -1; s[a + 1] = j < 2 ? forte0 : forte; s[a + 2] = j < 2 ? tr0 : tr; s[a + 3] = this.ora.value } this.da = Math.min(this.da, i); this.a = Math.max(this.a, i)
   }
   passo(dt) {
     this.ora.value += dt; if (this.a < 0) return; for (const [A, k] of [[this.P, 12], [this.S, 16]]) { A.clearUpdateRanges(); A.addUpdateRange(this.da * k, (this.a - this.da + 1) * k); A.needsUpdate = true } this.da = 1e9; this.a = -1; this.o.geometry.setDrawRange(0, this.pieno * 6); this.o.visible = true

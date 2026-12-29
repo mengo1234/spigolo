@@ -50,7 +50,7 @@ export class Pattini {
     if (!sp) return; for (this.gratta += dt * S.gratta * S.v * 26; this.gratta >= 1; this.gratta--) { const i = Math.random() < 0.5 ? 0 : 1, p = this.era[i]; if (!p) continue; const k = caso(0.35, 1); sp.lancia(p.x + caso(-0.1, 0.1), y, p.z + caso(-0.1, 0.1), S.vx * k + caso(-0.6, 0.6), caso(0.4, 1.9) * Math.min(1, S.v / 4), S.vz * k + caso(-0.6, 0.6), Math.random() < 0.16 ? caso(0.05, 0.12) : caso(0.005, 0.014), Math.random() < 0.16 ? NUVOLA : GRANELLO, y) }
   }
   fotogramma(F, dt) {
-    const { S, P } = this, O = posaPattini(S, this.O), cb = Math.cos(O.busto), sb = Math.sin(O.busto), cr = Math.cos(O.rolla), sr = Math.sin(O.rolla), sg = Math.sin(O.gira), cg = Math.cos(O.gira); F.fusi = null; F.libere = false
+    const { S, P } = this, O = (posaPattini(S, this.O), this.chino?.(this.O), this.O), cb = Math.cos(O.busto), sb = Math.sin(O.busto), cr = Math.cos(O.rolla), sr = Math.sin(O.rolla), sg = Math.sin(O.gira), cg = Math.cos(O.gira); F.fusi = null; F.libere = false
     F.a = [O.a[0], O.a[1] + 0.055, -O.a[2]]; F.su = [sr * cb, cr * cb, -sb]; F.fr = [sg, -sb * cg, -cb * cg]; const occhi = limita(giro(P.yaw - P.d.rotta) * 38, -52, 52); F.te = [limita(O.busto * 40 + (P.alza ?? 0) * 18, -20, 40), occhi * (P.scena?.libera ? 1 : 0)]
     for (const i of [0, 1]) {
       const l = i ? 1 : -1, q = O.p[i]; E.set(-q.punta, -q.r, -q.rolla); const Q = this.fissi[i].setFromEuler(E); V.set(0, CAVIGLIA, TALLONE).applyQuaternion(Q); F.p[i] = [q.x + V.x, q.y + V.y, -q.z + V.z - TALLONE]
@@ -63,7 +63,7 @@ export class Pattini {
   disegna(scena, dt) {
     const { P, S, L } = this, d = P.d, tu = scena.tu, F = P.F; P.scena = scena; tu.chi = d; tu.gruppo.rotation.order = 'XYZ'; const T = d.attrezzo === 'tavola' ? posaDi(scena).T : null; T?.metti(true); if (T) T.gruppo.visible = false; else scena.posaT?.T.metti(false); P.spoglia(tu, true); P.sottoPiede = null
     if (!this.lame || this.lame[0].parent !== tu.piedi[0]) { this.sfila(); this.lame = tu.piedi.map((p) => { const l = lamaPattino(); p.add(l); return l }) }
-    this.fotogramma(F, dt); const p = { ...posaIdeale(0), rotta: 0, spigolo: 0, tempo: scena.t, vento: 0, braccia: BRACCIA, sparisce: [1, 1], mani: this.mano ? ['bastone', 'bastone'] : ['sciolta', 'sciolta'], scalzo: 1 }; d.vesti?.(p); p.sparisce = [1, 1]; let q = p
+    this.fotogramma(F, dt); const p = { ...posaIdeale(0), rotta: 0, spigolo: 0, tempo: scena.t, vento: 0, braccia: BRACCIA, sparisce: [1, 1], tiene: this.mano && this.tiene ? () => this.tiene : undefined, mani: this.mano ? ['bastone', 'bastone'] : ['sciolta', 'sciolta'], scalzo: 1 }; d.vesti?.(p); p.sparisce = [1, 1]; let q = p
     if (d.caduta) { q = posaCaduta(p, d.caduta); if (q.caduto) { q.caduto.sganci = [1, 1]; q.caduto.cadute = [0, 0]; q.caduto.nascosta = true } } else q.caduto = F
     tu.applica(q); if (T) T.segui(P.sotto ??= { aperti: [1, 1], centro: new THREE.Vector3(0, -9, 0), q: new THREE.Quaternion(), z: [-0.27, 0.27], gira: [0, 0] })
     tu.colloca(d.x, d.z, PIATTO, d.rotta, L.dentro(d.x, d.z) > 0 ? L.livello + 0.004 : d.y); tu.gruppo.updateMatrixWorld(true); P.dopo?.(tu, dt)
@@ -72,6 +72,6 @@ export class Pattini {
   }
   /** Le lame a terra incidono: il segno passa esattamente dove sta la lama disegnata. */
   solca(tu) {
-    for (const i of [0, 1]) { const q = this.O.p[i], l = this.lame[i]; if (q.y > 0.012) { this.era[i] = null; continue } l.getWorldPosition(V); const e = this.era[i]; this.vita.solchi.lama(e, V, this.S.gratta * (this.S.v > 0.4 ? 1 : 0), this.S.rotta); this.era[i] = { x: V.x, z: V.z } }
+    for (const i of [0, 1]) { const q = this.O.p[i], l = this.lame[i]; if (q.y > 0.012) { this.era[i] = null; continue } l.getWorldPosition(V); this.era[i] = this.vita.solchi.lama(this.era[i], V, this.S.gratta * (this.S.v > 0.4 ? 1 : 0), this.S.rotta) }
   }
 }

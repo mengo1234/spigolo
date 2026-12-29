@@ -28,13 +28,13 @@ export function formaMazza() {
 /** Il disco: gomma nera, 7,6 cm. */
 export const DISCO = { r: 0.038, h: 0.0254 }
 export function formaDisco() { return materia(tornio([[0.0005, 0], [0.036, 0], [0.038, 0.002], [0.0372, 0.0055], [0.038, 0.0075], [0.0372, 0.0125], [0.038, 0.018], [0.0372, 0.0205], [0.038, 0.0234], [0.036, 0.0254], [0.0005, 0.0254]], { lati: 36, duro: true }), '#0b0b0d', { ruvido: 0.68 }) }
-/** Il birillo tirolese: piastra di ferro e gomma, corpo di legno a campana cerchiato, manico storto. Origine sul ghiaccio. */
+/** Il birillo tirolese: piastra di ferro e gomma, corpo di legno a campana cerchiato, manico che piega in avanti (−z). Origine sul ghiaccio. */
 export const STOCK = { r: 0.135, massa: 4.6, manico: 0.36 }
 export function formaStock(colore) {
   return fondiMaterie([
     materia(tornio([[0.0005, 0], [0.126, 0], [0.135, 0.006], [0.135, 0.021], [0.128, 0.026], [0.0005, 0.026]], { lati: 40, duro: true }), '#26282b', { ruvido: 0.75 }), ferro(tornio([[0.13, 0.024], [0.137, 0.027], [0.137, 0.046], [0.13, 0.05]], { lati: 40, duro: true }), '#8f979d'),
     legno(tornio([[0.129, 0.026], [0.13, 0.05], [0.116, 0.074], [0.086, 0.1], [0.05, 0.122], [0.034, 0.142], [0.024, 0.15], [0.0005, 0.15]], { lati: 40 }), '#7a4a26'), materia(tornio([[0.0885, 0.0985], [0.0905, 0.101], [0.088, 0.104], [0.072, 0.1145], [0.069, 0.114]], { lati: 40 }), colore, { ruvido: 0.5 }),
-    legno(filo([[0, 0.14, 0], [0.002, 0.2, 0.002], [0.012, 0.26, 0.012], [0.03, 0.31, 0.03], [0.052, STOCK.manico, 0.052]], 0.0165, 14, 26), '#c08a4e'), materia(filo([[0.022, 0.288, 0.022], [0.03, 0.31, 0.03], [0.05, 0.356, 0.05]], 0.0182, 14, 12), colore, { ruvido: 0.86 })])
+    legno(filo([[0, 0.14, 0], [0, 0.2, 0], [0, 0.25, -0.01], [0, 0.29, -0.037], [0, 0.33, -0.078], [0, STOCK.manico - 0.004, -0.112]], 0.0165, 14, 30), '#c08a4e'), materia(filo([[0, 0.332, -0.08], [0, 0.345, -0.095], [0, 0.358, -0.1135]], 0.0182, 14, 8), colore, { ruvido: 0.86 })])
 }
 /** La Daube: il dado di legno a cui si mira. */
 export const DAUBE = { r: 0.06, h: 0.055 }
