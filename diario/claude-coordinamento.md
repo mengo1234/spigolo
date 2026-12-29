@@ -87,3 +87,4 @@ Fabio sta finendo i token: ogni chat chiude e salva il pezzo che ha in mano, poi
 Alla ripresa, in quest'ordine: guardare le foto dei giri già finiti, postura più dritta (tema cadute), agganci della bocca (gesti, audio, parlato), voci scelte da Fabio, voti, unione a main un ramo alla volta.
 
 **Correzione dello stesso giorno:** la pausa qui sopra era troppo stretta. Fabio vuole che ogni chat finisca il lavoro in mano e quello già in coda (foto dei giri partiti, difetti noti, incarichi già dati), e solo dopo si fermi. Nessun incarico nuovo dopo questi.
+- **Bambini (scelta di Fabio, 29 dicembre):** restano in giro ma si salvano sempre. Scappano, oppure un genitore o un maestro li porta via. Mai colpiti, investiti o feriti. Lo fa il tema prossimità in `src/bambini-salvi.js`. A Codex cloud e locale: arriveranno proposte di aggancio per `persone.js`, `gente-pista.js`, `scuola-sci.js`, `veicoli.js`, `folla.js`, `movimenti.js`.
