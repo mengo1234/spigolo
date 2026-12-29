@@ -5,6 +5,7 @@ import * as THREE from 'three'
 import { H } from './scala-mobile.js'
 import { vanoScale, SBARCO, TAGLIO } from './vano-scale.js'
 import { attornoValle } from './attorno-valle.js'
+import { sdraio } from './sdraio.js'
 import { materiali, faccia, cuscino, menuMuro, parapetto, rami } from './edile.js'
 
 const PI = Math.PI
@@ -98,7 +99,7 @@ export function* biglietteria(C) {
     const B = 8, x = (t) => 0.62 * Math.sin(Math.PI * Math.min(1, 0.12 + t * 0.88)) ** 0.7 * (1 - 0.35 * t), y = (t) => 0.55 + (H - 0.55) * t, z = (t, u) => 0.09 * Math.sin(t * 6 + k) * u, tela = M.T('tinta', 0x3f5fae, { neve: 0 })
     C.tondo([0, -0.5, 0], [0, H + 0.02, 0], 0.028, M.bianco, 6, 0.012); C.in(1, () => { for (let i = 0; i < B; i++) { const t = i / B, e = (i + 1) / B, q = [[0, y(t), 0], [x(t), y(t) - 0.12, z(t, 1)], [i === B - 1 ? 0.02 : x(e), y(e) - 0.12, z(e, 1)], [0, y(e), 0]]; C.quad(tela, ...q); C.quad(tela, ...q.reverse()) } })
   })
-  C.in(2, () => { for (const [x, g] of [[x1 + 1, 0.25], [x1 + 2.2, -0.2], [x1 + 3.4, 0.1]]) C.entro(x, 0.393, zf + 0.9, g, () => { const tela = M.T('tinta', 0xe9e2cf, { neve: 0 }); for (const l of [-0.3, 0.3]) { C.asta([l, 0.02, 0.55], [l, 0.95, -0.45], 0.05, 0.035, M.miele); C.asta([l, 0.02, -0.5], [l, 0.62, 0.35], 0.05, 0.035, M.miele) } C.asta([-0.3, 0.95, -0.45], [0.3, 0.95, -0.45], 0.05, 0.04, M.miele); C.asta([-0.3, 0.4, 0.42], [0.3, 0.4, 0.42], 0.05, 0.04, M.miele); const q = [[-0.27, 0.42, 0.42], [0.27, 0.42, 0.42], [0.27, 0.36, 0.0], [-0.27, 0.36, 0.0]], r = [[-0.27, 0.36, 0], [0.27, 0.36, 0], [0.27, 0.95, -0.44], [-0.27, 0.95, -0.44]]; for (const v of [q, r]) { C.quad(tela, ...v); C.quad(tela, ...v.reverse()) } }) })
+  C.in(2, () => { const K = { ...M, tela1: M.T('tinta', 0x2f5fa8, { neve: 0 }), tela2: M.T('tinta', 0xeee8d8, { neve: 0 }) }; for (const [x, g] of [[x1 + 1, 0.25], [x1 + 2.2, -0.2], [x1 + 3.4, 0.1]]) C.entro(x, 0.393, zf + 0.9, g, () => sdraio(C, K, 0, 0, 0, K.tela1)) })
   C.impronta((xs + x1 + 1.2) / 2, (muro - 10) / 2, x1 + 1.2 - xs, muro + 10); C.impronta((x0 + xs) / 2, -6.7, xs - x0, 6.6)
   // la sala e il piede delle scale stanno sotto la lastra: lì la neve entra solo dal bordo e muore
   C.impronta((x0 + x1) / 2, (scala + zf + 2.4) / 2, x1 - x0 + 3, zf + 2.4 - scala, 0, true)
