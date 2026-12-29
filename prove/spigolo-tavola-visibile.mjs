@@ -1,0 +1,32 @@
+// La tavola, gli attacchi e gli scarponi si vedono davvero? Si entra dal menu come chi gioca, col tempo vero, e si conta quando la scheda li disegna.
+// node prove/spigolo-tavola-visibile.mjs [dopo]   · PORTA, CHROME, ANGOLO, USCITE; LIMITE = secondi concessi (3)
+// a) dalla copertina: joystick e tavola. b) in partita: pausa, si cambia con gli sci, poi di nuovo la tavola.
+import { mkdirSync } from 'node:fs'
+import puppeteer from 'puppeteer-core'
+const E = process.env, V = process.argv[2] ?? 'dopo', U = `${E.USCITE ?? 'prove/uscite/spigolo-tavola-visibile'}/${V}`, LIMITE = +(E.LIMITE ?? 3); mkdirSync(U, { recursive: true }); let male = 0
+const b = await puppeteer.launch({ executablePath: E.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 600000, args: ['--enable-gpu', `--use-angle=${E.ANGOLO ?? 'd3d11'}`, '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required', '--disable-renderer-backgrounding'] })
+const t0 = Date.now(), ora = (...q) => console.log(((Date.now() - t0) / 1000).toFixed(0) + ' s', ...q)
+try {
+  const p = await b.newPage(); await p.setViewport({ width: 960, height: 540 }); p.setDefaultTimeout(240000); p.on('pageerror', (e) => { male++; console.log('ERRORE', e.message.slice(0, 300)) })
+  await p.goto(`http://127.0.0.1:${E.PORTA ?? 5410}/`, { timeout: 240000 }); await p.waitForFunction('window.__s?.scena?.mondo && document.body.dataset.schermo === "casa" && document.body.dataset.vivo'); ora('copertina')
+  await p.evaluate(() => { // chi disegna davvero: si guarda se la scheda riceve un disegno, non se l'oggetto è acceso
+    const s = __s.scena, r = s.r, suo = r.renderBufferDirect; window.visti = new Map(); window.conta = 0
+    r.renderBufferDirect = function (...q) { const [c, scena, , , o] = q, n = r.info.render.calls; suo.apply(this, q); if (scena && r.info.render.calls > n) visti.set(o, performance.now()) }
+    const giro = s.disegna; s.disegna = function (...q) { conta++; return giro.apply(this, q) }
+    window.pezzi = (che) => { const T = s.tu; if (che === 'tavola') return T.tavola3d ? { tavola: [T.tavola3d.lama], attacchi: T.tavola3d.attacchi, scarponi: T.tavola3d.scarponi.map((q) => q.maglia) } : {}
+      const M = (P, f) => { const L = []; P.traverseVisible((o) => { if (o.isMesh && f(o)) L.push(o) }); return L }; return { sci: T.piedi.flatMap((P) => M(P.userData.sci, () => true)), scarponi: T.piedi.flatMap((P) => M(P, (o) => { for (let q = o; q; q = q.parent) if (q === P.userData.sci) return false; return true })) } }
+    window.segui = (che) => { window.prova = { che, da: performance.now(), q0: conta, primo: {} }; const g = () => { if (window.prova?.che !== che) return; const P = pezzi(che); for (const k in P) if (!prova.primo[k] && P[k].length && P[k].every((o) => visti.get(o) > prova.da)) prova.primo[k] = [+((performance.now() - prova.da) / 1000).toFixed(2), conta - prova.q0]; requestAnimationFrame(g) }; g() }
+    window.adesso = (che) => { const P = pezzi(che), t = performance.now(), L = Object.entries(P); return { pezzi: Object.fromEntries(L.map(([k, v]) => [k, `${v.filter((o) => visti.get(o) > t - 1500).length}/${v.length}`])), tutti: L.length > 0 && L.every(([, v]) => v.length && v.every((o) => visti.get(o) > t - 1500)), attrezzo: __s.S?.d?.attrezzo, quadri: conta - prova.q0, secondi: +((t - prova.da) / 1000).toFixed(1), fila: [s.guardia.fila.length, s.guardia.corso.length] } }
+  })
+  const scegli = async (che) => { await p.evaluate((q) => { const E = document.getElementById('scelta'); E.querySelector('.p-joystick').click(); E.querySelector('.p-' + q).click(); E.querySelector('.via-s').click() }, che) }
+  const guarda = async (nome, che) => {
+    await p.waitForFunction("__s.S?.fase === 'scia' && !document.body.classList.contains('sipario')", { polling: 50 }); await p.evaluate((q) => { visti.clear(); segui(q) }, che); ora(nome, 'in pista')
+    let q; for (let i = 0; i < 80; i++) { await new Promise((r) => setTimeout(r, 250)); q = await p.evaluate((q) => adesso(q), che); if (q.tutti && q.secondi >= LIMITE) break }
+    await p.screenshot({ path: `${U}/${nome}.jpg`, type: 'jpeg', quality: 88 }); const primo = await p.evaluate(() => prova.primo), tardi = Object.values(primo).some(([s]) => s > LIMITE), si = q.tutti && q.attrezzo === che && !tardi; if (!si) male++
+    console.log(si ? 'ok ' : 'NO ', nome, JSON.stringify({ primo, ...q }))
+  }
+  await p.click('#aperta'); await p.waitForFunction("document.body.dataset.schermo === 'scelta'", { timeout: 20000 }); await scegli('tavola'); await guarda('a-copertina-tavola', 'tavola')
+  const cambia = async (che) => { await p.keyboard.press('Escape'); await p.waitForFunction("__s.S?.fase === 'pausa'", { timeout: 15000 }); await p.evaluate(() => document.getElementById('pausaScelta').click()); await p.waitForFunction("document.body.dataset.schermo === 'scelta'", { timeout: 15000 }); await scegli(che) }
+  await cambia('sci'); await guarda('b-cambio-sci', 'sci'); await cambia('tavola'); await guarda('c-cambio-tavola', 'tavola')
+} catch (e) { male++; console.log('ROTTO', e.message.slice(0, 400)) } finally { await b.close() }
+console.log(male ? 'MALE: ' + male : 'tutto a posto'); process.exit(male ? 1 : 0)
