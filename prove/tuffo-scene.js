@@ -25,7 +25,8 @@ function ciglio(tipo) {
     if (q.t > 2.4) trovati.push(q)
   } }
   trovati.sort((a, b) => b.t - a.t)
-  const scelto = trovati.find((q) => {
+  const solito = tipo === 'fonda' && trovati.find((q) => Math.hypot(q.x - 342, q.z - 1560) < 3 && Math.cos(q.r) < -0.9) // sempre lo stesso ciglio, se c'è ancora: finisce contro un masso e le foto si confrontano
+  const scelto = solito || trovati.find((q) => {
     const [X, Z] = arco(q, q.t), sasso = P.roccia(X, Z); if (!(tipo === 'roccia' ? sasso > 0.5 : sasso < 0.15 && m.piste.vicina(X, Z, p).margine < -9) || m.urto(q.x, q.z)) return false
     for (let t = 0.2; t < q.t; t += 0.1) { const [A, B, Y] = arco(q, t); if (Y - m.altezza(A, B) < 26 && m.urto(A, B)) return false } return true })
   console.warn(`cigli ${tipo}: ${trovati.length} oltre 2,4 s; scelto ${scelto ? scelto.t.toFixed(1) + ' s' : 'nessuno'}`)
