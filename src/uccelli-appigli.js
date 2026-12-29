@@ -33,5 +33,11 @@ export function ramo(M, A, r, da = 2, a = 14, u0 = 0.55, u1 = 0.9) {
   }
   return null
 }
+const FUSTO = [0.017, 0.017, 0.017, 0.0155, 0.03]
+/** Sulla corteccia, a t dell'altezza e dalla parte `lato` (radianti nel mondo): il punto vero del fusto; `verso` guarda il legno. */
+export function tronco(M, A, t, lato) {
+  if (A.tipo > 4) return null; const a = lato - A.giro, r = FUSTO[A.tipo] * (t < 0.485 ? 1.02 - 0.47 * (t - 0.045) / 0.44 : 0.55 * Math.max(0, 1 - (t - 0.485) / 0.485)), p = porta(M, A, [Math.sin(a) * r, t, Math.cos(a) * r], [0, 0, 0]), c = porta(M, A, [0, t, 0], [0, 0, 0])
+  return { x: p[0], y: p[1], z: p[2], verso: Math.atan2(c[0] - p[0], c[2] - p[2]), raggio: Math.hypot(c[0] - p[0], c[2] - p[2]), tronco: true, t, lato, A }
+}
 /** Quanto si entra nella chioma in (x, y, z): 0 fuori, 1 sul tronco. */
 export function dentro(M, A, x, y, z) { const t = (y - A.y) / A.h; if (t < 0.02 || t > 1.02) return 0; const largo = A.largo ??= A.h * M.boschi.stazza(A.tipo, A.x, A.z), d = Math.hypot(x - A.x, z - A.z), R = Math.max(0.25, LARGA[A.tipo] * Math.pow(Math.max(0, 1 - t), 0.8) * largo * (t < 0.12 ? 0.3 : 1)); return d < R ? 1 - d / R : 0 }

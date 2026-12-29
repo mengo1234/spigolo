@@ -7,11 +7,12 @@ import { limita, liscio, giro } from './animali-corpo.js'
 import { Disegno, scaricaAnimale } from './animali-disegno.js'
 import { Ombre, IMPRONTA } from './animali-tracce.js'
 import { GRANELLO, NUVOLA } from './spruzzi.js'
-import { SPECIE_UCCELLI, PRIMI } from './uccelli-specie.js'
+import { BOSCO } from './uccelli-bosco.js'
+import { SPECIE_UCCELLI, PRIMI, SECONDI } from './uccelli-specie.js'
 import { Pennuto, ombraSotto } from './uccelli-volo.js'
 import { alberiVicini, cima, ramo, dentro } from './uccelli-appigli.js'
 
-const TAU = Math.PI * 2, SOGLIA = { corvoImperiale: 520, gipeto: 1e9, perniceBianca: 170, cinciaCiuffo: 75 }, VISTA = { corvoImperiale: 520, gipeto: 1300, perniceBianca: 200, cinciaCiuffo: 80 }
+const TAU = Math.PI * 2, SOGLIA = { corvoImperiale: 520, gipeto: 1e9, perniceBianca: 170, cinciaCiuffo: 75, galloForcello: 150, picchioNero: 130, nocciolaia: 190, civettaCapogrosso: 75 }, VISTA = { corvoImperiale: 520, gipeto: 1300, perniceBianca: 200, cinciaCiuffo: 80, galloForcello: 280, picchioNero: 220, nocciolaia: 240, civettaCapogrosso: 140 }
 const dado = (seme) => () => { seme = (seme + 0x6d2b79f5) | 0; let t = Math.imul(seme ^ (seme >>> 15), 1 | seme); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296 }
 const tra = (r, a, b) => a + (b - a) * r()
 
@@ -25,7 +26,7 @@ export class Uccelli {
   }
   async scarica(base) {
     base ??= `${import.meta.env?.BASE_URL ?? '/'}uccelli/`
-    for (const n of PRIMI) try { this.disegno.aggiungi(await scaricaAnimale(n, base), SPECIE_UCCELLI[n]) } catch (e) { console.warn('uccello', n, e.message) }
+    for (const n of [...PRIMI, ...SECONDI]) try { this.disegno.aggiungi(await scaricaAnimale(n, base), SPECIE_UCCELLI[n]) } catch (e) { console.warn('uccello', n, e.message) }
     return this
   }
   togli() { for (const f of this.ascolti) f() }
@@ -46,6 +47,7 @@ export class Uccelli {
     for (let k = 0, n = 0; k < 6000 && n < 44; k++) { const [x, z] = accanto(5, 45), c = M.coperto(x, z); if (c < 0.35 || !this.sgombro(x, z, 4) || !lontano('cinciaCiuffo', x, z, 110)) continue; nuovo('cinciaCiuffo', x, z, 2 + Math.floor(r() * 3)); n++ }
     // il gipeto è uno solo e il suo territorio è tutta la montagna
     this.cime = M.impianti.map((i) => i.monte).filter(Boolean).map((p) => [p[0], p[1]]); const c = this.cime[Math.floor(r() * this.cime.length)]; if (c) nuovo('gipeto', c[0], c[1], 1)
+    this.seminaBosco(accanto, lontano, nuovo)
   }
   /** Uno solo, messo dove si vuole: per le prove e per chi racconta. */
   metti(s, x, z, n = 1, altro = {}) { const g = { s, x, z, x0: x, z0: z, n, acceso: false, lista: [], ...altro }; this.gruppi.push(g); this.accendi(g); return g }
@@ -59,10 +61,10 @@ export class Uccelli {
       if (g.s === 'gipeto') { const m = this.me, lon = Math.hypot(g.x - m.x, g.z - m.z) > 900 || m.x > 9e8; b.x = g.x + (lon ? 0 : 200); b.z = g.z; b.y = this.suolo(b.x, b.z) + 60; this.inAria(b); b.vz = 12 }
       else if (g.s === 'corvoImperiale') { const a = r() * TAU; b.x = g.x + Math.cos(a) * 70; b.z = g.z + Math.sin(a) * 70; b.y = this.suolo(b.x, b.z) + 42; this.inAria(b); b.vx = -Math.sin(a) * 9; b.vz = Math.cos(a) * 9 }
       else if (g.s === 'perniceBianca') { for (let k = 0; k < 20; k++) { const a = r() * TAU, d = Math.sqrt(r()) * (1.5 + g.n); b.x = g.x + Math.cos(a) * d; b.z = g.z + Math.sin(a) * d; if (this.sgombro(b.x, b.z, 2) && g.lista.every((q) => Math.hypot(q.x - b.x, q.z - b.z) > 0.45)) break } this.aTerra(b) }
-      else { const p = this.cercaRamo(b, g.x, g.z, 26); if (!p) continue; this.sulRamo(b, p) }
+      else if (g.s !== 'cinciaCiuffo') { if (!this.nasce(b)) continue } else { const p = this.cercaRamo(b, g.x, g.z, 26); if (!p) continue; this.sulRamo(b, p) }
       this.posa(b, 0); g.lista.push(b); this.lista.push(b)
     }
-    if (!g.lista.length && g.s === 'cinciaCiuffo') { g.acceso = false; g.riprova = this.t + 3 } // il bosco qui non è ancora cresciuto
+    if (!g.lista.length && SPECIE_UCCELLI[g.s].peso < 1) { g.acceso = false; g.riprova = this.t + 3 } // il bosco qui non è ancora cresciuto
   }
   spegni(g) { g.acceso = false; for (const b of g.lista) { const i = this.lista.indexOf(b); if (i >= 0) this.lista.splice(i, 1); if (!b.vivo) g.n = Math.max(0, g.n - 1) } g.lista.length = 0; if (g.x0 !== undefined) { g.x = g.x0; g.z = g.z0 } }
 
@@ -75,8 +77,8 @@ export class Uccelli {
   passo(S, dt, A) { const d = S.d, m = this.me; m.x = d.x; m.z = d.z; m.y = d.y ?? this.suolo(d.x, d.z); m.v = d.v; m.rotta = d.rotta; this.voci = this.mondo.animali?.voci; this.fermi = !!S.demo; this.mosso = true; this.muovi(dt) }
   muovi(dt) {
     dt = Math.min(dt, 0.1); this.t += dt; const m = this.me, C = this.mondo.cielo, n = this.gruppi.length; if (!n) return
-    if ((this.contaCielo = (this.contaCielo ?? 0) - dt) < 0) { this.contaCielo = 0.5; const h = C?.ora?.() ?? 12; this.notte = Math.max(C?.notte ?? 0, h < 7 || h > 17.4 ? 1 : 0, this.mondo.animali?.notte > 0.4 ? 1 : 0); this.riparo = C?.meteo?.() === 'bufera' || (C?.T?.vento ?? 0) > 1.6 || this.notte > 0.5 }
-    for (let q = 0; q < 4; q++) { const g = this.gruppi[this.giroG = ((this.giroG ?? 0) + 1) % n], D = Math.hypot(g.x - m.x, g.z - m.z), s = SOGLIA[g.s]; if (!g.acceso && g.n && D < s && !(g.riprova > this.t)) this.accendi(g); else if (g.acceso && D > s * 1.2 && g.lista.every((b) => Math.hypot(b.x - m.x, b.z - m.z) > s * 1.2)) this.spegni(g) }
+    if ((this.contaCielo = (this.contaCielo ?? 0) - dt) < 0) { this.contaCielo = 0.5; const h = C?.ora?.() ?? 12; this.notte = Math.max(C?.notte ?? 0, h < 7 || h > 17.4 ? 1 : 0, this.mondo.animali?.notte > 0.4 ? 1 : 0); this.bufera = C?.meteo?.() === 'bufera' || (C?.T?.vento ?? 0) > 1.6; this.riparo = this.bufera || this.notte > 0.5; this.h = h; this.scuro = this.notte > 0.5 || h < 7.5 || h > 16.7 }
+    for (let q = 0; q < 4; q++) { const g = this.gruppi[this.giroG = ((this.giroG ?? 0) + 1) % n], D = Math.hypot(g.x - m.x, g.z - m.z), s = SOGLIA[g.s]; if (!g.acceso && g.n && D < s && !(g.riprova > this.t) && (g.s !== 'civettaCapogrosso' || this.scuro)) this.accendi(g); else if (g.acceso && g.s === 'civettaCapogrosso' && !this.scuro && D > 60) this.spegni(g); else if (g.acceso && D > s * 1.2 && g.lista.every((b) => Math.hypot(b.x - m.x, b.z - m.z) > s * 1.2)) this.spegni(g) }
     for (const b of this.lista) {
       b.D = Math.hypot(b.x - m.x, b.z - m.z, (b.y - m.y) * 0.7); b.t += dt; if (!b.vivo) { this.cade(b, dt); continue }
       if (b.paura > 0 && (b.paura -= dt) <= 0) { b.paura = 0; this.fuggi(b) }
@@ -110,12 +112,12 @@ export class Uccelli {
   plana(b, dt, tx, ty, tz, vel, svolta, batte) {
     const C = b.C, ex = tx - b.x, ez = tz - b.z, l = Math.hypot(ex, ez) || 1, vo = Math.max(1, Math.hypot(b.vx, b.vz)), ora = Math.atan2(b.vx, b.vz), w = limita(giro(Math.atan2(ex, ez) - ora) * 1.4, -svolta, svolta); b.w = (b.w ?? 0) + (w - (b.w ?? 0)) * Math.min(1, dt * 2.5); const a = ora + b.w * dt, v = vo + (vel - vo) * Math.min(1, dt * 0.9), su = limita((ty - b.y) * 0.5, -vel * 0.42, vel * 0.30)
     b.vx = Math.sin(a) * v; b.vz = Math.cos(a) * v; b.vy += (su - b.vy) * Math.min(1, dt * 1.5); b.x += b.vx * dt; b.y += b.vy * dt; b.z += b.vz * dt; b.rotta = a; b.v = v; for (let q = 0; q < 1.7; q += 0.2) { const manca = this.suolo(b.x + b.vx * q, b.z + b.vz * q) + 0.8 - b.y; if (manca > 0) { b.vy = Math.max(b.vy, Math.min(15, manca / Math.max(0.15, q))); if (!q) b.y += Math.min(manca, 13 * dt) } } // un muro di roccia davanti: su in tempo
-    if (b.D < 260 && b.y - this.suolo(b.x, b.z) < 30) for (const q of [0, 0.3, 0.6, 0.95]) { const px = b.x + b.vx * q, py = b.y + b.vy * q, pz = b.z + b.vz * q; for (const t of alberiVicini(this.mondo, px, pz, 5, this.alberi)) { const k = dentro(this.mondo, t, px, py, pz); if (k > 0 && (q || b.t > 1)) { if (!q) { const l = Math.hypot(b.x - t.x, b.z - t.z) || 1, e = 6 * dt / l; b.x += (b.x - t.x) * e; b.z += (b.z - t.z) * e } b.w += ((t.x - b.x) * b.vz - (t.z - b.z) * b.vx > 0 ? -1 : 1) * 9 * dt; b.vy += 12 * dt } } } // una chioma davanti: scarta e sale
+    if (b.D < 260 && b.y - this.suolo(b.x, b.z) < 30) for (const q of [0, 0.3, 0.6, 0.95]) { const px = b.x + b.vx * q, py = b.y + b.vy * q, pz = b.z + b.vz * q; for (const t of alberiVicini(this.mondo, px, pz, 5, this.alberi)) { const k = dentro(this.mondo, t, px, py, pz); if (k > 0 && (q || b.t > 1)) { if (!q) { const l = Math.hypot(b.x - t.x, b.z - t.z) || 1, e = (5 + 14 * k) * dt / l; b.y += 7 * k * dt; b.x += (b.x - t.x) * e; b.z += (b.z - t.z) * e } b.w += ((t.x - b.x) * b.vz - (t.z - b.z) * b.vx > 0 ? -1 : 1) * 9 * dt; b.vy += 12 * dt } } } // una chioma davanti: scarta e sale
     const e = Math.min(1, dt * 4); C.rollio += (limita(-Math.atan(v * b.w / 9.81), -0.95, 0.95) - C.rollio) * e; C.becca += (limita(b.vy / v, -0.6, 0.5) * 0.75 - C.becca) * e; C.batte += (batte - C.batte) * Math.min(1, dt * 5); C.coda += (limita(Math.abs(b.w) * 0.8, 0, 0.5) - C.coda) * e; C.indietro += ((b.vy < -2 ? 0.45 : 0) - C.indietro) * e; C.gYaw += (limita(b.w * 0.8, -0.5, 0.5) - C.gYaw) * e; C.gSu += (0 - C.gSu) * e; return Math.hypot(l, ty - b.y)
   }
   /** Una curva morbida da qui a un posatoio, con le ali che frenano: i piedi arrivano esatti. */
   arrivaA(b, p, T, alza = 0) { const V = b.via ??= {}; V.x0 = b.x; V.y0 = b.y; V.z0 = b.z; V.vx = b.vx; V.vy = b.vy; V.vz = b.vz; V.p = p; V.t = 0; V.T = T; V.alza = alza; V.r0 = b.rotta; V.y1 = p.y + b.X.O.alto * b.k; const l = Math.hypot(p.x - b.x, p.z - b.z) || 1; V.fx = (p.x - b.x) / l; V.fz = (p.z - b.z) / l; V.fine = 1.2 * Math.min(1, b.S.velo / 8)
-    const A = alberiVicini(this.mondo, (p.x + b.x) / 2, (p.z + b.z) / 2, l / 2 + 9, this.alberi), n = Math.max(8, Math.ceil(l / (b.S.peso < 0.1 ? 0.15 : 0.6))), q = [0, 0, 0]; for (let i = 1; i < n; i++) { const u = i / n; this.curva(V, u, q); const troppo = u < 0.15 || u > 0.85 ? 0.7 : 0.25; for (const t of A) if (dentro(this.mondo, t, ...q) > troppo) return false } // la curva vera, non la linea dritta
+    const A = alberiVicini(this.mondo, (p.x + b.x) / 2, (p.z + b.z) / 2, l / 2 + 9, this.alberi), n = Math.max(8, Math.ceil(l / (b.S.peso < 0.1 ? 0.15 : 0.6))), q = [0, 0, 0]; for (let i = 1; i < n; i++) { const u = i / n; this.curva(V, u, q); const troppo = u < 0.15 || u > 0.85 ? (b.S.peso < 0.1 || b.S.fitto ? 0.7 : 0.4) : 0.25; for (const t of A) if (!(p.tronco && t.x === p.A.x && t.z === p.A.z) && !(b.posto?.tronco && u < 0.3 && t.x === b.posto.A.x && t.z === b.posto.A.z) && dentro(this.mondo, t, ...q) > troppo) return false } // la curva vera, non la linea dritta
     b.modo = 'arriva'; return true }
   curva(V, u, q) { const a = u * u, h0 = 1 - 3 * a + 2 * a * u, h1 = u - 2 * a + a * u, h2 = 3 * a - 2 * a * u, h3 = a * u - a, T = V.T, f = V.fine * T; q[0] = h0 * V.x0 + h1 * V.vx * T + h2 * V.p.x + h3 * V.fx * f; q[1] = h0 * V.y0 + h1 * V.vy * T + h2 * V.y1 - h3 * 0.4 * T + V.alza * 4 * u * (1 - u) * u; q[2] = h0 * V.z0 + h1 * V.vz * T + h2 * V.p.z + h3 * V.fz * f; return q }
   arriva(b, dt, batte = 0.7) {
@@ -125,7 +127,7 @@ export class Uccelli {
     if (u >= 1) { if (V.p.verso !== undefined) this.sulRamo(b, V.p); else { b.x = V.p.x; b.z = V.p.z; this.aTerra(b); if (b.D < 60 && b.S.peso > 0.2) this.sbuffo(b, 5, 0.9) } b.t = 0; return true } return false
   }
   sulRamo(b, p) { const C = b.C; this.aTerra(b); b.posto = p; b.x = p.x; b.y = p.y + b.X.O.alto * b.k; b.z = p.z; C.presa = p.cima ? 0.9 : limita(1.05 - p.raggio * 3, 0.45, 1); if (!p.cima) b.rotta = this.traverso(b, p) }
-  traverso(b, p) { const a = p.verso + Math.PI / 2; return Math.abs(giro(a - b.rotta)) < Math.PI / 2 ? a : a + Math.PI } // di traverso al ramo, dalla parte da cui arriva
+  traverso(b, p) { if (p.tronco) return p.verso; const a = p.verso + Math.PI / 2; return Math.abs(giro(a - b.rotta)) < Math.PI / 2 ? a : a + Math.PI } // di traverso al ramo, dalla parte da cui arriva
   sbuffo(b, n, forza) { const sp = this.mondo.animali?.sp; if (!sp) return; const y = this.suolo(b.x, b.z); for (let i = 0; i < n; i++) { const a = Math.random() * TAU, q = forza * (0.4 + 0.8 * Math.random()); sp.lancia(b.x + Math.cos(a) * 0.08, y + 0.03, b.z + Math.sin(a) * 0.08, Math.cos(a) * q, q * 1.1, Math.sin(a) * q, i % 3 ? 0.022 : 0.12, i % 3 ? GRANELLO : NUVOLA, y, i % 3 ? 1 : 0.6) } }
   /** Fra due punti c'è aria, senza chiome, muri né terreno? */
   aperto(x, y, z, u, v, w, salta) {
@@ -137,7 +139,7 @@ export class Uccelli {
   scampo(b, mx, mz, lungo, su) { let meglio = -1e9, s = 0; const via = Math.atan2(b.x - mx, b.z - mz), r = Math.random(); for (let i = 0; i < 12; i++) { const a = via + ((i + 1) >> 1) * (i & 1 ? 1 : -1) * 0.42 + 0.3 * (r - 0.5), x = b.x + Math.sin(a) * lungo, z = b.z + Math.cos(a) * lungo, giu = this.suolo(b.x, b.z) - this.suolo(x, z), v = (this.aperto(b.x, b.y + 0.4, b.z, x, Math.max(b.y + su, this.suolo(x, z) + su), z) ? 3 : 0) - Math.abs(giro(a - via)) * 0.7 + limita(giu / lungo, -0.6, 0.6); if (v > meglio) { meglio = v; s = a } } return s }
   /** Non dentro il monte e sopra le cime degli alberi: quanto deve stare alto fra poco. */
   quotaMinima(b, sopra) { const k = 1.6; return Math.max(this.suolo(b.x, b.z), this.suolo(b.x + b.vx * k, b.z + b.vz * k), this.suolo(b.x + b.vx * 2 * k, b.z + b.vz * 2 * k)) + sopra }
-  fuggi(b) { const m = this.me, mx = b.mx ?? m.x, mz = b.mz ?? m.z; b.mx = b.mz = undefined; if (b.modo === 'vola') return; if (b.nome === 'perniceBianca') return this.frullo(b, mx, mz); if (b.nome === 'cinciaCiuffo') { b.scappa = true; b.t = b.dura = 0; return } this.decolla(b, mx, mz); b.g.vola = tra(Math.random, 35, 70) }
+  fuggi(b) { const m = this.me, mx = b.mx ?? m.x, mz = b.mz ?? m.z; b.mx = b.mz = undefined; if (b.modo === 'vola') return; if (b.nome === 'perniceBianca' || b.nome === 'galloForcello') return this.frullo(b, mx, mz); if (b.S.fitto && b.nome !== 'cinciaCiuffo') { b.scappa = true; return } if (b.nome === 'cinciaCiuffo') { b.scappa = true; b.t = b.dura = 0; return } this.decolla(b, mx, mz); b.g.vola = tra(Math.random, 35, 70) }
   decolla(b, mx, mz) { const a = this.scampo(b, mx, mz, 16, 9); this.inAria(b); b.rotta = a; b.vx = Math.sin(a) * 4; b.vz = Math.cos(a) * 4; b.vy = 3.2; b.C.batte = 1; if (b.D < 60) this.verso(b, 'involo'); b.slancio = 2.2; b.w = 0; b.t = 0; b.aLancio = a; if (b.D < 60) this.sbuffo(b, b.posto ? 0 : 8, 1.2) }
 
   // ───────── Il corvo imperiale: in coppia, si rincorrono e si rovesciano in aria; poi giù a cercare avanzi, o in cima a un albero
@@ -178,7 +180,7 @@ export class Uccelli {
     const g = b.g, m = this.me, C = b.C
     if (b.modo === 'arriva') { if (this.arriva(b, dt, 0.1)) this.sbuffo(b, 9, 1.3); return }
     if (b.modo === 'vola') {
-      const fatto = b.t, terra = this.quotaMinima(b, tra(() => 0.5 + 0.5 * Math.sin(b.base), 1.6, 3.4)), batte = fatto < 1.6 ? 1 : Math.sin(fatto * 1.9 + b.base) > -0.1 ? 0.95 : 0.02; if ((b.occhio = (b.occhio ?? 0) - dt) < 0) { b.occhio = 0.35; const a = Math.atan2(b.vx, b.vz); if (!this.aperto(b.x, b.y, b.z, b.x + Math.sin(a) * 22, Math.max(terra, this.suolo(b.x + Math.sin(a) * 22, b.z + Math.cos(a) * 22) + 1.5), b.z + Math.cos(a) * 22)) b.aLancio = this.scampo(b, b.x - Math.sin(b.aLancio), b.z - Math.cos(b.aLancio), 24, 2) }
+      const fatto = b.t, terra = this.quotaMinima(b, tra(() => 0.5 + 0.5 * Math.sin(b.base), ...(b.S.quota ?? [1.6, 3.4]))), batte = fatto < 1.6 ? 1 : Math.sin(fatto * 1.9 + b.base) > -0.1 ? 0.95 : 0.02; if ((b.occhio = (b.occhio ?? 0) - dt) < 0) { b.occhio = 0.35; const a = Math.atan2(b.vx, b.vz); if (!this.aperto(b.x, b.y, b.z, b.x + Math.sin(a) * 22, Math.max(terra, this.suolo(b.x + Math.sin(a) * 22, b.z + Math.cos(a) * 22) + 1.5), b.z + Math.cos(a) * 22)) b.aLancio = this.scampo(b, b.x - Math.sin(b.aLancio), b.z - Math.cos(b.aLancio), 24, 2) }
       this.plana(b, dt, b.x + Math.sin(b.aLancio) * 40, terra, b.z + Math.cos(b.aLancio) * 40, b.S.velo, 1.6, batte); C.diedro = batte < 0.5 ? -0.16 : b.S.diedro
       if (fatto > b.dura) for (let k = 0; k < 5; k++) { const a = b.rotta + tra(Math.random, -0.5, 0.5), d = tra(Math.random, 11, 20), x = b.x + Math.sin(a) * d, z = b.z + Math.cos(a) * d; if (this.sgombro(x, z, 3) && this.pende(x, z) < 0.75 && this.mondo.coperto(x, z) < 0.3 && Math.hypot(x - m.x, z - m.z) > 45 && this.aperto(b.x, b.y, b.z, x, this.suolo(x, z) + 0.3, z)) { if (!this.arrivaA(b, { x, y: this.suolo(x, z), z }, d / 7.5, 0)) continue; if (g.capo === b) { g.x = x; g.z = z } break } }
       if (fatto > b.dura + 14) b.dura = fatto + 2; return
@@ -190,7 +192,7 @@ export class Uccelli {
   frullo(b, mx, mz) { const a = this.scampo(b, mx, mz, 26, 2.5); if (!b.g.lista.some((q) => q.modo === 'vola')) { this.verso(b, 'allarme'); b.g.capo = b } this.verso(b, 'involo'); this.sbuffo(b, b.D < 70 ? 22 : 0, 2.4); this.inAria(b); b.t = 0; b.dura = tra(Math.random, 4.5, 8); b.aLancio = a + tra(Math.random, -0.22, 0.22); b.rotta = b.aLancio; b.vx = Math.sin(a) * 6; b.vz = Math.cos(a) * 6; b.vy = 4.2; b.C.batte = 1; b.w = 0 }
 
   // ───────── La cincia dal ciuffo: non sta ferma un secondo, da un rametto all'altro in voli corti a saltelli
-  cercaRamo(b, x, z, r, lontanoDa) { const M = this.mondo, A = alberiVicini(M, x, z, r, []).filter((a) => a.tipo <= 4 && a.h > 5); for (let k = 0; k < 10 && A.length; k++) { let a = A[Math.floor(Math.random() * A.length)]; const q = A[Math.floor(Math.random() * A.length)]; if (q.tipo >= 3) a = q; const p = ramo(M, a, Math.random, 1.8, 9, 0.6, 0.95); if (!p || p.y < this.suolo(p.x, p.z) + 1.3 || (lontanoDa && Math.hypot(p.x - lontanoDa.x, p.z - lontanoDa.z) < 7) || this.lista.some((c) => c !== b && c.posto && Math.hypot(c.posto.x - p.x, c.posto.y - p.y, c.posto.z - p.z) < 0.25)) continue; if (b.posto || b.modo === 'arriva') { const l = Math.hypot(p.x - b.x, p.y - b.y, p.z - b.z); if (l < 0.8 || l > 16 || !this.aperto(b.x, b.y + 0.1, b.z, p.x, p.y + 0.1, p.z, 0.25)) continue } return p } return null }
+  cercaRamo(b, x, z, r, lontanoDa, { basso = 1.8, alto = 9, u0 = 0.6, u1 = 0.95, oltre = 16, corto = 0.8, grosso = 0 } = {}) { const M = this.mondo, A = alberiVicini(M, x, z, r, []).filter((a) => a.tipo <= 4 && a.h > 5); for (let k = 0; k < 10 && A.length; k++) { let a = A[Math.floor(Math.random() * A.length)]; const q = A[Math.floor(Math.random() * A.length)]; if (q.tipo >= 3) a = q; const p = ramo(M, a, Math.random, basso, alto, u0, u1); if (!p || p.raggio < grosso || p.y < this.suolo(p.x, p.z) + 1.3 || (lontanoDa && Math.hypot(p.x - lontanoDa.x, p.z - lontanoDa.z) < 7) || this.lista.some((c) => c !== b && c.posto && Math.hypot(c.posto.x - p.x, c.posto.y - p.y, c.posto.z - p.z) < 0.25)) continue; if (b.posto || b.modo === 'arriva') { const l = Math.hypot(p.x - b.x, p.y - b.y, p.z - b.z); if (l < corto || l > oltre || !this.aperto(b.x, b.y + 0.1, b.z, p.x, p.y + 0.1, p.z, 0.25)) continue } return p } return null }
   cinciaCiuffo(b, dt) {
     const C = b.C, m = this.me, g = b.g
     if (b.modo === 'arriva') { const u = b.via.t / b.via.T, raffica = Math.sin(b.via.t * 17 + b.base) > -0.25; this.arriva(b, dt, 1); if (b.modo === 'arriva' && u < 0.7) { C.batte = raffica ? 1 : 0; C.aperte = raffica ? 1 : 0.1 } return } // batte a raffiche e chiude le ali fra l'una e l'altra
@@ -229,3 +231,4 @@ export class Uccelli {
     if (D.U.uVento?.value) D.U.uVento.value.w = t; D.finisci(); this.ombre.finisci(); this.visti = suoi
   }
 }
+Object.assign(Uccelli.prototype, BOSCO)
