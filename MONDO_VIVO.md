@@ -33,6 +33,9 @@ Racines diventa un gioco a mondo aperto, come i grandi giochi d'azione ma sugli 
 | `aereo` | `{ stato: 'lancia' o 'rinuncia', perche: 'vento', 'tempo', 'gente' o 'posto', x, y, z, meta }` | regia-montagna |
 | `paracadute` | `{ stato: 'aperto' o 'visto', x, y, z, dist, resta, meta: { x, z } }`: `visto` è il momento di alzare la testa; `resta` = secondi al contatto, `meta` = dove cadrà | regia-montagna |
 | `pacco` | `{ stato, id, x, y, z, dist, contenuto: 'festa', 'precisione', 'indizio' o 'comica', da: 'tu', 'altri' o 'insieme', premio }`. Stati in ordine: `posato` (`forza`), `arriva qualcuno`, `aperto`, `scatola` (`n` da 1 a 5), `prova` (`metri`, `rivale`, `vinta`), `trovato` (arrivi secondo), `portato via`, `tracce` | regia-montagna |
+| `atterraggio` | `{ stato: 'arriva', 'tocca', 'fermo', 'salutato', 'decolla', 'insieme', 'riattacca' o 'tracce', x, y, z, dist, premio }` | regia-montagna (aereo sugli sci) |
+| `mongolfiera` | `{ stato: 'arriva', 'presa', 'scappa', 'atterra', 'zavorra', 'via' o 'sacco', x, y, z, dist, tensione, premio }` | regia-montagna |
+| `bruciatore` | `{ x, y, z, forza }` a ogni fiammata della mongolfiera | regia-montagna |
 | `marmotta` | `{ stato: 'scappa', 'passa', 'presa', 'impigliata' o 'trovata', x, y, z, vx, vy, vz, premio }` | regia-montagna |
 | `fiaccolata` | `{ stato: 'parte', 'accesa' o 'vola', n, x, y, z, premio }` | regia-montagna |
 | `vassoio` | `{ stato: 'preso', 'cade', 'consegnato', 'lasciato' o 'se ne va', restano, x, y, z, premio }` | regia-montagna |
@@ -114,11 +117,11 @@ Basta **una** delle due strade: chiamare `persone.butta(rif, …)`, oppure manda
 **Livelli**: tutti i numeri (quante persone intere, a che distanza cambiano, ogni quanto si muovono, ombre, trame, invitati in più) stanno in `QUALITA` di `src/persone.js`: `leggera`, `media`, `alta`, `ultra`. `persone.qualita('alta')` li cambia mentre si gioca; se c'è `src/qualita.js` si usa il suo `ora.gente` e si ascolta `suCambio`. Le stoffe a 2048 (`public/gente/alta`, 2,9 MB) le scarica solo `ultra` e restano fuori dalla copia per giocare senza rete.
 
 ## Eventi della montagna (`mondo.montagna`, `src/regia-montagna.js`)
-Aereo col pacco, marmotta gonfiabile, fiaccolata, vassoi: uno per volta, con almeno due minuti e mezzo di quiete in mezzo. Mai in Scuola, giro dimostrativo, primi passi e gare; non cominciano durante dialoghi, missioni, inseguimenti, sfide e in seggiovia.
+Aereo col pacco, aereo che atterra, mongolfiera con la fune, marmotta gonfiabile, fiaccolata, vassoi: uno per volta, con almeno due minuti e mezzo di quiete in mezzo. Mai in Scuola, giro dimostrativo, primi passi e gare; non cominciano durante dialoghi, missioni, inseguimenti, sfide e in seggiovia.
 - **Premi e suoni si prendono dal fatto**: nell'ascolto di `vivo.su('pacco', (d) => …)` si mette `d.preso = true` e la regia non dà le monete; `d.suonato = true` e non fa il suono di ripiego. Se nessuno risponde, monete e note le dà lei.
 - Si legge `mondo.montagna.regia.ora?.id` (evento in corso) e `mondo.montagna.aereo.E.volo` (posizione e velocità dell'aereo). `mondo.montagna.parti('aereo')` lo fa partire subito, se qui e adesso si può.
-- Un evento nuovo è `{ id, peso, riposo, adatto(k), inizia(k), passo(dt, k), disegna(dt, camera), attivo, chiudi(), salva(), riprendi(q) }` aggiunto a `eventi`. Resta in `io.record.montagna` solo quello che è a terra.
-- Prove: `node prove/aereo.mjs lanci|esiti|vista|regia|altre|gente|scena`.
+- Un evento nuovo è `{ id, peso, riposo, adatto(k), inizia(k), passo(dt, k), disegna(dt, camera), attivo, chiudi(), salva(), riprendi(q) }` aggiunto a `eventi`. Resta in `io.record.montagna` quello che è a terra e il pacco ancora in volo.
+- Prove: `node prove/aereo.mjs lanci|esiti|vista|regia|altre|neve|gente|scena`.
 
 ## Una scena per volta
 `vivo.occupa(nome, peso)` prima di prendersi schermo, voce o camera; `vivo.lascia(nome)` alla fine. Pesi: incontro 1, rifugio 2, missione 2, arresto 3, finale 4.
