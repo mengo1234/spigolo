@@ -111,7 +111,7 @@ export class Attore {
   }
   /** Che cosa passa in faccia lo decide volto-vivo.js, la voce la mette bocca-parla.js. Qui si aggiunge quello che fanno le mani: chi beve, chi ha bevuto. */
   faccia(dt, C, parla) {
-    const U = C.umore, M = MOSSE, w = this.viso, q = sorso(C.gesto), V = this.volto, fiato = Math.sin(this.g.fiato)
+    const U = C.umore, M = MOSSE, w = this.viso, q = sorso(C.gesto), V = this.volto, fiato = this.g.out.fiato != null ? this.g.out.fiato * 2 - 1 : Math.sin(this.g.fiato) // il petto dei gesti: 1 a polmoni pieni, il vapore esce mentre scende
     const o = V.passo(dt, { umore: U, detto: parla ? C.detto : null, voce: parla ? labbra(C.detto) : null, riga: C.sente, petto: fiato, freddo: C.freddo ?? this.gelo ?? 0.35, fatica: C.fatica ?? (C.fa === 'scia' ? 0.45 : C.fa === 'caduto' ? 0.6 : 0), ride: C.gesto?.nome === 'ride', tocca: C.guarda === 'tu' && this.tace < 14 && C.lontano < 5 })
     w.set(o.w); w[M.sopracciglia] += this.g.out.arco
     if (q.apre) { w[M.apri] = Math.max(w[M.apri] * (1 - q.apre), q.apre * (0.44 + 0.07 * q.inclina * Math.sin(this.t * 7))); w[M.stretta] = Math.max(w[M.stretta], 0.42 * q.apre); w[M.sorriso] *= 1 - 0.8 * q.apre; w[M.broncio] *= 1 - q.apre; o.x.mezzo *= 1 - q.apre } // chi beve apre la bocca prima che arrivi il bordo e la chiude quando se ne va
