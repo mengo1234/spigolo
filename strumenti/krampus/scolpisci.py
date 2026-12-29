@@ -1,7 +1,7 @@
 # python scolpisci.py <chi> <cartella> : la maschera come volume (centimetri; x a destra di chi guarda, y su, z avanti; zero fra le orecchie all'altezza degli occhi).
 # Lascia <chi>-<pezzo>.npz con i volumi: tutto, denti, lingua. Disegno nostro: nessuna maschera vera e' stata ricalcata.
 import numpy as np,torch,sys,os; from facce import FACCE
-chi,DOVE=sys.argv[1],sys.argv[2]; F=FACCE[chi]; H=float(os.environ.get('GRANA','.17')); torch.set_num_threads(12)
+chi,DOVE=sys.argv[1],sys.argv[2]; F=FACCE[chi]; H=float(os.environ.get('GRANA','.17')); torch.set_num_threads(int(os.environ.get("FILI","12")))
 LO=np.array([-20.,-25.,-10.]); N=[int(v/H) for v in (40,46,35)]; ax=[torch.arange(n,dtype=torch.float32)*H+l for n,l in zip(N,LO)]; X,Y,Z=torch.meshgrid(*ax,indexing='ij')
 st=F.get('storta',.4); XS=X+st*torch.sin(Y*.21+F.get('fase',1.))+.25*st*torch.sin(Z*.5+Y*.33); lato=torch.sign(XS); XA=XS.abs(); YA=Y+st*.35*torch.tanh(XS*.4) # il legno non e' mai pari
 su,giu,fro,mas=F.get('cranio',(1,1,1,1)); s3=lambda a,b,v:(lambda t:t*t*(3-2*t))(((v-a)/(b-a)).clamp(0,1)) # il cranio di ognuno: fronte alta o bassa, viso lungo o corto, tempie e mascella larghe o strette
