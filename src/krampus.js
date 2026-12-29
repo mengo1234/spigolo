@@ -4,6 +4,7 @@
 // Gli altri pezzi (corpo, mosse, suoni, villaggio) leggono k.stato, k.fase e gli eventi; qui non si disegna niente.
 import { Banda, CHI, VITA } from './krampus-giornata.js'
 import { durata } from './comparse.js'
+import { SFIDE_NUOVE, SOLI_NUOVI, FRASI_NUOVE, DISCORSI_NUOVI } from './krampus-nuovi.js'
 
 export { CHI, VITA }
 export const SGUARDO = { lontano: 25, nota: 0.35, basta: 1, largo: 0.75, stretto: 0.045, bimbi: 14, pausa: 90, borbotta: 14, insegue: 26, scappa: 38, arriva: 1.7, stordito: 9, quiete: 30 }
@@ -54,9 +55,13 @@ export const SFIDE = {
     '#paura', ['p', 'Davvero? No, davvero? Dillo agli altri quando passi. Chiedi di Lumpi, con la elle.', g('petto', 'felice')], { fa: 'k', che: 'pace', n: 2 }, '>fine',
     '#bis', ['p', 'No, adesso mi vergogno. Fai finta che scappi? Due metri. Uno.', g('gratta', 'triste')], ['bomba', 'Aiuto. Scappo.', g('spalle', 'serio')], ['p', 'Sei una persona buona.', g('petto', 'felice')], { fa: 'k', che: 'pace', n: 2 }, '>fine',
     '#mena', ['p', 'Ah. Di solito a questo punto se ne vanno.', g('gratta', 'preoccupato')], ['p', 'Va bene, piano però, che la maschera è in prestito.', g('calma', 'preoccupato')], { fa: 'k', che: 'mena' } ],
+  ...SFIDE_NUOVE,
 }
 /** Senza nessuno accanto Ploff non ha chi lo traduce: se la cava Bomba. */
 export const DA_SOLO = [{ fa: 'k', che: 'campane', n: 3, pausa: 2 }, ['bomba', 'Non ho capito niente. Però hai una bella voce.', g('spalle', 'sornione')], { fa: 'k', che: 'campane', n: 1, pausa: 1.4 }, { scelte: [['scusa', 'Ciao, eh', 'ciao'], ['pugno', 'Vuoi menarti?', 'mena']], muto: 'ciao' }, '#ciao', { fa: 'k', che: 'campane', n: 1, pausa: 1 }, { fa: 'k', che: 'pace' }, '>fine', '#mena', { fa: 'k', che: 'campane', n: 7, pausa: 1.6 }, { fa: 'k', che: 'mena' }]
+
+/** Quando manca chi gli sta accanto di solito: l'interprete per Ploff, l'altro gemello per i gemelli. */
+export const SOLI = { campane: DA_SOLO, ...SOLI_NUOVI }
 
 /** Una frase sola, detta da lui mentre succede. smette: hai guardato altrove in tempo · scappa: te ne vai · vince, perde: dopo la rissa · rispetto: ormai ti conosce · tifo: gli altri intorno. */
 export const FRASI = {
@@ -67,6 +72,7 @@ export const FRASI = {
   perchta: { smette: ['Così. E dritto con quella schiena.', 'Fila. E copriti il collo.'], scappa: ['Non correre, che sudi e poi prendi freddo!'], vince: ['Così impari. Vieni che ti do un po’ di zuppa.'], perde: ['Guarda che forza. Si vede che a casa mangi.'], rispetto: ['Sei sciupato. Hai mangiato?'], tifo: ['Fuori dal cerchio della zuppa! Menatevi più in là!'] },
   ploff: { smette: null, scappa: null, vince: null, perde: null, rispetto: null, tifo: null },
   lumpi: { smette: ['Ha funzionato! L’ho spaventato con lo sguardo!', 'Mi ha guardato e non è scappato. Contiamolo lo stesso.'], scappa: ['È scappato! Murl, è scappato davvero!'], vince: ['Oddio, ho vinto. Ti sei fatto male? Scusa.'], perde: ['Non dirlo agli altri. Sono tutti qui? Ecco.'], rispetto: ['Ciao! Cioè: trema. Ciao.'], tifo: ['Forza! Non so per chi, ma forza!'] },
+  ...FRASI_NUOVE,
 }
 
 /** Con che umore e quanto forte si dicono le FRASI: 'piano' fra sé, 'normale', 'alta' da qualche metro, 'grido'. */
@@ -91,13 +97,14 @@ export const DISCORSI = [
   { quando: 'fuoco', u: 'triste seccato triste', righe: [['zottel', 'Ho fame.'], ['perchta', 'Hai mangiato adesso.'], ['zottel', 'Ho fame per dopo.']] },
   { quando: 'fuoco', u: 'seccato sornione serio seccato', righe: [['murl', 'Chi ha messo legna bagnata?'], ['vroni', 'Era asciutta. Poi ci si è seduto Zottel.'], ['zottel', 'Ero bagnato io.'], ['murl', 'Allora la prossima volta accendo te.']] },
   { quando: 'fuoco', u: 'serio sornione serio sornione sornione', righe: [['a', 'Domani si riparte?'], ['b', 'Lo dici tutte le sere.'], ['a', 'Perché siamo nomadi.'], ['b', 'Nomadi, sì. Ma chi le sposta le balle di paglia?'], ['a', '…Dopodomani.']] },
+  ...DISCORSI_NUOVI,
 ]
 
 /** Il ponte col gioco. mondo: { quota, pista (pistaDi), posti, vede(x, z), libera(x0, z0, x1, z1): niente in mezzo, bimbi(x, z, r): c'è un bambino, un allievo o un maestro }
  *  gioco: { b(id): quanto ti rispettano −3…3, ricorda(id, n, perche), apri(copione, persone, x, fine): apre un dialogo, manda(tipo, dati) } */
 export class Krampus {
   constructor({ mondo = {}, gioco = {}, caso = Math.random } = {}) {
-    this.M = { libera: () => true, bimbi: () => false, ...mondo }; this.G = { b: () => 0, ricorda() {}, apri: null, manda() {}, ...gioco }; this.caso = caso; this.banda = new Banda({ posti: mondo.posti, quota: mondo.quota, pista: mondo.pista, vede: mondo.vede, caso }); this.t = 0; this.con = null; this.detti = []; this.giaDetto = []; this.fila = null; this.muti = 12; this.prossimo = 20; this.letti = 0; this.quiete = 0
+    this.M = { libera: () => true, bimbi: () => false, ...mondo }; this.G = { b: () => 0, ricorda() {}, apri: null, manda() {}, ...gioco }; this.caso = caso; this.banda = new Banda({ posti: mondo.posti, quota: mondo.quota, pista: mondo.pista, vede: mondo.vede, chi: mondo.chi, caso }); this.t = 0; this.con = null; this.detti = []; this.giaDetto = []; this.fila = null; this.muti = 12; this.prossimo = 20; this.letti = 0; this.quiete = 0
     for (const k of this.L) Object.assign(k, { fase: null, visto_: 0, pausa: 0, detto: null, berretto: false, campane: true, faccia: {}, gesto: null, // le stesse mani di una Comparsa: così il dialogo del gioco li fa parlare senza saperne niente
       dice: (testo, dura) => { k.detto = { testo, t: 0, dura } }, fai: (nome, dura = 1.6, v = 0) => { k.gesto = { nome, t: 0, dura, v } }, senti: (u = {}) => { k.faccia = { sorriso: 0, rabbia: 0, triste: 0, stupore: 0, ...u } }, siGira: (x, z) => { k.gira = Math.atan2(x - k.x, -(z - k.z)) } })
   }
@@ -145,25 +152,28 @@ export class Krampus {
     if (l > SGUARDO.scappa || k.t_ > SGUARDO.insegue) { k.pausa = SGUARDO.pausa; this.frase(k, 'scappa'); return this.lascia(k, 'scappato') }
     if (l > SGUARDO.arriva) { const u = (l - 1.35) / l; this.banda.va(k, { x: k.x + (tu.x - k.x) * u, z: k.z + (tu.z - k.z) * u }, dt, 1.55); return }
     this.banda.volta(k, verso, dt, 2.4); k.v = 0; if (tu.v > 2.2) return // passi e basta: aspetta che ti fermi
-    k.fase = 'faccia'; this.manda('faccia', k); const q = this.L.find((o) => o !== k && !o.muto && !o.nascosto && !o.fermo && o.stato !== 'dorme' && Math.hypot(o.x - k.x, o.z - k.z) < 9), copione = k.muto && !q ? DA_SOLO : SFIDE[k.chi.reazione]
-    const x = { k, r: 0, fa: (che, d) => che === 'k' && this.fa(k, d.che, d) }; if (this.G.apri) this.G.apri(copione, { p: k, ...(q && k.muto ? { q } : {}) }, x, () => { if (k.fase === 'faccia') this.fa(k, 'pace', { n: 0 }) }); else this.fa(k, 'pace', { n: 0 })
+    k.fase = 'faccia'; this.manda('faccia', k); const due = SOLI[k.chi.reazione], Q = due ? this.L.filter((o) => o !== k && !o.muto && !o.nascosto && !o.fermo && o.stato !== 'dorme' && Math.hypot(o.x - k.x, o.z - k.z) < 9 && (!k.chi.gemello || o.id === k.chi.gemello)) : [], q = Q.find((o) => o.id === 'burga') ?? Q[0] /* Ploff lo capisce meglio lei */, copione = due && !q ? due : SFIDE[k.chi.reazione]
+    const x = { k, r: 0, fa: (che, d) => che === 'k' && this.fa(k, d.che, d) }; if (this.G.apri) this.G.apri(copione, { p: k, ...(q ? { q } : {}) }, x, () => { if (k.fase === 'faccia') this.fa(k, 'pace', { n: 0 }) }); else this.fa(k, 'pace', { n: 0 })
   }
   /** Quello che un dialogo può far succedere. Le mosse le fa krampus-mosse.js, ascoltando gli eventi. */
   fa(k, che, d = {}) {
-    if (che === 'pace') { const n = d.n ?? 1; if (n) this.G.ricorda(k.id, n, 'krampus'); k.pausa = SGUARDO.pausa; if (k.berretto) { k.berretto = false; this.manda('rende', k) } this.manda('pace', k); this.lascia(k, 'pace') }
+    if (che === 'pace') { const n = d.n ?? 1; if (n) this.G.ricorda(k.id, n, 'krampus'); k.pausa = SGUARDO.pausa; this.ridai(k); this.manda('pace', k); this.lascia(k, 'pace') }
     else if (che === 'mena') { k.fase = 'rissa'; k.stato = 'rissa'; this.manda('rissa', k, { da: k.id }); this.tifo(k) }
     else if (che === 'park') { k.pausa = SGUARDO.pausa; this.manda('sfidaPark', k); this.lascia(k, 'park'); this.banda.comincia(k, 'park') }
-    else if (che === 'ruba') { k.berretto = true; this.manda('ruba', k) } else if (che === 'rende') { k.berretto = false; this.manda('rende', k) }
+    else if (che === 'ruba') { k.berretto = true; this.manda('ruba', k) } else if (che === 'rende') { k.berretto = false; this.manda('rende', k) } else if (che === 'svita') { k.viti = true; this.manda('svita', k) }
     else this.manda(che, k, d)
   }
   /** Chi fa la rissa dice com'è finita: 'tu' (hai vinto), 'lui', 'niente' (sei scappato o vi siete stancati). */
   finita(id, vince) {
-    const k = this.banda.di(id); if (!k || k.fase !== 'rissa') return; k.pausa = SGUARDO.pausa * 2; this.G.ricorda(k.id, vince === 'tu' ? 2 : vince === 'lui' ? 1 : 0, 'krampus'); if (k.berretto) { k.berretto = false; this.manda('rende', k) } // chi si mena, da queste parti, si è presentato
+    const k = this.banda.di(id); if (!k || k.fase !== 'rissa') return; k.pausa = SGUARDO.pausa * 2; this.G.ricorda(k.id, vince === 'tu' ? 2 : vince === 'lui' ? 1 : 0, 'krampus'); this.ridai(k) // chi si mena, da queste parti, si è presentato
     this.frase(k, vince === 'tu' ? 'perde' : vince === 'lui' ? 'vince' : 'scappa'); if (vince === 'tu') { this.con = null; this.quiete = this.t + SGUARDO.quiete; k.fase = 'stordito'; k.stato = 'stordito'; k.giu = SGUARDO.stordito; k.campane = false; this.manda('stordito', k) } else this.lascia(k, vince)
+    if (k.id !== 'hias') this.banda.dice('finita', { chi: 'hias' }) // i gemelli avevano scommesso
   }
+  /** Quello che ti ha preso torna sempre indietro: il berretto, le viti. */
+  ridai(k) { if (k.berretto) { k.berretto = false; this.manda('rende', k) } if (k.viti) { k.viti = false; this.manda('riavvita', k) } }
   lascia(k, perche) { if (this.con === k) this.con = null; if (perche !== 'smette') this.quiete = this.t + SGUARDO.quiete /* finita con uno, il vicino non ricomincia subito */; k.fase = null; k.fermo = null; k.visto_ = 0; k.campane = true; k.stato = k.prima && k.prima !== 'sfida' ? k.prima : 'siede'; k.meta ??= this.posto(k); this.manda('lascia', k, { perche }) }
   /** Torna a quello che faceva, dal punto in cui è rimasto. */
-  posto(k) { const P = this.banda.P; return k.stato === 'scia' ? (k.l = lim(k.l ?? 0, -8, 8), null) : k.stato === 'dorme' ? P.letti[k.i] : k.stato === 'mangia' ? this.banda.sedia(k) : k.stato === 'siede' || k.stato === 'parla' ? P.fuoco[k.i] : k.perso || k.cerca ? null : k.stato === 'park' ? k.rampa?.ingresso ?? P.fuoco[k.i] : P.arrivo }
+  posto(k) { const P = this.banda.P; return k.stato === 'scia' ? (k.l = lim(k.l ?? 0, -8, 8), null) : k.stato === 'dorme' ? P.letti[k.i] : k.stato === 'mangia' ? this.banda.sedia(k) : k.stato === 'siede' || k.stato === 'parla' ? P.fuoco[k.i] : k.perso || k.cerca ? null : k.stato === 'lavora' ? P.lavori[k.id][0] : k.stato === 'giro' ? P.fuoco[k.i] : k.stato === 'park' ? k.rampa?.ingresso ?? P.fuoco[k.i] : P.arrivo }
   tifo(k) { const L = this.L.filter((q) => q !== k && !q.nascosto && !q.fermo && q.stato !== 'dorme' && Math.hypot(q.x - k.x, q.z - k.z) < 22); this.fila = null; L.slice(0, 3).forEach((q, i) => (q.tifa = this.t + 1.5 + 2.6 * i)); this.manda('tifo', k, { chi: L.map((q) => q.id) }) }
 
   // ───────── parlano fra loro, solo se sei abbastanza vicino da sentirli
@@ -180,7 +190,7 @@ export class Krampus {
     if (this.fila || this.con) return; const a = this.banda.di(e.chi); if (!a || a.muto || !this.sente(a)) return; const vicini = (e.L ?? this.L).filter((k) => k !== a && !k.muto && !k.nascosto && k.stato !== 'dorme' && Math.hypot(k.x - a.x, k.z - a.z) < 14), b = vicini.length ? this.una(vicini) : null
     const chi = (n) => (n === 'a' ? a : n === 'b' ? b : n === 'chi' ? this.banda.di(e.di) : this.banda.di(n)), va = (k) => k && !k.muto && !k.nascosto && k.stato !== 'dorme' && Math.hypot(k.x - a.x, k.z - a.z) < 14
     const L = DISCORSI.filter((D) => D.quando === quando && (!D.di || D.di === e.chi) && (!D.chi || D.chi === e.di) && !this.giaDetto.includes(D) && D.righe.every(([n]) => va(chi(n))) && new Set(D.righe.map(([n]) => chi(n))).size === new Set(D.righe.map(([n]) => n)).size); if (!L.length) return
-    const D = L.find((q) => q.chi || q.di) ?? this.una(L); this.giaDetto.push(D); if (this.giaDetto.length > 9) this.giaDetto.shift(); this.fila = { righe: D.righe.map(([n, t], i) => [chi(n), t, D.u.split(' ')[i]]), i: 0, t: 0.4 }
+    const D = L.find((q) => q.chi || q.di) ?? this.una(L); this.giaDetto.push(D); if (this.giaDetto.length > 18) this.giaDetto.shift(); this.fila = { righe: D.righe.map(([n, t], i) => [chi(n), t, D.u.split(' ')[i]]), i: 0, t: quando === 'finita' ? 4 : 0.4 }
   }
   parlano(dt) {
     const F = this.fila; if (!F || (F.t -= dt) > 0) return; if (this.con || F.i >= F.righe.length) { this.fila = null; return } const [k, testo, u] = F.righe[F.i++]; if (k.stato === 'dorme' || k.nascosto) { this.fila = null; return }

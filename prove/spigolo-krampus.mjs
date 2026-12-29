@@ -7,7 +7,7 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 if (process.argv[2] === 'prima') process.exit(0) // è tutto nuovo
 // prima lo studio (krampus-vivi.mjs): sette corpi nel loro villaggio, senza il resto del gioco. Se la partita cade, le sue foto ci sono già
-const studio = process.env.STUDIO === 'no' ? 0 : spawnSync(process.execPath, ['prove/krampus-vivi.mjs', join(process.env.USCITE ?? 'prove/uscite', 'krampus-studio')], { stdio: 'inherit', timeout: 12 * 60000 }).status ?? 1
+const studio = process.env.STUDIO === 'no' ? 0 : spawnSync(process.execPath, ['prove/krampus-vivi.mjs', join(process.env.USCITE ?? 'prove/uscite', 'krampus-studio')], { stdio: 'inherit', timeout: 12 * 60000, env: { ...process.env, PORTA: '5433' } }).status ?? 1
 const DOVE = join(process.env.USCITE ?? fileURLToPath(new URL('uscite/krampus', import.meta.url)), 'krampus'); mkdirSync(DOVE, { recursive: true }); const errori = [], esiti = {}
 const b = await puppeteer.launch({ executablePath: process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 900000, args: ['--enable-gpu', `--use-angle=${process.env.ANGOLO ?? 'd3d11'}`, '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] })
 try {

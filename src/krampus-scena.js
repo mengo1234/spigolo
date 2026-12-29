@@ -2,9 +2,9 @@
 // Si accende da copione.js quando ci si avvicina, e si aggiorna a ogni quadro dal mondo aperto: anche a piedi, quando la storia tace.
 // La rotta della giornata gira al contrario del giro dei corpi: giro = π − rotta. I corpi stanno in un solo gruppo, coi numeri piccoli, piantato in mezzo al villaggio.
 import * as THREE from 'three'
-import { Krampus } from './krampus.js'
+import { Krampus, CHI } from './krampus.js'
 import { pistaDi, posti } from './krampus-giornata.js'
-import { KrampusCorpo } from './krampus-corpo.js'
+import { KrampusCorpo, KRAMPUS } from './krampus-corpo.js'
 import { Mosse } from './krampus-mosse.js'
 import { Guida } from './krampus-guida.js'
 import { Corpo } from './movimenti.js'
@@ -57,7 +57,7 @@ export class KrampusScena {
   /** H: il Copione (copione.js), che porta con sé palco e mondo. */
   constructor(H) {
     this.H = H; const palco = this.palco = H.scena, M = this.M = H.mondo; this.G = new THREE.Group(); this.G.name = 'krampus'; this.G.position.set(OX, 0, OZ); M.scena.add(this.G); this.vivi = new Map(); this.bimbiQui = []; this.T = {}; this.tuM = { x: 0, y: 0, z: 0, k: 1, testa: {}, petto: {} }; this.piani = POSTI.capanne.map((c) => ({ c, y: pavimento(c, (x, z) => M.altezza(x, z)) }))
-    this.K = new Krampus({ mondo: { quota: (x, z) => M.altezza(x, z), pista: pistaDi(H.vie), posti: posti(), vede: (x, z) => this.vede(x, z), libera: (a, b, x, z) => this.libera(a, b, x, z), bimbi: (x, z, r) => { for (const _ of protetti(M, this.gente(), x, z, r)) return true; return false } },
+    this.K = new Krampus({ mondo: { quota: (x, z) => M.altezza(x, z), pista: pistaDi(H.vie), posti: posti(), chi: CHI.filter((c) => KRAMPUS[c.id]) /* solo chi ha già un corpo */, vede: (x, z) => this.vede(x, z), libera: (a, b, x, z) => this.libera(a, b, x, z), bimbi: (x, z, r) => { for (const _ of protetti(M, this.gente(), x, z, r)) return true; return false } },
       gioco: { b: (id) => H.storia.T.gente?.[id]?.b ?? 0, ricorda: (id, n, che) => H.incontri.ricorda(id, n, che), apri: (...q) => this.apri(...q), manda: (tipo, d) => this.sente(tipo, d) } }); this.K.banda.leggi(H.io.trama?.krampus); this.salvato = 0
   }
   gente() { return this.H.S?.gente?.lista ?? this.H.gente?.lista ?? [] }
