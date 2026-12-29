@@ -142,7 +142,7 @@ export function colbacco(G, C, d, seme = 1) {
   // la falda alzata davanti
   const falda = (u, v, e = 0) => {
     const x = (u-.5)*2, a = x*.92, r = Math.sqrt(Math.max(0,1-x**6))
-    // La piega si annulla alle due estremit‡ e all'attacco sulla fascia.
+    // La piega si annulla alle due estremit√† e all'attacco sulla fascia.
     const piega = .0035*Math.sin(3*x+fase) + .0015*Math.sin(8*x-fase)
     const y = mis(.028+.006*x*x, .040+(.062+piega)*r, v)
     return suTesta(a, versoY(a,y), .0195+.011*Math.sqrt(Math.sin(lim(v,.02,.98)*PI))*r+.006*v+piega*r*v*.55+e)
