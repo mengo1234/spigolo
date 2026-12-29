@@ -12,3 +12,9 @@
 **Misure** (`node prove/mascherine-misure.mjs`: 8 tipi di persona, 6 modelli, 6 caschi più il bimbo, 10 berretti; ferma, testa girata con bocca aperta, che ride). Sugli occhi buco più grande 1,7 mm ed entra 1,9 mm (limite 2). Sulla lana buco 2,7 ed entra 2,9 (limite 3). `node prove/mascherine-vasche.mjs`: ognuno tiene la sua riga anche quando i posti si rimescolano.
 
 **Non fatto**: il segno sulla pelle quando la togli. Va scritto nel disegno della pelle, in `persone-corpo.js`, che sta cambiando con claude/spigolo-figure.
+
+## Coi personaggi nuovi (corpi di claude/spigolo-figure, su main dal 29 alle 18:02)
+- I berretti ora si allargano sul cranio di chi li porta (`calzaLana`): la mascherina alzata e il berretto premuto si allargano con loro (`LANA_VERA` in persone.js, `testa` in corpi-pista.js). Quella sugli occhi no: resta sul naso.
+- La misura veste le persone come nel gioco: col casco non c'è berretto, e la pelle sotto la lana si schiaccia (`orecchieSotto`). Col vestito sbagliato segnava buchi di 3,9 mm che nel gioco non ci sono.
+- Rimisurato: occhi buco 1,4 mm, entra 1,8; lana buco 2,1, entra 2,4.
+- Su main cadono già da sole `berretti-misure` (norvegese largo 190 mm, il minimo è 190) e `capelli-berretti`: vengono dai berretti nuovi, non dalle mascherine.

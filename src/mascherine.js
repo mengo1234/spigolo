@@ -40,7 +40,7 @@ export const taglia = (k, bimbo = false) => bimbo ? 'bimbo' : k < 0.975 ? 'picco
 
 // ───────── Quanto si sposta la spugna, punto per punto del giro: due file (bordo della lente, bordo di fuori)
 export const GIRO = 96
-function scarti(I, P, fuori = new Float32Array(GIRO * 2)) { for (let i = 0; i < GIRO; i++) for (const f of [0, 1]) { let m = -1; for (const e of [-0.3, 0, 0.3]) { const [a, y, r] = I.punto((i + e) / GIRO, f); m = Math.max(m, P(a, y) - I.sotto - r) } fuori[i * 2 + f] = lim(m, -0.02, 0.02) } return fuori }
+function scarti(I, P, fuori = new Float32Array(GIRO * 2)) { for (let i = 0; i < GIRO; i++) for (const f of [0, 1]) { let m = -1; for (const e of [-0.3, 0, 0.3]) { const [a, y, r] = I.punto((i + e) / GIRO, f); m = Math.max(m, P(a, y) - I.sotto - r) } fuori[i * 2 + f] = lim(m, -0.04, 0.02) } return fuori }
 /** Sposta la spugna di un gruppo fatto da occhiali(): solo dove la mascherina sta sugli occhi. */
 export function calza(G, P) {
   const I = G.userData.impronta; if (!I?.punto) return G; const N = scarti(I, P), V = G.userData.calzata, S = V ? N.map((x, i) => x - V[i]) : N; G.userData.calzata = N // si può ricalzare su un'altra testa
