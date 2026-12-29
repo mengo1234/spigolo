@@ -37,7 +37,7 @@ export class HockeyLago {
     return { x: VARCO.x, z: VARCO.z, r: 2.6, prima: 1, nome: 'Entra in partita', figura: 'gara', fai: () => this.entra(m) }
   }
   entra(m) {
-    if (this.tu) return; const P = this.partita, g = P.G[4]; g.tu = true; this.tu = m; const L = this.persone.find((q) => q.g === g); if (L) { L.panca = new Pattinata(g.S.x, g.S.z, g.S.rotta); L.panca.vx = g.S.vx; L.panca.vz = g.S.vz; L.S = L.panca } g.S = m.S; g.tiro = null; g.lato = 1; m.W = {}; m.e = new Float32Array(16)
+    if (this.tu) return; this.dentro = false; this.via = 0; const P = this.partita, g = P.G[4]; g.tu = true; this.tu = m; const L = this.persone.find((q) => q.g === g); if (L) { L.panca = new Pattinata(g.S.x, g.S.z, g.S.rotta); L.panca.vx = g.S.vx; L.panca.vz = g.S.vz; L.S = L.panca } g.S = m.S; g.tiro = null; g.lato = 1; m.W = {}; m.e = new Float32Array(16)
     if (P.fase !== 'ingaggio') P.nuova(); P.punti = [0, 0]; P.tempo = REGOLE.tempo; P.fase = 'ingaggio'; P.da = 0
     m.mano = (F, dt) => this.maniTue(F, dt); m.salto = () => this.tira(12.5); m.colpo = (c) => { if (c.che !== 'spara') return; if (c.giu) this.carica = 0.01; else if (this.carica) { this.tira(8 + 8.5 * this.carica); this.carica = 0 } }
     vivo.manda('hockey', { che: 'entra', x: m.S.x, z: m.S.z, forza: 1 }); this.vita.avviso('Coi blu: si segna nella porta verso monte. Il salto tira o passa dove guardi', 'info', 4200); this.segnapunti(true)
@@ -67,7 +67,7 @@ export class HockeyLago {
   passo(dt, d) {
     const P = this.partita, pronti = this.gruppo.pronto; this.esulta = Math.max(0, this.esulta - dt); this.voce.passo(dt); if (!pronti) return; for (const q of this.persone) { const f = q.p.rif.stato !== 'festa'; if (f && !q.g.tu) { q.g.fuori = true; q.scappa = true } else if (q.scappa && !f) { q.scappa = false; q.S.x = q.p.corpo.x + CAMPO.x; q.S.z = q.p.corpo.z + CAMPO.z; q.S.vx = q.S.vz = 0 } }
     const g = P.G[4]; if (g.tu) { if (this.carica) this.carica = Math.min(1, this.carica + dt / 0.9); P.mazza(g, dt) } P.passo(dt)
-    if (this.tu) { const x = d.x - CAMPO.x, z = d.z - CAMPO.z; this.via = Math.abs(x) > CAMPO.a + 0.3 || Math.abs(z) > CAMPO.b + 0.3 ? (this.via ?? 0) + dt : 0; if (this.via > 6 && P.fase === 'gioca') this.esce(); else this.scrive() } else if (Math.hypot(d.x - VARCO.x, d.z - VARCO.z) < 7 && this.vita.t > (this.poi ?? 0)) { this.poi = this.vita.t + 24; const a = this.persone[3]?.p; if (a) this.voce.di(a, DICE[this.vita.tuoi ? 'entra' : 'guarda'][Math.random() * 2 | 0], 3.2, 1) }
+    if (this.tu) { const x = d.x - CAMPO.x, z = d.z - CAMPO.z; const fuori = Math.abs(x) > CAMPO.a + 0.3 || Math.abs(z) > CAMPO.b + 0.3; if (!fuori) this.dentro = true; this.via = fuori ? (this.via ?? 0) + dt : 0; if (this.via > (this.dentro ? 8 : 25)) this.esce(); else this.scrive() } else if (Math.hypot(d.x - VARCO.x, d.z - VARCO.z) < 7 && this.vita.t > (this.poi ?? 0)) { this.poi = this.vita.t + 24; const a = this.persone[3]?.p; if (a) this.voce.di(a, DICE[this.vita.tuoi ? 'entra' : 'guarda'][Math.random() * 2 | 0], 3.2, 1) }
   }
   * mazze() { for (const L of this.persone) if (L.p.rif.stato === 'festa' && L.p.liv < 4) yield L.e; const m = this.tu; if (m?.conMazza && !m.P.d.caduta) { matriceMazza(m.e, m.W, m.S.x, this.vita.y, m.S.z, m.S.rotta, 1); yield m.e } }
   /** La pettorina segue lo sterno: la stessa terna dello zaino (persone.js, posaCose). */

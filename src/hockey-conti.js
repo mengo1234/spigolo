@@ -112,6 +112,7 @@ export class Partita {
 const W = {}
 /** Sponde e porte per un corpo: dentro o fuori, dalla parte dove si era. Torna quanto forte si è urtato (m/s). S ha x, z, vx, vz. */
 export function fermaCampo(S, x0, z0, resta = 0.2, largo = 0.3, varco = true) {
+  if (varco && Math.abs(S.x - VARCO.x) < 1.1) { const u = S.z - VARCO.z, l = Math.abs(u), m = VARCO.largo / 2 - 0.2; if (l > m && l < 1.3 && Math.abs(S.vx) > 0.2) { S.z -= Math.sign(u) * Math.min(l - m, Math.abs(S.x - x0) * 0.9 + 0.012); if (S.vz * u > 0) S.vz *= 0.8 } } // gli stipiti sono tondi: chi punta al varco un po' storto ci scivola dentro
   let colpo = 0; const via = (nx, nz, q) => { S.x += nx * q; S.z += nz * q; const v = S.vx * nx + S.vz * nz; if (v < 0) { S.vx -= nx * v * (1 + resta); S.vz -= nz * v * (1 + resta); colpo = Math.max(colpo, -v) } }
   sponda(S.x, S.z, W); if (Math.abs(W.d) < largo + 1.6 && !(varco && nelVarco(S.x, S.z))) { const dentro = sponda(x0, z0, { }).d < 0, { nx, nz, d } = W; if (dentro && d > -largo) via(-nx, -nz, d + largo); else if (!dentro && d < largo + 0.12) via(nx, nz, largo + 0.12 - d) }
   for (const s of [-1, 1]) { const X = S.x - CAMPO.x, u = (S.z - CAMPO.z) * s - CAMPO.porta, a = PORTA.largo / 2 + largo - Math.abs(X), b = u + largo * 0.6, c = PORTA.fonda + largo - u; if (a > 0 && b > 0 && c > 0) { const m = Math.min(a, b, c); if (m === a) via(Math.sign(X) || 1, 0, a); else if (m === b) via(0, -s, b); else via(0, s, c) } } return colpo
