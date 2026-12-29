@@ -80,3 +80,11 @@ Restano: un tirante dell'arco entra nel primo cuscino (`src/archi.js`: spostare 
 
 ## Tirante dell'arrivo fuori dai materassi
 Il picchetto di valle a destra stava sulla linea dei cuscini. All'arrivo ora sta a monte, a (mezzo + 2,35; 0,75): il tirante passa a 0,69 m dai materassi (misura in pianta). I materassi non si sono mossi, perché i loro ingombri per gli urti sono in `src/gare-aperte.js`. Vertici invariati (64.190). Visto in partita sul PC (codice db97ca15, 4 foto, nessun errore): il tirante non tocca più i cuscini.
+
+## Oggetti rifiniti (29 dicembre)
+Visto nello studio, non in partita: `node strumenti/turno-pc.mjs oggetti --minuti 5 -- node prove/oggetti-fini.mjs [materassi box seggiola aperta]`. 13 foto, nessun errore.
+- **Cinghie dei materassi**: nastro col cricchetto e il capo che pende, non più listelli.
+- **Materassi**: pieghe, cuciture e telo sporco.
+- **Box**: scritta nitida a 50 cm, righe degli sci e viti.
+- **Seggiola**: sedili a canali cuciti col cordolo nero, poggiapiedi di gomma coi denti.
+- **Restano**: da 50 cm la trama consumata dei sedili è un po' a quadretti; la punta di qualche cinghia finisce tagliata netta sul telo.

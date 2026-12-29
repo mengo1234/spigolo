@@ -1,4 +1,5 @@
 import { GUSCI_MATERIA } from './gusci-materia.js'
+import { distendiPiano, TESI, VESTE } from './vestiti-tesi.js'
 import { pesaManica, polsini } from './maniche-festa.js'
 import { raccordaCalzone } from './strati-gambe.js'
 import { sagomaGamba } from './taglio-gambe.js'
@@ -17,6 +18,7 @@ import { BATTITO, SGUARDO, CORNEA } from './sguardo-gente.js'
 import { MIMICA } from './muscoli-viso.js'
 import { FIBRA } from './fibra-capelli.js'
 import { GIACCHE, taschePiumino } from './giacche-pista.js'
+import { DETTAGLI_CAPI, DETTAGLI_DIVISA, ESERCITO } from './capi-gente.js'
 import { IMPUNTURE } from './tute-tessuto.js'
 import { atlante, caratteri, POSTI_ATLANTE } from './marche.js'
 import { cappucciGiacca } from './cappuccio-giacca.js'
@@ -26,11 +28,13 @@ import { VERTICE as COPRE, NASCOSTO, FRAMMENTO, CASELLA } from './cappuccio-su.j
 import { taglio, taglioPiano, TAGLI, BARBE } from './capelli.js'
 import { ritocca } from './teste.js'
 import { CAPI, cuciCapo } from './sartoria.js'
-import { caricaPezze, foderaGente } from './tute-dettagli.js'
+import { caricaPezze, caricaRifiniture, foderaGente } from './tute-dettagli.js'
+import { GRUPPI } from './rifiniture-pista.js'
 import { BORDI } from './paesaggio-misure.js'
 import { STOFFA } from './pieghe.js'
 import { conFasce, FASCE_MM, inOrdine, raffina, raffinato, semplici, senzaNiente } from './ordine-triangoli.js'
 import { ORLI } from './orli.js'
+import { ACCOSCIATO } from './accosciato.js'
 import { GONNA } from './gonna.js'
 import { mani, GUANTO } from './mani-gente.js'
 import { SCARPE, scarpe, nelMondo, DITA } from './scarpe-gente.js'
@@ -82,7 +86,7 @@ let sarti = null
 function vestiti() {
   return sarti ??= (async () => {
     const p = fuori ? null : caricaPezze(DOVE), d = await caricaCorpi(); if (await daFuori('vestiti')) return d
-    const pezze = await (p ?? caricaPezze(DOVE))
+    const pezze = await (p ?? caricaPezze(DOVE)); Object.assign(VICINI, await caricaRifiniture(DOVE))
     for (const [n, da] of CAPI) { const g = cuciCapo(B, d.pezzi[da], n, d.scala); let q, t = performance.now(); while (!(q = g.next()).done) if (performance.now() - t > FETTA) { await new Promise((r) => setTimeout(r)); t = performance.now() } VICINI[n] = foderaGente(q.value, pezze?.[n]) }
     for (const n of ['mani', 'guanti']) { await new Promise((r) => setTimeout(r)); VICINI[n] = mani(B, d.pezzi[n], RIPOSO, INDICE, n === 'guanti') }
     await new Promise((r) => setTimeout(r)); NUOVI.dotazione = [dotazione(VICINI.giacca, 0), dotazione(prendi1({ n: 'giacca' }, 1), 1), NIENTE, NIENTE] // il cinturone di media distanza sta sulla giacca di media distanza, più larga di quella stirata
@@ -107,7 +111,8 @@ const NUOVI = {} // le teste ritoccate, al posto di quelle del file
 /** Un capo a un livello: dal file, ritoccato, o pettinato dal codice. */
 // oltre i 15 metri le ciocche sarebbero troppo rade: lì tornano i gusci pieni del file (e la barba è quella dipinta sulla pelle)
 const GUSCI = { corti: 'corti', ciuffo: 'corti', lunghi: 'lunghi', caschetto: 'lunghi', ricci: 'ricci', coda: 'coda', raccolti: 'corti', trecce: 'coda' }, TELI = ['lunghi', 'caschetto', 'coda', 'raccolti', 'trecce'] /* questi hanno il loro telo a ogni distanza (telo-capelli.js) */, NIENTE = { i16: [], i8: [], u8: [], i: [], v0: 0, n: 0, i0: 0, m: 0, strato: 7 }
-function prendi1(c, l) { if (l > 1 && BARBE.includes(c.n)) return NIENTE; if (l > 1 && c.disegno === DISEGNO.ciocche && GUSCI[c.n] && !TELI.includes(c.n)) { if (c.lana && c.lana !== 'fascia' && !/lunghi|coda/.test(GUSCI[c.n])) return NIENTE; const z = D.pezzi[GUSCI[c.n]], [v0, n, i0, m] = z.liv[l]; return { i16: B.i16, i8: B.i8, u8: B.u8, i: B.i, v0, n, i0, m, strato: z.strato, disegno: DISEGNO.capelli } }
+const CUCITI = new Set(GRUPPI) // le rifiniture di pista: solo da vicino, e se il loro file manca se ne fa a meno
+function prendi1(c, l) { if (CUCITI.has(c.n)) return !l && VICINI[c.n] || NIENTE; if (l > 1 && BARBE.includes(c.n)) return NIENTE; if (l > 1 && c.disegno === DISEGNO.ciocche && GUSCI[c.n] && !TELI.includes(c.n)) { if (c.lana && c.lana !== 'fascia' && !/lunghi|coda/.test(GUSCI[c.n])) return NIENTE; const z = D.pezzi[GUSCI[c.n]], [v0, n, i0, m] = z.liv[l]; return { i16: B.i16, i8: B.i8, u8: B.u8, i: B.i, v0, n, i0, m, strato: z.strato, disegno: DISEGNO.capelli } }
   if (c.n === 'cappuccio') { const g = NUOVI.cappuccio[l]; return c.disegno === DISEGNO.trapunta ? g.trapunta : g }
   if (c.su && !l && RICUCITI[c.n + c.su]) return RICUCITI[c.n + c.su]; if (SCARPE.includes(c.n)) return scarpe(c.n, l); if (TAGLI[c.n]) return taglio(c.n, l, c.testa, c.seme); if (NUOVI[c.n]?.[l]) return NUOVI[c.n][l]; if (!l && VICINI[c.n]) return VICINI[c.n]; const z = D.pezzi[c.n], [v0, n, i0, m] = z.liv[l]; return { i16: B.i16, i8: B.i8, u8: B.u8, i: B.i, v0, n, i0, m, strato: z.strato } }
 /** Le ossa in ordine: prima i padri. */
@@ -179,14 +184,15 @@ export function* cuciPiano(persone, livello) {
   const corti = SARTO && !livello && persone.length === 1 && raffinato() ? [...FASCE_MM, Infinity].map(() => []) : null // l'ultimo è per l'ombra
   const pos = new Float32Array(nv * 3), nor = new Int8Array(nv * 4), chi = new Uint8Array(nv * 4), uv = new Uint16Array(nv * 2), oss = new Uint8Array(nv * 4), pes = new Uint8Array(nv * 4), idx = nv > 65535 ? new Uint32Array(ni) : new Uint16Array(ni), p = [0, 0, 0], sc = D.scala / 32767; let v = 0, i = 0
   for (const { capi, forma: sua, riga } of persone) { const sopra = Math.max(0, ...capi.map(c => CADE[c.n] ?? 0)); for (const c of capi) {
-    const forma = sua?.donna && (CADE[c.n] || c.n === 'dirndl' || c.n === 'calzoni' && sopra) ? { ...sua, cade: CADE[c.n], gonna: c.n === 'dirndl', sotto: c.n === 'calzoni' ? sopra : 0 } : sua
+    const nome = c.come ?? c.n, forma = sua?.donna && (CADE[nome] || c.n === 'dirndl' || nome === 'calzoni' && sopra) ? { ...sua, cade: CADE[nome], gonna: c.n === 'dirndl', sotto: nome === 'calzoni' ? sopra : 0 } : sua
     if (!serve(c)) continue
     const z = presi.get(c), { v0, n, i0, m } = z, B = z, st = c.sfila && c.stringi && livello > 1 ? [1.440, 1.372, -.034] /* da lontano i triangoli sono grandi: la pelle bucava la camicetta */ : c.stringi
+    const tesi = VESTE.test(c.n) && livello < 3 && !globalThis.STOFFA_PRIMA ? yield* distendiPiano(z, sc, RIPOSO, INDICE) : null
     for (let k = 0; k < n; k++) {
       if (k % 1500 === 1499) yield; const o = (v0 + k) * 22, h = o >> 1, q = v + k; p[0] = B.i16[h] * sc; p[1] = B.i16[h + 1] * sc; p[2] = B.i16[h + 2] * sc; const fuori = (c.n === 'cappuccio' ? 0 : c.gonfia || 0) - (c.n === 'piumino' && livello ? .007 : 0) + (st && Math.abs(p[0]) < .28 ? st[2] * S(st[0], st[1], p[1]) : 0) - (c.sotto ? (.032 + .009 * livello) * S(c.sotto[0], c.sotto[0] + .07, p[1]) * (1 - S(c.sotto[1] - .06, c.sotto[1], p[1])) : 0); if (fuori) for (let a = 0; a < 3; a++) p[a] += B.i8[o + 6 + a] / 127 * fuori
       if (c.cima && p[1] > c.cima) p[1] = c.cima; if (c.fondo && p[1] < c.fondo && Math.abs(p[0]) < .3) { p[1] = c.fondo; p[0] *= .8; p[2] *= .8 }   // costume a vita bassa; camicia che finisce dentro la cintura
       for (let a = 0; a < 3; a++) nor[q * 4 + a] = B.i8[o + 6 + a]
-      if (c.n === 'calzoni') sagomaGamba(p, nor, q * 4)
+      if (nome === 'calzoni') sagomaGamba(p, nor, q * 4)
       if (c.cavallo && p[1] > .38 && p[1] < .88) { const k = (1 - S(.010, .062, Math.abs(p[0]))) * c.cavallo; p[1] += k * (p[1] < .55 ? S(.38, .55, p[1]) : 1 - (p[1] - .55) / .33) }   // il cavallo dei calzoni sta dove sta, non a metà coscia
       if (c.cavallo && p[1] > .36 && p[1] < .67) { const x = Math.abs(p[0]); p[0] -= Math.sign(p[0]) * .040 * S(.36, .50, p[1]) * (1 - S(.54, .665, p[1])) * S(0, .088, x) * (1 - S(.088, .185, x)) } // le cosce in alto si toccano quasi: senza, fra le gambe restava un arco
       if (c.alto && p[1] > .17) { const k = Math.min(1, (p[1] - .17) / .12); p[1] += .085 * k; p[2] += .010 * k; if (c.n === 'scarponi') { const a = Math.sign(p[0]) * .113; p[0] = a + (p[0] - a) * (1 + .26 * k); p[2] = -.004 + (p[2] + .004) * (1 + .20 * k) } }   // a gambe scoperte si vede il gambetto intero, fino a metà polpaccio
@@ -203,7 +209,7 @@ export function* cuciPiano(persone, livello) {
       if (!c.foggia && forma.donna > .5 && !forma.bambino && livello < 3 && p[1] > .76 && p[1] < 1.42 && Math.abs(p[0]) < .26) rigira(p, nor, q * 4, forma)
       if (c.foggia) c.foggia(p); else deforma(p, forma); pos[q * 3] = p[0]; pos[q * 3 + 1] = p[1]; pos[q * 3 + 2] = p[2]
       chi[q * 4] = c.posto + B.u8[o + 9]; chi[q * 4 + 1] = riga; chi[q * 4 + 2] = z.str ? z.str[k] : z.strato + freno; chi[q * 4 + 3] = (z.disegno ?? c.disegno | 0) + 32 * livello
-      uv[q * 2] = B.i16[h + 5] & 65535; uv[q * 2 + 1] = B.i16[h + 6] & 65535; for (let a = 0; a < 4; a++) { oss[q * 4 + a] = B.u8[o + 14 + a]; pes[q * 4 + a] = B.u8[o + 18 + a] }
+      uv[q * 2] = B.i16[h + 5] & 65535; uv[q * 2 + 1] = B.i16[h + 6] & 65535; for (let a = 0; a < 4; a++) { oss[q * 4 + a] = tesi ? tesi.oss[k * 4 + a] : B.u8[o + 14 + a]; pes[q * 4 + a] = tesi ? tesi.pes[k * 4 + a] : B.u8[o + 18 + a] }
       if (c.manicaFesta) pesaManica(latoCalzone, quotaCalzone, zManica, oss, pes, q * 4)
       if (c.cavallo && c.n === 'calzoni') raccordaCalzone(latoCalzone, quotaCalzone, oss, pes, q * 4)
     }
@@ -276,7 +282,7 @@ vec4 cella(int x){ return texelFetch(ossaT, ivec2(x, int(chi.y + .5)), 0); }
 float capoBase(float strato) {
   return strato == 13. && chi.x == ${POSTO.gambe}. ? 3. : strato;
 }
-// gomiti e ginocchia (ossa 15-16, 34-35, 2-3, 6-7): il punto gira attorno al perno tenendo la sua distanza; la punta sporge. Poi la stoffa fa le sue pieghe (pieghe.js)
+${TESI}// gomiti e ginocchia (ossa 15-16, 34-35, 2-3, 6-7): il punto gira attorno al perno tenendo la sua distanza; la punta sporge. Poi la stoffa fa le sue pieghe (pieghe.js)
 void snoda(vec4 a, vec4 b, vec4 c, vec3 n, inout vec3 t, inout vec3 nn){
   if (chi.w > 63.5 || dot(a, a) < 1e-9) return; /* figura nascosta: tutta in un punto, e lì resta, se no fa le strisce */ float tipo = mod(chi.w + .1, 32.) - .1, z = floor(chi.z + .5), strato = z > 254.5 ? 9. : capoBase(mod(z, 16.)); if (tipo > 7.5 && tipo < 8.5 || tipo > 19.5 || tipo > 5.5 && tipo < 6.5) return;
   bool capo = strato < 5.5 || strato > 12.5 && strato < 13.5, da = chi.w < 31.5 && capo && tipo != 7. && tipo != 9. && (strato != 3. || z > 15.5); float s = position.x < 0. ? 1. : 0., wa = 0., wb = 0.; bool br = true; vec4 A = vec4(15. + 19. * s), B = vec4(16. + 19. * s);
@@ -293,12 +299,13 @@ void snoda(vec4 a, vec4 b, vec4 c, vec3 n, inout vec3 t, inout vec3 nn){
       d += f * smoothstep(.3, 1.7, g.w) * exp(-l * l / (ra * ra * .8)) * fuori * fuori * ra * .20; t = mix(t, vec3(dot(m0, pc), dot(m1, pc), dot(m2, pc)) + d, entra); nn = mix(nn, e, entra); }
     if (da) t += normalize(nn) * length(a.xyz) * pSnodo(position, g.xyz, asse, de.xyz, g.w, ra, mor); }
   // l'ala: a braccio alzato il fianco del busto non lo segue (osso 11 = petto, 10 = schiena). Sotto la vita non vale più: l'orlo è del bacino e delle cosce
-  if (capo && strato != 3. && abs(position.x) < .27 && !(strato > 4.5 && strato < 5.5 && position.y < 1.06)) { /* la gonna non è il fianco: col braccio in alto resta alle gambe */ vec4 sp = cella(196 + is); float u = smoothstep(-.35, .6, sp.w); if (u > .01) { vec2 q = vec2(abs(position.x) - abs(sp.x), position.y - sp.y); float k = u * .85 * smoothstep(.88, 1.08, position.y) * smoothstep(-.05, -.13, q.y) * smoothstep(.045, -.02, q.x + .12 * min(0., q.y + .13)); int y = int(chi.y + .5);
+  if (strato < 2.5 && chi.w < 95.5) tesi(is, t, nn); // giacche, piumini e maglioni: src/vestiti-tesi.js
+  else if (capo && strato != 3. && abs(position.x) < .27 && !(strato > 4.5 && strato < 5.5 && position.y < 1.06)) { /* la gonna non è il fianco: col braccio in alto resta alle gambe */ vec4 sp = cella(196 + is); float u = smoothstep(-.35, .6, sp.w); if (u > .01) { vec2 q = vec2(abs(position.x) - abs(sp.x), position.y - sp.y); float k = u * .85 * smoothstep(.88, 1.08, position.y) * smoothstep(-.05, -.13, q.y) * smoothstep(.045, -.02, q.x + .12 * min(0., q.y + .13)); int y = int(chi.y + .5);
     vec4 p1 = vec4(position, 1.), b0 = mix(texelFetch(ossaT, ivec2(30, y), 0), texelFetch(ossaT, ivec2(33, y), 0), smoothstep(1.10, 1.30, position.y)), b1 = mix(texelFetch(ossaT, ivec2(31, y), 0), texelFetch(ossaT, ivec2(34, y), 0), smoothstep(1.10, 1.30, position.y)), b2 = mix(texelFetch(ossaT, ivec2(32, y), 0), texelFetch(ossaT, ivec2(35, y), 0), smoothstep(1.10, 1.30, position.y));
     t = mix(t, vec3(dot(b0, p1), dot(b1, p1), dot(b2, p1)), k); nn = mix(nn, vec3(dot(b0.xyz, n), dot(b1.xyz, n), dot(b2.xyz, n)), k); } }
   if (da) { float h = 0.; if (strato > 2.5 && strato < 3.5) h = pAnca(position, cella(212 + is), mor) * smoothstep(.86, .80, position.y); else if (abs(position.x) < .34) h = pSpalla(position, cella(196 + is), mor) * smoothstep(.34, .29, abs(position.x)) + pVita(position, cella(214), mor) * smoothstep(.24, .20, abs(position.x)); t += normalize(nn) * length(a.xyz) * h; } }
 ${BATTITO}
-${MIMICA}${GONNA}${ORLI}void posa(out vec4 a, out vec4 b, out vec4 c){ a = b = c = vec4(0.); int y = int(chi.y + .5); for (int k = 0; k < 4; k++) if (pesi4[k] > .003) riga3(int(ossa4[k] + .5) * 3, y, pesi4[k], a, b, c);
+${MIMICA}${GONNA}${ORLI}${ACCOSCIATO}void posa(out vec4 a, out vec4 b, out vec4 c){ a = b = c = vec4(0.); int y = int(chi.y + .5); for (int k = 0; k < 4; k++) if (pesi4[k] > .003) riga3(int(ossa4[k] + .5) * 3, y, pesi4[k], a, b, c);
   battito(a,b,c);
   // il livello di dettaglio mostrato sta nell'ultima casella della riga: [adesso, prima, quanto e' entrato, 1]
   vec4 li = texelFetch(ossaT, ivec2(215, y), 0); float L = floor(chi.w / 32. + .01); vDis = 2.; if (li.w > .5) { if (abs(L - li.x) < .5) vDis = li.z >= .99 ? 2. : li.z; else if (abs(L - li.y) < .5 && li.z < .99) vDis = -max(li.z, .02); else a = b = c = vec4(0.); }
@@ -314,6 +321,7 @@ varying vec2 vUvp; varying vec3 vRest; varying float vCav; flat varying vec4 vCh
 ${IMPUNTURE}
 ${LUCE_STOFFA}
 ${GIACCHE}
+${DETTAGLI_CAPI}${DETTAGLI_DIVISA}
 ${FRAMMENTO}
 ${GRUMI}
 vec4 tinta(float k){ vec4 c = texelFetch(tinteT, ivec2(int(vChi.x + vPortato * 49. + k + .5), int(vChi.y + .5)), 0); c.rgb = pow(c.rgb, vec3(2.2)); return c; }
@@ -349,11 +357,12 @@ const COLORE = /* glsl */`
   gStoffa = 0.; bool telo = vChi.x > 44.5 && vChi.x < 46.5, sarto = vCav > -5. && !telo;
   if (!gl_FrontFacing && sarto && vCav < 1.05 && strato < 3 && abs(vRest.x) > .13 && abs(vRest.x) < .52 && vRest.y < 1.45 && vRest.y > .97) discard; // a gomito chiuso o ascella tirata un lembo della manica si rovescia: il rovescio non si deve vedere. Sotto le maniche è il dentro della giacca: senza, ci si vedeva attraverso
   if (strato == 13) { // quello che la sartoria cuce sopra: zip, cursori, linguette. x di traverso 0..1, y in millimetri lungo la striscia
-    float che = floor(vUvp.x * 8.), x = clamp((fract(vUvp.x * 8.) - .02) / .96, 0., 1.), y = vUvp.y * 2000., a = abs(x - .5); vec4 t0 = tinta(0.), t1 = tinta(1.), t2 = tinta(2.); vec3 fo = mix(t0.rgb, t1.rgb, step(1.318, vRest.y)); float px = max(fwidth(y), .001); gStoffa = 1.;
+    float che = floor(vUvp.x * 8.), x = clamp((fract(vUvp.x * 8.) - .02) / .96, 0., 1.), y = vUvp.y * 2000., a = abs(x - .5); vec4 t0 = tinta(0.), t1 = tinta(1.), t2 = tinta(2.); vec3 fo = davantiPista(vRest.y, int(grezza(59.).w * 255. + .5) - 1, t0.rgb, t1.rgb, tinta(3.).rgb); float px = max(fwidth(y), .001); gStoffa = 1.; if (vChi.x == 25.) { vec4 tg = grezza(29.); int mo = int(tg.w * 255. + .5) - 1; float bo; if (mo < 7) t0.rgb = taglioCalzone(t0.rgb, lin(tg), mo, .0006, bo); }
     if (che < .5) { float den = smoothstep(.135, .125, a), na = smoothstep(.17, .155, a) * (1. - den), pu = smoothstep(.03, .02, abs(a - .33)) * step(.38, fract(y / 3.4)) * (1. - smoothstep(1., 2.4, px)), z = fract(y / 2.6 + step(.5, x) * .5), dn = smoothstep(.12, .24, z) * smoothstep(.88, .76, z), fi = 1. - smoothstep(.7, 1.6, px);
       col = fo * .96; col = mix(col, t2.rgb * .55, na); col = mix(col, mix(t2.rgb * .62, t2.rgb * mix(.28, 1.15, dn), fi), den); col *= 1. + .5 * pu; gOcc = 1. - .55 * na; gAlt = (den * dn * fi * .0006 - pu * .0002) * vic; gRuvido = mix(.82, .42, den); gStoffa = 1. - den; }
     else if (che < 1.5) { col = mix(t2.rgb, vec3(.16), .55); gRuvido = .36; gMetallo = .55; gStoffa = 0.; }
     else if (che >= 3.) { col = tessutoCucito(vUvp, t0.rgb, t1.rgb, t2.rgb, gAlt, gRuvido); gAlt *= vic; }
+    else if (y >= 200.) { col = rifinituraTuta(x, y, t0.rgb, t1.rgb, t2.rgb, fo, vChi.x > 24.5 ? 1. : 0., gAlt, gRuvido, gMetallo, gStoffa); gAlt *= vic; }
     else { col = fo * .80; float pu = smoothstep(.018, .010, abs(a - .40)) * step(.38, fract(y / 3.4)) * (1. - smoothstep(1., 2.4, px)); col *= 1. + .7 * pu; gAlt = -pu * .0002 * vic; gRuvido = .8; }
   } else if (tipo == 8) {                                           // la testa: pelle, rasatura, barba, trucco, rossore da freddo
     vec4 v0 = grezza(55.), v1 = grezza(56.); vec3 pe = texture(pelli, vec3(vUvp, floor(v0.x * 4. + .5))).rgb, m = texture(masch, vec3(vUvp, 8.)).rgb; bool occhio = vUvp.x > .2 && vUvp.y > .87, bocca = !occhio && vUvp.y > .615 && vRest.y > 1.55; vec4 t = tinta(0.);
@@ -386,7 +395,7 @@ const COLORE = /* glsl */`
     float o1 = min(min(abs(h - 78.), abs(h - 100.)), abs(h - 40.)), solco = dorso * smoothstep(1.5, .2, o1); gAlt += nocca * .0012 * vi - solco * .0010 * vi; col = mix(col, t1.rgb * (.9 + .2 * n1), nocca * .85); col *= 1. - .35 * solco * vi;
     col = mix(col, t1.rgb * (.62 + .3 * n1 + .18 * n2), palmo); gRuvido = mix(gRuvido, .55, palmo); gAlt += palmo * ((n2 - .5) * .0004 + .0004 * sin(h * .55 + 3. * n1) * smoothstep(12., 40., h)) * vi; // palmo di pelle, grinzoso
     float cu = smoothstep(.10, .02, abs(q - .02)) * smoothstep(12., 16., h); gAlt -= cu * .0009 * vi; col *= 1. - .4 * cu * vi; float filo = smoothstep(.05, .0, abs(abs(q - .02) - .16)) * step(.36, fract(h / 3.4)) * smoothstep(12., 16., h); col = mix(col, col * 1.6 + .05, filo * .5 * vi); // la cucitura sul fianco delle dita
-    col = mix(col, t2.rgb * (.85 + .2 * n2), cint); gAlt += cint * .0014 * vi; if (h < -9.) { float co = sin(h * 1.7); gAlt += co * .0005 * vi; col *= .86 + .1 * co * vi; } float sa = smoothstep(.62, .95, onde(vec2(h * .22, q * 3.5 + vRest.z * 90.)) * .55 + n2 * .45) * dorso * .55; col = mix(col, vec3(.82, .87, .93), sa * smoothstep(60., 110., h) * .5);
+    col = mix(col, t2.rgb * (.85 + .2 * n2), cint); gAlt += cint * .0014 * vi; if (h < -9.) { float co = sin(h * 1.7); gAlt += co * .0005 * vi; col *= .86 + .1 * co * vi; } vec3 gN = vRest * 1000.; float br = onde(vec2(gN.x * .11 + gN.z * .05, gN.y * .11 - gN.z * .08)) * .6 + onde(vec2(gN.x * .37 + gN.z * .21, gN.y * .35 - gN.z * .24)) * .4, sa = smoothstep(.60, .74, br) * dorso; col = mix(col, vec3(.80, .85, .91), sa * smoothstep(60., 110., h) * .42); gRuvido = mix(gRuvido, .86, sa * .6); /* briciole di neve sulle nocche */
   } else if (tipo == 10) { // le scarpe (scarpe-gente.js): uvp.x metri lungo l'anello, uvp.y distanza dalla cucitura sul cuoio, luce sotto le leve sullo scafo
     vec4 t = tinta(0.); col = t.rgb; gRuvido = t.a; float k = vChi.x - 30., y = vRest.y, cu = (vUvp.y - .5) * 40., largo = fwidth(vUvp.x * 1000.) + fwidth(vRest.y * 1000.), vi = 1. - smoothstep(.5, 1.6, largo); bool cuoio = tinta(-k).a > .5; gNorm = vec3(.5, .5, 1.); gOcc = clamp(.62 + y * 3.2, .5, 1.);
     float n1 = onde(vRest.xy * 60. + vRest.z * 40.), n2 = onde(vec2(vRest.x + vRest.z * .7, vRest.y - vRest.z * .4) * 420.), usura = onde(vec2(vUvp.x * 26., y * 34. + 3.)) * .65 + onde(vec2(vUvp.x * 71., y * 83.)) * .35; vec2 lc = vec2(abs(vRest.x) - .117, vRest.z + .0145); float w = lc.x * .247 + lc.y * .969, u = lc.x * .969 - lc.y * .247, mmp = max(fwidth(w), fwidth(y)) * 1000., vv = 1. - smoothstep(.5, 1.6, mmp);
@@ -403,7 +412,8 @@ const COLORE = /* glsl */`
         // il nome sta sulla campitura del fianco (leve-gente.js), basso e lungo come sullo scarpone di chi gioca
         int id = int(grezza(59.).x * 255. + .5) - 1; if (id >= 0 && u > .0 && y < .11) { vec2 s = scritta(id, vec2(-vRest.x / abs(vRest.x) * w, y), vec2(vRest.x > 0. ? -.012 : .012, .047), .090); float q = smoothstep(.25, .75, max(s.r, s.g)); col = mix(col, dot(t.rgb, vec3(.3, .55, .15)) < .22 ? vec3(.8, .82, .84) : vec3(.015), q); } float gra = smoothstep(.80, .84, onde(vec2(vRest.z * 300. + vRest.y * 900., vRest.y * 60. + vRest.x * 40.))) * smoothstep(.12, .05, y); col = mix(col, col * .7 + .16, gra * .5 * vi); gRuvido += .25 * gra * vi; }
     ${GUSCI_MATERIA}
-    float sale = smoothstep(.052, .004, y + .03 * (usura - .5)) * smoothstep(.50, .72, usura + .12 * n2); col = mix(col, vec3(.80, .85, .91), sale * .85); gRuvido = mix(gRuvido, .8, sale); gAlt += sale * .0014 * vv; if (cuoio) col *= 1. - .25 * smoothstep(.095, .03, y); } // neve attaccata in basso, cuoio bagnato
+    // La neve pressata si ferma a chiazze sopra la gomma. Le chiazze stanno nello spazio del piede, non lungo l'anello: lì si stiravano in righe.
+    float fiocco = onde(vec2(w * 62. + y * 21., u * 74. + y * 83.)) * .62 + onde(vec2(w * 171. - y * 60., u * 160. + y * 214.)) * .38; float sale = smoothstep(.049, .006, y + .034 * (fiocco - .5)) * smoothstep(.56, .69, fiocco) * step(.0015, y); col = mix(col, vec3(.78, .83, .90), sale * .78); gRuvido = mix(gRuvido, .86, sale); gMetallo *= 1. - sale; gAlt += sale * .0006 * vv; if (cuoio) col *= 1. - .25 * smoothstep(.095, .03, y); } // neve attaccata in basso, cuoio bagnato
   else if (tipo == 20) { // le ciocche: undici fili per nastro, ognuno finisce dove vuole; radice in ombra, punte schiarite
     float qx = vUvp.x * 32., se = floor(qx), a = clamp((fract(qx) - .02) / .96, 0., .999), v = clamp((fract(vUvp.y * 16.) - .01) / .98, 0., 1.), gru = floor(vChi.x / 5. + .01), k = vChi.x - gru * 5.; vec3 t = pow(texelFetch(tinteT, ivec2(int(gru * 5. + .5), int(vChi.y + .5)), 0).rgb, vec3(2.2)); t = max(t, vec3(.013, .0105, .009)); // il nero vero non è mai nero
     if (k > .5 && k < 1.5) { col = tinta(0.).rgb * (.7 + .4 * abs(sin(a * 22.))); gRuvido = .8; }
@@ -465,7 +475,7 @@ const COLORE = /* glsl */`
         float cu = smoothstep(.0145, .0135, abs(ax - asse)) * smoothstep(.0115, .0125, abs(ax - asse)) * vic * step(.4, fract(vRest.y * 170.)); col = mix(col, t3.rgb * (.86 + .22 * onde(vRest.xy * 320.)) * (1. + .5 * cu), k); gRuvido = mix(gRuvido, .5, k); gAlt += k * .0016; } else if (mag && tipo == 2 && m.g > .5) col *= .8; if (strato == 1 && m.b > .5) col = t1.rgb * .7; }
     if (tipo == 1 || tipo == 3 || strato == 7 && tipo == 0 && vChi.x > 34.5 && vChi.x < 39.5) { vec2 q = mm * vec2(.20, .24); float r = abs(fract(q.x) - .5); float h = sqrt(max(0., .25 - r * r)) * (.7 + .3 * sin((q.y + r * 1.4) * 6.283)); gAlt = h * .0016 * vic * step(float(strato), 6.); col *= mix(1., .72 + .62 * h, vic); gRuvido = .92; gVello = .55; }
     else if (tipo == 5) { float n = onde(vUvp * vec2(420., 110.)) * .55 + onde(vUvp * vec2(900., 260.) + 5.) * .45, g = onde(vRest.xy * 46. + vRest.z * 40.); if (strato < 6) { col = mix(col, t1.rgb, smoothstep(.10, .075, length(vec2(vRest.x, (vRest.y - 1.12) * .55))) * step(0., vRest.z) * step(float(strato), 2.)); } col *= mix(.95, .50 + .55 * n + .35 * g, vic * .6 + .4); gAlt = (n * .0020 + g * .003) * vic; gRuvido = .97; gVello = 1.; gNorm.xy = mix(gNorm.xy, vec2(.5), .6); }
-    else if (tipo == 11) { float n = onde(mm * .16) * .6 + onde(mm * .45) * .4; col *= .75 + .4 * n; gAlt = n * .0006 * vic; gRuvido = .62 + .2 * n; float ri = strato == 4 ? smoothstep(.0, 1., sin(vUvp.x * 160.) * sin(vUvp.y * 160.)) : 0.; col *= 1. + 0. * ri; }
+    else if (tipo == 11) { float n = onde(mm * .16) * .6 + onde(mm * .45) * .4; col *= .75 + .4 * n; gAlt = n * .0006 * vic; gRuvido = .62 + .2 * n; float ri = strato == 4 ? smoothstep(.0, 1., sin(vUvp.x * 160.) * sin(vUvp.y * 160.)) : 0.; col *= 1. + 0. * ri; if (strato == 4 && vChi.x == 20.) cuoioGente(col, max(fwidth(mm.x), fwidth(mm.y)), vic); }
     else if (tipo == 17) { gRuvido = .95; gVello = .5; float n = onde(vRest.xy * 210. + vRest.z * 170.); col *= .88 + .2 * n; gAlt = n * .0004 * vic; }
     else { // la stoffa liscia: due generi (saia da guscio, nylon stropicciato), sempre opachi; la trama si vede finché sta nei pixel, poi diventa ruvidezza
       vec4 modello = grezza(59.); float tessitura, ge = step(.5, modello.z), pm = max(fwidth(mm.x), fwidth(mm.y)), f1 = 1. - smoothstep(.28, .75, pm), f2 = 1. - smoothstep(1.2, 4., pm), n = onde(mm * .035), me = onde(mm * vec2(.62, .17)) * .5 + onde(mm * vec2(.17, .62) + 9.) * .5, cr = 1. - abs(onde(mm * .062 + 3.) + .5 * onde(mm * .15) - .75) * 1.6, sa = sin((mm.x + mm.y) * 3.6), gq = max(smoothstep(.42, .47, abs(fract(mm.x / 6.) - .5)), smoothstep(.42, .47, abs(fract(mm.y / 6.) - .5)));
@@ -473,6 +483,8 @@ const COLORE = /* glsl */`
       else { gAlt = (mix(sa * .00006, gq * .00010, ge) * f1 + mix(.00022, .00062, ge) * cr * f2 + .00055 * onde(mm * vec2(.05, .034))) * vic; tessitura = (.90 + .16 * n) * mix(1., .80 + .40 * me, f2 * .8) * (1. + mix(sa * .10, -gq * .13, ge) * f1); gRuvido = clamp(max(gRuvido, mix(.82, .70, ge)) + .10 * (me - .5), .6, .95); gVello = mix(.30, .10, ge); }
       if (strato < 2 && vChi.x == 15. && (tipo == 0 || tipo == 15))
         giaccaNeve(col,t0.rgb,t1.rgb,t3.rgb,int(modello.w*255.+.5)-1,tipo==15,ge>.5,pm,vic,me,cr,smoothstep(.4,.6,m.g));
+      if (strato == 2 && vChi.x == 15. && (tipo == 0 || tipo == 2)) { vec4 ca = grezza(19.); int q = int(ca.w * 255. + .5); if (q > 0 && q < 4) camiciaGente(col, lin(ca), q, pm, vic, t3.a > .02); }
+      if (strato == 3 && vChi.x == 25. && (tipo == 0 || tipo == 4 || tipo == 19)) { vec4 tg = grezza(29.); int mo = tipo == 0 ? int(tg.w * 255. + .5) - 1 : -1; if (mo < 7) calzoniNeve(col, t0.rgb, lin(tg), mo, pm, vic, me); }
       col *= tessitura;
     }
     if (muso) { vec3 q = vec3(abs(vRest.x), vRest.yz); float oc = length((q - vec3(.058, 1.735, .143)) / vec3(.0185, .0225, .0205)), na = length((q - vec3(0., 1.688, .192)) / vec3(.026, .019, .020)), de = max(abs(q.x - .009) / .0085, max(abs(q.y - 1.583) / .026, (.168 - q.z) / .001)); if (oc < 1. || na < 1.) { col = vec3(.012); gRuvido = oc < 1. ? .06 : .32; gAlt = 0.; gVello = 0.; } else if (de < 1.) { col = lin(grezza(39.)); gRuvido = .3; gAlt = 0.; gVello = 0.; } }
@@ -486,6 +498,7 @@ const COLORE = /* glsl */`
     }
     if (tipo == 19) { // la divisa: sprone più scuro col filetto rosso, banda rossa e filo catarifrangente su busto e maniche, tasche, grado sul petto, fiamma sulla manica; lungo la gamba la banda larga
       vec3 ro = t2.rgb * (.88 + .22 * onde(mm * .5)); float ax = abs(vRest.x), y = vRest.y;
+      if (strato != 13 && int(grezza(59.).x * 255. + .5) == ${ESERCITO}) col = mimeticaGente(col, t1.rgb);
       if (strato == 0 && vCav < 1.02) { bool man = vUvp.y > .645, dav = vRest.z > 0. && !man; float lm = (ax - .21) * .695 - (y - 1.428) * .703 + vRest.z * .149, sp = man ? .075 - lm : -1., b = man ? abs(lm - .205) : abs(y - 1.275), pw = max(fwidth(sp), .0003), pb = max(fwidth(b), .0003);
         col = mix(col, t1.rgb * (.9 + .16 * onde(mm * .035)), smoothstep(-pw, pw, sp)); if (!man && y < 1.24) { float fi = abs(vRest.z + .01) - .040; col = mix(col, t1.rgb, smoothstep(pw, -pw, fi) * step(.10, ax)); }
         col = mix(col, ro, smoothstep(.0032 + pw, .0032 - pw, abs(sp))); gAlt += .0008 * smoothstep(.0045, .001, abs(sp)) * vic; col = mix(col, ro, smoothstep(.020 + pb, .020 - pb, b)); float ca = smoothstep(.0050 + pb, .0050 - pb, abs(b - .0275)); col = mix(col, vec3(.47, .50, .53) * (.92 + .16 * step(.5, fract((mm.x + mm.y) * .5))), ca); gRuvido = mix(gRuvido, .34, ca);
@@ -501,9 +514,9 @@ const COLORE = /* glsl */`
         if (dav) { vec2 q = vec2(ax - .112, y - 1.212), d = abs(q) - vec2(.046, .021), e = abs(vec2(ax - .118, y - .905)) - vec2(.052, .024); float f = min(abs(max(d.x, d.y)), abs(max(e.x, e.y))), g = min(max(d.x, d.y), max(e.x, e.y)); col *= 1. - .45 * smoothstep(.0022, .0006, f); gAlt += .0011 * smoothstep(.001, -.0015, g) * vic; col = mix(col, col * 1.6 + .02, smoothstep(.0009, .0004, abs(g + .0045)) * step(.4, fract((mm.x + mm.y) / 3.4)) * (1. - smoothstep(.8, 2., max(fwidth(mm.x), fwidth(mm.y)))));
           vec2 gr = (vRest.xy - vec2(-.090, 1.352)) / vec2(.021, .030); float m1 = max(abs(gr.x), abs(gr.y)), gw = max(fwidth(gr.x), fwidth(gr.y)); if (m1 < 1.1) { int n = int(grezza(59.).w * 255. + .5); vec3 c = t1.rgb * .6; float v = (gr.y - .62 + abs(gr.x) * .42) / -.34, k = step(0., v) * step(v, float(n)) * step(abs(gr.x), .68) * smoothstep(.30, .20, abs(fract(v) - .42)); c = mix(c, vec3(.74, .75, .77), k); c = mix(c, ro, smoothstep(.86 - gw, .86, m1)); col = mix(col, c, smoothstep(1. + gw, 1. - gw, m1)); gAlt += .0010 * smoothstep(1.05, .95, m1) * vic; } }
         if (man && (ax - .21) * .703 + (y - 1.428) * .695 > .0) { vec2 s = scritta(${POSTI_ATLANTE.indexOf('fiamma')}, vec2(-vRest.z * sign(vRest.x), -lm), vec2(0., -.130), .52); float k = smoothstep(.25, .75, s.r); col = mix(col, vec3(.78, .79, .80), k); col = mix(col, ro, smoothstep(.25, .75, s.g) * (1. - k)); } }
-      else if (strato == 3 && vCav < 1.02) { float b = abs(vRest.z + .012), pb = max(fwidth(b), .0003); float gi = smoothstep(.022, .0, abs(y - .50) - .085) * step(.0, vRest.z); col = mix(col, t1.rgb * .8, gi * .8); col = mix(col, ro, smoothstep(.021 + pb, .021 - pb, b) * step(.13, ax)); } }
+      else if (strato == 3 && vCav < 1.02) { float b = abs(vRest.z + .012), pb = max(fwidth(b), .0003); float gi = smoothstep(.022, .0, abs(y - .50) - .085) * step(.0, vRest.z); col = mix(col, t1.rgb * .8, gi * .8); col = mix(col, ro, smoothstep(.021 + pb, .021 - pb, b) * step(.13, ax)); }  if ((strato == 0 || strato == 3) && vCav < 1.02) divisaGente(col, strato, max(fwidth(mm.x), fwidth(mm.y)), vic); }
     if ((strato == 0 || strato == 1 || strato == 3) && (tipo == 0 || tipo == 15 || tipo == 19)) { ivec4 mk = ivec4(grezza(59.) * 255. + .5); if (mk.x > 0) { int id = mk.x - 1; vec2 s = vec2(0.); float dav = step(0., vRest.z), ax = abs(vRest.x); // il marchio: piccolo sul petto a sinistra, fra le scapole, sulla coscia
-      if (tipo != 19) { if (strato < 3) s = ax > .235 ? vec2(0.) : dav > .5 ? scritta(id, vRest.xy, vec2(.086, 1.352), .135) : mk.y > 0 ? scritta(id, vec2(-vRest.x, vRest.y), mk.y > 2 ? vec2(0., 1.36) : mk.y > 1 ? vec2(0., 1.205) : vec2(0., 1.415), mk.y > 2 ? .40 : .24) : vec2(0.); else if (dav > .5) s = scritta(id, vec2(-vRest.y, vRest.x), vec2(-.70, .125), .13); }
+      if (tipo != 19) { if (strato < 3) s = ax > .235 ? vec2(0.) : dav > .5 ? scritta(id, vRest.xy, vec2(.079, tipo == 15 ? 1.376 : 1.351), .116) : mk.y > 0 ? scritta(id, vec2(-vRest.x, vRest.y), mk.y > 2 ? vec2(0., 1.36) : mk.y > 1 ? vec2(0., 1.205) : vec2(0., 1.415), mk.y > 2 ? .40 : .24) : vec2(0.); else if (dav > .5) s = scritta(id, vec2(-vRest.y, vRest.x), vec2(-.70, .125), .13); }
       else if (strato == 0) s = ax > .235 ? vec2(0.) : dav > .5 ? scritta(id, vRest.xy, vec2(.092, 1.352), .135) : scritta(id, vec2(-vRest.x, vRest.y), vec2(0., 1.362), .40);
       float lu = dot(mix(t0.rgb, t1.rgb, strato < 2 ? smoothstep(.4, .6, m.r) : 0.), vec3(.3, .55, .15)); vec3 in_ = tipo == 19 || lu < .22 ? vec3(.80, .82, .84) : vec3(.012, .013, .016); float k = smoothstep(.25, .75, s.r); col = mix(col, in_, k); col = mix(col, tipo == 19 ? vec3(.5, .01, .02) : in_, smoothstep(.25, .75, s.g) * (1. - k)); gRuvido = mix(gRuvido, .42, k); gStoffa *= 1. - .65 * k; gAlt += k * .0003 * vic; } }
     if (sarto) { // nelle valli delle pieghe è più scuro e più pieno, sui dossi la stoffa è consumata; gli orli hanno due cuciture; dentro c'è la fodera
@@ -555,7 +568,7 @@ export function materiale() {
   m.defines.CON_FERITE = ''
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, comune, { seraLume: sera })
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + VERT).replace('#include <beginnormal_vertex>', 'vec4 oA, oB, oC; posa(oA, oB, oC); vec3 objectNormal = vec3(dot(oA.xyz, normal.xyz), dot(oB.xyz, normal.xyz), dot(oC.xyz, normal.xyz)); vec4 pR = vec4(position, 1.); vec3 nC = normal.xyz; mimica(pR.xyz, nC); copre(pR, nC, oA, oB, oC); objectNormal = vec3(dot(oA.xyz, nC), dot(oB.xyz, nC), dot(oC.xyz, nC)); vec3 vivo = vec3(dot(oA, pR), dot(oB, pR), dot(oC, pR)); snoda(oA, oB, oC, normal.xyz, vivo, objectNormal); drappeggia(oA, normal.xyz, objectNormal, vivo); orla(oA, oB, oC, objectNormal, vivo); imbianca(objectNormal, vivo); vUvp = uvp; { float z = floor(chi.z + .5), k = z > 254.5 ? 0. : floor(z / 16. + .001); vCav = k < .5 ? -9. : (k - 8.) / 6.; vChi = vec4(chi.xy, z > 254.5 ? 255. : z - k * 16., mod(chi.w + .1, 32.) - .1); if (chi.x > 63.5) vChi.x -= 49.; } /* nel terzo numero: la mappa del capo + 16 × quanto il punto sta in una piega (8 = piano, 15 = fodera, 0 = capo senza sartoria) */ vRest = position; if (abs(vChi.w - 8.) < .1) vCav = gMimica;').replace('#include <begin_vertex>', 'vec3 transformed = vivo + soffia();').replace('#include <project_vertex>', `#include <project_vertex>
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + VERT).replace('#include <beginnormal_vertex>', 'vec4 oA, oB, oC; posa(oA, oB, oC); vec3 objectNormal = vec3(dot(oA.xyz, normal.xyz), dot(oB.xyz, normal.xyz), dot(oC.xyz, normal.xyz)); vec4 pR = vec4(position, 1.); vec3 nC = normal.xyz; mimica(pR.xyz, nC); copre(pR, nC, oA, oB, oC); objectNormal = vec3(dot(oA.xyz, nC), dot(oB.xyz, nC), dot(oC.xyz, nC)); vec3 vivo = vec3(dot(oA, pR), dot(oB, pR), dot(oC, pR)); snoda(oA, oB, oC, normal.xyz, vivo, objectNormal); drappeggia(oA, normal.xyz, objectNormal, vivo); orla(oA, oB, oC, objectNormal, vivo); accoscia(oA, oB, oC, objectNormal, vivo); imbianca(objectNormal, vivo); vUvp = uvp; { float z = floor(chi.z + .5), k = z > 254.5 ? 0. : floor(z / 16. + .001); vCav = k < .5 ? -9. : (k - 8.) / 6.; vChi = vec4(chi.xy, z > 254.5 ? 255. : z - k * 16., mod(chi.w + .1, 32.) - .1); if (chi.x > 63.5) vChi.x -= 49.; } /* nel terzo numero: la mappa del capo + 16 × quanto il punto sta in una piega (8 = piano, 15 = fodera, 0 = capo senza sartoria) */ vRest = position; if (abs(vChi.w - 8.) < .1) vCav = gMimica;').replace('#include <begin_vertex>', 'vec3 transformed = vivo + soffia();').replace('#include <project_vertex>', `#include <project_vertex>
       // La coscia che si alza bucherebbe l'orlo della giacca a denti di sega. In cima i calzoni passano sempre dietro: stessa posizione sullo schermo, qualche centimetro più in fondo.
       if (chi.x > 24.5 && chi.x < 29.5 || chi.x < .5 && abs(mod(chi.w + .1, 32.) - 7.1) < .5) { float k = clamp(.05 - mvPosition.z * .009, .06, .19);
         if (chi.x > 24.5 && chi.w < 63.5 && position.y > .52) {
@@ -571,6 +584,6 @@ mat3 getTangentFrame(vec3 eye_pos, vec3 surf_norm, vec2 uv){ vec3 q0 = dFdx(eye_
     s.fragmentShader = s.fragmentShader.replace('void main() {', 'uniform float seraLume;\nvoid main() {').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += diffuseColor.rgb * vec3(1., .62, .32) * seraLume * 1.05 * (.55 + .45 * dot(normal, normalize((viewMatrix * vec4(.35, .8, .3, 0.)).xyz)));') // il lume delle lanterne addosso alla gente
     for (const f of GANCI) f(s)
   }
-  d.onBeforeCompile = (s) => { Object.assign(s.uniforms, comune); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + VERT).replace('#include <begin_vertex>', 'vec4 oA, oB, oC; posa(oA, oB, oC); vec4 pR = vec4(position, 1.); vec3 nC = normal; mimica(pR.xyz, nC); copre(pR, nC, oA, oB, oC); vec3 nR = vec3(dot(oA.xyz, nC), dot(oB.xyz, nC), dot(oC.xyz, nC)), transformed = vec3(dot(oA, pR), dot(oB, pR), dot(oC, pR)); snoda(oA, oB, oC, normal, transformed, nR); drappeggia(oA, normal, nR, transformed); orla(oA, oB, oC, nR, transformed); imbianca(nR, transformed); transformed += soffia() - nR * .012;'); for (const f of GANCI) f.ombra?.(s) }
+  d.onBeforeCompile = (s) => { Object.assign(s.uniforms, comune); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + VERT).replace('#include <begin_vertex>', 'vec4 oA, oB, oC; posa(oA, oB, oC); vec4 pR = vec4(position, 1.); vec3 nC = normal; mimica(pR.xyz, nC); copre(pR, nC, oA, oB, oC); vec3 nR = vec3(dot(oA.xyz, nC), dot(oB.xyz, nC), dot(oC.xyz, nC)), transformed = vec3(dot(oA, pR), dot(oB, pR), dot(oC, pR)); snoda(oA, oB, oC, normal, transformed, nR); drappeggia(oA, normal, nR, transformed); orla(oA, oB, oC, nR, transformed); accoscia(oA, oB, oC, nR, transformed); imbianca(nR, transformed); transformed += soffia() - nR * .012;'); for (const f of GANCI) f.ombra?.(s) }
   m.customProgramCacheKey = () => 'persone'; d.customProgramCacheKey = () => 'personeOmbra'; return { m, d }
 }

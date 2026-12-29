@@ -7,6 +7,7 @@ import { Dialogo } from '../src/dialogo.js'
 import { Comparsa } from '../src/comparse.js'
 import { Vivo } from '../src/vivo.js'
 import { MISSIONI, FINALI } from '../src/trama.js'
+import { STORIE } from '../src/trama-storie.js'
 import { VALQUIETA, PRESENZE, CHIAMATA } from '../src/trama-valquieta.js'
 import { ripara } from '../src/storia.js'
 import { PERSONE } from '../src/personaggi.js'
@@ -88,7 +89,7 @@ for (const [k, chi] of [[0, 'loris'], [1, 'thea']]) {
   const male = []; for (const [k, tr] of [['senza scelta', { ora: { id: 'nastro', tappa: 1, s: 640 } }], ['ramo sbagliato', { ora: { id: 'nastro', tappa: 1, s: 640 }, scelte: { nastro: 1 } }], ['tappa finale', { ora: { id: 'nastro', tappa: 99 }, scelte: { nastro: 0 } }]]) { const G = gioca(nuovo({ fatte: prima('nastro'), ...tr })); if (!G.missione('nastro')) male.push(k) } prova('un punto salvato senza la sua scelta non incastra il capitolo', !male.length, male.join()) }
 
 // ───────── ogni battuta si può sentire
-{ const copioni = [...MISSIONI.filter((m) => !(m.capitolo > 1)).flatMap( /* gli ultimi due capitoli li prova trama-firma.mjs */ (M) => [[M.proposta, `${M.id}/proposta`], ...M.tappe.filter((t) => t.scena).map((t) => [t.scena, M.id, t.se])]), ...Object.entries(FINALI).map(([k, F]) => [F.scena, k]), ...Object.values(PRESENZE).map((P) => [P.dice, P.chi])], morte = [], tutti = []
+{ const copioni = [...MISSIONI.filter((m) => !(m.capitolo > 1) && !STORIE.includes(m)).flatMap( /* gli ultimi due capitoli li prova trama-firma.mjs, le storie personali trama-storie.mjs */ (M) => [[M.proposta, `${M.id}/proposta`], ...M.tappe.filter((t) => t.scena).map((t) => [t.scena, M.id, t.se])]), ...Object.entries(FINALI).map(([k, F]) => [F.scena, k]), ...Object.values(PRESENZE).map((P) => [P.dice, P.chi])], morte = [], tutti = []
   const stati = []; for (const registro of [undefined, 0, 1]) for (const nastro of [undefined, 0, 1]) for (const altro of [0, 1]) for (const fine of [null, 'oro']) for (const visto of [false, true]) for (const fatte of [{}, { timbro: 1, nastro: 1, ladro: 1 }]) stati.push({ scelte: { registro, nastro, fonduta: altro, milo: altro }, fatte, tecnica: altro ? { lama: 1, calma: 1, uovo: 1 } : {}, visto, fine, detto: !!altro })
   for (const [c, nome, se] of copioni) { const visti = new Set()
     for (const x0 of stati) { if (se && !se(x0)) continue; const pila = [[]]; let giri = 0; while (pila.length && giri++ < 200) { const via = pila.pop(), x = { ...x0, scelte: { ...x0.scelte }, fa() {} }, D = new Dialogo(c, { persone: { _: new Comparsa(PERSONE.toni) }, x, tu: {} }); let k = 0; for (let n = 0; n < 300 && !D.finito; n++) { if (D.riga) { visti.add(D.riga.testo); D.avanti() } else if (D.scelta) { const o = D.scelta.opzioni; if (k < via.length) D.scelte(o[via[k++]]); else { o.forEach((_, i) => pila.push([...via, i])); break } } } } }
