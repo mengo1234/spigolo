@@ -17,6 +17,7 @@ import { cuciFuori } from './sarto-fuori.js'
 import { Posa, manda, spegni } from './persone-ossa.js'
 import { vesti, tinteggia, dado } from './persone-guardaroba.js'
 import { fotoRicordo } from './foto-ricordo.js'
+import { adesso, pensa, rifinisci } from './intenzioni.js'
 import { LanciNeve } from './neve-npc.js'
 import { OrmeGente } from './orme-gente.js'
 import { serviBoccone } from './boccone-tavola.js'
@@ -87,7 +88,7 @@ export class Persona {
     this.corpo = new Corpo(new Posa(this.spec.forma, this.spec.scala * (d.scala ?? 1)), seme, d.energia ?? .35 + .6 * ((seme * 7919 % 97) / 97)); const c = this.corpo; c.x = d.x; c.y = d.y ?? 0; c.z = d.z; c.giro = d.giro ?? 0; c.suolo = (x, z) => gruppo.suolo(x, z, this)
     calza(c, this.spec, gruppo)
     this.corpo.posa.brina = !this.spec.nudo && ['sciatore', 'sciatrice', 'maestro', 'montanaro'].includes(d.tipo) && seme % 3 === 0 ? .30 + .35 * ((seme * 13 % 11) / 11) : 0; this.m = { b: 0, coro: false, hey: false, fa: d.fa2, bicchiere: -1, ...d.m }; this.m.libere ??= !d.recita && this.m.bicchiere < 0 && !(d.cose ?? []).some(([l]) => l !== 'T'); this.rif = { id: contaId++, x: 0, y: 0, z: 0, r: .32, alto: 1.7, bambino: this.spec.bambino, stato: 'festa', rifugio: gruppo.nome }
-    this.t = (seme * 37 % 100); this.saluta = 0; this.riposoSaluto = 0; this.allarme = null; this.pieno = .55 + .45 * ((seme * 31 % 17) / 17); this.cose = []; this.s = d.s ?? 0; this.fermo = 0; this.vista = false; this.rientra = 0; if (d.via) { d.via.a(this.s, QUI); c.x = QUI.x; c.z = QUI.z; c.giro = QUI.g; c.y = c.suolo(c.x, c.z) }
+    this.t = (seme * 37 % 100); this.mente = this.cerchio = this.duetto = this.vicini_ = null; this.fa_ = d.fa; this.saluta = 0; this.riposoSaluto = 0; this.allarme = null; this.pieno = .55 + .45 * ((seme * 31 % 17) / 17); this.cose = []; this.s = d.s ?? 0; this.fermo = 0; this.vista = false; this.rientra = 0; if (d.via) { d.via.a(this.s, QUI); c.x = QUI.x; c.z = QUI.z; c.giro = QUI.g; c.y = c.suolo(c.x, c.z) }
   }
   /** Rimette la persona al suo posto, come se niente fosse. */
   aCasa() { const { corpo: c, d } = this; this.gruppo.capo.sfuse.portaAddosso(this); this.m.f = 0; c.leva = c.cade = null; if (d.via) { d.via.a(this.s, QUI); c.x = QUI.x; c.z = QUI.z } else if (Math.hypot(c.x - d.x, c.z - d.z) < 1) this.rientra = 1.2; else { c.x = d.x; c.y = d.y ?? 0; c.z = d.z; c.giro = d.giro ?? 0; c.nuovo = true } c.vx = c.vz = 0; c.posa.piega = c.posa.lato = 0; c.crollo = 0; c.alza = 0; this.rif.stato = 'festa'; this.allarme = null; this.fis = null; this.ritorno = false; if (this.fuga?.riparo) this.fuga.riparo.presi = 0; this.meta = this.amico = this.fuga = this.tiene = this.compagno = null; this.zoppo = false; for (const q of this.cose) { q.via = !!q.persa; if (q.sfusa) { this.gruppo.capo.sfuse.togli(q.sfusa); q.sfusa = null } } }
@@ -133,6 +134,17 @@ function orpelliDi(p) {
 }
 function orpelli(p) { for (const [tipo, lato] of orpelliDi(p)) p.cose.push({ h: p.gruppo.capo.cose.prendi(tipo), lato, tipo }); p.cose = p.cose.filter((q) => q.h) }
 
+/** Il gesto di chi è alla festa, deciso posto e intenzione. this = Persone. */
+function agisce(p, dt, de) {
+  const { corpo: c, m, gruppo: g, d } = p, t = p.t
+  const suo = d.fa, seduto = suo === 'siede'
+  if (seduto && m.fa === 'mangia') return gestoTavola(c, t, m)
+  if (seduto && (m.fa === 'beve' || m.fa === 'parla' && m.bicchiere >= 0)) return gestoSorso(c, t, m, p)
+  if (suo === 'selfie') return fotoRicordo(c, this.t, m)
+  const fa = !g.musica && suo === 'balla' ? 'sta' : p.senzaVetro && (suo === 'beve' || suo === 'brinda') ? 'parla' : suo; if (fa === 'balla') m.sul = !!d.sul; AZIONI[p.fa_ = !g.spaventati && c.mente ? adesso(p, fa) : fa](c, t, m)
+  if (de < 9 && !m.davanti && !seduto && suo !== 'sdraio' && fa !== 'balla' && fa !== 'male') { const q = (1 - (c.mente?.occhio ?? 0)) * liscio(9, 5, de) * liscio(.1, .5, Math.sin(t * .7 + p.seme) * .5 + .6); if (q > .05) c.guarda(HERO.x, HERO.y, HERO.z, q * .8) }
+  if (c.fumo && this.fumo && p.dist < 30 && Math.random() < dt * 7) { c.posa.punto(VA, 'Head', 0, .02, .12); this.nelMondo(g, VA); this.fumo.sbuffa(V.x, V.y, V.z, .045, .13, 2.2, .14, Math.sin(c.giro + g.angolo) * .5, Math.cos(c.giro + g.angolo) * .5) }
+}
 export class Persone {
   constructor(mondo, livello = livelloDi()) {
     this.lanciNeve = new LanciNeve(); this.riparo = new AlRiparo(this)
@@ -259,13 +271,13 @@ export class Persone {
   }
   gesto(p, h, b, coro, hey) {
     const { corpo: c, m, gruppo: g, rif } = p
-    m.b = b; m.coro = coro && g.musica && !g.spaventati; m.hey = hey && g.musica && !g.spaventati; c.fermi = false; c.punte = 0; c.fretta = 1; if (!m.hey) c.aria = 0
+    m.b = b; m.coro = coro && g.musica && !g.spaventati; m.hey = hey && g.musica && !g.spaventati; c.fermi = c.calmo = false; c.punte = 0; c.fretta = 1; if (!m.hey) c.aria = 0
     const st = rif.stato; if (st === 'festa') { if (!this.riparo.pensa(p, h)) this.vive(p, h) } else if (st === 'entra') this.riparo.entra(p, h, AZIONI); else if (st === 'giu') Urto.giu(this, p, h); else this.scappa(p, h)
-    if (rif.stato === 'festa' && m.bicchiere >= 0 && p.d.fa !== 'siede' && !p.d.recita) gestoSorso(c, p.t, m, p, p.d.fa)
+    if (rif.stato === 'festa' && m.bicchiere >= 0 && p.d.fa !== 'siede' && !p.d.recita) { const M = c.mente; gestoSorso(c, p.t, m, p, M ? p.fa_ : p.d.fa); if (M?.tra < 1) M.raccorda(c, 0) }
     this.riparo.gesto(p, h)
     const voce = st === 'festa' && labbra(rif)
     if (voce) c.T[B.bocca] = .74 * voce.apertura
-    c.quadro(h, -1)
+    c.mente?.ultima.set(c.T); c.quadro(h, -1)
   }
   /** La vita normale: la sua attività, chi arriva da salutare, la strada da fare. */
   vive(p, dt) {
@@ -276,18 +288,15 @@ export class Persone {
     if ((alPosto || p.arrivoTavola && !p.rientra && d.fa === 'siede') && rientroTavola(p, dt)) return
     if (d.recita) { p.saluta = 0; d.recita(p, dt, this); return } // chi segue un copione suo (follie.js)
     if (d.via) this.cammina(p, dt); else { c.vx = c.vz = 0 }
-    p.riposoSaluto -= dt; p.saluta -= dt; const dx = g.eroe.x - c.x, dz = g.eroe.z - c.z, de = Math.hypot(dx, dz), libero = d.fa !== 'selfie' && !d.via && !m.davanti && d.fa !== 'siede' && d.fa !== 'abbraccio' && d.fa !== 'sdraio' && d.fa !== 'male' && d.fa !== 'scigrappa' && d.fa !== 'fisa' && d.fa !== 'dj' && d.fa !== 'gioca' && d.fa !== 'brinda' && d.fa !== 'angelo' && !d.sul
-    if (libero && de < 5.5 && p.riposoSaluto <= 0 && g.accolti < 4) invita(p, this.t)
+    p.riposoSaluto -= dt; p.saluta -= dt; const dx = g.eroe.x - c.x, dz = g.eroe.z - c.z, de = Math.hypot(dx, dz), fa = d.fa
+    if (de < 5.5 && p.riposoSaluto <= 0 && g.accolti < 4 && fa !== 'selfie' && !d.via && !m.davanti && fa !== 'siede' && fa !== 'abbraccio' && fa !== 'sdraio' && fa !== 'male' && fa !== 'scigrappa' && fa !== 'fisa' && fa !== 'dj' && fa !== 'gioca' && fa !== 'brinda' && fa !== 'angelo' && !d.sul) invita(p, this.t)
     if (this.t - (g.ultimoSaluto ?? -99) > 9) g.accolti = 0
     HERO.x = g.eroe.x; HERO.y = g.eroe.y + 1.5; HERO.z = g.eroe.z
-    if (p.saluta > 0) return accogli(p, dt, HERO)
+    if (p.saluta > 0) { p.fa_ = fa; return accogli(p, dt, HERO) }
+    const calmi = !g.spaventati && !!g.gente; if (calmi) pensa(p, this.t, dt)
     tornaAlPosto(p, dt)
-    if (d.fa === 'siede' && m.fa === 'mangia') return gestoTavola(c, t, m)
-    if (d.fa === 'siede' && (m.fa === 'beve' || m.fa === 'parla' && m.bicchiere >= 0)) return gestoSorso(c, t, m, p)
-    if (d.fa === 'selfie') return fotoRicordo(c, this.t, m)
-    const fa = !g.musica && d.fa === 'balla' ? 'sta' : p.senzaVetro && (d.fa === 'beve' || d.fa === 'brinda') ? 'parla' : d.fa; if (fa === 'balla') m.sul = !!d.sul; AZIONI[fa](c, t, m)
-    if (de < 9 && !m.davanti && d.fa !== 'siede' && d.fa !== 'sdraio' && fa !== 'balla' && fa !== 'male') { const q = liscio(9, 5, de) * liscio(.1, .5, Math.sin(t * .7 + p.seme) * .5 + .6); if (q > .05) c.guarda(HERO.x, HERO.y, HERO.z, q * .8) }
-    if (c.fumo && this.fumo && p.dist < 30 && Math.random() < dt * 7) { c.posa.punto(VA, 'Head', 0, .02, .12); this.nelMondo(g, VA); this.fumo.sbuffa(V.x, V.y, V.z, .045, .13, 2.2, .14, Math.sin(c.giro + g.angolo) * .5, Math.cos(c.giro + g.angolo) * .5) }
+    agisce.call(this, p, dt, de)
+    if (calmi) rifinisci(p, dt)
   }
   nelMondo(g, q) { return V.set(q.x, q.y, q.z).applyMatrix4(g.G.matrixWorld) }
   /** Segue la sua strada a passo d'uomo, si ferma alle soste, riparte. */
