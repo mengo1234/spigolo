@@ -25,6 +25,12 @@ window.scene = async (celle, colonne, w, h) => {
     for (let t = 0; t < fino; t += 1 / 30) { C.passo(1 / 30); a.passo(1 / 30, C, mondo, tu, null) } inquadra(a, az, d, giu, fov, w, h); g.drawImage(r.domElement, i % colonne * w, Math.floor(i / colonne) * h); g.fillText(`${id} ${typeof umore === 'string' ? umore : ''} ${frase ? 'parla' : ''}`, i % colonne * w + 6, Math.floor(i / colonne) * h + 17); console.log('foto', i, Math.round(performance.now() - T0))
   } return F.toDataURL('image/jpeg', .93)
 }
+/** Di chi è un punto della foto: spegne una maglia alla volta e dice quali cambiano il riquadro (x, y, largo, alto della cella). */
+window.dichi = async (id, az, [x, y, l, h]) => {
+  const a = await prendi(id), C = new Comparsa(a.chi, { x: 0, z: 0, rotta: Math.PI, guarda: tu }); C.lontano = .8; for (const q of Object.values(ATTORI)) q.s.gruppo.visible = q === a; for (let i = 0; i < 24; i++) { C.passo(1 / 30); a.passo(1 / 30, C, mondo, tu, null) }
+  const F = document.createElement('canvas'), g = F.getContext('2d', { willReadFrequently: true }); F.width = l; F.height = h; const foto = () => { inquadra(a, az, .8, .24, 30, 480, 640); g.drawImage(r.domElement, -x, -y); return g.getImageData(0, 0, l, h).data }, prima = foto(), M = [], O = []; a.s.gruppo.traverseVisible((m) => { if (m.isMesh) M.push(m) })
+  for (const m of M) { const v = m.layers.mask; m.layers.mask = 0; const d = foto(); m.layers.mask = v; let t = 0; for (let i = 0; i < d.length; i++) t += Math.abs(d[i] - prima[i]); if (t > l * h) O.push([(m.name || '?') + ' in ' + (m.parent?.name || m.parent?.type) + ' ' + [].concat(m.material).map((q) => q.name || q.type).join('+'), Math.round(t / l / h)]) } return O.sort((p, q) => q[1] - p[1])
+}
 /** Quanti ms costa un personaggio a quella distanza, 1280x720: la mediana di tre misure con lui meno quella senza. */
 window.costo = async (id, d, n = 40) => {
   const a = await prendi(id); for (const q of Object.values(ATTORI)) q.s.gruppo.visible = q === a; const C = new Comparsa(a.chi, { x: 0, z: 0, rotta: Math.PI, guarda: tu }); C.lontano = d; for (let i = 0; i < 20; i++) { C.passo(1 / 30); a.passo(1 / 30, C, mondo, tu, null) }
