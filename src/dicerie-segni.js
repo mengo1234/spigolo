@@ -53,7 +53,7 @@ function attori(P, W) { const L = W.gente; L.length = 0; for (const g of P.grupp
 const posto = (g) => g.G?.matrixWorld?.elements, META = (P, x, y, z, su) => { let m = null, D = 4000; for (const g of P.gruppi) { if (g.nome === 'banco' || su && g.nome === 'paese') continue; const e = posto(g); if (!e) continue; const d = Math.hypot(e[12] - x, e[14] - z); if (d < 30 || d > D || !su && e[13] > y + 20) continue; D = d; m = g } return m && { nome: m.nome, d: D } }
 /** Una volta per fotogramma, chiunque lo chiami per primo. */
 export function giro(P, p) {
-  const W = mondo(P); ULTIMO = P; Favori.passo(P); if (P.t < W.prossimo && P.t >= W.prima) return W; const tu = eroe(P, p); const dt = Math.min(1, Math.max(0, P.t - W.prima)); W.prima = P.t; W.prossimo = P.t + DICE.ogni; const D = W.D; if (!DICE.attive) return W
+  const W = mondo(P); ULTIMO = P; Favori.passo(P); if (P.t < W.prossimo && P.t >= W.prima) return W; const tu = eroe(P, p); const dt = Math.min(1, Math.max(0, P.t - W.prima)); W.prima = P.t; W.prossimo = P.t + DICE.ogni; A.mondoDi(P).memoria.scrivi(P.t) /* ai rifugi non lo fa nessun altro: il secondo ricordo in otto secondi andava perso */; const D = W.D; if (!DICE.attive) return W
   if (Favori.CACCE.size && W.stelle > 0) Favori.chiedono(P, attori(P, W), tu); if (!D.size && !D.viaggi.length && !W.scena.size) { W.accesi.clear(); return W } // nessuno sa niente: non costa niente
   const L = attori(P, W), C = cuore(P); for (const g of P.gruppi) { const era = W.accesi.get(g.nome); if (g.pronto) { if (!era) D.recupera(g.nome, P.t, C); const q = era ?? W.accesi.set(g.nome, { L: [] }).get(g.nome); q.L.length = 0; for (const p of g.gente) if (!p.rif.bambino) q.L.push(ATTORI.get(p)); if (D.viaggi.length) D.arrivano(g.nome, q.L, P.t, C) } else if (era) { D.fotografa(g.nome, era.L, P.t); W.accesi.delete(g.nome) } }
   D.incontra(L, tu, P.t, dt, (a, b) => libera(P, a, b.x, b.z), C)
@@ -72,20 +72,7 @@ let dice = null, chiesto = false
 /** Il fumetto è quello di tutti (gente-pista.js e parlata.js): qui si dà solo un appiglio sopra la testa. */
 function bolla(P, W, p, testo, secondi, peso, motivo) {
   if (typeof document === 'undefined') return; if (!dice) { if (!chiesto) { chiesto = true; import('./gente-pista.js').then((m) => { dice = m.dice; bolla(P, W, p, testo, secondi, peso, motivo) }).catch(() => {}) } return }
-  const n = (p.bocca ??= { i: p.seme * 9, ruolo: 'festa', chi: { nome: p.d.tipo }, g: new (P.gruppi[0].G.constructor)(), vivo: true }); if (n.g.parent !== p.gruppo.G) p.gruppo.G.add(n.g); n.x = p.rif.x; n.z = p.rif.z; if (dice(n, testo, secondi, 0, peso, motivo)) { dentroQuadro(n.fum); n.fino = P.t + secondi; if (!W.bolle.includes(p)) W.bolle.push(p) }
-}
-const PB = {}
-/** Il fumetto resta sempre dentro l'inquadratura: se esce in alto scende accanto alla testa, se esce di lato rientra. Si decide mentre si disegna, con la camera vera di quel momento. */
-export function dentroQuadro(f) {
-  if (!f || f.dentroQuadro) return; f.dentroQuadro = true; f.frustumCulled = false
-  f.onBeforeRender = (r, s, C) => {
-    const e = f.matrixWorld.elements, v = C.matrixWorldInverse.elements, q = C.projectionMatrix.elements; if (!q[5] || q[15]) return; const x = v[0] * e[12] + v[4] * e[13] + v[8] * e[14] + v[12], y = v[1] * e[12] + v[5] * e[13] + v[9] * e[14] + v[13], z = -(v[2] * e[12] + v[6] * e[13] + v[10] * e[14] + v[14]); if (z < 0.3) return
-    const S = scarto(x, y, z, Math.hypot(e[0], e[1], e[2]) / 2, Math.hypot(e[4], e[5], e[6]) / 2, q[0], q[5], PB); if (!S.x && !S.y) return; e[12] += v[0] * S.x + v[1] * S.y; e[13] += v[4] * S.x + v[5] * S.y; e[14] += v[8] * S.x + v[9] * S.y
-  }
-}
-/** Di quanto spostarlo (metri, nel verso della camera). x, y, z: dov'è il centro, visto dalla camera; w, h: mezza larghezza e mezza altezza; px, py: la proiezione. Solo se il fumetto è di qualcuno che si vede. */
-export function scarto(x, y, z, w, h, px, py, o = {}) {
-  o.x = o.y = 0; const X = 0.95 * z / px, Y = 0.93 * z / py; if (Math.abs(x) > X * 1.25 || y > Y * 2.2 + 0.4 || y < -Y) return o; const giu = Math.max(0, y + h - Y); o.y = -giu; const lato = giu > 0.12 ? Math.min(1, (giu - 0.12) / 0.25) * (w + 0.2) * (x > 0 ? -1 : 1) : 0; const nx = Math.max(-Math.max(0, X - w), Math.min(Math.max(0, X - w), x + lato)); o.x = nx - x; return o
+  const n = (p.bocca ??= { i: p.seme * 9, ruolo: 'festa', chi: { nome: p.d.tipo }, g: new (P.gruppi[0].G.constructor)(), vivo: true }); if (n.g.parent !== p.gruppo.G) p.gruppo.G.add(n.g); n.x = p.rif.x; n.z = p.rif.z; if (dice(n, testo, secondi, 0, peso, motivo)) { n.fum.userData.bocca = (p.corpo.siede ? 0.6 : 0.72) * p.corpo.k; /* dov'è la bocca: a tenerlo dentro lo schermo ci pensa fumetto.js */ n.fino = P.t + secondi; if (!W.bolle.includes(p)) W.bolle.push(p) }
 }
 function segueBolle(P, W) { for (let i = W.bolle.length - 1; i >= 0; i--) { const p = W.bolle[i], n = p.bocca, c = p.corpo; n.x = p.rif.x; n.z = p.rif.z; n.g.position.set(c.x, c.y + (c.siede ? 1.75 : 2.3) * c.k, c.z); if (P.t > n.fino || p.rif.stato !== 'festa' || !p.gruppo.pronto) { if (n.fum) n.fum.visible = false; n.g.removeFromParent(); W.bolle.splice(i, 1) } } }
 
