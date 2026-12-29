@@ -53,13 +53,19 @@ const PEZZI = 5
 function serve(R, p, dt, eng) {
   const c = p.corpo, d = p.d, m = p.m, g = p.gruppo, S = (m.serve ??= { resta: PEZZI, fra: 2, chi: null, f: 0, posati: [], v: d.v ?? 0.85 }), o = fase(R.h), corre = o === 'pranzo' ? 1.55 : o === 'sera' ? 1.2 : 1; d.v = S.v * corre
   S.fra -= dt; const vuoto = S.resta <= 0
-  if (!S.chi && S.fra <= 0 && !vuoto) { let b = 1.55; for (const q of g.gente) { if (q.d.fa !== 'siede' || q.d.recita || q.rif.stato !== 'festa' || q.rif.bambino || q.allarme || (q.m.servito ?? -1e9) > eng.t - 80) continue; const l = Math.hypot(q.corpo.x - c.x, q.corpo.z - c.z); if (l < b && l > 0.45) { b = l; S.chi = q } } if (S.chi) { S.f = 0; S.giro = c.giro; S.h = null; const q = S.chi, t = q.m; q.d.recita = (q, dt) => ringrazia(q, dt, p, S); void t } }
+  if (!S.chi && S.fra <= 0 && !vuoto && p.lancio > 0.5) { S.fra = 0.3; let b = 1.9; for (const q of g.gente) { if (q.d.fa !== 'siede' || q.d.recita || q.rif.stato !== 'festa' || q.rif.bambino || q.allarme || (q.m.servito ?? -1e9) > eng.t - 80 || Math.hypot(q.corpo.x - c.x, q.corpo.z - c.z) > 2.2) continue; const a = accanto(p, q); if (a && a.l < b) { b = a.l; S.chi = q; S.a2 = a } } if (S.chi) { S.fase = 'va'; S.f = S.tv = 0; S.da = [c.x, c.z]; S.h = null; S.chi.d.recita = (q, dt) => ringrazia(q, dt, p, S) } }
+  if (S.chi && S.fase !== 'posa') { // due passi fuori dal giro fino alle spalle di chi è seduto, e poi indietro
+    const va = S.fase === 'va', [x, z] = va ? S.a2.posto : S.da, dx = x - c.x, dz = z - c.z, l = Math.hypot(dx, dz), q = S.chi; S.tv += dt; const male = q.rif.stato !== 'festa' || q.allarme || S.tv > 5
+    if (l < 0.03 || male) { S.v2 = 0; c.vx = c.vz = 0; if (va && !male) { S.fase = 'posa'; S.f = 0 } else if (va) { S.fase = 'torna'; S.tv = 0 } else { if (q.d.recita) delete q.d.recita; S.chi = null; S.fra = o === 'pranzo' ? 1.5 : 5; p.lancio = 0 } } else {
+      S.v2 = Math.min(1.15, (S.v2 ?? 0) + 2.6 * dt, 0.18 + l * 2.2); c.vx = dx / l * S.v2; c.vz = dz / l * S.v2; const k = Math.min(l, S.v2 * dt); c.x += dx / l * k; c.z += dz / l * k; c.y = c.suolo(c.x, c.z); if (l > 0.25) c.giro += gira(Math.atan2(dx, dz) - c.giro) * Math.min(1, dt * 6); else if (va) c.giro += gira(S.a2.giro - c.giro) * Math.min(1, dt * 5)
+    }
+    AZIONI.vassoio(c, p.t, m); return
+  }
   if (S.chi) {
-    const q = S.chi, k = q.corpo; S.f += dt; const f = S.f; c.vx = c.vz = 0; p.lancio = 0; if (q.rif.stato !== 'festa' || q.allarme || f > 5.2) { delete q.d.recita; q.m.servito = eng.t; S.chi = null; S.fra = o === 'pranzo' ? 1.5 : 5; return }
-    // il posto dove va il boccale: sul tavolo, un po' di lato al piatto, dalla parte del cameriere
-    const s = Math.sin(k.giro), w = Math.cos(k.giro), lato = Math.sign((c.x - k.x) * w - (c.z - k.z) * s) || 1, x = k.x + s * 0.40 + w * lato * 0.20, z = k.z + w * 0.40 - s * lato * 0.20, y = k.y + (q.m.tavolo ?? 0.783); c.giro += gira(Math.atan2(x - c.x, z - c.z) + 0.5 - c.giro) * Math.min(1, dt * 4)
+    const q = S.chi, k = q.corpo; S.f += dt; const f = S.f; c.vx = c.vz = 0; p.lancio = 0; if (q.rif.stato !== 'festa' || q.allarme || f > 4.4) { delete q.d.recita; q.m.servito = eng.t; S.fase = 'torna'; S.tv = 0; return }
+    const { x, z } = S.a2, y = k.y + (q.m.tavolo ?? 0.783); c.giro += gira(S.a2.giro - c.giro) * Math.min(1, dt * 5) // il posto del boccale: sul tavolo, dalla parte del cameriere
     AZIONI.vassoio(c, p.t, m); const T = c.T, prende = onda(0.5, 1.0, 1.25, 1.7, f), porta = onda(1.5, 2.2, 2.6, 3.2, f); T[B.sx] += 26 * porta; T[B.brx] += 8 * porta; T[B.by] -= 0.05 * porta; T[B.sorriso] = 0.8; T[B.tx] += 11 * onda(3.3, 3.5, 3.7, 4.1, f); c.guarda(k.x, k.y + 1.25, k.z, 0.7 * (1 - porta))
-    braccio(c, 1, prende, [0.10, 1.36, 0.34], [0.8, 0.1, 0.5], [0.3, 0, -0.9], 0.7, [1, -0.5, 0]); const e = c.locale({ x: 0, y: 0, z: 0 }, x, y + 0.07, z), l = Math.hypot(e.x, e.z) || 1, r = Math.min(1, 0.80 / l); braccio(c, 1, porta, [e.x * r - 0.05, Math.max(0.62, e.y), e.z * r - 0.07], [0.35, 0, 0.95], [0.9, 0, -0.2], 0.72, [1, -0.7, -0.1], 1)
+    braccio(c, 1, prende, [0.10, 1.36, 0.34], [0.8, 0.1, 0.5], [0.3, 0, -0.9], 0.7, [1, -0.5, 0]); const e = c.locale({ x: 0, y: 0, z: 0 }, x, y + 0.07, z), l = Math.hypot(e.x, e.z) || 1, r = Math.min(1, 0.86 / l); braccio(c, 1, porta, [e.x * r - 0.05, Math.max(0.62, e.y), e.z * r - 0.07], [0.35, 0, 0.95], [0.9, 0, -0.2], 0.72, [1, -0.7, -0.1], 1)
     if (f > 1.1 && !S.h) { S.h = eng.cose.prendi('boccale') ?? VUOTO; S.resta--; const v = S.posati.find((n) => n.q === q); if (v) { eng.cose.lascia(v.h); S.posati.splice(S.posati.indexOf(v), 1) } }
     if (S.h && S.h !== VUOTO) { if (f < 2.4 && c.posa.x !== undefined) { cavo(p, 1, eng, V); const a = liscio(2.0, 2.4, f), yy = V.y; appoggia(eng, g, S.h, lerp(V.x, x, a), lerp(yy, y + 0.064, a), lerp(V.z, z, a), k.giro) } else if (!S.posati.some((n) => n.h === S.h)) { appoggia(eng, g, S.h, x, y + 0.064, z, k.giro + 0.6); S.posati.push({ q, h: S.h }); if (S.posati.length > 6) eng.cose.lascia(S.posati.shift().h) } }
     return
@@ -68,6 +74,15 @@ function serve(R, p, dt, eng) {
   // vassoio finito: si finisce il giro col vassoio vuoto e dal banco si riparte col pieno
   const q = p.cose.find((q) => q.lato === 'L' && /^vassoio/.test(q.tipo)), vuole = vuoto ? 'vassoiovuoto' : 'vassoio'; if (q && q.tipo !== vuole) { const h = eng.cose.prendi(vuole); if (h) { eng.cose.lascia(q.h); q.h = h; q.tipo = vuole } }
   if (vuoto) { const L = d.via.lunga, a = ((p.s % L) + L) % L; if (S.a !== undefined && a < S.a - L * 0.5) { p.fermo = 3; S.resta = PEZZI } S.a = a } else S.a = undefined
+}
+/** Dove si mette per servire q: alle sue spalle, di lato, col vassoio dalla parte libera. Niente se in mezzo c'è un tavolo o qualcuno. */
+function accanto(p, q) {
+  const c = p.corpo, k = q.corpo, g = p.gruppo, s = Math.sin(k.giro), w = Math.cos(k.giro)
+  for (const lato of [1, -1]) {
+    const px = k.x - s * 0.40 + w * lato * 0.40, pz = k.z - w * 0.40 - s * lato * 0.40, x = k.x + s * 0.32 + w * lato * 0.24, z = k.z + w * 0.32 - s * lato * 0.24, l = Math.hypot(px - c.x, pz - c.z); let si = true
+    for (let i = 1; i <= 8 && si; i++) { const a = lerp(c.x, px, i / 8), b = lerp(c.z, pz, i / 8); for (const o of g.ostacoli ?? []) { const dx = a - o.x, dz = b - o.z, G = o.giro ?? 0, u = dx * Math.cos(G) - dz * Math.sin(G), v = dx * Math.sin(G) + dz * Math.cos(G); if (Math.abs(u) < o.w / 2 + 0.03 && Math.abs(v) < o.d / 2 + 0.03) { si = false; break } } }
+    if (si && !g.gente.some((n) => n !== p && n !== q && n.rif.stato === 'festa' && Math.hypot(n.corpo.x - px, n.corpo.z - pz) < 0.42)) return { l, posto: [px, pz], x, z, giro: Math.atan2(x - px, z - pz) + 0.15 }
+  } return null
 }
 /** Chi è servito: alza gli occhi, sorride, un cenno; poi torna a quello che faceva. */
 function ringrazia(q, dt, p, S) { const c = q.corpo, m = q.m; c.vx = c.vz = 0; AZIONI.siede(c, q.t, m); const f = S.f, k = onda(0.6, 1.2, 4.0, 4.9, f), o = p.corpo; if (Math.abs(gira(Math.atan2(o.x - c.x, o.z - c.z) - c.giro)) < 1.9) c.guarda(o.x, o.y + 1.5, o.z, 0.85 * k); c.T[B.sorriso] = lerp(c.T[B.sorriso], 1, k); c.T[B.tx] += 12 * onda(3.0, 3.25, 3.4, 3.8, f); c.T[B.bocca] = 0.35 * onda(2.9, 3.1, 3.4, 3.7, f) }

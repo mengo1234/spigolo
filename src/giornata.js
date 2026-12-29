@@ -75,6 +75,7 @@ export class Giornata {
     for (const n in this.zone) { const z = this.zone[n], fuori = lontana(...z.a), s = Math.sin(z.giro); if (fuori && this.ora === 'mattina' && z.fatto >= 1 && this.h < 8) { z.fatto = 0; for (const q of z.mucchi) q.k = 0 }
       const h = z.fatto < 1 || z.era ? prendi('fresca' + n, 'nevefresca') : null, resta = z.lungo * (1 - z.fatto); if (h) { if (resta < 0.08 || fuori) { eng.cose.nascondi(h); z.era = false } else { z.era = true; const x = z.a[0] + s * z.fatto * z.lungo; appoggia(eng, g, h, x, z.y ??= y(...z.a), z.a[1], z.giro, 0, 0, [1, 1, resta]) } }
       z.mucchi.forEach((q, i) => { if (q.k < 0.02) return; const h = prendi(n + i, 'mucchio'); if (!h) return; if (fuori) return eng.cose.nascondi(h); q.v = (q.v ?? q.k) + (q.k - (q.v ?? q.k)) * Math.min(1, dt * 3); const x = q.x - G.ox, w = q.z - G.oz; appoggia(eng, g, h, x, q.y ??= y(x, w) - 0.02, w, i * 2.1, 0, 0, [0.35 + 0.72 * q.v, 0.12 + 0.88 * q.v, 0.35 + 0.72 * q.v]) }) }
+    if (L.fuori) for (const p of g.gente) { if (p.rif.stato === 'via' || ['mettiLavagna', 'togliLavagna'].includes(p.m.piano?.[p.m.n]?.k)) continue; const c = p.corpo, dx = c.x - L.x, dz = c.z - L.z, d = Math.hypot(dx, dz); if (d < 0.55) { const k = Math.min(0.55 - d, 1.5 * dt) / (d || 1); c.x += dx * k + dz * k * 0.6; c.z += dz * k - dx * k * 0.6 } } // la lavagna non si attraversa: le si gira attorno
     this.guantoPerso(eng, dt); this.regia(dt)
   }
 
