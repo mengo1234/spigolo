@@ -289,3 +289,19 @@ Suoni nostri, stessa sintesi delle armi approvate; l'arma si chiama `cecchino`.
 - **Fiato:** `trattieni(k)` a ogni quadro, da 0,01 a 1, poi 0 quando lo lascia: respiro dentro, cuore che accelera, respiro fuori. `respira(dentro, k)` per il respiro normale al mirino.
 - **Prima:** `prepara('cecchino')` quando lo si prende in mano, o quando un cecchino ti ha visto.
 - Misurato: niente satura, la valle dura più di bosco e paese. Mai ascoltato né sentito in partita.
+
+## La voce di tutti (29 dicembre 2026, notte, ramo `claude/spigolo-voci-tutti`)
+Chiunque abbia un fumetto si sente, con una voce sua; Bomba risponde.
+- **Prima:** 1.038 frasi della gente, 580 sempre mute, 174 con la voce sbagliata per qualcuno. **La prova resta:** `node prove/voci-tutte.mjs` elenca tutte le frasi (`strumenti/frasi-vicine.mjs`) e dice NO se una non ha l'incisione, se un file nuovo contiene frasi che nessuno ha guardato, o se la voce non va d'accordo con età e sesso. `--conta` dà solo i numeri. Ha già trovato le frasi nuove del lago.
+- **Chi parla come:** `src/voci-gente.js`. Dodici voci nuove per la gente (timido, sbruffone, adulto, anziano, turista tedesco, bambino, uomo e donna), cinque per i carabinieri del fermo, più Larice, Turbo, Luis e Agnes: tutte miscele nostre (`strumenti/cast-timbri.json`), nessuna copia una persona. La stessa persona ha sempre la stessa; tre amici vicini ne hanno tre.
+- **In gioco:** `src/voci-intorno.js`. Distanza, direzione, muri, musica più bassa, massimo tre insieme, chi è urtato si interrompe, il fumetto resta finché la voce finisce. Pacchetti da mezzo minuto, caricati solo per chi è vicino e fuori dallo scarico senza rete.
+- **Bomba:** `src/risposte-bomba.js`. Risponde a chi ha detto qualcosa a te, si lamenta se urtato o caduto; nei dialoghi dice la risposta che scegli.
+- **Frase nuova?** `node strumenti/copione-gente.mjs`, incisione online (`strumenti/timbri.py incidi`), `python strumenti/pacchi-gente.py CARTELLE`, `node strumenti/allinea-parlato.mjs --nuove`.
+- `A auto:` `src/guida-auto.js`, `A dicerie:` `src/dicerie-segni.js`, `A sentieri:` `src/gente-sentieri.js`, `A lago:` `src/lago-gente.js`: ho aggiunto `persona: p` al fumetto, così la voce sa sesso ed età. Lasciatelo.
+- `A parlato:` quando Bomba risponde per strada esce l'evento `bomba-dice` `{ testo, secondi }`: non ha ancora fumetto né bocca che si muove.
+- **Krampus, da fare:** la scena (`src/krampus-scena.js`, trama) manda su `vivo.js` `krampus:dice` `{ chi, testo, u, forza, x, z }`, `krampus:campana` `{ chi, i, forza, quale, x, z }`, `krampus:corpo` `{ chi, che, x, z }`. Le sfide passano dal dialogo normale con `chi` 'p' o 'q': il nome vero è `persone[chi].chi.id`. Ploff parla solo coi campanacci.
+
+**A gruppi (29 dicembre).** `pacchi-gente.py --gruppo N CARTELLA=COPIONE` monta un gruppo di voci per volta: 1 anziani, turisti e bambini; 2 gli altri passanti; 3 Bomba; 4 carabinieri, venditori, lavori in auto; 5 i sei della radio. Chi non ha ancora la sua frase nuova usa l'incisione di prima (`diPrima`). Le dubbie stanno in `strumenti/voci-dubbie.json` e restano fuori. Misurato, non ascoltato.
+
+## I versi di otto uccelli (29 dicembre 2026)
+`Voci` di `src/animali-voci.js`: `preparaVersi(specie)` quando l'uccello nasce, poi `verso(specie, tipo, distanza, lato)`; torna i secondi che dura, così il becco segue, e 0 se tace. Tipi `richiamo`, `allarme`, `involo`, e `tamburo` per il picchio. Specie: `corvoImperiale`, `gipeto`, `perniceBianca`, `cinciaCiuffo`, `galloForcello`, `picchioNero`, `nocciolaia`, `civettaCapogrosso` (il suo involo è muto: è vero). Quando cantare (crepuscolo, coppia, parete) lo decide chi muove l'uccello. Tutta sintesi (`src/uccelli-versi.js`), calcolata fuori dal filo del gioco. Misurati altezza e durata; non ascoltati, non sentiti in partita.
