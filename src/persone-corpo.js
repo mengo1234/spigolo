@@ -236,7 +236,21 @@ export const triangoli = (capi, livello) => capi.reduce((s, c) => (c.da ?? 0) > 
 
 // ---- texture condivise
 const prendi = (f) => fetch(DOVE + f).then((r) => { if (!r.ok) throw new Error(f); return r }).catch((e) => { if (f.startsWith('alta/')) return fetch(DOVE + f.slice(5)); throw e })
+/** Chi manda le immagini alla scheda mentre si gioca: la guardia (src/scena.js), non sul telefono. Senza, le pile salgono tutte insieme al primo disegno. */
+export const SCHEDA = { guardia: null }
+/** La stessa pila, un foglio per volta e uno per fotogramma. In un colpo solo i tessuti chiedevano alla scheda 256 MB appena arrivava la prima persona, e altri 192 restavano per sempre in memoria: qui resta solo quello che sta sulla scheda. */
+async function pilaAPassi(file, lato, srgb, G) {
+  const fogli = [], t = new THREE.DataArrayTexture({ BYTES_PER_ELEMENT: 1, subarray: (a) => fogli[a / (lato * lato * 4)] }, lato, lato, file.length); t.format = THREE.RGBAFormat; t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = PESO.filo
+  const c = typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(lato, lato) : Object.assign(document.createElement('canvas'), { width: lato, height: lato }), x = c.getContext('2d', { willReadFrequently: true }), blob = await Promise.all(file.map((f) => prendi(f).then((r) => r.blob())))
+  for (let k = 0; k < blob.length; k++) {
+    const im = await createImageBitmap(blob[k], { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }); x.drawImage(im, 0, 0, lato, lato); im.close(); fogli[k] = x.getImageData(0, 0, lato, lato).data
+    t.generateMipmaps = !k || k === blob.length - 1; t.addLayerUpdate(k); t.needsUpdate = true // le miniature: la prima volta per farne il posto, l'ultima quando ci sono tutti
+    await G.quando(() => { G.r.initTexture(t); fogli[k] = null })
+  }
+  return t
+}
 async function pila(file, lato, srgb, vuoto) {
+  if (SCHEDA.guardia) return pilaAPassi(file, lato, srgb, SCHEDA.guardia)
   const t = new THREE.DataArrayTexture(new Uint8Array(lato * lato * 4 * file.length).fill(vuoto), lato, lato, file.length); t.format = THREE.RGBAFormat; t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = PESO.filo
   const c = typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(lato, lato) : Object.assign(document.createElement('canvas'), { width: lato, height: lato }), x = c.getContext('2d', { willReadFrequently: true })
   await Promise.all(file.map((f) => prendi(f).then((r) => r.blob()).then((b) => createImageBitmap(b, { colorSpaceConversion: 'none', premultiplyAlpha: 'none' })))).then(async (im) => { for (let k = 0; k < im.length; k++) { x.drawImage(im[k], 0, 0, lato, lato); t.image.data.set(x.getImageData(0, 0, lato, lato).data, lato * lato * 4 * k); im[k].close(); await new Promise((r) => setTimeout(r)) } })
