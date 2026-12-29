@@ -15,7 +15,7 @@ import { vivo } from './vivo.js'
 
 const PI = Math.PI, lim = (x, a, b) => Math.min(b, Math.max(a, x)), gira = (a) => Math.atan2(Math.sin(a), Math.cos(a)), V = () => new THREE.Vector3(), A = V(), DIR = V(), OX = CENTRO.x, OZ = CENTRO.z
 /** Da che distanza c'è il villaggio, da che distanza chi ci vive ha un corpo, e quanti corpi insieme. */
-const LONTANO = { villaggio: 950, corpo: 95, via: 130, corpi: 7 }
+const LONTANO = { villaggio: 950, smonta: 1300, corpo: 95, via: 130, corpi: 7 }
 /** Hanno già il corpo ma non ancora la maschera scolpita: fuori finché non arriva. */
 const SENZA = new Set(['vigil'])
 /** Quanta luce c'è a quell'ora: la giornata la sente così, non guarda l'orologio. */
@@ -100,11 +100,17 @@ export class KrampusScena {
   // ───────── a ogni quadro
   fotogramma(camera, dove, t) {
     const dt = lim(t - (this.t ?? t), 0, .05); this.t = t; if (!dt) return; const H = this.H, S = H.S, d = S?.d ?? dove, lont = Math.hypot(d.x - OX, d.z - OZ); this.camera = camera; camera.getWorldDirection(DIR); this.monta(d, lont)
-    const C = this.M.cielo, luce = luceDi(C?.ora?.() ?? 12), bufera = C?.meteo?.() === 'bufera' ? 1 : 0, p = camera.position, tu = { x: d.x, z: d.z, v: d.v ?? 0 }; const testa = this.palco.tu; { const q = this.tuM; q.x = d.x - OX; q.z = d.z - OZ; q.y = this.M.altezza(d.x, d.z); testa.occhio(A); Object.assign(q.testa, { x: A.x - OX, y: A.y, z: A.z - OZ }); Object.assign(q.petto, { x: q.x, y: A.y - .33, z: q.z }) }
+    const C = this.M.cielo, luce = luceDi(C?.ora?.() ?? 12), bufera = C?.meteo?.() === 'bufera' ? 1 : 0, p = camera.position, tu = { x: d.x, z: d.z, v: d.v ?? 0, rotta: d.rotta }; const testa = this.palco.tu; { const q = this.tuM; q.x = d.x - OX; q.z = d.z - OZ; q.y = this.M.altezza(d.x, d.z); testa.occhio(A); Object.assign(q.testa, { x: A.x - OX, y: A.y, z: A.z - OZ }); Object.assign(q.petto, { x: q.x, y: A.y - .33, z: q.z }) }
     if (this.dopo && (this.dopo[0] -= dt) < 0) { const f = this.dopo[1]; this.dopo = null; f() } const con = this.K.con; if (con?.fase === 'faccia' && !this.dopo && !(this.mio && H.dialogo === this.mio)) { if ((this.solo = (this.solo ?? 0) + dt) > .6) { this.solo = 0; this.mio = null; this.K.fa(con, 'pace', { n: 0 }) } } else this.solo = 0
     this.bimbiQui.length = 0; if (lont < 1100) for (const q of protetti(this.M, this.gente(), d.x, d.z, 24)) this.bimbiQui.push({ x: q.x - OX, z: q.z - OZ, y: this.tuM.y, bimbo: true })
     this.K.passo(dt, tu, lont < 1100 ? { x: p.x, y: p.y, z: p.z, dx: DIR.x, dy: DIR.y, dz: DIR.z } : null, { luce, freddo: .3 + .5 * (1 - luce), bufera }, !!H.dialogo || !!H.storia.ora || !!S?.giro?.salita || !!S?.demo)
-    this.corpi(dt, camera); if ((this.salvato += dt) > 45 && H.io.trama) { this.salvato = 0; H.io.trama.krampus = { ...this.K.banda.esporta(), freddo: Math.round(this.K.lite.freddo) } }
+    this.campo(dt, lont, luce); this.corpi(dt, camera); if ((this.salvato += dt) > 45 && H.io.trama) { this.salvato = 0; H.io.trama.krampus = { ...this.K.banda.esporta(), freddo: Math.round(this.K.lite.freddo) } }
+  }
+  /** Una volta al secondo dice a krampus-musica.js com'è il campo: di sera Burga suona, forte se sono in tanti attorno al fuoco, piano se restano in pochi. */
+  campo(dt, lont, luce) {
+    if ((this.battito = (this.battito ?? 0) + dt) < 1) return; this.battito = 0; if (lont > 200) return; const F = POSTI.fuoco, tu = this.K.tu; if (!tu || Math.hypot(tu.x - F.x, tu.z - F.z) > 120) return
+    const qui = this.K.L.filter((k) => !k.nascosto && !k.capanna && !k.lite && !k.sci && k.stato !== 'dorme' && Math.hypot(k.x - F.x, k.z - F.z) < 14), b = qui.find((k) => k.id === 'burga')
+    vivo.manda('krampus:campo', { x: F.x, z: F.z, fuoco: 1 - .4 * luce, musica: b && luce < .5 && !this.K.lite.accesa ? (qui.length > 4 ? 'ballo' : 'sera') : null, burga: b ? { x: b.x, z: b.z } : null })
   }
   corpi(dt, camera) {
     const p = camera.position; for (const k of this.K.L) {
@@ -113,12 +119,21 @@ export class KrampusScena {
       if (!v.vero) continue; if (su && !v.corpo.gruppo.visible) v.guida.torna(); v.corpo.gruppo.visible = su; if (su) v.passo(dt, l, this.tuM)
     }
   }
-  /** Il villaggio: un po' per quadro, e si vede solo quando è pronto. */
+  /** Il villaggio: un po' per quadro, e si vede solo quando è pronto. Troppo lontano si smonta, e torna quando ci si riavvicina. */
   monta(d, lont) {
-    if (!this.casa) { if (lont > LONTANO.villaggio) return; this.lavori ??= villaggio((x, z) => this.M.altezza(x, z)); const Q = this.montaggio ??= { passi: 0, quadri: 0, pezzo: '' }, t0 = performance.now(); let q, vuoti = 0; Q.quadri++
-      // tre millesimi per quadro, non un pezzetto per quadro: sono migliaia. Tre pezzetti a vuoto di fila vogliono dire che si aspetta il lavoratore, e allora basta così
-      do { const a = performance.now(); q = this.lavori.next(); if (q.done) break; Q.passi++; Q.pezzo = q.value; vuoti = performance.now() - a < .03 ? vuoti + 1 : 0 } while (vuoti < 3 && performance.now() - t0 < 3)
-      if (!q.done) return; this.casa = q.value; this.casa.visible = false; this.M.scena.add(this.casa); compilaPrima(this.casa).catch(() => {}).then(() => { this.casa.visible = true; this.pronto = true; this.M.krampus = this.casa /* da qui i muri e i pavimenti valgono anche a piedi: calpestio.js */ }); return }
+    if (lont > LONTANO.smonta && (this.casa || this.lavori)) return this.smonta(); if (this.guasto) return
+    if (!this.casa) {
+      if (lont > LONTANO.villaggio) return; this.lavori ??= villaggio((x, z) => this.M.altezza(x, z)); const Q = this.montaggio ??= { passi: 0, quadri: 0, attese: 0, pezzo: '', da: performance.now(), pronto: 0 }, t0 = performance.now(); let q; Q.quadri++
+      // tre millesimi per quadro. 'attesa' vuol dire che il pezzo è ancora dal lavoratore o la scheda prepara i colori: insistere adesso non serve
+      try { do { q = this.lavori.next(); if (q.done) break; if (q.value === 'attesa') { Q.attese++; break } Q.passi++; Q.pezzo = q.value } while (performance.now() - t0 < 3) } catch (e) { this.guasto = true; this.lavori = null; console.error('krampus: il villaggio non si monta, fermo a', Q.pezzo, e); return } // se un pezzo è rotto la giornata va avanti lo stesso
+      if (!q.done) return; const casa = this.casa = q.value; casa.visible = false; this.lavori = null; this.M.scena.add(casa); compilaPrima(casa).catch(() => {}).then(() => { if (this.casa !== casa) return; casa.visible = true; this.pronto = true; Q.pronto = Math.round(performance.now() - Q.da); this.M.krampus = casa /* da qui i muri e i pavimenti valgono anche a piedi: calpestio.js */ }); return
+    }
     if (this.pronto && ((this.giro = (this.giro ?? 0) + 1) % 10 === 0)) this.casa.userData.distanza(this.camera.position.x, this.camera.position.z)
+  }
+  /** Case e corpi lasciano la memoria. Le persone no: la loro giornata continua. */
+  smonta() {
+    if (this.lavori) { if (this.montaggio?.pezzo !== 'via') this.montaggio.pezzo = 'via'; let q; try { q = this.lavori.next() } catch (e) { this.guasto = true; this.lavori = null; console.error('krampus: il villaggio non si smonta', e); return } if (!q.done) return; this.casa = q.value; this.lavori = null } // a metà si finisce prima, un passo per quadro: i pezzi già dal lavoratore non si possono richiamare
+    const casa = this.casa; this.casa = null; this.pronto = false; this.montaggio = null; if (this.M.krampus === casa) this.M.krampus = null; casa.removeFromParent(); for (const R of casa.children) R.userData.butta?.()
+    if (!this.nasce && !this.mio) for (const [id, v] of [...this.vivi]) if (v.vero) { v.corpo.libera(); this.vivi.delete(id) }
   }
 }

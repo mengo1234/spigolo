@@ -110,3 +110,11 @@ Fabio ne vuole almeno quattordici. I testi dei primi sette sono rimasti uguali; 
 - Colpi e reazioni: un solo oggetto `botta`, proposto a sballo (`BOTTA` in `krampus-lite.js`). Aspetta la sua risposta.
 - **In partita non ancora visti:** sui Mac la pagina si riapre prima che nascano. Giro con la diagnosi in corso (52605071978), fatto prima della pianta stretta.
 - Aperto: con alcuni semi la giornata esce dai limiti (Lumpi o Zottel sfiniti, Zack poco al park, qualcuno mai in pista). `krampus-guida.mjs`: bacino a 0,68 m/s, limite 0,62 (gesti).
+
+## Memoria e montaggio del villaggio (29 dicembre 2026)
+- Peso contato fuori dal gioco (`prove/krampus-peso.mjs`): 321 MB in tutto, 210 dopo che `una-copia.js` ha liberato i doppioni. 143 sono elenchi di triangoli, 67 punti. I 1.668 MB del giro 52605071978 c'erano già prima che il villaggio cominciasse.
+- In quel giro i corpi non nascevano perché la prova aspettava a 127 m dal fuoco e nascono entro 95. Non era un guasto.
+- `monta()`: 3 ms per quadro, si ferma ai passi 'attesa', comincia a 950 m, si smonta (case e corpi) oltre 1300. Un pezzo rotto si scrive in console e la giornata va avanti. Prova: `prove/krampus-smonta.mjs`.
+- `neveSu` mancava fra gli import di `krampus-altri.js` dopo l'unione della pianta nuova: due pezzi morivano. Rimesso.
+- `prove/spigolo-krampus.mjs` pesa nello stesso posto: senza, col villaggio, coi corpi, smontato.
+- Da fare: reazione guidata di sballo (claude/spigolo-rissa 9598de1a) dopo che è su main, col ritocco a `lotta()` in krampus-mosse.js.

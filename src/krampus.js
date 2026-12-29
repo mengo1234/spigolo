@@ -4,7 +4,7 @@
 // Gli altri pezzi (corpo, mosse, suoni, villaggio) leggono k.stato, k.fase e gli eventi; qui non si disegna niente.
 import { Banda, CHI, VITA } from './krampus-giornata.js'
 import { durata } from './comparse.js'
-import { Lite, FREDDA } from './krampus-lite.js'
+import { Lite, fredda } from './krampus-lite.js'
 import { FRASI_LITE, TONO_LITE } from './krampus-lite-battute.js'
 import { SFIDE_NUOVE, SOLI_NUOVI, FRASI_NUOVE, DISCORSI_NUOVI } from './krampus-nuovi.js'
 
@@ -158,7 +158,7 @@ export class Krampus {
     if (l > SGUARDO.scappa || k.t_ > SGUARDO.insegue) { k.pausa = SGUARDO.pausa; this.frase(k, 'scappa'); return this.lascia(k, 'scappato') }
     if (l > SGUARDO.arriva && !(k.t_ > 11 && l < 2.6) /* c'è troppa roba in mezzo: due passi più in là ci si parla lo stesso */) { const u = (l - 1.35) / l; this.banda.verso(k, { x: k.x + (tu.x - k.x) * u, z: k.z + (tu.z - k.z) * u }, dt, 1.55); return }
     this.banda.volta(k, verso, dt, 2.4); k.v = 0; if (tu.v > 2.2) return // passi e basta: aspetta che ti fermi
-    k.fase = 'faccia'; this.manda('faccia', k); this.lite.offende(k, 0, 2); if (this.lite.freddo && !k.muto && this.G.apri) { this.G.apri(FREDDA, { p: k }, { k, r: 0, fa: (che, d) => che === 'k' && this.fa(k, d.che, d) }, () => { if (k.fase === 'faccia') this.fa(k, 'pace', { n: 0 }) }); return } const due = SOLI[k.chi.reazione], Q = due ? this.L.filter((o) => o !== k && !o.muto && !o.nascosto && !o.fermo && o.stato !== 'dorme' && Math.hypot(o.x - k.x, o.z - k.z) < 9 && (!k.chi.gemello || o.id === k.chi.gemello)) : [], q = Q.find((o) => o.id === 'burga') ?? Q[0] /* Ploff lo capisce meglio lei */, copione = due && !q ? due : SFIDE[k.chi.reazione]; this.accanto = q
+    k.fase = 'faccia'; this.manda('faccia', k); this.lite.offende(k, 0, 2); if (this.lite.freddo && !k.muto && this.G.apri) { this.G.apri(fredda(k.id), { p: k }, { k, r: 0, fa: (che, d) => che === 'k' && this.fa(k, d.che, d) }, () => { if (k.fase === 'faccia') this.fa(k, 'pace', { n: 0 }) }); return } const due = SOLI[k.chi.reazione], Q = due ? this.L.filter((o) => o !== k && !o.muto && !o.nascosto && !o.fermo && o.stato !== 'dorme' && Math.hypot(o.x - k.x, o.z - k.z) < 9 && (!k.chi.gemello || o.id === k.chi.gemello)) : [], q = Q.find((o) => o.id === 'burga') ?? Q[0] /* Ploff lo capisce meglio lei */, copione = due && !q ? due : SFIDE[k.chi.reazione]; this.accanto = q
     const x = { k, r: 0, fa: (che, d) => che === 'k' && this.fa(k, d.che, d) }; if (this.G.apri) this.G.apri(copione, { p: k, ...(q ? { q } : {}) }, x, () => { if (k.fase === 'faccia') this.fa(k, 'pace', { n: 0 }) }); else this.fa(k, 'pace', { n: 0 })
   }
   /** Chi è troppo vicino a due che si parlano o si menano si alza e fa posto; quando è finita torna dov'era. Resta chi parla con lui (l'interprete, il gemello). */
@@ -200,7 +200,7 @@ export class Krampus {
   // ───────── parlano fra loro, solo se sei abbastanza vicino da sentirli
   manda(tipo, k, d = {}) { this.G.manda('krampus:' + tipo, { chi: k.id, x: k.x, z: k.z, ...d }) }
   frase(k, tipo) { const L = FRASI[k.id]?.[tipo]; if (!L) { this.manda('campane', k, { n: tipo === 'vince' ? 5 : 2 }); return } this.dice(k, this.una(L), ...TONO[tipo]) }
-  dice(k, testo, u = 'serio', forza = 'normale') { k.detto = { testo, t: 0, dura: durata(testo, k.voce?.ritmo ?? 1) }; this.G.manda('krampus:dice', { chi: k.id, testo, u, forza, x: k.x, z: k.z }); return k.detto.dura }
+  dice(k, testo, u = 'serio', forza = 'normale') { k.detto = { testo, t: 0, dura: durata(testo, k.voce?.ritmo ?? 1) }; this.G.manda('krampus:dice', { chi: k.id, testo, u, forza, x: k.x, z: k.z, k }); return k.detto.dura }
   sente(k, r = 26) { return !!this.tu && Math.hypot(k.x - this.tu.x, k.z - this.tu.z) < r }
   ascolta() {
     const E = this.banda.eventi; for (const e of E) if (e.t > this.letti && e.tipo !== 'stato') this.comincia(e.tipo, e); this.letti = this.banda.t

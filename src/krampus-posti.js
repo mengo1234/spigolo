@@ -48,6 +48,39 @@ const rampe = [
   grind('pallet', 'La Bara', 'box', 221, 1296, PI, 6, 0.42, 1.2, 'pallet inchiodati'),
   grind('seggiolino', 'La Forca', 'bonk', 190, 1277, PI * 0.96, 1.7, 0.75, 0.7, 'un vecchio seggiolino di seggiovia'),
 ]
+/** La Scala dei Diavoli: cinque salti in fila sulla parete nord, ognuno più alto dell'altro, dalla pista di sopra a quella di sotto (`s` metri lungo la linea, `l` di lato; prove/krampus-salti.mjs).
+ *  Ogni gradino: il ciglio a `s`, la neve lavorata lunga `lungo` che sale di `alto` con la curva `curva`. L'ultimo ha il suo atterraggio: dopo `da` metri dal ciglio un dosso di neve spinta su dai gatti, in piano per `piano`, poi giù ripido per `giu`. */
+const SCALA_O = { x: 310, z: 1180, giro: PI * 1.25 }, SCALA_DA = -44, SCALA_A = 142
+export const sullaScala = (s, l = 0, giro = 0) => nelMondo(SCALA_O, l, s, giro)
+/** Vero sulla striscia dei salti: `lungo` e `lato` la allargano. Lontano da lì costa un confronto. */
+export const nellaScala = (x, z, lungo = 0, mezza = 9.5) => { if (x < 185 || x > 365 || z < 1055 || z > 1232) return false; const [l, s] = versoLocale(SCALA_O, x, z); return Math.abs(l) < mezza && s > SCALA_DA - lungo && s < SCALA_A + lungo }
+const gradino = (id, nome, s, lungo, alto, largo, atterra, fatto, altro) => ({ id, nome, tipo: 'salto', s, ...sullaScala(s), lungo, alto, largo, atterra, fatto, ...altro })
+const GRADINI = [
+  gradino('sonaglio', 'Il Sonaglio', -20.8, 5.64, 1.1, 4.6, [4, 13], 'tronchi e cassette'),
+  gradino('gerla', 'La Gerla', -3, 5.5, 1.78, 4.8, [9, 16], 'gomme impilate'),
+  gradino('catenaccio', 'Il Catenaccio', 17.97, 6.54, 2.34, 5.2, [12, 20], 'lamiere e catene'),
+  gradino('batacchio', 'Il Batacchio', 46.05, 7.87, 3.31, 5.6, [20, 24], 'tronchi, balle e pallet'),
+  gradino('gola', 'La Gola', 81.76, 11.03, 7.58, 6.6, [42, 50], 'un castello di tronchi con la faccia di un Krampus', { curva: 1.665, dosso: { da: 40.1, sale: 12.95, piano: 1.21, giu: 11, alto: 7.3, largo: 11, spalla: 3.6 } }),
+]
+export const SCALA = { ...SCALA_O, nome: 'La Scala dei Diavoli', da: SCALA_DA, a: SCALA_A, salti: GRADINI, ingresso: { s: -34, ...sullaScala(-34) }, uscita: { s: 194, ...sullaScala(194, 2) },
+  /** Quello che si costruisce, ognuno con la sua origine: così da vicino e da lontano le misure si prendono da lì. */
+  pezzi: [{ id: 'invito', s: -40, ...sullaScala(-40) }, ...GRADINI, { id: 'sonagliera', s: 95, ...sullaScala(95), volo: 17.8 }, { id: 'carcassa', s: 104, ...sullaScala(104, 0.6, 0.5) }, { id: 'ventre', s: 121, ...sullaScala(121), dosso: GRADINI[4].dosso, dal: GRADINI[4].s - 121 }],
+  /** Contro che cosa si sbatte: [s, l, mezza larghezza, mezza lunghezza, quanto è alto]. I pali stanno ai lati, chi vola ci passa in mezzo. */
+  corpi: [...[-1, 1].flatMap((l) => [[-40, l * 5.2, 0.3, 0.3, 5], [95, l * 6.4, 0.45, 0.45, 23]]), [104, 0.6, 2.6, 1.8, 3]] }
+/** Il dosso d'atterraggio: 1 in cima, 0 dove finisce, dritto in mezzo e smussato ai capi. */
+const scivolo = (t, e = 0.12) => (t <= -e ? 1 : t >= 1 + e ? 0 : t < e ? 1 - (t + e) ** 2 / (4 * e) : t > 1 - e ? (1 + e - t) ** 2 / (4 * e) : 1 - t)
+/** Quanto la Scala alza la neve in (x, z). */
+function quotaScala(x, z) {
+  const [l, s] = versoLocale(SCALA_O, x, z), v = Math.abs(l); let q = 0
+  for (const r of GRADINI) {
+    const u = s - r.s, t = u + r.lungo; if (t > 0 && u <= 0 && v < r.largo / 2) q = Math.max(q, r.alto * (t / r.lungo) ** (r.curva ?? 1.6) * Math.min(1, (r.largo / 2 - v) / 0.5))
+    const d = r.dosso; if (!d || u < d.da - d.sale || u > d.da + d.piano + d.giu * 1.12 || v > d.largo / 2 + d.spalla) continue
+    const k = Math.min(1, 1 + (u - d.da) / d.sale), m = Math.min(1, (d.largo / 2 + d.spalla - v) / d.spalla); q = Math.max(q, d.alto * (u < d.da ? k * k * (3 - 2 * k) : scivolo((u - d.da - d.piano) / d.giu)) * m * m * (3 - 2 * m))
+  }
+  return q
+}
+/** Dove i salti dei Krampus contano: il campo del villaggio e la striscia della Scala. */
+export const nelPark = (x, z) => (Math.abs(x - CENTRO.x) <= 100 && Math.abs(z - CENTRO.z) <= 75) || nellaScala(x, z)
 /** Dove si lavora: la mezza officina di Urschl, il palco di Burga, il muro bianco di Nandl, i cavalletti di Gidi. */
 const OFFICINA = CAPANNE.find((c) => c.id === 'officina'), PALCO = { ...cerchio(FUOCO2, -88, 5.2, 2.2), w: 4.4, d: 2.2 }, MURO = { x: 222.6, z: 1342.6, giro: PI + 0.25, w: 5, d: 0.5 }, CAVALLETTI = { x: 236.2, z: 1308, giro: -0.1, w: 3.6, d: 1.6 }
 /** Il recinto delle mucche (`w, d` la staccionata; il cancello sta sul lato +z, verso la piazza) e la serra di vetri vecchi. */
@@ -102,7 +135,8 @@ POSTI.ingombri = [{ x: FUOCO2.x, z: FUOCO2.z, giro: 0, w: 1.9, d: 1.9 }, ...RIEM
 
 /** Quanto le cose del campo alzano la neve in (x, z): la fisica lo somma al terreno, e dal ciglio si vola. Zero ovunque altro. */
 export function quotaPark(x, z) {
-  if (Math.abs(x - CENTRO.x) > 100 || Math.abs(z - CENTRO.z) > 75) return 0
+  if (!nelPark(x, z)) return 0
+  if (nellaScala(x, z)) return quotaScala(x, z)
   let q = 0
   for (const r of rampe) {
     const dx = x - r.x, dz = z - r.z, s = Math.sin(r.giro), c = Math.cos(r.giro), u = dx * s + dz * c, v = Math.abs(dx * c - dz * s)
@@ -114,6 +148,7 @@ export function quotaPark(x, z) {
 }
 /** Vero dentro il villaggio e il suo campo: qui niente alberi, massi, animali o gente di passaggio. */
 export const nelVillaggio = (x, z, m = 0) => {
+  if (nellaScala(x, z)) return true // la striscia dei salti e basta: `m` allarga il villaggio, non lei
   if (x < 100 - m || x > 340 + m || z < 1240 || z > 1372 + m) return false
   if (Math.hypot((x - CENTRO.x) / 1.05, (z - CENTRO.z) / 0.62) < 100 + m) return true
   const V = POSTI.entrata.via; for (let i = 1; i < 4; i++) { const [a, b] = V[i - 1], u = V[i][0] - a, v = V[i][1] - b, t = Math.max(0, Math.min(1, ((x - a) * u + (z - b) * v) / (u * u + v * v))); if (Math.hypot(x - a - u * t, z - b - v * t) < 5 + m) return true } // la striscia da cui si arriva da est
