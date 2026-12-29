@@ -4,7 +4,7 @@ import * as THREE from 'three'
 import assert from 'node:assert'
 globalThis.fetch = async (f) => new Response(await readFile('public' + f)); THREE.TextureLoader.prototype.loadAsync = async () => new THREE.Texture()
 const K = await import('../src/persone-corpo.js'), { Posa } = await import('../src/persone-ossa.js'), { TestaNuova } = await import('../src/testa-nuova.js'); await K.caricaCorpi()
-for (const n of (process.argv[2] ?? 'ragazza,uomo').split(',')) {
+for (const n of (process.argv[2] ?? 'ragazza,rudi').split(',')) {
   const t0 = performance.now(), t = await TestaNuova.nasce(n), ms = performance.now() - t0, P = new Posa({}, 1); P.gira('Head', 0, 40, 0); P.avanti(); t.segui(P, K); t.gruppo.updateMatrixWorld(true)
   const v = new THREE.Vector3(), m = t.maglie[0], B = new THREE.Box3(), conta = [0, 1, 2].map((l) => { t.livello(l); return t.maglie.reduce((s, m) => s + (m.visible ? m.geometry.index.count / 3 : 0), 0) }); t.livello(0)
   for (const q of t.maglie) { const A = q.geometry.attributes, p = A.position.array, w = A.skinWeight; assert(p.every(Number.isFinite), q.name); for (let i = 0; i < A.position.count; i += 97) { const s = w.getX(i) + w.getY(i) + w.getZ(i) + w.getW(i); assert(Math.abs(s - 1) < .01, q.name + ' pesi ' + s) } }
