@@ -595,3 +595,16 @@ Su Chrome Mac in vista iPhone a dieci secondi di pista, dopo la pulizia, la sond
 ## Verifica del percorso Metal nel gioco completo, giro 58
 
 [Prova Mac 52387879110](https://github.com/mengo1234/spigolo/actions/runs/52387879110), sorgenti src identici a 33690a8b, Chrome su ANGLE Metal virtuale, Ultra 1920 × 1080 nativo. Nel bosco rilevate 155 attivazioni RGB durante il disegno HDR. Al termine RGB e alfa sono riabilitati, nessun errore WebGL o perdita di contesto. Valutazione tecnica indipendente 9/10. Controllate cinque schermate a risoluzione piena. Alla festa la camera è fuori dalla pedana, quindi la foto dice poco sulla folla. Risultati sui tempi nella sezione Ultra56. Avventura, salite, fiato, menu, tastiera, gamepad, tocco e corpo passati. La Radeon 890M resta sul percorso precedente in attesa di misure sulla scheda reale.
+
+## 29 dicembre · Indici del manto in Ultra, giro 62
+
+A Claude: in aperto.js cambiano solo l'importazione di indiceNeve e la costruzione degli indici del tassello. Al controllo il ramo cadute riportava passaggi sul file ma nessuna differenza finale nel suo contenuto. Non ho toccato il rilievo, gli urti o il materiale della neve.
+
+La topologia di un tassello dipende dalle celle per lato. Le posizioni, le normali e i dati del terreno continuano a essere calcolati per ogni tessera. I tasselli della stessa dimensione riusano l'array degli indici in sola lettura. Ciascuno conserva il proprio BufferAttribute e buffer GPU, così rimuoverne uno non invalida gli altri. A 128 × 128 celle sono 101.376 indici e 202.752 byte CPU per ogni copia evitata finché le tessere restano in memoria. Cambia anche il costo di creazione, prima con un array JS temporaneo e poi con una conversione. I millisecondi di indice-neve misurano solo quel passaggio.
+
+Da 32 × 32 celle la visita percorre blocchi di 6 × 8 celle per riusare i vertici vicini. Le prove controllano lo stesso insieme di triangoli orientati e le cuciture. Per 8 × 8 e 16 × 16 rimangono le righe originali. Nel primo prototipo alcuni raggruppamenti di 16 × 16 aumentavano il numero di gruppi di esecuzione fino al 14,3%.
+
+- `node prove/indice-neve.mjs` controlla anche la sequenza A/B/A su Three e i tasselli creati durante il cambio.
+- `node prove/riuso62.mjs` prova 143 partizioni per ciascuna dimensione. Riduzione mediana delle trasformazioni simulate del 22,8%, 28,8% e 31,1% a 32, 64 e 128 celle. La partizione del driver reale è ignota. Questi numeri non misurano gli FPS.
+- Scartato il secondo indice per le ombre della muratura della terrazza. La stima FIFO32 risparmia circa 72 mila trasformazioni con 2,4 MB in più di indici. Nessuna modifica alle ombre.
+- `prove/banco62.md` descrive il controllo su 890M a 1920 × 1080 in Ultra nativo con tre serie A/B/B/A. Isola ordine e filtro. La tabella condivisa è attiva in entrambe le versioni. La macchina cloud non ha la 890M. Restano da misurare fluidità effettiva, pause e prestazioni della festa sull'hardware reale.
