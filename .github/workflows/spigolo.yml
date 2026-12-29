@@ -10,7 +10,7 @@ jobs:
   storie:
     runs-on: macos-latest
     timeout-minutes: 60
-    strategy: { fail-fast: false, matrix: { scene: ["samuel-fuori,toni-seduto", "segno-toni,milo-seduto"] } }
+    strategy: { fail-fast: false, matrix: { scene: ["solco-davanti,samuel-fuori", "solco-toni,solco-lato"] } }
     env: { SCENE: "${{ matrix.scene }}", PORTA: 5410, ANGOLO: metal, LIVELLO: ultra, SU: spento, CHROME: "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", USCITE: "${{ github.workspace }}/prove/uscite/spigolo" }
     defaults: { run: { shell: bash } }
     steps:
@@ -24,7 +24,6 @@ jobs:
           node node_modules/vite/bin/vite.js --port "$PORTA" --strictPort > "$USCITE/vite.log" 2>&1 &
           pid=$!
           curl --retry 20 --retry-connrefused --retry-delay 1 -fsS "http://127.0.0.1:$PORTA/" > /dev/null
-          [ "${{ strategy.job-index }}" = 0 ] && node prove/seduti-studio.mjs 2>&1 | tee "$USCITE/studio.log" || true
           esito=0; node prove/spigolo-storie.mjs dopo 2>&1 | tee "$USCITE/dopo.log" || esito=1
           kill "$pid"; exit "$esito"
       - if: always()

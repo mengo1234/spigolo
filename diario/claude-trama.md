@@ -500,3 +500,9 @@ Parole sue: «battute senza voce incisa non va bene, ognuna incisa con la tonali
 - **Samuel tocca la neve** col bacino e coi talloni, su computer e telefono. Il busto è più chinato di prima e la faccia guarda un po' in basso: difetto piccolo. La pezza **non è ancora su main**: aspetta la risposta di parlato, che ha `attori.js`.
 - `segno-toni` con la camera del gioco: al computer Toni è piccolo, sul bordo destro, con la testa coperta dalla mappa; col telefono in piedi non si vede. La foto è al primo secondo della scena, quindi non dice se poi entra in quadro: da guardare durante tutto il compito.
 - `slitta-storta` e `toni-abete` riuscite.
+
+### Seduti e chi ti fissa (giro Mac 52555249487)
+- **Fabio: «gambe sbilenche».** La posa era un istante della caduta: un piede girato di 25° e coricato di 20°. Ora `GAMBE_SEDUTE` in `src/attori.js` (via libera di parlato): gambe avanti, piedi a 10° in fuori, talloni nella neve. Prova: `prove/seduti.mjs`. **Visto nello studio** da cinque lati e **visto in partita** con Samuel, Toni e Milo.
+- La testa di chi è seduto non seguiva mai chi parla (`C.te` copre `testaG/testaS`): ora la segue.
+- **Chi si volta a guardarti resta in quadro.** Per fermarti ti metti di traverso e la camera girava con te: sul telefono Toni era fuori dal 50 al 66% del tempo, ora al massimo 2% (calcolo, tre semi). `bada()` in `src/imprese.js`, una riga in `src/scena.js`. Visto in partita con Toni; la guardia è solo calcolata, la sua foto è precedente alla correzione della pagina di prova.
+- Difetto vecchio aperto: in barella chi è seduto sta spostato a destra, mezzo fuori. Chiesto a parlato.
