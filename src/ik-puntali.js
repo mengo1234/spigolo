@@ -8,7 +8,7 @@ const tra = (a,b,x) => {
 }
 const giro = (da,a) => new Quaternion().setFromUnitVectors(da.normalize(),a.normalize())
 
-function raggiungi(t,i,obiettivo,lunga) {
+function raggiungi(t,i,obiettivo,lunga,prepara=0,mondo,quota) {
   const A=t.atleta, br=A.braccia[i], S=br.spalla, E=br.gomito, W=br.polso
   const punta=t.punti.punte[i], om=E.clone().sub(S), leva=punta.clone().sub(E)
   const asse=obiettivo.clone().sub(S), d=asse.length()
@@ -22,10 +22,36 @@ function raggiungi(t,i,obiettivo,lunga) {
   const nuovo=S.clone().addScaledVector(asse,h).addScaledVector(polo.normalize(),Math.sqrt(r2))
   const spalla=giro(om,nuovo.clone().sub(S))
   const sotto=giro(leva,obiettivo.clone().sub(nuovo))
+  // Finché la punta è in aria limita solo la rotazione aggiunta dall'IK.
+  // La posa di ingresso e l'orientamento della presa rimangono istantanei.
+  // Con più dei 30 mm di discesa e 4 di margine ancora disponibili,
+  // anticipa l'ultimo tratto dell'omero senza ruotare l'avambraccio.
+  if(prepara && t.posa.spinge>.99){
+    const scarto=prepara*tra(0.99,1,t.posa.spinge)*tra(.034,.039,quota)*0.04
+    if(scarto>0){
+      spalla.slerp(new Quaternion(),-scarto)
+      nuovo.copy(E).sub(S).applyQuaternion(spalla).add(S)
+    }
+  }
+  const prima=t.morsi.prepara?.[i], ora=t.posa.tempo
+  if(prepara && prima?.mondo===mondo && ora>prima.ora && ora-prima.ora<.05){
+    const limite=315*Math.PI/180*(ora-prima.ora)
+    const arco=prima.q.angleTo(spalla)
+    if(arco>limite){
+      const q=spalla.clone().slerp(prima.q,prepara*(1-limite/arco))
+      const gomito=E.clone().sub(S).applyQuaternion(q).add(S)
+      // Non spingere il puntale nella neve per frenare l'omero.
+      if(gomito.y>nuovo.y){
+        nuovo.copy(gomito)
+        spalla.copy(q)
+      }
+    }
+  }
   const polso=W.clone().sub(E).applyQuaternion(sotto).add(nuovo)
   const angolo=nuovo.clone().sub(S).angleTo(polso.clone().sub(nuovo))
   if(spalla.w<Math.cos(.24/2) || sotto.w<Math.cos(.16/2) || angolo<.18 || angolo>2.1) return false
 
+  if(prepara) (t.morsi.prepara??=[])[i]={q:spalla,ora,mondo}
   const lato=i?'R_':'L_'
   for(const osso of ['UpperArm','Forearm','Hand']){
     const nome=lato+osso
@@ -50,6 +76,7 @@ function raggiungi(t,i,obiettivo,lunga) {
 export function ancora(t,i,mondo,lunga) {
   const p=t.posa, g=t.gruppo, tempo=p.tempo
   if(!t.appoggiNeve[i] || !Number.isFinite(tempo)) {
+    if(t.morsi.prepara)t.morsi.prepara[i]=null
     t.morsi[i]=null
     return false
   }
@@ -58,6 +85,7 @@ export function ancora(t,i,mondo,lunga) {
   const prepara=tra(.45,1,p.spinge)*peso
   let m=t.morsi[i]
   if(m && (m.mondo!==mondo || tempo<m.ultimo || tempo-m.ultimo>.08)) m=t.morsi[i]=null
+  if(t.morsi.prepara && (m || !prepara || p.spinge===1))t.morsi.prepara[i]=null
   if(m) m.ultimo=tempo
   const dt=m ? tempo-m.inizio : 0
   if(dt>.178 || (!m && p.spinge!==1 && (!prepara || v<=4))) return false
@@ -79,7 +107,7 @@ export function ancora(t,i,mondo,lunga) {
     P.addScaledVector(passo,prepara*(1-tra(.105,.14,h)))
     P.y=mondo.altezza(P.x,P.z)+h-prepara*tra(6.5,6.62,v)*Math.min(.03,Math.max(0,h-.004))*(1-tra(.052,.14,h))
     if(!Number.isFinite(P.y)) return false
-    return raggiungi(t,i,P.sub(g.position).applyQuaternion(g.quaternion.clone().invert()),lunga)
+    return raggiungi(t,i,P.sub(g.position).applyQuaternion(g.quaternion.clone().invert()),lunga,veloce,mondo,h)
   }
   if(P.distanceToSquared(m.p)>1) return false
   // Sotto carico blocca XZ entro la corsa utile. Poi rilascia lo
