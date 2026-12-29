@@ -81,8 +81,8 @@ export class Posa {
   /** Rotazione di un osso nello spazio della persona, a cose fatte (dopo mano o palmo). */
   orienta(i, x, y, z, w) { T[40] = x; T[41] = y; T[42] = z; T[43] = w; this._mondo(i, 40) }
   /** Piede: caviglia sul punto (altezza della suola), punta girata di `verso` gradi, suola inclinata di `punta` gradi (+ = in punta). */
-  piede(lato, x, y, z, verso = 0, punta = 0, gx = 0, gz = 1, quanto = 1) {
-    const m = this.M[lato], s = lato === 'L' ? 1 : -1, a = verso * Math.PI / 180, b = punta * Math.PI / 180, h = this.L.caviglia; this.morbida = true; this.due(m.coscia, m.stinco, m.piede, x + Math.sin(a) * h * Math.sin(b) , y + h * Math.cos(b), z - Math.cos(a) * h * Math.sin(b) * -1, gx + Math.sin(a) * .8, .15, gz, quanto); this.morbida = false; qAsse(T, 8, 0, 1, 0, a - s * .28); qAsse(T, 12, 1, 0, 0, b); qPer(T, 40, T, 8, T, 12); this._mondo(m.piede, 40)
+  piede(lato, x, y, z, verso = 0, punta = 0, gx = 0, gz = 1, quanto = 1, gy = .15) {
+    const m = this.M[lato], s = lato === 'L' ? 1 : -1, a = verso * Math.PI / 180, b = punta * Math.PI / 180, h = this.L.caviglia; this.morbida = true; this.due(m.coscia, m.stinco, m.piede, x + Math.sin(a) * h * Math.sin(b) , y + h * Math.cos(b), z - Math.cos(a) * h * Math.sin(b) * -1, gx + Math.sin(a) * .8, gy, gz, quanto); this.morbida = false; qAsse(T, 8, 0, 1, 0, a - s * .28); qAsse(T, 12, 1, 0, 0, b); qPer(T, 40, T, 8, T, 12); this._mondo(m.piede, 40)
     qAsse(this.q, m.punta * 4, Math.cos(PIEDE.gira), 0, -s * Math.sin(PIEDE.gira), -Math.min(.62, Math.max(0, b) * .85)) // spingendo, le dita restano a terra: la scarpa morbida si piega
   }
   /** Dita: chiusura 0 (tese) .. 1 (pugno); largo = il diametro di quello che tengono, così la presa non lo attraversa. */

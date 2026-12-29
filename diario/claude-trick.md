@@ -25,8 +25,12 @@ La soglia dello scatto è stata scelta sui valori nuovi (290): serve a non torna
 - Solo nello studio: tutti gli altri, in strisce da 12 di lato e di tre quarti. Foto ferme, nessun video a velocità vera.
 - Voti da 1 a 10, prima e dopo: GRAB 3→8, 360 sci 4→8, INDY e TAIL 6→8, salto STELLA AEREO NOSE 5→7, giri in tavola, cambi e errore in tavola 3-4→7, RAZZO MELON errore sci 4→6, METHOD 5→6, storto 2→6.
 
+## Secondo giro (52547878733, codice aa7026aa)
+RAZZO 6→8, storto 6→8, MELON 6→7, errore sci 6→7, METHOD resta 6. Il METHOD è stato visto in partita con la tavola; gli altri quattro solo nello studio.
+
 ## Limiti
-- METHOD: molto accovacciato (ginocchio a 160°) e in goofy la giacca si gonfia. MELON: busto ancora molto chino. RAZZO: ginocchia piegate. Con gli sci l'atterraggio dopo un errore somiglia ancora a quello pulito.
+- METHOD: ancora accovacciato (ginocchio a 159°), un ginocchio quasi sdraiato, in goofy la giacca si gonfia. Col bacino più alto la mano resta a 2-10 cm dalla lamina; con la tavola più indietro la caviglia passa i 60°.
+- MELON in goofy: dietro, pantaloni e giacca si attraversano. Errore con gli sci: chi sbaglia arriva scomposto, ma si nota poco.
 - In un salto corto (0,85 s) la mano arriva dopo circa mezzo secondo e la presa si tiene poco.
 - `prove/cambio-presa.mjs` («rotazione improvvisa») fallisce già su main: riguarda gli sciatori lontani della folla, non i trick.
 
