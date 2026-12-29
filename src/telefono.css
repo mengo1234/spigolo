@@ -20,7 +20,7 @@
 .batt { position: relative; width: 1.5em; height: .72em; border: 2px solid #fff; border-radius: 3px } .batt::after { content: ""; position: absolute; right: -5px; top: 25%; width: 3px; height: 50%; background: #fff } .batt i { position: absolute; inset: 1px; width: calc((100% - 2px) * var(--k, 1)); background: var(--s-bene) } .risparmio .batt i { background: #fff }
 .cresta { display: flex; align-items: center; gap: .3em; padding: 0 .7em } .cresta h2 { font: 400 1.35em/1.1 var(--st); font-palette: normal; color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap } .cresta button { display: grid; place-items: center; width: 52px } .vetro[data-app=casa] .cresta { display: none }
 .vetro main { min-height: 0; overflow-y: auto; scrollbar-width: none; padding: .4em .8em .6em }
-.vetro .tasca { display: flex; align-items: center; justify-content: center; gap: .4em; margin: 0 .8em .7em; background: rgba(255, 255, 255, .13); clip-path: var(--taglio); text-align: center } .tasca .ico { rotate: 90deg; width: 1em; height: 1em }
+.vetro .tasca { font-size: var(--t); display: flex; align-items: center; justify-content: center; gap: .4em; margin: 0 .8em .7em; background: rgba(255, 255, 255, .13); clip-path: var(--taglio); text-align: center } .tasca .ico { rotate: 90deg; width: 1em; height: 1em }
 .vuoto { padding: 1.4em .4em; color: #d7dde7; text-align: center; text-wrap: balance; line-height: 1.2 }
 
 /* la prima schermata */
@@ -66,5 +66,5 @@
   .vetro main.casa { grid-template: minmax(0, 1fr) auto / minmax(0, 1.1fr) minmax(0, 1fr); gap: .5em .9em } .carta-m { grid-row: 1 / -1 } .casa .oggi { align-content: center } .vetro main.mappa { grid-template: minmax(0, 1fr) / minmax(0, 1.25fr) minmax(0, 1fr) } .file button { font-size: .92em }
   .vetro main.foto { grid-template: minmax(0, 1fr) / minmax(0, 1fr) auto } .scatti { grid-template: auto auto auto / 1fr 1fr; align-content: center } .scatti .scatto { grid-column: 1 / -1; grid-row: 2; justify-self: center } .scatti [data-q="-1"] { grid-row: 1; grid-column: 1 } .scatti [data-q="1"] { grid-row: 1; grid-column: 2 }
 }
-@container vetro (min-aspect-ratio: 1/1) and (max-height: 430px) { .tasca { position: absolute !important; grid-row: auto !important; right: .5em; top: .2em; margin: 0 !important; padding: 0 1em !important; z-index: 1 } header { padding-right: 9.5em !important } .cresta { min-height: 48px } .cresta button { min-height: 44px !important } .scatti { font-size: .95em } }
+@container vetro (min-aspect-ratio: 1/1) and (max-height: 430px) { .tasca { position: absolute !important; grid-row: auto !important; right: .5em; top: .2em; margin: 0 !important; padding: 0 1em !important; z-index: 1 } header { padding-right: 9.5em !important } .cresta { min-height: 48px } .cresta button { min-height: 44px !important } .scatti { font-size: .95em } .vetro main.scatto { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 1em } .scatto figure img { max-height: calc(100cqh - 8em) } .vetro main.scatto .rispondi { flex-direction: column; margin: 0 } }
 @media (prefers-reduced-motion: reduce) { .apparecchio { animation: none } }

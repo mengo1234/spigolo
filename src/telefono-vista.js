@@ -39,7 +39,7 @@ export class Schermo {
   // ───────── fuori e dentro la tasca
   apri() {
     this.fuori = this.T.fuori = true; const A = this.annunciato, caldo = A && performance.now() - A.t < 9000; this.annunciato = this.posti = null
-    this.pila = caldo ? ['casa', 'messaggi', `chi:${A.da}`] : ['casa']; this.scelto = null; this.disegna(); this.orologio = setInterval(() => this.batti(), 500)
+    this.lente = 'davanti'; this.gira = 0; this.pila = caldo ? ['casa', 'messaggi', `chi:${A.da}`] : ['casa']; this.scelto = null; this.disegna(); this.orologio = setInterval(() => this.batti(), 500)
   }
   chiudi() { if (!this.fuori) return; this.fuori = this.T.fuori = false; clearInterval(this.orologio); this.libera(); this.m.replaceChildren(); this.segna() }
   /** Un passo indietro; false quando sei già alla prima schermata. */
@@ -55,7 +55,7 @@ export class Schermo {
 
   // ───────── le schermate
   disegna(da = null) {
-    const [app, q] = this.qui.split(':'), attivo = document.activeElement, tasti = this.el.contains(attivo) || da; this.libera()
+    const [app, q] = this.qui.split(':'), attivo = document.activeElement, tasti = this.el.contains(attivo) || da; this.libera(); this.v.querySelector('.dice')?.remove()
     this.v.dataset.app = app; this.a.classList.toggle('orizz', app === 'mappa' || app === 'foto'); this.stato()
     const titolo = { casa: '', chi: chiScrive(q)?.nome, amico: chiScrive(q)?.nome, album: 'Album', scatto: 'La foto', dagli: 'Quale mandi?' }[app] ?? TITOLI[app]; this.el.querySelector('h2').textContent = titolo
     this.m.className = app; this.m.innerHTML = app === 'mappa' ? '' : this[app](q) ?? ''; this.m.scrollTop = app === 'chi' ? 1e6 : 0
@@ -126,7 +126,7 @@ export class Schermo {
     const t = this.m.querySelector('.grande-m canvas'); if (!t) return; const f = this.gioco.grande(t), q = (this.posti?.[this.fila] ?? []).find((p) => p.id === this.scelto), c = t.getContext('2d'), k = Math.min(devicePixelRatio, 2)
     if (!q?.p || !f) return; const [x, y] = f(q.p); c.lineWidth = 9 * k; c.strokeStyle = '#0f151f'; c.beginPath(); c.arc(x, y, 21 * k, 0, 7); c.stroke(); c.lineWidth = 5 * k; c.strokeStyle = '#ffc531'; c.stroke()
   }
-  mirino() { if (this.T.risparmio) return; const c = this.m.querySelector('canvas'); requestAnimationFrame(() => { if (!c.isConnected) return; try { const f = this.scattata = this.gioco.inquadra(inquadra, { lente: this.lente, gira: this.gira, largo: c.width, alto: c.height }); c.getContext('2d').drawImage(f, 0, 0) } catch (e) { console.error('foto', e); this.scattata = null } }) }
+  mirino() { if (this.T.risparmio) return; const c = this.m.querySelector('canvas'); this.scattata = null; requestAnimationFrame(() => { if (!c.isConnected) return; try { const f = this.scattata = this.gioco.inquadra(inquadra, { lente: this.lente, gira: this.gira, largo: c.width, alto: c.height }); c.getContext('2d').drawImage(f, 0, 0) } catch (e) { console.error('foto', e); this.scattata = null } }) }
   async sviluppa(app, q) {
     const qui = this.qui, L = await foto(); if (!this.fuori || this.qui !== qui) return; const url = (f) => { const u = URL.createObjectURL(f.blob); (this.urli ??= []).push(u); return u }
     if (app === 'scatto') { const f = L.find((x) => x.id === q); if (f) this.m.querySelector('figure').innerHTML = `<img src="${url(f)}" alt="Foto: ${pulito(f.dove)}"><figcaption>${pulito(f.dove)} · ${orario(f.h ?? 10)}</figcaption>`; return }
