@@ -41,13 +41,13 @@ const manda = (che) => { filo.manda('comando', { che, giu: true }); filo.manda('
 function quadro(h = dt) {
   terra(d); eroe.x = d.x; eroe.z = d.z; const p = H.dialogo ? { ...posaIdeale(0), piega: 14, bustoAvanti: 5, braccia: RI } : { ...posaIdeale(d.spigolo), piega: S.fluida?.piega ?? 45, base: Math.min(1.4, S.fluida?.largo ?? 1) }
   tu.applica({ ...p, tempo: ora }); tu.colloca(d.x, d.z, mondo, d.rotta, d.y ?? null)
-  const w = innerWidth, a = innerHeight; if (r.domElement.width !== w || r.domElement.height !== a) r.setSize(w, a); c.aspect = w / a; c.up.set(0, 1, 0)
-  if (!H.dialogo) { const si = Math.sin(d.rotta), co = -Math.cos(d.rotta), l = w < a ? 6.2 : 5.2; c.fov = w < a ? 62 : 50; c.position.set(d.x - si * l, T.quota(d.x - si * l, d.z - co * l) + 2.6, d.z - co * l); c.lookAt(d.x + si * 6, T.quota(d.x + si * 6, d.z + co * 6) + 1.1, d.z + co * 6); c.updateProjectionMatrix(); c.updateMatrixWorld() }
+  const w = innerWidth, a = innerHeight; if (r.domElement.width !== w || r.domElement.height !== a) r.setSize(w, a); c.aspect = w / a; c.updateProjectionMatrix(); c.up.set(0, 1, 0); const verso = d.corsa ?? d.rotta // come src/scena.js: chi frena mette gli sci di traverso, la camera guarda dove scivola
+  if (!H.dialogo) { const si = Math.sin(verso), co = -Math.cos(verso), l = w < a ? 6.2 : 5.2; c.fov = w < a ? 62 : 50; c.position.set(d.x - si * l, T.quota(d.x - si * l, d.z - co * l) + 2.6, d.z - co * l); c.lookAt(d.x + si * 6, T.quota(d.x + si * 6, d.z + co * 6) + 1.1, d.z + co * 6); c.updateProjectionMatrix(); c.updateMatrixWorld() }
   const notte = H.aria.notte ? 1 : 0; Z.buio(notte, r, c, d, eroe.occhio(O)); A.volta.visible = !notte; s.background = notte ? new THREE.Color('#04070f') : null; const B = H.aria.bufera; s.fog.near = B ? 4 : 250; s.fog.far = B ? 105 - 50 * B.forza : notte ? 260 : 1400; s.fog.color.set(notte ? '#04070f' : B ? '#d5dee9' : '#b9cbe2')
   const L = H.tutte(); for (const q of L) if (q.fa === 'seduto' && H.storia.ora?.t?.sl && q === H.storia.ora.t.C) q.y = T.quota(q.x, q.z) + 0.16
   Z.passo(h, { cose: H.cose, aria: H.aria, storia: H.storia, dialogo: H.dialogo, attivo: true }, c, d); C.passo(h, L, H.dialogo && R.fov ? R.vista : c, eroe, H.dialogo ? 4 : 3)
   R.passo(h); R.mostra(H.dialogo, null, null, () => {}); R.scriviCompito(H.storia.ora?.t ? H.storia.ora.t.compito() : null); if (H.dialogo) R.inquadra(c, H.dialogo, C, mondo, eroe, h); else if (R.fov) R.inquadra(c, null)
-  if (via.occhio && !H.dialogo) { const [av, la, su, gua, lato = 0] = via.occhio, si = Math.sin(d.rotta), co = -Math.cos(d.rotta), P = (a, l) => [d.x + si * a - co * l, d.z + co * a + si * l], [x, z] = P(av, la), [u, q] = P(gua, lato); c.position.set(x, T.quota(x, z) + su, z); c.lookAt(u, T.quota(u, q) + 1, q); c.updateMatrixWorld() }
+  if (via.occhio && !H.dialogo) { const [av, la, su, gua, lato = 0] = via.occhio, si = Math.sin(verso), co = -Math.cos(verso), P = (a, l) => [d.x + si * a - co * l, d.z + co * a + si * l], [x, z] = P(av, la), [u, q] = P(gua, lato); c.position.set(x, T.quota(x, z) + su, z); c.lookAt(u, T.quota(u, q) + 1, q); c.updateMatrixWorld() }
   if (via.mira) via.mira(c); A.volta.position.copy(c.position); A.sole.position.copy(V.copy(c.position).addScaledVector(SOLE, 90)); A.sole.target.position.copy(c.position); A.sole.target.updateMatrixWorld(); K.aria(ora, 0.4, 0, 0.2); disegna()
 }
 /** Come src/scena.js: chi ha un materiale nuovo aspetta nascosto finché il suo programma è pronto. */
@@ -70,7 +70,7 @@ const tutti = () => [...C.attori.values()].every((a) => a.pronto)
 window.quadri = async (da = null) => {
   via.mira = null; const t = H.storia.ora?.t, chi = t?.C ?? Object.values(H.dialogo?.persone ?? {})[0] ?? H.tutte().sort((a, b) => Math.hypot(a.x - d.x, a.z - d.z) - Math.hypot(b.x - d.x, b.z - d.z))[0]
   if (da && chi) via.mira = (cam) => { const [m, su, lato = 0.35] = da, a = Math.atan2(d.x - chi.x, d.z - chi.z) + lato, x = chi.x + Math.sin(a) * m, z = chi.z + Math.cos(a) * m, y = T.quota(chi.x, chi.z); cam.fov = 40; cam.position.set(x, Math.max(T.quota(x, z) + 0.25, y + su), z); cam.lookAt(chi.x, y + (m < 1 ? 1.5 : 1.15), chi.z); cam.updateProjectionMatrix(); cam.updateMatrixWorld() }
-  const t0 = performance.now(); quadro(0.05); while (!tutti() && performance.now() - t0 < 60000) { await dormi(30); quadro(0.03) } for (let i = 0; i < 14; i++) quadro(0.06); for (let i = 0; i < 200 && (i < 6 || !guardia.libera); i++) { disegna(6); await dormi(10) } disegna(6)
+  const t0 = performance.now(); const arrivino = async () => { while (!tutti() && performance.now() - t0 < 60000) { await dormi(30); quadro(0.03) } }; quadro(0.05); await arrivino(); for (let i = 0; i < 14; i++) quadro(0.06); await arrivino(); /* qualcuno può arrivare durante i quadri */ for (let i = 0; i < 200 && (i < 6 || !guardia.libera); i++) { disegna(6); await dormi(10) } disegna(6)
   return { attesa: Math.round(performance.now() - t0), pronti: tutti() && guardia.libera, triangoli: r.info.render.triangles }
 }
 /** Quanto ci mettono le persone di una missione dal momento in cui si comincia, a pagina fredda, col ciclo vivo. Con ?prima si chiamano solo a 110 m, come nella versione vecchia. */
