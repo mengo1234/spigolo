@@ -11,12 +11,15 @@ try {
   const p = await b.newPage(); p.setDefaultTimeout(240000); p.setDefaultNavigationTimeout(240000); await p.setViewport({ width: 480, height: 820 }); p.on('pageerror', (e) => { male++; console.error(e.message) })
   await p.goto(`http://127.0.0.1:${v.config.server.port}/prove/persone-studio.html`); await p.waitForFunction('window.pronto')
   const chi = await p.evaluate(() => ['nonno', 'sciatore', 'sciatrice'].map((tipo) => { for (let seme = 1; seme < 200; seme++) { const g = ST.vesti(tipo, seme).num.find(([q]) => q === 29); if (g && Math.round(g[4] * 255) === 6) return [tipo, seme] } }).filter(Boolean))
-  for (const [tipo, seme] of chi) for (const liv of tipo === 'nonno' ? [0, 1, 2, 3] : [1]) {
+  for (const [tipo, seme] of chi) for (const liv of tipo === 'nonno' ? [0, 1] : [1]) {
     await p.evaluate(async (tipo, seme, liv) => {
       const { Corpo, AZIONI } = await import('/src/movimenti.js'), { calza } = await import('/src/scarpe-passo.js'); ST.pulisci()
-      const { spec, posa, riga } = ST.aggiungi(tipo, seme, 0, 0, liv), c = new Corpo(posa, seme, .85), m = {}; calza(c, spec, {}); for (let i = 0; i < 90; i++) { c.fermi = false; AZIONI.sta(c, i / 60, m); c.quadro(1 / 60, riga) }
+      const { spec, posa, riga } = ST.aggiungi(tipo, seme, 0, 0, liv), c = new Corpo(posa, seme, .85), m = {}; calza(c, spec, {}); for (let i = 0; i < 7200; i++) { // due minuti a spasso, voltandosi: è lì che le cosce si avvitavano
+        const va = i < 7050; c.fermi = false; c.va = va ? 1 : 0; if (va) { c.vx = Math.sin(c.giro) * 1.2; c.vz = Math.cos(c.giro) * 1.2; c.x += c.vx / 60; c.z += c.vz / 60; c.giro += .004 } else c.vx = c.vz = 0
+        AZIONI[va ? 'cammina' : 'sta'](c, i / 60, { v: 1.2 }); c.quadro(1 / 60, riga) }
+      window.QUI = [c.x, c.z, c.giro]
     }, tipo, seme, liv)
-    for (const az of [0, 45, 90, 180]) { await p.evaluate((az) => { ST.scatta([0, .92, 0], az, 4, .1, 30) }, az); await p.screenshot({ path: `${dir}/strisce-${tipo}-${liv}-${az}.jpg`, type: 'jpeg', quality: 92 }) }
+    for (const az of [0, 45, 90, 180]) { await p.evaluate((az) => { ST.scatta([QUI[0], .92, QUI[1]], az + QUI[2] * 180 / Math.PI, 4, .1, 30) }, az); await p.screenshot({ path: `${dir}/strisce-${tipo}-${liv}-${az}.jpg`, type: 'jpeg', quality: 92 }) }
     console.log('strisce', tipo, seme, 'livello', liv)
   }
 } catch (e) { male++; console.error(e) } finally { await b.close(); await v.close() }
