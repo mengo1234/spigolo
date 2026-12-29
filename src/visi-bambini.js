@@ -24,10 +24,10 @@ export const tinte = {
 }
 /** Come si sente, da fermo: angoli della bocca, labbra (meno: chiuse), palpebre, stupore. */
 const UMORI = {
-  contento: { sorriso: .62, stretta: -.10, chiudi: .06, stupore: .04 },
-  curioso: { sorriso: .30, stretta: -.04, chiudi: -.03, stupore: .24 },
-  infreddolito: { sorriso: .20, stretta: .30, chiudi: .15, stupore: 0 },
-  concentrato: { sorriso: .16, stretta: -.26, chiudi: .09, stupore: 0 },
+  contento: { sorriso: .44, stretta: -.10, chiudi: .01, stupore: .04 },
+  curioso: { sorriso: .24, stretta: -.04, chiudi: -.05, stupore: .24 },
+  infreddolito: { sorriso: .20, stretta: .30, chiudi: .09, stupore: 0 },
+  concentrato: { sorriso: .16, stretta: -.26, chiudi: .04, stupore: 0 },
 }, MOSSI = Object.keys(UMORI)
 export function ricetta(r, chi, R) {
   const anni = chi.anni ?? 8, g = () => (r() + r() + r() - 1.5) * 1.1, f = R.f = {}, s = R.s = {}, prima = pesca(r()), seconda = pesca(r(), prima), k = r.fra(.05, .32), P = lungo([[4, 1.12], [5, 1], [8, .62], [10, .28], [12, 0]], anni), Q = lungo([[5, 0], [8, .45], [10, .78], [12, 1], [14, .72], [16, .5]], anni)
@@ -39,5 +39,5 @@ export function ricetta(r, chi, R) {
 /** Da vicino: la foto da bambino, freddo su guance e naso, labbra del colore loro, niente trucco. */
 export function pelle(spec, a, seme) {
   const R = spec.forma.tratti.ricetta, scura = a.pelle[1] < .17; a.foto = ['b001', 'b001']; a.eta = a.trucco = a.rossetto = a.barba = a.baffi = a.sole = a.uomo = 0
-  a.freddo = scura ? .22 : .55 + .45 * caso(seme, 1); a.lucido = .55 + .35 * caso(seme, 2); a.labbra = 1; a.lentiggini = scura ? 0 : R.lentiggini ?? 0; a.sopracciglia = .16; a.riposo = { ...UMORI[R.umore ?? 'curioso'] }
+  a.freddo = scura ? .15 : .26 + .34 * caso(seme, 1); a.lucido = .22 + .25 * caso(seme, 2); a.labbra = 1; a.lentiggini = scura ? 0 : R.lentiggini ?? 0; a.sopracciglia = .16; a.riposo = { ...UMORI[R.umore ?? 'curioso'] }
 }

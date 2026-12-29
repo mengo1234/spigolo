@@ -24,7 +24,7 @@ BIMBI=dict(
 M0=tratti.misura(w0)
 def faccia(f):
     w=gnm.persona(f['seme'],0,0,1.,f['etnia'])+(S6['F']-S6['M'])*(f['donna']-1); m=tratti.misura(w)
-    return tratti.ritocca(w,**{n:M0[n]+f['mm'].get(n,0.)+.12*max(-1.5,min(1.5,m[n]-M0[n]))-m[n] for n in M0})
+    return tratti.ritocca(w,**{n:M0[n]+1.35*f['mm'].get(n,0.)+.28*max(-1.5,min(1.5,m[n]-M0[n]))-m[n] for n in M0})
 # ---- le proporzioni dell'eta', nelle misure del gioco (mm: x in fuori, y da 1600, z avanti): da dove a dove vanno i punti del viso
 Zb=pt(BASE)*1000-[0,1600,0]; OC=np.array([(lambda A,b:np.linalg.lstsq(A,b,rcond=None)[0][:3])(np.c_[2*Zb[s],np.ones(s.sum())],(Zb[s]**2).sum(1)) for s in [(G['left_eye']>.5)&(G['scleras']>.5)&(G['eye_interiors']>.5)]][0]); print('centro occhio',OC.round(1))
 PUNTI=[ # mezzo: radice, dorso, punta, sotto il naso, labbra, piega, mento
@@ -67,9 +67,12 @@ def eta_(quale,occhio,dove,togli): # quale: 0 piccolo, 1 ragazzo
     d=distendi(d,130) # nessuna piega dove si passa dall'uno all'altro
     return pari(d*1e-3@np.linalg.inv(R.T))
 APRE=pari(piega(tratti.ritocca(w0,occhi_alti=1.)-w0)) # occhi piu' aperti
-D['piccolo']=eta_(0,.16,(-.4,-6.2,-1.2),1.05)+APRE*.6; D['ragazzo']=eta_(1,.06,(-.1,-2.8,-.5),.75)+APRE*.3
+D['piccolo']=eta_(0,.24,(-.4,-6.2,-1.2),1.05)+APRE*.95; D['ragazzo']=eta_(1,.12,(-.1,-2.8,-.5),.75)+APRE*.55
 _D=D; D={n:_D[n] for n in ['piccolo','ragazzo']+list(BIMBI)}
 or_=G['ears']; exec(_mezzo) # cranio, maschera, teste: le stesse di forme.py
+# sopra le sopracciglia niente esce in fuori: berretti e caschi sono fatti sul cranio di tutti e la fronte li bucava
+_n=norm_(Zb); _su=sm(100,111,Zb[:,1])
+for n in D: _d=D[n]@R.T*1e3; D[n]=D[n]-(_n*(np.maximum((_d*_n).sum(1),0)*_su)[:,None])*1e-3@np.linalg.inv(R.T); _d=D[n]@R.T*1e3; print(n,'fuori dalla fronte mm',((_d*_n).sum(1)*(Zb[:,1]>111)*est).max().round(2))
 exec("# ---- i vertici"+_src.split("# ---- i vertici")[1].split("F=File(); J=F.J;")[0]); exec("def centro"+_src.split("def centro")[1].split("\nB0=")[0]); exec("A_=lambda V"+_src.split("A_=lambda V")[1].split("; J['apre']")[0])
 F=File(); J=F.J; J['nomi']=list(D); J['spost']=[]
 for n,d in D.items(): x=vr(d)[UNO]; s=max(abs(x).max(),1e-4)*1.0001; J['spost'].append(F.metti(x,'i2',s)); print(n,'fino a mm',round(abs(x).max()*1000,1))
