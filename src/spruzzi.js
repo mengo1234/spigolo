@@ -15,7 +15,8 @@ function atlante(L = 128) {
   const rumore = (x, y) => { const i = Math.floor(x), j = Math.floor(y), u = x - i, v = y - j, a = u * u * (3 - 2 * u), b = v * v * (3 - 2 * v); return (caso(i, j) * (1 - a) + caso(i + 1, j) * a) * (1 - b) + (caso(i, j + 1) * (1 - a) + caso(i + 1, j + 1) * a) * b }
   const fbm = (x, y) => rumore(x, y) * 0.55 + rumore(x * 2.1 + 9, y * 2.1) * 0.28 + rumore(x * 4.6, y * 4.6 + 5) * 0.17
   const liscio = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t) }
-  const granelli = Array.from({ length: 34 }, (_, k) => { const a = 2.39996 * k + 1.3 * caso(k, 1.7), r = 0.86 * Math.sqrt((k + caso(k + 3, 2.3)) / 35); return [Math.cos(a) * r, Math.sin(a) * r * 0.85, 0.045 + 0.11 * caso(k, 3) ** 3] }) // una manciata di grani staccati, grossi e fini: da vicino non è una macchia
+  // quattro manciate diverse di grani staccati, pochi grossi e tanti fini, sparse a caso (non a grappolo): ogni granello ne prende una, specchiata: sedici disegni invece di uno solo
+  const granelli = [7, 13, 5, 10].map((n, m) => Array.from({ length: n }, (_, k) => { const a = 6.283 * caso(k * 1.7 + m * 31, 4.1), r = 0.84 * Math.pow(caso(k + m * 17, 8.3), 0.7); return [Math.cos(a) * r, Math.sin(a) * r, 0.05 + 0.15 * caso(k + m * 11, 3) ** 3] }))
   // uno sbuffo è un mucchio di batuffoli tondi, fitti in mezzo e piccoli all'orlo, mangiati da un rumore girato e storto: mai un lato dritto
   const giro = (x, y) => [x * 0.8 - y * 0.6, x * 0.6 + y * 0.8], fumo = (x, y) => { let q = 0, a = 0.52, k = 1; for (let o = 0; o < 4; o++) { [x, y] = giro(x, y); q += a * rumore(x * k + o * 17.3, y * k + o * 9.1); a *= 0.5; k *= 2.03 } return q }
   const sbuffo = (s) => {
@@ -27,7 +28,7 @@ function atlante(L = 128) {
   }
   const forme = [
     sbuffo(3), sbuffo(41),
-    (x, y) => { let q = 0; for (const [gx, gy, r] of granelli) q = Math.max(q, liscio(r, r * 0.4, Math.hypot(x - gx, y - gy))); return q },
+    (x, y) => { let q = 0; const i = x < 0 ? 0 : 1, j = y < 0 ? 0 : 1; x = x * 2 + (i ? -1 : 1); y = y * 2 + (j ? -1 : 1); for (const [gx, gy, r] of granelli[j * 2 + i]) q = Math.max(q, liscio(r, r * 0.4, Math.hypot(x - gx, y - gy))); return q },
     (x, y) => liscio(1, 0.1, Math.hypot(x, y * 1.25)) * liscio(0.3, 0.85, fbm(x * 1.6 + 40, y * 7 + 3)),
   ]
   const d = new Uint8Array(L * 2 * L * 2 * 4)
@@ -78,7 +79,7 @@ export class Spruzzi {
         vec2 o=q*sc; o=vec2(asse.x*o.x-asse.y*o.y, asse.y*o.x+asse.x*o.y);
         vH=centro.y+(vec3(o,0.)*mat3(viewMatrix)).y-altro.z;
         float cella=tipo<.5?2.:(tipo>1.5?3.:(seme<.5?0.:1.));
-        vCella=vec2(mod(cella,2.),floor(cella/2.)); vUv=q*(tipo<.5?vec2(fract(seme*7.)<.5?1.:-1.,fract(seme*13.)<.5?1.:-1.):vec2(1.))*.5+.5; vGiro=asse; vTipo=tipo;
+        vCella=vec2(mod(cella,2.),floor(cella/2.)); vUv=q*(tipo<.5?vec2(fract(seme*7.)<.5?1.:-1.,fract(seme*13.)<.5?1.:-1.):vec2(1.))*.5+.5; if(tipo<.5) vUv=(vUv*.97+.015+vec2(fract(seme*29.)<.5?0.:1.,fract(seme*53.)<.5?0.:1.))*.5; vGiro=asse; vTipo=tipo;
         vA=moto.w*smoothstep(mix(.5,1.5,nuvola),mix(2.2,3.5,nuvola),d);
         vec4 io=viewMatrix*vec4(uEroe,1.); float di=-io.z; // la neve fra te e lo sciatore si fa trasparente: ti devi sempre vedere
         if(di>0.){ float sopra=1.-smoothstep(.04,.2, length((mv.xy/d-io.xy/di)*vec2(1.3,.7))-lato/d*.5); sopra*=1.-smoothstep(.07,.15,io.y/di-mv.y/d); vA*=1.-.82*sopra*smoothstep(-.3,.7,di-d); } // solo il busto: attorno a gambe e sci la neve si vede tutta
