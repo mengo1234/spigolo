@@ -171,7 +171,7 @@ export class Corpo {
       { // Una spalla non gira più di così: vicino a lei la mano rallenta, lontano va come vuole. E fra sopra la testa e i fianchi le passa davanti: dritta ci passava attraverso, e il gomito si ribaltava in un attimo.
         const s = (i ? I.R_UpperArm : I.L_UpperArm) * 3, sx = P.P[s], sy = P.P[s + 1], sz = P.P[s + 2], e = this.mani[i]
         if (e[3] && this.calmo && !this.nuovo && !this.cade && !this.leva) { const ax = e[0] - sx, ay = e[1] - sy, az = e[2] - sz, ux = x - e[0], uy = y - e[1], uz = z - e[2], q = Math.sqrt(ux * ux + uy * uy + uz * uz), max = 9 * dt * Math.max(.09, Math.sqrt(ax * ax + ay * ay + az * az)); if (q > max) { const f = max / q; x = e[0] + ux * f; y = e[1] + uy * f; z = e[2] + uz * f } }
-        const dx = x - sx, dy = y - sy, r2 = dx * dx + dy * dy; if (r2 < .04) { const manca = .19 + sz - z; if (manca > 0) z += manca * liscio(.20, .07, Math.sqrt(r2)) }
+        const dx = x - sx, dy = y - sy, r2 = dx * dx + dy * dy; if (r2 < .04 && this.calmo) { const manca = .19 + sz - z; if (manca > 0) z += manca * liscio(.20, .07, Math.sqrt(r2)) }
         e[0] = x; e[1] = y; e[2] = z; e[3] = 1
       }
       this.gomitoLiscio(i, dt, x, y, z, X[o + 3], X[o + 4], X[o + 5]); P.mano(l, x, y, z, VV[0], VV[1], VV[2]); P.palmo(l, X[o + 6], X[o + 7], X[o + 8], X[o + 9], X[o + 10], X[o + 11]); this.polsoLiscio(i, dt) }

@@ -115,11 +115,13 @@ Il comportamento nuovo da solo costava **di più** (+0,15 alla Stub'n). Il guada
 
 `npx vite build` a posto; `fuga.mjs`, `protetti-urti.mjs`, `gente-sentieri.mjs` verdi. Restano rosse, uguali su `main` pulito: appoggi e misure della festa (contatti-conversazione, distesi, gesti-npc, ghette-festa, inerzia-gente, maniche-festa, misure-sagome, movimenti-misura, panca-calzoni, righe-festa, snodi-folla, sorso-festa, tute-officina) e sedici della pista e degli abiti (fra queste flessione-pista, presa-pista, pista56, ruzzolone, angolazione-sci).
 
+`bambini-salvi.mjs` ha fermato un mio errore: la spinta in avanti delle mani valeva anche per l'adulto che prende per mano un bambino, e la presa scivolava di 4 cm. Ora vale solo per chi è tranquillo.
+
 ## Non è finito
 
 - In paese lo strappo è 34, ancora sopra il limite di 30 di `PASSA=1`: scalini della cassa con gli sci in spalla.
 - Restano scatti rari di un braccio oltre i 1000 °/s: in paese, e alla Stub'n chi barcolla mentre si siede o cade.
-- `giornata-paese.mjs` è rossa sulla storia «ritrovo»: in 480 s ne partono due su tre. Con altri semi (da 1 a 22) parte sempre, ma una volta dopo 561 s. È il caso che è cambiato, non la storia; la prova non l'ho toccata.
+- `giornata-paese.mjs`: la storia «ritrovo» parte sempre, ma quando lo decide il caso. Prima di unire `main` arrivava una volta dopo 561 s e la prova ne aspetta 480; unito `main` è verde. Se torna rossa, guardare prima quello.
 - Non visto: il gioco vero sul PC di Fabio, i 45 fps, il costo della scheda grafica con le tracce più lunghe. Paese e sentieri sono misurati, non filmati.
 
 ## Dove tocco il lavoro degli altri
