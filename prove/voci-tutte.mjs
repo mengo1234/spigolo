@@ -64,6 +64,11 @@ const uomo = (x, i = 1, o = {}) => casa({ i, x, z: -2, stoffa: { donna: false },
   const V = nuovo(); for (let i = 0; i < 5; i++) { const n = uomo(20 - i * 4, i * 9 + 1); V.fumetto(n, [...I[voceDi(n, V.sentiti)].keys()][i + 3]) } V.passo(S, camera, .02)
   assert.equal(V.vive.length, VOCI.insieme, 'mai più di tre'); assert.ok(Math.max(...V.vive.map((v) => v.r)) < 13, 'restano le più vicine'); V.zittisci()
 }
+{ // chi risponde aspetta che l'altro abbia finito; chi viene urtato no
+  const V = nuovo(), g = {}, a = uomo(3, 1, { gruppo: g }), b = uomo(5, 2, { gruppo: g }), dico = (n, m) => V.fumetto(n, [...I[voceDi(n, V.sentiti)].keys()][5], m); g.gente = [a, b]; c.currentTime = 50
+  dico(a, 'scambio amici'); V.passo(S, camera, .02); dico(b, 'scambio amici'); c.currentTime += .3; V.passo(S, camera, .02); assert.equal(V.vive.length, 1, 'uno per volta'); c.currentTime = V.vive[0].fine; partite.at(-1).onended(); V.passo(S, camera, .02); assert.equal(V.vive[0]?.n, b, 'poi tocca a lui')
+  dico(a, 'urtato'); V.passo(S, camera, .02); assert.equal(V.vive.length, 2, 'un urto si sente subito'); V.zittisci()
+}
 {
   const V = nuovo(), n = uomo(3, 4), voce = voceDi(n), [testo] = [...I[voce]].find(([, t]) => t.length > 1), usate = []; for (let i = 0; i < 6; i++) usate.push(V.presa(voce, testo)); for (let i = 1; i < 6; i++) assert.notEqual(usate[i], usate[i - 1], 'mai la stessa lettura due volte di fila')
 }
