@@ -48,7 +48,12 @@ export function presaSagoma(J,i) {
   function infila(v,mm) {
     v.addScaledVector(avanti,-mm*.001)
   }
-  b.presa={lato,radice,doppio,punto,infila}
+  // Durante la caduta le mani si scambiano il bastone trattenuto.
+  // Se l'altra asta è sfuggita, mantieni i profili di riposo anche
+  // su questa mano per il passaggio fra presa e mano aperta.
+  const altra=J.bastoni[1-i]
+  const rilascio=!!altra && altra.p.distanceToSquared(J.mani[1-i]) > .14**2
+  b.presa={lato,radice,doppio,punto,infila,rilascio}
   return b.presa
 }
 
@@ -81,7 +86,10 @@ function muffolaVicina(P,v,k,j) {
   if (!nocche[k] || (settore>0 && settore<4)) return arco(P,v,muffola,k,TAU*j/8)
   const [u,r,ang]=nocche[k][2+P.lato*((settore||8)-6)]
   const t=ang*PI/180
-  P.punto(v,u*P.lato+muffola[k][4]*P.radice,r*cos(t)+scavalca(t,P.doppio),r*sin(t))
+  // Due cuscinetti sul dorso e una gola centrale. La fila interna
+  // resta a contatto col manico.
+  const h=!P.rilascio && k===1 && settore>=5 ? r+(settore===6 ? -2:.8) : r
+  P.punto(v,u*P.lato+muffola[k][4]*P.radice,h*cos(t)+scavalca(t,P.doppio),h*sin(t))
 }
 
 // Passaggio fra i due manici paralleli, senza allargare la presa sul singolo.
@@ -130,7 +138,40 @@ function opponente(P,semplice) {
       v.addScaledVector(fascia,1.5*cos(a))
     }
     P.punto(v,v.x,v.y,v.z)
-    if (semplice && !k) P.infila?.(v,18)
+    if (semplice && !k) P.infila?.(v,P.rilascio ? 18:20)
+  }
+}
+
+// Le normali seguono il rilievo trasversale dell'imbottitura. La tangente
+// è misurata sul guanto già piegato, così vale anche con due manici.
+// Ogni riga indica anello, settore e pendenza. Il lato opposto inverte
+// sia la numerazione sia il verso della tangente.
+const piegheDorso = [
+  [1,5,-.10],[1,7,.08],
+  [2,4,-.14],[2,5,.17],[2,7,-.14],[2,0,.12],
+  [3,4,-.18],[3,5,.26],[3,7,-.23],
+]
+const pieghePollice = [[1,1,-.16],[1,2,.13],[2,1,-.23],[2,2,.19]]
+// Sei settori sul livello medio. I due sul palmo distinguono il
+// pollice ripiegato, i due opposti convergono nella gola fra le nocche.
+const piegheMedie = [
+  [0,1,-.07],[0,2,.10],[0,4,.07],[0,5,-.05],
+  [1,1,-.16],[1,2,.16],[1,4,.18],[1,5,-.07],
+  [2,2,.29],[2,5,-.18],
+]
+function rilievo(B, righe, n, lato, pieghe) {
+  const inizio = B.I.length - righe*n*6
+  const indice = (k,j) => 3*B.I[inizio + 6*(k*n+j)]
+  const t = V(), p = V(), normale = V()
+  for (const [k,settore,pendenza] of pieghe) {
+    const j = lato > 0 ? settore : (n+n/2-settore)%n
+    const i = indice(k,j)
+    normale.fromArray(B.N,i)
+    t.fromArray(B.P,indice(k,(j+1)%n)).sub(p.fromArray(B.P,indice(k,(j+n-1)%n)))
+    t.addScaledVector(normale,-t.dot(normale)).normalize()
+    normale.addScaledVector(t,lato*pendenza).normalize().toArray(B.N,i)
+    // La griglia duplica il primo campione per la cucitura.
+    if (!j) normale.toArray(B.N,3*B.I[inizio+6*(k*n+n-1)+2])
   }
 }
 
@@ -144,6 +185,7 @@ export function guantoSagoma(B,P,griglia,zona,lod) {
       P.punto(v,42*r*pieno(cos(a),.85)+P.radice*[1,.45,0,0][k],y,39*r*pieno(sin(a),.85))
       if (!k) P.infila?.(v,11)
     },zona)
+    if (B && !P.rilascio) rilievo(B,3,6,P.lato,piegheMedie)
     return
   }
   // Tela opaca sulla muffola, rinforzo satinato sul pollice. La seconda
@@ -154,6 +196,7 @@ export function guantoSagoma(B,P,griglia,zona,lod) {
     if (!k) P.infila?.(v,14)
   },zona,null,.25)
   if (B) {
+    if (!P.rilascio) rilievo(B,5,8,P.lato,piegheDorso)
     const inizio=B.I.length-5*8*6
     // Tre campioni sul palmo, poi i due anelli dell’estremità.
     for (let k=1;k<4;k++) for (let j=1;j<=3;j++) {
@@ -162,6 +205,7 @@ export function guantoSagoma(B,P,griglia,zona,lod) {
     for (let q=inizio+4*8*6;q<B.I.length;q++) B.Z[B.I[q]]=zona+1
   }
   griglia(B,3,6,opponente(P,true),zona,null,.45)
+  if (B && !P.rilascio) rilievo(B,3,6,P.lato,pieghePollice)
 }
 
 // Le cinque dita sono riservate alla fila vicina. Zone e triangoli
@@ -200,7 +244,15 @@ export function manoLibera(w,q,lod) {
   const n=[8,6,4][lod]
   return (k,j,v)=>{
     const [y,largo,spesso,piega]=LIBERA[lod][k], a=-PI/2+TAU*j/n
-    v.set((spesso*pieno(cos(a),.8)+piega)*.001,y*.001,largo*pieno(sin(a),.8)*.001).applyQuaternion(q).add(w)
+    v.set(spesso*pieno(cos(a),.8)+piega,y,largo*pieno(sin(a),.8))
+    // Lontano il palmo ha quattro spigoli. Apri la base del pollice
+    // verso l'interno del polso e sfalsa il dorso sotto le nocche.
+    if (lod===2 && !k) {
+      if (j===1) v.set(28,-12,7)
+      if (j===2) v.set(5,-9,29)
+      if (j===3) v.set(-27,-3,-3)
+    }
+    v.multiplyScalar(.001).applyQuaternion(q).add(w)
   }
 }
 const MEZZO=[[-36,9,10],[-20,17,18],[20,17,18],[38,6,7]]
