@@ -3,6 +3,7 @@
 // «prima» gira sulla versione di main da cui parte il ramo: palle, posti e camera sono gli stessi.
 import puppeteer from 'puppeteer-core'
 import { mkdirSync, writeFileSync } from 'node:fs'
+import { spawnSync } from 'node:child_process'
 const prima = process.argv[2] === 'prima', dove = process.env.USCITE ?? 'prove/uscite/palle-neve', casi = process.env.CASI ?? 'fermo,viso,piano,veloce,rialzo,curva,aria,vendetta,tufermo,tupiano,tuveloce,tucurva,tuaria'; mkdirSync(dove, { recursive: true })
 let male = 0; const b = await puppeteer.launch({ executablePath: process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 280000, args: ['--enable-gpu', `--use-angle=${process.env.ANGOLO ?? 'd3d11'}`, '--ignore-gpu-blocklist'] })
 try {
@@ -56,4 +57,7 @@ try {
   }, prima)
   for (const c of casi.split(',')) { const e = await p.evaluate((c) => window.fai(c), c).catch((e) => ({ errore: e.message.slice(0, 600) })); if (e.jpg) writeFileSync(`${dove}/${prima ? 'prima' : 'dopo'}-${c}.jpg`, Buffer.from(e.jpg, 'base64')); delete e.jpg; if (e.errore && !prima) male++; console.log(c, JSON.stringify(e)) }
   if (errori.length) { console.log('ERRORI', [...new Set(errori)].slice(0, 5).join('\n')); if (!prima) male++ }
-} finally { await b.close() }; process.exit(male ? 1 : 0)
+} finally { await b.close() }
+// Sui Mac (GITHUB_ACTIONS) seguono la partita vera e, sul ramo, i giochi in pista
+if (process.env.GITHUB_ACTIONS) for (const [f, ...a] of [['spigolo-palle-partita', process.argv[2]], ...(prima ? [] : [['giochi']])]) if (spawnSync(process.execPath, [`prove/${f}.mjs`, ...a], { stdio: 'inherit', timeout: 15 * 60e3 }).status && !prima) male++
+process.exit(male ? 1 : 0)
