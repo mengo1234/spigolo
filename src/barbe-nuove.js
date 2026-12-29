@@ -13,7 +13,7 @@ export const PORTA = {
   sepp: { barba: 'barbapiena', corta: 1.12, seme: 2, grigi: .07, cigli: { spesso: 1.15, alto: 2, folte: 1.25, lunghe: 10, disordine: .5 } },
   toni: { barba: 'montanara', seme: 4, cigli: { spesso: 1.15, alto: -1, folte: 1.05, lunghe: 12.5, disordine: 1 } },
   cardamone: { barba: 'soli_baffi', seme: 1, grigi: .10, cigli: { spesso: 1.3, arco: 1, folte: 1.35, lunghe: 9.5, disordine: .35 } },
-  fumagalli: { barba: 'baffetti', seme: 6, cigli: { spesso: .65, arco: 4, alto: 5, folte: .7, lunghe: 7 } },
+  fumagalli: { barba: 'baffetti', seme: 6, cigli: { spesso: .85, arco: 3, alto: 4, folte: .85, lunghe: 7 } },
   volpe: { cigli: { spesso: .95, arco: 2, alto: -1, folte: .95, lunghe: 8 } },
   ragazza: { cigli: { spesso: 1.05, arco: 1.5, folte: .85, lunghe: 6.4, disordine: .1 } },
   greta: { cigli: { spesso: .8, folte: .62, lunghe: 6.6, disordine: .35 } },
@@ -44,7 +44,7 @@ function vertici(sh, U, n, quante, ombra, nome) {
 /** Il materiale dei peli. rovescio: la risposta alla luce di testa-nuova.js (luce, NEVE). */
 function materiale(nome, J, U, n, quante, { luce, NEVE }) {
   const m = new THREE.MeshPhysicalMaterial({ side: THREE.DoubleSide, roughness: .55 }); m.name = nome; m.customProgramCacheKey = () => 'peli-nuovi-3' + nome
-  const t = J.tintaBarba ?? J.tinta, barba = nome === 'barba', V = { ...U, scuro: { value: new THREE.Color(t[0], t[1], t[2]).multiplyScalar(barba ? .95 : 1.15) }, chiaro: { value: barba ? new THREE.Color(t[3] * 1.10, t[4] * .98, t[5] * .90) : new THREE.Color(t[3], t[4], t[5]).lerp(new THREE.Color(t[0], t[1], t[2]), .55) } } // la barba è un filo più calda dei capelli, le sopracciglia più scure
+  const t = J.tintaBarba ?? J.tinta, barba = nome === 'barba', V = { ...U, scuro: { value: new THREE.Color(t[0], t[1], t[2]).multiplyScalar(barba ? 1.05 : 1.45) }, chiaro: { value: barba ? new THREE.Color(t[3] * 1.10, t[4] * .98, t[5] * .90) : new THREE.Color(t[3], t[4], t[5]).lerp(new THREE.Color(t[0], t[1], t[2]), .55) } } // la barba è un filo più calda dei capelli, le sopracciglia più scure
   m.onBeforeCompile = (sh) => {
     vertici(sh, V, n, quante, false, nome)
     luce(sh, 'float gO_ = 1.; vec3 gC_ = vec3(0.);', `

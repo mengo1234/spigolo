@@ -107,7 +107,7 @@ def corti(R,NR):
 def fai(n,strati,largh,cols,liv,passi,peluria=0):
     R,NR,de=radici(n,peluria); alto=np.clip((R[:,1]-C0[1]-.015)/.06,0,1); n=len(R)
     if pelo['tipo']=='lunghi': L=pelo['lungo']*r.uniform(.82,1.05,n); L*=np.where(de<.75,r.uniform(.75,1,n),1); fz=lunghi
-    else: L=(pelo['lati']*(1-alto)+pelo['sopra']*alto)*r.uniform(.72,1.12,n)*np.clip(.45+.6*de,0,1); fz=corti
+    else: L=(pelo['lati']*(1-alto)+pelo['sopra']*alto)*r.uniform(.72,1.12,n)*np.clip(.45+.6*de,0,1); L*=1-.82*np.clip((C0[1]+.008-R[:,1])/.022,0,1)*np.clip((R[:,2]-C0[2]+.012)/.012,0,1); fz=corti # davanti all'orecchio, le basette restano corte
     if peluria: L=r.uniform(.4,1,n)*peluria*np.clip(.5+.5*de,0,1) # i capelli corti e fini dell'attaccatura
     st=r.uniform(*strati,n)*(1 if pelo['tipo']=='lunghi' else (.35+.65*alto)); P=cresci(R,NR,L,passi,st,fz,0,0); P,j=ciuffi(P,max(20,n//(7 if pelo['tipo']=='lunghi' else 5)),pelo.get('ciuffi',.55)); t=np.linspace(0,1,passi)
     fasi=r.uniform(0,6.28,n+1)[j]*.8+r.normal(0,.35,n); onda=pelo.get('onda',0)*np.clip(t*1.5-.25,0,1)[None]; k=6.28*L[:,None]*t/pelo.get('passo_onda',.085)+fasi[:,None]; dd,jj=tk.query(P.reshape(-1,3)); far=dd.reshape(n,passi); NN=uni(Ngk[jj]).reshape(n,passi,3); out=uni((P-C0)*[1,.0,1]); a=np.clip(far/.06,0,1)[...,None]; NN=uni(NN*(1-a)+out*a); T_=uni(np.gradient(P,axis=1)); Bi=uni(np.cross(T_,NN)); P=P+Bi*(np.sin(k)*onda)[...,None]+NN*((np.cos(k)*.6+.6)*onda)[...,None]
