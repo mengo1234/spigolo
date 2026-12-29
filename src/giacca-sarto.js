@@ -49,9 +49,10 @@ if(uSarto>0. && disegno.w>.5 && disegno.w<1.5){
   vec4 d_=vec4(0.); vec3 n_=vec3(0.); int l_=position.x>0.?0:1; float m_=smoothstep(-.07,.09,dot(position-uSnodi[l_*3],normalize(uSnodi[l_*3+1]-uSnodi[l_*3])));
   if(m_>0.){ strato(0,m_,d_,n_); for(int k=0;k<${MODI};k++) strato(1+k,m_*uModi[l_*${MODI}+k],d_,n_); }
   if(m_<1.){ strato(${MODI + 1},1.-m_,d_,n_); for(int k=0;k<${MODI};k++) strato(${MODI + 2}+k,(1.-m_)*uModi[${MODI * 2}+k],d_,n_); }
-  ${normale ? `vD.xyz+=uSarto*texelFetch(uTela,ivec2(gl_VertexID%${LARGA},gl_VertexID/${LARGA}+${4 * (MODI + 1)}*uRighe),0).xyz;` : ''}
-  mat4 o_=ossaSarto(position); transformed=mix(transformed,(bindMatrixInverse*o_*bindMatrix*vec4(position+d_.xyz+vivo_,1.)).xyz,uSarto);
-  ${normale ? 'vRil=mix(vRil,-d_.w,uSarto); vNormal=normalize(mix(vNormal,normalize(normalMatrix*(mat3(bindMatrixInverse)*mat3(o_)*mat3(bindMatrix)*n_)),uSarto));' : ''}
+  vec4 v_=texelFetch(uTela,ivec2(gl_VertexID%${LARGA},gl_VertexID/${LARGA}+${4 * (MODI + 1)}*uRighe),0); float q_=uSarto*v_.w; // v_: colori sulla tela liscia, e quanto vale il sarto (zero sotto le cinghie dello zaino)
+  ${normale ? 'vD.xyz+=uSarto*v_.xyz;' : ''}
+  mat4 o_=ossaSarto(position); transformed=mix(transformed,(bindMatrixInverse*o_*bindMatrix*vec4(position+d_.xyz+vivo_,1.)).xyz,q_);
+  ${normale ? 'vRil=mix(vRil,-d_.w,q_); vNormal=normalize(mix(vNormal,normalize(normalMatrix*(mat3(bindMatrixInverse)*mat3(o_)*mat3(bindMatrix)*n_)),q_));' : ''}
 }
 `
 /** Nel materiale della tuta, dopo snoda() e le aggiunte di atleta.js (disegno, vivo_: neve, vento e fondo che pende). */

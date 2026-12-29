@@ -1,1 +1,1 @@
-[{"dove":"ubuntu","nome":"pose","fai":"PIEGA=.012 PESO=.4 bash strumenti/sarto-nedo/nuvola.sh 14 -m inpiedi curva seduto"},{"dove":"ubuntu","nome":"sci","fai":"PIEGA=.012 PESO=.4 bash strumenti/sarto-nedo/nuvola.sh 14 -m sci-curve"}]
+[{"dove":"ubuntu","nome":"foto","fai":"bash strumenti/sarto-nedo/foto.sh"},{"dove":"ubuntu","nome":"tutto","fai":"bash strumenti/sarto-nedo/tutto.sh"}]
