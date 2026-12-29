@@ -122,7 +122,7 @@ export class CorpoAttore {
     }
     P.avanti(); if (tiene) appendi(P, I, this.nomeCosa, this.cosa, dt); if (this.lascia && this.entra <= 0) this.posa(); P.scrivi(this.riga)
     const vuole = lontano < (this.L ? 6.5 : 7.5) ? 0 : 1; if (vuole !== this.L && this.mix >= 1) { this.L = vuole; this.mix = Math.abs(lontano - (this.eraLontano ?? 1e9)) > 1.5 ? 1 : 0 /* allo stacco di una ripresa si cambia di colpo: la dissolvenza a puntini si vedrebbe */ } this.eraLontano = lontano; this.mix = Math.min(1, this.mix + dt / 0.28)
-    const o = this.riga * K.RIGA + LIV, B = K.datiOssa; B[o] = this.L; B[o + 1] = 1 - this.L; B[o + 2] = this.mix; B[o + 3] = 1; this.maglie.forEach((m, l) => { m.visible = l === this.L || this.mix < 1 })
+    const o = this.riga * K.RIGA + LIV, B = K.datiOssa; B[o] = this.L; B[o + 1] = 1 - this.L; B[o + 2] = this.mix; B[o + 3] = 2; this.maglie.forEach((m, l) => { m.visible = l === this.L || this.mix < 1 })
     if (this.a.nuova) this.testa(this.a.nuova, lontano)
   }
 }

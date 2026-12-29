@@ -118,10 +118,10 @@ export class Attore {
     this.tieni(C.cosa ?? (g?.nome === 'beve' ? 'thermos' : null)); this.faccia(d, C, parla)
     this.nuova?.sveglia(); if (!this.visto) this.compare()
   }
-  /** Si mostra solo tutto intero. La guardia salta un pezzo finché le sue immagini non sono sulla scheda: per un fotogramma mancava il berretto, e sotto si vedeva la calotta. Dopo sei secondi si mostra comunque. */
+  /** Si mostra solo tutto intero. La guardia salta un pezzo finché le sue immagini non sono sulla scheda: per un fotogramma mancava il berretto, e sotto si vedeva la calotta. Dopo sei secondi e 240 quadri si mostra comunque: contando solo i secondi, su un computer lento i pezzi non erano pronti. */
   compare() {
     const L = [], prendi = (o) => { if (!o.visible) return; if (o.material && o.layers.mask) L.push(o); if (o.isLOD) { for (const l of o.levels) l.object.traverse((q) => { if (q.material) L.push(q) }); return } for (const c of o.children) prendi(c) }; prendi(this.s.gruppo)
-    this.daQuando ??= performance.now(); this.visto = disegnabile({ userData: {}, traverse: (f) => L.forEach(f) }) || performance.now() - this.daQuando > 6000; if (!this.visto) this.s.gruppo.visible = false
+    this.daQuando ??= performance.now(); this.visto = disegnabile({ userData: {}, traverse: (f) => L.forEach(f) }) || (this.quadriAttesi = (this.quadriAttesi ?? 0) + 1) > 240 && performance.now() - this.daQuando > 6000; if (!this.visto) this.s.gruppo.visible = false
   }
   tieni(nome) {
     if (nome === this.inMano) return
