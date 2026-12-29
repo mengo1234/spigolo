@@ -161,3 +161,13 @@ Permessi dati, solo per la correzione indicata: `scontro.js` e `urti.js` a pross
 - Su main: rifugi, trama, suono, stazioni, oggetti, acqua, meteo, mezzi, agganci, cadute, valanga, telefono, scritte, prima consegna di gesti e giornata, quasi tutto Codex. La seggiovia ferma nella prova `comandi` era la bufera casuale: la prova ora fissa il tempo e passa sui Mac.
 - Non pubblicare online prima della correzione dei camerieri (`claude/spigolo-giornata`): su main attraversano lo schienale della panca.
 - Voti: corpi e abiti di Codex 6, volto 7, alberi 6. Richieste di Fabio in `claude/spigolo-figure`: mani, braccia, spalle e gomiti di protagonista e NPC, cappelli, fascia, vestiti, donne adulte formose (vestite, pose normali; minori esclusi).
+
+### Pomeriggio del 29 dicembre
+- **Prova completa** `52539698839` sulla versione `af1671c9`: avventura e comandi passati, confronto in corso. Se passa va online quella versione, non il main più nuovo (trick, ruote, strade, telefono e cartina non sono dentro la prova).
+- Su main dopo l'ultima nota: tute, attrezzi e gente viva `5271cd06`, bicchiere `ee2428de`, latifoglia `66209dc3`, voci dei passanti `976231a1`, facce `e419c40e`, mano dei bambini `af1671c9` (misurata in Node, non vista).
+- I camerieri corretti (`0b60ac5a`) sono su main: la nota che bloccava la pubblicazione non vale più.
+- **Voti:** attrezzi e scarponi 8, tute 8, pista 8, terrazze 7, latifoglia 8, espressioni 8, bocche 8, capelli 4, visi di donna 5, parapendio 7.
+- **Corpi** (`0508345a`, solo studio): braccia conserte 8, berretti 8, camerieri 8 tranne la cintura, braccia in alto 7, fascia 6, figure di donna 6.
+- **Prossimità** (`1c0608c4`, solo studio): scusa 8, fumetti 8, facce 7, bevuta 7, chi si alza 5 (passava nello schienale), posto negato 4.
+- **Chi fa che cosa:** corpo, spalle, cappelli a `claude/spigolo-figure`; visi e capelli a `claude/spigolo-visi`, che entra dopo figure; vestiti nuovi alla chat gesti, solo dopo che `figure` e `tute-attrezzi` sono su main. Meta MHR non si scarica senza il sì di Fabio.
+- **Codex:** controllati 340 rami; resta da agganciare solo `src/braccia-seduta.js`.
