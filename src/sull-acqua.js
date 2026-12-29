@@ -102,8 +102,8 @@ export class Lago {
   scia(d, dt, C) {
     const sp = this.gocce, v = d.v, z = this.s.z, a = d.corsa ?? d.rotta, s = Math.sin(a), c = Math.cos(a), y = this.livello
     { this.solco(dt, d.x - s * 0.5, d.z + c * 0.5, 0.2 + C.larga * 0.7 + z * 0.9, limita(v / 7, 0.45, 1)) }
-     const quanti = (40 + 16 * v) * (0.6 + 2 * z) * MIE.spruzzi * dt, piega = limita(d.spigolo / 45, -1, 1)
-    for (let i = quanti + Math.random(); i >= 1; i--) { const l = Math.random() < 0.5 + 0.35 * piega ? 1 : -1, lembo = Math.random() < 0.34, f = v * caso(0.12, 0.3) + 0.6; sp[lembo ? 'lembo' : 'goccia'](d.x + c * l * C.larga * 0.6 - s * caso(-0.5, 0.7), y + 0.03, d.z + s * l * C.larga * 0.6 + c * caso(-0.5, 0.7), s * v * caso(0.25, 0.6) + c * l * f, caso(0.5, 1.1) + v * caso(0.05, 0.17), -c * v * caso(0.25, 0.6) + s * l * f, lembo ? caso(0.1, 0.2) + v * 0.007 : caso(0.005, 0.017), y - 0.04) }
+     const quanti = (70 + 26 * v) * (0.6 + 2 * z) * MIE.spruzzi * dt, piega = limita(d.spigolo / 45, -1, 1)
+    for (let i = quanti + Math.random(); i >= 1; i--) { const l = Math.random() < 0.5 + 0.35 * piega ? 1 : -1, lembo = Math.random() < 0.3, f = v * caso(0.12, 0.3) + 0.6; sp[lembo ? 'lembo' : 'goccia'](d.x + c * l * C.larga * 0.6 - s * caso(-0.5, 0.7), y + 0.03, d.z + s * l * C.larga * 0.6 + c * caso(-0.5, 0.7), s * v * caso(0.25, 0.6) + c * l * f, caso(0.5, 1.3) + v * caso(0.05, 0.21), -c * v * caso(0.25, 0.6) + s * l * f, lembo ? caso(0.1, 0.2) + v * 0.007 : caso(0.005, 0.017), y - 0.04) }
   }
   get gocce() { return this.acqua ??= new Gocce(this.M.scena) }
   schizza(q, n, forza) { this.peso.schizzi({ x: q.x, y: this.livello, z: q.z, vx: q.vx ?? 0, vz: q.vz ?? 0 }, Math.round(n * MIE.spruzzi), forza) }

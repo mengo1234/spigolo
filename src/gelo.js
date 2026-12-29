@@ -30,14 +30,15 @@ export class Gelo {
     this.t += dt; const N = this.L.nuoto; if (!this.attivo && !N) { if (this.tinte) this.colora(0); return }
     const C = this.L.M.cielo, sole = C ? (1 - (C.notte ?? 0)) * (C.nome === 'sereno' ? 0.8 : 0.2) : 0.5, att = this.att += (limita(d.v / (d.piedi ? 2.6 : 9), 0, 1) - this.att) * Math.min(1, dt)
     this.conti(dt, { acqua: !!N && N.fase !== 'esce', att: d.mezzo ? 0.2 : att, sole, caldo: this.alCaldo || vivo.padrone === 'rifugio' ? 1 : 0 })
-    const che = this.brina > 0.35 ? 'brina' : this.attivo ? this.detto : 'passato'; if (che !== this.detto) { this.detto = che; vivo.manda('gelo', { che, quanto: this.brina }) }
+    const che = this.brina > 0.25 ? 'brina' : this.attivo ? this.detto : 'passato'; if (che !== this.detto) { this.detto = che; vivo.manda('gelo', { che, quanto: this.brina }) }
     const sc = S?.R?.extra?.inGiro?.scena; if (sc && !d.mezzo) this.addosso(sc, d, dt)
     if (d.piedi && !N) d.piedi.corto = Math.max(d.piedi.corto ?? 0, 0.2 * this.freddo) // il respiro corto: la nuvoletta e il petto li fa già chi cammina (fiato.js)
     if (d.vesti && d.vesti !== this.mia) { const prima = d.vesti; this.mia = d.vesti = (p) => { prima(p); this.posa(p, d) } }
   }
   /** Sulla stoffa: la brina è la stessa neve di neve-addosso.js, il bagnato scurisce le tinte della tuta e gocciola. */
   addosso(sc, d, dt) {
-    const tu = sc.tu, N = tu.neve, b = this.brina; if (N && b > 0.02) { for (let i = 0; i < 4; i++) { N.busto[i] = Math.max(N.busto[i], 0.62 * b); N.cosce[i] = Math.max(N.cosce[i], 0.7 * b) } N.gambe = Math.max(N.gambe, 0.8 * b); N.alta = Math.max(N.alta, 0.95 * Math.min(1, b * 3)); N.testa = Math.max(N.testa, 0.45 * b); N.mani = Math.max(N.mani, 0.65 * b) } if (N) N.bagnato = Math.max(N.bagnato, this.bagno)
+    const tu = sc.tu, N = tu.neve, b = this.brina, q = liscio(0, 0.4, b); if (N && b > 0.02) { // si vede presto e dappertutto: anche giacca, maniche e guanti, non solo i pantaloni
+      for (let i = 0; i < 4; i++) { N.busto[i] = Math.max(N.busto[i], 0.86 * q); N.cosce[i] = Math.max(N.cosce[i], 0.8 * q) } N.gambe = Math.max(N.gambe, 0.86 * q); N.alta = Math.max(N.alta, 0.95 * Math.min(1, b * 3)); N.testa = Math.max(N.testa, 0.6 * q); N.mani = Math.max(N.mani, 0.85 * q) } if (N) N.bagnato = Math.max(N.bagnato, this.bagno)
     this.colora(this.bagno, sc); const sp = this.L.gocce; this.gocce += dt * 26 * liscio(0.12, 0.8, this.bagno) * (this.L.nuoto ? 0 : 1)
     for (; this.gocce > 1; this.gocce--) { const q = V.set(caso(-0.24, 0.24), caso(0.35, 1.3), caso(-0.16, 0.16)); tu.gruppo.localToWorld(q); sp.goccia(q.x, q.y, q.z, 0, -0.4, 0, caso(0.004, 0.008), (d.y ?? q.y - 1) - 0.02) }
   }
@@ -57,6 +58,6 @@ export class Gelo {
   trema(F, fermo, libere = true, dt = 1 / 60) {
     const k = this.tremore, t = this.t; if (k < 0.02) return; const s = this.stretto = (this.stretto ?? 0) + ((libere ? 0.85 * k * (0.35 + 0.65 * fermo) : 0) - (this.stretto ?? 0)) * Math.min(1, dt * (libere ? 2.2 : 9))
     for (const i of [0, 1]) { const l = i ? 1 : -1, m = F.m[i], q = [-l * 0.1, F.a[1] + 0.3 + i * 0.05, -0.27]; for (let j = 0; j < 3; j++) { m[j] += (q[j] - m[j]) * s + 0.009 * k * brivido(t, i * 3 + j) } const e = [l * 0.7, -0.75, 0.05]; for (let j = 0; j < 3; j++) F.g[i][j] += (e[j] - F.g[i][j]) * s }
-    F.su[2] -= 0.09 * k; F.su[0] += 0.006 * k * brivido(t, 5); F.te[0] += 5 * k + 1.3 * k * brivido(t, 7); F.a[1] -= 0.012 * k; F.a[0] += 0.002 * k * brivido(t, 9)
+    F.su[2] -= 0.09 * k; F.su[0] += 0.006 * k * brivido(t, 5); F.te[0] += -5 * k + 1.3 * k * brivido(t, 7); F.a[1] -= 0.012 * k; F.a[0] += 0.002 * k * brivido(t, 9)
   }
 }
