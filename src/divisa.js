@@ -75,9 +75,15 @@ export function dotazione(z, fine = 0) {
       return Math.max(fine ? v+.0005 : v-.002, Math.min(v+.002,media)) // nella versione da lontano la giacca ha facce larghe: il cinturone non scende mai sotto la stoffa
     })
     const w=vicino(V(s*r[1],Y,c*r[1]))
+    // Il bordo della tasca attraversa la fascia in diagonale tra due
+    // sezioni. Scavalcalo solo sul cuoio esterno, lasciando i risvolti
+    // dentro la giacca e i pesi sul punto di appoggio originale.
+    const angolo=Math.min(a,2*Math.PI-a)
+    const agio=fine ? 0 : .0026*THREE.MathUtils.smoothstep(angolo,.48,.71)
+                          *(1-THREE.MathUtils.smoothstep(angolo,.93,1.10))
     const pendenza=(r[0]-r[2])/(fine ? .068 : .048)
     for (let k=0;k<H.length;k++) {
-      const [h,d,b]=H[k], R=r[k<3 ? 0 : k===3 ? 1 : 2]+d
+      const [h,d,b]=H[k], R=r[k<3 ? 0 : k===3 ? 1 : 2]+d+(d>0 ? agio : 0)
       // I bordi smussati hanno una normale propria. Su una giacca
       // svasata quella della faccia centrale può puntare sotto lo smusso.
       const ny=b||(k===2?-.21:k===4?.21:pendenza/Math.hypot(pendenza,1)), nx=Math.sqrt(1-ny*ny)
