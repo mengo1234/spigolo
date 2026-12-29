@@ -108,7 +108,7 @@ export class Slavina {
     return (h(i, j) * (1 - a) + h(i + 1, j) * a) * (1 - b) + (h(i, j + 1) * (1 - a) + h(i + 1, j + 1) * a) * b
   }
   /** Lungo La Slavina la muove valanga.js; nelle missioni il fronte lo porta la storia (scenografia.js) e L non c'è. */
-  inizio(A) { this.L ??= new Valanga({ V: this.V, altezza: this.altezza }); this.L.inizio(A?.s ?? 0); this.f = null; this.quieta = 0; this.o.visible = false; this.pulisci(); this.segni?.azzera() }
+  inizio(A) { this.L ??= new Valanga({ V: this.V, altezza: this.altezza }); this.L.inizio(A?.s ?? 0); this.ferma = false; this.f = null; this.quieta = 0; this.o.visible = false; this.pulisci(); this.segni?.azzera() }
   /** Le ali del fronte: nelle missioni si vedono arrivare ai due lati, qui lasciano aperta l'uscita. */
   ala(l) { return this.L ? alaDi(l) : alaDi(l, 0.16, 38) }
   /** u da −1 a 1 (oltre, un po' fuori) → metri di lato: il fronte è stretto dove il fianco sale. */
@@ -122,12 +122,12 @@ export class Slavina {
     for (const e of E) if (e.tipo === 'crepe' || e.tipo === 'tonfo' || e.tipo === 'cede') { this.segni ??= new Segni(this); this.segni.apri(e.tipo, L.s, L.l) }
     if (L.f === null) return E
     if (era === null) { S.preso = false; this.o.visible = true; S.sguardo = 0.001 }
-    if (!this.quieta) { this.f = L.f; this.v = L.v }
+    if (!this.quieta && !this.ferma) { this.f = L.f; this.v = L.v }
     S.gap = L.gap; S.preso = L.fase === 'preso' || L.fase === 'sotto'
-    if (L.fermo && !this.quieta) this.fine()
+    if (L.fermo && !this.quieta && !this.ferma) this.fine()
     if (L.esito === 'schivata' || L.esito === 'galla') { d.v *= Math.exp(-dt * 1.2); if (d.v < 2.8 && !d.caduta) d.trattieni = true } // fuori dalla neve ci si ferma a guardare
     const forza = L.fase === 'sotto' ? 0 : S.preso ? 0.7 : L.fermo ? 0 : limita(1.15 - Math.abs(L.s - L.f) / 40, 0.12, 1) * (L.esito ? 0.6 : 1); S.forza = forza
-    if (!d.aria && !this.quieta) d.scossa = Math.max(d.scossa ?? 0, forza * 0.85)
+    if (!d.aria && !this.quieta && !this.ferma) d.scossa = Math.max(d.scossa ?? 0, forza * 0.85)
     if (L.tocca(d) && !this.data) { this.data = true; const p = this.V.posto(L.lei.s, L.lei.l); E.push({ tipo: 'ricerca', x: p.x, z: p.z }) } else if (!L.lei || L.lei.stato !== 'sotto') this.data = false
     return E
   }
@@ -189,7 +189,7 @@ export class Slavina {
   }
   sbuffa(x, y, z, vx, vy, vz, dim, suolo, svelta) { Spruzzi.prototype.lancia.call(this.fumo, x, y, z, vx, vy, vz, dim, NUVOLA, suolo, 1.35, svelta) }
   /** Finita: il muro e la polvere se ne vanno, blocchi e coltre restano dove sono fino alla prossima. */
-  posata(d) { this.f = null; this.quieta = 0; this.nata = undefined; this.offusca = 0; this.o.visible = this.fumo.m.visible = this.crepa.visible = this.velo.visible = false; ARIA_BOSCO.uSoffio.value.w = 0; d.rombo = 0; this.fumo.azzera(); for (const m of [this.blocchi.m, this.massi, this.coltre]) { m.computeBoundingSphere ? m.computeBoundingSphere() : m.geometry.computeBoundingSphere(); m.frustumCulled = true } }
+  posata(d) { this.ferma = true; this.f = null; this.quieta = 0; this.nata = undefined; this.offusca = 0; this.o.visible = this.fumo.m.visible = this.crepa.visible = this.velo.visible = false; ARIA_BOSCO.uSoffio.value.w = 0; d.rombo = 0; this.fumo.azzera(); for (const m of [this.blocchi.m, this.massi, this.coltre]) { m.computeBoundingSphere ? m.computeBoundingSphere() : m.geometry.computeBoundingSphere(); m.frustumCulled = true } }
 
   /** Prima di tutto la neve si spacca: una linea a zig zag di traverso, dove la lastra si stacca. */
   spacca() {
@@ -290,7 +290,7 @@ class Segni {
   constructor(S) {
     this.S = S; const g = new THREE.BufferGeometry(), n = TAGLI * (PASSI + 1) * 2; g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3)); g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(n * 3).map((_, i) => i % 3 === 1 ? 1 : 0), 3))
     const I = []; for (let r = 0; r < TAGLI; r++) for (let i = 0; i < PASSI; i++) { const k = (r * (PASSI + 1) + i) * 2; I.push(k, k + 1, k + 2, k + 1, k + 3, k + 2) } g.setIndex(I)
-    const tinta = S.crepa.material.clone(); tinta.color.set(0x7d9ac6); tinta.emissive.set(0x2c4468); this.m = new THREE.Mesh(g, tinta); this.m.frustumCulled = false; this.m.visible = false; S.crepa.parent.add(this.m); this.L = []
+    const tinta = S.crepa.material.clone(); tinta.color.set(0x55759f); tinta.emissive.set(0x18283f); this.m = new THREE.Mesh(g, tinta); this.m.frustumCulled = false; this.m.visible = false; S.crepa.parent.add(this.m); this.L = []
   }
   azzera() { this.L = []; this.m.visible = false; this.m.geometry.attributes.position.array.fill(0) }
   via() { this.finita = 5 }
@@ -308,7 +308,7 @@ class Segni {
     if (!this.m.visible) return; if (this.finita !== undefined && (this.finita -= dt) < 0) { this.azzera(); return }
     const P = this.m.geometry.attributes.position, S = this.S; let mosso = false
     this.L.forEach((q, r) => { if (q.fatto) return; q.t += dt; const k = liscio(0, 1, q.t / q.dura); if (q.t < 0) return; mosso = true; if (k >= 1) q.fatto = true
-      for (let i = 0; i <= PASSI; i++) { const u = i / PASSI * k, m = u * q.lungo, zig = (grana(m * 1.3 + q.seme * 7, q.seme) - 0.5) * 1.5 * Math.min(1, m) + (caso(i, q.seme) - 0.5) * 0.12, w = q.largo * (1 - u * 0.85) * (0.6 + 0.7 * caso(i, q.seme + 3)) * Math.min(1, k * 2)
+      for (let i = 0; i <= PASSI; i++) { const u = i / PASSI * k, m = u * q.lungo, zig = (grana(m * 1.3 + q.seme * 7, q.seme) - 0.5) * 1.5 * Math.min(1, m) + (caso(i, q.seme) - 0.5) * 0.12, w = 1.5 * q.largo * (1 - u * 0.85) * (0.6 + 0.7 * caso(i, q.seme + 3)) * Math.min(1, k * 2)
         for (const e of [0, 1]) { const a = S.V.posto(Math.max(1, q.s + Math.sin(q.a) * m + zig + (e ? w : -w)), q.l + Math.cos(q.a) * m); P.setXYZ((r * (PASSI + 1) + i) * 2 + e, a.x, S.altezza(a.x, a.z) + 0.03, a.z) } } })
     if (mosso) P.needsUpdate = true
   }
