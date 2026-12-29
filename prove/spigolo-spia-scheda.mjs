@@ -11,3 +11,14 @@ export const SPIA = () => {
   const corri = window.corri; window.corri = (s, ogni) => corri(s, (d, t, i) => { const o = vera(); if (o - ultima > 2500) { ultima = o; di('mentre corre', t.toFixed(0) + '/' + s + ' s', JSON.stringify(campione(''))) } return ogni?.(d, t, i) })
   addEventListener('webglcontextlost', (e) => { persa++; di('SCHEDA PERSA', persa, JSON.stringify(e.statusMessage), JSON.stringify(campione('persa'))) }, true); addEventListener('webglcontextrestored', () => di('SCHEDA TORNATA'), true)
 }
+/** Un pezzo del gioco spento per volta, solo per capire chi fa cadere la scheda. */
+export const SPEGNI = (caso) => {
+  const s = window.__s.scena, M = s.ap, no = () => {}, fatti = [], via = (o, k, n) => { if (typeof o?.[k] !== 'function') return fatti.push('MANCA ' + n); o[k] = no; fatti.push(n) }
+  if (caso === 'gente') via(M.persone, 'passo', 'gente'); if (caso === 'festa') { const f = window.__s.S.R.extra.festa; via(f, 'passo', 'festa') }
+  if (caso === 'ombre') { s.r.shadowMap.autoUpdate = false; s.r.shadowMap.needsUpdate = false; via(M.ombre, 'aggiorna', 'ombre') }
+  if (caso === 'programmi') { via(s.guardia, 'passo', 'programmi'); via(s.guardia, 'finisci', 'programmi pronti') }
+  if (caso === 'terreno') { via(M.suolo, 'aggiorna', 'suolo'); via(M.contatti, 'aggiorna', 'contatti'); via(M.rilievo, 'aggiorna', 'rilievo') }
+  if (caso === 'neve') via(M, 'aggiornaNeve', 'neve'); if (caso === 'bufera') via(M.cielo.fronte, 'parte', 'fronte'); if (caso === 'cose') via(M, 'aggiornaRifugi', 'rifugi'); return fatti.join(', ') || 'niente'
+}
+/** Come corri, ma ogni secondo di gioco la scheda finisce quello che ha in coda, come succede a chi gioca. */
+export const PIANO = () => { window.finisce = async (max = 30000) => { const g = window.__s.scena.r.getContext(), t = performance.now.vero(), q = g.fenceSync(g.SYNC_GPU_COMMANDS_COMPLETE, 0); g.flush(); while (performance.now.vero() - t < max && !g.isContextLost()) { await new Promise((r) => setTimeout(r, 15)); if (g.getSyncParameter(q, g.SYNC_STATUS) === g.SIGNALED) break } g.deleteSync(q); return Math.round(performance.now.vero() - t) }; window.corriPiano = async (s, ogni) => { let basta = false, peggio = 0; for (let k = 0; k < s && !basta; k++) { window.corri(1, (...q) => (basta = !!ogni?.(...q))); peggio = Math.max(peggio, await window.finisce()) } console.log('SPIA coda più lunga', peggio, 'ms') } }
