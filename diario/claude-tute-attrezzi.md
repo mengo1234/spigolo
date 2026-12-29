@@ -1,6 +1,14 @@
 # Tute, attrezzi, divise e vestiti (ramo `claude/spigolo-tute-attrezzi`)
 
-**PRONTO PER MAIN, sesto ingresso: `38fe0600`** (sostituisce `be7f0bef`) (il commit dopo cambia solo questo diario). Sedere rifatto da capo, caduta con la gamba al petto, orlo della giacca; ora anche senza la puntina dell'orlo sui fianchi; contiene anche gli ingressi di prima. La spinta su main la fa la regia.
+**PRONTO PER MAIN, settimo ingresso: `f7ac70af`** (il commit dopo cambia solo questo diario). Sedere degli sciatori e delle sciatrici in una forma sola, e uomini e donne adulti in costume. Contiene tutti gli ingressi di prima.
+- `PROVA=1 su-main` verde: costruzione, gambe-pista, strati-gambe, tagli-vestiti, gamba-viva, rifiniture-pista, giacche-pista, orlo-atleta, figure-giunture, colletto-camicia, tessili, protetti-urti. A parte: bastoni-corpo (13 264 pose) e bastoni-corpo-tu (960), zero contatti.
+- **Sedere** (`src/accosciato.js`, `src/calzoni-pista.js`): piegati, la tela scavalca la valle che la maglia ha a riposo fra le due metà; via l'ombra dipinta nel solco; la luce non prende più al contrario qualche triangolo (`DRITTA`).
+- **Costume** (`src/corpo-nudo.js`, `src/pelle-nuda.js`, foglio `tute-costume.jpg`): ginocchia con rotula, fossette, incavo dietro e attacco del polpaccio; piegate non fanno più la palla (la sporgenza della stoffa valeva anche per la pelle). Fianchi e cosce della donna senza scalini, spalle dell'uomo meno gonfie. Proporzioni naturali, solo adulti.
+- **Pantaloncini**: camminando o da seduti la pelle li bucava in vita e sulla coscia; ora no, a tutti e quattro i livelli. Chi li porta si riconosce con `daBagno()`: la cintola non rientra come quella dei calzoni sotto la giacca.
+- Triangoli della figura intera da vicino: donna 119 141 → 118 232, uomo 92 036 → 90 029. Foto solo sul banco (`prove/persone-studio.html`), non alla festa né nella tinozza; tempo della scheda e PC di Fabio non misurati.
+- **Restano**: da molto lontano spalle e orlo dei pantaloncini hanno maglie rade, con qualche punta (c'era già).
+
+Sesto ingresso: `38fe0600` (sostituisce `be7f0bef`) (il commit dopo cambia solo questo diario). Sedere rifatto da capo, caduta con la gamba al petto, orlo della giacca; ora anche senza la puntina dell'orlo sui fianchi; contiene anche gli ingressi di prima. La spinta su main la fa la regia.
 - `PROVA=1 su-main` verde: unione con main, costruzione, gambe-pista, strati-gambe, tagli-vestiti, gamba-viva, rifiniture-pista, giacche-pista, orlo-atleta, figure-giunture, protetti-urti. A parte, sullo stesso codice unito, verdi: bastoni-corpo (13 264 pose, zero contatti), bastoni-corpo-tu, gesti-pista, cambio-presa, appoggi-pista, bastoni, caviglia-scarpone, colletto-camicia.
 - Unione a mano in `src/presa-pista.js`: l'altezza morbida del puntale della chat gente-viva (`g.vola`) sta dentro il giro dell'asta attorno al corpo. Riprovato: zero contatti, il puntale scorre al massimo 0,3 cm (resta il caso già noto di 3,6 cm al livello 1, 120 Hz).
 - Per il resto cambia un solo file del gioco: `src/accosciato.js`. Foto sul banco dei vestiti, non nel gioco vero.
