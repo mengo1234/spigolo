@@ -41,7 +41,7 @@ export class Calpestio {
     const F = [], di = [], da = [], celle = new Map(), v = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()], S = new THREE.Sphere(); let n = 0, conta = 0
     for (const R of L) { R.updateWorldMatrix(true, false); for (const o of this.maglie(R)) {
       if (o.morphTargetInfluences) continue; o.updateMatrix(); if (o.parent !== R) o.parent.updateWorldMatrix(true, false); const m = o.parent.matrixWorld.clone().multiply(o.matrix), G = o.geometry; if (!G.boundingSphere) G.computeBoundingSphere(); S.copy(G.boundingSphere).applyMatrix4(m); if (Math.hypot(S.center.x - x, S.center.z - z) > S.radius + FINESTRA) continue
-      const A = G.attributes.position, I = G.index?.array ?? (G.userData.fila ??= Uint32Array.from({ length: A.count }, (_, i) => i)), che = /legno|asse|assi/.test(o.userData.tipo ?? '') ? 'legno' : /metallo|lamiera|ferro|lucido/.test(o.userData.tipo ?? '') ? 'metallo' : 'pietra'
+      const A = G.attributes.position, I = (G.userData.vero ? G.index.array.subarray(0, G.userData.vero) : G.index?.array) ?? (G.userData.fila ??= Uint32Array.from({ length: A.count }, (_, i) => i)), che = /legno|asse|assi/.test(o.userData.tipo ?? '') ? 'legno' : /metallo|lamiera|ferro|lucido/.test(o.userData.tipo ?? '') ? 'metallo' : 'pietra'
       for (let i = 0; i < I.length; i += 3) {
         if (++conta % 500 === 0) yield; const a = I[i], b = I[i + 1], c = I[i + 2]; if (a === b || b === c) continue
         v[0].fromBufferAttribute(A, a).applyMatrix4(m); v[1].fromBufferAttribute(A, b).applyMatrix4(m); v[2].fromBufferAttribute(A, c).applyMatrix4(m)
