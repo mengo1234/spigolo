@@ -5,8 +5,8 @@ import { tipografia } from './sostanze.js'
 const PI = Math.PI, PI2 = PI * 2, T = (k, w, h, f) => tipografia().zona(k, w, h, f), font = (px, p = 700) => `${p} ${px}px "Barlow Condensed", "Arial Narrow", sans-serif`
 const NERO = '#15171a', GRAFITE = '#262a2e', GRIGIO = '#4b5157', CHIARO = '#a9adab', mix = (a, b, t) => a.map((q, i) => q + (b[i] - q) * t)
 const linea = (P) => (t) => { const k = Math.min(P.length - 1.0001, Math.max(0, t) * (P.length - 1)), i = Math.floor(k); return mix(P[i], P[i + 1], k - i) }
-/** Il volante sta in piano attorno al perno di guida-posa.js: le mani girano sul cerchio e lo toccano sempre. */
-export const VOLANTE = { y: 1.88, z: 1.12, r: 0.19 }
+/** Il volante, sdraiato come sui mezzi grossi: le mani ci stanno sopra (guida-posa.js), e mentre si guida lo veste volante-vero.js. */
+export const VOLANTE = { y: 1.94, z: 1.14, r: 0.20, pende: 1.0 }
 
 const lavoro = () => T('gatto-lavoro', 200, 128, (x) => { // lo schermo grande: profilo della neve sotto la lama, spessore, giri
   x.fillStyle = '#081015'; x.fillRect(0, 0, 200, 128); x.fillStyle = '#14222b'; x.fillRect(6, 6, 128, 84); x.fillStyle = '#2f7fb4'; x.beginPath(); x.moveTo(6, 90); for (let k = 0; k <= 16; k++) x.lineTo(6 + k * 8, 58 - 13 * Math.sin(k * 0.7) - 8 * Math.sin(k * 1.9)); x.lineTo(134, 90); x.fill()
@@ -45,8 +45,7 @@ export function* cabina(B, C) {
     for (const x of [-0.73, -0.56, 0.36, 0.72]) B.qui([x, 1.574 - (Math.abs(x) < 0.5 ? 0.004 : 0), 1.483 + Math.abs(x) * 0.012], [0.15, PI, 0], () => { B.con(NERO, 'pvc').tornio([[0.044, -0.01], [0.044, 0.012], [0.037, 0.016], [0.034, 0.006], [0, 0.005]], 22, [0, 0, 0], [PI / 2, 0, 0]); B.con('#3a4046', 'pvc'); for (let k = -2; k <= 2; k++) B.scatola([2 * Math.sqrt(0.034 ** 2 - (k * 0.012) ** 2), 0.003, 0.012], [0, k * 0.012, 0.008], [0.5, 0, 0], 0.001) }) // bocchette
   } yield
   // il volante in piano, il piantone, la pedaliera
-  const V = VOLANTE; B.con('#101214', 'gomma').anello(V.r, 0.0155, [0, V.y, V.z], [PI / 2, 0, 0], G2 ? 44 : 20, 10); B.con('#2a2e33', 'pvc'); for (const a of [PI / 2, PI * 1.16, PI * 1.84]) B.tubo([[0, V.y - 0.026, V.z], [Math.cos(a) * V.r * 0.55, V.y - 0.018, V.z - Math.sin(a) * V.r * 0.55], [Math.cos(a) * V.r, V.y, V.z - Math.sin(a) * V.r]], 0.012, 8)
-  B.tornio([[0.012, -0.06], [0.05, -0.045], [0.058, -0.025], [0.05, -0.01], [0, -0.004]], 24, [0, V.y, V.z]); B.con(NERO, 'pvc').curvo([[0, V.y - 0.05, V.z], [0, 1.72, 1.17], [0, 1.52, 1.36], [0, 1.4, 1.5]], (t) => 0.026 + 0.022 * t, 14); if (G2) for (const l of [-1, 1]) B.con(GRAFITE, 'pvc').tubo([[l * 0.03, 1.80, 1.14], [l * 0.15, 1.825, 1.13]], (t) => 0.007 + 0.003 * t, 8)
+  const V = VOLANTE, cV = Math.cos(V.pende), sV = Math.sin(V.pende), sulPiano = (x, y, z = 0) => [x, V.y + y * cV + z * sV, V.z + y * sV - z * cV]; B.con('#101214', 'gomma').anello(V.r, G2 ? 0.011 : 0.0155, [0, V.y, V.z], [V.pende, 0, 0], G2 ? 44 : 20, 10); if (!G2) { B.con('#2a2e33', 'pvc'); for (const a of [0, PI, PI * 1.5]) B.tubo([sulPiano(0, 0), sulPiano(Math.cos(a) * V.r, Math.sin(a) * V.r)], 0.012, 8) }; B.con(NERO, 'pvc').curvo([sulPiano(0, 0, -0.06), [0, 1.76, 1.24], [0, 1.56, 1.38], [0, 1.4, 1.5]], (t) => 0.026 + 0.022 * t, 14)
   B.con('#8f979c', 'alluminio'); for (const x of [-0.17, 0.17]) { B.scatola([0.095, 0.15, 0.012], [x, 1.30, 1.50], [0.75, 0, 0], 0.004); if (G2) { B.con(NERO, 'gomma'); for (let k = -2; k <= 2; k++) B.scatola([0.08, 0.008, 0.006], [x, 1.30 + k * 0.021, 1.488 - k * 0.0195], [0.75, 0, 0], 0.002); B.con('#8f979c', 'alluminio') } } yield
   // sedili: quello di guida ammortizzato, coi fianchi, il poggiatesta e la cintura; due strapuntini ai lati
   for (const [x, z, k, guida] of [[0, 0.5, 1, true], [-0.64, -0.02, 0.8, false], [0.64, -0.02, 0.8, false]]) {

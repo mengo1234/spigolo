@@ -31,12 +31,30 @@ Chi soccorre in ginocchio chiamava aiuto con la faccia verso terra. Il busto res
 
 Due prove della terrazza contavano sui vecchi turni di parola, uguali per tutti. Main nel frattempo li ha resi vari: ho aggiornato le prove, non il gioco.
 
+## La latifoglia, rifatta
+
+Codex aveva solo stretto e allargato il larice. Ora la latifoglia è un albero suo (`src/latifoglia.js`): fusto nudo fino a un terzo, tre rami grossi che nascono dalla stessa forca, ogni ramo che si divide in due fino ai rametti, chioma larga e tonda. Ha i suoi rametti con le gemme (`src/rametti.js`), le tre versioni da vicino a media distanza e il cartello da lontano. Costa come il larice.
+
+- Dove il laser vede una latifoglia e in paese lungo il torrente, nelle siepi e sui prati, al posto dei larici ci sono questi alberi.
+- Vicino a una casa, a un rifugio o sotto una fune, se la chioma non ci sta, resta il larice, che è stretto.
+- Nel bosco fitto i rami bassi muoiono meno che sugli abeti: la forca non sparisce.
+- I rami non si spezzano quando ci si passa: partono sopra la testa di chi scia.
+- Vista da sola sul banco da 50 cm a 130 m e in otto istanti nel vento forte, e in partita nel bosco, sul torrente e sul prato (giri Mac 52526846421 prima e dopo, 52534143549 sul main nuovo). Nessun errore nella pagina.
+- Lo scheletro è uno solo. Gli alberi cambiano per altezza, giro, larghezza e curva del fusto, non per disegno dei rami.
+
 ## Lasciati fuori
 
 - Il pantalone di mondo-modelli e tutto mondo-gomiti: la catena dei corpi ha una versione più nuova degli stessi file.
 - Sette copioni di ripresa della terrazza: anche questi sono più nuovi nella catena dei rifugi.
 - mondo-polsi-npc: solo misure. Dice che nella piantata del bastone (`pianta-pista.js`, lavoro di Claude sulle cadute) il polso scende di 42 mm in un fotogramma e il puntale risale di 73 mm allo stacco. Codex ha preparato una proposta in mondo-raccordo-piantata-2.
 - I rami `mac-*` di Codex: servono a misurare, non portano codice di gioco.
+
+## Rami di Codex rimasti fuori da main (29 dicembre, pomeriggio)
+
+103 rami su 340. Di questi 78 sono giri di prova sui Mac (`mondo-mac-*` e `mac-*`). Degli altri 25, 9 contengono solo prove e misure e 13 hanno il codice già su main, arrivato per un'altra strada o in una versione più nuova.
+
+- `mondo-mani-allaccio` e `mondo-controllo-mani`: la proposta `maniAllaccio` l'ha scartata Codex stesso, al suo posto c'è `src/braccia-seduta.js`.
+- `mondo-braccia-seduta`: a metà. Il modulo `src/braccia-seduta.js` è su main, ma nel gioco non lo chiama nessuno. È lavoro della catena dei corpi.
 
 ## Come si guardano
 
@@ -47,7 +65,7 @@ Due prove della terrazza contavano sui vecchi turni di parola, uguali per tutti.
 Due giri, prima e dopo, con foto guardate una per una. Giro 52506414557 per tutti i pezzi, giro 52515551377 per padiglione, latifoglie e terrazza. Nessun errore nella pagina e nessuna foto nera.
 
 - Si nota subito: fermata, campanile, abbaini, casette, padiglione, mano del DJ sul vinile, caschetto.
-- Si nota poco: aquila, lupo, pompon, colbacchi, mani, scarponi, ciglio, pedana, latifoglia. La forma è a posto ma la differenza è piccola.
+- Si nota poco: aquila, lupo, pompon, colbacchi, mani, scarponi, ciglio, pedana. La forma è a posto ma la differenza è piccola.
 - Non si distingue dalle foto ferme: il salto a fine ciclo della nevicata e la brina sul piede dei tronchi. Lì valgono le prove Node.
 
 ## Difetti piccoli rimasti
@@ -55,5 +73,5 @@ Due giri, prima e dopo, con foto guardate una per una. Giro 52506414557 per tutt
 - Casetta Stella: i gradini sono quasi neri e la neve accanto finisce con un taglio dritto.
 - Padiglione: sul fronte del banco c'è una macchia di legno di un altro colore, con bordi a triangolo. C'era già prima.
 - Mano nuda sul bastone: il mignolo entra nel manico di quasi 5 mm. C'era già prima, non si vede col guanto.
-- La latifoglia si vede libera solo da 8 m: da 20 e 40 m la coprono altri alberi.
+- La latifoglia fra 30 e 60 m ha i rametti un po' più grossi che da vicino.
 - Non ho visto i movimenti in un filmato, solo istanti fermi.
