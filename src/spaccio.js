@@ -130,16 +130,18 @@ export class Venditore {
 }
 
 /** L'occhio della pattuglia: quanto si è insospettita. Prima guarda, poi si avvicina, poi ferma. Lontano dagli occhi non succede niente. */
+/** Una canna, in grammi: serve solo a dire al fermo quanta ne hai addosso. */
+export const GRAMMI = 1
 export class Sospetto {
   constructor() { this.k = 0; this.fase = 'niente'; this.odore = 0 }
   /** W: { d, vede } della guardia più vicina, null se non c'è. fai: 'compra' | 'fuma' | null (che cosa stai facendo adesso). Torna la fase nuova, o null. */
   passo(dt, P, fai) {
     this.odore = fai === 'fuma' ? Math.min(1, this.odore + dt / 4) : Math.max(0, this.odore - dt / 22); let su = 0
     if (P) { const occhi = P.vede && fai && P.d < 48 ? limita(1.25 - P.d / 48, 0.2, 1.1) / 3.4 : 0, naso = P.d < 8 ? this.odore * (1 - P.d / 9) / 3.2 : 0; su = Math.max(occhi, naso) }
-    this.k = limita(this.k + (su > 0 ? su : -(P && P.d < 30 ? 0.07 : 0.16)) * dt, 0, 1); const f = this.k >= 1 ? 'ferma' : this.k > 0.55 ? 'avvicina' : this.k > 0.16 ? 'guarda' : 'niente'
-    if (f === this.fase || f === 'guarda' && this.fase === 'avvicina' && this.k > 0.4) return null; this.fase = f; return f
+    this.k = limita(this.k + (su > 0 ? su : -(P && P.d < 30 ? 0.07 : 0.16)) * dt, 0, 1); const f = this.k > 0.75 ? 'avvicina' : this.k > 0.16 ? 'guarda' : 'niente'
+    if (f === this.fase || f === 'guarda' && this.fase === 'avvicina' && this.k > 0.5) return null; this.fase = f; return f
   }
-  /** Quanto conta: addosso ancora accesa, solo in tasca, o buttata via in tempo. */
-  static gravita({ accesa, canne }) { return accesa ? 1 : canne ? 0.7 : 0 }
+  /** I fatti da passare al fermo, e nient'altro: che cosa hanno visto, quanta ne hai, se l'hai buttata. Che cosa succede dopo lo decide `fermo.js`. */
+  static fatti({ fai, vede, canne, buttata = false }) { return { reati: [{ tipo: 'erbaPoca', visto: vede && fai ? 2 : 0 }], visto: vede && fai ? 2 : 0, visti: { comprare: !!vede && fai === 'compra', fumare: !!vede && fai === 'fuma' }, addosso: { erba: canne * GRAMMI }, buttata } }
   azzera() { this.k = 0; this.fase = 'niente'; this.odore = 0 }
 }

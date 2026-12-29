@@ -13,7 +13,7 @@ import { Mano } from './mani.js'
 import { compilaPrima } from './ombre.js'
 import { dalMuro } from './appoggio.js'
 import { dice } from './gente-pista.js'
-import { Venditore, Sospetto, memoria, sano, vietato, REGOLE } from './spaccio.js'
+import { Venditore, Sospetto, memoria, sano, vietato, REGOLE, GRAMMI } from './spaccio.js'
 import { VENDITORI, copione, frase, CorpoVenditore } from './spacciatori.js'
 import { Fumata, partituraFumo, partituraScambio, partituraFretta, morbida } from './fumata.js'
 import { Canna, Accendino, bustina, monetine, scatoletta, paioGuanti } from './canna.js'
@@ -77,7 +77,7 @@ class Sballata {
     }
     const via = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(X.azione), 'tempo'); if (via?.get) Object.defineProperty(X.azione, 'tempo', { configurable: true, get() { return Math.min(via.get.call(this), io.sballo.tempo) } })
     const disegna = scena.disegna.bind(scena); scena.disegna = (dt) => { const q = this.prima(dt); disegna(dt); this.dopo(q) }
-    vivo.su('arresto', () => this.arrestato()); vivo.su('ricercato', (e) => { this.stelle = e.stelle ?? 0 })
+    vivo.su('arresto', () => this.arrestato()); vivo.su('sequestro', (e) => { if (e?.cosa === 'erba') this.svuota() }); vivo.su('ricercato', (e) => { this.stelle = e.stelle ?? 0 })
     vivo.su('comando', (c) => { if (c.giu && c.che === 'usa' && this.fumata.ora?.nome === 'fuma') this.viaDiQui('butta') })
   }
   get roba() { return this.B.canne > 0 || this.B.mezza > 0 }
@@ -141,7 +141,7 @@ class Sballata {
     this.o.canna.nuova(); if (mezza) this.o.canna.consuma(1 - mezza / 5); this.fumata.comincia(partituraFumo({ tiri: n, caso: this.caso })); const Y = this.scena.tu.viso; Y.altrove = true; Y.comincia(); this.guantiNudi = false; this.A.salva?.(); this.piantaBastoni(); return true
   }
   /** In tasca, o via: due modi di smettere in fretta. */
-  viaDiQui(come) {
+  viaDiQui(come) { if (come === 'butta') { this.buttata = 30; if (this.passati) this.passati.buttata = true }
     const F = this.fumata; if (F.ora?.nome !== 'fuma') return; const accesa = this.o.canna.accesa, prima = F.stato.canna; if (prima !== 'mano' && prima !== 'labbra') { this.B.mezza = Math.max(this.B.mezza, 1) } else if (come === 'butta') this.B.mezza = 0
     if (come !== 'butta' && accesa) setTimeout(() => this.o.canna.spegni(), 350); F.comincia(partituraFretta(come, F.stato.nude)); F.stato.canna = prima ? 'mano' : null; F.stato.accendino = 0; F.stato.fiamma = 0; F.stato.scatoletta = 0; this.scena.tu.viso?.fai(null); if (!this.B.mezza && come !== 'butta') this.B.mezza = 0; this.suona('soffio', 900, 400, 0.18, 0.1); this.A.salva?.()
   }
@@ -220,14 +220,22 @@ class Sballata {
   }
 
   // ───────── la pattuglia
+  /** Il fermo dei carabinieri (`fermo-scena.js`), se c'è: parole, esiti e sequestro sono suoi. */
+  get fermo() { const F = this.X?.azione?.carabinieri?.fermo ?? null; if (F && !this.legato) { this.legato = true; F.fonti?.push(() => ({ erba: this.grammi })) } return F }
+  get grammi() { const F = this.fumata, inMano = F.ora?.nome === 'fuma' ? 1 : 0; return (this.B.canne + (this.B.mezza || inMano ? 1 : 0)) * GRAMMI }
   occhi(dt) {
-    const d = this.S.d, q = this.guardia(d), F = this.fumata, fai = this.scambio ? 'compra' : F.ora?.nome === 'fuma' && this.o?.canna.accesa ? 'fuma' : null, P = this.sospetto, n = q?.n, cella = this.stelle > 0
-    const nuova = cella ? null : P.passo(dt, q, fai); if (cella) P.azzera(); this.allarme = P.fase !== 'niente'; if (n && (P.fase === 'guarda' || P.fase === 'avvicina') && this.due?.includes(n)) { n.guardaTe = Math.max(n.guardaTe ?? 0, 0.6); n.voltato = Math.max(n.voltato ?? 0, 0.5); if (P.fase === 'avvicina') for (const o of this.due) if (o.v > 1.2) o.v = o.di = Math.max(1.2, o.v * Math.exp(-dt * 0.8)) }
+    const d = this.S.d, q = this.guardia(d), F = this.fumata, fai = this.scambio ? 'compra' : F.ora?.nome === 'fuma' && this.o?.canna.accesa ? 'fuma' : null, P = this.sospetto, n = q?.n, fermo = this.fermo, loro = this.stelle > 0 || !!(fermo?.q || fermo?.attesa)
+    this.buttata = Math.max(0, (this.buttata ?? 0) - dt); if (q?.vede && fai) this.visto = { fai, t: 20 }; else if (this.visto && (this.visto.t -= dt) < 0) this.visto = null
+    const nuova = loro ? null : P.passo(dt, q, fai); if (loro) P.azzera(); this.allarme = loro || P.fase !== 'niente'; if (n && P.fase === 'guarda' && this.due?.includes(n)) { n.guardaTe = Math.max(n.guardaTe ?? 0, 0.6); n.voltato = Math.max(n.voltato ?? 0, 0.5) }
     if (!nuova || !n) return
-    if (nuova === 'guarda') { this.A.avviso?.('Ti stanno guardando', 'occhio', 1500); this.suona('nota', 392, 0.12, 0.05); for (const U of this.V) if ((U.v.l ?? 99) < 12 && U.v.stato !== 'corre') { const t = frase(U.v.chi.id, 'vedi', this.caso); U.C.dice(t); this.voce(U.C, t, U.v.l) } } else if (nuova === 'avvicina') { dice(n, fai === 'compra' ? 'Buongiorno. Che cosa vi state passando?' : fai ? 'Scusi, lei. Che cosa sta fumando?' : 'Un momento. Mi pareva di sentire un odore.', 3.4, 2.35, 4); this.gente.mente?.fa?.(n, 'alt', 1.8) }
-    else if (nuova === 'ferma') { const g = Sospetto.gravita({ accesa: !!fai, canne: this.B.canne + (this.B.mezza ? 1 : 0) }); if (g) { dice(n, 'Fermo lì. Venga con noi.', 3, 2.35, 4); if (this.mioD) this.H.interrompi('arresto'); vivo.manda('reato', { tipo: 'erba', x: d.x, z: d.z, gravita: g }); for (const U of this.V) if ((U.v.l ?? 99) < 30) U.v.guai() } else dice(n, 'Niente. Buona giornata, e vada piano.', 3, 2.35, 4); P.azzera(); P.k = g ? 0 : 0.1 }
+    if (nuova === 'guarda') { this.A.avviso?.('Ti stanno guardando', 'occhio', 1500); this.suona('nota', 392, 0.12, 0.05); for (const U of this.V) if ((U.v.l ?? 99) < 12 && U.v.stato !== 'corre') { const t = frase(U.v.chi.id, 'vedi', this.caso); U.C.dice(t); this.voce(U.C, t, U.v.l) } }
+    else if (nuova === 'avvicina') { // da qui in poi è roba del fermo: io passo i fatti
+      const f = Sospetto.fatti({ fai: this.visto?.fai ?? fai, vede: !!this.visto, canne: this.grammi / GRAMMI, buttata: this.buttata > 0 }); this.passati = f; if (this.mioD) this.H.interrompi('pattuglia'); for (const U of this.V) if ((U.v.l ?? 99) < 30) U.v.guai()
+      if (fermo) fermo.ferma({ ...f, addosso: null /* la quantità la rilegge da «fonti» mentre ti parlano */, pattuglia: this.due?.includes(n) ? this.due : null }); else vivo.manda('reato', { tipo: 'erba', x: d.x, z: d.z, gravita: 0.5, quanta: f.addosso.erba, ...f }) // segnaposto finché il fermo non è su main
+      P.azzera() }
   }
-  arrestato() { const B = this.B; if (this.roba) this.A.avviso?.('Sequestrata', 'occhio', 1800); B.canne = B.mezza = 0; this.lascia(); this.sballo.finisce(3); this.sospetto.azzera(); this.A.salva?.() }
+  svuota() { const B = this.B; if (this.roba) this.A.avviso?.('Sequestrata', 'occhio', 1800); B.canne = B.mezza = 0; this.lascia(); B.mezza = 0; this.A.salva?.() }
+  arrestato() { if (this.fermo) this.lascia(); else this.svuota(); this.sballo.finisce(3); this.sospetto.azzera() }
 
   // ───────── a ogni passo di gioco
   passo(S, dt) {
