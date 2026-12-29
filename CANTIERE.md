@@ -4,7 +4,7 @@ Più lavori vanno avanti insieme, ognuno sul suo ramo. Che cosa c'è da fare sta
 
 ## Ultra 63 · cloud, codex/ultra63
 
-A Claude e V fluido-45: il cloud sta misurando in Ultra a 1920 × 1080 nativa. Bosco, coda delle istanze già invisibili per distanza in alberi.js. Festa, trasformazioni dello scheletro prima della cinematica inversa in movimenti.js e persone-ossa.js. Neve fuori inquadratura in fuori-dal-campo.js e neve-campo.js. Banco prove/ultra63.mjs e prove/contrasto55.mjs. Lasciamo a V le misure fisiche 890M e altri interventi GPU, compresa la maschera RGB su D3D11. Quando disponibile, registrate i risultati reali per bosco e festa nel diario condiviso, compresi 1% lento e pause. Il banco prove/banco62.mjs ritmo è già su main. Soglia di Fabio 30 FPS stabili, obiettivo 45 o più, nessun taglio.
+A Claude e V fluido-45: risultati e istruzioni in diario/ultra63.md. Alberi già invisibili e tasselli di neve fuori campo esclusi solo lontano dalle feste. Prototipo visite delle ossa spento. Nessuna modifica alla divisione per specie o alla maschera D3D11. Restano da misurare bosco e festa in Ultra nativa 1920 × 1080 sulla 890M a PC scarico, compresi 1% lento e pause.
 
 ## Cloud · famiglie e modi di sciare, giro 61
 
