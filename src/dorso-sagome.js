@@ -1,3 +1,4 @@
+import { caricoVita, piegaVita } from './abiti-npc-lombare.js'
 import { caricoDorso, scapolaAlta } from './abiti-npc-moto.js'
 // Sezioni della giacca lungo l'asse bacino-collo, in metri.
 // I punti usati dagli accessori passano dalla stessa superficie del tessuto.
@@ -35,6 +36,7 @@ export function dorsoSagoma(J, C, tab) {
   const [sx, dx] = J.gomiti.map((g, i) =>
     satura(.35 + 2.8 * g.clone().sub(J.spalle[i]).dot(J.fr)))
   const curva = caricoDorso(J)
+  const carico = caricoVita(J, C)
   const torsione = J.assB.dot(J.fr)
   const flessione = satura(-1.6 * J.fr.y)
   return (t, a) => {
@@ -76,9 +78,10 @@ export function dorsoSagoma(J, C, tab) {
     const piega = (C.piuma ? .35 : 1) * raccordo((t-.085)/.12) * raccordo((.82-t)/.16) *
       ((.004 + .006*fianco) * (campana(vita/.07) - .65*campana((vita-.09)/.052)) +
        (.004*dietro + .006*fianco) * (campana(pince/.065) - campana((pince+.075)/.052)))
+    const raccolta = carico ? piegaVita(t,lato,dietro,carico) : 0
     return [
-      x*scala*(C.donna ? .94 : 1) + piega + sostegno + .006*alto*tiro,
-      z*scala + petto + schiena + piega + drappeggio + scapolaAlta(t,lato,dietro,curva,tiro,C.piuma),
+      x*scala*(C.donna ? .94 : 1) + piega + sostegno + .006*alto*tiro + .56*fianco*raccolta,
+      z*scala + petto + schiena + piega + drappeggio + scapolaAlta(t,lato,dietro,curva,tiro,C.piuma) + raccolta,
     ]
   }
 }
