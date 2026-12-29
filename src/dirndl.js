@@ -4,7 +4,7 @@ export const DIRNDL = /* glsl */`
 float dirndl(inout vec3 col, vec3 t1, vec3 t3, float vic){
   vec3 p = vRest; float x = abs(p.x), a = abs(atan(p.x, p.z + .005)) / 1.5708, dav = step(0., p.z), y = p.y, h = 0.; if (p.z < 0.) a = 2. - a; // 0 al centro, davanti o dietro; 1 sul fianco
   float px = max(fwidth(y), max(fwidth(x), .0002)), fi = 1. - smoothstep(.0004, .0016, px);
-  float scollo = 1.291 + .044 * (1. - exp(-pow(a / .34, 2.))), giro = mix(.182, .167, smoothstep(1.235, 1.300, y)), d = y > 1.02 ? max(y - scollo, x - giro) : -1.;  // sopra zero è camicetta
+  float scollo = 1.291 + .044 * (1. - exp(-pow(a / .34, 2.))), giro = mix(.182, .167, smoothstep(1.235, 1.300, y)) + .2 * smoothstep(1.15, 1.10, y) /* alla vita non c'è manica: su chi è largo di fianchi lì usciva una macchia di camicetta */, d = y > 1.02 ? max(y - scollo, x - giro) : -1.;  // sopra zero è camicetta
   float ca = smoothstep(-px, px, d); col = mix(col, t3, ca);
   float o = smoothstep(.0034 + px, .0034 - px, abs(d + .0034)); col = mix(col, t1 * .92, o); h += .0011 * smoothstep(.0044, .0010, abs(d + .0034)) - .0006 * smoothstep(.004, .0, d) * ca; col *= 1. - .30 * smoothstep(.0050, .0, d) * ca * (1. - o);
   float gi = smoothstep(.0045, .0, abs(d - .012)) * ca; h += gi * .0008 * (.5 + .5 * sin(p.x * 900.)) * fi * step(x, giro - .012);  // il volantino della camicetta, arricciato

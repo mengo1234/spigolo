@@ -48,6 +48,8 @@ const rampe = [
 ]
 /** Dove si lavora: la mezza officina di Urschl, il palco di Burga, il muro bianco di Nandl, i cavalletti di Gidi. */
 const OFFICINA = CAPANNE.find((c) => c.id === 'officina'), PALCO = { x: 249.2, z: 1333.8, giro: Math.atan2(-7, 2.2), w: 4.4, d: 2.2 }, MURO = { x: 227.6, z: 1345.2, giro: Math.atan2(-13, -22), w: 5, d: 0.5 }, CAVALLETTI = { x: 231, z: 1304.4, giro: -0.5, w: 3.6, d: 1.6 }
+/** Il recinto delle mucche (`w, d` la staccionata; il cancello sta sul lato +z, verso la piazza) e la serra di vetri vecchi. */
+const RECINTO = { x: 250.4, z: 1355.8, giro: PI, w: 12, d: 9 }, SERRA = { x: 239.2, z: 1356.4, giro: PI, w: 6, d: 3.4 }
 const RASTRELLIERE = [{ id: 'ganci1', x: 209.2, z: 1329.8, giro: Math.atan2(4.8, -7.8), w: 2.7, d: 0.4 }, { id: 'ganci2', x: 233.6, z: 1340.2, giro: Math.atan2(8.6, -4.2), w: 2.7, d: 0.4 }]
 /** Un gancio a testa per la maschera, nell'ordine dei letti: `alto` dalla neve, `giro` verso chi la appende. */
 const GANCI = RASTRELLIERE.flatMap((q) => Array.from({ length: 7 }, (_, k) => ({ ...nelMondo(q, (k - 3) * 0.36, 0.12), alto: 1.62 }))).map((p, k) => ({ ...p, di: CHI[k] }))
@@ -75,6 +77,7 @@ export const POSTI = {
     { id: 'cerchio', x: 209, z: 1361.5, giro: PI, r: 6.4, vuoto: true }, { id: 'bottega', x: 247.5, z: 1345.5, giro: -PI / 2 - 0.55, w: 5.8, d: 4, dentro: true }, { id: 'tenda', x: 241, z: 1327.5, giro: -PI / 2 - 0.1, r: 2.9, dentro: true },
     { id: 'vedetta', x: 259.5, z: 1321, giro: -PI / 2, r: 1.7 }, { id: 'albero', x: 233.5, z: 1350, giro: PI, r: 0.6 }, { id: 'gigante', x: 229.6, z: 1322.6, giro: PI / 2 + 0.35, r: 1.4 }, { id: 'giogo', x: 199.6, z: 1318.4, giro: PI / 2 - 0.1, w: 5.2, d: 0.6 }, { id: 'carbonaia', x: 250, z: 1321.5, giro: 0.4, r: 2.2 },
     { id: 'palco', ...PALCO }, { id: 'muro', ...MURO }, { id: 'cavalletti', ...CAVALLETTI }, ...RASTRELLIERE,
+    { id: 'recinto', ...RECINTO, vuoto: true }, { id: 'serra', ...SERRA, dentro: true },
   ],
   lavori: LAVORI, ganci: GANCI, luoghi: [],
 }
