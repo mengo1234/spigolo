@@ -1,12 +1,13 @@
 // Il tunnel di ghiaccio da solo nello studio della montagna, con chi scia vero e la telecamera del gioco: fuori, bocca, dentro, uscita.
 // PAGINA='tunnel-studio.html?pende=0.265' PORTA=5410 node prove/montagna-studio.mjs cartella [fuori scia vicino notte]
 import * as THREE from 'three'
-import { cam, Foglio, M, persona, posa, r, scatto, scena, tu } from './montagna-studio.js'
+import { cam, Foglio, M, peso, persona, posa, r, scatto, scena, tu } from './montagna-studio.js'
 import { Anima } from '../src/anima.js'
 import { LUCE } from '../src/luce.js'
 import { Tunnel, TUNNEL } from '../src/tunnel-ghiaccio.js'
 window.pronto = false; const V = (...a) => new THREE.Vector3(...a), { sin, cos, hypot, atan2 } = Math; for (const k in PEZZI) delete PEZZI[k]; M.urto = () => null
 const D = { ...TUNNEL.find((t) => t.id === (new URLSearchParams(location.search).get('id') ?? 'organo')) }; { const [x0, z0] = D.linea[0], [x1, z1] = D.linea[1], g = atan2(x1 - x0, -(z1 - z0)); D.linea = D.linea.map(([x, z]) => { const a = x - x0, b = z - z0; return [a * cos(g) + b * sin(g), -a * sin(g) + b * cos(g)] }) }
+const BASE = new Set(scena.children) // com'è lo studio prima del tunnel
 const suoni = { n: 0, nota() { this.n++ }, soffio() {} }, R = { M, scena, G: null, A: { record: {}, detti: [], avviso(t) { this.detti.push(t) }, soldi: 0, moneta(n) { this.soldi += n }, suono: suoni } }, U = new Tunnel(R, [D]), T = U.lista[0], G = T.G, k = { d: persona(), puoToccare: true, interagisce: true }, t0 = performance.now(); let fette = 0, lunga = 0
 while (T.stato !== 'pronto') { const a = performance.now(); U.passo(1 / 60, k, cam); lunga = Math.max(lunga, performance.now() - a); if (++fette > 20000) throw Error('non finisce') } const nascita = { ms: Math.round(performance.now() - t0), fette, lunga: Math.round(lunga) }
 scena.traverse((o) => { if (o.isDirectionalLight) { o.shadow.normalBias = 0.07; o.shadow.bias = -0.0004 } }); const NOME = D.id === 'organo' ? 'tunnel' : 'tunnel-' + D.id; if (D.id === 'cuccioli') { await (await import('../src/mammut.js')).forme(0); await 0 }
@@ -37,4 +38,5 @@ PEZZI.culla = async () => {
   sta(N.s + 2, 0.4, 1.6, 6); const s = G.dove(d.x, d.z, {})?.s ?? 40; foto(6, pt(s + 5, -1.6, 1.5), pt(s - 1.5, 0, 0.8), 'ti corrono dietro', 46); sta(s, 0, 1.2, 5); const z = G.dove(d.x, d.z, {})?.s ?? 50; foto(7, pt(z - 7.5, 1.2, 1.9), pt(z, 0, 0.9), 'da dietro', 50); sta(G.n - 1, 0, 6); const c = S.cuccioli.L[0]; foto(8, V(c.x + 2.2, M.altezza(c.x, c.z) + 1.2, c.z + 2.2), V(c.x, M.altezza(c.x, c.z) + 0.6, c.z), 'fuori, al sole', 42)
   return { ...conta(), stati: S.cuccioli.L.map((c) => [+(G.dove(c.x, c.z, {})?.s ?? 99).toFixed(0), c.spruzzato, c.siede]) }
 }
+PEZZI.ms = async () => { tu.gruppo.visible = false; const o = {}, su = () => scena.children.filter((c) => c.visible && !c.isLight && !BASE.has(c)); for (const [n, a, b] of [['dentro', G.da + 6, G.da + 20], ['alla bocca', G.da - 8, G.da + 6], ['uscita', G.sala, G.n]]) { const p = pt(a, 0, 1.7); k.d.x = p.x; k.d.z = p.z; for (let i = 0; i < 30; i++) U.passo(1 / 60, k, cam); o[n] = await peso(su(), p, pt(b, 0, 1.4)) } return o }
 window.pronto = true
