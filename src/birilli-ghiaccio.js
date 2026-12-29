@@ -69,7 +69,7 @@ export class Tiro {
 export class Birilli {
   constructor(vita) {
     this.vita = vita; this.voce = new Voce(vita); this.pista = new Pista(0); this.prova = new Pista(1); this.tu = false; this.t = 0; this.chi = [0, 1, 2, 3].map((i) => ({ i, squadra: i & 1, bravo: [0.95, 0.7, 0.8, 0.6][i], u: -1, tiene: false })); this.nuova(); const G = this.G = radice(vita, G0.x, G0.z, 'lago: birilli')
-    this.gruppo = vita.M.persone.gruppo({ G, nome: 'lago birilli', seme: 433, suolo: () => 0, scene: { nasce: (g) => { g.gente.forEach((p, i) => { p.bir = this.chi[i]; this.chi[i].p = p }) }, muore: () => { for (const c of this.chi) c.p = null }, dopo: () => vita.dopoGente(this.gruppo) }, gente: this.chi.map((c, i) => { const [x, z] = this.attesa(i); return { tipo: CHI[i][0], seme: CHI[i][1], x: x - G0.x, z: z - G0.z, giro: 0, fa: 'sta', recita: (p, dt) => this.recita(p, dt) } }) })
+    this.gruppo = vita.M.persone.gruppo({ G, nome: 'lago birilli', seme: 433, suolo: () => 0, scene: { nasce: (g) => { g.gente.forEach((p, i) => { p.bir = this.chi[i]; this.chi[i].p = p }) }, muore: () => { for (const c of this.chi) c.p = null }, dopo: () => vita.dopoGente(this.gruppo) }, gente: this.chi.map((c, i) => { const [x, z] = this.attesa(i); return { tipo: CHI[i][0], seme: CHI[i][1], x: x - G0.x, z: z - G0.z, giro: 0, fa: 'sta', gioca: true, recita: (p, dt) => this.recita(p, dt) } }) })
   }
   nuova() { this.punti = [0, 0]; this.mano = 0; this.primo = 0; this.comincia() } // si riparte da dove si è
   comincia() { this.pista.azzera(); this.turno = 0; this.ordine = this.primo ? [1, 0, 3, 2] : [0, 1, 2, 3]; this.fase = 'va'; this.da = 0; for (const c of this.chi) { c.u = -1; c.tirato = false; c.leva = 0; c.pre = 0 } }
