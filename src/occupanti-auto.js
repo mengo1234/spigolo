@@ -16,6 +16,7 @@ export const FRASI = {
   scende: ['Desidera?… Oh no, la mia auto!', 'Serve aiuto? Ehi, fermo!'], reagisce: ['Giù le mani!', 'Adesso ti faccio vedere io!'],
   scappa: ['Via, via!', 'Aiuto!'], protesta: ['Ma si vergogni!', 'Torni subito qui!', 'Ho visto la sua faccia!'], aiuta: ['Ti sei fatto male?', 'Vieni, ti tiro su!'], telefona: ['Pronto, carabinieri? Ci rubano l’auto!'],
   riprende: ['Ridammi la macchina!', 'Scendi subito!', 'Apri! Apri questa portiera!', 'Fermo! È mia!'],
+  ripresa: ['Giù le mani dalla mia auto! Me la riprendo e me ne vado.', 'Ecco, adesso torno a casa. E ti denuncio!', 'Questa è mia! Non ci provare più.'], sali: ['Salite, svelti! Andiamo via!', 'Forza, tutti dentro!'], torna: ['Arrivo, aspettami!', 'Non partire senza di me!'], via: ['Si tolga di lì!', 'Mi fa passare?'],
   resta: ['Mi faccia scendere!', 'Si fermi! Si fermi subito!', 'Ma dove mi porta?'], saluto: ['Sì? Dica.', 'Ha bisogno?', 'Attento alla portiera!'], riparte: ['Non ho tempo, scusi!'], ancora: ['Ancora lei! Questa volta no!', 'Quello è il ladro! Via!'],
 }
 export const frase = (che, n) => { const L = FRASI[che]; return L ? L[Math.floor(caso(n, 41) * L.length)] : '' }
