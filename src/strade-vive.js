@@ -30,7 +30,7 @@ export class StradeVive {
   /** Chi sale e chi scende: la gente è quella di gente-paese.js, che alla fermata aspetta già. Qui il gradino, la porta vera e il conto di chi c'è a bordo. */
   fermata(c, dt) {
     const G = this.io.M.paese.gente; if (!G?.gruppo?.pronto || !G.portiera) return; if (this.G !== G) this.adatta(G)
-    let n = 0, sci = 0; for (const p of G.gruppo.gente) { const s = p.m?.piano?.[p.m.n]; if (p.rif.stato === 'via' && s?.da === 'bus') { n++; if (p.d.sci) sci++ } }
+    let n = 0, sci = 0; for (const p of G.gruppo.gente) { if (p.rif.stato !== 'via') p.pulito = false; else if (p.liv === 4 && p.mix >= 1 && !p.pulito) p.pulito = p.vista = true /* persone.js scordava in aria il berretto di chi sparisce */; const s = p.m?.piano?.[p.m.n]; if (p.rif.stato === 'via' && s?.da === 'bus') { n++; if (p.d.sci) sci++ } }
     if (this.dentro !== null && c.porte) { this.gente = Math.max(1, Math.min(18, this.gente + n - this.dentro)); this.sci = Math.max(0, Math.min(9, this.sci + sci - this.conSci)); if (n > this.dentro) this.saliti = (this.saliti ?? 0) + n - this.dentro; else if (n < this.dentro) this.scesi = (this.scesi ?? 0) + this.dentro - n } this.dentro = n; this.conSci = sci
     if (!c.porte) return; const f = G.portiera(c, -1), q = this.accanto(c, -1.05); for (const p of G.gruppo.gente) { const V = p.m?.via; if (V?.length === 2 && Math.hypot(V[1][0] - f[0], V[1][1] - f[1]) < 0.05) V.splice(1, 0, q) } // prima davanti alla porta, poi il gradino
   }

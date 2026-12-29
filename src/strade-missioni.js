@@ -68,17 +68,32 @@ export class Lavori {
   /** Un bordo di strada con lo spazio per un'auto e una persona, fuori dalla carreggiata. */
   piazzola(i, k) {
     const M = this.io.M, T = M.paese.traffico, t = T.tratti[i], a = t.P[k], b = t.P[k + 6]; if (!a || !b) return null; const l = Math.hypot(b[0] - a[0], b[2] - a[2]) || 1, tx = (b[0] - a[0]) / l, tz = (b[2] - a[2]) / l, y = a[1]
-    const libero = (x, z) => !M.urto?.(x, z) && !M.paese.muro?.(x, z) && !M.paese.macchine.urto?.(x, z) && !this.io.asfalto(x, z), piano = (x, z) => Math.abs(this.io.suolo(x, z) - y) < 0.55
+    const libero = (x, z) => !M.urto?.(x, z) && !M.paese.muro?.(x, z) && !M.paese.macchine.urto?.(x, z) && (this.io.via(x, z)?.d ?? 99) > t.m + 0.7, piano = (x, z) => Math.abs(this.io.suolo(x, z) - y) < 0.55
     for (const f of [1, -1]) { const m = t.m + 1.75, p = (av, la) => [a[0] + tx * av * f - tz * la * f, a[2] + tz * av * f + tx * la * f]; let ok = true; for (const av of [-2.6, 0, 2.6, 5.4]) for (const la of [m - 0.7, m + 1]) { const [x, z] = p(av, la); if (!libero(x, z) || !piano(x, z)) { ok = false; break } } if (!ok) continue
       const [cx, cz] = p(0, m), [px, pz] = p(5.2, m - 0.1); return { i, k, x: px, z: pz, tx: tx * f, tz: tz * f, auto: { x: cx, z: cz, rotta: Math.atan2(tx * f, -tz * f) }, strada: [a[0], a[2]] } }
     return null
   }
+  /** Un posto in piedi a bordo strada: chi aspetta, chi riceve. */
+  bordo(i, k) {
+    const M = this.io.M, t = M.paese.traffico.tratti[i], a = t.P[k], b = t.P[k + 3]; if (!a || !b) return null; const l = Math.hypot(b[0] - a[0], b[2] - a[2]) || 1, tx = (b[0] - a[0]) / l, tz = (b[2] - a[2]) / l
+    for (const f of [1, -1]) for (const la of [t.m + 1, t.m + 1.7, t.m + 2.5]) { const x = a[0] - tz * la * f, z = a[2] + tx * la * f; if (this.sgombro(x, z, 0.5) && Math.abs(this.io.suolo(x, z) - a[1]) < 0.7) return { i, k, x, z, tx: tx * f, tz: tz * f, strada: [a[0], a[2]] } }
+    return null
+  }
+  sgombro(x, z, r = 0) { const M = this.io.M; if ((this.io.via(x, z)?.d ?? 99) < (this.io.via(x, z)?.m ?? 0) + 0.6) return false; for (const [a, b] of r ? [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]] : [[0, 0]]) if (M.urto?.(x + a, z + b) || M.paese.muro?.(x + a, z + b) || M.paese.macchine.urto?.(x + a, z + b)) return false; return true }
+  /** Un'auto già parcheggiata in paese, con la portiera libera, la via d'uscita e il posto per chi la presta. */
+  parcheggiata(p0, W) {
+    const e = p0.m.elements, l = Math.hypot(e[8], e[10]) || 1, s = e[8] / l, c = e[10] / l, x0 = e[12], z0 = e[14], w = W.presso(x0, z0); if (w.d > 26) return null; const p = (av, sx) => [x0 + s * av + c * sx, z0 + c * av - s * sx], K = this.io.M.paese.macchine, M = this.io.M, vuoto = (x, z) => !M.urto?.(x, z) && !M.paese.muro?.(x, z) && !K.urto?.(x, z)
+    if (![0.4, -0.6].every((av) => vuoto(...p(av, 1.75)))) return null; if (![1, -1].some((v) => [4, 5.5, 7].every((n) => vuoto(...p(n * v, 0)) && Math.abs(this.io.suolo(...p(n * v, 0)) - e[13]) < 0.9))) return null
+    for (const [av, sx] of [[1.6, 2.7], [-1.8, 2.7], [3.6, 1.6], [-3.8, 1.6], [3.4, -1.8], [-3.6, -1.8]]) { const [x, z] = p(av, sx); if (!this.sgombro(x, z, 0.4) || Math.abs(this.io.suolo(x, z) - e[13]) > 0.5) continue; const [gx, gz] = p(0, 2.2), n = Math.hypot(x - gx, z - gz) || 1, t = M.paese.traffico.tratti[w.i].P, a = t[Math.max(0, w.k - 3)], b = t[Math.min(t.length - 1, w.k + 3)], u = Math.hypot(b[0] - a[0], b[2] - a[2]) || 1, v = this.sgombro(x - (b[0] - a[0]) / u * 26, z - (b[2] - a[2]) / u * 26) ? 1 : -1; void n; return { i: w.i, k: w.k, x, z, tx: v * (b[0] - a[0]) / u, tz: v * (b[2] - a[2]) / u, auto: { x: x0, z: z0, rotta: Math.atan2(s, -c), p0 } } }
+    return null
+  }
   /** Tre posti in paese e tre arrivi raggiungibili per strada; un poco per fotogramma. */
   *cerca() {
-    const io = this.io, T = io.M.paese.traffico, W = io.insegue.rete, C = T.bus ?? { x: 256, z: -1340 }, L = []; for (let i = 0; i < T.tratti.length; i++) { const t = T.tratti[i]; if (t.P.length < 30 || t.viva === false) continue; for (let k = 10; k < t.P.length - 12; k += 7) { const q = this.piazzola(i, k); if (q) L.push(q); yield } }
-    const via = (a, b) => Math.hypot(a.x - b.x, a.z - b.z); L.sort((a, b) => via(a, C) - via(b, C)); const presi = [], fuori = {}
+    const io = this.io, T = io.M.paese.traffico, W = io.insegue.rete, C = T.bus ?? { x: 256, z: -1340 }, L = [], D = []; for (const p of [...io.M.paese.macchine.posti]) { if (Math.hypot(p.x - C.x, p.z - C.z) > 600) continue; const q = this.parcheggiata(p, W); if (q) D.push(q); yield }
+    for (let i = 0; i < T.tratti.length; i++) { const t = T.tratti[i]; if (t.P.length < 30 || t.viva === false) continue; for (let k = 10; k < t.P.length - 12; k += 7) { const q = this.bordo(i, k); if (q) L.push(q); if (D.length < 60 && k % 2 === 0) { const a = this.piazzola(i, k); if (a) D.push(a) } yield } }
+    const via = (a, b) => Math.hypot(a.x - b.x, a.z - b.z); L.sort((a, b) => via(a, C) - via(b, C)); D.sort((a, b) => via(a, C) - via(b, C)); this.trovati = [D.length, L.length]; const presi = [], fuori = {}
     for (const M of LAVORI) {
-      let fatto = null; for (const q of L) { if (via(q, C) < 24 || presi.some((p) => via(p, q) < 55)) continue; let meglio = null; for (let n = 0; n < L.length; n += 3) { const a = L[n]; if (presi.some((p) => via(p, a) < 45) || via(a, q) < 150) continue; const r = W.cammino({ i: q.i, k: q.k }, { i: a.i, k: a.k }); yield; if (!r || r.m < M.lunga[0] * 0.6 || r.m > M.lunga[1]) continue; const v = Math.min(r.m, M.lunga[0] * 1.5); if (!meglio || v > meglio.v) meglio = { v, a, m: r.m } } if (meglio) { fatto = { da: q, a: meglio.a, m: meglio.m }; break } }
+      let fatto = null; for (const q of D) { if (via(q, C) < 24 || presi.some((p) => via(p, q) < 55)) continue; let meglio = null; for (let n = 0; n < L.length; n += 3) { const a = L[n]; if (presi.some((p) => via(p, a) < 45) || via(a, q) < 150) continue; const r = W.cammino({ i: q.i, k: q.k }, { i: a.i, k: a.k }); yield; if (!r || r.m < M.lunga[0] * 0.6 || r.m > M.lunga[1]) continue; const v = Math.min(r.m, M.lunga[0] * 1.5); if (!meglio || v > meglio.v) meglio = { v, a, m: r.m } } if (meglio) { fatto = { da: q, a: meglio.a, m: meglio.m }; break } }
       if (fatto) { fuori[M.id] = fatto; presi.push(fatto.da, fatto.a); if (M.id === 'agnes') { const q = L.filter((p) => via(p, fatto.da) > 22 && via(p, fatto.da) < 170 && presi.every((o) => via(o, p) > 14)).sort((a, b) => via(a, fatto.da) - via(b, fatto.da))[0]; if (q) { fatto.sale = q; presi.push(q) } else delete fuori.agnes } }
     } return fuori
   }
@@ -97,10 +112,14 @@ export class Lavori {
   }
   /** L'auto prestata: parcheggiata a bordo strada, aperta. guida-auto.js la tratta come un'auto vuota, ma prenderla non è un furto. */
   mettiAuto(M, q) {
-    const K = this.io.M.paese.macchine; this.togliAuto(); const { chi: _, modello: __, ...p } = K.nuova(700 + LAVORI.indexOf(M), M.auto); void _; void __; const s = Math.sin(q.rotta), c = -Math.cos(q.rotta), av = P1.set(s, 0, c), y = (x, z) => this.io.suolo(x, z); av.y = (y(q.x + s * 1.4, q.z + c * 1.4) - y(q.x - s * 1.4, q.z - c * 1.4)) / 2.8; av.normalize()
-    const su = new THREE.Vector3(0, 1, 0), sx = new THREE.Vector3().crossVectors(su, av).normalize(); su.crossVectors(av, sx); p.m = new THREE.Matrix4().makeBasis(sx, su, av.clone()).setPosition(q.x, y(q.x, q.z), q.z); Object.assign(p, { x: q.x, z: q.z, moto: [0, 0, 0, 0], prestata: M.id }); K.posti.push(p); const h = Math.floor(p.x / 16) * 8192 + Math.floor(p.z / 16); if (!K.celle.get(h)) K.celle.set(h, []); K.celle.get(h).push(p); K.da = [1e9, 1e9]; this.p = p
+    const K = this.io.M.paese.macchine; this.togliAuto(); this.era = q.p0 ?? null; if (q.p0) this.leva(q.p0)
+     const { chi: _, modello: __, ...p } = K.nuova(700 + LAVORI.indexOf(M), M.auto); void _; void __; const s = Math.sin(q.rotta), c = -Math.cos(q.rotta), av = P1.set(s, 0, c), y = (x, z) => this.io.suolo(x, z); av.y = (y(q.x + s * 1.4, q.z + c * 1.4) - y(q.x - s * 1.4, q.z - c * 1.4)) / 2.8; av.normalize()
+    const su = new THREE.Vector3(0, 1, 0), sx = new THREE.Vector3().crossVectors(su, av).normalize(); su.crossVectors(av, sx); p.m = q.p0 ? q.p0.m.clone() : new THREE.Matrix4().makeBasis(sx, su, av.clone()).setPosition(q.x, y(q.x, q.z), q.z); Object.assign(p, { x: q.x, z: q.z, moto: [0, 0, 0, 0], prestata: M.id }); this.posa(p); this.p = p
   }
-  togliAuto() { const p = this.p, K = this.io.M.paese.macchine; if (!p) return; this.p = null; if (this.io.cand?.p === p) this.io.lascia(this.io.cand); const i = K.posti.indexOf(p), L = K.celle.get(Math.floor(p.x / 16) * 8192 + Math.floor(p.z / 16)), j = L?.indexOf(p) ?? -1; if (i >= 0) K.posti.splice(i, 1); if (j >= 0) L.splice(j, 1); K.da = [1e9, 1e9] }
+  posa(p) { const K = this.io.M.paese.macchine, h = Math.floor(p.x / 16) * 8192 + Math.floor(p.z / 16); K.posti.push(p); if (!K.celle.get(h)) K.celle.set(h, []); K.celle.get(h).push(p); K.da = [1e9, 1e9] }
+  leva(p) { const K = this.io.M.paese.macchine, i = K.posti.indexOf(p), L = K.celle.get(Math.floor(p.x / 16) * 8192 + Math.floor(p.z / 16)), j = L?.indexOf(p) ?? -1; if (i >= 0) K.posti.splice(i, 1); if (j >= 0) L.splice(j, 1); K.da = [1e9, 1e9] }
+  /** Se nessuno l'ha presa, al suo posto torna l'auto di prima. */
+  togliAuto() { const p = this.p; if (!p) return; this.p = null; if (this.io.cand?.p === p) this.io.lascia(this.io.cand); this.leva(p); if (this.era) this.posa(this.era); this.era = null }
   propone(g) {
     const H = this.H, x = { fa: (che) => { if (che === 'accetta') x.si = true } }; if (!H.filo.occupa('incontro', 1)) return false; H.incontri.smetti(); H.apri(g.M.proposta, { [g.M.chi]: g.C }, x, () => { H.filo.lascia('incontro'); H.torna(g); if (x.si) this.parte(g); else H.storia.no.set(g.chiave, { via: false }) }, { giraTi: g }); return true
   }
@@ -129,7 +148,7 @@ export class Lavori {
     if (o.stato !== 'fuori') return; const c = p.corpo, q = o.va, io = this.io; o.t += dt; p.reaz = p.fuga = null; const verso = (a, k) => { c.giro += gira(a - c.giro) * Math.min(1, dt * k) }, fermo = () => { c.vx = c.vz = 0; c.y = c.suolo(c.x, c.z) }, e = g.gruppo.eroe
     if (!q || o.arrivata) { fermo(); if (e) { verso(Math.atan2(e.x - c.x, e.z - c.z), 3); if (Math.hypot(e.x - c.x, e.z - c.z) < 14) c.guarda?.(e.x, e.y + 1.5, e.z, 0.7) } AZIONI.sta(c, p.t, p.m); const n = e ? Math.hypot(e.x - c.x, e.z - c.z) : 99; if (o.arrivata ? o.t < 3 : n < 45 && n > 8 && o.t % 5 < 2.4) { c.mano(1, -0.36, 1.66 + 0.02 * Math.sin(o.t * 3), 0.16); c.palmo(1, 0, 0.1, 1, 0.1, 1, 0); c.dita(1, 0.08, 0.2) } return }
     g.C = q; g.auto = q; const m2 = sale(io, g, o, p); if (!m2) return // alla portiera: da qui la posa è quella di riparte-auto.js
-    M1.copy(g.palco.matrixWorld).invert().multiply(q.vera.g.matrixWorld); const I = M1.clone().invert(), l = P1.set(c.x, 0, c.z).applyMatrix4(I); let x = m2.x, z = m2.z; if (l.x > -1.05 && Math.abs(l.z) < 3.4 && m2.l > 0.6) { const a = P1.set(l.x > 0.9 ? 1.5 : -1.7, 0, l.z < -2.7 && l.x > 0.9 ? -3.2 : l.x > 0.9 ? -3.5 : -3.2).applyMatrix4(M1), u = Math.hypot(a.x - c.x, a.z - c.z) || 1; x = (a.x - c.x) / u; z = (a.z - c.z) / u } // dall'altra parte: si passa dietro l'auto
+    M1.copy(g.palco.matrixWorld).invert().multiply(q.vera.g.matrixWorld); const I = M1.clone().invert(), l = P1.set(c.x, 0, c.z).applyMatrix4(I); let x = m2.x, z = m2.z; if (l.x > -1.05 && l.z > -5 && m2.l > 0.6) { const a = P1.set(l.x > 0.9 && l.z > -3 ? 1.6 : -1.8, 0, -3.6).applyMatrix4(M1), u = Math.hypot(a.x - c.x, a.z - c.z) || 1; x = (a.x - c.x) / u; z = (a.z - c.z) / u } // dall'altra parte: si passa dietro l'auto
     verso(Math.atan2(x, z), 5); const v = m2.l > 1 ? 1.15 : 0.7; c.vx = x * v; c.vz = z * v; c.x += c.vx * dt; c.z += c.vz * dt; c.y = c.suolo(c.x, c.z); AZIONI.cammina(c, p.t, p.m)
     if (o.t > 24) { o.stato = 'siede'; o.risale = 0.01; o.chiusa = false } // mai bloccati ad aspettarla
   }
@@ -137,15 +156,16 @@ export class Lavori {
   passo(dt, d, S, A) {
     this.S = S; this.A = A; this.t += dt; const H = this.H, io = this.io; if (!H?.storia || !io.insegue || !io.M.paese.macchine?.modelli) return; this.aggancia(H)
     if (!this.posti) { if (this.t < 4) return; this.lavoro ??= this.cerca(); const fine = performance.now() + 1; do { const r = this.lavoro.next(); if (r.done) { this.posti = r.value; break } } while (performance.now() < fine); return }
+    for (const C of [this.g?.C, this.ora?.C]) if (C) { C.sci = false; C.bastoni = 'mano'; C.y = io.suolo(C.x, C.z) } // qui si sta in scarpe, sull'asfalto
     this.banda?.passo(dt, d, S, A); if (!this.ora) { if (!this.g && (this.sosta = (this.sosta ?? 0) - dt) < 0) { this.sosta = 5; this.prepara() } if (this.g && !H.storia.datori.includes(this.g)) H.storia.datori.push(this.g); return }
     const O = this.ora, M = O.M, q = io.G.fase === 'guida' && io.G.q?.auto ? io.G.q : null; O.t += dt; if (q) O.macchina = q; if (H.dialogo) return; if (H.storia.ora) return this.perde('Lavoro lasciato'); const la = Math.hypot(O.P.a.x - d.x, O.P.a.z - d.z); if (S.giro?.salita && la > 500 || la > 2600) return this.perde('Troppo lontano: lavoro lasciato')
     if (O.tappa === 'auto') { if (!q) return; if (q.p === this.p) this.p = null; O.tappa = M.id === 'agnes' && !O.seduta ? 'sale' : 'viaggio'; if (!O.via) { O.via = true; O.vita = q.vita; if (M.id === 'fuga') this.insegui() ; this.radio(M.chi, M.id === 'medicine' ? 'Vedi il punto sulla cartina? Luis è lì. Piano sul ghiaccio!' : M.id === 'agnes' ? 'Agnes è poco più avanti, con le borse. Accostati bene, che non debba camminare nella neve.' : 'È lui! Il fuoristrada nero, dietro di te! Vai!') } return }
-    if (O.via) O.corsa += dt; if (!q && O.tappa !== 'mano') { if (O.tappa === 'viaggio' && M.a && la < 16) O.tappa = 'mano'; else if (d.piedi) { O.tappa = 'auto'; return } }
+    if (O.via) O.corsa += dt; if (!q && O.tappa !== 'mano') { if (O.tappa === 'viaggio' && M.a && la < 16) O.tappa = 'mano'; else if (!io.G.q) { O.tappa = 'auto'; return } }
     if (q) this.scossa(O, q, dt); if (O.scosse >= 1) return this.perde(M.id === 'medicine' ? 'Le fiale si sono rotte' : 'Agnes ha avuto paura e vuole scendere')
     if (M.id === 'medicine' && O.corsa > O.tempo + 60) return this.perde('Troppo tardi: è arrivata l’ambulanza'); if (M.id === 'agnes') return this.agnes(O, q, dt, la)
     if (M.id === 'fuga') this.fuga(O, q, dt); if (this.ora !== O) return
     if (O.tappa === 'viaggio' && la < 18 && Math.abs(q?.f.v ?? 0) < 1.5) { if (O.seguito) { if ((O.avviso = (O.avviso ?? 0) - dt) < 0) { O.avviso = 6; A?.avviso?.('Non con lui dietro: prima seminalo', 'occhio', 2200) } } else O.tappa = 'mano' }
-    if (O.tappa === 'mano') { if (la > 40) { O.tappa = q ? 'viaggio' : 'auto'; return } if (!q && d.piedi && la < 4.2 && d.v < 3) this.consegna(O) }
+    if (O.tappa === 'mano') { if (la > 40) { O.tappa = q ? 'viaggio' : 'auto'; return } if (!io.G.q && la < 4.2 && d.v < 3) this.consegna(O) }
   }
   /** Le frenate e le botte contano: di fianco, in lungo e contro le cose. */
   scossa(O, q, dt) {
