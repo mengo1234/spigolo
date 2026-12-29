@@ -31,6 +31,16 @@ Chi soccorre in ginocchio chiamava aiuto con la faccia verso terra. Il busto res
 
 Due prove della terrazza contavano sui vecchi turni di parola, uguali per tutti. Main nel frattempo li ha resi vari: ho aggiornato le prove, non il gioco.
 
+## La latifoglia, rifatta
+
+Codex aveva solo stretto e allargato il larice. Ora la latifoglia è un albero suo (`src/latifoglia.js`): fusto nudo fino a un terzo, tre rami grossi che nascono dalla stessa forca, ogni ramo che si divide in due fino ai rametti, chioma larga e tonda. Ha i suoi rametti con le gemme (`src/rametti.js`), le tre versioni da vicino a media distanza e il cartello da lontano. Costa come il larice.
+
+- Dove il laser vede una latifoglia e in paese lungo il torrente, nelle siepi e sui prati, al posto dei larici ci sono questi alberi.
+- Vicino a una casa, a un rifugio o sotto una fune, se la chioma non ci sta, resta il larice, che è stretto.
+- Nel bosco fitto i rami bassi muoiono meno che sugli abeti: la forca non sparisce.
+- I rami non si spezzano quando ci si passa: partono sopra la testa di chi scia.
+- Lo scheletro è uno solo. Gli alberi cambiano per altezza, giro, larghezza e curva del fusto, non per disegno dei rami.
+
 ## Lasciati fuori
 
 - Il pantalone di mondo-modelli e tutto mondo-gomiti: la catena dei corpi ha una versione più nuova degli stessi file.
@@ -47,7 +57,7 @@ Due prove della terrazza contavano sui vecchi turni di parola, uguali per tutti.
 Due giri, prima e dopo, con foto guardate una per una. Giro 52506414557 per tutti i pezzi, giro 52515551377 per padiglione, latifoglie e terrazza. Nessun errore nella pagina e nessuna foto nera.
 
 - Si nota subito: fermata, campanile, abbaini, casette, padiglione, mano del DJ sul vinile, caschetto.
-- Si nota poco: aquila, lupo, pompon, colbacchi, mani, scarponi, ciglio, pedana, latifoglia. La forma è a posto ma la differenza è piccola.
+- Si nota poco: aquila, lupo, pompon, colbacchi, mani, scarponi, ciglio, pedana. La forma è a posto ma la differenza è piccola.
 - Non si distingue dalle foto ferme: il salto a fine ciclo della nevicata e la brina sul piede dei tronchi. Lì valgono le prove Node.
 
 ## Difetti piccoli rimasti
@@ -55,5 +65,5 @@ Due giri, prima e dopo, con foto guardate una per una. Giro 52506414557 per tutt
 - Casetta Stella: i gradini sono quasi neri e la neve accanto finisce con un taglio dritto.
 - Padiglione: sul fronte del banco c'è una macchia di legno di un altro colore, con bordi a triangolo. C'era già prima.
 - Mano nuda sul bastone: il mignolo entra nel manico di quasi 5 mm. C'era già prima, non si vede col guanto.
-- La latifoglia si vede libera solo da 8 m: da 20 e 40 m la coprono altri alberi.
+- La latifoglia fra 30 e 60 m ha i rametti un po' più grossi che da vicino.
 - Non ho visto i movimenti in un filmato, solo istanti fermi.
