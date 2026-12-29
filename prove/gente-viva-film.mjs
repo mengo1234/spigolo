@@ -1,5 +1,5 @@
 // Filmini brevi della gente viva, stessa inquadratura per ogni versione: la pista con sei sciatori diversi e le loro tracce, la festa, il rifugio.
-// PORTA=5420 CHROME=… node prove/gente-viva-film.mjs cartella [pista scia stubn saxner kalcher] · SEC=30 FPS=6 L=960 A=540 LIVELLO=ultra · serve il server di Vite acceso e ffmpeg
+// PORTA=5420 CHROME=… node prove/gente-viva-film.mjs cartella [pista scia esperto stubn saxner kalcher] · SEC=30 FPS=6 L=960 A=540 LIVELLO=ultra · serve il server di Vite acceso e ffmpeg
 // → prove/uscite/<cartella>/<scena>.mp4 e <scena>-striscia.jpg (dodici istanti)
 import puppeteer from 'puppeteer-core'
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
@@ -15,7 +15,7 @@ for (const scena of voglio.length ? voglio : ['pista', 'scia', 'stubn', 'saxner'
       const base = document.createElement('base'); base.href = location.origin + '/'; document.head.prepend(base); document.body.replaceChildren()
       const { metti } = await import('/src/qualita.js'); metti(livello); const T = window.THREE
       const r = new T.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(innerWidth, innerHeight); r.toneMapping = T.ACESFilmicToneMapping; r.shadowMap.enabled = true; r.shadowMap.type = T.PCFSoftShadowMap; document.body.append(r.domElement)
-      const s = new T.Scene(), sole = new T.DirectionalLight(0xffefd9, 3.2), pista = scena === 'pista' || scena === 'scia'; sole.castShadow = true; sole.shadow.mapSize.set(2048, 2048); sole.shadow.normalBias = pista ? .02 : .0018; s.add(sole, sole.target, new T.HemisphereLight(0xe4f0ff, 0xdbe6ff, 1.1)); s.background = new T.Color(0x9ebcdf)
+      const s = new T.Scene(), sole = new T.DirectionalLight(0xffefd9, 3.2), pista = scena === 'pista' || scena === 'scia' || scena === 'esperto'; sole.castShadow = true; sole.shadow.mapSize.set(2048, 2048); sole.shadow.normalBias = pista ? .02 : .0018; s.add(sole, sole.target, new T.HemisphereLight(0xe4f0ff, 0xdbe6ff, 1.1)); s.background = new T.Color(0x9ebcdf)
       const ombra = (x, y, z, L) => { Object.assign(sole.shadow.camera, { left: -L, right: L, top: L, bottom: -L, near: .1, far: 160 }); sole.shadow.camera.updateProjectionMatrix(); sole.target.position.set(x, y, z); sole.position.set(x - 28, y + 36, z + 18) }
       const cam = new T.PerspectiveCamera(42, innerWidth / innerHeight, .05, 700), dt = 1 / 60, neve = (g) => { const m = new T.Mesh(g, new T.MeshStandardMaterial({ color: 0xe6edf7, roughness: .9 })); m.receiveShadow = true; s.add(m); return m }
       if (pista) { r.toneMappingExposure = .72
@@ -30,9 +30,9 @@ for (const scena of voglio.length ? voglio : ['pista', 'scia', 'stubn', 'saxner'
         // sei diversi: principiante, medio, medio con la tavola, esperto, esperto veloce, principiante con la tavola
         const { CARATTERI } = await import('/src/cervello.js').catch(() => ({})), L = A.lista.filter((n) => !n.bimbo), sc = L.filter((n) => !n.tavola), ta = L.filter((n) => n.tavola), scelti = [[sc[0], 0, 34, -7, 3.2], [sc[1], 1, 22, 5, 6.2], [ta[0] ?? sc[4], 1, 14, -2, 5.8], [sc[2], 2, 0, 8, 10], [sc[3], 2, 8, -9, 11], [ta[1] ?? sc[5], 0, 44, 8, 3]].filter(([n]) => n); void CARATTERI
         window.SEI = scelti.map(([n, liv, z, l, v]) => { n.liv = liv; A.parte(n, 0, z + 2, liv); Object.assign(n, { v, di: v, scarto: l, linea: l, decide: 1e9, regge: 1e9, inciampa: 1e9, blend: 0 }); const o = A.dove(n, n.s); n.x = o[0]; n.z = o[1]; n.yaw = Math.atan2(o[2], o[3]); n.vc = v * .7; return n })
-        const z0 = 62, d = { x: 13, z: z0 + 34, y: 0, rotta: 0, v: 0, a: false, caduta: false }; d.y = altezza(d.x, d.z); const vicina = scena === 'scia', m = SEI[1]
+        const z0 = 62, d = { x: 13, z: z0 + 34, y: 0, rotta: 0, v: 0, a: false, caduta: false }; d.y = altezza(d.x, d.z); const vicina = scena !== 'pista', serra = scena === 'esperto', m = SEI[serra ? 3 : 1] /* esperto: uno bravo, da vicino, per guardargli spalle e bastoni (FPS=12) */
         window.quadro = (n) => { for (let i = 0; i < n; i++) { if (vicina) { d.x = m.x + 3; d.z = m.z + 7; d.y = altezza(d.x, d.z) } A.passo(dt, d); mondo.spruzzi.aggiorna(dt, cam.position) }
-          if (vicina) { const x = m.x * .6, z = m.z + 8.5; cam.position.set(x + 4, altezza(x + 4, z) + 2.6, z); cam.fov = 44; cam.lookAt(m.x, altezza(m.x, m.z) + .7, m.z - 1.5); ombra(m.x, m.y ?? altezza(m.x, m.z), m.z - 4, 22) } else { cam.position.set(12, altezza(12, z0 + 34) + 8.5, z0 + 34); cam.fov = 46; cam.lookAt(0, altezza(0, z0 + 12) - .5, z0 + 12); ombra(0, altezza(0, z0), z0 + 8, 46) }
+          if (vicina) { const x = serra ? m.x - 3 : m.x * .6, z = m.z + (serra ? 5.5 : 8.5); cam.position.set(x + 4, altezza(x + 4, z) + (serra ? 1.7 : 2.6), z); cam.fov = 44; cam.lookAt(m.x, altezza(m.x, m.z) + .7, m.z - (serra ? 0 : 1.5)); ombra(m.x, m.y ?? altezza(m.x, m.z), m.z - 4, 22) } else { cam.position.set(12, altezza(12, z0 + 34) + 8.5, z0 + 34); cam.fov = 46; cam.lookAt(0, altezza(0, z0 + 12) - .5, z0 + 12); ombra(0, altezza(0, z0), z0 + 8, 46) }
           cam.updateProjectionMatrix(); cam.updateMatrixWorld(); r.render(s, cam); return r.info.render.triangles }
         window.quadro(1)
       } else {
