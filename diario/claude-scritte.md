@@ -22,4 +22,4 @@ Trovato guardando le foto: dietro al numero c'era un cartello grande arancio e n
 `prove/scritte-raccogli.mjs [rami]` prende dal codice le frasi che il gioco scrive, anche dai rami non ancora su main (lago, storie con l'Artva). `prove/spigolo-scritte.mjs` le mostra una per una nei sette formati e misura: fuori dallo schermo, tagliate, sotto i 14 pixel, una sopra l'altra, avvisi oltre due righe.
 Corretti: nome della pista (11,5 pixel), nome di chi parla, meta della missione (12,9, e tagliata sul telefono piccolo), avvisi lunghi su tre righe.
 
-**Due correzioni alla prova, non al gioco:** il numero della velocità si misura con la sua scatola (la riga di testo è più alta della cifra); due fumetti si toccano solo se si toccano i corpi, non l'orlo trasparente dove sta la coda.
+**Tre correzioni alla prova, non al gioco:** la ✕ che lascia la missione è un segno, non una scritta da 14 pixel (si tocca su 44); il numero della velocità si misura con la sua scatola (la riga di testo è più alta della cifra); due fumetti si toccano solo se si toccano i corpi, non l'orlo trasparente dove sta la coda.
