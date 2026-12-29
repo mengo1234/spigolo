@@ -6,13 +6,15 @@ import { join } from 'node:path'
 const E = process.env, dove = join(E.USCITE ?? 'prove/uscite/luoghi', process.argv[2] ?? 'dopo'), solo = process.argv[3]?.split(','), L = JSON.parse(readFileSync(E.LUOGHI ?? 'prove/caricamento-luoghi.json', 'utf8')), t0 = Date.now(); mkdirSync(dove, { recursive: true })
 const b = await puppeteer.launch({ executablePath: E.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 280000, args: ['--no-sandbox', '--enable-gpu', `--use-angle=${E.ANGOLO ?? 'd3d11'}`, '--ignore-gpu-blocklist', '--mute-audio'] }); let no = 0
 try {
-  const p = await b.newPage(); await p.setViewport({ width: +(E.W ?? 960), height: +(E.H ?? 540) }); p.on('pageerror', (e) => console.log('ERR', e.message))
+  const p = await b.newPage(); await p.setViewport({ width: +(E.W ?? 1920), height: +(E.H ?? 1080) }); p.on('pageerror', (e) => console.log('ERR', e.message))
   await p.goto(`http://127.0.0.1:${E.PORTA ?? 5410}/?edifici=alta`); await p.waitForFunction("window.__s?.scena && document.body.dataset.schermo === 'casa'", { timeout: 200000 }); await p.evaluate(() => document.getElementById('giretto').click()); await p.waitForFunction("document.body.dataset.schermo === 'sci'", { timeout: 200000 })
   await p.waitForFunction("!document.body.classList.contains('sipario')", { timeout: 60000 }).catch(() => {}); console.log('gioco pronto', Math.round((Date.now() - t0) / 1000), 's')
   await p.evaluate(() => {
     const sc = window.__s.scena, M = sc.ap; window.__s.S.fase = 'foto'; sc.passo = sc.disegna = sc.scorri = () => {}; sc.tu.gruppo.visible = false; sc.bloccaQualita = true; const finito = () => Promise.race([window.__fabbrica?.finito() ?? new Promise((r) => setTimeout(r, 1500)), new Promise((r) => setTimeout(r, 6000))])
     window.luogo = async (Q) => {
       const k = Q.rif && M.case.find((o) => o.n === Q.rif); if (Q.rif && !k) return 'NO manca ' + Q.rif; let P = Q.occhio, T = Q.mira
+      if (k && !k.o) for (let i = 0; i < 3 && !k.o; i++) { M.prepara(...k.p); await M.pronto; M.prepara(...k.p); await finito() } // la casa lontana non è ancora costruita
+      if (k && !k.o) return 'NO la casa non nasce: ' + Q.rif
       if (k) { const s = Math.sin(k.rot), c = Math.cos(k.rot), y0 = k.o.children[0].position.y, w = ([x, y, z]) => [k.p[0] + x * c + z * s, y0 + y, k.p[1] - x * s + z * c]; P = w(P); T = w(T) } else { P = [P[0], M.altezza(P[0], P[2]) + P[1], P[2]]; T = [T[0], M.altezza(T[0], T[2]) + T[1], T[2]] }
       M.prepara(P[0], P[2]); await M.pronto; M.prepara(P[0], P[2]); M.paesaggio.filari?.aggiorna(P[0], P[2], true); await finito(); P[1] = Math.max(P[1], M.altezza(P[0], P[2]) + 1.2); M.cielo?.ora?.(Q.ora ?? 16.2); const c = sc.c
       c.position.set(...P); c.up.set(0, 1, 0); c.fov = Q.campo ?? 45; c.near = 0.1; c.far = 60000; c.updateProjectionMatrix(); c.lookAt(...T); c.updateMatrixWorld(true)
