@@ -47,9 +47,21 @@ export class Decolli {
 }
 /** Il vento per chi parte guardando là: 'coda' se spinge da dietro, 'forte' se non si tiene la vela, 'traverso', o null. w: [est, su, sud] m/s. */
 export function ventoContro(w, rotta) { const s = sin(rotta), c = -cos(rotta), coda = w[0] * s + w[2] * c, lato = Math.abs(w[0] * c - w[2] * s), f = hypot(w[0], w[2]); return f > 8 ? 'forte' : coda > 1.2 ? 'coda' : lato > 4.5 ? 'traverso' : null }
+/** Quanto è scomodo atterrare qui: pendenza e sassi attorno. null: non si può (ripido, pista, bosco, funi, ostacoli). */
+function spiazzo(M, x, z) {
+  const gx = (M.grezza(x + 9, z) - M.grezza(x - 9, z)) / 18, gz = (M.grezza(x, z + 9) - M.grezza(x, z - 9)) / 18; if (hypot(gx, gz) > 0.3 || M.coperto?.(x, z) > 0.05) return null
+  const p = M.piste?.vicina?.(x, z, {}); if (p && p.margine > -14 || (M.impianti ?? []).some((i) => daFune(i, x, z) < 32)) return null
+  for (let q = 0; q < 8; q++) for (const l of [5, 11]) if (M.urto?.(x + sin(q * PI / 4) * l, z + cos(q * PI / 4) * l)) return null
+  let sassi = 0; for (let q = 0; q < 12; q++) for (const l of [16, 21, 27]) if (M.urto?.(x + sin(q * PI / 6) * l, z + cos(q * PI / 6) * l)) sassi++; return 260 * hypot(gx, gz) + 9 * sassi
+}
 /** Il bersaglio di un rifugio: uno spiazzo largo, quasi piano, fuori da piste, bosco e tavoli. */
 export function bersaglio(M, r) {
-  const [cx, cz] = r.p; let b = null, m = 1e9; for (let d = 54; d < 140; d += 9) for (let k = 0; k < 24; k++) { const a = k * PI / 12, x = cx + sin(a) * d, z = cz + cos(a) * d, gx = (M.grezza(x + 9, z) - M.grezza(x - 9, z)) / 18, gz = (M.grezza(x, z + 9) - M.grezza(x, z - 9)) / 18, p = M.piste?.vicina?.(x, z, {})
-    if (hypot(gx, gz) > 0.3 || p && p.margine > -14 || M.coperto?.(x, z) > 0.05 || (M.impianti ?? []).some((i) => daFune(i, x, z) < 32)) continue; let no = false; for (let q = 0; q < 8 && !no; q++) for (const l of [5, 11]) if (M.urto?.(x + sin(q * PI / 4) * l, z + cos(q * PI / 4) * l)) no = true; if (no) continue; let sassi = 0; for (let q = 0; q < 12; q++) for (const l of [16, 21, 27]) if (M.urto?.(x + sin(q * PI / 6) * l, z + cos(q * PI / 6) * l)) sassi++; const v = d + 260 * hypot(gx, gz) + 9 * sassi; if (v < m) { m = v; b = { x, z, nome: r.nome, r: 9 } } }
+  const [cx, cz] = r.p; let b = null, m = 1e9; for (let d = 54; d < 140; d += 9) for (let k = 0; k < 24; k++) { const a = k * PI / 12, x = cx + sin(a) * d, z = cz + cos(a) * d, s = spiazzo(M, x, z); if (s !== null && d + s < m) { m = d + s; b = { x, z, nome: r.nome, r: 9 } } }
   return b
+}
+/** Da (x, z) alla quota y ci si arriva planando? Conta le virate, e il monte in mezzo: si parte guardando a `rotta`, si plana sette a uno e non si sfiora il pendio. */
+export function arriva(M, x, y, z, b, rotta) {
+  const dx = b.x - x, dz = b.z - z, giu = y - M.grezza(b.x, b.z), l = hypot(dx, dz) || 1, a = rotta === undefined ? 0 : abs(Math.atan2(sin(Math.atan2(dx, -dz) - rotta), cos(Math.atan2(dx, -dz) - rotta))); if (giu < 40 || a > 1.9 || l + a * 45 > giu * 5 || l < giu * 1.2) return false
+  for (let j = 50; j < l - 40; j += 25) if (y - j / 6.2 - a * 5 < M.grezza(x + dx / l * j, z + dz / l * j) + 5) return false
+  return true
 }
