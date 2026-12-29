@@ -25,7 +25,7 @@ export function taglia(g, d, M, dentro = false) {
     const P = [leggi(I[t]), leggi(I[t + 1]), leggi(I[t + 2])], x = (P[0][oP] + P[1][oP] + P[2][oP]) / 3 * k, y = (P[0][oP + 1] + P[1][oP + 1] + P[2][oP + 1]) / 3 * k, z = (P[0][oP + 2] + P[1][oP + 2] + P[2][oP + 2]) / 3 * k, m = P[0][oF]
     if (dentro && Math.hypot(x - W.o, y - W.y, z - W.z) < W.r + 0.025) { const a = (y - W.y) * vn[0] - (z - W.z) * vn[1]; if (Math.abs(a) < 0.05) { poligono(pezzi.volante, gr, P); continue } }
     const cima = d.cintura, lim = y < cima ? fianco : fianco - (y - cima) * 0.62; let resta = null
-    if (Math.abs(x) > lim && !(dentro && y > cima + 0.03) && !(!dentro && y < M.soglia + 0.16 && Math.abs(x) > M.X + 0.045) && !(iF >= 0 && (m === 2 || m > 4.5))) for (const v of V) {
+    if (Math.abs(x) > lim && !(dentro && y > cima + 0.03) && !(!dentro && y < M.soglia + 0.16 && Math.abs(x) > M.X + 0.056) && !(iF >= 0 && (m === 2 || m > 4.5))) for (const v of V) {
       if (x * v.lato < 0) continue
       if (!dentro && v.davanti && Math.abs(x) > M.X + 0.05 && y > cima - 0.12 && z > v.h - 0.5 && z < v.h + 0.12) { resta = []; poligono(pezzi[v.nome], gr, P); break } // lo specchietto va tutto con la sua porta
       let Q = resta ? resta : [P]; const fuori = []
@@ -72,6 +72,7 @@ export function* tagliato(m, M) {
   t = { fuori, dentro: in_, V, bordi: V.map((v) => [bordi(M, d, v, true), bordi(M, d, v, false)]) }; MODELLI.set(m.nome, t); return t
 }
 
+import { RuoteVere } from './ruote-vere.js'
 const UNO = new THREE.Matrix4(), A = new THREE.Matrix4(), B = new THREE.Matrix4()
 export class AutoVera {
   /** macchine: quelle di auto.js; p: la scheda dell'auto { k, c, neve, s, banda, moto }; T: tagliato(). */
@@ -85,7 +86,7 @@ export class AutoVera {
     for (const [n, geo] of Object.entries(T.fuori)) for (const r of geo.groups.length ? geo.groups : [{ start: 0, count: geo.index.count, materialIndex: 0 }]) { if (!r.count) continue; const o = maglia(geo, m.materiali[r.materialIndex], { neve: this.neve, moto: this.moto }); o.geometry.clearGroups(); o.geometry.setDrawRange(r.start, r.count); o.setColorAt(0, p.c); o.castShadow = true; o.userData.guscio = true; pezzo(n).add(o) }
     for (const [n, geo] of Object.entries(T.dentro)) { const o = maglia(geo, m.dentro.materiale, { abita: this.abita }); o.userData.vetro = true; pezzo(n).add(o) }
     T.V.forEach((v, i) => { const [a, b] = T.bordi[i].map((q) => { const o = new THREE.Mesh(q, lamiera); o.receiveShadow = true; o.matrixAutoUpdate = false; o.userData.condivisa = true; return o }); pezzo(v.nome).add(a); pezzo('corpo').add(b); a.visible = b.visible = false; (this.orli ??= {})[v.nome] = [a, b] })
-    this.lamiera = lamiera; this.V = Object.fromEntries(T.V.map((v) => [v.nome, v])); { const s = macchine.sotto; if (s) { const o = this.ombra = new THREE.InstancedMesh(s.geometry, s.material, 1); o.setMatrixAt(0, A.makeScale(m.largo * 1.1, 1, m.lungo * 1.02).setPosition(0, 0.03, 0)); o.frustumCulled = false; o.renderOrder = 1; g.add(o) } }
+    this.ruote = typeof window === 'undefined' ? null : new RuoteVere(telaio); this.lamiera = lamiera; this.V = Object.fromEntries(T.V.map((v) => [v.nome, v])); { const s = macchine.sotto; if (s) { const o = this.ombra = new THREE.InstancedMesh(s.geometry, s.material, 1); o.setMatrixAt(0, A.makeScale(m.largo * 1.1, 1, m.lungo * 1.02).setPosition(0, 0.03, 0)); o.frustumCulled = false; o.renderOrder = 1; g.add(o) } }
   }
   /** Apre una porta: quale 's' 'd' 'ds' 'dd', angolo in radianti dalla posizione chiusa. */
   porta(quale, ang) {
@@ -95,7 +96,7 @@ export class AutoVera {
   /** Gira il volante di a radianti (+ verso destra di chi guida). */
   volante(a) { const q = this.pezzi.volante, W = this.M.volante; if (!q) return; const n = NORMA.set(0, Math.sin(W.pende), -Math.cos(W.pende)); q.matrix.makeTranslation(W.o, W.y, W.z).multiply(A.makeRotationAxis(n, -a)).multiply(B.makeTranslation(-W.o, -W.y, -W.z)); q.matrixWorldNeedsUpdate = true }
   /** ruote, sterzo, luci, freno: come moto di auto.js. */
-  muovi(giro, sterzo, luci, freno) { this.moto.array.set([giro % (Math.PI * 2), sterzo, luci, freno]); this.moto.needsUpdate = true; this.abita.array[2] = luci > 0 ? 1 : 0; this.abita.needsUpdate = true }
+  muovi(giro, sterzo, luci, freno) { const vere = this.ruote?.prepara(); if (vere) this.ruote.passo([{ m: UNO, modello: this.m, moto: [giro, sterzo], s: this.p.s }]); this.moto.array.set([giro % (Math.PI * 2), sterzo, luci, freno + (vere ? 2 : 0)]); this.moto.needsUpdate = true; this.abita.array[2] = luci > 0 ? 1 : 0; this.abita.needsUpdate = true }
   /** Dalla matrice di chi la guidava (traffico o parcheggio). */
   posa(m4) { m4.decompose(this.g.position, this.g.quaternion, this.g.scale) }
   /** Dalla fisica: il suolo sotto le ruote, e la cassa che si muove sulle molle. */
@@ -104,6 +105,6 @@ export class AutoVera {
     g.position.set(f.x, f.y - (f.sotto ?? 0), f.z); const [b, q] = f.cassa; this.telaio.position.y = f.molla * 0.5; this.telaio.rotation.set(-b * 0.5, 0, q * 0.5) // le ruote stanno nella stessa maglia: la cassa si muove poco
     this.muovi(f.giro[0], -f.sterzo, this.luci ? 1 : 0, f.frena_ ? 1 : 0); this.volante(f.volante * 1.15)
   }
-  togli() { this.g.removeFromParent(); this.g.traverse((o) => { if (o.isInstancedMesh && o !== this.ombra) o.geometry.dispose(); if (o.isInstancedMesh) o.dispose() }); this.lamiera.dispose() }
+  togli() { this.ruote?.togli(); this.g.removeFromParent(); this.g.traverse((o) => { if (o.isInstancedMesh && o !== this.ombra) o.geometry.dispose(); if (o.isInstancedMesh) o.dispose() }); this.lamiera.dispose() }
 }
 const NORMA = new THREE.Vector3(), AV = new THREE.Vector3(), SIN = new THREE.Vector3(), SU = new THREE.Vector3()

@@ -32,7 +32,7 @@ export function raggioPresa(k, scala) {
 function riferimento(l) {
   return {
     mano: INDICE[l + '_Hand'], gomito: INDICE[l + '_Forearm'], spalla: INDICE[l + '_UpperArm'],
-    centro: V(), rotazione: new Quaternion(), punta: V(),
+    centro: V(), rotazione: new Quaternion(), punta: V(), vola: 0,
   }
 }
 function orienta(s) {
@@ -111,7 +111,8 @@ export function impugnaPista(o,n,i) {
   // L'inerzia della punta assorbe le inversioni rapide del polso.
   // Durante la battuta comanda invece il punto fisso sulla neve.
   if (g.attiva && !presa && o.dt>0 && o.dt<=.2) {
-    const tratto = 7.7*o.dt
+    // A braccio alzato la punta passa vicino all'avambraccio: più svelta di così il polso e l'omero si avvitano (prove/cambio-presa.mjs).
+    const tratto = 6.2*o.dt
     for (let j=0;j<3;j++) {
       orienta(s)
       finale.copy(polso).addScaledVector(orto,a).addScaledVector(palmo,h).addScaledVector(asse,b-distanza*k)
@@ -120,9 +121,12 @@ export function impugnaPista(o,n,i) {
       asse.addScaledVector(finale.sub(g.punta),(1-tratto/d)/(distanza*k-b)).normalize()
     }
   }
+  // Chi scende tiene il puntale una spanna sopra la neve: lo tocca solo quando pianta. Da fermo ci si appoggia.
+  g.vola += ((n.stato==='scia' && (n.vc ?? 0)>2 ? 1 : 0)-g.vola)*Math.min(1,(o.dt || 0)*6)
+  const sopra = .015 + .015*presa - .06*g.vola*(1-presa)
   for (let j = 0; j < 4; j++) {
     orienta(s)
-    const y = (polso.y + a*orto.y + h*palmo.y + (n.alto || 0) + .015 + .015*presa) / (distanza*k-b)
+    const y = (polso.y + a*orto.y + h*palmo.y + (n.alto || 0) + sopra) / (distanza*k-b)
     if (asse.y <= y) break
     if (Math.hypot(asse.x,asse.z)<1e-6) asse.z = 1
     const f = Math.sqrt(Math.max(0,1-y*y)) / Math.hypot(asse.x,asse.z)

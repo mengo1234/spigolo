@@ -41,6 +41,11 @@ const corri = (T, s, q) => { for (let i = 0; i < s * 5; i++) T.passo(0.2, q) }
   ok('Milo non scrive prima di conoscerti', !c('batteria', { batt: 10 }) && c('batteria', { batt: 10, fatte: { trucchi: 1 } })); ok('né se non l’hai perdonato', !c('batteria', { batt: 10, fatte: { trucchi: 1, ladro: 1 }, scelte: { milo: 0 } }) && c('batteria', { batt: 10, fatte: { trucchi: 1, ladro: 1 }, scelte: { milo: 1 } }))
   ok('la Valquieta tace negli altri finali', c('v-bufera', { meteo: 'bufera' }) && c('v-bufera', { meteo: 'bufera', epilogo: 'zero' }) && !c('v-bufera', { meteo: 'bufera', epilogo: 'altro' })); ok('Ilse scrive dopo la telefonata', !c('timbro', { apre: () => true }) && c('timbro', { apre: () => true, turno: 1 }))
 }
+{ // dopo le scelte delle quattro storie: ogni esito ha i suoi, mai quelli dell'altro, e mai prima che la storia sia finita
+  const E = [['lezione', 'occhi', 1, 'dopo-occhi-toni'], ['lezione', 'occhi', 0, 'dopo-colpa-marta,dopo-colpa-toni'], ['domenica', 'gara', 1, 'dopo-primo-nives,dopo-primo-rudi'], ['domenica', 'gara', 0, 'dopo-secondo-rudi,dopo-secondo-nives'], ['sbarra', 'sbarra', 1, 'dopo-chiusa-otto'], ['sbarra', 'sbarra', 0, 'dopo-aperta-otto'], ['scheda', 'video', 1, 'dopo-video-cardamone,dopo-video-milo'], ['scheda', 'video', 0, 'dopo-cancellato-milo,dopo-cancellato-cardamone']]
+  for (const [m, s, k, attesi] of E) for (const finita of [true, false]) { const { T, visti } = nuova(); corri(T, 200, Q({ x: { ...X([], finita ? { [m]: 3 } : {}), scelte: { [s]: k } } })); ok(`${s} ${k}, ${finita ? 'finita' : 'a metà'}`, visti.join() === (finita ? attesi : ''), visti) }
+  const { T, visti } = nuova(); corri(T, 200, Q({ x: { ...X([], { sbarra: 3 }), scelte: { sbarra: 0 }, epilogo: 'tutti' } })); ok('a pali spenti Otto non scrive «zero»', !visti.length, visti)
+}
 { // senza campo
   const { T, visti, ric } = nuova(), buio = Q({ stazione: 1300, bosco: 1, x: X(['lama', 'brodo']) }); corri(T, 120, buio); ok('nel bosco non arriva niente', !visti.length && T.segnale === 0, [visti, T.segnale]); corri(T, 20, Q({ x: X(['lama']) })); ok('uscito dal bosco arriva', visti.length === 1)
   corri(T, 20, buio); T.rispondi('lama', 0); ok('la risposta aspetta', T.T.arrivati[0].attesa && !ric.length && T.ritorno(T.T.arrivati[0]) === null); corri(T, 10, Q()); ok('poi parte', !T.T.arrivati[0].attesa && ric.length === 1)

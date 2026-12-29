@@ -9,6 +9,7 @@ import { labbra, accenti } from './labbra-voce.js'
 import { BoccaParla } from './bocca-parla.js'
 import { Volto } from './volto-vivo.js'
 import { pettoDi } from './inquadrature.js'
+import { TALLONI, solcaSeduto } from './solco-seduti.js'
 import { Gesti } from './gesti-vivi.js'
 import { pallaPigiata } from './palle-neve.js'
 import { compilaPrima } from './ombre.js'
@@ -33,7 +34,13 @@ export const GESTI = {
   getta: (u) => { const c = liscio(0, 0.32, u) * (1 - liscio(0.4, 0.52, u)), v = liscio(0.4, 0.52, u); const b = [[0.45, -0.7 + 1.3 * c, 0.3], [0.05, 0.3 + 0.6 * c - 0.9 * v, 0.6]]; return { D: b, S: b, dita: v > 0.5 ? APERTE : null, busto: 12 * v } },
   cartina: (u, t) => ({ D: [[0.26, -0.78, 0.55], [-0.12, 0.34, 0.92]], S: [[0.26, -0.78, 0.55], [-0.12, 0.34, 0.92]], su: -20, no: 8 * Math.sin(t * 1.4) }),
 }
-const SEDUTO = { t: 1.62, causa: 'busto', lato: 1, s: 4 } // seduto nella neve: un istante della caduta
+const SEDUTO = { t: 1.75, causa: 'busto', lato: 1, s: 4 } // seduto nella neve, le mani dietro: un istante della caduta
+// Le gambe di chi sta seduto e parla: distese avanti e un po' piegate, una più dell'altra, ginocchia sopra i piedi e punte in su. Nella caduta erano a metà del rialzarsi, storte.
+const GAMBE_SEDUTE = { m: [[-0.22, 0.07, 0.42], [0.6, 0.11, 0.47]], p: [[0.02, 0.068, -0.48], [0.31, 0.068, -0.35]], gi: [[-0.1, 1, -0.3], [0.12, 1, -0.3]], sc: [[-0.07, 0.5, -0.86], [0.09, 0.45, -0.89]] }
+const IN_BARELLA = { t: 1.62, causa: 'busto', lato: 1, s: 4 }
+// In barella (scenografia.js, slitta): in mezzo, sul materasso, gambe distese verso le stanghe, la schiena appena indietro e le mani sui bordi. Le quote partono da 16 cm sopra la neve (palco.js).
+const POSA_BARELLA = { a: [0, 0.07, 0.36], su: [0, 0.985, 0.17], fr: [0, 0.17, -0.985], m: [[-0.35, 0.24, 0.2], [0.35, 0.24, 0.16]], g: [[-1, -0.1, 0.5], [1, -0.1, 0.5]], p: [[-0.11, 0.12, -0.44], [0.12, 0.12, -0.36]], gi: [[-0.08, 1, -0.2], [0.08, 1, -0.2]], sc: [[-0.06, 0.5, -0.86], [0.08, 0.45, -0.89]] }
+const TESTA_SU = 36 // il busto seduto è chinato di 24°: la testa si rialza e guarda un po' in su, verso chi sta in piedi
 // Le lettere e la bocca: [apri, stretta, larga]
 
 /** Una via di mezzo fra due pose: i numeri si mescolano, il resto viene dalla seconda. */
@@ -86,7 +93,10 @@ export class Attore {
     // la posa intera
     let p, corico = null, rotta = C.rotta, passi = 0, dietro = 0
     if (C.fa === 'caduto') { const c = { t: C.giu, causa: C.causa ?? 'busto', lato: C.lato, s: (C.v0 ?? 2) * Math.min(1, C.giu) }; p = posaCaduta({ ...posaIdeale(0), rotta: 0 }, c); corico = c }
-    else if (C.fa === 'seduto') { p = posaCaduta({ ...posaIdeale(0), rotta: 0 }, SEDUTO); corico = SEDUTO; p = { ...p, testaG: P.no * 0.6, testaS: P.su } }
+    else if (C.fa === 'seduto') { // sulla neve il bacino tocca (src/appoggi-caduta.js: seduti 6 cm) e la testa cerca chi ascolta; sulla barella, più alta, resta com'era
+      const barella = (C.y ?? -1e9) >= mondo.altezza(C.x, C.z) + 0.05; corico = barella ? IN_BARELLA : SEDUTO; p = posaCaduta({ ...posaIdeale(0), rotta: 0 }, corico)
+      if (barella) Object.assign(p.caduto, POSA_BARELLA, { te: [limita(4 + P.su, -20, 35), limita(P.no * 0.8, -60, 60)] }); else { p.caduto.a = [p.caduto.a[0], 0.045, p.caduto.a[2]]; p.caduto.affonda = TALLONI.giu; p.caduto.te = [limita(TESTA_SU + P.su, 5, 48), limita(P.no * 0.8, -60, 60)]; Object.assign(p.caduto, GAMBE_SEDUTE) }
+    }
     else {
       const k = P.scia, in_piedi = k < 0.999 && { piega: P.piega, spigolo: 0, angolazione: P.lato, bustoAvanti: P.busto, giroSpalle: P.spalle, avanti: P.avanti * 60, base: 1.05, rotta: 0, braccia: P, testaG: P.no + (this.bocca?.cenno.no ?? 0), testaS: P.su + 5 + (this.bocca?.cenno.su ?? 0) + (this.volto?.out.cenno.su ?? 0), testaL: P.piegata + (this.bocca?.cenno.lato ?? 0) + (this.volto?.out.cenno.lato ?? 0), alzaS: P.alzaS, alzaD: P.alzaD }
       if (k > 0.001) { const e = C.spigolo; this.fr = (this.fr ?? 0) + ((C.frena ? 1 : 0) - (this.fr ?? 0)) * (1 - Math.exp(-d * 5)); const q = posaIdeale(e); p = { ...q, rotta: 0, spazza: this.fr * 0.8, testaG: P.no, testaS: P.su * 0.6 }; const mano = this.K1 = (this.K1 ?? 0) + ((g ? 1 : 0) - (this.K1 ?? 0)) * (1 - Math.exp(-d * 7)); p.braccia = braccia(BRACCIA, P, mano); if (C.uovo) Object.assign(p, { piega: 92, bustoAvanti: 55, uovo: 1, braccia: UOVO })
@@ -98,6 +108,7 @@ export class Attore {
     p.tempo = t; S.applica(p); S.colloca(C.x, C.z, mondo, rotta, C.y); if (passi || dietro) S.gruppo.position.add(V1.set(passi * S.gruppo.scale.x, 0, dietro * S.gruppo.scale.x).applyQuaternion(S.gruppo.quaternion))
     if (C.sci === false && !corico) S.gruppo.position.addScaledVector(V1.set(0, 1, 0).applyQuaternion(S.gruppo.quaternion), -SUOLA_SCI * S.gruppo.scale.x) // senza sci la suola sta sulla neve, non all'altezza dell'attacco
     if (corico) { corica(S.gruppo, corico); S.gruppo.updateMatrixWorld() }
+    if (corico === SEDUTO) solcaSeduto(S, C, mondo.fx?.impronta); else C.solcoIn = null // talloni, sedere e mani lasciano il segno
     if (this.corpo) { this.corpo.casaMia(mondo); this.corpo.passo(d, C, C.lontano) }
     // bastoni in mano solo quando scia; fermo li ha piantati nella neve (li disegna la compagnia) e le mani sono libere
     for (const b of S.bastoni) b.visible = C.bastoni === 'mano' && C.fa !== 'seduto'

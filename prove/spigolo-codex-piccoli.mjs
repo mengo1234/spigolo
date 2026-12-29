@@ -7,12 +7,14 @@ import puppeteer from 'puppeteer-core'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { spawnSync } from 'node:child_process'
-const DA_RIVEDERE = ['latifoglia', 'rive'] // senza nomi si rifanno questi; «tutti» li fa tutti
+const DA_RIVEDERE = ['casette', 'dissolvenza'] // senza nomi si rifanno questi; «tutti» li fa tutti
 const [versione, ...nomi_] = process.argv.slice(2), E = process.env, scelti = nomi_.includes('tutti') ? [] : nomi_.length ? nomi_ : DA_RIVEDERE
 if (!['prima', 'dopo'].includes(versione)) { console.error('Uso: node prove/spigolo-codex-piccoli.mjs prima|dopo [pezzo …]'); process.exit(2) }
 const DOVE = join(E.USCITE ?? 'prove/uscite/spigolo', 'codex-piccoli-' + versione), L = +(E.L ?? 1280), A = +(E.A ?? 800)
 mkdirSync(DOVE, { recursive: true })
-if (!nomi_.length) spawnSync(process.execPath, ['prove/spigolo-codex-alberi.mjs', versione], { stdio: 'inherit', timeout: 280000, env: { ...E, SOLO: 'latifoglia,larice', USCITE: DOVE } }) // prima la latifoglia da sola sul banco
+if (!nomi_.length) spawnSync(process.execPath, ['prove/spigolo-codex-casette.mjs', versione], { stdio: 'inherit', timeout: 200000, env: { ...E, USCITE: DOVE } }) // prima le casette da sole sul banco
+if (E.BANCO && versione === 'dopo') spawnSync(process.execPath, ['prove/spigolo-codex-scheletri.mjs', versione], { stdio: 'inherit', timeout: 280000, env: { ...E, USCITE: DOVE } }) // prima gli scheletri da soli sul banco
+if (E.BANCO && versione === 'dopo') spawnSync(process.execPath, ['prove/spigolo-codex-neve.mjs', versione], { stdio: 'inherit', timeout: 120000, env: { ...E, USCITE: DOVE } })
 
 /** Gira nella pagina: prepara gli attrezzi comuni e il catalogo dei pezzi. */
 async function catalogo() {
@@ -187,12 +189,30 @@ async function catalogo() {
   T.rive = async () => { await vai(290, -1352); return [['torrente', [268, -1372], [300, -1345], 3], ['passerella', [232, -1378], [250, -1354], 3], ['prato', [166, -1476], [158, -1500], 4], ['rio', [140, -1290], [100, -1288], 3]].map(([n, o, m, su]) => ({ n, occhio: terra(...o), mira: terra(...m, su), fov: 56 })) }
   T.radici = async () => { const { x, z, a } = await alberi(-445, -437, (h, s) => s !== 3 && h > 12), y = M.altezza(x, z), P = (d, g) => [x + Math.sin(a + g) * d, z + Math.cos(a + g) * d]; return [[12, 0, 'lontano', 1.7, 40], [2.4, 0, '2m', 1.4, 50], [.95, 0, '50cm', .6, 60], [2.4, 1.2, '2m-girando', 1.4, 50], [2.4, 2.4, '2m-dietro', 1.4, 50]].map(([d, g, n, su, fov]) => ({ n, occhio: terra(...P(d, g), su), mira: [x, y + (d > 5 ? 2 : .25), z], fov, near: .03 })) }
   T.casette = async () => {
-    const V = X.giochi.percorsi.lista.find((v) => v.id === 'gnomi'), viste = []; V.gruppo.visible = true
+    const V = X.giochi.percorsi.lista.find((v) => v.id === 'gnomi'), viste = [], { LUCE } = await import('/src/luce.js'); V.gruppo.visible = true; C.casa = V.gruppo.getObjectByName('Ceppo Stella')
     for (const [nome, s] of [['Stella', 106], ['Luna', 182], ['Abete', 310]]) {
-      const o = V.gruppo.getObjectByName('Ceppo ' + nome), { x, z } = o.position, k = o.scale.x, g = o.rotation.y, base = M.altezza(x, z), P = (u, v) => [x + k * (Math.cos(g) * u + Math.sin(g) * v), z + k * (Math.cos(g) * v - Math.sin(g) * u)], q = V.posto(s - 6), [ax, az] = P(.4, 3.4), [bx, bz] = P(.25, 1.75), prima = async () => { await vai(x, z); V.gruppo.visible = true }
+      const o = V.gruppo.getObjectByName('Ceppo ' + nome), { x, z } = o.position, k = o.scale.x, g = o.rotation.y, base = M.altezza(x, z), P = (u, v) => [x + k * (Math.cos(g) * u + Math.sin(g) * v), z + k * (Math.cos(g) * v - Math.sin(g) * u)], q = V.posto(s - 6), [ax, az] = P(.4, 3.4), [bx, bz] = P(.25, 1.75), prima = async () => { M.cielo.ora(12, 0); await vai(x, z); V.gruppo.visible = true }
       viste.push({ n: nome + '-lontano', prima, occhio: terra(q.x, q.z), mira: [x, base + 1.4 * k, z], fov: 58 }, { n: nome + '-2m', occhio: terra(ax, az, 1.6), mira: [x, base + 1.2 * k, z], fov: 62 }, { n: nome + '-50cm', occhio: [bx, base + 1.35 * k, bz], mira: [...P(0, 1).slice(0, 1), base + 1 * k, P(0, 1)[1]], fov: 62, near: .03 })
+      const [ux, uz] = P(1.5, 2.4), [tx, tz] = P(2.2, 4.4), [gx, gz] = P(1.35, 2.5), sera = (w) => async () => { for (let h = 15.5; h < 21; h += .04) { M.cielo.ora(h, 0); C.t += 1 / 60; M.aggiorna(c, { x, y: base, z }, C.t); if (LUCE.uGiorno.value.w >= w) break } }
+      viste.push({ n: nome + '-sotto', occhio: [ux, base + .75 * k, uz], mira: [x, base + 1.65 * k, z], fov: 58 }, { n: nome + '-tetto', occhio: [tx, base + 3.6 * k, tz], mira: [x, base + 2.2 * k, z], fov: 46 }, { n: nome + '-gradini', occhio: [gx, base + 1.15 * k, gz], mira: [...P(.2, 1.3).slice(0, 1), base + .1 * k, P(.2, 1.3)[1]], fov: 52, near: .05 },
+        { n: nome + '-imbrunire', prima: sera(.04), occhio: terra(ax, az, 1.6), mira: [x, base + 1.2 * k, z], fov: 62 }, { n: nome + '-notte', prima: sera(.8), occhio: terra(ax, az, 1.6), mira: [x, base + 1.2 * k, z], fov: 62 })
     }
     return viste
+  }
+
+  /** Chi scia passa accanto a una latifoglia e per un attimo il fusto sta fra la camera e la persona: otto fotogrammi, uno ogni 100 ms, coi passi veri da un sessantesimo. */
+  T.dissolvenza = async () => {
+    const { x, z } = await alberi(158, -1500, (h, s) => s === 3 && h > 8), dx = Math.SQRT1_2, dz = Math.SQRT1_2, { ARIA_BOSCO } = await import('/src/alberi.js'), P = (d, l, su) => { const a = x + dx * d - dz * l, b = z + dz * d + dx * l; return [a, M.altezza(a, b) + su, b] }; let d = -3
+    const metti = (v) => { v.occhio = P(d - 5.2, -1.1, 2.4); v.mira = P(d, 1.1, 1); const q = P(d, 1.1, 0); tu.gruppo.visible = true; tu.gruppo.position.set(...q); v.qui = q; posa(v.occhio, v.mira, 62, .1) }
+    const passo = (v) => { d += 9 / 60; metti(v); C.t += 1 / 60; ARIA_BOSCO.uChi.value.set(v.qui[0], v.qui[1] + .75, v.qui[2], 1.5); ARIA_BOSCO.uAlVolante.value = 0; M.aggiorna(c, { x: v.qui[0], y: v.qui[1], z: v.qui[2] }, C.t); posa(v.occhio, v.mira, 62, .1) }
+    C.dopoPezzo = () => { tu.gruppo.visible = false }; const primo = {}; metti(primo)
+    return Array.from({ length: 8 }, (_, k) => ({ n: `f${k}`, occhio: primo.occhio, mira: primo.mira, qui: primo.qui, fov: 62, near: .1, fermo: k > 0, fai() { if (k) for (let j = 0; j < 6; j++) passo(this) } }))
+  }
+  /** Quanto costa una casetta: la stessa vista con e senza, alternate cinque volte. */
+  C.costo = async (i) => {
+    const v = C.viste[i], r = sc.r, gl = r.getContext(), px = new Uint8Array(4), righe = []; await v.prima?.(); await C.inquadra(v); r.info.autoReset = false
+    for (let g = 0; g < 10; g++) { const con = g % 4 === 0 || g % 4 === 3, m = C.casa.layers.mask; for (const o of C.casa.children) o.layers.mask = con ? m : 0; const T = []; let info; for (let j = 0; j < 17; j++) { const t = window.OROLOGIO.vero(); r.info.reset(); sc.ritrae(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); T.push(window.OROLOGIO.vero() - t); info = [r.info.render.triangles, r.info.render.calls] } for (const o of C.casa.children) o.layers.mask = m; T.sort((a, b) => a - b); righe.push([con ? 'con' : 'senza', +T[8].toFixed(1), ...info]) }
+    return righe
   }
 
   // ───────── Nevicata: il passaggio del millesimo secondo a camera ferma, poi in discesa a 18 m/s. Per ultima: cambia il tempo.
@@ -201,6 +221,29 @@ async function catalogo() {
     M.cielo.meteo('nevicata', 0); C.dopoPezzo = () => M.cielo.meteo('sereno', 0); const a = Math.PI / 3, dx = Math.sin(a), dz = -Math.cos(a), o = terra(-538, -500, 1.8), vel = sc.meteoAp.vel.clone()
     const v = (n, t, corsa) => ({ n, occhio: o, mira: [o[0] + dx, o[1], o[2] + dz], fov: 62, near: .15, fai: () => { f.u.uVia.value.set(0, 0, 0); f.aggiorna(1 / 60, c, t, M.cielo.T.neve, vel.set(dx * corsa, 0, dz * corsa), 0) } })
     return [v('ciclo-1', 1000 - 2 / 60, 0), v('ciclo-2', 1000 - 1 / 60, 0), v('ciclo-3', 1000, 0), v('ciclo-4', 1000 + 1 / 60, 0), v('discesa', 20, 18)]
+  }
+  /** Chi disegna quello che si vede in un punto della foto? Si spegne un pezzo di mondo per volta e si guarda se il punto cambia. zone: { nome: [x, y, raggio] } in punti della foto. */
+  C.chiE = async (i, zone) => {
+    const v = C.viste[i], r = sc.r, gl = r.getContext(); await C.inquadra(v); for (let k = 0; k < 6; k++) sc.ritrae()
+    const H = gl.drawingBufferHeight, scala = gl.drawingBufferWidth / 1280, leggi = ([x, y, m]) => { const q = Math.round(m * scala), l = q * 2 + 1, b = new Uint8Array(l * l * 4); gl.readPixels(Math.round(x * scala) - q, H - Math.round(y * scala) - q, l, l, gl.RGBA, gl.UNSIGNED_BYTE, b); return b }
+    const foto = () => { sc.ritrae(); sc.ritrae(); return Object.fromEntries(Object.entries(zone).map(([n, z]) => [n, leggi(z)])) }, diverso = (a, b) => { let s = 0; for (let k = 0; k < a.length; k++) s += Math.abs(a[k] - b[k]); return s / a.length }
+    const base = foto(), rumore = foto(), esito = {}, soglia = {}; for (const n in zone) { soglia[n] = diverso(base[n], rumore[n]) * 2 + 1.2; esito[n] = [] }
+    const nome = (o) => { const g = o.geometry, p = []; for (let q = o; q && q !== M.scena; q = q.parent) p.push(q.name || q.type); return { via: p.reverse().join(' > '), materiale: o.material?.name || o.material?.type || (Array.isArray(o.material) ? 'più' : ''), programma: String(o.material?.customProgramCacheKey?.() ?? '').slice(0, 60), punti: g?.attributes?.position?.count, attributi: g ? Object.keys(g.attributes).join() : '', istanze: o.count, dati: Object.keys(o.userData ?? {}).join() } }
+    const scendi = (lista, quali) => { // a metà per volta
+      if (!lista.length || !quali.length) return; const via = lista.map((o) => o.visible); lista.forEach((o) => { o.visible = false }); const f = foto(); lista.forEach((o, k) => { o.visible = via[k] })
+      const ancora = quali.filter((n) => diverso(base[n], f[n]) > soglia[n]); if (!ancora.length) return
+      if (lista.length > 1) { const m = lista.length >> 1; scendi(lista.slice(0, m), ancora); scendi(lista.slice(m), ancora); return }
+      const o = lista[0], figli = o.children.filter((q) => q.visible); if (o.geometry) for (const n of ancora) esito[n].push({ ...nome(o), quanto: +diverso(base[n], f[n]).toFixed(1) }); if (figli.length) scendi(figli, ancora) }
+    scendi(M.scena.children.filter((o) => o.visible && !o.isLight), Object.keys(zone)); return { soglia, esito }
+  }
+  /** Prima e dopo alternati nella stessa pagina: gli stessi alberi come larici (prima) e come latifoglie (dopo). */
+  C.alterna = async (i, g, quale) => { // un caso di un giro per chiamata: tutti insieme superano il tempo massimo del browser
+    const v = C.viste[i], r = sc.r, gl = r.getContext(), B = M.boschi, vero = Object.getPrototypeOf(B).ciSta, px = new Uint8Array(4), righe = []
+    const rifai = async (larici) => { if (larici) B.ciSta = () => false; else delete B.ciSta; for (const o of B.lontani.values()) if (o) M.scena.remove(o); B.lontani.clear(); B.foreste.clear(); B.piante.clear(); B.messo = null; B.centro.x = 1e9; B.taglio.x = 1e9; B.prepara(v.occhio[0], v.occhio[2]); await C.inquadra(v); for (let k = 0; k < 12; k++) sc.ritrae() }
+    // al torrente anche tre controprove, per sapere dove va il tempo: senza la loro ombra, senza la versione da vicinissimo, senza latifoglie del tutto
+    const F = 5, gruppi = { senzaOmbra: [...[B.modelli[F], B.leggeri[F]].map((o) => [o, 'castShadow'])], senzaVicinissimi: [[B.ricchi[F], 'visible']], senzaTutte: [B.ricchi[F], B.modelli[F], B.leggeri[F]].map((o) => [o, 'visible']) }, casi = i === 0 ? ['larici', 'latifoglie', ...Object.keys(gruppi)] : ['larici', 'latifoglie']
+    if (quale === undefined) return casi.length; { const caso = (g % 2 ? [...casi].reverse() : casi)[quale]; if (g < 0) { await rifai(false); return righe } await rifai(caso === 'larici'); const tolti = (gruppi[caso] ?? []).filter(([o]) => o).flatMap(([o, k]) => { const L = [o, ...(o.userData.pezzi ?? [])]; return L.map((q) => { const era = k === 'visible' ? q.layers.mask : q.castShadow; if (k === 'visible') q.layers.mask = 0; else q.castShadow = false; return () => { if (k === 'visible') q.layers.mask = era; else q.castShadow = era } }) }); const T = []; let info; for (let j = 0; j < 25; j++) { const t = window.OROLOGIO.vero(); r.info.autoReset = false; r.info.reset(); sc.ritrae(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); T.push(window.OROLOGIO.vero() - t); info = [r.info.render.triangles, r.info.render.calls] } for (const f of tolti) f(); T.sort((a, b) => a - b); righe.push([caso, +T[12].toFixed(1), +T[3].toFixed(1), ...info]) }
+    return righe
   }
   C.apri = async (n) => { C.dopoPezzo = null; M.cielo.ora(12, 0); C.viste = await T[n](); return C.viste.map((v) => v.n) }
   C.chiudi = () => { C.dopoPezzo?.(); C.dopoPezzo = null; window.OROLOGIO.libera() }
@@ -240,12 +283,17 @@ try {
     for (let volta = 1; volta < 3; volta++) try {
       misure[n] = {}; delete mancano[n]; const viste = await p.evaluate((n) => CP.apri(n), n)
       for (const [i, v] of viste.entries()) { const r = await p.evaluate((i) => CP.scatta(i), i); if (r.nera) throw Error('foto nera ' + v); writeFileSync(join(DOVE, `${n}_${v}.jpg`), Buffer.from(r.foto, 'base64')); misure[n][v] = r.info }
+      if (n === 'casette') { const t = await p.evaluate(async () => { const i = CP.viste.findIndex((v) => v.n === 'Stella-2m'); await CP.viste[0].prima(); return CP.costo(i) }); console.log('costo casa Stella', JSON.stringify(t)); writeFileSync(join(DOVE, 'costo-stella.json'), JSON.stringify(t)) }
       await p.evaluate(() => CP.chiudi()); fatte.push([n, viste]); console.log(n, viste.length, 'viste', ((Date.now() - t0) / 1000).toFixed(1) + ' s'); break
     } catch (e) {
       mancano[n] = e.message.split('\n').slice(0, 2).join(' ').slice(0, 400); console.log('manca', n, 'tentativo', volta, mancano[n]); if (!/timed out/.test(mancano[n])) await p.evaluate(() => CP.chiudi()).catch(() => {})
       if (!/foto nera|closed|detached|crash|timed out/i.test(mancano[n])) break
       ;[p] = await apri(); daAvvio = 1
     }
+  }
+  if (versione === 'dopo' && E.TEMPI) { // chi sono le schegge, le palle e lo sbuffo davanti al noleggio; e quanto costa il prato
+    const p = (await b.pages()).at(-1); await p.evaluate(() => CP.apri('rive')); const chi = await p.evaluate(() => CP.chiE(0, { scheggia: [634, 710, 4], palla: [667, 694, 5], 'palla-grande': [835, 780, 8], 'palla-cassetta': [600, 602, 5], sbuffo: [855, 297, 5] })); console.log(JSON.stringify(chi, null, 1)); writeFileSync(join(DOVE, 'chi-e.json'), JSON.stringify(chi, null, 1))
+    for (const k of [0, 2]) { const t = [], quanti = await p.evaluate((k) => CP.alterna(k, 0), k); for (let g = 0; g < 5; g++) for (let q = 0; q < quanti; q++) t.push(...await p.evaluate((k, g, q) => CP.alterna(k, g, q), k, g, q)); console.log(['torrente', '', 'prato'][k], JSON.stringify(t)); writeFileSync(join(DOVE, `tempi-${k}.json`), JSON.stringify(t)) }
   }
   const f = await b.newPage(); for (const [n, viste] of fatte) {
     await f.setViewport({ width: 1800, height: 600 }); await f.setContent(`<style>body{margin:0;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:#10151d}p{margin:4px 8px;font:600 18px sans-serif;color:#fff}img{width:100%;display:block}</style>` + viste.map((v) => `<div><p>${versione} · ${n} · ${v}</p><img src="data:image/jpeg;base64,${readFileSync(join(DOVE, `${n}_${v}.jpg`)).toString('base64')}"></div>`).join(''))

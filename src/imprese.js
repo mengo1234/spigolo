@@ -160,6 +160,8 @@ class Folla extends Tappa {
 
 /** Lo sguardo di chi non ti deve vedere: cresce se ti muovi mentre guarda. */
 class Sguardo extends Tappa {
+  /** Chi ti fissa si deve vedere: da fermo stai di traverso e la camera guarderebbe altrove. Lo tiene accanto a te, 9° di lato, sennò lo copri (la legge scena.js, vale un fotogramma). */
+  bada(C) { const { d } = this.X; if (d.v > 6) return; const a = Math.atan2(C.x - d.x, d.z - C.z), k = a - d.rotta; d.bada = a - Math.sign(Math.atan2(Math.sin(k), Math.cos(k)) || 1) * 0.157 }
   sospetta(dt, C, dist, svelto = 1) {
     const { d } = this.X, vede = C.scruta && dist < 58, mossa = d.v > 1.4 || (d.caduta && d.v > 0.5)
     this.sospetto = limita((this.sospetto ?? 0) + (vede ? (mossa ? (0.62 - dist * 0.006) * svelto : -0.1) : dist < 9 ? 0.45 : -0.12) * dt, 0, 1); C.senti({ stupore: vede && mossa ? 1 : 0, rabbia: this.sospetto * 0.6 })
@@ -177,6 +179,7 @@ class Pedina extends Sguardo {
     if (this.fase === 'va' && this.resta < 0 && C.s < this.a - 40) { this.fase = 'rallenta'; this.resta = 1.9; this.X.suona('attento') } // il segnale: rallenta, e tu cominci a frenare
     else if (this.fase === 'rallenta' && this.resta < 0) { this.fase = 'guarda'; this.resta = 3.4 + 1.6 * this.X.caso(); this.occasioni++; C.scruta = true; C.guarda = 'tu'; C.fa = 'fermo'; C.siGira(this.X.d.x, this.X.d.z); C.fai('testa', 2.4) }
     else if (this.fase === 'guarda' && this.resta < 0) { if (this.sospetto < 0.4) this.freni++; this.fase = 'va'; this.resta = 7 + 5 * this.X.caso(); C.scruta = false; C.guarda = null; C.segui(this.via, { s: C.s, v: () => this.suo(), amp: 4, onda: 38 }) }
+    if (C.scruta) this.bada(C)
     if (this.q.cieco) { if (C.scruta && dist < 58 && this.fase === 'guarda' && this.resta < 2.4 && !this.visto) { this.visto = true; this.X.radio('bomba', this.q.cieco) } } /* ti guarda e non ti vede */ else if (this.sospetta(dt, C, dist)) return { persa: 'Ti ha visto' }
     if (g < -4) return { persa: 'L’hai superato' }
     this.lontano = g > 125 ? this.lontano + dt : 0; if (this.lontano > 9) return { persa: 'L’hai perso' }
@@ -492,6 +495,7 @@ class Passaggio extends Sguardo {
       else if (g.fase === 'segno') { g.fase = 'guarda'; g.resta = 2.6 + 0.8 * this.X.caso(); g.C.scruta = true; g.C.guarda = 'tu'; g.C.fai('indica', 2); if (g.s - this.s < 58) this.occasioni++ }
       else { if (g.s - this.s < 58 && this.sospetto < 0.4) this.fermate++; g.fase = 'via'; g.resta = this.q.pausa ?? 4.6; g.C.scruta = false; g.C.guarda = null; g.C.siGira(...this.dove(g.C, g.giu)) }
     }
+    if (g?.C.scruta && g.s - this.s < 62) this.bada(g.C)
     if (g) { if (this.guarda(dt, g)) return { persa: 'Ti hanno visto' } } else this.sospetto = Math.max(0, this.sospetto - 0.2 * dt)
     if (!this.arrivato()) return null
     this.X.tecnica('freno', this.fermate / Math.max(1, this.occasioni)); return 'fatta'

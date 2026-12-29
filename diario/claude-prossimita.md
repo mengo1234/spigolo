@@ -7,7 +7,14 @@
 - **`parla` e `memoria` viste sul PC (ultra), tutti i controlli giusti:** chi ti parla camminando si volta e ti aspetta se resti indietro, poi riparte con te (sci a 0,60 m, corpi a 0,56 m); chi avevi bloccato ti riconosce cinque minuti dopo e ti guarda storto. I cinque minuti li fa passare la prova: non è una discesa sciata per intero.
 - **Sci in spalla con il bambino, corretto ma solo in Node:** il piccolo sta alla sinistra del grande (dalle punte passa ora 0,13 m nel caso peggiore, 0,32 o più negli altri; prima gli finivano sopra), e il grande si gira prima di partire. Se gli stai incollato dal lato degli sci restano a 0,28 m dal centro del tuo corpo: ti sfiorano, non ti entrano dentro.
 - **Costo:** con 64 persone che parlano tutte insieme fra 0 e 0,6 ms in più, misura ballerina a PC carico; ogni tanto la prova supera il suo limite di 0,5.
-- **Prossimo passo:** gli agganci qui sotto; poi una gara con la scuola sulla pista.
+- **Agganci messi** il 29 dicembre, su main: `persone.js`, `main.js`, `carabinieri.js`, `gente-pista.js`, `avventura.js` (mezzi), `azione.js` (arma in mano). Il pericolo sentito ora è acceso.
+
+## Amici e nemici in valle (`src/favori.js`, `src/umori.js`, `src/sci-in-spalla.js`)
+Chi ti stima ti porge un bicchiere e lo bevi, ti tiene il posto, ti avverte di un controllo, manda la pattuglia dall'altra parte. Chi ce l'ha con te si alza e va dentro, ti nega il posto, ti rinfaccia il fatto, ti indica alla pattuglia. A piedi il tasto dice «Prendi il bicchiere», «Chiedi scusa», «Offri da bere · 7 monete». Tre umori: stima, diffidenza, paura (busto, spalle, mani, viso). Bambini, scuola e chi ha un bambino accanto sono fuori. Chi gioca si ferma contro gli sci in spalla (0,42 m).
+**Node** (`prove/favori.mjs`): la bugia manda la pattuglia da 24 a 70 m, la spia la porta a 5 m; scuse 0,50 → 0,20; bere pagato 1,00 → 0,65; col tempo 0,50 / 0,40 / 0,25 / 0,08 a 0 / 30 / 90 / 240 minuti.
+**Visto in partita** (giro Mac 52502628070): posto negato, fatto rinfacciato, uno che si alza ed entra dalla porta vera, pattuglia sviata (14 → 43 m), chi ce l'ha con te dopo aver riaperto. Costo: 0,1 ms su 4,7.
+**Difetti trovati e corretti:** a piedi la mano non si muoveva per bere (la posa passava da un'altra strada: `semplice`, `a-piedi.js`); ai rifugi si salvava solo il primo ricordo in otto secondi. I fumetti dentro lo schermo ora li tiene `fumetto.js`.
+Sala di posa: `prove/amici-studio.mjs` (terrazza, gente e chi gioca veri, senza montagna).
 
 ## Le voci che girano (`src/dicerie.js`, `src/dicerie-segni.js`, `src/mezze-frasi.js`)
 Chi ti ha visto o subito tiene al massimo tre storie. La racconta solo a chi gli sta a meno di 2,1 m (2,8 a tavola; dal tavolo accanto qualcuno origlia), si muove con lui e non ha un muro in mezzo, dopo 4-13 secondi secondo quanto è socievole; se arrivi a 2,4 m tacciono. A ogni passaggio (quattro al massimo) cala la certezza, si perde il colore della giacca, chi esagera la gonfia (un blocco diventa spintone o urto) e chi è prudente la smorza.
@@ -16,12 +23,6 @@ Se la piazza si spegne perché sei lontano, al ritorno hanno parlato solo quelli
 **Visto sul PC (ultra), con gli agganci messi dalla prova:** una palla di neve butta giù uno in piazza; arriva un amico che non c'era e lui glielo racconta; discesa di 1090 m col pilota del gioco, la piazza si spegne; al ritorno l'amico ti guarda male e borbotta, un terzo a sei metri no. Al Saxnerhütte: occhiate, «Ha messo le mani addosso a uno», e dopo un aiuto «Questa la metto io». Costo: 1,8 ms con e senza.
 **Messo dalla prova, non dal gioco:** salita e rientro in paese sono spostamenti; al ritorno le tre persone sono rimesse al loro posto; chi porta la voce al rifugio ci mette tre secondi. La pista finiva lontano dal paese.
 **Solo in Node:** scuse, dimenticare, chi non ci crede, chi ti copre o indica la pattuglia, chiudere e riaprire, voci portate dagli sciatori. **Da migliorare:** sui visi giovani il broncio si vede poco.
-Agganci (senza i primi due non si vede niente; il terzo serve per ricordare dopo aver chiuso il gioco, le voci stanno in `io.voci`):
-- `src/persone.js`, `vive`: la riga di `Prossimo.recita` qui sotto.
-- `src/persone.js`, `gesto`: `if (!this.riparo.pensa(p, h)) { this.vive(p, h); Prossimo.presenza(this, p, h) }` (gente dei rifugi).
-- `src/main.js`: `collega(io, null)` qui sotto.
-- `src/carabinieri.js`, nel costruttore: `PATTUGLIE.add(() => this.caccia.unita)` da `./dicerie-segni.js`. Senza, chi ti vuole bene ti copre ma non sa da che parte sono.
-- Facoltativi: ascoltare `'offerta'` `{ rif, cosa: 'bere' }` per darti davvero il bicchiere, e `'copre'` `{ rif, x, z }` per mandare altrove i carabinieri. Oggi sono gesto e frase.
 
 ## La gente si ricorda di te (`src/memoria-incontri.js`)
 Il nervoso passa in un paio di minuti; il fatto resta: un blocco qualche discesa, uno spavento a un bambino quattro ore di gioco, un urto dieci, rissa e furto più di un giorno (tempo in cui si dimezza). 96 persone, via prima i fatti lievi e vecchi. Ti riconosce chi ti vede bene da vicino, dal viso o dagli stessi vestiti. Poi sguardo storto, un passo di lato, avvisa l'amico, borbotta, o fa finta di niente: due per volta, mai la stessa scena di fila. Scuse, aiuto, da bere e spazio lasciato fanno pace; chi hai aiutato ti saluta. Per i bambini se ne ricorda il grande.
@@ -41,12 +42,6 @@ In gara `urti.js` non c'è: ora `avventura.js` chiama `deviaInPista` (`bambini-s
 Chi corre col bambino in braccio ora fa passi più corti e larghi (2,35 m/s, piedi a 30 cm) con la suola quasi piatta (10° invece di 25-32°). Solo Node.
 
 ## Agganci da mettere
-Senza il primo non succede niente di tutto questo.
-- A Codex cloud: `src/persone.js`, `import * as Prossimo from './prossimita.js'` e in `Persone.vive`, al posto della riga di `d.recita`: `if (d.recita) { p.saluta = 0; Prossimo.recita(this, p, dt); return }`
-- A Codex cloud: `src/gente-pista.js`, dove c'è `const o = K.segue(n, dt, d)`: `const o = raduna(K, n, dt, d, this.t, [chiArriva(d)])`, con `import { raduna, chiArriva } from './bambini-salvi.js'`
-- A Codex cloud: `src/veicoli.js` o `guidare.js`, a ogni passo: `FONTI.add(() => mezzi.map((f) => ({ x: f.x, z: f.z, vx: f.vx, vz: f.vz, raggio: 1.1, tipo: 'mezzo', daTe: f === mio })))`, una volta sola. Senza, i bambini vedono arrivare solo te.
-- Alle armi: finché l'arma è in mano, `segnala({ x: d.x, z: d.z, r: 18, dura: 1, tipo: 'arma', daTe: true })`
-- Alla regia: `src/main.js`, dopo `const io`: `collega(io, null)` da `./memoria-incontri.js`; i ricordi stanno in `io.ricordi` e li scrive il prossimo `salva()`.
 - A incontri: come terzo argomento di `collega`, `{ leggi: (id) => H.storia.T.gente[id], scrivi: (id, n, perche) => incontri.ricorda(id, n, perche) }`, e `d.chi = id` alle persone con un nome.
 - A chi fa risse, furti, spinte, aiuti, scuse: `vivo.manda('ricordo', { rif, fatto })`, con `fatto` fra spintone, urto, rissa, furto, scuse, aiuto, bere.
 - Al parlato: `vivo.su('borbotta', ({ rif, fatto }) => …)`: la bocca si muove già, manca la voce.
@@ -134,3 +129,23 @@ Tolto un pezzo alla volta con `bambini-salvi.mjs`, cinque cause:
 - **mano lasciata vicino a un muro (0,70 m, prima non lo misurava nessuno)**: per slancio il bambino passava oltre il grande fermo. Ora il braccio lo trattiene (`trattiene`).
 - **muri**: chi accompagna andava a mettersi a filo del muro; `segue()` e `discosta()` (`gente-paese.js`) lasciano il posto per le spalle.
 Risultato: fra i polsi al massimo 0,12 m, testa 417°/s, muri mai. Misurato in Node, non guardato nello studio né in partita.
+
+## Bevuta, scuse e umori rivisti (29 dicembre)
+Tutto **visto nello studio** (`amici-studio.mjs`, Mac), non in partita.
+- Facce di `facce-gente.js`; qui resta il corpo. Via le braccia conserte e le due mani alzate: chi diffida si volta con le mani dov'erano, chi ha paura porta una mano al petto, chi ti stima si sporge con la mano aperta e bassa.
+- Il fumetto parte dalla bocca vera (`posa.punto('Head')`): prima copriva gli occhi di chi era seduto.
+- Chi si scusa ha il palmo sul petto; prima il pugno restava a mezz'aria. Chi beve lascia un dito nel bicchiere e tira su la testa.
+- Con due arrabbiati vicini il tasto parla a quello che guardi.
+- `favori.mjs` fa partire la bevuta con giocatore, Zaino e viso veri: rimettendo l'errore di `z.viso` diventa rossa.
+
+## Alzarsi dalla panca, posto negato, sorso, allegria (29 dicembre)
+- **Chi si alza** (`lascia-panca.js`): mani al tavolo, su, di lato fino in fondo alla panca, poi si volta e va; in testa al tavolo passa largo, perché lì ci sono i bastoncini. Vale anche per chi entra perché nevica. Chi è chiuso fra due vicini non sceglie di andarsene.
+- **Posto negato** (`nega` in `favori.js`): si sposta col sedere, prende il casco da sotto il tavolo e lo posa accanto, braccio aperto verso di te, testa che dice no. Il casco resta finché siede e tu sei vicino.
+- **Sorso**: il manico guarda di lato, quindi inclinando il bicchiere la mano non sale più sulla maschera. La cannuccia arrivava a 2 mm dagli occhiali: ora pende dall'altra parte, a 22 mm.
+- **Allegria**: mano o bicchiere in alto, busto indietro, spalle che ridono, si gira verso i vicini. Prima era uguale alla stima.
+
+Limiti: con la neve, chi è chiuso fra due vicini esce ancora in linea retta come prima. Il casco compare in mano sotto il piano del tavolo.
+
+Il controllo rosso dell'allegria nello studio: non era un difetto del gioco. Nei giri 9 e 11 la stessa persona, appena prima, aveva avuto paura e si era alzata per andare dentro (`alza`): al tavolo non c'era più nessuno. Lo studio ora in quella scena toglie la porta. Altri «non reagisce» venivano dalla pausa di 14-30 s fra due reazioni, che lo studio saltava male.
+
+Panca, bastoncini, posto negato, sorso e allegria: **visti nello studio** (giri 52547139461, 52548817036 e 52551222877, l'ultimo tutto verde), non in partita. L'uscita con la neve non è stata guardata.

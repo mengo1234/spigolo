@@ -70,8 +70,8 @@ Il mondo ovattato è un passa-basso fra `suono.insieme` e `suono.fine`, da 20 kH
 **Col main nuovo** (giro Mac 52524995385 su 2257324f, tutte le scene, nessuna foto nera): incontro e scambio alla Waldhütte coi bambini a 108 m, fumata a 107 m, Turbo alla Flecknerhütte coi bambini a 72 m da chi gioca. Nello studio la mano del venditore arriva a 0,5-3,3 cm dalle monete e a 1,4 cm dalla bustina. La pattuglia è stata vista solo nel giro 52517275950, sul ramo di prova: qui il fermo non c'è ancora.
 
 ## Limiti che restano
-- Finché il fermo dei carabinieri non è su main, la pattuglia segnala il reato ma la scena del controllo non parte.
+- Il fermo è su main (a7c219be) e il controllo parte: visto in partita, giro Mac 52541102627.
 - In largo la visione dei fiori esce dall'inquadratura in 3 foto su 8.
-- Durante il fermo l'immagine è sfocata: vedi la segnalazione qui sopra.
+- La sfocatura durante il fermo è risolta (`28641152`), vista nello stesso giro.
 - Il volto di Turbo dimostra meno di quarantasei anni.
 - I suoni sono sintetici finché non arrivano le registrazioni.

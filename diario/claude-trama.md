@@ -482,5 +482,37 @@ Parole sue: «battute senza voce incisa non va bene, ognuna incisa con la tonali
 - `identita-voci`: tenuta la correzione di parlato, tolta la mia.
 - Il ronzio dei pali ha il suo suono (pezza di audio). Mai ascoltato in partita.
 - Annunci di fine missione: 23 frasi scritte, si cercano con «titolo. Fatta!». Incise da audio e unite (0b2701f9), con le 14 frasi di chi riprende una missione a metà (`propone` in `src/storia.js`), che l'elenco non vedeva, e 12 battute rifatte. `--controlla`: zero battute senza voce.
-- **Fabio non ha ancora sentito** le battute rifatte, gli annunci e le riprese. Nessuno ha sentito le voci della storia in partita.
+- **Su main: 54fd3e75** (storie, voci, annunci, riprese), portato con `strumenti/su-main.mjs`, tutte le prove Node passate.
+- **Fabio ha approvato anche le 67 voci nuove** (18 battute rifatte, 23 annunci, 26 riprese): «Vanno bene», 29/12. Nessuno ha sentito le voci della storia in partita.
 - **Rossa, difetto piccolo della bocca (misura di audio, segnalata a parlato):** `parlato`, passaggio «cadenza svelta 1,09»: 40 ms contro una soglia di 40. Con le frasi come sono incise la storia sta a 33-38 ms; accelerate del 9% arriva a 38-50 ms.
+
+### Giro Mac 52547859415 (main 88814d69 più il diario): visto in partita
+- `testi`: 783 battute per formato, **nessuna sotto la X** (erano 33 di traverso). Il difetto è chiuso.
+- `otto-proposta` riuscita: l'errore `window.__foto` non si è ripresentato, la causa non è stata cercata.
+- Di notte Bomba con Otto si legge bene: lo scuro era solo dello studio.
+- La guardia ha il segno rosso ed è in quadro nei tre formati.
+- **Samuel seduto sta 11 cm sopra la neve**, come tutti quelli che parlano da seduti: bacino a 17 cm, contatto a 6. Lo studio non me l'aveva fatto notare. Pezza per parlato con la sua prova: `diario/agganci/parlato-con-trama.patch` (`src/attori.js`, `prove/seduti.mjs`).
+- **Fiato bianco di notte davanti alla faccia:** `SCURO` (`src/spruzzi.js`) lo cambia solo `notturna.js:28`, e solo se manca il cielo nuovo. Vale anche per la polvere degli sci. Non è un file mio: segnalato.
+- **Scelte al computer:** tre righe di testo in alto coprono gli occhi di Milo (`milo-corda`). Segnalato a schermo.
+- `segno-toni`: Toni fuori quadro per colpa della camera della prova, messa di lato. Ora la scena usa quella del gioco.
+
+### Giro Mac 52550856206: la pezza di chi parla seduto, vista in partita
+- **Samuel tocca la neve** col bacino e coi talloni, su computer e telefono. Il busto è più chinato di prima e la faccia guarda un po' in basso: difetto piccolo. La pezza **non è ancora su main**: aspetta la risposta di parlato, che ha `attori.js`.
+- `segno-toni` con la camera del gioco: al computer Toni è piccolo, sul bordo destro, con la testa coperta dalla mappa; col telefono in piedi non si vede. La foto è al primo secondo della scena, quindi non dice se poi entra in quadro: da guardare durante tutto il compito.
+- `slitta-storta` e `toni-abete` riuscite.
+
+### Seduti e chi ti fissa (giro Mac 52555249487)
+- **Fabio: «gambe sbilenche».** La posa era un istante della caduta: un piede girato di 25° e coricato di 20°. Ora `GAMBE_SEDUTE` in `src/attori.js` (via libera di parlato): gambe avanti, piedi a 10° in fuori, talloni nella neve. Prova: `prove/seduti.mjs`. **Visto nello studio** da cinque lati e **visto in partita** con Samuel, Toni e Milo.
+- La testa di chi è seduto non seguiva mai chi parla (`C.te` copre `testaG/testaS`): ora la segue.
+- **Chi si volta a guardarti resta in quadro.** Per fermarti ti metti di traverso e la camera girava con te: sul telefono Toni era fuori dal 50 al 66% del tempo, ora al massimo 2% (calcolo, tre semi). `bada()` in `src/imprese.js`, una riga in `src/scena.js`. Visto in partita con Toni; la guardia è solo calcolata, la sua foto è precedente alla correzione della pagina di prova.
+- Difetto vecchio aperto: in barella chi è seduto sta spostato a destra, mezzo fuori. Chiesto a parlato.
+
+### Il solco dei talloni (giro Mac 52557490375)
+- **Fabio: «con il tallone dietro che poggia deve fare solco nella neve».** Nuovo `src/solco-seduti.js`: chi si siede preme la neve con `impronta.js`, lo stesso sistema di Bomba che cade. Solco di 36 cm che finisce dove il tallone si pianta (circa 6 cm), conca del sedere, mani. Il tallone affonda davvero: `affonda` in `src/sciatore.js`, usato solo da chi è seduto.
+- **Visto in partita** da vicino con Samuel e Toni (scene `solco-davanti`, `solco-lato`, `solco-toni`). Prova: `prove/seduti.mjs`. Barella esclusa.
+- Difetto piccolo: in `samuel-fuori` al computer il guanto di Bomba arriva accanto alla guancia di Samuel; il lato lo sceglie `inquadrature.js`.
+
+### Barella e camera su chi è seduto (giro Mac 52560275570)
+- **Barella** (ok di parlato): `POSA_BARELLA` in `src/attori.js`. Al centro, gambe distese, mani sui bordi. **Vista in partita** da dietro, davanti e di lato; prima stava mezzo fuori a destra. Prova: `prove/seduti.mjs`.
+- **Seduti sulla neve:** mani pari, 3 cm; prima i guanti sparivano sotto.
+- **Samuel:** il guanto di Bomba non è più accanto alla faccia. In `src/inquadrature.js` la camera di spalla si sposta di lato quando chi parla è molto più basso (ok di parlato). **Visto in partita** al computer, faccia in quadro.

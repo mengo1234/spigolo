@@ -136,7 +136,8 @@ export class Traffico {
   libero(c, ostacoli) {
     const lungi = c.v * c.v / (2 * FRENO) + 9, da = c.s + 0.8, muso = this.su(c, da), vicini = ostacoli.filter((o) => o.c !== c && !(c.passa > 0 && o.c) && Math.hypot(o.x - c.x, o.z - c.z) < lungi + 6 && !(o.strisce && Math.hypot(o.x - muso.x, o.z - muso.z) < o.r - 0.9)); // chi è già sulle strisce le libera, non ci si ferma sopra
     if (!vicini.length) return 99
-    for (let d = 0; d < lungi; d += 1.1) { const q = this.su(c, da + d); for (const o of vicini) if (Math.hypot(o.x - q.x, o.z - q.z) < o.r) { c.chi = o.c; c.piedi = o.piedi; return d - 1.6 } }
+    if (this.bus) for (const o of vicini) if (o.piedi) o.bordo = Math.hypot(o.x - this.bus.x, o.z - this.bus.z) < 16 // alla fermata chi aspetta sul ciglio non è in mezzo alla strada: né l'autobus né chi gli sta davanti si fermano per lui
+    for (let d = 0; d < lungi; d += 1.1) { const q = this.su(c, da + d); for (const o of vicini) if (Math.hypot(o.x - q.x, o.z - q.z) < (o.bordo ? Math.min(o.r, 1.45) : o.r)) { c.chi = o.c; c.piedi = o.piedi; return d - 1.6 } }
     return 99
   }
   /** Un passo del traffico. `t` secondi di scena, (x, z) chi scia, `gente` altri punti da non investire. */

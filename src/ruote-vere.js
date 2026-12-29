@@ -7,10 +7,10 @@ import { disegnabile } from './guardia.js'
 /** Che cerchio porta ogni modello: 0 cinque razze doppie, 1 dieci sottili, 2 ferro col copriruota, 3 sei larghe. */
 const CERCHI = { compatta: 2, 'due-volumi': 0, berlina: 1, familiare: 1, suv: 0, furgoncino: 2, pickup: 3, fuoristrada: 3 }
 /** Quante auto al massimo. */
-export const AUTO = 5
+export const AUTO = 10
 const N = AUTO * 4
 // colore, ruvido, metallo, e che cos'è: 1 gomma, 2 cerchio, 3 freno, 0 il resto
-const STOFFE = { gomma: [[0.013, 0.013, 0.014], 0.82, 0, 1], cerchio: [[0.50, 0.51, 0.53], 0.27, 1, 2], scuro: [[0.018, 0.018, 0.02], 0.32, 0, 2], ombra: [[0.004, 0.004, 0.004], 0.9, 0, 0], acciaio: [[0.34, 0.34, 0.35], 0.36, 1, 2], coppa: [[0.33, 0.335, 0.345], 0.36, 0.55, 2], ferro: [[0.012, 0.012, 0.013], 0.5, 0, 2], disco: [[0.34, 0.33, 0.32], 0.33, 1, 3], pinza: [[0.10, 0.10, 0.105], 0.5, 0.6, 3] }
+const STOFFE = { gomma: [[0.013, 0.013, 0.014], 0.82, 0, 1], scritta: [[0.040, 0.040, 0.042], 0.62, 0, 1], cerchio: [[0.50, 0.51, 0.53], 0.27, 1, 2], scuro: [[0.018, 0.018, 0.02], 0.32, 0, 2], ombra: [[0.004, 0.004, 0.004], 0.9, 0, 0], acciaio: [[0.34, 0.34, 0.35], 0.36, 1, 2], coppa: [[0.33, 0.335, 0.345], 0.36, 0.55, 2], ferro: [[0.012, 0.012, 0.013], 0.5, 0, 2], disco: [[0.34, 0.33, 0.32], 0.33, 1, 3], pinza: [[0.10, 0.10, 0.105], 0.5, 0.6, 3] }
 const dove = () => (import.meta.env?.BASE_URL ?? '/') + 'auto/ruote.'
 
 /** I pezzi dal binario: { nome: [{ m, v, V, N, I }] }. */

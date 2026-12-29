@@ -7,7 +7,7 @@ const liscio = (a, b, v) => { const t = limita((v - a) / (b - a), 0, 1); return 
 const LATI = 4 // davanti, dietro, sinistra, destra
 
 export class NeveAddosso {
-  constructor() { this.busto = [0, 0, 0, 0]; this.cosce = [0, 0, 0, 0]; this.gambe = 0; this.alta = 0; this.testa = 0; this.mani = 0; this.farina = 0; this.bagnato = 0; this.persa = 0; this.botta = 0; this.v = 0; this.giu = false }
+  constructor() { this.busto = [0, 0, 0, 0]; this.cosce = [0, 0, 0, 0]; this.gambe = 0; this.alta = 0; this.testa = 0; this.mani = 0; this.farina = 0; this.brina = 0; this.bagnato = 0; this.persa = 0; this.botta = 0; this.v = 0; this.giu = false }
   /** Quanta ce n'è in tutto sul corpo, 0..1. */
   get corpo() { const b = this.busto; return Math.max((b[0] + b[1] + b[2] + b[3]) / 4, 0.7 * Math.max(...b)) }
 

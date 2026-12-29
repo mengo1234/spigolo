@@ -16,34 +16,28 @@
 }
 
 /* ───── I blocchi ───── */
-:where(.grande, .tasti button, .lez, .fila button, .coppia button:not(.grande), .sotto button, .pezzo, .piede, .scelta [aria-checked=true], #ricomincia, #pausaScelta, .seggiovia #salta, details > summary, .traguardi li, .tessere div, .primo, #pezzo button, .scheda, #intoppo .foglio, .tondo, .chiudi, .tasto, #controlli li) { --s: 18px; --blocco: var(--b-neve) } 
+:where(.grande, .tasti button, .lez, .fila button, .coppia button:not(.grande), .sotto button, .pezzo, .piede, .scelta [aria-checked=true], .seggiovia #salta, details > summary, .tessere div, .primo, #pezzo button, #intoppo .foglio, .tondo, .chiudi, .tasto, #controlli li) { --s: 18px; --blocco: var(--b-neve) } 
 /* senza peso: ognuno poi sceglie il suo colore e la misura dei tagli */
-:is(.grande, .tasti button, .lez, .fila button, .coppia button:not(.grande), .sotto button, .pezzo, .piede, .scelta [aria-checked=true], #ricomincia, #pausaScelta, .seggiovia #salta, details > summary, .traguardi li, .tessere div, .primo, #pezzo button, .scheda, #intoppo .foglio, .tondo, .chiudi, .tasto, #controlli li) {
+:is(.grande, .tasti button, .lez, .fila button, .coppia button:not(.grande), .sotto button, .pezzo, .piede, .scelta [aria-checked=true], .seggiovia #salta, details > summary, .tessere div, .primo, #pezzo button, #intoppo .foglio, .tondo, .chiudi, .tasto, #controlli li) {
   position: relative; isolation: isolate; border-radius: 0; background: none; box-shadow: none; outline-offset: 4px; border: solid transparent; border-width: var(--s) var(--s) calc(var(--s) * 1.12); border-image: var(--blocco) 40 40 45 40 fill / 1 / 0 stretch }
 body :is(.chiudi, .tasto, .seggiovia #salta, #pezzo button, .indietro-s) { position: absolute }
-:is(.grande, .tasti button, .lez, .fila button, .coppia button:not(.grande), .sotto button, .pezzo, .piede, #ricomincia, #pausaScelta, .seggiovia #salta, .scheda, .tondo, .tasto)::after {
+:is(.grande, .tasti button, .lez, .fila button, .coppia button:not(.grande), .sotto button, .pezzo, .piede, .seggiovia #salta, .tondo, .tasto)::after {
   content: ""; position: absolute; z-index: -1; pointer-events: none; width: auto; height: auto; inset: calc(var(--s) * -.72) calc(var(--s) * -.72) calc(var(--s) * -.46); border: 0; box-shadow: none; opacity: 1; scale: none; translate: none;
   background: linear-gradient(112deg, rgba(255, 255, 255, var(--l, .16)) 0 42%, transparent calc(42% + .5px)); border-radius: calc(var(--s) * .56) }
-:is(.grande, .tasti button, .lez, .fila button, .coppia button:not(.grande), .sotto button, .pezzo, .piede, #ricomincia, #pausaScelta, .seggiovia #salta, .tondo, .chiudi, .tasto, #pezzo button, details > summary) { transition: translate .07s, filter .12s }
-:is(.grande, .tasti button, .lez, .fila button, .coppia button:not(.grande), .sotto button, .pezzo, .piede, #ricomincia, #pausaScelta, .tondo, .chiudi, #pezzo button, details > summary):active { translate: 0 4px; filter: brightness(.93); box-shadow: none }
+:is(.grande, .tasti button, .lez, .fila button, .coppia button:not(.grande), .sotto button, .pezzo, .piede, .seggiovia #salta, .tondo, .chiudi, .tasto, #pezzo button, details > summary) { transition: translate .07s, filter .12s }
+:is(.grande, .tasti button, .lez, .fila button, .coppia button:not(.grande), .sotto button, .pezzo, .piede, .tondo, .chiudi, #pezzo button, details > summary):active { translate: 0 4px; filter: brightness(.93); box-shadow: none }
 @media (hover: hover) { :is(.grande, .tasti button, .lez, .fila button, .coppia button, .sotto button, .pezzo, .tondo, .chiudi):hover { filter: brightness(1.06) } }
 button:focus-visible, summary:focus-visible { outline: 3px solid var(--oro) }
 
 /* la neve posata sui blocchi che contano */
-:is(.entra, .via-s, #riprendi, #avanti)::before { content: ""; position: absolute; z-index: 1; pointer-events: none; left: calc(var(--s) * -.7); right: calc(var(--s) * -.35); top: calc(var(--s) * -1 - 15px); height: 46px; border: solid transparent; border-width: 0 60px; border-image: var(--b-coltre) 0 60 fill / 0 60px / 0 round; transition: translate .25s ease-in, opacity .25s }
-:is(.entra, .via-s, #riprendi, #avanti):active::before { translate: 0 26px; opacity: 0 }
+:is(.entra, .via-s, #avanti)::before { content: ""; position: absolute; z-index: 1; pointer-events: none; left: calc(var(--s) * -.7); right: calc(var(--s) * -.35); top: calc(var(--s) * -1 - 15px); height: 46px; border: solid transparent; border-width: 0 60px; border-image: var(--b-coltre) 0 60 fill / 0 60px / 0 round; transition: translate .25s ease-in, opacity .25s }
+:is(.entra, .via-s, #avanti):active::before { translate: 0 26px; opacity: 0 }
 
 /* ───── Le scritte ───── */
-:is(.logo h1, #attesa b, .entra b, .testa h2, .guida h2, #pausa h2, .grado h2, #intoppo h2, .voto1 h2, .voto1 .punti, .tachimetro b, .anello b, .piega b, .spigolo b, .punteggio b, .punteggio span, #combo, .via-s, #riprendi, #piegaOra, .disco, #controlli b, .pezzo b) { font-family: var(--st); font-weight: 400; -webkit-text-stroke: 0; paint-order: normal; text-shadow: none }
-:is(.testa h2, #pausa h2, .grado h2, #intoppo h2, .voto1 h2) { font-palette: --f-notte; color: var(--notte) }
+:is(.logo h1, #attesa b, .entra b, .testa h2, .guida h2, .grado h2, #intoppo h2, .voto1 h2, .voto1 .punti, .tachimetro b, .anello b, .piega b, .spigolo b, .punteggio b, .punteggio span, #combo, .via-s, #piegaOra, .disco, #controlli b, .pezzo b) { font-family: var(--st); font-weight: 400; -webkit-text-stroke: 0; paint-order: normal; text-shadow: none }
+:is(.testa h2, .grado h2, #intoppo h2, .voto1 h2) { font-palette: --f-notte; color: var(--notte) }
 .grande { color: #fff; font-size: 30px; text-shadow: 0 2px 0 rgba(0, 0, 0, .25); --s: 22px; --blocco: var(--b-ghiaccio); padding: 0 8px; min-height: 74px }
 .tondo { --s: 20px; font-size: 24px; padding: 0 0 2px }
-
-/* ───── Caricamento ───── */
-#attesa { background: linear-gradient(158deg, #3b4b64 0 31%, transparent 31.1%), linear-gradient(203deg, #2a384d 0 38%, transparent 38.1%), linear-gradient(180deg, #222e41, #0f151f) }
-#attesa b { filter: drop-shadow(0 .05em 0 #0c1118) } #attesaT { font-weight: 700; color: #d7dde7 }
-.disco-sci { border: 0; border-radius: 0; background: none; box-shadow: none; color: #fff; border: solid transparent; border-width: 34px 34px 38px; border-image: var(--b-brace) 40 40 45 40 fill }
-.puntini i { border-radius: 0; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%) }
 
 /* ───── Copertina ───── */
 #casa::before { background: linear-gradient(180deg, rgba(19, 27, 39, .5), transparent 34%, transparent 66%, rgba(12, 17, 24, .78)) }
@@ -63,7 +57,7 @@ button:focus-visible, summary:focus-visible { outline: 3px solid var(--oro) }
 .stelline { color: #cacfd6 } .stelline .ico.su { filter: none }
 .tasti button { --s: 17px; padding: 2px 0 0; color: var(--testo) } .coppia button:not(.grande) { --s: 15px; color: var(--testo) } #avanti { --blocco: var(--b-brace) }
 .primo { --blocco: var(--b-oro); --s: 18px; padding: 0 2px } .primo.ok { --blocco: var(--b-neve) } .primo::after { content: none } .primo h3, .primo > small, .primo p, .primo .voce { color: var(--testo) }
-.tessere div { --s: 13px; padding: 0 } .traguardi li { --s: 14px; padding: 0 2px } .traguardi .fatto { --blocco: var(--b-bosco); color: #fff } .traguardi .fatto :is(b, .ico, small) { color: #fff } .traguardi.oro li:not(.fatto) { --blocco: var(--b-oro) } details > summary { --s: 13px; color: var(--testo) }
+.tessere div { --s: 13px; padding: 0 }     details > summary { --s: 13px; color: var(--testo) }
 .capo.addosso { outline: 0; --blocco: var(--b-bosco) } .capo.addosso :is(span, small, small .ico) { color: #fff !important } .capo.guardato { outline: 0; --blocco: var(--b-ghiaccio) } .tinta {  box-shadow: none; border: 0; border-radius: var(--tondo) }
 #pezzo ul {  border-radius: var(--tondo); background: rgba(15, 21, 31, .72) } #pezzo :is(i, u) { border-radius: 0; transform: skewX(-14deg) } #pezzo button { --blocco: var(--b-brace); --s: 18px; padding: 0 8px; color: #fff } #pezzo button.chiuso { --blocco: var(--b-notte); background: none }
 #fine .etichette span { border: 0;  border-radius: var(--tondo); box-shadow: none; padding: 6px 24px 8px } #fine .coppia { border-top: 0 } .barra div, .barra i { border-radius: 0 }
@@ -102,9 +96,9 @@ button:focus-visible, summary:focus-visible { outline: 3px solid var(--oro) }
 
 .fila button { --s: 16px; padding: 0 0 5px; color: var(--testo) } .fila button.gara, .fila button.parco { background: none } .fila button.parco { --blocco: var(--b-ghiaccio); color: var(--testo) } .fila button.parco small { color: var(--testo) } .fila button.parco .ico { color: var(--brace) }
 
-#pausa { background: rgba(12, 17, 24, .74) } .scheda { --s: 40px; padding: 0; background: none; border-radius: 0; box-shadow: none } #intoppo .foglio { --s: 40px; padding: 0 } #pausa .grande { --blocco: var(--b-brace); --s: 26px; background: none; box-shadow: none; font-size: 48px }
-.gesto, .faccia {  box-shadow: none; background: linear-gradient(112deg, #3d4e67 0 46%, #222e3f 46.2%); border-radius: 50% }
-#ricomincia, #pausaScelta { --s: 14px; background: none; box-shadow: none; padding: 0 } #intoppo { background: rgba(12, 17, 24, .8) }
+  #intoppo .foglio { --s: 40px; padding: 0 } 
+ .faccia {  box-shadow: none; background: linear-gradient(112deg, #3d4e67 0 46%, #222e3f 46.2%); border-radius: 50% }
+ #intoppo { background: rgba(12, 17, 24, .8) }
 
 /* ───── La scelta e le levette ───── */
 #scelta::before { background: linear-gradient(180deg, rgba(19, 27, 39, .35), transparent 26%, rgba(12, 17, 24, .12) 40%, rgba(12, 17, 24, .85)) }
@@ -122,7 +116,7 @@ body #armaBox { border-radius: 0; box-shadow: none; border: solid transparent; b
 [data-schermo=scelta] #fps :is(canvas, .riga), .inPausa #fps { display: none }
 @media (orientation: landscape) and (max-height: 520px) {
   .logo { top: calc(var(--su) + 4px) } .stemma { width: 104px } .logo h1 { font-size: 100px } .nastro { margin-top: 5px; font-size: 15px } .grande.entra { --s: 28px; min-height: 104px; max-width: 380px; font-size: 78px; margin-bottom: 12px }
-  .pezzo { --s: 19px } .banco .pezzo { min-height: 0 } .pezzo svg { height: 17.5vh } .pezzo b { font-size: 25px } .via-s { --s: 20px; min-height: 62px; font-size: 40px } .scheda { --s: 26px } #pausa h2 { font-size: 54px }
+  .pezzo { --s: 19px } .banco .pezzo { min-height: 0 } .pezzo svg { height: 17.5vh } .pezzo b { font-size: 25px } .via-s { --s: 20px; min-height: 62px; font-size: 40px }  
 }
 
 .chiudi::before, .chiudi::after { left: -7px; right: -7px; height: 6px }
@@ -136,6 +130,6 @@ body #armaBox { border-radius: 0; box-shadow: none; border: solid transparent; b
 .tasto > .ico { position: absolute; inset: -20px; margin: auto; width: calc(var(--lato) * .5); height: calc(var(--lato) * .5) } .t-salto > .ico { width: calc(var(--lato) * .7); height: calc(var(--lato) * .7) }
 
 /* ───── I colori della tuta: arancione, ardesia, blu notte e un filo di bianco. Sull'arancione si scrive in blu notte, come le spalle sulla giacca ───── */
-:is(.entra, #avanti, #riprendi, #pausa .grande, .seggiovia #salta, #pezzo button:not(.chiuso), .pezzo[aria-checked=true], #controlli li:not(.ok), .t-salto, .tasto.giu, .disco-sci) { color: var(--notte); text-shadow: none }
-:is(.entra b, #avanti, #riprendi, #pausa .grande, .pezzo[aria-checked=true] b, #controlli li:not(.ok) b) { font-palette: --f-tuta; filter: none }
+:is(.entra, #avanti, .seggiovia #salta, #pezzo button:not(.chiuso), .pezzo[aria-checked=true], #controlli li:not(.ok), .t-salto, .tasto.giu, .disco-sci) { color: var(--notte); text-shadow: none }
+:is(.entra b, #avanti, .pezzo[aria-checked=true] b, #controlli li:not(.ok) b) { font-palette: --f-tuta; filter: none }
 [data-schermo=fine] #fps, .cartina #sci > .chiudi { display: none }

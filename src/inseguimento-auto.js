@@ -64,10 +64,16 @@ export class InseguimentoAuto {
     if ((v.occhio -= dt) < 0) { v.occhio = 0.12; this.O = ostacoli(this.io, v.q, true).filter((o) => !o.tu || !guida); this.corsia(v, this.O, dt) } else v.davanti = Math.max(0, v.davanti - Math.abs(f.v) * dt); P.mano += limita(v.mano - P.mano, -3 * dt, 3 * dt)
     let vel = 11, meta = null; const via = v.lungo ?? l; if (viva) vel = via > 60 ? 21 : via > 22 ? d.v + 5.5 : l > REGOLE.ferme ? d.v + 1.8 : Math.max(Math.min(d.v, l * 0.9), Math.min(4, (l - 7) * 0.7)); else if (!v.giro) vel = 17
     if (viva && l < 32 && v.sulla < 9) { const s = Math.sin(d.rotta), c = -Math.cos(d.rotta), lato = (f.x - d.x) * s + (f.z - d.z) * c > 0 ? 1 : -1; meta = l < 11 && d.v > 2 ? null : [d.x + s * 7.2 * lato, d.z + c * 7.2 * lato]; if (l < 8.2 || Math.hypot(f.x - meta?.[0], f.z - meta?.[1]) < 2.2) vel = d.v < 1.5 ? 0 : Math.min(vel, d.v) } // si accosta dietro, a due passi: mai addosso
-    if (viva && l < 5.4) vel = 0; const fuori = v.sulla > 12 && P.resta < 9; if (fuori && viva) vel = 0
+    if (viva && l < 5.4) vel = 0; if (viva && l < 45) { const s = Math.sin(f.rotta), c = -Math.cos(f.rotta), av = ((d.x - f.x) * s + (d.z - f.z) * c) / (l || 1), incontro = d.v * -(Math.sin(d.rotta) * s - Math.cos(d.rotta) * c); if (av > 0.6 && incontro > 0.5) vel = Math.min(vel, Math.sqrt(Math.max(0, l - 11 - incontro * 1.4) * 2.2)) } // muso contro muso: si ferma prima e ti sbarra la strada, non ti viene addosso
+    const fuori = v.sulla > 12 && P.resta < 9; if (fuori && viva) vel = 0
     P.passo(dt, { v: vel, liberi: v.davanti, meta }); if (vel < 0.5 || v.davanti < 3) P.fermo = 0
-    this.urta(v, x0, z0, dt); f.eventi.length = 0; const vero = Math.hypot(f.vx, f.vz); v.ferma = vero < 0.7 && (viva && d.v < 1.2 && l < REGOLE.ferme || fuori && viva && l < 60) ? v.ferma + dt : 0
+    this.urta(v, x0, z0, dt); if (guida) this.tocca(v, q); f.eventi.length = 0; const vero = Math.hypot(f.vx, f.vz); v.ferma = vero < 0.7 && (viva && d.v < 1.2 && l < REGOLE.ferme || fuori && viva && l < 60) ? v.ferma + dt : 0
     if (v.ferma > REGOLE.fermo && !v.fuori && !this.privata) this.scendono(v, d, C, forza, l)
+  }
+  /** Le due lamiere non si passano mai attraverso: tre cerchi per auto, e chi insegue è quello che si sposta e si ferma. */
+  tocca(v, q) {
+    const f = v.f, g = q.f, R = 1.95, P = (o, L, k) => [o.x + Math.sin(o.rotta) * k * (L / 2 - 0.95), o.z - Math.cos(o.rotta) * k * (L / 2 - 0.95)], Lv = v.q.m.lungo, Lg = q.m?.lungo ?? 4.4; if (Math.hypot(f.x - g.x, f.z - g.z) > (Lv + Lg) / 2 + 0.5) return
+    for (let giro = 0; giro < 3; giro++) { let max = 0, nx = 0, nz = 0; for (const a of [1, 0, -1]) for (const b of [1, 0, -1]) { const A = P(f, Lv, a), B = P(g, Lg, b), x = A[0] - B[0], z = A[1] - B[1], l = Math.hypot(x, z) || 0.01; if (R - l > max) { max = R - l; nx = x / l; nz = z / l } } if (max < 0.005) break; f.x += nx * max; f.z += nz * max; const k = f.vx * nx + f.vz * nz; if (k < 0) { f.vx -= nx * k; f.vz -= nz * k } v.toccata = (v.toccata ?? 0) + 1 }
   }
   /** Muri, pali e cose, come per la tua. Sta anche nella lista del traffico: mentre si prova va tolta di lì, se no sbatte contro sé stessa e non parte. */
   urta(v, x0, z0, dt) { const c = v.c, m = c.mezza; c.mezza = -9; try { this.io.G.urti?.passo?.(v.q, x0, z0, dt, false) } finally { c.mezza = m } }

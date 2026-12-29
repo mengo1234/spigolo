@@ -261,3 +261,31 @@ Registrato in partita sui Mac (giri annotati sopra), **mai ascoltato da una pers
 - `src/profili-voci.js` non ritocca più tono e cadenza dei sei: la voce è già la loro. Movimenti della bocca riallineati per tutte.
 - **Difetto piccolo rimasto:** cinque numeri gridati da Otto e Jonas («Settantacinque all'ora!») il programma li riconosce quasi del tutto ma non perfettamente. Da giudicare a orecchio.
 - Mai sentite in partita.
+
+## Armi, vernice e granate (29 dicembre 2026, ramo `claude/spigolo-armi-suoni`)
+Tutto sintesi nostra, calcolata campione per campione: niente registrazioni, niente licenze di altri.
+- **`src/armi-sintesi.js`** fa i suoni, **`src/armi-ricette.js`** dice quante versioni di ognuno, **`src/armi-suoni.worker.js`** li cuoce fuori dal filo del gioco, **`src/armi-suoni.js`** li suona. Se un suono serve prima che sia pronto si fa al volo (da 1 a 30 ms, una volta sola): per evitarlo chi prende in mano un'arma chiama `prepara(id, sequenza)`.
+- **Colpo:** schiaffo d'aria col riflesso del suolo, gas, corpo, petto, ferro. Pompa, caccia e biathlon riarmano da soli dentro `sparo()`; i tempi stanno in `CICLO`, per chi muove l'arma.
+- **Coda secondo il posto** (`suono.posto`, scritto da `src/luoghi.js`): conca 3,9 s, cresta 4,2, bosco 0,7, paese 0,7, al chiuso 0,6, fresca 1,3. Prima era uguale dappertutto. L'eco di `src/eco.js` è compresa nella misura.
+- **Misurato:** nessun campione saturo; picchi degli spari fra -8 e -1 dB (silenziato -13); a 220 metri gli acuti scendono dal 30% allo 0,2%; due colpi della stessa arma si somigliano al massimo 0,74 su 1. Un colpo crea al massimo 14 nodi invece di 47. I gesti della ricarica sono circa 16 dB più forti di prima: da giudicare a orecchio.
+- **Da chiamare:** `momento(id, nome, dura, pezzo)` · `cade(che, dove, d, pan)` · `vernice(d, pan)` · `getto(forza, denso)` a ogni quadro, 0 per spegnere · `spiaccica(dove, d, pan, k)` · `spoletta()` `leva()` `rimbalzo(dove, d, pan, k)` · `soffia(chi, forza, d, pan)` e `brucia(...)` a ogni quadro, 0 per spegnere · `acceca(d, pan, k)` · `attacca(d, pan)` `conta(d, pan)`.
+- **A schermo:** serve una voce nelle impostazioni, «Fischio alle orecchie», che scriva `volumi.fischio` da 0 a 1 (oggi vale 1). A zero toglie il fischio e accorcia l'ovatta.
+- **Prove:** `node prove/armi-suoni.mjs` (26 scene) e `node prove/armi-browser.mjs` (col turno: lavoratore e costo). Pagina: `python strumenti/pagina-armi.py`.
+- **Fabio ha ascoltato la pagina: «Vanno bene».**
+- Peso provato in Chrome su una macchina di GitHub (`prove/armi-browser.mjs`): il lavoratore parte e ogni chiamata sta sotto il millisecondo. Non ancora misurato dentro il gioco.
+- La voce «Fischio alle orecchie» c'è già nelle impostazioni, fatta da schermo.
+- Mai sentite in partita.
+
+## Palla di neve addosso (29 dicembre 2026, ramo `claude/spigolo-palla-suoni`)
+- `src/palla-suoni.js`, chiamato da `SuoniGioco.pallaAddosso(dove, vicino, forza, mio)`: giacca (tonfo imbottito), casco (guscio che risuona), viso (schiaffo bagnato), farina che ricade se ha preso te. Sintesi nostra, quattro versioni l'uno, mai la stessa due volte di fila; da lontano resta la parte bassa.
+- Prova: `node prove/palla-suoni.mjs`. Misurati, mai ascoltati né sentiti in partita.
+
+## Il fucile da cecchino (29 dicembre 2026, ramo `claude/spigolo-cecchino-suoni`)
+Suoni nostri, stessa sintesi delle armi approvate; l'arma si chiama `cecchino`.
+- **Sparo:** `sparo('cecchino', d, pan)`: schiocco, petto più basso di tutte le altre armi, coda del posto; in conca e in cresta il versante di fronte risponde una seconda volta. Se spari tu, l'otturatore a mano parte da solo dopo 0,55 s e dura 0,95 (`CICLO.cecchino`): chi muove la mano legge da lì.
+- **Colpo che ti arriva:** `arrivo('cecchino', d, { pan, passa, segno, dSegno, panSegno })`. `passa` = metri dalla traiettoria. Prima frustata e segno, poi il botto; torna i tre tempi, così scheggia e immagine cadono insieme al suono.
+- **Il segno del tuo colpo laggiù:** `segno('neve' | 'legno' | 'ferro' | 'sasso', d, pan)`.
+- **Mani:** `momento('cecchino', 'apre' | 'posa' | 'chiude', dura, 'bipiede')`, `'stacca' | 'infila'` col caricatore, `'arma'` per la leva.
+- **Fiato:** `trattieni(k)` a ogni quadro, da 0,01 a 1, poi 0 quando lo lascia: respiro dentro, cuore che accelera, respiro fuori. `respira(dentro, k)` per il respiro normale al mirino.
+- **Prima:** `prepara('cecchino')` quando lo si prende in mano, o quando un cecchino ti ha visto.
+- Misurato: niente satura, la valle dura più di bosco e paese. Mai ascoltato né sentito in partita.
