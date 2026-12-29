@@ -3,12 +3,9 @@ set -eu
 export PORTA=5410 MISURA=1920x1080 LIVELLO=ultra PASSO_FISSO=1
 D=prove/uscite/fluido
 errore=0
-if [ "$GRUPPO" -le 2 ]; then
-  POSTI=bosco
-  if [ "$GRUPPO" = 2 ]; then POSTI=festa; fi
-  export POSTI SU=spento
-  SOLO_TEMPI=1 node prove/ultra63.mjs >"$D/serie.log" 2>&1 || errore=1
-  tail -12 "$D/serie.log" |cut -c1-230
+if [ "$GRUPPO" = 1 ]; then
+  node prove/verifica-terrazza63.mjs >"$D/terrazza.log" 2>&1 || errore=1
+  cat "$D/terrazza.log"
   node prove/giro-fluido.mjs chiudi
 fi
 verifica() {
