@@ -271,17 +271,18 @@ export class Persone {
   }
   gesto(p, h, b, coro, hey) {
     const { corpo: c, m, gruppo: g, rif } = p
-    m.b = b; m.coro = coro && g.musica && !g.spaventati; m.hey = hey && g.musica && !g.spaventati; c.fermi = c.calmo = false; c.punte = 0; c.fretta = 1; if (!m.hey) c.aria = 0
+    m.b = b; m.coro = coro && g.musica && !g.spaventati; m.hey = hey && g.musica && !g.spaventati; c.fermi = false; c.punte = 0; c.fretta = 1; if (!m.hey) c.aria = 0
     const st = rif.stato; if (st === 'festa') { if (!this.riparo.pensa(p, h)) this.vive(p, h) } else if (st === 'entra') this.riparo.entra(p, h, AZIONI); else if (st === 'giu') Urto.giu(this, p, h); else this.scappa(p, h)
-    if (rif.stato === 'festa' && m.bicchiere >= 0 && p.d.fa !== 'siede' && !p.d.recita) { const M = c.mente; gestoSorso(c, p.t, m, p, M ? p.fa_ : p.d.fa); if (M?.tra < 1) M.raccorda(c, 0) }
+    if (rif.stato === 'festa' && m.bicchiere >= 0 && p.d.fa !== 'siede' && !p.d.recita) gestoSorso(c, p.t, m, p, p.d.fa)
     this.riparo.gesto(p, h)
     const voce = st === 'festa' && labbra(rif)
     if (voce) c.T[B.bocca] = .74 * voce.apertura
-    c.mente?.ultima.set(c.T); c.quadro(h, -1)
+    c.mente?.ultima.set(c.T); if (st !== 'festa') c.calmo = false
+    c.quadro(h, -1)
   }
   /** La vita normale: la sua attività, chi arriva da salutare, la strada da fare. */
   vive(p, dt) {
-    const { corpo: c, m, gruppo: g, d } = p, t = p.t
+    const { corpo: c, m, gruppo: g, d } = p, t = p.t; c.calmo = false
     const alPosto = p.rientra > 0 && !d.via && !d.recita && d.fa === 'siede'
     if (!alPosto && p.rientra > 0) { p.rientra -= dt; const k = 1 - Math.exp(-dt * 6); c.x += (d.x - c.x) * k; c.z += (d.z - c.z) * k; c.y += ((d.y ?? 0) - c.y) * k; c.giro += gira((d.giro ?? 0) - c.giro) * k }
     if (p.allarme) { if ((p.allarme.fra -= dt) <= 0) { this.reagisce(p); return this.scappa(p, dt) } }

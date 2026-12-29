@@ -25,6 +25,7 @@ const fase = (u, a, b, c, d) => liscio(a, b, u) * (1 - liscio(c, d, u))
 // In piedi il copione iniziale ha già mosso gambe, busto e braccio libero.
 // In pista da ballo o durante un saluto basta chiudere le dita sul manico.
 export function gestoSorso(c, t, m, p, azione = 'siede') {
+  if (c.mente && azione !== 'siede') azione = p.fa_ // quello che fa davvero adesso (intenzioni.js), non il posto che ha
   const inPiedi = azione !== 'siede', brindisi = azione === 'brinda' && m.punto
   if (!inPiedi) AZIONI.siede(c, t, m)
   else if (!brindisi && azione !== 'parla' && azione !== 'beve' && azione !== 'balla' && azione !== 'abbraccio') return
@@ -137,6 +138,7 @@ export function gestoSorso(c, t, m, p, azione = 'siede') {
   c.palmo(i, segno * dx, sn * dz, cs * dz, segno * dz, -sn * dx, -cs * dx)
   c.gomito(i, -segno * (.72 + .35 * su), -1, -.36 + .19 * su)
   c.dita(i, vetro.dita + .02 * presa, vetro.pollice)
+  if (inPiedi && M && M.tra < 1) M.raccorda(c, 0)
 }
 
 // L'origine di un calice è diversa dalla presa sullo stelo. L'eventuale scarto
