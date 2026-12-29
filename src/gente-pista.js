@@ -3,6 +3,7 @@
 // Qui ci si muove e ci si disegna. Chi pensa è cervello.js; quanti sono e dove nascono affollamento.js; i gruppi gruppi-pista.js; le classi scuola-sci.js; le parole frasi.js e parlata.js.
 import { posaRotolo, rotoloPersona } from './ruzzolone.js'
 import { passaFraIRami } from './palchi.js'
+import { raduna, chiArriva } from './bambini-salvi.js'
 import { vivo } from './vivo.js'
 import { qualita } from './qualita.js'
 import * as THREE from 'three'
@@ -579,7 +580,7 @@ export class AltriSciatori {
 
   /** Un allievo: segue la traccia del maestro (scuola-sci.js). */
   inFila(n, dt, d, dist) {
-    n.tregua = Math.max(0, (n.tregua ?? 0) - dt); if (n.gesto && (n.gesto.t += dt) > n.gesto.dura) n.gesto = null; const K = n.classe; if (!K) return this.spegni(n); const o = K.segue(n, dt, d); if (!o) return
+    n.tregua = Math.max(0, (n.tregua ?? 0) - dt); if (n.gesto && (n.gesto.t += dt) > n.gesto.dura) n.gesto = null; const K = n.classe; if (!K) return this.spegni(n); const o = raduna(K, n, dt, d, this.t, [chiArriva(d)]); if (!o) return
     const m = K.maestro; n.sguardo += ((dist < 16 && Math.sin(this.t * 0.6 + n.i * 2) > 0.5 ? Math.max(-1.2, Math.min(1.2, verso(o.yaw, Math.atan2(d.x - o.x, d.z - o.z)))) : m.stato === 'fermo' && n.vc < 1 ? Math.max(-1.2, Math.min(1.2, verso(o.yaw, Math.atan2(m.x - o.x, m.z - o.z)))) : 0) - n.sguardo) * Math.min(1, dt * 4)
     this.posa(n, o.x, o.z, o.yaw, 0.03); n.curva = o.curva; n.frenata = 0; n.plow = o.plow; n.vs = 0; this.mossa(n, dist, { curva: o.curva, plow: o.plow, meta: 0, forza: 0.6, fase: 0, discesa: 0.15, yaw: o.yaw, tx: Math.sin(o.yaw), tz: Math.cos(o.yaw) })
   }
