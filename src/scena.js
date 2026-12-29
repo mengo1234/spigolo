@@ -262,7 +262,7 @@ export class Scena {
     const K = inStacco(this, this.giro.stacco, p, dt), T = !K && inTavola(this, d, d.tuffo ? posaTuffo(p, d) : p, posa, dt); if (!T && !K) { const q = posaCaduta(posaTuffo(posaTrick(p, posa, d.trick, d), d), d.caduta); this.tu.applica(d.ritocca?.(q, dt) ?? q) } // src/tavola-scena.js, sopravvivi.js
     this.gesto?.segui(this.tu) // il telefono: src/gesto-telefono.js
     this.tu.colloca(x, z, M, rot, quota - (d.affondo ?? 0)); if (T) ruzzolaTavola(this.tu.gruppo, d.caduta, this.posaT); giraTrick(this.tu.gruppo, d.trick, d); giraTuffo(this.tu.gruppo, d, dt); cascoVia(this.tu, d, M) // nella neve fresca sci e scarponi spariscono sotto
-    const piedi = this.tu.piedi.map((f) => f.getWorldPosition(V())), dir = V(Math.sin(rot), 0, -Math.cos(rot))
+    const piedi = this.tu.piedi.map((f) => { const q = f.getWorldPosition(V()); if (d.tuffo && !d.aria) q.y = Math.min(q.y, M.altezza(q.x, q.z)); return q }) /* di testa la neve scoppia a terra, non agli sci */, dir = V(Math.sin(rot), 0, -Math.cos(rot))
     if (!T) this.sbuffi(p, this.fxAp.sp, dt); d.passoSci = T || K || d.caduta || d.aria ? null : this.tu.passo
     if (this.salta) this.fxAp.salto(); else this.colpo(T ? sciaTavola(this.fxAp, this.posaT.T, dt, d, this.tu.gruppo.localToWorld(V()), dir, p.uovo) : this.fxAp.scia(dt, d, piedi, dir, p.uovo))
     this.fxAp.scrolla(dt, d, this.tu); if (this.salta) this.yaw = rot

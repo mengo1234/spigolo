@@ -7,6 +7,8 @@ import { cadi } from './caduta.js'
 import { diTesta } from './tuffo.js'
 
 const g = 9.81, liscio = (a, b, v) => { const t = limita((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) }
+/** Di testa ci si pianta e le gambe passano sopra: è lo scorpione di src/caduta.js, che parte da come si arriva. */
+function giuDiTesta(d, grave) { const suo = d.modo; d.modo ??= 'scorpione'; const giu = cadi(d, 'atterraggio', undefined, grave); d.modo = suo; return giu }
 /** Quanto resiste la neve: metri al secondo quadrato persi per ogni metro di affondo. */
 const DURA = { ghiaccio: 4e5, battuta: 1.6e5, soffice: 95 }
 /** Sotto questa velocità contro la neve (m/s) non è un atterraggio, è una gobba. */
@@ -73,7 +75,7 @@ export function tocca(d, caduta, alto, piega) {
   if (!M || d.caduta) return T
   const G = M.gobbe, sn = Math.sin(d.rotta), cs = -Math.cos(d.rotta), muro = G?.k > 0.05 ? limita((G.alza(d.x + sn * 0.9, d.z + cs * 0.9) - G.alza(d.x - sn * 0.3, d.z - cs * 0.3)) / 0.35, 0, 1) : 0 // si atterra contro il fianco che sale della gobba: molto peggio che sul rovescio
   T.muro = muro; if (muro > 0) T.rischio += muro * liscio(1.8, 6, T.vn) * (1.25 - 0.75 * T.gambe)
-  const testa = diTesta(d), r = testa !== null ? 9 : T.rischio - 0.25 * (d.aiuto ?? 0); if (r >= 1 && (!d.trick || testa !== null) && cadi(d, 'atterraggio', undefined, testa ?? undefined)) { d.v *= 1 - 0.35 * T.frena; return T } // chi cade ci arriva con tutta la sua velocità: la perde ruzzolando
+  const testa = diTesta(d), r = testa !== null ? 9 : T.rischio - 0.25 * (d.aiuto ?? 0); if (r >= 1 && (testa !== null ? giuDiTesta(d, testa) : !d.trick && cadi(d, 'atterraggio'))) { d.v *= 1 - 0.35 * T.frena; return T } // chi cade ci arriva con tutta la sua velocità: la perde ruzzolando
   d.v *= 1 - T.frena; if (d.cade && !(d.immune > 0)) d.rischio = Math.max(d.rischio ?? 0, limita(r * 0.8, 0, 0.8)) // male ma in piedi: si barcolla
   return T
 }

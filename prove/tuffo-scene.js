@@ -12,16 +12,39 @@ function fianco() {
   const d = D(), c = Math.cos(d.rotta), l = Math.sin(d.rotta), su = (q, a) => d.y + a - M().altezza(d.x + c * q, d.z + l * q)
   return daQui([0, 5.6, su(5.6, 1.2)], [0, 0, su(0, 0.86)], undefined, 34)
 }
+/** Un ciglio vero della montagna: si arriva in piano con gli sci e davanti manca la terra. Prova la parabola di chi esce a 15 m/s; tipo dice dove si atterra. */
+const cigli = {}
+function ciglio(tipo) {
+  if (cigli[tipo]) return cigli[tipo]; const m = M(), P = m.paesaggio, p = {}, trovati = []
+  for (let x = m.min[0] + 200; x < m.max[0] - 200; x += 16) for (let z = m.min[1] + 200; z < m.max[1] - 200; z += 16) for (let k = 0; k < 8; k++) {
+    const r = k * Math.PI / 4, c = Math.sin(r), l = -Math.cos(r), h = m.altezza(x, z); if (h - m.altezza(x + c * 26, z + l * 26) < 22) continue
+    const dietro = m.altezza(x - c * 14, z - l * 14) - h; if (dietro < -1.5 || dietro > 11) continue
+    let t = 0.1; for (; t < 9; t += 0.1) if (h + 4 * t - 4.9 * t * t <= m.altezza(x + c * 15 * t, z + l * 15 * t)) break
+    const X = x + c * 15 * t, Z = z + l * 15 * t, sasso = P.roccia(X, Z), mar = m.piste.vicina(X, Z, p).margine; trovati.push({ x, z, r, t, sasso, mar, buono: tipo === 'roccia' ? sasso > 0.5 : sasso < 0.15 && mar < -9 })
+  }
+  trovati.sort((a, b) => b.t - a.t); console.warn(`cigli ${tipo}: ${trovati.length}, i più lunghi ${trovati.slice(0, 4).map((q) => q.t.toFixed(1) + ' s').join(', ')}; ${trovati.filter((q) => q.t > 2.4).length} oltre 2,4 s, buoni ${trovati.filter((q) => q.buono).length}`)
+  return (cigli[tipo] = trovati.filter((q) => q.buono && !m.urto(q.x, q.z))[0] ?? trovati[0])
+}
+/** Giù da un ciglio vero, con un salto piccolo. */
+function* dalBordo(quale, tipo) {
+  leva = quale; __s.S.pilota = (d) => { const [x, y] = d.aria ? leva(d.aria) : [0, 0]; d.carica = 0; return misura({ x, y }, d, { t: performance.now(), carica: 0 }) }
+  const q = ciglio(tipo), P = [q.x - Math.sin(q.r) * 9, q.z + Math.cos(q.r) * 9, q.r]; via(P, 15); for (let i = 0; i < 24; i++) { passi(1); scatto(''); yield { aspetta: 250 }; via(P, 15) }
+  passi(30); const d = D(); d.spinta = 4; passi(1); yield* fotografa(d, 0.2, 12)
+}
 function* tuffo(attrezzo, quale, alto, da = 1.1, fino = 9) {
   leva = LEVE[quale]; __s.S.pilota = (d) => { const [x, y] = d.aria ? leva(d.aria) : [0, 0]; d.carica = 0; return misura({ x, y }, d, { t: performance.now(), carica: 0 }) }
   via(posto('pista', [0.2, 0.42], 90), 13, attrezzo); const d = D()
   { const T = () => __s.scena.tu, pronta = () => attrezzo !== 'tavola' || (T().tavola3d?.pronta && T().tavola3d.lama.visible); for (let i = 0; i < 60 && (i < 14 || !pronta()); i++) { passi(2); scatto(''); yield { aspetta: 250 } } }
   via(posto('pista', [0.2, 0.42], 90), 13, attrezzo); passi(6); d.y += alto; d.vy = 0; d.aria = 1 / 60; d.alto = 0; __s.scena.salta = true
+  yield* fotografa(d, da, fino)
+}
+function* fotografa(d, da, fino) {
   let ultimo = da - 0.1, giu = 0; const scrive = () => `aria ${d.aria.toFixed(2)} · giù ${(-d.vy).toFixed(0)} m/s · testa ${(d.tuffo?.testa ?? 0).toFixed(2)} · alto ${(d.y - d.terreno(d.x, d.s)).toFixed(0)} m${d.caduta ? ' · ' + d.caduta.causa : ''}`
   for (let n = 0; n < 1200 && giu < 1.3; n++) {
     passi(1); if (!d.aria) giu += 1 / 60; const t = d.aria || 0, ora = d.aria ? t : 100 + giu; if (d.aria && t > fino) break
     if (ora >= ultimo + 0.1 - 0.004 || (!d.aria && ultimo < 100)) { ultimo = ora; yield scatto(scrive()); yield fianco() }
   }
 }
-Object.assign(SCENE.altre, { 'sci-testa': () => tuffo('sci', 'testa', 110), 'sci-apre': () => tuffo('sci', 'apre', 400, 1.4, 6.4), 'sci-piedi': () => tuffo('sci', 'piedi', 42, 1), 'tavola-testa': () => tuffo('tavola', 'testa', 110) })
+const giu = (t) => [0, t > 1.6 ? 1 : 0], frenata = (t) => [0, t > 1.5 && t < 2.2 ? 1 : t > 2.2 ? -1 : 0]
+Object.assign(SCENE.altre, { 'bordo-fonda': () => dalBordo(frenata, 'fonda'), 'bordo-roccia': () => dalBordo(giu, 'roccia'), 'salto-grande': () => tuffo('sci', 'testa', 9, 0.1), 'sci-testa': () => tuffo('sci', 'testa', 110), 'sci-apre': () => tuffo('sci', 'apre', 400, 1.4, 6.4), 'sci-piedi': () => tuffo('sci', 'piedi', 42, 1), 'tavola-testa': () => tuffo('tavola', 'testa', 110) })
 window.TRICK_PRONTI = true
