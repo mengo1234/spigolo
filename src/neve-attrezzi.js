@@ -11,7 +11,7 @@ const [SPATOLA, DAVANTI, PUNTALE, TALLONIERA, DIETRO, SOTTO, FIBBIE, ROTELLA] = 
 const SPRUZZO = [0.16, 0.50, 0.62, 0.52, 0.36, 0.00, 0.34, 0.10] // la curva: arriva dove c'è un ostacolo che la ferma
 const FRESCA =  [0.50, 0.80, 0.92, 0.86, 0.74, 0.15, 0.72, 0.60] // la spatola galleggia e resta più scoperta
 const DERAPA =  [0.08, 0.34, 0.58, 0.44, 0.26, 0.00, 0.40, 0.05]
-const CADUTA =  [0.70, 0.86, 0.98, 0.95, 0.84, 0.30, 0.95, 0.80]
+const CADUTA =  [0.52, 0.78, 0.98, 0.95, 0.84, 0.30, 0.95, 0.80]
 const VENTO =   [1.00, 0.62, 0.10, 0.08, 0.40, 0.00, 0.30, 0.20] // il puntale e lo scarpone riparano quello che hanno dietro
 const TREMA =   [1.00, 0.55, 0.14, 0.15, 0.75, 0.05, 0.12, 0.10] // punta e coda sbattono, sotto lo scarpone è fermo
 const COLPO =   [0.70, 0.60, 0.34, 0.36, 0.60, 0.12, 0.26, 0.30]
@@ -58,7 +58,7 @@ export class NeveAttrezzi {
     const curva = sci && !aria && !o.caduto ? liscio(0.14, 0.85, e) * liscio(3, 12, v) * (0.3 + 0.7 * (1 - duro)) : 0, sb = sci && !aria && !o.caduto ? liscio(0.2, 0.9, Math.abs(o.sbando ?? 0)) * liscio(1.5, 9, v) * (0.35 + 0.65 * (1 - duro)) : 0
     const affonda = aria || o.caduto ? 0 : fr * (0.30 + 0.70 * liscio(0.02, 0.22, sotto + 0.05 * fr)) * (sci ? liscio(0.4, 5, v) : 0)
     const terra = o.caduto ? 0.35 + 0.65 * Math.max(fr, 1 - duro) : 0, posa = v < 1.2 && !dentro ? limita(o.nevica ?? 0, 0, 1) : 0
-    const soffia = (v / 20) ** 2, trema = duro * liscio(4, 18, v) * (aria || !sci ? 0 : 1), caldo = Math.max(0, gradi) * 0.006 + 0.045 * sole * liscio(-8, 2, gradi) + 0.06 * dentro + 0.5 * (o.acqua ?? 0)
+    const soffia = (v / 20) ** 2, trema = duro * liscio(4, 18, v) * (aria || !sci ? 0 : 1), caldo = Math.max(0, gradi) * 0.006 + 0.045 * sole * liscio(-8, 2, gradi) + 0.06 * dentro, acqua = o.acqua ?? 0
     if (E.sci !== sci) { E.sci = sci; this.scatto(0, sci); this.scatto(1, sci) }
     for (let i = 0; i < 2; i++) {
       const P = this.piedi[i], fuori = lato ? (lato > 0 ? i === 0 : i === 1) : false, mio = o.tavola ? 1 : fuori ? 1 : 0.5 // girando a destra lo sci esterno è il sinistro
@@ -74,12 +74,13 @@ export class NeveAttrezzi {
         const riparo = z === DAVANTI ? 1 - 0.75 * liscio(0.05, 0.4, P.q[SPATOLA]) : z === DIETRO ? 1 - 0.5 * liscio(0.05, 0.4, P.q[DAVANTI]) : 1 // si pulisce dalla spatola all'indietro
         const w = o.caduto ? 0 : arriva * tiene * VENTO[z] * riparo * (0.012 * liscio(1, 6, v) + 0.30 * soffia) * (0.12 * VENTO[z] ** 2 + q) * pressata(z, q); if (w > 0) this.perde(i, z, w * dt, 'vento')
         const t = arriva * tiene * TREMA[z] * trema * 0.10 * q * pressata(z, q); if (t > 0) this.perde(i, z, t * dt, 'trema')
-        if (caldo > 0 && P.q[z] > 0) { const m = Math.min(P.q[z], dt * caldo * (0.5 + 0.8 * P.q[z]) * (1 - 0.6 * P.crosta)); P.q[z] -= m; this.conto.sciolta += m; P.bagnato = Math.min(1, P.bagnato + m * 1.6) }
+        const lava = acqua ? 0.5 * acqua * liscio(0.16, 0.6, P.q[z]) : 0 // l'acqua porta via la farina e inzuppa il resto: è quello che poi gela
+        if (caldo + lava > 0 && P.q[z] > 0) { const m = Math.min(P.q[z], dt * (caldo + lava) * (0.5 + 0.8 * P.q[z]) * (1 - 0.6 * P.crosta)); P.q[z] -= m; this.conto.sciolta += m; P.bagnato = Math.min(1, P.bagnato + m * 1.6) }
         if (P.molla[z] > 0) { const m = Math.min(P.molla[z], dt * SVELTA); P.molla[z] = Math.max(0, P.molla[z] - m); if (P.molla[z] < 1e-4) P.molla[z] = 0; this.perde(i, z, m, 'pezzo') }
       }
       const pa = this.passi?.[i] ?? 0; if (pa > 0) { const m = Math.min(pa, dt * SVELTA); this.passi[i] -= m; this.sale(P, SOTTO, 1, m / dt * 1.4, dt, this.umidaPassi ?? umida); this.sale(P, ROTELLA, 0.5, m / dt * 0.4, dt, umida) }
       if (lato && (curva > 0.05 || sb > 0.05)) P.lato += (lato * Math.max(curva, sb) - P.lato) * (1 - Math.exp(-dt * 0.8)); else P.lato *= Math.exp(-dt * 0.03)
-      if (o.acqua) P.bagnato = Math.min(1, P.bagnato + dt * 2 * o.acqua)
+      if (o.acqua) { P.bagnato = Math.min(1, P.bagnato + dt * 2 * o.acqua); P.umido = Math.min(1, P.umido + dt * 1.5 * o.acqua) }
       // ── gela o asciuga: bagnato sotto zero fa crosta; al caldo la crosta torna neve bagnata, poi acqua
       const gela = liscio(-0.5, -8, gradi) * (1 - dentro) * (1 - 0.7 * sole)
       if (gela > 0 && !o.acqua) { const m = dt / 26 * gela * Math.max(P.bagnato, P.umido * liscio(0.02, 0.2, P.tanta)); P.crosta = Math.min(1, P.crosta + m); P.umido = Math.max(0, P.umido - m * 0.8); P.bagnato = Math.max(0, P.bagnato - m * 1.4) }
