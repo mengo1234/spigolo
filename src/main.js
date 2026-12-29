@@ -58,6 +58,8 @@ import './blocchi.css'
 import './spigolo.css' // il vestito
 import { Ritmo } from './ritmo.js'
 import { Turno } from './turno.js'
+import { collega } from './memoria-incontri.js' // UNITO: prossimità
+import { sballa } from './sballo-scena.js' // UNITO: sballo
 import { pulisci } from './pulito.js' // lo schermo pulito: per ultimo
 
 const $ = (id) => document.getElementById(id)
@@ -71,6 +73,7 @@ const stelleDi = (voto) => voto >= 90 ? 3 : voto >= 75 ? 2 : voto >= 50 ? 1 : 0
 const treStelle = (n, classe) => `<span class="${classe}" aria-label="${n} stelle su 3">${[0, 1, 2].map((i) => ico('stella', i < n ? 'su' : '')).join('')}</span>`
 const memoria = { leggi() { try { return JSON.parse(localStorage.getItem('spigolo')) ?? {} } catch { return {} } }, scrivi(v) { try { localStorage.setItem('spigolo', JSON.stringify(v)) } catch { /* memoria piena o vietata: si continua */ } } }
 const io = { livello: 'medio', voce: true, lato: 'user', voti: {}, storia: [], record: {}, ...memoria.leggi() }
+collega(io, null) // UNITO: la gente si ricorda di te, diario claude-prossimita
 io.record ??= {}
 const nuovo = !io.storia?.length && !Object.keys(io.record).length && !io.pro // mai giocato: servono i primi passi
 const salva = () => memoria.scrivi(io), pro = new Progressi(io, salva), aiuto = new Aiuto(io, salva)
@@ -541,6 +544,7 @@ function ciclo(t) {
       if (S.giro) vivi(S, dt, azioni, scena, io) // fiato, rifugi, zaino, notte: src/sopravvivi.js
       voce.intorno(S, scena.c, dt)
       if (!S.giro?.salita) incontri(S, dt, azioni); else { S.R?.extra.azione.salita(S, dt, azioni); dallAlto(S, dt) }
+      if (S?.giro) sballa(S, dt, azioni, scena, io) // UNITO: diario claude-sballo
       if (!S) return
       salti(dt); atterraggio(); if (S.giro) festeggia()
       if ((S.d.rischio ?? 0) > 0.45 && S.tempo > S.instabile && !(S.fatta > S.tempo - 1.6)) { S.instabile = S.tempo + 3; avviso('Attento!', 'occhio', 1100); suono.correggi() }

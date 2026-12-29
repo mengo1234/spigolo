@@ -1,0 +1,131 @@
+// Una partita sola con tutti i lavori insieme: PORTA=5410 USCITE=… node prove/spigolo-unito.mjs prima|dopo [tappa …]
+// Si apre il gioco come lo apre chi gioca (non il giro dimostrativo) e si va avanti nella stessa pagina: quello che una tappa lascia in giro se lo trova la successiva.
+// Tempo a passi esatti, tasti veri. Ogni tappa lascia un foglio (la camera di gioco, ogni tanto) e la pagina intera coi comandi nei momenti importanti.
+// Foto nere: la pagina si riapre e la tappa si rifà, due volte al massimo; se resta nera si scrive.
+import puppeteer from 'puppeteer-core'
+import { mkdirSync, writeFileSync } from 'node:fs'
+import { OROLOGIO } from './orologio.js'
+const E = process.env, [versione, ...coda] = process.argv.slice(2); if (!['prima', 'dopo'].includes(versione)) { console.error('Uso: node prove/spigolo-unito.mjs prima|dopo [tappa …]'); process.exit(2) }
+const cartella = `${E.USCITE ?? 'prove/uscite/spigolo'}/unito-${versione}`, t0 = Date.now(), esiti = {}, errori = []; mkdirSync(cartella, { recursive: true })
+let b, p, tappa = 'avvio', server = null
+// sul PC il server se lo apre da sé; sui Mac c'è già
+if (!await fetch(`http://127.0.0.1:${E.PORTA ?? 5410}/`).then((r) => r.ok, () => false)) { const { createServer } = await import('vite'); server = await createServer({ server: { port: +(E.PORTA ?? 5410), strictPort: true, host: '127.0.0.1', fs: { strict: false }, hmr: false, watch: null }, logLevel: 'error' }); await server.listen() }
+const segna = (che) => { const q = `[${tappa}] ${che}`; if (!errori.includes(q) && errori.length < 80) errori.push(q) }
+const scrivi = () => writeFileSync(`${cartella}/esiti.json`, JSON.stringify({ versione, secondi: Math.round((Date.now() - t0) / 1000), esiti, errori }, null, 1))
+const pagina = async (n) => writeFileSync(`${cartella}/${n}.jpg`, await p.screenshot({ type: 'jpeg', quality: 88 }))
+
+async function apri(prima) {
+  await b?.close().catch(() => {}); b = await puppeteer.launch({ executablePath: E.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 600000, args: ['--no-sandbox', '--enable-gpu', '--use-angle=' + (E.ANGOLO ?? 'd3d11'), '--ignore-gpu-blocklist', '--mute-audio', '--autoplay-policy=no-user-gesture-required'] })
+  p = await b.newPage(); p.setDefaultTimeout(300000); p.setDefaultNavigationTimeout(300000); await p.setViewport({ width: 1280, height: 720 })
+  p.on('pageerror', (e) => segna('ERRORE ' + String(e.stack ?? e.message).split('\n').slice(0, 4).join(' | ').slice(0, 500)))
+  p.on('console', (m) => { const t = m.text(); if (/Metal command buffer|CONTEXT_LOST/i.test(t)) return; if (m.type() === 'error' && !/Failed to load resource/.test(t) || /GL_INVALID|shader error|VALIDATE_STATUS/i.test(t)) segna('console ' + t.slice(0, 400)) })
+  await p.evaluateOnNewDocument(OROLOGIO)
+  await p.evaluateOnNewDocument(() => { let s = 4711; Math.random = () => (s = s * 16807 % 2147483647) / 2147483647; localStorage.setItem('spigolo', JSON.stringify({ pratico: true, scelto: true, modo: 'joystick', attrezzo: 'sci', monete: 120 })) })
+  const da = Date.now(); await p.goto(`http://127.0.0.1:${E.PORTA ?? 5410}/`); await p.waitForFunction("window.__s?.scena?.mondo && document.body.dataset.vivo && document.body.dataset.schermo === 'casa'"); const casa = Date.now() - da
+  if (prima) await pagina('01-casa')
+  await p.keyboard.press('ArrowDown'); await p.click('#aperta'); await p.waitForFunction("__s.S?.fase === 'scia' && __s.S.gente?.pronti && __s.S.R?.extra?.giochi && !document.body.classList.contains('sipario')"); const pista = Date.now() - da
+  await p.evaluate((l) => { __s.scena.scegli(l); __s.scena.bloccaQualita = true }, E.LIVELLO ?? 'ultra'); await new Promise((r) => setTimeout(r, 4000)); if (prima) await pagina('02-in-pista')
+  await p.evaluate(async () => {
+    const S = __s.S, sc = __s.scena, M = sc.ap, X = S.R.extra, d = S.d, K = __s.comandi, { vivo } = await import('/src/vivo.js'), riposa = (ms) => new Promise((r) => setTimeout(r, ms)); unPasso(); if (S.passi) S.passi = null
+    const T = window.T = { S, sc, M, X, d, K, vivo, ora: 0, giu: new Set(), fatti: [], visti: [], k: null, salti: [], mai: 0 }
+    // che cosa succede nel mondo mentre si gioca: si annota tutto, così si vede chi parla sopra a chi
+    for (const t of ['caduta', 'acqua', 'gelo', 'sparo', 'ricercato', 'missione', 'rifugio', 'acquisto', 'furto', 'fermo', 'mezzo', 'aereo', 'pacco', 'paracadute', 'fumo', 'sballo']) vivo.su(t, (q) => T.fatti.push({ t, s: +T.ora.toFixed(1), ...Object.fromEntries(Object.entries(q ?? {}).filter(([, v]) => typeof v !== 'object' && typeof v !== 'function').slice(0, 6)) }))
+    const leggi = K.leggi.bind(K); K.leggi = (q, dt) => { for (const k of ['KeyW', 'KeyA', 'KeyS', 'KeyD']) T.giu.has(k) ? K.tasti.add(k) : K.tasti.delete(k); return leggi(q, dt) }
+    T.tocca = async (k, ms = 0.12) => { dispatchEvent(new KeyboardEvent('keydown', { code: k, bubbles: true })); await T.va(ms); dispatchEvent(new KeyboardEvent('keyup', { code: k, bubbles: true })); await T.va(0.05) }
+    // il foglio: dodici fotogrammi della camera di gioco
+    T.nuovo = () => { const k = document.createElement('canvas'); k.width = 1920; k.height = 1440; T.k = k; T.n = 0; T.nere = 0; T.fatti.length = T.salti.length = T.visti.length = 0; T.ora = 0; T.x = undefined }
+    T.nera = () => { const k = document.createElement('canvas'); k.width = 32; k.height = 18; const x = k.getContext('2d'); x.drawImage(sc.r.domElement, 0, 0, 32, 18); const v = x.getImageData(0, 0, 32, 18).data; let l = 0; for (let i = 0; i < v.length; i += 4) l = Math.max(l, v[i], v[i + 1], v[i + 2]); return l < 14 || sc.r.getContext().isContextLost() }
+    T.scritte = () => [...document.querySelectorAll('.cartello,.stampa,#avviso.su,#dialogo.su,#compito,#impresa.su,.fumetto,.tasto,#consiglio')].filter((e) => { const r = e.getBoundingClientRect(), s = getComputedStyle(e); return r.width > 4 && r.height > 4 && s.visibility !== 'hidden' && +s.opacity > 0.3 && s.display !== 'none' })
+    T.quadro = (nome = '') => { unPasso(); if (T.nera()) T.nere++; if (T.n < 12) { const g = T.k.getContext('2d'), x = T.n % 3 * 640, y = Math.floor(T.n / 3) * 360; g.drawImage(sc.r.domElement, x, y, 640, 360); g.fillStyle = '#000a'; g.fillRect(x, y + 336, 640, 24); g.fillStyle = '#fff'; g.font = '600 15px sans-serif'; g.fillText(`${T.ora.toFixed(1)} s ${nome} v ${d.v.toFixed(1)}`, x + 8, y + 353); T.n++ } }
+    /** Va avanti: ogni quarto di secondo lascia respirare i caricamenti. `basta` ferma prima. `ogni`: un fotogramma nel foglio ogni tanti secondi. */
+    T.va = async (sec, { guida, basta, ogni = 0, nome, passo } = {}) => {
+      const fine = T.ora + sec; let prossima = T.ora
+      while (T.ora < fine - 1e-6) {
+        let stop = false; corri(Math.min(0.25, fine - T.ora), () => {
+          if (stop) return true; guida?.(d); passo?.(); T.ora += 1 / 60
+          const l = Math.hypot(d.x - (T.x ?? d.x), d.z - (T.z ?? d.z)); if (l > 2.5) T.salti.push([+T.ora.toFixed(2), +l.toFixed(1)]); T.x = d.x; T.z = d.z; if (!Number.isFinite(d.x + d.z + d.v)) T.mai++
+          if (basta?.()) stop = true
+        }); await riposa(0); if (ogni && T.ora >= prossima) { T.quadro(nome); prossima = T.ora + ogni } if (stop) return true
+      } return false
+    }
+    T.metti = async (x, z, r, v = 0) => { d.caduta = null; S.giro.vai(x, z, r); d.v = v; sc.salta = true; sc.trAp?.azzera?.(); M.prepara(x, z); await Promise.race([M.pronto, riposa(8000)]); T.x = undefined; await T.va(0.3); T.x = undefined; T.salti.length = 0 }
+    T.libera = async () => { T.giu.clear(); T.passo = null; X.azione.carabinieri.azzera(); X.azione.carabinieri.caccia.voci.length = 0; X.vivi?.H.interrompi?.(); if (M.mezzi?.q) { M.mezzi.q.f.v = 0; M.mezzi.scendi() } await T.va(1.5) }
+    /** Tiene la rotta verso un punto coi tasti A e D, come farebbe un dito. */
+    T.verso = (x, z, max = 99) => { const a = Math.atan2(x - d.x, d.z - z) - (d.corsa ?? d.rotta), w = Math.atan2(Math.sin(a), Math.cos(a)); T.giu.delete('KeyA'); T.giu.delete('KeyD'); if (w > 0.09) T.giu.add('KeyD'); else if (w < -0.09) T.giu.add('KeyA'); d.v > max ? (T.giu.delete('KeyW'), T.giu.add('KeyS')) : (T.giu.delete('KeyS'), T.giu.add('KeyW')) }
+    T.pista = () => S.gente.percorsi.filter((q) => q.lunga > 500)[0]
+    T.dove = () => ({ x: +d.x.toFixed(1), z: +d.z.toFixed(1), v: +d.v.toFixed(1), caduto: !!d.caduta, mezzo: d.mezzo ? 1 : 0, piedi: d.piedi ? 1 : 0, padrone: vivo.padrone ?? null })
+    if (M.cielo) { M.cielo.auto = false; M.cielo.meteo?.('sereno', 0); M.cielo.ora?.(11, 0) } for (const q of ['gare', 'vivi']) if (X[q]) X[q].tregua = 1e9; if (X.giochi?.percorsi) X.giochi.percorsi.tregua = 1e9; await T.va(1)
+  })
+  return { casa_s: +(casa / 1000).toFixed(1), pista_s: +(pista / 1000).toFixed(1) }
+}
+const TAPPE = {
+  /** Trenta secondi in pista, con le svolte. */
+  discesa: async () => p.evaluate(async () => {
+    const { d } = T, P = T.pista(); let s = 60; const [x, z] = P.p(s), [u, w] = P.p(s + 8); await T.metti(x, z, Math.atan2(u - x, z - w), 4); let max = 0
+    await T.va(28, { ogni: 2.4, guida: () => { let m = 1e9; for (let q = s; q < s + 30 && q < P.lunga; q += 2) { const [a, c] = P.p(q), l = Math.hypot(a - d.x, c - d.z); if (l < m) { m = l; s = q } } const lato = Math.sin(T.ora * 0.9) * 5, [a, c] = P.p(Math.min(P.lunga - 1, s + 14)), [e, f] = P.p(Math.min(P.lunga, s + 15)), l = Math.hypot(e - a, f - c) || 1; T.verso(a - (f - c) / l * lato, c + (e - a) / l * lato, 15); max = Math.max(max, d.v) } }); T.giu.clear(); return { metri: Math.round(s - 60), max: +max.toFixed(1), ok: s > 160 }
+  }),
+  caduta: async () => {
+    await p.evaluate(async () => { const P = T.pista(), [x, z] = P.p(300), [u, w] = P.p(308); await T.metti(x, z, Math.atan2(u - x, z - w), 12); T.giu.add('KeyW'); await T.va(0.8); const d = T.d; d.cade = true; d.immune = 0; d.caduta = { t: 0, causa: 'interno', lato: 1 }; d.eventi.push({ tipo: 'caduta', causa: 'interno' }); T.giu.clear(); await T.va(0.9, { ogni: 0.25, nome: 'cade' }) }); await pagina('caduta-1')
+    return p.evaluate(async () => { const { d } = T, da = T.ora; await T.va(8, { ogni: 0.5, nome: 'a terra', basta: () => !d.caduta }); const su = +(T.ora - da + 0.9).toFixed(1); T.giu.add('KeyW'); await T.va(3, { ogni: 1, nome: 'riparte' }); T.giu.clear(); return { inPiediDopo: su, ripartito: +d.v.toFixed(1), ok: !d.caduta && d.v > 1.5 } })
+  },
+  rifugio: async () => {
+    const r = await p.evaluate(async () => {
+      const { S, X, d, M } = T, W = (await import('/src/sopravvivi.js')).dentro(); if (!W) return { manca: 'sopravvivi' }; T.W = W
+      const q = W.posti.find((q) => /Kalcher/.test(q.nome)) ?? W.posti[0], s = Math.sin(q.rot), c = Math.cos(q.rot); await T.metti(q.tu[0] + s * 9, q.tu[1] + c * 9, Math.atan2(-s, c), 0); await T.va(2, { ogni: 2, nome: 'davanti' })
+      const entrato = await T.va(20, { ogni: 3, nome: 'arriva', guida: () => T.verso(q.tu[0], q.tu[1], 2.4), basta: () => W.locanda.attiva }); T.giu.clear(); if (!entrato) return { nome: q.nome, dove: T.dove(), lontano: +Math.hypot(d.x - q.tu[0], d.z - q.tu[1]).toFixed(1), qui: W.banco?.qui?.nome ?? null, accesa: W.accesa, puo: M.mezzi?.puo?.nome ?? null, ok: false }
+      await T.va(8, { basta: () => W.locanda.fase === 'menu' }); T.quadro('menu'); return { nome: q.nome, fase: W.locanda.fase, ok: W.locanda.fase === 'menu' }
+    }); await pagina('rifugio-menu'); if (!r.ok) return r
+    await p.evaluate(async () => { const L = T.W.locanda, i = L.voci.findIndex((v) => v.prezzo && !v.caro && !v.pieno && !['esci', 'lavoro'].includes(v.id)); for (let k = 0; k < L.voci.length && L.i !== i; k++) await T.tocca('KeyN', 0.3); await T.tocca('KeyY'); await T.va(4, { ogni: 0.8, nome: 'servito' }) }); await pagina('rifugio-tavola')
+    return { ...r, ...(await p.evaluate(async () => { const L = T.W.locanda, tutto = []; await T.va(45, { ogni: 6, nome: 'mangia', guida: () => { if (tutto.at(-1) !== L.fase) tutto.push(L.fase); if (L.fase === 'tavola' && Math.floor(T.ora * 2) % 2) T.vivo.manda('comando', { che: 'si', giu: true }) }, basta: () => L.fase === 'menu' && T.ora > 14 }); if (L.attiva) L.fase === 'menu' ? await T.tocca('KeyE') : L.esci(); await T.va(8, { basta: () => !L.attiva }); T.quadro('fuori'); return { fasi: tutto, uscito: !L.attiva, dopo: T.dove(), ok: !L.attiva && T.fatti.some((f) => f.t === 'acquisto') } })) }
+  },
+  dialogo: async () => {
+    const r = await p.evaluate(async () => {
+      const H = T.X.vivi.H, { d } = T, g = H.storia.datori.find((q) => q.storia); if (!g) return { manca: 'nessuno con una storia' }; T.g = g; T.X.vivi.tregua = 0; await T.metti(g.x - g.tx * 26, g.z - g.tz * 26, Math.atan2(g.tx, -g.tz), 4); T.H = H; T.dette = []
+      await T.va(16, { ogni: 2, nome: 'arriva', guida: () => { const l = Math.hypot(g.x - d.x, g.z - d.z); if (l > 6) T.verso(g.x - g.tx * 4, g.z - g.tz * 4, 4); else { T.giu.clear(); T.giu.add('KeyS') } }, basta: () => H.dialogo || Math.hypot(g.x - d.x, g.z - d.z) < 6 && d.v < 0.6 }); T.giu.clear(); await T.va(0.6); if (!H.dialogo) await T.tocca('KeyQ'); await T.va(1.6); T.quadro('parla'); return { chi: g.M.id, lontano: +Math.hypot(g.x - d.x, g.z - d.z).toFixed(1), aperto: !!H.dialogo, dove: T.dove() }
+    }); await pagina('dialogo-1'); if (!r.aperto) return { ...r, ok: false }
+    const s = await p.evaluate(async () => { const { H } = T; let ultima = null, da = T.ora; const lunghe = []; await T.va(90, { ogni: 9, nome: 'parla', guida: () => { const R = H.dialogo?.riga; if (R !== ultima) { if (ultima) lunghe.push(+(T.ora - da).toFixed(1)); da = T.ora; ultima = R; if (R) T.dette.push(`${R.nome ?? R.chi}: ${R.testo}`) } }, basta: () => !H.dialogo || H.dialogo.scelta && H.dialogo.scelta.t > 0.8 }); return { lunghe, scelte: H.dialogo?.scelta?.opzioni.map((o) => o.parole) ?? null } }); await pagina('dialogo-scelta')
+    return { ...r, ...s, ...(await p.evaluate(async () => { const { H } = T; for (let k = 0; k < 6 && H.dialogo; k++) { await T.va(90, { basta: () => !H.dialogo || H.dialogo.scelta && H.dialogo.scelta.t > 0.8 }); if (H.dialogo?.scelta) await T.tocca('KeyY') } await T.va(3, { ogni: 1.4, nome: 'dopo' }); const o = H.storia.ora; return { dette: T.dette, missione: o?.M?.id ?? o?.id ?? null, compito: o?.t?.compito?.()?.testo ?? null, ok: !H.dialogo } })) }
+  },
+  furto: async () => {
+    const r = await p.evaluate(async () => {
+      const { M, sc, d } = T, tr = M.paese.traffico, mac = M.paese.macchine, Z = M.mezzi, V = sc.c.position.constructor; await T.libera(); T.X.vivi.H.storia.ora && T.X.vivi.H.storia.lascia?.(); await T.metti(256, -1340, 0); await T.va(12, { basta: () => mac.modelli && tr.auto.length > 1 }); if (!mac.modelli) return { manca: 'macchine' }
+      M.pedone?.scendi?.(d.rotta); await T.va(4, { ogni: 2, nome: 'a piedi' }); let c = null; await T.va(30, { basta: () => (c = tr.auto.filter((q) => q.posa?.m && !q.bus && Math.hypot(q.posa.m.elements[12] - d.x, q.posa.m.elements[14] - d.z) < 70).sort((a, b) => Math.hypot(a.posa.m.elements[12] - d.x, a.posa.m.elements[14] - d.z) - Math.hypot(b.posa.m.elements[12] - d.x, b.posa.m.elements[14] - d.z))[0]) }); if (!c) return { manca: 'nessuna auto vicina', auto: tr.auto.length }
+      const vicino = () => { const w = new V(1.75, 0, -0.75).applyMatrix4(c.posa.m), a = new V(0, 0, -0.75).applyMatrix4(c.posa.m); d.x = w.x; d.z = w.z; d.rotta = Math.atan2(a.x - w.x, w.z - a.z); if (M.pedone) M.pedone.yaw = d.rotta; M.pedone?.passi?.metti?.(M.pedone.stato()) }
+      c.v = 0; c.trattenuta = true; vicino(); const visto = await T.va(14, { ogni: 2.5, nome: 'accanto', guida: () => { c.v = 0; if (Math.hypot(c.posa.m.elements[12] - d.x, c.posa.m.elements[14] - d.z) > 3) vicino() }, basta: () => Z.puo?.auto && T.ora > 6 }); T.c = c; return { visto, scritta: Z.box?.textContent ?? '', serra: Z.puo?.serra ?? null }
+    }); await pagina('furto-accanto'); if (!r.visto) return { ...r, ok: false }
+    const s = await p.evaluate(async () => { const Z = T.M.mezzi; if (Z.puo.serra === 'chiusa') Z.puo.serra = 'aperta'; await T.tocca('KeyE'); const ok = await T.va(16, { ogni: 1.2, nome: 'furto', basta: () => Z.fase === 'guida' }); T.c.trattenuta = false; await T.va(0.6); return { alla_guida: ok, fase: Z.fase } }); await pagina('furto-guida')
+    return { ...r, ...s, ...(await p.evaluate(async () => { const Z = T.M.mezzi; if (Z.fase !== 'guida') return { ok: false }; T.giu.add('KeyW'); let v = 0; await T.va(6, { ogni: 2, nome: 'guida', guida: () => { v = Math.max(v, Math.abs(Z.q?.f?.v ?? 0)) } }); T.giu.clear(); T.giu.add('KeyS'); await T.va(3, { basta: () => Math.abs(Z.q?.f?.v ?? 0) < 0.4 }); T.giu.clear(); const C = T.X.azione.carabinieri.caccia; return { v: +v.toFixed(1), stelle: C.stelle, ok: v > 3 } })) }
+  },
+  /** Dopo il furto, senza ripulire: chi ha rubato l'auto viene fermato davvero. */
+  arresto: async () => {
+    const r = await p.evaluate(async () => {
+      const { d, X, M } = T, C = X.azione.carabinieri, Z = M.mezzi, prima = { stelle: C.caccia.stelle, stato: C.caccia.stato }; if (Z.q) { Z.q.f.v = 0; await T.tocca('KeyE'); await T.va(4, { basta: () => !Z.q && Z.fase !== 'guida' }) }
+      const P = T.pista(), [x, z] = P.p(260), [u, w] = P.p(268); await T.metti(x, z, Math.atan2(u - x, z - w), 3); C.prepara(); await T.va(20, { basta: () => C.pronti }); if (!C.caccia.stelle) C.caccia.scalda({ x: d.x, z: d.z, peso: 1.2, tipo: 'auto' }); T.C = C; T.fasi = []
+      const fx = Math.sin(d.rotta), fz = -Math.cos(d.rotta); for (let i = 0; i < 2; i++) C.caccia.unita.push({ tipo: 'sci', taglia: false, x: d.x - fx * (18 + 6 * i) - fz * (1.5 - 3 * i), z: d.z - fz * (18 + 6 * i) + fx * (1.5 - 3 * i), v: 7, yaw: Math.atan2(fx, fz), t: 0, fase: i, indole: 1, fiato: 40, attesa: 2, n: (C.caccia.contati = (C.caccia.contati ?? 0) + 1), vede: true, curva: 0 })
+      const preso = await T.va(30, { ogni: 3, nome: 'inseguito', guida: () => { T.giu.clear(); T.giu.add('KeyS') }, basta: () => C.arresto || C.fermo?.q }); T.giu.clear(); await T.va(3); return { prima, preso, come: C.fermo?.q ? 'fermo' : C.arresto ? 'manette' : null, stelle: C.caccia.stelle, unita: C.caccia.unita.length }
+    }); await pagina('arresto-1'); if (!r.preso) return { ...r, ok: false }
+    const s = await p.evaluate(async () => {
+      const { C } = T, dette = [], fasi = []; let ultima = null; const fine = await T.va(80, { ogni: 8, nome: 'fermo', guida: () => { const Q = C.fermo?.q, f = Q ? Q.fase : C.arresto ? 'manette' : 'libero', D = Q?.D; if (fasi.at(-1)?.[0] !== f) fasi.push([f, +T.ora.toFixed(1)]); if (D?.riga && D.riga !== ultima) { ultima = D.riga; if (D.riga.testo) dette.push(`${D.riga.nome}: ${D.riga.testo}`) } if (D?.scelta?.t > 1.4 && !D.scelta.detto) { D.scelta.detto = 1; for (const giu of [true, false]) T.vivo.manda('comando', { che: 'si', giu, dx: 0, dy: 0 }) } }, basta: () => !C.fermo?.q && !C.arresto }); await T.va(3); T.quadro('dopo'); return { finito: fine, fasi, dette }
+    }); await pagina('arresto-dopo'); return { ...r, ...s, ...(await p.evaluate(async () => { T.giu.add('KeyW'); await T.va(4, { ogni: 2, nome: 'riparte' }); T.giu.clear(); return { dopo: T.dove(), libero: !T.C.arresto && !T.S.fermati, ok: !T.C.arresto && !T.S.fermati && T.d.v > 1 } })) }
+  },
+  acqua: async () => {
+    await p.evaluate(async () => {
+      const { M } = T, P = M.paesaggio, [cx, cz] = P.centro, [bx, bz] = [...P.contorno].sort((a, b) => Math.hypot(b[0] - cx, b[1] - cz) - Math.hypot(a[0] - cx, a[1] - cz))[0], r = Math.atan2(cx - bx, -(cz - bz)); await T.libera(); await T.metti(bx - Math.sin(r) * 14, bz + Math.cos(r) * 14, r, 9); T.riva = P
+      T.giu.add('KeyW'); await T.va(5, { ogni: 1, nome: 'entra', basta: () => T.fatti.some((f) => f.che === 'riemerge') }); await T.va(0.5) }); await pagina('acqua-1')
+    return p.evaluate(async () => { const { M, d } = T, P = M.paesaggio, Q = M.pedone; if (Q && d.piedi) { const [x, z] = [...P.contorno].sort((a, b) => Math.hypot(a[0] - d.x, a[1] - d.z) - Math.hypot(b[0] - d.x, b[1] - d.z))[0]; Q.yaw = Math.atan2(x - d.x, -(z - d.z)) } T.giu.clear(); T.giu.add('KeyW'); await T.va(50, { ogni: 5, nome: 'nuota', basta: () => T.fatti.some((f) => f.che === 'fuori') }); T.giu.clear(); await T.va(4, { ogni: 2, nome: 'gelo' }); const c = T.fatti.filter((f) => f.t === 'acqua').map((f) => f.che); return { fasi: c, dopo: T.dove(), ok: c.includes('fuori') || !d.piedi?.nuoto } })
+  },
+  /** Bagnati fradici si torna a sciare: niente deve restare acceso. */
+  ancora: async () => { const r = await p.evaluate(async () => { const { d } = T, P = T.pista(), [x, z] = P.p(120), [u, w] = P.p(128); await T.libera(); await T.metti(x, z, Math.atan2(u - x, z - w), 5); if (d.piedi) { await T.tocca('KeyF'); await T.va(5, { basta: () => !d.piedi }) } T.giu.add('KeyW'); await T.va(8, { ogni: 1.5, nome: 'ancora' }); T.giu.clear(); return { dopo: T.dove(), scritte: T.scritte().map((e) => e.textContent.trim().slice(0, 60)).filter(Boolean), ok: !d.piedi && d.v > 2 } }); await pagina('ancora'); return r },
+}
+const nomi = coda.length ? coda : Object.keys(TAPPE); let male = 0
+try {
+  esiti.avvio = await apri(true); console.log('avvio', JSON.stringify(esiti.avvio))
+  for (const n of nomi) for (let volta = 0; volta < 3; volta++) {
+    tappa = n; const da = Date.now(); let r; try { await p.evaluate(() => T.nuovo()); r = await TAPPE[n]() } catch (e) { r = { ok: false, interrotta: String(e.message).slice(0, 400) } }
+    const q = await p.evaluate(() => ({ nere: T.nere, quadri: T.n, persa: __s.scena.r.getContext().isContextLost(), salti: T.salti.slice(0, 12), numeriRotti: T.mai, fatti: T.fatti.slice(0, 40), foglio: T.k.toDataURL('image/jpeg', 0.86) })).catch(() => ({ persa: true, chiusa: true })); if (q.foglio) writeFileSync(`${cartella}/${n}-foglio.jpg`, Buffer.from(q.foglio.split(',')[1], 'base64')); delete q.foglio
+    esiti[n] = { ...r, ...q, volta, secondi: Math.round((Date.now() - da) / 1000) }; scrivi(); console.log(n, JSON.stringify(esiti[n]).slice(0, 1500)); if (!q.persa && !q.nere) break
+    if (volta < 2) { console.log(`${n}: grafica persa, si riapre`); await apri(false) } else segna('foto nere dopo tre volte')
+  }
+} catch (e) { segna('INTERROTTA ' + String(e.stack ?? e).slice(0, 600)) } finally { await b?.close().catch(() => {}); await server?.close() }
+for (const n of nomi) if (!esiti[n]?.ok) { male++; console.log('NO', n) }
+scrivi(); if (errori.length) console.error(errori.slice(0, 30).join('\n')); console.log(`${Math.round((Date.now() - t0) / 1000)} s · ${male} tappe non riuscite · ${errori.length} errori`); process.exit(male || errori.length ? 1 : 0)

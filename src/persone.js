@@ -54,6 +54,8 @@ import { fascia, ombraCorta, VISTA } from './ordine-triangoli.js'
 import { genteNelCampo, pallaDelGruppo, pallaDi } from './gente-campo.js'
 import * as Urto from './scontro-festa.js'
 import * as Piedi from './panico-piedi.js'
+import * as Prossimo from './prossimita.js' // UNITO: prossimità
+import { accendi as sentePericolo } from './pericolo.js' // UNITO: prossimità
 export function livelloDi() {
   if (QUALITA[globalThis.__gente]) return globalThis.__gente   // le prove lo impongono
   const g = SCELTA?.ora?.gente; if (g && (typeof g === 'object' || QUALITA[g])) return g; const n = SCELTA?.nome; if (QUALITA[n]) return n
@@ -135,6 +137,7 @@ function orpelli(p) { for (const [tipo, lato] of orpelliDi(p)) p.cose.push({ h: 
 
 export class Persone {
   constructor(mondo, livello = livelloDi()) {
+    sentePericolo() // UNITO: spari e liti si sentono, diario claude-prossimita
     this.lanciNeve = new LanciNeve(); this.riparo = new AlRiparo(this)
     this.mondo = mondo; this.scena = mondo.scena; this.orme = new OrmeGente(mondo); this.Q = {}; this.qualita(livello); this.gruppi = []; this.righe = [...Array(K.PESO.posti).keys()].reverse(); this.mat = K.materiale(); this.provino = [new THREE.Mesh(K.provino(), this.mat.m)]; this.provino[0].receiveShadow = true; this.cose = new Cose(this.scena); this.cose.fini = this.Q.caschi; this.schizzi = new Schizzi(this.scena); this.fumo = new Fumo(this.scena); this.sfuse = new Sfuse({ mondo, cose: this.cose, schizzi: this.schizzi, gruppi: () => this.gruppi }); this.ordine = []; this.coda = []; this.t = 0; this.conti = [0, 0, 0, 0]
     this.via = [vivo.su('sparo', (e) => this.spavento(e.x, e.z, 130, 'sparo')), vivo.su('paura', (e) => this.spavento(e.x, e.z, e.r ?? 60, e.perche)), vivo.su('colpito', (e) => { if (e.chi === 'gente' && e.rif) this.butta(e.rif, e) })]; const via = SCELTA?.suCambio?.(() => this.qualita(livelloDi())); if (typeof via === 'function') this.via.push(via)
@@ -274,7 +277,7 @@ export class Persone {
     if (!alPosto && p.rientra > 0) { p.rientra -= dt; const k = 1 - Math.exp(-dt * 6); c.x += (d.x - c.x) * k; c.z += (d.z - c.z) * k; c.y += ((d.y ?? 0) - c.y) * k; c.giro += gira((d.giro ?? 0) - c.giro) * k }
     if (p.allarme) { if ((p.allarme.fra -= dt) <= 0) { this.reagisce(p); return this.scappa(p, dt) } }
     if ((alPosto || p.arrivoTavola && !p.rientra && d.fa === 'siede') && rientroTavola(p, dt)) return
-    if (d.recita) { p.saluta = 0; d.recita(p, dt, this); return } // chi segue un copione suo (follie.js)
+    if (d.recita) { p.saluta = 0; Prossimo.recita(this, p, dt); return } /* UNITO: diario claude-prossimita */ // chi segue un copione suo (follie.js)
     if (d.via) this.cammina(p, dt); else { c.vx = c.vz = 0 }
     p.riposoSaluto -= dt; p.saluta -= dt; const dx = g.eroe.x - c.x, dz = g.eroe.z - c.z, de = Math.hypot(dx, dz), libero = d.fa !== 'selfie' && !d.via && !m.davanti && d.fa !== 'siede' && d.fa !== 'abbraccio' && d.fa !== 'sdraio' && d.fa !== 'male' && d.fa !== 'scigrappa' && d.fa !== 'fisa' && d.fa !== 'dj' && d.fa !== 'gioca' && d.fa !== 'brinda' && d.fa !== 'angelo' && !d.sul
     if (libero && de < 5.5 && p.riposoSaluto <= 0 && g.accolti < 4) invita(p, this.t)

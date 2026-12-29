@@ -1,4 +1,5 @@
 // Tiene insieme quello che succede oltre a sciare: gli altri sciatori, le gare in giro per Racines e le sorprese.
+import { FONTI } from './bambini-salvi.js' // UNITO: prossimità
 import { ghiaccio } from './neve.js'
 import { Mezzi } from './guidare.js'
 import { AltriSciatori } from './gente-pista.js'
@@ -61,6 +62,7 @@ export async function riempiRacines(mondo, mappa, stelleSalvate, uscita) {
   await calma(); const pista = arredaPista({ mondo, altezza, libero: (x, z) => libero(x, z) && !giochi.percorsi.occupa(x, z, 5) && festa.posti.every((q) => Math.hypot(x - q.x, z - q.z) > q.w / 2 + 6) && sorprese.pupazzi.every((q) => Math.hypot(x - q.x, z - q.z) > 7) }) // motoslitte, rastrelliere, panchine: src/arredo-pista.js
   { const qui = {}; mondo.calpestato = neveCalpestata(pista.posti.rastrelliera, { margine: (x, z) => mondo.piste.vicina(x, z, qui).margine, altezza, chiuso: (x, z) => !!mondo.urto(x, z) }) }
   await calma(); mondo.urti = new Urti(mondo) // alberi, cartelli, paline, reti, persone: che cosa succede quando ci si va contro
+  FONTI.clear(); FONTI.add(() => { const M = mondo.mezzi, L = M?.lista.filter((q) => q.f) ?? []; if (M?.q?.f && !L.includes(M.q)) L.push(M.q); return L.map((q) => ({ x: q.f.x, z: q.f.z, vx: Math.sin(q.f.rotta) * (q.f.v || 0), vz: -Math.cos(q.f.rotta) * (q.f.v || 0), raggio: 1.1, tipo: 'mezzo', daTe: q === M.q })) }) // UNITO: i bambini vedono arrivare i mezzi, diario claude-prossimita
   mondo.mezzi = new Mezzi(mondo) // motoslitte e gatti da rubare e guidare: src/guidare.js
   // niente massi addosso alle sorprese, sulle rincorse, sugli atterraggi e sui gatti
   senzaMassi(mondo, [

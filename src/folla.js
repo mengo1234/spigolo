@@ -629,7 +629,7 @@ const POSE = {
     rifinisci: (J) => { J.bastoni = impugnati(J, [(i) => V(0.06, -0.98, v ? -0.18 : 0.12), null]); J.spalla = { p: V(-0.2, J.petto.y + 0.09, J.petto.z + 0.08), q: euler(0.22, -0.04, 0) } },
   })),
   spallaTavola: [() => posaPasso(null, 'tavola'), () => posaPasso(0.25, 'tavola')],
-  scia: [() => posaSci({ piega: 42, avanti: 30 })],
+  scia: [() => posaSci({ piega: 38, avanti: 17 })],
   sciaBassa: [() => posaSci({ piega: 70, avanti: 42, braccia: [[0.3, -0.7, 0.64], [-0.2, 0.1, 0.97]] })],
 }
 /** Seduti a una panca (o sulle sedie): il bacino alla quota data, le ginocchia sotto il tavolo. */
@@ -828,15 +828,15 @@ export const CADUTA_ALTRI = [0.2, 0.55, 1.05, 1.6, 2.05, 2.55]
 /** Le altre cadute, in fondo alle mosse di chi scia: [secondi, come]. Tre fotogrammi in avanti e due di schiena. */
 const DI_FACCIA = { modo: 'faccia', rialzo: 'ginocchio', sci: [1], asta: [0], seme: 0.31, v0: 9 }, DI_SCHIENA = { modo: 'botta', rialzo: 'dondolo', sci: [], asta: [1], seme: 0.62, v0: 9 }
 export const ALTRE_CADUTE = [[0.4, DI_FACCIA], [0.95, DI_FACCIA], [1.7, DI_FACCIA], [0.42, DI_SCHIENA], [0.9, DI_SCHIENA]]
-const SPORT = { piega: 52, avanti: 30 }
+const SPORT = { piega: 42, avanti: 17 } // UNITO: più dritti, diario claude-cadute (era 52, 30)
 /** Le mosse di chi scia: curva a destra, a sinistra, più raccolto, la caduta, la protesta (due), il puntale a sinistra e a destra. */
 const mosseSci = () => [
-  () => posaSci(SPORT), () => posaSci({ spigolo: 34, piega: 58, avanti: 32 }), () => posaSci({ spigolo: -34, piega: 58, avanti: 32 }), () => posaSci({ piega: 78, avanti: 46, braccia: [[0.3, -0.7, 0.64], [-0.2, 0.1, 0.97]] }),
+  () => posaSci(SPORT), () => posaSci({ spigolo: 34, piega: 52, avanti: 22 }), () => posaSci({ spigolo: -34, piega: 52, avanti: 22 }), () => posaSci({ piega: 78, avanti: 46, braccia: [[0.3, -0.7, 0.64], [-0.2, 0.1, 0.97]] }),
   ...CADUTA_ALTRI.map((t) => () => cadutaSci(t)), () => protesta([[-0.5, 0.45, 0.74], [0.1, 1, 0.15]]), () => protesta([[-0.62, 0.3, 0.72], [0.45, 0.75, 0.48]]),
   () => posaSci({ ...SPORT, punta: 0 }), () => posaSci({ ...SPORT, punta: 1 }), () => spazzaneve(),
   // 14-15 la conduzione dell'esperto: tanto angolo, molto giù; 16 la distensione fra una curva e l'altra
   () => posaSci({ spigolo: 50, piega: 70, avanti: 36, braccia: [[0.54, -0.66, 0.5], [0.14, 0.02, 1]] }), () => posaSci({ spigolo: -50, piega: 70, avanti: 36, braccia: [[0.54, -0.66, 0.5], [0.14, 0.02, 1]] }),
-  () => posaSci({ piega: 32, avanti: 22, braccia: [[0.42, -0.82, 0.4], [0.05, -0.24, 0.97]] }),
+  () => posaSci({ piega: 26, avanti: 13, braccia: [[0.42, -0.82, 0.4], [0.05, -0.24, 0.97]] }),
   // 17-18 il busto girato a destra e a sinistra (contro-rotazione), 19-20 lo spazzaneve che gira, 21-22 la frenata a sci di traverso
   () => posaSci({ ...SPORT, torsione: -30 }), () => posaSci({ ...SPORT, torsione: 30 }), () => spazzaneve(1), () => spazzaneve(-1),
   () => frenata(1), () => frenata(-1),
