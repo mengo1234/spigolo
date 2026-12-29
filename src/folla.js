@@ -420,6 +420,7 @@ import { manicaSagoma } from './maniche-sagome.js'
 import { dorsoSagoma, sezioniGiacca } from './dorso-sagome.js'
 const MANICA = [[0, 0.03, 0.035], [0.07, 0.07, 0.076], [0.16, 0.078, 0.082], [0.34, 0.066, 0.069], [0.52, 0.058, 0.061], [0.62, 0.062, 0.064], [0.86, 0.049, 0.051], [1, 0.045, 0.047]]
 import { bacino, orloGiacca, alzaOrlo } from './bacino-sagome.js'
+import { taglioCalzoni, accentoCalzoni } from './calzoni-pista.js'
 import { pantalone } from './pantaloni-sagome.js'
 /** Gli anelli del busto: orlo, pancia, fascia a punta sul petto, carré col filetto. Fissi: li colora la fantasia. */
 function tagliBusto(lod) {
@@ -784,7 +785,7 @@ export function vestito(i) {
   const corpo = !donna && !CORPI[corpo0].bimbo && caso(n * 13.3 + 5) < 0.36 ? 8 + (n % 2) : corpo0 // uno su quattro, più o meno, è venuto con la tavola
   const giacca = GIACCHE[(n * 7 + 3) % GIACCHE.length], secondo = SECONDI[(n * 7 + 3 + (caso(n + 9) < 0.3 ? 5 : 0)) % SECONDI.length]
   v = {
-    corpo, giacca, secondo, terzo: caso(n + 31) < 0.5 ? '#f4f6f8' : '#14181f', fantasia: CORPI[corpo].piuma ? (n % 3 ? 0 : 1) : Math.floor(caso(n * 5.3 + 4) * 7),
+    corpo, giacca, secondo, terzo: caso(n + 31) < 0.5 ? '#f4f6f8' : '#14181f', fantasia: CORPI[corpo].piuma ? (n % 3 ? 0 : 1) : Math.floor(caso(n * 5.3 + 4) * 7), stampa: caso(n * 9.7 + 21) < 0.5, calzone: taglioCalzoni(n),
     pantaloni: scegli(PANTALONI, n * 2.9 + 1), casco: caso(n + 5) < 0.3 ? giacca : scegli(CASCHI, n * 4.1), rigaCasco: scegli(CASCHI, n * 5.7 + 2), terzoCasco: scegli(CASCHI, n * 8.9 + 4), lente: scegli(LENTI, n * 6.7), guanti: scegli(['#1b1e24', '#1b1e24', '#3c424c', '#e8ebee', giacca], n * 8.3),
     attrezzi: sceltaGente(n, CORPI[corpo].bimbo), capelli: scegli(CAPELLI, n * 1.7 + 8), pelle: scegli(PELLI, n * 3.9 + 6), viso: donna ? 2 : scegli([0, 1, 3, 0, 1], n * 2.3), posa: Math.floor(caso(n * 11.3 + 1) * 12),
   }
@@ -816,7 +817,7 @@ function tinta(P, zona) {
     case PARTE.braccio:
       if (k === 4) return scuro(f === 1 || f === 3 ? B : A, 0.5)
       return colore((f === 1 || f === 3) && k === 0 ? B : f === 2 && k === 1 ? B : f === 4 && k === 3 ? B : f === 5 && k === 1 ? P.terzo : f === 6 && k === 1 ? P.terzo : A)
-    case PARTE.gamba: { const banda = k >> 1, fuori = k & 1; return banda === 3 ? (fuori ? colore(P.pantaloni) : ghetta(P.pantaloni)) : banda === 1 ? scuro(P.pantaloni, 0.82) : colore(P.pantaloni) } // tono su tono, come i calzoni cuciti di chi è vicino
+    case PARTE.gamba: { const banda = k >> 1, fuori = k & 1, T = P.calzone; if (fuori && banda < 3 && (T === 1 || T === 5)) return colore(accentoCalzoni(P)); if (T === 4 && banda > 1 && !(banda === 3 && !fuori)) return scuro(P.pantaloni, 0.55); return banda === 3 ? (fuori ? colore(P.pantaloni) : ghetta(P.pantaloni)) : banda === 1 ? scuro(P.pantaloni, 0.82) : colore(P.pantaloni) } // tono su tono, come i calzoni cuciti di chi è vicino
     case PARTE.viso: return pelle(P.pelle)
     case PARTE.collo: return scuro(f === 1 || f === 3 ? B : A, 0.72)
     case PARTE.casco: return k === 2 ? colore('#1a1d22') : k === 4 ? colore('#07080a') : k === 5 ? colore('#c9ced4') : k === 1 ? colore(P.rigaCasco !== P.casco ? P.rigaCasco : P.casco === '#eef1f4' ? A : '#eef1f4') : k === 3 ? colore(P.terzoCasco) : colore(P.casco)

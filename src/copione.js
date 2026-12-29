@@ -14,6 +14,8 @@ import { parlata } from './parlata.js'
 
 const chiE = (id) => PERSONE[id] ?? (id === BOMBA.id ? BOMBA : null) ?? PASSANTI.find((p) => p.id === id) ?? PASSANTI[0]
 
+/** Quello che non si attraversa, e quanto è largo. */
+const SOLIDE = { sonda: 0.42, bottega: 2.5, panca: 0.7, sbarra: 2.4, insegna: 0.6 }
 export class Copione {
   /** vie: { nome: { p, lunga, w } }; quota(x, z); occupato(x, z); rampe; parco; gente: gli sciatori del mondo; vestito(i); fuori: scena (tutta facoltativa). */
   constructor({ io, salva = () => {}, vie, quota, mondo, occupato = () => false, rampe = [], parco = null, rifugi = [], gente = null, vestito = null, caso = Math.random, filo = vivo }) {
@@ -42,11 +44,17 @@ export class Copione {
     })
   }
   chiudi() { const D = this.dialogo, f = this.dopo; this.dialogo = this.dopo = null; f?.(D) }
-  persona(id) { let C = this.comparse.find((q) => q.chi.id === id) ?? this.storia?.datori.find((g) => g.C.chi.id === id && Math.hypot(g.x - this.d.x, g.z - this.d.z) < 60)?.C; if (!C) C = new Comparsa(chiE(id)); if (!this.comparse.includes(C)) this.comparse.push(C); C.visibile = true; C.sci = undefined; C.senti(); return C }
+  persona(id) { let C = this.comparse.find((q) => q.chi.id === id) ?? this.storia?.datori.find((g) => g.C.chi.id === id && Math.hypot(g.x - this.d.x, g.z - this.d.z) < 60)?.C; if (!C) C = new Comparsa(chiE(id), { abito: this.storia?.ora?.M.abiti?.[id] }); if (!this.comparse.includes(C)) this.comparse.push(C); C.visibile = true; C.sci = undefined; C.senti(); return C }
   contesto(O) {
     const H = this; return { d: this.d, get m() { return H.m }, mondo: this.mondo, quota: this.quota, caso: this.caso, rampe: this.rampe, comparse: this.comparse, cose: this.cose, aria: this.aria, colpiti: this.colpiti, get sparo() { return H.sparo }, cadute: 0,
-      persona: (id) => this.persona(id), radio: (id, t, forza) => this.radio(id, t, forza), suona: (n) => this.suona(n), fx: (n, q) => this.scena?.fx?.(n, q), manda: (t, q) => this.filo.manda(t, q), scegli: (l) => l[this.caso() * l.length | 0],
+      persona: (id) => this.persona(id), sposta: (P) => this.sposta(P), radio: (id, t, forza) => this.radio(id, t, forza), suona: (n) => this.suona(n), fx: (n, q) => this.scena?.fx?.(n, q), manda: (t, q) => this.filo.manda(t, q), scegli: (l) => l[this.caso() * l.length | 0],
       tecnica: (k, v) => { v = Number.isFinite(v) ? Math.min(1, Math.max(0, v)) : 0; O.voti.push(v); const T = this.storia.T.tecnica; T[k] = Math.max(T[k] ?? 0, +v.toFixed(2)) } }
+  }
+  /** Il corpo di una persona nuova (vestiti da cucire, programmi della scheda grafica) ci mette dei secondi, e finché non è pronto quella persona non si vede. Il palco lo chiedeva solo a cento metri:
+   *  la prima guardia faceva la ronda invisibile. Qui si chiede appena si sa chi serve, uno per volta, nell'ordine in cui lo si incontra. */
+  convoca(nomi) {
+    const A = this.scena?.compagnia, F = this.attesi ??= []; if (!A?.di) return; for (const id of nomi) if (id && id !== 'bomba' && !F.includes(id) && !A.attori?.has(chiE(id)?.id)) F.push(id)
+    if (this.chiamando || !F.length) return; this.chiamando = true; Promise.race([A.di(chiE(F.shift())).fatto, new Promise((f) => setTimeout(f, 20000))]).catch(() => {}).then(() => { this.chiamando = false; this.convoca([]) })
   }
   radio(id, testo, forza = true) { this.detto = { id, testo }; this.scena?.radio?.(chiE(id), testo, forza) }
   suona(n) { this.scena?.suona?.(n) }
@@ -57,14 +65,19 @@ export class Copione {
   occupa() { return this.filo.occupa('missione', 2) }
   libera() { this.filo.lascia('missione') }
   manda(t, q) { this.filo.manda(t, q) }
-  sgombra() { this.comparse.length = 0; this.cose.length = 0; this.aria.notte = 0; this.aria.valanga = null; if (this.d) this.d.porta = null; this.passanti = [] }
+  sgombra() { this.comparse.length = 0; this.cose.length = 0; this.aria.notte = 0; this.aria.valanga = null; this.aria.bufera = null; if (this.d) this.d.porta = null; this.passanti = [] }
+  /** Il tempo che fa mentre si racconta: si chiede al cielo, se c'è, e alla fine torna quello di prima. */
+  tempo(nome) {
+    const C = this.mondo?.cielo; if (typeof C?.meteo !== 'function' || nome === (this.tempoMio?.nome ?? null)) return
+    if (nome) { this.tempoMio = { nome, prima: this.tempoMio?.prima ?? C.meteo(), auto: this.tempoMio?.auto ?? C.auto }; C.auto = false; C.meteo(nome, 5) } else { const P = this.tempoMio; this.tempoMio = null; C.meteo(P.prima === 'bufera' ? 'nevicata' : P.prima, 14); C.auto = P.auto }
+  }
   sposta({ x, z, tx, tz }) { this.S?.giro?.vai(x, z, Math.atan2(tx, -tz)); if (this.S) this.S.d.trattieni = true; this.scena?.taglio?.(x, z); this.cambiata = true }
   /** Chi va disegnato: chi è in scena e chi ti aspetta per strada. */
   tutte() { const L = this.lista ??= []; L.length = 0; L.push(...this.comparse); if (this.incontri?.C && !L.includes(this.incontri.C)) L.push(this.incontri.C); if (this.sfide?.C) L.push(this.sfide.C); for (const C of this.passanti ?? []) { const r = Math.hypot(C.x - this.d.x, C.z - this.d.z); if (!L.includes(C) && r < 130 && !(this.dialogo && r < 7)) L.push(C) } /* chi hai già salutato non si mette davanti a chi parla */; for (const p of this.storia?.presenze?.() ?? []) if (Math.hypot(p.x - this.d.x, p.z - this.d.z) < 160 && !L.some((C) => C.chi === p.C.chi)) L.push(p.C); if (!this.storia.ora) for (const g of this.storia.datori) if (!L.includes(g.C) && Math.hypot(g.x - this.d.x, g.z - this.d.z) < 160) L.push(g.C); return L }
   meta() { return this.sfide?.meta() ?? this.storia.meta() }
   /** Con gli sci piatti, in missione si segue la sua via e non quella che la incrocia. */
   mira(x, z, rotta) { const t = this.attivo && this.storia.ora?.t; if (!t?.via || Math.abs(t.l) > t.via.w / 2 + 6) return null; const [a, b] = t.via.p(t.s + 18), r = Math.atan2(a - x, z - b); return Math.cos(r - rotta) > 0 ? rotta + Math.atan2(Math.sin(r - rotta), Math.cos(r - rotta)) * 0.4 : null }
-  interrompi(da) { this.dialogo = this.dopo = null; if (!this.storia.ora) { for (const C of this.comparse) { const g = this.storia.datori.find((q) => q.C === C); if (g) this.torna(g); else this.incontri.saluta(C, null) } this.comparse = [] } if (this.storia.ora) this.storia.lascia(da === 'arresto' ? 'Missione rimandata' : 'Missione lasciata'); this.incontri.smetti(); this.filo.lascia('incontro'); this.filo.lascia('missione') }
+  interrompi(da) { this.dialogo = this.dopo = null; if (!this.storia.ora) { this.aria.notte = 0; for (const C of this.comparse) { const g = this.storia.datori.find((q) => q.C === C); if (g) this.torna(g); else this.incontri.saluta(C, null) } this.comparse = [] } if (this.storia.ora) this.storia.lascia(da === 'arresto' ? 'Missione rimandata' : 'Missione lasciata'); this.incontri.smetti(); this.filo.lascia('incontro'); this.filo.lascia('missione') }
 
   /** Chi le tue scelte hanno lasciato sulla montagna, entro r metri: il più vicino. */
   presente(r) { let m = null; for (const p of this.storia?.presenze?.() ?? []) { const l = Math.hypot(p.x - this.d.x, p.z - this.d.z); if (l < r) { r = l; m = p } } return m }
@@ -97,8 +110,8 @@ export class Copione {
     const p = this.primaQui, x0 = p?.x ?? d.x, z0 = p?.z ?? d.z; this.primaQui = { x: d.x, z: d.z }; const mx = d.x - x0, mz = d.z - z0, L = mx * mx + mz * mz; if (d.aria || L > 16) return
     const vicino = (x, z) => { const k = L > 1e-9 ? Math.min(1, Math.max(0, ((x - x0) * mx + (z - z0) * mz) / L)) : 1, qx = x0 + mx * k, qz = z0 + mz * k; return { qx, qz, r: Math.hypot(qx - x, qz - z) } }
     for (const c of this.cose) {
-      if (c.tipo === 'sonda') {
-        const q = vicino(c.x, c.z), R = 0.42; if (q.r >= R) continue
+      const R = SOLIDE[c.tipo]; if (R) {
+        const q = vicino(c.x, c.z); if (q.r >= R) continue
         const v = Math.sqrt(L) || 1, ux = L > 1e-9 ? mx / v : -Math.sin(d.rotta), uz = L > 1e-9 ? mz / v : Math.cos(d.rotta); let nx = q.qx - c.x, nz = q.qz - c.z; const n = Math.hypot(nx, nz); if (n < 0.02) { nx = -ux; nz = -uz } else { nx /= n; nz /= n }
         const pieno = Math.max(0, -(ux * nx + uz * nz)), botta = d.v * pieno; d.x = c.x + nx * R; d.z = c.z + nz * R; this.primaQui = { x: d.x, z: d.z }; d.v *= 1 - 0.85 * pieno; if (botta > 1) this.suona('tonfo'); if (botta > 6) cadi(d, 'urto')
       } else if (c.tipo === 'paletto') for (let k = 0; k < 2; k++) {
