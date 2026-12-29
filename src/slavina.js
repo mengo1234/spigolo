@@ -274,14 +274,14 @@ export class Slavina {
   modella(x, z, r, f) {
     const n = this.righe - this.capo, P = this.gc.attributes.position.array, H = this.alte; let a = 1e9, b = -1; if (n < 3) return
     for (let v = 0; v < n; v++) { const m = (v * CU + (CU >> 1)) * 3; if (Math.hypot(P[m] - x, P[m + 2] - z) > CU * MAGLIA / 2 + r + 1) continue
-      for (let u = 0; u < CU; u++) { const k = v * CU + u, D = Math.hypot(P[k * 3] - x, P[k * 3 + 2] - z); if (D > r) continue; H[k] = f(D, H[k], k); P[k * 3 + 1] = this.basi[k] + H[k]; a = Math.min(a, v - 1); b = Math.max(b, v + 1) } }
+      for (let u = 0; u < CU; u++) { const k = v * CU + u, D = Math.hypot(P[k * 3] - x, P[k * 3 + 2] - z); if (D > r) continue; H[k] = f(D, H[k], k, P[k * 3], P[k * 3 + 2]); P[k * 3 + 1] = this.basi[k] + H[k]; a = Math.min(a, v - 1); b = Math.max(b, v + 1) } }
     if (b >= 0) this.cuci(Math.max(0, a), Math.min(n - 1, b), n)
   }
   /** Sopra chi è sepolto la neve è alta e senza massi. */
   copri(x, z, alta) { this.modella(x, z, 3.4, (D, h) => { const w = 1 - liscio(1, 3.4, D); return h * (1 - w) + (alta + 0.12 * (grana(D * 3 + x, z) - 0.5)) * w }); this.sgombra(x, z, 1.7); this.prima = null }
   sgombra(x, z, r) { for (let n = 0; n < this.massi.count; n++) if (Math.hypot(this.dove[n * 2] - x, this.dove[n * 2 + 1] - z) < r) { this.dove[n * 2] = 1e9; this.massi.setMatrixAt(n, MM.makeScale(0, 0, 0)); this.massi.instanceMatrix.needsUpdate = true } }
   /** La buca che si apre scavando, k da 0 a 1, con la neve tolta ammucchiata attorno. */
-  scava(x, z, k) { const E = this.prima ??= new Map(); this.modella(x, z, 2.6, (D, h, i) => { if (!E.has(i)) E.set(i, h); const h0 = E.get(i), giu = 1 - liscio(0.75, 1.45, D), orlo = liscio(1.15, 1.6, D) * (1 - liscio(1.7, 2.6, D)); return h0 * (1 - k * giu) - 0.05 * k * giu + 0.26 * k * orlo * (0.6 + 0.8 * caso(i, 5)) }) }
+  scava(x, z, k) { const E = this.prima ??= new Map(); this.modella(x, z, 2.6, (D, h, i, X, Z) => { if (!E.has(i)) E.set(i, h); const h0 = E.get(i), giu = 1 - liscio(0.7, 1.35, D), orlo = liscio(1.1, 1.7, D) * (1 - liscio(1.7, 2.6, D)); return h0 * (1 - k * giu) - 0.05 * k * giu + 0.2 * k * orlo * (0.7 + 0.6 * grana(X * 0.8, Z * 0.8)) }) }
 }
 
 // ───────── I segni prima del distacco: crepe che si aprono, il tonfo della placca che si siede
@@ -290,15 +290,15 @@ class Segni {
   constructor(S) {
     this.S = S; const g = new THREE.BufferGeometry(), n = TAGLI * (PASSI + 1) * 2; g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3)); g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(n * 3).map((_, i) => i % 3 === 1 ? 1 : 0), 3))
     const I = []; for (let r = 0; r < TAGLI; r++) for (let i = 0; i < PASSI; i++) { const k = (r * (PASSI + 1) + i) * 2; I.push(k, k + 1, k + 2, k + 1, k + 3, k + 2) } g.setIndex(I)
-    const tinta = S.crepa.material.clone(); tinta.color.set(0x55759f); tinta.emissive.set(0x18283f); this.m = new THREE.Mesh(g, tinta); this.m.frustumCulled = false; this.m.visible = false; S.crepa.parent.add(this.m); this.L = []
+    const tinta = S.crepa.material.clone(); tinta.color.set(0x34507c); tinta.emissive.set(0x0c1830); tinta.polygonOffset = true; tinta.polygonOffsetFactor = tinta.polygonOffsetUnits = -4; this.m = new THREE.Mesh(g, tinta); this.m.frustumCulled = false; this.m.visible = false; S.crepa.parent.add(this.m); this.L = []
   }
   azzera() { this.L = []; this.m.visible = false; this.m.geometry.attributes.position.array.fill(0) }
   via() { this.finita = 5 }
   /** Un taglio: parte da (s, l), corre verso `a` (0 = di traverso) per `lungo` metri, in `dura` secondi. */
   apri(che, s, l) {
     const T = (s1, l1, a, lungo, largo, dura, dopo = 0) => { if (this.L.length < TAGLI) this.L.push({ s: s1, l: l1, a, lungo, largo, dura, t: -dopo, seme: this.L.length + 1 }) }; this.finita = undefined
-    if (che === 'crepe') { T(s + 11, l + 1.5, 0.12, 5, 0.05, 0.9); T(s + 16, l - 1.2, Math.PI - 0.2, 6, 0.06, 1.1, 0.25); T(s + 21, l + 0.6, 0.3, 4, 0.045, 0.8, 0.6) }
-    else if (che === 'tonfo') { T(s + 3, l + 0.5, 0.18, 13, 0.07, 0.38); T(s + 3, l - 0.5, Math.PI - 0.18, 13, 0.07, 0.38); this.polvere(s + 3, l, 13, 26) } // la crepa parte dalle punte degli sci e scappa ai due lati
+    if (che === 'crepe') { T(s + 14, l - 1.5, 0.12, 9, 0.17, 0.9); T(s + 20, l + 1.8, Math.PI - 0.2, 11, 0.2, 1.1, 0.25); T(s + 27, l - 2.4, 0.3, 8, 0.18, 0.8, 0.6) }
+    else if (che === 'tonfo') { T(s + 7, l, 0.18, 15, 0.2, 0.38); T(s + 7, l, Math.PI - 0.18, 15, 0.2, 0.38); this.polvere(s + 3, l, 13, 26) } // la crepa parte dalle punte degli sci e scappa ai due lati
     else { T(s - 5, l, 0.05, 21, 0.2, 0.7); T(s - 5, l, Math.PI - 0.05, 21, 0.2, 0.7); T(s + 6, l + 3, 0.5, 9, 0.12, 0.6, 0.2); T(s + 6, l - 3, Math.PI - 0.5, 9, 0.12, 0.6, 0.3); this.polvere(s - 5, l, 20, 40) }
     this.m.visible = true
   }
@@ -309,7 +309,7 @@ class Segni {
     const P = this.m.geometry.attributes.position, S = this.S; let mosso = false
     this.L.forEach((q, r) => { if (q.fatto) return; q.t += dt; const k = liscio(0, 1, q.t / q.dura); if (q.t < 0) return; mosso = true; if (k >= 1) q.fatto = true
       for (let i = 0; i <= PASSI; i++) { const u = i / PASSI * k, m = u * q.lungo, zig = (grana(m * 1.3 + q.seme * 7, q.seme) - 0.5) * 1.5 * Math.min(1, m) + (caso(i, q.seme) - 0.5) * 0.12, w = 1.5 * q.largo * (1 - u * 0.85) * (0.6 + 0.7 * caso(i, q.seme + 3)) * Math.min(1, k * 2)
-        for (const e of [0, 1]) { const a = S.V.posto(Math.max(1, q.s + Math.sin(q.a) * m + zig + (e ? w : -w)), q.l + Math.cos(q.a) * m); P.setXYZ((r * (PASSI + 1) + i) * 2 + e, a.x, S.altezza(a.x, a.z) + 0.03, a.z) } } })
+        for (const e of [0, 1]) { const a = S.V.posto(Math.max(1, q.s + Math.sin(q.a) * m + zig + (e ? w : -w)), q.l + Math.cos(q.a) * m); P.setXYZ((r * (PASSI + 1) + i) * 2 + e, a.x, S.altezza(a.x, a.z) + 0.07, a.z) } } })
     if (mosso) P.needsUpdate = true
   }
 }
