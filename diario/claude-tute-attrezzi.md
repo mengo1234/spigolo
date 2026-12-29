@@ -54,3 +54,5 @@ Le stampe, i calzoni, le divise e i vestiti delle feste sono disegno: zero trian
 Giro finale sul ramo con `main` 7f7f20ba dentro: 543 prove Node, 112 rosse, tutte già rosse su `main` da solo (che ne ha 119). `npx vite build` verde.
 Unendo `main` l'unico conflitto era in `scarponi.js`: tenuto il battistrada di `suole-scarponi.js`, aggiunti gli strati dell'intersuola, le viti e le nervature di qui.
 `main` non è stato toccato: Fabio ha chiesto di non unirci; la regia propone la regola nuova, decide lui.
+
+Giro sui quattro difetti (3f39de9c): 568 prove, 124 rosse. 122 lo sono già su `claude/spigolo-nuvola` 4105aa35. Le altre due, `gara-misure` e `podio-misure`, sono rosse anche su `main` af1671c9 da solo: l'arco d'arrivo di `archi.js` passa i 65 536 vertici. Non viene dalle tute e qui non è stato toccato.
