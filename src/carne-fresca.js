@@ -52,10 +52,14 @@ const taglio = (vene, s) => (x, y, z) => { const a = nuvole(x * 210 + s, y * 210
 /** Fuori: le fibre corrono per il lungo (asse x), con la pellicina argentea a chiazze. */
 const fibra = (argento, s) => (x, y, z) => { const a = nuvole(x * 16 + s, y * 230, z * 230, 2), b = nuvole(x * 22, y * 44 + s, z * 44, 3), p = argento * sale(0.52, 0.68, nuvole(x * 11 + s, y * 30, z * 30, 3)); return misto(misto(misto(SCURO, ROSSO, sale(0.2, 0.6, b)), VIVO, 0.55 * sale(0.45, 0.75, a)), PELLICINA, p * (0.45 + 0.4 * a)).map((c) => c * (0.75 + 0.5 * a)) }
 const UMIDA = { ruvido: 0.36 }
+const ROSA = lin('#c98a7c'), PELLE = lin('#c9a883')
 /** Una fetta posata: contorno r(a), alta h, col giro di grasso dove dice `grasso(a)` da 0 a 1. */
 function fetta(r, h, grasso, s, nu = 120, nv = 70) {
   const c = taglio(0.8, s); return materia(velo((u, v) => { const a = -u * TAU, w = v * 2 - 1, R = r(a), e = 0.24, l = Math.min(1, (1 - Math.abs(w)) * 1.35), g = l >= 1 ? 1 : 1 - (1 - l) ** 2.6, y = Math.abs(w) < 0.26 ? w / 0.26 * h / 2 * 0.86 : Math.sign(w) * h / 2 * (0.86 + 0.14 * sale(0.26, 0.26 + e, Math.abs(w))), b = (nuvole(Math.cos(a) * R * g * 40 + s, w * 2, Math.sin(a) * R * g * 40, 3) - 0.5) * 0.0032; return [Math.cos(a) * R * g, h / 2 + y + (w > 0 ? b * (0.4 + g) : 0), Math.sin(a) * R * g] }, n(nu, 20), n(nv, 12)),
-    (x, y, z) => { const a = Math.atan2(z, x), q = Math.hypot(x, z) / r(a), f = grasso(a), m = nuvole(x * 90, y * 90 + s, z * 90, 3), dentro = sale(1 - 0.15 * f - 0.02, 1 - 0.13 * f, q + (m - 0.5) * 0.05) * (f > 0.05 ? 1 : 0); return misto(c(x, y, z), GRASSO.map((e) => e * (0.72 + 0.5 * m)), dentro) }, UMIDA)
+    (x, y, z) => { const a = Math.atan2(z, x), q = Math.hypot(x, z) / r(a), f = grasso(a), m = nuvole(x * 90, y * 90 + s, z * 90, 3), onda = nuvole(Math.cos(a) * 3 + s, Math.sin(a) * 3, 2, 3), largo = f * (0.05 + 0.13 * onda), dentro = sale(1 - largo - 0.025, 1 - largo + 0.01, q + (m - 0.5) * 0.045) * (f > 0.05 ? 1 : 0)
+      // il grasso di lato non è una fascia dipinta: è a strati, rosato verso la carne, con la pellicina asciutta sopra e qualche venatura che scende
+      const alto = Math.min(1, Math.max(0, y / h)), vena = Math.max(0, 1 - Math.abs(nuvole(a * 9 + s, y * 130, 1, 3) - 0.5) * 9), strato = nuvole(a * 4 + s, y * 420, 3, 2), rosa = Math.min(1, 0.22 + 0.5 * vena + 0.45 * sale(0.25, 0, alto) + 0.4 * (1 - dentro))
+      const gr = misto(misto(GRASSO, ROSA, rosa), PELLE, 0.35 * sale(0.985, 1.0, q) * sale(0.45, 0.7, strato)).map((e) => e * (0.62 + 0.34 * m + 0.3 * strato)); return misto(c(x, y, z), gr, dentro * (1 - 0.18 * vena)) }, UMIDA)
 }
 /** Il foglio del pacco steso: pieghe della scatola ancora segnate, angoli che si rialzano, alone d'unto sotto la carne. */
 function foglio(w, d, unto, s) {
