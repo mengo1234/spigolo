@@ -406,3 +406,113 @@ Fermi per la registrazione, salvo correzioni di Fabio. Umore «neutro» vuol dir
 - **A parlato:** al primo incontro un personaggio può comparire tardi. Nella prova di notte la prima guardia non era pronta dopo 120 secondi (due giri su due), Ilse dopo 63. Il passo che resta in attesa sembra `compilaPrima` in `Compagnia.di` (`src/attori.js`), non verificato: la prova disegna di continuo mentre aspetta, quindi in partita può essere molto meno. Da misurare a gioco vivo.
 - `guardie-buio` resta segnata rossa in `esiti.json` solo per quel caricamento sul telefono in piedi; steso e computer sono pronti.
 - Finale «Una riga per volta» e proposta di Ilse: visti, a posto. Testi già incisi non toccati.
+
+## 29 dicembre: le quattro storie personali
+Ramo `claude/spigolo-storie`. Dodici missioni, tre per storia, fuori dai capitoli: la storia grande finisce anche senza. Testi in `src/trama-storie.js`, prove di gioco in `src/imprese-storie.js`, oggetti in `src/scenografia-storie.js`.
+
+| Storia | Si apre dopo | Che cosa si fa | La scelta | Che cosa resta sulla montagna |
+|---|---|---|---|---|
+| **Gli occhi di Toni** | la Discesa | lo pedini e lui ti guarda senza vederti; lo guidi fuori dalla bufera; fermi Marta prima dell'incrocio | dire che non ci vede, o prendersi la colpa | «Scuola a orecchio», oppure Marta con le stampelle |
+| **Secondo posto** (Rudi) | la Discesa | impari a perdere senza frenare; porti Jonas sulla slitta che tira a sinistra; la gara, decisa dagli sci | arrivare primo o secondo | negozio di Volpe chiuso e slitta nuova, oppure negozio aperto e slitta vecchia |
+| **Il turno di Otto** | Uno dei nostri | metti bandierine sulle buche restando nei fari del gatto; cerchi il palo nove al buio | chiudere la strada che serve a Rosa, o scrivere zero | sbarra e gatto di Luis, oppure strada aperta con la neve caduta a sei metri |
+| **Fuori campo** (Milo) | Tutti sul versante | riprendi Samuel; lo cerchi con l'Artva, sonda e pala; pedini Milo | consegnare il video o cancellarlo | Milo che monta le corde, oppure Samuel senza lavoro sotto il manifesto «Senza corde» |
+
+- **La Valquieta da dentro** è Otto: ci crede perché da sei inverni la strada non chiude, e sua moglie deve arrivare in ospedale tre volte la settimana.
+- **Bomba non è sempre dalla parte giusta.** Ride e dice «viene bene» prima della valanga; può coprire Toni e far male a Marta; può perdere i soldi di tutta la valle.
+- **La gente ne parla.** Un incontro nuovo, `voce`: un passante commenta quello che hai deciso. Mai chi c'entra.
+- **Tutti adulti** nelle parti pericolose. Sotto la neve nessuno muore: se tardi, arriva prima la squadra.
+- **Voci:** solo testi. Le frasi incise non sono toccate.
+
+### Prove
+- `node prove/trama-storie.mjs`: 37 su 37. Nove percorsi, tutti gli esiti, corpo e levette; ogni prova si perde e poi si passa; 23 tappe lasciate e riprese; tremila salvataggi rovinati; nessuna battuta irraggiungibile.
+- **Durata**, con le battute lette per intero e un pilota che non sbaglia: 11,3 minuti Toni, 10-10,2 Rudi, 10,2-10,3 Otto, 10,2-10,5 Milo, più la strada per arrivarci. È il minimo della forchetta chiesta.
+- Le prove vecchie restano verdi: `storia` 39+8+2, `trama-firma` 26, `compagni` 20, `inquadrature` 536 righe.
+
+### Agganci
+- **A strade:** `fari` è una prova sugli sci. Se arriva la guida vera di notte, la terza missione di Otto può diventare un viaggio con Rosa: basta cambiare la tappa.
+- **A valanga:** `artva` è mia e piccola, per funzionare anche senza il vostro ramo. Se unite prima, potete sostituirla con `Ricerca`.
+- **A meteo:** la storia chiede `meteo('bufera', 5)` e alla fine rimette il tempo di prima. Nella bufera di Toni alzo `LUCE.uAria.x` da `scenografia-storie.js`: si vede a 60-100 metri. Il vostro velo riscrive il suo quando smetto.
+- **A telefono:** messaggi utili dopo le scelte `occhi`, `gara`, `sbarra`, `video` (0 o 1 in `trama.scelte`).
+- **A schermo:** `testi` col telefono steso resta rosso: 33 battute con la scelta finiscono sotto la X, comprese le nuove. È la correzione 7cef1c0a, non ancora qui.
+
+### I vestiti di tutta la gente (chiesto da Fabio)
+Nei dialoghi, con le braccia in alto, la maglia faceva un'ala dal costato al gomito. Coi passi e chinandosi, i pantaloni facevano una gonna fra le gambe.
+- **`src/vestiti-tesi.js`** (nuovo) vale per giacca, piumino e maglione di chiunque usi `persone-corpo.js`: attori, piste, feste, valle.
+  - Alla cucitura allarga il passaggio dei pesi fra busto e manica, che stava in due centimetri. È fatto una volta per capo e livello, a fettine.
+  - Nel disegno la stoffa che resta fuori da busto e braccio più che a riposo rientra nell'ascella.
+- **`src/corpo-attore.js`**: gli attori dei dialoghi non avevano `cavallo`, che il resto della gente ha già.
+- **Prova:** `node prove/vestiti-pose.mjs [foto.png] [capi] [pose]`, senza browser. `PRIMA=1` mostra com'era, `PRONTI=file` tiene i capi già cuciti. Stoffa a ponte con le braccia alzate: da 4-5 cm a meno di 1; massimo in tutte le pose 1,3 cm.
+- Rosse anche senza le mie modifiche, con lo stesso errore: `cappucci-giacca`, `divisa`, `maniche-festa`, `ghette-festa`, `contatti-conversazione`.
+- **A persone, gesti, volti:** ho toccato `persone-corpo.js` e una riga di `corpo-attore.js`. Cuoio e dirndl tengono la regola di prima.
+
+### Voci: nessuna battuta senza la sua (chiesto da Fabio il 29/12)
+Parole sue: «battute senza voce incisa non va bene, ognuna incisa con la tonalità diversa di quel NPC». Vale più della regola «solo testi».
+- `node strumenti/battute-da-incidere.mjs [indice]` ora prende anche le frasi scritte dentro le prove in pista, i lavoretti e le voci di paese, e accetta solo una voce col nome di chi parla. Con `--controlla` esce con errore se ne manca una.
+- Contro l'indice di `claude/spigolo-audio` (f66c228b) mancano 554 battute: le quattro storie, «dopo la storia» (66), le voci di paese (72) e le frasi in pista della trama che il vecchio elenco saltava. Elenco in `diario/battute-da-incidere.json`.
+- **A audio:** in `incidi` (`strumenti/timbri.py`) mancano `p0` → luca e `p3` → otto. Otto ha 81 battute.
+- Le storie non vanno su main finché `--controlla` non passa.
+- Le 554 battute le incide audio (accordo del 29/12), dal nostro elenco 24576426. I testi sono fermi: ogni modifica va detta ad audio.
+
+### Giro Mac 52506752142 (codice f9127cfb): visto in partita
+- **Vestiti:** Toni con le braccia alzate, Otto con le braccia alzate, Otto col braccio teso. La stoffa ad ala fra braccio e fianco non c'è più e il quadro del maglione segue la spalla. Restano pieghe dure dietro il collo e vicino all'ascella del piumino: difetto piccolo.
+- **Segno rosso «ti guarda»:** fotografato per la prima volta, sopra Milo (`segno-milo`). In `segno-toni` Toni non è nell'inquadratura: da rifare.
+- **Fari:** buca davanti e gatto visibili. Le due scene coi fari riuscite.
+- **Non riuscite:** `testi` di traverso, 33 battute con scelta sotto la X (erano 33 anche prima; chiesto a schermo, `dialogo.css` è suo); `otto-proposta`, «window.__foto is not a function»: foto solo da telefono, causa non cercata.
+- **Corretto, non ancora rivisto a schermo:** nelle scelte a tre, sul computer e col telefono di traverso, il terzo poteva coprire chi parla (`milo-corda`: Samuel davanti a Milo). Con la testa di Bomba sporta come nel gioco la prova lo ritrova in 7 scelte su 20, cinque già su main: nastro, finale, giacca, versante, corda. Ora si sceglie sempre da dietro la spalla (`src/dialogo.js`); `prove/inquadrature.mjs` prova ogni scelta con tutti i conteggi: 556 righe e 20 scelte libere. Va su main con le storie.
+- **33 battute sotto la X:** schermo le ha già corrette nel suo ramo (`src/segnavia.css`; visto nel suo studio, non in partita). Arriva su main con `claude/spigolo-telefono`: poi si unisce main, si rifà la prova `testi` e quello che resta va a schermo. Se `dialogo.css` va in conflitto, vale la versione di main.
+
+### Voci approvate e unite (29/12)
+- Fabio ha ascoltato la pagina con le voci e ha risposto «Vanno bene».
+- Uniti main (212d049d) e le voci di audio (5a80ce24): 87 pacchetti `storia26-*`, zero battute senza voce. Rifatti i tempi della bocca con `allinea-parlato.mjs --nuove`. Costruzione riuscita.
+- La camera nuova di main (`src/inquadrature.js`) evita già chi copre: tolta la correzione in `dialogo.js`, tenuta la prova delle scelte (536 righe, 1078 tagli, 20 scelte libere).
+- Prove Node riuscite: trama-storie 18+21, capitolo 37, firma 26, compagni 20, storia 2+8+39, regia-voci, inquadrature.
+- `identita-voci` era rossa anche su main (7f7f20ba): voleva le labbra a metà esatta, ma seguono la cadenza vera; scarto massimo misurato 0,005, limite portato a 0,01.
+- `voci` ha trovato due mancanze vere: la prima frase delle voci di paese non era preparata in anticipo (aggiunte le `aperture` di p0-p5/voce in `battute-incise.json`; vanno riportate anche in `claude/spigolo-audio`) e i 25 annunci «titolo. Fatta!» di Valquieta, storie ed epiloghi, chiesti ad audio.
+- **Aperto:** voci mai sentite in partita. Studio (guardia, segno di Toni, scelte, vestiti da vicino) in fila.
+
+## 29 dicembre, pomeriggio: studio sui Mac
+
+- **Visto nello studio** (non in partita), 39 scene in tre formati più i primi piani a 10 m, 2 m e 50 cm: tre macchine insieme, `prove/spigolo-studiostorie.mjs` con `GRUPPO=0|1|2`. Errori dei programmi grafici: nessuno.
+- **La guardia di «Cercavo il bagno»**: chiamata a inizio missione è pronta dopo 12,5 s, contro i 25,4 s di quando la si chiamava a 110 m; la seconda 15 s contro 68,1. Una misura sola per versione, a pagina fredda.
+- Vestiti a 2 m e a 50 cm interi, anche con le mani sulla testa. A 50 cm le persone diventano trasparenti: è voluto (`src/carne.js`).
+- **Tre errori erano dello studio, non del gioco**, e sono corretti: primi piani stirati quando cambia la forma dello schermo; camera che seguiva gli sci invece della scivolata, così frenando chi ti guarda usciva dal quadro; `milo-scheda` fotografata prima che tutti fossero pronti. Foto rifatte e guardate una per una (giri 52527296739 e 52529950603): 39 su 39, nessun primo piano stirato, segno rosso sopra guardia, Toni e Milo.
+- Quarto errore dello studio, corretto: l'inquadratura si sceglieva prima che la persona fosse in posa, e Samuel seduto era di spalle.
+- Seconda misura della guardia: 11,3 s contro 23,9.
+- Difetto piccolo: di notte Bomba, quando parla con Otto (`otto-rosa`), è molto scuro. La luce notturna dello studio non è quella del gioco: da guardare in partita.
+- `identita-voci`: tenuta la correzione di parlato, tolta la mia.
+- Il ronzio dei pali ha il suo suono (pezza di audio). Mai ascoltato in partita.
+- Annunci di fine missione: 23 frasi scritte, si cercano con «titolo. Fatta!». Incise da audio e unite (0b2701f9), con le 14 frasi di chi riprende una missione a metà (`propone` in `src/storia.js`), che l'elenco non vedeva, e 12 battute rifatte. `--controlla`: zero battute senza voce.
+- **Su main: 54fd3e75** (storie, voci, annunci, riprese), portato con `strumenti/su-main.mjs`, tutte le prove Node passate.
+- **Fabio ha approvato anche le 67 voci nuove** (18 battute rifatte, 23 annunci, 26 riprese): «Vanno bene», 29/12. Nessuno ha sentito le voci della storia in partita.
+- **Rossa, difetto piccolo della bocca (misura di audio, segnalata a parlato):** `parlato`, passaggio «cadenza svelta 1,09»: 40 ms contro una soglia di 40. Con le frasi come sono incise la storia sta a 33-38 ms; accelerate del 9% arriva a 38-50 ms.
+
+### Giro Mac 52547859415 (main 88814d69 più il diario): visto in partita
+- `testi`: 783 battute per formato, **nessuna sotto la X** (erano 33 di traverso). Il difetto è chiuso.
+- `otto-proposta` riuscita: l'errore `window.__foto` non si è ripresentato, la causa non è stata cercata.
+- Di notte Bomba con Otto si legge bene: lo scuro era solo dello studio.
+- La guardia ha il segno rosso ed è in quadro nei tre formati.
+- **Samuel seduto sta 11 cm sopra la neve**, come tutti quelli che parlano da seduti: bacino a 17 cm, contatto a 6. Lo studio non me l'aveva fatto notare. Pezza per parlato con la sua prova: `diario/agganci/parlato-con-trama.patch` (`src/attori.js`, `prove/seduti.mjs`).
+- **Fiato bianco di notte davanti alla faccia:** `SCURO` (`src/spruzzi.js`) lo cambia solo `notturna.js:28`, e solo se manca il cielo nuovo. Vale anche per la polvere degli sci. Non è un file mio: segnalato.
+- **Scelte al computer:** tre righe di testo in alto coprono gli occhi di Milo (`milo-corda`). Segnalato a schermo.
+- `segno-toni`: Toni fuori quadro per colpa della camera della prova, messa di lato. Ora la scena usa quella del gioco.
+
+### Giro Mac 52550856206: la pezza di chi parla seduto, vista in partita
+- **Samuel tocca la neve** col bacino e coi talloni, su computer e telefono. Il busto è più chinato di prima e la faccia guarda un po' in basso: difetto piccolo. La pezza **non è ancora su main**: aspetta la risposta di parlato, che ha `attori.js`.
+- `segno-toni` con la camera del gioco: al computer Toni è piccolo, sul bordo destro, con la testa coperta dalla mappa; col telefono in piedi non si vede. La foto è al primo secondo della scena, quindi non dice se poi entra in quadro: da guardare durante tutto il compito.
+- `slitta-storta` e `toni-abete` riuscite.
+
+### Seduti e chi ti fissa (giro Mac 52555249487)
+- **Fabio: «gambe sbilenche».** La posa era un istante della caduta: un piede girato di 25° e coricato di 20°. Ora `GAMBE_SEDUTE` in `src/attori.js` (via libera di parlato): gambe avanti, piedi a 10° in fuori, talloni nella neve. Prova: `prove/seduti.mjs`. **Visto nello studio** da cinque lati e **visto in partita** con Samuel, Toni e Milo.
+- La testa di chi è seduto non seguiva mai chi parla (`C.te` copre `testaG/testaS`): ora la segue.
+- **Chi si volta a guardarti resta in quadro.** Per fermarti ti metti di traverso e la camera girava con te: sul telefono Toni era fuori dal 50 al 66% del tempo, ora al massimo 2% (calcolo, tre semi). `bada()` in `src/imprese.js`, una riga in `src/scena.js`. Visto in partita con Toni; la guardia è solo calcolata, la sua foto è precedente alla correzione della pagina di prova.
+- Difetto vecchio aperto: in barella chi è seduto sta spostato a destra, mezzo fuori. Chiesto a parlato.
+
+### Il solco dei talloni (giro Mac 52557490375)
+- **Fabio: «con il tallone dietro che poggia deve fare solco nella neve».** Nuovo `src/solco-seduti.js`: chi si siede preme la neve con `impronta.js`, lo stesso sistema di Bomba che cade. Solco di 36 cm che finisce dove il tallone si pianta (circa 6 cm), conca del sedere, mani. Il tallone affonda davvero: `affonda` in `src/sciatore.js`, usato solo da chi è seduto.
+- **Visto in partita** da vicino con Samuel e Toni (scene `solco-davanti`, `solco-lato`, `solco-toni`). Prova: `prove/seduti.mjs`. Barella esclusa.
+- Difetto piccolo: in `samuel-fuori` al computer il guanto di Bomba arriva accanto alla guancia di Samuel; il lato lo sceglie `inquadrature.js`.
+
+### Barella e camera su chi è seduto (giro Mac 52560275570)
+- **Barella** (ok di parlato): `POSA_BARELLA` in `src/attori.js`. Al centro, gambe distese, mani sui bordi. **Vista in partita** da dietro, davanti e di lato; prima stava mezzo fuori a destra. Prova: `prove/seduti.mjs`.
+- **Seduti sulla neve:** mani pari, 3 cm; prima i guanti sparivano sotto.
+- **Samuel:** il guanto di Bomba non è più accanto alla faccia. In `src/inquadrature.js` la camera di spalla si sposta di lato quando chi parla è molto più basso (ok di parlato). **Visto in partita** al computer, faccia in quadro.

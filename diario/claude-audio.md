@@ -247,9 +247,31 @@ Registrato in partita sui Mac (giri annotati sopra), **mai ascoltato da una pers
 - **A strade:** la radio parte da sola quando `giro.mezzo.q.auto` è vero. Sul telefono manca il pulsante per cambiare stazione: `vivo.manda('radio', { cambia: true })`.
 - **A schermo:** il riquadro `#radioBox` sta a sinistra, a metà altezza, e appare per pochi secondi: se dà fastidio ad altro, spostatelo.
 
+## Nessuna battuta muta (29 dicembre 2026, sera, ramo `claude/spigolo-annunci`)
+- **23 annunci di fine missione** (`storia26-premi`), voce F3 come quelli di `premi`, testi della trama: `strumenti/incidi-annunci.py`, `strumenti/battute-annunci.json`. Parole riconosciute tutte.
+- **26 frasi con cui chi dà una missione ti riaccoglie** (`storia26-ripresa-0`): 14 erano mute e nessun elenco le vedeva, le altre 12 avevano ancora la voce di serie. Ognuno ha una frase sua, col tu o col lei giusto: `strumenti/battute-riprese.json`.
+- **12 battute della storia rifatte:** parole ripetute, tono che saltava di un'ottava.
+- **Controllo nuovo:** `strumenti/controlla-incise.py` confronta i suoni, non le lettere, e guarda anche tono e velocità. Ha trovato frasi in cui la voce continuava a borbottare dopo un «Grazie.» detto da solo: quelle si incidono in un fiato (terzo numero nell'elenco dei rifacimenti di `timbri.py`).
+- `strumenti/pacchi-storia.py` ricomprime solo i pacchetti cambiati, controlla il picco dopo la compressione, rifà le `aperture` delle voci di paese e lascia stare `storia26-premi`. Dopo ogni montaggio: `node strumenti/allinea-parlato.mjs --nuove`.
+- Mai sentite in partita: controllate da un programma, da giudicare a orecchio.
+
 ## I sei passanti con una voce sola (29 dicembre 2026, sera, ramo `claude/spigolo-passanti`)
 - **2.094 frasi rifatte**, 154 pacchetti, 75 minuti di parlato: ognuno dei sei ha la stessa voce che ha nella storia. Fabio ha ascoltato il campione (`prove/ascolto-passanti.html`) e ha detto «Vanno bene, incidi».
 - Incise online con Supertonic 3 (`strumenti/battute-passanti.json`, `strumenti/timbri.py`), montate da `strumenti/pacchi-passanti.py`. Rifatte 49 che non convincevano, e 8 di queste una seconda volta. I pacchetti scendono da 62 a 52 MB.
 - `src/profili-voci.js` non ritocca più tono e cadenza dei sei: la voce è già la loro. Movimenti della bocca riallineati per tutte.
 - **Difetto piccolo rimasto:** cinque numeri gridati da Otto e Jonas («Settantacinque all'ora!») il programma li riconosce quasi del tutto ma non perfettamente. Da giudicare a orecchio.
+- Mai sentite in partita.
+
+## Armi, vernice e granate (29 dicembre 2026, ramo `claude/spigolo-armi-suoni`)
+Tutto sintesi nostra, calcolata campione per campione: niente registrazioni, niente licenze di altri.
+- **`src/armi-sintesi.js`** fa i suoni, **`src/armi-ricette.js`** dice quante versioni di ognuno, **`src/armi-suoni.worker.js`** li cuoce fuori dal filo del gioco, **`src/armi-suoni.js`** li suona. Se un suono serve prima che sia pronto si fa al volo (da 1 a 30 ms, una volta sola): per evitarlo chi prende in mano un'arma chiama `prepara(id, sequenza)`.
+- **Colpo:** schiaffo d'aria col riflesso del suolo, gas, corpo, petto, ferro. Pompa, caccia e biathlon riarmano da soli dentro `sparo()`; i tempi stanno in `CICLO`, per chi muove l'arma.
+- **Coda secondo il posto** (`suono.posto`, scritto da `src/luoghi.js`): conca 3,9 s, cresta 4,2, bosco 0,7, paese 0,7, al chiuso 0,6, fresca 1,3. Prima era uguale dappertutto. L'eco di `src/eco.js` è compresa nella misura.
+- **Misurato:** nessun campione saturo; picchi degli spari fra -8 e -1 dB (silenziato -13); a 220 metri gli acuti scendono dal 30% allo 0,2%; due colpi della stessa arma si somigliano al massimo 0,74 su 1. Un colpo crea al massimo 14 nodi invece di 47. I gesti della ricarica sono circa 16 dB più forti di prima: da giudicare a orecchio.
+- **Da chiamare:** `momento(id, nome, dura, pezzo)` · `cade(che, dove, d, pan)` · `vernice(d, pan)` · `getto(forza, denso)` a ogni quadro, 0 per spegnere · `spiaccica(dove, d, pan, k)` · `spoletta()` `leva()` `rimbalzo(dove, d, pan, k)` · `soffia(chi, forza, d, pan)` e `brucia(...)` a ogni quadro, 0 per spegnere · `acceca(d, pan, k)` · `attacca(d, pan)` `conta(d, pan)`.
+- **A schermo:** serve una voce nelle impostazioni, «Fischio alle orecchie», che scriva `volumi.fischio` da 0 a 1 (oggi vale 1). A zero toglie il fischio e accorcia l'ovatta.
+- **Prove:** `node prove/armi-suoni.mjs` (26 scene) e `node prove/armi-browser.mjs` (col turno: lavoratore e costo). Pagina: `python strumenti/pagina-armi.py`.
+- **Fabio ha ascoltato la pagina: «Vanno bene».**
+- Peso provato in Chrome su una macchina di GitHub (`prove/armi-browser.mjs`): il lavoratore parte e ogni chiamata sta sotto il millisecondo. Non ancora misurato dentro il gioco.
+- La voce «Fischio alle orecchie» c'è già nelle impostazioni, fatta da schermo.
 - Mai sentite in partita.

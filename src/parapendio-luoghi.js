@@ -50,6 +50,6 @@ export function ventoContro(w, rotta) { const s = sin(rotta), c = -cos(rotta), c
 /** Il bersaglio di un rifugio: uno spiazzo largo, quasi piano, fuori da piste, bosco e tavoli. */
 export function bersaglio(M, r) {
   const [cx, cz] = r.p; let b = null, m = 1e9; for (let d = 54; d < 140; d += 9) for (let k = 0; k < 24; k++) { const a = k * PI / 12, x = cx + sin(a) * d, z = cz + cos(a) * d, gx = (M.grezza(x + 9, z) - M.grezza(x - 9, z)) / 18, gz = (M.grezza(x, z + 9) - M.grezza(x, z - 9)) / 18, p = M.piste?.vicina?.(x, z, {})
-    if (hypot(gx, gz) > 0.3 || p && p.margine > -14 || M.coperto?.(x, z) > 0.05 || (M.impianti ?? []).some((i) => daFune(i, x, z) < 32)) continue; let no = false; for (let q = 0; q < 8 && !no; q++) for (const l of [5, 11]) if (M.urto?.(x + sin(q * PI / 4) * l, z + cos(q * PI / 4) * l)) no = true; if (no) continue; const v = d + 260 * hypot(gx, gz); if (v < m) { m = v; b = { x, z, nome: r.nome, r: 9 } } }
+    if (hypot(gx, gz) > 0.3 || p && p.margine > -14 || M.coperto?.(x, z) > 0.05 || (M.impianti ?? []).some((i) => daFune(i, x, z) < 32)) continue; let no = false; for (let q = 0; q < 8 && !no; q++) for (const l of [5, 11]) if (M.urto?.(x + sin(q * PI / 4) * l, z + cos(q * PI / 4) * l)) no = true; if (no) continue; let sassi = 0; for (let q = 0; q < 12; q++) for (const l of [16, 21, 27]) if (M.urto?.(x + sin(q * PI / 6) * l, z + cos(q * PI / 6) * l)) sassi++; const v = d + 260 * hypot(gx, gz) + 9 * sassi; if (v < m) { m = v; b = { x, z, nome: r.nome, r: 9 } } }
   return b
 }

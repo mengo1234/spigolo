@@ -30,7 +30,7 @@ export function manicaSagoma(J,C,i,lod,tab) {
   const calo = -omero.dot(J.su)
   const curvaSpalla = J.assB ? lato*caricoDorso(J) : 0
   const tiro = sat(.32+.68*omero.dot(J.fr))
-  const taglia = C.largo > 1 ? 1.08 : C.donna ? .94 : 1
+  const taglia = C.largo > 1 ? 1.03 : C.donna ? .94 : 1
 
   // Il primo bordo scompare sotto il carré, anche sul busto a sei lati.
   // La calotta segue la clavicola prima di prendere la direzione dell'omero.
