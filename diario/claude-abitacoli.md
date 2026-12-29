@@ -36,10 +36,12 @@ Fanali di dietro: colore dal foglio sfocato, prismi e riflettore nello shader.
 Studio: `prove/abitacoli-studio.txt` va scritto solo quando serve lo studio e tolto prima di main, altrimenti il giro `abitacoli` non prova il gioco.
 Ruote viste nello studio (otto modelli) e nel gioco sulle auto parcheggiate (suv, berlina, compatta, fuoristrada). In prima persona si spengono anche i denti di chi guida (`vista-dentro.js`): sono una maglia a parte. Da fare: ms sul PC, motoslitta e gatto da dentro in partita.
 
-## Autobus tripla A e viaggio a bordo (ramo claude/spigolo-autobus, NON su main)
-- Modello nuovo da Blender (`strumenti/autobus.py` → `public/auto/autobus.*`), `src/autobus.js`, persone vere sedute `src/autobus-gente.js`.
-- `src/autobus-viaggio.js`: il giocatore sale dalla porta davanti, cammina nel corridoio, si tiene ai pali, si siede (vista dagli occhi), prenota la fermata, scende. Provato solo senza grafica: `node prove/autobus-viaggio.mjs`.
-- Da fare: foto nello studio dopo l'ultima cottura (la scocca rifatta non è ancora stata vista) e nel gioco con `prove/spigolo-autobus.mjs` (mai lanciata); poi correzioni e `strumenti/su-main.mjs`.
+## Autobus e viaggio a bordo
+- Modello da Blender: `strumenti/autobus.py` → `public/auto/autobus.*`, montato a fette da `src/autobus.js`; finché non è pronto si vede quello semplice di `mezzi-strada.js`. Misure (posti, porte, pali, guida) in `src/autobus-misure.js`: le leggono `bordo-autobus.js`, `autobus-viaggio.js` e il modello semplice, vanno cambiate insieme allo script di Blender.
+- `src/autobus-viaggio.js`: si sale dalla porta davanti, si cammina, ci si tiene a pali e maniglie, ci si siede (vista dagli occhi), si prenota e si scende. La fermata a richiesta vale solo dove le porte non danno su un muro o un parapetto (`largo`): se non c'è posto l'autobus va avanti fino al primo punto buono.
+- La gente è quella del tema strade (`bordo-autobus.js`). Corretto lì: chiamava `G.giornata` come funzione, ma ora è un oggetto (il piano è `G.piano`) e dava errore quando arrivava l'autobus.
+- Prove: `node prove/autobus-viaggio.mjs`; in partita `prove/spigolo-autobus.mjs`; studio `prove/autobus-studio.txt` (la gente dello studio sta in `prove/autobus-gente.js`).
+- Difetti piccoli: di sera l'interno è illuminato ma le persone sedute restano scure (servirebbe una luce vera a bordo); la neve sul tetto vista da sopra ha il bordo seghettato; con quattro persone in fila la salita dura circa 40 secondi.
 
 ## Carrozzerie delle auto
 - Guarnizioni e fughe continue (`src/guarnizioni.js`), portellone del pickup in tinta, sporco senza nuvolette, vaschette delle maniglie con l'orlo e lamiera spianata sotto (`spiana` in `src/auto.js`).
