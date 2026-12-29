@@ -14,7 +14,7 @@ const pagina = async (nome, porta = E.PORTA ?? 5410) => {
   await p.exposeFunction('salva', (n, foto) => { writeFileSync(join(DOVE, `${versione}-${n}.jpg`), Buffer.from(foto, 'base64')); console.log(versione, n) })
   await p.goto(`http://127.0.0.1:${porta}/prove/${nome}.html`); for (let k = 0; ; k++) try { await p.waitForFunction('window.pronto', { timeout: 60000 }); break } catch (e) { if (k > 2) throw e; errori.length = 0; await p.reload() } return p
 }
-const ORA = ['fianco'] // senza argomenti (i giri sui Mac) solo quello che si sta rifacendo; vuoto = tutto
+const ORA = ['teste'] // senza argomenti (i giri sui Mac) solo quello che si sta rifacendo; vuoto = tutto
 const vuole = (n) => parti.length ? parti.includes(n) : !ORA.length || ORA.includes(n)
 try {
   if (vuole('pista')) await (await pagina('gente')).evaluate(async () => {

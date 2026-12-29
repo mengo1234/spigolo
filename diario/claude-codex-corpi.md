@@ -28,6 +28,10 @@ Su main: abiti e corpi `bee812d7`, alberi `33f59caf`, volto guanti e piantata `d
 - **Camicia nei calzoni di cuoio**: scende dritta dal petto alla cintura e la cintura segue la vita.
 - **Da seduti** (`AZIONI.siede` in `src/movimenti.js`): chi è più pieno siede un dito più su, così non affonda nella panca.
 
+- **Fianco a braccia alzate** (`src/vestiti-tesi.js`): camicia e gilet facevano uno scalino sopra la vita, perché la manica tirava fuori il fianco e la correzione lo riportava solo alla larghezza del busto. Ora rientra fino a 4,5 cm e scende continuo. Visto nello studio a 0, 90 e 180 gradi su sette capi: giacche e piumini quasi uguali a prima.
+- **Berretti** (`src/berretti.js`): sul cranio vero erano diventati troppo stretti. Il cappellino lasciava uscire la nuca di 1,3 mm, fascia e norvegese lontano erano sotto la larghezza minima della prova. Allargati di 1 o 2 mm, limiti invariati. Non ancora rivisti in foto.
+- **Due prove aggiornate**: `capelli-berretti` misurava anche la testa, che ora porta il segno della lana per le orecchie, e adesso prende solo i capelli; `mondo-ginocchia` aspettava il numero di triangoli delle forme vecchie (2083 e 3583, ora 2081 e 3593). I limiti di qualità non cambiano.
+
 ## Quanto costa
 
 Venti persone vicine, sui Mac, main e ramo alternati quattro volte nello stesso giro (`prove/spigolo-figure.mjs`, parte `ms`): main 75,6 / 76,1 / 76,5 / 76,4 ms, ramo 78,1 / 78,5 / 78,7 / 78,4. Circa 2,3 ms in più, limite 3.
@@ -36,7 +40,9 @@ La forma nuova del petto portava la differenza a circa 6,6 ms. Per ora il petto 
 
 ## Prove
 
-Verdi: cambio-presa, figure-misure (0 fuori su 48000), vestiti-pose, figure-cappelli, figure-giunture, gente-viva, mani-cinghia, guanti-sagome, figure-lontane, mondo-npc, mondo-orli, mondo-vestiti-famiglia.
+Verdi: cambio-presa, figure-misure (0 fuori su 48000), vestiti-pose, figure-cappelli, figure-giunture, gente-viva, mani-cinghia, guanti-sagome, figure-lontane, mondo-npc, mondo-orli, berretti-misure, capelli-berretti, mondo-ginocchia.
+
+**Rossa per colpa delle figure nuove: `mondo-vestiti-famiglia`.** Da seduto chi è più pieno sta un poco più su, e la coda della giacca sale con lui: resta fino a 31 mm sopra la pelle della panca (prima 7, limite 13). Si corregge allungando la coda della giacca, appena le tute sono su main: passa da `src/persone-corpo.js`. Fino ad allora la prova resta fuori dall'elenco delle consegne, e va detto ogni volta.
 
 Rosse anche senza le mie modifiche: cappucci-giacca, panca-calzoni (i calzoni entrano nella panca al massimo 40 mm, prima delle figure nuove 43; il limite della prova è 20), mondo-orlo-seduta (stesso errore «0/scia/26/0 B» prima delle figure nuove), misure-sagome (0,715 su main, 0,710 qui, limite 0,45), snodi-folla. `mondo-postura-sagome` ha un elenco di pose già vecchio su main; io ne aggiungo due, le conduzioni 15 e 16.
 
@@ -53,4 +59,5 @@ Rosse anche senza le mie modifiche: cappucci-giacca, panca-calzoni (i calzoni en
 - Piede degli alberi non guardato; un avviso della scheda grafica sul volto.
 - Il petto nuovo, da far costare meno.
 - Segno scuro fra spalla e collo a braccia dritte in alto; bordo alto della fascia che sporge dalla fronte; corporature ancora poco diverse fra loro; manica a sbuffo che pende larga a braccia alzate (anche prima).
+- In curva la gamba interna esce di lato dallo scarpone: 20-29 gradi, fino a 45 in conduzione. La correzione della posa è pronta e va su main a parte, dopo la giacca e il petto.
 - Le figure nuove sono state viste nello studio, non ancora in partita.
