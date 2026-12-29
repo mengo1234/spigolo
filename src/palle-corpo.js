@@ -111,8 +111,12 @@ export class PalleCorpo {
     }
     const A = this.S.gente; if (!A?.butta) return false; A.butta(n, E.lato, n.x - vx * 1.3, n.z - vz * 1.3); this.dopo.push({ t: this.t + 3.4, fa: () => this.reagisci(n, { caduto: true }) }); return true
   }
-  /** Quando si rialza chi è stato buttato giù da una palla non fa la solita scenata: reagisce a modo suo. */
-  prestaSgrida(P) { if (P.palla) return; P.palla = true; const prima = P.sgrida; P.sgrida = (n, a) => { if (!a.urto?.palla) return prima.call(P, n, a); P.calmato(n, a); this.dopo.push({ t: this.t + tra(0.2, 0.6), fa: () => this.reagisci(n, { caduto: true }) }) } }
+  /** Quando si rialza chi è stato buttato giù da una palla non fa la solita scenata: si tira su da com'era finito, lì dov'è, e poi reagisce a modo suo. */
+  prestaSgrida(P) {
+    if (P.palla) return; P.palla = true; const { sgrida, calmato } = P
+    const alza = (n, a) => { const G = P.gente; for (let k = 0; k < 3; k++) { const q = G.dove(n, n.s); n.s = limita(n.s + (n.x - q[0]) * q[2] + (n.z - q[1]) * q[3], 1, n.q.lunga - 8) } const b = P.comincia(n, 'sgrida', { urto: a.urto, v: 0, senza: a.senza, cede: a.cede, perso: a.perso, dura: 1.7, pianta: a.pianta, muto: true }); if (b) b.linea = undefined; this.dopo.push({ t: this.t + tra(1.9, 2.3), fa: () => this.reagisci(n, { caduto: true }) }) }
+    P.sgrida = (n, a) => (a.urto?.palla ? alza(n, a) : sgrida.call(P, n, a)); P.calmato = (n, a) => (a.terra && a.urto?.palla ? alza(n, a) : calmato.call(P, n, a)) // chi è lontano da te passa dritto di qui
+  }
 
   // ───────── Come la prende
   reagisci(n, { caduto }) {
@@ -212,5 +216,5 @@ export class PalleCorpo {
     const n = { x: -u[0], y: 0.1, z: -u[2] }, h = { x: a[0] + u[0] * m.t, y: a[1] + u[1] * m.t, z: a[2] + u[2] * m.t, nx: n.x, ny: n.y, nz: n.z }; schizza(this.cubi.mondo.fx, h, n, v, [0, 0, 0], 1); this.suono({ parte: 'busto', forza: 1 }, Math.hypot(h.x - this.S.d.x, h.z - this.S.d.z), false)
     for (const g of P.gruppi ?? []) if (g.pronto) for (const p of g.gente) if (p.rif === m.rif && !p.fis && !p.regge && !p.corpo.siede) { const k = Math.cos(-g.angolo), s = Math.sin(-g.angolo), x = u[0] * 1.3, z = u[2] * 1.3; traballa(P, p, x * k + z * s, -x * s + z * k) } vivo.manda('ricordo', { rif: m.rif, fatto: 'spavento' }); return true
   }
-  via() { this.neve.lista.length = 0; this.attivi.forEach((n) => { n.addosso = null }); this.attivi.clear(); this.dopo.length = 0; this.caccia?.clear(); this.colpo.fill(0) }
+  via() { this.neve.lista.length = 0; this.attivi.forEach((n) => { n.addosso?.tiro?.via?.(); n.addosso = null }); this.attivi.clear(); this.dopo.length = 0; this.caccia?.clear(); this.colpo.fill(0) }
 }
