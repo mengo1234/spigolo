@@ -31,5 +31,7 @@ Piccoli difetti rimasti: nella compatta la manica sinistra passa un po' oltre il
 ## Fari, schizzi, angoli dei montanti (29 dicembre)
 Fari: `LENTI` in `src/auto.js` dice dove stanno le lenti di ogni modello; parabola e lente sono calcolate nello shader, col fondo 3 cm dietro il vetro. Prima, accesi, erano rettangoli bianchi di trama.
 Schizzi di fango sulle fiancate: gocce tonde al posto dei puntini quadrati.
-Ruote in Blender (`strumenti/ruote.py`, `src/ruote-vere.js`): fatte, ancora da collegare.
+Ruote in Blender (`strumenti/ruote.py`, `src/ruote-vere.js`): montate sull'auto guidata e sulle più vicine (`RUOTATE` in `src/auto.js`: Ultra 5, Alta 3, Media 1, Leggera nessuna). Il guscio nasconde le ruote dipinte quando il freno vale 2 o più. Gomma con scritte in rilievo.
+Fanali di dietro: colore dal foglio sfocato, prismi e riflettore nello shader.
 Studio: `prove/abitacoli-studio.txt` va scritto solo quando serve lo studio e tolto prima di main, altrimenti il giro `abitacoli` non prova il gioco.
+Ruote viste nello studio (otto modelli) e nel gioco sulle auto parcheggiate (suv, berlina, compatta, fuoristrada). In prima persona si spengono anche i denti di chi guida (`vista-dentro.js`): sono una maglia a parte. Da fare: ms sul PC, motoslitta e gatto da dentro in partita.
