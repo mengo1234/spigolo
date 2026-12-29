@@ -35,7 +35,7 @@ export function leggiTuffo(d, m, dt) {
     if (!d.mondo || !d.terreno || d.aria < TUFFO.aria || d.vy > 0) return false
     const parete = d.vy < -TUFFO.cade // giù per una parete la neve resta vicina, ma si sta precipitando lo stesso
     if (!parete && d.y - d.terreno(d.x, d.s) < TUFFO.sotto || manca(d) < TUFFO.manca + (parete ? 0.2 : 0)) return false
-    T = d.tuffo = { t: 0, k: 0, testa: 0, apre: 0, lato: 0, piedi: 0, scivola: 0, resto: d.trick?.libera ? giro(d.trick.angolo ?? 0) : 0, fianco: 0, M: { k: new Molla(3.4), testa: new Molla(2.9), apre: new Molla(3.2), lato: new Molla(5), piedi: new Molla(7.5) } }
+    T = d.tuffo = { t: 0, k: 0, testa: 0, apre: 0, lato: 0, piedi: 0, scivola: 0, resto: d.trick?.libera ? giro(d.trick.angolo ?? 0) : 0, fianco: 0, M: { k: new Molla(3.4), testa: new Molla(2.9), apre: new Molla(3.2), lato: new Molla(5), piedi: new Molla(7.5) }, seme: Math.random() * 1000, conta: 0, cambia: 0, C: [0, 0, 0, 0, 0, 0, 0, 0], vuole: [0, 0, 0, 0, 0, 0, 0, 0], V: new Molla(7.5) }
     for (const n in T.M) T.M[n].metti([0]); if (d.attrezzo === 'tavola') { const c = d.corsa ?? d.moto ?? d.rotta; T.resto += giro(d.rotta - c); d.rotta = c; T.fianco = -Math.PI / 2 * ((d.guardia === 'goofy') !== !!d.fakie ? -1 : 1) } // la tavola si mette di traverso, così il petto guarda avanti
     d.eventi.push({ tipo: 'tuffo' })
   }
@@ -44,10 +44,22 @@ export function leggiTuffo(d, m, dt) {
   if (resta < TUFFO.raddrizza && T.testa < 0.45 && su < 0.5) T.giu = true // chi è ancora di testa, o ci vuole restare, arriva così
   const va = (n, a) => { T[n] = T.M[n].va([a], dt)[0] }
   va('k', 1); va('testa', T.giu ? 0 : Math.max(0, su)); va('apre', T.giu ? 0 : Math.max(0, -su)); va('lato', T.giu ? 0 : x); T.sotto = T.giu ? Math.min(1, (T.sotto ?? 0) + dt / 0.28) : 0; va('piedi', T.sotto)
+  corregge(T, d, dt)
   T.resto *= Math.exp(-dt * 4); d.rotta += T.lato * TUFFO.gira * dt
   T.scivola += (T.lato * TUFFO.sposta * (1 - 0.35 * T.testa) - T.scivola) * (1 - Math.exp(-dt * 1.8)); d.v *= 1 - Math.min(1, dt * (0.22 * T.testa + 0.35 * T.apre)) // di testa e aperti si perde la corsa in avanti
   d.spigolo *= Math.exp(-dt * 6)
   T.stato = T.giu ? 'piedi' : T.testa > 0.5 ? 'testa' : T.apre > 0.5 ? 'aperto' : 'pancia'; T.velocita = -d.vy; T.assetto = assetto(T); return true
+}
+/** L'aria non è mai ferma: ogni mezzo secondo circa il corpo corregge qualcosa, più spesso quando si va forte, e mai due tuffi uguali.
+ *  C: braccio sinistro, braccio destro, gambe, busto che ruota, busto che si piega, testa di lato, testa su, tutto il corpo di lato. -1..1 */
+function corregge(T, d, dt) {
+  const caso = (i) => { const q = Math.sin(i * 127.1 + T.seme) * 43758.5; return q - Math.floor(q) }
+  if ((T.cambia -= dt) <= 0) {
+    const n = 20 * ++T.conta, forte = limita(-d.vy / 40, 0, 1); T.cambia = 0.3 + (0.75 - 0.3 * forte) * caso(n)
+    for (let i = 0; i < 8; i++) T.vuole[i] = caso(n + i + 1) < 0.62 ? (caso(n + i + 10) * 2 - 1) * (0.8 + 0.4 * forte) : 0.25 * T.vuole[i]
+    if (caso(n + 19) < 0.5) T.vuole[3] = 0.6 * (T.vuole[1] - T.vuole[0]) // un braccio che si apre porta con sé le spalle
+  }
+  T.C = [...T.V.va(T.vuole, dt)]
 }
 /** Di quanto ci si sposta di lato in questo passo: [x, z]. */
 export const spostaTuffo = (d, dt) => { const l = (d.tuffo?.scivola ?? 0) * dt; return [Math.cos(d.rotta) * l, Math.sin(d.rotta) * l] }
@@ -57,6 +69,14 @@ export function limite(T) { const a = TUFFO.pancia + (TUFFO.testa - TUFFO.pancia
 export function cade(d) { const T = d.tuffo; if (!T) return g; const v = Math.min(0, d.vy), l = limite(T); return Math.max(-25, g * (1 - T.k * v * v / (l * l))) }
 /** Quando si tocca di testa: quanto è grave, 0..1; la neve fonda toglie poco. Null se si arriva coi piedi. */
 export const diTesta = (d) => (d.tuffo && d.tuffo.testa * d.tuffo.k > 0.4 && d.tuffo.piedi < 0.5 ? 1 - 0.18 * limita(d.fresca ?? 0, 0, 1) : null)
+
+/** Di testa nella neve fonda ci si infila: quanti secondi si resta piantati prima di ricadere. 0 sulla neve battuta. */
+export const pianta = (d) => { const f = limita(((d.fresca ?? 0) - 0.45) / 0.35, 0, 1); return f > 0.2 ? 0.55 + 0.55 * f : 0 }
+/** Dopo l'arrivo di testa: quanto resta del tuffo nella posa e nel giro (1 → 0), quanti metri si è dentro la neve, quanto si scalcia. */
+export function infilato(d) {
+  const t = d.caduta.vero ?? 0, H = d.caduta.pianta ?? 0; if (!H) return { posa: 1 - dolce(0, 0.22, t), giro: 1 - dolce(0, 0.42, t), sotto: 0, scalcia: 0 }
+  const via = dolce(H, H + 0.55, t); return { posa: 1 - dolce(H + 0.05, H + 0.45, t), giro: 1 - via, sotto: 0.78 * dolce(0, 0.13, t) * (1 - via), scalcia: dolce(0.16, 0.3, t) * (1 - dolce(H - 0.12, H + 0.1, t)) }
+}
 
 // ── Quello che si vede. Braccia: [x fuori, y verso la testa, z davanti al petto]
 const POSE = {
@@ -68,15 +88,18 @@ const POSE = {
 /** La posa del corpo in tuffo, mischiata a quella che c'era. `p.tempo` muove braccia e gambe nell'aria. */
 export function posaTuffo(p, d) {
   const T = d.tuffo; if (!T || T.k < 0.002) return p
-  const k = dolce(0, 1, T.k) * (d.caduta ? 1 - dolce(0, 0.22, T.fine ?? 0) : 1), /* a terra ci pensa la caduta, ma si parte da qui */ t = p.tempo ?? T.t, forte = limita(-d.vy / 40, 0, 1), P = {}, mix = (f) => { let v = f(POSE.pancia); v += (f(POSE.testa) - v) * T.testa; v += (f(POSE.frena) - v) * T.apre; return v + (f(POSE.piedi) - v) * T.piedi }
+  const giu = d.caduta ? infilato(d) : null, C = T.C, viva = 1 - T.piedi, k = dolce(0, 1, T.k) * (giu ? giu.posa : 1), /* a terra ci pensa la caduta, ma si parte da qui */ t = p.tempo ?? T.t, forte = limita(-d.vy / 40, 0, 1), P = {}, mix = (f) => { let v = f(POSE.pancia); v += (f(POSE.testa) - v) * T.testa; v += (f(POSE.frena) - v) * T.apre; return v + (f(POSE.piedi) - v) * T.piedi }
   for (const n of ['piega', 'bustoAvanti', 'base', 'apre', 'testaS']) P[n] = mix((q) => q[n])
   const larghe = (1 - 0.75 * T.testa) * (1 - T.piedi), trema = (f, s) => forte * (Math.sin(t * f + s) + 0.6 * Math.sin(t * f * 1.73 + 2 * s)) // l'aria scuote le braccia, di testa molto meno
-  P.piega += 2.4 * trema(9, 1) * larghe; const out = { ...p, braccia: { ...p.braccia } }
+  P.piega += 2.4 * trema(9, 1) * larghe + viva * (T.testa * (16 + 30 * C[2]) + (1 - T.testa) * 12 * C[2]); P.apre += viva * T.testa * 0.3 * Math.max(0, C[2] - 0.1); P.bustoAvanti += viva * 11 * C[4]
+  P.testaS += viva * (T.testa * 13 + 11 * C[6]) // di testa si guarda dove si va a finire
+  if (giu) { P.piega += 34 * giu.scalcia * (0.6 + 0.4 * Math.sin(t * 13)); P.apre += 0.3 * giu.scalcia }
+  const out = { ...p, braccia: { ...p.braccia } }
   for (const n in P) { const da = p[n] ?? (n === 'base' ? 1 : 0); out[n] = da + (P[n] - da) * k }
-  out.testaG = (p.testaG ?? 0) * (1 - k) + 26 * T.lato * k; out.testaL = (p.testaL ?? 0) * (1 - k); out.giroSpalle = (p.giroSpalle ?? 0) * (1 - k) + 12 * T.lato * (1 - T.testa) * k
-  for (const n of ['rollio', 'beccheggio', 'raccolta', 'uovo', 'angolazione', 'spigolo', 'spazza', 'alzaS', 'alzaD', 'avanti']) if (p[n]) out[n] = p[n] * (1 - k)
-  out.presa = undefined; out.pattina = null; out.vento = Math.max(p.vento ?? 0, k * limita(0.45 + 0.9 * forte, 0, 1.35))
-  const punta = (f, j) => { const piega = f * T.lato * (1 - T.testa) * (1 - T.piedi), m = [f * mix((q) => q.b[j][0]), mix((q) => q.b[j][1]) + 0.07 * trema(11 + j * 3, f + j) * larghe - 0.3 * piega, mix((q) => q.b[j][2]) + 0.07 * trema(13 + j * 2, 2 * f) * larghe + 0.35 * piega], s = Math.hypot(...m) || 1; return m.map((q) => q / s) }
+  out.testaG = (p.testaG ?? 0) * (1 - k) + (26 * T.lato + viva * (24 * C[5] + 8 * Math.sin(t * 1.3 + T.seme))) * k; out.testaL = (p.testaL ?? 0) * (1 - k); out.giroSpalle = (p.giroSpalle ?? 0) * (1 - k) + (12 * T.lato + viva * 20 * C[3]) * k; for (const [n, s, f] of [['alzaS', 0, 1], ['alzaD', 2.6, -1]]) out[n] = (out[n] ?? 0) * (1 - k) + (giu ? 0.2 * giu.scalcia * Math.max(0, Math.sin(t * 9 + s)) : 0.13 * k * viva * T.testa * Math.max(0, f * C[7])) // una gamba cede, l'altra tiene; nella neve si scalcia
+  for (const n of ['rollio', 'beccheggio', 'raccolta', 'uovo', 'angolazione', 'spigolo', 'spazza', 'avanti']) if (p[n]) out[n] = p[n] * (1 - k)
+  out.presa = undefined; out.pattina = null; out.vento = Math.max(p.vento ?? 0, k * 0.45 + 0.9 * forte + 0.75 * limita((-d.vy - 22) / 28, 0, 1)) // più si va forte più giacca, cinghie e lacci sbattono
+  const punta = (f, j) => { const piega = f * T.lato * (1 - T.testa) * (1 - T.piedi), c = viva * C[f < 0 ? 0 : 1], timone = viva * T.testa * (0.12 + 0.55 * Math.max(-0.15, c) + 0.34 * Math.max(0, f * T.lato) + 0.035 * forte * Math.sin(t * (17 + 3 * j) + f)) * (j ? 1.25 : 1), m = [f * (mix((q) => q.b[j][0]) + timone), mix((q) => q.b[j][1]) + 0.16 * c * (1 - T.testa) + 0.07 * trema(11 + j * 3, f + j) * larghe - 0.3 * piega, mix((q) => q.b[j][2]) + 0.07 * trema(13 + j * 2, 2 * f) * larghe + 0.35 * piega + 0.38 * c * T.testa + 0.3 * timone], s = Math.hypot(...m) || 1; return m.map((q) => q / s) }
   for (const [l, f] of [['S', -1], ['D', 1]]) for (const [n, j] of [['sopra', 0], ['sotto', 1]]) {
     const v = p.braccia[n + l], m = punta(f, j), w = v.map((q, i) => q + (m[i] - q) * k), s = Math.hypot(...w) || 1
     out.braccia[n + l] = w.map((q) => q / s)
@@ -93,21 +116,37 @@ const SU = new THREE.Vector3(0, 1, 0), P0 = new THREE.Vector3(), P1 = new THREE.
 /** I gradi del corpo adesso. */
 export const assetto = (T) => { const a = ASSETTO.pancia + (ASSETTO.testa - ASSETTO.pancia) * T.testa + (ASSETTO.frena - ASSETTO.pancia) * T.apre; return a * (1 - T.piedi) * dolce(0, 1, T.k) }
 /** Dopo colloca(): il corpo intero si stende attorno al bacino. A terra, caduto di testa, quel che resta si scioglie nella caduta. */
-export function giraTuffo(gruppo, d, dt = 0) {
-  const T = d?.tuffo; if (!T) return; let k = 1
-  if (d.caduta) { T.fine = (T.fine ?? 0) + dt; k = 1 - dolce(0, 0.42, T.fine); if (k <= 0) { d.tuffo = null; return } }
+export function giraTuffo(gruppo, d, dt = 0, piedi) {
+  const T = d?.tuffo; if (!T) return; let k = 1, sotto = 0
+  if (d.caduta) { T.fine = (T.fine ?? 0) + dt; const q = infilato(d); k = q.giro; sotto = q.sotto; if (k <= 0) { d.tuffo = null; return } }
   const diritto = k * dolce(0, 1, T.k) * (1 - T.piedi), alto = 0.86; P0.set(0, alto, 0).applyQuaternion(gruppo.quaternion).add(gruppo.position)
   if (diritto > 0) gruppo.quaternion.slerp(Q0.setFromAxisAngle(SU, -d.rotta), diritto) // per aria conta il cielo, non il pendio
-  gruppo.quaternion.multiply(Q0.setFromEuler(E.set(0, 0, -T.lato * 34 * R * (1 - 0.35 * T.testa) * diritto))).multiply(Q1.setFromEuler(E.set(k * assetto(T) * R, 0, 0)))
+  gruppo.quaternion.multiply(Q0.setFromEuler(E.set(0, 0, (-T.lato * 34 * (1 - 0.15 * T.testa) - (d.caduta ? 0 : 9 * T.C[7])) * R * diritto))).multiply(Q1.setFromEuler(E.set((k * assetto(T) + (d.caduta ? 0 : diritto * (7 * T.C[4] + T.testa * 9 * Math.abs(T.lato)))) * R, 0, 0)))
   const vita = T.resto * k + T.fianco * diritto; if (vita) gruppo.quaternion.multiply(Q0.setFromAxisAngle(SU, -vita))
-  gruppo.position.copy(P0.sub(P1.set(0, alto, 0).applyQuaternion(gruppo.quaternion))); gruppo.updateMatrixWorld()
+  const forte = limita(-d.vy / 40, 0, 1) * diritto; if (piedi && !d.caduta && forte > 0.05) piedi.forEach((P, i) => P.quaternion.multiply(Q0.setFromEuler(E.set(0.013 * forte * Math.sin(T.t * 61 + i * 2), 0, 0.016 * forte * Math.sin(T.t * 47 + i * 3))))) // l'aria fa vibrare gli sci
+  P0.y -= sotto; gruppo.position.copy(P0.sub(P1.set(0, alto, 0).applyQuaternion(gruppo.quaternion))); gruppo.updateMatrixWorld()
 }
 
-/** La camera: dietro e un po' sopra, tanto più lontana quanto si va forte. Cambia pos e mira sul posto e torna di quanto allargare il campo, in m/s. */
+/** La camera: a pancia dietro e un po' sopra; di testa gira di lato e scende, così si vede il corpo e non solo gli sci. La mira resta sotto, dove si
+ *  atterra. Cambia pos e mira sul posto e torna di quanto allargare il campo, in m/s. A terra torna dietro con calma: d.vistaTuffo è quanto resta girata. */
 export function inquadraTuffo(d, yaw, x, y, z, pos, mira, dt = 1 / 60) {
-  const T = d.tuffo; if (!T || d.caduta) return 0; const k = dolce(0, 1, T.k) * (1 - 0.75 * dolce(0, 1, T.piedi)), giu = Math.max(0, -d.vy), forte = limita((giu - 10) / 40, 0, 1)
-  const fx = Math.sin(yaw), fz = -Math.cos(yaw), die = 4.7 + 1.1 * forte, su = 2.7 + 1.3 * forte + 0.8 * T.testa, c = y + 0.86
-  P0.set(x - fx * die, c + su, z - fz * die); P1.set(x + fx * (1.6 - 0.8 * T.testa), c - 1.1 - 1.7 * forte - 0.8 * T.testa, z + fz * (1.6 - 0.8 * T.testa))
+  const T = d.tuffo, volo = T && !d.caduta; if (!volo) return d.vistaTuffo ? (gira(d, 0, x, z, pos, mira, dt, 1.7), 0) : 0
+  const M = d.mondo, k = dolce(0, 1, T.k) * (1 - 0.75 * dolce(0, 1, T.piedi)), giu = Math.max(0, -d.vy), forte = limita((giu - 10) / 40, 0, 1), q = T.testa, arriva = 1 - limita((T.manca ?? 4) / 1.1, 0, 1)
+  const fx = Math.sin(yaw), fz = -Math.cos(yaw), mix = (a, b) => a + (b - a) * q, die = mix(4.7 + 1.1 * forte, 4.7 + 0.7 * forte), su = mix(2.7 + 1.3 * forte, 1.35 + 0.5 * forte + 0.9 * arriva), c = y + 0.86
+  P0.set(x - fx * die, c + su, z - fz * die); P1.set(x + fx * mix(1.6, 0.8), c - mix(1.1 + 1.7 * forte, 1.9 + 0.8 * forte), z + fz * mix(1.6, 0.8))
   const f = 1 - Math.exp(-dt * 9), resta = (a) => giu * dt * (1 - Math.min(1, a)) / Math.max(0.01, Math.min(1, a)); P0.y -= resta(f * 1.6); P1.y -= resta(f * 2.2) // la camera insegue: senza questo, a sessanta metri al secondo chi cade esce dal quadro
-  pos.lerp(P0, k); mira.lerp(P1, k); return k * giu * 0.36
+  pos.lerp(P0, k); mira.lerp(P1, k)
+  // da che parte: dove il terreno sta più basso, e lontano da alberi e massi; se non c'è posto si resta dietro
+  const posto = (l) => { const s = Math.sin(LATO * l), co = Math.cos(LATO * l), vx = -fx * die, vz = -fz * die, X = x + vx * co - vz * s, Z = z + vx * s + vz * co, h = M?.altezza?.(X, Z) ?? -1e9; return [c + su - h, c + su - h < 14 && (c + su - h < 0.8 || !!M?.urto?.(X, Z) || !!M?.urto?.((X + x) / 2, (Z + z) / 2))] }
+  if (q < 0.05) T.da = 0
+  if (!T.da && q >= 0.05) { const a = posto(1), b = posto(-1); T.da = a[1] !== b[1] ? (a[1] ? -1 : 1) : Math.abs(a[0] - b[0]) > 1 ? (a[0] > b[0] ? 1 : -1) : T.seme % 2 < 1 ? 1 : -1 }
+  gira(d, T.da && !posto(T.da)[1] ? T.da * LATO * dolce(0, 1, q) * (1 - T.piedi) : 0, x, z, pos, mira, dt, 2.6)
+  return k * giu * 0.36
+}
+const LATO = 1.02 // radianti: quasi sessanta gradi
+/** Gira camera e mira attorno a chi cade, con calma. */
+function gira(d, va, x, z, pos, mira, dt, w) {
+  const V = (d.vistaTuffo ??= new Molla(2.6)); if (!V.x) V.metti([0]); const a = V.va([va], dt, w)[0], s = Math.sin(a), c = Math.cos(a)
+  if (!va && Math.abs(a) < 0.004 && Math.abs(V.v[0]) < 0.004) { d.vistaTuffo = null; return }
+  for (const p of [pos, mira]) { const vx = p.x - x, vz = p.z - z; p.x = x + vx * c - vz * s; p.z = z + vx * s + vz * c }
 }

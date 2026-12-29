@@ -4,11 +4,11 @@
 // Funzioni pure, provate in prove/atterraggi.mjs: niente orologi, niente scena, niente caso.
 import { limita } from './corpo.js'
 import { cadi } from './caduta.js'
-import { diTesta } from './tuffo.js'
+import { diTesta, pianta } from './tuffo.js'
 
 const g = 9.81, liscio = (a, b, v) => { const t = limita((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) }
 /** Di testa ci si pianta e le gambe passano sopra: è lo scorpione di src/caduta.js, che parte da come si arriva. */
-function giuDiTesta(d, grave) { const suo = d.modo; d.modo ??= 'scorpione'; const giu = cadi(d, 'atterraggio', undefined, grave); d.modo = suo; return giu }
+function giuDiTesta(d, grave) { const suo = d.modo, H = pianta(d); d.modo ??= H ? 'faccia' : 'scorpione'; const giu = cadi(d, 'atterraggio', undefined, grave); d.modo = suo; if (giu && H) { d.caduta.pianta = H; d.v *= 0.15 } return giu } // nella neve fonda ci si infila e si resta lì a scalciare
 /** Quanto resiste la neve: metri al secondo quadrato persi per ogni metro di affondo. */
 const DURA = { ghiaccio: 4e5, battuta: 1.6e5, soffice: 95 }
 /** Sotto questa velocità contro la neve (m/s) non è un atterraggio, è una gobba. */
