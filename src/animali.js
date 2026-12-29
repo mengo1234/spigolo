@@ -11,7 +11,6 @@ import { Disegno, scaricaAnimale } from './animali-disegno.js'
 import { SPECIE, TERRA, CIELO, PALCO } from './animali-specie.js'
 import { Tracce, Ombre, IMPRONTA as I } from './animali-tracce.js'
 import { Crollo } from './animali-crollo.js'
-import { FeriteAnimali } from './animali-ferite.js'
 import { Voci } from './animali-voci.js'
 import { Branco } from './animali-branco.js'
 import { inPiazza } from './lago-ghiaccio.js'
@@ -31,7 +30,7 @@ export class Animali {
     this.mondo = mondo; this.libero = libero; this.occupa = occupa; this.feste = feste; this.vivi = []; this.uccelli = []; this.gruppi = []; this.t = 0; this.sangue = true; this.notte = 0; this.attivo = true; this.quieto = false
     this.fondoOra = 0; this.suolo = (x, z) => mondo.altezza(x, z); this.affonda = () => this.fondoOra; this.me = { x: 1e9, y: 0, z: 1e9, v: 0, rotta: 0 }; this.lontanoDaPista = 0; this.tregua = 40; this.branchi = []
     const sole = mondo.volta?.material.uniforms?.uSole?.value ?? new THREE.Vector3(-0.56, 0.47, 0.68).normalize()
-    this.disegno = new Disegno(mondo.scena); this.ferite = new FeriteAnimali(mondo.scena); this.tracce = new Tracce(mondo.scena, sole, this.suolo); this.ombre = new Ombre(mondo.scena, this.suolo); this.sp = new Spruzzi(mondo.scena, sole, 320); { const m = this.sp.m.material; m.uniforms.uLuce = this.luceNeve = { value: 1 }; m.fragmentShader = m.fragmentShader.replace('uniform sampler2D mappa;', 'uniform sampler2D mappa; uniform float uLuce;').replace('vec4(c,a)', 'vec4(c*uLuce,a)') } this.sole0 = mondo.sole?.intensity || 1; // la neve alzata dalle zampe si spegne col sole: di notte non fa puntini bianchi
+    this.disegno = new Disegno(mondo.scena); this.tracce = new Tracce(mondo.scena, sole, this.suolo); this.ombre = new Ombre(mondo.scena, this.suolo); this.sp = new Spruzzi(mondo.scena, sole, 320); { const m = this.sp.m.material; m.uniforms.uLuce = this.luceNeve = { value: 1 }; m.fragmentShader = m.fragmentShader.replace('uniform sampler2D mappa;', 'uniform sampler2D mappa; uniform float uLuce;').replace('vec4(c,a)', 'vec4(c*uLuce,a)') } this.sole0 = mondo.sole?.intensity || 1; // la neve alzata dalle zampe si spegne col sole: di notte non fa puntini bianchi
     this.voci = new Voci(); this.sp.m.userData.senzaPiede = true
     this.boccone = new THREE.Mesh(new THREE.CapsuleGeometry(0.017, 0.12, 4, 10), new THREE.MeshStandardMaterial({ color: 0x7a2f1c, roughness: 0.45 })); this.boccone.visible = false; this.boccone.userData.senzaPiede = true; mondo.scena.add(this.boccone)
     this.semina(); PALCO.animali = this
@@ -104,7 +103,7 @@ export class Animali {
   // ───────── Accendere e spegnere
   nuovo(n, x, z, r, g) {
     const X = this.disegno.specie.get(n), S = SPECIE[n], femmina = r() < 0.62
-    const b = { nome: n, S, X, g, x, z, y: this.suolo(x, z), rotta: r() * 6.283, v: 0, vuole: 0, verso: 0, stato: 'pascola', t: r() * 3, dura: 3 + 5 * r(), k: 0.92 + 0.14 * r(), tinta: (r() - 0.5) * 0.24, D: 1e9, vivo: true, giu: false, vita: S.vita, ferite: null, perde: 0, muore: 0, goccia: 0, fondo: 0.05, sguardo: 0, riposo: .06 + .04 * r(), attesa: 0, fiato: r() * 3, base: r() * 6.283, mx: x, mz: z, rx: 0, presto: 0, roccia: 0, salto: 0, ritardo: 0.1 + 0.6 * r(), nascosto: false, senza: 0, crollo: null, pozza: -1, affanno: 0, andatura: 'passo' }
+    const b = { nome: n, S, X, g, x, z, y: this.suolo(x, z), rotta: r() * 6.283, v: 0, vuole: 0, verso: 0, stato: 'pascola', t: r() * 3, dura: 3 + 5 * r(), k: 0.92 + 0.14 * r(), tinta: (r() - 0.5) * 0.24, D: 1e9, vivo: true, giu: false, vita: S.vita, ferita: new Float32Array(4), sangue: 0, perde: 0, muore: 0, goccia: 0, fondo: 0.05, sguardo: 0, riposo: .06 + .04 * r(), attesa: 0, fiato: r() * 3, base: r() * 6.283, mx: x, mz: z, rx: 0, presto: 0, roccia: 0, salto: 0, ritardo: 0.1 + 0.6 * r(), nascosto: false, senza: 0, crollo: null, pozza: -1, affanno: 0, andatura: 'passo' }
     if (X.F.uccello) { b.C = new Volatile(X.O, b.k); b.C.posa(x, z, b.rotta, b.y); return b }
     b.C = new Corpo(X.O, b.k)
     if (n === 'cervo' && femmina && g?.lista.length) { b.k *= 0.86; b.C.k = b.k; b.C.corna = 0; b.C.collo = 0.8; b.tinta += 0.05 } else if (n === 'capriolo' && (femmina || r() < 0.5)) b.C.corna = 0; else if (n === 'stambecco' && femmina && g?.lista.length) { b.k *= 0.78; b.C.k = b.k; b.C.corna = 0.45; b.C.collo = 0.88 } else if (n === 'camoscio' && femmina) { b.k *= 0.93; b.C.k = b.k; b.C.corna = 0.85 }
@@ -124,7 +123,7 @@ export class Animali {
   }
   /** Attorno a un rifugio, un punto dove posarsi fuori da muri, tavoli e gente: si allarga finché lo trova. */
   postoLibero(g, largo, r) { for (let k = 0; k < 60; k++) { const a = r() * 6.283, d = Math.sqrt(r()) * (largo + k * 0.35), x = g.x + Math.cos(a) * d, z = g.z + Math.sin(a) * d; if (!this.mondo.urto(x, z) && this.margine(x, z) < -1) return [x, z] } return [g.x, g.z] }
-  spegni(g) { g.acceso = false; for (const b of g.lista) { this.ferite.lava(b); const L = b.X.F.uccello ? this.uccelli : this.vivi, i = L.indexOf(b); if (i >= 0) L.splice(i, 1); if (!b.vivo) g.n = Math.max(0, g.n - 1) } g.lista.length = 0; if (g.x0 !== undefined) { g.x = g.x0; g.z = g.z0 } }
+  spegni(g) { g.acceso = false; for (const b of g.lista) { const L = b.X.F.uccello ? this.uccelli : this.vivi, i = L.indexOf(b); if (i >= 0) L.splice(i, 1); if (!b.vivo) g.n = Math.max(0, g.n - 1) } g.lista.length = 0; if (g.x0 !== undefined) { g.x = g.x0; g.z = g.z0 } }
 
   // ───────── Come sentono
   /** Un rumore o una paura in (x, z): chi è entro r scappa da lì, chi è più lontano alza la testa. */
@@ -155,7 +154,7 @@ export class Animali {
     for (let i = this.vivi.length - 1; i >= 0; i--) { const b = this.vivi[i]; if (b.stato !== 'attore' && !b.branco?.guidato) this.uno(b, dt) }
     for (const b of this.uccelli) this.vola(b, dt)
     for (const q of this.branchi) if (!q.guidato) q.passo(dt)
-    this.ferite.passo(dt, this.suolo); this.lupiInGiro(dt); this.sp.aggiorna(dt, this.occhio)
+    this.lupiInGiro(dt); this.sp.aggiorna(dt, this.occhio)
   }
   /** Fuori pista a lungo, o quando fa buio, un branco ti segue da lontano: non attacca, ti accompagna. */
   lupiInGiro(dt) {
@@ -383,25 +382,22 @@ export class Animali {
     const b = rif?.C ? rif : this.vicino(x, y, z); if (!b || !b.vivo || b.nome === 'cane' || b.magica) return
     x ??= b.x; z ??= b.z; const l = Math.hypot(vx, vz) || 1, da = come === 'sparo' ? 60 : 8, fx = b.x - vx / l * da, fz = b.z - vz / l * da
     if (come === 'palla') return b.X.F.uccello ? void (b.g.vola = 20) : this.fuggi(b, fx, fz)
-    if (b.X.F.uccello) { this.apri(b, x, y ?? b.y, z, vx, vz, come); return this.abbatti(b, vx, vz, come) }
-    const C = b.C; y ??= b.y + C.O.anca * b.k; const q = parte ?? this.parteDi(b, x, y, z); this.apri(b, x, y, z, vx, vz, come)
-    const colpo = giu === true || b.ferite?.apre ? 9 /* col fianco aperto non si scappa */ : giu === false ? 0 : q === 'testa' || q === 'cuore' || q === 'collo' ? 9 : b.S.peso < 8 ? 9 : 1; b.vita -= come === 'scontro' ? 0 : b.perde > 0 && giu !== false ? 9 : colpo
+    if (b.X.F.uccello) { this.apri(b, x, y ?? b.y, z); return this.abbatti(b, vx, vz, come) }
+    const C = b.C; y ??= b.y + C.O.anca * b.k; const q = parte ?? this.parteDi(b, x, y, z); this.apri(b, x, y, z)
+    const colpo = giu === true ? 9 : giu === false ? 0 : q === 'testa' || q === 'cuore' || q === 'collo' ? 9 : b.S.peso < 8 ? 9 : 1; b.vita -= come === 'scontro' ? 0 : b.perde > 0 && giu !== false ? 9 : colpo
     if (b.vita <= -4 || colpo >= 9) return this.abbatti(b, vx, vz, come)
     if (come === 'scontro') return this.fuggi(b, fx, fz)
     // ferito: zoppica, perde sangue, e se è grave non va lontano
     if (q === 'zampa') { b.zoppa = 1; let i = 0, m = 9; for (let k = 0; k < 4; k++) { const p = C.piedi[k], d = Math.hypot(p.x - x, p.z - z); if (d < m) { m = d; i = k } } C.zoppa = i; b.perde = 0.6 } else { b.perde = 1; b.zoppa = 0.6; C.zoppa = 1; b.muore = (b.S.vita > 1 ? 16 : 6) + 8 * Math.random() }
-    b.stato = 'x'; this.fuggi(b, fx, fz); if (b.g) for (const p of b.g.lista) if (p !== b && !p.scossa) { p.mx = fx; p.mz = fz; p.scossa = p.ritardo }
+    b.sangue = this.sangue ? 0.35 : 0; b.stato = 'x'; this.fuggi(b, fx, fz); if (b.g) for (const p of b.g.lista) if (p !== b && !p.scossa) { p.mx = fx; p.mz = fz; p.scossa = p.ritardo }
     vivo.manda('animale', { specie: b.nome, stato: 'ferito', x: b.x, z: b.z, rif: b, come })
   }
   parteDi(b, x, y, z) { const q = b.C.P, d = (i) => Math.hypot(q[i * 3] - x, q[i * 3 + 1] - y, q[i * 3 + 2] - z), h = b.C.O.anca * b.k; if (d(K.testa) < 0.24 * h) return 'testa'; if (d(K.collo2) < 0.2 * h) return 'collo'; if (y < b.y + 0.55 * h) return 'zampa'; return d(2) < 0.36 * h ? 'cuore' : 'corpo' }
-  /** Lo sparo o lo scoppio che va a segno, prima del fatto «colpito» (azione.js): il punto vero, gli schizzi, la carne. Vero se ci ha pensato lui. */
-  ferisce(rif, e, sangue) {
-    this.ferite.sangue = sangue; const b = rif?.C ? rif : null; if (!b?.vivo || !this.sangue) return !!b; b.appena = this.t; return this.ferite.colpo(b, { ...e, parteVera: b.X.F.uccello ? 'corpo' : this.parteDi(b, e.x, e.y, e.z) }, sangue)
-  }
-  /** Le gocce attorno; la ferita sul pelo, se non l'ha già fatta ferisce(). */
-  apri(b, x, y, z, vx, vz, come) {
-    if (!this.sangue || come === 'scontro') return; if (b.appena !== this.t) this.ferite.colpo(b, { x, y, z, vx, vz, come, forza: 0.6, dist: 30 }, this.ferite.sangue)
-    for (let k = 0; k < 7; k++) { const a = Math.random() * 6.283, d = Math.random() * 0.7; this.tracce.metti(I.goccia, b.x + Math.cos(a) * d, b.z + Math.sin(a) * d, 0.02 + 0.05 * Math.random(), a, 0.9) }
+  /** La ferita resta sul pelo nel punto giusto: dal mondo alle misure del modello, seguendo l'osso più vicino. */
+  apri(b, x, y, z) {
+    if (!this.sangue || b.ferita[3]) return; const C = b.C, q = C.P, R = C.R, r = C.O.r; let m = 1e9, i = 0; for (let k = 0; k < 31; k++) { if (k === 30 || k > 5 && k < 12) continue; const d = (q[k * 3] - x) ** 2 + (q[k * 3 + 1] - y) ** 2 + (q[k * 3 + 2] - z) ** 2; if (d < m) { m = d; i = k } }
+    const dx = x - q[i * 3], dy = y - q[i * 3 + 1], dz = z - q[i * 3 + 2], o = i * 9, h = C.O.anca; for (let j = 0; j < 3; j++) b.ferita[j] = r[i * 3 + j] + (R[o + j * 3] * dx + R[o + j * 3 + 1] * dy + R[o + j * 3 + 2] * dz) / b.k
+    b.ferita[3] = 0.10 * h + 0.02; b.sangue = 0.6; for (let k = 0; k < 7; k++) { const a = Math.random() * 6.283, d = Math.random() * 0.7; this.tracce.metti(I.goccia, b.x + Math.cos(a) * d, b.z + Math.sin(a) * d, 0.02 + 0.05 * Math.random(), a, 0.9) }
   }
   abbatti(b, vx, vz, come) {
     b.vita = 0; vivo.manda('animale', { specie: b.nome, stato: 'morto', x: b.x, z: b.z, rif: b, come }); const l = Math.hypot(vx, vz) || 1, s = Math.min(3.2, l * 0.02 + 0.5) * Math.min(1.6, 14 / (b.S.peso + 8) + 0.35)
@@ -418,7 +414,7 @@ export class Animali {
     const c = b.crollo; if (!c) return; if (b.ruzzola && c.t > b.ruzzola && (c.fermo || c.andatura < 0.9 || c.t > 3.5)) return this.rialza(b)
     b.C.ringhio *= 1 - Math.min(1, dt * 2); b.C.agguato *= 1 - Math.min(1, dt * 5); if (c.passo(dt)) { b.x = b.C.x; b.z = b.C.z; b.y = this.suolo(b.x, b.z); b.rotta = b.C.rotta; if (c.andatura > 0.5 && c.t > 0.25 && (b.solco -= c.andatura * dt) < 0 && b.D < 90) { b.solco = 0.34; const v = c.v; this.tracce.metti(I.solco, b.x, b.z, 0.30 * b.C.O.anca * b.k + 0.1, Math.atan2(v[0], v[2]), 0.6); this.sp.lancia(b.x, b.y + 0.1, b.z, v[0] * 0.5, 0.8, v[2] * 0.5, 0.18, NUVOLA, b.y, 0.7) } }
     // il sangue scalda la neve e si allarga piano
-    if (this.sangue && !b.ferite && (b.perde > 0 || b.vita <= 0) && !b.ruzzola && c.t > 0.8 && b.t < 26) { const h = b.C.O.anca * b.k; if (b.pozza < 0) { if (c.andatura < 0.4) { const i = 6; b.pozza = this.tracce.metti(I.pozza, b.C.P[i], b.C.P[i + 2], 0.06, b.base, 1); b.pozzaT = 0 } } else if (this.tracce.B.getY(b.pozza) === I.pozza) { b.pozzaT += dt; this.tracce.allarga(b.pozza, h * (0.12 + 0.34 * morbido(Math.min(1, b.pozzaT / 20)))) } }
+    if (this.sangue && b.ferita[3] && c.t > 0.8 && b.t < 26) { const h = b.C.O.anca * b.k; if (b.pozza < 0) { if (c.andatura < 0.4) { const i = 6; b.pozza = this.tracce.metti(I.pozza, b.C.P[i], b.C.P[i + 2], 0.06, b.base, 1); b.pozzaT = 0 } } else if (this.tracce.B.getY(b.pozza) === I.pozza) { b.pozzaT += dt; this.tracce.allarga(b.pozza, h * (0.12 + 0.34 * morbido(Math.min(1, b.pozzaT / 20)))) } b.sangue = Math.min(0.9, b.sangue + dt * 0.03) }
   }
   /** Era solo un ruzzolone (src/urti.js): si tira su da accucciato e scappa. */
   rialza(b) { b.vivo = true; b.giu = false; b.crollo = null; b.ruzzola = 0; b.stato = 'x'; b.C.posa(b.x, b.z, b.rotta); b.C.accucciato = 1; b.alza = 0.9; b.v = 0; this.sp.lancia(b.x, b.y + 0.2, b.z, 0, 0.8, 0, 0.3, NUVOLA, b.y, 0.7); this.fuggi(b, ...b.via) }
@@ -446,10 +442,10 @@ export class Animali {
       // Se la camera si gira, riprendi già al primo quadro con la posa
       // corrente, prima di scrivere sia le ossa che le ombre a terra.
       if (b.senza) this.recupera(b)
-      D.metti(b.X, b.C, d, b.tinta, this.sangue ? b.ferite : null); this.ombreDi(b, d); if (b.preso) { const o = this.boccone; o.visible = true; o.position.set(b.C.muso[0] - 0.02 * Math.sin(b.rotta), b.C.muso[1] - 0.008, b.C.muso[2] - 0.02 * Math.cos(b.rotta)); o.rotation.set(0, b.rotta, Math.PI / 2) }
+      D.metti(b.X, b.C, d, b.tinta, this.sangue ? b.sangue : 0, this.sangue ? b.ferita : undefined); this.ombreDi(b, d); if (b.preso) { const o = this.boccone; o.visible = true; o.position.set(b.C.muso[0] - 0.02 * Math.sin(b.rotta), b.C.muso[1] - 0.008, b.C.muso[2] - 0.02 * Math.cos(b.rotta)); o.rotation.set(0, b.rotta, Math.PI / 2) }
     }
     if (this.attivo) { for (const b of this.vivi) if (!b.nascosto) metti(b, VISTA); for (const b of this.uccelli) metti(b, b.nome === 'aquila' ? 900 : 200) }
-    const v = D.U.uVento?.value; if (v) v.w = t; if (D.U.uBrilla) D.U.uBrilla.value = this.notte; const luce = this.mondo.sole?.intensity; this.luceNeve.value = luce >= 0 ? limita(0.12 + 0.88 * luce / this.sole0, 0.12, 1) : 1; D.finisci(); this.ombre.finisci(); if (this.eraSangue && !this.sangue) { this.tracce.pulisci(); this.ferite.via() } this.eraSangue = this.sangue; this.tracce.aggiorna()
+    const v = D.U.uVento?.value; if (v) v.w = t; if (D.U.uBrilla) D.U.uBrilla.value = this.notte; const luce = this.mondo.sole?.intensity; this.luceNeve.value = luce >= 0 ? limita(0.12 + 0.88 * luce / this.sole0, 0.12, 1) : 1; D.finisci(); this.ombre.finisci(); if (this.eraSangue && !this.sangue) this.tracce.pulisci(); this.eraSangue = this.sangue; this.tracce.aggiorna()
   }
 }
 export { TERRA, CIELO, SPECIE }

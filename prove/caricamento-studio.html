@@ -1,0 +1,49 @@
+<!doctype html><meta charset=utf8><base href="../"><link rel=stylesheet href=/src/stile.css><style>body{margin:0;overflow:hidden;background:#222}canvas{display:block;position:static!important}</style><canvas id=c></canvas>
+<script type=module>
+// Le figure del caricamento: i personaggi veri del gioco, in posa, da soli e col fondo trasparente. Le disegna strumenti/caricamento-disegni.py; si usa con prove/spigolo-pose.mjs
+import * as THREE from 'three'
+import '../src/scena.js'
+import { luceStudio } from '/prove/luce-studio.js'
+import { Sciatore, posaIdeale, BRACCIA } from '../src/sciatore.js'
+import { trame } from '../src/sostanze.js'
+import { Compagnia } from '../src/attori.js'
+import { Comparsa } from '../src/comparse.js'
+import { Persone } from '../src/persone.js'
+import { apriSarto } from '../src/sarto-fuori.js'
+import { PERSONE } from '../src/personaggi.js'
+import { BombaParla } from '../src/bocca-parla.js'
+import { Tuo } from '../src/gesti-vivi.js'
+import * as K from '../src/persone-corpo.js'
+apriSarto(); const r = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), antialias: true, preserveDrawingBuffer: true }); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.toneMapping = THREE.CustomToneMapping; r.toneMappingExposure = 0.8; r.setPixelRatio(1)
+const A = { r, scena: new THREE.Scene() }; luceStudio(A); const s = A.scena, c = new THREE.PerspectiveCamera(24, 1, 0.05, 500); A.volta.visible = false
+Object.assign(A.sole.shadow.camera, { left: -2, right: 2, top: 2.6, bottom: -1.4 }); A.sole.shadow.camera.updateProjectionMatrix(); A.sole.shadow.mapSize.set(4096, 4096)
+const contro = new THREE.DirectionalLight('#ff7ac8', 5), riempi = new THREE.DirectionalLight('#6f7dff', 1.1); s.add(contro, contro.target, riempi, riempi.target)
+trame(); await trame().userData.pronto; let seme = 7; Math.random = () => { seme = (seme * 16807) % 2147483647; return seme / 2147483647 }
+const mondo = { scena: s, sole: A.sole, altezza: () => 0, quota: () => 0, normale: (x, z, v) => (v?.set ? v.set(0, 1, 0) : new THREE.Vector3(0, 1, 0)), urto: () => null, segni: { qui: [] } }
+await K.carica(); await K.caricaTrame(); mondo.persone = new Persone(mondo, 'alta'); const tu = new Sciatore('tu'); await tu.pronto; s.add(tu.gruppo); tu.dettaglio?.(0)
+const bomba = new BombaParla(tu); await bomba.prepara(); const C = new Compagnia(mondo), dt = 1 / 60, dormi = (ms) => new Promise((k) => setTimeout(k, ms)), V = (...a) => new THREE.Vector3(...a)
+const tutti = mondo.persone, viste = [], punto = V(), io = { x: 0, z: 0, occhio: (v) => v.copy(punto), fronte: (v) => v.set(0, 0, 1), petto: (v) => v.copy(punto).setY(1.3) }
+/** Q: { chi, giro (gradi: 0 = di fronte), gesto, dura, u, cosa, riposo, umore, sguardo: [x, y, z], alta, basso, posa (solo Bomba), sole: gradi } → immagine alta H */
+window.figura = async (Q, W, H) => {
+  seme = Q.seme ?? 11; const g = (Q.giro ?? 0) * Math.PI / 180, mio = Q.chi === 'bomba'; for (const a of C.attori.values()) a.s.gruppo.visible = false; tu.gruppo.visible = mio
+  punto.set(...(Q.sguardo ?? [0, 1.6, 6])); const alto = Q.alta ?? 2, basso = Q.basso ?? 0.55, D = 7, mezza = (alto - basso) / 2; c.fov = 2 * Math.atan(mezza / D) * 180 / Math.PI; c.aspect = W / H; c.position.set(Q.x ?? 0, basso + mezza - (Q.sotto ?? 0.5), D); c.lookAt(Q.x ?? 0, basso + mezza, 0); c.updateProjectionMatrix(); c.updateMatrixWorld()
+  const so = (Q.sole ?? -50) * Math.PI / 180; A.sole.position.set(Math.sin(so) * 30, 26, Math.cos(so) * 30); A.sole.target.position.set(0, 1, 0); contro.position.set(-Math.sin(so) * 30, 12, -18); riempi.position.set(-Math.sin(so) * 20, 4, 20); for (const l of [A.sole, contro, riempi]) l.target.updateMatrixWorld()
+  for (const q of viste.splice(0)) q.spegni()
+  if (Q.gente) { // la gente del gioco (src/persone-guardaroba.js): uno per volta, col suo gesto
+    const G = new THREE.Group(); s.add(G); G.rotation.y = g; const q = tutti.gruppo({ G, nome: 'posa', musica: !!Q.musica, seme: seme, gente: [{ x: 0, z: 0, giro: 0, fa: 'sta', ...Q.gente }] }), eroe = { x: 0, y: 0, z: 30 }; tutti.fretta = true
+    const t0 = performance.now(); let n = 0; while (performance.now() - t0 < 40000) { tutti.passo(dt, c, eroe); const p = q.gente[0]; if (q.pronto && p.maglie[0] && p.liv === 0 && p.mix >= 1 && ++n > (Q.t ?? 2) * 60) break; if (n % 20 === 0) await dormi(4) }
+    if (!q.pronto) throw new Error('la persona non nasce'); tutti.gruppi.splice(tutti.gruppi.indexOf(q), 1); viste.push(q) }
+  else if (Q.krampus) { // src/krampus-corpo.js: finché non è su main ci vuole il ramo di chi lo fa
+    const { KrampusCorpo } = await import(/* @vite-ignore */ '/src/krampus-corpo.js'.slice(0)), k = await KrampusCorpo.nasce(Q.krampus, mondo); s.add(k.gruppo); k.gruppo.rotation.y = g; k.suona = () => {}; viste.push({ spegni: () => s.remove(k.gruppo) })
+    for (let t = 0; t < 0.9; t += dt) { const P = k.P; P.azzera(); P.by = -0.12; P.gira('Spine', 12); P.gira('Spine1', 7); P.gira('Head', -14, 6, 4); P.avanti(); P.piede('L', 0.22, 0, 0.16, 18); P.piede('R', -0.22, 0, -0.12, -24); const M = Q.mani ?? [[0.46, 1.5, 0.42], [-0.46, 1.34, 0.46]]; P.mano('L', ...M[0]); P.mano('R', ...M[1]); P.dita('L', 0.42, 0.3, 0.2); P.dita('R', 0.42, 0.3, 0.2); P.avanti(); k.passo(dt, 2, { apri: Q.apri ?? 0.6 }) } await dormi(1500) }
+  else if (mio) { const T = new Tuo('bomba'); let q; for (let i = 0; i < 120; i++) { bomba.passo(dt, null, Q.umore, { scena: true, riga: null, freddo: 0.2, fatica: 0 }); q = T.posa({ ...posaIdeale(0), piega: 12, bustoAvanti: 3, rotta: 0 }, 1, dt, { detto: null, umore: Q.umore, riga: null, tocca: false, neutre: BRACCIA }) } if (Q.scia != null) q = posaIdeale(Q.scia); Object.assign(q, Q.posa ?? {}); q.tempo = 1; tu.applica(q); tu.colloca(0, 0, mondo, Math.PI + g, 0); for (const b of tu.bastoni) b.visible = Q.bastoni !== false; for (const p of tu.piedi) p.userData.sci.visible = Q.sci !== false; await dormi(300); tu.applica(q); tu.colloca(0, 0, mondo, Math.PI + g, 0) }
+  else { const P = new Comparsa(PERSONE[Q.chi], { rotta: Math.PI + g, guarda: { x: punto.x, y: punto.y, z: punto.z }, sci: false, bastoni: Q.bastoni ?? 'no', cosa: Q.cosa ?? null, riposo: Q.riposo }); P.senti(Q.umore); C.di(P.chi); const t0 = performance.now(); while (!C.di(P.chi).pronto && performance.now() - t0 < 60000) await dormi(40)
+    const n = 200; for (let i = 0; i < n; i++) { if (Q.gesto && i === 60) P.fai(Q.gesto, Q.dura ?? 3); if (Q.gesto && P.gesto && P.gesto.t / P.gesto.dura > (Q.u ?? 0.5)) P.gesto.t -= dt; P.passo(dt); C.passo(dt, [P], c, io, 4); if (i % 50 === 0) await dormi(1) } await dormi(200); C.passo(dt, [P], c, io, 4) }
+  r.setSize(W, H, false); await r.compileAsync(s, c); K.aria(1, 0.1, 0, 0.1); K.comune.ossaT.value.needsUpdate = K.comune.tinteT.value.needsUpdate = true; for (let i = 0; i < 3; i++) { r.render(s, c); await dormi(20) }
+  // i vestiti scrivono sulla tela una trasparenza che serve solo a loro: il contorno vero viene dalla differenza fra la foto sul nero e quella sul bianco
+  const foto = (k) => { r.setClearColor(k, 1); r.render(s, c); const o = document.createElement('canvas'); o.width = W; o.height = H; const tela = o.getContext('2d', { willReadFrequently: true }); tela.drawImage(r.domElement, 0, 0); return [o, tela, tela.getImageData(0, 0, W, H)] }, [o, tela, N] = foto('#000'), B = foto('#fff')[2], n = N.data, w = B.data
+  for (let i = 0; i < n.length; i += 4) { const a = 255 - Math.max(0, Math.min(255, (w[i] - n[i] + w[i + 1] - n[i + 1] + w[i + 2] - n[i + 2]) / 3)); n[i + 3] = a; if (a > 0) for (let j = 0; j < 3; j++) n[i + j] = Math.min(255, n[i + j] * 255 / a) }
+  tela.putImageData(N, 0, 0); return o.toDataURL('image/png')
+}
+window.pronto = true
+</script>

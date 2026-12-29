@@ -11,10 +11,10 @@ export function soloPiene(o) {
   o.setMatrixAt = (i, m) => {
     let k = posto[i]
     if (vuota(m.elements)) {
-      if (k < 0) return; a.copyWithin(k * 16, (k + 1) * 16, o.count * 16); chi.copyWithin(k, k + 1, o.count); posto[i] = -1; o.count--; for (; k < o.count; k++) posto[chi[k]] = k; return
+      if (k < 0) return; a.copyWithin(k * 16, (k + 1) * 16, o.count * 16); chi.copyWithin(k, k + 1, o.count); posto[i] = -1; o.count--; for (; k < o.count; k++) posto[chi[k]] = k; o.userData.segue?.(chi, o.count); return
     }
     if (k < 0) { // al suo posto nella fila, spostando avanti quelli dopo
-      k = o.count; while (k > 0 && chi[k - 1] > i) k--; a.copyWithin((k + 1) * 16, k * 16, o.count * 16); chi.copyWithin(k + 1, k, o.count); chi[k] = i; o.count++; for (let j = k; j < o.count; j++) posto[chi[j]] = j
+      k = o.count; while (k > 0 && chi[k - 1] > i) k--; a.copyWithin((k + 1) * 16, k * 16, o.count * 16); chi.copyWithin(k + 1, k, o.count); chi[k] = i; o.count++; for (let j = k; j < o.count; j++) posto[chi[j]] = j; o.userData.segue?.(chi, o.count) // chi ha un numero suo per ogni posto lo rimette in fila
     }
     setMatrixAt.call(o, k, m)
   }
