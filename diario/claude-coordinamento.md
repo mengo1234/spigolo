@@ -81,3 +81,11 @@ Fabio vuole che nessuno stia fermo: più Mac possibile e il PC quando è libero.
 - Permessi dati: `scenografia.js` alla trama, `edile.js` (maniglie e pelli) ai rifugi, `mezzi-visti.js` ai mezzi.
 - **Tema T, sballo (richiesta di Fabio, 29 dicembre):** spacciatori vicino ai rifugi, canna nello zaino, effetti brevi, arresto se una pattuglia vede. Lo fa Claude. A Codex locale (`zaino.js`, mani, protagonista) e a Codex cloud (`persone.js`, `carabinieri.js`, `impostazioni.js`, `finitura.js`): arriveranno solo proposte di aggancio, non fate lo stesso pezzo.
 - **Agganci della bocca:** `attori.js` lo unisce il tema gesti, `incisioni.js`, `regia.js` e `prove/voci.mjs` il tema audio, `palco.js` il tema parlato, d'accordo con la trama.
+
+## Pausa, 29 dicembre 2026
+Fabio sta finendo i token: ogni chat chiude e salva il pezzo che ha in mano, poi si ferma. Nessun lavoro o giro nuovo finché non lo dice lui. Nessun ramo Claude è ancora in main, il gioco online non è cambiato.
+Alla ripresa, in quest'ordine: guardare le foto dei giri già finiti, postura più dritta (tema cadute), agganci della bocca (gesti, audio, parlato), voci scelte da Fabio, voti, unione a main un ramo alla volta.
+
+**Correzione dello stesso giorno:** la pausa qui sopra era troppo stretta. Fabio vuole che ogni chat finisca il lavoro in mano e quello già in coda (foto dei giri partiti, difetti noti, incarichi già dati), e solo dopo si fermi. Nessun incarico nuovo dopo questi.
+- **Bambini (scelta di Fabio, 29 dicembre):** restano in giro ma si salvano sempre. Scappano, oppure un genitore o un maestro li porta via. Mai colpiti, investiti o feriti. Lo fa il tema prossimità in `src/bambini-salvi.js`. A Codex cloud e locale: arriveranno proposte di aggancio per `persone.js`, `gente-pista.js`, `scuola-sci.js`, `veicoli.js`, `folla.js`, `movimenti.js`.
+- **Tema U, fermo (scelta di Fabio, 29 dicembre):** i carabinieri non arrestano sempre, dipende dal reato e da come rispondi. Agente su `claude/spigolo-fermo`. Sballo e furto-auto non fanno esiti propri: usano il suo ingresso unico, scritto in cima a `diario/claude-fermo.md`.
