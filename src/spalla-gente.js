@@ -37,9 +37,10 @@ export const SPALLA = /* glsl */`
 vec3 giro(vec3 v, vec3 h, float a) { float c = cos(a); return v * c + cross(h, v) * sin(a) + h * dot(h, v) * (1. - c); }
 float pesoOsso(float o) { return dot(vec4(lessThan(abs(ossa4 - vec4(o)), vec4(.5))), pesi4); }
 void giraSpalla(vec4 a, vec4 b, vec4 c, vec3 n, inout vec3 t, inout vec3 nn) {
-  float s = position.x < 0. ? 1. : 0., o = 15. + 19. * s, w = pesoOsso(o);
-  if (w < .006 || position.y < 1.1 || pesoOsso(o + 1.) > .002) return; // più giù comanda il gomito
-  int y = int(chi.y + .5), i = int(o) * 3; vec4 b0 = texelFetch(ossaT, ivec2(i, y), 0), b1 = texelFetch(ossaT, ivec2(i + 1, y), 0), b2 = texelFetch(ossaT, ivec2(i + 2, y), 0), g = cella(196 + int(s));
+  if (position.y < 1.1 || position.y > 1.62) return; float s = position.x < 0. ? 1. : 0., o = 15. + 19. * s, w = pesoOsso(o);
+  if (w < .006 || w > .994 && (position.y < 1.30 || abs(position.x) > .40) || pesoOsso(o + 1.) > .002) return; // più giù comanda il gomito
+  vec4 g = cella(196 + int(s)); if (w > .994 && g.w < .1) return; // braccia giù: dove comanda solo il braccio non c'è niente da appiattire
+  int y = int(chi.y + .5), i = int(o) * 3; vec4 b0 = texelFetch(ossaT, ivec2(i, y), 0), b1 = texelFetch(ossaT, ivec2(i + 1, y), 0), b2 = texelFetch(ossaT, ivec2(i + 2, y), 0);
   // A braccio alto il lato di sopra si accorcia: il deltoide si appiattisce contro il collo, e lo fa anche dove comanda solo il braccio, se no lì resta un labbro con la tacca sotto.
   vec3 q = position - g.xyz, asse = normalize(cella(192 + int(s)).xyz - g.xyz); float l = dot(q, asse); q -= asse * l;
   vec3 su3 = normalize(vec3(0., 1., 0.) - asse * asse.y); float quota = dot(q, su3), sopra = smoothstep(-.01, .05, quota); su3 *= .40 * quota * smoothstep(.02, .06, quota) * smoothstep(.1, .95, g.w) * smoothstep(.125, .04, l) * smoothstep(-.05, .02, l);
@@ -55,8 +56,8 @@ void giraSpalla(vec4 a, vec4 b, vec4 c, vec3 n, inout vec3 t, inout vec3 nn) {
 }// Con le braccia in alto il capo di sopra sale: l'orlo di quattro centimetri, e la manica scopre un po' il polso.
 void saleCapo(vec4 a, vec4 b, vec4 c, float strato, inout vec3 t) {
   if ((chi.x < 14.5 || chi.x > 19.5) && (chi.x < 63.5 || chi.x > 68.5) || strato == 3. || strato == 5. || position.y < .6) return;
-  float s = position.x < 0. ? 1. : 0., al = smoothstep(.05, .95, cella(196 + int(s)).w), av = pesoOsso(16. + 19. * s);
+  float s = position.x < 0. ? 1. : 0., su = cella(196 + int(s)).w, giu = cella(197 - int(s)).w; if (max(su, giu) < .05) return; float al = smoothstep(.05, .95, su), av = pesoOsso(16. + 19. * s);
   if (av > .5) { vec3 v = vec3(.60 - 1.2 * s, -.645, .35) * -.018 * al * smoothstep(.5, .95, av); t += vec3(dot(a.xyz, v), dot(b.xyz, v), dot(c.xyz, v)); return; }
-  float altra = smoothstep(.05, .95, cella(197 - int(s)).w), k = mix(altra, al, smoothstep(-.12, .12, abs(position.x))) * .040 * smoothstep(1.40, 1.06, position.y) * (1. - smoothstep(0., .5, pesoOsso(15. + 19. * s)));
+  float altra = smoothstep(.05, .95, giu), k = mix(altra, al, smoothstep(-.12, .12, abs(position.x))) * .040 * smoothstep(1.40, 1.06, position.y) * (1. - smoothstep(0., .5, pesoOsso(15. + 19. * s)));
   t += vec3(a.y, b.y, c.y) * k;
 }`
