@@ -83,5 +83,7 @@ export class Scia {
   }
   passo(dt, t) { for (const [k, G] of this.getti) if (t - G.t > 0.6) { this.chiudi(G, t); this.getti.delete(k) } }
   aggiorna(x, z) { this.memoria.aggiorna(x, z, this.scesa) }
+  /** Vuota ma presente: la scheda la prepara prima che serva. */
+  scalda() { this.m.visible = true }
   via() { this.memoria.scorda(); this.P.array.fill(0); this.D.array.fill(0); this.P.needsUpdate = this.D.needsUpdate = true; this.testa = 0; this.piena = false; this.getti.clear(); this.celle.clear(); this.g.setDrawRange(0, 0); this.m.visible = false }
 }

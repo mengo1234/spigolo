@@ -12,10 +12,10 @@ export const FASCIA_GLSL = /* glsl */`uniform highp sampler2D uV;
     float f=0., e=0., mio=9., altro=9.;
     for(int i=0;i<${VICINI};i++){ if(i>=n) break; vec4 q=texelFetch(uV,ivec2(2+i,y),0); float t=max(0.,uT-q.w), r=q.z*(1.-.45*exp(-t/.06)), d=length(m-q.xy), w=max(0.,1.-d*d/(2.25*r*r)); w*=w; f+=w; e+=w*t; float v=length(p-q.xy); if(i==0) mio=v; else altro=min(altro,v); }
     float c=0.; // la colatura: parte in mezzo alla fascia, ondeggia, si assottiglia e finisce con una goccia
-    if(goccia){ float t=max(0.,uT-g.z), L=g.x*(1.-exp(-t/g.w)), u=clamp(p.y/max(L,.001),0.,1.), x=p.x-(sin(p.y*19.+o.w)+.45*sin(p.y*47.+o.w*3.)-sin(o.w)-.45*sin(o.w*3.))*.0035, w=g.y*mix(1.15,.55,u), d=length(vec2(x,p.y-clamp(p.y,0.,L)))/(1.5*w), b=length(vec2(x,(p.y-L)*.7))/(1.5*g.y*1.12); c=max(0.,1.-d*d); b=max(0.,1.-b*b); c=max(c*c*(.75+.2*u),b*b); if(c<=0.) return 0.; e+=c*t; }
-    else if(altro<mio-.005) return 0.;
+    if(goccia){ float t=max(0.,uT-g.z), L=g.x*(1.-exp(-t/g.w)), u=clamp(p.y/max(L,.001),0.,1.), x=p.x-(sin(p.y*19.+o.w)+.45*sin(p.y*47.+o.w*3.)-sin(o.w)-.45*sin(o.w*3.))*.0035, w=g.y*mix(1.15,.55,u), d=length(vec2(x,p.y-clamp(p.y,0.,L)))/(1.5*w), b=length(vec2(x,(p.y-L)*.7))/(1.5*g.y*1.12); c=max(0.,1.-d*d); b=max(0.,1.-b*b); c=max(c*c*(.75+.2*u),b*b); e+=c*t; }
+    bool via=goccia?c<=0.:altro<mio-.005; // si esce solo in fondo: chi sta accanto ha bisogno dell'altezza anche qui, se no restano cuciture
     f+=c; eta=e/max(f,.001); float a=clamp(fwidth(f)*.8,.03,.29), k=smoothstep(.30-a,.30+a,f), su=max(0.,f-.30), onda=.5+.5*sin(s.x*17.+2.*sin(s.y*13.))*sin(s.y*21.+1.4*sin(s.x*9.));
-    float alta=1.-exp(-su*mix(.55,1.25,onda)); spesso=smoothstep(0.,.55,alta+.12*k); rilievo=k*(.55*sqrt(min(1.,su/.28))+1.1*alta); return k; }
+    float alta=1.-exp(-su*mix(.55,1.25,onda)); spesso=smoothstep(0.,.55,alta+.12*k); rilievo=k*(.55*sqrt(min(1.,su/.28))+1.1*alta); return via?0.:k; }
 `
 
 export class Fascia {

@@ -117,6 +117,7 @@ export class Azione {
     const d = S.d, vale = this.puo(S); this.S = S; this.A = A; this.t += dt; if (A.suono?.c && this.suoni.s !== A.suono) this.suoni.s = A.suono
     if (vale !== this.vale) { this.vale = vale; if (!vale) this.sospendi(S) }
     if (this.scena?.tu && d) (this.mio ??= new SangueMio(this.sangue)).passo(d, this.scena.tu, (x, z) => this.M.altezza(x, z), dt) // il male delle cadute e di ferisci(): male.js, male-scena.js
+    if (!this.vernice.fatto && this.armi.arma?.id === 'vernice') this.vernice.crea() // appena la prendi: la scheda la prepara prima del primo spruzzo
     this.vernice.passo(dt, vale ? d : null); if (this.M.nevicata?.cade > 0.02) this.vernice.nevica(this.M.nevicata.scesa)
     this.sangue.passo(dt); this.granate.sfuma(dt); this.mozzati.passo(dt); if (!vale || !this.scena) { this.panico.passo(S, dt, 0); if (this.gare.attiva || this.gare.griglia) this.carabinieri.fermo(); return }
     // i gesti del corpo diventano gli stessi comandi del joystick

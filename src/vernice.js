@@ -104,9 +104,9 @@ export function materiaMuri(U) {
     s.uniforms.uF = U.uF; s.uniforms.uT = U.uT; s.uniforms.uV = U.uV ??= { value: null }; s.uniforms.uTinte = { value: NOMI.map((n) => new THREE.Vector3(...TINTE[n])) }
     s.vertexShader = TESTA_V + s.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n vPiano=piano; vCome=come; { vec4 o_=mvPosition; o_.xyz*=1.-min(.2,.012/length(o_.xyz)); gl_Position=projectionMatrix*o_; }')
     s.fragmentShader = `uniform vec3 uTinte[${NOMI.length}];\n` + TESTA_MURI + FASCIA_GLSL + s.fragmentShader.replace('#include <common>', '#include <common>\n' + PELLE_GLSL)
-      .replace('#include <map_fragment>', `float eta_=max(0.,uT-vCome.z), c_=vCome.x>511.?fascia(vPiano.xy,eta_):bagnato(vPiano.xy,eta_); if(c_<.01) discard; diffuseColor=vec4(vernColore(uTinte[int(mod(vCome.x,512.)/32.+.001)],spesso,eta_),smoothstep(.05,.7,c_)*.985); if(mod(vCome.x,32.)>15.5) diffuseColor.a*=smoothstep(1.8,2.6,length(vViewPosition));`)
+      .replace('#include <map_fragment>', `float eta_=max(0.,uT-vCome.z), c_=vCome.x>511.?fascia(vPiano.xy,eta_):bagnato(vPiano.xy,eta_); diffuseColor=vec4(vernColore(uTinte[int(mod(vCome.x,512.)/32.+.001)],spesso,eta_),smoothstep(.05,.7,c_)*.985); if(mod(vCome.x,32.)>15.5) diffuseColor.a*=smoothstep(1.8,2.6,length(vViewPosition));`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=vernRuvida(eta_,spesso);')
-      .replace('#include <normal_fragment_maps>', `{ vec3 a_=dFdx(-vViewPosition), b_=dFdy(-vViewPosition), r1_=cross(b_,normal), r2_=cross(normal,a_); float D_=dot(a_,r1_); vec3 g_=sign(D_)*(dFdx(rilievo)*r1_+dFdy(rilievo)*r2_)*.013*smoothstep(.0085,.0012,fwidth(vPiano.x)+fwidth(vPiano.y)); normal=normalize(abs(D_)*normal-clamp(g_,-1.6*abs(D_),1.6*abs(D_))); }`).replace('#include <aomap_fragment>', '#include <aomap_fragment>\nvernLuce(reflectedLight,1.,eta_);')
+      .replace('#include <normal_fragment_maps>', `{ vec3 a_=dFdx(-vViewPosition), b_=dFdy(-vViewPosition), r1_=cross(b_,normal), r2_=cross(normal,a_); float D_=dot(a_,r1_); vec3 g_=sign(D_)*(dFdx(rilievo)*r1_+dFdy(rilievo)*r2_)*.013*smoothstep(.0085,.0012,fwidth(vPiano.x)+fwidth(vPiano.y)); normal=normalize(abs(D_)*normal-clamp(g_,-1.6*abs(D_),1.6*abs(D_))); if(c_<.01) discard; }`).replace('#include <aomap_fragment>', '#include <aomap_fragment>\nvernLuce(reflectedLight,1.,eta_);')
   }
   m.customProgramCacheKey = () => 'vernice-muri'; return m
 }
@@ -123,7 +123,7 @@ export class Vernice {
     this.s = new THREE.Mesh(z, materiaNeve(this.U)); this.s.frustumCulled = false; this.s.receiveShadow = true; this.s.renderOrder = 3.4; this.s.visible = false; scena.add(this.s)
     this.muri = new SangueMuri(scena, this.U.uF, materiaMuri); this.muri.m.renderOrder = 5.1; this.muri.mondo = mondo; this.muri.tronco = tronco; this.fascia = new Fascia(this.muri, this.muri.U)
   }
-  scalda() { this.U.uF.value ??= forme(); this.muri.scalda(); this.prova = 8; this.m.visible = this.s.visible = true }
+  scalda() { this.U.uF.value ??= forme(); this.muri.scalda(); this.scia?.scalda?.(); this.prova = 8; this.m.visible = this.s.visible = true }
   /** Un nome, un posto in NOMI, o un colore esadecimale (0xff3322): allora la tinta che gli somiglia di più. */
   colore(c) {
     if (typeof c !== 'number') return Math.max(0, NOMI.indexOf(c)); if (c < NOMI.length) return c; const q = new THREE.Color(c), m = Math.max(q.r, q.g, q.b, 1e-4); let k = 0, meno = 9
