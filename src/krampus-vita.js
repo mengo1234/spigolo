@@ -1,5 +1,6 @@
 // Quello che resta attorno a chi ci abita: neve calpestata, neve addossata ai muri, ghiaccioli, pelli tese, stendardi, attrezzi lasciati dove capita, stanze piene.
 // Le capanne stanno in krampus-capanne.js, i salti in krampus-park.js: qui c'è solo il vissuto. Le vie passano dove passa la gente, e niente sta in mezzo.
+import { segno } from './vissuto.js'
 import * as THREE from 'three'
 import { duefacce } from './scultura.js'
 import { PI, caso, gira, box, metti, tronco, curvo, mossa, balla, pallet, gomma, corno, teschio, campanaccio, pelliccia, sasso, corda, colora, ruggine, tornio, velo, fili, ciocche, bidone, nuvole, rumore } from './krampus-cose.js'
@@ -43,15 +44,21 @@ function orme() {
 }
 /** La neve battuta di tutto il villaggio: un foglio solo che segue il terreno, con le sponde, le orme, la cenere vicino al fuoco e la paglia per terra. Origine al fuoco. */
 export function vie(C, K, suolo, [X0, X1, Z0, Z1] = VILLA, O = F, minuzie = true) {
-  const q = 0.075, nx = Math.round((X1 - X0) / q), nz = Math.round((Z1 - Z0) / q), P = [], I = [], id = new Int32Array((nx + 1) * 2).fill(-1), orma = orme(), tinta = []
+  const q = 0.075, nx = Math.round((X1 - X0) / q), nz = Math.round((Z1 - Z0) / q), P = [], I = [], id = new Int32Array((nx + 1) * 2).fill(-1), orma = orme(), tinta = [], velato = [], Pv = [], Iv = [], idv = new Int32Array((nx + 1) * 2).fill(-1)
   const grosso = 8, larghe = new Map(), vicino = (i, j) => { const k = floor(i / grosso) * 8192 + floor(j / grosso); let v = larghe.get(k); if (v === undefined) larghe.set(k, v = battuto(X0 + (floor(i / grosso) + 0.5) * grosso * q, Z0 + (floor(j / grosso) + 0.5) * grosso * q) < 1.35); return v }
-  for (let j = 0; j <= nz; j++) { const r = (j & 1) * (nx + 1), s = ((j + 1) & 1) * (nx + 1); id.fill(-1, r, r + nx + 1)
-    for (let i = 0; i <= nx; i++) { if (!vicino(i, j)) continue; const x = X0 + i * q, z = Z0 + j * q, d = battuto(x, z); if (d > 0.68) continue
+  for (let j = 0; j <= nz; j++) { const r = (j & 1) * (nx + 1), s = ((j + 1) & 1) * (nx + 1); id.fill(-1, r, r + nx + 1); if (!(j & 1)) idv.fill(-1, j & 2 ? nx + 1 : 0, (j & 2 ? nx + 1 : 0) + nx + 1)
+    for (let i = 0; i <= nx; i++) { if (!vicino(i, j)) continue; const x = X0 + i * q, z = Z0 + j * q, d = battuto(x, z); if (d > 0.92) continue
       const o = d < 0.12 ? orma(x, z) : 0, fuoco = hypot(x - F.x, z - F.z), zolle = nuvole(x * 5.5, 1, z * 5.5, 2), sponda = d > -0.1 && d < 0.45 ? sin((d + 0.1) / 0.55 * PI) * (0.080 * max(0, nuvole(x * 1.3, 4, z * 1.3, 2) - 0.38) + 0.045 * max(0, rumore(x * 7.5, 2, z * 7.5) - 0.42)) : 0
-      const h = 0.030 + 0.034 * (zolle - 0.5) + 0.018 * (rumore(x * 13, 3, z * 13) - 0.5) - 0.026 * o * (1 - liscio(2.5, 1.2, fuoco)) + sponda - 0.15 * liscio(0.10, 0.68, d) ** 1.6 - 0.055 * liscio(-0.05, 0.30, d) * max(0, nuvole(x * 6.5, 11, z * 6.5, 3) - 0.40), sporco = liscio(4.8, 1.4, fuoco) * (0.45 + 0.75 * nuvole(x * 2.4, 7, z * 2.4, 3)), dentro = liscio(0.25, -0.15, d), v = (1 - 0.10 * dentro - 0.10 * dentro * max(0, 0.5 - zolle) - 0.20 * o * dentro + 0.05 * (zolle - 0.5)) * (1 - 0.62 * min(1, sporco) * dentro), bruno = dentro * (0.02 + 0.09 * max(0, nuvole(x * 0.9, 2, z * 0.9, 2) - 0.45) + 0.12 * min(1, sporco))
-      id[r + i] = P.length / 3; P.push(x - O.x, suolo(x - O.x, z - O.z) + h, z - O.z); tinta.push([v, v * (1 - bruno * 0.45), v * (1 - bruno)]) }
-    if (j) for (let i = 0; i < nx; i++) { const a = id[s + i], b = id[s + i + 1], c = id[r + i], e = id[r + i + 1]; if (a >= 0 && c >= 0 && b >= 0) I.push(a, c, b); if (b >= 0 && c >= 0 && e >= 0) I.push(b, c, e) } }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setIndex(I); g.computeVertexNormals(); colora(C, () => C.metti(g, pressata(K)), (x, y, z, ny, i) => tinta[I[i]])
+      let h = 0.040 + 0.034 * (zolle - 0.5) + 0.018 * (rumore(x * 13, 3, z * 13) - 0.5) - 0.026 * o * (1 - liscio(2.5, 1.2, fuoco)) + sponda - 0.15 * liscio(0.10, 0.68, d) ** 1.6 - 0.055 * liscio(-0.05, 0.30, d) * max(0, nuvole(x * 6.5, 11, z * 6.5, 3) - 0.40), sporco = liscio(4.8, 1.4, fuoco) * (0.45 + 0.75 * nuvole(x * 2.4, 7, z * 2.4, 3)), dentro = liscio(0.25, -0.15, d), v = (1 - 0.10 * dentro - 0.10 * dentro * max(0, 0.5 - zolle) - 0.20 * o * dentro + 0.05 * (zolle - 0.5)) * (1 - 0.62 * min(1, sporco) * dentro), bruno = dentro * (0.02 + 0.09 * max(0, nuvole(x * 0.9, 2, z * 0.9, 2) - 0.45) + 0.12 * min(1, sporco))
+      if (d < 0.05) h = max(h, 0.018) // la neve intera non buca mai il battuto
+      const y = suolo(x - O.x, z - O.z), chiaro = 1 + 0.07 * liscio(-0.45, 0.05, d)
+      if (d < 0.68) { id[r + i] = P.length / 3; P.push(x - O.x, y + h, z - O.z); tinta.push([v * chiaro, v * (1 - bruno * 0.45) * chiaro, v * (1 - bruno) * chiaro]) }
+      if (!((i | j) & 1)) { idv[(j & 2 ? nx + 1 : 0) + i] = Pv.length / 3; Pv.push(x - O.x, y + max(h, 0) + 0.016, z - O.z); velato.push(0.96 * liscio(-0.62, -0.05, d) * liscio(0.88, 0.22, d)) } } // sull'orlo un velo di neve smossa, che da tutte e due le parti si perde
+    if (j) for (let i = 0; i < nx; i++) { const a = id[s + i], b = id[s + i + 1], c = id[r + i], e = id[r + i + 1]; if (a >= 0 && c >= 0 && b >= 0) I.push(a, c, b); if (b >= 0 && c >= 0 && e >= 0) I.push(b, c, e) }
+    if (j && !(j & 1)) { const s2 = j & 2 ? 0 : nx + 1, r2 = j & 2 ? nx + 1 : 0, tre = (a, b, c) => { if (a >= 0 && b >= 0 && c >= 0 && velato[a] + velato[b] + velato[c] > 0.02) Iv.push(a, b, c) }; for (let i = 0; i + 2 <= nx; i += 2) { const a = idv[s2 + i], b = idv[s2 + i + 2], c = idv[r2 + i], e = idv[r2 + i + 2]; tre(a, c, b); tre(b, c, e) } } }
+  const foglio = (P, I) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setIndex(I); g.computeVertexNormals(); return g }
+  colora(C, () => C.metti(foglio(P, I), pressata(K)), (x, y, z, ny, i) => tinta[I[i]])
+  { const prima = segno(C); C.metti(foglio(Pv, Iv), { ...K.M.pesta, neve: 1, mosso: 0 }); for (const f of C.maglie.values()) for (let k = prima.get(f) ?? 0, i = 0; k < f.n; k += 13, i++) f.v[k + 11] = velato[Iv[i]] }
   // paglia, segatura e legnetti portati in giro dalle suole
   if (minuzie) C.in(1, () => { const dove = (k0, r0, m, n, l) => fili(C, m, n, (k) => { k += k0; const [x, z, r] = LARGHI[k % 7], a = caso(k * 1.3) * 6.28, q = r * r0 * sqrt(caso(k * 2.1)), X = x + sin(a) * q - F.x, Z = z + cos(a) * q - F.z, g2 = caso(k * 3.3) * 6.28, L = l * (0.4 + 0.9 * caso(k * 4.7)); return [[X, suolo(X, Z) + 0.045, Z], [sin(g2) * L, 0.006, cos(g2) * L], [0, 1, 0]] }, 0.005); dove(0, 1.05, K.stelo, 900, 0.13); dove(4000, 0.9, K.steloScuro, 500, 0.10) })
 }

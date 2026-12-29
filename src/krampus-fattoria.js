@@ -8,6 +8,7 @@ import { lanterna } from './arredi-fini.js'
 import { fondo, gradini, stufaBidone } from './krampus-capanne.js'
 import { deriva, ghiaccioli, sacco, mazzo } from './krampus-vita.js'
 import { catena } from './krampus-strane.js'
+import { piede } from './krampus-tetti.js'
 
 const { sin, cos, abs, min, max, hypot, floor, sqrt, atan2, round } = Math, liscio = (a, b, x) => { x = min(1, max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x) }, misto = (a, b, t) => a + (b - a) * t
 
@@ -31,7 +32,7 @@ export function recinto(C, K, c, suolo) {
     const orlo = (x, z) => min(max(abs(x) - X, abs(z) - Z), max(abs(x) - 0.95, z - Z - 0.95, -z)) + 0.42 * (nuvole(x * 0.9, z * 0.9, 3, 2) - 0.5) + 0.16 * (rumore(x * 4.1, z * 4.1, 7) - 0.5) // quanto si è fuori dal pestato
     for (let j = 0; j <= nz; j++) { const r = (j & 1) * (nx + 1), s = ((j + 1) & 1) * (nx + 1); id.fill(-1, r, r + nx + 1)
       for (let i = 0; i <= nx; i++) { const x = X0 + i * q, z = Z0 + j * q, o = orlo(x, z); if (o > 0.36) continue; const dentro = liscio(0.12, -0.35, o), a = affonda(x, z) * dentro, zolle = nuvole(x * 5.1, 1, z * 5.1, 2), fine = rumore(x * 13, 3, z * 13), sponda = 0.075 * max(0, nuvole(x * 1.6, 4, z * 1.6, 2) - 0.3) * sin(PI * liscio(-0.25, 0.30, o))
-        const folla = max(liscio(1.3, 0.1, abs(z + 2.75)) * liscio(5.2, 4.2, x) * liscio(-6, -4.6, x), 0.75 * liscio(1.8, 0.2, hypot(x, z - 4.0)), 0.6 * liscio(1.6, 0.3, hypot(x - 3.6, z - 3.6))), sporco = dentro * min(1, 0.24 + 0.80 * folla + 1.5 * max(0, nuvole(x * 0.75, 7, z * 0.75, 3) - 0.44)), piscio = dentro * liscio(0.70, 0.80, nuvole(x * 1.3 + 9, 2, z * 1.3, 2)), h = 0.040 + 0.050 * (zolle - 0.5) + 0.018 * (fine - 0.5) - 0.050 * a + sponda - 0.17 * liscio(0.02, 0.36, o) ** 1.4
+        const folla = max(liscio(1.3, 0.1, abs(z + 2.75)) * liscio(5.2, 4.2, x) * liscio(-6, -4.6, x), 0.75 * liscio(1.8, 0.2, hypot(x, z - 4.0)), 0.6 * liscio(1.6, 0.3, hypot(x - 3.6, z - 3.6))), sporco = dentro * min(1, 0.24 + 0.80 * folla + 1.5 * max(0, nuvole(x * 0.75, 7, z * 0.75, 3) - 0.44)), piscio = dentro * liscio(0.70, 0.80, nuvole(x * 1.3 + 9, 2, z * 1.3, 2)), h = max(dentro * 0.016 - 0.2 * (1 - dentro), 0.052 + 0.050 * (zolle - 0.5) + 0.018 * (fine - 0.5) - 0.050 * a + sponda - 0.17 * liscio(0.02, 0.36, o) ** 1.4)
         const v = (1 - 0.66 * sporco * (0.55 + 0.9 * zolle)) * (1 - 0.34 * a) * (0.95 + 0.1 * fine); id[r + i] = P.length / 3; P.push(x, S(x, z) + h, z); tinta.push([v * (1 - 0.03 * piscio), v * (1 - 0.17 * sporco - 0.10 * piscio), v * (1 - 0.40 * sporco - 0.42 * piscio)]) }
       if (j) for (let i = 0; i < nx; i++) { const a = id[s + i], b = id[s + i + 1], e = id[r + i], f = id[r + i + 1]; if (a >= 0 && e >= 0 && b >= 0) I.push(a, e, b); if (b >= 0 && e >= 0 && f >= 0) I.push(b, e, f) } }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setIndex(I); g.computeVertexNormals(); colora(C, () => C.metti(g, K.M.T('tinta', 0xf3f6fb, { neve: 0, mosso: 0 })), (x, y, z, ny, i) => tinta[I[i]]) }
@@ -180,7 +181,7 @@ const piantina = (C, V, x, y, z, seme, k = 1) => C.entro(x, y, z, seme * 2.1, ()
 export function serra(C, K, c, suolo) { C.senza(() => costruisci(C, K, c, suolo)) } // i pezzi veri sono già questi: pezzi.js non ce ne mette altri sopra, e quando brucia non resta niente a mezz'aria
 function costruisci(C, K, c, suolo) {
   const D = disegnoSerra(), { X, Z, gronda: H, colmo: Q, davanzale: B, porta: G } = MISURE_SERRA, v = (h, o) => K.M.T('tinta', h, { neve: 0, mosso: 0.10, ...o }), V = { cavolo: v(0x6f9186), cavoloChiaro: v(0xa3bf7c), viola: v(0x6b5a78), violaScuro: v(0x7b3f63), salvia: v(0x8fa384), timo: v(0x5f7a42), prezzemolo: v(0x3f7a2c), pomodoro: v(0x4c7a35), gambo: v(0x7f9a52), frutto: v(0xb8321c), acerbo: v(0x9fae45), coccio: K.M.T('tinta', 0xa8623f, { neve: 0, mosso: 0.12 }) }, vetro = K.M.T('lastra', 0xffffff, { neve: 0.2, mosso: 0 })
-  fondo(C, K, c.w, c.d, suolo, 1301); for (const [k, [a, b]] of [[[-X - 0.02, Z + 0.03], [-G, Z + 0.03]], [[G, Z + 0.03], [X + 0.02, Z + 0.03]], [[-X - 0.02, -Z - 0.03], [X + 0.02, -Z - 0.03]], [[-X - 0.03, -Z], [-X - 0.03, Z]], [[X + 0.03, -Z], [X + 0.03, Z]]].entries()) C.smussa([a[0], -0.13, a[1]], [b[0], -0.13, b[1]], 0.05, 0.22, K.scorza, 0.012, [0, 1, 0], k > 9)
+  fondo(C, K, c.w, c.d, suolo, 1301); piede(C, K, { ...c, w: c.w + 0.10, d: c.d + 0.10 }, suolo, 1303, { porte: [[0, 0.9]], alto: -0.24 }); for (const [k, [a, b]] of [[[-X - 0.02, Z + 0.03], [-G, Z + 0.03]], [[G, Z + 0.03], [X + 0.02, Z + 0.03]], [[-X - 0.02, -Z - 0.03], [X + 0.02, -Z - 0.03]], [[-X - 0.03, -Z], [-X - 0.03, Z]], [[X + 0.03, -Z], [X + 0.03, Z]]].entries()) C.smussa([a[0], -0.13, a[1]], [b[0], -0.13, b[1]], 0.05, 0.22, K.scorza, 0.012, [0, 1, 0], k > 9)
   // l'ossatura
   D.travi.forEach((t, k) => tronco(C, t.id === 'palo' ? K.assi[[2, 0, 4][k % 3]] : t.id === 'colmo' || t.id === 'banchina' ? K.tronco : K.scorza, t.a, t.b, t.r, t.r * 0.90, 1310 + k, { lati: 11, giri: max(4, round(hypot(...t.a.map((q, i) => q - t.b[i])) / 0.24)), storto: 0.012 }))
   // sotto le finestre: assi in piedi e pezzi di pallet
