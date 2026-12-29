@@ -10,6 +10,8 @@ import { avvisa, compagni, conMe, insieme } from './compagnia.js'
 import * as Pericolo from './pericolo.js'
 import * as Salvi from './bambini-salvi.js'
 import * as Chiac from './chiacchiera.js'
+import * as Voci from './dicerie-segni.js'
+export { presenza } from './dicerie-segni.js'
 const { PERICOLO } = Pericolo
 
 /** Metri e secondi. attento: da qui in poi ci si pensa; corpo: due persone in piedi non stanno mai più vicine di così; lontano: quanto ci si sposta al massimo dal proprio posto. */
@@ -32,13 +34,15 @@ export function tratti(p) {
 export const mondoDi = (P) => MONDI.get(P) ?? MONDI.set(P, { memoria: new Memoria(), moti: new WeakMap(), scene: [] }).get(P)
 /** Che cosa le hai fatto, nel bene e nel male (i nomi sono in FATTI). Un bambino non porta rancore: se ne ricorda il suo grande. Chi era lì e ha visto lo ricorda meno. */
 export function ricorda(P, p, fatto, quanto = 1) {
-  if (!FATTI[fatto] || !p) return; const W = mondoDi(P).memoria, dove = { x: p.rif?.x ?? 0, z: p.rif?.z ?? 0, abito: ASPETTO.abito }; if (p.rif?.bambino) { p = compagni(p).find((q) => !q.rif.bambino); if (!p) return }
-  W.segna(chiE(p), P.t, fatto, Math.max(0, FATTI[fatto].male) * quanto, { quanto, ...dove }); const S = STATI.get(p); if (S) { S.nota = 0; if (FATTI[fatto].male < 0) { S.tensione *= 0.4; S.reagisce = null } }
-  if (quanto === 1 && Math.abs(FATTI[fatto].male) >= 0.5) for (const q of p.gruppo.gente) { const Q = STATI.get(q); if (q !== p && !q.rif.bambino && Q?.vivo && Q.P.visto > 0.35 && Math.hypot(q.corpo.x - p.corpo.x, q.corpo.z - p.corpo.z) < 9) W.segna(chiE(q), P.t, fatto, 0.2, { quanto: 0.35, ...dove }) }
+  if (!FATTI[fatto] || !p) return; const W = mondoDi(P).memoria, dove = { x: p.rif?.x ?? 0, z: p.rif?.z ?? 0, abito: ASPETTO.abito }, piccolo = !!p.rif?.bambino; if (piccolo) { p = compagni(p).find((q) => !q.rif.bambino); if (!p) return }
+  W.segna(chiE(p), P.t, fatto, Math.max(0, FATTI[fatto].male) * quanto, { quanto, ...dove }); const S = STATI.get(p); if (S) { S.nota = 0; if (FATTI[fatto].male < 0) { S.tensione *= 0.4; S.reagisce = null } } if (!piccolo) Voci.accade(P, p, fatto, quanto) // di quello che tocca ai bambini non si fanno voci
+  if (quanto === 1 && Math.abs(FATTI[fatto].male) >= 0.5) for (const q of p.gruppo.gente) { const Q = STATI.get(q); if (q !== p && !q.rif.bambino && Q?.vivo && Q.P.visto > 0.35 && Math.hypot(q.corpo.x - p.corpo.x, q.corpo.z - p.corpo.z) < 9) { W.segna(chiE(q), P.t, fatto, 0.2, { quanto: 0.35, ...dove }); if (!piccolo) Voci.accade(P, q, fatto, 0.7) } }
 }
 let ULTIMO = null
 /** Gli altri moduli lo dicono così, senza conoscere questo: vivo.manda('ricordo', { rif, fatto }). */
 vivo.su('ricordo', ({ rif, p, fatto, quanto } = {}) => { if (!ULTIMO) return; for (const g of ULTIMO.gruppi ?? []) for (const q of g.gente ?? []) if (q === p || rif && q.rif === rif) return ricorda(ULTIMO, q, fatto, quanto) })
+/** Un colpo tuo a una persona vera del paese o dei rifugi: se lo ricorda, e chi guardava pure. */
+vivo.su('colpito', (e) => { if (e?.chi === 'gente' && e.rif && !(e.da && e.da !== 'tu')) vivo.manda('ricordo', { rif: e.rif, fatto: e.come === 'palla' ? 'spavento' : 'rissa' }) })
 /** Parli con lei. fase: 'apre' (o riprende), 'battuta' (secondi: quanto dura la frase, sua o tua), 'chiude'. Con un bambino si parla per mezzo del suo grande. */
 export function discorso(P, p, fase = 'apre', secondi) {
   if (p?.rif?.bambino) p = compagni(p).find((q) => !q.rif.bambino); if (!p || p.rif.stato !== 'festa' || p.allarme) return null; const S = API.stato(p); if (fase === 'chiude') { Chiac.chiude(S); return p }
@@ -127,10 +131,10 @@ function allerta(P, p, S, A, dt) {
 }
 /** Il copione di p con te attorno. Da chiamare al posto di `d.recita(p, dt, P)`. */
 export function recita(P, p, dt) {
-  ULTIMO = P; const d = p.d, c = p.corpo, g = p.gruppo, dx = g.eroe.x - c.x, dz = g.eroe.z - c.z; let S = STATI.get(p)
+  ULTIMO = P; Voci.giro(P, p); const d = p.d, c = p.corpo, g = p.gruppo, dx = g.eroe.x - c.x, dz = g.eroe.z - c.z; let S = STATI.get(p)
   const vicino = dx * dx + dz * dz < MISURE.attento * MISURE.attento
   const teme = PERICOLO.attivo; if (teme) Pericolo.iscrivi(P, p, API); const desta = teme && Pericolo.desta(p)
-  if (!vicino && !S?.vivo && !desta && !Salvi.dentro(p) && !(p.rif.bambino && Salvi.SALVI.attivo && !p.allarme && Salvi.allerta(P, p, motoTuo(P, g)))) return copione(P, p, dt)
+  if (!vicino && !S?.vivo && !desta && !Salvi.dentro(p) && !(p.rif.bambino && Salvi.SALVI.attivo && !p.allarme && Salvi.allerta(P, p, motoTuo(P, g)))) { copione(P, p, dt); Voci.segni(P, p, dt); return }
   if (p.rif.stato !== 'festa' || p.allarme || p.m.riparo || c.nuovo) { if (S) { Chiac.interrompe(p, S, 'altro'); lascia(S) } return copione(P, p, dt) } // un pericolo vero, o appena comparsa
   if (!S) STATI.set(p, S = nuovo(p))
   if (!S.vivo) { S.vivo = true; S.dir = c.giro; S.incontro = false; S.contato = false; S.via = 9; S.nota = 0; S.ric = 0; S.reagisce = null; S.rimedio = 0; S.detto2 = false; S.tensione = Math.max(S.tensione, 0.6 * mondoDi(P).memoria.fastidio(chiE(p), P.t)) }
@@ -140,7 +144,7 @@ export function recita(P, p, dt) {
   if (p.rif.stato !== 'festa' || p.allarme || p.m.riparo || c.nuovo) return lascia(S)
   if (!salvo) Chiac.trattiene(p, S, x, z); if (salvo) { c.x = x; c.z = z; c.giro = a; c.vx = c.vz = 0 } const K = salvo ? null : g.gente[d.capo]?.corpo; if (S.via > 1) S.resta = false; else if (S.modo !== 'vita') S.resta = true; if (K && S.resta && S.modo !== 'attende' && Math.hypot(K.vx || 0, K.vz || 0) < 0.25 && Math.hypot(x - K.x, z - K.z) < 1.5) { c.x = x; c.z = z; c.vx = c.vz = 0 } // chi accompagna tornerebbe davanti al suo, cioè addosso a te: finché ci sei resta dov'è
   S.passo = Math.hypot(c.vx || 0, c.vz || 0); if (S.passo > 0.25) S.rotta = Math.atan2(c.vx, c.vz) // quello che vuole il copione, prima dei miei decimetri
-  const suo = d.x === c.x && d.z === c.z; if (salvo && Salvi.inBraccio(p)) Salvi.colloca(Salvi.dentro(p)); else sposta(P, p, S, dt, x, z, a); mostra(P, p, S, dt); if (salvo) Salvi.posa(P, p, S, dt); if (suo) { d.x = c.x; d.z = c.z; d.y = c.y; d.giro = c.giro }
+  const suo = d.x === c.x && d.z === c.z; if (salvo && Salvi.inBraccio(p)) Salvi.colloca(Salvi.dentro(p)); else sposta(P, p, S, dt, x, z, a); mostra(P, p, S, dt); if (!salvo) Voci.segni(P, p, dt, !preso(S)); if (salvo) Salvi.posa(P, p, S, dt); if (suo) { d.x = c.x; d.z = c.z; d.y = c.y; d.giro = c.giro }
   if (!vicino && S.modo === 'vita' && S.peso < 0.01 && S.kg < 0.01 && !S.casa && S.via > 2 && !compagni(p).some((o) => STATI.get(o)?.casa)) spegne(P, p, S)
 }
 function lascia(S) { S.vivo = false; S.modo = 'vita'; S.da = 0; S.ritmo = 1; S.vx = S.vz = 0; S.meta = S.casa = S.gesto = null; S.peso = S.piedi = S.kg = S.testa = S.busto = S.occhi = S.faccia = S.chiude = 0; S.sa = 0; S.lato = 0; S.mira = S.verso = S.vedo = null; S.miraT = S.corre = S.manca = S.avviso = 0 }
@@ -200,9 +204,9 @@ function decide(P, p, S, dt) {
 const REAZIONI = ['storto', 'scosta', 'avvisa', 'borbotta', 'finta']
 function riconosce(P, p, S, dt, t) {
   const W = mondoDi(P), M = W.memoria, q = S.P; if (t.eta === 'bambino') return 0; if (S.nota > 0 || S.reagisce) return reagisce(P, p, S, dt, W)
-  if (S.sa < SA || q.visto < 0.2) return 0; const chi = chiE(p), male = M.rancore(chi, P.t), bene = M.affetto(chi, P.t); if (Math.max(male, bene) < 0.08) return 0
-  const r = M.di(chi, P.t) ?? { abito: '', volte: 3 }; S.ric = Math.max(0, (S.ric ?? 0) + (certezza(q.visto, q.dist, r) - 0.22) * dt * 1.5); if (S.ric < 0.55) return 0
-  if (bene > male) { S.nota = 0.01; S.reagisce = 'saluta'; S.incontro = false; S.pausa.occhiata = 0; return 0 }
+  if (S.sa < SA || q.visto < 0.2) return 0; const chi = chiE(p), vo = Voci.sente(P, p, S.vo ??= { male: 0, bene: 0, voce: null }), male = Math.max(M.rancore(chi, P.t), 0.9 * vo.male), bene = Math.max(M.affetto(chi, P.t), 0.9 * vo.bene); if (Math.max(male, bene) < 0.08) return 0
+  const r = M.di(chi, P.t) ?? { abito: vo.voce?.abito ?? '', volte: vo.voce ? 0 : 3, fatto: vo.voce?.fatto }; S.ric = Math.max(0, (S.ric ?? 0) + (certezza(q.visto, q.dist, r) - 0.22) * dt * 1.5); if (S.ric < 0.55) return 0
+  if (bene > male) { S.nota = 0.01; S.reagisce = 'saluta'; S.incontro = false; S.pausa.occhiata = 0; const A = Voci.amico(P, p, bene, p.m.bicchiere >= 0); if (A.che === 'avvisa' || A.che === 'copre') { gesto(S, A.verso ? 'indica' : 'basta', 2.2, 30); S.indica = A.verso; Voci.sussurra(P, p, A.che, { peso: 3 }) } else if (q.dist < 5) Voci.sussurra(P, p, M.affetto(chi, P.t) >= 0.9 * vo.bene ? 'grazie' : 'saputo', { fatto: r.fatto }); return 0 }
   W.scene = W.scene.filter((k) => P.t - k.t < 7); if (W.scene.length > 1) { S.ric = 0.3; return 0 } // due per volta: gli altri aspettano, o lasciano perdere
   const n = r.volte + Math.floor(P.t / 40), voto = { storto: 0.7 + 0.4 * male, scosta: 0.2 + 0.7 * t.prudenza, avvisa: compagni(p).length ? 0.3 + 0.6 * t.socievole : -1, borbotta: 0.25 + 0.7 * (1 - t.pazienza), finta: 0.95 - 0.9 * male + 0.3 * t.pazienza }
   let m = 'storto', b = -9; REAZIONI.forEach((k, i) => { const v = voto[k] + 0.8 * caso(p.seme * 1.3 + i * 5.1 + n) - (S.primaReazione === k || W.scene.some((s) => s.che === k) ? 0.7 : 0); if (v > b) { b = v; m = k } })
@@ -213,8 +217,8 @@ function reagisce(P, p, S, dt, W) {
   const q = S.P, m = S.reagisce; if (m === 'saluta') return 0; S.rea += dt
   if (q.dist > 2.2 && q.dist < 7 && S.rea > 6 && !S.rimedio && S.addosso < 0.05) { S.rimedio = 1; ricorda(P, p, 'spazio'); S.nota = Math.max(0.01, S.nota) } // le hai lasciato il suo posto: conta, poco per volta
   if (S.rea > S.dura) return 0.2; if (m === 'finta') { S.occhiata = 0; S.pausa.occhiata = Math.max(S.pausa.occhiata ?? 0, 1); return 0 }
-  if (m === 'avvisa' && S.rea > 0.9 && !S.detto2) { S.detto2 = true; const o = compagni(p).find((o) => conMe(p, o) && !o.rif.bambino && Math.hypot(o.corpo.x - p.corpo.x, o.corpo.z - p.corpo.z) < 4); if (o) { S.mira = o.corpo; S.miraT = 0.9; S.miraDi = 'avvisa'; const r = W.memoria.di(chiE(p), P.t); W.memoria.segna(chiE(o), P.t, r?.fatto || 'insistenza', 0.1, { quanto: 0.25, abito: r?.abito }); const Q = STATI.get(o); if (Q?.vivo) { Q.mira = p.corpo; Q.miraT = 1.1; Q.miraDi = 'ascolta' } } }
-  if (m === 'borbotta' && S.rea > 0.7 && !S.detto2) { S.detto2 = true; vivo.manda('borbotta', { p, rif: p.rif, fatto: W.memoria.di(chiE(p), P.t)?.fatto ?? '' }) }
+  if (m === 'avvisa' && S.rea > 0.9 && !S.detto2) { S.detto2 = true; const o = compagni(p).find((o) => conMe(p, o) && !o.rif.bambino && Math.hypot(o.corpo.x - p.corpo.x, o.corpo.z - p.corpo.z) < 4); if (o) { S.mira = o.corpo; S.miraT = 0.9; S.miraDi = 'avvisa'; const r = W.memoria.di(chiE(p), P.t), v = S.vo?.voce; if (r) W.memoria.segna(chiE(o), P.t, r.fatto || 'insistenza', 0.1, { quanto: 0.25, abito: r.abito }); Voci.sussurra(P, p, !r && v?.certo < 0.55 ? 'forse' : 'eccolo', { fatto: r?.fatto ?? v?.fatto }); const Q = STATI.get(o); if (Q?.vivo) { Q.mira = p.corpo; Q.miraT = 1.1; Q.miraDi = 'ascolta' } } }
+  if (m === 'borbotta' && S.rea > 0.7 && !S.detto2) { S.detto2 = true; const fatto = W.memoria.di(chiE(p), P.t)?.fatto ?? S.vo?.voce?.fatto ?? ''; vivo.manda('borbotta', { p, rif: p.rif, fatto }); Voci.sussurra(P, p, 'borbotta', { fatto }) }
   return S.nota
 }
 /** Il muso di chi ce l'ha con te: sopracciglia, spalle su, il busto che si chiude; la bocca se borbotta. */
@@ -315,7 +319,7 @@ function sposta(P, p, S, dt, x0, z0, a0) {
 
 // ───────── Farsi capire
 /** Un gesto per volta; lo stesso non riparte finché non è passata la sua pausa. */
-const CONTA = { cenno: 1, vieni: 1.5, ciao: 1.8, permesso: 2, basta: 3, sussulto: 4 }
+const CONTA = { cenno: 1, vieni: 1.5, ciao: 1.8, indica: 1.9, permesso: 2, basta: 3, sussulto: 4 }
 function gesto(S, nome, dura, pausa) { if ((S.pausa[nome] ?? 0) > 0) return false; const g = S.gesto; if (g && CONTA[g.nome] >= CONTA[nome]) return false; S.gesto = { nome, t: 0, dura }; S.pausa[nome] = dura + pausa; return true }
 function manoLibera(p) { let L = true, R = !p.d.sci; for (const q of p.cose ?? []) if (!q.via && !q.persa) { if (q.lato === 'L') L = false; if (q.lato === 'R') R = false } if (p.m.bicchiere === 0) L = false; if (p.m.bicchiere === 1) R = false; return L && R ? (p.seme % 5 === 0 ? 0 : 1) : R ? 1 : L ? 0 : -1 }
 /** Porta una mano verso una posa, con quanto peso: come posa1 in movimenti.js. */
@@ -343,6 +347,7 @@ function mostra(P, p, S, dt) {
   else if (n === 'sussulto') { T[B.spL] += 16 * k; T[B.spR] += 16 * k; T[B.sx] += 5 * k; T[B.stupore] = Math.max(T[B.stupore], 0.7 * k); T[B.ginocchia] += 0.02 * k }
   else { if (!S.gesto.nato) { S.gesto.nato = true; S.mano = manoLibera(p) } const i = S.mano; if (n === 'permesso' || n === 'vieni') T[B.tx] += 3 * k; else if (n === 'ciao') T[B.sorriso] = Math.max(T[B.sorriso], (0.2 + 0.5 * t.socievole) * k); else T[B.sx] -= 3 * k; if (i < 0) { if (n !== 'permesso') T[B.tx] += 8 * Math.sin(Math.PI * lim(u / 0.7, 0, 1)) * k; return } if (piccolo) return // mani piene: lo dice con la testa
     if (n === 'ciao') { const o = 0.2 * Math.sin(u * 8.5) * sale(0.2, 0.5, u); porta(T, i, k, 0.29 + o * 0.25, 1.4, 0.24, 0.1 + o, 0.97, 0.1, -0.1, -0.1, 0.98, 0.06, 0.8, -0.75, -0.35); return } // la mano su, dondola appena
+    if (n === 'indica') { if (S.indica) Voci.indica(T, i, k, gira(Math.atan2(S.indica.x - p.rif.x, S.indica.z - p.rif.z) - c.giro - (p.gruppo.angolo || 0))); return } // «sono di là»
     if (n === 'vieni') { const o = 0.5 - 0.5 * Math.cos(Math.max(0, u - 0.3) * 7); porta(T, i, k, 0.2, 1.1 + 0.07 * o, 0.38 - 0.08 * o, 0.05, 0.15 + 0.55 * o, 0.9 - 0.3 * o, -0.15, 0.9 - 0.35 * o, -0.2 - 0.5 * o, 0.12 + 0.4 * o, 0.7, -1, -0.3); return } // palmo in su, le dita ti chiamano
     if (n === 'permesso') { const o = Math.sin(lim((u - 0.35) / 0.9, 0, 1) * Math.PI) * 0.13; porta(T, i, k, 0.21 + o, 1.09, 0.36 - o * 0.4, 0.35 + o, -0.05, 0.9, -0.25, 0.92, 0.2, 0.12, 0.7, -1, -0.3) } // la mano aperta, palmo in su, indica di lato
     else porta(T, i, k, 0.17, 1.27, 0.37 - 0.12 * sale(0.75, 0.5, q.dist), -0.05, 0.97, 0.2, -0.1, -0.15, 0.98, 0.1, 0.75, -0.9, -0.2) } // il palmo verso di te, senza toccarti
@@ -350,3 +355,6 @@ function mostra(P, p, S, dt) {
 
 /** Quello che di qui serve a compagnia.js. */
 const API = { parla: (p) => Chiac.parlaCon(STATI.get(p)), stato: (p) => STATI.get(p) ?? STATI.set(p, nuovo(p)).get(p), SA, statoDi, tratti, eta: (p) => tratti(p).eta, cambia, riprende, occupato, libero, gesto, alto, sguardo: (p) => (p.corpo.X[B.gx] || 0) / G, voltata: (p) => ((p.corpo.X[B.ty] || 0) + (p.corpo.X[B.sy] || 0)) / G }
+/** Sta badando a te, o ha altro da fare: non è il momento di raccontare. */
+const preso = (S) => !!S?.vivo && (S.modo !== 'vita' || S.occhiata > 0 || !!S.reagisce && S.reagisce !== 'saluta' && S.rea < S.dura)
+Voci.lega({ tratti, mondoDi, manoLibera, porta, alto, preso: (p) => preso(STATI.get(p)) })
