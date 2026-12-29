@@ -59,8 +59,8 @@ export class Volo {
     scena.t += dt; const p = { ...this.anima.passo(posa, d, dt), spigolo: 0, rotta: 0, spazza: 0 }; equilibra(scena, d, p, posa, dt)
     const sue = p.braccia; if (d.attrezzo === 'tavola') bracciaTavola(p, posa, sue)
     const T = inTavola(scena, d, p, posa, dt); if (scena.posaT) tu.posaT_ = scena.posaT
-    if (!T) tu.applica(posaCaduta(posaTrick(p, posa, d.trick, dt), d.caduta)); this.p = p
-    tu.colloca(d.x, d.z, this.M, d.rotta, d.y - (d.affondo ?? 0)); if (!T) corica(tu.gruppo, d.caduta); giraTrick(tu.gruppo, d.trick); tu.gruppo.updateMatrixWorld(true)
+    if (!T) tu.applica(posaCaduta(posaTrick(p, posa, d.trick, d), d.caduta)); this.p = p
+    tu.colloca(d.x, d.z, this.M, d.rotta, d.y - (d.affondo ?? 0)); if (!T) corica(tu.gruppo, d.caduta); giraTrick(tu.gruppo, d.trick, d); tu.gruppo.updateMatrixWorld(true)
   }
 }
 export { togliTavola }
