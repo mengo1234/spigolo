@@ -59,11 +59,12 @@ function camoscio() {
   corpo.add(tronco, collo, ...zampe); corpo.userData = { collo, zampe, k: 0 }; return corpo
 }
 
+const CODA = 6 // in quanti pezzetti si piega il cavo fra la neve e il fianco
 export class Scenografia {
   constructor(mondo) { this.mondo = mondo; this.G = new THREE.Group(); this.G.name = 'missioni'; mondo.scena.add(this.G); this.notturna = new Notturna(mondo); this.fatte = new Map(); this.forme = {}; this.palle = []; this.fumo = new Nevischio(this.G, mondo, 160); this.t = 0; this.fari = []; this.notte = 0; this.tex = alone(); this.provini() }
   /** Cavo, lucina e segno nascono già con la montagna, nascosti: così la scheda grafica li prepara dietro il sipario. Fatti al momento, la guardia (src/guardia.js) li teneva invisibili per un bel pezzo. */
   provini() { this.matCavo = new THREE.MeshStandardMaterial({ roughness: 0.55 }); const g = new THREE.Group(), spia = new THREE.Mesh(new THREE.SphereGeometry(0.045, 12, 8), new THREE.MeshBasicMaterial({ color: '#ffb52e' })); g.visible = false; g.add(this.filo(2), spia); this.G.add(g); this.faiFreccia() }
-  filo(max) { const o = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.028, 0.028, 1, 6), this.matCavo, max); for (let i = 0, C = new THREE.Color(); i < max; i++) o.setColorAt(i, C.set(i % 2 ? '#14181f' : '#ff6a00')); o.count = 0; o.frustumCulled = false; o.castShadow = true; return o }
+  filo(max) { const o = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.016, 0.016, 1, 6), this.matCavo, max); for (let i = 0, C = new THREE.Color(); i < max; i++) o.setColorAt(i, C.set(i % 2 ? '#14181f' : '#ff6a00')); o.count = 0; o.frustumCulled = false; o.castShadow = true; return o }
   segno(k) { return ((this.segni ??= {})[k] ??= Object.assign(new THREE.CanvasTexture(disegnaSegno(k)), { colorSpace: THREE.SRGBColorSpace })) }
   faiFreccia() { this.freccia = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.segno('segui'), depthWrite: false, fog: false })); this.freccia.visible = false; this.G.add(this.freccia) }
   forma(nome, c) { const k = nome + (c ?? ''); return (this.forme[k] ??= FORME[nome](c)) }
@@ -128,10 +129,14 @@ export class Scenografia {
   stendi(c, d, camera) {
     const P = c.punti, M = this.mondo, Z = c.pezzi, a = this.capoA ??= new THREE.Vector3(), b = this.capoB ??= new THREE.Vector3(), e = camera.position
     const pezzo = (i, x0, y0, z0, x1, y1, z1) => { a.set(x0, y0, z0); b.set(x1, y1, z1); const l = a.distanceTo(b) || 0.001, q = Z[i] ??= { m: new THREE.Vector3(), g: new THREE.Quaternion(), l: 0 }; q.m.addVectors(a, b).multiplyScalar(0.5); q.g.setFromUnitVectors(SU, b.sub(a).divideScalar(l)); q.l = l + 0.02 }
-    for (const p of P.slice(c.messi)) p.y ??= M.altezza(p.x, p.z) + 0.04
-    for (; c.messi < P.length - 1 && c.messi < c.max - 1; c.messi++) { const p = P[c.messi], q = P[c.messi + 1]; pezzo(c.messi, p.x, p.y, p.z, q.x, q.y, q.z) }
-    if (P.length) { const p = P[c.messi]; pezzo(c.messi, p.x, p.y, p.z, d.x, (d.aria ? Math.max(d.y ?? 0, M.altezza(d.x, d.z)) : M.altezza(d.x, d.z)) + 0.95, d.z) } // d.y è la quota vera, non l'altezza dalla neve
-    const n = c.filo.count = P.length ? c.messi + 1 : 0; for (let i = 0; i < n; i++) { const q = Z[i], k = limita(q.m.distanceTo(e) / 21, 1, 4); c.filo.setMatrixAt(i, M4.compose(q.m, q.g, S3.set(k, q.l, k))) }
+    const F = this.capoF ??= new THREE.Vector3(), cx = Math.cos(d.rotta ?? 0), cz = Math.sin(d.rotta ?? 0) // esce dal fianco destro e resta di lato: in mezzo alle gambe sembrava un palo
+    for (const p of P.slice(c.messi)) if (p.y === undefined) { p.fx = p.x + cx * 0.42; p.fz = p.z + cz * 0.42; p.y = M.altezza(p.fx, p.fz) + 0.03 }
+    for (; c.messi < P.length - 2 && c.messi < c.max - CODA - 1; c.messi++) { const p = P[c.messi], q = P[c.messi + 1]; pezzo(c.messi, p.fx, p.y, p.fz, q.fx, q.y, q.fz) }
+    if (P.length) { // la coda: dalla neve al fianco, morbida, e più è tesa più è dritta
+      const p = P[c.messi], tira = 1 + 1.6 * (1 - limita(c.tensione, 0, 1)); F.set(d.x + cx * 0.27, (d.aria ? Math.max(d.y ?? 0, M.altezza(d.x, d.z)) : M.altezza(d.x, d.z)) + 0.86, d.z + cz * 0.27) // d.y è la quota vera, non l'altezza dalla neve
+      let x0 = p.fx, y0 = p.y, z0 = p.fz; for (let k = 1; k <= CODA; k++) { const u = k / CODA, x = p.fx + (F.x - p.fx) * u, z = p.fz + (F.z - p.fz) * u, y = Math.max(p.y + (F.y - p.y) * u ** tira, k < CODA ? M.altezza(x, z) + 0.03 : -1e9); pezzo(c.messi + k - 1, x0, y0, z0, x, y, z); x0 = x; y0 = y; z0 = z }
+    }
+    const n = c.filo.count = P.length ? c.messi + CODA : 0; for (let i = 0; i < n; i++) { const q = Z[i], k = limita(q.m.distanceTo(e) / 12, 1, 7); c.filo.setMatrixAt(i, M4.compose(q.m, q.g, S3.set(k, q.l, k))) }
     c.filo.instanceMatrix.needsUpdate = true; c.filo.material.emissive.setRGB(0.95 * limita(c.tensione * 1.3, 0, 1) * (0.6 + 0.4 * Math.sin(this.t * 12)), 0, 0) // teso: si accende di rosso e pulsa
   }
   pulisciFesta() { if (this.D) for (const { o } of this.D.B) o.dispose(); this.D = null; this.festaDi = null; if (this.gFesta) this.G.remove(this.gFesta); this.gFesta = null }

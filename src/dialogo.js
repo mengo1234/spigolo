@@ -38,6 +38,14 @@ export class Dialogo {
     }
     if (io) this.riga.voce = { ...io.voce, lingua }
     this.piano = o.p ?? (io ? 'tu' : null) ?? (this.cambi % 4 === 2 || /accusa|spinta|lancio/.test(o.g) ? 'spalla' : 'primo'); this.cambi++
+    if (this.coperto(io)) this.piano = io ? 'due' : 'spalla'
+  }
+  /** In tre o più, da vicino e di lato un altro può finire davanti a chi parla: si guarda da dietro la tua spalla, o si inquadrano i due insieme. I conti sono gli stessi dell'operatore (src/regia.js). */
+  coperto(io) {
+    const C = this.persone[this.chi], T = this.tu; if (!C || !T || this.piano !== (io ? 'tu' : 'primo')) return false
+    const [f, g] = io ? [T, C] : [C, T], l = Math.hypot(g.x - f.x, g.z - f.z) || 1, dx = (g.x - f.x) / l, dz = (g.z - f.z) / l, lato = (this.cambi % 3 ? 1 : -1) * (io ? -1 : 1)
+    for (const [u, v] of [[0.8, 0.6], [0.6, 0.8]]) { const cx = dx * u - dz * lato * v, cz = dz * u + dx * lato * v; for (const q of Object.values(this.persone)) { if (q === C && !io) continue; const x = q.x - f.x, z = q.z - f.z, k = x * cx + z * cz; if (k > 0.3 && k < 5.6 && Math.abs(x * cz - z * cx) < 0.42) return true } }
+    return false
   }
   /** Il giocatore ha scelto, o ha fretta e salta la battuta. */
   comando(che) {
