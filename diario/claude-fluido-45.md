@@ -108,3 +108,23 @@ Giro `folla1`, 20 coppie, 1920×1080, gioco fermo, ms di scheda. Con la folla in
 ## Corpi da vicino: ordine e copie, strada chiusa
 
 Conto in Node su quattro personaggi, senza la scheda. I triangoli sono già in un ordine quasi ideale: un vertice si calcola 1,03-1,19 volte. Le copie identiche sono al massimo lo 0,4%, e anche guardando la sola posizione si arriva al 2,5-4%. Riordinare o unire i vertici non renderebbe. Restano il costo del programma dei vertici (giro `vertici2`) e l'ombra dei corpi.
+
+## Ramo per main: `claude/spigolo-fluido-pronto`
+
+Parte da `0a983230`. Dentro: corpi non più disegnati quattro volte (con l'elenco corto per l'ombra), alberi divisi, folla corta. Fuori: la guardia con più materiali (dentro il rumore), gli oggetti invisibili (`src/rami.js`, manca la spia) e tutti i banchi.
+
+- **Alberi divisi e taglio di Ultra 63 si escludevano**: `nelLivello` riconosce un materiale solo per albero, e con tre lasciava tutta la fascia allo shader. Adesso li riconosce. `chiome63` dà gli stessi numeri di main (Ultra, triangoli medi degli alberi 1.581.815 → 1.403.986). I −9,0 ms del bosco sono stati misurati prima di questa unione: vanno rifatti insieme (giro `pronto1`).
+- **`moto1` buttato**: la seconda metà è scaduta a 20 minuti e girava col processore del PC usato al 53-79% (la prima metà al 23-38%). A Saxner non ha registrato nessun fotogramma in dieci secondi: può essere il carico o un blocco vero.
+- **Blocco nel bosco**: nei due giri fermi successivi (`oggetti2`, `folla1`) l'unica attesa oltre un secondo registrata è di 2,3 s, alla festa; `oggetti2` è passato tre volte dal bosco e non riporta attese. La causa resta ignota. Il giro `arrivi1` alterna main e ramo pronto due volte e registra ogni vuoto. Prima di quel risultato gli alberi divisi non sono approvati.
+
+## Rami di Codex sulle prestazioni
+
+`codex/mac-ultra63`: fuori da main restano solo il lavoro automatico per i Mac, un elenco di giri e `verifica-terrazza63.mjs`. Il codice di gioco è già in main, non c'è niente da riprendere. `claude/fluido-codex-ultra54/55/56` sono rami di misura. I rami «leggeri» di Codex (spalle, guanti, nocche, fianco, profilo) sono abiti e volti: restano a `spigolo-codex-corpi`.
+
+## Festa: dove va il tempo, per ora
+
+Le fette gonfiano il totale (87,5 ms contro circa 58 dell'intero), quindi valgono le proporzioni: corpi e abiti 56%, la loro ombra 10%, edifici 10%, neve 6%, passate 5%, alberi 4%, chi scia 3%, resto 5%. Facendo calcolare solo i vertici, i corpi e la loro ombra sono l'88%: il costo è il numero di vertici, non i punti dello schermo.
+
+Scartata anche l'idea di non calcolare i pezzetti di vestito girati di spalle: in Node su tre persone, al massimo il 12,6% dei vertici, e 0,0-1,7% lasciando stare gli orli (dal rovescio si vede dentro) con 20° di margine per le pieghe.
+
+In coda: `vertici2` (costo di ogni pezzo del programma) e `festa1` (la festa senza corpi, senza la loro ombra, senza vicini, medi o folla: dice il limite).
