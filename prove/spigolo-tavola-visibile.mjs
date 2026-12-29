@@ -1,9 +1,9 @@
 // La tavola, gli attacchi e gli scarponi si vedono davvero? Si entra dal menu come chi gioca, col tempo vero, e si conta quando la scheda li disegna.
-// node prove/spigolo-tavola-visibile.mjs [dopo]   · PORTA, CHROME, ANGOLO, USCITE; LIMITE = secondi concessi (3)
+// node prove/spigolo-tavola-visibile.mjs [dopo]   · PORTA, CHROME, ANGOLO, USCITE; LIMITE = secondi di gioco prima della foto (3). Ogni pezzo deve essere disegnato entro 3 quadri da quando si vede la pista
 // a) dalla copertina con gli sci, poi in pausa si prende la tavola per la prima volta (mancava per sei secondi) e si torna agli sci. b) da capo, partendo già in tavola.
 import { mkdirSync } from 'node:fs'
 import puppeteer from 'puppeteer-core'
-const E = process.env, V = process.argv[2] ?? 'dopo', U = `${E.USCITE ?? 'prove/uscite/spigolo-tavola-visibile'}/${V}`, LIMITE = +(E.LIMITE ?? 3); mkdirSync(U, { recursive: true }); let male = 0
+const E = process.env, V = process.argv[2] ?? 'dopo', U = `${E.USCITE ?? 'prove/uscite/spigolo-tavola-visibile'}/${V}`, LIMITE = +(E.LIMITE ?? 3), QUADRI = 3; mkdirSync(U, { recursive: true }); let male = 0
 const b = await puppeteer.launch({ executablePath: E.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 600000, args: ['--enable-gpu', `--use-angle=${E.ANGOLO ?? 'd3d11'}`, '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required', '--disable-renderer-backgrounding'] })
 const t0 = Date.now(), ora = (...q) => console.log(((Date.now() - t0) / 1000).toFixed(0) + ' s', ...q)
 try {
@@ -23,7 +23,7 @@ try {
   const guarda = async (nome, che) => {
     await p.waitForFunction('window.prova?.da > 0', { polling: 50 }); ora(nome, 'in pista')
     let q; for (let i = 0; i < 80; i++) { await new Promise((r) => setTimeout(r, 250)); q = await p.evaluate((q) => adesso(q), che); if (q.tutti && q.secondi >= LIMITE) break }
-    await p.screenshot({ path: `${U}/${nome}.jpg`, type: 'jpeg', quality: 88 }); const primo = await p.evaluate(() => prova.primo), tardi = Object.values(primo).some(([s]) => s > LIMITE), si = q.tutti && q.attrezzo === che && !tardi; if (!si) male++
+    await p.screenshot({ path: `${U}/${nome}.jpg`, type: 'jpeg', quality: 88 }); const primo = await p.evaluate(() => prova.primo), tardi = Object.values(primo).some(([, quadri]) => quadri > QUADRI), si = q.tutti && q.attrezzo === che && !tardi; if (!si) male++
     console.log(si ? 'ok ' : 'NO ', nome, JSON.stringify({ primo, ...q }))
   }
   await p.click('#aperta'); await p.waitForFunction("document.body.dataset.schermo === 'scelta'", { timeout: 20000 }); await scegli(primo[1]); await guarda(...primo)
@@ -31,4 +31,6 @@ try {
   for (const q of poi) { await cambia(q[1]); await guarda(...q) } await giro.close() }
   await parte(['a1-parte-sci', 'sci'], [['a2-prima-volta-tavola', 'tavola'], ['a3-torna-sci', 'sci']]); await parte(['b1-parte-tavola', 'tavola'], [])
 } catch (e) { male++; console.log('ROTTO', e.message.slice(0, 400)) } finally { await b.close() }
+// il salto da cui è nata la prova: METHOD in partita, cambiando attrezzo a gioco avviato
+if (E.SALTO !== '0' && V === 'dopo') { const { spawnSync } = await import('node:child_process'); const q = spawnSync(process.execPath, ['prove/trick-gioco.mjs', 'tavola-method'], { stdio: 'inherit', timeout: 8 * 60000, env: { ...E, USCITE: U } }).status; if (q !== 0) male++ }
 console.log(male ? 'MALE: ' + male : 'tutto a posto'); process.exit(male ? 1 : 0)
