@@ -5,6 +5,7 @@ import { existsSync, mkdirSync, writeFileSync, readFileSync } from 'node:fs'
 
 const versioni = ['prima', 'dopo']
 const versione = process.argv[2]
+const puntali = process.env.PUNTALI === '1'
 const secco = versione === '--secco'
 assert(secco || (versioni.includes(versione) && process.env.CHROME), 'Usare --secco oppure prima/dopo con CHROME')
 const scene = ['spinta-profilo', 'spinta-recupero']
@@ -264,6 +265,7 @@ async function riprendi() {
         const record = {...controlli,camera:prima}
         if (base) {
           const {busto:angoloBase,...atteso} = base[modo][f]
+          if(puntali) assert.equal(busto,angoloBase,modo+' busto '+f)
           assert.deepEqual(record,atteso,modo+' comandi e camera tra versioni '+f)
         }
         serie.push({...record,busto})
@@ -276,17 +278,25 @@ async function riprendi() {
         if (f % 30 === 0) console.log(nome, jpg.length)
       }
       verifica(modo,serie)
-      if (base) assert(base[modo][0].busto-serie[0].busto>10,'Controllare le versioni dei server')
+      if (base && !puntali) assert(base[modo][0].busto-serie[0].busto>10,'Controllare le versioni dei server')
     }
     writeFileSync(out+versione+'-spinta-misure.json',JSON.stringify(misure))
     writeFileSync(traccia(versione),JSON.stringify(dati))
     assert.deepEqual(errori, [])
+    let controlla
+    if(base && puntali){
+      const {confrontaAppoggi,verificaAppoggi}=await import('./mondo-appoggio-pista.mjs')
+      const confronto=confrontaAppoggi(JSON.parse(readFileSync(out+'prima-spinta-misure.json','utf8')),misure)
+      writeFileSync(out+'appoggi.json',JSON.stringify(confronto,null,2))
+      controlla=()=>verificaAppoggi(confronto)
+    }
     // Il coordinatore ha il montaggio sul ramo Mac. I JPG bastano da soli.
     const video = new URL('./mondo-video.mjs', import.meta.url)
     if (versione === 'dopo' && existsSync(video)) {
       const { affianca } = await import(video.href)
       await affianca(p, sequenza, out + 'spinta-gioco.ivf')
     }
+    controlla?.()
   } finally {
     await browser.close()
   }
