@@ -176,3 +176,9 @@ Panca, bastoncini, posto negato, sorso e allegria: **visti nello studio** (giri 
 - **Si tirano indietro** (`src/scansa.js`): chi è grande si scosta di lato se arrivi veloce con sci o macchina, e arretra da un'arma in mano che vede. Usa la `minaccia` di `bambini-salvi.js`. In Node ti passa a 1,8 m invece che addosso, poi torna al suo posto. Prova `scansa.mjs`. In partita non ancora visto.
 - Chi accompagna non cammina più nel mucchio di neve a bordo strada (ci spariva fino alla vita).
 - **Coppie ferme come statue** (`compagnia.js`): chi restava indietro si fermava a 1,58 m, l'altro lo voleva entro 1,4 e aspettava 14 secondi. Ora se si è fermato lì vicino si riparte. Era la prova `prossimita-insieme` rossa su main.
+- **Ti sfioravano** (0,56 m in partita; in Node 11 incontri su 60 sotto i 60 cm): la deviazione segue la strada di chi cammina, e dove la strada gira riportava addosso. Ora c'è anche il mezzo passo di lato (`mezzoPasso`), calcolato su dove sarete fra poco: 3 su 60, tutti di chi si sta fermando o fra due ostacoli.
+- **La spalla non si vedeva** perché lo sguardo la cancellava: chi ti guardava riportava il busto dritto (`mostra` in `prossimita.js`). Ora le due cose si sommano, e il busto accompagna di più la testa.
+- **Piste piene** dalle 9:12 alle 15:48 (regia, 30 dicembre).
+- **Sci in mano:** finché il modello da vicino non è pronto resta quello leggero, invece di sparire.
+- **Sul PC:** `PC=1 SOLO='^(fronte|spalla|fermata|ms)$' … node prove/con-server.mjs prove/spigolo-strada.mjs dopo` misura anche i ms. Per la fermata, se in 30 s non arriva nessuno, è la prova a mandarcene sette.
+- Chi gioca fermo in mezzo alla strada ferma i mezzi, e quindi anche chi vuole attraversare: ingorgo visto alle strisce, da decidere se far suonare e passare di lato.
