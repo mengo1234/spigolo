@@ -1,4 +1,5 @@
-// Impronte della sartoria su b9c21c6b, con i dati originali di persone.bin.
+// Indici e pesi di b9c21c6b. Impronta completa fuori cursore aggiornata
+// per il risvolto inferiore di giacca e piumino.
 // Nessun loader, sostituzione di sorgente o finto cursore.
 import assert from 'node:assert/strict'
 import { Vector3, Triangle } from 'three'
@@ -23,13 +24,13 @@ const prima={
   giacca:{
     n:11907,m:66561,prese:[10764,11058,11352,11637],
     pesi:'dd2f69c4bf889273a48530a5e11bdb80779b5bf2cacec47e8baa422a37bd961b',
-    resto:'d8191b868bf3a2e71707e177d8ca7e73c1f2fecf81cba382e05dafb1c0c2cd4b',
+    resto:'cd59de8c9ec1eca1de5da193af6a063e2ff94a63b459a8365b26ce4119b221e6',
     indici:'7bc6215a784434d89c2b90425a2e7d50dcc45c8a3c5a25e345ecd7d46e3b554e',
   },
   piumino:{
     n:14975,m:85455,prese:[14327,14621,14915],
     pesi:'aec37794084abd148c00623cad2766c306dd4be1a4cacbeb67474543b175bbf1',
-    resto:'c56755cf4d28dfdd30a5453ca5eceab3d2cb450134734406b5f676cd05fe0b48',
+    resto:'dd5f0ab673a988f06af1f7b44cde3c397c4752d1ab814de8452bd52787a388c0',
     indici:'dc32436127669a9fbb18b5011d434f46f5ecdd4cd15696c97b2589848406273a',
   },
 }

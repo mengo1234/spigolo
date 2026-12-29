@@ -1,5 +1,5 @@
 import { cursoreTecnico } from './abiti-npc-trama.js'
-import { tagliaGiacca, presaOrlo } from './abiti-npc-giacca.js'
+import { tagliaGiacca, presaOrlo, foderaGiacca, ripiegaGiacca } from './abiti-npc-giacca.js'
 // La sartoria: prende un capo liscio e, solo per chi è vicino, lo infittisce, ci scolpisce le pieghe, dà spessore ai bordi e ci cuce zip, cursori e linguette.
 // Tutto sta nelle misure a riposo del corpo: le ossa e la corporatura arrivano dopo, come per gli altri pezzi.
 const PASSO = 22, S = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }, G = (x, c, l) => { const q = (x - c) / l; return Math.exp(-q * q) }
@@ -309,7 +309,21 @@ export function* cuciCapo(B, z, nome, scala, aggiunte) {
   // l'orlo: la stoffa gira, ha uno spessore e dentro si vede la fodera
   { const E = new Map(); for (let k = 0; k < T.length; k++) { const a = T[k], b = T[k - k % 3 + (k + 1) % 3], ga = gr[a], gb = gr[b], w = ga < gb ? ga * 1e6 + gb : gb * 1e6 + ga; E.has(w) ? E.set(w, null) : E.set(w, [a, b, T[k - k % 3 + (k + 2) % 3]]) }
     const D = new Map(), bordo = [...E.values()].filter(Boolean); for (const [a, b, d] of bordo) { const e = uni(meno(V[b].p, V[a].p)); let f = meno(V[a].p, V[d].p); f = uni(più(f, e, -dot(f, e))); for (const q of [a, b]) { const g = D.get(gr[q]) ?? [0, 0, 0]; D.set(gr[q], più(g, f, 1)) } }
-    const giri = new Map(), anello = (q) => { if (giri.has(q)) return giri.get(q); const A = V[q], d = uni(D.get(gr[q])), n = A.n, P = [[.0022, -.0004, .8, .6], [.0030, -.0022, 1, -.1], [.0014, -.0040, .4, -.9], [-.0220, -.0046, 0, -1]], r = [q, ...P.map(([x, y, a, b], i) => { cav.length; return agg(A, più(più(A.p, d, x), n, y), uni(più([d[0] * a, d[1] * a, d[2] * a], n, b)), { fod: i > 2 }) })]; giri.set(q, r); return r }
+    const guscio = nome === 'giacca' || nome === 'piumino'
+    const giri = new Map(), anello = (q) => {
+      if (giri.has(q)) return giri.get(q)
+      const A = V[q], d = uni(D.get(gr[q])), n = A.n
+      const P = [[.0022, -.0004, .8, .6], [.0030, -.0022, 1, -.1], [.0014, -.0040, .4, -.9], [-.0220, -.0046, 0, -1]]
+      const r = [q, ...P.map(([x, y, a, b], i) => {
+        if (guscio && A.p[1] < .90) {
+          const interno = foderaGiacca(A.p, i)
+          return agg(A, interno.punto, uni(interno.n), { fod: i > 0 })
+        }
+        return agg(A, più(più(A.p, d, x), n, y), uni(più([d[0] * a, d[1] * a, d[2] * a], n, b)), { fod: i > 2 })
+      })]
+      giri.set(q, r)
+      return r
+    }
     for (const [a, b] of bordo) { const x = anello(a), y = anello(b); for (let k = 0; k < 4; k++) X.push(y[k], x[k], x[k + 1], y[k], x[k + 1], y[k + 1]) } }
   yield
   // dal disegno piatto al capo cucito: serve per appoggiare zip e linguette dove dice la mappa
@@ -333,6 +347,12 @@ export function* cuciCapo(B, z, nome, scala, aggiunte) {
   if (c.polsi) for (const [a, b] of [[.228, .300], [.728, .800]]) striscia(a, .9515, b, .9515, [[-12, .1], [-11.4, 2.4], [-9, 3], [0, 3.2], [9, 3], [11.4, 2.4], [12, .1]], 2)
   // Il generatore offline ricava i pannelli dalla stessa superficie già cucita.
   if (aggiunte) yield* aggiunte(V, T, nome, c, su, agg, lati)
+  if (nome === 'giacca' || nome === 'piumino') {
+    for (let i=0; i<V.length; i++) {
+      if (i%500===0) yield
+      if (V[i].p[1]<.88) ripiegaGiacca(V[i])
+    }
+  }
   yield; T = T.concat(X)
   const b = new ArrayBuffer(V.length * PASSO), i16 = new Int16Array(b), u16 = new Uint16Array(b), i8 = new Int8Array(b), u8 = new Uint8Array(b), str = new Uint8Array(V.length)
   V.forEach((q, k) => { const o = k * PASSO, h = o >> 1; for (let a = 0; a < 3; a++) { i16[h + a] = Math.round(q.p[a] / sc); i8[o + 6 + a] = Math.round(q.n[a] * 127) } u8[o + 9] = q.t; u16[h + 5] = Math.round(Math.min(1, Math.max(0, q.u)) * 65535); u16[h + 6] = Math.round(Math.min(1, Math.max(0, q.v)) * 65535); for (let a = 0; a < 4; a++) { u8[o + 14 + a] = q.o[a]; u8[o + 18 + a] = q.w[a] }
