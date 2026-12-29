@@ -22,7 +22,8 @@ import { ScuolaSci, CLASSI } from './scuola-sci.js'
 import { arrivati } from './chi-sale.js'
 import { ingombro, spazio, stacca, uscita } from './spazio.js'
 import { terreno, lastra, NEVE } from './neve-gente.js'
-import { avanza, caso, fermo, istante, lato, momento, tecnica, vaga } from './tecnica.js'
+import { latoSolitario, passoSolitario } from './linee-sciatori.js'
+import { avanza, caso, fermo, istante, momento, tecnica, vaga } from './tecnica.js'
 import { indole } from './persona.js'
 import { bisogni, eAncora, inPosa, linea, panorama, siFerma } from './voglie.js'
 import { parlata } from './parlata.js'
@@ -174,7 +175,7 @@ export class AltriSciatori {
     const lod = new THREE.LOD(); maglie.forEach((o, k) => lod.addLevel(o, [0, 16, 60][k])); tronco.add(lod)
     g.add(tronco); g.visible = false; this.scena.add(g)
     const C = this.F.corporatura(i, corpo)
-    this.lista.push({ g, corpo: tronco, maglie, i, taglia: corpo, forma: 'scia', tavola: !!C.tavola, bimbo: !!C.bimbo, ruolo, stato: 'scia', vivo: false, attivo: true, giu: 0, q: null, pesi: new Float32Array(QUANTE_FERMO), t: 0, ritmo: 0.78 + ((i * 0.618) % 1) * 0.5, conto: 0, grato: 0, x: 0, z: 0, ...altro })
+    this.lista.push({ g, corpo: tronco, maglie, i, taglia: corpo, forma: 'scia', tavola: !!C.tavola, bimbo: !!C.bimbo, donna: !!C.donna, ruolo, stato: 'scia', vivo: false, attivo: true, giu: 0, q: null, pesi: new Float32Array(QUANTE_FERMO), t: 0, ritmo: 0.78 + ((i * 0.618) % 1) * 0.5, conto: 0, grato: 0, x: 0, z: 0, ...altro })
     if (altro?.divisa) { const n = this.lista.at(-1); n.panni = inDivisa(i, altro.divisa); const m = stoffaDivisa(n.panni); for (const o of maglie) o.material = m }
     misuraSagoma(this.lista.at(-1), C)
     return true
@@ -267,7 +268,7 @@ export class AltriSciatori {
 
   /** Dove sta, di traverso alla pista, chi è arrivato a `s`. */
   lat(n, s) {
-    const onda = lato(n, this, s) + n.scarto // una curva dopo l'altra, ognuna diversa: tecnica.js
+    const onda = latoSolitario(n, this, s) + n.scarto // una curva dopo l'altra, ognuna diversa: tecnica.js
     return n.blend > 0 ? onda + (n.latoPosto - onda) * n.blend : onda
   }
   /** Riparte da (x, z) preciso: quello che avanza dai conti sparisce un po' per volta mentre scia. */
@@ -414,6 +415,12 @@ export class AltriSciatori {
         const vz = (n.z - a[4]) / tempo + (n.z - z0) * correggi
         const k = fermo ? 0 : Math.min(1, ((n.vc ?? 0) * 1.5 + 2.5) / Math.max(.01, Math.hypot(vx, vz)))
         a[0] = vx * k; a[1] = vz * k
+        // Se un allievo frena, la previsione può superare il punto di
+        // arresto. Recupera solo lo scarto laterale finché la fila riparte.
+        if (n.ruolo === 'allievo' && n.stato === 'scia' && !n.giu) {
+          const sx = Math.sin(n.yaw), sz = Math.cos(n.yaw), avanti = a[0] * sx + a[1] * sz
+          if (avanti < 0) { a[0] -= avanti * sx; a[1] -= avanti * sz }
+        }
         a[3] = n.x; a[4] = n.z
         n.stacco = n.g.position.y - n.y
         if (!fermo && pensava) {
@@ -532,12 +539,14 @@ export class AltriSciatori {
       }
     }
     if (n.conTe > 0) { n.conTe -= dt; if (n.stato === 'scia') cede = Math.min(cede, n.passoTuo) } // poco avanti a chi gioca non si scappa via
+    cede = passoSolitario(n, this, d, dt, cede)
     const m = momento(n, this), I = istante(n, dt, m, dist); if (n.stato === 'scia' && !n.classe) cede *= I.passo; if (n.stato === 'scia') cede *= terreno(this, n, dt, dist); if (n.ferma_ > 0) { n.ferma_ -= dt; cede = Math.min(cede, 0.6) } // la sua tecnica, la fatica, gli sbagli
     if (n.gruppo && n.stato === 'scia') cede = n.gruppo.passo(n, cede); if (n.fuga > 0) { n.fuga -= dt; cede = Math.max(cede, n.v * 1.35) }
     // ognuno guarda, prevede e decide a modo suo: si scansa, frena, sorpassa, saluta, o si impappina
     const E = n.sbaglio_; if (E) { E.grave ??= this.soccorsi.grave(n, dist, discesa); if (E.grave && E.t > 0.55 * E.dura && dist > 5) { n.x = x; n.z = z; n.yaw ??= Math.atan2(tx, tz); n.sbaglio_ = n.sbilico = null; this.mente.cade(n, tx, tz, dist, E.nome); return } } // questo non lo riprende
     n.x = x; n.z = z; n.yaw ??= Math.atan2(tx, tz); const T = this.mente.pensa(n, dt, d, dist, tx, tz, this.lat(n, n.s), cede)
     if (!T) return // è caduto da solo
+    if (n.gruppo?.lezione && n.stato === 'scia') plow = n.gruppo.lezione.spazzaneve(n, plow)
     cede = T.cede; plow = Math.max(plow, T.plow)
     if (n.di !== n.v) { n.di = n.v; n.vc = Math.min(n.v, n.vc + 6) } // chi gli cambia il passo da fuori (le prove delle palle di neve) lo vede subito
     { const a = (cede - n.vc) * Math.min(1 / dt, cede < n.vc ? 2.4 : 0.9); n.acc = (n.acc ?? 0) + (a - (n.acc ?? 0)) * Math.min(1, dt * 8); n.vc = Math.max(0, n.vc + n.acc * dt) } // anche accelerare e frenare hanno un inizio e una fine
