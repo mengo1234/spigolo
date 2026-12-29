@@ -22,6 +22,7 @@ export const ANDATURE = {
   agguato: { fasi: [0.21, 0.71, 0, 0.5], porta: 0.72, su: 0.003, onde: 2, becca: 0.003, schiena: 0.006, alza: 0.11 }, // il lupo che si avvicina: tre zampe sempre a terra, schiena ferma
   trotto: { fasi: [0.5, 0, 0, 0.5], porta: 0.44, su: 0.034, onde: 2, becca: 0.006, schiena: 0.015, alza: 0.24 },
   galoppo: { fasi: [0.46, 0.60, 0, 0.13], porta: 0.27, su: 0.06, onde: 1, becca: 0.10, schiena: 0.20, alza: 0.34 },
+  carica: { fasi: [0.44, 0.60, 0, 0.15], porta: 0.34, su: 0.045, onde: 1, becca: 0.05, schiena: 0.10, alza: 0.22 }, // la mucca: galoppo pesante, falcate corte, zampe basse
   balzi: { fasi: [0.44, 0.50, 0, 0.05], porta: 0.22, su: 0.22, onde: 1, becca: 0.15, schiena: 0.17, alza: 0.52 }, // capriolo e camoscio: tutte insieme, e si vola
   lepre: { fasi: [0.52, 0.64, 0, 0.02], porta: 0.24, su: 0.20, onde: 1, becca: 0.20, schiena: 0.55, alza: 0.55 },
 }
@@ -269,11 +270,17 @@ export class Corpo {
   }
   attacca(i, q) { const { R, P, k } = this, r = this.O.r, p = q * 9, dx = (r[i * 3] - r[q * 3]) * k, dy = (r[i * 3 + 1] - r[q * 3 + 1]) * k, dz = (r[i * 3 + 2] - r[q * 3 + 2]) * k; P[i * 3] = P[q * 3] + R[p] * dx + R[p + 3] * dy + R[p + 6] * dz; P[i * 3 + 1] = P[q * 3 + 1] + R[p + 1] * dx + R[p + 4] * dy + R[p + 7] * dz; P[i * 3 + 2] = P[q * 3 + 2] + R[p + 2] * dx + R[p + 5] * dy + R[p + 8] * dz }
 
-  /** La campana al collo pende per conto suo, dall'osso libero: `pende` avanti e di lato; stesa a terra segue il collo. */
+  /** La campana pende dal punto più basso della cinghia, che segue la pelle del collo (`campanaPesi`: gli stessi pesi). Si scosta dal collo dove questo
+   *  le starebbe contro, dondola con `pende` (avanti, di lato) e, quando la bestia è a terra, si corica sulla neve. */
   campana(out, da, ox, oy, oz) {
-    const { R, P, k } = this, r = this.O.r, c = this.O.S.campana, dx = (c[0] - r[12]) * k, dy = (c[1] - r[13]) * k, dz = (c[2] - r[14]) * k, w = da + 372
-    if (this.steso) for (let j = 0; j < 9; j++) B9[j] = R[36 + j]; else terna(B9, 0, this.rotta + this.gYaw * 0.5, this.pende[0], this.pende[1])
-    for (let j = 0; j < 3; j++) { const m0 = B9[j] * k, m1 = B9[3 + j] * k, m2 = B9[6 + j] * k; out[w + j * 4] = m0; out[w + j * 4 + 1] = m1; out[w + j * 4 + 2] = m2; out[w + j * 4 + 3] = P[12 + j] + R[36 + j] * dx + R[39 + j] * dy + R[42 + j] * dz - (j === 0 ? ox : j === 1 ? oy : oz) - m0 * c[0] - m1 * c[1] - m2 * c[2] }
+    const { R, P, k } = this, r = this.O.r, { campana: c, campanaPesi: Q, campanaFuori: f } = this.O.S, w = da + 372; let px = 0, py = 0, pz = 0, nx = 0, ny = 0, nz = 0
+    for (const [i, p] of Q) { const o = i * 9, q = i * 3, x = (c[0] - r[q]) * k, y = (c[1] - r[q + 1]) * k, z = (c[2] - r[q + 2]) * k; px += p * (P[q] + R[o] * x + R[o + 3] * y + R[o + 6] * z); py += p * (P[q + 1] + R[o + 1] * x + R[o + 4] * y + R[o + 7] * z); pz += p * (P[q + 2] + R[o + 2] * x + R[o + 5] * y + R[o + 8] * z); nx += p * (R[o + 3] * f[0] + R[o + 6] * f[1]); ny += p * (R[o + 4] * f[0] + R[o + 7] * f[1]); nz += p * (R[o + 5] * f[0] + R[o + 8] * f[1]) }
+    const sn = Math.sin(this.rotta), cs = Math.cos(this.rotta), a = this.pende[0], l = this.pende[1]; let dx = -sn * a + cs * l, dy = -1, dz = -cs * a - sn * l // giù, e dove la porta il dondolio
+    const m = Math.hypot(nx, nz); if (m > 0.02) { const s = Math.max(0, 0.42 * m - (dx * nx + dz * nz) / m) / m; dx += nx * s; dz += nz * s } // via dalla gola
+    if (this.steso) { const su = limita((py - (this.terra ?? this.y) - 0.055 * k) / (0.20 * k), 0, 1), o = Math.sqrt(1 - su * su) / (m || 1); dx = nx * o; dy = -su; dz = nz * o }
+    let n = 1 / Math.hypot(dx, dy, dz); dx *= n; dy *= n; dz *= n; let fx = sn, fz = cs, fy = 0; n = fx * dx + fz * dz; fx -= n * dx; fy -= n * dy; fz -= n * dz; n = 1 / (Math.hypot(fx, fy, fz) || 1); fx *= n; fy *= n; fz *= n
+    B9[0] = -(dy * fz - dz * fy); B9[1] = -(dz * fx - dx * fz); B9[2] = -(dx * fy - dy * fx); B9[3] = -dx; B9[4] = -dy; B9[5] = -dz; B9[6] = fx; B9[7] = fy; B9[8] = fz
+    for (let j = 0; j < 3; j++) { const m0 = B9[j] * k, m1 = B9[3 + j] * k, m2 = B9[6 + j] * k; out[w + j * 4] = m0; out[w + j * 4 + 1] = m1; out[w + j * 4 + 2] = m2; out[w + j * 4 + 3] = (j === 0 ? px - ox : j === 1 ? py - oy : pz - oz) - m0 * c[0] - m1 * c[1] - m2 * c[2] }
   }
 
   /** Scrive le 32 matrici (3×4, per righe) nella tabella che legge la scheda grafica, a partire da (ox, oy, oz). */
