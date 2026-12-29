@@ -6,12 +6,13 @@ import * as T from 'three'
 import { arrotondaAuto } from '../strumenti/pneumatici.mjs'
 
 const originali = {fetch:globalThis.fetch, document:globalThis.document, createImageBitmap:globalThis.createImageBitmap}
+globalThis.Path2D ??= class {}
 globalThis.createImageBitmap = async () => ({width:1,height:1})
 const {Macchine} = await import('../src/auto.js')
 const macchine = new Macchine(new T.Scene())
 try {
   globalThis.fetch = async p => new Response(p.endsWith('.webp') ? '' : await readFile(new URL('../public'+p,import.meta.url)))
-  globalThis.document = {createElement:()=>({getContext:()=>({fillRect(){},fillText(){}})})}
+  globalThis.document = {createElement:()=>({getContext:()=>new Proxy({},{get:(o,k)=>k in o?o[k]:k==='measureText'?()=>({width:100}):/Gradient/.test(String(k))?()=>({addColorStop(){}}):k==='getImageData'?(x,y,w,h)=>({data:new Uint8ClampedArray(w*h*4)}):()=>{},set:(o,k,v)=>(o[k]=v,true)})})}
   macchine.aggiungi([{m:new T.Matrix4(),seme:2}])
   await macchine.aggiorna(0,0)
 } finally { Object.assign(globalThis,originali) }

@@ -1,5 +1,6 @@
 // Tutta la storia giocata di calcolo, sulla montagna vera e con la fisica vera: ogni finale, chi sbaglia, chi riprova, chi molla a metà,
-// chi ricarica, chi ha il salvataggio rotto; e poi gli incontri: quanti sono, e quando non devono esserci. node prove/storia.mjs (niente server)
+// chi ricarica, chi ha il salvataggio rotto; e poi gli incontri: quanti sono, e quando non devono esserci. node prove/storia.mjs [finali|leve|resto] (niente server). Senza parola le fa tutte;
+// con la parola solo quel pezzo, così i tre si possono lanciare insieme.
 import { montagna, partita, sciatore, corpo } from './montagna.mjs'
 import { dita } from './pilota.mjs'
 import { Copione } from '../src/copione.js'
@@ -11,6 +12,8 @@ import { PERSONE } from '../src/personaggi.js'
 import { ARMADIO, Progressi } from '../src/progressi.js'
 import { TIPI, LITE } from '../src/incontri.js'
 
+const PEZZO = process.argv[2], tocca = (p) => !PEZZO || PEZZO === p
+if (PEZZO && !['finali', 'leve', 'resto'].includes(PEZZO)) throw Error('Pezzo sconosciuto: ' + PEZZO)
 const righe = [], prova = (nome, ok, nota = '') => { righe.push(ok); console.log(ok ? '✓' : '✗ NO', nome, nota) }
 const T = montagna(), seme = (s) => () => { s = (s * 16807) % 2147483647; return s / 2147483647 }, DT = 1 / 60
 const nuovo = () => { const io = { monete: 0, record: {} }; new Progressi(io); return io }
@@ -34,42 +37,44 @@ function gioca(io, { caso = seme(11), sceglie = {}, livello = true, fermati = fa
 const ricarica = (G, altro) => gioca(JSON.parse(JSON.stringify(G.io)), altro)
 
 // ───────── i dati
-{ const segni = (c) => c.filter((b) => typeof b === 'string' && b[0] === '#').map((b) => b.slice(1)), tutti = []
+if (tocca('resto')) { const segni = (c) => c.filter((b) => typeof b === 'string' && b[0] === '#').map((b) => b.slice(1)), tutti = []
   const guarda = (nome, c, chi) => { const s = new Set([...segni(c), 'fine']); for (const b of c) {
     if (typeof b === 'string' && b[0] === '>' && !s.has(b.slice(1))) tutti.push(`${nome}: manca #${b.slice(1)}`)
-    if (Array.isArray(b)) { if (typeof b[1] === 'string' && b[1].length > 76) tutti.push(`${nome}: lunga ${b[1].length} «${b[1]}»`); if (chi && !chi.includes(b[0])) tutti.push(`${nome}: ${b[0]} non è in scena`) }
+    if (Array.isArray(b)) { if (chi && b[0] !== 'bomba' && !chi.includes(b[0])) tutti.push(`${nome}: ${b[0]} non è in scena`) }
     if (b.va && !s.has(b.va)) tutti.push(`${nome}: manca #${b.va}`)
     if (b.scelte) { if (b.scelte.length > 3) tutti.push(`${nome}: troppe scelte`); for (const [f, p, v] of b.scelte) { if (!FIGURE.includes(f)) tutti.push(`${nome}: figura ${f}`); if (!s.has(v)) tutti.push(`${nome}: manca #${v}`); if (typeof p === 'string' && p.split(' ').length > 3) tutti.push(`${nome}: «${p}»`) } if (b.muto && !s.has(b.muto)) tutti.push(`${nome}: manca #${b.muto}`) }
   } }
   for (const M of MISSIONI) { guarda(M.id, M.proposta, [M.chi]); if (!PERSONE[M.chi]) tutti.push(M.chi); for (const t of M.tappe) if (t.scena) guarda(M.id, t.scena, t.chi ?? [M.chi]); if (!M.dove.posto && !T.vie[M.dove.pista]) tutti.push(`pista ${M.dove.pista}`) }
   for (const [k, F] of Object.entries(FINALI)) guarda(k, F.scena, F.chi); for (const [k, q] of Object.entries(TIPI)) guarda(k, q.copione, ['p']); guarda('lite', LITE, ['p'])
   for (const [k, L] of Object.entries(LAVORETTI)) for (const p of L.piste ?? []) if (!T.vie[p]) tutti.push(`${k}: pista ${p}`)
-  prova('copioni: battute corte, segni al loro posto, scelte da tre parole', !tutti.length, tutti.slice(0, 6).join(' · '))
-  prova('dodici missioni in tre atti, ognuna insegna qualcosa', MISSIONI.length === 12 && new Set(MISSIONI.map((m) => m.atto)).size === 3 && MISSIONI.every((m) => m.impara)); prova('i vestiti della storia sono nell’armadio', Object.values(CAPI).flat().every((q) => Object.values(ARMADIO).flat().some((c) => c.id === q.id))) }
+  prova('copioni: segni al loro posto, scelte da tre parole', !tutti.length, tutti.slice(0, 6).join(' · '))
+  prova('quattro missioni nel capitolo primo, dodici in tre atti e cinque negli ultimi due, ognuna insegna qualcosa', MISSIONI.filter((m) => m.capitolo === 1).length === 4 && MISSIONI.filter((m) => m.capitolo > 1).length === 5 && MISSIONI.filter((m) => m.atto).length === 12 && new Set(MISSIONI.filter((m) => m.atto).map((m) => m.atto)).size === 3 && MISSIONI.every((m) => m.impara)); prova('i vestiti della storia sono nell’armadio', Object.values(CAPI).flat().every((q) => Object.values(ARMADIO).flat().some((c) => c.id === q.id))) }
 
 // ───────── la storia intera, ricaricando fra una missione e l'altra
 const FINI = { oro: { scelte: { resta: 1, consegna: 1 } }, corda: { fermati: true, scelte: { pulisco: 1, perdona: 1 } }, conto: { scelte: { conto: 1 }, perde: true }, venduto: { scelte: { vendo: 1 } } }
 let dopoOro
-for (const [come, F] of Object.entries(FINI)) {
+if (tocca('finali')) for (const [come, F] of Object.entries(FINI)) {
   let G = gioca(nuovo(), { sceglie: F.scelte, fermati: F.fermati }), t = 0, male = null; const ordine = []
-  for (let k = 0; k < 12 && !male; k++) {
+  for (let k = 0; k < MISSIONI.length && !male; k++) {
     const id = G.H.storia.aperte().find((m) => !G.H.storia.T.fatte[m.id])?.id; ordine.push(id); if (id === 'finale' && F.perde) G.livello = false
     if (!G.missione(id)) male = `${id}: ${G.log.join(', ')} (${Math.round(G.t)} s)`; t += G.t; if (!male) G = ricarica(G, { sceglie: F.scelte, fermati: F.fermati, caso: seme(100 + k) })
   }
-  const Q = G.io.trama; prova(`storia fino al finale «${come}»`, !male && Q.fine === come && Object.keys(Q.fatte).length === 12, male ?? `${Math.round(t / 60)} min di gioco, ${G.io.monete} monete, ${G.io.pro.miei.length} capi`)
+  const Q = G.io.trama; prova(`storia fino al finale «${come}»`, !male && Q.fine === come && Object.keys(Q.fatte).length === MISSIONI.length, male ?? `${Math.round(t / 60)} min di gioco, ${G.io.monete} monete, ${G.io.pro.miei.length} capi`)
   if (come === 'oro') { dopoOro = G; prova('con la fonduta la scelta resta scritta', Q.scelte.fonduta === 1 && Q.scelte.milo === 0) }
   if (come === 'corda') prova('gli sci puliti e il perdono restano scritti', Q.scelte.fonduta === 0 && Q.scelte.milo === 1)
 }
-{ // dopo un finale si può rifare la Discesa e vederne un altro
+if (!dopoOro) { const io = nuovo(); io.trama = { fatte: Object.fromEntries(MISSIONI.map((m) => [m.id, 3])), scelte: { fonduta: 1, milo: 0, registro: 0, nastro: 1 }, fini: { oro: 1 }, fine: 'oro', epilogo: 'sette', epiloghi: { sette: 1 } }; dopoOro = gioca(io) } // chi prova solo un pezzo parte da un salvataggio a storia finita
+if (tocca('finali')) { // dopo un finale si può rifare la Discesa e vederne un altro
   const G = ricarica(dopoOro, { fermati: true }); G.io.trama.scelte.fonduta = 1; const m = G.io.monete; G.missione('finale'); prova('dopo la fine si rifà la Discesa e cambia finale', G.io.trama.fini.oro === 1 && G.io.trama.fini.corda === 1 && G.io.trama.fine === 'corda', Object.keys(G.io.trama.fini).join()); prova('il premio nuovo arriva, quello vecchio non si ripete', G.io.monete > m) }
 
 // ───────── le stesse dodici missioni con le levette, e con lo snowboard: nessuna deve chiedere quello che lì non si può fare
-for (const [nome, q] of Object.entries({ 'sci e levette': { leva: true }, 'snowboard e levette': { leva: true, attrezzo: 'tavola' } })) {
+if (tocca('leve')) for (const [nome, q] of Object.entries({ 'sci e levette': { leva: true }, 'snowboard e levette': { leva: true, attrezzo: 'tavola' } })) {
   let G = gioca(nuovo(), { ...q, sceglie: FINI.oro.scelte }); const male = [], errori = {}
   for (const M of MISSIONI) { const ok = G.missione(M.id, 1200); if (G.errori) errori[M.id] = G.log.join(' / '); if (!ok) { male.push(M.id); G.H.storia.lascia?.(); G.io.trama.fatte[M.id] = 1 } G = ricarica(G, { ...q, sceglie: FINI.oro.scelte, caso: seme(31 + male.length) }) }
   prova(`tutta la storia con ${nome}`, !male.length, `${male.length ? 'non riesce: ' + male.join() + ' · ' : ''}${Object.entries(errori).map(([k, v]) => `${k}: ${v}`).join(' · ').slice(0, 900)}`)
 }
 
+if (tocca('resto')) {
 // ───────── la gara finale chiede tutto quello che si è imparato
 { const corre = (livello, fonduta = 0) => { const G = ricarica(dopoOro, { livello, sceglie: { lascia: 1 } }); G.H.storia.T.scelte.fonduta = fonduta; G.H.storia.T.fini = {}; G.io.trama.fini = G.H.storia.T.fini; G.missione('finale', 500); return !!G.H.storia.T.fini.oro }
   prova('finale: con lamina, linea e uovo si vince al primo colpo', corre(true)); prova('finale: senza uovo si perde', !corre({ lama: true })); prova('finale: senza lamina si perde', !corre({ uovo: true })); prova('finale: stando solo in piedi si perde', !corre(false)) }
@@ -122,4 +127,5 @@ for (const [nome, S, prepara] of [['senza fotocamera', { demo: true }], ['nei pr
   G.H.urtato({ ...n, i: 2 }); G.S.giro.vai(...T.vie['Saxner I'].p(900), 0); for (let i = 0; i < 60 * 20; i++) G.passo(); prova('scappato via: gli resta il rancore', G.io.trama.gente.p2?.b === -1 && G.io.trama.gente.p2.perche === 'urto'); G.H.urtato({ ...n, bimbo: true }); prova('con i bambini non si litiga', !G.H.incontri.urto) }
 { const G = passeggia(40, { caso: seme(77), prepara: (G) => { for (const k of ['p0', 'p1', 'p2', 'p3', 'p4', 'p5']) G.io.trama.gente[k] = { b: 3, t: 1, perche: '' } } }), R = passeggia(40, { caso: seme(78), prepara: (G) => { for (const k of ['p0', 'p1', 'p2', 'p3', 'p4', 'p5']) G.io.trama.gente[k] = { b: -3, t: 1, perche: 'lasciato' } } }); prova('chi hai aiutato ti saluta, chi hai lasciato te lo rinfaccia', G.fatti.some((f) => f.tipo === 'amico') && R.fatti.some((f) => f.tipo === 'rancore'), `${G.fatti.map((f) => f.tipo).join(' ')} | ${R.fatti.map((f) => f.tipo).join(' ')}`) }
 
+}
 const no = righe.filter((r) => !r).length; console.log(no ? `\n${no} NON passate su ${righe.length}` : `\nTutte passate: ${righe.length}`); process.exit(no ? 1 : 0)

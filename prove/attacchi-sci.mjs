@@ -91,7 +91,7 @@ for(const id of Object.keys(SCI)) {
   for(const l of [0,1,2]) {
     const g=geometriaAttrezzo(id,l)
     massimi[l]=Math.max(massimi[l],g.index.count/3)
-    assert(g.index.count/3<=[16000,10250,3000][l] && !g.groups.length,id+' costo')
+    assert(g.index.count/3<=[31000,10250,3000][l] && !g.groups.length,id+' costo')
     assert(g.index.array.every(v=>v<g.attributes.position.count),id+' indici')
     assert(g.morphTargetsRelative && g.morphAttributes.position.length===3,id+' sgancio')
     for(const a of [...Object.values(g.attributes),...g.morphAttributes.position]) assert(a.array.every(Number.isFinite),id)

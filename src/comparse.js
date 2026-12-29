@@ -17,7 +17,7 @@ export function lungo(via, x, z, da = null, avanti = 60, dietro = 40) {
 }
 
 /** Quanto dura una frase detta con quel ritmo. */
-export const durata = (testo, ritmo = 1) => limita(0.7 + testo.length / (15.5 * ritmo), 1.3, 7)
+export const durata = (testo, ritmo = 1) => limita(0.7 + testo.length / (15.5 * ritmo), 1.3, 20)
 
 let conta = 0
 export class Comparsa {
@@ -31,12 +31,12 @@ export class Comparsa {
   senti(u = {}) { this.umore = { sorriso: 0, rabbia: 0, triste: 0, stupore: 0, ...u } }
   siGira(x, z) { this.gira = Math.atan2(x - this.x, -(z - this.z)) }
   /** Scende lungo una via. v può essere un numero o una funzione della distanza percorsa. */
-  segui(via, { s = 0, v = 8, amp = 3, onda = 34, scarto = 0, fase = 0 } = {}) { Object.assign(this, { fa: 'scia', via, s, vuole: v, amp, onda, scarto, fase, bastoni: 'mano' }); this.v = Math.max(this.v, typeof v === 'number' ? v * 0.6 : 3); this.mettiti() }
+  segui(via, { s = 0, v = 8, amp = 3, onda = 34, scarto = 0, fase = 0 } = {}) { Object.assign(this, { fa: 'scia', via, s, vuole: v, amp, onda, scarto, fase, bastoni: 'mano', scatto: undefined, volta: 0, attende: false }); this.v = Math.max(this.v, typeof v === 'number' ? v * 0.6 : 3); this.mettiti() }
   cade(causa = 'busto', lato = 1) { this.fa = 'caduto'; this.giu = 0; this.causa = causa; this.lato = lato; this.v0 = this.v }
   laterale(s) { return this.scarto + this.amp * Math.sin(s * 6.283 / this.onda + this.fase) }
   mettiti() {
     const l = this.laterale(this.s), P = posto(this.via, this.s, l), k = 6.283 / this.onda, a = this.s * k + this.fase, dl = this.amp * k * Math.cos(a), c = -this.amp * k * k * Math.sin(a)
-    this.x = P.x; this.z = P.z; this.l = l; this.rotta = Math.atan2(P.tx, -P.tz) + Math.atan(dl); this.meta = limita(Math.atan(this.v * this.v * c / 9.81) * 74, -52, 52)
+    this.x = P.x; this.z = P.z; this.l = l; this.rotta = Math.atan2(P.tx, -P.tz) + Math.atan(dl) + (this.volta ?? 0); this.meta = limita(Math.atan(this.v * this.v * c / 9.81) * 74, -52, 52)
   }
   passo(dt) {
     this.t += dt
@@ -44,7 +44,7 @@ export class Comparsa {
     if (this.detto && (this.detto.t += dt) > this.detto.dura) this.detto = null
     if (this.fa === 'scia' && this.via) {
       const vuole = typeof this.vuole === 'function' ? this.vuole(this) : this.vuole
-      this.v += limita(vuole - this.v, -5.5 * dt, 2.6 * dt); this.s = Math.min(this.via.lunga, this.s + this.v * dt); this.mettiti(); this.spigolo += (this.meta - this.spigolo) * Math.min(1, dt * 9)
+      this.v += limita(vuole - this.v, -5.5 * dt, (this.scatto ?? 2.6) * dt); this.s = Math.min(this.via.lunga, this.s + this.v * dt); this.mettiti(); this.spigolo += (this.meta - this.spigolo) * Math.min(1, dt * 9)
       this.frena = vuole < this.v - 0.4 || this.v < 1.2 ? 1 : 0
     } else if (this.fa === 'caduto') { // scivola ancora un po', poi si rialza
       this.giu += dt; this.v = Math.max(0, (this.v0 ?? 0) * (1 - this.giu / 1.1)); this.x += Math.sin(this.rotta) * this.v * dt; this.z -= Math.cos(this.rotta) * this.v * dt

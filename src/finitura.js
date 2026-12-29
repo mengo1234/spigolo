@@ -23,6 +23,7 @@ const LISCIO = THREE.MathUtils.smoothstep
 
 export class Finitura {
   constructor(r) {
+    this.prima62 = false
     this.r = r; this.w = 0; this.pronta = false; this.campioni = 4 // campioni per punto della foto: due bastano quando si disegna già più fitto dello schermo
     this.tela = new THREE.Mesh(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3)), null); this.tela.frustumCulled = false
     this.scena = new THREE.Scene(); this.scena.add(this.tela); this.occhio = new THREE.Camera(); this.A = new THREE.Vector3(); this.D = new THREE.Vector2()
@@ -108,7 +109,7 @@ export class Finitura {
       void main(){ vec2 d=(uSoleQui.xy-v)/uGiri; float s=${CASO}; vec2 p=v+d*s; vec3 t=vec3(0.); float k=1.;
         float cala=exp(-1.289/uGiri); for(int i=0;i<28;i++){ if(float(i)>=uGiri) break; t+=step(.99999,texture2D(tFondo,p).r)*min(texture2D(tDa,p).rgb,vec3(5.))*k; k*=cala; p+=d; } gl_FragColor=vec4(t/uGiri*uSoleQui.z,1.); }`)
     // ───── tutto insieme
-    this.mFine = passata({ uIncidi: u(0), tFoto: u(null), tFondo: fondo, tAngoli: u(nero), tRimbalzo: u(nero), uRimbalza: u(new THREE.Vector4()) /* un punto della carta, quanta luce torna, quanta ombra sottile */, tBagliore: u(nero), tRaggi: u(nero), tSpecchi: u(nero), uSpecchi: u(0), uLente: lente, uQuanto: u(new THREE.Vector4()), uFuoco: u(new THREE.Vector2()), uPunto: V2(), uPasso: V2(), uGrigio: LUCE.uGrigio }, /* glsl */`uniform float uGrigio; uniform float uSpecchi; uniform sampler2D tFoto,tAngoli,tRimbalzo,tBagliore,tRaggi,tSpecchi; uniform vec4 uQuanto, uRimbalza; uniform vec2 uFuoco,uPunto,uPasso; ${PROFONDITA}
+    this.mFine = passata({ uIncidi: u(0), uTratto: u(1), tFoto: u(null), tFondo: fondo, tAngoli: u(nero), tRimbalzo: u(nero), uRimbalza: u(new THREE.Vector4()) /* un punto della carta, quanta luce torna, quanta ombra sottile */, tBagliore: u(nero), tRaggi: u(nero), tSpecchi: u(nero), uSpecchi: u(0), uLente: lente, uQuanto: u(new THREE.Vector4()), uFuoco: u(new THREE.Vector2()), uPunto: V2(), uPasso: V2(), uGrigio: LUCE.uGrigio }, /* glsl */`uniform float uGrigio; uniform float uSpecchi; uniform sampler2D tFoto,tAngoli,tRimbalzo,tBagliore,tRaggi,tSpecchi; uniform vec4 uQuanto, uRimbalza; uniform vec2 uFuoco,uPunto,uPasso; ${PROFONDITA}
       ${DETTAGLIO}
       float cerchio(float z){ return clamp(abs(1./uFuoco.x-1./z)*uFuoco.x*uFuoco.y,0.,1.); }
       float m(vec4 t){ return (t.g*255.+t.b)*.5; }
@@ -193,6 +194,7 @@ export class Finitura {
       q.uGiri.value = Q.raggi < 1 ? 14 : 28; const forza = z > 0.1 ? 0.05 * Q.raggi * (1 - LISCIO(Math.max(Math.abs(x), Math.abs(y)), 0.9, 1.7)) : 0
       if (forza > 0) { q.uSoleQui.value.set(x * 0.5 + 0.5, y * 0.5 + 0.5, forza); this.da.value = this.giu[0].texture; this.fai(this.mRaggi, this.raggi); F.tRaggi.value = this.raggi.texture; F.uQuanto.value.z = 1 }
     }
+    F.uTratto.value = this.prima62 ? 0 : 1
     F.uIncidi.value = dove || fuoco || !aperto ? 0 : (this.incidi ?? 0)
     F.uFuoco.value.set(Q.sfocato ? fuoco : 0, 0.9 * Q.sfocato); F.uPasso.value.set(this.h / this.w / 1000, 1 / 1000)
     this.fai(this.mFine, dove); r.shadowMap.autoUpdate = S; r.info.autoReset = info

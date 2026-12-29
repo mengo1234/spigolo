@@ -1,0 +1,40 @@
+--- a/src/pianta-pista.js
++++ b/src/pianta-pista.js
+@@ -27,3 +27,4 @@
+     const u = P.t / porta
+-    P.quanto = morbido(u); P.punta.set(.43 * l * k, (.03 + .13 * (1 - morbido((u - .35) / .65))) * k, AVANTI * k)
++    P.quanto = morbido(u)
++    P.punta.set(.43 * l * k, .10 * k * (1 - P.quanto), (AVANTI - .045 * P.quanto) * k)
+     if (u >= 1) {
+@@ -35,4 +36,8 @@
+   if (P.fase === 'carico') {
+-    q.copy(n.g.quaternion).invert(); P.punta.copy(P.terra).sub(n.g.position).applyQuaternion(q)
+-    if (P.punta.z < (AVANTI - corsa) * k || P.t > .3) { P.fase = 'torna'; P.t = 0; P.da = 1 }
++    q.copy(n.g.quaternion).invert(); v.copy(P.terra).sub(n.g.position).applyQuaternion(q)
++    // Alla soglia non perdere l’unico campione di carico per arrotondamento mondo → locale.
++    if (v.z < (AVANTI - corsa) * k - 1e-8 || P.t > .3) {
++      // Parti dall'ultimo appoggio risolto, senza sommare due volte il passo del distacco.
++      P.fase = 'torna'; P.t = dt; P.da = 1
++    } else P.punta.copy(v)
+   }
+@@ -41,3 +46,4 @@
+     const u = P.t / RICHIAMO; P.quanto = P.da * (1 - morbido(u))
+-    P.punta.y = Math.max(P.punta.y, .03 * k + .22 * k * morbido(u * 1.6)); P.punta.z = Math.max(P.punta.z - vel * dt * Math.max(0, .5 - u * 2), -.12 * k)
++    P.punta.y = Math.max(P.punta.y, .10 * k - (.10 * k + .004) * Math.max(0, 1 - u * 1.25) ** 2)
++    P.punta.z -= Math.min(vel * .55, 5 * k) * dt * Math.max(0, 1 - u * 3)
+     if (u >= 1) { P.fase = ''; P.quanto = 0; return }
+@@ -47,4 +53,4 @@
+   const x = l * .37 * k
+-  if (P.fase !== 'torna') {
+-    P.z = (AVANTI - .02) * k - .22 * morbido(passa / (.75 * k)) * k
++  if (P.fase !== 'torna' || P.da === 1) {
++    P.z = (AVANTI - .06) * k - .08 * morbido(passa / (.75 * k)) * k
+     P.y = P.punta.y + Math.sqrt(Math.max(.4 * L * L, L * L - (x - P.punta.x) ** 2 - (P.z - P.punta.z) ** 2))
+@@ -62,4 +68,5 @@
+     if (j === i) Q.lerp(P.punta, P.quanto)
+-    if (j !== i || P.fase !== 'carico') Q.y = Math.max(Q.y, .03 - (n.alto || 0))
+-    Q.lerp(v, parte)
++    if (j !== i || !libero) Q.y = Math.max(Q.y, .03 - (n.alto || 0))
++    // La spinta può condividere il recupero, ma non trascinare il contatto.
++    Q.lerp(v, j === i && libero ? parte * (1 - P.quanto) : parte)
+   }

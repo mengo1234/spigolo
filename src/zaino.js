@@ -14,17 +14,24 @@ const PUNTA = { panino: (k) => [-0.066 + 0.1 * k, 0.034, 0], stecca: (k) => [0, 
 
 export class Zaino {
   constructor(fiato) { this.fiato = fiato; this.mano = new THREE.Group(); this.mano.visible = false; this.pezzi = new Map(); this.ora = null; this.cime = null; this.pieno = -1 }
+  // Anche il primo banco può montare il viso, prima di qualsiasi merenda.
+  // Segui il giocatore attuale senza conservare il viso del precedente.
+  get viso() { return this.tu?.viso }
   get dentro() { return this.fiato.v.zaino }
   get quanti() { return posti(this.dentro) }
 
   /** Tira fuori quello che serve. Torna l'id, o null se è vuoto o hai già le mani occupate. */
-  apri(voglio = null) { if (this.ora) return null; const id = voglio && this.dentro[voglio] ? voglio : boccone(this.dentro, this.fiato.energia); if (!id) return null; this.fiato.togli(id); this.ora = { id, t: 0, dura: 1.25 + CIBI[id].secondi, morsi: 0 }; this.ora.tot = Math.max(1, Math.ceil((this.ora.dura - 1.8) / MORSO)); (this.tu ? (this.viso = this.tu.viso ??= new VisoMio(this.tu)) : null)?.comincia(); return id }
+  apri(voglio = null) { if (this.ora || this.viso?.altrove) return null; const id = voglio && this.dentro[voglio] ? voglio : boccone(this.dentro, this.fiato.energia); if (!id) return null; this.fiato.togli(id); this.ora = { id, t: 0, dura: 1.25 + CIBI[id].secondi, morsi: 0 }; this.ora.tot = Math.max(1, Math.ceil((this.ora.dura - 1.8) / MORSO)); if (this.tu) (this.tu.viso ??= new VisoMio(this.tu)).comincia(); return id }
   /** Interrotto (caduta, scena): quello che avevi in mano torna nello zaino. */
-  lascia() { if (this.ora && this.ora.t < 1.25 && this.quanti < POSTI) this.fiato.metti(this.ora.id); else if (this.ora) this.fiato.consuma(this.ora.id); this.ora = null; this.mano.visible = false; this.viso?.finisce() }
+  lascia() { if (this.ora && this.ora.t < 1.25 && this.quanti < POSTI) this.fiato.metti(this.ora.id); else if (this.ora) this.fiato.consuma(this.ora.id); if (this.ora && !this.viso?.altrove) this.viso?.finisce(); this.ora = null; this.mano.visible = false }
 
   /** Torna 'morso' a ogni boccone e { finito: id } alla fine. */
   passo(dt, tu) {
-    this.addosso(tu); const O = this.ora, Y = this.viso; if (Y && (O || !Y.fermo) && !Y.altrove) Y.passo(dt); this.dt = (this.dt ?? 0) + dt; this.sparita = limita((this.sparita ?? 0) + (O ? dt : -dt) / 0.24, 0, 1); if (!O) return null // la racchetta di quella mano: via mentre si mangia, di nuovo in pugno appena finito
+    this.addosso(tu)
+    // Al banco solo ManiBanco guida il viso. La racchetta continua a rientrare.
+    const O = this.ora, Y = this.viso?.altrove ? null : this.viso
+    if (Y && (O || !Y.fermo)) Y.passo(dt)
+    this.dt = (this.dt ?? 0) + dt; this.sparita = limita((this.sparita ?? 0) + (O ? dt : -dt) / 0.24, 0, 1); if (!O) return null // la racchetta di quella mano: via mentre si mangia, di nuovo in pugno appena finito
     O.t += dt; if (this.mano.parent !== tu.gruppo) tu.gruppo.add(this.mano)
     if (O.t > 0.5 && !O.fuori) { O.fuori = true; this.mostra(O.id) }
     { const f = (O.t - 1.3) / MORSO, u = f - Math.floor(f), beve = O.id === 'thermos'; Y?.fai(O.t < 1.02 || O.t > O.dura - 0.25 ? null : O.morsi < O.tot && (u > 0.72 || f < 0) ? 'apre' : u < 0.12 && O.t < O.dura - 0.5 ? (beve ? 'beve' : 'apre') : beve && u < 0.4 ? 'beve' : 'mastica') }

@@ -3,10 +3,15 @@
 export const OROLOGIO = () => {
   let avanti = 0, giro = null, ultimo, fisso = null; const raf = window.requestAnimationFrame.bind(window), ora = performance.now.bind(performance)
   performance.now = () => fisso ?? ora() + avanti
+  performance.now.vero = ora // il cronometro di fuori, per misurare un quadro
   /** Un sessantesimo esatto, disegnato, e poi il tempo resta fermo: per filmare e misurare senza che il gioco vada avanti fra una foto e l'altra. */
-  window.unPasso = () => {
-    fisso ??= ultimo ?? performance.now()
-    ultimo = fisso += 1000 / 60
+  // Il timestamp RAF precede il lavoro sul quadro. Le riprese dei rifugi
+  // ripartono dalla lettura del proprio cronometro, tenendo il passo RAF.
+  window.unPasso = (ultimaMisura) => {
+    ultimo ??= performance.now()
+    fisso ??= Number.isFinite(ultimaMisura) ? Math.max(ultimo, ultimaMisura) : ultimo
+    ultimo += 1000 / 60
+    fisso += 1000 / 60
     window.__fermo = true
     giro(ultimo)
   }
@@ -29,7 +34,7 @@ export const OROLOGIO = () => {
         if (ogni?.(s.S?.d, i / 60, i)) break
         ultimo += 1000 / 60
         if (fisso === null) avanti += 1000 / 60
-        else fisso = ultimo
+        else fisso += 1000 / 60
         giro(ultimo)
       }
     } finally { s.scena.disegna = disegna; window.__fermo = fisso !== null }

@@ -17,7 +17,8 @@ function discesa(modo,pendenza,{hz=60,stop=99,fresca=0,fermo=false,rotta=0}={}) 
     const C=posaCaduta({},c).caduto
     if(C){
       const su=new Vector3(...C.su).normalize(), fronte=new Vector3(...C.fr).normalize()
-      assert(C.a[1]>=.14-1e-8)
+      // Coricati il bacino è spesso 18 cm; seduti la maglia vera tocca la neve già con C.a a 6 cm (prove/contatto-cadute.mjs).
+      assert(C.a[1]>=(su.y<.4?.14:.06)-1e-8, modo+' bacino '+C.a[1])
       assert(C.a[1]+.8*su.y+.05*fronte.y>=.128)
       for(const punto of [...C.m,...C.p])assert(punto[1]>=.059)
     }

@@ -1,0 +1,86 @@
+<!doctype html><html lang="it"><meta charset="utf8"><meta name="viewport" content="width=device-width"><base href="../"><link rel="stylesheet" href="/src/stile.css"><link rel="stylesheet" href="/src/spigolo.css">
+<style>body{margin:0;overflow:hidden;background:#889}#c{display:block;position:fixed;inset:0}</style><body data-schermo="sci"><canvas id="c"></canvas><div id="sci"></div>
+<script type="module">
+// Le storie viste da sole: rilievo, piste, tappe, attori, regia e scenografia veri, senza bosco, case e resto del gioco. Si usa con prove/storie-studio.mjs
+import * as THREE from 'three'
+import '../src/scena.js'
+import { luceStudio, SOLE } from '/prove/luce-studio.js'
+import { montagnaDa, partita } from '/prove/montagna-pura.js'
+import { sciatore, corpo } from '/prove/pilota.mjs'
+import { Sciatore, posaIdeale } from '../src/sciatore.js'
+import { Compagnia } from '../src/attori.js'
+import { Persone } from '../src/persone.js'
+import { apriSarto } from '../src/sarto-fuori.js'
+import { Scenografia } from '../src/scenografia.js'
+import { Regia } from '../src/regia.js'
+import { Copione } from '../src/copione.js'
+import { MISSIONI } from '../src/trama.js'
+import { Progressi } from '../src/progressi.js'
+import { Vivo } from '../src/vivo.js'
+import { Guardia } from '../src/guardia.js'
+import { chiCompila } from '../src/ombre.js'
+import * as K from '../src/persone-corpo.js'
+apriSarto() // come scena.js: i vestiti si cuciono fuori dal filo principale
+const dormi = (ms) => new Promise((f) => setTimeout(f, ms)), dt = 1 / 60, Q = new URLSearchParams(location.search)
+const r = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), antialias: true, preserveDrawingBuffer: true }); r.setPixelRatio(1); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.toneMapping = THREE.CustomToneMapping; r.toneMappingExposure = 0.76
+const s = new THREE.Scene(), c = new THREE.PerspectiveCamera(58, 1, 0.1, 20000), A = { r, scena: s }; luceStudio(A); Object.assign(A.sole.shadow.camera, { left: -30, right: 30, top: 30, bottom: -30 }); A.sole.shadow.camera.updateProjectionMatrix(); s.fog = new THREE.Fog('#b9cbe2', 250, 1400)
+const M = await fetch('/racines/mappa.json').then((q) => q.json()), g = await fetch('/racines/rilievo.dat').then((q) => q.arrayBuffer()), testa = new Uint8Array(g), dati = testa[0] === 31 && testa[1] === 139 ? await new Response(new Blob([g]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : g
+const T = montagnaDa(M, new Uint16Array(dati)), mondo = Object.assign(T.mondo, { scena: s, sole: A.sole, volta: null, segni: { qui: [] }, normale(x, z, v = new THREE.Vector3()) { const e = 0.8, h = T.quota; return v.set(h(x - e, z) - h(x + e, z), 2 * e, h(x, z - e) - h(x, z + e)).normalize() } })
+const guardia = new Guardia(r), pagina = performance.now(); guardia.accesa = true; chiCompila(async (o) => { const L = []; o.traverse((m) => m.material && L.push(m)); await r.compileAsync({ traverse: (f) => L.forEach(f), traverseVisible() {} }, c, s); guardia.pronti(L) })
+// la neve: un quadrato di 240 m che segue chi scia, fitto un metro
+const LATO = 240, N = 240, neve = new THREE.Mesh(new THREE.PlaneGeometry(LATO, LATO, N, N).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#eef3f9', roughness: 0.9 })); neve.receiveShadow = true; neve.frustumCulled = false; s.add(neve); const lontana = new THREE.Mesh(new THREE.PlaneGeometry(4000, 4000, 160, 160).rotateX(-Math.PI / 2), neve.material); lontana.frustumCulled = false; s.add(lontana)
+const stendi = (o, x, z, giu) => { const p = o.geometry.attributes.position, b = (o.base ??= p.array.slice()); for (let i = 0; i < p.count; i++) p.setY(i, T.quota(x + b[i * 3], z + b[i * 3 + 2]) - giu); p.needsUpdate = true; o.position.set(x, 0, z); o.geometry.computeVertexNormals() }
+let nx = 1e9, nz = 0; const terra = (d) => { if (Math.hypot(d.x - nx, d.z - nz) < 45) return; nx = Math.round(d.x); nz = Math.round(d.z); stendi(neve, nx, nz, 0); stendi(lontana, nx, nz, 1.2) }
+const tu = new Sciatore('tu'); await tu.pronto; s.add(tu.gruppo); const io = { monete: 0, record: {}, trama: null }; new Progressi(io); io.trama = { v: 1, fatte: {}, ora: null, scelte: {}, invito: 1, turno: 1 }
+mondo.persone = new Persone(mondo, 'alta'); const filo = new Vivo(), S = partita(T), H = new Copione({ io, vie: T.vie, quota: T.quota, mondo, rifugi: T.rifugi, filo }), d = S.d, C = new Compagnia(mondo), Z = new Scenografia(mondo), R = new Regia(); mondo.mira = (x, z, a) => H.mira(x, z, a); H.incontri.passo = () => {}
+const via = {}; H.scena = { compagnia: Q.has('prima') ? null : C, fx() {}, suona() {}, radio: (chi, t, f) => R.viaRadio(chi, t, null, 1.6 + t.length / 15, f), taglio() { via.salta = true } }
+const eroe = { x: 0, z: 0, occhio: (v) => { tu.testa.updateWorldMatrix(true, false); return v.setFromMatrixPosition(tu.testa.matrixWorld) } }, V = new THREE.Vector3(), O = new THREE.Vector3(), RI = { sopraS: [-0.2, -0.98, 0.02], sottoS: [-0.05, -0.95, 0.3], sopraD: [0.2, -0.98, 0.02], sottoD: [0.05, -0.95, 0.3] }
+let ora = 0; const fermo = () => corpo({ lato: 70, piega: 40 }, H.t * 1000), passo = (m) => { S.m = S.fluida = m; S.giro.passo(m, dt); d.eventi.length = 0; H.passo(S, dt); ora += dt }
+const manda = (che) => { filo.manda('comando', { che, giu: true }); filo.manda('comando', { che, giu: false }) }
+/** Un quadro intero, come palco.js: corpo, scenografia, attori, camera. */
+function quadro(h = dt) {
+  terra(d); eroe.x = d.x; eroe.z = d.z; const p = H.dialogo ? { ...posaIdeale(0), piega: 14, bustoAvanti: 5, braccia: RI } : { ...posaIdeale(d.spigolo), piega: S.fluida?.piega ?? 45, base: Math.min(1.4, S.fluida?.largo ?? 1) }
+  tu.applica({ ...p, tempo: ora }); tu.colloca(d.x, d.z, mondo, d.rotta, d.y ?? null)
+  const w = innerWidth, a = innerHeight; if (r.domElement.width !== w || r.domElement.height !== a) r.setSize(w, a); c.aspect = w / a; c.updateProjectionMatrix(); c.up.set(0, 1, 0); const verso = d.corsa ?? d.rotta // come src/scena.js: chi frena mette gli sci di traverso, la camera guarda dove scivola
+  if (!H.dialogo) { const si = Math.sin(verso), co = -Math.cos(verso), l = w < a ? 6.2 : 5.2; c.fov = w < a ? 62 : 50; c.position.set(d.x - si * l, T.quota(d.x - si * l, d.z - co * l) + 2.6, d.z - co * l); c.lookAt(d.x + si * 6, T.quota(d.x + si * 6, d.z + co * 6) + 1.1, d.z + co * 6); c.updateProjectionMatrix(); c.updateMatrixWorld() }
+  const notte = H.aria.notte ? 1 : 0; Z.buio(notte, r, c, d, eroe.occhio(O)); A.volta.visible = !notte; s.background = notte ? new THREE.Color('#04070f') : null; const B = H.aria.bufera; s.fog.near = B ? 4 : 250; s.fog.far = B ? 105 - 50 * B.forza : notte ? 260 : 1400; s.fog.color.set(notte ? '#04070f' : B ? '#d5dee9' : '#b9cbe2')
+  const L = H.tutte(); for (const q of L) if (q.fa === 'seduto' && H.storia.ora?.t?.sl && q === H.storia.ora.t.C) q.y = T.quota(q.x, q.z) + 0.16
+  Z.passo(h, { cose: H.cose, aria: H.aria, storia: H.storia, dialogo: H.dialogo, attivo: true }, c, d); C.passo(h, L, H.dialogo && R.fov ? R.vista : c, eroe, H.dialogo ? 4 : 3)
+  R.passo(h); R.mostra(H.dialogo, null, null, () => {}); R.scriviCompito(H.storia.ora?.t ? H.storia.ora.t.compito() : null); if (H.dialogo) R.inquadra(c, H.dialogo, C, mondo, eroe, h); else if (R.fov) R.inquadra(c, null)
+  if (via.occhio && !H.dialogo) { const [av, la, su, gua, lato = 0] = via.occhio, si = Math.sin(verso), co = -Math.cos(verso), P = (a, l) => [d.x + si * a - co * l, d.z + co * a + si * l], [x, z] = P(av, la), [u, q] = P(gua, lato); c.position.set(x, T.quota(x, z) + su, z); c.lookAt(u, T.quota(u, q) + 1, q); c.updateMatrixWorld() }
+  if (via.mira) via.mira(c); A.volta.position.copy(c.position); A.sole.position.copy(V.copy(c.position).addScaledVector(SOLE, 90)); A.sole.target.position.copy(c.position); A.sole.target.updateMatrixWorld(); K.aria(ora, 0.4, 0, 0.2); disegna()
+}
+/** Come src/scena.js: chi ha un materiale nuovo aspetta nascosto finché il suo programma è pronto. */
+function disegna(quanti = 1) { guardia.ora = s; guardia.viva = guardia.accesa = true; guardia.finisci(quanti); r.render(s, c); guardia.viva = false; guardia.passo(quanti) }
+const metti = (m, r0 = 5) => { S.giro.vai(m.x - m.tx * r0, m.z - m.tz * r0, Math.atan2(m.tx, -m.tz)); d.v = 0; nx = 1e9 }
+const battute = (Cx) => { let n = -1, prima = null; for (let i = 0; i < 9000 && H.dialogo; i++) { const D = H.dialogo; if (D.scelta && D.scelta.t > 0.7) { if (Cx.scelta) return true; manda(D.scelta.opzioni[0].che) } if (D.riga && D.riga !== prima) { prima = D.riga; n++ } if (!Cx.scelta && D.riga && D.riga.t > Math.min(0.9, D.riga.dura * 0.6) && (Cx.di ? D.riga.chi === Cx.di : n >= (Cx.riga ?? 0))) return true; passo(fermo()) } return false }
+/** Le stesse scene di prove/spigolo-trama.mjs, con gli stessi nomi. */
+window.scena = async (Cx) => {
+  via.occhio = Cx.occhio ?? null; via.mira = null; H.interrompi(); d.caduta = null; d.v = 0; H.storia.no.clear(); document.querySelectorAll('.cartello,.stampa').forEach((e) => e.remove()); let sm = 7; H.caso = () => { sm = (sm * 16807) % 2147483647; return sm / 2147483647 }; const X = H.storia.T, id = Cx.m ?? Cx.d
+  if (id && !MISSIONI.some((m) => m.id === id)) return { manca: true }
+  X.scelte = { registro: 1, nastro: Cx.nastro ?? 1, giacca: 0, loris: 1, milo: 1, ...Cx.scelte }; X.epilogo = Cx.epilogo ?? null; X.ora = null; X.fatte = Object.fromEntries(MISSIONI.filter((m) => m.id !== id).map((m) => [m.id, 3])); H.storia.posate = null; passo(fermo()); H.storia.aggiorna(); const g = H.storia.datori.find((q) => q.M.id === id); let ok = true
+  if (Cx.d) { metti(g); passo(fermo()); H.proponi(g); ok = battute(Cx) }
+  else if (Cx.m) { const i = Cx.scena ?? g.M.tappe.findIndex((t) => t.tipo === Cx.tipo); metti(g); passo(fermo()); X.ora = { id, tappa: i, s: 300, arrivo: Cx.arrivo ?? null }; H.storia.parte(g, i)
+    if (Cx.tipo) { const da = H.storia.ora.t.s, f = Cx.quando && new Function('t', 'return ' + Cx.quando); for (let n = 0; n < 60 * 150 && H.storia.ora?.t && (H.storia.ora.t.s - da < (Cx.s ?? 0) || f && !f(H.storia.ora.t)); n++) passo(sciatore(H, S, true)); ok = !!H.storia.ora?.t && (!f || !!f(H.storia.ora.t)) } else { if (Cx.fine) { H.dialogo = null; H.dopo = null; H.storia.finale(Cx.fine) } ok = battute(Cx) } }
+  else { const q = H.storia.presenze().find((p) => p.Q.chi === Cx.chi); if (!q) return { ok: false, nota: 'presenza assente' }; const { tx, tz } = q.cose[0], fuori = Cx.parla ? 0 : 4.5; metti({ x: q.x + tz * fuori, z: q.z - tx * fuori, tx, tz }, Cx.parla ? 5 : 13); for (let n = 0; n < 30; n++) { d.trattieni = true; d.v = 0; passo({ ...fermo(), lato: 0 }) } if (Cx.parla) { H.salutaPresenza(); ok = battute({ riga: 0 }) } }
+  const t = H.storia.ora?.t; return { ok, riga: H.dialogo?.riga?.testo, scelte: H.dialogo?.scelta?.opzioni.map((o) => o.parole), compito: t?.compito?.()?.testo, guarda: !!t?.C?.scruta }
+}
+const tutti = () => [...C.attori.values()].every((a) => a.pronto)
+/** occhio: 'gioco', o [distanza, altezza, di lato] puntato sulla persona della scena. */
+window.quadri = async (da = null) => {
+  via.mira = null; const t = H.storia.ora?.t, chi = t?.C ?? Object.values(H.dialogo?.persone ?? {})[0] ?? H.tutte().sort((a, b) => Math.hypot(a.x - d.x, a.z - d.z) - Math.hypot(b.x - d.x, b.z - d.z))[0]
+  if (da && chi) via.mira = (cam) => { const [m, su, lato = 0.35] = da, a = Math.atan2(d.x - chi.x, d.z - chi.z) + lato, x = chi.x + Math.sin(a) * m, z = chi.z + Math.cos(a) * m, y = T.quota(chi.x, chi.z); cam.fov = 40; cam.position.set(x, Math.max(T.quota(x, z) + 0.25, y + su), z); cam.lookAt(chi.x, y + (m < 1 ? 1.5 : 1.15), chi.z); cam.updateProjectionMatrix(); cam.updateMatrixWorld() }
+  const t0 = performance.now(); const arrivino = async () => { while (!tutti() && performance.now() - t0 < 60000) { await dormi(30); quadro(0.03) } }; quadro(0.05); await arrivino(); R.taglioDi = -1 /* il taglio si rifà con tutti in posa, come in partita dove le persone ci sono già */; for (let i = 0; i < 14; i++) quadro(0.06); await arrivino(); /* qualcuno può arrivare durante i quadri */ for (let i = 0; i < 200 && (i < 6 || !guardia.libera); i++) { disegna(6); await dormi(10) } disegna(6)
+  return { attesa: Math.round(performance.now() - t0), pronti: tutti() && guardia.libera, triangoli: r.info.render.triangles }
+}
+/** Quanto ci mettono le persone di una missione dal momento in cui si comincia, a pagina fredda, col ciclo vivo. Con ?prima si chiamano solo a 110 m, come nella versione vecchia. */
+window.tempi = async (id, tipo) => {
+  const X = H.storia.T; X.scelte = { registro: 1, nastro: 1, giacca: 0, loris: 1, milo: 1 }; X.fatte = Object.fromEntries(MISSIONI.filter((m) => m.id !== id).map((m) => [m.id, 3])); passo(fermo()); H.storia.aggiorna(); const g = H.storia.datori.find((q) => q.M.id === id), i = g.M.tappe.findIndex((t) => t.tipo === tipo); metti(g); for (let k = 0; k < 20; k++) { passo(fermo()); quadro(); await dormi(16) }
+  const da = performance.now(), visti = {}, pronti = {}; X.ora = { id, tappa: i, s: 40, arrivo: null }; H.storia.parte(g, i); let lento = 0, n = 0, prima = da, fine = null, perso = 0
+  while (performance.now() - da < 75000) { await new Promise(requestAnimationFrame); const adesso = performance.now(), q = adesso - prima; prima = adesso; lento = Math.max(lento, q); n++; for (let k = 0; k < Math.min(4, Math.max(1, Math.round(q / 16.7))); k++) passo(sciatore(H, S, true)); quadro(Math.min(0.05, q / 1000)); const O = H.storia.ora?.t; if (O?.q.tipo !== tipo) { fine ??= H.dialogo ? 'persa' : 'passata'; break }
+    const L = O.guardie ? O.guardie.map((z) => z.C) : [O.C]; for (const p of L) { const l = Math.hypot(p.x - d.x, p.z - d.z), a = C.attori.get(p.chi.id), sec = +((adesso - da) / 1000).toFixed(1); if (l < 110) visti[p.chi.id] ??= sec; if (a?.pronto) pronti[p.chi.id] ??= sec; if (l < 60 && !a?.pronto && p === O.g?.C) perso += q / 1000 } if (L.every((p) => pronti[p.chi.id])) { fine = 'tutti pronti'; break } }
+  return { id, visti, pronti, invisibileVicino: +perso.toFixed(1), quadri: n, lento: Math.round(lento), fine, chiamati: [...C.attori.keys()] }
+}
+{ const t = performance.now(); await K.carica(); await K.caricaTrame(); window.guardaroba = Math.round(performance.now() - t) } // i vestiti di tutti: in partita sono già cuciti per la gente in pista quando comincia una missione
+window.pronto = true
+</script></body></html>

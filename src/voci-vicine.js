@@ -3,7 +3,8 @@
 import { parlata } from './parlata.js'
 import { legaBocca } from './labbra-voce.js'
 import { registro, timbro, presaScena } from './profili-voci.js'
-import { uscitaVoce } from './acustica-voci.js'
+import { uscitaVoce, coperto } from './acustica-voci.js'
+import { parlaOra } from './chi-parla.js'
 
 // Punteggiatura finale delle incisioni ambientali, nello stesso ordine del copione.
 const intonazione = {
@@ -237,9 +238,12 @@ export class VociVicine {
       if (this.inVoce.scambio && !disponibile(p,this.inVoce.gruppo)) return this.ferma()
       if (q.r >= (agente ? 35 : 30) || (fumetto ? !parla(p) || agente !== (!!p.preso || p.ruolo === 'pattuglia') : !libero(p)) || p.vivo === false) return this.ferma()
       const t = c.currentTime
+      // un muro o una roccia in mezzo si controlla quattro volte al secondo
+      if ((this.inVoce.guarda -= dt) <= 0) { this.inVoce.guarda = .25; this.inVoce.muro = coperto(S.d.mondo, p, S.d) }
+      const muro = this.inVoce.muro
       stereo.pan?.setTargetAtTime(q.pan, t, .045)
-      filtro.frequency.setTargetAtTime(q.taglio, t, .08)
-      fonte.gain.gain.setTargetAtTime(q.volume, t, .055)
+      filtro.frequency.setTargetAtTime(q.taglio * (1 - .6*muro), t, .08)
+      fonte.gain.gain.setTargetAtTime(q.volume * (1 - .38*muro), t, .055)
       const velocita = (r - q.r) / Math.max(.01, dt)
       fonte.s.playbackRate.setTargetAtTime(1 + Math.max(-.045, Math.min(.045, velocita / 343)), t, .09)
       this.inVoce.r = q.r
@@ -356,16 +360,19 @@ export class VociVicine {
     const parte = taglio[0] === 'allegri26' ? undefined : profilo ?? registro(p)
     const fonte = this.banca.crea(taglio, parte, testo)
     if (!fonte) return false
-    const { c } = this.banca.suono, q = proiezione(p,d,camera)
+    const { c } = this.banca.suono, q = proiezione(p,d,camera), muro = coperto(d.mondo, p, d)
     const fine = uscitaVoce(this.banca.suono, p.stato === 'festa' || p.ruolo === 'festa' ? 'rifugio' : 'valle')
     const filtro = c.createBiquadFilter(), stereo = c.createStereoPanner?.() ?? c.createGain()
-    filtro.type = 'lowpass'; filtro.frequency.value = q.taglio
+    filtro.type = 'lowpass'; filtro.frequency.value = q.taglio * (1 - .6*muro)
     if (stereo.pan) stereo.pan.value = q.pan
-    fonte.gain.gain.value = q.volume
+    fonte.gain.gain.value = q.volume * (1 - .38*muro)
     fonte.gain.connect(filtro).connect(stereo).connect(fine)
     const stacca = legaBocca(p.parlante ?? p, c, fonte.s.buffer, fonte.taglio ?? taglio, undefined, fonte.ritmo)
-    this.inVoce = { fonte, p, filtro, stereo, r:q.r, stacca }
+    this.inVoce = { fonte, p, filtro, stereo, r:q.r, stacca, muro, guarda:.25 }
+    // da vicino la musica fa posto; una chiacchiera lontana resta sullo sfondo
+    if (q.r < 14) parlaOra(this.banca.suono, fonte, true)
     fonte.parti(() => {
+      parlaOra(this.banca.suono, fonte, false)
       stacca?.()
       filtro.disconnect(); stereo.disconnect()
       if (this.inVoce?.fonte === fonte) { this.inVoce = null; if (this.risposta) this.ritardo = .19 + Math.random() * .23 }

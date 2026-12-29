@@ -17,6 +17,7 @@ try {
 
 const M = new Matrix4(), palmo = new Matrix4(), bocca = new Vector3(), mano = new Vector3(), gomito = new Vector3(), asse = new Vector3()
 const scena = Object.assign(Object.create(Persone.prototype), {
+  riparo: { pensa: () => false, gesto() {} },
   Q: { cose: 14, casco: 8, ogni:[0] },
   cose: { metti(_, m) { M.copy(m) } },
   schizzi: { butta() {} }

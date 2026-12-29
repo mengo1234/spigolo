@@ -58,10 +58,12 @@ export function materiaGente() {
 
 // ───────── Le forme leggere: facce a quattro angoli, punta verso +z, soletta a quota zero sotto il centro dello scarpone
 const STAZIONI = [[-1, -0.985, -0.95, -0.86, -0.6, -0.3, 0, 0.25, 0.5, 0.7, 0.82, 0.9, 0.96, 0.99, 1], [-1, -0.95, -0.7, 0, 0.55, 0.82, 0.93, 1], [-1, -0.8, 0, 0.75, 1]]
-const STAZIONI_T = [[-1, -0.985, -0.94, -0.85, -0.72, -0.4, 0, 0.4, 0.72, 0.85, 0.94, 0.985, 1], [-1, -0.95, -0.78, 0, 0.78, 0.95, 1], [-1, -0.8, 0.8, 1]]
+const STAZIONI_T = [[-1, -0.985, -0.94, -0.85, -0.72, -0.4, 0, 0.4, 0.72, 0.85, 0.94, 0.985, 1], [-1, -0.95, -0.78, 0, 0.78, 0.95, 1]]
 /** Le facce di uno sci o di una tavola: [quattro punti, che cos'è (COSA), quattro punti del foglio o null, quota sulla sezione]. fine: 0 vicino, 1, 2 lontano. */
 export function facce(F, fine, tavola = false, stretto = 1) {
-  const S = (tavola ? STAZIONI_T : STAZIONI)[fine].map((u) => { const z = u * (u > 0 ? F.avanti : F.dietro), q = taglio(F, -z), y = q.y + (fine < 2 ? F.ponte * Math.max(0, 1 - (z / F.tocca[z > 0 ? 0 : 1]) ** 2) * 0.35 : 0); return { z, w: q.w * stretto, y, h: q.h, a: y + q.sp, l: (z + F.dietro) / (F.avanti + F.dietro) } })
+  // Mantieni il piano di appoggio fra i piedi anche sulle tavole corte con rocker.
+  const stazioni = tavola && fine === 2 ? [-1, -.95, -.8, -.30/F.dietro, .30/F.avanti, .8, .95, 1] : (tavola ? STAZIONI_T : STAZIONI)[fine]
+  const S = stazioni.map((u) => { const z = u * (u > 0 ? F.avanti : F.dietro), q = taglio(F, -z), y = q.y + (fine < 2 ? F.ponte * Math.max(0, 1 - (z / F.tocca[z > 0 ? 0 : 1]) ** 2) * 0.35 : 0); return { z, w: q.w * stretto, y, h: q.h, a: y + q.sp, l: (z + F.dietro) / (F.avanti + F.dietro) } })
   const o = [], Wm = Math.max(...F.larghi) / 2 / 0.965, T = (x) => 0.5 - x / Wm / 2, b = tavola ? 0.004 : 0.007
   for (let i = 0; i + 1 < S.length; i++) {
     const p = S[i], n = S[i + 1], xp = Math.max(p.w - b, p.w * 0.6), xn = Math.max(n.w - b, n.w * 0.6), B = (s, x, y) => [x, y, s.z], g = (x0, x1) => [[p.l, T(x0)], [p.l, T(-x0)], [n.l, T(-x1)], [n.l, T(x1)]]
@@ -74,10 +76,22 @@ export function facce(F, fine, tavola = false, stretto = 1) {
         const q = [B(p, s * p.w, p.a - 0.0035), B(p, s * xp, p.a), B(n, s * xn, n.a), B(n, s * n.w, n.a - 0.0035)], u = [[p.l, T(s * p.w)], [p.l, T(s * xp)], [n.l, T(s * xn)], [n.l, T(s * n.w)]], f = [B(p, s * p.w, p.y), B(p, s * p.w, p.a - 0.0035), B(n, s * n.w, n.a - 0.0035), B(n, s * n.w, n.y)]
         o.push([s > 0 ? q : [q[1], q[0], q[3], q[2]], COSA.grafica, s > 0 ? u : [u[1], u[0], u[3], u[2]], 0.98], [s > 0 ? f : [f[1], f[0], f[3], f[2]], COSA.fianco, null, 0.5])
       }
-    } else o.push([[B(p, p.w, p.a), B(p, -p.w, p.a), B(n, -n.w, n.a), B(n, n.w, n.a)], COSA.grafica, g(p.w, n.w), 0.3])
+    } else {
+      // Di taglio, a dorso e soletta quasi invisibili, serve la parete fra i due.
+      if (tavola) for (const lato of [1, -1]) {
+        const x0 = lato*p.w, x1 = lato*n.w
+        const fianco = [B(p,x0,p.y), B(p,x0,p.a), B(n,x1,n.a), B(n,x1,n.y)]
+        o.push([lato > 0 ? fianco : fianco.reverse(), COSA.fianco, null, .5])
+      }
+      o.push([[B(p, p.w, p.a), B(p, -p.w, p.a), B(n, -n.w, n.a), B(n, n.w, n.a)], COSA.grafica, g(p.w, n.w), 0.3])
+    }
     if (!(F.rondine && fine < 2 && (p.h > 0 || n.h > 0))) o.push([[B(p, -p.w, p.y), B(p, p.w, p.y), B(n, n.w, n.y), B(n, -n.w, n.y)], COSA.soletta, [[p.l, T(p.w)], [p.l, T(-p.w)], [n.l, T(-n.w)], [n.l, T(n.w)]], 0]) // la soletta si legge da sotto
   }
-  if (fine < 2) for (const [s, v] of [[S[0], -1], [S.at(-1), 1]]) { const q = [[s.w, s.y, s.z], [-s.w, s.y, s.z], [-s.w, s.a, s.z], [s.w, s.a, s.z]]; o.push([v < 0 ? [q[1], q[0], q[3], q[2]] : q.slice().reverse(), COSA.fianco, null, 0.5]) }
+  if (fine < 2 || tavola) for (const [s, v] of [[S[0], -1], [S.at(-1), 1]]) {
+    const q = [[s.w, s.y, s.z], [-s.w, s.y, s.z], [-s.w, s.a, s.z], [s.w, s.a, s.z]]
+    const coda = fine === 2 ? q : [q[1], q[0], q[3], q[2]]
+    o.push([v < 0 ? coda : q.slice().reverse(), COSA.fianco, null, 0.5])
+  }
   return o
 }
 /** Un blocco che si stringe in cima e davanti: puntale e talloniera. */
@@ -104,7 +118,8 @@ export function pianoSuola(id) {
 }
 /** L'attacco da tavola leggero: base sotto la suola (che sta a `alto`), spoiler, cavigliera e puntale. */
 export function attaccoMorbido(F, fine, z, gira, alto = F.alto + 0.018, chiuso = false) {
-  if (fine > 1) return []; const c = Math.cos(gira), s = Math.sin(gira), o = [], di = (q, k) => q.forEach((f) => o.push([f.map(([a, b, d]) => [a * c + d * s, b, z - a * s + d * c]), COSA.plastica, null, k]))
+  if (fine > 2) return []
+  const c = Math.cos(gira), s = Math.sin(gira), o = [], di = (q, k) => q.forEach((f) => o.push([f.map(([a, b, d]) => [a * c + d * s, b, z - a * s + d * c]), COSA.plastica, null, k]))
   fasce(di, blocco, F, fine, alto, chiuso)
   return o
 }
@@ -155,11 +170,19 @@ function adattaPiastra(g, salita) {
   }
 }
 
+/** Lo scarpone è uscito: talloniera ribaltata e bracci dello ski-stopper giù nella neve. È la forma «aperto» di attacchi.js, fissata nella maglia. */
+function apri(g) {
+  const p = g.attributes.position, n = g.attributes.normal, m = g.morphAttributes.position?.[2]; if (!m) return
+  const mossi = new Set(); for (let i = 0; i < p.count; i++) { const x = m.getX(i), y = m.getY(i), z = m.getZ(i); if (Math.abs(x) + Math.abs(y) + Math.abs(z) > 1e-5) { mossi.add(i); p.setXYZ(i, p.getX(i) + x, p.getY(i) + y, p.getZ(i) + z) } }
+  const c = pulita(g); c.setAttribute('normal', n.clone()); c.computeVertexNormals(); const v = c.attributes.normal; for (const i of mossi) n.setXYZ(i, v.getX(i), v.getY(i), v.getZ(i))
+}
+
 /** La geometria piena (attacchi.js) coi punti del foglio comune: gira la punta verso +z e, se si vuole, cambia i colori. */
-function piena(id, livello, colori, registro, suPersona) {
+function piena(id, livello, colori, registro, suPersona, aperto = false) {
   const D = (eTavola(id) ? TAVOLE : SCI)[id], g = geometriaAttrezzo(id, livello, suPersona), c = cella(id), U = g.attributes.uv, T = g.attributes.strato, C = g.attributes.color
   if (!livello && !eTavola(id)) adattaPiastra(g, formaSci(id).attacco === 'alpinismo')
   if (registro) registraGente(g, registro)
+  if (aperto) apri(g)
   g.morphAttributes = {}
   const cambi = ['fianco', 'c1', 'c2'].filter((k) => colori[k] !== D[k]).map((k) => [new THREE.Color(D[k]), new THREE.Color(colori[k])])
   for (let i = 0; i < U.count; i++) {
@@ -171,8 +194,8 @@ function piena(id, livello, colori, registro, suPersona) {
 // Il primo piano Ultra condivide lo stampo del giocatore. La chiave
 // distingue gli stampi anche quando si cambia qualità dalla cartina.
 const primoPiano = livello => livello === 'vicino' && qualita.ora.finezza >= 2
-const LIVELLI = { compatto: -2, trasporto: -1, vicino: -1, medio: 0, lontano: 1, puntino: 2 }
-/** La geometria di uno sci solo o di una tavola, punta verso +z. livello: 'vicino' (tutti i particolari), 'compatto' (stesso stampo alleggerito), 'medio' (circa 230 triangoli), 'lontano', 'puntino'. Non si modifica: è in comune. */
+const LIVELLI = { compatto: -2, trasporto: -1, calzato: -1, vicino: -1, medio: 0, lontano: 1, puntino: 2 }
+/** La geometria di uno sci solo o di una tavola, punta verso +z. livello: 'vicino' (tutti i particolari), 'calzato' (gli stessi pezzi ai piedi, con meno facce), 'compatto' (stesso stampo alleggerito), 'medio' (circa 230 triangoli), 'lontano', 'puntino'. Non si modifica: è in comune. */
 export function geometriaGente(id, livello = 'medio', colori = {}, calzato = false) {
   return costruisciAttrezzo(id, livello, colori, calzato, false)
 }
@@ -181,20 +204,25 @@ export function geometriaGente(id, livello = 'medio', colori = {}, calzato = fal
 export function geometriaPista(id, livello) {
   return costruisciAttrezzo(id, livello, {}, true, true)
 }
+/** Lo sci rimasto senza piede: gli stessi pezzi di geometriaPista, con l'attacco scattato. Cambiano solo posizioni e normali. */
+export function geometriaPersa(id, livello) {
+  return costruisciAttrezzo(id, livello, {}, true, true, true)
+}
 
-function costruisciAttrezzo(id, livello, colori, calzato, suPersona) {
+function costruisciAttrezzo(id, livello, colori, calzato, suPersona, aperto = false) {
+  const chiuso = aperto && costruisciAttrezzo(id, livello, colori, calzato, suPersona)
   // Gli attrezzi portati conservano l'assetto da trasporto. Quando sono ai piedi,
   // spoiler alzato e attacchi aperti verso le punte anche cambiando distanza.
-  const indosso = calzato && (eTavola(id) || livello === 'medio' || livello === 'vicino')
+  const indosso = calzato && (eTavola(id) || livello === 'medio' || livello === 'vicino' || livello === 'calzato')
   const junior = suPersona && SCI[id]?.forma === 'bimbo'
-  const t = eTavola(id), D = (t ? TAVOLE : SCI)[id] ?? SCI.cresta, K = { fianco: D.fianco, c1: D.c1, c2: D.c2, ...colori }, base = `${junior ? "junior," : ""}${id},${livello},${Number(primoPiano(livello))},${K.fianco},${K.c1},${K.c2},`, k = base + Number(indosso); if (FATTE.has(k)) return FATTE.get(k)
+  const t = eTavola(id), D = (t ? TAVOLE : SCI)[id] ?? SCI.cresta, K = { fianco: D.fianco, c1: D.c1, c2: D.c2, ...colori }, base = `${junior ? "junior," : ""}${id},${livello},${Number(primoPiano(livello))},${K.fianco},${K.c1},${K.c2},`, k = base + Number(indosso) + (aperto ? ',aperto' : ''); if (FATTE.has(k)) return FATTE.get(k)
   const F = t ? formaTavola(id) : junior ? formaInScala(formaSci(id)) : formaSci(id), l = LIVELLI[livello] ?? 0
   let g
   if (l < 0) {
     const stampo = primoPiano(livello) ? 0 : -l
     // La tavola indossata mantiene le due chiusure complete, ma la
     // lamina sotto i piedi usa il profilo vicino anche in Ultra.
-    g = piena(id, t && indosso ? -l : stampo, K, !t && indosso && F.attacco, junior)
+    g = piena(id, t && indosso ? -l : stampo, K, !t && indosso && F.attacco, junior, aperto)
     if (t) g = unite([pulita(g), ...[1, -1].map((s) => {
       const su = pianoSuola(id) - F.alto * 1.03
       const a = attaccoTavola(s, stampo, K.c1, K.c2, F.alto < .01, su)
@@ -206,7 +234,7 @@ function costruisciAttrezzo(id, livello, colori, calzato, suPersona) {
   else g = cuci([...facce(F, l, t), ...(t ? [1, -1].flatMap((s) => attaccoMorbido(F, l, s * PIEDI_TAVOLA, angoloPiede(s), indosso ? pianoSuola(id) : undefined, !indosso)) : attacco(F, l, indosso ? pianoSuola(id) : undefined, indosso))], id, K)
   // Quando lo stesso sci compare a terra e calzato, soltanto posizione
   // e normale cambiano. Indice, disegno e materiali condividono i buffer.
-  const gemello = !t && livello === 'vicino' && FATTE.get(base + Number(!indosso))
+  const gemello = chiuso || !t && livello === 'vicino' && FATTE.get(base + Number(!indosso))
   if (!t && !gemello && primoPiano(livello)) ordinaAttacchi(g)
   if (gemello) {
     g.setIndex(gemello.index)

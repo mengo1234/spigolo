@@ -15,7 +15,9 @@ registerHooks({ load(url, o, next) {
 } })
 const { Persone, Persona, Gruppo, QUALITA } = await import('../src/persone.js')
 const attuale = await import('../src/persone-ossa.js')
-const prima = process.argv[2] ? await import('../src/persone-ossa.js?prima') : null
+// FESTA63=1 node prove/cpu-festa.mjs confronta le visite complete e quelle per catena.
+const festa63 = process.env.FESTA63 === '1' && (await import('../src/movimenti.js')).MOTO_FESTA
+const prima = festa63 ? attuale : process.argv[2] ? await import('../src/persone-ossa.js?prima') : null
 if (prima) prima.RITOCCHI.fa = attuale.RITOCCHI.fa
 const { caricaCorpi, datiOssa, RIGA } = await import('../src/persone-corpo.js')
 const rete = globalThis.fetch
@@ -57,6 +59,7 @@ const A = prima && folla(prima), B = folla(attuale)
 let tSim = 0
 performance.now = () => tSim
 function giro(v, j) {
+  if (festa63) festa63.prima63 = v === A
   const { P, camera, eroe } = v
   tSim = j * 50 * 1000 / 30
   Math.random = () => (v.seme = (v.seme * 1664525 + 1013904223) >>> 0) / 4294967296
@@ -68,7 +71,7 @@ function giro(v, j) {
   v.blocco.set(datiOssa)
   assert(D.every(Number.isFinite))
 }
-for (let j = 0; j < 12; j++) {
+for (let j = 0; j < (festa63 ? 48 : 12); j++) {
   if (A && !(j % 2)) giro(A, j)
   giro(B, j)
   if (A) {
@@ -76,11 +79,12 @@ for (let j = 0; j < 12; j++) {
     assert.equal(Buffer.compare(Buffer.from(A.blocco.buffer), Buffer.from(B.blocco.buffer)), 0, 'matrici diverse al giro ' + j)
   }
 }
+if (festa63) festa63.prima63 = true
 performance.now = ora
 Math.random = caso
 for (const v of [A, B]) if (v) {
-  const med = v.tempi.slice(4).sort((a,b) => a - b)
-  console.log(v === A ? 'Prima' : 'Attuale', '· 64 presenti, ms CPU per fotogramma', v.tempi.map(x=>+x.toFixed(2)), '· mediana a caldo', ((med[3] + med[4])/2).toFixed(2), '· livelli', v.P.conti)
+  const med = v.tempi.slice(festa63 ? 24 : 4).sort((a,b) => a - b), m = med.length / 2
+  console.log(v === A ? 'Prima' : 'Attuale', '· 64 presenti, ms CPU per fotogramma', v.tempi.map(x=>+x.toFixed(2)), '· mediana a caldo', ((med[m-1] + med[m])/2).toFixed(2), '· media a caldo', (med.reduce((s,n) => s+n)/med.length).toFixed(2), '· livelli', v.P.conti)
 }
 if (A) console.log('Le matrici di tutti i presenti coincidono esattamente dopo ogni gruppo di 50 fotogrammi')
 // Un gruppo uscito dal campo rientra per intero senza registrare due volte le stesse persone.

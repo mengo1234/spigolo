@@ -1,0 +1,41 @@
+# Vista dal posto di guida (`claude/spigolo-abitacoli`)
+
+Tasto «cambia» (G, o LB) mentre si guida: si passa dentro, su auto, gatto e motoslitta. Cede da sola a dialoghi, riprese fisse e film.
+
+## Che cosa c'è
+- **Vista** (`vista-dentro.js`): occhio dove sta la testa di chi guida, inerzia, sguardo che anticipa la curva. Viso e collo del corpo si tagliano nel loro materiale (`atleta.taglio`), l'ombra per terra resta intera.
+- **Strumenti** (`strumenti-vivi.js`): giri, velocità, ora, temperatura, spie; sul gatto anche lama e neve.
+- **Vetro** (`vetro-vivo.js`): neve che si posa, tergicristalli che la spazzano davvero, condensa ai bordi. **Specchi** (`specchietti.js`), **fari** (`fari-mezzi.js`).
+- **Mani** (`presa-volante.js`): due prese nuove, `volante` e `manopola`, aggiunte a `PRESE` senza toccare `prese.js`. La mano rotola attorno alla corona finché il polso segue l'avambraccio. Oltre 42° di volante le mani si staccano una alla volta, si aprono e riprendono. In auto e sul gatto le mani sono nude, in motoslitta coi guanti.
+- **Volante** (`volante-vero.js`): pelle, cuciture, razze coi tasti, leve. C'è solo per chi guida: 35 mila triangoli che da fuori non si disegnano. Lo stemma è una cima, non un marchio.
+- **Interni** (`abitacolo.js`, `strumenti/abitacoli.mjs`): plancia liscia con cucitura, bocchette, manopole, porte con la leva vera, grana di pelle e plastica, cielo e montanti di feltro.
+- Il traffico non paga i dettagli: in `abitacoli.json` `base` dice fin dove disegna chi non è l'auto guidata.
+- Seduta cambiata in `guida-posa.js`: in motoslitta più indietro (prima gomito a 70°, ora 104°), sul gatto schiena indietro e volante inclinato.
+
+## Prove
+- `node prove/abitacoli.mjs`: vetri, spazzole, strumenti, occhio.
+- `node prove/presa-volante.mjs`: contatto delle dita, polso e gomito su nove mezzi, dritti e girati.
+- `node strumenti/anteprima-guida.mjs uscita.png familiare 0 occhio mani sinistra`: foto senza browser (senza trame né colori veri).
+- In partita: `prove/spigolo-abitacoli.mjs`.
+
+## Interni in Blender (iniziato, non montato)
+Fabio: specchietto, schermo centrale e dettagli degli interni sono grezzi. `strumenti/interni.py` (Blender 5.3) modella otto pezzi: specchio, sensori sul vetro, schermo, bocca, clima, cambio, aletta, cielo (circa 76 mila triangoli, da alleggerire: il cambio da solo ne ha 24 mila). Non ancora guardati in foto, non ancora caricati dal gioco.
+Da fare: `src/interni-veri.js` che legge `interni.json/bin` e li monta con `materiaFine` solo nella vista da dentro; dare ai pezzi vecchi di `strumenti/abitacoli.mjs` un numero di cosa proprio, così spariscono quando ci sono quelli veri; scrivere nella cottura i punti di aggancio per modello; schermo davanti al ciglio della plancia (ora ci affonda, bordo di sotto tagliato) con una grafica più fitta; vetro dello specchio nuovo in `specchietti.js`; montanti davanti lisci (ora a facce).
+
+## Interni in Blender (montati, visti nello studio sui Mac il 29 dicembre)
+`src/interni-veri.js` monta gli otto pezzi nelle otto auto, solo mentre si guarda da dentro; quelli semplici si spengono col bit 20 di «cose». Dove vanno lo scrive la cottura (`pose` in `abitacoli.json`). Circa 75 mila triangoli in una chiamata sola.
+Schermo: cartina, radio, velocità, clima, 960×547, ristampato ogni 0,6 s. Montanti: la luce viene da una forma continua, non dai triangoli. Alette contro il cielo. Fiocchi sul vetro: strati girati e caselle vuote, niente più griglia. Specchio del pickup: era buio perché `new Vector4()` parte con w = 1.
+Lo studio gira anche sui Mac: le viste stanno in `prove/abitacoli-studio.txt` (se il file c'è, il giro fa solo quelle, 50 foto in un minuto).
+Piccoli difetti rimasti: nella compatta la manica sinistra passa un po' oltre il finestrino; chiazze di sporco sulla plancia del gatto.
+
+## Fari, schizzi, angoli dei montanti (29 dicembre)
+Fari: `LENTI` in `src/auto.js` dice dove stanno le lenti di ogni modello; parabola e lente sono calcolate nello shader, col fondo 3 cm dietro il vetro. Prima, accesi, erano rettangoli bianchi di trama.
+Schizzi di fango sulle fiancate: gocce tonde al posto dei puntini quadrati.
+Ruote in Blender (`strumenti/ruote.py`, `src/ruote-vere.js`): montate sull'auto guidata e sulle più vicine (`RUOTATE` in `src/auto.js`: Ultra 5, Alta 3, Media 1, Leggera nessuna). Il guscio nasconde le ruote dipinte quando il freno vale 2 o più. Gomma con scritte in rilievo.
+Fanali di dietro: colore dal foglio sfocato, prismi e riflettore nello shader.
+Studio: `prove/abitacoli-studio.txt` va scritto solo quando serve lo studio e tolto prima di main, altrimenti il giro `abitacoli` non prova il gioco.
+Ruote viste nello studio (otto modelli) e nel gioco sulle auto parcheggiate (suv, berlina, compatta, fuoristrada). In prima persona si spengono anche i denti di chi guida (`vista-dentro.js`): sono una maglia a parte. Da fare: ms sul PC, motoslitta e gatto da dentro in partita.
+
+## Carrozzerie delle auto
+- Guarnizioni e fughe continue (`src/guarnizioni.js`), portellone del pickup in tinta, sporco senza nuvolette, vaschette delle maniglie con l'orlo e lamiera spianata sotto (`spiana` in `src/auto.js`).
+- Visto nello studio su tutti i modelli, non in partita dopo le ultime maniglie. Difetto piccolo: la manica sinistra oltre il finestrino nella compatta.

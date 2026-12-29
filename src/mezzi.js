@@ -20,15 +20,16 @@ let buioSotto; const sotto = () => {
 
 export class Motoslitta {
   constructor(scena, altezza, esercito=false) {
-    this.scena = scena; this.altezza = altezza; this.g = new THREE.Group(); this.telaio = new THREE.Group(); this.corpo = doppio('motoslitta', 14, esercito); this.corpo.rotation.y = Math.PI; this.telaio.add(this.corpo); this.g.add(this.telaio); scena.add(this.g); this.piega = 0; this.salto = 0; this.g.add(sotto())
+    this.scena = scena; this.altezza = altezza; this.g = new THREE.Group(); this.telaio = new THREE.Group(); this.corpo = doppio('motoslitta', 14, esercito); this.corpo.rotation.y = Math.PI; this.telaio.add(this.corpo); this.telaio.userData.senzaPiede = true /* si muove: ferma un attimo, la neve le si alzava attorno a ogni appoggio e copriva i pattini */; this.g.add(this.telaio); scena.add(this.g); this.piega = 0; this.salto = 0; this.g.add(sotto())
     this.trasmissione = new Trasmissione()
     this.corpo.levels[0].object.userData.pronto.then(g => this.trasmissione.monta(g), () => {})
-    this.blu = luce(0x3a6bff, 1.5); this.blu.position.set(-0.17, 1.32, -1.26); this.faro = luce(0xfff3d6, 0.42); this.faro.position.set(0, 0.5, 1.25); this.telaio.add(this.blu, this.faro)
+    this.blu = luce(0x3a6bff, 1.5); this.blu.position.set(-0.17, 1.32, -1.26); this.faro = luce(0xfff3d6, 0.16); this.faro.position.set(0, 0.5, 1.25); this.telaio.add(this.blu, this.faro)
   }
-  /** Cingolo e pattini restano affondati nella neve: rollio e beccheggio sono piccoli, si sporge chi guida. x, z e yaw di chi guida (avanti = +z del gruppo, come la gente in pista). */
+  /** Cingolo e pattini posano sulla neve: rollio e beccheggio sono piccoli, si sporge chi guida. x, z e yaw di chi guida (avanti = +z del gruppo, come la gente in pista). */
   passo(dt, u, sp) {
     const g = this.g, H = this.altezza, s = Math.sin(u.yaw), c = Math.cos(u.yaw), y = (H(u.x + s * 1.1, u.z + c * 1.1) + H(u.x - s * 1.1, u.z - c * 1.1)) / 2; this.t = (this.t ?? 0) + dt
-    N.set(H(u.x - 1, u.z) - H(u.x + 1, u.z), 2, H(u.x, u.z - 1) - H(u.x, u.z + 1)).normalize(); g.position.set(u.x, Math.min(y, H(u.x, u.z) + 0.03) - 0.025, u.z); g.quaternion.copy(A.setFromUnitVectors(SU, N).multiply(B.setFromAxisAngle(SU, u.yaw)))
+    N.set(H(u.x - 1, u.z) - H(u.x + 1, u.z), 2, H(u.x, u.z - 1) - H(u.x, u.z + 1)).normalize(); const y0 = Math.min(y, H(u.x, u.z) + 0.03); let su = 0; for (const a of [-0.5, 0.5]) for (const b of [0.5, 0.85, 1.15]) { const dx = a * c + b * s, dz = b * c - a * s; su = Math.max(su, H(u.x + dx, u.z + dz) - y0 + (N.x * dx + N.z * dz) / N.y) } // dove il terreno sale sotto i pattini si alza anche lei: nella neve resta la chiglia
+    g.position.set(u.x, y0 + Math.min(su, 0.12) - 0.008, u.z); g.quaternion.copy(A.setFromUnitVectors(SU, N).multiply(B.setFromAxisAngle(SU, u.yaw)))
     this.piega += (-(u.curva ?? 0) * 0.035 - this.piega) * Math.min(1, dt * 6); const v = u.v ?? 0; this.telaio.rotation.z = this.piega; this.telaio.rotation.x = -Math.min(0.012, Math.max(-0.01, (v - (this.v0 ?? v)) * 0.02)) + 0.004 * Math.sin(this.t * 31) * Math.min(1, v / 8); this.v0 = (this.v0 ?? v) + (v - (this.v0 ?? v)) * Math.min(1, dt * 5); this.telaio.position.y = 0.006 * Math.sin(this.t * 23) * Math.min(1, v / 8)
     if (this.corpo.levels[0].object.visible) this.trasmissione.passo(dt,v,u.curva ?? 0)
     const l = (this.t * 2.6) % 1; this.blu.material.opacity = l < 0.12 || (l > 0.2 && l < 0.32) ? 1 : 0.08

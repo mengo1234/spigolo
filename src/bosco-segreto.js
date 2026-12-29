@@ -4,7 +4,7 @@ import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { fondi, metti, pannello, scatola, solido, stampa, tinta, tinto, tubo, vela, zona } from './oggetti.js'
 import { cumulo, lanterna, tronco } from './percorsi-porte.js'
-import { casaGnomo, vetriCeppo } from './casette-gnomi.js'
+import { appoggioCeppo, casaGnomo } from './casette-gnomi.js'
 import { caso } from './pietra.js'
 import { PALCO } from './animali-specie.js'
 import { accendi } from './lumi.js'
@@ -24,11 +24,13 @@ function formaGnomo() {
   ])
 }
 /** La casa nel ceppo: porta tonda, finestre accese, tetto a fungo carico di neve. */
-function casetta(T, G, i, giro, x, y, z, k) {
-  G.add(casaGnomo(i, x, y, z, giro, k))
+function casetta(T, G, i, giro, x, quota, z, k, altezza) {
+  // Casa, vetri e lanterna si alzano insieme se la soglia è a monte.
+  const { y, fondo } = appoggioCeppo(x, quota, z, giro, k, altezza)
+  G.add(casaGnomo(i, x, y, z, giro, k, fondo))
   const L = { solidi: [], teli: [] }
-  lanterna(L, [.62, 1.12, 1.3], '#ffb347', .8)
-  vetriCeppo(L.teli)
+  lanterna(L, [.62, 1.12, 1.3], '#ffb347', .8); L.lumi = [[.62, 1.12, 1.34, 2.3, '#ffa94d', { forza: 1.5, trema: .2, presto: true }]] // arriva alla porta, ai gradini e alla neve davanti
+  L.teli.length = 0 // i vetri li ha la casa, accesi anche di notte
   for (const g of [...L.solidi, ...L.teli]) porta(g, x, y, z, giro, k)
   portaLumi(T, L, x, y, z, giro, k)
   T.solidi.push(...L.solidi); T.teli.push(...L.teli)
@@ -75,7 +77,7 @@ export function creaBosco({ V, G, altezza, polvere }) {
     const case3 = [[106, 1, 1], [182, -1, 1.15], [310, 1, 0.95]]
     for (const [i, [s, l, k]] of case3.entries()) {
       const [x, y, z, p] = Y(s, l * (m + 3.6))
-      casetta(T, G, i, Math.atan2(-l * p.tz - p.tx * 0.7, l * p.tx - p.tz * 0.7), x, y, z, k)
+      casetta(T, G, i, Math.atan2(-l * p.tz - p.tx * 0.7, l * p.tx - p.tz * 0.7), x, y, z, k, altezza)
       V.ostacoli.push([x, z, 1.9 * k])
     }
     const posti = [[99, 1, 2], [111, 1, 2.1], [113, -1, 1.7], [175, -1, 2], [188, -1, 2.2], [250, 1, 1.8], [303, 1, 2.1], [316, 1, 1.9], [400, -1, 1.7]].map(([s, l, f], i) => { const [x, y, z] = Y(s, l * (m + f - 0.6)); return { x, y, z, s, i } })

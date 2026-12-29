@@ -9,6 +9,7 @@ import { Nevischio } from './nevischio.js'
 import { Pedane, posti } from './pedane.js'
 import { Cubi, OGGETTI } from './cubi.js'
 import { Sfide } from './sfide.js'
+import { ScenaValanga, prepara } from './valanga-scena.js'
 import { DisegnoSfide } from './sfide-disegno.js'
 import { segreti, guardati, completati } from './segreti.js'
 
@@ -102,10 +103,10 @@ export class Giochi {
     const d = S.d, P = this.percorsi, gara = this.gara; A.gioco ??= new SuoniGioco(A.suono); const G = A.gioco
     if (!this.record) { this.record = A.record; if (this.cartina) this.linee(this.cartina, this.cartina.base.getContext('2d'), 1, P.lista.filter((V) => V.nascosta)) } // quelle nascoste già trovate
     for (const e of P.passo(dt, d, gara || this.yeti.caccia)) this.racconta(e, S, A, G)
-    this.raccolta(dt, A, G)
-    const T = P.attiva; G.rombo(T?.V.id === 'slavina' && T.preso === false ? T.forza ?? 0.1 : T?.preso ? 0.4 : 0)
+    this.raccolta(dt, A, G); this.valanga?.passo(S, dt, A, G); if (!this.nives && (this.via ??= this.percorsi.lista.find((v) => v.id === 'slavina'))?.vicino) { this.nives = prepara(S.R.extra) ?? null; const W = this.valanga ??= new ScenaValanga(this); W.prepara(S, A, G); W.scalda() }
+    const T = P.attiva; G.rombo(T?.V.id === 'slavina' && T.preso !== undefined ? T.forza ?? 0.1 : 0)
     if (T?.dentro && Math.random() < dt * 0.9) G.goccia()
-    d.scossa = Math.max(0, (d.scossa ?? 0) - dt * 2.2); d.regia ??= (pos, mira) => this.regia(d, pos, mira)
+    d.scossa = Math.max(0, (d.scossa ?? 0) - dt * 2.2); d.regia ??= (pos, mira) => { this.valanga?.fotogramma(); this.regia(d, pos, mira); this.valanga?.regia(d, pos, mira) }
     if (this.grida && (this.grida = Math.max(0, this.grida - dt)) === 0 && T) A.avviso('Giù a uovo!', '', 1800) // prima la vedi, poi la scritta: non deve coprirla
     if (T?.sguardo) T.sguardo = T.sguardo < 1.9 ? T.sguardo + dt : 0
     if (T) for (const b of S.R.extra.segnali.partenze) b.visible = false // dentro un percorso i cartellini delle gare distraggono
@@ -142,6 +143,7 @@ export class Giochi {
 
   racconta(e, S, A, G) {
     const V = e.V, chiave = `segreto:${V.id}`
+    if (V.id === 'slavina' && !e.muto && (this.valanga ??= new ScenaValanga(this)).racconta(e, S, A, G)) return // i segni, l'airbag, il buio, la ricerca: valanga-scena.js
     if (e.tipo === 'entra') { G.segreto(); A.avviso(V.nome, 'bene', 2400); A.voce.di(`${V.nome}. ${V.invito}`, { forza: false }) }
     else if (e.tipo === 'stacco') { G.crepa(); this.grida = 1.5; A.voce.di('Valanga! Scappa, giù a uovo!') }
     else if (e.tipo === 'preso') G.crepa()

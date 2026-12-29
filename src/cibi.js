@@ -3,7 +3,9 @@
 import * as THREE from 'three'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { boccaleAlBanco, borracciaDaZaino } from './bevute.js'
-import { caso, rumore, nuvole, velo, tornio, pallina, pezzo, filo, materia, fondiMaterie, poni, ricco, cristallo } from './scultura.js'
+import { caso, rumore, nuvole, velo, tornio, pallina, pezzo, filo, materia as materiaPiena, fondiMaterie, poni, ricco, cristallo } from './scultura.js'
+/** Un colore scritto come tre numeri vale per tutto il pezzo: scultura.js accetta solo nomi e funzioni, e senza questo il pezzo resta bianco. */
+const materia = (g, colore, o) => materiaPiena(g, Array.isArray(colore) ? () => colore : colore, o)
 
 let _pieno = null, _vetro = null
 const pieno = () => (_pieno ??= ricco()), vetro = () => (_vetro ??= cristallo())
@@ -39,7 +41,7 @@ const FROLLA = () => poni(materia(tornio([[0.0005, 0], [0.0125, 0], [0.0145, 0.0
 const FATTI = {
   bombardino: () => ({
     l: [materia(tornio([[0.001, 0.0135], [0.0265, 0.0135], [0.0285, 0.017], [0.0302, 0.055], [0.0315, 0.1], [0.0317, 0.108], [0.001, 0.108]], { lati: 56, giri: 44 }), (x, y) => mescola(lin('#e06c00'), lin('#ffac0a'), liscia(0.015, 0.1, y)), { ruvido: 0.3 })], liquido: { y0: 0.0135, y1: 0.103, r: 0.0315, sopra: '#ffcf52', scende: 0.07 },
-    g: [panna(0.031, 0.1), ...polvere(150, 0.024, (x, z) => 0.1 + 0.031 * 1.25 * (1 - (Math.hypot(x, z) / 0.0315) ** 1.6) + 0.0008, '#6b330e'), poni(materia(tornio([[0.0025, 0], [0.0042, 0.002], [0.0042, 0.105], [0.0025, 0.107]], { lati: 18, duro: true }), (x, y) => (Math.sin(y * 300 + Math.atan2(x, 1) * 40) > 0 ? lin('#c97b2d') : lin('#a75c1c')), { tipo: 'pasta', ruvido: 0.7 }), [0.013, 0.085, -0.012], [-0.24, 0, -0.32])],
+    g: [panna(0.031, 0.1), ...polvere(150, 0.024, (x, z) => 0.1 + 0.031 * 1.25 * (1 - (Math.hypot(x, z) / 0.0315) ** 1.6) + 0.0008, '#6b330e'), poni(materia(tornio([[0.0025, 0], [0.0042, 0.002], [0.0042, 0.123], [0.0025, 0.125]], { lati: 18, duro: true }), (x, y) => (Math.sin(y * 300 + Math.atan2(x, 1) * 40) > 0 ? lin('#c97b2d') : lin('#a75c1c')), { tipo: 'pasta', ruvido: 0.7 }), [0.001, 0.039, 0.014], [-0.6, 0, -0.12])] /* la cannuccia pende dalla parte opposta alle labbra: bevendo toccava la maschera */,
     v: [tornio([[0.001, 0.002], [0.027, 0.002], [0.031, 0.004], [0.0318, 0.012], [0.0335, 0.06], [0.0352, 0.12], [0.0358, 0.1235], [0.035, 0.1235], [0.0322, 0.06], [0.0302, 0.0135], [0.001, 0.012]], { lati: 56, giri: 50 }), manico(0.033, 0.022, 0.1, 0.037, 0.0054)],
   }),
   grappa: () => ({

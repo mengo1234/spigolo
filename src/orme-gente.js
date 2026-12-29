@@ -14,6 +14,7 @@ export class OrmeGente {
   constructor(mondo) { this.M = mondo; this.chi = new WeakMap(); this.occhio = null; this.fatte = 0; this.mosse = 0 }
   /** Un'orma nella neve. verso: 0 guarda +z; k: quanto è grande chi cammina; duro 0..1: la neve gelata tiene. Falsa se lì non c'è neve. */
   orma(x, z, y, verso, k = 1, fresca = null) {
+    { const L = this.M?.lago; if (L?.livello !== undefined && Math.abs(y - L.livello) < 0.12 && Math.abs(x - (this.M.paesaggio?.centro?.[0] ?? 1e9)) < 110 && L.dentro?.(x, z) > 1.5) return } /* sul ghiaccio non restano pedate */
     const M = this.M, o = this.occhio; if (!o || Math.hypot(x - o.x, z - o.z) > ORME.lontano || M.nevicata?.legno?.assi(x, z, y) || M.paese?.asfalto?.has(Math.floor(x / 4) * 8192 + Math.floor(z / 4))) return false
     const m = M.piste?.vicina?.(x, z, VICINA)?.margine ?? 0, f = fresca ?? limita(0.16 - m * 0.09, 0.14, 0.75) // battuta in pista, più alta appena fuori
     this.T ??= new OrmeScarponi(M.scena, M.volta?.material.uniforms?.uSole?.value ?? new THREE.Vector3(-0.56, 0.47, 0.68).normalize(), (a, b) => M.altezza(a, b), () => M.nevicata?.scesa ?? 0, ORME.quante); this.T.metti(x, z, Math.sin(verso), Math.cos(verso), 0.75 + 0.25 * f, { y, k, segno: 0.4 * (1 - f) }); /* attorno alle case la neve portata dal vento è più alta del pendio: vale la quota del piede */ this.fatte++; return true

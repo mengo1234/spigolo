@@ -110,7 +110,7 @@ export class Incisioni {
     if (!b) return null
     this.ricorda(nome)
     const c = this.suono.c, s = c.createBufferSource(), gain = c.createGain()
-    let campione = b
+    let campione = b, passoVoce = 1; const origine = taglio // labbra-voce.js
     if (parte !== undefined && s.detune?.setValueCurveAtTime &&
         !nome.startsWith('servizio-') && nome !== 'ordini-est-ovest') {
       const {passo,tono} = profilo(parte)
@@ -118,14 +118,15 @@ export class Incisioni {
       // Solo sul taglio che suona, senza alterare la traccia condivisa.
       const fattore = Math.min(1.09, Math.max(.91, passo / 2 ** (tono/1200)))
       const reso = cadenza(c,b,taglio,fattore)
-      if (reso) { campione = reso.buffer; taglio = reso.taglio }
+      if (reso) { campione = reso.buffer; taglio = reso.taglio; passoVoce = fattore }
     }
     s.buffer = campione
     const [,da,durata] = taglio
     const ritmo = interpreta(c, s, gain, taglio, parte, testo, quando ?? c.currentTime)
     let finita = false
     return {
-      s, gain, ritmo, taglio, durata:durata / ritmo,
+      s, gain, ritmo, durata:durata / ritmo,
+      taglio:Object.assign([...taglio],{ orologio:{ da:origine[1], dura:origine[2], passo:passoVoce, parte, testo, sorgente:s } }),
       parti(fine, quando = 0) {
         s.onended = () => { finita = true; s.disconnect(); gain.disconnect(); fine() }
         s.start(quando, da, durata)

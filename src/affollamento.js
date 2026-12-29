@@ -142,7 +142,7 @@ export class Affollamento {
     const G = this.G; this.t += dt; if (!primo && (this.attesa -= dt) > 0) return; this.attesa = 0.2
     this.punto(d, { va: () => false }); let vivi = 0; const R = this.raggio + 45, soli = G.lista.filter((n) => n.ruolo === 'scia'), fx = Math.sin(d.rotta), fz = -Math.cos(d.rotta); soli.forEach((n, k) => { n.attivo = k < G.soli })
     for (const n of soli) if (n.vivo) { const dx = n.x - d.x, dz = n.z - d.z, l = Math.hypot(dx, dz); if (!n.azione && (l > R || ((!n.attivo || (dx * fx + dz * fz < 0 && l > 120 && n.vc < (d.v ?? 0)) || (n.finito && l > 12 && n.t > 4)) && !this.vede(d, n.x, n.z)))) G.spegni(n); else vivi++ }
-    const quanti = Math.round(G.soli * (primo ? 1 : this.voglia)); let prove = primo ? 400 : 4
+    const quanti = Math.round(G.soli * (primo ? 1 : this.voglia) * (G.clima?.()?.calca ?? 1)); let prove = primo ? 400 : 4
     while (vivi < quanti && prove-- > 0) { const L = soli.filter((n) => !n.vivo && n.attivo); if (!L.length) break; const n = L[Math.random() * L.length | 0]; if (G.semina(n, d, d.rotta, primo)) vivi++ }
     if (!primo) this.passano(d, soli)
     for (const C of this.cime) { const t = C.imp.tempo; if (t !== undefined && C.imp.corsa) { if (C.t !== undefined) for (const s of G.arrivati?.(C.imp, C.t, t, C.imp.L) ?? []) this.ondata(C, s === 4 ? 4 : s, d); C.t = t } }

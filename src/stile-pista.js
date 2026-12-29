@@ -5,11 +5,19 @@ import { altro } from './persona.js'
 const V = () => new THREE.Vector3(), caso = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x) }, limita = (x, a, b) => Math.min(b, Math.max(a, x))
 /** [mani larghe, mani alte, mani avanti, schiena (+ curva in avanti), molleggio, quanto oscilla] in metri e radianti, per carattere. */
 const MODI = {
-  tranquillo: [0.02, -0.07, -0.05, -0.07, 0.016, 0.6], prudente: [0.07, 0.03, 0.08, 0.1, 0.006, 0.3], imbranato: [0.17, 0.13, 0.02, -0.12, 0.02, 1.7], curioso: [0.04, -0.02, -0.02, -0.09, 0.022, 0.9], testardo: [0.06, -0.03, 0.02, 0.05, 0.01, 0.4],
-  esperto: [0.01, 0.02, 0.07, 0.03, 0.024, 0.35], garista: [-0.04, 0.05, 0.1, 0.12, 0.012, 0.3], velocista: [-0.09, 0.07, 0.13, 0.18, 0.006, 0.2], giocoliere: [0.12, 0.0, -0.04, -0.05, 0.045, 1.3], bimbo: [0.13, 0.07, 0.03, -0.02, 0.028, 1.2],
+  tranquillo: [0.02, -0.07, -0.05, -0.02, 0.016, 0.6], prudente: [0.07, 0.03, 0.08, 0.04, 0.006, 0.3], imbranato: [0.17, 0.13, 0.02, -0.09, 0.02, 1.7], curioso: [0.04, -0.02, -0.02, -0.04, 0.022, 0.9], testardo: [0.06, -0.03, 0.02, 0.03, 0.01, 0.4],
+  esperto: [0.01, 0.02, 0.07, 0.0, 0.024, 0.35], garista: [-0.04, 0.05, 0.1, 0.05, 0.012, 0.3], velocista: [-0.09, 0.07, 0.13, 0.08, 0.006, 0.2], giocoliere: [0.12, 0.0, -0.04, -0.03, 0.045, 1.3], bimbo: [0.13, 0.07, 0.03, -0.03, 0.028, 1.2],
 }
 /** Il portamento di quella persona: due caratteri mescolati, come in persona.js. */
 function modi(n) { const t = n.tipo ?? 'tranquillo', S = n.modi_; if (S?.t === t) return S.m; const A = MODI[t] ?? MODI.tranquillo, [t2, w] = altro(n), B = MODI[t2] ?? A; n.modi_ = { t, m: A.map((a, i) => a + (B[i] - a) * w) }; return n.modi_.m }
+/** Dove tiene le mani ciascuno mentre scia, dalla spalla: [fuori, su, avanti] della sinistra e della destra in metri, poi dove punta il gomito, e quanto le mani vanno su e giù ognuna per conto suo.
+ *  Il gomito resta sempre piegato: chi ha paura le tiene strette davanti al petto, chi impara ne ha una alta e una persa, chi è bravo le porta davanti e larghe. */
+const BRACCIA = {
+  tranquillo: [0.05, -0.34, 0.22, 0.09, -0.37, 0.17, 0.3, -0.6, -0.7, 0.01], prudente: [-0.07, -0.22, 0.29, -0.05, -0.25, 0.27, 0.22, -1, -0.25, 0.006], imbranato: [0.27, -0.06, 0.24, 0.2, -0.33, 0.06, 0.8, -0.25, -0.6, 0.075], curioso: [0.12, -0.31, 0.26, 0.0, -0.2, 0.29, 0.5, -0.7, -0.4, 0.03],
+  testardo: [0.15, -0.39, 0.08, 0.16, -0.38, 0.1, 0.9, -0.2, -0.4, 0.004], esperto: [0.13, -0.26, 0.33, 0.12, -0.25, 0.34, 0.7, -0.6, -0.2, 0.012], garista: [0.0, -0.17, 0.4, 0.02, -0.18, 0.39, 0.5, -0.8, 0, 0.008], velocista: [-0.12, -0.27, 0.31, -0.11, -0.25, 0.33, 0.55, -0.7, 0.1, 0.004],
+  giocoliere: [0.27, -0.2, 0.14, 0.24, -0.3, 0.2, 0.7, -0.35, -0.6, 0.06], bimbo: [0.22, -0.28, 0.12, 0.23, -0.24, 0.17, 0.8, -0.55, -0.4, 0.045],
+}
+function braccia(n) { const t = n.tipo ?? 'tranquillo'; if (n.braccia_?.t === t) return n.braccia_.m; const A = BRACCIA[t] ?? BRACCIA.tranquillo, [t2, w] = altro(n), B = BRACCIA[t2] ?? A; n.braccia_ = { t, m: A.map((a, i) => a + (B[i] - a) * w * 0.6) }; return n.braccia_.m }
 /** I gesti: per braccio [fuori, su, avanti] e quanto è teso; t = secondi. s = la mano sinistra, d = la destra. */
 const GESTI = {
   saluta: (t) => ({ d: [0.45 + 0.35 * Math.sin(t * 9), 0.95, 0.2, 0.95] }),
@@ -44,7 +52,26 @@ const STARE = [
 const BUSTO = { addita: (t) => [0.14 + 0.05 * Math.max(0, Math.sin(t * 8.5)), 0.12], allarga: (t) => [-0.06 + 0.04 * Math.sin(t * 5), 0.1 * Math.sin(t * 2.5)], mano: (t) => [0.1 + 0.03 * Math.sin(t * 9.5), 0.08], testa: () => [0.05, -0.08], monteS: () => [-0.04, 0.35], monteD: () => [-0.04, -0.35], lascia: (t) => [-0.05, -0.28 * Math.min(1, t * 1.4)], scusa: (t) => [0.2 * Math.min(1, t * 2), 0], chiede: () => [0.2, 0], richiama: () => [-0.05, 0.05] }
 const LIBERA = new Set(['allarga', 'testa', 'mano', 'scusa', 'chiede', 'orologio', 'legge', 'digita', 'filma', 'selfie', 'telefona', 'beve', 'morde', 'soffia', 'batte', 'guanti'])
 const CHINA = { scusa: 0.2, orologio: 0.5, testa: 0.06, legge: 0.5, digita: 0.55, guanti: 0.45, morde: 0.12, soffia: 0.15, spolvera: 0.35, beve: -0.22, selfie: -0.06, filma: 0.04, allunga: -0.15 }
-const su = V(), fr = V(), sx = V(), a = V(), b = V(), sp = V(), q = new THREE.Quaternion(), g = new THREE.Quaternion()
+const piano = V(), g_ = new THREE.Quaternion(), su = V(), fr = V(), sx = V(), a = V(), b = V(), sp = V(), q = new THREE.Quaternion(), g = new THREE.Quaternion()
+
+/** Quanto si china chi scia, in gradi: quasi dritto piano, raccolto veloce. Chi impara resta seduto indietro e rigido. */
+const RITTO = (liv, v) => { const t = limita((v - 2) / 11, 0, 1), u = t * t * (3 - 2 * t); return liv === 0 ? 9 + 5 * u : liv === 1 ? 12 + 9 * u : 12 + 13 * u }
+/** Il gobbo per stile, uno su dieci: schiena tonda, spalle avanti, testa infossata. Lo si riconosce, e gli altri no. */
+export const gobbo = (n) => caso(n.i * 2.63 + 4.7) < 0.08 && n.tipo !== 'bimbo'
+/** Toglie la schiena da vecchio alla posa comune: il busto torna sopra il bacino, il bacino sopra i piedi, le ginocchia restano morbide. Conta l'angolo che trova, non quanto togliere: se la posa di partenza cambia, il risultato no. */
+function raddrizza(o, X, n, S, h) {
+  const k = o.k, liv = n.liv ?? 1, g = gobbo(n) ? 1 : 0, w = S.vivo * (S.ritto = (S.ritto ?? 0) + (1 - (S.ritto ?? 0)) * (1 - Math.exp(-h * 2))) * (1 - Math.min(1, n.frenata ?? 0) * 0.4) /* entra piano: la sagoma lontana è ancora china e il cambio non si deve vedere */; if (w < 0.01 || n.tavola) return
+  S.passo += ((n.vc ?? 0) - S.passo) * (1 - Math.exp(-h * 2)); const v = S.passo, curva = Math.min(1, Math.abs(n.curva || 0)), uovo = limita((n.maglie?.[0]?.morphTargetInfluences?.[2] ?? 0) * 1.1 - 0.05, 0, 1)
+  const ora = Math.asin(limita(su.dot(piano.set(fr.x, 0, fr.z).normalize()), -1, 1)), vuole = (RITTO(liv, v) + 9 * curva + 9 * g + 3 * (caso(n.i * 7.3) - 0.5)) / 57.3
+  const gira = limita(ora - vuole, -0.1, 0.45) * w * (1 - uovo); if (Math.abs(gira) < 1e-4) return
+  // le spalle si alzano e arretrano, e le mani le seguono: davanti al petto stanno com'erano
+  a.copy(su); g_.setFromAxisAngle(sx, -gira); su.applyQuaternion(g_); fr.applyQuaternion(g_); b.copy(su).sub(a).multiplyScalar(0.44 * k)
+  const alza = 0.08 * k * w * (1 - uovo) * (1 - 0.35 * limita((v - 3) / 10, 0, 1)) * (1 - 0.35 * curva), avanti = 0.35 * alza
+  X[1] += alza; X[0] += piano.x * avanti; X[2] += piano.z * avanti
+  for (const i of [9, 12, 15, 18, 59, 62]) { X[i] += b.x + piano.x * avanti; X[i + 1] += b.y * 0.5 + alza * 0.6; X[i + 2] += b.z + piano.z * avanti }
+  // lo sguardo va avanti, non sulle punte; il gobbo invece lo tiene basso
+  g_.setFromAxisAngle(sx, (g ? 0.1 : -0.1) * w * (1 - uovo)); q.fromArray(X, 41).normalize().premultiply(g_).toArray(X, 41)
+}
 
 export function stile(o, X, n, dt, tempo) {
   const m = modi(n), k = o.k, e = n.i * 3.17, u = (j) => (caso(e + j) - 0.5) * 2, S = o.stile ??= { w: 0, molla: 0, guarda: 0, fase: caso(e) * 6, ultimo: null }
@@ -53,6 +80,7 @@ export function stile(o, X, n, dt, tempo) {
   // fermo: il suo modo di stare in piedi, che ogni tanto cambia. Chi si siede o si allaccia lo scarpone no
   const R = (S.sta ??= new Float32Array(9)), quieto = !vivo && !n.tavola && n.fai !== 'seduto' && !['scarponi', 'piega', 'parla', 'indica', 'saluta'].includes(n.pose?.nome) ? 1 : 0, Y = STARE[(Math.floor(caso(e + 21) * 7) + Math.floor((n.pose?.j ?? 0) / 3) * 3) % 7]; for (let j = 0; j < 9; j++) R[j] = liscia(R[j], quieto * Y[j] * (0.75 + 0.5 * caso(e + 23 + j)), 1.8); S.quiete = liscia(S.quiete ?? 0, quieto && n.pose?.nome !== 'bastoni' && n.fai !== 'allaccia' ? 1 : 0, 3)
   if (R[6] || R[7] || R[8]) { g.setFromAxisAngle(sx, R[6]); su.applyQuaternion(g); fr.applyQuaternion(g); g.setFromAxisAngle(fr, R[7]); su.applyQuaternion(g); g.setFromAxisAngle(su, R[8]); fr.applyQuaternion(g); sx.crossVectors(su, fr) }
+  S.passo ??= n.vc ?? 0; raddrizza(o, X, n, S, h); sx.crossVectors(su, fr)
   // il portamento: ognuno il suo, sempre
   const w = S.vivo, larghe = (m[0] + 0.035 * u(1)) * w * k, alte = (m[1] + 0.03 * u(2)) * w * k, avanti = (m[2] + 0.03 * u(3)) * w * k, dondola = m[5] * w * k, storta = 0.022 * u(5) * w * k, bilico = (n.sbilancia > 0 ? Math.min(1, n.sbilancia) : 0)
   S.molla = liscia(S.molla, Math.max(n.molla ?? 0, 0), 16); const giu = -Math.abs(Math.sin(S.fase * 0.5)) * m[4] * w * k - 0.2 * S.molla * k
@@ -66,6 +94,8 @@ export function stile(o, X, n, dt, tempo) {
   sx.crossVectors(su, fr); su.toArray(X, 3); fr.toArray(X, 6)
   // le braccia: il portamento, e sopra il gesto se c'è
   const G = n.gesto; if (G) S.ultimo = G; const entra = G ? Math.min(1, G.t / 0.22, Math.max(0, (G.dura - G.t) / 0.3)) : 0; S.w = liscia(S.w, entra, 14); const A = S.w > 0.01 && S.ultimo ? GESTI[S.ultimo.nome]?.(S.ultimo.t * (0.82 + 0.4 * caso(e + 31)) + 0.25 * caso(e + 33)) : null, foga = 0.07 * u(7)
+  // piantando il bastone, a uovo e in frenata le mani servono ad altro
+  const peso = n.maglie?.[0]?.morphTargetInfluences, tiene = n.tavola ? 0 : S.vivo * 0.78 * (1 - Math.min(1, Math.max(peso?.[2] ?? 0, peso?.[9] ?? 0, peso?.[10] ?? 0) * 1.3)) * (1 - 0.5 * Math.min(1, n.frenata ?? 0)) * (1 - 0.6 * bilico)
   for (let i = 0; i < 2; i++) {
     const l = i ? -1 : 1, p = 9 + i * 3, c = 15 + i * 3, onda = Math.sin(S.fase * 0.5 + i * 2.4)
     a.copy(sx).multiplyScalar(l * larghe).addScaledVector(su, alte + (i ? storta : -storta) + 0.022 * dondola * onda).addScaledVector(fr, avanti + 0.02 * dondola * Math.cos(S.fase * 0.5 + i * 2)); a.addScaledVector(sx, l * R[i * 3] * k).addScaledVector(su, R[i * 3 + 1] * k).addScaledVector(fr, R[i * 3 + 2] * k); a.y += giu
@@ -81,6 +111,13 @@ export function stile(o, X, n, dt, tempo) {
       X[c] += a.x * 0.7; X[c + 1] += a.y * 0.6; X[c + 2] += a.z * 0.5
     } else { X[c] += a.x * 0.7; X[c + 1] += a.y * 0.6; X[c + 2] += a.z * 0.5 }
     if (D && LIBERA.has(S.ultimo.nome) && X[74 + i]) { X[74 + i] *= 1 - S.w; for (let j = 0; j < 3; j++) X[59 + i * 3 + j] = X[p + j] - (j === 1 ? 0.11 * k * S.w : 0) } // la mano lascia la manopola: il bastone resta appeso al polso
+    if (tiene > 0.01) { // le sue braccia: la mano dalla spalla, e il gomito piegato dove lo porta lui
+      const T = braccia(n), j = i * 3, sale = T[9] * Math.sin(S.fase * 0.31 + i * 2.6 + e) + T[9] * 0.5 * Math.sin(S.fase * 0.83 + i), f = tiene * (1 - (D ? S.w : 0)), H = 0.445 * k; sp.fromArray(X, 0).addScaledVector(su, 0.47 * k).addScaledVector(sx, l * 0.185 * k)
+      b.copy(sx).multiplyScalar(l * (T[j] + 0.025 * u(11 + i))).addScaledVector(su, T[j + 1] + 0.03 * u(13 + i) + sale).addScaledVector(fr, T[j + 2] + 0.025 * u(15 + i)).multiplyScalar(k).add(sp)
+      mx += (b.x - X[p] - mx) * f; my += (b.y - X[p + 1] - my) * f; mz += (b.z - X[p + 2] - mz) * f
+      a.set(X[p] + mx, X[p + 1] + my, X[p + 2] + mz).sub(sp); let d = a.length(); const troppo = d - H; if (troppo > 0) { const r = f * troppo / d; mx -= a.x * r; my -= a.y * r; mz -= a.z * r; a.multiplyScalar(1 - r); d = a.length() } // mai il braccio dritto
+      b.copy(sx).multiplyScalar(l * T[6]).addScaledVector(su, T[7]).addScaledVector(fr, T[8]); b.addScaledVector(a, -b.dot(a) / (d * d)).normalize().multiplyScalar(Math.sqrt(Math.max(0.0004, (0.27 * k) ** 2 - d * d / 4))).addScaledVector(a, 0.5).add(sp); for (let r = 0; r < 3; r++) X[c + r] += (b.getComponent(r) - X[c + r]) * f
+    }
     X[p] += mx; X[p + 1] += my; X[p + 2] += mz; if (X[74 + i]) { X[59 + i * 3] += mx; X[60 + i * 3] += my; X[61 + i * 3] += mz }
   }
 }

@@ -5,7 +5,7 @@ import * as THREE from 'three'
 const PI = Math.PI, LATI = 8, META = PI / LATI
 /** `porta` è il lato con le ante, `pannelli` i lati col tetto cieco. Il centro è l'origine, il pavimento a 0,5. */
 export function* padiglione(C, M, { r = 4.3, porta = 0, pannelli = [3, 4, 5], ambra }) {
-  const oliva = M.T('metallo', 0x9b9581, { neve: 0.12 }), beige = M.T('metallo', 0xa79a86, { neve: 0.55 }), bianco = { ...M.bianco, neve: 0.1 }, verde = M.T('tinta', 0x41584c, { neve: 0.12 }), assi = { ...ambra, vert: true, neve: 0.1 }
+  const oliva = M.T('metallo', 0x9b9581, { neve: 0.12 }), beige = M.T('metallo', 0xa79a86, { neve: 0.55 }), bianco = { ...M.bianco, neve: 0.1 }, verde = M.T('metallo', 0x394342, { neve: 0.12 }), assi = { ...ambra, vert: true, neve: 0.1 }
   const t = Math.tan(META), P = (R, y, s) => [s * R * t, y, R], L = 2 * r * t, G = 3.12, su = 5.55, rl = 1.02 // gronda, piede della lanterna e suo raggio
   C.impronta(0, 0, 2 * r + 0.5, 2 * r + 0.5, META)
   C.tondo([0, -4.4, 0], [0, 0.46, 0], (r + 0.5) / Math.cos(META), M.conci, LATI * 3); C.tondo([0, 0.46, 0], [0, 0.5, 0], (r + 0.42) / Math.cos(META), M.lastre, LATI * 3)
@@ -41,10 +41,16 @@ export function* padiglione(C, M, { r = 4.3, porta = 0, pannelli = [3, 4, 5], am
       const h0 = su + 1.1, h1 = su + 1.55, rg = rl + 0.34, rs = 0.52
       C.quad(beige, P(rg, h0, -1), P(rg, h0, 1), P(rs, h1, 1), P(rs, h1, -1)); C.quad(bianco, P(rl, h0 - 0.01, -1), P(rl, h0 - 0.01, 1), P(rg, h0 - 0.01, 1), P(rg, h0 - 0.01, -1))
       C.asta(P(rg, h0 - 0.03, -1), P(rg, h0 - 0.03, 1), 0.07, 0.15, bianco); C.asta(P(rg, h0 + 0.03, -1), P(rs, h1 + 0.03, -1), 0.06, 0.06, bianco)
-      // la guglia: a ogni spicchio tre listelli dritti, chiari e verdi, che si stringono fino alla punta
-      const cima = 10.7
-      C.quad(verde, P(rs - 0.05, h1, -1), P(rs - 0.05, h1, 1), P(0.05, cima, 1), P(0.05, cima, -1))
-      for (const u of [-1, 0]) C.asta([u * rs * t, h1, rs], [u * 0.06 * t, cima, 0.06], 0.085, 0.05, bianco, [0, 0, 1])
+      // La parte scura si restringe prima del puntale chiaro. I coprigiunti
+      // seguono la piega della lamiera senza convergere tutti nello stesso punto.
+      const profilo = [[rs, h1], [.37, 7.79], [.19, 9.38], [.045, 10.7]]
+      for (let i=0;i<profilo.length-1;i++) {
+        const [ra,ya] = profilo[i], [rb,yb] = profilo[i+1]
+        C.quad(i===2 ? bianco : verde, P(ra,ya,-1), P(ra,ya,1), P(rb,yb,1), P(rb,yb,-1))
+        if (i<2) C.asta(P(ra+.012,ya,-1), P(rb+.012,yb,-1), .053, .038, bianco, [0,0,1])
+      }
+      // Sotto la falda, dal montante di spigolo alla trave della lanterna.
+      C.asta([-(r-.06)*t, G-.025, r-.06], P(rl, su-.16, -1), .14, .20, M.vecchio)
       C.asta(P(rs + 0.02, h1 + 0.02, -1), P(rs + 0.02, h1 + 0.02, 1), 0.08, 0.1, bianco)
     })
     // il costolone d'acciaio sullo spigolo: due lame inclinate con i fori tondi
@@ -56,12 +62,50 @@ export function* padiglione(C, M, { r = 4.3, porta = 0, pannelli = [3, 4, 5], am
     })
     if (k % 2) yield
   }
+  C.tondo([0,10.68,0],[0,10.73,0],.049,bianco,8,.025)
   // sotto la guglia: la trave ad anello, il banco tondo di legno con le bottiglie, le lampade; in cima il galletto
   C.metti(new THREE.TorusGeometry(rl + 0.05, 0.09, 6, 24).rotateX(PI / 2), M.miele, 0, su - 0.12, 0)
-  C.tondo([0, 0.5, 0], [0, 1.52, 0], 1.7, ambra, 20); C.tondo([0, 1.52, 0], [0, 1.6, 0], 1.95, M.miele, 24); C.tondo([0, 1.6, 0], [0, 2.3, 0], 0.5, M.vecchio, 12); C.tondo([0, 2.3, 0], [0, 2.34, 0], 0.72, M.miele, 14)
+  yield
+  const polare = (a,y,raggio) => [Math.sin(a)*raggio,y,Math.cos(a)*raggio]
+  // Corona sospesa ai quattro tiranti. Ogni cavo scende da un nodo
+  // della corona, a 1,60 m dal centro, anziché interrompersi sotto il tetto.
+  const nodo = i => polare(.3+i*PI/6, su-1.1, 1.6)
+  for (let i=0;i<12;i++) {
+    C.asta(nodo(i), nodo(i+1), .072, .095, M.ferroA)
+    if (i%3===0) C.tondo(nodo(i), polare(.3+i*PI/6,su-.12,rl+.05), .022, M.ferroA, 6)
+  }
+
+  // Banco stimato: zoccolo arretrato, fronte a doghe su ventiquattro
+  // facce e piano col bordo smussato. Invariati l'aggetto e la quota delle bottiglie.
+  // Era un tronco solo di tre metri e mezzo: la vena di un'asse girava tutt'attorno e macchiava il fronte a triangoli.
+  // Adesso ogni faccia è un pannello di assi in piedi, tutte della stessa tinta, e i piani sono tavole parallele.
+  const rovere = {...ambra, neve:0, vert:true}, scuro = {...M.vecchio, neve:0}, piano = {...M.miele, neve:0}
+  const giro = (m,n,r0,y0,r1,y1) => { const col = C.tinta(m); for (let i=0;i<n;i++) { const a = i*2*PI/n, b = (i+1)*2*PI/n; C.quad(m,polare(a,y0,r0),polare(b,y0,r0),polare(b,y1,r1),polare(a,y1,r1),null,col) } }
+  const disco = (m,n,r,y) => {
+    const F = C.foglio(m), col = C.tinta(m), q = m.base.userData.metri, su = [0,1,0], P = Array.from({length:n},(_,i)=>polare(i*2*PI/n,y,r)), u = v => [v[0]/q,v[2]/q]
+    for (let i=0;i<n;i++) { const a = P[i], b = P[(i+1)%n], c = [0,y,0]; C.tri(F,col,c,a,b,su,su,su,u(c),u(a),u(b)) }
+    C.segna({k:'piano',tipo:'legno',vert:false,col,N:su,p:P})
+  }
+  giro({...scuro,vert:true},24,1.56,.5,1.56,.66)
+  giro(scuro,24,1.56,.66,1.69,.66) // sotto lo sbalzo
+  giro(rovere,24,1.69,.66,1.69,1.48)
+  giro(scuro,24,1.69,1.48,1.84,1.48); giro(scuro,24,1.84,1.48,1.84,1.52)
+  giro(piano,24,1.84,1.52,1.95,1.52); giro(piano,24,1.95,1.52,1.95,1.58); giro(piano,24,1.95,1.58,1.93,1.6)
+  disco(piano,24,1.93,1.6)
+  giro({...scuro,vert:true},12,.5,1.6,.5,2.3)
+  giro(piano,14,.5,2.3,.72,2.3); giro(piano,14,.72,2.3,.72,2.34); disco(piano,14,.72,2.34)
+  C.in(1,()=>{
+    for (let i=0;i<24;i++) {
+      const w = i*PI/12
+      C.asta(polare(w,.66,1.69),polare(w,1.48,1.69),.045,.04,M.vecchio,polare(w,0,1))
+      C.tondo(polare(w,.71,1.84),polare(w+PI/12,.71,1.84),.026,M.ottone,6,.026,false)
+      if (i%3===0) C.tondo(polare(w,.71,1.66),polare(w,.71,1.84),.021,M.ferroA,6)
+    }
+  })
+  yield
   C.in(1, () => {
     for (let k = 0; k < 16; k++) { const w = k * 2 * PI / 16, q = k % 2 ? 0.62 : 1.2, y = k % 2 ? 2.34 : 1.6, m = [M.verdone, M.ottone, M.terracotta, M.bianco][k % 4]; C.tondo([Math.sin(w) * q, y, Math.cos(w) * q], [Math.sin(w) * q, y + 0.2, Math.cos(w) * q], 0.038, m, 7); C.tondo([Math.sin(w) * q, y + 0.2, Math.cos(w) * q], [Math.sin(w) * q, y + 0.3, Math.cos(w) * q], 0.034, m, 7, 0.013) }
-    for (let k = 0; k < 6; k++) { const w = k * PI / 3 + 0.3; C.tondo([Math.sin(w) * 1.6, su - 1.1, Math.cos(w) * 1.6], [Math.sin(w) * 1.6, 2.86, Math.cos(w) * 1.6], 0.008, M.ferroA, 5); C.tondo([Math.sin(w) * 1.6, 2.86, Math.cos(w) * 1.6], [Math.sin(w) * 1.6, 2.68, Math.cos(w) * 1.6], 0.05, M.ferroA, 12, 0.17, false); C.scatola(0.12, 0.05, 0.12, M.luce, Math.sin(w) * 1.6, 2.7, Math.cos(w) * 1.6) }
+    for (let k = 0; k < 6; k++) { const w = k * PI / 3 + 0.3; C.tondo(nodo(2*k), [Math.sin(w) * 1.6, 2.86, Math.cos(w) * 1.6], 0.008, M.ferroA, 5); C.tondo([Math.sin(w) * 1.6, 2.86, Math.cos(w) * 1.6], [Math.sin(w) * 1.6, 2.68, Math.cos(w) * 1.6], 0.05, M.ferroA, 12, 0.17, false); C.scatola(0.12, 0.05, 0.12, M.luce, Math.sin(w) * 1.6, 2.7, Math.cos(w) * 1.6) }
     C.tondo([0, 10.6, 0], [0, 11.5, 0], 0.022, M.ferroA, 7); C.metti(new THREE.SphereGeometry(0.1, 12, 8), M.ottone, 0, 10.85, 0)
     C.scatola(0.62, 0.14, 0.025, M.vermiglio, 0.04, 11.3, 0); C.scatola(0.2, 0.26, 0.026, M.bianco, -0.26, 11.42, 0); C.scatola(0.16, 0.2, 0.026, M.vermiglio, 0.34, 11.44, 0)
   })

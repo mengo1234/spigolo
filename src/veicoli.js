@@ -205,16 +205,19 @@ export const largoPosto = (posti) => (posti > 6 ? 0.5 : posti > 4 ? 0.54 : 0.56)
 /** Un sedile: guscio, fianchetti imbottiti, inserto colorato con le cuciture e poggiatesta. */
 const PROFILO_SEDILE = [[0.2, -3.0], [0.225, -2.945], [0.18, -2.9], [0.06, -2.905], [-0.1, -2.895], [-0.19, -2.86], [-0.235, -2.78], [-0.255, -2.6], [-0.275, -2.44], [-0.285, -2.37], [-0.28, -2.31], [-0.29, -2.22], [-0.325, -2.18], [-0.37, -2.2], [-0.385, -2.34], [-0.375, -2.6], [-0.33, -2.88], [-0.22, -3.0], [0.05, -3.03], [0.2, -3.0]]
 const FIANCHI = [-1, -0.985, -0.95, -0.9, -0.83, -0.75, -0.67, -0.64, -0.4, 0, 0.4, 0.64, 0.67, 0.75, 0.83, 0.9, 0.95, 0.985, 1]
+// da vicino l'inserto ha due canali cuciti e il cordolo che lo chiude ai lati
+const FIANCHI_FINI = [-1, -0.985, -0.95, -0.9, -0.83, -0.75, -0.685, -0.655, -0.625, -0.45, -0.27, -0.225, -0.18, 0, 0.18, 0.225, 0.27, 0.45, 0.625, 0.655, 0.685, 0.75, 0.83, 0.9, 0.95, 0.985, 1]
 // lo stesso profilo con i punti in mezzo sulla curva; il terzo numero è la riga di partenza, per sapere dove cadono cuciture e poggiatesta
 const SEDILE_FINE = PROFILO_SEDILE.flatMap(([z, y], j, P) => { if (j === P.length - 1) return [[z, y, j]]; const q = (k) => P[Math.min(P.length - 1, Math.max(0, k))], m = (i) => 0.5 * (q(j)[i] + q(j + 1)[i]) + 0.0625 * (q(j)[i] + q(j + 1)[i] - q(j - 1)[i] - q(j + 2)[i]); return j > 13 && j < 16 ? [0, 0.16, 0.24, 0.5, 0.58, 0.84].map((t) => [z + (P[j + 1][0] - z) * t, y + (P[j + 1][1] - y) * t, j + t]) : [[z, y, j], [m(0), m(1), j + 0.5]] })
 function sedile(largo, base, dentro) {
   const scuro = new THREE.Color(base).lerp(new THREE.Color(0x59626b), 0.4).getHex(), filo = new THREE.Color(dentro).multiplyScalar(0.55).getHex(), n = SEDILE_FINE.length - 1, dolce = (x, a, b) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x) }
-  return griglia(FIANCHI.length - 1, n, (i, k) => {
-    const u = FIANCHI[i], [z, y, j] = SEDILE_FINE[k], a = Math.abs(u), davanti = j >= 2 && j <= 11, testa = j >= 10 && j <= 13, seduta = dolce(-j, -5.5, -3.5)
+  const ricco = fine(), F = ricco ? FIANCHI_FINI : FIANCHI, logoro = new THREE.Color(dentro).lerp(new THREE.Color(0xb9c2ca), 0.22).getHex()
+  return griglia(F.length - 1, n, (i, k) => {
+    const u = F[i], [z, y, j] = SEDILE_FINE[k], a = Math.abs(u), davanti = j >= 2 && j <= 11, testa = j >= 10 && j <= 13, seduta = dolce(-j, -5.5, -3.5)
     const tondo = 1 - 0.15 * Math.max(0, (a - 0.78) / 0.22) ** 2, retro = j > 14 && j < 16 && a < 0.8 && ((j * 2) % 1 > 0.3 || (j * 2) % 1 === 0) ? -0.012 : 0, cima = 0.055 * a ** 5 * dolce(j, 9.5, 11) * dolce(-j, -14.6, -13.4), zc = j < 5 || j > 16 ? 0 : -0.31, yc = j < 5 || j > 16 ? -2.95 : -2.5
     // i salsicciotti ai lati, la seduta che accoglie, le cuciture che strozzano l'imbottitura
-    const fianco = 0.027 * Math.max(0, Math.sin((a - 0.65) / 0.35 * PI)) * (a > 0.65 ? 1 : 0), mezzo = a < 0.65 ? 0.013 * (1 - (a / 0.65) ** 4) * (1 - 0.75 * Math.exp(-(((j - 5.5) / 0.5) ** 2)) - 0.6 * Math.exp(-(((j - 8) / 0.45) ** 2))) : 0, gonfio = davanti ? (testa ? 0.012 * (1 - a * a) : fianco + mezzo) : 0
-    const colore = a < 0.65 && (davanti || j > 0.4 && j < 2) && !testa ? (Math.abs(j - 5.5) < 0.3 || Math.abs(j - 8) < 0.3 ? filo : dentro) : davanti || testa ? base : scuro
+    const fianco = 0.027 * Math.max(0, Math.sin((a - 0.65) / 0.35 * PI)) * (a > 0.65 ? 1 : 0), mezzo = a < 0.65 ? 0.013 * (1 - (a / 0.65) ** 4) * (1 - 0.75 * Math.exp(-(((j - 5.5) / 0.5) ** 2)) - 0.6 * Math.exp(-(((j - 8) / 0.45) ** 2))) : 0, canale = ricco && !testa ? -0.011 * Math.exp(-(((a - 0.225) / 0.03) ** 2)) + 0.009 * Math.exp(-(((a - 0.655) / 0.018) ** 2)) : 0, gonfio = davanti ? (testa ? 0.012 * (1 - a * a) : fianco + mezzo + canale) : 0
+    const colore = a < 0.65 && (davanti || j > 0.4 && j < 2) && !testa ? (Math.abs(j - 5.5) < 0.3 || Math.abs(j - 8) < 0.3 || ricco && Math.abs(a - 0.225) < 0.01 ? filo : ricco && j < 3.4 && a < 0.5 ? logoro : dentro) : davanti || testa ? base : scuro
     const alto = 0.15 * dolce(y, -2.66, -2.2), snello = 1 - 0.3 * dolce(y, -2.84, -2.24) - 0.05 * dolce(y, -2.26, -2.19)
     return [u * largo / 2 * snello, alto + yc + (y - yc) * (tondo + (1 - tondo) * (1 - seduta)) + gonfio * seduta - cima, retro + zc + (z - zc) * (tondo + (1 - tondo) * seduta) + gonfio * (1 - seduta), colore]
   })

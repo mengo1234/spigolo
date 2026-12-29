@@ -19,6 +19,15 @@ export const PERSONE = {
     addosso: [['occhiali', { lente: null, montatura: '#3b2c22', tondi: true }], ['testa', { cappello: 'pompon', base: '#e0c92e', secondo: '#2b6fb5', terzo: '#b8434f' }]], abito: { giacca: '#e0c92e', spalle: '#2b6fb5', pantaloni: '#7a3a6a', filo: '#2b6fb5' }, voce: { tono: 1.3, ritmo: 1.05, timbro: 6 } },
   rudi: { nome: 'Rudi', veste: { robusto: 0.05, spalle: 0.3 }, tinta: '#e8d9b0', statura: 1.02, base: 'tu', pelle: [1.06, 0.92, 0.86], capelli: '#3a2a20', iride: '#6b4b32', rughe: 0.35, forma: { largo: -0.01, mascella: 0.03, naso: 0.008, gobba: 0.003, mento: 0.003, occhi: -0.05 }, barba: { colore: '#4a3527', lunga: 0.004, fitta: 0.5 },
     addosso: [['testa', { cappello: 'marinaio', base: '#23262c', secondo: '#c9a03a', terzo: '#c9a03a' }]], abito: { giacca: '#f1f0ec', spalle: '#23262c', pantaloni: '#23262c', filo: '#c9a03a' }, voce: { tono: 0.92, ritmo: 1.1, timbro: 2 } },
+  // ───────── La Valquieta e chi le sta intorno. Il colore dell'azienda è il prugna.
+  ilse: { nome: 'Ilse Brandner', pelo: { chioma: 'corti' }, veste: { robusto: -0.05, petto: 0.4, spalle: 0.4 }, tinta: '#e3b3d2', statura: 0.96, base: 'maestro', donna: true, liscia: 1, trucco: '#8a3f55', pelle: [1.06, 0.95, 0.9], capelli: '#8d8a88', iride: '#6f8794', rughe: 0.6, forma: { largo: -0.03, mascella: -0.03, mento: 0.002, naso: 0.003, guance: -0.002, labbra: -0.001, occhi: 0.02, cala: 0.001 },
+    addosso: [['testa', { cappello: 'marinaio', base: '#6b3f5c', secondo: '#d9d5d2', terzo: '#d9d5d2' }]], abito: { giacca: '#6b3f5c', spalle: '#4b2c41', pantaloni: '#2b2830', filo: '#d9d5d2' }, voce: { tono: 1.02, ritmo: 0.92, timbro: 3 } },
+  kassian: { nome: 'Kassian', veste: { robusto: 0.4, spalle: 0.8 }, tinta: '#c9b6e0', statura: 1.06, base: 'tu', pelle: [1.08, 0.92, 0.85], capelli: '#6a5642', iride: '#7d8f78', rughe: 0.45, forma: { largo: 0.04, mascella: 0.08, naso: 0.004, gobba: 0.002, mento: 0.003, occhi: -0.03 }, barba: { colore: '#6a5642', lunga: 0.008, fitta: 0.7 },
+    addosso: [['testa', { cappello: 'marinaio', base: '#4b2c41', secondo: '#d9d5d2', terzo: '#d9d5d2' }]], abito: { giacca: '#4b2c41', spalle: '#6b3f5c', pantaloni: '#2b2830', filo: '#d9d5d2' }, voce: { tono: 0.7, ritmo: 0.88, timbro: 4 } },
+  thea: { nome: 'Thea', veste: { sopra: 'piumino', petto: 0.3, robusto: -0.05 }, tinta: '#a8e0ff', statura: 0.97, base: 'maestro', donna: true, liscia: 1, pelle: [1.1, 0.95, 0.88], capelli: '#a4672f', iride: '#5f7f9a', rughe: 0.15, forma: { largo: -0.02, mascella: -0.05, mento: 0.001, naso: 0.002, labbra: 0.002, occhi: 0.06, guance: 0.002 },
+    addosso: [['treccia', { tinta: '#a4672f', lato: -1 }], ['testa', { cappello: 'morbido', base: '#2d5f7c', secondo: '#e8e2d4', terzo: '#e8862e' }]], abito: { giacca: '#2d5f7c', spalle: '#1f4257', pantaloni: '#33373f', filo: '#e8862e' }, voce: { tono: 1.16, ritmo: 1.06, timbro: 1 } },
+  loris: { nome: 'Loris', veste: { robusto: 0.35, spalle: -0.2 }, tinta: '#ffc38a', statura: 0.98, base: 'tu', pelle: [1.04, 0.86, 0.74], capelli: '#241a14', iride: '#4a3424', rughe: 0.25, forma: { largo: 0.03, mascella: 0.01, naso: 0.004, guance: 0.005, occhi: 0.02, labbra: 0.002 }, barba: { colore: '#241a14', lunga: 0.002, fitta: 0.5 },
+    addosso: [['testa', { cappello: 'pompon', base: '#c0392b', secondo: '#f4efe2', terzo: '#c0392b' }]], abito: { giacca: '#d9772b', spalle: '#f4efe2', pantaloni: '#2f3a4a', filo: '#c0392b' }, voce: { tono: 0.96, ritmo: 1.16, timbro: 6 } },
 }
 
 /** Le facce di chi incontri per strada: poche, ma il vestito e il berretto cambiano ogni volta. */
@@ -31,3 +40,7 @@ export const PASSANTI = [
   { id: 'p5', nome: 'Jonas', pelo: { chioma: 'lunghi', seme: 1 }, veste: { sopra: 'piumino', robusto: -0.2 }, tinta: '#dfe9f5', statura: 1.02, addosso: [['testa', { cappello: 'cappellino', base: '#2c4a6e', secondo: '#e9e4d8', terzo: '#c9572a' }]], base: 'tu', pelle: [1.1, 0.96, 0.9], capelli: '#a8683a', iride: '#6c9a86', rughe: 0.1, forma: { largo: -0.02, mascella: -0.03, naso: 0.003 }, barba: { colore: '#a05c2e', lunga: 0.013 }, voce: { tono: 1.05, ritmo: 1.14, timbro: 0 } },
 ]
 for (const [id, p] of Object.entries(PERSONE)) p.id = id
+// Anche chi passa può avere una storia sua: PERSONE.p3 è Otto. Non compare negli elenchi, così nessuno lo conta fra i personaggi grandi.
+for (const p of PASSANTI) Object.defineProperty(PERSONE, p.id, { value: p })
+/** Chi gioca. Corpo e vestiti sono quelli che ha scelto: qui c'è solo come lo chiamano e come parla. Sta fuori da PERSONE perché non ha un volto da disegnare. */
+export const BOMBA = { id: 'bomba', nome: 'Bomba', tinta: '#fff3c4', voce: { tono: 0.94, ritmo: 1.1, timbro: 5 } }

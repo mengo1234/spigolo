@@ -1,0 +1,43 @@
+/* Cartina, pausa, obiettivi e pagina dello sciatore: un disegno solo, quello del telefono (telefono.css) e di segnavia.css.
+   Fondo ardesia, angoli tagliati, righe #1c2636. Oro: quello che scegli, dove vai, il premio. Verde: fatto o missione. Rosso: si esce o va male. Va caricato dopo gli altri fogli. */
+
+/* ───── La striscia di un obiettivo (obiettivi.js) ───── */
+.ob { --c: var(--s-info); position: relative; display: flex; align-items: center; gap: .6em; min-height: 2.5em; padding: .3em 1em .42em 1.05em; line-height: 1.05; text-align: left; color: #fff; background: linear-gradient(90deg, var(--c) 0 .4em, transparent calc(.4em + .5px)), #232e3f; clip-path: var(--taglio) }
+.ob.oro { --c: var(--s-oro) } .ob.bene { --c: var(--s-bene) } .ob.male { --c: var(--s-rosso) }
+.ob > .ico, .ob > svg { flex: none; width: 1.4em; height: 1.4em; color: var(--c) } .ob > span { flex: 1; min-width: 0; text-wrap: balance } .ob small { display: block; font-size: .8em; font-weight: 600; color: #d7dde7 } .ob > b { flex: none; color: var(--c); font-variant-numeric: tabular-nums }
+.ob > i { position: absolute; left: 1.05em; right: 1em; bottom: .16em; height: .14em; background: linear-gradient(90deg, var(--c) calc(var(--k) * 100%), rgba(255, 255, 255, .22) 0) }
+
+/* ───── La pausa ───── */
+#pausa { position: absolute; inset: 0; z-index: 9; display: none; place-items: center; padding: calc(10px + var(--su)) calc(10px + var(--dx)) calc(10px + var(--giu)) calc(10px + var(--sx)); background: rgba(10, 15, 23, .6) } .inPausa #pausa { display: grid }
+.pannello { font: 600 clamp(22px, 6.1vmin, 38px)/1.1 "Barlow Condensed", "Arial Narrow", sans-serif; box-sizing: border-box; width: min(100%, 19em); max-height: 100%; overflow-y: auto; scrollbar-width: none; display: grid; gap: .5em; padding: .8em .8em .7em; color: #fff; background: linear-gradient(112deg, rgba(255, 255, 255, .07) 0 34%, transparent 34.2%), #0f151f; clip-path: polygon(1em 0, 100% 0, 100% calc(100% - 1em), calc(100% - 1em) 100%, 0 100%, 0 1em); animation: arriva var(--entra) both }
+.leva .pannello { font-size: clamp(20px, 5vmin, 27px) }
+.pannello > div { display: grid; gap: .45em; align-content: start; min-width: 0 }
+.pannello .cima { display: flex; align-items: center; gap: .5em; padding-left: .5em } .pannello h2 { margin: 0; font: 400 2em/1 var(--st); font-palette: normal; color: #fff }
+.pannello .gesto { flex: none; display: grid; place-items: center; width: 3em; height: 3em; color: #0f151f; background: var(--s-info); clip-path: polygon(14% 0, 100% 0, 86% 100%, 0 100%) } .pannello .gesto svg { width: 66%; height: 66% } .leva .pannello .gesto { display: none }
+#pausaT { margin: 0; padding: 0 .5em; line-height: 1.12; text-wrap: balance } #pausaT:empty, #pausaOb:empty, .pannello #legenda:empty { display: none } #pausaOb { display: grid; gap: .3em }
+.pannello button { font: inherit; display: flex; align-items: center; gap: .6em; box-sizing: border-box; min-height: max(48px, 2.3em); padding: .2em .7em .25em .4em; border: 0; border-radius: 0; box-shadow: none; text-align: left; line-height: 1.02; color: #fff; background: #1c2636; cursor: pointer } .pannello button[hidden] { display: none }
+.pannello button:focus-visible { outline: 4px solid var(--s-oro); outline-offset: -4px } .pannello button:active { filter: brightness(1.25) } @media (hover: hover) { .pannello button:hover { filter: brightness(1.12) } }
+.pannello #riprendi { justify-content: center; min-height: max(56px, 2.5em); font-size: 1.3em; font-weight: 700; color: #0f151f; background: var(--s-oro); clip-path: var(--taglio) } #riprendi .ico { width: .8em; height: .8em } .pannello #riprendi:focus-visible { outline-color: #0f151f }
+.voci { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .35em } #ricomincia { grid-column: 1 / -1 }
+.voci button i { --c: var(--s-info); flex: none; display: grid; place-items: center; width: 1.8em; height: 1.8em; color: #0f151f; background: var(--c); clip-path: polygon(14% 0, 100% 0, 86% 100%, 0 100%) } .voci .ico { width: 62%; height: 62% } body:not(.leva) .voci { font-size: .86em }
+#ricomincia i { --c: var(--s-oro) } #pausaScelta i { --c: var(--s-brace) } #pausaImpo i { --c: #c3ccd8 } #opzMio i { --c: #e3b3d2 }
+.pannello #finisci { justify-content: center; color: var(--s-rosso); background: rgba(255, 255, 255, .1); clip-path: var(--taglio) }
+.pannello #legenda { grid-template-columns: repeat(2, auto); justify-content: space-between; align-content: center; gap: .35em .8em; margin: 0; padding: .7em .9em; font: 600 .8em/1.1 "Barlow Condensed", sans-serif; background: #1c2636 }
+@media (orientation: landscape) { .pannello, .leva .pannello { width: min(100%, 38em); grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: .9em } .pannello .altro { align-content: end } .pannello #legenda { grid-column: 1 / -1; grid-template-columns: repeat(4, auto) } }
+@media (orientation: landscape) and (max-height: 520px) { .pannello, .leva .pannello { font-size: clamp(19px, 5.4vh, 24px); padding-block: .6em .55em } .pannello .gesto { width: 2.3em; height: 2.3em } .pannello h2 { font-size: 1.7em } }
+
+/* ───── Dove si va, mentre si scia: la stessa lastra dell'obiettivo, con la punta ───── */
+body.libero #sci #nomePista { border: 0; border-radius: 0; background: none; box-shadow: none; isolation: isolate; font-family: "Barlow Condensed", "Arial Narrow", sans-serif } #nomePista::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; clip-path: var(--taglio); background: var(--lastra-s) }
+#nomePista.meta-su::before { clip-path: var(--punta-dx); background: linear-gradient(90deg, var(--s-oro) 0 6px, transparent 6.5px), var(--lastra-s) } body.libero #sci #nomePista.meta-su { padding-left: 16px; padding-right: 26px } #nomePista .meta b:last-child, #metaF { color: var(--s-oro) }
+
+/* ───── Il tuo sciatore: grado, traguardi, armadio ───── */
+body #mio .foglio { -webkit-mask: none; mask: none; border-radius: 0; box-shadow: none; color: #fff; font: 600 clamp(20px, 4.8vmin, 27px)/1.1 "Barlow Condensed", "Arial Narrow", sans-serif; padding-top: 18px; background: linear-gradient(112deg, rgba(255, 255, 255, .07) 0 34%, transparent 34.2%), #0f151f; clip-path: polygon(1.1em 0, 100% 0, 100% 100%, 0 100%, 0 1.1em) }
+#mio .obs { display: grid; gap: .3em } #mio .grado { padding-left: .4em; margin-bottom: .5em } #mio .grado h2 { font-palette: normal; color: #fff; text-transform: none; font-size: clamp(34px, 8.4vmin, 52px) } #mio .grado span { font-size: 1.35em } #mio .grado span .ico { color: var(--s-oro) }
+#mio h3.t { margin: .9em 0 .4em; font-size: 1em; font-weight: 600; letter-spacing: 0; text-transform: none; color: #d7dde7 } #mio h3.t::before { width: .55em; height: .55em; background: var(--s-oro) }
+#mio .capo { display: grid; grid-template: 74px auto auto / minmax(0, 1fr); justify-items: center; align-items: center; gap: .15em; padding: 0 .3em .4em; border: 0; border-image: none; border-radius: 0; box-shadow: none; color: #fff; background: linear-gradient(#cfd9e4 0 74px, #1c2636 74px); clip-path: var(--taglio) } #mio .capo::after { content: none } #mio .capo .ritratto { margin: 0 } #mio .capo span { margin-top: .2em; font-size: 1em } #mio .capo small { font-size: .85em; color: #d7dde7 }
+#mio .capo small .ico { color: var(--s-oro) } #mio .capo.addosso { background: linear-gradient(#cfd9e4 0 74px, #1d5c40 74px) } #mio .capo.addosso :is(span, small) { color: #fff !important } #mio .capo.guardato { outline: 0; background: linear-gradient(#fff 0 74px, var(--s-oro) 74px 80px, #33415a 80px) } #mio .capo.chiuso { opacity: 1 } #mio .capo.chiuso > :first-child { opacity: .4 }
+#mio .capo:focus-visible { outline: 4px solid var(--s-oro); outline-offset: -4px }
+
+/* ───── Le impostazioni: stesso foglio, stesse linguette della mappa ───── */
+body .quadro { border-radius: 0; background: linear-gradient(112deg, rgba(255, 255, 255, .07) 0 34%, transparent 34.2%), #0f151f; clip-path: polygon(20px 0, 100% 0, 100% 100%, 0 100%, 0 20px) } .quadro h2 { font-palette: normal }
+.quadro nav button { border-radius: 0; background: none; border-bottom: 4px solid #33415a; color: #d7dde7 } .quadro nav [aria-selected=true] { color: #fff; background: none; border-color: var(--s-oro) } body .opz :is(.meno, .piu), body .opz .prova, body .ripristina { border-radius: 0 } .opz.mia output { color: var(--s-oro) } .opz output::after { background: var(--s-oro) }

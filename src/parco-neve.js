@@ -25,22 +25,34 @@ export function astina(B, x, z, colore, alto = 1.15, verso = 1) {
 /** Il trampolino: la rampa sta fra z = −LUNGO/2 e +LUNGO/2, si salta verso +z. */
 export function* trampolino(B, { colore = '#c4521c', numero = 0, seme = 1 } = {}) {
   const G = B.grado, su = B.suolo, dye = spruzzo[colore] ?? spruzzo['#c4521c'], X = [], Z = [], bordo = 2.5
-  // le file di traverso: fitte dove passa il pettine del gatto, rade sulle spalle
-  if (G > 1) { for (const v of [-bordo, -2.3, -2.12, -1.98, -1.84, -1.7, -1.56, -1.46]) X.push(v); for (let v = -1.4; v < 1.4001; v += 0.0275) X.push(v); for (const v of [1.46, 1.56, 1.7, 1.84, 1.98, 2.12, 2.3, bordo]) X.push(v) } else X.push(...(G ? [-bordo, -2.2, -2, -1.8, -1.6, -1.45, -1.36, -1, -0.6, -0.2, 0.2, 0.6, 1, 1.36, 1.45, 1.6, 1.8, 2, 2.2, bordo] : [-bordo, -2, -1.42, 0, 1.42, 2, bordo]))
-  if (G > 1) { for (let u = -1.8; u < 4.7; u += 0.36) Z.push(u); Z.push(4.8, 5.0, 5.12, 5.2, 5.3, 5.4, 5.5) } else Z.push(...(G ? [-1.8, -0.8, 0, 0.9, 1.8, 2.7, 3.6, 4.4, 5.05, 5.18, 5.38, 5.5] : [-1.4, 0, 1.8, 3.6, 5.1, 5.5]))
-  const piano = Z.length, F = G > 1 ? [0.03, 0.1, 0.22, 0.4, 0.6, 0.8, 1, 1.12] : G ? [0.05, 0.4, 0.8, 1.1] : [0.1, 1.1] // il muro dietro: dal ciglio tondo in giù
-  const pettine = (v) => (G > 1 && Math.abs(v) < 1.4 ? 0.011 * Math.abs(Math.sin((v + 1.4) / 0.11 * PI)) : 0), cima = (u, v) => { const a = Math.abs(v), k = Math.min(1, Math.max(0, (LARGO / 2 - a) / 0.6)), s = k < 1 ? k + 0.09 * Math.sin(k * PI) : 1, h = ALTO * (Math.max(0, u) / LUNGO) ** 1.6 * s, vivo = Math.min(1, (u + 1.8) / 1.4); return h + 0.035 * Math.min(1, (bordo - a) / 0.3) * vivo + pettine(v) * vivo + (G ? 0.014 * grana(v + seme, u) * (a > 1.4 ? 1.6 : 0.35) : 0) - (a > 2.4 || u < -1.7 ? 0.05 : 0) }
+  // le file di traverso: fitte dove passa il pettine del gatto (sette centimetri a dente, quattro file per dente), rade sulle spalle
+  const DENTE = 0.07, PETTINE = 1.33
+  if (G > 1) { const S = [1.355, 1.39, 1.43, 1.48, 1.54, 1.61, 1.69, 1.78, 1.88, 1.98, 2.1, 2.22, 2.36, bordo]; for (const v of [...S].reverse()) X.push(-v); for (let k = 0; k <= 152; k++) X.push(-PETTINE + k * DENTE / 4); X.push(...S) } else X.push(...(G ? [-bordo, -2.2, -2, -1.8, -1.6, -1.45, -1.36, -1, -0.6, -0.2, 0.2, 0.6, 1, 1.36, 1.45, 1.6, 1.8, 2, 2.2, bordo] : [-bordo, -2, -1.42, 0, 1.42, 2, bordo]))
+  if (G > 1) { for (let u = -1.8; u < 4.5; u += 0.25) Z.push(u); Z.push(4.55, 4.68, 4.8, 4.92, 5.02, 5.1, 5.18, 5.26, 5.34, 5.4, 5.44, 5.47, 5.49, 5.5) } else Z.push(...(G ? [-1.8, -0.8, 0, 0.9, 1.8, 2.7, 3.6, 4.4, 5.05, 5.18, 5.38, 5.5] : [-1.4, 0, 1.8, 3.6, 5.1, 5.5]))
+  const piano = Z.length, F = G > 1 ? [0.02, 0.07, 0.15, 0.26, 0.4, 0.55, 0.7, 0.85, 1, 1.12] : G ? [0.05, 0.4, 0.8, 1.1] : [0.1, 1.1] // il muro dietro: dal ciglio tondo in giù
+  // il pettine si ferma prima del ciglio, che e' spianato a pala; dove sono passati gli sci restano due solchi lucidi
+  const spianato = (v, u) => morbido((u - 4.42 - 0.10 * Math.sin(v * 3.1 + seme) - 0.05 * Math.sin(v * 9.7)) / 0.22)
+  const solco = (v, u) => { let q = 0; for (const [a, b, f] of [[0.34, 0.10, 0.8], [-0.52, 0.16, 0.55]]) for (const l of [-0.11, 0.11]) q = Math.max(q, 1 - morbido((Math.abs(v - l - a - b * Math.sin(u * f + seme)) - 0.022) / 0.022)); return q * morbido((u + 1.7) / 0.8) }
+  const pettine = (v, u) => { if (G < 2 || Math.abs(v) > PETTINE) return 0; const q = solco(v, u), t = Math.abs(Math.sin((v + PETTINE) / DENTE * PI)) ** 0.7; return (0.0095 * t * (0.8 + 0.2 * grana(v * 0.7, u * 1.3)) * (1 - q) - 0.007 * q) * (1 - spianato(v, u) * (1 - 0.6 * q)) }
+  const calo = (a) => { const x = Math.max(0, (a - 1.36) / 0.64); return Math.min(1, x * x / (x + 0.16) * 1.16) } // la spalla parte tonda, senza spigolo
+  const cima = (u, v) => { const a = Math.abs(v), h = ALTO * (Math.max(0, u) / LUNGO) ** 1.6, vivo = Math.min(1, (u + 1.8) / 1.4), t = Math.max(0, (u - 5.38) / 0.12), ciglio = G > 1 ? 0.055 * (1 - Math.sqrt(Math.max(0, 1 - t * t))) : 0
+    return h * (1 - calo(a)) - ciglio + 0.035 * Math.min(1, (bordo - a) / 0.3) * vivo + pettine(v, u) * vivo + (G ? (0.014 * grana(v + seme, u) * (a > 1.4 ? 1.6 : 0.35) + 0.006 * grana(v * 2.7, u * 3.1 + seme) * spianato(v, u)) * (1 - 0.7 * t) : 0) - (a > 2.4 || u < -1.7 ? 0.05 : 0) }
   const n = piano + F.length
   B.con('#ffffff', 'neve').griglia(X.length - 1, n - 1, (p, q) => {
     const v = X[Math.round(p * (X.length - 1))], j = Math.round(q * (n - 1))
     if (j < piano) { const u = Z[j], z = u - LUNGO / 2; return [v, su(v, z) + cima(u, v), z] }
-    const t = F[j - piano], pala = G ? 0.05 * Math.abs(Math.sin(v * 5.3 + seme)) * Math.sin(Math.min(1, t) * PI) + 0.02 * grana(v * 2, t * 3) : 0, z = LUNGO / 2 + 0.05 + 0.24 * t + pala, y0 = su(v, LUNGO / 2) + cima(LUNGO, v), y1 = su(v, z) - 0.05
-    return [v, y0 + (y1 - y0) * (t < 0.12 ? t * 0.35 : Math.min(1.05, t)), z]
+    // il muro tagliato a pala: colpi affiancati, ognuno un po' piu' dentro o piu' fuori, con la bava in basso
+    const t = F[j - piano], colpo = v * 3.4 + 0.25 * Math.sin(t * 5 + seme), c = Math.floor(colpo), w = colpo - c, pala = G > 1 ? ((caso(c + 7, seme) - 0.5) * 0.045 + 0.030 * (1 - (2 * w - 1) ** 2) + 0.012 * grana(v * 2, t * 3)) * Math.sin(Math.min(1, t) * PI) ** 0.6 : G ? 0.03 * Math.sin(Math.min(1, t) * PI) : 0, z = LUNGO / 2 + 0.012 + 0.27 * t + pala, y0 = su(v, LUNGO / 2) + cima(LUNGO, v), y1 = su(v, z) - 0.05
+    return [v, y0 + (y1 - y0) * (t < 0.12 ? t * 0.55 : Math.min(1.05, t)), z]
   }, { rovescia: true, uv: (p, q) => {
-    const v = X[Math.round(p * (X.length - 1))], j = Math.round(q * (n - 1)), u = j < piano ? Z[j] : LUNGO + F[j - piano], a = Math.abs(v), sotto = j >= piano + 1
-    let k = !sotto && u > 5.1 && a < 1.86 ? 0.8 : numero && !sotto && a > 1.38 && a < 1.5 && u > 0.2 ? 0.75 : 0; if (k) k *= 0.82 + 0.18 * grana(v * 9, u * 9)
-    B.rgb = [0, 1, 2].map((c) => NEVE[c] * (sotto ? 0.93 : 1) * (1 - k) + dye[c] * k); return [v, u]
-  } }); yield
+    const v = X[Math.round(p * (X.length - 1))], j = Math.round(q * (n - 1)), u = j < piano ? Z[j] : LUNGO + F[j - piano], a = Math.abs(v), sotto = j >= piano + 1, h = ALTO * (Math.max(0, Math.min(LUNGO, u)) / LUNGO) ** 1.6
+    // la vernice e' spruzzata: fitta in mezzo alla riga, a granelli ai lati, consumata dove passano gli sci
+    const riga_ = sotto ? 0 : Math.max(morbido((u - 5.02 - 0.03 * Math.sin(v * 7)) / 0.12) * (1 - morbido((a - 1.80) / 0.16)), numero && u > 0.2 ? 0.85 * (1 - morbido((Math.abs(a - 1.45 - 0.012 * Math.sin(u * 6)) - 0.035) / 0.06)) * morbido((u - 0.2) / 0.5) : 0)
+    const k = Math.max(0, riga_ * (0.70 + 0.22 * grana(v * 9, u * 9) + 0.16 * (caso(v * 31, u * 17) - 0.5)) * (1 - 0.55 * solco(v, u))), ghiaccio = sotto ? 0.93 : 1 - 0.05 * solco(v, u) - 0.03 * spianato(v, u)
+    // l'orlo si perde a granelli nella pista
+    B.t.brina = sotto ? 0 : Math.min(1, Math.max(0, Math.max((a - 2.08) / 0.38 + 0.12 * grana(u * 1.7, a), (-0.75 - u) / 0.95 + 0.12 * grana(v * 1.9, u))))
+    B.rgb = [0, 1, 2].map((c) => NEVE[c] * ghiaccio * (1 - k) + dye[c] * k); return [v + Math.sign(v) * h * calo(a) * 0.9, u]
+  } }); B.t.brina = 0; yield
   if (G) { B.con('#e4eaf4', 'neve'); for (let k = 0; k < (G > 1 ? 13 : 5); k++) { const c = (q) => { const w = Math.sin((k + 1) * 12.99 + q * 78.2 + seme) * 43758.5; return w - Math.floor(w) }, v = (c(1) - 0.5) * 4.2, z = LUNGO / 2 + 0.34 + c(2) * 0.45, r = 0.04 + 0.09 * c(3) ** 2; zolla(B, v, su(v, z) + r * 0.35, z, r, k) } }
   for (const l of [-1, 1]) {
     bandiera(B, [l * (LARGO / 2 + 0.42), LUNGO / 2 - 0.35], { alto: numero ? 2.9 : 2.3, largo: numero ? 0.66 : 0.56, verso: l, zona: numero ? stampaVela('SNOWPARK', '#4a2f8f', '#c8501e') : stampaVela('SALTO', '#c4521c', '#17233a') })
@@ -67,13 +79,24 @@ export function* boxParco(B, { tubo = false, colore = '#c4521c', indice = 0 } = 
     B.con('#e4eaf4', 'neve').griglia(G > 1 ? 16 : G ? 8 : 4, G > 1 ? 44 : 8, (p, q) => { const a = (p - 0.5) * 2, u = -0.3 + (PIANO + 0.6) * q, x = a * (0.62 + 0.08 * Math.sin(q * 17)); return [x, su(x, Q(u)) + 0.17 * (1 - a * a) ** 1.7 * (0.8 + 0.25 * Math.sin(q * 23 + a * 2) + (G > 1 ? 0.35 * (grana(x * 3, u * 1.7) - 0.5) : 0)) - 0.03 * a * a, Q(u)] }, { rovescia: true, uv: B.svanisce((p) => (Math.abs(p - 0.5) * 2 - 0.62) / 0.36, (p, q) => [p * 1.3, q * PIANO]) })
   } else {
     // il piano di polietilene, a lastre avvitate, fra due filetti d'acciaio lucidati dalle lamine
-    const stampa = T('pianoBox', 160, 512, (x) => { x.fillStyle = '#e8e9e5'; x.fillRect(0, 0, 160, 512); x.save(); x.translate(80, 256); x.rotate(-PI / 2); x.fillStyle = '#4a2f8f'; x.font = font(104, 800, true); x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('SNOWPARK', 0, 6, 440); x.restore(); x.strokeStyle = 'rgba(70,80,95,.30)'; for (let k = 0; k < 60; k++) { const a = (k * 53) % 160, b = (k * 197) % 512; x.lineWidth = 0.6 + (k % 3) * 0.5; x.beginPath(); x.moveTo(a, b); x.lineTo(a + ((k * 7) % 9) - 4, b + 60 + (k * 31) % 150); x.stroke() } })
+    const stampa = T('pianoBox', 400, 1280, (x) => { x.scale(2.5, 2.5); x.fillStyle = '#e8e9e5'; x.fillRect(0, 0, 160, 512); x.save(); x.translate(80, 256); x.rotate(-PI / 2); x.fillStyle = '#4a2f8f'; x.font = font(104, 800, true); x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('SNOWPARK', 0, 6, 440); x.restore(); x.strokeStyle = 'rgba(70,80,95,.30)'; for (let k = 0; k < 60; k++) { const a = (k * 53) % 160, b = (k * 197) % 512; x.lineWidth = 0.6 + (k % 3) * 0.5; x.beginPath(); x.moveTo(a, b); x.lineTo(a + ((k * 7) % 9) - 4, b + 60 + (k * 31) % 150); x.stroke() } })
     pianoBox(B, PIANO, m, ALTO_BOX, stampa)
     yield
     for (const l of [-1, 1]) {
       bordoBox(B, PIANO, m, ALTO_BOX, l)
+      // i pannelli dipinti: smalto su compensato, strisciato dalle lamine, colature di neve sporca, viti e bande chiare in coda
+      const smalto = T('smaltoBox' + colore, 384, 82, (x) => {
+        const c = (a, b = 0) => { const w = Math.sin(a * 12.99 + b * 78.2) * 43758.5; return w - Math.floor(w) }; x.fillStyle = colore; x.fillRect(0, 0, 384, 82)
+        for (let k = 0; k < 90; k++) { x.fillStyle = k % 2 ? 'rgba(255,240,225,.05)' : 'rgba(40,10,0,.06)'; const r = 6 + 26 * c(k, 1); x.beginPath(); x.ellipse(384 * c(k, 2), 82 * c(k, 3), r * 2, r * 0.5, 0, 0, PI * 2); x.fill() }
+        x.fillStyle = 'rgba(238,232,218,.88)'; for (const k of [0, 1, 2]) { const a = 292 + k * 26; x.beginPath(); x.moveTo(a, 82); x.lineTo(a + 13, 82); x.lineTo(a + 39, 0); x.lineTo(a + 26, 0); x.fill() }
+        for (let k = 0; k < 46; k++) { const y = 82 * c(k, 5) ** 0.7, a = 384 * c(k, 6), l = 12 + 90 * c(k, 7) ** 2; x.strokeStyle = k % 3 ? 'rgba(236,222,205,.38)' : 'rgba(58,28,16,.42)'; x.lineWidth = 0.5 + 1.1 * c(k, 8); x.beginPath(); x.moveTo(a, y); x.quadraticCurveTo(a + l / 2, y + 3 * (c(k, 9) - 0.5), a + l, y + 7 * (c(k, 4) - 0.5)); x.stroke() }
+        for (let k = 0; k < 9; k++) { const a = 384 * c(k, 11), b = 82 * c(k, 12); x.fillStyle = '#a98d68'; x.beginPath(); for (let i = 0; i < 7; i++) { const g = i / 7 * PI * 2, r = 1.5 + 3.5 * c(k, 20 + i); x[i ? 'lineTo' : 'moveTo'](a + Math.cos(g) * r * 1.6, b + Math.sin(g) * r) } x.fill() } // smalto saltato fino al legno
+        for (let y = 0; y < 82; y++) { const q = y < 10 ? 0.38 * (1 - y / 10) : 0.62 * morbido((y - 36) / 46); x.fillStyle = `rgba(${y < 10 ? '20,14,12' : '60,50,44'},${q.toFixed(3)})`; x.fillRect(0, y, 384, 1) } // ombra sotto il filetto, sporco al piede
+        for (let k = 0; k < 26; k++) { const a = 384 * c(k, 14), h = 14 + 50 * c(k, 15); x.fillStyle = 'rgba(62,50,42,.16)'; x.fillRect(a, 82 - h, 1 + 3 * c(k, 16), h) }
+        for (const a of [12, 192, 372]) for (const b of [17, 62]) { x.fillStyle = 'rgba(30,14,8,.55)'; x.beginPath(); x.arc(a + 0.7, b + 1, 4.1, 0, PI * 2); x.fill(); x.fillStyle = '#b9bfc4'; x.beginPath(); x.arc(a, b, 3.1, 0, PI * 2); x.fill(); x.fillStyle = '#6b7177'; x.fillRect(a - 1.9, b - 0.5, 3.8, 1) }
+      })
       const fianco = (a, b, zona, col) => B.con(zona ? '#ffffff' : col, zona ? 'pvc' : 'vernice', 0.3).griglia(G ? 6 : 1, 2, (p, q) => { const u = a + (b - a) * p, x = l * (m - 0.039 + 0.011 * (1 - q)); return [x, su(x, Q(u)) - 0.03 + (ALTO_BOX - (G > 1 ? 0.021 : 0)) * q, Q(u)] }, { zona, stampa: (p, q) => [l > 0 ? 1 - p : p, q], rovescia: l > 0, metri: [b - a, 0.32] })
-      fianco(0, 1.5, null, colore); fianco(1.5, 3.0, sponsorParco(indice * 2 + (l > 0 ? 1 : 0))); fianco(3.0, 4.5, null, colore); fianco(4.5, 6, sponsorParco(indice * 2 + 3))
+      fianco(0, 1.5, smalto); fianco(1.5, 3.0, sponsorParco(indice * 2 + (l > 0 ? 1 : 0))); fianco(3.0, 4.5, smalto); fianco(4.5, 6, sponsorParco(indice * 2 + 3))
       montanti(B, PIANO, m, ALTO_BOX, l)
       B.con('#e4eaf4', 'neve').griglia(3, G > 1 ? 24 : 8, (p, q) => { const u = PIANO * q, w = 0.30 + 0.12 * Math.sin(q * 19 + indice) + 0.05 * Math.sin(q * 41), x = l * (m - 0.03 + w * p); return [x, su(x, Q(u)) + (0.10 + 0.05 * Math.sin(q * 13 + l)) * (1 - p) ** 1.4 - 0.012 * p, Q(u)] }, { rovescia: l > 0, uv: B.svanisce((p) => (p - 0.35) / 0.6, (p, q) => [p * 0.4, q * PIANO]) })
     }

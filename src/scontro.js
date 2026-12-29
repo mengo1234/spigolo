@@ -17,6 +17,7 @@ export class Scontri {
 
   /** Chi ha addosso gente.passo(): si aspetta che si tocchino davvero, poi si calcola. */
   persona(n, S) {
+    if (protetto(n)) return // bambini, allievi e il loro maestro: prima cedi tu (urti.js, `cede`), e qui non succede niente
     const U = this.U, d = S.d, w = n.azione ? (n.azione.terra ? Math.hypot(n.azione.vx, n.azione.vz) : n.azione.v ?? 0) : n.stato === 'fermo' || n.stato === 'parte' ? 0 : n.vc ?? 0, terra = !!(n.giu || n.azione?.terra)
     if ((d.immune > 0 && !d.caduta) || (d.caduta && d.v < 1.5) || (terra && this.legati?.n === n)) return
     const rotta = d.caduta?.direzione ?? (d.moto !== undefined && d.attrezzo === 'tavola' ? d.moto : d.rotta), v = [Math.sin(rotta) * d.v, -Math.cos(rotta) * d.v], W = n.azione?.terra ? [n.azione.vx, n.azione.vz] : (w > 0 && this.corre(n)) || [Math.sin(n.yaw ?? 0) * w, Math.cos(n.yaw ?? 0) * w], c = contatto(n.x - d.x, n.z - d.z, v[0] - W[0], v[1] - W[1], this.dg ?? this.dt)

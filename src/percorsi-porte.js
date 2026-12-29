@@ -25,6 +25,7 @@ export const FIGURE = {
   tunnel: (x) => { x.lineWidth = 10; for (const r of [36, 18]) { x.beginPath(); x.arc(64, 66, r, 0, 7); x.stroke() } },
   cascata: (x) => { x.lineWidth = 9; x.lineCap = 'round'; linea(x, [[30, 34], [98, 34]]); for (const [a, b] of [[38, 74], [52, 98], [66, 82], [80, 102], [92, 70]]) linea(x, [[a, 34], [a, b]]) },
   vecchia: (x) => { x.lineWidth = 7; x.lineCap = 'round'; linea(x, [[44, 28], [44, 102]]); pieno(x, [[44, 30], [92, 40], [76, 50], [90, 62], [44, 60]]); linea(x, [[34, 102], [56, 102]]) },
+  bivio: (x) => { x.lineWidth = 9; x.lineCap = 'round'; x.beginPath(); x.moveTo(64, 104); x.lineTo(64, 78); x.bezierCurveTo(64, 58, 38, 62, 36, 34); x.moveTo(64, 78); x.bezierCurveTo(64, 58, 90, 62, 92, 34); x.stroke(); pieno(x, [[26, 44], [36, 24], [46, 44]]); pieno(x, [[82, 44], [92, 24], [102, 44]]); cerchio(x, 64, 38, 6) },
 }
 export function figura(x, id, colore = '#fff') { x.save(); x.fillStyle = x.strokeStyle = colore; FIGURE[id]?.(x); x.restore() }
 
@@ -51,13 +52,15 @@ export function lanterna(T, [x, y, z], luce = '#ffd27a', k = 1) {
 // solo le lettere, dipinte a pennello sulle tavole e scrostate dal gelo: il resto della tela è trasparente
 const insegna = (V) => zona(`via${V.id}`, 420, 96, (x, w, h) => {
   x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = '800 60px "Barlow Condensed", sans-serif'
-  x.fillStyle = '#2a1708'; x.fillText(V.nome, w / 2 + 2.5, h / 2 + 7, w - 36); x.fillStyle = '#f1e6cc'; x.fillText(V.nome, w / 2, h / 2 + 4, w - 36)
+  x.fillStyle = '#2a1708'; x.fillText(V.nome, w / 2 + 2.5, h / 2 + 7, w - 74); x.fillStyle = '#f1e6cc'; x.fillText(V.nome, w / 2, h / 2 + 4, w - 74)
   x.globalCompositeOperation = 'destination-out'; for (let i = 0; i < 150; i++) { const a = Math.abs(Math.sin(i * 12.9898) * 43758.5) % 1, b = Math.abs(Math.sin(i * 78.233) * 12543.7) % 1; x.fillStyle = `rgba(0,0,0,${0.5 + a / 2})`; x.beginPath(); x.ellipse(a * w, b * h, 1.5 + 5 * b * a, 0.7 + a, 0, 0, 7); x.fill() }
   x.globalCompositeOperation = 'source-over'
 })
 /** Le frecce a terra sono colorante sulla neve, come le righe della pista: granulose, e la neve si vede sotto. */
 let COLORANTE = null
 const colorante = (m) => { if (!m.material.userData.neve) { m.material.userData.neve = true; spruzza(m.material, false) } m.renderOrder = 1; m.castShadow = m.receiveShadow = false; return m }
+/** Righe e frecce di colorante posate sulla neve, tutte con lo stesso materiale. */
+export const vernicia = (pezzi) => colorante(fondi(pezzi, COLORANTE ??= new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.62, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }), false))
 const medaglione = (V) => zona(`med${V.id}`, 128, 128, (x) => { x.fillStyle = '#4a2f1a'; cerchio(x, 64, 64, 55); x.fillStyle = V.colore; cerchio(x, 64, 64, 52); figura(x, V.id, '#f4efe2') })
 
 /** Dal sistema della via (di lato, su, avanti) a quello del mondo. */
@@ -83,14 +86,15 @@ export function portale({ V, G, altezza }) {
     T.solidi.push(tronco([px, py - 0.3, -5], [px, py + 1.9, -5], 0.1, l + 9, false, 7)); festoni(T, [l * (m + 0.2), cima - 0.4, -0.15], [px, py + 1.85, -5], [V.colore, '#ffffff', '#ffb52e'])
   }
   T.solidi.push(tronco([-m - 0.8, cima, 0], [m + 0.8, cima + 0.06, 0], 0.24, 11, true, 12), tronco([-m + 0.1, cima - 0.62, 0], [m - 0.1, cima - 0.58, 0], 0.12, 12, true, 8))
-  T.teli.push(...doppio(insegna(V), 4.6, 1.05, [0, cima - 1.28, 0], 0.07)); for (const [k, y] of [0.36, 0, -0.36].entries()) T.solidi.push(tavola(4.86, 0.352, 0.11, '#6a4627', [0.03 * (k - 1), cima - 1.28 + y, 0], k + 2)); for (const l of [-1, 1]) for (const q of [-1, 1]) T.solidi.push(tavola(0.12, 1.12, 0.05, '#2b2e33', [l * 1.9, cima - 1.28, q * 0.085], l + 5, false))
-  for (const l of [-1, 1]) T.solidi.push(tubo([l * 1.9, cima - 0.55, 0], [l * 1.9, cima - 0.75, 0], 0.02, '#2a2f3a', 8))
+  T.teli.push(...doppio(insegna(V), 4.6, 1.05, [0, cima - 1.28, 0], 0.07)); for (const [k, y] of [0.36, 0, -0.36].entries()) T.solidi.push(tavola(5.16, 0.352, 0.11, '#6a4627', [0.03 * (k - 1), cima - 1.28 + y, 0], k + 2)); for (const l of [-1, 1]) for (const q of [-1, 1]) T.solidi.push(tavola(0.12, 1.12, 0.05, '#2b2e33', [l * 2.24, cima - 1.28, q * 0.085], l + 5, false))
+  for (const l of [-1, 1]) T.solidi.push(tubo([l * 2.24, cima - 0.55, 0], [l * 2.24, cima - 0.75, 0], 0.02, '#2a2f3a', 8))
   { // una fetta di tronco grosso coi suoi anelli, la figura dipinta sopra, la neve posata sull'orlo
     const c = cima + 0.98; T.solidi.push(tronco([0, c, -0.09], [0, c, 0.09], 0.9, 6, true, 40, 0), tinto(new THREE.TorusGeometry(0.885, 0.085, 10, 26, 1.7).rotateZ(Math.PI / 2 - 0.85).scale(1, 1, 1.15).translate(0, c + 0.035, 0), '#f3f7fd'))
     for (const l of [-1, 1]) T.solidi.push(tronco([l * 0.75, cima + 0.1, 0.02], [l * 0.5, c - 0.55, 0.02], 0.05, l + 31)); T.teli.push(...doppio(medaglione(V), 1.62, 1.62, [0, c, 0], 0.1)) }
+  for (const l of [-1, 1]) for (const q of [-1, 1]) for (const y of [-0.36, 0, 0.36]) T.solidi.push(tinto(metti(new THREE.LatheGeometry([[0.03, 0], [0.028, 0.01], [0.016, 0.02], [0.0005, 0.023]].map(([a, b]) => new THREE.Vector2(a, b)), 9), [l * 2.24, cima - 1.28 + y, q * 0.11], [q * Math.PI / 2, 0, 0]), '#4a4e55')) // i bulloni delle fasce
   // le orme di vernice che ci portano, dalla pista alla porta
   for (let z = -20; z < -1.5; z += 3.2) { const k = 1.05; for (const l of [-1, 1]) dipinti.push(striscia(suolo, [[0, z + 1.3], [l * k, z]], [[0, z + 0.65], [l * k, z - 0.65]], V.colore, 0.13)) }
-  accendi(o, T.lumi); o.add(fondi(T.solidi), new THREE.Mesh(mergeGeometries(T.teli), stampa()), colorante(fondi(dipinti, COLORANTE ??= new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.62, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }), false))); o.updateMatrixWorld(true); G.add(o)
+  accendi(o, T.lumi); o.add(fondi(T.solidi), new THREE.Mesh(mergeGeometries(T.teli), stampa()), vernicia(dipinti)); o.updateMatrixWorld(true); G.add(o)
 }
 
 const oro = '#ffc21a'

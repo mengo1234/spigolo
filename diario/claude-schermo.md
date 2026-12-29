@@ -77,8 +77,42 @@ Li preferiva com’erano: scritte staccate e centrate, senza lastra; alla radio 
 
 ## File condivisi toccati, su richiesta della regia
 - `src/main.js`: la coda degli avvisi, cioè `diario/claude-schermo-main.patch` e niente altro (13 righe aggiunte, 9 tolte).
-- `src/regia.js`: una riga, il cartello legge `q.capitolo` e in quel caso resta 7,5 s.
+- `src/regia.js`: due righe. Il cartello legge `q.capitolo` e in quel caso resta 7,5 s. La battuta alla radio dice quanto è alta (`--h-radio`), così l’avviso le sta sempre sotto anche se è lunga.
 - Il giro Mac 52399431437 era sul vecchio b9324553. I difetti in `corpotraverso` erano veri: avvisi, radio e cartelli toccavano il tachimetro o la meta. Corretti stringendo le lastre e facendo tacere la meta o i contatori, senza cambiare le soglie.
 
 ## Avvisi in fila, da vedere in partita
-`prove/spigolo-schermo.mjs`, scena `fila`: con la radio accesa si chiedono al gioco due avvisi a un quarto di secondo, con la sua funzione `avviso()`. Tre foto: resta il primo (`fila1`), silenzio finché la voce parla (`fila2`), finita la voce arriva il premio (`fila3`). La radio è accesa dalla prova, non da una missione. Non ancora vista.
+`prove/spigolo-schermo.mjs`, scena `fila`: con la radio accesa si chiedono al gioco due avvisi a un quarto di secondo, con la sua funzione `avviso()`. Tre foto: resta il primo (`fila1`), silenzio finché la voce parla (`fila2`), finita la voce arriva il premio (`fila3`). La radio è accesa dalla prova, non da una missione. Vista sul PC nei quattro formati da telefono: funziona.
+
+## Segno sulle persone da seguire
+`src/segno-persona.js` disegna il segno, `prove/segno-persona.mjs` ne controlla contrasto e forma. Due persone: vai con lui. Rombo: stagli dietro. Punto esclamativo: ti guarda. Visto solo in un disegno di prova, su neve chiara e su fondo notte, da 150 a 24 pixel. La trama l’ha messo in `punta` sul suo ramo senza cambiarlo; «passaggio» resta fra chi segui, perché sono guardie da evitare. **Non ancora visto in partita**: le foto escono dal suo prossimo giro Mac, `fianco` di giorno e `guardie-buio` di notte.
+
+A trama, in `punta` (al posto del disegno della freccia e di `material.color.set`):
+```js
+import { disegnaSegno, segnoDi } from './segno-persona.js'
+const segno = (k) => ((this.segni ??= {})[k] ??= Object.assign(new THREE.CanvasTexture(disegnaSegno(k)), { colorSpace: THREE.SRGBColorSpace }))
+this.freccia ??= new THREE.Sprite(new THREE.SpriteMaterial({ map: segno('segui'), depthWrite: false, fog: false })) // e this.G.add la prima volta
+f.material.map = segno(segnoDi(t.q.tipo, C.scruta)); f.scale.set(l * 0.8, l, 1) // il colore resta bianco
+```
+
+## Foto sul PC, primo giro coi pezzi nuovi
+44 foto guardate, quattro formati da telefono, 8 segnalazioni. Corretti: nome di chi parla illeggibile sulla neve nelle scelte di traverso; fascia del capitolo con la lastra sbagliata e alta mezzo schermo; radio di tre righe che toccava l’avviso; stelle accese che sembravano spente; contatore dei fotogrammi sotto i tasti di banco e zaino e sopra la fascia; colori del banco che restavano quelli vecchi.
+Limiti delle foto: il cibo sul banco è una moneta segnaposto, il riquadro nero in alto a sinistra è la telecamera che la prova non ha. Restano da rivedere.
+
+## Giro Mac 52409419576, sulla versione ee2e9310
+189 foto guardate, sette formati, 14 segnalazioni: tutte già fra quelle corrette in 771b9588, nessun difetto nuovo. Lo schermo largo non ha segnalazioni; telefono piccolo e computer solo il contatore sotto i tasti di banco e zaino. Da confermare con le foto sul PC della versione corretta.
+Resta aperto, a giudizio di Fabio: col corpo in piedi le lastre sono grandi e coprono la testa di chi scia.
+
+## Frase lunga sotto la X (segnalato dalla trama, giro 52410759745)
+Di traverso, con le scelte, la frase sta in alto e poteva finire sotto la X. Ora lascia 78 pixel liberi per lato, in `src/segnavia.css`: su questo ramo comanda lui, `dialogo.css` non serve toccarlo. La scena `lunga` della prova accende la X e misura.
+
+### Il segno visto in partita, e rifatto
+Prima foto vera (trama, scena `fianco`, di giorno): a venti metri era alto 24 pixel sul computer e 16 sul telefono steso, quasi tutto nero. Ora la lastra è piena del colore, con bordo e figura scuri, e a `punta` va data una misura più grande: `l = 0.55 + r * 0.028`. Il rosso sulla notte più chiara si misura con la soglia dei segni grafici, 3, non quella dei testi; col bordo resta 4,5. Versione nuova vista solo incollata sulle foto, non ancora nel gioco. La notte manca.
+
+## Foto sul PC con le correzioni (7cef1c0a)
+60 foto guardate: quattro formati da telefono e il computer. Confermati: nomi leggibili nelle scelte di traverso, frase lunga fuori dalla X, radio e avviso separati, contatore lontano dai tasti, stelle accese distinguibili, banco e zaino coi colori nuovi, avvisi in fila.
+Quattro segnalazioni della prova, tutte false: misurava durante una dissolvenza e la foto subito dopo era giusta. Ora aspetta che lo schermo sia fermo; le soglie sono le stesse.
+Corretti dopo queste foto: la fascia del capitolo aveva ancora la lastra vecchia; con una frase molto lunga l'ombra non arrivava alle prime righe.
+
+## Ultime foto sul PC (3df5a3bf)
+20 foto guardate, telefono in piedi e steso, nelle due modalità: 0 difetti segnalati. Confermate la fascia del capitolo nuova e l'ombra che copre tutte le righe delle frasi lunghe.
+Non rivisti dopo le correzioni: telefono piccolo, schermo largo, e sul computer la fascia e l'ombra nuove. In modalità corpo col telefono in piedi la fascia copre la testa dello sciatore per qualche secondo: scelta lasciata a Fabio.

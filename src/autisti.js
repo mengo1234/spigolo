@@ -6,6 +6,7 @@ import { P, SERVIZIO } from './figure-azione.js'
 import { dice } from './gente-pista.js'
 import { SEDILE } from './gatti.js'
 import { vivo } from './vivo.js'
+import { GuidaAuto } from './guida-auto.js'
 
 const uno = (l) => l[Math.random() * l.length | 0], CORPI = ['c0', 'c1', 'c2']
 export const FRASI = {
@@ -15,14 +16,14 @@ export const FRASI = {
 const POSTO = { slitta: [0, 0.0, 0], gatto: [0, SEDILE[1] - 0.80, SEDILE[2] - 0.05] }
 
 export class Autisti {
-  constructor(G) { this.G = G; this.lista = [] }
+  constructor(G) { this.G = G; this.lista = []; this.auto = new GuidaAuto(G) } // chi guida le auto, e chi gliele ruba
   get forze() { const C = this.G.S?.R?.extra?.azione?.carabinieri; return C }
   nuovo(q) {
     const C = this.forze; if (!C?.pronti || this.lista.length >= 4) return null; const i = this.lista.length, g = new THREE.Group(), lod = new THREE.LOD(), k = q.id % 3, mat = O.materialePersona({ ...O.vestito(q.id * 5 + (q.T.di === 'gatto' ? 2 : 11)), fantasia: 0 })
     const maglie = [0, 1, 2].map((n) => { const o = new THREE.Mesh(O.indicizza(C.forme.get(`${CORPI[k]}:${n}`)), mat); o.castShadow = o.receiveShadow = true; o.userData.condivisa = true; o.frustumCulled = false; lod.addLevel(o, [0, 14, 55][n]); return o }); g.add(lod); const n = { g, corpo: lod, maglie, i, w: new Float32Array(SERVIZIO), T: new Float32Array(SERVIZIO), q, fase: 'siede', t: 0, parla: 0, x: q.x, z: q.z }; n.w[q.T.di === 'gatto' ? P.passeggero : P.guida] = 1; this.lista.push(n); return n
   }
   passo(dt, S, A) {
-    const d = S.d; this.G.S = S; for (const q of this.G.lista) if (q.guidato && !q.chi && !q.preso && Math.hypot(d.x - q.x, d.z - q.z) < 110) { this.forze?.prepara?.(); const n = this.nuovo(q); if (n) { q.chi = n; this.G.sveglia(q) } }
+    const d = S.d; this.G.S = S; this.auto.passo(dt, S, A); for (const q of this.G.lista) if (q.guidato && !q.chi && !q.preso && Math.hypot(d.x - q.x, d.z - q.z) < 110) { this.forze?.prepara?.(); const n = this.nuovo(q); if (n) { q.chi = n; this.G.sveglia(q) } }
     for (let i = this.lista.length - 1; i >= 0; i--) { const n = this.lista[i], l = Math.hypot(d.x - n.x, d.z - n.z); if (l > (n.fase === 'siede' ? 170 : 130)) { n.g.removeFromParent(); n.q.chi = n.q.chi === n ? null : n.q.chi; this.lista.splice(i, 1); continue } this.muovi(n, dt, d, l, S, A) }
   }
   muovi(n, dt, d, l, S, A) {

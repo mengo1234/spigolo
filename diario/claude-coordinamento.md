@@ -25,10 +25,67 @@ Voto da 1 a 10. Il voto dopo lo dà chi non ha fatto la modifica. Sotto 9 il lav
 1. L'autore scrive `prove/spigolo-<tema>.mjs`, che riceve `prima` o `dopo`, si collega a `PORTA` e lascia tutto in `USCITE`.
    Lo stesso file gira anche sulla versione di prima: seme, camera, luce e percorso devono restare uguali, e ciò che manca nella vecchia versione si annota senza interrompere.
 2. Lo prova in Node senza browser, spinge il ramo e scrive l'hash alla regia.
-3. La regia controlla i giri già attivi, poi spinge `claude/spigolo-mac-<tema>` con `prove/spigolo-mac.txt` (`<hash di prima> <tema>`).
+3. La regia lancia `bash strumenti/giro-mac.sh <tema>`: solo immagini e misure, un Mac. Con `tutto` aggiunge avventura, fiato, comandi, salite e build, prima della consegna.
+4. L'autore scarica gli artifact con `gh run download <numero> -D <cartella nuova>`, guarda ogni foto, scrive i difetti nel diario, corregge e chiede un altro giro. Un pezzo mai visto in partita non è consegnato.
+5. Il voto dopo lo dà comunque chi non l'ha fatto.
 
 ## Chi è partito davvero, 28/12 sera
 - Incarichi completi in `diario/claude-incarichi/`.
 - Agenti della sessione di regia, ognuno in una copia dedicata: prossimita, stazioni, bivio.
 - Chat separate ancora da aprire, in attesa che Fabio confermi la fiducia nel repository nell'app: cadute, aereo, audio, schermo, trama. Fino ad allora quei file sono prenotati ma nessuno li sta modificando.
 - Collaudo: parte alla prima consegna.
+- Aggiornamento: fiducia confermata da Fabio. Partite come chat separate cadute, aereo, audio, schermo e trama, ognuna in una copia propria. Prossimita, stazioni e bivio proseguono come agenti della regia.
+
+## Consegne
+- **Prossimità, prima scena.** claude/spigolo-prossimita 9d54edd8, riallineato a main 7d16bf23. Riletta e riprovata dalla regia: `prove/prossimita.mjs` giusto, costo circa 0,2 ms con 64 persone in Node. Il gioco non la usa ancora: manca l'aggancio in `persone.js`. In corso il giro Mac prima e dopo, che lo mette solo nella pagina di prova.
+- `prove/fuga.mjs` è instabile già su main 7d16bf23: 1 giro fallito su 5, 2 su 5 nel ramo prossimità, che non tocca file usati da quella prova. Da sistemare a parte.
+
+A Codex cloud: in `Persone.vive` di `src/persone.js` serviranno `import * as Prossimo from './prossimita.js'` e `Prossimo.recita(this, p, dt)` al posto di `d.recita(p, dt, this)`. È solo un avviso: la richiesta diventa effettiva dopo il collaudo delle immagini.
+- **Grafica a schermo.** claude/spigolo-schermo 92f5828e. Prova Node riferita come riuscita, 2331 controlli. Patch a `main.js` in `diario/claude-schermo-main.patch`, non applicata. Aspetta il giro Mac.
+- **Trama.** claude/spigolo-trama 55fab002, primo capitolo. Prove della storia riferite come riuscite, `prove/voci.mjs` fallisce finché mancano le voci dei quattro titoli nuovi. Aspetta il giro Mac.
+- **Audio.** claude/spigolo-audio a3e3b353: vento, neve, lamina e regia. Aspettano Fabio l'ascolto e il sì al programma per incidere. Aspetta il giro Mac.
+- Ordine dei giri Mac: prossimita (in corso), schermo, trama, audio. Uno alla volta, per lasciare posto a Codex.
+- **Cadute.** claude/spigolo-cadute 5c4223ec, 17 prove Node riferite come riuscite. Solo la caduta lunga è riscritta posa per posa. Come «prima» si usa main 7d16bf23, non d3725fce, che è una vecchia unione del ramo.
+- Richiesta di Fabio: ogni chat prova le sue cose in partita e guarda le immagini, non solo i conti.
+- Richiesta di Fabio: il 3D va alzato ovunque, i cartelli erano un esempio. Aperti i temi mezzi, rifugi e oggetti. I voti vecchi di `voti-3d.json` non bastano: si rivota sulle foto in partita.
+- Giro Mac 52398407327, prossimità: la scena funziona in partita. Una sola pretesa mancata, sguardo alle spalle al 12% contro una soglia del 12%. `persone.passo` 3,5 ms contro 2,8 in mediana.
+- Aperti i temi parlato e furto auto, richiesti da Fabio. Un'auto con un bambino a bordo non si ruba con le persone dentro.
+
+A Codex locale: il tema parlato lavora sopra le vostre arcate (codex/mondo-bocca) e palpebre (codex/mondo-palpebre) senza modificarle. Diteci quando pensate di unirle a main.
+- Immagini della prossimità: nella scena del blocco la camera guarda un muro, nell'insistenza giocatore e persona si coprono a vista e lei sembra affondare nel bordo di neve, il contatore dice «Leggera». Da correggere e rifare.
+- **Ultra davvero.** `LIVELLO=ultra` da solo non basta. Nella pagina: `__s.scena.scegli('ultra')`, poi `__s.scena.bloccaQualita = true`; prima di scattare controllare che `qualita.livello` e il contatore dicano Ultra.
+- **Browser sul PC.** Uno alla volta e solo con 6 GB liberi: `node C:/Progetti/Spigolo/.claude/worktrees/claude-spigolo-coordinamento/strumenti/turno-pc.mjs <tema> --minuti 10 -- <comando>`. Alle 23:50 due chat insieme avevano lasciato 2,4 GB. I giri lunghi restano sui Mac.
+- **Stazione Saxner a valle.** claude/spigolo-stazioni 3fed1e66, giro Mac 52401159284 in coda. `varchi-skipass` risulta fallire anche prima di questo lavoro.
+- **Voti della regia sulle foto in partita, 28 dicembre sera.** Aereo 5: dagli occhi del giocatore aereo e telo quasi non si vedono, cielo nero con la camera della prova, cassa e premi grezzi. Cadute 6: sci che si riattaccano da soli, rialzata uguale per tutti, `urto` ancora da rifare. Prossimità senza voto: due scene su tre non si leggono. Nessun ramo è pronto per main.
+- Aperto il tema gestualità. Rilanciato il giro audio su 05263cb8.
+- **Stazione Saxner a valle: voto 7.** Giro 52401159284 riuscito. Condotta, corsie, basi e portale molto migliori; restano sfondo isolato nella prova, cartello «Tessera» in mezzo alla corsia, bordo di neve del plinto, pareti troppo lisce.
+- **Schermo:** giro 52399431437 con segnalazioni sui riquadri che coprono troppo. **Trama:** giro 52398987574 fermo su `bomba-parla`, «Cannot read properties of null (reading 'dura')».
+- **Bivio della Ghiandaia:** claude/spigolo-bivio 7696e8f0, giro 52403096829 in corso. Da passare a chi tiene `tavola.js`: la tavola ferma in neve fonda fra il 7 e il 20% non riparte, proposta nel diario del bivio.
+- `giro-mac.sh`: il secondo giro dello stesso tema non partiva, perché la richiesta restava identica. Corretto; audio rilanciato, giro 52404231254.
+- **Giri doppi.** Rifugi era partito due volte sullo stesso hash; il doppione 52405206165 è annullato. Ora `giro-mac.sh` rifiuta un hash già lanciato, `RIPETI=1` per rifarlo apposta.
+- **Prima di fotografare** aspettare che `body` non abbia più la classe `sipario`: la prova della trama fotografava la schermata «Preparo Racines» e risultava riuscita. Le foto vanno guardate, non solo contate.
+- **Bivio della Ghiandaia: voto 6** (giro 52403096829; viste undici foto e l'inizio della morbida, non la tecnica). Insegna tagliata ai lati, le tre linee non si distinguono all'imbocco, salto e radura poco leggibili, contatore su «Leggera».
+- Giri in corso: mezzi 52404845077, rifugi 52404272419, trama 52405074756. Audio 52404231254 riuscito, da ascoltare. Oggetti: il primo giro lo lancia la sua chat.
+
+## Regola delle prove, dal 29 dicembre 2026 (sostituisce «li lancia solo la regia»)
+Fabio vuole che nessuno stia fermo: più Mac possibile e il PC quando è libero. Ogni chat lancia da sola i suoi giri, appena ha qualcosa da vedere, con `S=C:/Progetti/Spigolo/.claude/worktrees/claude-spigolo-coordinamento/strumenti`.
+- `bash $S/giro-mac.sh <tema> dopo`: solo il lavoro nuovo, da usare di norma. `confronto` la prima volta o se cambia la prova. `tutto` prima della consegna, d'accordo con la regia.
+- `bash $S/giro-mac.sh <tema> node <prova[:argomento]> ...`: prove senza browser su Linux, una macchina per prova. Non tolgono Mac.
+- `node $S/turno-pc.mjs <tema> --minuti 10 -- <comando>`: un browser alla volta sul PC, con 6 GB liberi. Per poche foto veloci mentre i Mac sono in coda.
+- I Mac insieme sono cinque in tutto, Codex compreso: un solo giro Mac per tema alla volta, mai annullare quelli degli altri. Mentre un giro è in coda si va avanti sul pezzo successivo.
+- Alla regia arrivano numero del giro, foto migliori e difetti trovati. Il voto e la pubblicazione restano della regia.
+- **Se serve più di un'ora:** in coda sul PC si aspetta senza limite, lanciando il comando in sottofondo. Sui Mac una prova può durare fino a due ore e mezza, e se scade le foto già fatte si salvano. `--minuti` sul PC va alzato a quanto serve davvero, dividendo le prove lunghe per lasciare spazio agli altri.
+- **Foto nere sui Mac.** Nel giro mezzi 52404845077, 85 foto su 113 erano nere («Metal command buffer execution failed»). Nelle prove con molti oggetti: riavviare il gioco ogni tre, riconoscere la foto nera, riprovare, e far fallire la prova se resta nera. Esempio in `prove/spigolo-mezzi.mjs`, claude/spigolo-mezzi 8a7381d6. Da capire se la memoria cresce anche in partita.
+- **Postura, richiesta di Fabio del 29 dicembre:** sciatori troppo gobbi. Assegnata al tema cadute e biomeccanica: più dritti di base, raccolti solo quando serve, gobbi di stile al massimo uno su otto.
+  A Codex locale: arriveranno proposte per `sciatore.js` (`posaIdeale`, busto 28°), `anima.js` riga 143 e `folla.js`. A Codex cloud: per la base di `corpi-pista.js`. Prima si vedono in foto, poi vi chiediamo di unirle.
+- Permessi dati: `scenografia.js` alla trama, `edile.js` (maniglie e pelli) ai rifugi, `mezzi-visti.js` ai mezzi.
+- **Tema T, sballo (richiesta di Fabio, 29 dicembre):** spacciatori vicino ai rifugi, canna nello zaino, effetti brevi, arresto se una pattuglia vede. Lo fa Claude. A Codex locale (`zaino.js`, mani, protagonista) e a Codex cloud (`persone.js`, `carabinieri.js`, `impostazioni.js`, `finitura.js`): arriveranno solo proposte di aggancio, non fate lo stesso pezzo.
+- **Agganci della bocca:** `attori.js` lo unisce il tema gesti, `incisioni.js`, `regia.js` e `prove/voci.mjs` il tema audio, `palco.js` il tema parlato, d'accordo con la trama.
+
+## Pausa, 29 dicembre 2026
+Fabio sta finendo i token: ogni chat chiude e salva il pezzo che ha in mano, poi si ferma. Nessun lavoro o giro nuovo finché non lo dice lui. Nessun ramo Claude è ancora in main, il gioco online non è cambiato.
+Alla ripresa, in quest'ordine: guardare le foto dei giri già finiti, postura più dritta (tema cadute), agganci della bocca (gesti, audio, parlato), voci scelte da Fabio, voti, unione a main un ramo alla volta.
+
+**Correzione dello stesso giorno:** la pausa qui sopra era troppo stretta. Fabio vuole che ogni chat finisca il lavoro in mano e quello già in coda (foto dei giri partiti, difetti noti, incarichi già dati), e solo dopo si fermi. Nessun incarico nuovo dopo questi.
+- **Bambini (scelta di Fabio, 29 dicembre):** restano in giro ma si salvano sempre. Scappano, oppure un genitore o un maestro li porta via. Mai colpiti, investiti o feriti. Lo fa il tema prossimità in `src/bambini-salvi.js`. A Codex cloud e locale: arriveranno proposte di aggancio per `persone.js`, `gente-pista.js`, `scuola-sci.js`, `veicoli.js`, `folla.js`, `movimenti.js`.
+- **Tema U, fermo (scelta di Fabio, 29 dicembre):** i carabinieri non arrestano sempre, dipende dal reato e da come rispondi. Agente su `claude/spigolo-fermo`. Sballo e furto-auto non fanno esiti propri: usano il suo ingresso unico, scritto in cima a `diario/claude-fermo.md`.

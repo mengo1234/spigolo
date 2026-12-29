@@ -1,0 +1,27 @@
+<!doctype html><meta charset=utf8><base href="../"><style>body{margin:0}canvas{display:block}</style><canvas id=c></canvas>
+<script type=module>
+// Chi salta, da solo, su un piano di neve: strisce di fotogrammi di lato e di tre quarti di ogni trick. Si usa con prove/trick-studio.mjs
+import * as THREE from 'three'
+import { metti } from '../src/qualita.js'
+metti('ultra')
+const { Sciatore } = await import('../src/sciatore.js'), { atletiPronti } = await import('../src/atleta.js'), { Volo, PRIMA, VOLO, DOPO, SCENE } = await import('./trick-volo.js')
+await atletiPronti
+const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), cv = document.getElementById('c'), r = new THREE.WebGLRenderer({ canvas: cv, antialias: true, preserveDrawingBuffer: true })
+r.setPixelRatio(1); r.toneMapping = THREE.ACESFilmicToneMapping; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap
+const s = new THREE.Scene(), c = new THREE.PerspectiveCamera(30, 1, 0.05, 200), sole = new THREE.DirectionalLight(0xffefd9, 3.4); s.background = new THREE.Color(0x9db4cc)
+sole.castShadow = true; sole.shadow.mapSize.set(2048, 2048); Object.assign(sole.shadow.camera, { left: -2.4, right: 2.4, top: 3.6, bottom: -2.4, near: 0.1, far: 30 }); sole.shadow.normalBias = 0.004; sole.position.set(5, 8, -3); s.add(sole, sole.target, new THREE.HemisphereLight(0xd0e1ff, 0xd1d7ed, 1.7))
+const neve = new THREE.Mesh(new THREE.PlaneGeometry(200, 200).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xe6edf7, roughness: 0.9 })); neve.receiveShadow = true; s.add(neve)
+const tu = new Sciatore('tu'); await tu.pronto; tu.dettaglio(0); s.add(tu.gruppo)
+const VISTE = { lato: [90, 6.4], tre: [150, 6.4], dietro: [15, 6.4], vicino: [90, 2.6], vicino3: [140, 2.6] } // gradi attorno (0 da dietro), distanza
+/** istanti: i secondi da fotografare. */
+window.striscia = (nome, { viste = ['lato', 'tre'], w = 230, h = 330, n = 12, tempi } = {}) => {
+  const Q = new Volo(tu, nome), T = tempi ?? [0.05, 0.5, 0.68, 0.76, 0.86, 1.0, 1.2, 1.45, 1.7, 1.9, 2.03, 2.25].slice(0, n), tela = document.createElement('canvas'); tela.width = w * T.length; tela.height = (h + 16) * viste.length; const g = tela.getContext('2d'); g.fillStyle = '#223'; g.fillRect(0, 0, tela.width, tela.height); g.font = '11px sans-serif'
+  r.setSize(w, h); c.aspect = w / h; c.updateProjectionMatrix()
+  T.forEach((t, i) => { while (Q.t < t - 1e-6) Q.passo()
+    const y = Q.d.y + 0.85, da = tu.punti?.anche ? 0 : 0; sole.target.position.set(0, y - 0.4, 0); sole.position.set(5, y + 7, -3); sole.target.updateMatrixWorld()
+    viste.forEach((v, j) => { const [a, D] = VISTE[v], q = a * Math.PI / 180, k = Q.d.y; c.position.set(Math.sin(q) * D, y + 0.35, Math.cos(q) * D); c.lookAt(0, y, 0); r.render(s, c); g.drawImage(cv, i * w, j * (h + 16) + 16); g.fillStyle = '#fff'; g.fillText(`${nome} ${v} ${(t - PRIMA).toFixed(2)} s`, i * w + 4, j * (h + 16) + 12) }) })
+  while (Q.t < PRIMA + VOLO + 0.4) Q.passo(); return { foto: tela.toDataURL('image/jpeg', 0.86), esito: Q.esito, caduta: Q.d.caduta?.causa ?? null }
+}
+for (let i = 0; i < 3; i++) { striscia('tavola-salto', { n: 2 }); striscia('sci-salto', { n: 2 }); await new Promise((f) => setTimeout(f, 700)) }
+window.nomi = Object.keys(SCENE); window.pronto = true
+</script>

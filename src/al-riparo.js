@@ -7,6 +7,7 @@ import { PorteVive } from './porta-viva.js'
 import { nevica, scuoti } from './manto-gente.js'
 import { copri, DISEGNO, INDICE, POSTO } from './persone-corpo.js'
 import { cambia } from './panico-piedi.js'
+import { lascia, lasciaPanca } from './lascia-panca.js'
 
 export const DURA = { cappuccio: 1.65, giubbotto: 3.1, giu: 1.25, scrolla: 1.7 } // secondi dei gesti
 const TINTE = [[0x1d4a7a, 0x15304f], [0x7a1f24, 0x2a1418], [0x2c4a34, 0x1c2c22], [0x23262c, 0x23262c], [0xa8651c, 0x3a2a1c], [0x4a5866, 0x2a3038], [0x5a2f52, 0x2a1a2a], [0xb9b2a2, 0x3a3f49]]
@@ -14,9 +15,13 @@ const SENZA = ['montanaro', 'nonno', 'nonna', 'tirolese', 'dirndl', 'cameriere',
 const FERMI = ['sta', 'parla', 'beve', 'fuma', 'balla', 'siede', 'selfie', 'scalda', 'brinda', 'cammina'] // con questi il gesto ci sta
 const lerp = (a, b, k) => a + (b - a) * k, caso = (n) => { let h = Math.imul(Math.floor(n * 64) ^ 0x9e3779b9, 0x85ebca6b); h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35); h ^= h >>> 16; return (h >>> 0) / 4294967296 }
 
+// Il copione del DJ guida solo le mani al banco. Con la neve continua
+// a vestirsi sul palco come prima, senza abbandonare il posto.
+const copioneFisso = d => d.recita && d.fa !== 'dj'
+
 /** Aggiunge al vestiario il giubbotto da mettersi se nevica: finché non serve non si disegna. Da chiamare prima di tinteggiare e cucire. */
 export function preparaGiubbotto(spec, seme, d = {}) {
-  if (d.recita || spec.bambino || !SENZA.includes(spec.tipo) || spec.capi.some((c) => c.n === 'cappuccio')) return spec
+  if (copioneFisso(d) || spec.bambino || !SENZA.includes(spec.tipo) || spec.capi.some((c) => c.n === 'cappuccio')) return spec
   const [a, b] = TINTE[seme * 5 % TINTE.length], G = POSTO.giaccone, C = POSTO.cappuccio, piuma = seme % 3 === 0
   spec.capi.push({ n: piuma ? 'piumino' : 'giacca', posto: G, disegno: piuma ? DISEGNO.trapunta : DISEGNO.liscio, gonfia: .008 }, { n: 'cappuccio', posto: C, disegno: piuma ? DISEGNO.trapunta : DISEGNO.liscio })
   for (const [s, h] of [[G, a], [G + 1, b], [G + 2, 0xe8e8e4], [G + 3, b], [G + 4, b], [C, a], [C + 1, b], [C + 2, a]]) spec.tinte.push([s, h, .7]); spec.portato = true; return spec
@@ -76,7 +81,7 @@ export class AlRiparo {
   constructor(persone) { this.vive = new PorteVive(); this.P = persone; this.nevica = false; this.t = 0; this.volta = 0 }
   passo(dt) {
     const n = this.P.mondo?.nevicata?.cade ?? 0; this.t += dt; nevica(n, dt); this.vive.passo(dt)
-    const era = this.nevica; if (n > .30) this.nevica = true; else if (n < .08) this.nevica = false; if (era !== this.nevica) this.volta++
+    const era = this.nevica; const C = this.P.mondo?.cielo, su = C?.fronte?.allarme(C.qui[0], C.qui[2]) ?? 0 /* si copre già quando il muro è vicino */; if (n > .30 || su > .75) this.nevica = true; else if (n < .08 && su < .1) this.nevica = false; if (era !== this.nevica) this.volta++
   }
   /** Le porte del rifugio a cui appartiene il gruppo, nel sistema del gruppo: [x, z, verso fuori x, z]. */
   porte(g) {
@@ -93,7 +98,7 @@ export class AlRiparo {
   decide(p) {
     const c = p.cop, d = p.d, r = caso(p.seme * 3.7 + this.volta * 11.3), occupato = d.sul || ['dj', 'fisa', 'male', 'gioca', 'angelo', 'dorme', 'sdraio'].includes(d.fa)
     c.volta = this.volta; c.fra = 1 + 15 * caso(p.seme * 1.9 + this.volta * 5.1); c.vuole = null
-    if (d.recita || p.spec.bambino) return
+    if (copioneFisso(d) || p.spec.bambino) return
     if (!this.nevica) { c.vuole = p.dentro ? 'esce' : c.su > .5 ? 'giu' : null; c.fra += p.dentro ? 10 : 4; return }
     const porta = !occupato && !d.via && r < .42 && this.vicina(p); if (porta) { c.vuole = 'entra'; p.porta = porta; return }
     c.vuole = 'copre'
@@ -104,7 +109,7 @@ export class AlRiparo {
     const c = p.cop; if (!c) return false; if (c.volta !== this.volta) { if (!this.volta) return false; this.decide(p) }
     if (!c.vuole || c.fa) return false; const via = this.nascosta(p); if ((c.fra -= dt * (via ? 4 : 1)) > 0) return false
     const v = c.vuole; if (p.saluta > 0 && !via) return false
-    if (v === 'entra') { c.vuole = null; p.lasciate = false; p.corpo.siede = 0; p.saluta = 0; p.tf = 0; if (via) { this.sparisce(p); return true } p.rif.stato = 'entra'; p.passa = 0; return true }
+    if (v === 'entra') { c.vuole = null; p.lasciate = false; if (via || !lasciaPanca(this.P, p)) p.corpo.siede = 0; p.saluta = 0; p.tf = 0; if (via) { this.sparisce(p); return true } p.rif.stato = 'entra'; p.passa = 0; return true }
     if (via) { c.vuole = null; if (v === 'copre') { c.gi = 1; if (c.alza) c.su = 1 } else if (v === 'giu') { c.su = 0; if (p.spec.portato) c.gi = 0 } this.scrivi(p); return false }
     if (v === 'copre' && c.gi < 1) { if (!this.libere(p, 2) || p.d.via) { c.fra = 3; if (!p.d.via && !p.cose.some((q) => q.lato !== 'T' && q.lato !== 'Z' && !q.via)) c.vuole = null; return false } c.fa = 'giubbotto'; c.f = 0; return false }
     const posa = this.daPosare(p); if (posa === false && (v === 'giu' || c.alza && c.su < 1)) { c.fra = 2.5; return false } // mani piene e nessun tavolo: si aspetta
@@ -140,12 +145,13 @@ export class AlRiparo {
   anta(p) { if (p.anta === undefined) { const q = p.porta; PUNTO.set(q[0], 0, q[1]).applyMatrix4(p.gruppo.G.matrixWorld); p.anta = this.vive.vicina(PUNTO.x, PUNTO.z) } return p.anta?.rotta ? null : p.anta }
   /** Cammina fino alla porta, aspetta il suo turno, che l'anta si apra, e ci passa dentro. */
   entra(p, dt, AZIONI) {
-    const P = this.P, c = p.corpo, q = p.porta; p.tf += dt; if (p.gruppo.calma < 1 && !p.corre) { this.rinuncia(p); P.reagisce(p); return }
+    const P = this.P, c = p.corpo, q = p.porta; p.tf += dt; if (p.gruppo.calma < 1 && !p.corre) { p.lascia = null; this.rinuncia(p); P.reagisce(p); return }
+    if (p.corre) p.lascia = null; if (p.lascia) { if (lascia(P, p, dt)) { p.tf = 0; return } p.tf = 0; p.avvio = .35 } // prima si esce dalla panca
     const A = this.anta(p), k = !A || p.passa || Math.hypot(q[0] - c.x, q[1] - c.z) > 3.6 ? 0 : this.vive.turno(A, p), libera = !A || k === 0 && A.aperta; if (A && p.passa) this.vive.turno(A, p)
     const m = .78 + .62 * k, l = k ? (k & 1 ? .34 : -.3) : 0, x = p.passa ? q[0] - q[2] * .75 : q[0] + q[2] * m + q[3] * l, z = p.passa ? q[1] - q[3] * .75 : q[1] + q[3] * m - q[2] * l, d0 = Math.hypot(x - c.x, z - c.z)
     if (p.corre && !p.passa) { const e = p.gruppo.eroe, calda = p.gruppo.daTe && e && Math.hypot(e.x - c.x, e.z - c.z) < 5; if (calda || p.tf > 3.2 + 2.5 * caso(p.seme * 1.7) && !(k === 0 && A?.f > .3)) { this.rinuncia(p); return cambia(P, p) } } // chi scappa non fa la fila: se è chiuso o c'è ressa cerca altro
     if (!p.passa && d0 < .38) { if (libera) { p.passa = 1; p.soglia = c.y } else { c.vx = c.vz = 0; c.giro += Math.atan2(Math.sin(Math.atan2(-q[2], -q[3]) - c.giro), Math.cos(Math.atan2(-q[2], -q[3]) - c.giro)) * Math.min(1, dt * 5); p.vero = 0; if (p.corre) { p.m.come = 'sobbalzo'; p.m.f = p.tf; p.m.gesto = p.seme & 3; p.m.scossa = 0; AZIONI.paura(c, p.t, p.m) } else AZIONI.sta(c, p.t, p.m); if (p.tf > 70) { this.rinuncia(p); this.sparisce(p) } return } } // aspetta il suo turno, voltato verso la porta
-    const d = P.versoPunto(p, x, z, p.corre ? Math.max(1.5, Math.min(p.corre, 1.2 + d0 * 1.6)) : 1.25 + .3 * caso(p.seme), dt, !!p.passa || p.tf < .8); if (p.passa) c.y = p.soglia; if (p.corre) { p.m.basso = .4; p.m.copre = p.m.indietro = p.m.incia = p.m.scossa = 0; AZIONI.corre(c, p.t, p.m) } else AZIONI.cammina(c, p.t, p.m)
+    const d = P.versoPunto(p, x, z, p.corre ? Math.max(1.5, Math.min(p.corre, 1.2 + d0 * 1.6)) : Math.min(1.25 + .3 * caso(p.seme), p.avvio = (p.avvio ?? 9) + dt * .75), dt, !!p.passa || p.tf < .8); if (p.passa) c.y = p.soglia; if (p.corre) { p.m.basso = .4; p.m.copre = p.m.indietro = p.m.incia = p.m.scossa = 0; AZIONI.corre(c, p.t, p.m) } else AZIONI.cammina(c, p.t, p.m)
     if (p.passa && d < .25 || p.tf > 70) { this.rinuncia(p); this.sparisce(p) }
   }
   rinuncia(p) { if (p.anta) this.vive.passato(p.anta, p); p.anta = undefined }

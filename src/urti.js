@@ -6,6 +6,7 @@ import { BASSA } from './sagome.js'
 import * as THREE from 'three'
 import { cadi } from './caduta.js'
 import { protetto } from './armi.js'
+import { cedi, devia, protetti } from './bambini-salvi.js'
 import { Frantumi } from './frantumi.js'
 import { Schegge, MISURE } from './schegge.js'
 import { AMMACCA, calcola, controFermo, datiUrto, toccaCerchio, Corpo, effetto, LARGO, molla, MORBIDO, pienezza, scambio, SCHEDE, SCIATORE } from './urti-conti.js'
@@ -213,7 +214,7 @@ export class Urti {
       const J = c.urta(K, N, V0, massa, 0.12, 0.3); this.tocco = { ux: -N[0], uz: -N[2], x: K[0], z: K[2], y: K[1], J }; return prima }
     for (const a of M.boschi?.carico?.attorno ?? []) { if (a.h < PIEGHEVOLE) continue; const u = tondo(a.x, a.z, 0.08 + 0.013 * a.h, a.h * 0.8, a.y); if (u > 0.8) { const T = this.tocco, s = M.boschi.carico.trova(a.x, a.z, 0.05); this.suona('legno', limita(u * Math.sqrt(m) / 40, 0.05, 1), a.x, a.z); if (s && !s.rotto && m * u * u > 60) M.boschi.carico.colpo(s, 0.5 * m * u * u, T.ux, T.uz, u) } }
     for (const q of [...this.S.vicini(c.p[0], c.p[2])]) { const e = q.e, K = q.r && SCHEDE[e.s.nome]; if (!K) continue; const u = tondo(q.x, q.z, Math.min(q.r, 0.3), this.misure(e.s).alto, e.y); if (u < 0.5) continue; const T = this.tocco, k = calcola(K, { v: u, massa: m }); this.suona(K.materia, limita(u * Math.sqrt(m) / 40, 0.05, 1), q.x, q.z, k.grado === 3); if (this.presoDaPoco(e, 0.3)) continue; if (k.grado < 2) this.piega(e, T.ux, T.uz, k); else if (k.grado === 2 && K.cede === 'snodo') this.corica(e, { ux: T.ux, uz: T.uz, v: u * m / (m + K.massa), x: q.x, z: q.z }); else this.parte(e, { ux: T.ux, uz: T.uz, v: k.resta, massa: m, x: q.x, z: q.z, rotto: k.grado === 3, alla: limita(T.y - e.y, 0.1, 1.5) }) }
-    if (gente && S) for (const n of gente.lista) { if (!n.vivo || Math.abs(n.x - c.p[0]) > 3 || Math.abs(n.z - c.p[2]) > 3) continue; const u = tondo(n.x, n.z, 0.24, n.giu || n.azione?.terra ? 0.4 : 1.6, n.y ?? this.h(n.x, n.z), 60); if (u < 0.8 || this.presoDaPoco(n, 1.2)) continue; const T = this.tocco, b = T.J / 74; this.suona('corpo', limita(b / 4, 0.06, 0.9), n.x, n.z); if (b < 0.7) { n.tregua = Math.max(n.tregua ?? 0, 1); S.R?.extra?.vivi?.H.urtato(n); continue } this.travolge(n, T.ux * b * 1.4, T.uz * b * 1.4, b, S) }
+    if (gente && S) for (const n of gente.lista) { if (!n.vivo || Math.abs(n.x - c.p[0]) > 3 || Math.abs(n.z - c.p[2]) > 3) continue; if (protetto(n)) { tondo(n.x, n.z, 0.45, 1.7, n.y ?? this.h(n.x, n.z)); continue } /* rimbalza via come da un palo, prima di toccarlo */ const u = tondo(n.x, n.z, 0.24, n.giu || n.azione?.terra ? 0.4 : 1.6, n.y ?? this.h(n.x, n.z), 60); if (u < 0.8 || this.presoDaPoco(n, 1.2)) continue; const T = this.tocco, b = T.J / 74; this.suona('corpo', limita(b / 4, 0.06, 0.9), n.x, n.z); if (b < 0.7) { n.tregua = Math.max(n.tregua ?? 0, 1); S.R?.extra?.vivi?.H.urtato(n); continue } this.travolge(n, T.ux * b * 1.4, T.uz * b * 1.4, b, S) }
     if (v > 1 && c.p[1] - this.h(c.p[0], c.p[2]) < 3) { M.senzaAlberi = this.S.soloMuti = true; const u = M.urto(c.p[0], c.p[2]); M.senzaAlberi = this.S.soloMuti = false; if (u && g.prima) { c.p[0] = g.prima[0]; c.p[2] = g.prima[1]; c.v[0] *= -0.12; c.v[2] *= -0.12; for (let i = 0; i < 3; i++) c.w[i] *= 0.5; this.suona(c.materia, limita(v * Math.sqrt(m) / 40, 0.05, 1), c.p[0], c.p[2]) } else if (!u) g.prima = [c.p[0], c.p[2]] }
     for (const o of this.giu) { // un pezzo contro l'altro
       if (o === g || (o.R === g.R && this.t - g.nato < 0.5) || (this.corpi.has(o) && o.nato + (o.id ?? 0) < g.nato)) continue; const b = o.c, D = Math.hypot(b.p[0] - c.p[0], b.p[1] - c.p[1], b.p[2] - c.p[2]); if (D > b.raggio + c.raggio) continue
@@ -460,10 +461,16 @@ export class Urti {
   }
 
   // ───────── Persone
-  /** Addosso a qualcuno, bambini e scuola di sci compresi: loro ruzzolano e si rialzano sempre, senza farsi male (vedi `ruzzola`). I conti: src/scontro.js. */
+  /** I bambini, gli allievi e il loro maestro non li tocca nessuno: tu curvi e freni prima, chi cade scivola di lato, e se un piccolo ti arriva addosso ti scosti tu. Un mezzo frena da solo (urti-mezzi.js, `salva`). */
+  cede(dt, d, gente, S) {
+    if (!S?.giro?.mezzo) { const L = this.piccoli ??= []; L.length = 0; for (const k of protetti(this.M, gente?.lista, d.x, d.z, 50)) L.push(k); if (L.length) { devia(d, L, dt); for (const k of L) { const dx = d.x - k.x, dz = d.z - k.z, l = Math.hypot(dx, dz), manca = 0.9 - l; if (manca > 0) { const s = Math.min(manca, 3.5 * dt), r = l > 1e-3 ? l : 1; d.x += (l > 1e-3 ? dx : 1) / r * s; d.z += dz / r * s } } } }
+    for (const n of gente?.lista ?? []) { const a = n.azione?.terra ? n.azione : null; if (!n.vivo || protetto(n) || !a && !n.giu) continue; const vx = a ? a.vx ?? 0 : n.fx ?? 0, vz = a ? a.vz ?? 0 : n.fz ?? 0, v = Math.hypot(vx, vz); if (v < 0.2) continue
+      const m = { x: n.x, z: n.z, vx, vz, raggio: 0.75, frena: 7 }; if (!cedi(m, [...protetti(this.M, gente.lista, n.x, n.z, 6 + v * v / 12)], dt)) continue; if (a) { a.vx = m.vx; a.vz = m.vz } else { n.fx = m.vx; n.fz = m.vz } }
+  }
+  /** Addosso a qualcuno. I protetti no, mai. I conti: src/scontro.js. */
   persona(n, S) { this.scontri.persona(n, S) }
   /** Travolto da qualcosa: a terra nel verso del colpo. */
-  travolge(n, vx, vz, b, S) { const y = this.h(n.x, n.z), P = S.R?.extra?.azione?.panico, salvo = protetto(n), u = daSpinta(vx, vz, { yaw: n.yaw ?? 0, innocuo: salvo }), e = { x: n.x, y: y + 1, z: n.z, vx, vy: Math.max(u.vy, 0.4 + b * 0.1), vz, come: 'scontro', forza: limita(b / 7, 0.3, 1.2), k: 0, urto: u }; if (salvo || !P) this.ruzzola(n, vx, vz, S.gente); else P.colpito(n, e, S); this.perde(n, e, b) }
+  travolge(n, vx, vz, b, S) { if (protetto(n)) return; const y = this.h(n.x, n.z), P = S.R?.extra?.azione?.panico, u = daSpinta(vx, vz, { yaw: n.yaw ?? 0 }), e = { x: n.x, y: y + 1, z: n.z, vx, vy: Math.max(u.vy, 0.4 + b * 0.1), vz, come: 'scontro', forza: limita(b / 7, 0.3, 1.2), k: 0, urto: u }; if (!P) this.ruzzola(n, vx, vz, S.gente); else P.colpito(n, e, S); this.perde(n, e, b) }
   /** Un animale: di striscio barcolla e scappa, in pieno ruzzola nel verso del colpo, poi si rialza zoppicando. Torna vero se è andato a terra. */
   animale(b, d) {
     const l = Math.hypot(b.x - d.x, b.z - d.z) || 0.1, nx = (d.x - b.x) / l, nz = (d.z - b.z) / l, v = d.v, ux = Math.sin(d.rotta), uz = -Math.cos(d.rotta), vn = Math.max(0, -(ux * nx + uz * nz)) * v, peso = Math.max(1, b.S.peso * (b.k ?? 1)), c = scambio(SCIATORE, peso, vn, 0.15)
@@ -486,7 +493,7 @@ export class Urti {
     return q.rol
   }
   /** La caduta leggera di gente-pista.js con la spinta vera: niente ferite, e dopo poco è di nuovo in piedi. */
-  ruzzola(n, vx, vz, gente) { const v = Math.hypot(vx, vz) || 0.1, k = Math.min(1, 6 / v); gente.butta(n, Math.random() < 0.5 ? -1 : 1, n.x - vx / v * 2.4, n.z - vz / v * 2.4); n.fx = vx * k; n.fz = vz * k }
+  ruzzola(n, vx, vz, gente) { if (protetto(n)) return; const v = Math.hypot(vx, vz) || 0.1, k = Math.min(1, 6 / v); gente.butta(n, Math.random() < 0.5 ? -1 : 1, n.x - vx / v * 2.4, n.z - vz / v * 2.4); n.fx = vx * k; n.fz = vz * k }
   /** Quello che resta sulla neve dopo un volo. */
   perde(n, e, v) {
     const id = sciDi(n), suoi = SCI[id], esa = (c) => '#' + (c ?? 0xc9ced2).toString(16).padStart(6, '0')
@@ -521,14 +528,14 @@ export class Urti {
   /** Chi ruzzola prende dentro gli altri e quello che trova sulla strada. */
   catena(gente, S) {
     for (const n of gente.lista) { const a = n.azione; if (!n.vivo || !a?.terra || a.t > 5) continue; const v = Math.hypot(a.vx ?? 0, a.vz ?? 0); if (v < 1.8) continue; const ux = a.vx / v, uz = a.vz / v
-      for (const o of gente.lista) { if (o === n || !o.vivo || o.giu || o.azione?.terra) continue; const dx = o.x - n.x, dz = o.z - n.z, l = Math.hypot(dx, dz); if (l > 0.95 || dx * ux + dz * uz < 0) continue; const c = scambio(74, o.bimbo || o.bambino ? 34 : 74, v, 0.1); a.vx *= 0.5; a.vz *= 0.5; this.suona('corpo', limita(v / 10, 0.1, 0.8), o.x, o.z); if (c.b > 1.2 && !this.presoDaPoco(o, 1.5)) { this.travolge(o, ux * c.b, uz * c.b, c.b, S) } }
+      for (const o of gente.lista) { if (o === n || !o.vivo || o.giu || o.azione?.terra || protetto(o)) continue; const dx = o.x - n.x, dz = o.z - n.z, l = Math.hypot(dx, dz); if (l > 0.95 || dx * ux + dz * uz < 0) continue; const c = scambio(74, o.bimbo || o.bambino ? 34 : 74, v, 0.1); a.vx *= 0.5; a.vz *= 0.5; this.suona('corpo', limita(v / 10, 0.1, 0.8), o.x, o.z); if (c.b > 1.2 && !this.presoDaPoco(o, 1.5)) { this.travolge(o, ux * c.b, uz * c.b, c.b, S) } }
       for (const q of this.S.vicini(n.x, n.z)) { const K = q.r && SCHEDE[q.e.s.nome]; if (!K || Math.hypot(q.x - n.x, q.z - n.z) > q.r + 0.25 || this.presoDaPoco(q.e, 0.5)) continue; const c = calcola(K, { v, massa: 74 }); if (c.grado < 2) { this.piega(q.e, ux, uz, c); a.vx *= 0.25; a.vz *= 0.25 } else if (c.grado === 2 && K.cede === 'snodo') { this.corica(q.e, { ux, uz, v: c.resta, x: q.x, z: q.z }); a.vx *= 0.6; a.vz *= 0.6 } else { this.parte(q.e, { ux, uz, v: c.resta, massa: 74, x: q.x, z: q.z, rotto: c.grado === 3 }); a.vx *= 0.6; a.vz *= 0.6 } this.suona(K.materia, limita(v / 12, 0.1, 1), q.x, q.z) }
     }
   }
 
   // ───────── A ogni fotogramma
   passo(dt, d, suono, gente = null, S = null) {
-    this.t += dt; this.d = d; this.suono = suono; dt = Math.min(0.05, dt)
+    this.t += dt; this.d = d; this.suono = suono; this.cede(dt, d, gente, S); dt = Math.min(0.05, dt)
     if (this.mosse.size) this.muoviMosse(dt)
     if (this.ammaccati.size) this.rigonfia(dt)
     if (d.torce) { const k = d.caduta || d.aria ? 1 : 1 - Math.exp(-dt * 8), a = d.torce * k; if (!d.caduta) { d.rotta += a; if (d.moto !== undefined) d.moto += a * 0.4 } d.torce = Math.abs(d.torce - a) < 0.004 ? 0 : d.torce - a }

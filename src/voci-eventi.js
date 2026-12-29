@@ -1,11 +1,20 @@
 import { vivo as mondo } from './vivo.js'
+import { SuoniMontagna } from './montagna-suoni.js'
+import { Colonna } from './colonna.js'
+import { SuoniFumo } from './fumo-suoni.js'
+import { Luoghi } from './luoghi.js'
+import { Radio } from './radio.js'
 
 // Gli eventi arrivano dal gioco anche se il banco e le pattuglie non sono
 // visibili. Una discesa del livello di ricerca non fa chiamare altri rinforzi.
 export function ascoltaEventi(voce, vivo = mondo) {
   let livello = 0
   const radio = testo => voce.di(testo, { ambiente:'radio', forza:false, priorita:2 })
+  // l'orecchio è la camera: la passa `voce.intorno` a ogni fotogramma
+  const suoni = voce.suono && new SuoniMontagna(voce.suono, () => { const e = voce.camera?.matrixWorld?.elements; return e && { x:e[12], y:e[13], z:e[14], destra:[e[0], e[2]] } })
   const via = [
+    ...(suoni ? [suoni.ascolta(vivo), (voce.fumo = new SuoniFumo(voce.suono, (p) => suoni.dove(p))).ascolta(vivo)] : []),
+    ...(voce.suono ? [(voce.colonna = new Colonna(voce.suono)).ascolta(vivo), (voce.luoghi = new Luoghi(voce.suono)).ascolta(vivo), (voce.radio = new Radio(voce.suono)).ascolta(vivo)] : []),
     vivo.su('fumetto', ({n,testo}) => {
       if (voce.accesa && !voce.ora) voce.vicine.fumetto(n, testo)
     }),

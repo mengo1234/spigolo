@@ -1,0 +1,13 @@
+diff --git a/src/sull-acqua.js b/src/sull-acqua.js
+index 5a0ec152..28fafda2 100644
+--- a/src/sull-acqua.js
++++ b/src/sull-acqua.js
+@@ -140,7 +140,7 @@ export class Lago {
+   // ───────── Ogni fotogramma, da Peso.sciatore
+   mondo(d, dt, S, A) {
+     const F = this.galleggia; if (F) { F.t += dt; const u = limita(F.t / F.dura, 0, 1), k = u * u * (3 - 2 * u), x = F.da[0] + (F.a[0] - F.da[0]) * k, z = F.da[1] + (F.a[1] - F.da[1]) * k; F.G.position.set(x, 0.025 * Math.sin(F.t * 1.7), z); F.G.rotation.y = 0.5 * Math.sin(F.t * 0.35); if (u >= 1 || this.dentro(x, z) <= 0.5 || Math.hypot(d.x - F.a[0], d.z - F.a[1]) < 6 || !F.I.esiste(F.q)) this.approda() }
+-    this.acqua?.passo(dt); this.ondaDa = (this.ondaDa ?? 9) + dt; for (const o of this.M.paesaggio.onde ?? []) o.z = Math.min(99, o.z + dt); if (this.nastro) { if (!this.nastro.fresco) this.nastro.passo(dt, 0, 0, 0, 0); this.nastro.fresco = false }
++    this.acqua?.passo(dt); this.ondaDa = (this.ondaDa ?? 9) + dt; for (const o of this.M.paesaggio?.onde ?? []) o.z = Math.min(99, o.z + dt); if (this.nastro) { if (!this.nastro.fresco) this.nastro.passo(dt, 0, 0, 0, 0); this.nastro.fresco = false }
+     if (this.su && (d.piedi || d.mezzo || this.dentro(d.x, d.z) <= 0)) { this.su = false; d.plana = null; this.s.z = 0 } // portati altrove dalla cartina
+     this.gelo.passo(dt, d, S)
+   }

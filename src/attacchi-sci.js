@@ -52,7 +52,7 @@ export function puntale(o,tipo,q,colore,b) {
     o.scatola(.052,.0008,.002,C.plastica,0x33383e,0,.05704-k*.007*.052,-.158+k*.007,.052,0,0,.00015)
   for(const s of [-1,1]) {
     const x = s*.0425
-    o.tondo([x,.061,-.1585],[x,.075,-.1585],.0063,C.plastica,grafite,12)
+    o.tondo([x,.061,-.1585],[x,o.fino ? .0746 : .075,-.1585],.0063,C.plastica,grafite,12)
     for(const y of [.062,.072]) o.tondo([x,y,-.1585],[x,y+.0014,-.1585],.0066,C.metallo,acciaio,12)
     // Costole affusolate sulla piastra da gara e paracolpi maggiorati da neve fresca.
     if(tipo==='gara' || tipo==='libero') {

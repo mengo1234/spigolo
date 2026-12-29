@@ -16,8 +16,8 @@ const SCALE = [0, 0.5, 0.67, 0.75, 0.85, 1, 1.25, 1.5, 2], DECIMI = [0, 0.1, 0.2
 const per = (T) => Object.entries(T).map(([v, n]) => [v, Array.isArray(n) ? n[0] : n]), cento = (v) => `${Math.round(v * 100)}%`
 
 /** Com'è appena installato: la grafica la decide il livello, l'upscaling è spento (si calcolano tutti i punti, lo accende solo chi gioca), i volumi sono pieni. */
-export const DI_FABBRICA = { risoluzione: 0, upscaling: 'spento', filo: 1, fps: 'auto', ombre: 'auto', luci: 'auto', bosco: 'auto', lontano: 'auto', neve: 'auto', trame: 'auto', chiaro: 1, campo: 0, intero: true, contatore: null, tutto: 1, voci: 1, effetti: 1, musica: 1, inverti: false }
-const AMMESSI = { risoluzione: SCALE, upscaling: Object.keys(FATTORI), filo: [0.4, 1, 1.4], chiaro: [0.7, 0.8, 0.9, 1, 1.1, 1.2, 1.3], campo: [-8, 0, 8, 16], contatore: [null, 'spento', 'numero', 'completo'], tutto: DECIMI, voci: DECIMI, effetti: DECIMI, musica: DECIMI, intero: [true, false], inverti: [true, false], ...Object.fromEntries(Object.keys(GRUPPI).map((g) => [g, Object.keys(COME)])) }
+export const DI_FABBRICA = { risoluzione: 0, upscaling: 'spento', filo: 1, fps: 'auto', ombre: 'auto', luci: 'auto', bosco: 'auto', lontano: 'auto', neve: 'auto', trame: 'auto', chiaro: 1, campo: 0, intero: true, contatore: null, tutto: 1, voci: 1, effetti: 1, musica: 1, fischio: 1, inverti: false }
+const AMMESSI = { risoluzione: SCALE, upscaling: Object.keys(FATTORI), filo: [0.4, 1, 1.4], chiaro: [0.7, 0.8, 0.9, 1, 1.1, 1.2, 1.3], campo: [-8, 0, 8, 16], contatore: [null, 'spento', 'numero', 'completo'], tutto: DECIMI, voci: DECIMI, effetti: DECIMI, musica: DECIMI, fischio: DECIMI, intero: [true, false], inverti: [true, false], ...Object.fromEntries(Object.keys(GRUPPI).map((g) => [g, Object.keys(COME)])) }
 /** Un salvataggio vecchio, rovinato o di un altro dispositivo: vale quello che si capisce, il resto torna di fabbrica. */
 export function sane(o) {
   const v = { ...DI_FABBRICA }; if (!o || typeof o !== 'object') return v
@@ -47,7 +47,7 @@ export class Impostazioni {
   applica() {
     const { o, io, comandi } = this; personali(o)
     this.ritmo.limite = o.fps === 'auto' ? 0 : o.fps === 'tutti' ? Infinity : o.fps
-    this.suono.alza({ tutto: o.tutto, voci: o.voci, effetti: o.effetti, musica: o.musica })
+    this.suono.alza({ tutto: o.tutto, voci: o.voci, effetti: o.effetti, musica: o.musica, fischio: o.fischio })
     comandi.sensi = (SENSIBILITA[io.sensi] ?? SENSIBILITA.media)[1]; comandi.tremito.forza = (FORZE[io.trema] ?? FORZE.forte)[1]; comandi.inverti = o.inverti
     TEMPO.scelto = io.tempo in TEMPI && io.tempo !== 'auto' ? io.tempo : null; if (o.contatore) this.fps.come = o.contatore; this.prova.metti(!!io.ritardo)
     this.grafica()
@@ -82,7 +82,7 @@ export class Impostazioni {
         ...(document.fullscreenEnabled ? [['Schermo intero', mio('intero', () => [[false, 'No'], [true, 'Sì']], (si) => { (si ? document.documentElement.requestFullscreen({ navigationUI: 'hide' }) : document.fullscreenElement && document.exitFullscreen())?.catch?.(() => {}) })]] : []),
       ],
       suono: [
-        ['Volume', forte('tutto')], ['Voci', forte('voci')], ['Effetti', forte('effetti')], ['Musica', forte('musica')],
+        ['Volume', forte('tutto')], ['Voci', forte('voci')], ['Effetti', forte('effetti')], ['Musica', forte('musica')], ['Fischio alle orecchie', { ...forte('fischio'), nota: () => 'Dopo un botto vicino' }],
         ['Maestro', { k: 'voce', valori: () => [[false, 'Muto'], [true, 'Parla']], ora: () => io.voce !== false, metti: (v) => { io.voce = this.voce.accesa = v; if (v) { this.voce.prepara(); this.voce.di('Ti seguo io') } } }],
         ['Timbro', { k: 'timbro', prova: 'Cambia', valori: () => [], ora: () => null, metti: () => { this.voce.sblocca(); const n = this.voce.prossima(); if (n) io.timbro = n; this.voce.di('Ciao! Sono il tuo maestro. Andiamo a sciare?', { prova: true }) } }],
       ],
@@ -96,6 +96,7 @@ export class Impostazioni {
       gioco: [
         ['Tempo', suo('tempo', TEMPI, 'auto', () => this.applica())],
         ['Sangue', { k: 'sangue', valori: () => [[false, 'No'], [true, 'Sì']], ora: () => io.sangue !== false, metti: (v) => { io.sangue = v; this.sangue(v) } }],
+        ['Effetti visivi', { k: 'visivi', valori: () => [[false, 'Pieni'], [true, 'Leggeri']], ora: () => !!io.sballo?.leggero, metti: (v) => { (io.sballo ??= {}).leggero = v }, nota: () => 'Leggeri: niente onde né dondolii' }], // UNITO: sballo
       ],
     }
   }

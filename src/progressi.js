@@ -30,7 +30,7 @@ export const TRAGUARDI = [
   { id: 'trick5', g: 3, nome: 'Tutti e cinque i trick', figura: 'salto', fino: 5, quanto: (p) => conta(p.trick), dove: 'salto' },
   { id: 'curve150', g: 3, nome: '150 curve pulite', figura: 'sci', fino: 150, quanto: (p) => p.tot.curve, dove: 'pista' },
   { id: 'oro4', g: 4, nome: 'Oro in quattro gare', figura: 'coppa', fino: 4, quanto: (p) => conta(p.gare, (m) => m >= 3), dove: 'gara' },
-  { id: 'vie6', g: 4, nome: 'Tutti i percorsi segreti', figura: 'stella', fino: 6, quanto: (p) => conta(p.vie), dove: 'via' },
+  { id: 'vie6', g: 4, nome: 'Sei percorsi segreti', figura: 'stella', fino: 6, quanto: (p) => conta(p.vie), dove: 'via' },
   { id: 'fiori12', g: 4, nome: 'Tutte le stelle alpine', figura: 'stella', fino: 12, quanto: (p, io) => io.stelle?.length ?? 0, dove: 'fiore' },
   { id: 'piste12', g: 4, nome: 'Dodici piste diverse', figura: 'sci', fino: 12, quanto: (p) => conta(p.piste), dove: 'pista' },
   { id: 'scuola6', g: 4, nome: 'Sei lezioni a tre stelle', figura: 'sci', fino: 6, quanto: (p, io) => conta(io.voti, (v) => v >= 90), dove: null },
@@ -75,6 +75,10 @@ export const ARMADIO = {
     { id: 'cresta', nome: 'Cresta', costa: 0, da: 0 }, { id: 'laguna', nome: 'Laguna', costa: 70, da: 0 }, { id: 'folletto', nome: 'Folletto', costa: 90, da: 0 }, { id: 'brace', nome: 'Brace', costa: 120, da: 1 }, { id: 'larice', nome: 'Larice', costa: 160, da: 1 },
     { id: 'viola', nome: 'Viola', costa: 200, da: 2 }, { id: 'fuorivia', nome: 'Fuorivia', costa: 260, da: 2 }, { id: 'cristallo', nome: 'Cristallo', costa: 360, da: 3 }, { id: 'nuvola', nome: 'Nuvola', costa: 420, da: 3 }, { id: 'nerofumo', nome: 'Nerofumo', costa: 560, da: 4 },
   ],
+  // i bastoncini: il primo segue sempre lo sci che hai ai piedi; gli altri stanno in bastoncini.js
+  racchette: [
+    { id: 'r-serie', nome: 'Di serie', costa: 0, da: 0 }, { id: 'r-larice', nome: 'Larice', costa: 40, da: 0 }, { id: 'r-laguna', nome: 'Laguna', costa: 50, da: 0 }, { id: 'r-lampone', nome: 'Lampone', costa: 70, da: 1 }, { id: 'r-fuorivia', nome: 'Fuorivia', costa: 120, da: 2 }, { id: 'r-gara', nome: 'Slalom', costa: 160, da: 2 }, { id: 'r-carbonio', nome: 'Carbonio', costa: 280, da: 3 },
+  ],
   tavola: [
     { id: 't-cresta', nome: 'Cresta', costa: 0, da: 0 }, { id: 't-marmotta', nome: 'Marmotta', costa: 80, da: 0 }, { id: 't-gomma', nome: 'Gomma', costa: 130, da: 1 }, { id: 't-larice', nome: 'Larice', costa: 180, da: 1 },
     { id: 't-lampo', nome: 'Lampo', costa: 240, da: 2 }, { id: 't-fiocco', nome: 'Fiocco', costa: 380, da: 3 }, { id: 't-notturna', nome: 'Notturna', costa: 540, da: 4 },
@@ -99,6 +103,7 @@ export const ARMADIO = {
     { id: 'cuoio', nome: 'Bisnonno', costa: 280, da: 2, casco: { tipo: 'cuoio', colori: { base: '#7a4a26', riga: '#e6cd98' } } },
     { id: 'carbonio', nome: 'Carbonio', costa: 380, da: 3, casco: { tipo: 'gara', colori: { base: '#15181c', riga: '#ffc62b', terzo: '#7a5a10', finitura: 'carbonio', grafica: 'fascia' } } },
     { id: 'corona', nome: 'Corona', costa: 500, da: 4 },
+    { id: 'ghiandaia', nome: 'Ghiandaia', costa: 0, da: 0, storia: true, casco: { tipo: 'bosco', colori: { base: '#a87c62', riga: '#3f9be6', terzo: '#17233c' } } }, // si vince al bivio
   ],
   occhiali: [
     { id: 'o-sfera', nome: 'Belvedere', costa: 0, da: 0, occhiali: { tipo: 'sfera', colori: { fascia: '#17222f', filo: '#f08a12' } } },
@@ -117,16 +122,26 @@ export const ARMADIO = {
 for (const k in CAPI) for (const q of CAPI[k]) ARMADIO[k].push({ costa: 0, da: 0, storia: true, ...q }) // vinti nella storia: compaiono quando sono tuoi
 
 const PRIMI = () => Object.values(ARMADIO).map((l) => l[0].id)
-const VUOTO = () => ({ v: 1, tot: { risalite: 0, monete: 0, curve: 0, km: 0, cadute: 0, cubi: 0 }, piste: {}, gare: {}, vie: {}, trick: {}, fatti: [], grado: 0, miei: PRIMI(), addosso: Object.fromEntries(Object.entries(ARMADIO).map(([k, l]) => [k, l[0].id])), sfida: null, fila: { n: 0, ultimo: null } })
+const VUOTO = () => ({ v: 1, tot: { risalite: 0, monete: 0, curve: 0, km: 0, cadute: 0, cubi: 0 }, piste: {}, gare: {}, vie: {}, trick: {}, fatti: [], grado: 0, miei: PRIMI(), addosso: Object.fromEntries(Object.entries(ARMADIO).map(([k, l]) => [k, l[0].id])), sfida: null, fila: { n: 0, ultimo: null }, tesori: [] })
 const unisci = (base, v) => { for (const k in base) if (v[k] === undefined || v[k] === null && base[k] !== null) v[k] = base[k]; else if (base[k] && typeof base[k] === 'object' && !Array.isArray(base[k])) { if (typeof v[k] !== 'object') v[k] = base[k]; else unisci(base[k], v[k]) } return v }
+
+/** Premi che si vincono giocando, non comprando: [capo, com'è andata]. Si guarda il record, quindi valgono anche riaprendo il gioco, e una volta sola. */
+export const VINTI = [{ id: 'ghiandaia', nome: 'Casco della Ghiandaia', vinto: (io) => io.record?.['gioco:bivio'] >= 3 }]
+let ultimi = null
+/** Le cose che si trovano una volta nella vita. Prima si scrive nel salvataggio, poi si paga: riaprendo non si riprendono. */
+export const TESORI = {
+  preso: (id) => !!ultimi?.p.tesori.includes(id),
+  prendi: (id) => { if (!ultimi || ultimi.p.tesori.includes(id)) return false; ultimi.p.tesori.push(id); ultimi.salva(); return true },
+}
 
 export class Progressi {
   /** io: il salvataggio del gioco. salva(): lo scrive. oggi(): la data, cambiabile nelle prove. */
   constructor(io, salva = () => {}, oggi = () => giornoDi()) {
-    this.io = io; this.salva = salva; this.oggi = oggi; this.novita = []
+    this.io = io; this.salva = salva; this.oggi = oggi; this.novita = []; ultimi = this
     const p = this.p = io.pro = unisci(VUOTO(), io.pro && typeof io.pro === 'object' ? io.pro : {})
     // Chi giocava già non riparte da zero: un record vecchio vale almeno il bronzo, o la prima stella.
     for (const k in io.record ?? {}) { const [tipo, ...n] = k.split(':'), nome = n.join(':'); if (tipo === 'aperta') p.gare[nome] ??= 1; else if (tipo === 'segreto') p.vie[nome] ??= 1 }
+    if (!Array.isArray(p.tesori)) p.tesori = []
     p.miei = [...new Set([...p.miei, ...PRIMI()])] // anche le file arrivate dopo hanno il loro primo capo
     for (const k in ARMADIO) if (!p.miei.includes(p.addosso[k])) p.addosso[k] = ARMADIO[k][0].id
     this.controlla(true)
@@ -178,6 +193,7 @@ export class Progressi {
   /** Traguardi raggiunti e passaggi di grado. */
   controlla(zitto = false) {
     const p = this.p, out = []
+    for (const q of VINTI) if (!p.miei.includes(q.id) && q.vinto(this.io)) { p.miei.push(q.id); if (!zitto) out.push({ tipo: 'traguardo', nome: q.nome, figura: 'coppa', stelle: 3, premio: 0 }) }
     for (let giro = 0; giro < 6; giro++) {
       for (const t of this.traguardi()) if (!t.fatto && t.n >= t.fino) { p.fatti.push(t.id); if (!zitto) { this.paga(20); out.push({ tipo: 'traguardo', nome: t.nome, figura: t.figura, premio: 20 }) } }
       if (p.grado > 4 || this.traguardi().filter((t) => t.fatto).length < PER_SALIRE) break

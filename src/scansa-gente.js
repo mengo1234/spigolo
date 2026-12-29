@@ -1,6 +1,7 @@
 // Chi sta fermo in pista e gli arriva addosso qualcuno: se se ne accorge salta di lato, se no resta lì e viene preso. E nessuno resta mai dentro un mezzo.
 // Vedere: ti ha davanti agli occhi. Sentire: un motore si sente anche di spalle, gli sci quasi no. Chi è distratto (seduto, al telefono, si allaccia) se ne accorge tardi o mai.
 // Chi salta tardi non fa in tempo: l'urto resta quello vero (scontro.js, urti-mezzi.js), qui non si trucca niente. Chi scia decide in cervello.js.
+import { PISTA } from './dicerie-segni.js'
 import { protetto } from './armi.js'
 import { SAGOME } from './urti-mezzi.js'
 import { limita } from './corpo.js'
@@ -25,7 +26,7 @@ export function esce(a, l, K, r = CORPO) {
 export class Scansa {
   constructor(G) { this.G = G; this.t = 0; this.io = { f: null, K: TE, rumore: 0 } }
   passo(dt, S) {
-    const gente = S.gente, d = S.d, P = S.R?.extra?.azione?.panico; if (!gente?.lista || !d || !(dt > 0)) return; this.t += dt; const L = this.L ??= []; L.length = 0
+    const gente = S.gente, d = S.d, P = S.R?.extra?.azione?.panico; if (!gente?.lista || !d || !(dt > 0)) return; if (PISTA.di !== gente) { PISTA.di = gente; PISTA.lista = () => gente.lista } this.t += dt; const L = this.L ??= []; L.length = 0
     for (const q of this.G.lista) { if (q.perso || q.altrove) continue; const x = q.f?.x ?? q.x, z = q.f?.z ?? q.z; if (Math.hypot(x - d.x, z - d.z) > 70) continue; const o = q.scansa_ ??= { q, K: SAGOME[q.T.di], rumore: 0 }; o.x = x; o.z = z; o.y = q.f?.y; o.r = q.f?.rotta ?? Math.PI - q.giro; o.vx = q.f?.vx ?? 0; o.vz = q.f?.vz ?? 0; o.rumore = q.motore || q.chi ? 1 : 0; L.push(o) }
     if (!this.G.q && !d.caduta && !d.a && !S.giro?.salita) { const o = this.io; o.x = d.x; o.z = d.z; o.r = d.moto !== undefined && d.attrezzo === 'tavola' ? d.moto : d.rotta; o.vx = Math.sin(o.r) * d.v; o.vz = -Math.cos(o.r) * d.v; o.rumore = 0; L.push(o) }
     for (const n of gente.lista) {

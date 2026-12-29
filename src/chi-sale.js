@@ -12,6 +12,7 @@ const seme = (imp) => imp.nome.length * 7 + imp.posti
 /** 0 = nessuno · 1 uno solo · 2 una coppia · 3 tre amici · 4 pieno. In cabina: 2 = due, 4 = quattro. */
 export function equipaggio(imp, k) {
   if (imp.sempre) return 4 // le prove della maglia vogliono tutti
+  if (k >= (imp.fermaDa ?? Infinity) && k < (imp.riapreDa ?? Infinity)) return 0 // chiusa per vento (src/impianti-vento.js)
   if (k > -3 && k < 3) return 0 // qui sale chi gioca (impianti.js mette il convoglio in fase): davanti e dietro nessuno
   const n = seme(imp), p = punta(imp, k); if (p >= 0) return 4
   const h = caso(k, n); if (h > CHI_SALE.quanta) return 0; const u = h / CHI_SALE.quanta

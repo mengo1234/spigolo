@@ -1,3 +1,4 @@
+import { gomitoSegue, portata, ricorda } from './gomito.js'
 import { sopraNeve } from './contatto-arto.js'
 import { orloAtleta } from './orlo-atleta.js'
 import { caricaPezze, foderaAtleta } from './tute-dettagli.js'
@@ -99,7 +100,7 @@ export class Atleta {
     const g = this.gruppo = new THREE.Group(), m = clone(MODELLI[tipo]); g.add(m); g.updateMatrixWorld(true)
     const B = this.B = {}; m.traverse((o) => { if (o.isBone) B[o.name] = o })
     this.tinta = { value: new THREE.Vector4(1, 0.05, 0.03, 0) }; this.scelta = { value: 0 }; this.fletti = { value: new THREE.Vector2() }; this.vento = { value: new THREE.Vector2() }
-    this.alza = { value: new THREE.Vector4() }; this.gom = { value: new THREE.Vector2() }; this.gin = { value: new THREE.Vector2() }; this.busto = { value: new THREE.Vector3() }; this.neve = { value: new THREE.Vector2() }; this.neveB = { value: new THREE.Vector4() }; this.neveC = { value: new THREE.Vector4() }; this.neveG = { value: new THREE.Vector2() }; /* neve addosso: busto e cosce [davanti, dietro, sinistra, destra], gambe [fin dove, quanto è farina] */ this.molle = { value: new THREE.Vector2() }; this.cosce = { value: [V(), V(), V(), V()] }; this.coperto = { value: 1 }; this.taglio = { value: 1.548 } // coperto: casco e mascherina in testa; taglio: fin dove scende lo scaldacollo
+    this.alza = { value: new THREE.Vector4() }; this.gom = { value: new THREE.Vector2() }; this.gin = { value: new THREE.Vector2() }; this.busto = { value: new THREE.Vector3() }; this.neve = { value: new THREE.Vector2() }; this.neveB = { value: new THREE.Vector4() }; this.neveC = { value: new THREE.Vector4() }; this.neveG = { value: new THREE.Vector2() }; this.brina = { value: 0 }; /* neve addosso: busto e cosce [davanti, dietro, sinistra, destra], gambe [fin dove, quanto è farina] */ this.molle = { value: new THREE.Vector2() }; this.cosce = { value: [V(), V(), V(), V()] }; this.coperto = { value: 1 }; this.taglio = { value: 1.548 } // coperto: casco e mascherina in testa; taglio: fin dove scende lo scaldacollo
     // pieghe vive e neve addosso
     this.completo(m, TUTE[tipo], colori) // va cucito sullo scheletro a riposo, prima di girarlo e scalarlo
     m.rotation.y = Math.PI; g.updateMatrixWorld(true)
@@ -129,7 +130,7 @@ export class Atleta {
     this.lungaManica = { value: .457 }
     mat.onBeforeCompile = (q) => {
       snoda(q, this.snodi); insanguinabile(q, ferite, 'vD.xyz') // gomiti e ginocchia: src/giunti.js; le macchie di sangue: src/ferite.js
-      Object.assign(q.uniforms, { uIncavo: { value: incavo }, uAlza: this.alza, uFletti: this.fletti, uVento: this.vento, uGom: this.gom, uGin: this.gin, uBusto: this.busto, uNeve: this.neve, uNeveB: this.neveB, uNeveC: this.neveC, uNeveG: this.neveG, uMolle: this.molle, uCosce: this.cosce, uFondo: { value: fondo }, ...tinte, uManica: this.lungaManica, tinta: this.tinta, scelta: this.scelta, scritta: { value: scritta(C) },
+      Object.assign(q.uniforms, { uIncavo: { value: incavo }, uAlza: this.alza, uFletti: this.fletti, uVento: this.vento, uGom: this.gom, uGin: this.gin, uBusto: this.busto, uNeve: this.neve, uNeveB: this.neveB, uNeveC: this.neveC, uNeveG: this.neveG, uBrina: this.brina, uMolle: this.molle, uCosce: this.cosce, uFondo: { value: fondo }, ...tinte, uManica: this.lungaManica, tinta: this.tinta, scelta: this.scelta, scritta: { value: scritta(C) },
         mis: { value: new THREE.Vector4(Mi.orlo, Mi.spalla, Mi.anca, Mi.sx) }, mis2: { value: new THREE.Vector2(Mi.ginocchio, Mi.caviglia) } })
       q.vertexShader = q.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 disegno; attribute vec2 paramento; varying vec2 vPezza; varying vec4 vD; varying vec3 vNr; uniform vec2 uNeve,uNeveG; uniform vec4 uNeveB,uNeveC; uniform vec2 uVento; uniform vec2 uMolle; uniform vec3 uCosce[4]; uniform vec4 mis; uniform vec2 mis2;' + PIEGHE + COPERTA).replace('#include <begin_vertex>', `#include <begin_vertex>
 vD=disegno; vPezza=paramento; vNr=normal; transformed+=normal*piega(disegno.xyz,disegno.w);
@@ -160,7 +161,7 @@ if(disegno.w>.5 && disegno.w<1.5){
     transformed+=su*clamp(R*sqrt(max(0.,1.-c*c*.8))-s,0.,.24)*(1.-smoothstep(.72,1.12,c))*quanto*smoothstep(.12,.5,mix(uFletti.y,uFletti.x,float(1-i))); }
 }`)
       q.fragmentShader = q.fragmentShader.replace('#include <common>', `#include <common>
-uniform vec3 cG,cS,cP,cL; uniform float uManica; varying float vRil; uniform vec4 tinta,mis; uniform vec2 mis2; uniform float scelta; uniform sampler2D scritta; uniform float uPassoStampa; uniform vec2 uNeve,uNeveG; uniform vec4 uNeveB,uNeveC; varying vec4 vD; varying vec3 vNr; varying vec2 vPezza;${PIEGHE}${COPERTA}
+uniform vec3 cG,cS,cP,cL; uniform float uManica; varying float vRil; uniform vec4 tinta,mis; uniform vec2 mis2; uniform float scelta; uniform sampler2D scritta; uniform float uPassoStampa; uniform float uBrina; uniform vec2 uNeve,uNeveG; uniform vec4 uNeveB,uNeveC; varying vec4 vD; varying vec3 vNr; varying vec2 vPezza;${PIEGHE}${COPERTA}
 ${IMPUNTURE}
 float caso(vec3 p){ return fract(sin(dot(p,vec3(12.98,78.23,37.72)))*43758.5); }
 float nuvola(vec3 p){ vec3 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); vec2 e=vec2(0.,1.);
@@ -298,6 +299,10 @@ float altezza_(vec3 d,float tipo){
           cc*=mix(.5,1.,incavo); if(uNeve.x+uNeve.y>.003){ // la stessa neve a grumi con tre sole grane
             float g1=nuvola(vD.xyz*24.), g2=nuvola(vD.xyz*83.+3.), g3=nuvola(vD.xyz*260.+7.), quanta=coperta(vD,vNr,.6*g1+.4*g2,mis,mis2)*(1.-fodera); neve=smoothstep(-.09,.1,.34*g1+.36*g2+.3*g3+.1-.1*incavo-(.86-.54*quanta))*smoothstep(0.,.08,quanta); neve=max(neve,min(.62,quanta*.75)*smoothstep(.3,.8,.45*g3+.55*g2)); cc=mix(cc,vec3(.86,.9,.96)*(.8+.14*g2+.1*g3),neve*(.86+.1*uNeveG.y)); }
           #endif
+          if(uBrina>.003){ // la brina di chi è uscito dall'acqua: un velo che sfuma, più fitto sui rilievi e sulle cuciture, coi cristalli che si vedono solo da vicino
+            float larga=.6*nuvola(vD.xyz*5.)+.4*nuvola(vD.xyz*14.), fine=.5*nuvola(vD.xyz*170.)+.5*nuvola(vD.xyz*430.);
+            float velo=uBrina*(.13+.47*smoothstep(.34,.68,larga+.22*(fine-.5)))*(.72+.56*fine) /* fitta dove l'acqua si è fermata, appena un'ombra altrove: il colore della giacca resta */*(1.-.45*clamp(-alta*70.,0.,1.))*(1.-fodera);
+            cc=mix(cc,vec3(.70,.78,.86)*(.92+.16*fine),clamp(velo,0.,.62)); }
           vec2 tr=floor(vec2(x+f,z)*520.); float grana=fract(sin(dot(tr,vec2(12.9,78.2)))*437.5);
           float tramaVicino=1.-clamp(max(fwidth(x+f),fwidth(z))*400.,0.,1.);
           cc*=1.+.09*(grana-.5)*tramaVicino;
@@ -352,7 +357,7 @@ float altezza_(vec3 d,float tipo){
           if(vM>.5 || vB.y<uFondoCollo) discard; // sotto il colletto non si vede pelle
           float su=vB.y-sciarpa(vB), panno=1.-smoothstep(-.0012,.0012,su); // lo scaldacollo: maglina a coste, con il bordo ribattuto
           if(panno>0.){ float coste=.5+.5*sin(atan(vB.x,vB.z-.01)*150.), fine=1.-smoothstep(.3,1.,fwidth(vB.y)*900.);
-            vec3 m=cS*1.25*mix(1.,.72+.4*coste,fine)*(1.-.45*(1.-smoothstep(0.,.0016,abs(su+.011)))); m=mix(m,cL*.85,(1.-smoothstep(.0012,.0022,abs(su+.017)))*.8*smoothstep(.02,.05,vB.z));
+            vec3 m=cS*1.25*mix(1.,.72+.4*coste,fine)*(1.-.45*(1.-smoothstep(0.,.0016,abs(su+.011)))); m=mix(m,cL*.85,(1.-smoothstep(.0012,.0022,abs(su+.017)))*.8*(1.-smoothstep(0.,.25,uGiu))*smoothstep(.02,.05,vB.z));
             diffuseColor.rgb=mix(diffuseColor.rgb,m,panno); }
           else if(uCasco>.5){ float naso=exp(-vB.x*vB.x*3000.), guance=exp(-pow((abs(vB.x)-.036)/.02,2.)-pow((vB.y-1.624)/.018,2.)); // freddo sulle guance e sul naso, ombra sotto la mascherina
             diffuseColor.rgb*=mix(vec3(1.),vec3(1.1,.8,.76),clamp(guance*.7+naso*smoothstep(1.612,1.63,vB.y)*.8,0.,1.));
@@ -378,10 +383,11 @@ float altezza_(vec3 d,float tipo){
     b.quaternion.copy(pq.clone().invert().multiply(q)); this.W[n] = { q, D, p: pa ? this.posto(n, b.parent.name) : this.W0 }; return this.W[n]
   }
   posto(n, padre) { const P = this.W[padre], L = this.legame; return L[n].p.clone().sub(L[padre].p).applyQuaternion(P.D).add(P.p) }
-  piega(a, c, l1, l2, polo, minimo = 0) {
-    const d = c.clone().sub(a), D = limita(d.length(), 0.08, (l1 + l2) * 0.9992); d.normalize(); const x = (l1 * l1 - l2 * l2 + D * D) / (2 * D), h = Math.sqrt(Math.max(0, l1 * l1 - x * x))
+  piega(a, c, l1, l2, polo, minimo = 0, tiro = null, segue = null) {
+    const d = c.clone().sub(a), D = limita(d.length(), tiro?.[0] ?? 0.08, tiro?.[1] ?? (l1 + l2) * 0.9992); d.normalize(); const x = (l1 * l1 - l2 * l2 + D * D) / (2 * D), h = Math.sqrt(Math.max(0, l1 * l1 - x * x))
     const v = polo.clone().sub(a), n = v.addScaledVector(d, -v.dot(d)); if (n.lengthSq() < 1e-8) n.set(0, 0, -1); n.normalize()
     sopraNeve(d, n, a.y + d.y*x, h, minimo)
+    if (segue) { if (gomitoSegue(segue.M, n, d, segue.q, segue.t, a.y + d.y*x, h, minimo)) sopraNeve(d, n, a.y + d.y*x, h, minimo); ricorda(segue.M, n, segue.q) }
     return { mezzo: a.clone().addScaledVector(d, x).addScaledVector(n, h), fine: a.clone().addScaledVector(d, D), n, d }
   }
   locale(p, padre) { const P = this.W[padre], b = this.radice.getWorldScale(V()).x / (this.gruppo.getWorldScale(V()).y || 1); return p.clone().sub(P.p).applyQuaternion(P.q.clone().invert()).divideScalar(Math.abs(b) || 1) }
@@ -391,11 +397,12 @@ float altezza_(vec3 d,float tipo){
     this.vento.value.set(J.vento ?? 0, J.tempo ?? 0)
     const R = this.riposo, W = this.W = {}, L = this.legame, U = V(0, 1, 0), X = V(1, 0, 0)
     this.gruppo.updateMatrixWorld(true)
-    const su = J.petto.clone().sub(J.anche).normalize(), qB = terna(J.assB, U.clone().lerp(su, (J.piedi ? 0.35 + 0.6 * J.k : 0.35) + 0.06 * (J.uovo ?? 0)).normalize()), qS = terna(J.assS, su), an = J.anche.clone().addScaledVector(su, 0.02)
+    const su = J.petto.clone().sub(J.anche).normalize(), qB = terna(J.assB, U.clone().lerp(su, (J.piedi ? 0.35 + 0.6 * J.k : 0.35) + 0.06 * (J.uovo ?? 0)).lerp(J.bacino ?? su, J.bacino ? J.k : 0).normalize()), qS = terna(J.assS, su), an = J.anche.clone().addScaledVector(su, 0.02)
     this.W0 = an.clone(); this.B.Pelvis.position.copy(this.radice.worldToLocal(this.gruppo.localToWorld(an.clone())))
     this.osso('Pelvis', qB); this.osso('Spine', qB.clone().slerp(qS, 0.25)); this.osso('Spine1', qB.clone().slerp(qS, 0.65)); this.osso('Spine2', qS)
     const sB = qB.clone().invert().multiply(qS), grado = 2 * Math.sign(sB.w || 1); this.busto.value.set(limita(-sB.x * grado / 0.75, 0, 1), limita(sB.y * grado / 0.45, -1, 1), limita(-sB.z * grado / 0.4, -1, 1)) // quanto si piega, si avvita, si inclina
     this.busto.value.z = limita(this.busto.value.z + (J.pende ?? 0), -1, 1); this.molle.value.set(-(J.molle?.x ?? 0) * 0.11, -(J.molle?.z ?? 0) * 0.07) // la maglia guarda all'indietro: x e z sono rovesciate
+    this.brina.value = J.coperta?.brina ?? 0
     { const N = J.coperta, n = J.neve?.[0] ?? 0, g = J.neve?.[1] ?? 0; this.neve.value.set(n, g); if (N) { this.neveB.value.fromArray(N.busto); this.neveC.value.fromArray(N.cosce); this.neveG.value.set(N.alta / this.scala, N.farina) } else { this.neveB.value.setScalar(n); this.neveC.value.setScalar(n); this.neveG.value.set(0.42, 0.5) } }
     const qT = Q().setFromEuler(J.testa)
     this.osso('Neck', qS.clone().slerp(qT, 0.5)); this.osso('Head', qT)
@@ -418,16 +425,16 @@ float altezza_(vec3 d,float tipo){
       // La spalla segue il braccio, come quella vera: scende quando pende, sale quando lo alzi (se no la giacca fa la palla).
       const riposo = L[s + '_Forearm'].p.clone().sub(L[s + '_UpperArm'].p).normalize().applyQuaternion(qS)
       const polo = (S) => (J.poli?.[i] ? J.gomiti[i].clone().lerp(S.clone().addScaledVector(J.poli[i], 0.3), J.k) : J.gomiti[i]) // il gomito va dalla parte chiesta, anche se la spalla vera è un po' più in là
-      const S0 = this.posto(s + '_UpperArm', s + '_Clavicle'), prima = this.piega(S0, J.manine[i], this.lun.om, this.lun.av, polo(S0))
+      const tiro = this.tiro ??= portata(this.lun.om, this.lun.av), S0 = this.posto(s + '_UpperArm', s + '_Clavicle'), prima = this.piega(S0, J.manine[i], this.lun.om, this.lun.av, polo(S0), 0, tiro)
       const voluto = prima.mezzo.clone().sub(this.posto(s + '_UpperArm', s + '_Clavicle')).normalize(); if (J.versi?.[i]) voluto.lerp(J.versi[i].sopra, J.versi[i].w).normalize()
       const alzato = voluto.dot(su) - riposo.dot(su), giro = Q().setFromUnitVectors(riposo, voluto)
-      this.osso(s + '_Clavicle', Q().slerp(giro, alzato < 0 ? 0.24 : 0.2 + 0.2 * limita(alzato, 0, 1.2)).multiply(qS)); W[s + '_Clavicle'].p = c0
-      const S = this.posto(s + '_UpperArm', s + '_Clavicle'), b = this.piega(S, J.manine[i], this.lun.om, this.lun.av, polo(S), J.inCaduta ? .075 : 0)
+      this.osso(s + '_Clavicle', Q().slerp(giro, 0.24 + 0.16 * limita(alzato, 0, 1.2) ** 2 / 1.2).multiply(qS)); W[s + '_Clavicle'].p = c0
+      const S = this.posto(s + '_UpperArm', s + '_Clavicle'), b = this.piega(S, J.manine[i], this.lun.om, this.lun.av, polo(S), J.inCaduta ? .075 : 0, tiro, J.inCaduta && J.tempo !== undefined ? { M: (this.memo ??= [{}, {}])[i], q: qS, t: J.tempo } : null)
       // Le braccia tengono gli angoli misurati sulle tue: gomito e polso stanno dove li hai tu, non dove li metterebbe una mira.
       const w = J.versi?.[i]
       if (w) {
         const g = S.clone().addScaledVector(w.sopra, this.lun.om), f = g.clone().addScaledVector(w.sotto, this.lun.av)
-        if (w.w >= 0.999) { b.mezzo = g; b.fine = f } else { const q = this.piega(S, b.fine.lerp(f, w.w), this.lun.om, this.lun.av, b.mezzo.lerp(g, w.w)); b.mezzo = q.mezzo; b.fine = q.fine }
+        if (w.w >= 0.999) { if (f.distanceTo(S) < tiro[2]) { const q = this.piega(S, f, this.lun.om, this.lun.av, g, 0, [tiro[2], tiro[1]]); g.copy(q.mezzo); f.copy(q.fine) } b.mezzo = g; b.fine = f } else { const q = this.piega(S, b.fine.lerp(f, w.w), this.lun.om, this.lun.av, b.mezzo.lerp(g, w.w)); b.mezzo = q.mezzo; b.fine = q.fine }
       }
       this.gom.value.setComponent(i, limita((b.mezzo.clone().sub(S).angleTo(b.fine.clone().sub(b.mezzo)) - 0.25) / 1.2, 0, 1))
       // Il braccio alla spalla non si attorciglia: va dritto dove deve, e della rotazione attorno al suo asse prende

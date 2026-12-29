@@ -5,6 +5,9 @@
 import { AZIONI, B, liscio } from './movimenti.js'
 import { velocitaArrivo } from './partenze-corsa.js'
 import { Campo } from './fuga-campo.js'
+import * as Pericolo from './pericolo.js'
+import * as Salvi from './bambini-salvi.js'
+import { spezza } from './chiacchiera.js'
 
 const VUOTO = {}, H = { x: 0, y: 0, z: 0 }, gira = (a) => Math.atan2(Math.sin(a), Math.cos(a)), lim = (x, a, b) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k
 const GRAVI = ['sparo', 'botto'], fra = (r, a, b) => a + (b - a) * r()
@@ -12,20 +15,21 @@ const GRAVI = ['sparo', 'botto'], fra = (r, a, b) => a + (b - a) * r()
 function dado(s) { let a = Math.imul(s | 0, 0x9e3779b9) ^ 0x5bd1e995; return () => { a = a + 0x6d2b79f5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 } }
 const vecchio = (p) => /^nonn/.test(p.d?.tipo ?? ''), lontani = (p, q) => Math.hypot(p.corpo.x - q.corpo.x, p.corpo.z - q.corpo.z)
 /** Dove sta adesso il pericolo: se a sparare sei tu ti si segue con gli occhi, altrimenti è il punto dello scoppio. */
-const pericolo = (g) => (g.daTe && g.eroe ? g.eroe : g.da ?? VUOTO)
+const pericolo = (g, p) => p?.stima ?? (g.daTe && g.eroe ? g.eroe : g.da ?? VUOTO) // p.stima: da dove crede che venga (pericolo.js)
 
 // ───────── Accorgersene
 /** Uno sparo o un botto a d metri: chi è tranquillo sobbalza quando il rumore arriva, chi scappa già o è al riparo ha un sussulto. */
 export function allarma(P, g, p, d, perche) {
   const st = p.rif.stato, c = p.corpo; if (st === 'giu' || st === 'via') return
+  if (p.lagoL && st === 'festa' && !p.rif.bambino && ['scontro', 'mezzo', 'rissa'].includes(perche)) return // sul ghiaccio una spallata è gioco: src/hockey-lago.js
   const suono = Math.min(.5, d / 340), r = dado(p.seme * 31 + (P.t * 7 | 0)); if (p.ritorno) return P.reagisce(p)
-  if (st === 'festa') { if (p.allarme) return; const spalle = Math.cos(Math.atan2(g.da.x - c.x, g.da.z - c.z) - c.giro) < -.1 ? r() * .26 : 0; p.allarme = { fra: suono + (p.rif.bambino ? .05 + r() * .14 : .07 + r() ** 1.7 * 1.1 + spalle + (d > 25 ? r() * .25 : 0)) }; return }
+  if (st === 'festa') { if (p.allarme || Pericolo.mio(P, p, perche) || Salvi.mio(P, p)) return; p.stima = null; spezza(p); const spalle = Math.cos(Math.atan2(g.da.x - c.x, g.da.z - c.z) - c.giro) < -.1 ? r() * .26 : 0; p.allarme = { fra: suono + (p.rif.bambino ? .05 + r() * .14 : .07 + r() ** 1.7 * 1.1 + spalle + (d > 25 ? r() * .25 : 0)) }; return }
   const F = p.fuga; if (F) { F.sussulto = suono + .05 + r() * .14; F.scosso = perche !== 'scontro' }
 }
 /** Il primo istante: molla quello che fa e si raccoglie. Che cosa farà dopo è già deciso, ma non si vede ancora. */
 export function reagisce(P, p) {
-  const g = p.gruppo, r = dado(p.seme * 5 + (P.t * 3 | 0)), c = p.corpo, D = pericolo(g), d = Math.hypot(c.x - (D.x ?? c.x), c.z - (D.z ?? c.z)), grave = GRAVI.includes(g.perche ?? 'sparo'), old = vecchio(p), piccolo = !!p.rif.bambino
-  p.allarme = null; p.ritorno = false; p.da = g.da; c.siede = 0; c.posa.piega = c.posa.lato = 0; p.tf = 0; p.meta = null; p.scivola = -1; p.lasciate = p.d.fa !== 'siede' || r() < .7
+  const g = p.gruppo, r = dado(p.seme * 5 + (P.t * 3 | 0)), c = p.corpo, D = pericolo(g, p), d = Math.hypot(c.x - (D.x ?? c.x), c.z - (D.z ?? c.z)), grave = GRAVI.includes(g.perche ?? 'sparo'), old = vecchio(p), piccolo = !!p.rif.bambino
+  spezza(p); p.allarme = null; p.ritorno = false; p.da = g.da; c.siede = 0; c.posa.piega = c.posa.lato = 0; p.tf = 0; p.meta = null; p.scivola = -1; p.lasciate = p.d.fa !== 'siede' || r() < .7
   const n = r(), modo = piccolo ? 'segue' : old ? (n < .55 ? 'gela' : 'scatta') : n < .30 ? 'scatta' : n < .52 ? 'coperto' : n < .68 ? 'gela' : n < .82 ? 'butta' : d > 16 && grave && p.cose.some((q) => q.tipo === 'telefono') ? 'filma' : 'guarda'
   const F = p.fuga = { modo, grave, t: 0, gesto: r() * 4 | 0, sussulto: -1, scossa: 0, giri: 0, prove: 0, strada: null, k: 0, riparo: null, porta: null, chiesto: false,
     decide: piccolo ? .16 + r() * .2 : modo === 'scatta' ? fra(r, .22, .5) : modo === 'gela' ? fra(r, 1.0, 2.3) : modo === 'guarda' ? fra(r, .7, 1.5) : modo === 'butta' ? fra(r, .2, .45) : fra(r, .3, .85), volge: r() < .75 ? fra(r, .35, 1) : 0,
@@ -46,14 +50,15 @@ function compagnia(p, F) {
 // ───────── Dove
 /** Ogni fotogramma: si preparano i ripari dei gruppi vicini, si cercano le strade di chi ha deciso (poche per volta), si sparge la paura. */
 export function passo(P, dt) {
+  Pericolo.passo(P)
   const coda = P.codaFuga; let resto = coda?.length ? 0 : 1; for (const g of P.gruppi) { if (!g.pronto || !g.gente.length || g.visto > 90) continue; if (!g.campo) { g.campo = new Campo(g, P.mondo); continue } if (!g.campo.pronto && resto) { resto = 0; g.campo.prepara(.16) } // un gruppo per volta, e mai mentre si cercano strade
-    if (g.calma < 7 && GRAVI.includes(g.perche)) { g.voce = (g.voce ?? 0) - dt; if (g.voce < 0) { g.voce = .35; for (const q of g.gente) if (q.rif.stato === 'festa' && !q.allarme) for (const o of g.gente) if (o.rif.stato === 'fugge' && lontani(o, q) < 5) { q.allarme = { fra: .15 + Math.random() * .6 }; break } } } }
+    if (g.calma < 7 && GRAVI.includes(g.perche)) { g.voce = (g.voce ?? 0) - dt; if (g.voce < 0) { g.voce = .35; for (const q of g.gente) if (q.rif.stato === 'festa' && !q.allarme) for (const o of g.gente) if (o.rif.stato === 'fugge' && lontani(o, q) < 5) { if (Pericolo.mio(P, q)) Pericolo.contagio(P, q, o); else q.allarme = { fra: .15 + Math.random() * .6 }; break } } } }
   // una ricerca per volta, a pezzetti, meno di un millesimo in tutto a fotogramma: chi aspetta la sua strada intanto si guarda attorno
   if (coda?.length) { const t = performance.now(); do { const p = coda[0], F = p.fuga; if (!p.gruppo.pronto || !F?.chiesto || (F.cerca ??= assegna(P, p)).next().done) { coda.shift(); if (F) { F.chiesto = false; F.cerca = null } } } while (coda.length && performance.now() - t < .7) }
 }
 /** Il suo riparo e la strada per arrivarci: il più comodo fra quelli che coprono davvero e che non fanno passare davanti al pericolo. */
 function* assegna(P, p) {
-  const F = p.fuga, g = p.gruppo, c = p.corpo, C = g.campo, D = pericolo(g), r = F.caso; lasciaRiparo(p); F.strada = null; F.porta = null; F.k = 0; if (p.meta || !C || D.x === undefined) return
+  const F = p.fuga, g = p.gruppo, c = p.corpo, C = g.campo, D = pericolo(g, p), r = F.caso; lasciaRiparo(p); F.strada = null; F.porta = null; F.k = 0; if (p.meta || !C || D.x === undefined) return
   const d0 = Math.hypot(c.x - D.x, c.z - D.z), ux = (c.x - D.x) / (d0 || 1), uz = (c.z - D.z) / (d0 || 1), L = [], corto = F.modo === 'butta' && !F.prove || vecchio(p)
   if (F.grave) {
     for (const q of C.ripari) { if (q.presi >= (q.alto ? 1 : 1)) continue; const dx = q.x - c.x, dz = q.z - c.z, l = Math.hypot(dx, dz); if (l > 24) continue; const D1 = Math.hypot(q.x - D.x, q.z - D.z), cop = C.copre(q, D.x, D.z); if (cop < .55 || D1 < 5.5) continue
@@ -96,7 +101,7 @@ const suTavolo = (p) => { const c = p.corpo, a = c.y - p.gruppo.suolo(c.x, c.z, 
 function resta(p) { const c = p.corpo, y = c.y; p.salto = { y, t: -1, vy: 0, suolo: c.suolo }; c.suolo = () => y }
 function salta(P, p, dt) {
   const S = p.salto, c = p.corpo, m = p.m, F = p.fuga; if (p.rif.stato === 'giu' || p.rif.stato === 'via' || !F) { c.suolo = S.suolo; c.aria = 0; p.salto = null; return false }
-  if (S.t < 0) { if (p.reaz === 'sobbalzo') return false; S.t = 0; const D = pericolo(p.gruppo), V = F.strada?.[0] ?? (p.meta ? [p.meta.x, p.meta.z] : [2 * c.x - (D.x ?? 0), 2 * c.z - (D.z ?? 0)]); S.a = Math.atan2(V[0] - c.x, V[1] - c.z); let l = 1.05; while (l < 2.4 && p.gruppo.campo?.chiuso(c.x + Math.sin(S.a) * l, c.z + Math.cos(S.a) * l)) l += .25; S.l = l; S.x = c.x; S.z = c.z; S.dura = .52 + .10 * l }
+  if (S.t < 0) { if (p.reaz === 'sobbalzo') return false; S.t = 0; const D = pericolo(p.gruppo, p), V = F.strada?.[0] ?? (p.meta ? [p.meta.x, p.meta.z] : [2 * c.x - (D.x ?? 0), 2 * c.z - (D.z ?? 0)]); S.a = Math.atan2(V[0] - c.x, V[1] - c.z); let l = 1.05; while (l < 2.4 && p.gruppo.campo?.chiuso(c.x + Math.sin(S.a) * l, c.z + Math.cos(S.a) * l)) l += .25; S.l = l; S.x = c.x; S.z = c.z; S.dura = .52 + .10 * l }
   // si carica, stacca, vola, atterra: un quarto di secondo sulle ginocchia prima di partire
   p.tf += dt; S.t += dt; const e = .24, u = lim((S.t - e) / (S.dura - e), 0, 1), giu = S.suolo(S.x + Math.sin(S.a) * S.l, S.z + Math.cos(S.a) * S.l), vola = S.t > e && u < 1; c.giro += lim(gira(S.a - c.giro), -8 * dt, 8 * dt); const vx = vola ? Math.sin(S.a) * S.l / (S.dura - e) : 0, vz = vola ? Math.cos(S.a) * S.l / (S.dura - e) : 0; c.x += vx * dt; c.z += vz * dt; c.vx = vx * .3; c.vz = vz * .3
   c.y = S.y + (giu - S.y) * u * u + .34 * u * (1 - u); c.fretta = 1.4; m.come = 'sobbalzo'; m.f = .6; m.gesto = 0; m.scossa = 0; AZIONI.paura(c, p.t, m); const T = c.T, k = vola ? 0 : S.t < e ? liscio(0, e, S.t) : 1 - liscio(S.dura, S.dura + .24, S.t); T[B.ginocchia] = .05 + .24 * k; T[B.sx] = 10 + 22 * k; T[B.brx] = 8 * k; for (const i of [0, 1]) { const o = i ? B.R : B.L, q = i ? -1 : 1; T[o] = q * (.34 + .12 * u); T[o + 1] = 1.05 + .22 * (1 - k); T[o + 2] = S.t < e ? -.10 : .30 }
@@ -135,13 +140,13 @@ function sussulta(P, p, F) {
 }
 /** Il pericolo mi vede, o mi è addosso? */
 function scoperto(p) {
-  const F = p.fuga, g = p.gruppo, c = p.corpo, D = pericolo(g); if (D.x === undefined) return false; const d = Math.hypot(D.x - c.x, D.z - c.z); if (d < 4.5) return true
+  const F = p.fuga, g = p.gruppo, c = p.corpo, D = pericolo(g, p); if (D.x === undefined) return false; const d = Math.hypot(D.x - c.x, D.z - c.z); if (d < 4.5) return true
   if (F.riparo) return g.campo.copre(F.riparo, D.x, D.z) < .15 && d < 30; return d < 13
 }
 function riparte(P, p) { const F = p.fuga; if (F.giri++ > 4 || p.rif.bambino) return; p.rif.stato = 'paura'; p.reaz = 'sobbalzo'; F.modo = 'scatta'; F.volge = 0; F.t = 0; F.decide = fra(F.caso, .14, .42); F.prove = 1; p.meta = null; richiede(P, p) }
 
 function sobbalza(P, p, dt) {
-  const { corpo: c, m, gruppo: g } = p, F = p.fuga; c.vx = c.vz = 0; p.vero = 0; m.come = F.modo === 'gela' && F.t > .5 ? 'ferma' : 'sobbalzo'; m.f = F.t; m.gesto = F.gesto; m.da = pericolo(g).x === undefined ? null : p.da
+  const { corpo: c, m, gruppo: g } = p, F = p.fuga; c.vx = c.vz = 0; p.vero = 0; m.come = F.modo === 'gela' && F.t > .5 ? 'ferma' : 'sobbalzo'; m.f = F.t; m.gesto = F.gesto; m.da = pericolo(g, p).x === undefined ? null : p.da
   // dopo il sobbalzo si guarda da dove viene: chi gira solo la testa, chi tutto il busto
   if (m.da && F.volge && F.t > .16) { const a = gira(Math.atan2(m.da.x - c.x, m.da.z - c.z) - c.giro), via = Math.sign(a) * Math.max(0, Math.abs(a) - (1 - F.volge) * 1.2); c.giro += via * Math.min(1, dt * 6) }
   AZIONI.paura(c, p.t, m); if (F.t > F.decide) parte(P, p)
@@ -162,10 +167,10 @@ function corre(P, p, dt) {
   if (figlio) { const l = lontani(p, figlio); v = Math.min(v, figlio.corpo.k < .72 ? 2.15 : 2.5); if (l > 1.05 && !F.preso) { x = figlio.corpo.x; z = figlio.corpo.z; resto = l - .7 } else { F.preso = true; if (l > 1.3) v *= lim(1.9 - l, .2, 1) } }
   if (x === undefined) {
     const V = F.strada; if (V) { while (F.k < V.length - 1 && (Math.hypot(V[F.k][0] - c.x, V[F.k][1] - c.z) < .55 || Math.hypot(V[F.k][0] - c.x, V[F.k][1] - c.z) < 1.8 && g.campo.dritto(c.x, c.z, V[F.k + 1][0], V[F.k + 1][1]))) F.k++; [x, z] = V[F.k]; resto = Math.hypot(x - c.x, z - c.z); for (let k = F.k; k < V.length - 1; k++) resto += Math.hypot(V[k + 1][0] - V[k][0], V[k + 1][1] - V[k][1]); resto -= F.riparo ? .05 : .8 } else if (p.meta) { x = p.meta.x; z = p.meta.z; resto = Math.hypot(x - c.x, z - c.z) - 1 }
-    else { const D = pericolo(g), a = Math.atan2(c.x - (D.x ?? 0), c.z - (D.z ?? 0)); x = c.x + Math.sin(a) * 6; z = c.z + Math.cos(a) * 6; resto = 9; v *= .6 } // la strada arriva fra un attimo: intanto ci si allontana
+    else { const D = pericolo(g, p), a = Math.atan2(c.x - (D.x ?? 0), c.z - (D.z ?? 0)); x = c.x + Math.sin(a) * 6; z = c.z + Math.cos(a) * 6; resto = 9; v *= .6 } // la strada arriva fra un attimo: intanto ci si allontana
   }
   // chi è in coppia non lascia indietro l'altro: rallenta e si volta a cercarlo
-  const K = p.compagno, D = pericolo(g); let cerca = false; if (K && ['fugge', 'paura'].includes(K.rif.stato) && !F.stufo) { const l = lontani(p, K); if (l > 2.6 && l < 13 && D.x !== undefined && Math.hypot(c.x - D.x, c.z - D.z) > Math.hypot(K.corpo.x - D.x, K.corpo.z - D.z) + 1.2) { v *= .5; cerca = true; if ((F.aspetta = (F.aspetta ?? 0) + dt) > 3.2) F.stufo = true } }
+  const K = p.compagno, D = pericolo(g, p); let cerca = false; if (K && ['fugge', 'paura'].includes(K.rif.stato) && !F.stufo) { const l = lontani(p, K); if (l > 2.6 && l < 13 && D.x !== undefined && Math.hypot(c.x - D.x, c.z - D.z) > Math.hypot(K.corpo.x - D.x, K.corpo.z - D.z) + 1.2) { v *= .5; cerca = true; if ((F.aspetta = (F.aspetta ?? 0) + dt) > 3.2) F.stufo = true } }
   // si incespica: il busto va avanti, le mani cercano l'aria, due passi corti e si riprende
   if (F.incia > 0 && p.vero > 2.2 && (F.incia -= dt) <= 0) F.inc = 0; if (F.inc !== undefined) { F.inc += dt; m.incia = campana(F.inc, .85, .22); v *= 1 - .5 * m.incia; if (F.inc > .85) F.inc = undefined }
   // ogni tanto si guarda indietro, dalla parte del pericolo
@@ -205,7 +210,7 @@ function perMano(p, q) { const a = p.corpo, b = q.corpo, k = Math.min(a.k, b.k),
 function arriva(P, p) { const F = p.fuga, c = p.corpo; p.rif.stato = 'riparo'; p.tf = 0; c.vx = c.vz = 0; p.vero = 0; if (F) { F.sb = 0; F.sbFra = fra(F.caso, 1.4, 4); F.dura = 0; F.fase = 0; F.posa = F.riparo ? (F.riparo.alto && F.caso() < .55 ? 'muro' : 'basso') : F.grave && F.caso() < .4 ? 'basso' : F.caso() < .6 ? 'fiato' : 'ferma'; F.obliquo = fra(F.caso, -.7, .7) } }
 /** Dietro al riparo: giù, le mani sulla testa finché si spara, poi si sbircia. Se il pericolo si avvicina si scatta via; se tace a lungo si torna. */
 function alRiparo(P, p, dt) {
-  const { corpo: c, m, gruppo: g, rif } = p, F = p.fuga, D = pericolo(g), calma = g.calma; c.vx = c.vz = 0; p.vero = 0; const G = F.tutore
+  const { corpo: c, m, gruppo: g, rif } = p, F = p.fuga, D = pericolo(g, p), calma = g.calma; c.vx = c.vz = 0; p.vero = 0; const G = F.tutore
   if (F.posa === undefined) { F.posa = 'basso'; F.sb = 0; F.sbFra = 3; F.obliquo = 0 }
   if (G) { if (G.rif.stato === 'fugge') { rif.stato = 'fugge'; return segue(P, p, dt) } if (G.ritorno) { p.ritorno = true; p.tf = 0; return torna(P, p, dt) } }
   const limite = F.grave ? 17 + p.seme % 14 : 6 + p.seme % 5; if (calma > limite && !F.fase && !G) { F.fase = 1; F.quieto = 0; F.quanto2 = 2.4 + 2.6 * F.caso() }
@@ -229,7 +234,7 @@ function siCalma(P, p, dt) {
 function fermo(P, p, dt) {
   const { corpo: c, m, gruppo: g, rif } = p, F = p.fuga; c.vx = c.vz = 0; p.vero = 0
   if (rif.stato === 'riparo') { m.come = p.seme % 3 ? 'copre' : 'ferma'; AZIONI.paura(c, p.t, m); if (g.calma > 24 + p.seme % 11 && !P.mondo.mobili?.manca(p)) { p.ritorno = true; p.tf = 0 } return }
-  m.come = p.reaz; const D = pericolo(g); m.da = D.x === undefined ? p.da : { x: D.x, y: 1.4, z: D.z }; m.sbircia = 0; m.tiene = 1; AZIONI.paura(c, p.t, m); if (p.reaz === 'filma' && m.da) c.giro += gira(Math.atan2(m.da.x - c.x, m.da.z - c.z) - c.giro) * Math.min(1, dt * 3)
+  m.come = p.reaz; const D = pericolo(g, p); m.da = D.x === undefined ? p.da : { x: D.x, y: 1.4, z: D.z }; m.sbircia = 0; m.tiene = 1; AZIONI.paura(c, p.t, m); if (p.reaz === 'filma' && m.da) c.giro += gira(Math.atan2(m.da.x - c.x, m.da.z - c.z) - c.giro) * Math.min(1, dt * 3)
   if (p.reaz === 'filma' ? F && D.x !== undefined && (Math.hypot(D.x - c.x, D.z - c.z) < 15 || F.scosso && F.scossa > 0 && F.caso() < .02) : p.tf > p.poi) { p.reaz = 'fugge'; rif.stato = 'fugge'; p.vf = F?.v ?? 3.1; p.tf = 0; if (F) { F.t = 0; F.modo = F.modo === 'filma' ? 'filma' : F.modo; F.prove = Math.max(1, F.prove); if (!F.strada) richiede(P, p) } } else if (g.calma > 20 + p.seme % 9 && !P.mondo.mobili?.manca(p)) { rif.stato = 'riparo'; p.ritorno = true; p.tf = 0; if (F) { F.strada = null; F.cercata = false } }
 }
 const NESSUNO = { x: NaN, z: NaN } // nessun pericolo da cui stare lontani: ogni confronto è falso

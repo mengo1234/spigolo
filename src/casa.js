@@ -302,12 +302,33 @@ function soglia(C, M, [, cx, cz, g], q, p, balconi) {
 /** Camini e abbaini. In questo sistema il colmo corre lungo z. */
 function sulTetto(C, M, casa, p, T, h, w, d) {
   const n = p.camini ?? (p.primo ? Math.max(1, Math.min(3, Math.round(w * d / 260))) : 0), se = casa.seme + p.u * 3
-  for (let k = 0; k < n; k++) { const x = (k % 2 ? 1 : -1) * w * (0.1 + 0.12 * caso(se, k)), z = (-0.5 + (k + 0.5) / n) * d * 0.72, y = h + (T.q(Math.abs(x)) - h); camino(C, M, x, z, y - 0.6, y + 1.15 + p.coltre * 0.6, { lato: 0.72, m: k % 2 ? M.pietra : M[p.muro] ?? M.intonaco, tipo: k && caso(se, 11) > 0.5 ? 'canna' : 'muro', fuma: !k && p.primo && caso(se, 12) > 0.6 }) }
-  for (let k = 0, m = p.abbaini ?? 0; k < m; k++) for (const l of p.abbainiLato ?? [-1, 1]) {
-    const x = w * 0.3, z = (-0.5 + (k + 0.5) / m) * d * 0.84, y = T.q(x), lu = 2.3, P = Math.min(w * 0.3 + 0.2, 1.75 / p.pend * 0.9)
+  const m = p.abbaini ?? 0, lati = p.abbainiLato ?? [-1, 1]
+  const centro = k => (-0.5 + (k + 0.5) / m) * d * 0.84
+  const xFronte = w * 0.3, P = Math.min(xFronte - 0.2, 1.26 / p.pend)
+  // Lascia liberi lo sporto laterale (1,57 m) e il cappello del camino.
+  function libera(x, z) {
+    if (!m || !lati.includes(Math.sign(x)) || Math.abs(x) < xFronte - P - 0.55) return z
+    for (let i = 0; i < m; i++) {
+      const dz = z - centro(i)
+      if (Math.abs(dz) < 2.2) return centro(i) + (dz < 0 ? -2.2 : 2.2)
+    }
+    return z
+  }
+  for (let k = 0; k < n; k++) { const x = (k % 2 ? 1 : -1) * w * (0.1 + 0.12 * caso(se, k)), z = libera(x, (-0.5 + (k + 0.5) / n) * d * 0.72), y = h + (T.q(Math.abs(x)) - h); camino(C, M, x, z, y - 0.6, y + 1.15 + p.coltre * 0.6, { lato: 0.72, m: k % 2 ? M.pietra : M[p.muro] ?? M.intonaco, tipo: k && caso(se, 11) > 0.5 ? 'canna' : 'muro', fuma: !k && p.primo && caso(se, 12) > 0.6 }) }
+  for (let k = 0; k < m; k++) for (const l of lati) {
+    const x = xFronte, z = centro(k), y = T.q(x), lu = 2.3
     C.entro(l * x, y, z, l * PI / 2, () => {
       faccia(C, M, { w: lu, y0: -0.4, cima: [[-lu / 2, 1.35], [0, 1.35 + lu / 2 * 0.42], [lu / 2, 1.35]], fasce: [{ a: null, m: M[p.timpano ?? p.legno] }], ap: [{ x: 0, y: 0.28, w: 1.25, h: 1.0, telaio: M[p.telaio] }] })
-      for (const s of [-1, 1]) { const q = [[s * lu / 2, -0.4, 0], [s * lu / 2, 1.35 - 0.2, -P], [s * lu / 2, 1.35, -P], [s * lu / 2, 1.35, 0]]; C.quad(M[p.timpano ?? p.legno], ...(s > 0 ? q : q.reverse())) }
+      // Le guance entrano nella falda anche senza neve. Il retro segue
+      // entrambe le inclinazioni del tettuccio e non supera il colmo.
+      const fondo = T.q(x - P) - y - 0.1, parete = M[p.timpano ?? p.legno]
+      for (const s of [-1, 1]) {
+        const a = s * lu / 2
+        const fianco = [[a, -0.4, 0], [a, fondo, -P], [a, 1.35, -P], [a, 1.35, 0]]
+        const retro = [[a, fondo, -P], [0, fondo, -P], [0, 1.35 + lu / 2 * 0.42, -P], [a, 1.35, -P]]
+        C.quad(parete, ...(s > 0 ? fianco : fianco.reverse()))
+        C.quad(parete, ...(s > 0 ? retro : retro.reverse()))
+      }
       C.entro(0, 0, -P / 2, 0, () => tetto(C, M, { w: lu, d: P, y: 1.35, pend: 0.42, sporto: 0.42, sf: 0.6, sfr: 0, manto: M['scandole' + p.tetto] ?? M[p.tetto], neve: p.neve ?? 1, sp: p.coltre * 0.8, legno: M[p.legnoScuro], gronda: false, saette: false, ghiaccio: 0, pluviali: false, travetti: 0 }))
     })
   }

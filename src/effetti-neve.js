@@ -34,7 +34,7 @@ export class EffettiNeve {
     const m = d.fresca ?? 0, tavola = d.attrezzo === 'tavola'
     const v = Math.min(1, Math.abs(d.v ?? 10) / 18)
     if (m > .25) this.emetti(1, m*(.16+.18*v), 1.38, 0, 0, true)
-    return this.emetti(0, (.24+.36*v)*(1-.68*m), (tavola ? .82 : 1)+.14*v, 0, 0, true)
+    return this.emetti(0, (.24+.36*v)*(1-.68*m), (tavola ? .82 : 1)+.14*v+Math.random()*.08-.04, 0, 0, true)
   }
 
   atterra(durata, T, tavola) {

@@ -1,0 +1,74 @@
+<!doctype html><html lang="it"><head><meta charset="utf8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><base href="../"></head><body>
+<script type="module">
+// Cartina, pausa, obiettivi e pagina dello sciatore da soli, senza la partita: index.html, i fogli di stile, il telefono, la mappa vera di Racines. Si usa con prove/spigolo-menu.mjs. Va anche sul gioco di prima: quello che allora non c'era si rifà qui sotto com'era.
+const pagina = new DOMParser().parseFromString(await (await fetch('/index.html')).text(), 'text/html')
+pagina.querySelectorAll('script').forEach((s) => s.remove()); document.head.append(...[...pagina.head.children].filter((e) => e.tagName === 'STYLE' || e.rel === 'stylesheet'))
+document.body.replaceChildren(...pagina.body.childNodes); Object.assign(document.body.dataset, { schermo: 'sci', vivo: '1' })
+await import('/prove/scritte-stili.js')
+const SRC = location.origin + '/src/', c_e = async (p) => { const r = await fetch(p, { headers: { accept: 'text/javascript' } }); return r.ok && !/html/.test(r.headers.get('content-type')) }, NUOVO = await c_e('/src/obiettivi.js?raw')
+const nuovi = NUOVO ? { ...(await import(/* @vite-ignore */ SRC + 'obiettivi.js')), ...(await import(/* @vite-ignore */ SRC + 'pagina-mia.js')) } : null; if (NUOVO) await import(/* @vite-ignore */ SRC + 'menu.css')
+const { Schermo } = await import('/src/telefono-vista.js'), { Mappa } = await import('/src/libero.js'), { scaricaRacines, Piste } = await import('/src/aperto.js'), { Progressi, ARMADIO } = await import('/src/progressi.js'), { figurina } = await import('/src/figurine.js'), { figuraScelta } = await import('/src/figure.js'), { Comandi } = await import('/src/comandi.js'), { MISSIONI } = await import('/src/storia.js').then((m) => (m.MISSIONI ? m : import('/src/trama.js'))).catch(() => ({ MISSIONI: [] }))
+const { MESSAGGI } = await import('/src/telefono-messaggi.js'), STORIE = await import(/* @vite-ignore */ SRC + 'trama-storie.js').then((q) => q.STORIE).catch(() => [])
+const $ = (q) => document.querySelector(q), sci = $('#sci'), ico = (n) => `<svg class="ico" aria-hidden="true"><use href="#i-${n}"/></svg>`
+const io = { monete: 249, record: {}, pratico: true, trama: { fatte: {}, gente: {} } }, pro = new Progressi(io, () => {}); pro.p.tot.km = 14; pro.p.miei.push('ghiaccio')
+const comandi = new Comandi({ dove: sci, stato: () => 'gioca', che() {} })
+// la montagna in piccolo: basta quello che legge la mappa
+const D = await scaricaRacines(), M = D.M, B = M.bosco, piste = new Piste(M.piste)
+const mondo = { M, q: D.vicino, piste, impianti: M.impianti, bosco: (x, z, h, m) => (m > -6 ? 0 : (D.bosco[Math.round((z - B.z0) / B.passo) * B.w + Math.round((x - B.x0) / B.passo)] ?? 0) / 255) }
+const mappa = new Mappa(mondo); await mappa.pronta
+const io_ = [40, 520], rotta = 0.4, L0 = M.impianti.find((i) => /Rinneralm/.test(i.nome)) ?? M.impianti[2], strada = { imp: L0, lunga: 1320, punti: piste.lista.filter((q) => q.p.length > 6).map((q) => q.p).sort((a, b) => Math.min(...a.map((q) => Math.hypot(q[0] - 40, q[1] - 520))) - Math.min(...b.map((q) => Math.hypot(q[0] - 40, q[1] - 520))))[0].filter((_, i) => i % 2 === 0) }
+let ora = null
+const adesso = () => nuovi.obiettivi({ ora, meta: { nome: strada.imp.nome, figura: 'impianto', lunga: strada.lunga }, sfida: pro.sfida(), disegna: figuraScelta })
+const puntini = (c, P, s) => { c.save(); c.lineCap = c.lineJoin = 'round'; for (const [col, l] of [['#0f151f', s * 1.5], ['#ffc531', s]]) { c.strokeStyle = col; c.lineWidth = l; c.setLineDash([0.1, s * 1.9]); c.beginPath(); c.moveTo(...P(io_)); for (const q of strada.punti) c.lineTo(...P(q)); c.stroke() } c.restore() }
+const posti = () => ({
+  storia: [['Brunhilde', 'Luis', 'spia', [-560, 420]], ['Fino in fondo', 'Marta', 'gara', [300, 640]], ['Le porte', 'Otto', 'sci', [700, -200]], ['Accompagna', 'Samuel', 'aiuto', [-200, -700]]].map(([nome, sotto, figura, p]) => ({ id: nome, nome, sotto, figura, p, segui() {}, vai() {} })),
+  impianti: M.impianti.map((i) => ({ id: i.nome, nome: i.nome, disegno: ico('impianto'), p: i.monte, sotto: 'Arrivo a 1836 m', vai() {} })), segreti: [], gare: [] })
+const tel = new Schermo({ io, dove: $('#telefono'), gioco: { posti, missioni: MISSIONI, avviso() {}, suono: { nota() {} }, salva() {}, riprendi() {}, sfida: () => pro.sfida(), dove: () => 'Pista', pausa() {}, storia: () => ({ ...io.trama, cerca: {} }), ricorda() {}, inquadra() {},
+  obiettivi: nuovi ? adesso : undefined,
+  piccola: (t) => { if (!nuovi) return mappa.piccola(t, ...io_, rotta); const L = t.width, c = t.getContext('2d'), [a, b] = mappa.P(io_); c.setTransform(L / 480, 0, 0, L / 480, 0, 0); mappa.piccola({ width: 480, height: 480, nitida: L / 480, getContext: () => c }, ...io_, rotta); puntini(c, (q) => { const [u, v] = mappa.P(q); return [240 + (u - a) * 3, 240 + (v - b) * 3] }, 9); mappa.freccia(c, 240, 240, rotta, 32); c.setTransform(1, 0, 0, 1, 0, 0) },
+  grande: (t, scelto) => { if (nuovi) { mappa.via = (c, k) => puntini(c, mappa.schermo, 5 * k); mappa.scelto = scelto?.p ? scelto : null } mappa.grande(t, ...io_, rotta); return mappa.schermo } } })
+Object.assign(tel.T, { h: 10.3, campo: 4, segnale: 4 }); tel.T.T.batt = 78; tel.T.previsto = { nome: 'velato', gradi: -2, quota: 1800, h: 10, vento: 0.7 }
+mappa.piccola($('#minimappa'), ...io_, rotta)
+const fermo = document.createElement('style'); fermo.textContent = '*,*::before,*::after{transition:none!important;animation:none!important}body{background:linear-gradient(#5f93cf,#cfe3f4 34%,#f7fafd 36%,#dbe7f3 70%,#b9cde3)!important}#pista,#attesa{display:none!important}'; document.head.append(fermo)
+await document.fonts.ready
+window.modo = (m) => { comandi.accendi(m !== 'corpo'); comandi.tipo = m === 'tasti' ? 'tasti' : 'tocco'; comandi.segna(); document.body.classList.toggle('leva', m !== 'corpo'); document.body.classList.add('libero') }
+const via = () => { tel.chiudi(); document.body.classList.remove('cartina', 'inPausa'); document.body.dataset.schermo = 'sci'; ora = null; $('#nomePista').className = '' }
+window.scena = async (n) => {
+  via(); const N = $('#nomePista')
+  if (n === 'giro') { N.lastElementChild.firstChild.style.background = '#d3231f'; N.lastElementChild.lastChild.textContent = '3 Blosegg · 1845 m'; N.classList.add('meta-su'); $('#metaNome').textContent = L0.nome; $('#metaM').textContent = '1,3 km'; $('#metaIco').setAttribute('href', '#i-impianto') }
+  if (n === 'casa' || n === 'missione' || n === 'mappa' || n === 'scelto') { document.body.classList.add('cartina'); if (n === 'missione') ora = { titolo: 'Fino in fondo', compito: { figura: 'gara', testo: '3/6', k: 0.5, tono: 'bene' } }; tel.apri(); if (n === 'mappa' || n === 'scelto') { tel.vai('mappa'); tel.fila = n === 'mappa' ? 'impianti' : 'storia'; if (n === 'scelto') tel.scelto = 'Brunhilde'; tel.mappa() } }
+  if (n === 'messaggi' || n.startsWith('chi:')) { document.body.classList.add('cartina'); const da = (id) => MESSAGGI.filter((q) => !/^(giacca|urto|foto-valle)$/.test(q.id) && q.da === id && (/^dopo-(occhi|colpa|primo|chiusa|video)/.test(q.id) || STORIE.some((s) => s.id === q.porta))), chi = n.slice(4), L = n === 'messaggi' ? ['toni', 'p1', 'rudi', 'p4', 'p3', 'milo', 'cardamone'].map((c) => da(c).at(-1)) : da(chi); tel.T.T.arrivati = L.map((q, i) => ({ id: q.id, h: 9 + i / 4, letto: n !== 'messaggi', r: n !== 'messaggi' && i % 2 === 0 && q.risposte[0] ? 0 : null, foto: null, attesa: false })); tel.apri(); tel.vai(n) }
+  if (n.startsWith('pausa')) { document.body.classList.add('inPausa'); const persa = n === 'pausapersa'; $('#pausaT').textContent = persa ? 'Non ti vedo più. Torna davanti alla fotocamera' : ''; $('#pausaIco').setAttribute('href', persa ? '#i-persa' : '#i-pausa'); $('#ricomincia').hidden = n !== 'pausagara'; if (nuovi) $('#pausaOb').innerHTML = adesso().map(nuovi.striscia).join('') }
+  if (n === 'mio' || n === 'armadio') {
+    document.body.dataset.schermo = 'mio'; const E = $('#mioFoglio')
+    if (nuovi) E.innerHTML = nuovi.testata(pro, io.monete)
+    else { const sf = pro.sfida(), riga = (t, f) => `<li class="${f ? 'fatto' : ''}">${ico(t.figura)}<span>${t.nome}</span><b>${f ? '✓' : t.fino > 1 ? `${String(t.n).replace('.', ',')}/${t.fino}` : ''}</b><i style="width:${Math.min(100, t.n / t.fino * 100)}%"></i></li>`; E.innerHTML = `<div class="grado"><h2>${pro.nomeGrado}</h2><span>${ico('stella')}${pro.stelle()}</span><span>${ico('moneta')}${io.monete}</span></div><h3 class="t">Sfida di oggi</h3><ul class="traguardi oro">${riga(sf, sf.fatta)}</ul><h3 class="t">Traguardi · 4 su 5 per salire</h3><ul class="traguardi">${pro.traguardi().map((t) => riga(t, t.fatto)).join('')}</ul><div id="armadio"></div>` }
+    const esa = (c) => (typeof c === 'number' ? '#' + c.toString(16).padStart(6, '0') : c), R = [...ARMADIO.testa, ...ARMADIO.occhiali].map((q) => q.id)
+    for (const [f, nome] of [['tuta', 'Tuta'], ['sci', 'Sci'], ['scarponi', 'Scarponi da sci'], ['tavola', 'Tavola'], ['testa', 'In testa'], ['occhiali', 'Occhiali']]) {
+      const h = Object.assign(document.createElement('h3'), { className: 't', textContent: nome }), F = document.createElement('div'); F.className = 'fila'
+      for (const q of pro.capi(f)) { const b = document.createElement('button'), T = f === 'tuta' && [q.c.giacca, q.c.spalle, q.c.pantaloni, q.c.filo].map(esa); b.className = `capo ${q.addosso ? 'addosso' : ''} ${q.chiuso && !q.mio ? 'chiuso' : ''}`; b.innerHTML = nuovi ? nuovi.capo(f, q) : `${T ? `<i class="tinta ${f}" style="--1:${T[0]};--2:${T[1]};--3:${T[2]};--4:${T[3]}"></i>` : f === 'testa' || f === 'occhiali' ? `<i class="ritratto" style="--n:${R.indexOf(q.id)};--t:${R.length}"></i>` : figurina(f, q.id)}<span>${q.nome}</span><small>${q.addosso ? '✓' : q.mio ? 'Metti' : q.chiuso ? `Grado ${q.da + 1}` : `${ico('moneta')}${q.costa}`}</small>`; F.append(b) }
+      $('#armadio').append(h, F)
+    }
+    E.scrollTop = n === 'armadio' ? $('#armadio').offsetTop - 12 : 0
+  }
+  await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 60)))
+}
+const vede = (e) => { const r = e.getBoundingClientRect(); return r.width > 1 && r.height > 1 && e.checkVisibility({ opacityProperty: true, visibilityProperty: true }) }
+/** Che cosa non va in quello che si vede: fuori, tagliato, piccolo da leggere o da toccare, da scorrere dove non si dovrebbe. */
+window.misura = (n) => {
+  const guai = [], R = document.body.dataset.schermo === 'mio' ? $('#mio') : document.body.classList.contains('inPausa') ? $('#pausa') : document.body.classList.contains('cartina') ? $('#telefono') : $('#nomePista')
+  for (const e of [R, ...R.querySelectorAll('*')]) {
+    if (!vede(e)) continue; const r = e.getBoundingClientRect(), s = getComputedStyle(e), chi = `«${(e.ariaLabel ?? e.textContent).trim().slice(0, 26)}»`, scorre = e.closest('.fila, .posti, #mioFoglio') || (/^(messaggi|chi:)/.test(n) && e.closest('main')) // elenco e conversazione si scorrono: chi sta più giù non è fuori. Le altre schermate del telefono no
+     
+    if (e.tagName === 'BUTTON' && Math.min(r.width, r.height) < 43.5) guai.push(`piccolo per il dito: ${chi} ${Math.round(r.width)}×${Math.round(r.height)}`)
+    if (e.tagName === 'BUTTON' && !scorre && (r.left < 0 || r.top < 0 || r.right > innerWidth || r.bottom > innerHeight)) guai.push(`fuori dallo schermo: ${chi}`)
+    if (![...e.childNodes].some((q) => q.nodeType === 3 && q.data.trim())) continue; const f = parseFloat(s.fontSize); if (f < 14) guai.push(`lettere di ${f.toFixed(1)}: ${chi}`)
+    if (s.display !== 'inline' && e.scrollWidth > e.clientWidth + 1 && s.textOverflow !== 'ellipsis') guai.push(`parole tagliate: ${chi} ${e.scrollWidth} in ${e.clientWidth}`)
+    const p = e.closest('button, .ob'); if (p && !scorre && s.textOverflow !== 'ellipsis') { const q = document.createRange(); q.selectNodeContents(e); for (const a of q.getClientRects()) { const b = p.getBoundingClientRect(); if (a.width && (a.left < b.left - 1 || a.right > b.right + 1 || a.bottom > b.bottom + 3 || a.top < b.top - 3)) { guai.push(`esce dal suo riquadro: ${chi}`); break } } }
+  }
+  const P = $('.pannello'); if (n.startsWith('pausa') && P && P.scrollHeight > P.clientHeight + 1) guai.push(`la pausa si scorre: ${P.scrollHeight} in ${P.clientHeight}`)
+  const C = $('.casa'); if (C && (n === 'casa' || n === 'missione') && C.scrollHeight > C.clientHeight + 1) guai.push(`la prima schermata si scorre: ${C.scrollHeight} in ${C.clientHeight}`)
+  return [...new Set(guai)]
+}
+window.pronto = true
+</script></body></html>

@@ -61,16 +61,54 @@ export function pelleFusto(r, H, flange) {
     return [Math.cos(a) * r(y), y, Math.sin(a) * r(y), tinta(tinta(0xa7b0b7, 0x7a848c, k), 0x8a6a4c, cola * 0.55)] })
 }
 
-/** Il materasso: sei pannelli di telo imbottito cuciti a doppio filo, strozzati da cinghie con la fibbia a cricchetto, chiusi dietro da un laccio negli occhielli; stinto in alto, sporco e graffiato in basso. */
+/** Il materasso: sei pannelli di telo imbottito, orlati e cuciti a doppio filo, stretti da cinghie piatte che scavalcano le cuciture e chiusi dietro da un laccio negli occhielli; stinto in alto, sporco e graffiato in basso, con la neve sul bordo di sopra. */
 export function materassoPilone(colore) {
-  const CINGHIE = [0.78, 1.32, 1.88], F = fine(), ni = F ? 78 : 36, nj = F ? 56 : 18, raggio = (a, y, v) => { const spicchio = Math.abs(Math.sin(a * 3)), cinta = Math.min(...CINGHIE.map((c) => Math.abs(y - c))), f = Math.min(v, 1 - v), piega = 0.010 * (nube(a / (2 * PI) * 13, y * 3.4, 13) - 0.5) + 0.012 * Math.exp(-((cinta / 0.09) ** 2)) * Math.sin(a * 21 + y * 5)
-    return (0.553 + 0.047 * (1 - v) + 0.045 * spicchio ** 0.4 * Math.min(1, cinta / 0.17) ** 0.55 + piega * Math.min(1, spicchio * 3)) * (1 - 0.15 * Math.max(0, 1 - f / 0.055) ** 2) }
-  const telo = griglia(ni, nj, (i, j) => { const a = -i / ni * 2 * PI, v = j / nj, y = 0.36 + v * 1.98, R1 = raggio(a, y, v), sp = Math.abs(Math.sin(a * 3)), u = i / ni * 18
-    const cucito = sp < 0.10 ? 0.9 : 0, sporco = (1 - dolce(v, 0.02, 0.5)) * (0.15 + 0.6 * dolce(nube(u * 2, y * 5, 36), 0.3, 0.8)) + 0.5 * dolce(nube(u, y * 9, 18), 0.78, 0.95), stinto = dolce(v, 0.5, 1) * 0.16 + dolce(nube(u * 2, y * 2.3, 36), 0.62, 0.9) * 0.18, orlo = v < 0.035 || v > 0.965 ? 0.45 : 0
-    return [Math.cos(a) * R1, y, Math.sin(a) * R1, tinta(tinta(tinta(colore, 0xf0d9c8, stinto), 0x4b3a30, sporco), 0x2a1512, Math.max(cucito, orlo) * 0.7)] }), p = [[telo, null]]
-  for (const c of CINGHIE) { const n = F ? 48 : 20, B = [[-0.027, 0.012], [-0.023, 0.020], [0.023, 0.020], [0.027, 0.012]]; p.push([griglia(n, 3, (i, j) => { const a = -i / n * 2 * PI, R1 = raggio(a, c, (c - 0.36) / 1.98) + B[j][1]; return [Math.cos(a) * R1, c + B[j][0], Math.sin(a) * R1, i % 2 ? 0x1b1c1f : 0x232428] }), null])
-    const b = 1.28, R1 = raggio(-b, c, (c - 0.36) / 1.98) + 0.034, q = (g, t, r, dy = 0) => [g, t, Math.cos(b) * r, c + dy, Math.sin(b) * r, 0, PI / 2 - b]; p.push(q(smussata(0.10, 0.066, 0.016, 0.004), CHIARO, R1 - 0.012), q(smussata(0.07, 0.05, 0.034, 0.008), FERRO, R1 + 0.002), q(tornito(0.013, 0.013, 0.085, 10).rotateZ(PI / 2), CHIARO, R1 + 0.012), q(smussata(0.036, 0.16, 0.005, 0.001), 0x1b1c1f, R1 - 0.006, -0.10)) }
-  if (F) { const P = []; for (let k = 0; k < 13; k++) { const y = 0.46 + k * 0.148, s = k % 2 ? 1 : -1, a = -PI / 2 + s * 0.075, R1 = raggio(a, y, (y - 0.36) / 1.98) + 0.004; P.push([Math.cos(a) * R1, y, Math.sin(a) * R1]); for (const e of [-1, 1]) { const b = -PI / 2 + e * 0.075, R2 = raggio(b, y, (y - 0.36) / 1.98) + 0.002; p.push([new THREE.TorusGeometry(0.014, 0.005, 6, 12), CHIARO, Math.cos(b) * R2, y, Math.sin(b) * R2, 0, PI / 2 - b]) } } for (let k = 0; k < 12; k++) p.push([asta(P[k], P[k + 1], 0.0055, 6), 0xe8e4d8]) }
+  const CINGHIE = [0.78, 1.32, 1.88], F = fine(), G = 2 * PI, SP = PI / 3, base = 0.36, alto = 1.98, ni = F ? 96 : 36, nj = F ? 60 : 18
+  // d: distanza in metri dalla cucitura piu' vicina, lungo il giro
+  const orlo = (a) => { const t = ((a % SP) + SP) % SP; return Math.min(t, SP - t) * 0.6 }
+  const raggio = (a, y) => {
+    const v = (y - base) / alto, d = orlo(a), u = (((a % G) + G) % G) / G, cinta = Math.min(...CINGHIE.map((c) => Math.abs(y - c))), f = Math.min(v, 1 - v) * alto
+    const gonfio = 1 - (1 - Math.min(1, d / 0.17)) ** 2.4, stretto = 0.62 + 0.38 * dolce(cinta, 0.02, 0.24), bordo = Math.sqrt(Math.max(0, 1 - (1 - Math.min(1, Math.max(0, f) / 0.075)) ** 2))
+    // le grinze partono dalle cinghie e dalle cuciture e muoiono nel pieno del pannello
+    const grinza = (0.011 * Math.exp(-((cinta / 0.10) ** 2)) * dolce(cinta, 0.02, 0.05) + 0.005 * Math.exp(-((d / 0.07) ** 2))) * (nube(u * 60, y * 2.2, 60) - 0.5) * 2 + 0.016 * (nube(u * 13, y * 2.6, 13) - 0.5) * gonfio
+    return 0.548 + 0.036 * (1 - v) + 0.056 * gonfio * stretto * (0.35 + 0.65 * bordo) + grinza - 0.05 * (1 - bordo)
+  }
+  // i meridiani si infittiscono accanto alle cuciture: il solco e' stretto, il pannello resta tondo
+  const passi = ni / 6, giro = (i) => { const k = Math.floor(i / passi), t = i / passi - k; return -(k + t - 0.11 * Math.sin(t * G) * (F ? 1 : 0.6)) * SP }
+  const telo = griglia(ni, nj, (i, j) => {
+    const a = giro(i), v = j / nj, y = base + v * alto, R = raggio(a, y), d = orlo(a), u = (((a % G) + G) % G) / G * 18, cinta = Math.min(...CINGHIE.map((c) => Math.abs(y - c)))
+    const sporco = (1 - dolce(v, 0.02, 0.42)) * (0.12 + 0.55 * dolce(nube(u * 2, y * 5, 36), 0.3, 0.8)) + 0.35 * dolce(nube(u, y * 9, 18), 0.80, 0.97), stinto = dolce(v, 0.45, 1) * 0.15 + dolce(nube(u, y * 3.1, 18) * 0.6 + nube(u * 3, y * 8, 54) * 0.4, 0.50, 0.85) * 0.14, ombra = 0.24 * (1 - dolce(d, 0, 0.022)) + 0.16 * (1 - dolce(cinta, 0.03, 0.075))
+    return [Math.cos(a) * R, y, Math.sin(a) * R, tinta(tinta(tinta(colore, 0xf0d9c8, stinto), 0x5a4a40, sporco), 0x1c0f10, ombra)]
+  }), p = [[telo, null]]
+  // il bordino tondo dell'orlo, sopra e sotto
+  for (const y of [base + 0.004, base + alto - 0.004]) { const n = F ? 48 : 18, m = F ? 6 : 3; p.push([griglia(n, m, (i, j) => { const a = -i / n * G, b = j / m * G, R = raggio(a, y) + 0.004 + 0.011 * Math.cos(b); return [Math.cos(a) * R, y + 0.011 * Math.sin(b), Math.sin(a) * R, tinta(colore, 0x1a1012, 0.45)] }), null]) }
+  if (F) { // doppio filo ai lati di ogni cucitura: punti separati, interrotti sotto le cinghie
+    const P = [], Q = [], I = [], filo = new THREE.Color(0xe6d6c4), passo = 0.034
+    for (let k = 0; k < 6; k++) { for (const e of [-1, 1]) for (let y = base + 0.05; y < base + alto - 0.05; y += passo) {
+      if (CINGHIE.some((c) => Math.abs(y + passo * 0.3 - c) < 0.042)) continue; const a = k * SP + e * 0.030, n = P.length / 3, w = 0.0026 / 0.58
+      for (const [da, dy] of [[-w, 0], [w, 0], [w, passo * 0.62], [-w, passo * 0.62]]) { const R = raggio(a + da, y + dy) + 0.0035; P.push(Math.cos(a + da) * R, y + dy, Math.sin(a + da) * R); Q.push(filo.r, filo.g, filo.b) } I.push(n, n + 2, n + 1, n, n + 3, n + 2) } }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(Q, 3)); g.setIndex(I); g.computeVertexNormals(); p.push([g, null])
+  }
+  for (const c of CINGHIE) {
+    // tesa: poggia sui pannelli e passa dritta sopra i solchi
+    const n = F ? 72 : 20, T0 = Array.from({ length: n }, (_, i) => { const a = -i / n * G; return Math.max(...[-0.02, 0, 0.02].map((q) => raggio(a, c + q))) }), teso = T0.map((_, i) => { let m = 0; for (let k = -5; k <= 5; k++) m = Math.max(m, T0[(i + k + n) % n] - Math.abs(k) * 0.0018 * (72 / n)); return m })
+    const lento = teso.map((_, i) => (teso[(i + n - 1) % n] + teso[i] * 2 + teso[(i + 1) % n]) / 4), R0 = (a) => { const t = (((-a % G) + G) % G) / G * n, i = Math.floor(t) % n, k = t - Math.floor(t); return lento[i] * (1 - k) + lento[(i + 1) % n] * k }
+    const B = [[-0.026, -0.022], [-0.025, 0.004], [-0.012, 0.0052], [0.012, 0.0052], [0.025, 0.004], [0.026, -0.022]]
+    p.push([griglia(n, 5, (i, j) => { const a = -i / n * G, R = lento[i % n] + B[j][1]; return [Math.cos(a) * R, c + B[j][0], Math.sin(a) * R, tinta(0x24262b, 0x6d6a66, (j === 0 || j === 5 ? 0.1 : 0.05) + 0.35 * dolce(nube(i / n * 24, c * 7, 24), 0.55, 0.95))] }), null])
+    // la fibbia a cricchetto: piastra, culla col rullo, leva piegata, coda della cinghia che pende
+    const b = 1.28, R = R0(b) + 0.008, q = (g, t, r, dy = 0, dt = 0) => [g, t, Math.cos(b) * r + Math.sin(b) * dt, c + dy, Math.sin(b) * r - Math.cos(b) * dt, 0, PI / 2 - b]
+    p.push(q(smussata(0.115, 0.058, 0.006, 0.002), CHIARO, R + 0.003), q(smussata(0.094, 0.007, 0.030, 0.002), FERRO, R + 0.018, 0.027), q(smussata(0.094, 0.007, 0.030, 0.002), FERRO, R + 0.018, -0.027), q(tornito(0.010, 0.010, 0.066, 10), CHIARO, R + 0.022, 0, 0.012), q(smussata(0.062, 0.044, 0.007, 0.002), CHIARO, R + 0.036, 0, -0.012), q(smussata(0.012, 0.050, 0.013, 0.003), CHIARO, R + 0.036, 0, -0.045))
+    if (F) p.push(q(tornito(0.0055, 0.0055, 0.070, 6), FERRO, R + 0.024, 0, -0.036))
+    const L = 0.15 + 0.06 * sorte(c * 9, 2), nk = F ? 7 : 2; p.push([griglia(nk, 1, (i, j) => { const t = i / nk, y = c - 0.022 - t * L, a = b + 0.062 + (0.5 - j) * 0.044 + 0.02 * t * t, r = Math.max(raggio(a, y), R - 0.006 - 0.02 * t) + 0.011 + 0.007 * Math.sin(t * 3); return [Math.cos(a) * r, y, Math.sin(a) * r, 0x24262b] }), null])
+  }
+  if (F) { // il laccio: a zigzag fra gli occhielli, con le gobbe dove scavalca l'orlo e il nodo in fondo
+    const P = [], A = -PI / 2, dove = (a, y, su) => { const r = raggio(a, y) + su; return [Math.cos(a) * r, y, Math.sin(a) * r] }
+    for (let k = 0; k < 13; k++) { const y = 0.46 + k * 0.148; for (const e of [-1, 1]) { const a = A + e * 0.085, o = dove(a, y, 0.004); p.push([new THREE.TorusGeometry(0.013, 0.004, 6, 12), CHIARO, ...o, 0, PI / 2 - a]) } P.push([A + (k % 2 ? 1 : -1) * 0.085, y]) }
+    const C = []; for (let k = 0; k < 12; k++) for (let i = 0; i < 4; i++) { const t = i / 4; C.push(new THREE.Vector3(...dove(P[k][0] + (P[k + 1][0] - P[k][0]) * t, P[k][1] + 0.148 * t, 0.007 + (i ? 0.004 : 0)))) } C.push(new THREE.Vector3(...dove(...P[12], 0.007)))
+    p.push([new THREE.TubeGeometry(new THREE.CatmullRomCurve3(C), 72, 0.0055, 5), 0xd9d2c2]); for (const e of [-1, 1]) { const y = 0.44; p.push([new THREE.TorusGeometry(0.020, 0.005, 5, 10).scale(0.8, 1.25, 1), 0xd9d2c2, ...dove(A + e * 0.03, y, 0.012), 0, PI / 2 - A, e * 0.7]) }
+  }
+  // un filo di neve sull'orlo di sopra, piu' alto dalla parte del vento
+  { const n = F ? 48 : 18, S = [[0.02, -0.02], [0.012, 0.35], [-0.02, 0.9], [-0.07, 1], [-0.13, 0.75], [-0.17, -0.1]]; p.push([griglia(n, 5, (i, j) => { const a = -i / n * G, u = (i % n) / n, m = 0.6 * nube(u * 9, 3, 9) + 0.4 * nube(u * 24, 5, 24), h = 0.006 + 0.052 * (0.35 + 0.65 * (0.5 + 0.5 * Math.cos(a - 0.9))) * dolce(m, 0.22, 0.75), R = 0.560 + S[j][0] - (j < 3 ? 0.030 * (1 - dolce(m, 0.2, 0.6)) + 0.012 * nube(u * 24, 9, 24) : 0); return [Math.cos(a) * R, base + alto - 0.004 + h * S[j][1], Math.sin(a) * R, 0xeaf0f7] }), null]) }
   return colorati(p)
 }
 

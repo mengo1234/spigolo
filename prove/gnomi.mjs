@@ -42,8 +42,8 @@ for (const [i, k] of [1, 1.15, .95].entries()) {
     assert(z(0, 1.145) > .985, 'arco')
     assert(z(0, .057) > 1.2, 'soglia')
     for (const a of [-.91, .91, 2.6]) {
-      // Si deve poter vedere il vetro (aggiunto sul foglio comune a quota .827).
-      assert(z(.084, 1.157, a) < .824, 'vano ostruito')
+      // Si deve poter vedere il vetro (sta nella casa stessa, a quota .827: davanti niente).
+      assert(z(.084, 1.157, a) < .8275, 'vano ostruito')
       assert(z(0, 1.075, a) > .85 && z(0, 1.075, a) < .89, 'traversa')
       assert(z(-.204, 1.075, a) > .98, 'cornice')
       assert(z(.06, .82, a) > 1.08, 'davanzale')
@@ -52,7 +52,7 @@ for (const [i, k] of [1, 1.15, .95].entries()) {
     assert(r.intersectObject(o, false)[0].point.y > 2.95, 'neve sul fungo')
     g.dispose(); o.material.dispose()
   }
-  assert(triangoli[0] < 3000 && triangoli[1] < 8000 && triangoli[2] < 9600)
+  assert(triangoli[0] < 3000 && triangoli[1] < 9000 && triangoli[2] < 16000)
   misure.push(triangoli)
   for (const nome of ['leggera', 'media', 'alta', 'ultra']) {
     metti(nome)

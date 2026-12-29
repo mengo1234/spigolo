@@ -9,9 +9,11 @@ import { SangueMio } from './male-scena.js'
 import { SuoniAzione } from './armi-suoni.js'
 import { Panico } from './panico.js'
 import { CorpiVeri } from './corpo-vero.js'
+import { Fermo } from './fermo-scena.js'
 import { FestaColpita } from './festa-colpita.js'
 import { Mozzati } from './mozzato.js'
 import { Carabinieri } from './carabinieri.js'
+import { segnala } from './bambini-salvi.js' // UNITO: prossimità
 import { Fucile } from './gesti.js'
 import { cadi } from './caduta.js'
 import { limita } from './corpo.js'
@@ -25,7 +27,7 @@ export class Azione {
     this.suoni = new SuoniAzione(sordo()); this.sangue = new Sangue(mondo.scena, (x, z) => this.quota(x, z))
     this.armi = new Armi({ mondo, suoni: this.suoni }); this.granate = new Granate({ mondo, suoni: this.suoni }); this.granate.quota = (x, z) => this.quota(x, z); this.sangue.muri.mondo = mondo; this.sangue.muri.tronco = (o, v, max) => this.armi.tronco(o, v, max)
     this.veri = new CorpiVeri(mondo, this.sangue)
-    this.panico = new Panico({ azione: this, gente, mondo, sangue: this.sangue, suoni: this.suoni }); this.carabinieri = new Carabinieri({ azione: this, mondo, gente, suoni: this.suoni })
+    this.panico = new Panico({ azione: this, gente, mondo, sangue: this.sangue, suoni: this.suoni }); this.carabinieri = new Carabinieri({ azione: this, mondo, gente, suoni: this.suoni }); this.fermo = new Fermo(this.carabinieri)
     this.festaColpita = new FestaColpita({ mondo, sangue: this.sangue, segna: (...a) => this.panico.segnaColpo(...a) })
     this.mozzati = new Mozzati({ mondo, sangue: this.sangue, quota: (x, z) => this.quota(x, z), righe: () => mondo.persone?.righe }); this.mozzati.via = (p) => (this.S?.d ? Math.hypot(p.x - this.S.d.x, p.z - this.S.d.z) : 0); this.mozzati.tonfo = (p) => this.suoni.neve?.(1 / (1 + this.mozzati.via(p) / 12))
     this.festaColpita.mozzati = this.mozzati; this.riquadro = new Riquadro(this); this.armi.mostra = this.granate.mostra = () => this.riquadro.arma()
@@ -117,6 +119,7 @@ export class Azione {
     if (this.gestiAccesi && S.m?.braccia && this.armi.arma && !this.giochi.cubi.ho?.gesto) for (const c of this.fucile.leggi(S.m)) { if (c.che === 'mira') { if (c.giu !== this.miraCorpo || c.giu) vivo.manda('comando', c); this.miraCorpo = c.giu } else vivo.manda('comando', c) }
     d.vesti ??= (p) => { this.armi.vesti(p); this.granate.vesti(p); this.carabinieri.vesti?.(p) }
     if (d.regia && !d.regia.azione) { const prima = d.regia; d.regia = (p, m) => { prima(p, m); this.armi.regia(d, p, m); this.carabinieri.regia?.(d, p, m) }; d.regia.azione = true; d.regia.palco = prima.palco }
+    if (this.armi.arma) segnala({ x: S.d.x, z: S.d.z, r: 18, dura: 1, tipo: 'arma', daTe: true }) // UNITO: con un'arma in mano i bambini vengono messi al sicuro, diario claude-prossimita
     if (this.fatto) { this.mozzati.scalda(); this.armi.bloccate = this.carabinieri.occupato; this.armi.passo(S, dt, this.scena, this.carabinieri.lista); this.granate.passo(S, dt, this.scena, this, (!this.armi.arma || this.armi.uso === 'lancio' || this.armi.kk < 0.05) && !this.giochi.cubi.ho); if (this.armi.mirino && this.granate.k > 0.3) this.armi.mirino.visible = false }
     d.zoom = this.armi.zoom + (this.carabinieri.zoom ?? 0)
     // le tue ferite: gocce mentre scii, poi il fiato torna
