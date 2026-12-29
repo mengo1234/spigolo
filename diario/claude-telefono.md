@@ -44,3 +44,5 @@ Un oggetto solo al posto dei menu sparsi: Bomba lo tira fuori, ci guarda dentro,
 
 **Non visto:** un gamepad vero (solo quello finto delle prove), il gesto della mano, i messaggi dei capitoli nuovi finché il ramo della trama non è unito.
 **A trama:** il segno sulle persone va bene di giorno e di notte. A telefono steso, di notte, il rombo a 45 metri è troppo piccolo: si vede il giallo ma non la forma. Conviene una misura minima un po' più grande per chi è lontano.
+
+**29 dicembre, prova del tocco e consegna.** La prova `comandi tocco` è passata tutta sui Mac (gara fino all'arrivo, 16 porte su 16, salti e trick col dito, nessun errore): la mancata partenza sul PC era la pagina che non si caricava in 30 secondi. Il telefono va su main con `strumenti/su-main.mjs`. Restano non visti: un gamepad vero e il gesto della mano.
