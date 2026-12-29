@@ -29,15 +29,18 @@ export class Bordo {
     if (assente) G.assente = (p, dt) => { const k = p.m.piano?.[p.m.n]?.k; if (k === 'bordo' && !p.m.attende) return true; return assente(p, dt) }
     if (sgombera) G.sgombera = (p, dt) => (p.m.bus ? false : sgombera(p, dt))
     if (sci) G.sci = (p, eng) => { const via = !!p.m.bus?.senzaSci; for (const q of p.cose) if (q.tipo === 'scio' && !!q.via !== via) { q.via = via; if (via) eng.cose.nascondi(q.h) } if (!via) sci(p, eng) }
+    if (G.passa) { const passa = G.passa.bind(G); G.passa = (...a) => { const L = passa(...a), c = this.bus; return c ? L.filter(([x, z]) => !this.sagoma(c, x, z)) : L } } // chi viaggia non è un pedone in mezzo alla strada: il sedile davanti sta a un metro dal muso, e l'autobus aspettava per sempre il suo stesso passeggero
     for (const p of G.gruppo.gente) this.veste(p)
   }
+  /** Un punto del mondo dentro la carrozzeria. */
+  sagoma(c, x, z) { const [X, Z] = this.nel(c, x, z); return Math.abs(X) < AUTOBUS.largo / 2 + 0.05 && Math.abs(Z) < AUTOBUS.lungo / 2 + 0.05 }
   veste(p) { const c = p.corpo; if (c.aBordo) return; c.aBordo = true; const s = c.suolo; c.suolo = (x, z) => { const b = this.bus; if (p.m.bus && b) { const [X, Z] = this.nel(b, x + this.G.ox, z + this.G.oz), h = pavimento(X, Z); if (h) return this.quota(b, X, Z, h) - (this.G.oy ?? 0) } return s(x, z) } }
   // ───────── A ogni fotogramma
   segui(c, dt, d) {
     const G = this.io.M.paese.gente; if (!G?.gruppo?.pronto) return; if (this.G !== G || this.gruppo !== G.gruppo) { if (this.G !== G) this.adatta(G); else for (const p of G.gruppo.gente) this.veste(p); this.gruppo = G.gruppo; this.dentro = []; this.fila = [] }
     if (this.bus !== c) { for (const p of [...this.dentro, ...this.fila]) { const b = p.m.bus; p.m.bus = null; if (b && p.rif.stato === 'festa') G.sparisce(p) } this.dentro = []; this.fila = []; this.bus = c; this.posti = (this.io.vive?.mezzi.bus?.posti ?? []).filter((q) => q.corridoio).map((q) => ({ ...q, chi: null })); this.aperto = 0; if (c) this.porta(c, d) } if (!c) return
     for (const L of [this.dentro, this.fila]) for (let i = L.length - 1; i >= 0; i--) { const p = L[i]; if (!p.m.bus || p.rif.stato !== 'festa' && p.rif.stato !== 'via') { if (p.m.bus?.posto) p.m.bus.posto.chi = null; p.m.bus = null; L.splice(i, 1) } }
-    for (const p of G.gruppo.gente) { const b = p.m.bus, su = !!b && b.f !== 'fila'; if (p.rif.suBus !== !!b) p.rif.suBus = !!b; if (su !== !!b0(p)) p.rif.aBordo = p.rif.dentroBus = su } // chi è a bordo non è per strada: niente spinte prese da chi passa (guida-auto.js, vicine)
+    for (const p of G.gruppo.gente) { const b = p.m.bus, su = !!b && b.f !== 'fila'; if (p.rif.suBus !== !!b) p.rif.suBus = !!b; if (su !== !!b0(p)) p.rif.aBordo = p.rif.dentroBus = su; if (su) p.m.vuole = null } // chi è a bordo non è per strada: niente spinte prese da chi passa (guida-auto.js, vicine)
     if (c.porte) { if (!this.aperto) for (const p of this.dentro) if (p.m.bus.f === 'seduto' && p.m.bus.arriva) p.m.bus.scende = true; this.aperto += dt } else this.aperto = 0
     if (this.aperto > 75) { for (const p of [...this.dentro]) { const b = p.m.bus; if (b.f === 'sale' || b.f === 'scende' && b.fuori === undefined && (b.k ?? 0) < 3) { b.posto.chi = p; b.scende = false; b.arriva = true; b.f = 'siede'; b.t = 0; b.k = 0; b.off = undefined } } for (const p of [...this.fila]) if (!p.m.bus.senzaSci) this.lascia(p); this.aperto = 60 } // qualunque cosa sia andata storta, dopo più di un minuto ci si siede e si parte
     // chi scende si alza uno per volta, dal più vicino alla porta; finché c'è qualcuno in piedi l'autobus aspetta
