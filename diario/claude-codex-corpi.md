@@ -90,3 +90,23 @@ Rosse anche senza le mie modifiche: cappucci-giacca, panca-calzoni (i calzoni en
 - La pancia parte dallo sterno, è più piena in basso e sfuma sui fianchi; giacca e maglione le cadono sopra dritti fino all'orlo. Tre corporature diverse: robusto, pancia solo davanti, massiccio. Chi è già grosso non allarga anche le spalle oltre misura.
 - Le donne adulte hanno petto e sedere con volume vero, diversi da una persona all'altra, e la schiena rientra appena sopra il bacino. Bambini e ragazzi: tutto a zero, lo controlla `prove/figure-misure.mjs` su 600 minori.
 - Foto: `prove/corpi-foto.mjs`, su Linux. `prove/gente-insieme.mjs` da sola è verde; con altre prove pesanti insieme a volte uno scontro non avviene.
+
+## Giacca di chi gioca in curva, accucciato e seduto
+
+- Il fondo della giacca non segue più un punto alla volta la coscia: `src/giacca-cosce.js` lo appoggia sulle due cosce insieme, a file ordinate dalla cintura all'orlo. Così non si accartoccia, le lampo restano intere e l'orlo scuro si vede in ogni posa.
+- La cintura dello zaino si sposta con la stessa stoffa e le resta sopra. Il quadratino nero sotto la lampo era la coda della cintura che spuntava da sotto: adesso sta appoggiata sulla giacca.
+- La macchia scura dietro, in curva: erano i pantaloni che premevano da sotto. La giacca sta un dito più in fuori sul sedere e i pantaloni rientrano.
+- Foto nello studio: `prove/giacca-curva-studio.mjs`. In partita: `prove/spigolo-giacca-curva.mjs`, sui Mac.
+
+## Tuffo: vivo in volo, camera di lato, testa nella neve fonda
+
+- In volo il corpo corregge di continuo: braccia, spalle, gambe, testa e inclinazione, più spesso quando va forte, e mai uguale a un altro tuffo. Giacca e lacci sbattono di più con la velocità, gli sci vibrano appena, e sterzando di testa ci si inclina.
+- Di testa la camera gira di lato di circa sessanta gradi e scende di quasi due metri, con calma. Sceglie la parte senza massi e alberi; se non ce n’è una resta dietro. Guarda sempre in basso, verso l’arrivo.
+- Chi arriva di testa nella neve fonda ci resta infilato, scalcia per circa un secondo e poi ricade. Sulla neve battuta cade come prima.
+- `prove/tuffo.mjs` controlla tutto questo.
+
+### 30 dicembre, un solo giro di correzione per corpi e giacca
+- Donne adulte, di fianco: la schiena scende quasi dritta, il sedere sporge meno e il dietro della coscia è pieno, così non c'è più lo scalino. Nei minori non cambia nulla.
+- Nonno: la pancia è appena più leggera in basso.
+- Giacca piegata: il fondo davanti scende sulla coscia e i calzoni sotto rientrano, di più in mezzo, davanti al cavallo.
+- Il ramo della giacca è unito in quello dei corpi: si prova e si porta su main tutto insieme.

@@ -15,6 +15,7 @@ import { controllo, presaRimasta } from './controllo.js'
 import { sulleGobbe } from './gobbe-fisica.js'
 import { GALLA, frenoNeve, neveSotto, tenutaNeve } from './neve.js'
 import { frenoSu, scarroccia, sullaLastra } from './lastra.js'
+import { leggiTuffo, spostaTuffo } from './tuffo.js'
 
 const g = 9.81, RAD = Math.PI / 180
 const giro = (a) => Math.atan2(Math.sin(a), Math.cos(a)) // angolo fra -π e π
@@ -27,7 +28,7 @@ export class DiscesaLibera extends Discesa {
   }
   get gradi() { return this.ripido }
 
-  metti(x, z, rotta) { Object.assign(this, { x, z, s: -z, rotta, v: 3, y: null, vy: 0, aria: 0, spigolo: 0, sbando: 0, giro: 0, spinta: 0, daAtterrare: 0, piega: 0, derapata: 0, spazza: 0, rincorsa: 0, fresca: 0, affondo: 0, sprofonda: 0, tonfo: null, gelo: 0, lastra: 0, barcolla: 0, fuga: 0, frenaLento: 0, colpoFreno: 0, corsa: undefined, via: null, moto: undefined, sotto: undefined, trav: 0, spinge: 0, piedeFuori: 0, fakie: false, gira: 0 }) }
+  metti(x, z, rotta) { Object.assign(this, { x, z, s: -z, rotta, v: 3, y: null, vy: 0, aria: 0, spigolo: 0, sbando: 0, giro: 0, spinta: 0, daAtterrare: 0, piega: 0, derapata: 0, spazza: 0, rincorsa: 0, fresca: 0, affondo: 0, sprofonda: 0, tonfo: null, tuffo: null, vistaTuffo: null, gelo: 0, lastra: 0, barcolla: 0, fuga: 0, frenaLento: 0, colpoFreno: 0, corsa: undefined, via: null, moto: undefined, sotto: undefined, trav: 0, spinge: 0, piedeFuori: 0, fakie: false, gira: 0 }) }
 
   passo(m, dt) {
     if (this.mondo.lago?.passo(this, m, dt)) return // sul ghiaccio e sull'acqua del lago: src/sull-acqua.js
@@ -41,7 +42,7 @@ export class DiscesaLibera extends Discesa {
       this.corsa = undefined
     }
     if (equilibrio(this, frenando(this) ? null : m, dt)) return this.scivola(dt)
-    leggiFreno(this, m, dt)
+    leggiFreno(this, m, dt); const tuffo = leggiTuffo(this, m, dt) // giù da un precipizio: src/tuffo.js
     const M = this.mondo, piega = m ? (m.piegaS != null ? (m.piegaS + m.piegaD) / 2 : m.piega ?? 45) : 45
     this.pieg = piega; this.punte = m ? limita(((m.bustoAvanti ?? 28) - 42) / 26, 0, 1) : 0 // busto molto avanti: nella fresca le punte vanno sotto (src/neve.js)
     this.spigolo += ((m ? spigoloDa(m) : 0) - this.spigolo) * (1 - Math.exp(-dt * 40))
@@ -87,7 +88,7 @@ export class DiscesaLibera extends Discesa {
     this.spingi(m, dt, (1 - 0.45 * neve) * C.spinta) // nella fresca la spinta rende meno
     if (sullaLastra(this, piega, dt, { gx, gz, giu, piano })) return this.scivola(dt) // src/lastra.js
     const x0 = this.x, z0 = this.z, via = scarroccia(this, dt)
-    this.x += Math.sin(this.rotta) * this.v * dt; this.z -= Math.cos(this.rotta) * this.v * dt; if (via) { this.x += via[0]; this.z += via[1] }
+    this.x += Math.sin(this.rotta) * this.v * dt; this.z -= Math.cos(this.rotta) * this.v * dt; if (via) { this.x += via[0]; this.z += via[1] } if (tuffo) { const q = spostaTuffo(this, dt); this.x += q[0]; this.z += q[1] }
     // Ti giri di lato: gli sci si mettono di traverso a dove stai andando, tanto più quanto ti giri.
     if (!this.aria && Math.abs(this.derapata) > 0.05) { this.corsa = this.rotta; this.rotta += this.derapata * 1.52 }
     const u = M.urti ? M.urti.sciatore(this, x0, z0) : !this.aria && M.urto(this.x, this.z) // src/urti.js
