@@ -2,7 +2,7 @@
 import * as THREE from 'three'
 import { Foglio, M, r, scatto, scena, tu } from './montagna-studio.js'
 import { forme, Mammut } from '../src/mammut.js'
-const V = (...a) => new THREE.Vector3(...a); for (const k in PEZZI) delete PEZZI[k]; tu.gruppo.visible = false
+window.pronto = false; const V = (...a) => new THREE.Vector3(...a); for (const k in PEZZI) delete PEZZI[k]; tu.gruppo.visible = false
 const t0 = performance.now(), F0 = await forme(0), nascita = Math.round(performance.now() - t0), W = 960, H = 720, conta = () => ({ chiamate: r.info.render.calls, triangoli: r.info.render.triangles, nascita })
 const via = (m, n, f) => { for (let i = 0; i < n; i++) { f?.(m); m.passo(1 / 60) } m.lontano(3) }
 PEZZI.cucciolo = async () => {

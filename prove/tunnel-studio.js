@@ -5,11 +5,11 @@ import { cam, Foglio, M, persona, posa, r, scatto, scena, tu } from './montagna-
 import { Anima } from '../src/anima.js'
 import { LUCE } from '../src/luce.js'
 import { Tunnel, TUNNEL } from '../src/tunnel-ghiaccio.js'
-const V = (...a) => new THREE.Vector3(...a), { sin, cos, hypot, atan2 } = Math; for (const k in PEZZI) delete PEZZI[k]; M.urto = () => null
+window.pronto = false; const V = (...a) => new THREE.Vector3(...a), { sin, cos, hypot, atan2 } = Math; for (const k in PEZZI) delete PEZZI[k]; M.urto = () => null
 const D = { ...TUNNEL.find((t) => t.id === (new URLSearchParams(location.search).get('id') ?? 'organo')) }; { const [x0, z0] = D.linea[0], [x1, z1] = D.linea[1], g = atan2(x1 - x0, -(z1 - z0)); D.linea = D.linea.map(([x, z]) => { const a = x - x0, b = z - z0; return [a * cos(g) + b * sin(g), -a * sin(g) + b * cos(g)] }) }
 const suoni = { n: 0, nota() { this.n++ }, soffio() {} }, R = { M, scena, G: null, A: { record: {}, detti: [], avviso(t) { this.detti.push(t) }, soldi: 0, moneta(n) { this.soldi += n }, suono: suoni } }, U = new Tunnel(R, [D]), T = U.lista[0], G = T.G, k = { d: persona(), puoToccare: true, interagisce: true }, t0 = performance.now(); let fette = 0, lunga = 0
 while (T.stato !== 'pronto') { const a = performance.now(); U.passo(1 / 60, k, cam); lunga = Math.max(lunga, performance.now() - a); if (++fette > 20000) throw Error('non finisce') } const nascita = { ms: Math.round(performance.now() - t0), fette, lunga: Math.round(lunga) }
-const NOME = D.id === 'organo' ? 'tunnel' : 'tunnel-' + D.id; if (D.id === 'cuccioli') { await (await import('../src/mammut.js')).forme(0); await 0 }
+scena.traverse((o) => { if (o.isDirectionalLight) { o.shadow.normalBias = 0.07; o.shadow.bias = -0.0004 } }); const NOME = D.id === 'organo' ? 'tunnel' : 'tunnel-' + D.id; if (D.id === 'cuccioli') { await (await import('../src/mammut.js')).forme(0); await 0 }
 const pt = (s, l, su) => { const p = G.posto(s, l); return V(p.x, M.altezza(p.x, p.z) + su, p.z) }, W = 1280, H = 720
 // chi scia segue la linea delle monete; la telecamera è quella di scena.scorri
 function discesa(s0 = 0) { const d = k.d, an = new Anima(); an.gioco = true; const p = G.posto(s0); Object.assign(d, { x: p.x, z: p.z, rotta: atan2(p.tx, -p.tz), v: 9, y: null, aria: 0, caduta: null }); let yaw = d.rotta, pend = -0.26; const pos = V(), mira = V(); let primo = true; U.t += 100
