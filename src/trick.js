@@ -19,7 +19,7 @@ export const TRICK = [
     ok: (m) => su(m.manoS) && su(m.manoD),
     figura: { bs: 'M60 46 L48 28 L46 8', bd: 'M60 46 L72 28 L74 8', gs: 'M60 78 L54 98 L53 118', gd: 'M60 78 L66 98 L67 118' },
     posa: { piega: 8, bustoAvanti: 6, braccia: { sopraS: [-0.25, 0.97, 0.05], sottoS: [-0.05, 1, 0], sopraD: [0.25, 0.97, 0.05], sottoD: [0.05, 1, 0] } },
-    volo: { base: 0.62, piega: 14, bustoAvanti: 2, beccheggio: 3, testaS: 18 }, tira: { piega: -8, bustoAvanti: -12, beccheggio: 9, testaS: 8 } },
+    volo: { base: 0.62, piega: 24, raccolta: 0, bustoAvanti: 0, beccheggio: 4, testaS: 18 }, tira: { piega: -8, bustoAvanti: -12, beccheggio: 9, testaS: 8 } },
   { id: 'grab', nome: 'GRAB', come: 'Tocca le ginocchia',
     ok: (m) => Math.max(m.manoS.basso, m.manoD.basso) < 0.45 && (m.piegaS + m.piegaD) / 2 > 25,
     figura: { bs: 'M60 56 L46 76 L48 96', bd: 'M60 56 L74 76 L72 96', gs: 'M60 82 L40 92 L48 116', gd: 'M60 82 L80 92 L72 116' },

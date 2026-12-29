@@ -30,7 +30,7 @@ La soglia dello scatto è stata scelta sui valori nuovi (290): serve a non torna
 - In un salto corto (0,85 s) la mano arriva dopo circa mezzo secondo e la presa si tiene poco.
 - `prove/cambio-presa.mjs` («rotazione improvvisa») fallisce già su main: riguarda gli sciatori lontani della folla, non i trick.
 
-A cadute: chi sbaglia il giro ora cade conservando l'angolo che ha (`d.giroResto`, messo da `passoLeva` e speso in 0,45 s da `giraTrick` in `src/trick.js`). Prima il corpo tornava dritto in un quadro. Nei primi 0,25 s della caduta chi scia sta ancora in piedi, com'era prima.
+A cadute: chi sbaglia il giro ora cade conservando l'angolo che ha (`d.giroResto`, messo da `passoLeva` e speso in 0,45 s da `giraTrick` in `src/trick.js`). Prima il corpo tornava dritto in un quadro. **Correzione:** avevo scritto che chi cade resta in piedi per un attimo. Era un errore della mia pagina di prova, che non mandava avanti il tempo della caduta: ora lo fa, e il bacino è a 32 cm dopo 0,3 s. Nella caduta non c'è niente da cambiare.
 
 A chi tiene `guardia.js`: la prima volta che si usano, sci, tavola e scarponi non si disegnano finché il materiale non è compilato. Sul Mac, nella prova, la tavola è mancata per un salto intero e all'atterraggio non c'era ancora. Non so quanto duri per chi gioca: la prova tiene fermo il tempo. Da guardare: compilarli prima che si alzi il sipario.
 
