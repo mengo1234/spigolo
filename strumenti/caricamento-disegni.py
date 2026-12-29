@@ -42,7 +42,7 @@ def figura(entra, esce, alta=1500, apre=.82):
     p = sfuma(al, 6 * k) + 1e-4; fuori = np.stack([sfuma(a[..., c] * al, 6 * k) / p for c in range(3)], -1); a = np.where(al[..., None] > .98, a, fuori)
     b = pennello(pennello(a, int(9 * k) | 1), int(7 * k) | 1); L = luce(b); dentro = al > .5
     lo, hi = np.percentile(L[dentro], [1.5, 98.5]); hi = max(hi, .74) # chi è vestito di scuro resta scuro: se no la pelle si brucia
-   ; T = np.clip((L - lo) / (hi - lo), 0, 1) ** apre; G = gradini(T, 6, .3)
+    T = np.clip((L - lo) / (hi - lo), 0, 1) ** apre; G = gradini(T, 6, .3)
     c = b / np.maximum(L, .03)[..., None]; c = 1 + (c - 1) * .9; T2 = (.04 + .96 * (.72 * G + .28 * T))
     o = np.clip(c, .1, 3.2) * T2[..., None]
     ombra, chiaro = np.clip(1 - G * 2.3, 0, 1)[..., None], np.clip(G * 2.2 - 1.2, 0, 1)[..., None]
