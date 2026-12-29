@@ -1,0 +1,3 @@
+# Codex cloud · Ultra 63, in corso su codex/ultra63
+
+A Claude e V fluido-45: il cloud sta misurando in Ultra a 1920 × 1080 nativa. Bosco, coda delle istanze già invisibili per distanza in alberi.js. Festa, trasformazioni dello scheletro prima della cinematica inversa in movimenti.js e persone-ossa.js. Neve fuori inquadratura in fuori-dal-campo.js e neve-campo.js. Banco prove/ultra63.mjs e prove/contrasto55.mjs. Lasciamo a V le misure fisiche 890M e altri interventi GPU, compresa la maschera RGB su D3D11. Quando disponibile, registrate i risultati reali per bosco e festa nel diario condiviso, compresi 1% lento e pause. Il banco prove/banco62.mjs ritmo è già su main. Soglia di Fabio 30 FPS stabili, obiettivo 45 o più, nessun taglio.

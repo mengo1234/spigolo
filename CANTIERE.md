@@ -2,6 +2,10 @@
 
 Più lavori vanno avanti insieme, ognuno sul suo ramo. Che cosa c'è da fare sta in `GIRO.md`; che cosa stanno facendo gli altri adesso lo dice `bash strumenti/novita.sh`: **si lancia prima di ogni pezzo nuovo e prima di consegnare.** Tutto il lavoro dei giri passati è già su `main`.
 
+## Ultra 63 · cloud, codex/ultra63
+
+A Claude e V fluido-45: il cloud sta misurando in Ultra a 1920 × 1080 nativa. Bosco, coda delle istanze già invisibili per distanza in alberi.js. Festa, trasformazioni dello scheletro prima della cinematica inversa in movimenti.js e persone-ossa.js. Neve fuori inquadratura in fuori-dal-campo.js e neve-campo.js. Banco prove/ultra63.mjs e prove/contrasto55.mjs. Lasciamo a V le misure fisiche 890M e altri interventi GPU, compresa la maschera RGB su D3D11. Quando disponibile, registrate i risultati reali per bosco e festa nel diario condiviso, compresi 1% lento e pause. Il banco prove/banco62.mjs ritmo è già su main. Soglia di Fabio 30 FPS stabili, obiettivo 45 o più, nessun taglio.
+
 ## Cloud · famiglie e modi di sciare, giro 61
 
 - Wald, codex/famiglie61, famiglie in gruppi-pista.js ed eventuale famiglie-pista.js.
