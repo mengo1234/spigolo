@@ -169,6 +169,12 @@ export function scarica(id, dove = 'armi') {
   }).catch((e) => { FILE.delete(id); throw e })) // senza rete si riprova la volta dopo
   return FILE.get(id)
 }
+/** Un triangolino per ogni materiale delle armi, con gli stessi attributi dei modelli: serve a preparare i programmi prima che un'arma arrivi in mano (armi.js). */
+export const DELLE_ARMI = 'brunito acciaio buio scuro polimero zigrino_n bianco_l ottone rame ebano zigrino noce nero gomma rosso zigrino_f lente lente_r cuoio inciso argento plastica zigrino_b betulla azzurro giallo tessuto vernice bianco_v neve vetro_c quadrante noce_v corda luce_r vernice_c verde vetro_t vernice_l'.split(' ')
+export function provino() {
+  const M = materiali(), g = new THREE.BufferGeometry(), G = new THREE.Group(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(9), 3)); g.setAttribute('normal', new THREE.BufferAttribute(new Int8Array(12), 4, true)); g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(6), 2)); g.setAttribute('color', new THREE.BufferAttribute(new Uint8Array(12), 4, true)); g.setIndex([0, 1, 2])
+  for (const n of DELLE_ARMI) if (M[n]) { const o = new THREE.Mesh(g, M[n]); o.receiveShadow = o.castShadow = true; G.add(o) } return G
+}
 /** Il gruppo pronto: compare appena il file è arrivato; in `userData` i punti che servono (bocca, calcio, avanti, espelle). */
 export function modello(id, dove = 'armi') {
   if (dove === 'armi' && FATTE[id]) { const g = new THREE.Group(); g.add(fatta(id)); const pezzi = mobili(id); g.add(...Object.values(pezzi)); g.userData = { id, pezzi, raggio: FATTE[id][1], pronto: Promise.resolve(g) }; return g } // queste nascono al banco, senza file: src/armi-fatte.js

@@ -2,7 +2,7 @@
 // Qui ci sono la presa, la mira aiutata, il raggio del colpo e tutto quello che si vede quando parte. Suoni: armi-suoni.js.
 import * as THREE from 'three'
 import { limita } from './corpo.js'
-import { modello, muovi, vampa, vernicia } from './armi-modelli.js'
+import { modello, muovi, provino, vampa, vernicia } from './armi-modelli.js'
 import { RestiArmi } from './resti-armi.js'
 import { gomito, puntiOra, respingi } from './arma-corpo.js'
 import { POLSO } from './mani-addosso.js'
@@ -69,6 +69,8 @@ export class Armi {
     this.mirino = new Mirino(); scena.add(this.mirino)
     this.resti = new RestiArmi(scena, (x, z) => this.M.altezza(x, z), this.suoni, () => this.occhio) // bossoli e caricatori sulla neve
   }
+  /** I programmi dei materiali si preparano mentre scii, prima della prima arma: nessuno li aspetta. Sul telefono no, lì costano troppo. */
+  scalda(dt, scena) { if (!this.preparate && (this.tiepide = (this.tiepide ?? 0) + dt) > 2 && scena.macchina && !scena.macchina.telefono) this.preparate = disegnabile(this.provino ??= provino()) }
   modello(id) { return (this.modelli[id] ??= modello(id)) }
 
   /** Dal cubo: o capita un'arma, o niente (e allora il cubo dà le sue solite cose). `tira` serve alle prove. */
