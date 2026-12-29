@@ -3,7 +3,7 @@
 import puppeteer from 'puppeteer-core'
 import { createServer } from 'vite'
 import { mkdirSync, writeFileSync } from 'node:fs'
-const [, , cartella = 'prove/uscite/uccelli', cosa = 'forme', quali = 'corvoImperiale,perniceBianca,cinciaCiuffo,gipeto'] = process.argv; mkdirSync(cartella, { recursive: true })
+const [, , cartella = 'prove/uscite/uccelli', cosa = 'forme', quali = 'corvoImperiale,perniceBianca,cinciaCiuffo,gipeto,galloForcello,picchioNero,nocciolaia,civettaCapogrosso'] = process.argv; mkdirSync(cartella, { recursive: true })
 const v = await createServer({ server: { port: 0, host: '127.0.0.1', hmr: false, watch: null }, logLevel: 'error' }); await v.listen(); const porta = v.httpServer.address().port
 const b = await puppeteer.launch({ executablePath: process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 280000, args: ['--enable-gpu', `--use-angle=${process.env.ANGOLO ?? 'd3d11'}`, '--ignore-gpu-blocklist'] })
 let errori = 0
