@@ -56,13 +56,14 @@ export class Vela {
   }
   /** suolo(x, z): la neve nel sistema della vela, o null in volo. */
   aggiorna(s, D = 14, suolo = null) {
-    const P = this.p.array, F = this.fissi, R0 = FORMA.raggio, t = s.t, a = limita(s.a, 0, 1.1), bassa = 1 - liscio(0.02, 0.5, s.su), ang = (1 - s.su) * PI / 2, ca = cos(ang), sa = sin(ang), rac = s.raccolta ?? 0, vivo = s.scuote ?? 0, tocca = s.su < 0.999 && suolo, disfa = s.sfatta ?? 0, SF = this.sfatti
+    const P = this.p.array, F = this.fissi, R0 = FORMA.raggio, t = s.t, a = limita(s.a, 0, 1.1), bassa = 1 - liscio(0.02, 0.5, s.su), ang = (1 - s.su) * PI / 2, ca = cos(ang), sa = sin(ang), rac = s.raccolta ?? 0, vivo = s.scuote ?? 0, tocca = s.su < 0.999 && suolo, apre = s.apre ?? 1, tesa = s.tesa ?? 1, disfa = s.sfatta ?? 0, SF = this.sfatti
     for (let col = 0, o = 0, i = 0; col < COL; col++) {
       const u = this.u[col], go = this.gobba[col], lato = u < 0 ? 0 : 1, fr = s.freni[lato] * liscio(0.05, 0.4, abs(u)), c = corda(u), chiude = s.chiusa > 0 && (u < 0 ? -1 : 1) === s.lato ? liscio(0.62 - s.chiusa * 0.9, 0.95 - s.chiusa * 0.5, abs(u)) * min(1, s.chiusa * 2.6) : 0
       const th = u * FORMA.arco * (1 - 0.05 * (1 - a)), st = sin(th), ct = cos(th), gonfio = a * (1 - 0.85 * chiude) * (1 + 0.018 * sin(t * 2.1 + u * 3)), onda = vivo * 0.05 * sin(t * 11 + u * 9), freccia = 0.30 * u * u, giu = chiude * 1.9
       for (let j = 0; j < NP; j++, i++, o += 3) {
         const q = PROFILO[j][0], h = PROFILO[j][1] * c * gonfio * (1 + 0.16 * go * (1 - q * 0.6)) + 0.028 * go * gonfio * (PROFILO[j][2] ? 1 : -1), dietro = max(0, (q - 0.68) / 0.32), tira = fr * 0.62 * dietro ** 1.4 * c * 0.42 + onda * dietro, r = R0 + h - tira
         let x = st * r * (1 - 0.42 * chiude), y = FORMA.alta - R0 + ct * r - giu, z = (q - 0.30) * c * (1 - 0.10 * fr * dietro) + freccia + chiude * 0.8
+        if (apre < 1) { const w = 1 - apre, grinza = sin(u * 58 + q * 3) * w; x = x * apre + 0.10 * w * sin(u * 23 + q * 9); z = z * (0.30 + 0.70 * apre) + 0.16 * grinza; y = (y - (1 - Math.abs(u)) * 0.5 * w + 0.5 * w * q + 0.12 * grinza * sin(t * 31 + u * 7)) * tesa } // si spalanca da un fagotto lungo, la stoffa sbatte
         if (s.su < 0.999) { // dietro alle spalle: ruota attorno al petto; in basso si adagia sulla neve, bordo di dietro verso chi parte
           const y1 = y * ca - z * sa * 0.9, z1 = y * sa + z * ca; y = y1; z = z1
           if (bassa > 0) { const k = i * 4, m = i * 3; let X = F[k], Z = 5.0 + (1 - q) * c * 0.94 + 0.35 * u * u, H = F[k + 1]; if (disfa) { X += (SF[m] - X) * disfa; H += (SF[m + 1] - H) * disfa; Z += (SF[m + 2] - Z) * disfa } const Y = suolo ? suolo(X, Z) + H : -1.2; x += (X - x) * bassa; z += (Z - z) * bassa; y += (Y - y) * bassa }

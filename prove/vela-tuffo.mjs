@@ -1,0 +1,32 @@
+// La vela aperta mentre si cade, in Node: a quote diverse, a pancia e di testa. Fisica vera del tuffo e del volo. node prove/vela-tuffo.mjs
+import * as THREE from 'three'
+import './mondo-vero.mjs'
+import { DiscesaLibera } from '../src/libero.js'
+import { misura } from '../src/comandi.js'
+import { serve } from '../src/parapendio-apre.js'
+import { Parapendio } from '../src/parapendio.js'
+import { vivo } from '../src/vivo.js'
+let ko = 0; const ok = (v, t) => { console.log(v ? '  ok ' : '  NO ', t); if (!v) ko++ }, { hypot, max, min } = Math
+document.body.classList ??= {}; document.body.classList = { add() {}, remove() {}, contains: () => false, toggle() {} }; document.body.dataset ??= {}
+const fatti = []; vivo.su('parapendio', (e) => fatti.push(e))
+function scena(alto, { attrezzo = 'sci', record = { parapendio: { vela: 1, piegata: 1 } }, pende = 0.12 } = {}) {
+  const altezza = (x, z) => (z > 0 ? alto + z * 0.25 : z > -4 ? alto + (alto * z) / 4 : (z + 4) * pende), M = { altezza, grezza: altezza, fresca: 0, min: [-9000, -9000], max: [9000, 9000], urto: () => null, gelo: () => 0, normale: () => new THREE.Vector3(0, 1, 0), M: { rifugi: [] }, impianti: [], piste: { vicina: (x, z, o = {}) => Object.assign(o, { margine: 5, tx: 0, tz: -1, lat: 0, w: 60, nulla: true }) }, cielo: { h: 11, nome: 'sereno', notte: 0, T: {}, sole: { x: 0.4, y: 0.6, z: 0.6 } }, mezzi: { puo: null, q: null, cannone: { e: null }, tasti() {}, usa() {}, cartello() {}, segno: () => '', colCorpo() {} } }
+  const avvisi = [], R = { M, scena: new THREE.Scene(), soffio: () => [0, 0, 0], neve: null, caso: () => 0.6, A: { record, salva() {}, avviso: (t) => avvisi.push(t), moneta() {} } }, P = new Parapendio(R), d = new DiscesaLibera(M), giro = { mezzo: null, d }; Object.assign(d, { trattieni: false, attrezzo, guardia: 'regular', cade: true, immune: 0, aiuto: 0 }); d.metti(0, 6, 0); d.v = 11
+  const S = R.S = { d, giro, m: null }, k = { d, interagisce: true }, passo = (premi = [], L = { x: 0, y: 0 }, dt = 1 / 60) => { const m = S.m = misura({ x: d.aria ? L.x : 0, y: d.aria ? L.y : 0 }, d, { t: 0, carica: 0 }); M.mezzi.tasti(L, new Set(premi), new Set(premi), new Set()); if (giro.mezzo) giro.mezzo.passo(dt, m); else d.passo(m, dt); d.eventi.length = 0; k.interagisce = !giro.mezzo && !d.aria && !d.caduta; P.mondo(dt, k) }
+  return { P, d, giro, M, R, avvisi, passo, h: () => d.y - altezza(d.x, d.z) }
+}
+/** Si cade e si apre quando si è a `quota` metri; torna com'è andata. */
+function apre(alto, quota, { leva = 0, dt = 1 / 60, attrezzo, pende } = {}) {
+  const s = scena(alto, { attrezzo, pende }), { P, d } = s, L = { x: 0, y: leva }; let t = 0; for (; t < 30 && !(d.tuffo && s.h() <= quota); t += dt) { s.passo([], L, dt); if (d.caduta) return { s, prima: true } } const giu = -d.vy, che = P.aperta, V = []; fatti.length = 0; s.passo(['usa'], L, dt); if (P.fase !== 'apre') return { s, che, giu, no: true }
+  let v = P.volo, u = { x: v.x, y: v.y, z: v.z }, scatto = 0, gm = 0, frena = null, dura = 0; for (t = 0; t < 40 && P.fase === 'apre'; t += dt) { s.passo([], L, dt); const w = [v.x - u.x, v.y - u.y, v.z - u.z]; if (V.length) scatto = max(scatto, hypot(...w.map((q, i) => q - V.at(-1)[i])) / dt / dt); V.push(w); u = { x: v.x, y: v.y, z: v.z }; gm = max(gm, P.ap?.g ?? 0); dura += dt }
+  return { s, che, giu, gm, scatto, dura, resta: s.h(), fase: P.fase, caduta: !!d.caduta, vy: v.vy }
+}
+console.log('\nQuote diverse'); for (const [nome, leva] of [['a pancia', 0], ['di testa', 1]]) { const righe = []; for (const q of [25, 45, 60, 80, 110, 150]) { const r = apre(330, q, { leva }); righe.push([q, r]); console.log(`   ${nome}, da ${q} m a ${r.giu.toFixed(0)} m/s (${r.che}): ${r.caduta ? 'si cade male' : `vola a ${r.resta.toFixed(0)} m, in ${r.dura.toFixed(2)} s`}, strappo ${r.gm.toFixed(1)} g`) }
+  ok(righe.every(([, r]) => !r.no), `${nome}: la vela si apre sempre quando la si tira`); ok(righe.every(([, r]) => r.che !== 'tempo' || !r.caduta), 'quando il gioco dice «in tempo», ci si salva'); ok(righe.some(([, r]) => r.caduta) && righe.some(([, r]) => !r.caduta), 'in basso non fa in tempo, in alto sì'); const [, a] = righe.at(-1); ok(a.dura > 1.3 && a.dura < 2.2 && a.gm > 2 && a.gm < 7.5, `apertura credibile: ${a.dura.toFixed(2)} s, ${a.gm.toFixed(1)} g`); ok(a.scatto < 9.81 * 8, `la velocità non fa scatti: al più ${(a.scatto / 9.81).toFixed(1)} g fra due fotogrammi`) }
+{ const r = apre(330, 110, { dt: 1 / 30 }), q = apre(330, 110); ok(Math.abs(r.resta - q.resta) < 4, `uguale a 30 e 60 fotogrammi: ${r.resta.toFixed(0)} e ${q.resta.toFixed(0)} m`) } { const r = apre(330, 120, { attrezzo: 'tavola' }); ok(!r.no && !r.caduta, `con la tavola: vola a ${r.resta?.toFixed(0)} m`) }
+console.log('\nLa vela è tua'); { const s = scena(330, { record: {} }); for (let i = 0; i < 1500 && !s.d.tuffo; i++) s.passo(); for (let i = 0; i < 60; i++) s.passo(); ok(s.d.tuffo && !s.P.aperta, 'senza averla guadagnata, in tuffo non si offre'); s.passo(['usa']); ok(!s.P.fase, 'e il tasto non fa niente') }
+{ const r = apre(330, 150, { pende: 0.03 }), { s } = r, { P, d } = s; ok(s.avvisi.includes('Vela pronta: aprila!'), 'avviso mentre si è in tempo'); for (let i = 0; i < 60 * 200 && P.volo.fase === 'vola' && P.fase; i++) s.passo(P.volo.h < 3 ? ['salto'] : []); const a = fatti.find((e) => e.stato === 'atterra'); ok(a && a.come !== 'brutto', `poi si vola e si atterra come sempre: ${a?.come}, dopo ${a?.durata?.toFixed(0)} s`)
+  ok(!s.R.A.record.parapendio.piegata, 'dopo il volo è da ripiegare'); for (let i = 0; i < 90; i++) s.passo(); s.passo(['usa']); for (let i = 0; i < 300 && P.fase; i++) s.passo(); ok(!P.fase && s.R.A.record.parapendio.piegata === 1 && !s.giro.mezzo, `raccolta da fermi torna nello zaino: «${s.avvisi.at(-1)}»`) }
+{ const s = scena(330, { record: { parapendio: { vela: 1, piegata: 0 } } }), { P, d } = s; for (let i = 0; i < 1500 && !d.tuffo; i++) s.passo(); for (let i = 0; i < 80; i++) s.passo(); ok(d.tuffo && !P.aperta, 'non ripiegata: in tuffo non si apre'); d.metti(0, -900, 0); d.v = 0; d.tuffo = d.caduta = null; P.R.S.d.passo = () => null; for (let i = 0; i < 5; i++) { d.v = 0; d.aria = 0; s.passo() } ok(P.sfusa, 'da fermi si offre di ripiegarla'); s.passo(['usa']); for (let i = 0; i < 300 && P.fase; i++) s.passo(); ok(s.R.A.record.parapendio.piegata === 1, 'ripiegata') }
+ok(serve(34) < 60 && serve(62) < 120, `metri che servono: ${serve(34).toFixed(0)} a pancia, ${serve(62).toFixed(0)} di testa`)
+console.log(ko ? `\n${ko} NO` : '\ntutto bene'); process.exit(ko ? 1 : 0)
