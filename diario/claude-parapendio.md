@@ -76,7 +76,7 @@ Visti in partita: vela stesa, tirata e corsa sugli sci, stacco, posa seduta, man
 
 ## Sesto volo nel gioco vero (giro 52562982102, ramo 123be7c6): un «no»
 - **Visto in partita**: dopo l'urto e dopo la caduta il corpo è intero; maniche giuste in tutte le scene (erano nere per i numeri rotti lasciati dalla caduta a fine volo lungo, che viene prima); tocco morbido, vela a terra, raccolta.
-- **No**: il volo lungo arriva accanto al bersaglio ma tocca inclinato di 33 gradi e cade: chi pilota nella prova schivava un sasso all'ultimo. Ora sotto i 2,5 m sta dritto, e i bersagli preferiscono prati senza sassi attorno. In Node 24 arrivi su 24 in piedi, dai sei prati veri; prima uno cadeva.
+- **No**: il volo lungo arriva accanto al bersaglio ma tocca inclinato di 33 gradi e cade: chi pilota nella prova schivava un sasso all'ultimo. Ora vicino a terra non schiva più di colpo e raddrizza, e i bersagli preferiscono prati senza sassi attorno. In Node, dai sei prati veri con quattro venti: 23 voli su 24 finiti in piedi; uno (prato 2, vento 3) urta un ostacolo. Chi pilota è della prova, non del gioco: **va rivisto in un volo vero**.
 - **Tratto M**: dopo la foto «cima», in «mezza-valle» e «paese» zero chiamate di disegno e foto nere, senza errori scritti: la scheda grafica quasi certamente è persa lì.
 - **Resta**: da due prati (1 e 3) il bersaglio scelto è spesso troppo lontano, si atterra bene ma altrove.
 
