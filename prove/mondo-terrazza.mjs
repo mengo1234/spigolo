@@ -127,7 +127,9 @@ async function osserva(copione) {
     const tela=r.domElement
     if (r.getContext().isContextLost() || tela.width!==1600 || tela.height!==900 ||
       qualita.livello!=='ultra' || s.ingrandita || s.ingrandisce!=='spento' ||
-      !g.pronto || window.posto.scena.gruppo!==g) throw Error('Scena, contesto o profilo cambiati')
+      !g.pronto || window.posto.scena.gruppo!==g) throw Error('Scena, contesto o profilo cambiati '+JSON.stringify({
+          perso:r.getContext().isContextLost(),w:tela.width,h:tela.height,livello:qualita.livello,
+          ingrandita:s.ingrandita,modo:s.ingrandisce,pronto:g.pronto,stessoGruppo:window.posto.scena.gruppo===g}))
     const sonda=document.createElement('canvas')
     sonda.width=32
     sonda.height=18
