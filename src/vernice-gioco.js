@@ -64,7 +64,7 @@ export class VerniceInGioco {
   tuo(da, gamba, R, c) {
     const m = this.mia ??= this.tuta?.(), F = m?.material.userData.schizzi; if (!F) return false; const g = m.geometry, D = g.attributes.disegno, N = g.attributes.normal, x = -Math.sin(da), z = Math.cos(da), h = gamba ? 0.25 + 0.45 * Math.random() : 1 + 0.35 * Math.random(), lato = (Math.random() - 0.5) * 0.3; let i0 = -1, voto = -1e9
     for (let i = 0; i < D.count; i += 3) { const w = D.getW(i); if (gamba ? w > 0.5 : w < 0.5 || w > 1.5) continue; const v = N.getX(i) * x + N.getZ(i) * z - Math.abs(D.getY(i) - h) * 5 - Math.abs(D.getX(i) * z - D.getZ(i) * x - lato) * 2; if (v > voto) { voto = v; i0 = i } }
-    if (i0 >= 0) F.metti({ x: D.getX(i0), y: D.getY(i0), z: D.getZ(i0) }, R, c, R * 1.2); return i0 >= 0
+    if (i0 >= 0) F.metti({ x: D.getX(i0), y: D.getY(i0), z: D.getZ(i0) }, R, c, R * 1.2, { x: N.getX(i0), y: N.getY(i0), z: N.getZ(i0) }); return i0 >= 0
   }
   miei(dt, d) {
     const F = this.mia?.material.userData.schizzi; if (F) F.U.vernOra.value = this.V.t; if (!d) return; this.dopoMio = Math.max(0, (this.dopoMio ?? 0) - dt); if (this.dopoMio > 0) return; const rotta = d.rotta ?? 0, y0 = d.y ?? this.quota(d.x, d.z)
