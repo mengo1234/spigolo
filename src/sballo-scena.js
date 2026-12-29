@@ -237,7 +237,7 @@ class Sballata {
     if (S.giro.salita) { if (F.attiva) this.lascia(); return } if (this.fraPoco > 0) { this.fraPoco -= dt; if (this.pronto) this.accendi() } else if (!this.pronto && (this.roba || this.tappa)) this.vesti(); this.attorno(dt); this.venditori(dt); this.ritocco(d); this.sballo.leggero = this.leggero
     if (F.attiva) {
       const solo = F.ora.nome === 'fuma', m = this.minori(d); if (d.caduta || d.aria) { if (solo && F.stato.canna === null && !this.o.canna.accesa) this.B.mezza = Math.max(this.B.mezza, 1); this.lascia() } else if (solo && (d.v > PIANO + 1.5 || m < 26 || this.H.dialogo || this.vita?.locanda.attiva || this.vita?.aperto.attiva)) { if (m < 26) this.A.voce?.di?.('Ci sono dei bambini. La metto via', { forza: true }); this.viaDiQui('nascondi') } else if (!this.H.dialogo && this.scambio) this.lascia()
-      if (this.scambio) { d.v = 0; d.trattieni = true } else if (F.attiva && d.v < 1) d.trattieni = d.v < 0.4 && !(S.m?.spinta > 0.3) ? d.trattieni : d.trattieni
+      if (this.scambio) { d.v = 0; d.trattieni = true } else if (F.attiva && d.v < 0.8 && !(S.m?.spinta > 0.3)) d.trattieni = true /* chi si è fermato a fumare non scivola via */
     }
     if (this.o) this.fatti(dt); if (this.visoVia) { const Y = this.scena.tu.viso; if (Y?.fermo) { Y.altrove = false; this.visoVia = 0 } } if (F.attiva || this.visoVia) this.scena.tu.viso?.passo(dt); this.occhi(dt)
     if (this.pali && (!F.attiva || F.stato.bastoni === 0 && F.t > 1 || lontani(this.palo, d) > 1.2)) { this.pali.removeFromParent(); this.pali = null }

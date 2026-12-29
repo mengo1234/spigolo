@@ -36,33 +36,32 @@ export function sano(o) {
 
 // ───────── dove si mettono: una radura appartata, in vista della pista ma lontana da tutto quello dove passano bambini, famiglie e scuole
 /** Metri dal bordo delle piste (ci scendono le famiglie e la scuola), dai rifugi (tavoli, terrazze) e dalle stazioni. */
-export const LONTANO = { piste: 63, case: 82, stazioni: 75, sentieri: 50, massimo: 390 }
+export const LONTANO = { piste: 63, case: 82, stazioni: 75, sentieri: 50, vie: 38, massimo: 390 }
 /** I posti buoni, trovati una volta per tutte da `defilato` (node prove/sballo-posti.mjs tabella): rifugio → x, z, verso, e da dove si arriva. In paese no: ci sono bambini per strada. */
 export const POSTI = {
-  'Flecknerhütte': [-1413.48, 1059.48, -1.4, -1488.33, 1046.28],
-  'Enzianhütte': [-437.01, 1349.86, 0.7, -392.01, 1296.24],
-  'Kalcheralm': [1061.77, 495.76, -2.44, 1018.7, 547.08],
-  'Wasserfaller Alm': [-514.37, 961.91, -2.27, -567.99, 1006.9],
-  'Panorama-Hütte': [1533.22, 1032.74, -1.75, 1414.06, 1053.75],
-  'Saxnerhütte': [-900.37, 394.85, -2.79, -925.34, 463.45],
-  'Bergrestaurant Rinneralm': [446.21, 488.82, -2.27, 385.7, 539.6],
-  'Midls Kostn': [-283.07, -1131.89, 2.62, -237.57, -1053.08],
-  'Waldhütte': [-63.42, 323.42, -2.09, -124.04, 358.42],
+  'Flecknerhütte': [-1413.48, 1059.48, -1.75, -1503.1, 1075.28],
+  'Enzianhütte': [-361.48, 1377.35, 0.87, -303.26, 1328.5],
+  'Kalcheralm': [1463.93, 307.89, -2.27, 1387.32, 372.17],
+  'Wasserfaller Alm': [-689.16, 473.81, 2.79, -646.75, 590.33],
+  'Saxnerhütte': [-900.37, 394.85, -2.44, -962.72, 469.16],
+  'Bergrestaurant Rinneralm': [61.69, 294.88, 2.62, 113.19, 384.08],
+  'Midls Kostn': [-308.12, -1080.4, 2.44, -263.12, -1026.77],
+  'Waldhütte': [93.76, 282.27, 2.79, 122.83, 362.14],
 }
 const SEG = new WeakMap(), tratti = (P) => { let L = SEG.get(P); if (!L) { L = [...new Set([...P.celle.values()].flat())]; SEG.set(P, L) } return L }
 /** Metri dal bordo della pista più vicina, senza limite di distanza (Piste.vicina oltre una sessantina di metri non cerca più). */
 export function dallePiste(piste, x, z, L = tratti(piste)) { let m = 1e9; for (const s of L) { const dx = x - s.ax, dz = z - s.az, t = Math.min(s.L, Math.max(0, dx * s.tx + dz * s.tz)), d = Math.hypot(dx - s.tx * t, dz - s.tz * t) - (s.w + (s.cala ?? 0) * t) / 2; if (d < m) m = d } return m }
-/** Il posto di un venditore vicino al rifugio c, o null. evita: [[x, z], …] punti dove si sa che passano bambini (i sentieri a piedi). Fuori anche dalla neve ammucchiata attorno ai muri. */
-export function defilato(mondo, c, { evita = [] } = {}) {
+/** Il posto di un venditore vicino al rifugio c, o null. evita: [[x, z], …] punti dove si sa che passano bambini (i sentieri a piedi). vie: i punti dei percorsi segreti, coi loro archi e lanterne. Fuori anche dalla neve ammucchiata attorno ai muri. */
+export function defilato(mondo, c, { evita = [], vie = [] } = {}) {
   const M = mondo.M, [cx, cz] = c.p, vicini = tratti(mondo.piste).filter((s) => Math.hypot(s.ax + s.tx * s.L / 2 - cx, s.az + s.tz * s.L / 2 - cz) < LONTANO.massimo + 90 + s.L / 2), case_ = M.rifugi.map((q) => q.p), stazioni = M.impianti.flatMap((i) => [i.valle, i.monte]), P = {}; let meglio = null
   const alberi = [...(mondo.alberiRilevati?.(cx - LONTANO.massimo, cz - LONTANO.massimo, 2 * LONTANO.massimo) ?? [])], celle = new Map(); for (const [x, z] of alberi) { const k = Math.floor(x / 6) * 65536 + Math.floor(z / 6); (celle.get(k) ?? celle.set(k, []).get(k)).push([x, z]) }
   const albero = (x, z) => { let m = 9; const i = Math.floor(x / 6), j = Math.floor(z / 6); for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) for (const [u, v] of celle.get((i + a) * 65536 + j + b) ?? []) m = Math.min(m, Math.hypot(u - x, v - z)); return m }
   for (let l = LONTANO.case; l < LONTANO.massimo && !(meglio && l / 60 > meglio.voto); l += 7) for (let a = 0, n = Math.round(l / 1.5); a < n; a++) {
-    const g = a / n * Math.PI * 2, x = cx + Math.sin(g) * l, z = cz - Math.cos(g) * l; if (case_.some(([u, v]) => Math.hypot(u - x, v - z) < LONTANO.case) || stazioni.some(([u, v]) => Math.hypot(u - x, v - z) < LONTANO.stazioni) || evita.some(([u, v]) => Math.hypot(u - x, v - z) < LONTANO.sentieri)) continue
+    const g = a / n * Math.PI * 2, x = cx + Math.sin(g) * l, z = cz - Math.cos(g) * l; if (case_.some(([u, v]) => Math.hypot(u - x, v - z) < LONTANO.case) || stazioni.some(([u, v]) => Math.hypot(u - x, v - z) < LONTANO.stazioni) || evita.some(([u, v]) => Math.hypot(u - x, v - z) < LONTANO.sentieri) || vie.some(([u, v]) => Math.hypot(u - x, v - z) < LONTANO.vie)) continue
     const h = mondo.altezza(x, z), storto = Math.hypot(mondo.altezza(x + 2, z) - mondo.altezza(x - 2, z), mondo.altezza(x, z + 2) - mondo.altezza(x, z - 2)) / 4; if (storto > 0.27) continue; const pianta = albero(x, z); if (pianta < 1.5 || mondo.urto(x, z)) continue
     let voto = l / 60 + storto * 9 + Math.abs(pianta - 2.6) * 0.25; if (meglio && voto >= meglio.voto) continue; const m = dallePiste(mondo.piste, x, z, vicini); if (m < LONTANO.piste) continue; voto += (m - LONTANO.piste) / 45; if (meglio && voto >= meglio.voto || mondo.paese && [0, 1, 2, 3, 4, 5, 6, 7].some((k) => [20, 40].some((r) => mondo.paese.occupato(x + Math.sin(k * 0.785) * r, z + Math.cos(k * 0.785) * r)))) continue
-    // da dove si arriva: una pista più in alto, scendendo, senza alberi in mezzo
-    let via = null; for (let i = 0; i < 36; i++) { const b = i * Math.PI / 18, u = Math.sin(b), v = Math.cos(b); let prima = h; for (let r = 4; r < 135; r += 3) { const X = x + u * r, Z = z + v * r, q = mondo.altezza(X, Z); if (q < prima - 0.5 || q - h > r * 0.5 + 1 || albero(X, Z) < 1.3 || mondo.urto(X, Z)) break; prima = Math.max(prima, q); if (r > LONTANO.piste && mondo.piste.vicina(X, Z, P).margine > 1.5) { if (q - h > r * 0.05 && (!via || r < via.r)) via = { r, u, v }; break } } }
+    // da dove si arriva: una pista più in alto, scendendo davvero (nella neve fresca col piano ci si ferma), senza alberi in mezzo
+    let via = null; for (let i = 0; i < 36; i++) { const b = i * Math.PI / 18, u = Math.sin(b), v = Math.cos(b); let prima = h; for (let r = 4; r < 135; r += 3) { const X = x + u * r, Z = z + v * r, q = mondo.altezza(X, Z); if (q < prima - 0.15 || r > 14 && q - h < r * 0.1 || q - h > r * 0.5 + 1 || albero(X, Z) < 1.3 || mondo.urto(X, Z)) break; prima = Math.max(prima, q); if (r > LONTANO.piste && mondo.piste.vicina(X, Z, P).margine > 1.5) { if (q - h > r * 0.17 && (!via || r < via.r)) via = { r, u, v }; break } } }
     if (via) meglio = { voto: voto + via.r / 90, x, z, rotta: Math.atan2(via.u, -via.v), arrivo: [x + via.u * via.r, z + via.v * via.r], c, nome: c.n, piste: m }
   }
   return meglio
