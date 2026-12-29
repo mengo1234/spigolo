@@ -98,3 +98,8 @@ Rosse anche senza le mie modifiche: cappucci-giacca, panca-calzoni (i calzoni en
 - Di testa la camera gira di lato di circa sessanta gradi e scende di quasi due metri, con calma. Sceglie la parte senza massi e alberi; se non ce n’è una resta dietro. Guarda sempre in basso, verso l’arrivo.
 - Chi arriva di testa nella neve fonda ci resta infilato, scalcia per circa un secondo e poi ricade. Sulla neve battuta cade come prima.
 - `prove/tuffo.mjs` controlla tutto questo.
+## Corpi di profilo: pancia degli uomini, petto e sedere delle donne
+
+- La pancia parte dallo sterno, è più piena in basso e sfuma sui fianchi; giacca e maglione le cadono sopra dritti fino all'orlo. Tre corporature diverse: robusto, pancia solo davanti, massiccio. Chi è già grosso non allarga anche le spalle oltre misura.
+- Le donne adulte hanno petto e sedere con volume vero, diversi da una persona all'altra, e la schiena rientra appena sopra il bacino. Bambini e ragazzi: tutto a zero, lo controlla `prove/figure-misure.mjs` su 600 minori.
+- Foto: `prove/corpi-foto.mjs`, su Linux. `prove/gente-insieme.mjs` da sola è verde; con altre prove pesanti insieme a volte uno scontro non avviene.
