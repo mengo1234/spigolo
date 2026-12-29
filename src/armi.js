@@ -54,7 +54,7 @@ export function cilindro(ox, oy, oz, dx, dy, dz, x, y, z, r, alto) {
 
 export class Armi {
   constructor({ mondo, suoni }) {
-    Object.assign(this, { M: mondo, suoni, zaino: [], arma: null, k: 0, premuto: false, dx: 0, dy: 0, sx: 0, sy: 0, attesa: 0, rinculo: 0, rinculoV: 0, voglia: 0, fiato: 1, mirato: null, t: 0, L: [], modelli: {}, dir: V(0, 0, -1), q: new THREE.Quaternion(), prepara: 0, vicini: [], uso: 'arma', maneggio: new ArmaInMano(), ric: null, kr: 0, kg: 0, spinta: 0, spintaV: 0 })
+    Object.assign(this, { M: mondo, suoni, zaino: [], arma: null, k: 0, premuto: false, dx: 0, dy: 0, sx: 0, sy: 0, attesa: 0, rinculo: 0, rinculoV: 0, voglia: 0, fiato: 1, mirato: null, t: 0, L: [], modelli: {}, dir: V(0, 0, -1), q: new THREE.Quaternion(), prepara: 0, vicini: [], uso: 'arma', maneggio: new ArmaInMano(), ric: null, kr: 0, kg: 0, spinta: 0, spintaV: 0, sale: 0, piega: 0, secca: 0, seccaV: 0 })
     this.T = [0, 1].map(() => ({ k: 0, p: V(), asse: V(0, 1, 0), polo: V() })); this.bocca = V(); this.versoLocale = V(0, 0, -1)
   }
   /** La prima volta che serve: mirino, vampa, bossoli. */
@@ -101,7 +101,7 @@ export class Armi {
     if(this.gruppo){this.gruppo.removeFromParent();this.gruppo.visible=false}
     this.arma=this.gruppo=this.mirato=null
     if(this.mirino)this.mirino.visible=false
-    this.k=this.kk=this.voglia=this.trattieni=this.scarica=this.rinculo=this.rinculoV=0
+    this.k=this.kk=this.voglia=this.trattieni=this.scarica=this.rinculo=this.rinculoV=this.sale=this.piega=this.secca=this.seccaV=0
     this.premuto=this.grilletto=false
   }
   esaurita() {
@@ -187,16 +187,16 @@ export class Armi {
     p.mani = [0, 1].map((i) => (this.T[i].k > .3 ? this.T[i].presa : p.mani?.[i])); p.spinge = 0; p.punta = null; p.uovo = (p.uovo ?? 0) * (1 - kg)
     if (kr) { const e = (a, b) => a + (b - a) * kr * (1 - this.kk * .4), giu = this.arma.id === 'pistola' ? 12 : 20; p.testaS = e(p.testaS ?? 0, -giu); p.testaG = e(p.testaG ?? 0, 5); p.giroSpalle = e(p.giroSpalle ?? 0, -9); p.bustoAvanti = e(p.bustoAvanti ?? 30, limita(p.bustoAvanti ?? 30, 18, 34)) } // un'occhiata alle mani, il busto resta sugli sci
     const yaw = this.sx / R, m = (a, b) => a + (b - a) * k
-    const colpo = Math.max(0, this.rinculo) * .45 + this.spinta // il rinculo passa dal calcio alla spalla e da lì al busto, che arriva dopo e torna piano
+    const colpo = Math.max(0, this.rinculo) * .45 + this.spinta + this.sale * .55 + this.secca * .06 // il rinculo passa dal calcio alla spalla e da lì al busto, che arriva dopo e torna piano
     p.inPiedi = (F) => this.inPiedi(F, k, kr * (1 - this.kk * .4), colpo, yaw)
-    p.giroSpalle = m(p.giroSpalle ?? 0, -34 - yaw * 0.62 - 19 * colpo); p.testaG = m(p.testaG ?? 0, yaw * 0.95 - 4); p.testaS = m(p.testaS ?? 0, -this.sy / R * 0.8 + (this.gruppo?.userData.calcio ? 1 : 9) + 5 * this.spinta); p.testaL = m(p.testaL ?? 0, this.arma.id === 'pistola' ? -3 : this.arma.id === 'neve' ? 6 : -15); p.bustoAvanti = m(p.bustoAvanti ?? 30, (this.arma.id === 'neve' ? 24 : 32) - 11 * colpo)
+    p.giroSpalle = m(p.giroSpalle ?? 0, -34 - yaw * 0.62 - 19 * colpo); p.testaG = m(p.testaG ?? 0, yaw * 0.95 - 4); p.testaS = m(p.testaS ?? 0, -this.sy / R * 0.8 + (this.gruppo?.userData.calcio ? 1 : 9) + 5 * this.spinta); p.testaL = m(p.testaL ?? 0, this.arma.id === 'pistola' || this.arma.id === 'vernice' ? -3 : this.arma.id === 'neve' ? 6 : -15); p.bustoAvanti = m(p.bustoAvanti ?? 30, (this.arma.id === 'neve' ? 24 : 32) - 11 * colpo)
   }
   /** A piedi il busto lo fa il passo (posa-piedi.js): qui si aggiunge quello di chi mira, prende il rinculo o si guarda le mani. */
   inPiedi(F, k, kr, colpo, yaw) {
     const m = (a, b) => a + (b - a) * k, piccola = this.arma.id === 'pistola', torce0 = Math.atan2(-F.fr[0], -F.fr[2]), pende0 = Math.asin(limita(-F.su[2], -1, 1)), lato = Math.asin(limita(F.su[0], -1, 1))
     const vuole = ((piccola ? -8 : -34) - yaw * .62 - 13 * colpo) * R, torce = m(torce0, limita(vuole, torce0 - 62 * R, torce0 + 62 * R)) - (Math.abs(torce0) < .9 ? 9 : 0) * R * kr /* sulla tavola il bacino resta di traverso: la schiena gira fin dove può */, pende = m(pende0, (7 - 10 * colpo) * R) + 5 * R * kr
     F.su = [Math.sin(lato), Math.cos(pende) * Math.cos(lato), -Math.sin(pende)]; F.fr = [-Math.sin(torce), -Math.sin(pende), -Math.cos(torce)]
-    F.te = [m(F.te[0], -this.sy / R * .8 + pende / R * .8 + 4 * this.spinta) - (piccola ? 14 : 24) * kr, m(F.te[1], torce / R + yaw) - 4 * kr, (piccola ? -4 : -17) * k]; F.te[0] = Math.max(-34, F.te[0] - (piccola ? 3 : 9) * k)
+    F.te = [m(F.te[0], -this.sy / R * .8 + pende / R * .8 + 4 * this.spinta) - (piccola ? 14 : 24) * kr, m(F.te[1], torce / R + yaw) - 4 * kr, (piccola || this.arma.id === 'vernice' ? -4 : -17) * k]; F.te[0] = Math.max(-34, F.te[0] - (piccola ? 3 : 9) * k)
   }
   /** Quanto sta dietro il petto un'arma appesa: contro la giacca, o sopra lo zaino che hai adesso (il punto dove lui lega gli sci). */
   fondo(tu, petto, fronte) {
@@ -216,8 +216,9 @@ export class Armi {
     let qM = this.qLocale; const indietro = V(0, 0, 1).applyQuaternion(qM), spalla = grossa ? petto.clone().addScaledVector(assS, 0.15).addScaledVector(su, 0.02).addScaledVector(fronte, 0.1) : petto.clone().addScaledVector(assS, 0.252).addScaledVector(su, 0.172).addScaledVector(indietro, -0.052) // il calcio si ferma sulla giacca, davanti alla spalla vera; preso dal petto, che è fermo: la spalla sale col braccio e i due si inseguirebbero
     const pM = spalla.clone().sub(U.calcio ? U.calcio.clone().applyQuaternion(qM) : V()).addScaledVector(indietro, this.rinculo * 0.042)
     const corto = U.calcio && U.calcio.z < .15 // senza calcio: due mani davanti, come la pistola ma più vicina
-    if (corto) pM.copy(petto).addScaledVector(assS, .1).addScaledVector(su, .125).addScaledVector(indietro, -.34 + .03 * this.rinculo)
-    if (U.calcio && !corto && !grossa) pM.addScaledVector(su, .038).addScaledVector(assS, -.035) // il calcio sale fino alla guancia: l'occhio sta dietro la canna
+    if (corto) pM.copy(petto).addScaledVector(assS, .1).addScaledVector(su, .125).addScaledVector(indietro, -.34 + .03 * this.rinculo + .03 * this.sale + .022 * this.secca).addScaledVector(su, .022 * this.sale)
+    if (U.calcio && !corto && !grossa && this.arma.id !== 'vernice') pM.addScaledVector(su, .038).addScaledVector(assS, -.035) // il calcio sale fino alla guancia: l'occhio sta dietro la canna
+    const bassa = this.arma.id === 'vernice'; if (bassa) pM.copy(petto).addScaledVector(assS, .2).addScaledVector(su, -.14).addScaledVector(indietro, -.22 + .042 * this.rinculo) // il serbatoio sta sopra: imbracciata sotto l'ascella resta sotto il mento, e l'occhio è libero
     if(this.arma.id==='pistola')pM.copy(petto).addScaledVector(assS,.065).addScaledVector(su,.095).addScaledVector(indietro,-.49+.035*this.rinculo)
     if (kr > 0) { // per ricaricare: la canna in alto a sinistra, il calcio sotto l'ascella, il fianco che serve girato verso la mano
       const corta = this.arma.id === 'pistola' || corto, W = this.maneggio, apre = this.quantoAperto ?? 0, av = fronte.clone().multiplyScalar(corta ? .86 : .74).addScaledVector(su, (corta ? .42 : .5) - apre * .25).addScaledVector(assS, corta ? -.28 : -.45).normalize(), z2 = av.clone().negate(), x2 = V().crossVectors(su, z2).normalize(), y2 = V().crossVectors(z2, x2)
@@ -262,7 +263,7 @@ export class Armi {
     const A = this.arma && ARMI[this.arma.id]
     const puo = A && !d.caduta && !d.trick && !this.bloccate, mira = puo && this.miraOra
     this.k = limita(this.k + (mira ? dt / (this.svelta ? 0.24 : 0.4) : -dt / (this.svelta ? 0.32 : 0.5)), 0, 1); this.kk = liscio(0, 1, this.k)
-    this.rinculoV += (-260 * this.rinculo - 23 * this.rinculoV) * dt; this.rinculo += this.rinculoV * dt; this.scuote(d, dt)
+    this.rinculoV += (-260 * this.rinculo - 23 * this.rinculoV) * dt; this.rinculo += this.rinculoV * dt; this.scuote(d, dt); this.riprende(dt, A?.raffica && this.attesa > -.1)
     this.fiato = limita(this.fiato + (mira ? -dt / 7 : dt / 5), 0, 1) // il rallentatore è una riserva: finita quella si mira a tempo pieno
     const f = this.svelta && this.k > 0.3 ? 1 - Math.exp(-dt * 45) : Math.min(1, dt * 11); this.sx += ((mira ? this.dx * 0.98 : 0) - this.sx) * f; this.sy += ((mira ? this.dy * 0.44 : 0) - this.sy) * f
     this.tirato = Math.max(0, (this.tirato ?? 0) - dt); this.caldo = Math.max(0, (this.caldo ?? 0) - dt * 2.4); if (this.resto) this.resto.t += dt; if (this.cambio) { this.cambio.t += dt; if (this.cambio.t > 1.15) this.cambio = null }
@@ -285,7 +286,7 @@ export class Armi {
     } else this.mirato = null
     // nello spazio dello sciatore (l'inclinazione è quella del quadro prima)
     const inv = (this.inv ??= new THREE.Quaternion()).copy(scena.tu.gruppo.quaternion).invert(), l = this.versoLocale.copy(v).applyQuaternion(inv), su = V(0, 1, 0).applyQuaternion(inv), z = l.clone().negate(), x = V().crossVectors(su, z).normalize()
-    this.qLocale = this.q.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, V().crossVectors(z, x), z)); if (this.rinculo) this.q.multiply(new THREE.Quaternion().setFromAxisAngle(V(1, 0, 0), this.rinculo * 0.2))
+    this.qLocale = this.q.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, V().crossVectors(z, x), z)); { const su = this.rinculo * .2 + this.sale * .2 + this.secca * .05; if (su) this.q.multiply(new THREE.Quaternion().setFromAxisAngle(V(1, 0, 0), su)).multiply(new THREE.Quaternion().setFromAxisAngle(V(0, 1, 0), -this.sale * this.piega * .1)) } // la canna si alza facendo perno sul polso, e tira un po' di lato
     const m = this.mirino, q = this.mirato, tutto = A?.cadenza ?? 1; m.visible = !!q && this.k > 0.01
     if (m.visible) { m.position.set(q.x, q.y, q.z).lerp(o, 0.02); const vivo = q.tipo && !['neve', 'albero', 'muro'].includes(q.tipo); m.metti({ k: liscio(0.45, 0.9, this.k), apre: (A?.pallini > 1 ? 0.26 : 0.10) + 0.10 * limita(d.v / 16, 0, 1) + 0.34 * Math.max(0, this.rinculo) + 0.30 * (1 - this.kk) - 0.04 * (this.aiutoK ?? 0), carica: this.ric ? limita(this.maneggio.t / this.ric.S.durata, 0, .999) : this.colpoN && this.attesa > 0 ? limita(1 - this.attesa / tutto, 0, 0.999) : 1, modo: q.fermo ? 2 : A?.pallini > 1 ? 1 : 0, chi: q.fermo ? 'vietato' : vivo ? 'nemico' : 'libero' }, dt) }
     if (A.getto) return this.spruzza(S, dt, scena, o, v, A, puo)
@@ -295,7 +296,7 @@ export class Armi {
   spruzza(S, dt, scena, o, v, A, puo) {
     const a = this.arma, esce = puo && !this.ric && caricati(a) > 0 && (this.grilletto || this.voglia > .9) && this.k > .86 && this.kr < .15 && !this.mirato?.fermo
     if (!esce) { if (this.spruzzo) { this.spruzzo = null; this.getto?.(null); this.mostra?.() } return }
-    const U = this.gruppo.userData, b = this.bocca.copy(U.bocca ?? V(0, .05, -.4)); this.gruppo.localToWorld(b); this.trattieni = .8; this.tirato = .1; this.rinculoV += dt * 9 * (.6 + .8 * Math.random())
+    const U = this.gruppo.userData, b = this.bocca.copy(U.bocca ?? V(0, .05, -.4)); this.gruppo.localToWorld(b); this.trattieni = .8; this.tirato = .1; this.rinculoV += dt * 22 /* il getto spinge sempre uguale: si vede l'arma premuta contro il fianco */
     this.goccia = (this.goccia ?? 0) + dt * 30; const n = Math.min(Math.floor(this.goccia), caricati(a)); this.goccia -= n; a.dentro = caricati(a) - n; a.colpi -= n; if (n && !(a.colpi % 10)) this.mostra?.()
     const q = this.spruzzo ??= { bocca: V(), dir: V() }; q.bocca.copy(b); q.dir.copy(v); q.dt = dt; q.quanta = n; q.lontano = A.lontano; q.vx = Math.sin(S.d.rotta) * S.d.v; q.vz = -Math.cos(S.d.rotta) * S.d.v; this.getto?.(q); if (a.colpi <= 0) { this.getto?.(null); this.spruzzo = null; this.scarica = 1.1 }
   }
@@ -309,6 +310,17 @@ export class Armi {
     if (this.aiutoK > 0.01 && this.versoAiuto && meglio) { v.x += (meglio[0] - v.x) * this.aiutoK; v.y += (meglio[1] - v.y) * this.aiutoK; v.z += (meglio[2] - v.z) * this.aiutoK; v.normalize() }
   }
 
+  /** Un colpo parte: la spinta va nell'arma e nella spalla. Con le raffiche ogni colpo dà una botta secca, e quello che spalla e polsi non riprendono in tempo si somma: la canna sale. */
+  calcia(A) {
+    this.rinculoV += 15 * A.calcio; this.spintaV += 5.5 * A.calcio; if (!A.raffica) return
+    const f = .82 + .36 * Math.abs(Math.sin((this.colpoN ?? 0) * 2.4)); this.seccaV += 96 * f; this.sale += .17 * (1 - this.sale); this.piega += (Math.sin((this.colpoN ?? 0) * .7) * .5 + .3 - this.piega) * .3; this.spintaV += 1.3 * f
+  }
+  /** Fra un colpo e l'altro: la botta secca torna in un attimo, la canna salita la riportano giù i polsi quando si lascia il grilletto. */
+  riprende(dt, tiene) {
+    if (!this.sale && !this.secca && !this.seccaV) return
+    for (let n = Math.ceil(dt / .004), h = dt / n; n--;) { this.seccaV += (-2300 * this.secca - 70 * this.seccaV) * h; this.secca += this.seccaV * h }
+    this.sale *= Math.exp(-dt * (tiene ? .9 : 5.5)); if (this.sale < .002 && Math.abs(this.secca) + Math.abs(this.seccaV) < .01) this.sale = this.secca = this.seccaV = this.piega = 0
+  }
   /** La botta alla camera: su e indietro di scatto, un filo di lato, poi torna. La legge scena.js (scuoti), dopo che l'inquadratura si è fermata. */
   scuote(d, dt) {
     const B = this.botta ??= { su: 0, gira: 0, dietro: 0, vs: 0, vg: 0, vd: 0 }; if (!B.vs && !B.su && !B.dietro) { d.botta = null; return }
@@ -354,7 +366,7 @@ export class Armi {
     const id = this.arma.id, sp = scena.fxAp.sp, d = S.d, U = this.gruppo.userData, bocca = this.bocca.copy(U.bocca ?? V(0, 0.05, -0.8)); if (U.doppia) bocca.x += (this.arma.canna ? 1 : -1) * U.doppia; this.gruppo.localToWorld(bocca)
     this.arma.dentro = caricati(this.arma) - 1; this.arma.colpi--; this.arma.canna = (this.arma.canna + 1) % (A.canne ?? 1); this.attesa = A.cadenza; this.tirato = .13; this.caldo = Math.min(1, this.caldo + (A.raffica ? .16 : 0));
     const C = ciclo(id); if (C) this.maneggio.parte(C, id, this.gruppo); this.colpoN = (this.colpoN ?? 0) + 1
-    this.rinculoV += 15 * A.calcio; this.spintaV += 5.5 * A.calcio; { const B = this.botta; B.vs += 0.62 * A.calcio; B.vd += 1.9 * A.calcio; B.vg += caso(0.16, 0.34) * A.calcio * (Math.random() < 0.5 ? -1 : 1) } d.scossa = Math.min(1, (d.scossa ?? 0) + 0.32 * A.calcio); d.v *= 1 - 0.02 * A.calcio
+    this.calcia(A); { const B = this.botta; B.vs += 0.62 * A.calcio; B.vd += 1.9 * A.calcio; B.vg += caso(0.16, 0.34) * A.calcio * (Math.random() < 0.5 ? -1 : 1) } d.scossa = Math.min(1, (d.scossa ?? 0) + 0.32 * A.calcio); d.v *= 1 - 0.02 * A.calcio
     const vx = Math.sin(d.rotta) * d.v, vz = -Math.cos(d.rotta) * d.v
     if (A.palle) {
       this.suoni.neve(); const q = this.mirato, l = Math.min(60, q?.t ?? 30), vel = 34, t = l / vel; this.palla?.({ x: bocca.x, y: bocca.y, z: bocca.z, vx: v.x * vel + vx * 0.3, vy: v.y * vel + 4.9 * t, vz: v.z * vel + vz * 0.3 })
