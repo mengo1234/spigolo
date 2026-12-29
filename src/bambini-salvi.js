@@ -188,6 +188,7 @@ export function cedi(m, L, dt) {
   for (let giro = 0; giro < 3; giro++) for (const k of L) {
     const dx = k.x - m.x, dz = k.z - m.z, d = Math.hypot(dx, dz) || 1e-3, R = (m.raggio ?? 0.4) + (k.r ?? 0.45) + 0.25, nx = dx / d, nz = dz / d, gap = d - R, chiude = (m.vx - k.vx) * nx + (m.vz - k.vz) * nz; if (chiude <= 0) continue
     const max = gap <= 0 ? 0 : Math.min(Math.sqrt(2 * a * gap), gap / Math.max(dt, 1e-3)); if (chiude <= max) continue
+    { const ux = m.vx - k.vx, uz = m.vz - k.vz; if (gap > 0 && Math.abs(dx * uz - dz * ux) / (Math.hypot(ux, uz) || 1) > R + 0.35 + 0.04 * d) continue } // gli passa di lato, e largo: niente freno
     const via = chiude - max; m.vx -= nx * via; m.vz -= nz * via; tolto += via // resta la parte di traverso: scivola di lato
   }
   if (tolto) { const v = Math.hypot(m.vx, m.vz); if (v > v0) { m.vx *= v0 / v; m.vz *= v0 / v } } void vx0; void vz0; return tolto
@@ -195,7 +196,7 @@ export function cedi(m, L, dt) {
 
 /** Lo stesso per chi scia o ha la tavola: `d` è lo sciatore (x, z, rotta, v). Lo fa curvare e frenare, mai cadere. Torna vero se è servito. */
 export function devia(d, L, dt) {
-  const r = d.moto !== undefined && d.attrezzo === 'tavola' ? d.moto : d.rotta, m = { x: d.x, z: d.z, vx: Math.sin(r) * d.v, vz: -Math.cos(r) * d.v, raggio: 0.4, frena: 10 }; if (!cedi(m, L, dt)) return false
+  const r = d.caduta?.direzione ?? (d.moto !== undefined && d.attrezzo === 'tavola' ? d.moto : d.rotta), m = { x: d.x, z: d.z, vx: Math.sin(r) * d.v, vz: -Math.cos(r) * d.v, raggio: 0.4, frena: 10 }; if (!cedi(m, L, dt)) return false
   d.v = Math.hypot(m.vx, m.vz); if (d.v > 0.3) { const g = gira(Math.atan2(m.vx, -m.vz) - r); d.rotta += g; if (d.moto !== undefined) d.moto += g } return true
 }
 

@@ -4,7 +4,7 @@
 - **Visto in partita:** avvicinamento, blocco, insistenza, spalle e amici (giro Mac 52408258050). **Non visti in partita:** memoria, attesa di chi parla, bambini in salvo, scuola, famiglia, pericolo e i passi corti: la prova sul PC è stata tolta dalla fila prima di partire.
 - **Memoria:** fatta, prove Node giuste; mancano le foto e l'aggancio in `main.js`.
 - **Attesa di chi parla:** fatta, prove Node giuste; mancano le foto e chi apre il discorso.
-- **Bambini in salvo:** fatti, prove Node giuste; mancano le foto e gli agganci. Finché non ci sono, in partita i bambini possono ancora cadere.
+- **Bambini in salvo:** fatti, prove Node giuste; mancano le foto e gli agganci.
 - **Prossimo passo:** una prova sul PC con `prove/spigolo-prossimita.mjs`, filtro `^(parla|memoria|salvi-.*|scuola|famiglia|colpo-vicino)$`; guardare, correggere, poi gli agganci qui sotto.
 
 ## La gente si ricorda di te (`src/memoria-incontri.js`)
@@ -18,17 +18,14 @@ Oggi con chi passeggia in paese non si parla ancora: serve chi apre il discorso 
 Prevede la strada di chi arriva fino a 3,4 secondi prima. Il bambino corre dal grande; poi mano, braccio, dietro di lui o dietro un riparo, secondo tempo, distanza, taglia, carattere, mani libere e ultima scelta. Chi è solo va dall'adulto più vicino o si toglie da sé. Dopo, il grande ti fa segno di smettere e se ne ricorda. Al terzo spavento in due minuti e mezzo `senzaBambini(P, x, z)` dice di non farne nascere lì per dieci minuti e parte l'avviso `bambini-spaventati` con fase `chiama`.
 Se il tempo non basta, `cedi` (mezzi) e `devia` (sci, tavola) tolgono la velocità che porterebbe addosso: niente colpi, niente cadute.
 
-### Buchi della protezione di oggi
-- `scontro.js` `persona` e `urti.js` `travolge`: bambini, allievi e maestro presi in pieno **ruzzolano a terra** (`ruzzola`). È il buco vero.
-- `scontro.js`: un altro sciatore che cade può spingere un bambino (urti.js, il giro «chi scivola prende chi trova»).
-- Armi e mezzi li proteggono già: il colpo non parte, il mezzo frena (`urti-mezzi.js` `salva`). Botti e valanghe non li ho controllati.
+### Il buco è chiuso (`src/urti.js`, `src/scontro.js`, assegnati a me solo per questo)
+Bambini, allievi e maestro non cadono più per colpa di niente e di nessuno. `cede` in `urti.js`: tu curvi e freni prima, a terra scivoli di lato, chi cade accanto a loro pure; un pezzo che vola rimbalza via; `persona`, `travolge` e `ruzzola` si fermano subito. Spari, botti, palle e mezzi erano già coperti: riprovati. La valanga prende solo te, e da travolto vale la stessa regola. Prova: `prove/protetti-urti.mjs`, 1152 corse fino a 119 km/h, mai sotto un metro.
+Restano due cose non mie: in gara, dove `urti.js` non c'è, `avventura.js` chiama ancora `S.gente.butta(n, …)` anche su un protetto (basta `if (n && protetto(n)) {} else` davanti); e gli allievi che si siedono nella neve da soli mentre imparano (`scuola-sci.js` `sbaglia`), voluto.
 
 ## Agganci da mettere
 Senza il primo non succede niente di tutto questo.
 - A Codex cloud: `src/persone.js`, `import * as Prossimo from './prossimita.js'` e in `Persone.vive`, al posto della riga di `d.recita`: `if (d.recita) { p.saluta = 0; Prossimo.recita(this, p, dt); return }`
 - A Codex cloud: `src/gente-pista.js`, dove c'è `const o = K.segue(n, dt, d)`: `const o = raduna(K, n, dt, d, this.t, [chiArriva(d)])`, con `import { raduna, chiArriva } from './bambini-salvi.js'`
-- A urti: `src/avventura.js`, in `incontri`, prima di `const n = S.gente?.passo(dt, …)`: `if (S.giro && S.R?.mondo) devia(d, [...protetti(S.R.mondo, S.gente?.lista, d.x, d.z, 40)], dt)`, con `import { devia, protetti } from './bambini-salvi.js'`. Vale anche in volo.
-- A urti: `src/scontro.js`, prima riga di `persona(n, S)`: `if (protetto(n)) return`. Chiude il buco anche se il resto manca.
 - A Codex cloud: `src/veicoli.js` o `guidare.js`, a ogni passo: `FONTI.add(() => mezzi.map((f) => ({ x: f.x, z: f.z, vx: f.vx, vz: f.vz, raggio: 1.1, tipo: 'mezzo', daTe: f === mio })))`, una volta sola. Senza, i bambini vedono arrivare solo te.
 - Alle armi: finché l'arma è in mano, `segnala({ x: d.x, z: d.z, r: 18, dura: 1, tipo: 'arma', daTe: true })`
 - Alla regia: `src/main.js`, dopo `const io`: `collega(io, null)` da `./memoria-incontri.js`; i ricordi stanno in `io.ricordi` e li scrive il prossimo `salva()`.
