@@ -1,10 +1,10 @@
 // node strumenti/turno-pc.mjs valanga --minuti 5 -- node prove/valanga-telefono.mjs <foglio.jpg>: i riquadri della valanga sul telefono, con le scritte e i tasti veri del gioco ma senza montagna.
 // Dice anche se un riquadro copre qualcosa che serve.
 import puppeteer from 'puppeteer-core'; import { createServer } from 'vite'; import { writeFileSync, rmSync } from 'node:fs'; import { execFileSync } from 'node:child_process'
-const usc = process.argv[2] ?? 'prove/uscite/valanga-telefono.jpg', v = await createServer({ server: { port: 5498, strictPort: true, hmr: false }, logLevel: 'error' }); await v.listen()
+const usc = process.argv[2] ?? 'prove/uscite/valanga-telefono.jpg', v = await createServer({ server: { port: 5498, strictPort: true, hmr: false }, logLevel: 'error' }); await v.listen(); for (const u of ['/', '/src/comandi.css', '/src/comandi.js']) await (await fetch('http://localhost:5498' + u)).text() // il PC è lento la prima volta: si scalda qui
 const FINTO = `import '/src/comandi.css';import '/src/blocchi.css';import '/src/spigolo.css';import '/src/pulito.css';import '/src/armi.css';import '/src/dialogo.css'
 import { Comandi } from '/src/comandi.js'
-const S = await (await fetch('/src/valanga-scena.js?raw')).text(), T = eval(S.slice(S.indexOf('export default') + 14)), stile = T.match(/const STILE = \`([^]*?)\`/)[1]
+const T = await (await fetch("/src/valanga-scena.js?raw")).text().then((S) => JSON.parse(S.slice(S.indexOf("export default") + 14).split("\\n")[0].trim().replace(/;$/, ""))), stile = T.match(/const STILE = \`([^]*?)\`/)[1]
 const st = document.createElement('style'); st.textContent = stile; document.head.append(st)
 const sci = document.getElementById('sci'), html = (id) => T.match(new RegExp("elle\\\\('" + id + "', '([^']*)'"))?.[1] ?? '', fai = (id, tag = 'div') => { const e = document.createElement(tag); e.id = id; e.innerHTML = html(id); sci.append(e); return e }
 const mano = fai('valMano', 'button'), buio = fai('valBuio'), nuota = fai('valNuota'), artva = fai('valArtva')
@@ -23,7 +23,7 @@ window.pronto = true`
 const b = await puppeteer.launch({ executablePath: process.env.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, args: ['--no-sandbox'] }); let male = 0
 try { const F = []
   for (const [w, h] of [[390, 844], [360, 640], [844, 390]]) { const p = await b.newPage(); await p.setViewport({ width: w, height: h, isMobile: true, hasTouch: true }); p.on('pageerror', (e) => { male++; console.log('ERR', e.message) }); await p.setRequestInterception(true); p.on('request', (r) => new URL(r.url()).pathname === '/src/main.js' ? r.respond({ contentType: 'text/javascript', body: FINTO }) : r.continue())
-    await p.goto('http://localhost:5498/'); await p.waitForFunction('window.pronto', { timeout: 60000 })
+    await p.goto("http://localhost:5498/", { timeout: 120000 }); await p.waitForFunction('window.pronto', { timeout: 150000 })
     for (const k of ['fuga', 'presa', 'scendi', 'cerca', 'sotto']) { await p.evaluate((k) => metti(k), k); await new Promise((r) => setTimeout(r, 700)); const g = await p.evaluate('copre()'); console.log(`${w}x${h}`, k, g.length ? g.join(' · ') : 'libero'); const f = `${usc}.${F.length}.png`; writeFileSync(f, await p.screenshot()); F.push(f) } await p.close() }
   execFileSync('python', ['-I', '-c', 'import sys\nfrom PIL import Image\nI=[Image.open(f).convert("RGB") for f in sys.argv[2:]]\nH=[max(i.height for i in I[r*5:r*5+5]) for r in range(3)];c=Image.new("RGB",(max(sum(i.width+10 for i in I[r*5:r*5+5]) for r in range(3)),sum(H)+20))\ny=0\nfor r in range(3):\n x=0\n for i in I[r*5:r*5+5]:c.paste(i,(x,y));x+=i.width+10\n y+=H[r]+10\nc.save(sys.argv[1],quality=88)', usc, ...F]); for (const f of F) rmSync(f)
 } finally { await b.close(); await v.close() } process.exit(male ? 1 : 0)

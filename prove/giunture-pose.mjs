@@ -56,8 +56,9 @@ if (vuole('piedi')) {
 }
 if (vuole('gesti')) { // il giocatore che parla e gesticola coi bastoni in pugno, e poi a mani libere
   await chi(); const { Tuo, INDOLI } = await import('../src/gesti-vivi.js'), dt = 1 / 60
+  let seme = +(process.env.SEME ?? 1); Math.random = () => (seme = seme * 16807 % 2147483647) / 2147483647 // sempre gli stessi gesti, sempre lo stesso esito
   for (const id of Object.keys(INDOLI)) for (const bastoni of [true, false]) { const c = new Conta(`gesti, ${id}${bastoni ? ' coi bastoni' : ''}`), g = new Tuo(id, bastoni), frasi = ['Ma sei fuori di testa? Io da lì non ci passo, guarda che roba!', 'Tranquillo, fidati di me: prima giù piano, poi a destra e siamo arrivati.', 'Uno, due e tre. Capito? No? Va bene, te lo rispiego.']
-    for (let f = 0; f < 1500; f++) { const t = f * dt, detto = frasi[Math.floor(t / 7) % 3]; const p = g.posa({ ...posaIdeale(0), braccia: B }, 1, dt, { detto: t % 7 < 5 ? detto : null, voce: t % 7 < 5 ? .5 : null }); p.tempo = t; tu.applica(p); tu.colloca(0, 0, mondo, 0); if (f > 30) guarda(c, dt, t.toFixed(1)) } chiudi(c) }
+    for (let f = 0; f < 6000; f++) { const t = f * dt, detto = frasi[Math.floor(t / 7) % 3]; const p = g.posa({ ...posaIdeale(0), braccia: B }, 1, dt, { detto: t % 7 < 5 ? detto : null, voce: t % 7 < 5 ? .5 : null }); p.tempo = t; tu.applica(p); tu.colloca(0, 0, mondo, 0); if (f > 30) guarda(c, dt, t.toFixed(1)) } chiudi(c) }
 }
 if (vuole('gente')) {
   const { sciatore } = await import('./figurante-pista.mjs'), { AltriSciatori } = await import('../src/gente-pista.js'), { arcoPista } = await import('./arco-pista.mjs'), { INDICE: I } = await import('../src/persone-corpo.js'), { GESTI } = await import('../src/gesti-pista.js').catch(() => ({})), A = AltriSciatori.prototype, dt = 1 / 30

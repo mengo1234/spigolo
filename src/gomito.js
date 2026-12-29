@@ -14,7 +14,7 @@ export function gomitoSano(d, polo, x, su, av) {
   v.copy(n).multiplyScalar(Math.cos(h)).addScaledVector(t, Math.sin(h)); return polo.copy(x).multiplyScalar(v.x).addScaledVector(su, v.y).addScaledVector(av, v.z)
 }
 /** Quanto può distendersi e chiudersi un braccio: dritto del tutto non sta mai, e oltre i 140° la manica entrerebbe in se stessa. */
-export function portata(l1, l2) { const D = (g) => Math.sqrt(l1 * l1 + l2 * l2 + 2 * l1 * l2 * Math.cos(g / 57.2958)); return [D(140), D(14)] }
+export function portata(l1, l2) { const D = (g) => Math.sqrt(l1 * l1 + l2 * l2 + 2 * l1 * l2 * Math.cos(g / 57.2958)); return [D(140), D(14), D(145)] } // il terzo: una mano che va al viso può chiudere un poco di più
 const e = new Vector3(), m = new Vector3(), SVELTO = 16
 /** Il gomito non salta da una parte all'altra del braccio: ci gira attorno, al massimo a SVELTO rad/s, e dal lato che resta sopra la neve. M: la memoria di quel braccio; n: il verso di adesso (si riscrive); torna true se l'ha frenato. */
 export function gomitoSegue(M, n, d, qPetto, t, centroY, raggio, minimo) {

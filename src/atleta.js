@@ -429,7 +429,7 @@ float altezza_(vec3 d,float tipo){
       const w = J.versi?.[i]
       if (w) {
         const g = S.clone().addScaledVector(w.sopra, this.lun.om), f = g.clone().addScaledVector(w.sotto, this.lun.av)
-        if (w.w >= 0.999) { b.mezzo = g; b.fine = f } else { const q = this.piega(S, b.fine.lerp(f, w.w), this.lun.om, this.lun.av, b.mezzo.lerp(g, w.w)); b.mezzo = q.mezzo; b.fine = q.fine }
+        if (w.w >= 0.999) { if (f.distanceTo(S) < tiro[2]) { const q = this.piega(S, f, this.lun.om, this.lun.av, g, 0, [tiro[2], tiro[1]]); g.copy(q.mezzo); f.copy(q.fine) } b.mezzo = g; b.fine = f } else { const q = this.piega(S, b.fine.lerp(f, w.w), this.lun.om, this.lun.av, b.mezzo.lerp(g, w.w)); b.mezzo = q.mezzo; b.fine = q.fine }
       }
       this.gom.value.setComponent(i, limita((b.mezzo.clone().sub(S).angleTo(b.fine.clone().sub(b.mezzo)) - 0.25) / 1.2, 0, 1))
       // Il braccio alla spalla non si attorciglia: va dritto dove deve, e della rotazione attorno al suo asse prende
