@@ -124,7 +124,7 @@ export async function GIOCO(nota, quali) {
       prova('giro dimostrativo', () => { S.demo = true }, () => { S.demo = false }); prova('primi passi', () => { S.passi = { passo() {} } }, () => { S.passi = null }); prova('in gara', () => { X.gare.griglia = { t: 0 } }, () => { X.gare.griglia = null }); prova('nella Scuola', () => { S.giroVero = S.giro; S.giro = null }, () => { S.giro = S.giroVero })
     },
   }
-  for (const [nome, f] of Object.entries(F)) { if (quali && !quali.includes(nome)) continue; try { pulito(); await f() } catch (e) { await nota(false, nome, e.stack.split('\n').slice(0, 4).join(' | ')) } } pulito()
+  for (const [nome, f] of Object.entries(F)) { if (quali && !quali.includes(nome)) continue; try { pulito(); await f(); const q = B.perso(); if (q) await nota(false, `${nome}: un numero perso`, q) } catch (e) { await nota(false, nome, e.stack.split('\n').slice(0, 4).join(' | ')) } } pulito()
 }
 
 /** Il gesto con il riconoscimento vero: un attore davanti alla finta fotocamera imbraccia, tira, scia. */
