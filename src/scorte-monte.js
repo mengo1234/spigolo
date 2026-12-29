@@ -20,7 +20,8 @@ export const LISTINO = {
   granataNeve:{costo:5}, botti:{costo:6}, fumogena:{costo:7}, accecante:{costo:8},
   granata:{costo:9}, appiccicosa:{costo:10}, incendiaria:{costo:11},
 }
-export const inVendita = (id) => !!LISTINO[id] && !!(LANCI[id] ?? ARMI[id]) && !(LANCI[id] ?? ARMI[id]).provvisoria
+// Le granate con peso 0 non sono ancora uscite nel gioco (src/granate.js): nemmeno al muro. Per le armi il peso 0 vuol dire solo «non esce dai cubi».
+export const inVendita = (id) => !!LISTINO[id] && !!(LANCI[id] ?? ARMI[id]) && !(LANCI[id] ?? ARMI[id]).provvisoria && !(LANCI[id] && !(LANCI[id].peso > 0))
 // Un muro senza vani, nel sistema del rifugio: il punto sulla parete e dove
 // guarda. Trovati con prove/muri-liberi.mjs, controllati a piedi con
 // prove/armerie-a-piedi.mjs. `su` alza la rastrelliera dove il suolo sale.
