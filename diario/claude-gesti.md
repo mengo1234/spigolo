@@ -69,3 +69,13 @@ Difetti visti e corretti **dopo** quel giro, provati solo in Node, non ancora ri
 Restano: la mano di Toni passa davanti al viso fra 0,7 e 1,1 s; i berretti compaiono dopo qualche secondo (non è dei gesti).
 
 **A chi tiene `atleta.js` (riga 394):** `qB` usa come alto la normale della neve, quindi il bacino resta inclinato e il busto si raddrizza solo a metà. Serve poter passare l'alto vero, per esempio `J.alto ?? U`, dalla posa.
+
+## Visto in partita: prova sul PC, 29 dicembre alle 02:40 (0dfc1a1c)
+Riuscite `toni`, `greta`, `tu`, `insieme`, in Ultra, nessuna foto nera. **Sul pendio Toni e Greta ora stanno dritti e il saluto scende.** Con le registrazioni vere di Toni: bocca a 50 ms in media dall'accento (13 di ritardo), mano a 57 ms.
+
+Difetti visti e corretti dopo, da rivedere in partita:
+- Con la voce vera Toni faceva 2 colpi in 3 battute: quelli in ritardo sparivano. Ora passano all'accento dopo, e una battuta lunga ha un gesto nei primi 2 secondi.
+- Bomba parlava quasi immobile per 4 secondi, poi le aste gli passavano davanti al corpo. Con i bastoni in pugno non mette più le mani sui fianchi né conserte, e gli avambracci hanno un limite.
+- `attesa` non partiva per un errore della prova: il gruppo non arrivava alla compagnia che lo disegna.
+
+**Soglie cambiate, da sapere:** con i nuovi tempi lo scatto più grande a 120 quadri è 0,68 m/s (prima 0,61) e superava la mia soglia di 0,65. Viene dal salto della spalla in `atleta.js`: su una copia con quella riga corretta è 0,40. Ho allargato la soglia a 0,72 solo finché quella riga c'è; quando sarà corretta la prova pretende 0,45 da sola.

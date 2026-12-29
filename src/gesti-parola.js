@@ -55,17 +55,23 @@ export function leggi(testo) {
 /** Lo spartito di una battuta per chi la dice: pochi gesti chiari, non uno per parola.
  *  dura: secondi; energia 0..1 e pausa (secondi fra un gesto e l'altro) vengono dal carattere e dall'umore; seme: cambia ogni volta che si parla.
  *  Torna { colpi: [{ u, senso, forza, tiene }], cenni: [{ u, forza }], frasi } in ordine. tiene: fino a dove la mano resta su (0..1). */
+/** Un colpo arrivato troppo tardi per la sua parola: fra quanto cade il primo accento che la mano fa ancora in tempo a prendere, senza pestare il colpo dopo. null se non c'è. */
+export function dopo(A, prossimo = 9) {
+  for (const e of A?.lista ?? []) { const q = e.t - A.ora; if (q > 0.52 && q < 1.4 && q < prossimo - 0.8) return q } return null
+}
 export function spartito(testo, dura, { energia = 0.5, pausa = 2.2, sorte = 0, rabbia = 0, triste = 0 } = {}) {
   const L = leggi(testo), colpi = [], cenni = [], d = Math.max(0.5, dura), S = seme(testo) * 90 + sorte * 7.3
   const vuole = L.parole.map((p, i) => ({ ...p, voto: p.peso + (caso(S + i * 1.9) - 0.5) * 0.3 + rabbia * 0.15 })).sort((a, b) => b.voto - a.voto)
   const passo = pausa * (1 - 0.3 * rabbia) * (1 + 0.5 * triste), quanti = Math.max(1, Math.round(d / passo + (caso(S + 5) - 0.5) * 0.8))
   for (const p of vuole) {
     if (colpi.length >= quanti || p.voto < 0.42 + 0.25 * (1 - energia)) break
-    if (p.colpo * d < 0.18 && d > 1.6) continue // non si parte con la mano già in aria
+    if (p.colpo * d < (d > 2 ? 0.8 : 0.18) && d > 1.6) continue // la mano ci mette mezzo secondo, e l'accento vero si sa dopo un terzo
     if (colpi.some((c) => Math.abs(c.u - p.colpo) * d < passo * 0.62)) continue
     const F = L.frasi[p.frase]; let senso = p.senso; if (!senso && F?.tono === 'domanda' && p.colpo > F.a - 0.35 * (F.a - F.da)) senso = 'domanda'
     colpi.push({ u: p.colpo, i: L.parole.findIndex((q) => q.da === p.da), senso: senso ?? 'batti', forza: Math.min(1, p.voto * (0.75 + 0.35 * energia) + 0.2 * rabbia - 0.25 * triste), tiene: Math.min(1, Math.max(p.a, F ? Math.min(F.a, p.a + 1.1 / d) : p.a)) })
   }
+  // chi parla a lungo non aspetta tre secondi per muoversi: la prima parola che conta nei primi due secondi prende un colpo
+  if (d > 2.6 && !colpi.some((c) => c.u * d < 2.1)) { const p = vuole.find((p) => p.colpo * d > 0.8 && p.colpo * d < 2 && !colpi.some((c) => Math.abs(c.u - p.colpo) * d < 1)); if (p) { const F = L.frasi[p.frase]; colpi.push({ u: p.colpo, i: L.parole.findIndex((q) => q.da === p.da), senso: p.senso ?? 'batti', forza: Math.max(0.35, Math.min(1, p.voto * 0.9)), tiene: Math.min(1, Math.max(p.a, F ? Math.min(F.a, p.a + 1.1 / d) : p.a)) }) } }
   colpi.sort((a, b) => a.u - b.u)
   for (const p of L.parole) if (p.peso > 0.55 && !cenni.some((c) => (p.colpo - c.u) * d < 0.55) && caso(S + p.colpo * 77) < 0.7) cenni.push({ u: p.colpo, forza: 0.4 + 0.6 * caso(S + p.colpo * 31) })
   return { colpi, cenni, frasi: L.frasi, testo, dura: d }

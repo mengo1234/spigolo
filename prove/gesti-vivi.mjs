@@ -3,6 +3,7 @@
 // scatti: di quanto cambia la velocità di una mano in un solo quadro. Se il moto è liscio, a 120 quadri il cambio è un quarto di quello a 30; se è uno strappo resta uguale.
 import { banco } from './gesti-nodo.mjs'
 import { spawn } from 'node:child_process'
+import { readFileSync } from 'node:fs'
 const [parte, dove] = /^[1-6]$/.test(process.argv[2] ?? '') ? [process.argv[2], process.argv[3]] : [null, process.argv[2]]
 if (!parte) { // sei prove che non dipendono l'una dall'altra: insieme, tre alla volta
   const T0 = Date.now(), coda = [1, 2, 3, 4, 5, 6], testi = [], esce = []; await Promise.all([0, 1, 2].map(async () => { for (let n; (n = coda.shift());) await new Promise((ok) => { let t = ''; const f = spawn(process.execPath, [process.argv[1], String(n), ...(dove ? [dove] : [])]); f.stdout.on('data', (b) => { t += b }); f.stderr.on('data', (b) => { t += b }); f.on('close', (c) => { testi[n] = t; esce[n] = c; ok() }) }) }))
@@ -26,8 +27,10 @@ for (const fps of [30, 60, 120]) {
   }
 }
 { const M = MISURE; for (const f of [30, 60, 120]) console.log(`   ${f} quadri: cambio di velocità più grande ${M[f].salto.toFixed(2)} m/s (${M[f].dove})`)
-  dice('scatto: cambio di velocità che resta a 120 quadri rispetto a 30 (0,25 = liscio, 1 = strappo)', (M[120].salto / M[30].salto).toFixed(2), M[120].salto / M[30].salto < 0.42) // 0,40 per un salto di 5 mm della clavicola in atleta.js (vedi diario/claude-gesti.md): tolto quello, 0,26
-  ; dice('strappo più grande a 120 quadri', M[120].salto.toFixed(2) + ' m/s in un quadro', M[120].salto < 0.65)
+  // La spalla in atleta.js salta di 5 mm quando il braccio passa l'orizzontale (0.24 contro 0.2): finché c'è, lo scatto più grande è suo e la soglia è larga. Tolto quello si misurano 0,26 e 0,40, e si pretende quasi quello.
+  const spalla = /alzato < 0 \? 0\.24 : 0\.2 \+/.test(readFileSync(`${radice}/src/atleta.js`, 'utf8')); if (spalla) console.log('  attenzione: il salto della spalla in atleta.js c’è ancora, soglie larghe')
+  dice('scatto: cambio di velocità che resta a 120 quadri rispetto a 30 (0,25 = liscio, 1 = strappo)', (M[120].salto / M[30].salto).toFixed(2), M[120].salto / M[30].salto < (spalla ? 0.47 : 0.3))
+  ; dice('strappo più grande a 120 quadri', M[120].salto.toFixed(2) + ' m/s in un quadro', M[120].salto < (spalla ? 0.72 : 0.45))
   let d = 0, dove30 = ''; for (let i = 0; i < M[30].tracce.length; i++) for (let j = 0; j < M[30].tracce[i].length; j++) { const x = dist(M[30].tracce[i][j], M[120].tracce[i][j]); if (x > d) { d = x; dove30 = `${j < PUNTI.length ? 'toni' : 'greta'} ${PUNTI[j % PUNTI.length]} a ${((i + 1) / 30).toFixed(1)} s` } } dice('stesso dialogo a 30 e a 120 quadri: distanza massima', (d * 100).toFixed(1) + ' cm (' + dove30 + ')', d < 0.1) // un quadro in più di reazione, a 3 m/s, sono 10 cm
   ; dice('piedi che scivolano stando fermi', (M[60].piede * 100).toFixed(2) + ' cm', M[60].piede < 0.006) }
 }

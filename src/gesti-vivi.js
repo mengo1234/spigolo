@@ -2,7 +2,7 @@
 // Il corpo è fatto di canali (braccia, polsi, dita, busto, testa, peso). Ogni canale sa dove sta, quanto va veloce e quanto accelera, e ogni movimento nuovo
 // parte da lì: un gesto si può interrompere in qualunque istante senza scatti. Il braccio parte per primo, poi avambraccio, polso e dita.
 // I gesti nascono dalle parole (gesti-parola.js) e arrivano sull'accento; chi ascolta risponde; chi aspetta non è mai fermo e mai uguale a chi gli sta accanto.
-import { spartito, punto, manca, leggi, seme as semina } from './gesti-parola.js'
+import { spartito, punto, manca, dopo, leggi, seme as semina } from './gesti-parola.js'
 
 const lim = (x, a, b) => Math.min(b, Math.max(a, x)), liscio = (a, b, x) => { const t = lim((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) }
 // ───────── I canali
@@ -183,7 +183,7 @@ export class Gesti {
     }
     if (u === null) return
     const c = this.colpi[0]
-    if (c && (accenti || !(detto.t < 0.36))) { const s = (c.u - u) * D, r = manca(accenti, c.i, this.parole, s) ?? s; if (r < 0.95) { this.colpi.shift(); if (r > 0.4) this.colpisci(c.senso, c.forza, Math.max(0.52, r), c.tiene, modo) } }
+    if (c && (accenti || !(detto.t < 0.36))) { const s = (c.u - u) * D, r = manca(accenti, c.i, this.parole, s) ?? s; if (r < 0.95) { this.colpi.shift(); const n = this.colpi[0], q = r > 0.4 ? Math.max(0.52, r) : dopo(accenti, n ? (n.u - u) * D : 9); if (q !== null) this.colpisci(c.senso, c.forza, q, Math.max(c.tiene, Math.min(1, u + (q + 0.25) / D)), modo) } }
     else if (!this.colpi.length && u > 0.97 && this.tiene !== null) this.tiene = Math.min(this.tiene, u)
     if (this.tiene !== null && u >= this.tiene && this.alzate && this.lascia === null) { const pr = this.colpi[0], r = pr ? (pr.u - u) * D : 9; this.lascia = r < 1.5 ? 'mezza' : 'riposo'; if (r >= 1.1) { if (this.lascia === 'mezza') { for (const l of ['D', 'S']) if (this.libera(l) && (this.alzate === 'due' || l === this.manoMia)) this.forma(l, F.mezza, 0.75) } else this.posa(0, 0.06) } this.corpo({}, 0.8) }
     const n = this.cenni[0]; if (n && (n.u - u) * D < 0.16) { this.cenni.shift(); if (!this.cenniVoce && !this.K.fila.some((e) => e.i === I.su || e.i === I.no)) { this.va('su', this.io.su - 2.6 * n.forza, 0.17); this.K.dopo(I.su, this.io.su, 0.34, 0.19); if (n.forza > 0.75) { this.va('arco', 0.3 * n.forza, 0.16); this.K.dopo(I.arco, 0, 0.5, 0.3) } } }
@@ -320,10 +320,11 @@ export class Gesti {
 
 /** Chi gioca, quando un dialogo lo inquadra: parla coi suoi gesti, ascolta chi ha davanti. p: la posa del gioco; e 0..1: quanto è già in scena. */
 export class Tuo {
-  constructor(id = 'bomba') { this.g = new Gesti(id, 0.37) }
+  /** bastoni: li ha in pugno, quindi niente mani sui fianchi, conserte o al colletto, e gli avambracci non girano le aste davanti al corpo. */
+  constructor(id = 'bomba', bastoni = true) { const g = this.g = new Gesti(id, 0.37); this.bastoni = bastoni; if (bastoni) { g.io = { ...g.io, riposi: ['morbide', 'giu', 'dritto'], vezzi: ['peso', 'guarda', 'spalle'] }; g.riposo = 'morbide'; const r = RIPOSI.morbide; for (const [l, k] of [['D', 0], ['S', 1]]) g.forma(l, F[r[k]], 0) } }
   posa(p, e, dt, { detto = null, voce = null, umore, riga = null, tocca = false, neutre } = {}) {
     const o = this.g.passo(dt, { detto, voce, umore: umore ?? FERMO, riga, tocca }), m = (a, b) => a + (b - a) * e, B = p.braccia ?? neutre, b = {}
-    for (const n of ['sopraS', 'sottoS', 'sopraD', 'sottoD']) b[n] = o[n].map((x, i) => m(B[n][i], x))
+    for (const n of ['sopraS', 'sottoS', 'sopraD', 'sottoD']) { const v = o[n]; let [x, y, z] = v; if (this.bastoni && n[1] === 'o' && n[2] === 't') { const s = n.endsWith('D') ? 1 : -1, dentro = -x * s, x0 = x, y0 = y; if (dentro > 0) x = -s * 0.22 * Math.tanh(dentro / 0.22); if (y > 0) y = 0.34 * Math.tanh(y / 0.34); z += 1.3 * (Math.abs(x - x0) + Math.abs(y - y0)); const l = Math.hypot(x, y, z); x /= l; y /= l; z /= l } /* quello che si toglie di lato e in alto va in avanti */ b[n] = [m(B[n][0], x), m(B[n][1], y), m(B[n][2], z)] }
     return { ...p, piega: m(p.piega ?? 14, o.piega + 3), bustoAvanti: m(p.bustoAvanti ?? 5, o.busto + 3), spigolo: m(p.spigolo ?? 0, 0), angolazione: m(p.angolazione ?? 0, o.lato), giroSpalle: m(p.giroSpalle ?? 0, o.spalle), testaG: m(p.testaG ?? 0, (p.testaG ?? 0) + o.no), testaS: m(p.testaS ?? 0, o.su + 4), testaL: m(p.testaL ?? 0, o.piegata), braccia: b }
   }
 }
