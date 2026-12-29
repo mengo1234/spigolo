@@ -1,11 +1,12 @@
 // Quanto pesa la vernice alla scheda grafica. Serve un server Vite su PORTA (lo accende da sé con ACCENDI=1).
-//   node prove/vernice-peso.mjs hlsl     scrive in prove/uscite/nuvola i programmi della gente con e senza vernice, tradotti per Windows: li cronometra strumenti/cronometra-hlsl.py
+//   node prove/vernice-peso.mjs hlsl     scrive in prove/uscite/nuvola i programmi della gente con e senza vernice, tradotti per Windows: con «cronometra» in coda li fa anche compilare (strumenti/cronometra-hlsl.py)
 //   node prove/vernice-peso.mjs scheda   millisecondi con e senza getto, macchie e scia (sul PC, col turno)
 //   node prove/vernice-peso.mjs gente    millisecondi di dodici persone senza vernice nel programma, pulite e sporche
 import puppeteer from 'puppeteer-core'
-import { spawn, execFileSync } from 'node:child_process'
+import { spawn, spawnSync, execFileSync } from 'node:child_process'
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
-const E = process.env, che = process.argv[2] ?? 'scheda', P = E.PORTA ?? 5437, U = `http://127.0.0.1:${P}/prove/vernice-studio.html?livello=ultra`
+const E = process.env, che = process.argv[2] ?? 'scheda'; if (process.argv[3] === 'cronometra') E.ACCENDI = '1'
+const P = E.PORTA ?? 5437, U = `http://127.0.0.1:${P}/prove/vernice-studio.html?livello=ultra`
 let s = null; if (E.ACCENDI) { const V = ['node_modules/vite/bin/vite.js', '../../../node_modules/vite/bin/vite.js'].find(existsSync); s = spawn(process.execPath, [V, '--port', String(P), '--strictPort', '--host', '127.0.0.1'], { stdio: 'ignore' }); for (let i = 0; i < 200; i++) { try { if ((await fetch(U)).ok) break } catch {} await new Promise((r) => setTimeout(r, 500)) } }
 const b = await puppeteer.launch({ executablePath: E.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 900000, args: ['--no-sandbox', '--use-angle=' + (E.ANGOLO ?? 'd3d11'), '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }); let ko = 0
 const apri = async (coda, prima) => { const p = await b.newPage(); p.setDefaultTimeout(600000); p.on('pageerror', (e) => { ko = 1; console.log('ERRORE', (e.stack ?? e.message).slice(0, 900)) }); await p.setViewport({ width: 1920, height: 1080 }); await p.evaluateOnNewDocument(() => { window.WebSocket = class extends EventTarget { close() {} send() {} } }); if (prima) await p.evaluateOnNewDocument(prima); await p.goto(U + coda, { timeout: 600000 }); await p.waitForFunction('window.pronto', { timeout: 600000 }); return p }
@@ -29,4 +30,5 @@ try {
     if (!coda.includes('senza')) { await p.evaluate(() => { for (let g = 0; g < 6; g++) for (const q of ST.gente) { ST.V.palla(ST.verso([q.x, 1.4, q.z + 0.7], [q.x + 0.1 * Math.sin(g * 3), 0.9 + g * 0.1, q.z]), g); ST.corri(0.08) } ST.corri(8); ST.V.via() }); console.log('  sporche, colpi', await p.evaluate(() => ST.colpiti.length), await misura(p, '{ sporche() {} }')) } await p.close()
   }
 } catch (e) { ko = 1; console.log(e.stack) } finally { await b.close(); if (s) try { process.platform === 'win32' ? execFileSync('taskkill', ['/PID', String(s.pid), '/T', '/F'], { stdio: 'ignore' }) : s.kill() } catch {} }
+if (!ko && che === 'hlsl' && process.argv[3] === 'cronometra') ko = spawnSync('python', ['strumenti/cronometra-hlsl.py', ...['senza', 'con'].map((n) => `prove/uscite/nuvola/vernice-${n}-fs.hlsl`)], { stdio: 'inherit', env: { TEMPO: '900', ...E } }).status ?? 1
 process.exit(ko)
