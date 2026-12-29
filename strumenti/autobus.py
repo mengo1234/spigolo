@@ -5,12 +5,12 @@
 import sys,os,time; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from officina import *
 ARG=sys.argv[sys.argv.index('--')+1:]; T0=time.time()
-SCALA=6000; PORTE=[(3.45,1.0),(.35,1.25)]; ASSI=[(.45,2.2),(.45,-2.35)]; R=.45
+SCALA=6000; PORTE=[(3.36,.90),(.35,1.25)]; ASSI=[(.45,2.2),(.45,-2.35)]; R=.45
 
 # ───────── La forma: a ogni quota un contorno in pianta, coi fianchi dritti e muso e coda a superellisse
 PROFILO=curva([[y,w,f,b] for y,w,f,b in [(.28,1.150,4.20,-4.20),(.40,1.178,4.27,-4.26),(.62,1.194,4.30,-4.30),(.95,1.200,4.30,-4.30),(1.25,1.198,4.27,-4.30),(1.75,1.188,4.17,-4.29),(2.25,1.168,4.04,-4.26),(2.52,1.142,3.95,-4.22),(2.68,1.090,3.86,-4.16),(2.78,1.000,3.73,-4.05),(2.84,.870,3.55,-3.88),(2.875,.640,3.25,-3.60),(2.885,.300,2.85,-3.20)]],140)
 def prof(y): return [float(np.interp(y,PROFILO[:,0],PROFILO[:,k])) for k in (1,2,3)]
-LM,NM,LC,NC=.80,4.2,.46,6.5
+LM,NM,LC,NC=.50,4.2,.46,6.5 # l'angolo del muso comincia dopo la porta davanti: le ante stanno sul fianco dritto, se no aprendosi entrano nel montante
 def forma(x,y,z):
     """1 sulla pelle, meno dentro."""
     w,f,b=prof(y); u=abs(x)/w
@@ -106,7 +106,7 @@ class Parte:
         bm.free(); bpy.data.objects.remove(o); return s
 
 # ───────── La scocca coi suoi tagli
-VETRI_S=[(-3.86,-2.74),(-2.66,-1.42),(-1.34,-.10),(-.02,1.22),(1.30,2.50)]; VETRI_D=[(-3.86,-2.74),(-2.66,-1.42),(-1.34,-.40),(1.10,1.98),(2.06,2.84)]; Y0,Y1=1.30,2.26
+VETRI_S=[(-3.86,-2.74),(-2.66,-1.42),(-1.34,-.10),(-.02,1.22),(1.30,2.50)]; VETRI_D=[(-3.86,-2.74),(-2.66,-1.42),(-1.34,-.40),(1.10,1.98),(2.06,2.80)]; Y0,Y1=1.30,2.26
 def buchi(largo=0.):
     e=largo; L=[lat(1,a-e,b+e,Y0-e,Y1+e) for a,b in VETRI_S]+[lat(1,2.62-e,3.60+e,1.14-e,Y1+e,.1)]+[lat(-1,a-e,b+e,Y0-e,Y1+e) for a,b in VETRI_D]
     return L+[davanti(-1.03-e,1.03+e,1.08-e,2.64+e,.12),dietro(-.90-e,.90+e,1.46-e,2.20+e,.1)]
@@ -133,7 +133,7 @@ def lastra(fuori,dentro,con,mat,meno=None,parte=None,fitta=.2,**k):
     if meno: taglia(o,unisci(meno))
     (parte or C).metti(mat,o,spigolo=.5,fitta=fitta,pelle=True,**k)
 lastra(.0025,.004,buchi(.012),'vetro')
-nastri=[lat(1,-3.99,3.70,Y0-.085,Y1+.075,.10),lat(1,2.56,3.70,1.075,1.5,.1),lat(-1,-3.99,-.315,Y0-.085,Y1+.075,.08),lat(-1,1.015,2.91,Y0-.085,Y1+.075,.05)]
+nastri=[lat(1,-3.99,3.70,Y0-.085,Y1+.075,.10),lat(1,2.56,3.70,1.075,1.5,.1),lat(-1,-3.99,-.315,Y0-.085,Y1+.075,.08),lat(-1,1.015,2.875,Y0-.085,Y1+.075,.05)]
 lastra(.0042,.0005,nastri[:1]+nastri[2:],'lucido',buchi(-.03)); lastra(.0040,.0005,nastri[1:2],'lucido',buchi(-.03)); lastra(.0042,.0005,[davanti(-1.115,1.115,.985,2.72,.13),dietro(-.98,.98,1.38,2.28,.12)],'lucido',buchi(-.035))
 lastra(.003,.003,[davanti(s*.60 if s>0 else -1.075,1.075 if s>0 else -.60,.60,.83,.06) for s in (1,-1)],'lente')
 # le guarnizioni delle porte e il paraurti nero in basso
@@ -207,8 +207,9 @@ neve(-4.0,-3.05,-.95,.9,4,.07); neve(-.85,.50,-.85,.95,9,.06); neve(1.32,2.05,-.
 # ───────── Le porte: due ante per vano, ognuna attorno al suo perno
 for k,(z,w) in enumerate(PORTE):
     for h,s in enumerate((1,-1)):
-        P=Parte(f'anta{k*2+h}',(-1.17,0,z+s*w/2)); a,b=sorted((z+s*(w/2-.004),z+s*.004)); tela=lambda e=0.,y0=.352,y1=2.392: [lat(-1,a+e,b-e,y0+e,y1-e,.035)]
+        P=Parte(f'anta{k*2+h}',(-(fianco(z+s*w/2,1.4)-.017),0,z+s*w/2)); a,b=sorted((z+s*(w/2-.004),z+s*.004)); tela=lambda e=0.,y0=.352,y1=2.392: [lat(-1,a+e,b-e,y0+e,y1-e,.035)]
         vano=[lat(-1,a+.052,b-.052,.50,2.29,.05)]; lastra(.002,.034,tela(),'nero',vano,P,.25); lastra(.0005,.006,[lat(-1,a+.040,b-.040,.488,2.302,.055)],'vetro',None,P,.25)
+        for y in (.45,2.30): P.metti('nero',cilindro((-(fianco(z+s*(w/2-.05),y)-.045),y-.03,z+s*(w/2-.05)),(-(fianco(z+s*(w/2-.05),y)-.045),y+.03,z+s*(w/2-.05)),.019,20,.003)) # i perni
         P.metti('gomma',scatola((-(fianco(z,1.4)-.016),1.37,z+s*.006),(.034,2.0,.012),.004)); q=z+s*.105; P.metti('giallo',lungo([(-(fianco(q,h)-d),h,q,.0145,.0145,0) for h,d in ((.86,.034),(.88,.075),(.95,.088),(1.35,.088),(1.75,.088),(1.82,.075),(1.84,.034))],40,12))
 print('fuori',round(time.time()-T0),'s',flush=True)
 
@@ -220,6 +221,7 @@ def pavimento():
     pezzi=[(-.93,1.13,-4.18,4.05)]; x0,x1,z0,z1=pezzi[0]; D.metti('piano',ruote_(scatola(((x0+x1)/2,PIANO-.03,(z0+z1)/2),(x1-x0,.06,z1-z0),0)),fitta=.3)
     da=-4.18
     for z,w in sorted(PORTE): D.metti('piano',ruote_(scatola((-1.03,PIANO-.03,(da+z-w/2)/2),(.21,.06,z-w/2-da),0)),fitta=.3); da=z+w/2; D.metti('piano',scatola((-1.04,.345,z),(.23,.03,w-.01),.002),fitta=.2); D.metti('rivesti',scatola((-.925,.50,z),(.012,.28,w),.002)); D.metti('giallo',scatola((-.918,PIANO-.004,z),(.045,.012,w-.02),.003)); D.metti('giallo',scatola((-1.135,.358,z),(.030,.010,w-.04),.003)); [D.metti('rivesti',scatola((-1.03,.50,z+t*(w/2-.004)),(.21,.29,.008),0)) for t in (1,-1)]
+z0=PORTE[0][0]+PORTE[0][1]/2; D.metti('piano',scatola((-1.02,PIANO-.03,(z0+4.02)/2),(.19,.06,4.02-z0),0),fitta=.3) # fra la porta e il muso
 pavimento()
 def sedile(x,z,y=.98,verso=1,coppia=False):
     """Scocca di plastica, seduta e schienale imbottiti, maniglia in cima, piede a sbalzo."""

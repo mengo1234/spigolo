@@ -4,6 +4,9 @@
 import * as THREE from 'three'
 import { disegnabile } from './guardia.js'
 import { LUCE } from './luce.js'
+import { PORTE } from './autobus-misure.js'
+
+const liscio = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }
 
 // colore, ruvido, metallo, che cos'è: 1 vernice, 2 gomma, 3 lamiera sporca, 4 stoffa, 5 pavimento, 6 accesa, 7 neve, 8 abiti, 0 il resto
 const c3 = (h) => new THREE.Color(h).toArray(), S = {
@@ -96,7 +99,7 @@ export class AutobusVero {
     const due = (nome, tinte, ombra, mat) => { const fai = (n) => { const o = new THREE.Mesh(forma(E, n, false, tinte), mat); o.name = n; o.castShadow = ombra; o.receiveShadow = true; return o }; if (!E.pezzi[nome + '_lontano']) return fai(nome); const L = new THREE.LOD(); L.name = nome; L.addLevel(fai(nome), 0); L.addLevel(fai(nome + '_lontano'), nome === 'corpo' ? 45 : 30, 0.06); return L }
     const md = materia(u, true), pezzo = (nome, padre, tinte, ombra = true, mat = m) => { const o = due(nome, tinte, ombra, mat); padre.add(o); const gv = forma(E, nome, true); if (gv) { const w = new THREE.Mesh(gv, v); w.name = nome + '-vetro'; w.renderOrder = 2; w.receiveShadow = true; padre.add(w) } return o }
     pezzo('corpo', R); await respiro(); pezzo('dentro', R, {}, false, md); await respiro()
-    this.ante = [0, 1, 2, 3].map((i) => { const p = new THREE.Group(), [x, y, z] = E.pezzi['anta' + i].dove; p.position.set(x, y, z); R.add(p); pezzo('anta' + i, p); return { p, s: i % 2 ? -1 : 1, x } })
+    this.ante = [0, 1, 2, 3].map((i) => { const p = new THREE.Group(), [x, y, z] = E.pezzi['anta' + i].dove; p.position.set(x, y, z); p.name = 'perno-anta' + i; R.add(p); pezzo('anta' + i, p); return { p, s: i % 2 ? -1 : 1, x, z, l: PORTE[i >> 1].l } })
     this.ruote = this.modello.assi.flatMap(([y, z], a) => [1, -1].map((s) => { const p = new THREE.Group(), q = new THREE.Group(); p.position.set(s * (a ? 1.055 : 1.035), y, z); if (s < 0) q.rotation.y = Math.PI; const o = due(a ? 'ruota_dietro' : 'ruota_davanti', {}, true, m); q.add(o); p.add(q); R.add(p); return { p, o, s, davanti: !a } }))
     await respiro()
     // sci e bastoncini nella gerla
@@ -120,7 +123,8 @@ export class AutobusVero {
   scrive(t) { const o = this.avviso; if (!o || this.detto === t) return; this.detto = t; const n = scritta(t ?? 'prossima: Funivia', 0.66, 0.12, { fondo: '#050403', punti: true, colore: t ? '#ff5a3c' : '#ffb52e' }); o.material.map.dispose(); o.material.map = n.material.map; n.geometry.dispose(); n.material.dispose() }
   muovi(c, dt, { k = 0, sci = 0 } = {}) {
     if (!this.radice) return; const buio = LUCE.uGiorno?.value?.w ?? 0, U = this.u; this.t = (this.t ?? 0) + dt
-    for (const { p, s, x } of this.ante) { p.rotation.y = -s * 1.42 * k; p.position.x = x - 0.05 * k }
+    // ogni anta gira verso dentro e intanto il perno scorre in fuori: il bordo libero si ferma sul ciglio del gradino e non taglia mai il pianale; e si stacca dallo stipite quanto il suo spessore
+    for (const { p, s, x, z, l } of this.ante) { const a = 1.52 * k; p.rotation.y = -s * a; p.position.x = x - Math.max(0, l * Math.sin(a) + x + 0.95); p.position.z = z - s * 0.05 * liscio(0, 0.5, k) }
     for (const { p, o, s, davanti } of this.ruote) { o.rotation.x = c.giro * s; if (davanti) p.rotation.y = c.sterzo }
     this.sci.forEach((o, i) => (o.visible = i < sci))
     const lampo = k > 0 && (this.t * 1.5) % 1 < 0.5 ? 1 : 0; U.uAcceso.value.set(buio, Math.max(0.25, buio), Math.max(0.35, buio), lampo); U.uFrena.value = c.frena ? 1 : 0
