@@ -4,23 +4,26 @@ import { execFileSync } from 'node:child_process'
 import { registerHooks } from 'node:module'
 import { Box3, Ray, Triangle, Vector3 } from 'three'
 
-const sorgenti=new Map(['bacino-sagome','pantaloni-sagome'].map(nome=>{
+const sorgenti=new Map()
+for(const [query,rev] of [['?base','390d9e29'],['?orli','a8a2b11b']]) for(const nome of ['bacino-sagome','pantaloni-sagome']){
   const file='src/'+nome+'.js'
-  const codice=execFileSync('git',['show','390d9e29:'+file],{encoding:'utf8'})
-  return [new URL('../'+file+'?base',import.meta.url).href,codice.replace("'./bacino-sagome.js'","'./bacino-sagome.js?base'")]
-}))
+  const codice=execFileSync('git',['show',rev+':'+file],{encoding:'utf8'})
+  sorgenti.set(new URL('../'+file+query,import.meta.url).href,
+    codice.replace("'./bacino-sagome.js'","'./bacino-sagome.js"+query+"'"))
+}
 const hook=registerHooks({load(url,c,next) {
   if(sorgenti.has(url)) return {format:'module',source:sorgenti.get(url),shortCircuit:true}
   const m=next(url,c)
-  if(url.endsWith('/folla.js?base') || url.endsWith('/folla.js')){
+  const {pathname,search}=new URL(url)
+  if(pathname.endsWith('/folla.js')){
     let source=m.source.toString()
-    if(url.endsWith('?base')) source=source.replace("'./bacino-sagome.js'","'./bacino-sagome.js?base'")
-      .replace("'./pantaloni-sagome.js'","'./pantaloni-sagome.js?base'")
+    if(search) source=source.replace(/(\.\/(?:bacino|pantaloni)-sagome\.js)'/g,"$1"+search+"'")
     return {...m,source:source+'\nexport { griglia,nuovoBanco,busto,gamba,bacino }'}
   }
   return m
 }})
 const base={...await import('../src/folla.js?base'),...await import('../src/bacino-sagome.js?base')}
+const orli={...await import('../src/folla.js?orli'),...await import('../src/bacino-sagome.js?orli')}
 const nuova={...await import('../src/folla.js'),...await import('../src/bacino-sagome.js')}
 hook.deregister()
 
@@ -106,13 +109,14 @@ function integrita(a,b){
   }
 }
 
-const esiti=[]
+const esiti=[], cambi=[]
 let casi=0
 for(const id of [8,0,2,5]) for(const fermo of [false,true]){
   const C=nuova.officina.CORPI[id]
   const pose=nuova.sarto.mosse(C.tavola,fermo)
   for(const [k,posa] of pose.entries()) for(const lod of [0,1,2]){
     const a=superfici(base,base.sarto.giunti(posa),C,lod)
+    const c=superfici(orli,orli.sarto.giunti(posa),C,lod)
     const b=superfici(nuova,nuova.sarto.giunti(posa),C,lod)
     const parte=nuova.sarto.PARTE.busto
     const prima=misura(a,parte), dopo=misura(b,parte)
@@ -120,15 +124,36 @@ for(const id of [8,0,2,5]) for(const fermo of [false,true]){
     assert.equal(dopo.coppie,0,nome)
     assert.equal(dopo.mm,0,nome)
     if(!prima.coppie || (id===8 && !fermo && k===25)) {
-      for(const capo of ['B','G','T']) assert.deepEqual(b[capo],a[capo],nome+' '+capo)
+      for(const capo of ['B','G','T']) assert.deepEqual(c[capo],a[capo],nome+' '+capo)
     } else {
       integrita(a,b)
       assert(scoperti(b,lod)<=scoperti(a,lod),nome+' cintura scoperta')
       esiti.push({nome,...prima})
     }
+    // La giacca e tutte le correzioni storiche rimangono identiche, normali incluse.
+    assert.deepEqual(b.T,c.T,nome+' busto')
+    const sagoma=lod===0 && id!==8 && (fermo ? k!==7 : k<=3 || (k>=9 && k<=23))
+    if(prima.coppie || !sagoma){
+      for(const capo of ['B','G']) assert.deepEqual(b[capo],c[capo],nome+' '+capo)
+    } else {
+      integrita(c,b)
+      assert(scoperti(b,lod)<=scoperti(c,lod),nome+' cintura scoperta')
+      let mm=0
+      for(const capo of ['B','G']){
+        const x=c[capo],y=b[capo]
+        for(let i=0;i<x.P.length;i+=3){
+          const d=V().fromArray(x.P,i).distanceTo(V().fromArray(y.P,i))*1000
+          mm=Math.max(mm,d)
+        }
+      }
+      assert(mm>0 && mm<14,nome+' spostamento in mm '+mm)
+      cambi.push({nome,mm})
+    }
     casi++
   }
 }
+assert.equal(cambi.length,99)
+console.log({sagome:cambi.length,massimoMm:Math.max(...cambi.map(x=>x.mm))})
 assert.equal(casi,528)
 assert.equal(esiti.length,28)
 assert.equal(esiti.reduce((tot,x)=>tot+x.coppie,0),824)

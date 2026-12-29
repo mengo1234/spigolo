@@ -1,6 +1,7 @@
 // Bacino, glutei e attacco delle cosce delle sagome (folla.js). Una forma sola, descritta come campo: bacino, glutei e cosce fusi morbidi, come sotto la stoffa.
 // Ci si appoggiano tre pelli: il bacino, la parte alta delle gambe (pantaloni-sagome.js) e il fondo della giacca. Così la coscia continua il gluteo senza scalino
 // e l'orlo scende sopra al sedere invece di finirci dentro. Il numero dei punti non cambia mai, così le pose si mescolano. Misure in metri.
+import { fiancoLeggero } from './fianco-leggero.js'
 import { Vector3 } from 'three'
 const LAT = [9, 5, 3], LON = [18, 10, 6], P = new Vector3(), D = new Vector3(), W = new Vector3()
 const liscio = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t) }, min = (a, b, k) => { const h = Math.max(k - Math.abs(a - b), 0) / k; return Math.min(a, b) - h * h * k * .25 }
@@ -141,7 +142,7 @@ export function orloGiacca(J, C, t, a, v, c, e = 0) {
   return v
 }
 export function bacino(B, J, C, lod, griglia, zona, uv) {
-  const n = LAT[lod], m = LON[lod], F = fianchi(J, C)
+  const n = LAT[lod], m = LON[lod], F = fiancoLeggero(fianchi(J, C), J, C, lod)
   // Gli anelli radi rientrano sotto la giacca oltre la soglia di versoForma.
   // Usa il gradiente di un ellissoide largo sui fianchi. Lo normalizza griglia.
   const luce = lod && F.disteso ? (i, j, v, normale) => {

@@ -1,5 +1,6 @@
 // Pantaloni delle sagome. Un profilo per taglio, con topologia costante
 // e cuciture coerenti fra le pose di folla.js. Le misure sono in metri.
+import { fiancoLeggero } from './fianco-leggero.js'
 import { Vector3 } from 'three'
 import { appoggia, fianchi, sullaForma, versoForma } from './bacino-sagome.js'
 const V = (x,y,z) => new Vector3(x,y,z)
@@ -59,7 +60,7 @@ export function pantalone(J,C,i,lod,tab) {
   const lato=i ? -1 : 1
   const gambo=V().crossVectors(asse,su).normalize()
   const fianco=V().crossVectors(su,gambo)
-  const taglio=tagli[lod], F=fianchi(J,C), perno=V()
+  const taglio=tagli[lod], F=fiancoLeggero(fianchi(J,C),J,C,lod), perno=V()
   const chiusura=F.chiusuraBusto*liscia((coscia.dot(F.su)-.12)/.40)
   const contatto=F.pieghe && F.pieghe[i]
   const allaccio=C.tavola && lod===2 && chiusura && coscia.dot(F.su)>.86
