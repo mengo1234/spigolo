@@ -8,6 +8,7 @@ import { luceStudio, SOLE } from '/prove/luce-studio.js'
 import { PERSONE, PASSANTI } from '../src/personaggi.js'
 import { Attore } from '../src/attori.js'
 import { Comparsa } from '../src/comparse.js'
+import { umoreDi } from '../src/volto-vivo.js'
 import { Persone } from '../src/persone.js'
 metti('ultra'); const r = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), antialias: true, preserveDrawingBuffer: true }); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.toneMapping = THREE.CustomToneMapping; r.toneMappingExposure = .76; r.setPixelRatio(1)
 const A = { r, scena: new THREE.Scene() }; luceStudio(A); const s = A.scena, c = new THREE.PerspectiveCamera(30, 1, .05, 200), so = A.sole; Object.assign(so.shadow.camera, { left: -.75, right: .75, top: .75, bottom: -.75 }); so.shadow.normalBias = .003; so.shadow.camera.updateProjectionMatrix(); so.target.position.set(0, 1.45, 0); so.target.updateMatrixWorld(); so.position.copy(SOLE).multiplyScalar(80).add(so.target.position)
@@ -20,7 +21,7 @@ const inquadra = (a, az, d, giu, fov, w, h) => { r.setSize(w, h, false); c.fov =
 window.scene = async (celle, colonne, w, h) => {
   const F = document.createElement('canvas'), g = F.getContext('2d'); F.width = colonne * w; F.height = Math.ceil(celle.length / colonne) * h; g.font = '15px sans-serif'; g.fillStyle = '#fff'; const T0 = performance.now()
   for (const [i, [id, umore, frase, fino, az, d, giu, fov = 30]] of celle.entries()) {
-    const a = await prendi(id); for (const q of Object.values(ATTORI)) q.s.gruppo.visible = q === a; const C = new Comparsa(a.chi, { x: 0, z: 0, rotta: Math.PI, guarda: tu }); C.senti(umore); C.lontano = d; if (frase) C.dice(frase)
+    const a = await prendi(id); for (const q of Object.values(ATTORI)) q.s.gruppo.visible = q === a; const C = new Comparsa(a.chi, { x: 0, z: 0, rotta: Math.PI, guarda: tu }); C.senti(umoreDi(umore)); C.lontano = d; if (frase) C.dice(frase)
     for (let t = 0; t < fino; t += 1 / 30) { C.passo(1 / 30); a.passo(1 / 30, C, mondo, tu, null) } inquadra(a, az, d, giu, fov, w, h); g.drawImage(r.domElement, i % colonne * w, Math.floor(i / colonne) * h); g.fillText(`${id} ${typeof umore === 'string' ? umore : ''} ${frase ? 'parla' : ''}`, i % colonne * w + 6, Math.floor(i / colonne) * h + 17); console.log('foto', i, Math.round(performance.now() - T0))
   } return F.toDataURL('image/jpeg', .93)
 }

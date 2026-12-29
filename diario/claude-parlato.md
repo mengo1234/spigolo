@@ -179,3 +179,10 @@ Scaricati GNM Head 4.0 (impronta uguale a quella pubblicata), i due campionatori
 - **Confine coi gesti:** io testa, collo, pelle del viso e capelli; loro giacche e pieghe; corpi e spalle a figure. Proposto di tenere il taglio del collo di oggi.
 - **Fabio dice sì alla strada (29/12).** Prime foto **viste nello studio** (luce del gioco, scheda del PC): le due teste stanno sul corpo del gioco e nella giacca senza toccare i vestiti. Da correggere: capelli troppo pieni e gialli, luce che passa sotto la mascella, bianco degli occhi, petto di lei di un altro colore.
 - Undici mosse del viso dal modello Google (`mosse.py`): apri, sorriso, riso, stretta, tonda, stupore, ira, triste, sigilla, denti, chiudi. I denti di sopra restano fermi. In coda le foto.
+
+**Teste nuove, dodici personaggi principali.** `src/testa-nuova.js`, file in `public/gente/teste/` (16 MB), ricette in `strumenti/volti-nuovi/`.
+- Visti nello studio interi: solo Thea ed Egon (prima versione). Gli altri dieci visti solo in Blender. Niente ancora visto in partita.
+- Costo in studio, una misura: a 1 m 15,5 ms la testa nuova, 65,4 la vecchia; a 4 m 17,9 contro 30,2. Da rifare: numeri ballerini.
+- Corretti ma non ancora rivisti in foto: bordi dei peli, sopracciglia piu' leggere, capelli lunghi sopra la giacca (`appoggia`: punti dentro da 287 a 6), tinta di Thea, fiato di notte (`src/alito.js`).
+- La prova `testa-attore` passava l'umore come parola: le facce restavano serie. Corretta; le espressioni sui personaggi interi vanno riguardate.
+- In coda: foto di tutti e dodici e costo, poi espressioni di Thea, Toni e Cardamone. Poi: partita, gente comune (servono altre pelli, chiedere a Fabio), nonni e bambini, foglio per il voto.

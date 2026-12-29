@@ -80,7 +80,7 @@ export class CorpoAttore {
   /** La testa nuova (testa-nuova.js) segue le stesse ossa del corpo. La prima volta il cappello trova la sua misura e i capelli ci si infilano sotto. */
   testa(N, lontano) {
     const w = this.a.viso; N.guarda(w[MOSSE.guardaX] * 26, w[MOSSE.guardaY] * 20); N.segui(this.P, K); const l = N.L; N.livello(lontano < (l === 0 ? 2.6 : 2.3) ? 0 : lontano < (l === 2 ? 7 : 8) ? 1 : 2)
-    if (N.calzata) return; N.calzata = true; const capo = this.a.s.testa, punti = [], p = V(), M = new THREE.Matrix4(); this.a.s.gruppo.updateWorldMatrix(true, true); M.copy(N.ossa[2].matrixWorld).invert()
+    if (N.calzata) return; N.calzata = true; { const G = this.maglie[0].geometry.attributes, a = [], b = []; for (let i = 0; i < G.chi.count; i++) { const c = G.chi.getX(i); if (c >= S.sopra && c < S.sotto) { a.push(G.position.getX(i), G.position.getY(i), G.position.getZ(i)); b.push(G.normal.getX(i), G.normal.getY(i), G.normal.getZ(i)) } } N.appoggia(a, b) } const capo = this.a.s.testa, punti = [], p = V(), M = new THREE.Matrix4(); this.a.s.gruppo.updateWorldMatrix(true, true); M.copy(N.ossa[2].matrixWorld).invert()
     const coperti = capo.children.filter((o) => o.visible), giro = (o) => { if (o.isLOD) return giro(o.levels[0].object); if (o.isMesh && o.visible) { const A = o.geometry.attributes.position; for (let i = 0; i < A.count; i++) { p.fromBufferAttribute(A, i).applyMatrix4(o.matrixWorld).applyMatrix4(M); punti.push(p.x, p.y, p.z) } } for (const c of o.children) giro(c) }
     for (const o of coperti) giro(o); if (!punti.length) return; const k = N.calza(punti); for (const o of coperti) o.scale.multiplyScalar(k); this.a.largoCappello = k
   }

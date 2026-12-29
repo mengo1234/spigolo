@@ -38,8 +38,9 @@ function pelle(col, nor, J, tono) {
   }
   return m
 }
-function capelli(t, J, ciglia) {
-  const m = new THREE.MeshPhysicalMaterial({ side: THREE.DoubleSide, roughness: .55, alphaTest: ciglia ? 0 : .30, alphaToCoverage: !ciglia, color: 0xffffff }); if (!ciglia) m.map = t; m.name = ciglia ? 'ciglia-nuove' : 'capelli-nuovi'; m.customProgramCacheKey = () => m.name
+/** corti: i peli delle sopracciglia, piu' radi e piu' scuri dei capelli. */
+function capelli(t, J, ciglia, corti) {
+  const m = new THREE.MeshPhysicalMaterial({ side: THREE.DoubleSide, roughness: .55, alphaTest: 0, alphaToCoverage: !ciglia, color: 0xffffff }); if (!ciglia) m.map = t; m.name = ciglia ? 'ciglia-nuove' : corti ? 'sopracciglia-nuove' : 'capelli-nuovi'; m.customProgramCacheKey = () => m.name + 2
   m.onBeforeCompile = (sh) => {
     vertici(sh); if (ciglia) { sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', 'diffuseColor.rgb = vec3(.012, .008, .006);').replace('#include <aomap_fragment>', 'reflectedLight.indirectSpecular *= .15;'); return }
     sh.uniforms.scuro = { value: new THREE.Color(...J.tinta.slice(0, 3)) }; sh.uniforms.chiaro = { value: new THREE.Color(...J.tinta.slice(3)) }
@@ -50,8 +51,8 @@ function capelli(t, J, ciglia) {
       reflectedLight.directSpecular += directLight.color * gO_ * smoothstep(-.1, .45, nl) * (vec3(.032) * p1 + gC_ * .26 * p2);
       reflectedLight.directDiffuse += directLight.color * gC_ * .10 * pow(saturate(dot(-V, L)), 5.) * gO_;`)
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 scuro, chiaro;').replace('#include <map_fragment>', `vec4 tt = texture2D(map, vU); float lod = max(0., log2(max(length(dFdx(vU * 1024.)), length(dFdy(vU * 1024.)))));
-      diffuseColor.a = tt.a * (1. + lod * .30) * smoothstep(0., .11, vE.x + .02 + (tt.r - .7) * .22);
-      float fondo = clamp(vE.w, 0., 1.); vec3 cc = mix(scuro, chiaro, clamp(tt.r * .75 + (vE.y - .5) * .30 + (vE.z - .5) * .35 + vE.x * .22 - .12, 0., 1.)); cc *= mix(.62, 1.1, tt.g); diffuseColor.rgb = cc;`)
+      diffuseColor.a = tt.a * (1. + lod * .30) * smoothstep(0., .11, vE.x + .02 + (tt.r - .7) * .22); diffuseColor.a = clamp((diffuseColor.a - .20) * ${corti ? '1.15' : '1.7'} + (fract(vE.y * 7.31 + vE.z * 3.7) - .5) * .22, 0., 1.); if (diffuseColor.a < .06) discard;
+      float fondo = clamp(vE.w, 0., 1.); vec3 cc = mix(scuro, chiaro, clamp(tt.r * .75 + (vE.y - .5) * .30 + (vE.z - .5) * .35 + vE.x * .14 - .12, 0., 1.)${corti ? ' * .45' : ''}); cc *= mix(.62, 1.1, tt.g); diffuseColor.rgb = cc;`)
       .replace('#include <lights_fragment_begin>', 'gT_ = (tt.r - .7) * .25; gO_ = mix(.50, 1., smoothstep(0., .7, fondo)) * mix(.65, 1., smoothstep(0., .2, vE.x)); gC_ = diffuseColor.rgb;\n#include <lights_fragment_begin>')
       .replace('#include <aomap_fragment>', 'reflectedLight.indirectDiffuse *= gO_ * 1.7; reflectedLight.indirectSpecular *= gO_ * .22;')
   }
@@ -108,7 +109,7 @@ export class TestaNuova {
     this.nome = nome; this.J = J; this.C = C; const G = this.gruppo = new THREE.Group(); G.name = 'testa-nuova:' + nome; this.maglie = []; this.mosse = Object.fromEntries(C.J.mosse.map((n, i) => [n, i])); this.L = -1
     // sette ossa sue: le prime cinque seguono la persona, le ultime due sono gli occhi
     this.ossa = C.J.ossa.map((n) => { const o = new THREE.Bone(); o.name = n; o.matrixAutoUpdate = false; G.add(o); return o }); this.scheletro = new THREE.Skeleton(this.ossa, this.ossa.map(() => new THREE.Matrix4()))
-    const M = { pelle: pelle(T.c, T.n, J, tono), capelli: capelli(T.ci, J), ciglia: capelli(null, J, true), barba: capelli(T.ci, { tinta: J.tintaBarba ?? J.tinta }), ciglio: capelli(T.ci, { tinta: J.tintaBarba ?? J.tinta }), occhio: semplice('occhio', T.oc), cornea: semplice('cornea'), bocca: semplice('bocca') }; this.materiali = M
+    const M = { pelle: pelle(T.c, T.n, J, tono), capelli: capelli(T.ci, J), ciglia: capelli(null, J, true), barba: capelli(T.ci, { tinta: J.tintaBarba ?? J.tinta }), ciglio: capelli(T.ci, { tinta: J.tintaBarba ?? J.tinta }, false, true), occhio: semplice('occhio', T.oc), cornea: semplice('cornea'), bocca: semplice('bocca') }; this.materiali = M
     const cen = C.J.centro, metti = (che, g, idx, mosse, normali) => {
       if (mosse) { g.morphTargetsRelative = true; g.morphAttributes.position = mosse.map((x, i) => { const a = new THREE.BufferAttribute(C.J.mosse[i] === 'chiudi' ? x.map((y) => y * J.palpebre) : x, 3); a.name = C.J.mosse[i]; return a }); if (normali) g.morphAttributes.normal = normali.map((x) => new THREE.BufferAttribute(x, 3)) }
       g.setIndex(idx[0]); const m = new THREE.SkinnedMesh(g, M[che]); m.name = che; m.frustumCulled = false; m.castShadow = che === 'pelle' || che === 'capelli' || che === 'barba'; m.receiveShadow = che !== 'cornea'; M[che].shadowSide = THREE.DoubleSide; m.renderOrder = che === 'cornea' ? 5 : 0; m.userData.idx = idx; m.userData.finito = true; if (mosse) m.updateMorphTargets()
@@ -120,7 +121,7 @@ export class TestaNuova {
       const E = new Float32Array(v * 4), e = q.ext && crudi(b, q.ext); for (let i = 0; i < v; i++) if (che === 'pelle') { E[i * 4] = e[i * 2] / 255; E[i * 4 + 1] = e[i * 2 + 1] / 255; E[i * 4 + 2] = p.ext2[i * 2] / 255; E[i * 4 + 3] = p.ext2[i * 2 + 1] / 255 } else if (che === 'occhio') E[i * 4] = e[i] / 255; else if (che === 'bocca') { E[i * 4 + 1] = p.che; E[i * 4] = .25 + .75 * liscio(base2(J) + .015, base2(J) + .05, P[i * 3 + 2]) }
       g.setAttribute('ext', new THREE.BufferAttribute(E, 4)); const [oi, op] = p.oi ? [p.oi, p.op] : fisso(v, che === 'occhio' || che === 'cornea' ? 5 + lato : 2); g.setAttribute('skinIndex', oi); g.setAttribute('skinWeight', op); metti(che, g, p.idx, p.mosse, p.mosseN)
     }
-    for (const q of J.strisce) { const { g, idx } = nastri(b, q, C, J.base), mo = g.userData.mosse; delete g.userData.mosse; metti(q.che, g, idx, mo) }
+    for (const q of J.strisce) { const { g, idx } = nastri(b, q, C, J.base), mo = g.userData.mosse; delete g.userData.mosse; metti(q.che, g, idx, mo); this.maglie.at(-1).userData.nodi = q.q }
     this.w = new Float32Array(C.J.mosse.length); this.sguardo = [0, 0]; this.livello(0)
   }
   livello(l) { if (l === this.L) return; this.L = l; for (const m of this.maglie) { const I = m.userData.idx[l]; m.visible = !!I; if (I) m.geometry.setIndex(I) } }
@@ -145,6 +146,34 @@ export class TestaNuova {
     for (let i = 0; i < N * H; i++) if (dentro[i] < 9 && capo[i] && i % H < H * .42) stretti.push((capo[i] + .002) / dentro[i]); stretti.sort((a, b) => a - b); const largo = Math.min(1.14, Math.max(1, stretti[Math.floor(stretti.length * .93)] ?? 1))
     for (const m of this.maglie) if (m.name === 'capelli') { const A = m.geometry.attributes.position, p = A.array; for (let i = 0; i < p.length; i += 3) { const y = p[i + 1]; if (y < c[1] - .10) continue; const k = via(p[i], y, p[i + 2]), su = y - bordo[I]; if (su < -.07) continue; const r = capo[k], vuole = su > .004 ? r - .006 : Math.min(R, r + .004), t = liscio(-.07, -.008, su), n = R + (vuole - R) * t; p[i] = c[0] + X / R * n; p[i + 1] = c[1] + Y / R * n; p[i + 2] = c[2] + Z / R * n } A.needsUpdate = true }
     return largo
+  }
+  /** I capelli lunghi stanno sopra la giacca. punti e normali: la stoffa, nello spazio a riposo. Prima si allargano quanto il colletto, poi scendono appoggiati sulle spalle. */
+  appoggia(punti, normali) {
+    const c = this.J.base, NA = 48, col = new Float32Array(NA), orlo = new Float32Array(NA), an = (x, z) => ((Math.atan2(x, z) / 6.28318 + .5) * NA + NA) % NA, giro = (a, x) => { const i = Math.floor(x) % NA, t = x - Math.floor(x); return a[i] * (1 - t) + a[(i + 1) % NA] * t }
+    const su = c[1] - .30, B = { x: 0, y: c[1] - .52, z: c[2] - .03 }, HA = 64, HB = 40, env = new Float32Array(HA * HB), P = []
+    for (let i = 0; i < punti.length; i += 3) { const x = punti[i], y = punti[i + 1], z = punti[i + 2]; if (y < c[1] - .62 || Math.abs(x) > .30) continue; P.push(i); const r = Math.hypot(x, z - c[2]); if (y > su && r < .16 && normali[i] * x + normali[i + 2] * (z - c[2]) > 0) { const a = Math.floor(an(x, z - c[2])) % NA; orlo[a] = Math.max(orlo[a], y) } }
+    const pieni = orlo.filter((y) => y > 0); if (pieni.length < NA / 3) return 0; const medio = pieni.reduce((a, b) => a + b) / pieni.length; for (let i = 0; i < NA; i++) if (!orlo[i]) orlo[i] = medio
+    for (const i of P) { const x = punti[i], y = punti[i + 1], z = punti[i + 2] - c[2], a = Math.floor(an(x, z)) % NA; if (y > orlo[a] - .035 && Math.hypot(x, z) < .17) col[a] = Math.max(col[a], Math.hypot(x, z)) }
+    const cm = Math.max(...col); for (let i = 0; i < NA; i++) if (!col[i]) col[i] = cm; const morbido = (a) => { const b = a.slice(); for (let i = 0; i < NA; i++) a[i] = Math.max(b[i], (b[(i + NA - 1) % NA] + b[i] + b[(i + 1) % NA]) / 3) }; morbido(col); morbido(col)
+    // la giacca vista dal petto: per ogni direzione, fin dove arriva la stoffa
+    let U_, V_, R; const dir = (x, y, z) => { x -= B.x; y -= B.y; z -= B.z; R = Math.hypot(x, y, z) || 1e-6; U_ = (Math.atan2(x, z) / 6.28318 + .5) * HA; V_ = Math.acos(Math.max(-1, Math.min(1, y / R))) / Math.PI * HB }
+    for (const i of P) { dir(punti[i], punti[i + 1], punti[i + 2]); const k = Math.floor(U_) % HA * HB + Math.min(HB - 1, Math.floor(V_)); env[k] = Math.max(env[k], R) }
+    for (let g = 0; g < 3; g++) { const b = env.slice(); for (let i = 0; i < HA; i++) for (let j = 0; j < HB; j++) if (!b[i * HB + j]) env[i * HB + j] = Math.max(b[(i + 1) % HA * HB + j], b[(i + HA - 1) % HA * HB + j], j ? b[i * HB + j - 1] : 0, j < HB - 1 ? b[i * HB + j + 1] : 0) }
+    const stoffa = (x, y, z) => { dir(x, y, z); const u = U_ - .5 + HA, v = Math.max(0, Math.min(HB - 1.001, V_ - .5)), i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j, e = (p, q) => env[p % HA * HB + q]; return (e(i, j) * (1 - a) + e(i + 1, j) * a) * (1 - b) + (e(i, j + 1) * (1 - a) + e(i + 1, j + 1) * a) * b }
+    let mossi = 0; for (const m of this.maglie) if (m.name === 'capelli') {
+      const A = m.geometry.attributes.position, p = A.array, n = m.userData.nodi, D = new Float32Array(n * 3), Q_ = new Float32Array(n * 3)
+      for (let s = 0; s < A.count / 2 / n; s++) {
+        let basso = 9; for (let j = 0; j < n; j++) { const o = (s * n + j) * 6; for (let k = 0; k < 3; k++) Q_[j * 3 + k] = (p[o + k] + p[o + 3 + k]) / 2; basso = Math.min(basso, Q_[j * 3 + 1]) } if (basso > medio + .06) continue; mossi++
+        const alto = .005 + .016 * ((s * .618034) % 1); D.fill(0)
+        for (let g = 0; g < 3; g++) {
+          for (let j = 1; j < n; j++) { let x = Q_[j * 3] + D[j * 3], y = Q_[j * 3 + 1] + D[j * 3 + 1], z = Q_[j * 3 + 2] + D[j * 3 + 2]; const u = an(x, z - c[2]), o = giro(orlo, u), ce = giro(col, u) + alto, r = Math.hypot(x, z - c[2]) || 1e-6, t = liscio(o + .09, o + .005, y)
+            if (t && r < ce) { const k = (r + (ce - r) * t) / r; x *= k; z = c[2] + (z - c[2]) * k } if (y < o + .02) { const e = stoffa(x, y, z) + alto; if (R < e) { const k = e / R; x = B.x + (x - B.x) * k; y = B.y + (y - B.y) * k; z = B.z + (z - B.z) * k } }
+            D[j * 3] = x - Q_[j * 3]; D[j * 3 + 1] = y - Q_[j * 3 + 1]; D[j * 3 + 2] = z - Q_[j * 3 + 2] }
+          if (g < 2) for (let k = 0; k < 3; k++) { let prima = 0; for (let j = 1; j < n; j++) { const v = D[j * 3 + k]; D[j * 3 + k] = v * .5 + (prima + (j < n - 1 ? D[j * 3 + 3 + k] : v)) * .25; prima = v } }
+        }
+        for (let j = 0; j < n; j++) for (let l = 0; l < 2; l++) for (let k = 0; k < 3; k++) p[(s * n + j) * 6 + l * 3 + k] += D[j * 3 + k]
+      } A.needsUpdate = true
+    } return mossi
   }
   libera() { this.gruppo.removeFromParent(); for (const m of this.maglie) m.geometry.dispose(); for (const n in this.materiali) this.materiali[n].dispose(); this.scheletro.dispose() }
 }
