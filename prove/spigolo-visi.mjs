@@ -4,6 +4,7 @@ import puppeteer from 'puppeteer-core'
 import { mkdirSync, writeFileSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
 import { createServer } from 'vite'
+import { spawnSync } from 'node:child_process'
 const E = process.env, v = process.argv[2] ?? 'dopo'
 const dove = join(E.USCITE ?? 'prove/uscite/spigolo', 'visi-' + v), parti = (process.argv[3] ?? E.PARTI ?? 'donne,uomini,vecchi,berretti,facce,costo').split(','); mkdirSync(dove, { recursive: true })
 const DONNE = [['sciatrice', 4], ['piumino', 12], ['cameriera', 9], ['sciatrice', 8], ['cameriera', 13], ['cameriera', 11], ['dirndl', 8], ['sciatrice', 30]]
@@ -23,4 +24,5 @@ try {
   if (parti.includes('costo')) for (const [t, s] of [DONNE[0], DONNE[1], UOMINI[0]]) for (const d of [.5, 1]) { const [a, z] = await p.evaluate((...q) => window.costo(...q), t, s, d); (dati.costo ??= []).push({ tipo: t, seme: s, dist: d, ms: +(a - z).toFixed(2), scena: +z.toFixed(2) }) }
 } catch (e) { errori.add(String(e.stack ?? e).slice(0, 500)) } finally { await b?.close().catch(() => {}); rmSync(segno, { force: true }); await server?.close() }
 writeFileSync(join(dove, 'dati.json'), JSON.stringify(dati, null, 1)); for (const k in dati) for (const d of dati[k]) console.log(k, JSON.stringify(d))
+if (E.CI && !E.PARTI || parti.includes('bocche')) { const q = spawnSync(process.execPath, ['prove/dialogo-studio.mjs', dove, 'bocche'], { stdio: 'inherit', env: { ...E, PORTA: '5437' } }); if (q.status) errori.add('bocche: non riuscita') } // denti e lingua a 20 e 50 cm
 for (const e of errori) console.log('ERR', e); console.log(errori.size ? 'NON riuscita' : 'riuscita'); process.exit(errori.size ? 1 : 0)
