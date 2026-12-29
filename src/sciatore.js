@@ -1,3 +1,5 @@
+import { ancora } from './ik-puntali.js'
+import { fasciaPolso, sospendi } from './laccio-polso.js'
 import { sopraNeve } from './contatto-arto.js'
 // Lo sciatore 3D. Lo scheletro è ricostruito dalle misure del corpo, con i piedi sempre sugli sci;
 // giacca e pantaloni sono superfici continue ricalcolate a ogni fotogramma, quindi si piegano senza giunture.
@@ -148,6 +150,8 @@ export const finezza = () => (!matchMedia('(pointer: coarse)').matches ? 0 : (na
 
 /** Come sta la mano che stringe un'asta (su: la sua cima) con l'avambraccio in v. */
 const inPugno = (su, v) => { const s = su.clone().normalize(), z = v.clone().negate().addScaledVector(s, v.dot(s)).normalize(); return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(V().crossVectors(s, z), s, z)) }
+
+const morbido = t => t * t * (3 - 2 * t)
 
 export class Sciatore {
   constructor(tipo = 'tu') {
@@ -313,7 +317,7 @@ export class Sciatore {
       const uc = vec(C.su).normalize(), xc = V().crossVectors(vec(C.fr), uc).normalize()
       const q = terna(assS, su).slerp(terna(xc, uc), k)
       su = V(0, 1, 0).applyQuaternion(q); assS = V(1, 0, 0).applyQuaternion(q); fronte = V(0, 0, -1).applyQuaternion(q)
-      assB.lerp(xc, k).normalize()
+      assB.lerp(C.xb ? vec(C.xb) : xc, k).normalize()
     }
     const petto = anche.clone().addScaledVector(su, 0.47)
     // Gambe
@@ -405,7 +409,7 @@ export class Sciatore {
     if (A) {
       A.coperto.value = this.capo?.[0]?.visible === false || this.inTesta?.casco.tipo === 'visiera' ? 0 : 1 // senza casco, o con la visiera aperta, si vedono i capelli
       const versi = C && k > 0.999 ? null : [0, 1].map((i) => { const l = i ? 'D' : 'S', w = 1 - limita(p.presa?.[i] ?? 0, 0, 1) - k - kT(i); return w <= 0.001 ? null : { w, sopra: dirB(B['sopra' + l]), sotto: dirB(B['sotto' + l]) } })
-      const J = { inCaduta: !!C?.sciVia, versi, anche, petto, assB, assS, cav, ginocchia, gomiti, manine, poli, testa: this.testa.rotation, avantiG, piedi: C ? giriPiede : null, k, uovo: p.uovo ?? 0, vento: p.vento ?? 0, tempo: p.tempo ?? 0, neve: this.addosso, coperta: this.neve, pende: limita((p.spigolo ?? 0) / 60, -1, 1) * 0.6 * (1 - k), molle: p.dondolo && { x: (p.dondolo[0].x + p.dondolo[1].x) / 2, z: (p.dondolo[0].z + p.dondolo[1].z) / 2 } }; A.applica(J); if (C && !C.fissi && this.raddrizza(A.gambe, k * (1 - Math.max(...(C.fusi?.w ?? [0]))))) A.applica(J) // in caduta lo scarpone va dove arriva la gamba vera, e la gamba riprende il piede
+      const J = { inCaduta: !!C?.sciVia, bacino: C?.ba && vec(C.ba), versi, anche, petto, assB, assS, cav, ginocchia, gomiti, manine, poli, testa: this.testa.rotation, avantiG, piedi: C ? giriPiede : null, k, uovo: p.uovo ?? 0, vento: p.vento ?? 0, tempo: p.tempo ?? 0, neve: this.addosso, coperta: this.neve, pende: limita((p.spigolo ?? 0) / 60, -1, 1) * 0.6 * (1 - k), molle: p.dondolo && { x: (p.dondolo[0].x + p.dondolo[1].x) / 2, z: (p.dondolo[0].z + p.dondolo[1].z) / 2 } }; A.applica(J); if (C && !C.fissi && this.raddrizza(A.gambe, k * (1 - Math.max(...(C.fusi?.w ?? [0]))))) A.applica(J) // in caduta lo scarpone va dove arriva la gamba vera, e la gamba riprende il piede
       const q = A.neve.value; this.gruppo.updateWorldMatrix(true, false); this.zaino.passo?.(limita((p.tempo ?? 0) - (this.oraZaino ?? 0), 0, 0.05), (p.vento ?? 0) * 18 + (p.vento ? 4 : 0), this.neve ? Math.max(this.neve.busto[1], 0.6 * this.neve.corpo, q.y * 0.25) : Math.max(q.x, q.y * 0.6)); this.oraZaino = p.tempo ?? 0
       this.testa.position.copy(A.cima).add(V(0, 0.142, 0).applyEuler(this.testa.rotation)).add(V(0, 0, -0.012).applyEuler(this.testa.rotation))
     }
@@ -419,6 +423,21 @@ export class Sciatore {
       gamb.position.set(a.x + v.x * t, SNODO.y, a.z + v.z * t); gamb.rotation.set(-(av - PENDE_SCI), 0, limita(Math.atan2(-v.x, v.y), -0.4, 0.4))
     }
     // Il puntale di solito va indietro; sotto le braccia a uovo; sulla neve quando punti o spingi.
+    // Soltanto la remata automatica sugli sci fornisce quotaAsta. Conserva
+    // il comando originale di questo quadro prima che impugna orienti l'asta.
+    const automatico = p.quotaAsta < .03 && p.leva && p.paliAutomatici &&
+      A?.tipo === 'tu' && !C && !p.sede && !p.manette && !this.dita.senza
+    // Anima normalizza in vento il tratto 4–22 m/s.
+    const oltreQuattro = (p.vento ?? 0) * 18
+    let quotaNeve = p.quotaAsta
+    if (automatico) {
+      // In dissolvenza avvicina la presa di al massimo 1,5 mm.
+      // Lascia libera la punta quando il polso è al limite di estensione.
+      const t = limita((quotaNeve - .014) / .013, 0, 1)
+      const corsa = limita((oltreQuattro - 2.5) / .15, 0, 1)
+      quotaNeve -= .0015 * (4 * t * (1 - t)) ** 2 * morbido(corsa)
+    }
+    const appoggi = this.appoggiNeve = automatico ? [] : null
     const punte = this.punti.punte = []
     for (const i of [0, 1]) {
       const l = i ? 1 : -1, polso = A ? A.braccia[i].polso : polsi[i], v = A ? A.braccia[i].polso.clone().sub(A.braccia[i].gomito).normalize() : avambracci[i]
@@ -431,7 +450,10 @@ export class Sciatore {
       verso(l * 0.2 * oltre, -giu, oltre, limita((p.spinge ?? 0) * 1.4, 0, 1))
       // puntata: il puntale va avanti, tocca, e resta lì mentre tu gli passi davanti
       const passato = limita((0.72 - (p.fasePunta?.[i] ?? 1)) / 0.6, 0, 1)
-      verso(l * 0.75 * oltre, -giu, (-0.66 + 1.05 * passato) * oltre, limita((p.punta?.[i] ?? 0) * 1.3, 0, 1))
+      // La mano automatica è già avanzata: il puntale arriva davanti
+      // allo sciatore senza ribaltare il polso oltre la verticale.
+      const rinvio = p.paliAutomatici ? .12 + .27 * passato : -.66 + 1.05 * passato
+      verso(l * 0.75 * oltre, -giu, rinvio * oltre, limita((p.punta?.[i] ?? 0) * 1.3, 0, 1))
       verso(l * 0.75, 0.12, 0.66, p.presa?.[i] ?? 0)
       if (p.sede) { const { w, appesi } = p.sede; if (appesi) verso(l * 0.1, -1, -0.1, w); else verso(l * 0.12, -giu, -oltre, w) } // da seduti: penzolano fuori dalle ginocchia, o puntano sul pavimento della cabina
       verso(l * 0.38, -1, -0.12, p.ciondola?.[i] ?? 0) // la mano fa altro: il bastone pende dal laccio
@@ -439,11 +461,33 @@ export class Sciatore {
       const stretto = p.pugno?.[i]; if (stretto) { voluta.set(...stretto); voluta.addScaledVector(v, -voluta.dot(v)) } // a pugno chiuso il polso non si piega: nocche dritte sull'avambraccio (src/pugni.js)
       const molle = stretto ? 1 : (C?.sciolto ?? 0) * k
       const punta = limita((Math.max(p.punta?.[i] ?? 0, p.spinge ?? 0) - .42) * 2.5, 0, 1)
-      this.impugna(i, polso, v, voluta, Math.max(sciolto * (1 - k), molle), p.sede?.appesi ? p.sede.w : molle, punta, p.uovo ?? 0, p.paliAutomatici, !!stretto)
+      if (appoggi && !stretto && !molle && !kT(i) && !p.appeso?.[i] && !p.mani?.[i] &&
+          !p.presa?.[i] && !p.pollice?.[i] && !p.sparisce?.[i]) {
+        // Compensa parte dell'apertura delle mani durante il carico.
+        // Con il polso vicino al fianco a velocità maggiore lascia
+        // spazio al vincolo di passaggio esterno al ginocchio.
+        const carico = morbido(limita((.027 - p.quotaAsta) / .022, 0, 1))
+        const basso = morbido(limita((1.10 - polso.y) / .12, 0, 1))
+        const fianco = morbido(limita((.43 - l * polso.x) / .09, 0, 1))
+        const lenta = morbido(limita((2.5 - oltreQuattro) / .5, 0, 1))
+        const libero = 1 - fianco * morbido(limita(oltreQuattro, 0, 1))
+        const apertura = limita(.55 - l * polso.x, -.035, .24)
+        voluta.x += (l * apertura - voluta.x) * .5 * basso * carico * libero * lenta * punta
+        appoggi[i] = { polso, v, voluta: voluta.clone(), sciolto, punta, quotaNeve }
+      }
+      this.impugna(i, polso, v, voluta, Math.max(sciolto * (1 - k), molle), p.sede?.appesi ? p.sede.w : molle, punta, p.uovo ?? 0, p.paliAutomatici, !!stretto, appoggi?.[i]?.quotaNeve ?? p.quotaAsta)
       if (kT(i) > 0.02) this.afferra(i, polso, v, T[i], p); else if (!C && p.appeso?.[i] > 0.02) this.appendi(i, polso, p, limita(p.appeso[i], 0, 1))
       const b = this.bastoni[i], via = C ? C.cadute[i] : 0, appeso = kT(i) > 0.02 || !C && p.appeso?.[i] > 0.02, g = this.guanti[i].mano
       if (A) this.punti.manine[i].copy(g.position)
       this.dita.vuole(i, p.mani?.[i] ?? (kT(i) > 0.3 ? T[i].presa ?? (i ? 'grilletto' : 'canna') : via > 0.3 || C?.nascosta ? (g.position.y < 0.22 ? 'neve' : 'sciolta') : (p.presa?.[i] ?? 0) > 0.4 ? 'sbarra' : appeso ? 'sciolta' : 'bastone'), stretto ? 34 : 12); const q0 = p.sparisce?.[i] ?? 0; this.dita.lacci(i, !via && !C?.nascosta && q0 < 0.5, appeso); b.scale.setScalar(Math.max(1e-4, 1 - q0)) // si ritira nel pugno, e ne rispunta
+      const guanto = this.guanti[i]
+      const lascia = A?.tipo === 'tu' && !C && !stretto && !p.mani?.[i] && !kT(i) && !(p.presa?.[i] > .4)
+      guanto.rilascio = lascia && (p.appeso?.[i] > 0 || guanto.rilascio > 0) ? limita(p.appeso?.[i] ?? 0, 0, 1) : null
+      if (A?.tipo === 'tu' && guanto.laccio && !this.dita.senza && (guanto.laccio.visible || guanto.appeso.visible)) {
+        guanto.appeso.visible = false
+        guanto.laccio.visible = true
+        fasciaPolso(guanto, b)
+      }
       if (via > 0) { // il bastone sfuggito resta sulla neve, coricato
         const S = C.astaVia?.[i], mira = S ? vec(S.p) : V(l * 0.95, 0.045, -0.35 + limita(C.s * 0.12, 0, 0.8))
         b.position.lerp(mira, via); b.position.y += 0.35 * Math.sin(Math.PI * via)
@@ -471,9 +515,16 @@ export class Sciatore {
   }
   /** Il bastone lasciato: pende dal polso per il lacciolo e dondola. */
   appendi(i, polso, p, k) {
-    const o = p.dondolo?.[i], l = i ? 1 : -1, cima = polso.clone().add(V(l * 0.03, -0.15, 0.02)), giu = V(l * 0.12 + (o?.x ?? 0) * 0.7, -1, 0.34 + (o?.z ?? 0) * 0.7).normalize(), basso = (0.03 - cima.y) / LUNGA
-    if (giu.y < basso) { const y = Math.max(-1, basso), f = Math.sqrt((1 - y * y) / Math.max(1e-4, giu.x * giu.x + giu.z * giu.z)); giu.set(giu.x * f, y, giu.z * f) }
-    const b = this.bastoni[i]; b.position.lerp(cima, k); b.quaternion.slerp(new THREE.Quaternion().setFromUnitVectors(V(0, -1, 0), giu), k)
+    const o = p.dondolo?.[i], l = i ? 1 : -1, b = this.bastoni[i]
+    const giu = V(l * .12 + (o?.x ?? 0) * .7, -1, .34 + (o?.z ?? 0) * .7).normalize()
+    if (this.atleta?.tipo === 'tu' && !this.dita.senza) return sospendi(b, polso, giu, k, LUNGA, l)
+    const cima = polso.clone().add(V(l * .03, -.15, .02)), basso = (.03 - cima.y) / LUNGA
+    if (giu.y < basso) {
+      const y = Math.max(-1, basso), f = Math.sqrt((1 - y * y) / Math.max(1e-4, giu.x * giu.x + giu.z * giu.z))
+      giu.set(giu.x * f, y, giu.z * f)
+    }
+    b.position.lerp(cima, k)
+    b.quaternion.slerp(new THREE.Quaternion().setFromUnitVectors(V(0, -1, 0), giu), k)
   }
 
   /** La mano senza niente dentro: dritta sull'avambraccio, col pollice verso `verso`. k quanto, cade: da quanti secondi ha lasciato il bastone. */
@@ -484,11 +535,11 @@ export class Sciatore {
   }
 
   /** Mette guanto e bastone: il bastone segue il braccio (il polso si piega solo fin dove può) e non entra nella neve. */
-  impugna(i, polso, avambraccio, voluta, sciolto = 0, appeso = 0, punta = 0, uovo = 0, automatici = false, vuoto = false) { // appeso: in seggiovia il puntale pende sotto gli scarponi
+  impugna(i, polso, avambraccio, voluta, sciolto = 0, appeso = 0, punta = 0, uovo = 0, automatici = false, vuoto = false, quotaAsta) { // appeso: in seggiovia il puntale pende sotto gli scarponi
     const v = avambraccio, asta = voluta.normalize(), P = this.dita.posto(i, 'bastone')
     asta.y += 0.5 * Math.max(0, v.y) * (1 - sciolto); asta.x += 0.3 * v.x * (1 - sciolto); asta.normalize()
     const tuo = this.atleta?.tipo === 'tu'
-    if (tuo && !vuoto) orientaBastone(i, polso, v, asta, P, LUNGA, appeso, punta, uovo, this.atleta.gambe[i], automatici)
+    if (tuo && !vuoto) orientaBastone(i, polso, v, asta, P, LUNGA, appeso, punta, uovo, this.atleta.gambe[i], automatici, quotaAsta)
     else {
       const pugno = polso.clone().addScaledVector(v, PUGNO)
       const c = asta.dot(v), tetto = limita(c, -0.62, 0.45); asta.addScaledVector(v, (tetto - c) * (1 - sciolto)).normalize()
@@ -526,6 +577,32 @@ export class Sciatore {
     this.atleta?.evidenzia(parte, forza, bene)
   }
 
+  // Solo ora conosciamo il piano degli sci nel mondo. Campiona il terreno
+  // sulla verticale del puntale, senza cambiare la base o il tempo della posa.
+  appoggiaPuntali(mondo, normale) {
+    const p = this.posa, g = this.gruppo
+    for (let i = 0; i < this.appoggiNeve.length; i++) {
+      const presa = this.appoggiNeve[i], fine = this.punti.punte[i]
+      if (!presa || presa.quotaNeve >= .015 || fine.y >= .055) continue
+      const piano = V(fine.x, 0, fine.z).applyQuaternion(g.quaternion).add(g.position)
+      const salto = (mondo.altezza(piano.x, piano.z) - piano.y) * normale.y
+      // Lascia un decimo di millimetro di tolleranza su entrambi i lati
+      // e raccorda senza salti al caso di neve piana.
+      if (!Number.isFinite(salto) || Math.abs(salto) <= .0001) continue
+      const correzione = salto - Math.sign(salto) * .0001
+      // Sfuma quando la posa torna a tenere l'asta sollevata.
+      const k = limita((.015 - presa.quotaNeve) / .009, 0, 1)
+      const peso = k * k * (3 - 2 * k) * limita((.055 - fine.y) / .025, 0, 1)
+      const quota = presa.quotaNeve + limita(correzione, -.016, .016) * peso
+      const { polso, v, voluta, sciolto, punta } = presa
+      this.impugna(i, polso, v, voluta, sciolto, 0, punta, p.uovo ?? 0, true, false, quota)
+      const guanto = this.guanti[i], b = this.bastoni[i]
+      this.punti.manine[i].copy(guanto.mano.position)
+      fine.copy(b.position).addScaledVector(V(0, -1, 0).applyQuaternion(b.quaternion), LUNGA)
+      if (guanto.laccio?.visible) fasciaPolso(guanto, b)
+    }
+  }
+
   /** Appoggia lo sciatore sulla neve. rotta in radianti, + = destra */
   colloca(x, z, mondo, rotta, y = null) {
     const suolo = mondo.altezza(x, z), p = this.posa, q = mondo.normale(x, z), n = this.sotto ??= V(0, 1, 0), alto = (y ?? suolo) - suolo
@@ -541,6 +618,15 @@ export class Sciatore {
       const perno = V(0, 0.8, 0), g = this.gruppo, giro = new THREE.Quaternion().setFromEuler(new THREE.Euler((p.beccheggio ?? 0) * R, 0, -(p.rollio ?? 0) * R))
       g.position.add(perno.clone().sub(perno.clone().applyQuaternion(giro)).applyQuaternion(g.quaternion)); g.quaternion.multiply(giro)
     }
+    if (this.appoggiNeve && !this.tavola3d?.addosso && !p.beccheggio && !p.rollio && Math.abs(alto) < .001) {
+      this.appoggiaPuntali(mondo, n)
+      this.morsi ??= []
+      for (const i of [0, 1]) {
+        if (ancora(this, i, mondo, LUNGA) && this.guanti[i].laccio?.visible)
+          fasciaPolso(this.guanti[i], this.bastoni[i])
+      }
+    } else this.morsi = null
+    this.appoggiNeve = null
     this.gruppo.updateMatrixWorld()
     const C = p.caduto
     if (C?.sciVia && !this.tavola3d?.addosso) {

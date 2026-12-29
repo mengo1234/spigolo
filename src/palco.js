@@ -4,6 +4,7 @@ import { pulsanteInvito } from './invito-pista.js'
 import * as THREE from 'three'
 import { Copione } from './copione.js'
 import { Regia } from './regia.js'
+import { vivo } from './vivo.js'
 import { Compagnia } from './attori.js'
 import { BombaParla } from './bocca-parla.js'
 import { umoreDi } from './volto-vivo.js'
@@ -112,7 +113,7 @@ export class Palco {
   /** La foto del camoscio resta un attimo sullo schermo, come una stampa. */
   foto() { requestAnimationFrame(() => { const t = this.H.storia.ora?.t?.b ?? this.H.cose.find((c) => c.tipo === 'camoscio'); if (!t) return; const cam = new THREE.PerspectiveCamera(24, 4 / 3, 0.3, 6000), h = this.mondo.altezza(t.x, t.z), a = Math.atan2(this.H.d.x - t.x, this.H.d.z - t.z); cam.position.set(t.x + Math.sin(a + 0.5) * 4.6, h + 1.35, t.z + Math.cos(a + 0.5) * 4.6); cam.position.y = Math.max(cam.position.y, this.mondo.altezza(cam.position.x, cam.position.z) + 0.8); cam.lookAt(t.x, h + 0.86, t.z)
     const r = this.scena.r, W = 480, rt = new THREE.WebGLRenderTarget(W, 360, { samples: 4 }), px = new Uint8Array(W * 360 * 4); rt.texture.colorSpace = THREE.SRGBColorSpace; r.setRenderTarget(rt); r.render(this.mondo.scena, cam); r.readRenderTargetPixels(rt, 0, 0, W, 360, px); r.setRenderTarget(null); rt.dispose()
-    const c = document.createElement('canvas'); c.width = W; c.height = 360; const x = c.getContext('2d'), I = x.createImageData(W, 360); for (let j = 0; j < 360; j++) I.data.set(px.subarray((359 - j) * W * 4, (360 - j) * W * 4), j * W * 4); x.putImageData(I, 0, 0); this.regia.stampa(c) }) }
+    const c = document.createElement('canvas'); c.width = W; c.height = 360; const x = c.getContext('2d'), I = x.createImageData(W, 360); for (let j = 0; j < 360; j++) I.data.set(px.subarray((359 - j) * W * 4, (360 - j) * W * 4), j * W * 4); x.putImageData(I, 0, 0); this.regia.stampa(c); vivo.manda('foto', { tela: c, nome: 'Il camoscio' }) }) }
   /** Missione finita: titolo, stelle, monete, e il vestito se l'hai vinto. */
   fatta(q) { this.regia.cartello(q); this.suona('traguardo'); this.voce.di(q.primo ? `${q.titolo}. Fatta!` : 'Ben fatto', { forza: false }); if (q.capi.length) this.scena.tu && this.azioni.salva?.() }
 
@@ -124,13 +125,5 @@ export class Palco {
     const piccola = mappa.piccola.bind(mappa), tracciati = mappa.tracciati.bind(mappa)
     mappa.piccola = (tela, x, z, rotta) => { piccola(tela, x, z, rotta); if (this.H.storia.ora) return; const c = tela.getContext('2d'), L = tela.width, k = L / 160, [a, b] = mappa.P([x, z]); for (const g of this.H.storia.datori) { const [u, v] = mappa.P([g.x, g.z]), X = L / 2 + (u - a) * k, Y = L / 2 + (v - b) * k; if (X > 8 && X < L - 8 && Y > 30 && Y < L - 4) punta(c, X, Y, 11, colore(g)) } }
     mappa.tracciati = (c, u) => { tracciati(c, u); if (!this.H.storia.ora) for (const g of this.H.storia.datori) punta(c, ...mappa.P([g.x, g.z]), 11 * u, colore(g)) }
-  }
-  /** I tasti della cartina: chi ti cerca. Toccarne uno porta lì vicino, con la freccia accesa. */
-  tasti(meta, arriva, S) {
-    const T = this.io.trama, H = this.H, ora = H.storia.ora, b = []
-    const tasto = (cls, figura, nome, sotto, vai) => { const o = meta(cls, 'persona', nome, sotto, vai); o.firstElementChild.outerHTML = figuraScelta(figura).replace('<svg', '<svg class="ico"'); return o }
-    if (ora) b.push(tasto('storia lascia', 'no', 'Lascia', ora.M.titolo, () => { H.storia.lascia(); arriva() }))
-    else for (const g of [...H.storia.datori].sort((a, q) => (q.storia ? 1 : 0) - (a.storia ? 1 : 0))) { const n = T.fatte[g.M.id], fine = g.M.id === 'finale' && T.fine; b.push(tasto(g.storia ? 'storia' : 'storia lavoro', g.M.figura, g.M.titolo, fine ? `Finali ${Object.keys(T.fini).length}/${Object.keys(FINALI).length}` : n ? '★'.repeat(n) : T.ora?.id === g.M.id ? 'Riprendi' : g.C.chi.nome.replace(/ .*/, ''), () => { H.storia.scelto = g.chiave; S.R.extra.gare.lascia?.(); S.R.extra.giochi.percorsi.lascia?.(); S.giro.vai(g.x - g.tx * 26, g.z - g.tz * 26, Math.atan2(g.tx, -g.tz)); H.storia.no.delete(g.chiave); arriva() })) }
-    return b
   }
 }

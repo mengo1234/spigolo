@@ -152,7 +152,7 @@ export class Comandi {
   // ── chi sta comandando: cambiano i segni sui suggerimenti
   usa(tipo) { if (tipo === 'xbox') { const p = this.pad(); if (p && !/xbox|045e/i.test(p.id) && /054c|dualsense|dualshock|playstation|wireless controller/i.test(p.id)) tipo = 'ps' } if (tipo === this.tipo) return; this.tipo = tipo; this.segna() }
   segna() { document.body.dataset.leva = this.tipo; for (const [k, b] of Object.entries(this.bottoni ?? {})) b.querySelector('b').textContent = SEGNI[this.tipo]?.[k] ?? ''
-    const l = document.getElementById('legenda'), P = this.eraP; if (l) l.innerHTML = [['salto', 'Salta'], ['trick', P ? 'Corri' : 'Presa'], ...(P ? [] : [['uovo', 'Uovo']]), ...(P ? [['usa', 'Neve']] : [['racchetta', 'Racchetta'], [this.tipo === 'xbox' || this.tipo === 'ps' ? 'croce' : 'usa', 'Usa']]), ['zaino', 'Zaino'], ['mira', 'Mira'], ['spara', P ? 'Pugno' : 'Spara'], ['parla', 'Parla'], ['attacchi', P ? 'Rimetti gli sci' : 'Togli gli sci'], ['cambia', 'Cambia arma'], ['mappa', 'Cartina']].map(([k, n]) => `<span>${this.segno(k)}${n}</span>`).join('')
+    const l = document.getElementById('legenda'), P = this.eraP; if (l) l.innerHTML = [['salto', 'Salta'], ['trick', P ? 'Corri' : 'Presa'], ...(P ? [] : [['uovo', 'Uovo']]), ...(P ? [['usa', 'Neve']] : [['racchetta', 'Racchetta'], [this.tipo === 'xbox' || this.tipo === 'ps' ? 'croce' : 'usa', 'Usa']]), ['zaino', 'Zaino'], ['mira', 'Mira'], ['spara', P ? 'Pugno' : 'Spara'], ['parla', 'Parla'], ['attacchi', P ? 'Rimetti gli sci' : 'Togli gli sci'], ['cambia', 'Cambia arma'], ['mappa', 'Telefono']].map(([k, n]) => `<span>${this.segno(k)}${n}</span>`).join('')
     const c = document.querySelector('#cuboBox .segno'); if (c) c.outerHTML = this.segno('oggetto'); this.che('segni')
   }
   /** Il disegno di un comando, per scritte e carte. */
@@ -284,7 +284,7 @@ export class Comandi {
   }
 
   // ── i menu con le levette e coi tasti: si va al bottone più vicino da quella parte
-  bottoniOra() { const s = document.body.dataset.schermo, r = document.getElementById(s === 'sci' ? (document.body.classList.contains('cartina') ? 'cartina' : 'pausa') : s); return [...r?.querySelectorAll('button, summary') ?? []].filter((b) => !b.disabled && b.getClientRects().length && !b.closest('[hidden]')) }
+  bottoniOra() { const s = document.body.dataset.schermo, r = document.getElementById(s === 'sci' ? (document.body.classList.contains('cartina') ? 'telefono' : 'pausa') : s); return [...r?.querySelectorAll('button, summary') ?? []].filter((b) => !b.disabled && b.getClientRects().length && !b.closest('[hidden]')) }
   vai(dx, dy) {
     const B = this.bottoniOra(), a = document.activeElement; if (!B.length) return
     if (!B.includes(a)) return (B.find((b) => b.classList.contains('grande') || b.ariaChecked === 'true') ?? B[0]).focus({ focusVisible: true })
