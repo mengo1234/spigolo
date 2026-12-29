@@ -128,3 +128,24 @@ Le fette gonfiano il totale (87,5 ms contro circa 58 dell'intero), quindi valgon
 Scartata anche l'idea di non calcolare i pezzetti di vestito girati di spalle: in Node su tre persone, al massimo il 12,6% dei vertici, e 0,0-1,7% lasciando stare gli orli (dal rovescio si vede dentro) con 20° di margine per le pieghe.
 
 In coda: `vertici2` (costo di ogni pezzo del programma) e `festa1` (la festa senza corpi, senza la loro ombra, senza vicini, medi o folla: dice il limite).
+
+## Blocco all'arrivo: c'è uguale su main (`arrivi1`, 29 dicembre)
+
+Main `0a983230` e ramo pronto alternati due volte nello stesso turno. Vuoto più lungo dopo il salto, in secondi (main / pronto / main / pronto):
+
+| Arrivo | main 1 | pronto 1 | main 2 | pronto 2 |
+|---|---|---|---|---|
+| Saxner | 0,3 | nessuno | nessuno | 2,3 (sei vuoti di fila, da 0,9 a 2,3) |
+| Bosco | 12,5 | 11,9 | 11,9 | 12,4 |
+| Festa | 25,4 | 15,0 + 9,5 | 24,5 | 21,0 + 4,9 |
+| Bosco, ritorno | 0,8 | 1,7 | 0,5 | 0,7 |
+
+- **I tre cambi non sono la causa**: stessi tempi con e senza. Gli alberi divisi restano nel ramo per main.
+- Il vuoto comincia nell'istante del salto del banco (`__giro.vai`), che rimette l'ora e prepara la zona tutta insieme. Dice poco su chi arriva sciando: quello lo misura il gioco in moto.
+- **Non spiegato**: i sei vuoti a Saxner in «pronto 2», visti una volta su due, con PC al 70% e avvio lento (260 s). Main 1, col PC ancora più carico, ne ha due da 0,3 s. Da ricontrollare in `pronto1`.
+
+Avvii: 215 e 149 s per main, 140 e 260 s per il ramo pronto. Dipendono dal carico del PC: i due avvii falliti di prima non vengono dal codice.
+
+## Unione con main del 29 dicembre, ore 13
+
+Main è avanzato di oltre 700 file. Un solo conflitto, `src/ordine-triangoli.js`: tenuti insieme i punti fermi della radio e il mio elenco per l'ombra, che ora rispetta gli stessi punti. Da qui le misure usano main `eca8b905` come «prima».
