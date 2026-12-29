@@ -91,3 +91,9 @@ Visto a posto: Toni e Greta dritti sul pendio, la mano di Toni non copre più il
 Corretto dopo quelle foto:
 - Chi non ha gli sci stava sollevato di 5,6 cm (l'altezza dell'attacco). In Node la caviglia scende da 13,8 a 8,2 cm.
 - A Bomba, fra 6,3 e 7,1 s, l'asta passava ancora sul petto: ora anche il gomito resta basso.
+
+### Verifica breve sul PC su f5822556: `attesa` e `tu`, riuscite, Ultra, nessuna foto nera
+- I passanti senza sci ora poggiano sulla neve.
+- L'asta di Bomba a 6,3 s **non** è un difetto, contro quanto scritto sopra: apre le braccia su «tutta» e le aste vanno in fuori (0,4 di lato) e indietro. Di fianco coprono il petto solo per prospettiva. Misurato in Node; di fronte Toni lo copre, quindi manca una foto che lo mostri. Il limite al gomito resta, non fa danno.
+
+Aperti: causa della grafica persa sul Mac; `atleta.js` (bacino sul pendio, salto della spalla); agganci in `palco.js` per Bomba e in `movimenti.js` per la folla. Voto della regia.
