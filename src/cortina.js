@@ -35,7 +35,11 @@ export class Cortina extends Fumo {
         vec2 q=position.xy; q=vec2(q.x*c-q.y*s,q.x*s+q.y*c); vU=position.xy*.5+.5; p.xy+=q*posto.w; vH=posto.y-come.x+(viewMatrix[1].x*q.x+viewMatrix[1].y*q.y)*posto.w; // quanto è alto quel punto sopra la neve
         vL=normalize(mat3(viewMatrix)*uSole); vK=vec3(0.,c,s); vO=ariaNeve(tinta.rgb*vec3(.64,.72,.86)); vS=ariaNeve(tinta.rgb*vec3(1.12,1.09,1.04)); gl_Position=k<=.003?vec4(2.,2.,2.,1.):projectionMatrix*p; }`
     v.fragmentShader = `varying vec2 vU; varying float vA,vH,vE; varying vec3 vL,vO,vS,vK; uniform sampler2D uF; void main(){ vec4 t=texture2D(uF,vU); float a=clamp((t.a-vE)/(1.-vE),0.,1.)*vA*smoothstep(-.05,.55,vH); if(a<.004) discard; vec2 g=(t.rg*2.-1.)*.62; g=vec2(g.x*vK.y-g.y*vK.z,g.x*vK.z+g.y*vK.y); float l=clamp(dot(vec3(g,sqrt(max(.05,1.-dot(g,g)))),vL)*.6+.5,0.,1.); gl_FragColor=vec4(mix(vO,vS,l)*a,a); }`
-    v.needsUpdate = true; this.m.onBeforeRender = (r, q, c) => { const e = c.projectionMatrix.elements; this.nasconde(c.matrixWorldInverse.elements, 1 / e[0], 1 / e[5]) }
+    v.needsUpdate = true; this.foglio = new Foglio(this); const D = new THREE.Vector4()
+    this.m.onBeforeRender = (r, q, c) => {
+      const e = c.projectionMatrix.elements, F = this.foglio; this.nasconde(c.matrixWorldInverse.elements, 1 / e[0], 1 / e[5]); if (F.acceso) F.stende(r, c, r.getCurrentViewport(D))
+      F.sceglie(this.strati ?? 0) // vale dal prossimo quadro: quello in corso è già deciso
+    }
   }
   /**
    * Le volute dietro abbastanza altro fumo non si vedono: si spengono piano e non si disegnano. Conta solo il fumo disegnato davvero e più vicino all'occhio,
@@ -55,7 +59,8 @@ export class Cortina extends Fumo {
       }
       const w = this.chi[i], q = meno === 99 ? 1 : 1 - limita((meno - 2.1) / 0.8, 0, 1), v = T[w] ?? 1; T[w] = D[i * 4 + 3] = Math.abs(q - v) < 0.02 ? q : v + (q - v) * 0.45
     }
-    this.D.needsUpdate = true
+    let area = 0; for (let i = 0; i < n; i++) { const a = i * 5, d = Q[a + 2], r = Q[a + 3]; if (d < 0.2 || Q[a + 4] < 0.01) continue; const x = Q[a] / d, y = Q[a + 1] / d, k = r / d; area += Math.max(0, Math.min(lx, x + k) - Math.max(-lx, x - k)) * Math.max(0, Math.min(ly, y + k) - Math.max(-ly, y - k)) }
+    this.strati = area * 0.785 / (4 * lx * ly); this.D.needsUpdate = true // quante volte la nube ricopre lo schermo
   }
   /** Un quadro di soffio dalla bocca della lattina; dx, dz: dove guarda la bocca; k 0–1 quanto è forte. */
   soffia(q, dt, dx, dz, k = 1) {
@@ -75,7 +80,7 @@ export class Cortina extends Fumo {
       if (s[k + 1] < suolo) { s[k + 1] += (suolo - s[k + 1]) * Math.min(1, dt * 5); s[k + 4] = Math.max(0, s[k + 4]) }
       const a = Math.min(1, e * 22) * (1 - limita((e - 0.45) / 0.55, 0, 1) ** 1.5) * 0.62; this.P.setXYZW(n, s[k], s[k + 1], s[k + 2], r); this.C.setXYZW(n, s[k + 9], s[k + 10], s[k + 11], a); if (e < 0.02) (this.tappa ??= [])[i] = 1; (this.chi ??= [])[n] = i; this.D.setXYZW(n++, h, i * 1.7 + e * (i % 2 ? 1.5 : -1.5), sfila(e, s[k + 1] - h), this.tappa?.[i] ?? 1)
     }
-    this.giro = ((this.giro ?? 0) + 1) % 4; this.vivi = ultimo; this.g.instanceCount = this.quante = n; this.m.visible = n > 0; if (n) for (const a of [this.P, this.C, this.D]) { a.clearUpdateRanges(); a.addUpdateRange(0, n * 4); a.needsUpdate = true }
+    this.giro = ((this.giro ?? 0) + 1) % 4; this.vivi = ultimo; this.quante = n; this.g.instanceCount = this.foglio?.acceso ? 0 : n; this.m.visible = n > 0; if (n) for (const a of [this.P, this.C, this.D]) { a.clearUpdateRanges(); a.addUpdateRange(0, n * 4); a.needsUpdate = true }
   }
   /** Quanto fumo c'è sulla linea fra due punti: 1 vuol dire che non si passa più con lo sguardo. */
   spessore(x0, y0, z0, x1, y1, z1) {
@@ -86,4 +91,45 @@ export class Cortina extends Fumo {
   copre(...p) { return this.spessore(...p) > 1 }
   /** Spegne tutto subito (cambio di posto). */
   spegni() { this.s.fill(0); this.vivi = 0; this.quante = 0; this.g.instanceCount = 0; this.m.visible = false }
+}
+
+/**
+ * Quando la nube riempie la vista si dipinge su un foglio più piccolo e si ricompone sull'immagine piena: il fumo è morbido e non lo mostra, tutto il resto della scena non cambia di un punto.
+ * Ogni punto del foglio porta luce, distanza media, tinta e quanto copre; due strati, uno vicino e uno lontano. La distanza si confronta con la scena alla sua misura vera: corpi e armi dentro la nube restano netti.
+ */
+const FOGLIO = { scala: 0.4, accendi: 2.4, spegni: 1.5 } // quanto è piccolo · sopra quanti strati a tutto schermo si accende, e sotto quanti si spegne
+class Foglio {
+  constructor(cortina) {
+    this.c = cortina; this.acceso = false; this.permesso = true; const g = (this.g = new THREE.InstancedBufferGeometry()), o = cortina.g, v = cortina.m.material; g.setIndex(o.index); for (const k in o.attributes) g.setAttribute(k, o.attributes[k])
+    this.scena = new THREE.Scene(); this.uTaglio = { value: 5 }; this.uMezzo = { value: 1 }; this.uF = { value: null }; this.quadri = []; const UNO = THREE.OneFactor, MENO = THREE.OneMinusSrcAlphaFactor
+    for (const lato of [0, 1]) { // 0 lontano, 1 vicino: affiancati sullo stesso foglio
+      const m = new THREE.ShaderMaterial({ transparent: true, depthTest: false, depthWrite: false, premultipliedAlpha: true, blending: THREE.CustomBlending, blendSrc: UNO, blendDst: MENO, blendSrcAlpha: UNO, blendDstAlpha: MENO, uniforms: { uF: v.uniforms.uF, uSole: v.uniforms.uSole, uTaglio: this.uTaglio, uMezzo: this.uMezzo, uLato: { value: lato } },
+        vertexShader: `attribute vec4 posto,tinta,come; uniform vec3 uSole; uniform float uTaglio,uLato; varying vec2 vU; varying float vA,vH,vE,vD,vG; varying vec3 vL,vK;
+          void main(){ float c=cos(come.y),s=sin(come.y); vec4 p=viewMatrix*vec4(posto.xyz,1.); float d=-p.z, fi=smoothstep(.25,.90,posto.w/max(d,.1)), strato=smoothstep(uTaglio*.8,uTaglio*1.2,d), k=smoothstep(.25,1.5,d+posto.w*.15)*come.w*mix(strato,1.-strato,uLato);
+            vE=come.z*.62*(1.-fi); vA=mix(tinta.a,.97,fi*min(1.,tinta.a*2.2))*k; vD=max(d,.1); vG=tinta.r;
+            vec2 q=position.xy; q=vec2(q.x*c-q.y*s,q.x*s+q.y*c); vU=position.xy*.5+.5; p.xy+=q*posto.w; vH=posto.y-come.x+(viewMatrix[1].x*q.x+viewMatrix[1].y*q.y)*posto.w; vL=normalize(mat3(viewMatrix)*uSole); vK=vec3(0.,c,s);
+            gl_Position=k<=.003?vec4(2.,2.,2.,1.):projectionMatrix*p; if(k>.003) gl_Position.x=gl_Position.x*.5+(uLato-.5)*gl_Position.w; }`,
+        fragmentShader: `varying vec2 vU; varying float vA,vH,vE,vD,vG; varying vec3 vL,vK; uniform sampler2D uF; uniform float uMezzo,uLato; void main(){ if((gl_FragCoord.x<uMezzo)!=(uLato<.5)) discard; vec4 t=texture2D(uF,vU); float a=clamp((t.a-vE)/(1.-vE),0.,1.)*vA*smoothstep(-.05,.55,vH); if(a<.004) discard;
+          vec2 g=(t.rg*2.-1.)*.62; g=vec2(g.x*vK.y-g.y*vK.z,g.x*vK.z+g.y*vK.y); float l=clamp(dot(vec3(g,sqrt(max(.05,1.-dot(g,g)))),vL)*.6+.5,0.,1.); gl_FragColor=vec4(l,vD,vG,1.)*a; }` })
+      const x = new THREE.Mesh(g, m); x.frustumCulled = false; x.renderOrder = lato; this.scena.add(x)
+      const q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, premultipliedAlpha: true, blending: THREE.CustomBlending, blendSrc: UNO, blendDst: MENO, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: UNO, uniforms: { tF: this.uF, uLato: { value: lato }, uRett: { value: new THREE.Vector4(-1, -1, 1, 1) } },
+        vertexShader: `uniform float uLineare; ${GLSL_ARIA}
+          uniform vec4 uRett; varying vec2 vU; varying vec3 vO,vS; varying float vP; void main(){ vec2 p=mix(uRett.xy,uRett.zw,position.xy*.5+.5); vU=p*.5+.5; vec3 t=vec3(.82,.8364,.8774); vO=ariaNeve(t*vec3(.64,.72,.86)); vS=ariaNeve(t*vec3(1.12,1.09,1.04)); vP=uLineare>.5?2.2:1.; gl_Position=vec4(p,0.,1.); }`,
+        fragmentShader: `varying vec2 vU; varying vec3 vO,vS; varying float vP; uniform sampler2D tF; uniform float uLato; uniform mat4 projectionMatrix;
+          void main(){ vec2 z=vec2(textureSize(tF,0)); vec4 t=texture2D(tF,vec2(clamp(vU.x*.5,1./z.x,.5-1./z.x)+uLato*.5,vU.y)); if(t.a<.004) discard; float d=t.g/t.a; gl_FragDepth=clamp((projectionMatrix[2][2]*-d+projectionMatrix[3][2])/d*.5+.5,0.,1.);
+            gl_FragColor=vec4(mix(vO,vS,t.r/t.a)*(1.+vP*(t.b/t.a/.82-1.))*t.a,t.a); }` }))
+      q.frustumCulled = false; q.renderOrder = 6.01 + lato * 0.01; q.visible = false; cortina.m.add(q); this.quadri.push(q)
+    }
+  }
+  sceglie(strati) { const si = this.permesso && strati > (this.acceso ? FOGLIO.spegni : FOGLIO.accendi); if (si !== this.acceso) { this.acceso = si; for (const q of this.quadri) q.visible = si } this.c.g.instanceCount = si ? 0 : this.c.quante ?? 0 }
+  /** Dipinge i due strati e dice a ognuno quale rettangolo dello schermo gli serve. */
+  stende(r, c, vista) {
+    if (!r.extensions.has('EXT_color_buffer_float') && !r.extensions.has('EXT_color_buffer_half_float')) { this.permesso = false; return }
+    const w = Math.max(16, Math.ceil(vista.z * FOGLIO.scala)), h = Math.max(16, Math.ceil(vista.w * FOGLIO.scala)); if (!this.rt) { this.rt = new THREE.WebGLRenderTarget(w * 2, h, { type: THREE.HalfFloatType, depthBuffer: false }); this.uF.value = this.rt.texture } else if (this.rt.width !== w * 2 || this.rt.height !== h) this.rt.setSize(w * 2, h)
+    const Q = this.c.occhi, n = this.c.quante ?? 0, e = c.projectionMatrix.elements; let somma = 0, peso = 0; for (let i = 0; i < n; i++) { const a = i * 5, k = Q[a + 4]; if (Q[a + 2] > 0.2 && k > 0.01) { somma += Math.log(Q[a + 2]) * k; peso += k } }
+    const T = peso ? Math.exp(somma / peso) : 5; this.uTaglio.value += (T - this.uTaglio.value) * 0.12; const t = this.uTaglio.value // fra i due strati passa la metà della nube
+    this.quadri.forEach((q, lato) => { const R = q.material.uniforms.uRett.value.set(1, 1, -1, -1); for (let i = 0; i < n; i++) { const a = i * 5, d = Q[a + 2], z = Q[a + 3]; if (d < 0.05 || Q[a + 4] < 0.003 || (lato ? d > t * 1.21 : d < t * 0.79)) continue; const x = Q[a] / d * e[0], y = Q[a + 1] / d * e[5], kx = z / d * e[0] * 1.1, ky = z / d * e[5] * 1.1; R.x = Math.min(R.x, x - kx); R.y = Math.min(R.y, y - ky); R.z = Math.max(R.z, x + kx); R.w = Math.max(R.w, y + ky) } R.x = Math.max(-1, R.x); R.y = Math.max(-1, R.y); R.z = Math.min(1, R.z); R.w = Math.min(1, R.w); if (R.z < R.x || R.w < R.y) R.set(0, 0, 0, 0) })
+    this.g.instanceCount = n; this.uMezzo.value = w; const prima = r.getRenderTarget(), faccia = r.getActiveCubeFace(), tinta = r.getClearColor(this.tinta ??= new THREE.Color()), alfa = r.getClearAlpha(), auto = r.autoClear, ombre = r.shadowMap.autoUpdate
+    r.shadowMap.autoUpdate = false; r.autoClear = true; r.setClearColor(0, 0); r.setRenderTarget(this.rt); r.render(this.scena, c); r.setRenderTarget(prima, faccia); r.setClearColor(tinta, alfa); r.autoClear = auto; r.shadowMap.autoUpdate = ombre
+  }
 }

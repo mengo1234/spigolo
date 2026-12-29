@@ -44,7 +44,7 @@ const CORPO = {
   // segni di lavorazione lungo il pezzo, spigoli nudi, chiazze dove si sfrega
   metallo: /* glsl */`{ /* uFondo.r: quanto è brunito, 0–1 */ vec4 lu=texture2D(uUsa,vec2(vPu.z*1.1+.2,(vPu.y+vPu.x)*1.6)); float ri=texture2D(uUsa,vec2(vPu.z*2.2,(vPu.x+vPu.y*1.31)*26.)).b-.5, liso=maU*smoothstep(.30,.72,bU.a*.55+aU.a*.45);
     float nudo=clamp(spU*smoothstep(.30,.60,aU.a*.6+bU.a*.4+maU*.30)*uUso.z*1.15+smoothstep(.70,.92,lu.g*.6+aU.a*.4)*uUso.z*.22+liso*uUso.z*.42+grU*.55,0.,1.);
-    diffuseColor.rgb*=mix(vec3(1.),mix(vec3(.84,.92,1.06),vec3(1.14,.98,.86),smoothstep(.2,.8,lu.g)),uFondo.r)*(.86+.28*lu.a)+ri*.13*uUso.w*vicS; diffuseColor.rgb=mix(diffuseColor.rgb,uNudo,nudo*.86);
+    diffuseColor.rgb*=mix(vec3(1.),mix(vec3(.90,.95,1.04),vec3(1.08,.99,.91),smoothstep(.1,.9,lu.g)),uFondo.r)*(.91+.18*lu.a)+ri*.13*uUso.w*vicS; diffuseColor.rgb=mix(diffuseColor.rgb,uNudo,nudo*.86);
     ruS=(lu.a-.5)*(.10+.12*uFondo.r)+ri*.20*uUso.w*vicS-nudo*.10-liso*.08+grU*.10; metS=nudo*.3; altoS=ri*.000012*uUso.w-aU.r*.00005*uUso.x+(lu.g-.5)*.0011*(.25+.75*uFondo.r); }`, // l'ultima parte: la faccia limata a mano non è mai un piano perfetto, e il riflesso cammina
   // la vernice salta a scaglie: prima il fondo, poi la lamiera; fra le schegge sbiadisce e si riga
   vernice: /* glsl */`{ float q=spU*.44*uUso.z+aU.a*.60+bU.a*.17+(1.-omU)*.03, fo=smoothstep(.660,.672,q)*uUso.z, la=smoothstep(.705,.720,q)*uUso.z;
@@ -92,7 +92,7 @@ export function rovinata(base, liquido = false) {
         #ifdef LIQUIDO
         if(so==13){ // vetro ambrato col liquido dentro: il pelo resta orizzontale comunque la giri, sotto è denso, sopra ci passa la luce
           float fr=1.-abs(dot(normalize(vNormal),normalize(vViewPosition))), li=.006-vSu, w=max(fwidth(vSu),.00012), sotto=smoothstep(-w,w,li), orlo=smoothstep(.0011+w,.0002,abs(li)); vec3 ch=diffuseColor.rgb;
-          vec3 aria=mix(vec3(.74,.58,.34),ch*.55,smoothstep(.35,1.,fr)), liq=mix(ch*vec3(1.05,.62,.34),ch*vec3(.26,.11,.05),smoothstep(.10,.92,fr))*(.78+.5*smoothstep(.034,.0,li));
+          vec3 aria=mix(vec3(.50,.35,.17),ch*.55,smoothstep(.35,1.,fr)), liq=mix(ch*vec3(1.05,.62,.34),ch*vec3(.26,.11,.05),smoothstep(.10,.92,fr))*(.78+.5*smoothstep(.034,.0,li));
           diffuseColor.rgb=mix(mix(aria,liq,sotto),vec3(.93,.72,.40),orlo*.75); ruS=-gr.a+.07+.25*smoothstep(.12,.8,tU(vPu*13.,vec3(.5,0.,.5)).r); meS=-METALLO[so]; }
         #endif
         float roughnessFactor=clamp(mix(gr.a+ruS,.82,nevosa),.05,1.);`)

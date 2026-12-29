@@ -24,6 +24,10 @@ let nube = null
 window.fumo = (t, vento = [1.2, 0.3]) => { nube?.spegni(); nube ??= new Cortina(s, suolo); nube.vento = () => vento; const q = { x: 0, y: suolo(0, -9) + 0.03, z: -9 }; for (let k = 0; k < t * 60; k++) { if (k < CORTINA.dura * 60) nube.soffia(q, 1 / 60, 1, 0); nube.passo(1 / 60) } return nube.quante }
 window.costoFumo = (n = 40) => { const gl = r.getContext(), px = new Uint8Array(4), giro = (v) => { nube.m.visible = v; const t = performance.now(); for (let i = 0; i < 4; i++) r.render(s, c); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); return (performance.now() - t) / 4 }, C = [], S = []; giro(true); giro(false); for (let i = 0; i < n; i++) { C.push(giro(true)); S.push(giro(false)) } nube.m.visible = true; const m = (a) => a.sort((x, y) => x - y)[a.length >> 1]; return +(m(C) - m(S)).toFixed(3) }
 window.via = () => nube?.spegni()
+/** Con il foglio piccolo o senza: true/false. Torna se ora è acceso e quanti strati ci sono. */
+window.foglio = (si) => { nube.foglio.permesso = si; if (!si) nube.foglio.sceglie(0); return [nube.foglio.acceso, nube.strati] }
+const dentro = new THREE.Group(); { const m = new THREE.MeshStandardMaterial({ color: 0xb0302a, roughness: 0.6 }); for (let i = 0; i < 6; i++) { const o = new THREE.Mesh(i % 2 ? new THREE.CapsuleGeometry(0.22, 1.2, 8, 20) : new THREE.TorusKnotGeometry(0.4, 0.09, 90, 10), m); o.position.set(1 + i * 2.1, 0.75, -9 + (i % 3 - 1) * 1.6); o.castShadow = true; dentro.add(o) } dentro.visible = false; s.add(dentro) }
+window.cose = (si) => { dentro.visible = si }
 window.gocce = (v) => { GOCCE.value = v }
 window.gelo = (b, n) => GELO.value.set(b, n)
 /** da = posizione della macchina, a = punto guardato */
