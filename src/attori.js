@@ -36,8 +36,10 @@ export const GESTI = {
 }
 const SEDUTO = { t: 1.75, causa: 'busto', lato: 1, s: 4 } // seduto nella neve, le mani dietro: un istante della caduta
 // Le gambe di chi sta seduto e parla: distese avanti e un po' piegate, una più dell'altra, ginocchia sopra i piedi e punte in su. Nella caduta erano a metà del rialzarsi, storte.
-const GAMBE_SEDUTE = { p: [[0.02, 0.068, -0.48], [0.31, 0.068, -0.35]], gi: [[-0.1, 1, -0.3], [0.12, 1, -0.3]], sc: [[-0.07, 0.5, -0.86], [0.09, 0.45, -0.89]] }
+const GAMBE_SEDUTE = { m: [[-0.22, 0.07, 0.42], [0.6, 0.11, 0.47]], p: [[0.02, 0.068, -0.48], [0.31, 0.068, -0.35]], gi: [[-0.1, 1, -0.3], [0.12, 1, -0.3]], sc: [[-0.07, 0.5, -0.86], [0.09, 0.45, -0.89]] }
 const IN_BARELLA = { t: 1.62, causa: 'busto', lato: 1, s: 4 }
+// In barella (scenografia.js, slitta): in mezzo, sul materasso, gambe distese verso le stanghe, la schiena appena indietro e le mani sui bordi. Le quote partono da 16 cm sopra la neve (palco.js).
+const POSA_BARELLA = { a: [0, 0.07, 0.36], su: [0, 0.985, 0.17], fr: [0, 0.17, -0.985], m: [[-0.35, 0.24, 0.2], [0.35, 0.24, 0.16]], g: [[-1, -0.1, 0.5], [1, -0.1, 0.5]], p: [[-0.11, 0.12, -0.44], [0.12, 0.12, -0.36]], gi: [[-0.08, 1, -0.2], [0.08, 1, -0.2]], sc: [[-0.06, 0.5, -0.86], [0.08, 0.45, -0.89]] }
 const TESTA_SU = 36 // il busto seduto è chinato di 24°: la testa si rialza e guarda un po' in su, verso chi sta in piedi
 // Le lettere e la bocca: [apri, stretta, larga]
 
@@ -93,7 +95,7 @@ export class Attore {
     if (C.fa === 'caduto') { const c = { t: C.giu, causa: C.causa ?? 'busto', lato: C.lato, s: (C.v0 ?? 2) * Math.min(1, C.giu) }; p = posaCaduta({ ...posaIdeale(0), rotta: 0 }, c); corico = c }
     else if (C.fa === 'seduto') { // sulla neve il bacino tocca (src/appoggi-caduta.js: seduti 6 cm) e la testa cerca chi ascolta; sulla barella, più alta, resta com'era
       const barella = (C.y ?? -1e9) >= mondo.altezza(C.x, C.z) + 0.05; corico = barella ? IN_BARELLA : SEDUTO; p = posaCaduta({ ...posaIdeale(0), rotta: 0 }, corico)
-      if (!barella) { p.caduto.a = [p.caduto.a[0], 0.045, p.caduto.a[2]]; p.caduto.m = p.caduto.m.map(([x, , z]) => [x, 0.06, z]); p.caduto.affonda = TALLONI.giu; p.caduto.te = [limita(TESTA_SU + P.su, 5, 48), limita(P.no * 0.8, -60, 60)]; Object.assign(p.caduto, GAMBE_SEDUTE) }
+      if (barella) Object.assign(p.caduto, POSA_BARELLA, { te: [limita(4 + P.su, -20, 35), limita(P.no * 0.8, -60, 60)] }); else { p.caduto.a = [p.caduto.a[0], 0.045, p.caduto.a[2]]; p.caduto.affonda = TALLONI.giu; p.caduto.te = [limita(TESTA_SU + P.su, 5, 48), limita(P.no * 0.8, -60, 60)]; Object.assign(p.caduto, GAMBE_SEDUTE) }
     }
     else {
       const k = P.scia, in_piedi = k < 0.999 && { piega: P.piega, spigolo: 0, angolazione: P.lato, bustoAvanti: P.busto, giroSpalle: P.spalle, avanti: P.avanti * 60, base: 1.05, rotta: 0, braccia: P, testaG: P.no + (this.bocca?.cenno.no ?? 0), testaS: P.su + 5 + (this.bocca?.cenno.su ?? 0) + (this.volto?.out.cenno.su ?? 0), testaL: P.piegata + (this.bocca?.cenno.lato ?? 0) + (this.volto?.out.cenno.lato ?? 0), alzaS: P.alzaS, alzaD: P.alzaD }
