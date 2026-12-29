@@ -19,8 +19,8 @@ Fonti: suedtirol.info/it/it/stagioni/inverno/krampus · suedtirolerland.it/it/cu
 Guardate le foto per capire forme e materiali, ma NON ricalcate la maschera di un intagliatore preciso e non scaricate immagini, texture o modelli: maschere nostre, fedeli alla tradizione. Nel repository nessuna foto altrui.
 
 ## Dove (calcolato sulla mappa vera, x e z del mondo)
-- Villaggetto: attorno a **1560, 1532** (quota 293). Quasi piano, 18 m di dislivello attorno utili per i salti, niente alberi, 517 m dalla pista più vicina (Collegamento Jaufen-Ratschings), 300 m dalla Panorama-Hütte. Dai punti di pista provati entro 1,5 km non si vede mai. Riserva: -940, 1732. Chi lo fa controlla che si possa arrivare e ripartire con gli sci.
-- Tunnel: 6 posti aperti, 11-23 gradi, senza alberi: **-2140, 282 · -2140, 1232 · 2110, 1082 · 1160, 1732 · -790, 1732 · 1860, 1632** (quest'ultimo vicino al villaggio: può essere l'indizio che ci porta).
+- Villaggetto: **212, 1306** (cambiato dopo la verifica sul terreno: a 1560, 1532 non si arriva sciando, dalla riserva non si riparte). Conca chiusa su tre lati, vista da circa l'1% dei punti di pista entro 1,5 km. La pista più vicina è a circa 70 m: imbocco nord coperto con neve e palizzata. Punti esatti in krampus-posti.md e in `POSTI` (b19294ff).
+- Tunnel: 6 posti aperti, 11-23 gradi, senza alberi: **-2140, 282 · -2140, 1232 · 2110, 1082 · 1160, 1732 · -790, 1732 · 1860, 1632** (posti trovati solo con pendenza e alberi: chi costruisce controlla che si arrivi e si riparta con gli sci, se no li sposta; uno va vicino al villaggio come indizio).
 - Il passo di calcolo è 50 m: il punto esatto lo sceglie chi costruisce, guardando il terreno.
 
 ## Chi fa che cosa
