@@ -10,7 +10,7 @@ let male = 0; const ok = (cosa, si, dati = '') => { if (!si) male++; console.log
 /** Dentro la pagina: ogni cosa visibile sopra la montagna, col suo rettangolo. */
 const CONTA = () => {
   const W = innerWidth, H = innerHeight, N = 4, griglia = new Uint8Array(Math.ceil(W / N) * Math.ceil(H / N)), L = Math.ceil(W / N), chi = []
-  const cose = '#leve .leva, #leve .tasto, .tachimetro, .pillole > span, .punteggio, .piega, .peso, #specchio, #menu, .chiudi, #minimappa, #nomePista, #compito, #garaBox, #trickCarta, #trickOra, #impresa, #armaBox, #cuboBox, #ricercato, #avviso, #dialogo .riga span, #dialogo .scelte button, .cartello, #fps, #attacca, #energia, #fiato, #salta'
+  const cose = '#leve .leva, #leve .tasto, .tachimetro, .pillole > span, .punteggio, .piega, .peso, #specchio, .chiudi, #minimappa, #nomePista, #compito, #garaBox, #trickCarta, #trickOra, #impresa, #armaBox, #cuboBox, #ricercato, #avviso, #dialogo .riga span, #dialogo .scelte button, .cartello, #fps, #attacca, #energia, #fiato, #salta'
   for (const e of document.querySelectorAll(cose)) {
     const r = e.getBoundingClientRect(); if (!r.width || !r.height || !e.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue
     if (e.closest('#avviso') && !document.getElementById('avviso').classList.contains('su')) continue

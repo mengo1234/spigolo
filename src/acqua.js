@@ -48,6 +48,7 @@ export const ACQUA = {
         .replace('#include <lights_fragment_maps>', '#include <lights_fragment_maps>' + RIFLESSO)
         // il ghiaccio rende poca luce diretta (indice 1,31) e il sole basso ci si allunga: la macchia resta chiara ma si vede cosa c'è sotto
         .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+          { vec3 s=reflectedLight.directSpecular, t=directionalLights[0].color*.32+1e-4; reflectedLight.directSpecular=s/(1.+s/t); } // il sole sull'acqua scintilla, non brucia una chiazza
           if(ghiaccioQui>0.){ vec3 s=reflectedLight.directSpecular*mix(1.,.55,ghiaccioQui); vec3 tetto=directionalLights[0].color*.075+1e-4; reflectedLight.directSpecular=mix(s,s/(1.+s/tetto),ghiaccioQui); }`)
         .replace('#include <color_fragment>', `#include <color_fragment>
           vec4 r1=texture2D(uRumore,vM.xz/61.), r2=texture2D(uRumore,vM.xz/15.);

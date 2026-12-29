@@ -15,6 +15,7 @@ export const MANI = 4, METRI = [13, 18], GESTO = { indietro: 0.62, molla: 1.0, f
 const liscio = (a, b, v) => { const t = limita((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) }, G0 = { x: 408, z: 451 }, LATO = 0.33, unisce = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k)
 const PIATTO = { altezza: () => 0, normale: () => PIATTO.n, n: new THREE.Vector3(0, 1, 0) }
 const CHI = [['nonno', 61], ['tirolese', 63], ['montanaro', 65], ['sciatrice', 67]]
+const CORRIDOIO = 406.15
 const DICE = { bello: ['Questo bacia il dado!', 'Fermo così, non toccarlo!', 'Mano da vecchio volpone.'], corto: ['Corto! Gli serviva più braccio.', 'Si è addormentato a metà.'], botta: ['Via tutti! Spazzato!', 'E adesso si ricomincia.'], tocca: ['Tocca a te, vieni alla riga!', 'Allora? Il ghiaccio non aspetta.'], vince: ['Il giro di grappa lo offre chi perde.', 'Rivincita dopo il caffè!'], entra: ['Vieni, ci manca il quarto.', 'Mai provato? Si guarda il dado e si lascia andare.'] }
 const una = (k) => DICE[k][Math.random() * DICE[k].length | 0]
 
@@ -110,9 +111,9 @@ export class Birilli {
   recita(p, dt) {
     const c = p.corpo, q = p.bir; if (!q) { AZIONI.sta(c, p.t, p.m); return } const fuori = this.tu && q.i === 3, tocca = (this.fase === 'tira' && this.ora() === q && !fuori) || q.u >= 0, mio = tocca && q.leva >= 1, [tx, tz] = mio ? this.riga() : fuori ? [406.2, CORSIE.z] : this.attesa(q.i), X = tx - G0.x, Z = tz - G0.z, k = c.k
     // di fianco alla corsia si va e si viene; alla riga ci si entra solo quando tocca
-    let ax = X, az = Z; if (Math.abs(Z - c.z) > 3.2) { ax = 407.0 - G0.x; if (Math.abs(ax - c.x) > 0.5) az = c.z } const dx = ax - c.x, dz = az - c.z, l = Math.hypot(dx, dz); q.arrivato = Math.hypot(X - c.x, Z - c.z) < 0.12; const porta = tocca && q.leva >= 1 && !q.tirato; q.tiene = false
+    let ax = X, az = Z; if (Math.abs(Z - c.z) > 0.5) { ax = CORRIDOIO - G0.x; if (Math.abs(ax - c.x) > 0.3) az = c.z } /* dietro la fila di chi aspetta, mai in mezzo a loro */ const dx = ax - c.x, dz = az - c.z, l = Math.hypot(dx, dz); q.arrivato = Math.hypot(X - c.x, Z - c.z) < 0.12; const porta = tocca && q.leva >= 1 && !q.tirato; q.tiene = false
     const PORTO = [0.34 * k, 0.76 * k, 0.05], TP = [0, 0.5, 0.87], tieni = (G, t, e = 0.92) => { afferra(c, 1, G, t, [-1, 0, 0.1], e); c.gomito(1, -0.55, -0.15, -0.8) }
-    if (l > 0.08 && q.u < 0) {
+    if (l > 0.08 && q.u < 0 && !(this.fase === 'va' && this.da < (3 - q.i) * 1.3) /* si cambia lato in fila, uno dopo l'altro */) {
       const v = Math.min(porta ? 1.15 : 1.45, 0.25 + l * 1.4), h = 1 - Math.exp(-dt * 5); c.vx += (dx / l * v - c.vx) * h; c.vz += (dz / l * v - c.vz) * h; c.x += c.vx * dt; c.z += c.vz * dt; c.giro += giro(Math.atan2(c.vx, c.vz) - c.giro) * Math.min(1, dt * 5); AZIONI.cammina(c, p.t, p.m)
       if (porta) { q.tiene = true; q.pende = 0.2; tieni([PORTO[0], PORTO[1], PORTO[2] + 0.02 * Math.sin(p.t * 5)], TP); c.T[B.sz] += 5; c.T[B.spR] -= 5 } return // quattro chili e mezzo tirano giù la spalla
     }

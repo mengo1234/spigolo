@@ -430,3 +430,8 @@ I file in `prove/ascolto-audio` servono solo al confronto: suoni generati dal co
 Fondi e segni dei luoghi: cresta, bosco, conca, paese, interno del rifugio, stazione degli impianti, uccelli, rami, neve che cade, campana, cane, bandiera, fune e porta. **Tutti originali**, calcolati da `strumenti/incidi-luoghi.py` (rumori filtrati, modi risonanti, frequenze modulate): nessuna registrazione altrui, nessun campione scaricato. Il brusio della gente nel rifugio e in paese è fatto con le battute dei tavoli già presenti nel gioco (sintesi Supertonic 3, licenza e fonte sopra), sovrapposte e in gran parte rovesciate; non contiene le voci della storia né persone reali.
 
 - `public/voci/luoghi26-cresta`, `-bosco`, `-conca`, `-paese`, `-stube`, `-stazione`, `-segni`, ognuno in `.ogg` e `.m4a`
+
+## La radio della valle (`radio26-*`)
+
+- **Musica e sigle** (`radio26-valle-*`, `radio26-notte-*`, `radio26-garage-*`, `radio26-sigla-*`): nove brani e quattro sigle originali, composti e suonati da `strumenti/incidi-radio.py` con soli calcoli. Nessun campione, nessun brano esistente. Stessa licenza del gioco.
+- **Voci** (`radio26-voci-*`): 99 battute scritte per il gioco (`strumenti/testi-radio.py`), incise con Supertonic 3 (Supertone Inc., pesi con licenza OpenRAIL-M, codice MIT) usando quattro timbri già del gioco, ottenuti mescolando le voci di serie: nessuna voce clonata da una persona reale. Radio Valle, Quota Notte, Garage Giovo, l'azienda Valquieta e chi parla sono inventati.
