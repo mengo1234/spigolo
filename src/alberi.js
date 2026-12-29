@@ -965,7 +965,7 @@ export class Cascata {
           float giu=mix(4.4*t*t/(1.+.42*t), 1.5*t*t/(1.+.9*t), polvere); p.y-=giu; p.xz+=vec2(.8,-.6)*t*mix(.12,.75,polvere)+position.xz*t*mix(.1,.5,polvere);
           vA=smoothstep(0.,.08,uEta-ritardo)*(1.-smoothstep(mix(1.2,1.6,polvere),mix(1.7,2.5,polvere),t))*mix(.95,.17,polvere);
           vec4 m=viewMatrix*vec4(p,1.); gl_Position=projectionMatrix*m; gl_PointSize=min(160.,uPunto*dati.y*mix(.16,.62*(1.+t*.6),polvere)/max(.5,-m.z)); if(vA<=.001) gl_Position=vec4(2.,2.,2.,1.); }`,
-      fragmentShader: `${GLSL_ARIA} varying float vA; varying vec2 vS; void main(){ vec2 q=gl_PointCoord-.5; float a=atan(q.y,q.x), d=length(q)*2.*(1.+.22*sin(a*2.+vS.x)+.16*sin(a*3.-vS.y)+.10*sin(a*7.+vS.x*2.)), g=.62+.38*sin(q.x*23.+vS.y)*sin(q.y*19.+vS.x); gl_FragColor=vec4(ariaNeve(vec3(.87,.91,.97)),vA*smoothstep(1.,.15,d)*g); }`, // di sera e di notte si spegne con la neve a terra
+      fragmentShader: `${GLSL_ARIA} varying float vA; varying vec2 vS; void main(){ vec2 q=gl_PointCoord-.5; float a=atan(q.y,q.x), d=length(q)*2.*(1.+.22*sin(a*2.+vS.x)+.16*sin(a*3.-vS.y)+.10*sin(a*7.+vS.x*2.)), c=cos(vS.x*9.), s=sin(vS.x*9.); q=mat2(c,s,-s,c)*q; q+=.05*sin(q.yx*13.+vS); float g=.8+.2*sin(q.x*(9.+vS.y*.5)+vS.y)*sin(q.y*11.+vS.x); gl_FragColor=vec4(ariaNeve(vec3(.87,.91,.97)),vA*smoothstep(1.,.15,d)*g); }`, // di sera e di notte si spegne con la neve a terra
     }))
     this.o.frustumCulled = false; this.o.visible = false; this.o.renderOrder = 4; scena.add(this.o); this.da = -9; this.poi = 6
   }
