@@ -168,7 +168,7 @@ export class PalleCorpo {
     let giu = false; if (E.esito === 'caduta' && !d.caduta) { giu = cadi(d, E.verso === 'fianco' ? 'interno' : 'avanti', -E.lato); if (giu) { d.caduta.secco = 0.85; const e = d.eventi?.at(-1); if (e?.tipo === 'caduta') e.causa = 'palla' } }
     else if (E.esito === 'sbilancio' && !d.caduta) { d.torce = limita((d.torce ?? 0) - E.lato * 0.3 * E.k, -1.7, 1.7); d.rischio = Math.min(0.7, (d.rischio ?? 0) + 0.28 * E.k); d.v *= 1 - 0.05 * E.k }
     { const l = Math.hypot(v[0], v[1], v[2]) || 1, k = 1.5 * limita(E.forza, 0.4, 1.4) * (h.parte === 'testa' ? 1.25 : 1); this.colpo[1] += v[0] / l * k; this.colpo[3] += (v[1] / l - 0.25) * k * 0.7; this.colpo[5] += v[2] / l * k; for (const i of [1, 3, 5]) this.colpo[i] = limita(this.colpo[i], -2.4, 2.4) }
-    if (E.av < 0.25 && (h.parte === 'testa' || h.parte === 'spalle' || E.forza > 0.9)) this.lente(h.parte === 'testa' ? 1 : 0.5, -E.punto)
+    if (this.tu && E.av < 0.25 && (h.parte === 'testa' || h.parte === 'spalle')) this.tu.schizzo = Math.max(this.tu.schizzo ?? 0, h.parte === 'testa' ? 1 : 0.45) // la lente sbianca e poi si pulisce da sola: sciatore.js
     vivo.manda('colpito', { chi: 'tu', rif: d, x: h.x, y: h.y, z: h.z, vx: v[0] * 0.1, vz: v[2] * 0.1, come: 'palla', giu }); this.esito = { E, giu }; return E
   }
   mioTelaio(h) {
@@ -187,19 +187,6 @@ export class PalleCorpo {
   vesti(p) { if (this.io.vivo && !p.scalzo) sullaPosa(p, this.io) }
   /** Un colpo solo, nel verso della palla, e la camera torna: niente tremolio. */
   scossa(dt) { const q = this.colpo; if (Math.abs(q[0]) + Math.abs(q[1]) + Math.abs(q[2]) + Math.abs(q[3]) + Math.abs(q[4]) + Math.abs(q[5]) < 1e-4) return q.fill(0); const k = Math.max(1, Math.ceil(dt * 120)), h = dt / k; for (let j = 0; j < k; j++) for (const i of [0, 2, 4]) { q[i + 1] += (-196 * q[i] - 24 * q[i + 1]) * h; q[i] += q[i + 1] * h } }
-
-  /** Neve sulla lente: grumi verso i bordi che scivolano giù e si sciolgono. Il centro resta libero. */
-  lente(k, lato = 0) {
-    if (typeof document === 'undefined' || !document.getElementById) return; const dove = document.getElementById('minimappa')?.parentElement; if (!dove) return
-    if (!this.vetro) { const s = document.createElement('style'); s.textContent = '#neveLente{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden}#neveLente canvas{position:absolute;will-change:transform,opacity}.inPausa #neveLente,.cartina #neveLente{opacity:0}'; document.head.append(s); this.vetro = Object.assign(document.createElement('div'), { id: 'neveLente' }); dove.prepend(this.vetro) }
-    this.grumi ??= [0, 1, 2].map((i) => this.grumo(i)); const n = Math.round(3 + 5 * k), lun = Math.min(innerWidth, innerHeight); while (this.vetro.children.length > 12) this.vetro.firstChild.remove()
-    for (let i = 0; i < n; i++) { const a = tra(0, PI2), l = tra(0.36, 0.56), x = 0.5 + Math.cos(a) * l + lato * 0.5, y = 0.45 + Math.sin(a) * l, r = lun * tra(0.09, 0.2) * (0.7 + 0.3 * k), src = this.grumi[i % 3], e = document.createElement('canvas'); e.width = e.height = 192; e.getContext('2d').drawImage(src, 0, 0); e.style.cssText = `left:${x * 100}%;top:${y * 100}%;width:${r}px;height:${r}px;margin:${-r / 2}px`; this.vetro.append(e)
-      const giu = lun * tra(0.12, 0.4), dura = tra(1500, 2600), g = tra(-40, 40), f = e.animate?.([{ transform: `rotate(${g}deg) scale(.55)`, opacity: 0.95 }, { transform: `rotate(${g}deg) scale(1)`, opacity: 0.92, offset: 0.04 }, { transform: `translateY(${giu * 0.12}px) rotate(${g}deg) scale(1)`, opacity: 0.85, offset: 0.35 }, { transform: `translateY(${giu}px) rotate(${g}deg) scale(.8,1.15)`, opacity: 0 }], { duration: dura, easing: 'ease-in', fill: 'forwards' }); if (f) f.onfinish = () => e.remove(); else setTimeout(() => e.remove(), dura) }
-  }
-  grumo(seme) {
-    const N = 192, c = Object.assign(document.createElement('canvas'), { width: N, height: N }), x = c.getContext('2d'), q = (i) => { const v = Math.sin((seme + 1) * 91.7 + i * 47.3) * 43758.5; return v - Math.floor(v) }, tondo = (a, b, r, k) => { const g = x.createRadialGradient(a - r * 0.2, b - r * 0.25, 0, a, b, r); g.addColorStop(0, `rgba(255,255,255,${k})`); g.addColorStop(0.62, `rgba(236,243,252,${k * 0.92})`); g.addColorStop(0.86, `rgba(188,206,230,${k * 0.6})`); g.addColorStop(1, 'rgba(180,200,226,0)'); x.fillStyle = g; x.beginPath(); x.arc(a, b, r, 0, 6.3); x.fill() }
-    for (let i = 0; i < 26; i++) { const a = q(i) * 6.28, l = q(i + 40) ** 0.7 * N * 0.24; tondo(N / 2 + Math.cos(a) * l, N / 2 + Math.sin(a) * l, N * (0.05 + 0.1 * q(i + 80)), 0.75) } for (let i = 0; i < 34; i++) { const a = q(i + 120) * 6.28, l = N * (0.26 + 0.2 * q(i + 160)); tondo(N / 2 + Math.cos(a) * l, N / 2 + Math.sin(a) * l, N * (0.008 + 0.022 * q(i + 200)), 0.8) } return c
-  }
 
   // ───────── Il suono: giacca, casco, viso; vicino e lontano. Se suoni-gioco.js ha il suo (pallaAddosso), comanda lui.
   suono(E, dist, mio) {
