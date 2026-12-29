@@ -9,6 +9,7 @@ import { limita } from './corpo.js'
 import { aMonte, angoloFermo, finestra, lentoCalza, raccoglie, SCATTO, sciFermo, suoleGiu } from './calza-sci.js'
 import { botta, corsaDi, maleDi, rimbalzo } from './botta.js'
 import { ferisci, lentezza } from './male.js'
+import { pesa, schiena } from './corpo-molle.js'
 import { alLacciolo, attesa, IN_PIEDI_DA, LACCIOLI, maniSopra, piantaAppoggi, posaPeso, puntaliFuori, ripresa, pieghe, presaNeve, siGira, sottoSchiena, talloniGiu } from './appoggi-caduta.js'
 
 export const DURATA = 3.4
@@ -92,8 +93,9 @@ export function aTerra(d, dt) {
   // contro un albero ci si ferma di colpo; in uno scontro quasi; il resto scivola: sulla schiena lontano, con la faccia nella farina ci si pianta
   // (l'esponenziale esatta: a 30 e a 120 fotogrammi si perde la stessa velocità)
   const presa = c.modo && !vola ? presaNeve(c, d.v, freno(c), dt) : freno(c)
-  d.v = Math.max(0, (5 + d.v) * Math.exp(-dt * (c.t < 0.25 ? 1.45 : 1) * presa * (vola ? 0.12 : 1)) - 5)
+  const prima = d.v; d.v = Math.max(0, (5 + d.v) * Math.exp(-dt * (c.t < 0.25 ? 1.45 : 1) * presa * (vola ? 0.12 : 1)) - 5)
   if (c.t > IN_PIEDI_DA && !d.piedi) { c.direzione = undefined; c.riparte = (c.riparte ?? 0) + 2.2 * dt; d.v = Math.max(d.v, c.riparte) } // in piedi gli sci ricominciano a scorrere da fermi: il resto lo fa la discesa
+  if (dt > 0) c.tira = (c.tira ?? 0) + ((prima - d.v) / dt - (c.tira ?? 0)) * (1 - Math.exp(-12 * dt)) // quanto la neve ti sta frenando: braccia e gambe proseguono
   d.giro = 0; d.sbando = c.t < 1 ? 1 : 0; d.piega = 0
   c.s = (c.s ?? 0) + d.v * dt
   if (c.modo) { const tronco = c.dura && c.rotoli; siGira(c, d.v, tronco ? stile.a - .1 : .12, tronco ? .5 : 1.45, dt) } // chi rotola come un tronco resta di traverso alla sua corsa: gli sci si girano quando ha finito
@@ -188,11 +190,18 @@ const ROTOLA = [
 /** Gli sci si fermano di colpo: i talloni si staccano, le mani e il petto prendono la botta, le gambe rimbalzano su e si striscia lunghi a pancia in giù. */
 const TUFFO = [
   K(0.12, { a: [0, 0.8, -0.16], su: [0, 0.8, -0.6], fr: [0, -0.6, -0.8], m: [[-0.5, 0.92, -0.62], [0.52, 0.98, -0.56]], g: [[-1, -0.3, 0], [1, -0.3, 0]], p: [[-0.17, 0.18, 0.14], [0.18, 0.16, 0.1]], gi: avantiG, sc: [[0, -0.12, -1], [0, -0.08, -1]], as: giu, te: [-14, 0] }),
-  K(0.28, { a: [0.01, 0.66, -0.34], su: [0.02, 0.24, -0.97], fr: [0, -0.97, -0.24], m: [[-0.34, 0.4, -1.12], [0.36, 0.34, -1.14]], g: [[-1, 0.1, 0], [1, 0.1, 0]], p: [[-0.2, 0.38, 0.26], [0.2, 0.32, 0.24]], gi: [[-0.15, -0.3, -1], [0.15, -0.3, -1]], sc: [[-0.1, -0.35, -0.93], [0.12, -0.3, -0.94]], as: [[-0.5, 0.1, 0.86], [0.5, 0.05, 0.86]], te: [34, 0] }),
-  K(0.45, { a: [0.02, 0.38, -0.36], su: [0.03, -0.04, -1], fr: [0, -1, 0.04], m: [[-0.36, 0.08, -1.06], [0.4, 0.08, -1.0]], g: [[-1, 0.5, 0.1], [1, 0.5, 0.1]], p: [[-0.24, 0.5, 0.36], [0.22, 0.4, 0.42]], gi: [[-0.2, -0.6, -0.8], [0.2, -0.6, -0.8]], sc: [[-0.25, -0.4, -0.88], [0.25, -0.35, -0.9]], as: [[-0.55, 0.05, 0.85], [0.55, 0.05, 0.83]], te: [44, 6] }, true),
-  K(0.68, { a: [0.03, 0.17, -0.26], su: [0.06, 0.14, -0.99], fr: [0.03, -0.99, -0.14], m: [[-0.4, 0.08, -1.24], [0.36, 0.08, -1.2]], g: [[-1, 0.6, 0.1], [1, 0.6, 0.1]], p: [[-0.26, 0.4, 0.54], [0.3, 0.2, 0.6]], gi: [[-0.3, -0.8, -0.4], [0.35, -0.6, -0.5]], sc: [[-0.4, -0.45, -0.8], [0.5, -0.25, -0.83]], as: [[-0.6, 0.05, 0.8], [0.5, 0.05, 0.86]], te: [48, 12] }),
-  K(1.15, { a: [0.05, 0.16, -0.14], su: [0.12, 0.1, -0.985], fr: [0.05, -0.985, -0.1], m: [[-0.36, 0.08, -1.0], [0.56, 0.08, -0.76]], g: [[-1, 0.6, 0.2], [1, 0.6, 0.3]], p: [[-0.24, 0.15, 0.66], [0.34, 0.24, 0.58]], gi: [[-0.2, -0.6, -0.5], [0.5, -0.3, -0.6]], sc: [[-0.55, -0.1, -0.83], [0.7, -0.1, -0.7]], as: [[-0.6, 0.05, 0.8], [0.5, 0.05, 0.86]], te: [40, -20] }),
-  K(1.7, { a: [0.02, 0.45, 0.1], su: [0.04, 0.5, -0.86], fr: [0, -0.86, -0.5], m: [[-0.36, 0.09, -0.5], [0.36, 0.09, -0.52]], g: [[-1, 0.5, 0.3], [1, 0.5, 0.3]], p: [[-0.19, 0.16, 0.42], [0.2, 0.14, 0.12]], gi: [[-0.15, -0.7, -0.7], [0.15, 0.2, -1]], sc: [[0, -0.05, -1], [0, 0, -1]], as: [[-0.3, -0.1, 0.95], [0.3, -0.1, 0.95]], te: [30, 0] }),
+  // una mano arriva prima dell'altra, la testa si gira via
+  K(0.27, { a: [0.02, 0.7, -0.36], su: [0.08, 0.16, -0.98], fr: [0.05, -0.98, -0.16], m: [[-0.36, 0.42, -1.02], [0.34, 0.2, -1.06]], g: [[-1, 0.2, 0], [1, 0.3, 0]], p: [[-0.2, 0.36, 0.18], [0.2, 0.26, 0.2]], gi: [[-0.15, -0.3, -1], [0.15, -0.3, -1]], sc: [[-0.1, -0.35, -0.93], [0.12, -0.3, -0.94]], as: [[-0.5, 0.1, 0.86], [0.5, 0.05, 0.86]], te: [30, 14] }),
+  // i gomiti cedono: petto e guancia nella neve mentre il bacino è ancora alto
+  K(0.42, { a: [0.03, 0.52, -0.42], su: [0.14, -0.42, -0.9], fr: [0.06, -0.9, 0.42], m: [[-0.42, 0.08, -1.0], [0.44, 0.08, -0.86]], g: [[-1, 0.5, 0.2], [1, 0.6, 0.2]], p: [[-0.24, 0.42, 0.14], [0.24, 0.24, 0.12]], gi: [[-0.25, -0.5, -0.85], [0.3, -0.3, -0.9]], sc: [[-0.25, -0.4, -0.88], [0.25, -0.35, -0.9]], as: [[-0.55, 0.05, 0.85], [0.55, 0.05, 0.83]], te: [16, 32] }, true),
+  // la frustata: il bacino batte e le gambe, piegate, salgono e ricadono una dopo l'altra
+  K(0.6, { a: [0.04, 0.22, -0.32], su: [0.14, 0.0, -0.99], fr: [0.05, -0.99, 0], m: [[-0.46, 0.08, -0.98], [0.42, 0.08, -0.7]], g: [[-1, 0.5, 0.3], [1, 0.5, 0.4]], p: [[-0.28, 0.44, 0.24], [0.3, 0.26, 0.36]], gi: [[-0.4, -0.8, -0.4], [0.45, -0.6, -0.5]], sc: [[-0.4, -0.45, -0.8], [0.5, -0.25, -0.83]], as: [[-0.6, 0.05, 0.8], [0.5, 0.05, 0.86]], te: [26, 38] }, true),
+  // resta giù storto: un ginocchio tirato su di fianco, un braccio sotto, l'altro lungo
+  K(0.88, { a: [0.06, 0.16, -0.2], su: [0.22, 0.08, -0.97], fr: [0.16, -0.98, -0.05], m: [[-0.5, 0.08, -1.02], [0.36, 0.08, -0.48]], g: [[-1, 0.4, 0.2], [1, 0.4, 0.3]], p: [[-0.22, 0.13, 0.56], [0.42, 0.13, 0.22]], gi: [[-0.3, -0.8, -0.3], [0.95, 0.05, -0.35]], sc: [[-0.6, -0.1, -0.8], [0.85, -0.1, -0.5]], as: [[-0.6, 0.05, 0.8], [0.5, 0.05, 0.86]], te: [30, 30] }),
+  K(1.24, { a: [0.05, 0.16, -0.16], su: [0.14, 0.12, -0.98], fr: [0.08, -0.98, -0.12], m: [[-0.42, 0.08, -0.78], [0.4, 0.08, -0.5]], g: [[-1, 0.5, 0.3], [1, 0.5, 0.3]], p: [[-0.2, 0.13, 0.58], [0.38, 0.13, 0.3]], gi: [[-0.3, -0.8, -0.3], [0.9, -0.05, -0.4]], sc: [[-0.55, -0.1, -0.83], [0.8, -0.1, -0.6]], as: [[-0.6, 0.05, 0.8], [0.5, 0.05, 0.86]], te: [44, -18] }),
+  // le mani sotto le spalle: si spinge via dalla neve e tira sotto le ginocchia
+  K(1.54, { a: [0.02, 0.25, -0.02], su: [0.05, 0.5, -0.86], fr: [0, -0.86, -0.5], m: [[-0.3, 0.08, -0.5], [0.34, 0.08, -0.48]], g: [[-1, 0.2, 0.4], [1, 0.2, 0.4]], p: [[-0.19, 0.14, 0.56], [0.24, 0.14, 0.4]], gi: [[-0.15, -0.9, -0.3], [0.3, -0.8, -0.5]], sc: [[0, -0.05, -1], [0.2, 0, -1]], as: [[-0.3, -0.1, 0.95], [0.3, -0.1, 0.95]], te: [10, 0] }),
+  K(1.8, { a: [0.02, 0.45, 0.1], su: [0.04, 0.5, -0.86], fr: [0, -0.86, -0.5], m: [[-0.32, 0.09, -0.5], [0.34, 0.09, -0.5]], g: [[-1, 0.5, 0.3], [1, 0.5, 0.3]], p: [[-0.19, 0.16, 0.42], [0.2, 0.14, 0.2]], gi: [[-0.15, -0.7, -0.7], [0.15, 0, -1]], sc: [[0, -0.05, -1], [0, 0, -1]], as: [[-0.3, -0.1, 0.95], [0.3, -0.1, 0.95]], te: [26, 0] }),
 ]
 /** Atterraggio duro: le anche finiscono dietro i talloni, si striscia sul sedere e sulla schiena. */
 const SEDUTA = [
@@ -265,10 +274,13 @@ const FACCIA = [
 /** Capriola: le mani piantano, la testa si infila, ci si raccoglie attorno alle ginocchia, un giro intero e si finisce seduti, increduli. */
 const CAPRIOLA = [
   POI(TUFFO[0], 0.13),
-  K(0.3, { a: [0, 0.64, -0.26], su: [0, 0.2, -0.98], fr: [0, -0.98, -0.2], m: [[-0.3, 0.3, -0.98], [0.3, 0.26, -1.0]], g: [[-1, 0.2, 0.1], [1, 0.2, 0.1]], p: [[-0.17, 0.3, 0.2], [0.17, 0.34, 0.18]], gi: [[-0.2, -0.2, -1], [0.2, -0.2, -1]], sc: [[-0.18, -0.2, -0.96], [0.18, -0.2, -0.96]], as: [[-0.6, 0.1, 0.8], [0.6, 0.1, 0.8]], te: [30, 0] }),
-  K(0.46, { a: [0, 0.46, -0.16], su: [0.12, 0.48, -0.86], fr: [0, -0.86, -0.5], m: [[-0.56, 0.46, -0.34], [0.3, 0.24, -0.6]], g: [[-1, 0.1, 0.2], [1, 0.1, 0.2]], p: [[-0.27, 0.14, -0.04], [0.23, 0.28, -0.18]], gi: [[-0.4, 0.2, -1], [0.3, 0.4, -0.9]], sc: [[-0.5, -0.2, -0.84], [0.4, 0.15, -0.9]], as: [[-0.8, 0.1, 0.6], [0.8, 0.1, 0.6]], te: [36, 0] }),
-  K(0.74, { a: [0.02, 0.24, 0.14], su: [0.06, 0.86, -0.5], fr: [0, -0.5, -0.86], m: [[-0.36, 0.34, -0.22], [0.38, 0.32, -0.2]], g: [[-1, 0.1, 0.3], [1, 0.1, 0.3]], p: [[-0.22, 0.16, -0.24], [0.22, 0.2, -0.28]], gi: [[-0.2, 0.9, -0.6], [0.2, 0.9, -0.6]], sc: [[-0.2, 0.06, -0.97], [0.2, 0.1, -0.97]], as: [[-0.7, 0.1, 0.7], [0.7, 0.1, 0.7]], te: [26, 0] }),
-  { ...SEDUTA[1], a: [0.02, 0.18, 0.34], su: [0.08, 0.9, 0.42], fr: [0.04, 0.42, -0.9], m: [[-0.6, 0.36, 0.3], [0.54, 0.09, 0.68]], t: 0.98 }, POI(SEDUTA[3], 1.6),
+  // una mano sola cerca la neve, il mento si chiude e la spalla passa sotto: il corpo è di sghembo, mai dritto sulla testa
+  K(0.3, { a: [0.02, 0.58, -0.26], su: [0.5, 0.2, -0.84], fr: [-0.2, -0.95, -0.3], m: [[0.0, 0.42, -0.92], [0.5, 0.2, -0.78]], g: [[-1, 0.2, 0.1], [0.9, 0.4, 0.3]], p: [[-0.24, 0.34, 0.2], [0.1, 0.24, 0.16]], gi: [[-0.3, -0.2, -1], [0.2, -0.2, -1]], sc: [[-0.18, -0.2, -0.96], [0.18, -0.2, -0.96]], as: [[-0.6, 0.1, 0.8], [0.6, 0.1, 0.8]], te: [38, -24] }),
+  K(0.46, { a: [0.08, 0.42, -0.16], su: [0.74, 0.34, -0.58], fr: [-0.3, -0.78, -0.55], m: [[0.12, 0.42, -0.58], [0.66, 0.16, -0.3]], g: [[-0.8, 0.4, 0.2], [0.7, 0.5, 0.5]], p: [[-0.36, 0.3, -0.06], [-0.02, 0.44, -0.3]], gi: [[-0.4, 0.2, -1], [0.3, 0.5, -0.8]], sc: [[-0.5, -0.2, -0.84], [0.4, 0.15, -0.9]], as: [[-0.8, 0.1, 0.6], [0.8, 0.1, 0.6]], te: [42, -20] }),
+  K(0.74, { a: [0.1, 0.24, 0.12], su: [0.7, 0.54, -0.46], fr: [-0.2, -0.45, -0.86], m: [[0.1, 0.4, -0.36], [0.72, 0.16, 0.06]], g: [[-0.8, 0.3, 0.4], [0.7, 0.4, 0.4]], p: [[-0.34, 0.2, -0.16], [-0.04, 0.34, -0.36]], gi: [[-0.2, 0.9, -0.6], [0.2, 0.9, -0.6]], sc: [[-0.2, 0.06, -0.97], [0.2, 0.1, -0.97]], as: [[-0.7, 0.1, 0.7], [0.7, 0.1, 0.7]], te: [34, -10] }),
+  // arriva sull'anca e sul gomito, le gambe battono una dopo l'altra
+  K(0.98, { a: [0.14, 0.17, 0.3], su: [0.66, 0.42, 0.62], fr: [-0.14, 0.78, -0.6], m: [[-0.16, 0.5, 0.06], [0.86, 0.08, 0.46]], g: [[-0.8, 0.5, 0.2], [0.6, 0.4, -0.6]], p: [[-0.34, 0.14, -0.3], [0.02, 0.3, -0.4]], gi: [[-0.3, 1, -0.3], [0.1, 1, -0.3]], sc: [[-0.2, 0.1, -0.97], [0.1, 0.2, -0.97]], as: [[-0.6, 0.2, 0.75], [0.7, 0, 0.7]], te: [30, -16] }, true),
+  K(1.26, { a: [0.16, 0.17, 0.32], su: [0.5, 0.56, 0.66], fr: [-0.1, 0.72, -0.62], m: [[-0.12, 0.3, -0.04], [0.8, 0.08, 0.6]], g: [[-0.8, 0.4, 0.3], [0.6, 0.3, -0.7]], p: [[-0.3, 0.14, -0.36], [0.16, 0.14, -0.42]], gi: [[-0.3, 1, -0.3], [0.2, 1, -0.3]], sc: [[-0.2, 0.05, -0.98], [0.15, 0.03, -0.98]], as: [[-0.5, 0, 0.85], [0.6, 0, 0.8]], te: [36, 14] }), POI(SEDUTA[3], 1.66),
 ]
 /** Piano: uno sci si incrocia, si allarga il passo, giù bassi col pugno che sfiora la neve, e via. Con gli sci ai piedi in ginocchio non ci si va. */
 const INCIAMPO = [
@@ -296,10 +308,10 @@ const SPALLA = [
   // il colpo: il busto si piega via, un braccio para e lo sci scarico si alza
   K(0.1, { a: [0.08, 0.8, 0], su: [0.46, 0.84, -0.28], fr: [-0.12, -0.26, -0.96], m: [[-0.2, 1.24, -0.34], [0.86, 1.04, -0.14]], g: [[-0.7, 0.6, 0.3], [0.8, 0.2, 0.5]], p: [[-0.24, 0.3, 0.02], [0.18, 0.13, 0]], gi: [[-0.3, 0.2, -1], [0.3, 0.1, -1]], sc: [[-0.12, 0.14, -0.98], [0.06, 0, -1]], as: [[-0.6, 0.2, 0.75], [0.7, -0.1, 0.7]], te: [-8, 22] }),
   K(0.22, { a: [0.28, 0.5, -0.04], su: [0.8, 0.34, -0.46], fr: [-0.2, -0.5, -0.84], m: [[0.16, 1.02, -0.5], [1.04, 0.34, -0.4]], g: [[-0.6, 0.8, 0.2], [0.5, 0.2, 0.8]], p: [[-0.42, 0.4, 0.06], [-0.1, 0.13, 0.06]], gi: [[-0.4, 0.3, -0.9], [0, 0, -1]], sc: [[-0.3, 0.2, -0.93], [0, -0.06, -1]], as: [[-0.6, 0.3, 0.7], [0.7, 0.1, 0.7]], te: [8, -24] }),
-  K(0.37, { a: [0.38, 0.34, -0.08], su: [0.84, -0.3, -0.44], fr: [-0.1, -0.84, 0.36], m: [[0.42, 0.42, -0.66], [1.0, 0.08, -0.1]], g: [[-0.6, 0.5, 0.3], [0.5, 0.6, 0.7]], p: [[-0.36, 0.72, 0.2], [-0.24, 0.36, 0.1]], gi: [[-0.2, -0.2, -1], [-0.1, -0.3, -1]], sc: [[-0.4, 0.05, -0.9], [-0.2, -0.2, -0.95]], as: [[-0.6, 0.3, 0.7], [0.8, 0.05, 0.5]], te: [30, -30] }, true),
+  K(0.37, { a: [0.38, 0.34, -0.08], su: [0.84, -0.3, -0.44], fr: [-0.1, -0.84, 0.36], m: [[0.42, 0.42, -0.66], [1.0, 0.08, -0.1]], g: [[-0.6, 0.5, 0.3], [0.5, 0.6, 0.7]], p: [[-0.22, 0.54, 0.04], [-0.24, 0.24, 0.06]], gi: [[-0.2, 0.2, -1], [-0.1, -0.1, -1]], sc: [[-0.4, 0.05, -0.9], [-0.2, -0.2, -0.95]], as: [[-0.6, 0.3, 0.7], [0.8, 0.05, 0.5]], te: [30, -30] }, true),
   // passa sulla spalla: il petto gira da sotto in avanti, e poi su
-  K(0.49, { a: [0.38, 0.28, -0.02], su: [0.94, -0.16, -0.08], fr: [0, 0.05, -1], m: [[0.42, 0.64, -0.36], [1.1, 0.08, 0.2]], g: [[-0.6, 0.6, 0.3], [0.5, 0.5, -0.2]], p: [[-0.24, 0.84, -0.1], [-0.24, 0.58, -0.16]], gi: [[-0.2, 0.5, -0.9], [-0.1, 0.4, -1]], sc: [[-0.25, 0.35, -0.9], [-0.25, 0.1, -0.95]], as: [[-0.5, 0.3, 0.8], [0.9, 0, 0.4]], te: [30, -8] }),
-  K(0.62, { a: [0.36, 0.2, 0.06], su: [0.92, 0.06, 0.32], fr: [0.06, 0.94, -0.34], m: [[0.42, 0.74, -0.06], [1.2, 0.08, 0.5]], g: [[-0.6, 0.6, 0.2], [0.4, 0.3, -0.8]], p: [[-0.14, 0.72, -0.28], [-0.24, 0.46, -0.34]], gi: [[-0.1, 1, -0.2], [-0.1, 1, -0.4]], sc: [[-0.1, 0.6, -0.78], [-0.3, 0.36, -0.88]], as: [[-0.5, 0.2, 0.85], [0.9, 0, 0.4]], te: [30, 12] }),
+  K(0.49, { a: [0.38, 0.28, -0.02], su: [0.94, -0.16, -0.08], fr: [0, 0.05, -1], m: [[0.42, 0.64, -0.36], [1.1, 0.08, 0.2]], g: [[-0.6, 0.6, 0.3], [0.5, 0.5, -0.2]], p: [[-0.1, 0.5, -0.2], [-0.22, 0.28, -0.24]], gi: [[-0.2, 0.6, -0.9], [-0.1, 0.2, -1]], sc: [[-0.25, 0.35, -0.9], [-0.25, 0.1, -0.95]], as: [[-0.5, 0.3, 0.8], [0.9, 0, 0.4]], te: [30, -8] }),
+  K(0.62, { a: [0.36, 0.2, 0.06], su: [0.92, 0.06, 0.32], fr: [0.06, 0.94, -0.34], m: [[0.42, 0.74, -0.06], [1.2, 0.08, 0.5]], g: [[-0.6, 0.6, 0.2], [0.4, 0.3, -0.8]], p: [[-0.02, 0.44, -0.36], [-0.3, 0.26, -0.24]], gi: [[-0.1, 1, -0.3], [-0.2, 0.8, -0.6]], sc: [[-0.1, 0.6, -0.78], [-0.3, 0.36, -0.88]], as: [[-0.5, 0.2, 0.85], [0.9, 0, 0.4]], te: [30, 12] }),
   K(1.0, { a: [0.36, 0.17, 0.18], su: [0.94, 0.16, 0.22], fr: [0, 0.6, -0.78], m: [[0.34, 0.4, -0.2], [1.16, 0.08, 0.16]], g: [[-0.5, 0.8, 0.2], [0.3, 0.2, -0.95]], p: [[-0.2, 0.2, -0.3], [-0.38, 0.2, -0.12]], gi: [[-0.1, 1, -0.4], [-0.2, 0.8, -0.7]], sc: [[-0.2, 0.08, -0.97], [-0.4, 0.05, -0.91]], as: [[-0.2, 0, 0.98], [0.6, 0, 0.8]], te: [18, -14] }),
   // la mano va alla spalla che ha battuto
   K(1.4, { a: [0.32, 0.17, 0.2], su: [0.72, 0.66, 0.02], fr: [-0.06, 0.1, -0.99], m: [[0.48, 0.66, -0.12], [0.86, 0.08, 0.3]], g: [[-0.7, 0, -0.7], [0.9, 0.3, 0.3]], p: [[-0.18, 0.16, -0.32], [-0.2, 0.13, -0.16]], gi: [[-0.2, 1, -0.4], [-0.1, 0.9, -0.6]], sc: [[-0.15, 0.04, -0.98], [-0.25, 0, -0.97]], as: [[-0.4, -0.1, 0.9], [0.5, -0.05, 0.86]], te: [14, 20] }), POI(LATO[3], 1.74),
@@ -337,9 +349,9 @@ const MODI = {
   scivola: { chiavi: SCIVOLA, fine: 'seduto', frena: 0.72, batte: 0.5, tocca: 'fianco', giace: 0.95 },
   trottola: { chiavi: SCHIENA, fine: 'seduto', giro: 1.5, frena: 0.68, batte: 0.44, tocca: 'schiena', giace: 1.35 },
   rotola: { chiavi: ROTOLA, fine: 'seduto', rotoli: 2, da: 0.45, a: 1.5, frena: 0.85, batte: 0.52, tocca: 'fianco', giace: 1.4 },
-  tuffo: { chiavi: TUFFO, fine: 'pancia', frena: 0.9, batte: 0.5, tocca: 'mani', giace: 1.2 },
+  tuffo: { chiavi: TUFFO, fine: 'pancia', suo: 'ginocchio', frena: 0.9, batte: 0.42, tocca: 'mani', giace: 1.2 },
   faccia: { chiavi: FACCIA, fine: 'pancia', frena: 2.1, perde: 1, batte: 0.4, tocca: 'viso', giace: 0.95 },
-  capriola: { chiavi: CAPRIOLA, fine: 'seduto', capriole: 1, da: 0.2, a: 0.98, obliquo: 0.8, frena: 0.95, batte: 0.42, tocca: 'spalla', giace: 1.55 },
+  capriola: { chiavi: CAPRIOLA, fine: 'seduto', suo: 'dondolo', capriole: 1, da: 0.2, a: 0.98, obliquo: 0.8, frena: 0.95, batte: 0.42, tocca: 'spalla', giace: 1.55 },
   seduta: { chiavi: SEDUTA, fine: 'seduto', tieni: 1, batte: 0.46, tocca: 'sedere', giace: 1.05 },
   volo: { chiavi: VOLO, fine: 'fianco', capriole: 1, rotoli: 1, da: 0.12, a: 1.35, batte: 0.55, tocca: 'schiena', giace: 1.4 },
   schiaffo: { chiavi: VOLO, fine: 'fianco', giro: 1, batte: 0.55, tocca: 'schiena', giace: 1.05 },
@@ -403,7 +415,7 @@ export function scegliModo(d, c, modo = d.modo) {
   c.sci = T.perde ? [0, 1] : T.tieni ? [] : [0, 1].filter((j) => dado(c, j) < 0.95 * forte); if (c.sci.length === 1) c.sci = [0] // ne parte uno solo: quello a valle, che lavora
   if (T.fine === 'pancia' && !T.svelto) c.sci = [0, 1] // da pancia sotto ci si inginocchia: gli sci sono via
   c.prono = T.fine === 'pancia' && !T.svelto; c.asta = LACCIOLI.has(c.modo) ? [0, 1] : [0, 1].filter((j) => dado(c, 2 + j) < 0.8 * forte)
-  c.rialzo = T.rialzo ?? (T.svelto ? 'svelto' : pesca(Object.fromEntries(rialzi(T.fine, c.sci.length > 1, T.stordito).map((n) => [n, 1])), U.slice(-1).map((q) => q[1]), Math.random()))
+  c.rialzo = T.rialzo ?? (T.svelto ? 'svelto' : pesca(Object.fromEntries(rialzi(T.fine, c.sci.length > 1, T.stordito).map((n) => [n, n === T.suo ? 6 : 1])), U.slice(-1).map((q) => q[1]), Math.random()))
   c.frena = (T.frena ?? 1) * (1 + 0.7 * m) * (1 - 0.35 * (d.gelo ?? 0)) * (1 - 0.3 * r); U.push([c.modo, c.rialzo]); if (U.length > 4) U.shift()
   c.batte = T.batte; c.tocca = T.tocca; c.su0 = rimbalzo(B) * (T.capriole ? 0.55 : 1) * (0.8 + 0.4 * dado(c, 44)); c.giace = T.svelto ? 0 : 2 * limita((f - 0.3) / 0.8, 0, 1) * (0.7 + 0.6 * dado(c, 45)); c.lento = 1
   // La parete ha già tolto la componente normale della velocità.
@@ -514,19 +526,6 @@ function appoggia(F, c) {
 }
 const RIPOSO = 1.3 // ci si ferma con gli sci di traverso al pendio e il corpo a monte, come si deve per rialzarsi
 
-/** Gli arti hanno il loro peso: rimbalzano, restano indietro e si fermano per ultimi. Tornano precisi quando ti rialzi. */
-function molleggia(c, F, forza) {
-  const M = c.molla, dt = M ? c.t - M.t : 9, nomi = ['m', 'p']
-  if (!(dt >= 0 && dt < 0.2)) { c.molla = { t: c.t, x: nomi.flatMap((n) => F[n].map((q) => [...q])), v: [0, 1, 2, 3].map(() => [0, 0, 0]) }; return }
-  M.t = c.t; const saldo = sfuma((c.t - 1.45) / 0.5), n = Math.max(1, Math.ceil(dt / 0.012)), h = dt / n
-  nomi.flatMap((n) => F[n]).forEach((mira, i) => {
-    const mano = i < 2, w = (mano ? 15 : 19) + 30 * saldo, z = 0.34 + 0.66 * saldo, x = M.x[i], v = M.v[i]
-    for (let k = 0; k < n; k++) for (let j = 0; j < 3; j++) { v[j] += ((mira[j] - x[j]) * w * w - 2 * z * w * v[j] - (j === 1 ? 5 * (1 - saldo) : 0)) * h; x[j] += v[j] * h; if (j === 1 && x[1] < 0.07) { x[1] = 0.07; v[1] *= -0.25; v[0] *= 0.8; v[2] *= 0.8 } }
-    const l = Math.hypot(...meno(x, mira)), tetto = 0.34 * forza; if (l > tetto) for (let j = 0; j < 3; j++) x[j] = mira[j] + (x[j] - mira[j]) * tetto / l
-    const f = mano ? F.m[i] : F.p[i - 2]; f[0] = x[0]; f[1] = x[1]; f[2] = x[2]
-  })
-}
-
 /** La posa mentre cadi. `caduto` porta allo sciatore il corpo intero: lui lo fonde con la posa normale secondo `k`. */
 export function posaCaduta(p, c) {
   if (!c) return p
@@ -546,7 +545,6 @@ export function posaCaduta(p, c) {
   F.p = F.p.map((q, i) => piu(q, [0, 0.12 * passo[i], 0])) // si alza il piede, lo sci arriva sotto, e si pesta il tallone nell'attacco
   const C = { k, ...F, sganci, cadute, s: c.s ?? 0, t: c.t, lato: c.lato, causa: c.causa }
   if (c.v0 === undefined) return { ...p, caduto: C } // senza la velocità di partenza resta il fotogramma pulito (così lo usa la folla)
-  const forza = limita((c.v0 - 3) / 9, 0.35, 1.15)
   // ruzzoloni: attorno al corpo disteso e a testa in giù; veloci all'inizio, poi si spengono
   const u = stile.da === undefined ? 0 : limita((c.t - stile.da) / (stile.a - stile.da), 0, 1), corsa = stile.da === undefined ? 0 : giri(c, stile), largo = Math.sin(Math.PI * Math.min(1, u * 1.02)) ** 0.6
   const cap = c.capriole ?? (c.v0 > 7 || c.B?.vn > 5 ? stile.capriole ?? 0 : 0)
@@ -557,7 +555,7 @@ export function posaCaduta(p, c) {
     if (rot) { // braccia e gambe si raccolgono, se no non si rotola
       C.m = C.m.map((q, i) => misto(q, piu(piu(C.a, su, 0.5), piu([(i ? 0.24 : -0.24), 0.06, 0], fr, 0.24)), 0.55 * stretto * largo)); C.p = C.p.map((q, i) => misto(q, piu(piu(C.a, su, -0.6), fr, 0.2 + 0.16 * i), 0.5 * stretto * largo))
     }
-    if (cap) { C.a = piu(C.a, [0, 0.42 * (c.B ? Math.sin(Math.PI * u) : largo) * (c.faseRotolo === undefined ? 1 : sfuma(c.giriFatti / .2) * (1 - sfuma((c.assesta?.t ?? 0) / .42))) * (1 - 0.6 * u), 0]); const sb = (stile.obliquo ?? 0.25) * (0.5 + dado(c, 48)) * L * Math.sin(Math.PI * u); gira(C, piu(C.a, su, 0.2), unita([1, 0.25 * sb, sb]), -Math.PI * 2 * cap * corsa) }
+    if (cap) { C.a = piu(C.a, [0, (stile.ruzzola ? 0.42 : 0.24) * (c.B ? Math.sin(Math.PI * u) : largo) * (c.faseRotolo === undefined ? 1 : sfuma(c.giriFatti / .2) * (1 - sfuma((c.assesta?.t ?? 0) / .42))) * (1 - 0.6 * u), 0]); const sb = (stile.obliquo ?? 0.25) * (0.5 + dado(c, 48)) * L * Math.sin(Math.PI * u); gira(C, piu(C.a, su, 0.2), unita([1, 0.25 * sb, sb]), -Math.PI * 2 * cap * corsa) }
     if (rot) { const asse = unita(C.su); gira(C, C.a, asse, -L * Math.PI * 2 * rot * corsa) }
   }
   // Il bacino prende il colpo prima di mani e piedi. L'asse della
@@ -580,10 +578,11 @@ export function posaCaduta(p, c) {
   if (c.modo) { const m = attorno([L * aMonte(c), 0, 0], [0, 1, 0], angolo); C.a = piu(C.a, m); C.m = C.m.map((q) => piu(q, m)); C.p = C.p.map((q) => piu(q, m)) }
   const passato = limita((c.vero ?? c.t) - (c.posato ?? 0), 0, .25); c.posato = c.vero ?? c.t
   if (c.giace > 0.05) C.a[1] += 0.012 * Math.sin((c.vero ?? 0) * 5.2) * sfuma((c.t - 1) / 0.2) * (1 - sfuma((c.t - 1.9) / 0.2)) // giù, col fiatone
-  appoggia(C, c); if (c.modo) posaPeso(c, C, cap > 0 && u > 0 && u < 1 || c.t > 0.3 && c.t < stile.a); if (c.h > 0) { C.a[1] += c.h; for (const n of ['m', 'p']) for (const q of C[n]) q[1] += c.h } molleggia(c, C, forza)
+  appoggia(C, c); if (c.modo) posaPeso(c, C, cap > 0 && u > 0 && u < 1 || c.t > 0.3 && c.t < stile.a); if (c.h > 0) { C.a[1] += c.h; for (const n of ['m', 'p']) for (const q of C[n]) q[1] += c.h } pesa(c, C, u > 0 && u < 1 && (rot || cap) ? Math.sin(Math.PI * u) ** .5 : 0)
   const posto = (x, z, y = 0.012) => attorno([x, y, z], [0, 1, 0], fermo)
   C.sciVia = [0, 1].map((i) => { if (c.modo) return sciFermo(c, i, inPiedi, (n) => dado(c, n)); const dietro = (c.resta ?? 0) * (0.75 + 0.5 * dado(c, 80 + i)) * (1 - sfuma((c.t - 2.1) / 0.35)); const q = posto((i ? 1 : -1) * 0.2 + 0.1 * L, -0.12 - 0.12 * i), v = 1 - sfuma((c.t - 0.3) / 1.2); return { libero: true, p: [q[0] + (i ? 0.5 : -0.4) * v, 0.012, q[2] - 0.42 - (c.B ? 0 : 1.1 * v) + dietro], giro: fermo + (i ? 0.3 : -0.42) * (viaSci.length > 1 ? 0.24 + 0.76 * v : 1) + (i ? 1.9 : -2.4) * v } })
   if (c.modo) { suoleGiu(C, persiSci, c.t); raccoglie(c, C, persiSci, inPiedi); ripresa(c, C, (n) => dado(c, n)); piantaAppoggi(c, C, passato, persiSci, resto); talloniGiu(c, C); maniSopra(C); pieghe(c, C, passato); puntaliFuori(C) }
+  schiena(C, 1 - .6 * sfuma((c.t - 2.3) / .5))
   // storditi dalla botta, e prima di ripartire ci si scrolla la neve di dosso
   if (!c.modo) C.te[1] += 17 * Math.sin((c.t - 2.35) * 17) * sfuma((c.t - 2.35) / 0.12) * (1 - sfuma((c.t - 2.75) / 0.2))
   // sci e bastoni persi: scivolano per conto loro e si fermano accanto, già di traverso, dove poi li riprendi
