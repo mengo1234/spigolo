@@ -30,9 +30,9 @@ function filtra([e,b,d,f,h], rete, nuovo) {
   const lo=min(mn,e), hi=max(mx,e), t=min(1,asse*12)
   const k=max(-.1875,-lo/(4*max(mx,.0001)),(1-hi)/min(4*mn-4,-.0001))*(1-abs(diff)/(hi-lo+.01))
   let netto=limita((k*somma+e)/(4*k+1),0,1)
-  netto+=(limita(netto,lo,hi)-netto)*.65*t
+  netto+=(limita(netto,lo,hi)-netto)*.26*t
   const spazio=max(0,min(mx-netto,netto-mn))
-  return netto+limita(diff*.6*(1+.8*t),-spazio,spazio)
+  return netto+limita(diff*.6*(1+.08*t),-spazio,spazio)
 }
 
 for (const rete of [false,true]) {
