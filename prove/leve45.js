@@ -13,11 +13,12 @@ export async function congela(n, massimo = 30000) {
   const { passo, disegna } = S, auto = S.r.info.autoReset; S.passo = () => {}; await dormi(200); S.disegna = () => {}; await dormi(100)
   fermata = () => { S.passo = passo; S.disegna = disegna; S.r.info.autoReset = auto }
   for (let k = 0; k < 4; k++) await quadro()
-  return { secondi: Math.round((performance.now() - t0) / 1000), quieti, triangoli: era }
+  const attese = globalThis.__attese45?.splice(0) // quanto la scheda ha tenuto fermi tutti (di solito programmi in cottura), in ms
+  return { secondi: Math.round((performance.now() - t0) / 1000), quieti, triangoli: era, attese, inFila: S.guardia.fila.length + S.guardia.corso.length }
 }
 export function scongela() { fermata?.(); fermata = null }
 
-const aspetta = async (q) => { const G = gl(), t = performance.now(); while (!G.getQueryParameter(q, G.QUERY_RESULT_AVAILABLE)) { if (performance.now() - t > 8000) throw Error('cronometro fermo'); await dormi(1) } const v = G.getParameter(X.GPU_DISJOINT_EXT) ? 0 : G.getQueryParameter(q, G.QUERY_RESULT) / 1e6; G.deleteQuery(q); return v }
+const aspetta = async (q) => { const G = gl(), t = performance.now(); while (!G.getQueryParameter(q, G.QUERY_RESULT_AVAILABLE)) { if (performance.now() - t > 90000) throw Error('cronometro fermo'); await dormi(1) } if (performance.now() - t > 1000) (globalThis.__attese45 ??= []).push(Math.round(performance.now() - t)) const v = G.getParameter(X.GPU_DISJOINT_EXT) ? 0 : G.getQueryParameter(q, G.QUERY_RESULT) / 1e6; G.deleteQuery(q); return v }
 async function quadro() {
   const S = s(), G = gl(), I = S.r.info, q = G.createQuery(); I.autoReset = false; I.reset(); G.beginQuery(X.TIME_ELAPSED_EXT, q); const t = performance.now(); S.ritrae(); const cpu = performance.now() - t; G.endQuery(X.TIME_ELAPSED_EXT); G.flush()
   return { gpu: await aspetta(q), cpu, tr: I.render.triangles, ch: I.render.calls }

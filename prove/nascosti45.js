@@ -8,3 +8,5 @@ function salta(force) {
 }
 globalThis.__altre ??= []; globalThis.__altre.push(() => ({ 'salta invisibili': () => { P.updateMatrixWorld = salta; return () => { P.updateMatrixWorld = INTERA } } }))
 globalThis.__leveNuove = (S) => Object.assign({}, ...globalThis.__altre.map((f) => f(S)))
+// Leva: la guardia che ricorda un materiale solo per oggetto, com'era (segno invertito: quanto costa in più il vecchio modo).
+globalThis.__altre.push((S) => ({ 'guardia smemorata': () => { const G = S.guardia; G.solito = function (o, m, d) { return Array.isArray(o.material) ? false : Object.getPrototypeOf(this).solito.call(this, o, m, d) }; return () => { delete G.solito } } }))

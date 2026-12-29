@@ -47,7 +47,7 @@ export class Guardia {
     if (this.nuovi >= NUOVI) { this.mancano++; return false } this.nuovi++; v.add(k); return true
   }
   /** Già disegnato così, sullo schermo (o su un'immagine: lì i colori escono in un altro modo e il programma è un altro), con la stessa forma. */
-  solito(o, m, dove) { const u = (altrove(dove) ? this.fuori : this.ultimo).get(o); return u === m && this.forma.get(o) === o.geometry && this.stati.get(m)?.versione === m.version }
+  solito(o, m, dove) { const u = (altrove(dove) ? this.fuori : this.ultimo).get(o); return (u === m || u instanceof Set && u.has(m)) && this.forma.get(o) === o.geometry && this.stati.get(m)?.versione === m.version }
   stato(m) {
     let s = this.stati.get(m); if (!s) this.stati.set(m, (s = Object.assign(new Map(), { versione: m.version, chiave: null })))
     if (s.versione !== m.version || s.chiave === null) { const k = m.customProgramCacheKey(); if (s.chiave !== null && s.chiave !== k) s.clear(); s.chiave = k; s.versione = m.version } // toccato dopo: se cambia proprio il programma si ricomincia, se no va bene quello di prima
@@ -56,7 +56,7 @@ export class Guardia {
   vede(m, o, camera, dove, ombra = false) {
     const S = this.stato(m), k = specie(o) | (altrove(dove) && !ombra ? FUORI : 0) | (ombra ? m.side << LATO : 0); let s = S.get(k) // le ombre usano lo stesso materiale per tutti, girato ogni volta in un altro modo
     if (s === 2 && !ombra && this.immagini(m, this.r.properties.get(m)).length) s = 0 // il programma c'è, ma le sue immagini sono arrivate dopo
-    if (s === 2) { if (!ombra) { (altrove(dove) ? this.fuori : this.ultimo).set(o, m); this.forma.set(o, o.geometry) } return true }
+    if (s === 2) { if (!ombra) { const T = altrove(dove) ? this.fuori : this.ultimo; if (Array.isArray(o.material)) { /* più materiali sullo stesso oggetto (alberi-divisi.js): si ricordano tutti, se no a ogni disegno si ricontrollava da capo */ if (this.forma.get(o) !== o.geometry) { this.fuori.delete(o); this.ultimo.delete(o) } const u = T.get(o); if (u instanceof Set) u.add(m); else T.set(o, new Set([m])) } else T.set(o, m); this.forma.set(o, o.geometry) } return true }
     if (!s) { S.set(k, 1); this.fila.push({ m, k, o, camera, scena: this.ora, dove: ombra || altrove(dove) ? dove : null, lato: ombra ? m.side : null }) }
     return false
   }
