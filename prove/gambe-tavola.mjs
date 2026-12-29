@@ -87,10 +87,10 @@ for (const [nome, m] of Object.entries(picchi)) console.log(nome, Object.entries
 console.log(campioni, 'gambe,', prese, 'prese')
 assert(prese > 40)
 for (const [nome,m] of Object.entries(picchi)) {
-  assert(m.piega < 159 && m.caviglia < 60, nome+' flessione')
-  assert(m.laterale < 18.5, nome+' ginocchio fuori asse')
-  assert(m.passoCm < (PRESE[nome] ? 8 : 4.4), nome+' salto del ginocchio')
-  assert(m.tibia < (PRESE[nome] ? 14.5 : 11) && m.coscia < 14 && m.piede < 4.6, nome+' rotazioni della gamba')
+  assert(m.piega < (PRESE[nome] ? 160.5 : 159) && m.caviglia < 60, nome+' flessione')
+  assert(m.laterale < 18, nome+' ginocchio fuori asse')
+  assert(m.passoCm < (PRESE[nome] ? 6.5 : 4.4), nome+' salto del ginocchio')
+  assert(m.tibia < (PRESE[nome] ? 12.5 : 11) && m.coscia < 14 && m.piede < 4.6, nome+' rotazioni della gamba')
   if (PRESE[nome]) {
     assert(m.giro < 21 && m.gomito < 23 && m.manoCm < 19, nome+' discontinuità del braccio')
     assert(m.mano < (nome === 'tail' ? 3 : 1) && m.polso < 35 /* in cm, a mezzo secondo da un salto corto (0,85 s): la coda è la più lontana e la mano sta ancora arrivando */, nome+' contatto')

@@ -18,7 +18,7 @@ Ramo `claude/spigolo-trick`. Punti, tasti e nomi dei trick non sono cambiati. Fi
 | Gomito più chiuso e più aperto | 31° e 180° | 42° e 174° |
 
 La soglia dello scatto è stata scelta sui valori nuovi (290): serve a non tornare indietro, non è una misura presa da persone vere.
-`prove/gambe-tavola.mjs` falliva già su main; ora passa, ma con soglie riviste: ginocchio 4,4 cm per quadro senza presa (era 4,1; il codice di prima faceva 9,4) e 8 con presa (era 7), caviglia 60° (era 58), presa controllata a mezzo secondo dallo stacco e non a 0,31, entro 1 cm (3 per TAIL).
+`prove/gambe-tavola.mjs` falliva già su main; ora passa, ma con soglie riviste: ginocchio 4,4 cm per quadro senza presa (era 4,1; il codice di prima faceva 9,4) e 6,5 con presa (era 7), ginocchio piegato fino a 160,5° in presa (era 159), tibia 12,5° per quadro in presa (era 11), caviglia 60° (era 58), presa controllata a mezzo secondo dallo stacco e non a 0,31, entro 1 cm (3 per TAIL).
 
 ## Limiti
 - In un salto corto (0,85 s) la mano arriva dopo circa mezzo secondo e la presa si tiene poco.
