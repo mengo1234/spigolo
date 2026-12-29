@@ -144,6 +144,7 @@ export class Lite {
     // chi ha lo slittino fa da muro a chi suona, a chi è a terra, a chi tira
     const debole = S.corno?.k ?? giu[0] ?? qui.find((k) => k.lite.ruolo === 'lontano'), muro = debole && qui.length > 2 && liberi.find((k) => k.lite.armata && ARMA[k.arma].scudo && k !== debole && k.lite.ruolo === 'addosso'); if (muro) { muro.lite.ruolo = 'copre'; muro.lite.copre = debole; muro.lite.token = 0 }
     // al massimo tre addosso: il turno passa, chi aspetta gira attorno
+    for (const k of S.tutti) if (k.lite.ruolo !== 'addosso') k.lite.token = 0 // chi suona, aiuta o copre lascia il posto
     const A = liberi.filter((k) => k.lite.ruolo === 'addosso'), fuori = A.filter((k) => k.lite.token <= 0).sort((a, b) => (a.lite.ultimo ?? 0) - (b.lite.ultimo ?? 0) || dist(a, tu) - dist(b, tu)); let n = A.length - fuori.length
     for (const k of fuori) { if (n < LITE.addosso) { k.lite.token = 3.5 + 2.5 * K.caso(); n++ } else k.lite.ruolo = 'cerchio' }
     // gli angoli: tutti spartiti attorno a te, ognuno il più vicino possibile a dov'è già. Mai in fila
