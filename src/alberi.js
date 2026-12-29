@@ -3,6 +3,7 @@
 // lontano un cartello per albero con la foto di quello vero da otto lati (src/alberi-lontani.js).
 import { SGOMBRA } from './davanti.js'
 import { alleSpalle } from './alle-spalle.js'
+import { nelLivello } from './campo-bosco.js'
 import * as THREE from 'three'
 import { GLSL_ARIA } from './luce.js'
 import { BORDI } from './paesaggio-misure.js'
@@ -655,7 +656,7 @@ export class Bosco {
     this.sotto = [ombra(ist(piccolo, bimbi, 220)), ombra(ist(cespuglio(), giu, 160)), ombra(ist(ceppo(), giu, 40)), ombra(ist(caduto(), giu, 24)), ist(zolla(), giu, 260), ombra(ist(moncone(), giu, 24))]
     for (const o of [...this.modelli, ...this.leggeri, ...this.sotto, ...this.ricchi]) o.geometry.setAttribute('pendio', new THREE.InstancedBufferAttribute(new Float32Array(o.instanceMatrix.count * 2), 2).setUsage(THREE.DynamicDrawUsage))
     this.carico = new CaricoRami(this, [...this.modelli, ...this.leggeri, ...this.sotto, ...this.ricchi], TIPI) // la neve su ogni albero toccato, chi si piega e chi si spezza: src/neve-rami.js
-    alleSpalle([...this.modelli, ...this.leggeri, ...this.sotto], () => this.occhio)
+    alleSpalle([...this.modelli, ...this.leggeri, ...this.sotto, ...this.ricchi], () => this.occhio, nelLivello)
     this.materiali = { quasi, abeti, bimbi, la, giu }; this.cascata = new Cascata(this.scena)
     this.accendiRametti(); this.fotografa(alti) // la foto del cartello è quella dell'albero vero: il passaggio non si vede
   }
