@@ -12,6 +12,7 @@ export const SPECIE = {
   cane: { codaCorsa: .80, passo: 1.0, trotta: 2.6, corre: 8, galoppa: 3.09, sale: 0, vede: 30, fugge: 0, raggio: 0.4, peso: 45, orma: [D, 0.045], affonda: 0.05, gruppo: [1, 1], vita: 9, corsa: 'galoppo', cerca: 'casa' },
   lepre: { orecchieSu: 0.55, siede: 0.5, passo: 0.8, trotta: 1.6, corre: 13, galoppa: 0.4, sale: 0.4, vede: 34, fugge: 13, raggio: 0.18, peso: 3, orma: [L, 0.055], affonda: 0.02, gruppo: [1, 2], vita: 1, corsa: 'lepre', cerca: 'bosco' },
   marmotta: { siede: 0.75, passo: 0.6, trotta: 1.3, corre: 4.2, galoppa: 2.18, sale: 0, vede: 60, fugge: 26, raggio: 0.22, peso: 5, orma: [D, 0.024], affonda: 0.03, gruppo: [2, 3], vita: 1, corsa: 'galoppo', cerca: 'tana' },
+  mucca: { punte: [0.174, 1.557, 1.294], campana: [0, 1.0766, 1.0583], tozza: 0.33, colloCorto: 0.9, brucaCollo: 0.95, brucaTesta: 0.80, codaFreq: 1.7, passo: 1.1, trotta: 2.4, corre: 6, galoppa: 5.0, sale: 0, vede: 0, fugge: 0, raggio: 0.75, peso: 600, orma: [Z, 0.062], affonda: 0.07, gruppo: [4, 4], vita: 3, corsa: 'galoppo', cerca: 'casa' }, // solo nel recinto dei Krampus: src/krampus-mucche.js. campana: dove pende dalla cinghia; colloCorto: quanto la testa può venire verso il ventre quando cade
   aquila: { battito: 1.6, ampiezza: 0.55, raggio: 0.45, peso: 4, vita: 1, gruppo: [1, 1] },
   gracchio: { battito: 3.4, ampiezza: 0.8, raggio: 0.16, peso: 0.25, vita: 1, vede: 22, fugge: 7, gruppo: [6, 9] },
 }
