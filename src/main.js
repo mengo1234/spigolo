@@ -1,3 +1,4 @@
+import { sballa } from './sballo-scena.js'
 import { tornaPista } from './torna-pista.js'
 import '@fontsource/barlow/latin-500.css'
 import '@fontsource/barlow/latin-700.css'
@@ -537,6 +538,7 @@ function ciclo(t) {
       if (S.giro) vivi(S, dt, azioni, scena, io) // fiato, rifugi, zaino, notte: src/sopravvivi.js
       voce.intorno(S, scena.c, dt)
       if (!S.giro?.salita) incontri(S, dt, azioni); else { S.R?.extra.azione.salita(S, dt, azioni); dallAlto(S, dt) }
+      if (S.giro) sballa(S, dt, azioni, scena, io)
       if (!S) return
       salti(dt); atterraggio(); if (S.giro) festeggia()
       if ((S.d.rischio ?? 0) > 0.45 && S.tempo > S.instabile && !(S.fatta > S.tempo - 1.6)) { S.instabile = S.tempo + 3; avviso('Attento!', 'occhio', 1100); suono.correggi() }

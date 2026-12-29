@@ -1,3 +1,4 @@
+import { Fermo } from './fermo-scena.js'
 import {prossima} from './zaino-armi.js'
 // L'azione nel mondo aperto, tutta da qui: armi, cose da lanciare, sangue, paura, carabinieri. Gli altri file hanno solo agganci di una riga.
 // Nella Scuola, nel giro senza fotocamera, nei primi passi e in gara non succede niente di tutto questo.
@@ -26,6 +27,7 @@ export class Azione {
     this.armi = new Armi({ mondo, suoni: this.suoni }); this.granate = new Granate({ mondo, suoni: this.suoni }); this.granate.quota = (x, z) => this.quota(x, z); this.sangue.muri.mondo = mondo; this.sangue.muri.tronco = (o, v, max) => this.armi.tronco(o, v, max)
     this.veri = new CorpiVeri(mondo, this.sangue)
     this.panico = new Panico({ azione: this, gente, mondo, sangue: this.sangue, suoni: this.suoni }); this.carabinieri = new Carabinieri({ azione: this, mondo, gente, suoni: this.suoni })
+    this.fermo = new Fermo(this.carabinieri)
     this.festaColpita = new FestaColpita({ mondo, sangue: this.sangue, segna: (...a) => this.panico.segnaColpo(...a) })
     this.mozzati = new Mozzati({ mondo, sangue: this.sangue, quota: (x, z) => this.quota(x, z), righe: () => mondo.persone?.righe }); this.mozzati.via = (p) => (this.S?.d ? Math.hypot(p.x - this.S.d.x, p.z - this.S.d.z) : 0); this.mozzati.tonfo = (p) => this.suoni.neve?.(1 / (1 + this.mozzati.via(p) / 12))
     this.festaColpita.mozzati = this.mozzati; this.riquadro = new Riquadro(this); this.armi.mostra = this.granate.mostra = () => this.riquadro.arma()
