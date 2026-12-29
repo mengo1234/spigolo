@@ -77,7 +77,7 @@ Fabio ne vuole almeno quattordici. I testi dei primi sette sono rimasti uguali; 
 | **Urschl** | ripara, fa gare con Vroni | veloce, curve lunghe | ti svita gli attacchi (poi te li ridà sempre) | un motore che gira bene |
 | **Hias** e **Hois** | scommettono su tutto | sempre in coppia, a specchio | uno comincia la frase, l'altro la finisce a modo suo | giocare con loro |
 | **Burga** | suona, traduce Ploff meglio di tutti | serpentine larghe | ti fa tenere il tempo | fare la pausa |
-| **Luis** | racconta il '78 | lento e largo | ti racconta la Coppa del Secchio | «Che neve c'era?» |
+| **Vigil** | racconta il '78 | lento e largo | ti racconta la Coppa del Secchio | «Che neve c'era?» |
 | **Nandl** | dipinge, insegue Zottel col pennello | curve strette e saltini | ti fa una riga sulla giacca | capire il disegno |
 
 - **Quanti sono:** `Banda` prende chi le si passa, e mai più dei letti che ci sono in `POSTI`. In gioco entrano solo quelli che hanno già un corpo.

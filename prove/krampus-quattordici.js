@@ -9,6 +9,6 @@ export const V14 = VERI ? POSTI : {
   ...POSTI, capanne: [...POSTI.capanne, ...finte], letti: [...POSTI.letti, ...letti], porte: { ...POSTI.porte, ...Object.fromEntries(finte.map((c) => [c.id, { dentro: nelMondo(c, 0, c.d / 2 - 0.7), fuori: nelMondo(c, 0, c.d / 2 + 1.1) }])) },
   fuoco: { ...F, sedute: [...F.sedute, ...Array.from({ length: 7 }, (_, k) => { const a = k * PI * 2 / 7 + 0.4; return { x: F2.x + Math.sin(a) * 2.35, z: F2.z + Math.cos(a) * 2.35, giro: Math.atan2(-Math.sin(a), -Math.cos(a)), alto: 0.44 } })] }, ingombri: [{ x: F2.x, z: F2.z, giro: 0, w: 1.9, d: 1.9 }],
   tavolo: { ...POSTI.tavolo, w: 7, sedute: [-1, 1].flatMap((l) => Array.from({ length: 7 }, (_, k) => ({ ...nelMondo({ ...POSTI.tavolo }, k - 3, l * 0.82, l > 0 ? PI : 0), alto: 0.45 }))) },
-  lavori: { gidi: { x: 226, z: 1303, giro: 2 }, urschl: { x: 240, z: 1331, giro: 1 }, burga: { x: 213, z: 1313.5, giro: 0 }, nandl: { x: 194, z: 1328, giro: -1 }, luis: { x: 219, z: 1331, giro: 3 }, murl: { x: 206, z: 1330, giro: 1 }, perchta: { x: 201, z: 1318, giro: -2 } },
+  lavori: { gidi: { x: 226, z: 1303, giro: 2 }, urschl: { x: 240, z: 1331, giro: 1 }, burga: { x: 213, z: 1313.5, giro: 0 }, nandl: { x: 194, z: 1328, giro: -1 }, vigil: { x: 219, z: 1331, giro: 3 }, murl: { x: 206, z: 1330, giro: 1 }, perchta: { x: 201, z: 1318, giro: -2 } },
 }
 export const P14 = () => posti(V14)
