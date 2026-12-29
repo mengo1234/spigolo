@@ -118,6 +118,8 @@ function materiali(tinte, dati, assi, ruote, perni, stanza, fascia, lenti) { // 
           uniform sampler2D tinte, dati, targhe; uniform vec4 assi; uniform vec3 tergi; uniform float fascia; varying float vBanda; varying vec3 vTin, vPos, vNd; varying vec4 vIn; varying vec4 vChe, vLuci; varying vec2 vFog; float stoffaD=0.; float faroQ=-1.; uniform vec3 lenti[2];
           float hA(vec3 p){ p=fract(p*.3183099+.1); p*=17.; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
           float nA(vec3 p){ vec3 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(mix(hA(i),hA(i+vec3(1,0,0)),f.x),mix(hA(i+vec3(0,1,0)),hA(i+vec3(1,1,0)),f.x),f.y),mix(mix(hA(i+vec3(0,0,1)),hA(i+vec3(1,0,1)),f.x),mix(hA(i+vec3(0,1,1)),hA(i+vec3(1,1,1)),f.x),f.y),f.z); }
+          /* schizzi di fango: goccioline tonde sparse, ognuna della sua misura */
+          float spruzzi(vec3 p){ vec3 i=floor(p), f=fract(p)-.5; float h=hA(i*1.37+3.1); vec3 c=(vec3(h,fract(h*57.3),fract(h*131.7))-.5)*.5; return (1.-smoothstep(.45,1.,length(f-c)/(.07+.19*fract(h*311.7))))*step(.6,fract(h*771.3))*(.45+.55*fract(h*97.1)); }
           ${SPECCHIATA} ${FINESTRE}`)
         .replace('#include <color_fragment>', `float che=floor(vChe.x+.5), bianco=step(4.5,che), eVetro=(che==1.)?1.:0.; vec3 qA=vPos+vChe.z*31.; float dentroA=(gl_FrontFacing||che>1.5)?0.:1.;
           vec4 dA=vec4(texture2D(dati,vFog).rgb,1.); vec3 tA=texture2D(tinte,vFog).rgb; float vernice=che<.5?dA.b:0.; if(fascia>.5&&che==0.&&vernice<.5&&vPos.z<assi.y-.45&&abs(vPos.x)<(max(tA.r,max(tA.g,tA.b))<.16?.66:.47)&&vPos.y>.575&&vPos.y<.785){ vernice=1.; tA=vec3(.52); dA=vec4(.3,0.,1.,1.); }
@@ -133,14 +135,14 @@ function materiali(tinte, dati, assi, ruote, perni, stanza, fascia, lenti) { // 
             tA=mix(tA,mix(vec3(.009,.058,.205),vec3(.69,.021,.027),filo),fascia*vernice);
           }
           if(che==3.&&vPos.z>0.&&vPos.y>.5){ // i fari: dietro il vetro c'è la parabola, e in mezzo la lente a proiettore. Il fondo è più indietro del vetro, quindi si muove con chi guarda
-            float mx=max(tA.r,max(tA.g,tA.b)), chiaroF=1.-smoothstep(.30,.55,(mx-min(tA.r,min(tA.g,tA.b)))/max(mx,.02)); vec3 dF=normalize(vPos-vIn.xyz); vec2 lato=vec2(vPos.x<0.?-1.:1.,1.), giuF=dF.xy/max(-dF.z,.42);
+            float mx=max(tA.r,max(tA.g,tA.b)), chiaroF=1.-smoothstep(.30,.55,(tA.r-tA.b)/max(mx,.02)); vec3 dF=normalize(vPos-vIn.xyz); vec2 lato=vec2(vPos.x<0.?-1.:1.,1.), giuF=dF.xy/max(-dF.z,.42);
             float passoF=max(length(fwidth(vPos.xy)),.0002); faroQ=0.;
             for(int i=0;i<2;i++){ vec3 L=lenti[i]; if(L.z<=0.) continue; vec2 qF=(vPos.xy+giuF*.030)*lato-L.xy; float d=length(qF)/L.z, sf=passoF/L.z+.02; if(d>1.9) continue; float a=atan(qF.y,qF.x), dentroF=1.-smoothstep(1.62-sf,1.62+sf,d);
-              float su=qF.y/L.z, coste=.5+.5*cos(a*36.); vec3 parab=mix(vec3(.16,.17,.18),vec3(.80,.82,.84),smoothstep(.9,-.9,su+.35*sin(a*3.+dF.x*4.)))*(.72+.28*coste*smoothstep(sf*3.,.0,sf-.1));
-              vec3 cF=mix(parab,vec3(.62,.64,.66)*(1.-.35*su),smoothstep(1.30-sf,1.30+sf,d)); // la conca cromata e il suo labbro
+              float su=qF.y/L.z, coste=.5+.5*cos(a*36.); vec3 parab=mix(vec3(.10,.105,.11),vec3(.56,.575,.59),smoothstep(.9,-.9,su+.35*sin(a*3.+dF.x*4.)))*(.72+.28*coste*smoothstep(sf*3.,.0,sf-.1));
+              vec3 cF=mix(parab,vec3(.44,.455,.47)*(1.-.35*su),smoothstep(1.30-sf,1.30+sf,d)); // la conca cromata e il suo labbro
               cF=mix(vec3(.018,.019,.021),cF,smoothstep(1.02-sf,1.02+sf,d)); // la gola nera
               vec2 oF=((vPos.xy+giuF*.016)*lato-L.xy)/L.z; float dl=length(oF), palla=1.-smoothstep(.90-sf,.90+sf,dl), bordo=smoothstep(.45,.9,dl); vec3 lenteF=mix(vec3(.030,.034,.042),vec3(.16,.19,.25),bordo*bordo)+vec3(.30,.33,.38)*smoothstep(.10,.55,-oF.y)*smoothstep(.86,.55,dl)*.35;
-              cF=mix(cF,lenteF,palla); float k=dentroF*chiaroF; tA=mix(tA,cF,k); dA.rg=mix(dA.rg,mix(vec2(.16,.85),vec2(.06,0.),palla),k); faroQ=max(faroQ,k*(palla*(.55+1.9*exp(-dl*dl*2.6))+(1.-palla)*smoothstep(1.02,1.25,d)*.10)); }
+              cF=mix(cF,lenteF,palla); float k=dentroF*chiaroF; tA=mix(tA,cF,k); dA.rg=mix(dA.rg,mix(vec2(.16,.85),vec2(.06,0.),palla),k); faroQ=max(faroQ,k*(palla*(.55+1.9*exp(-dl*dl*2.6))+(1.-palla)*smoothstep(1.02,1.25,d)*.035*coste)); }
             faroQ+=chiaroF*.018*mx; // il resto del vetro raccoglie appena la luce
           }
           float n1=nA(qA*5.), n2=nA(qA*23.), nz=n1*.55+n2*.45;
@@ -152,7 +154,7 @@ function materiali(tinte, dati, assi, ruote, perni, stanza, fascia, lenti) { // 
           sale*=.66+.2*n1+.16*co+finoA*(.42*smoothstep(.52,.86,gr)-.12);
           // nessuna è appena lavata, e nessuna è sporca come quella accanto: un velo dappertutto, di più sui piani e in coda, con le righe dell'acqua che cola
           float sporca=.35+.65*fract(vChe.z*7.31+.17), alto_=smoothstep(.35,.95,abs(vNormal.y)), righe=smoothstep(.45,.8,nA(vec3(qA.x*31.,qA.y*1.6,qA.z*31.)))*(1.-alto_);
-          float basso_=smoothstep(.92,.34,vPos.y+(n1-.5)*.22-ven*.22), velo_=(1.-bianco)*sporca*(.010+.014*n1+(basso_*.62+coda*.36*smoothstep(1.15,.7,vPos.y))*(.03+.12*n1+.11*righe)+basso_*.05*alto_), schizzi=(1.-bianco)*sporca*finoA*smoothstep(.70,.84,nA(qA*vec3(190.,120.,190.)))*smoothstep(1.05,.3,vPos.y)*(.12+.5*n2*n2);
+          float basso_=smoothstep(.92,.34,vPos.y+(n1-.5)*.22-ven*.22), velo_=(1.-bianco)*sporca*(.010+.014*n1+(basso_*.62+coda*.36*smoothstep(1.15,.7,vPos.y))*(.03+.12*n1+.11*righe)+basso_*.05*alto_), schizzi=(1.-bianco)*sporca*finoA*max(spruzzi(qA*vec3(92.,78.,92.)),max(spruzzi(qA*vec3(170.,150.,170.)+7.3),.7*spruzzi(qA*310.+3.7)))*smoothstep(.30,.62,n1)*smoothstep(1.05,.3,vPos.y)*(.12+.5*n2*n2);
           sale=clamp(max(sale,velo_)+.2*velo_+schizzi*(.12+.88*basso_),0.,.95);
           float metallo=step(.42,fract(vChe.z*3.77+.31))*vernice; // sei su dieci sono metallizzate: più lucide sotto il trasparente, e il riflesso prende il colore
           if(che==1.){ tA=vec3(.012,.016,.018); float arco=1.;

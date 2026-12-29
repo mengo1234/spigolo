@@ -1,9 +1,6 @@
-suv:faro50,faro50+sera,davanti2
-carabinieri:faro50+sera,davanti2+sera,fianco2
-berlina:faro50,faro50+sera
-familiare:faro50
-compatta:faro50,faro50+sera
-due-volumi:faro50,faro50+sera
-furgoncino:faro50,faro50+sera
-pickup:faro50,faro50+sera,specchio
-fuoristrada:faro50,faro50+sera,sinistra
+pickup:faro50,faro50+sera
+compatta:faro50,faro50+sera,fianco2
+fuoristrada:faro50+sera
+berlina:faro50+sera,faro50,davanti2,maniglia50
+carabinieri:davanti2+sera,fianco2
+suv:davanti2,dietro2
