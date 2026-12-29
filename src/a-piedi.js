@@ -46,7 +46,7 @@ export class Pedone {
   }
   /** La quota su cui si cammina, da y in su di un gradino: la neve, o i pavimenti veri degli edifici (calpestio.js). */
   terreno(x, z, y, sale) {
-    const C = this.calp; let h = this.M.altezza(x, z) + (this.rialzo?.(x, z) ?? 0); this.duro = ''; if (!C.pronto && this.attesa > 0 && y > h) return y /* i pavimenti stanno arrivando: si resta dove si era */; if (y == null) return h; { const S = this.M.paesaggio?.sagome, p = S ? S.cima(x, z) : -Infinity; if (p > h + 0.02 && p <= y + (sale ?? 0.36)) { h = p; this.duro = 'pietra' } } /* sulle rocce si sale, un gradino per volta (sagome.js) */ if (!C.pronto) { const t = this.M.terrazze?.trova(x, z, y); if (t && t.y > h) { this.duro = 'legno'; return t.y } return h }
+    const C = this.calp; let h = this.M.altezza(x, z) + Math.max(this.rialzo?.(x, z) ?? 0, this.M.paese?.sopraAsfalto?.(x, z) ?? 0); this.duro = ''; if (!C.pronto && this.attesa > 0 && y > h) return y /* i pavimenti stanno arrivando: si resta dove si era */; if (y == null) return h; { const S = this.M.paesaggio?.sagome, p = S ? S.cima(x, z) : -Infinity; if (p > h + 0.02 && p <= y + (sale ?? 0.36)) { h = p; this.duro = 'pietra' } } /* sulle rocce si sale, un gradino per volta (sagome.js) */ if (!C.pronto) { const t = this.M.terrazze?.trova(x, z, y); if (t && t.y > h) { this.duro = 'legno'; return t.y } return h }
     const n = C.nastro(x, z, y, sale), q = C.piano(x, z, y, sale); let m = q ? q.y : -1e9, che = q?.di; if (n && n.y > m) { m = n.y; che = 'metallo' }
     if (m > -1e8 && ((this.M.vano && this.M.vano(x, z, h) < h - 1) || h > y + 1.2)) { this.duro = che; return m } // nel vano delle scale la neve sopra la testa non conta
     if (m > h - 0.03) { this.duro = che; return Math.max(h, m) } return h
