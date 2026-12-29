@@ -70,3 +70,9 @@ Rosse anche senza le mie modifiche: cappucci-giacca, panca-calzoni (i calzoni en
 - Adesso il confronto fra pantaloni si fa sulle pose di allora, scritte dentro la prova. I limiti assoluti si misurano sulle pose di oggi. Nessuna soglia è cambiata.
 - `mondo-bacino-curva` è verde. `mondo-bacino-43` resta rossa apposta per un solo punto: nella posa di oggi, a metà del passaggio (fotogramma 90), il solco fra le cosce è profondo 9,14 mm e il limite è 10. Era 9,14 anche coi pantaloni di prima, quindi dipende dalla posa.
 - Che cosa si vede: ho disegnato i due casi da dietro, senza luci vere. Nel solco non si nota differenza. Nella posa di oggi c'è una scheggia di stoffa grande pochi millimetri sul fianco sinistro, sotto il bordo del bacino: da guardare quando si riaprono i pantaloni, che sono della chat delle tute.
+
+## Coda della giacca da seduti
+
+- Chi ha più fianchi e sedere siede fino a 23 mm più su, per non affondare nella panca. La coda della giacca però era rimasta della stessa lunghezza, e fra orlo e panca restavano 22-31 mm.
+- Ora la coda si allunga di quanto si alza il bacino: la stessa misura, `rialzo` in `src/figure-forme.js`, la usano la seduta e il taglio. Per bambine e bambini è zero. Fra orlo e panca restano 6-12 mm.
+- `mondo-vestiti-famiglia` è verde, col limite di prima (13 mm).
