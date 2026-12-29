@@ -77,21 +77,26 @@ const PASSI = /* glsl */`${numeri(SCELTE)}${LENTE} uniform highp sampler2D tMoss
 const TEMPO = /* glsl */`${numeri(SCELTE)}${BORDI}
   uniform highp sampler2D tPassi; uniform sampler2D tPrima; uniform vec2 uOut,uSposta; uniform mat4 uPrimaDa; uniform vec4 uLente; uniform float uVale;
   #ifdef RETE
-  uniform sampler2D tManopole; uniform vec2 uPiena; ${MANOPOLE}
+  uniform sampler2D tManopole; uniform vec4 uFiltro; uniform vec2 uPiena; ${MANOPOLE}
   #endif
   vec3 y(vec3 c){ return vec3(dot(c,vec3(.25,.5,.25)),dot(c,vec3(.5,0.,-.5)),dot(c,vec3(-.25,.5,-.25))); }
   vec3 rgb(vec3 c){ float t=c.x-c.z; return vec3(t+c.y,c.x+c.z,t-c.y); }
-  vec4 passato(vec2 p){ // Catmull-Rom in cinque letture: il passato non si ammorbidisce a ogni giro
-    vec2 s=p*uOut, c=floor(s-.5)+.5, f=s-c, w0=f*(-.5+f*(1.-.5*f)), w1=1.+f*f*(-2.5+1.5*f), w2=f*(.5+f*(2.-1.5*f)), w3=f*f*(-.5+.5*f), w=w1+w2, q=(c+w2/w)/uOut, a=(c-1.)/uOut, b=(c+2.)/uOut;
+  vec4 passato(vec2 p){ // Cubica in cinque letture. A mezzo pixel il filtro si riapplica a ogni giro.
+    #ifdef RETE
+    float k=uFiltro.x;
+    #else
+    const float k=.5; // Catmull-Rom
+    #endif
+    vec2 s=p*uOut, c=floor(s-.5)+.5, f=s-c, w0=f*(-k+f*(2.*k-k*f)), w1=1.+f*f*(k-3.+(2.-k)*f), w2=f*(k+f*(3.-2.*k+(k-2.)*f)), w3=f*f*(-k+k*f), w=w1+w2, q=(c+w2/w)/uOut, a=(c-1.)/uOut, b=(c+2.)/uOut;
     float k0=w.x*w0.y,k1=w0.x*w.y,k2=w.x*w.y,k3=w3.x*w.y,k4=w.x*w3.y;
     vec4 t=texture2D(tPrima,vec2(q.x,a.y))*k0+texture2D(tPrima,vec2(a.x,q.y))*k1+texture2D(tPrima,q)*k2+texture2D(tPrima,vec2(b.x,q.y))*k3+texture2D(tPrima,vec2(q.x,b.y))*k4; return max(t/(k0+k1+k2+k3+k4),0.); }
   float fuori(vec3 c,vec3 m,vec3 s){ vec3 d=abs(c-m)/s; return max(d.x,max(d.y,d.z)); }
   void main(){
     vec2 dove=v*uIn+uSposta; vec3 solo=bordi(dove);
     #ifdef RETE
-    vec4 manopola=manopole(tManopole,dove/uPiena); float stretto=manopola.x, nuovo=manopola.y; // le decide la rete, punto per punto
+    vec4 manopola=manopole(tManopole,dove/uPiena); float stretto=manopola.x, nuovo=manopola.y, concentrazione=GOCCIA+uFiltro.y; // le decide la rete, punto per punto
     #else
-    float stretto=STRETTO, nuovo=1.;
+    float stretto=STRETTO, nuovo=1., concentrazione=GOCCIA;
     #endif
     // che colori ci sono qui attorno, adesso
     vec3 m=vec3(0.),q=vec3(0.),t; float tot=0.;
@@ -99,7 +104,7 @@ const TEMPO = /* glsl */`${numeri(SCELTE)}${BORDI}
     SOMMA(f_,2.) SOMMA(g_,2.) SOMMA(j_,2.) SOMMA(k_,2.) SOMMA(b_,1.) SOMMA(c_,1.) SOMMA(e_,1.) SOMMA(h_,1.) SOMMA(i_,1.) SOMMA(l_,1.) SOMMA(n_,1.) SOMMA(o_,1.)
     m/=tot; vec3 s=sqrt(max(q/tot-m*m,0.))*stretto+.004;
     // il campione di questo giro, stretto attorno al punto: conta tanto se cade vicino, poco se cade lontano
-    vec2 r=uOut/uIn; vec4 D=vec4(dot(pp*r,pp*r),dot((pp-vec2(1.,0.))*r,(pp-vec2(1.,0.))*r),dot((pp-vec2(0.,1.))*r,(pp-vec2(0.,1.))*r),dot((pp-1.)*r,(pp-1.)*r)), W=exp(-GOCCIA*D);
+    vec2 r=uOut/uIn; vec4 D=vec4(dot(pp*r,pp*r),dot((pp-vec2(1.,0.))*r,(pp-vec2(1.,0.))*r),dot((pp-vec2(0.,1.))*r,(pp-vec2(0.,1.))*r),dot((pp-1.)*r,(pp-1.)*r)), W=exp(-concentrazione*D);
     float peso=W.x+W.y+W.z+W.w; vec3 qui=(f_*W.x+g_*W.y+j_*W.z+k_*W.w)/max(peso,1e-4); peso=min(peso,1.);
     // dov'era
     vec4 P=texelFetch(tPassi,ivec2(clamp(floor(dove),vec2(0.),uIn-1.)),0); float via=fract(P.a)/.875; vec2 era; float davanti=1.;
@@ -117,9 +122,9 @@ const TEMPO = /* glsl */`${numeri(SCELTE)}${BORDI}
     gl_FragColor=vec4(mix(solo,somma,fido),min(n+max(peso,.35),TETTO));
   }`
 
-const FILO = /* glsl */`uniform sampler2D tDa; uniform vec2 uOut; uniform float uForza,uRecupero;
+const FILO = /* glsl */`uniform sampler2D tDa; uniform vec2 uOut; uniform float uForza,uRecupero,uTratto;
   #ifdef RETE
-  uniform sampler2D tManopole; uniform vec2 uIn,uSposta,uPiena; ${MANOPOLE}
+  uniform sampler2D tManopole; uniform vec4 uFiltro; uniform vec2 uIn,uSposta,uPiena; ${MANOPOLE}
   #endif
   void main(){ float forza=uForza;
     #ifdef RETE
@@ -129,16 +134,26 @@ const FILO = /* glsl */`uniform sampler2D tDa; uniform vec2 uOut; uniform float 
     #define P(x,y) texelFetch(tDa,clamp(p+ivec2(x,y),ivec2(0),M),0).rgb
     vec3 e=P(0,0), b=P(0,-1), d=P(-1,0), f=P(1,0), h=P(0,1), mn=min(min(b,d),min(f,h)), mx=max(max(b,d),max(f,h));
     vec3 a=min(mn,e)/(4.*max(mx,1e-4)), g=(1.-max(mx,e))/min(4.*mn-4.,-1e-4), l=max(-a,g); float k=max(-.1875,min(max(l.r,max(l.g,l.b)),0.))*forza;
+    const vec3 Y=vec3(.25,.5,.25); float B=dot(b,Y), D=dot(d,Y), F=dot(f,Y), H=dot(h,Y), E=dot(e,Y);
     #ifdef RETE
-    const vec3 Y=vec3(.25,.5,.25); float B=dot(b,Y), D=dot(d,Y), F=dot(f,Y), H=dot(h,Y), E=dot(e,Y); k*=1.-float(PUNTINI)*clamp(abs((B+D+F+H)*.25-E)/(max(max(max(B,D),max(F,H)),E)-min(min(min(B,D),min(F,H)),E)+.01),0.,1.); // i puntini isolati (un rametto, un cristallo) non si incidono: se no diventano chiodi
+    k*=1.-float(PUNTINI)*clamp(abs((B+D+F+H)*.25-E)/(max(max(max(B,D),max(F,H)),E)-min(min(min(B,D),min(F,H)),E)+.01),0.,1.); // i puntini isolati (un rametto, un cristallo) non si incidono: se no diventano chiodi
     #endif
     // Forte poteva portare k sotto -1/4 e invertire il contrasto.
     k=max(k,-.1875);
     vec3 netto=clamp((k*(b+d+f+h)+e)/(4.*k+1.),0.,1.);
+    // Un lato netto di un segno non deve disegnare una seconda riga
+    // all’esterno. Il centro di un filo isolato ha gradiente nullo.
+    float tratto=uTratto*min(1.,abs(abs(F-D)-abs(H-B))*12.);
+    #ifdef RETE
+    vec2 bordo=uFiltro.zw;
+    #else
+    const vec2 bordo=vec2(.65,.8);
+    #endif
+    netto=mix(netto,clamp(netto,min(mn,e),max(mx,e)),bordo.x*tratto);
     // Recupera la pendenza dei bordi morbidi senza creare un contorno
     // oltre gli estremi locali. Un punto già isolato rimane invariato.
     vec3 spazio=max(min(mx-netto,netto-mn),vec3(0.));
-    vec3 correzione=(e-.25*(b+d+f+h))*uRecupero;
+    vec3 correzione=(e-.25*(b+d+f+h))*uRecupero*(1.+bordo.y*tratto);
     gl_FragColor=vec4(netto+clamp(correzione,-spazio,spazio),1.); }`
 
 const NIENTE = new Float32Array(4)
@@ -146,12 +161,13 @@ const halton = (i, b) => { let f = 1, r = 0; while (i > 0) { f /= b; r += f * (i
 
 export class Nitidezza {
   constructor(r) {
+    this.prima62 = false
     this.r = r; this.pronta = false; this.filo = 1; /* quanto incidere, dalle impostazioni */ this.i = 0; this.vale = false; this.w = this.h = this.W = this.H = 0
     this.tela = new THREE.Mesh(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3)), null); this.tela.frustumCulled = false
     this.scena = new THREE.Scene(); this.scena.add(this.tela); this.occhio = new THREE.Camera(); this.mezzi = !!r.getContext().getExtension('EXT_color_buffer_float') || !!r.getContext().getExtension('EXT_color_buffer_half_float')
     const da = u(null), uIn = V2(), uOut = V2(), tFondo = u(null), uSposta = V2(), uPrimaDa = u(new THREE.Matrix4()), uLente = u(new THREE.Vector4()), uVale = u(0), lente = { tFondo, uIn, uSposta, uLente }; this.passi = new PassiCorpo(); this.altri = new PassiAltri()
     this.mSolo = passata({ tDa: da, uIn }, {}, `${BORDI} void main(){ gl_FragColor=vec4(bordi(v*uIn),1.); }`)
-    this.mTempo = passata({ tDa: da, uIn, uOut, uSposta, uPrimaDa, uLente, uVale, tPassi: u(null), tPrima: u(null), tManopole: u(null), uPiena: V2() }, { RETE: 1 }, TEMPO); this.mTempoNativo = passata(this.mTempo.uniforms, {}, TEMPO)
+    this.mTempo = passata({ tDa: da, uIn, uOut, uSposta, uPrimaDa, uLente, uVale, tPassi: u(null), tPrima: u(null), tManopole: u(null), uFiltro: u(new THREE.Vector4(.5, 0, 0, 0)), uPiena: V2() }, { RETE: 1 }, TEMPO); this.mTempoNativo = passata(this.mTempo.uniforms, {}, TEMPO)
     const TRE = { glslVersion: THREE.GLSL3 }, tA = u(null), tB = u(null), uRete = V2(), uPiena = this.mTempo.uniforms.uPiena; this.mGuarda = passata({ tDa: da, tPrima: this.mTempo.uniforms.tPrima, tPassi: this.mTempo.uniforms.tPassi, uIn, uSposta, uPrimaDa, uLente, uVale }, {}, GUARDA, VERTICE, TRE); this.mPrimo = PRIMO && passata({ tA, tB, uIn: uRete }, {}, PRIMO, VERTICE, TRE); this.mSecondo = passata({ tA, tB, uIn: uRete }, {}, SECONDO, VERTICE, TRE)
     this.mPassi = passata({ ...lente, uPrimaDa, uVale, tMossi: u(null), tPassiPrima: u(null), uSpostaPrima: V2(), uMossi: u(0) }, {}, PASSI)
     this.mCorpo = passata({ ...lente, uPrimaDa, uDove: u(new THREE.Vector4()), uTu: u(new THREE.Vector4()), uPassoTu: u(new THREE.Vector4()), uSu: u(new THREE.Vector3()), uParteA: u(this.passi.a), uParteB: u(this.passi.b), uParteM: u(this.passi.m), uParti: u(0) }, {}, CORPO, CORPO_V, { side: THREE.DoubleSide })
@@ -159,7 +175,7 @@ export class Nitidezza {
     const g = new THREE.InstancedBufferGeometry(), cubo = new THREE.BoxGeometry(2, 2, 2), D = this.scatole = new THREE.InstancedInterleavedBuffer(this.altri.dati, NUMERI).setUsage(THREE.DynamicDrawUsage); g.setAttribute('position', cubo.attributes.position); g.setIndex(cubo.index); ['c0', 'c1', 'c2', 'a0', 'a1', 'a2', 'b0', 'b1', 'b2'].forEach((n, i) => g.setAttribute(n, new THREE.InterleavedBufferAttribute(D, 4, i * 4))); g.setAttribute('chi', new THREE.InterleavedBufferAttribute(D, 1, 36)); g.instanceCount = 0
     const quadro = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0, 1, 0, 0, 1, 1, 0, 0, 0, 0, 1, 1, 0, 0, 1, 0], 3))
     this.loro = new THREE.Mesh(g, this.mScatole); this.mio = new THREE.Mesh(quadro, this.mCorpo); this.mio.renderOrder = 1; this.mosse = new THREE.Scene(); for (const o of [this.loro, this.mio]) { o.frustumCulled = false; this.mosse.add(o) }
-    this.mFilo = passata({ tDa: u(null), uOut, uRecupero: u(0), uForza: u(0.7) }, {}, FILO); this.mFiloRete = passata({ tDa: this.mFilo.uniforms.tDa, uOut, uRecupero: this.mFilo.uniforms.uRecupero, uForza: u(1), tManopole: this.mTempo.uniforms.tManopole, uIn, uSposta, uPiena }, { RETE: 1, PUNTINI: 1 }, FILO); this.rete = true
+    this.mFilo = passata({ tDa: u(null), uOut, uRecupero: u(0), uTratto: u(1), uForza: u(0.7) }, {}, FILO); this.mFiloRete = passata({ tDa: this.mFilo.uniforms.tDa, uOut, uRecupero: this.mFilo.uniforms.uRecupero, uTratto: this.mFilo.uniforms.uTratto, uForza: u(1), tManopole: this.mTempo.uniforms.tManopole, uFiltro: this.mTempo.uniforms.uFiltro, uIn, uSposta, uPiena }, { RETE: 1, PUNTINI: 1 }, FILO); this.rete = true
     this.PV = new THREE.Matrix4(); this.M = new THREE.Matrix4(); this.occhioPrima = new THREE.Vector3(1e9, 0, 0); this.tuPrima = new THREE.Vector3(); this.A = new THREE.Vector3(); this.B = new THREE.Vector3(); this.E = [0, 0]
   }
   /** I programmi si preparano prima: finché non ci sono si disegna alla maniera di sempre. */
@@ -212,11 +228,21 @@ export class Nitidezza {
       U.uVale.value = this.vale && this.passoVale ? 1 : 0; S.tMossi.value = mossi.texture; S.tPassiPrima.value = passoPrima.texture; this.fai(this.mPassi, passo); S.uSpostaPrima.value.copy(U.uSposta.value); this.passo[0] = passoPrima; this.passo[1] = passo; this.passoVale = true
       U.uVale.value = this.vale ? 1 : 0; U.tPassi.value = passo.texture; U.tPrima.value = prima.texture
       if (this.conRete) { const [a, k, b] = this.strati, L = this.mSecondo.uniforms, da = (t) => { L.tA.value = t.textures[0]; L.tB.value = t.textures[1] }; this.fai(this.mGuarda, a); da(a); if (b) { this.fai(this.mPrimo, b); da(b) } this.fai(this.mSecondo, k); U.tManopole.value = k.texture }
+      if (this.conRete) {
+        // La rete già incide i dettagli. Su scritte e aghi in movimento
+        // conviene recuperarli in ricostruzione e contenere il bordo finale.
+        // Tarato per Qualità (1,5×). A 1,7× e 2× tende a creare un
+        // alone sui tratti della cartina, perciò lì rimane il filtro 55.
+        const scarto = Math.abs(this.W / this.w - 1.5)
+        const t = this.prima62 || this.prima || this.filo < .5 ? 0 : Math.min(1, Math.max(0, (.18 - scarto) / .12))
+        U.uFiltro.value.set(.5 + .034 * t, .09 * t, .26 * t, .08 * t)
+      }
       this.fai(this.conRete ? this.mTempo : this.mTempoNativo, dopo); this.vale = true
     } else {
       this.mFilo.uniforms.uForza.value = Math.min(1,.7*this.filo)
       this.fai(this.mSolo, dopo)
     }
+    this.mFilo.uniforms.uTratto.value = this.prima62 || this.prima || this.filo < .5 || (this.tempo && !this.conRete) ? 0 : 1
     this.mFilo.uniforms.uRecupero.value = this.prima || this.filo < .5 ? 0 : this.filo > 1 ? .92 : .6
     this.mFilo.uniforms.tDa.value = dopo.texture; this.mFiloRete.uniforms.uForza.value = this.filo; this.fai(this.conRete ? this.mFiloRete : this.mFilo, null); this.passati.reverse(); r.shadowMap.autoUpdate = O; r.info.autoReset = info
   }
