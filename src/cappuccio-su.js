@@ -3,7 +3,9 @@
 // neve addosso 0 … 1 (manto-gente.js), 1 = il giubbotto è quello portato apposta per la neve]. La tela è la stessa di cappuccio-giacca.js:
 // s corre lungo l'apertura, t dall'apertura al colletto. Per alzarsi gira attorno al mento, come la capote di una carrozzina: prima il bordo,
 // tirato dalle mani, poi il resto che lo segue. Coordinate di riposo della gente, +z verso il petto.
+import { DataTexture, FloatType, RGBAFormat } from 'three'
 import { U0, V0, LARGO, FONDO } from './cappuccio-stoffa.js'
+import { M, N, SU, GIU } from './cappuccio-forma.js'
 
 export const CASELLA = 221, GIACCONE = 64, CAPPELLO = 35 // la casella (la scrive copri() in persone-corpo.js) e il posto delle tinte del giubbotto portato
 /** Quanto un punto è già dentro il giubbotto (metri dal bordo che avanza, positivo = coperto): manica destra dal polso, schiena, manica sinistra, davanti. */
@@ -23,18 +25,13 @@ float coperto(vec3 p, float g) {
 export const VERTICE = /* glsl */`
 uniform sampler2D tinteT; flat varying vec4 vCopre; flat varying float vPortato, vBianca;
 ${COPERTO}
-// la forma del cappuccio alzato: un guscio attorno al mento, più stretto alle guance e alto dietro la corona
-vec3 guscio(float s, float t, float alto) {
-  float fi = mix(1.21, 3.42, t), be = 3.14159 * s, c = cos(be), q = max(sin(be), 0.);
-  float R = mix(.284, .128, smoothstep(1.50, 3.52, fi)) + alto, W = mix(.108, .092, smoothstep(.45, 1., t)) + alto * .6 + .017 * smoothstep(0., .16, t) * smoothstep(.75, .30, t);
-  W = mix(W, .084 + .048 * sin(3.14159 * min(t, 1.)), smoothstep(.55, .0, q)); float x = -W * sign(c) * pow(abs(c), .62), r = R * pow(q, .58);
-  // la tela non è un uovo: tre teli tirati dalle cuciture, grinze alle guance e un cuscino d'aria sulla nuca
-  float te = abs(s - .5), cu = te - mix(.155, .10, t);
-  r += (-.0045 * exp(-cu * cu / .0007) + .0045 * exp(-te * te / .006) + .0040 * sin(t * 17. + te * 21.) * smoothstep(.16, .40, te) + .0030 * sin(t * 31. - te * 9.) * smoothstep(.35, .95, t)) * smoothstep(0., .10, t) * q;
-  r += .014 * smoothstep(.12, 0., t) * smoothstep(.26, 0., te); // il becco sopra la fronte
-  float giu = 1. - q; giu *= giu; return vec3(x, 1.540 + r * sin(fi) - .022 * giu, .016 + r * cos(fi) + giu * mix(.040, -.116, t)); } // i lembi si chiudono sotto il mento
-vec3 dove(float s, float t, vec3 giu, float su, float alto) {
-  float k = clamp(su * 1.42 - .42 * t, 0., 1.); k = k * k * (3. - 2. * k); vec3 a = guscio(s, t, alto);
+// la forma del cappuccio alzato: la stoffa simulata sulla testa nuda, sulla papalina e sul casco. testa 0 … 1 … 2 passa dall'una all'altra
+uniform sampler2D cappT;
+vec3 alzato(ivec2 q, int forma, float testa) {
+  q = clamp(q, ivec2(0), ivec2(${M}, ${N})); int k = int(testa), r = (forma * 3 + k) * ${N + 1}; vec3 a = texelFetch(cappT, ivec2(q.x, r + q.y), 0).xyz; float f = testa - float(k);
+  return f < .01 ? a : mix(a, texelFetch(cappT, ivec2(q.x, r + ${N + 1} + q.y), 0).xyz, f); }
+vec3 dove(float s, float t, vec3 giu, float su, vec3 a) {
+  float k = clamp(su * 1.42 - .42 * t, 0., 1.); k = k * k * (3. - 2. * k);
   vec2 g = giu.yz - vec2(1.540, .016), h = a.yz - vec2(1.540, .016); float fg = atan(g.x, g.y), fh = atan(h.x, h.y); if (fg < .5) fg += 6.28318; if (fh < -.6) fh += 6.28318;
   float rg = length(g), rh = length(h), orlo = mix(smoothstep(0., .035, s) * smoothstep(1., .965, s), 1., smoothstep(.1, .6, su)) * smoothstep(1., .92, t);
   float f = mix(fg, fh, k), r = mix(rg, rh, k) + .030 * sin(3.14159 * k) * (1. - t); // a metà strada la stoffa si gonfia
@@ -46,9 +43,11 @@ void copre(inout vec4 p, inout vec3 n, inout vec4 a, inout vec4 b, inout vec4 c)
     vCopre.z = K.x; if (K.x < .002) return;
     float s = clamp((uvp.x - ${U0}) / ${LARGO}, 0., 1.), t = clamp((uvp.y - ${V0}) / ${FONDO}, 0., 1.); bool dentro = mod(floor(chi.x + .5), 5.) > .5; vec3 giu = p.xyz;
     vec4 fo = texelFetch(tinteT, ivec2(58, y), 0); // donna e bambino: la testa di ognuno ha la sua misura
-    vec3 P0 = dove(s, t, giu, K.x, alto), Ps = dove(clamp(s + (s < .5 ? .012 : -.012), 0., 1.), t, giu, 1., alto), Pt = dove(s, t + (t < .5 ? .02 : -.02), giu, 1., alto), Pu = dove(s, t, giu, 1., alto);
-    vec3 nn = cross(Ps - Pu, Pt - Pu) * (s < .5 ? 1. : -1.) * (t < .5 ? 1. : -1.); float l = length(nn); vec3 fuori = normalize(Pu - vec3(0., 1.66, -.01)); nn = l > 1e-8 ? nn / l : fuori; if (dot(nn, fuori) < 0.) nn = -nn;
-    float k = smoothstep(.25, .9, K.x); P0 += nn * (dentro ? mix(.0030, -.0022, smoothstep(0., .05, t)) : .0022 + .0016 * smoothstep(.05, 0., t)) * k;
+    float fr = K.w - portato, testa = clamp(fr / .22, 0., 1.) + smoothstep(.4, .6, fr); int forma = mod(chi.w, 32.) == 15. ? 1 : 0, passo = chi.w > 31.5 ? 4 : 1;
+    ivec2 q0 = ivec2(s * ${M}. + .5, t * ${N}. + .5); vec3 Pu = alzato(q0, forma, testa), P0 = dove(s, t, giu, K.x, Pu);
+    vec3 nn = cross(alzato(q0 + ivec2(0, passo), forma, testa) - alzato(q0 - ivec2(0, passo), forma, testa), alzato(q0 + ivec2(passo, 0), forma, testa) - alzato(q0 - ivec2(passo, 0), forma, testa));
+    float l = length(nn); vec3 fuori = normalize(Pu - vec3(0., 1.66, -.01)); nn = l > 1e-8 ? nn / l : fuori; // il verso lo dà la griglia: nelle pieghe non è quello che va via dalla testa
+    float k = smoothstep(.25, .9, K.x); P0 += nn * (dentro ? -1. : 1.) * (forma == 1 ? .0046 : .0020 + .0018 * smoothstep(.07, 0., t)) * smoothstep(0., .06, min(min(s, 1. - s) * 2., 1. - t)) * k; vCopre.z = K.x * (dentro ? .5 : 1.);
     float kb = 1. + .24 * fo.y, w = smoothstep(.05, .7, K.x); vec3 q = P0; q.x *= 1. - .045 * fo.x; q.y = 1.66 + (q.y - 1.66) * (1. - .035 * fo.x); q.xz *= kb; q.y = 1.55 + (q.y - 1.55) * kb - .05 * fo.y;
     p.xyz = mix(P0, q, w); n = normalize(mix(n, dentro ? -nn : nn, k) + 1e-4);
     // su, il cappuccio va con la testa; al colletto resta della giacca
@@ -57,6 +56,21 @@ void copre(inout vec4 p, inout vec3 n, inout vec4 a, inout vec4 b, inout vec4 c)
   } else if (chi.x > 63.5 && K.y < .999) { // il giubbotto che si infila: largo e mosso finché non è chiuso
     float d = coperto(position, K.y); p.xyz += n * ((.012 + .010 * sin(position.y * 41. + position.x * 23.)) * smoothstep(.16, 0., d) + .006) * (1. - smoothstep(.93, 1., K.y)); }
 }`
+
+/** La tabella delle forme alzate, una riga per ogni fila della griglia: forme (guscio, piumino, felpa, giaccone) per teste. */
+export function tabella() {
+  const L = M + 1, A = N + 1, forme = ['guscio', 'piumino', 'felpa', 'giaccone'], D = new Float32Array(L * A * 12 * 4)
+  forme.forEach((f, q) => (SU[f] ?? SU.guscio).forEach((testo, h) => { const b = Uint8Array.from(atob(testo), (c) => c.charCodeAt(0)), o = new Int16Array(b.buffer), da = (q * 3 + h) * L * A * 4; for (let k = 0; k < L * A; k++) { D[da + k * 4] = o[k * 3] * 1e-5; D[da + k * 4 + 1] = 1.60 + o[k * 3 + 1] * 1e-5; D[da + k * 4 + 2] = -.10 + o[k * 3 + 2] * 1e-5 } }))
+  const t = new DataTexture(D, L, A * 12, RGBAFormat, FloatType); t.needsUpdate = true; return t
+}
+
+const numeri = (testo) => new Int16Array(Uint8Array.from(atob(testo), (c) => c.charCodeAt(0)).buffer), ORLI = {}, S = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }
+/** Dove passa l'orlo mentre il cappuccio sale: lo stesso conto di dove() qui sopra, per le mani che lo tengono. forma: guscio, piumino…; su 0 … 1; s: 0 punta destra … .5 fronte … 1 punta sinistra; testa 0 nuda, 1 papalina. */
+export function orlo(forma, su, s, testa = 0, out = []) {
+  const o = ORLI[forma] ??= [numeri(GIU[forma][0]), ...SU[forma].map(numeri)], i = Math.round(s * M), g = i * 4, h = i * 3, a = o[1 + testa], G = [o[0][g] * 1e-5, 1.42 + o[0][g + 1] * 1e-5, -.10 + o[0][g + 2] * 1e-5], A = [a[h] * 1e-5, 1.60 + a[h + 1] * 1e-5, -.10 + a[h + 2] * 1e-5]
+  const k = S(0, 1, su * 1.42), y0 = 1.540, z0 = .016; let fg = Math.atan2(G[1] - y0, G[2] - z0), fh = Math.atan2(A[1] - y0, A[2] - z0); if (fg < .5) fg += 6.28318; if (fh < -.6) fh += 6.28318
+  const f = fg + (fh - fg) * k, r = Math.hypot(G[1] - y0, G[2] - z0) * (1 - k) + Math.hypot(A[1] - y0, A[2] - z0) * k + .030 * Math.sin(Math.PI * k); out[0] = G[0] + (A[0] - G[0]) * k; out[1] = y0 + r * Math.sin(f); out[2] = z0 + r * Math.cos(f); return out
+}
 
 /** Chi non ha ancora il giubbotto non lo disegna affatto, e nemmeno il suo cappuccio. */
 export const NASCOSTO = /* glsl */`{ if (chi.x > 63.5 || chi.x > 44.5 && chi.x < 49.5) { vec4 K = texelFetch(ossaT, ivec2(${CASELLA}, y), 0); if (chi.x > 63.5 ? K.y < .005 : K.w > .5 && K.y < .52) a = b = c = vec4(0.); } }`
@@ -72,7 +86,7 @@ void copreVia(int strato, int tipo) {
     if ((br ? lm < .46 : vRest.y > .90 && (vRest.y < 1.425 || ax > .105 && vRest.y < 1.53)) && coperto(vRest, vCopre.y) > mix(.035, -.02, step(.995, vCopre.y))) discard; }
   // quello che uscirebbe dalla tela (pompon, ciuffi, trecce raccolte) resta dentro: qui si taglia sulla forma del guscio
   if (vCopre.x > .75 && (tipo == 20 || vChi.x > float(${CAPPELLO}) - .5 && vChi.x < float(${CAPPELLO}) + 4.5) && vRest.y > 1.52) {
-    vec2 d = vRest.yz - vec2(1.540, .016); float fi = atan(d.x, d.y), c = pow(min(1., abs(vRest.x) / (.108 + vCopre.z * .6)), 1.613), R = (mix(.284, .128, smoothstep(1.50, 3.52, fi)) + vCopre.z) * pow(max(0., 1. - c * c), .29); if (fi < -.6) fi += 6.28318;
+    vec2 d = vRest.yz - vec2(1.540, .016); float fi = atan(d.x, d.y), c = pow(min(1., abs(vRest.x) / (.128 + vCopre.z * .4)), 1.613), R = (mix(.302, .129, smoothstep(1.92, 2.78, fi)) + vCopre.z * .5) * pow(max(0., 1. - c * c), .29); if (fi < -.6) fi += 6.28318;
     if (fi > 1.26 && length(d) > R - .007) discard; }
   // sotto il cappuccio alzato i capelli dietro non si vedono: tolti, non bucano la tela
   if (vCopre.x > .82 && tipo == 20 && vChi.x < 9.5 && vRest.z < mix(.062, .030, smoothstep(1.66, 1.74, vRest.y)) + .060 * smoothstep(1.765, 1.80, vRest.y) && vRest.y > 1.40) discard;

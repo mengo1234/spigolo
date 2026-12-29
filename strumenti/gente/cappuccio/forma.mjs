@@ -5,6 +5,7 @@ import { pulisci, stira, stringi, piana, scuoti } from './pulisci.mjs'
 const DA = 'prove/uscite/capp/bin/', M = 56, N = 32, FORME = ['guscio', 'piumino', 'felpa', 'giaccone'], LUCE = { guscio: .0062, piumino: .0112, felpa: .0068, giaccone: .0072 }, CAPO = { guscio: 'giacca', piumino: 'piumino', felpa: 'maglione', giaccone: 'giacca' }
 const griglia = (f) => { const a = new Float32Array(new Uint8Array(readFileSync(DA + f)).buffer), P = []; for (let k = 0; k < a.length; k += 3) P.push([a[k], a[k + 1], a[k + 2]]); return P }
 const sotto = (P, q) => { const S = []; for (let j = 0; j <= N; j += q) for (let i = 0; i <= M; i += q) S.push(P[j * (M + 1) + i]); return S }
+const alzati = (nome) => ['nuda', 'papalina', 'casco'].map((t) => { if (!existsSync(DA + `s-${nome}-${t}.f32`)) return ''; const A = stira(griglia(`s-${nome}-${t}.f32`), M, N, 2), o = new Int16Array(A.length * 3); A.forEach((p, k) => { o[k * 3] = Math.round(p[0] * 1e5); o[k * 3 + 1] = Math.round((p[1] - 1.60) * 1e5); o[k * 3 + 2] = Math.round((p[2] + .10) * 1e5) }); return Buffer.from(o.buffer).toString('base64') })
 async function una(nome) {
   const { guscio } = await import('../../../src/cappuccio-giacca.js'), T = griglia(`f-${nome}.t32`), X = griglia(`f-${nome}.f32`), esce = [], note = []
   let base = pulisci(stira(X, M, N, 2), M, N, LUCE[nome], T).P
@@ -18,7 +19,7 @@ async function una(nome) {
   P.forEach((p0, k) => { for (const lato of [0, 1]) { const n = NN[k].map((x) => lato ? -x : x), p = [0, 1, 2].map((a) => p0[a] + n[a] * .004); let buio = 0; const conta = (q, area, m) => { const d = [0, 1, 2].map((a) => q[a] - p[a]), r = d[0] ** 2 + d[1] ** 2 + d[2] ** 2; if (r > .03) return; const l = Math.sqrt(r) || 1e-6, c = (d[0] * n[0] + d[1] * n[1] + d[2] * n[2]) / l; if (c > .05) buio += c * (m ? Math.abs(d[0] * m[0] + d[1] * m[1] + d[2] * m[2]) / l : .6) * area / (Math.PI * (r + 3e-4)) }
     P.forEach((q, h) => { if (h !== k) conta(q, NN[h][3], NN[h]) }); for (const q of V) conta(q, 1.6e-4, null); luce[k * 2 + lato] = Math.round(255 * Math.exp(-1.05 * buio)) } })
   // alzato: sulla testa nuda, sulla papalina, sul casco
-  const su = ['nuda', 'papalina', 'casco'].map((t) => { if (!existsSync(DA + `s-${nome}-${t}.f32`)) return ''; const A = stira(griglia(`s-${nome}-${t}.f32`), M, N, 2), o = new Int16Array(A.length * 3); A.forEach((p, k) => { o[k * 3] = Math.round(p[0] * 1e5); o[k * 3 + 1] = Math.round((p[1] - 1.42) * 1e5); o[k * 3 + 2] = Math.round((p[2] + .10) * 1e5) }); return Buffer.from(o.buffer).toString('base64') })
+  const su = alzati(nome)
   let sm = 0; for (const x of luce) sm += x; console.log(nome, note.join(' | '), 'luce media', sm / luce.length | 0, 'triangoli', s.I.length / 3); return { giu: esce.map(([, o]) => Buffer.from(o.buffer).toString('base64')), luce: Buffer.from(luce).toString('base64'), su }
 }
 const chi = process.argv[2]
@@ -27,6 +28,6 @@ else {
   const gira = (n) => new Promise((s, r) => execFile(process.execPath, [process.argv[1], n], { maxBuffer: 1e8 }, (e, o) => e ? r(e) : (console.log(o.trim()), s()))), ci = FORME.filter((f) => existsSync(DA + `f-${f}.f32`)), G = {}, S = {}
   if (chi !== 'unisci') await Promise.all(ci.map(gira))
   const R = ci.map((f) => [f, JSON.parse(readFileSync(DA + `fatto-${f}.json`, 'utf8'))])
-  for (const [f, r] of R) { G[f] = [...r.giu, r.luce]; if (r.su.some(Boolean)) S[f] = r.su }
-  writeFileSync('src/cappuccio-forma.js', `// Generato da strumenti/gente/cappuccio/forma.mjs: il cappuccio caduto sulla schiena, simulato in Blender. GIU: per forma, i tre dettagli (1, 4 e 8 maglie; interi a 16 bit, centesimi di\n// millimetro da [0, 1.42, -.10], e quanto è spessa la tela lì) e la luce che arriva fuori e dentro. SU: alzato sulla testa nuda, sulla papalina, sul casco.\nexport const M = ${M}, N = ${N}\nexport const GIU = ${JSON.stringify(G)}\nexport const SU = ${JSON.stringify(S)}\n`)
+  for (const [f, r] of R) { G[f] = [...r.giu, r.luce]; const su = alzati(f); if (su.some(Boolean)) S[f] = su }
+  writeFileSync('src/cappuccio-forma.js', `// Generato da strumenti/gente/cappuccio/forma.mjs: il cappuccio caduto sulla schiena, simulato in Blender. GIU: per forma, i tre dettagli (1, 4 e 8 maglie; interi a 16 bit, centesimi di\n// millimetro da [0, 1.42, -.10], e quanto è spessa la tela lì) e la luce che arriva fuori e dentro. SU: alzato sulla testa nuda, sulla papalina, sul casco (da [0, 1.60, -.10]: più in alto di così non starebbe nei 16 bit).\nexport const M = ${M}, N = ${N}\nexport const GIU = ${JSON.stringify(G)}\nexport const SU = ${JSON.stringify(S)}\n`)
 }

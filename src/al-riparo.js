@@ -6,10 +6,11 @@ import * as THREE from 'three'
 import { PorteVive } from './porta-viva.js'
 import { nevica, scuoti } from './manto-gente.js'
 import { copri, DISEGNO, INDICE, POSTO } from './persone-corpo.js'
+import { orlo } from './cappuccio-su.js'
 import { cambia } from './panico-piedi.js'
 import { lascia, lasciaPanca } from './lascia-panca.js'
 
-export const DURA = { cappuccio: 1.65, giubbotto: 3.1, giu: 1.25, scrolla: 1.7 } // secondi dei gesti
+export const DURA = { cappuccio: 2.3, giubbotto: 3.1, giu: 2.0, scrolla: 1.7 } // secondi dei gesti
 const TINTE = [[0x1d4a7a, 0x15304f], [0x7a1f24, 0x2a1418], [0x2c4a34, 0x1c2c22], [0x23262c, 0x23262c], [0xa8651c, 0x3a2a1c], [0x4a5866, 0x2a3038], [0x5a2f52, 0x2a1a2a], [0xb9b2a2, 0x3a3f49]]
 const SENZA = ['montanaro', 'nonno', 'nonna', 'tirolese', 'dirndl', 'cameriere', 'cameriera', 'dj', 'bagnante', 'bagnina']
 const FERMI = ['sta', 'parla', 'beve', 'fuma', 'balla', 'siede', 'selfie', 'scalda', 'brinda', 'cammina'] // con questi il gesto ci sta
@@ -34,20 +35,38 @@ function sulBusto(c, i) {
   const x = (Q3[0] - P.P[s]) * m, y = (Q3[1] - P.P[s + 1]) * m, z = (Q3[2] - P.P[s + 2]) * m, a = -P.R[w], b = -P.R[w + 1], d = -P.R[w + 2], e = P.R[w + 3], tx = 2 * (b * z - d * y), ty = 2 * (d * x - a * z), tz = 2 * (a * y - b * x), n = 1 - m // la parte che già segue il busto resta com'è
   Q3[0] = r[s] + x + e * tx + b * tz - d * ty + (T[o] - r[s]) * n; Q3[1] = r[s + 1] + y + e * ty + d * tx - a * tz + (T[o + 1] - r[s + 1]) * n; Q3[2] = r[s + 2] + z + e * tz + a * ty - b * tx + (T[o + 2] - r[s + 2]) * n; return Q3
 }
-// il giro della mano sinistra attorno alla testa: [quando, x, y, z, gomito xyz, dita xyz, palmo xyz]. Prende l'orlo ai lati del collo, sale accanto all'orecchio, passa sopra la tempia, lo tira sulla fronte e lo assesta
+// Come sta la mano sinistra mentre porta l'orlo: [quando, gomito xyz, dita xyz, palmo xyz]. Dove sta lo dice la stoffa (orlo() in cappuccio-su.js): la prende da sopra la spalla, dietro al collo, passa accanto all'orecchio e lo assesta sulla fronte
 const GIRO = [
-  [0, .135, 1.525, -.020, .75, -.62, .30, -.35, .72, -.60, -.75, -.10, .30],
-  [.38, .172, 1.640, -.030, .95, -.36, .20, -.30, .90, -.20, -.95, .00, .10],
-  [.68, .150, 1.765, .030, .98, -.30, .30, -.62, .66, .20, -.60, -.70, -.10],
-  [.88, .118, 1.770, .118, .85, -.52, .38, -.72, .42, .18, -.30, -.60, -.70],
-  [1, .128, 1.715, .142, .72, -.72, .34, -.62, .62, .10, -.45, -.25, -.85]]
+  [0, .60, .10, .75, -.10, -.66, -.72, -.30, -.62, .60],
+  [.38, .88, -.05, .45, -.35, .05, -.90, -.90, -.20, .30],
+  [.68, .98, -.30, .30, -.62, .66, -.10, -.60, -.70, -.10],
+  [.88, .85, -.52, .38, -.72, .42, .18, -.30, -.60, -.70],
+  [1, .72, -.72, .34, -.62, .62, .10, -.45, -.25, -.85]]
+const PALMO = .085, PRESA = [.78, .20], QUI = [0, 0, 0]
+/** Un punto di riposo della testa, detto nelle misure del busto: l'orlo su va con la testa, le mani si contano dal busto. */
+function dallaTesta(c, p, w) {
+  if (w <= 0) return p; const P = c.posa, h = INDICE.Head, b = INDICE.Spine2, gira = (q, s, x, y, z) => { const o = q * 4, X = P.R[o] * s, Y = P.R[o + 1] * s, Z = P.R[o + 2] * s, W = P.R[o + 3], tx = 2 * (Y * z - Z * y), ty = 2 * (Z * x - X * z), tz = 2 * (X * y - Y * x); return [x + W * tx + Y * tz - Z * ty, y + W * ty + Z * tx - X * tz, z + W * tz + X * ty - Y * tx] }
+  const u = gira(h, 1, p[0] - P.r[h * 3], p[1] - P.r[h * 3 + 1], p[2] - P.r[h * 3 + 2]), v = gira(b, -1, ...[0, 1, 2].map((a) => u[a] + P.P[h * 3 + a] - P.P[b * 3 + a])); for (let a = 0; a < 3; a++) p[a] += (v[a] + P.r[b * 3 + a] - p[a]) * w; return p
+}
+const ORLO_SU = .704, TIRA = [.26, .76], DITO = new THREE.Vector3(), SPINA = new THREE.Vector3(), TESTA = new THREE.Vector3() // a questa salita l'orlo è già sulla fronte: dopo si stende solo la tela dietro
+/** Quanto è su la stoffa: la portano le dita. Fra le posizioni appena più avanti sceglie quella in cui l'orlo sta più vicino a dove le mani sono davvero; il resto della tela segue da solo. */
+export function segue(c, su, f, giu, dt, libere, forma = 'guscio', testa = 0) {
+  if (f < TIRA[0] - .02) return su; const P = c.posa, b = INDICE.Spine2 * 3, h = INDICE.Head * 3; let meglio = su, voto = 1e9
+  if (giu && su > ORLO_SU) return Math.max(ORLO_SU, su - dt / .30)
+  if (f > TIRA[1] + .06) return giu ? Math.max(0, su - dt / .25) : Math.min(1, su + dt / .30) // le mani sono arrivate: si assesta
+  for (let n = 0; n <= 12; n++) { const q = giu ? Math.max(0, su - n * .006) : Math.min(ORLO_SU, su + n * .006), w = liscio(.05, .7, q); let d = 0
+    for (const i of [0, 1]) { if (!libere[i]) continue; const p = orlo(forma, q, PRESA[i], testa, QUI); P.punto(SPINA, 'Spine2', p[0] - P.r[b], p[1] - P.r[b + 1], p[2] - P.r[b + 2]); P.punto(TESTA, 'Head', p[0] - P.r[h], p[1] - P.r[h + 1], p[2] - P.r[h + 2]); P.punto(DITO, i ? 'R_Finger1' : 'L_Finger1'); d += SPINA.lerp(TESTA, w).distanceToSquared(DITO) }
+    if (d < voto - 1e-7) { voto = d; meglio = q } }
+  return meglio
+}
 /** Le mani tirano su il cappuccio: salgono davanti al petto, prendono l'orlo ai lati del collo, lo portano sopra la testa e lo assestano sulla fronte. I gomiti restano bassi e larghi. f 0..1. */
-export function gestoCappuccio(c, f, libere, giu = false) {
-  const T = c.T, k = giu ? 1 - f : f, prende = liscio(0, .25, f), lascia = 1 - liscio(.82, 1, f), w = Math.min(prende, lascia), due = libere[0] && libere[1]
+export function gestoCappuccio(c, f, libere, giu = false, forma = 'guscio', testa = 0) {
+  const T = c.T, k = giu ? 1 - f : f, prende = liscio(0, .25, f), lascia = 1 - liscio(.79, 1, f), w = Math.min(prende, lascia), due = libere[0] && libere[1]
   for (const i of [0, 1]) {
     if (!libere[i]) continue; const s = i ? -1 : 1, o = i ? B.R : B.L, dopo = due ? (i === (c.seme & 1) ? .035 : 0) : 0 /* una mano parte un attimo dopo l'altra */, a = liscio(.24 + dopo, .74 + dopo, k); let j = 0; while (j < GIRO.length - 2 && a > GIRO[j + 1][0]) j++; const A = GIRO[j], Z = GIRO[j + 1], u = (a - A[0]) / (Z[0] - A[0]), q = (n) => { const p = GIRO[Math.max(0, j - 1)][n], v = GIRO[Math.min(GIRO.length - 1, j + 2)][n]; return .5 * (2 * A[n] + (Z[n] - p) * u + (2 * p - 5 * A[n] + 4 * Z[n] - v) * u * u + (3 * A[n] - p - 3 * Z[n] + v) * u * u * u) } // una curva sola, senza spigoli
-    const [bx, by, bz] = sulBusto(c, i), giro = Math.sin(Math.PI * w), x = lerp(bx, s * (q(1) - (due ? 0 : .03 * a)), w) + s * .05 * giro, y = lerp(by, q(2), w), z = lerp(bz, q(3), w) + .15 * giro /* passa davanti al petto e alla spalla, non dentro */; c.mano(i, x, y, z, 0)
-    const g = liscio(.05, .5, w); c.gomito(i, lerp(T[o + 3], s * q(4), g), lerp(T[o + 4], q(5), g), lerp(T[o + 5], q(6), g)); if (w > .02) { const e = liscio(.25, .8, w); c.palmo(i, lerp(T[o + 6], s * q(7), e), lerp(T[o + 7], q(8), e), lerp(T[o + 8], q(9), e), lerp(T[o + 9], s * q(10), e), lerp(T[o + 10], q(11), e), lerp(T[o + 11], q(12), e)) }
+    const [bx, by, bz] = sulBusto(c, i), giro = Math.sin(Math.PI * w), su = ORLO_SU * liscio(giu ? 1 - TIRA[1] : TIRA[0], giu ? 1 - TIRA[0] : TIRA[1], k), p = dallaTesta(c, orlo(forma, su, PRESA[i], testa, QUI), liscio(.05, .7, su)), l = PALMO / Math.hypot(q(4), q(5), q(6))
+    c.mano(i, lerp(bx, p[0] - s * q(4) * l, w) + s * .06 * giro, lerp(by, p[1] - q(5) * l, w) + .07 * giro, lerp(bz, p[2] - q(6) * l, w) + .15 * giro /* passa davanti al petto e sopra la spalla, non dentro */, 0)
+    const g = liscio(.05, .5, w); c.gomito(i, lerp(T[o + 3], s * q(1), g), lerp(T[o + 4], q(2), g), lerp(T[o + 5], q(3), g)); if (w > .02) { const e = liscio(.25, .8, w); c.palmo(i, lerp(T[o + 6], s * q(4), e), lerp(T[o + 7], q(5), e), lerp(T[o + 8], q(6), e), lerp(T[o + 9], s * q(7), e), lerp(T[o + 10], q(8), e), lerp(T[o + 11], q(9), e)) }
     const presa = liscio(.20, .28, f) * (1 - liscio(.80, .88, f)); c.dita(i, .22 + .62 * presa, .2 + .5 * presa)
   }
   const cala = Math.sin(Math.PI * liscio(.28, .86, f)); T[B.tx] += 13 * cala; T[B.sx] += 5 * cala; T[B.tz] += (c.seme & 1 ? 3 : -3) * cala; T[B.spL] += 7 * w * (libere[0] ? 1 : .3); T[B.spR] += 7 * w * (libere[1] ? 1 : .3); T[B.broncio] = Math.max(T[B.broncio], .25 * w); T[B.occhi] = Math.max(T[B.occhi], .55 * liscio(.42, .55, k) * (1 - liscio(.70, .82, k)) * w)
@@ -131,7 +150,7 @@ export class AlRiparo {
     if (c.posa) { // la mano scende accanto al piatto, lascia la posata, e alla fine torna a prenderla lì
       const i = c.posa.i, o = i ? B.R : B.L, T = C.T, w = liscio(-POSA, -.06, g) * (1 - liscio(1.06, fine, g)); T[o] = lerp(T[o], (i ? -1 : 1) * .23, w); T[o + 1] = lerp(T[o + 1], ((p.m.tavolo ?? .783) + .035) / C.k, w); T[o + 2] = lerp(T[o + 2], Math.max(.30, T[o + 2]), w); c.posa.w = liscio(-.07, .01, g) * (1 - liscio(.99, 1.07, g))
     }
-    if (c.fa === 'scrolla') { gestoScrolla(C, f, this.libere(p), p.seme); if (f > .08 && f < .9) scuoti(O, dt * (f < .5 ? 1.6 : .9)) } else if (c.fa === 'giubbotto') { scuoti(O, dt * 1.2); gestoGiubbotto(C, f); c.gi = Math.max(.01, liscio(.08, .97, f) * .5 + Math.min(1, Math.max(0, (f - .08) / .89)) * .5) } else { const o = this.libere(p); if (c.posa) o[c.posa.i] = true; else if (!o[0] && !o[1]) o[p.seme & 1] = true; /* con le posate in mano ne basta una */ gestoCappuccio(C, f, o, c.fa === 'giu'); if (c.fa === 'giu' && f > .25) scuoti(O, dt * 3.2); const k = liscio(.27, .72, c.fa === 'giu' ? 1 - f : f); c.su = k }
+    if (c.fa === 'scrolla') { gestoScrolla(C, f, this.libere(p), p.seme); if (f > .08 && f < .9) scuoti(O, dt * (f < .5 ? 1.6 : .9)) } else if (c.fa === 'giubbotto') { scuoti(O, dt * 1.2); gestoGiubbotto(C, f); c.gi = Math.max(.01, liscio(.08, .97, f) * .5 + Math.min(1, Math.max(0, (f - .08) / .89)) * .5) } else { const o = this.libere(p); if (c.posa) o[c.posa.i] = true; else if (!o[0] && !o[1]) o[p.seme & 1] = true; /* con le posate in mano ne basta una */ const stoffa = [p.spec.capi.some((q) => q.n === 'cappuccio' && q.disegno === DISEGNO.trapunta) ? 'piumino' : 'guscio', p.spec.cappello === 'berretto' ? 1 : 0]; gestoCappuccio(C, f, o, c.fa === 'giu', ...stoffa); if (c.fa === 'giu' && f > .25) scuoti(O, dt * 3.2); c.su = segue(C, c.su, f, c.fa === 'giu', dt, o, ...stoffa) }
     if (g >= fine) { const era = c.fa; c.fa = null; c.posa = null; if (era === 'scrolla') return; if (era === 'giubbotto') { c.gi = 1; if (c.alza) { c.vuole = 'copre'; c.fra = .25 } } else c.su = era === 'giu' ? 0 : 1 } this.scrivi(p)
   }
   /** La neve che si stacca cade a grumi, da dove stava: testa e spalle. */
