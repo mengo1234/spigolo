@@ -1,4 +1,4 @@
-// La gente in pista insieme: chi aspetta, chi cade, chi si scontra e come va a finire. Senza grafica, sul rilievo vero (il banco di gente-scende.mjs), sempre uguale: meno di mezzo minuto.
+// La gente in pista insieme: chi aspetta, chi cade, chi si scontra e come va a finire. Senza grafica, sul rilievo vero (il banco di gente-scende.mjs), sempre uguale: circa un minuto.
 // node prove/gente-insieme.mjs [minuti della discesa libera] · SEME · DATI=1 racconta quello che succede
 //   attesa    uno resta indietro: gli altri guardano su, fanno segno, e nessuno parte prima che sia arrivato; poi vanno uno alla volta
 //   caduta    uno cade: chi è a monte si ferma da lui, gli altri aspettano sul bordo più sotto, ripartono insieme
@@ -6,7 +6,7 @@
 //   libera    quante volte succede da solo; mai un bambino o una classe di mezzo; niente gesti uguali e insieme fra vicini
 import * as THREE from 'three'
 import { banco, gelo } from './gente-scende.mjs'
-const { AltriSciatori, altezza, percorsi, M, vicina, libero, senzaForme } = banco, dt = 1 / 60, minuti = +(process.argv[2] ?? 6), dico = process.env.DATI ? console.log : () => {}
+const { AltriSciatori, altezza, percorsi, M, vicina, libero, senzaForme } = banco, dt = 1 / 60, minuti = +(process.argv[2] ?? 20) /* in sei minuti cadono in 9 o in 10 per caso, e una sola in più passava il limite: in venti la media è 1,4 al minuto, qui e su main */, dico = process.env.DATI ? console.log : () => {}
 let s0 = +(process.env.SEME ?? 11); const seme = (s) => { s0 = s }; Math.random = () => { s0 = (s0 * 16807) % 2147483647; return s0 / 2147483647 }
 const nuova = async () => { const A = new AltriSciatori({ scena: new THREE.Scene(), altezza, percorsi, quanti: 14, affolla: true, gelo, impianti: M.impianti.map((i) => ({ ...i })), rifugi: M.rifugi, soste: { vicina, libero, evita: [] } }); A.corpi.Q.quanti = 0; A.corpi.cuci = async () => {}; for (let k = 0; k < 600 && !A.fermiPronti; k++) await new Promise((ok) => setTimeout(ok, 5)); await senzaForme(A); return A }
 const giro = (a) => Math.atan2(Math.sin(a), Math.cos(a)), male = [], esige = (che, si, quanto = '') => { if (!si) male.push(`${che}${quanto === '' ? '' : ' (' + quanto + ')'}`) }, lon = (a, b) => Math.hypot(a.x - b.x, a.z - b.z)
