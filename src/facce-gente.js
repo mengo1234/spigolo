@@ -6,7 +6,7 @@ export const FACCE = {
   stima: { bocca: 0, sorriso: 0.85, occhi: 0.05, stupore: 0.1, broncio: 0 }, // bocca chiusa, guance su, occhi che sorridono
   diffida: { bocca: 0, sorriso: 0, occhi: 0.26, stupore: 0, broncio: 1.05 }, // palpebre a mezzo, sopracciglia giù in mezzo, labbra strette
   paura: { bocca: 0.2, sorriso: 0, occhi: 0, stupore: 1, broncio: 0.8 }, // stupore e broncio insieme: le sopracciglia si alzano in mezzo (persone-ossa.js)
-  allegria: { bocca: 0.26, sorriso: 1.1, occhi: 0.08, stupore: 0.08, broncio: 0 }, // denti di sopra, zigomi alti
+  allegria: { bocca: 0.14, sorriso: 1.1, occhi: 0.08, stupore: 0.08, broncio: 0 }, // denti di sopra, zigomi alti
 }
 export function faccia(T, che, k = 1, { parla = false } = {}) {
   const F = FACCE[che]; if (!F || !(k > 0)) return T; if (k > 1) k = 1; const nomi = !ArrayBuffer.isView(T) && !Array.isArray(T)

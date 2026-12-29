@@ -1,0 +1,59 @@
+# I pezzi piccoli lasciati da Codex · 29 dicembre 2026
+
+Codex ha finito i crediti. Questo ramo raccoglie i suoi lavori piccoli e indipendenti e li unisce uno alla volta. Dopo ogni unione ho costruito il gioco e lanciato le prove Node dei file toccati. Corpi, vestiti, folla, viso e protagonista sono in un altro ramo.
+
+## Uniti
+
+- Aquila: la spalla segue il battito e la planata.
+- Pompon: fili e base raccordati alla calotta.
+- Fermata del bus: travi sotto la gronda.
+- Lupo: pelo del collo raccordato alle guance.
+- Campanile: bifore profonde e quadranti leggibili.
+- Case del paese: abbaini con le loro falde.
+- DJ: mani sulla cuffia, sui tasti e sui vinili.
+- Caschetto: nuca tonda anche da lontano.
+- Casette degli gnomi: tre tetti diversi, soglie sulla neve.
+- Padiglione della Stub'n: lampade appese, banco e guglia.
+- Nevicata: niente salto a fine ciclo, scie in prospettiva.
+- Pedane e ciglio della strada: giunti sfalsati, grumi appoggiati.
+- Mani di chi gioca: cuoio, tessuto e pelle.
+- Scarponi: fibbie e tasselli della suola.
+- Bosco: latifoglie spoglie, punte dei rametti.
+- Piede dei tronchi (mondo-radici, non era in elenco): brina ferma sulla corteccia.
+- Colbacchi (da mondo-modelli): falde diverse e pelo a ciocche.
+- Terrazza (da mondo-terrazza-strumenti): le spalle seguono chi parla sulla panca, soccorso in ginocchio stabile.
+
+## Corretto da me
+
+In `src/cappelli-festa.js` Codex aveva lasciato una «à» scritta in un altro formato. Le prove Node passavano, ma il gioco non si costruiva più. Un solo carattere, ora a posto.
+
+Chi soccorre in ginocchio chiamava aiuto con la faccia verso terra. Il busto resta chino, perché la mano deve restare sul petto del ferito, ma adesso alza la testa e si vede in viso mentre grida.
+
+Due prove della terrazza contavano sui vecchi turni di parola, uguali per tutti. Main nel frattempo li ha resi vari: ho aggiornato le prove, non il gioco.
+
+## Lasciati fuori
+
+- Il pantalone di mondo-modelli e tutto mondo-gomiti: la catena dei corpi ha una versione più nuova degli stessi file.
+- Sette copioni di ripresa della terrazza: anche questi sono più nuovi nella catena dei rifugi.
+- mondo-polsi-npc: solo misure. Dice che nella piantata del bastone (`pianta-pista.js`, lavoro di Claude sulle cadute) il polso scende di 42 mm in un fotogramma e il puntale risale di 73 mm allo stacco. Codex ha preparato una proposta in mondo-raccordo-piantata-2.
+- I rami `mac-*` di Codex: servono a misurare, non portano codice di gioco.
+
+## Come si guardano
+
+`node prove/spigolo-codex-piccoli.mjs prima|dopo [tutti | pezzo …]` fotografa ogni pezzo da lontano, a 2 m e a 50 cm, con lo stesso posto e la stessa luce. Sui Mac: `giro-mac.sh codex-piccoli confronto`.
+
+## Visto in partita sui Mac
+
+Due giri, prima e dopo, con foto guardate una per una. Giro 52506414557 per tutti i pezzi, giro 52515551377 per padiglione, latifoglie e terrazza. Nessun errore nella pagina e nessuna foto nera.
+
+- Si nota subito: fermata, campanile, abbaini, casette, padiglione, mano del DJ sul vinile, caschetto.
+- Si nota poco: aquila, lupo, pompon, colbacchi, mani, scarponi, ciglio, pedana, latifoglia. La forma è a posto ma la differenza è piccola.
+- Non si distingue dalle foto ferme: il salto a fine ciclo della nevicata e la brina sul piede dei tronchi. Lì valgono le prove Node.
+
+## Difetti piccoli rimasti
+
+- Casetta Stella: i gradini sono quasi neri e la neve accanto finisce con un taglio dritto.
+- Padiglione: sul fronte del banco c'è una macchia di legno di un altro colore, con bordi a triangolo. C'era già prima.
+- Mano nuda sul bastone: il mignolo entra nel manico di quasi 5 mm. C'era già prima, non si vede col guanto.
+- La latifoglia si vede libera solo da 8 m: da 20 e 40 m la coprono altri alberi.
+- Non ho visto i movimenti in un filmato, solo istanti fermi.

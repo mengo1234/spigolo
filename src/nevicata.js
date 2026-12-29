@@ -74,12 +74,19 @@ export class Fiocchi {
       void main(){
         float quale=fract(seme.w*7.31), L=quale<.26 ? 8. : quale<.68 ? 20. : 52., grosso=fract(seme.w*131.7), f=seme.w*6.283*17., t=uTempo;
         float raggio=mix(.0026,.0070,grosso*grosso)*(L<9. ? 1.1 : L<21. ? 2.1 : 4.2), cade=.75+.75*grosso;   // i grossi scendono più svelti; lontano ogni punto è un ciuffo di fiocchi
+        // Il tempo torna a zero dopo 1000 s. Ogni fiocco percorre un numero
+        // intero di scatole e chiude le tre oscillazioni nello stesso intervallo.
+        cade=floor(.5+cade*1000./L)*L*.001;
+        float fase=t*.00628318530718;
         vec3 moto=vec3(0.,-cade,0.)+uAria;
-        vec3 p=seme.xyz*L+uVia+vec3(0.,-cade*t,0.)+vec3(sin(t*1.1+f),.25*sin(t*1.9+f*3.),cos(t*.9+f*2.))*.16*(1.+.8*(1.-grosso));   // ognuno dondola a modo suo
+        vec3 p=seme.xyz*L+uVia+vec3(0.,-cade*t,0.)+vec3(sin(175.*fase+f),.25*sin(302.*fase+f*3.),cos(143.*fase+f*2.))*.16*(1.+.8*(1.-grosso));   // ognuno dondola a modo suo
         p=mod(p-cameraPosition+L*.5,L)-L*.5+cameraPosition;
         vec4 mv=viewMatrix*vec4(p,1.); float d=max(.01,-mv.z), vicino=1.-smoothstep(.5,2.2,d);
         raggio*=1.+1.3*vicino; float vero=max(raggio,d*uPunto*.8);                                   // mai meno di un punto e mezzo: più piccolo tremolerebbe, allora è più trasparente
-        vec2 s=(mat3(viewMatrix)*(moto-uCorsa)).xy; float l=length(s), lungo=vero+min(.36,max(0.,l-1.5)*mix(.0065,.0115,smoothstep(6.,14.,length(uAria)))*min(1.,d*.4)); vec2 asse=l>.01 ? s/l : vec2(0.,1.);
+        // Derivata di xy / profondità, riportata in metri sul piano del fiocco.
+        // Avanzando, le scie ai lati si aprono rispetto al centro dello sguardo.
+        vec3 motoVista=mat3(viewMatrix)*(moto-uCorsa);
+        vec2 s=motoVista.xy+mv.xy*(motoVista.z/d); float l=length(s), lungo=vero+min(.36,max(0.,l-1.5)*mix(.0065,.0115,smoothstep(6.,14.,length(uAria)))*min(1.,d*.4)); vec2 asse=l>.01 ? s/l : vec2(0.,1.);
         float a=smoothstep(.25,.8,d)*(1.-smoothstep(L*.40,L*.5,length(p-cameraPosition)))*mix(.92,.42,vicino)*pow(raggio/vero,1.4)*pow(vero/lungo,.55);
         vec2 u=(p.xz-uSuoloDove.xy)/max(1.,abs(uSuoloDove.w)); if(uSuoloDove.w!=0. && max(abs(u.x),abs(u.y))<.49){ vec4 tetto=textureLod(uSuolo,vec2(u.x*.5+.75,u.y+.5),0.); if(tetto.a>.5 && tetto.r+uSuoloDove.z>p.y+.15) a=0.; }
         v=position.xy; q=vec4(a,f,vicino,smoothstep(-.06,.22,normalize(p-cameraPosition).y)*(1.-uGiorno.w)*(.75+.25*fract(seme.w*53.3)));
@@ -100,7 +107,12 @@ export class Fiocchi {
   aggiorna(dt, camera, t, cade, corsa, vento) {
     const n = Math.round(this.usa * liscio(0.03, 0.95, cade)); this.g.instanceCount = n; this.m.visible = n > 0; if (!n) return
     const tira = 0.7 * vento + 7 * VENTO.qui * Math.min(1.4, vento) + 4.4 * Math.max(0, vento - 1), a = this.u.uAria.value.set(VENTO.x * tira, 0, VENTO.z * tira)
-    this.u.uTempo.value = t % 1000; this.u.uCorsa.value.copy(corsa); this.u.uVia.value.addScaledVector(a, dt)
+    this.u.uTempo.value = t % 1000; this.u.uCorsa.value.copy(corsa)
+    const via = this.u.uVia.value.addScaledVector(a, dt)
+    // Periodo comune di 8, 20 e 52 m. Evita di perdere precisione dopo
+    // una lunga bufera senza spostare i fiocchi dentro le tre scatole.
+    if (Math.abs(via.x) > 260) via.x -= 520 * Math.round(via.x / 520)
+    if (Math.abs(via.z) > 260) via.z -= 520 * Math.round(via.z / 520)
     this.u.uPunto.value = 2 * Math.tan(camera.fov * Math.PI / 360) / Math.max(1, LUCE.uSchermo.value.y > 1 ? LUCE.uSchermo.value.y : innerHeight)
   }
 }

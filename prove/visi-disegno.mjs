@@ -4,6 +4,8 @@ import { readFile } from 'node:fs/promises'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
 const [usc = 'visi.jpg', gente = 'sciatrice:4,cameriera:9,sciatore:3,nonno:2,nonna:6,bambina:7', quali = 'riposo,stima,diffida,paura,allegria', lato = 260, az = 18] = process.argv.slice(2), W = +lato
+// RISO=su,giù prova altre misure delle labbra nell'allegria senza toccare la tabella
+if (process.env.RISO) { const [a, b] = process.env.RISO.split(',').map(Number), { MUSCOLI } = await import('../src/muscoli-viso.js'); MUSCOLI[3][4].riso[1] = a; MUSCOLI[4][4].riso[1] = b }
 const rete = globalThis.fetch; globalThis.fetch = async (f) => new Response(await readFile('public' + f)); const K = await import('../src/persone-corpo.js'); await K.caricaCorpi(); globalThis.fetch = rete
 const { vesti } = await import('../src/persone-guardaroba.js'), { Posa } = await import('../src/persone-ossa.js'), { faccia } = await import('../src/facce-gente.js'), { spinta } = await import('../src/muscoli-viso.js')
 const TEX = {}, pelle = (n) => TEX[n] ??= execFileSync('ffmpeg', ['-loglevel', 'error', '-i', `public/gente/c${n}.jpg`, '-vf', 'scale=1024:1024', '-f', 'rawvideo', '-pix_fmt', 'rgb24', 'pipe:1'], { maxBuffer: 1 << 26 })

@@ -4,7 +4,8 @@
 // per distanza possiamo quindi fermarci all'ultimo albero ancora utile.
 const f32 = Math.fround
 export function nelLivello(o, camera, materiale, n) {
-  if (materiale !== o.material || !n || !camera?.matrixWorld || o.userData.fasciaIntera) return n
+  // Gli alberi divisi per specie hanno tre materiali con gli stessi numeri (alberi-divisi.js)
+  if (!(Array.isArray(o.material) ? o.material.includes(materiale) : materiale === o.material) || !n || !camera?.matrixWorld || o.userData.fasciaIntera) return n
   const u = materiale.userData.u, m = o.matrixWorld.elements
   // Le istanze sono direttamente nella scena. Se si sposta il gruppo, o
   // si usa un materiale sostitutivo, lascia tutte le decisioni allo shader.
