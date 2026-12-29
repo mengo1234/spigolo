@@ -28,9 +28,9 @@ sezione = lambda t, p, *f: f'<section><h3>{html.escape(t)}</h3><p>{html.escape(p
 o = ['<h2>Le voci nuove, una per personaggio</h2><p>Voci sintetiche: nessuna persona reale, nessuna imitazione. Ognuno ha il suo timbro e la sua parlata. Qui sono pulite; in partita si aggiungono distanza ed eco. <b>Nel gioco non sono ancora entrate.</b></p>']
 if scena:
     S = json.loads((scena / 'scena.json').read_text(encoding='utf8'))
-    o.append(sezione('Una scena intera: Bomba, Sepp e Thea', f'Il ronzio sotto la neve, {round(S[-1]["da"] + S[-1]["dura"])} secondi, con i testi nuovi della storia. Ascoltala per prima: fa sentire se le tre voci si distinguono e se le emozioni arrivano.', figura('Scena', mp3(scena / 'scena.wav', 'scena-ronzio.mp3', False))))
+    o.append(sezione('Una scena intera: Bomba, Sepp e Thea', f'Il ronzio sotto la neve, {round(S[-1]["da"] + S[-1]["dura"])} secondi, con i testi nuovi della storia. Ascoltala per prima: fa sentire se le tre voci si distinguono e se le emozioni arrivano. Difetto noto: l’accento di Sepp e Thea è ancora troppo forte, qualche parola si perde.', figura('Scena', mp3(scena / 'scena.wav', 'scena-ronzio.mp3', False))))
 if prove:
-    o.append(sezione('Bomba, tre possibilità', cast['bomba']['testo'], *[figura(t, mp3(prove / f'{k}.wav', f'voce-{k}.mp3')) for k, t in (('bomba', 'Consigliata: giovane e svelta, è quella della scena'), ('bomba-b', 'Più scura'), ('bomba-c', 'Più leggera'))]))
+    o.append(sezione('Bomba, tre possibilità', cast['bomba']['testo'], *[figura(t, mp3(prove / f'{k}.wav', f'voce-{k}.mp3')) for k, t in (('bomba', 'Consigliata: la più acuta delle tre, è quella della scena'), ('bomba-b', 'Alternativa 1'), ('bomba-c', 'Alternativa 2'))]))
 fila = []
 for k, P in cast.items():
     if prove and k == 'bomba':

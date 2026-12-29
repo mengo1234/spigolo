@@ -128,10 +128,13 @@ La parte `guidata` di `prove/spigolo-audio.mjs` sale su motoslitta e gatto coi t
 - I timbri sono fissati in `strumenti/cast-timbri.json`: rifarli dà la stessa voce. Alternative di Bomba in `cast-alternative.json`.
 - Whisper capisce 26 personaggi su 27 con errore sotto 0,09. Jonas era a 0,16: rifatto più lento, giro 52416072019.
 - Scena di prova: «ronzio» della trama, 25 battute fra Bomba, Sepp e Thea (`strumenti/scena-prova.json`), con gli umori tradotti in ritmo, forza e pause (`UMORI` in `timbri.py`). Stesso giro.
+- Giro 52416072019 finito: scena di 130 s nella pagina. Bomba quasi sempre capito; **l'accento altoatesino di Sepp e Thea è troppo forte nelle frasi lunghe** (Whisper sente «tu» per «giù», «cacca» per «giacca»). La misura sulle lettere (0-0,12) lo nasconde: contare le parole. Jonas, stesso accento, è ancora a 0,12.
+- **Prossimi passi, solo quando Fabio riprende:** 1) alleggerire `altoatesino()` in `accenti.py` (tenere v per w e poche altre, leggere in italiano le parole con «gi», «chi», «gli») e rifare la scena; 2) leggere il giro Mac 52416174245 (freno dei picchi, slitta, yeti); 3) incidere le 447 battute dopo la sua scelta; 4) tiro, brace e mondo ovattato.
 - Da giudicare a orecchio: naturalezza, emozione, accenti rispettosi. **Nessuna voce del gioco è cambiata.**
 
 ## Agganci del parlato (messi)
 `src/incisioni.js`, `src/regia.js` e `prove/voci.mjs`, da `strumenti/agganci-parlato.mjs` di 0bd2fde4. `prove/voci.mjs` ora accetta sia la bocca di oggi sia quella nuova: riuscita con tutte e due.
+Dopo ogni incisione per il gioco: `node strumenti/allinea-parlato.mjs --nuove` (ramo parlato, da f25bd9ca in poi) rifà i tempi della bocca; `--controlla` dice cosa manca. Se cambia tutto il cast va lanciato senza opzioni, 10-20 minuti. I testi in `prove/testi-voce.json` devono essere tanti quanti i tagli di `src/battute-incise.json`, nello stesso ordine.
 
 ## Fischio, accendino, sbuffo (`src/fumo-suoni.js`)
 - Cinque varianti ciascuno. Il calcolo gira in disparte (`fumo.worker.js`): in pagina costava fino a 90 ms la prima volta.
