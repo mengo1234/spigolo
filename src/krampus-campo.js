@@ -24,7 +24,7 @@ export function urtoCampo(x, z, sopra = 0) {
   return null
 }
 /** I posti da tenere sgombri dai massi: [x, z, raggio]. */
-export const SGOMBRI = [-75, -38, 0, 38, 75].map((d) => [CENTRO.x + d, CENTRO.z - 6, abs(d) > 60 ? 40 : 56]).concat([[209, 1252, 9], [184, 1358, 14], [300, 1290, 22], [322, 1268, 14]])
+export const SGOMBRI = [-75, -38, 0, 38, 75].map((d) => [CENTRO.x + d, CENTRO.z - 6, abs(d) > 60 ? 40 : 56]).concat([[209, 1252, 9], [184, 1358, 14], [300, 1290, 22], [322, 1268, 14], [209, 1361, 12], [248, 1342, 16]])
 
 /** Chi va verso il ciglio di un salto: [salto, metri al ciglio, quanto è di lato]. */
 const verso = (x, z, rotta, prima, largo) => { if (abs(x - CENTRO.x) > 100 || abs(z - CENTRO.z) > 75) return null; for (const r of SALTI) { const tx = sin(r.giro), tz = cos(r.giro), dx = r.x - x, dz = r.z - z, a = dx * tx + dz * tz, l = dx * tz - dz * tx; if (a > -2 && a < prima && abs(l) < largo && sin(rotta) * tx - cos(rotta) * tz > 0.6) return [r, a, l] } return null }
