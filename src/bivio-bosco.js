@@ -52,7 +52,7 @@ export function creaRete(Via) {
     /** Quanto sei fuori dalla neve buona: 0 dentro una linea qualsiasi, poi i metri dal suo bordo. */
     scarto(s, l) { let d = 1e9; for (const R of this.rami) if (s >= R.da && s <= R.a) d = Math.min(d, Math.max(0, Math.abs(l - R.f(s)) - this.largo(R.id, s))); return d }
     /** Una spalla di neve fra due linee vicine: da lontano si legge un solco che gira, non un pendio aperto. */
-    spalla(s, l) { const a = this.scarto(s, l); if (a < 3.9 || a > 14) return 0; const F = this.attivi(s).map((R) => R.f(s)); return l < Math.min(...F) || l > Math.max(...F) ? 0 : 0.6 * liscio(3.9, 6.4, a) * (1 - liscio(8.5, 14, a)) * sopra(42, 56, 424, 440)(s) * (1 - sopra(244, 262, 330, 344)(s)) } // la radura resta aperta: niente spalla in mezzo
+    spalla(s, l) { const a = this.scarto(s, l); if (a < 3.9 || a > 14) return 0; const F = this.attivi(s).map((R) => R.f(s)); return l < Math.min(...F) || l > Math.max(...F) ? 0 : 0.6 * liscio(3.9, 6.4, a) * (1 - liscio(8.5, 14, a)) * sopra(42, 56, 424, 440)(s) * (1 - sopra(244, 262, 330, 370)(s)) } // la radura resta aperta: niente spalla in mezzo
     /** Gli alberi che mancano: isole fitte fra una linea e l'altra, dove non passa nessuno; ai lati il bosco vero basta. [x, z, altezza, specie] */
     piantati(gia = []) {
       const A = [], caso = (a, b) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v) }
