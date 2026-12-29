@@ -15,8 +15,10 @@ void accoscia(vec4 a, vec4 b, vec4 c, inout vec3 nn, inout vec3 t){
     float g0 = cella(212).w, g1 = cella(213).w, anca = smoothstep(.35, 1.45, mix(.5 * (g0 + g1), max(g0, g1), .6)), dietro = smoothstep(.03, -.09, p.z);
     float tanto = smoothstep(1.0, 1.55, .5 * (g0 + g1)); vec3 av = vec3(cella(0).z, cella(1).z, cella(2).z); float chino = smoothstep(.02, .38, -av.y / max(length(av), 1e-4)); /* il lembo si stacca solo se il bacino è chinato in avanti: a busto dritto è già a posto */
     d.z = chino * dietro * smoothstep(1.00, .80, p.y) * (anca * .046 + tanto * .030) * (1. - .20 * exp(-p.x * p.x / .0040) * tanto); // il lembo dietro torna ad appoggiarsi al sedere
-    float fondo = smoothstep(.93, .79, p.y), lato = exp(-(p.z + .005) * (p.z + .005) / .0090) * smoothstep(.085, .15, abs(p.x)) * fondo;
-    d.y = anca * (.020 * lato - .012 * dietro * fondo) + tanto * fondo * (.012 * lato + (.004 + .040 * smoothstep(.04, .12, abs(p.x))) * smoothstep(.0, .07, p.z)); /* davanti l'orlo si ammucchia in grembo: se no pende fra le gambe */ d.x = -sign(p.x) * anca * .014 * lato; // gli angoli dell'orlo sui fianchi salgono con la coscia, se no pendono a punta
+    float fondo = smoothstep(.93, .79, p.y), lato = exp(-(p.z + .005) * (p.z + .005) / .0170) * smoothstep(.055, .15, abs(p.x)) * fondo;
+    d.y = anca * (.012 * lato - .009 * dietro * fondo) + tanto * fondo * (.006 * lato + (.064 + .006 * smoothstep(.02, .13, abs(p.x))) * smoothstep(-.03, .06, p.z)); /* davanti l'orlo si ammucchia in grembo: se no pende fra le gambe */ d.x = -sign(p.x) * anca * .014 * lato;
+    float petto = mix(smoothstep(1.95, 2.5, g1), smoothstep(1.95, 2.5, g0), smoothstep(-.10, .06, p.x)) * smoothstep(-.07, .05, p.z) * smoothstep(1.02, .84, p.y); d.y += petto * .150; d.z += petto * .020; // coscia al petto: da quella parte il davanti sale con lei, se no pende sotto il sedere come un sacco aperto
+    // gli angoli dell'orlo sui fianchi salgono con la coscia, se no pendono a punta
   } else {
     vec4 gi = cella(is > .5 ? 195 : 194); float anca = smoothstep(.35, 1.45, cella(is > .5 ? 213 : 212).w), k = smoothstep(.40, 1.45, gi.w);
     if (max(anca, k) < .01) return;
@@ -37,6 +39,10 @@ void accoscia(vec4 a, vec4 b, vec4 c, inout vec3 nn, inout vec3 t){
     float cr = (ax - .112) / .034, cy = (p.y - .690) / .075; d.z += anca * dietro * .020 * exp(-cr * cr - cy * cy); g.x += anca * dietro * sign(p.x) * .020 * exp(-cr * cr - cy * cy) * 2. * cr / .034;
   }
   t += vec3(dot(a.xyz, d), dot(b.xyz, d), dot(c.xyz, d));
+  if (calzone && p.y > .62) { // coscia al petto (chi è finito a terra): il sedere resta sul bacino, se no gira via con la gamba e da dietro si vede dentro la giacca
+    float su = smoothstep(1.95, 2.45, max(cella(212).w, cella(213).w)) * mix(smoothstep(.76, .90, p.y), smoothstep(.66, .80, p.y), smoothstep(.075, -.02, p.z));
+    if (su > .001) { vec3 q = p; q.xz *= 1. - .22 * smoothstep(.80, .90, p.y); q.z -= .012 * smoothstep(.95, .80, p.y); t = mix(t, osso(0, int(chi.y + .5), q), su); }
+  }
   if (abs(g.y) + abs(g.x) > 1e-4) nn = normalize(normalize(nn) - normalize(vec3(a.y, b.y, c.y)) * g.y * .8 - normalize(vec3(a.x, b.x, c.x)) * g.x * .8);
 }
 `

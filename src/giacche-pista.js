@@ -29,7 +29,7 @@ void stampaNeve(inout vec3 tela, vec3 base, vec3 spalla, vec3 filo, int modello,
     tela = mix(tela, tono, step(.45,k)*.8); tela = mix(tela, spalla, step(.86,k)*.9); }
   if(modello==1) for(int k=0;k<3;k++) { float c = sp+.075+.034*float(k); tela = mix(tela, k==1 ? filo : spalla, smoothstep(px,-px,abs(c)-.0125)); } // righe rétro sotto lo sprone
   if(modello==2 && !manica) { float z = abs(fract(giro*3.2)-.5)*.10-.025, c = p-.075+z; tela = mix(tela, base, smoothstep(px,-px,abs(c)-.017)*step(0.,p)*step(q,0.)); tela = mix(tela, filo, smoothstep(px,-px,abs(c+.040)-.007)*step(0.,p)*step(q,0.)); } // zig-zag nella fascia
-  if(modello==3 && !manica) { float h = onde(vec2(r.z*13.+r.x*9., r.y*11.))*.7+onde(vec2(r.z*31., r.y*27.))*.3, w = fract(h*9.), fw = max(fwidth(h*9.),.02); tela = mix(tela, mix(tela,filo,.55), smoothstep(.10+fw,.10,min(w,1.-w))*step(-.02,taglio)*(1.-smoothstep(.3,.9,fw))); } // curve di livello sui fianchi
+  if(modello==3 && !manica) { float h = onde(vec2(r.z*13.+r.x*9., r.y*11.))*.7+onde(vec2(r.z*31., r.y*27.))*.3, w = fract(h*9.), fw = max(fwidth(h*9.),.02); tela = mix(tela, mix(tela,filo,.55), smoothstep(.10+fw,.10,min(w,1.-w))*smoothstep(0.,px,taglio)*(1.-smoothstep(.3,.9,fw))); } // curve di livello sui fianchi
   if(modello==5) { float w = fract((manica ? r.y-abs(r.x) : r.y+.55*abs(r.x))*15.), fw = fwidth(r.y)*15.+.01; float k = smoothstep(.5+fw,.5-fw,w)*smoothstep(0.,fw,w); if(manica) tela = mix(tela, tono, k*.55); else tela = mix(tela, spalla, k*step(0.,p)*step(q,0.)); } // sbieco nella fascia di mezzo
   if(modello==6 && !manica && sp<-.05) { vec2 g = vec2(giro*.155+r.y, giro*.155-r.y)*17., f = abs(fract(g)-.5); float e = .5-max(f.x,f.y), pw = max(mil*.017,.012), s = smoothstep(.05+pw,.01,e); tela *= 1.-.30*s*(1.-smoothstep(.05,.2,pw)); gAlt += .0016*smoothstep(.0,.30,e)*vic; } // trapunta a rombi
 }
@@ -51,6 +51,8 @@ void giaccaNeve(inout vec3 col, vec3 base, vec3 spalla, vec3 filo, int modello, 
   bool raglan = modello==2 || modello==5;
   float collo = raglan ? ascella-.130+.58*(vRest.y-1.42)
                        : vRest.y-1.383+.42*ascella;
+  // Sotto il braccio la quota quasi non cambia: lì le righe del petto si strappavano in schegge. Sulla manica contano solo i giri attorno al braccio.
+  if (!raglan) collo += .16*smoothstep(-.112,-.066,.70*(ascella-.21)+.692*(vRest.y-1.428))*smoothstep(.035,.085,lungoBraccio);
   float sp = min(collo,.137-lungoBraccio)*1.45;
   float daOrlo = manica ? .87-t : t-.085;
   float px = max(.0002, fwidth(sp)*.55);
@@ -91,6 +93,7 @@ void giaccaNeve(inout vec3 col, vec3 base, vec3 spalla, vec3 filo, int modello, 
     // Sul busto il rinforzo si restringe sopra la cintura. Conserva
     // le tinte della stessa persona anche dove cambia il livello di dettaglio.
     float linea=manica ? t-.565+.108*x : taglio-.094;
+    if(stampa && modello==1) linea=min(linea,-sp-.200); // pezza scura e filetto cominciano sotto l'ultima riga: sopra la velavano e la tagliavano a schegge
     float rinforzo=smoothstep(-px,px,linea)*(1.-orlo);
     float vivo=1.-smoothstep(.013-px,.013+px,abs(linea+.025));
     vec3 scuro = mix(tela*.35, vec3(.012,.019,.032),.42);

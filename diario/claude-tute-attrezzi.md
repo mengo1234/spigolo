@@ -37,14 +37,19 @@ Le stampe, i calzoni, le divise e i vestiti delle feste sono disegno: zero trian
 - `claude/spigolo-storie` (f9127cfb, 7f92d0a1) ha tolto «l'ala» sotto le braccia e «la gonna» fra le gambe. Non l'ho rifatto né copiato: qui c'è solo ciò che mancava. Provata l'unione dei due rami: nessun conflitto, e i calzoni piegati si vedono bene insieme.
 - `codex/mondo-pantaloni-vicini` è già dentro la base.
 
+## I quattro difetti rimasti: corretti (partendo da `claude/spigolo-nuvola` 4105aa35)
+- **Orlo della giacca, molto piegati.** Sale tutto insieme davanti e sui fianchi (`accosciato.js`): il gradino si riduce molto, non sparisce del tutto.
+- **Giacca aperta dietro, seduti a terra.** Erano due cose: con la coscia al petto il sedere dei calzoni girava via con la gamba, e il davanti della giacca restava giù come un sacco. Ora il sedere resta sul bacino e il davanti sale con la coscia, solo oltre i 112 gradi.
+- **Bordo a denti sotto l'ascella.** Non era la cucitura del corpo ma il disegno (`giacche-pista.js`): la pezza scura tagliava le righe a schegge e le curve bianche uscivano dal pannello. Spalle, gomiti e corpo non toccati.
+- **Colletto della camicia in rilievo.** `colletto-camicia.js`: fascetta, piega, vele con punte e spessore, impuntura; per i camerieri col gilet anche il farfallino. Copre lo scollo largo attorno al collo. 1 172 triangoli da vicino (1 600 col farfallino), 368 (524) al secondo livello, zero oltre: lì torna quello disegnato. Nessuna chiamata in più. Le prime tre correzioni non aggiungono triangoli.
+
 ## Difetti rimasti
-- Di fianco, nella piega forte, l'orlo della giacca fa ancora un piccolo gradino fra dietro e fianco.
-- Seduto a terra dopo la caduta la giacca resta un po' aperta dietro, come prima.
-- Bordo un po' seghettato alla cucitura spalla-ascella nella piega forte (npc 0).
-- Colletto della camicia disegnato, non in rilievo vero: di profilo non sporge.
+- Nella piega forte resta una punta piccola all'angolo davanti dell'orlo (npc 21), e dietro l'angolo dell'orlo è ancora un po' vivo.
+- Da seduti, sotto la coscia dell'npc 21 si vede ancora un pezzetto scuro della giacca.
+- Il colletto con le braccia alzate e la testa girata non l'ho visto.
 
 ## Prove
-`node prove/rifiniture-pista.mjs`, `node prove/tagli-vestiti.mjs`.
+`node prove/rifiniture-pista.mjs`, `node prove/tagli-vestiti.mjs`, `node prove/colletto-camicia.mjs`.
 
 Giro finale sul ramo con `main` 7f7f20ba dentro: 543 prove Node, 112 rosse, tutte già rosse su `main` da solo (che ne ha 119). `npx vite build` verde.
 Unendo `main` l'unico conflitto era in `scarponi.js`: tenuto il battistrada di `suole-scarponi.js`, aggiunti gli strati dell'intersuola, le viti e le nervature di qui.
