@@ -1,7 +1,9 @@
 # Tute, attrezzi, divise e vestiti (ramo `claude/spigolo-tute-attrezzi`)
 
-**PRONTO PER MAIN, terzo ingresso: `2f8a9dde`** (sostituisce `8cbc9d2a`) (il commit dopo cambia solo questo diario). Bastoncini, scia sulla neve e piccoli difetti; contiene anche i primi due ingressi. La spinta su main la fa la regia.
-- `PROVA=1 su-main` verde: unione con main 7758e7c2, costruzione, bastoni-corpo, bastoni-corpo-tu, gesti-pista, cambio-presa, appoggi-pista, bastoni, figure-giunture, gambe-pista, strati-gambe, tagli-vestiti, gamba-viva, rifiniture-pista, giacche-pista, orlo-atleta, protetti-urti. Nel giro di `8cbc9d2a` anche nevicata, scie-lamina e presa-bastoni: neve e presa di chi gioca da allora non sono cambiate qui.
+**PRONTO PER MAIN, quarto ingresso: `f574a4b6`** (sostituisce `2f8a9dde`) (il commit dopo cambia solo questo diario). Pomo da fermi, zaino, sedere; contiene anche i primi tre ingressi. La spinta su main la fa la regia.
+- `PROVA=1 su-main` verde: unione con main 5f6b9c84, costruzione, bastoni-corpo-tu, gesti-pista, cambio-presa, appoggi-pista, bastoni, figure-giunture, gambe-pista, strati-gambe, tagli-vestiti, gamba-viva, rifiniture-pista, giacche-pista, orlo-atleta, protetti-urti, caviglia-scarpone. `bastoni-corpo` lanciata a parte sullo stesso codice unito: verde, zero contatti.
+- Su main gesti-pista era rossa dopo la neve sugli attrezzi (`this.persone is not a function`): mancava `persone` negli sciatori finti delle prove. Aggiunto in figurante-pista, appoggi-pista, cambio-presa e caviglia-scarpone; il gioco non c'entra.
+- In questo quarto giro il Node completo non è stato rifatto: quello qui sotto è del terzo ingresso.
 - Giro Node completo prima degli ultimi ritocchi (sbuffi, saluto, calzoni da seduti): 618 prove, 157 rosse (erano 164). Sei erano verdi nel giro di prima: cinque (mondo-deriva-puntali, mondo-ik-puntali, mondo-profilo-leggero, mondo-rilascio-puntali, mondo-sostegno-puntali) sono rosse uguali su main senza questo lavoro; sussulto da sola è verde.
 - Foto rifatte nel gioco vero dopo l'unione, in pista e in fuoripista.
 
