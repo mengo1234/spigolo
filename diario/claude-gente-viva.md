@@ -1,4 +1,4 @@
-**Pronto per main: `29b7780f`**, con dentro scatti (A), percorsi (B) e meno copione (C), unito a main 3b429621. Chi vuole solo gli scatti prende `83fd302d`. Non li ho portati io su main perché il mio incarico lo vieta: lo fa la regia. I messaggi alla regia da qui non partono (rifiutati), quindi vale questo diario.
+**Pronto per main: `780f59ae`**, con dentro scatti (A), percorsi (B), meno copione (C) e la gente in piedi che cambia posto. Chi vuole fermarsi prima dei giretti prende `29b7780f`; chi vuole solo gli scatti, `83fd302d`. Non li ho portati io su main perché il mio incarico lo vieta: lo fa la regia. I messaggi alla regia da qui non partono (rifiutati), quindi vale questo diario.
 
 # Gente viva — chi scia e chi fa festa
 
