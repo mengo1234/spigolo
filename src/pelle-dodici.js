@@ -35,8 +35,8 @@ export function grana() {
 }
 
 /** I quattro numeri per vertice: rossore del freddo, orecchio (sottile), lucido, orlo umido della palpebra. P: la pelle prima di scendere; occhi: raggio dell'occhio. */
-export function segni(P, base, centri, raggio) {
-  const Q = punti(P, base, centri), n = P.length / 3, d = new Uint8Array(n * 4), [nx, ny, nz] = Q.naso; let tempia = 0; for (let i = 0; i < P.length; i += 3) { const z = P[i + 2] - base[2], y = P[i + 1] - base[1]; if (z > -.008 && z < .006 && y > -.04 && y < 0) tempia = Math.max(tempia, Math.abs(P[i])) }
+export function segni(P, base, centri, raggio, labbra) {
+  const Q = punti(P, base, centri, labbra), n = P.length / 3, d = new Uint8Array(n * 4), [nx, ny, nz] = Q.naso; let tempia = 0; for (let i = 0; i < P.length; i += 3) { const z = P[i + 2] - base[2], y = P[i + 1] - base[1]; if (z > -.008 && z < .006 && y > -.04 && y < 0) tempia = Math.max(tempia, Math.abs(P[i])) }
   for (let i = 0; i < n; i++) {
     const x = P[i * 3], y = P[i * 3 + 1], z = P[i * 3 + 2], a = Math.abs(x), avanti = S(nz - .10, nz - .05, z), dn = Math.hypot(x - nx, (y - ny) * .8, (z - nz) * .7), zy = y - base[1], zz = z - base[2]
     const guancia = G(a - .039, .016) * G(y - ny - .001, .015) * avanti, mento = G(a, .014) * G(y - Q.mentoY - .006, .010) * avanti
