@@ -147,6 +147,7 @@ body.leva.libero:not([data-leva=tocco]) #guidaBox { bottom: calc(clamp(88px, 11v
 .cartello.capitolo { width: 100vw; max-width: none; padding: .9em 8vw 1em; animation-duration: 7.5s } :is(.cartello.capitolo, #_#_)::before /* #_#_ non esiste: serve solo a passare davanti alla regola di tutte le lastre */ { clip-path: none; background: linear-gradient(90deg, transparent, var(--s-oro) 30% 70%, transparent) 0 0 / 100% 2px no-repeat, linear-gradient(90deg, transparent, var(--s-oro) 30% 70%, transparent) 0 100% / 100% 2px no-repeat, linear-gradient(90deg, transparent, rgba(15, 21, 31, .9) 26% 74%, transparent) } .cartello.capitolo > b { font-size: 1.7em } .cartello.capitolo > small { font-size: .72em; color: var(--s-oro) }
 @media (orientation: landscape) { .cartello.capitolo { grid-template-columns: auto auto; justify-content: center; align-items: center; column-gap: .8em; padding-block: .4em .45em } .cartello.capitolo > :is(small, b) { grid-column: 1 / -1 } .cartello.capitolo > b { font-size: 1.45em } }
 
+@media (orientation: portrait) { body:not(.leva) .cartello.capitolo { top: calc(var(--su, 0px) + 3.5vh) } } /* col corpo lo sciatore è grande: la fascia sta nel cielo, sopra la testa */
 body:has(.cartello.capitolo) #sci > :is(.alto, .piega, .peso, #minimappa, #nomePista, #impresa, #garaBox), body:has(.cartello.capitolo) :is(#fps, #ricercato) { opacity: 0 !important } /* sette secondi di montagna e basta */
 
 /* ───── Le stelle dei ricercati: cinque, sulla stessa lastra. Accese sono le luci di una pattuglia ───── */
