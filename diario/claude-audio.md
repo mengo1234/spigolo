@@ -192,3 +192,50 @@ Scelta di Fabio sulle voci, animali, fatti del tema acqua. Ascolto in partita di
 **Da ascoltare:** `prove/ascolto-luoghi.html` (11,5 MB, un file solo): gioco «A occhi chiusi» e dodici confronti prima/dopo. Si rifà con `strumenti/pagina-luoghi.py CARTELLA_DEL_GIRO`.
 
 **Non verificato:** nessuna persona ha ancora ascoltato. Da giudicare a orecchio: uccelli e corvo (sintetici), porta, brusio, eco vicino alle case, quanto cresce la musica. Mai sentiti in una registrazione: neve bagnata, campana all'ora, tronchi che passano presi da soli. La pagina non è stata aperta in un browser.
+
+## La radio della valle (29 dicembre 2026, ramo `claude/spigolo-radio`)
+
+**Che cosa c'è.** `src/radio.js`: tre stazioni sempre in onda, ognuna con la sua scaletta.
+- **Radio Valle**, swing: due chitarre, contrabbasso, clarinetto. Parla Vera, e legge le notizie per tutte.
+- **Quota Notte**, piano elettrico lento, con il fruscio del disco. Parla Otto, poco.
+- **Garage Giovo**, rock lento e pesante, chitarre distorte e organo. Parla Duccio. La prima versione era un surf veloce e somigliava troppo a Radio Valle (1,6 dB di differenza di tinta): buttata e riscritta.
+- 99 battute, 522 s di voce, nove brani, 589 s di musica: tutto nostro, nessun download. Quattro timbri già del gioco (`speaker`, `otto`, `samuel`, `marta`), nessuna voce della storia rifatta. Pubblicità della Valquieta e di botteghe inventate. 6 MB in ogg, altrettanto e poco più in m4a; se ne caricano al massimo cinque file per volta.
+
+**Dove si sente.** Auto, cabina del gatto, rifugio (da dentro; da fuori sorda attraverso il muro), biglietteria. Scesi dal mezzo resta accesa un minuto dietro le portiere. In quota e in bufera gracchia. Si abbassa quando qualcuno parla e in caccia. La colonna sonora tace quando la radio è accesa. Vicino alla terrazza comanda la festa, tranne in cabina e sotto l'altoparlante della biglietteria. Tasto T: stazione dopo, poi spenta.
+
+**Che cosa sa.** Valanga, fronte in arrivo, linea chiusa o riaperta per vento, furto d'auto, altri furti, ricerche e arresti, spari, botti, feriti, soccorsi, sfide vinte, missioni finite, yeti, lupi, tuffi nel lago; più ora, tempo e neve. Mai nomi. «Qualcuno in giacca arancione» esce solo se la giacca è davvero quella. Ogni fatto si dice una volta, con il ritardo di una redazione. Se il ramo che manda un fatto non c'è, quella notizia non esce e basta.
+
+**Agganci.** `vivo` (`paura`, `reato`, `botto`, `ricercato`, `arresto`, `soccorso`, `missione`, `sfida`, `acqua`), `cielo.meteo/ora`, `cielo.fronte`, `impianti[i].vento.stato`, `giro.mezzo.q.auto`. Unione a secco senza conflitti con strade, furto-auto, meteo, valanga, acqua, telefono, unito, parlato, rifugi, abitacoli, storie. **Provati dal vivo solo gatto, rifugio, biglietteria, valanga e furto (fatti mandati dalla prova)**: auto guidata, fronte, vento sugli impianti e lago soltanto in Node o letti nel codice.
+
+**Misurato in partita** (giro Mac 52501229737 su 5fb43cd3, verde, 13 tappe, 698 s, nessun campione a fondo scala). Volume dell'uscita intera, motore e mondo compresi:
+
+| Dove | Media dB | Picco dB |
+|---|---|---|
+| Biglietteria | -24,0 | -2,4 |
+| Rifugio da fuori | -29,3 | -12,0 |
+| Rifugio, entrata e uscita | -26,5 | -5,0 |
+| Gatto, Radio Valle | -21,6 | -4,7 |
+| Gatto, Quota Notte | -22,9 | -7,3 |
+| Gatto, Garage Giovo | -24,6 | -9,4 |
+| Gatto, qualcuno parla | -24,3 | -3,5 |
+| Quota, poi bufera | -21,3 | -5,4 |
+| Neve bagnata | -25,7 | -2,5 |
+| Campana | -26,6 | -7,4 |
+
+- In Node, sola radio: -22 dB per tutte e tre le stazioni; quando qualcuno parla scende di circa 10 dB.
+- **Peso, filo principale:** in Node 1-10 µs mediani per chiamata, 99% sotto 1 ms (PC molto carico). Sul Mac tutto `voce.intorno` 0,1-0,2 ms mediani, con un orologio che segna i decimi; p95 fra 0,4 e 2,5 ms.
+- **Peso, filo audio: non misurato.** Il grafo ha pochi nodi in più e si stacca quando non c'è una radio vicina. Da misurare su Ultra insieme al resto.
+- La valanga è andata in onda circa 25 s dopo il fatto, il furto circa 35.
+- **Voce sul fondo**, fra 1 e 4 kHz, sillabe contro pause: notizie e conduttrice 23-28 dB in cabina, Otto 15, nel rifugio 13. Mezzo quasi fermo: a motore tirato non è misurato. Trascrizione con Whisper non riuscita (PC senza memoria).
+- **Campana:** 11 rintocchi alle undici. **Neve bagnata:** registrata, `pesante` forzato a 1 dalla prova.
+
+**I giri rossi e quello falso.** 52490961693 era verde con la radio muta: la festa sulla terrazza la zittiva anche in cabina, e la prova non guardava. Ora la prova boccia un giro muto, le notizie mancate e i rintocchi sbagliati. 52495358604, rosso: biglietteria muta e furto annunciato tardi, corretti tutti e due.
+
+**Da ascoltare:** `prove/ascolto-radio.html` (11 MB, un file solo, 13 registrazioni dal gioco). Si rifà con `strumenti/pagina-radio.py CARTELLA_DEL_GIRO`. La pagina non è stata aperta in un browser.
+
+**Da giudicare a orecchio:** se le musiche piacciono e non stancano, se le battute fanno sorridere, se Vera, Otto e Duccio hanno carattere, volume della radio contro il motore. Nessuno ha ancora ascoltato.
+
+**Attenzione per la regia:** questo ramo contiene `claude/spigolo-suono-vivo`, quindi anche i pacchetti delle voci della storia (`storia26-*`): prima di main serve l'ascolto di Fabio. `.github/workflows/voci.yml` ora incide la radio (`radio N`), non la storia: per la storia rimettere `storia` in quella riga.
+
+- **A strade:** la radio parte da sola quando `giro.mezzo.q.auto` è vero. Sul telefono manca il pulsante per cambiare stazione: `vivo.manda('radio', { cambia: true })`.
+- **A schermo:** il riquadro `#radioBox` sta a sinistra, a metà altezza, e appare per pochi secondi: se dà fastidio ad altro, spostatelo.
