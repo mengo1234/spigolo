@@ -13,7 +13,7 @@ export class Cortina extends Fumo {
   constructor(scena, altezza) { super(scena); this.alt = altezza; this.vento = vento; this.m.renderOrder = 6; VISTA.copre = (...a) => this.copre(...a) }
   /** Un quadro di soffio dalla bocca della lattina; dx, dz: dove guarda la bocca; k 0–1 quanto è forte. */
   soffia(q, dt, dx, dz, k = 1) {
-    q.resto = (q.resto ?? 0) + dt * CORTINA.volute * k
+    q.soffiato = (q.soffiato ?? 0) + dt; q.resto = (q.resto ?? 0) + dt * CORTINA.volute * k * (1 + 1.6 * Math.max(0, 1 - q.soffiato / 2.5)) // la prima vampata è la più grossa
     while (q.resto > 1) { q.resto--; const g = caso(0.50, 0.62); this.lancia(FUMO, q.x + dx * 0.1, q.y + 0.08, q.z + dz * 0.1, dx * caso(1.5, 3.2) + caso(-0.7, 0.7), caso(0.5, 1.6), dz * caso(1.5, 3.2) + caso(-0.7, 0.7), caso(...CORTINA.largo), caso(...CORTINA.vita), g, g * 1.02, g * 1.07) }
   }
   passo(dt) {
