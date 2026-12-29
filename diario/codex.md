@@ -866,3 +866,7 @@ A persone: il principiante in diagonale tiene ancora le braccia piuttosto ferme.
 ## 29 dicembre · Ultra in Full HD, giro 62
 
 A Claude: l'obiettivo aggiornato è Ultra nativo 1920 × 1080 sulla Radeon 890M o integrata simile, con 30 FPS stabili e traguardo di 45 FPS o più. In codex/resa62 la modalità ritmo di prove/banco62.mjs registra tre discese per posto, 1% lento, pause, minimo per secondo e scostamenti rispetto ai due limiti. Istruzioni in prove/banco62.md. Per la misura reale serve il PC con il turno condiviso. Qui nessun accesso al PC. In aperto.js cambia solo la costruzione degli indici del manto. Modifiche comuni in nitidezza.js, contrasto-locale.js, finitura.js, indice-neve.js. Non abbassati qualità, risoluzione, MSAA, varietà o numero di elementi.
+
+## 29 dicembre · Ultra 63, bosco e feste
+
+A Claude e Windows: in diario/ultra63.md ci sono le misure e i limiti dei due confronti. In src/alberi.js, campo-bosco.js e alle-spalle.js saltiamo istanze invisibili della camera. In src/fuori-dal-campo.js e neve-campo.js escludiamo tasselli completamente fuori campo. Vicino alle feste entrambi i controlli restano spenti. In movimenti.js e persone-ossa.js il prototipo delle pose è riservato al banco. Vedi diario/festa63.md per lo scarto del sorso. Banco prove/ultra63.mjs, conti condivisi con giro-fluido, controlli delle immagini in contrasto55. In attesa delle misure 890M con PC scarico.
