@@ -7,7 +7,7 @@ import { MODELLI } from './barbe-forme.js'
 import { conSole } from './luce-pelle.js'
 import { pellicola } from './pellicole.js'
 import { trame, muovi } from './mosse-comuni.js'
-import { PEZZI, VERTICE, numeri as diPelle, segni } from './pelle-dodici.js'
+import { PEZZI, RISPOSTA, VERTICE, numeri as diPelle, segni } from './pelle-dodici.js'
 import { TRATTI, punti as riferimenti, scolpisci } from './tratti-dodici.js'
 
 export let DOVE = `${import.meta.env?.BASE_URL ?? '/'}gente/teste/`
@@ -33,12 +33,7 @@ function pelle(col, nor, J, tono, nome, T, pesi) {
   const m = new THREE.MeshPhysicalMaterial({ map: col, normalMap: nor, normalScale: new THREE.Vector2(.9, .9), roughness: .5, specularIntensity: .75, color: new THREE.Color(...tono) }); m.name = 'testa-nuova'; m.customProgramCacheKey = () => 'testa-nuova-pelle-4'
   m.onBeforeCompile = (sh) => {
     vertici(sh); muovi(sh, T, pesi, { norme: true }); Object.assign(sh.uniforms, diPelle(nome)); sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + VERTICE.testa).replace('#include <begin_vertex>', '#include <begin_vertex>\n' + VERTICE.corpo).replace('#include <shadowmap_vertex>', VERTICE.ombra); sh.uniforms.radice = { value: new THREE.Color(...J.tinta.slice(0, 3)) }; sh.uniforms.pelo = { value: new THREE.Color(...(J.tintaBarba ?? J.tinta).slice(0, 3)).lerp(new THREE.Color(...(J.tintaBarba ?? J.tinta).slice(3)), .3) }
-    luce(sh, '', `
-      float g = dot(normalize(vNg), directLight.direction), n = dot(geometryNormal, directLight.direction);
-      // la luce entra nella pelle: il rosso gira oltre il bordo dell'ombra, il blu no
-      vec3 w = vec3(.17, .075, .05), a = vec3(mix(n, g, .75), mix(n, g, .35), mix(n, g, .15)), d = clamp((a + w) / ((1. + w) * (1. + w)), 0., 1.);
-      reflectedLight.directDiffuse += d * directLight.color * BRDF_Lambert(material.diffuseColor);
-      float N = saturate(n); if (N > 0.) { PhysicalMaterial q = material; q.roughness = min(1., material.roughness * 1.2); vec3 s1 = BRDF_GGX(directLight.direction, geometryViewDir, geometryNormal, q); q.roughness = material.roughness * .68; s1 = mix(s1, BRDF_GGX(directLight.direction, geometryViewDir, geometryNormal, q), .28); reflectedLight.directSpecular += N * directLight.color * s1; }`)
+    luce(sh, '', RISPOSTA)
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
 ${PEZZI.testa}
 uniform vec3 radice, pelo;
