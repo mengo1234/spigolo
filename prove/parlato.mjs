@@ -62,7 +62,7 @@ if (voglio('chiuse')) {
 
 if (voglio('denti') || voglio('scatti')) {
   const { attore, giocatore, piegata, MOSSE, cast } = await import('./parlato-studio.mjs'), { BoccaParla } = await import('../src/bocca-parla.js')
-  const monta = (chi) => { const io = chi === 'bomba', teste = io ? giocatore('tu') : attore(chi), b = new BoccaParla(teste, 3, io); return { b, tutte: [...teste.slice(0, 2), b.lingua], v: new Float32Array(9) } }
+  const monta = (chi) => { const io = chi === 'bomba', teste = io ? giocatore('tu') : attore(chi), b = new BoccaParla(teste, 3, io); return { b, tutte: [...teste.slice(0, 2), b.lingua].filter(Boolean), v: new Float32Array(9) } }
   if (voglio('denti')) {
     // Da davanti e di tre quarti, su una griglia di mezzo millimetro: dove c'è pelle, niente denti né lingua più avanti della pelle; dove ci sono denti, la lingua sta dietro.
     const PASSO = 0.0005, W = 150, H = 130, zeta = (o, rot, solo) => { const V = piegata(o), I = o.geometry.index.array, U = o.geometry.attributes.uv, Z = new Float32Array(W * H).fill(-1), c = Math.cos(rot), s = Math.sin(rot), P = (i) => { const x = V[i * 3], z = V[i * 3 + 2] - 0.1; return [(x * c - z * s) / PASSO + W / 2, (1.614 - V[i * 3 + 1]) / PASSO + H / 2, z * c + x * s + 0.1] }

@@ -90,7 +90,7 @@ export function lingua() {
 }
 /** La bocca di Codex ha già lingua, gola e guance in una maglia sola coi denti: si riconosce dalla lingua, un pezzo staccato in mezzo alla bocca. Le si danno le stesse mosse della nostra, e la nostra non serve. */
 const PARLANTI = new WeakMap()
-function linguaLoro(g) {
+function linguaLoro(g, lato) {
   if (PARLANTI.has(g)) return PARLANTI.get(g); let da = 0
   if (g.morphAttributes.normal && g.index) {
     const P = g.attributes.position, A = g.morphAttributes.position[MOSSE.apri], I = g.index.array, n = P.count, capo = Uint32Array.from({ length: n }, (_, i) => i), su = (i) => { while (capo[i] !== i) i = capo[i] = capo[capo[i]]; return i }
@@ -98,8 +98,9 @@ function linguaLoro(g) {
     const pezzi = new Map(); for (let i = 0; i < n; i++) { const k = su(i), q = pezzi.get(k) ?? { n: 0, x: 0, z0: 9, z1: -9, y: 0 }; q.n++; q.x = Math.max(q.x, Math.abs(P.getX(i))); q.y += P.getY(i); q.z0 = Math.min(q.z0, P.getZ(i)); q.z1 = Math.max(q.z1, P.getZ(i)); pezzi.set(k, q) }
     const quale = [...pezzi].find(([, q]) => q.n > 120 && q.x < 0.021 && q.x > 0.011 && q.z1 - q.z0 > 0.03 && q.z1 < 0.118 && q.y / q.n < BOCCA)?.[0]
     if (quale !== undefined) {
-      const T = [0, 1, 2, 3].map(() => new Float32Array(n * 3))
+      const T = Array.from({ length: 10 }, () => new Float32Array(n * 3)), o = [], q = []
       for (let i = 0; i < n; i++) if (su(i) === quale) { const x = P.getX(i), t = (P.getZ(i) - 0.058) / 0.0548, p = liscio(0.52, 1, t), d = gob(t - 0.42, 0.26), j = i * 3; T[0].set([-x * 0.16 * p, 0.0060 * p, 0.0004 * p], j); T[1].set([0, -A.getY(i) * p, -A.getZ(i) * p], j); T[2].set([0, 0.0050 * d, -0.0022 * d], j); T[3].set([0, -A.getY(i) * d * 0.7, -A.getZ(i) * d * 0.7], j) }
+        else if (pezzi.get(su(i)).n > 600) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i); mosse(x, y, z, A.getY(i), A.getZ(i), o); for (let k = 0; k < 5; k++) T[4 + k].set(o[k], i * 3); espressioni(x, y, z, lato, [0, 0, 0], q); T[9].set(q[0], i * 3) } // l'interno delle labbra va con le labbra
       da = g.morphAttributes.position.length; allunga(g, T)
     }
   } PARLANTI.set(g, da); return da
@@ -163,7 +164,7 @@ export class BoccaParla {
     this.teste = teste; this.seme = seme; this.v = null; this.t = caso(seme) * 9; this.parla = 0; this.cenno = { su: 0, no: 0, lato: 0 }; this.traccia = null; this.F = {}; this.resto = {}; this.decade = 0; this.uFuori = { value: 0 }
     this.ampia = 0.93 + 0.16 * caso(seme + 3); this.vivace = 0.75 + 0.5 * caso(seme + 7); this.battute = 0; this.accento = 0; this.arco = 0; this.battito = 1; this.colpo = { su: 0, no: 0, lato: 0 }; this.eraForte = false
     this.riposa = giocatore ? 0.35 : 0 // la testa di chi gioca ha le labbra un filo staccate anche a bocca chiusa
-    this.lato = caso(seme + 11) < 0.5 ? -1 : 1; this.viva = new THREE.Vector2(); const loro = this.loro = linguaLoro(teste[1].geometry)
+    this.lato = caso(seme + 11) < 0.5 ? -1 : 1; this.viva = new THREE.Vector2(); const loro = this.loro = linguaLoro(teste[1].geometry, this.lato)
     if (giocatore && !loro && !CUCITE.has(teste[0].geometry)) arrotondaLabbra(teste[0].geometry) // e non ha la parete interna: di lato ci si vedeva attraverso
     this.da = []; teste.forEach((o, i) => { if (i === 1 || !o.geometry.morphAttributes.position) return; this.da[i] = cuci(o.geometry, this.lato); this.aggiorna(o) }); pelleViva(teste[0].material, { value: this.viva })
     if (loro) { this.aggiorna(teste[1]); return } // lingua, gola, guance e luce ci sono già
@@ -199,7 +200,7 @@ export class BoccaParla {
       v[MOSSE.sopracciglia] = Math.min(1.1, v[MOSSE.sopracciglia] + this.arco); if (!this.volto) v[MOSSE.palpebre] = Math.max(v[MOSSE.palpebre], this.chiude)
     }
     this.teste.forEach((o, i) => { const w = o.morphTargetInfluences; if (!w) return; if (v) for (let k = 0; k < 9; k++) w[k] = v[k]; const da = this.da[i]; if (da !== undefined) for (let k = 0; k < 8; k++) w[da + k] = pesi[k] })
-    if (this.loro) { const w = this.teste[1].morphTargetInfluences, a = v ? v[MOSSE.apri] : apri, k = this.loro, p = C.punta * (1 - 0.35 * chiuse); w[k] = p; w[k + 1] = a * p; w[k + 2] = C.dorso; w[k + 3] = a * C.dorso * (1 - p); return }
+    if (this.loro) { const w = this.teste[1].morphTargetInfluences, a = v ? v[MOSSE.apri] : apri, k = this.loro, p = C.punta * (1 - 0.35 * chiuse); w[k] = p; w[k + 1] = a * p; w[k + 2] = C.dorso; w[k + 3] = a * C.dorso * (1 - p); for (let i = 0; i < 6; i++) w[k + 4 + i] = pesi[i]; return }
     if (this.parete) { const w = this.parete.morphTargetInfluences, o = this.teste[0].morphTargetInfluences; for (let k = 0; k < w.length; k++) w[k] = o[k] }
     const L = this.lingua.morphTargetInfluences, a = v ? v[MOSSE.apri] : apri; L[0] = a; L[1] = C.punta * (1 - 0.35 * chiuse); L[2] = a * L[1]; L[3] = C.dorso; L[4] = a * C.dorso * (1 - L[1]); L[5] = C.tondo
   }
