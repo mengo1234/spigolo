@@ -28,7 +28,7 @@ function riposo(O) {
     const p = l, a = L0 + l * 3, altro = l ^ 1, lungo = D(p, a) + D(a, a + 1), lungo2 = D(a, a + 1) + D(a + 1, a + 2)
     lega(p, a, 1, 1, 1); lega(a, a + 1, 1, 1, 1); lega(a + 1, a + 2, 1, 1, 1); leg.push([p, a + 1, lungo * 0.58, lungo * 0.985, 1, 0]); leg.push([a, a + 2, lungo2 * 0.55, lungo2 * 0.99, 1, 0]); lega(altro, a, 0.86, 1.25, 0.8); lega(l < 2 ? 5 : 6, a, 0.7, 1.6, 0.6); leg.push([L0 + (altro) * 3 + 2, a + 2, h * 0.10, 9, 0.5, 0])
     lega(p, a + 2, 1, 1, 0.25, 1); lega(l < 2 ? 4 : 6, a + 1, 1, 1, 0.2, 1) // i muscoli che tengono la gamba dritta, finché tengono
-    const m = l < 2 ? 0.80 : 0.86; leg.push([p, a + 1, 0, lungo * m, 0.14, 2]); leg.push([a, a + 2, 0, lungo2 * (l < 2 ? 0.86 : 0.86), 0.14, 2]) // e quando mollano la zampa si piega da sola, floscia: niente gambe tese da tavolino
+    const m = O.S.distesa ?? (l < 2 ? 0.80 : 0.86), m2 = O.S.distesa ?? 0.86; leg.push([p, a + 1, 0, lungo * m, 0.14, 2]); leg.push([a, a + 2, 0, lungo2 * m2, 0.14, 2]) // e quando mollano la zampa si piega da sola, floscia: niente gambe tese da tavolino
   }
   const T0 = new Float32Array(9), side = P[0] - P[3]; void side
   base(T0, 0, (P[0] + P[3]) / 2 - (P[6] + P[9]) / 2, (P[1] + P[4]) / 2 - (P[7] + P[10]) / 2, (P[2] + P[5]) / 2 - (P[8] + P[11]) / 2, 1, 0, 0)
@@ -104,7 +104,7 @@ export class Crollo {
       for (let i = 0; i < 3; i++) { const o = K[g[i]], q = (a + i) * 3; P[o * 3] = px; P[o * 3 + 1] = py; P[o * 3 + 2] = pz; if (dietro) base(M9, 0, x[q] - px, x[q + 1] - py, x[q + 2] - pz, l0x, l0y, l0z); else base(M9, 0, x[q] - px, x[q + 1] - py, x[q + 2] - pz, l1x, l1y, l1z); daRiposo(R, o * 9, M9, 0, D.seg[g[i]], 0); px = x[q]; py = x[q + 1]; pz = x[q + 2] }
       const o3 = K[g[3]], cede = Math.min(1, Math.max(0, (this.t - this.molle * 0.6) * 2.5)) * (dietro ? 0.45 : 0.7); C.attacca(o3, K[g[2]]); terna(A3, 0, 0, cede, 0); per(R, o3 * 9, R, K[g[2]] * 9, A3, 0) // la nocca senza più tendine che tira
     }
-    C.x = (sx + ax) / 2; C.z = (sz + az) / 2; C.muso[0] = x[27]; C.muso[1] = x[28]; C.muso[2] = x[29]
+    C.x = (sx + ax) / 2; C.z = (sz + az) / 2; C.muso[0] = x[27]; C.muso[1] = x[28]; C.muso[2] = x[29]; if (C.O.S.campana) C.terra = this.suolo(x[21], x[23])
   }
 }
 export { N_OSSA }
