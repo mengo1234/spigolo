@@ -17,7 +17,7 @@ const QUI = { x: 0, y: 0, z: 0 }, QUA = { x: 0, y: 0, z: 0 }
 /** Quanto vicino deve esserci un bambino, un allievo o un maestro perché smettano di fare i bulli (metri). */
 export const CALMA = 14
 /** Quanto prima il bacino si prepara a un piede lontano (secondi). */
-const ANTICIPO = .16, T_GIU = (c) => max(0, c.T[B.ginocchia] - c.T[B.by])
+const ANTICIPO = .16, SUOLA = .03 /* lo sci fra lo scarpone e la neve */, T_GIU = (c) => max(0, c.T[B.ginocchia] - c.T[B.by])
 
 // ───────── Gli attrezzi delle pose. x è «dalla sua parte»: + in fuori, − oltre il centro. Punti e versi seguono il busto, tranne quanto `m` li inchioda a un punto fermo.
 function arto(c, i, k, p, d, q, dita, g, m = 0) {
@@ -129,7 +129,7 @@ export class Mosse {
   // ───────── Quello che si può chiedere
   /** Comincia un gesto da dove si trova. con: { tu: a chi (x, y, z), altro: le Mosse dell'altro Krampus }. Torna il nome di quello che fa davvero, o null. */
   chiedi(nome, m = {}) {
-    const G = TUTTI[nome]; if (!G || this.R) return null; if (m.altro) { this.altro = m.altro; this.tu = m.altro.c } else if (m.tu) { this.tu = m.tu; this.altro = null }
+    const G = TUTTI[nome]; if (!G || this.R || this.S) return null; if (m.altro) { this.altro = m.altro; this.tu = m.altro.c } else if (m.tu) { this.tu = m.tu; this.altro = null }
     if (G.cattiva) { const p = this.bimbo(); if (p) { this.tu = p; this.altro = null; return this.inchina() } if (this.rispetta && nome !== 'fissa') return this.chiedi('rispetto') }
     if (!this.tu && (G.serve || G.cattiva)) return null; if (this.stare !== 'piedi' && !G.seduto) { this.alza(); this.dopo = [nome, m]; return nome }
     this.smetti(); this.strati.push({ nome, G, m: { ...m }, u: 0, k: 0, via: false }); this.prossimo = max(this.prossimo, 2.5); return nome
@@ -145,6 +145,14 @@ export class Mosse {
   /** letto: { x, z, giro (dove guardano i piedi), quota, lato: ±1 da che parte si sale }. */
   sdraia(letto) { if (this.R) return; const l = letto.lato ?? 1, g = letto.giro + l * PI / 2; this.letto = { quota: .48, ...letto, lato: l }; this.posto = { x: letto.x + sin(g) * .30, z: letto.z + cos(g) * .30, giro: g, quota: this.letto.quota, y: letto.y ?? this.c.y }; this.voglia = 'sdraio'; this.come = 'dorme'; this.meta = null; this.smetti() }
   alza() { this.voglia = 'piedi' }
+  /** Sugli sci: la posizione la decide chi chiama, a ogni quadro e prima di passo(). Qui ci sono solo la posa e gli sci.
+   *  o: { x, z, giro, v, y: quota della neve (senza, c.suolo), aria: metri sopra la neve, piega: radianti, positiva quando curva alla sua sinistra }. Senza piega la ricava dalla curva.
+   *  Con null se li toglie e resta in piedi, con la velocità che aveva. Dove vanno gli sci: k.sci[0] sinistro, k.sci[1] destro, { x, y, z, giro, punta (radianti, positiva a valle), spigolo }. */
+  scia(o) {
+    const c = this.c; if (!o) { if (!this.S) return; const S = this.S, v = min(1.2, S.v); this.S = null; this.sci = null; c.fermi = false; c.alza = 0; c.aria = 0; this.g = c.giro; this.v = v; this.dx = sin(c.giro); this.dz = cos(c.giro); this.partito = v > .05; c.vx = this.dx * v; c.vz = this.dz * v; for (const i of [0, 1]) { const f = c.piedi[i]; c.passo(i, f.x + c.vx * .3, f.z + c.vz * .3, f.g, .30 + .06 * i, 0) } /* scende dallo sci */ this.scesa = 0; return }
+    if (this.R) return; if (!this.S) { this.smetti(); this.meta = this.posto = this.letto = this.dopo = null; this.stare = this.voglia = 'piedi'; this.q = this.vq = 0; c.siede = 0; const co = cos(c.giro), si = sin(c.giro); this.S = { k: c.nuovo ? 1 : 0, giro: o.giro, w: 0, piega: 0, aria: 0, va: 0, volo: 0, su: 0, botta: 0, pende: 0, monta: c.piedi.map((f) => ({ x: (f.x - c.x) * co - (f.z - c.z) * si, z: (f.x - c.x) * si + (f.z - c.z) * co, y: f.y - c.y, g: gira(f.g - c.giro) })), posto: 0, v: 0 }; this.sci = [0, 1].map(() => ({ x: 0, y: 0, z: 0, giro: 0, punta: 0, spigolo: 0 })) }
+    this.S.o = o
+  }
   /** Una botta amichevole o no: verso nel gruppo, forza in m/s. Il busto la prende prima, i piedi recuperano da soli. */
   urto(x, z, forza = .6) { if (this.R) return; this.botte.push({ x, z, f: forza, t: 0 }); this.colpetto(forza); if (forza > .8) for (const s of this.strati) if (s.G.cattiva) s.via = true }
   scuote(gradi) { this.c.V[B.tz] += gradi * 9 }
@@ -187,7 +195,7 @@ export class Mosse {
   /** Un quadro. mondo: { tu, vicini } (chi c'è attorno, con bimbo / bambino / ruolo). */
   passo(dt, mondo) {
     if (dt <= 0) return; dt = min(dt, .1); const c = this.c, T = c.T; this.t += dt; if (mondo) { if (mondo.tu && !this.altro) this.tu = mondo.tu; this.vicini = mondo.vicini ?? this.vicini }
-    if (this.R) return this.lotta(dt)
+    if (this.R) return this.lotta(dt); if (this.S) return this.scivola(dt)
     this.imp = this.lat = this.svolta = this.caricoLato = this.zitte = 0; this.verso_ = null
     // un bambino che si avvicina ferma tutto, a qualunque punto fosse il gesto
     if (this.strati.some((s) => !s.via && s.G.cattiva)) { const p = this.bimbo(); if (p) { this.tu = p; this.altro = null; this.inchina() } }
@@ -202,6 +210,28 @@ export class Mosse {
     // chi si ferma con un piede in aria lo posa con la stessa caviglia: senza, la punta cambiava di colpo
     if (this.stare === 'piedi' && !c.cade) { this.vola = c.piedi.some((f) => f.t < 1) ? .3 : (this.vola ?? 0) - dt; if (this.vola > 0) { c.va = max(c.va, .06); c.vaS = max(c.vaS || 0, .04) } }
     c.quadro(dt, this.riga)
+  }
+  /** Un quadro sugli sci. I piedi stanno sulle tavole; il corpo sta basso, entra nella curva col bacino e tiene il busto più dritto, si raccoglie in aria e si stende prima di toccare. */
+  scivola(dt) {
+    const S = this.S, o = S.o, c = this.c, T = c.T, k = c.k, e = (r) => 1 - exp(-dt * r), alto = o.aria > .02 ? o.aria : 0, neve = o.y ?? (c.suolo ? c.suolo(o.x, o.z) : c.y - S.aria), sin_ = sin(o.giro), cos_ = cos(o.giro)
+    // la curva: quanto gira e quanto corre dicono quanto deve pendere
+    const w = gira(o.giro - S.giro) / dt; S.giro = o.giro; S.w += (stringi(w, -4, 4) - S.w) * e(9); S.v += ((o.v ?? 0) - S.v) * e(10); const vuole = stringi(o.piega ?? Math.atan(S.v * S.w / 9.81), -.95, .95) * (alto ? .15 : 1); S.piega += (vuole - S.piega) * e(alto ? 4 : 7); const p = S.piega, ap = abs(p), corre = liscio(2, 11, S.v)
+    // il volo: si sa quando si tocca, e le gambe si preparano
+    const va = alto || S.aria ? (alto - S.aria) / dt : 0; if (alto) { S.va = S.volo ? lerp(S.va, va, e(30)) : va; S.volo += dt } else if (S.volo) { S.botta = S.volo > .12 ? min(1, .22 + abs(min(0, S.va)) * .13) : 0; if (S.botta) { /* il corpo continua a scendere da solo (Corpo.scende): lo fermano le gambe */ c.V[B.sx] += 22 * S.botta; this.colpetto(1.2 * S.botta); this.esce('atterra', { forza: S.botta }) } S.volo = 0; S.va = 0 } S.aria = alto; S.botta *= exp(-dt * 2.6)
+    const manca = alto && S.va < 0 ? alto / -S.va : 9, raccolto = S.volo ? liscio(.03, .22, S.volo) * liscio(.12, .36, manca) : 0, disteso = S.volo ? 1 - raccolto : 0; S.su += (raccolto - S.su) * e(12)
+    // la pendenza sotto gli sci; in aria le punte seguono la traiettoria
+    let pende = S.pende; if (alto) pende = stringi(-Math.atan2(S.va, max(4, S.v)) * .5, -.35, .5); else if (c.suolo) pende = Math.atan2(c.suolo(o.x - sin_ * .6, o.z - cos_ * .6) - c.suolo(o.x + sin_ * .6, o.z + cos_ * .6), 1.2); S.pende += (stringi(pende, -.7, .7) - S.pende) * e(11); const q = S.pende
+    c.x = o.x; c.z = o.z; c.giro = c.giroPrima = this.g = o.giro; c.voltato = true; c.y = neve + alto; c.vx = c.vz = 0; c.va = 0; c.fermi = true; c.siede = 0; c.fretta = 1.12; S.k = min(1, S.k + dt / .35); const m = liscio(0, 1, S.k)
+    c.riposo(); vivo(c, this.t * .8); c.fermi = true; const P = this.pesante, passo = .125 + .035 * P + .05 * corre, basso = .085 + .05 * corre + .05 * ap, dentro = stringi(Math.sin(p) * .46, -.30, .30)
+    T[B.ginocchia] += m * (basso + .15 * S.botta + .17 * S.su - .055 * disteso * (1 - S.su)); T[B.largo] = .03
+    piu(c, m, { sx: 24 + 9 * corre + 16 * S.su + 14 * S.botta + 20 * q - 10 * disteso, tx: -15 - 8 * corre - 8 * S.su - 6 * S.botta - 8 * q, bz: -.010 - .03 * corre + .16 * sin(q) - .04 * S.su, bx: dentro, sz: -p * 16 + 2.5 * vaga(this.t * .5, this.seme), brz: -p * 13, tz: p * 20, ty: p * 24, sy: -p * 12, broncio: .15 })
+    // le braccia: larghe e avanti, quella di fuori più bassa; in aria si aprono per stare in equilibrio, e ondeggiano come può farlo uno così pesante
+    for (const i of [0, 1]) { const s = i ? -1 : 1, f = s * p, n = vaga(this.t * .7, 3 + i + this.seme), A = S.su; arto(c, i, m, [s * 0 + .36 + .05 * n + .10 * A + .03 * corre, 1.05 - .04 * corre - .10 * f + .04 * n + .16 * A - .08 * S.botta, .30 + .06 * corre - .08 * A + .03 * f], [-.15, -.15, 1], [-.2, -1, .1], .55, [.95, -.25, -.55], 0) }
+    if (this.tiene) { T[B.R + 12] = .85; T[B.R + 13] = .7 }
+    // i piedi sulle tavole: quello interno va un po' avanti e più in alto rispetto al corpo, quello che porta il peso è fuori
+    for (const i of [0, 1]) { const f = c.piedi[i], s = i ? -1 : 1, M = S.monta[i], av = s * p * .10 * k, a = s * passo * k, X = o.x + a * cos_ + av * sin_, Z = o.z - a * sin_ + av * cos_, terra = alto || !c.suolo ? neve + alto - av * Math.tan(q) : c.suolo(X, Z) + (o.y != null ? o.y - c.suolo(o.x, o.z) : 0), J = this.sci[i]
+      const mx = o.x + M.x * cos_ + M.z * sin_, mz = o.z - M.x * sin_ + M.z * cos_; f.x = lerp(mx, X, m); f.z = lerp(mz, Z, m); f.y = lerp(neve + M.y, terra + SUOLA, m) + .05 * sin(PI * m) * (S.k < 1 ? 1 : 0); f.g = o.giro + lerp(M.g, 0, m); f.t = 1; f.x1 = f.x; f.z1 = f.z; f.y1 = f.y; f.g1 = f.g; J.x = f.x; J.y = f.y - SUOLA * m; J.z = f.z; J.giro = f.g; J.punta = q * m; J.spigolo = p * m }
+    c.punte = q * GRADI * m; this.braccia(); this.suona(dt); c.quadro(dt, this.riga)
   }
   /** La zuffa la muove reazione.js; quando finisce il corpo torna ai gesti senza ripartire da capo. */
   lotta(dt) {
