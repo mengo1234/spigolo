@@ -16,7 +16,7 @@ export function pilota(v, b, quota, alto_) {
     const passa = (r) => { const s = Math.sin(r), c = -Math.cos(r); for (let m = 2; m <= (v.h < 6 ? 8 + v.h * 6 : 50); m += 3) for (const t of [-6, -3, 0, 3, 6]) { const x = v.x + s * m - c * t, z = v.z + c * m + s * t; if (v.y - m / 7 - quota(x, z) < alto_(x, z) + (alto_(x, z) ? 2.5 : -99)) return false } return true }
     const verso = v.rotta + Math.max(-1.2, Math.min(1.2, a)); if (!passa(verso) || !passa(v.rotta)) for (let q = 0; q < 14; q++) { const g = (q >> 1) * 0.22 * (q & 1 ? -1 : 1) * (a < 0 ? -1 : 1); if (passa(v.rotta + g)) { a = g ? g + Math.sign(g) * 0.35 : a * 0.2; schiva = true; break } }
   }
-  if (v.h < 5 && !schiva) a = Math.max(-0.22, Math.min(0.22, a)) // vicino a terra si sta dritti
+  if (v.h < 5) { const k = schiva && v.h > 2.5 ? 0.45 : 0.2; a = v.h < 2.5 ? 0 : Math.max(-k, Math.min(k, a)) } // vicino a terra si sta dritti: un sasso si schiva prima, non toccando
   if (v.stato !== 'bene') y = v.stato === 'chiusa' ? -0.4 : 0
   const arriva = -v.vy + quota(v.x + v.vx, v.z + v.vz) - quota(v.x, v.z) // a quanti metri al secondo viene incontro la neve: contro la salita si frena prima
   return { x: Math.max(-1, Math.min(1, a * 1.5 - v.vr * 0.4)), y, su: v.durata > 5 && (v.h < 1.5 || v.h < 6 && v.h < arriva * 0.95) }

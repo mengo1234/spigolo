@@ -74,6 +74,12 @@ Visti in partita: vela stesa, tirata e corsa sugli sci, stacco, posa seduta, man
 - **Bersaglio**: 54 m almeno dal rifugio invece di 42. Chi pilota nella prova gira attorno alle case: in Node, con gli edifici al loro posto, otto arie su otto.
 - **Visto nello studio, dopo**: imbrago in un pezzo solo, elevatori tesi quando si tira e pendenti a terra.
 
+## Sesto volo nel gioco vero (giro 52562982102, ramo 123be7c6): un «no»
+- **Visto in partita**: dopo l'urto e dopo la caduta il corpo è intero; maniche giuste in tutte le scene (erano nere per i numeri rotti lasciati dalla caduta a fine volo lungo, che viene prima); tocco morbido, vela a terra, raccolta.
+- **No**: il volo lungo arriva accanto al bersaglio ma tocca inclinato di 33 gradi e cade: chi pilota nella prova schivava un sasso all'ultimo. Ora sotto i 2,5 m sta dritto, e i bersagli preferiscono prati senza sassi attorno. In Node 24 arrivi su 24 in piedi, dai sei prati veri; prima uno cadeva.
+- **Tratto M**: dopo la foto «cima», in «mezza-valle» e «paese» zero chiamate di disegno e foto nere, senza errori scritti: la scheda grafica quasi certamente è persa lì.
+- **Resta**: da due prati (1 e 3) il bersaglio scelto è spesso troppo lontano, si atterra bene ma altrove.
+
 ## Da vedere in partita
 - La persona vera: posa seduta, mani sulle maniglie, corsa a piedi, scarponi. Nei disegni c'è una sagoma: non dicono niente su questo.
 - La camera in volo, la neve all'atterraggio, i suoni, il cartellino dei tasti.
