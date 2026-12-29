@@ -5,6 +5,7 @@ import * as THREE from 'three'
 import { ADESSO } from './edifici-livelli.js'
 import { disegnabile } from './guardia.js'
 import { RuoteVere } from './ruote-vere.js'
+import { conGomme } from './guarnizioni.js'
 import { modellata, officina as O } from './folla.js'
 import { DINTORNI } from './disegni.js'
 import { forme, materiaDentro, cose, finestre, FINESTRE } from './abitacolo.js'
@@ -42,8 +43,9 @@ const carica = () => (file ??= Promise.all(['macchine.json', 'macchine.bin', 'ab
       const gira = q === RUOTA && Math.hypot(P[k * 3 + 1] - y0, z - z0) < (centro?.[3] ?? a[2]) * 1.05
       c.set([q, p[k * 4 + 3] / 10000, gira ? y0 : 0, z0], k * 4)
     }
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(n, 4, true)); g.setAttribute('uv', new THREE.BufferAttribute(t, 2, true)); g.setAttribute('fatto', new THREE.BufferAttribute(c, 4)); g.setIndex(new THREE.BufferAttribute(I, 1))
-    g.addGroup(0, i - vetri, 0); if (vetri) g.addGroup(i - vetri, vetri, 1); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, m.alto / 2, 0), Math.hypot(m.lungo, m.largo, m.alto) / 2 + 0.1); return g
+    const G = (vetri && conGomme({ P, n, t, c, I }, vetri, dentro.find((a) => a.nome === m.nome).cintura - 0.06)) || { P, n, t, c, I }, pieni = G.I.length - vetri
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(G.P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(G.n, 4, true)); g.setAttribute('uv', new THREE.BufferAttribute(G.t, 2, true)); g.setAttribute('fatto', new THREE.BufferAttribute(G.c, 4)); g.setIndex(new THREE.BufferAttribute(G.I, 1))
+    g.addGroup(0, pieni, 0); if (vetri) g.addGroup(pieni, vetri, 1); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, m.alto / 2, 0), Math.hypot(m.lungo, m.largo, m.alto) / 2 + 0.1); return g
   }) }))
   await Promise.all(M.map(async (m) => { const [t, q] = await Promise.all([foglio(m.nome, true), foglio(m.nome + '-dati')]); m.dentro = dentro.find((a) => a.nome === m.nome); m.materiali = materiali(t, q, m.assi, m.ruote, tergi(m), m.dentro, /^(berlina|familiare)$/.test(m.nome), LENTI[m.nome]); m.dentro.materiale = materiaDentro(m.dentro, m.alto, SPECCHIATA, RIFLESSI) })); return M
 }))
@@ -121,14 +123,16 @@ function materiali(tinte, dati, assi, ruote, perni, stanza, fascia, lenti) { // 
           vNd=mat3(modelViewMatrix)*(mat3(instanceMatrix)*vec3(-position.x*1.3,-(position.y-scatola_.x)*1.1,-(position.z-(parabrezza.x+lunotto.x)*.5)*.22)); /* da dentro, verso il centro della cabina: cambia piano da un punto all'altro */ vChe=vec4(fatto.x,neve.x,abs(neve.y),position.x-centroX); vPos=position; vFog=uv;
           vLuci=vec4(position.yz-fatto.zw,moto.z,moto.w-2.*step(1.5,moto.w));`).replace('#include <color_vertex>', '')
       s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-          uniform sampler2D tinte, dati, targhe; uniform vec4 assi; uniform vec3 tergi; uniform float fascia; varying float vBanda; varying vec3 vTin, vPos, vNd; varying vec4 vIn; varying vec4 vChe, vLuci; varying vec2 vFog; float stoffaD=0.; float faroQ=-1.; float fanaleQ=1.; uniform vec3 lenti[2];
+          uniform sampler2D tinte, dati, targhe; uniform vec4 assi; uniform vec3 tergi; uniform float fascia; varying float vBanda; varying vec3 vTin, vPos, vNd; varying vec4 vIn; varying vec4 vChe, vLuci; varying vec2 vFog; float stoffaD=0.; float fugaA=0.; float faroQ=-1.; float fanaleQ=1.; uniform vec3 lenti[2];
           float hA(vec3 p){ p=fract(p*.3183099+.1); p*=17.; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
           float nA(vec3 p){ vec3 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(mix(hA(i),hA(i+vec3(1,0,0)),f.x),mix(hA(i+vec3(0,1,0)),hA(i+vec3(1,1,0)),f.x),f.y),mix(mix(hA(i+vec3(0,0,1)),hA(i+vec3(1,0,1)),f.x),mix(hA(i+vec3(0,1,1)),hA(i+vec3(1,1,1)),f.x),f.y),f.z); }
           /* schizzi di fango: goccioline tonde sparse, ognuna della sua misura */
           float spruzzi(vec3 p){ vec3 i=floor(p), f=fract(p)-.5; float h=hA(i*1.37+3.1); vec3 c=(vec3(h,fract(h*57.3),fract(h*131.7))-.5)*.5; return (1.-smoothstep(.45,1.,length(f-c)/(.07+.19*fract(h*311.7))))*step(.6,fract(h*771.3))*(.45+.55*fract(h*97.1)); }
           ${SPECCHIATA} ${FINESTRE}`)
-        .replace('#include <color_fragment>', `float che=floor(vChe.x+.5), bianco=step(4.5,che), eVetro=(che==1.)?1.:0.; vec3 qA=vPos+vChe.z*31.; float dentroA=(gl_FrontFacing||che>1.5)?0.:1.;
+        .replace('#include <color_fragment>', `float che=floor(vChe.x+.5), bianco=step(4.5,che), eVetro=(che==1.)?1.:0.; vec3 qA=vPos+vChe.z*31.; float dentroA=(gl_FrontFacing||che>1.5||che<-.5)?0.:1.;
           vec4 dA=vec4(texture2D(dati,vFog).rgb,1.); vec3 tA=texture2D(tinte,vFog).rgb; float vernice=che<.5?dA.b:0.; if(fascia>.5&&che==0.&&vernice<.5&&vPos.z<assi.y-.45&&abs(vPos.x)<(max(tA.r,max(tA.g,tA.b))<.16?.66:.47)&&vPos.y>.575&&vPos.y<.785){ vernice=1.; tA=vec3(.52); dA=vec4(.3,0.,1.,1.); }
+          if(che<-.5){ vernice=0.; tA=vec3(.013,.0135,.014); dA=vec4(.58,0.,0.,1.); } // la gomma attorno ai vetri: guarnizioni.js
+          { float vicA=vernice*(1.-smoothstep(5.,14.,length(vViewPosition))); if(vicA>0.){ float qui=dot(tA,vec3(.33)), giro=dot(texture2D(tinte,vFog,3.).rgb,vec3(.33)); fugaA=vicA*smoothstep(.10,.34,(giro-qui)/max(giro,.05)); tA*=1.-.86*fugaA; } } // le fughe di porte e cofani: nel foglio sono righe appena più scure
           tA=mix(tA,tA*vTin*1.18,vernice); if(che==0.) tA*=mix(.75,1.,vernice); if(che==0.&&vPos.y>scatola_.x+.03&&vPos.z<parabrezza.x+(dentroA>.5?.25:vIn.w>.5?.06:0.)&&vPos.z>min(lunotto.x,lunotto.z)-.05){ vec3 nO=cross(dFdx(vPos),dFdy(vPos)); if(dentroA>.5||(vIn.w>.5&&abs(vPos.x)<scatola_.z+.03)||dot(nO,vec3(vPos.x*1.6,vPos.y-scatola_.x,0.))<0.){ vec3 cE=normalize(vec3(vPos.x*1.3,(vPos.y-scatola_.x)*1.1,(vPos.z-(parabrezza.x+lunotto.x)*.5)*.22)); stoffaD=1.; float suA=smoothstep(.50,.78,cE.y), lA=length(fwidth(vPos)); mat3 storta=mat3(.36,.48,-.8,-.8,.6,0.,.48,.64,.6); vec3 pF=storta*vPos; /* feltro: tre grane girate fra loro, ognuna sparisce prima di sfarfallare */
             float feltro=(nA(pF*140.)-.5)*.035*smoothstep(.008,.002,lA)+(nA(pF.zxy*430.)-.5)*.10*smoothstep(.0026,.0008,lA)+(nA(pF.yzx*1100.)-.5)*.24*smoothstep(.0011,.0004,lA);
             tA=mix(vec3(.30,.297,.29),vec3(.43,.425,.41),suA)*(1.+feltro)*mix(.62+.38*smoothstep(scatola_.x+.02,scatola_.x+.26,vPos.y),.72+.28*smoothstep(scatola_.z,scatola_.z-.22,abs(vPos.x)),suA); vernice=0.; dA=vec4(.95,0.,0.,1.); dentroA=0.; } } // il cielo di stoffa e i montanti, dalla parte di chi sta dentro
@@ -197,7 +201,7 @@ function materiali(tinte, dati, assi, ruote, perni, stanza, fascia, lenti) { // 
         .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n if(stoffaD>.5) normal=normalize(mix(normal,normalize(vNd),.9));')
         .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
           if(che==3.&&vLuci.z>0.){ float bi=min(tA.r,min(tA.g,tA.b)), ro=max(0.,tA.r-tA.g*1.6); totalEmissiveRadiance+=vPos.z>0.?(faroQ>=0.?vec3(1.,.95,.85)*faroQ*(1.2+7.*pow(max(0.,-normalize(vPos-vIn.xyz).z),6.)):vec3(1.,.93,.80)*bi*(.25+.9*bi))*vLuci.z*(1.-.45*sale):vec3(1.,.03,.02)*ro*fanaleQ*(1.2+5.*vLuci.w)*vLuci.z; }`)
-        .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\nmaterial.clearcoat*=max(vernice*.85,max(eVetro,che==3.?.8:0.))*(1.-min(1.,sale*1.35))*(1.-dentroA)*(1.-bianco); material.clearcoatRoughness=clamp(.03+vernice*.012+.6*sale+.03*n2*(1.-vernice*.6),.03,.7); material.clearcoatF0=mix(material.clearcoatF0,vec3(.058),vernice);')
+        .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\nmaterial.clearcoat*=max(vernice*.85,max(eVetro,che==3.?.8:0.))*(1.-min(1.,sale*1.35))*(1.-dentroA)*(1.-bianco)*(1.-.9*fugaA); material.clearcoatRoughness=clamp(.03+vernice*.012+.6*sale+.03*n2*(1.-vernice*.6),.03,.7); material.clearcoatF0=mix(material.clearcoatF0,vec3(.058),vernice);')
         .replace('#include <lights_fragment_maps>', '#include <lights_fragment_maps>\n#if defined( RE_IndirectSpecular )\n clearcoatRadiance=specchiata(clearcoatRadiance,geometryViewDir,geometryClearcoatNormal,eVetro>.5?.0:material.clearcoatRoughness); if(dA.g>.6&&che<2.5){ radiance=specchiata(radiance,geometryViewDir,normal,material.roughness); radiance=mix(radiance,vec3(dot(radiance,vec3(.3,.5,.2))),.6); } \n#endif')
       if (vetri) s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `float dietroV=smoothstep(scatola_.w+.05,scatola_.w-.05,vPos.z), velo=mix(mix(.07,fract(vChe.z*5.31)>.62?.74:.2,dietroV),.92,sale); vec3 spec_=(clearcoatSpecularDirect+clearcoatSpecularIndirect)*material.clearcoat*2.; float rifl=clamp(dot(spec_,vec3(.33))*.6,0.,.9); diffuseColor.a=velo+(1.-velo)*rifl; outgoingLight=(totalDiffuse*velo+spec_)/max(diffuseColor.a,.02);\n#include <opaque_fragment>`)
     }
