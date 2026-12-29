@@ -37,10 +37,14 @@ function distanza(guanti, attacco, lato) {
   }
   return minimo*1000
 }
-function misura(g, peso, lod) {
-  const delta = g.morphAttributes.position[FERMO.allaccia-1]
-  const pos = Array.from(g.userData.zone, (_, i) => new Vector3().fromBufferAttribute(g.attributes.position,i)
-    .addScaledVector(new Vector3().fromBufferAttribute(delta,i),peso))
+export function misura(g, peso, lod) {
+  const pesi=typeof peso==='number' ? [[FERMO.allaccia-1,peso]] : Array.from(peso.entries()).filter(([,k])=>k!==0)
+  const d=new Vector3()
+  const pos=Array.from(g.userData.zone,(_,i)=>{
+    const v=new Vector3().fromBufferAttribute(g.attributes.position,i)
+    for(const [j,k] of pesi)v.addScaledVector(d.fromBufferAttribute(g.morphAttributes.position[j],i),k)
+    return v
+  })
   const parti = {}
   for (let k = 0; k < g.index.count; k += 3) {
     const i = g.index.getX(k), zona = g.userData.zone[i] >> 6
@@ -58,7 +62,7 @@ function misura(g, peso, lod) {
     gambe: incroci(arti,parti[gamba]), scarpe: incroci(arti,parti[scarpa]),
     attacchi: incroci(arti,parti[tavola]), testa: incroci(arti,testa),
     mani: incroci(arti.filter(f=>f[0].x>0),arti.filter(f=>f[0].x<0)),
-    contatti: lod === 0 && peso === 1 ? [1,-1].map(l => distanza(mani,parti[tavola],l)) : [],
+    contatti: lod === 0 && (peso === 1 || typeof peso !== "number") ? [1,-1].map(l => distanza(mani,parti[tavola],l)) : [],
     tavola: quota(tavola), piano: quota(tavola,1), seduta: quota(gamba), orlo: quota(busto)
   }
 }
@@ -70,7 +74,7 @@ for (const i of [0,1]) {
   const centro = new Vector3(0,-.13,.03).applyQuaternion(f.q).add(f.p)
   assert(centro.distanceTo(J.tavola.p.clone().setX(i ? -.27 : .27)) < 1e-6)
 }
-for (const id of [8,9]) for (const lod of [0,1,2]) {
+if(import.meta.main)for (const id of [8,9]) for (const lod of [0,1,2]) {
   const g = modella('fermo',id,lod)
   for (const peso of [.25,.5,.75,.9,.96,1]) {
     const m = misura(g,peso,lod)

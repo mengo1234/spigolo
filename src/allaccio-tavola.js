@@ -14,7 +14,7 @@ export function allaccioTavola({ V, inclina, euler, mano, SUOLA, PIEDI_TAVOLA })
     ...inclina(50), anca: V(0, 0.068, -0.36), piedi,
     ginocchia: [V(0.5, 1, 0.2), V(-0.5, 1, 0.2)],
     // Gomiti in avanti sopra le ginocchia, guanti sulla cinghia interna.
-    braccia: [0, 1].map(i => mano(i, 0.17, 0.21, 0.42, [0, 1, 1])),
+    braccia: [0, 1].map(i => mano(i, 0.17, i ? 0.2085 : 0.21, 0.42, [0, 1, 1])),
     testa: [0.62, 0, 0], senzaZaino: false,
     rifinisci: J => (J.tavola = { p: centro, q: inclinazione.clone().multiply(euler(0, -Math.PI / 2, 0)) }),
   }

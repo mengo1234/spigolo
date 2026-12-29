@@ -35,7 +35,8 @@ for(const [tipo,seme] of [['sciatrice',304],['piumino',12],['divisa',5]])
   vista(tipo+'-fianco',tipo,seme,'destra',1.15,58,21,'tasca')
 
 // Confronto isolato con la stessa sciatrice e gli stessi modelli di partenza.
-const postura=process.env.POSTURA==='1'
+const allaccio=process.env.ALLACCIO==='1'
+const postura=allaccio || process.env.POSTURA==='1'
 if(postura){
   viste.length=0
   function scatto(nome,corpo,mossa,peso,l,az,y,fermo=false){
@@ -59,7 +60,14 @@ if(postura){
       for(const l of [0,1,2])scatto('caduta-'+corpo+'-'+m+'-'+l,corpo,m,1,l,-35,.53)
     }
   }
-  for(const m of [1,6])for(const l of [0,1,2])
+  if(allaccio){
+    viste.length=0
+    for(const az of [65,-65,155])for(const l of [0,1,2])scatto('tavola-'+az+'-'+l,8,6,1,l,az,.66,true)
+    for(let i=0;i<90;i++){
+      scatto('chiusura-'+i,8,6,1,0,65,.77,true)
+      viste.at(-1).fotogramma=i
+    }
+  }else for(const m of [1,6])for(const l of [0,1,2])
     scatto('allaccio-'+m+'-'+l,8,m,1,l,65,.66,true)
 }
 
@@ -171,6 +179,15 @@ async function prepara(v){
       w.fill(0)
       w[v.mossa-1]=v.peso
       if(v.da) w[v.da-1]=1-v.peso
+      if(v.fotogramma!==undefined){
+        if(!v.fotogramma)window.regiaTavola={i:v.seme,liv:1,fai:'allaccia',tavola:true,stato:'fermo',
+          pesi:new Float32Array(w.length+1),maglie:Array.from({length:3},()=>({morphTargetInfluences:new Float32Array(w.length)}))}
+        const n=window.regiaTavola
+        if(v.fotogramma===60)n.fai='guarda'
+        A.muoviFermo(n,1/30)
+        for(let i=0;i<w.length;i++)w[i]=n.maglie[0].morphTargetInfluences[i]
+        if(!w.every(Number.isFinite) || (v.fotogramma<60 && n.pose.nome!=='scarponi'))throw Error('Regia inattesa '+v.nome)
+      }
     }else o.morphTargetInfluences[2]=.35
     S.s.add(o)
     window.bancoZip={o,s:S.s,r:S.r,c:S.c,S}
@@ -300,13 +317,14 @@ async function scatta(v,mira,prima){
       copertura=pieni/(128*128)
       if(copertura<.80) throw Error('Macro incompleta '+v.nome+' copertura '+copertura)
     }
-    const png=r.domElement.toDataURL('image/png').split(',')[1]
-    if(!visto || !png?.startsWith('iVBOR')) throw Error('Persona o quadro assente '+v.nome)
+    const film=v.fotogramma!==undefined
+    const png=r.domElement.toDataURL(film?'image/jpeg':'image/png',.96).split(',')[1]
+    if(!visto || !png?.startsWith(film?'/9j/':'iVBOR')) throw Error('Persona o quadro assente '+v.nome)
     for(let i=0;i<2000 && !gl.getQueryParameter(query,gl.QUERY_RESULT_AVAILABLE);i++)
       await new Promise(ok=>setTimeout(ok,10))
     if(gl.isContextLost() || !gl.getQueryParameter(query,gl.QUERY_RESULT_AVAILABLE) ||
       !gl.getQueryParameter(query,gl.QUERY_RESULT)) throw Error('Nessun campione visibile '+v.nome)
-    return {png,copertura,terreno,mira:bersaglio,centro:mira,camera:c.matrixWorld.toArray(),proiezione:c.projectionMatrix.toArray(),
+    return {png,copertura,terreno,pesi:film?Array.from(o.morphTargetInfluences):null,mira:bersaglio,centro:mira,camera:c.matrixWorld.toArray(),proiezione:c.projectionMatrix.toArray(),
       triangoli:o.geometry.index.count/3}
   } finally {
     o.onBeforeRender=inizio
@@ -323,8 +341,9 @@ async function confronta(a,b,dir){
   mkdirSync(dir)
   const salva=(nome,dati)=>writeFileSync(join(dir,nome),dati,{flag:'wx'})
   const campioni=process.env.SOLO_MACRO==='1'?viste.filter(v=>v.macro):viste
-  assert(campioni.length===(postura?66:process.env.SOLO_MACRO==='1'?7:23))
+  assert(campioni.length===(allaccio?99:postura?66:process.env.SOLO_MACRO==='1'?7:23))
   const risultati={prima:{},dopo:{}}
+  if(allaccio)mkdirSync(join(dir,'sequenze'))
   for(const [fase,porta] of [['prima',a],['dopo',b]]){
     const browser=await puppeteer.launch({executablePath:process.env.CHROME,headless:true,
       protocolTimeout:300000,args:['--use-angle='+(process.env.ANGOLO??'swiftshader'),
@@ -357,8 +376,18 @@ async function confronta(a,b,dir){
             assert.deepEqual(dati.camera,riferimento.camera)
             assert.deepEqual(dati.proiezione,riferimento.proiezione)
           }
-          salva(fase+'-'+v.nome+'.png',Buffer.from(png,'base64'))
+          const nome=fase+'-'+v.nome
+          salva(v.fotogramma===undefined?nome+'.png':'sequenze/'+nome+'.jpg',Buffer.from(png,'base64'))
           risultati[fase][v.nome]=dati
+        }
+        if(allaccio && fase==='dopo'){
+          const {affianca}=await import('./mondo-video.mjs')
+          const serie=campioni.filter(v=>v.fotogramma!==undefined).map(v=>{
+            const file=f=>join(dir,'sequenze',f+'-'+v.nome+'.jpg')
+            return {prima:file('prima'),dopo:file('dopo'),titolo:'Tavola · allaccio e ripartenza'}
+          })
+          assert.equal(serie.length,90)
+          await affianca(page,serie,join(dir,'allaccio.ivf'),30)
         }
         await page.close()
       }
@@ -367,7 +396,7 @@ async function confronta(a,b,dir){
   salva('viste.json',JSON.stringify({viste:campioni,risultati},null,2))
   salva('confronto.html','<!doctype html><html lang="it"><meta charset="utf-8"><title>Zip e divise NPC</title>'+
     '<style>body{background:#141a20;color:white;font:16px system-ui;margin:2vw}img{width:48vw}h2{font-size:18px}</style>'+
-    '<h1>Prima a sinistra · Dopo a destra</h1>'+campioni.map(v=>'<h2>'+v.nome+' · '+v.d+' m · '+v.mossa+'</h2>'+
+    '<h1>Prima a sinistra · Dopo a destra</h1>'+campioni.filter(v=>v.fotogramma===undefined).map(v=>'<h2>'+v.nome+' · '+v.d+' m · '+v.mossa+'</h2>'+
       ['prima','dopo'].map(f=>'<a href="'+f+'-'+v.nome+'.png"><img loading="lazy" alt="'+f+'" src="'+f+'-'+v.nome+'.png"></a>').join('')).join('')+'</html>')
 }
 await controllo()
