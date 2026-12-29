@@ -19,18 +19,14 @@
 @media (orientation: landscape) and (max-height: 520px) { .quadro { padding-top: 6px; width: 56vw } .quadro h2 { font-size: 28px } #impoVia { width: 42px; height: 42px } .quadro nav { margin: 4px 0 0 } .quadro nav button { min-height: 36px; font-size: 16px } .opz { min-height: 46px } .opz :is(.meno, .piu) { height: 44px } }
 /* l'ingranaggio in copertina: piccolo, in un angolo */
 #impoCasa { min-height: 0; padding: 0; position: absolute; z-index: 3; top: calc(12px + var(--su, 0px)); right: calc(12px + var(--dx, 0px)); width: 46px; height: 46px; display: grid; place-items: center; color: #fff; border-radius: 50%; background: rgba(15, 21, 31, .5) } #impoCasa .ico { width: 24px; height: 24px } .aScuola #impoCasa { display: none }
-#pausaImpo { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; font-size: 24px; color: var(--tenue) } #pausaImpo .ico { width: 24px; height: 24px }
+ 
 /* la montagna si sposta nella parte libera: chi scia si vede mentre si sceglie la grafica */
 @media (orientation: portrait) { [data-schermo=impostazioni] #pista { translate: 0 -36vh } } @media (orientation: landscape) { [data-schermo=impostazioni] #pista { translate: calc(min(560px, 60vw) / -2) 0 } }
 @media (orientation: portrait) and (max-width: 699px) { #cartina .tasti button { flex: 1 1 0; min-width: 0 } }
 .righe dl { margin: 10px 0 0 } .righe dt { font: 700 19px/1.1 var(--t); color: var(--brace) } .righe dd { margin: 2px 0 13px; font: 500 15px/1.4 var(--c); color: #dfe5ed; user-select: text }
 @media (orientation: portrait) and (max-width: 599px) { .quadro nav .ico { display: none } .quadro nav button { font-size: 17px; padding: 0 } }
 /* la pausa di traverso sul telefono: i tasti piccoli a coppie, così ci sta anche «Rifai la gara» */
-@media (orientation: landscape) and (max-height: 520px) {
-  body #pausa { padding: 8px } body #pausa .scheda, body.leva #pausa .scheda { display: grid; width: min(680px, 100%); grid-template-columns: auto 1fr 1fr; gap: 7px 14px; padding: 8px 26px 6px } body.leva #pausa .scheda { grid-template-columns: 1fr 1fr } body #pausa p:empty, body #pausa #legenda:empty { display: none }
-  body #pausa h2, body.leva #pausa h2 { font-size: 46px } body #pausa p { font-size: 24px } body #pausa .grande, body.leva #pausa .grande { min-height: 66px; font-size: 38px }
-  body #pausa .scheda > :not(.gesto) { grid-column: -3 / -1 } body #pausa .scheda > :is(#ricomincia, #pausaImpo) { grid-column: -3 / -2 } body #pausa .scheda > :is(#finisci, #ricomincia:not([hidden]) + #pausaScelta) { grid-column: -2 / -1 } body #pausa .scheda > #finisci { font-size: 24px }
-}
+
 /* la prova della scheda: una barra per livello, quella giusta in arancione */
 .scheda-prova { display: grid; gap: 9px; padding: 14px 0 0 } .scheda-prova .ora { font: 700 25px/1.1 var(--t) } .scheda-prova small { font: 500 14px/1.3 var(--c); color: #aab6c6 }
 .scheda-prova .barra { height: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--brace) calc(var(--k, 0) * 100%), rgba(255, 255, 255, .16) 0) }
