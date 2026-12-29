@@ -144,10 +144,22 @@ if (!versione) {
     for(const angolo of completa ? angoli : [-65,65]) viste.push({tipo,...posa,angolo})
   }
   assert.equal(viste.length,142)
+  // La sezione centrale può essere regolare mentre il profilo visibile
+  // a tre quarti resta spigoloso. Ripeti i gesti a 20 cm sotto due luci.
+  if(process.env.PROFILO_VICINO==='1'){
+    const vicine=viste.filter(v=>['riposo','m-1','u-1','sorride-35'].includes(v.nome)
+      && [-90,-65,0,65,90].includes(v.angolo))
+    assert.equal(vicine.length,40)
+    for(const luce of ['radente','controluce'])for(const v of vicine)
+      viste.push({...v,luce,zoom:1.4})
+    assert.equal(viste.length,222)
+  }
+  const nomeFile=v=>[v.tipo,v.nome,v.angolo,...(v.luce?[v.luce,'20cm']:[])].join('-')
+  assert.equal(new Set(viste.map(nomeFile)).size,viste.length)
   console.log(versione,viste.length,'viste')
-  if(versione!=='secco')await riprese(viste)
+  if(versione!=='secco')await riprese(viste,nomeFile)
 }
-async function riprese(viste) {
+async function riprese(viste,nomeFile) {
   assert(process.platform==='darwin' && process.env.CHROME)
   const {default:puppeteer}=await import('puppeteer-core')
   const browser=await puppeteer.launch({executablePath:process.env.CHROME,headless:true,
@@ -165,8 +177,8 @@ async function riprese(viste) {
         await pagina.evaluate(id=>studio.carica(id),vista.tipo)
         ultimo=vista.tipo
       }
-      const {dati,jpg,png}=await pagina.evaluate(({nome,pesi,angolo})=>{
-        const dati=studio.disegna({parte:'bocca',luce:'interno',zoom:1,angolo,gesto:nome,frame:0,pesi})
+      const {dati,jpg,png}=await pagina.evaluate(({nome,pesi,angolo,luce='interno',zoom=1})=>{
+        const dati=studio.disegna({parte:'bocca',luce,zoom,angolo,gesto:nome,frame:0,pesi})
         const canvas=document.querySelector('canvas')
         // Conserva il centro senza compressione con perdita per distinguere aliasing e artefatti JPEG.
         const ritaglio=document.createElement('canvas')
@@ -179,7 +191,10 @@ async function riprese(viste) {
       assert.equal(dati.angolo,vista.angolo)
       assert.equal(dati.gesto,vista.nome)
       assert.equal(dati.parte,'bocca')
-      assert.equal(dati.luce,'interno')
+      assert.equal(dati.luce,vista.luce??'interno')
+      assert.equal(dati.zoom,vista.zoom??1)
+      const distanza=Math.hypot(...dati.camera.map((x,i)=>x-dati.mira[i]))
+      assert(Math.abs(distanza-(vista.luce ? .20 : .28))<1e-6,'distanza camera')
       assert.equal(dati.frame,0)
       for(const punto of [dati.mira,dati.camera]) {
         assert.equal(punto.length,3)
@@ -187,9 +202,9 @@ async function riprese(viste) {
       }
       vista.camera=dati.camera
       vista.mira=dati.mira
-      writeFileSync(dir+'/'+[vista.tipo,vista.nome,vista.angolo].join('-')+'.png',Buffer.from(png,'base64'))
+      writeFileSync(dir+'/'+nomeFile(vista)+'.png',Buffer.from(png,'base64'))
       assert.deepEqual(dati.morfologia,vista.pesi)
-      writeFileSync(dir+'/'+[vista.tipo,vista.nome,vista.angolo].join('-')+'.jpg',Buffer.from(jpg,'base64'))
+      writeFileSync(dir+'/'+nomeFile(vista)+'.jpg',Buffer.from(jpg,'base64'))
     }
     writeFileSync(dir+'/viste.json',JSON.stringify(viste,null,2))
   } finally {await browser.close()}

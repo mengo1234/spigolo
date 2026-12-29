@@ -20,8 +20,11 @@ for (const base of ['tu','maestro']) {
   const n=orig.attributes.position.count, facce=orig.index.count
   orig.morphAttributes.position=[]
   arrotondaLabbra(orig)
-  assert.equal(orig.attributes.position.count,n+193)
-  assert.equal(orig.index.count,facce+208*3)
+  // La sezione mediana aggiunge sette vertici sui lati interni e
+  // divide due facce per lato, oltre al bordo e alla parete orale.
+  const medi=7
+  assert.equal(orig.attributes.position.count,n+193+medi)
+  assert.equal(orig.index.count,facce+(208+2*medi)*3)
   conBocca({atleta:{gruppo:scene}},base)
   const g=head.geometry,{position:P,uv:U}=g.attributes,T=g.morphAttributes.position[MOSSE.palpebre],I=g.index.array
 
