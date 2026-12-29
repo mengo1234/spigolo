@@ -17,7 +17,7 @@ export function accanto(p, giro, d, fuori = 0.44) {
 }
 
 export class Mani {
-  constructor(R) { this.R = R; this.k = 0; this.T = [0, 1].map(() => ({ k: 0, p: V(), asse: V(0, 1, 0), polo: V(), presa: 'sbarra' })); this.mira = [V(), V()]; this.asse = [V(), V()]; this.alza = 0; this.resta = { ...TEMPO }; this.stretta = [0, 0]; this.dove = V() }
+  constructor(R) { this.R = R; this.k = 0; this.T = [0, 1].map(() => ({ k: 0, p: V(), asse: V(0, 1, 0), polo: V(), presa: 'sbarra' })); this.mira = [V(), V()]; this.asse = [V(), V()]; this.alza = this.gira = 0; this.resta = { ...TEMPO }; this.stretta = [0, 0]; this.dove = V() }
   /** Una volta sola per chi scia: dopo, d.vesti e d.regia passano anche di qui. I segni degli altri si copiano, se no ci si avvolgerebbe a vicenda all'infinito. */
   aggancia(d) {
     if (d.vesti && !d.vesti.montagna) { const prima = d.vesti; d.vesti = Object.assign((p) => { prima(p); this.vesti(p) }, prima, { montagna: true }) }
@@ -27,7 +27,7 @@ export class Mani {
     const d = k.d; this.d = d; this.aggancia(d); this.nuovo = true; this.scelta = this.scegli(k); this.k = limita(this.k + (this.scelta ? 3.2 : -4) * dt, 0, 1); if (this.scelta) this.che = this.scelta; this.guarda(dt, k)
   }
   scegli(k) {
-    const { R } = this, d = k.d; if (!k.interagisce || d.trick) return null; const B = R.mongolfiera; if (B.tiene && B.fune) return 'fune'
+    const { R } = this, d = k.d; if (d.trick || d.caduta || !k.puoToccare) return null; const B = R.mongolfiera; if (B.tiene && B.fune) return 'fune'; if (!k.interagisce) return null
     const E = R.aereo.E, p = E.pacco; if (!p?.terra || !(E.stato === 'posato' && E.preso > 0 || E.stato === 'aperto' && E.t < 20 && ['tu', 'insieme'].includes(E.chi))) return null; return (d.v ?? 0) < 1.3 && hypot(d.x - p.x, d.z - p.z) < 1.5 ? 'cassa' : null
   }
   /** I due punti da stringere, nel mondo. Sulla cassa l'orlo dal lato di chi apre (la mano segue il coperchio finché si alza); sulla fune un pugno davanti all'altro. */
@@ -53,9 +53,9 @@ export class Mani {
   }
   /** Che cosa c'è da vedere in cielo, e se chi scia può permettersi di alzare lo sguardo. */
   guarda(dt, k) {
-    const E = this.R.aereo.E, d = k.d, M = this.R.M; if (E.id !== this.id) { this.id = E.id; this.resta = { ...TEMPO } } let vuole = 0; const p = E.pacco, w = E.volo, c = (che, x, y, z) => { if (this.resta[che] <= 0 || !inVista(M, d, x, y, z)) return false; const y0 = (d.y ?? M.grezza(d.x, d.z)) + 2.2, e = (y - y0) / (hypot(x - d.x, z - d.z) || 1); this.resta[che] -= dt; vuole = limita(e - (cielo(M, d) - 0.10), 0, OCCHIATA); return true }
+    const E = this.R.aereo.E, d = k.d, M = this.R.M; if (E.id !== this.id) { this.id = E.id; this.resta = { ...TEMPO } } let vuole = 0, lato = 0; const p = E.pacco, w = E.volo, c = (che, x, y, z) => { if (this.resta[che] <= 0 || !inVista(M, d, x, y, z)) return false; const y0 = (d.y ?? M.grezza(d.x, d.z)) + 2.2, e = (y - y0) / (hypot(x - d.x, z - d.z) || 1); this.resta[che] -= dt; vuole = limita(e - (cielo(M, d) - 0.10), 0, OCCHIATA); const g = Math.atan2(x - d.x, d.z - z) - (d.rotta ?? 0), a = Math.atan2(sin(g), cos(g)); lato = Math.sign(a) * limita(abs(a) - 0.36, 0, 0.17); return true }
     if (k.interagisce && (d.v ?? 0) < 17 && !d.trick && !d.piedi) { if (!(p && !p.terra && p.telo > 0.4 && c('telo', p.x, p.y + 7, p.z)) && E.vola && E.s > -300 && E.s < 260 && hypot(w.x - d.x, w.z - d.z) < 520) c('aereo', w.x, w.y, w.z) }
-    this.alza += (vuole - this.alza) * (1 - Math.exp(-dt * (vuole > this.alza ? 1.7 : 1.1))); if (this.alza < 1e-4) this.alza = 0
+    this.alza += (vuole - this.alza) * (1 - Math.exp(-dt * (vuole > this.alza ? 1.7 : 1.1))); if (this.alza < 1e-4) this.alza = 0; this.gira += (lato - this.gira) * (1 - Math.exp(-dt * 1.4)); if (abs(this.gira) < 1e-4) this.gira = 0
   }
-  sguardo(pos, mira) { if (!this.nuovo || !this.alza) return; this.nuovo = false; mira.y += this.alza * hypot(mira.x - pos.x, mira.z - pos.z) }
+  sguardo(pos, mira) { if (!this.nuovo || !this.alza && !this.gira) return; this.nuovo = false; const x = mira.x - pos.x, z = mira.z - pos.z, c = cos(this.gira), s = sin(this.gira); mira.y += this.alza * hypot(x, z); mira.x = pos.x + x * c - z * s; mira.z = pos.z + x * s + z * c }
 }

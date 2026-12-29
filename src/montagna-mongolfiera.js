@@ -64,7 +64,7 @@ export class Mongolfiera {
   mano(k) { const h = R0(this.R.A), d = k.d; return h ? [h.x, h.y, h.z] : [d.x + cos(d.rotta) * 0.35, (d.y ?? this.R.M.altezza(d.x, d.z)) + 1.05, d.z + sin(d.rotta) * 0.35] }
   vai(dt, k, d, g) {
     const { T } = this, resta = T.lunga - this.u, vista = hypot(d.x - this.x, d.z - this.z), c = this.fune.capo(this.oc ??= {}), D = hypot(d.x - c.x, d.z - c.z), lungo = (this.x - d.x) * this.tx + (this.z - d.z) * this.tz; this.lascia = max(0, this.lascia - dt)
-    if (!this.tiene && k.interagisce && !this.lascia && D < PALLONE.presa && (d.v ?? 0) > 0.4) { this.tiene = true; this.tesa = 0.25; this.prese++; this.dici('presa') }
+    if (!this.tiene && k.puoToccare && !d.caduta && !(d.aria > 0.4) && !this.lascia && D < PALLONE.presa && (d.v ?? 0) > 0.4) { this.tiene = true; this.tesa = 0.25; this.prese++; this.dici('presa') }
     let v
     if (this.tiene) {
       const vd = (d.v ?? 0) * (sin(d.rotta ?? 0) * this.tx - cos(d.rotta ?? 0) * this.tz), arrivo = resta < 14 // quanto vai nella sua direzione

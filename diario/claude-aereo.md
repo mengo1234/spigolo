@@ -60,7 +60,7 @@ Il **cielo nero** era solo della prova: la volta segue la camera del gioco e la 
 | E2, E3, E6 atterra, gira, decolla | nuvola di neve buona; aereo da giocattolo, elica solo disco | 6 | aereo rifatto |
 | E4 in sosta | la luce dell'ala è un quadrato rosa | 4 | alone tondo |
 | A5, A5b cassa e telo | polvere e affloscio credibili; il telo steso resta un po' rigido | 7 | cima arrotondata |
-| A6, A7 cassa aperta | assi, cinghie, stemma e doni si leggono; le mani restano sui bastoncini | 6 | chiesto a gesti |
+| A6, A7 cassa aperta | assi, cinghie, stemma e doni si leggono; le mani restavano sui bastoncini | 6 | corretto, vedi sotto |
 | B6, B7, B8 persone | ci sono, una apre col gesto giusto | 7 | — |
 | C1, C2 dagli occhi | aereo visibile ma minuscolo, telo fuori vista | 4 | aperto |
 | E8–E12 mongolfiera | pilota, cesto e fune buoni; chi tiene la fune non la stringe in mano | 7 | aperto |
@@ -74,6 +74,18 @@ Il **cielo nero** era solo della prova: la volta segue la camera del gioco e la 
 | E2, E3 atterra e gira | pale vere che girano, nuvola di neve; ombra a terra finta e sbiadita | 6 | ombra vera entro la carta vicina, sagoma più scura lontano |
 | E13–E15 pallone | si corica e si stende col cesto in piedi; a terra resta gonfio, poche pieghe | 6 | aperto |
 | E1 | una persona col modello semplice passa davanti alla camera: non è di questo tema | — | segnalato alla regia |
+
+## Voti severi alla prova sul PC (`b417494b`, livello media, 32 foto)
+| Foto | Che cosa si vede | Voto | Dopo |
+|---|---|---|---|
+| C1 scendendo, l'aereo | ora si legge subito, col faro acceso; resta piccolo | 6 | limite |
+| C2 scendendo, il telo | la prova lo dà in vista ma nella foto non c'è: era sul bordo | 3 | lo sguardo gira anche di lato (fino a 10°): **non rivisto** |
+| A6b mani sulla cassa | la mano vicina stringe l'orlo, a 5 cm dal punto voluto; l'altra tiene il bastone | 7 | — |
+| E4, E4c, E6 aereo a terra | ombra vera con ali, sci e code | 8 | — |
+| E13–E15 pallone | si corica, si svuota, resta un telo a pieghe | 7 | — |
+| E11, E11b fune | non ancora afferrata; causa più probabile (non misurata nel gioco): un saltello sulle gobbe vietava la presa | — | corretto (`montagna-mongolfiera.js`, `montagna-mani.js`): **non rivisto** |
+
+Le mani passano da `d.vesti` e `p.tiene`, lo sguardo da `d.regia`: `src/montagna-mani.js`, nessun file altrui toccato. Fermo entro 3,6 m dalla cassa, chi scia si accosta da solo di fianco.
 
 ## Misure (Node, rilievo vero, dadi fissi)
 - **Lanci**: 468 partiti con dodici venti (da 0 a 6 m/s liberi, metà con raffiche), 440 posati, 28 rinunce per vento, **0 in zone vietate**. Scarto dalla radura: massimo 1,7 m; colpo massimo 8,4 m/s; dal via al contatto 59 s (mediana); l'aereo sta almeno 72 m sopra la neve sul tratto del lancio.
@@ -100,5 +112,5 @@ Difetti trovati dalle prove e corretti: col vento forte le funi non bastavano e 
 - I modelli nuovi, l'operaio e il giro C della prova non sono mai girati in un browser. Suono e fluidità mai giudicati nel gioco; gesti di chi apre la cassa e vassoio in mano neppure.
 - Il vassoio segue la mano, ma la posa di chi scia non cambia.
 - Il costo misurato è solo di calcolo, su questo PC; quello della scheda grafica e del telefono non è misurato.
-- Chi apre la cassa non la tocca con la mano: la posa di chi scia è di un altro tema. **A gesti**: serve una posa «mano sul coperchio» chiamabile con un punto nel mondo.
+- Le due mani sulla fune e lo sguardo di lato sono provati solo in Node. Il telo entra nell'inquadratura in poco più di metà dei passaggi, l'aereo in più di nove su dieci.
 - Il tessuto del pallone a terra mostra ancora un filo di cuciture aperte da vicino.
