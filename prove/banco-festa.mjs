@@ -22,7 +22,7 @@ let ora = 1e6; export const vero = performance.now.bind(performance); export con
 const no = () => {}
 /** La macchina delle persone senza niente da disegnare. I gruppi che nascono da soli (paese, sentieri) sono subito pronti. */
 export function monta() { const Q = QUALITA.ultra
-  const P = Object.assign(Object.create(Persone.prototype), { Q, mondo: {}, scena: new THREE.Scene(), t: 0, lanciNeve: { passo: no, lascia: () => true }, riparo: { passo: no, gesto: no, pensa: no, nasce: no }, cose: { guarda: no, metti: no, nascondi: no }, orme: { passo: no, piedi: no }, sfuse: { M: {}, passo: no, portaAddosso: no }, schizzi: { passo: no, butta: no }, fumo: { passo: no, sbuffa: no }, ordine: [], conti: [0, 0, 0, 0], coda: [], righe: [], costruisci: no })
+  const P = Object.assign(Object.create(Persone.prototype), { Q, mondo: {}, scena: new THREE.Scene(), t: 0, lanciNeve: { passo: no, lascia: () => true }, riparo: { passo: no, gesto: no, pensa: no, nasce: no }, cose: { guarda: no, metti: no, nascondi: no, lascia: no, prendi: () => ({ v: {} }) }, orme: { passo: no, piedi: no }, sfuse: { M: {}, passo: no, portaAddosso: no }, schizzi: { passo: no, butta: no }, fumo: { passo: no, sbuffa: no }, ordine: [], conti: [0, 0, 0, 0], coda: [], righe: [], costruisci: no })
   P.gruppi = []; P.posaCose = no
   P.gruppo = (o) => { const g = new Gruppo(P, o); o.gente.forEach((d, i) => { const p = new Persona(g, d, d.seme ?? g.seme * 131 + i * 17 + 3); p.riga = i + 200 * P.gruppi.length; p.maglie = [{ geometry: new THREE.BufferGeometry() }, {}]; p.cose = (d.cose ?? []).map(([lato, tipo]) => ({ h: { v: {} }, lato, tipo })); g.gente.push(p) }); g.pronto = true; g.maglia[2] = {}; g.maglia[3] = {}; P.gruppi.push(g); return g }
   return { P }

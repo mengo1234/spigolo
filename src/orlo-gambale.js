@@ -55,4 +55,19 @@ if(position.y<.406 && dot(uOrlo[4],uOrlo[4])>.5){
   float presaOrlo=(1.-smoothstep(.00054,.0045,dot(distOrlo,distOrlo)))*smoothstep(-.075,-.04,hOrlo);
   transformed+=dietroOrlo*presaOrlo*clamp(.007-.87*hOrlo,0.,.037);
 }
+// Il bordo rigido dello scarpone preme sul fianco quando la tibia si
+// inclina di lato e in avanti. La tavola ha il proprio appoggio sopra.
+if(position.y>.216 && position.y<.37 && dot(uOrlo[4],uOrlo[4])<.5){
+  mat3 tibia=mat3(bindMatrixInverse)*mat3(boneMatX);
+  float lato=sign(position.x);
+  float y=position.y;
+  float x=abs(position.x)-.112;
+  float z=position.z;
+  float carico=smoothstep(.30,.52,lato*tibia[0].y)*smoothstep(.20,.42,-tibia[2].y);
+  float fascia=smoothstep(.216,.244,y)*(1.-smoothstep(.266,.304,y));
+  float collare=smoothstep(.226,.301,y)*(1.-smoothstep(.327,.37,y));
+  float laterale=smoothstep(.002,.047,x);
+  float agio=.006*fascia*smoothstep(.0,.034,-z)+.019*collare*carico*laterale;
+  transformed+=tibia*vec3(lato*x,0.,z)*agio/max(.065,length(vec2(x,z)));
+}
 `

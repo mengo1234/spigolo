@@ -166,7 +166,7 @@ function monta(festa, q) {
   const brindisi = S.gente.map((p, i) => (p.fa === 'brinda' ? i : -1)).filter((i) => i >= 0), dentro = (x, z) => Math.abs(x) <= W / 2 + .02 && Math.abs(z) <= D / 2 + .02
   // dove si poggiano i piedi: pedana, palco, neve; chi balla su un tavolo o su una panca resta su quel piano
   const suoloDi = (x, z, p) => { if (p?.d.suolo && p.rif?.stato === 'festa') return p.d.suolo(x, z, p); if (p?.d.sul || p?.d.fa === 'dj' || p?.d.fa === 'fisa') { if (p.rif?.stato === 'festa' && !p.m.giu) return p.d.y ?? 0 } if (p?.d.fa === 'siede' && p.rif?.stato === 'festa') return p.d.y ?? 0; return dentro(x, z) ? 0 : suolo(x, z) }
-  const bolle = new Map(Object.entries(FRASI).map(([k, l]) => [k, l.map((t) => { const f = fumetto(t); f.material.depthTest = true; f.material.sizeAttenuation = false; f.visible = false; G.add(f); return f })]))
+  const bolle = new Map(Object.entries(FRASI).map(([k, l]) => [k, l.map((t) => { const f = fumetto(t); f.material.depthTest = true; f.material.sizeAttenuation = false; f.visible = false; f.userData.bocca = 0.42; G.add(f); return f })]))
   const scena = { G, S, telo, stoffe: F.stoffe, aloni, gente: S.gente, luci: F.luci, lampadine: F.n, bolle, battuta: -1, male, tranquilla, coriandoli: q.grande ? coriandoli(G) : null, mantice, sciTavola: null, fermi: null }
   scena.gruppo = persone.gruppo({
     G, nome: q.nome, gente: S.gente, suolo: suoloDi, ostacoli: S.ostacoli, musica: true, seme: q.nome.length * 7, scene: {
@@ -295,7 +295,7 @@ export class Festa {
       if (dist < 45 && !zitta) this.parole(S, B, b, dist)
     }
     if (S.coriandoli?.vivi > 0) this.cadono(S.coriandoli, dt)
-    for (const due of S.bolle.values()) for (const f of due) if (f.userData.fino > 0) { f.userData.fino -= dt; const k = Math.min(1, 9 / Math.max(1, dist)); f.visible = f.userData.fino > 0 && dist < 30; f.scale.set(.42 * k, .085 * k, 1) } else f.visible = false   // da lontano un fumetto è piccolo, poi sparisce: non copre la festa
+    for (const due of S.bolle.values()) for (const f of due) if (f.userData.fino > 0) { f.userData.fino -= dt; f.visible = f.userData.fino > 0 && dist < 18 } else f.visible = false   // da lontano sparisce: rimpicciolito non si leggeva e copriva la festa
   }
 
   /** Quello che un gruppo fa insieme: brindisi, sci dei bicchierini, mantice, fumo, chi sta male. La chiama il gruppo delle persone. */
