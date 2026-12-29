@@ -3,6 +3,33 @@
 // Solo il disegno: nessun triangolo in più, nessuna posa cambiata. In piedi non fa niente.
 /** Nel vertice, dopo orla(). Vuole capoBase(), cella(), chi e le tre righe della matrice del vertice. */
 export const ACCOSCIATO = /* glsl */`
+// Il punto o del calzone attorno all'anca J: sopra sta col bacino, sotto con la coscia (osso), in mezzo ruota un po' alla volta restando alla stessa distanza dall'anca.
+// sopra: 0 il calzone; se no quanto sta staccato chi lo copre (la giacca). n: la normale a riposo; m: quella girata, tenendo conto di quanto la tela si tende.
+vec3 girAnca(int coscia, vec3 J, vec3 o, vec3 n, float sopra, out vec3 m){
+  int y = int(chi.y + .5); vec3 b0 = osso(0, y, vec3(0.)), c0 = osso(coscia, y, vec3(0.));
+  mat3 B = mat3(osso(0, y, vec3(1., 0., 0.)) - b0, osso(0, y, vec3(0., 1., 0.)) - b0, osso(0, y, vec3(0., 0., 1.)) - b0), C = mat3(osso(coscia, y, vec3(1., 0., 0.)) - c0, osso(coscia, y, vec3(0., 1., 0.)) - c0, osso(coscia, y, vec3(0., 0., 1.)) - c0);
+  mat3 R = transpose(B) * C / max(length(B[1]) * length(C[1]), 1e-6); // la coscia vista dal bacino
+  vec4 q = vec4(R[1][2] - R[2][1], R[2][0] - R[0][2], R[0][1] - R[1][0], 0.); q.w = .5 * sqrt(max(1. + R[0][0] + R[1][1] + R[2][2], 1e-4)); q.xyz /= 4. * q.w;
+  float seno = max(length(q.xyz), 1e-5), th = 2. * atan(seno, q.w); vec3 asse = q.xyz / seno, r = o - J;
+  const float SU = .855, GIU = .60; float u = clamp((SU - o.y) / (SU - GIU), 0., 1.), k = th * u * u * (3. - 2. * u), dk = -th * 6. * u * (1. - u) / (SU - GIU);
+  // la tela tesa stringe; il volume sta in mezzo alla natica e gira verso il fianco: se no è un tubo piegato
+  // a riposo il dietro è una scatola (piatto fino a 10 cm, poi uno spigolo): teso diventa una natica, un ovale col colmo a 8 cm dal centro. Profilo e luce vengono dallo stesso ovale
+  float ax = abs(o.x), pieno = (1. - step(1e-4, sopra)) * smoothstep(.2, 1.6, th) * smoothstep(.22, .55, u) * smoothstep(1., .60, u) * smoothstep(.02, -.095, o.z), v = (ax - .080) / (ax < .080 ? .300 : .135) /* in mezzo la stoffa imbottita fa ponte: il solco è appena accennato */, E = sqrt(max(1. - v * v, .25)), solco = .003 * exp(-ax * ax / .0004);
+  vec3 lungo = asse * dot(asse, r), giro = r - lungo; float raggio = max(length(giro), .05), tondo = length(vec2(o.y - J.y, .100)) * E - solco;
+  r = lungo + giro * ((sopra > 0. ? 1. + sopra / raggio : 1. - .13 * smoothstep(.2, 1.3, k)) * mix(1., tondo / raggio, pieno)); r.x -= sign(o.x) * .13 * (ax - .080) * pieno;
+  vec3 ar = cross(asse, r), sp = ar * dk; float co = cos(k), si = sin(k);
+  n = normalize(mix(n, normalize(vec3(sign(o.x) * (v / E * raggio / (ax < .080 ? .300 : .135) - solco * ax / .0002), 0., -1.)), .85 * pieno));
+  n -= vec3(0., dot(sp, n) / max(1. + sp.y, .25), 0.);
+  m = normalize(B * (n * co + cross(asse, n) * si + asse * dot(asse, n) * (1. - co)));
+  return osso(0, y, J + r * co + ar * si + asse * dot(asse, r) * (1. - co));
+}
+// Le due anche insieme: in mezzo si passa da una all'altra
+vec3 curvaAnca(vec3 o, vec3 n, float sopra, out vec3 m){
+  vec3 n1, n2, q1, q2; float lato = smoothstep(-.05, .05, o.x);
+  if (lato > .001) q1 = girAnca(2, vec3(.0905, .895, 0.), o, n, sopra, n1); if (lato < .999) q2 = girAnca(6, vec3(-.0905, .895, 0.), o, n, sopra, n2);
+  if (lato <= .001) { m = n2; return q2; } if (lato >= .999) { m = n1; return q1; }
+  m = normalize(mix(n2, n1, lato)); return mix(q2, q1, lato);
+}
 void accoscia(vec4 a, vec4 b, vec4 c, inout vec3 nn, inout vec3 t){
   if (chi.w > 63.5 || dot(a, a) < 1e-9) return;
   float z8 = floor(chi.z + .5), strato = z8 > 254.5 ? 9. : capoBase(mod(z8, 16.));
@@ -12,18 +39,18 @@ void accoscia(vec4 a, vec4 b, vec4 c, inout vec3 nn, inout vec3 t){
   vec3 p = position, d = vec3(0.), g = vec3(0.); float is = p.x < 0. ? 1. : 0.;
   if (giacca) {
     if (p.y > 1.02 || abs(p.x) > .30) return;
-    float g0 = cella(212).w, g1 = cella(213).w, anca = smoothstep(.35, 1.45, mix(.5 * (g0 + g1), max(g0, g1), .6)), dietro = smoothstep(.03, -.09, p.z);
-    float tanto = smoothstep(1.0, 1.55, .5 * (g0 + g1)); vec3 av = vec3(cella(0).z, cella(1).z, cella(2).z); float chino = smoothstep(.02, .38, -av.y / max(length(av), 1e-4)); /* il lembo si stacca solo se il bacino è chinato in avanti: a busto dritto è già a posto */
-    d.z = chino * dietro * smoothstep(1.00, .80, p.y) * (anca * .046 + tanto * .030) * (1. - .20 * exp(-p.x * p.x / .0040) * tanto); // il lembo dietro torna ad appoggiarsi al sedere
-    float fondo = smoothstep(.93, .79, p.y), lato = exp(-(p.z + .005) * (p.z + .005) / .0170) * smoothstep(.055, .15, abs(p.x)) * fondo;
-    d.y = anca * (.012 * lato - .009 * dietro * fondo) + tanto * fondo * (.006 * lato + (.064 + .006 * smoothstep(.02, .13, abs(p.x))) * smoothstep(-.03, .06, p.z)); /* davanti l'orlo si ammucchia in grembo: se no pende fra le gambe */ d.x = -sign(p.x) * anca * .014 * lato;
+    float g0 = cella(212).w, g1 = cella(213).w, anca = smoothstep(.35, 1.45, mix(.5 * (g0 + g1), max(g0, g1), .6)), tanto = smoothstep(1.0, 1.55, .5 * (g0 + g1)), fondo = smoothstep(.93, .79, p.y);
+    d.y = tanto * fondo * .064 * smoothstep(-.03, .06, p.z); // davanti l'orlo si ammucchia in grembo: se no pende fra le gambe
     // L'orlo gira tutto sul bacino, non un po' qua e un po' sulle cosce: dove il peso cambiava faceva le punte. Davanti sale a posarsi sulla coscia, calcolando dove passa, e di lato scende morbido.
     float th = max(mix(g1, g0, smoothstep(-.10, .10, p.x)), .8 * min(g0, g1)); th = mix(th, max(g0, g1), .85 * smoothstep(1.95, 2.4, max(g0, g1))); /* seduti a terra sale tutto il davanti: se no spunta sotto la coscia distesa */ float tiene = smoothstep(.45, 1.15, max(g0, g1)) * smoothstep(1.08, .90, p.y);
     if (tiene > .001) {
       float fr = smoothstep(-.01, .15, p.z), sopra = .915 + (.095 - .13 * cos(th)) / max(sin(min(th, 2.2)), .62), cima = .165 + .06 * smoothstep(1.95, 2.5, th), su = cima * tanh(max(sopra - .80, 0.) / cima) * fr * smoothstep(.45, 1.15, th);
       float s = clamp((p.y - .80) / .32, 0., 1.), ramo = (1. - s) * (1. - s) * (1. + s);
-      vec3 q = p; q.x *= 1. + .05 * fondo - .11 * lato * ramo * smoothstep(.9, 1.6, max(g0, g1)); q.y += su * ramo + .040 * lato * ramo * (1. - fr) * smoothstep(.9, 1.5, th); q.z += (d.z) - su * .10 * ramo; q.y += .075 * smoothstep(2.45, 2.85, max(g0, g1)) * smoothstep(-.02, .05, p.z) * smoothstep(.93, .80, p.y); /* gamba tutta al petto: la punta davanti usciva dietro la coscia */ q.y += .070 * smoothstep(1.95, 2.4, max(g0, g1)) * smoothstep(1.35, 2., min(g0, g1)) * exp(-(p.z + .040) * (p.z + .040) / .0060) * smoothstep(.09, .145, abs(p.x)) * ramo; q.y += .034 * smoothstep(1.65, 2.2, min(g0, g1)) * smoothstep(.15, .07, abs(p.x)) * smoothstep(.02, -.06, p.z) * ramo; /* seduti, l'angolo dell'orlo sul fianco non buca i calzoni */ { float sotto = smoothstep(.875, .79, p.y) * smoothstep(.07, -.10, p.z); q.z += .010 * sotto * chino; q.y += .021 * sotto * sotto * ramo * chino; } /* dietro l'elastico gira sotto il sedere: dritto faceva una punta */
+      // ogni giacca ha il suo orlo: piegati si raccoglie per tutte attorno a quota .80, sui fianchi un po' di più, se no ci pende una punta
+      float corsa = .050 - .024 * smoothstep(.10, .17, abs(p.x)) * smoothstep(-.09, -.03, p.z), alto = mix(p.y, p.y < .85 ? .85 - corsa * tanh((.85 - p.y) / corsa) : p.y, smoothstep(.75, 1.45, max(g0, g1)));
+      vec3 q = p; q.y = mix(alto, p.y, smoothstep(.04, .12, p.z)); q.x *= 1. + .05 * fondo * fr; q.y += su * ramo; q.z -= su * .10 * ramo; q.y += .075 * smoothstep(2.45, 2.85, max(g0, g1)) * smoothstep(-.02, .05, p.z) * smoothstep(.93, .80, p.y); // gamba tutta al petto: la punta davanti usciva dietro la coscia
       vec3 qo = osso(0, int(chi.y + .5), q), o0 = osso(0, int(chi.y + .5), vec3(0.)), nq = osso(0, int(chi.y + .5), normalize(normal.xyz)) - o0, mo = cella(216).xyz * .4;
+      if (fr < .999) { vec3 mc, qc = curvaAnca(vec3(p.x, alto, p.z), normalize(normal.xyz), .007 * tanto * fondo + 2e-4, mc); qo = mix(qc, qo, fr); nq = mix(mc, normalize(nq), fr); } // dietro e di fianco l'orlo segue la stessa curva dei calzoni: a riposo li copre senza toccarli, quindi li copre anche piegati
       t = mix(t, qo + mo * min(1., .012 / max(length(mo), 1e-5)) * ramo, tiene); nn = normalize(mix(normalize(nn), nq, tiene)); return;
     }
   } else {
@@ -38,12 +65,8 @@ void accoscia(vec4 a, vec4 b, vec4 c, inout vec3 nn, inout vec3 t){
     float q = (p.y - .372) / .052; d.z += k * di * .013 * exp(-q * q);
     // sedere: due glutei tondi col solco in mezzo, e il cavallo che sale fra le cosce invece di fare un ponte piatto
     float ax = abs(p.x), s = (p.y - .775) / .095, es = exp(-s * s), dietro = smoothstep(.0, -.06, p.z), lobo = (ax - .090) / .052, el = exp(-lobo * lobo), solco = exp(-ax * ax / .0011);
-    d.z += anca * dietro * es * (.013 * solco - .027 * el); g.x += anca * dietro * es * sign(p.x) * (.013 * solco * 2. * ax / .0011 - .021 * el * 2. * lobo / .052);
+    d.z += anca * dietro * es * (.004 * solco - .006 * el); g.x += anca * dietro * es * sign(p.x) * (.004 * solco * 2. * ax / .0011 - .005 * el * 2. * lobo / .052);
     d.z += anca * smoothstep(.04, -.04, p.z) * (.022 * smoothstep(.855, .90, p.y) + .026 * smoothstep(.785, .855, p.y)); // la cintola sotto la giacca rientra: non deve toccarla da dentro
-    // sotto il gluteo la coscia riparte più stretta: la piega che c'è in chi si siede
-    float pg = (p.y - .640) / .034; d.z += anca * dietro * .010 * exp(-pg * pg) * smoothstep(.02, .07, ax);
-    // e il dietro della coscia è tondo: senza questo, vista da dietro, fa una punta
-    float cr = (ax - .112) / .034, cy = (p.y - .690) / .075; d.z += anca * dietro * .020 * exp(-cr * cr - cy * cy); g.x += anca * dietro * sign(p.x) * .020 * exp(-cr * cr - cy * cy) * 2. * cr / .034;
   }
   t += vec3(dot(a.xyz, d), dot(b.xyz, d), dot(c.xyz, d));
   if (calzone && p.y > .84) { // la cintola resta tutta sul bacino e rientra: a coscia alzata una parte la seguiva e sbucava a scheggia fra giacca e gamba
@@ -55,19 +78,14 @@ void accoscia(vec4 a, vec4 b, vec4 c, inout vec3 nn, inout vec3 t){
   }
   if (calzone && p.y > .62) { // coscia al petto (chi è finito a terra): il sedere resta sul bacino, se no gira via con la gamba e da dietro si vede dentro la giacca
     float su = smoothstep(1.95, 2.45, max(cella(212).w, cella(213).w)) * mix(smoothstep(.76, .90, p.y), smoothstep(.66, .80, p.y), smoothstep(.075, -.02, p.z));
-    if (su > .001) { vec3 q = p; q.xz *= 1. - .22 * smoothstep(.80, .90, p.y); q.z -= .012 * smoothstep(.95, .80, p.y); { float due = smoothstep(1.35, 2., min(cella(212).w, cella(213).w)) /* solo con tutte e due le cosce al petto */, alto = due * smoothstep(.71, .83, p.y), fianco = smoothstep(.07, .165, abs(p.x)); q.z += (.080 + .030 * smoothstep(.03, .08, abs(p.x))) * smoothstep(.05, -.07, p.z) * alto; q.x *= 1. - (.14 + .16 * fianco) * alto; q.y += due * (.004 + .072 * fianco) * smoothstep(.87, .75, p.y); } /* il dietro sale dentro la giacca: se no l'orlo spuntava fuori come una coppa vuota */ t = mix(t, osso(0, int(chi.y + .5), q), su); }
+    if (su > .001) { vec3 q = p; q.xz *= 1. - .22 * smoothstep(.80, .90, p.y); q.z -= .012 * smoothstep(.95, .80, p.y); t = mix(t, osso(0, int(chi.y + .5), q), su); }
     float cav = smoothstep(1.95, 2.45, max(cella(212).w, cella(213).w)) * smoothstep(-.06, .08, p.z) * smoothstep(.24, .05, abs(p.x)) * smoothstep(.66, .84, p.y); // il cavallo davanti rientra fra le cosce: se no pende sotto a grinze
     if (cav > .001) t = mix(t, osso(0, int(chi.y + .5), vec3(p.x * .95, p.y + .03, p.z * .55)), .7 * cav);
   }
-  if (calzone && p.y > .50 && p.y < .92) { // sedere e dietro coscia: fra bacino e coscia la stoffa tagliava dritto e la natica si sgonfiava a punta. Ogni punto resta lontano dall'anca quanto a riposo: la piega è tonda
-    float tondo = smoothstep(1.65, 2.2, min(cella(212).w, cella(213).w)) * smoothstep(.01, -.055, p.z) * smoothstep(.50, .60, p.y) * smoothstep(.79, .71, p.y) * smoothstep(.015, .075, abs(p.x)) * smoothstep(.195, .125, abs(p.x));
-    if (tondo > .001) {
-      int riga = int(chi.y + .5), coscia = is > .5 ? 6 : 2; // R_Thigh, L_Thigh
-      vec3 h = vec3(clamp(p.x, -.10, .10), .80, .0), H = osso(0, riga, h), v = t - H, sotto = normalize(osso(coscia, riga, vec3(0., 0., -1.)) - osso(coscia, riga, vec3(0.))); float misura = length(osso(0, riga, h + vec3(0., .1, 0.)) - H) / .1;
-      float manca = max(.092 * misura - dot(v, sotto), 0.) * exp(-pow((p.y - .695) / .075, 2.)); // la natica pende sotto la coscia piegata, non sporge indietro
-      t += sotto * manca * tondo; nn = normalize(mix(normalize(nn), normalize(v / max(length(v), 1e-4) + sotto), .5 * tondo));
-    }
-  }
   if (abs(g.y) + abs(g.x) > 1e-4) nn = normalize(normalize(nn) - normalize(vec3(a.y, b.y, c.y)) * g.y * .8 - normalize(vec3(a.x, b.x, c.x)) * g.x * .8);
+  if (calzone && p.y > .46) { // il sedere: una curva vera attorno all'anca, non la media fra bacino e coscia, che lo schiacciava e faceva punte
+    float th = max(cella(212).w, cella(213).w), w = smoothstep(.30, .85, th) * smoothstep(.46, .58, p.y) * smoothstep(.055, -.015, p.z);
+    if (w > .001) { vec3 m, q = curvaAnca(p + d, normalize(normalize(normal.xyz) - vec3(g.x, g.y, 0.) * .8), 0., m); t = mix(t, q, w); nn = normalize(mix(normalize(nn), m, w)); }
+  }
 }
 `
