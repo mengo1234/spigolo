@@ -100,6 +100,13 @@ function ombra(m, uFuori, chiave, bagnato) {
   m.customProgramCacheKey = () => chiave; m.needsUpdate = true
 }
 
+/** I denti di chi gioca hanno già la loro ombra (conBocca in volti.js), ma in fondo arrivava al nero: lo stesso minimo di rosso scuro degli altri. */
+function fondo(m, uFuori) {
+  const era = m.onBeforeCompile
+  m.onBeforeCompile = (s, r) => { era?.call(m, s, r); s.uniforms.uFuori = uFuori; s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uFuori;').replace('#include <opaque_fragment>', 'outgoingLight=max(outgoingLight,vec3(.05,.015,.013)*uFuori);\n#include <opaque_fragment>') }
+  m.customProgramCacheKey = () => 'denti-gioca'; m.needsUpdate = true
+}
+
 export class BoccaParla {
   /** teste: quelle di daiVolto o conBocca, [testa, denti, …peli]. giocatore: la testa di chi gioca, che ha già la sua ombra in bocca. */
   constructor(teste, seme = 1, giocatore = false) {
@@ -111,7 +118,7 @@ export class BoccaParla {
     const denti = teste[1], g = linguaPer(denti), M = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.34, side: THREE.DoubleSide, envMapIntensity: 0.5 })
     this.lingua = new THREE.SkinnedMesh(g, M); this.lingua.frustumCulled = false; this.lingua.name = 'lingua'; denti.parent.add(this.lingua); if (denti.skeleton) this.lingua.bind(denti.skeleton, denti.bindMatrix); this.lingua.updateMorphTargets()
     const p = parete(teste[0].geometry); if (p) { const c = new THREE.MeshStandardMaterial({ color: '#8f413e', roughness: 0.62, side: THREE.DoubleSide, envMapIntensity: 0.25 }); this.parete = new THREE.SkinnedMesh(p, c); this.parete.name = 'guancia-dentro'; this.parete.frustumCulled = false; denti.parent.add(this.parete); if (teste[0].skeleton) this.parete.bind(teste[0].skeleton, teste[0].bindMatrix); this.parete.updateMorphTargets(); ombra(c, this.uFuori, 'guancia-parla', false) }
-    ombra(M, this.uFuori, 'lingua-parla', true); if (!giocatore) ombra(denti.material, this.uFuori, 'denti-parla', true)
+    ombra(M, this.uFuori, 'lingua-parla', true); if (giocatore) fondo(denti.material, this.uFuori); else ombra(denti.material, this.uFuori, 'denti-parla', true)
   }
   /** Le mosse nuove si contano da capo, senza perdere i pesi di adesso. */
   aggiorna(o) { const era = o.morphTargetInfluences ?? []; o.updateMorphTargets(); for (let i = 0; i < era.length; i++) o.morphTargetInfluences[i] = era[i] }

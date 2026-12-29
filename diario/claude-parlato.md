@@ -91,3 +91,11 @@ Nessuna foto nera, agganci attivi, 43 controlli passati e 3 no (moto a 30/60/120
 - Moto a 30/60/120: la prova partiva da bocche diverse; ora le chiude prima di ogni misura. In Node lo scarto è 0,17 mm. Da confermare.
 - Greta si apre ancora poco: nella sua battuta la «a» sta fra due consonanti che chiudono.
 - Alcuni cappelli e la maschera mancano nelle prime foto di ogni browser: la prova ora aspetta di più.
+
+## Prova sul PC e battute nuove (29/12, notte)
+- **Bomba ha la testa dalla prima battuta:** otto fotogrammi di fila dal primo, senza scaldare niente, da vicino e a un metro: testa e lente ci sono sempre, montate prima di parlare. Nei primi due si vede un filo bianco sul bordo dello scaldacollo che scende. `palco.js` si può unire insieme a `bocca-parla.js`.
+- **Buco nero di tre quarti:** ora è rosso scuro in Toni, Greta e Bomba. In Bomba restava nero perché i suoi denti hanno un'ombra a parte: aggiunto `fondo()` in `bocca-parla.js`. Il vuoto fra denti e guancia c'è ancora (arcate strette, `arcate.js`).
+- **Greta:** la foto della «a» era presa mentre le labbra si chiudevano già per la «m»; spostato l'istante (nuova foto non fatta). Nessuna vocale a, e, o di almeno 60 ms resta chiusa in tutte le voci di questo ramo. L'apertura resta piccola.
+- **30/60/120:** lo scarto è solo all'attacco della frase: a 30 quadri la bocca parte fino a 33 ms dopo e si riallinea in circa un decimo di secondo. Per chi ha la voce la prova ora lo misura a parte; per Bomba, che attacca a 0,35 s, il controllo segna ancora 0,065 contro 0,06.
+- **447 battute di `b9f78275`:** in una copia col ramo audio, `allinea-parlato.mjs --nuove` ne allinea 447 su 447 in 51 pacchetti, in circa 2 minuti; i 352 pacchetti di prima non cambiano. Contro l'onda, su 219 battute nuove: scarto mediano 38 ms, 90% entro 103 (le vecchie: 38 e 98). `parlato` suono, chiuse, scatti e `voci` passano. A cadenza 0,91, sulle sole battute nuove, la mediana è 40 ms su 37 chiusure e il limite è sotto 40: al pelo, non passa.
+- **A regia:** dopo aver unito audio e parlato va rilanciato `node strumenti/allinea-parlato.mjs --nuove`; senza, le battute nuove hanno la bocca coi tempi stimati. I due file già pronti sono in `parlato-storia26` nella cartella condivisa.
