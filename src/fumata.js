@@ -38,6 +38,8 @@ export const POSTI = {
     asse(K, A1); orienta(A1.clone().negate(), V().addScaledVector(K.d, 0.8 * l).addScaledVector(K.s, -0.5).addScaledVector(K.f, -0.3), o.q); const P = K.posto(i, 'spinello'); FINE.set(0, 0, 0); if (P) FINE.applyMatrix4(P)
     o.p.copy(K.L).addScaledVector(A1, -CANNA.dentro).sub(FINE.applyQuaternion(o.q)); gomito(o, K, 0.75 * l, -0.85, 0.1)
   },
+  // un palmo davanti alle labbra, già sul suo asse: da qui si va dritti in bocca, mai passando dalla guancia
+  davanti: (K, i, o, l) => { POSTI.bocca(K, i, o, l); o.p.addScaledVector(asse(K, A1), 0.095) },
   // appena staccata: la mano gira verso il basso
   stacca: (K, i, o, l) => { POSTI.bocca(K, i, o, l); o.p.addScaledVector(K.f, 0.075).addScaledVector(K.d, 0.03 * l).addScaledVector(K.s, -0.035) },
   // la conca che ripara la fiamma, dalla parte da cui viene il vento
@@ -67,9 +69,9 @@ export function partituraFumo({ tiri = 5, daPrendere = true, caso = Math.random 
   const D = [[0, 'fianco', 'bastone']], S = [[0, 'fianco', 'bastone']], F = [[0, 'bastoni', 1]], T = []; let t = 0
   // i guanti: si sfilano, vanno nella tasca sinistra; intanto la destra pesca nello zaino
   D.push([0.55, 'guanti', 'pugno'], [0.95, 'tira', 'sciolta']); S.push([0.55, 'guanti', 'pugno'], [0.95, 'tira', 'paioGuanti']); F.push([0.66, 'nude', true], [0.66, 'guanti', 1]); t = 0.95
-  D.push([t + 0.45, 'spalla', 'tesa'], [t + 0.85, 'zaino', 'tesa'], [t + 1.35, 'zaino', 'spinello'], [t + 1.75, 'spalla', 'spinello'], [t + 2.45, 'bocca', 'spinello'], [t + 2.75, 'bocca', 'spinello'], [t + 3.1, 'conca', 'conca'])
+  D.push([t + 0.45, 'spalla', 'tesa'], [t + 0.85, 'zaino', 'tesa'], [t + 1.35, 'zaino', 'spinello'], [t + 1.75, 'spalla', 'spinello'], [t + 2.3, 'davanti', 'spinello'], [t + 2.6, 'bocca', 'spinello'], [t + 2.75, 'bocca', 'spinello'], [t + 3.1, 'conca', 'conca'])
   S.push([t + 0.5, 'orlo', 'paioGuanti'], [t + 0.8, 'tasca', 'paioGuanti'], [t + 1.3, 'tasca', 'accendino'], [t + 1.7, 'orlo', 'accendino'], [t + 2.3, 'petto', 'accendino'], [t + 3.0, 'accende', 'accendino'])
-  F.push([t + 0.6, 'apri', 1], [t + 0.8, 'guanti', 0], [t + 1.1, 'canna', 'mano'], [t + 1.15, 'accendino', 1], [t + 1.95, 'apri', 0], [t + 2.1, 'bocca', 'apre'], [t + 2.5, 'bocca', 'stringe'], [t + 2.78, 'canna', 'labbra']); t += 3.12
+  F.push([t + 0.6, 'apri', 1], [t + 0.8, 'guanti', 0], [t + 1.1, 'canna', 'mano'], [t + 1.15, 'accendino', 1], [t + 1.95, 'apri', 0], [t + 2.38, 'bocca', 'apre'], [t + 2.58, 'bocca', 'stringe'], [t + 2.78, 'canna', 'labbra']); t += 3.12
   // lo scatto: a volte non prende al primo colpo
   const colpi = caso() < 0.45 ? 2 : 1; for (let i = 0; i < colpi; i++) { F.push([t + 0.12, 'scatto', i === colpi - 1 ? 1 : 0]); t += i < colpi - 1 ? 0.5 : 0.12 }
   F.push([t + 0.05, 'fiamma', 1], [t + 0.3, 'accesa', 1]); T.push({ da: t + 0.22, a: t + 1.75, forza: 0.7, primo: true }); F.push([t + 1.5, 'fiamma', 0]); t += 1.75
@@ -78,7 +80,7 @@ export function partituraFumo({ tiri = 5, daPrendere = true, caso = Math.random 
   let s = t + fra(caso, 1.0, 1.4); F.push([s, 'sbuffo', { dura: 1.5, forza: 0.7, come: 'filo' }]); t = s + 1.7
   for (let i = 1; i < tiri; i++) {
     let pausa = fra(caso, 1.1, 2.4); if (i % 2 || caso() < 0.3) { D.push([t + 0.2, 'giu', 'spinello'], [t + 0.6, 'cenere', 'spinello'], [t + 1.05, 'cenere', 'spinello'], [t + 1.5, 'giu', 'spinello']); F.push([t + 0.8, 'cenere', 1]); pausa = Math.max(pausa, 1.6) } t += pausa
-    D.push([t, 'giu', 'spinello'], [t + 0.75, 'bocca', 'spinello']); F.push([t + 0.42, 'bocca', 'apre'], [t + 0.74, 'bocca', 'stringe']); const lungo = fra(caso, 1.15, 1.75), forza = fra(caso, 0.75, 1); T.push({ da: t + 0.82, a: t + 0.82 + lungo, forza }); t += 0.82 + lungo
+    D.push([t, 'giu', 'spinello'], [t + 0.52, 'davanti', 'spinello'], [t + 0.78, 'bocca', 'spinello']); F.push([t + 0.6, 'bocca', 'apre'], [t + 0.74, 'bocca', 'stringe']); const lungo = fra(caso, 1.15, 1.75), forza = fra(caso, 0.75, 1); T.push({ da: t + 0.82, a: t + 0.82 + lungo, forza }); t += 0.82 + lungo
     D.push([t + 0.12, 'bocca', 'spinello'], [t + 0.32, 'stacca', 'spinello'], [t + 0.95, 'giu', 'spinello']); F.push([t + 0.14, 'bocca', null]); const tiene = fra(caso, 0.7, 1.7), come = caso() < 0.22 ? 'anelli' : caso() < 0.55 ? 'nuvola' : 'filo', dura = come === 'anelli' ? 2.2 : fra(caso, 1.4, 2.1); F.push([t + tiene, 'sbuffo', { dura, forza, come }]); t += tiene + dura + 0.2
     if (i === 2 && caso() < 0.4) { F.push([t, 'tosse', 1]); t += 1 }
   }

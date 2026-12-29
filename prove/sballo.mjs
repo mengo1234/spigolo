@@ -2,7 +2,7 @@
 //   node prove/sballo.mjs
 import * as THREE from 'three'
 import { Venditore, Sospetto, memoria, sano, vietato, ABITUDINI, REGOLE, fermoVero, rivolto } from '../src/spaccio.js'
-import { Sballo, scegliVisione, dovePosarla, SCI, DURATE } from '../src/sballo.js'
+import { Sballo, scegliVisione, posaInVista, proietta, SCI, DURATE } from '../src/sballo.js'
 
 let bene = 0; const male = [], misure = {}
 const ok = (c, che) => { c ? bene++ : male.push(che) }, dado = (s) => { s = (s * 7919 + 104729) % 2147483647; const f = () => (s = (s * 16807) % 2147483647) / 2147483647; for (let i = 0; i < 6; i++) f(); return f }
@@ -60,6 +60,11 @@ const vita = (v, secondi, w, dt = 0.1, f = null) => { const F = []; for (let t =
 // ───────── lo sguardo della pattuglia: avanti = (sin yaw, cos yaw), come si muove la gente. Vede chi ha davanti, non chi ha alle spalle
 for (let i = 0; i < 24; i++) { const y = i * Math.PI / 12, da = { x: 30, z: -70 }, su = (l) => ({ x: da.x + Math.sin(y) * l, z: da.z + Math.cos(y) * l }); ok(rivolto(y, da, su(30)), 'la pattuglia non vede davanti'); ok(!rivolto(y, da, su(-30)), 'la pattuglia vede dietro') }
 // ───────── le visioni: di lato, adatte al posto, mai due volte di fila
-{ const L = [{ id: 'a', dove: () => 1 }, { id: 'b', dove: (q) => q.bosco }, { id: 'c', dove: (q) => q.cielo }], c = dado(8), v = []; for (let i = 0; i < 400; i++) { const q = scegliVisione(L, { bosco: 1, cielo: 0 }, v.slice(-4), c); ok(q.id !== v.at(-1), 'due volte la stessa'); v.push(q.id) } ok(!v.includes('c'), 'nuvola senza cielo'); for (let i = 0; i < 400; i++) { const d = { x: 0, z: 0, rotta: c() * 6, v: c() * 14 }, p = dovePosarla(d, { avanti: 10, largo: 4.6 }, c), lato = p.x * Math.cos(d.rotta) + p.z * Math.sin(d.rotta); ok(Math.abs(lato) > 4.5, `visione a ${lato.toFixed(1)} m dalla tua linea`) } }
+{ const L = [{ id: 'a', dove: () => 1 }, { id: 'b', dove: (q) => q.bosco }, { id: 'c', dove: (q) => q.cielo }], c = dado(8), v = []; for (let i = 0; i < 400; i++) { const q = scegliVisione(L, { bosco: 1, cielo: 0 }, v.slice(-4), c); ok(q.id !== v.at(-1), 'due volte la stessa'); v.push(q.id) } ok(!v.includes('c'), 'nuvola senza cielo'); }
+// ───────── le visioni si vedono dalla camera di gioco, in verticale e in orizzontale, in piano e in discesa; e non stanno mai sulla tua linea
+{ const c = dado(21), V = [['fiori', 'terra', 10, 4.6, 2.4], ['gnomi', 'terra', 11, 4.4, 1.8], ['monete', 'terra', 9, 4.3, 1.8], ['marmotta', 'accanto', 4.2, 3.6, 0.8], ['nuvola', 'cielo', 78, 16, 12], ['mucca', 'cielo', 46, 13, 5], ['tazze', 'cielo', 21, 6.5, 3]].map(([id, spazio, avanti, largo, raggio]) => ({ id, spazio, avanti, largo, raggio })); let posate = 0, tutte = 0
+  for (const [aspect, fov, die, alt] of [[0.46, 62, 5.6, 2.3], [0.75, 62, 5.6, 2.3], [1.78, 48, 4.9, 1.9]]) for (const pend of [0, 0.12, 0.3, 0.45]) for (const v of V) for (let i = 0; i < 12; i++) { const rotta = c() * 6, s = Math.sin(rotta), q = -Math.cos(rotta), altezza = (x, z) => 1500 - pend * (x * s + z * q), y = 1500 + die * pend * 0.62 + alt, m = [s * (die + 5), 1500 - 5 * pend + 0.9 - y, q * (die + 5)], l = Math.hypot(...m), cam = { x: -s * die, y, z: -q * die, dir: m.map((n) => n / l), fov, aspect }, d = { x: 0, z: 0, rotta, v: c() * 13 }, p = posaInVista(cam, d, v, { altezza }, c); tutte++; if (!p) continue; posate++
+    const [X, Y] = proietta(cam, p.x, v.spazio === 'cielo' ? altezza(0, 0) + p.su : altezza(p.x, p.z) + 0.7, p.z); ok(Math.abs(X) < 0.73 && Math.abs(Y) < 0.8, `${v.id} fuori quadro: ${X.toFixed(2)} ${Y.toFixed(2)}`); ok(Math.abs(p.la) >= v.raggio + (v.spazio === 'cielo' ? -0.01 : 0.99) && p.av > 0, `${v.id} a ${p.la.toFixed(1)} m dalla tua linea`) }
+  misure.visioniPosate = `${posate}/${tutte}`; ok(posate > tutte * 0.95, `solo ${posate} visioni su ${tutte}`); const cam = { x: 0, y: 2, z: 5, dir: [0, 0, -1], fov: 62, aspect: 0.6 }; ok(posaInVista(cam, { x: 0, z: 0, rotta: 0, v: 5 }, V[0], { altezza: () => 0, libero: () => false }, c) === null, 'visione dentro un muro'); const o = proietta(cam, 1, 3, -5); ok(o[0] > 0 && o[1] > 0, 'proiezione rovesciata') }
 void DURATE
 console.log(JSON.stringify(misure, null, 1)); for (const m of [...new Set(male)].slice(0, 25)) console.log('✗', m); console.log(`${bene} controlli giusti, ${male.length} sbagliati`); process.exit(male.length ? 1 : 0)

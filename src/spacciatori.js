@@ -80,7 +80,9 @@ export class CorpoVenditore {
   constructor(attore, comparsa, mondo) {
     this.a = attore; this.C = comparsa; this.mondo = mondo; this.t = attore.t; this.piedi = [1, -1].map((s) => ({ s, x: null, z: 0, r: 0, u: 1 })); this.mani = [1, -1].map((s) => ({ s, k: 0, p: null, d: V(0, -1, 0), n: V(0, 0, 1), g: V(s, -1, -0.3), dita: 0.3, pollice: 0.2, indice: null, forza: 0 }))
     this.gesto = 'tasche'; this.punta = [null, null]; this.v = 0; this.molla = 0; this.sceso = 0; this.cose = { telefono: telefono(), bustina: bustina(), monete: monetine() }; for (const g of Object.values(this.cose)) { g.visible = false; attore.corpo.g.add(g) } this.tiene = { telefono: 0, bustina: 0, monete: 0 }
-    const P = attore.corpo.P, scrivi = P.scrivi.bind(P); P.scrivi = (riga) => { this.ritocca(P); scrivi(riga) }; this.sciolto = () => { P.scrivi = scrivi; for (const g of Object.values(this.cose)) g.removeFromParent() }
+    // sta dritto anche sul pendio: per il suo corpo la neve è piana, i piedi invece cercano quella vera (ritocca)
+    const passo = attore.passo, su = V(0, 1, 0), piano = Object.create(mondo, { normale: { value: () => su } }); if (passo) attore.passo = (dt, C, m, tu, camera) => passo.call(attore, dt, C, piano, tu, camera)
+    const P = attore.corpo.P, scrivi = P.scrivi.bind(P); P.scrivi = (riga) => { this.ritocca(P); scrivi(riga) }; this.sciolto = () => { P.scrivi = scrivi; if (passo) delete attore.passo; for (const g of Object.values(this.cose)) g.removeFromParent() }
   }
   /** Prima della comparsa: dt e quanto sta camminando. */
   passo(dt, { gesto = null, v = 0, molla = 0 } = {}) { this.dt = dt; this.t += dt; this.gesto = gesto; this.v += (v - this.v) * (1 - Math.exp(-dt * 6)); this.molla += (molla - this.molla) * (1 - Math.exp(-dt * 4)); for (const q of this.piedi) if (q.u < 1) q.u = Math.min(1, q.u + dt / q.dura); this.decidi(dt) }
