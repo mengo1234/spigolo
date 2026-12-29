@@ -85,7 +85,7 @@ let _conche
 function* conche() {
   if (_conche) return _conche
   const N = 256, C = 6, H = new Float32Array(N * N), K = new Float32Array(N * N), D = new Uint8Array(N * N * 4), caso = (a, b) => { const v = sin(a * 91.7 + b * 247.3) * 24634.6345; return v - floor(v) }, giro = (v, m) => ((v % m) + m) % m
-  for (let j = 0; j < N; j++) { if (j % 4 === 0) yield; for (let i = 0; i < N; i++) { const x0 = i / N * C, y0 = j / N * C, x = x0 + 0.16 * sin(y0 * PI * 2 / 3 + 1), y = y0 + 0.16 * sin(x0 * PI * 2 / 3), a = floor(x), b = floor(y); let d1 = 9, d2 = 9; for (let p = -1; p < 2; p++) for (let q = -1; q < 2; q++) { const u = giro(a + p, C), v = giro(b + q, C), d = hypot(a + p + 0.15 + 0.7 * caso(u, v) - x, (b + q + 0.15 + 0.7 * caso(v + 13, u) - y) * 0.8); if (d < d1) { d2 = d1; d1 = d } else if (d < d2) d2 = d } H[j * N + i] = min(1, d1 * d1 * 1.5) * (1 - 0.35 * exp(-(d2 - d1) * 14)); K[j * N + i] = exp(-(d2 - d1) * 42) * liscio(0.45, 0.7, 0.5 + 0.5 * sin(x0 * PI * 2 / 3 + 2) * sin(y0 * PI * 2 / 3)) } }
+  for (let j = 0; j < N; j++) { if (j % 4 === 0) yield; for (let i = 0; i < N; i++) { const x0 = i / N * C, y0 = j / N * C, x = x0 + 0.16 * sin(y0 * PI * 2 / 3 + 1), y = y0 + 0.16 * sin(x0 * PI * 2 / 3), a = floor(x), b = floor(y); let d1 = 9, d2 = 9; for (let p = -1; p < 2; p++) for (let q = -1; q < 2; q++) { const u = giro(a + p, C), v = giro(b + q, C), d = hypot(a + p + 0.15 + 0.7 * caso(u, v) - x, (b + q + 0.15 + 0.7 * caso(v + 13, u) - y) * 0.8) + 0.42 * caso(u + 5, v + 31); if (d < d1) { d2 = d1; d1 = d } else if (d < d2) d2 = d } H[j * N + i] = min(1, d1 * d1 * 1.1) * (1 - 0.42 * exp(-(d2 - d1) * 8)); K[j * N + i] = exp(-(d2 - d1) * 42) * liscio(0.45, 0.7, 0.5 + 0.5 * sin(x0 * PI * 2 / 3 + 2) * sin(y0 * PI * 2 / 3)) } }
   const h = (i, j) => { const o = giro(j, N) * N + giro(i, N); return H[o] - 0.55 * K[o] }
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const o = (j * N + i) * 4, k = N / C / 4; D[o] = 127.5 + 127.5 * max(-1, min(1, (h(i + 1, j) - h(i - 1, j)) * k)); D[o + 1] = 127.5 + 127.5 * max(-1, min(1, (h(i, j + 1) - h(i, j - 1)) * k)); D[o + 2] = 255 * H[j * N + i]; D[o + 3] = 255 * K[j * N + i] }
   const t = new THREE.DataTexture(D, N, N); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.anisotropy = 8; t.needsUpdate = true; return (_conche = t)
@@ -98,26 +98,26 @@ export function materialeGhiaccio(note, carta) {
       varying vec4 vD; varying vec3 vA,vM,vN; uniform sampler2D uTr, uCon; uniform vec4 uGiorno, uNote[8]; uniform vec3 uTu; uniform float uT,uGrigio; uniform vec3 uSoleV;
       vec4 tre(vec3 p, vec3 w, float s){ return texture2D(uTr,p.zy*s)*w.x+texture2D(uTr,p.xz*s)*w.y+texture2D(uTr,p.xy*s)*w.z; }
       void main(){
-        vec3 n=normalize(vN), v=normalize(cameraPosition-vM), A=normalize(vA); if(dot(n,v)<0.) n=-n; float dst=length(cameraPosition-vM), vic=1.-smoothstep(9.,30.,dst);
+        vec3 n=normalize(vN), v=normalize(cameraPosition-vM), A=normalize(vec3(vA.x,0.,vA.z)); if(dot(n,v)<0.) n=-n; float dst=length(cameraPosition-vM), vic=1.-smoothstep(9.,30.,dst);
         vec3 w=n*n; w*=w; w/=w.x+w.y+w.z+1e-5;
         vec4 lar=tre(vM,w,.052), med=tre(vM,w,.23), fin=tre(vM,w,.9); float brina=clamp(vD.w+(lar.a-.5)*.9+(med.b-.5)*.7,0.,1.); brina=smoothstep(.35,.85,brina);
         // la pelle: ondine fuse, più ruvida dov'è brinata
         vec3 gr=vec3(med.a-lar.a,fin.b-.5,med.b-.5); vec3 nn=normalize(n+(gr-n*dot(gr,n))*(.34+.5*brina)*mix(.45,1.,vic));
         // le conche: la parete è scavata davvero, il ghiaccio ha creste sottili e fondi scuri
-        vec4 cx=texture2D(uCon,vM.zy*.36), cy=texture2D(uCon,vM.xz*.36), cz=texture2D(uCon,vM.xy*.36), con=cx*w.x+cy*w.y+cz*w.z; float cava=(1.-smoothstep(14.,38.,dst))*(1.-.55*brina);
-        vec3 pend=vec3(0.,cx.g-.5,cx.r-.5)*w.x+vec3(cy.r-.5,0.,cy.g-.5)*w.y+vec3(cz.r-.5,cz.g-.5,0.)*w.z; pend-=n*dot(pend,n); nn=normalize(nn-pend*1.5*cava); if(dot(nn,v)<.02) nn=normalize(nn+v*(.04-dot(nn,v)));
+        vec2 tz=vec2(lar.a-.5,lar.b-.5)*1.5; vec4 cx=texture2D(uCon,vM.zy*.29+tz), cy=texture2D(uCon,vM.xz*.29+tz), cz=texture2D(uCon,vM.xy*.29+tz), con=cx*w.x+cy*w.y+cz*w.z; float cava=(1.-smoothstep(14.,38.,dst))*(1.-.55*brina)*(1.-.9*vA.y)*mix(.12,1.,smoothstep(.40,.60,.62*med.a+.38*lar.a));
+        vec3 pend=vec3(0.,cx.g-.5,cx.r-.5)*w.x+vec3(cy.r-.5,0.,cy.g-.5)*w.y+vec3(cz.r-.5,cz.g-.5,0.)*w.z; pend-=n*dot(pend,n); nn=normalize(nn-pend*1.25*cava); if(dot(nn,v)<.02) nn=normalize(nn+v*(.04-dot(nn,v)));
         vec3 daDove=normalize(vec3(0.,.75,0.)+A*sign(dot(A,v)+1e-4)*-.8); float rilievo=(dot(nn,daDove)-dot(n,daDove))*cava, alto=(con.b-.36)*cava;
         // dentro: lo sguardo si piega ed entra nel ghiaccio; crepe d'argento e bolle a tre profondità
         vec3 rr=refract(-v,nn,.763); float giu=max(.25,-dot(rr,n)); vec3 p1=vM+rr*.10/giu, p2=vM+rr*.34/giu, p3=vM+rr*.95/giu;
         vec4 a1=tre(p1,w,.31), a2=tre(p2+3.1,w,.17), a3=tre(p3+7.7,w,.085); a1.r*=a1.r; a2.r*=a2.r*1.2; a3.r*=a3.r;
-        float spesso=max(.13,vD.z*(.55+.9*lar.a)-.30*alto+.25*(1.-dot(nn,v))); vec3 passa=exp(-spesso*vec3(1.95,.55,.22));
+        float spesso=max(.13,vD.z*(.55+.9*lar.a)-.30*alto+.25*(1.-dot(nn,v))*(1.-vA.y)); spesso*=mix(1.,.30+.95*pow(max(0.,dot(n,v)),1.3),vA.y); vec3 passa=exp(-spesso*vec3(1.95,.55,.22));
         float gio=vD.x/(1.+.55*max(0.,vD.x-.35))*uGiorno.x, sole=(1.-uGrigio)*(1.-uGiorno.w); vec3 cielo=mix(vec3(.95,.99,1.04),vec3(.40,.55,.95),uGiorno.w);
         float tremo=.88+.12*sin(uT*7.3+vM.x*.7)*sin(uT*4.1+vM.z*.6); vec3 lume=vec3(1.,.50,.17)*vD.y*tremo*mix(.62,1.5,uGiorno.w);
         vec3 luce=cielo*gio+lume*.8+vec3(.020,.045,.085);
         vec3 c=passa*luce*(.62+.7*a3.a);
-        c+=luce*mix(vec3(.45,.8,1.),vec3(1.),passa.r)*(a1.r*.34*vic+a2.r*.30+a3.r*.17)*(1.-brina*.7);     // le crepe prendono la luce di taglio
-        c*=max(.25,1.+1.15*rilievo+.55*alto); c=mix(c,c*vec3(.30,.42,.55),con.a*cava*.75); c+=luce*vec3(.7,.92,1.)*pow(max(0.,con.b-.55)*2.,2.)*.16*cava*max(0.,.4+rilievo*2.);
-        c+=luce*vec3(.8,.95,1.)*(fin.g*.20*vic+a1.g*.14*vic+a2.g*.08)*(1.-brina*.8);                                     // bolle
+        c+=luce*mix(vec3(.45,.8,1.),vec3(1.),passa.r)*(a1.r*.40*vic+a2.r*.42+a3.r*.26)*(1.-brina*.7);     // le crepe prendono la luce di taglio
+        c*=max(.25,1.+1.15*rilievo+.55*alto); c=mix(c,c*vec3(.30,.42,.55),con.a*cava*.38); c+=luce*vec3(.7,.92,1.)*pow(max(0.,con.b-.55)*2.,2.)*.16*cava*max(0.,.4+rilievo*2.);
+        c+=luce*vec3(.8,.95,1.)*(fin.g*.24*vic+a1.g*.30*vic+a2.g*.20)*(1.-brina*.8);                                     // bolle
         // quello che si specchia: le bocche chiare in fondo alla via, la volta azzurra, la neve sotto
         vec3 r=reflect(-v,nn); float fr=.03+.97*pow(1.-max(0.,dot(nn,v)),5.), lungo=pow(abs(dot(r,A)),5.);
         vec3 att=mix(vec3(.16,.40,.62)*(.35+gio),vec3(.92,.97,1.05)*uGiorno.x,lungo*.75)+lume*.5; att=mix(att,vec3(.70,.80,.92)*(gio+.05),smoothstep(-.1,-.7,r.y)*.6);
@@ -146,9 +146,9 @@ export function* costruisci(G, M, note, quota = (x, z) => M.altezza(x, z)) { // 
   // la luce del giorno lungo la via: dalle bocche, dal ghiaccio sottile in alto, dal lucernario della sala
   const giorno = (s, y, l) => 0.92 * exp(-max(0, s - da) / 4.4) + 0.92 * exp(-max(0, a - s) / 5) + (0.10 + 0.13 * y * y) + 0.60 * exp(-(((s - G.sala) / 5.2) ** 2) - (l / 3.6) ** 2) * (0.35 + 0.65 * y) + 0.10 * G.ampio(s)
   /** Veste un pezzo di ghiaccio: la luce si calcola vertice per vertice. cosa = { spesso, brina, piu }, numeri o funzioni di (s, l, y). */
-  const vesti = (h, { spesso = 1, brina = 0.15, piu = 1, lume = 0, luce, solo } = {}) => {
+  const vesti = (h, { spesso = 1, brina = 0.15, piu = 1, lume = 0, luce, solo, tondo = 0 } = {}) => {
     const p = h.attributes.position, n = p.count, D = new Float32Array(n * 4), A = new Float32Array(n * 3), f = (q, ...x) => (typeof q === 'function' ? q(...x) : q)
-    for (let i = 0; i < n; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i); if (!G.dove(x, z, o)) { o.s = da; o.l = 0 } const q = G.posto(o.s), alto = lim((y - G.fondo(o.s)) / G.volta(o.s), 0, 1.4); let cal = 0; for (const L of note.lumi) { const d2 = (x - L[0]) ** 2 + (y - L[1]) ** 2 + (z - L[2]) ** 2; cal += L[3] / (0.35 + d2 * 0.9) } D.set([(luce ? luce(o.s, alto, o.l) : giorno(o.s, alto, o.l)) * f(piu, o.s, o.l, alto), min(1.6, cal + f(lume, o.s, o.l, y)), f(spesso, o.s, o.l, alto), f(brina, o.s, o.l, alto)], i * 4); A.set([q.tx, 0, q.tz], i * 3) }
+    for (let i = 0; i < n; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i); if (!G.dove(x, z, o)) { o.s = da; o.l = 0 } const q = G.posto(o.s), alto = lim((y - G.fondo(o.s)) / G.volta(o.s), 0, 1.4); let cal = 0; for (const L of note.lumi) { const d2 = (x - L[0]) ** 2 + (y - L[1]) ** 2 + (z - L[2]) ** 2; cal += L[3] / (0.35 + d2 * 0.9) } D.set([(luce ? luce(o.s, alto, o.l) : giorno(o.s, alto, o.l)) * f(piu, o.s, o.l, alto), min(1.6, cal + f(lume, o.s, o.l, y)), f(spesso, o.s, o.l, alto), f(brina, o.s, o.l, alto)], i * 4); A.set([q.tx, tondo, q.tz], i * 3) }
     h.setAttribute('dati', new THREE.BufferAttribute(D, 4)); h.setAttribute('asse', new THREE.BufferAttribute(A, 3)); if (h.attributes.uv) h.deleteAttribute('uv'); if (!solo) pezzi.push(h); return h
   }
   const S = arreda.prepara(G, note); yield
