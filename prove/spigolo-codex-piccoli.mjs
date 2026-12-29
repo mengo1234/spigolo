@@ -7,12 +7,12 @@ import puppeteer from 'puppeteer-core'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { spawnSync } from 'node:child_process'
-const DA_RIVEDERE = ['rive'] // senza nomi si rifanno questi; «tutti» li fa tutti
+const DA_RIVEDERE = ['latifoglia', 'rive', 'casette'] // senza nomi si rifanno questi; «tutti» li fa tutti
 const [versione, ...nomi_] = process.argv.slice(2), E = process.env, scelti = nomi_.includes('tutti') ? [] : nomi_.length ? nomi_ : DA_RIVEDERE
 if (!['prima', 'dopo'].includes(versione)) { console.error('Uso: node prove/spigolo-codex-piccoli.mjs prima|dopo [pezzo …]'); process.exit(2) }
 const DOVE = join(E.USCITE ?? 'prove/uscite/spigolo', 'codex-piccoli-' + versione), L = +(E.L ?? 1280), A = +(E.A ?? 800)
 mkdirSync(DOVE, { recursive: true })
-if (!nomi_.length && E.BANCO) spawnSync(process.execPath, ['prove/spigolo-codex-alberi.mjs', versione], { stdio: 'inherit', timeout: 280000, env: { ...E, SOLO: 'latifoglia,larice', USCITE: DOVE } }) // prima la latifoglia da sola sul banco
+if (!nomi_.length && versione === 'dopo') spawnSync(process.execPath, ['prove/spigolo-codex-scheletri.mjs', versione], { stdio: 'inherit', timeout: 280000, env: { ...E, USCITE: DOVE } }) // prima gli scheletri da soli sul banco
 
 /** Gira nella pagina: prepara gli attrezzi comuni e il catalogo dei pezzi. */
 async function catalogo() {
@@ -268,7 +268,7 @@ try {
       ;[p] = await apri(); daAvvio = 1
     }
   }
-  if (E.CHI_E !== 'no' && !nomi_.length) { // chi sono le schegge, le palle e lo sbuffo davanti al noleggio; e quanto costa il prato
+  if (versione === 'dopo' && E.CHI_E !== 'no' && !nomi_.length) { // chi sono le schegge, le palle e lo sbuffo davanti al noleggio; e quanto costa il prato
     const p = (await b.pages()).at(-1); await p.evaluate(() => CP.apri('rive')); const chi = await p.evaluate(() => CP.chiE(0, { scheggia: [634, 710, 4], palla: [667, 694, 5], 'palla-grande': [835, 780, 8], 'palla-cassetta': [600, 602, 5], sbuffo: [855, 297, 5] })); console.log(JSON.stringify(chi, null, 1)); writeFileSync(join(DOVE, 'chi-e.json'), JSON.stringify(chi, null, 1))
     for (const k of [2, 0]) { const t = await p.evaluate((k) => CP.alterna(k), k); console.log(['torrente', '', 'prato'][k], JSON.stringify(t)); writeFileSync(join(DOVE, `tempi-${k}.json`), JSON.stringify(t)) }
   }
