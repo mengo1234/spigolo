@@ -22,3 +22,12 @@ Sulla 43 nel fotogramma 90 i diametri antero-posteriori alle quote .34, .50, .55
 - node prove/mondo-orli.mjs --passaggi --fitto
 
 Passate. Escursione da 0 a 120 gradi verificata anche in memoria con sci espliciti sul campione sintetico. 180.320 facce, zero rovesci, nessuno dei 9.240 punti del fondo fuori dalla cuffia. Rotula minima 77, 73 e 66 mm. Nessun browser, Mac, workflow o voto.
+
+## Prove storiche in un commit separato
+
+Le versioni precedenti di mondo-incroci e mondo-fianco-leggero vincolavano anche le cosce e le ginocchia alla perfetta identità numerica con i tagli storici. Fallivano dopo 1722220f sui vertici modificati. Ho mantenuto i confronti di identità isolando il taglio di 8c3e85d3 a parità di fianco corrente. Verifico in aggiunta direttamente il nuovo taglio, le parti immutate, gli anelli interessati, i limiti di spostamento e la copertura della cintura. Nessuna soglia numerica allentata.
+
+- node prove/mondo-fianco-leggero.mjs
+- node --max-old-space-size=320 prove/mondo-orlo-seduta.mjs
+
+Superate, inclusi i 528 casi di mondo-incroci sul taglio nuovo senza intersezioni statiche fra orlo e pantaloni. Le transizioni diagnostiche di seduta sulla tavola conservano gli incroci preesistenti. Il ramo dell'orlo 303c8c44 ha toccato anche mondo-incroci. Conservare entrambi i confronti nella fusione.

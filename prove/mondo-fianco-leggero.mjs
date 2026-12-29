@@ -4,11 +4,16 @@ import { Ray, Vector3 as V } from 'three'
 import { sarto, officina } from '../src/folla.js'
 import { execFileSync } from 'node:child_process'
 import * as b from '../src/bacino-sagome.js'
-import * as p from '../src/pantaloni-sagome.js'
+import * as attuale from '../src/pantaloni-sagome.js'
 
-// Le superfici attuali usano gli agganci reali. Solo il riferimento vive in memoria.
+// Mantieni il confronto del solo fianco con il taglio precedente.
+// Il taglio nuovo viene controllato separatamente sulle stesse pose.
 const hook = registerHooks({
   load(url, context, next) {
+    if (url.endsWith('pantaloni-sagome.js?taglio')) {
+      const source = execFileSync('git', ['show','8c3e85d3:src/pantaloni-sagome.js'], {encoding:'utf8'})
+      return {format:'module',source,shortCircuit:true}
+    }
     if (url.endsWith('?mac')) {
       const file = new URL(url).pathname.split('/').pop()
       const source = execFileSync('git', ['show', '31238c81:src/' + file], { encoding: 'utf8' })
@@ -26,6 +31,7 @@ const { bacino } = await import('../src/bacino-sagome.js?prima')
 const { pantalone } = await import('../src/pantaloni-sagome.js?prima')
 const vecchioB = await import('../src/bacino-sagome.js?mac')
 const vecchioP = await import('../src/pantaloni-sagome.js?mac')
+const p = await import('../src/pantaloni-sagome.js?taglio')
 hook.deregister()
 
 function tab(r, u) {
@@ -72,7 +78,7 @@ function misure(pose, frame) {
 const C = officina.CORPI[2]
 const pose = sarto.mosse(false, false).slice(0, 4).map(m => sarto.giunti(m))
 const prima = pose.map(J => posa(J, C, 0, bacino, pantalone))
-const dopo = pose.map(J => posa(J, C, 0, b.bacino, p.pantalone))
+const dopo = pose.map(J => posa(J, C, 0, b.bacino, attuale.pantalone))
 for (const frame of [45, 90, 135]) {
   const a = misure(prima, frame), d = misure(dopo, frame)
   assert.ok(d.centro > 0 && d.centro < 5)
@@ -88,11 +94,14 @@ for (const [i, corpo] of officina.CORPI.entries()) {
     for (const lod of [0, 1, 2]) {
       const a = posa(J, corpo, lod, bacino, pantalone)
       const d = posa(J, corpo, lod, b.bacino, p.pantalone)
+      const corrente = posa(J, corpo, lod, b.bacino, attuale.pantalone)
       assert.equal(a.size, d.size)
+      assert.equal(a.size, corrente.size)
       for (const [id, v] of a) {
         const delta = v.distanceTo(d.get(id))
         if (lod || corpo.tavola || /^[SD]([5-9]|1\d)\//.test(id)) assert.equal(delta, 0)
-        massimo = Math.max(massimo, delta)
+        if (lod || corpo.tavola) assert.equal(v.distanceTo(corrente.get(id)), 0)
+        massimo = Math.max(massimo, delta, v.distanceTo(corrente.get(id)))
       }
     }
   }
@@ -101,7 +110,7 @@ for (const [i, corpo] of officina.CORPI.entries()) {
 }
 
 const seduto = sarto.giunti(sarto.mosse(false, true)[7])
-assert.deepEqual(posa(seduto, C, 0, bacino, pantalone), posa(seduto, C, 0, b.bacino, p.pantalone))
+assert.deepEqual(posa(seduto, C, 0, bacino, pantalone), posa(seduto, C, 0, b.bacino, attuale.pantalone))
 
 // Profondità della superficie vera, stessa diagonale di griglia in folla.js.
 // In mm rispetto all'anca, lungo +Z dal retro del modello.
@@ -129,12 +138,20 @@ function profilo({ v }) {
 
 for (const [i, corpo] of officina.CORPI.entries()) {
   const mosse = sarto.mosse(!!corpo.tavola, false)
-  const vecchie = [], attuali = []
+  const vecchie = [], attuali = [], taglio = []
   let massimo = 0
   for (const [indice, m] of [...mosse, sarto.mosse(!!corpo.tavola, true)[7]].entries()) {
     const J = sarto.giunti(m)
     const a = posa(J, corpo, 0, vecchioB.bacino, vecchioP.pantalone)
     const d = posa(J, corpo, 0, b.bacino, p.pantalone)
+    const ora = posa(J, corpo, 0, b.bacino, attuale.pantalone)
+    for (const [id, punto] of ora) {
+      const delta = punto.distanceTo(d.get(id))
+      if (corpo.tavola || indice === mosse.length || (indice >= 4 && indice <= 9) ||
+          !/^[SD][2-8]\//.test(id)) assert.equal(delta, 0)
+      assert(delta < 13, [i,indice,id,delta].join('/'))
+      massimo = Math.max(massimo, punto.distanceTo(a.get(id)))
+    }
     const k = indice
     if (corpo.tavola || k === mosse.length || (k >= 4 && k <= 9)) assert.deepEqual(d, a)
     for (const [id, punto] of a) {
@@ -142,7 +159,7 @@ for (const [i, corpo] of officina.CORPI.entries()) {
       if (/^[SD]([4-9]|1\d)\//.test(id)) assert.equal(delta, 0)
       massimo = Math.max(massimo, delta)
     }
-    if (k < 4) { vecchie.push(a); attuali.push(d) }
+    if (k < 4) { vecchie.push(a); attuali.push(d); taglio.push(ora) }
   }
   assert.ok(massimo < 13)
   if (corpo.tavola) continue
@@ -152,7 +169,8 @@ for (const [i, corpo] of officina.CORPI.entries()) {
     assert.deepEqual(d.angoli, a.angoli)
     assert.ok(fondo(a) < 0 && fondo(d) > 0 && fondo(d) < 4)
     if (frame === 90) {
-      const x = profilo(a), y = profilo(d)
+      const x = profilo(a), y = profilo(misure(taglio, frame))
+      assert.deepEqual(y, profilo(d))
       assert.ok(y[0] > x[0] && y[0] < 12)
       assert.ok(x[1] < 0 && y[1] > 0 && y[1] < 12)
       assert.ok(y[2] > x[2] && y[2] - x[2] < 9)
