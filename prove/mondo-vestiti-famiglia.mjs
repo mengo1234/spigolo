@@ -124,10 +124,11 @@ for(const [tipo,seme,u,v,fa2] of [['bambina',10124,-.45,1,'mangia'],['sciatrice'
     const facce=seme===10141?pelli[0]:seme===10192?pelli[1]:seme===10158?pelli[2]:null
     assert.equal(invertite,0)
     assert(minimo(dopo)>.020)
-    assert(minimo(prima)-minimo(dopo)>(tipo==='bambina'?.003:.010))
+    // La coda del taglio porta già 14 mm: il calo da seduti è la parte che resta.
+    assert(minimo(prima)-minimo(dopo)>(tipo==='bambina'?.001:.005))
     if(facce){
       const [a,b]=luce(facce,prima,dopo)
-      assert(b>.003 && b<.013 && a-b>.010)
+      assert(b>.003 && b<.013 && a-b>.005)
       console.log('pelle',mm(a),mm(b))
     }
     console.log(seme,capo,f,'mm dal piano',mm(minimo(prima)),mm(minimo(dopo)),'invertite',invertite)

@@ -14,6 +14,9 @@ export const FAMIGLIA = /* glsl */`
         float seduta = smoothstep(.43,.99,comuneAnche + .32 * piccolo);
         float lembo = (1. - smoothstep(-.123,.0,retro))
                     * (1. - smoothstep(quota - .076,quota + .11,y));
-        float calo = scala * seduta * lembo * (.014 - .003 * piccolo);
+        // La coda del guscio vicino scende già di 14 mm nel taglio (fondo() in
+        // abiti-npc-giacca.js). Qui basta la metà di prima: coi due cali interi
+        // il bordo entrava fino a 2 mm nella pelle della panca.
+        float calo = scala * seduta * lembo * (.007 - .002 * piccolo);
         t.y -= calo;
       }`
