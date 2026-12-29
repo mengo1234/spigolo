@@ -36,6 +36,10 @@ for(const [tipo,seme] of [['sciatrice',304],['piumino',12],['divisa',5]])
 
 // Confronto isolato con la stessa sciatrice e gli stessi modelli di partenza.
 const allaccio=process.env.ALLACCIO==='1'
+// Con BRACCIA il server è lo stesso e l'unica differenza è la correzione
+// sperimentale sulle copie private. In produzione la regia resta invariata.
+const studio=process.env.BRACCIA==='1'
+if(studio)assert(allaccio)
 const postura=allaccio || process.env.POSTURA==='1'
 if(postura){
   viste.length=0
@@ -336,7 +340,7 @@ async function scatta(v,mira,prima){
 
 async function confronta(a,b,dir){
   assert(process.platform==='darwin' && process.env.CHROME,'Servono un Mac e CHROME')
-  assert(a!==b && [a,b].every(p=>/^\d+$/.test(p) && +p>0 && +p<65536) && dir)
+  assert((studio?a===b:a!==b) && [a,b].every(p=>/^\d+$/.test(p) && +p>0 && +p<65536) && dir)
   const {default:puppeteer}=await import('puppeteer-core')
   mkdirSync(dir)
   const salva=(nome,dati)=>writeFileSync(join(dir,nome),dati,{flag:'wx'})
@@ -371,29 +375,45 @@ async function confronta(a,b,dir){
           console.error('Preparazione fallita',fase,porta,stato,errori.slice(-8))
           throw e
         }
-        for(const v of campioni.filter(q=>(q.tipo==='pista')===pista)){
-          let mira=await page.evaluate(prepara,v)
-          if(!pista){
-            mira=await page.evaluate(indossa,v)
-            if(v.bersaglio==='collo' || v.bersaglio==='tasca')
-              mira=await page.evaluate(centroZip,null,null,v.bersaglio)
+        const {studioBraccia}=await import('./mondo-braccia-studio.mjs')
+        const braccia=studioBraccia(page,studio && pista && fase==='dopo')
+        try {
+          for(const v of campioni.filter(q=>(q.tipo==='pista')===pista)){
+            let mira=await page.evaluate(prepara,v)
+            if(!pista){
+              mira=await page.evaluate(indossa,v)
+              if(v.bersaglio==='collo' || v.bersaglio==='tasca')
+                mira=await page.evaluate(centroZip,null,null,v.bersaglio)
+            }
+            const riferimento=risultati.prima[v.nome]
+            const {png,...dati}=await braccia.foto(scatta,v,mira,riferimento??null)
+            assert.deepEqual(errori,[])
+            if(riferimento){
+              assert.deepEqual(dati.camera,riferimento.camera)
+              assert.deepEqual(dati.proiezione,riferimento.proiezione)
+              assert.deepEqual(dati.pesi,riferimento.pesi)
+              if(studio){
+                assert.equal(dati.triangoli,riferimento.triangoli)
+                assert.deepEqual(dati.terreno,riferimento.terreno)
+                assert(Number.isFinite(dati.braccia.deltaMaxMm))
+              }
+            }
+            const nome=fase+'-'+v.nome
+            if(studio && [15,30,45,59,70,89].includes(v.fotogramma))salva(nome+'.jpg',Buffer.from(png,'base64'))
+            salva(v.fotogramma===undefined?nome+'.png':'sequenze/'+nome+'.jpg',Buffer.from(png,'base64'))
+            risultati[fase][v.nome]=dati
           }
-          const riferimento=risultati.prima[v.nome]
-          const {png,...dati}=await page.evaluate(scatta,v,mira,riferimento??null)
-          assert.deepEqual(errori,[])
-          if(riferimento){
-            assert.deepEqual(dati.camera,riferimento.camera)
-            assert.deepEqual(dati.proiezione,riferimento.proiezione)
-          }
-          const nome=fase+'-'+v.nome
-          salva(v.fotogramma===undefined?nome+'.png':'sequenze/'+nome+'.jpg',Buffer.from(png,'base64'))
-          risultati[fase][v.nome]=dati
+        }finally{await braccia.chiudi()}
+        if(studio && fase==='dopo'){
+          const gesti=Object.values(risultati.dopo).map(v=>v.braccia)
+          assert(gesti.some(v=>v.deltaMaxMm>1),'Correzione assente')
+          assert(gesti.some(v=>v.rientro),'Rientro assente')
         }
         if(allaccio && fase==='dopo'){
           const {affianca}=await import('./mondo-video.mjs')
           const serie=campioni.filter(v=>v.fotogramma!==undefined).map(v=>{
             const file=f=>join(dir,'sequenze',f+'-'+v.nome+'.jpg')
-            return {prima:file('prima'),dopo:file('dopo'),titolo:'Tavola · allaccio e ripartenza'}
+            return {prima:file('prima'),dopo:file('dopo'),titolo:studio?'Studio · traiettoria delle braccia':'Tavola · allaccio e ripartenza'}
           })
           assert.equal(serie.length,90)
           await affianca(page,serie,join(dir,'allaccio.ivf'),30)

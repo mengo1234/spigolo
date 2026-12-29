@@ -43,11 +43,7 @@ async function apri(){
        !w.every(Number.isFinite))throw Error('Maglia inattesa '+v.nome)
     if(!fabbriche.has(g)){
       let k=0
-      // L'officina trasferisce le zone in Uint16Array. Solo la vista di
-      // lettura per preparaBraccia usa Array.flatMap, senza scrivere su g.
-      const lettura={attributes:g.attributes,morphAttributes:g.morphAttributes,
-        morphTargetsRelative:g.morphTargetsRelative,userData:{zone:Array.from(g.userData.zone)}}
-      const crea=preparaBraccia(lettura,v.l,FERMO,sarto.PARTE,pose,()=>lista[k++])
+      const crea=preparaBraccia(g,v.l,FERMO,sarto.PARTE,pose,()=>lista[k++])
       if(k!==lista.length)throw Error('Campioni incompatibili '+chiave)
       fabbriche.set(g,crea)
     }

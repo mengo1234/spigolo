@@ -45,8 +45,13 @@ function braccia(s,c,t) {
 export function preparaBraccia(g,lod,F,parte,pose,cuci) {
   if (!g.morphTargetsRelative || !pose[F.seduto]?.tavola || !pose[F.allaccia]?.tavola)
     throw Error('Servono le pose di sosta con tavola')
-  const indici=g.userData.zone.flatMap((z,i)=>
-    [parte.braccio,parte.guanto].includes(z>>6) ? [i] : [])
+  // La maglia del worker usa Uint16Array. Leggi direttamente le zone
+  // senza duplicare i dati o alterare la geometria condivisa.
+  const indici=[], zone=g.userData.zone
+  for(let i=0;i<zone.length;i++){
+    const id=zone[i]>>6
+    if(id===parte.braccio || id===parte.guanto)indici.push(i)
+  }
   const a=F.allaccia-1, s=F.seduto-1
   const campioni=Array.from({length:passi-1},(_,i)=>{
     const J=braccia(pose[F.seduto],pose[F.allaccia],(i+1)/passi)
