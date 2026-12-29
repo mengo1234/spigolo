@@ -16,7 +16,12 @@ def seni(a): return math.cos(a),math.sin(a)
 
 class Pezzo:
     """Raccoglie le parti per materiale, poi cuoce le ombre e scrive il file."""
-    def __init__(s): s.P={}
+    def __init__(s): s.P={}; s.ora=''; s.perni={}; s.sciolti=set()
+    def pezzo(s,nome='',perno=(0,0,0),sciolto=False):
+        """Da qui in poi si lavora a un pezzo mobile (nome del patto), che gira e scorre attorno al suo perno. Senza nome si torna al corpo. sciolto: ombre cotte da solo, non sta montato lì."""
+        s.ora=nome
+        if nome: s.perni[nome]=perno
+        if sciolto: s.sciolti.add(nome)
     def metti(s,mat,o,spigolo=0.6,uv='piano',scala=1.0,copie=((0,0,0),),specchio=False,fitta=0):
         bpy.context.view_layer.update(); dg=bpy.context.evaluated_depsgraph_get(); me=bpy.data.meshes.new_from_object(o.evaluated_get(dg))
         bm=bmesh.new(); bm.from_mesh(me); bm.transform(o.matrix_world); bmesh.ops.remove_doubles(bm,verts=bm.verts,dist=0.00002)
@@ -32,7 +37,7 @@ class Pezzo:
         for f in bm.faces:
             a=f.calc_area()
             for l in f.loops: N0[l.vert.index]+=f.normal*a*l.calc_angle()
-        V,N,U,I=s.P.setdefault(mat,([],[],[],[]))
+        V,N,U,I=s.P.setdefault(mat+'@'+s.ora if s.ora else mat,([],[],[],[]))
         for lato in ((1,-1) if specchio else (1,)):
             for d in copie:
                 base=len(V)
@@ -43,26 +48,35 @@ class Pezzo:
                     t=[base+v.index for v in f.verts]; I.extend(t if lato>0 else t[::-1])
         bm.free(); bpy.data.objects.remove(o)
     def cuoci(s,raggi=40,lontano=0.07):
-        VV,FF=[],[]
-        for V,N,U,I in s.P.values(): b=len(VV); VV+=V; FF+=[(b+I[k],b+I[k+1],b+I[k+2]) for k in range(0,len(I),3)]
-        T=BVHTree.FromPolygons(VV,FF); rng=np.random.default_rng(3); g=rng.normal(size=(raggi,3)); g/=np.linalg.norm(g,axis=1)[:,None]; s.O={}
+        def albero(q):
+            VV,FF=[],[]
+            for k_,(V,N,U,I) in s.P.items():
+                n=k_.partition('@')[2]
+                if (n if n in s.sciolti else '')==q: b=len(VV); VV+=V; FF+=[(b+I[k],b+I[k+1],b+I[k+2]) for k in range(0,len(I),3)]
+            return BVHTree.FromPolygons(VV,FF) if VV else None
+        TT={q:albero(q) for q in {'',*s.sciolti}}; rng=np.random.default_rng(3); g=rng.normal(size=(raggi,3)); g/=np.linalg.norm(g,axis=1)[:,None]; s.O={}
         for m,(V,N,U,I) in s.P.items():
-            out=[]
+            out=[]; q_n=m.partition('@')[2]; T=TT[q_n if q_n in s.sciolti else '']; mat=m.partition('@')[0]
             for p,n in zip(V,N):
                 nn=Vector(n); o=Vector(p)+nn*0.0007; pieno=0
                 for d in g:
                     q=Vector(d)+nn*1.02; q.normalize(); h=T.ray_cast(o,q,lontano)
                     if h[0] is not None: pieno+=1-(h[3]/lontano)**0.7*0.6
-                out.append(max(0.75 if m in ('quadrante','lente','vetro') else 0.12,1-pieno/raggi*1.05))
+                out.append(max(0.75 if mat in ('quadrante','lente','vetro') else 0.12,1-pieno/raggi*1.05))
             s.O[m]=out
     def scrivi(s,dove,nome,punti={},lontano=0.07):
-        s.cuoci(lontano=lontano); os.makedirs(dove,exist_ok=True); tutti=np.array([p for V,*_ in s.P.values() for p in V]); mn=tutti.min(0); pa=(tutti.max(0)-mn); pa[pa<1e-6]=1e-6
+        s.cuoci(lontano=lontano); os.makedirs(dove,exist_ok=True); 
+        for m,(V,N,U,I) in s.P.items(): # i pezzi mobili si scrivono attorno al loro perno
+            c=s.perni.get(m.partition('@')[2])
+            if c: V[:]=[(p[0]-c[0],p[1]-c[1],p[2]-c[2]) for p in V]
+        if s.perni: punti={'pezzi':{k:list(v) for k,v in s.perni.items()},**punti}
+        tutti=np.array([p for V,*_ in s.P.values() for p in V]); mn=tutti.min(0); pa=(tutti.max(0)-mn); pa[pa<1e-6]=1e-6
         if QUALITA<1: nome+='_lontano'
         testa,dati=[],b''; tri=0
         for m,(V,N,U,I) in s.P.items():
             v=np.round((np.array(V)-mn)/pa*65535).astype('<u2'); v=np.hstack([v,np.round(np.array(s.O[m])[:,None]*65535).astype('<u2')])
             n=np.round(np.array(N)*127).astype('i1'); n=np.hstack([n,np.zeros((len(n),1),'i1')]); u=np.array(U,'<f4'); i=np.array(I,'<u2' if len(V)<65536 else '<u4')
-            b=v.tobytes()+n.tobytes()+u.tobytes()+i.tobytes(); b+=b'\0'*(-len(b)%4); dati+=b; testa.append({'m':m,'v':len(V),'i':len(I)}); tri+=len(I)//3
+            b=v.tobytes()+n.tobytes()+u.tobytes()+i.tobytes(); b+=b'\0'*(-len(b)%4); dati+=b; testa.append({'m':m.partition('@')[0],**({'p':m.partition('@')[2]} if '@' in m else {}),'v':len(V),'i':len(I)}); tri+=len(I)//3
         json.dump({'min':[round(float(x),6) for x in mn],'passo':[round(float(x),6) for x in pa],'parti':testa,**punti},open(f'{dove}/{nome}.json','w'),separators=(',',':')); open(f'{dove}/{nome}.bin','wb').write(dati)
         print(nome,tri,'triangoli',len(dati)//1024,'KB',' '.join(f"{t['m']}:{t['i']//3}" for t in sorted(testa,key=lambda t:-t['i'])),flush=True)
 
