@@ -23,14 +23,9 @@ const vertici = (sh) => {
     .replace('#include <fog_vertex>', '#include <fog_vertex>\nvE = ext; vec3 tg_ = tan3;\n#ifdef USE_SKINNING\ntg_ = (skinMatrix * vec4(tan3, 0.)).xyz;\n#endif\nvTg = normalize(normalMatrix * tg_); vU = uv; vNg = normalize(normalMatrix * objectNormal);')
   sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vE; varying vec3 vTg; varying vec2 vU; varying vec3 vNg;')
 }
-/** Il sole che rimbalza dalla neve e schiarisce il viso da sotto: la stessa luce che prende la gente (persone-corpo.js). quanto: 1 pelle. */
-const NEVE = (quanto) => `
-  #if NUM_DIR_LIGHTS > 0
-  { vec3 su = normalize((viewMatrix * vec4(0., 1., 0., 0.)).xyz); float alto = max(0., dot(directionalLights[0].direction, su)), giu = .5 - .5 * dot(normal, su); reflectedLight.indirectDiffuse += diffuseColor.rgb * RECIPROCAL_PI * directionalLights[0].color * vec3(.86, .85, .84) * alto * giu * .95 * (${quanto}); }
-  #endif
-`
+// Neve che schiarisce da sotto, cielo e lampade li dà la scena (luce-pelle.js): qui la luce non si aggiunge e non si moltiplica, viso e vestiti hanno la stessa.
 function pelle(col, nor, J, tono) {
-  const m = new THREE.MeshPhysicalMaterial({ map: col, normalMap: nor, normalScale: new THREE.Vector2(.9, .9), roughness: .5, specularIntensity: .75, color: new THREE.Color(...tono) }); m.name = 'testa-nuova'; m.customProgramCacheKey = () => 'testa-nuova-pelle-2'
+  const m = new THREE.MeshPhysicalMaterial({ map: col, normalMap: nor, normalScale: new THREE.Vector2(.9, .9), roughness: .5, specularIntensity: .75, color: new THREE.Color(...tono) }); m.name = 'testa-nuova'; m.customProgramCacheKey = () => 'testa-nuova-pelle-3'
   m.onBeforeCompile = (sh) => {
     vertici(sh); sh.uniforms.radice = { value: new THREE.Color(...J.tinta.slice(0, 3)) }; sh.uniforms.pelo = { value: new THREE.Color(...(J.tintaBarba ?? J.tinta).slice(0, 3)).lerp(new THREE.Color(...(J.tintaBarba ?? J.tinta).slice(3)), .3) }
     luce(sh, '', `
@@ -47,13 +42,13 @@ uniform vec3 radice, pelo;
       vec2 du = fwidth(vU); float rad = smoothstep(.50, .95, vE.y), corta = smoothstep(.03, .34, vE.y) * (1. - rad); diffuseColor.rgb = mix(diffuseColor.rgb, radice * .75, rad * .86);
       if (corta > .001) { float ap = (.499 - vU.x) * 1.6; /* il verso del pelo: in fuori man mano che ci si allontana dal mento */ float q = 1. - (1. - pelini(vU, du, .16 + ap, corta)) * (1. - pelini(vU + .37, du, ap - .34, corta * .85)) * (1. - pelini(vU * 1.13 + .71, du, ap + .62, corta * .6)); diffuseColor.rgb *= mix(vec3(1.), vec3(.74, .76, .80), corta * .55); diffuseColor.rgb = mix(diffuseColor.rgb, pelo, q * .80); }
       diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.56, .31, .25), max(vE.z * .42, 0.)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.10, .018, .014), vE.w);`)
-      .replace('#include <aomap_fragment>', `float ao = mix(1., vE.x, .66); vec3 aoc = pow(vec3(ao), vec3(.92, 1.0, 1.04)); float dentro = 1. - vE.w; reflectedLight.indirectDiffuse *= aoc * mix(.10, 1., dentro); reflectedLight.indirectSpecular *= ao * ao * (1. - .8 * rad) * dentro; reflectedLight.directSpecular *= smoothstep(.2, .7, vE.x) * (1. - .85 * rad) * dentro; reflectedLight.directDiffuse *= mix(vec3(1.), aoc, .35);` + NEVE('mix(1., vE.x, .6) * dentro'))
+      .replace('#include <aomap_fragment>', `float ao = mix(1., vE.x, .66); vec3 aoc = pow(vec3(ao), vec3(.92, 1.0, 1.04)); float dentro = 1. - vE.w; reflectedLight.indirectDiffuse *= aoc * mix(.10, 1., dentro); reflectedLight.indirectSpecular *= ao * ao * (1. - .8 * rad) * dentro; reflectedLight.directSpecular *= smoothstep(.2, .7, vE.x) * (1. - .85 * rad) * dentro; reflectedLight.directDiffuse *= mix(vec3(1.), aoc, .35);`)
   }
   return m
 }
 /** corti: i peli delle sopracciglia, piu' radi e piu' scuri dei capelli. */
 function capelli(t, J, ciglia, corti, taglio = '') {
-  const m = new THREE.MeshPhysicalMaterial({ side: THREE.DoubleSide, roughness: .55, alphaTest: 0, alphaToCoverage: !ciglia, color: 0xffffff }); if (!ciglia) m.map = t; m.name = ciglia ? 'ciglia-nuove' : corti ? 'sopracciglia-nuove' : 'capelli-nuovi' + taglio; m.customProgramCacheKey = () => m.name + 3
+  const m = new THREE.MeshPhysicalMaterial({ side: THREE.DoubleSide, roughness: .55, alphaTest: 0, alphaToCoverage: !ciglia, color: 0xffffff }); if (!ciglia) m.map = t; m.name = ciglia ? 'ciglia-nuove' : corti ? 'sopracciglia-nuove' : 'capelli-nuovi' + taglio; m.customProgramCacheKey = () => m.name + 4
   m.onBeforeCompile = (sh) => {
     vertici(sh); if (ciglia) { sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', 'diffuseColor.rgb = vec3(.012, .008, .006);').replace('#include <aomap_fragment>', 'reflectedLight.indirectSpecular *= .15;'); return }
     sh.uniforms.scuro = { value: new THREE.Color(...J.tinta.slice(0, 3)) }; sh.uniforms.chiaro = { value: new THREE.Color(...J.tinta.slice(3)) }
@@ -67,27 +62,26 @@ function capelli(t, J, ciglia, corti, taglio = '') {
       diffuseColor.a = ${taglio === '-barba-corta' ? '.92' : `tt.a * (1. + lod * ${taglio || corti ? '.12' : '.30'})`} * smoothstep(0., .11, vE.x + .02 + (tt.r - .7) * .22); diffuseColor.a = clamp((diffuseColor.a - .20) * ${corti ? '1.05' : taglio ? '1.3' : '1.7'} + (fract(vE.y * 7.31 + vE.z * 3.7) - .5) * .22, 0., 1.); if (diffuseColor.a < .06) discard;
       float fondo = clamp(vE.w, 0., 1.); vec3 cc = mix(scuro, chiaro, clamp(tt.r * .75 + (vE.y - .5) * .30 + (vE.z - .5) * .35 + vE.x * .14 - .12, 0., 1.)${corti ? ' * .45' : ''}); cc *= mix(.62, 1.1, tt.g); diffuseColor.rgb = cc;`)
       .replace('#include <lights_fragment_begin>', 'gT_ = (tt.r - .7) * .25; gO_ = mix(.62, 1., smoothstep(0., .7, fondo)) * mix(.65, 1., smoothstep(0., .2, vE.x)); gC_ = diffuseColor.rgb;\n#include <lights_fragment_begin>')
-      .replace('#include <aomap_fragment>', 'reflectedLight.indirectDiffuse *= gO_ * 1.7; reflectedLight.indirectDiffuse = mix(reflectedLight.indirectDiffuse, diffuseColor.rgb * dot(reflectedLight.indirectDiffuse, vec3(.2126, .7152, .0722)) / max(.001, dot(diffuseColor.rgb, vec3(.2126, .7152, .0722))), .60); reflectedLight.indirectSpecular *= gO_ * .22;' + NEVE('gO_ * .55'))
+      .replace('#include <aomap_fragment>', 'reflectedLight.indirectDiffuse *= gO_; reflectedLight.indirectSpecular *= gO_ * .22;')
   }
   return m
 }
 function semplice(che, t) {
   if (che === 'cornea') {
-    const c = new THREE.MeshPhysicalMaterial({ color: 0, transparent: true, roughness: .03, blending: THREE.AdditiveBlending, depthWrite: false, specularIntensity: 1, envMapIntensity: 1.1 }); c.name = 'cornea-nuova'; c.customProgramCacheKey = () => 'cornea-nuova-luce'
-    // la luce viva negli occhi: il cielo chiaro riflesso in alto, da una parte. Segue il sole, di notte si abbassa
+    const c = new THREE.MeshPhysicalMaterial({ color: 0, transparent: true, roughness: .03, blending: THREE.AdditiveBlending, depthWrite: false, specularIntensity: 1, envMapIntensity: 1.1 }); c.name = 'cornea-nuova'; c.customProgramCacheKey = () => 'cornea-nuova-scena'
+    // la luce viva negli occhi: il sole (con la sua ombra) e il cielo li riflette three.js, qui le lampade vere della scena. In ombra piena resta solo il cielo
     c.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <aomap_fragment>', `#include <aomap_fragment>
-      { vec3 r_ = reflect(-normalize(vViewPosition), normal); float l_ = smoothstep(.955, .985, dot(r_, normalize(vec3(-.36, .52, .77)))) + .30 * smoothstep(.93, .99, dot(r_, normalize(vec3(.42, -.30, .86)))); vec3 q_ = ambientLightColor * .25;
-        #if NUM_DIR_LIGHTS > 0
-        q_ += directionalLights[0].color * .16;
-        #endif
-        reflectedLight.indirectSpecular += q_ * l_; }`) }
+      #ifdef USE_FOG
+      if (uInsieme > .5 && uLumi[0].w > 0.) { vec3 r_ = reflect(-normalize(vViewPosition), normal) * mat3(viewMatrix), P_ = cameraPosition + vFoschiaDir;
+        for (int i = 0; i < 8; i++) { vec4 l = uLumi[i]; if (l.w <= 0.) break; vec3 v = l.xyz - P_; float d2 = dot(v, v), q = d2 / (l.w * l.w); if (q > 30.) continue; float f = 1. - q / 30.; // una lampada larga una spanna, vista di riflesso sull'occhio
+          reflectedLight.indirectSpecular += uLumiC[i].rgb * (f * f / (1. + q * (1. + q * .35)) * .9 * smoothstep(.985, .996, dot(r_, v * inversesqrt(d2 + .004)))); } }
+      #endif`) }
     return c
   }
-  const m = new THREE.MeshPhysicalMaterial(che === 'occhio' ? { map: t, roughness: .4, specularIntensity: .3 } : { roughness: .22, color: 0xffffff }); m.name = che + '-nuovo'; m.customProgramCacheKey = () => m.name
+  const m = new THREE.MeshPhysicalMaterial(che === 'occhio' ? { map: t, roughness: .4, specularIntensity: .3 } : { roughness: .22, color: 0xffffff }); m.name = che + '-nuovo'; m.customProgramCacheKey = () => m.name + 2
   m.onBeforeCompile = (sh) => {
     vertici(sh); sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', che === 'occhio' ? '#include <map_fragment>\ndiffuseColor.rgb *= vE.x * vec3(.76, .70, .66);' : 'diffuseColor.rgb = (vE.y < .5 ? vec3(.72, .62, .47) : vE.y < 1.5 ? vec3(.40, .11, .09) : vec3(.42, .12, .10)) * mix(.35, 1., vE.x);')
-    if (che === 'occhio') sh.fragmentShader = sh.fragmentShader.replace('#include <aomap_fragment>', NEVE('vE.x * .8'))
-    if (che === 'bocca') sh.fragmentShader = sh.fragmentShader.replace('#include <aomap_fragment>', 'reflectedLight.indirectDiffuse *= vec3(1., .82, .70) * vE.x; reflectedLight.indirectSpecular *= .10 * vE.x;' + NEVE('vE.x * .5')) // in bocca il cielo non si specchia
+    if (che === 'bocca') sh.fragmentShader = sh.fragmentShader.replace('#include <aomap_fragment>', 'reflectedLight.indirectDiffuse *= vec3(1., .82, .70) * vE.x; reflectedLight.indirectSpecular *= .10 * vE.x;') // in bocca il cielo non si specchia
   }
   return m
 }
@@ -192,7 +186,7 @@ export class TestaNuova {
     this.w = new Float32Array(C.J.mosse.length); this.sguardo = [0, 0]; this.livello(0)
   }
   /** Barba, baffi e sopracciglia, a fettine: chi gioca non se ne accorge. pelo: come in PORTA (barbe-nuove.js). */
-  async cresce(pelo) { this.pelo = await PeloNuovo.nasce(this, pelo, { luce, NEVE }, () => new Promise((k) => setTimeout(k, 0))); const l = this.L; this.L = -1; this.livello(l) }
+  async cresce(pelo) { this.pelo = await PeloNuovo.nasce(this, pelo, { luce }, () => new Promise((k) => setTimeout(k, 0))); const l = this.L; this.L = -1; this.livello(l) }
   livello(l) { if (l === this.L) return; this.L = l; for (const m of this.maglie) { const I = m.userData.idx[l]; m.visible = !!I; if (I) m.geometry.setIndex(I) } }
   /** Il collo della testa Google è sottile (10,4 cm) e scende dritto come un tubo: qui prende la larghezza vera (12-12,5 cm gli uomini, 11 le donne) e in basso si apre nel trapezio, verso le spalle. Capelli della nuca e barba lo seguono. */
   allarga() {
@@ -290,7 +284,7 @@ export class TestaNuova {
       const media = new Float32Array(5), sfumati = (x, y, z) => { // tutta la stoffa entro due centimetri e mezzo, la vicina di più: col solo punto più vicino il movimento cambiava a scatti e la pelle usciva a dentini dietro il collo
         media.fill(0); let n = 0; for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) for (let e = -1; e <= 1; e++) for (const i of G.get(k3(x + a * .025, y + b * .025, z + e * .025)) ?? []) { const d = (punti[i] - x) ** 2 + (punti[i + 1] - y) ** 2 + (punti[i + 2] - z) ** 2, v = Math.max(0, 1 - d / 6.25e-4) ** 2; if (!v) continue; n += v; for (let k = 0; k < 5; k++) media[k] += pesi[i / 3 * 5 + k] * v }
         if (n > 1e-4) { for (let k = 0; k < 5; k++) media[k] /= n; return true } const j = this.pesoStoffa(x, y, z); if (j < 0) return false; for (let k = 0; k < 5; k++) media[k] = pesi[j * 5 + k]; return true }
-      for (const m of this.maglie) if (m.name === 'pelle') { const g = m.geometry, p = g.attributes.position.array, I = g.attributes.skinIndex.clone(), W = g.attributes.skinWeight.clone(); for (let i = 0; i < I.count; i++) { const x = p[i * 3], y = p[i * 3 + 1], z = p[i * 3 + 2], t = liscio(giro(bordo, spic(x, z) + NA - .5) + .024, giro(bordo, spic(x, z) + NA - .5) - .010, y); if (t <= 0) continue; if (!sfumati(x, y, z)) continue; w.fill(0); for (let k = 0; k < 4; k++) { const o = I.getComponent(i, k); if (o < 5) w[o] += W.getComponent(i, k) * (1 - t) } for (let k = 0; k < 5; k++) w[k] += media[k] * t; const q = [0, 1, 2, 3, 4].sort((a, b) => w[b] - w[a]).slice(0, 4), s = q.reduce((a, k) => a + w[k], 0) || 1; q.forEach((o, k) => { I.setComponent(i, k, o); W.setComponent(i, k, w[o] / s) }) } g.setAttribute('skinIndex', I); g.setAttribute('skinWeight', W) }
+      for (const m of this.maglie) if (m.name === 'pelle') { const g = m.geometry, p = g.attributes.position.array, I = g.attributes.skinIndex.clone(), W = g.attributes.skinWeight.clone(); for (let i = 0; i < I.count; i++) { const x = p[i * 3], y = p[i * 3 + 1], z = p[i * 3 + 2], o_ = giro(bordo, spic(x, z) + NA - .5), t = liscio(o_ - .004, o_ - .042, y) /* il passaggio sta tutto sotto l'orlo: sopra, la pelle si piegava a dentini proprio dove si vede */; if (t <= 0) continue; if (!sfumati(x, y, z)) continue; w.fill(0); for (let k = 0; k < 4; k++) { const o = I.getComponent(i, k); if (o < 5) w[o] += W.getComponent(i, k) * (1 - t) } for (let k = 0; k < 5; k++) w[k] += media[k] * t; const q = [0, 1, 2, 3, 4].sort((a, b) => w[b] - w[a]).slice(0, 4), s = q.reduce((a, k) => a + w[k], 0) || 1; q.forEach((o, k) => { I.setComponent(i, k, o); W.setComponent(i, k, w[o] / s) }) } g.setAttribute('skinIndex', I); g.setAttribute('skinWeight', W) }
     }
     if (orlata && pesi) this.colletto(orlata, anello, pesi, giro, AZ, NA)
     // la barba lunga si posa sull'orlo del colletto e scivola in avanti: né dentro, né larga come i capelli

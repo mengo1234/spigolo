@@ -9,10 +9,12 @@ Ramo `claude/spigolo-gente-nuova`. Ordine delle unioni: visi, barbe, chiome-folt
 - **visi-passanti** · `persone-guardaroba.js`: corporatura robusta, tinte d'origine per pelle, capelli e iride, barbe a quote con la tinta calda più scura; un giovane coi capelli grigi li ha castani, o del colore della sua origine. `corpi-pista.js`: restano `figuraPista` e `unoDiPista`. `visi-studio.html`: le luci delle barbe si chiamano `luciBarbe`. `persone-ossa.js`: `piede()` è di main.
 - **media-distanza** · `corpi-pista.js`: figura media insieme a capelli scoperti e testa vera. L'unione automatica aveva scritto `conMedie` due volte: copia tolta.
 - **consegna** · `corpi-pista.js`: zaini nuovi insieme alla figura media. `persone-guardaroba.js`: il petto torna nella corporatura e l'abito di chi serve al banco resta.
+- **luce dei visi** (dodici-meglio bf14fa54) · `persone-corpo.js`: vale la formula nuova, il viso prende solo la luce della scena; resta che le parti con la barba rasata non si arrossano al confine dell'ombra.
 
 ## Difetti nati dall'unione, corretti
 - Lo zaino ora si cuce sulla giacca di chi lo porta e senza giacca non nasce: la figura a media distanza cadeva. Usa quello rigido (`zainoGente`).
 - `visi-vicini.js` cadeva con una figura senza guardaroba (prove dei bastoni e del cambio di presa).
+- `prove/visi-studio.html`: persa una graffa unendo i visi e le barbe, la pagina non partiva.
 
 ## Prove Node verdi
-testa-nuova-conti, facce-gente, barbe-bocca, barbe-luce, spigolo-chiome-conti, spigolo-chiome-forma, capelli-vicini, visi-passanti-conti, gente-media, protetti-urti, zaino-gente-misure, guscio-gente, gambe-dritte, bastoni-corpo, cambio-presa, carne-fresca, occhiali-misure, scansa.
+testa-nuova-conti, facce-gente, barbe-bocca, barbe-luce, spigolo-chiome-conti, spigolo-chiome-forma, capelli-vicini, visi-passanti-conti, gente-media, protetti-urti, zaino-gente-misure, guscio-gente, gambe-dritte, bastoni-corpo, cambio-presa, carne-fresca, occhiali-misure, scansa, capelli-berretti, bc7-conti.
