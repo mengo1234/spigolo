@@ -183,7 +183,21 @@ export class Anima {
     const T = d.aria || d.caduta ? null : d.tonfo, esce = T ? spintaA(T, T.t) : 0, molla = T ? misto(this.molla, gambeA(T, T.t), T.soffice) : this.molla // nella farina ci si accuccia a lungo e poi ci si spinge fuori: src/atterraggio.js
     if (esce) for (const [l, f] of [['S', -1], ['D', 1]]) { const w = esce * (1 - uovo) * (sola ? 1 : fermo[l]), a = braccia['sopra' + l], s = braccia['sotto' + l]; a[0] += f * 0.55 * w; a[1] += 0.6 * w; s[1] += 0.35 * w; s[0] += f * 0.25 * w }
     const O = d.onda, gobba = O && this.gioco && !d.caduta ? sfuma(1.5, 6, d.v) * (1 - uovo * 0.5) : 0, cima = gobba * limita(O?.h ?? 0, -0.35, 0.45), sale = gobba * limita(O?.su ?? 0, -26, 26) // le gobbe: in cima le ginocchia salgono al petto, nella conca le gambe si allungano a cercare la neve (src/gobbe.js)
-    const piega = posa.piega + cima * (cima > 0 ? 125 : 95) + molla + trema * 1.2 + curva * vel * 6 + Math.sin(this.t * 2.1) * 0.6 + (d.aria ? (8 + limita((d.vy ?? 0) * 1.4, -8, 8)) * sfuma(0, 0.28, +d.aria) * (1 - aria) - 30 * pop + 40 * raccolta - 16 * cerca : 0) - (d.aria ? 0 : 7 * (1 - curva) * sfuma(30, 150, Math.abs(this.slancio)) * vel * quanto) + fresca * (5 + 3 * Math.sin(this.t * 6.5)) * limita(d.v / 8, 0, 1) + (this.gioco ? 14 * spinta : 0) + 0.7 * calmo * Math.sin(this.t * 1.7 + 0.9) + patt * (6 + 9 * Math.cos(2 * this.fase - 0.9))
+    let basePiega = posa.piega, baseBusto = Math.max(posa.bustoAvanti, this.gioco ? 20 + posa.piega * 0.22 : 0)
+    // Solo sci a leva. La posa letta dalla fotocamera torna intera al primo quadro.
+    if (this.gioco && posa.leva && d.attrezzo === 'sci' && !d.caduta && uovo < 1) {
+      const forte = sfuma(3, 16, d.v ?? 0)
+      const bustoLibero = 15 + 10 * forte + 5 * curva + Math.max(0, (posa.bustoAvanti ?? 28) - 28)
+      const piegaLibera = Math.max(33, posa.piega - (1 - uovo) * 7 * (1 - forte) * (1 - curva))
+      // Al recupero le gambe sostengono ancora il passo, il busto segue solo la spinta.
+      const lento = paliAutomatici ? 1 - sfuma(7.5, 10, d.v ?? 0) : 0
+      const tiro = lento * sfuma(0.15, 0.78, spinge), passo = lento * sfuma(0, 0.35, patt)
+      baseBusto = misto(bustoLibero, baseBusto, Math.max(tiro, uovo))
+      basePiega = misto(piegaLibera, basePiega, Math.max(tiro, passo, uovo, sfuma(10, 32, Math.abs(d.spigolo ?? 0))))
+      // Riserva di flessione allo stacco e quando i piedi cercano di nuovo la neve.
+      basePiega += (1 - uovo) * (22 * pop + 7 * cerca)
+    }
+    const piega = basePiega + cima * (cima > 0 ? 125 : 95) + molla + trema * 1.2 + curva * vel * 6 + Math.sin(this.t * 2.1) * 0.6 + (d.aria ? (8 + limita((d.vy ?? 0) * 1.4, -8, 8)) * sfuma(0, 0.28, +d.aria) * (1 - aria) - 30 * pop + 40 * raccolta - 16 * cerca : 0) - (d.aria ? 0 : 7 * (1 - curva) * sfuma(30, 150, Math.abs(this.slancio)) * vel * quanto) + fresca * (5 + 3 * Math.sin(this.t * 6.5)) * limita(d.v / 8, 0, 1) + (this.gioco ? 14 * spinta : 0) + 0.7 * calmo * Math.sin(this.t * 1.7 + 0.9) + patt * (6 + 9 * Math.cos(2 * this.fase - 0.9))
     // Il passo pattinato flette già il torace. Evita di sommare due volte
     // il carico sulle spalle nel sollevamento delle braccia.
     const carico = paliAutomatici ? 24 - 8 * patt : 30
@@ -191,7 +205,7 @@ export class Anima {
     // il passo alternato delle gambe non è in fase col tiro simultaneo.
     const sostegno = faseTasto ? sfuma(.21, .46, faseTasto) * (1 - sfuma(.46, .88, faseTasto)) : 0
     const torace = paliAutomatici ? misto(remata, .45 + .54 * sostegno, sfuma(.55, .9, this.dito)) : remata
-    const busto = Math.max(posa.bustoAvanti, this.gioco ? 20 + posa.piega * 0.22 : 0) + molla * 0.5 - 12 * esce + vel * 4 + 16 * raccolta - 10 * pop + 4 * cerca + (this.gioco ? carico * spinta : (d.raccolto ?? 0) * 20) + sale * 0.75 + Math.max(0, cima) * 34 + fiato * (0.3 + 0.9 * calmo) + patt * (6 + 11 * torace)
+    const busto = baseBusto + molla * 0.5 - 12 * esce + vel * 4 + 16 * raccolta - 10 * pop + 4 * cerca + (this.gioco ? carico * spinta : (d.raccolto ?? 0) * 20) + sale * 0.75 + Math.max(0, cima) * 34 + fiato * (0.3 + 0.9 * calmo) + patt * (6 + 11 * torace)
     // Un lancio, un sorso, un urlo coinvolgono tutto il corpo: il busto si avvita dietro la mano, la testa va indietro. Dalle tue braccia di adesso, senza filtri.
     const mano = (l) => [1, 2].map((i) => posa.braccia['sopra' + l][i] * 0.29 + posa.braccia['sotto' + l][i] * 0.26), [aS, fS] = mano('S'), [aD, fD] = mano('D'), gesto = this.gioco && !d.aria && !sola ? 1 - uovo : 0
     const suS = sfuma(0.05, 0.4, aS), suD = sfuma(0.05, 0.4, aD), urlo = suS * suD * gesto, avvita = limita((fD - fS) * 34, -24, 24) * (1 - urlo) * Math.max(suS, suD, spinta) * gesto
