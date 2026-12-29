@@ -9,8 +9,8 @@ import { Bozza, COSA, materiaFine } from './materie-dentro.js'
 export const RICCO = 2 ** 20
 /** Lo schermo acceso dentro il suo vetro: larghezza, altezza, quanto sta davanti all'origine del pezzo. */
 export const SCHERMO = { w: 0.2440, h: 0.1390, avanti: 0.0033 }
-const STOFFE = { morbida: [[0.021, 0.022, 0.024], COSA.morbida], nero: [[0.006, 0.006, 0.007], COSA.nero], satin: [[0.42, 0.43, 0.45], COSA.satinato], buio: [[0.003, 0.003, 0.003], [0.95, 0, 0]], vetro: [[0.003, 0.003, 0.004], [0.05, 0, 0]], tasto: [[0.015, 0.016, 0.018], [0.42, 0, 0]], gomma: [[0.012, 0.012, 0.013], COSA.gomma],
-  pelle: [[0.021, 0.021, 0.023], COSA.pelle], filo: [[0.30, 0.29, 0.27], COSA.filo], stoffa: [[0.30, 0.295, 0.285], [0.97, 0, 3]], luce: [[0.62, 0.63, 0.62], [0.22, 0, 0]], led: [[1, 0.62, 0.28], [0.4, 0, 5]], stampa: [[0.006, 0.006, 0.007], COSA.stampa] }
+const STOFFE = { morbida: [[0.030, 0.031, 0.033], COSA.morbida], nero: [[0.006, 0.006, 0.007], COSA.nero], satin: [[0.42, 0.43, 0.45], COSA.satinato], buio: [[0.003, 0.003, 0.003], [0.95, 0, 0]], vetro: [[0.003, 0.003, 0.004], [0.05, 0, 0]], tasto: [[0.015, 0.016, 0.018], [0.42, 0, 0]], gomma: [[0.012, 0.012, 0.013], COSA.gomma],
+  pelle: [[0.021, 0.021, 0.023], COSA.pelle], filo: [[0.30, 0.29, 0.27], COSA.filo], stoffa: [[0.30, 0.295, 0.285], [0.97, 0, 3]], chiara: [[0.24, 0.236, 0.226], [0.62, 0, 3]], luce: [[0.62, 0.63, 0.62], [0.22, 0, 0]], led: [[1, 0.62, 0.28], [0.4, 0, 5]], stampa: [[0.006, 0.006, 0.007], COSA.stampa] }
 const dove = () => (import.meta.env?.BASE_URL ?? '/') + 'auto/interni.'
 
 /** I pezzi dal binario: { nome: [{ m, P, O, N, U, I }] }. */

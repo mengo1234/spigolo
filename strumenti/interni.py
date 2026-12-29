@@ -156,18 +156,18 @@ def cambio():
 def aletta():
     # chiusa contro il cielo: y in giù è la faccia che si vede, il perno sta dalla parte del montante (+x) e davanti (+z)
     P=Parte('aletta'); R=[]
-    for y,i in ((.0085,.012),(.0080,.004),(.0050,.0006),(0,0),(-.0050,.0006),(-.0082,.0040),(-.0098,.0120),(-.0106,.0300)): R.append([(x,y,-z) for x,z,_ in rr(.190-i,.0780-i,max(.002,.026-i*.8),0,n=10)])
+    for y,i in ((.0085,.012),(.0080,.004),(.0050,.0006),(0,0),(-.0050,.0006),(-.0082,.0040),(-.0098,.0120),(-.0106,.0300)): R.append([(x,y,-z) for x,z,_ in rr(.190-i,.0690-i,max(.002,.026-i*.8),0,n=10)])
     P.metti('stoffa',anelli(R),fitta=.012,spigolo=1.2)
-    giro=[(x,z) for x,z,_ in rr(.1815,.0695,.0185,0,n=10)]; L=[]; 
+    giro=[(x,z) for x,z,_ in rr(.1815,.0605,.0185,0,n=10)]; L=[]; 
     for (x0,z0),(x1,z1) in zip(giro,giro[1:]+giro[:1]):
-        l=math.hypot(x1-x0,z1-z0); k=max(1,int(l/.0065))
+        l=math.hypot(x1-x0,z1-z0); k=max(1,int(round(l/.0030)))
         for i in range(k): L.append((x0+(x1-x0)*i/k,z0+(z1-z0)*i/k))
-    for (a,b),(c,d) in zip(L[::2],L[1::2]): P.metti('filo',filo([(a,-.0086,b),((a+c)/2,-.0095,(b+d)/2),(c,-.0086,d)],.0005,3,5),fitta=0)
+    for (a,b),(c,d) in zip(L[::2],L[1::2]): P.metti('filo',filo([(a,-.00835,b),(a+(c-a)*.2,-.0088,b+(d-b)*.2),(a+(c-a)*.8,-.0088,b+(d-b)*.8),(c,-.00835,d)],.00036,4,4),fitta=0)
     # lo specchietto di cortesia col suo sportello, il perno, il gancio, la presa per le dita
-    P.metti('morbida',anelli([[(x+.01,y,-z) for x,z,_ in rr(.0740-i,.0400-i,.010,0)] for y,i in ((-.0090,0),(-.0128,0),(-.0140,.0008),(-.0144,.0024))]),fitta=.02); P.metti('buio',scatola((.01,-.0142,-.0300),(.146,.0010,.0007),.0002,1),fitta=0)
-    P.metti('morbida',scatola((.01,-.0150,.0315),(.030,.0022,.0040),.0009,2),fitta=0)
-    P.metti('morbida',filo([(.150,.001,.0720),(.196,.001,.0720),(.210,.004,.0725),(.214,.018,.0740)],.0048,20,16),fitta=0); P.metti('morbida',tornito([(.010,.0165),(.014,.0175),(.022,.0180)],36,(.214,.0740),'y'))
-    P.metti('morbida',filo([(-.150,.001,.0720),(-.205,.001,.0720)],.0042,8,14),fitta=0); P.metti('morbida',scatola((-.204,.009,.0720),(.018,.026,.015),.005,3))
+    P.metti('chiara',anelli([[(x+.01,y,-z) for x,z,_ in rr(.0740-i,.0370-i,.010,0)] for y,i in ((-.0090,0),(-.0128,0),(-.0140,.0008),(-.0144,.0024))]),fitta=.02); P.metti('buio',scatola((.01,-.0142,-.0300),(.146,.0010,.0007),.0002,1),fitta=0)
+    P.metti('chiara',scatola((.01,-.0150,.0290),(.030,.0022,.0040),.0009,2),fitta=0)
+    P.metti('morbida',filo([(.150,.001,.0630),(.196,.001,.0630),(.210,.004,.0635),(.214,.018,.0650)],.0048,20,16),fitta=0); P.metti('morbida',tornito([(.010,.0165),(.014,.0175),(.022,.0180)],36,(.214,.0650),'y'))
+    P.metti('morbida',filo([(-.150,.001,.0630),(-.205,.001,.0630)],.0042,8,14),fitta=0); P.metti('morbida',scatola((-.204,.009,.0630),(.018,.026,.015),.005,3))
 
 def cielo():
     # la luce di mezzo: y in giù
@@ -205,7 +205,7 @@ for nome,P in PEZZI.items():
 os.makedirs(ARG[0],exist_ok=True); json.dump({'icone':ICONE,'pezzi':testa},open(ARG[0]+'/interni.json','w'),separators=(',',':')); open(ARG[0]+'/interni.bin','wb').write(dati); print('in tutto',tot,'triangoli',len(dati)//1024,'KB')
 
 if len(ARG)>1: # un foglio di prova: ogni pezzo di fronte e di tre quarti
-    COL={'morbida':(.02,.021,.023,.6,0),'nero':(.006,.006,.007,.1,0),'satin':(.42,.43,.45,.28,1),'buio':(.003,.003,.003,.9,0),'vetro':(.004,.004,.005,.04,0),'tasto':(.016,.017,.019,.4,0),'gomma':(.012,.012,.013,.8,0),'pelle':(.02,.02,.022,.5,0),'filo':(.36,.35,.33,.7,0),'stoffa':(.3,.29,.28,.95,0),'luce':(.8,.8,.75,.2,0),'led':(.9,.6,.3,.4,0),'stampa':(.6,.6,.6,.5,0)}
+    COL={'morbida':(.02,.021,.023,.6,0),'nero':(.006,.006,.007,.1,0),'satin':(.42,.43,.45,.28,1),'buio':(.003,.003,.003,.9,0),'vetro':(.004,.004,.005,.04,0),'tasto':(.016,.017,.019,.4,0),'gomma':(.012,.012,.013,.8,0),'pelle':(.02,.02,.022,.5,0),'filo':(.36,.35,.33,.7,0),'stoffa':(.3,.29,.28,.95,0),'chiara':(.24,.235,.225,.6,0),'luce':(.8,.8,.75,.2,0),'led':(.9,.6,.3,.4,0),'stampa':(.6,.6,.6,.5,0)}
     M={}
     for k,(a,b,c,r,me) in COL.items(): x=bpy.data.materials.new(k); x.use_nodes=True; n=x.node_tree.nodes['Principled BSDF']; n.inputs['Base Color'].default_value=(a,b,c,1); n.inputs['Roughness'].default_value=r; n.inputs['Metallic'].default_value=me; M[k]=x
     for j,(nome,P) in enumerate(PEZZI.items()):
