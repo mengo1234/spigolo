@@ -14,3 +14,9 @@ Prova: `node prove/corpi-buttati.mjs` cuce e butta due volte le stesse 24 person
 Non ancora misurato in partita dopo la correzione.
 
 Visto e non toccato: `capoGente` in `src/corpi-pista.js` ripiega su `F.corporatura`, che in `sarto` non esiste; si romperebbe con uno sciatore senza `stoffa`.
+
+## Dopo la correzione
+- **PC, Ultra, gioco intero** (misura della chat fluido-45, main 1f6efaca, tre giri negli stessi quattro posti): alla festa 2604, 2707, 2771; alla stazione 2135, 2662, 2665. Il conto quasi si ferma; nessuna forma che non si possa più buttare.
+- **Mac, giro 52525689495: confronto non valido.** Il codice di prima (f1c03a86) ha perso la scheda grafica in tutte e tre le passate, dal terzo minuto circa; quello corretto è stato interrotto dal tempo massimo a metà. Un calo in dieci minuti sui Mac quindi non è misurato.
+- Cresce la memoria JavaScript (festa 2282, 2535, 2763 MB): la cerca fluido-45.
+- **Riaperta e richiusa lo stesso giorno**: con `scostaDavanti` la riserva degli zaini in `src/corpi-pista.js` salvava `undefined` (mancava `, q` in fondo), e ogni sciatore con lo zaino ne cuciva uno nuovo che restava. L'ha trovata `prove/corpi-buttati.mjs`: 42 forme poi 52; ora 40 e 40. Chi tocca `src/corpi-pista.js` la lanci.
