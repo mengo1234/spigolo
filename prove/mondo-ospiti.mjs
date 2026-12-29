@@ -9,7 +9,7 @@ async function traccia(){
   const {Persone}=await import('/src/persone.js')
   const primi=new Map(), storie=new Map(), visite=new Map()
   const indice=a=>a.findIndex(v=>!Number.isFinite(v))
-  let p
+  let p,dt
   const guasti=()=>Object.fromEntries(['q','P','R','r'].map(k=>[k,indice(p.corpo.posa[k])]))
   function registra(dove,args,forza=false){
     if(!p||primi.has(p.seme))return
@@ -17,7 +17,11 @@ async function traccia(){
     if(!forza&&Object.values(ossa).every(v=>v<0))return
     const dati={}
     for(const k of ['T','X','A1','A2','O','V'])dati[k]=indice(c[k])
-    primi.set(p.seme,{dove,args:Array.from(args).map(x=>typeof x==='number'?String(x):typeof x),
+    const r=p.raccordo
+    const vettore=v=>Array.from(v.slice(0,12),String)
+    const intervallo=r&&{tempo:String(r.t),durata:String(r.durata),attivo:r.attivo,
+      prima:vettore(r.prima),dopo:vettore(r.dopo),risultato:vettore(c.posa.q)}
+    primi.set(p.seme,{dt:String(dt),fase:String(p.fasePose),distanza:p.dist,liv:p.liv,intervallo,dove,args:Array.from(args).map(x=>typeof x==='number'?String(x):typeof x),
       ossa,dati,seme:p.seme,fa:p.d.fa,tipo:p.d.tipo,passo:visite.get(p.seme),
       piedi:c.piedi.map(f=>({...f})),pos:[c.x,c.y,c.z,c.giro,c.k],nuovo:c.nuovo,tempo:p.t,
       genitori:storie.get(p.seme),traccia:new Error().stack.split('\n').slice(1,8)})
@@ -25,7 +29,7 @@ async function traccia(){
   const muovi=Persone.prototype.muovi
   Persone.prototype.muovi=function(persona,...resto){
     if(!persona?.corpo||(persona.gruppo!==window.posto?.scena?.gruppo && (persona.seme<10090||persona.seme>10668)))return muovi.call(this,persona,...resto)
-    p=persona
+    p=persona;dt=resto[0]
     const n=(visite.get(p.seme)||0)+1
     visite.set(p.seme,n)
     if(!primi.has(p.seme))storie.set(p.seme,[])
