@@ -6,6 +6,7 @@ import * as THREE from 'three'
 import { labbra } from './labbra-voce.js'
 import { AZIONI, B, liscio, vaga, canta, ridi } from './movimenti.js'
 import { modello, riempi } from './cibi.js'
+import { disegnabile } from './guardia.js'
 import { materia, tornio, filo, fondiMaterie, ricco, velo, pezzo, poni, nuvole } from './scultura.js'
 import { ManiOste, carica } from './mani-oste.js'
 import { Abito, ABITI } from './abito-oste.js'
@@ -70,7 +71,9 @@ export class Oste {
   cambia(persone, n, terra) {
     if (!persone || (this.persone === persone && this.n === n)) return; this.via(); this.persone = persone; this.n = n
     const mio = () => this.persone === persone && this.n === n && !this.gruppo, chi = CHI[n % CHI.length], cuci = async () => {
-      await (CORPI['caricaCorpi'] ?? CORPI.carica)(); if (!mio()) return null; const a = new Abito(vesti(chi.tipo, chi.seme, chi), ABITI[n % ABITI.length]); for (const _ of a.cuce()) { await calma(); if (!mio()) { a.via(); return null } } return a }
+      await (CORPI['caricaCorpi'] ?? CORPI.carica)(); if (!mio()) return null; const a = new Abito(vesti(chi.tipo, chi.seme, chi), ABITI[n % ABITI.length]); for (const _ of a.cuce()) { await calma(); if (!mio()) { a.via(); return null } }
+      for (const da = performance.now(); !disegnabile(a.mesh) && performance.now() - da < 9000;) { await new Promise((r) => setTimeout(r, 40)); if (!mio()) { a.via(); return null } } // se no al primo arrivo si vede il corpo senza abiti
+      return a }
     Promise.all([carica(), cuci()]).then(([, abito]) => {
       if (!abito) return; if (!mio()) return abito.via(); this.abito = abito
       this.gruppo = persone.gruppo({ G: this.G, nome: 'banco', suolo: (x, z) => (z > 0.33 ? terra() : QUI.y), seme: 11 + n, scene: { nasce: (g) => this.nasce(g) }, gente: [
