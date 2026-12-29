@@ -199,3 +199,17 @@ La chat degli oggetti ha corretto su main (`1f6efaca`) caschi, occhiali e visier
 - `forme1`, main `1f6efaca` (coi caschi corretti), tre giri degli stessi quattro posti: alla festa 2604 / 2707 / 2771 forme, nessuna senza padrone. Si ferma.
 - `crescita1`, main `d5292097`, quattro giri da 35 s per posto, dopo pulizia forzata: oggetti 191 / 244 / 254 / 262 MB, **dati nudi 2014 / 2333 / 2646 / 3002 MB**, cioè 320-350 MB a giro senza rallentare. Fra gli oggetti l'unica voce grossa è `quadretto` in `appoggi.js` (25 MB in tre giri).
 - Chi crea i dati nudi il campionatore di Chrome non lo dice. `prove/dati45.js` segna ogni blocco oltre i 48 KB con chi l'ha chiesto (vertici, suoni, immagini lette, risposte degli operai). Giro `dati1` in coda.
+
+## `spigolo-nuvola` su main (`5271cd06`): la festa costa il doppio
+
+Giro `nuvola1`, main prima (`d5292097`) e dopo alternati due volte nello stesso turno. PC lento quel giorno (la festa «prima» sta a 94 ms, in `pronto1` era 57): vale il confronto, non il valore.
+
+| Posto fermo | Scheda prima | Scheda dopo | Triangoli |
+|---|---|---|---|
+| Festa | 94,2 / 94,5 | **191,0 / 196,4** | 10,8 → 11,2 M |
+| Bosco | 41,2 / 49,7 | 42,4 / 41,7 | 3,6-3,7 → 3,8-3,9 M |
+| Discesa veloce | 41,6 / 30,7 | 33,5 / 32,7 | 3,3 → 3,4 M |
+
+In moto, fps mediani: festa 10 / 10 → 6 / 5,5; bosco 20 → 20; discesa veloce 30 → 30. Processore: nessuna differenza chiara (festa 48,4 / 45,0 → 45,4 / 50,5 ms).
+
+I triangoli non lo spiegano: è il programma della gente. Sospetti: `accoscia()` nei vertici; `divisaGente`, `camiciaGente`, `calzoniNeve`, `mimeticaGente`, `cuoioGente` e la rifinitura delle tute nel colore. Leve in `prove/nuvola45.js`, giro `nuvola2`.
