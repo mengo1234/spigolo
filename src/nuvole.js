@@ -78,15 +78,18 @@ export class Nuvole {
     const o = this.o = new THREE.Mesh(g, m); o.frustumCulled = false; o.renderOrder = 1001; o.matrixAutoUpdate = false; o.visible = false; o.userData.senzaPiede = true
     new THREE.TextureLoader().load(`${import.meta.env.BASE_URL}cielo/nuvole${ASPETTO.finezza < 1 ? '-piccole' : ASPETTO.finezza < 2 ? '-medie' : ''}.webp`, (t) => { t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 4; this.u.mappa.value = t; this.pronta = true })
   }
-  /** T: il tempo che fa · sole: chi fa luce adesso · vento: quanta strada hanno fatto (metri) · base: a che quota stanno. */
-  aggiorna(t, camera, T, sole, vento, base) {
+  /** T: il tempo che fa · sole: chi fa luce adesso · vento: quanta strada hanno fatto (metri) · base: a che quota stanno · fronte: la perturbazione (fronte.js), che si mangia quelle che raggiunge. */
+  aggiorna(t, camera, T, sole, vento, base, fronte = null) {
     this.o.visible = false; if (!this.pronta || !ASPETTO.nubi || T.grigio > 0.8) return
     this.u.uSoleL.value.copy(sole); this.u.uTempoN.value = t; const c = camera.position, quante = Math.min(1, T.nubi * 4.4) * (ASPETTO.nubi > 1 ? 1 : 0.6), chiaro = 1 - T.grigio * 1.2, l = []
     const gira = (v, o) => ((v - o) % (2 * R) + 3 * R) % (2 * R) - R // il riquadro segue chi guarda: chi esce da una parte rientra dall'altra, già sciolto
+    // il muro del fronte è più vicino dei cumuli che ha dietro: quelli dentro o dietro di lui non si vedono, quelli davanti ci spariscono piano. Restano i cirri che gli passano sopra
+    const muro = fronte?.attivo ? fronte.dista(c.x, c.z) > 0 ? 1 : fronte.passata(c.x, c.z) > 0 ? -1 : 0 : 0, qui = muro > 0 ? fronte.dista(c.x, c.z) : muro ? fronte.passata(c.x, c.z) : 0
+    const coperta = (x, z, su) => { if (!muro) return 1; const la = muro > 0 ? fronte.dista(c.x + x, c.z + z) : fronte.passata(c.x + x, c.z + z), k = Math.min(1, Math.max(0, (la - 1500) / 5000)), via = qui - la, h = via > 0 ? (base + su - c.y) * qui / via : 0; return Math.max(k * k * (3 - 2 * k), Math.min(1, Math.max(0, (h - 4200) / 1500))) } // h: a che altezza la vista attraversa il muro
     for (const n of this.lista) {
       const q = Math.min(1, Math.max(0, (quante - n.soglia) * 6)); if (q <= 0) continue
       const x = gira(n.x - vento.x, c.x), z = gira(n.z - vento.y, c.z), d = Math.hypot(x, z), presso = Math.max(8000, n.larga * (n.piatta < 1 ? 1.3 : n.lontana)); if (d > R || d < presso) continue // le più grandi stanno lontano: da vicino coprirebbero il cielo e si vedrebbe la grana
-      const f = (a, b) => { const k = Math.min(1, Math.max(0, (d - a) / (b - a))); return k * k * (3 - 2 * k) }, vita = 0.72 + 0.28 * Math.sin(t * n.passo + n.fase), quanta = q * vita * chiaro * f(presso, presso * 1.35) * (1 - f(34000, R)); if (quanta < 0.02) continue
+      const f = (a, b) => { const k = Math.min(1, Math.max(0, (d - a) / (b - a))); return k * k * (3 - 2 * k) }, vita = 0.72 + 0.28 * Math.sin(t * n.passo + n.fase), quanta = q * vita * chiaro * f(presso, presso * 1.35) * (1 - f(34000, R)) * coperta(x, z, n.su); if (quanta < 0.02) continue
       l.push([d, c.x + x, base + n.su - d * d / 12.7e6, c.z + z, n.larga * (0.85 + 0.15 * vita) * (1 + d / 60000), n.stampo + n.segno * n.piatta, n.verso, quanta])
     }
     l.sort((a, b) => b[0] - a[0]); l.forEach((q, i) => { this.posto.setXYZW(i, q[1], q[2], q[3], q[4]); this.segno.setXYZW(i, q[5], q[6], q[7], q[0]) })

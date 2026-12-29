@@ -58,10 +58,12 @@ export function materiaGente() {
 
 // ───────── Le forme leggere: facce a quattro angoli, punta verso +z, soletta a quota zero sotto il centro dello scarpone
 const STAZIONI = [[-1, -0.985, -0.95, -0.86, -0.6, -0.3, 0, 0.25, 0.5, 0.7, 0.82, 0.9, 0.96, 0.99, 1], [-1, -0.95, -0.7, 0, 0.55, 0.82, 0.93, 1], [-1, -0.8, 0, 0.75, 1]]
-const STAZIONI_T = [[-1, -0.985, -0.94, -0.85, -0.72, -0.4, 0, 0.4, 0.72, 0.85, 0.94, 0.985, 1], [-1, -0.95, -0.78, 0, 0.78, 0.95, 1], [-1, -0.8, 0.8, 1]]
+const STAZIONI_T = [[-1, -0.985, -0.94, -0.85, -0.72, -0.4, 0, 0.4, 0.72, 0.85, 0.94, 0.985, 1], [-1, -0.95, -0.78, 0, 0.78, 0.95, 1]]
 /** Le facce di uno sci o di una tavola: [quattro punti, che cos'è (COSA), quattro punti del foglio o null, quota sulla sezione]. fine: 0 vicino, 1, 2 lontano. */
 export function facce(F, fine, tavola = false, stretto = 1) {
-  const S = (tavola ? STAZIONI_T : STAZIONI)[fine].map((u) => { const z = u * (u > 0 ? F.avanti : F.dietro), q = taglio(F, -z), y = q.y + (fine < 2 ? F.ponte * Math.max(0, 1 - (z / F.tocca[z > 0 ? 0 : 1]) ** 2) * 0.35 : 0); return { z, w: q.w * stretto, y, h: q.h, a: y + q.sp, l: (z + F.dietro) / (F.avanti + F.dietro) } })
+  // Mantieni il piano di appoggio fra i piedi anche sulle tavole corte con rocker.
+  const stazioni = tavola && fine === 2 ? [-1, -.95, -.8, -.30/F.dietro, .30/F.avanti, .8, .95, 1] : (tavola ? STAZIONI_T : STAZIONI)[fine]
+  const S = stazioni.map((u) => { const z = u * (u > 0 ? F.avanti : F.dietro), q = taglio(F, -z), y = q.y + (fine < 2 ? F.ponte * Math.max(0, 1 - (z / F.tocca[z > 0 ? 0 : 1]) ** 2) * 0.35 : 0); return { z, w: q.w * stretto, y, h: q.h, a: y + q.sp, l: (z + F.dietro) / (F.avanti + F.dietro) } })
   const o = [], Wm = Math.max(...F.larghi) / 2 / 0.965, T = (x) => 0.5 - x / Wm / 2, b = tavola ? 0.004 : 0.007
   for (let i = 0; i + 1 < S.length; i++) {
     const p = S[i], n = S[i + 1], xp = Math.max(p.w - b, p.w * 0.6), xn = Math.max(n.w - b, n.w * 0.6), B = (s, x, y) => [x, y, s.z], g = (x0, x1) => [[p.l, T(x0)], [p.l, T(-x0)], [n.l, T(-x1)], [n.l, T(x1)]]
@@ -74,10 +76,22 @@ export function facce(F, fine, tavola = false, stretto = 1) {
         const q = [B(p, s * p.w, p.a - 0.0035), B(p, s * xp, p.a), B(n, s * xn, n.a), B(n, s * n.w, n.a - 0.0035)], u = [[p.l, T(s * p.w)], [p.l, T(s * xp)], [n.l, T(s * xn)], [n.l, T(s * n.w)]], f = [B(p, s * p.w, p.y), B(p, s * p.w, p.a - 0.0035), B(n, s * n.w, n.a - 0.0035), B(n, s * n.w, n.y)]
         o.push([s > 0 ? q : [q[1], q[0], q[3], q[2]], COSA.grafica, s > 0 ? u : [u[1], u[0], u[3], u[2]], 0.98], [s > 0 ? f : [f[1], f[0], f[3], f[2]], COSA.fianco, null, 0.5])
       }
-    } else o.push([[B(p, p.w, p.a), B(p, -p.w, p.a), B(n, -n.w, n.a), B(n, n.w, n.a)], COSA.grafica, g(p.w, n.w), 0.3])
+    } else {
+      // Di taglio, a dorso e soletta quasi invisibili, serve la parete fra i due.
+      if (tavola) for (const lato of [1, -1]) {
+        const x0 = lato*p.w, x1 = lato*n.w
+        const fianco = [B(p,x0,p.y), B(p,x0,p.a), B(n,x1,n.a), B(n,x1,n.y)]
+        o.push([lato > 0 ? fianco : fianco.reverse(), COSA.fianco, null, .5])
+      }
+      o.push([[B(p, p.w, p.a), B(p, -p.w, p.a), B(n, -n.w, n.a), B(n, n.w, n.a)], COSA.grafica, g(p.w, n.w), 0.3])
+    }
     if (!(F.rondine && fine < 2 && (p.h > 0 || n.h > 0))) o.push([[B(p, -p.w, p.y), B(p, p.w, p.y), B(n, n.w, n.y), B(n, -n.w, n.y)], COSA.soletta, [[p.l, T(p.w)], [p.l, T(-p.w)], [n.l, T(-n.w)], [n.l, T(n.w)]], 0]) // la soletta si legge da sotto
   }
-  if (fine < 2) for (const [s, v] of [[S[0], -1], [S.at(-1), 1]]) { const q = [[s.w, s.y, s.z], [-s.w, s.y, s.z], [-s.w, s.a, s.z], [s.w, s.a, s.z]]; o.push([v < 0 ? [q[1], q[0], q[3], q[2]] : q.slice().reverse(), COSA.fianco, null, 0.5]) }
+  if (fine < 2 || tavola) for (const [s, v] of [[S[0], -1], [S.at(-1), 1]]) {
+    const q = [[s.w, s.y, s.z], [-s.w, s.y, s.z], [-s.w, s.a, s.z], [s.w, s.a, s.z]]
+    const coda = fine === 2 ? q : [q[1], q[0], q[3], q[2]]
+    o.push([v < 0 ? coda : q.slice().reverse(), COSA.fianco, null, 0.5])
+  }
   return o
 }
 /** Un blocco che si stringe in cima e davanti: puntale e talloniera. */
@@ -104,7 +118,8 @@ export function pianoSuola(id) {
 }
 /** L'attacco da tavola leggero: base sotto la suola (che sta a `alto`), spoiler, cavigliera e puntale. */
 export function attaccoMorbido(F, fine, z, gira, alto = F.alto + 0.018, chiuso = false) {
-  if (fine > 1) return []; const c = Math.cos(gira), s = Math.sin(gira), o = [], di = (q, k) => q.forEach((f) => o.push([f.map(([a, b, d]) => [a * c + d * s, b, z - a * s + d * c]), COSA.plastica, null, k]))
+  if (fine > 2) return []
+  const c = Math.cos(gira), s = Math.sin(gira), o = [], di = (q, k) => q.forEach((f) => o.push([f.map(([a, b, d]) => [a * c + d * s, b, z - a * s + d * c]), COSA.plastica, null, k]))
   fasce(di, blocco, F, fine, alto, chiuso)
   return o
 }
