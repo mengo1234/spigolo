@@ -2,7 +2,7 @@
 
 Indice generato con `node strumenti/censimento-3d.mjs`. Valutazioni in `diario/voti-3d.json` e `diario/voti-giro26.json`.
 
-**322 di 1480 modelli, parti e varianti esaminati.** Il trattino indica una verifica ancora da fare. Si contano anche componenti, varianti e impronte del paese. Un edificio può essere riposizionato o escluso dal gioco per lasciare libera la pista.
+**322 di 1443 modelli, parti e varianti esaminati.** Il trattino indica una verifica ancora da fare. Si contano anche componenti, varianti e impronte del paese. Un edificio può essere riposizionato o escluso dal gioco per lasciare libera la pista.
 
 Sono collegati 68 file pubblici di geometria e dati. Il gioco costruisce anche oggetti da codice. Le fonti accanto a ogni voce riuniscono descrizione, geometria e versioni da vicino. Una variante con geometria propria ha una voce distinta. Repliche, tinte e suddivisioni per materiale restano nella stessa voce.
 
@@ -1515,9 +1515,6 @@ Per le foto di studio la base è `2a2b8a8`. Gli oggetti della pista sono stati r
 
 | Tipo | Modello | Fonte | Prima | Dopo | Verifica |
 |---|---|---|---:|---:|---|
-| paese | insegne degli alberghi | [case-segni.js](../src/case-segni.js) | 4 | 8.5 | [Tutte leggibili di giorno e di sera, sul balcone o sulla torretta. Prima alcune erano nascoste o scure su scuro.](../prove/fogli/rifugi-alberghi-da-vicino.jpg) |
-| rifugi | massi Edelweiss | [edelweiss.js](../src/edelweiss.js) | 3 | 8 | [Massi spaccati con gli strati e la neve che segue il sasso. Prima plastilina.](../prove/fogli/rifugi-alberghi-da-vicino.jpg) |
-| strade | piazzale del passo | [strade.js](../src/strade.js) · [ciglio.js](../src/ciglio.js) | 3 | 8 | [Asfalto bagnato, neve battuta e ghiaino. Il bordo della strada resta un po' dritto.](../prove/fogli/rifugi-alberghi-da-vicino.jpg) |
 | rifugi | Flecknerhütte fuori | [rifugi-veri.js](../src/rifugi-veri.js) | 6 | 8.5 | [Casa bassa e larga, veranda di assi grigie, terrazza a ponente come dal satellite. Stimati i lati nord ed est.](../prove/fogli/rifugi-dic-6-fleckner-prima-dopo.jpg) |
 | rifugi | Jaufenalm fuori | [rifugi-veri.js](../src/rifugi-veri.js) | 6.5 | 8.5 | [Terrazza dritta lungo il frontone, fienile a mezzogiorno, ripiano col muretto e uscita libera. Stimato il lato nord.](../prove/fogli/rifugi-dic-7-jaufen-prima-dopo.jpg) |
 | rifugi | Edelweisshütte fuori | [edelweiss.js](../src/edelweiss.js) | 5 | 9 | [Ponte di larice a ventaglio, vetrate piegate, terrazza bassa, passerella e portale come dal satellite. Stimati i sostegni e il posto esatto del portale.](../prove/fogli/rifugi-dic-8-edelweiss-prima-dopo.jpg) |
@@ -1549,8 +1546,6 @@ Per le foto di studio la base è `2a2b8a8`. Gli oggetti della pista sono stati r
 
 | Tipo | Modello | Fonte | Prima | Dopo | Verifica |
 |---|---|---|---:|---:|---|
-| stazioni di sera | luci | [stazioni.js](../src/stazioni.js) · [luce.js](../src/luce.js) · [arredo.js](../src/arredo.js) | 6 | 9 | [Le lampade illuminano davvero imbarchi, garitte, rimesse e salone. Nessuna fa ombre proprie.](../prove/fogli/stazioni-di-sera.jpg) |
-| stazioni di sera | tabellone e cartina | [cartelli.js](../src/cartelli.js) · [sostanze.js](../src/sostanze.js) · [stazioni.js](../src/stazioni.js) | 5 | 9 | [Il tabellone a led resta acceso e non riflette la luna; plafoniera sulla cartina.](../prove/fogli/stazioni-di-sera.jpg) |
 | stazione | finestre-nastro | [stazioni.js](../src/stazioni.js) | 3 | 8 | [Vetro scuro con telaio, ante e davanzale al posto dei riquadri bianchi](../prove/fogli/rifugi-26-stazione-finestre.jpg) |
 | bosco | posizioni | [alberi.dat](../public/racines/alberi.dat) · [aperto.js](../src/aperto.js) | 3 | 9 | [Ogni albero dove sta davvero: rilievo laser della Provincia e foto aerea 2023. Le specie restano decise dalla quota.](../prove/fogli/rifugi-27-alberi-montagna.jpg) |
 | piste | tracciati | [mappa.json](../public/racines/mappa.json) · [aperto.js](../src/aperto.js) | 5 | 8 | [Nel bosco centro e larghezza seguono il corridoio vero. Sui prati alti resta la larghezza fissa.](../prove/fogli/rifugi-28-piste-vere.jpg) |
@@ -1575,44 +1570,12 @@ Per le foto di studio la base è `2a2b8a8`. Gli oggetti della pista sono stati r
 | rifugi | finestre di notte | [lumi.js](../src/lumi.js) | 2 | 8.5 | [Stanze calde che si leggono da fuori, qualche finestra dorme. Prima spente o bruciate a macchie.](../prove/fogli/notte-lumi.jpg) |
 | rifugi | fuochi, lanterne e stufe | [focolare.js](../src/focolare.js) · [lanterne.js](../src/lanterne.js) · [fiamme.js](../src/fiamme.js) | 3 | 8 | [Schiariscono neve, muri e gente e il fuoco trema. Non fanno ombre proprie.](../prove/fogli/notte-lumi.jpg) |
 
-## Geometrie e varianti fuori catalogo
+## Luci delle stazioni, alberghi e passo
 
 | Tipo | Modello | Fonte | Prima | Dopo | Verifica |
 |---|---|---|---:|---:|---|
-| breccia | sezioni degli edifici danneggiati | [breccia.js](../src/breccia.js) | — | — | — |
-| cabine-deposito | cabine in rimessa | [cabine-deposito.js](../src/cabine-deposito.js) | — | — | — |
-| chiosco-rotto | cedimento del chiosco | [chiosco-rotto.js](../src/chiosco-rotto.js) | — | — | — |
-| depositi-veri | deposito Calice e terrapieno | [depositi-veri.js](../src/depositi-veri.js) | — | — | — |
-| enzian-bastione | piazzale e fioriera Enzian | [enzian-bastione.js](../src/enzian-bastione.js) | — | — | — |
-| finiture | guscio, gronde e officina di stazione | [finiture.js](../src/finiture.js) | — | — | — |
-| kalcher-fronte | portico e capriata Kalcher | [kalcher-fronte.js](../src/kalcher-fronte.js) | — | — | — |
-| legno-tondo | stanghe e pali di legno | [legno-tondo.js](../src/legno-tondo.js) | — | — | — |
-| pezzi-pilone | rulliere e passerelle | [pezzi-pilone.js](../src/pezzi-pilone.js) | — | — | — |
-| pezzi-seggiola | giogo e poggiapiedi | [pezzi-seggiola.js](../src/pezzi-seggiola.js) | — | — | — |
-| porta-viva | battenti mobili dei rifugi | [porta-viva.js](../src/porta-viva.js) | — | — | — |
-| quadri-biglietteria | cartina e tabellone allo sportello | [quadri-biglietteria.js](../src/quadri-biglietteria.js) | — | — | — |
-| rinforzi | contrassegni dei mezzi | [rinforzi.js](../src/rinforzi.js) | — | — | — |
-| stubn-padiglione | padiglione vetrato | [stubn-padiglione.js](../src/stubn-padiglione.js) | — | — | — |
-| telone | copertura del cassone | [telone.js](../src/telone.js) | — | — | — |
-| tettoia-valle | tettoia e vano scala | [tettoia-valle.js](../src/tettoia-valle.js) | — | — | — |
-| briciole-mucchi | granuli dei mucchi di neve | [briciole-mucchi.js](../src/briciole-mucchi.js) | — | — | — |
-| colletti | neve ai piedi dei pali | [colletti.js](../src/colletti.js) | — | — | — |
-| memoria-neve | persistenza dei solchi | [memoria-neve.js](../src/memoria-neve.js) | — | — | — |
-| rametti | aghi e legno dei rametti | [rametti.js](../src/rametti.js) · [natura-rami.js](../src/natura-rami.js) · [alberi.js](../src/alberi.js) | — | — | — |
-| scorza | superficie di tronchi, tavole e sassi | [scorza.js](../src/scorza.js) | — | — | — |
-| frantumi | frammenti in volo | [frantumi.js](../src/frantumi.js) | — | — | — |
-| spaccato | sezioni dei materiali | [spaccato.js](../src/spaccato.js) | — | — | — |
-| spari | particelle e lampi | [spari.js](../src/spari.js) | — | — | — |
-| sangue-muri | tracce sulle superfici | [sangue-muri.js](../src/sangue-muri.js) | — | — | — |
-| sci-sganciati | sci dopo il distacco | [sci-sganciati.js](../src/sci-sganciati.js) · [lotta.js](../src/lotta.js) | — | — | — |
-| manette | bracciali ai polsi | [manette.js](../src/manette.js) | — | — | — |
-| mirino | tacche in movimento | [mirino.js](../src/mirino.js) | — | — | — |
-| arti | arti articolati e distacco | [arti.js](../src/arti.js) | — | — | — |
-| arti-fini | raccordo dei capi dopo il distacco | [arti-fini.js](../src/arti-fini.js) | — | — | — |
-| mozzato | sezioni degli arti | [mozzato.js](../src/mozzato.js) | — | — | — |
-| pistola-servizio | luce di servizio | [pistola-servizio.js](../src/pistola-servizio.js) | — | — | — |
-| refurtiva | attrezzatura recuperata | [refurtiva.js](../src/refurtiva.js) | — | — | — |
-| rotti | oggetti danneggiati e lenti | [rotti.js](../src/rotti.js) | — | — | — |
-| scorte-forme | baule e supporti | [scorte-forme.js](../src/scorte-forme.js) | — | — | — |
-| testa-nuda | casco e mascherina sganciati | [testa-nuda.js](../src/testa-nuda.js) | — | — | — |
-| in-mano | oggetti dei passanti sulla pista | [in-mano.js](../src/in-mano.js) | — | — | — |
+| stazioni di sera | luci | [stazioni.js](../src/stazioni.js) · [gusci.js](../src/gusci.js) · [officina-case.js](../src/officina-case.js) | 6 | 9 | [Le lampade illuminano davvero imbarchi, garitte, rimesse e salone. Nessuna fa ombre proprie.](../prove/fogli/stazioni-di-sera.jpg) |
+| stazioni di sera | tabellone e cartina | [stazioni.js](../src/stazioni.js) | 5 | 9 | [Il tabellone a led resta acceso e non riflette la luna; plafoniera sulla cartina.](../prove/fogli/stazioni-di-sera.jpg) |
+| paese | insegne degli alberghi | [case-segni.js](../src/case-segni.js) · [casa.js](../src/casa.js) | 4 | 8.5 | [Tutte leggibili di giorno e di sera, sul balcone o sulla torretta. Prima alcune erano nascoste o scure su scuro.](../prove/fogli/rifugi-alberghi-da-vicino.jpg) |
+| rifugi | massi Edelweiss | [edelweiss.js](../src/edelweiss.js) | 3 | 8 | [Massi spaccati con gli strati e la neve che segue il sasso. Prima plastilina.](../prove/fogli/rifugi-alberghi-da-vicino.jpg) |
+| strade | piazzale del passo | [strade.js](../src/strade.js) · [panorama-passo.js](../src/panorama-passo.js) | 3 | 8 | [Asfalto bagnato, neve battuta e ghiaino. Il bordo della strada resta un po' dritto.](../prove/fogli/rifugi-alberghi-da-vicino.jpg) |
