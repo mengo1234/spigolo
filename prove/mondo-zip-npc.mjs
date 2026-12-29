@@ -1,0 +1,265 @@
+// Node senza argomenti prova i copioni, le azioni e le pose senza browser.
+// Solo sui Mac, con le due revisioni già servite da Vite su porte distinte:
+// CHROME=... node prove/mondo-zip-npc.mjs --mac 5410 5420 cartella-nuova
+import assert from 'node:assert/strict'
+import { mkdirSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+
+const viste=[]
+function vista(nome,tipo,seme,mossa,d,az,campo,bersaglio) {
+  viste.push({nome,tipo,seme,mossa,d,az,campo,bersaglio,l:d<7.5?0:1})
+}
+for(const [tipo,seme] of [['sciatrice',304],['piumino',12],['divisa',5]]){
+  vista(tipo+'-collo',tipo,seme,'fermo',.22,12,32,'collo')
+  vista(tipo+'-tasca',tipo,seme,'fermo',.32,-25,36,'tasca')
+  vista(tipo+'-fronte',tipo,seme,'fermo',2,0,33,'petto')
+  vista(tipo+'-distante',tipo,seme,'fermo',9,0,30,'petto')
+}
+vista('divisa-radio','divisa',5,'radio',.85,-23,38,'petto')
+vista('divisa-patta','divisa',5,'fermo',.54,180,36,'dorso')
+vista('divisa-curva','divisa',5,'destra',2,153,34,'dorso')
+vista('divisa-dietro','divisa',5,'fermo',9,180,30,'dorso')
+for(const d of [2,16]) vista('leggera-43-'+d,'pista',43,'sci',d,15,32,'petto')
+
+// Identica funzione nel controllo Node e in sala di posa. Corpo intero
+// e mosse di servizio del gioco anche per la prova di torsione.
+function indossa(v,spec,K,Posa,T,corpi,azioni){
+  if(!spec) ({spec,K,Posa,T,corpi,azioni}=window.bancoZip)
+  const {CorpiVeri,puntiDi,COLORI_DIVISA}=corpi
+  const mosse=puntiDi(azioni.mosseServizio())
+  const gruppo=()=>new T.Group()
+  const o={spec,mosse,X:new Float32Array(mosse[0].length),P:new Posa(spec.forma,spec.scala),
+    riga:0,g:gruppo(),mix:1,L:v.l,maglie:[{},{}],sci:[gruppo(),gruppo()],aste:[gruppo(),gruppo()]}
+  const w=new Float32Array(mosse.length)
+  w[azioni.P[v.mossa]]=1
+  const n={ossuto:o,maglie:[{parent:{}}]}
+  new CorpiVeri({}).veste(n,{colori:COLORI_DIVISA},w,v.d,1/60)
+  if(o.L!==v.l || !o.maglie[v.l].visible || !w.includes(1) || !o.P.P.every(Number.isFinite))
+    throw Error('Posa non valida '+v.nome)
+  const retro=v.bersaglio==='dorso'
+  const b=3*K.INDICE.Spine1, p=new T.Vector3()
+  o.P.punto(p,'Spine1',-o.P.r[b],(retro?1.16:1.21)-o.P.r[b+1],(retro?-.166:.08)-o.P.r[b+2])
+  return p.toArray()
+}
+
+
+// Prova anche la selezione delle facce metalliche direttamente sui
+// record della sartoria, prima di vestire la corporatura sul Mac.
+function attributiZip(q,T,K,spec){
+  const intero=new Uint16Array(q.u8.buffer)
+  const p=[],chi=[],uv=[],ossa=[],pesi=[]
+  const nome=spec.capi.find(c=>c.n==='giacca'||c.n==='piumino').n
+  const forma={...spec.forma,cade:nome==='giacca'?.85:1}
+  for(let i=0;i<q.n;i++){
+    if((q.str[i]&15)!==13) continue
+    const a=22*i
+    const v=[...q.i16.subarray(11*i,11*i+3)].map(x=>x*q.scala)
+    K.deforma(v,forma)
+    p.push(...v)
+    chi.push(K.POSTO.sopra+q.u8[a+9],0,q.str[i],0)
+    uv.push(intero[11*i+5],intero[11*i+6])
+    ossa.push(...q.u8.subarray(a+14,a+18))
+    pesi.push(...q.u8.subarray(a+18,a+22))
+  }
+  return {position:new T.Float32BufferAttribute(p,3),chi:new T.Uint8BufferAttribute(chi,4),
+    uvp:new T.Uint16BufferAttribute(uv,2,true),ossa4:new T.Uint8BufferAttribute(ossa,4),
+    pesi4:new T.Uint8BufferAttribute(pesi,4,true)}
+}
+async function controllo(){
+  const {persona}=await import('../strumenti/tute-officina.mjs')
+  const capi=new Map()
+  await import('./figurante-pista.mjs')
+  const K=await import('../src/persone-corpo.js')
+  const {Posa}=await import('../src/persone-ossa.js')
+  const {vesti}=await import('../src/persone-guardaroba.js')
+  const T=await import('three')
+  const corpi=await import('../src/corpo-vero.js')
+  const azioni=await import('../src/figure-azione.js')
+  const {panniPista}=await import('../src/folla.js')
+  assert.equal(new Set(viste.map(v=>v.nome)).size,viste.length)
+  for(const v of viste){
+    if(v.tipo==='pista'){
+      assert.equal(panniPista(v.seme).giacca,'#00a3a8')
+      continue
+    }
+    const spec=v.tipo==='divisa'?corpi.divisa(v.seme)():vesti(v.tipo,v.seme)
+    assert(spec.capi.some(c=>c.n===(v.tipo==='piumino'?'piumino':'giacca')))
+    if(v.tipo==='divisa') assert(spec.capi.some(c=>c.n==='dotazione'))
+    const mira=indossa(v,spec,K,Posa,T,corpi,azioni)
+    if(v.bersaglio==='collo' && process.argv.includes('--ancore')){
+      const capo=v.tipo==='piumino'?'piumino':'giacca'
+      if(!capi.has(capo)) capi.set(capo,persona(capo))
+      const A=attributiZip(capi.get(capo),T,K,spec)
+      const alto=centroZip(A,K.datiOssa,'collo'), basso=centroZip(A,K.datiOssa,'tasca')
+      assert([...alto,...basso].every(Number.isFinite))
+      assert(alto[1]>basso[1] && Math.abs(alto[0]-basso[0])>.035)
+      console.log(v.tipo,'collo e tasca in mm',...[alto,basso].map(a=>a.map(x=>Math.round(x*1000))))
+    }
+    assert(mira.every(Number.isFinite) && mira[1]>.3)
+  }
+  console.log(viste.length,'viste. Pose, capi e identità controllati senza browser.')
+}
+
+// In studio usa il personaggio completo con il materiale di produzione.
+// In pista la palestra precarica 14 persone. Chiedere direttamente
+// alla stessa banca la geometria di taglia 2 e la tinta di i=43.
+async function prepara(v){
+  if(v.tipo==='pista'){
+    const {A,F,S,x0,y0,z0}=window.palestra
+    const Mesh=A.lista[0].maglie[0].constructor
+    const taglia=F.corpoPista(v.seme)
+    if(taglia!==2) throw Error('Taglia inattesa')
+    const o=new Mesh(...F.figura(v.seme,v.l,taglia))
+    o.position.set(x0,y0,z0)
+    o.castShadow=true
+    o.morphTargetInfluences[2]=.35
+    S.s.add(o)
+    window.bancoZip={o,s:S.s,r:S.r,c:S.c,S}
+    return [x0,y0+1.06,z0+.1]
+  }
+  const {ST}=window
+  const {K,THREE:T,Posa,r,s,c}=ST
+  const corpi=await import('/src/corpo-vero.js')
+  const azioni=await import('/src/figure-azione.js')
+  const {spegni}=await import('/src/persone-ossa.js')
+  ST.pulisci()
+  spegni(0)
+  const q=ST.aggiungi(v.tipo==='divisa'?'sciatore':v.tipo,v.seme,0,0,v.l)
+  const spec=v.tipo==='divisa'?corpi.divisa(v.seme)():q.spec
+  if(v.tipo==='divisa'){
+    q.o.geometry.dispose()
+    q.o.geometry=K.cuci([{...spec,riga:0}],v.l)
+    ST.tinteggia(spec,0)
+  }
+  window.bancoZip={o:q.o,K,Posa,T,r,s,c,spec,corpi,azioni}
+}
+
+// Centro della faccia esterna del corpo metallico, prima del ponte.
+// Vale sia con i 60 vertici metallici di prima che con la presa opaca.
+function centroZip(A,D,bersaglio){
+  if(!A){ A=window.bancoZip.o.geometry.attributes; D=window.bancoZip.K.datiOssa }
+  const {chi,uvp,position:p,ossa4:ossa,pesi4:pesi}=A
+  const gruppi=[]
+  let metallo=false
+  for(let i=0;i<p.count;i++){
+    const qui=chi.getX(i)===15 && (chi.getZ(i)&15)===13 && Math.floor(uvp.getX(i)*8)===1
+    if(qui && !metallo){
+      const centro=[0,0,0]
+      for(let j=i;j<i+4;j++) for(let b=0;b<4;b++) for(let k=0;k<3;k++){
+        const a=12*ossa.getComponent(j,b)+4*k
+        centro[k]+=.25*pesi.getComponent(j,b)*(p.getX(j)*D[a]+p.getY(j)*D[a+1]+p.getZ(j)*D[a+2]+D[a+3])
+      }
+      gruppi.push({centro,y:p.getY(i),x:p.getX(i)})
+    }
+    metallo=qui
+  }
+  if(gruppi.length<3) throw Error('Cursori non riconosciuti '+gruppi.length)
+  if(bersaglio==='collo') return gruppi.sort((a,b)=>b.y-a.y)[0].centro
+  return gruppi.sort((a,b)=>a.x-b.x)[0].centro
+}
+
+async function scatta(v,mira,prima){
+  const {r,c,s,o,S}=window.bancoZip
+  const gl=r.getContext()
+  if(gl.isContextLost()) throw Error('Contesto perso')
+  r.setPixelRatio(1)
+  r.setSize(1080,1080,false)
+  const az=v.az*Math.PI/180
+  c.aspect=1
+  c.near=.04
+  c.fov=v.campo
+  c.up.set(0,1,0)
+  c.updateProjectionMatrix()
+  const bersaglio=prima?.mira??mira
+  if(!mira.every(Number.isFinite) || Math.hypot(...mira.map((x,i)=>x-bersaglio[i]))>.005)
+    throw Error('Mira differente oltre 5 mm '+v.nome)
+  c.position.set(bersaglio[0]+v.d*Math.sin(az),bersaglio[1],bersaglio[2]+v.d*Math.cos(az))
+  c.lookAt(...bersaglio)
+  c.updateMatrixWorld(true)
+  if(S) S.mondo.aggiorna(c,S.casa,S.t)
+  r.render(s,c)
+  // Escludere salvataggi del solo fondale, anche se la draw call esiste.
+  const query=gl.createQuery(), inizio=o.onBeforeRender, fine=o.onAfterRender
+  let visto=false
+  try {
+    o.onBeforeRender=function(...a){
+      inizio.apply(this,a)
+      if(a[2]===c) gl.beginQuery(gl.ANY_SAMPLES_PASSED,query)
+    }
+    o.onAfterRender=function(...a){
+      if(a[2]===c){ gl.endQuery(gl.ANY_SAMPLES_PASSED); visto=true }
+      fine.apply(this,a)
+    }
+    r.render(s,c)
+    const png=r.domElement.toDataURL('image/png').split(',')[1]
+    if(!visto || !png?.startsWith('iVBOR')) throw Error('Persona o quadro assente '+v.nome)
+    for(let i=0;i<2000 && !gl.getQueryParameter(query,gl.QUERY_RESULT_AVAILABLE);i++)
+      await new Promise(ok=>setTimeout(ok,10))
+    if(gl.isContextLost() || !gl.getQueryParameter(query,gl.QUERY_RESULT_AVAILABLE) ||
+      !gl.getQueryParameter(query,gl.QUERY_RESULT)) throw Error('Nessun campione visibile '+v.nome)
+    return {png,mira:bersaglio,centro:mira,camera:c.matrixWorld.toArray(),proiezione:c.projectionMatrix.toArray(),
+      triangoli:o.geometry.index.count/3}
+  } finally {
+    o.onBeforeRender=inizio
+    o.onAfterRender=fine
+    gl.deleteQuery(query)
+    if(S) o.removeFromParent()
+  }
+}
+
+async function confronta(a,b,dir){
+  assert(process.platform==='darwin' && process.env.CHROME,'Servono un Mac e CHROME')
+  assert(a!==b && [a,b].every(p=>/^\d+$/.test(p) && +p>0 && +p<65536) && dir)
+  const {default:puppeteer}=await import('puppeteer-core')
+  mkdirSync(dir)
+  const salva=(nome,dati)=>writeFileSync(join(dir,nome),dati,{flag:'wx'})
+  const risultati={prima:{},dopo:{}}
+  for(const [fase,porta] of [['prima',a],['dopo',b]]){
+    const browser=await puppeteer.launch({executablePath:process.env.CHROME,headless:true,
+      protocolTimeout:300000,args:['--use-angle='+(process.env.ANGOLO??'swiftshader'),
+        '--enable-unsafe-swiftshader','--ignore-gpu-blocklist']})
+    try {
+      for(const pista of [false,true]){
+        const page=await browser.newPage(),errori=[]
+        page.on('pageerror',e=>errori.push(e.message))
+        page.on('console',m=>{if(m.type()==='error' && !m.text().includes('404')) errori.push(m.text())})
+        await page.setViewport({width:1080,height:1080,deviceScaleFactor:1})
+        await page.evaluateOnNewDocument(()=>{
+          let seed=217
+          Math.random=()=> (seed=seed*16807%2147483647)/2147483647
+          window.__gente='ultra'
+        })
+        await page.goto('http://127.0.0.1:'+porta+'/prove/'+(pista?'gente':'persone-studio')+'.html')
+        await page.waitForFunction(()=>window.pronto,{timeout:240000})
+        for(const v of viste.filter(q=>(q.tipo==='pista')===pista)){
+          let mira=await page.evaluate(prepara,v)
+          if(!pista){
+            mira=await page.evaluate(indossa,v)
+            if(v.bersaglio==='collo' || v.bersaglio==='tasca')
+              mira=await page.evaluate(centroZip,null,null,v.bersaglio)
+          }
+          const riferimento=risultati.prima[v.nome]
+          const {png,...dati}=await page.evaluate(scatta,v,mira,riferimento??null)
+          assert.deepEqual(errori,[])
+          if(riferimento){
+            assert.deepEqual(dati.camera,riferimento.camera)
+            assert.deepEqual(dati.proiezione,riferimento.proiezione)
+          }
+          salva(fase+'-'+v.nome+'.png',Buffer.from(png,'base64'))
+          risultati[fase][v.nome]=dati
+        }
+        await page.close()
+      }
+    } finally {await browser.close()}
+  }
+  salva('viste.json',JSON.stringify({viste,risultati},null,2))
+  salva('confronto.html','<!doctype html><html lang="it"><meta charset="utf-8"><title>Zip e divise NPC</title>'+
+    '<style>body{background:#141a20;color:white;font:16px system-ui;margin:2vw}img{width:48vw}h2{font-size:18px}</style>'+
+    '<h1>Prima a sinistra · Dopo a destra</h1>'+viste.map(v=>'<h2>'+v.nome+' · '+v.d+' m · '+v.mossa+'</h2>'+
+      ['prima','dopo'].map(f=>'<a href="'+f+'-'+v.nome+'.png"><img loading="lazy" alt="'+f+'" src="'+f+'-'+v.nome+'.png"></a>').join('')).join('')+'</html>')
+}
+await controllo()
+if(process.argv.length>2 && process.argv[2]!=='--ancore'){
+  assert.equal(process.argv[2],'--mac')
+  await confronta(...process.argv.slice(3))
+}
