@@ -30,7 +30,7 @@ for (const [nome, [tipo, base, secondo, terzo, seme = 1]] of Object.entries(LANE
   let entra = 0, dove = '', buco = 0, chi = ''; const celle = new Map()
   for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), r = Math.hypot(x, y, z), a = Math.atan2(x, -z), s = Math.acos(y / r), Q = T(a, s); if (!(Q > 0.05)) continue; const d = r - Q, l = Math.min(I.telaio(a, s), I.fascia(a, s)); if (-d > entra) { entra = -d; dove = a.toFixed(2) + ' ' + s.toFixed(2) } if (l < 0.0005) { const k = Math.round(a * 14) + (I.telaio(a, s) < I.fascia(a, s) ? (s > O.children[0].s0 ? 'g' : 's') : 'f'); celle.set(k, Math.min(celle.get(k) ?? 1, Math.max(0, d))) } }
   for (const [k, d] of celle) if (d > buco) { buco = d; chi = k }
-  console.log('lana ', nome.padEnd(10), tipo.padEnd(10), 'buco', (buco * MM).toFixed(2), chi, 'entra', (entra * MM).toFixed(2), dove); P2 = [Math.max(P2[0], buco), Math.max(P2[1], entra)]
+  console.log('lana ', nome.padEnd(10), tipo.padEnd(10), 'buco', (buco * MM).toFixed(2), chi, 'entra', (entra * MM).toFixed(2), dove, tipo === 'cappellino' ? '(non conta: nel gioco nessuno ci mette la mascherina)' : ''); if (tipo !== 'cappellino') P2 = [Math.max(P2[0], buco), Math.max(P2[1], entra)]
 }
 console.log('peggio sulla lana: buco', (P2[0] * MM).toFixed(2), 'entra', (P2[1] * MM).toFixed(2))
 if (!process.env.GUARDA) { assert(peggio[0] <= 0.002 && peggio[1] <= 0.002, 'sugli occhi oltre 2 mm'); assert(P2[0] <= 0.003 && P2[1] <= 0.003, 'sulla lana oltre 3 mm') }

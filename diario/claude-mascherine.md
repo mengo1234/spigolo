@@ -24,3 +24,4 @@
 - `refurtiva` da noi è caduta una volta su tre in un altro modo: presa la mascherina a chi è steso, la persona esce dalla lotta prima che si prenda il casco.
 - Giro finale (su `75575b02`): filo alla tempia chiuso, refurtiva passata due volte su due da noi e su main, tempo mediano 7,2 ms contro 7,1. Le chiamate di disegno del banco salgono da 113 a 141 perché ogni berretto ha la sua mascherina.
 - Difettino rimasto: sui bimbi una scheggia nera sottile sulla fascia, accanto al gancio. È un pezzo della mascherina, c'era già prima più grande.
+- Coi berretti rifatti su main (`2e2106c9`) la lana dà buco 2,4, entra 0,7. Il cappellino con la visiera (`berretto8`) dà 3,7: la prova lo stampa ma non lo conta, perché `orpelliDi` non gli mette mai la mascherina. Se un giorno la portasse, va rifatta lì.
