@@ -5,14 +5,12 @@
 // Bambini, scuola sci e maestri: `protetti(x, z, r)` dà chi non si tocca. Il getto non parte verso di loro e quello che gli arriva vicino sparisce prima.
 import * as THREE from 'three'
 import { perLivello } from './qualita.js'
+import { NOMI, PELLE_GLSL, TINTE } from './vernice-pelle.js'
 import { SangueMuri, TESTA_F, TESTA_V } from './sangue-muri.js'
 
 /** volo: pezzi in aria; neve: macchie tenute sulla neve; gocce: quante ne schizzano da una palla che batte. */
 export const MISURE = { volo: 200, neve: 120, gocce: 12 }
 perLivello(MISURE, { leggera: { volo: 90, neve: 50, gocce: 5 }, media: { volo: 140, neve: 80, gocce: 8 }, ultra: { volo: 200, neve: 120, gocce: 12 } })
-/** Colori accesi, in luce lineare. Il rosso è un corallo da bomboletta: non deve mai sembrare sangue. */
-export const TINTE = { corallo: [0.95, 0.075, 0.055], arancio: [1, 0.24, 0.01], giallo: [0.98, 0.62, 0.012], lime: [0.30, 0.80, 0.03], menta: [0.02, 0.62, 0.36], celeste: [0.012, 0.36, 0.92], viola: [0.24, 0.05, 0.80], fucsia: [0.92, 0.03, 0.42] }
-export const NOMI = Object.keys(TINTE)
 export const VIETATO = 1.15 // metri attorno a chi è protetto dove la vernice non esiste
 const POSTI = 200, NEVE = 120, G = 9.81, fra = (a, b) => a + (b - a) * Math.random(), limita = (v, a, b) => Math.min(b, Math.max(a, v)), a = (l) => l[Math.random() * l.length | 0]
 const PIENE = [0, 1, 2], TIRATE = [3, 4, 5], TONDE = [6, 7, 8], GOCCE = [9, 10], POLVERE = [12, 13], FILA = 15
@@ -41,10 +39,6 @@ export function forme() {
 
 export const RUMORE = /* glsl */`float vh(vec2 p){ p=fract(p*vec2(.1031,.1030)); p+=dot(p,p.yx+33.33); return fract((p.x+p.y)*p.x); }
   float vn(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(vh(i),vh(i+vec2(1,0)),f.x),mix(vh(i+vec2(0,1)),vh(i+vec2(1,1)),f.x),f.y); }\n`
-/** Fresca è uno specchio di smalto; col gelo si opacizza e fa la pelle. `eta` in secondi. Uguale dappertutto: neve, muri, scia, giacche. */
-export const PELLE_GLSL = /* glsl */`float vernRuvida(float eta,float alta){ return mix(.11,.46,1.-exp(-eta/55.))+.10*(1.-smoothstep(0.,.35,alta)); }
-  vec3 vernColore(vec3 c,float alta,float eta){ vec3 fina=mix(c,vec3(1.),.10), piena=c*mix(vec3(1.),c,.22); return mix(fina,piena,smoothstep(.05,.7,alta))*mix(1.,.90,1.-exp(-eta/90.)); }\n`
-
 // ───────── In volo: ogni pezzo è una palla con la sua coda, o il filo che la lega a quella dopo
 function materiaVolo() {
   const m = new THREE.MeshStandardMaterial({ roughness: 0.10, metalness: 0, envMapIntensity: 1.15 })
@@ -64,7 +58,7 @@ function materiaVolo() {
 function geometriaVolo() {
   const P = [], I = [], A = 12, U = [0, 0.035, 0.09, 0.15, 0.215, 0.28, 0.345, 0.41, 0.46, 0.505, 0.55, 0.60, 0.65, 0.70, 0.75, 0.80, 0.85, 0.90, 0.95, 1]
   U.forEach((u, j) => { for (let i = 0; i < A; i++) { const a = i / A * 6.28318; P.push(Math.cos(a), Math.sin(a), u); if (j) { const q = (j - 1) * A, k = (i + 1) % A; I.push(q + i, q + k, q + A + i, q + A + i, q + k, q + A + k) } } })
-  const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setIndex(I); return g
+  const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', g.attributes.position) /* le vere le fa il programma, ma senza questa three disegna a sfaccettature */; g.setIndex(I); return g
 }
 
 // ───────── Sulla neve: una toppa di maglia che si alza dove c'è vernice, col bordo mangiato dai grani
@@ -115,8 +109,8 @@ export class Vernice {
     const g = this.g = geometriaVolo(), attr = (geo, nome, n, l) => { const q = new THREE.InstancedBufferAttribute(new Float32Array(n * l), l); q.setUsage(THREE.DynamicDrawUsage); geo.setAttribute(nome, q); return q }
     this.A = attr(g, 'iA', POSTI, 4); this.B = attr(g, 'iB', POSTI, 4); this.C = attr(g, 'iC', POSTI, 4); this.V = attr(g, 'iV', POSTI, 3); g.instanceCount = 0
     this.m = new THREE.Mesh(g, materiaVolo()); this.m.frustumCulled = false; this.m.visible = false; scena.add(this.m)
-    const n = 18, P = [], I = [], z = this.z = new THREE.InstancedBufferGeometry(); for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) P.push(i / n - 0.5, 0, j / n - 0.5); for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const q = j * (n + 1) + i; I.push(q, q + n + 1, q + 1, q + 1, q + n + 1, q + n + 2) }
-    z.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); z.setIndex(I); this.N = ['dove', 'piano', 'come', 'tinta'].map((q) => attr(z, q, NEVE, 4)); z.instanceCount = 0
+    const n = 22, P = [], I = [], z = this.z = new THREE.InstancedBufferGeometry(); for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) P.push(i / n - 0.5, 0, j / n - 0.5); for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const q = j * (n + 1) + i; I.push(q, q + n + 1, q + 1, q + 1, q + n + 1, q + n + 2) }
+    z.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); z.setAttribute('normal', z.attributes.position); z.setIndex(I); this.N = ['dove', 'piano', 'come', 'tinta'].map((q) => attr(z, q, NEVE, 4)); z.instanceCount = 0
     this.s = new THREE.Mesh(z, materiaNeve(this.U)); this.s.frustumCulled = false; this.s.receiveShadow = true; this.s.renderOrder = 3.4; this.s.visible = false; scena.add(this.s)
     this.muri = new SangueMuri(scena, this.U.uF, materiaMuri); this.muri.m.renderOrder = 5.1; this.muri.mondo = mondo; this.muri.tronco = tronco
   }
@@ -132,9 +126,9 @@ export class Vernice {
   nasce(x, y, z, vx, vy, vz, r, c, o) { if (this.volo.length >= Math.min(POSTI, MISURE.volo)) return null; const q = { x, y, z, vx, vy, vz, r, c, t: 0, seme: Math.random(), dopo: null, coda: 0, getto: 0, ...o }; this.volo.push(q); return q }
   /** Grilletto premuto: `da` è la bocca { x, y, z, dx, dy, dz (verso), vx, vy, vz (chi spara) }. Un filo solo che pulsa, non palline in fila. */
   spruzza(da, dt, forza = 1, colore = 0) {
-    this.U.uF.value ??= forme(); if (!this.puo(da)) { this.lascia(); return false } if (!this.ultima) { this.getto++; this.resto = 1 } const c = this.colore(colore), ogni = 1 / 46; this.resto += dt / ogni
+    this.U.uF.value ??= forme(); if (!this.puo(da)) { this.lascia(); return false } if (!this.ultima) { this.getto++; this.resto = 1 } const c = this.colore(colore), ogni = 1 / 66; this.resto += dt / ogni
     while (this.resto >= 1) { this.resto--; const eta = this.resto * ogni, puls = 0.5 + 0.5 * Math.sin(this.t * 23 - eta * 23) * Math.sin(this.t * 9.1 + 1), v = forza * fra(12.6, 13.6), l = 0.022, vx = da.dx * v + fra(-l, l) * v + (da.vx ?? 0), vy = da.dy * v + fra(-l, l) * v + (da.vy ?? 0), vz = da.dz * v + fra(-l, l) * v + (da.vz ?? 0)
-      const q = this.nasce(da.x + vx * eta, da.y + vy * eta, da.z + vz * eta, vx, vy, vz, (0.020 + 0.017 * puls) * fra(0.88, 1.15), c, { getto: this.getto }); if (!q) break; if (this.ultima && !this.ultima.via) { this.ultima.dopo = q; q.prima = this.ultima } this.ultima = q } return true
+      const q = this.nasce(da.x + vx * eta, da.y + vy * eta, da.z + vz * eta, vx, vy, vz, (0.015 + 0.017 * puls) * fra(0.72, 1.28), c, { getto: this.getto }); if (!q) break; if (this.ultima && !this.ultima.via) { this.ultima.dopo = q; q.prima = this.ultima } this.ultima = q } return true
   }
   /** Dito via dal grilletto: l'ultimo filo si ritira. */
   lascia() { this.ultima = null; this.resto = 0 }
@@ -179,9 +173,10 @@ export class Vernice {
     this.t += dt; this.U.uT.value = this.t; if (this.prova > 0) this.prova -= dt; const V = this.volo, [wx, wz] = V.length ? this.vento() : [0, 0]
     if (this.ultima?.via) this.ultima = null
     for (let i = 0; i < V.length; i++) { const q = V[i], k = Math.min(0.9, (0.0042 / q.r) * dt * (1 + 0.05 * Math.hypot(q.vx, q.vz))), d = q.dopo; q.t += dt; q.vy -= G * dt; q.vx += (wx - q.vx) * k; q.vy -= q.vy * k * 0.5; q.vz += (wz - q.vz) * k; q.px = q.x; q.py = q.y; q.pz = q.z; q.x += q.vx * dt; q.y += q.vy * dt; q.z += q.vz * dt
-      if (!d) continue; const x = d.x - q.x, y = d.y - q.y, z = d.z - q.z, l = Math.hypot(x, y, z), rompe = 0.30 + 7.5 * Math.min(q.r, d.r) * (0.7 + 0.6 * q.seme) // il filo tira le due palle una verso l'altra, finché regge
+      if (!d) continue; const x = d.x - q.x, y = d.y - q.y, z = d.z - q.z, l = Math.hypot(x, y, z), rompe = 0.22 + 8 * Math.min(q.r, d.r) * (0.4 + 1.1 * q.seme) // il filo tira le due palle una verso l'altra, finché regge
       if (l > rompe || d.via) { q.dopo = null; if (d.prima === q) d.prima = null; q.coda = Math.min(l, 0.4) * 0.55; q.cx = x / (l || 1); q.cy = y / (l || 1); q.cz = z / (l || 1); if (!d.via && l < 1.2) for (let s = 0; s < 2; s++) { const u = fra(0.4, 0.75); this.nasce(q.x + x * u, q.y + y * u, q.z + z * u, q.vx + (d.vx - q.vx) * u, q.vy + (d.vy - q.vy) * u, q.vz + (d.vz - q.vz) * u, Math.min(q.r, d.r) * fra(0.16, 0.34), q.c, { figlia: true }) } continue }
-      if (l > 0.06) { const f = 9 * (l - 0.06) * dt, m = q.r ** 3 / (q.r ** 3 + d.r ** 3), a = f * (1 - m) / l * 6, b = f * m / l * 6; q.vx += x * a; q.vy += y * a; q.vz += z * a; d.vx -= x * b; d.vy -= y * b; d.vz -= z * b } }
+      if (l > 0.06) { const va = ((d.vx - q.vx) * x + (d.vy - q.vy) * y + (d.vz - q.vz) * z) / l, f = Math.max(0, 5 * va + 2.5 * (l - 0.06)) * dt, m = q.r ** 3 / (q.r ** 3 + d.r ** 3), a = f * (1 - m) / l, b = f * m / l; // densa, non elastica: frena chi si allontana, quasi non richiama
+        q.vx += x * a; q.vy += y * a; q.vz += z * a; d.vx -= x * b; d.vy -= y * b; d.vz -= z * b } }
     for (let i = V.length - 1; i >= 0; i--) { const q = V[i]; if (q.px === undefined) continue; let via = q.t > 6; const y = this.quota(q.x, q.z)
       if (!via && this.vietato(q.x, q.y, q.z)) via = true // sparisce in aria, prima di arrivare
       if (!via && this.addosso?.(q, this)) { const v = Math.hypot(q.vx, q.vy, q.vz) || 1; this.schizza(q, q.px, q.py, q.pz, [-q.vx / v, -q.vy / v, -q.vz / v], v * 0.8); via = true }
@@ -192,7 +187,7 @@ export class Vernice {
   }
   scrivi(dt) {
     const { A, B, C, V } = this, n = this.volo.length; this.m.visible = n > 0 || this.prova > 0; this.g.instanceCount = n; if (!n) return
-    this.volo.forEach((q, i) => { const d = q.dopo, t = TINTE[NOMI[q.c]]; let x, y, z, w; if (d && !d.via) { x = d.x - q.x; y = d.y - q.y; z = d.z - q.z; w = 0.52 * Math.min(q.r, d.r) / Math.sqrt(1 + Math.hypot(x, y, z) / (5 * q.r)) } else { q.coda *= Math.exp(-dt * 13); if (q.coda > 0.004) { x = q.cx * q.coda; y = q.cy * q.coda; z = q.cz * q.coda; w = -q.r * 0.30 } else { const l = Math.hypot(q.vx, q.vy, q.vz) || 1; x = -q.vx / l * 0.002; y = -q.vy / l * 0.002; z = -q.vz / l * 0.002; w = 0 } }
+    this.volo.forEach((q, i) => { const d = q.dopo, t = TINTE[NOMI[q.c]]; let x, y, z, w; if (d && !d.via) { x = d.x - q.x; y = d.y - q.y; z = d.z - q.z; w = 1.05 * Math.min(q.r, d.r) / Math.sqrt(1 + Math.hypot(x, y, z) / (4 * q.r)) * (0.55 + 0.45 * Math.exp(-q.t * 2.2)) } else { q.coda *= Math.exp(-dt * 13); if (q.coda > 0.004) { x = q.cx * q.coda; y = q.cy * q.coda; z = q.cz * q.coda; w = -q.r * 0.30 } else { const l = Math.hypot(q.vx, q.vy, q.vz) || 1; x = -q.vx / l * 0.002; y = -q.vy / l * 0.002; z = -q.vz / l * 0.002; w = 0 } }
       A.setXYZW(i, q.x, q.y, q.z, q.r * Math.min(1, 0.4 + q.t * 12)); B.setXYZW(i, x, y, z, w); C.setXYZW(i, t[0], t[1], t[2], q.seme); V.setXYZ(i, 1 + 0.45 * Math.exp(-q.t * 5) + 0.12 * Math.sin(q.t * 31 + q.seme * 9) * Math.exp(-q.t * 2), q.t, 0) })
     for (const q of [A, B, C, V]) { q.clearUpdateRanges(); q.addUpdateRange(0, n * q.itemSize); q.needsUpdate = true }
   }

@@ -1,6 +1,7 @@
 // Bambini, scuola sci e maestri non si sporcano mai di vernice: né dal getto, né da una palla, né da uno schizzo o da una granata, né con la scia addosso ai piedi. node prove/vernice-protetti.mjs
 import * as THREE from 'three'
-import { Vernice, NOMI, PELLE_GLSL, RUMORE, TINTE, VIETATO } from '../src/vernice.js'
+import { Vernice, RUMORE, VIETATO } from '../src/vernice.js'
+import { NOMI, PELLE_GLSL, TINTE } from '../src/vernice-pelle.js'
 import { Scia } from '../src/vernice-scia.js'
 import { Addosso } from '../src/vernice-addosso.js'
 let ko = 0; const vero = (q, nome) => { if (!q) ko++; console.log(q ? 'ok ' : 'NO ', nome) }, quota = () => 0

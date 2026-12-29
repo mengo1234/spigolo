@@ -3,27 +3,14 @@
 // si riporta dietro le sue macchie con `tieni`, chi prende una riga usata la trova pulita. Chi è pulito non paga niente. Bambini, scuola sci e maestri non arrivano mai qui.
 import * as THREE from 'three'
 import { GANCI, PESO, RIGA, datiOssa } from './persone-corpo.js'
-import { NOMI, PELLE_GLSL, TINTE } from './vernice.js'
+import { ADDOSSO_GLSL as GLSL, QUANTE, tinteVere } from './vernice-pelle.js'
 
-export const QUANTE = 6, SEGNO = 224 * 4 // macchie per persona
+export const SEGNO = 224 * 4
 const LARGA = QUANTE * 2, RIGHE = PESO.posti, dati = new Float32Array(LARGA * RIGHE * 4), trama = { value: Object.assign(new THREE.DataTexture(dati, LARGA, RIGHE, THREE.RGBAFormat, THREE.FloatType), { needsUpdate: true }) }, ora = { value: 0 }
 const fra = (a, b) => a + (b - a) * Math.random(), O = new THREE.Vector3(), D = new THREE.Vector3()
 
-const GLSL = `uniform sampler2D vernT; uniform float vernOra; uniform vec3 vernTinte[${NOMI.length}];
-float vaH(vec3 p){ p=fract(p*.3183099+.1); p*=17.; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
-float vaN(vec3 x){ vec3 i=floor(x),f=fract(x); f=f*f*(3.-2.*f); return mix(mix(mix(vaH(i),vaH(i+vec3(1,0,0)),f.x),mix(vaH(i+vec3(0,1,0)),vaH(i+vec3(1,1,0)),f.x),f.y),mix(mix(vaH(i+vec3(0,0,1)),vaH(i+vec3(1,0,1)),f.x),mix(vaH(i+vec3(0,1,1)),vaH(i+vec3(1,1,1)),f.x),f.y),f.z); }
-${PELLE_GLSL}
-float vernAltezza; vec4 vernColora; float vernVecchia;
-// macchia per macchia, la più nuova sopra: dita attorno al colpo, gocce staccate, colature grosse
-void vernAddosso(vec3 P,int riga){ vernAltezza=0.; vernColora=vec4(0.); vernVecchia=0.;
-  for(int i=0;i<${QUANTE};i++){ vec4 a=texelFetch(vernT,ivec2(i*2,riga),0); if(a.w<=0.) continue; vec4 b=texelFetch(vernT,ivec2(i*2+1,riga),0); float R=a.w, eta=max(0.,vernOra-b.y), cola=b.z*(1.-exp(-max(0.,eta-.3)/7.)), s=b.w; vec3 q=P-a.xyz; float d=length(q); if(d>R*2.5+cola) continue;
-    float cresce=1.-exp(-eta/.05); vec3 v=q/max(d,.0004); float dita=vaN(v*3.1+s), fine=vaN(v*7.3+s*2.), l=R*(.52+1.15*pow(dita,2.6)+.30*(fine-.5))*cresce; float f=1.-d/max(.001,l), k=smoothstep(-.02,.05,f+(vaN(P*160.)-.5)*.06), h=smoothstep(0.,.55,f)*(.8+.4*vaN(P*70.+s));
-    vec3 u=P*48.+s, c=floor(u); float g=vaH(c+3.7), rg=.14+.34*vaH(c+9.1), sp=step(g,.42*(1.-d/(R*2.4)))*(1.-length(fract(u)-.5-.3*(vec3(vaH(c+1.),vaH(c+2.),vaH(c+5.))-.5))/rg); k=max(k,smoothstep(0.,.14,sp)*cresce); h=max(h,sp*.6);
-    float giu=-q.y, lato=length(q.xz); if(cola>.004&&giu>0.&&lato<R*.85){ float o=(vaN(vec3(P.y*13.,s,1.))-.5)*.010, r=vaN(vec3((q.x+o)*38.,(q.z+o)*38.,s)), lungo=cola*smoothstep(.45,.9,r)+R*.45, t=giu/lungo, rivo=(r-.52-.05*t)*7.*(1.-smoothstep(R*.6,R*.85,lato)); rivo=max(rivo*step(t,1.),0.); k=max(k,smoothstep(0.,.35,rivo)); h=max(h,min(1.,rivo)*(.55+.4*smoothstep(.6,1.,t))); }
-    if(k>.01){ vernColora=vec4(mix(vernColora.rgb,vernTinte[int(b.x+.5)],k),max(vernColora.a,k)); vernAltezza=mix(vernAltezza,max(vernAltezza*.6,h),k); vernVecchia=mix(vernVecchia,eta,k); } } }
-`
 export function vernicia(s) {
-  s.uniforms.vernT = trama; s.uniforms.vernOra = ora; s.uniforms.vernTinte = { value: NOMI.map((n) => new THREE.Vector3(...TINTE[n])) }
+  s.uniforms.vernT = trama; s.uniforms.vernOra = ora; s.uniforms.vernTinte = tinteVere
   s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nflat varying float vVern;').replace('vRest = position;', 'vRest = position; vVern = texelFetch(ossaT, ivec2(224, int(chi.y + .5)), 0).x;')
   s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nflat varying float vVern;\n#ifdef CON_FERITE\n' + GLSL + '\n#endif\n')
     .replace('col *= mix(1., gOcc, .35); diffuseColor.rgb = col;', `col *= mix(1., gOcc, .35); diffuseColor.rgb = col;
