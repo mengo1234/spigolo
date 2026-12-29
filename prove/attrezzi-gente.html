@@ -1,0 +1,16 @@
+<!doctype html><meta charset=utf8><style>body{margin:0}canvas{display:block}</style>
+<script type=module>
+// Gli attrezzi degli altri (src/attrezzi-gente.js), tutti i disegni in fila. ?livello=vicino|medio|lontano|puntino &che=sci|tavole|portati|scarponi|foglio &rosso
+import * as THREE from 'three'
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
+import * as G from '../src/attrezzi-gente.js'
+const Q = new URLSearchParams(location.search), livello = Q.get('livello') ?? 'medio', che = Q.get('che') ?? 'sci', r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }), W = 1500, H = 760; r.setSize(W, H); r.toneMapping = THREE.ACESFilmicToneMapping; document.body.append(r.domElement)
+const s = new THREE.Scene(); s.background = new THREE.Color(0xdfe6ee); s.environment = new THREE.PMREMGenerator(r).fromScene(new RoomEnvironment(), 0.04).texture; s.environmentIntensity = 0.7; const l = new THREE.DirectionalLight(0xfff1dd, 2.4); l.position.set(3, 5, 4); s.add(l)
+const c = new THREE.PerspectiveCamera(30, W / H, 0.05, 50), m = G.materiaGente(); await m.userData.pronta; let n = 0, tri = 0; const metti = (o, x) => { o.position.x = x; s.add(o); n++; o.traverse((q) => { if (q.isMesh) tri += q.geometry.index.count / 3 }) }
+if (che === 'sci' || che === 'tavole') { const L = G.DISEGNI[che], p = che === 'sci' ? 0.17 : 0.4; L.forEach((id, i) => { for (const [k, giro] of [[0, 0], [1, Math.PI]]) { const o = new THREE.Mesh(G.geometriaGente(id, livello), m); o.rotation.set(-1.25, 0, 0); const g = new THREE.Group(); if (giro) o.rotateZ(giro); g.add(o); metti(g, (i - (L.length - 1) / 2) * p * 2 + (k - 0.5) * p) } }); c.position.set(0, 0.6, 4.6); c.lookAt(0, 0.02, 0) }
+if (che === 'portati') { [...G.DISEGNI.sci.slice(0, 6), ...G.DISEGNI.tavole.slice(0, 3)].forEach((id, i) => { const o = G.attrezzo(id, { livello, bastoni: true, inPiedi: true }); o.rotation.y = 0.9; metti(o, (i - 4) * 0.42) }); c.position.set(0, 1.2, 4.6); c.lookAt(0, 0.85, 0) }
+if (che === 'scarponi') { [...G.DISEGNI.scarponi, ...G.DISEGNI.morbidi].forEach((id, i) => { const o = G.scarponi(id, livello); o.rotation.y = 0.7; metti(o, (i - 4.5) * 0.36) }); c.position.set(0, 0.6, 4); c.lookAt(0, 0.12, 0) }
+if (che === 'foglio') { const k = m.map.image; setTimeout(() => { r.domElement.remove(); k.style.width = '1500px'; document.body.append(k); window.pronto = true }, 1200) }
+if (Q.has('rosso')) { const q = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }); q.onBeforeCompile = (h) => { h.fragmentShader = h.fragmentShader.replace('#include <opaque_fragment>', '#include <opaque_fragment>\ngl_FragColor=gl_FrontFacing?vec4(0.,.15,.15,1.):vec4(1.,0.,0.,1.);') }; s.traverse((o) => { if (o.isMesh) o.material = q }) }
+if (che !== 'foglio') { setTimeout(() => { r.render(s, c); window.conto = `${n} pezzi, ${tri} triangoli`; window.pronto = true }, 1200) }
+</script>

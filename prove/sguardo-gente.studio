@@ -1,0 +1,19 @@
+// PORTA=5420 L=610 A=480 CHROME=/percorso/chrome node prove/persone-studio.mjs prove/sguardo-gente.studio prove/uscite/sguardi.jpg 3
+const {CHI}=await import('/src/oste.js')
+const scatti=[
+  [CHI[0],14,{sorriso:.55,bocca:.30,sx:9}],
+  [CHI[1],-9,{broncio:.7,sx:-3,sy:-2}],
+  [CHI[4],-21,{stupore:.65,bocca:.17,sx:-12,sy:5}],
+  [{tipo:'sciatore',seme:2},-18,{sorriso:.2,sx:-15,sy:-5}],
+  [{tipo:'sciatrice',seme:26},16,{sorriso:.8,sx:6,bocca:.31}],
+  [CHI[2],9,{occhi:1,sx:4}],
+]
+for(const [q,az,v] of scatti){
+  const {posa,spec,riga}=ST.aggiungi(q.tipo,q.seme,0,0,0,0,q)
+  posa.viso(v)
+  posa.avanti()
+  posa.scrivi(riga)
+  const k=spec.scala
+  await foto([0,1.665*k,.098*k],az,1.05,.031,10.2*k)
+  ST.pulisci()
+}

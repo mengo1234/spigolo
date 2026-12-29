@@ -1,0 +1,81 @@
+diff --git a/src/main.js b/src/main.js
+index cbaf78fb..df426441 100644
+--- a/src/main.js
++++ b/src/main.js
+@@ -57,6 +57,7 @@ import './comandi.css'
+ import './blocchi.css'
+ import './spigolo.css' // il vestito
+ import { Ritmo } from './ritmo.js'
++import { Turno } from './turno.js'
+ import { pulisci } from './pulito.js' // lo schermo pulito: per ultimo
+ 
+ const $ = (id) => document.getElementById(id)
+@@ -227,7 +228,7 @@ let blocco = null
+ async function veglia() { try { blocco = await navigator.wakeLock?.request('screen') } catch { /* lo schermo si spegnerà da solo */ } }
+ document.addEventListener('visibilitychange', () => { if (document.hidden) { if (S?.fase === 'scia') pausa('Hai lasciato l’app', false, 'pausa') } else if (S) veglia() })
+ const cinema = new Cinema($('sci'))
+-function chiudi() { cinema.via(); smetti(); comandi.accendi(false); if (scena) scena.libera = null; ombra?.esci(); S?.R?.extra.gare.lascia(); S?.R?.extra.vivi.esci(); S?.R?.extra.azione.azzera(); S?.R?.extra.inGiro.azzera(); compito.className = ''; coda.length = 0; document.getElementById('piegaOra')?.classList.remove('su'); trick.togli(); prova.metti(false); document.body.classList.remove('libero', 'seggiovia', 'cartina'); S = null; posa.spegni(); voce.zitto(); suono.ferma(); document.body.classList.remove('inPausa', 'profilo', 'gara'); $('avviso').className = ''; blocco?.release?.().catch(() => {}); blocco = null }
++function chiudi() { cinema.via(); smetti(); comandi.accendi(false); if (scena) scena.libera = null; ombra?.esci(); S?.R?.extra.gare.lascia(); S?.R?.extra.vivi.esci(); S?.R?.extra.azione.azzera(); S?.R?.extra.inGiro.azzera(); compito.className = ''; coda.length = 0; document.getElementById('piegaOra')?.classList.remove('su'); trick.togli(); prova.metti(false); document.body.classList.remove('libero', 'seggiovia', 'cartina'); S = null; posa.spegni(); voce.zitto(); suono.ferma(); document.body.classList.remove('inPausa', 'profilo', 'gara'); turno.svuota(); $('avviso').className = ''; blocco?.release?.().catch(() => {}); blocco = null }
+ 
+ // ───────── Preparazione: inquadratura e calibrazione, senza toccare lo schermo
+ // `segno` sceglie la freccia sopra l'immagine e la figurina nell'anello.
+@@ -318,24 +319,27 @@ async function partenza() {
+   avviso(L.guarda[0], 'info', 3500)
+ }
+ 
+-let spegni = 0, scade = 0, ombra = null
++let ombra = null
++const turno = new Turno({ mostra: disegnaAvviso, togli: () => $('avviso').classList.remove('su') })
++const occupato = () => document.body.classList.contains('dialogo') || !!document.querySelector('#dialogo.radio.su')
+ // ───────── Premi: si contano subito, si festeggiano quando c'è un momento tranquillo
+ const coda = []
+ const SOPRA = { traguardo: 'Traguardo!', sfida: 'Sfida del giorno!', grado: 'Nuovo grado!' }
+ function fatto(tipo, q) { if (!S || S.demo) return; coda.push(...pro.segna(tipo, q)); contaMonete() }
+ function festeggia() {
+-  if (!coda.length || performance.now() < scade + 400 || S.R?.extra.gare.attiva || S.R?.extra.gare.griglia || S.R?.extra.giochi.percorsi.attiva || S.d?.aria || S.d?.caduta || S.d?.trick || S.passi) return
++  if (!coda.length || performance.now() < turno.scade + 400 || S.R?.extra.gare.attiva || S.R?.extra.gare.griglia || S.R?.extra.giochi.percorsi.attiva || S.d?.aria || S.d?.caduta || S.d?.trick || S.passi) return
+   const n = coda.shift(); avviso(n.nome, '', 3000, { premio: n.tipo === 'grado' ? 'coppa' : n.figura ?? 'stella', sopra: n.stelle ? '★'.repeat(n.stelle) : `${SOPRA[n.tipo]} +${n.premio}` }); suono.bene()
+   if (n.tipo === 'grado') { festa(); voce.di(`Nuovo grado: ${n.nome}`, { forza: false }) } else if (n.tipo === 'sfida') voce.di('Sfida del giorno fatta!', { forza: false })
+ }
+ /** dati.medaglia: { nome, tempo, porte, record, manca, ancora } — l'arrivo di una gara. dati.premio: la figurina di un traguardo. */
+-function avviso(testo, tipo = '', ms = 2600, dati = {}) {
+-  const a = $('avviso'), m = dati.medaglia; scade = performance.now() + ms
++function avviso(testo, tipo = '', ms = 2600, dati = {}) { turno.chiedi(testo, tipo, ms, dati, performance.now()) }
++function disegnaAvviso({ testo, tipo, dati }) {
++  const a = $('avviso'), m = dati.medaglia
+   if (m) { // l'arrivo di una gara diventa una medaglia
+     a.innerHTML = `<span class="disco-m">${ico('coppa')}</span><span class="m-nome">${m.nome}!</span><span class="m-tempo">${m.tempo}</span><span class="m-sotto"><span>Porte ${m.porte}</span>${m.record ? '<span class="nuovo">Record!</span>' : ''}${m.manca ? `<span class="manca">${m.manca}</span>` : ''}</span>${m.ancora ? `<span class="m-ancora">${S?.leva ? `${comandi.segno('rifai')} Ancora` : 'Mano su: ancora'}</span>` : ''}`
+     tipo = `medaglia ${m.nome.toLowerCase()}`; festa()
+   } else if (dati.premio) { a.innerHTML = `${ico(dati.premio)}<small></small><span></span>`; a.children[1].textContent = dati.sopra; a.children[2].textContent = testo; tipo = 'premio' } else a.textContent = testo
+-  a.className = `su ${tipo}`; clearTimeout(spegni); spegni = setTimeout(() => a.classList.remove('su'), ms)
++  a.className = `su ${tipo}`
+ }
+ let fineFesta = 0
+ function festa() {
+@@ -380,7 +384,7 @@ function vista(d) {
+   if (prof) { S.stato = S.maestro.passo(m, dt); controlli(S.stato) } else {
+     if (!S.d.aria && !S.salto?.aria && !S.d.caduta && !S.d.trick && !(S.fianco ? S.d.trav > 0.4 : frenando(S.d))) {
+       const M = S.maestro, n = M.curve.length, X = S.R?.extra
+-      if (X) M.muto = !!(S.passi || X.gare.attiva || X.gare.griglia || X.giochi.percorsi.attiva || ora < scade || S.tempo < 12)
++      if (X) M.muto = !!(S.passi || X.gare.attiva || X.gare.griglia || X.giochi.percorsi.attiva || ora < turno.scade || S.tempo < 12)
+       M.passo(m, S.d.spigolo, dt)
+       if (X && M.curve.length > n) { const buona = M.pulite > 0; X.guida.curva(buona); if (buona) fatto('curva') }
+     }
+@@ -479,7 +483,7 @@ function inCorsa(rif) {
+ /** Di nuovo al cancelletto della stessa gara. */
+ function rifai() {
+   const g = S.R.extra.gare, q = S.ancora?.g ?? g.attiva?.g; if (!q) return
+-  S.ancora = null; $('avviso').classList.remove('su'); scade = 0; allaPartenza(q); if (S.fase === 'pausa') riprendi()
++  S.ancora = null; turno.svuota(); allaPartenza(q); if (S.fase === 'pausa') riprendi()
+ }
+ function allaPartenza(g) { const G = S.R.extra.gare, P = G.posto(g, -3); ombra?.esci(); S.R.extra.giochi.percorsi.lascia(); S.giro.vai(P.x, P.z, Math.atan2(P.tx, -P.tz)); G.allinea(g); S.d.trattieni = true; scena.salta = true; scena.trAp.azzera(); scena.ap.prepara(P.x, P.z) }
+ $('ricomincia').onclick = () => rifai()
+@@ -517,7 +521,7 @@ function ciclo(t) {
+     const via = document.body.dataset.schermo !== 'sci', pronta = scena?.guardia.libera 
+     if (apriSipario && (via || !--sipario || (sipario < 236 && pronta))) { apriSipario(); apriSipario = null; sipario = 90 } else if (!apriSipario && (via || !--sipario || (sipario < 84 && pronta))) { sipario = 0; document.body.classList.remove('sipario'); setTimeout(segno, 20000) }
+   }
+-  fps.passo(t)
++  fps.passo(t); turno.passo(performance.now(), occupato())
+   const vero = limita((t - prima) / 1000, 0.001, 0.1); lento += ((S?.leva && S.fase === 'scia' ? trick.lento : 1) - lento) * (1 - Math.exp(-vero / 0.07)); const dt = vero * (S?.giro ? Math.min(lento, S.R.extra.azione.tempo) : lento); prima = t // mirando il tempo va un po' più piano
+   if (!scena) return
+   scena.regola.bersaglio = ritmo.metro(scena.macchina.telefono, posa.attiva) // chi vuole 30 fotogrammi non deve vedersi abbassare la grafica

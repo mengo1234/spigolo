@@ -1,0 +1,36 @@
+/* Le impostazioni: un foglio color notte, di lato o in basso, e la montagna che si vede dietro. */
+[data-schermo=impostazioni] #impostazioni { display: block } body[data-schermo=impostazioni] #fps:not([hidden]) { display: grid; z-index: 2; left: calc(12px + var(--sx, 0px)); translate: none } /* i fotogrammi si leggono mentre si sceglie */
+.quadro { position: absolute; inset: 26vh 0 0; display: grid; grid-template-rows: auto auto minmax(0, 1fr); padding: 12px calc(14px + var(--dx, 0px)) 0 calc(14px + var(--sx, 0px)); color: #fff; background: linear-gradient(158deg, #38475d 0 90px, transparent 90.5px), linear-gradient(180deg, #202c3e, #0f151f); border-radius: 26px 26px 0 0 }
+.quadro header { display: flex; align-items: center; justify-content: space-between; gap: 12px } .quadro h2 { margin: 0; font-size: clamp(30px, 8.5vw, 40px); line-height: 1; color: #fff }
+#impoVia { --s: 15px; --blocco: var(--b-brace); width: 50px; height: 50px; color: var(--notte); flex: none } #impoVia .ico { width: 24px; height: 24px }
+.quadro nav { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin: 10px 0 4px }
+.quadro nav button { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 0 4px; font: 700 18px/1 var(--t); color: #c3ccd9; border-radius: 12px; background: rgba(255, 255, 255, .07) } .quadro nav .ico { width: 18px; height: 18px }
+.quadro nav [aria-selected=true] { color: var(--notte); background: var(--brace) }
+#impostazioni .righe { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; padding-bottom: calc(18px + var(--giu, 0px)); touch-action: pan-y }
+.opz { display: grid; grid-template-columns: minmax(0, 1fr) 44px minmax(104px, 34%) 44px; align-items: center; min-height: 52px; border-bottom: 1px solid rgba(255, 255, 255, .09) }
+.opz span b { display: block; font: 700 19px/1.05 var(--t) } .opz small { display: block; font: 500 13px/1.15 var(--c); color: #aab6c6; font-variant-numeric: tabular-nums } .opz small:empty { display: none }
+.opz output { position: relative; text-align: center; font: 700 19px/1.05 var(--t); padding: 8px 2px 9px; color: #fff } .opz.mia output { color: var(--brace) }
+.opz output::before, .opz output::after { content: ""; position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; background: rgba(255, 255, 255, .16) } .opz output::after { background: var(--brace); width: calc(var(--k) * 100%); transition: width .15s }
+.opz :is(.meno, .piu) { width: 44px; height: 48px; display: grid; place-items: center; color: #fff; border-radius: 12px } .opz i { width: 0; height: 0; border: solid transparent; border-width: 8px 0 8px 12px; border-left-color: currentColor } .opz .meno i { rotate: 180deg }
+.opz [aria-disabled=true] { opacity: .22 } .opz.ferma { opacity: .5 } @media (hover: hover) { .opz :is(.meno, .piu, .prova):hover { background: rgba(255, 255, 255, .1) } }
+.opz .prova { grid-column: 2 / -1; justify-self: stretch; min-height: 42px; margin: 5px 0; font: 700 19px/1 var(--t); color: #fff; border-radius: 12px; background: rgba(255, 255, 255, .1) }
+.ripristina { display: block; margin: 14px auto 0; min-height: 44px; padding: 0 22px; font: 700 18px/1 var(--t); color: #c3ccd9; border-radius: 12px; background: rgba(255, 255, 255, .07) } .ripristina.sicuro { color: #fff; background: #b3301c }
+@media (orientation: landscape) { .quadro { inset: 0 0 0 auto; width: min(560px, 60vw); border-radius: 26px 0 0 26px; padding-top: 14px } .quadro h2 { font-size: 38px } }
+@media (orientation: landscape) and (max-height: 520px) { .quadro { padding-top: 6px; width: 56vw } .quadro h2 { font-size: 28px } #impoVia { width: 42px; height: 42px } .quadro nav { margin: 4px 0 0 } .quadro nav button { min-height: 36px; font-size: 16px } .opz { min-height: 46px } .opz :is(.meno, .piu) { height: 44px } }
+/* l'ingranaggio in copertina: piccolo, in un angolo */
+#impoCasa { min-height: 0; padding: 0; position: absolute; z-index: 3; top: calc(12px + var(--su, 0px)); right: calc(12px + var(--dx, 0px)); width: 46px; height: 46px; display: grid; place-items: center; color: #fff; border-radius: 50%; background: rgba(15, 21, 31, .5) } #impoCasa .ico { width: 24px; height: 24px } .aScuola #impoCasa { display: none }
+ 
+/* la montagna si sposta nella parte libera: chi scia si vede mentre si sceglie la grafica */
+@media (orientation: portrait) { [data-schermo=impostazioni] #pista { translate: 0 -36vh } } @media (orientation: landscape) { [data-schermo=impostazioni] #pista { translate: calc(min(560px, 60vw) / -2) 0 } }
+@media (orientation: portrait) and (max-width: 699px) { #cartina .tasti button { flex: 1 1 0; min-width: 0 } }
+.righe dl { margin: 10px 0 0 } .righe dt { font: 700 19px/1.1 var(--t); color: var(--brace) } .righe dd { margin: 2px 0 13px; font: 500 15px/1.4 var(--c); color: #dfe5ed; user-select: text }
+@media (orientation: portrait) and (max-width: 599px) { .quadro nav .ico { display: none } .quadro nav button { font-size: 17px; padding: 0 } }
+/* la pausa di traverso sul telefono: i tasti piccoli a coppie, così ci sta anche «Rifai la gara» */
+
+/* la prova della scheda: una barra per livello, quella giusta in arancione */
+.scheda-prova { display: grid; gap: 9px; padding: 14px 0 0 } .scheda-prova .ora { font: 700 25px/1.1 var(--t) } .scheda-prova small { font: 500 14px/1.3 var(--c); color: #aab6c6 }
+.scheda-prova .barra { height: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--brace) calc(var(--k, 0) * 100%), rgba(255, 255, 255, .16) 0) }
+.esito { display: grid; grid-template-columns: minmax(0, 10.5em) minmax(0, 1fr) 4.6em; align-items: center; gap: 10px; min-height: 34px; font: 700 18px/1.05 var(--t) } .esito em { font-style: normal; text-align: right; font-variant-numeric: tabular-nums }
+.esito i { height: 12px; border-radius: 6px; background: linear-gradient(90deg, #8b99ad calc(var(--k) * 100%), rgba(255, 255, 255, .1) 0) } .esito.scelto { color: var(--brace) } .esito.scelto i { background: linear-gradient(90deg, var(--brace) calc(var(--k) * 100%), rgba(255, 255, 255, .1) 0) }
+.coppia-prova { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px } .scheda-prova button { min-height: 46px; padding: 4px 8px; font: 700 18px/1.05 var(--t); color: #fff; border-radius: 12px; background: rgba(255, 255, 255, .1) } .scheda-prova .usa { color: var(--notte); background: var(--brace) } .scheda-prova .torna { background: none; color: #c3ccd9 }
+.scheda-prova textarea { grid-column: 1 / -1; min-height: 150px; font: 13px/1.35 monospace; color: #fff; background: rgba(0, 0, 0, .3); border: 0; border-radius: 12px; padding: 10px }

@@ -1,0 +1,47 @@
+<!doctype html><meta charset=utf8><base href="../"><style>body{margin:0;overflow:hidden}canvas{display:block}</style><canvas id=c></canvas>
+<script type=module>
+// Il giocatore e i due venditori da soli, su un pezzo di neve con la luce del gioco: contrattazione, scambio, fumata, facce. Codice vero di sballo-scena.js, niente mondo. Si usa con prove/sballo-studio.mjs
+import * as THREE from 'three'
+import { metti } from '../src/qualita.js'
+metti('ultra')
+const { Sciatore, posaIdeale } = await import('../src/sciatore.js'), { Persone } = await import('../src/persone.js'), { Attore } = await import('../src/attori.js'), { Comparsa } = await import('../src/comparse.js'), { Dialogo } = await import('../src/dialogo.js')
+const { Sballata } = await import('../src/sballo-scena.js'), { VENDITORI, CorpoVenditore, copione } = await import('../src/spacciatori.js'), { Venditore, memoria, sano } = await import('../src/spaccio.js'), { Fumata } = await import('../src/fumata.js'), { Sballo } = await import('../src/sballo.js'), { Fumo } = await import('../src/fumo.js'), { atletiPronti } = await import('../src/atleta.js')
+await atletiPronti
+const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), W = 540, H = 720, cv = document.getElementById('c'), r = new THREE.WebGLRenderer({ canvas: cv, antialias: true, preserveDrawingBuffer: true })
+r.setPixelRatio(1); r.toneMapping = THREE.ACESFilmicToneMapping; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap
+const s = new THREE.Scene(), c = new THREE.PerspectiveCamera(40, 1, 0.03, 200), sole = new THREE.DirectionalLight(0xffefd9, 3.4); s.background = new THREE.Color(0x9db4cc)
+sole.castShadow = true; sole.shadow.mapSize.set(4096, 4096); Object.assign(sole.shadow.camera, { left: -1.8, right: 1.8, top: 1.8, bottom: -1.8, near: 0.1, far: 24 }); sole.shadow.normalBias = 0.0015; sole.shadow.bias = -0.00004; sole.position.set(4, 7, -3); sole.target.position.set(0, 0.9, 0); s.add(sole, sole.target, new THREE.HemisphereLight(0xd0e1ff, 0xd1d7ed, 1.55))
+{ const q = new THREE.Scene(); q.add(new THREE.Mesh(new THREE.SphereGeometry(20, 32, 16), new THREE.ShaderMaterial({ side: THREE.BackSide, vertexShader: 'varying vec3 p;void main(){p=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec3 p;void main(){float m=smoothstep(-.02,.1,normalize(p).y);gl_FragColor=vec4(mix(vec3(.62,.68,.78),mix(vec3(.55,.68,.88),vec3(.16,.34,.72),normalize(p).y),m),1.);}' }))); const P = new THREE.PMREMGenerator(r); s.environment = P.fromScene(q).texture; s.environmentIntensity = 0.45 }
+const neve = new THREE.Mesh(new THREE.PlaneGeometry(200, 200).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xe6edf7, roughness: 0.9 })); neve.receiveShadow = true; s.add(neve)
+const M = { scena: s, altezza: () => 0, normale: () => V(0, 1, 0), aggiorna() {}, urto: () => false, case: [] }; M.persone = new Persone(M)
+const tu = new Sciatore('tu'); await tu.pronto; tu.dettaglio(0); s.add(tu.gruppo); for (const b of tu.bastoni) b.visible = true
+const d = { x: 0, z: 0, rotta: 0, v: 0 }, io = { monete: 60, sballo: sano({}) }, B = Object.create(Sballata.prototype); let monete = 60
+Object.assign(B, { S: { d, giro: {} }, scena: { tu, c, r }, M, io: { get monete() { return monete } }, A: { moneta: (n) => { monete += n }, suono: null }, B: io.sballo, X: {}, H: { comparse: [], dialogo: null, d }, palco: {}, vita: null, t: 0, caso: () => 0.42, fumata: new Fumata(), sballo: new Sballo({ caso: () => 0.42 }), visioni: { coda: [], vive: [], prepara() {} }, fumo: new Fumo(s), V: [], poi: 99 })
+const venditori = {}; for (const chi of VENDITORI) { const a = new Attore(chi, M); await a.fatto; s.add(a.s.gruppo); a.s.gruppo.visible = false; const C = new Comparsa(chi, { sci: false, bastoni: null, riposo: null }), v = new Venditore(chi, { posti: [{ x: 0, z: 0, rotta: 0 }], m: memoria({}), caso: B.caso }); venditori[chi.id] = { a, C, v, corpo: new CorpoVenditore(a, C, M), incassa: 0 } }
+await B.oggetti(); for (let i = 0; i < 40 && !B.pronto; i++) { B.vesti(); await new Promise((f) => setTimeout(f, 200)) }
+const MIS = {}; let U = null, D = null, x = null, gesto = 'tasche'; const dt = 1 / 60
+/** Un sessantesimo di secondo di gioco vero: i fatti, il corpo di chi gioca, quello di chi vende, il fumo. */
+function passo() {
+  B.t += dt; const F = B.fumata; if (D && !D.finito) D.passo(dt); if (B.scambio) B.punti(B.scambio.U); B.fatti(dt); if (F.attiva || B.visoVia) { tu.viso?.passo(dt); B.labbra(dt) }
+  let p = { ...posaIdeale(0), rotta: 0, piega: 14, bustoAvanti: 7, uovo: 0, tempo: B.t }; p = F.posa(p); tu.applica(p); tu.colloca(d.x, d.z, M, d.rotta, 0)
+  if (U) { const { a, C, corpo } = U, g = B.scambio ? (B.scambio.t < 1.5 ? 'tascaDentro' : null) : C.detto ? null : gesto; C.passo(dt); C.riposo = null; a.passo(dt, C, M, d, c); corpo.passo(dt, { gesto: g, v: 0, molla: 0 }); corpo.sceso = corpo.giu; C.y = -corpo.giu; corpo.tiene.telefono = gesto === 'telefono' && corpo.mani[1].k > 0.6; B.daVicino(U, B.scambio, dt) }
+  s.updateMatrixWorld(true); B.prima(dt)
+  if (B.scambio) { const t = B.scambio.t, q = B.scambio, k = U.corpo; if (t > 2.05 && t < 2.18) MIS.monete = [k.palmo(1).distanceTo(q.monete), B.og.monete.getWorldPosition(V()).distanceTo(q.monete)].map((v) => +(v * 100).toFixed(1)); if (t > 2.4 && t < 2.53) MIS.bustina = [k.palmo(0).distanceTo(q.bustina)].map((v) => +(v * 100).toFixed(1)) } // centimetri dal punto d'incontro
+}
+const punto = (q) => (q === 'bocca' ? (tu.viso?.labbra?.(P1) ? tu.gruppo.localToWorld(P1) : tu.testa.getWorldPosition(P1)) : q === 'testa' ? tu.testa.getWorldPosition(P1) : q === 'lui' ? U.a.s.testa.getWorldPosition(P1) : q === 'mani' ? P1.copy(B.scambio?.monete ?? V(0.3, 1.06, -0.3)).lerp(B.scambio?.bustina ?? V(0.3, 1.06, -0.3), 0.5) : P1.set((d.x + (U?.C.x ?? 0)) / 2, 1.05, (d.z + (U?.C.z ?? 0)) / 2)), P1 = V()
+/** vista: [che cosa si guarda, azimut in gradi (0 = da davanti a chi gioca), distanza, più in alto di, campo, abbassa] */
+function guarda([q, az, dist, su = 0.1, fov = 40, giu = 0]) { const p = punto(q).clone(); p.y -= giu; const a = az * Math.PI / 180; c.position.set(p.x + Math.sin(a) * dist, p.y + su, p.z - Math.cos(a) * dist); c.fov = fov; c.aspect = r.domElement.width / r.domElement.height; c.updateProjectionMatrix(); c.up.set(0, 1, 0); c.lookAt(p); c.updateMatrixWorld(); sole.target.position.copy(p); sole.position.copy(p).add(P1.set(4, 7, -3)); sole.target.updateMatrixWorld() }
+function prepara(nome, id, lato) {
+  B.lascia?.(); B.visoVia = 0; B.scambio = null; D = null; monete = 60; B.B.canne = 0; B.B.mezza = 0; B.kLabbra = 0; for (const q of Object.values(venditori)) q.a.s.gruppo.visible = q.C.visibile = false; U = null; tu.gruppo.visible = nome !== 'facce'
+  if (id) { U = venditori[id]; U.v.m = Object.assign(U.v.m, memoria({ scorta: 4 })); const l = lato; Object.assign(U.C, { visibile: true, x: 0.66 * l, z: -0.66, guarda: 'tu', fa: 'fermo' }); U.v.x = U.C.x; U.v.z = U.C.z; U.C.rotta = Math.atan2(d.x - U.C.x, -(d.z - U.C.z)); U.C.senti(); for (const q of U.corpo.piedi) q.x = null }
+  if (nome === 'fuma') { B.B.canne = 1; B.B.mezza = 0; B.pronto = true; B.sipuo = () => null; B.accendi() } if (nome === 'scambio') { x = B.contesto(U); B.scambia(U, x) } if (nome === 'parla') { U.v.comincia(); x = B.contesto(U); D = new Dialogo(copione(U.v, B.caso), { persone: { v: U.C }, x, tu: d }) }
+  if (!D && nome !== 'fuma' && nome !== 'scambio') for (let i = 0; i < 90; i++) passo(); else passo()
+}
+/** Striscia: opz { id, lato, da, a, ogni, viste, w, h, colonne, scelte } → jpeg. Una riga per vista se le viste sono più di una. */
+window.striscia = async (nome, { id = null, lato = 1, da = 0, a = 5, ogni = 0.2, viste, w = W, h = H, colonne = 6, scelte = [], gesti = 'tasche' }) => {
+  gesto = gesti; prepara(nome, id, lato); const T = []; for (let t = da; t <= a + 1e-6; t += ogni) T.push(t); const celle = T.length * viste.length, F = document.createElement('canvas'), n = Math.min(colonne, celle); F.width = n * w; F.height = Math.ceil(celle / n) * h; const g = F.getContext('2d'); r.setSize(w, h, false); let t = 0, i = 0; const righe = []
+  for (const q of T) { while (t < q - 1e-6) { passo(); t += dt; if (D?.scelta && scelte.length && D.scelta.t > 0.8) D.comando(scelte.shift()); if (D?.riga?.testo && righe.at(-1) !== D.riga.testo) righe.push(D.riga.testo) } for (const v of viste) { guarda(v); r.render(s, c); g.drawImage(r.domElement, i % n * w, Math.floor(i / n) * h); g.font = '600 15px sans-serif'; g.fillStyle = '#0009'; g.fillRect(i % n * w, Math.floor(i / n) * h, w, 21); g.fillStyle = '#fff'; g.fillText(`${nome} ${t.toFixed(2)} s ${D?.scelta ? 'scelta: ' + D.scelta.opzioni.map((o) => o.parole).join(' / ') : D?.riga?.testo ?? ''}`.slice(0, Math.floor(w / 8)), i % n * w + 5, Math.floor(i / n) * h + 16); i++ } }
+  return { foto: F.toDataURL('image/jpeg', 0.92), righe, monete, canne: B.B.canne, cm: JSON.stringify(MIS), gl: r.getContext().getError() }
+}
+window.pronto = true
+</script>

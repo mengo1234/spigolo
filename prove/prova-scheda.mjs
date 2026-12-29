@@ -1,0 +1,17 @@
+// I conti della prova della scheda (src/prova-scheda.js), senza browser: che cosa consiglia, che cosa scrive, e che rimette tutto com'era anche se la si lascia a metà. node prove/prova-scheda.mjs
+import assert from 'node:assert/strict'
+import { passi, consiglia, provaScheda, scritto, BUDGET, mediana } from '../src/prova-scheda.js'
+const E = (...v) => passi(false).map((p, i) => ({ ...p, ms: v[i] }))
+assert.equal(passi(true).some((p) => p.livello === 'estrema'), false, 'sul telefono niente Estrema'); assert.equal(mediana([5, 1, 3]), 3)
+assert.equal(consiglia(E(2, 3, 5, 6, 9)).nome, 'Estrema'); assert.equal(consiglia(E(2, 3, 9, 10, 18)).nome, 'Estrema con upscaling'); assert.equal(consiglia(E(3, 7, 15, 14, 25)).nome, 'Alta'); assert.equal(consiglia(E(30, 40, 60, 60, 90)).nome, 'Media', 'se non ne regge nessuno, il più leggero'); assert.equal(consiglia(E(2, 0, 0, 0, 0)).nome, 'Media', 'una misura mancata non conta come zero')
+assert.ok(BUDGET > 12 && BUDGET < 13)
+let ora = 0; performance.now = () => ora; globalThis.requestAnimationFrame = (f) => setTimeout(f, 0); globalThis.innerWidth = 1920; globalThis.innerHeight = 1080; globalThis.devicePixelRatio = 1
+const COSTO = { media: 2, alta: 4, ultra: 8, estrema: 16 }
+const finta = () => { const s = { macchina: { telefono: false, gpu: 'Scheda di prova', nuclei: 8 }, modo: 'sci', bloccaQualita: false, scelta: 'auto', ingrandisce: 'spento', risoluzione: 0, liv: 'media', guardia: { libera: true }, finitura: {}, nitida: { foto: null, prepara: async () => {} }, r: { info: { render: { calls: 600, triangles: 3e6 } }, domElement: { width: 2880, height: 1620 }, getContext: () => ({ getExtension: () => null, readPixels() {} }) },
+  scegli(l) { this.scelta = l; this.liv = l }, ingrandimento(c) { this.ingrandisce = c }, applica() {}, misuraPiena: () => 1.5 }; Object.setPrototypeOf(s, { disegna() { ora += (COSTO[this.liv] ?? 1) * (this.ingrandisce === 'spento' ? 1 : 0.55) * (this.risoluzione ? 0.5 : 1) } }); return s }
+const opz = { ombre: 'auto', luci: 'auto', bosco: 'auto' }, com = (s) => [s.scelta, s.ingrandisce, s.risoluzione, s.bloccaQualita, Object.hasOwn(s, 'disegna')].join()
+{ const s = finta(), era = com(s), q = await provaScheda(s, opz, { quanti: 6 }); assert.equal(com(s), era, 'rimette tutto com’era'); assert.deepEqual(q.esiti.map((e) => +e.ms.toFixed(1)), [2, 4, 8, 8.8, 16]); assert.equal(q.migliore.nome, 'Estrema con upscaling'); assert.equal(+q.pesi.Risoluzione.toFixed(1), 8); const t = scritto(q, { hz: 144 }); assert.match(t, /Scheda di prova/); assert.match(t, /144 Hz/); assert.match(t, /Consigliato: Estrema con upscaling/); console.log(t) }
+{ const s = finta(), vero = { ...COSTO }; for (const k in COSTO) COSTO[k] *= 12; const q = await provaScheda(s, opz, { quanti: 6 }); assert.deepEqual(q.esiti.map((e) => e.nome), ['Media', 'Alta'], 'una scheda debole si ferma presto'); assert.equal(q.migliore.nome, 'Media'); assert.match(scritto(q), /Che cosa pesa \(Alta\)/); Object.assign(COSTO, vero) }
+{ const s = finta(), era = com(s); let n = 0; assert.equal(await provaScheda(s, opz, { quanti: 6, vivo: () => ++n < 30 }), null, 'chi se ne va non riceve niente'); assert.equal(com(s), era, 'lasciata a metà rimette tutto') }
+{ const s = finta(), era = com(s); s.applica = () => { throw new Error('guasto') }; await assert.rejects(provaScheda(s, opz, { quanti: 6 })); assert.equal(com(s), era, 'anche con un guasto') }
+console.log('tutto ok')

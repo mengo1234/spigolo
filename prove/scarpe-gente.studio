@@ -1,0 +1,41 @@
+// PORTA=5420 L=610 A=530 CHROME=… node prove/persone-studio.mjs prove/scarpe-gente.studio prove/uscite/scarpe.jpg 3
+const {K,THREE:T}=ST
+const {CorpiVeri,puntiDi}=await import('/src/corpo-vero.js')
+const {mosseServizio,P}=await import('/src/figure-azione.js')
+const {geometriaGente,materiaGente}=await import('/src/attrezzi-gente.js')
+const c=new CorpiVeri({}), mosse=puntiDi(mosseServizio())
+const G=()=>new T.Group(), mat=materiaGente()
+await mat.userData.pronta
+// Mira in coordinate del piede sinistro, seconda fila senza pantaloni e sci.
+const viste=[
+  [2,'fermo',0,.12,.05,30,.82,.39],
+  [2,'fermo',0,.083,.086,53,.38,.55],
+  [2,'fermo',0,.102,0,108,.59,.22],
+  [2,'fermo',0,.135,.022,56,.53,.42,1],
+  [4,'fermo',.028,.102,.107,33,.28,.7,1],
+  [3,'fermo',.03,.15,.014,89,.38,.15,1],
+  [5,'sci',.02,.108,.076,44,.41,.42],
+  [1,'destra',.012,.12,.034,98,.62,.22],
+  [2,'sinistra',.01,.087,.013,136,.60,.25],
+  [2,'fermo',0,.098,.002,61,.64,.32,0,1],
+  [2,'fermo',0,.09,.028,41,.63,.36,0,0,'sciatrice'],
+  [4,'fermo',0,.16,.03,24,1.58,.22]
+]
+for(const [seme,mossa,x,y,z,az,d,alzo,solo=0,l=0,tipo='sciatore'] of viste){
+  ST.pulisci()
+  const q=ST.aggiungi(tipo,seme,0,0,l), {spec,riga}=q
+  if(solo){
+    q.o.geometry.dispose()
+    q.o.geometry=K.cuci([{...spec,riga,capi:spec.capi.filter(c=>c.n==='scarponi')}],l)
+  }
+  const geo=geometriaGente('nerofumo','vicino')
+  const sci=[new T.Mesh(geo,mat),new T.Mesh(geo,mat)]
+  const o={spec,mosse,X:new Float32Array(mosse[0].length),P:q.posa,riga,g:G(),mix:1,L:l,maglie:[{},{}],sci,aste:[G(),G()]}
+  const w=new Float32Array(mosse.length)
+  w[P[mossa]]=1
+  c.veste({ossuto:o,maglie:[{parent:{}}]},{colori:{sci:'nerofumo'}},w,l ? 9 : 2,1/60)
+  if(!solo) for(const m of sci){ m.castShadow=m.receiveShadow=true; ST.s.add(m) }
+  const mira=new T.Vector3(x,y-o.P.L.caviglia,z).applyQuaternion(o.qp[0]).add(o.cav[0]).multiplyScalar(o.P.scala)
+  await foto(mira.toArray(),az,d,alzo,34)
+  ST.s.remove(...sci)
+}

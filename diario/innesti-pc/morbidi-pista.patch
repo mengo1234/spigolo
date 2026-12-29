@@ -1,0 +1,17 @@
+--- a/src/corpi-pista.js
++++ b/src/corpi-pista.js
+@@ -25,3 +25,3 @@
+ import { sarto as F } from './folla.js'
+-import { PIEDE } from './scarpe-gente.js'
++import { PIEDE, calzataMorbida } from './scarpe-gente.js'
+ import { PIEDI_TAVOLA, angoloPiede, pianoSuola, geometriaGente, materiaGente, sceltaGente } from './attrezzi-gente.js'
+@@ -93,3 +93,3 @@
+   const capo = { n: 'scarponi', posto: K.POSTO.scarponi, disegno: K.DISEGNO.scarpone }
+-  if (tavola) return capo
++  if (tavola) return { ...capo, n: 'morbidi', foggia: calzataMorbida(forma, scala, k < 1, K.deforma) }
+   const taglia = scala / k, fattore = THREE.MathUtils.clamp(taglia, .96, 1.01) / taglia - 1
+@@ -114,3 +114,3 @@
+   const t = (p, l, r) => l.forEach((h, k) => s.tinte.push([p + k, h, r])), A = hex(P, 'busto', 4), B = hex(P, 'busto', 10), c = hex(P, 'busto', 8), g = hex(P, 'gamba', 4), q = hex(P, 'guanto'), z = hex(P, 'scarpa'), pelo = hex(P, 'capelli')
+-  t(S.sopra, [A, B, c, c], 0.62); t(S.cappuccio, [A, B, B], 0.66); t(S.gambe, [g, g, hex(P, 'gamba', 3), g], 0.7); t(S.guanti, [q, hex(P, 'guanto', 1), q], 0.7); t(S.scarponi, [z, 0x17191d, hex(P, 'busto', 4), 0x121315], C.tavola ? 0.72 : 0.38); t(S.capelli, [pelo, pelo, pelo, pelo, pelo], 0.5); t(S.barba, [pelo, pelo, pelo, pelo, pelo], 0.7)
++  t(S.sopra, [A, B, c, c], 0.62); t(S.cappuccio, [A, B, B], 0.66); t(S.gambe, [g, g, hex(P, 'gamba', 3), g], 0.7); t(S.guanti, [q, hex(P, 'guanto', 1), q], 0.7); t(S.scarponi, C.tavola ? [5, 7, 8, 9, 6].map(k => hex(P, 'scarpa', k)) : [z, 0x17191d, hex(P, 'busto', 4), 0x121315], C.tavola ? 0.72 : 0.38); t(S.capelli, [pelo, pelo, pelo, pelo, pelo], 0.5); t(S.barba, [pelo, pelo, pelo, pelo, pelo], 0.7)
+   s.tinte.push([S.pelle, CARNAGIONE[Math.max(0, F.PELLI.indexOf(P.pelle))], 0.7]); return s

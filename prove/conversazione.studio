@@ -1,0 +1,18 @@
+// PORTA=5420 L=610 A=690 node prove/persone-studio.mjs prove/conversazione.studio prove/uscite/conversazione.jpg 3
+const { Corpo, AZIONI }=await import('/src/movimenti.js')
+for(const [tipo,seme,lato,mani] of [['sciatore',15,18,'conserte'],['sciatrice',7,-42,'tasche']]){
+  ST.pulisci()
+  const q=ST.aggiungi(tipo,seme),c=new Corpo(q.posa,seme)
+  Object.assign(c,{x:0,y:0,z:0,giro:0,suolo:()=>0})
+  const m={fa:'parla',bicchiere:-1,mani}
+  for(let gesto=0;gesto<3;gesto++){
+    const avvio=(6+gesto-seme%3-c.s*.31)/.11
+    for(let i=-45;i<=136;i++){
+      const t=avvio+i/60
+      ST.K.aria(t,0,0,0)
+      AZIONI.parla(c,t,m)
+      c.quadro(1/60,q.riga)
+    }
+    await foto([0,1.30,0],lato,2.52,.05,36)
+  }
+}

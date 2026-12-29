@@ -1,0 +1,4 @@
+// node prove/foto-pagina.mjs pagina.html[?x] uscita.jpg [larga alta] → una foto di una pagina di prova (server acceso; PORTA, CHROME, ANGOLO, DPR)
+import puppeteer from 'puppeteer-core'
+const [pag, usc, W = 1600, H = 1020] = process.argv.slice(2), b = await puppeteer.launch({ executablePath: process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, args: [`--use-angle=${process.env.ANGOLO ?? 'd3d11'}`, '--ignore-gpu-blocklist'] })
+try { const p = await b.newPage(); await p.setViewport({ width: +W, height: +H, deviceScaleFactor: +(process.env.DPR ?? 1) }); p.on('pageerror', (e) => console.log('ERR', e.message)); p.on('console', (m) => m.type() === 'error' && console.log(m.text().slice(0, 600))); await p.goto(`http://127.0.0.1:${process.env.PORTA ?? 5410}/prove/${pag}`); await p.waitForFunction('window.pronto', { timeout: 60000 }); await p.screenshot({ path: usc, type: 'jpeg', quality: 90 }) } finally { await b.close() }

@@ -1,0 +1,25 @@
+// Un solo browser alla volta sul PC condiviso, e solo se c'è memoria: node strumenti/turno-pc.mjs <chi> [--minuti 10] -- <comando> [argomenti]
+// Aspetta il turno finché arriva (ORE_ATTESA per mettere un limite), lancia il comando, lo ferma se supera i minuti e lascia sempre il turno. Codice 75: turno o memoria non arrivati.
+import { spawn, execFileSync } from 'node:child_process'
+import { mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
+import { freemem } from 'node:os'
+import { join, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+const A = process.argv.slice(2), k = A.indexOf('--'), chi = A[0], m = A.indexOf('--minuti'), minuti = m > 0 && m < k ? +A[m + 1] : 10, comando = A.slice(k + 1), SERVE = +(process.env.GB_LIBERI ?? 6) * 2 ** 30
+if (k < 1 || !comando.length || !(minuti > 0)) { console.error('Uso: turno-pc.mjs <chi> [--minuti 10] -- <comando>'); process.exit(2) }
+const qui = fileURLToPath(new URL('..', import.meta.url)), comune = resolve(qui, execFileSync('git', ['rev-parse', '--git-common-dir'], { cwd: qui, encoding: 'utf8' }).trim()), T = join(comune, 'turno-pc'), dorme = (s) => new Promise((r) => setTimeout(r, s * 1000))
+const vivo = (p) => { try { process.kill(p, 0); return true } catch (e) { return e.code === 'EPERM' } }, padrone = () => { try { return JSON.parse(readFileSync(join(T, 'chi.json'), 'utf8')) } catch { return null } }
+let mio = false; const lascia = () => { if (mio) { mio = false; rmSync(T, { recursive: true, force: true }) } }; process.on('exit', lascia)
+const fine = Date.now() + (+process.env.ORE_ATTESA || Infinity) * 3600e3; let detto = 0
+for (;;) {
+  try { mkdirSync(T); mio = true; writeFileSync(join(T, 'chi.json'), JSON.stringify({ chi, pid: process.pid })) } catch (e) { if (!['EEXIST', 'EPERM', 'EACCES', 'EBUSY'].includes(e.code)) throw e } // Windows dà EPERM se chi lo aveva lo sta lasciando proprio ora
+  if (mio && freemem() >= SERVE) break
+  const p = mio ? null : padrone(); let perche = mio ? `memoria libera ${(freemem() / 2 ** 30).toFixed(1)} GB, ne servono ${SERVE / 2 ** 30}` : `lo sta usando ${p?.chi ?? '?'}`
+  if (p && !vivo(p.pid)) { const via = `${T}-vecchio-${process.pid}`; try { renameSync(T, via); rmSync(via, { recursive: true, force: true }) } catch {} continue } // chi l'aveva è morto senza lasciarlo
+  lascia(); if (Date.now() > fine) { console.error('Turno non arrivato:', perche); process.exit(75) }
+  if (Date.now() - detto > 60e3) { detto = Date.now(); console.log('Aspetto il turno:', perche) } await dorme(3 + Math.random() * 3)
+}
+const f = spawn(comando[0], comando.slice(1), { stdio: 'inherit' }), ferma = () => { if (f.exitCode === null) { if (process.platform === 'win32') try { execFileSync('taskkill', ['/PID', String(f.pid), '/T', '/F'], { stdio: 'ignore' }) } catch {} else f.kill() } }
+for (const s of ['SIGINT', 'SIGTERM']) process.on(s, () => { ferma(); process.exit(130) })
+let tardi = false; const o = setTimeout(() => { tardi = true; console.error(`Fermato dopo ${minuti} minuti`); ferma() }, minuti * 60e3)
+f.on('error', (e) => { console.error(e.message); process.exit(1) }); f.on('close', (c) => { clearTimeout(o); process.exit(tardi ? 124 : c ?? 1) })
