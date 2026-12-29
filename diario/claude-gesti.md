@@ -106,3 +106,15 @@ Bomba muove spalle, peso e testa insieme alle braccia; Toni usa tutte e due le m
 - `incrocia()`: le braccia girano con le spalle, ognuna per conto suo. Prima gli avambracci si staccavano di 10 cm e più, e se una mano gesticolava l'altra affondava nella giacca. Ora fra le ossa ci sono 2-4 cm.
 - `src/corpo-attore.js`: chi incrocia le braccia porta avanti le spalle, come la gente.
 - Limiti: da 80 cm la mano di sotto di Greta e Ilse entra un poco nella manica; in Sepp la mano di sopra resta quasi coperta dai polsini.
+
+## Krampus: i movimenti (29 dicembre 2026, ramo claude/spigolo-krampus-mosse)
+
+`src/krampus-mosse.js`, sopra il `Corpo` di movimenti.js. Nessuna animazione registrata: ogni gesto scrive bersagli e le molle partono dalla posa e dalla velocità del momento, quindi si cambia idea a metà di tutto.
+
+- Uso: `const k = new Mosse(corpo, { seme, evento, muro, indole })`, poi a ogni quadro `k.passo(dt, { tu, vicini })`. `k.riga` = riga delle ossa. `tu` e `vicini` nel sistema del gruppo, con `bimbo`/`bambino`/`ruolo` quando ci sono.
+- Richieste: `chiedi('fissa' | 'avanza' | 'spintone' | 'testata' | 'berretto' | 'rende' | 'resa' | 'rispetto' | 'vanto' | 'ride')`, fra loro `chiedi('pacca' | 'spallata' | 'corno', { altro })` o la classe `Scherzi([...])`; `vai(x, z, { v, giro })`, `siedi(posto, 'stravacca' | 'mangia' | 'dorme')`, `sdraia(letto)`, `alza()`, `urto(x, z, forza)`, `zuffa(casa)` (la `casa` di reazione.js), `prende(colpo)`, `smetti()`.
+- Eventi: spintone (x, z, forza), manca, testata, berretto, reso, pacca, spallata, corno, passo, rintocco (forza), petto, morso, russa, rutto, tonfo, resa, vinto, inchino, muro. Il berretto rubato sta nella mano destra finché `k.tiene`.
+- Campanacci: `k.campane.avanti` e `.lato` in radianti, già con peso, partenze, frenate e talloni. Mentre fissa si fermano e il rintocco cala.
+- Protetti: `protetto()` di armi.js, dentro 7 m o come bersaglio. Un gesto cattivo in corso si ferma e diventa un inchino.
+- Dopo la resa `k.rispetta` resta vero: ai gesti cattivi risponde col pugno sul petto.
+- Prova: `node prove/krampus-mosse.mjs` (mezzo minuto, senza schermo). Strisce: `prove/krampus-studio.mjs`.
