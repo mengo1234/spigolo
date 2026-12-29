@@ -1,4 +1,5 @@
 import { deposita } from './manto-gente.js'
+import { MOTO_PISTA } from './abiti-npc-moto.js'
 import { U0, V0, LARGO, FONDO } from './cappuccio-stoffa.js'
 // La stoffa che non è cucita addosso si muove: l'orlo della giacca, la gonna, il cappuccio, il fondo dei calzoni. Ognuno è un peso appeso a una molla:
 // quando il corpo parte resta indietro, quando si ferma va avanti e torna. Il conto si fa qui, quattro molle a persona; il disegno (ORLI) sposta i vertici, niente triangoli in più.
@@ -39,6 +40,7 @@ void orla(vec4 a, vec4 b, vec4 c, inout vec3 nn, inout vec3 t){
   bool guscio = strato < .5 && ((chi.x >= 15. && chi.x < 20.) || chi.x >= 64.);
   bool calzone = strato == 3. && chi.x >= 25. && chi.x < 30.;
   if (strato < 2.5) {
+${MOTO_PISTA}
     if (x > .34 || y > 1.06) return;
     w = 1. - smoothstep(.80, 1.06, y);
     w *= w * (strato < .5 ? 1. : strato < 1.5 ? .6 : .55);
