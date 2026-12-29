@@ -7,7 +7,7 @@ export const limita = (v, a, b) => min(b, max(a, v)), liscio = (a, b, v) => { co
 /** Un dado col seme: stesse prove, stessi numeri. */
 export const dado = (s) => () => { s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296 }
 
-export const VOLO = { v: 36, sopra: 62, lancio: 78, raggio: 330, sale: 0.15, dritto: 300, prima: 1500, dopo: 1700 } // m/s · metri sopra i dossi · metri sopra la radura al lancio · raggio della virata · pendenza massima · tratto dritto prima del lancio · da dove si arriva e fin dove si va
+export const VOLO = { v: 36, sopra: 46, lancio: 68, raggio: 330, sale: 0.15, dritto: 300, prima: 1500, dopo: 1700 } // m/s · metri sopra i dossi · metri sopra la radura al lancio · raggio della virata · pendenza massima · tratto dritto prima del lancio · da dove si arriva e fin dove si va
 const G = 9.81, PASSO = 12
 /** Quanto si curva a s metri dal lancio: si entra e si esce dalla virata in 110 m, come fa chi rolla. */
 function curva(s, lato) {

@@ -27,13 +27,21 @@ export class ScenaAereo {
     const C = this.mosso, dr = (a.rollio - (this.rollio0 ?? a.rollio)) * 24, dm = Math.atan2(sin(a.muso - (this.muso0 ?? a.muso)), cos(a.muso - (this.muso0 ?? a.muso))) * 30, q = [dr + 0.06 * sin(t * 2.9 + 1), a.becco * 1.2 + 0.05 * sin(t * 1.7), dm + 0.04 * sin(t * 1.3)]; this.rollio0 = a.rollio; this.muso0 = a.muso; for (let i = 0; i < 3; i++) C[i] += (max(-0.42, min(0.42, q[i])) - C[i]) * 0.12
     this.ali[0].rotation.x = C[0]; this.ali[1].rotation.x = -C[0]; this.coda.rotation.x = C[1]; this.timone.rotation.y = C[2]
     const lampo = t * 0.9 % 1 < 0.1; for (const l of this.luci) l.material.opacity = lampo ? 1 : 0.25
+    // da lontano è un po' più grande del vero, come il telo: a duecento metri un'ala di dodici sarebbe un puntino. Accanto e a terra è giusta
+    n.scale.setScalar(1 + 0.6 * liscio(110, 260, hypot(D, a.y - camera.position.y)) * basso); const faro = this.faro ??= (() => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.luci[0].material.map, color: '#fff4d8', transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); s.position.set(0, 0.9, 3.2); n.add(s); return s })(), verso = ((camera.position.x - a.x) * sin(a.muso) + (camera.position.z - a.z) * cos(a.muso)) / (D || 1); faro.material.opacity = 0.9 * liscio(0.45, 0.95, verso) * liscio(60, 160, D); faro.visible = faro.material.opacity > 0.01; faro.scale.setScalar(1.6 + D / 130)
     this.suNeve(a, camera)
+  }
+  /** Basso e dentro la carta delle ombre vicine l'ombra è quella vera, con ali, eliche e sci; fuori resta la sagoma stesa. In volo alto non serve pagarla. */
+  ombraVera(a) {
+    const L = this.M.sole, c = L?.shadow?.camera, q = L?.target?.position; let si = false
+    if (c && L.castShadow && a.terra !== undefined) { const h = a.y - this.M.grezza(a.x, a.z), S = this.M.cielo?.sole, giu = S ? h * hypot(S.x, S.z) / max(0.15, S.y) : 0; si = h < 12 && hypot(a.x - q.x, a.z - q.z) + giu < c.right - (this.vera ? 7 : 9) }
+    if (si !== !!this.vera) { this.vera = si; for (const m of [this.fusto, this.pale, ...this.ali, this.coda, this.timone]) m.castShadow = si } return si
   }
   /** L'ombra corre sulla neve dove la mette il sole vero; col cielo coperto non c'è. */
   suNeve(a, camera) {
-    const o = this.ombra, C = this.M.cielo, S = C?.sole, forza = S ? (1 - (C.T?.grigio ?? 0)) * liscio(0.10, 0.28, S.y) * (1 - (C.notte ?? 0)) : 0; let x = a.x, z = a.z; if (forza < 0.03) { o.m.visible = false; return }
+    const vera = this.ombraVera(a), o = this.ombra, C = this.M.cielo, S = C?.sole, forza = S ? (1 - (C.T?.grigio ?? 0)) * liscio(0.10, 0.28, S.y) * (1 - (C.notte ?? 0)) : 0; let x = a.x, z = a.z; if (vera || forza < 0.03) { o.m.visible = false; return }
     for (let i = 0; i < 4; i++) { const h = min(420, max(0, (a.y - this.M.grezza(x, z)) / S.y)); x = a.x - S.x * h; z = a.z - S.z * h } const D = hypot(x - camera.position.x, z - camera.position.z); o.m.visible = D < 620; this.ombraDove = [x, z]; if (!o.m.visible) return
-    o.mat.opacity = 0.42 * forza * (1 - liscio(420, 620, D)); o.metti(x, z, a.muso, D < 160 ? this.quota : (u, v) => this.M.grezza(u, v), D < 160 ? 0.06 : 0.35)
+    o.mat.opacity = (a.terra === undefined ? 0.42 : 0.62) * forza * (1 - liscio(420, 620, D)); o.metti(x, z, a.muso, D < 160 ? this.quota : (u, v) => this.M.grezza(u, v), D < 160 ? 0.06 : 0.35)
   }
 
   // ───────── Il pacco
@@ -45,7 +53,7 @@ export class ScenaAereo {
   pacco(E, camera, dt) {
     const p = E.pacco, T = E.traccia, q = p ?? T; if (!q) { if (this.g) this.sparecchia(); return } const chiave = p ? E.id : `t${Math.round(T.x)}`; if (this.g && this.di !== chiave && !(E.nuovaTraccia && !p)) this.sparecchia()
     const D = hypot(q.x - camera.position.x, q.z - camera.position.z); if (D > 900) { if (this.g) this.g.visible = false; return } if (!this.g) this.apparecchia(E); scegli(this.legni, F.cassa, D, [35]); this.di = chiave; E.nuovaTraccia = false; const g = this.g; g.visible = true
-    const y = p ? p.y : this.quota(q.x, q.z), affonda = 0.10 * (p ? liscio(0, 0.2, p.terra) : 1), aperto = !p || E.stato === 'aperto', steso = p ? p.steso : 1, giro = p?.giro ?? T.giro ?? 0; g.position.set(q.x, y - affonda, q.z)
+    const y = p ? p.y : this.quota(q.x, q.z), affonda = 0.10 * (p ? liscio(0, 0.2, p.terra) : 1), aperto = !p || E.stato === 'aperto', steso = p ? p.steso : 1, giro = p?.giro ?? T.giro ?? 0; g.position.set(q.x, y - affonda, q.z); g.scale.setScalar(p && !p.terra ? 1 + 0.45 * liscio(110, 240, D) * liscio(3, 26, p.h) : 1)
     // appeso: tutto pende dalla stessa fune; a terra la cassa segue il pendio
     const ax = p?.ax ?? 0, az = p?.az ?? 0; this.appeso.rotation.set(-az, 0, ax); const pende = p ? liscio(0, 0.35, p.terra) : 1; if (pende > 0) { const e = 0.6; V.set(this.quota(q.x - e, q.z) - this.quota(q.x + e, q.z), 2 * e, this.quota(q.x, q.z - e) - this.quota(q.x, q.z + e)).normalize(); Q2.setFromUnitVectors(SU, V) } else Q2.identity()
     this.corpo.quaternion.setFromEuler((this.eu ??= new THREE.Euler()).set(-az * 1.3, giro, ax * 1.3, 'XZY')).premultiply(Q.identity().slerp(Q2, pende))

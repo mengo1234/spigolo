@@ -61,9 +61,9 @@ export class Luoghi {
     this.finito = true
   }
   /** Le radure adatte a chi sta in (x, z) con quella rotta, dalla migliore. gente(x, z, r): c'è qualcuno? */
-  vicine(d, caso, gente = () => false, da = 110, fino = 460, quante = 5) {
+  vicine(d, caso, gente = () => false, da = 110, fino = 460, quante = 5) { const bene = fino > 420 ? 230 : 175 // più vicino se si sa dove sarà chi scia: il telo si vede grande
     const y = d.y ?? this.M.grezza(d.x, d.z), fx = Math.sin(d.rotta ?? 0), fz = -Math.cos(d.rotta ?? 0), L = []
-    for (const q of this.lista) { const dx = q.x - d.x, dz = q.z - d.z, D = hypot(dx, dz); if (D < da || D > fino) continue; const avanti = (dx * fx + dz * fz) / D, voto = 1.2 * avanti + 0.9 * limita((y - q.y) / 40, -1.2, 1) - abs(D - 230) / 260 + 0.7 * caso(); L.push([voto, q]) }
+    for (const q of this.lista) { const dx = q.x - d.x, dz = q.z - d.z, D = hypot(dx, dz); if (D < da || D > fino) continue; const avanti = (dx * fx + dz * fz) / D, voto = 1.2 * avanti + 0.9 * limita((y - q.y) / 40, -1.2, 1) - abs(D - bene) / 260 + 0.7 * caso(); L.push([voto, q]) }
     L.sort((a, b) => b[0] - a[0]); const out = []; for (const [, q] of L) { if (out.length >= quante) break; if (!gente(q.x, q.z, SPAZIO.raggio + 6) && !this.spiazzo(q.x, q.z, true)) out.push(q) } return out
   }
 }

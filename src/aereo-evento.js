@@ -11,8 +11,10 @@ export const BRUTTO = ['nevicata', 'bufera', 'nebbia'], TROPPO = 7 // tempo in c
 const VICINO = 3.6, PIANO = 3.2, ATTESA = 0.7 // metri e velocità per aprire la cassa, e per quanto
 const RESTA = 210, SCORDA = 620 // secondi prima che la cassa aperta diventi una traccia · e che anche la traccia sparisca, se non c'è nessuno
 
-/** Sta nell'inquadratura di chi scia (davanti, non troppo alto) e niente lo copre? d: { x, z, y, rotta }. */
-export function inVista(M, d, x, y, z, largo = 0.72, alto = 0.24) {
+export const OCCHIATA = 0.16 // di quanto (rad) lo sguardo si alza da solo verso l'aereo e il telo: montagna-mani.js
+/** Il bordo alto dell'inquadratura per chi scia qui: sul ripido la camera guarda in giù e il cielo si stringe. Gli stessi conti di scena.js. */
+export function cielo(M, d) { const s = sin(d.rotta ?? 0), c = -cos(d.rotta ?? 0), m = limita((M.grezza(d.x + s * 14, d.z + c * 14) - M.grezza(d.x, d.z)) / 14, -0.6, 0.35); return 0.81 * m - 0.086 + 0.37 }
+export function inVista(M, d, x, y, z, largo = 0.62, alto = cielo(M, d) + OCCHIATA) { // sta nell'inquadratura di chi scia (davanti, non troppo alto) e niente lo copre? d: { x, z, y, rotta }
   const dx = x - d.x, dz = z - d.z, D = hypot(dx, dz) || 1, y0 = (d.y ?? M.grezza(d.x, d.z)) + 2.2; if ((dx * sin(d.rotta ?? 0) - dz * cos(d.rotta ?? 0)) / D < cos(largo) || (y - y0) / D > alto) return false
   for (let i = 1; i < 12; i++) { const k = (i / 12) ** 1.6; if (M.grezza(d.x + dx * k, d.z + dz * k) > y0 + (y - y0) * k) return false } return true
 }
@@ -32,7 +34,7 @@ export class Aereo {
     if (this.attivo || this.vola || BRUTTO.includes(tempo) || notte > 0.25) return false
     if (this.ventoAlto(d.x, d.z) > TROPPO) return false
     // l'aereo ci mette quaranta secondi ad arrivare: la radura si sceglie per dove sarà chi scia, e fra le possibili vince quella col telo davanti agli occhi
-    const T = VOLO.prima / VOLO.v, poi = futuro?.(T + 4), L = this.luoghi.vicine(poi ?? d, this.caso, this.gente, poi ? 90 : 110, 460, poi ? 14 : 5); if (poi) { const V = new Map(L.map((q) => [q, this.mostra(q, futuro, T)])); L.sort((a, b) => V.get(b) - V.get(a)); if (!(V.get(L[0]) > 1)) return false }
+    const T = VOLO.prima / VOLO.v, poi = futuro?.(T + 4), L = this.luoghi.vicine(poi ?? d, this.caso, this.gente, poi ? 80 : 110, poi ? 400 : 460, poi ? 18 : 5); if (poi) { const V = new Map(L.map((q) => [q, this.mostra(q, futuro, T)])); L.sort((a, b) => V.get(b) - V.get(a)); if (!(V.get(L[0]) > 1)) return false }
     const C = CONTENUTI.filter((c) => !scarta.includes(c)); this.contenuto = C[Math.floor(this.caso() * C.length)] ?? 'festa'; if (L.length) yield
     for (const q of L) {
       if (this.traccia && hypot(q.x - this.traccia.x, q.z - this.traccia.z) < 60) continue
@@ -44,16 +46,16 @@ export class Aereo {
     return false
   }
   ventoAlto(x, z) { const w = this.soffio(x, z, 40); return hypot(w[0], w[2]) }
-  /** Quanti dei momenti in cui il telo scende li vedrebbe chi scia, senza girarsi. */
-  mostra(q, futuro, T) { let n = 0; const y = this.M.grezza(q.x, q.z); for (let i = 0; i < 6; i++) { const p = futuro(T + 3 + i * 2.2); if (hypot(p.x - q.x, p.z - q.z) > 25 && inVista(this.M, p, q.x, y + 62 - i * 10, q.z, 0.62)) n++ } return n }
+  /** I momenti in cui il telo scende e chi scia lo vede senza girarsi: contano di più quelli da vicino, dove il telo è grande. */
+  mostra(q, futuro, T) { let n = 0; const y = this.M.grezza(q.x, q.z); for (let i = 0; i < 6; i++) { const p = futuro(T + 3 + i * 2.2); if (hypot(p.x - q.x, p.z - q.z) > 25 && inVista(this.M, p, q.x, y + 62 - i * 10, q.z, 0.62)) n += min(2.4, 210 / hypot(p.x - q.x, p.z - q.z)) } return n }
   /** Dodici direzioni: la più bassa sul lancio, dentro la carta, e che si veda arrivare. */
   * scegliRotta(q, d, futuro = null) {
     let b = null, m = 1e9; const g = (x, z) => this.M.grezza(x, z), verso = Math.atan2(q.x - d.x, q.z - d.z), k0 = Math.floor(this.caso() * 12)
     for (let i = 0; i < 12; i++) {
-      const dir = (i + k0) * PI / 6, lato = i % 2 ? 1 : -1, R = yield* pianoPiano(g, q, dir, lato, this.soffio); if (R.errore > 3 || R.minimo < 45 || R.lancio > 135) continue
+      const dir = (i + k0) * PI / 6, lato = i % 2 ? 1 : -1, R = yield* pianoPiano(g, q, dir, lato, this.soffio); if (R.errore > 3 || R.minimo < 40 || R.lancio > 135) continue
       let fuori = 0; for (const s of [-1200, -800, 800, 1300]) { const a = R.a(s, {}); if (a.x < this.M.min[0] || a.z < this.M.min[1] || a.x > this.M.max[0] || a.z > this.M.max[1]) fuori++ }
-      let visto = 0; if (futuro) for (const s of [-330, -240, -150, -60, 30, 120]) { const a = R.a(s, {}); if (inVista(this.M, futuro((s - R.da) / VOLO.v), a.x, a.y, a.z)) visto++ }
-      const voto = R.lancio + 14 * fuori + 26 * cos(dir - verso) - 14 * visto; if (voto < m) { m = voto; b = R } // di fronte o di traverso, non da dietro la nuca
+      let visto = 0, grande = 0; if (futuro) for (let s = -420; s <= 420; s += 60) { const a = R.a(s, {}), p = futuro((s - R.da) / VOLO.v); if (inVista(this.M, p, a.x, a.y, a.z, 0.58)) { visto++; grande = max(grande, 716 / hypot(a.x - p.x, a.y - p.y, a.z - p.z)) } } // grande: quanti gradi di cielo copre l'ala nel momento migliore
+      const voto = R.lancio + 14 * fuori + 26 * cos(dir - verso) - 7 * visto - 16 * min(8, grande); if (voto < m) { m = voto; b = R } // di fronte o di traverso, non da dietro la nuca
     }
     return b
   }
@@ -122,8 +124,13 @@ export class Aereo {
   // ───────── La cassa
   aspetta(dt, d, puo) {
     const p = this.pacco; p.passo(dt, this.soffio, this.quota); const D = hypot(d.x - p.x, d.z - p.z)
-    if (puo && p.terra > 1.5 && D < VICINO && (d.v ?? 0) < PIANO) { if ((this.preso += dt) > ATTESA) this.apre(this.npc && ['apre', 'guarda'].includes(this.npc.fa) ? 'insieme' : 'tu', d) } else this.preso = max(0, this.preso - dt)
+    if (puo && p.terra > 1.5 && D < VICINO && (d.v ?? 0) < PIANO) { const m = this.accosta(dt, d); if ((this.preso += dt) > ATTESA && (m < 0.12 || this.preso > 2.6)) this.apre(this.npc && ['apre', 'guarda'].includes(this.npc.fa) ? 'insieme' : 'tu', d) } else this.preso = max(0, this.preso - dt)
     if (this.stato === 'posato' && this.t > 420 && !this.npc) this.apre('altri', d) // nessuno si è fatto vivo: se la prende chi passa dopo
+  }
+  /** Fermo lì vicino, si dà una spintina e si mette di fianco alla cassa, dove le mani arrivano. Torna quanti metri mancano. A piedi ci pensano i piedi. */
+  accosta(dt, d) {
+    if (!this.accanto || d.piedi || (d.v ?? 0) > 1.2) return 0; const q = this.accanto(this.pacco, this.pacco.giro ?? 0, d), dx = q.x - d.x, dz = q.z - d.z, l = hypot(dx, dz), v = min(1.5, 0.25 + l * 2.2) * dt * min(1, this.preso * 3); if (l > 1e-3) { const k = min(1, v / l); d.x += dx * k; d.z += dz * k }
+    if (d.rotta !== undefined) { const g = Math.atan2(sin(q.rotta - d.rotta), cos(q.rotta - d.rotta)); d.rotta += limita(g, -1.7 * dt, 1.7 * dt) } return l
   }
   apre(chi, d) {
     const p = this.pacco; this.stato = 'aperto'; this.t = 0; this.chi = chi; const c = this.contenuto
