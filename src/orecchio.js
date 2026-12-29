@@ -1,12 +1,13 @@
 // I capelli attorno all'orecchio, da vicino: basetta, arco sopra il padiglione e bordo dietro, piantati sulla pelle vera.
 // Il cranio liscio su cui si pettinano i tagli lì non arriva e restava la tinta dipinta. Corti: scendono e sfumano. Raccolti: passano sopra l'orecchio e vanno verso l'elastico.
-import { attaccatura } from './capelli.js'
+import { attaccatura, stempioDi } from './capelli.js'
+import { CORTI } from './tagli-corti.js'
 import { FOLTO, pienezza } from './chiome.js'
 const lim = (x, a, b) => Math.min(b, Math.max(a, x)), S = (a, b, x) => { const t = lim((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) }, mis = (a, b, t) => a + (b - a) * t
 const caso = (i, j = 0) => { const v = Math.sin(i * 83.3 + j * 191.7 + 23.9) * 43758.5453; return v - Math.floor(v) }
 const gradi = (p) => Math.abs(Math.atan2(p[0], p[2] - .008)) * 180 / Math.PI
-const TIRATI = { coda: () => [0, 1.716, -.100], raccolti: () => [0, 1.672, -.092], trecce: (s) => [s * .078, 1.648, -.034] }
-export const VESTE_ORECCHIO = ['corti', 'ciuffo', 'corona', 'cortiCoperti', 'ricci', 'basette', 'sottoCasco', ...Object.keys(TIRATI)]
+const TIRATI = { coda: () => [0, 1.716, -.100], raccolti: () => [0, 1.672, -.092], trecce: (s) => [s * .078, 1.648, -.034], codabassa: () => [0, 1.655, -.090], treccia: () => [0, 1.655, -.090] }
+export const VESTE_ORECCHIO = [...Object.keys(CORTI), 'corona', 'cortiCoperti', 'ricci', 'basette', 'sottoCasco', ...Object.keys(TIRATI)]
 
 /** Chi va indietro scavalca il padiglione: sotto questa linea c'è l'orecchio. */
 const CIMA = { tu: 1.6915, maestro: 1.7005 }, LARGA = { tu: .0885, maestro: .0838 }
@@ -16,7 +17,7 @@ function scavalca(q, t, testa, i) { const z = q[2], pav = mis(1.655, CIMA[testa]
 const entra = (q, testa) => { const M = testa === 'maestro', a = Math.abs(q[0]); return q[1] < CIMA[testa] - .003 && a > (M ? .0785 : .0835) && a < .100 && ((q[1] - (M ? 1.683 : 1.670)) / .024) ** 2 + ((q[2] - (M ? .008 : 0)) / .018) ** 2 < 1 }
 
 export function* attornoOrecchio(N, nome, testa, seme, sullaPelle, peli) {
-  const T = TIRATI[nome], st = nome === 'corona' ? .4 : nome === 'ciuffo' ? .15 : nome.startsWith('corti') && seme % 5 === 0 ? .5 : .1, tetto = nome === 'sottoCasco' ? 1.690 : nome === 'corona' ? 1.728 : 1.738
+  const T = TIRATI[nome], st = stempioDi(nome), tetto = nome === 'sottoCasco' ? 1.690 : nome === 'corona' ? 1.728 : 1.738
   const d = (p) => p[1] - attaccatura(gradi(p), st)
   // quanto è fitto: pieno un centimetro dentro la linea, rado sul bordo; i raccolti hanno anche la peluria della fronte
   const dove = (p, n) => { const a = gradi(p), q = d(p); if (q < -.003 || p[1] > tetto || p[1] < 1.60 || Math.abs(p[0]) > .0905 || nome === 'sottoCasco' && Math.abs(p[0]) < .058 || n[0] * p[0] < -.0001) return 0; if (a < 47) return T && q < .013 ? .8 * S(-.003, .004, q) : 0; if (a > 128) return 0; return S(-.0035, .0045, q) * S(tetto, tetto - .012, p[1]) * S(128, 116, a) * (T && p[2] < -.02 ? .5 : 1) }

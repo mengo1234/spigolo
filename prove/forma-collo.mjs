@@ -1,0 +1,11 @@
+// La forma vera di maglione, pelle e girocollo per guardarla in Blender senza il gioco: node prove/forma-collo.mjs <cartella>
+import { K } from './figure-tela.mjs'
+import * as THREE from 'three'
+import { readFile, writeFile } from 'node:fs/promises'
+globalThis.fetch = async (f) => new Response(await readFile(f.startsWith('/') ? 'public' + f : f)); THREE.TextureLoader.prototype.loadAsync = async () => new THREE.Texture()
+const { TestaNuova } = await import('../src/testa-nuova.js'), f = { donna: .9, petto: .5, robusto: .15, spalle: 0 }, g = K.cuci([{ capi: [{ n: 'maglione', posto: 15, disegno: 9 }], forma: f, riga: 0 }], 0), P = g.attributes.position.array, N = g.attributes.normal, n3 = new Float32Array(P.length); for (let i = 0; i < N.count; i++) { n3[i * 3] = N.getX(i); n3[i * 3 + 1] = N.getY(i); n3[i * 3 + 2] = N.getZ(i) }
+const X = K.INDICE, dove = { [X.Neck]: 1, [X.Head]: 2, [X.L_Clavicle]: 3, [X.L_UpperArm]: 3, [X.R_Clavicle]: 4, [X.R_UpperArm]: 4 }, pe = new Float32Array(N.count * 5), O4 = g.attributes.ossa4, P4 = g.attributes.pesi4; for (let i = 0; i < N.count; i++) for (let k = 0; k < 4; k++) pe[i * 5 + (dove[O4.getComponent(i, k)] ?? 0)] += P4.getComponent(i, k)
+const t = await TestaNuova.nasce('greta'), giu = t.scolla(P); for (let i = 0; i < P.length; i += 3) giu(P, i); t.appoggia(P, n3, pe, '#204a3a'); const scrivi = async (n, p, I) => writeFile(process.argv[2] + '/' + n + '.json', JSON.stringify({ p: Array.from(p), i: Array.from(I) }))
+const I = Array.from(g.index.array.slice(0, g.userData.fasce?.[0]?.[1])) // facce tutte girate in fuori, secondo le normali vere
+for (let k = 0; k < I.length; k += 3) { const [a, b, c] = [I[k] * 3, I[k + 1] * 3, I[k + 2] * 3], u = [0, 1, 2].map((q) => P[b + q] - P[a + q]), v = [0, 1, 2].map((q) => P[c + q] - P[a + q]), n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]; if (n[0] * (n3[a] + n3[b] + n3[c]) + n[1] * (n3[a + 1] + n3[b + 1] + n3[c + 1]) + n[2] * (n3[a + 2] + n3[b + 2] + n3[c + 2]) < 0) [I[k + 1], I[k + 2]] = [I[k + 2], I[k + 1]] }
+await scrivi('maglia', P, I); for (const n of ['pelle', 'colletto']) { const m = t.maglie.find((q) => q.name === n).geometry; await scrivi(n, m.attributes.position.array, m.index.array) } process.exit()
