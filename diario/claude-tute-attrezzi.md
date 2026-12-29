@@ -1,6 +1,9 @@
 # Tute, attrezzi, divise e vestiti (ramo `claude/spigolo-tute-attrezzi`)
 
-@@PRONTO@@
+**PRONTO PER MAIN, terzo ingresso: `8cbc9d2a`** (il commit dopo cambia solo questo diario). Bastoncini, scia sulla neve e piccoli difetti; contiene anche i primi due ingressi. La spinta su main la fa la regia.
+- `PROVA=1 su-main` verde: unione con main 3b429621, costruzione, bastoni-corpo, bastoni-corpo-tu, nevicata, scie-lamina, gesti-pista, cambio-presa, appoggi-pista, bastoni, presa-bastoni, figure-giunture, gambe-pista, protetti-urti.
+- Giro Node dopo l'unione e prima dell'ultimo ritocco agli sbuffi: 618 prove, 157 rosse (erano 164). Sei erano verdi nel giro di prima: cinque (mondo-deriva-puntali, mondo-ik-puntali, mondo-profilo-leggero, mondo-rilascio-puntali, mondo-sostegno-puntali) sono rosse uguali su main senza questo lavoro; sussulto da sola è verde.
+- Foto rifatte nel gioco vero dopo l'unione, in pista e in fuoripista.
 
 ## Bastoncini e scia (terzo ingresso)
 Chiesto da Fabio: piccoli difetti, bastoncini mai dentro il corpo, scia per terra e in fuoripista fatta bene. Fogli: `tute-bastoncini.jpg`, `tute-scia-neve.jpg`.
@@ -12,7 +15,7 @@ Chiesto da Fabio: piccoli difetti, bastoncini mai dentro il corpo, scia per terr
 - **Costo della scia**: da 0,030 a 0,115 ms a fotogramma sul processore di questa macchina; il canale passa da 15 960 a 26 400 triangoli, in una scena di circa 3,7 milioni. **Sul PC di Fabio non è misurato.**
 - **Restano**: seduti in caduta con la tuta bianca, visti a meno di un metro, l'orlo dei calzoni ai fianchi è ancora un po' a scheggia. I trattini neri sulla cintura dello zaino, visti due volte in curva, non li ho più ritrovati: causa ignota. Bastoncini contro i propri sci: 18 contatti su circa 31 500 pose.
 
-**PRONTO PER MAIN, secondo ingresso: `acac03e8`** (il commit dopo cambia solo questo diario). Gambe e pantaloni; contiene anche il primo ingresso `9b5dde9d`. La spinta su main la fa la regia.
+**Secondo ingresso, già consegnato: `acac03e8`** (il commit dopo cambia solo questo diario). Gambe e pantaloni; contiene anche il primo ingresso `9b5dde9d`. La spinta su main la fa la regia.
 - `PROVA=1 su-main` verde: unione con main eb69c6eb, costruzione, gamba-viva, gambe-pista, tagli-vestiti, giacche-pista, rifiniture-pista, colletto-camicia, orlo-atleta, strati-gambe, protetti-urti.
 - Giro Node prima di quest'ultima unione: 618 prove, 164 rosse. Le 9 che non erano già rosse nel giro precedente, controllate a parte: quattro (mondo-vestiti-famiglia, ponte-valle, prendi-posto, prossimita-parla) sono rosse uguali senza questo lavoro; tre volevano il gioco costruito e dopo la costruzione sono verdi; due (prossimita-folla, visi-disegno) rilanciate da sole sono verdi.
 - Dopo l'unione: foto rifatte in otto viste, tutto a posto.
