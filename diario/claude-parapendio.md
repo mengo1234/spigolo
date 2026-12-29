@@ -43,6 +43,14 @@ Visti in partita: vela stesa, tirata e corsa sugli sci, stacco, posa seduta, man
 - **Da migliorare:** il pilota di prova arriva entro 22 m dal bersaglio 5 volte su 12, con molti atterraggi duri.
 - In volo, Ultra sul Mac: 166 ms, 176 senza vela: la vela non si sente, il gioco lì è già pesante.
 
+## La lista della regia (voto 7), rifatta e vista nello studio (giri 52544039588 e 52546473408)
+- **Posa**: seduti appena staccati, in piedi solo per atterrare; prima bastava essere bassi. In virata si sposta il peso.
+- **Mani**: manico da 23 mm invece di 37, le dita lo chiudono; la mano segue il petto dello stesso fotogramma.
+- **Funi**: più sottili e meno chiare. **Ombra** (`src/parapendio-ombra.js`): i cassoni veri proiettati lungo il sole, più morbida con la quota.
+- **Urto**: si scende lungo l'ostacolo, la vela cade, si cade con la caduta «urto» di main; la vela resta a terra un minuto e «usa» la raccoglie.
+- **Avvisi**: gente, funi e case prima di partire (chi insiste parte) e qualche secondo prima in volo.
+- **Resta fuori**: le funi avvisano ma non fermano; dopo l'urto torna lo zaino normale al posto dell'imbrago.
+
 ## Da vedere in partita
 - La persona vera: posa seduta, mani sulle maniglie, corsa a piedi, scarponi. Nei disegni c'è una sagoma: non dicono niente su questo.
 - La camera in volo, la neve all'atterraggio, i suoni, il cartellino dei tasti.
