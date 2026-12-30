@@ -144,7 +144,8 @@ export function dietroOrecchio(p, maestro) {
 
 // Misure di berretto(), cappellino() e fascia() in berretti.js, riportate
 // nel riferimento di Persone.posaCose. La pressione cala fuori dall'orlo.
-export function pressioneLana(lana, a, y, lunga = false) {
+const SOTTO_CASCO = ['mediolungo','caschetto','lunghi','lisci','frangia','boccoli']
+export function pressioneLana(lana, a, y, lunga = false, taglio = '') {
   if (lana==='fascia') {
     const c = Math.cos(a), centro = 1.7085 + (c>0 ? .030 : .005)*c*c
     const b = (a-1.6)/.7
@@ -163,7 +164,10 @@ export function pressioneLana(lana, a, y, lunga = false) {
   // Il casco preme sui lati coi cuscini: i capelli sciolti ci passano sotto ed escono dal bordo.
   const h=lana==='norvegese' ? 1.601 : lana==='casco' ? 1.622 : 1.580
   const orecchio=S(h-.016,h+.002,y)*(lana==='casco' ? S(1.20,.90,Math.abs(a-1.64)) : S(.76,.55,Math.abs(a-1.64)))
-  return Math.max(t,orecchio)
+  // Fuori dal guscio i capelli sciolti restano accostati al collo: stretti
+  // sopra e larghi sotto uscivano di lato come due ciuffi.
+  const collo=lana==='casco' && SOTTO_CASCO.includes(taglio) ? .92*S(1.47,1.56,y) : 0
+  return Math.max(t,orecchio,collo)
 }
 
 // Dopo il pettine anche i bordi dei nastri devono passare accanto
