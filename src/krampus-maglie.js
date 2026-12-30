@@ -27,7 +27,7 @@ sagoma.name = 'krampus-sagoma'; sagoma.onBeforeCompile = (s) => { s.vertexShader
 /** Per chi fa solo ombra: due facce, così la fa intera anche il guscio, che del retro delle assi tiene solo quello che si vede. */
 const soloOmbra = sagoma.clone(); soloOmbra.onBeforeCompile = sagoma.onBeforeCompile; soloOmbra.name = 'krampus-ombra'; soloOmbra.shadowSide = THREE.DoubleSide
 const SOLA = { breccia: true, senzaUrto: true, fino: true, mio: true, sagoma: true }
-function ombraSola(k, V) { const q = new THREE.Mesh(k, soloOmbra); q.name = 'sola-ombra'; q.renderOrder = PRIMA; q.castShadow = true; q.receiveShadow = false; q.raycast = () => {}; q.userData = { ...SOLA }; k.setDrawRange(0, -3); q.onBeforeShadow = () => k.setDrawRange(...V()); q.onAfterShadow = () => k.setDrawRange(0, -3); return q } // nell'immagine non ha triangoli
+export function ombraSola(k, V) { const q = new THREE.Mesh(k, soloOmbra); q.name = 'sola-ombra'; q.renderOrder = PRIMA; q.castShadow = true; q.receiveShadow = false; q.raycast = () => {}; q.userData = { ...SOLA }; k.setDrawRange(0, -3); q.onBeforeShadow = () => k.setDrawRange(...V()); q.onAfterShadow = () => k.setDrawRange(0, -3); return q } // nell'immagine non ha triangoli
 /** La sagoma di una maglia: stessa geometria, sempre quella di adesso. Se la maglia cambia materiale (stanze aperte da un botto, cose bruciate) si fa da parte. */
 function forma(m) {
   const o = new THREE.Mesh(m.geometry, sagoma), suoi = coppia(m.material); o.name = 'sagoma'; o.position.copy(m.position); o.quaternion.copy(m.quaternion); o.scale.copy(m.scale); o.renderOrder = PRIMA; o.castShadow = o.receiveShadow = false; o.raycast = () => {}; o.userData = { breccia: true, senzaUrto: true, fino: true, mio: true, sagoma: true }
@@ -75,7 +75,7 @@ export function ramiVeri(f) {
 }
 const coppie = new Map()
 /** Il materiale com'è e quello svelto, da uno qualsiasi dei due. */
-function coppia(m) {
+export function coppia(m) {
   let q = coppie.get(m); if (q) return q; const c = m.clone(); c.name = 'krampus-lieve'
   c.onBeforeCompile = (s, r) => { m.onBeforeCompile(s, r); s.fragmentShader = conPiede(s.fragmentShader) ?? (console.warn('[krampus] la neve al piede è cambiata: resta quella comune'), s.fragmentShader); const f = svelto(s.fragmentShader); if (f) { s.uniforms.uSorteggi = { value: sorteggi() }; s.fragmentShader = ramiVeri(f) ?? f } else console.warn('[krampus] il materiale delle case è cambiato: resta quello di prima') }
   c.customProgramCacheKey = () => m.customProgramCacheKey() + 'lieve'; q = [m, c]; coppie.set(m, q); coppie.set(c, q); return q
@@ -86,12 +86,12 @@ const piena = (m) => m.userData.tipo === 'muratura' && !m.material.transparent
 
 /** Monta le parti di un pezzo e torna { passo(a, b, chiuso) }: la chiama il villaggio con dove si è, nelle coordinate del pezzo. */
 export function* snellisci(R) {
-  const L = [], gruppi = [], sagome = [], remote = [], vesti = new Map(), vesti_ = (m) => { const a = vesti.get(m); if (!a) return; const q = FORME.colori ? a[1] : a[0]; if (m.material !== q && a.includes(m.material)) m.material = q }
+  const L = [], gruppi = [], sagome = [], vesti = new Map(), vesti_ = (m) => { const a = vesti.get(m); if (!a) return; const q = FORME.colori ? a[1] : a[0]; if (m.material !== q && a.includes(m.material)) m.material = q }
   { const o = R.children.find((q) => q.userData.parti && piena(q)); if (o && !coppie.has(o.material)) { const p = new THREE.Mesh(o.geometry, coppia(o.material)[1]); p.receiveShadow = true; let pronto = false; const fine = () => { pronto = true }, limite = performance.now() + 4000; compilaPrima(p).then(fine, fine); while (!pronto && performance.now() < limite) yield } } // il programma nuovo si prepara prima, senza fermare il gioco
   const geo = (g, { T, V, box: b }) => { const h = new THREE.BufferGeometry(); for (const a in g.attributes) h.setAttribute(a, g.attributes[a]); h.setIndex(new THREE.BufferAttribute(T, 1)); h.setDrawRange(...V[0]); h.boundingBox = new THREE.Box3(new THREE.Vector3(b[0], b[1], b[2]), new THREE.Vector3(b[3], b[4], b[5])); h.boundingSphere = h.boundingBox.getBoundingSphere(new THREE.Sphere()); return h }
   const ombra = (m, h, V, i) => { m.onBeforeShadow = () => h.setDrawRange(...V[i(true)]); m.onAfterShadow = () => h.setDrawRange(...V[i(false)]) }
   for (const o of [...R.children]) {
-    const { parti, lontana } = o.userData; if (!parti) continue; delete o.userData.parti; delete o.userData.lontana; const g = o.geometry, minuzia = o.userData.gruppo === 1; if (parti[0]?.remota && piena(o)) remote.push([g, parti[0].remota]); const G = { L: [], m: null }
+    const { parti, lontana } = o.userData; if (!parti) continue; delete o.userData.parti; delete o.userData.lontana; const g = o.geometry, minuzia = o.userData.gruppo === 1; const G = { L: [], m: null }
     for (const [n, q] of parti.entries()) {
       const m = n ? o.clone() : o, h = geo(g, q), V = q.V; m.geometry = h; h.userData = { ...g.userData, vero: V[0][1] } /* chi cammina o sfonda sente solo la forma vera */; if (n) { m.userData = o.userData; R.add(m) }
       const s = { m, h, V, i: 0, ombra: o.castShadow && !q.dentro && !PIANI.has(R.name), minuzia, dentro: q.dentro, B: [q.box[0], q.box[2], q.box[3], q.box[5]] }; if (q.dentro) m.castShadow = false; if (m.castShadow) ombra(m, h, V, (o) => (!o ? s.i : m.children.length ? 0 : Math.min(V.length - 1, FONDO, Math.max(OMBRA, s.i + 1)))); L.push(s); if (!q.dentro) G.L.push(s); if (piena(m)) { if (!minuzia) sagome.push(forma(m)); vesti.set(m, coppia(m.material)); vesti_(m) }
@@ -114,62 +114,13 @@ export function* snellisci(R) {
       for (const G of gruppi) { let i = 9; let d = 900; for (const s of G.L) { if (s.i < i) i = s.i; if (s.d < d) d = s.d } G.m.renderOrder = FORME.su ? POI + d / 1000 : 0; const insieme = i >= INTERA; if (insieme && i - INTERA !== G.i) { G.i = i - INTERA; G.h.setDrawRange(...G.V[G.i]) } G.m.visible = insieme; G.m.vicina = d < SAGOMA; if (insieme) for (const s of G.L) s.m.visible = false; const una = FORME.fusi && !!G.o && !G.L.some(rotta); if (G.o) { G.o.visible = una; G.vista = Math.max(0, i - INTERA + 1) } G.m.castShadow = !una && !!G.L[0]?.ombra; for (const s of G.L) s.m.castShadow = !una && s.ombra }
       for (const s of soli) s.m.castShadow = s.ombra
     },
-    conto: () => L.filter((s) => !s.minuzia).map((s) => s.V.map((v) => v[1] / 3)), pezzi: L, gruppi, remote,
+    conto: () => L.filter((s) => !s.minuzia).map((s) => s.V.map((v) => v[1] / 3)), pezzi: L, gruppi,
     /** Qualcosa si è rotto o ha cambiato materiale: la copia fusa non lo sa. */
     toccato: () => L.some((s) => rotta(s) || (vesti.has(s.m) && !vesti.get(s.m).includes(s.m.material))),
-    /** Quello che la copia fusa sostituisce: [geometria, triangoli all’errore di tre centimetri, triangoli del guscio]. */
-    fondi: () => { const F = []; for (const G of gruppi) if (vesti.has(G.m)) F.push([G.h, G.V[Math.min(G.V.length - 1, FONDO - INTERA)], G.V.at(-1)]); for (const s of soli) if (vesti.has(s.m) && !s.minuzia && !s.dentro) F.push([s.h, s.V[Math.min(s.V.length - 1, FONDO)], s.V.at(-1)]); return F },
-    /** Vetri e neve pestata, che hanno un materiale loro: [maglia, geometria, triangoli]. */
-    altri: () => { const F = []; for (const G of gruppi) if (!vesti.has(G.m)) F.push([G.m, G.h, G.V.at(-1)]); for (const s of soli) if (!vesti.has(s.m) && !s.minuzia && !s.dentro) F.push([s.m, s.h, s.V.at(-1)]); return F },
-    nascondi: () => { for (const G of gruppi) { G.m.visible = false; if (G.o) G.o.visible = false } for (const s of L) s.m.visible = false }, veste: () => [...vesti.values()][0],
+    nascondi: () => { for (const G of gruppi) { G.m.visible = false; if (G.o) G.o.visible = false } for (const s of L) s.m.visible = false },
   }
 }
 
-/** Più maglie dello stesso materiale in una sola, ferma, coi punti già al loro posto. [[pezzo, geometria, [da, quanti]], …] */
-function* salda(Q, O) {
-  const H = Q[0][1].attributes, nomi = Object.keys(H), usati = []; let n = 0, t = 0
-  for (const [, h, [da, q]] of Q) { const I = h.index.array, u = new Map(); for (let i = da; i < da + q; i++) if (!u.has(I[i])) u.set(I[i], n++); usati.push(u); t += q; yield 'fusione' }
-  const T = new Uint32Array(t), g = new THREE.BufferGeometry(), misti = new Map(); let j = 0; for (const [k, [, h, [da, q]]] of Q.entries()) for (let i = da; i < da + q; i++) T[j++] = usati[k].get(h.index.array[i]); yield 'fusione'
-  for (const a of nomi) { const { data, itemSize: w, offset, normalized, array } = H[a], chi = data ?? a; if (!misti.has(chi)) { const passo = data?.stride ?? w, Y = new array.constructor(n * passo); for (const [k, [, h]] of Q.entries()) { const X = h.attributes[a].array; for (const [v, o] of usati[k]) for (let e = 0; e < passo; e++) Y[o * passo + e] = X[v * passo + e]; if (k % 8 === 7) yield 'fusione' } misti.set(chi, data ? new THREE.InterleavedBuffer(Y, passo) : Y) } const B = misti.get(chi); g.setAttribute(a, data ? new THREE.InterleavedBufferAttribute(B, w, offset, normalized) : new THREE.BufferAttribute(B, w, normalized)) }
-  const P = g.attributes.position, N = g.attributes.normal, v = new THREE.Vector3(); for (const [k, [R]] of Q.entries()) { for (const o of usati[k].values()) { P.setXYZ(o, ...v.fromBufferAttribute(P, o).applyMatrix4(R.matrix).sub(O).toArray()); if (N) N.setXYZ(o, ...v.fromBufferAttribute(N, o).applyQuaternion(R.quaternion).clampLength(0, 1) /* non sono lunghe uno: girate uscirebbero dalla scala */.toArray()) } yield 'fusione' }
-  g.setIndex(new THREE.BufferAttribute(T, 1)); g.computeBoundingBox(); g.computeBoundingSphere(); return g
-}
-const fumoso = (o) => o.isMesh && !!(o.geometry.attributes.pennac || o.geometry.attributes.vampa) && !Array.isArray(o.material)
-/** Vetri, neve pestata, fumi e fiamme di un posto: un disegno per materiale invece di uno per casa. Fumi e fiamme (disegni.js, fiamme.js) si piegano da sé partendo dal posto nel mondo: insieme sono identici. */
-export function* fusiAltri(pezzi) {
-  const O = pezzi[0].R.position.clone(), per = new Map(), fumi = [], out = []; for (const { R } of pezzi) R.updateMatrix()
-  const metti = (m, R, h, V) => { const k = m.material.uuid + Object.keys(h.attributes); if (!V[1] || !h.index) return false; if (!per.has(k)) per.set(k, { m, Q: [] }); per.get(k).Q.push([R, h, V]); return true }
-  for (const { R, magre } of pezzi) { for (const [m, h, V] of magre.altri()) metti(m, R, h, V); for (const o of R.children) if (fumoso(o)) { o.updateMatrix(); if (o.matrix.equals(DRITTA) && metti(o, R, o.geometry, [0, o.geometry.index.count])) fumi.push(o) } yield }
-  for (const { m, Q } of per.values()) { const aria = fumoso(m), g = yield* salda(Q, O), o = new THREE.Mesh(g, m.material); if (aria) g.boundingSphere.radius += 9 /* il pennacchio esce dal camino */; o.name = 'krampus-fusi'; o.position.copy(O); o.renderOrder = aria ? m.renderOrder : POI + 0.95; o.receiveShadow = m.receiveShadow; if (Object.hasOwn(m, 'onBeforeRender')) o.onBeforeRender = m.onBeforeRender; o.visible = false; o.raycast = () => {}; o.userData = { breccia: true, senzaUrto: true, fino: true, mio: true, aria }; out.push(o); yield }
-  return { L: out, /** I fumi delle case si spengono coi loro strati: `visible` lo comanda già fabbrica.js. */ spegni: (via) => { for (const o of fumi) via ? o.layers.disableAll() : o.layers.set(0) } }
-}
-const DRITTA = new THREE.Matrix4()
-/** Oltre centocinquanta metri: tutto il villaggio in un disegno solo, senza ombra né vetri. */
-export function* intero(pezzi) {
-  const O = pezzi[0].R.position.clone(), Q = []; for (const { R, magre } of pezzi) { R.updateMatrix(); for (const [g, T] of magre.remote) if (T.length) Q.push([R, { attributes: g.attributes, index: { array: T } }, [0, T.length]]) } if (!Q.length) return null
-  const m = new THREE.Mesh(yield* salda(Q, O), pezzi[0].magre.veste()[1]); m.name = 'krampus-intero'; m.position.copy(O); m.receiveShadow = true; m.visible = false; m.raycast = () => {}; m.userData = { breccia: true, senzaUrto: true, fino: true, mio: true }; return m
-}
-/** Da qui la copia fusa più leggera; e da qui niente ombra, vetri e veli di neve smossa: sono sotto il punto. */
-const REMOTA = 115
-export const NIENTE = 150
 /** Chi guarda: la camera, che il villaggio passa a ogni controllo. L'ombra di un paese tutto alle spalle non cade nell'immagine: nessun disegno. Si decide a ogni quadro, girandosi c'è già. */
 export const VISTA = { occhio: null }
 export function davanti(b, largo = 25) { const c = VISTA.occhio; if (!c) return true; const e = c.matrixWorld.elements, dx = -e[8], dy = -e[9], dz = -e[10]; return Math.max(dx * (b.min.x - largo - e[12]), dx * (b.max.x + largo - e[12])) + Math.max(dy * (b.min.y - largo - e[13]), dy * (b.max.y - e[13])) + Math.max(dz * (b.min.z - largo - e[14]), dz * (b.max.z + largo - e[14])) > 0 }
-/** Fonde le case di un posto in una maglia sola, con le stesse tinte: { m, box }. `pezzi`: [{ R, magre }]; un po' per volta. */
-export function* fuso(pezzi) {
-  const Q = []; for (const { R, magre } of pezzi) for (const [h, , B] of magre.fondi()) if (B[1]) Q.push([R, h, B, [0, 0]]) /* il guscio va bene già da trenta metri: gli mancano solo i triangoli che da fuori non si vedono */; if (!Q.length) return null
-  // in fondo, la copia per chi sta oltre cento metri: maglie coi loro punti
-  let tc = 0; for (const { R, magre } of pezzi) for (const [g, T] of magre.remote) if (T.length) { Q.push([R, { attributes: g.attributes, index: { array: T } }, [0, 0], [0, 0], [0, T.length]]); tc += T.length }
-  const nomi = Object.keys(Q[0][1].attributes), usati = []; let n = 0, t = 0, tb = 0
-  for (const [, h, ...VV] of Q) { const I = h.index.array, u = new Map(); for (const [da, q] of VV) for (let i = da; i < da + q; i++) if (!u.has(I[i])) u.set(I[i], n++); usati.push(u); t += VV[0][1]; tb += VV[1][1]; yield }
-  const O = Q[0][0].position.clone(), T = new Uint32Array(t + tb + tc), passo = (a) => a.data?.stride ?? a.itemSize, capo = new Map(nomi.map((k) => [Q[0][1].attributes[k].data ?? k, k])), blocchi = [...capo.values()] /* strato e ombra negli angoli stanno intrecciati: il blocco si copia intero, una volta */, A = Object.fromEntries(blocchi.map((k) => { const a = Q[0][1].attributes[k]; return [k, new a.array.constructor(n * passo(a))] })), D = new THREE.Vector3(), box = new THREE.Box3(); let j = 0, jb = t, jc = t + tb
-  for (const [k, [R, h, [da, q], [db, qb], tre]] of Q.entries()) {
-    const I = h.index.array, u = usati[k], c = Math.cos(R.rotation.y), s = Math.sin(R.rotation.y); for (let i = da; i < da + q; i++) T[j++] = u.get(I[i]); for (let i = db; i < db + qb; i++) T[jb++] = u.get(I[i]); if (tre) for (let i = 0; i < tre[1]; i++) T[jc++] = u.get(I[i])
-    for (const a of blocchi) { const X = h.attributes[a].array, w = passo(h.attributes[a]), Y = A[a]; for (const [v, o] of u) for (let e = 0; e < w; e++) Y[o * w + e] = X[v * w + e] }
-    for (const o of u.values()) { const P = A.position, N = A.normal, w = h.attributes.normal.itemSize, x = P[o * 3], z = P[o * 3 + 2], nx = N[o * w], nz = N[o * w + 2], giro = N.BYTES_PER_ELEMENT < 4 ? Math.round : (v) => v; P[o * 3] = c * x + s * z + R.position.x - O.x; P[o * 3 + 1] += R.position.y - O.y; P[o * 3 + 2] = c * z - s * x + R.position.z - O.z; const fuori = giro === Math.round ? Math.max(1, Math.hypot(nx, N[o * w + 1], nz) / (2 ** (8 * N.BYTES_PER_ELEMENT - 1) - 1)) : 1 /* le normali non sono lunghe uno: girate uscirebbero dalla scala */; N[o * w] = giro((c * nx + s * nz) / fuori); N[o * w + 1] = giro(N[o * w + 1] / fuori); N[o * w + 2] = giro((c * nz - s * nx) / fuori); box.expandByPoint(D.set(P[o * 3], P[o * 3 + 1], P[o * 3 + 2])) } yield
-  }
-  const g = new THREE.BufferGeometry(); const misti = new Map(); for (const a of nomi) { const { itemSize, normalized, gpuType, data, offset } = Q[0][1].attributes[a]; if (data && !misti.has(data)) misti.set(data, new THREE.InterleavedBuffer(A[capo.get(data)], data.stride)); const b = data ? new THREE.InterleavedBufferAttribute(misti.get(data), itemSize, offset, normalized) : new THREE.BufferAttribute(A[a], itemSize, normalized); if (gpuType) b.gpuType = gpuType; g.setAttribute(a, b) } g.setIndex(new THREE.BufferAttribute(T, 1)); g.boundingBox = box; g.boundingSphere = box.getBoundingSphere(new THREE.Sphere()); const go = g.clone(); for (const a of nomi) go.setAttribute(a, g.attributes[a]); go.setIndex(g.index) // stessi punti, altro tratto di triangoli
-  const m = new THREE.Mesh(g, pezzi[0].magre.veste()[1]); m.name = 'krampus-fuso'; m.position.copy(O); m.renderOrder = POI + 0.9; m.castShadow = false; m.receiveShadow = true; m.visible = false; m.raycast = () => {}; m.userData = { breccia: true, senzaUrto: true, fino: true, mio: true }; const o = ombraSola(go, () => (m.remoto ? [t + tb, tc] : [0, t])); m.add(o); g.setDrawRange(0, t)
-  const dove = box.clone().translate(O); let acceso = true; Object.defineProperty(o, 'visible', { get: () => acceso && davanti(dove), set(v) { acceso = v } })
-  return { m, /** da quanto lontano si guarda */ da: (d) => { m.remoto = d > REMOTA - (m.remoto ? 4 : 0); o.visible = d < NIENTE; if (m.remoto) g.setDrawRange(t + tb, tc); else g.setDrawRange(0, t) }, box: dove, triangoli: t / 3, remoti: tc / 3 }
-}
