@@ -34,6 +34,8 @@ import { caricaPezze, caricaRifiniture, foderaGente } from './tute-dettagli.js'
 import { GRUPPI } from './rifiniture-pista.js'
 import { BORDI } from './paesaggio-misure.js'
 import { STOFFA } from './pieghe.js'
+import { GOMITO } from './gomito-gente.js'
+import { braccia, cucite } from './braccia-nude.js'
 import { GAMBA, larghezzaGamba } from './gamba-viva.js'
 import { SPALLA as GIRA, pesiSpalla, NOMI as SPALLE } from './spalla-gente.js'
 import { conFasce, FASCE_MM, inOrdine, raffina, raffinato, semplici, senzaNiente } from './ordine-triangoli.js'
@@ -60,7 +62,7 @@ export function caricaCorpi() {
   return primi ??= (async () => {
     fuori?.('corpi') // intanto si prepara anche lui
     if (SARTO) await raffina()
-    const [d, b] = await Promise.all([fetch(DOVE + 'persone.json').then((r) => r.json()), fetch(DOVE + 'persone.bin').then((r) => r.arrayBuffer())])
+    const [d, b] = await Promise.all([fetch(DOVE + 'persone.json').then((r) => r.json()), fetch(DOVE + 'persone.bin').then((r) => r.arrayBuffer()), braccia(DOVE).then((q) => { NUDE = q })])
     // le cosce pendono dal bacino e le clavicole dal petto (nel modello d'origine erano appese a schiena e collo)
     d.ossa.forEach(([n, p, x, y, z], i) => { OSSA[i] = n; INDICE[n] = i; PADRE[i] = p; RIPOSO[i] = [x, y, z] })
     NOSSA = OSSA.length
@@ -70,6 +72,7 @@ export function caricaCorpi() {
     taschePiumino(B, d.pezzi.piumino, d.scala)
     for (const [n, t] of [['testa_tu', 'tu'], ['testa_maestro', 'maestro']]) NUOVI[n] = d.pezzi[n].liv.map((l, k) => Object.assign(ritocca(B, l, t, k ? [] : [.0125, .0085]), { strato: d.pezzi[n].strato }))
     NUOVI.cappuccio = cappucciGiacca(INDICE)
+    if (NUDE) Object.assign(NUOVI, cucite(NUDE, B, d.pezzi.mani, d.scala))
     Object.assign(NUOVI, polsini(RIPOSO, NIENTE), colletti(B, d.pezzi.maglione, INDICE, NIENTE))
     ordine(); return d
   })().catch(e => { primi = null; throw e })
@@ -100,7 +103,7 @@ function vestiti() {
 async function scopri(d) {
     if (await daFuori('scoperti')) { tutto = true; return d }
     { const piano = async (g) => { let q, t = performance.now(); while (!(q = g.next()).done) if (performance.now() - t > FETTA) { await new Promise((r) => setTimeout(r)); t = performance.now() } return q.value } // la pelle scoperta: corpo-nudo.js
-      const { M, ...parti } = await piano(scolpisci(B, d.pezzi, d.scala)); Object.assign(VICINI, parti); const { M: MC, ...costumi } = await piano(corpiInCostume(d.scala)); Object.assign(NUOVI, costumi); await new Promise((r) => setTimeout(r))
+      const { M, ...parti } = await piano(scolpisci(B, d.pezzi, d.scala, NUDE?.[0])); Object.assign(VICINI, parti); const { M: MC, ...costumi } = await piano(corpiInCostume(d.scala)); Object.assign(NUOVI, costumi); await new Promise((r) => setTimeout(r))
       // ogni testa e ogni mano ha due versioni: ricucita sul corpo vestito e su quello in costume
       const doppia = (z, m, che) => { const c = { ...z, i16: z.i16.slice() }; c.i8 = new Int8Array(c.i16.buffer); c.u8 = new Uint8Array(c.i16.buffer); ricuci(c, m, d.scala, che); return c }
       for (const [n, z, che] of [['testa_tu', NUOVI.testa_tu[0], 'collo'], ['testa_maestro', NUOVI.testa_maestro[0], 'collo'], ['mani', VICINI.mani, 'polso']]) { for (const q of ['corpo_uomo', 'corpo_donna']) { RICUCITI[n + q] = doppia(z, MC[q], che); await new Promise((r) => setTimeout(r)) } ricuci(z, M, d.scala, che) }
@@ -111,6 +114,7 @@ let tutto = false
 export const pronto = () => tutto
 const VICINI = {} // i capi passati dalla sartoria: solo al livello più vicino
 const RICUCITI = {} // teste e mani ricucite sul corpo in costume
+let NUDE = null // le braccia rifatte in Blender (braccia-nude.js); se il file manca restano quelle di prima
 const NUOVI = {} // le teste ritoccate, al posto di quelle del file
 /** Un capo a un livello: dal file, ritoccato, o pettinato dal codice. */
 // oltre i 15 metri le ciocche sarebbero troppo rade: lì tornano i gusci pieni del file (e la barba è quella dipinta sulla pelle)
@@ -316,7 +320,7 @@ float capoBase(float strato) {
   return strato == 13. && chi.x > ${POSTO.gambe - 1}.5 && chi.x < ${POSTO.gambe + 3}.5 ? 3. : strato; // tutte e quattro le tinte: toppe e ghette hanno la seconda e la terza, e restavano ferme mentre la tela si muoveva
 }
 ${GIRA}
-${TESI}// gomiti e ginocchia (ossa 15-16, 34-35, 2-3, 6-7): il punto gira attorno al perno tenendo la sua distanza; la punta sporge. Poi la stoffa fa le sue pieghe (pieghe.js)
+${TESI}${GOMITO}// gomiti e ginocchia (ossa 15-16, 34-35, 2-3, 6-7): il punto gira attorno al perno tenendo la sua distanza; la punta sporge. Poi la stoffa fa le sue pieghe (pieghe.js)
 void snoda(vec4 a, vec4 b, vec4 c, vec3 n, inout vec3 t, inout vec3 nn){
   if (chi.w > 63.5 || dot(a, a) < 1e-9) return; /* figura nascosta: tutta in un punto, e lì resta, se no fa le strisce */ float tipo = mod(chi.w + .1, 32.) - .1, z = floor(chi.z + .5), strato = z > 254.5 ? 9. : capoBase(mod(z, 16.)); if (tipo > 7.5 && tipo < 8.5 || tipo > 19.5 || tipo > 5.5 && tipo < 6.5) return;
   giraSpalla(a, b, c, n, t, nn);
@@ -331,7 +335,8 @@ void snoda(vec4 a, vec4 b, vec4 c, vec3 n, inout vec3 t, inout vec3 nn){
       float st = 1. / max(.22, sqrt(max(0., (1. - w) * (1. - w) + w * w + 2. * w * (1. - w) * co))), entra = smoothstep(.55, .95, wa + wb) * smoothstep(.01, .06, sn); st = mix(min(st, 1.05), st, smoothstep(.55, -.35, dot(normalize(q - asse * dot(q, asse) + 1e-5), de.xyz))); // nell'incavo la stoffa rientra: a gonfiarla la manica si rovescia fuori
       vec3 d = vec3(dot(m0.xyz, q), dot(m1.xyz, q), dot(m2.xyz, q)), e = vec3(dot(m0.xyz, n), dot(m1.xyz, n), dot(m2.xyz, n)); d = mix(d, h * dot(h, d) + (d - h * dot(h, d)) * st, step(.01, sn)); e = mix(e, h * dot(h, e) + (e - h * dot(h, e)) * st, step(.01, sn));
       vec4 pc = vec4(g.xyz, 1.); float l = dot(q, asse), fuori = max(0., -dot(normalize(q - asse * l + 1e-5), de.xyz)); vec3 f = -vec3(dot(m0.xyz, de.xyz), dot(m1.xyz, de.xyz), dot(m2.xyz, de.xyz)) * st;
-      d += f * smoothstep(.3, 1.7, g.w) * exp(-l * l / (ra * ra * .45)) * fuori * fuori * ra * .28; t = mix(t, vec3(dot(m0, pc), dot(m1, pc), dot(m2, pc)) + d, entra); nn = mix(nn, e, entra); }
+      d += f * (br ? length(q - asse * l) * .22 * smoothstep(.3, 2., g.w) * pow(4. * w * (1. - w), 1.5) : smoothstep(.3, 1.7, g.w) * exp(-l * l / (ra * ra * .45)) * ra * .28) * fuori * fuori; if (br) dritti(a0.xyz, a1.xyz, a2.xyz, b0.xyz, b1.xyz, b2.xyz, g.w, de.xyz, asse, q, fuori, 4. * w * (1. - w), d); t = mix(t, vec3(dot(m0, pc), dot(m1, pc), dot(m2, pc)) + d, entra); nn = mix(nn, e, entra); }
+    if (br) incavo(int(A.x) * 3, int(B.x) * 3, g, de.xyz, q, asse, n, smoothstep(.55, .95, wa + wb), t, nn);
     if (da) t += normalize(nn) * length(a.xyz) * pSnodo(position, g.xyz, asse, de.xyz, g.w, ra, mor); }
   // l'ala: a braccio alzato il fianco del busto non lo segue (osso 11 = petto, 10 = schiena). Sotto la vita non vale più: l'orlo è del bacino e delle cosce
   if (strato < 2.5 && chi.w < 95.5) tesi(is, t, nn); // giacche, piumini e maglioni: src/vestiti-tesi.js
