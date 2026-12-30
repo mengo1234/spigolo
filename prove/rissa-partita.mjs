@@ -39,6 +39,7 @@ if (await uno(40)) { // tu
 await salva('rissa-partita', FOTO)
 // ───── mira e difese, coi tasti del pad: quello che farebbe chi gioca
 if (process.env.PARTE !== 'fine') {
+  await ev(() => { I.pugni.difesa.accesa = true })
   const T6 = [0, .1, .25, .5, .9, 1.4], mire = []
   for (const [nome, k, verso, leva, giusto] of [['guardi in alto', 70, .3, 0, (r) => r.zona === 'testa'], ['guardi in basso', 71, -.32, 0, (r) => r.zona === 'pancia' || r.zona === 'petto' || r.zona === 'braccio'], ['guardi ai piedi', 72, -.62, 0, (r) => r.zona === 'gamba'], ['in alto, levetta a sinistra', 73, .3, -1, (r) => r.che === 'gancio' && r.mano === 0 && r.zona === 'testa']]) {
     if (!(await uno(k))) { ok(nome, false, 'nessuno davanti'); continue }

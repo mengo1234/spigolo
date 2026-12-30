@@ -4,15 +4,17 @@ import { limita } from './corpo.js'
 
 const giro = (a) => Math.atan2(Math.sin(a), Math.cos(a))
 /** giusta: quanto prima del colpo va alzata la guardia per scoprirlo; riposo: quanto deve essere rimasta giù perché valga; rotta: quanto resta giù quando le braccia cedono. */
-export const DIFESA = { giusta: 0.24, riposo: 0.45, rotta: 1.4, schiva: 0.42, vuota: 0.34, lungo: 0.72, pausa: 0.6 }
+export const DIFESA = { accesa: false /* finché la guardia non è pulita da vedere, in gioco c'è solo la mira */, giusta: 0.24, riposo: 0.45, rotta: 1.4, schiva: 0.42, vuota: 0.34, lungo: 0.72, pausa: 0.6 }
 /** Quanto stanca le braccia ogni colpo, su 1. */
 const COSTO = { jab: 0.12, diretto: 0.2, gancio: 0.25, corpo: 0.22, spinta: 0.3, calcio: 0.3, palla: 0.08, verghe: 0.2, fionda: 0.12, catena: 0.34, forcone: 0.42, slittino: 0.4, pala: 0.48, mazza: 0.55 }
 
 export class Difesa {
-  constructor(pugni) { this.G = pugni; this.leve = { x: 0, y: 0 }; this.azzera() }
-  azzera() { this.vuole = false; this.su = false; this.t = 9; this.giu = 9; this.stanca = 0; this.rotta = 0; this.urto = 0; this.via = null; this.aspetta = 0 }
+  constructor(pugni) { this.G = pugni; this.leve = { x: 0, y: 0 }; this.accesa = DIFESA.accesa; this.azzera() }
+  azzera() { this.vuole = false; this.su = false; this.t = 9; this.giu = 9; this.stanca = 0; this.rotta = 0; this.urto = 0; this.via = null; this.aspetta = 0; this.calda = 0 }
   comando(giu) { this.vuole = !!giu }
-  get puo() { const G = this.G, P = G.P; return P.attivo && G.puo && G.libere && !G.ho && !P.volo && !P.porta && !P.d.caduta && !G.lotta.tu.attivo && !this.rotta && G.u >= G.C.M.resta }
+  /** Si sta litigando: c'è qualcuno della rissa a pochi passi che non scappa, o ti hanno appena menato. Fuori da qui «mira» e il salto restano quelli di sempre. */
+  get lite() { if (!this.accesa) return false; if (this.calda > 0) return true; const G = this.G, d = G.P.d; for (const v of G.lotta.vivi ?? []) { if (v.morto || v.R?.morto || ['scappa', 'vattene', 'scusa'].includes(v.R?.fase)) continue; const q = v.punto('petto', this.q1 ??= {}); if (Math.hypot(q.x - d.x, q.z - d.z) < 4.5) return true } return false }
+  get puo() { const G = this.G, P = G.P; return this.lite && P.attivo && G.puo && G.libere && !G.ho && !P.volo && !P.porta && !P.d.caduta && !G.lotta.tu.attivo && !this.rotta && G.u >= G.C.M.resta }
   /** Le levette di questo istante, prima che le legga il passo: in guardia si va piano, e il salto diventa la schivata. */
   leva(m) {
     if (!m) return; this.leve.x = m.x ?? 0; this.leve.y = m.y ?? 0; if (this.via) { m.salto = false; return } if (!this.su) return
@@ -26,7 +28,7 @@ export class Difesa {
   }
   /** Prima che il corpo si muova. */
   passo(dt) {
-    const G = this.G, P = G.P, d = P.d; this.dt = dt; if (!P.attivo) this.vuole = false; this.aspetta = Math.max(0, this.aspetta - dt); this.rotta = Math.max(0, this.rotta - dt); this.urto *= Math.exp(-dt * 9)
+    const G = this.G, P = G.P, d = P.d; this.dt = dt; if (!P.attivo) this.vuole = false; this.aspetta = Math.max(0, this.aspetta - dt); this.calda = Math.max(0, this.calda - dt); this.rotta = Math.max(0, this.rotta - dt); this.urto *= Math.exp(-dt * 9)
     const su = this.vuole && this.puo; if (su && !this.su) { this.pronta = this.giu > DIFESA.riposo; this.t = 0 } this.su = su; if (su) { this.t += dt; this.giu = 0 } else if (this.rotta) this.giu = 0; else this.giu += dt; this.stanca = Math.max(0, this.stanca - dt * (su ? 0.06 : 0.22))
     const V = this.via; if (V && ((V.t += dt) > DIFESA.schiva || !P.attivo || d.caduta || G.lotta.tu.attivo)) this.via = null; else if (V) { P.legato = Math.max(P.legato ?? 0, 0.05); const x = V.x - d.x, z = V.z - d.z, l = Math.hypot(x, z), resta = 0.26 - V.t, k = resta > 0 ? Math.min(4.6, l / Math.max(dt, resta * 0.8)) / (l || 1) : 0; if (k) { P.vx = x * k; P.vz = z * k } else { P.vx *= 0.6; P.vz *= 0.6 } }
     if (this.su || this.via) { P.mira = this.davanti() ?? P.yaw; G.ferma = 0.4 }
@@ -35,7 +37,7 @@ export class Difesa {
   stato(x, z) { if (this.via && this.via.t < DIFESA.vuota) return 'schiva'; if (!this.su) return null; const a = this.G.P.d.rotta; return -(x * Math.sin(a) - z * Math.cos(a)) / (Math.hypot(x, z) || 1) > 0.3 ? 'para' : null }
   /** Il colpo arriva. Torna null se passa (magari più debole), altrimenti quanto si ferma la mano di chi l'ha dato. */
   riceve(e, chi) {
-    const G = this.G, P = G.P, T = G.lotta, R = chi?.R, come = this.stato(e.x, e.z); this.esito = come; if (!come) return null
+    const G = this.G, P = G.P, T = G.lotta, R = chi?.R, come = this.stato(e.x, e.z); this.calda = 6; this.esito = come; if (!come) return null
     if (come === 'schiva') { T.suoni('fendente', 0.8); if (R) { R.attesa = Math.max(R.attesa ?? 0, 0.9); R.vx += e.x * 0.5; R.vz += e.z * 0.5; R.barcolla = Math.max(R.barcolla ?? 0, 0.35) } return 0 }
     if (this.pronta && this.t < DIFESA.giusta) { this.esito = 'giusta'; this.pronta = false; this.urto = -0.8; T.suoni('stoffa', 1); T.suoni('attacco', 0.35); T.trema(0.5, 60); if (R) { R.vx -= e.x * 0.8; R.vz -= e.z * 0.8; R.barcolla = 0.6; R.attesa = 1.4; R.va?.('preso', 0.75) } return 0.1 } // deviato: lui resta aperto
     this.stanca += (COSTO[e.che] ?? 0.25) * (e.forza ?? 1); if (this.stanca >= 1) { this.esito = 'rotta'; this.rotta = DIFESA.rotta; this.stanca = 0.6; this.su = false; e.forza = (e.forza ?? 1) * 0.7; T.suoni('fiato', 1); return null } // le braccia non reggono più
