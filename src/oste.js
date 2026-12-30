@@ -86,7 +86,7 @@ export class Oste {
   cambia(persone, n, terra) {
     if (!persone || (this.persone === persone && this.n === n)) return; this.via(); this.persone = persone; this.n = n
     const mio = () => this.persone === persone && this.n === n && !this.gruppo, abi = ABITI[n % ABITI.length], chi = { ...CHI[n % CHI.length], camicia: abi.camicia } /* i polsini degli uomini sono della loro camicia */, cuci = async () => {
-      await (CORPI['caricaCorpi'] ?? CORPI.carica)(); if (!mio()) return null; const a = new Abito(vesti(chi.tipo, chi.seme, chi), abi); for (const _ of a.cuce()) { await calma(); if (!mio()) { a.via(); return null } }
+      await (CORPI['caricaCorpi'] ?? CORPI.carica)(); if (!mio()) return null; const a = new Abito(vesti(chi.tipo, chi.seme, chi), abi); for (const attesa of a.cuce()) { await attesa; await calma(); if (!mio()) { a.via(); return null } }
       for (const da = performance.now(); !disegnabile(a.mesh) && performance.now() - da < 9000;) { await new Promise((r) => setTimeout(r, 40)); if (!mio()) { a.via(); return null } } // se no al primo arrivo si vede il corpo senza abiti
       return a }
     Promise.all([carica(), cuci()]).then(([, abito]) => {
@@ -102,6 +102,8 @@ export class Oste {
   via() { const P = this.persone; if (this.gruppo && P) { const i = P.gruppi.indexOf(this.gruppo); if (i >= 0) P.gruppi.splice(i, 1); this.gruppo.via = true; if (this.gruppo.pronto) this.gruppo.spegni() } this.gruppo = null; this.abito?.via(); this.abito = null; this.K.via(); this.lascia(); this.ripone() }
   /** La persona c'è e sta al suo posto? Se scappa o non è ancora scesa dalla rete, le cose si muovono lo stesso. */
   get pronto() { const p = this.gruppo?.pronto && this.gruppo.gente[0]; return p && p.rif.stato === 'festa' && this.K.chi === p ? p : null }
+  /** … e la scheda grafica ha finito di prepararlo: se si alza il nero adesso si vede subito, intero. */
+  get visibile() { return this.vicino && !!this.abito?.mesh && [this.abito.mesh, this.pronto.maglie[0]].map((m) => disegnabile(m)).every(Boolean) }
   /** C'è, ed è già vestita da vicino. */
   get vicino() { const p = this.pronto; return !!p && !!p.maglie[0] && p.liv === 0 }
   fai(fase) { if (fase === this.fase && fase !== 'saluta') return; if (fase === 'saluta') { this.spillata = false; if (this.boccale) this.boccale.visible = false } if (fase !== 'calmo') this.passoX = QUI.x; this.fase = fase; this.da = this.t; if (fase !== 'calmo' || this.gesto === 'scaffale') this.cambiaGesto(fase === 'aspetta' ? 'appoggio' : null) }
