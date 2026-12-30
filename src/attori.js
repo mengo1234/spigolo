@@ -80,12 +80,12 @@ export class Attore {
     S.gruppo.visible = C.visibile; if (!C.visibile) return
     const t = this.t, d = this.dt; this.dt = 0
     const g = C.gesto, parla = C.detto && C.detto.t < C.detto.dura - 0.25; this.tace = parla ? 0 : this.tace + d
-    // dove vuole guardare: chi parla con te da vicino guarda a metà fra i tuoi occhi e l'obiettivo, così lo sguardo arriva a chi gioca
-    let gx = 0, gy = 0; const A = G2.altrove, occhi = A && A.x !== undefined && G2.t >= A.da && (!parla) ? A : C.guarda === 'tu' ? (!parla && C.sente && !C.sente.tu ? C.sente : tu) /* se parla un altro si guarda lui */ : C.guarda ?? (C.fa === 'fermo' ? C.sente : null)
+    // dove vuole guardare: chi parla con te da vicino guarda quasi dritto nell'obiettivo, così lo sguardo arriva a chi gioca
+    let gx = 0, gy = 0, obiettivo = false; const A = G2.altrove, occhi = A && A.x !== undefined && G2.t >= A.da && (!parla) ? A : C.guarda === 'tu' ? (!parla && C.sente && !C.sente.tu ? C.sente : tu) /* se parla un altro si guarda lui */ : C.guarda ?? (C.fa === 'fermo' ? C.sente : null)
     if (occhi) {
       let dx = occhi.x - C.x, dz = occhi.z - C.z
-      if (camera && occhi === tu && C.lontano < 4) { const cx = camera.position.x - C.x, cz = camera.position.z - C.z, l = Math.hypot(dx, dz) || 1, m = Math.hypot(cx, cz) || 1; if ((dx * cx + dz * cz) / l / m > 0.5) { dx = dx / l * 0.45 + cx / m * 0.55; dz = dz / l * 0.45 + cz / m * 0.55; dx *= l; dz *= l } }
-      gx = limita(verso(C.rotta, Math.atan2(dx, -dz)) * G, -85, 85); gy = limita(Math.atan2((occhi.y ?? 1.62) - 1.66 + (mondo.altezza(occhi.x, occhi.z) - mondo.altezza(C.x, C.z)), Math.hypot(dx, dz)) * G, -30, 30) }
+      if (camera && occhi === tu && C.lontano < 4) { const cx = camera.position.x - C.x, cz = camera.position.z - C.z, l = Math.hypot(dx, dz) || 1, m = Math.hypot(cx, cz) || 1; if ((dx * cx + dz * cz) / l / m > 0.5) { obiettivo = true; dx = dx / l * 0.2 + cx / m * 0.8; dz = dz / l * 0.2 + cz / m * 0.8; dx *= l; dz *= l } }
+      gx = limita(verso(C.rotta, Math.atan2(dx, -dz)) * G, -85, 85); gy = obiettivo && C.fa !== 'seduto' ? limita(Math.atan2(camera.position.y - (mondo.altezza(C.x, C.z) + 1.64 * (this.chi.statura ?? 1)), Math.max(.3, C.lontano)) * G, -25, 25) /* gli occhi di chi parla stanno alla sua altezza, e cercano i tuoi: prima guardavano sopra la testa */ : limita(Math.atan2((occhi.y ?? 1.62) - 1.66 + (mondo.altezza(occhi.x, occhi.z) - mondo.altezza(C.x, C.z)), Math.hypot(dx, dz)) * G, -30, 30) }
     // che cosa fa il corpo: lo decide gesti-vivi.js, dalle parole, dal copione, da chi parla lì vicino
     const scia = C.fa === 'scia', V = this.verso ??= [0, 0], M = this.occupate ??= {}; V[0] = gx; V[1] = gy; M.D = C.cosa === 'cartina' || !!C.cosa || C.bastoni === 'mano' && !scia && C.fa !== 'seduto'; M.S = C.cosa === 'cartina' || C.bastoni === 'mano' && C.fa !== 'seduto'
     const T = GESTI[g?.nome] ? g : null, P = G2.passo(d, { umore: C.umore, detto: C.detto, voce: parla ? labbra(C.detto) : null, accenti: parla ? accenti(C.detto) : null, gesto: g, forzato: C.riposo ?? (C.umore.rabbia > 0.5 ? 'fianchi' : null), riga: C.fa === 'fermo' || C.fa === 'seduto' ? C.sente ?? null : null, tocca: C.guarda === 'tu' && !C.sente && this.tace < 14 && C.lontano < 5, occupate: M, accanto: this.accanto,
@@ -116,13 +116,17 @@ export class Attore {
     for (const b of S.bastoni) b.visible = C.bastoni === 'mano' && C.fa !== 'seduto'
     for (const q of S.piedi) q.userData.sci.visible = C.sci !== false
     this.tieni(C.cosa ?? (g?.nome === 'beve' ? 'thermos' : null)); this.faccia(d, C, parla)
-    this.nuova?.sveglia(); if (!this.visto) this.compare()
+    this.nuova?.sveglia(); if (!this.visto) this.compare(); else if (this.nudo && this.capoPronto()) { this.nudo = false; this.nuova.capo(false); this.nuova.capo() }
   }
   /** Si mostra solo tutto intero. La guardia salta un pezzo finché le sue immagini non sono sulla scheda: per un fotogramma mancava il berretto, e sotto si vedeva la calotta. Dopo sei secondi e 240 quadri si mostra comunque: contando solo i secondi, su un computer lento i pezzi non erano pronti. */
   compare() {
     const L = [], prendi = (o) => { if (!o.visible) return; if (o.material && o.layers.mask) L.push(o); if (o.isLOD) { for (const l of o.levels) l.object.traverse((q) => { if (q.material) L.push(q) }); return } for (const c of o.children) prendi(c) }; prendi(this.s.gruppo)
-    this.daQuando ??= performance.now(); this.visto = disegnabile({ userData: {}, traverse: (f) => L.forEach(f) }) || (this.quadriAttesi = (this.quadriAttesi ?? 0) + 1) > 240 && performance.now() - this.daQuando > 6000; if (!this.visto) this.s.gruppo.visible = false
+    this.daQuando ??= performance.now(); this.visto = disegnabile({ userData: {}, traverse: (f) => L.forEach(f) }) || (this.quadriAttesi = (this.quadriAttesi ?? 0) + 1) > 240 && performance.now() - this.daQuando > 6000
+    // il cappello è l'ultimo ad arrivare: lo si aspetta fino a 40 secondi; se ancora non c'è, la persona si mostra coi capelli veri e il cappello arriva dopo
+    if (this.visto && this.nuova && this.sulCapo) { const c = this.capoPronto(); if (!c && performance.now() - this.daQuando < 40000) this.visto = false; else { this.nudo = !c; this.nuova.capo(!c); if (c) this.nuova.capo() } }
+    if (!this.visto) this.s.gruppo.visible = false
   }
+  capoPronto() { const L = []; for (const o of this.sulCapo) if (o.visible) o.traverse((q) => { if (q.material) L.push(q) }); return disegnabile({ userData: {}, traverse: (f) => L.forEach(f) }) }
   tieni(nome) {
     if (nome === this.inMano) return
     this.inMano = nome; if (this.oggetto) { this.oggetto.removeFromParent(); this.oggetto = null }
