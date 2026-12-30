@@ -1,6 +1,9 @@
 // Niente blocchi mentre si scia. Un oggetto col materiale nuovo costringerebbe la scheda grafica a fermare tutto finché il suo programma
 // non è pronto (misurato: da 0,3 a 7 secondi). Qui invece quell'oggetto salta qualche fotogramma, si prepara in disparte, e poi compare.
 // Vale da sola per tutto quello che entra nella scena: chi aggiunge oggetti non deve fare niente.
+import { Camera } from 'three'
+/** Chi vede le luci mentre si prepara: tutte, come quando si gioca. */
+const LUCI = new Camera()
 const specie = (o) => { const g = o.geometry, a = g?.attributes ?? {}, m = g?.morphAttributes; return (o.isInstancedMesh ? 1 : 0) | (o.instanceColor ? 2 : 0) | (o.isSkinnedMesh ? 4 : 0) | (o.receiveShadow ? 8 : 0) | (a.color ? (a.color.itemSize === 4 ? 32 : 16) : 0) | (a.uv ? 64 : 0) | (a.uv1 ? 128 : 0) | (a.normal ? 256 : 0) | (a.tangent ? 512 : 0) | (o.isBatchedMesh ? 1024 : 0) | (o.isPoints ? 2048 : 0) | ((m?.position?.length ?? 0) << 12) }
 
 let una = null
@@ -67,10 +70,12 @@ export class Guardia {
    * Un pezzo che si vedeva già non sparisce, e a chi gioca mai: finché il programma nuovo non è pronto si disegna com'era. Restava senza testa, casco e scarponi appena qualcosa gli ritoccava i materiali.
    * Forma o materiale cambiati: si usano quelli di prima. Lo stesso materiale ritoccato: three.js tiene ancora il programma vecchio, e glielo si rimette sotto per questo disegno solo.
    */
-  tiene(m, o, disegna) {
+  tiene(m, o, chiama) {
     const m0 = this.ultimo.get(o), g0 = this.forma.get(o); if (!m0 || !g0 || g0.morphAttributes.position && !o.morphTargetInfluences) return false
     if (!((m0 === m && g0 === o.geometry && this.prima.get(m)?.una) || this.miei(o))) return false // degli altri solo i materiali ritoccati, e solo se servono a una specie di maglie sola: se no three.js ne preparerebbe un altro lì per lì
     const V = this.prima.get(m0), P = this.r.properties.get(m0); if (m0 !== m && !P.currentProgram) return false // buttato
+    // three.js sceglie il programma guardando la forma dell'oggetto e lo riempie con quella passata: finché si disegna la vecchia, l'oggetto deve avere la vecchia. Se una sola delle due ha le forme mobili la scheda rifiutava il disegno
+    const disegna = (g, q) => { const nuova = o.geometry; o.geometry = g; try { chiama(g, q) } finally { o.geometry = nuova } }
     if (this.stati.get(m0)?.get(specie(Object.create(o, { geometry: { value: g0 } }))) === 2 && m0.version === this.stati.get(m0).versione) { disegna(g0, m0); return true }
     if (!V?.P.currentProgram) return false
     const nuovo = { ...P }, versione = m0.version, suo = Object.getOwnPropertyDescriptor(m0, 'customProgramCacheKey'); Object.assign(P, V.P); m0.version = V.versione; m0.customProgramCacheKey = () => V.chiave
@@ -89,8 +94,9 @@ export class Guardia {
     const r = this.r
     for (let n = 0; n < quanti && this.fila.length; n++) {
       const q = this.fila.shift(), finto = Object.create(q.o, { material: { value: q.m } }), prima = r.getRenderTarget(), lato = q.m.side, foschia = q.scena?.fog
+      // three.js conta solo le luci che la camera vede, e tiene quel conto per la scena. La camera delle ombre lontane guarda solo il suo strato: zero luci, un programma che non serve a nessuno, e al fotogramma dopo tutte le ombre ne cercavano uno mai preparato e lo cuocevano a metà disegno
       // le ombre three.js le disegna senza scena, quindi senza foschia: preparate con la foschia erano un altro programma, e quello vero si compilava lo stesso al primo disegno, fermando tutto
-      try { if (q.lato !== null) { q.m.side = q.lato; if (foschia) q.scena.fog = null } r.setRenderTarget(q.dove ?? null); r.compile({ traverse: (f) => f(finto), traverseVisible() {} }, q.camera, q.scena); if (q.davanti) this.corso.unshift(q); else this.corso.push(q) } catch (e) { console.warn('[guardia]', e); this.stato(q.m).set(q.k, 2) } finally { q.m.side = lato; if (foschia) q.scena.fog = foschia; r.setRenderTarget(prima) }
+      try { if (q.lato !== null) { q.m.side = q.lato; if (foschia) q.scena.fog = null } r.setRenderTarget(q.dove ?? null); r.compile({ traverse: (f) => f(finto), traverseVisible() {} }, q.camera.layers.isEnabled(0) ? q.camera : LUCI, q.scena); if (q.davanti) this.corso.unshift(q); else this.corso.push(q) } catch (e) { console.warn('[guardia]', e); this.stato(q.m).set(q.k, 2) } finally { q.m.side = lato; if (foschia) q.scena.fog = foschia; r.setRenderTarget(prima) }
     }
     if ((this.corso.length || this.dopo.length) && !this.segno) { const g = r.getContext(); this.segno = g.fenceSync(g.SYNC_GPU_COMMANDS_COMPLETE, 0); this.attesa = 0 }
   }

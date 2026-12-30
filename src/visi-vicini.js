@@ -90,12 +90,16 @@ const COLORE = /* glsl */`
   else if (vCh < 4.5) { float f = smoothstep(eS.z - .035, eS.z - .006, vR.z); gAO = mix(.2, 1., f); diffuseColor.rgb = vec3(.41, .115, .095) * mix(.35, 1., gAO); gRuv = .25; }
   else { diffuseColor.rgb = vec3(.014, .010, .008); gRuv = .8; gSpec = .2; } }
 `
+/** Gli stessi conti di insieme_ in luce.js per il resto della gente: niente tinte pure, niente nero assoluto. Senza, il viso cambierebbe tono rispetto al collo del corpo. */
+const COLORI_VERI = /* glsl */`if (uInsieme > .5) { vec3 c = diffuseColor.rgb; float mx = max(c.r, max(c.g, c.b)), mn = min(c.r, min(c.g, c.b)), sa = (mx - mn) / max(mx, 1e-3); diffuseColor.rgb = min(mix(c, vec3(dot(c, vec3(.2126, .7152, .0722))), .03 + .11 * smoothstep(.62, 1., sa) * smoothstep(.05, .4, mx)), vec3(1.)) * .86 + .014; if (roughnessFactor > .12) roughnessFactor = max(roughnessFactor, .34); }
+`
 function materiale() {
   const m = new THREE.MeshPhysicalMaterial({ roughness: .5, specularIntensity: 1 }); m.name = 'viso-vicino'; m.customProgramCacheKey = () => 'viso-vicino'; m.side = THREE.DoubleSide; m.polygonOffset = false
+  m.userData.insieme = [0, 0] // una scheda tiene 16 immagini e qui erano 17: la testa non si collegava (prove/gente-compila.mjs). Senza polvere, suolo e orme, che a un viso non servono, sono 14; i colori veri li mette COLORI_VERI
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, U, { uGrana: { value: grana() } }, { ossaT: K.comune.ossaT, viviT: { value: vivi } })
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + COMUNE + VERT.replace('OCCHIO_D', K.INDICE.OcchioD).replace('OCCHIO_S', K.INDICE.OcchioS)).replace('#include <beginnormal_vertex>', 'testa(); vec3 objectNormal = normalize(gN);').replace('#include <begin_vertex>', 'vec3 transformed = gP;')
-      .replace('#include <project_vertex>', '#include <project_vertex>\n{ float k = suo(0).y < .995 ? .005 : mix(.0035, -.0016, smoothstep(1.53, 1.57, vR.y - suo(7).x - .035 * smoothstep(.0, -.04, vR.z))); /* senza il viso di prima, peli e capelli del corpo stanno davanti alla pelle */ vec4 q = projectionMatrix * (mvPosition + vec4(0., 0., k, 0.)); gl_Position.z = q.z / q.w * gl_Position.w; }').replace('#include <shadowmap_vertex>', VERTICE.ombra).replace('#include <fog_vertex>', '#include <fog_vertex>\nvNg = normalize(normalMatrix * objectNormal);')
+      .replace('#include <project_vertex>', '#include <project_vertex>\n{ float k = suo(0).y < .995 ? .005 : mix(.0065, -.0016, smoothstep(1.550, 1.585, vR.y - suo(7).x - .035 * smoothstep(.0, -.04, vR.z))); /* senza il viso di prima, peli e capelli del corpo stanno davanti alla pelle */ vec4 q = projectionMatrix * (mvPosition + vec4(0., 0., k, 0.)); gl_Position.z = q.z / q.w * gl_Position.w; }').replace('#include <shadowmap_vertex>', VERTICE.ombra).replace('#include <fog_vertex>', '#include <fog_vertex>\nvNg = normalize(normalMatrix * objectNormal);')
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + COMUNE + '#define vUv_(x) (x)\n' + FRAG).replace('#include <map_fragment>', COLORE).replace('#include <roughnessmap_fragment>', 'float roughnessFactor = gRuv; if (vCh < .5) ' + PEZZI.ruvido)
       .replace('#include <normal_fragment_maps>', `if (vCh < .5) { vec4 a0 = suo(0); vec3 t = texture(normaliT, vec3(vU, a0.z)).xyz * 2. - 1.; if (a0.w > .02) t = mix(t, texture(normaliT, vec3(vU, suo(11).y)).xyz * 2. - 1., a0.w); t.xy *= ${AD.RILIEVO_ADULTI} + .4 * suo(7).w; mat3 te_ = telaio(-vViewPosition, normal, vU); normal = normalize(te_ * t); normal = normalize(normal + te_ * vec3((gr_.rg - .5) * .62 * uPelle.z * (.35 + .65 * clamp(vS.x + vS.z, 0., 1.)) * (1. - vE.z) * (1. - vE.w) * (1. - gRad), 0.)); }`)
       .replace('#include <lights_physical_pars_fragment>', `#include <lights_physical_pars_fragment>
@@ -104,6 +108,7 @@ void Mia(const in IncidentLight directLight, const in vec3 geometryPosition, con
   ${RISPOSTA} }
 #undef RE_Direct
 #define RE_Direct Mia`)
+      .replace('#include <lights_physical_fragment>', COLORI_VERI + '#include <lights_physical_fragment>')
       .replace('#include <aomap_fragment>', `{ float rad = gRad; if (vCh < .5) { ${PEZZI.passa} } }
 float ao = mix(1., gAO, .66); vec3 aoc = pow(vec3(ao), vec3(.92, 1.0, 1.04)); reflectedLight.indirectDiffuse *= aoc * mix(.10, 1., gDentro); reflectedLight.indirectSpecular *= ao * ao * (1. - .8 * gRad) * gDentro * gSpec; reflectedLight.directSpecular *= smoothstep(.2, .7, gAO) * (1. - .85 * gRad) * gDentro * gSpec; reflectedLight.directDiffuse *= mix(vec3(1.), aoc, .35);
 if (vCh > 1.5) { reflectedLight.indirectDiffuse *= vec3(1., .84, .73); reflectedLight.indirectSpecular *= .10; }
@@ -182,8 +187,8 @@ class Testa {
   /** Le mosse del viso, dalla posa. */
   muove(dt, t) {
     const { posa, riga, dist } = this.q, e = posa.faccia, o = this.i * LARGA * 4, D = dati, m = F.mosse; D[o] = riga; D[o + 1] = this.entra; this.livello(dist > 2.3 ? 1 : 0); D.fill(0, o + 32, o + 45); posa.cigliaSu = .0062 * this.entra; if (!e) return; const [bocca, so, occhi, st, br] = e, W = (n, x) => { D[o + 32 + m[n]] = x }
-    const b = lim(bocca, 0, 1.1), s = lim(so, 0, 1.2), denti = lim((s - .92) / .5) + lim(b * 3) * s * .4, ira = lim(br - 1.6 * st, 0, 1.2), pena = lim(1.4 * Math.min(br, st)), on = Math.sin(t * 7.3 + this.i * 2) * .5 + .5
-    const Z = this.a.riposo, calma = (1 - lim(ira * 2)) * (1 - lim(pena * 2)) * (1 - lim(b * 2)) * (1 - lim(s * 1.5)), pace = Z.sorriso * (1 - lim(ira * 2)) * (1 - lim(pena * 2)) * (1 - lim(b * 2)) /* a riposo gli angoli della bocca non pendono */; W('sorrisoS', pace * (1 + (Z.storto ?? 0)) + s * .62 * (1 - .4 * denti)); W('sorrisoD', pace * (1 - (Z.storto ?? 0)) + s * .57 * (1 - .4 * denti)); W('riso', lim(denti + (Z.riso ?? 0) * calma, 0, .62)); W('apri', Math.max(b * .92, (Z.apri ?? 0) * calma)); W('tonda', b * on * .45 * (1 - lim(s)) + (Z.tonda ?? 0) * calma); W('stretta', b * (1 - on) * .18 + Z.stretta * calma - lim(s) * .27 * (1 - lim(b * 4)) * (1 - denti)) /* al contrario tende le labbra e le chiude: sorridendo non si gonfiano */; W('stupore', lim(st + Z.stupore)); W('ira', ira * .75 + (Z.ira ?? 0) * calma); W('pena', pena); W('triste', lim(br * .55 + (Z.giu ?? 0) * calma) * (1 - lim(ira))); W('chiudi', lim(Z.chiudi + (PARI - Z.chiudi) * lim((dist / soglia - .45) / .45) * (1 - lim(occhi * 2)) + occhi * .95 + .06 * s + posa.sguardoY * .011 - .05 * st, -.1, 1) * D[o + 24]); AD.mosseAdulti(D, o + 32, m, this.q, t)
+    const tetto = this.a.sorrisi /* solo i bambini: quanto al massimo sorridono */, b = lim(bocca, 0, 1.1), s = lim(so, 0, 1.2) * (tetto?.molla ?? 1), denti = lim((s - .92) / .5) + lim(b * 3) * s * .4, ira = lim(br - 1.6 * st, 0, 1.2), pena = lim(1.4 * Math.min(br, st)), on = Math.sin(t * 7.3 + this.i * 2) * .5 + .5
+    const Z = this.a.riposo, calma = (1 - lim(ira * 2)) * (1 - lim(pena * 2)) * (1 - lim(b * 2)) * (1 - lim(s * 1.5)), pace = Z.sorriso * (1 - lim(ira * 2)) * (1 - lim(pena * 2)) * (1 - lim(b * 2)) /* a riposo gli angoli della bocca non pendono */; W('sorrisoS', Math.min(tetto?.sorriso ?? 9, pace * (1 + (Z.storto ?? 0)) + s * .62 * (1 - .4 * denti))); W('sorrisoD', Math.min(tetto?.sorriso ?? 9, pace * (1 - (Z.storto ?? 0)) + s * .57 * (1 - .4 * denti))); W('riso', lim(denti + (Z.riso ?? 0) * calma, 0, tetto?.riso ?? .62)); W('apri', Math.max(b * .92, (Z.apri ?? 0) * calma)); W('tonda', b * on * .45 * (1 - lim(s)) + (Z.tonda ?? 0) * calma); W('stretta', b * (1 - on) * .18 + Z.stretta * calma - lim(s) * .27 * (1 - lim(b * 4)) * (1 - denti)) /* al contrario tende le labbra e le chiude: sorridendo non si gonfiano */; W('stupore', lim(st + Z.stupore)); W('ira', ira * .75 + (Z.ira ?? 0) * calma); W('pena', pena); W('triste', lim(br * .55 + (Z.giu ?? 0) * calma) * (1 - lim(ira))); W('chiudi', lim(Z.chiudi + (PARI - Z.chiudi) * lim((dist / soglia - .45) / .45) * (1 - lim(occhi * 2)) + occhi * .95 + .06 * s + posa.sguardoY * .011 - .05 * st, -.1, 1) * D[o + 24]); AD.mosseAdulti(D, o + 32, m, this.q, t)
   }
   /** Il viso di prima si toglie da tutte e due le maglie del corpo, media e fine: quando una prende il posto dell'altra la testa non se ne accorge. */
   copre(si) { let fatto = false; for (const m of this.q.maglie ?? [this.q.maglia]) if (m) fatto = senzaViso(m.geometry, si) || fatto; this.sua = si && fatto }
@@ -193,6 +198,8 @@ let proposte = [], tempo = 0
 /** Chi è vicino si propone a ogni quadro. chi: una chiave che resta la stessa; q: { chi, spec, posa, riga, maglia, maglie, dist, qui }, sempre lo stesso oggetto. maglia: quella che si vede, maglie: la fine e la media. qui: false finché il corpo sta ancora comparendo (la testa intanto si cuce). Chi non ha la ricetta (file mancanti) resta com'è. */
 export function propone(q) { if (q.spec?.forma?.tratti?.ricetta && q.maglia) proposte.push(q) }
 const vicino = (a, b) => a.dist - b.dist
+/** Una testa vera sta accesa solo sul corpo del suo padrone: la riga delle ossa scritta nella maglia deve essere la sua, e nessun'altra testa accesa può stare sulla stessa riga. Altrimenti si spegne nello stesso quadro e torna il viso cucito. */
+export const sulSuo = (T, tutte = TESTE) => { const q = T.q, k = q?.maglia?.geometry?.attributes?.chi; return !!q && q.chi === T.chi && T.o.parent === q.maglia && (!k?.array?.length || k.getY(0) === q.riga) && !tutte.some((x) => x !== T && x.i < T.i && x.chi && x.entra > 0 && x.q.riga === q.riga) }
 /** Una volta per quadro, dopo che tutti si sono proposti. */
 export function passoVisi(dt, livello = 'alta', ms = .8) {
   const L = proposte; proposte = PRIMA; PRIMA = L; proposte.length = 0; tempo += dt; const Q = VISI[livello] ?? VISI.alta; soglia = Q.fino
@@ -206,6 +213,8 @@ export function passoVisi(dt, livello = 'alta', ms = .8) {
   let fette = 0; for (const T of TESTE) if (T.chi) {
     T.maglia = T.q.maglia; if (T.sarta) { if (!fette++) T.cuce(ms) } if (!T.pronta || !(T.vista ||= disegnabile(T.o, true))) continue; T.tempi.vista ??= performance.now() // finché la scheda non ha pronto il programma resta il viso di prima: mai una testa vuota
     if (T.tiene) { if (T.q.qui !== false && T.q.dist < Q.fino * (T.entra > 0 ? 1.12 : 1)) { if (T.entra < 1) T.entra = Math.min(1, T.entra + (PROVA.subito ? 1 : dt / .28)); if (T.entra >= 1) T.copre(true) } else if (T.entra > 0) { if (T.sua) T.copre(false); T.entra = Math.max(0, T.entra - dt / .28) } } // si allontana: svanisce ma resta cucita, se torna c'è subito
+    if (T.o.parent !== T.q.maglia) T.q.maglia.add(T.o) // il corpo ha cambiato maglia mentre la testa sfumava: la segue
+    if (T.entra > 0 && !sulSuo(T)) { if (!T.avvisata) { T.avvisata = true; console.warn('[visi] testa sul corpo di un altro, spenta', T.q.riga) } if (T.sua) T.copre(false); T.entra = 0 }
     T.o.visible = T.entra > 0; if (T.o.visible) T.muove(dt, tempo) }
   if (TESTE.some((T) => T.pronta)) vivi.needsUpdate = true
 }
