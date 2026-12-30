@@ -71,12 +71,12 @@ export class VistaDentro {
 
   /** Il gatto o la motoslitta a cui ci si avvicina: la cabina si prepara già da qui, non quando si preme il tasto. */
   cerca(d) {
-    const G = this.G; if (!d || G.q || !this.vuole) { this.vicino = null; return } const lontano = (q) => Math.hypot((q.f?.x ?? q.x) - d.x, (q.f?.z ?? q.z) - d.z), va = (q) => !q.auto && !q.perso && !q.rotto && q.visto?.telaio
-    if (this.vicino && va(this.vicino) && lontano(this.vicino) < VICINO.tiene) return; this.vicino = null; if (Math.abs(d.v ?? 0) > VICINO.piano) return
-    let m = VICINO.prende; for (const q of G.lista ?? []) if (va(q)) { const l = lontano(q); if (l < m) { m = l; this.vicino = q } }
+    const G = this.G; if (!d || G.q || !this.vuole) { this.accosto = null; return } const lontano = (q) => Math.hypot((q.f?.x ?? q.x) - d.x, (q.f?.z ?? q.z) - d.z), va = (q) => !q.auto && !q.perso && !q.rotto && q.visto?.telaio
+    if (this.accosto && va(this.accosto) && lontano(this.accosto) < VICINO.tiene) return; this.accosto = null; if (Math.abs(d.v ?? 0) > VICINO.piano) return
+    let m = VICINO.prende; for (const q of G.lista ?? []) if (va(q)) { const l = lontano(q); if (l < m) { m = l; this.accosto = q } }
   }
   /** Il mezzo che si sta per prendere: accanto, o mentre si sale. Le auto arrivano già pronte solo quando ci si siede. */
-  get quello() { const G = this.G, q = G.q ?? G.puo ?? this.vicino; return q && !q.auto && q.visto?.telaio && !q.perso ? q : null }
+  get quello() { const G = this.G, q = G.q ?? G.puo ?? this.accosto; return q && !q.auto && q.visto?.telaio && !q.perso ? q : null }
   /** Tutto quello che si vede da dentro si prepara senza mostrarlo: entrando, i programmi nuovi tenevano ferma la scheda anche venti secondi. Vero quando si può accendere. */
   pronta(sc, q) { const C = this.prendi(q); if (!C) return false; const G = this.G; if (G.q === q && G.fase === 'guida') C.da ??= performance.now() /* l'attesa si conta da quando ci si siede, pezzi compresi */; if (C.resta.length) { C.resta.shift()(); /* un pezzo per fotogramma: tutti insieme fermavano il gioco quasi mezzo secondo */ if (C.resta.length) return false } if (C.pronto) return true; let si = disegnabile(C.g); if (G.q === q && G.fase === 'guida') { /* e chi guida: senza le sue braccia il volante gira da solo */ sc.tu.gruppo.traverseVisible((o) => { if (o.material && !disegnabile(o)) si = false }); if (performance.now() - C.da > PAZIENZA) si = true /* di più non si aspetta: chi manca compare appena è pronto */ } return (C.pronto = si) }
   dopo(sc, dt) {
