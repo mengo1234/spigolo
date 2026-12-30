@@ -196,6 +196,7 @@ export class Comandi {
     // ── la camera, o il mirino
     const g = this.sguardo, piena = Math.hypot(vx, vy) > 0.86; this.spinge = limita(this.spinge + (piena ? vero / 0.45 : -vero * 6), 0, 1); g[0] *= this.sensi; g[1] *= this.sensi * (this.inverti ? -1 : 1); const spinta = this.sensi * (1 + 0.55 * this.spinge), rallenta = this.mira ? 0.62 * (1 - 0.5 * (this.aggancio?.() ?? 0)) : 1 // tenuta in fondo accelera; in mira va più piano, e sul bersaglio ancora un po'
     if (!destra) { g[0] += vx * vero * 3.2 * spinta * rallenta; g[1] += vy * vero * 2.1 * spinta * rallenta * (this.inverti ? -1 : 1) }
+    if (A?.ottica && this.mira) { g[0] *= .15; g[1] *= .15 } { const f = !!A?.ottica && this.mira && ora.has('trick'); if (f !== !!this.fiatoTiene) { this.fiatoTiene = f; vivo.manda('comando', { che: 'fiato', giu: f, dx: 0, dy: 0 }) } } // dentro l'ottica la mano va piano, e il tasto dei trick trattiene il fiato: ottica.js
     if (ora.has('mira')) this.punta(g, vero); else { if (this.mira) this.mandaMira(false); this.mm = null; this.camera.muovi(g[0], g[1]); this.guardato = Math.abs(this.camera.giro) + Math.abs(this.camera.su) }
     g[0] = g[1] = 0; if (this.premuti.has('dietro')) this.camera.quiete = 9, this.camera.giro *= 0.02, this.camera.su = 0
     // ── i comandi del mondo vivo e quelli del gioco

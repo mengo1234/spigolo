@@ -122,6 +122,7 @@ export class Azione {
     if (this.armi.arma) segnala({ x: S.d.x, z: S.d.z, r: 18, dura: 1, tipo: 'arma', daTe: true }) // UNITO: con un'arma in mano i bambini vengono messi al sicuro, diario claude-prossimita
     this.armi.scalda(dt, this.scena)
     if (this.fatto) { this.mozzati.scalda(); this.armi.bloccate = this.carabinieri.occupato; this.armi.passo(S, dt, this.scena, this.carabinieri.lista); this.granate.passo(S, dt, this.scena, this, (!this.armi.arma || this.armi.uso === 'lancio' || this.armi.kk < 0.05) && !this.giochi.cubi.ho); if (this.armi.mirino && this.granate.k > 0.3) this.armi.mirino.visible = false }
+    if (this.armi.troppo && !((this.fermati = (this.fermati ?? 0) - dt) > 0)) { this.fermati = 25; A.avviso?.('Fermati per usare l’ottica', 'info', 2000) }
     d.zoom = this.armi.zoom + (this.carabinieri.zoom ?? 0)
     // le tue ferite: gocce mentre scii, poi il fiato torna
     if (this.ferite > 0) { this.ferite = Math.max(0, this.ferite - dt * (this.ferite > 0.5 ? 0.03 : 0.05)); if (!d.caduta && d.v > 4) d.v -= d.v * this.ferite * 0.12 * dt; if (this.ferite > 0.15) { if (Math.random() < dt * 5 * this.ferite) this.sangue.gocciola({ x: d.x, y: (d.y ?? this.M.altezza(d.x, d.z)) + 0.8, z: d.z }, Math.sin(d.rotta) * d.v * 0.8, -Math.cos(d.rotta) * d.v * 0.8) } if (!this.ferite && this.tuta) this.sangue.pulisci(this.tuta) } this.dolore = Math.max(0, this.dolore - dt * 1.4)

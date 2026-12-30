@@ -14,6 +14,7 @@ export const POSTI = {
   doppietta: { porta: [0, .059, -.071], da: [0, .118, .015], asse: [0, -.565, -.825], tiene: 'munizione' },
   pistola: { asse: [0, 1, -.19], leva: [0, .06, .026], pezzoLeva: 'otturatore', tiene: 'caricatore', presaLeva: 'carrello' },
   biathlon: { asse: [0, 1, 0], leva: [.043, .062, .014], pezzoLeva: 'otturatore', tiene: 'caricatore', presaLeva: 'pomello' },
+  cecchino: { asse: [0, 1, 0], leva: [.053, .0225, .038], pezzoLeva: 'otturatore', tiene: 'caricatore', presaLeva: 'pomello' },
   mitraglietta: { asse: [0, 1, -.06], leva: [-.034, .061, -.06], pezzoLeva: 'otturatore', tiene: 'caricatore', presaLeva: 'pomello' },
   neve: { porta: [0, .225, .075], da: [0, .35, .05], asse: [0, 1, 0], leva: [0, .272, -.07], pezzoLeva: 'tamburo', tiene: 'munizione', presaLeva: 'pomello', presa: 'pallaNeve' },
   vernice: { asse: [0, 1, 0], tiene: 'serbatoio', scende: .09 },
@@ -93,7 +94,7 @@ export class ArmaInMano {
     if (nome === 'dentro') return nel(this.stretta(U).dentro, lungo(P.asse), cosa)
     if (nome === 'da') return nel(this.stretta(U).da, lungo(P.asse), cosa)
     const k = nome === 'leva1' ? 1 : 0, o = U.pezzi[P.pezzoLeva], L = v3(P.leva).sub(o.userData.casa); muovi(g, P.pezzoLeva, k); L.applyQuaternion(o.quaternion).add(o.position) // la leva sta dove la porta il pezzo
-    return P.presaLeva === 'canna' ? { avanti: true, sposta: L.sub(v3(P.leva)) } : nel(L.toArray(), P.presaLeva === 'carrello' ? lungo([0, 0, -1]) : lungo(this.id === 'caccia' ? [1, -.5, 0] : [1, 0, 0]), P.presaLeva)
+    return P.presaLeva === 'canna' ? { avanti: true, sposta: L.sub(v3(P.leva)) } : nel(L.toArray(), P.presaLeva === 'carrello' ? lungo([0, 0, -1]) : lungo(this.id === 'caccia' || this.id === 'cecchino' ? [1, -.5, 0] : [1, 0, 0]), P.presaLeva)
   }
   /** Scrive in T le due mani. C: { petto, assS, su, fronte, id }; avanti(sposta) dà la mano sull'astina, pugno() quella sull'impugnatura. */
   mani(T, tu, g, C, avanti, pugno) {
