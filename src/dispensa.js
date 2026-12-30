@@ -25,7 +25,7 @@ export const POSTI = 4
 export const DI_CASA = 1.25
 
 // Ogni rifugio ha la sua cucina: la prima è la specialità. Il tè c'è dappertutto.
-const CARTE = {
+export const CARTE = {
   Flecknerhütte: ['tagliere', 'grappa', 'cioccolata', 'panino', 'thermos'],
   "Ratschingser Stub'n": ['bombardino', 'brule', 'canederli', 'strudel', 'barretta', 'panino'],
   Jaufenalm: ['canederli', 'brule', 'strudel', 'stecca', 'thermos'],

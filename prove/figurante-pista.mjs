@@ -42,7 +42,7 @@ export function sciatore(i, liv, tavola = false, tipo = 'sciatore') {
     riga: 0, cav: [V(), V()], qp: [new Quaternion(), new Quaternion()],
     ...(tavola ? { tavola: coppia() } : { sci: coppia(), aste: coppia() }),
   }
-  const c = Object.assign(Object.create(CorpiPista.prototype), { giro: 0, Q: QUALITA_PISTA.ultra })
+  const c = Object.assign(Object.create(CorpiPista.prototype), { giro: 0, Q: QUALITA_PISTA.ultra, persone: () => null })
   function vai(dt, dist = 3) {
     n.g.position.z += dt * n.vc
     c.giro++
