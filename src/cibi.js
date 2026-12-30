@@ -181,15 +181,16 @@ function consumabile({ che = 0, dentro = '#ffffff', morso = 0, r = 0.03, seme = 
     metti('#include <common>', `#include <common>
       uniform vec4 uPiano; uniform vec3 uOcchio,uNv,uDentro; uniform mat4 uMVP; uniform float uMorso,uRaggio,uSeme;
       vec4 occhiB(vec2 p,float s){ vec2 q=p*s+uSeme, c=floor(q); vec4 o=vec4(0.); for(int j=-1;j<=1;j++) for(int i=-1;i<=1;i++){ vec2 k=c+vec2(float(i),float(j)), h=fract(sin(vec2(dot(k,vec2(127.1,311.7)),dot(k,vec2(269.5,183.3))))*43758.5453); float R=.06+.40*h.x*h.y; vec2 d=q-k-.25-.5*h; float l=length(d), t=1.-smoothstep(R*.86,R,l); if(t>o.x) o=vec4(t,d/max(R,.01)*t,smoothstep(R*.6,R*.95,l)*t); } return o; } // gli occhi di grasso: dentro, la pendenza, l'orlo
-      ${che === 5 ? `float alI=0.; vec3 caI(vec3 p){ return fract(sin(vec3(dot(p,vec3(127.1,311.7,74.7)),dot(p,vec3(269.5,183.3,246.1)),dot(p,vec3(113.5,271.9,124.6))))*43758.5453); }
+      float denti(vec3 p){ vec3 l=abs(uPiano.x)>.5?p.zyx:p.xyz; return uMorso*(2.2*abs(sin(l.x*95.+1.))+.8*abs(sin(l.x*310.))+1.2*abs(sin(l.y*120.))-1.6); }`)
+    if (che === 5) metti('float gLegno, gPasta, gVetro;', `float gLegno, gPasta, gVetro;
+      float alI=0.; vec3 caI(vec3 p){ return fract(sin(vec3(dot(p,vec3(127.1,311.7,74.7)),dot(p,vec3(269.5,183.3,246.1)),dot(p,vec3(113.5,271.9,124.6))))*43758.5453); }
       vec3 impasto(vec3 p,out float ru){ // dadini di pane, crosta e speck legati dall'uovo, con l'erba tritata: gli stessi fuori e nel taglio
         vec4 g=texture2D(tGrana,p.xy*6.+p.zz*4.), e=texture2D(tGrana,p.zy*7.+p.xx*3.+.4); vec3 w=p*142.+(vec3(g.b,e.b,g.a)-.5)*1.1, c=floor(w), id=c; float d1=9., d2=9.;
         for(int k=-1;k<=1;k++) for(int j=-1;j<=1;j++) for(int i=-1;i<=1;i++){ vec3 q=c+vec3(float(i),float(j),float(k)), a=abs(q+.5+.62*(caI(q)-.5)-w); float d=mix(max(a.x,max(a.y,a.z)),length(a),.45); if(d<d1){ d2=d1; d1=d; id=q; } else d2=min(d2,d); }
         vec3 h=caI(id+17.), f=caI(floor(p*520.+e.a*2.)+5.); float lega=1.-smoothstep(.03,.24,d2-d1);
         vec3 pane=mix(vec3(.74,.53,.27),vec3(.60,.38,.16),h.y)*(.80+.42*e.a), o=pane; ru=.34; if(h.x>.80&&h.x<.90) o=vec3(.40,.20,.07)*(.7+.6*g.a);
         if(h.x>=.90){ o=mix(vec3(.34,.07,.05),vec3(.55,.19,.14),g.a); o=mix(o,vec3(.78,.58,.44),smoothstep(.52,.62,e.b)); ru=.2; }
-        o=mix(o,vec3(.54,.33,.13)*(.85+.3*g.a),lega*.8); if(f.x>.955) o=mix(o,vec3(.07,.16,.03),.85); alI=(1.-lega)*(h.x>=.90?.3:1.)+.35*e.a; return o; }` : ''}
-      float denti(vec3 p){ vec3 l=abs(uPiano.x)>.5?p.zyx:p.xyz; return uMorso*(2.2*abs(sin(l.x*95.+1.))+.8*abs(sin(l.x*310.))+1.2*abs(sin(l.y*120.))-1.6); }`)
+        o=mix(o,vec3(.54,.33,.13)*(.85+.3*g.a),lega*.8); if(f.x>.955) o=mix(o,vec3(.07,.16,.03),.85); alI=(1.-lega)*(h.x>=.90?.3:1.)+.35*e.a; return o; }`)
     metti('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
       if(dot(vQui,uPiano.xyz)+denti(vQui)>uPiano.w) discard;
       bool dentroT=${che === 6 ? 'false' : '!gl_FrontFacing'}; vec3 pT=vQui; if(dentroT){ vec3 dT=vQui-uOcchio; float den=dot(uPiano.xyz,dT); if(abs(den)>1e-6){ float tT=(uPiano.w-dot(uPiano.xyz,uOcchio))/den; pT=uOcchio+dT*tT; tT=(uPiano.w-denti(pT)-dot(uPiano.xyz,uOcchio))/den; pT=uOcchio+dT*(tT>0.&&tT<1.?tT:1.); } }`)
