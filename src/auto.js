@@ -8,7 +8,8 @@ import { RuoteVere } from './ruote-vere.js'
 import { conGomme } from './guarnizioni.js'
 import { modellata, officina as O } from './folla.js'
 import { DINTORNI } from './disegni.js'
-import { forme, materiaDentro, cose, finestre, FINESTRE } from './abitacolo.js'
+import { forme, materiaDentro, preparaDentro, cose, finestre, FINESTRE } from './abitacolo.js'
+import { tutto, aPassi } from './a-passi.js'
 import { serieNelCampo } from './fuori-dal-campo.js'
 
 const caso = (a, b = 0) => { const n = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return n - Math.floor(n) }
@@ -32,12 +33,12 @@ function spiana(P, porte) {
   for (const q of Object.values(porte ?? {})) { if (!q.vasca) continue; const [my, mz, hy, hz, a, b, c, d] = q.vasca
     for (let k = 0; k < P.length; k += 3) { const y = (P[k + 1] - my) / hy, z = (P[k + 2] - mz) / hz; if (y * y > 1.15 || z * z > 1.15) continue; const u = z / 2 + 0.5, v = y / 2 + 0.5, x = (a + (b - a) * u) * (1 - v) + (c + (d - c) * u) * v, h = Math.abs(P[k]) - x; if (h > -0.07 && h < 0.05) P[k] = Math.sign(P[k]) * (y ** 4 + z ** 4 < 0.75 ? x - 0.012 : Math.min(x, Math.abs(P[k]))) } }
 }
-const carica = () => (file ??= Promise.all(['macchine.json', 'macchine.bin', 'abitacoli.json', 'abitacoli.bin'].map((e) => fetch(radice() + e).then((r) => { if (!r.ok) throw new Error(`${e}: ${r.status}`); return e.endsWith('json') ? r.json() : r.arrayBuffer() }))).then(async ([d, b, dd, db]) => {
-  const dentro = forme(dd, db)
-  let o = 0; const M = d.map((m) => ({ ...m, livelli: m.livelli.map(({ v, i, vetri }) => {
+/** Le maglie delle macchine dal binario, un livello per volta. */
+export function* leggi(d, b, dentro) {
+  let o = 0; const M = []; for (const m of d) { const livelli = []; M.push({ ...m, livelli }); for (const { v, i, vetri } of m.livelli) {
     const p = new Int16Array(b, o, v * 4); o += v * 8; const n = new Int16Array(b, o, v * 4); o += v * 8; const t = new Uint16Array(b, o, v * 2); o += v * 4; const I = new Uint16Array(b, o, i); o += i * 2 + (i % 2) * 2
     const P = new Float32Array(v * 3), c = new Float32Array(v * 4) // c: di che è fatto, spessore della neve, e per le ruote il centro (y, z)
-    for (let k = 0; k < v; k++) {
+    for (let k = 0; k < v; k++) { if (k % 2048 === 2047) yield
       let q = n[k * 4 + 3]; const z = p[k * 4 + 2] / 10000
       n[k * 4 + 3] = 0
       for (let j = 0; j < 3; j++) P[k * 3 + j] = p[k * 4 + j] / 10000
@@ -49,11 +50,15 @@ const carica = () => (file ??= Promise.all(['macchine.json', 'macchine.bin', 'ab
       const gira = q === RUOTA && Math.hypot(P[k * 3 + 1] - y0, z - z0) < (centro?.[3] ?? a[2]) * 1.05
       c.set([q, p[k * 4 + 3] / 10000, gira ? y0 : 0, z0], k * 4)
     }
-    spiana(P, dentro.find((a) => a.nome === m.nome).porte)
-    const G = (vetri && conGomme({ P, n, t, c, I }, vetri, dentro.find((a) => a.nome === m.nome).cintura - 0.06)) || { P, n, t, c, I }, pieni = G.I.length - vetri
+    yield; spiana(P, dentro.find((a) => a.nome === m.nome).porte)
+    yield; const G = (vetri && conGomme({ P, n, t, c, I }, vetri, dentro.find((a) => a.nome === m.nome).cintura - 0.06)) || { P, n, t, c, I }, pieni = G.I.length - vetri
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(G.P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(G.n, 4, true)); g.setAttribute('uv', new THREE.BufferAttribute(G.t, 2, true)); g.setAttribute('fatto', new THREE.BufferAttribute(G.c, 4)); g.setIndex(new THREE.BufferAttribute(G.I, 1))
-    g.addGroup(0, pieni, 0); if (vetri) g.addGroup(pieni, vetri, 1); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, m.alto / 2, 0), Math.hypot(m.lungo, m.largo, m.alto) / 2 + 0.1); return g
-  }) }))
+    g.addGroup(0, pieni, 0); if (vetri) g.addGroup(pieni, vetri, 1); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, m.alto / 2, 0), Math.hypot(m.lungo, m.largo, m.alto) / 2 + 0.1); livelli.push(g); yield
+  } } return M
+}
+const carica = () => (file ??= Promise.all(['macchine.json', 'macchine.bin', 'abitacoli.json', 'abitacoli.bin'].map((e) => fetch(radice() + e).then((r) => { if (!r.ok) throw new Error(`${e}: ${r.status}`); return e.endsWith('json') ? r.json() : r.arrayBuffer() }))).then(async ([d, b, dd, db]) => {
+  const dentro = forme(dd, db)
+  const M = await aPassi(leggi(d, b, dentro)); await preparaDentro(); await preparaTarghe()
   await Promise.all(M.map(async (m) => { const [t, q] = await Promise.all([foglio(m.nome, true), foglio(m.nome + '-dati')]); m.dentro = dentro.find((a) => a.nome === m.nome); m.materiali = materiali(t, q, m.assi, m.ruote, tergi(m), m.dentro, m.nome === 'pickup' ? 2 : /^(berlina|familiare)$/.test(m.nome) ? 1 : 0, LENTI[m.nome]); m.dentro.materiale = materiaDentro(m.dentro, m.alto, SPECCHIATA, RIFLESSI) })); return M
 }))
 /** Lettere e cifre a tratto, su una casella di 40 × 80: così la targa è uguale su ogni telefono, qualunque carattere abbia. */
@@ -66,10 +71,10 @@ const O_ = 'M20 2Q34 2 34 20V60Q34 78 20 78Q6 78 6 60V20Q6 2 20 2', SEI = 'M28 2
 /** Targhe italiane com'è fatta quella vera (due lettere, tre cifre, due lettere, bande blu, bugnatura), ma inventate: una delle quattro lettere è
  *  sempre I, O, Q o U, che sulle targhe vere non ci sono mai, quindi nessuna può essere di qualcuno. Lo
  *  shader unisce la metà sinistra di una con la destra di un'altra (324 targhe da 18): perciò la lettera che non esiste sta sempre a destra. */
-function targhe() {
+function* disegnaTarghe() {
   const c = document.createElement('canvas'); c.width = c.height = 1024; const g = c.getContext('2d'), VERE = 'ABCDEFGHJKLMNPRSTVWXYZ', MAI = 'IOQU', da = (l, a, b) => l[Math.floor(caso(a, b) * l.length)]
   const segno = (q, x, y, k, w, colore) => { g.save(); if (q === 9 || q === '9') { g.translate(x + 40 * k, y + 80 * k); g.scale(-k, -k); q = 6 } else { g.translate(x, y); g.scale(k, k) } g.strokeStyle = colore; g.lineWidth = w; g.lineJoin = 'round'; g.lineCap = 'butt'; g.stroke(new Path2D(TRATTI[q])); g.restore() }
-  for (let k = 0; k < TARGHE; k++) {
+  for (let k = 0; k < TARGHE; k++) { yield
     const x = (k % 2) * 512, y = Math.floor(k / 2) * 112, finta = 2 + Math.floor(caso(k, 4) * 2), L = [0, 1, 2, 3].map((i) => (i === finta ? da(MAI, k, 21) : da(VERE, k * 7 + i, 23))), N = [0, 1, 2].map((i) => Math.floor(caso(k * 3 + i, 5) * 10)), t = [L[0], L[1], null, ...N, null, L[2], L[3]]
     g.fillStyle = '#111214'; g.fillRect(x, y, 512, 112); g.save(); g.beginPath(); g.roundRect(x + 4, y + 4, 504, 104, 9); g.clip()
     const f = g.createLinearGradient(0, y, 0, y + 112); f.addColorStop(0, '#f1f3f0'); f.addColorStop(1, '#dfe2df'); g.fillStyle = f; g.fillRect(x, y, 512, 112); g.fillStyle = '#17408f'; g.fillRect(x, y, 46, 112); g.fillRect(x + 466, y, 46, 112)
@@ -81,6 +86,7 @@ function targhe() {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t
 }
 let TARGHE_
+const preparaTarghe = async () => { TARGHE_ ??= { value: await aPassi(disegnaTarghe()) } }
 /** Il piede del parabrezza (y, z) e quanto è largo: da lì girano i tergicristalli, che lasciano pulito solo il loro arco. */
 function tergi({ livelli: [g], dentro }) { // più in basso del parabrezza ci sono i vetri dei fanali
   const { position: P, normal: N, fatto: F } = g.attributes, v = new THREE.Vector3(9, 0, 0); for (let k = 0; k < P.count; k++) if (F.getX(k) === 1 && N.getZ(k) > 0.25 && Math.abs(N.getX(k)) < 0.6 && P.getZ(k) > 0 && P.getY(k) > dentro.parabrezza[1] - 0.07) { if (P.getY(k) < v.x) { v.x = P.getY(k); v.y = P.getZ(k) } v.z = Math.max(v.z, Math.abs(P.getX(k))) }
@@ -102,7 +108,7 @@ function materiali(tinte, dati, assi, ruote, perni, stanza, fascia, lenti) { // 
   // I centri sono già misurati dal generatore. Le vecchie tabelle in cache
   // hanno solo gli assi, con il perno trasversale originale a 68 cm.
   const avantreno = new THREE.Vector3(ruote?.[0][0] ?? -.68, ruote?.[1][0] ?? .68, 1 / (assi[0][1] - assi[1][1]))
-  const u = { tinte: { value: tinte }, dati: { value: dati }, targhe: (TARGHE_ ??= { value: targhe() }), assi: { value: new THREE.Vector4(assi[0][1], assi[1][1], assi[0][0], assi[0][2]) }, avantreno: { value: avantreno }, tergi: { value: perni }, fascia: { value: fascia }, lenti: { value: lenti.map((l) => new THREE.Vector3(...l)) }, ...RIFLESSI, ...finestre(stanza) }
+  const u = { tinte: { value: tinte }, dati: { value: dati }, targhe: (TARGHE_ ??= { value: tutto(disegnaTarghe()) }), assi: { value: new THREE.Vector4(assi[0][1], assi[1][1], assi[0][0], assi[0][2]) }, avantreno: { value: avantreno }, tergi: { value: perni }, fascia: { value: fascia }, lenti: { value: lenti.map((l) => new THREE.Vector3(...l)) }, ...RIFLESSI, ...finestre(stanza) }
   return [false, true].map((vetri) => {
     const m = new THREE.MeshPhysicalMaterial({ roughness: 1, metalness: 1, clearcoat: 1, clearcoatRoughness: 0.035, side: vetri ? THREE.FrontSide : THREE.DoubleSide, transparent: vetri, depthWrite: !vetri })
     m.onBeforeCompile = (s) => {
