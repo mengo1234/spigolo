@@ -21,5 +21,5 @@ window.striscia = (nome, { viste = ['tre', 'dietro'], w = 230, h = 300, tempi } 
   return { foto: tela.toDataURL('image/jpeg', 0.86) }
 }
 for (let i = 0; i < 3; i++) { for (const n of ['tavola-lancio', 'sci-lancio']) striscia(n, { tempi: [0.1, 1.6] }); await new Promise((f) => setTimeout(f, 700)) }
-window.nomi = Object.keys(SCENE); window.tu = tu; window.pronto = true
+window.nomi = Object.keys(SCENE); window.tu = tu; window.nebbia = async () => { const { senzaPiede, materia } = await import('../src/luce.js'); s.fog = new THREE.FogExp2(0x9db4cc, 1e-5); senzaPiede(tu.gruppo); tu.gruppo.traverse((q) => { for (const m of [q.material ?? []].flat()) m.needsUpdate = true }); return materia }; window.pronto = true
 </script>
