@@ -97,18 +97,21 @@ export function visoPari(R, testa) {
 
 const pronti = new WeakMap()
 /** Le due griglie di una persona (base più forme, e la differenza fra i lati): si sommano una volta sola, poi ogni punto è una lettura. */
-function griglie(R, testa) {
-  const gia = pronti.get(R); if (gia?.testa === testa) return gia; const L = C.teste[testa], n = L[0].a.length, [w, z] = pesiDi(R), pz = pesiZone(R), A = new Float32Array(n), S = new Float32Array(n); { const { a, k } = L[0]; for (let i = 0; i < n; i++) A[i] = a[i] * k }
-  if (pz) { const o = new Float32Array(6), qui = (c, o) => zona(Math.pow(c % C.NA / (C.NA - 1), 1 / C.esp) * Math.PI, C.y0 + (C.y1 - C.y0) * (c / C.NA | 0) / (C.NY - 1), o), T = combacia(pz, (C.medie ??= {})[testa] ??= medieBordo(L.slice(1), n / 3, qui))
-    for (let c = 0; c < n / 3; c++) { qui(c, o); for (let e = 0; e < 5; e++) if (o[e]) for (let x = 0; x < 3; x++) A[c * 3 + x] += o[e] * T[e * 3 + x] }
-    pz.forEach((q, j) => { if (!q) return; w[j] = 0; const { a, k } = L[j + 1]; for (let i = 0; i < n; i += 3) { qui(i / 3, o); let m = 0; for (let e = 0; e < 6; e++) m += o[e] * q[e]; m *= k; A[i] += a[i] * m; A[i + 1] += a[i + 1] * m; A[i + 2] += a[i + 2] * m } }) }
-  w.forEach((x, j) => { if (!x) return; const { a, k } = L[j + 1], q = x * k; for (let i = 0; i < n; i++) A[i] += a[i] * q }); z.forEach((x, j) => { if (!x) return; const { a, k } = L[j + 1], q = x * k; for (let i = 0; i < n; i++) S[i] += a[i] * q })
-  const o = { testa, A, S }; pronti.set(R, o); return o
+function griglie(R, testa) { const gia = pronti.get(R); if (gia?.testa === testa) return gia; const n = C.teste[testa][0].a.length, o = somma(R, testa, null, new Float32Array(n), new Float32Array(n)); pronti.set(R, o); return o }
+/** Le somme, su tutta la griglia o solo nelle caselle dette (a tre a tre): il conto di ogni casella è lo stesso. */
+function somma(R, testa, solo, A, S) {
+  const L = C.teste[testa], m0 = L[0].a.length / 3, n = solo ? solo.length : m0, [w, z] = pesiDi(R), pz = pesiZone(R), quale = (i) => solo ? solo[i] : i
+  { const { a, k } = L[0]; for (let i = 0; i < n; i++) { const c = quale(i) * 3; for (let x = 0; x < 3; x++) { A[c + x] = a[c + x] * k; S[c + x] = 0 } } }
+  if (pz) { const o = new Float32Array(6), qui = (c, o) => zona(Math.pow(c % C.NA / (C.NA - 1), 1 / C.esp) * Math.PI, C.y0 + (C.y1 - C.y0) * (c / C.NA | 0) / (C.NY - 1), o), T = combacia(pz, (C.medie ??= {})[testa] ??= medieBordo(L.slice(1), m0, qui))
+    for (let j = 0; j < n; j++) { const c = quale(j); qui(c, o); for (let e = 0; e < 5; e++) if (o[e]) for (let x = 0; x < 3; x++) A[c * 3 + x] += o[e] * T[e * 3 + x] }
+    pz.forEach((q, j) => { if (!q) return; w[j] = 0; const { a, k } = L[j + 1]; for (let h = 0; h < n; h++) { const c = quale(h), i = c * 3; qui(c, o); let m = 0; for (let e = 0; e < 6; e++) m += o[e] * q[e]; m *= k; A[i] += a[i] * m; A[i + 1] += a[i + 1] * m; A[i + 2] += a[i + 2] * m } }) }
+  const piu = (F) => (x, j) => { if (!x) return; const { a, k } = L[j + 1], q = x * k; for (let h = 0; h < n; h++) { const i = quale(h) * 3; F[i] += a[i] * q; F[i + 1] += a[i + 1] * q; F[i + 2] += a[i + 2] * q } }
+  w.forEach(piu(A)); z.forEach(piu(S)); return { testa, A, S }
 }
 /** Sposta p (metri, a riposo, x già positiva). lato: 1 sinistra, -1 destra. Torna falso se il campo non c'è. */
-export function sposta(p, R, testa, lato = 1) {
+export function sposta(p, R, testa, lato = 1, G = null) {
   if (!C) return false; const { NA, NY, y0, y1, zc, esp } = C, v = (p[1] - y0) / (y1 - y0) * (NY - 1); if (v <= 0 || v >= NY - 1) return true
-  const { A, S } = griglie(R, testa), x = p[0], z = p[2], u = Math.pow(Math.atan2(x, z - zc) / Math.PI, esp) * (NA - 1), i = Math.min(NA - 2, u | 0), j = v | 0, a = u - i, b = v - j, o = (j * NA + i) * 3, q = o + NA * 3, k00 = (1 - a) * (1 - b), k10 = a * (1 - b), k01 = (1 - a) * b, k11 = a * b, d = lato * Math.min(1, x / .012)
+  const { A, S } = G ?? griglie(R, testa), x = p[0], z = p[2], u = Math.pow(Math.atan2(x, z - zc) / Math.PI, esp) * (NA - 1), i = Math.min(NA - 2, u | 0), j = v | 0, a = u - i, b = v - j, o = (j * NA + i) * 3, q = o + NA * 3, k00 = (1 - a) * (1 - b), k10 = a * (1 - b), k01 = (1 - a) * b, k11 = a * b, d = lato * Math.min(1, x / .012)
   // lontano dalla pelle (cappelli larghi, capelli lunghi, busto) lo spostamento si spegne
   const l = Math.hypot(x, z - zc), t = Math.min(1, Math.max(0, (.17 - l) / .05)) * Math.min(1, v / 4)
   if (t <= 0) return true
@@ -119,7 +122,10 @@ export function sposta(p, R, testa, lato = 1) {
 // ───────── Il controllo delle proporzioni: una testa mischiata deve restare dentro le misure delle teste vere del suo gruppo, con un margine; se esce, i tratti si calmano, e se non basta la zona torna quella della testa sotto.
 const PUNTI = { punta: [0, 1.6513, .1497], radice: [0, 1.6864, .1254], mento: [0, 1.5758, .1323], bocca: [0, 1.6156, .1323], ala: [.0165, 1.6527, .1268], mascella: [.0516, 1.6021, .0955], zigomo: [.0608, 1.6575, .0995], occhio: [.0302, 1.6930, .1160] }
 const MISURE = { fuori: [(q) => q.punta[2] - q.radice[2], ['occhi', 'naso'], ['naso_fuori', 'gobba']], lungo: [(q) => q.radice[1] - q.punta[1], ['naso', 'occhi'], ['naso_su', 'naso_fuori']], largo: [(q) => q.ala[0], ['naso'], ['naso_largo']], sotto: [(q) => q.punta[1] - q.bocca[1], ['bocca', 'naso'], ['naso_su', 'labbra']], mento: [(q) => q.bocca[1] - q.mento[1], ['mento', 'bocca'], ['mento_giu', 'labbra']], avanti: [(q) => q.mento[2] - q.radice[2], ['mento'], ['mento_fuori']], mascella: [(q) => q.mascella[0], ['mento'], ['mandibola', 'peso']], zigomo: [(q) => q.zigomo[0], ['resto'], ['zigomi', 'peso']], occhio: [(q) => q.occhio[0], ['occhi'], ['occhi_larghi']] }
-const misura = (R) => { const q = {}; for (const n in PUNTI) { const p = q[n] = [...PUNTI[n]]; sposta(p, R, 'tu') } pronti.delete(R); return Object.values(MISURE).map(([f]) => f(q)) }, limiti = new Map()
+/** Le caselle attorno agli otto punti: a misura() bastano quelle, e una persona nuova la chiama una ventina di volte. Con la griglia intera erano due decimi di secondo. */
+let banco = null
+const caselle = () => { if (banco?.C === C) return banco; const { NA, NY, y0, y1, zc, esp } = C, S = new Set(); for (const n in PUNTI) { const [x, y, z] = PUNTI[n], j = (y - y0) / (y1 - y0) * (NY - 1) | 0, i = Math.min(NA - 2, Math.pow(Math.atan2(x, z - zc) / Math.PI, esp) * (NA - 1) | 0), c = j * NA + i; for (const k of [c, c + 1, c + NA, c + NA + 1]) S.add(k) } const n = C.teste.tu[0].a.length; return (banco = { C, solo: [...S], A: new Float32Array(n), S: new Float32Array(n) }) }
+const misura = (R) => { const B = caselle(), G = somma(R, 'tu', B.solo, B.A, B.S), q = {}; for (const n in PUNTI) { const p = q[n] = [...PUNTI[n]]; sposta(p, R, 'tu', 1, G) } pronti.delete(R); return Object.values(MISURE).map(([f]) => f(q)) }, limiti = new Map()
 const traLimiti = (lista, largo) => { const k = lista.join() + largo; if (!limiti.has(k)) { const X = lista.map((n) => misura({ f: { [n]: 1 }, s: {} })); limiti.set(k, X[0].map((_, i) => { const a = X.map((q) => q[i]), m = Math.min(...a), x = Math.max(...a); return [m - (x - m) * largo, x + (x - m) * largo] })) } return limiti.get(k) }
 /** Porta certe misure dove si vuole fra la più piccola (0) e la più grande (1) delle teste vere: { largo: .2, lungo: .9 }. Per ognuna muove il suo primo tratto. Senza, i nasi si somigliano: la somma di più teste torna sempre verso il mezzo. */
 export function mira(R, lista, dove, tetto = 2.4) {
