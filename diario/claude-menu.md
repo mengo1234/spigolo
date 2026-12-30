@@ -82,4 +82,4 @@ Chiesto da Fabio: gomiti brutti e mani che sembravano staccate, da rifare in Ble
 **File d'altri toccati:** `persone-corpo.js`, `corpo-nudo.js`, `pelle-nuda.js`, `guardia.js`, `abito-oste.js`, `mani-oste.js`, `oste.js`.
 **Prove:** `spigolo-braccia` e `spigolo-ostessa` (foto), `chi-serve-intero` (solo Node).
 **Già rosse su main, non per questo lavoro:** `mondo-vestiti-personale`, `maniche-festa`, `mondo-maniche-famiglia`, `mondo-corpi`.
-**Resta:** sulla camicia del barista le pieghe sotto l'ascella fanno una stella sul petto. C'era già prima.
+**Camicia del barista:** le pieghe dell'ascella giravano tutto attorno e facevano una stella sul petto; ora sono due o tre tiranti (`src/abito-oste.js`).
