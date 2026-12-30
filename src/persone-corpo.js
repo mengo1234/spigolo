@@ -247,7 +247,7 @@ const PETTO = new Map(), petto = (c) => { const k = c.n + '|' + (c.disegno === D
 const SENZA_PETTO = new Set([DISEGNO.testa, DISEGNO.ciocche, DISEGNO.capelli, DISEGNO.mani])
 /** I capelli di una donna grande a testa scoperta nascono dalle stesse ciocche della chioma da vicino. */
 // Ricci, trecce e lunghi restano al taglio di prima: rifatti così venivano sgranati in punta e piatti davanti.
-const TAGLIO_DI_PRIMA = new Set(['ricci', 'trecce', 'lunghi'])
+export const TAGLIO_DI_PRIMA = new Set(['ricci', 'trecce', 'lunghi'])
 const daVicina = (c, liv, sua) => !liv && !TAGLIO_DI_PRIMA.has(c.n) && c.prima === 1 && !c.lana && c.testa && c.disegno === DISEGNO.ciocche && sua && !sua.bambino
 /** Come cuci, ma si ferma dopo ogni pezzo: chi la chiama decide quando andare avanti (niente scatti mentre si gioca). */
 export function* cuciPiano(persone, livello) {

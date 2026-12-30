@@ -11,7 +11,7 @@ Dentro finora: chiome-donne 17a751e96, fasce-poche 97f45c4fe, gazebi-accesi b458
 - Il sito si pubblica con `strumenti/pubblica.sh` da main pulito, dopo il sì di chi gioca.
 - Vota chi non ha fatto il pezzo. Sotto 9 resta lavoro aperto.
 
-Capelli: ricci, trecce e lunghi sono tornati al taglio di prima (`TAGLIO_DI_PRIMA` in `src/persone-corpo.js`), i nuovi erano peggio. Da rifare meglio.
+Capelli: ricci, trecce e lunghi sono tornati al taglio di prima (`TAGLIO_DI_PRIMA` in `src/persone-corpo.js`), i nuovi erano peggio. Da rifare meglio. Finché restano lì la chioma da vicino (`PROVA_C.spente`) per quei tre tagli non va accesa: la sagoma coincide solo al 46-72% e si vedrebbe lo scatto.
 
 ## In arrivo
 - Berretti sospesi senza corpo: `claude/spigolo-berretti-sospesi`. È la prima cosa da portare.
@@ -33,3 +33,19 @@ Capelli: ricci, trecce e lunghi sono tornati al taglio di prima (`TAGLIO_DI_PRIM
 
 ## Da misurare sul PC quando è libero
 Conducenti, stoffe strette, arredi dei tunnel, paese a voci separate, festa e discesa contro la versione della mattina (dcfd323de).
+
+## Aggiunte delle 15:15
+- Dentro anche abito-leggero caec28d6b (visto nello studio, uguale a occhio; non visto in partita).
+- Stoffe: `claude/spigolo-cellulare` 709bca01e NON è pronto. La modifica all'apertura 8c1c55d49 non toglie il blocco sul Mac. Leggere il giro 52766534996.
+- Strade: `claude/spigolo-paese-capi` 11bcf156d, foto nel giro Mac 52766022873; passaggio in fondo a `diario/mondo-case-paese.md`.
+- Mollica: `claude/spigolo-mollica` 080e3085a, giro Mac 52766202770. Abito di un uomo: `OSTI=1 ABITO=1 node prove/gazebi-studio.mjs 5`.
+- Interni: `claude/spigolo-stubn-viva` e1b330ad1: mancano costruzione, protetti, negozio su Windows e foto sui Mac.
+- Da misurare sul PC: `stoffe`, paese a voci separate, krampus-camera e krampus-difesa, conducenti.
+- Dentro anche berretti-sospesi 0d17562ad e prossimita a57dc93e6. Da leggere: giri Mac 52766860565 (cappelli) e 52765889253 (spalla). `sci-in-spalla` ha lo stesso codice, non serve portarlo.
+
+### Voci mute, passi
+1. Letture nel giro 52765191994 (lite-0…19): scaricarle in una cartella D, `strumenti/controlla-suono.py D --scrivi suono.json`, poi `strumenti/scegli-letture.py D suono.json dubbie.json` (mai provato).
+2. Le dubbie si rifanno dal ramo `claude/spigolo-audio`: `strumenti/battute-gente-quattro.json` e `battute-gente-quattro-rifai.json`, in voci.yml «quattro» al posto di «lite», cambiare la nota in `strumenti/voci-online.txt` e spingere.
+3. Montare con `strumenti/pacchi-aggiungi.py CARTELLA=strumenti/battute-dispetti.json` per ogni parte, poi `node strumenti/allinea-parlato.mjs --nuove`.
+4. voci-tutte deve diventare verde; palle-corpo è rossa già su main.
+5. Partita sul Mac: `prove/spigolo-dispetti.mjs` (mai lanciata), tema dispetti. Tetto 83 MB.
