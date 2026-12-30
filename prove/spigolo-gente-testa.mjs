@@ -2,5 +2,5 @@
 import { existsSync } from 'node:fs'
 import { spawnSync } from 'node:child_process'
 const fa = (env) => spawnSync(process.execPath, ['prove/spigolo-gente-nuova.mjs', process.argv[2] ?? 'dopo'], { stdio: 'inherit', env: { ...process.env, ...env } }).status
-let male = fa({ PARTI: 'bimbi,distanze', BREVE: '1' }); if (process.env.FOGLI && existsSync('prove/gente-nuova-fogli.txt')) male = fa({}) || male
+const v = process.argv[2] ?? 'dopo', E1 = { PARTI: 'bimbi,distanze', BREVE: '1', SPIA: '1' }; let male = 0; if (v === 'dopo' && process.env.GITHUB_ACTIONS) { console.log('— teste vere spente'); fa({ ...E1, SPENTI: '1', USCITE: (process.env.USCITE ?? 'prove/uscite/spigolo') + '/spenti' }); console.log('— teste vere accese') } male = fa(E1) || male; if (process.env.FOGLI && existsSync('prove/gente-nuova-fogli.txt')) male = fa({}) || male
 process.exit(male ? 1 : 0)
