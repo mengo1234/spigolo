@@ -4,12 +4,13 @@
 export const TU_PER_TU = 7, ANTICIPO = 1
 /** arriva: fra quanti secondi lo si incontra (inArrivo). verso: metri al secondo con cui ci si avvicina a quella persona. */
 export const turnoCucito = (dist, livello, verso = 0, arriva = Infinity) => { if (arriva < Infinity) return livello ? Math.min(dist, 10 + arriva * 2) : 12 + arriva * 3; const fra = Math.max(0, dist - Math.max(0, verso) * ANTICIPO); return livello ? fra : fra < TU_PER_TU ? fra * 2.5 : 1000 + fra }
-/** Il più urgente della coda, coi posti di adesso. Si richiama a ogni pezzo finito, quindi la coda si riordina da sola mentre ci si muove. */
-export function piuUrgente(coda, ora) {
-  let m = 0, v = Infinity
+/** Il più urgente della coda, coi posti di adesso. Si richiama a ogni pezzo finito, quindi la coda si riordina da sola mentre ci si muove. libero(q): si può cominciare adesso? Chi no si salta. Torna -1 se non si può cominciare nessuno. */
+export function piuUrgente(coda, ora, libero = null) {
+  let m = -1, v = Infinity
   for (let i = 0; i < coda.length; i++) {
     const q = coda[i], d = q.p.dist, dt = ora - (q.t ?? ora); if (q.t === undefined || dt > .1) { q.verso = dt > .1 && dt < 3 ? Math.min(40, (q.d - d) / dt) : 0; q.t = ora; q.d = d }
-    const u = turnoCucito(d, q.l, q.verso, q.l ? q.p.diPassaggio : q.p.fraPoco); if (u < v) { v = u; m = i }
+    if (libero && !libero(q)) continue
+    const u = turnoCucito(d, q.l, q.verso, q.l ? q.p.diPassaggio : q.p.fraPoco); if (m < 0 || u < v) { v = u; m = i }
   }
   return m
 }
