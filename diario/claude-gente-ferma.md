@@ -25,3 +25,20 @@
 - `autisti.js` riscritto sul corpo vero; restano i nomi che usano `peso.js` e `slitte-lama.js`.
 - Stazioni, pubblico delle gare e festa in pista: li fa l'agente della media distanza (`gente-impianti.js`, `fermi` e `platea`), col corpo di chi scia. La mia versione (`gente-scena.js`, corpi di persone.js con gesti di tifo e di ballo) è tolta, per non avere due sistemi sulle stesse persone: sta nella storia, commit 632a1857.
 - Pagina di studio: `prove/ferma-studio.mjs`. Prova Node: `prove/gente-ferma.mjs`.
+
+**Prove**
+- `prove/gente-ferma.mjs`: 744 controlli (8 auto × 12 persone × 3 sterzate, passeggeri, motoslitta, gatto, 24 cinture), limite 8% di punti dentro il tubo anche coi guanti.
+- Studio sui Mac: `prove/spigolo-gente-ferma.mjs` (`giro-mac.sh gente-ferma dopo`), un minuto e mezzo. La figura vecchia si rifà con `SOLO_DOPO=`.
+
+**Trovato guardando le foto, e corretto**
+- L'attacco alto della cintura stava alla larghezza della portiera, fino a 27 cm fuori dal montante: le carrozzerie si stringono in alto. Ora c'è la misura per modello (`MONTANTE`).
+- Il nastro spariva sotto la giacca: la maglia da vicino sta 5–150 mm più in fuori di quella leggera, e col braccio avanti la spalla si alza. Ora si misura sulla maglia che si vede e sulla persona già seduta (1–3 ms, una volta per persona).
+- Soccorritore a mani nude e senza casco: ora casco, guanti e manica che entra nel guanto. Guanti anche al gattista.
+- Un giro chiuso di importazioni (`stazioni.js` → gente) fermava l'avvio: mai far importare la gente a un file caricato prima di lei.
+
+**Restano**
+- Chi guida la compatta ha indice e medio staccati dalle altre dita sulla corona.
+- Il filo della radio del gatto tocca l'orecchio di chi guida (`cabina-gatto.js`).
+- A luci tutte spente orecchie, mani e bordo del casco danno ancora un filo di rosso, e i caschi si vedono: è la luce comune, non di questo ramo.
+- Il pilota dell'aereo è ancora fuso nel modello.
+- Non visto in partita, millisecondi non misurati.
