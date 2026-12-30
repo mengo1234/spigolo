@@ -144,3 +144,5 @@ Un passaggio di 4 minuti, con la cabina nuova (main 947898f4). Il gioco ha impie
 - Corretto e consegnato: `cimaDi` cercava una scatola buttata via (`src/fuori-dal-campo.js`, prova `scatola-mancante`).
 - Da fare: turno PC delle foto (specchio guidando, Rinner, terrazza), ms degli edifici pieni.
 - Esito (13:45): cabina con e senza specchi sulla punta 36ac51a0 regge 4 su 4 (52748987712); magri in tutto 5 su 5 accesi e 5 su 5 spenti. Le cadute non si riproducono senza le foto della prova: sospetto rimasto, non provato. La pausa di 12-36 s all'arrivo in terrazza c'è in tutte le versioni.
+- 15:05: il turno PC delle foto si è chiuso con errore 1 mentre era ancora in fila, senza scrivere niente: nessuna foto fatta. Causa non nota, forse fermato per lasciare il PC a chi gioca. Non rilanciato.
+- Restano: foto dello specchio guidando e degli edifici magri (Rinner, terrazza), ms degli edifici pieni a Rinner e in paese, tabella dei costi, ghiaccio in partita, Alta a 22 ms. Tutto chiede il PC. I magri in main sono spenti (`MAGRI.accesi`).
