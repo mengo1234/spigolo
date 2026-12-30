@@ -9,7 +9,7 @@ const U = process.env.USCITE || 'prove/uscite/spigolo', I = 'Racines-Giovo/ingre
 let male = 0
 const lancia = (nome, a, minuti, env = {}) => { const t = Date.now(), r = spawnSync(process.execPath, a, { stdio: 'inherit', env: { ...process.env, ...env }, timeout: minuti * 60000 }); console.log(`■ ${nome}: ${r.status === 0 ? 'verde' : 'ROSSO'}, ${Math.round((Date.now() - t) / 1000)} s`); if (r.status) male = 1 }
 const DA = process.env.DA ?? 'prima/public/interni' // il giro sui Mac scarica qui la versione di partenza, con le stanze com'escono da Blender
-if (existsSync(DA)) { mkdirSync('prove/uscite/interni-prima', { recursive: true }); lancia('stanze intere', ['strumenti/interni-gradini.mjs'], 3, { DA, INTERI: 'prove/uscite/interni-prima' }); lancia('stanze leggere e intere', ['prove/interni-gradini.mjs'], 12) } else { male = 1; console.log('NO  mancano le stanze intere: ' + DA) }
+if (existsSync(DA)) { mkdirSync('prove/uscite/interni-prima', { recursive: true }); lancia('stanze intere', ['strumenti/interni-gradini.mjs'], 3, { DA, INTERI: 'prove/uscite/interni-prima', PROVA: '' } /* il giro dei Mac ha PROVA=confronto, e per lo strumento PROVA vuol dire «conta e non scrivere» */); lancia('stanze leggere e intere', ['prove/interni-gradini.mjs'], 12) } else { male = 1; console.log('NO  mancano le stanze intere: ' + DA) }
 lancia('negozio', ['prove/negozio.mjs', join(U, 'negozio'), 'fuori', 'dentro', 'reparto'], 20)
 if (process.env.ENTRATA) lancia('entrata', ['prove/stazioni-studio.mjs', join(U, 'entrata'), ...Object.entries(V).map(([n, v]) => `${n}=${I}/${v}`)], 15, { L: '1200', A: '800' })
 process.exit(male)
