@@ -1,3 +1,4 @@
-foglio6 tirolese#5=Anziano 5,nonno#41739=Nonno,montanaro#4=Montanaro anziano,tirolese#37273=Barba con la testa vera,bambino#8=Ragazzo di 14 anni,bambina#9474=Bambina della partita
-donne sciatrice#coda=Donna con la coda,dirndl#trecce=Donna con le trecce,dirndl#raccolti=Donna coi raccolti,dirndl#trecce=Trecce di lato=80
+ricci tirolese#5=Anziano 5,bambino#4=Bambino di 6 anni,sciatore#ricci=Uomo coi ricci,dirndl#ricci=Donna coi ricci
+tirati sciatrice#coda=Donna con la coda,dirndl#trecce=Donna con le trecce,dirndl#raccolti=Donna coi raccolti,bambina#trecce=Bambina con le trecce
+lato sciatrice#coda=Coda di lato=85,dirndl#trecce=Trecce di lato=85,dirndl#raccolti=Raccolti di lato=85,bambina#trecce=Bambina di lato=85
 caschi pista#fl0=Donna 1 capelli lunghi,pista#fl1=Donna 2 capelli lunghi,pista#fl0=Donna 1 di lato=80,pista#fl1=Donna 2 di lato=80

@@ -6,7 +6,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { spawnSync } from 'node:child_process'
 // Sui Mac non si passano argomenti: se c'è prove/gente-nuova-fogli.txt si fanno solo i fogli da studio, uno per riga («cartella persona=nome,persona=nome=gradi», oppure «puntini»), senza aprire il gioco.
 if (!process.argv[3] && !process.env.PARTI && existsSync('prove/gente-nuova-fogli.txt')) {
-  const U = process.env.USCITE ?? 'prove/uscite/spigolo'; let male = 0
+  const U = (process.env.USCITE ?? 'prove/uscite/spigolo') + '/' + (process.argv[2] ?? 'dopo'); let male = 0
   for (const r of readFileSync('prove/gente-nuova-fogli.txt', 'utf8').split(/\r?\n/).filter(Boolean)) {
     const k = r.indexOf(' '), n = k < 0 ? r : r.slice(0, k), a = r === 'puntini' ? ['prove/puntini-capelli.mjs'] : ['prove/luci-visi.mjs', `${U}/${n}`, r.slice(k + 1), 'secco']
     console.log('foglio', n); const e = spawnSync(process.execPath, a, { stdio: 'inherit', env: { ...process.env, PORTA: '5439', ...(r === 'puntini' && { USCITE: `${U}/puntini` }) }, timeout: 1500000 }); if (e.status) { male = 1; console.log('no:', n, 'esito', e.status) }
