@@ -66,7 +66,7 @@ export const RISPOSTA = `
 export const PEZZI = {
   testa: 'varying vec4 vS; uniform sampler2D uGrana; uniform vec4 uPelle, uPelle2; vec4 gr_ = vec4(.5, .5, 1., .5); float die_ = 0.;',
   /** dopo la foto e la barba: diffuseColor è la pelle */
-  colore: `{ die_ = vS.w * step(.2, abs(vU.x - .5)); if (die_ > .01) diffuseColor.rgb *= mix(vec3(1.), textureLod(map, vU, 7.).rgb / max(texture2D(map, vU).rgb, vec3(.02)), die_); gr_ = texture2D(uGrana, vU * 17.); float ch_ = texture2D(uGrana, vU * 2.3 + .17).a, ch2_ = texture2D(uGrana, vU * 6.1).a, viva = (1. - rad) * (1. - vE.w) * (1. - vE.z);
+  colore: `{ die_ = vS.w * step(.2, abs(vU.x - .5)); \n#ifdef USE_MAP /* le teste dei passanti non hanno la foto qui */\nif (die_ > .01) diffuseColor.rgb *= mix(vec3(1.), textureLod(map, vU, 7.).rgb / max(texture2D(map, vU).rgb, vec3(.02)), die_);\n#endif\ngr_ = texture2D(uGrana, vU * 17.); float ch_ = texture2D(uGrana, vU * 2.3 + .17).a, ch2_ = texture2D(uGrana, vU * 6.1).a, viva = (1. - rad) * (1. - vE.w) * (1. - vE.z);
       float ro_ = clamp(vS.x * uPelle.x * (.55 + .9 * ch_) + vS.y * uPelle.y * .75, 0., 1.35) * viva; diffuseColor.rgb *= mix(vec3(1.), vec3(1.03, .70, .69), ro_ * .62);
       diffuseColor.rgb *= 1. + (ch2_ - .5) * vec3(.10, .24, .26) * uPelle.w * viva;
       float le_ = smoothstep(.655, .72, texture2D(uGrana, vU * 11.7 + .31).a) * smoothstep(.40, .62, ch_) * clamp(vS.x * 1.5 + .12, 0., 1.); diffuseColor.rgb *= mix(vec3(1.), vec3(.74, .56, .45), le_ * uPelle2.x * viva);
