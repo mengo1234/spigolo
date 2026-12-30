@@ -1,7 +1,11 @@
 [
-{"chi": "murl", "chiave": "murl/Per te qui non c’è posto a sedere.", "testo": "Per te qui non c’è posto a sedere.", "lingua": "it", "umore": "seccato", "forza": "normale", "dove": "il villaggio è freddo"},
-{"chi": "vroni", "chiave": "vroni/Guarda chi torna. Sedie finite, simpatia pure.", "testo": "Guarda chi torna. Sedie finite, simpatia pure.", "lingua": "it", "umore": "seccato", "forza": "normale", "dove": "il villaggio è freddo"},
-{"chi": "perchta", "chiave": "perchta/E vuote restano, finché non sento due parole gentili.", "testo": "E vuote restano, finché non sento due parole gentili.", "lingua": "it", "umore": "seccato", "forza": "normale", "dove": "il villaggio è freddo"},
-{"chi": "lumpi", "chiave": "lumpi/Ah. Questo non me l’avevano spiegato. Cosa ti serve?", "testo": "Ah. Questo non me l’avevano spiegato. Cosa ti serve?", "lingua": "it", "umore": "seccato", "forza": "normale", "dove": "il villaggio è freddo"},
-{"chi": "lumpi", "chiave": "lumpi/È per me? È per tutti. Va bene, siediti vicino a me!", "testo": "È per me? È per tutti. Va bene, siediti vicino a me!", "lingua": "it", "umore": "felice", "forza": "normale", "dove": "il villaggio è freddo"}
+{"chi": "hias", "chiave": "hias/Alt! Questa è la casa del re. Qui non si passa senza…", "testo": "Alt! Questa è la casa del re. Qui non si passa senza…", "lingua": "it", "umore": "serio", "forza": "normale", "dove": "guardie del villone", "sospesa": 1},
+{"chi": "hias", "chiave": "hias/Il re riceve solo di giovedì. E oggi è…", "testo": "Il re riceve solo di giovedì. E oggi è…", "lingua": "it", "umore": "serio", "forza": "normale", "dove": "guardie del villone", "sospesa": 1},
+{"chi": "hias", "chiave": "hias/È un regalo! Ce l’ha dato un albergo che…", "testo": "È un regalo! Ce l’ha dato un albergo che…", "lingua": "it", "umore": "felice", "forza": "normale", "dove": "guardie del villone", "sospesa": 1},
+{"chi": "hias", "chiave": "hias/Ah sì? Allora devi passare sopra di me, sopra di lui, e poi sopra…", "testo": "Ah sì? Allora devi passare sopra di me, sopra di lui, e poi sopra…", "lingua": "it", "umore": "seccato", "forza": "normale", "dove": "guardie del villone", "sospesa": 1},
+{"chi": "bomba", "chiave": "bomba/E come esce?", "testo": "E come esce?", "lingua": "it", "umore": "stupito", "forza": "normale", "dove": "guardie del villone"},
+{"chi": "hias", "chiave": "hias/Ancora tu! Il re oggi non riceve perché…", "testo": "Ancora tu! Il re oggi non riceve perché…", "lingua": "it", "umore": "serio", "forza": "normale", "dove": "guardie del villone, altre volte", "sospesa": 1},
+{"chi": "hias", "chiave": "hias/Mani in vista! E niente foto alla…", "testo": "Mani in vista! E niente foto alla…", "lingua": "it", "umore": "serio", "forza": "normale", "dove": "guardie del villone, altre volte", "sospesa": 1},
+{"chi": "hias", "chiave": "hias/Il portone è chiuso. Torna quando…", "testo": "Il portone è chiuso. Torna quando…", "lingua": "it", "umore": "serio", "forza": "normale", "dove": "guardie del villone, altre volte", "sospesa": 1},
+{"chi": "hias", "chiave": "hias/Zitti, si è mossa la tenda! È lui, sta per…", "testo": "Zitti, si è mossa la tenda! È lui, sta per…", "lingua": "it", "umore": "serio", "forza": "normale", "dove": "guardie del villone, altre volte", "sospesa": 1}
 ]
