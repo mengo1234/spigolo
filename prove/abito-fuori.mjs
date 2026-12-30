@@ -1,10 +1,13 @@
 // node prove/abito-fuori.mjs — i vestiti di chi serve al banco tagliati dall'operaio sono, numero per numero, quelli tagliati qui; e qui che cosa resta sul filo principale.
-// Con SRC=cartella/src/ confronta anche il codice di un'altra revisione. L'operaio del browser è fatto con un filo di node.
+// Con un commit (abito-fuori.mjs b5c262e8) confronta anche il codice di allora. L'operaio del browser è fatto con un filo di node.
 import { createHash } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import { pathToFileURL } from 'node:url'
 import { resolve } from 'node:path'
 import { Worker as Filo } from 'node:worker_threads'
+import { execFileSync } from 'node:child_process'
+import { mkdirSync } from 'node:fs'
+const allora = process.argv[2]; let SRC = null; if (allora) { SRC = 'prove/uscite/allora-' + allora; mkdirSync(SRC, { recursive: true }); execFileSync('git', ['archive', '--format=tar', '-o', SRC + '/src.tar', allora, 'src']); execFileSync('tar', ['-xf', 'src.tar'], { cwd: SRC }); SRC += '/src' }
 let no = 0; const dico = (ok, che) => { if (!ok) no++; console.log((ok ? 'ok ' : 'NO ') + che) }
 globalThis.fetch = async (f) => new Response(await readFile('public' + f))
 let nati = 0, vivi = 0, guasto = false; const avvisi = []; console.warn = (...q) => avvisi.push(q.join(' '))
@@ -19,7 +22,7 @@ const cuce = async (A, B, i) => { const a = new A(vesti(CHI[i].tipo, CHI[i].seme
 const tutti = async (A, B) => { const T = []; for (let i = 0; i < CHI.length; i++) T.push(await cuce(A, B, i)); return T }
 const dice = (T) => `in tutto ${T.map((q) => q.somma).reduce((a, b) => Math.max(a, b)).toFixed(0)} ms il peggiore, passo più lungo ${Math.max(...T.map((q) => q.max)).toFixed(0)} ms`
 const qui = await tutti(Abito, ABITI); dico(nati === 0, 'senza sarto (telefoni) nessun operaio'); console.log('qui: ' + dice(qui) + `, punti ${Math.max(...qui.map((q) => q.punti))}`)
-if (process.env.SRC) { const D = pathToFileURL(resolve(process.env.SRC) + '/'), K0 = await import(new URL('persone-corpo.js', D)), O = await import(new URL('abito-oste.js', D)); await K0.caricaCorpi(); const T = await tutti(O.Abito, O.ABITI); console.log('prima: ' + dice(T)); dico(T.every((q, i) => q.h === qui[i].h), `uguali al codice di prima: ${T.length} vestiti`) }
+if (SRC) { const D = pathToFileURL(resolve(SRC) + '/'), K0 = await import(new URL('persone-corpo.js', D)), O = await import(new URL('abito-oste.js', D)); await K0.caricaCorpi(); const T = await tutti(O.Abito, O.ABITI); console.log('prima: ' + dice(T)); dico(T.every((q, i) => q.h === qui[i].h), `uguali al codice di prima: ${T.length} vestiti`) }
 apriSarto(false); const n0 = nati, fuori = await tutti(Abito, ABITI); console.log('con operaio, sul filo principale: ' + dice(fuori))
 dico(nati - n0 === CHI.length, 'un operaio per vestito'); dico(fuori.every((q, i) => q.h === qui[i].h), `operaio e filo principale: ${fuori.length} vestiti identici`); dico(vivi === 0, 'finito il lavoro nessun operaio resta aperto'); dico(!avvisi.length, 'nessun avviso ' + avvisi)
 { const a = new Abito(vesti(CHI[0].tipo, CHI[0].seme, CHI[0]), ABITI[0]); for (const _ of a.cuce()) if (vivi) break; dico(vivi === 0, 'chi smette a metà chiude l\'operaio') } // quando si cambia rifugio
