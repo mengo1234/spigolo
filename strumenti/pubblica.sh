@@ -8,4 +8,4 @@ export GIT_INDEX_FILE="$I"; git -C "$R/dist" --git-dir="$(git rev-parse --absolu
 [ "$(git ls-tree -r --name-only $A | wc -l)" = "$(find dist -type f | wc -l)" ] || { echo "sito incompleto, non lo mando"; exit 1; }
 C=$($G commit-tree "$A" -p origin/gh-pages -m "Pubblica $H"); for i in 1 2 3 4 5; do git push -q origin "$C:refs/heads/gh-pages" && echo "sito ok" && break; sleep 5; done; wait $P
 for i in $(seq 1 40); do curl -s "https://mengo1234.github.io/spigolo/sw.js?x=$i$RANDOM" | grep -q "$H" && echo "online dopo $((i*8)) s" && break; sleep 8; done
-timeout 280 node prove/online.mjs 2>&1 | tail -6; git status -sb | head -3
+timeout 900 node prove/online.mjs 2>&1 | tail -6; git status -sb | head -3

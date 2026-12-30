@@ -62,8 +62,8 @@ export class Locanda {
     this.spinta = 0; this.corpo.a = null; this.corpo.nome = null; this.corpo.posa('banco'); this.corpo.vai('banco', 0.01); this.k = 0; this.nero.classList.add('su'); S.d.caduta = null; S.d.trick = null; return true
   }
   metti() { // nel buio: davanti al banco, sci di fianco
-    const { S, scena, posto } = this, d = S.d; this.mondo.prepara?.(...posto.tu); this.banco.verifica(posto); S.giro.vai(posto.tu[0], posto.tu[1], posto.rotta); d.v = 0; d.spigolo = 0; d.affondo = this.mondo.altezza(d.x, d.z) - posto.visto; d.immune = 2; scena.salta = true; scena.trAp?.azzera()
-    this.cartelli = togliBollini(this.mondo.scena); this.banco.sposta(posto); this.banco.fai('saluta'); this.k = 1; this.dita.inizia(); document.body.classList.add('inLocanda'); this.scelta.azzera()
+    const { S, scena, posto } = this, d = S.d; this.mondo.prepara?.(...posto.tu); this.banco.verifica(posto); this.banco.sposta(posto) /* prima: è lui che sa a che altezza sta la neve calpestata (visto); da un posto lontano mancava e lo schermo restava nero */; S.giro.vai(posto.tu[0], posto.tu[1], posto.rotta); d.v = 0; d.spigolo = 0; d.affondo = this.mondo.altezza(d.x, d.z) - posto.visto; d.immune = 2; scena.salta = true; scena.trAp?.azzera()
+    this.cartelli = togliBollini(this.mondo.scena); this.banco.fai('saluta'); this.k = 1; this.dita.inizia(); document.body.classList.add('inLocanda'); this.scelta.azzera()
     vivo.manda('rifugio', { nome: posto.nome, dentro: true })
   }
   dici(testo) { const detto = this.banco.oste.parla(testo); this.A.voce.di(testo, { forza: true, detto, ambiente: 'rifugio' }) }
