@@ -273,10 +273,13 @@ aggiungi(posti) { for (const { m, seme } of posti) { const e = m.elements, p = {
     o.ferme = Math.min(lista.length, o.posti); for (let i = 0; i < o.ferme; i++) this.scrivi(o, i, lista[i]); o.count = o.ferme; if (o.ferme) o.computeBoundingSphere(); else o.boundingSphere = new THREE.Sphere(new THREE.Vector3(), -1); o.base = o.boundingSphere.clone(); this.chiudi(o, o.ferme)
   }
   chiudi(o, n) { o.visible = !!n; for (const a of [o.instanceMatrix, o.instanceColor, o.neve, o.moto]) a.needsUpdate = true; if (o.ombra) { o.quante = n; o.count = 0 } else o.count = n }
+  /** Lamiera e vetri hanno due programmi: se quello dei vetri era pronto prima, per strada restava un parabrezza per aria. I vetri aspettano la lamiera; un gruppo vuoto passa lo stesso dalla guardia, che intanto lo prepara. */
+  aspettano(o, si) { const G = o.geometry.groups; if (G.length < 2) return; o.vetri ??= G[1].count; G[1].count = si ? o.vetri : 0 }
   /** A ogni fotogramma: le macchine in marcia si accodano alle ferme nelle stesse maglie, con chi guida dentro quelle vicine. */
   muovi(lista, x, z) {
     // finché la scheda prepara la carrozzeria l'auto non c'è: se no restavano per strada ruote, vetri e i pupazzi seduti per aria. La carrozzeria si mette sempre: è mettendola che la scheda la prepara
     const viste = new Map(), intera = (p, d) => { const o = this.maglie[p.k][this.livello(d)]; if (!viste.has(o)) viste.set(o, this.carrozza(o)); return viste.get(o) }
+    if (this.maglie) for (const q of this.maglie) for (const o of q) if (o.visible && o.geometry.groups.length > 1) { if (!viste.has(o)) viste.set(o, this.carrozza(o)); this.aspettano(o, viste.get(o)) }
     if (this.maglie) { // le ruote vere: prima chi si muove, poi le ferme più vicine
       this.ruote ??= new RuoteVere(this.gruppo); const quante = RUOTATE[ADESSO.nome] ?? 1, erano = this.ruote.pronte, si = this.ruote.prepara() && quante > 0; if (si && !erano) this.da = [1e9, 1e9]
       const L = []; for (const p of lista) p.d_ = Math.hypot(p.x - x, p.z - z); for (const p of [...lista].sort((a, b) => a.d_ - b.d_)) { p.vere = si && p.d_ < VERE && L.length < quante && intera(p, p.d_); if (p.vere) L.push(p) }
@@ -291,7 +294,7 @@ aggiungi(posti) { for (const { m, seme } of posti) { const e = m.elements, p = {
       const d = Math.hypot(p.x - x, p.z - z), l = this.livello(d); metti(this.maglie[p.k][l], p); if (!intera(p, d)) continue; if (!l) { const o = this.dentro[p.k], i = o.ferme + (uso.get(o) ?? 0); if (i < o.posti + IN_MOTO) { uso.set(o, i - o.ferme + 1); this.arreda(o, i, p) } } if (l < 2) metti(this.maglie[p.k][3], p)
       if (d < 120) this.sotto.setMatrixAt(ombre++, this.pianta(p)); if (d < Math.max(pieno, 22) && this.modelli[p.k].volante) { if (!p.chiVero?.s) dentro[p.chi[0]].push([p, 1]); if (p.chi[1] > 0 && !p.chiVero?.d) dentro[p.chi[1]].push([p, -1]) } // chiVero: la persona vera di gente-ferma.js
     }
-    const prima = this.usate ?? new Set(); this.usate = new Set(uso.keys()); for (const o of new Set([...prima, ...this.usate])) if (o.abita) this.mostra(o, o.ferme + (uso.get(o) ?? 0)); else this.chiudi(o, o.ferme + (uso.get(o) ?? 0))
+    const prima = this.usate ?? new Set(); this.usate = new Set(uso.keys()); for (const o of new Set([...prima, ...this.usate])) if (o.abita) this.mostra(o, o.ferme + (uso.get(o) ?? 0)); else { this.chiudi(o, o.ferme + (uso.get(o) ?? 0)); if (o.visible && viste.has(o)) this.aspettano(o, viste.get(o)) }
     if (this.sotto.visible = ombre > 0) { this.sotto.count = ombre; this.sotto.instanceMatrix.needsUpdate = true }
     dentro.forEach((q, i) => { if (q.length) this.persona(i); const o = this.gente[i]; if (!o?.isMesh) return; o.visible = q.length > 0; o.count = Math.min(q.length, 6); q.slice(0, 6).forEach(([p, lato], j) => { const [a, b, c] = this.modelli[p.k].volante; o.setMatrixAt(j, POSA.copy(p.m).multiply(SEDUTO.makeScale(0.93, 0.93, 0.93).setPosition(a * lato, b - 1.09, c - 0.37))) }); if (q.length) o.instanceMatrix.needsUpdate = true })
   }
@@ -305,7 +308,8 @@ aggiungi(posti) { for (const { m, seme } of posti) { const e = m.elements, p = {
   monta(M) {
     this.modelli = M; this.gente = []; const n = M.map((_, k) => this.posti.filter((p) => p.k === k).length)
     this.maglie = M.map(({ livelli, materiali }, k) => [...livelli, livelli[1].clone()].map((g, l) => { // la quarta fa solo ombra: il modello di mezzo, contato zero quando si disegna
-      const t = l ? n[k] : Math.min(n[k], 12), N = t + IN_MOTO, o = new THREE.InstancedMesh(g, materiali, N); o.posti = t; o.ferme = 0; o.base = new THREE.Sphere(new THREE.Vector3(), -1); o.setColorAt(0, new THREE.Color()); o.neve = new THREE.InstancedBufferAttribute(new Float32Array(N * 2), 2); o.moto = new THREE.InstancedBufferAttribute(new Float32Array(N * 4), 4); g.setAttribute('neve', o.neve); g.setAttribute('moto', o.moto)
+      const t = l ? n[k] : Math.min(n[k], 12), N = t + IN_MOTO, suo = Object.assign(new THREE.BufferGeometry(), { boundingSphere: g.boundingSphere }), o = new THREE.InstancedMesh(suo, materiali, N); o.posti = t; o.ferme = 0; o.base = new THREE.Sphere(new THREE.Vector3(), -1); o.setColorAt(0, new THREE.Color()); o.neve = new THREE.InstancedBufferAttribute(new Float32Array(N * 2), 2); o.moto = new THREE.InstancedBufferAttribute(new Float32Array(N * 4), 4); g.setAttribute('neve', o.neve); g.setAttribute('moto', o.moto)
+      for (const [n, a] of Object.entries(g.attributes)) suo.setAttribute(n, a); suo.setIndex(g.index); for (const r of g.groups) suo.addGroup(r.start, r.count, r.materialIndex) // gli stessi dati, ma i gruppi sono suoi: aspettano() ci spegne i vetri, e chi misura il parabrezza dal modello (vetro-vivo.js) non se ne accorge
       o.castShadow = o.ombra = l === 3; o.receiveShadow = true; if (l === 3) { o.onBeforeShadow = () => { o.count = o.quante }; o.onAfterShadow = () => { o.count = 0 } } o.count = 0; o.visible = false; this.gruppo.add(o); return o
     }))
     this.dentro = M.map(({ dentro: d }, k) => { const t = Math.min(n[k], 12), N = t + IN_MOTO, o = new THREE.InstancedMesh(d.g, d.materiale, N); o.posti = t; o.ferme = 0; o.corpo = this.maglie[k][0]; o.abita = new THREE.InstancedBufferAttribute(new Float32Array(N * 4), 4); d.g.setAttribute('abita', o.abita); if (d.base) d.g.setDrawRange(0, d.base); /* le cuciture solo sull'auto che si guida */ serieNelCampo([o]); o.receiveShadow = true; o.userData.vetro = true; this.mostra(o, 0); this.gruppo.add(o); return o })
