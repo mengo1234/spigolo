@@ -15,6 +15,8 @@ import { dice } from './gente-pista.js'
 import { cadi } from './caduta.js'
 import { limita } from './corpo.js'
 import { vivo } from './vivo.js'
+import { affida } from './gente-affidata.js'
+import { inDivisa } from './figure-soccorso.js'
 import { COLORI_DIVISA, divisa, puntiDi } from './corpo-vero.js'
 
 const caso = (a, b) => a + Math.random() * (b - a), uno = (l) => l[Math.random() * l.length | 0], verso = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a)), liscio = (a, b, x) => { const t = limita((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) }, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z)
@@ -183,6 +185,8 @@ export class Carabinieri {
       } else if (T[P.radio] || u.v < 5.2) dtPosa = 0
     }
     const f = -Math.expm1(-dtPosa*k), w = n.w, m = n.maglie[0].morphTargetInfluences; for (let i = 0; i < SERVIZIO; i++) { w[i] += (T[i] - w[i]) * f; if (i) m[i - 1] = w[i] } G.pesi(n, m); const o = l < 45; if (n.ombra !== o) { n.ombra = o; for (const q of n.maglie) q.castShadow = o }
+    // da lontano la figura di tutti, in divisa; durante il cambio di ronda si vede ancora il corpo di chi c'era
+    affida(n, [0, 2, 1][n.taglia], `${n.taglia}${u.esercito ? 'e' : 'c'}`, () => inDivisa(n.i, u.esercito ? uniforme : DIVISA)); n.nascosta = !!(r && !r.finita)
     if (r && !r.finita) return this.raccorda(u, dt, l)
     // Per ogni rondista lo stesso profilo vicino, indipendente dal posto libero.
     const profilo = r ? (r.da.taglia === 4 ? 2 : 0) : n.i % 3
