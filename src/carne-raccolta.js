@@ -34,7 +34,9 @@ export class Raccolta {
   offerta(x, z) {
     const I = this.I, A = I.M.animali, S = I.S; if (!A || !S || !this.v || I.fase || I.mano || I.P.porta || S.d.caduta || S.d.v > 2.4 || !I.puo(S)) return null; let m = null, l = 9
     for (const L of [A.vivi, A.uccelli]) for (const b of L ?? []) if (!b.vivo) { const d = Math.hypot(b.x - x, b.z - z); if (d < 2.6 && d < l && Math.abs(b.y - I.P.y) < 1.4 && this.giace(b) && this.resta(b)) { l = d; m = b } }
-    return m ? { x: m.x, z: m.z, r: 2.6, prima: -0.4, figura: 'pacco', nome: `Prendi la carne ${SELVAGGINA[m.nome].di}`, fai: () => this.comincia(m) } : null
+    // ci si ferma accanto all'animale e gli sci restano lì, a un passo: se lo si guarda vince lui, se no (o con lo zaino pieno) vincono gli sci
+    const guarda = m && (Math.sin(S.d.rotta) * (m.x - x) - Math.cos(S.d.rotta) * (m.z - z)) / Math.max(l, 0.01) > 0.6 || l < 0.7
+    return m ? { x: m.x, z: m.z, r: 2.6, prima: liberi(this.v) < 1 ? -2 : guarda ? 4.6 : -0.4, figura: 'pacco', nome: `Prendi la carne ${SELVAGGINA[m.nome].di}`, fai: () => this.comincia(m) } : null
   }
   comincia(b) {
     const I = this.I, d = I.P.d; if (liberi(this.v) < 1) { I.avviso?.('Zaino pieno', 'occhio', 1700); I.suona('legno', 0.3); return }
