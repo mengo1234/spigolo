@@ -1,7 +1,7 @@
 # Armi in mano (ramo `claude/spigolo-armi-mano`)
 
 ## 29 dicembre 2026 — ricarica vera, fucile a pompa, cinque armi, mitraglietta e lanciavernice
-**Stato: visto nello studio Node (posa, taglia e maglie vere, luce semplice). Non visto in partita. Aspetta il giudizio della regia sul foglio, poi `su-main`.**
+**Stato: visto nello studio Node (posa, taglia e maglie vere, luce semplice), non ancora in partita. Portato su main con l'ok della regia, insieme ai modelli di oggetti. Il lanciavernice resta `provvisoria` e non si trova in gioco finché non arriva `vernice.js`; il cecchino ha modello e suoni, non ancora l'arma.**
 
 - `src/ricarica-armi.js`: una sola sequenza di momenti, letta da mano, pezzi e suoni. `ciclo(id)` è il gesto fra un colpo e l'altro (pompa, caccia).
 - `src/arma-in-mano.js` (nuovo): dai momenti ai posti delle due mani e ai pezzi che si muovono. I pezzi sono quelli veri di oggetti (`muovi` di armi-modelli.js): cartuccia, caricatore, serbatoio, canne, otturatore e tamburo si vedono in mano e nell'arma. `SORREGGE`: la sinistra attorno al pugno della pistola e sull'impugnatura del lanciavernice.
@@ -24,3 +24,14 @@ Resta: la piega del pollice destro sta dentro il legno di pompa (15 mm) e fucile
 **Costo:** quello scritto sopra, misurato in Node su un PC occupato. In partita e sulla scheda video non è misurato.
 
 **Mancano:** I bossoli e il caricatore a terra suonano sempre «neve», anche in paese. Nessun tasto per ricaricare a mano: il comando `ricarica` c'è, ma in `comandi.js` non è legato a niente.
+
+## 29 dicembre 2026 — armi in movimento (secondo passaggio chiesto dalla regia)
+- **Superfici nuove di oggetti** unite qui (approvate dalla regia). Il lanciavernice resta `provvisoria`, le granate nuove restano a peso 0, il cecchino non è ancora un'arma.
+- **Armi alla spalla** (pompa, caccia, doppietta, biathlon): il calcio sta nell'incavo, la testa si inclina quanto serve perché l'occhio destro vada dietro la canna. Prima pendeva dalla parte sbagliata e il corpo spingeva via l'arma, a volte con uno scatto di un fotogramma.
+- **Mitraglietta:** la sinistra tiene il caricatore, lontana dal viso e dalla bocca; ogni colpo dà una botta a spalla, busto e testa, e ogni raffica ha un carattere suo; la fiamma è corta e cambia a ogni colpo.
+- **Pompa:** strappo secco, un attimo fermi in fondo, ritorno deciso; busto e spalla accompagnano. La corsa dell'astina resta 8 cm, quella del modello.
+- **Lanciavernice:** più chino, si appoggia alla spinta, l'arma arretra e trema, il serbatoio dondola. In tavola è già chino e non si piega di più. La lattina fucsia staccata è il serbatoio vecchio che si butta in ricarica: è voluto. Il getto non si vede perché manca ancora `vernice.js` di furto-auto.
+- **Cambio arma:** la mano porta la vecchia sopra la spalla e giù nello zaino, poi ne tira fuori la nuova. Non si spara nei primi 0,6 s.
+- `bestie()` e il raggio dei colpi leggono anche `mondo.uccelli` (`lista`, `mira`), quando ci sarà. Non provato: `uccelli.js` non è ancora su main.
+- **Portato su main: c9a7f620.** Visto in partita sul Mac a piedi, sugli sci e in tavola: pompa, mitraglietta, lanciavernice e cambio pompa → caccia. Le altre armi solo nelle prove senza browser. Il rinculo del corpo con la mitraglietta si legge ancora poco.
+- **A oggetti:** `cortina.js` è arrivato su main con le superfici e la sua prova `fumo-nascosto` non passa: a 8 s da dentro restano 13–14 strati per punto (limite 12), a 16 s si perde il 14 % di copertura; col seme 3 anche il bordo a 8 s (17 %). La versione di prima passava la prova di allora, che però non aveva il limite sugli strati.

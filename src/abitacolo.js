@@ -1,6 +1,7 @@
 // Dentro le macchine: plancia, volante, sedili, porte e le cose che la gente ci lascia. Le forme e la luce che entra dai vetri le prepara
 // strumenti/abitacoli.mjs; qui c'è il materiale (il sole passa davvero solo dai finestrini), il foglio stampato e chi ha che cosa in macchina.
 import * as THREE from 'three'
+import { rumore, VISSUTO, RILIEVO_VISSUTO } from './vissuto.js'
 import { grana } from './materie-dentro.js'
 
 const caso = (a, b = 0) => { const n = Math.sin(a * 91.7 + b * 47.3) * 24634.6345; return n - Math.floor(n) }
@@ -67,7 +68,7 @@ export const finestre = (d) => ({ parabrezza: { value: new THREE.Vector4(...d.pa
 export function materiaDentro(d, alto, riflessi, uniRiflessi) {
   const m = new THREE.MeshStandardMaterial({ roughness: 0.8, metalness: 0, side: THREE.DoubleSide, userData: { insieme: [1, 0, 0] } /* qui dentro non nevica */ }), u = { ...finestre(d), ...uniRiflessi, stampati: { value: stampati() }, tGrana: { value: grana() } }
   m.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, u)
+    Object.assign(s.uniforms, u, { tRumV: { value: rumore() } })
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
         attribute float che, luce, cosa; attribute vec3 tinta; attribute vec4 abita; // abita: che cose ha, seme, luci accese
         varying vec3 vPd, vTi; varying vec4 vDi; varying vec2 vUd; varying vec3 vAx, vAz; varying float vLu;`)
@@ -82,8 +83,9 @@ export function materiaDentro(d, alto, riflessi, uniRiflessi) {
       .replace('#include <shadowmap_vertex>', `#if defined(USE_SHADOWMAP)\nworldPosition=modelMatrix*instanceMatrix*vec4(transformed.x*.8,${(alto + 0.12).toFixed(3)},transformed.z*.8,1.);\n#endif\n#include <shadowmap_vertex>`)
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
         ${FINESTRE} ${riflessi} uniform sampler2D stampati, tGrana; varying vec3 vPd, vTi; varying vec4 vDi; varying vec2 vUd; varying vec3 vAx, vAz; varying float vLu;
+        ${VISSUTO}
         float aD(vec3 p){ p=fract(p*.3183099+.1); p*=17.; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
-        float nD(vec3 p){ vec3 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(mix(aD(i),aD(i+vec3(1,0,0)),f.x),mix(aD(i+vec3(0,1,0)),aD(i+vec3(1,1,0)),f.x),f.y),mix(mix(aD(i+vec3(0,0,1)),aD(i+vec3(1,0,1)),f.x),mix(aD(i+vec3(0,1,1)),aD(i+vec3(1,1,1)),f.x),f.y),f.z); }`)
+        float nD(vec3 p){ return nV(p); }`)
       .replace('#include <color_fragment>', `float chi=floor(vDi.x+.5), acceso=mod(vDi.w,2.), tipo=floor(vDi.w*.5+.01), lontano=length(vViewPosition), fino=1.-smoothstep(1.2,4.5,lontano), alta_=0., ruv=.72, met=0.; vec3 brilla=vec3(0.), tD=vTi, P1=vPd;
         float sp=nD(P1*31.)*.6+nD(P1*87.)*.4;
         float gp=0., gf=0., fitta=1.; if(chi==0.){ gp=.9; ruv=.60+.08*sp; }
@@ -94,8 +96,11 @@ export function materiaDentro(d, alto, riflessi, uniRiflessi) {
         else if(chi==9.) ruv=.78;
         if(chi==6.){ tD=texture2D(stampati,vUd).rgb; float vs=1.-step(.196,vUd.y), tasti=step(.74,vUd.y)*step(.468,vUd.x); if(vs>.5&&vUd.x<.915){ ruv=.12; brilla=tD*acceso*(vUd.x<.5?.55:vUd.x<.8126?.8:.06); tD*=vUd.x<.5?mix(.55,.3,acceso):mix(.03,.15,acceso); } else if(tasti>.5){ brilla=tD*tD*acceso*.5; ruv=.5; } else ruv=vUd.y>.53?.95:.46; }
         // polvere sui piani, neve sciolta e sale sui tappetini
-        float polvere=smoothstep(.55,.95,abs(dot(normalize(vNormal),cross(vAz,vAx))))*step(.02,vLu); if(chi==0.||chi==2.) { tD=mix(tD,vec3(.3,.29,.27),polvere*(.05+.13*sp*sp)); ruv=mix(ruv,.9,polvere*.35); }
-        if(chi==9.||chi==4.){ float ac=smoothstep(.5,.72,nD(P1*13.+4.)); if(chi==9.) ruv=mix(ruv,.08,ac); tD=mix(tD,tD*.5,ac)+vec3(.11)*smoothstep(.12,.0,abs(nD(P1*13.+4.)-.5))*.5*smoothstep(.55,.4,P1.y); }
+        float polvere=smoothstep(.55,.95,abs(dot(normalize(vNormal),cross(vAz,vAx))))*step(.02,vLu); if((chi==0.||chi==2.)&&fino<=0.) tD=mix(tD,vec3(.3,.29,.27),polvere*.07);
+        float viveV=fino*(1.-step(.995,vLu)), altV=0., pxV=length(fwidth(P1)); if(viveV>0.&&chi!=3.&&chi!=5.&&chi!=6.){ // l'uso di tutti i giorni (vissuto.js): sfuma da lontano insieme alla grana
+          vec3 nV_=normalize(vNormal), aY_=cross(vAz,vAx), nL_=vec3(dot(nV_,vAx),dot(nV_,aY_),dot(nV_,vAz)); if(!gl_FrontFacing) nL_=-nL_; float q_=chi==1.?(tipo>.5&&vDi.y>.5&&vDi.y<1.5?3.:1.):chi==2.||(chi==8.&&tipo>.5&&tipo<1.5)?2.:chi==4.?4.:chi==9.?5.:chi==7.?7.:0.; vec3 cV=tD; float rV=ruv;
+          altV=vissutoV(cV,rV,q_,P1,nL_,q_==0.||q_==2.?max(nL_.y,polvere):abs(nL_.y),smoothstep(.52,.24,P1.y),fino,pxV); tD=mix(tD,cV,viveV); ruv=mix(ruv,rV,viveV); }
+        if((chi==9.||chi==4.)&&viveV<=0.){ float ac=smoothstep(.5,.72,nD(P1*13.+4.)); if(chi==9.) ruv=mix(ruv,.08,ac); tD=mix(tD,tD*.5,ac)+vec3(.11)*smoothstep(.12,.0,abs(nD(P1*13.+4.)-.5))*.5*smoothstep(.55,.4,P1.y); }
         diffuseColor.rgb=tD;`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=ruv;').replace('#include <metalnessmap_fragment>', 'float metalnessFactor=met;')
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
@@ -103,7 +108,8 @@ export function materiaDentro(d, alto, riflessi, uniRiflessi) {
           vec3 aY=cross(vAz,vAx), nC=abs(vec3(dot(normal,vAx),dot(normal,aY),dot(normal,vAz))), dX=dFdx(P1)*12.5*fitta, dY=dFdy(P1)*12.5*fitta, q=P1*12.5*fitta, Tt, Bt; vec4 t;
           if(nC.x>nC.y&&nC.x>nC.z){ t=textureGrad(tGrana,q.zy,dX.zy,dY.zy); Tt=vAz; Bt=aY; } else if(nC.y>nC.z){ t=textureGrad(tGrana,q.xz,dX.xz,dY.xz); Tt=vAx; Bt=vAz; } else { t=textureGrad(tGrana,q.xy,dX.xy,dY.xy); Tt=vAx; Bt=aY; }
           t=t-.5; vec2 k=t.xy*gf+t.zw*gp; normal=normalize(normal+(Tt*k.x+Bt*k.y)*fino); }
-        if(fino>0.&&alta_!=0.){ vec3 sx=dFdx(-vViewPosition), sy=dFdy(-vViewPosition), r1=cross(sy,normal), r2=cross(normal,sx); float de=dot(sx,r1); vec2 dh=vec2(dFdx(alta_),dFdy(alta_)); normal=normalize(abs(de)*normal-sign(de)*(dh.x*r1+dh.y*r2)*fino); }`)
+        if(fino>0.&&alta_!=0.){ vec3 sx=dFdx(-vViewPosition), sy=dFdy(-vViewPosition), r1=cross(sy,normal), r2=cross(normal,sx); float de=dot(sx,r1); vec2 dh=vec2(dFdx(alta_),dFdy(alta_)); normal=normalize(abs(de)*normal-sign(de)*(dh.x*r1+dh.y*r2)*fino); }
+        ${RILIEVO_VISSUTO('altV', 'viveV')}`)
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance+=brilla; if(chi!=6.) totalEmissiveRadiance+=(diffuseColor.rgb+.012)*bagliore(vPd)*acceso;')
       .replace('#include <lights_fragment_maps>', `#include <lights_fragment_maps>\n#if defined( RE_IndirectSpecular )\n if(chi==5.) radiance=specchiata(radiance,geometryViewDir,normal,.02);\n#endif`)
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
@@ -112,7 +118,7 @@ export function materiaDentro(d, alto, riflessi, uniRiflessi) {
           vec3 Lv=directionalLights[0].direction; sole_=passaSole(vPd,vec3(dot(Lv,vAx),dot(Lv,asseY),dot(Lv,vAz)))*smoothstep(.015,.1,vLu)*.78;
         #endif
         float fuori=vLu>.995?1.:0.; /* specchietti e maniglie di fuori: strumenti/abitacoli.mjs */ sole_=mix(sole_,1.,fuori); reflectedLight.directDiffuse*=sole_; reflectedLight.directSpecular*=sole_;
-        float am=mix(min(1.18,vLu*2.5+.15),1.,fuori); reflectedLight.indirectDiffuse*=am; reflectedLight.indirectSpecular*=chi==5.?1.:min(1.,vLu*1.6+.10); }`)
+        float am=mix(min(1.18,vLu*2.3+.26),1.,fuori); reflectedLight.indirectDiffuse*=am*mix(vec3(1.22,1.10,.94),vec3(1.),fuori); /* la luce che rimbalza dentro non è azzurra come il cielo */ reflectedLight.indirectSpecular*=chi==5.?1.:min(1.,vLu*1.6+.10); }`)
   }
-  m.customProgramCacheKey = () => 'abitacolo'; return m
+  m.customProgramCacheKey = () => 'abitacolo-2'; return m
 }
