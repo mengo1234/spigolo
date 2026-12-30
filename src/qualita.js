@@ -72,12 +72,12 @@ export function indovina({ gpu = '', nuclei = 4, memoria = 4, telefono = false, 
   const g = gpu.toLowerCase(), n = (r) => +(g.match(r)?.[1] ?? 0)
   if (/swiftshader|llvmpipe|software|basic render/.test(g)) return taccaDi('leggera', 0.8)
   if (memoria <= 2 || trama < 4096 || nuclei <= 2) return taccaDi('leggera')
-  if (telefono) {
+  if (telefono) { // nessuno parte da Alta: ha tutte le passate, e se il telefono non la regge si scende mentre si scia. Media è già nitida, e chi ha agio sale da solo
     const adreno = n(/adreno[^0-9]*(\d{3,4})/), mali = n(/mali-g(\d{2,3})/)
-    if (adreno >= 740 || /immortalis|apple a1[6-9]|apple a2/.test(g) || mali >= 720) return taccaDi('alta', 0.8)
-    if (adreno >= 640 || mali >= 76 || /powervr|xclipse|apple/.test(g)) return taccaDi('media')
+    if (adreno >= 740 || /immortalis|apple a1[6-9]|apple a2/.test(g) || mali >= 720) return taccaDi('media') // i migliori: tutti i punti di Media
+    if (adreno >= 640 || mali >= 76 || /powervr|xclipse|apple/.test(g)) return taccaDi('media', /dxt|xclipse 9|apple/.test(g) ? 1 : 0.8)
     if (adreno || mali) return taccaDi('leggera')
-    return nuclei >= 8 && memoria >= 8 ? taccaDi('media') : taccaDi('leggera')
+    return nuclei >= 8 && memoria >= 8 ? taccaDi('media', 0.8) : taccaDi('leggera')
   }
   if (/rtx [345]0[6-9]0|radeon rx (6[7-9]|7[6-9]|9\d)\d\d|apple m\d+ (max|ultra)/.test(g)) return taccaDi('estrema', 0.8)
   if (/rtx|radeon rx|apple m[1-9]|arc\(tm\) [ab]\d|gtx 1[0-9]{3}/.test(g)) return taccaDi('ultra', 0.8)
@@ -195,7 +195,7 @@ export class Cronometro {
 /** Che macchina è: solo quello che il browser dice, e resta qui. */
 export function macchina(gl) {
   const e = gl.getExtension('WEBGL_debug_renderer_info'), gpu = String(gl.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : gl.RENDERER) ?? '')
-  return { gpu, nuclei: navigator.hardwareConcurrency ?? 4, memoria: navigator.deviceMemory ?? 8, telefono: navigator.userAgentData?.mobile ?? /android|iphone|ipad|mobile/i.test(navigator.userAgent), apple: /iphone|ipad/i.test(navigator.userAgent), trama: gl.getParameter(gl.MAX_TEXTURE_SIZE) }
+  return { gpu, nuclei: navigator.hardwareConcurrency ?? 4, memoria: navigator.deviceMemory ?? 8, telefono: navigator.userAgentData?.mobile || /android|iphone|ipad|mobile/i.test(navigator.userAgent), apple: /iphone|ipad/i.test(navigator.userAgent), trama: gl.getParameter(gl.MAX_TEXTURE_SIZE) }
 }
 
 /** Lavori lunghi a fette: `await calma()` fra un pezzo e l'altro ridà la mano alla pagina ogni pochi millesimi. */
