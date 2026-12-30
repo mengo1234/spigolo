@@ -7,6 +7,7 @@
 // Due forme possono dividersi gli stessi vertici: buttata una, three.js li cancella dalla scheda e al fotogramma dopo li rimanda su per l'altra. Se la copia non c'è più si passano da scheda a scheda:
 // rileggerli aspettava tutto quello che la scheda aveva in coda, fino a qualche secondo.
 // Si lasciano normali, colori, trame, pesi delle ossa. Le forme mobili, le serie e quelle piccole non si toccano. Sul telefono non si usa: lì la scheda può perdere tutto quando si cambia app, e la copia serve a riprendersi.
+// `resta = true` su un attributo: la sua copia non si lascia andare (i modelli tenuti da parte per rifarne altri, src/copricapi.js).
 //   unaCopia(r) appena fatto il disegnatore, prima che salga qualcosa · COPIA dice quanto si è liberato e chi ha chiesto indietro
 import { BufferAttribute, BufferGeometry, InterleavedBuffer, StaticDrawUsage } from 'three'
 
@@ -44,7 +45,7 @@ export function unaCopia(r, ogni = 1000) {
   }
   const da = BufferGeometry.prototype.setAttribute; BufferGeometry.prototype.setAttribute = function (nome, a) { if (a && (nome === 'position' || nome === 'strato' || nome === 'gobba')) posizioni.add(a.data ?? a); return da.call(this, nome, a) }
   const salita = function () { // la chiama three.js appena mandati i vertici; se non sono passati di qui è un altro disegnatore
-    const u = ultima; ultima = null; if (u === SALITA || u && !u.buffer) return; /* a scheda persa three.js crede di mandare i vertici, ma il posto non c'è */ const v = this.array; if (COPIA.spento || u?.dati !== v || posizioni.has(this) || this.usage !== StaticDrawUsage || this.isInstancedBufferAttribute || v.byteLength < COPIA.minimo || v.byteLength !== v.buffer.byteLength) return
+    const u = ultima; ultima = null; if (u === SALITA || u && !u.buffer) return; /* a scheda persa three.js crede di mandare i vertici, ma il posto non c'è */ const v = this.array; if (COPIA.spento || this.resta || u?.dati !== v || posizioni.has(this) || this.usage !== StaticDrawUsage || this.isInstancedBufferAttribute || v.byteLength < COPIA.minimo || v.byteLength !== v.buffer.byteLength) return
     fila.push({ a: new WeakRef(this), buffer: u.buffer, versione: this.version, t: performance.now() })
   }
   BufferAttribute.prototype.onUploadCallback = InterleavedBuffer.prototype.onUploadCallback = salita
