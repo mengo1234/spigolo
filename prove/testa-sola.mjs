@@ -1,0 +1,15 @@
+// node prove/testa-sola.mjs   Quando entra la testa vera quella cucita sparisce tutta, orecchie comprese, a tutti e due i livelli e in ogni fascia di triangoli; e le orecchie delle due teste stanno nello stesso punto (sotto la lana sono schiacciate, e il punto più largo si sposta: lì si legge e basta). Senza browser.
+import { readFile } from 'node:fs/promises'
+globalThis.fetch = async (u) => { const b = await readFile('public/' + String(u).replace(/^\/+/, '').replace(/^public\//, '')); return { ok: true, status: 200, json: async () => JSON.parse(b), arrayBuffer: async () => b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) } }
+const K = await import('../src/persone-corpo.js'), { vesti } = await import('../src/persone-guardaroba.js'), { fasceDi, senzaViso } = await import('../src/ordine-triangoli.js'), { caricaForme, cuciViso } = await import('../src/visi-cuce.js')
+await K.caricaCorpi(); const F = await caricaForme(), fino = (g) => { let r; do r = g.next(); while (!r.done); return r.value }, GA = !!process.env.GITHUB_ACTIONS; let male = 0
+const dice = (si, t) => { if (!si) male = 1; console.log((GA ? (si ? '::notice::' : '::error::') : '') + (si ? 'ok ' : 'NO ') + t) }, largo = (p, usa) => { let o = [0, 0, 0]; usa((i) => { const x = Math.abs(p[i * 3]); if (p[i * 3 + 1] > 1.58 && x > o[0]) o = [x, p[i * 3 + 1], p[i * 3 + 2]] }); return o }
+for (const [t, s, c] of [['bambino', 9576, false], ['bambino', 9576, true], ['bambino', 4, true], ['bambino', 8, true], ['bambina', 9474, true], ['nonno', 41739, false], ['tirolese', 37273, false], ['sciatore', 8, true]]) {
+  const S = vesti(t, s, { cappello: c }), chi = `${t} ${s}${S.lana ? ' con ' + S.lana : ''}`; if (!S.forma.tratti.ricetta) { dice(true, chi + ' senza ricetta'); continue } let cucita
+  for (const L of [0, 1]) { const g = fino(K.cuciPiano([{ ...S, riga: 0 }], L)), p = g.attributes.position.array, k = g.attributes.chi.array, I = g.index.array, f = fasceDi(g), testa = (i) => Math.floor(k[i * 4 + 3] + .1) % 32 === 8 && p[i * 3 + 1] > 1.60, resta = (da, n) => { let v = 0; for (let i = da; i < da + n; i++) if (testa(I[i])) v++; return v / 3 | 0 }
+    if (!L) cucita = largo(p, (fa) => { for (const i of I) if (testa(i)) fa(i) })
+    const n = (f ?? []).map((q) => resta(q[0], q[3] || q[1])); dice(!!f && senzaViso(g, true) && n.every((v) => v === 0), `${chi}, livello ${L}: triangoli della testa cucita rimasti ${f ? n.join(' ') : 'tutti, non sa nasconderla'} (fasce ${JSON.stringify(f)})`) }
+  const capo = S.capi.find((q) => q.disegno === K.DISEGNO.testa), P = fino(cuciViso(F, { ricetta: S.forma.tratti.ricetta, testa: S.forma.maestra ? 'maestro' : 'tu', forma: S.forma, capo: { n: capo.n, lana: capo.lana, taglia: capo.taglia } })).pos, vera = largo(P, (fa) => { for (let i = 0; i < P.length / 3; i++) fa(i) }), d = Math.hypot(vera[1] - cucita[1], vera[2] - cucita[2]) * 1000
+  dice(!!S.lana || d < 12, `${chi}: orecchio a ${d.toFixed(1)} mm da quello cucito (cucita ${cucita.map((q) => q.toFixed(3))} · vera ${vera.map((q) => q.toFixed(3))}, capo ${capo.n}, maestra ${!!S.forma.maestra})`)
+}
+process.exit(male)
