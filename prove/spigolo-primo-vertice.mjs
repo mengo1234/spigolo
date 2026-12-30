@@ -1,4 +1,4 @@
-// Il primo vertice (src/primo-vertice.js) nel gioco vero, in Ultra: stesso fotogramma fermo con e senza, punto per punto, e quanti ms costa, a coppie. POSTI=festa,paese,bosco,rifugio,ferito  GIRI=10  PORTA, CHROME, ANGOLO, USCITE
+// Il primo vertice (src/primo-vertice.js) nel gioco vero, in Ultra: stesso fotogramma fermo con e senza, punto per punto, e quanti ms costa, a coppie. POSTI=rifugio,festa,paese,bosco,ferito  GIRI=10  PORTA, CHROME, ANGOLO, USCITE
 //   MISURA=1 node …/turno-pc.mjs primo-vertice --minuti 6 -- node prove/spigolo-primo-vertice.mjs dopo      BLOCCHI=6 niente foto: la riga resta com'è per 26 fotogrammi di fila, processore e scheda.
 //   Rossa se l'immagine cambia più di quanto cambia rifacendo la stessa foto.
 import puppeteer from 'puppeteer-core'
@@ -6,7 +6,7 @@ import { spawn } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 const E = process.env; if (process.argv[2] === 'prima') { console.log('qui non c’è un prima'); process.exit(0) }
-const U = `${E.USCITE ?? 'prove/uscite/spigolo'}/primo-vertice`, PORTA = (E.PORTA ??= '5447'), POSTI = (E.POSTI ?? 'festa,paese,bosco,rifugio,ferito').split(','), T0 = Date.now(), TETTO = +(E.TETTO ?? 3000) * 1000, dormi = (ms) => new Promise((f) => setTimeout(f, ms)); mkdirSync(U, { recursive: true })
+const U = `${E.USCITE ?? 'prove/uscite/spigolo'}/primo-vertice`, PORTA = (E.PORTA ??= '5447'), POSTI = (E.POSTI ?? 'rifugio,festa,paese,bosco,ferito').split(','), T0 = Date.now(), TETTO = +(E.TETTO ?? 3000) * 1000, dormi = (ms) => new Promise((f) => setTimeout(f, ms)); mkdirSync(U, { recursive: true })
 E.SPIA = '9347'; E.MISURA = '1920x1080'; E.LIVELLO = E.APRE = 'ultra'; E.SU = 'spento'; E.APERTURA ??= '700'; E.ANGOLO ??= 'd3d11'; const dice = (...q) => console.log(((Date.now() - T0) / 1000).toFixed(0).padStart(5), ...q), esiti = []; let V = null, G = null, b = null, male = 0
 try {
   if (!await fetch(`http://127.0.0.1:${PORTA}/`).then((r) => r.ok, () => false)) { const vite = ['node_modules/vite/bin/vite.js', '../../../node_modules/vite/bin/vite.js'].find((f) => existsSync(f)); V = spawn(process.execPath, [vite, '--host', '127.0.0.1', '--port', PORTA, '--strictPort', '--config', 'prove/vite45.config.js'], { stdio: 'ignore' }); for (let k = 0; k < 60 && !await fetch(`http://127.0.0.1:${PORTA}/`).then((r) => r.ok, () => false); k++) await dormi(500) }

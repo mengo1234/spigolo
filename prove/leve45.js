@@ -18,7 +18,7 @@ export async function congela(n, massimo = 30000) {
 }
 export function scongela() { fermata?.(); fermata = null }
 
-const aspetta = async (q) => { const G = gl(), t = performance.now(); while (!G.getQueryParameter(q, G.QUERY_RESULT_AVAILABLE)) { if (performance.now() - t > 90000) throw Error('cronometro fermo'); await dormi(1) } if (performance.now() - t > 1000) (globalThis.__attese45 ??= []).push(Math.round(performance.now() - t)); const v = G.getParameter(X.GPU_DISJOINT_EXT) ? 0 : G.getQueryParameter(q, G.QUERY_RESULT) / 1e6; G.deleteQuery(q); return v }
+const aspetta = async (q) => { const G = gl(), t = performance.now(); while (!G.getQueryParameter(q, G.QUERY_RESULT_AVAILABLE)) { if (G.isContextLost()) throw Error('scheda persa'); if (performance.now() - t > 90000) throw Error('cronometro fermo'); await dormi(1) } if (performance.now() - t > 1000) (globalThis.__attese45 ??= []).push(Math.round(performance.now() - t)); const v = G.getParameter(X.GPU_DISJOINT_EXT) ? 0 : G.getQueryParameter(q, G.QUERY_RESULT) / 1e6; G.deleteQuery(q); return v }
 /** `ritrae` da sola ha la guardia spenta (la accende `disegna`, src/scena.js): un programma non pronto si cuoceva a metà disegno e fermava tutto, anche un minuto e mezzo. Qui la guardia lavora come in partita. */
 const guardata = (f) => { const S = s(), A = S.guardia; A.ora = S.modo === 'libero' ? S.scenaAp : S.s; A.viva = A.accesa = true; try { return f() } finally { A.viva = false } }, avanti = () => { const A = s().guardia; A.finisci(1); A.passo(1) }, ritrai = () => { guardata(() => s().ritrae()); avanti() }
 async function quadro() {
