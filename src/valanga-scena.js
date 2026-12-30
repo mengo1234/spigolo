@@ -215,7 +215,7 @@ export class ScenaValanga {
   regia(d, pos, mira) {
     const R = this.R, C = this.C, v = R && !d.caduta && (R.lavoro || ['scavata', 'viva', 'salva'].includes(R.stato)) && Math.hypot(d.x - R.x, d.z - R.z) < 2.6 ? { x: R.x, z: R.z } : this.L?.parla && C?.visibile ? C : null, ora = this.t, dt = limita(ora - (this.tCam ?? ora), 0, 0.1); this.tCam = ora
     if (v) this.verso = { x: v.x, z: v.z }; this.cam = limita((this.cam ?? 0) + (v ? dt : -dt) / 1.1, 0, 1); if (!this.cam || !this.verso) return; const k = this.cam * this.cam * (3 - 2 * this.cam), q = this.verso, ax = q.x - d.x, az = q.z - d.z, l = Math.hypot(ax, az) || 1, mx = d.x + ax * 0.55, mz = d.z + az * 0.55, y = d.y ?? this.M.altezza(d.x, d.z)
-    const via = this.R ? 3.3 : 4.3, x = mx - az / l * via - ax / l * 0.5, z = mz + ax / l * via - az / l * 0.5, h = Math.max(y + 1.55, this.M.altezza(x, z) + this.S.sopra(x, z) + 1.1); pos.x += (x - pos.x) * k; pos.z += (z - pos.z) * k; pos.y += (h - pos.y) * k; mira.x += (mx - mira.x) * k; mira.z += (mz - mira.z) * k; mira.y += (y + (this.R ? 0.75 : 1.2) - mira.y) * k
+    const via = this.R ? 3.9 : 5.1, x = mx - az / l * via - ax / l * 0.5, z = mz + ax / l * via - az / l * 0.5, h = Math.max(y + 1.55, this.M.altezza(x, z) + this.S.sopra(x, z) + 1.1); pos.x += (x - pos.x) * k; pos.z += (z - pos.z) * k; pos.y += (h - pos.y) * k; mira.x += (mx - mira.x) * k; mira.z += (mz - mira.z) * k; mira.y += (y + (this.R ? 0.75 : 1.2) - mira.y) * k
   }
   /** A ogni quadro, dopo la posa: il cuscino addosso e la sonda che resta piantata. */
   fotogramma() {
