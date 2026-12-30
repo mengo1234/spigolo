@@ -8,3 +8,11 @@
 - Casco: le teste vere hanno il cranio più alto e in cima al casco usciva una macchia di 2-4 mm. Ai bambini di pista la testa ora porta `lana: 'casco'` e il cranio rientra: almeno 5 mm sotto il guscio, visto in foto.
 - Età e statura stanno in `src/anni-bambini.js`, che non importa niente: prima le importazioni facevano un giro.
 - Resta: i due visi più simili distano meno di 1 mm (`visi-mischiati-conti` rossa per bambino e bambina).
+
+## 30 dicembre: più bambini e più diversi
+- Proporzioni dell'età più forti fino a nove anni: mandibola più stretta, naso più in dentro e all'insù. Collo, braccia e spalle più sottili (`deforma`, solo chi è bambino).
+- Tratti più ampi e «piccolo» che varia da uno all'altro: `visi-mischiati-conti` verde per bambino e bambina, soglia di 1 mm non toccata.
+- Sei umori: contento, ride, curioso, infreddolito, concentrato, serio. `a.riposo` ora accetta anche `riso`, `apri`, `tonda`, `ira`.
+- Fronte: ciocche corte più su, e nell'ombra ne conta una su tre (solo bambini, solo davanti).
+- Casco: trecce, code e capelli lunghi delle bambine escono da sotto; i lunghi passano dietro i cuscini. Chi li ha non porta il cappuccio della giacca.
+- Le spalle fino a nove anni stanno al minimo vero, 18,4% della statura: più strette (15,8%) `figure-misure` le boccia. Quella prova resta rossa per 115 teste di adulti, uguali anche prima di queste modifiche.
