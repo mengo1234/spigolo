@@ -60,7 +60,7 @@ try {
     }
     else if (che === 'costi') { // dove vanno i ms di un livello: processore per funzione, scheda a fette. Si ferma quando il tempo del turno sta per finire
       await p.evaluate(async (l) => { __giro.regola(l, 'spento'); __s.scena.dimensiona() }, arg); await dormi(3000); await cd.send('Profiler.enable'); await cd.send('Profiler.setSamplingInterval', { interval: 500 })
-      for (const n of POSTI) {
+      for (const n of (E.COSTI ?? POSTI.join(',')).split(',')) {
         if (Date.now() - T0 > +(E.TETTO ?? 640) * 1000) { console.log('■ tempo finito prima di', n); break }
         await p.evaluate((q) => __giro.vai(q), n); await dormi(5000); await cd.send('Profiler.start'); const q = await p.evaluate(() => __giro.conta(6)), { profile: P } = await cd.send('Profiler.stop'), N = new Map(P.nodes.map((o) => [o.id, o])), su = new Map(), F = {}, U = {}; for (const o of P.nodes) for (const f of o.children ?? []) su.set(f, o.id)
         const chi = (o) => `${o.callFrame.functionName || '(senza nome)'} ${o.callFrame.url.split('/').pop().split('?')[0]}:${o.callFrame.lineNumber + 1}`; P.samples.forEach((id, i) => { const ms = P.timeDeltas[i] / 1000 / q.length, visti = new Set(); F[chi(N.get(id))] = (F[chi(N.get(id))] ?? 0) + ms; for (let k = id; k; k = su.get(k)) { const c = chi(N.get(k)); if (!visti.has(c)) { visti.add(c); U[c] = (U[c] ?? 0) + ms } } })
