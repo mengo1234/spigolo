@@ -31,21 +31,21 @@ export function chiaveDi(m) {
 const sagoma = (o) => { if (o.isInstancedMesh || o.isSkinnedMesh || o.isBatchedMesh || !o.isMesh || o.geometry.morphAttributes.position) return o; const g = new BufferGeometry(); for (const [n, a] of Object.entries(o.geometry.attributes)) g.setAttribute(n, new BufferAttribute(new Float32Array(a.itemSize), a.itemSize)); const q = new Mesh(g); q.receiveShadow = o.receiveShadow; return q }
 /**
  * Materiali che cambiano programma mentre si vedono (la gente: dallo svelto all'intero). Prima si prepara il programma nuovo, su una gemella per materiale e per tutti i modi in cui è stato disegnato fin qui (specie di maglia, scena, schermo o immagine);
- * solo quando ci sono tutti si chiama passa(). Preparandone uno solo, gli altri nascevano a metà disegno e la pagina restava ferma finché non erano pronti (misurato: 125 s). Se la scheda si perde si ricomincia.
+ * solo quando ci sono tutti si chiama passa(). Preparandone uno solo, gli altri nascevano a metà disegno e la pagina restava ferma finché non erano pronti (misurato: 125 s). Se la scheda si perde si ricomincia. Se dopo il primo giro completo continuano ad arrivare modi nuovi, passati `tetto` millisecondi si passa con quelli pronti: gli altri li prepara la guardia, saltando qualche quadro, senza fermare nessuno.
  * @param materiali () => quelli vivi adesso; @param gemella (m) => una copia col programma nuovo; @returns le gemelle: vanno tenute finché servono i loro programmi. null se smetti() ha detto basta.
  */
-export async function cambiaInsieme(materiali, gemella, passa, smetti = () => false) {
-  const G = una, F = new Map(), butta = () => { for (const q of F.values()) q.g.dispose(); F.clear() }, dorme = (ms) => new Promise((si) => setTimeout(si, ms)); if (!G) { passa(); return [] }
+export async function cambiaInsieme(materiali, gemella, passa, smetti = () => false, tetto = 20000) {
+  let primo = null; const G = una, F = new Map(), butta = () => { for (const q of F.values()) q.g.dispose(); F.clear() }, dorme = (ms) => new Promise((si) => setTimeout(si, ms)); if (!G) { passa(); return [] }
   for (let scheda = G.stati; ;) {
     if (smetti()) { butta(); return null }
     if (G.persa) { await dorme(250); continue }
-    if (scheda !== G.stati) { butta(); scheda = G.stati }
+    if (scheda !== G.stati) { butta(); scheda = G.stati; primo = null }
+    const passaCon = (L) => { passa(); for (const [m, k] of L) G.stato(m).set(k, 2); return [...F.values()].map((f) => f.g) }; if (primo && !primo.da && primo.P.every((p) => p.isReady())) primo.da = performance.now(); if (primo?.da && performance.now() - primo.da > tetto) return passaCon(primo.L)
     const manca = []; for (const m of materiali()) for (const [k, q] of G.stati.get(m)?.usi ?? []) if (!F.get(m)?.fatti.has(k)) manca.push([m, k, q])
     if (manca.length) { for (const [m, k, q] of manca) await G.quando(() => { let f = F.get(m); if (!f) F.set(m, (f = { g: gemella(m), fatti: new Map() })); f.fatti.set(k, G.cuoci(f.g, q) ? q.k : -1) }); continue }
-    const P = [...new Set([...F.values()].flatMap((f) => [...G.r.properties.get(f.g).programs?.values() ?? []]))]; if (P.some((p) => !p.isReady())) { await dorme(60); continue }
+    const P = [...new Set([...F.values()].flatMap((f) => [...G.r.properties.get(f.g).programs?.values() ?? []]))], L = [...F].flatMap(([m, f]) => [...f.fatti.values()].map((k) => [m, k])); primo ??= { P, L, da: 0 }; if (P.some((p) => !p.isReady())) { await dorme(60); continue }
     const p = P.find((p) => !G.finiti.has(p)); if (p) { await G.quando(() => { p.getUniforms(); p.getAttributes(); G.finiti.add(p) }); continue }
-    passa(); for (const [m, f] of F) { const S = G.stato(m); for (const k of f.fatti.values()) S.set(k, 2) }
-    return [...F.values()].map((f) => f.g)
+    return passaCon(L)
   }
 }
 const FUORI = 1 << 30, LATO = 28, NUOVI = 5
