@@ -172,7 +172,7 @@ class Testa {
   }
   livello(l) { if (l !== this.L) { this.L = l; this.g.setIndex(F.idx[l]) } }
   prende(q) {
-    this.chi = q.chi; this.q = q; this.spec = q.spec; this.tempi = { chiesta: performance.now() }; this.pronta = false; this.via = false; this.entra = 0; this.o.visible = false; const { spec } = q, capo = spec.capi.find((c) => c.disegno === K.DISEGNO.testa), sarta = visoFuori({ ricetta: spec.forma.tratti.ricetta, testa: spec.forma.maestra ? 'maestro' : 'tu', forma: spec.forma, capo: { n: capo.n, lana: capo.lana, taglia: capo.taglia } }); this.sarta = sarta; this.ferma = false
+    this.chi = q.chi; this.q = q; this.spec = q.spec; this.tempi = { chiesta: performance.now() }; this.pronta = false; this.via = false; this.entra = 0; this.o.visible = false; const { spec } = q, capo = spec.capi.find((c) => c.disegno === K.DISEGNO.testa), sarta = visoFuori({ ricetta: spec.forma.tratti.ricetta, testa: spec.forma.maestra ? 'maestro' : 'tu', forma: spec.forma, capo: { n: capo.n, lana: capo.lana, taglia: capo.taglia, entra: K.colloEntra(spec.forma, spec.capi) } }); this.sarta = sarta; this.ferma = false
   }
   /** Il lavoro del sarto, a pezzetti se l'operaio non c'è. */
   cuce(ms) {

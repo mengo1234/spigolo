@@ -225,7 +225,7 @@ export function* cuciPiano(persone, livello) {
   let nv = 0, ni = 0; const presi = new Map(), serve = (c) => (c.da ?? 0) <= livello; for (const { capi } of persone) for (const c of capi) if (serve(c) && TAGLI[c.n] && !(livello > 1 && BARBE.includes(c.n))) { if (!c.prima) yield* taglioPiano(c.n, livello, c.testa, c.seme); else if (livello < 2 || c.n !== 'ricci') yield* taglioDonna(c.n, livello, c.testa, c.seme, c.prima > 1) } for (const { capi } of persone) for (const c of capi) if (serve(c)) { const l = SARTO ? inOrdine(prendi1(c, livello)) : prendi1(c, livello); presi.set(c, l); nv += l.n; ni += l.m }
   const corti = SARTO && !livello && persone.length === 1 && raffinato() ? [...FASCE_MM, Infinity].map(() => []) : null // l'ultimo è per l'ombra
   const pos = new Float32Array(nv * 3), nor = new Int8Array(nv * 4), chi = new Uint8Array(nv * 4), uv = new Uint16Array(nv * 2), oss = new Uint8Array(nv * 4), pes = new Uint8Array(nv * 4), idx = nv > 65535 ? new Uint32Array(ni) : new Uint16Array(ni), p = [0, 0, 0], sc = D.scala / 32767; let v = 0, i = 0
-  for (const { capi, forma: sua, riga } of persone) { const sopra = Math.max(0, ...capi.map(c => CADE[c.n] ?? 0)); const entra = sua && (sua.donna > .5 || sua.vecchio) && !sua.bambino && !capi.some((c) => c.n === 'busto'); for (const c of capi) {
+  for (const { capi, forma: sua, riga } of persone) { const sopra = Math.max(0, ...capi.map(c => CADE[c.n] ?? 0)); const entra = colloEntra(sua, capi); for (const c of capi) {
     const nome = c.come ?? c.n, forma0 = sua?.donna && (CADE[nome] || c.n === 'dirndl' || nome === 'calzoni' && sopra) ? { ...sua, cade: CADE[nome], gonna: c.n === 'dirndl', sotto: nome === 'calzoni' ? sopra : 0 } : sua?.donna && sopra && c.posto === POSTO.capelli ? { ...sua, cade: sopra } /* trecce e ciocche lunghe si appoggiano alla giacca, non al corpo che c'è sotto: se no restano per aria */ : sua, forma = PENDE[nome] && (sua?.pancia || sua?.robusto > 0) ? { ...forma0, pende: PENDE[nome] } : forma0
     if (!serve(c)) continue
     const z = presi.get(c), { v0, n, i0, m } = z, B = z, st = c.sfila && c.stringi && livello > 1 ? [1.440, 1.372, -.034] /* da lontano i triangoli sono grandi: la pelle bucava la camicetta */ : c.stringi, sp = m && c.posto !== POSTO.capelli && c.posto !== POSTO.barba && c.posto !== POSTO.scarponi && !globalThis.STOFFA_PRIMA ? yield* pesiSpalla(z, sc, JS, c.n === 'busto' || c.n === 'braccia', VESTE.test(c.n) && livello < 3 ? yield* distendiPiano(z, sc, RIPOSO, INDICE) : null) : null
@@ -239,7 +239,7 @@ export function* cuciPiano(persone, livello) {
       if (c.alto && p[1] > .17) { const k = Math.min(1, (p[1] - .17) / .12); p[1] += .085 * k; p[2] += .010 * k; if (c.n === 'scarponi') { const a = Math.sign(p[0]) * .113; p[0] = a + (p[0] - a) * (1 + .26 * k); p[2] = -.004 + (p[2] + .004) * (1 + .20 * k) } }   // a gambe scoperte si vede il gambetto intero, fino a metà polpaccio
       if (c.cala && p[2] < -.088 && p[1] < 1.80) { const k = S(-.088, -.112, p[2]); p[1] -= .055 * k; p[2] += .040 * k }   // sotto il berretto la coda esce più in basso, alla nuca
       if (livello && c.n === 'busto' && p[1] > 1.524) { p[1] += .004 + .020 * livello; p[0] *= .92; p[2] = -.004 + (p[2] + .004) * .92 }   // oltre i pochi metri il collo della testa è tagliato più su: questo gli entra dentro, se no alla nuca resta una fessura
-      if (entra && c.disegno === DISEGNO.testa && p[1] < 1.575) { const k = S(1.575, 1.530, p[1]); p[1] -= .042 * k; p[0] *= 1 - .05 * k; p[2] = -.01 + (p[2] + .01) * (1 - .05 * k); if (p[2] > 0) p[2] -= .0185 * k * Math.exp(-((p[0] / .030) ** 2)) } // il collo entra nella maglia: finiva un centimetro sopra l'orlo e alla nuca si vedeva il vuoto
+      if (entra && c.disegno === DISEGNO.testa) nellaMaglia(p) // il collo entra nella maglia: finiva un centimetro sopra l'orlo e alla nuca si vedeva il vuoto
       let freno = 0
       if (c.lungo) allunga(p, c.lungo)
       if (c.disegno === DISEGNO.ciocche && !c.lana && c.testa && !c.prima) gonfia(p, c.n, c.testa, c.seme ?? 0, c.vol)
@@ -276,6 +276,9 @@ export function* cuciPiano(persone, livello) {
   return maglia({ pos, nor, chi, uv, oss, pes, idx: tutti, fasce })
 }
 /** I triangoli del viso vanno in fondo al loro elenco: quando arriva la testa da vicino (visi-vicini.js) basta disegnarne meno. Il collo resta. Torna quanti indici restano senza il viso. */
+/** Donne e anziani vestiti: il collo scende e si stringe per entrare nella maglia. Lo fa anche la testa da vicino (visi-cuce.js), o le resta attorno un anello. */
+export const colloEntra = (f, capi) => !!f && (f.donna > .5 || !!f.vecchio) && !f.bambino && !capi.some((c) => c.n === 'busto')
+export function nellaMaglia(p) { if (p[1] >= 1.575) return; const k = S(1.575, 1.530, p[1]); p[1] -= .042 * k; p[0] *= 1 - .05 * k; p[2] = -.01 + (p[2] + .01) * (1 - .05 * k); if (p[2] > 0) p[2] -= .0185 * k * Math.exp(-((p[0] / .030) ** 2)) }
 /** Quanto scende (m) il collo di questa persona rispetto al modello: i bambini quattro o cinque centimetri. */
 export const colloGiu = (f) => { const p = [0, 1.522, 0]; deforma(p, f); return p[1] - 1.522 }
 function testaInFondo(I, da, n, pos, chi, f) { // sulla nuca la testa nuova comincia più in alto, e il collo la segue
