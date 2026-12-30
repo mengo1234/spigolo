@@ -43,9 +43,9 @@ const ansa = (R, r, x, y) => new THREE.TorusGeometry(R, r, 6, 14, PI * 1.05).rot
 /** Caschi, mascherine e occhiali sono quelli di src/caschi.js, girati verso +z e portati sulla testa della gente (la differenza fra le due è 4 mm). */
 const testa = (...gruppi) => gruppi.flatMap((G) => { const l = []; G.traverse((o) => { if (o.isMesh) l.push([o.geometry.clone().rotateY(PI).translate(0, .004, -.004), o.material, 0, true]) }); return l })
 /** Il collo qui è nudo: il cinturino si chiude sotto il mento. */
-const vestito = (tipo, colori, o, co, dove = 'occhi', misura = 'media') => Object.assign((d) => testa(casco(tipo, { mento: [0, -.148, -.058], ...colori }, d), occhiali(o, co, d, { casco: tipo, dove, misura })), { calza: () => dove === 'occhi' ? impronta(o, { casco: tipo, misura }) : null, capo: { casco: { tipo, colori }, occhiali: { tipo: o, colori: co, dove } } }) // capo: le stesse cose a parole, per chi le porta via (refurtiva.js)
+const vestito = (tipo, colori, o, co, dove = 'occhi', misura = 'media') => Object.assign((d) => testa(casco(tipo, { mento: [0, -.148, -.058], ...colori }, d), occhiali(o, co, d, { casco: tipo, dove, misura })), { piano: function* (d) { const a = casco(tipo, { mento: [0, -.148, -.058], ...colori }, d); yield; const b = occhiali(o, co, d, { casco: tipo, dove, misura }); yield; return testa(a, b) }, calza: () => dove === 'occhi' ? impronta(o, { casco: tipo, misura }) : null, capo: { casco: { tipo, colori }, occhiali: { tipo: o, colori: co, dove } } }) // capo: le stesse cose a parole, per chi le porta via (refurtiva.js)
 /** Quello che alle feste si infila sopra il casco (src/copricapi.js): corna, pompon, punte. La corona pesa troppo per una folla. */
-const buffo = (sopra, ...q) => { const V = vestito(...q); return Object.assign((d) => [...V(d), ...testa(copricapo(sopra, d + 1))], { calza: V.calza, capo: V.capo }) }
+const buffo = (sopra, ...q) => { const V = vestito(...q); return Object.assign((d) => [...V(d), ...testa(copricapo(sopra, d + 1))], { piano: function* (d) { const l = yield* V.piano(d); yield; return [...l, ...testa(copricapo(sopra, d + 1))] }, calza: V.calza, capo: V.capo }) }
 /** Berretti e fasce di src/berretti.js: qui si scelgono solo i colori. */
 const maglia = (tipo, base, secondo, terzo, seme = 1) => Object.assign((d) => testa(cappello(tipo, { base, secondo, terzo, seme }, d)), { piano: function* (d) { const G = yield* cappelloPiano(tipo, { base, secondo, terzo, seme }, d); yield; return testa(G) } })
 /** Le mascherine alzate sui berretti: una per ogni berretto di lana, col modello e i colori suoi. 'mascherina3' va sopra 'berretto3m', che è lo stesso berretto schiacciato lì sotto. */
@@ -137,7 +137,7 @@ export const ADDOSSO = {
   casco6: vestito('bimbo', { base: '#e8578a', riga: '#eef1f4', finitura: 'lucida', seme: 24 }, 'cilindro', { fascia: '#f1f3f5', scritta: '#16191e', filo: '#e8578a' }, 'occhi', 'bimbo'),
   ...Object.fromEntries(Object.entries(LANE).map(([n, q]) => [n, maglia(...q)])),
   mascherina: (d) => testa(alzata(0, d)),
-  ...Object.fromEntries(Object.keys(LANE).filter((n) => /^berretto\d+$/.test(n)).flatMap((k) => { const n = +k.slice(8), [tipo, base, secondo, terzo, seme = 1] = LANE[k]; return [['mascherina' + n, (d) => testa(alzata(n, d))], [k + 'm', (d) => testa(premi(cappello(tipo, { base, secondo, terzo, seme }, d), alzata(n, 2)))]] })),
+  ...Object.fromEntries(Object.keys(LANE).filter((n) => /^berretto\d+$/.test(n)).flatMap((k) => { const n = +k.slice(8), [tipo, base, secondo, terzo, seme = 1] = LANE[k]; return [['mascherina' + n, (d) => testa(alzata(n, d))], [k + 'm', Object.assign((d) => testa(premi(cappello(tipo, { base, secondo, terzo, seme }, d), alzata(n, 2))), { piano: function* (d) { const b = cappello(tipo, { base, secondo, terzo, seme }, d); yield; const m = alzata(n, 2); yield; return testa(premi(b, m)) } })]] })),
   sole0: (d) => testa(occhiali('sportivi', { telaio: '#15171a' }, d, { casco: null })), sole1: (d) => testa(occhiali('ghiacciaio', { telaio: '#7a4a22' }, d, { casco: null })),
   sole2: (d) => testa(occhiali('classici', { telaio: '#15171a' }, d, { casco: null })), sole3: (d) => testa(occhiali('classici', { telaio: '#6b3f1c', lente: { colori: ['#9a6a2c', '#c08a3e', '#e0b264'], fondo: '#3a2008' } }, d, { casco: null })),
 }
@@ -224,7 +224,7 @@ export class Cose {
     }
     const gruppi = new Map(), T = ADDOSSO[tipo], vicina = vicine[tipo], carica = modelloVicino(tipo)
     const pezzi = banda => T ? T(this.fini[banda]) : !banda && vicina ? vicina() : FORME[tipo === 'giacca1L' ? 'giacca1' : tipo]()
-    const conBanda = function* (banda) { return (T?.piano ? yield* T.piano(this.fini[banda]) : pezzi(banda)).map(q => [q[0], q[1], q[2], q[3], banda]) }.bind(this)
+    const conBanda = function* (banda) { return (T?.piano ? yield* T.piano(this.fini[banda]) : !T && !banda && vicina?.piano ? yield* vicina.piano() : pezzi(banda)).map(q => [q[0], q[1], q[2], q[3], banda]) }.bind(this)
     const parti = []; if (T || vicina) { parti.push(...yield* conBanda(0)); yield; parti.push(...yield* conBanda(1)); yield } else parti.push(...(carica ? yield* conBanda(1) : pezzi()))
     if ((v = this.vasche.get(tipo))) return v // nel frattempo è servita a qualcun altro, che l'ha finita subito
     if (T?.calza) for (const [g, m] of parti) if (!g.attributes.spugna && parti.some(([q, n]) => n === m && q.attributes.spugna)) g.setAttribute('spugna', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 3), 3)) // casco e maschera restano una maglia sola
@@ -262,6 +262,12 @@ export class Cose {
   }
   /** Un cappello compare tutto insieme: finché manca un pezzo alla scheda grafica non se ne vede nessuno, se no il pennacchio galleggia sopra la testa. */
   accendi(v) { v.tarda = false; for (const { o, banda } of v.maglie) { o.visible = banda === undefined ? v.accesi > 0 : v.bande[banda] > 0; if (o.visible && v.addosso && !pronto(v, banda)) { o.visible = false; v.tarda = true } } }
+  /** Si vede davvero, se la si tiene in mano? Finché la scheda grafica prepara la sua forma no: chi la porta tiene le braccia lungo i fianchi, non la posa vuota. */
+  siVede(h) {
+    if (!h) return false; if (h.pronta) return true; const banda = h.v.inAttesa ? 1 : h.banda; let si = true
+    for (const { o, banda: b } of h.v.maglie) if ((b === undefined || banda === undefined || b === banda) && !disegnabile(o)) si = false
+    return (h.pronta = si)
+  }
   /** La scheda lo sa disegnare, da vicino o nella forma leggera? */
   siDisegna(h) { return [0, 1, undefined].some((b) => h.v.maglie.some((q) => q.banda === b) && pronto(h.v, b)) }
   nascondi(h) { if (!h.visto) return; h.visto = false; h.v.accesi--; h.v.bande[h.banda]--; this.accendi(h.v); for (const { o } of h.v.maglie) { o.setMatrixAt(h.i, ZERO); o.instanceMatrix.needsUpdate = true } }

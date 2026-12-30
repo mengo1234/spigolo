@@ -10,8 +10,8 @@ const NEVE_CHE_CADE = 24000 // al livello più alto
 const L = 22 // il cubo di fiocchi che ti segue, metri di lato
 
 export class Meteo {
-  constructor(scena, sole, spruzzi, mondo, n = 420, quota = null) { // quota: la montagna aperta ha il vento vero, src/vento.js
-    this.vento = quota && new Vento(scena, sole, spruzzi, mondo, quota)
+  constructor(scena, sole, spruzzi, mondo, n = 420, quota = null, nodo = quota) { // quota: la montagna aperta ha il vento vero, src/vento.js
+    this.vento = quota && new Vento(scena, sole, spruzzi, mondo, quota, nodo)
     this.fiocchi = quota && new Fiocchi(scena, NEVE_CHE_CADE) // quando nevica davvero: src/nevicata.js
     this.sp = spruzzi; this.mondo = mondo; this.prima = null; this.vel = new THREE.Vector3(); this.folata = 2; this.durata = 0
     const g = new THREE.InstancedBufferGeometry()

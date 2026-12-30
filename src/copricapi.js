@@ -279,6 +279,6 @@ const fatti = new Map()
 /** Il copricapo pronto da appendere alla testa, sopra il casco. dettaglio: 0 tutto, 1 e 2 meno pelo e meno facce. */
 export function copricapo(id, dettaglio = 0) {
   const k = `${id}:${dettaglio}`; let G = fatti.get(k)
-  if (!G) { G = new THREE.Group(); COPRICAPI[id](G, dettaglio); G.traverse((o) => { o.userData.finito = true }); Object.assign(G.userData, { id, dettaglio, finito: true }); fatti.set(k, G) }
+  if (!G) { G = new THREE.Group(); COPRICAPI[id](G, dettaglio); G.traverse((o) => { o.userData.finito = true; for (const a of Object.values(o.geometry?.attributes ?? {})) a.resta = true /* se ne fanno altre copie: rileggerla dalla scheda fermava il gioco anche tre secondi (una-copia.js) */ }); Object.assign(G.userData, { id, dettaglio, finito: true }); fatti.set(k, G) }
   return G
 }

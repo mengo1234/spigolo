@@ -39,6 +39,16 @@ export const SOSTANZE = Object.fromEntries(Object.entries(TAVOLA).map(([k, v]) =
 export const TAGLIA = Object.values(TAVOLA).map((v) => v[1])
 /** Segni sui vertici: tinta e stampa di ogni esemplare di una serie, piede che segue la pendenza, scritta incisa, punta arancione. */
 export const TINTA = 1, STAMPA = 2, SUOLO = 4, INCISO = 8, CIMA = 16
+/** Una stampa sola tinta in tre colori diversi per ogni persona: la tela dice dove va il fondo (rosso), la scritta (verde) e il filo (blu), e nell'alfa la trama della stoffa. I colori stanno sui vertici, scritti da Banco.con({ tre }) in posti che lì non servono:
+ *  fondo in color, scritta in grana.w, filo in vento. Così una fascia di colore nuovo non chiede un'altra stampa. */
+export const TRE = 32, FILATO = 0.86
+/** Disegna una stampa a tre tinte: disegna(x, w, h) usa i colori fondo, segno, filo; poi la trama: strisce verticali larghe un punto, ogni `passo` punti, scure e chiare a turno. */
+export const treTinte = (chiave, w, h, disegna, { passo = 2, scuro = 0.13, chiaro = 0.05 } = {}) => tipografia().zona(chiave, w, h, (x) => {
+  disegna(x, w, h, { fondo: '#ff0000', segno: '#00ff00', filo: '#0000ff' })
+  x.globalCompositeOperation = 'destination-out'; const via = (a) => { x.fillStyle = `rgba(0,0,0,${1 - a})` }
+  for (let i = 0, k = 0; i < w; i += passo, k++) { via(k % 2 ? FILATO * (1 - scuro) : FILATO + (1 - FILATO) * chiaro / 0.12); x.fillRect(i, 0, 1, h); if (passo > 1) { via(FILATO); x.fillRect(i + 1, 0, passo - 1, h) } }
+  x.globalCompositeOperation = 'source-over'
+})
 const V2 = (k, n) => `const ${n}[16]=float[16](${Object.values(TAVOLA).map((v) => v[k].toFixed(3)).join(',')});`
 
 let _trame = null
@@ -118,13 +128,15 @@ export function sostanza({ serie = false, pieghe = false, forte = 1, addosso = n
         vec3 curva(vec3 p, vec2 a, vec2 f){ if(p.y<.05) return p; float y=p.y-.05; a=inarca(a,f,p.y); float g=length(a); if(g<.001) return p; vec2 d=a/g; return vec3(p.x+d.x*sin(g)*y,.05+cos(g)*y,p.z+d.y*sin(g)*y); }
       #endif
       varying vec3 vNm, vPm; varying vec4 vGr; flat varying float vSo; varying vec2 vOnda;
+      flat varying vec3 vTre; float unito_(vec3 c){ c=floor(c*255.+.5); return dot(c,vec3(65536.,256.,1.)); }
       #ifdef ADDOSSO
         varying vec3 vLoc, vLn;
       #endif`)
       .replace('#include <uv_vertex>', `#include <uv_vertex>
-      float so=mod(grana.z,16.), seg=floor(grana.z/16.); vSo=so+(all(equal(uv,${senzaStampa}))?16.:0.); vGr=vec4(grana.xy,step(8.,mod(seg,16.)),color.a);`)
+      float so=mod(grana.z,16.), seg=floor(grana.z/16.); vSo=so+(all(equal(uv,${senzaStampa}))?16.:0.); vGr=vec4(grana.xy,step(8.,mod(seg,16.)),color.a);
+      vTre=seg>31.5?vec3(unito_(color.rgb),grana.w,unito_((vento.xyz*127.+127.)/254.)):vec3(-1.);`)
       .replace('#include <color_vertex>', `#include <color_vertex>
-      vColor=vec4(color.rgb,1.);
+      vColor=vec4(seg>31.5?vec3(1.):color.rgb,1.);
       #ifdef SERIE
         if(mod(seg,2.)>.5) vColor.rgb*=(mod(seg,32.)>15.5&&tintaI.a>.5)?vec3(.93,.16,.012):tintaI.rgb;
         if(mod(seg,4.)>1.5){ vSo=so; vMapUv=stampaI.xy+uv*stampaI.zw; }
@@ -150,7 +162,7 @@ export function sostanza({ serie = false, pieghe = false, forte = 1, addosso = n
         vFibra=position.z; if(pianoI.w>4.5 && fract(pianoI.w)>.1) vTaglio.y=position.z;
       #endif
       vOnda=vec2(0.);
-      { float am=dot(vento.xyz,vento.xyz); if(am>.00001){ vec3 dove=(modelMatrix*vec4(position,1.)).xyz; float f=uTempo*(so>8.5&&so<9.5?5.4:1.1)+vento.w*12.566+dot(dove,vec3(.31,.0,.27)); float so2=.45+.9*uSoffio.x+.9*uSoffio.y; transformed+=vento.xyz*.5*uVento*(so2*(sin(f)+.38*sin(f*2.17+1.3))+uSoffio.y*(.7+.45*sin(f*4.3+.7))); vOnda=vec2(cos(f)+.8*cos(f*2.17+1.3)+uSoffio.y*cos(f*4.3+.7),min(1.,sqrt(am)*3.))*uVento*so2; } }
+      { float am=dot(vento.xyz,vento.xyz); if(am>.00001&&seg<31.5){ vec3 dove=(modelMatrix*vec4(position,1.)).xyz; float f=uTempo*(so>8.5&&so<9.5?5.4:1.1)+vento.w*12.566+dot(dove,vec3(.31,.0,.27)); float so2=.45+.9*uSoffio.x+.9*uSoffio.y; transformed+=vento.xyz*.5*uVento*(so2*(sin(f)+.38*sin(f*2.17+1.3))+uSoffio.y*(.7+.45*sin(f*4.3+.7))); vOnda=vec2(cos(f)+.8*cos(f*2.17+1.3)+uSoffio.y*cos(f*4.3+.7),min(1.,sqrt(am)*3.))*uVento*so2; } }
       { mat3 mm=mat3(modelMatrix); vec4 pm=vec4(transformed,1.);
       #ifdef USE_INSTANCING
         mm=mm*mat3(instanceMatrix); pm=instanceMatrix*pm;
@@ -163,6 +175,10 @@ export function sostanza({ serie = false, pieghe = false, forte = 1, addosso = n
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
       precision highp sampler2DArray;
       uniform sampler2DArray uGrana; uniform float uTrame, uForte; const float uSbuccia=.25; uniform vec3 uSoleM; varying vec3 vNm, vPm; varying vec4 vGr; flat varying float vSo; varying vec2 vOnda;
+      flat varying vec3 vTre; vec3 tinta_(float p){ vec3 c=vec3(floor(p/65536.),mod(floor(p/256.),256.),mod(p,256.))/255.; return mix(pow(c*.9478672986+.0521327014,vec3(2.4)),c*.0773993808,step(c,vec3(.04045))); }
+      vec4 treTinte_(vec4 q){ // quanto c'è di ognuno dei tre colori, poi la trama, scura o chiara (treTinte)
+        vec3 c=(tinta_(vTre.x)*q.r+tinta_(vTre.y)*q.g+tinta_(vTre.z)*q.b)/max(.001,q.r+q.g+q.b); c=mix(1.055*pow(c,vec3(.41666))-.055,c*12.92,step(c,vec3(.0031308)));
+        c=q.a<${FILATO}?c*q.a/${FILATO}:mix(c,vec3(1.),(q.a-${FILATO})/${(1 - FILATO).toFixed(3)}*.12); return vec4(mix(pow(c*.9478672986+.0521327014,vec3(2.4)),c*.0773993808,step(c,vec3(.04045))),1.); }
       ${V2(2, 'float METALLO')} ${V2(3, 'float RILIEVO')} ${V2(4, 'float PASSA')}
       #ifdef ADDOSSO
         float cab_=0., vicC_=0., rvC_=0., altC_=0.;
@@ -198,6 +214,7 @@ export function sostanza({ serie = false, pieghe = false, forte = 1, addosso = n
         #ifdef NITIDE
           sampledDiffuseColor=stampaVicina(vMapUv,sampledDiffuseColor);
         #endif
+        if(vTre.x>-.5) sampledDiffuseColor=treTinte_(sampledDiffuseColor);
         diffuseColor*=sampledDiffuseColor;
       }
       so=int(mod(vSo,16.)+.5); gr=uTrame>0.?mix(vec4(.50196,.50196,.50196,.45),texture(uGrana,vec3(vGr.xy,float(so))),uTrame):vec4(.50196,.50196,.50196,.45);
