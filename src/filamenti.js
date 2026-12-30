@@ -155,11 +155,12 @@ export function pressioneLana(lana, a, y, lunga = false) {
   // Un fascio lungo si distende progressivamente sotto il risvolto.
   // Il punto di compressione massima rimane dentro la maglia.
   const t=lunga && lana==='berretto' ? S(bordo-.041,bordo+.008,y) : S(bordo-.022,bordo+.004,y)
-  if (lana!=='norvegese' && lana!=='colbacco') return t
+  if (lana!=='norvegese' && lana!=='colbacco' && lana!=='casco') return t
   // I paraorecchi si stringono in basso, la chioma rimane libera sulla
   // nuca e dietro ai lacci. Il colbacco scende altri due centimetri.
-  const h=lana==='norvegese' ? 1.601 : 1.580
-  const orecchio=S(h-.016,h+.002,y)*S(.76,.55,Math.abs(a-1.64))
+  // Il casco preme sui lati coi cuscini: i capelli sciolti ci passano sotto ed escono dal bordo.
+  const h=lana==='norvegese' ? 1.601 : lana==='casco' ? 1.622 : 1.580
+  const orecchio=S(h-.016,h+.002,y)*(lana==='casco' ? S(1.20,.90,Math.abs(a-1.64)) : S(.76,.55,Math.abs(a-1.64)))
   return Math.max(t,orecchio)
 }
 

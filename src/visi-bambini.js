@@ -20,21 +20,25 @@ export const tinte = {
   rossa: { pelle: [0xcd9f88, 0xca9982], capelli: [0x8a4218, 0x9a5526, 0x7a3a1a], iride: [0x4b6b52, 0x5a7f9a, 0x7a5a34, 0x6f8c8e] },
   mora: { pelle: [0xb58266, 0xbd8b6e, 0xa87558], capelli: [0x2a1a10, 0x1c120c, 0x3d2616], iride: [0x3a2616, 0x5b3d22, 0x7a5a34, 0x3a2616] },
 }
-/** Come si sente, da fermo: angoli della bocca, labbra (meno: chiuse), palpebre, stupore. */
+/** Come si sente, da fermo: angoli della bocca, labbra (meno: chiuse), palpebre, stupore; e se serve denti, bocca aperta o tonda, sopracciglia aggrottate. */
 const UMORI = {
-  contento: { sorriso: .44, stretta: -.10, chiudi: .01, stupore: .04 },
-  curioso: { sorriso: .24, stretta: -.04, chiudi: -.05, stupore: .24 },
-  infreddolito: { sorriso: .20, stretta: .30, chiudi: .09, stupore: 0 },
-  concentrato: { sorriso: .16, stretta: -.26, chiudi: .04, stupore: 0 },
+  contento: { sorriso: .42, stretta: -.10, chiudi: .02, stupore: .04 },
+  ride: { sorriso: .80, stretta: 0, chiudi: .16, stupore: .06, riso: .42, apri: .20 },
+  curioso: { sorriso: .02, stretta: 0, chiudi: -.08, stupore: .46, apri: .05, tonda: .12 },
+  infreddolito: { sorriso: -.06, stretta: .36, chiudi: .22, stupore: 0, giu: .20, ira: .12 },
+  concentrato: { sorriso: -.04, stretta: -.34, chiudi: .12, stupore: 0, ira: .34 },
+  serio: { sorriso: -.06, stretta: -.10, chiudi: .02, stupore: 0, giu: .10 },
 }, MOSSI = Object.keys(UMORI)
 /** Una testa vera, con occhi, naso, bocca, orecchie e mento di altri bambini della stessa origine e di età vicina, e sopra le proporzioni della sua età. */
 export function ricetta(r, chi, R) {
   const anni = chi.anni ?? 8, g = () => (r() + r() + r() - 1.5) * 1.1, x = r(), dove = x < .80 ? 'qui' : x < .88 ? 'latina' : x < .94 ? 'africa' : 'asia', sesso = chi.donna ? 'f' : 'm', lista = NOMI.filter((n) => TESTE[n].dove === dove), suoi = lista.filter((n) => anni < 11 || TESTE[n].chi === sesso) /* prima degli undici anni il viso non dice se è maschio o femmina */, vicini = suoi.filter((n) => Math.abs(TESTE[n].anni - anni) <= 4)
-  const prima = r.uno(vicini.length ? vicini : suoi), f = R.f = { [prima]: r.fra(.94, 1.1) }, s = R.s = {}, P = lungo([[4, 1.10], [5, 1], [6, .92], [8, .80], [10, .64], [12, .48], [14, .30], [16, .12]], anni), Q = lungo([[5, 0], [6, .1], [8, .2], [10, .4], [12, .6], [14, .62], [16, .5]], anni)
-  for (const [n, q] of [['naso_largo', .42], ['naso_su', .42], ['naso_fuori', .30], ['zigomi', .36], ['mandibola', .42], ['occhi_larghi', .22], ['occhi_alti', .22], ['mandorla', .28], ['labbra', .24], ['bocca', .28], ['mento_giu', .38], ['fronte', .12]]) f[n] = g() * q * (dove === 'qui' ? 1.15 : 1.6) /* dove le teste sono poche contano di più i tratti */; if (dove === 'qui') f.naso_largo -= .35; f.naso_su -= r.fra(0, .55) // il naso largo e all'insù era di tutti // le teste sono già diverse: i tratti le variano appena
-  f.peso = lim(r.fra(-.25, .35) + .10 * P, -.3, .5); for (const n of ['zigomi', 'occhi_alti', 'bocca', 'orecchie']) s[n] = g() * .16
-  R.zone = mischia(r, prima, [...lista, ...(dove === 'latina' ? ['b_nico', 'b_ida'] : [])].filter((n) => n !== prima && (dove !== 'qui' || Math.abs(TESTE[n].anni - TESTE[prima].anni) <= 6)), .85); if (prima === 'b_emil') f.mento_fuori = .4 /* il suo mento è molto indietro */; if (aggiusta(R, NOMI, .15) > 3) delete R.zone.mento; // prima dell'età: i limiti vengono dalle teste senza «piccolo» e «ragazzo»
-  const boc = R.zone.bocca ?? prima, ore = R.zone.orecchie ?? prima; f.piccolo = P; f.ragazzo = Q; f.orecchie = lim((r.fra(11.5, 17) - SPORGE[ore]) / 4.4, -.8, .8)
+  const prima = r.uno(vicini.length ? vicini : suoi), f = R.f = { [prima]: r.fra(.94, 1.1) }, s = R.s = {}, P = lungo([[4, 1.22], [5, 1.16], [6, 1.10], [8, .98], [10, .78], [12, .54], [14, .32], [16, .12]], anni), Q = lungo([[5, 0], [6, .1], [8, .2], [10, .4], [12, .6], [14, .62], [16, .5]], anni)
+  // i tratti: larghi, perché due bambini non si somiglino; giù: di quanto un viso piccolo ha mandibola più stretta e naso più in dentro e all'insù
+  const giu = lungo([[4, 1], [9, .9], [12, .5], [15, .15]], anni), t = (n, q, c = 0) => { f[n] = g() * q * (dove === 'qui' ? 1 : 1.25) + c }
+  t('naso_largo', .75, dove === 'qui' ? -.35 : -.1); t('naso_su', .55, .30 * giu); t('naso_fuori', .45, -.30 * giu); t('zigomi', .65); t('mandibola', .60, -.55 * giu); t('occhi_larghi', .45); t('occhi_alti', .35, .12 * giu); t('mandorla', .45); t('labbra', .40); t('bocca', .50, -.12 * giu); t('mento_giu', .60, -.25 * giu); t('mento_fuori', .35, -.15 * giu); t('fronte', .25)
+  f.peso = lim(r.fra(-.45, .45) + .05 * P, -.4, .5); for (const n of ['zigomi', 'occhi_alti', 'bocca', 'orecchie']) s[n] = g() * .16
+  R.zone = mischia(r, prima, [...lista, ...(dove === 'latina' ? ['b_nico', 'b_ida'] : [])].filter((n) => n !== prima && (dove !== 'qui' || Math.abs(TESTE[n].anni - TESTE[prima].anni) <= 6)), .85); if (prima === 'b_emil') f.mento_fuori = .4 /* il suo mento è molto indietro */; if (aggiusta(R, NOMI, .28) > 3) delete R.zone.mento; // prima dell'età: i limiti vengono dalle teste senza «piccolo» e «ragazzo»
+  const boc = R.zone.bocca ?? prima, ore = R.zone.orecchie ?? prima; f.piccolo = P * (1 + .10 * g()); f.ragazzo = Q * (1 + .25 * g()) /* alla stessa età c'è chi ha ancora il viso da piccolo e chi no */; f.orecchie = lim((r.fra(11.5, 17) - SPORGE[ore]) / 4.4, -.8, .8)
   f.chiusa = lim((STACCA[boc] + .20 * P + .10 * Q - .27 * (f.labbra ?? 0) - .29 * (f.peso ?? 0) + .10) / .6, -.4, 2) // labbra che si toccano
   R.origine = r() < .62 ? TESTE[prima].colori[0] : r.uno(TESTE[prima].colori); R.pelle = r.uno(tinte[R.origine]?.pelle ?? ALTRE[R.origine]); R.ciglia = .55; R.anni = anni; R.umore = MOSSI[r() * MOSSI.length | 0]
   const si = r(), quante = r(); R.lentiggini = R.origine === 'rossa' ? .55 + .30 * quante : R.origine === 'bionda' && si < .4 || R.origine === 'castana' && si < .25 ? .25 + .3 * quante : 0
@@ -42,5 +46,5 @@ export function ricetta(r, chi, R) {
 /** Da vicino: la pelle dei dodici (pelle-dodici.js) coi numeri dei bambini: pori quasi niente, freddo su guance, naso e orecchie, labbra del colore loro, niente trucco. */
 export function pelle(spec, a, seme) {
   const R = spec.forma.tratti.ricetta, scura = a.pelle[1] < .17; a.foto = ['b001', 'b001']; a.eta = a.trucco = a.rossetto = a.barba = a.baffi = a.sole = a.uomo = 0; const k = lim(((R.anni ?? 8) - 5) / 9, 0, 1)
-  a.freddo = scura ? .2 : .60 + .35 * caso(seme, 1); a.orecchie = scura ? .7 : .85 + .3 * caso(seme, 5); a.pori = .12 + .22 * k; a.macchie = .3 + .3 * caso(seme, 7); a.lucido = .62 + .3 * caso(seme, 2); a.labbra = .12; a.lentiggini = scura ? 0 : R.lentiggini ?? 0; a.sopracciglia = .16; a.riposo = { ...UMORI[R.umore ?? 'curioso'] }
+  a.freddo = scura ? .2 : .60 + .35 * caso(seme, 1); a.orecchie = scura ? .7 : .85 + .3 * caso(seme, 5); a.pori = .12 + .22 * k; a.macchie = .3 + .3 * caso(seme, 7); a.lucido = .62 + .3 * caso(seme, 2); a.labbra = .12; a.lentiggini = scura ? 0 : R.lentiggini ?? 0; a.sopracciglia = .16; if (['coda', 'trecce', 'raccolti'].includes(spec.chioma)) a.radice = .95 /* capelli tirati: la cute fra le ciocche è già del loro colore */; a.riposo = { ...UMORI[R.umore ?? 'curioso'] }; if (R.umore === 'infreddolito' && !scura) { a.freddo = 1; a.orecchie = 1.15 }
 }
