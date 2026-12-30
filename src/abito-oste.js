@@ -300,7 +300,7 @@ export class Abito {
   }
   /** La persona è nata: da vicino il vestito è questo. Del vecchio resta la gonna, e la pelle non porta i laccetti del costume da bagno. */
   indossa(p) {
-    this.p = p; p.veste = this.mesh; for (const m of [this.mesh.material, this.mesh.customDepthMaterial]) m.userData.riga.value = p.riga
+    this.p = p; p.veste = this.mesh; this.mesh.userData.corpi = () => (p.liv < 2 ? p.maglie : p.gruppo.maglia); /* la guardia non lo disegna finché non c'è chi lo porta */ for (const m of [this.mesh.material, this.mesh.customDepthMaterial]) m.userData.riga.value = p.riga
     if (p.spec.donna) { for (const c of p.spec.capi) { if (c.n === 'dirndl') c.taglia = 1.018; if (c.n === 'busto') c.sfila = 1.3 } for (let k = 0; k < 2; k++) tingi(p.riga, POSTO.costume + k, 0, 0); const g = parseInt((this.st.gonna ?? this.st.corpo).slice(1), 16); for (let k = 0; k < 3; k++) tingi(p.riga, POSTO.sopra + k, g, 0.85) } else { tingi(p.riga, POSTO.sopra + 3, 0, 0) }
   }
   /** Una volta per quadro: segue la persona a ogni distanza, non solo la maglia da vicino. Sotto non c'è altro vestito: senza, da qualche metro si vedeva il corpo nudo. */
