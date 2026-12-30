@@ -12,7 +12,8 @@ export { caso, pezzo, tornio, velo, nuvole, rumore }
 export function tinte(M) {
   const l = (h, o) => M.T('legno', h, { neve: 0.12, mosso: 0.16, ...o }), t = (h, o) => M.T('tinta', h, { neve: 0, mosso: 0.06, ...o }), f = (h, o) => M.T('metallo', h, { neve: 0, mosso: 0.08, ...o })
   // legno di recupero ingrigito, ruggine bruna, corda di canapa, bronzo annerito: niente colori da scatola
-  return { M, assi: [l(0xc7b8a5), l(0xd9cab6), l(0xac9b86), l(0xe3d5c0), l(0x998974), l(0xbfa07e)], dentro: [0xd9b284, 0xc49b74, 0xe3bf8e].map((h) => l(h, { neve: 0 })), dipinte: [l(0x965d4d), l(0x6e8489), l(0x7e896e), l(0xc9ba9b)], tronco: l(0xad967b, { neve: 0.2 }), scorza: l(0x846f5f, { neve: 0.3 }), arso: { ...t(0x241f1b), base: SASSO },
+  const rossa = Object.assign(Object.create(M), { brace: { ...M.brace, c: M.brace.c.clone().setRGB(0.40, 0.055, 0.010) } }) // la brace chiara di notte sbianca e diventa rosa
+  return { M: rossa, assi: [l(0xc7b8a5), l(0xd9cab6), l(0xac9b86), l(0xe3d5c0), l(0x998974), l(0xbfa07e)], dentro: [0xd9b284, 0xc49b74, 0xe3bf8e].map((h) => l(h, { neve: 0 })), dipinte: [l(0x965d4d), l(0x6e8489), l(0x7e896e), l(0xc9ba9b)], tronco: l(0xad967b, { neve: 0.2 }), scorza: l(0x846f5f, { neve: 0.3 }), arso: { ...t(0x241f1b), base: SASSO },
     ruggine: { ...f(0x895a43), base: M.B.metallo }, latta: f(0x7d8184, { neve: 0.2 }), ferro: f(0x4d4844), gomma: t(0x44423e, { neve: 0.12 }), paglia: { ...t(0xe2c888, { mosso: 0.1, neve: 0.12 }), base: SASSO }, stelo: t(0xd8bd7c, { mosso: 0.2 }), steloScuro: t(0xa07f45, { mosso: 0.2 }), telo: { ...M.T('tessuto', 0x6a2822, { neve: 0, mosso: 0.04 }) }, terra: { ...t(0x3a3029), base: SASSO }, spago: { ...t(0x9a8460), base: M.B.tessuto }, osso: t(0xd8ccb0, { mosso: 0.03 }), corno: t(0x897059), rosso: { ...t(0x742722), base: M.B.tessuto }, nero: t(0x15120f), tela: { ...M.T('tinta', 0x8a806a, { neve: 0.2, mosso: 0.05 }), base: M.B.tessuto }, cuoio: t(0x6c4836), ottone: f(0x7a6540), sasso: { ...M.T('conci', 0xb3aca0, { neve: 0.35, mosso: 0.1 }), base: SASSO }, pelo: [t(0x6b5644), t(0x9a8a74), t(0x4a3d34), t(0xc0b49c)], neve: M.neve }
 }
 /** Disegna in un sistema spostato e girato come si vuole. */
@@ -126,4 +127,5 @@ export function bidone(C, K, seme = 1, vampa = 0.75) {
 /** Un sasso. */
 export const sasso = (C, K, w, h, d, seme, p, m = K.sasso) => C.metti(mossa(w, h, d, Math.min(w, h, d) * 0.42, Math.max(w, d) / 7, (x, y, z) => w * (0.22 * (nuvole(x / w * 2.1 + seme, y / h * 2, z / d * 2.1, 3) - 0.5))), m, ...p, 0.2 * caso(seme), seme * 2.3, 0.2 * caso(seme + 4))
 /** Una corda che pende fra due punti. */
-export const corda = (C, m, a, b, pancia = 0.1, r = 0.009) => C.metti(curvo((t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t - pancia * 4 * t * (1 - t), a[2] + (b[2] - a[2]) * t], () => r, 7, 18, (u, v) => 1 + 0.18 * Math.sin(u * 3 + v * 120)), m)
+/** Una corda tesa: più è lunga, più è grossa, se no da lontano si spezza in trattini. */
+export const corda = (C, m, a, b, pancia = 0.1, r = 0.009) => C.metti(curvo((t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t - pancia * 4 * t * (1 - t), a[2] + (b[2] - a[2]) * t], () => Math.max(r, Math.min(0.018, 0.0028 * Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]))), 7, 18, (u, v) => 1 + 0.18 * Math.sin(u * 3 + v * 120)), m)

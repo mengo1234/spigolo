@@ -9,3 +9,5 @@
 - Di pomeriggio il sole sta dietro la casa: la facciata è in ombra per tutto il giorno del gioco, luccicano le corna, la cupola e i fianchi.
 - `src/krampus-tenda.js`: la tenda del balcone. `G.userData.tenda()` (sul gruppo del villaggio e su quello del villone) la scosta per 2,8 s, l'ombra del re passa e la tenda ricade. È un doppione piccolo davanti alla portafinestra, spento quando è fermo; si muovono solo i pezzi, nessun vertice rifatto. `tenda(0.36)` la blocca a metà per le foto.
 - Le copie leggere sbriciolano i fogli a due facce coincidenti (`duefacce`): tappeto, tende, stendardo, sci e lamiere del villone sono a una faccia o pieni. Le finestre hanno il rosso sopra 0,8: sotto, `luce.js` di notte le spegne.
+- Peso (`prove/krampus-villone-peso.mjs`, davanti alla facciata, col giro «prima la forma» del villaggio). Colore: 10 m 16 disegni e 143 mila triangoli, 40 m 2 e 35 mila, 90 m 2 e 9 mila. Ombra (`src/krampus-villone-ombra.js`): un disegno solo, 35 mila triangoli fino a 25 m, poi una sagoma da 2 mila, niente oltre 150 m. Prima erano 9 disegni e 79 mila.
+- `prove/krampus-forme.mjs` apre un browser: si lancia solo col turno.
