@@ -42,3 +42,12 @@ In partita niente: passaggio fra le due teste mentre ci si avvicina, chi parla, 
 - `prove/luci-visi.mjs … accanto` mette gente comune (`tipo#seme`) e dodici nella stessa scena.
 - Dopo il foglio accanto a Loris (barba rossa 8, biondo 7): spessore delle labbra, larghezza della bocca, sporgenza delle orecchie e guance si scelgono a misura (`misura-teste.mjs`), non a caso. Carnagioni intorno a quella dei dodici. Rosso al bordo dell'ombra dimezzato in `persone-corpo.js` (riga di `gSole`): faceva l'orlo rosso dietro il collo.
 - Attenzione nelle foto: chi non si propone a ogni quadro torna al viso cucito. Nel primo foglio la barba rossa era la testa vera solo nella prima cella.
+
+## 30 dicembre, mattina: il cambio a 4,4 m e gli anziani
+- **Sembravano due persone** più per la pelle che per la forma: sul viso cucito `r8.jpg` portava il naso, la bocca e le pieghe della faccia di partenza, uguali per tutti, e `c8.jpg` una barba rasata dipinta. Ora il viso cucito degli uomini è legato punto per punto alla testa vera (`pari.mjs`, file `pari.json/.bin`), con foto e rilievo neutri (`c8`, `c9`, `r9`). `prove/visi-pari.mjs` misura la distanza zona per zona.
+- **Se cambiano le teste** vanno rifatti `pari.mjs`, `pari-esporta.mjs`, `pari-foto.py`, `pari-vecchi.py`.
+- **Anziani**: rughe, borse e pieghe del viso cucito (r8 e r11) stanno anche su `nonno_n.jpg` e `nonno_c.jpg`. Le occhiaie arancio della foto sono portate alla tinta della guancia. `MEDIE_ANNI` è giusta così: è la guancia, non la mandibola.
+- **Rughe del viso cucito**: per gli uomini con ricetta seguono gli anni della ricetta, come la testa vera. Prima un trentenne poteva averne più di un sessantenne.
+- **Occhi al cambio**: `PARI` in `visi-vicini.js` dice quanto chiudere le palpebre perché l'apertura sia uguale. Si controlla con `prove/due-teste.mjs`.
+- **Le foto le fanno i Mac** (`prove/visi-passanti-fogli.txt`); il PC serve solo ai ms.
+- **Donne**: nel gioco hanno ancora il viso di prima (`VISI_DONNE_PRIMA`).
