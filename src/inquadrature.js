@@ -52,13 +52,13 @@ export function inquadra(R, camera, D, compagnia, mondo, tu, dt) {
   R.scatto += dt; const alto = camera.aspect < 0.8, fa = R.fermoA, fb = R.fermoB; fa.lerp(A, 1 - Math.exp(-dt * 5)); fb.lerp(B, 1 - Math.exp(-dt * 5)) // la testa si muove, l'operatore la segue con un attimo di ritardo
   let dx = fb.x - fa.x, dz = fb.z - fa.z; const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l
   // Campo e controcampo stanno dalla stessa parte della linea fra i due: chi guarda a destra continua a guardare a destra. Girando la coppia si gira anche il lato.
-  const verso = m.chi === 'tu' ? -1 : 1; let fov = 34, piano = nuovo ? m.piano : R.piano ?? m.piano; const entra = 1 - Math.exp(-R.scatto * (0.10 + 0.14 * m.stretto))
+  const verso = m.chi === 'tu' ? -1 : 1; let fov = 34, piano = nuovo ? m.piano : R.piano ?? m.piano, stretto = nuovo ? m.stretto : R.stretto ?? m.stretto; const entra = 1 - Math.exp(-R.scatto * (0.10 + 0.14 * m.stretto))
   const prova = (lato, u, v, q0 = 1, k0 = 1, aria = 0.10) => {
     const s = lato * verso, sx = -dz * s, sz = dx * s
     if (piano === 'spalla') { const d = k0 * Math.min(alto ? 3 : 2.5, Math.max(1.1, l * (alto ? 1.45 : 1.15))) /* a un passo di distanza, da lontano le due teste stanno una dietro l'altra e zaino e casco coprono chi parla: più sono vicini, più la camera è vicina e di lato */, w = k0 * (alto ? 1.75 : 1.2 * (1 + 0.6 * lim((fb.y - fa.y - 0.25) / 0.45, 0, 1))) /* chi è seduto sta più in basso: la linea passerebbe dalle mani di chi ha davanti, ci si sposta di lato */; P.set(fb.x + dx * d + sx * w, fb.y + 0.24, fb.z + dz * d + sz * w); M.set(fa.x + sx * (alto ? 0.05 : 0.2), fa.y - (alto ? 0.72 : 0.36), fa.z + sz * (alto ? 0.05 : 0.2)); fov = (alto ? 42 : 30) - 1.5 * entra }
     else if (piano === 'due' || piano === 'totale') { const mx = (fa.x + fb.x) / 2, mz = (fa.z + fb.z) / 2, largo = piano === 'totale', d = (largo ? 6.4 : 4.7) * k0 * q0 * (alto ? 1.32 : 1) * Math.max(1, l / 2.6) - 0.3 * entra, k = alto ? 0.5 : R.folla ? Math.sqrt(1 - u * u) : Math.abs(u) < 0.5 ? 0.97 : 0.86, q = Math.sign(u) * Math.sqrt(1 - k * k); P.set(mx + (sx * k + dx * q) * d, Math.max(fa.y, fb.y) + (largo ? 0.5 : 0.12), mz + (sz * k + dz * q) * d); M.set(mx, (fa.y + fb.y) / 2 - (alto ? 0.62 : 0.4), mz); fov = alto ? 46 : 34 }
     else { // da mezza figura a primo piano, secondo quello che si dice; poi si avvicina piano
-      const d = Math.max(k0 > 1 ? LONTANO.minimo[+alto] : 0, ((alto ? 4.6 : 3.1) - (alto ? 1.6 : 1.15) * m.stretto) * (1 - 0.10 * entra) * q0 * k0); P.set(fa.x + (dx * u + sx * v) * d, fa.y - 0.02, fa.z + (dz * u + sz * v) * d); M.set(fa.x + dx * (alto ? 0 : aria) * d, fa.y - (alto ? 0.135 : 0.105) * d, fa.z + dz * (alto ? 0 : aria) * d); fov = 34 }
+      const d = Math.max(k0 > 1 ? LONTANO.minimo[+alto] : 0, ((alto ? 4.6 : 3.1) - (alto ? 1.6 : 1.15) * stretto) * (1 - 0.10 * entra) * q0 * k0); P.set(fa.x + (dx * u + sx * v) * d, fa.y - 0.02, fa.z + (dz * u + sz * v) * d); M.set(fa.x + dx * (alto ? 0 : aria) * d, fa.y - (alto ? 0.135 : 0.105) * d, fa.z + dz * (alto ? 0 : aria) * d); fov = 34 }
   }
   // Il posto si sceglie al taglio e poi non cambia: quello con meno roba davanti. Muri, alberi e pali contano più di tutto, poi una faccia coperta, poi una schiena che ruba il quadro; scavalcare la linea costa un poco.
   const lato0 = R.lato, scegli = () => {
@@ -76,7 +76,7 @@ export function inquadra(R, camera, D, compagnia, mondo, tu, dt) {
     prova(R.lato, R.angolo[1], Math.sqrt(1 - R.angolo[1] ** 2), R.angolo[2], R.angolo[3], R.angolo[4]); return muro()
   }
   // se in due o di spalla un terzo si prende comunque un pezzo di quadro, si va sul volto di chi parla
-  if (nuovo) { const quanto = scegli(); if (quanto > 0.1 && piano !== 'primo') { const L = [R.lato, R.angolo, R.folla]; piano = 'primo'; if (scegli() > quanto - 0.04) { piano = m.piano; [R.lato, R.angolo, R.folla] = L } } R.piano = piano }
+  if (nuovo) { const quanto = scegli(); if (quanto > 0.1 && piano !== 'primo') { const L = [R.lato, R.angolo, R.folla]; piano = 'primo'; if (scegli() > quanto - 0.04) { piano = m.piano; [R.lato, R.angolo, R.folla] = L } } else if (quanto > 0.1 && stretto < 0.7) { const L = [R.lato, R.angolo, R.folla]; stretto = 0.7; if (scegli() > quanto - 0.04) { stretto = m.stretto; [R.lato, R.angolo, R.folla] = L } } /* già sul volto: ci si avvicina */ R.piano = piano; R.stretto = stretto }
   prova(R.lato, R.angolo[1], Math.sqrt(1 - R.angolo[1] ** 2), R.angolo[2], R.angolo[3], R.angolo[4])
   const h = mondo.altezza(P.x, P.z) + 0.42; if (P.y < h) P.y = h
   const t = R.t; P.x += Math.sin(t * 0.9) * 0.006; P.y += Math.sin(t * 1.3 + 1) * 0.005 // a mano, appena
