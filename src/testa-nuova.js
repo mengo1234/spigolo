@@ -70,10 +70,10 @@ function capelli(t, J, ciglia, corti, taglio = '', mosse = null) {
 }
 function semplice(che, t, mosse = null) {
   if (che === 'cornea') {
-    const c = new THREE.MeshPhysicalMaterial({ color: 0, transparent: true, roughness: .03, blending: THREE.AdditiveBlending, depthWrite: false, specularIntensity: 1, envMapIntensity: .55 }) /* ciglia, fronte e naso coprono mezzo cielo */; c.name = 'cornea-nuova'; c.customProgramCacheKey = () => 'cornea-nuova-scena3'
+    const c = new THREE.MeshPhysicalMaterial({ color: 0, transparent: true, roughness: .03, blending: THREE.AdditiveBlending, depthWrite: false, specularIntensity: 1, envMapIntensity: .55 }) /* ciglia, fronte e naso coprono mezzo cielo */; c.name = 'cornea-nuova'; c.customProgramCacheKey = () => 'cornea-nuova-scena4'
     // la luce viva negli occhi: il sole (con la sua ombra) e il cielo li riflette three.js, qui le lampade vere della scena. In ombra piena resta solo il cielo
     c.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <aomap_fragment>', `#include <aomap_fragment>
-      reflectedLight.indirectSpecular *= .14; // chi guarda copre il cielo proprio lì in mezzo: senza, la pupilla veniva grigia
+      reflectedLight.indirectSpecular *= .07; // chi guarda copre il cielo proprio lì in mezzo: senza, la pupilla veniva grigia
       #ifdef USE_FOG
       if (uInsieme > .5 && uLumi[0].w > 0.) { vec3 r_ = reflect(-normalize(vViewPosition), normal) * mat3(viewMatrix), P_ = cameraPosition + vFoschiaDir;
         for (int i = 0; i < 8; i++) { vec4 l = uLumi[i]; if (l.w <= 0.) break; vec3 v = l.xyz - P_; float d2 = dot(v, v), q = d2 / (l.w * l.w); if (q > 30.) continue; float f = 1. - q / 30.; // una lampada larga una spanna, vista di riflesso sull'occhio
@@ -81,13 +81,13 @@ function semplice(che, t, mosse = null) {
       #endif`) }
     return c
   }
-  const m = new THREE.MeshPhysicalMaterial(che === 'occhio' ? { map: t, roughness: .4, specularIntensity: .3 } : { roughness: .22, color: 0xffffff }); m.name = che + '-nuovo'; m.customProgramCacheKey = () => m.name + 5 + (mosse ? mosse.T.n : '')
+  const m = new THREE.MeshPhysicalMaterial(che === 'occhio' ? { map: t, roughness: .4, specularIntensity: .3 } : { roughness: .22, color: 0xffffff }); m.name = che + '-nuovo'; m.customProgramCacheKey = () => m.name + 6 + (mosse ? mosse.T.n : '')
   m.onBeforeCompile = (sh) => {
     vertici(sh); if (mosse) muovi(sh, mosse.T, mosse.pesi)
     if (che === 'occhio') { // la palpebra e le ciglia fanno ombra sulla parte alta dell'occhio, dovunque guardi: l'altezza si misura sulla testa, non sull'occhio che gira
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying float vAl;').replace('#include <fog_vertex>', '#include <fog_vertex>\nvAl = 0.;\n#ifdef USE_SKINNING\nvAl = dot(normalize((skinMatrix * vec4(normal, 0.)).xyz), normalize((getBoneMatrix(2.) * vec4(0., 1., 0., 0.)).xyz));\n#endif')
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vAl;').replace('#include <aomap_fragment>', 'float ci_ = 1. - .62 * smoothstep(.02, .36, vAl) - .22 * smoothstep(-.16, -.36, vAl); reflectedLight.directDiffuse *= ci_; reflectedLight.indirectDiffuse *= ci_ * ci_ * .78; /* incassato fra naso e arcata vede meno cielo della guancia: in ombra non deve sembrare acceso */ reflectedLight.indirectSpecular *= ci_ * .25; /* il velo di cielo lo mette già la cornea: due volte schiariva la pupilla */') }
-    sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', che === 'occhio' ? '#include <map_fragment>\n{ float bi_ = smoothstep(.30, .55, min(diffuseColor.r, min(diffuseColor.g, diffuseColor.b))); diffuseColor.rgb *= vE.x * mix(vec3(.76, .70, .66), vec3(.47, .41, .375), bi_); } /* il bianco dell\'occhio non è bianco: poco più chiaro della pelle */' : 'diffuseColor.rgb = (vE.y < .5 ? vec3(.72, .62, .47) : vE.y < 1.5 ? vec3(.40, .11, .09) : vec3(.42, .12, .10)) * mix(.35, 1., vE.x);')
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vAl;').replace('#include <aomap_fragment>', 'float ci_ = 1. - .62 * smoothstep(.02, .36, vAl) - .22 * smoothstep(-.16, -.36, vAl); reflectedLight.directDiffuse *= ci_; reflectedLight.indirectDiffuse *= ci_ * ci_ * .78; /* incassato fra naso e arcata vede meno cielo della guancia: in ombra non deve sembrare acceso */ reflectedLight.indirectSpecular = vec3(0.); reflectedLight.directSpecular *= .06; /* il riflesso lo fa la cornea: qui sotto, largo com\'era, copriva la pupilla di grigio e gli occhi sembravano ciechi */') }
+    sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', che === 'occhio' ? '#include <map_fragment>\n{ float bi_ = smoothstep(.30, .55, min(diffuseColor.r, min(diffuseColor.g, diffuseColor.b))); diffuseColor.rgb *= vE.x * mix(vec3(.52, .47, .44), vec3(.47, .41, .375), bi_); } /* il bianco dell\'occhio non è bianco: poco più chiaro della pelle */' : 'diffuseColor.rgb = (vE.y < .5 ? vec3(.72, .62, .47) : vE.y < 1.5 ? vec3(.40, .11, .09) : vec3(.42, .12, .10)) * mix(.35, 1., vE.x);')
     if (che === 'bocca') sh.fragmentShader = sh.fragmentShader.replace('#include <aomap_fragment>', 'reflectedLight.indirectDiffuse *= vec3(1., .82, .70) * vE.x; reflectedLight.indirectSpecular *= .10 * vE.x;') // in bocca il cielo non si specchia
   }
   return m
@@ -346,10 +346,10 @@ const lim = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), PESI = {}
 export function mosseDa(M, v, pesi, F, X, out = PESI) {
   const chiuse = lim(F?.chiuse ?? 0), voce = lim(F?.voce ?? 0), so = Math.min(1.35, Math.max(0, v[M.sorriso]) * 1.2) /* un «contento» arrivava a mezzo sorriso e da un metro sembrava serio */, ro = lim(v[M.stretta]), apri = Math.max(0, v[M.apri]) * (1 - .94 * chiuse), br = Math.max(0, v[M.broncio]), so2 = v[M.sopracciglia], ira = lim(v[M.rabbia], 0, 1.2), mezzo = X?.mezzo ?? 0, sx = (X?.lato ?? 1) > 0
   // il sorriso è a labbra chiuse; i denti si vedono solo quando ride o quando sorride forte
-  const denti = lim((so - .76) / .62) * (1 - .6 * chiuse), dolce = lim(so, 0, 1) * (1 - .70 * denti) * (1 - .45 * voce)
+  const denti = lim((so - .76) / .62) * (1 - .6 * chiuse), dolce = lim(so, 0, 1) * .84 * (1 - .60 * denti) * (1 - .45 * voce)
   const calma = (1 - lim(br * 3)) * (1 - lim(ira * 3)) * (1 - .6 * voce) * (1 - lim(so * 2)) // a riposo: angoli della bocca appena su e occhi aperti, se no sembrano tutti scocciati
-  out.sorrisoS = .13 * calma + dolce + (sx ? .7 : .12) * mezzo; out.sorrisoD = .13 * calma + dolce + (sx ? .12 : .7) * mezzo; out.riso = denti * .52 + .08 * so * voce * (1 - chiuse); out.apri = apri * .92 * (1 - .22 * lim(so)) /* chi parla sorridendo tiene la bocca più raccolta */
-  out.tonda = ro * lim(apri * 3); out.stretta = ro * (1 - lim(apri * 3)) * .85; out.sigilla = lim(chiuse * .8 + .3 * (pesi?.[1] ?? 0)); out.denti = lim((pesi?.[4] ?? 0) * .7 + .55 * (pesi?.[2] ?? 0)) * (1 - chiuse)
+  out.sorrisoS = .13 * calma + dolce + (sx ? .7 : .12) * mezzo; out.sorrisoD = .13 * calma + dolce + (sx ? .12 : .7) * mezzo; out.riso = denti * .36 + .05 * so * voce * (1 - chiuse); out.apri = apri * .92 * (1 - .22 * lim(so)) /* chi parla sorridendo tiene la bocca più raccolta */
+  out.tonda = ro * lim(apri * 3); out.stretta = ro * (1 - lim(apri * 3)) * .85; out.sigilla = lim(chiuse * .8 + .3 * (pesi?.[1] ?? 0)); out.denti = lim((pesi?.[4] ?? 0) * .7 + .55 * (pesi?.[2] ?? 0)) * (1 - chiuse) * (1 - .5 * lim(so))
   out.triste = lim(br * .8) * (1 - .5 * voce); out.pena = lim((X?.interne ?? 0) * .9 + br * .25) * (1 - lim(ira)) * (1 - .8 * lim(so)) /* chi sorride non ha la fronte in pena */; out.stupore = lim(so2 + .10 * calma + .06 * lim(so), -.2, 1.1); out.ira = ira * .95
   out.chiudi = lim(v[M.palpebre] + (.33 - .25 * lim(so)) * (X?.socchiude ?? 0) - .10 - .06 * calma /* la palpebra di sopra copre appena l'iride: più su, lo sguardo è sbarrato */ - .14 * v[M.guardaY] - .16 * lim(so2) - .15 * lim(so), -.32, 1) /* a stringere gli occhi ci pensa già la mossa del sorriso */
   return out
