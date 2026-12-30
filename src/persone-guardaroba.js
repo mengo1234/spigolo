@@ -1,6 +1,6 @@
 // Il guardaroba: da un tipo e da un seme nasce una persona, sempre la stessa. Nessun marchio: solo tinte e disegni.
 import { rifinisciVestito } from './capi-gente.js'
-import { POSTO as P, DISEGNO as D, tingi, numeri, copri, cresceTesta } from './persone-corpo.js'
+import { POSTO as P, DISEGNO as D, tingi, numeri, copri, interno, cresceTesta } from './persone-corpo.js'
 import { marcaPer, POSTI_ATLANTE } from './marche.js'
 import { SCARPE } from './scarpe-gente.js'
 import { viso } from './visi.js'
@@ -115,4 +115,4 @@ export function scoperta(spec) {
   if (spec.chioma && !capi.some((c) => CHIOME.includes(c.n))) capi.push({ n: spec.chioma, ...spec.pettine, ...(spec.pettine.vol && { vol: spec.pettine.vol * .6 }) })
   return { ...spec, capi, coperta: spec }
 }
-export function tinteggia(spec, riga) { copri(riga, 0, 1); for (const [s, h, a] of spec.tinte) tingi(riga, s, h, a); for (const [s, a, b, c, d] of spec.num) numeri(riga, s, a, b, c, d) }
+export function tinteggia(spec, riga) { copri(riga, 0, 1); interno(riga, 0); for (const [s, h, a] of spec.tinte) tingi(riga, s, h, a); for (const [s, a, b, c, d] of spec.num) numeri(riga, s, a, b, c, d) }
