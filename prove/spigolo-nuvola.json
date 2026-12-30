@@ -1,2 +1,1 @@
-[{"dove":"ubuntu","nome":"festa","fai":"USCITE=prove/uscite/nuvola LENTO=1 SECONDI=1 MAGAZZINO=1 POSTI=Festa bash strumenti/cellulare-qui.sh dopo"},{"dove":"ubuntu","nome":"pista","fai":"USCITE=prove/uscite/nuvola LENTO=1 SECONDI=1 MAGAZZINO=1 POSTI=Pista bash strumenti/cellulare-qui.sh dopo"}]
-                                                                                                                              
+[{"dove":"ubuntu","nome":"forme","fai":"LENTO=1 USCITE=prove/uscite/nuvola node prove/memoria-forme.mjs"},{"dove":"ubuntu","nome":"stoffe","fai":"LENTO=1 USCITE=prove/uscite/nuvola node prove/stoffe-strette.mjs"},{"dove":"ubuntu","nome":"stoffealta","fai":"LENTO=1 LATO=1024 USCITE=prove/uscite/nuvola node prove/stoffe-strette.mjs"}]

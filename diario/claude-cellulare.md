@@ -44,7 +44,7 @@ Tagliare e cucire i vestiti della gente sono 10,7 secondi di conti sul PC di Fab
 Stesso istante fermo, elenco magro contro elenco vero (`MAGRE=1` nella sonda), in Pista, Bosco, Festa e Paese. In Pista 1,14 milioni di triangoli contro 1,25; la differenza, ingrandita otto volte, è un filo sul bordo dell'ombra. Negli altri tre posti cambia quanto cambia l'immagine da sola fra due foto. La preparazione prende al massimo un millesimo per fotogramma mentre si gioca (prima 6: alla festa si sentiva).
 
 ## La memoria della scheda (30 dicembre)
-Alla festa, Media, sul Mac: @FESTA@. Solo sul telefono, e senza togliere punti alle immagini che si vedono (tranne il rilievo della tuta, a 1024: lo schermo non ne mostra di più):
+Alla festa, Media, sul Mac: da circa 1,6 GB a 1.079 MB appena arrivati e 976 dopo mezzo minuto (giro 52692972041; Paese 720–760, Pista 590–720, Bosco 630–850). **L'obiettivo era 900 e alla festa non c'è ancora**: mancano il rilievo dei tessuti (64 MB, a 512 ne farebbe 16 ma i vestiti da vicino vanno guardati) e un centinaio di MB di forme vicine alle spalle, che a toglierle si rischia uno scatto girandosi. Solo sul telefono, e senza togliere punti alle immagini che si vedono (tranne il rilievo della tuta, a 1024: lo schermo non ne mostra di più):
 - **Il magazzino** (`src/magazzino.js`): scendono dalla scheda le immagini lontane e non viste e, oltre un tetto di 760 MB, anche le forme. Se servono, risalgono prima. Chi è vicino resta anche alle spalle.
 - **Trame strette** (`src/strizza.js`): i colori fermi e grandi vengono riscritti dalla scheda stessa in ASTC 4×4, un quarto del peso. All'avvio un collaudo: se la scheda non la fa bene, non si usa. Esclusi i rilievi (canali indipendenti) e le immagini che ritagliano (alberi, pelo).
 - La stanza del negozio si carica a 40 m e non a 85: da lontano basta la scatola di `negozio-casa.js`. Pose dei corpi a 16 bit. Carta delle ombre della copertina buttata.
@@ -76,3 +76,6 @@ Il gioco tiene 1,8–3,1 GB di memoria normale, in gran parte elenchi di vertici
 | Paese (posto corretto, senza un «prima») | | 851 × 1710 | 3,55 M | 0,71 M | 1.216 MB |
 
 Prima apertura: 198,5 → 41,2 MB. Foto del dopo da `main` a ccd26167 (giro 52667657324).
+
+### Prova dell'avvio su iPhone (30 dicembre)
+`prove/avvio-iphone.mjs` era rossa su main 382afe76 (`G.libera`). Era la prova rimasta indietro, non il gioco: passava alla guardia una telecamera finta (`{}`) e, da 59d3168e, la guardia ne legge gli strati (`layers`). La preparazione andava in errore e la fila non si svuotava. Nel gioco le telecamere sono sempre quelle di three.js. Ora la prova ne usa una vera; i controlli sono gli stessi.
