@@ -8,7 +8,7 @@ import { visoFuori } from './sarto-fuori.js'
 import { senzaViso } from './ordine-triangoli.js'
 import { ombraBarba, SEGNI } from './barbe-forme.js'
 import { disegnabile } from './guardia.js'
-import { crudi, numeri, prende } from './visi-cuce.js'
+import { crudi, numeri, prende, dietroOrecchio } from './visi-cuce.js'
 import { DI, FOTO_IN_PIU } from './visi-di.js'
 import { grana, segni, PEZZI, RISPOSTA, VERTICE } from './pelle-dodici.js' // la pelle è quella dei dodici: un codice solo
 import { conSole } from './luce-pelle.js'
@@ -142,7 +142,7 @@ export function caricaVisi(foto = 1024) {
     await K.caricaCorpi(); const [{ J, b }, { J: CJ, b: cb }] = await Promise.all([prende('gente'), prende('comune')])
     const ci = J.ciglia, da = crudi(b, ci.da); let NV = 0; for (const [, v] of J.pezzi) NV += v; const N = NV + ci.n * ci.q * 2, pel = CJ.pezzi.pelle0
     const uv = new Uint16Array(N * 2), ext = new Uint8Array(N * 4), ext2 = new Uint8Array(N * 4), oi = new Uint8Array(N * 4), op = new Uint8Array(N * 4), mv = new Uint16Array(N), OI = crudi(cb, pel.oi), OP = crudi(cb, pel.op), e2 = crudi(cb, pel.ext2), ao = crudi(b, J.ao), rD = crudi(b, J.radiceD), rU = crudi(b, J.radiceU), ba = crudi(b, J.barba), ossa = CJ.ossa.slice(0, 5).map((n) => K.INDICE[n]), testa = K.INDICE.Head
-    uv.set(crudi(cb, pel.uv)); for (let i = 0; i < 12532; i++) { ext[i * 4] = ao[i]; ext[i * 4 + 2] = e2[i * 2]; ext[i * 4 + 3] = e2[i * 2 + 1]; ext2[i * 4] = rD[i]; ext2[i * 4 + 1] = rU[i]; ext2[i * 4 + 2] = ba[i]; for (let k = 0; k < 4; k++) { oi[i * 4 + k] = ossa[OI[i * 4 + k]] ?? testa; op[i * 4 + k] = OP[i * 4 + k] } }
+    uv.set(crudi(cb, pel.uv)); dietroOrecchio(numeri(b, J.base.tu).subarray(0, 12532 * 3), crudi(cb, pel.idx[0]), uv); for (let i = 0; i < 12532; i++) { ext[i * 4] = ao[i]; ext[i * 4 + 2] = e2[i * 2]; ext[i * 4 + 3] = e2[i * 2 + 1]; ext2[i * 4] = rD[i]; ext2[i * 4 + 1] = rU[i]; ext2[i * 4 + 2] = ba[i]; for (let k = 0; k < 4; k++) { oi[i * 4 + k] = ossa[OI[i * 4 + k]] ?? testa; op[i * 4 + k] = OP[i * 4 + k] } }
     const L = [[], []], M = CJ.mosse.map(() => new Float32Array(N * 3)); let v0 = 0
     for (const [n, v] of J.pezzi) { const p = CJ.pezzi[n], che = n.slice(0, -1), k = +n.at(-1); for (const l of [0, 1]) { const I = p.idx[l] && crudi(cb, p.idx[l]); if (I) for (const x of I) L[l].push(x + v0) }
       if (che !== 'pelle') for (let i = v0; i < v0 + v; i++) { ext[i * 4] = 255; oi[i * 4] = testa; op[i * 4] = 255; ext2[i * 4 + 3] = (che === 'occhio' ? 1 : 2 + p.che) * 40 }
