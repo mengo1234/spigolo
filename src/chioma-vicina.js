@@ -42,11 +42,11 @@ void Mia(const in IncidentLight directLight, const in vec3 geometryPosition, con
   reflectedLight.directDiffuse += directLight.color * gC_ * .12 * pow(saturate(dot(-V, L)), 5.) * gO_; } // il bordo si accende solo dove il sole arriva davvero da dietro
 #undef RE_Direct
 #define RE_Direct Mia`)
-      .replace('#include <lights_fragment_begin>', 'gT_ = (tt.r - .7) * .25; gO_ = mix(.52, 1., smoothstep(0., .7, fondo)) * mix(.65, 1., vRad); gC_ = diffuseColor.rgb;\n#include <lights_fragment_begin>')
-      .replace('#include <aomap_fragment>', 'reflectedLight.indirectDiffuse *= mix(.75, 1.15, gO_); reflectedLight.indirectSpecular *= gO_ * .20;')
+      .replace('#include <lights_fragment_begin>', 'gT_ = (tt.r - .7) * .25; gO_ = mix(.64, 1., smoothstep(0., .7, fondo)) * mix(.65, 1., vRad); gC_ = diffuseColor.rgb;\n#include <lights_fragment_begin>')
+      .replace('#include <aomap_fragment>', 'reflectedLight.indirectDiffuse *= mix(.85, 1.25, gO_); reflectedLight.indirectSpecular *= gO_ * .20;')
   }
   buio = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide }); buio.customProgramCacheKey = () => 'chioma-vicina-ombra'
-  buio.onBeforeCompile = (s) => { vert(s, false); s.vertexShader = s.vertexShader.replace('#include <beginnormal_vertex>', ''); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + COPRE).replace('#include <map_fragment>', 'if (vU.x > .75 || copre(texture2D(ciocche, vU)) < .5) discard; // i pochi fili di sopra non fanno ombra: sul viso sembravano graffi') }
+  buio.onBeforeCompile = (s) => { vert(s, false); s.vertexShader = s.vertexShader.replace('#include <beginnormal_vertex>', ''); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + COPRE).replace('#include <map_fragment>', 'if (vU.x > .5 || copre(texture2D(ciocche, vU)) < .5) discard; // i pochi fili di sopra non fanno ombra: sul viso sembravano graffi') }
 }
 /** I colori della persona: scuro alla radice e in fondo, chiaro sulle punte e sulle mèches. */
 export function tinteDi(spec) { const T = (n) => spec.tinte.find((t) => t[0] === K.POSTO.capelli + n)?.[1], a = lineare(T(0) ?? 0x4a3322), m = lineare(T(2) ?? T(0) ?? 0x6a4a30); return { scuro: a.map((x) => x * .42), chiaro: a.map((x, i) => Math.min(.75, (x * 1.5 + m[i] * .6))) } }
