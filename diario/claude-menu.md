@@ -66,3 +66,9 @@ Stessa mano dei quadri (`src/copertina.css`): striscia storta con la cresta al t
 ## Lo scuro dietro le frasi
 Chiesto dalla trama: nei dialoghi il velo saliva quasi fino in cima e spegneva i visi (la maschera di Murl). In `src/segnavia.css` il velo ora resta in basso, al massimo a metà schermo e più leggero; il grosso lo fa un alone rotondo senza bordo dietro la frase (una sfumatura, non `blur`: sopra la scena costa ed è vietato da `schermo-lingua`). Di traverso, quando si sceglie, la frase sta in alto e lì il velo è dimezzato. La radio non cambia.
 **Visto in partita** sui Mac (giro 52589532989, sette formati, più un dialogo vero con Toni su PC e telefono): visi in luce, frasi leggibili sulla neve. L'ultima forma dell'alone, che toglie un contorno leggero, è vista solo in una pagina di prova, non in partita.
+
+## Chi serve alla locanda, sempre vestito
+Segnalato da Fabio: al banco si vedeva la ragazza senza camicetta. Il vestito cucito (`src/abito-oste.js`) è una maglia a parte: la guardia dei materiali (`src/guardia.js`) lo saltava finché non era pronto e disegnava intanto il corpo sotto. Ora chi ha `userData.veste` non si disegna finché il vestito non è pronto nello stesso fotogramma: compare un attimo dopo, ma intero. Da lontano la gente si disegna in un altro modo, che questa regola non copre.
+Il banco (`src/bancone.js`, regola in `src/sopravvivi.js`) sta ad almeno 3,4 m da rastrelliere e attrezzi della pista: prima gli sci coprivano chi ordina.
+**File d’altri toccati:** `src/guardia.js`, `src/persone.js`, `src/sopravvivi.js` (una riga ciascuno), `src/abito-oste.js` (due).
+**Visto in partita** sui Mac (giro 52607371347, PC, qualità media): prima svestita per 8 fotogrammi, dopo 0; tre rifugi senza sci davanti al banco. A 7-13 fps chi serve può comparire in ritardo o sfumando.

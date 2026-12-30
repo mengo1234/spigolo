@@ -45,11 +45,16 @@ const T_LASCIA = 3, T_RIMETTI = 2.7
 /** Quando scatta l'attacco [sinistro, destro], da 0 a 1 del movimento. */
 export const CLIC = { lascia: [1.62 / T_LASCIA, 0.5 / T_LASCIA], rimette: [1.25 / T_RIMETTI, 2.07 / T_RIMETTI] }
 
+/** Dove il piede [sinistro, destro] si ferma a grattare via la neve, un dito prima del puntale (u di chi rientra: 1 → 0). */
+export const SOSTE = [1 - 1.01 / T_RIMETTI, 1 - 1.87 / T_RIMETTI]
+
 /** Dove sta il corpo in questo fotogramma, piegato col pendio: il gruppo ci arriva solo dopo essere stato vestito. */
 export function dove(scena) {
   const d = scena.d, M = scena.ap, n = M.normale(d.x, d.z).clone(), f = V(Math.sin(d.rotta), 0, -Math.cos(d.rotta)); f.addScaledVector(n, -f.dot(n)).normalize(); const r = V().crossVectors(f, n)
   const qui = new THREE.Matrix4().makeBasis(r, n, f.clone().negate()).setPosition(d.x, (d.y ?? M.altezza(d.x, d.z)) - (d.affondo ?? 0), d.z); return { n, f, r, qui, inv: qui.clone().invert() }
 }
+/** Chi era bloccato e viene messo accanto agli sci: la posa di partenza lo segue tutta intera, se no i piedi restano dov'era e la gamba si stira. */
+export function accosta(W, p) { const c = W.piedi[0].p.clone().add(W.piedi[1].p).multiplyScalar(0.5), v = V(p.x - c.x, 0, p.z - c.z); if (v.length() < 0.6) return false; v.y = p.y - Math.min(W.piedi[0].p.y, W.piedi[1].p.y); W.a.add(v); for (const q of W.m) q.add(v); for (const P of W.piedi) P.p.add(v); return true }
 /** Il punto fermo di partenza: dove sono sci, scarponi, bastoni e mani adesso, visti dagli sci. */
 export function inizia(K, scena) {
   const tu = scena.tu, d = scena.d, M = scena.ap, { n, f, r, qui, inv } = dove(scena); K.qui = qui; K.inv = inv; K.lx = limita(r.y / n.y, -0.7, 0.7); K.lz = limita(-f.y / n.y, -0.7, 0.7)
@@ -57,7 +62,7 @@ export function inizia(K, scena) {
   const B = tu.atleta?.braccia, giu = (b) => GIU.clone().applyQuaternion(b.quaternion); K.off = [0, 1].map((i) => B ? B[i].polso.clone().sub(tu.bastoni[i].position) : V(0, 0.08, 0.05))
   if (K.verso > 0) { K.S = tu.piedi.map((P) => ({ p: P.position.clone(), q: P.quaternion.clone() })); K.B = [-K.S[0].p.x, K.S[1].p.x]; K.grip = tu.bastoni.map((b) => A3(b.position)); K.tip = tu.bastoni.map((b) => A3(b.position.clone().addScaledVector(giu(b), ASTA))) }
   else {
-    tu.sotto?.copy(n); K.W = fotografa(tu); const m = K.mezzo ?? MEZZO, qi = Q().setFromRotationMatrix(new THREE.Matrix4().extractRotation(K.inv)); K.B = [m, m]; K.S = [0, 1].map((i) => ({ p: V(i ? m : -m, 0, -INDIETRO), q: Q() })); K.da = K.W.piedi.map((P) => { const p = P.p.clone().applyMatrix4(K.inv), q = qi.clone().multiply(P.q), a = V(0, 0, -1).applyQuaternion(q); return { p, q, giro: Math.atan2(a.x, -a.z) } })
+    tu.sotto?.copy(n); K.W = fotografa(tu); const m = K.mezzo ?? MEZZO; accosta(K.W, V(m + LARGO, 0, 0).applyMatrix4(qui)); const qi = Q().setFromRotationMatrix(new THREE.Matrix4().extractRotation(K.inv)); K.B = [m, m]; K.S = [0, 1].map((i) => ({ p: V(i ? m : -m, 0, -INDIETRO), q: Q() })); K.da = K.W.piedi.map((P) => { const p = P.p.clone().applyMatrix4(K.inv), q = qi.clone().multiply(P.q), a = V(0, 0, -1).applyQuaternion(q); return { p, q, giro: Math.atan2(a.x, -a.z) } })
     const L = (K.aste ?? []).map((o) => ({ p: o.position.clone().applyMatrix4(K.inv), d: GIU.clone().applyQuaternion(o.quaternion).transformDirection(K.inv) })).sort((a, b) => a.p.x - b.p.x)
     K.piantati = L.length === 2 && L.every((a) => a.d.y < -0.75 && Math.hypot(a.p.x - m - LARGO, a.p.z) < 1.1); const G = K.piantati ? L : [-1, 1].map((l) => { const p = V(m + LARGO + 0.3 * l, 0.98, -0.42), t = V(m + LARGO + 0.42 * l, 0.02, -0.3); return { p, d: t.sub(p).normalize() } })
     K.vie = G; K.grip = G.map((a) => A3(a.p)); K.tip = G.map((a) => A3(a.p.clone().addScaledVector(a.d, ASTA)))
@@ -102,6 +107,9 @@ function entra(K, t) {
 export function vesti(K, scena, da, dt) {
   const tu = scena.tu, s = K.verso > 0 ? K.u : 1 - K.u, F = K.F; if (K.verso > 0 && K.u === 0) { tu.applica(da); inizia(K, scena); return } if (!K.qui) inizia(K, scena)
   const o = K.verso > 0 ? esce(K, s * T_LASCIA) : entra(K, s * T_RIMETTI), dritto = (p) => [p[0] + K.lx * p[1], p[1], p[2] + K.lz * p[1]], A = tu.atleta
+  if (K.verso < 0) for (const i of [0, 1]) { const g = K.strofina?.(i); if (g) { // la suola appoggiata allo spigolo del puntale (a z −0,1765, 32 mm sopra il posto chiuso), punta un filo alta, avanti e indietro
+    const P = o.piedi[i], c = g.avanti + 0.04 * g.via - 0.04, l = i ? -1 : 1, B = 1 - i; P.p[2] -= g.avanti + 0.04 * g.via; P.p[1] = tra(P.p[1], 0.0335 - (0.3455 - c) * g.punta, g.su); P.becco = tra(P.becco, -g.punta, g.su)
+    o.a[0] += l * 0.025 * g.su; o.a[1] -= 0.014 * g.su; o.a[2] += 0.008 * g.s; o.av += 0.05 * g.su; o.la += l * 0.03 * g.su; for (const n of [0, 1]) o.grip[B][n] = tra(o.grip[B][n], o.tip[B][n * 2], 0.14 * g.su) } } // il peso sulla gamba ferma e sul bastone da quella parte
   F.k = o.k; F.a = dritto(o.a); F.su = [K.lx + o.la, 1, K.lz - o.av]; F.fr = [Math.sin(o.to), -o.av, -Math.cos(o.to)]; F.te = [o.te, o.tg]; F.fissi ??= [Q(), Q()]; F.sciolto = 1; F.fermi = true; F.sganci = [1, 1]; F.sciVia ??= [{}, {}]; F.astaVia ??= [{}, {}]; K.rolla ??= [0, 0]
   if (o.largo) for (const i of [0, 1]) K.S[i].p.x = tra(K.B[i], MEZZO, o.largo) * (i ? 1 : -1)
   for (const i of [0, 1]) {
