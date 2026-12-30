@@ -1,0 +1,1 @@
+[{"dove":"ubuntu","nome":"costruzione","fai":"npx vite build"},{"dove":"ubuntu","nome":"prove-1","fai":"node strumenti/prove-nuvola.mjs prove gente-compila berretti-misure"},{"dove":"ubuntu","nome":"prove-2","fai":"node strumenti/prove-nuvola.mjs prove inerzia-lana volto-vivo"},{"dove":"ubuntu","nome":"prove-3","fai":"node strumenti/prove-nuvola.mjs prove testa-nuova-conti"}]
