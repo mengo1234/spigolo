@@ -159,3 +159,5 @@ Pelo della tuta rifatto (c79e8340): immagine nuova a ciuffetti, radici distribui
 Poi 686f87c2: il pelo della tuta si piega attorno alla mandibola di ogni maschera (prima attraversava la bocca di Vigil e Perchta e copriva il mento di Zottel). Costo non rimisurato.
 
 Tetti di triangoli della regia (4c3682b4): maschere sfoltite nei file, sagoma sola da 8 m, corpo di sole facce da 25 e da 60 m, ombra sempre leggera. Foto secche di passaggi e bocche su cinque maschere, studio e non partita. ms non misurati.
+
+File dei Krampus da 28,4 a 11,6 MB: immagini AVIF alla stessa risoluzione, forme strette (strumenti/krampus/stringi.*, src/krampus-forme.js). Si nasce con la maschera leggera, piena() porta quella da vicino, leggera() la lascia. Prima e dopo a 1,5 m su Vigil, Perchta e Murl: nello studio non si distinguono (qualche ciocca della barba di Vigil a parte). Non visto in partita.
