@@ -286,3 +286,10 @@ A calpestio: una riga mia in `raccogli`: se `geometry.userData.vero` c'è, si se
 - Negozio completo di merce sul PC, in corsia secca, con 9fd5c85d4 unito: niente contesto perso, viste fuori-10m, fuori-3m, dentro-porta e dentro-sci a posto (senza le due correzioni di `bagnata()` era nero). Da dentro 4,1 milioni di triangoli e 36 ms dalla porta, indicativi: la merce ne fa 820 mila, il resto va contato.
 - Resta: vista completa del negozio su Windows online (anche dentro-banco), foto degli interni leggeri sui Mac, costruzione e protetti con giro-nuvola su questa unione (verdi solo su quella prima), poi alleggerire la merce da lontano.
 - Le foto prima e dopo vogliono `prove/uscite/interni-prima`, che non è nel ramo: si rifà coi file di Blender, `git show b35a052f:public/interni/<stanza>.bin`, e `INTERI=` di `strumenti/interni-gradini.mjs`.
+
+### 30 dicembre, passaggio alla chat «Spigolo online: paese, mezzi e interni»
+- Giro online in corso su e1b330ad1: 52766682507 (`gh run view 52766682507`, foto con `gh run download`): costruzione, protetti-urti, stubn-viva, negozio-cammina, entrata-conta, e su Windows il negozio completo con cinque viste, dentro-banco compresa. Esito non ancora letto da questa chat.
+- Resta, in ordine: 1) leggere quel giro e guardare le foto del negozio; 2) foto degli interni leggeri sui Mac con `prove/interni-gradini.mjs`, dopo aver rifatto `prove/uscite/interni-prima` (vedi sopra); 3) commit «PRONTO: …» con prove e difetti; 4) merce del negozio da alleggerire da lontano (`src/negozio-merce.js`, 820 mila triangoli) e contare da dove vengono gli altri: 4,1 milioni dalla porta.
+- `prove/negozio.mjs`: le viste vanno separate da spazi, non da virgole; con le virgole non fotografa niente e dice lo stesso «tutto ok».
+- Niente di questo è stato visto in partita. Le foto già fatte sono sul PC, nelle note comuni, cartella `interni/`.
+- Villaggio Krampus: ramo `claude/spigolo-krampus-villaggio`, 6edad970, tutto spinto. Aspetta la partita della trama e il voto della regia.
