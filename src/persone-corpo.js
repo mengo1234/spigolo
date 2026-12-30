@@ -28,7 +28,7 @@ import { colletti, V_COLLO, U_FIOCCO } from './colletto-camicia.js'
 import { dotazione } from './divisa.js'
 import { SPESSORE, BIANCO, GRUMI } from './manto-gente.js'
 import { RUMORE_PIANO, RUMORE_VOLUME, foglio, scrivi } from './tabelle-rumore.js'
-import { VERTICE as COPRE, NASCOSTO, FRAMMENTO, CASELLA } from './cappuccio-su.js'
+import { VERTICE as COPRE, NASCOSTO, FRAMMENTO, CASELLA, righeAlzate } from './cappuccio-su.js'
 import { taglio, taglioPiano, TAGLI, BARBE } from './capelli.js'
 import { ritocca } from './teste.js'
 import { CAPI, cuciCapo } from './sartoria.js'
@@ -298,8 +298,8 @@ export function caricaTrame() {
   }).catch(e => { if (trameP === richiesta) trameP = null; throw e })
   return richiesta
 }
-export const datiOssa = new Float32Array(LARGA * PESO.posti * 4), datiTinte = new Uint8Array(SLOT * PESO.posti * 4)
-comune.ossaT.value = Object.assign(new THREE.DataTexture(datiOssa, LARGA, PESO.posti, THREE.RGBAFormat, THREE.FloatType), { needsUpdate: true }); comune.tinteT.value = Object.assign(new THREE.DataTexture(datiTinte, SLOT, PESO.posti, THREE.RGBAFormat, THREE.UnsignedByteType), { needsUpdate: true })
+export const datiOssa = new Float32Array(LARGA * PESO.posti * 4), datiTinte = new Uint8Array(SLOT * (PESO.posti + righeAlzate(SLOT)) * 4) // sotto l'ultima persona, le forme del cappuccio alzato
+comune.ossaT.value = Object.assign(new THREE.DataTexture(datiOssa, LARGA, PESO.posti, THREE.RGBAFormat, THREE.FloatType), { needsUpdate: true }); comune.tinteT.value = Object.assign(new THREE.DataTexture(datiTinte, SLOT, PESO.posti + righeAlzate(SLOT), THREE.RGBAFormat, THREE.UnsignedByteType), { needsUpdate: true })
 export const RIGA = LARGA * 4
 /** Scrive una tinta: colore esadecimale (sRGB) e ruvidità 0..1. */
 export function tingi(riga, slot, hex, a = .7) { const o = (riga * SLOT + slot) * 4; datiTinte[o] = hex >> 16 & 255; datiTinte[o + 1] = hex >> 8 & 255; datiTinte[o + 2] = hex & 255; datiTinte[o + 3] = Math.round(a * 255); comune.tinteT.value.needsUpdate = true }
