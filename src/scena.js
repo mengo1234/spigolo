@@ -181,6 +181,7 @@ export class Scena {
   /** La montagna aperta: i suoi effetti, il cielo, e tutti i programmi pronti prima di entrarci. */
   async arreda(mondo, x, z) {
     if (!this.macchina.telefono) posaDi(this) // la tavola nasce durante il caricamento, anche se si parte con gli sci
+    if (!this.macchina.telefono && !this.tuLeggero) import('./tu-leggero.js').then(({ TuLeggero }) => { this.tuLeggero ??= new TuLeggero(this.tu) }).catch((e) => console.warn('[chi scia leggero]', e)) // gli elenchi corti li fa un operaio a parte; fino ad allora resta pieno
     orlaCorpo(this.tu.gruppo); this.vesti(mondo); await respiro(); for (const _ of mondo.accosta(x, z)) await calma(); await mondo.rilievo.pronto; mondo.prepara(x, z); await respiro()
     this.applica(true)
     if (!this.macchina.telefono && !this.visoBomba) this.visoBomba = import('./viso-bomba.js').then(({ VisoBomba }) => VisoBomba.nasce(this.tu, { prepara: async (g) => this.carica(await this.compila([g], mondo.scena, { pausa: 40 }), true) })).catch((e) => console.warn('[viso di Bomba]', e)).then(async () => { const { TuLeggero } = await import('./tu-leggero.js'), L = new TuLeggero(this.tu); this.tuLeggero = L }).catch((e) => console.warn('[chi scia leggero]', e)) // il suo viso arriva dietro al caricamento: finché i programmi non sono pronti resta quello di prima
