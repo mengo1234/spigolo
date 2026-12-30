@@ -200,3 +200,12 @@ Panca, bastoncini, posto negato, sorso e allegria: **visti nello studio** (giri 
 - **Di taglio mentre ci si affianca:** la spalla tornava dritta proprio nel momento del passaggio (busto a 10-20°); ora resta di taglio finché non ti ha passato: a metà 45° in Node (`prove/spalla.mjs`, `spalla` in `strada-viva.js`).
 - **Se gli vai addosso la spalla cede** e torna come una molla, circa 16° in più (`cede` in `mostra`, `prossimita.js`), uguale a 30, 60 e 120 al secondo. In partita da vedere: scena `urta`.
 - La prova della strada scrive quanto dura ogni fase del caricamento.
+
+## Chi si accovacciava per strada
+- **Visto in partita sul Mac** (giro 52676540168): una ragazza si inginocchiava quando la si scostava vicino al bordo di neve.
+- Causa: un piede restava giù dal gradino e tratteneva il bacino. Ora, sul filo di un marciapiede, il piede si posa più in dentro, sullo stesso piano (`filo` in `movimenti.js`).
+- I bambini avevano la cadenza di un adulto e lasciavano il piede mezzo metro indietro: passi più svelti sotto 0,88 di statura. Gli adulti non cambiano cadenza.
+- `prove/in-piedi.mjs`: circa 1200 quadri bassi prima, 113 dopo su 56 mila; nessuno da fermo. **Ancora da vedere in partita.**
+- Resta: chi scende di colpo da un muretto di circa 60 cm (verso 209,-1350) si abbassa ancora per meno di un secondo.
+- Caricamento sul Mac: mondo fino a sciare 83 s, scendere a piedi in paese 50 s, gente del paese 39 s.
+- «Salti» alla fermata: la prova ha nominato 26 volte chi sta salendo o viaggiando sull'autobus; da confermare con la scena `salti`.
