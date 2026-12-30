@@ -1,6 +1,6 @@
 // Il guardaroba: da un tipo e da un seme nasce una persona, sempre la stessa. Nessun marchio: solo tinte e disegni.
 import { rifinisciVestito } from './capi-gente.js'
-import { POSTO as P, DISEGNO as D, tingi, numeri, copri, cresceTesta } from './persone-corpo.js'
+import { POSTO as P, DISEGNO as D, tingi, numeri, copri, interno, cresceTesta } from './persone-corpo.js'
 import { marcaPer, POSTI_ATLANTE } from './marche.js'
 import { SCARPE } from './scarpe-gente.js'
 import { corporatura } from './figure-forme.js'
@@ -68,6 +68,7 @@ export function vesti(tipo, seme, senza = {}) {
     case 'marmotta': su('giacca', D.pelliccia, 0x6e4a2b, 0xc9a77c, 0xc9a77c, null, .97); capi.at(-1).gonfia = .022; c('calzoni', P.gambe, D.pelliccia); capi.at(-1).gonfia = .012; k5(P.gambe, 0x5e3f25, 0x5e3f25, 0x5e3f25, null, null, .97); scarponi(0x3a2a1c); guanti(); k5(P.guanti, 0x4a321e, 0x4a321e, 0, null, null, .95); cappello = 'marmotta'; k5(P.cappello, 0x7a5231, 0xcdb08a, 0, 0x080808, 0xf2ecd8, .95); chioma = null; break
     case 'dj': su('maglione', D.liscio, 0x141519, 0x141519, 0x2a2d34, null, .85); giu(0x1b1d22); scarponi(0xe6e6e2, 0x17191d, NEON[0]); mani(); berretto(); k5(P.cappello, 0xe0721a, 0xe0721a, 0, null, null, .95); break
     case 'bagnante': case 'bagnina': { const su = donna ? 'corpo_donna' : 'corpo_uomo'; c(su, P.pelle, D.pelle); scarponi(); mani(); for (const x of capi) if (x.n === 'mani' || x.n.startsWith('testa')) x.su = su } if (donna) { const a = r.uno([...NEON, 0xb3201c, 0x1b2f57]), b = r.si(.5) ? r.uno(CHIARI) : a; t(P.costume, a, b === a ? .3 : .6); t(P.costume + 1, b, .6) } else { c('pantaloncini', P.gambe, r.uno([D.righe, D.liscio, D.fiori])); const a = r.uno(NEON); k5(P.gambe, a, r.uno(CHIARI), r.uno(NEON), null, null, .7); t(P.gambe + 3, a, 0) }
+      if (senza.acqua) num.push([P.costume + 3, senza.acqua / 2, 1, 0, 0]) // a mollo: quota dell'acqua, pelle-nuda.js bagna da lì in giù e un po' sopra
       t(P.costume + 4, donna ? 0x80ff00 : (0x800000 | Math.round(r.fra(20, 230))), 1) /* pelle umida, costume disegnato, peli */; cappello = r.uno(['berretto', 'colbacco', 'corna', 'tirolese', null]); cappello && k5(P.cappello, r.uno(cappello === 'colbacco' ? [0x6a4a30, 0xe8e2d6] : VIVI), r.uno(CHIARI), 0xd9cfb8, null, 0xdccfae, .92); break
     case 'bambino': case 'bambina': { const a = r.uno(VIVI), b = r.uno(VIVI); su(r.si(.5) ? 'piumino' : 'giacca', r.si(.35) ? D.righe : D.liscio, a, b, r.uno(CHIARI), null, .55); giu(r.uno([b, ...SCURI])); scarponi(r.uno(VIVI)); guanti(); k5(P.guanti, b, b, b, null, null, .7); berretto(); break }
   }
@@ -94,10 +95,11 @@ export function vesti(tipo, seme, senza = {}) {
   if (lana) { const [, a, b] = LANE[lana]; t(P.cappello, parseInt(a.slice(1), 16), .95); t(P.cappello + 1, parseInt(b.slice(1), 16), .95); c(cappello, P.cappello, D.liscio); capi.at(-1).da = 3 } // la forma leggera, solo per chi è oltre i 50 metri
   else if (cappello) c(cappello, P.cappello, cappello === 'marmotta' ? D.muso : cappello === 'colbacco' ? D.pelliccia : cappello === 'tirolese' ? D.feltro : cappello === 'corna' ? D.feltro : D.liscio)
   if (cappello && cappello !== 'fascia') for (const x of capi) if (x.n === 'coda') x.cala = 1
+  if (senza.acqua) for (const x of capi) if (x.posto === P.capelli) x.bagnati = 1 // chi è a mollo ha i capelli zuppi: persone-corpo.js li abbassa
   if (cappello) for (const x of capi) if (CHIOME.includes(x.n) || lana && x.n.startsWith('testa')) x.lana = cappello === 'berretto' ? LANE[lana][0] : cappello // i capelli restano sotto la maglia
   { const m = tipo === 'maestro' ? 'maestro' : marcaPer(capi.some((c) => c.n === 'piumino') ? 'piumino' : 'giacca', seme * 7 + TIPI.indexOf(tipo)); num.push([P.viso + 4, (POSTI_ATLANTE.indexOf(m) + 1) / 255, (tipo === 'maestro' ? 3 : seme % 3 ? 0 : capi.some((c) => c.n === 'cappuccio') ? 2 : 1) / 255, seme * .618 % 1, 0]) } // la marca sul giaccone
   rifinisciVestito({ tipo, seme, capi, num, tinte }, P, D)
   if (senza.abito) for (const q of capi) { if (q.n === 'maglione') q.da = 9; if (q.n === 'dirndl') q.taglia = 1.018 } // chi serve al banco ha l'abito cucito a parte (abito-oste.js), a ogni distanza: sotto, da qualche metro, spuntava questo
   return { lana, tipo, seme, capi, forma, scala, tinte, num, bambino: bimbo, donna, eta, cappello, casco, chioma, nudo }
 }
-export function tinteggia(spec, riga) { copri(riga, 0, 1); for (const [s, h, a] of spec.tinte) tingi(riga, s, h, a); for (const [s, a, b, c, d] of spec.num) numeri(riga, s, a, b, c, d) }
+export function tinteggia(spec, riga) { copri(riga, 0, 1); interno(riga, 0); for (const s of [P.costume + 3, P.costume + 4]) numeri(riga, s, 0, 0, 0, 0) /* la riga può venire da chi era in costume */; for (const [s, h, a] of spec.tinte) tingi(riga, s, h, a); for (const [s, a, b, c, d] of spec.num) numeri(riga, s, a, b, c, d) }
