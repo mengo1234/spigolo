@@ -8,7 +8,7 @@ export const LIBRO = () => {
   const avvolgi = (n, f) => { const v = P[n]; P[n] = function (...a) { const r = v.apply(this, a); try { f.call(this, a, r) } catch (e) { L.guasto = String(e) } return r } }
   avvolgi('activeTexture', ([u]) => { unita = u }); avvolgi('bindTexture', ([t, o]) => legati.set(unita + ':' + t, o)); avvolgi('bindRenderbuffer', ([, o]) => legati.set('rb', o)); avvolgi('bindBuffer', ([t, o]) => legati.set('b' + t, o)); avvolgi('bindVertexArray', () => legati.delete('b' + 0x8893))
   const imm = (t) => legati.get(unita + ':' + (t >= 0x8515 && t <= 0x851A ? 0x8513 : t)), pieno = (f, w, h, d, lv) => { let b = 0; for (let i = 0; i < lv; i++) b += Math.max(1, w >> i) * Math.max(1, h >> i) * d; return b * (BIT[f] ?? 4) }
-  const stringi = (f) => (f >= 0x83F0 && f <= 0x83F3 ? (f < 0x83F2 ? 0.5 : 1) : f >= 0x8E8C && f <= 0x8E8F ? 1 : 0)
+  const stringi = (f) => (f >= 0x83F0 && f <= 0x83F3 ? (f < 0x83F2 ? 0.5 : 1) : f >= 0x8E8C && f <= 0x8E8F || f === 0x93B0 || f === 0x93D0 ? 1 : 0)
   avvolgi('texStorage2D', function ([t, lv, f, w, h]) { const c = t === 0x8513 ? 6 : 1, z = stringi(f); segna(imm(t), { g: 'immagine', w, h, d: c, f, lv, b: z ? pieno(0x8229, w, h, c, lv) * z : pieno(f, w, h, c, lv) }) })
   avvolgi('texStorage3D', function ([t, lv, f, w, h, d]) { const z = stringi(f); segna(imm(t), { g: 'immagine', w, h, d, f, lv, b: z ? pieno(0x8229, w, h, d, lv) * z : pieno(f, w, h, d, lv) }) })
   avvolgi('texImage2D', function (a) { if (a[1]) return; const [t, , f, w, h] = a.length > 7 ? a : [a[0], 0, a[2], a[5]?.width, a[5]?.height]; segna(imm(t), { g: 'immagine', w, h, d: 1, f, lv: 1, b: pieno(f, w, h, 1, 1) }) })
