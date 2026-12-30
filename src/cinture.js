@@ -4,7 +4,7 @@
 import * as THREE from 'three'
 import { INDICE as I } from './persone-corpo.js'
 
-const LARGA = 0.023, STACCO = 0.007, PASSI = 9, QUANTE = 16, FILA = PASSI + 3 // mezza larghezza; quanto sta sopra la stoffa; punti addosso; nastri al massimo; punti in tutto
+const LARGA = 0.023, STACCO = 0.009, PASSI = 9, QUANTE = 16, FILA = PASSI + 3 // mezza larghezza; quanto sta sopra la stoffa; punti addosso; nastri al massimo; punti in tutto
 let braccia = null; const BRACCIA = () => braccia ??= new Set(['L_UpperArm', 'R_UpperArm', 'L_Forearm', 'R_Forearm', 'L_Hand', 'R_Hand', 'Head', 'Neck'].map((n) => I[n]))
 const A = { x: 0, y: 0, z: 0 }, V = [...Array(FILA)].map(() => new THREE.Vector3()), N = [...Array(FILA)].map(() => new THREE.Vector3()), T = new THREE.Vector3(), S = new THREE.Vector3(), M3 = new THREE.Matrix4()
 /** lato 1: il montante è alla sua sinistra (chi guida); −1: alla sua destra. Torna [{ osso, x, y, z }] dalla spalla all'anca, in metri dall'osso nella posa di riposo. */
