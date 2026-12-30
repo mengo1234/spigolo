@@ -30,7 +30,7 @@ const spacco = (x, y) => x - 0.014 - 0.16 * (y + 0.028) - 0.0045 * Math.asin(Mat
 const PARTI = { s: (x) => -x, d: (x) => x, a: spacco, b: (x, y) => -spacco(x, y) }
 
 /** Come si chiamano le lenti che escono da un oggetto: una, le due metà se la botta è forte, o le due degli occhiali tondi. */
-export function lenti(cose, tipo, forte = false) { const q = cose.vasca(tipo).maglie.find(({ o }) => diLente(o.material)); if (!q) return []; return partiDi(q.o.geometry, forte).map((k) => 'lente/' + tipo + (k && '/' + k)) }
+export function lenti(cose, tipo, forte = false) { const q = cose.vasca(tipo).maglie.find(({ o }) => diLente(o.material)); if (!q) return []; return partiDi(q.o.geometry, forte).map((k) => 'lente/' + tipo.replace(/^crepa\//, '') + (k && '/' + k)) } // di un casco già crepato si stacca la lente del casco: «lente/crepa/casco3» cercava un oggetto di nome «crepa» e fermava il quadro
 
 /** I nomi delle parti in cui esce una lente. */
 export const partiDi = (g, forte) => doppia(g) ? ['s', 'd'] : forte ? ['a', 'b'] : ['']

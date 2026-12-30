@@ -136,15 +136,16 @@ export class Vernice {
   puo(q) { const l = Math.hypot(q.dx, q.dz) || 1e-6; for (const p of this.protetti(q.x, q.z, 22)) { const x = p.x - q.x, z = p.z - q.z, d = Math.hypot(x, z); if (d < 1.6 || (x * q.dx + z * q.dz) / (d * l) > 0.90 && d < 20) return false } return true }
 
   // ───────── Come esce
-  nasce(x, y, z, vx, vy, vz, r, c, o) { if (this.volo.length >= Math.min(POSTI, MISURE.volo)) return null; const q = { x, y, z, vx, vy, vz, r, c, t: 0, seme: Math.random(), dopo: null, coda: 0, getto: 0, ...o }; this.volo.push(q); return q }
+  nasce(x, y, z, vx, vy, vz, r, c, o) { const posti = Math.min(POSTI, MISURE.volo); if (this.volo.length >= (o?.figlia ? posti * 0.62 : posti)) return null; /* gli schizzi non tolgono il posto al getto */ const q = { x, y, z, vx, vy, vz, r, c, t: 0, seme: Math.random(), dopo: null, coda: 0, getto: 0, ...o }; this.volo.push(q); return q }
   /** Grilletto premuto: `da` è la bocca { x, y, z, dx, dy, dz (verso), vx, vy, vz (chi spara) }. Un filo solo che pulsa, non palline in fila. */
   spruzza(da, dt, forza = 1, colore = 0) {
-    this.U.uF.value ??= forme(); if (!this.puo(da)) { this.lascia(); return false } if (!this.ultima) { this.getto++; this.resto = 1 } const c = this.colore(colore), piena = forza > 0.6, ogni = 1 / (piena ? 92 : 66); this.resto += dt / ogni
-    while (this.resto >= 1) { this.resto--; const eta = this.resto * ogni, T = this.t - eta, puls = 0.5 + 0.5 * Math.sin(T * 23) * Math.sin(T * 9.1 + 1), v = (piena ? 17.5 * forza : 13 * forza) * (1 + 0.06 * Math.sin(T * 17)), l = piena ? 0.014 : 0.003, onda = (a, b, c) => 0.013 * Math.sin(T * a + c) + 0.008 * Math.sin(T * b + c * 2.3) + fra(-l, l), vx = (da.dx + onda(13, 31, 0)) * v + (da.vx ?? 0), vy = (da.dy + onda(11, 27, 2)) * v + (da.vy ?? 0), vz = (da.dz + onda(15, 35, 4)) * v + (da.vz ?? 0) // ondeggia tutto insieme, non palla per palla
-      const q = this.nasce(da.x + vx * eta, da.y + vy * eta, da.z + vz * eta, vx, vy, vz, (0.015 + 0.017 * puls) * fra(0.72, 1.28), c, { getto: this.getto, s: piena ? 0.30 + 0.42 * Math.random() ** 1.8 : 0.7, vita: piena ? 0.12 + 0.55 * Math.random() ** 1.3 : 9 }); if (!q) break; if (this.ultima && !this.ultima.via) { this.ultima.dopo = q; q.prima = this.ultima } this.ultima = q } return true
+    this.U.uF.value ??= forme(); if (!this.puo(da)) { this.lascia(); return false } if (!this.ultima) { this.getto++; this.resto = 1 } const c = this.colore(colore), piena = forza > 0.6, ogni = 1 / (piena ? 92 : 66); this.resto += dt / ogni; const P = this.foce, F = P && dt > 0 && Math.hypot(da.x - P.x, da.y - P.y, da.z - P.z) < 4 ? P : null // dov'era la bocca il quadro prima: fra un quadro e l'altro le palle nascono lungo la strada che ha fatto
+    while (this.resto >= 1) { this.resto--; const eta = this.resto * ogni, T = this.t - eta, puls = 0.5 + 0.5 * Math.sin(T * 23) * Math.sin(T * 9.1 + 1), v = (piena ? 17.5 * forza : 13 * forza) * (1 + 0.06 * Math.sin(T * 17)), l = piena ? 0.014 : 0.003, onda = (a, b, c) => 0.013 * Math.sin(T * a + c) + 0.008 * Math.sin(T * b + c * 2.3) + fra(-l, l), h = F ? Math.min(1, eta / dt) : 0, tra = (k) => da[k] + ((F?.[k] ?? 0) - da[k]) * h, bx = F ? tra('x') : da.x - (da.vx ?? 0) * eta, by = F ? tra('y') : da.y - (da.vy ?? 0) * eta, bz = F ? tra('z') : da.z - (da.vz ?? 0) * eta, vx = ((F ? tra('dx') : da.dx) + onda(13, 31, 0)) * v + (da.vx ?? 0), vy = ((F ? tra('dy') : da.dy) + onda(11, 27, 2)) * v + (da.vy ?? 0), vz = ((F ? tra('dz') : da.dz) + onda(15, 35, 4)) * v + (da.vz ?? 0) // ondeggia tutto insieme, non palla per palla
+      const q = this.nasce(bx + vx * eta, by + vy * eta, bz + vz * eta, vx, vy, vz, (0.015 + 0.017 * puls) * fra(0.72, 1.28), c, { getto: this.getto, s: piena ? 0.30 + 0.42 * Math.random() ** 1.8 : 0.7, vita: piena ? 0.12 + 0.55 * Math.random() ** 1.3 : 9 }); if (!q) break; if (this.ultima && !this.ultima.via) { this.ultima.dopo = q; q.prima = this.ultima } this.ultima = q }
+    this.foce = { x: da.x, y: da.y, z: da.z, dx: da.dx, dy: da.dy, dz: da.dz, r: 0.016, s: 0.8, t: 1, via: false }; return true // il filo resta attaccato alla bocca finché si preme
   }
   /** Dito via dal grilletto: l'ultimo filo si ritira. */
-  lascia() { this.ultima = null; this.resto = 0 }
+  lascia() { this.ultima = this.foce = null; this.resto = 0 }
   /** Una palla sola, grossa, con la coda di quello che le resta attaccato. */
   palla(da, colore = 0, forza = 1) {
     this.U.uF.value ??= forme(); if (!this.puo(da)) return false; const c = this.colore(colore), v = 16 * forza; let era = null; this.getto++
@@ -196,8 +197,9 @@ export class Vernice {
   // ───────── Il volo
   passo(dt) {
     this.t += dt; this.U.uT.value = this.t; if (this.prova > 0) this.prova -= dt; const V = this.volo, [wx, wz] = V.length ? this.vento() : [0, 0]
-    if (this.ultima?.via) this.ultima = null
-    for (let i = 0; i < V.length; i++) { const q = V[i], k = Math.min(0.9, (0.0042 / q.r) * dt * (1 + 0.05 * Math.hypot(q.vx, q.vz))), d = q.dopo; q.t += dt; q.vy -= G * dt; q.vx += (wx - q.vx) * k; q.vy -= q.vy * k * 0.5; q.vz += (wz - q.vz) * k; q.px = q.x; q.py = q.y; q.pz = q.z; q.x += q.vx * dt; q.y += q.vy * dt; q.z += q.vz * dt
+    if (this.ultima?.via) this.ultima = this.foce = null
+    for (let i = 0; i < V.length; i++) { const q = V[i], k = Math.min(0.9, (0.0042 / q.r) * dt * (1 + 0.05 * Math.hypot(q.vx, q.vz)) * (q.getto && (q.dopo || q.prima || q === this.ultima) ? 0.3 : 1)); /* in fila una palla ripara l'altra dall'aria */ q.t += dt; q.vy -= G * dt; q.vx += (wx - q.vx) * k; q.vy -= q.vy * k * 0.5; q.vz += (wz - q.vz) * k; q.px = q.x; q.py = q.y; q.pz = q.z; q.x += q.vx * dt; q.y += q.vy * dt; q.z += q.vz * dt }
+    for (let i = 0; i < V.length; i++) { const q = V[i], d = q.dopo; // solo adesso che si sono mosse tutte: se no il filo si misura con una palla già avanti e l'altra ancora ferma, e si spezza subito
       if (!d) continue; const x = d.x - q.x, y = d.y - q.y, z = d.z - q.z, l = Math.hypot(x, y, z), rompe = 0.21 + 5 * Math.min(q.r, d.r) * (0.4 + 1.1 * q.seme) // il filo tira le due palle una verso l'altra, finché regge
       if (l > rompe || d.via || q.t > (q.vita ?? 9)) { q.lenta = fra(2.5, 11); q.storta = fra(-0.5, 0.5); q.dopo = null; if (d.prima === q) d.prima = null; q.coda = Math.min(l, 0.4) * 0.55; q.cx = x / (l || 1); q.cy = y / (l || 1); q.cz = z / (l || 1); if (!d.via && l < 1.2) for (let s = 0, m = 1 + Math.random() * 3 | 0; s < m; s++) { const u = fra(0.25, 0.9); this.nasce(q.x + x * u, q.y + y * u, q.z + z * u, q.vx + (d.vx - q.vx) * u, q.vy + (d.vy - q.vy) * u, q.vz + (d.vz - q.vz) * u, Math.min(q.r, d.r) * fra(0.10, 0.36), q.c, { figlia: true }) } continue }
       if (l > 0.06) { const va = ((d.vx - q.vx) * x + (d.vy - q.vy) * y + (d.vz - q.vz) * z) / l, f = Math.max(0, 5 * va + 2.5 * (l - 0.06)) * dt, m = q.r ** 3 / (q.r ** 3 + d.r ** 3), a = f * (1 - m) / l, b = f * m / l; // densa, non elastica: frena chi si allontana, quasi non richiama
@@ -205,14 +207,14 @@ export class Vernice {
     for (let i = V.length - 1; i >= 0; i--) { const q = V[i]; if (q.px === undefined) continue; let via = q.t > 6; const y = this.quota(q.x, q.z)
       if (!via && this.vietato(q.x, q.y, q.z)) via = true // sparisce in aria, prima di arrivare
       if (!via && this.addosso?.(q, this)) { const v = Math.hypot(q.vx, q.vy, q.vz) || 1; this.schizza(q, q.px, q.py, q.pz, [-q.vx / v, -q.vy / v, -q.vz / v], v * 0.8); via = true }
-      if (!via && this.zona(q)) { const C = this.muri.tocca(q.px, q.py, q.pz, q.x - q.px, q.y - q.py, q.z - q.pz); if (C) { this.muro(q, C); via = true } }
+      if (!via && this.zona(q)) { const C = this.muri.tocca(q.px, q.py, q.pz, q.x - q.px, q.y - q.py, q.z - q.pz); if (C) { const h = this.quota(C.p[0], C.p[2]); if (h > C.p[1] + 0.02) { q.x = C.p[0]; q.y = h; q.z = C.p[2]; this.terra(q, h) } /* la parete lì è sepolta: la vernice resta sulla neve che la copre */ else this.muro(q, C); via = true } }
       if (!via && q.y < y + q.r * 0.3) { this.terra(q, y); via = true }
       if (via) { q.via = true; V.splice(i, 1) } }
     this.scrivi(dt); this.muri.passo(dt, this.t); this.s.visible = this.k > 0 || this.prova > 0; this.scia?.passo?.(dt, this.t)
   }
   scrivi(dt) {
     const { A, B, C, D, E } = this, n = this.volo.length; this.m.visible = n > 0 || this.prova > 0; this.g.instanceCount = n; if (!n) return
-    this.volo.forEach((q, i) => { const d = q.dopo && !q.dopo.via ? q.dopo : null, p = q.prima && !q.prima.via ? q.prima : null, t = TINTE[NOMI[q.c]], sq = q.s ?? 1, r = q.r * sq * Math.min(1, 0.45 + q.t * 11), punta = d && !p && q.t > 0.03 ? 0.18 : 1 // un capo libero finisce a punta, non tondo
+    this.volo.forEach((q, i) => { const d = q.dopo && !q.dopo.via ? q.dopo : q === this.ultima ? this.foce : null, p = q.prima && !q.prima.via ? q.prima : null, t = TINTE[NOMI[q.c]], sq = q.s ?? 1, r = q.r * sq * Math.min(1, 0.45 + q.t * 11), punta = d && !p && q.t > 0.03 ? 0.18 : 1 // un capo libero finisce a punta, non tondo
       if (d) { const f = d.dopo && !d.dopo.via ? d.dopo : null, x = d.x - q.x, y = d.y - q.y, z = d.z - q.z, l = Math.hypot(x, y, z); // le tangenti sono le stesse di chi viene prima e dopo: nessuno spigolo
         p ? D.setXYZW(i, (d.x - p.x) / 2, (d.y - p.y) / 2, (d.z - p.z) / 2, 0) : D.setXYZW(i, x, y, z, 0); f ? E.setXYZW(i, (f.x - q.x) / 2, (f.y - q.y) / 2, (f.z - q.z) / 2, q.seme) : E.setXYZW(i, x, y, z, q.seme)
         const sd = d.s ?? 1, m = Math.min(q.r * sq, d.r * sd), w = 1 / (1 + (l / (10 * m)) ** 1.6); D.setW(i, Math.min(1, 1.12 * w * (0.8 + 0.4 * q.seme))); B.setXYZW(i, d.x, d.y, d.z, d.r * sd * Math.min(1, 0.45 + d.t * 11)); q.coda = 0
@@ -222,5 +224,5 @@ export class Vernice {
       A.setXYZW(i, q.x, q.y, q.z, r * punta); C.setXYZW(i, t[0], t[1], t[2], q.t) })
     for (const q of [A, B, C, D, E]) { q.clearUpdateRanges(); q.addUpdateRange(0, n * 4); q.needsUpdate = true }
   }
-  via() { this.volo.length = 0; this.ultima = null; this.k = this.kg = this.km = 0; this.grosse = []; this.N[2].array.fill(0); this.N[2].clearUpdateRanges(); this.N[2].needsUpdate = true; this.z.instanceCount = this.g.instanceCount = 0; this.m.visible = this.s.visible = false; this.muri.via(); this.fascia.via(); this.zone.length = 0; this.scia?.via?.() }
+  via() { this.volo.length = 0; this.ultima = this.foce = null; this.k = this.kg = this.km = 0; this.grosse = []; this.N[2].array.fill(0); this.N[2].clearUpdateRanges(); this.N[2].needsUpdate = true; this.z.instanceCount = this.g.instanceCount = 0; this.m.visible = this.s.visible = false; this.muri.via(); this.fascia.via(); this.zone.length = 0; this.scia?.via?.() }
 }
