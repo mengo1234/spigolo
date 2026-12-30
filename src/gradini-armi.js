@@ -1,6 +1,6 @@
 // Le armi hanno in coda agli indici tre versioni sfoltite (strumenti/sfoltisci-armi.mjs). Qui si sceglie quale disegnare: quella il cui errore, in metri, sta sotto mezzo punto dello schermo.
 // Si decide a ogni disegno, per ogni camera: con lo zoom, o da vicino, torna l'arma intera. Le ombre guardano la grana della loro mappa.
-export const GRADINI = { accesi: true, gazebi: false } // accesi: le armi, spenti solo nelle prove. gazebi: a parte, si accendono dopo averli visti in partita
+export const GRADINI = { accesi: true, gazebi: true } // accesi: le armi. gazebi: a parte. Spenti solo nelle prove, per confrontare
 export const ERRORI = [0.0004, 0.0015, 0.005]
 /** punto: quanto è grande un punto dello schermo sull'arma, in metri. Torna il gradino, 0 = intera. */
 export const gradino = (punto) => { let k = 0; if (GRADINI.accesi) while (k < ERRORI.length && ERRORI[k] <= punto * 0.5) k++; return k }
