@@ -211,7 +211,7 @@ export class BoccaParla {
       v[MOSSE.apri] = v[MOSSE.apri] * (1 - attiva) + apri * attiva; v[MOSSE.stretta] = v[MOSSE.stretta] * (1 - attiva) + 0.92 * C.tondo * attiva; v[MOSSE.sorriso] *= 1 - 0.55 * C.tondo * attiva - 0.3 * chiuse * attiva
       v[MOSSE.sopracciglia] = Math.min(1.1, v[MOSSE.sopracciglia] + this.arco); if (!this.volto) v[MOSSE.palpebre] = Math.max(v[MOSSE.palpebre], this.chiude)
     }
-    if (this.nuova) { if (v) this.diBomba?.dice(v); if (v) this.nuova.viso(mosseDa(MOSSE, v, pesi, C, this.volto ? { ...X, lato: this.lato } : null)); return }
+    if (this.nuova) { if (v) this.diBomba?.dice(v, attiva); if (v) this.nuova.viso(mosseDa(MOSSE, v, pesi, C, this.volto ? { ...X, lato: this.lato } : null)); return }
     this.teste.forEach((o, i) => { const w = o.morphTargetInfluences; if (!w) return; if (v) for (let k = 0; k < 9; k++) w[k] = v[k]; const da = this.da[i]; if (da !== undefined) for (let k = 0; k < 8; k++) w[da + k] = pesi[k] })
     if (this.loro) { const w = this.teste[1].morphTargetInfluences, a = v ? v[MOSSE.apri] : apri, k = this.loro, p = C.punta * (1 - 0.35 * chiuse); w[k] = p; w[k + 1] = a * p; w[k + 2] = C.dorso; w[k + 3] = a * C.dorso * (1 - p); for (let i = 0; i < 6; i++) w[k + 4 + i] = pesi[i]; return }
     if (this.parete) { const w = this.parete.morphTargetInfluences, o = this.teste[0].morphTargetInfluences; for (let k = 0; k < w.length; k++) w[k] = o[k] }
