@@ -60,7 +60,7 @@ export const QUALITA_PISTA = {
   alta: { quanti: 4, tieni: 6, entra: 18, oltre: 55, inPiu: 3, fine: 5, caschi: [1, 2], ms: 2 },
   ultra: { quanti: 9, tieni: 14, entra: 40, oltre: 85, inPiu: 4, fine: 14, caschi: [0, 1], ms: 4 },
 }
-const N = 83, LIV = 215 * 4, AVANTI = 0.03, CARNAGIONE = [0xd9b29c, 0xd9b29c, 0xc29077, 0xe2c1b0, 0xa87454, 0x8a5d42, 0xcb9f88, 0x63402e]
+const N = 83, LIV = 215 * 4, AVANTI = 0.03, CARNAGIONE = [0xcf9e85, 0xc79379, 0xc08c70, 0xd2a48d, 0xa87454, 0x8a5d42, 0xc8967d, 0x63402e]
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), Q_ = () => new THREE.Quaternion(), Y = V(0, 1, 0), MEZZO = Q_().setFromAxisAngle(Y, Math.PI), M4 = new THREE.Matrix4(), UNO = V(1, 1, 1), respiro = () => new Promise((r) => setTimeout(r, 0))
 
 // ───────── Le mosse come numeri
