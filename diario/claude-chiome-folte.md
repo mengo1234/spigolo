@@ -52,3 +52,11 @@ Fabio ha dato 5 alle donne cucite: parrucche. Rifatte da vicino con la tecnica d
 - **Ciocca libera alla tempia** (`tempie`): tolta, restava staccata e nera.
 - **Chioma da vicino** (`chiome-vicine.js`): spenta con `PROVA_C.spente = true`; spenta non carica niente. Per accenderla mancano i passaggi e il vento visti in partita e i ms. Prova: `prove/spigolo-chiome-partita.mjs` (`PARTI=foglio,passaggi,vento`; `PARTI=costo` da solo, col PC fermo e `MISURA=1`). L'unica corsa fatta si è fermata perché le persone nascono con la festa: ora le aspetta, ma non è ancora stata riprovata.
 - **Foto di studio sulla nuvola**: `linux:foto='ANGOLO=swiftshader USCITE=prove/uscite/nuvola ALTO=.32 node prove/chioma-donna.mjs chi:dirndl:131'` con `giro-nuvola.sh chiome-donne`. Il «prima» è il ramo `claude/spigolo-chiome-prima`.
+
+## 30 dicembre, pomeriggio: riga delle trecce, nonne, tirati
+- **Riga delle trecce** (`raccolta`, `dallaRiga`): le ciocche della riga nascono in fila dalla fronte alla nuca. Prese a caso lasciavano sulla fronte un triangolo di pelle a denti: ora resta una riga stretta.
+- **Nonne** (`chioma-cucita.js`): grigi e mèches si scelgono ciocca per ciocca e solo nelle sottili; i capelli fini del bordo hanno sempre la tinta di base, se no su una nonna castana la fronte sembrava rada. Le ciocche nascono sfumate e poco più alte del fondo: basse, sparivano e rispuntavano a bastoncini.
+- **Neri tirati**: la coda resta al taglio di prima (`TAGLIO_DI_PRIMA` in `persone-corpo.js`, con ricci, trecce e lunghi decisi dalla regia): rifatta copriva l'orecchio e faceva una frangetta. Nel taglio di prima il fondo sta più dietro e le ciocche larghe non nascono più in fila sul bordo.
+- **Scartato**: caschetto di prima sulle nonne (con la frangia si vedeva la pelle).
+- **Foglio**: `prove/fogli/chiome-donne-3012.jpg`.
+- **Difetti rimasti**: caschetto delle nonne con qualche ciocca staccata in cima, di profilo; bordo dei tirati neri ancora un po' a punte da vicinissimo; un filo di pelle nel primo tratto della riga delle trecce.
