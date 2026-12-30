@@ -1,4 +1,4 @@
-// Le mani toccano davvero l'animale? Scheletro di chi gioca e pelle dell'animale veri, senza browser: node prove/carne-mani.mjs
+// Le mani si muovono senza scatti e vanno sull'animale, non sulle corna? Qui conta il punto dentro il pugno; guanto contro pelle: carne-lati.mjs. node prove/carne-mani.mjs
 import { tu } from './giocatore-nodo.mjs'
 import * as THREE from 'three'
 import { officina } from './animali-officina.mjs'
@@ -13,7 +13,7 @@ for (const nome of ['cervo', 'stambecco', 'camoscio', 'capriolo', 'marmotta', 'l
   const R = new Raccolta(I); R.resta = () => ({ presi: 0, resa: { q: 1, pezzi: 1 } }); R.prende = no; R.dopo = no; P.sopra = (F, p) => { if (I.fase) R.posa(I.fase, F, p) }; const scena = { tu, t: 0, fxAp: { zolle: { aggiorna: no }, sp: { lancia: no } }, allarga: no, inquadra: no, molleggia: no, scuoti: no }, passo = () => { scena.t += dt; P.passo({ passo: { x: 0, y: 0 } }, dt); P.disegna(scena, dt) }
   for (let i = 0; i < 20; i++) passo(); R.comincia(b); if (P.porta) { Object.assign(d, { x: P.porta.x, z: P.porta.z, rotta: P.porta.rotta }); const f = P.porta.fine; P.porta = null; P.passi.metti(P.stato()); f() }
   const L = [[], []]; let sotto = 9, salto = 0, prima = null, quando = 0; for (let t = 0; t < 3.1; t += dt) { if (I.fase) { I.fase.t = t; if (t > 2.98) I.fase = null } passo(); const m = tu.punti.manine.map((q) => tu.gruppo.localToWorld(q.clone())); for (const i of [0, 1]) if (prima && m[i].distanceTo(prima[i]) > salto) { salto = m[i].distanceTo(prima[i]); quando = t } prima = m; if (t > 0.6 && t < 1.4 && Math.round(t * 60) % 6 === 0) for (const i of [0, 1]) { L[i].push(vicino(b, m[i])); sotto = Math.min(sotto, m[i].y) } }
-  const peggio = L.map((l) => Math.max(...l) * 100), bene = peggio[0] < 6 && peggio[1] < 9 && sotto > 0.02 && salto < 0.09; if (!bene) male++
+  const peggio = L.map((l) => Math.max(...l) * 100), bene = peggio[0] < 8 && peggio[1] < 9 && sotto > 0.02 && salto < 0.09; if (!bene) male++
   console.log(bene ? 'ok ' : 'NO ', nome.padEnd(10), 'mano sinistra', peggio[0].toFixed(1), 'cm, destra (col coltello)', peggio[1].toFixed(1), 'cm; più bassa', (sotto * 100).toFixed(0), 'cm; passo più lungo', (salto * 100).toFixed(1), 'cm a', quando.toFixed(2), 's')
 }
 console.log(male ? male + ' DA SISTEMARE' : 'TUTTO BENE'); process.exit(male ? 1 : 0)
