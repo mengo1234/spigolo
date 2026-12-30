@@ -285,3 +285,4 @@ Fondere rilievo, maschere e pelli (misure e colori diversi); saltare l'ombra vic
   - Macchie di neve e sangue di forma diversa da prima: approvate dalla regia.
   - Partita sul PC, Ultra, Kalcher: nessun errore, scheda non persa. Da quando lo si chiede, il programma vero è pronto in 72 s; con i soli vertici leggeri 99 s. Una volta per parte, PC non libero.
   - Quanto pesa il resto, svuotando una funzione alla volta (giro 52719385901, prima della cucitura unica): pelle nuda 0,80, cucitura 0,83, camicia 0,85, calzoni da neve 0,86, tutte le altre sopra 0,94.
+- **Scartato: grana della pelle e ferite scritte una volta con un ciclo** (c7b1dfd0, giro 52725258118). Pixel del programma vero 29,3 → 28,8 s (0,99, dentro il rumore), vertici e svelto uguali. Una copia in meno nel testo non basta, se il compilatore srotola il ciclo. Le foto erano identiche al punto, ma non provano niente sulla pelle nuda: nessuna delle pose la mostra.
