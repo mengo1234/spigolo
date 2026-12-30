@@ -15,6 +15,7 @@
 | `marmotta.dat`, `marmotta.webp` | marmotta, *Marmota marmota* | Spigolo | `strumenti/animali.py marmotta` | quella del progetto |
 | `aquila.dat`, `aquila.webp` | aquila reale, *Aquila chrysaetos* | Spigolo | `strumenti/animali.py aquila` | quella del progetto |
 | `gracchio.dat`, `gracchio.webp` | gracchio alpino, *Pyrrhocorax graculus* | Spigolo | `strumenti/animali.py gracchio` | quella del progetto |
+| `mucca.dat`, `mucca.webp`, `mucca-bruna.webp`, `mucca-pezzata.webp` | mucca di montagna, *Bos taurus* (razza inventata; targhette con numeri inventati) | Spigolo: modello e texture originali del progetto | `strumenti/animali.py mucca` (`strumenti/animali_mucca.py`) | quella del progetto |
 
 Anche le voci (ululato, abbaio, fischio, gracchio…) sono sintetizzate: `src/animali-voci.js`.
 

@@ -3,6 +3,7 @@
 import { GLSL_NEVE_SOPRA, conNeveSopra, luccica } from './neve-sopra.js'
 import * as THREE from 'three'
 import { brucia, GLSL_ARSO, GLSL_ARSO_COLORE } from './arso.js'
+import { conMagri, conOmbra } from './magri.js'
 
 const fatti = new Map()
 /** Quanto scurisce l'ombra negli angoli di edifici e stazioni: 0 niente, 1 tutta. Se la luce si porta la sua, si abbassa qui (`ANGOLI.value = 0.4`) e gli angoli non diventano neri due volte. */
@@ -74,7 +75,7 @@ export function occludi(G, suolo = 0.05, voxel = 0.24) {
   if (!maglie.length) return G
   const pezzi = maglie.map((o) => { o.updateMatrix(); return { lato: o.userData.lato, m: o.matrix.toArray(), indice: o.geometry.index ? Uint32Array.from(o.geometry.index.array) : null, a: Object.entries(o.geometry.attributes).map(([nome, a]) => ({ nome, passo: a.itemSize, v: numeri(a) })) } })
   manda({ pezzi, suolo, voxel }, pezzi.flatMap((q) => [...q.a.map((a) => a.v.buffer), ...(q.indice ? [q.indice.buffer] : [])])).then(async (R) => {
-    const nuove = R.map((a) => { const g = new THREE.BufferGeometry(); for (const { nome, passo, v, norma } of a.vertici) g.setAttribute(nome, new THREE.BufferAttribute(v, passo, !!norma)); g.setIndex(new THREE.BufferAttribute(a.indice, 1)); g.computeBoundingSphere(); return g })
+    const nuove = R.map((a) => { const g = new THREE.BufferGeometry(); for (const { nome, passo, v, norma } of a.vertici) g.setAttribute(nome, new THREE.BufferAttribute(v, passo, !!norma)); g.setIndex(new THREE.BufferAttribute(a.indice, 1)); g.computeBoundingSphere(); return conOmbra(conMagri(g, a.magri), a.ombra) })
     const vesti = nuove.map((g, k) => inverno(originali[k], true)), finti = new THREE.Group()
     nuove.forEach((g, k) => { const o = new THREE.Mesh(g, vesti[k]); o.receiveShadow = maglie[k].receiveShadow; finti.add(o) })
     await compila(finti).catch(() => {})

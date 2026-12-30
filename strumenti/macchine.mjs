@@ -15,7 +15,7 @@ const fatti = await p.evaluate(async () => {
   // l'ordine è quello di MATERIE in src/auto.js
   const FOGLIO = 0, VETRO = 1, RUOTA = 2, FANALE = 3, TARGA = 4, NEVE = 5, v = new T.Vector3(), N = new T.Matrix3()
   // nome, carrozzeria, centro del volante (x, y, z), e se nel pacco è girata al contrario
-  const MODELLI = [['compatta', 'Compact', [0.33, 0.98, 0.34], true], ['due-volumi', 'Hatchback', [0.36, 0.95, 0.415]], ['berlina', 'Sedan', [0.36, 0.92, 0.453]], ['familiare', 'Wagon', [0.36, 0.92, 0.453]], ['suv', 'SUV', [0.4, 1.215, 0.536]], ['furgoncino', 'minivan', [0.4, 1.19, 0.956]], ['pickup', 'Pickup', [0.4, 1.21, 0.824]], ['fuoristrada', 'Offroad', [0.36, 1.16, 0.155], true]]
+  const MODELLI = [['compatta', 'Compact', [0.285, 0.85, 0.37], true], ['due-volumi', 'Hatchback', [0.36, 0.91, 0.415]], ['berlina', 'Sedan', [0.36, 0.92, 0.453]], ['familiare', 'Wagon', [0.36, 0.92, 0.453]], ['suv', 'SUV', [0.4, 1.215, 0.536]], ['furgoncino', 'minivan', [0.4, 1.19, 0.956]], ['pickup', 'Pickup', [0.4, 1.21, 0.824]], ['fuoristrada', 'Offroad', [0.36, 1.1, 0.155], true]]
   const G = (await new GLTFLoader().loadAsync('/pacco.glb')).scene; G.updateMatrixWorld(true); const tutti = []; G.traverse((o) => o.isMesh && tutti.push(o)); const centro = (o) => new T.Box3().setFromObject(o).getCenter(new T.Vector3())
   const pixel = (t, L) => { const c = new OffscreenCanvas(L, L), g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(t.image, 0, 0, L, L); return g.getImageData(0, 0, L, L).data }
   const in64 = async (q) => { const u = new Uint8Array(q instanceof Blob ? await q.arrayBuffer() : q); let s = ''; for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode(...u.subarray(i, i + 32768)); return btoa(s) }

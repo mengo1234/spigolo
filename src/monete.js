@@ -119,14 +119,15 @@ export class Monete {
           vec3 c=uTu+da.xyz; float e=1.-pow(1.-t,3.); vec4 q; float lato;
           if(seme.x<.5){ vTipo=1.; float k=smoothstep(0.,.05,t); lato=(.25+.55*k)*(1.-smoothstep(.05,.26,t)); vC=vec4(1.,.90,.66,.9); q=viewMatrix*vec4(c,1.); q.xy+=position.xy*lato; }      // un lampo solo, breve
           else { float a=seme.x*2.399+seme.y, g=mix(-.6,1.,seme.z); vec3 v=vec3(cos(a)*sqrt(1.-g*g*.6),g,sin(a)*sqrt(1.-g*g*.6)); float via=.12+1.5*seme.y*seme.y; vec3 p=c+v*via*e+vec3(sin(uT*2.+a)*.05*t,-1.25*t*t*(.5+seme.w),0.); q=viewMatrix*vec4(p,1.);
-            if(seme.w<.30){ vTipo=2.; vec4 q2=viewMatrix*vec4(p+v*via*(1.-t)*(1.-t)*.30+vec3(0.,-.05,0.),1.); vec2 d=q2.xy-q.xy; float L=length(d)+1e-4; d/=L; vec2 s=position.xy*vec2(.006+.006*seme.z,L*.5+.02); q.xy+=mat2(d.y,-d.x,d.x,d.y)*s; vC=vec4(mix(vec3(1.,.95,.80),vec3(1.,.52,.08),smoothstep(.0,.5,t)),1.-smoothstep(.35,.9,t)); }   // schegge incandescenti
+            if(seme.w<.30){ vTipo=2.; vec4 q2=viewMatrix*vec4(p+v*via*(1.-t)*(1.-t)*.30+vec3(0.,-.05,0.),1.); vec2 d=q2.xy-q.xy; float L=length(d)+1e-4; d/=L; float da=smoothstep(.6,2.4,-q.z); vec2 s=position.xy*vec2((.006+.006*seme.z)*mix(1.7,1.,da),(L*.5+.02)*mix(.35,1.,da)); /* davanti al viso erano lame lunghe e dure */ q.xy+=mat2(d.y,-d.x,d.x,d.y)*s; vC=vec4(mix(vec3(1.,.95,.80),vec3(1.,.52,.08),smoothstep(.0,.5,t)),(1.-smoothstep(.35,.9,t))*mix(.55,1.,da)); }   // schegge incandescenti
             else { vTipo=3.; float br=pow(.5+.5*sin(uT*(17.+23.*seme.y)+a*5.),4.); lato=mix(.010,.022,seme.z)*(1.+3.2*br)*(1.-t*t); q.xy+=position.xy*lato; vC=vec4(mix(mix(vec3(.80,.47,.10),vec3(1.,.93,.72),br),tinta,.22*step(.86,seme.z)),(1.-t*t)*(.55+.45*br)); } }   // polvere d'oro che volteggia e luccica
+          vC.a*=smoothstep(.30,.80,-q.z); // a pochi centimetri dall'obiettivo una scheggia o il lampo diventavano un velo dorato su tutto lo schermo
           gl_Position=projectionMatrix*q; }`,
       fragmentShader: /* glsl */`varying vec2 vU; varying vec4 vC; varying float vTipo;
         void main(){ float r=length(vU), a; vec3 c=vC.rgb;
           if(vTipo<1.5){ a=pow(max(0.,1.-r),2.6); }
           else if(vTipo>2.5){ float g=max(0.,1.-abs(vU.x)*16.*(.3+abs(vU.y)))*(1.-abs(vU.y))+max(0.,1.-abs(vU.y)*16.*(.3+abs(vU.x)))*(1.-abs(vU.x)); a=clamp(smoothstep(.55,.15,r)+g*.7,0.,1.); }
-          else { float w=.12+.88*smoothstep(-1.,.8,vU.y); a=smoothstep(1.,.3,abs(vU.x)/w)*smoothstep(-1.,-.2,vU.y)*smoothstep(1.,.88,vU.y); }
+          else { float w=.12+.88*smoothstep(-1.,.8,vU.y); a=smoothstep(1.,.0,abs(vU.x)/w)*smoothstep(-1.,-.2,vU.y)*smoothstep(1.,.88,vU.y); }
           a*=vC.a; if(a<.01) discard; gl_FragColor=vec4(c,a);
           #include <colorspace_fragment>
         }` })); this.scoppi.frustumCulled = false; this.scoppi.renderOrder = 6; this.scoppi.visible = false; scena.add(this.scoppi); this.prossimo = 0; this.fine = -1; this.base = FILA.map((c) => new THREE.Color(c)); this.n = [0, 0, 0]

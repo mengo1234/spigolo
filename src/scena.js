@@ -1,5 +1,7 @@
 // Regia 3D: mondo, sciatori, camera, qualità adattiva.
+import { ultimo } from './ultimo-in-fila.js'
 import { Guardia } from './guardia.js'
+import { CODA, primaLaTesta } from './visi-vicini.js'
 import { AvvioIphone } from './avvio-iphone.js'
 import { Anticipo } from './anticipo.js'
 import { orlaCorpo } from './controluce.js'
@@ -33,8 +35,11 @@ import { Nitidezza } from './nitidezza.js'
 import { SCHEDA } from './persone-corpo.js'
 import { unaCopia } from './una-copia.js'
 import { bordiPC } from './bordi-rgb.js'
+import { primoVertice } from './primo-vertice.js'
 import { ombreNude } from './ombre-nude.js'
 import { OmbreMagre } from './ombre-magre.js'
+import { senzaDomande } from './senza-domande.js'
+import { disegnaMagri } from './magri.js'
 import { Magazzino, posePiccole } from './magazzino.js'
 import { Fusione, serve as serveFusione } from './fusione.js'
 import { FATTORI, Respiro, misura } from './risoluzione.js'
@@ -62,16 +67,16 @@ import { bracciaTavola, armadio, casaTavola, inTavola, posaDi, sciaTavola, togli
 export class Scena {
   /** scelta: { livello: 'auto' o il nome, tacca: quella dell'ultima volta su questo dispositivo, adagio: la si costruisce scorrendo `passi`, così la copertina resta viva } */
   constructor(tela, scelta = {}) {
-    this.r = new THREE.WebGLRenderer({ canvas: tela, antialias: /android|iphone|ipad|mobile/i.test(navigator.userAgent), powerPreference: 'high-performance' })
+    this.r = new THREE.WebGLRenderer({ canvas: tela, antialias: /android|iphone|ipad|mobile/i.test(navigator.userAgent), powerPreference: 'high-performance' }); primoVertice(this.r); senzaDomande(this.r)
     this.r.shadowMap.enabled = true; this.r.shadowMap.type = THREE.PCFShadowMap
     this.r.toneMapping = THREE.CustomToneMapping; this.r.toneMappingExposure = 0.76
     this.r.debug.checkShaderErrors = import.meta.env.DEV // in produzione non si aspetta il compilatore per leggere errori che non ci sono
     this.macchina = macchina(this.r.getContext()); this.liscia = !this.r.getContextAttributes().antialias; // sul computer lo schermo non ha campioni suoi: quelli che servono li ha già la foto (src/finitura.js), qui erano 110 MB e una copia in più a ogni quadro
     bordiPC(this.r, this.macchina)
-    if (!this.macchina.telefono) unaCopia(this.r); this.crono = new Cronometro(this.r.getContext()); this.regola = new Regolatore(); this.lavori = []; this.fusione = !this.macchina.telefono && serveFusione(this.r.getContext()) ? new Fusione(this.r) : null; this.guardia = new Guardia(this.r); if (!this.macchina.telefono) SCHEDA.guardia = this.guardia; ombreNude(this.r); this.magre = this.macchina.telefono ? new OmbreMagre(this.r) : null; if (this.macchina.telefono) posePiccole(this.r); this.magazzino = this.macchina.telefono ? new Magazzino(this.r, this.guardia) : null; this.anticipo = this.macchina.telefono ? null : new Anticipo(this.r); this.finitura = new Finitura(this.r); this.nitida = new Nitidezza(this.r); this.respiro = new Respiro(); this.ingrandisce = scelta.ingrandisce ?? 'spento'; this.risoluzione = scelta.risoluzione ?? 0; this.chiaro = 1; this.campo = 0; this.qualita = qualita
+    if (!this.macchina.telefono) unaCopia(this.r); this.crono = new Cronometro(this.r.getContext()); this.regola = new Regolatore(); this.lavori = []; this.fusione = !this.macchina.telefono && serveFusione(this.r.getContext()) ? new Fusione(this.r) : null; this.guardia = new Guardia(this.r); if (!this.macchina.telefono) SCHEDA.guardia = this.guardia; ombreNude(this.r); disegnaMagri(this.r); this.magre = this.macchina.telefono ? new OmbreMagre(this.r) : null; if (this.macchina.telefono) posePiccole(this.r); this.magazzino = this.macchina.telefono ? new Magazzino(this.r, this.guardia) : null; this.anticipo = this.macchina.telefono ? null : new Anticipo(this.r); this.finitura = new Finitura(this.r); this.nitida = new Nitidezza(this.r); this.respiro = new Respiro(); this.ingrandisce = scelta.ingrandisce ?? 'spento'; this.risoluzione = scelta.risoluzione ?? 0; this.chiaro = 1; this.campo = 0; this.qualita = qualita
     if (this.macchina.apple) this.iphone = new AvvioIphone(this.r, this.guardia)
     this.regola.tacca = scelta.tacca ?? indovina(this.macchina); metti(TACCHE[this.regola.tacca].nome)
-    this.s = new THREE.Scene(); this.c = new THREE.PerspectiveCamera(52, 1, 0.2, 6000)
+    this.s = new THREE.Scene(); this.c = new THREE.PerspectiveCamera(52, 1, 0.2, 6000); this.c.userData.parole = () => this.ap /* da qui si leggono le parole della gente (fumetto.js), non dagli specchi */
     this.passi = this.nasce(scelta); if (!scelta.adagio) for (const _ of this.passi);
   }
   *nasce(scelta) {
@@ -165,11 +170,18 @@ export class Scena {
     const viste = new Set()
     for (const o of lista) { for (const m of [o.material].flat()) for (const t of [...Object.values(m), ...Object.values(this.r.properties.get(m).uniforms ?? {}).map((u) => u?.value)]) if (t?.isTexture && !t.isRenderTargetTexture && t.image && t.image.complete !== false && !viste.has(t)) { viste.add(t); if (!this.r.properties.get(t).__webglTexture) { await this.guardia.quando(() => this.r.initTexture(t)); await respiro() } }; this.guardia.pronti([o]) }
   }
+  /** Prima di mostrare la valle si disegna qualche fotogramma di prova: compila() non conosce le ombre né l'immagine su cui si disegna davvero, e quei programmi si pretendevano tutti al primo fotogramma, fermando la pagina da 4 a 9 secondi.
+   *  Così li prepara la guardia, senza aspettarne nessuno; da qui in poi resta accesa anche in copertina. */
+  async anteprima(tetto = 20000) {
+    const G = this.guardia, t0 = performance.now(); G.anteprima = true
+    try { if (this.modo === 'casa') this.passo(.001); do { this.disegna(0); await respiro(8) } while (this.modo === 'casa' && (G.mancano || !G.libera) && performance.now() - t0 < tetto) } finally { G.anteprima = false; G.inCasa = true }
+  }
   /** La copertina: appena ha i suoi pezzi si preparano i programmi di quello che si vede; il resto dopo, senza fretta. */
   async copertina() {
     await this.mondo.pronto; await Promise.race([this.tu.pronto, respiro(6000)]); orlaCorpo(this.tu.gruppo) // il bordo di luna del finale è un programma diverso: aggiunto a metà partita faceva sparire testa, casco e attrezzi finché non era pronto
     await this.carica(await this.compila([this.s], this.s, { nascosti: false }))
     if (this.iphone) { await this.iphone.copertina(this); return }
+    await this.anteprima()
     this.maestro.pronto?.then(() => respiro(1500)).then(() => this.compila([this.s], this.s, { pausa: 60, cede: true })).catch((e) => console.warn('[programmi]', e))
   }
 
@@ -179,10 +191,12 @@ export class Scena {
   /** La montagna aperta: i suoi effetti, il cielo, e tutti i programmi pronti prima di entrarci. */
   async arreda(mondo, x, z) {
     if (!this.macchina.telefono) posaDi(this) // la tavola nasce durante il caricamento, anche se si parte con gli sci
+    if (!this.tuLeggero) (this.macchina.telefono ? respiro(20000) : Promise.resolve()).then(() => import('./tu-leggero.js')).then(({ TuLeggero }) => { this.tuLeggero ??= new TuLeggero(this.tu, null, this.macchina.telefono ? .8 : undefined) }).catch((e) => console.warn('[chi scia leggero]', e)) // gli elenchi corti li fa un operaio a parte; fino ad allora resta pieno
     orlaCorpo(this.tu.gruppo); this.vesti(mondo); await respiro(); for (const _ of mondo.accosta(x, z)) await calma(); await mondo.rilievo.pronto; mondo.prepara(x, z); await respiro()
     this.applica(true)
+    if (!this.macchina.telefono && !this.visoBomba) this.visoBomba = import('./viso-bomba.js').then(({ VisoBomba }) => VisoBomba.nasce(this.tu, { prepara: async (g) => this.carica(await this.compila([g], mondo.scena, { pausa: 40 }), true) })).catch((e) => console.warn('[viso di Bomba]', e)).then(async () => { const { TuLeggero } = await import('./tu-leggero.js'), L = new TuLeggero(this.tu); this.tuLeggero = L }).catch((e) => console.warn('[chi scia leggero]', e)) // il suo viso arriva dietro al caricamento: finché i programmi non sono pronti resta quello di prima
     if (mondo.persone?.provino) { // i due materiali più pesanti (la gente e i suoi attrezzi) partono per primi, e non li aspetta nessuno
-      const prepara = (L) => this.iphone ? this.iphone.prepara(L, this.c, mondo.scena) : this.r.compileAsync({ traverse: (f) => L.forEach(f), traverseVisible() {} }, this.c, mondo.scena); if (!this.macchina.telefono) mondo.persone.leggera(); prepara([...mondo.persone.provino]).then(() => mondo.persone.provaSci()).then(prepara).then(() => { this.gentePronta = performance.now(); return respiro(3000) }).then(() => mondo.persone.intera(prepara)).catch((e) => console.warn('[programmi]', e))
+      CODA.aspetta = true; const prepara = (L) => this.iphone ? this.iphone.prepara(L, this.c, mondo.scena) : this.r.compileAsync({ traverse: (f) => L.forEach(f), traverseVisible() {} }, this.c, mondo.scena); if (!this.macchina.telefono) mondo.persone.leggera(); prepara([...mondo.persone.provino]).then(() => mondo.persone.provaSci()).then(prepara).then(() => { this.gentePronta = performance.now(); return respiro(3000) }).then(() => primaLaTesta(mondo.persone.livello)) /* la testa da vicino è corta: prima dell'intero, che è il più lungo */.then(() => mondo.persone.intera(async (L) => { if (!this.macchina.telefono) await ultimo(this.r, this.guardia); return prepara(L) })).catch((e) => console.warn('[programmi]', e)).finally(() => { CODA.aspetta = false })
     }
     await this.carica(await this.compila([mondo.scena, this.tu.gruppo], mondo.scena), true)
     folla().then((F) => F.muoviti()).then(() => respiro(300)).then(() => this.compila([mondo.scena, ...(mondo.persone?.provino ?? [])], mondo.scena, { pausa: 40 })).then((l) => this.carica(l, true)).catch((e) => console.warn('[programmi]', e)) // gli altri sciatori arrivano dopo
@@ -193,7 +207,7 @@ export class Scena {
     this.fxAp = new Effetti(mondo.scena, mondo, sole); this.fxAp.corpo = this.tu; mondo.fx = this.fxAp; mondo.spruzzi = this.fxAp.sp; mondo.scie = new Scie(mondo.scena, mondo, sole); mondo.boschi?.carico.collega(this.fxAp); // la scia degli altri: src/scie.js
     this.trAp = this.fxAp.tr // main.js alza la matita da qui
     mondo.mossa.monta(mondo.scena, mondo.matNeve, (x, z) => this.trAp.pendio(x, z), ((q) => (x, z) => mondo.piste.vicina(x, z, q))({}))
-    this.meteoAp = new Meteo(mondo.scena, sole, this.fxAp.sp, mondo, LIVELLI.estrema.fiocchi, (x, z) => this.fxAp.tr.quota(x, z))
+    this.meteoAp = new Meteo(mondo.scena, sole, this.fxAp.sp, mondo, LIVELLI.estrema.fiocchi, (x, z) => this.fxAp.tr.quota(x, z), (x, z) => this.fxAp.tr.quotaNodo(x, z))
   }
 
   /** Racines aperta: un'altra scena, con il suo cielo; lo sciatore ci si trasferisce. */
@@ -386,7 +400,7 @@ export class Scena {
 
   /** Una foto: il mondo aperto con la luce comune (src/luce.js), la Scuola con la sua di sempre; ai livelli alti con le passate di src/finitura.js. */
   ritrae() {
-    VISTA.alto = this.r.domElement.height
+    VISTA.alto = this.r.domElement.height; this.tu.testaMia?.passo?.(this.c); this.tuLeggero?.passo(this.c, VISTA.alto)
     const fuori = this.modo === 'libero', s = fuori ? this.ap.scena : this.s, r = this.r, L = LUCE, Q = qualita.ora
     L.uInsieme.value = L.uPresa.value.x = fuori ? 1 : 0; r.toneMappingExposure = fuori ? this.ap.cielo.esposizione * (this.ap.cielo.occhio ?? 1) : 0.76; L.uEspo.value = r.toneMappingExposure; r.toneMappingExposure *= this.chiaro // la luminosità scelta da chi gioca
     const N = this.nitida, grande = !!N.foto; if (grande) { L.uSchermo.value.set(N.w, N.h); if (this.eraFuori !== fuori) N.vale = false; this.eraFuori = fuori } else r.getDrawingBufferSize(L.uSchermo.value)
@@ -420,14 +434,14 @@ export class Scena {
       if (R.passo(ms, { gpu, corpo: this.corpoMs ?? 0, sali: libero || this.modo === 'sci' }) !== prima) this.applica(false)
       if (this.scelta === 'auto' && R.sicura !== this.ultimaSicura) { this.ultimaSicura = R.sicura; this.suTacca?.(R.sicura) }
     }
-    this.lavori.shift()?.(); if (this.magre) { this.magre.punto ||= 2 * qualita.ora.raggio / qualita.ora.ombra; this.magre.passo(this.modo === 'casa' || document.body.classList.contains('sipario') ? 6 : 1) } // tanto solo dove non si vede: mentre si gioca un millesimo
+    this.lavori.shift()?.(); if (this.magre) { this.magre.punto ||= 2 * qualita.ora.raggio / qualita.ora.ombra; this.magre.passo(this.modo === 'casa' || document.body.classList.contains('sipario') ? 6 : limita(ms * .04, 1, 5)) } // tanto solo dove non si vede: mentre si gioca un millesimo
     if (!this.bloccaQualita) this.crono.via()
     r.info.autoReset = false; r.info.reset()
     const G = this.guardia, sipario = document.body.classList.contains('sipario')
     if (G.persa) { this.crono.stop(); return }
-    G.ora = libero ? this.scenaAp : this.s; G.viva = (this.modo !== 'casa' || G.anteprima || G.ripresa) && !G.spenta; G.accesa = G.viva
+    G.ora = libero ? this.scenaAp : this.s; G.viva = (this.modo !== 'casa' || G.anteprima || G.inCasa || G.ripresa) && !G.spenta; G.accesa = G.viva && !(G.inCasa && this.modo === 'casa') // in copertina chi prepara la montagna non aspetta il suo turno: non si sta giocando
     G.piano = this.macchina.apple && (sipario || G.anteprima || G.ripresa)
-    const quanti = G.piano ? 4 : sipario ? 6 : 1
+    const quanti = G.piano ? 4 : sipario || G.anteprima || this.modo === 'casa' ? 6 : 1
     if (sipario && libero && !this.tavolaPronta && !this.macchina.telefono) this.preparaTavola()
     G.finisci(quanti); if (libero) this.anticipo?.passo(this.scenaAp, this.c, quanti); if (libero && !sipario && this.magazzino) { this.magazzino.passo(this.scenaAp, this.c); if (this.s !== this.scenaAp) { this.magazzino.carta(this.mondo.sole); if (!this.lasciata && this.magazzino.giri > 3) { this.lasciata = true; this.magazzino.lascia(this.s) } } } else if (!libero) this.lasciata = false
     this.ritrae(); G.viva = false; G.passo(quanti); this.fusione?.passo()

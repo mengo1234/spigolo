@@ -1,0 +1,13 @@
+<!doctype html><meta charset="utf-8"><script type="module">
+// Un programma della gente fatto nascere davvero dalla scheda: vedi prove/programmi-nascono.mjs
+import * as THREE from 'three'
+import * as K from '../src/persone-corpo.js'
+const Q = new URLSearchParams(location.search); if (Q.get('ferite')) await import('../src/ferite-ossa.js')
+;['L_Forearm', 'L_Hand', 'R_Forearm', 'R_Hand', 'L_Calf', 'L_Foot', 'R_Calf', 'R_Foot'].forEach((n, i) => { K.RIPOSO[K.INDICE[n] ??= 900 + i] ??= [i, 1, 0] }) // le ossa finte di prove/gente-programmi.html
+const r = new THREE.WebGLRenderer(), g = r.getContext(), S = new THREE.Scene(), c = new THREE.PerspectiveCamera(); r.shadowMap.enabled = true; r.debug.checkShaderErrors = false; S.add(new THREE.HemisphereLight()); const l = new THREE.DirectionalLight(); l.castShadow = true; S.add(l)
+if (Q.get('gioco')) { S.fog = new THREE.FogExp2(0xffffff, .001); const d = new THREE.DirectionalLight(); d.castShadow = true; S.add(d); S.environment = new THREE.PMREMGenerator(r).fromScene(new THREE.Scene()).texture }
+const P = [], era = g.linkProgram.bind(g); g.linkProgram = (p) => { P.push(p); era(p) }
+K.passaA({ pieno: {}, ferite: { CON_FERITE: '' }, ripiego: { RIPIEGO: '' } }[Q.get('stadio')]); const { m, d } = K.materiale(), o = new THREE.Mesh(K.provino(), Q.get('ombra') ? d : m); o.receiveShadow = true; o.frustumCulled = false; S.add(o)
+const da = P.length, t = performance.now(); r.compile(S, c); const persa = () => g.isContextLost(), nati = P.slice(da).map((p) => [g.getProgramParameter(p, g.LINK_STATUS), (g.getProgramInfoLog(p) ?? '').trim().slice(0, 300)]), ms = Math.round(performance.now() - t); r.render(S, c); const B = new Uint8Array(4); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, B); await new Promise((k) => setTimeout(k, 500))
+window.esito = { nati, ms, persa: persa() }
+</script>

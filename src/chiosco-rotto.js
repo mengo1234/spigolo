@@ -29,7 +29,7 @@ const lontani = (a, b) => Math.hypot(...[0, 1, 2].map((i) => Math.max(0, a[i] - 
 
 // ───────── Dalla maglia ai suoi pezzi
 /** Le parti staccate fra loro di una maglia, dalla faccia `da` alla faccia `a` dell'indice: [{ g, tri, box }]. */
-function* parti(g, da = 0, a = g.index?.count ?? 0) {
+function* parti(g, da = 0, a = g.userData.gradini?.[0][1] ?? g.index?.count ?? 0) { // in coda agli indici possono esserci le versioni sfoltite (gazebo-leggero.js): qui serve solo l'intera
   if (!g.index || a <= da) return []; const P = g.attributes.position, I = g.index.array, n = P.count, capo = new Int32Array(n), su = (i) => { while (capo[i] !== i) i = capo[i] = capo[capo[i]]; return i }, posti = new Map()
   for (let i = 0; i < n; i++) capo[i] = i; for (let k = da; k < a; k++) { const i = I[k]; if (k % 3000 === 0) yield; const c = (Math.round(P.getX(i) * 2e4) + 131072) * 68719476736 + (Math.round(P.getY(i) * 2e4) + 131072) * 262144 + Math.round(P.getZ(i) * 2e4) + 131072, j = posti.get(c); if (j === undefined) posti.set(c, i); else if (j !== i) capo[su(i)] = su(j) }
   for (let k = da; k < a; k += 3) { if (k % 9000 === 0) yield; capo[su(I[k])] = su(I[k + 1]); capo[su(I[k + 1])] = su(I[k + 2]) }

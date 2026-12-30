@@ -44,7 +44,7 @@ Tagliare e cucire i vestiti della gente sono 10,7 secondi di conti sul PC di Fab
 Stesso istante fermo, elenco magro contro elenco vero (`MAGRE=1` nella sonda), in Pista, Bosco, Festa e Paese. In Pista 1,14 milioni di triangoli contro 1,25; la differenza, ingrandita otto volte, è un filo sul bordo dell'ombra. Negli altri tre posti cambia quanto cambia l'immagine da sola fra due foto. La preparazione prende al massimo un millesimo per fotogramma mentre si gioca (prima 6: alla festa si sentiva).
 
 ## La memoria della scheda (30 dicembre)
-Alla festa, Media, sul Mac: @FESTA@. Solo sul telefono, e senza togliere punti alle immagini che si vedono (tranne il rilievo della tuta, a 1024: lo schermo non ne mostra di più):
+Alla festa, Media, sul Mac: da circa 1,6 GB a 1.079 MB appena arrivati e 976 dopo mezzo minuto (giro 52692972041; Paese 720–760, Pista 590–720, Bosco 630–850). **L'obiettivo era 900 e alla festa non c'è ancora**: mancano il rilievo dei tessuti (64 MB, a 512 ne farebbe 16 ma i vestiti da vicino vanno guardati) e un centinaio di MB di forme vicine alle spalle, che a toglierle si rischia uno scatto girandosi. Solo sul telefono, e senza togliere punti alle immagini che si vedono (tranne il rilievo della tuta, a 1024: lo schermo non ne mostra di più):
 - **Il magazzino** (`src/magazzino.js`): scendono dalla scheda le immagini lontane e non viste e, oltre un tetto di 760 MB, anche le forme. Se servono, risalgono prima. Chi è vicino resta anche alle spalle.
 - **Trame strette** (`src/strizza.js`): i colori fermi e grandi vengono riscritti dalla scheda stessa in ASTC 4×4, un quarto del peso. All'avvio un collaudo: se la scheda non la fa bene, non si usa. Esclusi i rilievi (canali indipendenti) e le immagini che ritagliano (alberi, pelo).
 - La stanza del negozio si carica a 40 m e non a 85: da lontano basta la scatola di `negozio-casa.js`. Pose dei corpi a 16 bit. Carta delle ombre della copertina buttata.
@@ -76,3 +76,27 @@ Il gioco tiene 1,8–3,1 GB di memoria normale, in gran parte elenchi di vertici
 | Paese (posto corretto, senza un «prima») | | 851 × 1710 | 3,55 M | 0,71 M | 1.216 MB |
 
 Prima apertura: 198,5 → 41,2 MB. Foto del dopo da `main` a ccd26167 (giro 52667657324).
+
+### Prova dell'avvio su iPhone (30 dicembre)
+`prove/avvio-iphone.mjs` era rossa su main 382afe76 (`G.libera`). Era la prova rimasta indietro, non il gioco: passava alla guardia una telecamera finta (`{}`) e, da 59d3168e, la guardia ne legge gli strati (`layers`). La preparazione andava in errore e la fila non si svuotava. Nel gioco le telecamere sono sempre quelle di three.js. Ora la prova ne usa una vera; i controlli sono gli stessi.
+
+### Stoffe strette, forme e rilievo (30 dicembre)
+Il rilievo delle stoffe della gente passa da 256 a 96 MB sul PC e sui Mac (a 1024 punti da 64 a 24): `src/stoffe-strette.js` lo fa riscrivere alla scheda in BC5, stessi punti, sempre una pila sola. Le pendenze in un foglio per stoffa, l'incavo a coppie in fogli suoi. BC7 con una riga sola per riquadro perdeva 5-9 dB e metà misura 15: scartati. Il telefono non ha BC5 e non cambia. Senza BC5 o se il collaudo non torna resta la pila di prima. Prova: `prove/stoffe-strette.mjs` (sale di posa, da un metro, sole e ombra).
+Forme e rilievo: solo numeri, con `prove/memoria-forme.mjs` (il gioco intero: su GitHub, mai sul PC). Alla Festa 652 MB di forme: copie 43, percorsi segreti mai visti 93, normali e colori a 32 bit 195. Le due carte del rilievo non sono copie (8 e 25,6 km); la vicina a 2048 farebbe risparmiare 64 MB con 0,6 cm di errore medio di quota.
+
+Dopo l'unione con main la gente a media distanza legge le stesse stoffe: la lettura è una sola, `LEGGE_STOFFA` in `src/stoffe-strette.js`. Chi scrive un programma nuovo che legge `rilievo` usa `stoffa_()`, altrimenti con la pila stretta l'incavo è sbagliato.
+Tempi di apertura delle trame a 2048, prima e dopo: Radeon 890M 1519 e 1562 ms, pezzo più lungo 76 e 72. Sui Mac di GitHub pari in media, ma il pezzo più lungo sale (217-558 ms contro 55-253), sempre alla terza immagine: causa non accertata. Tutto visto nello studio, non in partita.
+
+### Il programma della gente cade su Windows (30 dicembre)
+Da `6a6120a42` (tinozza, pelle e costume bagnati) il programma completo della gente non nasce più in Chrome su Windows e la scheda si perde; svelto e ombra nascono. Non è delle stoffe: cade anche main da solo. Si vede con `prove/programmi-nascono.mjs` su una macchina Windows di `giro-nuvola.sh`. `programmi-windows.mjs` non bastava: cronometra fuori da Chrome e lì cadeva solo quello con le ferite. La prova delle stoffe con le foto tutte vuote diceva «differenza 0»: ora le foto devono essere diverse fra loro.
+
+Corretto nel ramo della consegna (`50f260e83`, `67c52bf54`): il 30 dicembre i sette programmi nascono tutti su Windows online, e le stoffe strette sono verdi col programma completo (2048 e 1024).
+
+### Costo per quadro delle stoffe strette e blocco sui Mac (30 dicembre, sera)
+**Da misurare sul PC**, quando Fabio lo dice: `MISURA=1920x1080 node strumenti/turno-pc.mjs stoffe --minuti 14 -- node prove/stoffe-ms.mjs`. Festa e paese a gioco fermo, strette e intere a fotogrammi alternati, con il controllo «niente cambia» e il peso di tutta la gente.
+Il blocco di 200-280 ms all'apertura sui Mac è la prima scrittura in una pila grande: la scheda azzera tutta la memoria. Succede anche con la pila intera di prima (173-275, una volta 967): `prove/prima-posa.mjs`. Ora i fogli si scrivono insieme, un livello per volta.
+
+### Passaggio alla chat online (30 dicembre)
+Questo ramo NON è pronto da unire: la scrittura unica (`8c1c55d4`) sul Mac non toglie il blocco. Con quella, unico giro a 2048: 316 ms al primo passo `sale`, prima era al terzo. A 1024 il più lungo è `esito`, 170 ms. Sospetto, non accertato: il buffer unico da 96 MB azzerato alla nascita. Se non migliora si torna a `src/stoffe-strette.js` di main 9fd5c85d. Foto e lettura delle dodici stoffe uguali su Mac, Windows e Linux online.
+Giro in corso: Mac 52766534996 (ramo `claude/spigolo-mac-stoffe`, codice 709bca01), nel file `dopo.log` tre aperture a 2048 e il confronto nel gioco strette contro intere. «niente cambia» è il rumore, «senza gente» dice se la gente era in vista. È un indizio, non i ms della Radeon.
+Resta: 1) leggere quel giro; 2) il blocco all'apertura sui Mac; 3) la Radeon, solo quando Fabio lo dice (comando qui sopra): finché manca non si sa se le stoffe c'entrano con festa 73-114 ms e discesa 67-93; 4) fluidità sul telefono senza sgranare; 5) numeri pronti, non applicati: carta del rilievo vicina a 2048 -64 MB (servono le foto dei versanti), percorsi segreti -93, pinze doppie -16, numeri a 16 bit circa -90.

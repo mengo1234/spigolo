@@ -29,6 +29,7 @@ import { SteccatiPaese, STANGHE, LATO } from './steccati-paese.js'
 import { costaEnzian } from './costa-enzian.js'
 import { FERMATA, tettoFermata, NAZIONI } from './fermata.js'
 import { drappi } from './bandiere.js'
+import { nelVillaggio } from './krampus-posti.js'
 
 /** Il posto vero di ogni rifugio: punto, verso del davanti (gradi), raggio spianato, piazzale [mezza larghezza, da, a], altezza del nome; rastrelli [angolo dal davanti, metri]: da dove si cerca posto per le rastrelliere. */
 const POSTI = {
@@ -181,10 +182,10 @@ export function tracciati() {
   // davanti allo Sporthotel la spezzata passava dentro l'albergo e, scostata, faceva una S: qui il mezzo della strada com'è dal satellite, e la via che ci scende arriva fin lì
   const k0 = valle.findIndex((q) => q[0] > 319), k1 = valle.findIndex((q) => q[0] > 462); valle.splice(k0, k1 - k0, [322, -1352], [335, -1346.8], [350, -1341], [366, -1337], [386, -1335], [406, -1335.6], [426, -1337.8], [446, -1341.3])
   for (const [, punti] of laterali) for (const [e, i] of [[punti[0], 0], [punti.at(-1), punti.length]]) if (Math.hypot(e[0] - 419.8, e[1] + 1347.9) < 6) punti.splice(i, 0, [420.6, -1339.4])
-  return (TRACCIATI = [
-    fa(valle, 7), ...laterali.map(([largo, punti]) => fa(punti, largo)),
-    ...STATALE.map((q) => fa(q, 7.5)),
-  ])
+  const vie = [fa(valle, 7), ...laterali.map(([largo, punti]) => fa(punti, largo)), ...STATALE.map((q) => fa(q, 7.5))]
+  // sotto la sala la via che scende da Sant'Andrea finiva nove metri prima della strada della valle, sospesa sulla scarpata con le auto a metà nel vuoto: qui ci entra di fianco, dove hanno la stessa quota
+  const scesa = vie.find(({ p }) => Math.hypot(p.at(-1)[0] - 230.1, p.at(-1)[1] + 1386.9) < 3); scesa?.p.push([226.1, -1386.5], [222.2, -1385.8], [218.3, -1384.9], [214.4, -1383.8], [210.5, -1383.1])
+  return (TRACCIATI = vie)
 }
 /** Una strada non sale e scende a ogni gobba: se ne liscia il profilo e si porta il terreno (lontano dalle piste) a quel livello. */
 export function livella(mondo) {
@@ -603,8 +604,8 @@ export class Paese {
   /** A ogni fotogramma: il traffico. */
   passa(t, x, z) { this.gente ??= new GentePaese(this); (this.sentieri ??= new GenteSentieri(this)).passa(t, x, z); this.traffico.muovi(t, x, z, this.macchine, ADESSO.nome, this.gente.passa(t, x, z)) }
   occupa(x, z, r) { for (let i = Math.floor((x - r) / 4); i <= Math.floor((x + r) / 4); i++) for (let j = Math.floor((z - r) / 4); j <= Math.floor((z + r) / 4); j++) this.celle.add(i * 8192 + j) }
-  /** Qui c'è una casa, una strada o un parcheggio: niente alberi. */
-  occupato(x, z) { return this.celle.has(Math.floor(x / 4) * 8192 + Math.floor(z / 4)) }
+  /** Qui c'è una casa, una strada, un parcheggio o il villaggio dei Krampus: niente alberi. */
+  occupato(x, z) { return nelVillaggio(x, z) || this.celle.has(Math.floor(x / 4) * 8192 + Math.floor(z / 4)) }
   ingombra(x, z, w, d, giro) {
     const e = { x, z, c: Math.cos(giro), s: Math.sin(giro), w: w / 2, d: d / 2 }; this.edifici.push(e)
     const P = posa(x, z, giro); for (let u = -w / 2; u <= w / 2; u += 3) for (let v = -d / 2; v <= d / 2; v += 3) { const [a, , b] = P(u, 0, v); this.occupa(a, b, 4) }

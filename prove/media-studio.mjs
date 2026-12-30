@@ -11,6 +11,7 @@ const b = await puppeteer.launch({ executablePath: E.CHROME ?? 'C:/Program Files
 let male = 0; const t0 = Date.now(), ora = () => ((Date.now() - t0) / 1000).toFixed(0) + ' s'
 try {
   const p = await b.newPage(); await p.setViewport({ width: 1280, height: 720 }); await p.evaluateOnNewDocument(() => { let s = 20261229; Math.random = () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296 })
+  if (E.INTERE) await p.evaluateOnNewDocument(() => { import('/src/stoffe-strette.js').then((m) => { m.STOFFE.spente = true }) }) // INTERE=1: le stoffe non strette, per il confronto
   p.on('pageerror', (e) => { male++; console.log('▪ ERR', (e.stack ?? e.message).slice(0, 500)) }); p.on('console', (m) => { if (/^\[prova\]|corpi in pista|media|Shader Error|ERROR:/.test(m.text())) console.log('▪', m.text().slice(0, 900)) })
   await p.exposeFunction('salva', (nome, foto) => { writeFileSync(`${dir}/media-${nome}.jpg`, Buffer.from(foto.split(',')[1], 'base64')); console.log('▪ foto', nome, ora()) })
   await p.goto(`http://127.0.0.1:${PORTA}/prove/gente.html`); await p.waitForFunction('window.pronto', { timeout: 900000 }); console.log('▪ palestra pronta', ora())
