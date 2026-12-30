@@ -17,6 +17,7 @@ import { GIRO_GATTO, LEVA, VOLANTE } from './cabina-gatto.js'
 /** I vetri della cabina del gatto, come li vuole la luce (src/abitacolo.js): z e y sotto e sopra davanti, lo stesso dietro. */
 const CABINA = { parabrezza: [1.75, 1.62, 1.35, 2.74], lunotto: [-0.5, 1.7, -0.45, 2.74], cintura: 1.66, tetto: 2.80, fianco: 0.95, montanti: [0.45] }
 
+const PAZIENZA = 2000 // ms: seduti, dopo questo la vista si accende comunque
 const ATTESA = 25 // secondi senza più nessuno accanto, poi il corredo si butta
 export const VISTA = { campo: 58, campoAlto: 74, giu: 0.10, vicino: 0.12, lato: 1.9 }
 const V = new THREE.Vector3(), O = new THREE.Vector3(), Q = new THREE.Quaternion(), Q1 = new THREE.Quaternion(), GIRA = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI), X = new THREE.Vector3(1, 0, 0), Y = new THREE.Vector3(0, 1, 0), Z = new THREE.Vector3(0, 0, 1), INV = new THREE.Matrix4()
@@ -70,7 +71,7 @@ export class VistaDentro {
   /** Il mezzo che si sta per prendere: accanto, o mentre si sale. Le auto arrivano già pronte solo quando ci si siede. */
   get quello() { const G = this.G, q = G.q ?? G.puo; return q && !q.auto && q.visto?.telaio && !q.perso ? q : null }
   /** Tutto quello che si vede da dentro si prepara senza mostrarlo: entrando, i programmi nuovi tenevano ferma la scheda anche venti secondi. Vero quando si può accendere. */
-  pronta(sc, q) { const C = this.prendi(q); if (!C) return false; if (C.nuovo) this.arreda(C); if (C.pronto) return true; let si = disegnabile(C.g); const G = this.G; if (G.q === q && G.fase === 'guida') { /* e chi guida: senza le sue braccia il volante gira da solo. Più di venti secondi non si aspetta nessuno */ C.da ??= performance.now(); if (performance.now() - C.da < 20000) sc.tu.gruppo.traverseVisible((o) => { if (o.material && !disegnabile(o)) si = false }) } return (C.pronto = si) }
+  pronta(sc, q) { const C = this.prendi(q); if (!C) return false; if (C.nuovo) this.arreda(C); if (C.pronto) return true; let si = disegnabile(C.g); const G = this.G; if (G.q === q && G.fase === 'guida') { /* e chi guida: senza le sue braccia il volante gira da solo */ sc.tu.gruppo.traverseVisible((o) => { if (o.material && !disegnabile(o)) si = false }); C.da ??= performance.now(); if (performance.now() - C.da > PAZIENZA) si = true /* di più non si aspetta: chi manca compare appena è pronto */ } return (C.pronto = si) }
   dopo(sc, dt) {
     if (!this.G.q || this.G.fase !== 'guida') { const v = this.vuole && this.quello; if (v) { if (this.dentro) this.esci(); this.pronta(sc, v); return } }
     const G = this.G, q = G.q; if (!q || G.fase !== 'guida') { this.esci(); this.fari.spegni(); return } this.t += dt; const C = this.prendi(q); if (!C) return; this.manine(sc.tu, !!q.auto || q.T.di === 'gatto'); const f = q.f, cielo = G.M.cielo, cade = cielo?.nevicata?.cade ?? 0
