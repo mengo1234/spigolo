@@ -98,9 +98,9 @@ export function vuoti(accendi) {
 }
 
 /** Una leva lasciata com'è per molti fotogrammi di fila: accesa, spenta, accesa… Cambiarla a ogni fotogramma fa pagare il cambio al processore, e in partita non cambia mai. I primi di ogni blocco si buttano. */
-export async function blocchi(nome, giri = 6, lungo = 50, via = 12) {
+export async function blocchi(nome, giri = 6, lungo = 26, via = 8, tetto = 90000) {
   const leva = (await leve())[nome], G = gl(), S = s(), I = S.r.info, turno = () => new Promise((f) => requestAnimationFrame(f)), out = [[], []]
-  for (let b = 0; b < giri * 2; b++) {
+  const t0 = performance.now(); for (let b = 0; b < giri * 2 && (performance.now() - t0 < tetto || b < 4 || b % 2); b++) { // finito il tempo si chiude con quello che c'è, a coppie intere
     const con = (b % 4 === 1 || b % 4 === 2) ? 1 : 0, torna = con ? leva() : null, C = [], T = [], Q = []; let era = 0 // senza con con senza: se il PC rallenta piano piano, pesa uguale su tutti e due
     try { for (let k = 0; k < lungo; k++) { await turno(); const t = performance.now(), q = G.createQuery(); I.autoReset = false; I.reset(); G.beginQuery(X.TIME_ELAPSED_EXT, q); guardata(() => S.ritrae()); G.endQuery(X.TIME_ELAPSED_EXT); const c = performance.now() - t; avanti(); if (k >= via) { C.push(c); T.push(t - era); Q.push(q) } else G.deleteQuery(q); era = t } } finally { torna?.() }
     const g = []; for (const q of Q) g.push(await aspetta(q)); const m = (L) => { const v = meta(L.filter(Boolean)); return v[v.length >> 1] ?? 0 }; out[con].push([m(C), m(g), m(T)])

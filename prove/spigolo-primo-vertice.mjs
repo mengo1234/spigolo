@@ -1,5 +1,5 @@
 // Il primo vertice (src/primo-vertice.js) nel gioco vero, in Ultra: stesso fotogramma fermo con e senza, punto per punto, e quanti ms costa, a coppie. POSTI=festa,paese,bosco,rifugio,ferito  GIRI=10  PORTA, CHROME, ANGOLO, USCITE
-//   MISURA=1 node …/turno-pc.mjs primo-vertice --minuti 6 -- node prove/spigolo-primo-vertice.mjs dopo      BLOCCHI=6 niente foto: la riga resta com'è per 50 fotogrammi di fila, processore e scheda.
+//   MISURA=1 node …/turno-pc.mjs primo-vertice --minuti 6 -- node prove/spigolo-primo-vertice.mjs dopo      BLOCCHI=6 niente foto: la riga resta com'è per 26 fotogrammi di fila, processore e scheda.
 //   Rossa se l'immagine cambia più di quanto cambia rifacendo la stessa foto.
 import puppeteer from 'puppeteer-core'
 import { spawn } from 'node:child_process'
@@ -18,7 +18,7 @@ try {
     if (Date.now() - T0 > TETTO) { dice('tempo finito prima di', n); break }
     try {
       if (n === 'ferito') { await L('scongela'); await p.evaluate(() => __giro.vai('bosco')); const c = await p.waitForFunction(() => __s.scena.ap.animali?.vivi.some((o) => o.vivo && o.nome !== 'cane' && !o.magica), { timeout: 40000, polling: 500 }).catch(() => null); if (!c) { dice('ferito: nessun animale in giro, saltato'); continue } }
-      const c = await L('congela', n), D = await p.evaluate(async () => { await import('/prove/primo45.js'); return globalThis.__preparaLeve(__s.scena) }); dice(`■ ${n}: ${JSON.stringify(c)}`); dice('  maglie', JSON.stringify(D.conta), 'estensione', D.estensione, 'accesa', D.accesa); for (const r of D.male) dice('  DIVERSI', r); if (D.estensione && !D.accesa) { male++; dice('NO la riga non è accesa') }
+      const c = await L('congela', n), D = await p.evaluate(async (corto) => { await import('/prove/primo45.js'); return globalThis.__preparaLeve(__s.scena, corto) }, !!E.BLOCCHI); dice(`■ ${n}: ${JSON.stringify(c)}`); dice('  maglie', JSON.stringify(D.conta), 'estensione', D.estensione, 'accesa', D.accesa); for (const r of D.male) dice('  DIVERSI', r); if (D.estensione && !D.accesa) { male++; dice('NO la riga non è accesa') }
       if (E.BLOCCHI) { const o = await L('blocchi', 'ultimo vertice', +E.BLOCCHI); for (const k in o) dice(`  ${k}: primo ${o[k].senza}, ultimo ${o[k].con} · ultimo meno primo, blocco per blocco ${o[k].scarti.join(' ')}`); esiti.push({ posto: n, ...o }); continue }
       const { foto, ...f } = await L('foto', 'ultimo vertice'); foto.forEach((u, i) => writeFileSync(`${U}/${n}-${i ? 'ultimo' : 'primo'}.png`, Buffer.from(u.split(',')[1], 'base64'))); dice('  foto', JSON.stringify(f)); if (f.con.oltre3 > f.rumore.oltre3 + 200) { male++; dice('NO l\'immagine cambia') }
       for (const che of n === 'ferito' ? ['animale'] : n === 'bosco' ? [] : ['gente']) { const m = await p.evaluate(async (q) => (await import('/prove/primo45.js')).mira(q), che); if (!m) { dice('  ' + che + ': nessuno da guardare'); continue }

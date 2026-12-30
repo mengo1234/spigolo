@@ -10,7 +10,7 @@ export function guarda(scene) {
   }); return { conta, male: [...male].sort((a, b) => b[1][0] - a[1][0]).slice(0, 30).map(([k, [d, t]]) => `${d} di ${t} ${k}`) }
 }
 globalThis.__leveNuove = (S) => ({ 'ultimo vertice': () => { const e = S.r.getContext().getExtension('WEBGL_provoking_vertex'); e?.provokingVertexWEBGL(e.LAST_VERTEX_CONVENTION_WEBGL); return () => e?.provokingVertexWEBGL(e.FIRST_VERTEX_CONVENTION_WEBGL) } })
-globalThis.__preparaLeve = async (S) => { const G = S.r.getContext(), e = G.getExtension('WEBGL_provoking_vertex'); return { estensione: !!e, accesa: e && G.getParameter(e.PROVOKING_VERTEX_WEBGL) === e.FIRST_VERTEX_CONVENTION_WEBGL, ...guarda([S.scenaAp, S.s]) } }
+globalThis.__preparaLeve = async (S, corto) => { const G = S.r.getContext(), e = G.getExtension('WEBGL_provoking_vertex'); return { estensione: !!e, accesa: e && G.getParameter(e.PROVOKING_VERTEX_WEBGL) === e.FIRST_VERTEX_CONVENTION_WEBGL, ...(corto ? { conta: {}, male: [] } : guarda([S.scenaAp, S.s])) } }
 /** Le foto del posto non bastano: la riga tocca la gente, e dal posto può non vedersene nessuno. A scena ferma la camera va davanti a chi conta. */
 export function mira(che) {
   const S = __s.scena, V = S.c.position.constructor, da = S.c.position.clone(), punti = []
