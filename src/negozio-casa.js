@@ -1,5 +1,6 @@
 // I muri e i mobili del negozio di sci, guardati nelle vetrine vere sotto le arcate: stanza bianca e bassa, colonne tonde, pavimento grigio coi tappeti
 // rossi, doghe di larice coi ganci, banco. La merce la appende negozio-merce.js. Il nome è inventato.
+import { Matrix4 } from 'three'
 import { rastrelliera } from './edile.js'
 import { STANZA, APERTURE } from './negozio-misure.js'
 
@@ -49,7 +50,8 @@ export function insegnaNegozio(C, M) {
     C.in(1, () => { for (const u of [-0.32, 0.32]) { const X = u * w, P = [[X, 0.25, 0.02], [X, 0.36, 0.06], [X, 0.40, 0.18], [X, 0.36, 0.29], [X, 0.30, 0.325]]; for (let i = 1; i < P.length; i++) C.tondo(P[i - 1], P[i], 0.0085, scuro, 10); C.tondo([X, 0.25, 0.012], [X, 0.25, 0.026], 0.03, scuro, 18); C.tondo([X, 0.315, 0.330], [X, 0.238, 0.296], 0.028, scuro, 22, 0.085); C.tondo([X, 0.243, 0.298], [X, 0.239, 0.296], 0.068, M.luce, 20); C.lume(X, 0.16, 0.36, 1.5, '#ffe0b0', { forza: 0.55 }) } })
   })
   const lettere = (t, w, x, y, o) => { C.scritta(t, w, x, y, 0.052, o); C.in(1, () => { for (let k = 0, n = Math.max(3, Math.round(w / 0.2)); k < n; k++) C.tondo([x + (k / (n - 1) - 0.5) * w * 0.86, y, 0.024], [x + (k / (n - 1) - 0.5) * w * 0.86, y, 0.042], 0.005, scuro, 8) }) } // staccate di due dita: l'ombra cade sul legno
-  tavola(0, 3.36, () => { lettere('LAMINA', 1.7, -0.62, 0, { colore: avorio, alto: 0.2, spesso: 0.07 }); C.scatola(0.012, 0.3, 0.008, N(0xb9985f, 'metallo'), 0.42, 0, 0.03); lettere('Sport · Noleggio', 1.12, 1.04, 0.08, { colore: avorio, alto: 0.125, spesso: 0.045 }); lettere('Skiverleih', 1.12, 1.04, -0.085, { colore: avorio, alto: 0.125, spesso: 0.045 }) })
+  const dipinta = (t, w, x, y, o) => C.cartelli.push([t, w, new Matrix4().copy(C.M4).multiply(new Matrix4().makeTranslation(x, y, 0.029)), o]) // le righe piccole sono a pennello sul legno: in rilievo, da sotto, il fianco riempie i vuoti fra le lettere
+  tavola(0, 3.36, () => { lettere('LAMINA', 1.7, -0.62, 0, { colore: avorio, alto: 0.2, spesso: 0.07 }); C.scatola(0.012, 0.3, 0.008, N(0xb9985f, 'metallo'), 0.42, 0, 0.03); dipinta('Sport · Noleggio', 1.12, 1.04, 0.08, { colore: avorio, alto: 0.15 }); dipinta('Skiverleih', 1.12, 1.04, -0.085, { colore: avorio, alto: 0.15 }) })
   tavola(-4.35, 3.36, () => lettere('Sci · Ski · Tavole', 2.5, 0, 0, { colore: avorio, alto: 0.105, spesso: 0.06 })); tavola(4.35, 3.36, () => lettere('Scarponi · Schuhe', 2.5, 0, 0, { colore: avorio, alto: 0.105, spesso: 0.06 }))
   // il disco che sporge dal pilastro, letto da chi arriva lungo la strada
   C.entro(2.175, 2.05, 1.62, 0, () => {
