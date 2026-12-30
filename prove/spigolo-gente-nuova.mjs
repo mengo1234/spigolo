@@ -2,7 +2,17 @@
 //   PORTA=5410 USCITE=cartella node prove/spigolo-gente-nuova.mjs dopo [pista,coda,terrazza,dentro,banco,paese,strada,sentiero,tu,luci,costo]     CHROME, ANGOLO, LIVELLO, L, A. Senza PORTA il gioco lo accende da sola.
 // Fogli: gente-<categoria>.jpg. I numeri e chi manca in gente.json: una categoria che non si trova è scritta «manca», mai saltata in silenzio.
 // luci: tre persone, stessa posa, sette luci, a 5 e a 1,5 metri, con una palla grigia accanto. costo: terrazza piena, da lontano e con tre persone vicine, teste vere accese e spente a turno.
-import { mkdirSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { spawnSync } from 'node:child_process'
+// Sui Mac non si passano argomenti: se c'è prove/gente-nuova-fogli.txt si fanno solo i fogli da studio, uno per riga («cartella persona=nome,persona=nome=gradi», oppure «puntini»), senza aprire il gioco.
+if (!process.argv[3] && !process.env.PARTI && existsSync('prove/gente-nuova-fogli.txt')) {
+  const U = (process.env.USCITE ?? 'prove/uscite/spigolo') + '/' + (process.argv[2] ?? 'dopo'); let male = 0
+  for (const r of readFileSync('prove/gente-nuova-fogli.txt', 'utf8').split(/\r?\n/).filter(Boolean)) {
+    const k = r.indexOf(' '), n = k < 0 ? r : r.slice(0, k), a = r === 'puntini' ? ['prove/puntini-capelli.mjs'] : ['prove/luci-visi.mjs', `${U}/${n}`, r.slice(k + 1), 'secco']
+    console.log('foglio', n); const e = spawnSync(process.execPath, a, { stdio: 'inherit', env: { ...process.env, PORTA: '5439', ...(r === 'puntini' && { USCITE: `${U}/puntini` }) }, timeout: 1500000 }); if (e.status) { male = 1; console.log('no:', n, 'esito', e.status) }
+  }
+  process.exit(male)
+}
 import puppeteer from 'puppeteer-core'
 const E = process.env, versione = process.argv[2] ?? 'dopo', parti = (process.argv[3] ?? E.PARTI ?? 'pista,coda,terrazza,dentro,banco,paese,strada,sentiero,tu,luci').split(','), dir = `${E.USCITE ?? 'prove/uscite/spigolo'}/gente-${versione}`; mkdirSync(dir, { recursive: true })
 const PORTA = E.PORTA || '5491', vite = E.PORTA ? null : await (await import('vite')).createServer({ root: process.cwd(), logLevel: 'error', server: { port: +PORTA, strictPort: true, host: '127.0.0.1', watch: null, hmr: false } }); await vite?.listen(); const t0 = Date.now(), ora = () => ((Date.now() - t0) / 1000).toFixed(0) + ' s'
