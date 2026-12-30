@@ -1,0 +1,26 @@
+// La fotografia per i vetri (src/fabbrica.js) fatta a passi è uguale a quella di prima, faccia per faccia? E ogni passo porta sulla scheda poca roba mai vista?   ANGOLO, CHROME, PRIMA=commit di confronto
+import puppeteer from 'puppeteer-core'
+import { createServer } from 'vite'
+import { execFileSync } from 'node:child_process'
+const E = process.env, vecchio = execFileSync('git', ['show', `${E.PRIMA ?? '9fd5c85d4'}:src/fabbrica.js`], { encoding: 'utf8', maxBuffer: 1 << 26 }), apri = '\nexport const __foto = (r, s, p) => { scatto = true; fotografa(r, s, p) }, __stato = () => ({ occhio, scatto })\n'
+const plugins = [{ name: 'prima', enforce: 'pre', resolveId: (id) => (id.endsWith('/fabbrica-prima.js') ? process.cwd().replaceAll('\\', '/') + '/src/fabbrica-prima.js' : null), load: (id) => (id.endsWith('/fabbrica-prima.js') ? vecchio + apri : null), transform: (c, id) => (id.endsWith('/src/fabbrica.js') ? c + apri : null),
+  configureServer(s) { s.middlewares.use('/foto.html', (q, r) => { r.setHeader('content-type', 'text/html'); s.transformIndexHtml('/foto.html', `<!doctype html><meta charset="utf-8"><script type="module">import * as THREE from 'three'; import * as A from '/src/fabbrica-prima.js'; import * as B from '/src/fabbrica.js'; import { ADESSO } from '/src/edifici-livelli.js'; import { Guardia } from '/src/guardia.js'; window.P = { THREE, A, B, ADESSO, Guardia }</script>`).then((h) => r.end(h)) }) } }]
+let male = 0, b, v; const conta = (ok, che, q = '') => { if (!ok) male++; console.log(ok ? 'ok ' : 'NO ', che, q) }
+try {
+  v = await createServer({ configFile: 'vite.config.js', plugins, cacheDir: 'prove/uscite/cache-foto', server: { port: 5468, strictPort: true, host: '127.0.0.1', watch: null, hmr: false }, logLevel: 'error' }); await v.listen()
+  b = await puppeteer.launch({ executablePath: E.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 300000, args: ['--no-sandbox', '--enable-gpu', `--use-angle=${E.ANGOLO ?? 'swiftshader'}`, '--ignore-gpu-blocklist', '--enable-unsafe-swiftshader'] })
+  const p = await b.newPage(); p.on('pageerror', (e) => { male++; console.log('ERR', e.message.slice(0, 300)) }); await p.goto('http://127.0.0.1:5468/foto.html'); await p.waitForFunction('window.P', { timeout: 120000 })
+  const q = await p.evaluate(async () => {
+    const { THREE, A, B, ADESSO, Guardia } = P, r = new THREE.WebGLRenderer(), s = new THREE.Scene(), c = new THREE.PerspectiveCamera(60, 1, .1, 500), dormi = (t) => new Promise((f) => setTimeout(f, t)); r.setSize(200, 200); ADESSO.specchio ||= 64; c.position.set(0, 0, 60)
+    const N = 42; for (let i = 0; i < N; i++) { const a = i / N * Math.PI * 2, m = new THREE.MeshStandardMaterial({ color: new THREE.Color().setHSL(i / N, .8, .5), roughness: .3 + i / 90 }); m.customProgramCacheKey = () => 'p' + i % 21; const o = i % 7 ? new THREE.Mesh(new THREE.TorusKnotGeometry(2, .7, 40, 8), m) : new THREE.InstancedMesh(new THREE.BoxGeometry(3, 3, 3), m, 1); if (o.isInstancedMesh) o.setMatrixAt(0, new THREE.Matrix4()); o.position.set(Math.cos(a) * 14, (i % 5 - 2) * 5, Math.sin(a) * 14); o.frustumCulled = !!(i % 3); s.add(o) }
+    s.add(new THREE.HemisphereLight(0xffffff, 0x445566, 2)); s.background = new THREE.Color(.2, .4, .7); s.updateMatrixWorld(true)
+    const G = new Guardia(r); G.viva = G.accesa = true; const quadro = () => { G.ora = s; G.finisci(4); r.render(s, c); G.passo(4) }; let gira = true; const ciclo = async () => { while (gira) { quadro(); await dormi(20) } }; ciclo(); await dormi(4000)
+    const dove = new THREE.Vector3(1, 0, 2), leggi = async (K) => { const t = K.__stato().occhio.renderTarget, L = t.width, F = []; for (let k = 0; k < 6; k++) { const d = new Uint16Array(L * L * 4); await r.readRenderTargetPixelsAsync(t, 0, 0, L, L, d, k); F.push(d) } return F }
+    const fai = async (K) => { K.__foto(r, s, dove); let massimo = 0, passi = 0; const vero = r.render; r.render = function (S, C) { vero.call(this, S, C); const f = C.userData.foto; if (f?.prova) { passi++; massimo = Math.max(massimo, f.nuovi) } }; for (let i = 0; i < 600 && K.__stato().scatto; i++) await dormi(50); delete r.render; r.render = vero; return { fine: !K.__stato().scatto, passi, massimo } }
+    await fai(A); const a1 = await fai(A), a = await leggi(A), b1 = await fai(B), b = await leggi(B), b2 = await fai(B); gira = false
+    return { a1, b1, b2, diversi: a.map((x, k) => x.reduce((n, y, i) => n + (y !== b[k][i]), 0)), colori: a.map((x) => new Set(x).size), errore: r.getContext().getError() }
+  })
+  conta(q.a1.fine && q.b1.fine, 'tutte e due arrivano in fondo'); conta(q.diversi.every((n) => !n), 'le sei facce sono uguali punto per punto', JSON.stringify(q.diversi)); conta(q.colori.every((n) => n > 30), 'e non sono vuote', JSON.stringify(q.colori))
+  conta(q.b1.passi > 6 && q.b1.massimo > 0 && q.b1.massimo <= 10, 'si prova in piccolo, al massimo dieci cose nuove per volta', JSON.stringify(q.b1)); conta(q.b2.massimo === 0, 'la seconda fotografia non riprova niente', JSON.stringify(q.b2)); conta(!q.errore, 'nessun errore della scheda')
+} catch (e) { male++; console.log('INTERROTTA', String(e.stack ?? e).slice(0, 500)) } finally { await b?.close(); await v?.close() }
+console.log(male ? 'ROSSA' : 'TUTTO BENE'); process.exit(male ? 1 : 0)
