@@ -4,6 +4,9 @@
 // Un foglio per volta nei momenti buoni della guardia, e mai aspettando la scheda: i programmi si preparano in disparte e un foglio si posa quando il segno lasciato dietro è passato. I telefoni BC5 non ce l'hanno, e chi non passa il collaudo resta alla pila di prima.
 import { ExternalTexture } from 'three'
 
+/** Come si legge una stoffa, da qualunque programma: pendenze e incavo, con la pila intera o con quella stretta. Va dopo `uniform … rilievo`. */
+export const LEGGE_STOFFA = `vec3 stoffa_(vec2 uv, int k, float piu) { vec3 n = texture(rilievo, vec3(uv, float(k)), piu).xyz; if (textureSize(rilievo, 0).z > 12) { vec2 i = texture(rilievo, vec3(uv, float(12 + k / 2)), piu).xy; n.z = k % 2 == 0 ? i.x : i.y; } return n; }`
+
 const BC5 = 0x8DBD, VERTICI = '#version 300 es\nvoid main(){ vec2 p=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2)); gl_Position=vec4(p*2.-1.,0.,1.); }'
 const STRINGE = `#version 300 es
 precision highp float; precision highp int; precision highp sampler2D;

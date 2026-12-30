@@ -8,6 +8,7 @@ import { Posa } from './persone-ossa.js'
 import { GIACCHE } from './giacche-pista.js'
 import { LUCE_STOFFA } from './luce-stoffa.js'
 import { sera } from './lanterne.js'
+import { LEGGE_STOFFA } from './stoffe-strette.js'
 import { fineDissolvenza, passaStato } from './cambio-presa.js'
 
 /** Chi non sta nella lista della pista ma usa le stesse figure: la fila, le seggiole (gente-impianti.js). Ognuno è una scheda come quelle di gente-pista.js. */
@@ -144,6 +145,7 @@ const DOVE = /* glsl */`
 const FRAG = /* glsl */`
 varying vec4 vTinta; varying vec2 vUvp; varying vec3 vRest; flat varying float vTipo; flat varying float vRiga; flat varying float vCop;
 uniform highp sampler2D mediaT; uniform mediump sampler2DArray rilievo; uniform mediump sampler2DArray pelli; uniform float seraLume;
+${LEGGE_STOFFA}
 float gStoffa, gRuvido, gOcc, gVello, gAlt; vec3 gLente;
 float caso(vec2 p){ vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 float onde(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(caso(i), caso(i + vec2(1, 0)), f.x), mix(caso(i + vec2(0, 1)), caso(i + vec2(1, 1)), f.x), f.y); }
@@ -165,7 +167,7 @@ const COLORE = /* glsl */`
   else if (tipo == 6) { gLente = col; col = vec3(.01); gRuvido = .2; }
   else if (tipo == 7) gRuvido = .4;
   else if (tipo == 8) { gStoffa = 1.; gVello = .25; }
-  if (gStoffa > 0. && strato < 6) { gNorm = texture(rilievo, vec3(vUvp, float(strato)), -.6).xyz; float o = clamp(1. - (1. - gNorm.z) * 1.35, 0., 1.); gOcc = tipo == 8 ? 1. : mix(1., o, .75); }
+  if (gStoffa > 0. && strato < 6) { gNorm = stoffa_(vUvp, strato, -.6); float o = clamp(1. - (1. - gNorm.z) * 1.35, 0., 1.); gOcc = tipo == 8 ? 1. : mix(1., o, .75); }
   if (gStoffa > 0.) col = telaVera(col);
   gOcc *= tin.a; col *= mix(1., gOcc, .5); diffuseColor.rgb = col;
 `
