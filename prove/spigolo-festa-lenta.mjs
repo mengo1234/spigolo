@@ -1,4 +1,5 @@
 // La festa e la discesa veloce sui Mac, prima e dopo: PORTA=5410 USCITE=cartella node prove/spigolo-festa-lenta.mjs prima|dopo   col gioco già servito
+//   GIRI      quali aperture, una dopo l'altra (tutto, paese, paese-magri = coi magri spenti)
 //   arrivo    si scende da Rinner fino in paese col gioco in moto: ogni vuoto sopra VUOTO ms (400) e che funzioni lo tenevano fermo
 //   paese     si arriva accanto alla festa grande e si resta lì: gli stessi vuoti mentre si montano festa, gente e case
 //   festa, veloce    gioco fermo: triangoli, disegni, ms di scheda; poi le leve alternate nello stesso istante (magri, gazebi) con la foto di ognuna
@@ -6,17 +7,24 @@
 // Se cade il punto di confronto («prima») lo si legge nel testo, ma il giro è rosso solo per la versione nuova.
 // I ms dei Mac dicono solo chi è più lento, non quanto varranno sulla Radeon.
 import puppeteer from 'puppeteer-core'
-import { spawn } from 'node:child_process'
+import { spawn, spawnSync } from 'node:child_process'
 import { mkdirSync, writeFileSync } from 'node:fs'
-const E = process.env, come = process.argv[2] ?? 'dopo', U = E.USCITE ?? 'prove/uscite/spigolo', PORTA = E.PORTA ?? '5410', SPIA = E.SPIA ?? '9383', VUOTO = +(E.VUOTO ?? 400), FASI = (E.FASI ?? 'arrivo,paese,festa,veloce,moto').split(','); mkdirSync(U, { recursive: true })
+const E = process.env, come = process.argv[2] ?? 'dopo', U = E.USCITE ?? 'prove/uscite/spigolo', PORTA = E.PORTA ?? '5410', SPIA = E.SPIA ?? '9383', VUOTO = +(E.VUOTO ?? 400), FASI = (E.FASI ?? '').split(','); mkdirSync(U, { recursive: true })
+// La scheda dei Mac ogni tanto cade alla terrazza: un arrivo solo non dice niente. Si riapre il gioco da capo più volte, coi magri accesi e spenti a turno, e si contano le cadute. GIRI='tutto,paese,paese-magri' per scegliere
+if (!E.FASI) {
+  const t0 = Date.now(), giri = (E.GIRI ?? (come === 'prima' ? 'paese,paese,paese' : 'tutto,paese,paese-magri,paese,paese-magri')).split(','), MAX = +(E.MINUTI ?? (come === 'prima' ? 15 : 27)) * 60000, R = []
+  for (const [i, g] of giri.entries()) { if (Date.now() - t0 > MAX - 4.5 * 60000) { console.log('▪ tempo finito prima di', g); break } console.log(`\n▪▪ ${come} ${i + 1}: ${g}`); const q = spawnSync(process.execPath, [process.argv[1], come], { stdio: 'inherit', timeout: 13 * 60000, env: { ...E, GIRO: `${i + 1}-${g}`, ...(g === 'tutto' ? { FASI: 'arrivo,paese,festa,veloce,moto', FETTE: '5' } : { FASI: 'paese', FETTE: '4' }), ...(g === 'paese-magri' ? { SENZA: 'magri' } : {}) } }); R.push([g, q.status === 0 ? 'regge' : 'ROTTO']) }
+  console.log(`■ ${come}, arrivi alla festa: ${R.map(([g, v]) => g + ' ' + v).join(' · ')}`); process.exit(come !== 'prima' && R.some(([, v]) => v !== 'regge') ? 1 : 0)
+}
 const T0 = Date.now(), TETTO = +(E.TETTO ?? 21) * 60000, dormi = (ms) => new Promise((f) => setTimeout(f, ms)), di = (...a) => console.log(((Date.now() - T0) / 1000).toFixed(0) + ' s', ...a), esito = { come }, meta = (v) => [...v].sort((a, b) => a - b)[v.length >> 1] ?? 0; let male = 0, b = null
 const G = spawn(process.execPath, ['prove/giro-fluido.mjs', 'apri'], { stdio: ['ignore', 'pipe', 'inherit'], env: { ...E, PORTA, SPIA, LIVELLO: 'ultra', APRE: 'ultra', SU: 'spento', MISURA: '1920x1080' } })
-const fine = setTimeout(() => { console.log('ERR tempo finito'); scrivi(); G.kill(); process.exit(1) }, TETTO), scrivi = () => writeFileSync(`${U}/festa-lenta-${come}.json`, JSON.stringify(esito, null, 1))
+const fine = setTimeout(() => { console.log('ERR tempo finito'); scrivi(); G.kill(); process.exit(1) }, TETTO), scrivi = () => writeFileSync(`${U}/festa-lenta-${come}${E.GIRO ? '-' + E.GIRO : ''}.json`, JSON.stringify(esito, null, 1))
 try {
   await new Promise((si, no) => { G.stdout.on('data', (d) => { const t = String(d); if (!/^·/.test(t)) process.stdout.write(t.slice(0, 500)); if (/pronta in/.test(t)) si() }); G.on('exit', () => no(Error('il gioco non è partito'))) })
   b = await puppeteer.connect({ browserURL: `http://127.0.0.1:${SPIA}`, defaultViewport: null, protocolTimeout: 900000 }); const p = (await b.pages()).find((q) => q.url().includes(':' + PORTA)), cd = await p.createCDPSession(); p.on('pageerror', (e) => { male++; console.log('ERR', String(e.stack ?? e).slice(0, 400)) })
   await cd.send('Emulation.setDeviceMetricsOverride', { width: 1920, height: 1080, deviceScaleFactor: 1, mobile: false }); await dormi(800); await p.evaluate(() => { __giro.regola('ultra', 'spento'); __s.scena.dimensiona() }); const L = (f, ...a) => p.evaluate(async (f, a) => (await import('/prove/leve45.js'))[f](...a), f, a), viva = async () => { if (await p.evaluate(() => __s.scena.r.getContext().isContextLost())) throw Error('scheda persa') }
   di('pronto', JSON.stringify(await p.evaluate(() => { const q = __giro.dati(); return { tela: q.tela, campioni: q.campioni, livello: __s.scena.scelta } })))
+  if (E.SENZA === 'magri') { await p.evaluate(async () => { (await import('/src/magri.js')).MAGRI.accesi = false }); di('magri spenti') }
   for (const fase of FASI) {
     if (fase === 'arrivo' || fase === 'paese') {
       await cd.send('Profiler.enable'); await cd.send('Profiler.setSamplingInterval', { interval: 4000 })
@@ -34,11 +42,11 @@ try {
       await p.evaluate((q) => __giro.vai(q), n); await dormi(6000); const q = (await p.evaluate(() => __giro.conta(10))).slice(2).filter((o) => o.t > 0), t = q.map((o) => o.t), r = { posto: n, giro: g, quadri: q.length, fps: +(1000 * t.length / t.reduce((a, v) => a + v, 0)).toFixed(2), scheda: +meta(q.map((o) => o.g).filter((v) => v > 0)).toFixed(1), processore: +meta(q.map((o) => o.c)).toFixed(1), Mtri: +(meta(q.map((o) => o.tr)) / 1e6).toFixed(2), disegni: meta(q.map((o) => o.ch)), max: Math.round(Math.max(...t)) }; (esito.moto ??= []).push(r); di('■ moto ' + JSON.stringify(r)); await viva()
     } else {
       const c = await L('congela', fase, 40000), Q = []; for (let i = 0; i < 9; i++) Q.push(await L('quadro')); const r = esito[fase] = { ferma: c, scheda: +meta(Q.map((q) => q.gpu)).toFixed(1), processore: +meta(Q.map((q) => q.cpu)).toFixed(1), Mtri: +(Q.at(-1).tr / 1e6).toFixed(2), disegni: Q.at(-1).ch, leve: {} }; di(`■ ${fase} ${JSON.stringify(r)}`)
-      writeFileSync(`${U}/festa-lenta-${come}-${fase}.png`, Buffer.from((await p.evaluate(async () => { (await import('/prove/leve45.js')).ritrai(); return __s.scena.r.domElement.toDataURL('image/png') })).split(',')[1], 'base64'))
+      writeFileSync(`${U}/festa-lenta-${come}${E.GIRO ? '-' + E.GIRO : ''}-${fase}.png`, Buffer.from((await p.evaluate(async () => { (await import('/prove/leve45.js')).ritrai(); return __s.scena.r.domElement.toDataURL('image/png') })).split(',')[1], 'base64'))
       const nomi = await p.evaluate(async () => { const A = await import('/src/magri.js'), R = await import('/src/gradini-armi.js'), porta = (O, k, v) => () => { const era = O[k]; O[k] = v; return () => { O[k] = era } }; window.__leveNuove = () => ({ 'senza magri': porta(A.MAGRI, 'accesi', false), 'coi magri': porta(A.MAGRI, 'accesi', true), ...('gazebi' in R.GRADINI ? { 'gazebi interi': porta(R.GRADINI, 'gazebi', false), 'gazebi leggeri': porta(R.GRADINI, 'gazebi', true) } : {}) }); return ['niente', ...Object.keys(window.__leveNuove()).filter((k) => !{ 'senza magri': !A.MAGRI.accesi, 'coi magri': A.MAGRI.accesi, 'gazebi interi': !R.GRADINI.gazebi, 'gazebi leggeri': R.GRADINI.gazebi }[k])] })
-      for (const l of nomi) { const o = await L('coppie', l, 12); r.leve[l] = o; if (l !== 'niente') { const { foto, ...f } = await L('foto', l); o.foto = f; foto.forEach((u, j) => writeFileSync(`${U}/festa-lenta-${come}-${fase}-${l.replaceAll(' ', '-')}-${j ? 'con' : 'cosi'}.png`, Buffer.from(u.split(',')[1], 'base64'))) } di(`   ${fase} · ${l}: ${JSON.stringify(o)}`) }
+      for (const l of nomi) { const o = await L('coppie', l, 12); r.leve[l] = o; if (l !== 'niente') { const { foto, ...f } = await L('foto', l); o.foto = f; foto.forEach((u, j) => writeFileSync(`${U}/festa-lenta-${come}${E.GIRO ? '-' + E.GIRO : ''}-${fase}-${l.replaceAll(' ', '-')}-${j ? 'con' : 'cosi'}.png`, Buffer.from(u.split(',')[1], 'base64'))) } di(`   ${fase} · ${l}: ${JSON.stringify(o)}`) }
       await L('scongela'); await viva()
     }
     scrivi()
   }
-} catch (e) { male++; console.log('ERR', String(e.stack ?? e).slice(0, 600)) } finally { clearTimeout(fine); scrivi(); G.kill(); setTimeout(() => process.exit(male && come !== 'prima' ? 1 : 0), 1000) }
+} catch (e) { male++; console.log('ERR', String(e.stack ?? e).slice(0, 600)) } finally { clearTimeout(fine); scrivi(); G.kill(); setTimeout(() => process.exit(male ? 1 : 0), 1000) }
