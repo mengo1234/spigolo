@@ -8,6 +8,7 @@
 //   new Zaino({ gruppo, B: { Spine2 }, scala: 1, pelle, rapporto }, tipo, colori)   addosso a un altro corpo; poi passo(dt, velocità, neve) a ogni fotogramma e libera() alla fine
 import { SOPRA_COSCE } from './giacca-cosce.js'
 import * as THREE from 'three'
+import { seMosso } from './luce.js'
 import { innesto, reteCasco, tascaVita, ritorno, idratazione } from './zaini-finiture.js'
 
 const PI = Math.PI, PI2 = PI * 2, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), lim = (x, a, b) => Math.min(b, Math.max(a, x)), sfuma = (a, b, x) => { const t = lim((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) }, pot = (x, k) => Math.sign(x) * Math.abs(x) ** k
@@ -374,10 +375,10 @@ if(uFletti.x+uFletti.y>.02 && riposo_.z>-.03 && riposo_.y<1.2){ // la cintura si
       .replace('#include <metalnessmap_fragment>', 'float metalnessFactor=tp==6.?.95:0.;')
       .replace('#include <normal_fragment_maps>', `{ float cielo=dot(normal,vec3(viewMatrix[1].x,viewMatrix[1].y,viewMatrix[1].z)); nv_=clamp(nv_+uNeve*.6*smoothstep(.45,.85,cielo)*smoothstep(.25,.55,nz(vPz*45.)+uNeve*.3),0.,1.); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.87,.91,.97),nv_*.95);
         float alta=tr.x*(1.-.8*nv_)+nv_*.0022*nz(vPz*90.); vec3 pX=dFdx(-vViewPosition),pY=dFdy(-vViewPosition),r1=cross(pY,normal),r2=cross(normal,pX); float D=dot(pX,r1)*faceDirection; normal=normalize(abs(D)*normal-sign(D)*(dFdx(alta)*r1+dFdy(alta)*r2)); }`)
-      .replace('#include <opaque_fragment>', `float su_=dot(normal,vec3(viewMatrix[1].x,viewMatrix[1].y,viewMatrix[1].z)); outgoingLight*=.84+.30*smoothstep(-.55,.75,su_); outgoingLight+=diffuseColor.rgb*(.10+.16*max(0.,dot(normal,normalize(vViewPosition))))*(tp==6.?0.:1.); if(tp==7.) outgoingLight+=vec3(.5)*pow(max(0.,dot(normal,normalize(vViewPosition))),6.);
+      .replace('#include <opaque_fragment>', `float su_=dot(normal,vec3(viewMatrix[1].x,viewMatrix[1].y,viewMatrix[1].z)); outgoingLight*=.84+.30*smoothstep(-.55,.75,su_); vec3 presa_=(reflectedLight.directDiffuse+reflectedLight.indirectDiffuse)/max(diffuseColor.rgb,vec3(.012)); float lume_=clamp(dot(presa_,vec3(.2126,.7152,.0722))/.22,0.,1.); /* quanta luce arriva: di giorno 1, al buio 0 */ outgoingLight+=lume_*diffuseColor.rgb*(.10+.16*max(0.,dot(normal,normalize(vViewPosition))))*(tp==6.?0.:1.); if(tp==7.) outgoingLight+=lume_*vec3(.5)*pow(max(0.,dot(normal,normalize(vViewPosition))),6.);
       #include <opaque_fragment>`)
   }
-  m.customProgramCacheKey = () => 'zaino'; return m
+  m.customProgramCacheKey = () => 'zaino-lume' + seMosso(m); return m
 }
 const stampe = new Map()
 function stampa(nome, C) { const k = nome + C.scritta; if (!stampe.has(k)) { const c = document.createElement('canvas'); c.width = 512; c.height = 256; const x = c.getContext('2d'); x.fillStyle = C.scritta ?? '#f4f6f8'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = 'italic 800 84px "Barlow Condensed", sans-serif'; x.fillText(nome, 256, 66, 480); x.fillStyle = '#e9ecef'; x.fillRect(4, 132, 152, 118); x.fillStyle = '#15181c'; x.beginPath(); x.moveTo(16, 218); x.lineTo(58, 150); x.lineTo(80, 184); x.lineTo(98, 160); x.lineTo(144, 218); x.fill(); x.font = '800 24px "Barlow Condensed", sans-serif'; x.fillText('VAL RIDANNA', 80, 235, 140); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; stampe.set(k, t) } return stampe.get(k) }

@@ -23,3 +23,6 @@ Prove: `node prove/tuffo.mjs` (velocità, passaggi, atterraggio, sci e tavola, 3
 - La luce del maestro ora si spegne appena si lascia terra. Di testa il corpo sta più al centro e ogni tanto fa un gesto ampio e lento.
 - A terra contro un masso (`vediChiCade`): se la pietra copre la persona, la camera le gira attorno fin dove si vede, e torna dietro quando riparte. Vale per tutte le cadute.
 - Le strisce sono in `prove/uscite/tuffo/fogli`.
+
+### 30 dicembre, la camera attorno al masso
+Vista in partita due volte: la camera girava, ma si fermava appena spuntava il casco, e il corpo restava in parte dietro il masso. Ora da ogni posto conta quante parti del corpo si vedono (testa, bacino, fianchi, gambe) e va dove se ne vedono di più. Da rivedere nella partita unica con corpi e giacca.

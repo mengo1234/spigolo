@@ -42,6 +42,8 @@ export class NeveAttrezzi {
   scatto(i, dentro) { this.colpo(i, 1, dentro ? [0.1, 0.15, 0.5, 0.62, 0.12, 0.95, 0.2, 0] : [0.08, 0.1, 0.35, 0.42, 0.1, 0, 0.15, 0]) }
   /** Uno sci contro l'altro, o la suola grattata sull'attacco. */
   batte(i, forza = 0.8, suola = false) { this.colpo(i, forza, suola ? [0, 0, 0.1, 0.05, 0, 1, 0.4, 0] : undefined) }
+  /** La mano che spazza la pedana della tavola: la neve va via mentre passa, non dopo. */
+  spazza(i, dt) { const P = this.piedi[i], k = 1 - Math.exp(-dt * 9 * (1 - 0.6 * P.crosta)); for (const z of [PUNTALE, TALLONIERA]) this.perde(i, z, P.q[z] * k, 'pezzo') }
   /** Un passo nella neve: si pigia sotto la suola e dentro il tacco. soffice 0..1. */
   passoNeve(i, soffice, umida = 0) { this.passi ??= [0, 0]; this.passi[i] = Math.max(this.passi[i], (0.06 + 0.16 * umida) * limita(soffice, 0, 1)); this.umidaPassi = umida }
 

@@ -48,10 +48,11 @@ export const pienezza = () => Math.pow(FOLTO.k, -.55)
  */
 export function* vesti(N, c, guide, radici, o) {
   const passi = o.passi, K = passi - 1, nasce = o.lunghi ? .05 : .18, da = o.lunghi ? .17 : 0; let fatti = 0 // i lunghi sono già pieni dopo un centimetro, non dopo un quinto della lunghezza
+  if (o.fasci) guide.forEach((q, n) => q.id = n + 1) // a fasci: ogni ciocca grossa ha la sua tinta, la sua lunghezza e sta un po' più su o più giù delle vicine
   const piu = pienezza(); for (const [p, i] of radici) {
     if (++fatti % 50 === 0) yield; if (!resta(i)) continue
     const sp = o.separa?.(p); let g = null, m = 1e9; for (const q of guide) { if (sp !== undefined && q.sp !== undefined && q.sp !== sp) continue; const r = q.pt[0], d = (r[0] - p[0]) ** 2 + (r[1] - p[1]) ** 2 + (r[2] - p[2]) ** 2; if (d < m) { m = d; g = q } } if (!g) continue
-    const r = g.pt[0], d0 = [p[0] - r[0], p[1] - r[1], p[2] - r[2]], u = pun(d0, g.T[0]), v = pun(d0, g.B[0]), w = pun(d0, g.F[0]), den = dentro(p, o.stempio ?? .08), via = caso(i, 1) < (o.volano ?? .05), str = via ? 1.15 + .5 * caso(i, 2) : mis(o.stretta, 1, .55 * caso(i, 3)), h = (o.alto ?? .004) * Math.pow(caso(i, 4), 1.5) * (via ? 1.7 : 1) * mis(.4, 1, den), L = (o.cala ? o.cala(p, i) : mis(.80, 1.02, caso(i, 5))) * mis(o.bordo ?? .75, 1, den), fa = caso(i, 6) * 6.28, on = (o.mosso ?? .0012) * (via ? 2.2 : 1), n = g.pt.length - 1, pt = [], no = []
+    const r = g.pt[0], d0 = [p[0] - r[0], p[1] - r[1], p[2] - r[2]], u = pun(d0, g.T[0]), v = pun(d0, g.B[0]), w = pun(d0, g.F[0]), den = dentro(p, o.stempio ?? .08), via = caso(i, 1) < (o.volano ?? .05), str = via ? 1.15 + .5 * caso(i, 2) : mis(o.stretta, 1, .55 * caso(i, 3)), fg = g.id ? caso(g.id, 61) : 0, h = (o.alto ?? .004) * Math.pow(caso(i, 4), 1.5) * (via ? 1.7 : 1) * mis(.4, 1, den) + .0055 * fg * fg * den, L = (g.id ? mis(.78, 1.04, caso(g.id, 62)) : 1) * (o.cala ? o.cala(p, i) : mis(.80, 1.02, caso(i, 5))) * mis(o.bordo ?? .75, 1, den), fa = caso(i, 6) * 6.28, on = (o.mosso ?? .0012) * (via ? 2.2 : 1), n = g.pt.length - 1, pt = [], no = []
     for (let k = 0; k <= K; k++) {
       const t = k / K, x = t * L * n, j = Math.min(n - 1, Math.floor(x)), f = x - j, e = 1 - f, z = (A, a) => A[j][a] * e + A[j + 1][a] * f, s = mis(1, str, S(0, .6, t)), su = S(0, .22, t), av = u * (1 - S(0, .5, t)), la = v * s + on * S(.05, .5, t) * Math.sin(fa + t * (5 + 4 * caso(i, 7))), al = w * s * (1 - su) + h * su + on * .6 * t * Math.cos(fa + t * 6)
       let q = [0, 1, 2].map((a) => z(g.pt, a) + g.T[j][a] * av + z(g.B, a) * la + z(g.F, a) * al), nn = uni([0, 1, 2].map((a) => z(g.no, a)))
@@ -62,7 +63,7 @@ export function* vesti(N, c, guide, radici, o) {
     for (let g = 0; g < 5; g++) for (let j = 1; j < pt.length - 1; j++) { // un capello non fa gomiti: dove la piega passa i 35 gradi si distende
       const A = pt[j - 1], B = pt[j], C = pt[j + 1], u = [0, 1, 2].map((e) => B[e] - A[e]), v = [0, 1, 2].map((e) => C[e] - B[e]), q = (u[0] * v[0] + u[1] * v[1] + u[2] * v[2]) / ((Math.hypot(...u) * Math.hypot(...v)) || 1)
       if (q < .82) for (let e = 0; e < 3; e++) B[e] += .25 * (A[e] + C[e] - 2 * B[e]) }
-    N.ciocca(pt, no, (t) => w0 * mis(.55, 1, S(0, nasce, t)) * (1 - .72 * t * t * t), { tinta: via ? 0 : caso(i, 9) < .16 ? 3 : caso(i, 10) < .24 ? 2 : 0, seme: Math.floor(caso(i, 11) * 31.9), molle: o.ferma?.(p) ? 0 : o.molle ?? 1, storta: (caso(i, 12) - .5) * (o.storta ?? .5), ossa: o.ossa ?? null, da })
+    N.ciocca(pt, no, (t) => w0 * mis(.55, 1, S(0, nasce, t)) * (1 - .72 * t * t * t), { tinta: via ? 0 : g.id && caso(i, 13) < .75 ? (caso(g.id, 63) < .22 ? 3 : caso(g.id, 63) > .62 ? 2 : 0) : caso(i, 9) < .16 ? 3 : caso(i, 10) < .24 ? 2 : 0, seme: Math.floor(caso(i, 11) * 31.9), molle: o.ferma?.(p) ? 0 : o.molle ?? 1, storta: (caso(i, 12) - .5) * (o.storta ?? .5), ossa: o.ossa ?? null, da })
   }
 }
 

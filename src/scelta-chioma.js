@@ -14,7 +14,7 @@ const pesca = (P, x) => { let s = 0; for (const k in P) s += P[k]; x *= s; for (
 /** Il taglio di una persona. r: il suo dado. Non torna mai null. */
 export const taglioDi = (r, { bimbo, donna, vecchio, tipo }) => pesca(PESI[tipo === 'dirndl' || tipo === 'cameriera' ? 'dirndl' : bimbo ? donna ? 'bambina' : 'bambino' : donna ? vecchio ? 'anziana' : 'donna' : vecchio ? 'anziano' : 'uomo'], r())
 /** Le donne adulte tengono anche il viso di prima: niente tratti scolpiti e niente testa vera da vicino, finché la regia non dice sì ai visi nuovi. */
-export const VISO_PRIMA = Object.freeze({ comePrima: true, lentiggini: 0, trucco: 0, rosso: 0 }), VISI_DONNE_PRIMA = !!globalThis.DONNE_DI_PRIMA /* secondo gruppo: visi nuovi, e con loro la chioma da vicino (chiome-vicine.js), che cresce solo sulla testa vera */
+export const VISO_PRIMA = Object.freeze({ comePrima: true, lentiggini: 0, trucco: 0, rosso: 0 }), VISI_DONNE_PRIMA = globalThis.DONNE_NUOVE === 0 /* 0: i visi di prima, solo per confronto */
 /** Donne e bambine tengono i tagli di prima (capelli-donne.js) finché quelli nuovi non piacciono. Per passare a quelli nuovi basta metterlo a false. */
 /** In dirndl la regia vuole capelli lunghi, trecce e raccolti morbidi: coda, caschetto e ricci restano a poche. Coi tagli di prima. */
 export const dirndlPrima = (r) => pesca({ lunghi: 42, trecce: 32, raccolti: 18, ricci: 5, caschetto: 3 }, r())
