@@ -20,6 +20,8 @@ const lerp = (a, b, k) => a + (b - a) * k, caso = (n) => { let h = Math.imul(Mat
 // Il copione del DJ guida solo le mani al banco. Con la neve continua
 // a vestirsi sul palco come prima, senza abbandonare il posto.
 const copioneFisso = d => d.recita && d.fa !== 'dj'
+/** Chi gira per il paese segue un copione, ma il cappuccio se lo tira su lo stesso: quando ha le mani libere e non è in mezzo a una scenetta. */
+const delPaese = (p) => p.gruppo.nome === 'paese', disturba = (p) => !!p.m.storia || p.corpo.haPosa || p.cose.some((q) => !q.via)
 
 /** Aggiunge al vestiario il giubbotto da mettersi se nevica: finché non serve non si disegna. Da chiamare prima di tinteggiare e cucire. */
 export function preparaGiubbotto(spec, seme, d = {}) {
@@ -119,7 +121,8 @@ export class AlRiparo {
   decide(p) {
     const c = p.cop, d = p.d, r = caso(p.seme * 3.7 + this.volta * 11.3), occupato = d.sul || ['dj', 'fisa', 'male', 'gioca', 'angelo', 'dorme', 'sdraio'].includes(d.fa)
     c.volta = this.volta; c.fra = 1 + 15 * caso(p.seme * 1.9 + this.volta * 5.1); c.vuole = null
-    if (copioneFisso(d) || p.spec.bambino) return
+    if (p.spec.bambino) return
+    if (copioneFisso(d)) { if (delPaese(p) && c.alza && !p.spec.portato) { if (this.nevica || this.tira) { if (c.su < 1 && r < (this.nevica ? .75 : .5)) c.vuole = 'copre' } else if (c.su > .5) { c.vuole = 'giu'; c.fra += 4 } } return }
     if (!this.nevica && this.tira && !p.dentro) { if (r < .6 && !occupato && c.gi >= 1 && c.alza && c.su < 1) { c.vuole = 'copre'; c.fra += 6 } return } // col vento forte si copre un po' di gente, chi prima e chi dopo; al riparo non va nessuno
     if (!this.nevica) { c.vuole = p.dentro ? 'esce' : c.su > .5 ? 'giu' : null; c.fra += p.dentro ? 10 : 4; return }
     const porta = !occupato && !d.via && r < .42 && this.vicina(p); if (porta) { c.vuole = 'entra'; p.porta = porta; return }
@@ -131,7 +134,7 @@ export class AlRiparo {
   /** Prima che il corpo si muova (persone.js, vive): decide e fa partire. Torna vero se la persona se ne va dal suo posto. */
   pensa(p, dt) {
     const c = p.cop; if (!c) return false; if (c.volta !== this.volta) { if (!this.volta) return false; this.decide(p) }
-    if (!c.vuole || c.fa) return false; const via = this.nascosta(p); if ((c.fra -= dt * (via ? 4 : 1)) > 0) return false
+    if (!c.vuole || c.fa) return false; const via = this.nascosta(p); if (!via && copioneFisso(p.d) && disturba(p)) return false; if ((c.fra -= dt * (via ? 4 : 1)) > 0) return false
     const v = c.vuole; if (p.saluta > 0 && !via) return false
     if (v === 'entra' && !via && p.corpo.siede && p.m.panca && !lasciaPanca(this.P, p)) { // chiuso sulla panca: si alza prima chi sta in fondo, e intanto si aspetta
       const si = (c.attesa = (c.attesa ?? 0) + 1) < 60 && faiPosto(this.P, p, (q) => this.puoAlzarsi(q), (q) => { if (q.cop.vuole !== 'entra') { q.cop.vuole = 'entra'; q.cop.fra = .5 + .8 * caso(q.seme); q.porta = this.vicina(q) } }); if (si) c.fra = .5; else { c.attesa = 0; c.vuole = 'copre' } return false
