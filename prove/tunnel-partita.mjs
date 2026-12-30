@@ -19,8 +19,8 @@ try {
     window.tieni = (dt = 1 / 60) => { const d = S.d, q = G.dove(d.x, d.z, {}), s = q?.s ?? 0, m = al(s + 7), v = Math.atan2(m.x - d.x, -(m.z - d.z)), g = Math.atan2(Math.sin(v - d.rotta), Math.cos(v - d.rotta)); d.rotta += Math.max(-1.7 * dt, Math.min(1.7 * dt, g * 5 * dt)); d.v = Math.min(12, Math.max(d.v, 7)); d.immune = 1; return s }
     const a = al(-22); S.giro.vai(a.x, a.z, a.rotta); S.d.v = 8; S.d.caduta = null; sc.salta = true; sc.trAp?.azzera?.(); M.prepara(a.x, a.z); await M.pronto; unPasso(); return { x: a.x, z: a.z, stato: T.stato }
   }, ID)
-  ok(!!inizio, `il tunnel c'è nella partita: ${JSON.stringify(inizio)}`)
-  for (let i = 0; i < 400 && (await p.evaluate(() => { corri(0.2, () => { const a = al(-22), d = __s.S.d; Object.assign(d, { x: a.x, z: a.z, rotta: a.rotta, v: 0, caduta: null, immune: 1 }) }); return T.stato })) !== 'pronto'; i++) await new Promise((r) => setTimeout(r, 25)); ok(await p.evaluate(() => T.stato === 'pronto'), 'costruito mentre si aspetta fuori')
+  const senza = E.SOLO === 'mammut'; if (!senza) ok(!!inizio, `il tunnel c'è nella partita: ${JSON.stringify(inizio)}`)
+  if (!senza) { for (let i = 0; i < 400 && (await p.evaluate(() => { corri(0.2, () => { const a = al(-22), d = __s.S.d; Object.assign(d, { x: a.x, z: a.z, rotta: a.rotta, v: 0, caduta: null, immune: 1 }) }); return T.stato })) !== 'pronto'; i++) await new Promise((r) => setTimeout(r, 25)); ok(await p.evaluate(() => T.stato === 'pronto'), 'costruito mentre si aspetta fuori') } // le bestie non hanno bisogno del tunnel
   const foto = async (n) => { const u = await p.evaluate(() => { const sc = __s.scena; sc.ritrae ? sc.ritrae() : sc.r.render(sc.ap.scena, sc.c); return sc.r.domElement.toDataURL('image/jpeg', 0.9) }); rullino.push([`${USCITE}/partita-${ID}-${n}.jpg`, u]); console.log(`  foto  partita-${ID}-${n}.jpg`) }
   if (E.SOLO === 'mammut') { await (await import('./mammut-partita.js')).mammutPartita(p, foto, ok); throw 'solo' } // una tappa sola
   if (E.SOLO === 'ms') { // quanto pesa il tunnel nel gioco vero: lo stesso quadro con e senza, da fuori, alla bocca e dentro

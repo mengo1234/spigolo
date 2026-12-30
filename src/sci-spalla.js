@@ -45,6 +45,7 @@ export function mettiSci(c, i, presa, f, su, u, out) {
 
 function vincola(c, o, i, presa) {
   const j = o + i
+  presa = fase(presa,.86,1) // finché la mano arriva o se ne va la portano le molle: scritta di netto saltava
   c.X[j] = M.lerp(c.X[j],c.T[j],presa)
   c.V[j] *= 1-presa
 }
