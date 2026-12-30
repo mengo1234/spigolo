@@ -2,7 +2,7 @@
 import { readFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { Worker as Filo } from 'node:worker_threads'
-const R = fileURLToPath(new URL('../', import.meta.url)), da = (f) => import(new URL('../src/' + f, import.meta.url)); let guai = 0
+const R = fileURLToPath(new URL('../', import.meta.url)).replaceAll('\\', '/'), da = (f) => import(new URL('../src/' + f, import.meta.url)); let guai = 0
 console.warn = (...q) => { guai++; console.log('AVVISO', q.join(' ').split('\n')[0]) }
 globalThis.fetch = async (f) => new Response(await readFile(R + 'public' + f))
 globalThis.Worker = class {
