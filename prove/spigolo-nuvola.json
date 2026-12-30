@@ -1,1 +1,1 @@
-[{"dove":"windows","nome":"stoffew","fai":"ANGOLO=d3d11-warp USCITE=prove/uscite/nuvola TEMPI=1 LENTO= node prove/stoffe-strette.mjs"}]
+[{"dove":"windows","nome":"stoffew","fai":"ANGOLO=d3d11-warp USCITE=prove/uscite/nuvola LENTO= node prove/stoffe-strette.mjs"},{"dove":"windows","nome":"stoffealtaw","fai":"LATO=1024 ANGOLO=d3d11-warp USCITE=prove/uscite/nuvola LENTO= node prove/stoffe-strette.mjs"}]
