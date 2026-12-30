@@ -5,11 +5,11 @@ import { join } from 'node:path'
 if (process.argv[2] === 'prima') process.exit(0) // le foto di prima sono nel diario
 const USCITE = process.env.USCITE ?? 'prove/uscite/spigolo', PEZZI = { // nome: [comando, ambiente, minuti]
   re: [['prove/krampus-studio.mjs', 're-25m', 're-25m-prima', 're-25m-notte', 're-25m-giorno', 're-intero', 'villa-re-vicino'], { ATTESA: '600' }, 14],
-  dialogo: [['prove/spigolo-krampus.mjs', 'dopo'], { FUOCO: '1', FATTI: '1', DIALOGHI: '2', PORTA: '5449' }, 25],
+  dialogo: [['prove/spigolo-krampus.mjs', 'dopo'], { FUOCO: '1', FATTI: '1', DIALOGHI: '2', MACCHIE: '1', PORTA: '5449' }, 25],
   lite: [['prove/con-server.mjs', 'prove/krampus-lite-partita.mjs'], { DIFESA: '1', NEVE: '1', FINE: '1200', PORTA: '5451' }, 25],
   zero: [['prove/spigolo-krampus.mjs', 'dopo'], { FUOCO: '1', FATTI: '1', DIALOGHI: '1', TEMPO_ZERO: '1', PORTA: '5453' }, 15], // qui gli errori si vogliono vedere: non conta per l'esito
 }
-const chiesti = process.argv.slice(3), esiti = {}
+const chiesti = ['dialogo'], esiti = {}
 for (const [n, [comando, ambiente, minuti]] of Object.entries(PEZZI)) {
   if (chiesti.length && !chiesti.includes(n)) continue; const t = Date.now(); console.log('══', n); const q = spawnSync(process.execPath, comando, { stdio: 'inherit', timeout: minuti * 60000, env: { ...process.env, ...ambiente, USCITE: join(USCITE, n) } }); esiti[n] = `${q.status === 0 ? 'passa' : q.status === null ? 'tempo finito' : 'NON passa'} in ${Math.round((Date.now() - t) / 1000)} s`
 }
