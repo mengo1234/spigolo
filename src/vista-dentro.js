@@ -18,6 +18,8 @@ import { nascondiTesta } from './testa-nascosta.js'
 const CABINA = { parabrezza: [1.75, 1.62, 1.35, 2.74], lunotto: [-0.5, 1.7, -0.45, 2.74], cintura: 1.66, tetto: 2.80, fianco: 0.95, montanti: [0.45] }
 
 export const VISTA = { campo: 58, campoAlto: 74, giu: 0.10, vicino: 0.12, lato: 1.9 }
+/** Quanto guarda in giù chi guida, in radianti: abbastanza da vedersi le mani intere sulla corona, senza perdere la strada (furgoncino e pickup hanno il volante basso). */
+export const sguardo = (V, e) => limita(Math.atan2(e[1] - V.y + 0.075, V.z - 0.02 - e[2]) - VISTA.campo * Math.PI / 360, VISTA.giu, 0.19)
 const V = new THREE.Vector3(), O = new THREE.Vector3(), Q = new THREE.Quaternion(), Q1 = new THREE.Quaternion(), GIRA = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI), X = new THREE.Vector3(1, 0, 0), Y = new THREE.Vector3(0, 1, 0), Z = new THREE.Vector3(0, 0, 1), INV = new THREE.Matrix4()
 const tende = (dt, k) => 1 - Math.exp(-dt * k)
 
@@ -76,7 +78,7 @@ export class VistaDentro {
     const v = Math.hypot(f.vx, f.vz), lat = f.lat ?? (f.sterzo ?? 0) * v * 0.5, acc = f.acc ?? (v - (this.v0 ?? v)) / Math.max(dt, 1e-3); this.v0 = v; this.av[0] += (limita(lat, -9, 9) - this.av[0]) * tende(dt, 6); this.av[1] += (limita(acc, -9, 9) - this.av[1]) * tende(dt, 6)
     c.position.copy(O.set(e[0] + this.av[0] * 0.006, e[1] + (sc.giu ?? 0) * 0.25 + (0.0004 + v * 0.00006) * Math.sin(sc.t * 61), e[2] - this.av[1] * 0.007).applyMatrix4(T.matrixWorld))
     T.getWorldQuaternion(Q).multiply(GIRA); const curva = limita((q.auto ? f.volante : f.sterzo) ?? 0, -1, 1) * limita(v / 7, 0.25, 1); this.gira = (this.gira ?? 0) + (curva * 0.30 - (this.gira ?? 0)) * tende(dt, 3.2)
-    c.quaternion.copy(Q).multiply(Q1.setFromAxisAngle(Y, -this.gira)).multiply(Q1.setFromAxisAngle(X, -(VISTA.giu + (q.auto ? 0 : q.T.di === 'gatto' ? 0.28 : 0.38)))).multiply(Q1.setFromAxisAngle(Z, limita(this.av[0] * 0.0035, -0.03, 0.03)))
+    c.quaternion.copy(Q).multiply(Q1.setFromAxisAngle(Y, -this.gira)).multiply(Q1.setFromAxisAngle(X, -((q.auto ? sguardo(q.M.volante, e) : VISTA.giu) + (q.auto ? 0 : q.T.di === 'gatto' ? 0.28 : 0.38)))).multiply(Q1.setFromAxisAngle(Z, limita(this.av[0] * 0.0035, -0.03, 0.03)))
     const L = sc.libera; if (L) { L.giro = limita(L.giro, -VISTA.lato, VISTA.lato); L.applica(c, null) }
     const campo = sc.verticale ? VISTA.campoAlto : VISTA.campo + (q.auto ? 0 : q.T.di === 'gatto' ? 4 : 9) + Math.min(5, v * 0.16); c.near = VISTA.vicino; c.fov = campo; c.updateProjectionMatrix(); c.updateMatrixWorld(); fuoriDallaCabina.metri.value = q.auto || q.T.di === 'gatto' ? 1.05 : 0
     C.strumenti.passo(dt, f, luci, cielo); C.vetro?.passo(dt, cade, luci); C.specchi.passo(sc, G.M.scena)
