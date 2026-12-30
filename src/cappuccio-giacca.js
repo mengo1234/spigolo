@@ -5,8 +5,8 @@
 import { Nastri, SCALA } from './capelli.js'
 import { M, N, GIU } from './cappuccio-forma.js'
 import { U0, V0, LARGO, FONDO } from './cappuccio-stoffa.js'
-import { tabella, distanze } from './cappuccio-su.js'
-import { comune } from './persone-corpo.js'
+import { righeAlzate, scriviAlzate } from './cappuccio-su.js'
+import { comune, datiTinte } from './persone-corpo.js'
 
 const S = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t) }
 const uni = (v) => { const l = Math.hypot(...v) || 1; return [v[0] / l, v[1] / l, v[2] / l] }, cro = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
@@ -49,8 +49,9 @@ function taglia(I, livello, nome) {
   const z = g.pezzo(7); z.str = buio; z.dove = s.Q /* [i, j, lato] di ogni punto, per le prove */; return z
 }
 
+let scritte = false
 /** I quattro dettagli del guscio da sci; .trapunta il piumino, .felpa e .giaccone le altre due forme. */
 export function cappucciGiacca(indice) {
-  comune.cappT ??= { value: tabella() }; comune.cappR ??= { value: distanze() } // le forme alzate, prima che nasca un materiale
+  if (!scritte) { scritte = true; const T = comune.tinteT.value, L = T.image.width; scriviAlzate(datiTinte, (T.image.height - righeAlzate(L)) * L * 4); T.needsUpdate = true } // le forme alzate, in fondo alle tinte
   return [0, 1, 2, 3].map((l) => { const g = taglia(indice, l, 'guscio'); g.trapunta = taglia(indice, l, 'piumino'); for (const f of ['felpa', 'giaccone']) if (GIU[f]) g[f] = taglia(indice, l, f); return g })
 }

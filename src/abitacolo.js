@@ -91,7 +91,11 @@ export function materiaDentro(d, alto, riflessi, uniRiflessi) {
         float gp=0., gf=0., fitta=1.; if(chi==0.){ gp=.9; ruv=.60+.08*sp; }
         else if(chi==1.){ if(tipo>.5&&vDi.y>.5&&vDi.y<1.5){ gf=1.35; ruv=.40+.10*sp; } else { gp=1.25; fitta=2.6; ruv=.95; tD*=.92+.14*sp; } } // tessuto: la stessa grana, più fitta; una trama disegnata a righe da vicino faceva i quadretti
         else if(chi==2.) ruv=.16+.14*sp; else if(chi==3.){ ruv=.26+.1*sp; met=1.; } else if(chi==4.){ float pe=nD(P1*900.); alta_=pe*.0006; ruv=1.; tD*=.55+.7*pe*fino+.35*sp; }
-        else if(chi==5.){ ruv=.03; met=1.; } else if(chi==7.){ gp=1.9; fitta=1.5; ruv=1.; tD*=.8+.35*sp; }
+        else if(chi==5.){ ruv=.03; met=1.; } else if(chi==7.){ gp=1.9; fitta=1.5; ruv=1.; tD*=.8+.35*sp;
+          if(fino>0.){ // il cielo da mezzo metro: maglia fine, e la cucitura doppia che corre a sei centimetri dal parabrezza, dal tetto giù per i montanti
+            float pxC=length(fwidth(P1)), vC=fino*smoothstep(.0016,.0005,pxC), maglia=sin((P1.x+P1.z)*1700.)*sin((P1.x-P1.z+P1.y)*1700.); alta_+=maglia*.00012*vC; tD*=1.+.10*maglia*vC;
+            vec2 aC=parabrezza.yx, bC=parabrezza.wz, nC=normalize(vec2(-(bC.y-aC.y),bC.x-aC.x)); if(nC.y<0.) nC=-nC; float sC=dot(vec2(P1.y,P1.z)-aC,nC)+.06, lC=dot(vec2(P1.y,P1.z)-aC,normalize(bC-aC))+P1.x, largoC=max(.0011,pxC), solco=exp(-sC*sC/(largoC*largoC))*min(1.,.0011/largoC*1.4), dC=abs(abs(sC)-.0045), punto=smoothstep(.0009+pxC,.0004,dC)*step(.32,fract(lC*145.))*smoothstep(.0030,.0012,pxC);
+            tD*=1.-.62*solco*fino; tD=mix(tD,vec3(.42,.41,.39),punto*.75*fino); alta_-=.0009*solco*fino*exp(-pxC*300.); alta_+=.0004*exp(-pow((abs(sC)-.009)/.006,2.))*fino; } }
         else if(chi==8.){ if(tipo<.5){ met=1.; ruv=.34+.12*nD(vec3(P1.x*18.,P1.y*900.,P1.z*900.)); } else if(tipo<1.5) ruv=.08+.08*sp; else { float ve=nD(vec3(P1.x*7.,P1.y*90.,P1.z*90.)+nD(P1*9.)*3.); tD*=.55+.8*ve; ruv=.3; } }
         else if(chi==9.) ruv=.78;
         if(chi==6.){ tD=texture2D(stampati,vUd).rgb; float vs=1.-step(.196,vUd.y), tasti=step(.74,vUd.y)*step(.468,vUd.x); if(vs>.5&&vUd.x<.915){ ruv=.12; brilla=tD*acceso*(vUd.x<.5?.55:vUd.x<.8126?.8:.06); tD*=vUd.x<.5?mix(.55,.3,acceso):mix(.03,.15,acceso); } else if(tasti>.5){ brilla=tD*tD*acceso*.5; ruv=.5; } else ruv=vUd.y>.53?.95:.46; }
@@ -120,5 +124,5 @@ export function materiaDentro(d, alto, riflessi, uniRiflessi) {
         float fuori=vLu>.995?1.:0.; /* specchietti e maniglie di fuori: strumenti/abitacoli.mjs */ sole_=mix(sole_,1.,fuori); reflectedLight.directDiffuse*=sole_; reflectedLight.directSpecular*=sole_;
         float am=mix(min(1.12,vLu*2.4+.15),1.,fuori); reflectedLight.indirectDiffuse*=am*mix(vec3(1.12,1.01,.87),vec3(1.),fuori); /* la luce che rimbalza dentro non è azzurra come il cielo */ reflectedLight.indirectSpecular*=chi==5.?1.:min(1.,vLu*1.6+.10); }`)
   }
-  m.customProgramCacheKey = () => 'abitacolo-3'; return m
+  m.customProgramCacheKey = () => 'abitacolo-4'; return m
 }
