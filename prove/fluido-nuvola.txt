@@ -1,4 +1,4 @@
-# bosco in Ultra: chi pesa, un pezzo per volta
+# bosco in Ultra: chi pesa, un pezzo per volta (conti e tempi)
 # apre ultra
 G="node prove/giro-fluido.mjs"; export PORTA=5410 MISURA=1920x1080 LIVELLO=ultra APRE=ultra SU=spento POSTI=bosco
 due() { "$@" || { echo "■ seconda prova"; POSTI=nessuno $G ricarica x; "$@"; }; }
