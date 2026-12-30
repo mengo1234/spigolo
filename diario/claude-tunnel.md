@@ -19,3 +19,10 @@
 - **Attacco col pendio**: fianchi larghi e irregolari, sponde di neve soffiata ai lati delle bocche, che si sentono sotto gli sci.
 - Ghiaccio scavato a conche; il raggio di sole si spegne quando la camera ci entra.
 - Discesa intera senza cadute né scatti. **Manca la misura dei ms sul PC di Fabio.**
+
+## Organo di Ghiaccio pronto per main (30 dicembre 2026)
+- Visto in partita sui Mac (giro 52729517520), giorno, notte e con la neve: nessuna caduta, pavimento intero dietro gli sci, moneta nascosta che si fa piccola vicino all’occhio, gocce delle canne senza taglio.
+- Il ghiaccio si disegna per primo fra le cose piene ma **dopo** i solchi degli sci (ordine -20): prima di -26 il solco buca il pavimento.
+- Scatti: sei con e sei senza tunnel sulla stessa discesa, quindi non sono suoi.
+- **Peso, PC di Fabio, Ultra 1920×1080:** prima di cambiare l’ordine 3,1 ms da fuori, 5,1 alla bocca, 6,3 dentro. Dopo: non ancora misurato. Il limite era 1 ms, la regia lo fa entrare lo stesso.
+- Fuori: la galleria dei cuccioli e gli altri sentieri nascosti.
