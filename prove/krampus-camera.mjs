@@ -19,4 +19,7 @@ for (const [nome, urto] of [['col fuoco in mezzo', fuoco], ['senza ostacoli', ()
   dico(visti.size > 1, `${nome}: visti ${visti.size} tagli`); const prima = new THREE.PerspectiveCamera(); prima.position.set(50, 2, 50)
   dico(occhioVero(prima, D, R) === R.vista.position && occhioVero(prima, null, R) === prima.position && occhioVero(prima, D, { fov: 0, vista: R.vista }) === prima.position, `${nome}: i corpi si misurano dalla camera del dialogo, e fuori dal dialogo da quella di sempre`)
 }
+// un posto rotto (NaN: succedeva alle prove col tempo zero) non ferma il gioco: la camera resta dov'è, e appena il posto torna buono inquadra
+{ const D = { persone: { murl: C('murl') }, chi: 'murl', riga: { chi: 'murl', testo: 'Ciao.', t: 0, dura: 4 }, cambi: 1, copione: [], i: 1, tu: { x: BOMBA[0], z: BOMBA[1] } }, R = { t: 1 }, cam = new THREE.PerspectiveCamera(50, 1.9, .1, 100), M = { altezza: () => 0, urto: () => null, segni: { qui: [] } }; cam.position.set(9, 2, 9); let come = ''
+  try { inquadra(R, cam, D, { attori }, M, { ...tu, occhio: (v) => v.set(NaN, NaN, NaN) }, 1 / 60) } catch (e) { come = String(e.stack).split('\n').slice(0, 2).join(' ') } dico(!come && cam.position.x === 9, 'un posto rotto non ferma il dialogo ' + come); if (!come) { inquadra(R, cam, D, { attori }, M, tu, 1 / 60); dico(Number.isFinite(cam.position.x) && cam.position.x !== 9, 'e poi la camera riprende') } }
 console.log(no ? 'NON passa' : 'tutto passa'); process.exit(no ? 1 : 0)

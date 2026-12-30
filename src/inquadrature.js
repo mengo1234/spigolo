@@ -47,6 +47,7 @@ export function inquadra(R, camera, D, compagnia, mondo, tu, dt) {
   const m = (R.montaggio ??= new Montaggio()).passo(dt, D), S = m.chi === 'tu' ? null : D.persone[m.chi], C = S ?? D.persone[D.chi] ?? Object.values(D.persone)[0]; if (!C) return
   // fa: chi si guarda. fb: chi ha davanti.
   if (m.chi === 'tu') { tu.occhio(A); posto(C, compagnia, mondo, B) } else { posto(C, compagnia, mondo, A); const altro = D.riga && D.riga.chi !== m.chi ? D.persone[D.riga.chi] : null; if (altro) posto(altro, compagnia, mondo, B); else tu.occhio(B) }
+  if (!Number.isFinite(A.x + A.y + A.z + B.x + B.y + B.z)) return // senza un posto vero nessuna inquadratura vince, e R.angolo restava vuoto: «undefined is not iterable»
   const nuovo = m.n !== R.taglioDi || D !== R.di; if (D !== R.di) { R.di = D; R.lato = 1 } if (nuovo) { R.taglioDi = m.n; R.scatto = 0; R.fermoA = A.clone(); R.fermoB = B.clone() }
   R.scatto += dt; const alto = camera.aspect < 0.8, fa = R.fermoA, fb = R.fermoB; fa.lerp(A, 1 - Math.exp(-dt * 5)); fb.lerp(B, 1 - Math.exp(-dt * 5)) // la testa si muove, l'operatore la segue con un attimo di ritardo
   let dx = fb.x - fa.x, dz = fb.z - fa.z; const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l
