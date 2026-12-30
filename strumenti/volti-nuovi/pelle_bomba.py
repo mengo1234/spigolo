@@ -29,6 +29,13 @@ occ=sm(1.10,.93,((A/152)**4.2+(np.where(Y<306,(306-Y)/66,(Y-306)/(58-14*np.exp(-
 occ=occ*(1-.55*np.exp(-(A/17)**2)*sm(330,352,Y)); occ=gf(occ,11)*.47; collo=sm(545,640,Y); fr=np.exp(-((A/95)**2+((Y-205)/42)**2)); nz=np.exp(-((A/26)**2+((Y-372)/26)**2)); gu=np.exp(-(((A-88)/38)**2+((Y-392)/30)**2))
 T=SOLE_*(1-occ[...,None])+CHIARA*occ[...,None]; T=T*(1-.30*collo[...,None])+CHIARA*.96*.30*collo[...,None]; T=T*(1+(nz*.9+gu*.55+fr*.25)[...,None]*np.array([.02,-.20,-.20]))
 f=np.exp((np.log(T)-B)*.80); f=f*(1-fermo[...,None])+fermo[...,None]*np.array([.90,.80,.74]); X=X*f
+# le ciglia dipinte nella foto, sulla palpebra: a occhi chiusi si stiravano in righe. Lì torna la pelle liscia attorno; le ciglia vere sono peli
+for s in (1,-1):
+    e=((D-s*79)/36)**2+((Y-312)/21)**2; m=sm(1.10,.86,e)*sm(320,314,Y); w=((e>1.10)&(e<2.6)&(Y<316)).astype(float)
+    sl=slice(int(250*k),int(370*k)),slice(int((549+s*79-75)*k),int((549+s*79+75)*k)); q=gf(w[sl],9*k)+1e-5
+    for A_,c_ in ((X,(.93,.86,.84)),(N2,(1.,1.))):
+        for i in range(len(c_)): v=gf(w[sl]*A_[sl][...,i],9*k)/q*c_[i]; A_[sl][...,i]=A_[sl][...,i]*(1-m[sl])+v*m[sl]
+z=np.sqrt(np.clip(1-(N2**2).sum(2),.05,1)); Image.fromarray(((np.dstack([N2,z])+1)*127.5).round().clip(0,255).astype(np.uint8)).save('pulite/m_bomba_n.jpg',quality=92)
 solco=np.clip(-gf(H,1.2),0,2); X*=np.exp(-solco[...,None]*np.array([.20,.32,.34])); ch=gf(r.normal(size=(S,S)),20); ch/=ch.std(); c2=gf(r.normal(size=(S,S)),5); c2/=c2.std(); X*=1+(.030*ch+.022*c2)[...,None]*np.array([.5,1.,1.05])
 for s in (1,-1): e=((D-s*77)/40)**2+((Y-326)/15)**2; X*=1-(np.exp(-e)*.10)[...,None]*np.array([.7,1.05,.9]) # occhiaie appena
 def punto(cx,cy,w,q,c=(.6,1.,1.1)): cx,cy,w=cx*k,cy*k,w*k; sl=slice(int(cy-4*w),int(cy+4*w)),slice(int(cx-4*w),int(cx+4*w)); d=((xx[sl]-cx)/w)**2+((yy[sl]-cy)/w)**2; X[sl]*=1-(np.exp(-d**1.5)*q)[...,None]*np.array(c)
