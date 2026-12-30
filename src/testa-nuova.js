@@ -195,7 +195,7 @@ export class TestaNuova {
   }
   /** I tratti suoi (tratti-dodici.js) e i segni della pelle (pelle-dodici.js). */
   distingui(nome) {
-    const m = this.maglie.find((x) => x.name === 'pelle'), P = m.geometry.attributes.position.array, E = m.geometry.attributes.ext, { base, centri } = this.J, labbra = (i) => E.getZ(i), t = TRATTI[nome]
+    const m = this.maglie.find((x) => x.name === 'pelle'), P = m.geometry.attributes.position.array, E = m.geometry.attributes.ext, { base, centri } = this.J, labbra = (i) => E.getW(i) /* x buio, y barba, z orlo delle palpebre, w bocca */, t = TRATTI[nome]
     if (t) { const Q = riferimenti(P, base, centri, labbra); for (const x of this.maglie) if (/^(pelle|capelli|barba|ciglio|ciglia)$/.test(x.name)) { const mossa = x === m ? new Uint8Array(P.length / 3) : null; scolpisci(x.geometry.attributes.position.array, Q, t, mossa); if (mossa) rifaiNormali(x.geometry, x.userData.idx[0], mossa) } }
     const o = this.maglie.find((x) => x.name === 'occhio').geometry.attributes.position.array, r = []; for (let i = 0; i < o.length; i += 3) r.push(Math.min(...centri.map((c) => Math.hypot(o[i] - c[0], o[i + 1] - c[1], o[i + 2] - c[2])))); r.sort((a, b) => a - b)
     m.geometry.setAttribute('segni', segni(P, base, centri, r[r.length >> 1], labbra))
