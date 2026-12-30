@@ -1,6 +1,7 @@
 // Regia 3D: mondo, sciatori, camera, qualità adattiva.
 import { ultimo } from './ultimo-in-fila.js'
 import { Guardia } from './guardia.js'
+import { CODA, primaLaTesta } from './visi-vicini.js'
 import { AvvioIphone } from './avvio-iphone.js'
 import { Anticipo } from './anticipo.js'
 import { orlaCorpo } from './controluce.js'
@@ -192,8 +193,9 @@ export class Scena {
     if (!this.macchina.telefono && !this.tuLeggero) import('./tu-leggero.js').then(({ TuLeggero }) => { this.tuLeggero ??= new TuLeggero(this.tu) }).catch((e) => console.warn('[chi scia leggero]', e)) // gli elenchi corti li fa un operaio a parte; fino ad allora resta pieno
     orlaCorpo(this.tu.gruppo); this.vesti(mondo); await respiro(); for (const _ of mondo.accosta(x, z)) await calma(); await mondo.rilievo.pronto; mondo.prepara(x, z); await respiro()
     this.applica(true)
+    if (!this.macchina.telefono && !this.visoBomba) this.visoBomba = import('./viso-bomba.js').then(({ VisoBomba }) => VisoBomba.nasce(this.tu, { prepara: async (g) => this.carica(await this.compila([g], mondo.scena, { pausa: 40 }), true) })).catch((e) => console.warn('[viso di Bomba]', e)).then(async () => { const { TuLeggero } = await import('./tu-leggero.js'), L = new TuLeggero(this.tu); this.tuLeggero = L }).catch((e) => console.warn('[chi scia leggero]', e)) // il suo viso arriva dietro al caricamento: finché i programmi non sono pronti resta quello di prima
     if (mondo.persone?.provino) { // i due materiali più pesanti (la gente e i suoi attrezzi) partono per primi, e non li aspetta nessuno
-      const prepara = (L) => this.iphone ? this.iphone.prepara(L, this.c, mondo.scena) : this.r.compileAsync({ traverse: (f) => L.forEach(f), traverseVisible() {} }, this.c, mondo.scena); if (!this.macchina.telefono) mondo.persone.leggera(); prepara([...mondo.persone.provino]).then(() => mondo.persone.provaSci()).then(prepara).then(() => { this.gentePronta = performance.now(); return respiro(3000) }).then(() => mondo.persone.intera(async (L) => { if (!this.macchina.telefono) await ultimo(this.r, this.guardia); return prepara(L) })).catch((e) => console.warn('[programmi]', e))
+      CODA.aspetta = true; const prepara = (L) => this.iphone ? this.iphone.prepara(L, this.c, mondo.scena) : this.r.compileAsync({ traverse: (f) => L.forEach(f), traverseVisible() {} }, this.c, mondo.scena); if (!this.macchina.telefono) mondo.persone.leggera(); prepara([...mondo.persone.provino]).then(() => mondo.persone.provaSci()).then(prepara).then(() => { this.gentePronta = performance.now(); return respiro(3000) }).then(() => primaLaTesta(mondo.persone.livello)) /* la testa da vicino è corta: prima dell'intero, che è il più lungo */.then(() => mondo.persone.intera(async (L) => { if (!this.macchina.telefono) await ultimo(this.r, this.guardia); return prepara(L) })).catch((e) => console.warn('[programmi]', e)).finally(() => { CODA.aspetta = false })
     }
     await this.carica(await this.compila([mondo.scena, this.tu.gruppo], mondo.scena), true)
     folla().then((F) => F.muoviti()).then(() => respiro(300)).then(() => this.compila([mondo.scena, ...(mondo.persone?.provino ?? [])], mondo.scena, { pausa: 40 })).then((l) => this.carica(l, true)).catch((e) => console.warn('[programmi]', e)) // gli altri sciatori arrivano dopo
@@ -397,7 +399,7 @@ export class Scena {
 
   /** Una foto: il mondo aperto con la luce comune (src/luce.js), la Scuola con la sua di sempre; ai livelli alti con le passate di src/finitura.js. */
   ritrae() {
-    VISTA.alto = this.r.domElement.height; this.tuLeggero?.passo(this.c, VISTA.alto)
+    VISTA.alto = this.r.domElement.height; this.tu.testaMia?.passo?.(this.c); this.tuLeggero?.passo(this.c, VISTA.alto)
     const fuori = this.modo === 'libero', s = fuori ? this.ap.scena : this.s, r = this.r, L = LUCE, Q = qualita.ora
     L.uInsieme.value = L.uPresa.value.x = fuori ? 1 : 0; r.toneMappingExposure = fuori ? this.ap.cielo.esposizione * (this.ap.cielo.occhio ?? 1) : 0.76; L.uEspo.value = r.toneMappingExposure; r.toneMappingExposure *= this.chiaro // la luminosità scelta da chi gioca
     const N = this.nitida, grande = !!N.foto; if (grande) { L.uSchermo.value.set(N.w, N.h); if (this.eraFuori !== fuori) N.vale = false; this.eraFuori = fuori } else r.getDrawingBufferSize(L.uSchermo.value)

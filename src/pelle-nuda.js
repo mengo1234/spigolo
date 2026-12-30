@@ -1,7 +1,7 @@
 // Come si vede la pelle scoperta (corpo-nudo.js): lo stesso colore del viso, con pori, macchie, lentiggini, peli, ombelico, umidità; e il costume a due pezzi, disegnato con bordi netti.
 // Nel posto 54 delle tinte: rosso quanto è bagnata, verde se c'è il due pezzi, blu quanti peli.
 export const PELLE_NUDA = /* glsl */`
-const vec3 PELLE = vec3(.500, .223, .134); // il collo delle fotografie di pelle, senza l'ombra del mento
+const vec3 PELLE = vec3(.500, .223, .134), PELLE_K = vec3(1.85, 3.85, 6.1); // il collo delle fotografie di pelle, senza l'ombra del mento
 // peli: trattini nel verso v, corti e curvi; torna quanto è coperto
 float peli(vec2 q, float fitto){ vec2 c = floor(q), f = fract(q); float s = 0.; for (int i = -1; i < 2; i++) for (int j = -1; j < 1; j++) { vec2 d = vec2(float(i), float(j)), k = c + d; if (caso(k + 3.) > fitto) continue; vec2 e = f - d - vec2(caso(k), caso(k + 17.) * .6); float t = e.y; if (t < 0. || t > 1.1) continue; float cu = (caso(k + 31.) - .5) * .9; s = max(s, smoothstep(.10 * (1.15 - t), .03 * (1.15 - t), abs(e.x - cu * t * t)) ); } return s; }
 float segmento(vec2 p, vec2 a, vec2 b){ vec2 q = p - a, r = b - a; return length(q - r * clamp(dot(q, r) / dot(r, r), 0., 1.)); }
