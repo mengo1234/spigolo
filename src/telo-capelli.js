@@ -98,7 +98,7 @@ export function massa(guide, c, A, stem) {
     orlo: (gradi) => { const x = ((gradi / 360 + 1.5) % 1) * NA - .5 + NA, i = Math.floor(x), f = x - i; return mis(giu[i % NA], giu[(i + 1) % NA], f) } }
 }
 /** I corti: un telo chiuso dal cocuzzolo alle punte, alto quanto la massa vera. */
-export function teloCorto(N, liv, c, seme, stem, M, A, unica = null) {
+export function teloCorto(N, liv, c, seme, stem, M, A, unica = null, frange = 1 /* quanto si sfila l'orlo: a 1 gli ultimi due centimetri sono fili staccati */) {
   const J = [0, 34, 18, 11][liv], K = [0, 6, 5, 4][liv], V = uni([.012 * (seme % 2 ? 1 : -1), .985, -.20]), col = []
   for (let j = 0; j <= J; j++) {
     const g = mis(-180, 180, j / J), a = g * G, basso = M.orlo(g), y = basso + .006 * (caso(j % J, seme + 3) - .5); let r = .1
@@ -107,5 +107,5 @@ export function teloCorto(N, liv, c, seme, stem, M, A, unica = null) {
     for (let k = 0; k <= K; k++) { const t = Math.pow(k / K, .85), u = uni([0, 1, 2].map((i) => V[i] * Math.sin((1 - t) * fi) / sa + u1[i] * Math.sin(t * fi) / sa)), R = A.raggio(u, c) + Math.max(.0012, M.alto(u) * mis(1, .55, S(.72, 1, t))) * (1 + .10 * Math.sin(j * 2.4 + seme + k)); pt.push([u[0] * R, CY + u[1] * R, CZ + u[2] * R]) }
     col.push(pt)
   }
-  cuci(N, col, (k) => mis(.22, .34, Math.min(1, k / (K - 1.5))) + (k >= K - 1 ? (k === K ? .60 : .10) : 0), seme * 7 + 31, 1, () => [[13, 0, 0, 0], [255, 0, 0, 0]], unica)
+  cuci(N, col, (k) => mis(.22, .34, Math.min(1, k / (K - 1.5))) + (k >= K - 1 ? (k === K ? .60 * frange : .10 * frange) : 0), seme * 7 + 31, 1, () => [[13, 0, 0, 0], [255, 0, 0, 0]], unica)
 }
