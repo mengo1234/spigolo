@@ -3,11 +3,12 @@
 import { OROLOGIO } from './orologio.js'
 import puppeteer from 'puppeteer-core'
 import { mkdirSync, writeFileSync } from 'node:fs'
-const E = process.env, USCITE = E.USCITE ?? 'prove/uscite/spigolo', ID = E.ID ?? 'organo'; mkdirSync(USCITE, { recursive: true }); let ko = 0; const ok = (v, t) => { console.log(`${v ? '  ok ' : '  NO '} ${t}`); if (!v) ko++ }
+const E = process.env, USCITE = E.USCITE ?? 'prove/uscite/spigolo', ID = E.ID ?? 'organo'; mkdirSync(USCITE, { recursive: true }); const rullino = []; let ko = 0; const ok = (v, t) => { console.log(`${v ? '  ok ' : '  NO '} ${t}`); if (!v) ko++ }
 const b = await puppeteer.launch({ executablePath: E.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 600000, args: ['--enable-gpu', `--use-angle=${E.ANGOLO ?? 'd3d11'}`, '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] })
 try {
   const p = await b.newPage(); await p.setViewport({ width: 1280, height: 800, deviceScaleFactor: 1 }); p.setDefaultTimeout(300000); p.setDefaultNavigationTimeout(300000)
-  p.on('pageerror', (e) => { ko++; console.log('ERR', String(e.stack).split('\n').slice(0, 4).join(' | ')) }); p.on('console', (m) => m.type() === 'error' && !/404|ERR_/.test(m.text()) && console.log('·', m.text().slice(0, 400)))
+  p.on('pageerror', (e) => { ko++; console.log('ERR', String(e.stack).split('\n').slice(0, 4).join(' | ')) }); p.on('console', (m) => /Shader Error/.test(m.text()) && ++ko && console.log('NO un materiale non si compila: ' + (m.text().match(/ERROR: .*/)?.[0] ?? '')));
+  p.on('console', (m) => m.type() === 'error' && !/404|ERR_/.test(m.text()) && console.log('·', m.text().slice(0, 400)))
   await p.evaluateOnNewDocument(OROLOGIO); await p.goto(`http://127.0.0.1:${E.PORTA ?? 5410}/`); await p.waitForFunction('window.__s?.scena && document.body.dataset.vivo'); await p.evaluate((n) => { __s.scena.scegli?.(n) }, E.LIVELLO ?? 'ultra')
   await p.evaluate(() => document.getElementById('giretto').click()); await p.waitForFunction("window.__s && __s.S?.fase === 'scia' && __s.S.giro && __s.S.R?.extra?.giochi"); await new Promise((r) => setTimeout(r, 4000))
   const inizio = await p.evaluate(async (ID) => {
@@ -20,7 +21,8 @@ try {
   }, ID)
   ok(!!inizio, `il tunnel c'è nella partita: ${JSON.stringify(inizio)}`)
   for (let i = 0; i < 400 && (await p.evaluate(() => { corri(0.2, () => { const a = al(-22), d = __s.S.d; Object.assign(d, { x: a.x, z: a.z, rotta: a.rotta, v: 0, caduta: null, immune: 1 }) }); return T.stato })) !== 'pronto'; i++) await new Promise((r) => setTimeout(r, 25)); ok(await p.evaluate(() => T.stato === 'pronto'), 'costruito mentre si aspetta fuori')
-  const foto = async (n) => { const u = await p.evaluate(() => { const sc = __s.scena; sc.ritrae ? sc.ritrae() : sc.r.render(sc.ap.scena, sc.c); return sc.r.domElement.toDataURL('image/jpeg', 0.9) }); writeFileSync(`${USCITE}/partita-${ID}-${n}.jpg`, Buffer.from(u.split(',')[1], 'base64')); console.log(`  foto  partita-${ID}-${n}.jpg`) }
+  const foto = async (n) => { const u = await p.evaluate(() => { const sc = __s.scena; sc.ritrae ? sc.ritrae() : sc.r.render(sc.ap.scena, sc.c); return sc.r.domElement.toDataURL('image/jpeg', 0.9) }); rullino.push([`${USCITE}/partita-${ID}-${n}.jpg`, u]); console.log(`  foto  partita-${ID}-${n}.jpg`) }
+  if (E.SOLO === 'mammut') { await (await import('./mammut-partita.js')).mammutPartita(p, foto, ok); throw 'solo' } // una tappa sola
   await p.evaluate(() => { corri(0.4, () => void tieni()) })
   // giù un fotogramma alla volta, disegnato: quanto dura ciascuno e dove si è
   const scendi = (fino) => p.evaluate(async (fino) => { const gl = __s.scena.r.getContext(), L = [], px = new Uint8Array(4); let s = -99; for (let i = 0; i < 500 && s < fino; i++) { s = tieni(); const t = performance.now.vero(); unPasso(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); const d = __s.S.d; L.push([+s.toFixed(1), +(performance.now.vero() - t).toFixed(1), d.caduta ? 1 : 0, +d.v.toFixed(1)]) } return L }, fino)
@@ -36,7 +38,16 @@ try {
   // come sta nel terreno: le due bocche e il fianco, da vicino e da lontano
   for (const [n, s, l, su, ms, ml, ma] of [['a-bocca', -9, 7, 2.2, 10, -1, 2.2], ['a-bocca-lato', 4, 13, 2.4, 11, 2, 1.8], ['a-piede', 6.5, 3.2, 1.5, 11, 5.2, 0.9], ['a-fianco', 38, 34, 9, 38, 0, 2], ['a-uscita', 84, -8, 2.4, 66, 1, 2.2], ['a-alto', -16, 26, 17, 36, 0, 0]]) { await p.evaluate((s, l, su, ms, ml, ma) => { { const a = G.posto(s, l + 3 * Math.sign(l || 1)), d = __s.S.d; __s.S.giro.vai(a.x, a.z, 0); __s.scena.salta = true; for (let i = 0; i < 8; i++) { Object.assign(d, { x: a.x, z: a.z, v: 0, caduta: null, immune: 1 }); unPasso() } } const c = __s.scena.c, M = __s.scena.ap, a = G.posto(s, l), b = G.posto(ms, ml); c.position.set(a.x, M.altezza(a.x, a.z) + su, a.z); c.up.set(0, 1, 0); c.lookAt(b.x, G.fondo(ms) + ma, b.z); c.updateMatrixWorld(true) }, s, l, su, ms, ml, ma); await foto(n) }
   ok(copre.cm < 4, `neve disegnata sopra gli sci: al massimo ${copre.cm} cm (a ${copre.dove} m)`)
+  // che cosa sono la lastrina davanti all'uscita e il taglio sul fianco: si nomina quel che c'è lì, poi si spegne un pezzo per volta
+  if (E.INDAGA !== '0') for (const [n, s, l, su, ms, ml, ma, px, py] of [['x-uscita', 84, -8, 2.4, 66, 1, 2.2, 958, 670], ['x-fianco', 38, 34, 9, 38, 0, 2, 1100, 470]]) {
+    await p.evaluate(() => { const a = al(30), d = __s.S.d; __s.S.giro.vai(a.x, a.z, a.rotta); __s.scena.salta = true; for (let i = 0; i < 6; i++) { Object.assign(d, { x: a.x, z: a.z, v: 0, caduta: null, immune: 1 }); unPasso() } })
+    const guarda = (cosa) => p.evaluate((s, l, su, ms, ml, ma, px, py, cosa) => { const c = __s.scena.c, M = __s.scena.ap, fx = __s.scena.fxAp, a = G.posto(s, l), b = G.posto(ms, ml); c.position.set(a.x, M.altezza(a.x, a.z) + su, a.z); c.up.set(0, 1, 0); c.lookAt(b.x, M.altezza(b.x, b.z) + ma, b.z); c.updateMatrixWorld(true)
+      window.torna?.(); const via = [], spegni = (o) => { if (o?.visible) { o.visible = false; via.push(o) } }; const D = T.S.g.userData.duna; if (cosa === 'duna') spegni(D); if (cosa === 'neve') T.S.g.traverse((o) => o !== D && o.geometry?.userData.insu && spegni(o)); if (cosa === 'tunnel') spegni(T.S.g); if (cosa === 'tracce') for (const q of [fx?.tr, fx?.solchi, fx?.impronta]) { q?.svuota?.(); for (const o of [q?.m, q?.g, q?.o]) if (o?.isObject3D) spegni(o) }
+      let ombre = []; if (cosa === 'ombre') M.scena.traverse((o) => { if (o.isLight && o.castShadow) { o.castShadow = false; ombre.push(o) } }); window.torna = () => { via.forEach((o) => { o.visible = true }); ombre.forEach((o) => { o.castShadow = true }) }
+      if (cosa !== 'niente') return ''; const V3 = c.position.constructor, dir = new V3(px / 1280 * 2 - 1, 1 - py / 800 * 2, 0.5).unproject(c).sub(c.position).normalize(), ray = T.S.g.userData.raggio ??= null; void ray; const q = c.position.clone(); let d = 0; while (d < 200 && q.y > M.altezza(q.x, q.z)) { q.addScaledVector(dir, 0.1); d += 0.1 } const w = G.dove(q.x, q.z, {}); return JSON.stringify({ metri: +d.toFixed(1), s: +w?.s.toFixed(1), l: +w?.l.toFixed(1), quota: +(M.altezza(q.x, q.z) - (M.manto?.quota(q.x, q.z) ?? 0)).toFixed(2) }) }, s, l, su, ms, ml, ma, px, py, cosa)
+    for (const cosa of ['niente', 'tracce', 'duna', 'neve', 'tunnel', 'ombre']) { const t = await guarda(cosa); if (t) console.log('  ' + n + ' ' + t); await foto(n + '-' + cosa) } await p.evaluate(() => window.torna?.()) }
   // con la nevicata, e di notte
   for (const [n, meteo, ora] of [['8-nevica-dentro', 'nevicata', 11.5], ['9-notte', 'sereno', 22]]) { await p.evaluate(async (meteo, ora) => { const M = __s.scena.ap, a = al(30); M.cielo.meteo?.(meteo, 0); M.cielo.ora?.(ora, 0); __s.S.giro.vai(a.x, a.z, a.rotta); __s.scena.salta = true; M.prepara(a.x, a.z); await M.pronto; for (let i = 0; i < 45; i++) { tieni(); __s.S.d.v = 5; unPasso() } }, meteo, ora); await foto(n) }
-} catch (e) { ko++; console.log('NO', String(e.stack).slice(0, 900)) } finally { await b.close() }
+  if (await p.evaluate(() => !!__s.scena.ap.montagna?.mammut)) await (await import('./mammut-partita.js')).mammutPartita(p, foto, ok)
+} catch (e) { if (e !== 'solo') ko++; if (e !== 'solo') console.log('NO', String(e.stack).slice(0, 900)) } finally { await b.close(); for (const [f, u] of rullino) writeFileSync(f, Buffer.from(u.split(',')[1], 'base64')) } // si scrive alla fine: il server ricarica la pagina quando nasce un file
 console.log(ko ? `${ko} NO` : 'tutto bene'); process.exit(ko ? 1 : 0)
