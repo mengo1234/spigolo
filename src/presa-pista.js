@@ -192,7 +192,7 @@ export function imbottisciPresa(G,P) {
     dita.fromArray(P.M[l].d)
     palmo.fromArray(P.M[l].n)
     for (let j=0; j<position.count; j++) {
-      if (ossa4.getX(j)!==indice || pesi4.getX(j)<.5 || chi.getX(j)<POSTO.guanti || chi.getX(j)>=POSTO.cappuccio) continue
+      if (ossa4.array[j*4]!==indice || pesi4.getX(j)<.5 || chi.array[j*4]<POSTO.guanti || chi.array[j*4]>=POSTO.cappuccio) continue
       ponte.fromBufferAttribute(position,j).sub(polso)
       const distanza = ponte.dot(dita)
       const lato = limite((ponte.dot(palmo)-.009)/.012,0,1)
