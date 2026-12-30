@@ -207,7 +207,7 @@ export class Vernice {
     for (let i = V.length - 1; i >= 0; i--) { const q = V[i]; if (q.px === undefined) continue; let via = q.t > 6; const y = this.quota(q.x, q.z)
       if (!via && this.vietato(q.x, q.y, q.z)) via = true // sparisce in aria, prima di arrivare
       if (!via && this.addosso?.(q, this)) { const v = Math.hypot(q.vx, q.vy, q.vz) || 1; this.schizza(q, q.px, q.py, q.pz, [-q.vx / v, -q.vy / v, -q.vz / v], v * 0.8); via = true }
-      if (!via && this.zona(q)) { const C = this.muri.tocca(q.px, q.py, q.pz, q.x - q.px, q.y - q.py, q.z - q.pz); if (C) { this.muro(q, C); via = true } }
+      if (!via && this.zona(q)) { const C = this.muri.tocca(q.px, q.py, q.pz, q.x - q.px, q.y - q.py, q.z - q.pz); if (C) { const h = this.quota(C.p[0], C.p[2]); if (h > C.p[1] + 0.02) { q.x = C.p[0]; q.y = h; q.z = C.p[2]; this.terra(q, h) } /* la parete lì è sepolta: la vernice resta sulla neve che la copre */ else this.muro(q, C); via = true } }
       if (!via && q.y < y + q.r * 0.3) { this.terra(q, y); via = true }
       if (via) { q.via = true; V.splice(i, 1) } }
     this.scrivi(dt); this.muri.passo(dt, this.t); this.s.visible = this.k > 0 || this.prova > 0; this.scia?.passo?.(dt, this.t)
