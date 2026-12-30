@@ -119,7 +119,7 @@ export class Vernice {
     this.A = attr(g, 'iA', POSTI, 4); this.B = attr(g, 'iB', POSTI, 4); this.C = attr(g, 'iC', POSTI, 4); this.D = attr(g, 'iU', POSTI, 4); this.E = attr(g, 'iV', POSTI, 4); g.instanceCount = 0
     this.m = new THREE.Mesh(g, materiaVolo()); this.m.frustumCulled = false; this.m.visible = false; scena.add(this.m)
     const n = 22, P = [], I = [], z = this.z = new THREE.InstancedBufferGeometry(); for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) P.push(i / n - 0.5, 0, j / n - 0.5); for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const q = j * (n + 1) + i; I.push(q, q + n + 1, q + 1, q + 1, q + n + 1, q + n + 2) }
-    z.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); z.setAttribute('normal', z.attributes.position); z.setIndex(I); this.N = ['dove', 'piano', 'come', 'tinta'].map((q) => attr(z, q, NEVE, 4)); z.instanceCount = 0
+    z.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); z.setAttribute('normal', z.attributes.position); z.setIndex(I); this.N = ['dove', 'piano', 'come', 'tinta'].map((q) => attr(z, q, NEVE, 4)); z.instanceCount = 0; this.kg = this.km = 0; this.grosse = []
     this.s = new THREE.Mesh(z, materiaNeve(this.U)); this.s.frustumCulled = false; this.s.receiveShadow = true; this.s.renderOrder = 3.4; this.s.visible = false; scena.add(this.s)
     this.muri = new SangueMuri(scena, this.U.uF, materiaMuri); this.muri.m.renderOrder = 5.1; this.muri.mondo = mondo; this.muri.tronco = tronco; this.fascia = new Fascia(this.muri, this.muri.U)
   }
@@ -176,13 +176,20 @@ export class Vernice {
     if (this.vietato(q.x, y, q.z)) return; this.batte?.('neve', q); const v = Math.hypot(q.vx, q.vy, q.vz), h = Math.hypot(q.vx, q.vz), raso = h / (Math.abs(q.vy) + 0.5)
     const grossa = q.r > 0.013 && !q.figlia; if (grossa && q.getto && this.scia?.cade(q, y, this.t)) { if (Math.random() < 0.3) this.schizza(q, q.x, y + 0.02, q.z, [0, 1, 0], v * 0.7); return } // tante palle in fila sono una striscia, non tante macchie
     const R = q.r * (grossa ? 3.6 : 3.2) * (0.8 + v * 0.025); if (R < 0.012) return; const tira = limita(1 + raso * 0.28, 1, 2.1)
-    this.macchia(q.x, q.z, grossa ? (raso > 1.1 ? a(TIRATE) : q.sola ? a(PIENE) : a([...PIENE, ...TONDE])) : raso > 1.4 ? FILA : a(GOCCE), R * (grossa ? 1.35 : 1), Math.atan2(-q.vx, q.vz), tira, q.r * (grossa ? 0.42 : 0.6), q.c); this.schizza(q, q.x, y + 0.02, q.z, [0, 1, 0], v)
+    if (grossa && q.getto) { // il getto tenuto fermo: chi cade su una macchia fresca la allarga, se no ne comincia un'altra
+      let v0 = null, d0 = 9; for (const o of this.grosse) { const d = Math.hypot(o.x - q.x, o.z - q.z); if (o.c === q.c && this.t - o.t < 4 && d < o.R * 0.55 && d < d0) { v0 = o; d0 = d } }
+      if (v0) { this.cresce(v0, R); if (Math.random() < 0.3) this.schizza(q, q.x, y + 0.02, q.z, [0, 1, 0], v * 0.7); return }
+    }
+    this.macchia(q.x, q.z, grossa ? (raso > (q.getto ? 2.2 : 1.1) ? a(TIRATE) : q.sola ? a(PIENE) : a([...PIENE, ...TONDE])) : raso > 1.4 ? FILA : a(GOCCE), R * (grossa ? 1.35 : 1), q.getto && raso <= 2.2 ? Math.random() * 6.28 : Math.atan2(-q.vx, q.vz), q.getto && raso <= 2.2 ? fra(1, 1.3) : tira, q.r * (grossa ? 0.42 : 0.6), q.c, !grossa); this.schizza(q, q.x, y + 0.02, q.z, [0, 1, 0], v)
   }
   /** Una macchia sulla neve: riquadro, mezza misura, verso, quanto è tirata, quanto è alta (metri), colore. */
-  macchia(x, z, quale, R, giro = Math.random() * 6.28, tira = 1, alta = 0.012, c = 0) {
-    const tante = Math.min(NEVE, MISURE.neve), i = this.k++ % tante, e = Math.max(0.12, R * 0.6), y = this.quota(x, z), [A, H, D, T] = this.N, t = TINTE[NOMI[c]]; A.setXYZW(i, x, y, z, giro); H.setXYZW(i, (this.quota(x + e, z) - this.quota(x - e, z)) / (2 * e), (this.quota(x, z + e) - this.quota(x, z - e)) / (2 * e), R / Math.sqrt(tira), R * Math.sqrt(tira)); D.setXYZW(i, quale, this.t, alta, 1); T.setXYZW(i, t[0], t[1], t[2], 0)
-    for (const q of this.N) { q.addUpdateRange(i * 4, 4); q.needsUpdate = true } this.z.instanceCount = Math.min(tante, this.k)
+  macchia(x, z, quale, R, giro = Math.random() * 6.28, tira = 1, alta = 0.012, c = 0, piccola = false) {
+    const tante = Math.min(NEVE, MISURE.neve), gocce = tante >> 2, i = piccola ? this.kg++ % gocce : gocce + this.km++ % (tante - gocce) /* le gocce hanno i loro posti: sono tante, e cancellerebbero le macchie */, e = Math.max(0.12, R * 0.6), y = this.quota(x, z), [A, H, D, T] = this.N, t = TINTE[NOMI[c]]; A.setXYZW(i, x, y, z, giro); H.setXYZW(i, (this.quota(x + e, z) - this.quota(x - e, z)) / (2 * e), (this.quota(x, z + e) - this.quota(x, z - e)) / (2 * e), R / Math.sqrt(tira), R * Math.sqrt(tira)); D.setXYZW(i, quale, this.t, alta, 1); T.setXYZW(i, t[0], t[1], t[2], 0)
+    for (const q of this.N) { q.addUpdateRange(i * 4, 4); q.needsUpdate = true } this.k++; this.z.instanceCount = this.km ? Math.min(tante, gocce + this.km) : Math.min(gocce, this.kg)
+    if (!piccola) { this.grosse = this.grosse.filter((o) => o.i !== i && this.t - o.t < 4); this.grosse.push({ i, x, z, R, c, t: this.t, largo: R * 1.9 }) }
   }
+  /** Altra vernice sulla stessa macchia: più larga e più alta, fino a un certo punto. */
+  cresce(o, R) { const [, H, D] = this.N, R1 = Math.min(o.largo, Math.sqrt(o.R * o.R + 0.30 * R * R)), k = R1 / o.R; o.R = R1; H.setZ(o.i, H.getZ(o.i) * k); H.setW(o.i, H.getW(o.i) * k); D.setZ(o.i, Math.min(0.026, D.getZ(o.i) * 1.06)); for (const q of [H, D]) { q.addUpdateRange(o.i * 4, 4); q.needsUpdate = true } }
   /** Il gatto è passato, o ha nevicato: via le macchie attorno, o tutte più coperte. */
   copri(x, z, r, resta = 0) { const [A, , D] = this.N; for (let i = 0; i < this.z.instanceCount; i++) if (Math.hypot(A.getX(i) - x, A.getZ(i) - z) < r) { D.setW(i, D.getW(i) * resta); D.needsUpdate = true } }
 
@@ -215,5 +222,5 @@ export class Vernice {
       A.setXYZW(i, q.x, q.y, q.z, r * punta); C.setXYZW(i, t[0], t[1], t[2], q.t) })
     for (const q of [A, B, C, D, E]) { q.clearUpdateRanges(); q.addUpdateRange(0, n * 4); q.needsUpdate = true }
   }
-  via() { this.volo.length = 0; this.ultima = null; this.k = 0; this.z.instanceCount = this.g.instanceCount = 0; this.m.visible = this.s.visible = false; this.muri.via(); this.fascia.via(); this.zone.length = 0; this.scia?.via?.() }
+  via() { this.volo.length = 0; this.ultima = null; this.k = this.kg = this.km = 0; this.grosse = []; this.N[2].array.fill(0); this.N[2].clearUpdateRanges(); this.N[2].needsUpdate = true; this.z.instanceCount = this.g.instanceCount = 0; this.m.visible = this.s.visible = false; this.muri.via(); this.fascia.via(); this.zone.length = 0; this.scia?.via?.() }
 }
