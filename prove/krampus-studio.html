@@ -1,6 +1,7 @@
 <!doctype html><meta charset="utf-8"><base href="../"><style>body{margin:0;background:#889}canvas{display:block}</style><script type="module">
 // Il villaggio dei Krampus da solo: il terreno vero di quel posto, i pezzi del gioco, i lumi e la luce da studio. Gli alberi attorno sono sagome semplici. Si usa con prove/krampus-studio.mjs
 import * as T from 'three'
+import { pronti } from '/prove/krampus-cotto-pagina.js'
 import '/src/scena.js'
 import { LUCE } from '/src/luce.js'
 import { metti } from '/src/qualita.js'
@@ -9,7 +10,7 @@ import { luceStudio, SOLE } from '/prove/luce-studio.js'
 import { finito } from '/src/fabbrica.js'
 import { Suolo } from '/src/suolo.js'
 import { villaggio, quotaPark, nelMondo, POSTI, nelVillaggio } from '/src/krampus-villaggio.js'
-const Q = new URLSearchParams(location.search); metti(Q.get('livello') ?? 'ultra')
+const Q = new URLSearchParams(location.search); if (Q.get('cotti')) pronti(Q.get('cotti')); metti(Q.get('livello') ?? 'ultra')
 LUCE.uPolvere.value = (await import('/src/paesaggio-trame.js')).tramaRumore(); LUCE.uInsieme.value = 1 /* conta solo se la scena ha la foschia: sta qui sotto */; LUCE.uFine.value = 2; LUCE.uRay.value.set(5.0e-6, 10.6e-6, 23.5e-6); const CUBO = [[0.25, 0.36, 0.62], [0.25, 0.36, 0.62], [0.42, 0.62, 1.05], [0.30, 0.34, 0.42], [0.25, 0.36, 0.62], [0.25, 0.36, 0.62]]
 const { montagna, pianta } = await import('/prove/bivio-montagna.js'), apri = async (n) => { const b = new Uint8Array(await (await fetch('/racines/' + n)).arrayBuffer()); return b[0] === 0x1f && b[1] === 0x8b ? new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()) : b }
 const F = Object.fromEntries(await Promise.all(['mappa.json', 'paesaggio.json', 'rilievo.dat', 'paesaggio.dat', 'bosco.dat', 'alberi.dat'].map(async (n) => [n, await apri(n)])))
