@@ -48,7 +48,7 @@ export const protetto = (n) => !!(n.bimbo || n.bambino || n.ruolo === 'allievo' 
 /** Gli animali che si possono colpire qui attorno: { x, z, petto (quota), rif }. I cani no. */
 export function* bestie(mondo, x, z, r) { const A = mondo.animali; if (A) for (const L of [A.vivi, A.uccelli, mondo.uccelli?.lista ?? []]) for (const b of L) if (b.vivo && !b.nascosto && b.nome !== 'cane' && Math.hypot(b.x - x, b.z - z) < r) yield { x: b.x, z: b.z, petto: b.C?.O?.anca ? b.y + b.C.O.anca * b.k * 0.9 : b.y, rif: b } }
 /** Che cosa salta via da un muro, secondo di che è fatto: colore, quanto è lunga la scheggia, larghezza del foro, scintille. */
-const LEGNO = { c: [0.66, 0.50, 0.33], fine: 0.2, foro: 0.034 }, PIETRA = { c: [0.70, 0.68, 0.65], fine: 0.75, foro: 0.055, polvere: 1.5 }, FERRO = { c: [0.55, 0.57, 0.60], fine: 0.5, foro: 0.024, faville: 12 }, STOFFA = { c: [0.80, 0.78, 0.74], fine: 0.6, foro: 0.02 }
+const LEGNO = { c: [0.66, 0.50, 0.33], fine: 0.2, foro: 0.034 }, PIETRA = { c: [0.70, 0.68, 0.65], fine: 0.75, foro: 0.055, polvere: 1.5 }, FERRO = { c: [0.55, 0.57, 0.60], fine: 0.5, foro: 0.024, faville: 12 }, GHIACCIO = { c: [0.74, 0.90, 0.97], fine: 0.8, foro: 0.05, polvere: 1.3, faville: 0 }, STOFFA = { c: [0.80, 0.78, 0.74], fine: 0.6, foro: 0.02 }
 const MATERIE = { [STRATI.legno]: LEGNO, [STRATI.scandole]: LEGNO, [STRATI.trave]: LEGNO, [STRATI.testa]: LEGNO, [STRATI.pietra]: PIETRA, [STRATI.conci]: PIETRA, [STRATI.sasso]: PIETRA, [STRATI.intonaco]: { ...PIETRA, c: [0.88, 0.86, 0.82] }, [STRATI.tinta]: LEGNO, [STRATI.metallo]: FERRO, [STRATI.drappo]: STOFFA, [STRATI.tessuto]: STOFFA }
 const FARINA = [0.93, 0.96, 1], FUMO = [0.84, 0.85, 0.88]
 const PARTI = (q) => (q > 0.86 ? 'testa' : q > 0.5 ? 'busto' : 'gamba')
@@ -193,12 +193,13 @@ export class Armi {
       if (y < h) { t = s - Math.max(0, h - y) * 0.8; tipo = 'neve'; chi = null; break }
       if (preciso && s < 130 && y < h + 7) { const F = this.M.foreste; this.M.foreste = VUOTO; const q = this.M.urto(x, z); this.M.foreste = F; if (q) { t = s; tipo = 'muro'; chi = q; break } }
     }
+    const I = this.M.montagna?.tunnel?.colpito(o, v, tipo === 'muro' ? t + 1.5 : t); let duro = null; if (I) { t = I.t; tipo = I.neve ? 'neve' : 'muro'; chi = null; duro = I.neve ? null : Object.assign(I, { m: GHIACCIO }) } // nei tunnel il ghiaccio ferma i colpi
     let ferma = null // un bambino sulla traiettoria: non si spara proprio, nemmeno sopra la testa
     for (const q of this.L) { const s = cilindro(o.x, o.y, o.z, v.x, v.y, v.z, q.x, q.y, q.z, q.vietato ? q.r + 0.9 : q.r, q.alto + (q.vietato ? 4 : 0)); if (s < 0 || s > t + (q.vietato ? 5 : 0)) continue; if (q.vietato) { if (!ferma || s < ferma.t) ferma = { t: s } } else { t = s; tipo = q.tipo; chi = q.o; this.quota01 = limita((o.y + v.y * s - q.y) / q.alto, 0, 1) } }
     const A = this.M.animali?.mira?.(o.x, o.y, o.z, v.x, v.y, v.z, t); if (A && A.dist < t) { t = A.dist; tipo = 'animale'; chi = A.rif; this.dove = A.parte }
     const Uc = this.M.uccelli?.mira?.(o.x, o.y, o.z, v.x, v.y, v.z, t); if (Uc && Uc.dist < t) { t = Uc.dist; tipo = 'animale'; chi = Uc.rif; this.dove = Uc.parte } // gli uccelli della montagna
     const P = this.M.persone?.mira?.(o.x, o.y, o.z, v.x, v.y, v.z, t); if (P && P.t < t && protetto(P.rif)) ferma = { t: P.t }; else if (P && P.t < t) { t = P.t; tipo = 'festa'; chi = P.rif; this.quota01 = limita((P.y - P.rif.y) / (P.rif.alto || 1.7), 0, 1) }
-    return { tipo, chi, t, x: o.x + v.x * t, y: o.y + v.y * t, z: o.z + v.z * t, fermo: !!ferma && ferma.t < t + 5 }
+    return { tipo, chi, t, x: o.x + v.x * t, y: o.y + v.y * t, z: o.z + v.z * t, duro: tipo === 'muro' ? duro : null, fermo: !!ferma && ferma.t < t + 5 }
   }
 
   /** Prima che il corpo prenda la posa: spalle, testa e braccia di chi mira. Chiamata da scena.js attraverso azione.js. */
@@ -488,7 +489,7 @@ export class Armi {
     if (['gente', 'festa', 'carabiniere', 'animale'].includes(q.tipo)) { const p = this.presi ??= new Map(), c = p.get(q.chi) ?? { ...q, t: q.fatti ?? q.t, n: 0, dir: w.clone(), quota: this.quota01 ?? 0.6 }; c.n++; p.set(q.chi, c); return }
     if (q.tipo === 'neve') this.inNeve(q, w, scena, k)
     else if (q.tipo === 'albero') { if (i < 2) this.suoni.legno(1 / (1 + q.t / 30)); this.scrolla(q.chi, scena, 1.4); const l = Math.hypot(w.x, w.z) || 1, n = { x: -w.x / l, y: 0, z: -w.z / l }; this.sbrecca({ x: q.x + n.x * 0.15, y: q.y, z: q.z + n.z * 0.15 }, n, w, LEGNO, k, false) }
-    else if (q.tipo === 'muro') { const P = i < 4 ? this.sulMuro(o, w, q) : null, p = P ?? { x: q.x - w.x * 0.8, y: q.y, z: q.z - w.z * 0.8, n: { x: -w.x, y: 0, z: -w.z }, m: LEGNO }; this.M.nevicata?.scuoti?.(p.x, p.z, { base: p.y - 0.4, alto: 0.8, largo: 0.35, forza: 0.45 }); if (i < 2) this.suoni.legno(0.8 / (1 + q.t / 30)); if (!P?.vetro) this.sbrecca(p, p.n, w, p.m ?? LEGNO, k, !!P) }
+    else if (q.tipo === 'muro') { const P = q.duro ?? (i < 4 ? this.sulMuro(o, w, q) : null), p = P ?? { x: q.x - w.x * 0.8, y: q.y, z: q.z - w.z * 0.8, n: { x: -w.x, y: 0, z: -w.z }, m: LEGNO }; this.M.nevicata?.scuoti?.(p.x, p.z, { base: p.y - 0.4, alto: 0.8, largo: 0.35, forza: 0.45 }); if (i < 2) { if (q.duro) this.suoni.segno('sasso', q.t); else this.suoni.legno(0.8 / (1 + q.t / 30)) } if (!P?.vetro) this.sbrecca(p, p.n, w, p.m ?? LEGNO, k, !!P) }
     else if (q.tipo === 'pupazzo' || q.tipo === 'cubo') this.rompi?.(q.tipo, q.chi, w)
   }
   /** La scia d'aria di un colpo veloce. */
