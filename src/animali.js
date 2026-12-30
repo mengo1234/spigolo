@@ -36,7 +36,7 @@ export class Animali {
     this.boccone = new THREE.Mesh(new THREE.CapsuleGeometry(0.017, 0.12, 4, 10), new THREE.MeshStandardMaterial({ color: 0x7a2f1c, roughness: 0.45 })); this.boccone.visible = false; this.boccone.userData.senzaPiede = true; mondo.scena.add(this.boccone)
     this.semina(); PALCO.animali = this
     this.pronto = this.scarica(base)
-    this.ascolti = [vivo.su('sparo', (e) => this.spavento(e.x, e.z, 330, 'sparo')), vivo.su('paura', (e) => e.da !== this && this.spavento(e.x, e.z, e.r ?? 60, e.perche)), vivo.su('colpito', (e) => e.chi === 'animale' && this.colpito(e))]
+    this.ascolti = [vivo.su('sparo', (e) => this.spavento(e.x, e.z, 330, 'sparo')), vivo.su('paura', (e) => e.da !== this && this.spavento(e.x, e.z, e.r ?? 60, e.perche)), vivo.su('colpito', (e) => e.chi === 'animale' && !this.mondo.uccelli?.colpito(e) && this.colpito(e))] // i suoi li fa cadere uccelli.js
   }
   async scarica(base) { // uno per volta, in disparte: chi arriva prima si vede prima
     for (const n of ['capriolo', 'cervo', 'camoscio', 'gracchio', 'lupo', 'lepre', 'volpe', 'stambecco', 'aquila', 'cane', 'marmotta']) try { this.disegno.aggiungi(await scaricaAnimale(n, base), SPECIE[n]) } catch (e) { console.warn('animale', n, e.message) }
