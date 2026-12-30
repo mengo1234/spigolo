@@ -2,7 +2,7 @@
 import * as THREE from 'three'
 import { edificio, congeda } from './fabbrica.js'
 import { DENTRO } from './lumi.js'
-import { snellisci, fuso, FORME, STANZE } from './krampus-maglie.js'
+import { snellisci, fuso, FORME, NIENTE, STANZE } from './krampus-maglie.js'
 import { pezzi, suLaGriglia, campiona } from './krampus-officina.js'
 import { fascio } from './krampus-fascio.js'
 import { LUCE } from './luce.js'
@@ -22,5 +22,5 @@ export function* villaggio(alt, solo = null) {
   let in_ = false
   G.userData.distanza = (x, z) => { const casa = STANZE.find((c) => { const [a, b] = versoLocale(c, x, z); return Math.abs(a) < (c.w ?? c.r * 1.6) / 2 && Math.abs(b) < (c.d ?? c.r * 1.6) / 2 }), qui = !!casa; if (qui !== in_) { in_ = qui; DENTRO.k = qui ? 1 : 0 } // sotto il tetto stufa e lanterne contano anche di giorno
     const d = Math.hypot(x - CENTRO.x, z - CENTRO.z), notte = !!F && LUCE.uGiorno.value.w > 0.03, vicino = d < 900; if (F) F.visible = notte; G.visible = vicino || notte; for (const R of P) R.visible = vicino; if (vicino) for (const R of P) { R.userData.distanza(Math.hypot(x - R.position.x, z - R.position.z), x, z); const [a, b] = versoLocale({ x: R.position.x, z: R.position.z, giro: R.rotation.y }, x, z); R.userData.magre.passo(a, b, !!casa?.letti && R.name !== casa.id) }
-    for (const f of FUSI) { const b = f.box, lungi = Math.hypot(Math.max(b.min.x - x, 0, x - b.max.x), Math.max(b.min.z - z, 0, z - b.max.z)); f.acceso = f.m.visible = vicino && FORME.fusi && lungi > (f.acceso ? 28 : 30) && !f.L.some((R) => R.userData.magre.toccato()); if (f.acceso) f.da(lungi); if (f.acceso) for (const R of f.L) R.userData.magre.nascondi() } }; return G
+    for (const f of FUSI) { const b = f.box, lungi = Math.hypot(Math.max(b.min.x - x, 0, x - b.max.x), Math.max(b.min.z - z, 0, z - b.max.z)); f.acceso = f.m.visible = vicino && FORME.fusi && lungi > (f.acceso ? 28 : 30) && !f.L.some((R) => R.userData.magre.toccato()); if (f.acceso) { f.da(lungi); for (const R of f.L) { R.userData.magre.nascondi(); if (lungi > NIENTE) for (const o of R.children) if (o.isMesh && ['lastra', 'pesta', 'orme'].includes(o.userData.tipo)) o.visible = false } } } }; return G
 }

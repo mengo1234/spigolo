@@ -23,6 +23,12 @@ function copie(m, I, larga, errori, fermi = null) {
   const k = RIDUCI.getScale(P, 3)
   for (const e0 of errori) { const e = e0 * larga, w = e / k, [r] = RIDUCI.simplifyWithAttributes(J, P, 3, A, 7, [w * 2, w * 2, w * 2, w * 3, w * 3, w * 3, w * 20], F, 0, e, ['ErrorAbsolute', 'Prune', 'Permissive']); J = Uint32Array.from(r); L.push(J.map((v) => O[v])) } return L
 }
+/** Com'è da oltre cento metri: sedici centimetri d'errore, che da lì sono meno di un punto. Le facce si possono fondere, neve e legno no. */
+const REMOTO = 0.16
+function remota(m, J0) {
+  const N = new Map(), O = [], J = J0.map((v) => { let k = N.get(v); if (k === undefined) { N.set(v, (k = O.length)); O.push(v) } return k }), P = new Float32Array(O.length * 3), A = new Float32Array(O.length * 4)
+  O.forEach((o, v) => { for (let j = 0; j < 3; j++) { P[v * 3 + j] = m.p[o * 3 + j]; A[v * 4 + j] = m.c[o * 4 + j] / 255 } A[v * 4 + 3] = m.s[o * 4] }); const e = REMOTO, w = e / RIDUCI.getScale(P, 3), [r] = RIDUCI.simplifyWithAttributes(Uint32Array.from(J), P, 3, A, 4, [w, w, w, w * 20], null, 0, e, ['ErrorAbsolute', 'Prune', 'Permissive']); return Uint32Array.from(r, (v) => O[v])
+}
 /** I punti toccati da più di un gruppo di triangoli, contando insieme quelli che stanno nello stesso posto. */
 function confine(p, gruppi) {
   const n = p.length / 3, F = new Uint8Array(n), chi = new Int32Array(n).fill(-1), primo = new Int32Array(n).fill(-1), M = (1 << Math.ceil(Math.log2(n * 2 + 2))) - 1, T = new Int32Array(M + 1).fill(-1), B = new Int32Array(p.buffer, p.byteOffset, p.length)
@@ -47,6 +53,7 @@ export function snelle(maglie, id) {
     }
     const F = Q.length + (d.length ? 1 : 0) > 1 ? confine(m.p, d.length ? [...Q, d] : Q) : null, C = Q.map((q) => copie(m, q, larga, errori, F)); for (const L of C) m.parti.push({ ...fila(m.p, L, n), dentro: false })
     if (!minuzia && C.length > 1) { const J = new Uint32Array(C.reduce((a, L) => a + L[INTERA - 1].length, 0)); let u = 0; for (const L of C) { J.set(L[INTERA - 1], u); u += L[INTERA - 1].length } m.lontana = fila(m.p, copie(m, J, larga, ERRORE.slice(INTERA - 1), d.length ? confine(m.p, [f, d]) : null).slice(1), n) } // da lontano si disegna tutta insieme: qui i confini fra riquadri non servono
+    if (!minuzia && m.tipo === 'muratura' && C.length) m.parti[0].remota = remota(m, m.lontana ? Uint32Array.from(m.lontana.T.subarray(m.lontana.V.at(-1)[0], m.lontana.V.at(-1)[0] + m.lontana.V.at(-1)[1])) : C[0].at(-1)) // la legge solo la copia fusa
     if (d.length) m.parti.push({ ...fila(m.p, copie(m, d, larga, errori, F), n), dentro: true })
   } return maglie
 }
