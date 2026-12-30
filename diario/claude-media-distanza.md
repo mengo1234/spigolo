@@ -42,3 +42,13 @@ Memoria 35,5 MB sulla scheda, fissa, più altrettanti in memoria normale. Le pos
 **Zaino:** è quello del corpo vero, cucito sulla stessa giacca, e segue spalle e braccia. Guardandolo è uscito un difetto che c'era anche da vicino: l'elastico in fondo al sacco non aveva un osso e tirava una riga nera dalla schiena ai piedi. Corretto in `zaino-gente.js`, con la prova.
 
 **Prove già rosse su main, non di questo lavoro:** `imbarco-npc` («Correzione assente durante la presa») e `ronda59` (persone finte incomplete, poi «12 Hz entrata»).
+
+**Colori e posa al cambio** (su main, f04fba6d). La figura leggera prende la giacca zona per zona dalla ricetta del corpo vero (`src/colori-lontani.js`: spalle, avambracci, fianchi) e lo scarpone quasi nero coi ganci del colore della giacca. Al cambio le braccia passano alla posa nuova in 0,8 secondi invece di saltare; sotto i 25 metri, contando lo zoom, il corpo vero entra subito (0,1 secondi). Visto in partita sul Mac prima della regola dei 25 metri, che è controllata solo in Node.
+
+**Nessuno calvo** (su main, 86385712). Col programma svelto dell'inizio i capelli sul cranio non erano dipinti, i cappelli arrivavano a pezzi e nel guardaroba c'erano dei pelati.
+
+**Festa con gli elenchi leggeri, coppie sul Mac** (giro 52667405555, 79 persone, mediana prima e dopo): 5 m 367 e 352 ms; 8 m 279 e 282; 15 m 291 e 220; 40 m 189 e 175. A 8 metri nessun guadagno misurabile. Foto uguali. Manca il PC.
+
+**In paese la gente sta al livello 2 a 15-25 metri** non per la distanza, che in Ultra arriva a 60 metri, ma perché i corpi si cuciono uno alla volta e la coda è lunga. Da misurare quanto dura sul PC.
+
+**Al massimo 16 immagini per programma.** Il programma della gente è vicino al limite: con due immagini in più non si collega e la gente sparisce, senza errori nella pagina. Una prova che non legge gli errori della scheda esce verde lo stesso.
