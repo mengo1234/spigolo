@@ -2,7 +2,7 @@
 import * as THREE from 'three'
 import { inquadra } from '../src/inquadrature.js'
 import { occhioVero } from '../src/krampus-distanza.js'
-let no = 0; const dico = (si, che) => { if (!si) no++; console.log(si ? '✓' : '✗ NO', che) }
+let no = 0; const rosse = [], dico = (si, che) => { if (!si) { no++; rosse.push(che) } console.log(si ? '✓' : '✗ NO', che) }
 // x, z, altezza degli occhi, dove è girato (0 = +z)
 const G = { murl: [2.26, 2.03, 1.31, Math.PI], ploff: [1.53, 2.57, 1.66, .5], vroni: [4.5, .97, 1.6, -1], zottel: [4.03, -.19, 1.3, -1.6], zack: [3.42, -1.64, 1.5, -.5], perchta: [1.92, -2.71, 1.2, 0], lumpi: [-.35, -.29, 1.27, 1.6] }, BOMBA = [2.1, 3.6, 1.62, Math.PI]
 const posto = (a, v) => v.set(a[0], a[2], a[1]), verso = (a, v) => v.set(Math.sin(a[3]), 0, Math.cos(a[3])), attori = new Map(Object.entries(G).map(([id, a]) => [id, { chi: { id }, pronto: true, s: { gruppo: { visible: true } }, occhio: (v) => posto(a, v), petto: (v) => verso(a, v), fronte: (v) => verso(a, v) }]))
@@ -31,4 +31,4 @@ for (const [nome, urto] of [['col fuoco in mezzo', fuoco], ['senza ostacoli', ()
 // un posto rotto (NaN: succedeva alle prove col tempo zero) non ferma il gioco: la camera resta dov'è, e appena il posto torna buono inquadra
 { const D = { persone: { murl: C('murl') }, chi: 'murl', riga: { chi: 'murl', testo: 'Ciao.', t: 0, dura: 4 }, cambi: 1, copione: [], i: 1, tu: { x: BOMBA[0], z: BOMBA[1] } }, R = { t: 1 }, cam = new THREE.PerspectiveCamera(50, 1.9, .1, 100), M = { altezza: () => 0, urto: () => null, segni: { qui: [] } }; cam.position.set(9, 2, 9); let come = ''
   try { inquadra(R, cam, D, { attori }, M, { ...tu, occhio: (v) => v.set(NaN, NaN, NaN) }, 1 / 60) } catch (e) { come = String(e.stack).split('\n').slice(0, 2).join(' ') } dico(!come && cam.position.x === 9, 'un posto rotto non ferma il dialogo ' + come); if (!come) { inquadra(R, cam, D, { attori }, M, tu, 1 / 60); dico(Number.isFinite(cam.position.x) && cam.position.x !== 9, 'e poi la camera riprende') } }
-console.log(no ? 'NON passa' : 'tutto passa'); process.exit(no ? 1 : 0)
+if (no) console.log('✗ rosse:\n' + rosse.join('\n')); console.log(no ? 'NON passa' : 'tutto passa'); process.exit(no ? 1 : 0)
