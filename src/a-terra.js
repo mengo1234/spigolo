@@ -15,7 +15,7 @@ export const BASSO = .60
 /** A pancia in giù: gambe aperte, punte in fuori, gomiti a terra sotto le spalle. */
 export const STESO = { a: [.03, .168, .30], su: [0, .07, -.9975], fr: [0, -.9975, -.07], p: [[-.30, .085, 1.12], [.34, .085, 1.10]], sc: [[-.80, -.28, .5], [.80, -.28, .5]], gi: [[-1, -.25, .1], [1, -.25, .1]], m: [[-.14, .12, -.58], [.16, .12, -.56]], g: [[-1, .12, .3], [1, .12, .3]], te: [80, 0, 0] }
 
-const A = V(), C = V(), U = V(), W = V()
+const A = V(), C = V(), U = V(), W = V(), P2 = (q, i) => q.d.piedi ? q.sotto?.[i] ?? 0 : 0
 /** Porta il gomito `g` almeno a `min` da terra girandolo attorno alla linea spalla–polso: il braccio resta lungo uguale. */
 export function alzaGomito(spalla, polso, g, polo, min, fuori = null) {
   if (g.y >= min) return g; A.subVectors(polso, spalla).normalize(); C.subVectors(g, spalla); C.copy(A).multiplyScalar(W.subVectors(g, spalla).dot(A)).add(spalla); W.subVectors(g, C); const r = W.length(); if (r < .005) return g
@@ -58,6 +58,8 @@ export class Postura {
     // il piano su cui si sta: il corpo segue il pendio, da testa a piedi e di lato
     if (P && this.q > .01) { const s = Math.sin(d.rotta), c = -Math.cos(d.rotta), h = (x, z) => (P.terreno ? P.terreno(x, z, d.y) : this.M.altezza(x, z)), a = (h(d.x + s * .7, d.z + c * .7) - h(d.x - s * .8, d.z - c * .8)) / 1.5, l = (h(d.x - c * .35, d.z + s * .35) - h(d.x + c * .35, d.z - s * .35)) / .7, k = this.steso
       const n = (this.nv ??= V()).set(-(s * a - c * l) * k, 1, -(c * a + s * l) * k).normalize(); this.n.lerp(n, 1 - Math.exp(-dt * 14)).normalize() } else this.n.set(0, 1, 0)
+    // in ginocchio il corpo resta dritto: quanto sale o scende la neve sotto il piede davanti, il ginocchio e la punta dietro
+    if (P && this.q > .01 && this.q < 1.99) { const s = Math.sin(d.rotta), c = -Math.cos(d.rotta), h = (x, z) => (P.terreno ? P.terreno(x, z, d.y) : this.M.altezza(x, z)), y0 = h(d.x, d.z), D = this.sotto ??= [0, 0], k = 1 - Math.exp(-dt * 14); for (const i of [0, 1]) { const [x, , z] = GINOCCHIO.p[i]; D[i] += (limita(h(d.x - c * x - s * z, d.z + s * x - c * z) - y0, -.2, .2) - D[i]) * k } }
     if (P) this.corsa += (d.v ?? 0) * dt
   }
   /** Quanto forte si può andare: `t` la velocità che si voleva. */
@@ -69,7 +71,7 @@ export class Postura {
     if (this.q < .004) return F; const c = this.chino, s = this.steso, va = liscio(.08, .5, v) * (1 - s), g = c * (1 - va) // fermo si va in ginocchio, camminando si resta bassi sulle gambe
     const onda = Math.sin(Math.PI * limita(this.q - 1, 0, 1)) // mentre ci si stende le mani arrivano a terra per prime
     F.a[1] = tra(F.a[1], Math.min(F.a[1], BASSO), c); if (va * c > 0) { const k = va * c * (1 - mira * .7); F.su = [F.su[0], F.su[1] * .86, F.su[2] - .46 * k]; F.fr = [F.fr[0], F.fr[1] - .46 * k, F.fr[2]]; F.te[0] += 24 * k }
-    if (g > 0) { const K = GINOCCHIO, k = g * (1 - s); if (k > .02) F.fissi = null; mescola(F.a, K.a, g); for (const i of [0, 1]) { mescola(F.p[i], K.p[i], g); mescola(F.sc[i], K.sc[i], g); mescola(F.gi[i], K.gi[i], g); const l = g * (1 - mira); mescola(F.m[i], K.m[i], l); mescola(F.g[i], K.g[i], l) } const era = Math.asin(limita(-F.su[2], -1, 1)), su = era + tra(.14, .34, mira) * g, lato = Math.hypot(F.fr[0], F.fr[2]) || 1; F.su = [F.su[0], Math.cos(su), -Math.sin(su)]; F.fr = [F.fr[0] / lato * Math.cos(su), -Math.sin(su), F.fr[2] / lato * Math.cos(su)]; F.te[0] += (su - era) * 57.3 * .9 } // chi mira si china sul ginocchio alzato
+    if (g > 0) { const K = GINOCCHIO, k = g * (1 - s); if (k > .02) F.fissi = null; F.affonda = [Math.max(0, -P2(this, 0)) * g * (1 - s), Math.max(0, -P2(this, 1)) * g * (1 - s)]; mescola(F.a, K.a, g); for (const i of [0, 1]) { const su = P2(this, i), [x, y, z] = K.p[i], q = su / Math.abs(z); mescola(F.p[i], [x, y + su, z], g); mescola(F.sc[i], i ? K.sc[i] : [K.sc[i][0], K.sc[i][1] + q, K.sc[i][2]], g); mescola(F.gi[i], K.gi[i], g); const l = g * (1 - mira); mescola(F.m[i], K.m[i], l); mescola(F.g[i], K.g[i], l) } const era = Math.asin(limita(-F.su[2], -1, 1)), su = era + tra(.14, .34, mira) * g, lato = Math.hypot(F.fr[0], F.fr[2]) || 1; F.su = [F.su[0], Math.cos(su), -Math.sin(su)]; F.fr = [F.fr[0] / lato * Math.cos(su), -Math.sin(su), F.fr[2] / lato * Math.cos(su)]; F.te[0] += (su - era) * 57.3 * .9 } // chi mira si china sul ginocchio alzato
     if (s > 0) {
       const K = STESO, f = this.corsa / .42 * Math.PI, w = liscio(.06, .3, v), b = Math.sin(f) * w; F.fissi = null; F.sciolto = s
       mescola(F.a, [K.a[0] + .025 * b, K.a[1] + .05 * onda, K.a[2]], s); mescola(F.su, [-.06 * b, K.su[1], K.su[2]], s); mescola(F.fr, [0, K.fr[1], K.fr[2]], s); mescola(F.te, [K.te[0] + alza - 18 * (this.ferita ?? 0), F.te[1] * .4 + 7 * b, mira ? F.te[2] * 1.5 : 0], s)
