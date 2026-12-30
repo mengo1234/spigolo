@@ -4,7 +4,7 @@
 import * as THREE from 'three'
 import { vivo } from './vivo.js'
 import { dentro } from './sopravvivi.js'
-import { modello } from './cibi.js'
+import { modello, prepara } from './cibi.js'
 import { materia, pezzo, velo, ricco, fondiMaterie } from './scultura.js'
 import { liscio, misto } from './posa-piedi.js'
 import { daCarne, infila, liberi, resa, sequestra, SELVAGGINA } from './selvaggina.js'
@@ -21,11 +21,14 @@ export class Raccolta {
   /** I: chi va in giro a piedi (in-giro.js). */
   constructor(I) {
     this.I = I; this.conti = new WeakMap(); this.botti = []; I.P.offri((x, z) => this.offerta(x, z))
-    vivo.su('animale', ({ rif, stato, come }) => { if (!rif || !SELVAGGINA[rif.nome] || (stato !== 'ferito' && stato !== 'morto')) return; const q = this.conta(rif); if (come === 'sparo') q.colpi++; if (stato === 'morto') q.quando = I.t })
+    vivo.su('animale', ({ rif, stato, come }) => { if (!rif || !SELVAGGINA[rif.nome] || (stato !== 'ferito' && stato !== 'morto')) return; this.serve = true; const q = this.conta(rif); if (come === 'sparo') q.colpi++; if (stato === 'morto') q.quando = I.t })
     vivo.su('botto', ({ x, z, tipo }) => { if (tipo === 'neve') return; this.botti.push([x, z, I.t]); if (this.botti.length > 12) this.botti.shift() })
     const via = () => { const v = this.v, n = v ? sequestra(v) : 0; if (!n) return; dentro().fiato.salva(); setTimeout(() => I.avviso?.('Carne sequestrata', 'info', 2600), 2800) }; vivo.su('arresto', via); vivo.su('fermo', via)
   }
   get v() { return dentro()?.fiato.v }
+  /** Pacco e coltello si costruiscono prima che servano, un passo per fotogramma: da quando un animale è colpito, o se c'è già carne nello zaino. */
+  passo() { if (this.fatto || !(this.serve ||= !!this.v?.carne?.length)) return; this.lavoro ??= this.prepara(); this.fatto = !!this.lavoro.next().done }
+  *prepara() { yield* prepara('pacco'); this.pacco ??= modello('pacco'); yield; this.coltello ??= coltello() }
   conta(b) { let q = this.conti.get(b); if (!q) this.conti.set(b, (q = { colpi: 0, presi: 0, quando: -1 })); return q }
   /** Che cosa c'è ancora da prendere da questo animale. */
   resta(b) { if (!daCarne(b)) return null; const q = this.conta(b); q.resa ??= resa(b.nome, { colpi: Math.max(1, q.colpi), botto: q.quando >= 0 && this.botti.some(([x, z, t]) => Math.abs(t - q.quando) < 0.8 && Math.hypot(x - b.x, z - b.z) < 9) }); return q.resa.pezzi > q.presi ? q : null }
