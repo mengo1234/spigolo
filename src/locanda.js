@@ -65,8 +65,8 @@ export class Locanda {
     this.spinta = 0; this.corpo.a = null; this.corpo.nome = null; this.corpo.posa('banco'); this.corpo.vai('banco', 0.01); this.k = 0; this.nero.classList.add('su'); S.d.caduta = null; S.d.trick = null; return true
   }
   metti() { // nel buio: davanti al banco, sci di fianco
-    const { S, scena, posto } = this, d = S.d; this.mondo.prepara?.(...posto.tu); this.banco.verifica(posto); S.giro.vai(posto.tu[0], posto.tu[1], posto.rotta); d.v = 0; d.spigolo = 0; d.affondo = this.mondo.altezza(d.x, d.z) - posto.visto; d.immune = 2; scena.salta = true; scena.trAp?.azzera()
-    this.cartelli = togliBollini(this.mondo.scena); this.banco.sposta(posto); this.banco.fai('saluta'); this.k = 1; this.dita.inizia(); document.body.classList.add('inLocanda'); this.scelta.azzera()
+    const { S, scena, posto } = this, d = S.d; this.mondo.prepara?.(...posto.tu); this.banco.verifica(posto); this.banco.sposta(posto) /* prima: è lui che sa a che altezza sta la neve calpestata (visto); da un posto lontano mancava e lo schermo restava nero */; S.giro.vai(posto.tu[0], posto.tu[1], posto.rotta); d.v = 0; d.spigolo = 0; d.affondo = this.mondo.altezza(d.x, d.z) - posto.visto; d.immune = 2; scena.salta = true; scena.trAp?.azzera()
+    this.cartelli = togliBollini(this.mondo.scena); this.banco.fai('saluta'); this.k = 1; this.dita.inizia(); document.body.classList.add('inLocanda'); this.scelta.azzera()
     vivo.manda('rifugio', { nome: posto.nome, dentro: true })
   }
   dici(testo) { const detto = this.banco.oste.parla(testo); this.A.voce.di(testo, { forza: true, detto, ambiente: 'rifugio' }) }
@@ -124,7 +124,7 @@ export class Locanda {
   /** I pacchi sul banco: l'oste li guarda, dice la sua, paga e li porta via. */
   vende() {
     const v = this.fiato.v, r = this.posto.nome, testo = commento(offerta(v, r), r, v), O = vendi(v, r); if (!O) { this.dici(testo); this.A.suono.nota(180, 0.18, 0.14); return }
-    this.fiato.salva(); this.fase = 'vende'; this.t = 0; this.colpi = 0; this.incassa = O.monete; this.frase = testo; this.box.classList.add('tavola'); this.corpo.vai('banco', 0.3); this.banco.fai('aspetta')
+    this.fiato.salva(); this.fase = 'vende'; this.t = 0; this.attendo = 0; this.colpi = 0; this.incassa = O.monete; this.frase = testo; this.box.classList.add('tavola'); this.corpo.vai('banco', 0.3); this.banco.fai('aspetta')
     this.pacchi = O.pacchi.map((p, i) => { const o = modello('pacco'), s = Math.max(0.5, Math.cbrt(p.kg / 6)) * 0.86; o.scale.setScalar(s); o.userData.a = [-0.19 + 0.27 * (i % 2) - (O.pacchi.length < 2 ? -0.13 : 0), PIANO + (i > 1 ? 0.105 * s : 0), DAVANTI[1] - 0.06]; this.banco.G.add(o); return o })
   }
   vendendo(t) {
@@ -156,7 +156,7 @@ export class Locanda {
     if (this.fase === 'entra') { if (t > 0.34 && !this.k) this.metti(); // il nero si apre quando chi serve è già lì, vestita e con le mani sue (al massimo due secondi e mezzo in più)
       if (t > 0.5 && !this.visti && (this.banco.oste.vicino || t > 3)) { this.visti = t; this.nero.classList.remove('su'); this.banco.fai('saluta') } const v = this.visti ? t - this.visti : 0; if (v > 0.2 && !this.sentito.s) { this.sentito.s = 1; this.saluto() } if (v > 0.85) this.apri() }
     else if (this.fase === 'menu') { if (m?.leva) this.leva(m.sterzo ?? 0, dt); const q = this.scelta.passo(m, dt); this.bSi.style.setProperty('--k', q.verso > 0 ? q.k.toFixed(2) : 0); this.bNo.style.setProperty('--k', q.verso < 0 ? q.k.toFixed(2) : 0) }
-    else if (this.fase === 'vende') this.vendendo(t)
+    else if (this.fase === 'vende') { if (t < 0.1 && !(this.banco.oste.visibile ?? this.banco.oste.vicino) && (this.attendo += dt) < 5) this.t = 0; this.vendendo(this.t) } // i pacchi si posano quando dietro al banco c'è qualcuno
     else if (this.fase === 'serve') this.serve(t)
     else if (this.fase === 'tavola') this.tavola(t)
     else if (this.fase === 'riempie') this.riempie(t)

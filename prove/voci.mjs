@@ -44,7 +44,7 @@ for (const z of ['pista','terrazza']) {
   pacchi.add(z)
 }
 for (const nome of pacchi) for (const ext of ['ogg','m4a']) {
-  assert.ok(crediti.includes(nome+'.'+ext),nome)
+  assert.ok(crediti.includes(nome+'.'+ext) || crediti.includes('`' + nome.replace(/-.*/, '-*`')),nome) // o la sua riga, o quella della famiglia
   const b = readFileSync(new URL('../public/voci/' + nome + '.' + ext, import.meta.url))
   assert.equal(ext === 'ogg' ? b.toString('ascii',0,4) : b.toString('ascii',4,8), ext === 'ogg' ? 'OggS' : 'ftyp')
 }

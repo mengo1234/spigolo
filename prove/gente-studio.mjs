@@ -1,5 +1,6 @@
 // La gente in pista da vicino, senza aprire tutto il gioco: un pendio liscio, luce di mattina, i corpi veri. Dieci volte più svelto di gente-diversa.mjs (server acceso; PORTA, CHROME, ANGOLO).
 // node prove/gente-studio.mjs uscita.jpg fermi foto,cartina,telefono,spuntino…   quello che fanno i fermi, uno accanto all'altro · T=2,5 secondi a cui si scatta
+// RIPIEGO=1: lo stesso istante col materiale vero, con quello svelto dell'inizio e di nuovo col vero
 // node prove/gente-studio.mjs uscita.jpg scia                                    otto che scendono insieme · OGNI=0.4 QUANTE=6 PENDIO=0.24
 import puppeteer from 'puppeteer-core'
 import { writeFileSync } from 'node:fs'
@@ -8,7 +9,7 @@ const b = await puppeteer.launch({ executablePath: E.CHROME ?? 'C:/Program Files
 try {
   const p = await b.newPage(); let n = 0; p.on('pageerror', (e) => { if (n++ < 6) console.log('ERR', e.stack?.split('\n').slice(0, 4).join(' | ')) }); p.on('console', (m) => /^>/.test(m.text()) && console.log(m.text()))
   await p.setRequestInterception(true); p.on('request', (r) => (new URL(r.url()).pathname === '/vuota' ? r.respond({ contentType: 'text/html', body: '<!doctype html><body>' }) : r.continue())); await p.goto(`http://127.0.0.1:${E.PORTA ?? 5410}/vuota`)
-  const u = await p.evaluate(async ({ che, cose, T, ogni, quante, pendio, W, H, da, fov }) => {
+  const u = await p.evaluate(async ({ ripiego, che, cose, T, ogni, quante, pendio, W, H, da, fov }) => {
     let s0 = 11; Math.random = () => { s0 = (s0 * 16807) % 2147483647; return s0 / 2147483647 }
     const X = await import('/@id/three'), { AltriSciatori } = await import('/src/gente-pista.js'), { percorso } = await import('/src/gare-aperte.js'), { momento } = await import('/src/tecnica.js'), R = new X.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true })
     const s = new X.Scene(); s.background = new X.Color(0x9fc4ea); s.environment = new X.PMREMGenerator(R).fromScene(Object.assign(new X.Scene(), { background: new X.Color(0xb9cfe8) })).texture; s.environmentIntensity = 0.55; R.shadowMap.enabled = true; R.toneMapping = X.ACESFilmicToneMapping
@@ -22,11 +23,12 @@ try {
     const zeta = () => otto.reduce((a, n) => a + n.z, 0) / 8; R.setSize(W, H * tempi.length); R.setScissorTest(true); const passo = () => { if (che === 'scia') { const m = zeta(); for (const n of otto) { n.di = n.v = Math.max(3.6, n.v0_ ??= n.v) * 1; n.v = Math.max(3.4, Math.min(12, n.v0_ + (m - n.z) * 0.3)); n.di = n.v; n.turno = 0; n.davanti = null } d.z = m + 12 } d.y = altezza(0, d.z); A.passo(dt, d) }
     for (let k = 0; k < 400 && (k < 30 || otto.some((n) => !n.corpoVero || n.corpoVero.mix < 1)); k++) { passo(); await new Promise((r) => setTimeout(r, 12)) }
     let t = 0; for (const [k, q] of tempi.entries()) {
+      if (ripiego && k) (await import('/src/persone-corpo.js')).passaA(k > 1 ? { CON_FERITE: '' } : { RIPIEGO: '' }) // stesso istante: vero, ripiego, vero
       while (t < q) { passo(); t += dt } const z = zeta(), y = altezza(0, z); l.target.position.set(0, y, z); l.position.set(-14, y + 17, z + 16); l.target.updateMatrixWorld()
       if (che === 'scia') { cam.position.set(0, altezza(0, z + 20) + 3.4, z + 20); cam.lookAt(0, y + 0.7, z) } else { cam.position.set(0, altezza(0, z + 9.2) + 2.6, z + 9.2); cam.lookAt(0, y + 0.95, z) }
       const Y = H * (tempi.length - 1 - k); R.setViewport(0, Y, W, H); R.setScissor(0, Y, W, H); R.render(s, cam); console.log('> ' + q.toFixed(1) + ' s  ' + otto.map((n) => (che === 'scia' ? `${n.tipo}/${n.estro?.nome} ${n.vc.toFixed(0)}` : `${n.fai}:${n.pose?.nome}`)).join(' · '))
     }
     return R.domElement.toDataURL('image/jpeg', 0.92)
-  }, { che, cose, T: (E.T ?? '2,6').split(',').map(Number), ogni: +(E.OGNI ?? 0.4), quante: +(E.QUANTE ?? 6), pendio: +(E.PENDIO ?? (che === 'scia' ? 0.26 : 0.1)), W: +(E.W ?? 1800), H: +(E.H ?? 520), da: +(E.DA ?? 4), fov: +(E.FOV ?? (che === 'scia' ? 26 : 18)) })
+  }, { ripiego: !!E.RIPIEGO, che, cose, T: E.RIPIEGO ? [2, 2, 2] : (E.T ?? '2,6').split(',').map(Number), ogni: +(E.OGNI ?? 0.4), quante: +(E.QUANTE ?? 6), pendio: +(E.PENDIO ?? (che === 'scia' ? 0.26 : 0.1)), W: +(E.W ?? 1800), H: +(E.H ?? 520), da: +(E.DA ?? 4), fov: +(E.FOV ?? (che === 'scia' ? 26 : 18)) })
   writeFileSync(fuori, Buffer.from(u.split(',')[1], 'base64'))
 } finally { await b.close() }
