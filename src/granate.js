@@ -22,11 +22,11 @@ const PRESA = { granata: 'granata', granataNeve: 'bomba', botti: 'scatola', fumo
 export const LANCI = {
   granata: { nome: 'Granata', quante: 2, peso: 0.03, miccia: 2.6, raggio: 7.5 },
   granataNeve: { nome: 'Bomba di neve', quante: 3, peso: 0.04, miccia: 1.9, raggio: 7 },
-  // peso 0: non escono ancora dai cubi. La fumogena finché non sta nei 2 ms sul PC di Fabio, le altre finché l'effetto non è visto in foto e in partita (poi 0.03, 0.03, 0.025, 0.025)
-  fumogena: { nome: 'Fumogena', quante: 2, peso: 0, miccia: 1.5, raggio: 6, fumo: true },
-  accecante: { nome: 'Accecante', quante: 2, peso: 0, miccia: 1.4, raggio: 8 },
-  incendiaria: { nome: 'Incendiaria', quante: 2, peso: 0, miccia: 9, raggio: 3 },
-  appiccicosa: { nome: 'Appiccicosa', quante: 2, peso: 0, miccia: 12, raggio: 5.5 },
+  // peso 0: non esce dai cubi. Le altre le ha accese Fabio il 30 dicembre 2026
+  fumogena: { nome: 'Fumogena', quante: 2, peso: 0.03, miccia: 1.5, raggio: 6, fumo: true },
+  accecante: { nome: 'Accecante', quante: 2, peso: 0.03, miccia: 1.4, raggio: 8 },
+  incendiaria: { nome: 'Incendiaria', quante: 2, peso: 0.025, miccia: 9, raggio: 3 },
+  appiccicosa: { nome: 'Appiccicosa', quante: 2, peso: 0.025, miccia: 12, raggio: 5.5 },
   granataVernice: { nome: 'Granata di vernice', quante: 3, peso: 0, miccia: 12, raggio: 4, tinta: 0xe0246c }, // peso 0 finché la vernice non è su main e vista in partita (poi 0.03)
   botti: { nome: 'Scatola di botti', quante: 1, peso: 0.04, miccia: 2.2, raggio: 2.5 },
 }
@@ -68,6 +68,7 @@ export class Granate {
   passo(S, dt, scena, az, manoLibera) {
     this.t += dt; this.braccio += dt; this.via01 = limita((this.via01 ?? 0) + (this.ho && manoLibera || this.braccio < 0.45 ? dt : -dt) / 0.24, 0, 1); // la racchetta di quella mano
     const d = this.chi = S.d, h = this.ho, mano = az.mano?.(1), O = h && LANCI[h.id]
+    if (h?.id === 'fumogena') this.cortina?.scalda(scena?.guardia, scena?.scenaAp)
     const mira = !!h && this.premuto && !d.caduta && !d.trick; this.k = limita(this.k + (mira ? dt / 0.2 : -dt / 0.25), 0, 1)
     if (h && mano) {
       const g = this.inMano?.userData.id === h.id ? this.inMano : (this.inMano && (this.inMano.visible = false), this.inMano = this.miei?.[h.id] ?? ((this.miei ??= {})[h.id] = modello(h.id), this.miei[h.id].userData.id = h.id, scena.tu.gruppo.add(this.miei[h.id]), this.miei[h.id]))

@@ -1,6 +1,7 @@
 // I fumetti sulla testa di chi parla. Hanno sempre la stessa grandezza da leggere, restano tutti dentro lo schermo e non coprono mai la faccia di chi parla:
 // se sopra la testa non c'è posto vanno di fianco, e se non c'è neanche lì sotto il mento, con la coda girata verso di lui. Il conto è `posto`, senza grafica: prove/fumetti.mjs.
 import * as THREE from 'three'
+import { davanti, dietroLeCose } from './fumo-sopra.js'
 
 const CORPO = 46, RIGA = 50, LARGA = 520, BORDO = 26, CODA = 30, ORLO = 8 // misure del disegno, in punti
 /** Quanto è alta sullo schermo una lettera, in pixel CSS. */
@@ -71,11 +72,11 @@ function metti(render, scena, camera) {
   this.matrixWorld.makeScale(l / px, a / px, 1).setPosition(B)
 }
 
-const prepara = (s) => { s.renderOrder = 9; s.frustumCulled = false; s.onBeforeRender = metti; return s }
+const prepara = (s) => { s.renderOrder = 9; s.frustumCulled = false; s.onBeforeRender = metti; return davanti(s) }
 /** Un fumetto nuovo. */
 export function fumetto(testo) {
   const m = tela(testo, 'su'), t = new THREE.CanvasTexture(m); t.colorSpace = THREE.SRGBColorSpace
-  const M = new THREE.SpriteMaterial({ map: t, depthWrite: false, depthTest: true, sizeAttenuation: false }); M.userData.fumetto = { testo, w: m.width, h: m.height, lato: 'su', trame: { su: t } }
+  const M = new THREE.SpriteMaterial({ map: t, depthWrite: false, depthTest: true, sizeAttenuation: false }); dietroLeCose(M); M.userData.fumetto = { testo, w: m.width, h: m.height, lato: 'su', trame: { su: t } }
   M.addEventListener('dispose', () => { for (const q of Object.values(M.userData.fumetto.trame)) q.dispose() }); return prepara(new THREE.Sprite(M))
 }
 /** Un altro fumetto con lo stesso disegno. */
