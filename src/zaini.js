@@ -6,6 +6,7 @@
 //   sciatore.zaino.porta(oggetto)                   sci o tavola in diagonale sul dorso; porta(null) li toglie
 //   sciatore.metti(tipo, COLORI_ZAINI.x)            cambia modello: cresta, vetta, lampo, rullo, scuola
 //   new Zaino({ gruppo, B: { Spine2 }, scala: 1, pelle, rapporto }, tipo, colori)   addosso a un altro corpo; poi passo(dt, velocità, neve) a ogni fotogramma e libera() alla fine
+import { SOPRA_COSCE } from './giacca-cosce.js'
 import * as THREE from 'three'
 import { innesto, reteCasco, tascaVita, ritorno, idratazione } from './zaini-finiture.js'
 
@@ -38,7 +39,7 @@ const angolo = (s) => { if (s <= 0 || s >= PI) return s; let a = 0, b = 720; whi
 const tra = (a0, a1, u) => angolo(arco(a0) + (arco(a1) - arco(a0)) * u)
 
 /** La giacca a riposo, interrogabile: dov'è la stoffa vicino a un punto, dove guarda, quali ossa la muovono. */
-class Giacca {
+export class Giacca {
   /** k: quanto è grande questo corpo rispetto alla tuta del giocatore (spalle a 1,43 m). Dentro si lavora sempre a misura di giocatore. */
   constructor(g, k = 1) {
     this.k = k; this.trovati = new Map(); const P = this.P = k === 1 ? g.attributes.position : new THREE.Float32BufferAttribute(Array.from({ length: g.attributes.position.count * 3 }, (_, i) => g.attributes.position.array[i] / k), 3), D = g.attributes.disegno; this.N = g.attributes.normal; this.W = g.attributes.skinWeight; this.J = g.attributes.skinIndex; this.G = new Map(); this.schiena = new Map()
@@ -312,6 +313,7 @@ float cz(vec3 p){ p=fract(p*.3183+.1); p*=17.; return fract(p.x*p.y*p.z*(p.x+p.y
 float nz(vec3 x){ vec3 i=floor(x),f=fract(x); f=f*f*(3.-2.*f); return mix(mix(mix(cz(i),cz(i+vec3(1,0,0)),f.x),mix(cz(i+vec3(0,1,0)),cz(i+vec3(1,1,0)),f.x),f.y),mix(mix(cz(i+vec3(0,0,1)),cz(i+vec3(1,0,1)),f.x),mix(cz(i+vec3(0,1,1)),cz(i+vec3(1,1,1)),f.x),f.y),f.z); }
 /** Il rilievo della stoffa in metri, e quanto è scura (y). u: metri; s: che stoffa; e: metri dal bordo cucito */
 vec2 trama(vec2 u,float s,float e,vec3 p,float vuoto){
+  e=max(e,0.); // sul filo della sagoma il valore esce dal triangolo e va sotto zero: il solco esplodeva e faceva puntini neri
   float passo=fwidth(u.x)+fwidth(u.y), k; vec2 r=vec2(0.,1.);
   if(s<.5||(s>9.5)){ vec2 f=u*3400.; k=1.-smoothstep(.35,1.6,passo*1100.); float a=sin(f.x)*sign(sin(f.y*.5+.01)), b=sin(f.y); r.x+=k*(.00007*(a+b)); r.y-=k*.13*(1.-abs(sin(f.x*.5))*abs(sin(f.y*.5))); vec2 g=abs(fract(u/.0068)-.5)*2.; float q=smoothstep(.86,.95,max(g.x,g.y))*(1.-smoothstep(.0012,.004,passo)); r.x+=q*.00022; r.y+=q*.07; }
   else if(s<1.5){ k=1.-smoothstep(.0004,.0016,passo); float z=abs(fract(u.x/.0065)-.5)*.0036;
@@ -345,7 +347,15 @@ function stoffa(u) {
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, u)
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
-      attribute vec3 vuotoP,vuotoN; attribute vec2 metri,vivo; attribute float tipo,cucito; uniform float uPieno,uApre; uniform vec3 uMoto,uCerniera; uniform vec2 uTempo; varying vec2 vMetri; varying vec3 vPz; varying float vTipo,vCuc;`)
+      attribute vec3 vuotoP,vuotoN; attribute vec2 metri,vivo; attribute float tipo,cucito; uniform float uPieno,uApre; uniform vec3 uMoto,uCerniera; uniform vec2 uTempo; varying vec2 vMetri; varying vec3 vPz; varying float vTipo,vCuc; uniform vec3 uCosce[4]; uniform vec2 uFletti;`)
+      .replace('#include <skinning_pars_vertex>', '#include <skinning_pars_vertex>\n#ifdef USE_SKINNING\n' + SOPRA_COSCE + '\n#endif')
+      .replace('#include <skinning_vertex>', `vec3 riposo_=transformed;
+#include <skinning_vertex>
+#ifdef USE_SKINNING
+if(uFletti.x+uFletti.y>.02 && riposo_.z>-.03 && riposo_.y<1.2){ // la cintura si sposta quanto la stoffa che ha sotto
+  float zc=.172*sqrt(max(0.,1.-riposo_.x*riposo_.x/.0317)); vec3 q=vec3(riposo_.x,max(riposo_.y,CINTA),min(riposo_.z,zc)), p0=(bindMatrixInverse*(boneMatX*skinWeight.x+boneMatY*skinWeight.y+boneMatZ*skinWeight.z+boneMatW*skinWeight.w)*bindMatrix*vec4(q,1.)).xyz, p1=p0;
+  sopraCosce(q,p1,.2101,.021); transformed+=p1-p0+normalize((bindMatrixInverse*getBoneMatrix(1.)*bindMatrix)[2].xyz)*.013*smoothstep(.1,.7,max(uFletti.x,uFletti.y))*smoothstep(-.03,.05,riposo_.z)*(1.-smoothstep(1.03,1.12,riposo_.y)); }
+#endif`)
       .replace('#include <beginnormal_vertex>', `vec3 objectNormal=normalize(normal+vuotoN*(1.-uPieno)); float ap=vivo.y*uApre*2.0, cA=cos(ap), sA=sin(ap); if(vivo.y>0.) objectNormal.yz=mat2(cA,sA,-sA,cA)*objectNormal.yz;
       #ifdef USE_TANGENT
       vec3 objectTangent=vec3(tangent.xyz);
@@ -433,7 +443,7 @@ const fermi = new Map()
 export function zainoFermo(giacca, tipo = 'cresta', colori = COLORI_ZAINI.tu, lod = 1, pieno = .85) {
   const T = geometria(giacca, tipo, colori, lod), Z = ZAINI[tipo], k = `${tipo}|${colori.base}|${colori.scritta}|${pieno}`; let materiale = fermi.get(k)
   if (!materiale) fermi.set(k, (materiale = stoffa({ uPieno: { value: pieno }, uApre: { value: 0 }, uMoto: { value: V() }, uTempo: { value: new THREE.Vector2() }, uNeve: { value: 0 }, uCerniera: { value: V(0, Z.y[1] - 0.045, T.G.dorso(Z.y[1] - 0.05).z - 0.02) }, uStampa: { value: stampa(Z.nome, colori) } })))
-  return { geometria: T.g, materiale, punti: T.punti }
+  return { geometria: T.g, materiale, punti: T.punti, corpo: T.solo.drawRange.count, giacca: T.G, stampo: tipo + lod }
 }
 /** Lo zaino addosso a un Atleta (src/atleta.js) o a un altro corpo con lo scheletro: allora `atleta` = { gruppo, B: { Spine2: osso del petto }, scala: 1,
  *  pelle: SkinnedMesh della giacca (a riposo in piedi, metri, y in su, davanti = +z), rapporto: altezza delle spalle / 1.43 }.
@@ -441,7 +451,7 @@ export function zainoFermo(giacca, tipo = 'cresta', colori = COLORI_ZAINI.tu, lo
 export class Zaino {
   constructor(atleta, tipo = 'cresta', colori = COLORI_ZAINI.tu) {
     let pelle = atleta.pelle ?? null; const k = this.rapporto = atleta.rapporto ?? 1; if (!pelle) atleta.gruppo.traverse((o) => { if (o.isSkinnedMesh && o.userData.tuta) pelle = o }); this.pelle = pelle; this.tipo = tipo; this.colori = colori; this.atleta = atleta; const T = geometria(pelle.geometry, tipo, colori, 0, k)
-    this.u = { uPieno: { value: 1 }, uApre: { value: 0 }, uMoto: { value: V() }, uTempo: { value: new THREE.Vector2() }, uNeve: { value: 0 }, uCerniera: { value: V(0, ZAINI[tipo].y[1] - 0.045, T.G.dorso(ZAINI[tipo].y[1] - 0.05).z - 0.02).multiplyScalar(k) }, uStampa: { value: stampa(ZAINI[tipo].nome, colori) } }
+    this.u = { uPieno: { value: 1 }, uApre: { value: 0 }, uMoto: { value: V() }, uTempo: { value: new THREE.Vector2() }, uNeve: { value: 0 }, uCosce: atleta.cosce ?? { value: [V(), V(), V(), V()] }, uFletti: (atleta.cosce && atleta.fletti) || { value: new THREE.Vector2() }, uCerniera: { value: V(0, ZAINI[tipo].y[1] - 0.045, T.G.dorso(ZAINI[tipo].y[1] - 0.05).z - 0.02).multiplyScalar(k) }, uStampa: { value: stampa(ZAINI[tipo].nome, colori) } }
     const m = this.maglia = new THREE.SkinnedMesh(T.g, stoffa(this.u)); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; m.userData.finito = m.userData.zaino = true; m.bind(pelle.skeleton, pelle.bindMatrix); pelle.parent.add(m)
     // i punti si attaccano all'osso della schiena: seguono il busto
     const osso = this.osso = atleta.B.Spine2, i = pelle.skeleton.bones.indexOf(osso), inv = pelle.skeleton.boneInverses[i].clone().multiply(pelle.bindMatrix), punto = (p) => { const o = new THREE.Object3D(); inv.decompose(o.position, o.quaternion, o.scale); o.position.copy(p).multiplyScalar(k).applyMatrix4(inv); osso.add(o); return o }

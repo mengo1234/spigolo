@@ -93,7 +93,7 @@ function prova(i, tavola, tipo) {
   o.ferri.push(fer)
   const dati = ['vicino', 'medio'].map(l => stampo(id, l, tavola))
   const punti = [0, 1].map(l => suole(spec, o, l))
-  const c = Object.assign(Object.create(CorpiPista.prototype), { giro: 0 })
+  const c = Object.assign(Object.create(CorpiPista.prototype), { giro: 0, persone: () => null })
   const w = n.maglie[0].morphTargetInfluences
   const lati = new Set()
   for (const [profilo, Q] of Object.entries(QUALITA_PISTA)) {
