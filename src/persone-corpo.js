@@ -50,7 +50,7 @@ export const PESO = { tessuto: 1024, maschere: 512, pelli: 1024, filo: 4, posti:
 const GRANDI = 8   // le prime otto stoffe esistono anche a 2048 (public/gente/alta): le scaricano solo i computer
 export const OSSA = [], INDICE = {}, PADRE = [], RIPOSO = []   // nomi, nome -> numero, padri, posizioni a riposo [x,y,z]
 export let NOSSA = 0
-const SLOT = 72, LARGA = 74 * 3 + 5 /* 222 e 223 sono dei muscoli del viso: muscoli-viso.js; le ultime tre della giacca: giacca-piega.js */
+const SLOT = 72, LARGA = 74 * 3 + 17 /* 222 e 223 sono dei muscoli del viso: muscoli-viso.js; le ultime quindici della giacca: giacca-piega.js */
 // AIUTI: dopo le 62 ossa vere la riga ne ha due d'aiuto (62 spalla sinistra, 63 destra), che Posa.scrivi() calcola da sola: nessuno le muove a mano
 /** I posti delle tinte (5 ciascuno: tinta, seconda, terza, quarta, avorio/metallo). */
 export const POSTO = { pelle: 0, capelli: 5, barba: 10, sopra: 15, sotto: 20, gambe: 25, scarponi: 30, cappello: 35, guanti: 40, cappuccio: 45, costume: 50, viso: 55, giaccone: 64 }
