@@ -5,11 +5,12 @@ import * as THREE from 'three'
 import { AZIONI, B, liscio } from './movimenti.js'
 import { appoggia, braccio, caso, cavo, lerp, onda } from './mestieri.js'
 import { fase } from './giornata.js'
+import { curva, festivo } from './orari.js'
 
 const gira = (a) => Math.atan2(Math.sin(a), Math.cos(a)), V = new THREE.Vector3(), VUOTO = {}
-/** Quanta gente è a tavola, dalle 7 alle 20: rifugio normale, festa. */
-const ORE = [[7, 0.12, 0.3], [9, 0.35, 0.55], [10, 0.6, 0.75], [11.4, 0.75, 0.85], [12, 1, 1], [13.8, 1, 1], [14.6, 0.75, 0.9], [15.6, 0.62, 1], [17, 0.42, 1], [18.5, 0.2, 1]]
-export function quanti(h, festa) { const k = festa ? 2 : 1; if (h <= ORE[0][0]) return ORE[0][k]; for (let i = 1; i < ORE.length; i++) if (h < ORE[i][0]) { const [a, b] = [ORE[i - 1], ORE[i]], t = (h - a[0]) / (b[0] - a[0]); return a[k] + (b[k] - a[k]) * t } return ORE.at(-1)[k] }
+/** Quanta gente è a tavola: rifugio normale, festa. A mezzogiorno pieni, la sera chi si ferma a cena, dopo mezzanotte nessuno. */
+const ORE = [[0, 0.02, 0.35], [2, 0, 0.05], [6.5, 0, 0.05], [7, 0.12, 0.2], [9, 0.35, 0.55], [10, 0.6, 0.75], [11.4, 0.75, 0.85], [12, 1, 1], [13.8, 1, 1], [14.6, 0.75, 0.9], [15.6, 0.62, 1], [17, 0.42, 1], [18.3, 0.2, 1], [19.4, 0.45, 1], [21, 0.4, 1], [22.3, 0.12, 0.9], [24, 0.02, 0.35]]
+export function quanti(h, festa) { const k = curva(ORE, h, festa ? 2 : 1); return festivo() ? Math.pow(k, 0.7) : k }
 
 /** Chi siede vicino è una tavolata sola: arriva insieme e se ne va insieme. */
 function tavolate(g) {

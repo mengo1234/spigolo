@@ -121,8 +121,10 @@ export function* radiciFini(N, nome, testa, seme, maglia, sullaPelle, peli, atta
     verso:su,alza:.0017,base:-.00032,passi:4,attacco:true,punta:.91,storta:.55})
   yield* peli(N,tempia,{lungo:(p,i)=>Math.min(.011+caso(i,27)*(casco ? .013:raccolti ? .033:.020),p[1]-1.653),
     largo:casco ? .00109:.00082,verso:giu,alza:.0031,base:-.00060,passi:4,attacco:true,punta:.92,storta:.96})
-  yield* peli(N,nuca,{lungo:(p,i)=>.010+.018*caso(i,37),largo:.00091,
-    verso:giu,alza:.0039,base:-.0006,passi:4,attacco:true,punta:.94,storta:1.04})
+  // chi li ha tirati su ha solo peluria corta che segue la nuca verso l'elastico: in giù pendeva a dentini
+  const allElastico=(p,n,i)=>[-p[0]*4+.5*(caso(i,7)-.5),1,-.2]
+  yield* peli(N,nuca,{lungo:(p,i)=>raccolti ? .008+.012*caso(i,37) : .010+.018*caso(i,37),largo:raccolti ? .00050:.00091,
+    verso:raccolti ? allElastico:giu,alza:raccolti ? .0010:.0039,base:-.0006,passi:4,attacco:true,punta:.94,storta:1.04})
 }
 
 // Lo chignon e la treccia tirano il fascio dietro il padiglione. Una
@@ -155,11 +157,12 @@ export function pressioneLana(lana, a, y, lunga = false) {
   // Un fascio lungo si distende progressivamente sotto il risvolto.
   // Il punto di compressione massima rimane dentro la maglia.
   const t=lunga && lana==='berretto' ? S(bordo-.041,bordo+.008,y) : S(bordo-.022,bordo+.004,y)
-  if (lana!=='norvegese' && lana!=='colbacco') return t
+  if (lana!=='norvegese' && lana!=='colbacco' && lana!=='casco') return t
   // I paraorecchi si stringono in basso, la chioma rimane libera sulla
   // nuca e dietro ai lacci. Il colbacco scende altri due centimetri.
-  const h=lana==='norvegese' ? 1.601 : 1.580
-  const orecchio=S(h-.016,h+.002,y)*S(.76,.55,Math.abs(a-1.64))
+  // Il casco preme sui lati coi cuscini: i capelli sciolti ci passano sotto ed escono dal bordo.
+  const h=lana==='norvegese' ? 1.601 : lana==='casco' ? 1.622 : 1.580
+  const orecchio=S(h-.016,h+.002,y)*(lana==='casco' ? S(1.20,.90,Math.abs(a-1.64)) : S(.76,.55,Math.abs(a-1.64)))
   return Math.max(t,orecchio)
 }
 

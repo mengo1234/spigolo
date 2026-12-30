@@ -3,7 +3,7 @@
 //   dietrofront  si torna sui propri passi senza essersi fermati davanti a niente, per persona ogni dieci minuti
 //   giri         un giro intero su sé stessi mentre si cammina, idem
 //   strada       metri fatti fra due soste rispetto alla strada più corta possibile (che gira attorno ai muri e passa sulle strisce)
-//   spigoli      volte in cui la direzione cambia di più di 25° in mezzo metro, ogni cento metri · zigzag: cambi di mano di più di 6°, idem
+//   spigoli      volte in cui la direzione cambia di più di 25° in mezzo metro mentre si cammina, ogni cento metri · zigzag: cambi di mano di più di 6°, idem
 //   a vuoto      soste di più di quattro secondi senza niente davanti (persona, sportello, lavagna, fermata, porta, vista)
 import { writeFileSync } from 'node:fs'
 import { orologio } from './banco-festa.mjs'
@@ -31,7 +31,7 @@ for (const quale of quali.length ? quali : ['paese', 'sentieri']) {
       const bordi = [0, ...soste.flat(), q.length]; for (let b = 0; b + 1 < bordi.length; b += 2) { const u = q.slice(bordi[b], bordi[b + 1]); if (u.length < 12) continue; let l = 0; for (let i = 1; i < u.length; i++) l += Math.hypot(u[i].x - u[i - 1].x, u[i].z - u[i - 1].z); T.metri += l; if (l > 6) { const c = corta(u[0], u.at(-1)); if (c > 5) { T.fatti += l; T.corti += c } } }
       // direzioni ogni mezzo metro
       const P = [q[0]]; for (const o of q) if (Math.hypot(o.x - P.at(-1).x, o.z - P.at(-1).z) > .5) P.push(o); const A = P.slice(1).map((o, i) => Math.atan2(o.x - P[i].x, o.z - P[i].z)); let somma = 0, verso = 0, tot = 0, dal = 0
-      for (let i = 1; i < A.length; i++) { const d = gira(A[i] - A[i - 1]); if (Math.abs(d) > 25 / 57.3) T.spigoli++; if (d * verso < 0) { if (Math.abs(tot) > 6 / 57.3) T.zig++; tot = 0 } if (d) verso = Math.sign(d); tot += d; if (P[i + 1].t - P[i].t > 4) { somma = 0; dal = i } somma += d; if (i - dal > 24) { somma -= gira(A[i - 24] - A[i - 25]); dal = i - 24 } if (Math.abs(somma) > 5.8) { T.giri++; somma = 0; dal = i }
+      for (let i = 1; i < A.length; i++) { const d = gira(A[i] - A[i - 1]); if (Math.abs(d) > 25 / 57.3 && P[i].v > .6 && P[i + 1].v > .6 && P[i - 1].v > .6) { T.spigoli++; const k = 'spigolo ' + nome(s.p) + ' ' + P[i].k; chiGira[k] = (chiGira[k] ?? 0) + 1 } if (d * verso < 0) { if (Math.abs(tot) > 6 / 57.3) T.zig++; tot = 0 } if (d) verso = Math.sign(d); tot += d; if (P[i + 1].t - P[i].t > 4) { somma = 0; dal = i } somma += d; if (i - dal > 24) { somma -= gira(A[i - 24] - A[i - 25]); dal = i - 24 } if (Math.abs(somma) > 5.8) { T.giri++; { const k = 'giro ' + nome(s.p) + ' ' + P[i].k; chiGira[k] = (chiGira[k] ?? 0) + 1 } somma = 0; dal = i }
         // indietro di sei passi: si va nel verso opposto?
         if (i >= 8 && Math.abs(gira(A[i] - A[i - 8])) > 2.5 && !(i <= (s.salta ?? -1))) { const da = P[i - 7].t, a = P[i + 1].t, m = q.filter((o) => o.t >= da && o.t <= a && o.v < .15); if (!(m.length > 15 && m.filter((o) => o.davanti).length > m.length * .4)) { T.diet++; const k = nome(s.p) + ' ' + P[i].k; chiGira[k] = (chiGira[k] ?? 0) + 1 } s.salta = i + 10 } } s.salta = -1
     }

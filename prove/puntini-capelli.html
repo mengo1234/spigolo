@@ -1,0 +1,33 @@
+<!doctype html><meta charset=utf8><base href="../"><canvas id=c></canvas>
+<script type=module>
+// Da che cosa nascono i puntini chiari nei capelli cuciti: la stessa testa spegnendo una causa alla volta. Si usa con: node prove/puntini-capelli.mjs
+import * as THREE from 'three'
+import '../src/scena.js'
+import { luceStudio, SOLE } from '/prove/luce-studio.js'
+import * as K from '/src/persone-corpo.js'
+import { Posa } from '/src/persone-ossa.js'
+import { vesti, tinteggia } from '/src/persone-guardaroba.js'
+import { faccia } from '/src/facce-gente.js'
+import { CHIOME } from '/src/capelli.js'
+const r = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), antialias: true, preserveDrawingBuffer: true }); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.toneMapping = THREE.CustomToneMapping; r.toneMappingExposure = .76; r.setPixelRatio(1)
+const A = { r, scena: new THREE.Scene() }; luceStudio(A); const s = A.scena, c = new THREE.PerspectiveCamera(30, 1, .05, 200), forte = A.sole.intensity
+Object.assign(A.sole.shadow.camera, { left: -.6, right: .6, top: .6, bottom: -.6 }); A.sole.shadow.normalBias = .004; A.sole.shadow.camera.updateProjectionMatrix(); A.sole.target.position.set(0, 1.5, 0); A.sole.target.updateMatrixWorld(); A.sole.position.copy(SOLE).multiplyScalar(80).add(A.sole.target.position)
+const neve = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.MeshStandardMaterial({ color: 0xe8edf2, roughness: .95 })); neve.rotation.x = -Math.PI / 2; neve.receiveShadow = true; s.add(neve)
+const tempo = (n) => console.log('[tempo] ' + n + ' ' + Math.round(performance.now())); tempo('codice'); await K.carica(); tempo('corpi'); await K.caricaTrame(); tempo('trame'); const uP = { value: 0 }, mat = K.materiale(), fino = (g) => { let q; do q = g.next(); while (!q.done); return q.value }; let g = null
+{ const M = mat.m, prima = M.onBeforeCompile, chiave = M.customProgramCacheKey?.bind(M); M.customProgramCacheKey = () => (chiave ? chiave() : '') + 'puntini'
+  M.onBeforeCompile = function (z, q) { prima.call(this, z, q); z.uniforms.uProva = uP; const R = (a, b) => { if (z.fragmentShader.split(a).length < 2) throw new Error('non trovo ' + a); z.fragmentShader = z.fragmentShader.replaceAll(a, () => b) /* c'è anche nel programma svelto */ }
+    R('diffuseColor.a = gAlfa;', 'diffuseColor.a = uProva == 2 ? 1. : gAlfa; if (uProva == 3) gLuce = 0.; if (uProva == 4) gFilo = vec3(0.);')
+    z.fragmentShader = 'uniform int uProva;\n' + z.fragmentShader; R('#include <dithering_fragment>', '#include <dithering_fragment>\nif (uProva == 9) gl_FragColor = vec4(tipo == 20 ? 1. : 0., 0., tipo == 20 ? 1. : 0., 1.);') } }
+const CASI = [['com e', 0, 1], ['senza ombra', 0, 0], ['bordo pieno', 2, 1], ['senza riflesso', 3, 1], ['senza rilievo', 4, 1], ['senza ombra e bordo pieno', 2, 0]], gente = [['sciatore', 36, 'lunghi'], ['sciatore', 14, 'corti']], METRI = [1, 2, 4, 10], LL = 200, HH = 230
+const legge = document.createElement('canvas'), ql = legge.getContext('2d', { willReadFrequently: true }); legge.width = LL; legge.height = HH; r.setSize(LL, HH, false); c.aspect = LL / HH
+const foto = (caso, om) => { uP.value = caso; A.sole.shadow.intensity = om; r.render(s, c); ql.drawImage(r.domElement, 0, 0); return ql.getImageData(0, 0, LL, HH).data }
+window.puntini = async () => { const T = document.createElement('canvas'), q = T.getContext('2d'), dati = {}; T.width = LL * CASI.length; T.height = HH * METRI.length * gente.length; q.fillStyle = '#fff'; q.font = '12px sans-serif'
+  for (const [g, [tipo, seme, taglio]] of gente.entries()) { const spec = vesti(tipo, seme, { cappello: true }), posa = new Posa(spec.forma, spec.scala), P = K.POSTO.capelli; for (const k of spec.capi) if (CHIOME.includes(k.n)) k.n = taglio; if (!spec.capi.some((k) => k.n === taglio) && spec.pettine) spec.capi.push({ n: taglio, ...spec.pettine }); for (const t of spec.tinte) if (t[0] >= P && t[0] <= P + 4) t[1] = [0x33261e, 0x33261e, 0x2a1f18, 0x5a4030, 0x1c1511][t[0] - P]
+    tinteggia(spec, 0); posa.azzera(); posa.avanti(); posa.scrivi(0); K.comune.ossaT.value.needsUpdate = true; const mira = new THREE.Vector3(); posa.punto(mira, K.INDICE.Head, 0, .03, 0)
+    const o = new THREE.Mesh(K.cuci([{ ...spec, riga: 0 }], 0), mat.m); o.customDepthMaterial = mat.d; o.castShadow = o.receiveShadow = true; o.frustumCulled = false; s.add(o)
+    for (const [j, m] of METRI.entries()) { c.position.set(mira.x + Math.sin(.6) * m, mira.y + .02 * m, mira.z + Math.cos(.6) * m); c.fov = m > 4 ? 9 : m > 2 ? 14 : 24; c.lookAt(mira); c.updateProjectionMatrix(); const M9 = foto(9, 1).slice(); let ok = 0
+      for (const [i, [n, caso, om]] of CASI.entries()) { const D = foto(caso, om), y0 = (g * METRI.length + j) * HH; q.drawImage(r.domElement, i * LL, y0); if (!i || !j) q.fillText(n + ', ' + m + ' m', i * LL + 4, y0 + 14); let tot = 0, lu = 0, k = 0; const l = (o) => D[o * 4] * .3 + D[o * 4 + 1] * .59 + D[o * 4 + 2] * .11, pelo = (o) => M9[o * 4] > 200 && M9[o * 4 + 1] < 60
+        for (let y = 1; y < HH - 1; y++) for (let x = 1; x < LL - 1; x++) { const o = y * LL + x; if (!pelo(o)) continue; const V = [1, -1, LL, -LL, LL + 1, LL - 1, -LL + 1, -LL - 1].map((d) => o + d); if (!V.every(pelo)) continue; const e = V.map(l).sort((a, b) => a - b), a = l(o); tot += Math.max(0, a - (e[3] + e[4]) / 2); lu += a; k++ } (dati[taglio + ' ' + m + 'm'] ??= {})[n] = k ? +(100 * tot / lu).toFixed(1) : null } }
+    s.remove(o); o.geometry.dispose() } return { u: T.toDataURL('image/png'), dati } }
+window.pronto = true
+</script>

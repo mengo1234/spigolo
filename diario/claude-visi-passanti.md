@@ -26,3 +26,19 @@ Hanno già il viso nuovo, perché passano da `persone.js`, `corpi-pista.js` o `c
 
 ## Non visto
 In partita niente: passaggio fra le due teste mentre ci si avvicina, chi parla, gli occhi in movimento.
+
+## 30 dicembre
+- Ogni gruppo ha il suo file (`visi-uomini.js`, `visi-donne.js`, `visi-bambini.js`; istruzioni in `visi-di.js`). Donne e anziani usano anche `visi-adulti.js`.
+- Dentro ci sono i capelli folti e il ramo delle donne.
+- Luce: tolti riflesso della neve e lume di sera messi a mano. Nel mondo aperto li dà già `luce.js`, con ombre e posti veri: contarli due volte accendeva i visi in ombra e di notte.
+- Colbacco di pelo anche in cima e dietro. I peli sono stati spostati dalla fascia, che sta quasi tutta sotto la falda.
+- Da misurare: quante teste da vicino e fin dove (`PARTI=quante`). La fa l'unione.
+
+## 30 dicembre, notte: la biblioteca di teste (voto 5: «la forma, la pelle; i dodici molto meglio»)
+- Dodici teste d'uomo nuove (`strumenti/volti-nuovi/uomini.json`, pacchetto `uomini`, 1,8 MB col campo) accanto alle otto che c'erano. I dodici restano fuori.
+- Prima ognuno era la somma di due o tre teste: veniva un viso medio. Ora ha una testa intera e certe zone (occhi, naso, bocca, orecchie, mento) prese da altre, coi bordi fusi. Una zona presa da un'altra testa lasciava un gradino davanti all'orecchio e fra naso e bocca: `combacia` la sposta intera finché i bordi si toccano (stiramento massimo da 0,57 a 0,41; le teste intere arrivano a 0,31).
+- `aggiusta` controlla nove misure contro le teste vere. Cento uomini: tutti dentro; i due più simili distano 1,05 mm in media quadratica.
+- La pelle da vicino è `pelle-dodici.js`, lo stesso codice dei dodici, con i numeri di ognuno nella trama `viviT` (casella 13). Foto compresse BC7: 2048 punti in Ultra.
+- `prove/luci-visi.mjs … accanto` mette gente comune (`tipo#seme`) e dodici nella stessa scena.
+- Dopo il foglio accanto a Loris (barba rossa 8, biondo 7): spessore delle labbra, larghezza della bocca, sporgenza delle orecchie e guance si scelgono a misura (`misura-teste.mjs`), non a caso. Carnagioni intorno a quella dei dodici. Rosso al bordo dell'ombra dimezzato in `persone-corpo.js` (riga di `gSole`): faceva l'orlo rosso dietro il collo.
+- Attenzione nelle foto: chi non si propone a ogni quadro torna al viso cucito. Nel primo foglio la barba rossa era la testa vera solo nella prima cella.

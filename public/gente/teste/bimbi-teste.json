@@ -1,0 +1,6 @@
+{"tea":{"anni":6,"scala":0.67,"bambino":1,"veste":21,"pelle":{"freddo":0.95,"orecchie":1.1,"pori":0.12,"macchie":0.5,"lentiggini":0.15,"lucido":0.35}},
+"kofi":{"anni":6,"maschio":1,"scala":0.67,"bambino":1,"veste":28,"pelle":{"freddo":0.3,"orecchie":0.8,"pori":0.15,"macchie":0.3,"lentiggini":0,"lucido":0.5}},
+"mei":{"anni":9,"scala":0.76,"bambino":0.9,"veste":35,"pelle":{"freddo":0.7,"orecchie":0.9,"pori":0.18,"macchie":0.35,"lentiggini":0,"lucido":0.4}},
+"leo":{"anni":9,"maschio":1,"scala":0.77,"bambino":0.9,"veste":17,"pelle":{"freddo":0.9,"orecchie":1.1,"pori":0.2,"macchie":0.5,"lentiggini":0.25,"lucido":0.35}},
+"alma":{"anni":12,"scala":0.86,"bambino":0.58,"veste":6,"pelle":{"freddo":0.95,"orecchie":1,"pori":0.28,"macchie":0.6,"lentiggini":0.5,"lucido":0.35}},
+"nico":{"anni":13,"maschio":1,"scala":0.89,"bambino":0.5,"veste":15,"pelle":{"freddo":0.55,"orecchie":0.8,"pori":0.35,"macchie":0.5,"lentiggini":0,"lucido":0.5}}}
