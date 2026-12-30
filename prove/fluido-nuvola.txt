@@ -4,7 +4,7 @@ G="node prove/giro-fluido.mjs"; export PORTA=5410 MISURA=1920x1080 LIVELLO=ultra
 due() { "$@" || { echo "■ seconda prova"; POSTI=nessuno $G ricarica x; "$@"; }; }
 case $GRUPPO in
 1) $G ombre x; $G foto bosco; $G vista x;;
-2) GIRI=9 SOLO="alberi,ombre vicine,campioni,neve per terra,gente,angoli,metà" due $G pesi x;;
+2) GIRI=9 SOLO="mio ombre,alberi,ombre vicine,campioni,neve per terra,gente,angoli,metà" due $G pesi x;;
 3) GIRI=9 SOLO="rami,alberi vicini" due $G pesi x;;
-4) GIRI=9 SOLO="· ,non visti" due $G pesi x;;
+4) GIRI=11 SOLO="mio ombre,mio bordi,· ,non visti" due $G pesi x;;
 esac

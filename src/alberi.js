@@ -23,6 +23,7 @@ import { LUCE as LUCE_ } from './luce.js'
 import { alberiVeri } from './alberi-paese.js'
 import { sottoTorre } from './torre-scoiattoli.js'
 import { posa } from './fogli-di-lavoro.js'
+import { OmbreBosco } from './ombre-bosco.js'
 
 const TASS = 160, PASSO = 5.1
 // Dove un livello lascia il posto al successivo, metri: chi arriva è pieno (a metà fascia) prima che l'altro cominci a sparire, così nessun albero diventa trasparente.
@@ -708,6 +709,7 @@ export class Bosco {
     alleSpalle([...this.modelli, ...this.leggeri, ...this.sotto, ...this.ricchi], () => this.occhio, (o, c, m, n) => this.festaVicina ? n : nelLivello(o, c, m, n))
     this.materiali = { quasi, abeti, bimbi, la, giu }; this.cascata = new Cascata(this.scena)
     this.accendiRametti(); this.fotografa([...alti, inForma(alti[LATIFOGLIA], 1), inForma(alti[LATIFOGLIA], 2)]) // la foto del cartello è quella dell'albero vero: il passaggio non si vede
+    if (mondo.sole?.castShadow) this.ombre = new OmbreBosco(this.scena, mondo.sole, [...this.modelli, ...this.leggeri, ...this.sotto].filter((o) => o.castShadow)) // nella carta delle ombre solo chi ci cade dentro
     dividi([...this.modelli, ...this.ricchi, ...this.leggeri, this.sotto[0]]) // lame e cuscini col loro programma, più corto: src/alberi-divisi.js
   }
 
