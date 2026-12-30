@@ -10,6 +10,7 @@ import { avanzaScarponi, passoScarponi } from './passo-scarponi.js'
 import { fotogrammaAuto } from './guida-auto.js'
 import { fuoriDallaCabina } from './vetro-vivo.js'
 import { MANIGLIE, PALI, pavimento, PIANO, PORTE } from './autobus-misure.js'
+import { nascondiTesta } from './testa-nascosta.js'
 
 const limita = (v, a, b) => Math.min(b, Math.max(a, v)), giro = (a) => Math.atan2(Math.sin(a), Math.cos(a)), V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z)
 const DRITTO = { altezza: () => 0, n: V(0, 1, 0), normale: () => DRITTO.n }, M1 = new THREE.Matrix4(), M2 = new THREE.Matrix4(), S1 = V(), A = V(), B = V()
@@ -171,7 +172,7 @@ export class ViaggioAutobus {
   /** Da dentro: la testa sparisce, la camera vede da vicino e i fiocchi restano fuori dai vetri. */
   occhio(sc, si, testa = false) {
     if (!sc) return; if (si !== !!this.dentro) { this.dentro = si; if (si) { this.vicino = sc.c.near; sc.c.near = 0.05; fuoriDallaCabina(sc) } else { sc.c.near = this.vicino; this.v1 = 0; sc.salta = true } sc.c.updateProjectionMatrix() } fuoriDallaCabina.metri.value = si ? 2.2 : 0
-    const via = si && testa; if (via === !!this.senza) return; this.senza = via; const tu = sc.tu, D = tu.viso?.teste?.[1], t = tu.atleta?.taglio; tu.testa.visible = !via; if (D) D.visible = !via; if (t) { if (via) { this.collo = t.value; t.value = 9 } else t.value = this.collo }
+    const via = si && testa; if (via === !!this.senza) return; this.senza = via; const tu = sc.tu, D = tu.viso?.teste?.[1], t = tu.atleta?.taglio; nascondiTesta(tu, via ? sc.c : null); if (D) D.visible = !via; if (t) { if (via) { this.collo = t.value; t.value = 9 } else t.value = this.collo }
   }
   /** In piedi la camera sta alle spalle, dentro l'autobus; seduti si guarda coi propri occhi. */
   inquadra(sc, dt, W) {
