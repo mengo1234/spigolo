@@ -3,7 +3,7 @@
 import * as THREE from 'three'
 import * as K from '/src/persone-corpo.js'
 import { Guardia } from '/src/guardia.js'
-import { STOFFE } from '/src/stoffe-strette.js'
+import { LEGGE_STOFFA, STOFFE } from '/src/stoffe-strette.js'
 import { Posa } from '/src/persone-ossa.js'
 import { vesti, tinteggia } from '/src/persone-guardaroba.js'
 const Q = new URLSearchParams(location.search), LATO = +(Q.get('lato') ?? 2048); STOFFE.spente = Q.get('quale') === 'prima'
@@ -12,12 +12,14 @@ const s = new THREE.Scene(); s.background = new THREE.Color(0x9db4cc); const cie
 const p = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.MeshStandardMaterial({ color: 0xe8edf2, roughness: .95 })); p.rotation.x = -Math.PI / 2; p.receiveShadow = true; s.add(p)
 const c = new THREE.PerspectiveCamera(30, innerWidth / innerHeight, .05, 200), G = new Guardia(r); K.PESO.tessuto = LATO; K.PESO.filo = 16; K.SCHEDA.guardia = G
 await K.carica(); const lunghi = [], vero = G.quando.bind(G); G.quando = (f) => vero(() => { const t = performance.now(); f(); lunghi.push(performance.now() - t) })
-const t0 = performance.now(); await K.caricaTrame(); const trame = performance.now() - t0; gl.finish(); G.quando = vero; const mat = K.materiale()
+const t0 = performance.now(); await K.caricaTrame(); const trame = performance.now() - t0; gl.finish(); G.quando = vero; K.passaA(Q.get('svelto') ? { RIPIEGO: '' } : {}) /* senza ferite, come chi sta bene */; const mat = K.materiale()
 const gente = []; [['sciatrice', 3], ['montanaro', 5], ['dirndl', 2], ['tirolese', 8]].forEach(([tipo, seme], riga) => { const spec = vesti(tipo, seme), o = new THREE.Mesh(K.cuci([{ ...spec, riga }], 0), mat.m); o.customDepthMaterial = mat.d; o.castShadow = o.receiveShadow = true; o.frustumCulled = false; s.add(o); tinteggia(spec, riga); const posa = new Posa(spec.forma, spec.scala); posa.x = riga * 3; posa.z = 0; posa.giro = 0; gente.push({ o, posa, spec, riga }) })
 window.T = { tempi: { trame: Math.round(trame), finita: Math.round(performance.now() - t0), piuLungo: +Math.max(...lunghi).toFixed(1), scarto: STOFFE.scarto, passi: STOFFE.passi, strette: STOFFE.strette, fogli: K.comune.rilievo.value.isExternalTexture ? 18 : 12, errore: gl.getError(), immagini: gl.getParameter(gl.MAX_TEXTURE_IMAGE_UNITS), scheda: gl.getParameter(gl.getExtension('WEBGL_debug_renderer_info')?.UNMASKED_RENDERER_WEBGL ?? gl.RENDERER) },
   posa: () => { for (const q of gente) { q.posa.avanti(); q.posa.scrivi(q.riga) } K.comune.ossaT.value.needsUpdate = K.comune.tinteT.value.needsUpdate = true },
   foto(i, ombra, dist = 1, alto = 1.2, az = .35) { sole.intensity = ombra ? 0 : 3.4; cielo.intensity = ombra ? 2.2 : 1.5; const x = i * 3; sole.target.position.set(x, 1, 0); sole.position.set(x - 4, 6, 5); sole.target.updateMatrixWorld(); c.position.set(x + Math.sin(az) * dist, alto, Math.cos(az) * dist); c.lookAt(x, alto, 0); r.render(s, c); r.render(s, c); return r.domElement.toDataURL('image/png').split(',')[1] },
   piena: () => { const F = [1, 0].map((si) => { for (const q of gente) q.o.visible = !!si; return T.foto(0, false).length }); for (const q of gente) q.o.visible = true; return F[0] / F[1] },
+  /** Tutte e dodici le stoffe lette dalla funzione comune, pendenze e incavo come colori. */
+  legge(piu) { const m = new THREE.ShaderMaterial({ uniforms: { rilievo: { value: K.comune.rilievo.value } }, vertexShader: 'varying vec2 v; void main(){ v=uv; gl_Position=vec4(position.xy,0.,1.); }', fragmentShader: `uniform mediump sampler2DArray rilievo; varying vec2 v; ${LEGGE_STOFFA} void main(){ vec2 g=v*vec2(4.,3.); int k=int(g.x)+4*int(g.y); gl_FragColor=vec4(stoffa_(fract(g)*.3+.35,k,${piu.toFixed(1)}),1.); }`, depthTest: false, toneMapped: false }), q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), m), z = new THREE.Scene(); z.add(q); r.render(z, new THREE.Camera()); return r.domElement.toDataURL('image/png').split(',')[1] },
   costo(n = 60) { c.position.set(4.5, 1.2, 7); c.lookAt(4.5, 1, 0); const B = new Uint8Array(4), una = () => { r.render(s, c); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, B) }; for (let i = 0; i < 8; i++) una(); const L = []; for (let i = 0; i < n; i++) { const t = performance.now(); for (let k = 0; k < 4; k++) una(); L.push((performance.now() - t) / 4) } return +L.sort((a, b) => a - b)[n >> 1].toFixed(2) },
   usate: () => r.info.programs.map((p) => [p.name, p.cacheKey.length, (() => { let n = 0; for (let i = 0; i < gl.getProgramParameter(p.program, gl.ACTIVE_UNIFORMS); i++) { const u = gl.getActiveUniform(p.program, i); if (/SAMPLER/.test(Object.keys(WebGL2RenderingContext).find((k) => k.includes('SAMPLER') && WebGL2RenderingContext[k] === u.type) ?? '')) n += u.size } return n })()]) }
 window.pronto = true
