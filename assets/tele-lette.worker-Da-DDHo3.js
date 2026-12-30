@@ -1,0 +1,1 @@
+onmessage=({data:{id:e,b:t}})=>{try{let n=new OffscreenCanvas(t.width,t.height),r=n.getContext(`2d`,{willReadFrequently:!0});r.drawImage(t,0,0),t.close();let i=r.getImageData(0,0,n.width,n.height).data;postMessage({id:e,d:i},[i.buffer])}catch(t){postMessage({id:e,no:String(t?.message??t)})}};
