@@ -126,6 +126,7 @@ function prendi1(c, l) { if (CUCITI.has(c.n)) return !l && VICINI[c.n] || NIENTE
   if (c.su && !l && RICUCITI[c.n + c.su]) return RICUCITI[c.n + c.su]; if (SCARPE.includes(c.n)) return scarpe(c.n, l); if (c.prima) { if (l > 1 && c.n === 'ricci') { if (c.lana && c.lana !== 'fascia') return NIENTE; const z = D.pezzi.ricci, [v0, n, i0, m] = z.liv[l]; return { i16: B.i16, i8: B.i8, u8: B.u8, i: B.i, v0, n, i0, m, strato: z.strato, disegno: DISEGNO.capelli } } return taglioDonnaSubito(c.n, l, c.testa, c.seme) } if (TAGLI[c.n]) return taglio(c.n, l, c.testa, c.seme); if (NUOVI[c.n]?.[l]) return NUOVI[c.n][l]; if (!l && VICINI[c.n]) return VICINI[c.n]; const z = D.pezzi[c.n], [v0, n, i0, m] = z.liv[l]; return { i16: B.i16, i8: B.i8, u8: B.u8, i: B.i, v0, n, i0, m, strato: z.strato } }
 /** Le ossa in ordine: prima i padri. */
 export const ORDINE = []
+const FRONTE_LIBERA = ['corti', 'scalato', 'mosso', 'spettinato', 'ricci', 'riga', 'ciuffo']
 function ordine() { ORDINE.length = 0; const fatto = new Set([-1]); while (ORDINE.length < NOSSA) for (let i = 0; i < NOSSA; i++) if (!fatto.has(i) && fatto.has(PADRE[i])) { ORDINE.push(i); fatto.add(i) } }
 const S = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }, C = (x, c, l) => { const q = (x - c) / l; return Math.exp(-q * q) }
 const V3 = [0, 0, 0], SPALLA = [.21, 1.428, 0], MANO = [.588, 1.046, .081]
@@ -165,11 +166,11 @@ export function deforma(p, f) {
   if (y > 1.44 && x < .2 && br < 1) {   // collo e viso
     if (f.tratti && !f.tratti.comePrima) { // i visi nuovi (visi.js) scolpiscono da sé; collo, mandibola e guance restano quelli del corpo
       V3[0] = x; V3[1] = y; V3[2] = z; const nuovo = scolpisciViso(V3, f.tratti, dv, b, f.maestra ? 'maestro' : 'tu', s), md = nuovo ? 0 : 1; x = V3[0]; y = V3[1]; z = V3[2] // nuovo: la forma viene dalle teste vere (visi-forme.js), che hanno già la loro mandibola
-    const c = C(y, 1.52, .06) * (1 - br); x *= 1 + c * (-.12 * dv - .05 * d + .14 * r); z = .0 + z * (1 + c * (-.10 * dv - .03 * d + .10 * r)); const k = S(1.545, 1.58, y); if (k) {
+    const c = C(y, 1.52, .06) * (1 - br); x *= 1 + c * (-.12 * dv - .05 * d - .17 * b + .14 * r); z = .0 + z * (1 + c * (-.10 * dv - .03 * d - .13 * b + .10 * r)); /* il collo di un bambino è sottile: la testa cresce, lui no */ const k = S(1.545, 1.58, y); if (k) {
       const g = -.045 * dv + .02 * r; x *= 1 + k * g; y = 1.66 + (y - 1.66) * (1 + k * -.035 * dv); const av = S(.0, .06, z)
       const orecchio = 1 - S(.074, .081, x) * S(.036, .022, z) /* mandibola e guance si allargano, l'orecchio no */; x *= 1 + k * orecchio * (C(y, 1.605, .032) * (md * ((f.mandibola || 0) * .07 * (1 - .6 * dv) - .030 * dv) + .05 * r + .02 * AN) + C(y, 1.648, .024) * (md * (f.guance || 0) * .045 * (1 - .5 * dv) + .05 * r) + C(y, 1.76, .06) * (f.fronte || 0) * .04)
     } } else {
-    const c = C(y, 1.52, .06) * (1 - br); x *= 1 + c * (-.12 * dv - .05 * d + .14 * r); z = .0 + z * (1 + c * (-.10 * dv - .03 * d + .10 * r)); const k = S(1.545, 1.58, y); if (k) {
+    const c = C(y, 1.52, .06) * (1 - br); x *= 1 + c * (-.12 * dv - .05 * d - .17 * b + .14 * r); z = .0 + z * (1 + c * (-.10 * dv - .03 * d - .13 * b + .10 * r)); /* il collo di un bambino è sottile: la testa cresce, lui no */ const k = S(1.545, 1.58, y); if (k) {
       const g = -.045 * dv + .02 * r; x *= 1 + k * g; y = 1.66 + (y - 1.66) * (1 + k * (y < 1.66 ? -.075 * dv : -.030 * dv)); const av = S(.0, .06, z)
       const orecchio = 1 - S(.074, .081, x) * S(.036, .022, z); /* mandibola e guance si allargano, l'orecchio no */ x *= 1 + k * orecchio * (C(y, 1.605, .032) * ((f.mandibola || 0) * .07 - .105 * dv + .05 * r + .05 * AN) - C(y, 1.578, .022) * .10 * dv * (b ? 0 : 1) + C(y, 1.648, .024) * ((f.guance || 0) * .045 + .05 * r + .060 * dv) + C(y, 1.688, .016) * .02 * dv + C(y, 1.76, .06) * (f.fronte || 0) * .04)
       if (av) { const n = Math.exp(-(x * x) / .00028) * C(y, 1.652, .021) * S(.11, .135, z); z += n * ((f.naso || 0) * .011 * (1 - .5 * dv) - .0065 * dv + .003 * AN) + av * k * C(y, 1.583, .014) * ((f.mento || 0) * .007 - .006 * dv) - av * k * C(y, 1.706, .012) * .0085 * dv + av * k * C(y, 1.617, .009) * Math.exp(-(x * x) / .0004) * .0035 * dv; y += av * k * dv * (C(y, 1.700, .008) - C(y, 1.676, .008)) * Math.exp(-(((x - .033) / .02) ** 2)) * .0016; y += n * ((f.punta || 0) * .005 * (1 - .5 * dv) + .0012 * dv - .003 * AN); x *= 1 + n * ((f.narici || 0) * .22 - .22 * dv)
@@ -185,7 +186,7 @@ export function deforma(p, f) {
     }
     }
   }
-  x += -(.028 * d + .018 * b - .0095 * (f.spalle || 0) - .002 * Math.max(0, r)) * S(.08, .21, x) * S(1.0, 1.25, y + br * .5) * (1 - testa)
+  x += -(.028 * d + .018 * b + .024 * S(.70, .95, b) /* fino ai nove anni le spalle sono strette */ - .0095 * (f.spalle || 0) - .002 * Math.max(0, r)) * S(.08, .21, x) * S(1.0, 1.25, y + br * .5) * (1 - testa)
   { const t = S(1.50, 1.58, y); const k = 1 + (b ? .24 * b : cresceTesta(f)) * t; /* chi è robusto ha anche la testa più piena: prima si allargava solo il corpo */ if (t) { x *= k; z *= k; y = 1.55 + (y - 1.55) * k } y -= .05 * b * S(.1, .9, y) }
   if (f.vecchio && !f.nudo) z += .030 * S(1.22, 1.52, y) // l'età curva un poco le spalle
   p[0] = x * s; p[1] = y; p[2] = z; return p
@@ -230,6 +231,7 @@ export function* cuciPiano(persone, livello) {
       let freno = 0
       if (c.lungo) allunga(p, c.lungo)
       if (c.disegno === DISEGNO.ciocche && !c.lana && c.testa && !c.prima) gonfia(p, c.n, c.testa, c.seme ?? 0, c.vol)
+      if (sua?.bambino && !c.lana && FRONTE_LIBERA.includes(c.n) && p[2] > .045 && p[1] < 1.742) { const k = S(.045, .075, p[2]) * S(.085, .060, Math.abs(p[0])); p[1] += (1.742 - p[1]) * .72 * k } // ai bambini le ciocche corte finiscono sulla fronte, non sugli occhi
       if (c.lana && c.posto !== POSTO.pelle) { // compressione del capello e del suo movimento nel vento
         const z = p[2] - .012, a = Math.abs(Math.atan2(p[0], z)), lunga = LUNGHI.includes(c.n), gonfi = c.vol && !lunga, t0 = pressioneLana(c.lana, a, p[1] + (gonfi ? .0095 * (c.lana === 'fascia' ? 0 : 1) : 0), livello === 0 && lunga), t = gonfi ? Math.sqrt(t0) : t0 /* i tagli pieni si schiacciano già un poco sotto l'orlo */
         // Nei quattro bit alti dello strato, liberi sulle ciocche, 15
@@ -692,6 +694,6 @@ mat3 getTangentFrame(vec3 eye_pos, vec3 surf_norm, vec2 uv){ vec3 q0 = dFdx(eye_
     s.fragmentShader = conSole(s.fragmentShader)
     for (const f of GANCI) f(s)
   }
-  d.onBeforeCompile = (s) => { Object.assign(s.uniforms, comune); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + VERT).replace('#include <begin_vertex>', 'vec4 oA, oB, oC; posa(oA, oB, oC); vec4 pR = vec4(position, 1.); vec3 nC = normal; mimica(pR.xyz, nC); copre(pR, nC, oA, oB, oC); vec3 nR = vec3(dot(oA.xyz, nC), dot(oB.xyz, nC), dot(oC.xyz, nC)), transformed = vec3(dot(oA, pR), dot(oB, pR), dot(oC, pR)); ' + STOFFE + 'snoda(oA, oB, oC, normal, transformed, nR); drappeggia(oA, normal, nR, transformed); orla(oA, oB, oC, nR, transformed); accoscia(oA, oB, oC, nR, transformed); imbianca(nR, transformed); } cadeChioma(transformed, nR); transformed += soffia() - nR * .012;'); for (const f of GANCI) f.ombra?.(s) }
+  d.onBeforeCompile = (s) => { Object.assign(s.uniforms, comune); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + VERT).replace('#include <begin_vertex>', 'vec4 oA, oB, oC; posa(oA, oB, oC); vec4 pR = vec4(position, 1.); vec3 nC = normal; mimica(pR.xyz, nC); copre(pR, nC, oA, oB, oC); vec3 nR = vec3(dot(oA.xyz, nC), dot(oB.xyz, nC), dot(oC.xyz, nC)), transformed = vec3(dot(oA, pR), dot(oB, pR), dot(oC, pR)); ' + STOFFE + 'snoda(oA, oB, oC, normal, transformed, nR); drappeggia(oA, normal, nR, transformed); orla(oA, oB, oC, nR, transformed); accoscia(oA, oB, oC, nR, transformed); imbianca(nR, transformed); } cadeChioma(transformed, nR); transformed += soffia() - nR * .012; vCioc = vec3(uvp.x * 32., 0., 0.); if (abs(mod(chi.w + .1, 32.) - 20.1) < .5 && position.z > .055 && position.y > 1.5 && texelFetch(tinteT, ivec2(58, int(chi.y + .5)), 0).y > .42) vCioc.y = 1.;').replace('void main() {', 'uniform sampler2D tinteT; varying vec3 vCioc;\nvoid main() {'); s.fragmentShader = s.fragmentShader.replace('void main() {', 'varying vec3 vCioc;\nvoid main() {\n  if (vCioc.y > .5 && mod(floor(vCioc.x), 3.) > .5) discard; // le ciocche sulla fronte dei bambini: ne fa ombra una su tre, se no sul viso restano strisce nere'); for (const f of GANCI) f.ombra?.(s) }
   m.customProgramCacheKey = () => 'persone'; d.customProgramCacheKey = () => 'personeOmbra'; return { m, d }
 }
