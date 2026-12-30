@@ -1,0 +1,51 @@
+<!doctype html><meta charset=utf8><base href="../"><style>body{margin:0;background:#222}canvas{display:block}</style><canvas id=c></canvas>
+<script type=module>
+// Bomba (viso-bomba.js) accanto agli altri, nelle luci del gioco: testa nuda, casco, berretto, scaldacollo. Si usa con: node prove/viso-bomba.mjs
+import * as THREE from 'three'
+import '../src/scena.js'
+import { metti } from '../src/qualita.js'
+import { LuceGioco } from '/prove/luce-gioco.js'
+import { PERSONE, PASSANTI } from '../src/personaggi.js'
+import { Attore } from '../src/attori.js'
+import { Comparsa } from '../src/comparse.js'
+import { umoreDi } from '../src/volto-vivo.js'
+import { Persone } from '../src/persone.js'
+import { LUCE } from '../src/luce.js'
+import { Sciatore, posaIdeale } from '../src/sciatore.js'
+import { VisoBomba } from '../src/viso-bomba.js'
+import { BombaParla } from '../src/bocca-parla.js'
+import { copricapo } from '../src/copricapi.js'
+metti('ultra'); const r = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), antialias: true, preserveDrawingBuffer: true }); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.toneMapping = THREE.CustomToneMapping; r.setPixelRatio(1)
+const s = new THREE.Scene(), c = new THREE.PerspectiveCamera(30, 1, .05, 200), L = new LuceGioco(r, s), V = () => new THREE.Vector3()
+const palla = new THREE.Mesh(new THREE.SphereGeometry(.085, 48, 32), new THREE.MeshStandardMaterial({ color: new THREE.Color(.30, .30, .30), roughness: 1, envMapIntensity: 0 })); palla.material.userData.insieme = [0, 0]; palla.castShadow = palla.receiveShadow = true; s.add(palla)
+const mondo = { scena: s, altezza: () => 0, normale: () => new THREE.Vector3(0, 1, 0), aggiorna() {} }; mondo.persone = new Persone(mondo)
+const TUTTI = { ...PERSONE, ...Object.fromEntries(PASSANTI.map((p) => [p.id, p])) }, ATTORI = {}, tu = { x: 0, z: 1.6, y: 1.6 }
+const bomba = { chi: { id: 'bomba' } }
+/** come: 'nudo' | 'casco' | 'su' (casco e scaldacollo su) | un copricapo; fa: quello che capisce viso-mio.js */
+const preparaBomba = async () => { if (bomba.s) return bomba; const tu = bomba.s = new Sciatore('tu'); await tu.pronto; s.add(tu.gruppo); tu.gruppo.rotation.y = Math.PI; tu.gruppo.position.set(3, 0, -2); /* lontano dall'origine: chi sbaglia spazio delle ossa si vede subito */ const t0 = performance.now(); bomba.v = await VisoBomba.nasce(tu); if (!bomba.v) throw new Error('niente viso'); bomba.b = new BombaParla(tu); bomba.b.prepara(); console.log('foto bomba nasce ms', Math.round(performance.now() - t0), JSON.stringify(bomba.v.misure), 'triangoli', bomba.v.N.maglie.map((m) => m.name + ' ' + (m.geometry.index.count / 3 | 0)).join(', '), 'casco largo', bomba.v.largo); ATTORI.bomba = bomba; return bomba }
+const posaBomba = (umore, frase, fino, come = 'nudo', fa = null, giro = 0) => { const tu = bomba.s, casco = come !== 'nudo'; for (const q of Object.values(ATTORI)) q.s.gruppo.visible = q === bomba
+  if (tu.cappello) { tu.testa.remove(tu.cappello); tu.cappello = null } if (!/nudo|casco|su/.test(come)) { tu.cappello = copricapo(come, 0); tu.testa.add(tu.cappello) } for (const o of tu.capo) o.visible = casco
+  const u = umoreDi(umore), scopre = come !== 'su'; if (scopre) { tu.viso.altrove = true; tu.viso.comincia() } else { tu.viso.altrove = false; tu.viso.finisce() } tu.viso.fai(fa); const detto = frase ? { testo: frase, t: 0, dura: .8 + frase.length / 15, umore: u } : null
+  for (let t = 0; t < Math.max(fino, 1.2); t += 1 / 30) { if (detto && t > 1.2 - Math.min(1.2, fino)) detto.t += 1 / 30; if (scopre || tu.viso.giu > .004) tu.viso.passo(1 / 30); if (scopre && !fa) bomba.b.passo(1 / 30, detto, u, { scena: true, freddo: .3 }); const q = { ...posaIdeale(0), piega: 10, bustoAvanti: 4, rotta: 0 }; q.testaG = (q.testaG ?? 0) + giro; tu.applica(q) } }
+const prendi = async (id) => { if (id === 'bomba') return preparaBomba(); const v = id.endsWith('*'), n = id.replace('*', ''); if (!ATTORI[id]) { const a = ATTORI[id] = new Attore(v ? { ...TUTTI[n], volto: null } : TUTTI[n], mondo); await a.fatto; s.add(a.s.gruppo); console.log('foto pronto', id, !!a.nuova) } return ATTORI[id] }
+const posa = (a, umore, frase, fino, d, az = 0) => { const k = az * Math.PI / 180, q0 = doveTesta(a); c.position.set(Math.sin(k) * d, 1.64 * (a.chi.statura ?? 1), Math.cos(k) * d); /* la camera ad altezza occhi: chi parla la cerca, come in partita */ for (const q of Object.values(ATTORI)) q.s.gruppo.visible = q === a; const C = new Comparsa(a.chi, { x: 0, z: 0, rotta: Math.PI, guarda: tu }); C.senti(umoreDi(umore)); C.lontano = d; if (frase) C.dice(frase); for (let t = 0; t < fino; t += 1 / 30) { C.passo(1 / 30); a.passo(1 / 30, C, mondo, tu, c) } }
+const inquadra = (q, az, d, giu, fov, w, h, tela = null) => { r.setSize(w, h, false); c.fov = fov; c.aspect = w / h; c.updateProjectionMatrix(); const k = az * Math.PI / 180; c.position.set(q.x + Math.sin(k) * d, q.y - giu, q.z + Math.cos(k) * d); c.lookAt(q.x, q.y - giu, q.z); r.setRenderTarget(tela); r.render(s, c); r.setRenderTarget(null) }
+const doveTesta = (a) => a.s.testa.getWorldPosition(V())
+/** celle: [chi, luce, umore, frase, secondi, gradi, distanza, giù, campo] */
+window.scene = async (celle, colonne, w, h, conPalla = true) => {
+  const F = document.createElement('canvas'), g = F.getContext('2d'); F.width = colonne * w; F.height = Math.ceil(celle.length / colonne) * h; g.font = '15px sans-serif'; g.fillStyle = '#fff'
+  for (const [i, [id, luce, umore, frase, fino, az, d, giu, fov = 30, come, fa]] of celle.entries()) { const a = await prendi(id); if (a === bomba) posaBomba(umore, frase, fino, come, fa); else posa(a, umore, frase, fino, d, az); const q = doveTesta(a); L.metti(luce, q); const k = az * Math.PI / 180, lato = .20; palla.visible = conPalla; palla.position.set(q.x + Math.cos(k) * lato + Math.sin(k) * .02, q.y - .02, q.z - Math.sin(k) * lato + Math.cos(k) * .02)
+    const occhio = a.s.testa.localToWorld(new THREE.Vector3(0, -.045, -.09)); q.y = occhio.y + .03 - (d > 1.2 ? 0 : .012); if (!i) console.log('foto occhi', id, occhio.y.toFixed(3)); inquadra(q, az, d, giu, fov, w, h); g.drawImage(r.domElement, i % colonne * w, Math.floor(i / colonne) * h); g.fillText(`${id} · ${luce}${come ? ' · ' + come : ''}${fa ? ' · ' + fa : ''}`, i % colonne * w + 6, Math.floor(i / colonne) * h + 17) }
+  return F.toDataURL('image/jpeg', .93)
+}
+/** Luce vera (lineare, senza sviluppo): fronte e guance contro la palla nelle stesse direzioni. Il rapporto deve restare quasi uguale in tutte le luci. */
+window.numeri = async (id, luce, fa = null) => {
+  const a = await prendi(id); if (a === bomba) posaBomba('serio', null, .8, 'nudo', fa); else posa(a, 'serio', null, .8, .8); const q = doveTesta(a); L.metti(luce, q); const w = 512, T = new THREE.WebGLRenderTarget(w, w, { type: THREE.FloatType }), b = new Float32Array(w * w * 4), leggi = () => { r.readRenderTargetPixels(T, 0, 0, w, w, b); return b }, O = {}
+  const media = (x, y, m = 6) => { const t = [0, 0, 0]; let n = 0; for (let j = -m; j <= m; j++) for (let i = -m; i <= m; i++) { const k = ((Math.round(y) + j) * w + Math.round(x) + i) * 4; for (let e = 0; e < 3; e++) t[e] += b[k + e]; n++ } return t.map((v) => v / n) }
+  if (luce === 'buio') { palla.visible = false; r.setClearColor(0, 0); inquadra(q, 10, .8, .02, 34, w, w, T); leggi(); const conta = () => { let rotti = 0, max = 0, punti = 0; for (let i = 0; i < b.length; i += 4) { if (![b[i], b[i + 1], b[i + 2], b[i + 3]].every(Number.isFinite)) { rotti++; continue } if (b[i + 3] > .1) punti++; max = Math.max(max, b[i], b[i + 1], b[i + 2]) } return { max, punti, rotti } }, { max, punti, rotti } = conta(); const chi = []; if (max > 1e-4 || rotti) a.s.gruppo.traverseVisible((o) => { if (o.isMesh) chi.push(o) }); const rei = []; for (const o of chi) { const L_ = o.layers.mask; o.layers.mask = 0; leggi(); inquadra(q, 10, .8, .02, 34, w, w, T); leggi(); const senza = conta(); o.layers.mask = L_; if (senza.max < max * .98 || senza.rotti < rotti) rei.push(`${o.name || '?'}/${o.material?.name || o.material?.type}${o.userData.zaino ? '/zaino' : ''} senza: ${senza.max.toFixed(5)}, rotti ${senza.rotti}`) } T.dispose(); return { massimo: max, punti, rotti, rei } }
+  // la guancia: raggio dal viso verso fuori a 40 gradi, trovato sulla maglia disegnata; la palla prende il posto della testa e si legge nella stessa direzione
+  for (const [n, g, y] of [['guanciaS', 42, -.045], ['guanciaD', -42, -.045], ['fronte', 0, .035]]) { palla.visible = false; inquadra(q, g, .8, -y, 12, w, w, T); leggi(); const viso = media(w / 2, w / 2, 14); for (const z of Object.values(ATTORI)) z.s.gruppo.visible = false; palla.visible = true; palla.position.copy(q); inquadra(q, g, .8, 0, 12, w, w, T); leggi(); const pal = media(w / 2, w / 2, 14); a.s.gruppo.visible = true; const l = (v) => v[0] * .2126 + v[1] * .7152 + v[2] * .0722; O[n] = { viso: +l(viso).toFixed(4), palla: +l(pal).toFixed(4), rapporto: +(l(viso) / l(pal)).toFixed(2), rosso: +(viso[0] / pal[0]).toFixed(2), blu: +(viso[2] / pal[2]).toFixed(2) } }
+  T.dispose(); return O
+}
+window.pronto = true
+</script>

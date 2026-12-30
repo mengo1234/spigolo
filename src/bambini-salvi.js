@@ -31,7 +31,7 @@ export function previsto(x, z, m, vx = 0, vz = 0) {
 }
 function mondo(P) { let W = MONDI.get(P); if (!W) MONDI.set(P, W = { t: -1, mobili: [], spaventi: [], vuote: [] }); return W }
 /** Il pericolo più urgente per p: { t, x, z, vx, vz, tipo } nelle coordinate del gruppo. */
-function minaccia(P, p, tu) {
+export function minaccia(P, p, tu) {
   const W = mondo(P), g = p.gruppo, c = p.corpo, ox = p.rif.x - c.x, oz = p.rif.z - c.z; ora = P.t
   if (W.t !== P.t) { W.t = P.t; W.mobili.length = 0; for (const f of FONTI) for (const m of f(P) ?? []) W.mobili.push(m); for (let i = FERMI.length; i--;) if (FERMI[i].fino < P.t || FERMI[i].fino > P.t + 60) FERMI.splice(i, 1) }
   let M = null, t = SALVI.prima; const prova = (m, dx, dz, tipo, daTe) => { const q = previsto(c.x, c.z, { x: m.x - dx, z: m.z - dz, vx: m.vx, vz: m.vz, raggio: m.raggio }); if (q < t) { t = q; M = { t: q, x: m.x - dx, z: m.z - dz, vx: m.vx, vz: m.vz, tipo, daTe, raggio: m.raggio ?? 0.4 } } }
@@ -57,7 +57,7 @@ function riparo(A, P, p, M) {
 const mani = (g) => { const carichi = g.d.sci || (g.cose ?? []).some((q) => !q.via && !q.persa && (q.lato === 'R' || q.lato === 'X')), sinistra = (g.cose ?? []).some((q) => !q.via && !q.persa && q.lato === 'L'); return { sinistra: !sinistra, destra: !carichi } }
 /** Che cosa si fa, secondo quanto tempo c'è, quanto è lontano il grande, com'è il bambino, com'è il grande, che cosa c'è attorno. L'ultima scelta pesa: non è mai la stessa di fila. */
 export function scegli({ t, l, k, prudente, anziano, libere, coperto, seme, ultima = null }) {
-  const v = { dietro: 0.95 + (t < 1.3 ? 0.7 : 0) + (l > 2 ? -0.6 : 0.2) - 0.3 * prudente, mano: (libere.sinistra || libere.destra ? 0.55 : -9) + (t > 1.2 ? 0.35 : -0.2), braccio: (libere.sinistra && libere.destra ? 0.62 : -9) + (k < 0.72 ? 0.35 : -0.5) + (anziano ? -2 : 0) + 0.4 * prudente + (t < 0.8 ? -0.6 : 0), riparo: coperto ? 1.2 + 0.4 * prudente + (t < 1 ? -0.5 : 0) : -9 }
+  const v = { dietro: 0.95 + (t < 1.3 ? 0.7 : 0) + (l > 2 ? -0.6 : 0.2) - 0.3 * prudente, mano: (libere.sinistra || libere.destra ? 0.55 : -9) + (t > 1.2 ? 0.35 : -0.2), braccio: (libere.sinistra && libere.destra ? 0.62 : -9) + (k < 0.72 ? 0.35 : k > 0.82 ? -9 /* un ragazzo non si prende in braccio */ : -0.5) + (anziano ? -2 : 0) + 0.4 * prudente + (t < 0.8 ? -0.6 : 0), riparo: coperto ? 1.2 + 0.4 * prudente + (t < 1 ? -0.5 : 0) : -9 }
   let m = 'dietro', b = -99; for (const n in v) { const q = v[n] + 0.75 * caso(seme + n.length * 3.7) - (n === ultima ? 0.8 : 0); if (q > b) { b = q; m = n } } return m
 }
 function crea(P, p, A, M) {

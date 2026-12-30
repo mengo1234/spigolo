@@ -39,9 +39,10 @@ export function corporatura(d, donna, vecchio, dirndl = false) {
     const [petto, vita, fianchi, sedere, robusto] = { minuta: [.08, .42, .05, .18, -.34], atletica: [.28, .38, .16, .55, -.02], media: [.48, .58, .42, .46, .04], formosa: [1, 1, .95, .95, .02], morbida: [.85, .22, .80, .70, .60], pera: [.36, .70, .95, .88, .14] }[q], v = (x, a) => Math.min(1, Math.max(0, x + d.fra(-a, a)))
     return { tipo: q, petto: v(petto, .10), vita: v(vita, .08) * (vecchio ? .55 : 1), fianchi: v(fianchi, .09), sedere: v(sedere, .09), robusto: robusto + d.fra(-.08, .08), pancia: (q === 'morbida' ? d.fra(.15, .4) : 0) + (vecchio ? .12 : 0), cala: vecchio ? 1 : 0, spalle: Math.max(vecchio ? -.28 : -.36, d.fra(-.25, .15) + ({ minuta: -.20, atletica: .55, formosa: -.20, pera: -.25 }[q] ?? 0)), statura: { minuta: .965, atletica: 1.02, morbida: .985 }[q] ?? 1 }
   }
-  const q = vecchio ? d.uno(['pancia', 'pancia', 'largo', 'asciutto', 'medio']) : d.uno(['asciutto', 'asciutto', 'medio', 'medio', 'medio', 'atletico', 'atletico', 'largo', 'pancia'])
-  const [robusto, spalle, pancia] = { asciutto: [-.24, -.25, 0], medio: [.06, 0, .05], atletico: [.12, .75, 0], largo: [.52, .60, .18], pancia: [.42, .05, .85] }[q]
-  return { tipo: q, robusto: robusto + d.fra(-.08, .08), spalle: spalle + d.fra(-.25, .25), pancia: Math.max(0, pancia + d.fra(-.12, .15) * (pancia ? 1 : 0)), petto: 0, vita: 0, fianchi: 0, sedere: 0, cala: 0 }
+  const q = vecchio ? d.uno(['pancia', 'robusto', 'massiccio', 'asciutto', 'medio']) : d.uno(['asciutto', 'asciutto', 'medio', 'medio', 'medio', 'atletico', 'atletico', 'robusto', 'pancia', 'massiccio'])
+  const [robusto, spalle, pancia] = { asciutto: [-.24, -.25, 0], medio: [.06, 0, .05], atletico: [.12, .75, 0], robusto: [.46, .25, .55], pancia: [.12, -.10, .88], massiccio: [.62, .55, .16] }[q]
+  const grosso = robusto + d.fra(-.08, .08), largo = spalle + d.fra(-.25, .25)
+  return { tipo: q, robusto: grosso, spalle: grosso > .3 ? Math.min(largo, .92 - 1.3 * grosso) : Math.min(largo, .93) /* chi è già grosso di suo non allarga anche le spalle oltre misura */, pancia: Math.max(0, pancia + d.fra(-.12, .15) * (pancia ? 1 : 0)), petto: 0, vita: 0, fianchi: 0, sedere: 0, cala: 0 }
 }
 /** Le chiome erano una calotta dipinta sul cranio: il volume cresce dietro la fronte e in cima, all'attaccatura resta zero. */
 export function chiomaPiena(p, f) {
@@ -52,7 +53,7 @@ export function chiomaPiena(p, f) {
 /** Sotto la maglia l'orecchio si schiaccia sulla tempia, non buca la lana. */
 export function orecchieSotto(p, lana, pressione) {
   const x = Math.abs(p[0]), g = (p[2] - .012) / .108, m = .083 * Math.sqrt(1 - Math.min(.45, g * g)); if (x < m || p[1] < 1.59 || p[1] > 1.73) return // il cranio si stringe andando verso la nuca, l'orecchio no
-  const a = Math.atan2(x, p[2] - .012), t = lana === 'cappellino' || lana === 'tirolese' ? 0 : Math.max(pressione(lana, a, p[1]), pressione(lana, a, p[1] + .014), lana === 'fascia' || lana === 'norvegese' ? S(1.600, 1.614, p[1]) * S(1.73, 1.71, p[1]) : 0); // un dito sotto l'orlo il lobo è ancora tirato in dentro: se no esce attraverso la lana
+  const a = Math.atan2(x, p[2] - .012), t = lana === 'cappellino' || lana === 'tirolese' ? 0 : Math.max(pressione(lana, a, p[1]), pressione(lana, a, p[1] + .014), lana === 'fascia' || lana === 'norvegese' || lana === 'casco' ? S(1.600, 1.614, p[1]) * S(1.73, 1.71, p[1]) : 0); // un dito sotto l'orlo il lobo è ancora tirato in dentro: se no esce attraverso la lana
    if (t) p[0] = Math.sign(p[0]) * (x + (Math.min(x, m - .0015 + (x - m) * .06) - x) * t)
 }
 // Il cranio delle due teste e la prima, su cui sono disegnati i berretti (CRANIO in src/berretti.js), dal centro del berretto: fianco, fronte, nuca, cima.

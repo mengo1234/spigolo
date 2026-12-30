@@ -66,8 +66,12 @@ float ril=0., liscio=0., unghia=0.; vec3 om=pow(vec3(vGOP.y),vec3(.55,1.05,1.2))
 /** La pelle. tinta: colore di fondo; neve: uniforme 0..1. */
 export function pelle(tinta = 0xc49a84, neve = { value: 0 }) {
   const m = new THREE.MeshPhysicalMaterial({ color: tinta, roughness: 0.55, specularIntensity: 0.55, sheen: 0.12, sheenRoughness: 0.5, sheenColor: new THREE.Color(0xff8a66) })
-  return innevabile(m, neve, function pelleMano(q) {
+  m.userData.nuda = true; return innevabile(m, neve, function pelleMano(q) {
     vertici(q); cambia(q, [['#include <common>', '#include <common>\n' + COMUNE], ['#include <color_fragment>', PELLE], ['#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=liscio;'], ['#include <normal_fragment_maps>', RILIEVO],
+      ['#include <aomap_fragment>', `#include <aomap_fragment>
+      #if defined(RIMBALZO) && NUM_DIR_LIGHTS > 0
+      { vec3 su=normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz); reflectedLight.indirectDiffuse += diffuseColor.rgb*RECIPROCAL_PI*directionalLights[0].color*vec3(.86,.85,.84)*max(0.,dot(directionalLights[0].direction,su))*(.5-.5*dot(normal,su))*.95; } // la neve rimanda il sole da sotto, come sul resto del corpo (persone-corpo.js): senza, all'ombra le mani erano grigie e il viso no
+      #endif`],
       ['#include <opaque_fragment>', `{ float vis=max(0.,dot(normal,normalize(vViewPosition))); outgoingLight*=mix(vec3(1.),om,.85); // Il bordo caldo dipende dalla luce ricevuta, anche al buio.
       outgoingLight *= 1. + vec3(.16,.047,.027)*pow(1.-min(vis,1.),2.)*(1.-unghia)*(1.-neveQ); }
 #include <opaque_fragment>`]])

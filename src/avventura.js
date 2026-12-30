@@ -25,11 +25,13 @@ import { Giochi } from './giochi.js'
 import { calma } from './qualita.js'
 import { Guida, Rete } from './guida.js'
 import { Azione } from './azione.js'
+import { campoKrampus, nelVillaggio, SGOMBRI } from './krampus-campo.js'
 import { Animali } from './animali.js'
 import { Urti } from './urti.js'
 import { neveCalpestata } from './neve-calpestata.js'
 import { deviaInPista } from './bambini-salvi.js'
 import { protetto } from './armi.js'
+import { Uccelli } from './uccelli.js'
 import { calca, tempoGioco } from './tempo-gioco.js'
 
 const scarto = (t) => `${t < 0 ? '−' : '+'}${Math.abs(t).toFixed(1).replace('.', ',')}`
@@ -39,17 +41,18 @@ const secondi = (t) => `${t.toFixed(1).replace('.', ',')} s`
 export async function riempiRacines(mondo, mappa, stelleSalvate, uscita) {
   const altezza = (x, z) => mondo.altezza(x, z), quota = (x, z) => mondo.grezza(x, z), piste = mondo.M.piste
   const lontano = (x, z, [a, b], r) => Math.hypot(x - a, z - b) > r
-  const libero = (x, z) => mondo.impianti.every((i) => i.piloni.every((p) => lontano(x, z, [p.x, p.z], 9)) && lontano(x, z, i.valle, 24) && lontano(x, z, i.monte, 24) && i.annessi.every((a) => lontano(x, z, [a.x, a.z], Math.max(a.D.w, a.D.d) / 2 + 6))) && mondo.cannoni.every((c) => c.lista.every((p) => lontano(x, z, [p.x, p.z], 4))) && mondo.M.rifugi.every((r) => lontano(x, z, r.p, r.raggio ?? 16))
+  const libero = (x, z) => !nelVillaggio(x, z) && mondo.impianti.every((i) => i.piloni.every((p) => lontano(x, z, [p.x, p.z], 9)) && lontano(x, z, i.valle, 24) && lontano(x, z, i.monte, 24) && i.annessi.every((a) => lontano(x, z, [a.x, a.z], Math.max(a.D.w, a.D.d) / 2 + 6))) && mondo.cannoni.every((c) => c.lista.every((p) => lontano(x, z, [p.x, p.z], 4))) && mondo.M.rifugi.every((r) => lontano(x, z, r.p, r.raggio ?? 16))
   const giochi = new Giochi(mondo) // percorsi segreti, pedane e cubi: per primi, modellano il terreno
   await calma(); const gare = new GareAperte({ scena: mondo.scena, altezza, piste, quota, libero, cime: mondo.impianti.map((i) => uscita?.(i) ?? i.monte) })
   await calma(); const sorprese = new Sorprese({ scena: mondo.scena, altezza, piste, vicina: (x, z) => mondo.piste.vicina(x, z), coperto: (x, z) => (giochi.percorsi.occupa(x, z) ? 1 : mondo.coperto(x, z)), rifugi: mondo.M.rifugi, libero, evita: gare.lista.map((g) => g.a), centro: mondo.impianti.find((i) => i.nome === 'Saxner')?.monte, salvate: stelleSalvate, alberi: (x0, z0, lato) => mondo.alberiRilevati?.(x0, z0, lato) ?? [] })
+  campoKrampus(mondo, sorprese) // i salti e i muri del villaggio nascosto
   const bosco = mondo.bosco.bind(mondo); mondo.bosco = (x, z, y, margine) => { const v = bosco(x, z, y, margine); return v > 0 && sorprese.corridoio(x, z) ? 0 : v }; mondo.corridoio = (x, z, largo) => sorprese.corridoio(x, z, largo) // davanti ai trampolini si arriva e si atterra
   const intere = discese(piste, quota), nomi = new Set(), rete = new Rete({ piste, impianti: mondo.impianti, quota, uscita })
   const guida = new Guida({ rete, piste: intere.filter((q) => q.nome && q.lunga > 380 && !nomi.has(q.nome) && nomi.add(q.nome)) })
   mondo.mira = (x, z, rotta) => gare.attiva ? gare.mira(x, z, rotta) : giochi.percorsi.mira(x, z, rotta) ?? sorprese.mira(x, z, rotta) ?? guida.mira(x, z, rotta)
   // l'après-ski ai rifugi: segue il mondo aperto a ogni quadro (anche in seggiovia); in pausa non lo chiama nessuno e tace
   await calma(); const festa = new Festa(mondo), aggiorna = mondo.aggiorna.bind(mondo)
-  mondo.aggiorna = (camera, sciatore, t) => { aggiorna(camera, sciatore, t); festa.passo(camera, sciatore); mondo.animali?.disegna(camera, t, sciatore) }
+  mondo.aggiorna = (camera, sciatore, t) => { aggiorna(camera, sciatore, t); festa.passo(camera, sciatore); mondo.animali?.disegna(camera, t, sciatore); mondo.uccelli?.disegna(camera, t, sciatore) }
   const percorsi = intere.filter((q) => q.lunga > 150).map((q) => Object.assign(percorso(q.punti, q.w), { c: q.c, nome: q.nome, punti: q.punti, larghi: q.larghi }))
   // ci si ferma a bordo pista dove spiana: non sui trampolini, sulle partenze, davanti a pupazzi e stazioni
   const evita = [...gare.lista.map((g) => [...g.a, 40]), ...sorprese.rampe.map((r) => [r.x, r.z, 30]), ...sorprese.pupazzi.map((p) => [p.x, p.z, 8])]
@@ -68,11 +71,12 @@ export async function riempiRacines(mondo, mappa, stelleSalvate, uscita) {
   mondo.mezzi = new Mezzi(mondo) // motoslitte e gatti da rubare e guidare: src/guidare.js
   // niente massi addosso alle sorprese, sulle rincorse, sugli atterraggi e sui gatti
   senzaMassi(mondo, [
-    ...festa.posti.map((q) => [q.x, q.z, q.w / 2 + 3]),
+    ...SGOMBRI, ...festa.posti.map((q) => [q.x, q.z, q.w / 2 + 3]),
     ...sorprese.rampe.flatMap((r) => [-32, -26, -20, -14, -8, 0, 9, 18].map((d) => [r.x + r.tx * d, r.z + r.tz * d, d < 0 ? 3.5 : 5])),
     ...[...sorprese.stelle, ...sorprese.pupazzi].map((q) => [q.x, q.z, 4]), ...(sorprese.yeti?.tane ?? []).map((q) => [q.x, q.z, 7]), ...mondo.gatti.map(([x, z]) => [x, z, 6]), ...pista.tutti.map((q) => [q.x, q.z, 3]), ...giochi.percorsi.spazi(),
   ])
   mondo.animali = new Animali(mondo, { libero, occupa: (x, z) => giochi.percorsi.occupa(x, z), feste: festa.posti }) // caprioli, cervi, camosci, lupi…: src/animali.js
+  mondo.uccelli = new Uccelli(mondo, { libero, occupa: (x, z) => giochi.percorsi.occupa(x, z), feste: festa.posti }) // corvi, gipeto, pernici, cince: src/uccelli.js
   // bandierine delle gare sulla cartina
   const c = mappa.base.getContext('2d')
   for (const g of gare.lista) { const [x, y] = mappa.P(g.a); c.fillStyle = '#10233c'; c.fillRect(x - 1.5, y - 16, 3, 18); c.fillStyle = '#d3231f'; c.beginPath(); c.moveTo(x + 1.5, y - 16); c.lineTo(x + 15, y - 11); c.lineTo(x + 1.5, y - 6); c.fill() }
@@ -148,6 +152,7 @@ export function incontri(S, dt, A) {
   VENTO.value += dt; { const v = SOFFIO.value, k = 1 - Math.exp(-dt * 1.8); v.x += (Math.min(1.1, ARIA.brezza ?? 0.3) - v.x) * k; v.y += (Math.min(1, ARIA.qui ?? 0) - v.y) * k }
   tempoGioco(S, dt, A)
   S.R.mondo.animali?.passo(S, dt, A)
+  S.R.mondo.uccelli?.passo(S, dt, A)
   const { gare, sorprese, festa } = S.R.extra
   const corsa = gare.griglia?.g ?? gare.attiva?.g ?? null
   if (S.gente && corsa !== S.chiusa) { // in gara la pista è tua: chi ci scia sopra lascia il posto, chi arriva passa altrove

@@ -106,6 +106,7 @@ export class PresaPaio {
     mira.applyMatrix4(locale).lerp(mano, 1 - peso)
     polo.set(-.5, -1, .5).lerp(u.subVectors(gomito, attacco).normalize(), 1 - peso * (1 - w))
     const { mezzo, fine: pugno } = piega2(attacco, mira, attacco.distanceTo(gomito), gomito.distanceTo(mano), polo)
+    { const g = o.pugno ??= { p: new Vector3() }; g.p.copy(pugno); g.peso = peso; g.quando = o.quandoPresa } // la figura della pista tiene il paio con la stessa mano: gente-impianti.js
     sopra.setFromUnitVectors(u.subVectors(gomito, attacco).normalize(), v.subVectors(mezzo, attacco).normalize())
     sotto.setFromUnitVectors(u.subVectors(mano, gomito).normalize(), v.subVectors(pugno, mezzo).normalize())
 

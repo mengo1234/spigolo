@@ -14,3 +14,34 @@ Mac con scheda vera, media di quattro persone (1280×720, codice 2f3174f9, prima
 **Visto (foto da studio, Linux).** Uomini, donne, bambini, anziani, maestro, camerieri, tirolesi, chi scia, carabinieri, chi gioca: a 1, 3, 8, 15 e 30 m, sole e ombra, sei luci su tre persone, cappelli e caschi, casco perso.
 
 **Non visto.** Niente in partita: lo fa l'unione, come i ms della folla. Il vento c'era già e muove le punte dei tagli nuovi, ma non l'ho guardato in movimento; chi gioca ha i capelli fermi.
+
+## 30 dicembre, notte: le donne da capo
+Fabio ha dato 5 alle donne cucite: parrucche. Rifatte da vicino con la tecnica dei dodici, nastri larghi con la trama `teste/ciocche.png`.
+- `src/chioma-donna.js` fa crescere le ciocche sulla testa vera e sul vestito. Una sola attaccatura per tutti i tagli: peluria, radici a densità crescente, capelli che sulla fronte nascono all'insù. I nomi del guardaroba passano da `TAGLI` a quattordici tagli.
+- `src/chioma-vicina.js` è la maglia: segue testa, collo e petto, prende solo la luce della scena.
+- `strumenti/vedi-chioma.mjs` la guarda col processore in un minuto, senza scheda grafica. È servito più di ogni foto.
+- `prove/chioma-donna.mjs` fa il foglio sul PC, una striscia per donna, salvata subito.
+- Scartato: ciocche che partono verso il basso sulla fronte (una V di ciuffi appiccicati), volume per singola ciocca (corna ai lati della riga), onda fatta prima di lisciare (spariva).
+- Manca: accenderla in partita con i visi vicini, e misurarla.
+
+### 30 dicembre: i capelli tirati non sono più una spazzola
+- La regia, sulle foto dei bambini: capelli tirati indietro come fili corti e dritti in piedi, a puntini. Vero: `raccolta` in `capelli-donne.js` seminava 3400 fili corti e staccati.
+- Ora le ciocche nascono tutte sull'attaccatura (o sulla riga, con le trecce) e scorrono piatte fino all'elastico: larghe, medie, fili sciolti e bordo fine sulla fronte. Ciuffetti liberi alle tempie. Nate a metà testa facevano le tegole.
+- `strumenti/vedi-cucita.mjs` fa vedere una chioma cucita sulla testa vera col solo processore.
+- `VISI_DONNE_PRIMA` nel gioco resta acceso (facce di prima); le mie prove lo spengono con `globalThis.DONNE_NUOVE`.
+- Visto finora solo nell'anteprima: le foto sul PC sono in fila.
+
+### 30 dicembre, mattina: ricci a ciuffi e dirndl
+- Ricci (`riccioli` in `capelli.js`): sottili e raccolti a ciuffi, cima coperta. La coda ora nasce dentro la testa, la peluria della nuca va verso l'elastico (`b2294d1c`).
+- La regia nelle dirndl vuole capelli lunghi, trecce e raccolti morbidi: `dirndlPrima` in `scelta-chioma.js` pesa i tagli di prima, `PESI.dirndl` quelli nuovi. Nessuna coda tirata (`3ba0a20d`).
+- Raccolti morbidi: `raccolta(…, morbido = 1)` ha la riga di lato, i capelli scendono sulle tempie e poi vanno dietro. Scartato: solo più volume senza riga, restava una testa tirata.
+- Col collo delle donne più corto (`8e375fa4`), unito per prova: trecce e lunghi stanno al loro posto e `caduta-chioma` è verde. Le punte dei lunghi arrivano a toccare la spalla.
+- `prove/chioma-lunga.mjs` è rossa da prima: chiama `cuci` senza la forma del corpo.
+
+## Primo gruppo, tirati rifatti, casco delle donne
+- **Primo gruppo** (`a94e8860`, ramo `claude/spigolo-chiome-primo`): ricci, uomini e ragazzi, casco uomo, barbe, coda attaccata alle bambine. Le donne grandi hanno i tagli di main; circa l'1% di vertici cambia per gli aiuti comuni che gente-nuova aveva già toccato. Le bambine si riconoscono da `prima: 2`.
+- **Tirati**: la linea dei capelli legati è `BASSA` in `capelli.js` (circa 12 mm più giù, tempie tonde) e la usano tutti con `lineaDi(nome)`. Il bordo sono 15.000 radici di capelli fini a cavallo della linea. Una ciocca libera sola, da una parte. Davanti all'orecchio la basetta la fa solo la peluria di `filamenti.js`: i fili di `orecchio.js` lì si staccavano a trattini.
+- **Casco delle donne**: `nelColletto()` in `filamenti.js` stringe al collo i capelli sciolti e li ferma dentro il colletto. In pista metà delle donne coi capelli lunghi ha la coda fuori (`chiomaPista`).
+- **Donne da vicino** (`chioma-donna.js`, non ancora nel gioco): tolte le due gobbe ai lati della riga; bordo di capelli fini uno per uno.
+- **Foglio**: `prove/fogli/chiome-donne-sei-tagli.jpg`, sei tagli da vicino e tre cuciti, sul PC. La pagina di prova ha bisogno della nebbia (densità zero): senza, lo shader del viso non compila e le teste spariscono.
+- **Ancora da sistemare**: solco sulla riga di caschetto e ricci; coda delle bambine a denti sulla fronte; buchi sopra l'orecchio e trecce troppo aperte nelle bambine.

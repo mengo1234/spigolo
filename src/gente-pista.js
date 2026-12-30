@@ -8,8 +8,10 @@ import { vivo } from './vivo.js'
 import { qualita } from './qualita.js'
 import * as THREE from 'three'
 import { folla, CADUTA_ALTRI, FERMO } from './folla.js'
+import { ALTRI } from './gente-media.js'
+import { SEGUITE } from './gente-impianti.js'
 import { misuraSagoma, formaSagoma, posaSagoma } from './misure-sagome.js'
-import { gestoLontano } from './cambio-presa.js'
+import { conMani, gestoLontano } from './cambio-presa.js'
 import { CorpiPista } from './corpi-pista.js'
 import { Cervello, CARATTERI, carattereDi } from './cervello.js'
 import { Affollamento, AFFOLLA, via } from './affollamento.js'
@@ -30,7 +32,7 @@ import { avanza, caso, fermo, istante, momento, tecnica, vaga } from './tecnica.
 import { indole } from './persona.js'
 import { bisogni, eAncora, inPosa, linea, panorama, siFerma } from './voglie.js'
 import { parlata } from './parlata.js'
-import { fumetto, gemello } from './fumetto.js' // disegno e posto sullo schermo
+import { fumetto, scrivi, tono } from './fumetto.js' // disegno e posto sullo schermo
 
 const liscio = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }
 const verso = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a))
@@ -78,13 +80,11 @@ let ultime = [] // le cadute appena viste: la prossima sarà un'altra
 const QUANTE_FERMO = Object.keys(FERMO).length, VOGLIO = new Array(QUANTE_FERMO).fill(0)
 
 export { fumetto }
-const FUMETTI = new Map() // le frasi sono poche: una texture per frase, per sempre
-/** Un fumetto sopra la testa di n, per `secondi`, se può parlare adesso (parlata.js). peso: 4 carabinieri · 3 ce l'ha con te · 2 aiuta, risponde · 1 chiacchiera. */
+/** Una frase sopra la testa di n, per `secondi`, se può parlare adesso (parlata.js). peso: 4 carabinieri · 3 ce l'ha con te · 2 aiuta, risponde · 1 chiacchiera. */
 export function dice(n, testo, secondi = 3, alto = 2.35, peso = 2, motivo = '') {
   if (!testo || !parlata.chiede(n, testo, secondi, peso, motivo)) return false
-  let f = FUMETTI.get(testo); if (!f) FUMETTI.set(testo, (f = fumetto(testo)))
-  if (!n.fum) { n.fum = gemello(f); n.g.add(n.fum) }
-  n.fum.material = f.material; n.fum.position.y = alto; n.fum.userData.bocca = Math.max(0.42, alto - 1.65); n.fum.visible = true; n.parla = secondi
+  if (!n.fum) { n.fum = fumetto(); n.fum.userData.di = n; n.g.add(n.fum) }
+  scrivi(n.fum, testo, { nome: n.noto, tono: tono(n, peso), peso }); n.fum.position.y = alto; n.fum.userData.bocca = Math.max(0.42, alto - 1.65); n.fum.visible = true; n.parla = secondi
   vivo.manda('fumetto', { n, testo }); return true
 }
 presta(dice)
@@ -170,7 +170,7 @@ export class AltriSciatori {
     const lod = new THREE.LOD(); maglie.forEach((o, k) => lod.addLevel(o, [0, 16, 60][k])); tronco.add(lod)
     g.add(tronco); g.visible = false; this.scena.add(g)
     const C = this.F.corporatura(i, corpo)
-    this.lista.push(new Scheda({ g, corpo: tronco, maglie, i, taglia: corpo, forma: 'scia', tavola: !!C.tavola, bimbo: !!C.bimbo, donna: !!C.donna, ruolo, stato: 'scia', vivo: false, attivo: true, giu: 0, q: null, pesi: new Float32Array(QUANTE_FERMO), t: 0, ritmo: 0.78 + ((i * 0.618) % 1) * 0.5, conto: 0, grato: 0, x: 0, z: 0, ...altro }))
+    this.lista.push(new Scheda({ g, corpo: tronco, maglie, i, taglia: corpo, forma: 'scia', stoffa: C, tavola: !!C.tavola, bimbo: !!C.bimbo, donna: !!C.donna, ruolo, stato: 'scia', vivo: false, attivo: true, giu: 0, q: null, pesi: new Float32Array(QUANTE_FERMO), t: 0, ritmo: 0.78 + ((i * 0.618) % 1) * 0.5, conto: 0, grato: 0, x: 0, z: 0, ...altro }))
     if (altro?.divisa) { const n = this.lista.at(-1); n.panni = inDivisa(i, altro.divisa); const m = stoffaDivisa(n.panni); for (const o of maglie) o.material = m }
     misuraSagoma(this.lista.at(-1), C)
     return true
@@ -455,7 +455,9 @@ export class AltriSciatori {
       if (!n.giu && !n.tregua && dist < (n.fai === 'seduto' && n.stato === 'fermo' ? 1.15 : 1.45) && Math.abs((d.y ?? n.y) - n.y) < 1.7) colpito = n // anche in volo: dall'altezza dipende dove lo si prende (scontro-conti.js)
     }
     if (this.t > (this.dopoTorto ?? 0)) this.ultimoTorto = null
-    this.corpi.fine(); return colpito
+    for (const s of SEGUITE) s.passo(d.x, d.z)
+    for (const n of ALTRI) { n.lascia ??= (m) => this.corpi.lascia(m); if (n.soloMedia) continue; if (n.vivo) this.corpi.veste(n, n.stoffa, Math.hypot(n.x - d.x, n.z - d.z), dt); else if (n.corpoVero) this.corpi.svesti(n) }
+    this.corpi.conMedie(this.scena, ALTRI.size ? [...this.lista, ...ALTRI] : this.lista, dt); this.corpi.fine(); return colpito
   }
   /** Gli sei finito addosso davvero: lo dice scontro.js quando i corpi si toccano. Un torto per volta. */
   urtato(n) { if (n === this.ultimoTorto) return; this.ultimoTorto = n; this.dopoTorto = this.t + 6; this.torto(n, 'urtato') }
@@ -616,7 +618,7 @@ export class AltriSciatori {
       if (n.spinta && !n.tavola) { const g = Math.sin(this.t * 7 + n.i); altro.condD = Math.max(altro.condD ?? 0, g * 0.5 * n.spinta); altro.condS = Math.max(altro.condS ?? 0, -g * 0.5 * n.spinta); uovo *= 1 - n.spinta } // a passo di pattinaggio, per prendere velocità
       if (n.aiuta > 0 && n.vc < 2 && n.liv > 0) { if (n.vc > 0.35) n.quieto_ = null; const q = n.vc > 0.35 ? 0 : Math.min(1, (this.t - (n.quieto_ ??= this.t)) * 1.1); altro.frenaD = Math.max(0, 1 - n.vc / 2) * (1 - 0.85 * liscio(0, 1, q)); if (!n.tavola) plow = Math.max(plow, 0.55 * liscio(0, 1, q)) } // fermo accanto a chi è caduto: si raddrizza, sci a punta
       uovo = Math.max(0, uovo * (0.55 + 5 * Math.max(0, X.basso)) * (1 - 0.4 * (n.stanco ?? 0))) + uovoPiu; if (n.molla) uovo = Math.max(uovo, n.molla)
-      if (braccia && !n.corpoVero) { const a = 0.5 + 0.5 * vaga(this.t * 6, X.seme); altro.protesta = 0.45 * braccia * a; altro.protestaB = 0.45 * braccia * (1 - a) }
+      if (braccia && !n.corpoVero && !conMani(n)) { const a = 0.5 + 0.5 * vaga(this.t * 6, X.seme); altro.protesta = 0.45 * braccia * a; altro.protestaB = 0.45 * braccia * (1 - a) }
       gestoLontano(n, dist, this.corpi.Q.entra, this.t, altro)
       if (meta) { const p = n.posto; altro[p.lato * specchio > 0 ? 'frenaD' : 'frenaS'] = meta; uovo = 0; punta = 0; plow = n.liv === 0 ? plow : 0 }
       this.muovi(n, c, punta, plow, uovo, altro)

@@ -26,3 +26,34 @@ Hanno già il viso nuovo, perché passano da `persone.js`, `corpi-pista.js` o `c
 
 ## Non visto
 In partita niente: passaggio fra le due teste mentre ci si avvicina, chi parla, gli occhi in movimento.
+
+## 30 dicembre
+- Ogni gruppo ha il suo file (`visi-uomini.js`, `visi-donne.js`, `visi-bambini.js`; istruzioni in `visi-di.js`). Donne e anziani usano anche `visi-adulti.js`.
+- Dentro ci sono i capelli folti e il ramo delle donne.
+- Luce: tolti riflesso della neve e lume di sera messi a mano. Nel mondo aperto li dà già `luce.js`, con ombre e posti veri: contarli due volte accendeva i visi in ombra e di notte.
+- Colbacco di pelo anche in cima e dietro. I peli sono stati spostati dalla fascia, che sta quasi tutta sotto la falda.
+- Da misurare: quante teste da vicino e fin dove (`PARTI=quante`). La fa l'unione.
+
+## 30 dicembre, notte: la biblioteca di teste (voto 5: «la forma, la pelle; i dodici molto meglio»)
+- Dodici teste d'uomo nuove (`strumenti/volti-nuovi/uomini.json`, pacchetto `uomini`, 1,8 MB col campo) accanto alle otto che c'erano. I dodici restano fuori.
+- Prima ognuno era la somma di due o tre teste: veniva un viso medio. Ora ha una testa intera e certe zone (occhi, naso, bocca, orecchie, mento) prese da altre, coi bordi fusi. Una zona presa da un'altra testa lasciava un gradino davanti all'orecchio e fra naso e bocca: `combacia` la sposta intera finché i bordi si toccano (stiramento massimo da 0,57 a 0,41; le teste intere arrivano a 0,31).
+- `aggiusta` controlla nove misure contro le teste vere. Cento uomini: tutti dentro; i due più simili distano 1,05 mm in media quadratica.
+- La pelle da vicino è `pelle-dodici.js`, lo stesso codice dei dodici, con i numeri di ognuno nella trama `viviT` (casella 13). Foto compresse BC7: 2048 punti in Ultra.
+- `prove/luci-visi.mjs … accanto` mette gente comune (`tipo#seme`) e dodici nella stessa scena.
+- Dopo il foglio accanto a Loris (barba rossa 8, biondo 7): spessore delle labbra, larghezza della bocca, sporgenza delle orecchie e guance si scelgono a misura (`misura-teste.mjs`), non a caso. Carnagioni intorno a quella dei dodici. Rosso al bordo dell'ombra dimezzato in `persone-corpo.js` (riga di `gSole`): faceva l'orlo rosso dietro il collo.
+- Attenzione nelle foto: chi non si propone a ogni quadro torna al viso cucito. Nel primo foglio la barba rossa era la testa vera solo nella prima cella.
+
+## 30 dicembre, mattina: il cambio a 4,4 m e gli anziani
+- **Sembravano due persone** più per la pelle che per la forma: sul viso cucito `r8.jpg` portava il naso, la bocca e le pieghe della faccia di partenza, uguali per tutti, e `c8.jpg` una barba rasata dipinta. Ora il viso cucito degli uomini è legato punto per punto alla testa vera (`pari.mjs`, file `pari.json/.bin`), con foto e rilievo neutri (`c8`, `c9`, `r9`). `prove/visi-pari.mjs` misura la distanza zona per zona.
+- **Se cambiano le teste** vanno rifatti `pari.mjs`, `pari-esporta.mjs`, `pari-foto.py`, `pari-vecchi.py`.
+- **Anziani**: rughe, borse e pieghe del viso cucito (r8 e r11) stanno anche su `nonno_n.jpg` e `nonno_c.jpg`. Le occhiaie arancio della foto sono portate alla tinta della guancia. `MEDIE_ANNI` è giusta così: è la guancia, non la mandibola.
+- **Rughe del viso cucito**: per gli uomini con ricetta seguono gli anni della ricetta, come la testa vera. Prima un trentenne poteva averne più di un sessantenne.
+- **Occhi al cambio**: `PARI` in `visi-vicini.js` dice quanto chiudere le palpebre perché l'apertura sia uguale. Si controlla con `prove/due-teste.mjs`.
+- **Le foto le fanno i Mac** (`prove/visi-passanti-fogli.txt`); il PC serve solo ai ms.
+- **Donne**: nel gioco hanno ancora il viso di prima (`VISI_DONNE_PRIMA`).
+- **Occhi**: marroni leggibili, pupilla nera, palpebra più alta. Il puntino del sole mancava perché l'occhio era una palla liscia e il riflesso finiva sotto la palpebra: ora la cornea sporge (`visi-vicini.js`, `d_ * 1.4`).
+- **Iride**: il colore è uno solo, la tinta `P.viso + 2`, portata a una luce giusta da `irideUomo` (`persone-guardaroba.js`). La leggono il viso cucito e la testa vera; le tre foto dell'occhio danno solo il disegno.
+- **Naso**: `mira` (`visi-forme.js`) sceglie larghezza, lunghezza e sporgenza a misura, fra la più piccola e la più grande delle teste vere. `visi-mischiati-conti` stampa le misure.
+- **Attorno all'orecchio** la testa vera degli uomini prende la tinta dei capelli dove le ciocche non arrivano. La zona si misura dall'occhio (`fondo_`), perché le teste degli anziani stanno 3 cm più avanti.
+- **Rughe al sole**: `pari-vecchi.py` scurisce il fondo delle rughe anche in `nonno_c.jpg`.
+- **Resta**: la fronte cucita dei giovani è 15-35% più chiara; l'anello del collo degli anziani nel maglione; tutto visto solo nello studio.

@@ -51,18 +51,18 @@ export const DONNE = [
   { nome: 'sportiva', occhi: .2, taglio: .1, distanza: .1, nasoLargo: 0, gobba: .1, punta: .1, labbra: 0, bocca: .3, zigomi: .6, guancePiene: -.4, mascella: .3, mento: .2, arcate: -.2, lentiggini: .55, trucco: 0, rosso: 0 },
 ]
 /** Sceglie i tratti di una persona. r: un dado suo, così il resto del guardaroba non cambia. */
-export function viso(r, i, { donna, bambino, vecchio, robusto }) {
+export function viso(r, i, { donna, bambino, vecchio, robusto, anni }) {
   const v = { eta: vecchio ? r.fra(.75, 1) : 0 }, b = donna ? DONNE[i % DONNE.length] : null
   for (const k of ['occhi', 'taglio', 'distanza', 'nasoLargo', 'gobba', 'nasoLungo', 'punta', 'labbra', 'bocca', 'zigomi', 'guancePiene', 'mascella', 'mento', 'mentoStretto', 'arcate']) v[k] = bambino ? .30 * r.fra(-1, 1) : (b ? 1.5 * (b[k] ?? 0) : 0) + r.fra(-.2, .2) * (b ? 1 : 2)
   v.lentiggini = bambino ? (r.si(.35) ? r.fra(.4, .9) : 0) : b ? b.lentiggini * r.fra(.8, 1) : r.si(.15) ? .4 : 0; v.trucco = bambino || !b || vecchio ? 0 : b.trucco; v.rosso = b?.rosso ?? 0; v.tipo = b?.nome ?? null
-  if (vecchio) { v.labbra -= .8; v.occhi -= .5; v.nasoLungo += .3 } v.ricetta = ricetta(r, { donna, vecchio, robusto, bambino }); return v
+  if (vecchio) { v.labbra -= .8; v.occhi -= .5; v.nasoLungo += .3 } v.ricetta = ricetta(r, { donna, vecchio, robusto, bambino, anni }); if (bambino) v.lentiggini = v.ricetta.lentiggini ?? v.lentiggini; return v
 }
 const O = [0, 0, 0]
 function macchie(L, k, x, y, z) { for (const [cx, cy, lx, ly, dx, dy, dz, zm] of L) { const zk = zm ? S(zm - 12, zm + 12, z) : 1; if (!zk) continue; const g = k * zk * G(y, cy, ly) * (cx ? G(x, cx, lx) : G(x, 0, lx)); if (Math.abs(g) < 1e-4) continue; O[0] += g * (cx ? dx * S(0, 8, x) : dx * x); O[1] += g * dy; O[2] += g * dz } }
 const SEMPLICI = Object.keys(T).filter((k) => !['donna', 'vecchia', 'uomo', 'occhi'].includes(k))
 /** Sposta un punto della testa a riposo. p in metri, x già positiva. d: quanto è donna, b: quanto è bambino. */
 export function scolpisciViso(p, v, d, b, testa, lato) {
-  if (v.fatto || v.ricetta && sposta(p, v.ricetta, testa, lato)) { if (v.ricetta?.di) DI[v.ricetta.di].ritocca?.(p, v.ricetta, lato); const c = G((p[1] - 1.6) * 1000, -74, 34) * (d && !b ? d : b ? 1.4 : 0); p[0] -= p[0] * .085 * c; if (p[2] > 0) p[2] -= p[2] * .05 * c; return true }
+  if (v.fatto || v.ricetta && sposta(p, v.ricetta, testa, lato)) { if (v.ricetta?.di) DI[v.ricetta.di].ritocca?.(p, v.ricetta, lato); const c = G((p[1] - 1.6) * 1000, -74, 34) * (d && !b ? d * (v.ricetta?.di === 'donne' ? .15 : 1) /* le teste vere di donna hanno già il collo loro */ : b ? 1.4 : 0); p[0] -= p[0] * .085 * c; if (p[2] > 0) p[2] -= p[2] * .05 * c; return true }
   const x = p[0] * 1000, y = (p[1] - 1.6) * 1000, z = p[2] * 1000; if (y < -110 || y > 175) return
   O[0] = O[1] = O[2] = 0
   if (z > -20 && y > -60) {

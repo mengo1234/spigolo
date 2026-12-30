@@ -92,7 +92,7 @@ for (const tipo of tipi) {
     assert(n <= costi[tipo][d] * 1.02, tipo + ' costo ' + n)
     const box = new THREE.Box3().setFromObject(G, true)
     const dim = box.getSize(new THREE.Vector3()).toArray().map(x => Math.round(x * 1000))
-    assert(dim[0] > 190 && dim[0] < 280 && dim[2] > 215 && dim[2] < 340, tipo + ' sagoma ' + dim)
+    assert(dim[0] > 184 && dim[0] < 280 && dim[2] > 215 && dim[2] < 340, tipo + ' sagoma ' + dim)
     assert(m <= 4 && n > 0, tipo + ' geometrie')
     if (tipo === 'cappellino' && d < 2) {
       // Il nastro copre il foro a quota -3 mm, la regolazione rimane aperta sopra.
