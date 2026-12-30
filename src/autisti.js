@@ -7,6 +7,7 @@ import { dice } from './gente-pista.js'
 import { SEDILE } from './gatti.js'
 import { vivo } from './vivo.js'
 import { GuidaAuto } from './guida-auto.js'
+import { affida, congeda } from './gente-affidata.js'
 
 const uno = (l) => l[Math.random() * l.length | 0], CORPI = ['c0', 'c1', 'c2']
 export const FRASI = {
@@ -24,7 +25,7 @@ export class Autisti {
   }
   passo(dt, S, A) {
     const d = S.d; this.G.S = S; this.auto.passo(dt, S, A); for (const q of this.G.lista) if (q.guidato && !q.chi && !q.preso && Math.hypot(d.x - q.x, d.z - q.z) < 110) { this.forze?.prepara?.(); const n = this.nuovo(q); if (n) { q.chi = n; this.G.sveglia(q) } }
-    for (let i = this.lista.length - 1; i >= 0; i--) { const n = this.lista[i], l = Math.hypot(d.x - n.x, d.z - n.z); if (l > (n.fase === 'siede' ? 170 : 130)) { n.g.removeFromParent(); n.q.chi = n.q.chi === n ? null : n.q.chi; this.lista.splice(i, 1); continue } this.muovi(n, dt, d, l, S, A) }
+    for (let i = this.lista.length - 1; i >= 0; i--) { const n = this.lista[i], l = Math.hypot(d.x - n.x, d.z - n.z); if (l > (n.fase === 'siede' ? 170 : 130)) { congeda(n); n.g.removeFromParent(); n.q.chi = n.q.chi === n ? null : n.q.chi; this.lista.splice(i, 1); continue } this.muovi(n, dt, d, l, S, A) }
   }
   muovi(n, dt, d, l, S, A) {
     const q = n.q, T = n.T, G = q.T.di === 'gatto', M = this.G.M; T.fill(0); n.t += dt; if (n.parla > 0 && (n.parla -= dt) <= 0 && n.fum) n.fum.visible = false
@@ -38,6 +39,7 @@ export class Autisti {
       n.g.position.set(x, n.da[2] + (y1 - n.da[2]) * u + 0.5 * Math.sin(Math.PI * u) * (u < 1 ? 1 : 0) + 0.03, z); const verso = Math.atan2(d.x - x, d.z - z), g = Math.atan2(Math.sin(verso - n.yaw), Math.cos(verso - n.yaw)); n.yaw += g * Math.min(1, dt * 4); n.g.quaternion.setFromAxisAngle(new THREE.Vector3(0, 1, 0), n.yaw)
     }
     const f = Math.min(1, dt * 8), w = n.w; for (let i = 0; i < SERVIZIO; i++) w[i] += (T[i] - w[i]) * f; for (const o of n.maglie) { const m = o.morphTargetInfluences; for (let i = 1; i < SERVIZIO; i++) m[i - 1] = w[i] }
+    affida(n, [0, 2, 1][q.id % 3], 'a', () => ({ ...O.vestito(q.id * 5 + (G ? 2 : 11)), fantasia: 0 })); let su = n.g; while (su.parent && su.visible) su = su.parent; n.vivo = !!su.isScene && su.visible; (n.dove ??= new THREE.Vector3()).setFromMatrixPosition(n.g.matrixWorld) // seduto sta dentro il mezzo: il posto nel mondo si legge da lì
   }
   /** Giù di lì: un salto di lato, dalla parte opposta a chi arriva. */
   scaccia(q, lato) {

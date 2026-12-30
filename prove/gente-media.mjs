@@ -36,6 +36,11 @@ for (const giro of [0, 1, 2, 3]) { const t0 = performance.now(); let k = 0; for 
     }
     console.log(n.i, fps + ' fps', cambi.join(' · '), '· scoperti', fuori, '· passo medio', (tremi / tanti).toFixed(1), 'mm, il più grande', salto.toFixed(1), dove); if (fuori || salto * fps > 4000) { console.log('▪ ROSSO: scatto o persona scoperta'); process.exitCode = 1 }
   } console.log('media e vero durante lo scambio, distanza peggiore', peggio.toFixed(3), 'mm'); if (peggio > .5) process.exitCode = 1 }
+// chi non è ancora comparso si cuce prima: quando arriva la figura leggera non si vede nemmeno per un quadro. Chi non è inquadrato cambia di colpo.
+{ const n = L[0], m = L[1], lod = n.maglie[0].parent, prima = M.libere.length; for (const q of [n, m]) { C.svesti(q); M.togli(q) } M.occhio.c = null; n.vivo = false; m.vivo = true
+  C.conMedie(scena, [n, m], .016); await M.lavoro; const primaChiSiVede = !!m.media && !n.media; C.conMedie(scena, [n, m], .016); await M.lavoro; const cucito = !!n.media; C.conMedie(scena, [n, m], .016); n.vivo = true; lod.visible = true; C.conMedie(scena, [n, m], .016); const pulito = !lod.visible && n.media?.cop === 2
+  M.togli(m); await M.cuoci(m); m.g.position.set(0, 0, 500); m.g.updateMatrixWorld(true); const cam = new THREE.PerspectiveCamera(50, 1, .1, 100); cam.updateMatrixWorld(true); M.occhio.c = cam; M.occhio.pv.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); C.conMedie(scena, [m], .016); const colpo = !m.maglie[0].parent.visible; M.occhio.c = null
+  console.log('prima chi si vede', primaChiSiVede, '· cucito prima di comparire', cucito, '· nasce già media', pulito, '· fuori quadro cambia di colpo', colpo, '· caselle', prima, M.libere.length); if (!(primaChiSiVede && cucito && pulito && colpo)) { console.log('▪ ROSSO: la figura leggera si vede'); process.exitCode = 1 } }
 // cambiando qualità la figura media se ne va: ognuno riprende la leggera, e tutte le caselle tornano libere
 for (const n of L) { n.maglie[0].parent ??= { visible: true }; n.maglie[0].parent.visible = false } C.Q.medie = false; C.conMedie(scena, L, .016)
 const sparite = L.filter((n) => n.media || !n.maglie[0].parent.visible).length; console.log('sparite cambiando qualità', sparite, '· caselle libere', M.libere.length); if (sparite || M.libere.length !== MEDIA.posti) process.exitCode = 1

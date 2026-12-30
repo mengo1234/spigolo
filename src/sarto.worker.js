@@ -3,24 +3,35 @@ import { carica, caricaCorpi, cartella, cassetti, cuciPiano, quanti } from './pe
 import { FOLTO } from './chiome.js'
 import { fasceDi } from './ordine-triangoli.js'
 import { involucro } from './gusci.js'
+import { affilaLontane, conLontane } from './fasce-lontane.js'
 import { caricaForme, cuciViso } from './visi-cuce.js'
 
 const PASSI = { corpi: () => caricaCorpi().then(() => true), vestiti: () => carica({ capi: [] }).then(() => cassetti.vestiti), scoperti: () => carica().then(() => cassetti.scoperti) }
 /** Una maglia. La foggia di un capo è una funzione e non passa: qui si annotano i punti com'erano prima, e la dà chi ha chiesto. */
-function cuce({ persone, livello, folto }) {
+async function cuce({ persone, livello, folto, lontane }) {
   FOLTO.k = folto; const fogge = [], P = persone.map((p) => ({ ...p, capi: p.capi.map((c) => (c.foggiato ? { ...c, foggia: null } : c)) }))
   P.forEach((p, a) => p.capi.forEach((c, b) => { if (c.foggiato) { const punti = []; c.foggia = (q) => { punti.push(q[0], q[1], q[2]) }; fogge.push({ a, b, punti, c }) } }))
-  const f = cuciPiano(P, livello); let r; do r = f.next(); while (!r.done)
+  const f = cuciPiano(P, livello); let r, t0 = performance.now(); do { r = f.next(); if (performance.now() - t0 > 12) { await respiro(); await teste(); t0 = performance.now() } } while (!r.done)
   let v = 0; for (const p of P) for (const c of p.capi) { const g = fogge.find((q) => q.c === c); if (g) g.da = v; v += quanti(c, livello) }
-  const g = r.value, A = g.attributes, m = { pos: A.position.array, nor: A.normal.array, chi: A.chi.array, uv: A.uvp.array, oss: A.ossa4.array, pes: A.pesi4.array, idx: g.index.array }
+  const g = lontane ? conLontane(r.value, livello) : r.value, A = g.attributes, m = { pos: A.position.array, nor: A.normal.array, chi: A.chi.array, uv: A.uvp.array, oss: A.ossa4.array, pes: A.pesi4.array, idx: g.index.array }
   const porta = Object.values(m).map((q) => q.buffer); m.fasce = fasceDi(g)
   return [{ m, fogge: fogge.map(({ a, b, da, punti }) => ({ a, b, da, punti: new Float64Array(punti) })) }, porta]
 }
 /** La testa da vicino di una persona (visi-vicini.js). */
 async function viso_(come) { const F = await caricaForme(), g = cuciViso(F, come); let r; do r = g.next(); while (!r.done); return [r.value, [r.value.pos.buffer, r.value.nor.buffer]] }
-onmessage = async ({ data: { id, passo, lavoro, forma, dove, viso } }) => {
-  if (dove) return cartella(dove)
+// Una testa sono 35 millesimi, un corpo da vicino più di un secondo: chi guarda da vicino vede la testa, quindi le teste passano davanti a tutto, anche a metà di un corpo. Il resto va in ordine d'arrivo, uno alla volta.
+const visi = [], coda = [], canale = new MessageChannel(); let lavora = false, sveglia = null
+canale.port1.onmessage = () => sveglia?.()
+const respiro = () => new Promise((si) => { sveglia = si; canale.port2.postMessage(0) })
+const teste = async () => { while (visi.length) await fa(visi.shift()) }
+onmessage = async ({ data }) => {
+  if (data.dove) { cartella(data.dove); return }
+  (data.viso ? visi : coda).push(data); if (lavora) return; lavora = true
+  while (visi.length || coda.length) { await teste(); if (coda.length) await fa(coda.shift()) } lavora = false
+}
+async function fa({ id, passo, lavoro, forma, viso }) {
   try {
+    if (lavoro?.lontane) await affilaLontane()
     if (lavoro || viso) await caricaCorpi() // il filo principale può averli già e chiedere una maglia prima che siano arrivati qui: senza aspettare il lavoro tornava di là
-    const [esito, porta] = viso ? await viso_(viso) : passo ? [await PASSI[passo](), []] : forma ? [involucro(forma.T, forma.come), []] : cuce(lavoro); postMessage({ id, esito }, porta) } catch (e) { postMessage({ id, errore: String(e?.stack ?? e) }) }
+    const [esito, porta] = viso ? await viso_(viso) : passo ? [await PASSI[passo](), []] : forma ? [involucro(forma.T, forma.come), []] : await cuce(lavoro); postMessage({ id, esito }, porta) } catch (e) { postMessage({ id, errore: String(e?.stack ?? e) }) }
 }
