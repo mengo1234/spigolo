@@ -148,7 +148,7 @@ function fette(H, material, G, passo = 6) {
   const g = new THREE.Group(), P = H.attributes.position, I = H.index.array, A = G.posto(G.da), B = G.posto(G.a), L = hypot(B.x - A.x, B.z - A.z), dx = (B.x - A.x) / L, dz = (B.z - A.z) / L, n = max(1, round(L / passo)), F = Array.from({ length: n }, () => []); g.material = material; g.matrixAutoUpdate = false
   for (let t = 0; t < I.length; t += 3) { let u = 0; for (let k = 0; k < 3; k++) u += (P.getX(I[t + k]) - A.x) * dx + (P.getZ(I[t + k]) - A.z) * dz; F[lim(floor(u / 3 / L * n), 0, n - 1)].push(I[t], I[t + 1], I[t + 2]) }
   for (const f of F) { if (!f.length) continue; const h = new THREE.BufferGeometry(), b = new THREE.Box3(), v = new THREE.Vector3(); for (const [k, a] of Object.entries(H.attributes)) h.setAttribute(k, a); h.setIndex(f); for (const i of f) b.expandByPoint(v.fromBufferAttribute(P, i)); h.boundingBox = b; h.boundingSphere = b.getBoundingSphere(new THREE.Sphere()); const m = new THREE.Mesh(h, material); m.matrixAutoUpdate = false; g.add(m) }
-  g.prima = -200; g.ordina = (c) => { for (const m of g.children) m.renderOrder = g.prima + min(0.9, 0.001 * m.geometry.boundingSphere.center.distanceTo(c)) } // prima di tutto il resto: bosco e pendii dietro il ghiaccio non si colorano
+  g.prima = -20; g.ordina = (c) => { for (const m of g.children) m.renderOrder = g.prima + min(0.9, 0.001 * m.geometry.boundingSphere.center.distanceTo(c)) } // dopo i solchi degli sci (da -31 a -26: se no bucano il pavimento), prima di bosco e pendii: quello che sta dietro il ghiaccio non si colora
   return g
 }
 
