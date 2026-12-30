@@ -165,7 +165,7 @@ export class Regolatore {
     }
     if (Q.length < 24) return this.tacca
     // ───── i fotogrammi
-    const m = mediana(Q.slice(-24)), B = this.prova ? Math.min(this.bersaglio, this.prova.ms ?? 99) : this.bersaglio // un'immagine più ricca non deve costare il passo che si aveva
+    const m = mediana(Q.slice(-24)), B = this.telefono && this.prova ? Math.min(this.bersaglio, this.prova.ms ?? 99) : this.bersaglio /* sul telefono un'immagine più ricca non deve costare il passo che si aveva */
     if (m > B * 1.24) { this.scendi(m > B * 2.4 ? 3 : m > B * 1.6 ? 2 : 1, 'fotogrammi'); return this.tacca }
     this.stabile += dt
     if (this.prova && this.stabile > 8) { this.attesa.delete(this.prova.a); this.prova = null } // la salita ha retto
