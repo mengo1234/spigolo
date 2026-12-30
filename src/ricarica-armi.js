@@ -8,6 +8,7 @@ export const RICARICHE = {
   pistola: A_CARICATORE(1),
   biathlon: A_CARICATORE(1.25, 'otturatore', 'D'), // la leva sta a destra: la tira la destra
   mitraglietta: A_CARICATORE(1.1),
+  cecchino: A_CARICATORE(1.4, 'otturatore', 'D'),
   caccia: { prima: [m('apre', .3, 'otturatore', 'D')], giro: [m('prende', .34, 'munizione'), m('infila', .26, 'munizione')], fine: [m('chiude', .32, 'otturatore', 'D'), m('torna', .22, null)] },
   pompa: { prima: [], giro: [m('prende', .32, 'munizione'), m('infila', .28, 'munizione')], vuota: [m('arma', .42, 'pompa')], fine: [m('torna', .2, null)] },
   doppietta: { prima: [m('apre', .34, 'canne', 'D'), m('butta', .2, 'munizione'), m('prende', .42, 'munizione'), m('infila', .36, 'munizione')], fine: [m('chiude', .26, 'canne', 'D'), m('torna', .2, null)] },
@@ -29,5 +30,5 @@ export const cominciati = (S, prima, ora) => S.momenti.filter((x) => x.t > prima
 /** Quante munizioni sono davvero dentro a t secondi: una botta a metà lascia solo quelle già infilate. */
 export function dentro(S, t, mancano) { const e = 1e-9; return S.unoAllaVolta ? S.momenti.filter((x) => x.nome === 'infila' && t + e >= x.t + x.dura).length : t + e >= S.carica.t + S.carica.dura ? mancano : 0 }
 /** Quello che si fa fra un colpo e l'altro, con l'arma ancora alla spalla. Comincia da: secondi dopo lo sparo. Il suono lo fa partire SuoniAzione.sparo con gli stessi tempi (CICLO in armi-suoni.js): prove/ricarica-armi.mjs controlla che restino uguali. */
-export const CICLI = { pompa: [.2, [m('arma', .42, 'pompa')]], caccia: [.26, [m('apre', .31, 'otturatore', 'D'), m('chiude', .31, 'otturatore', 'D')]], biathlon: [.1, [m('arma', .3, 'otturatore', 'D')]] }
+export const CICLI = { cecchino: [.55, [m('apre', .48, 'otturatore', 'D'), m('chiude', .47, 'otturatore', 'D')]], pompa: [.2, [m('arma', .42, 'pompa')]], caccia: [.26, [m('apre', .31, 'otturatore', 'D'), m('chiude', .31, 'otturatore', 'D')]], biathlon: [.1, [m('arma', .3, 'otturatore', 'D')]] }
 export function ciclo(id) { const C = CICLI[id]; if (!C) return null; let t = C[0]; const momenti = C[1].map((x) => { const q = { ...x, t }; t += x.dura; return q }); return { id, momenti, durata: t, unoAllaVolta: false, carica: null, ciclo: true } }

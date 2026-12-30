@@ -10,6 +10,7 @@ import { drappi as stoffe } from './bandiere.js'
 import { DINTORNI, muratura, vetri, stampe, orme, pesta, fumo, insegne, foglioArrivato, TEMPO, pronti, scalda } from './disegni.js'
 import { ADESSO, fissa, quandoSiSa } from './edifici-livelli.js'
 import { inverno, compilaPrima } from './ombre.js'
+import { conMagri } from './magri.js'
 import { LUCE } from './luce.js'
 import { inPari } from './anticipo.js'
 import { folla, genteViva } from './folla.js'
@@ -25,21 +26,28 @@ export const materiale = (tipo) => (veri[tipo] ??= (pronti(), FAI[tipo]()))
 // ───────── Il lavoratore
 let operaio, conto = 0
 const attese = new Map()
+function risposta({ data: d }) {
+  if (d.che === 'trama') return void accoda(() => foglioArrivato(d.k, d.c, d.r))
+  if (d.che === 'errore') console.warn('[fabbrica]', d.testo)
+  const f = attese.get(d.id + (d.che === 'errore' ? 'monta' : d.che)) ?? attese.get(d.id + 'fini'); if (f) f(d.che === 'errore' ? null : d)
+}
+/** Il villaggio dei Krampus ha un lavoratore suo, che dopo si congeda: prepara anche le copie leggere, e le case non devono aspettarlo. */
+const diKrampus = []
+const aParte = () => { // due insieme dove i processori bastano: un villaggio intero è mezzo minuto di conti
+  const n = ((k) => (k > 12 ? 3 : k > 6 ? 2 : 1))(navigator.hardwareConcurrency ?? 4); if (diKrampus.length < n) { const w = new Worker(new URL('./krampus.worker.js', import.meta.url), { type: 'module' }); w.onmessage = risposta; w.onerror = (e) => { console.warn('[krampus]', e.message); for (const f of [...attese.values()]) f(null) }; diKrampus.push(w); return w }
+  diKrampus.push(diKrampus.shift()); return diKrampus.at(-1) }
+export const congeda = () => { for (const w of diKrampus) w.terminate(); diKrampus.length = 0 }
 function chiama() {
   if (operaio !== undefined) return operaio
   try {
     operaio = new Worker(new URL('./fabbrica.worker.js', import.meta.url), { type: 'module' })
-    operaio.onmessage = ({ data: d }) => {
-      if (d.che === 'trama') return void accoda(() => foglioArrivato(d.k, d.c, d.r))
-      if (d.che === 'errore') console.warn('[fabbrica]', d.testo)
-      const f = attese.get(d.id + (d.che === 'errore' ? 'monta' : d.che)) ?? attese.get(d.id + 'fini'); if (f) f(d.che === 'errore' ? null : d)
-    }
+    operaio.onmessage = risposta
     operaio.onerror = (e) => { console.warn('[fabbrica]', e.message); operaio = null; for (const f of [...attese.values()]) f(null) }
     const lato = fissa(); operaio.postMessage({ che: 'trame', dove: new URL(lato > 1024 ? 'muri/2k/' : 'muri/', document.baseURI).href, lato })
   } catch { operaio = null }
   return operaio
 }
-const chiedi = (m) => new Promise((fine) => { const k = m.id + m.che; attese.set(k, (d) => { attese.delete(k); fine(d) }); if (chiama()) operaio.postMessage(m); else attese.get(k)(null) })
+const chiedi = (m) => new Promise((fine) => { const k = m.id + m.che; attese.set(k, (d) => { attese.delete(k); fine(d) }); if (chiama()) (m.lavoro?.tipo === 'krampus' ? aParte() : operaio).postMessage(m); else attese.get(k)(null) })
 if (typeof document !== 'undefined') quandoSiSa(() => { scalda(); chiama() }) // i disegni e le trame si preparano mentre si guarda la schermata di casa
 
 // Quello che resta da fare nella pagina, un pezzetto per volta fra un fotogramma e l'altro
@@ -55,16 +63,18 @@ globalThis.__fabbrica = { finito, passi: passiFatti, livello: ADESSO }
 // ───────── Le maglie
 const passa = () => { TEMPO.value = (performance.now() / 1000) % 3600 }
 /** Da numeri stretti a geometria. */
-function geometria({ p, n, u, c, s, i }) {
+function geometria({ p, n, u, c, s, i, magri }) {
   const g = new THREE.BufferGeometry(), S = new THREE.InterleavedBuffer(s, 4)
   g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.BufferAttribute(n, 4, true)); g.setAttribute('uv', new THREE.BufferAttribute(u, 2)); g.setAttribute('color', new THREE.BufferAttribute(c, 4, true))
-  g.setAttribute('strato', new THREE.InterleavedBufferAttribute(S, 1, 0)); g.setAttribute('ao', new THREE.InterleavedBufferAttribute(S, 1, 1, true)); g.setIndex(new THREE.BufferAttribute(i, 1)); return g
+  g.setAttribute('strato', new THREE.InterleavedBufferAttribute(S, 1, 0)); g.setAttribute('ao', new THREE.InterleavedBufferAttribute(S, 1, 1, true)); g.setIndex(new THREE.BufferAttribute(i, 1)); return conMagri(g, magri)
 }
 /** La base subito, com'è uscita dal cantiere: senza ombra negli angoli, che arriva dopo. */
 function sciolta(v) {
   const g = new THREE.BufferGeometry(), B = new THREE.InterleavedBuffer(v, 13)
   for (const [n, q, da] of [['position', 3, 0], ['normal', 3, 3], ['uv', 2, 6], ['color', 4, 8], ['strato', 1, 12]]) g.setAttribute(n, new THREE.InterleavedBufferAttribute(B, q, da)); return g
 }
+/** Il materiale di un tipo di pezzo finito e cosa fare prima di disegnarlo: per il villaggio dei Krampus visto da lontano (krampus-lontano.js). */
+export const vestito = (tipo) => [inverno(materiale(tipo), true), tipo === 'muratura' ? passa : null]
 function maglia(m, g, ao) {
   const mat = materiale(m.tipo), o = new THREE.Mesh(g, inverno(mat, ao)); o.castShadow = m.ombra; o.receiveShadow = true; o.userData.gruppo = m.g; o.userData.tipo = m.tipo; if (m.tipo === 'muratura') o.onBeforeRender = passa; if (m.tipo === 'vetro') { o.onBeforeRender = specchia; o.userData.vetro = true } return o
 }
@@ -124,7 +134,7 @@ class Edificio {
     attesa.then((e) => { if (!e) return; const vecchie = this.basi; this.basi = []; const nuove = e.dati.maglie.map((m) => () => { this.metti(m).visible = false }); for (const f of nuove) accoda(f); accoda(() => { if (this.buttato) return; for (const o of vecchie) { this.R.remove(o); o.geometry.dispose() } for (const o of this.basi) o.visible = true; this.finita(e.dati); this.prima = null }) })
     return this.R
   }
-  metti(m) { const o = maglia(m, geometria(m), true); this.basi.push(o); this.R.add(o); return o }
+  metti(m) { const o = maglia(m, geometria(m), true); if (m.parti) { o.userData.parti = m.parti; o.userData.lontana = m.lontana } this.basi.push(o); this.R.add(o); return o }
   finita({ box }) { this.box = box; EDIFICI.add(this) }
   /** Da lontano spariscono telai, ghiaccioli, tazze e tavoli: a quella distanza sono meno di un punto. Da vicino (x, z nel mondo) si accendono i pezzi veri. */
   distanza(d, x, z) {

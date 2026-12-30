@@ -1,6 +1,6 @@
 // I capelli attorno all'orecchio, da vicino: basetta, arco sopra il padiglione e bordo dietro, piantati sulla pelle vera.
 // Il cranio liscio su cui si pettinano i tagli lì non arriva e restava la tinta dipinta. Corti: scendono e sfumano. Raccolti: passano sopra l'orecchio e vanno verso l'elastico.
-import { attaccatura, stempioDi } from './capelli.js'
+import { attaccatura, lineaDi } from './capelli.js'
 import { CORTI } from './tagli-corti.js'
 import { FOLTO, pienezza } from './chiome.js'
 const lim = (x, a, b) => Math.min(b, Math.max(a, x)), S = (a, b, x) => { const t = lim((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) }, mis = (a, b, t) => a + (b - a) * t
@@ -17,10 +17,10 @@ function scavalca(q, t, testa, i) { const z = q[2], pav = mis(1.655, CIMA[testa]
 const entra = (q, testa) => { const M = testa === 'maestro', a = Math.abs(q[0]); return q[1] < CIMA[testa] - .003 && a > (M ? .0785 : .0835) && a < .100 && ((q[1] - (M ? 1.683 : 1.670)) / .024) ** 2 + ((q[2] - (M ? .008 : 0)) / .018) ** 2 < 1 }
 
 export function* attornoOrecchio(N, nome, testa, seme, sullaPelle, peli) {
-  const T = TIRATI[nome], st = stempioDi(nome), tetto = nome === 'sottoCasco' ? 1.690 : nome === 'corona' ? 1.728 : 1.738
+  const T = TIRATI[nome], st = lineaDi(nome), tetto = nome === 'sottoCasco' ? 1.690 : nome === 'corona' ? 1.728 : 1.738
   const d = (p) => p[1] - attaccatura(gradi(p), st)
   // quanto è fitto: pieno un centimetro dentro la linea, rado sul bordo; i raccolti hanno anche la peluria della fronte
-  const dove = (p, n) => { const a = gradi(p), q = d(p); if (q < -.003 || p[1] > tetto || p[1] < 1.60 || Math.abs(p[0]) > .0905 || nome === 'sottoCasco' && Math.abs(p[0]) < .058 || n[0] * p[0] < -.0001) return 0; if (a < 47) return T && q < .013 ? .8 * S(-.003, .004, q) : 0; if (a > 128) return 0; return S(-.0035, .0045, q) * S(tetto, tetto - .012, p[1]) * S(128, 116, a) * (T && p[2] < -.02 ? .5 : 1) }
+  const dove = (p, n) => { const a = gradi(p), q = d(p); if (q < -.003 || p[1] > tetto || p[1] < 1.60 || Math.abs(p[0]) > .0905 || nome === 'sottoCasco' && Math.abs(p[0]) < .058 || n[0] * p[0] < -.0001 || T && p[2] > .012 && p[1] < 1.699 /* la basetta la fa la peluria di filamenti.js: da qui i fili si staccavano a trattini */) return 0; if (a < 47) return T && q < .013 ? .8 * S(-.003, .004, q) : 0; if (a > 128) return 0; return S(-.0035, .0045, q) * S(tetto, tetto - .012, p[1]) * S(128, 116, a) * (T && p[2] < -.02 ? .5 : 1) }
   const radici = yield* sullaPelle(testa, Math.round(2500 * FOLTO.k), dove, seme + 5), dentro = (p) => S(-.002, .010, d(p))
   const giu = (p, n, i) => [Math.sign(p[0]) * .10, -1, mis(-.55, -.12, S(.018, .034, p[2])) + .42 * (caso(i, 2) - .5) + .18 * Math.sin(p[2] * 160 + p[1] * 90 + seme)]
   const via = T && ((p, n, i) => { const t = T(Math.sign(p[0])), l = Math.hypot(t[0] - p[0], t[1] - p[1], t[2] - p[2]) || 1, sopra = S(-.012, .006, p[2]) * S(1.722, 1.700, p[1]) * S(.05, .066, Math.abs(p[0])), v = [0, 1, 2].map((k) => (t[k] - p[k]) / l); return [mis(v[0], 0, sopra), mis(v[1] + .10, mis(.10, .85, S(.018, .036, p[2]) * S(1.705, 1.680, p[1])), sopra) + .14 * (caso(i, 2) - .5), mis(v[2], -1, sopra)] })

@@ -1,7 +1,7 @@
-# python rughe.py f001|m002 uscita forza   dalla cartella di lavoro di LEGGIMI.md: la pelle di chi ha gli anni. Le rughe stanno nel rilievo: il fondo e' appena piu' caldo e scuro, non una riga dipinta.
+# python rughe.py f001|m002 uscita forza [seme]   dalla cartella di lavoro di LEGGIMI.md: la pelle di chi ha gli anni. Le rughe stanno nel rilievo: il fondo e' appena piu' caldo e scuro, non una riga dipinta.
 # Rilievo in centesimi di millimetro: ogni solco ha il fondo stretto e le due spalle che salgono piano, si spezza e si incrocia con gli altri. Poi grana sottile e floscia, macchie chiare e scure, qualche vena.
 import numpy as np,sys; from PIL import Image; from scipy.ndimage import gaussian_filter as gf, map_coordinates as mc
-chi,usc,F=sys.argv[1],sys.argv[2],float(sys.argv[3]); S=2048; k=S/1100; r=np.random.default_rng(17 if chi=='f001' else 23); X=(np.asarray(Image.open(f'pulite/{chi}_c.jpg'),float)/255)**2.2; N=np.asarray(Image.open(f'pulite/{chi}_n.jpg'),float)/127.5-1; H=np.zeros((S,S)); yy,xx=np.mgrid[:S,:S]; U=xx/k; V=yy/k
+chi,usc,F=sys.argv[1],sys.argv[2],float(sys.argv[3]); S=2048; k=S/1100; r=np.random.default_rng(int(sys.argv[4]) if len(sys.argv)>4 else 17 if chi=='f001' else 23); X=(np.asarray(Image.open(f'pulite/{chi}_c.jpg'),float)/255)**2.2; N=np.asarray(Image.open(f'pulite/{chi}_n.jpg'),float)/127.5-1; H=np.zeros((S,S)); yy,xx=np.mgrid[:S,:S]; U=xx/k; V=yy/k
 def linea(P,larga,fonda,trema=1.,due=True,spezza=.35):
     for s in ((1,-1) if due else (1,)):
         P_=np.array(P,float); n=max(60,int(np.hypot(*np.diff(P_,axis=0).T).sum()*k/1.5)); t=np.linspace(0,1,len(P_)); u=np.linspace(0,1,n); x=np.interp(u,t,P_[:,0]); y=np.interp(u,t,P_[:,1]); g=max(2,n/22); x=gf(x,g,mode='nearest'); y=gf(y,g,mode='nearest')

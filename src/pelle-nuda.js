@@ -9,8 +9,10 @@ vec3 grana(vec2 q){ vec2 a = q * vec2(.80, 4.6) + .13, du = dFdx(q), dv = dFdy(q
 // Chi è a mollo (casella 53: altezza dell'acqua, e se c'è). h = metri sopra l'acqua. La pelle bagnata è più scura e lucida, con gocce ferme e gocce che colano; vicino all'acqua ci ballano i riflessi del sole
 // q: metri sulla pelle; giu: verso in cui q.y scende. Dettagli spenti con la distanza, senza derivate
 float rete_(vec2 p){ float a = onde(p + vec2(ora * .55, -ora * .32)), b = onde(p * 1.37 + vec2(-ora * .42, ora * .47) + 9.); return pow(clamp(1. - abs(a - b) * 2.3, 0., 1.), 1.7); }
+// Chiamata da dentro pelleNuda faceva cadere il compilatore di Windows (pila finita, anche con gli 8 MB di Chrome): pelle, costume e mani segnano qui q, giu (0: niente) e stoffa, e il corpo la chiama una volta, dopo
+vec4 gBagna = vec4(0.);
 void bagnata(inout vec3 col, float lont, vec2 q, float giu, float stoffa){
-  vec4 ac = grezza(53.); if (ac.g < .5 || grezza(54.).a < .5) return;
+  vec4 ac = grezza(53.); if (ac.g > .5 && grezza(54.).a > .5) { // niente «return» qui: dentro il programma vero il compilatore di Windows si arrendeva senza dirlo, e la gente restava senza il suo programma
   float h = vAlt - ac.r * 2., vic = 1. - smoothstep(2.5, 6., lont), m = onde(q * vec2(46., 15.)), u = mix(.42, 1., 1. - smoothstep(.06, .42, h + (m - .5) * .22));
   col = mix(col, col * (stoffa > .5 ? vec3(.62, .64, .67) : vec3(.84, .77, .74)), u); gRuvido = mix(gRuvido, (stoffa > .5 ? .36 : .20) + .16 * onde(q * 90.), u);
   if (vic > .01) { float alt = 0., om = 0.;
@@ -20,7 +22,7 @@ void bagnata(inout vec3 col, float lont, vec2 q, float giu, float stoffa){
       float testa = exp(-pow(x / .085, 2.) - pow((te - .03) / .016, 2.)), coda = exp(-pow(x / .05, 2.)) * smoothstep(.02, .05, te) * smoothstep(.62, .06, te); alt += si * (testa * .0014 + coda * .0005); om += si * coda * .25; }
     gAlt += alt * vic * mix(1., .25, stoffa) * smoothstep(-.004, .004, h); col *= 1. - .22 * min(om, 1.) * vic * (1. - stoffa); }
   float orlo = exp(-pow((h - .003) / .0045, 2.)); col *= 1. + .35 * orlo - .28 * smoothstep(.0, -.03, h); gRuvido = mix(gRuvido, .08, orlo); // il filo d'acqua che sale sulla pelle
-  vec2 rq = vRest.xy * vec2(62., 44.) + vRest.z * 38.; float ri = rete_(rq + 1.6 * vec2(onde(rq * .35 + ora * .3), onde(rq * .35 - ora * .26 + 5.))); col *= 1. + .26 * ri * smoothstep(.24, .02, h) * smoothstep(-.01, .02, h) * (1. - .6 * smoothstep(5., 16., lont)); // la rete di luce rimandata dall'acqua
+  vec2 rq = vRest.xy * vec2(62., 44.) + vRest.z * 38.; float ri = rete_(rq + 1.6 * vec2(onde(rq * .35 + ora * .3), onde(rq * .35 - ora * .26 + 5.))); col *= 1. + .26 * ri * smoothstep(.24, .02, h) * smoothstep(-.01, .02, h) * (1. - .6 * smoothstep(5., 16., lont)); } // la rete di luce rimandata dall'acqua
 }
 // la stoffa vera del due pezzi (costume.js): nella prima coordinata c'è la distanza dall'orlo. Maglina a coste sottili, orlo rivoltato con la doppia cucitura, righe da marinaio
 void stoffaBagno(inout vec3 col, float lont){
@@ -31,7 +33,7 @@ void stoffaBagno(inout vec3 col, float lont){
   float w = max(fwidth(d), .00012), o = smoothstep(.0068 + w, .0068 - w, d) * (spalla ? 0. : 1.); col = mix(col, c1 * .94, o); gAlt += .0005 * smoothstep(.0070, .0058, d) * (spalla ? 0. : 1.); // l'orlo doppio
   float vc = 1. - smoothstep(.0002, .0007, fwidth(d)), pu = step(.32, fract((an + y) * 1000. / 2.6)) * vc; if (!spalla) { float f1 = smoothstep(.00038, .00018, abs(d - .0052)), f2 = smoothstep(.00038, .00018, abs(d - .0036)); col = mix(col, min(vec3(1.), c1 * 1.25 + .03), max(f1, f2) * pu * .8); gAlt -= max(f1, f2) * .00016 * vc; col *= 1. - .28 * smoothstep(.0009, .0, abs(d - .0070)); }
   float gr = (onde(vec2(an * 34., y * 120.)) - .5) * smoothstep(.030, .008, d) * (spalla ? 0. : 1.); gAlt += gr * .0007; col *= 1. + gr * .10; // l'elastico arriccia appena vicino all'orlo
-  vec4 fl = grezza(54.); gRuvido = mix(.62, .40, fl.r); col *= 1. - .16 * fl.r; gOcc = 1.; gStoffa = 1.; gVello = .12; bagnata(col, lont, vec2(an, p.y), -1., 1.);
+  vec4 fl = grezza(54.); gRuvido = mix(.62, .40, fl.r); col *= 1. - .16 * fl.r; gOcc = 1.; gStoffa = 1.; gVello = .12; gBagna = vec4(an, p.y, -1., 1.);
 }
 void pelleNuda(inout vec3 col, float lont){
   if (vChi.x > .5) { stoffaBagno(col, lont); return; }
@@ -63,7 +65,7 @@ void pelleNuda(inout vec3 col, float lont){
     vec4 c0 = grezza(50.); vec3 c1 = lin(c0), c2 = lin(grezza(51.)), sc = mix(c1, c2, smoothstep(-.03, .03, sin((p.x + p.y) * 138.) * .5) * step(.5, c0.a)); float vi = 1. - smoothstep(.3, 1.2, fwidth(q.x) * 1000.), mg = sin(q.x * 5200.) * .5 + .5; sc *= .90 + .10 * mg * vi; float bo = smoothstep(-.0050, -.0042, s), cu = smoothstep(.0006, .0002, abs(s + .0046)) * step(.3, fract((q.x + q.y) * 330.)); sc = mix(sc, c1 * .86, bo); sc *= 1. - .3 * cu * vi;
     col *= 1. - .22 * smoothstep(.0045, .0, s) * (1. - st); col = mix(col, sc, st); gRuvido = mix(gRuvido, .55, st); gAlt = mix(gAlt, .0010 * smoothstep(0., -.0016, s) + .0004 * bo - .0003 * cu * vi + .00006 * mg * vi, st); }
   if (nuda && fl.r > .02) { gRuvido -= .13 * fl.r * smoothstep(.35, .75, onde(p.xy * 34. + p.z * 23.)); vec2 gq = q * vec2(170., 140.); vec2 c = floor(gq), f = fract(gq) - .5 - (vec2(caso(c + 6.), caso(c + 9.)) - .5) * .5; float g = step(.93, caso(c + 13.)), d = length(f * vec2(1.15, .85)), ra = .10 + .20 * caso(c + 27.), go = g * smoothstep(ra, ra * .6, d) * da * (1. - smoothstep(.2, .7, fwidth(gq.x))); gRuvido = mix(gRuvido, .14, go); } // la pelle bagnata luccica, qualche goccia resta
-  if (nuda) bagnata(col, lont, q, brac ? 1. : -1., 0.);
+  if (nuda) gBagna = vec4(q, brac ? 1. : -1., 0.);
 }
 // l'elastico in vita dei pantaloncini: arricciato, con due file di punti, il laccio davanti; e l'orlo in fondo
 void elastico(inout vec3 col){

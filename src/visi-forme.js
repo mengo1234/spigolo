@@ -9,7 +9,7 @@ export function caricaCampo(cartella) {
     const leggi = (L, b) => L.map((q) => ({ a: new Int8Array(b, q.o, q.n), k: q.s / 127 })), N = { ...J.campo, nomi: [...J.nomi], forme: J.forme, teste: Object.fromEntries(Object.entries(J.campo.teste).map(([t, L]) => [t, leggi(L, b)])) }
     for (const n of N.forme) vere.add(n)
     for (const n of PACCHETTI) { const [P, q] = await Promise.all([fetch(cartella + `teste/campo-${n}.json`).then((r) => r.json()), fetch(cartella + `teste/campo-${n}.bin`).then((r) => r.arrayBuffer())]); N.nomi.push(...P.nomi); for (const q of testeDi(P)) vere.add(q); for (const t in N.teste) N.teste[t].push(...leggi(P.campo.teste[t], q)) } // le forme in più dei gruppi: visi-di.js
-    C = N; return C
+    PARI = await caricaPari(cartella); C = N; return C
   }).catch((e) => { console.warn('[visi]', e); promessa = null; return null })
 }
 export const campoPronto = () => !!C
@@ -76,6 +76,25 @@ const pesi = (o, nomi) => nomi.map((n) => o[n] ?? 0)
 /** I pesi nell'ordine del file: [uguali dai due lati, differenza fra i lati]. */
 export const pesiDi = (R, nomi = C?.nomi) => [pesi(R.f, nomi), pesi(R.s, nomi)]
 
+// ───────── Il viso cucito uguale alla testa vera: ogni suo punto è legato a un punto della testa da vicino (strumenti/volti-nuovi/pari.mjs) e ne somma le stesse forme. Il campo qui sotto, più grosso, resta per capelli, barbe, cappelli e per chi si vede da lontano.
+let PARI = null; const fatti = new WeakMap()
+async function caricaPari(cartella) {
+  const D = cartella + 'teste/pari', [J, b] = await Promise.all([fetch(D + '.json').then((r) => r.ok ? r.json() : null), fetch(D + '.bin').then((r) => r.ok ? r.arrayBuffer() : null)]).catch(() => [null, null]); if (!J || !b) return null
+  const T = {}; for (const [n, q] of Object.entries(J.teste)) { const chi = new Int16Array(b, q.chi.o, q.chi.n), dove = new Map(); for (let i = 0; i < q.n; i++) dove.set(chiPunto(chi[i * 3], chi[i * 3 + 1], chi[i * 3 + 2]), i); T[n] = { n: q.n, dove, w: new Uint8Array(b, q.w.o, q.n), Z: new Uint8Array(b, q.Z.o, q.n * 6), base: new Int16Array(b, q.base.o, q.n * 3), forme: q.forme.map((f) => ({ a: new Int8Array(b, f.o, f.n), k: f.s / 127 })) } }
+  return { nomi: J.nomi, medie: J.medie, T }
+}
+const chiPunto = (x, y, z) => ((x + 32768) * 65536 + y + 32768) * 65536 + z + 32768
+/** I punti del viso di una persona: { punto(x, y, z) → indice o undefined, P: posizioni a riposo (y da 0), w: quanto valgono, 0..255 }. x, y, z: gli interi di persone.bin. */
+export function visoPari(R, testa) {
+  const Q = PARI?.T[testa]; if (!Q || !R || !C) return null; const gia = fatti.get(R); if (gia?.testa === testa) return gia
+  const { n, Z, base, forme, dove } = Q, [w, z] = pesiDi(R, PARI.nomi), pz = pesiZone(R, PARI.nomi), P = new Float32Array(n * 3), L = new Float32Array(n), k0 = .35 / 32767; for (let i = 0; i < n * 3; i++) P[i] = base[i] * k0; for (let i = 0; i < n; i++) L[i] = Math.max(-1, Math.min(1, P[i * 3] / .012))
+  if (pz) { const T = combacia(pz, PARI.medie); for (let i = 0; i < n; i++) for (let e = 0; e < 5; e++) { const o = Z[i * 6 + e] / 255; if (o) { P[i * 3] += o * T[e * 3] * L[i]; P[i * 3 + 1] += o * T[e * 3 + 1]; P[i * 3 + 2] += o * T[e * 3 + 2] } } }
+  for (let j = 0; j < w.length; j++) { const { a, k } = forme[j], q = pz?.[j], d = z[j] * k; if (!q && !w[j] && !d) continue
+    for (let i = 0; i < n; i++) { let m = d * L[i]; if (q) { const e = i * 6; m += (Z[e] * q[0] + Z[e + 1] * q[1] + Z[e + 2] * q[2] + Z[e + 3] * q[3] + Z[e + 4] * q[4] + Z[e + 5] * q[5]) / 255 * k } else m += w[j] * k; if (m) { P[i * 3] += a[i * 3] * m; P[i * 3 + 1] += a[i * 3 + 1] * m; P[i * 3 + 2] += a[i * 3 + 2] * m } } }
+  for (let i = 0; i < n; i++) P[i * 3 + 1] += 1.6
+  const o = { testa, P, w: Q.w, punto: (x, y, z) => dove.get(chiPunto(x, y, z)) }; fatti.set(R, o); return o
+}
+
 const pronti = new WeakMap()
 /** Le due griglie di una persona (base più forme, e la differenza fra i lati): si sommano una volta sola, poi ogni punto è una lettura. */
 function griglie(R, testa) {
@@ -101,9 +120,17 @@ export function sposta(p, R, testa, lato = 1) {
 const PUNTI = { punta: [0, 1.6513, .1497], radice: [0, 1.6864, .1254], mento: [0, 1.5758, .1323], bocca: [0, 1.6156, .1323], ala: [.0165, 1.6527, .1268], mascella: [.0516, 1.6021, .0955], zigomo: [.0608, 1.6575, .0995], occhio: [.0302, 1.6930, .1160] }
 const MISURE = { fuori: [(q) => q.punta[2] - q.radice[2], ['occhi', 'naso'], ['naso_fuori', 'gobba']], lungo: [(q) => q.radice[1] - q.punta[1], ['naso', 'occhi'], ['naso_su', 'naso_fuori']], largo: [(q) => q.ala[0], ['naso'], ['naso_largo']], sotto: [(q) => q.punta[1] - q.bocca[1], ['bocca', 'naso'], ['naso_su', 'labbra']], mento: [(q) => q.bocca[1] - q.mento[1], ['mento', 'bocca'], ['mento_giu', 'labbra']], avanti: [(q) => q.mento[2] - q.radice[2], ['mento'], ['mento_fuori']], mascella: [(q) => q.mascella[0], ['mento'], ['mandibola', 'peso']], zigomo: [(q) => q.zigomo[0], ['resto'], ['zigomi', 'peso']], occhio: [(q) => q.occhio[0], ['occhi'], ['occhi_larghi']] }
 const misura = (R) => { const q = {}; for (const n in PUNTI) { const p = q[n] = [...PUNTI[n]]; sposta(p, R, 'tu') } pronti.delete(R); return Object.values(MISURE).map(([f]) => f(q)) }, limiti = new Map()
+const traLimiti = (lista, largo) => { const k = lista.join() + largo; if (!limiti.has(k)) { const X = lista.map((n) => misura({ f: { [n]: 1 }, s: {} })); limiti.set(k, X[0].map((_, i) => { const a = X.map((q) => q[i]), m = Math.min(...a), x = Math.max(...a); return [m - (x - m) * largo, x + (x - m) * largo] })) } return limiti.get(k) }
+/** Porta certe misure dove si vuole fra la più piccola (0) e la più grande (1) delle teste vere: { largo: .2, lungo: .9 }. Per ognuna muove il suo primo tratto. Senza, i nasi si somigliano: la somma di più teste torna sempre verso il mezzo. */
+export function mira(R, lista, dove, tetto = 2.4) {
+  if (!C) return; const G = traLimiti(lista, 0), nomi = Object.keys(MISURE)
+  for (let giro = 0; giro < 3; giro++) for (const n in dove) { const i = nomi.indexOf(n), t = MISURE[n][2][0], a = R.f[t] ?? 0, m = misura(R)[i]; R.f[t] = a + .5; const passo = (misura(R)[i] - m) * 2; R.f[t] = Math.abs(passo) < 1e-5 ? a : Math.max(-tetto, Math.min(tetto, a + (G[i][0] + (G[i][1] - G[i][0]) * dove[n] - m) / passo)) }
+}
+/** Per le prove: le misure di una ricetta, in millimetri. */
+export const misureDi = (R) => Object.fromEntries(Object.keys(MISURE).map((n, i) => [n, misura(R)[i] * 1000]))
 /** R: la ricetta già scritta; lista: tutte le teste vere del gruppo (servono a sapere fin dove arriva la gente vera). Torna quante volte ha dovuto ritoccare. */
 export function aggiusta(R, lista, largo = .15) {
-  if (!C) return 0; const k = lista.join(), G = limiti.get(k) ?? (() => { const X = lista.map((n) => misura({ f: { [n]: 1 }, s: {} })), g = X[0].map((_, i) => { const a = X.map((q) => q[i]), m = Math.min(...a), x = Math.max(...a); return [m - (x - m) * largo, x + (x - m) * largo] }); limiti.set(k, g); return g })()
+  if (!C) return 0; const G = traLimiti(lista, largo)
   for (let giro = 0; giro < 8; giro++) { const m = misura(R); let bene = true; Object.values(MISURE).forEach(([, zone, tratti], i) => { if (m[i] >= G[i][0] && m[i] <= G[i][1]) return; bene = false; for (const t of tratti) if (R.f[t]) R.f[t] *= .55; if (giro > 1 && R.zone) for (const z of zone) delete R.zone[z] }); if (bene) return giro }
   return 8
 }
