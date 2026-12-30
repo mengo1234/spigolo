@@ -86,8 +86,14 @@ export function muratura() {
     f = sost(f, '#include <roughnessmap_fragment>', 'float roughnessFactor=RUV[st];'); f = sost(f, '#include <metalnessmap_fragment>', 'float metalnessFactor=MET[st];')
     f = sost(f, '#include <emissivemap_fragment>', 'if(st==9) totalEmissiveRadiance+=vColor.rgb*1.15;')
     // la neve al sole rimanda la luce in su, sulle pareti in ombra: così la pietra e le assi si leggono anche dietro casa
-    f = sost(f, '#include <aomap_fragment>', `{ vec3 nW=inverseTransformDirection(normal,viewMatrix); float su=.5-.5*nW.y; reflectedLight.indirectDiffuse+=diffuseColor.rgb*vec3(1.,.95,.88)*(.05+.42*su*su)${f.includes('vAO') ? '*smoothstep(.2,1.,vAO)' : ''}; }
-      if(st==14) reflectedLight.indirectDiffuse+=diffuseColor.rgb*.42;
+    f = sost(f, '#include <aomap_fragment>', `{ vec3 nW=inverseTransformDirection(normal,viewMatrix); float su=.5-.5*nW.y;
+      #ifdef USE_FOG
+        float rimanda=mix(1.,min(1.,uGiorno.x),uGiorno.w); // di notte non c'è sole da rimandare: resta quello che la neve riceve davvero
+      #else
+        float rimanda=1.;
+      #endif
+      reflectedLight.indirectDiffuse+=rimanda*diffuseColor.rgb*vec3(1.,.95,.88)*(.05+.42*su*su)${f.includes('vAO') ? '*smoothstep(.2,1.,vAO)' : ''};
+      if(st==14) reflectedLight.indirectDiffuse+=rimanda*diffuseColor.rgb*.42; }
       #if NUM_DIR_LIGHTS > 0
         if(st==13) reflectedLight.directDiffuse+=diffuseColor.rgb*directionalLights[0].color*max(0.,-dot(normal,directionalLights[0].direction))*.075${f.includes('vAO') ? '*vAO' : ''}; // contro sole la tela si accende
       #endif\n#include <aomap_fragment>`)

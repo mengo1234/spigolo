@@ -2,7 +2,7 @@
 // Nasce in guida-auto.js e lavora sul traffico di traffico.js: i due mezzi sono auto `c` come le altre, ma `nascosta`, e al loro posto si vede il modello di mezzi-strada.js.
 import * as THREE from 'three'
 import { AUTOBUS, costruisciAutobus, costruisciSpazzaneve, SPAZZANEVE } from './mezzi-strada.js'
-import { Bordo } from './bordo-autobus.js'
+import { Bordo, sottoLePlafoniere } from './bordo-autobus.js'
 import { FondoStrada } from './fondo-strada.js'
 import { LUCE } from './luce.js'
 import { AZIONI } from './movimenti.js'
@@ -33,7 +33,7 @@ export class StradeVive {
     this.disegna('bus', bus, dt, d); this.disegna('spazza', sp, dt, d); this.viaggio.passo(dt); if (sp) this.pulisce(sp, dt, d, U)
   }
   disegna(che, c, dt, d) {
-    const m = this.mezzi[che]; if (!m) return; const si = !!c && Math.hypot(c.x - d.x, c.z - d.z) < 330; m.g.visible = si; if (!si) return; this.autista(m, che); m.sterzo = c.sterzo ?? 0
+    const m = this.mezzi[che]; if (!m) return; const si = !!c && Math.hypot(c.x - d.x, c.z - d.z) < 330; m.g.visible = si; if (!si) return; this.autista(m, che); if (che === 'bus') for (const p of m.autista?.gente ?? []) p.interno = sottoLePlafoniere(0); m.sterzo = c.sterzo ?? 0
     m.g.matrix.copy(c.posa.m); m.g.matrixWorldNeedsUpdate = true; if (che === 'bus') { const era = this.aperte ?? 0; this.aperte = m.muovi(c, dt, { porte: !!c.porte, sci: this.bordo.sci }); if (c.porte && era === 0 || !c.porte && era === 1) this.sbuffo(c, d) } else m.muovi(c, dt, { giu: true, t: this.t, porta: this.carico ?? 0 })
   }
   /** L'aria compressa delle porte. */

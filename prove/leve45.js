@@ -16,14 +16,18 @@ export async function congela(n, massimo = 30000) {
   const attese = globalThis.__attese45?.splice(0) // quanto la scheda ha tenuto fermi tutti (di solito programmi in cottura), in ms
   return { secondi: Math.round((performance.now() - t0) / 1000), quieti, triangoli: era, attese, inFila: S.guardia.fila.length + S.guardia.corso.length }
 }
+/** Il quadro di partenza: la mediana di sette, in ms di scheda. */
+export async function polso() { const L = []; for (let i = 0; i < 7; i++) L.push((await quadro()).gpu); return +meta(L)[3].toFixed(1) }
 export function scongela() { fermata?.(); fermata = null }
 
 const aspetta = async (q) => { const G = gl(), t = performance.now(); while (!G.getQueryParameter(q, G.QUERY_RESULT_AVAILABLE)) { if (G.isContextLost()) throw Error('scheda persa'); if (performance.now() - t > 90000) throw Error('cronometro fermo'); await dormi(1) } if (performance.now() - t > 1000) (globalThis.__attese45 ??= []).push(Math.round(performance.now() - t)); const v = G.getParameter(X.GPU_DISJOINT_EXT) ? 0 : G.getQueryParameter(q, G.QUERY_RESULT) / 1e6; G.deleteQuery(q); return v }
 /** `ritrae` da sola ha la guardia spenta (la accende `disegna`, src/scena.js): un programma non pronto si cuoceva a metà disegno e fermava tutto, anche un minuto e mezzo. Qui la guardia lavora come in partita. */
-const guardata = (f) => { const S = s(), A = S.guardia; A.ora = S.modo === 'libero' ? S.scenaAp : S.s; A.viva = A.accesa = true; try { return f() } finally { A.viva = false } }, avanti = () => { const A = s().guardia; A.finisci(1); A.passo(1) }, ritrai = () => { guardata(() => s().ritrae()); avanti() }
-async function quadro() {
+const guardata = (f) => { const S = s(), A = S.guardia; A.ora = S.modo === 'libero' ? S.scenaAp : S.s; A.viva = A.accesa = true; try { return f() } finally { A.viva = false } }, avanti = () => { const A = s().guardia; A.finisci(1); A.passo(1) }
+export const ritrai = () => { guardata(() => s().ritrae()); avanti() }
+export async function quadro() {
   const S = s(), G = gl(), I = S.r.info, q = G.createQuery(); I.autoReset = false; I.reset(); G.beginQuery(X.TIME_ELAPSED_EXT, q); const t = performance.now(); guardata(() => S.ritrae()); const cpu = performance.now() - t; G.endQuery(X.TIME_ELAPSED_EXT); avanti(); G.flush()
-  return { gpu: await aspetta(q), cpu, tr: I.render.triangles, ch: I.render.calls }
+  const gpu = await aspetta(q); (globalThis.__ms45 ??= []).push([gpu, cpu]) // li legge scheda-spia.mjs, accanto alla memoria
+  return { gpu, cpu, tr: I.render.triangles, ch: I.render.calls }
 }
 
 /** Il fotogramma a fette: a ogni cambio di famiglia si chiude un cronometro e se ne apre un altro. Le fette costano un filo in più dell'intero, ma dicono dove vanno i millisecondi. */
@@ -34,14 +38,16 @@ export async function fette(quanti = 8, perOggetto = false, soloVertici = false)
   const chi = (o, m) => { if (vicini.has(o)) return 'alberi vicini'; if (medi.has(o)) return 'alberi medi'; if (lontani.has(o)) return 'alberi lontani'; if (o === M.volta) return 'cielo'; let q = o, su = null, dentro = null; while (q && q !== M.scena) { if (q === M.gruppoNeve) return 'neve'; if (q === S.tu.gruppo) return 'chi scia'; if (gente.has(q)) dentro = 'gente'; su = q; q = q.parent } if (dentro || o.isSkinnedMesh) return 'gente'; return (m.transparent ? 'trasp. ' : '') + (su?.name || o.name || m.name || m.type) }
   // per oggetto: la strada dei nomi fino alla scena, il materiale, quanti punti ha la forma
   const strada = new WeakMap(), chiE = (o, m) => { let k = strada.get(o); if (!k) { const L = []; let q = o; while (q && q !== M.scena && L.length < 5) { const u = Object.keys(q.userData).filter((x) => typeof q.userData[x] !== 'function').slice(0, 3).join('+'); L.push((q.name || q.type) + (u ? `{${u}}` : '')); q = q.parent } strada.set(o, k = L.reverse().join('/') + `#${o.geometry?.attributes.position?.count}`) } return `${chi(o, m)} ‹${k} ${m.name || m.type}${o.isInstancedMesh ? ' ist' : ''}›` }
+  let mosse = new Map(); const mani = []; // quanto ci mette il processore a dare gli ordini, famiglia per famiglia
   const disegna = R.renderBufferDirect, fai = F.fai, risolvi = G.blitFramebuffer
   const nomi = new Map(Object.entries(F).filter(([k, v]) => /^m[A-Z]/.test(k) && v?.isMaterial).map(([k, v]) => [v, k]))
-  R.renderBufferDirect = function (c, sc, g, m, o, gr) { if (!dentroPassata) via(c.isOrthographicCamera ? `ombra${c.right > 200 ? ' lontana' : ''} · ${(perOggetto ? chiE : chi)(o, [o.material ?? m].flat()[0])}` : (perOggetto ? chiE : chi)(o, m)); if (!soloVertici || dentroPassata) return disegna.call(this, c, sc, g, m, o, gr); G.enable(G.SCISSOR_TEST); G.scissor(0, 0, 1, 1); try { disegna.call(this, c, sc, g, m, o, gr) } finally { G.disable(G.SCISSOR_TEST) } } // un punto solo: resta il costo dei vertici
+  R.renderBufferDirect = function (c, sc, g, m, o, gr) { if (!dentroPassata) via(c.isOrthographicCamera ? `ombra${c.right > 200 ? ' lontana' : ''} · ${(globalThis.__chi45 ?? (perOggetto ? chiE : chi))(o, [o.material ?? m].flat()[0])}` : (globalThis.__chi45 ?? (perOggetto ? chiE : chi))(o, m)); if (!soloVertici || dentroPassata) { const t = performance.now(), v = disegna.call(this, c, sc, g, m, o, gr), k = dentroPassata ? 'passate' : ora.k; mosse.set(k, (mosse.get(k) ?? 0) + performance.now() - t); return v } G.enable(G.SCISSOR_TEST); G.scissor(0, 0, 1, 1); try { disegna.call(this, c, sc, g, m, o, gr) } finally { G.disable(G.SCISSOR_TEST) } } // un punto solo: resta il costo dei vertici
   let dentroPassata = false; F.fai = function (m, d) { via('passata ' + (nomi.get(m) ?? '?')); dentroPassata = true; try { return fai.call(this, m, d) } finally { dentroPassata = false } }
   G.blitFramebuffer = function (...a) { via('unione dei campioni'); return risolvi.apply(G, a) }
-  try { for (let i = 0; i < quanti; i++) { coda = []; R.info.autoReset = false; R.info.reset(); via('inizio'); guardata(() => S.ritrae()); via(null); G.flush(); const U = {}
+  try { for (let i = 0; i < quanti; i++) { coda = []; mosse = new Map(); mani.push(mosse); R.info.autoReset = false; R.info.reset(); via('inizio'); guardata(() => S.ritrae()); via(null); G.flush(); const U = {}
     for (const c of coda) { const v = await aspetta(c.q); U[c.k] = (U[c.k] ?? 0) + v; if (i === quanti - 1) { const p = peso.get(c.k) ?? [0, 0]; p[0] += c.tr; p[1] += c.ch; peso.set(c.k, p) } } for (const k in U) { const L = T.get(k) ?? []; T.set(k, L); L.push(U[k]) } } }
   finally { R.renderBufferDirect = disegna; F.fai = fai; delete G.blitFramebuffer }
+  { const K = new Set(mani.flatMap((q) => [...q.keys()])); globalThis.__mani45 = [...K].map((k) => [k, +meta(mani.map((q) => q.get(k) ?? 0))[mani.length >> 1].toFixed(2), ...(peso.get(k) ?? [])]).sort((a, b) => b[1] - a[1]).filter((q) => q[1] > .1) }
   return [...T].map(([k, L]) => [k, +(meta(L)[L.length >> 1]).toFixed(2), ...(peso.get(k) ?? [])]).sort((a, b) => b[1] - a[1]).filter((q) => q[1] > 0.05)
 }
 

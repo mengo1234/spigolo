@@ -4,6 +4,7 @@
 import { AUTOBUS } from './mezzi-strada.js'
 import { pavimento as sotto, PORTE } from './autobus-misure.js'
 import { AZIONI } from './movimenti.js'
+import { plafoniere } from './autobus.js'
 import { passatempo, riponi, vicini } from './passatempi-autobus.js'
 const gira = (a) => Math.atan2(Math.sin(a), Math.cos(a)), liscio = (t) => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t) }
 const [{ z: DAVANTI }, { z: MEZZO }] = PORTE, LATO = -AUTOBUS.largo / 2, CODA = -AUTOBUS.lungo / 2, SOSTA = 30, FINITO = 9 // la sosta più lunga di traffico.js; oltre questi secondi alla fine della sosta non si fa salire più nessuno
@@ -14,6 +15,9 @@ const b0 = (p) => p.rif.dentroBus
 /** La mezzeria del corridoio: davanti c'è posto a destra, dietro si passa in mezzo ai sedili. */
 const asse = (Z) => (Z > -0.9 ? -0.18 : -0.05)
 
+/** Quanta luce delle plafoniere prende chi sta a X dal centro dell'autobus: tutta dentro, metà sulla soglia, niente un passo fuori. Di notte è smorzata come sulle pareti (autobus-dentro.js),
+ *  se no la gente verrebbe chiara il doppio dei sedili; e va a gradini, perché a ogni cambio lo sciatore rifà l'elenco dei suoi pezzi. */
+export const sottoLePlafoniere = (X) => { const z = plafoniere(), k = Math.min(z, 0.35) + 0.35 * Math.max(0, z - 0.35); return Math.round(k * liscio((Math.abs(LATO) + 0.35 - Math.abs(X)) / 0.7) * 64) / 64 }
 export class Bordo {
   constructor(io) { this.io = io; this.dentro = []; this.fila = []; this.bus = null; this.posti = []; this.saliti = this.scesi = 0; this.rastrelliera = 0 }
   // ───────── Dove
@@ -43,9 +47,9 @@ export class Bordo {
   segui(c, dt, d) {
     if (c) this.fissa(c); else if (this.qui) this.qui.c = null
     const G = this.io.M.paese.gente; if (!G?.gruppo?.pronto) return; if (this.G !== G || this.gruppo !== G.gruppo) { if (this.G !== G) this.adatta(G); else for (const p of G.gruppo.gente) this.veste(p); this.gruppo = G.gruppo; this.dentro = []; this.fila = [] }
-    if (this.bus !== c) { for (const p of [...this.dentro, ...this.fila]) { const b = p.m.bus; p.m.bus = null; if (b && p.rif.stato === 'festa') G.sparisce(p) } this.dentro = []; this.fila = []; this.bus = c; this.posti = (this.io.vive?.mezzi.bus?.posti ?? []).filter((q) => q.corridoio).map((q) => ({ ...q, chi: null })); this.aperto = 0; if (c) this.porta(c, d) } if (!c) return
+    if (this.bus !== c) { for (const p of [...this.dentro, ...this.fila]) { const b = p.m.bus; p.m.bus = null; p.interno = 0; if (b && p.rif.stato === 'festa') G.sparisce(p) } this.dentro = []; this.fila = []; this.bus = c; this.posti = (this.io.vive?.mezzi.bus?.posti ?? []).filter((q) => q.corridoio).map((q) => ({ ...q, chi: null })); this.aperto = 0; if (c) this.porta(c, d) } if (!c) return
     for (const L of [this.dentro, this.fila]) for (let i = L.length - 1; i >= 0; i--) { const p = L[i]; if (!p.m.bus || p.rif.stato !== 'festa' && p.rif.stato !== 'via') { if (p.m.bus?.posto) p.m.bus.posto.chi = null; p.m.bus = null; L.splice(i, 1) } }
-    for (const p of G.gruppo.gente) { const b = p.m.bus, su = !!b && b.f !== 'fila'; if (p.rif.suBus !== !!b) p.rif.suBus = !!b; if (su !== !!b0(p)) p.rif.aBordo = p.rif.dentroBus = su; if (p.telBus && b?.f !== 'seduto') riponi(p, G.gruppo.capo?.cose); if (su) p.m.vuole = null } // chi è a bordo non è per strada: niente spinte prese da chi passa (guida-auto.js, vicine)
+    for (const p of G.gruppo.gente) { const b = p.m.bus, su = !!b && b.f !== 'fila'; if (p.rif.suBus !== !!b) p.rif.suBus = !!b; if (su !== !!b0(p)) p.rif.aBordo = p.rif.dentroBus = su; if (su) p.interno = sottoLePlafoniere(this.nel(c, p.corpo.x + G.ox, p.corpo.z + G.oz)[0]); else if (p.interno) p.interno = 0; if (p.telBus && b?.f !== 'seduto') riponi(p, G.gruppo.capo?.cose); if (su) p.m.vuole = null } // chi è a bordo non è per strada: niente spinte prese da chi passa (guida-auto.js, vicine)
     this.ora = (this.ora ?? 0) + dt; if ((this.accanto = (this.accanto ?? 0) - dt) < 0) { this.accanto = 1; const L = this.dentro.filter((p) => p.m.bus.f === 'seduto').map((p) => ({ p, x: p.m.bus.posto.x, z: p.m.bus.posto.z })), V = vicini(L); L.forEach(({ p }, i) => { p.m.bus.amico = V[i] }) }
     if (c.porte) { if (!this.aperto) for (const p of this.dentro) if (p.m.bus.f === 'seduto' && p.m.bus.arriva) p.m.bus.scende = true; this.aperto += dt } else this.aperto = 0
     if (this.aperto > 75) { for (const p of [...this.dentro]) { const b = p.m.bus; if (b.f === 'sale' || b.f === 'scende' && b.fuori === undefined && (b.k ?? 0) < 3) { b.posto.chi = p; b.scende = false; b.arriva = true; b.f = 'siede'; b.t = 0; b.k = 0; b.off = undefined } } for (const p of [...this.fila]) if (!p.m.bus.senzaSci) this.lascia(p); this.aperto = 60 } // qualunque cosa sia andata storta, dopo più di un minuto ci si siede e si parte

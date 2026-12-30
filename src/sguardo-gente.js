@@ -101,8 +101,13 @@ void arcoGente(vec2 uv, float moto, float eta, float distanza,
 export const CORNEA = /* glsl */`
 if (tipo == 8 && vUvp.x > .2 && vUvp.y > .87 && lont < 5.) {
   vec3 v = normalize(vViewPosition);
-  float cielo = dot(normal, normalize(v + vec3(-.36, .34, .82)));
-  float neve = dot(normal, normalize(v + vec3(.18, -.35, .91)));
+  vec3 su = (viewMatrix * vec4(0., 1., 0., 0.)).xyz, chiaro = su * .4;
+  #if NUM_DIR_LIGHTS > 0
+  chiaro += directionalLights[0].direction;
+  #endif
+  // il riflesso sta dalla parte chiara del cielo, non fermo davanti alla camera: col sole dietro la testa non c'è
+  float cielo = dot(normal, normalize(v + normalize(chiaro)));
+  float neve = dot(normal, normalize(v - su * .45));
   float k = (1. - smoothstep(1.8, 5., lont)) * (1. - smoothstep(.24, .45, vCav));
   float luce = clamp(dot(reflectedLight.indirectDiffuse + reflectedLight.directDiffuse, vec3(.333)) /
                      max(.003, dot(diffuseColor.rgb, vec3(.333))), 0., 1.4);

@@ -3,6 +3,7 @@
 //   const R = new RuoteVere(gruppo); R.passo([{ m: Matrix4 dell'auto, modello, moto: [giro, sterzo, …], s }])      R.pronte: si possono già disegnare?      R.togli()
 import * as THREE from 'three'
 import { disegnabile } from './guardia.js'
+import { serieNelCampo } from './fuori-dal-campo.js'
 
 /** Che cerchio porta ogni modello: 0 cinque razze doppie, 1 dieci sottili, 2 ferro col copriruota, 3 sei larghe. */
 const CERCHI = { compatta: 2, 'due-volumi': 0, berlina: 1, familiare: 1, suv: 0, furgoncino: 2, pickup: 3, fuoristrada: 3 }
@@ -63,7 +64,7 @@ export class RuoteVere {
     this.gruppo = gruppo; this.maglie = null; this.pronte = false; if (typeof fetch === 'function') carica().then((F) => { if (!this.via) this.monta(F) }).catch((e) => console.warn('[ruote]', e))
   }
   monta(F) {
-    const m = (this.m = materia()); this.maglie = [...F.ruote, F.pinza].map((g0, k) => { const g = new THREE.BufferGeometry(); for (const n in g0.attributes) g.setAttribute(n, g0.attributes[n]); g.setIndex(g0.index); g.boundingSphere = g0.boundingSphere; const o = new THREE.InstancedMesh(g, m, N); o.seme = new THREE.InstancedBufferAttribute(new Float32Array(N), 1); g.setAttribute('seme', o.seme); o.instanceMatrix.setUsage(THREE.DynamicDrawUsage); o.name = k < 4 ? 'ruota-vera' : 'pinza-vera'; o.count = 0; o.receiveShadow = true; o.castShadow = false; o.frustumCulled = false; o.boundingSphere = GRANDE; o.userData.condivisa = false; this.gruppo.add(o); return o })
+    const m = (this.m = materia()); this.maglie = [...F.ruote, F.pinza].map((g0, k) => { const g = new THREE.BufferGeometry(); for (const n in g0.attributes) g.setAttribute(n, g0.attributes[n]); g.setIndex(g0.index); g.boundingSphere = g0.boundingSphere; const o = new THREE.InstancedMesh(g, m, N); o.seme = new THREE.InstancedBufferAttribute(new Float32Array(N), 1); g.setAttribute('seme', o.seme); o.instanceMatrix.setUsage(THREE.DynamicDrawUsage); o.name = k < 4 ? 'ruota-vera' : 'pinza-vera'; o.count = 0; o.receiveShadow = true; o.castShadow = false; o.boundingSphere = GRANDE; o.userData.condivisa = false; this.gruppo.add(serieNelCampo([o], { largo: 1.1, piu: 0.1, ordina: true, poche: 2, care: true })[0]); return o }) // ogni ruota ha 37.000 triangoli: quelle fuori dall'inquadratura non si disegnano
   }
   /** Si può già disegnare? Finché no restano le ruote dipinte. */
   prepara() { return (this.pronte ||= !!this.maglie && this.maglie.every((o) => disegnabile(o))) }
