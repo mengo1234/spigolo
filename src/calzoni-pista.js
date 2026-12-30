@@ -36,7 +36,7 @@ vec3 taglioCalzone(vec3 col, vec3 acc, int modello, float px, out float bordo){
   if (modello == 1) { float w = .030 + .020 * smoothstep(.30, .80, y), d = abs(dF) - w; col = mix(col, acc, smoothstep(px, -px, d)); bordo = d; }
   else if (modello == 2) { float d = max(abs(y - .485 - .02 * cos(an * 2.)) - .135, (aa - 1.02) * r); col = mix(col, scuro, smoothstep(px, -px, d) * .85); bordo = d; }
   else if (modello == 3) { float d = abs((an - mix(.30, 1.62, smoothstep(.76, .44, y))) * r) - .0042; col = mix(col, acc, smoothstep(px, -px, d) * step(y, .80)); float w = (an - mix(.30, 1.62, smoothstep(.76, .44, y))) * r; col = mix(col, scuro, smoothstep(-px, px, w - .0042) * smoothstep(px, -px, dF) * .8); } // un filetto che gira dalla tasca davanti al ginocchio di fuori, col fianco scuro
-  else if (modello == 4) { float d = y - .430 - .050 * sin(an * .5 + .5); col = mix(col, scuro, smoothstep(px, -px, d) * .9); col = mix(col, acc, smoothstep(px, -px, abs(d - .009) - .0045)); bordo = d; }
+  else if (modello == 4) { float d = y - .440 - .030 * sin(an) - .014 * cos(an); /* chiude il giro: dietro faceva uno scalino */ col = mix(col, scuro, smoothstep(px, -px, d) * .9); col = mix(col, acc, smoothstep(px, -px, abs(d - .009) - .0045)); bordo = d; }
   else if (modello == 5) { float d = abs(abs(dF - .006) - .013) - .0062; col = mix(col, acc, smoothstep(px, -px, d) * smoothstep(.19, .20, y)); bordo = d; }
   else if (modello == 6) { vec2 g = vec2(an * r + p.x * .3, y) * 13.; g += .5 * vec2(onde(g * .5), onde(g * .5 + 7.)); vec2 i = floor(g), f = fract(g); float t = step(f.x * (caso(i) > .5 ? 1. : -1.) + (caso(i) > .5 ? 0. : 1.), f.y), k = caso(i + t * 17.); col = mix(col, tono, step(.45, k) * .75 + step(.82, k) * .25); }
   return col;

@@ -48,3 +48,11 @@ Manca: auto, reti e vetri dei mezzi non si sporcano; il tempo della scheda grafi
 - src/vernice-fascia.js: i colpi vicini del getto fanno una fascia sola (bordo solo fuori, spessore che cambia, colature rade di lunghezza diversa). Addosso: una colatura lunga e due corte, che serpeggiano e scansano pieghe e cerniere. Visto nello studio.
 - Il giro Mac 52614079403 diceva tutto ok, ma nelle foto la vernice non si vedeva: il gioco nasconde un materiale finche la scheda non lo ha preparato, e la prova disegnava una volta sola. Ora la vernice si prepara appena si prende l arma (azione.js) e la prova conta i punti di colore nella foto. Da rivedere in partita prima di main.
 - Scheda grafica, PC, Ultra 1920x1080: getto, neve e scia insieme 1,30 ms (nello studio). Muro e persone da misurare.
+
+## 30 dicembre: vista in partita la scia, e perche prima no
+- PC, Ultra: scia sulla neve e macchie sui muri del paese si vedono. Prima no perche la guardia prepara un materiale per fotogramma (22 s e 96 fotogrammi al caricamento) e la prova ne disegnava pochissimi. Nel gioco si disegna sempre: basta prepararla quando si prende l arma, gia fatto.
+- Ancora da vedere in partita: getto dall arma in mano, fascia sul muro, macchia nuova sulle persone.
+- A cadute (consiglio, non urgente): in src/armi.js `qLocale` nasce solo in passo(); se `dai()` arriva fuori dal passo, tieni() da errore a ogni quadro. Basta `this.qLocale ??= this.q` in equipaggia().
+- Il gioco intero su Linux (SwiftShader) non finisce: usarlo solo per lo studio.
+- Partita delle 01:32: sulla neve ripida la scia aveva un bordo bianco a spigoli e pezzi storti. Riprodotto nello studio (`fermo`, `ripido`). Cause in vernice-scia.js: le gocce sparse davano zero invece di niente (si tingeva tutto il nastro) e chi spruzza da fermo legava palle cadute a caso. Ora la striscia nasce solo dopo tre palle in fila e si chiude se gira piu stretto della sua larghezza; il resto fa macchie. Corretto nel codice, da rivedere in foto e in partita.
+- L arma non sparava nella prova perche lo sciatore era entrato in gara (Giganti di Pietra): in gara le armi stanno ferme, per scelta del gioco. La riga chiesta a cadute per `qLocale` non e piu necessaria: nel gioco l arma si raccoglie dentro al passo.
