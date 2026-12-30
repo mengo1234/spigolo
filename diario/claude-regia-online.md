@@ -75,3 +75,8 @@ Conducenti, stoffe strette, arredi dei tunnel, paese a voci separate, festa e di
 - **Rifugi spariti, trovato prima di pubblicare** (chat della gente): con l'unione di cellulare `m.ombra` voleva dire due cose e sul PC l'operaio non mandava gli edifici. Corretto con 6bbe9734, `prove/edifici-arrivano.mjs` 15 su 15 anche su Windows. La partita di controllo era verde lo stesso: ora è rossa se un edificio non arriva. Da provare sul telefono emulato (chiesto).
 - Dentro anche le 426 voci (ramo `claude/magical-lamport-swaibs`). Giro 52852583513 su 282a0a4a tutto verde; partita Mac 52852565377 da leggere.
 - La versione online 04b947946f4d ha perso la scheda una volta su un Mac, a «veloce» (giro 52848886103); in altri due giri no.
+
+## 31 dicembre, 00:15: pubblicato il secondo aggiornamento
+- **Online `spigolo-cc8dc7505369`, main ba955655.** Partita Mac 52852565377 verde, 14 edifici come prima. Sito vero aperto su un Mac: verde, 34 s, riaperto senza rete in 10; fotocamera non provata.
+- Rifugi sul telefono emulato: 14 su 14 (chat del telefono). I suoi numeri di apertura nel PRONTO b2a7c9ec NON valgono: li rimisura.
+- **Prossimo giro, già uniti:** conducenti-consegna af14e928 (scuro sotto le ruote, 7,5), chiome-donne a25cedd8 (trecce 8, coda 7,5, nonne 7,5), armi-partita bd847686 (foto non ancora viste dalla regia). Mancano sci-in-spalla e krampus: aspettare il PRONTO.
