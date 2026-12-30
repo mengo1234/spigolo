@@ -63,14 +63,14 @@ void calzoniNeve(inout vec3 col, vec3 base, vec3 acc, int modello, float pmm, fl
   for (int k = 0; k < 2; k++) { float s = k == 0 ? 1. : -1., t = (1.62 - aa) / .72; if (t < 0. || t > 1.) continue; float d = (y - .490 - s * (.052 - .026 * t)) * 1000. * s; float viv = 1. - smoothstep(.75, 1., t); vec2 c = filaCalzone(d - 2.4, aa * r, pmm); float g = smoothstep(1.2 + pmm, .1, abs(d)) * viv * (1. - smoothstep(2.5, 9., pmm)); col *= 1. - .36 * g; col = mix(col, min(vec3(.8), col * 1.5 + .035), c.x * viv * .75); gAlt += (-.0004 * g + .0011 * exp(-d * d * .006) * viv * step(0., -d)) * vic; }
   // la cucitura del sedere, al centro, e l'ombra del solco quando ci si accoscia
   float piegato = smoothstep(.25, 1.1, cella(p.x < 0. ? 195 : 194).w), seduto = smoothstep(.35, 1.45, cella(p.x < 0. ? 213 : 212).w);
-  if (p.z < 0. && y > .68) { if (ax < .012) cuciCalzone(col, p.x * 1000., y, pmm, vic); float o = seduto * exp(-ax * ax / .00045) * smoothstep(.69, .74, y); col *= 1. - .42 * o; gOcc *= 1. - .35 * o; }
-  { float sg = seduto * exp(-(y - .640 + .10 * (ax - .10)) * (y - .640 + .10 * (ax - .10)) / .00015) * smoothstep(2.0, 2.6, aa); col *= 1. - .20 * sg; } // la piega sotto il gluteo
+  if (p.z < 0. && y > .68) { if (ax < .012) cuciCalzone(col, p.x * 1000., y, pmm, vic); float o = seduto * exp(-ax * ax / .0009) * smoothstep(.69, .74, y); col *= 1. - .07 * o; gOcc *= 1. - .10 * o; }
+  { float sg = seduto * exp(-(y - .640 + .10 * (ax - .10)) * (y - .640 + .10 * (ax - .10)) / .00015) * smoothstep(2.0, 2.6, aa); col *= 1. - .07 * sg; } // la piega sotto il gluteo
   // la stoffa si ammucchia sopra lo scarpone e nel cavo del ginocchio: crinali storti, uno lungo e uno corto
   float st = onde(vec2(an * 2.1 + p.x * 9., y * 9.)), pi = (y + .020 * sin(an * 1.7 + st * 4.) + .016 * st) * 1.;
   float c1 = pow(.5 + .5 * sin(pi * 104. + st * 2.6), 1.7) * smoothstep(.215, .255, y) * smoothstep(.385, .29, y) * smoothstep(.25, .6, onde(vec2(an * 1.3 + 3., y * 26.)) + .25 * die);
   float c2 = pow(.5 + .5 * sin((y + .10 * abs(an - 3.14 * sign(an)) * r * sign(y - .485)) * 118. + st * 1.6), 1.8) * smoothstep(.085, .01, abs(y - .485)) * die * piegato;
   float c3 = pow(.5 + .5 * sin((y - ax * 1.1) * 92. + st * 2.2), 1.9) * smoothstep(.645, .70, y) * smoothstep(.80, .75, y) * dav * smoothstep(.17, .10, ax);
-  float c4 = pow(.5 + .5 * sin(atan(ax - .012, y - .690) * 9. + st * 1.6), 2.) * smoothstep(1.9, 2.5, aa) * smoothstep(.16, .05, length(vec2(ax, y - .70))) * seduto; // dal cavallo si aprono a raggiera sul gluteo
+  float c4 = pow(.5 + .5 * sin(atan(ax - .012, y - .690) * 9. + st * 1.6), 2.) * smoothstep(1.9, 2.5, aa) * smoothstep(.16, .05, length(vec2(ax, y - .70))) * seduto * .35; // dal cavallo si aprono a raggiera sul gluteo
   float cr = c4 * .7 + c1 * .8 + c2 + c3 * .8, lontano = 1. - smoothstep(4., 14., pmm); gAlt += cr * .0021 * vic; col *= 1. + (.11 * cr - .055 * (c1 + c2 + c3 + c4 > .02 ? 1. : 0.) * smoothstep(.3, .0, cr)) * lontano;
   // liso su rotula e seduta: più chiaro e più liscio; polvere di neve nelle trame basse
   float liso = max(exp(-dot(vec2(an * r, y - .50), vec2(an * r, y - .50)) / .0032) * step(aa, 1.4), exp(-(y - .74) * (y - .74) / .0036) * die * .8) * (.4 + .6 * grana);
