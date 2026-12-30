@@ -10,9 +10,8 @@ import { misure, risolvi, busto, addosso, corona } from './furto-auto.js'
 import { nelGruppo, stretto, vesti } from './guida-auto.js'
 import { aBordo } from './occupanti-auto.js'
 import { cose } from './abitacolo.js'
-import { sulVolante, sullaManopola } from './mani-comandi.js'
+import { comodo, sulVolante, sullaManopola } from './mani-comandi.js'
 import { Cinture, misuraCintura } from './cinture.js'
-import { INDICE as I } from './persone-corpo.js'
 import { POSTI } from './guida-posa.js'
 import { VOLANTE } from './cabina-gatto.js'
 import { MESTIERI } from './abiti-lavoro.js'
@@ -21,13 +20,6 @@ const R = Math.PI / 180, lim = (v, a, b) => Math.min(b, Math.max(a, v)), V3 = (x
 const M1 = new THREE.Matrix4(), M2 = new THREE.Matrix4(), A = V3(), B = V3(), MANI = 84 * R, NIENTE = { y: 0, z: 0, lean: 0 }, GIRO = 0.75
 
 // ───────── Le pose
-/** Come si sistema sul sedile quella persona: chi è alto sta più giù e più sdraiato, chi ha le braccia corte porta avanti il sedile. Torna { y, z, lean } da aggiungere alla seduta di furto-auto.js. */
-export function comodo(P, M, posto) {
-  const k = P.scala, r = P.r, t = (a, b) => Math.hypot(r[a * 3] - r[b * 3], r[a * 3 + 1] - r[b * 3 + 1], r[a * 3 + 2] - r[b * 3 + 2]) * k, collo = (r[I.Neck * 3 + 1] - r[I.Pelvis * 3 + 1]) * k, capo = (r[I.Head * 3 + 1] - r[I.Neck * 3 + 1] + 0.264) * k, posta = M.tetto - 0.015 - M.siede.y; let lean = -7, y = 0
-  for (; lean > -30 && collo * Math.cos(lean * R) + capo > posta - y; lean -= 0.5) y = Math.max(-0.055, posta - collo * Math.cos(lean * R) - capo)
-  const guida = posto === 's', sp = (r[I.L_UpperArm * 3 + 1] - r[I.Pelvis * 3 + 1]) * k, Y = M.siede.y + y + sp * Math.cos(lean * R), Z = M.siede.z + sp * Math.sin(lean * R), W = M.volante, arto = (t(I.L_UpperArm, I.L_Forearm) + t(I.L_Forearm, I.L_Hand)) * 0.84, h = W.y + 0.05 - Y, z = guida ? lim(W.z - 0.055 - Math.sqrt(Math.max(0.01, arto * arto - h * h)) - Z, 0, 0.27) : 0.03
-  return { y, z, lean: lean + 6 }
-}
 /** posto: 's' chi guida, 'd' chi siede accanto. o: { gira, lean, fianco, guarda, respiro }. */
 export function seduto(M, posto, { gira = 0, lean = 0, fianco = 0, guarda = null, mani = 0, come = null } = {}) {
   const S = M.siede, c = come ?? NIENTE, l = posto === 'd' ? -1 : 1, guida = posto === 's', o = S.o * l, k = guida ? stretto(M) : 0, W = M.volante, piedi = W.z + 0.12, b = { p: [o - 0.045 * k, S.y + c.y, S.z + c.z], psi: 0, lean: lean - 6 + c.lean, fianco }
@@ -94,7 +86,7 @@ export class Conducenti {
   bordo(c, m) { const p = c.posa; return p.bordo ??= aBordo({ seme: c.seme, chi: p.chi, cose: p.cose ??= cose(p.s * 977 + p.k, m.dentro, { ferma: false, accanto: p.chi[1] > 0 }), s: p.s, dietro: false }) }
   /** La persona della rosa più adatta: libera, dello stesso sesso e della stessa età; se l'auto ha già avuto qualcuno, quello. */
   scegli(q, c, era) {
-    const L = this.gruppo.gente.filter((p) => !p.auto && !!p.d.servizio === !!(c.servizio || c.posa.banda)); if (era) { const p = L.find((p) => p.d.tipo === era.tipo && p.seme === era.seme); if (p) return p }
+    const L = this.gruppo.gente.filter((p) => !p.auto && !!p.d.servizio === !!(c.servizio === 'pattuglia' || c.posa.banda)); if (era) { const p = L.find((p) => p.d.tipo === era.tipo && p.seme === era.seme); if (p) return p }
     const donna = /sciatrice|anni80|nonna/.test(q.tipo) || q.tipo === 'piumino' && caso(q.seme, 3) < 0.5, vecchio = /^nonn/.test(q.tipo), voto = (p) => (p.d.servizio ? 0 : (!!p.donna === donna ? 0 : 4) + (p.vecchio === vecchio ? 0 : 2)) + caso(q.seme, p.seme) + 1.5 * Math.max(0, 1 - (this.t - (p.lasciata ?? -99)) / 60); return L.sort((a, b) => voto(a) - voto(b))[0]
   }
   prendi(c, m) {

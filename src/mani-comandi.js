@@ -3,6 +3,8 @@
 //   sulVolante(P, lato, W, ang, porta, k)    W: { o, y, z, r, pende } del mezzo; ang: angolo dall'alto, + a sinistra; porta(p): dal mezzo alla persona
 //   sullaManopola(P, lato, dentro, fuori, porta)
 //   tornano di quanti metri la mano non arriva (0 = presa piena)
+import { INDICE as I } from './persone-corpo.js'
+
 const R = Math.PI / 180, lim = (v, a, b) => Math.min(b, Math.max(a, v))
 const croce = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], per = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], norma = (v) => { const l = Math.hypot(...v) || 1; return v.map((x) => x / l) }
 /** Dal polso al centro del tubo: lungo le dita e in fuori dal palmo, in metri veri. Trovati a numeri sulla mano cucita (prove/gente-ferma.mjs). */
@@ -26,4 +28,11 @@ export function sulVolante(P, lato, W, ang, porta = (q) => q, polo = null) {
 export function sullaManopola(P, lato, dentro, fuori, porta = (q) => q, polo = null) {
   const a = porta(dentro), b = porta(fuori), T = norma(a.map((v, i) => v - b[i])), p = a.map((v, i) => (v + b[i]) / 2); let N = [0, 0.35, -0.94]; const q = per(N, T); N = norma(N.map((v, i) => v - T[i] * q)); let F = croce(T, N); if (F[1] < 0) F = F.map((v) => -v)
   return afferra(P, lato, p, N, F, [-32 * R, 40 * R], polo ?? [lato === 'L' ? 0.8 : -0.8, -0.8, -0.2])
+}
+/** Come si sistema sul sedile quella persona: chi è alto sta più giù e più sdraiato, chi ha le braccia corte porta avanti il sedile. Torna { y, z, lean } da aggiungere alla seduta di furto-auto.js. */
+export function comodo(P, M, posto) {
+  const k = P.scala, r = P.r, t = (a, b) => Math.hypot(r[a * 3] - r[b * 3], r[a * 3 + 1] - r[b * 3 + 1], r[a * 3 + 2] - r[b * 3 + 2]) * k, collo = (r[I.Neck * 3 + 1] - r[I.Pelvis * 3 + 1]) * k, capo = (r[I.Head * 3 + 1] - r[I.Neck * 3 + 1] + 0.264) * k, posta = M.tetto - 0.015 - M.siede.y; let lean = -7, y = 0
+  for (; lean > -30 && collo * Math.cos(lean * R) + capo > posta - y; lean -= 0.5) y = Math.max(-0.055, posta - collo * Math.cos(lean * R) - capo)
+  const guida = posto === 's', sp = (r[I.L_UpperArm * 3 + 1] - r[I.Pelvis * 3 + 1]) * k, Y = M.siede.y + y + sp * Math.cos(lean * R), Z = M.siede.z + sp * Math.sin(lean * R), W = M.volante, arto = (t(I.L_UpperArm, I.L_Forearm) + t(I.L_Forearm, I.L_Hand)) * 0.84, h = W.y + 0.05 - Y, z = guida ? lim(W.z - 0.055 - Math.sqrt(Math.max(0.01, arto * arto - h * h)) - Z, 0, 0.27) : 0.03
+  return { y, z, lean: lean + 6 }
 }

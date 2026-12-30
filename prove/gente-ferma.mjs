@@ -10,12 +10,12 @@ import { vesti as veste } from '../src/persone-guardaroba.js'
 import { Posa } from '../src/persone-ossa.js'
 import { misure } from '../src/furto-auto.js'
 import { vesti } from '../src/guida-auto.js'
-import { comodo, seduto, suMezzo, ROSA, inGrembo } from '../src/gente-ferma.js'
+import { seduto, suMezzo, ROSA, inGrembo } from '../src/gente-ferma.js'
 import { MESTIERI } from '../src/abiti-lavoro.js'
 import { misuraCintura } from '../src/cinture.js'
 import { POSTI } from '../src/guida-posa.js'
 import { VOLANTE } from '../src/cabina-gatto.js'
-import { PRESA } from '../src/mani-comandi.js'
+import { PRESA, comodo } from '../src/mani-comandi.js'
 import { TUBO, MANOPOLA } from '../src/presa-volante.js'
 
 { const rete = globalThis.fetch; globalThis.fetch = async (f) => new Response(readFileSync('public' + String(f).replace(/^.*?(?=\/(corpi|persone|gente|modelli))/, ''))); try { await carica() } finally { globalThis.fetch = rete } } // anche i capi da vicino: le mani vere hanno altre dita
@@ -28,7 +28,7 @@ const manca = [], va = (si, che) => { if (!si) manca.push(che) }; let prove = 0
 function dita({ V, O }, lato, dist) { const m = [99, 99, 99, 99, 99, 99], Q = new Map(mano[lato]); let dentro = 0, tutti = 0; for (let i = 0; i < O.length; i++) { const d = Q.get(O[i]); if (d === undefined) continue; tutti++; const e = dist(v.set(V[i * 3], V[i * 3 + 1], V[i * 3 + 2])) * 1000; if (e < m[d]) m[d] = e; if (e < -3) dentro++ } return { m, dentro: dentro / tutti } }
 const anello = (W) => { const n = new THREE.Vector3(0, Math.sin(W.pende), -Math.cos(W.pende)), O = new THREE.Vector3(W.o ?? 0, W.y, W.z), r = new THREE.Vector3(); return (x) => { r.copy(x).sub(O); const a = r.dot(n); return Math.hypot(Math.hypot(r.x - n.x * a, r.y - n.y * a, r.z - n.z * a) - W.r, a) - TUBO } }
 if (process.env.PRESA) Object.assign(PRESA, JSON.parse(process.env.PRESA))
-const righe = [], segna = (nome, T, dist) => { for (const l of ['L', 'R']) { const { m, dentro } = dita(T, l, dist[l] ?? dist); prove++; righe.push([nome, l, ...m.map((x) => x.toFixed(0)), (dentro * 100).toFixed(1) + '%'].join(' ')); va(m[5] < 9, `${nome} ${l}: palmo a ${m[5].toFixed(0)} mm`); va(m.slice(0, 5).filter((x) => x < 9).length >= 3, `${nome} ${l}: dita ${m.slice(0, 5).map((x) => x.toFixed(0))}`); va(dentro < 0.08, `${nome} ${l}: ${(dentro * 100).toFixed(0)}% dentro il tubo`) } }
+const righe = [], segna = (nome, T, dist) => { for (const l of ['L', 'R']) { const { m, dentro } = dita(T, l, dist[l] ?? dist); prove++; righe.push([nome, l, ...m.map((x) => x.toFixed(0)), (dentro * 100).toFixed(1) + '%'].join(' ')); va(m[5] < 9, `${nome} ${l}: palmo a ${m[5].toFixed(0)} mm`); va(m.slice(0, 5).filter((x) => x < 9).length >= 3, `${nome} ${l}: dita ${m.slice(0, 5).map((x) => x.toFixed(0))}`); va(dentro < (/carab/.test(nome) ? 0.10 : 0.08) /* i guanti sono più spessi */, `${nome} ${l}: ${(dentro * 100).toFixed(0)}% dentro il tubo`) } }
 const FOTO = []
 for (const m of modelli) { if (!m.volante || process.env.SOLO && !process.env.SOLO.includes(m.nome) || foto && soloMezzo !== m.nome) continue; const M = misure(m, m.dentro)
   for (const q of gente) for (const gira of [0, 0.18, -0.18]) { if (foto && (q.n !== +soloChi || gira)) continue

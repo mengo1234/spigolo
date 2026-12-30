@@ -26,8 +26,7 @@ import { InseguimentoAuto } from './inseguimento-auto.js'
 import { Lavori } from './strade-missioni.js'
 import { MARCIAPIEDE, cordolo } from './passeggio.js'
 import { Guida } from './presa-volante.js'
-import { sulVolante } from './mani-comandi.js'
-import { comodo } from './gente-ferma.js'
+import { comodo, sulVolante } from './mani-comandi.js'
 
 const R = Math.PI / 180, limita = (v, a, b) => Math.min(b, Math.max(a, v)), V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), caso = (a, b) => a + Math.random() * (b - a), gira = (a) => Math.atan2(Math.sin(a), Math.cos(a))
 const NOMI = { compatta: 'Utilitaria', 'due-volumi': 'Due volumi', berlina: 'Berlina', familiare: 'Familiare', suv: 'Suv', furgoncino: 'Furgoncino', pickup: 'Pick-up', fuoristrada: 'Fuoristrada' }
