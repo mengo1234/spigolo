@@ -1,0 +1,1 @@
+export{n as dice}from"./gente-pista-BWhAFZ8V.js";
