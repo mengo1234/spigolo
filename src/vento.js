@@ -25,9 +25,9 @@ function trama(L = 128) {
 }
 
 export class Vento {
-  /** quota(x, z): la neve com'è disegnata. spruzzi: quelli della scena. */
-  constructor(scena, sole, spruzzi, mondo, quota) {
-    Object.assign(this, { sp: spruzzi, mondo, quota: quota ?? ((x, z) => mondo.altezza(x, z)) }); this.attesa = 5; this.f = null; this.av = new THREE.Vector3(); this.centro = [1e9, 1e9]
+  /** quota(x, z): la neve com'è disegnata. nodo(x, z): lo stesso, ma solo nei punti della maglia (quattro volte meno conti). spruzzi: quelli della scena. */
+  constructor(scena, sole, spruzzi, mondo, quota, nodo = quota) {
+    Object.assign(this, { sp: spruzzi, mondo, quota: quota ?? ((x, z) => mondo.altezza(x, z)) }); this.nodo = nodo ?? this.quota; this.attesa = 5; this.f = null; this.av = new THREE.Vector3(); this.centro = [1e9, 1e9]
     const g = this.g = new THREE.InstancedBufferGeometry(), n = LATO * LATO, I = []; g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3).setUsage(THREE.DynamicDrawUsage))
     for (let j = 0; j < LATO - 1; j++) for (let i = 0; i < LATO - 1; i++) { const k = j * LATO + i; I.push(k, k + LATO, k + 1, k + 1, k + LATO, k + LATO + 1) } g.setIndex(I) // la stessa diagonale del terreno: i veli non lo bucano
     this.aria = new Aria(mondo, LATO, MAGLIA); this.aria.eroe = spruzzi?.eroe; g.setAttribute('aria', new THREE.BufferAttribute(this.aria.dati, 3).setUsage(THREE.DynamicDrawUsage)) // corsa, neve portata, riparo: la fisica sta in flusso.js
@@ -80,7 +80,7 @@ export class Vento {
     const X0 = this.mondo.min?.[0] ?? 0, Z0 = this.mondo.min?.[1] ?? 0, ci = Math.round((p.x + av.x * 20 - X0) / MAGLIA), cj = Math.round((p.z + av.z * 20 - Z0) / MAGLIA)
     if (Math.abs(ci - this.centro[0]) > 2 || Math.abs(cj - this.centro[1]) > 2) {
       this.centro = [ci, cj]; const P = this.g.attributes.position, A = P.array, h = LATO >> 1; let k = 0
-      for (let j = -h; j <= h; j++) for (let i = -h; i <= h; i++) { const x = X0 + (ci + i) * MAGLIA, z = Z0 + (cj + j) * MAGLIA; A[k++] = x; A[k++] = this.quota(x + 1e-3, z + 1e-3); A[k++] = z }
+      for (let j = -h; j <= h; j++) for (let i = -h; i <= h; i++) { const x = X0 + (ci + i) * MAGLIA, z = Z0 + (cj + j) * MAGLIA; A[k++] = x; A[k++] = this.nodo(x, z); A[k++] = z }
       this.aria.rifai(A); this.meta = this.aria.esposto(p.x, p.z, this.quota); this.g.attributes.aria.needsUpdate = true; P.needsUpdate = true; this.u.uCentro.value.set(X0 + ci * MAGLIA, 0, Z0 + cj * MAGLIA)
     }
     const quante = (n) => Math.floor(n * dt * p01 + Math.random()), B = VENTO.brezza
