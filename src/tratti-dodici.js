@@ -9,7 +9,7 @@ export const TRATTI = {
   // Loris, il barista: faccia rotonda e buona, naso corto e largo, labbra piene, guance piene
   loris: { zigomi: 1.6, mandibola: 3.2, mento: [-3.2, -.6, 1.8], naso: { lungo: -2.2, gobba: -.8, largo: 2.6, punta: 1.6, dorso: .8 }, guance: 3.6, labbra: [1.6, 1.0], arcata: -.6, occhi: [.3, .5] },
   // Milo, il ragazzo: viso stretto e liscio, naso piccolo e all'insù, mento appuntito, occhi più aperti
-  milo: { zigomi: -.6, mandibola: -4.0, mento: [-.6, -1.0, -2.6], naso: { lungo: -1.6, gobba: -1.4, largo: -1.4, punta: 2.4, dorso: -.8 }, guance: .6, labbra: [.8, -.6], arcata: -1.8, occhi: [.6, 1.0] },
+  milo: { zigomi: -.6, mandibola: -4.0, mento: [-.6, -1.0, -2.6], naso: { lungo: -1.6, gobba: -1.4, largo: -1.4, punta: 2.4, dorso: -.8 }, guance: .6, labbra: [.8, -.6], arcata: -1.8, occhi: [.2, .6] },
   // Kassian: grosso e quadrato, arcata pesante, naso largo e dritto, mandibola larga
   kassian: { zigomi: 2.2, mandibola: 5.2, mento: [1.6, 2.4, 3.4], naso: { lungo: .6, gobba: .6, largo: 2.0, punta: -.8, dorso: 1.6 }, guance: -1.0, labbra: [-1.0, .8], arcata: 2.8, occhi: [-.5, -.6] },
 }
@@ -19,10 +19,10 @@ export function punti(P, base, centri, labbra = null) {
   const n = [0, 0, -9]; let bx = 0, by = base[1] - .075; for (let i = 0; i < P.length; i += 3) if (Math.abs(P[i]) < .004 && P[i + 1] < centri[0][1] - .012 && P[i + 1] > centri[0][1] - .055 && P[i + 2] > n[2]) { n[0] = P[i]; n[1] = P[i + 1]; n[2] = P[i + 2] }
   const occhioY = (centri[0][1] + centri[1][1]) / 2, occhioX = (Math.abs(centri[0][0]) + Math.abs(centri[1][0])) / 2; by = n[1] - (occhioY - n[1]) * .72; bx = occhioX * .84
   if (labbra) { let t = 0, w = 0, m = 0; for (let i = 0; i < P.length / 3; i++) { const k = labbra(i); if (k < .5 || P[i * 3 + 2] < n[2] - .045) continue; t += P[i * 3 + 1] * k; w += k; m = Math.max(m, Math.abs(P[i * 3])) } if (w > 5) { by = t / w; bx = m } }
-  return { naso: n, occhioY, occhioX, boccaY: by, boccaX: bx, mentoY: by - .038, z: n[2] }
+  return { centri, naso: n, occhioY, occhioX, boccaY: by, boccaX: bx, mentoY: by - .038, z: n[2] }
 }
 /** Sposta i punti di una maglia. Q: punti(); t: una voce di TRATTI; mossa: segna chi si è mosso. */
-export function scolpisci(A, Q, t, mossa = null) {
+export function scolpisci(A, Q, t, mossa = null) { const { centri } = Q
   const mm = .001, { naso, occhioY, occhioX, boccaY, boccaX, mentoY, z: Z } = Q, N = t.naso ?? {}, [mg, ma, ml] = t.mento ?? [0, 0, 0], [lp, ll] = t.labbra ?? [0, 0], [ou, ob] = t.occhi ?? [0, 0], fra = occhioY - naso[1]
   for (let i = 0; i < A.length; i += 3) {
     const x = A[i], y = A[i + 1], z = A[i + 2], a = Math.abs(x), l = x < 0 ? -1 : 1, lato = S(0, .012, a) * l; if (z < Z - .15 || y < mentoY - .055 || y > occhioY + .075) continue; let dx = 0, dy = 0, dz = 0
@@ -42,6 +42,8 @@ export function scolpisci(A, Q, t, mossa = null) {
     // l'osso sopra gli occhi e l'angolo di fuori: l'occhio resta fermo, si muove solo quello che gli sta intorno
     if (t.arcata) dz += t.arcata * G(y - (occhioY + .019), .009) * (1 - S(.034, .052, a)) * avanti
     if (ou || ob) dy += (ou + ob * S(.0, .016, a - occhioX)) * G(y - occhioY - .006, .013) * G(a - occhioX - .010, .014) * avanti * .7
+    // le palpebre scivolano sull'occhio, non ci entrano: chi gli era a una distanza ci resta, se no il bianco spunta dall'angolo
+    if ((dx || dy || dz) && avanti) { const c = centri[x > 0 === centri[0][0] > 0 ? 0 : 1], ax = x - c[0], ay = y - c[1], az = z - c[2], d0 = Math.hypot(ax, ay, az); if (d0 < .024) { const bx = ax + dx * mm, by = ay + dy * mm, bz = az + dz * mm, d1 = Math.hypot(bx, by, bz), k = d1 < d0 ? 1 + (d0 / d1 - 1) * S(.024, .017, d0) : 1; dx = (bx * k - ax) / mm; dy = (by * k - ay) / mm; dz = (bz * k - az) / mm } }
     if (dx || dy || dz) { A[i] = x + dx * mm; A[i + 1] = y + dy * mm; A[i + 2] = z + dz * mm; if (mossa && Math.abs(dx) + Math.abs(dy) + Math.abs(dz) > .01) mossa[i / 3] = 1 }
   }
 }
