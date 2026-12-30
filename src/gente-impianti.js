@@ -141,6 +141,12 @@ export function camminante(o, { giacca, corpo, sci = false, seduto = false }) {
   }
 }
 
+/** Il pubblico delle gare e chi balla in mezzo alla pista (scenografia.js): stesse mosse di FESTA, ma ognuno coi suoi vestiti. lista: [{ x, h, z, n, giro, alto, w }] tenuti in ordine da anima(); p.nuovo = si vede già con la figura nuova. */
+export function platea(gruppo, lista) {
+  const pose = officina.POSE_FESTA.slice(0, 11), P = new THREE.Vector3(), Q = new THREE.Quaternion(), S = new THREE.Vector3()
+  return new Segue(gruppo, lista.map((p) => ({ giacca: 23 + p.n * 37 % 700, pose, senzaZaino: true, scalzo: true, vista: (si) => { p.nuovo = si }, dove: (M) => { if (!p.w) return false; M.compose(P.set(p.x, p.alto, p.z), Q.setFromAxisAngle(SU, p.giro), S.setScalar(p.grande)); return true }, pesi: (w) => { for (let i = 0; i < w.length; i++) w[i] = p.w[i] } })))
+}
+
 /** Chi sta fermo in una posa dentro un pezzo di scena (stazioni.js): gente come la vuole gruppoDiGente, maglia: quella che li tiene tutti. */
 export function fermi(G, gente, maglia) {
   const P = new THREE.Vector3(), Q = new THREE.Quaternion(), S = new THREE.Vector3()
