@@ -59,5 +59,5 @@ vero(!avvisi.some((a) => a.includes('senza lusso')) && s1.fragmentShader.include
 vero(Q.customProgramCacheKey() !== base.customProgramCacheKey(), 'è un programma a parte')
 prova('case', s0.fragmentShader); prova('reggia', s1.fragmentShader)
 { const f = svelto(conPiede(s1.fragmentShader)); vero(!!f, 'anche nella versione svelta'); if (f) prova('reggia-svelta', f) }
-{ const s = nuovo(); const { aggancia } = await import('../src/luce.js'), m = new THREE.MeshStandardMaterial(); m.userData.insieme = [1, 0]; conStanza(s); aggancia(m, s); prova('tenda', s.fragmentShader) }
+{ const s = nuovo(); const { aggancia } = await import('../src/luce.js'), m = new THREE.MeshStandardMaterial(); m.userData.insieme = [1, 0]; conStanza({ value: new THREE.Matrix4() }, -0.08, 2.1, 2.2, 40)(s); aggancia(m, s); prova('tenda', s.fragmentShader) }
 rmSync(dir, { recursive: true, force: true }); console.log(male ? male + ' da rifare' : 'tutto bene'); process.exit(male ? 1 : 0)

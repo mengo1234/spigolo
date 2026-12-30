@@ -32,8 +32,10 @@ export function* villaggio(alt, solo = null) {
     R.userData.aria = R.children.filter((o) => o.geometry?.attributes.pennac || o.geometry?.attributes.vampa); if (fermo) { R.userData.butta?.(); return } G.add(R); P.push(R); fatti.set(p.id, R); if (ultimo) G.userData.distanza(...ultimo); fuori?.togli(p.id)
   }
   function* reggia(R) { // l'ombra in una copia sola, la tenda del balcone, la tela dipinta solo da vicino; oltre FINE il villone vero non costa niente (da lontano c'è già nella copia)
-    ombraLieve(R, R.userData.magre); yield 'ombra'; R.userData.tenda = tenda(R); yield 'tenda'; const quadro = yield* ritratto(R); let acceso = true; R.userData.siVede = (d) => { acceso = siVede(d, acceso); if (acceso) quadro?.(d - 5); return acceso }
+    ombraLieve(R, R.userData.magre); yield 'ombra'; const T = (R.userData.tenda = tenda(R, () => import('./krampus-re.js'))); yield 'tenda'; const quadro = yield* ritratto(R); let acceso = true; R.userData.siVede = (d) => { acceso = siVede(d, acceso); if (acceso) quadro?.(d - 5); T.prepara(d, G.userData.mondo); return acceso }
   }
+  /** Chi ospita il villaggio ci mette il mondo (`persone`): senza, dietro la tenda passa solo l'ombra del re. */
+  G.userData.mondo = null
   /** Scosta la tenda del balcone. Se il villone vero non è ancora montato, o da qui non si vede, non succede niente. */
   G.userData.tenda = (fermo) => fatti.get('villone')?.userData.tenda?.(fermo)
   function* apri() { // la copia vista da fuori: nemmeno un byte finché chi gioca è lontano

@@ -2,8 +2,8 @@
 // non aggiunge disegni. Chi costruisce (krampus-villone.js, nel lavoratore) segna i triangoli nelle coordinate del disegno, che per queste cose non servono ad altro; qui si legge il segno.
 import * as THREE from 'three'
 
-/** Il segno sta nella prima coordinata: oro e marmi portano nella seconda quanto il punto è in una piega (0–1); specchio e finestre portano i metri dal centro; la lacca del portone porta lo sporco nella prima (× 8) e nella seconda quanto è dorata. */
-export const SEGNO = { oro: 64, marmo: 128, finto: 192, specchio: 256, lacca: 320, stanza: 512 }
+/** Il segno sta nella prima coordinata: oro e marmi portano nella seconda quanto il punto è in una piega (0–1); specchio e finestre portano i metri dal centro; la lacca del portone porta lo sporco nella prima (× 8) e nella seconda quanto è dorata; il lustro sono i cristalli del lampadario, accesi dalle fiamme. */
+export const SEGNO = { oro: 64, marmo: 128, finto: 192, specchio: 256, lacca: 320, lustro: 384, stanza: 512 }
 /** Le finestre: x + STANZA, y + 16 × (seme + 1). */
 export const posto = (x, y, seme = 0) => [SEGNO.stanza + x, y + 16 * (seme + 1)]
 
@@ -57,7 +57,7 @@ const RILIEVO = /* glsl */`
 `
 /** I pezzi da infilare: [dove, che cosa]. */
 const PEZZI = [
-  ['#include <fog_pars_fragment>', '#include <fog_pars_fragment>\n' + MONDO + STANZA + RILIEVO],
+  ['#include <fog_pars_fragment>', 'uniform vec3 uReLampa;\n#include <fog_pars_fragment>\n' + MONDO + STANZA + RILIEVO],
   ['float roughnessFactor=RUV[st];', /* glsl */`float roughnessFactor=RUV[st]; float rgQ=floor(vUvM.x/64.+.5), rgF=vUvM.y, rgAlto=0.; bool rgLacca=st==6&&rgQ==5., rgOro=rgLacca||st==6&&rgQ==1., rgMarmo=st==5&&rgQ==2., rgFinto=st==5&&rgQ==3., rgSpecchio=st==14&&rgQ==4., rgVetro=st==9&&rgQ==8.; float rgSp=0., rgO=rgOro?1.:0.; if(rgLacca){ rgF=(vUvM.x-320.)/8.; rgO=smoothstep(.42,.56,vUvM.y+.16*(in3(vPm*29.)-.5)); }
 	if(rgOro){ // metallo pieno: lo sporco sta solo nelle pieghe, sulle creste è lucidato dalle mani
 		rgSp=smoothstep(.34,.80,rgF+.30*(in3(vPm*46.)-.5)); vec3 rgC=diffuseColor.rgb; diffuseColor.rgb=mix(rgC,vec3(.050,.027,.012),rgSp); roughnessFactor=.17+.10*in3(vPm*13.)+.45*rgSp;
@@ -75,6 +75,7 @@ const PEZZI = [
 	`],
   ['float metalnessFactor=MET[st];', 'float metalnessFactor=rgOro?rgO*(1.-.9*rgSp):MET[st];'],
   ['if(st==9) totalEmissiveRadiance+=vColor.rgb*1.15;', /* glsl */`if(st==9&&!rgVetro) totalEmissiveRadiance+=vColor.rgb*1.15;
+	if(st==14&&rgQ==6.){ vec3 rgV=normalize(vPm-cameraPosition); float g=abs(dot(normalize(vNm),rgV)), f=in3(vPm*31.+rgV*9.); totalEmissiveRadiance+=vec3(1.,.60,.24)*(.10+1.1*pow(g,5.)*smoothstep(.45,.80,f)+.30*(1.-g)); }
 	if(lungi<16.&&(rgMarmo||rgFinto)) normal=rgRilievo(normal,rgAlto*(1.-smoothstep(9.,16.,lungi)),.8);
 	if(rgOro&&lungi<16.) normal=normalize(normal+(viewMatrix*vec4(vec3(in3(vPm*27.),in3(vPm*27.+9.),in3(vPm*27.+21.))-.5,0.)).xyz*.16*(1.-smoothstep(6.,16.,lungi)));`],
   ['#include <aomap_fragment>', /* glsl */`#include <aomap_fragment>
@@ -83,6 +84,7 @@ const PEZZI = [
 		if(rgOro){ // fra neve e cielo c'è la fascia scura del bosco: è quella che fa leggere il metallo
 			vec3 r=reflect(rgV,rgN); float buio=smoothstep(-.34,-.06,r.y)*(1.-smoothstep(.10,.30,r.y+.10*(in3(vPm*5.)-.5))); reflectedLight.indirectSpecular*=mix(1.,mix(1.35,.20,buio),rgO);
 			if(uGiorno.w>.01||uLumi[0].w>0.) reflectedLight.indirectSpecular+=diffuseColor.rgb*(luceLumi(vPm,normalize(rgN+r*.6))+luceCase(vPm,rgN)*uGiorno.w)*.40*(1.-rgSp)*rgO; }
+		{ vec3 q=uReLampa-vPm; float d2=dot(q,q); if(d2<14.&&uGiorno.w<.99){ float k=(max(0.,dot(rgN,q)/sqrt(d2))*.8+.2)/(.30+d2)*smoothstep(14.,5.,d2)*(1.-uGiorno.w)*(1.-posata); vec3 c=vec3(1.,.55,.22)*k; reflectedLight.indirectDiffuse+=diffuseColor.rgb*c*.62*(1.-.8*rgO); reflectedLight.indirectSpecular+=diffuseColor.rgb*c*.55*rgO*(1.-rgSp); } } // il lampadario sta acceso anche di giorno: sotto il balcone scalda legno e oro; di notte ci pensano i lumi
 		if(st!=7) reflectedLight.indirectDiffuse+=uRimbalzo*diffuseColor.rgb*.3183*(.42+.85*(.5-.5*rgN.y))*(1.-uGiorno.w)*(1.-posata)*(1.-.9*rgO); } // la neve della piazza illumina la facciata in ombra: tronchi e portone si leggono
 	#endif`],
   ['#include <opaque_fragment>', /* glsl */`
@@ -96,23 +98,33 @@ const PEZZI = [
 	#endif
 	#include <opaque_fragment>`],
 ]
+/** Il lampadario, nel mondo. */
+const LAMPA = { value: new THREE.Vector3(0, -1e4, 0) }
+/** Dove stanno le fiamme, nelle coordinate del villone (krampus-villone.js lo appende lì). */
+export const LAMPADARIO = [1.72, 4.42, 5.75]
 const fatti = new Map()
 /** Il materiale delle case col lusso in più. */
 export function reggia(m) {
   let q = fatti.get(m); if (q) return q; q = m.clone(); q.name = 'krampus-reggia'
-  q.onBeforeCompile = (s, r) => { m.onBeforeCompile(s, r); let f = s.fragmentShader; for (const [a, b] of PEZZI) { if (f.split(a).length !== 2) { console.warn('[krampus] il materiale delle case è cambiato: il villone resta senza lusso', a.slice(0, 40)); return } f = f.replace(a, () => b) } s.fragmentShader = f }
+  q.onBeforeCompile = (s, r) => { m.onBeforeCompile(s, r); s.uniforms.uReLampa = LAMPA; let f = s.fragmentShader; for (const [a, b] of PEZZI) { if (f.split(a).length !== 2) { console.warn('[krampus] il materiale delle case è cambiato: il villone resta senza lusso', a.slice(0, 40)); return } f = f.replace(a, () => b) } s.fragmentShader = f }
   q.customProgramCacheKey = () => m.customProgramCacheKey() + 'reggia'; fatti.set(m, q); return q
 }
 /** Prima di `snellisci`: tutte le maglie del villone `R` prendono il materiale col lusso. */
-export function vesti(R) { for (const o of R.children) if (o.isMesh && o.userData.tipo === 'muratura' && !o.material.transparent) o.material = reggia(o.material) }
+export function vesti(R) { R.updateMatrixWorld(true); LAMPA.value.set(...LAMPADARIO).applyMatrix4(R.matrixWorld); for (const o of R.children) if (o.isMesh && o.userData.tipo === 'muratura' && !o.material.transparent) o.material = reggia(o.material) }
 
-/** La stessa stanza, per la finestra della tenda che si muove (krampus-tenda.js): `uv` come quelle delle altre finestre, colore ai vertici. */
-export function conStanza(s) {
-  s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 stanza; varying vec2 vUvM; varying vec3 vNm, vPm;').replace('#include <project_vertex>', '#include <project_vertex>\nvUvM=stanza; vNm=normalize(mat3(modelMatrix)*objectNormal); vPm=(modelMatrix*vec4(transformed,1.)).xyz;')
-  s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vUvM; varying vec3 vNm, vPm; float rgi(vec3 p){ p=fract(p*.1031); p+=dot(p,p.zyx+31.32); return fract((p.x+p.y)*p.z); } float in3(vec3 p){ vec3 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(mix(rgi(i),rgi(i+vec3(1,0,0)),f.x),mix(rgi(i+vec3(0,1,0)),rgi(i+vec3(1,1,0)),f.x),f.y),mix(mix(rgi(i+vec3(0,0,1)),rgi(i+vec3(1,0,1)),f.x),mix(rgi(i+vec3(0,1,1)),rgi(i+vec3(1,1,1)),f.x),f.y),f.z); }')
+/** Gli stessi numeri senza segni, per chi disegna il villone col materiale comune (la copia da lontano): i disegni si ripetono a ogni metro, i segni no. Così i conti del file restano fini. */
+export const senzaSegno = (u, v) => (u < 60 ? [u, v] : u < 252 ? [u % 64, v] : [0, 0])
+
+/** La stessa stanza, per la finestra della tenda che si muove (krampus-tenda.js). Il disegno si trova dove lo sguardo attraversa il vetro (il piano z = `piano` di `uFin`, il mondo visto dalla finestra), non dove sta la maglia:
+ *  una lastra e una nicchia profonda danno la stessa immagine, ma nella nicchia ci sta dentro qualcuno. `larga`, `alta`: la finestra. */
+export const conStanza = (uFin, piano, larga, alta, seme) => (s) => {
+  s.uniforms.uFin = uFin; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vPm;').replace('#include <project_vertex>', '#include <project_vertex>\nvPm=(modelMatrix*vec4(transformed,1.)).xyz;')
+  s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform mat4 uFin; varying vec3 vPm; float rgi(vec3 p){ p=fract(p*.1031); p+=dot(p,p.zyx+31.32); return fract((p.x+p.y)*p.z); } float in3(vec3 p){ vec3 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(mix(rgi(i),rgi(i+vec3(1,0,0)),f.x),mix(rgi(i+vec3(0,1,0)),rgi(i+vec3(1,1,0)),f.x),f.y),mix(mix(rgi(i+vec3(0,0,1)),rgi(i+vec3(1,0,1)),f.x),mix(rgi(i+vec3(0,1,1)),rgi(i+vec3(1,1,1)),f.x),f.y),f.z); }')
     .replace('#include <fog_pars_fragment>', () => '#include <fog_pars_fragment>\n' + MONDO + STANZA).replace('#include <emissivemap_fragment>', '').replace('#include <opaque_fragment>', `
 	#ifdef USE_FOG
-	outgoingLight=rgFinestra(vUvM,normalize(vPm-cameraPosition),normalize(vNm),vPm,vColor.rgb);
+	{ vec3 a=(uFin*vec4(cameraPosition,1.)).xyz, b=(uFin*vec4(vPm,1.)).xyz; vec3 q=mix(a,b,(${piano.toFixed(4)}-a.z)/min(-1e-4,b.z-a.z)); vec2 e=vec2((q.x/${larga.toFixed(3)}-.02)/.36,(q.y/${alta.toFixed(3)}-.60)/.5); float l=exp(-dot(e,e)); // come salotto in krampus-tenda.js
+	vec3 N=normalize(vec3(uFin[0].z,uFin[1].z,uFin[2].z)), P=mix(cameraPosition,vPm,(${piano.toFixed(4)}-a.z)/min(-1e-4,b.z-a.z));
+	outgoingLight=rgFinestra(vec2(${SEGNO.stanza}.+q.x,q.y-${(alta/2).toFixed(3)}+${16 * (seme + 1)}.),normalize(vPm-cameraPosition),N,P,vec3(mix(.82,.96,l),mix(.27,.60,l),mix(.03,.13,l))); }
 	#endif
 	#include <opaque_fragment>`)
 }
