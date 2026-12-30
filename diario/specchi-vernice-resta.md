@@ -24,3 +24,9 @@ Verdi: costruzione, protetti-urti, strade, guida-auto, abitacoli, furto-auto, ve
 - Il conto per seguire i mezzi sporchi era uno solo per tutti: con 3 o 5 mezzi sporchi se ne seguiva sempre lo stesso, e chi veniva rubato lasciava la macchia ferma nel posto.
 - Un autobus già sporco si lava se sale un bambino.
 - Scena nuova `mezzi` in `prove/vernice-studio.mjs`: autobus e spazzaneve veri, con la controprova del bambino a bordo.
+
+**30 dicembre, chiusura**: unito main 99139967f. Foto in `prove/fogli/vernice-mezzi-3012.jpg`: Mac 52774130737 (specchi della compatta sotto la neve e di sera, auto, rete, ruota, autobus) e Linux online 52776746056 (spazzaneve).
+- Lo spazzaneve nelle prime foto sembrava pulito: era la mira della prova, che finiva su lama e telaio. Tirando al parabrezza e alla portiera le macchie ci sono, al posto giusto.
+- Autobus vero: la macchia segue il mezzo che avanza; salito il bambino è pulito e resta pulito dopo un'altra palla.
+
+**Difetti che restano**: da dentro l'auto la macchia sul vetro non si vede; la fascia del getto è a pezzi squadrati, spezzata soprattutto sull'autobus; sulle porte dell'autobus la macchia non segue l'anta che si apre; una scheggia di fascia può restare nel passaruota; gatti delle nevi e motoslitte mai visti sporchi in foto; niente di questo visto in partita. **Da misurare sul PC**: peso in Ultra, limite 2 ms (`prove/vernice-pc.mjs misure`).
