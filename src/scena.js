@@ -2,6 +2,7 @@
 import { Guardia } from './guardia.js'
 import { AvvioIphone } from './avvio-iphone.js'
 import { Anticipo } from './anticipo.js'
+import { inFoto } from './rami.js'
 import { corpoFrena } from './corpo-frena.js'
 import { corica, posaCaduta } from './caduta.js'
 import { ruzzolaTavola } from './tavola-cade.js'
@@ -427,7 +428,7 @@ export class Scena {
     const quanti = G.piano ? 4 : sipario ? 6 : 1
     if (sipario && libero && !this.tavolaPronta && !this.macchina.telefono) this.preparaTavola()
     G.finisci(quanti); if (libero) this.anticipo?.passo(this.scenaAp, this.c, quanti)
-    this.ritrae(); G.viva = false; G.passo(quanti); this.fusione?.passo()
+    inFoto(() => this.ritrae()); G.viva = false; G.passo(quanti); this.fusione?.passo()
     if (G.ripresa && G.libera && !G.mancano) G.ripresa = false
     this.sopra?.(this.r, dt) // lo zaino aperto si disegna sopra il gioco: src/sacca.js
     this.dopo?.() // la dissolvenza della salita copia il fotogramma appena disegnato
