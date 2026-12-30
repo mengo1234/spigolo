@@ -1,0 +1,71 @@
+<!doctype html><meta charset=utf8><base href="../"><style>body{margin:0;background:#222}canvas{display:block}</style><canvas id=c></canvas>
+<script type=module>
+// I personaggi dei dialoghi interi (corpo, testa nuova, cappello, voce) con la luce di prova del gioco. Si usa con: node prove/testa-attore.mjs
+import * as THREE from 'three'
+import '../src/scena.js'
+import { metti } from '../src/qualita.js'
+import { luceStudio, SOLE } from '/prove/luce-studio.js'
+import { PERSONE, PASSANTI } from '../src/personaggi.js'
+import { Attore } from '../src/attori.js'
+import { Comparsa } from '../src/comparse.js'
+import { umoreDi } from '../src/volto-vivo.js'
+import { Persone } from '../src/persone.js'
+metti('ultra'); const r = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), antialias: true, preserveDrawingBuffer: true }); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.toneMapping = THREE.CustomToneMapping; r.toneMappingExposure = .76; r.setPixelRatio(1)
+const A = { r, scena: new THREE.Scene() }; luceStudio(A); const s = A.scena, c = new THREE.PerspectiveCamera(30, 1, .05, 200), so = A.sole; Object.assign(so.shadow.camera, { left: -.75, right: .75, top: .75, bottom: -.75 }); so.shadow.normalBias = .003; so.shadow.camera.updateProjectionMatrix(); so.target.position.set(0, 1.45, 0); so.target.updateMatrixWorld(); so.position.copy(SOLE).multiplyScalar(80).add(so.target.position)
+const neve = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.MeshStandardMaterial({ color: 0xe8edf2, roughness: .95 })); neve.rotation.x = -Math.PI / 2; neve.receiveShadow = true; s.add(neve)
+const mondo = { scena: s, altezza: () => 0, normale: () => new THREE.Vector3(0, 1, 0), aggiorna() {} }; mondo.persone = new Persone(mondo)
+const TUTTI = { ...PERSONE, ...Object.fromEntries(PASSANTI.map((p) => [p.id, p])) }, ATTORI = {}, V = () => new THREE.Vector3(), tu = { x: -.45, z: 1.6, y: 1.6 }
+const prendi = async (id) => { const v = id.endsWith('*'), n = id.replace('*', ''); if (!ATTORI[id]) { const t = performance.now(); const a = ATTORI[id] = new Attore(v ? { ...TUTTI[n], volto: null } : TUTTI[n], mondo); await a.fatto; s.add(a.s.gruppo); console.log('foto pronto', id, Math.round(performance.now() - t), 'testa nuova', !!a.nuova) } return ATTORI[id] }
+const inquadra = (a, az, d, giu, fov, w, h) => { r.setSize(w, h, false); c.fov = fov; c.aspect = w / h; c.updateProjectionMatrix(); const q = a.s.testa.getWorldPosition(V()), k = az * Math.PI / 180; q.y -= giu; c.position.set(q.x + Math.sin(k) * d, q.y, q.z + Math.cos(k) * d); c.lookAt(q); r.render(s, c) }
+/** celle: [chi, umore, frase, secondi, gradi, distanza, giù, campo]. Un asterisco dopo il nome: la testa di prima. */
+window.scene = async (celle, colonne, w, h) => {
+  const F = document.createElement('canvas'), g = F.getContext('2d'); F.width = colonne * w; F.height = Math.ceil(celle.length / colonne) * h; g.font = '15px sans-serif'; g.fillStyle = '#fff'; const T0 = performance.now()
+  for (const [i, [id, umore, frase, fino, az, d, giu, fov = 30]] of celle.entries()) {
+    const a = await prendi(id); for (const q of Object.values(ATTORI)) q.s.gruppo.visible = q === a; const C = new Comparsa(a.chi, { x: 0, z: 0, rotta: Math.PI, guarda: tu }); C.senti(umoreDi(umore)); C.lontano = d; if (frase) C.dice(frase)
+    for (let t = 0; t < fino; t += 1 / 30) { C.passo(1 / 30); a.passo(1 / 30, C, mondo, tu, null) } inquadra(a, az, d, giu, fov, w, h); g.drawImage(r.domElement, i % colonne * w, Math.floor(i / colonne) * h); g.fillText(`${id} ${typeof umore === 'string' ? umore : ''} ${frase ? 'parla' : ''}`, i % colonne * w + 6, Math.floor(i / colonne) * h + 17); console.log('foto', i, Math.round(performance.now() - T0))
+  } return F.toDataURL('image/jpeg', .93)
+}
+/** Il collo da vicino, vestito e poi con la sola pelle della testa: si vede dove finisce sotto il colletto. */
+window.collo = async (id, giri) => {
+  const a = await prendi(id), F = document.createElement('canvas'), g = F.getContext('2d'); F.width = giri.length * 640; F.height = 1280; for (const q of Object.values(ATTORI)) q.s.gruppo.visible = q === a; const C = new Comparsa(a.chi, { x: 0, z: 0, rotta: Math.PI, guarda: tu }); C.lontano = .8; for (let i = 0; i < 24; i++) { C.passo(1 / 30); a.passo(1 / 30, C, mondo, tu, null) }
+  for (const nuda of [0, 1]) { const M = []; if (nuda) a.s.gruppo.traverseVisible((m) => { if (m.isMesh && m.name !== 'pelle') M.push([m, m.layers.mask]) }); for (const [m] of M) m.layers.mask = 0; giri.forEach((az, i) => { inquadra(a, az, .8, .17, 13, 640, 640); g.drawImage(r.domElement, i * 640, nuda * 640) }); for (const [m, v] of M) m.layers.mask = v }
+  return F.toDataURL('image/jpeg', .93)
+}
+/** Di chi è un punto della foto: spegne una maglia alla volta e dice quali cambiano il riquadro (x, y, largo, alto della cella). */
+window.dichi = async (id, az, [x, y, l, h]) => {
+  const a = await prendi(id), C = new Comparsa(a.chi, { x: 0, z: 0, rotta: Math.PI, guarda: tu }); C.lontano = .8; for (const q of Object.values(ATTORI)) q.s.gruppo.visible = q === a; for (let i = 0; i < 24; i++) { C.passo(1 / 30); a.passo(1 / 30, C, mondo, tu, null) }
+  const F = document.createElement('canvas'), g = F.getContext('2d', { willReadFrequently: true }); F.width = l; F.height = h; const foto = () => { inquadra(a, az, .8, .24, 30, 480, 640); g.drawImage(r.domElement, -x, -y); return g.getImageData(0, 0, l, h).data }, prima = foto(), M = [], O = []; a.s.gruppo.traverseVisible((m) => { if (m.isMesh) M.push(m) })
+  for (const m of M) { const v = m.layers.mask; m.layers.mask = 0; const d = foto(); m.layers.mask = v; let t = 0; for (let i = 0; i < d.length; i++) t += Math.abs(d[i] - prima[i]); if (t > l * h) O.push([(m.name || '?') + ' in ' + (m.parent?.name || m.parent?.type) + ' ' + [].concat(m.material).map((q) => (q.name || q.type) + ' #' + (q.color?.getHexString() ?? '')).join('+') + (() => { let o = m, c = []; while (o && o !== a.s.gruppo) { c.push(o.parent.children.indexOf(o)); o = o.parent } m.geometry.computeBoundingBox(); const b = m.geometry.boundingBox, n = (v) => v.toArray().map((x) => +x.toFixed(2)); return ` dove ${c.reverse()} punti ${m.geometry.attributes.position.count} da ${n(b.min)} a ${n(b.max)} in ${n(m.getWorldPosition(V()))}` })(), Math.round(t / l / h)]) } return O.sort((p, q) => q[1] - p[1])
+}
+/** Quanti ms costa un personaggio a quella distanza, 1280x720: la mediana di tre misure con lui meno quella senza. */
+window.costo = async (id, d, n = 40) => {
+  const a = await prendi(id); for (const q of Object.values(ATTORI)) q.s.gruppo.visible = q === a; const C = new Comparsa(a.chi, { x: 0, z: 0, rotta: Math.PI, guarda: tu }); C.lontano = d; for (let i = 0; i < 20; i++) { C.passo(1 / 30); a.passo(1 / 30, C, mondo, tu, null) }
+  const gl = r.getContext(), b = new Uint8Array(4), leggi = () => gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, b), una = () => { leggi(); const t = performance.now(); for (let i = 0; i < n; i++) inquadra(a, 20, d, .1, 34, 1280, 720); leggi(); return (performance.now() - t) / n }, tre = () => { una(); return [una(), una(), una()].sort((x, y) => x - y)[1] }
+  const con = tre(); a.s.gruppo.visible = false; const senza = tre(); return { id, d, ms: +(con - senza).toFixed(2), scena: +senza.toFixed(2) }
+}
+/** Quanti ms ci mette la scheda a tradurre ogni materiale la prima volta: in partita sarebbe un blocco. */
+window.compila = async (id) => {
+  const a = await prendi(id), O = [], ora = () => performance.now(), dico = (n, t, x = '') => { O.push([n, Math.round(ora() - t)]); console.log('foto compila', n, Math.round(ora() - t), x) }, C = new Comparsa(a.chi, { x: 0, z: 0, rotta: Math.PI, guarda: tu }); C.lontano = .75
+  for (let i = 0; i < 3; i++) { const t = ora(); C.passo(1 / 30); a.passo(1 / 30, C, mondo, tu, null); dico('passo ' + i, t) }
+  const M = []; a.s.gruppo.traverseVisible((m) => { if (m.isMesh) M.push(m) }); const gl = r.getContext(), b = new Uint8Array(4), uno = (n) => { console.log('foto comincia', n); const t = ora(); inquadra(a, 12, .75, .02, 30, 400, 480); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, b); dico(n, t, 'triangoli ' + r.info.render.triangles) }
+  for (const m of M) m.layers.mask = 0; uno('scena'); for (const om of [false, true]) for (const m of M) { const v = m.castShadow; m.castShadow = om && v; if (!om || v) { m.layers.mask = 1; await new Promise((k) => setTimeout(k, 30)); uno((om ? 'ombra ' : '') + (m.name || '?') + ' in ' + (m.parent?.name || '?') + ' ' + [].concat(m.material).map((q) => q.name || q.type).join('+')); m.layers.mask = 0 } m.castShadow = v } return O
+}
+/** Le varianti del materiale della pelle tradotte tutte insieme: chi resta indietro è il colpevole. */
+window.varianti = async (id, fino = 200, disegna = false) => {
+  const a = await prendi(id), N = a.nuova, pelle = N.maglie.find((m) => m.name === 'pelle'), P0 = pelle.material, T0 = performance.now(), fatte = {}
+  const con = (n, taglia, liscia) => { const m = pelle.clone(); m.geometry = pelle.geometry; if (liscia?.morph === 0) { m.geometry = pelle.geometry.clone(); m.geometry.morphAttributes = {}; m.morphTargetInfluences = undefined } m.material = P0.clone(); m.material.customProgramCacheKey = () => n; m.material.onBeforeCompile = taglia === null ? () => {} : (sh, q) => { P0.onBeforeCompile(sh, q); taglia?.(sh) }; return [n, m] }
+  if (disegna) {
+    const C = new Comparsa(a.chi, { x: 0, z: 0, rotta: Math.PI, guarda: tu }); for (let i = 0; i < 3; i++) { C.passo(1 / 30); a.passo(1 / 30, C, mondo, tu, null) }
+    const gl = r.getContext(), b = new Uint8Array(4), leggi = () => gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, b), dico = (n, f) => { console.log('foto comincia', n); const t = performance.now(); f(); const js = performance.now() - t; leggi(); console.log('foto', n, 'js', Math.round(js), 'scheda', Math.round(performance.now() - t - js)) }
+    const M = []; a.s.gruppo.traverseVisible((m) => { if (m.isMesh) { M.push(m); m.layers.mask = 0; m.castShadow = false } }); dico('scena', () => inquadra(a, 12, .75, .02, 30, 400, 480)); dico('trama colore', () => r.initTexture(P0.map)); dico('trama rilievo', () => r.initTexture(P0.normalMap))
+    const senzaossa = (n, morph) => { const [, m] = con(n, null, morph ? {} : { morph: 0 }), q = new THREE.Mesh(m.geometry, m.material); if (morph) q.updateMorphTargets(); return [n, q] }, W = [senzaossa('ferma liscia', 0), senzaossa('ferma con mosse', 1), con('ossa', null, { morph: 0 }), con('ossa e mosse', null), con('nostra senza mosse', undefined, { morph: 0 }), con('nostra senza pelini', (sh) => { sh.fragmentShader = sh.fragmentShader.replace(/if \(corta > \.001\)[^\n]*/, '') })]
+    for (const [n, m] of W) { m.layers.mask = 1; m.castShadow = false; m.frustumCulled = false; N.gruppo.add(m); dico(n, () => inquadra(a, 12, .75, .02, 30, 400, 480)); N.gruppo.remove(m); await new Promise((k) => setTimeout(k, 30)) }
+    for (const m of N.maglie) { m.layers.mask = 1; dico('vera ' + m.name, () => inquadra(a, 12, .75, .02, 30, 400, 480)); m.layers.mask = 0; await new Promise((k) => setTimeout(k, 30)) } for (const m of N.maglie) { m.layers.mask = 1; m.castShadow = true; dico('ombra ' + m.name, () => inquadra(a, 12, .75, .02, 30, 400, 480)); m.layers.mask = 0; await new Promise((k) => setTimeout(k, 30)) } return fatte
+  }
+  const V_ = [con('tutta'), con('senza mosse', undefined, { morph: 0 }), con('liscia con mosse', null), con('liscia senza mosse', null, { morph: 0 }), con('senza pelini', (sh) => { sh.fragmentShader = sh.fragmentShader.replace(/if \(corta > \.001\)[^\n]*/, '') }), con('senza luce mia', (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#define RE_Direct Mia', '#define RE_Direct RE_Direct_Physical') })]
+  for (const m of N.maglie) if (m !== pelle && !V_.some(([n]) => n === m.material.name)) V_.push([m.material.name, m])
+  const tutte = V_.map(([n, m]) => { const g = new THREE.Group(), v = m.parent; if (!v) g.add(m); return r.compileAsync(v ? m : g, c, s).then(() => { fatte[n] = Math.round(performance.now() - T0); console.log('foto variante', n, fatte[n]) }) })
+  console.log('foto partite', Math.round(performance.now() - T0)); await Promise.race([Promise.all(tutte), new Promise((k) => setTimeout(k, fino * 1000))]); return fatte
+}
+window.pronto = true
+</script>

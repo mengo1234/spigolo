@@ -20,6 +20,7 @@ body.leva[data-leva=tocco] #leve.armato .t-mira { display: grid; right: 0; botto
 body.leva[data-leva=tocco] #leve.armato .t-salto { width: calc(var(--b) * 1.06); height: calc(var(--b) * 1.06); right: 0; bottom: 0 } body.leva[data-leva=tocco] #leve.armato .t-salto > .ico { width: calc(var(--b) * .58); height: calc(var(--b) * .58) }
 body.leva[data-leva=tocco] #leve.armato .t-trick { right: calc(var(--b) * 1.24); bottom: 0 } body.leva[data-leva=tocco] #leve.armato .t-usa { right: calc(var(--b) * 2.62); bottom: calc(var(--b) * .92) }
 body.leva[data-leva=tocco] #leve.armato .t-parla { right: calc(var(--b) * 1.30); bottom: calc(var(--b) * 2.86) } body.leva[data-leva=tocco] #leve.armato .t-zaino { right: calc(var(--b) * 2.44); bottom: calc(var(--b) * 2.14) } body.leva[data-leva=tocco] #leve.armato .t-attacchi { right: calc(var(--b) * 2.4); bottom: calc(var(--b) * -.18) }
+body.leva[data-leva=tocco] #leve .t-vista { display: none; right: calc(var(--b) * 1.24); bottom: calc(var(--b) * 3.9) } body.leva[data-leva=tocco] #leve.armato.miro .t-vista { display: grid } body:not([data-leva=tocco]) #leve .t-vista { display: none } /* spalla o mire: armi.js */
 /* mirando resta solo quello che serve a mirare */
 body.leva[data-leva=tocco] #leve.armato.miro :is(.t-parla, .t-zaino, .t-usa, .t-trick, .t-attacchi) { opacity: .14; pointer-events: none }
 

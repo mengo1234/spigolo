@@ -1,0 +1,379 @@
+{
+ "b_tea": {
+  "anni": 6,
+  "seme": 901,
+  "bimbo": {
+   "piccolo": 0.92,
+   "ragazzo": 0.1
+  },
+  "etnia": {
+   "2": 1
+  },
+  "donna": 0.9,
+  "faccia": {
+   "mandibola": -4,
+   "zigomi": 2,
+   "naso_su": 1.5,
+   "naso_largo": -0.5,
+   "occhi_larghi": 0.8,
+   "occhi_alti": 0.4,
+   "bocca": -1.5,
+   "mento_giu": -1.5,
+   "labbro_su": -0.5,
+   "labbro_giu": -0.9
+  }
+ },
+ "b_kofi": {
+  "anni": 6,
+  "seme": 902,
+  "bimbo": {
+   "piccolo": 0.92,
+   "ragazzo": 0.1
+  },
+  "etnia": {
+   "3": 1
+  },
+  "donna": 0.5,
+  "faccia": {
+   "mandibola": -6,
+   "naso_largo": 2.2,
+   "labbro_su": 0.5,
+   "labbro_giu": 0.4,
+   "occhi_larghi": 1,
+   "occhi_alti": 0.4
+  },
+  "maschio": 1
+ },
+ "b_mei": {
+  "anni": 9,
+  "seme": 903,
+  "bimbo": {
+   "piccolo": 0.75,
+   "ragazzo": 0.25
+  },
+  "etnia": {
+   "1": 1
+  },
+  "donna": 0.9,
+  "faccia": {
+   "mandibola": -8,
+   "zigomi": 2,
+   "naso_fuori": -1,
+   "occhi_mandorla": 0.6,
+   "occhi_alti": 0.2,
+   "bocca": -1,
+   "mento_giu": -0.5,
+   "labbro_su": -0.3,
+   "labbro_giu": -0.7
+  }
+ },
+ "b_leo": {
+  "anni": 9,
+  "seme": 904,
+  "bimbo": {
+   "piccolo": 0.72,
+   "ragazzo": 0.28
+  },
+  "etnia": {
+   "2": 1
+  },
+  "donna": 0.5,
+  "faccia": {
+   "mandibola": -8,
+   "zigomi": 0.5,
+   "naso_su": 1.5,
+   "naso_largo": -1,
+   "occhi_alti": 0.3,
+   "occhi_larghi": 0.5,
+   "bocca": 1.5,
+   "mento_giu": 0.5,
+   "labbro_su": -0.7,
+   "labbro_giu": -1.2
+  },
+  "maschio": 1
+ },
+ "b_alma": {
+  "anni": 12,
+  "seme": 905,
+  "bimbo": {
+   "piccolo": 0.48,
+   "ragazzo": 0.6
+  },
+  "etnia": {
+   "2": 1
+  },
+  "donna": 1.0,
+  "faccia": {
+   "mandibola": -11,
+   "zigomi": 2,
+   "naso_su": 2,
+   "occhi_alti": 0.4,
+   "occhi_larghi": 0.6,
+   "bocca": 2,
+   "labbro_su": -0.6,
+   "labbro_giu": -1.0,
+   "mento_giu": 1
+  }
+ },
+ "b_nico": {
+  "anni": 13,
+  "seme": 906,
+  "bimbo": {
+   "piccolo": 0.36,
+   "ragazzo": 0.66
+  },
+  "etnia": {
+   "0": 0.8,
+   "2": 0.2
+  },
+  "donna": 0.3,
+  "faccia": {
+   "mandibola": -9,
+   "zigomi": 1,
+   "naso_fuori": 1.5,
+   "labbro_su": -0.4,
+   "labbro_giu": -0.5,
+   "occhi_alti": 0.4,
+   "mento_fuori": 0.5
+  },
+  "maschio": 1
+ },
+ "b_emil": {
+  "anni": 6,
+  "seme": 921,
+  "bimbo": {
+   "piccolo": 0.92,
+   "ragazzo": 0.1
+  },
+  "etnia": {
+   "2": 1
+  },
+  "donna": 0.5,
+  "faccia": {
+   "mandibola": 1,
+   "zigomi": 3,
+   "naso_largo": 1.2,
+   "naso_su": 1.0,
+   "occhi_alti": 0.1,
+   "bocca": -0.5,
+   "mento_giu": -2,
+   "labbro_giu": -0.6
+  },
+  "maschio": 1
+ },
+ "b_zoe": {
+  "anni": 5,
+  "seme": 922,
+  "bimbo": {
+   "piccolo": 1.0,
+   "ragazzo": 0.0
+  },
+  "etnia": {
+   "2": 0.6,
+   "0": 0.4
+  },
+  "donna": 0.9,
+  "faccia": {
+   "mandibola": -5,
+   "zigomi": 3,
+   "occhi_larghi": 1.2,
+   "occhi_alti": 0.7,
+   "naso_fuori": -1,
+   "bocca": -2,
+   "labbro_su": -0.2,
+   "labbro_giu": -0.5
+  }
+ },
+ "b_jonas": {
+  "anni": 8,
+  "seme": 923,
+  "bimbo": {
+   "piccolo": 0.8,
+   "ragazzo": 0.2
+  },
+  "etnia": {
+   "2": 1
+  },
+  "donna": 0.4,
+  "faccia": {
+   "mandibola": -10,
+   "zigomi": -3,
+   "naso_fuori": 1.5,
+   "naso_largo": -1.4,
+   "mento_giu": 2.5,
+   "bocca": 1,
+   "occhi_mandorla": -0.5,
+   "labbro_su": -0.9,
+   "labbro_giu": -1.2
+  },
+  "maschio": 1
+ },
+ "b_finn": {
+  "anni": 8,
+  "seme": 924,
+  "bimbo": {
+   "piccolo": 0.8,
+   "ragazzo": 0.2
+  },
+  "etnia": {
+   "2": 0.85,
+   "0": 0.15
+  },
+  "donna": 0.5,
+  "faccia": {
+   "mandibola": -3,
+   "zigomi": 1,
+   "naso_su": 2.8,
+   "naso_largo": 0.5,
+   "occhi_alti": -0.2,
+   "bocca": 2.5,
+   "mento_fuori": -1.0,
+   "labbro_su": -1.0,
+   "labbro_giu": -1.0
+  },
+  "maschio": 1
+ },
+ "b_lucia": {
+  "anni": 8,
+  "seme": 925,
+  "bimbo": {
+   "piccolo": 0.8,
+   "ragazzo": 0.2
+  },
+  "etnia": {
+   "1": 0.4,
+   "3": 0.15,
+   "2": 0.45
+  },
+  "donna": 0.9,
+  "faccia": {
+   "mandibola": -3,
+   "zigomi": 3,
+   "naso_largo": 1.4,
+   "occhi_alti": 0.5,
+   "occhi_larghi": 0.6,
+   "labbro_su": 0.2,
+   "labbro_giu": 0.1
+  }
+ },
+ "b_pablo": {
+  "anni": 10,
+  "seme": 926,
+  "bimbo": {
+   "piccolo": 0.64,
+   "ragazzo": 0.4
+  },
+  "etnia": {
+   "1": 0.35,
+   "3": 0.25,
+   "2": 0.4
+  },
+  "donna": 0.4,
+  "faccia": {
+   "mandibola": 0,
+   "zigomi": 1.5,
+   "naso_largo": 1.8,
+   "naso_fuori": 0.6,
+   "occhi_alti": 0.2,
+   "bocca": 1,
+   "labbro_su": 0.1,
+   "labbro_giu": 0.2
+  },
+  "maschio": 1
+ },
+ "b_ida": {
+  "anni": 10,
+  "seme": 927,
+  "bimbo": {
+   "piccolo": 0.64,
+   "ragazzo": 0.4
+  },
+  "etnia": {
+   "0": 0.7,
+   "2": 0.3
+  },
+  "donna": 0.9,
+  "faccia": {
+   "mandibola": -10,
+   "zigomi": 0,
+   "naso_fuori": 1.4,
+   "naso_su": -0.8,
+   "occhi_alti": 0.8,
+   "occhi_larghi": 0.7,
+   "mento_giu": 1.5,
+   "labbro_su": -0.4,
+   "labbro_giu": -0.4
+  }
+ },
+ "b_amara": {
+  "anni": 11,
+  "seme": 928,
+  "bimbo": {
+   "piccolo": 0.55,
+   "ragazzo": 0.52
+  },
+  "etnia": {
+   "3": 0.95,
+   "2": 0.05
+  },
+  "donna": 0.95,
+  "faccia": {
+   "mandibola": -9,
+   "naso_largo": 1.2,
+   "zigomi": 2,
+   "labbro_su": 0.5,
+   "labbro_giu": 0.6,
+   "occhi_alti": 0.6,
+   "occhi_mandorla": 0.6,
+   "mento_giu": 1
+  }
+ },
+ "b_ren": {
+  "anni": 12,
+  "seme": 929,
+  "bimbo": {
+   "piccolo": 0.48,
+   "ragazzo": 0.6
+  },
+  "etnia": {
+   "1": 1
+  },
+  "donna": 0.4,
+  "faccia": {
+   "mandibola": -4,
+   "zigomi": 3,
+   "naso_fuori": -0.4,
+   "occhi_mandorla": 0.8,
+   "occhi_alti": -0.2,
+   "bocca": 0.5,
+   "mento_giu": 1,
+   "labbro_su": -0.4,
+   "labbro_giu": -0.6
+  },
+  "maschio": 1
+ },
+ "b_sofia": {
+  "anni": 13,
+  "seme": 930,
+  "bimbo": {
+   "piccolo": 0.38,
+   "ragazzo": 0.66
+  },
+  "etnia": {
+   "2": 0.9,
+   "0": 0.1
+  },
+  "donna": 1.0,
+  "faccia": {
+   "mandibola": -10,
+   "zigomi": 2.5,
+   "naso_largo": -1.6,
+   "occhi_larghi": 1.0,
+   "occhi_alti": 0.3,
+   "bocca": 0.5,
+   "mento_giu": 1.5,
+   "labbro_su": -0.3,
+   "labbro_giu": -0.5
+  }
+ }
+}
