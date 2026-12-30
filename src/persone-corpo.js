@@ -27,6 +27,7 @@ import { cappucciGiacca } from './cappuccio-giacca.js'
 import { colletti, V_COLLO, U_FIOCCO } from './colletto-camicia.js'
 import { dotazione } from './divisa.js'
 import { SPESSORE, BIANCO, GRUMI } from './manto-gente.js'
+import { RUMORE_PIANO, RUMORE_VOLUME, foglio, scrivi } from './tabelle-rumore.js'
 import { VERTICE as COPRE, NASCOSTO, FRAMMENTO, CASELLA, righeAlzate } from './cappuccio-su.js'
 import { taglio, taglioPiano, TAGLI, BARBE } from './capelli.js'
 import { ritocca } from './teste.js'
@@ -283,7 +284,7 @@ async function pila(file, lato, srgb, vuoto) {
   await Promise.all(file.map((f) => prendi(f).then((r) => r.blob()).then((b) => createImageBitmap(b, { colorSpaceConversion: 'none', premultiplyAlpha: 'none' })))).then(async (im) => { for (let k = 0; k < im.length; k++) { x.drawImage(im[k], 0, 0, lato, lato); t.image.data.set(x.getImageData(0, 0, lato, lato).data, lato * lato * 4 * k); im[k].close(); await new Promise((r) => setTimeout(r)) } })
   t.needsUpdate = true; return t
 }
-export const trame = { value: null }, comune = { rilievo: { value: null }, masch: { value: null }, pelli: { value: null }, ossaT: { value: null }, tinteT: { value: null }, scritte: { value: null }, ora: { value: 0 }, vento: { value: new THREE.Vector3(.6, 0, .4) } }
+export const trame = { value: null }, comune = { rilievo: { value: null }, masch: { value: null }, pelli: { value: null }, ossaT: { value: null }, tinteT: { value: null }, scritte: { value: SARTO ? null : foglio() }, ora: { value: 0 }, vento: { value: new THREE.Vector3(.6, 0, .4) } }
 /** Il tempo e il vento (m/s, nel mondo) che muovono capelli e pelo: una volta per quadro. */
 export function aria(t, x, y, z) { comune.ora.value = t; if (x !== undefined) comune.vento.value.set(x, y, z) }
 let scritteP = null, trameP = null, chiave = ''
@@ -292,7 +293,7 @@ export function misure(q) { for (const k of ['tessuto', 'maschere', 'pelli', 'fi
 const firma = () => [PESO.tessuto, PESO.maschere, PESO.pelli].join()
 export function caricaTrame() {
   if (trameP) return trameP; const mia = chiave = firma(), alta = (k) => (PESO.tessuto > 1024 && k < GRANDI ? 'alta/' : '')
-  scritteP ??= caratteri().then(() => { const t = new THREE.CanvasTexture(atlante()); t.anisotropy = 8; comune.scritte.value = t }).catch(e => { scritteP = null; throw e })
+  scritteP ??= caratteri().then(() => { const c = atlante(); scrivi(comune.scritte.value, c.getContext('2d').getImageData(0, 0, c.width, c.height).data) }).catch(e => { scritteP = null; throw e })
   const richiesta = trameP = Promise.all([scritteP, pila([...Array(12)].map((_, k) => `${alta(k)}r${k}.jpg`), PESO.tessuto, false, 128), pila([0, 1, 2, 3, 4, 5, 6, 7, 11].map((k) => `${alta(k)}c${k}.jpg`), PESO.maschere, false, 0), pila([8, 9, 12, 10].map((k) => `c${k}.jpg`), PESO.pelli, true, 180)]).then(([, ...t]) => {
     if (trameP !== richiesta || mia !== chiave) { for (const x of t) x.dispose(); return } ['rilievo', 'masch', 'pelli'].forEach((n, i) => { comune[n].value?.dispose(); comune[n].value = t[i] })
   }).catch(e => { if (trameP === richiesta) trameP = null; throw e })
@@ -389,22 +390,24 @@ ${LUCE_STOFFA}
 ${GIACCHE}${GIACCA_SVELTA}
 ${DETTAGLI_CAPI}${DETTAGLI_DIVISA}
 ${FRAMMENTO}
+${RUMORE_VOLUME}
 ${GRUMI}
 float versoPolso(){ return smoothstep(.095, .047, length(vRest - vec3(sign(vRest.x) * .588, 1.046, .081))); } // 1 dove la mano finisce nel braccio
 vec4 tinta(float k){ vec4 c = texelFetch(tinteT, ivec2(int(vChi.x + vPortato * 49. + k + .5), int(vChi.y + .5)), 0); c.rgb = pow(c.rgb, vec3(2.2)); return c; }
 vec4 cella(int x){ return texelFetch(ossaT, ivec2(x, int(vChi.y + .5)), 0); }
 // le pieghe vive (pieghe.js) punto per punto: le stesse che alzano i vertici, qui fanno l'ombra
 ${DRAPPO}
-float viva(int strato, float mor){ int is = vRest.x < 0. ? 1 : 0; vec3 p = vRest;
-  if (strato == 3) { vec4 a = cella(212 + is), g = cella(194 + is); return pSnodo(p, g.xyz, normalize(g.xyz - a.xyz), cella(210 + is).xyz, g.w, .080, mor) + pAnca(p, a, mor) * smoothstep(.86, .80, p.y) + (vChi.x > 24.5 && vChi.x < 29.5 ? pGamba(p, vec4(g.xyz, g.w * (1. - .85 * smoothstep(10., 14., length(vViewPosition)))), mor) : 0.); }
-  vec4 s = cella(196 + is), g = cella(192 + is); float x = abs(p.x), h = 0.; if (x > .25) h = pSnodo(p, g.xyz, normalize(g.xyz - s.xyz), cella(208 + is).xyz, g.w, .058, mor) * smoothstep(.25, .29, x); if (x < .34) h += pSpalla(p, s, mor) * smoothstep(.34, .29, x) + pVita(p, cella(214), mor) * smoothstep(.24, .20, x); return h; }
+float viva(int strato, float mor){ int is = vRest.x < 0. ? 1 : 0; vec3 p = vRest; bool ga = strato == 3; float x = abs(p.x), h = 0.; // gamba e braccio passano dalla stessa pSnodo: scritta una volta sola il programma si prepara prima
+  vec4 a = cella((ga ? 212 : 196) + is), g = cella((ga ? 194 : 192) + is); if (ga || x > .25) h = pSnodo(p, g.xyz, normalize(g.xyz - a.xyz), cella((ga ? 210 : 208) + is).xyz, g.w, ga ? .080 : .058, mor) * (ga ? 1. : smoothstep(.25, .29, x));
+  if (ga) h += pAnca(p, a, mor) * smoothstep(.86, .80, p.y) + (vChi.x > 24.5 && vChi.x < 29.5 ? pGamba(p, vec4(g.xyz, g.w * (1. - .85 * smoothstep(10., 14., length(vViewPosition)))), mor) : 0.);
+  else if (x < .34) h += pSpalla(p, a, mor) * smoothstep(.34, .29, x) + pVita(p, cella(214), mor) * smoothstep(.24, .20, x); return h; }
 vec4 grezza(float k){ return texelFetch(tinteT, ivec2(int(k + .5), int(vChi.y + .5)), 0); }
 vec3 lin(vec4 c){ return pow(c.rgb, vec3(2.2)); }
 float caso(vec2 p){ vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
-float onde(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(caso(i), caso(i + vec2(1, 0)), f.x), mix(caso(i + vec2(0, 1)), caso(i + vec2(1, 1)), f.x), f.y); }
+${RUMORE_PIANO}
 float norve(vec2 p){ vec2 q = floor(abs(fract(p) - .5) * 17.); float d = q.x + q.y; float s = step(d, 7.5) * step(.5, abs(q.x - q.y)) * step(1.5, abs(d - 4.)) + step(d, .5); return clamp(s + step(abs(d - 8.), .4) * step(q.y, 2.5), 0., 1.); }
 // una scritta dell'atlante di marche.js: c centro, larga in metri (l'altezza è un ottavo), p il punto; torna quanto è coperto da scritta e filo
-vec2 scritta(int id, vec2 p, vec2 c, float larga){ vec2 q = (p - c) / vec2(larga, larga * .125) + .5; vec2 a = vec2((q.x + float(id % 2)) * .5, 1. - (float(id / 2) + 1. - q.y) / 16.); vec2 scalaStampa = vec2(.5, .0625) * (1.-uPassoStampa); vec2 g = textureGrad(scritte, a, dFdx(q)*scalaStampa, dFdy(q)*scalaStampa).rg; return (q.x < .0 || q.x > 1. || q.y < .03 || q.y > .97) ? vec2(0.) : g; }
+vec2 scritta(int id, vec2 p, vec2 c, float larga){ vec2 q = (p - c) / vec2(larga, larga * .125) + .5; vec2 a = vec2((q.x + float(id % 2)) * .5, 1. - (float(id / 2) + 1. - q.y) / 16.); a.y *= .5; vec2 scalaStampa = vec2(.5, .03125) * (1.-uPassoStampa); vec2 g = textureGrad(scritte, a, dFdx(q)*scalaStampa, dFdy(q)*scalaStampa).rg; return (q.x < .0 || q.x > 1. || q.y < .03 || q.y > .97) ? vec2(0.) : g; }
 ${FIBRA}
 ${SGUARDO}
 ${PELLE_NUDA}
@@ -419,7 +422,7 @@ float attaccatura(float an, float st){ if (an < 50.) return 1.7520 + .003 * cos(
 const COLORE = /* glsl */`
   { float n = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))); if (vDis >= 0. ? n > vDis : n < -vDis) discard; if (n > smoothstep(.42, .74, vVia)) discard; }  // chi finisce addosso alla camera si scioglie
  
-  int strato = int(vChi.z + .5), tipo = int(vChi.w + .5); copreVia(strato, tipo); bool muso = tipo == 18; if (muso) tipo = 5; vec3 col = vec3(.5); gMetallo = 0.; gRuvido = .75; gOcc = 1.; gVello = 0.; gAlt = 0.; gNorm = vec3(.5, .5, 1.);
+  int strato = int(vChi.z + .5), tipo = int(vChi.w + .5); copreVia(strato, tipo); bool muso = tipo == 18, capo = false; if (muso) tipo = 5; vec3 col = vec3(.5); gMetallo = 0.; gRuvido = .75; gOcc = 1.; gVello = 0.; gAlt = 0.; gNorm = vec3(.5, .5, 1.);
   float lont = length(vViewPosition), vic = 1. - smoothstep(5., 11., lont); vec2 mm = vUvp * 1280.;   // sui capi 1 = 1,28 m
   if (strato < 12) gNorm = texture(rilievo, vec3(vUvp, float(strato))).xyz; gOcc = strato == 11 ? 1. : gNorm.z; if (strato < 8) { float cuci = max(smoothstep(.34, .16, gOcc), smoothstep(.72, .92, length(gNorm.xy * 2. - 1.))); gOcc = mix(gOcc, .72, cuci); gNorm.xy = mix(gNorm.xy, vec2(.5), cuci); if (vChi.x > 44.5 && vChi.x < 49.5) { gOcc = .92; gNorm = vec3(.5, .5, 1.); } else if (strato == 1) { gOcc = max(gOcc, .75); gNorm.xy = mix(gNorm.xy, vec2(.5), .45); } else if (tipo != 2 && vCav > -5.) { gOcc = mix(gOcc, 1., .5); gNorm.xy = mix(gNorm.xy, vec2(.5), .60); } else if (tipo == 15) { gOcc = mix(gOcc, 1., .85); gNorm.xy = mix(gNorm.xy, vec2(.5), .92); } } /* il piumino da vicino è cucito dalla sartoria sulla forma della giacca: della sua mappa resta poco */ /* nelle cuciture della mappa non c'è niente di cotto: niente puntini neri */
   bool bagno = strato == 3 && grezza(54.).a > .5 && vRest.y > .60; if (bagno) { gNorm = vec3(.5, .5, 1.); gOcc = 1.; } // i pantaloncini da bagno non hanno le cuciture dei calzoni
@@ -584,6 +587,7 @@ const COLORE = /* glsl */`
           vec2 gr = (vRest.xy - vec2(-.090, 1.352)) / vec2(.021, .030); float m1 = max(abs(gr.x), abs(gr.y)), gw = max(fwidth(gr.x), fwidth(gr.y)); if (m1 < 1.1) { int n = int(grezza(59.).w * 255. + .5); vec3 c = t1.rgb * .6; float v = (gr.y - .62 + abs(gr.x) * .42) / -.34, k = step(0., v) * step(v, float(n)) * step(abs(gr.x), .68) * smoothstep(.30, .20, abs(fract(v) - .42)); c = mix(c, vec3(.74, .75, .77), k); c = mix(c, ro, smoothstep(.86 - gw, .86, m1)); col = mix(col, c, smoothstep(1. + gw, 1. - gw, m1)); gAlt += .0010 * smoothstep(1.05, .95, m1) * vic; } }
         if (man && (ax - .21) * .703 + (y - 1.428) * .695 > .0) { vec2 s = scritta(${POSTI_ATLANTE.indexOf('fiamma')}, vec2(-vRest.z * sign(vRest.x), -lm), vec2(0., -.130), .52); float k = smoothstep(.25, .75, s.r); col = mix(col, vec3(.78, .79, .80), k); col = mix(col, ro, smoothstep(.25, .75, s.g) * (1. - k)); } }
       else if (strato == 3 && vCav < 1.02) { float b = abs(vRest.z + .012), pb = max(fwidth(b), .0003); float gi = smoothstep(.022, .0, abs(y - .50) - .085) * step(.0, vRest.z); col = mix(col, t1.rgb * .8, gi * .8); col = mix(col, ro, smoothstep(.021 + pb, .021 - pb, b) * step(.13, ax)); }  if ((strato == 0 || strato == 3) && vCav < 1.02) divisaGente(col, strato, max(fwidth(mm.x), fwidth(mm.y)), vic); }
+    if (abs(gCuci.x - 4.4) < 20.) cuciVera(col, gCuci.x, gCuci.y, gCuci.z, gCuci.w);
     if ((strato == 0 || strato == 1 || strato == 3) && (tipo == 0 || tipo == 15 || tipo == 19)) { ivec4 mk = ivec4(grezza(59.) * 255. + .5); if (mk.x > 0) { int id = mk.x - 1; vec2 s = vec2(0.); float dav = step(0., vRest.z), ax = abs(vRest.x); // il marchio: piccolo sul petto a sinistra, fra le scapole, sulla coscia
       if (tipo != 19) { if (strato < 3) s = ax > .235 ? vec2(0.) : dav > .5 ? scritta(id, vRest.xy, vec2(.079, tipo == 15 ? 1.376 : 1.351), .116) : mk.y > 0 ? scritta(id, vec2(-vRest.x, vRest.y), mk.y > 2 ? vec2(0., 1.36) : mk.y > 1 ? vec2(0., 1.205) : vec2(0., 1.415), mk.y > 2 ? .40 : .24) : vec2(0.); else if (dav > .5) s = scritta(id, vec2(-vRest.y, vRest.x), vec2(-.70, .125), .13); }
       else if (strato == 0) s = ax > .235 ? vec2(0.) : dav > .5 ? scritta(id, vRest.xy, vec2(.092, 1.352), .135) : scritta(id, vec2(-vRest.x, vRest.y), vec2(0., 1.362), .40);
@@ -592,13 +596,14 @@ const COLORE = /* glsl */`
       float va = clamp(vCav, 0., 1.), ds = clamp(-vCav, 0., 1.), lu = dot(col, vec3(.3, .55, .15)); col = mix(col, max(vec3(0.), mix(vec3(lu), col, 1.04)) * .70, va * .75); col = mix(col, mix(vec3(lu), col, .86) * 1.13 + .006, ds * .7); gOcc *= 1. - .45 * va;
       if (strato == 0 || strato == 3) { vec2 w = strato == 0 ? vec2(57., 1222.) : vec2(52., -99.); float q = min(min(abs(mm.y - w.x), abs(mm.y - w.x - 5.)), min(abs(mm.y - w.y), abs(mm.y - w.y + 5.))), pw = max(fwidth(mm.y), .001), c1 = smoothstep(.75 + pw * .5, .35, q) * step(.36, fract(mm.x / 3.6)) * (1. - smoothstep(.9, 2.2, max(pw, fwidth(mm.x)))); col = mix(col, col * 1.5 + .02, c1 * .8); gAlt -= smoothstep(2.4, .4, q) * .00035 * vic; }
       if (vCav > 1.05) { col = mix(col, mix(vec3(lu), col, .5) * .5 + .012, smoothstep(1.05, 1.12, vCav)); gRuvido = .7; } }
-    float vip = 1. - smoothstep(20., 38., lont); if (vip > .01 && strato < 6 && tipo != 5) { float h = viva(strato, tipo == 15 ? 1.8 : strato == 2 ? 1.4 : 1.); gAlt += h * vip; float va = clamp(-h * 170., 0., 1.) * vip; col *= 1. - .30 * va; gOcc *= 1. - .40 * va; }
-    if (strato < 6 && strato != 2) { float bag = smoothstep(.34, .10, vRest.y); col = mix(col, col * .62 + vec3(.05), bag * (.35 + .4 * onde(mm * .03))); }   // l'orlo dei calzoni bagnato di neve sporca
+    capo = true;
   }
+  // le pieghe vive: capi, toppe e ghette passano di qui insieme, così il programma le contiene una volta sola
+  bool cucita = strato == 13 && vChi.x > ${POSTO.gambe - 1}.5 && vChi.x < ${POSTO.gambe + 3}.5; if (tipo != 5 && (capo && strato < 6 || cucita && gMetallo < .1 && tipo != 20)) { float vip = 1. - smoothstep(20., 38., lont); if (vip > .01) { float h = viva(cucita ? 3 : strato, cucita ? 1. : tipo == 15 ? 1.8 : strato == 2 ? 1.4 : 1.); gAlt += h * vip; float va = cucita ? clamp(-h * vip * 170., 0., 1.) : clamp(-h * 170., 0., 1.) * vip; col *= 1. - .30 * va; gOcc *= 1. - .40 * va; } }
+  if (capo && strato < 6 && strato != 2) { float bag = smoothstep(.34, .10, vRest.y); col = mix(col, col * .62 + vec3(.05), bag * (.35 + .4 * onde(mm * .03))); }   // l'orlo dei calzoni bagnato di neve sporca
   if ((vChi.x > 14.5 && vChi.x < 29.5 || vChi.x > 44.5 && vChi.x < 49.5) && gMetallo < .1 && (strato < 6 || strato == 13 || strato == 7) && tipo != 5 && tipo != 20) { // luce-stoffa.js
     // drappo.js: come cade la stoffa; sui calzoni già scolpiti solo un accenno, alla giacca solo quando la maglia non ha già le sue pieghe
-    bool cucita = strato == 13 && vChi.x > ${POSTO.gambe - 1}.5 && vChi.x < ${POSTO.gambe + 3}.5, gamba = strato == 3 || cucita; float cala = 1. - smoothstep(20., 38., lont);
-    if (cucita && cala > .01) { float h = viva(3, 1.) * cala, va = clamp(-h * 170., 0., 1.); gAlt += h; col *= 1. - .30 * va; gOcc *= 1. - .40 * va; } // toppe e ghette fanno le stesse pieghe della tela
+    bool gamba = strato == 3 || cucita; float cala = 1. - smoothstep(20., 38., lont);
     if (gamba && !sarto) { // la ghetta antitaglio, che da vicino è cucita sopra: più alta all'interno
       float t = clamp((.895 - vRest.y) / .8, 0., 1.); vec2 q = vec2(.088 + .029 * t - abs(vRest.x), vRest.z); float su = .239 + .067 * clamp(q.x / (length(q) + 1e-4) * 2. - .23, 0., 1.), pw = max(fwidth(vRest.y), .0008);
       col = mix(col, mix(vec3(.029, .033, .042), tinta(0.).rgb, .12), smoothstep(su + pw, su - pw, vRest.y) * smoothstep(.153 - pw, .153 + pw, vRest.y)); }
@@ -692,6 +697,7 @@ mat3 getTangentFrame(vec3 eye_pos, vec3 surf_norm, vec2 uv){ vec3 q0 = dFdx(eye_
       .replace('#include <map_fragment>', '#ifndef RIPIEGO\n' + COLORE + '\n#else\n' + RIPIEGO + '\n#endif\n').replace('#include <roughnessmap_fragment>', 'float roughnessFactor = clamp(gRuvido, .05, 1.);').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = gMetallo;').replace('#include <normal_fragment_maps>', NORMALE)
       .replace('#include <aomap_fragment>', 'luceStoffa(reflectedLight,normal,vViewPosition,gStoffa,roughnessFactor,gVello); reflectedLight.indirectDiffuse *= gOcc; reflectedLight.indirectSpecular *= gOcc * gOcc;' + NEVE + '{ float bordo = pow(1. - clamp(dot(normal, normalize(vViewPosition)), 0., 1.), 3.); reflectedLight.indirectDiffuse *= 1. + (1.-gStoffa) * gVello * bordo * 1.6; if (tipo >= 7 && tipo <= 9) reflectedLight.directDiffuse += diffuseColor.rgb * vec3(.10, .025, .012) * bordo * (tipo == 7 ? .8 : tipo == 9 ? mix(2., .8, versoPolso()) : 2.); }' + luceDentro('grezza(60.).x * gOcc'))
     s.fragmentShader = s.fragmentShader.replace('void main() {', 'uniform float seraLume;\nvoid main() {').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += diffuseColor.rgb * vec3(1., .62, .32) * seraLume * 1.05 * (.55 + .45 * dot(normal, normalize((viewMatrix * vec4(.35, .8, .3, 0.)).xyz)));') // il lume delle lanterne addosso alla gente
+    s.fragmentShader = '#define SENZA_ORME\n' + s.fragmentShader // le impronte sul legno (src/luce.js) sono del pavimento, non delle scarpe: un'immagine in meno. Ne leggeva 16, il massimo di una scheda, e una in più faceva sparire tutti
     for (const f of GANCI) f(s); interi(s)
   }
   d.onBeforeCompile = (s) => { Object.assign(s.uniforms, comune); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n#define SNELLA\n' + VERT).replace('#include <begin_vertex>', 'vec4 oA, oB, oC; posa(oA, oB, oC); vec4 pR = vec4(position, 1.); vec3 nC = normal; \n#ifndef SNELLA\nmimica(pR.xyz, nC);\n#endif\ncopre(pR, nC, oA, oB, oC); vec3 nR = vec3(dot(oA.xyz, nC), dot(oB.xyz, nC), dot(oC.xyz, nC)), transformed = vec3(dot(oA, pR), dot(oB, pR), dot(oC, pR)); ' + STOFFE + 'snoda(oA, oB, oC, normal, transformed, nR); drappeggia(oA, normal, nR, transformed); orla(oA, oB, oC, nR, transformed); accoscia(oA, oB, oC, nR, transformed); imbianca(nR, transformed); } transformed += soffia() - nR * .012;'); for (const f of GANCI) f.ombra?.(s); interi(s) }
