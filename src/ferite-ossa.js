@@ -49,15 +49,17 @@ float taglio(vec3 P,float q){ if(q<.5) return -9.; int k=int(q)-1; vec3 a=${uno(
 bool mozzo(vec3 P,vec4 q,out float su){ float s=max(taglio(P,q.y),taglio(P,q.z)); bool suo=q.w>.5; su=s<-8.?0.:1.-smoothstep(.0,.15,abs(s)+(tN(P*26.)-.5)*.09); return suo?s<0.:s>0.; }
 ` }
 
-/** Una riga nel materiale delle persone: chi non è ferito non paga niente. Senza CON_FERITE questi conti non ci sono nemmeno: all'inizio, sul PC (Persone.leggera). */
+/** Quello che pesa nella preparazione è il rumore, otto letture per volta e decine di volte. Finché il programma intero (CON_FERITE) non è pronto, e su Windows ci vogliono minuti, lo fanno quattro seni:
+ *  la macchia, i rivoli e il pezzo che manca sono nello stesso posto e grandi uguale, solo coi bordi più lisci. Prima chi era colpito da vicino restava pulito. */
+const POVERO = (n) => `float ${n}(vec3 x){ vec3 s=sin(x*1.9+1.6*sin(x.yzx*1.3)); return .5+.25*(s.x*s.y+s.z); }`
+const coiDueRumori = (t) => t.replace(/^float (fN|tN)\(vec3 x\)\{.*$/gm, (riga, n) => `#ifdef CON_FERITE\n${riga}\n#else\n${POVERO(n)}\n#endif`)
+/** Una riga nel materiale delle persone: chi non è ferito non paga niente. */
 export function insanguinaOssa(s) {
-  s.vertexShader = s.vertexShader.replace('vRest = position;', 'vRest = position;\n#ifdef CON_FERITE\nvFer = texelFetch(ossaT, ivec2(206, int(chi.y + .5)), 0);\n#endif\n').replace('#include <common>', '#include <common>\n#ifdef CON_FERITE\nflat varying vec4 vFer;\n#endif')
-  s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n#ifdef CON_FERITE\nflat varying vec4 vFer;\n' + FERITE_GLSL.replace('uniform vec4 uFer', 'vec4 uFer') + TAGLIO() + '\n#endif\n')
+  s.vertexShader = s.vertexShader.replace('vRest = position;', 'vRest = position;\nvFer = texelFetch(ossaT, ivec2(206, int(chi.y + .5)), 0);\n').replace('#include <common>', '#include <common>\nflat varying vec4 vFer;')
+  s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nflat varying vec4 vFer;\n' + coiDueRumori(FERITE_GLSL.replace('uniform vec4 uFer', 'vec4 uFer') + TAGLIO()))
     .replace('col *= mix(1., gOcc, .35); diffuseColor.rgb = col;', `col *= mix(1., gOcc, .35); diffuseColor.rgb = col;
-#ifdef CON_FERITE
   if (vFer.x + vFer.y > .5) { int y = int(vChi.y + .5); float orlo = 0.; { vec4 bu = texelFetch(ossaT, ivec2(220, y), 0); if (bu.w > .001 && vFer.w < .5) { vec3 dv = vRest - bu.xyz; float l = length(dv) / bu.w + (tN(vRest * 34.) - .5) * .34 + (tN(vRest * 120.) - .5) * .16; if (l < 1.) discard; orlo = 1. - smoothstep(.0, .75, l - 1. + (tN(vRest * 60.) - .5) * .5); } }
     for (int i = 0; i < ${QUANTE_FERITE}; i++) { uFer[i] = texelFetch(ossaT, ivec2(198 + i, y), 0); uFerT[i] = texelFetch(ossaT, ivec2(202 + i, y), 0); } vec3 fer = ferite(vRest); if (vFer.y > .5) { float zuppo; if (mozzo(vRest, vFer, zuppo)) discard; fer.x = max(fer.x, smoothstep(.05, .45, zuppo)); fer.y = max(fer.y, zuppo); } fer.x = max(fer.x, smoothstep(.05, .45, orlo)); fer.y = max(fer.y, orlo); diffuseColor.rgb = insanguina(diffuseColor.rgb, fer); gRuvido = mix(gRuvido, mix(.42, .17, fer.y), fer.x * .9); gVello *= 1. - fer.x; }
-#endif
 `)
 }
 /** L'ombra perde lo stesso pezzo. */
