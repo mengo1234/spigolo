@@ -247,8 +247,10 @@ export function* cuciPiano(persone, livello) {
 }
 /** Quanti punti ha un capo a un livello. */
 export const quanti = (c, l) => ((c.da ?? 0) > l ? 0 : prendi1(c, l).n)
+/** Normalizzati solo per la scheda (vedi interi()): chi li legge da qui trova sempre il numero intero. */
+class Interi extends THREE.BufferAttribute { constructor(a, n) { super(a, n, true) } getComponent(i, k) { return this.array[i * this.itemSize + k] } getX(i) { return this.getComponent(i, 0) } getY(i) { return this.getComponent(i, 1) } getZ(i) { return this.getComponent(i, 2) } getW(i) { return this.getComponent(i, 3) } }
 export function maglia({ pos, nor, chi, uv, oss, pes, idx, fasce }) {
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 4, true)); g.setAttribute('chi', new THREE.BufferAttribute(chi, 4)); g.setAttribute('uvp', new THREE.BufferAttribute(uv, 2, true)); g.setAttribute('ossa4', new THREE.BufferAttribute(oss, 4)); g.setAttribute('pesi4', new THREE.BufferAttribute(pes, 4, true)); g.setIndex(new THREE.BufferAttribute(idx, 1)); return conFasce(g, fasce)
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 4, true)); g.setAttribute('chi', new Interi(chi, 4)); /* normalizzati, come tutto il resto: vedi interi() */ g.setAttribute('uvp', new THREE.BufferAttribute(uv, 2, true)); g.setAttribute('ossa4', new Interi(oss, 4)); g.setAttribute('pesi4', new THREE.BufferAttribute(pes, 4, true)); g.setIndex(new THREE.BufferAttribute(idx, 1)); return conFasce(g, fasce)
 }
 export const triangoli = (capi, livello) => capi.reduce((s, c) => (c.da ?? 0) > livello ? s : s + prendi1(c, livello).m / 3, 0)
 
@@ -629,6 +631,9 @@ const NEVE = /* glsl */`
     if (pelle) { float nl = dot(normal, directionalLights[0].direction); reflectedLight.directDiffuse += diffuseColor.rgb * RECIPROCAL_PI * directionalLights[0].color * mix(vec3(.30, .075, .035), vec3(.105, .036, .020), tipo == 7 ? 1. : tipo == 8 ? smoothstep(1.57, 1.49, vRest.y) : 0.) * smoothstep(-.32, .02, nl) * smoothstep(.55, .08, nl) * gOcc; } } // al confine dell'ombra la luce passa sotto la pelle e torna rossa
   #endif
 `
+/** I numeri interi dei vertici (0-255) viaggiano normalizzati e qui tornano interi. Se arrivassero grezzi, su Windows il programma pronto non andrebbe bene per quelle maglie: Chrome lo rifarebbe da capo
+ *  al primo disegno, con la pagina ferma per secondi (prove/formati-vertice.mjs). */
+export function interi(s, nomi = ['chi', 'ossa4']) { let v = s.vertexShader, inizio = ''; for (const n of nomi) { v = v.replace(new RegExp(`\\b${n}\\b`, 'g'), n + 'V').replace(`attribute vec4 ${n}V;`, `attribute vec4 ${n}; vec4 ${n}V;`); inizio += ` ${n}V = floor(${n} * 255. + .5);` } s.vertexShader = v.replace(/void main\(\)\s*\{/, (t) => t + inizio) }
 /** Chi vuole aggiungere qualcosa alla pelle e ai vestiti di tutti (macchie, neve…) mette qui una funzione che riceve lo shader, prima che nasca la prima persona.
  *  Le caselle 198-206 della riga delle ossa sono libere per questo. */
 export const GANCI = []
@@ -665,8 +670,8 @@ mat3 getTangentFrame(vec3 eye_pos, vec3 surf_norm, vec2 uv){ vec3 q0 = dFdx(eye_
       .replace('#include <map_fragment>', '#ifndef RIPIEGO\n' + COLORE + '\n#else\n' + RIPIEGO + '\n#endif\n').replace('#include <roughnessmap_fragment>', 'float roughnessFactor = clamp(gRuvido, .05, 1.);').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = gMetallo;').replace('#include <normal_fragment_maps>', NORMALE)
       .replace('#include <aomap_fragment>', 'luceStoffa(reflectedLight,normal,vViewPosition,gStoffa,roughnessFactor,gVello); reflectedLight.indirectDiffuse *= gOcc; reflectedLight.indirectSpecular *= gOcc * gOcc;' + NEVE + '{ float bordo = pow(1. - clamp(dot(normal, normalize(vViewPosition)), 0., 1.), 3.); reflectedLight.indirectDiffuse *= 1. + (1.-gStoffa) * gVello * bordo * 1.6; if (tipo >= 7 && tipo <= 9) reflectedLight.directDiffuse += diffuseColor.rgb * vec3(.10, .025, .012) * bordo * (tipo == 7 ? .8 : 2.); }')
     s.fragmentShader = s.fragmentShader.replace('void main() {', 'uniform float seraLume;\nvoid main() {').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += diffuseColor.rgb * vec3(1., .62, .32) * seraLume * 1.05 * (.55 + .45 * dot(normal, normalize((viewMatrix * vec4(.35, .8, .3, 0.)).xyz)));') // il lume delle lanterne addosso alla gente
-    for (const f of GANCI) f(s)
+    for (const f of GANCI) f(s); interi(s)
   }
-  d.onBeforeCompile = (s) => { Object.assign(s.uniforms, comune); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + VERT).replace('#include <begin_vertex>', 'vec4 oA, oB, oC; posa(oA, oB, oC); vec4 pR = vec4(position, 1.); vec3 nC = normal; mimica(pR.xyz, nC); copre(pR, nC, oA, oB, oC); vec3 nR = vec3(dot(oA.xyz, nC), dot(oB.xyz, nC), dot(oC.xyz, nC)), transformed = vec3(dot(oA, pR), dot(oB, pR), dot(oC, pR)); ' + STOFFE + 'snoda(oA, oB, oC, normal, transformed, nR); drappeggia(oA, normal, nR, transformed); orla(oA, oB, oC, nR, transformed); accoscia(oA, oB, oC, nR, transformed); imbianca(nR, transformed); } transformed += soffia() - nR * .012;'); for (const f of GANCI) f.ombra?.(s) }
+  d.onBeforeCompile = (s) => { Object.assign(s.uniforms, comune); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + VERT).replace('#include <begin_vertex>', 'vec4 oA, oB, oC; posa(oA, oB, oC); vec4 pR = vec4(position, 1.); vec3 nC = normal; mimica(pR.xyz, nC); copre(pR, nC, oA, oB, oC); vec3 nR = vec3(dot(oA.xyz, nC), dot(oB.xyz, nC), dot(oC.xyz, nC)), transformed = vec3(dot(oA, pR), dot(oB, pR), dot(oC, pR)); ' + STOFFE + 'snoda(oA, oB, oC, normal, transformed, nR); drappeggia(oA, normal, nR, transformed); orla(oA, oB, oC, nR, transformed); accoscia(oA, oB, oC, nR, transformed); imbianca(nR, transformed); } transformed += soffia() - nR * .012;'); for (const f of GANCI) f.ombra?.(s); interi(s) }
   m.customProgramCacheKey = () => 'persone'; d.customProgramCacheKey = () => 'personeOmbra'; return { m, d }
 }
