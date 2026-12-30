@@ -8,7 +8,7 @@ import { KrampusCorpo, KRAMPUS } from './krampus-corpo.js'
 import { Mosse } from './krampus-mosse.js'
 import { Guida } from './krampus-guida.js'
 import { sobrio } from './krampus-sobrio.js'
-import { scosta, congeda } from './krampus-distanza.js'
+import { scosta, congeda, coperto } from './krampus-distanza.js'
 import { Corpo } from './movimenti.js'
 import { villaggio, POSTI, CENTRO, quotaPark, versoLocale, pavimento } from './krampus-villaggio.js'
 import { protetti } from './bambini-salvi.js'
@@ -117,7 +117,10 @@ export class KrampusScena {
   }
   corpi(dt, camera) {
     const p = camera.position; for (const k of this.K.L) {
-      const l = Math.hypot(k.x - p.x, k.z - p.z), v = this.vivi.get(k.id), su = !k.nascosto && l < (v?.corpo.gruppo.visible ? LONTANO.via : LONTANO.corpo)
+      const l = Math.hypot(k.x - p.x, k.z - p.z), v = this.vivi.get(k.id), vicino = !k.nascosto && l < (v?.corpo.gruppo.visible ? LONTANO.via : LONTANO.corpo)
+      // dietro un dosso non si disegna. Si riguarda ogni otto quadri, uno diverso per ciascuno
+      if (v?.vero && vicino && l > 30) { if (((v.occhiata = (v.occhiata ?? k.i) + 1) & 7) === 0 || v.coperto === undefined) v.coperto = coperto((x, z) => this.M.altezza(x, z), p, k) } else if (v) v.coperto = false
+      const su = vicino && !v?.coperto
       if (!v) { if (su && !this.nasce && this.M.persone?.righe?.length > 4) { this.nasce = true; const segno = { vero: false, corpo: { gruppo: {} } }; this.vivi.set(k.id, segno); KrampusCorpo.nasce(k.id, this.M).then(async (c) => { if (!c) { this.vivi.delete(k.id); return } c.suona = (i, forza, q) => { if (k.campane) vivo.manda('krampus:campana', { chi: k.id, i, forza, quale: q.nome, x: k.x, z: k.z }) }; c.gruppo.visible = false; this.G.add(c.gruppo); await new Promise((q) => setTimeout(q, 0)); c.sobrio = await sobrio(c); await compilaPrima(c.gruppo).catch(() => {}); this.vivi.set(k.id, new Vivo(this, k, c)) }).catch((e) => console.error('krampus', k.id, e)).finally(() => { this.nasce = false }) } continue }
       if (!v.vero) continue; if (su && !v.corpo.gruppo.visible) v.guida.torna(); v.corpo.gruppo.visible = su; if (!su) { v.resto = 0; continue }
       // chi è lontano o fuori vista muove le ossa un quadro sì e uno no, o uno su tre: il tempo saltato lo recupera al passo dopo. Chi scia, chi ti ha preso di mira e chi litiga mai
