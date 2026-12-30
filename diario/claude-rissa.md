@@ -21,3 +21,7 @@ Il pugno va dove guardi (`scelta` in `src/difesa.js`): in alto la testa, in bass
 Guardia, parata e schivata sono accese, solo in una lite: «mira» senza arma alza la guardia, il salto con la guardia su schiva. Contro la guardia chi mena sta 17 cm più indietro e il pugno si ferma sulle braccia (prima, in foto, le teste si toccavano). Guardia vista in partita prima di questa correzione; parata e schivata provate solo a calcolo: nella partita la prova teneva l'altro bloccato e non tirava mai.
 
 Nella partita del 30 dicembre `pugni.mjs` ha un giro senza corpo e un piede che scivola di 5 cm in un fotogramma, al limite della prova. Da capire. Quella prova guarda dritto e senza levetta, dove i colpi si scelgono come prima.
+
+## I suoni delle botte
+
+`src/botte-suoni.js`: ogni punto toccato ha la sua voce. Osso (mandibola, tempia e nuca senza casco, ginocchio, stinco), naso, casco (tempia e nuca se ce l'ha ancora in testa), pancia (plesso, fegato, gola), giacca (petto, spalla, schiena, fianco, coscia), braccia (guardia, braccio, mano). Sintesi nostra, quattro versioni l'una, mai la stessa due volte di fila; più forte è più chiaro, da lontano resta il tonfo. Si passa sempre da `lotta.suoni(punto, forza, chi)`. Prova: `botte-suoni` (`SCRIVI=cartella` li salva per ascoltarli). Misurati a calcolo, non ancora ascoltati in partita.
