@@ -3,7 +3,7 @@
 import * as THREE from 'three'
 const K = await import('../src/persone-corpo.js'), { m } = K.materiale(), L = THREE.ShaderLib.standard
 const s = { uniforms: {}, vertexShader: L.vertexShader, fragmentShader: L.fragmentShader }; m.onBeforeCompile(s, null)
-const testo = s.fragmentShader.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '')
+const testo = s.fragmentShader.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '').replace(/#pragma unroll_loop_start[\s\S]*?#pragma unroll_loop_end/g, '') // le luci di three.js (luce-pelle.js le porta qui per esteso): quei cicli li srotola three.js prima di darli alla scheda
 export const chiudi = (t, i, a = '{', b = '}') => { let d = 0; for (; i < t.length; i++) { if (t[i] === a) d++; else if (t[i] === b && !--d) return i + 1 } return t.length }
 const F = new Map(); for (const q of testo.matchAll(/\b(?:void|float|int|bool|[biu]?vec[234]|mat[34])\s+(\w+)\s*\([^()]*\)\s*\{/g)) { const i = q.index + q[0].length - 1; F.set(q[1], testo.slice(i, chiudi(testo, i))) }
 const usa = new Map(), deriva = (n) => { if (!usa.has(n)) { usa.set(n, false); usa.set(n, sente(F.get(n))) } return usa.get(n) }, sente = (t) => /\b(fwidth|dFdx|dFdy|texture|texture2D|textureCube)\s*\(/.test(t) || [...t.matchAll(/\b(\w+)\s*\(/g)].some((q) => F.has(q[1]) && deriva(q[1]))

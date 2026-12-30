@@ -1,0 +1,31 @@
+// Quanta strada si vede dal posto di guida: copre il quadro coi triangoli veri (lamiera, abitacolo, volante, schermo, alette) e conta quello che resta libero.
+//   node strumenti/quanta-strada.mjs [nome] [dy dz]     dy, dz = quanto spostare l'occhio per prova · FOTO=x.png salva la maschera (una sola auto)
+import { readFileSync } from 'node:fs'
+import { deflateSync, crc32 } from 'node:zlib'
+import { writeFileSync } from 'node:fs'
+import '../prove/giocatore-nodo.mjs'
+import * as THREE from 'three'
+const { cruscotto } = await import('../src/strumenti-vivi.js'), { misure } = await import('../src/furto-auto.js'), { forme } = await import('../src/abitacolo.js'), { occhioDi, VISTA } = await import('../src/vista-dentro.js'), { volanteVero } = await import('../src/volante-vero.js'), { luceCabina } = await import('../src/materie-dentro.js'), { leggi, monta } = await import('../src/interni-veri.js')
+const J = (n) => JSON.parse(readFileSync('public/auto/' + n + '.json')), B = (n) => { const b = readFileSync('public/auto/' + n + '.bin'); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length) }
+const DD = forme(J('abitacoli'), B('abitacoli')), MM = J('macchine'), b = B('macchine'), IV = leggi(J('interni'), B('interni')); let o = 0
+for (const m of MM) m.forma = m.livelli.map(({ v, i, vetri }) => { const p = new Int16Array(b, o, v * 4); o += v * 8 + v * 8 + v * 4; const I = new Uint16Array(b, o, i); o += i * 2 + (i % 2) * 2; return { p, I: I.subarray(0, i - vetri) } })[0]
+const VOL = process.env.VOL ? JSON.parse(process.env.VOL) : null // VOL='[0,-0.08,0]': il volante spostato, per prova
+export const L = 320, A = 180
+/** La maschera di quello che copre: { M, libero (parte del quadro col vetro libero), fascia (altezza libera davanti, nel terzo di mezzo, da 0 a 1) }. */
+export function strada(nome, dy = 0, dz = 0, giu = VISTA.giu) {
+  const m = MM.find((q) => q.nome === nome), d = DD.find((q) => q.nome === nome), Q = misure({ ...m, volante: VOL ? m.volante.map((v, i) => v + VOL[i]) : m.volante }, d), e = occhioDi({ auto: true, m: { ...m, dentro: d }, M: Q }); e[1] += dy; e[2] += dz
+  const M = new Uint8Array(L * A), c = Math.cos(giu), s = Math.sin(giu), f = A / 2 / Math.tan(VISTA.campo * Math.PI / 360), P = (x, y, z) => { x = e[0] - x; y -= e[1]; z -= e[2]; return [x, y * c + z * s, z * c - y * s] }, N = VISTA.vicino
+  const copri = (a, b, c3) => { let T = [a, b, c3]; if (T.every((q) => q[2] < N)) return; if (T.some((q) => q[2] < N)) { const R = []; T.forEach((q, i) => { const w = T[(i + 1) % 3]; if (q[2] >= N) R.push(q); if ((q[2] < N) !== (w[2] < N)) { const t = (N - q[2]) / (w[2] - q[2]); R.push(q.map((v, k) => v + (w[k] - v) * t)) } }); T = R }
+    const S = T.map((q) => [L / 2 + q[0] / q[2] * f, A / 2 - q[1] / q[2] * f]); for (let i = 1; i + 1 < S.length; i++) { const [p, q, r] = [S[0], S[i], S[i + 1]], D = (q[0] - p[0]) * (r[1] - p[1]) - (r[0] - p[0]) * (q[1] - p[1]); if (Math.abs(D) < 1e-6) continue; const x0 = Math.max(0, Math.floor(Math.min(p[0], q[0], r[0]))), x1 = Math.min(L - 1, Math.ceil(Math.max(p[0], q[0], r[0]))), y0 = Math.max(0, Math.floor(Math.min(p[1], q[1], r[1]))), y1 = Math.min(A - 1, Math.ceil(Math.max(p[1], q[1], r[1]))); for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const X = x + 0.5 - p[0], Y = y + 0.5 - p[1], u = (X * (r[1] - p[1]) - Y * (r[0] - p[0])) / D, w = (Y * (q[0] - p[0]) - X * (q[1] - p[1])) / D; if (u >= 0 && w >= 0 && u + w <= 1) M[y * L + x] = 1 } } }
+  const G = (g, M4, sc = 1, salta = null) => { const a = g.attributes.position, v = new THREE.Vector3(), X = []; for (let k = 0; k < a.count; k++) { v.fromBufferAttribute(a, k).multiplyScalar(sc); if (M4) v.applyMatrix4(M4); X.push([v.x, v.y, v.z]) } const V = X.map((p) => P(...p)), I = g.index.array; for (let t = 0; t < I.length; t += 3) if (!salta || !(salta(X[I[t]]) && salta(X[I[t + 1]]) && salta(X[I[t + 2]]))) copri(V[I[t]], V[I[t + 1]], V[I[t + 2]]) }
+  const W = Q.volante, volo = (p) => Math.hypot(p[0] - W.o, p[1] - W.y, p[2] - W.z) < W.r + 0.06; G(d.g, null, 1e-4, volo)
+  { const { p, I } = m.forma, X = Array.from({ length: p.length / 4 }, (_, k) => [p[k * 4] / 1e4, p[k * 4 + 1] / 1e4, p[k * 4 + 2] / 1e4]), V = X.map((q) => P(...q)), z1 = d.parabrezza[0], sotto = (q) => Math.abs(q[0]) < d.fianco - 0.04 && q[1] < d.tetto - 0.10 && q[2] < z1 - 0.02; for (let t = 0; t < I.length; t += 3) if (!(sotto(X[I[t]]) && sotto(X[I[t + 1]]) && sotto(X[I[t + 2]]))) copri(V[I[t]], V[I[t + 1]], V[I[t + 2]]) }
+  { const V = volanteVero(Q, luceCabina(d, 2)); for (const q of [V.g, V.fermo]) G(q.geometry, q.matrix) } if (d.pose) G(monta(IV, d).maglia(new THREE.MeshBasicMaterial()).geometry)
+  { const k = cruscotto(Q, d, e), R = (x, y) => P(k.x ?? W.o, k.y, k.z).map((v, i) => v + [x, y, 0][i]), T = [R(-0.165, 0.062), R(0.165, 0.062), R(0.165, -0.062), R(-0.165, -0.062)]; copri(T[0], T[1], T[2]); copri(T[0], T[2], T[3]) }
+  let n = 0; for (const v of M) n += !v; const F = []; for (let x = Math.round(L * 0.34); x < L * 0.66; x++) { let k = 0; for (let y = 0; y < A; y++) k += !M[y * L + x]; F.push(k / A) } F.sort((a, b) => a - b)
+  return { M, e, libero: n / L / A, fascia: F[F.length >> 1] }
+}
+if (process.argv[1]?.endsWith('quanta-strada.mjs')) {
+  const [nome, dy = 0, dz = 0] = process.argv.slice(2); for (const m of nome ? [MM.find((q) => q.nome === nome)] : MM) { const r = strada(m.nome, +dy, +dz); console.log(m.nome.padEnd(12), 'fascia davanti', (r.fascia * 100).toFixed(0) + '%', 'quadro libero', (r.libero * 100).toFixed(0) + '%', 'occhio', r.e.map((v) => v.toFixed(3)).join(' '))
+    if (process.env.FOTO) { const righe = Buffer.alloc((L + 1) * A); for (let y = 0; y < A; y++) for (let x = 0; x < L; x++) righe[y * (L + 1) + 1 + x] = r.M[y * L + x] ? 40 : 230; const pezzo = (t, d) => { const h = Buffer.concat([Buffer.from(t), d]), l = Buffer.alloc(4), c = Buffer.alloc(4); l.writeUInt32BE(d.length); c.writeUInt32BE(crc32(h) >>> 0); return Buffer.concat([l, h, c]) }, H = Buffer.alloc(13); H.writeUInt32BE(L, 0); H.writeUInt32BE(A, 4); H.set([8, 0, 0, 0, 0], 8); writeFileSync(process.env.FOTO, Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), pezzo('IHDR', H), pezzo('IDAT', deflateSync(righe)), pezzo('IEND', Buffer.alloc(0))])) } } process.exit(0)
+}

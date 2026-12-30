@@ -159,7 +159,7 @@ const COLORE = /* glsl */`
   float pmm = length(fwidth(vRest)) * 600.;
   if (tipo == 1) { vec4 a = suo(4), b = suo(5), c = suo(6); gRuvido = .8; col = a.rgb; giaccaNeve(col, a.rgb, b.rgb, c.rgb, int(floor(a.w + .5)), b.w > .5, false, max(pmm, 12.), 0., .5, .5, 0.); }
   else if (tipo == 2) { vec4 a = suo(7); float bo; int mo = int(floor(a.w + .5)); if (mo >= 0 && mo < 7) col = taglioCalzone(col, a.rgb, mo, max(.0004, pmm * .0006), bo); float pw = max(fwidth(vRest.y), .001); col = mix(col, vec3(.03, .034, .043), .8 * smoothstep(.262 + pw, .262 - pw, vRest.y)); gStoffa = 1.; gRuvido = .84; gVello = .25; }
-  else if (tipo == 3) { vec3 pe = texture(pelli, vec3(vUvp, suo(6).w), -.5).rgb; pe = mix(vec3(.500, .223, .134), pe, smoothstep(.004, .075, vRest.y - 1.479)); col = pe * col * vec3(1.85, 2.9, 3.6); col = mix(col, vec3(dot(col, vec3(.3, .55, .15))), .16); gRuvido = .55; }
+  else if (tipo == 3) { vec3 pe = texture(pelli, vec3(vUvp, suo(6).w), -.5).rgb; pe = mix(vec3(.500, .223, .134), pe, smoothstep(.004, .075, vRest.y - 1.479)); col = pe * col * vec3(1.85, 3.85, 6.1) /* PELLE_K di pelle-nuda.js */; col = mix(col, vec3(dot(col, vec3(.3, .55, .15))), .16); gRuvido = .55; }
   else if (tipo == 4) gRuvido = .36;
   else if (tipo == 5) { float v = fract(vUvp.y * 16.), a = fract(vUvp.x * 32.); if (v > .62 + .36 * caso(vec2(floor(a * 7.), floor(vUvp.x * 32.)))) discard; col = max(col, vec3(.013, .0105, .009)) * (.74 + .42 * v + .22 * sin(a * 25.)); gRuvido = .5; }
   else if (tipo == 6) { gLente = col; col = vec3(.01); gRuvido = .2; }
