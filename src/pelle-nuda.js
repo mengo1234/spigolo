@@ -1,7 +1,7 @@
 // Come si vede la pelle scoperta (corpo-nudo.js): lo stesso colore del viso, con pori, macchie, lentiggini, peli, ombelico, umidità; e il costume a due pezzi, disegnato con bordi netti.
 // Nel posto 54 delle tinte: rosso quanto è bagnata, verde se c'è il due pezzi, blu quanti peli.
 export const PELLE_NUDA = /* glsl */`
-const vec3 PELLE = vec3(.500, .223, .134); // il collo delle fotografie di pelle, senza l'ombra del mento
+const vec3 PELLE = vec3(.500, .223, .134), PELLE_K = vec3(1.85, 3.85, 6.1); // il collo delle fotografie di pelle, senza l'ombra del mento
 // peli: trattini nel verso v, corti e curvi; torna quanto è coperto
 float peli(vec2 q, float fitto){ vec2 c = floor(q), f = fract(q); float s = 0.; for (int i = -1; i < 2; i++) for (int j = -1; j < 1; j++) { vec2 d = vec2(float(i), float(j)), k = c + d; if (caso(k + 3.) > fitto) continue; vec2 e = f - d - vec2(caso(k), caso(k + 17.) * .6); float t = e.y; if (t < 0. || t > 1.1) continue; float cu = (caso(k + 31.) - .5) * .9; s = max(s, smoothstep(.10 * (1.15 - t), .03 * (1.15 - t), abs(e.x - cu * t * t)) ); } return s; }
 float segmento(vec2 p, vec2 a, vec2 b){ vec2 q = p - a, r = b - a; return length(q - r * clamp(dot(q, r) / dot(r, r), 0., 1.)); }
@@ -12,7 +12,7 @@ float rete_(vec2 p){ float a = onde(p + vec2(ora * .55, -ora * .32)), b = onde(p
 // Chiamata da dentro pelleNuda faceva cadere il compilatore di Windows (pila finita, anche con gli 8 MB di Chrome): pelle, costume e mani segnano qui q, giu (0: niente) e stoffa, e il corpo la chiama una volta, dopo
 vec4 gBagna = vec4(0.);
 void bagnata(inout vec3 col, float lont, vec2 q, float giu, float stoffa){
-  vec4 ac = grezza(53.); if (ac.g < .5 || grezza(54.).a < .5) return;
+  vec4 ac = grezza(53.); if (ac.g > .5 && grezza(54.).a > .5) { // niente «return» qui: dentro il programma vero il compilatore di Windows si arrendeva senza dirlo, e la gente restava senza il suo programma
   float h = vAlt - ac.r * 2., vic = 1. - smoothstep(2.5, 6., lont), m = onde(q * vec2(46., 15.)), u = mix(.42, 1., 1. - smoothstep(.06, .42, h + (m - .5) * .22));
   col = mix(col, col * (stoffa > .5 ? vec3(.62, .64, .67) : vec3(.84, .77, .74)), u); gRuvido = mix(gRuvido, (stoffa > .5 ? .36 : .20) + .16 * onde(q * 90.), u);
   if (vic > .01) { float alt = 0., om = 0.;
@@ -22,7 +22,7 @@ void bagnata(inout vec3 col, float lont, vec2 q, float giu, float stoffa){
       float testa = exp(-pow(x / .085, 2.) - pow((te - .03) / .016, 2.)), coda = exp(-pow(x / .05, 2.)) * smoothstep(.02, .05, te) * smoothstep(.62, .06, te); alt += si * (testa * .0014 + coda * .0005); om += si * coda * .25; }
     gAlt += alt * vic * mix(1., .25, stoffa) * smoothstep(-.004, .004, h); col *= 1. - .22 * min(om, 1.) * vic * (1. - stoffa); }
   float orlo = exp(-pow((h - .003) / .0045, 2.)); col *= 1. + .35 * orlo - .28 * smoothstep(.0, -.03, h); gRuvido = mix(gRuvido, .08, orlo); // il filo d'acqua che sale sulla pelle
-  vec2 rq = vRest.xy * vec2(62., 44.) + vRest.z * 38.; float ri = rete_(rq + 1.6 * vec2(onde(rq * .35 + ora * .3), onde(rq * .35 - ora * .26 + 5.))); col *= 1. + .26 * ri * smoothstep(.24, .02, h) * smoothstep(-.01, .02, h) * (1. - .6 * smoothstep(5., 16., lont)); // la rete di luce rimandata dall'acqua
+  vec2 rq = vRest.xy * vec2(62., 44.) + vRest.z * 38.; float ri = rete_(rq + 1.6 * vec2(onde(rq * .35 + ora * .3), onde(rq * .35 - ora * .26 + 5.))); col *= 1. + .26 * ri * smoothstep(.24, .02, h) * smoothstep(-.01, .02, h) * (1. - .6 * smoothstep(5., 16., lont)); } // la rete di luce rimandata dall'acqua
 }
 // la stoffa vera del due pezzi (costume.js): nella prima coordinata c'è la distanza dall'orlo. Maglina a coste sottili, orlo rivoltato con la doppia cucitura, righe da marinaio
 void stoffaBagno(inout vec3 col, float lont){
