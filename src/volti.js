@@ -577,7 +577,7 @@ export function daiVolto(sciatore, chi) {
     const opachi = [], vetri = [], pelosi = []; for (const [tipo, q] of chi.addosso) if (tipo === 'testa') { const c = cappelloDialogo(q), k = 1 + (chi.forma?.largo ?? 0); c.scale.set(k, 1, 1); c.traverse((o) => { o.castShadow = o.isMesh }); sciatore.testa.add(c); berretto = c } else if (tipo === 'mascherina') { const c = maschera(q.modello ?? 'sfera', q, 0, { dove: 'casco', ...(sotto ? { lana: lana(sotto.cappello, sotto.seme ?? 1) } : { casco: 'monte' }) }), k = 1 + (chi.forma?.largo ?? 0); c.scale.set(k, 1, 1); sciatore.testa.add(c); sopra = c } // sulla fronte, sopra la lana: l'elastico gira attorno al berretto
       else (LUCIDI.has(tipo) ? vetri : tipo === 'chioma' || tipo === 'treccia' ? pelosi : opachi).push(...FATTI[tipo](q))
     if (berretto && sopra) premi(berretto, sopra)
-    for (const [L, r, k] of [[opachi, 0.86, 0], [vetri, 0.12, 0.55], [pelosi, 0.86, 0]]) if (L.length) { const o = new THREE.Mesh(mergeGeometries(L.map((q) => { q.deleteAttribute('uv'); return q.index ? q.toNonIndexed() : q })), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: r, metalness: k, side: THREE.DoubleSide })); o.castShadow = true; sciatore.testa.add(o); if (L === pelosi) vecchi.push(o) }
+    for (const [L, r, k] of [[opachi, 0.86, 0], [vetri, 0.12, 0.55], [pelosi, 0.86, 0]]) if (L.length) { const o = new THREE.Mesh(mergeGeometries(L.map((q) => { q.deleteAttribute('uv'); return q.index ? q.toNonIndexed() : q })), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: r, metalness: k, side: THREE.DoubleSide })); o.castShadow = true; if (L === vetri) o.name = 'occhiali'; sciatore.testa.add(o); if (L === pelosi) vecchi.push(o) }
   }
   return teste
 }

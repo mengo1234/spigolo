@@ -132,9 +132,9 @@ function berretto(G, T, C, d, seme) {
     // quanto si è vicini al centro della caduta: dietro, a metà fra la cima e l'orlo
     const d = Math.acos(lim(Math.sin(s) * Math.sin(S0) * Math.cos(a - PI - .16 * Math.sin(seme)) + Math.cos(s) * Math.cos(S0), -1, 1))
     const peso = Math.exp(-((d / .62) ** 2)) * sfuma(1, .74, v), sotto = Math.exp(-(((d - .46) / .30) ** 2)) * dietro * sfuma(.42, .66, v) * sfuma(1, .88, v)
-    const cima = sfuma(.34, 0, v), fascia = sfuma(.80, .90, v)
-    const pieghe = .0024 * Math.sin(s * 15 + .9 * Math.sin(a * 2 + seme) + .5 * Math.sin(a * 5)) * sotto + .0010 * Math.sin(a * 3 + v * 7 + seme) * sfuma(.1, .35, v) * sfuma(.86, .66, v)
-    const spicchi = -.0021 * (1 - Math.abs(Math.sin(a * 4))) ** 5 * sfuma(.42, .12, v) * sfuma(0, .05, v), coste = fascia * (.0007 * Math.cos(a * 56) - .0006)
+    const cima = sfuma(.34, 0, v), fascia = sfuma(.76, .84, v)
+    const pieghe = .0024 * Math.sin(s * 15 + .9 * Math.sin(a * 2 + seme) + .5 * Math.sin(a * 5)) * sotto + .0019 * (.5 + Math.sin(a * 3 + v * 7 + seme)) * sfuma(.1, .35, v) * sfuma(.86, .66, v)
+    const spicchi = -.0021 * (1 - Math.abs(Math.sin(a * 4))) ** 5 * sfuma(.42, .12, v) * sfuma(0, .05, v), coste = fascia * (.0015 * Math.cos(a * 44) + .0001)
     const p = suTesta(v ? a : 0, s, .0050 + .0036 * sfuma(.92, .62, v) + T.cima * cima + spicchi + pieghe + coste + peso * T.cade * .62 + e)
     p[1] -= peso * T.cade * .42; p[2] += peso * T.cade * .34; p[0] += peso * .006 * Math.sin(seme * 2.1); return p
   }

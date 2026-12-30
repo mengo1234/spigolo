@@ -44,6 +44,8 @@ export function segni(P, base, centri, raggio, labbra) {
     d[i * 4 + 1] = 255 * S(tempia - .001, tempia + .009, a) * S(-.085, -.065, zy) * S(.045, .030, zy) * S(-.075, -.060, zz) * S(.002, -.010, zz)
     d[i * 4 + 2] = 255 * Math.min(1, .8 * G(a, .030) * G(y - Q.occhioY - .044, .020) * avanti + .9 * G(a, .009) * S(ny - .012, ny, y) * S(Q.occhioY + .020, Q.occhioY, y) * S(nz - .045, nz - .025, z) + .6 * G(a - .041, .013) * G(y - Q.occhioY + .024, .010) * avanti + .7 * mento)
     let o = 9; for (const c of centri) o = Math.min(o, Math.hypot(x - c[0], y - c[1], z - c[2])); d[i * 4 + 3] = 255 * S(raggio + .0016, raggio + .0006, o) * avanti
+    // dietro l'orecchio la foto ha un secondo orecchio dipinto sulla testa: lo stesso numero lo segna, PEZZI lo distingue dal posto sul disegno della pelle
+    if (a > .035 && a < tempia + .003) d[i * 4 + 3] = Math.max(d[i * 4 + 3], 255 * S(-.080, -.066, zy) * S(.030, .018, zy) * S(-.100, -.086, zz) * S(-.022, -.034, zz))
   }
   const A = new THREE.BufferAttribute(d, 4, true); A.name = 'segni'; return A
 }
@@ -60,21 +62,21 @@ export const RISPOSTA = `
       vec3 w = vec3(.17, .075, .05), a = vec3(mix(n, g, .75), mix(n, g, .35), mix(n, g, .15)), d = clamp((a + w) / ((1. + w) * (1. + w)), 0., 1.);
       reflectedLight.directDiffuse += d * directLight.color * BRDF_Lambert(material.diffuseColor);
       float N = saturate(n); if (N > 0.) { PhysicalMaterial q = material; q.roughness = min(1., material.roughness * 1.2); vec3 s1 = BRDF_GGX(directLight.direction, geometryViewDir, geometryNormal, q); q.roughness = material.roughness * .68; s1 = mix(s1, BRDF_GGX(directLight.direction, geometryViewDir, geometryNormal, q), .28); reflectedLight.directSpecular += N * directLight.color * s1 * .75; }`
-/** Chi usa questi pezzi deve avere: vU (disegno della pelle), vE (x buio, y barba, z labbro, w dentro la bocca), vNg, rad (0..1 dove la pelle è cute sotto i capelli) e gSole (conSole in luce-pelle.js). */
+/** Chi usa questi pezzi deve avere: vU (disegno della pelle), vE (x buio, y barba, z orlo delle palpebre, w dentro la bocca), vNg, rad (0..1 dove la pelle è cute sotto i capelli) e gSole (conSole in luce-pelle.js). */
 export const PEZZI = {
-  testa: 'varying vec4 vS; uniform sampler2D uGrana; uniform vec4 uPelle, uPelle2; vec4 gr_ = vec4(.5, .5, 1., .5);',
+  testa: 'varying vec4 vS; uniform sampler2D uGrana; uniform vec4 uPelle, uPelle2; vec4 gr_ = vec4(.5, .5, 1., .5); float die_ = 0.;',
   /** dopo la foto e la barba: diffuseColor è la pelle */
-  colore: `{ gr_ = texture2D(uGrana, vU * 17.); float ch_ = texture2D(uGrana, vU * 2.3 + .17).a, ch2_ = texture2D(uGrana, vU * 6.1).a, viva = (1. - rad) * (1. - vE.w) * (1. - vE.z);
+  colore: `{ die_ = vS.w * step(.2, abs(vU.x - .5)); \n#ifdef USE_MAP /* le teste dei passanti non hanno la foto qui */\nif (die_ > .01) diffuseColor.rgb *= mix(vec3(1.), textureLod(map, vU, 7.).rgb / max(texture2D(map, vU).rgb, vec3(.02)), die_);\n#endif\ngr_ = texture2D(uGrana, vU * 17.); float ch_ = texture2D(uGrana, vU * 2.3 + .17).a, ch2_ = texture2D(uGrana, vU * 6.1).a, viva = (1. - rad) * (1. - vE.w) * (1. - vE.z);
       float ro_ = clamp(vS.x * uPelle.x * (.55 + .9 * ch_) + vS.y * uPelle.y * .75, 0., 1.35) * viva; diffuseColor.rgb *= mix(vec3(1.), vec3(1.03, .70, .69), ro_ * .62);
       diffuseColor.rgb *= 1. + (ch2_ - .5) * vec3(.10, .24, .26) * uPelle.w * viva;
       float le_ = smoothstep(.655, .72, texture2D(uGrana, vU * 11.7 + .31).a) * smoothstep(.40, .62, ch_) * clamp(vS.x * 1.5 + .12, 0., 1.); diffuseColor.rgb *= mix(vec3(1.), vec3(.74, .56, .45), le_ * uPelle2.x * viva);
-      diffuseColor.rgb *= mix(vec3(1.), vec3(.86, .74, .70), (1. - gr_.b) * .55 * uPelle.z * viva * (.4 + vS.x + vS.z * .6)); diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.05, .74, .70), vS.w * .7); }`,
-  ruvido: `{ float lu_ = vS.z * uPelle2.y * (.6 + .8 * gr_.a); roughnessFactor = mix(mix(.60, .37, lu_), .16, vS.w); roughnessFactor = mix(roughnessFactor, .36, clamp(vE.z, 0., 1.)); }`,
-  rilievo: `\n#ifdef USE_NORMALMAP_TANGENTSPACE\nnormal = normalize(normal + tbn * vec3((gr_.rg - .5) * vec2(1., 1.) * .62 * uPelle.z * (.35 + .65 * clamp(vS.x + vS.z, 0., 1.)) * (1. - vE.z) * (1. - vE.w) * (1. - rad), 0.));\n#endif\n`,
+      diffuseColor.rgb *= mix(vec3(1.), vec3(.86, .74, .70), (1. - gr_.b) * .55 * uPelle.z * viva * (.4 + vS.x + vS.z * .6)); diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.05, .74, .70), (vS.w - die_) * .7); }`,
+  ruvido: `{ float lu_ = vS.z * uPelle2.y * (.6 + .8 * gr_.a); roughnessFactor = mix(mix(.60, .37, lu_), .16, vS.w - die_); roughnessFactor = mix(roughnessFactor, .36, clamp(vE.z, 0., 1.)); }`,
+  rilievo: `\n#ifdef USE_NORMALMAP_TANGENTSPACE\nnormal = normalize(mix(normal, normalize(vNg), die_) + tbn * vec3((gr_.rg - .5) * vec2(1., 1.) * .62 * uPelle.z * (.35 + .65 * clamp(vS.x + vS.z, 0., 1.)) * (1. - vE.z) * (1. - vE.w) * (1. - rad), 0.));\n#endif\n`,
   /** la luce del sole che attraversa l'orecchio: solo quando il sole gli sta dietro, e con la sua ombra (gSole) */
   passa: `
   #if NUM_DIR_LIGHTS > 0
-  if (vS.y > .02) { float d_ = dot(normalize(vNg), directionalLights[0].direction); reflectedLight.directDiffuse += diffuseColor.rgb * RECIPROCAL_PI * gSole * vec3(1.15, .20, .075) * vS.y * smoothstep(.12, -.45, d_) * .55 * (1. - .8 * rad); }
+  if (vS.y > .02) { float d_ = dot(normalize(vNg), directionalLights[0].direction); reflectedLight.directDiffuse += diffuseColor.rgb * RECIPROCAL_PI * gSole * vec3(1.15, .20, .075) * vS.y * smoothstep(.12, -.45, d_) * .32 * (1. - .8 * rad); }
   #endif
 ` }
 /** chi: uno dei dodici per nome, oppure i suoi numeri { freddo, orecchie, pori, macchie, lentiggini, lucido }. */
