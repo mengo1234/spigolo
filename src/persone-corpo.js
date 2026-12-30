@@ -366,6 +366,7 @@ ${GIACCHE}${GIACCA_SVELTA}
 ${DETTAGLI_CAPI}${DETTAGLI_DIVISA}
 ${FRAMMENTO}
 ${GRUMI}
+float versoPolso(){ return smoothstep(.095, .047, length(vRest - vec3(sign(vRest.x) * .588, 1.046, .081))); } // 1 dove la mano finisce nel braccio
 vec4 tinta(float k){ vec4 c = texelFetch(tinteT, ivec2(int(vChi.x + vPortato * 49. + k + .5), int(vChi.y + .5)), 0); c.rgb = pow(c.rgb, vec3(2.2)); return c; }
 vec4 cella(int x){ return texelFetch(ossaT, ivec2(x, int(vChi.y + .5)), 0); }
 // le pieghe vive (pieghe.js) punto per punto: le stesse che alzano i vertici, qui fanno l'ombra
@@ -429,7 +430,7 @@ const COLORE = /* glsl */`
       if (lont < 4.3) arcoGente(vUvp, vCav, v0.w, lont, gAlt, gRuvido, gOcc);
     }
   } else if (tipo == 7 || tipo == 9) {
-    vec3 t = tinta(0.).rgb; if (tipo == 9) { col = texture(pelli, vec3(vUvp, 3.)).rgb * vec3(.92, .885, .80); float po = smoothstep(.085, .036, length(vRest - vec3(sign(vRest.x) * .588, 1.046, .081))); /* verso il polso diventa la pelle del braccio, anche nel rilievo */ col = mix(col, PELLE, po) * t * vec3(1.85, 2.9, 3.6); gRuvido = .55; gNorm = mix(gNorm, vec3(.5, .5, 1.), po); gOcc = mix(gOcc, 1., po); }
+    vec3 t = tinta(0.).rgb; if (tipo == 9) { col = texture(pelli, vec3(vUvp, 3.)).rgb * vec3(.92, .885, .80); float po = versoPolso(); /* verso il polso diventa la pelle del braccio, anche nel rilievo */ col = mix(col, PELLE, po) * t * vec3(1.85, 2.9, 3.6); gRuvido = .55; gNorm = mix(gNorm, vec3(.5, .5, 1.), po); gOcc = mix(gOcc, 1., po); }
     else { gNorm = vec3(.5, .5, 1.); gOcc = 1.; col = PELLE * t * vec3(1.85, 2.9, 3.6); pelleNuda(col, lont); }
   } else if (strato == 12) { // i guanti da vicino (mani-gente.js): h millimetri dal polso, q da -1 palmo a +1 dorso
     vec4 t = tinta(0.), t1 = tinta(1.), t2 = tinta(2.); float h = vUvp.x * 1000. * ${GUANTO.largo.toFixed(2)} - 1000. * ${GUANTO.da.toFixed(2)}, q = vUvp.y * 2. - 1., ph = max(fwidth(h), .01), pq = max(fwidth(q), .001), vi = 1. - smoothstep(.6, 2.2, ph); gNorm = vec3(.5, .5, 1.); gOcc = 1.;
@@ -592,7 +593,7 @@ const RIPIEGO = COLORE.slice(0, COLORE.indexOf('  if (strato == 13) {')) + /* gl
   else if (tipo == 8) { vec3 pe = texture(pelli, vec3(vUvp, floor(grezza(55.).x * 4. + .5))).rgb; bool occhio = vUvp.x > .2 && vUvp.y > .87, bocca = !occhio && vUvp.y > .615 && vRest.y > 1.55;
     if (occhio) { col = pe; gRuvido = .16; gNorm.xy = vec2(.5); } else if (bocca) { col = pe * vec3(1.35, .85, .82); gRuvido = .6; gOcc = .5; }
     else { col = mix(PELLE, pe, smoothstep(.004, .075, vRest.y - 1.479 - max(0., .064 - vRest.z) * .34)) * tinta(0.).rgb * vec3(1.85, 2.9, 3.6); gRuvido = .5; } }
-  else if (tipo == 7 || tipo == 9) { col = (tipo == 9 ? mix(texture(pelli, vec3(vUvp, 3.)).rgb * vec3(.92, .885, .80), PELLE, smoothstep(.085, .036, length(vRest - vec3(sign(vRest.x) * .588, 1.046, .081)))) : PELLE) * tinta(0.).rgb * vec3(1.85, 2.9, 3.6); gRuvido = .55; if (tipo == 7) { gNorm = vec3(.5, .5, 1.); gOcc = 1.; } }
+  else if (tipo == 7 || tipo == 9) { col = (tipo == 9 ? mix(texture(pelli, vec3(vUvp, 3.)).rgb * vec3(.92, .885, .80), PELLE, versoPolso()) : PELLE) * tinta(0.).rgb * vec3(1.85, 2.9, 3.6); gRuvido = .55; if (tipo == 7) { gNorm = vec3(.5, .5, 1.); gOcc = 1.; } }
   else if (strato == 12) { col = tinta(0.).rgb * .97; gRuvido = .72; gNorm = vec3(.5, .5, 1.); gOcc = 1.; }
   else if (tipo == 10) { vec4 t = tinta(0.); float k = vChi.x - 30.; col = t.rgb; gRuvido = k > 2.5 ? .82 : t.a; if (k > 3.5) { gMetallo = .9; gRuvido = .4; } gNorm = vec3(.5, .5, 1.); gOcc = clamp(.62 + vRest.y * 3.2, .5, 1.); }
 ` + taglia('  else if (tipo == 20) {', '  else if (tipo == 6) {') + /* glsl */`
@@ -622,7 +623,7 @@ const NEVE = /* glsl */`
   { vec3 su = normalize((viewMatrix * vec4(0., 1., 0., 0.)).xyz); float alto = max(0., dot(directionalLights[0].direction, su)), giu = .5 - .5 * dot(normal, su); bool pelle = tipo >= 7 && tipo <= 9;
     reflectedLight.indirectDiffuse += diffuseColor.rgb * RECIPROCAL_PI * directionalLights[0].color * vec3(.86, .85, .84) * alto * giu * (pelle ? .95 : .26) * mix(1., gOcc, .6);
     if (gDente > .01) { reflectedLight.directDiffuse *= 1. - .4 * gDente; reflectedLight.indirectDiffuse = mix(reflectedLight.indirectDiffuse, vec3(dot(reflectedLight.indirectDiffuse, vec3(.333))) * vec3(1.08, 1., .88), .7 * gDente) + diffuseColor.rgb * RECIPROCAL_PI * directionalLights[0].color * vec3(.17, .145, .115) * gDente * max(0., alto); } // i denti stanno in ombra ma prendono la luce che rimbalza da labbra e viso: senza, col cielo azzurro sono grigi
-    if (pelle) { float nl = dot(normal, directionalLights[0].direction); reflectedLight.directDiffuse += diffuseColor.rgb * RECIPROCAL_PI * directionalLights[0].color * mix(vec3(.30, .075, .035), vec3(.105, .036, .020), tipo == 7 ? 1. : tipo == 8 ? smoothstep(1.57, 1.49, vRest.y) : 0.) * smoothstep(-.32, .02, nl) * smoothstep(.55, .08, nl) * gOcc; } } // al confine dell'ombra la luce passa sotto la pelle e torna rossa
+    if (pelle) { float nl = dot(normal, directionalLights[0].direction); reflectedLight.directDiffuse += diffuseColor.rgb * RECIPROCAL_PI * directionalLights[0].color * mix(vec3(.30, .075, .035), vec3(.105, .036, .020), tipo == 7 ? 1. : tipo == 8 ? smoothstep(1.57, 1.49, vRest.y) : versoPolso() /* se no la mano era rossa e il braccio no, con la riga sulla cucitura */) * smoothstep(-.32, .02, nl) * smoothstep(.55, .08, nl) * gOcc; } } // al confine dell'ombra la luce passa sotto la pelle e torna rossa
   #endif
 `
 /** Chi vuole aggiungere qualcosa alla pelle e ai vestiti di tutti (macchie, neve…) mette qui una funzione che riceve lo shader, prima che nasca la prima persona.
@@ -659,7 +660,7 @@ export function materiale() {
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n#define USE_TANGENTE_DA_UV\n' + FRAG).replace('#include <normalmap_pars_fragment>', `#include <normalmap_pars_fragment>
 mat3 getTangentFrame(vec3 eye_pos, vec3 surf_norm, vec2 uv){ vec3 q0 = dFdx(eye_pos), q1 = dFdy(eye_pos); vec2 st0 = dFdx(uv), st1 = dFdy(uv); vec3 N = surf_norm, q1perp = cross(q1, N), q0perp = cross(N, q0); vec3 T = q1perp * st0.x + q0perp * st1.x, B = q1perp * st0.y + q0perp * st1.y; float det = max(dot(T, T), dot(B, B)); float sc = det == 0. ? 0. : inversesqrt(det); return mat3(T * sc, B * sc, N); }`)
       .replace('#include <map_fragment>', '#ifndef RIPIEGO\n' + COLORE + '\n#else\n' + RIPIEGO + '\n#endif\n').replace('#include <roughnessmap_fragment>', 'float roughnessFactor = clamp(gRuvido, .05, 1.);').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = gMetallo;').replace('#include <normal_fragment_maps>', NORMALE)
-      .replace('#include <aomap_fragment>', 'luceStoffa(reflectedLight,normal,vViewPosition,gStoffa,roughnessFactor,gVello); reflectedLight.indirectDiffuse *= gOcc; reflectedLight.indirectSpecular *= gOcc * gOcc;' + NEVE + '{ float bordo = pow(1. - clamp(dot(normal, normalize(vViewPosition)), 0., 1.), 3.); reflectedLight.indirectDiffuse *= 1. + (1.-gStoffa) * gVello * bordo * 1.6; if (tipo >= 7 && tipo <= 9) reflectedLight.directDiffuse += diffuseColor.rgb * vec3(.10, .025, .012) * bordo * (tipo == 7 ? .8 : 2.); }')
+      .replace('#include <aomap_fragment>', 'luceStoffa(reflectedLight,normal,vViewPosition,gStoffa,roughnessFactor,gVello); reflectedLight.indirectDiffuse *= gOcc; reflectedLight.indirectSpecular *= gOcc * gOcc;' + NEVE + '{ float bordo = pow(1. - clamp(dot(normal, normalize(vViewPosition)), 0., 1.), 3.); reflectedLight.indirectDiffuse *= 1. + (1.-gStoffa) * gVello * bordo * 1.6; if (tipo >= 7 && tipo <= 9) reflectedLight.directDiffuse += diffuseColor.rgb * vec3(.10, .025, .012) * bordo * (tipo == 7 ? .8 : tipo == 9 ? mix(2., .8, versoPolso()) : 2.); }')
     s.fragmentShader = s.fragmentShader.replace('void main() {', 'uniform float seraLume;\nvoid main() {').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += diffuseColor.rgb * vec3(1., .62, .32) * seraLume * 1.05 * (.55 + .45 * dot(normal, normalize((viewMatrix * vec4(.35, .8, .3, 0.)).xyz)));') // il lume delle lanterne addosso alla gente
     for (const f of GANCI) f(s)
   }
