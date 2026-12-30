@@ -15,3 +15,4 @@
 - Sei umori: contento, ride, curioso, infreddolito, concentrato, serio. `a.riposo` ora accetta anche `riso`, `apri`, `tonda`, `ira`.
 - Fronte: ciocche corte più su, e nell'ombra ne conta una su tre (solo bambini, solo davanti).
 - Casco: trecce, code e capelli lunghi delle bambine escono da sotto; i lunghi passano dietro i cuscini. Chi li ha non porta il cappuccio della giacca.
+- Le spalle fino a nove anni stanno al minimo vero, 18,4% della statura: più strette (15,8%) `figure-misure` le boccia. Quella prova resta rossa per 115 teste di adulti, uguali anche prima di queste modifiche.

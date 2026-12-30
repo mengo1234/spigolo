@@ -186,7 +186,7 @@ export function deforma(p, f) {
     }
     }
   }
-  if (b > .7) x -= .042 * S(.70, .95, b) * S(0, .21, x) * S(1.0, 1.25, y + br * .5) * (1 - testa) // fino ai nove anni le spalle sono strette: si stringe tutto il petto, se no scritte e righe della giacca si storcono
+  if (b > .7) x -= .011 * S(.70, .95, b) * S(0, .21, x) * S(1.0, 1.25, y + br * .5) * (1 - testa) // fino ai nove anni le spalle sono strette: si stringe tutto il petto, se no scritte e righe della giacca si storcono
   x += -(.028 * d + .018 * b - .0095 * (f.spalle || 0) - .002 * Math.max(0, r)) * S(.08, .21, x) * S(1.0, 1.25, y + br * .5) * (1 - testa)
   { const t = S(1.50, 1.58, y); const k = 1 + (b ? .24 * b : cresceTesta(f)) * t; /* chi è robusto ha anche la testa più piena: prima si allargava solo il corpo */ if (t) { x *= k; z *= k; y = 1.55 + (y - 1.55) * k } y -= .05 * b * S(.1, .9, y) }
   if (f.vecchio && !f.nudo) z += .030 * S(1.22, 1.52, y) // l'età curva un poco le spalle
