@@ -14,11 +14,12 @@ export const TRATTI = {
   kassian: { zigomi: 2.2, mandibola: 5.2, mento: [1.6, 2.4, 3.4], naso: { lungo: .6, gobba: .6, largo: 2.0, punta: -.8, dorso: 1.6 }, guance: -1.0, labbra: [-1.0, .8], arcata: 2.8, occhi: [-.5, -.6] },
 }
 
-/** I punti di riferimento di una testa, in metri. P: la pelle; base: il centro della testa; centri: gli occhi. */
-export function punti(P, base, centri) {
+/** I punti di riferimento di una testa, in metri. P: la pelle; base: il centro della testa; centri: gli occhi; labbra(i): quanto un punto è labbro, 0..1. */
+export function punti(P, base, centri, labbra = null) {
   const n = [0, 0, -9]; let bx = 0, by = base[1] - .075; for (let i = 0; i < P.length; i += 3) if (Math.abs(P[i]) < .004 && P[i + 1] < centri[0][1] - .012 && P[i + 1] > centri[0][1] - .055 && P[i + 2] > n[2]) { n[0] = P[i]; n[1] = P[i + 1]; n[2] = P[i + 2] }
-  const occhioY = (centri[0][1] + centri[1][1]) / 2, occhioX = (Math.abs(centri[0][0]) + Math.abs(centri[1][0])) / 2; by = n[1] - (occhioY - n[1]) * .82; bx = occhioX * .84
-  return { naso: n, occhioY, occhioX, boccaY: by, boccaX: bx, mentoY: by - .042, z: n[2] }
+  const occhioY = (centri[0][1] + centri[1][1]) / 2, occhioX = (Math.abs(centri[0][0]) + Math.abs(centri[1][0])) / 2; by = n[1] - (occhioY - n[1]) * .72; bx = occhioX * .84
+  if (labbra) { let t = 0, w = 0, m = 0; for (let i = 0; i < P.length / 3; i++) { const k = labbra(i); if (k < .5 || P[i * 3 + 2] < n[2] - .045) continue; t += P[i * 3 + 1] * k; w += k; m = Math.max(m, Math.abs(P[i * 3])) } if (w > 5) { by = t / w; bx = m } }
+  return { naso: n, occhioY, occhioX, boccaY: by, boccaX: bx, mentoY: by - .038, z: n[2] }
 }
 /** Sposta i punti di una maglia. Q: punti(); t: una voce di TRATTI; mossa: segna chi si è mosso. */
 export function scolpisci(A, Q, t, mossa = null) {
