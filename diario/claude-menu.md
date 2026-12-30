@@ -73,6 +73,21 @@ Il banco (`src/bancone.js`, regola in `src/sopravvivi.js`) sta ad almeno 3,4 m d
 **File d’altri toccati:** `src/guardia.js`, `src/persone.js`, `src/sopravvivi.js` (una riga ciascuno), `src/abito-oste.js` (due).
 **Visto in partita** sui Mac (giro 52607371347, PC, qualità media): prima svestita per 8 fotogrammi, dopo 0; tre rifugi senza sci davanti al banco. A 7-13 fps chi serve può comparire in ritardo o sfumando.
 
+## Gomiti, polsi e mani di tutta la gente
+Chiesto da Fabio: gomiti brutti e mani che sembravano staccate, da rifare in Blender per tutti.
+- **Braccia nude:** rifatte in Blender (`strumenti/gente/braccia-da.mjs`, `braccia.py`, `braccia_impacca.py`) in `public/gente/braccia.bin`, 62 KB. Sostituiscono quelle dei due livelli vicini e sono cucite alla mano (`src/braccia-nude.js`). Se il file manca restano le vecchie. I due livelli lontani non cambiano.
+- **Gomito:** punta d'osso e incavo chiuso nel vertice (`src/gomito-gente.js`), anche sotto camicie e giacche.
+- **Polso:** la mano aveva una sua immagine e più luce rossa sotto la pelle, e sulla cucitura si vedeva una riga. Ora tutto sfuma nella pelle del braccio con `versoPolso()` (`src/persone-corpo.js`).
+- **Chi serve compare tutto insieme** (`insieme()` in `src/guardia.js`): corpo, vestito, mani vere e quello che tengono. Prima si vedevano la camicia vuota, due mani che versavano da sole, o il barista senza mani.
+**File d'altri toccati:** `persone-corpo.js`, `corpo-nudo.js`, `pelle-nuda.js`, `guardia.js`, `abito-oste.js`, `mani-oste.js`, `oste.js`.
+**Prove:** `spigolo-braccia` e `spigolo-ostessa` (foto), `chi-serve-intero` (solo Node).
+**Già rosse su main, non per questo lavoro:** `mondo-vestiti-personale`, `maniche-festa`, `mondo-maniche-famiglia`, `mondo-corpi`.
+Vale anche per la figura semplice di chi è lontano, che prima restava fuori dalla regola: si vedeva la testa del barista da sola.
+**Banco e servizio in tempo:** il chiosco si cominciava a costruire solo a gioco partito, a pezzettini di 8 ms, e ne servono circa 1.400 (misurato in Node: da 640 a 1.680 secondo il rifugio). Ora quello vicino alla partenza nasce dietro al caricamento (`preparaVivi`, `Bancone.prepara`), dietro allo schermo nero si lavora a pezzi da 250 ms e in gioco per un quarto del fotogramma (con 8 ms fissi, a 5 fotogrammi al secondo il banco del primo rifugio non c'era ancora al momento di ordinare: visto sui Mac). In locanda il nero si alza quando banco, vestito e persona sono pronti anche per la scheda grafica. In coda alla guardia chi serve passa davanti a boschi e rocce. Righe in file altrui: `bancone.js`, `sopravvivi.js`, `main.js`, `guardia.js`. `prove/lavagna-rifugi.mjs` è rossa anche su main (il suo banco finto non ha `rovina`).
+**Visto in partita sul PC di Fabio** (qualità media, fila normale, 30 dicembre): tre rifugi, 149 fotogrammi su 149 con chi serve intero e vestito, mai assente; banco del primo rifugio presente dalla prima foto, gomiti e polsi puliti, niente stella sulla camicia.
+**Sui Mac** (giri 52680019682 e 52685563972): tre rifugi a posto dalla prima foto, comandi e risalite verdi; avventura e `fiato` verdi (avventura 203 s, su main 237 s sulla stessa macchina). In un giro l'avventura non era partita entro 90 s: rifatta, passa.
+**Camicia del barista:** le pieghe dell'ascella giravano tutto attorno e facevano una stella sul petto; ora sono due o tre tiranti (`src/abito-oste.js`).
+
 ### Camere cinematografiche più indietro (30 dicembre, visto in partita sui Mac)
 Fabio: «io arretrerei la telecamera così si vedono meno difetti, in tutte». Voto 8 della regia sul foglio del PC.
 - **PC:** nei dialoghi si sceglie l'angolo come prima e poi si arretra (`LONTANO` in `inquadrature.js`): primi piani 1,28, gli altri 1,17; mai a meno di 2,25 m. Il viso va dal 21% al 16-18% dello schermo. Arretrano anche arresto, finale, seggiovia, valanga, scelta dell'attrezzo e testa e occhiali in negozio.
