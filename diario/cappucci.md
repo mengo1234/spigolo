@@ -13,7 +13,7 @@
 - Triangoli: 7862 da vicino (erano 7616), 536 a media distanza (504).
 
 - Chi ha gli sci in spalla se lo tira su con la mano libera. Visto in partita sotto la neve: 8 persone coperte dopo un minuto e mezzo, nessun bambino.
-- Difetto visto in partita: macchie scure sul cappuccio alzato. Al vento fodera e fuori ondeggiavano in versi opposti e la fodera passava attraverso: ora si muovono insieme (`src/orli.js`).
+- Difetto visto in partita: macchie scure sul cappuccio alzato. Al vento fodera e fuori ondeggiavano in versi opposti e la fodera passava attraverso: ora si muovono insieme (`src/orli.js`). Rivisto in partita sotto la neve (Linux, alta, 77fa25f9): macchie sparite.
 
 ## Giacca simulata (30 dicembre)
 - `src/giacca-piega.js` + `public/gente/giacca-pose.bin` (276 KB): cinque pose di Blender come differenza sulla giacca di sempre. Triangoli uguali, niente da lontano. Le mappe le fa `strumenti/gente/giacca/mappe.py`.
