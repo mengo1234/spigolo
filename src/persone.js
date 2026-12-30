@@ -144,8 +144,14 @@ function orpelliDi(p) {
 }
 /** Una cosa che copriva i capelli e adesso non è più in testa. */
 const COPRE = /^(casco|berretto|colbacco|tirolese|corna|fascia)/, copreVia = (q) => q.via && q.lato === 'T' && COPRE.test(q.tipo)
-/** Da quanti secondi il cappello è addosso ma la scheda non lo sa ancora disegnare. Sotto i capelli sono già schiacciati: per TARDI secondi resta il viso cucito, poi si pettina come chi il cappello l'ha perso, e quando arriva si rimette. */
-export const TARDI = 8, tardaCappello = (p, dt) => (p.tarda = p.cose.some((q) => q.lato === 'T' && !q.via && q.h?.visto && q.h.v.tarda && COPRE.test(q.tipo)) ? (p.tarda ?? 0) + dt : 0)
+/** Il cappello è addosso ma la scheda non lo sa ancora disegnare, e sotto i capelli sono già schiacciati. Per TARDI secondi resta il viso cucito; poi ci si pettina senza (senza = 1) e il cappello resta giù.
+ *  Quando si può disegnare prima si ricuce la testa (senza = 2) e solo dopo il cappello compare: tutti e due insieme i capelli gonfi lo bucano. arriva: si può disegnare? cuce: la testa si sta ancora ricucendo? Torna true finché va pettinato senza. */
+export const TARDI = 8; export function cappelloTardi(p, dt, arriva, cuce) {
+  const T = p.cose.filter((q) => q.lato === 'T' && !q.via && COPRE.test(q.tipo))
+  if (!p.senza) { p.tarda = T.some((q) => q.h?.visto && q.h.v.tarda) ? (p.tarda ?? 0) + dt : 0; if (p.tarda > TARDI) p.senza = 1 }
+  else if (p.senza === 1) { if (T.every((q) => arriva(q.h))) p.senza = 2 } else if (!cuce(p)) p.senza = p.tarda = 0
+  return p.senza === 1
+}
 /** Il berretto che ha: sotto la mascherina è quello schiacciato. */
 const lanaDi = (p) => p.spec.lana + (orpelliDi(p).some(([t]) => t.startsWith('mascherina')) ? 'm' : '')
 function orpelli(p) { for (const [tipo, lato] of orpelliDi(p)) p.cose.push({ h: p.gruppo.capo.cose.prendi(tipo), lato, tipo }); p.cose = p.cose.filter((q) => q.h) }
@@ -224,18 +230,19 @@ export class Persone {
     for (const p of O) {
       const k = p.liv <= 0 ? 1.12 : 1, k1 = p.liv <= 1 ? 1.08 : 1, k2 = p.liv <= 2 ? 1.05 : 1; let vuole = p.rif.stato === 'via' ? 4 : p.dist < Q.d0 * k && n0 < Q.vicini ? 0 : p.dist < Q.d1 * k1 && n1 < Q.medi ? 1 : p.dist < Q.d2 * k2 ? 2 : 3
       if (!p.davanti && vuole < 2) vuole = p.maglie[vuole] ? vuole : 2; if (vuole === 0) n0++; else if (vuole === 1) n1++
-      if (p.liv < 2 && p.cose.length) { const via = tardaCappello(p, dt) > TARDI || p.cose.some(copreVia); if (via !== !!p.spec.coperta) this.scopre(p, via) }
+      if (p.liv < 2 && p.cose.length) { const via = (p.tarda || p.senza || p.cose.some((q) => q.h?.v?.tarda)) && cappelloTardi(p, dt, this.arriva, this.cuce) || p.cose.some(copreVia); if (via !== !!p.spec.coperta) this.scopre(p, via) }
       if (vuole < 2 && !p.maglie[vuole]) { if (!p.maglie[1]) this.chiedi(p, 1); if (vuole === 0) this.chiedi(p, 0); vuole = vuole === 0 && p.maglie[1] ? 1 : p.maglie[vuole] ? vuole : p.liv < 2 && p.maglie[p.liv] ? p.liv : 2 }
       if (vuole !== p.liv && p.mix >= 1) { p.nuovo = vuole < 2; p.prima = p.liv; p.liv = vuole; p.mix = 0 }
       if (p.mix < 1) p.mix = Math.min(1, p.mix + (this.fretta ? 1 : dt / .28)); if (p.liv < 4) this.conti[p.liv]++
       this.muovi(p, dt, b, coro, hey)
-      if (p.liv < 2 && (p.maglie[0] ?? p.maglie[1]) && p.dist < 24 && p.davanti && !p.corpo.posa.guasti && p.rif.stato !== 'giu') { const q = p.primoPiano ??= { chi: p, spec: p.spec, posa: p.corpo.posa, riga: 0, maglia: null, dist: 0 }; q.riga = p.riga; q.maglia = p.maglie[p.liv] ?? p.maglie[1 - p.liv]; q.maglie = p.maglie; q.qui = (p.mix >= 1 || p.prima < 2) && !(p.tarda > 0 && p.tarda <= TARDI); q.spec = p.spec; q.dist = p.dist; propone(q) } // il viso da vicino: src/visi-vicini.js
+      if (p.liv < 2 && (p.maglie[0] ?? p.maglie[1]) && p.dist < 24 && p.davanti && !p.corpo.posa.guasti && p.rif.stato !== 'giu') { const q = p.primoPiano ??= { chi: p, spec: p.spec, posa: p.corpo.posa, riga: 0, maglia: null, dist: 0 }; q.riga = p.riga; q.maglia = p.maglie[p.liv] ?? p.maglie[1 - p.liv]; q.maglie = p.maglie; q.qui = (p.mix >= 1 || p.prima < 2) && !(p.tarda > 0 && !p.senza); q.spec = p.spec; q.dist = p.dist; propone(q) } // il viso da vicino: src/visi-vicini.js
     }
     if (!this.vera) passoVisi(dt, this.livello) // una volta per quadro: la gente vista dai vetri del rifugio (stubn-viva.js) si propone e basta, le sue proposte contano al quadro dopo. Chiamarla anche da lì buttava via ogni volta le teste di chi sta fuori
     for (const g of this.gruppi) if (g.pronto) { let a = false, c = false; for (const p of g.gente) { const s = p.mix < 1; if (p.liv === 2 || s && p.prima === 2) a = true; if (p.liv === 3 || s && p.prima === 3) c = true } g.scene?.dopo?.(g, dt); g.maglia[2].visible = a; g.maglia[2].castShadow = Q.ombre > 0 && g.visto < Math.max(60, Q.ombre * 1.6); g.maglia[3].visible = c; if (a) soloChiSiVede(g.maglia[2].geometry, g.gente, 2); if (c) soloChiSiVede(g.maglia[3].geometry, g.gente, 3) }
     this.costruisci(); this.orme.passo(cp); for (const p of O) { if (p.liv > 2 || p.lotta) continue; const g = p.gruppo; this.orme.piedi(p.corpo, g.ormaNelMondo ??= (o) => { V.set(o.x, o.y, o.z).applyMatrix4(g.G.matrixWorld); o.x = V.x; o.y = V.y; o.z = V.z }, dt) }
     if (this.sfuse.M.mobili?.pronti(this.sfuse.svegli) ?? true) this.sfuse.passo(dt, cp); this.schizzi.passo(dt); this.fumo.passo(dt)
   }
+  arriva = (h) => this.cose.siDisegna(h); cuce = (p) => this.fetta?.p === p || this.coda.some((q) => q.p === p && q.rifai)
   chiedi(p, l, rifai = false) { for (const q of this.coda) if (q.p === p && q.l === l) { q.rifai ||= rifai; return } this.coda.push({ p, l, g: null, rifai }) }
   /** Il cappello è volato (o è tornato in testa): sotto ci sono i capelli, non il cranio dipinto. Si ricuce chi è vicino; finché non è pronto resta com'era. */
   scopre(p, via) { p.spec = via ? scoperta(p.spec) : p.spec.coperta; const q = p.spec.num.find(([s]) => s === K.POSTO.viso + 1); if (q) K.numeri(p.riga, q[0], q[1], q[2], q[3], via ? 0 : q[4]); for (const l of [0, 1]) if (p.maglie[l]) this.chiedi(p, l, true) }
@@ -444,7 +451,7 @@ export class Persone {
     const g = p.gruppo, c = p.corpo, via = p.dist > this.Q.cose || p.rif.stato !== 'festa' && p.lasciate !== false; p.vista = !via; const testa = p.dist > this.Q.cose * 2.6; for (const q of p.cose) {   // il casco resta in testa anche a chi scappa
       if (q.via) continue
       if (q.lato === 'X') { if (via) this.cose.nascondi(q.h); else if (q.tipo === 'coperta') posaCoperta(this, p, q.h); else if (q.tipo === 'scio') posaSci(this,p,q.h); continue }
-      if ((q.lato === 'T' || q.lato === 'Z' ? testa : via) || q.tipo === 'palla' && !c.palla) { if (q.tipo === 'palla' && q.era && !via) this.lancia(p, q); q.era = false; this.cose.nascondi(q.h); continue } q.era = true
+      if ((q.lato === 'T' || q.lato === 'Z' ? testa || q.lato === 'T' && p.senza && p.liv < 2 : via) || q.tipo === 'palla' && !c.palla) { if (q.tipo === 'palla' && q.era && !via) this.lancia(p, q); q.era = false; this.cose.nascondi(q.h); continue } q.era = true
       if (q.lato === 'Z') { const P = c.posa, i = K.INDICE.Spine2, e = M.elements, [kx, kz] = p.schiena ??= misuraSchiena(p.spec.forma); P.punto(HERO, i, 0, 0, 0); P.punto(VA, i, 1, 0, 0); P.punto(VB, i, 0, 1, 0); P.punto(V, i, 0, 0, 1)
         e[0] = (VA.x - HERO.x) * kx; e[1] = (VA.y - HERO.y) * kx; e[2] = (VA.z - HERO.z) * kx; e[4] = VB.x - HERO.x; e[5] = VB.y - HERO.y; e[6] = VB.z - HERO.z; e[8] = (V.x - HERO.x) * kz; e[9] = (V.y - HERO.y) * kz; e[10] = (V.z - HERO.z) * kz; e[3] = e[7] = e[11] = 0; e[12] = HERO.x; e[13] = HERO.y; e[14] = HERO.z; e[15] = 1 }
       else if (q.lato === 'T') { if (q.h.v.calza && q.h.di !== p) this.cose.calza(q.h, p, p.capo ??= misuraCapo(p.spec.forma)); const P = c.posa, i = K.INDICE.Head, e = M.elements, [su, k] = p.capo ??= misuraCapo(p.spec.forma), h = q.tipo === 'cuffie' ? q.dopo ?? .09 : su; P.punto(HERO, i, 0, h, .01 * k); P.punto(VA, i, k, h, .01 * k); P.punto(VB, i, 0, k + h, .01 * k); e[0] = VA.x - HERO.x; e[1] = VA.y - HERO.y; e[2] = VA.z - HERO.z; e[4] = VB.x - HERO.x; e[5] = VB.y - HERO.y; e[6] = VB.z - HERO.z; e[8] = (e[1] * e[6] - e[2] * e[5]) / (k * c.k); e[9] = (e[2] * e[4] - e[0] * e[6]) / (k * c.k); e[10] = (e[0] * e[5] - e[1] * e[4]) / (k * c.k); if (LANA_VERA.test(q.tipo)) { const t = p.calzata ??= calzaLana(p.spec.forma, K, su), kx = t.x / k, ky = t.y / k, kz = t.z / k, d = t.dz / k; HERO.x += e[8] * d; HERO.y += e[9] * d; HERO.z += e[10] * d; for (let a = 0; a < 3; a++) { e[a] *= kx; e[4 + a] *= ky; e[8 + a] *= kz } } if (p.cop?.su > .15 && q.tipo.startsWith('berretto')) { const s = 1 - .10 * Math.min(1, (p.cop.su - .15) / .5); e[4] *= s; e[5] *= s; e[6] *= s } /* sotto il cappuccio cima e pompon si schiacciano: sottoCappuccio in persone-cose.js */ e[3] = e[7] = e[11] = 0; e[12] = HERO.x; e[13] = HERO.y; e[14] = HERO.z; e[15] = 1 } else this.presa(p, q.lato, M, FUORI[q.tipo] ?? .03, LUNGO[q.tipo] ?? .088)
