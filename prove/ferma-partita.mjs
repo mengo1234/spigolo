@@ -3,8 +3,10 @@
 // L'avvio e gli aiuti sono quelli di prove/spigolo-furto-auto.mjs.
 import puppeteer from 'puppeteer-core'
 import { mkdirSync, writeFileSync } from 'node:fs'
+import { spawnSync } from 'node:child_process'
 const E = process.env, parti = process.argv.slice(2).length ? process.argv.slice(2) : ['auto', 'gatto', 'slitta'], cartella = `${E.USCITE ?? 'prove/uscite/spigolo'}/ferma-partita`, t0 = Date.now(), errori = [], T_ = {}; mkdirSync(cartella, { recursive: true })
-const b = await puppeteer.launch({ executablePath: E.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 300000, args: ['--no-sandbox', '--use-angle=' + (E.ANGOLO ?? 'd3d11'), '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
+if (parti.length > 1) { const male = parti.map((n) => { let e = 1; for (const liv of n === 'senza' ? ['ultra', 'ultra'] : [E.LIVELLO ?? 'ultra', 'ultra', 'alta']) if (e) { console.log('—', n, liv); e = spawnSync(process.execPath, [process.argv[1], n], { stdio: 'inherit', env: { ...E, LIVELLO: liv }, timeout: 15 * 60e3 }).status ?? 1 } return e }); console.log('partita:', parti.map((n, i) => n + ' ' + (male[i] ? 'ROSSA' : 'bene')).join(', ')); process.exit(male.some((m, i) => m && parti[i] !== 'senza') ? 1 : 0) } // senza: la stessa scena senza conducenti veri, per sapere se la scheda cade lo stesso; un browser per parte: se una perde la scheda le altre no
+const b = await puppeteer.launch({ executablePath: E.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 800000, args: ['--no-sandbox', '--use-angle=' + (E.ANGOLO ?? 'd3d11'), '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
 try {
   const p = await b.newPage(); p.setDefaultTimeout(240000); p.setDefaultNavigationTimeout(240000); await p.setViewport({ width: +(E.L ?? 1280), height: +(E.A ?? 800) })
   p.on('pageerror', (e) => errori.push(String(e.stack ?? e.message).slice(0, 500))); p.on('console', (m) => { if (/GL_INVALID|shader error|VALIDATE_STATUS|\[(macchine|auto|persone)\]|^CICLO/i.test(m.text())) errori.push(m.text().slice(0, 500)) })
@@ -35,32 +37,37 @@ try {
     const { M, sc, d, Z } = T, V3 = sc.c.position.constructor; T.persone = () => M.paese.conducenti?.gruppo?.gente.filter((q) => q.auto) ?? []; T.inPaese = async () => { T.metti(256, -1340, 0); await T.muto(400, () => M.paese.macchine.modelli && M.paese.traffico.tratti.length, 20) }
     /** La camera segue il mezzo per qualche quadro, così livelli e trame si assestano, poi scatta. da: verso di chi guarda. */
     T.segue = async (mat, occhi, da, D, fov, passi = 50) => { const l = Math.hypot(...da); for (let i = 0; i < passi; i++) { const m = mat(); if (!m) return null; T.camera(m, occhi.map((v, k) => v + da[k] / l * D), occhi, fov); d.v = 0; T.passo(); if (i % 2 === 0) await new Promise((r) => setTimeout(r, 12)) } const m = mat(); if (!m) return null; T.camera(m, occhi.map((v, k) => v + da[k] / l * D), occhi, fov); sc.disegna(0); const j = T.nera() ? null : T.jpg(); return j }
+    /** Sei auto piene di gente vera su un pezzo di strada del paese, sempre le stesse; altro traffico niente. */
+    T.sei = () => { const tr = M.paese.traffico, mac = M.paese.macchine; tr.nasci = () => {}; tr.auto.length = 0; let meglio = null
+      tr.tratti.forEach((t, i) => { if (!t.viva || t.stretta) return; for (let k = 30; k < t.P.length - 40; k += 3) { const q = tr.corsia(i, k, 1), l = Math.hypot(q.x - 256, q.z + 1346); if (l < 250 && (!meglio || l < meglio.l)) meglio = { i, k, l } } }); if (!meglio) return 'nessuna strada'
+      for (let n = 0; n < 6; n++) { const verso = n % 2 ? -1 : 1, seme = 5005 + n * 13, posa = Object.assign(mac.nuova(seme, { k: n % 5, tinta: 0x35506e }), { s: 0.62, chi: [1, 4], neve: 0 }), c = { i: meglio.i, k: meglio.k + ((n >> 1) - 1) * 9, verso, F: [], s: 8, v: 0, giro: 0, sterzo: 0, seme, posa, brio: 0, fermo: 0 }; tr.punto(c, tr.corsia(c.i, c.k, verso)); tr.allunga(c); tr.metti(c, 0); tr.auto.push(c) }
+      { const q = tr.corsia(meglio.i, meglio.k, 1); T.metti(q.x - q.tz * 6, q.z + q.tx * 6, 0) } return null }
     T.libera = () => { T.fissa = null }; void V3; void Z
   })
   for (const n of parti) {
     const r = await p.evaluate(async (n) => {
       const { M, S, sc, d, Z } = T, foto = {}, ESCE = { foto }
+      if (n === 'senza') { // le stesse auto e le stesse camere, coi pupazzi di prima
+        await T.inPaese(); const C = M.paese.conducenti; C.passo = () => {}; { const e = T.sei(); if (e) return { errore: e } } await T.muto(110, null, 12, 5); const L = M.paese.traffico.auto
+        for (const giro of [0, 1, 2]) for (const D of [2, 5, 15]) { const c = L[giro % L.length], S_ = C.mis(M.paese.macchine.modelli[c.posa.k]).siede; d.x = c.posa.x + 7; d.z = c.posa.z + 7; foto[`senza-${giro}-${D}`] = await T.segue(() => c.posa.m, [S_.o, S_.y + 0.45, S_.z], [0.75, 0.16, 0.66], D, D > 9 ? 22 : 40) } T.libera(); return ESCE
+      }
       if (n === 'auto') {
         await T.inPaese(); const C = () => M.paese.conducenti, pronte = () => T.persone().filter((q) => q.posto === 's' && q.liv < 4)
-        await T.muto(1500, () => pronte().length >= 2, 12, 6); ESCE.persone = T.persone().length
-        for (const giro of [0, 1, 2]) for (const D of [2, 5, 15]) { const L = pronte().filter((q) => Math.abs(q.auto.v ?? 0) > 0.5).sort((a, b) => a.dist - b.dist), q = L[giro % Math.max(1, L.length)] ?? pronte()[0]; if (!q) { ESCE.manca = 'nessuno al volante'; continue } const c = q.auto, S_ = q.S.M.siede; d.x = c.posa.x + 7; d.z = c.posa.z + 7
-          foto[`auto-${giro}-${D}`] = await T.segue(() => (q.auto === c ? c.posa.m : null), [S_.o, S_.y + 0.45, S_.z], [0.75, 0.16, 0.66], D, D > 9 ? 22 : 40); (ESCE.visti ??= []).push([giro, D, q.d.tipo + q.seme, 'liv ' + q.liv, +(c.v ?? 0).toFixed(1)]) }
+        { const e = T.sei(); if (e) return { errore: e } } ESCE.passi = await T.muto(700, () => pronte().length >= 3 && T.persone().every((q) => q.liv > 1 || q.maglie[q.liv]), 12, 5); ESCE.persone = T.persone().length; ESCE.carrozzerie = [...C().viste?.values() ?? []]
+        for (const giro of [0, 1, 2]) for (const D of [2, 5, 15]) { await T.muto(300, () => pronte().length >= 3, 12, 5); const L = pronte().filter((q) => Math.abs(q.auto.v ?? 0) > 0.5).sort((a, b) => a.dist - b.dist), q = L[giro % Math.max(1, L.length)] ?? pronte()[0]; if (!q) { ESCE.manca = 'nessuno al volante'; continue } const c = q.auto, S_ = q.S.M.siede; d.x = c.posa.x + 7; d.z = c.posa.z + 7
+          foto[`auto-${giro}-${D}`] = await T.segue(() => c.posa.m, [S_.o, S_.y + 0.45, S_.z], [0.75, 0.16, 0.66], D, D > 9 ? 22 : 40); (ESCE.visti ??= []).push([giro, D, q.d.tipo + q.seme, q.auto === c ? 'liv ' + q.liv : 'sceso', 'carrozzeria ' + C().viste?.get(M.paese.macchine.maglie[c.posa.k][M.paese.macchine.livello(Math.hypot(c.posa.x - d.x, c.posa.z - d.z))]), +(c.v ?? 0).toFixed(1)]) }
         ESCE.conti = { ...C().conti }; T.libera(); return ESCE
       }
       if (n === 'gatto' || n === 'slitta') {
-        await T.muto(30); const q = Z.lista.find((q) => q.T.di === n && !q.preso); if (!q) return { errore: 'nessun mezzo ' + n, c: Z.lista.map((q) => q.T.di) }
+        await T.muto(30); const q = Z.lista.find((q) => q.T.di === n && !q.preso && q.guidato) ?? Z.lista.find((q) => q.T.di === n && !q.preso); if (!q) return { errore: 'nessun mezzo ' + n, c: Z.lista.map((q) => q.T.di) }
         Z.sveglia(q); if (!q.guidato) { const o = S.gente.percorsi.filter((o) => o.lunga > 500)[0], [x, z] = o.p(200), [u, w] = o.p(206); q.f.metti(x, z, Math.atan2(u - x, z - w), 0) } q.guidato = true
-        const x = q.f?.x ?? q.x, z = q.f?.z ?? q.z; T.metti(x + 9, z + 9, 0); await T.muto(700, () => q.chi?.p && q.chi.gruppo.pronto && q.chi.p.maglie[1], 12, 6); const A = q.chi; if (!A?.p) return { errore: 'autista mai arrivato' }
+        const x = q.f?.x ?? q.x, z = q.f?.z ?? q.z; T.metti(x + 9, z + 9, 0); await T.muto(700, () => q.chi?.p && q.chi.gruppo.pronto && q.chi.p.maglie[1], 12, 6); const A = q.chi; if (!A?.p) return { errore: 'autista mai arrivato ' + JSON.stringify({ nome: q.nome, guidato: q.guidato, preso: !!q.preso, telaio: !!q.visto?.telaio, chi: !!A, gruppo: A && { pronto: A.gruppo.pronto, monta: !!A.gruppo.monta }, lista: Z.autisti.lista.map((o) => o.di), da: Math.round(Math.hypot(d.x - (q.f?.x ?? q.x), d.z - (q.f?.z ?? q.z))) }) }
         const g = q.visto.telaio, P = A.p.corpo.posa, testa = [0, n === 'gatto' ? 2.25 : 1.35, n === 'gatto' ? 0.45 : -0.05]; void P
         for (const D of [2, 5, 15]) { foto[`${n}-${D}`] = await T.segue(() => { g.updateWorldMatrix(true, false); return g.matrixWorld }, testa, n === 'gatto' ? [0.35, -0.06, 1] : [0.8, 0.2, 0.75], D === 2 && n === 'gatto' ? 1.15 : D, D > 9 ? 22 : 45); (ESCE.visti ??= []).push([D, 'liv ' + A.p.liv]) }
         T.libera(); return ESCE
       }
       // costo: il momento di traffico più pieno, poi lo stesso istante con e senza
-      await T.inPaese(); const tr = M.paese.traffico, mac = M.paese.macchine; tr.nasci = () => {}; tr.auto.length = 0; let meglio = null
-      tr.tratti.forEach((t, i) => { if (!t.viva || t.stretta) return; for (let k = 30; k < t.P.length - 40; k += 3) { const q = tr.corsia(i, k, 1), l = Math.hypot(q.x - 256, q.z + 1346); if (l < 250 && (!meglio || l < meglio.l)) meglio = { i, k, l } } }); if (!meglio) return { errore: 'nessuna strada' }
-      for (let n = 0; n < 6; n++) { const verso = n % 2 ? -1 : 1, seme = 5005 + n * 13, posa = Object.assign(mac.nuova(seme, { k: n % 5, tinta: 0x35506e }), { s: 0.62, chi: [1, 4], neve: 0 }), c = { i: meglio.i, k: meglio.k + ((n >> 1) - 1) * 9, verso, F: [], s: 8, v: 0, giro: 0, sterzo: 0, seme, posa, brio: 0, fermo: 0 }; tr.punto(c, tr.corsia(c.i, c.k, verso)); tr.allunga(c); tr.metti(c, 0); tr.auto.push(c) }
-      { const q = tr.corsia(meglio.i, meglio.k, 1); T.metti(q.x - q.tz * 6, q.z + q.tx * 6, 0) } // sei auto piene di gente vera, sempre le stesse
-      await T.muto(900, () => T.persone().length >= 9 && T.persone().every((q) => q.liv > 1 || q.maglie[q.liv]), 12, 6); const C = M.paese.conducenti, g = C.gruppo; if (!g) return { errore: 'nessun conducente' }; const P = M.persone, gl = sc.r.getContext(), px = new Uint8Array(4), leggi = () => gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px), ora = () => performance.now(), I = sc.r.info, ordina = (L) => [...L].sort((a, b) => a - b), quarti = (L) => { const l = ordina(L); return [l.length >> 2, l.length >> 1, (l.length * 3) >> 2].map((i) => +l[i].toFixed(2)) }, casi = {}
+      await T.inPaese(); { const e = T.sei(); if (e) return { errore: e } } await T.muto(900, () => T.persone().length >= 9 && T.persone().every((q) => q.liv > 1 || q.maglie[q.liv]), 12, 6); const C = M.paese.conducenti, g = C.gruppo; if (!g) return { errore: 'nessun conducente' }; const P = M.persone, gl = sc.r.getContext(), px = new Uint8Array(4), leggi = () => gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px), ora = () => performance.now(), I = sc.r.info, ordina = (L) => [...L].sort((a, b) => a - b), quarti = (L) => { const l = ordina(L); return [l.length >> 2, l.length >> 1, (l.length * 3) >> 2].map((i) => +l[i].toFixed(2)) }, casi = {}
       const caso = async (nome) => {
         const L = T.persone(), cint = C.cinture.o.visible, metti = (si) => { C.palco.visible = si; C.cinture.o.visible = si && cint }, tempo = (si) => { metti(si); sc.disegna(0); leggi(); const a = ora(); for (let k = 0; k < 3; k++) sc.disegna(0); leggi(); return (ora() - a) / 3 }, conta = (si) => { metti(si); I.autoReset = false; I.reset(); sc.disegna(0); I.autoReset = true; return [I.render.calls, I.render.triangles] }
         const c1 = conta(true); foto['costo-' + nome] = T.jpg(); const c0 = conta(false), D = [], F = []; for (let k = 0; k < 30; k++) { const a = k & 1, x = tempo(!a), y = tempo(!!a); D.push(a ? y - x : x - y); F.push(a ? y : x); if (k % 5 === 0) await new Promise((r) => setTimeout(r, 1)) } metti(true)
