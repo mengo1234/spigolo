@@ -41,6 +41,9 @@ const COMUNE = /* glsl */`
 uniform highp sampler2D viviT;
 flat varying float vP; varying vec4 vE; varying vec3 vB; varying vec2 vU; varying vec3 vNg, vR; varying vec4 vS; flat varying float vCh; flat varying float vVia;
 vec4 suo(int i){ return texelFetch(viviT, ivec2(i, int(vP + .5)), 0); }
+// Quanto scende il collo di questa persona. Un metro in meno vuol dire «infilato nella maglia»: allora la pelle finisce tre centimetri più giù (colloVero in persone-corpo.js)
+float colloG(){ float g = suo(7).x; return g < -.5 ? g + 1. : g; }
+float finisce(){ float g = suo(7).x; return g < -.5 ? g + .97 : g; }
 `
 const VERT = /* glsl */`
 attribute vec4 ext; attribute vec4 ext2; attribute vec4 oi; attribute vec4 op; attribute float mv; attribute float posto; attribute vec4 segni;
@@ -50,7 +53,7 @@ void testa(){
   vP = posto; vS = segni; vE = ext; vCh = floor(ext2.w * 255. / 40. + .5); vB = ext2.xyz; vU = uv; gP = position; gN = normal; vR = position;
   vec4 a0 = suo(0); int y = int(a0.x + .5), id = int(mv * 65535. + .5); ivec2 q = ivec2(id % ${LM}, id / ${LM});
   if (vCh < .5 || vCh > 1.5) for (int i = 0; i < ${NM}; i++) { float w = suo(8 + i / 4)[i % 4]; if (abs(w) < .004) continue; gP += w * texelFetch(mosseT, ivec3(q, i), 0).xyz; if (vCh < .5) gN += w * texelFetch(mosseT, ivec3(q, i + ${NM}), 0).xyz; }
-  if (vCh < .5) { float k = smoothstep(1.526, 1.507, vR.y - suo(7).x); gP.xz = mix(gP.xz, vec2(0., -.015), .075 * k); } // l'orlo di sotto s'infila nel collo del corpo: prima sfumava a puntini, e fuori dal maglione si vedevano
+  if (vCh < .5) { float k = smoothstep(1.526, 1.507, vR.y - finisce()); gP.xz = mix(gP.xz, vec2(0., -.015), .075 * k); } // l'orlo di sotto s'infila nel collo del corpo: prima sfumava a puntini, e fuori dal maglione si vedevano
   vec4 a = vec4(0.), b = a, c = a; for (int k = 0; k < 4; k++) if (op[k] > .003) { int o = int(oi[k] * 255. + .5) * 3; a += op[k] * texelFetch(ossaT, ivec2(o, y), 0); b += op[k] * texelFetch(ossaT, ivec2(o + 1, y), 0); c += op[k] * texelFetch(ossaT, ivec2(o + 2, y), 0); }
   { mat4 A = mat4(texelFetch(ossaT, ivec2(0, y), 0), texelFetch(ossaT, ivec2(1, y), 0), texelFetch(ossaT, ivec2(2, y), 0), vec4(0., 0., 0., 1.)), B = mat4(texelFetch(ossaT, ivec2(39, y), 0), texelFetch(ossaT, ivec2(40, y), 0), texelFetch(ossaT, ivec2(41, y), 0), vec4(0., 0., 0., 1.)); vec3 pa = (modelMatrix * (vec4(0., .95, 0., 1.) * A)).xyz, u = (modelMatrix * (vec4(0., 1.70, .02, 1.) * B)).xyz - pa, q = cameraPosition - pa; vVia = distance(q, u * clamp(dot(q, u) / dot(u, u), 0., 1.)); } // a ridosso della camera si scioglie col corpo
   vec4 p = vec4(gP, 1.);
@@ -81,7 +84,7 @@ const COLORE = /* glsl */`
   float grana = ign(gl_FragCoord.xy); if (a0.y < .995 && grana > a0.y || grana > smoothstep(.42, .74, vVia)) discard;
   float lont = length(vViewPosition), fine = 1. - smoothstep(1.6, 4.2, lont); gAO = vE.x; gLuc = a8.z;
   if (vCh < .5) {
-    float giu = suo(7).x; if (vR.y < 1.507 + giu + .002 * grana) discard; // sotto c'è il collo del corpo
+    float giu = colloG(); if (vR.y < 1.507 + finisce() + .002 * grana) discard; // sotto c'è il collo del corpo
     vec2 u = vUv_(vU); vec3 c = pelleFoto(u, a0.z, a0.w, a8.y), pe = a1.rgb; diffuseColor.rgb = c * pe;
     vec2 q = vec2(abs(vR.x), vR.y - .5 * (eS.y + eD.y)); float av = smoothstep(.02, .07, vR.z);
     uPelle = suo(13); uPelle2 = vec4(a1.w, a8.z * .5, 0., 0.); gSem = fract(vec2(.137, .291) * a6.w); gGiro = vec2(atan(vR.x, vR.z - .012) * .09, vR.y) * 1.19; // freddo, pori, macchie, lentiggini e lucido sono quelli di pelle-dodici.js; qui sotto la scottatura intorno al segno della mascherina
@@ -112,7 +115,7 @@ function materiale() {
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, U, { uGrana: { value: grana() } }, { ossaT: K.comune.ossaT, viviT: { value: vivi } })
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + COMUNE + VERT.replace('OCCHIO_D', K.INDICE.OcchioD).replace('OCCHIO_S', K.INDICE.OcchioS)).replace('#include <beginnormal_vertex>', 'testa(); vec3 objectNormal = normalize(gN);').replace('#include <begin_vertex>', 'vec3 transformed = gP;')
-      .replace('#include <project_vertex>', '#include <project_vertex>\n{ float k = mix(mix(.0065, .0005, suo(11).w), suo(0).y < .995 ? .005 : -.0016, smoothstep(1.550, 1.585, vR.y - suo(7).x - .035 * smoothstep(.0, -.04, vR.z))); /* senza il viso di prima, peli e capelli del corpo stanno davanti alla pelle; sotto, il collo vero copre quello del corpo, ma non sotto un colletto chiuso: lo bucava */ vec4 q = projectionMatrix * (mvPosition + vec4(0., 0., k, 0.)); gl_Position.z = q.z / q.w * gl_Position.w; }').replace('#include <shadowmap_vertex>', VERTICE.ombra).replace('#include <fog_vertex>', '#include <fog_vertex>\nvNg = normalize(normalMatrix * objectNormal);')
+      .replace('#include <project_vertex>', '#include <project_vertex>\n{ float k = mix(max(mix(.0065, .0005, suo(11).w), suo(7).x < -.5 && vR.z < .035 ? .004 : 0.), suo(0).y < .995 ? .005 : -.0016, smoothstep(1.550, 1.585, vR.y - colloG() - .035 * smoothstep(.0, -.04, vR.z))); /* senza il viso di prima, peli e capelli del corpo stanno davanti alla pelle; sotto, il collo vero copre quello del corpo, ma non sotto un colletto chiuso: lo bucava */ vec4 q = projectionMatrix * (mvPosition + vec4(0., 0., k, 0.)); gl_Position.z = q.z / q.w * gl_Position.w; }').replace('#include <shadowmap_vertex>', VERTICE.ombra).replace('#include <fog_vertex>', '#include <fog_vertex>\nvNg = normalize(normalMatrix * objectNormal);')
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + COMUNE + '#define vUv_(x) (x)\n' + FRAG).replace('#include <map_fragment>', COLORE).replace('#include <roughnessmap_fragment>', 'float roughnessFactor = gRuv; if (vCh < .5) ' + PEZZI.ruvido)
       .replace('#include <normal_fragment_maps>', `if (vCh < .5) { vec4 a0 = suo(0); vec3 t = texture(normaliT, vec3(vU, a0.z)).xyz * 2. - 1.; if (a0.w > .02) t = mix(t, texture(normaliT, vec3(vU, suo(11).y)).xyz * 2. - 1., a0.w); t.xy *= ${AD.RILIEVO_ADULTI} + .4 * suo(7).w; mat3 te_ = telaio(-vViewPosition, normal, vU); normal = normalize(te_ * t); normal = normalize(normal + te_ * vec3((gr_.rg - .5) * .62 * uPelle.z * (.35 + .65 * clamp(vS.x + vS.z, 0., 1.)) * (1. - vE.z) * (1. - vE.w) * (1. - gRad), 0.)); }
   else if (vCh < 1.5) { vec2 d_ = vU - .5; float r_ = length(d_); normal = normalize(normal + telaio(-vViewPosition, normal, vU) * vec3(d_ * 1.4 * (1. - smoothstep(.17, .215, r_)), 0.)); } // la cornea sporge: è lei che porta il puntino del sole dentro l'iride, come nei dodici`)
@@ -204,7 +207,7 @@ class Testa {
       riposo: { sorriso: .30, stretta: -.10, chiudi: .07, stupore: 0 }, // il viso fermo: angoli della bocca su, labbra chiuse (stretta negativa), palpebre
     }
     DI[R.di]?.pelle?.(spec, a, seme); this.a = a; const foto = (n) => Math.max(0, FOTO.indexOf(n))
-    D.set([foto(a.foto[0]), a.eta, ...a.pelle, a.lentiggini, ...a.capelli, a.radice + (spec.lana ? 2 : 0), Math.max(0, IRIDI.indexOf(a.iride)), ir, a.barba, a.baffi, occhi[0], occhi[1], occhi[2], a.sole, occhi[3], occhi[4], occhi[5], a.freddo, apre, a.trucco, a.labbra, seme, K.colloVero(spec), a.rossetto, a.sopracciglia, a.uomo], o + 2)
+    D.set([foto(a.foto[0]), a.eta, ...a.pelle, a.lentiggini, ...a.capelli, a.radice + (spec.lana ? 2 : 0), Math.max(0, IRIDI.indexOf(a.iride)), ir, a.barba, a.baffi, occhi[0], occhi[1], occhi[2], a.sole, occhi[3], occhi[4], occhi[5], a.freddo, apre, a.trucco, a.labbra, seme, K.colloGiu(spec.forma) - (K.colloEntra(spec.forma, spec.capi) ? 1 : 0), a.rossetto, a.sopracciglia, a.uomo], o + 2)
     D[o + 45] = foto(a.foto[1]); D[o + 46] = a.lucido; D[o + 47] = spec.capi.some((c) => /^(giacca|piumino|tuta)/.test(c.n)) ? 1 : 0; D.fill(0, o + 48, o + 52); D.set([a.freddo * 1.35, (a.orecchie ?? a.freddo) * 1.3, a.pori, a.macchie], o + 52); AD.pelleAdulti(D, o + 48, spec); this.pronta = true; this.tempi.cucita = performance.now(); maglia.add(this.o)
   }
   /** Le mosse del viso, dalla posa. */
