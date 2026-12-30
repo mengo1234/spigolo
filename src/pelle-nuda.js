@@ -10,7 +10,7 @@ vec3 grana(vec2 q){ vec2 a = q * vec2(.80, 4.6) + .13, du = dFdx(q), dv = dFdy(q
 // q: metri sulla pelle; giu: verso in cui q.y scende. Dettagli spenti con la distanza, senza derivate
 float rete_(vec2 p){ float a = onde(p + vec2(ora * .55, -ora * .32)), b = onde(p * 1.37 + vec2(-ora * .42, ora * .47) + 9.); return pow(clamp(1. - abs(a - b) * 2.3, 0., 1.), 1.7); }
 void bagnata(inout vec3 col, float lont, vec2 q, float giu, float stoffa){
-  vec4 ac = grezza(53.); if (ac.g < .5 || grezza(54.).a < .5) return;
+  vec4 ac = grezza(53.); if (ac.g > .5 && grezza(54.).a > .5) { // niente «return» qui: dentro il programma vero il compilatore di Windows si arrendeva senza dirlo, e la gente restava senza il suo programma
   float h = vAlt - ac.r * 2., vic = 1. - smoothstep(2.5, 6., lont), m = onde(q * vec2(46., 15.)), u = mix(.42, 1., 1. - smoothstep(.06, .42, h + (m - .5) * .22));
   col = mix(col, col * (stoffa > .5 ? vec3(.62, .64, .67) : vec3(.84, .77, .74)), u); gRuvido = mix(gRuvido, (stoffa > .5 ? .36 : .20) + .16 * onde(q * 90.), u);
   if (vic > .01) { float alt = 0., om = 0.;
@@ -20,7 +20,7 @@ void bagnata(inout vec3 col, float lont, vec2 q, float giu, float stoffa){
       float testa = exp(-pow(x / .085, 2.) - pow((te - .03) / .016, 2.)), coda = exp(-pow(x / .05, 2.)) * smoothstep(.02, .05, te) * smoothstep(.62, .06, te); alt += si * (testa * .0014 + coda * .0005); om += si * coda * .25; }
     gAlt += alt * vic * mix(1., .25, stoffa) * smoothstep(-.004, .004, h); col *= 1. - .22 * min(om, 1.) * vic * (1. - stoffa); }
   float orlo = exp(-pow((h - .003) / .0045, 2.)); col *= 1. + .35 * orlo - .28 * smoothstep(.0, -.03, h); gRuvido = mix(gRuvido, .08, orlo); // il filo d'acqua che sale sulla pelle
-  vec2 rq = vRest.xy * vec2(62., 44.) + vRest.z * 38.; float ri = rete_(rq + 1.6 * vec2(onde(rq * .35 + ora * .3), onde(rq * .35 - ora * .26 + 5.))); col *= 1. + .26 * ri * smoothstep(.24, .02, h) * smoothstep(-.01, .02, h) * (1. - .6 * smoothstep(5., 16., lont)); // la rete di luce rimandata dall'acqua
+  vec2 rq = vRest.xy * vec2(62., 44.) + vRest.z * 38.; float ri = rete_(rq + 1.6 * vec2(onde(rq * .35 + ora * .3), onde(rq * .35 - ora * .26 + 5.))); col *= 1. + .26 * ri * smoothstep(.24, .02, h) * smoothstep(-.01, .02, h) * (1. - .6 * smoothstep(5., 16., lont)); } // la rete di luce rimandata dall'acqua
 }
 // la stoffa vera del due pezzi (costume.js): nella prima coordinata c'è la distanza dall'orlo. Maglina a coste sottili, orlo rivoltato con la doppia cucitura, righe da marinaio
 void stoffaBagno(inout vec3 col, float lont){
