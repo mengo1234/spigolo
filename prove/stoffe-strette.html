@@ -6,7 +6,7 @@ import { Guardia } from '/src/guardia.js'
 import { STOFFE } from '/src/stoffe-strette.js'
 import { Posa } from '/src/persone-ossa.js'
 import { vesti, tinteggia } from '/src/persone-guardaroba.js'
-const Q = new URLSearchParams(location.search), LATO = +(Q.get('lato') ?? 2048); STOFFE.spente = Q.get('quale') === 'prima'; STOFFE.modo = Q.get('modo')
+const Q = new URLSearchParams(location.search), LATO = +(Q.get('lato') ?? 2048); STOFFE.spente = Q.get('quale') === 'prima'
 const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }), gl = r.getContext(); r.setSize(innerWidth, innerHeight); r.toneMapping = THREE.ACESFilmicToneMapping; r.shadowMap.enabled = true; document.body.append(r.domElement)
 const s = new THREE.Scene(); s.background = new THREE.Color(0x9db4cc); const cielo = new THREE.HemisphereLight(0xbfd6f2, 0xd9dde2, 1.5), sole = new THREE.DirectionalLight(0xfff0dc, 3.4); sole.position.set(-4, 6, 5); sole.castShadow = true; sole.shadow.mapSize.set(2048, 2048); sole.shadow.normalBias = .02; s.add(cielo, sole)
 const p = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.MeshStandardMaterial({ color: 0xe8edf2, roughness: .95 })); p.rotation.x = -Math.PI / 2; p.receiveShadow = true; s.add(p)
