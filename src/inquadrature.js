@@ -35,8 +35,8 @@ export class Montaggio {
   }
 }
 
-/** Di quanto si arretra rispetto al posto scelto: 1 = da dove il quadro è più pulito. Si prende il primo valore, o uno vicino se lì la camera tocca qualcosa, qualcuno copre o resta tagliato a metà sul bordo. `minimo`: metri sotto cui non si stringe mai, neanche nei momenti pesanti: [schermo largo, telefono in piedi]. */
-export const LONTANO = { primo: [1.28, 1.36, 1.2, 1.1, 1], altri: [1.17, 1.24, 1.1, 1], minimo: [2.25, 3.4] }
+/** Di quanto si arretra rispetto al posto scelto: 1 = da dove il quadro è più pulito. Si prende il primo valore, o uno vicino se lì la camera tocca qualcosa, qualcuno copre o resta tagliato a metà sul bordo. `minimo`: metri sotto cui non si stringe mai, neanche nei momenti pesanti: [schermo largo, telefono in piedi]. `alto`: sul telefono in piedi il primo piano resta alla distanza di sempre, se no il viso scendeva sotto un decimo dello schermo. */
+export const LONTANO = { primo: [1.28, 1.36, 1.2, 1.1, 1], altri: [1.17, 1.24, 1.1, 1], minimo: [2.25, 3.4], alto: [1] }
 const V = () => new THREE.Vector3(), A = V(), B = V(), P = V(), M = V(), L = V()
 const posto = (C, compagnia, mondo, v) => { const a = compagnia.attori.get(C.chi.id); return a?.pronto && a.s.gruppo.visible ? a.occhio(v) : v.set(C.x, mondo.altezza(C.x, C.z) + (C.fa === 'seduto' || C.fa === 'caduto' ? 0.9 : 1.62), C.z) }
 
@@ -66,8 +66,8 @@ export function inquadra(R, camera, D, compagnia, mondo, tu, dt) {
     for (const [s, costa] of [[1, 0], [-1, 0.14]]) for (const [i, u] of (m.piano === 'primo' ? [a, 0.88, 0.4, 0.98, 0.15, -0.2, -0.55, -0.85] : m.piano === 'spalla' ? [a, 0.88, 0.4, 0.98, 0.15] : [a, 0.88, 0.4, 0.98, 0.15, -0.2, -0.88]).entries()) for (const q0 of m.piano === 'primo' ? [1, 0.72] : [1]) {
       prova(R.lato * s, u, Math.sqrt(1 - u * u), q0); const x = costa + 0.03 * i + (q0 < 1 ? 0.05 : 0) + (occupato(mondo, P, M) ? 20 : 0) + ingombro(compagnia, escluso, altro, io, fa, fov, camera.aspect, D.evita?.()) + (F ? conta * (0.6 * diSpalle(F, fa) + diSpalle(G, fa)) : 0); if (x < meglio) { meglio = x; R.angolo = [s, u, q0] }
     }
-    R.lato *= R.angolo[0]; const [, u0, q0] = R.angolo, K = m.piano === 'primo' ? LONTANO.primo : LONTANO.altri; meglio = 1e9
-    for (const giu of m.piano === 'primo' ? [0, 0.1, 0.2, 0.3, 0.42, 0.55] : [0]) for (const aria of m.piano === 'primo' && !alto ? [0.10, 0.04, -0.03, -0.09] : [0.10]) for (const k0 of K) { const u = Math.max(-0.9, u0 - giu); prova(R.lato, u, Math.sqrt(1 - u * u), q0, k0, aria); const x = 0.6 * giu + 1.2 * (0.10 - aria) + (giu && F ? 0.6 * diSpalle(F, fa) + diSpalle(G, fa) : 0) + 2.5 * Math.abs(k0 - K[0]) + (occupato(mondo, P, M) ? 20 : 0) + ingombro(compagnia, escluso, altro, io, fa, fov, camera.aspect, D.evita?.()) + 0.3 * tagliati(compagnia, escluso, altro, io, fa, fov, camera.aspect); if (x < meglio - 1e-6) { meglio = x; R.angolo[1] = u; R.angolo[3] = k0; R.angolo[4] = aria } } // lo stesso quadro, da più indietro; se così entra il braccio di chi gioca si gira un poco di lato, invece di riavvicinarsi
+    R.lato *= R.angolo[0]; const [, u0, q0] = R.angolo, K = m.piano === 'primo' ? alto ? LONTANO.alto : LONTANO.primo : LONTANO.altri; meglio = 1e9
+    for (const giu of m.piano === 'primo' ? [0, 0.1, 0.2, 0.3, 0.42, 0.55] : [0]) for (const aria of m.piano === 'primo' && !alto ? [0.10, 0.04, -0.03, -0.09] : [0.10]) for (const k0 of K) { const u = Math.max(u0 > 0.45 ? 0.45 : -0.9, u0 - giu); /* di tre quarti sì, di profilo no: chi parla sembrava guardare fuori dal quadro */ prova(R.lato, u, Math.sqrt(1 - u * u), q0, k0, aria); const x = 0.6 * giu + 1.2 * (0.10 - aria) + (giu && F ? 0.6 * diSpalle(F, fa) + diSpalle(G, fa) : 0) + 2.5 * Math.abs(k0 - K[0]) + (occupato(mondo, P, M) ? 20 : 0) + ingombro(compagnia, escluso, altro, io, fa, fov, camera.aspect, D.evita?.()) + 0.3 * tagliati(compagnia, escluso, altro, io, fa, fov, camera.aspect); if (x < meglio - 1e-6) { meglio = x; R.angolo[1] = u; R.angolo[3] = k0; R.angolo[4] = aria } } // lo stesso quadro, da più indietro; se così entra il braccio di chi gioca si gira un poco di lato, invece di riavvicinarsi
   }
   prova(R.lato, R.angolo[1], Math.sqrt(1 - R.angolo[1] ** 2), R.angolo[2], R.angolo[3], R.angolo[4])
   const h = mondo.altezza(P.x, P.z) + 0.42; if (P.y < h) P.y = h

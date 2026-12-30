@@ -142,7 +142,7 @@ export class Negozio {
     if (!this.k) return false; const tu = this.scena.tu, G = NEGOZIO.merce?.G; if (!G) return false; const alto = this.scena.verticale, tan = Math.tan(this.scena.c.fov * Math.PI / 360), r = REPARTI[this.r], T = this.scena.t, metti = (v, x, y, z) => v.set(x, y, z).applyMatrix4(G.matrixWorld)
     tu.gruppo.visible = this.fase === 'guarda'
     if (this.fase === 'guarda') { // sta girato verso il fondo del negozio: la camera gli va davanti, all'altezza di quello che ha comprato
-      const [h, D] = { testa: [1.58, 1.5], occhiali: [1.58, 1.28], scarponi: [0.42, 1.5], morbidi: [0.42, 1.5] }[r.fila] ?? [0.95, 2.5], k = alto ? 1.35 : 1, I = this.piedi ? this.qui : { x: 0.1, z: -1.7, giro: Math.PI }; let a = I.giro - 0.5 - this.t * 0.16, R = 0 // la parte dove c'è più posto, se davanti ha uno scaffale
+      const [h, D] = { testa: [1.58, alto ? 1.15 : 1.5], occhiali: [1.58, alto ? 0.95 : 1.28], scarponi: [0.42, 1.5], morbidi: [0.42, 1.5] }[r.fila] ?? [0.95, 2.5], k = alto ? 1.35 : 1, I = this.piedi ? this.qui : { x: 0.1, z: -1.7, giro: Math.PI }; let a = I.giro - 0.5 - this.t * 0.16, R = 0 // la parte dove c'è più posto, se davanti ha uno scaffale
       const spazio = (b) => { for (let q = 0.3; q < D * k; q += 0.15) if (!libero(I.x + Math.sin(b) * q, I.z + Math.cos(b) * q)) return q - 0.2; return D * k }; if (this.piedi) { let m = -1; for (let j = 0; j < 16; j++) { const b = I.giro + j * Math.PI / 8, s = spazio(b) * (1 - 0.02 * Math.min(j, 16 - j)); if (s > m) { m = s; a = b } } a += 0.12 * Math.sin(this.t * 0.6) } R = Math.max(0.6, spazio(a))
       metti(pos, I.x + Math.sin(a) * R, h + 0.12 + R * 0.08, I.z + Math.cos(a) * R); metti(mira, I.x, h, I.z); return true
     }

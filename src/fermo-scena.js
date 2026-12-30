@@ -305,7 +305,7 @@ export class Fermo {
   }
   /** Finché arrivano la camera scivola di lato; quando si parla la prende il palco. */
   regia(d, pos, mira) {
-    const Q = this.q; if (Q.fatto || Q.fase === 'parla' && Q.H) return; const k = liscio(0.1, 1.5, Q.t), fx = Math.sin(Q.rotta), fz = -Math.cos(Q.rotta), l = Q.lato, y = d.y ?? this.C.T.altezza(d.x, d.z), av = 0.4, di = -l * (this.C.az.scena?.verticale ? 7 : 5.8), x = d.x + fx * (av - 1.6) - fz * di, z = d.z + fz * (av - 1.6) + fx * di, h = Math.max(y + 1.7, this.C.T.altezza(x, z) + 0.8)
+    const Q = this.q; if (Q.fatto || Q.fase === 'parla' && Q.H) return; const k = liscio(0.1, 1.5, Q.t), fx = Math.sin(Q.rotta), fz = -Math.cos(Q.rotta), l = Q.lato, y = d.y ?? this.C.T.altezza(d.x, d.z), av = 0.4, di = -l * (this.C.az.scena?.verticale ? 6 : 5.8), x = d.x + fx * (av - 1.6) - fz * di, z = d.z + fz * (av - 1.6) + fx * di, h = Math.max(y + 1.7, this.C.T.altezza(x, z) + 0.8)
     pos.x += (x - pos.x) * k; pos.y += (h - pos.y) * k; pos.z += (z - pos.z) * k; mira.x += (d.x + fx * 0.5 - mira.x) * k; mira.y += (y + 1.1 - mira.y) * k; mira.z += (d.z + fz * 0.5 - mira.z) * k
   }
 }
