@@ -12,7 +12,7 @@ try {
   for (const v of voglio) {
     const [chi, metri = '1.5,5,15'] = v.split('@'), [nome, luce = 'sole'] = chi.split('+')
     for (const prima of E.SOLO_DOPO || luce !== 'sole' ? [false] : [true, false]) try {
-      await p.evaluate((n, q) => scena(n, q), nome, prima); for (const l of metri.split(',')) { const u = await p.evaluate((l, o) => foto(l, o), +l, { luce }); writeFileSync(`${dir}/${nome.replace(':', '-')}-${luce}-${l}-${prima ? 'prima' : 'dopo'}.jpg`, Buffer.from(u.split(',')[1], 'base64')) }
+      console.log(nome, prima ? 'prima' : 'dopo', await p.evaluate((n, q) => scena(n, q), nome, prima)); for (const l of metri.split(',')) { const u = await p.evaluate((l, o) => foto(l, o), +l, { luce }); writeFileSync(`${dir}/${nome.replace(':', '-')}-${luce}-${l}-${prima ? 'prima' : 'dopo'}.jpg`, Buffer.from(u.split(',')[1], 'base64')); console.log(`  ${l} m, ${((Date.now() - t0) / 1000).toFixed(0)} s`) }
       console.log(nome, luce, prima ? 'prima' : 'dopo', JSON.stringify(await p.evaluate(() => conti())), `${((Date.now() - t0) / 1000).toFixed(0)} s`)
     } catch (e) { errori.add(`${v} ${prima}: ${e.message.slice(0, 500)}`) }
   }
