@@ -27,7 +27,7 @@ class Chioma {
   constructor(q, capo) { this.q = q; this.capo = capo; this.poca = null; this.intera = null; this.e = { poca: 0, intera: 0 }; this.rasa = false; this.rotta = {} }
   chiedi(che, testa) {
     const { spec, maglie, maglia, riga } = this.q, g = (maglie?.[0] ?? maglia).geometry; chiede = true
-    chiomaFuori({ testa, vestito: stoffa(g), forma: numeri(spec.forma), taglio: this.capo.n, seme: Math.abs(Math.round(spec.forma.naso * 1e4)) % 97, poca: che === 'poca' }).then((z) => {
+    chiomaFuori({ testa, vestito: stoffa(g), forma: numeri(spec.forma), taglio: this.capo.n, seme: (this.capo.seme ?? 0) % 6 /* come i capelli cuciti: stesse ciocche */, poca: che === 'poca' }).then((z) => {
       chiede = false; if (!z) { this.rotta[che] = true; return } if (this.via_) return; const c = this[che] = new ChiomaVicina(z, riga, tinteDi(spec)); c.mostra(riga, 0) })
   }
   /** I capelli cuciti, in tutte le maglie del corpo: quando una prende il posto dell'altra non se ne accorge nessuno. */
@@ -61,4 +61,5 @@ export function passoChiome(L, dt, livello, testaDi) {
   for (const [chi, c] of GENTE) { if (c.tiene) { c.passo(dt, c.vuole); continue } const qui = L.includes(c.q); c.vuole = null; if (qui && !c.spenta) c.passo(dt, null); else { c.lascia(); GENTE.delete(chi) } }
 }
 /** Per le prove. */
+export const persone = () => GENTE
 export const chiome = () => [...GENTE.values()].map((c) => ({ chi: c.q.chi, dist: c.q.dist, taglio: c.capo.n, poca: c.poca?.triangoli, intera: c.intera?.triangoli, e: { ...c.e }, rasa: c.rasa }))

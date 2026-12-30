@@ -33,6 +33,7 @@ import { SPESSORE, BIANCO, GRUMI } from './manto-gente.js'
 import { VERTICE as COPRE, NASCOSTO, FRAMMENTO, CASELLA, righeAlzate } from './cappuccio-su.js'
 import { gonfia, allunga, taglio, taglioPiano, TAGLI, BARBE, LUNGHI } from './capelli.js'
 import { taglioDonna, taglioDonnaSubito } from './capelli-donne.js'
+import { cucitaPiano, sullaDonna } from './chioma-cucita.js'
 import { ritocca } from './teste.js'
 import { CAPI, cuciCapo } from './sartoria.js'
 import { caricaPezze, caricaRifiniture, foderaGente } from './tute-dettagli.js'
@@ -218,10 +219,15 @@ const CADE = { giacca: .72, piumino: .85, maglione: .30, dotazione: .70 }
 const SARTO = typeof document === 'undefined' // l'ordine dei triangoli lo mette l'operaio, che non ferma nessuno
 /** Cuce una persona: capi = [{ n: pezzo, posto: POSTO.x, disegno: DISEGNO.y, senza: (x,y,z) => bool }]. Restituisce una BufferGeometry. */
 export function cuci(persone, livello) { const g = cuciPiano(persone, livello); let r; do r = g.next(); while (!r.done); return r.value }
+/** Che cosa ha addosso fra petto e collo, forma di base: lì si posano i capelli lunghi. */
+const PETTO = new Map(), petto = (c) => { const k = c.n + '|' + (c.disegno === DISEGNO.trapunta); let o = PETTO.get(k); if (!o) { const B = prendi1(c, 0), sc = D.scala / 32767, L = []; for (let i = 0; i < B.n; i++) { const h = (B.v0 + i) * 11, y = B.i16[h + 1] * sc; if (y > 1.05 && y < 1.62 && Math.abs(B.i16[h] * sc) < .3) L.push(B.i16[h] * sc, y, B.i16[h + 2] * sc) } PETTO.set(k, o = L) } return o }
+const SENZA_PETTO = new Set([DISEGNO.testa, DISEGNO.ciocche, DISEGNO.capelli, DISEGNO.mani])
+/** I capelli di una donna grande a testa scoperta nascono dalle stesse ciocche della chioma da vicino. */
+const daVicina = (c, liv, sua) => !liv && c.prima === 1 && !c.lana && c.testa && c.disegno === DISEGNO.ciocche && sua && !sua.bambino
 /** Come cuci, ma si ferma dopo ogni pezzo: chi la chiama decide quando andare avanti (niente scatti mentre si gioca). */
 export function* cuciPiano(persone, livello) {
   const JS = SPALLE.map((n) => INDICE[n])
-  let nv = 0, ni = 0; const presi = new Map(), serve = (c) => (c.da ?? 0) <= livello; for (const { capi } of persone) for (const c of capi) if (serve(c) && TAGLI[c.n] && !(livello > 1 && BARBE.includes(c.n))) { if (!c.prima) yield* taglioPiano(c.n, livello, c.testa, c.seme); else if (livello < 2 || c.n !== 'ricci') yield* taglioDonna(c.n, livello, c.testa, c.seme, c.prima > 1) } for (const { capi } of persone) for (const c of capi) if (serve(c)) { const l = SARTO ? inOrdine(prendi1(c, livello)) : prendi1(c, livello); presi.set(c, l); nv += l.n; ni += l.m }
+  let nv = 0, ni = 0; const presi = new Map(), vicine = new Map(), serve = (c) => (c.da ?? 0) <= livello; for (const { capi, forma: sua } of persone) for (const c of capi) if (serve(c) && daVicina(c, livello, sua)) { const L = capi.filter((x) => serve(x) && !SENZA_PETTO.has(x.disegno) && petto(x).length); vicine.set(c, yield* cucitaPiano(c.n, c.testa, c.seme ?? 0, L.map((x) => x.n).join(), () => Float32Array.from(L.flatMap(petto)), Math.max(0, ...capi.map((x) => CADE[x.n] ?? 0)))) } else if (serve(c) && TAGLI[c.n] && !(livello > 1 && BARBE.includes(c.n))) { if (!c.prima) yield* taglioPiano(c.n, livello, c.testa, c.seme); else if (livello < 2 || c.n !== 'ricci') yield* taglioDonna(c.n, livello, c.testa, c.seme, c.prima > 1) } for (const { capi } of persone) for (const c of capi) if (serve(c)) { const z = vicine.get(c) ?? prendi1(c, livello), l = SARTO ? inOrdine(z) : z; presi.set(c, l); nv += l.n; ni += l.m }
   const corti = SARTO && !livello && persone.length === 1 && raffinato() ? [...FASCE_MM, Infinity].map(() => []) : null // l'ultimo è per l'ombra
   const pos = new Float32Array(nv * 3), nor = new Int8Array(nv * 4), chi = new Uint8Array(nv * 4), uv = new Uint16Array(nv * 2), oss = new Uint8Array(nv * 4), pes = new Uint8Array(nv * 4), idx = nv > 65535 ? new Uint32Array(ni) : new Uint16Array(ni), p = [0, 0, 0], sc = D.scala / 32767; let v = 0, i = 0
   for (const { capi, forma: sua, riga } of persone) { const sopra = Math.max(0, ...capi.map(c => CADE[c.n] ?? 0)); const entra = sua && (sua.donna > .5 || sua.vecchio) && !sua.bambino && !capi.some((c) => c.n === 'busto'); for (const c of capi) {
@@ -254,7 +260,7 @@ export function* cuciPiano(persone, livello) {
       const visoVicino = livello < 2 && forma?.tratti && !forma.tratti.comePrima && c.disegno === DISEGNO.testa && p[1] > 1.50 // la luce segue i tratti scolpiti in visi.js
       if (visoVicino) rigira(p, nor, q * 4, forma)
       if (!visoVicino && !c.foggia && forma.donna > .5 && !forma.bambino && livello < 3 && p[1] > .76 && p[1] < 1.42 && Math.abs(p[0]) < .26) rigira(p, nor, q * 4, forma)
-      if (c.foggia) c.foggia(p); else { sulCorpo(p, c.taglia || nome); if (c.lana) { if (c.posto === POSTO.pelle) orecchieSotto(p, c.lana, pressioneLana) } else if (c.prima) chiomaPiena(p, forma); /* il volume a testa scoperta, per gli altri, lo dà gonfia() */ deforma(p, forma); if (forma?.bambino && COLLETTI.has(c.posto)) stringiColletto(p, forma.bambino) } pos[q * 3] = p[0]; pos[q * 3 + 1] = p[1]; pos[q * 3 + 2] = p[2]
+      if (c.foggia) c.foggia(p); else if (vicine.has(c)) sullaDonna(p, vicine.get(c).F, forma); else { sulCorpo(p, c.taglia || nome); if (c.lana) { if (c.posto === POSTO.pelle) orecchieSotto(p, c.lana, pressioneLana) } else if (c.prima) chiomaPiena(p, forma); /* il volume a testa scoperta, per gli altri, lo dà gonfia() */ deforma(p, forma); if (forma?.bambino && COLLETTI.has(c.posto)) stringiColletto(p, forma.bambino) } pos[q * 3] = p[0]; pos[q * 3 + 1] = p[1]; pos[q * 3 + 2] = p[2]
       chi[q * 4] = c.posto + B.u8[o + 9]; chi[q * 4 + 1] = riga; chi[q * 4 + 2] = z.str ? z.str[k] : z.strato + freno; chi[q * 4 + 3] = (z.disegno ?? c.disegno | 0) + 32 * livello
       uv[q * 2] = B.i16[h + 5] & 65535; uv[q * 2 + 1] = B.i16[h + 6] & 65535; for (let a = 0; a < 4; a++) { oss[q * 4 + a] = sp ? sp.o[k * 4 + a] : B.u8[o + 14 + a]; pes[q * 4 + a] = sp ? sp.w[k * 4 + a] : B.u8[o + 18 + a] }
       if (c.manicaFesta) pesaManica(latoCalzone, quotaCalzone, zManica, oss, pes, q * 4)

@@ -17,7 +17,7 @@ window.compila = async (livello) => {
   /** Disegna davvero, corpo e ombra: three.js prepara i due programmi come in partita. */
   const prova = async (nome, o, aspetta) => {
     const t = performance.now(), prima = guai.length; o.castShadow = o.receiveShadow = true; o.frustumCulled = false; o.visible = true; s.add(o); sole.shadow.needsUpdate = true; r.render(s, c); s.remove(o)
-    const nuovi = r.info.programs.filter((q) => !visti.has(q)); for (const q of nuovi) { visti.add(q); const lega = g.getProgramParameter(q.program, g.LINK_STATUS), [n, L, punti] = lega ? conta(q.program) : [0, '', 0]; esiti.push({ nome: nome + (/depth/i.test(q.type ?? '') || q.name === 'MeshDepthMaterial' ? ' · ombra' : ''), lega, n, L, punti, errore: guai.slice(prima).join(' || ') }) }
+    const nuovi = r.info.programs.filter((q) => !visti.has(q)); for (const q of nuovi) { visti.add(q); const lega = g.getProgramParameter(q.program, g.LINK_STATUS), [n, L, punti] = lega ? conta(q.program) : [0, '', 0]; esiti.push({ nome: nome + (/depth/i.test(q.type ?? '') || q.name === 'MeshDepthMaterial' ? ' · ombra' : ''), lega, n, L, punti, sorgenti: window.TIENI && g.getAttachedShaders(q.program).map((x) => [g.getShaderParameter(x, g.SHADER_TYPE), g.getShaderSource(x)]), errore: guai.slice(prima).join(' || ') }) }
     if (nuovi.length < aspetta) esiti.push({ nome, lega: false, n: 0, L: '', errore: `aspettavo ${aspetta} programmi nuovi, ne vedo ${nuovi.length}` }); console.log('[tempo]', nome, Math.round(performance.now() - t), 'ms')
   }
   const M = K.materiale(), geo = K.provino(), corpo = () => { const o = new THREE.Mesh(geo, M.m); o.customDepthMaterial = M.d; return o }
