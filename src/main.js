@@ -538,7 +538,7 @@ function ciclo(t) {
   fps.passo(t); turno.passo(performance.now(), occupato())
   const vero = limita((t - prima) / 1000, 0.001, 0.1); lento += ((S?.leva && S.fase === 'scia' ? trick.lento : 1) - lento) * (1 - Math.exp(-vero / 0.07)); const dt = vero * (S?.giro ? Math.min(lento, S.R.extra.azione.tempo) : lento); prima = t // mirando il tempo va un po' più piano
   if (!scena) return
-  scena.regola.bersaglio = ritmo.metro(scena.macchina.telefono, posa.attiva); scena.regola.tetto = ritmo.tirato // chi vuole 30 fotogrammi non deve vedersi abbassare la grafica
+  scena.regola.bersaglio = ritmo.metro(scena.macchina.telefono, posa.attiva); scena.regola.telefono = scena.macchina.telefono; scena.regola.tetto = scena.macchina.telefono && ritmo.tirato // chi vuole 30 fotogrammi non deve vedersi abbassare la grafica
   const s = document.body.dataset.schermo; comandi.passo(dt, vero)
   if (s === 'impostazioni' && S) return scena.disegna(dt) // gioco fermo, ma quello che cambi si vede
   sospendi(!!S && S.lezione.tipo !== 'libero')

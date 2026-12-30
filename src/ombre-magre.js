@@ -45,7 +45,7 @@ export class OmbreMagre {
     while (performance.now() - t < spazio) {
       const q = this.ora ??= this.apri(this.coda.shift()); if (!q) return
       const p = q.gruppi[q.k]; if (!p) { this.ora = null; this.chiudi(q); continue }
-      const fine = Math.min(p.start + p.count, q.n), n = Math.min(1500, fine - q.i); if (n > 0) for (const i of dimagrisci(q.g, q.cella, q.i, n, q.rif, q.chi, q.strati)) q.tutti.push(i)
+      const fine = Math.min(p.start + p.count, q.n), n = Math.min(300, fine - q.i); if (n > 0) for (const i of dimagrisci(q.g, q.cella, q.i, n, q.rif, q.chi, q.strati)) q.tutti.push(i)
       q.i += n; if (n <= 0 || q.i >= fine) { q.pezzi.push({ start: q.da, count: q.tutti.length - q.da, materialIndex: p.materialIndex }); q.da = q.tutti.length; q.i = q.gruppi[++q.k]?.start }
       if (q.g.attributes.position?.version !== q.versione) this.ora = null // è cambiata sotto le mani: resta com'è
     }
