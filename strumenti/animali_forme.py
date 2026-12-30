@@ -399,3 +399,7 @@ SPECIE['marmotta'] = completa(dict(dati=dict(fascia=.55, brina=.2), baffi=(.092,
         orecchio=dict(base=(.002, .008, .0385), verso=(.66, .70, -.28), lungo=.033, largo=.0190, conca=.8, guarda=(.45, .05, .89), forma=.40, spesso=.0045)),
     jA=jA, jP=jP, rA=dict(spalla=(.026, .036), braccio=(.023, .026), avanti=(.0185, .0205), polso=(.0140, .0138), stinco=(.0130, .0122), nocca=(.0145, .0120), k=.016), rP=dict(coscia=(.036, .048), gamba=(.025, .028), garretto=(.0155, .0160), stinco=(.0140, .0134), nocca=(.0160, .0130), k=.018),
     piede=dict(tipo='zampa', w=.0180, alto=.016, dita=4, unghia=.75), coda=[(-.212, .110, .017, .017), (-.265, .085, .018, .018), (-.320, .065, .017, .015), (-.362, .055, .007, .007)], schiena=dict(bacino=(-.135, .140), lombi=(-.05, .140), torace=(.05, .130), collo1=(.14, .135), collo2=(.18, .160)), pezzi=lambda S, H: pezzi_comuni(S, H) + denti_lunghi(S, H)))
+
+# ═════════ Mucca dei Krampus: ha scultura, pezzi e colori suoi (animali_mucca.py)
+def _mucca(): import animali_mucca; SPECIE['mucca'] = animali_mucca.SCHEDA
+_mucca()

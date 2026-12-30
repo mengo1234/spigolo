@@ -15,6 +15,8 @@ import { dice } from './gente-pista.js'
 import { cadi } from './caduta.js'
 import { limita } from './corpo.js'
 import { vivo } from './vivo.js'
+import { affida } from './gente-affidata.js'
+import { inDivisa } from './figure-soccorso.js'
 import { COLORI_DIVISA, divisa, puntiDi } from './corpo-vero.js'
 
 const caso = (a, b) => a + Math.random() * (b - a), uno = (l) => l[Math.random() * l.length | 0], verso = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a)), liscio = (a, b, x) => { const t = limita((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) }, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z)
@@ -183,6 +185,8 @@ export class Carabinieri {
       } else if (T[P.radio] || u.v < 5.2) dtPosa = 0
     }
     const f = -Math.expm1(-dtPosa*k), w = n.w, m = n.maglie[0].morphTargetInfluences; for (let i = 0; i < SERVIZIO; i++) { w[i] += (T[i] - w[i]) * f; if (i) m[i - 1] = w[i] } G.pesi(n, m); const o = l < 45; if (n.ombra !== o) { n.ombra = o; for (const q of n.maglie) q.castShadow = o }
+    // da lontano la figura di tutti, in divisa; durante il cambio di ronda si vede ancora il corpo di chi c'era
+    affida(n, [0, 2, 1][n.taglia], `${n.taglia}${u.esercito ? 'e' : 'c'}`, () => inDivisa(n.i, u.esercito ? uniforme : DIVISA)); n.nascosta = !!(r && !r.finita)
     if (r && !r.finita) return this.raccorda(u, dt, l)
     // Per ogni rondista lo stesso profilo vicino, indipendente dal posto libero.
     const profilo = r ? (r.da.taglia === 4 ? 2 : 0) : n.i % 3
@@ -219,7 +223,7 @@ export class Carabinieri {
   vesteTutti(dt, d) { this.lista = this.caccia.unita; for (const u of this.lista) { u.vivo = true; if (u.tipo === 'eli') this.vola(u, dt, d); else { this.veste(u, dt, d); u.raggio = u.tipo === 'moto' ? 0.55 : 0.36; u.alto = u.tipo === 'moto' ? 1.6 : 1.8 } } if (this.eli && !this.lista.some((u) => u.tipo === 'eli')) { this.eli.togli(); this.eli = null } }
   vola(u, dt, d) { const E = this.eli ??= new Elicottero(this.M.scena, (x, z) => this.T.altezza(x, z), !!u.esercito), c = u.vede ? d : this.caccia.ultimo ?? d; E.passo(dt, u, c, this.az.scena?.fxAp.sp, this.az.scena?.c.position); u.y = E.y - 0.2; u.raggio = 1.5; u.alto = 2.6; if (u.fuma) this.az.granate.fumo?.lancia(0, u.x, E.y + 2.4, u.z, caso(-1, 1), 1, caso(-1, 1), 1.2, 2.2, 0.12, 0.12, 0.13) }
   resti(dt, d) { for (let i = this.abbandonate.length - 1; i >= 0; i--) { const q = this.abbandonate[i], { m, u } = q, rol = this.M.urti?.slitta(q, d, dt) ?? 0; u.v = Math.max(0, u.v - dt * 3.2); const x = u.x + Math.sin(u.yaw) * u.v * dt, z = u.z + Math.cos(u.yaw) * u.v * dt; if (this.T.urto(x, z)) u.v = 0; else { u.x = x; u.z = z } m.passo(dt, u, null); m.telaio.rotation.z += rol; if (Math.hypot(u.x - d.x, u.z - d.z) > 110) { m.g.visible = false; m.libera = true; this.abbandonate.splice(i, 1) } } }
-  come(d) { return Object.assign(this.D ??= {}, { x: d.x, z: d.z, v: d.v, rotta: d.rotta, caduta: !!d.caduta, immune: d.immune, giro: d.giro, nascosto: this.S?.giro?.salita ? 'su' : this.az.giochi.percorsi.attiva ? 'via' : null, tuta: this.az.vestiti?.() }) }
+  come(d) { return Object.assign(this.D ??= {}, { x: d.x, z: d.z, v: d.v, rotta: d.rotta, caduta: !!d.caduta, immune: d.immune, basso: d.basso, giro: d.giro, nascosto: this.S?.giro?.salita ? 'su' : this.az.giochi.percorsi.attiva ? 'via' : null, tuta: this.az.vestiti?.() }) }
   suona(dt, d) {
     let s = 0, m = 0, e = 0; for (const u of this.caccia.unita) { const l = Math.hypot(u.x - d.x, u.z - d.z), k = 1 / (1 + (l / 26) ** 2); if (u.tipo === 'moto' && !u.terra) { m = Math.max(m, k * (0.35 + u.v / 24)); s = Math.max(s, k) } if (u.tipo === 'eli') e = Math.max(e, 1 / (1 + (l / 70) ** 2)) } if (this.caccia.stelle >= 3 && this.caccia.stato === 'insegue') s = Math.max(s, 0.25)
     const T=this.M.paese?.traffico

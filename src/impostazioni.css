@@ -8,7 +8,7 @@
 .quadro nav [aria-selected=true] { color: var(--notte); background: var(--brace) }
 #impostazioni .righe { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; padding-bottom: calc(18px + var(--giu, 0px)); touch-action: pan-y }
 .opz { display: grid; grid-template-columns: minmax(0, 1fr) 44px minmax(104px, 34%) 44px; align-items: center; min-height: 52px; border-bottom: 1px solid rgba(255, 255, 255, .09) }
-.opz span b { display: block; font: 700 19px/1.05 var(--t) } .opz small { display: block; font: 500 13px/1.15 var(--c); color: #aab6c6; font-variant-numeric: tabular-nums } .opz small:empty { display: none }
+.opz span b { display: block; font: 700 19px/1.05 var(--t) } .opz small { display: block; font: 500 14px/1.15 var(--c); color: #aab6c6; font-variant-numeric: tabular-nums } .opz small:empty { display: none }
 .opz output { position: relative; text-align: center; font: 700 19px/1.05 var(--t); padding: 8px 2px 9px; color: #fff } .opz.mia output { color: var(--brace) }
 .opz output::before, .opz output::after { content: ""; position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; background: rgba(255, 255, 255, .16) } .opz output::after { background: var(--brace); width: calc(var(--k) * 100%); transition: width .15s }
 .opz :is(.meno, .piu) { width: 44px; height: 48px; display: grid; place-items: center; color: #fff; border-radius: 12px } .opz i { width: 0; height: 0; border: solid transparent; border-width: 8px 0 8px 12px; border-left-color: currentColor } .opz .meno i { rotate: 180deg }

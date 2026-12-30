@@ -1,3 +1,5 @@
+import { TELEFONO } from './edifici-livelli.js'
+import { SOPRA_COSCE, SOTTO_ORLO } from './giacca-cosce.js'
 import { gomitoSegue, portata, ricorda } from './gomito.js'
 import { FORMA } from './gamba-viva.js'
 import { sopraNeve } from './contatto-arto.js'
@@ -6,11 +8,13 @@ import { caricaPezze, foderaAtleta } from './tute-dettagli.js'
 // Lo sciatore è una persona vera (modelli Microsoft Rocketbox, licenza MIT) vestita da sci.
 // Si muove sulle articolazioni calcolate dal tuo corpo: caviglie e mani arrivano esattamente lì.
 import * as THREE from 'three'
+import { seMosso } from './luce.js'
 import { LUCE_STOFFA, TUTA_RUVIDA } from './luce-stoffa.js'
 import { IMPUNTURE } from './tute-tessuto.js'
 import { infittisci } from './infittisci.js'
 import { giunti, ombraSnodata, snoda, torsione } from './giunti.js'
 import { insanguinabile, nuoveFerite } from './ferite.js'
+import { nuovaVernice, verniciabile } from './vernice-pelle.js'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { clone } from 'three/addons/utils/SkeletonUtils.js'
 import { limita } from './corpo.js'
@@ -23,6 +27,7 @@ const MODELLI = {}, TUTE = {}
 async function tuta() { // la stessa per tutti e due: stesso corpo, colori diversi
   const base = `${import.meta.env.BASE_URL}atleti/tuta`, car = new THREE.TextureLoader()
   const [t, b, rilievo, pezze] = await Promise.all([fetch(base + '.json').then((r) => r.json()), fetch(base + '.bin').then((r) => r.arrayBuffer()), car.loadAsync(base + '_n.jpg'), caricaPezze(`${import.meta.env.BASE_URL}atleti/`)])
+  if (TELEFONO) { const k = document.createElement('canvas'), x = k.getContext('2d'); k.width = k.height = 1024; x.imageSmoothingQuality = 'high'; x.drawImage(rilievo.image, 0, 0, 1024, 1024); rilievo.image = k } // un punto per 2 mm di stoffa: lo schermo del telefono non ne mostra di più, e sono 16 MB in meno sulla scheda
   rilievo.anisotropy = 8
   let o = 0; const leggi = (T, k) => { const a = new T(b, o, k); o += Math.ceil(a.byteLength / 4) * 4; return a }, V = t.vertici, g = new THREE.BufferGeometry()
   for (const [nome, T, k] of [['position', Float32Array, 3], ['normal', Float32Array, 3], ['disegno', Float32Array, 4], ['skinWeight', Float32Array, 4], ['skinIndex', Uint16Array, 4], ['uv', Float32Array, 2]]) g.setAttribute(nome, new THREE.BufferAttribute(leggi(T, V * k), k))
@@ -123,7 +128,7 @@ export class Atleta {
   }
 
   completo(m, T, C) {
-    const mat = new THREE.MeshStandardMaterial({ roughness: 0.7, metalness: 0, side: THREE.DoubleSide, normalMap: T.rilievo, normalScale: new THREE.Vector2(0.9, 0.9) }); mat.userData.tuta = true; const ferite = mat.userData.sangue = nuoveFerite(); const col = (c) => ({ value: new THREE.Color(c) }), Mi = T.misure, fondo = new THREE.Vector3(this.B.L_Calf.getWorldPosition(V()).z, this.B.L_Forearm.getWorldPosition(V()).z, 0); { const D = T.g.attributes.disegno; let y = 9; for (let i = 0; i < D.count; i++) if (D.getW(i) < 0.5) y = Math.min(y, D.getY(i)); fondo.z = y }
+    const mat = new THREE.MeshStandardMaterial({ roughness: 0.7, metalness: 0, side: THREE.DoubleSide, normalMap: T.rilievo, normalScale: new THREE.Vector2(0.9, 0.9) }); mat.userData.tuta = true; const ferite = mat.userData.sangue = nuoveFerite(), vernice = mat.userData.schizzi = nuovaVernice(); const col = (c) => ({ value: new THREE.Color(c) }), Mi = T.misure, fondo = new THREE.Vector3(this.B.L_Calf.getWorldPosition(V()).z, this.B.L_Forearm.getWorldPosition(V()).z, 0); { const D = T.g.attributes.disegno; let y = 9; for (let i = 0; i < D.count; i++) if (D.getW(i) < 0.5) y = Math.min(y, D.getY(i)); fondo.z = y }
     const tinte = { cG: col(C.giacca), cS: col(C.spalle), cP: col(C.pantaloni), cL: col(C.filo) } // colora(): l'armadio cambia questi quattro colori
     this.colora = (c) => { const n = { ...C, ...c }; tinte.cG.value.set(n.giacca); tinte.cS.value.set(n.spalle); tinte.cP.value.set(n.pantaloni); tinte.cL.value.set(n.filo); this.tinteCollo.cS.value.set(n.pantaloni).multiplyScalar(0.5); this.tinteCollo.cL.value.set(n.filo) }
     this.tinteCollo = { cS: { value: new THREE.Color(C.pantaloni).multiplyScalar(0.5) }, cL: col(C.filo) } // lo scaldacollo segue la tuta
@@ -131,20 +136,17 @@ export class Atleta {
     // Il banco può togliere i guanti prima del primo disegno o durante un cambio di materiale.
     this.lungaManica = { value: .457 }
     mat.onBeforeCompile = (q) => {
-      snoda(q, this.snodi); insanguinabile(q, ferite, 'vD.xyz') // gomiti e ginocchia: src/giunti.js; le macchie di sangue: src/ferite.js
+      snoda(q, this.snodi); insanguinabile(q, ferite, 'vD.xyz'); verniciabile(q, vernice, 'vD.xyz') // gomiti e ginocchia: src/giunti.js; le macchie di sangue: src/ferite.js; di vernice: src/vernice-pelle.js
       Object.assign(q.uniforms, { uIncavo: { value: incavo }, uAlza: this.alza, uFletti: this.fletti, uVento: this.vento, uGom: this.gom, uGin: this.gin, uBusto: this.busto, uNeve: this.neve, uNeveB: this.neveB, uNeveC: this.neveC, uNeveG: this.neveG, uBrina: this.brina, uMolle: this.molle, uCosce: this.cosce, uFondo: { value: fondo }, ...tinte, uManica: this.lungaManica, tinta: this.tinta, scelta: this.scelta, scritta: { value: scritta(C) },
         mis: { value: new THREE.Vector4(Mi.orlo, Mi.spalla, Mi.anca, Mi.sx) }, mis2: { value: new THREE.Vector2(Mi.ginocchio, Mi.caviglia) } })
       q.vertexShader = q.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 disegno; attribute vec2 paramento; varying vec2 vPezza; varying vec4 vD; varying vec3 vNr; uniform vec2 uNeve,uNeveG; uniform vec4 uNeveB,uNeveC; uniform vec2 uVento; uniform vec2 uMolle; uniform vec3 uCosce[4]; uniform vec4 mis; uniform vec2 mis2;' + PIEGHE + COPERTA).replace('#include <project_vertex>', '#include <project_vertex>\nif(disegno.w<.5 && paramento.x+paramento.y>0.){ vec4 q=projectionMatrix*(mvPosition+vec4(0.,0.,.009,0.)); gl_Position.z=q.z/q.w*gl_Position.w; } // le pezze cucite sui calzoni hanno la maglia più rada della tela: stanno davanti, se no la tela le buca').replace('#include <begin_vertex>', `#include <begin_vertex>
 vD=disegno; vPezza=paramento; vNr=normal; transformed+=normal*piega(disegno.xyz,disegno.w);
 if(uNeve.x+uNeve.y>.003){ float c=coperta(disegno,normal,.5,mis,mis2); transformed+=normal*c*c*(.003+.011*uNeveG.y)*(.55+.45*sin(disegno.x*61.+disegno.y*47.)*sin(disegno.z*53.-disegno.y*71.)); } // la neve fa spessore
 if(disegno.w<.5){ float giu=1.-smoothstep(.0,.11,disegno.y-uFondo.z); transformed.y+=giu*mix(-.017,.005,smoothstep(-.05,.07,disegno.z-uFondo.x)); } // dietro scende sul tallone, davanti si appoggia sui ganci
-if(disegno.w>.5 && disegno.w<1.5){ // coscia che sale: il davanti del bordo le passa sopra, come fa il tessuto vero
-  float basso=(1.-smoothstep(mis.x+.02,mis.x+.27,disegno.y))*smoothstep(-.02,.09,disegno.z)*(1.-smoothstep(mis.w-.03,mis.w+.01,abs(disegno.x)));
-  float su=basso*mix(uFletti.y,uFletti.x,smoothstep(-.07,.07,disegno.x));
-  transformed+=vec3(0.,.036,.102)*su;
-}
+if(disegno.w>.5 && disegno.w<1.5) transformed+=normal*.009*max(uFletti.x,uFletti.y)*smoothstep(-.02,-.09,disegno.z)*(1.-smoothstep(mis.x+.14,mis.x+.24,disegno.y))*(1.-smoothstep(mis.w-.03,mis.w+.01,abs(disegno.x))); // dietro la giacca si scosta di un dito dal sedere che si tende
 // e la vita dei pantaloni, nascosta sotto la giacca, rientra invece di sbucarle dal davanti
 if(disegno.w<.5) transformed.z-=.05*max(uFletti.x,uFletti.y)*smoothstep(mis.x-.025,mis.x+.03,disegno.y)*smoothstep(-.02,.06,disegno.z);
+${SOTTO_ORLO}
 if(disegno.w>.5 && disegno.w<1.5){ // il fondo della giacca pende: resta indietro quando il corpo cambia inclinazione
   float g=1.-smoothstep(mis.x+.03,mis.x+.3,disegno.y); transformed.xz+=uMolle*g*(1.-smoothstep(mis.w-.02,mis.w+.02,abs(disegno.x)));
 }
@@ -154,13 +156,9 @@ if(uVento.x>0. && disegno.w<1.5){
     : dietro*smoothstep(mis2.y+.14,mis2.y+.24,disegno.y)*(1.-smoothstep(mis2.x+.02,mis2.x+.2,disegno.y));
   float schiena=disegno.w>.5 ? dietro*smoothstep(mis.x+.08,mis.x+.24,disegno.y)*(1.-smoothstep(mis.y-.16,mis.y-.02,disegno.y))*(1.-smoothstep(mis.w-.07,mis.w,abs(disegno.x))) : 0.;
   transformed+=normal*uVento.x*(.018*molle*onda+schiena*(.012+.008*onda));
-}`).replace('// giacca', `
-// la giacca sta sopra le cosce, sempre: dove una coscia la bucherebbe, la stoffa le si appoggia
-if(disegno.w>.5 && disegno.w<1.5){
-  float quanto=smoothstep(.0,.055,disegno.z)*(1.-smoothstep(mis.x+.24,mis.x+.42,disegno.y))*(1.-smoothstep(mis.w-.05,mis.w-.01,abs(disegno.x)));
-  if(quanto>0.) for(int i=0;i<2;i++){ vec3 a=uCosce[i*2], ab=uCosce[i*2+1]-a, d=transformed-a; float q2=dot(ab,ab), t=clamp(dot(d,ab)/q2,.0,1.), R=mix(.118,.102,t)+.3*max(0.,disegno.y-mis.x)*(1.-smoothstep(.1,.3,disegno.y-mis.x)); vec3 r=d-ab*t;
-    vec3 su=vec3(0.,.8,.6); su=normalize(su-ab*dot(su,ab)/q2); float s=dot(r,su), c=length(r-su*s)/R; // quanto manca, salendo, per uscire dalla coscia
-    transformed+=su*clamp(R*sqrt(max(0.,1.-c*c*.8))-s,0.,.24)*(1.-smoothstep(.72,1.12,c))*quanto*smoothstep(.12,.5,mix(uFletti.y,uFletti.x,float(1-i))); }
+}`).replace('#include <skinning_pars_vertex>', '#include <skinning_pars_vertex>\n' + SOPRA_COSCE).replace('// giacca', `
+// la giacca sta sopra le cosce, sempre: src/giacca-cosce.js
+if(disegno.w>.5 && disegno.w<1.5){ vec4 stesa=sopraCosce(riposo_,transformed,mis.w,0.); if(stesa.w>0.) vNormal=normalize(mix(vNormal,normalMatrix*stesa.xyz,.85*stesa.w)); 
 }`)
       q.fragmentShader = q.fragmentShader.replace('#include <common>', `#include <common>
 uniform vec3 cG,cS,cP,cL; uniform float uManica; varying float vRil; uniform vec4 tinta,mis; uniform vec2 mis2; uniform float scelta; uniform sampler2D scritta; uniform float uPassoStampa; uniform float uBrina; uniform vec2 uNeve,uNeveG; uniform vec4 uNeveB,uNeveC; varying vec4 vD; varying vec3 vNr; varying vec2 vPezza;${PIEGHE}${COPERTA}
@@ -304,7 +302,7 @@ float altezza_(vec3 d,float tipo){
           #endif
           if(uBrina>.003){ // la brina di chi è uscito dall'acqua: un velo che sfuma, più fitto sui rilievi e sulle cuciture, coi cristalli che si vedono solo da vicino
             float larga=.6*nuvola(vD.xyz*5.)+.4*nuvola(vD.xyz*14.), fine=.5*nuvola(vD.xyz*170.)+.5*nuvola(vD.xyz*430.);
-            float velo=uBrina*(.13+.47*smoothstep(.34,.68,larga+.22*(fine-.5)))*(.72+.56*fine) /* fitta dove l'acqua si è fermata, appena un'ombra altrove: il colore della giacca resta */*(1.-.45*clamp(-alta*70.,0.,1.))*(1.-fodera);
+            float velo=uBrina*(.05+.55*smoothstep(.40,.72,larga+.22*(fine-.5)))*(.72+.56*fine) /* fitta dove l'acqua si è fermata, appena un'ombra altrove: il colore della giacca resta */*(1.-.45*clamp(-alta*70.,0.,1.))*(1.-fodera);
             cc=mix(cc,vec3(.70,.78,.86)*(.92+.16*fine),clamp(velo,0.,.62)); }
           vec2 tr=floor(vec2(x+f,z)*520.); float grana=fract(sin(dot(tr,vec2(12.9,78.2)))*437.5);
           float tramaVicino=1.-clamp(max(fwidth(x+f),fwidth(z))*400.,0.,1.);
@@ -332,7 +330,12 @@ float altezza_(vec3 d,float tipo){
           #include <opaque_fragment>`)
     }
     const G = this.snodi = Object.assign(giunti(this.B, T.ossa), { uGom: this.gom, uAlza: this.alza }); { const [S_, E_, W_] = G.uSnodi.value, e = E_.clone().sub(S_).normalize(), c = W_.clone().sub(E_).normalize(); c.addScaledVector(e, -c.dot(e)); const l = Math.sign(S_.x) || 1; incavo.set(c.x * l * 0.69 + c.y * 0.72, c.z).normalize() } // da che parte si piega il gomito, a riposo
-    const o = new THREE.SkinnedMesh(T.g, mat); o.customDepthMaterial = ombraSnodata(G); o.userData.tuta = true; o.castShadow = o.receiveShadow = true; o.frustumCulled = false; m.add(o); m.updateMatrixWorld(true)
+    const o = new THREE.SkinnedMesh(T.g, mat); o.customDepthMaterial = ombraSnodata(G, (q) => { // anche l'ombra della giacca si stende sulle cosce; e i calzoni che ci stanno sotto rientrano, se no da piegati le macchiano la schiena
+      Object.assign(q.uniforms, { uCosce: this.cosce, uFletti: this.fletti, mis: { value: new THREE.Vector4(Mi.orlo, Mi.spalla, Mi.anca, Mi.sx) } })
+      q.vertexShader = q.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 disegno; uniform vec3 uCosce[4]; uniform vec2 uFletti; uniform vec4 mis;').replace('#include <skinning_pars_vertex>', '#include <skinning_pars_vertex>\n' + SOPRA_COSCE)
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\nif(disegno.w<.5) transformed.xz*=1.-.20*max(uFletti.x,uFletti.y)*smoothstep(mis.x-.01,mis.x+.05,disegno.y);\n' + SOTTO_ORLO)
+        .replace('// giacca', 'if(disegno.w>.5 && disegno.w<1.5) sopraCosce(riposo_,transformed,mis.w,0.);')
+    }); o.userData.tuta = true; o.castShadow = o.receiveShadow = true; o.frustumCulled = false; m.add(o); m.updateMatrixWorld(true)
     const ossa = T.ossa.map((n) => this.B[n])
     o.bind(new THREE.Skeleton(ossa, ossa.map((b) => b.matrixWorld.clone().invert())), o.matrixWorld.clone()); this.maglia = o
   }
@@ -372,7 +375,7 @@ float altezza_(vec3 d,float tipo){
           #include <opaque_fragment>`)
     }
     const dopo = m.onBeforeCompile, ferite = m.userData.sangue = nuoveFerite(); m.userData.viso = m.name === 'testa'; m.onBeforeCompile = (q) => { dopo(q); insanguinabile(q, ferite, 'vB') } // il naso che sanguina: src/male-scena.js
-    m.customProgramCacheKey = () => 'testa'
+    m.customProgramCacheKey = () => 'testa' + seMosso(m)
   }
 
   /** Fin dove arriva la manica lungo il braccio: 0,457 dentro il guanto, 0,528 al polso nudo. */
@@ -405,7 +408,7 @@ float altezza_(vec3 d,float tipo){
     this.osso('Pelvis', qB); this.osso('Spine', qB.clone().slerp(qS, 0.25)); this.osso('Spine1', qB.clone().slerp(qS, 0.65)); this.osso('Spine2', qS)
     const sB = qB.clone().invert().multiply(qS), grado = 2 * Math.sign(sB.w || 1); this.busto.value.set(limita(-sB.x * grado / 0.75, 0, 1), limita(sB.y * grado / 0.45, -1, 1), limita(-sB.z * grado / 0.4, -1, 1)) // quanto si piega, si avvita, si inclina
     this.busto.value.z = limita(this.busto.value.z + (J.pende ?? 0), -1, 1); this.molle.value.set(-(J.molle?.x ?? 0) * 0.11, -(J.molle?.z ?? 0) * 0.07) // la maglia guarda all'indietro: x e z sono rovesciate
-    this.brina.value = J.coperta?.brina ?? 0
+    this.brina.value = J.coperta?.brina ?? 0; { const N = J.coperta, dura = N ? Math.max(0.55 * N.bagnato, 0.85 * N.brina) : 0; if (dura > 0.01) this.molle.value.multiplyScalar(1 - dura) } // fradicia pesa, gelata è rigida: la giacca non molleggia più
     { const N = J.coperta, n = J.neve?.[0] ?? 0, g = J.neve?.[1] ?? 0; this.neve.value.set(n, g); if (N) { this.neveB.value.fromArray(N.busto); this.neveC.value.fromArray(N.cosce); this.neveG.value.set(N.alta / this.scala, N.farina) } else { this.neveB.value.setScalar(n); this.neveC.value.setScalar(n); this.neveG.value.set(0.42, 0.5) } }
     const qT = Q().setFromEuler(J.testa)
     this.osso('Neck', qS.clone().slerp(qT, 0.5)); this.osso('Head', qT)
@@ -419,7 +422,7 @@ float altezza_(vec3 d,float tipo){
       this.fletti.value.setComponent(i, limita((flesso - 0.75) / 0.85, 0, 1))
       const fw = V(0, 0, -1).applyQuaternion(qB).setY(0).normalize(), qp = terna(V().crossVectors(fw, U), U)
       this.gin.value.setComponent(i, limita((k.mezzo.clone().sub(H).angleTo(k.fine.clone().sub(k.mezzo)) - 0.2) / 1.1, 0, 1))
-      this.gambe[i] = { anca: H, ginocchio: k.mezzo, caviglia: k.fine }
+      this.gambe[i] = { anca: H, ginocchio: k.mezzo, caviglia: k.fine, petto: W.Spine2.p.clone().addScaledVector(H.clone().sub(an), .5), fuori: H.clone().sub(an).normalize() }
       if (J.piedi) qp.slerp(J.piedi[i], J.k) // a terra il piede sta nello scarpone, non girato col bacino
       this.osso(s + '_Foot', qp); W[s + '_Foot'].p = k.fine; this.osso(s + '_Toe0', qp)
       // Braccio

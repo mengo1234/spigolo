@@ -25,19 +25,22 @@ function ciglio(tipo) {
     if (q.t > 2.4) trovati.push(q)
   } }
   trovati.sort((a, b) => b.t - a.t)
-  const scelto = trovati.find((q) => {
+  const solito = tipo === 'fonda' && trovati.find((q) => Math.hypot(q.x - 342, q.z - 1560) < 3 && Math.cos(q.r) < -0.9) // sempre lo stesso ciglio, se c'è ancora: finisce contro un masso e le foto si confrontano
+  const scelto = solito || trovati.find((q) => {
     const [X, Z] = arco(q, q.t), sasso = P.roccia(X, Z); if (!(tipo === 'roccia' ? sasso > 0.5 : sasso < 0.15 && m.piste.vicina(X, Z, p).margine < -9) || m.urto(q.x, q.z)) return false
     for (let t = 0.2; t < q.t; t += 0.1) { const [A, B, Y] = arco(q, t); if (Y - m.altezza(A, B) < 26 && m.urto(A, B)) return false } return true })
   console.warn(`cigli ${tipo}: ${trovati.length} oltre 2,4 s; scelto ${scelto ? scelto.t.toFixed(1) + ' s' : 'nessuno'}`)
   return (cigli[tipo] = scelto ?? trovati[0])
 }
 /** Giù da un ciglio vero, con un salto piccolo. */
-function* dalBordo(quale, tipo) {
+function* dalBordo(quale, tipo, soloTerra) {
   leva = quale; __s.S.pilota = (d) => { const [x, y] = d.aria ? leva(d.aria) : [0, 0]; d.carica = 0; return misura({ x, y }, d, { t: performance.now(), carica: 0 }) }
   const q = ciglio(tipo), P = [q.x - Math.sin(q.r) * 9, q.z + Math.cos(q.r) * 9, q.r]; console.warn(`${quale} a ${P.map((v) => v.toFixed(1)).join(' ')}`)
   // il posto nuovo si prepara un poco per volta: tutto in un colpo il Mac perdeva la scheda video
   for (let i = 0; i < 14; i++) { via(P, 15); yield { aspetta: 600 }; const I = __s.scena.r.info; if (i < 4) console.warn(`${i} disegni ${I.render.calls} triangoli ${I.render.triangles} forme ${I.memory.geometries} figure ${I.memory.textures}`) } via(P, 15)
-  passi(30); const d = D(); d.spinta = 4; passi(1); yield* fotografa(d, 0.2, 12)
+  passi(30); const d = D(); d.spinta = 4; passi(1)
+  if (soloTerra) { for (let n = 0; n < 900 && d.aria; n++) passi(1); for (let k = 0; k < 9; k++) { passi(k ? 15 : 6); yield scatto(`masso, a terra da ${(k * 0.25 + 0.1).toFixed(2)} s${d.caduta ? ' · ' + d.caduta.causa : ''}`) } return }
+  yield* fotografa(d, 0.2, 12)
 }
 function* tuffo(attrezzo, quale, alto, da = 1.1, fino = 9) {
   leva = LEVE[quale]; __s.S.pilota = (d) => { const [x, y] = d.aria ? leva(d.aria) : [0, 0]; d.carica = 0; return misura({ x, y }, d, { t: performance.now(), carica: 0 }) }
@@ -54,5 +57,5 @@ function* fotografa(d, da, fino) {
   }
 }
 const giu = (t) => [0, t > 1.6 ? 1 : 0], frenata = (t) => [0, t > 1.5 && t < 2.2 ? 1 : t > 2.2 ? -1 : 0]
-Object.assign(SCENE.altre, { 'bordo-fonda': () => dalBordo(frenata, 'fonda'), 'bordo-roccia': () => dalBordo(giu, 'roccia'), 'testa-fonda': () => dalBordo(giu, 'fonda'), 'salto-grande': () => tuffo('sci', 'testa', 9, 0.1), 'sci-testa': () => tuffo('sci', 'testa', 110), 'sci-apre': () => tuffo('sci', 'apre', 400, 1.4, 6.4), 'sci-piedi': () => tuffo('sci', 'piedi', 42, 1), 'tavola-testa': () => tuffo('tavola', 'testa', 110) })
+Object.assign(SCENE.altre, { 'bordo-fonda': () => dalBordo(frenata, 'fonda'), masso: () => dalBordo(frenata, 'fonda', true), 'bordo-roccia': () => dalBordo(giu, 'roccia'), 'testa-fonda': () => dalBordo(giu, 'fonda'), 'salto-grande': () => tuffo('sci', 'testa', 9, 0.1), 'sci-testa': () => tuffo('sci', 'testa', 110), 'sci-apre': () => tuffo('sci', 'apre', 400, 1.4, 6.4), 'sci-piedi': () => tuffo('sci', 'piedi', 42, 1), 'tavola-testa': () => tuffo('tavola', 'testa', 110) })
 window.TRICK_PRONTI = true

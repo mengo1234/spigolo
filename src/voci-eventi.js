@@ -4,6 +4,8 @@ import { Colonna } from './colonna.js'
 import { SuoniFumo } from './fumo-suoni.js'
 import { Luoghi } from './luoghi.js'
 import { Radio } from './radio.js'
+import { KrampusSuoni } from './krampus-suoni.js'
+import { Campo } from './krampus-musica.js'
 import { parlata } from './parlata.js'
 
 // Gli eventi arrivano dal gioco anche se il banco e le pattuglie non sono
@@ -16,11 +18,13 @@ export function ascoltaEventi(voce, vivo = mondo) {
   const via = [
     ...(suoni ? [suoni.ascolta(vivo), (voce.fumo = new SuoniFumo(voce.suono, (p) => suoni.dove(p))).ascolta(vivo)] : []),
     ...(voce.suono ? [(voce.colonna = new Colonna(voce.suono)).ascolta(vivo), (voce.luoghi = new Luoghi(voce.suono)).ascolta(vivo), (voce.radio = new Radio(voce.suono)).ascolta(vivo)] : []),
+    ...(suoni && voce.luoghi ? [(voce.krampus = new KrampusSuoni(voce.suono, (p) => suoni.dove(p))).ascolta(vivo), (voce.campo = new Campo(voce.suono, (p) => suoni.dove(p))).ascolta(vivo)] : []),
     vivo.su('fumetto', ({n,testo}) => {
       const u = parlata.registro.at(-1)
       // la frase delle manette la dice già l'evento qui sotto
       if (voce.accesa && testo !== 'Lei viene con noi') voce.attorno.fumetto(n, testo, u?.testo === testo ? u.motivo : '')
     }),
+    vivo.su('krampus:dice', (d) => { if (voce.accesa) voce.attorno.krampus(d) }),
     // ti hanno urtato o colpito: Bomba se ne lamenta
     vivo.su('colpito', ({chi}) => { if (chi === 'tu' && voce.accesa) voce.attorno.urtato() }),
     vivo.su('ricercato', ({stelle}) => {
@@ -39,5 +43,6 @@ export function ascoltaEventi(voce, vivo = mondo) {
     }),
     vivo.su('brindisi', () => voce.di('Prost! Offre la casa', { forza:false, ambiente:'valle' })),
   ]
+  if (voce.luoghi && voce.krampus) voce.luoghi.scricchiola = (p) => voce.krampus.scricchiola(p)
   return () => { for (const f of via) f() }
 }

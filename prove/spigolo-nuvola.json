@@ -1,1 +1,1 @@
-[{"dove":"ubuntu","nome":"f1","fai":"ANGOLO=swiftshader node prove/negozio.mjs prove/uscite/nuvola fuori-lettere fuori-10m"}]
+[{"dove":"ubuntu","nome":"costruzione","fai":"npx vite build"},{"dove":"windows","nome":"negozio","fai":"node prove/negozio.mjs prove/uscite/nuvola/negozio fuori-10m fuori-3m dentro-porta dentro-sci dentro-banco"},{"dove":"ubuntu","nome":"prove-1","fai":"node strumenti/prove-nuvola.mjs prove protetti-urti negozio-cammina"},{"dove":"ubuntu","nome":"prove-2","fai":"node strumenti/prove-nuvola.mjs prove stubn-viva entrata-conta"}]

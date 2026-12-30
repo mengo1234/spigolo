@@ -55,3 +55,43 @@ Ruote viste nello studio (otto modelli) e nel gioco sulle auto parcheggiate (suv
 - Sintomo visto in partita: a un uomo alla fermata le righe del fianco dei calzoni finivano davanti. Il disegno era giusto: era la coscia a essere girata. `Posa._punta` riparte dalla rotazione del quadro prima e camminando si accumulava una torsione, fino a 179° in due minuti, per tutta la gente a piedi.
 - Rimedio in `src/persone-ossa.js`: `piede()` rimette coscia e stinco a riposo (`_dritta`) prima di `due()`. Prova: `prove/gambe-dritte.mjs` (ora al massimo 6°). Foto: `prove/strisce-calzoni.mjs`, dopo due minuti di cammino, anche su Linux di GitHub.
 - Resta: le braccia hanno la stessa deriva (fino a 64° sul braccio), segnalata alla chat dei gesti. Pancia e profili delle corporature: alla chat dei corpi.
+
+## Passeggeri che fanno qualcosa
+- `src/passatempi-autobus.js`: chi è seduto guarda il telefono (dalla tasca alla mano e ritorno), fuori dal finestrino, chiacchiera col vicino a turno, dorme. Cambia ogni 34 s; i bambini non hanno il telefono. Stesso codice in partita e nello studio (`autobus:passeggero50+telefono`, `+finestrino`, `+parla`, `+dorme`).
+- Gli sci restano nella gerla dietro: chi sale li lascia lì, a bordo nessuno li tiene in mano.
+- La prova in partita ora disegna ogni tanto mentre l'autobus arriva: prima la foto alla fermata poteva partire coi programmi ancora da preparare.
+
+## Interni vissuti (30 dicembre)
+
+Fabio: «sembra un render più che un gioco tripla A», e poi «anche dentro macchine ecc». Gli interni erano puliti come appena usciti di fabbrica.
+
+- `src/vissuto.js`: un pezzo di programma solo, in metri. Polvere sui piani con le strisciate dello straccio, ditate sul nero lucido, graffi e segni di scarponi in basso, pelle lucidata con pieghe e crepe, macchie e pelucchi sulla stoffa, sul pavimento acqua, sale, ghiaia e neve. Sfuma da lontano con la grana.
+- Lo usano `abitacolo.js`, `materie-dentro.js` (il volante si consuma dove si tiene, e il segno gira con lui) e `sostanze.js` solo per i mezzi con la neve addosso, dentro la cabina del gatto. Lì dentro la neve non si posa più e il cielo entra solo in parte.
+- `cabina-gatto.js`: il foglio del turno con la molletta, lo straccio, il raschietto, l'appunto sullo schermo.
+- L'autobus ha i suoi segni in `autobus-dentro.js`.
+- Viste nuove nello studio: `plancia50`, `sedili50`, `tappeto50`, e `schermo50` per il gatto.
+
+- Il rumore dell'usura sta in una tabella 3D (`rumore()` in `src/vissuto.js`) e non più in conti: i programmi di auto e gatto si preparano senza attese sulla Radeon 890M, quelli dell'autobus in meno di 13 s. Quello che restava in attesa per più di 48 s era il materiale delle persone.
+- `strumenti/autobus.py`: il taglio della cornice nera di parabrezza e lunotto può non riuscire e coprire i vetri. Lo script ora controlla coi raggi e riprova; `prove/autobus-viaggio.mjs` lo ricontrolla sul modello, insieme al soffitto (il condizionatore sul tetto sbucava dentro).
+- Di sera le strisce facevano grigi i sedili neri: oltre 0,35 la luce cresce solo di un terzo.
+- Chi dorme si appoggia allo schienale: chinato in avanti metteva il viso nella maniglia del posto davanti.
+- Visto in partita (Mac, ultra): autobus di giorno e di sera, prima dei due ritocchi qui sopra.
+- Visto in partita (Mac, ultra, sei mezzi, giorno, sera e neve): auto e gatto. Nello studio la luce di fondo era giusta, in partita le plastiche scure venivano chiare il doppio: `abitacolo.js` è regolato sulla partita.
+- Gatto delle nevi: volantino da lavoro a tre razze col pomello, tenuto dalla sinistra, e leva della lama sul bracciolo destro, tenuta dalla destra. La leva segue la lama (`muoviLeva` in `guida-posa.js`). Niente volante d'auto coi tasti del telefono. Visto in partita sui Mac in ALTA: in Ultra la scheda del Mac cade passando alla vista da dentro, e il secondo tentativo della prova riparte in Alta (causa cercata con `prove/spigolo-cabina.mjs`). La versione nuova in Ultra non è ancora stata vista.
+- Finestrini: fiocchi più piccoli; la loro profondità è spostata 16 cm in fuori, misurata lungo lo sguardo (di lato non serve a niente: la profondità è in avanti).
+- Strada dal posto di guida: `node strumenti/quanta-strada.mjs` conta il vetro libero davanti. La compatta era al 9% del quadro, il fuoristrada e la due volumi al 23%; adesso tutte e otto stanno fra 37% e 58%. Occhio più basso e più avanti (`occhioDi`), volante più basso in quelle tre; nella compatta anche 4,5 cm più in dentro, così il gomito sta 5 cm dentro la portiera. Le figure leggere del traffico seguono il volante: nella compatta la testa bucava il tetto di 2 cm, ora sta 11 cm sotto.
+- Chi dorme sull'autobus: tre modi (contro il vetro, braccia conserte, a bocca aperta), il bacino scivola avanti, la testa cala piano, le buche danno un sussulto.
+- Cielo delle auto: maglia fine, cucitura doppia lungo il parabrezza e i montanti, maniglia sopra la porta del passeggero (posa `maniglia` in `abitacoli.json`).
+- Difetti piccoli: di sera la gente a bordo è più scura dei sedili (aspetta il valore «interno» nel materiale delle persone); bordo della neve sul tetto un po' seghettato.
+- `MS=1` con `prove/spigolo-autobus.mjs` misura il costo dell'autobus a bordo e da 40 m; `ATTESA=1` con `prove/mezzi-studio.mjs` elenca i programmi ancora in preparazione.
+- Autobus, chi è seduto: nel primo giro in partita chi dormiva stava staccato dallo schienale. Ora la schiena è regolata sul vestito (maglione, giacca, corporatura): da 3 cm dentro la gommapiuma a 2 cm fuori, ginocchia libere di almeno 4 cm. Si misura con `node strumenti/anteprima-sedili.mjs` sulla maglia vera, senza browser.
+- Autobus: a bordo le persone stavano un fotogramma avanti rispetto all'autobus disegnato (il traffico lo sposta dopo il disegno): 14-27 cm davanti allo schienale a 30 km/h. `Bordo.fissa()` le tiene dov'è disegnato; prova in `prove/bordo-paese.mjs`.
+- Compatta: spostato il volante, si vedevano 15 triangoli del volante comprato e il pannello della portiera piegava verso la mano. `strumenti/abitacoli.mjs` ora li toglie, cercandoli dov'era il volante vecchio (`VECCHIO`).
+- Vista da dentro (auto, gatto, motoslitta, autobus): casco e capelli di chi gioca erano spenti del tutto, quindi mancavano anche dall'ombra. `src/testa-nascosta.js` li toglie solo per la camera di chi gioca. Specchi delle auto: chi gioca è spento tutto intero. Vetri e specchi dell'autobus non riflettono la scena. Nelle foto della prova presa da un'altra parte (gioco-dorme) il corpo senza testa era chi gioca.
+- Visto in partita (Mac, Ultra): autobus coi passeggeri appoggiati e la testa di chi gioca nell'ombra; due volumi, fuoristrada, furgoncino e pickup con più strada e mani sul volante. Compatta: 15 triangoli del volante vecchio tolti anche da `macchine.bin`, da rivedere; il montante è ancora a spigoli.
+- Parabrezza: fascia nera smaltata coi puntini (`smalto` in `vetro-vivo.js`), angoli del vetro riconosciuti come parabrezza (prima lì mancavano neve e appannamento), niente più righe dei triangoli. Sguardo più basso dove il volante è basso. Fuoristrada e furgoncino: quadro a lancette e autoradio (`DA_LAVORO`). Telefono a destra dello schermo.
+- Autobus: prima la sola profondità di scocca, interni e ante (`-fondo`). Misurato nello studio con l'immagine identica al pixel: l'autobus costa 4,0–5,6 ms e la passata ne risparmia 0,9–2,0 (la previsione di 3–4,7 era sbagliata).
+- Autobus: le plafoniere illuminano anche la gente a bordo, l'autista e chi gioca (`sottoLePlafoniere` in `bordo-autobus.js`), smorzate di notte come le pareti; sfumano sulla porta e si spengono quando si scende. Da vedere in partita di sera.
+- Visto in partita (Mac, Ultra): compatta senza schegge e col montante coperto, furgoncino, fuoristrada e pickup coi quadri nuovi; autobus alleggerito identico a prima e gente illuminata di sera.
+- Autobus, da seduti: si parte con la camera alle spalle come alla guida, e con G (LB/L1, o il pulsante «Da dentro») si passa ai propri occhi. La scelta è la stessa delle auto e resta salvata. Chiesto da Fabio.
+- Autobus, vista da dietro da seduti: la camera si sposta di lato quando avrebbe una maniglia o un palo davanti (`largo` in `autobus-viaggio.js`).

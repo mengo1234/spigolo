@@ -1,0 +1,8 @@
+// node prove/piedi-affondo.mjs — nell'affondo il piede che si è posato resta lì, anche se l'altro intanto cade e si sposta.
+import { piedi } from '../src/colpi.js'
+const dt = 1 / 60; let male = 0; const ok = (si, che, d = '') => { if (!si) male++; console.log(si ? 'ok ' : 'NO ', che, d) }
+const giro = (lungo, scappa, T, avanti = 0) => {
+  const P = { p: [{ x: -.12, z: 0, r: 0, su: 0, giu: true }, { x: .12, z: .1, r: 0, su: 0, giu: true }] }, A = { avanti, t: 0, T, lungo, ritmo: 1, fine: { x: 0, z: -lungo, rotta: 0 } }, casa = (i, f) => [f.x + (i ? .15 : -.15), f.z + (i ? .17 : -.2), f.rotta], R = { scivola: 0, posati: [0, 0], fine: false }; let era = null
+  for (let k = 0; k < 90; k++) { A.fine.x += scappa * dt * .4; A.fine.z -= scappa * dt; const f = piedi(P, A, dt, casa, (i) => R.posati[i]++); for (const i of [0, 1]) { const q = P.p[i]; if (era && era[i].giu && q.giu) R.scivola = Math.max(R.scivola, Math.hypot(q.x - era[i].x, q.z - era[i].z)) } era = P.p.map((q) => ({ ...q })); if (f) { R.fine = true; break } } R.passo = Math.hypot(P.p[0].x - P.p[1].x, P.p[0].z - P.p[1].z); return R }
+for (const [nome, l, v, T] of [['corto, lui fermo', .3, 0, .17], ['lungo, lui fermo', 1.2, 0, .17], ['corto, lui cade via', .3, 3, .17], ['lungo, lui cade via', 1.2, 6, .17], ['lungo e lento', 1.5, 4, .3], ['lui viene addosso', .8, -3, .2]]) for (const a of [0, 1]) { const r = giro(l, v, T, a); ok(r.scivola < .004 && r.fine && r.posati[a] === 1, `${nome}, piede ${a}: chi è a terra non si muove`, `${(r.scivola * 100).toFixed(1)} cm · fra i piedi ${r.passo.toFixed(2)} m`) }
+console.log(male ? male + ' da sistemare' : 'tutto giusto'); process.exit(male ? 1 : 0)
