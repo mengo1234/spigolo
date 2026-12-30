@@ -53,7 +53,7 @@ function assi(L) {
 }
 
 /** Le maglie ferme di un edificio, comprese quelle montate accanto a lui che portano userData.urto. Le pietre fini, che vanno e vengono con la distanza, ripetono la muratura: non contano. */
-export const ferme = (R) => { if (!R.children.some((o) => o.isMesh)) R = R.children.find((o) => o.isGroup && o.children.some((q) => q.isMesh)) ?? R /* qualche rifugio ha i suoi muri un piano più dentro */; const L = R.children.filter((o) => o.isMesh && !o.isInstancedMesh && o.geometry.index && o.geometry.attributes.position && !o.material?.transparent && !o.userData.fino && !o.userData.senzaUrto); for (const o of R.parent?.children ?? []) if (o !== R && o.userData.urto && o.isMesh) L.push(o); return L }
+export const ferme = (R) => { if (!R.children.some((o) => o.isMesh && !o.userData.urto && !o.userData.senzaUrto)) R = R.children.find((o) => o.isGroup && o.children.some((q) => q.isMesh)) ?? R /* qualche rifugio ha i suoi muri un piano più dentro */; const L = R.children.filter((o) => o.isMesh && !o.isInstancedMesh && o.geometry.index && o.geometry.attributes.position && !o.material?.transparent && !o.userData.fino && !o.userData.senzaUrto); for (const o of R.parent?.children ?? []) if (o !== R && o.userData.urto && o.isMesh) L.push(o); return L }
 /** Un edificio si monta prima in fretta e poi finito: quando cambiano le maglie i triangoli vanno ripresi. */
 export const firma = (R) => { let s = 0; for (const o of ferme(R)) s = (s * 31 + o.geometry.id) % 1e9; return s }
 /** I triangoli fermi di un edificio, solo dove serve: vicino ai mobili e fino a poco sopra le teste.

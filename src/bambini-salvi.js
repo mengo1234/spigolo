@@ -31,7 +31,7 @@ export function previsto(x, z, m, vx = 0, vz = 0) {
 }
 function mondo(P) { let W = MONDI.get(P); if (!W) MONDI.set(P, W = { t: -1, mobili: [], spaventi: [], vuote: [] }); return W }
 /** Il pericolo più urgente per p: { t, x, z, vx, vz, tipo } nelle coordinate del gruppo. */
-function minaccia(P, p, tu) {
+export function minaccia(P, p, tu) {
   const W = mondo(P), g = p.gruppo, c = p.corpo, ox = p.rif.x - c.x, oz = p.rif.z - c.z; ora = P.t
   if (W.t !== P.t) { W.t = P.t; W.mobili.length = 0; for (const f of FONTI) for (const m of f(P) ?? []) W.mobili.push(m); for (let i = FERMI.length; i--;) if (FERMI[i].fino < P.t || FERMI[i].fino > P.t + 60) FERMI.splice(i, 1) }
   let M = null, t = SALVI.prima; const prova = (m, dx, dz, tipo, daTe) => { const q = previsto(c.x, c.z, { x: m.x - dx, z: m.z - dz, vx: m.vx, vz: m.vz, raggio: m.raggio }); if (q < t) { t = q; M = { t: q, x: m.x - dx, z: m.z - dz, vx: m.vx, vz: m.vz, tipo, daTe, raggio: m.raggio ?? 0.4 } } }

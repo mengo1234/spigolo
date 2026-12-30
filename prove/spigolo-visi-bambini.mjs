@@ -1,11 +1,11 @@
 // I visi di bambini e ragazzi nella pagina da studio (prove/visi-studio.html): dodici, dai quattro ai quindici anni, sempre gli stessi, più un adulto accanto.
-// node prove/spigolo-visi-bambini.mjs <nome>   PARTI=nudi,berretto,casco,lontano,voto,luci,teste,accanto,sei  USCITE, PORTA, CHROME, ANGOLO, RADICE (la cartella del gioco da servire: per fotografare anche il codice di prima)
+// node prove/spigolo-visi-bambini.mjs <nome>   PARTI=nudi,berretto,casco,lontano,voto,luci,teste,accanto,sei  USCITE, CHROME, ANGOLO, RADICE (la cartella del gioco da servire: per fotografare anche il codice di prima)
 import puppeteer from 'puppeteer-core'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { spawnSync } from 'node:child_process'
 import { createServer } from 'vite'
-const E = process.env, CPU = E.ANGOLO === 'swiftshader', nome = process.argv[2] ?? 'dopo', dove = resolve(E.USCITE ?? 'prove/uscite/nuvola', 'bambini-' + nome), parti = (E.PARTI ?? (E.ANGOLO === 'metal' ? 'accanto,sei,berretto,casco,lontano' : 'nudi,berretto,casco,lontano')).split(','), porta = +(E.PORTA ?? 5463); mkdirSync(dove, { recursive: true })
+const E = process.env, CPU = E.ANGOLO === 'swiftshader', nome = process.argv[2] ?? 'dopo', dove = resolve(E.USCITE ?? 'prove/uscite/nuvola', 'bambini-' + nome), parti = (E.PARTI ?? (E.ANGOLO === 'metal' ? 'berretto,casco,lontano' : 'nudi,berretto,casco,lontano')).split(','), porta = 5463 /* non PORTA: sui Mac lì c'è già il server del giro */; mkdirSync(dove, { recursive: true })
 export const DODICI = [['bambina', 3], ['bambino', 21], ['bambino', 28], ['bambina', 16], ['bambino', 4], ['bambina', 35], ['bambino', 207], ['bambino', 17], ['bambina', 18], ['bambina', 6], ['bambina', 22], ['bambino', 15]], GRANDE = ['piumino', 8]
 if (E.RADICE) process.chdir(E.RADICE)
 const giriMale = []

@@ -12,7 +12,7 @@ import { registro, profilo } from './profili-voci.js'
 import { RISPOSTE, PERCHE } from './risposte-bomba.js'
 import { Risponde } from './bomba-risposte.js'
 
-export const VOCI = { insieme: 3, memoria: 14, attesa: 0.8, chiara: 14, lontano: 34, risponde: 11, pausa: 5 } // voci chiare insieme, pacchetti tenuti, secondi per caricare, metri entro cui la musica si abbassa, metri, metri entro cui Bomba risponde, secondi fra due risposte
+export const VOCI = { insieme: 3, memoria: 14, attesa: 0.8, chiara: 14, lontano: 34, risponde: 11, pausa: 5, turno: 3.5 } // voci chiare insieme, pacchetti tenuti, secondi per caricare, metri entro cui la musica si abbassa, metri, metri entro cui Bomba risponde, secondi fra due risposte, secondi che si aspetta chi sta già parlando
 const nudo = (t) => t.replace(/[«»“”]/g, ''), distanza = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), uno = (L) => L[Math.random() * L.length | 0]
 /** L'indice com'è scritto nel file → { voce: Map(testo → [[pacco, da, dura], …]) } */
 export function apri({ testi, voci }) {
@@ -38,11 +38,16 @@ export class VociIntorno {
   /** È comparso un fumetto. motivo: perché parla (parlata.js). */
   fumetto(n, testo, motivo = '') {
     const c = this.suono?.c; if (!c) return null; if (!this.indice) { this.prepara(); return null }
-    const p = n.ruolo === 'festa' && !n.persona ? alTavolo(n, this.S?.R?.extra?.festa) : n, voce = voceDi(p, this.sentiti), taglio = this.presa(voce, testo) ?? diPrima(this.prima, p, testo)
+    const p = n.ruolo === 'festa' && !n.persona ? alTavolo(n, this.S?.R?.extra?.festa) : n, voce = voceDi(p, this.sentiti), taglio = this.presa(voce, testo) ?? this.prima[voce + '/' + testo]?.[0] ?? diPrima(this.prima, p, testo)
     if (!taglio) { this.mute.push([voce, testo]); if (this.mute.length > 50) this.mute.shift(); return null }
     for (const v of [...this.vive]) if (v.n === n) this.ferma(v); this.attesa = this.attesa.filter((q) => q.n !== n)
     if (!this.sentiti.includes(p)) { this.sentiti.push(p); if (this.sentiti.length > 12) this.sentiti.shift() }
-    const q = { n, p, testo, motivo, voce, taglio, scade: c.currentTime + VOCI.attesa }; this.attesa.push(q); this.banca.carica(taglio[0]); return q
+    const q = { n, p, testo, motivo, voce, taglio, da: c.currentTime, scade: c.currentTime + VOCI.attesa }; this.attesa.push(q); this.banca.carica(taglio[0]); return q
+  }
+  /** Chi parla con lui, o gli sta accanto, non ha ancora finito: aspetta il suo turno, al massimo tre secondi e mezzo. Un urto o un avviso non aspettano. */
+  copre(q) {
+    const t = this.suono.c.currentTime; if (t - q.da > VOCI.turno || /^(sfiorato|urtato|attento|valanga|panico|scansa-gente|investire)/.test(q.motivo)) return false
+    return this.vive.some((v) => v.p && v.n !== q.n && v.fine > t + .08 && ((v.n.gruppo && v.n.gruppo === q.n.gruppo) || distanza(v.p, q.p) < 4))
   }
   ferma(v) { this.vive = this.vive.filter((q) => q !== v); v.stacca?.(); v.fonte.ferma(); parlaOra(this.suono, v.fonte, false) }
   zittisci() { for (const v of [...this.vive]) this.ferma(v); this.attesa = []; this.risposta = null }
@@ -88,7 +93,7 @@ export class VociIntorno {
   /** scena: si sta parlando in un dialogo, attorno si tace. voce: il maestro o la radio parlano, attorno si parla più piano. */
   passo(S, camera, dt, { scena = false, voce = false } = {}) {
     this.S = S; const c = this.suono?.c; if (!c || !S?.d) return; if (!this.indice) return void this.prepara(); if (scena) return this.zittisci()
-    const t = c.currentTime, basso = voce ? .55 : 1; this.attesa = this.attesa.filter((q) => { if (t > q.scade || q.n.vivo === false) return false; if (!this.banca.pronte.has(q.taglio[0])) return true; this.suona(q, S, camera, basso); return false })
+    const t = c.currentTime, basso = voce ? .55 : 1; this.attesa = this.attesa.filter((q) => { if (t > q.scade || q.n.vivo === false) return false; if (!this.banca.pronte.has(q.taglio[0])) return true; if (this.copre(q)) { q.scade = q.da + VOCI.turno + VOCI.attesa; return true } this.suona(q, S, camera, basso); return false })
     for (const v of [...this.vive]) {
       if (!v.p) continue; const { n, p } = v, u = proiezione(p, S.d, camera), giu = n.giu > 0, muta = n.fum && n.parla === 0 && t < v.fine - .15 // il suo fumetto è stato tolto: qualcun altro ha di più da dire
       if (u.r > VOCI.lontano + 2 || p.vivo === false || (giu && !v.giu) || muta) { this.ferma(v); continue } // urtata: la frase si spezza lì
