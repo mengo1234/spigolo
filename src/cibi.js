@@ -183,7 +183,7 @@ function consumabile({ che = 0, dentro = '#ffffff', morso = 0, r = 0.03, seme = 
       vec4 occhiB(vec2 p,float s){ vec2 q=p*s+uSeme, c=floor(q-.5); vec4 o=vec4(0.); for(int j=0;j<2;j++) for(int i=0;i<2;i++){ vec2 k=c+vec2(float(i),float(j)), h=fract(sin(vec2(dot(k,vec2(127.1,311.7)),dot(k,vec2(269.5,183.3))))*43758.5453); float R=.06+.40*h.x*h.y; vec2 d=q-k-.25-.5*h; float l=length(d), t=1.-smoothstep(R*.86,R,l); if(t>o.x) o=vec4(t,d/max(R,.01)*t,smoothstep(R*.6,R*.95,l)*t); } return o; } // gli occhi di grasso: dentro, la pendenza, l'orlo
       float denti(vec3 p){ vec3 l=abs(uPiano.x)>.5?p.zyx:p.xyz; return uMorso*(2.2*abs(sin(l.x*95.+1.))+.8*abs(sin(l.x*310.))+1.2*abs(sin(l.y*120.))-1.6); }`)
     if (che === 5) metti('float gLegno, gPasta, gVetro;', `float gLegno, gPasta, gVetro;
-      float alI=0.; vec3 caI(vec3 p){ return fract(sin(vec3(dot(p,vec3(127.1,311.7,74.7)),dot(p,vec3(269.5,183.3,246.1)),dot(p,vec3(113.5,271.9,124.6))))*43758.5453); }
+      float alI=0.; vec3 caI(vec3 p){ p=fract((p+61.7)*vec3(.1031,.1030,.0973)); p+=dot(p,p.yxz+33.33); return fract((p.xxy+p.yxx)*p.zyx); }
       vec3 impasto(vec3 p,out float ru){ // dadini di pane, crosta e speck legati dall'uovo, con l'erba tritata: gli stessi fuori e nel taglio
         vec4 g=texture2D(tGrana,p.xy*6.+p.zz*4.), e=texture2D(tGrana,p.zy*7.+p.xx*3.+.4); vec3 w=p*142.+(vec3(g.b,e.b,g.a)-.5)*1.1, c=floor(w-.5), id=c; float d1=9., d2=9.; // otto celle invece di ventisette: con questo scarto le altre non arrivano mai prime
         for(int k=0;k<2;k++) for(int j=0;j<2;j++) for(int i=0;i<2;i++){ vec3 q=c+vec3(float(i),float(j),float(k)), a=abs(q+.5+.5*(caI(q)-.5)-w); float d=mix(max(a.x,max(a.y,a.z)),length(a),.45); if(d<d1){ d2=d1; d1=d; id=q; } else d2=min(d2,d); }
@@ -207,8 +207,9 @@ function consumabile({ che = 0, dentro = '#ffffff', morso = 0, r = 0.03, seme = 
         diffuseColor.rgb=c; }${che === 5 ? ' else if(gPasta>.5){ float ru; diffuseColor.rgb=vColor.rgb*impasto(vQui,ru); lucT=ru*(.55+.45*vColor.b); }' : ''}`)
     metti('float metalnessFactor=step(1.,vGr.w);', 'float metalnessFactor=step(1.,vGr.w); if(dentroT){ roughnessFactor=lucT; metalnessFactor=0.; }' + (che === 5 ? ' else if(gPasta>.5) roughnessFactor=lucT;' : ''))
     metti('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n if(dentroT) normal=normalize(uNv+(viewMatrix*vec4(pendeT.x,0.,pendeT.y,0.)).xyz);' + (che === 5 ? ' { float hx=dFdx(alI)*.00022, hy=dFdy(alI)*.00022; if(!dentroT&&gPasta>.5){ vec3 px=dFdx(-vViewPosition), py=dFdy(-vViewPosition), r1=cross(py,normal), r2=cross(normal,px); float det=dot(px,r1)*faceDirection; normal=normalize(abs(det)*normal-sign(det)*(hx*r1+hy*r2)); } }' : ''))
-    metti('#include <opaque_fragment>', `#include <opaque_fragment>
- gl_FragDepth=gl_FragCoord.z; if(dentroT${liquido ? `&&length(pT.xz)<uRaggio*${che ? '1.1' : '.995'}` : '&&false'}){ vec4 cT=uMVP*vec4(pT,1.); gl_FragDepth=clamp(cT.z/cT.w*.5+.5,0.,1.); }`)
+    // Solo i liquidi spostano la profondità. Scriverla anche per gli altri toglieva alla scheda lo scarto di quello che è coperto.
+    if (liquido) metti('#include <opaque_fragment>', `#include <opaque_fragment>
+ gl_FragDepth=gl_FragCoord.z; if(dentroT&&length(pT.xz)<uRaggio*${che ? '1.1' : '.995'}){ vec4 cT=uMVP*vec4(pT,1.); gl_FragDepth=clamp(cT.z/cT.w*.5+.5,0.,1.); }`)
   }
   m.customProgramCacheKey = () => `consumabile${che}`; return m
 }
