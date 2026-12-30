@@ -22,7 +22,7 @@ export function scongela() { fermata?.(); fermata = null }
 
 const aspetta = async (q) => { const G = gl(), t = performance.now(); while (!G.getQueryParameter(q, G.QUERY_RESULT_AVAILABLE)) { if (performance.now() - t > 90000) throw Error('cronometro fermo'); await dormi(1) } if (performance.now() - t > 1000) (globalThis.__attese45 ??= []).push(Math.round(performance.now() - t)); const v = G.getParameter(X.GPU_DISJOINT_EXT) ? 0 : G.getQueryParameter(q, G.QUERY_RESULT) / 1e6; G.deleteQuery(q); return v }
 /** Come nel gioco (Scena.disegna): senza la guardia accesa un materiale mai visto si cuoce a metà disegno, e la pagina resta ferma finché il browser non chiude la scheda. */
-const ritrai = (S) => { const Z = S.guardia; Z.ora = S.scenaAp; Z.viva = true; try { S.ritrae() } finally { Z.viva = false } }
+export const ritrai = (S) => { const Z = S.guardia; Z.ora = S.scenaAp; Z.viva = true; try { S.ritrae() } finally { Z.viva = false } }
 export async function quadro() {
   const S = s(), G = gl(), I = S.r.info, q = G.createQuery(); I.autoReset = false; I.reset(); G.beginQuery(X.TIME_ELAPSED_EXT, q); const t = performance.now(); ritrai(S); const cpu = performance.now() - t; G.endQuery(X.TIME_ELAPSED_EXT); G.flush()
   const gpu = await aspetta(q); (globalThis.__ms45 ??= []).push([gpu, cpu]) // li legge scheda-spia.mjs, accanto alla memoria
