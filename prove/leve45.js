@@ -59,6 +59,8 @@ export async function leve() {
     'un campione': () => { const c = F.campioni; F.campioni = 0; return () => { F.campioni = c } }, ...(globalThis.__leveNuove?.(S) ?? {}),
   }
 }
+/** Tanti fotogrammi di fila così com'è: la scheda regge? Torna processore e scheda di mezzo. */
+export async function resiste(n = 60) { const L = []; for (let i = 0; i < n; i++) L.push(await quadro()); const q = (k) => +meta(L.map((o) => o[k]).filter(Boolean))[L.length >> 1]?.toFixed(2); return { n, scheda: q('gpu'), processore: q('cpu'), persa: gl().isContextLost() } }
 /** Coppie alternate: metà delle volte prima con, metà prima senza. Delta = con la leva meno senza. */
 export async function coppie(nome, n = 12) {
   const leva = (await leve())[nome]; if (!leva) throw Error('leva ' + nome); const con = async () => { const torna = leva(); try { if (pesanti.has(nome)) { await quadro() } return await quadro() } finally { torna(); if (pesanti.has(nome)) await quadro() } }, L = []

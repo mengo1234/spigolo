@@ -18,5 +18,5 @@ export function mira(che) {
   if (che === 'animale' && globalThis.__ferito) { const b = globalThis.__ferito; punti.push([new V(b.x, b.y, b.z), b.nome]) }
   if (!punti.length) return null
   punti.sort((a, b) => a[0].distanceTo(da) - b[0].distanceTo(da)); const [q, nome] = punti[0], vicini = punti.filter(([v]) => v.distanceTo(q) < 5), via = da.sub(q).setY(0); if (via.lengthSq() < .01) via.set(0, 0, 1); via.normalize(); const alto = che === 'gente' ? 1.25 : .4
-  S.c.position.copy(q).addScaledVector(via, che === 'gente' ? 3.2 : 2.6); S.c.position.y = Math.max(q.y + alto + .5, S.ap.altezza(S.c.position.x, S.c.position.z) + .6); S.c.lookAt(q.x, q.y + alto, q.z); S.c.updateMatrixWorld(); return { nome, vicini: vicini.length }
+  S.c.position.copy(q).addScaledVector(via, che === 'gente' ? 3.2 : 2.6); S.c.position.y = Math.max(q.y + alto + .5, S.ap.altezza(S.c.position.x, S.c.position.z) + .6); S.c.lookAt(q.x, q.y + alto, q.z); S.c.updateMatrixWorld(); if (S.ap.volta) { S.ap.volta.position.copy(S.c.position); S.ap.volta.updateMatrixWorld() } /* il cielo segue la camera solo a gioco acceso: senza restava indietro, nero */ return { nome, vicini: vicini.length }
 }
