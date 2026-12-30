@@ -4,7 +4,7 @@ import { createServer } from 'vite'
 import { existsSync } from 'node:fs'
 const chrome = process.env.CHROME ?? ['/opt/pw-browsers/chromium', '/usr/bin/google-chrome', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', 'C:/Program Files/Google/Chrome/Application/chrome.exe'].find(existsSync), fine = setTimeout(() => { console.log('NO tempo finito'); process.exit(1) }, 90000)
 const V = await createServer({ server: { port: 5497, strictPort: false }, logLevel: 'error', appType: 'custom', plugins: [{ name: 'vuota', configureServer(s) { s.middlewares.use('/__vuota', (q, r) => { r.setHeader('content-type', 'text/html'); r.end('<!doctype html><body></body>') }) } }] }); await V.listen()
-const b = await puppeteer.launch({ executablePath: chrome, headless: true, args: ['--no-sandbox', '--ignore-gpu-blocklist'] }), p = await b.newPage(); let ko = 0; const di = (si, t) => { console.log(si ? 'ok' : 'NO', t); if (!si) ko++ }
+const b = await puppeteer.launch({ executablePath: chrome, headless: true, args: ['--no-sandbox', '--ignore-gpu-blocklist', ...(process.platform === 'linux' ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] : [])] }), p = await b.newPage(); let ko = 0; const di = (si, t) => { console.log(si ? 'ok' : 'NO', t); if (!si) ko++ }
 p.on('pageerror', (e) => di(false, String(e.stack ?? e).slice(0, 400)))
 try {
   await p.goto(`http://localhost:${V.config.server.port ?? 5497}/__vuota`); const r = await p.evaluate(async () => {
