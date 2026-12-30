@@ -37,6 +37,16 @@ T.gesto = async (n, giu, az, dist, tempi, col) => {
     K.copri(q.riga, su, 1, testa * .22); K.comune.ossaT.value.needsUpdate = true; camera.position.set(Math.sin(az) * dist, q.alto + .12 * dist, Math.cos(az) * dist); camera.lookAt(0, q.alto, 0); camera.updateMatrixWorld(true); r.render(scena, camera); if (!k) { await new Promise((f) => setTimeout(f, 200)); r.render(scena, camera) }
     const X = k % col * W, Y = (k / col | 0) * H; x.drawImage(r.domElement, X, Y); x.fillStyle = '#000a'; x.fillRect(X, Y, 130, 20); x.fillStyle = '#fff'; x.fillText(`${t.toFixed(2)} s  su ${su.toFixed(2)}`, X + 4, Y + 15) }
   return F.toDataURL('image/jpeg', .88).split(',')[1] }
+/** La giacca di sempre e quella simulata, una sopra l'altra, nelle pose che contano. */
+const BRACCIA = { giù: null, alzate: [[.46, 1.93, .10], [.46, 1.93, .10]], conserte: [[-.07, 1.17, .27], [.07, 1.12, .30]], avanti: [[.24, 1.18, .44], [.24, 1.18, .44]], 'a metà': [[.52, 1.35, .22], [.52, 1.35, .22]] }
+T.giacca = async (chi, vista) => {
+  const N = Object.keys(BRACCIA), F = document.createElement('canvas'), x = F.getContext('2d'); F.width = W * N.length * vista.length; F.height = H * 2; x.font = '15px sans-serif'; const q = L[chi], c = q.c, T0 = (() => { for (let i = 0; i < 40; i++) c.quadro(1 / 60, q.riga); return Float64Array.from(c.T) })()
+  for (const k in L) { L[k].liv.forEach((o, i) => { o.visible = k === chi && i === 0 }); if (L[k].casco) L[k].casco.visible = false }
+  for (const nuova of [0, 1]) for (const [i, n] of N.entries()) for (const [j, az] of vista.entries()) {
+    c.posa.giacca = !!nuova; for (let t = 0; t < 70; t++) { c.T.set(T0); const B = BRACCIA[n]; if (B) for (const m of [0, 1]) c.mano(m, (m ? -1 : 1) * B[m][0], B[m][1], B[m][2]); c.quadro(1 / 60, q.riga) } K.copri(q.riga, 0, 1, 0); K.comune.ossaT.value.needsUpdate = true
+    camera.position.set(Math.sin(az) * 3.6, 1.55, Math.cos(az) * 3.6); camera.lookAt(0, 1.32 * q.spec.scala, 0); camera.updateMatrixWorld(true); A.sole.position.set(0, 0, 0).addScaledVector(SOLE, 28); A.sole.target.updateMatrixWorld(); r.render(scena, camera); if (!i && !j) { await new Promise((f) => setTimeout(f, 400)); r.render(scena, camera) }
+    const X = (i * vista.length + j) * W, Y = nuova * H; x.drawImage(r.domElement, X, Y); x.fillStyle = '#000a'; x.fillRect(X, Y, 150, 20); x.fillStyle = '#fff'; x.fillText(`${nuova ? 'simulata' : 'di oggi'}, ${n}`, X + 4, Y + 15) }
+  return F.toDataURL('image/jpeg', .9).split(',')[1] }
 /** Quanto costa: otto persone vicine tutte col cappuccio, a 1920 × 1080; millisecondi di un quadro finito (mediana e il più lento su dieci). */
 T.costo = async (su) => {
   r.setPixelRatio(1); r.setSize(1920, 1080); const copie = [], N = Object.keys(L); for (let i = 0; i < 8; i++) { const q = L[N[i % N.length]]; for (const o of q.liv) o.visible = false; if (q.casco) q.casco.visible = false; const o = new THREE.Mesh(q.liv[0].geometry, mat.m); o.customDepthMaterial = mat.d; o.castShadow = o.receiveShadow = true; o.frustumCulled = false; o.position.set((i % 8 - 3.5) * .75, 0, -(i / 8 | 0) * 1.1); scena.add(o); copie.push(o) }
