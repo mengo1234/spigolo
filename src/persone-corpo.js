@@ -330,7 +330,9 @@ ${GIRA}
 ${TESI}${GOMITO}// gomiti e ginocchia (ossa 15-16, 34-35, 2-3, 6-7): il punto gira attorno al perno tenendo la sua distanza; la punta sporge. Poi la stoffa fa le sue pieghe (pieghe.js)
 void snoda(vec4 a, vec4 b, vec4 c, vec3 n, inout vec3 t, inout vec3 nn){
   if (chi.w > 63.5 || dot(a, a) < 1e-9) return; /* figura nascosta: tutta in un punto, e lì resta, se no fa le strisce */ float tipo = mod(chi.w + .1, 32.) - .1, z = floor(chi.z + .5), strato = z > 254.5 ? 9. : capoBase(mod(z, 16.)); if (tipo > 7.5 && tipo < 8.5 || tipo > 19.5 || tipo > 5.5 && tipo < 6.5) return;
+#ifndef SNELLA
   giraSpalla(a, b, c, n, t, nn);
+#endif
   bool capo = strato < 5.5 || strato > 12.5 && strato < 13.5, da = chi.w < 31.5 && capo && tipo != 7. && tipo != 9. && (strato != 3. || z > 15.5); float s = position.x < 0. ? 1. : 0., wa = 0., wb = 0.; bool br = true; vec4 A = vec4(15. + 19. * s), B = vec4(16. + 19. * s);
   wa = dot(vec4(lessThan(abs(ossa4 - A), vec4(.5))), pesi4); wb = dot(vec4(lessThan(abs(ossa4 - B), vec4(.5))), pesi4);
   if (wa + wb < .5) { br = false; A = vec4(2. + 4. * s); B = vec4(3. + 4. * s); wa = dot(vec4(lessThan(abs(ossa4 - A), vec4(.5))), pesi4); wb = dot(vec4(lessThan(abs(ossa4 - B), vec4(.5))), pesi4); }
@@ -343,8 +345,14 @@ void snoda(vec4 a, vec4 b, vec4 c, vec3 n, inout vec3 t, inout vec3 nn){
       vec3 d = vec3(dot(m0.xyz, q), dot(m1.xyz, q), dot(m2.xyz, q)), e = vec3(dot(m0.xyz, n), dot(m1.xyz, n), dot(m2.xyz, n)); d = mix(d, h * dot(h, d) + (d - h * dot(h, d)) * st, step(.01, sn)); e = mix(e, h * dot(h, e) + (e - h * dot(h, e)) * st, step(.01, sn));
       vec4 pc = vec4(g.xyz, 1.); float l = dot(q, asse), fuori = max(0., -dot(normalize(q - asse * l + 1e-5), de.xyz)); vec3 f = -vec3(dot(m0.xyz, de.xyz), dot(m1.xyz, de.xyz), dot(m2.xyz, de.xyz)) * st;
       d += f * (br ? length(q - asse * l) * .22 * smoothstep(.3, 2., g.w) * pow(4. * w * (1. - w), 1.5) : smoothstep(.3, 1.7, g.w) * exp(-l * l / (ra * ra * .45)) * ra * .28) * fuori * fuori; if (br) dritti(a0.xyz, a1.xyz, a2.xyz, b0.xyz, b1.xyz, b2.xyz, g.w, de.xyz, asse, q, fuori, 4. * w * (1. - w), d); t = mix(t, vec3(dot(m0, pc), dot(m1, pc), dot(m2, pc)) + d, entra); nn = mix(nn, e, entra); }
+#ifndef SNELLA
     if (br) incavo(int(A.x) * 3, int(B.x) * 3, g, de.xyz, q, asse, n, smoothstep(.55, .95, wa + wb), t, nn);
-    if (da) t += normalize(nn) * length(a.xyz) * pSnodo(position, g.xyz, asse, de.xyz, g.w, ra, mor); }
+    if (da) t += normalize(nn) * length(a.xyz) * pSnodo(position, g.xyz, asse, de.xyz, g.w, ra, mor);
+#endif
+  }
+#ifdef SNELLA
+  if (strato == 3. && chi.x > 24.5 && chi.x < 29.5) { vec3 ra = vec3(position.x - (position.x < 0. ? -1. : 1.) * .109, 0., position.z - .004); ra /= max(length(ra), .01); t += vec3(dot(a.xyz, ra), dot(b.xyz, ra), dot(c.xyz, ra)) * pGambaLontana(position, cella(194 + is)); }
+#else
   // l'ala: a braccio alzato il fianco del busto non lo segue (osso 11 = petto, 10 = schiena). Sotto la vita non vale più: l'orlo è del bacino e delle cosce
   if (strato < 2.5 && chi.w < 95.5) tesi(is, t, nn); // giacche, piumini e maglioni: src/vestiti-tesi.js
   else if (capo && strato != 3. && abs(position.x) < .27 && !(strato > 4.5 && strato < 5.5 && position.y < 1.06)) { /* la gonna non è il fianco: col braccio in alto resta alle gambe */ vec4 sp = cella(196 + is); float u = smoothstep(-.35, .6, sp.w); if (u > .01) { vec2 q = vec2(abs(position.x) - abs(sp.x), position.y - sp.y); float k = u * .85 * smoothstep(.88, 1.08, position.y) * smoothstep(-.05, -.13, q.y) * smoothstep(.045, -.02, q.x + .12 * min(0., q.y + .13)) * (1. - smoothstep(0., .8, pesoOsso(15. + 19. * s))); int y = int(chi.y + .5);
@@ -355,7 +363,9 @@ void snoda(vec4 a, vec4 b, vec4 c, vec3 n, inout vec3 t, inout vec3 nn){
   else if (chi.w > 31.5 && strato == 3. && chi.x > 24.5 && chi.x < 29.5) { vec3 ra = vec3(position.x - (position.x < 0. ? -1. : 1.) * .109, 0., position.z - .004); ra /= max(length(ra), .01); t += vec3(dot(a.xyz, ra), dot(b.xyz, ra), dot(c.xyz, ra)) * pGambaLontana(position, cella(194 + is)); } }
 ${BATTITO}
 ${MIMICA}${GONNA}${ORLI}${ACCOSCIATO}void posa(out vec4 a, out vec4 b, out vec4 c){ a = b = c = vec4(0.); int y = int(chi.y + .5); for (int k = 0; k < 4; k++) if (pesi4[k] > .003) riga3(int(ossa4[k] + .5) * 3, y, pesi4[k], a, b, c);
+#ifndef SNELLA
   battito(a,b,c);
+#endif
   // il livello di dettaglio mostrato sta nell'ultima casella della riga: [adesso, prima, quanto e' entrato, 1]
   vec4 li = texelFetch(ossaT, ivec2(215, y), 0); float L = floor(chi.w / 32. + .01); vDis = 2.; if (li.w > .5) { if (abs(L - li.x) < .5) vDis = li.z >= .99 ? 2. : li.z; else if (abs(L - li.y) < .5 && li.z < .99) vDis = -max(li.z, .02); else a = b = c = vec4(0.); }
   ${NASCOSTO}
@@ -409,7 +419,9 @@ const COLORE = /* glsl */`
   gStoffa = 0.; bool telo = vChi.x > 44.5 && vChi.x < 46.5, sarto = vCav > -5. && !telo;
   if (!gl_FrontFacing && sarto && vCav < 1.05 && strato < 3 && abs(vRest.x) > .13 && abs(vRest.x) < .52 && vRest.y < 1.45 && vRest.y > .97) discard; // a gomito chiuso o ascella tirata un lembo della manica si rovescia: il rovescio non si deve vedere. Sotto le maniche è il dentro della giacca: senza, ci si vedeva attraverso
   if (strato == 13) { // quello che la sartoria cuce sopra: zip, cursori, linguette. x di traverso 0..1, y in millimetri lungo la striscia
-    float che = floor(vUvp.x * 8.), x = clamp((fract(vUvp.x * 8.) - .02) / .96, 0., 1.), y = vUvp.y * 2000., a = abs(x - .5); vec4 t0 = tinta(0.), t1 = tinta(1.), t2 = tinta(2.); vec3 fo = davantiPista(vRest.y, int(grezza(59.).w * 255. + .5) - 1, t0.rgb, t1.rgb, tinta(3.).rgb); float px = max(fwidth(y), .001); gStoffa = 1.; if (vChi.x == 25.) { vec4 tg = grezza(29.); int mo = int(tg.w * 255. + .5) - 1; float bo; if (mo < 7) t0.rgb = taglioCalzone(t0.rgb, lin(tg), mo, .0006, bo); }
+    float che = floor(vUvp.x * 8.), x = clamp((fract(vUvp.x * 8.) - .02) / .96, 0., 1.), y = vUvp.y * 2000., a = abs(x - .5); vec4 t0 = tinta(0.), t1 = tinta(1.), t2 = tinta(2.); vec3 fo = davantiPista(vRest.y, int(grezza(59.).w * 255. + .5) - 1, t0.rgb, t1.rgb, tinta(3.).rgb); float px = max(fwidth(y), .001); gStoffa = 1.; if (vChi.x == 25.) { vec4 tg = grezza(29.); int mo = int(tg.w * 255. + .5) - 1; float bo; if (mo < 7) t0.rgb = taglioCalzone(t0.rgb, lin(tg), mo, .0006, bo);
+#endif
+}
     if (che < .5) { float den = smoothstep(.135, .125, a), na = smoothstep(.17, .155, a) * (1. - den), pu = smoothstep(.03, .02, abs(a - .33)) * step(.38, fract(y / 3.4)) * (1. - smoothstep(1., 2.4, px)), z = fract(y / 2.6 + step(.5, x) * .5), dn = smoothstep(.12, .24, z) * smoothstep(.88, .76, z), fi = 1. - smoothstep(.7, 1.6, px);
       col = fo * .96; col = mix(col, t2.rgb * .55, na); col = mix(col, mix(t2.rgb * .62, t2.rgb * mix(.28, 1.15, dn), fi), den); col *= 1. + .5 * pu; gOcc = 1. - .55 * na; gAlt = (den * dn * fi * .0006 - pu * .0002) * vic; gRuvido = mix(.82, .42, den); gStoffa = 1. - den; }
     else if (che < 1.5) { col = mix(t2.rgb, vec3(.16), .55); gRuvido = .36; gMetallo = .55; gStoffa = 0.; }
