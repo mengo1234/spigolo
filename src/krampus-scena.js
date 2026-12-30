@@ -105,10 +105,10 @@ export class KrampusScena {
   lontanoDa(v) { return Math.hypot(v.c.x - this.tuM.x, v.c.z - this.tuM.z) }
   /** Uno sparo o un botto vicino al villaggio. Da lontano lo sentono, ma non è affar loro. */
   botta(x, z, r) { if (this.K.tu && Math.hypot(x - OX, z - OZ) < 260) this.K.lite.sparo(x, z, r) }
-  /** Il più vicino fra quelli in piedi che hanno un corpo e si vedono: { id, x, y, z, alto } nel mondo, o null. Lo usano pugni.js per la mira e granate.js per le palle di neve. */
+  /** Il più vicino fra quelli in piedi che hanno un corpo e si vedono: { id, x, y, z, alto, giro } nel mondo, o null. Lo usano pugni.js per la mira e granate.js per le palle di neve. */
   vicino(x, z, r) {
     let m = r, n = null; for (const v of this.vivi.values()) { const k = v.k; if (!v.vero || !v.corpo.gruppo.visible || k.nascosto || k.capanna || k.scosso === 'terra' || k.lite?.giu > 0 || k.stato === 'dorme' && !k.lite) continue; const l = Math.hypot(v.c.x + OX - x, v.c.z + OZ - z); if (l < m) { m = l; n = v } }
-    return n && { id: n.k.id, x: n.c.x + OX, y: n.c.y, z: n.c.z + OZ, alto: 1.78 * (n.c.k ?? 1) }
+    return n && { id: n.k.id, x: n.c.x + OX, y: n.c.y, z: n.c.z + OZ, alto: 1.78 * (n.c.k ?? 1), giro: n.c.giro }
   }
   /** Un colpo di chi gioca su uno di loro: danno su 100, arma 'mani' | 'palla' | 'fucile'… Torna false se non si può (bambini vicini, dorme, è già a terra), 'para' se l'ha preso lo slittino. */
   /** La porta per chi fa i danni: const e = { id, danno, arma }; vivo.manda('krampus:colpisci', e); poi si legge e.esito. Senza id si dà { x, z, r } e vale il più vicino in piedi. botta: la stessa e di prende(e) in reazione.js; torna uguale in 'krampus:preso'. */
