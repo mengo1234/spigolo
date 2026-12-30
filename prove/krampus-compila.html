@@ -1,0 +1,29 @@
+<!doctype html><meta charset="utf-8"><base href="../"><canvas id="c" width="64" height="64"></canvas>
+<script type="module">
+// I programmi dei quattordici Krampus e delle loro case, con le luci del gioco (due carte d'ombra e la foto del cielo): si usa con prove/krampus-compila.mjs
+import * as T from 'three'
+import '/src/scena.js'
+import { metti } from '/src/qualita.js'
+import { secondaLuce } from '/src/ombre-lontane.js'
+import { finito } from '/src/fabbrica.js'
+import { villaggio } from '/src/krampus-villaggio.js'
+import { Persone } from '/src/persone.js'
+import { KrampusCorpo, KRAMPUS } from '/src/krampus-corpo.js'
+metti('ultra'); const { montagna } = await import('/prove/bivio-montagna.js'), apri = async (n) => { const b = new Uint8Array(await (await fetch('/racines/' + n)).arrayBuffer()); return b[0] === 0x1f && b[1] === 0x8b ? new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()) : b }
+const F = Object.fromEntries(await Promise.all(['mappa.json', 'paesaggio.json', 'rilievo.dat', 'paesaggio.dat', 'bosco.dat', 'alberi.dat'].map(async (n) => [n, await apri(n)]))), ap = montagna((n) => F[n])
+const r = new T.WebGLRenderer({ canvas: document.getElementById('c'), antialias: true }), g = r.getContext(), s = new T.Scene(), c = new T.PerspectiveCamera(46, 1, .05, 400), sole = new T.DirectionalLight(0xffffff, 4.5); r.shadowMap.enabled = true; r.shadowMap.type = T.PCFShadowMap; r.toneMapping = T.CustomToneMapping
+c.position.z = 3; sole.position.set(3, 5, 4); sole.castShadow = true; s.fog = new T.FogExp2(0x88aadd, .000085); s.add(sole, sole.target, new T.HemisphereLight(0, 0, 0)); secondaLuce(s); { const p = new T.PMREMGenerator(r), q = new T.Scene(); q.background = new T.Color(.4, .6, 1); s.environment = p.fromScene(q, .02).texture }
+Object.assign(ap, { scena: s, urto: () => null, coperto: () => 0, cielo: { h: 11, ora() { return this.h }, meteo: () => 'sereno' }, aggiorna() {} }); ap.normale ??= () => new T.Vector3(0, 1, 0); ap.persone = new Persone(ap)
+const visti = new Set(), guai = []; r.debug.onShaderError = (gl, P, v, f) => guai.push([gl.getProgramInfoLog(P), gl.getShaderInfoLog(v), gl.getShaderInfoLog(f)].filter(Boolean).join(' | ').slice(0, 500))
+const S = new Set(['SAMPLER_2D', 'SAMPLER_3D', 'SAMPLER_CUBE', 'SAMPLER_2D_ARRAY', 'SAMPLER_2D_SHADOW', 'SAMPLER_CUBE_SHADOW', 'SAMPLER_2D_ARRAY_SHADOW', 'INT_SAMPLER_2D', 'INT_SAMPLER_2D_ARRAY', 'UNSIGNED_INT_SAMPLER_2D', 'UNSIGNED_INT_SAMPLER_2D_ARRAY'].map((k) => g[k]))
+const conta = (P) => { const L = []; let n = 0; for (let i = 0; i < g.getProgramParameter(P, g.ACTIVE_UNIFORMS); i++) { const u = g.getActiveUniform(P, i); if (S.has(u.type)) { n += u.size; L.push(u.name + (u.size > 1 ? '×' + u.size : '')) } } return [n, L.join(' ')] }
+const esiti = [], maglie = (o) => { const L = []; o.traverse((q) => { if (q.isMesh) L.push(q) }); return L }
+const prova = (nome, o) => { const M = maglie(o); for (const m of M) { m.frustumCulled = false; for (let q = m; q && q !== o; q = q.parent) q.visible = true } o.visible = true; s.add(o); sole.shadow.needsUpdate = true; r.render(s, c); s.remove(o); for (const p of r.info.programs) if (!visti.has(p)) { visti.add(p); const lega = g.getProgramParameter(p.program, g.LINK_STATUS), [n, L] = lega ? conta(p.program) : [0, '']; esiti.push({ nome, che: p.name + ' ' + M.filter((m) => r.properties.get(m.material).currentProgram === p).slice(0, 1).map((m) => (m.material.name || m.material.type)).join(), lega, n, L, errore: guai.splice(0).join(' || ') }) } }
+window.tutto = async () => {
+  const tempi = []; ap.persone.righe ??= []; for (let i = 0; i < 400 && !ap.persone.righe.length; i++) { ap.persone.passo?.(1 / 60, c); await new Promise((q) => setTimeout(q, 20)) }
+  for (const chi of Object.keys(KRAMPUS)) { const t = performance.now(), k = await KrampusCorpo.nasce(chi, ap); if (!k) { esiti.push({ nome: chi, che: '', lega: false, n: 0, L: '', errore: 'non nasce' }); continue } tempi.push([chi, Math.round(performance.now() - t)]); prova(chi, k.gruppo) }
+  const V = villaggio((x, z) => ap.altezza(x, z), ['secchio', 'yurta', 'faro']); let q; while (!(q = V.next()).done) await new Promise((f) => setTimeout(f, 0)); await finito(); prova('case', q.value)
+  return { esiti, tempi, posti: g.getParameter(g.MAX_TEXTURE_IMAGE_UNITS) }
+}
+window.pronto = true
+</script>

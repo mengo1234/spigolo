@@ -1,3 +1,3 @@
-a932465da53d69c00b014cd87896c1831e8bb251 krampus node
-a932465da53d69c00b014cd87896c1831e8bb251 1798607777
-krampus krampus-lite krampus-sfida krampus-posti krampus-smonta krampus-sobrio krampus-distanza krampus-dosso krampus-gronde krampus-incontro krampus-voci krampus-guardie krampus-attacco krampus-fuso krampus-mucche krampus-campo krampus-vicoli krampus-lite-corpi trama-capitolo trama-firma trama-storie fermo-copione inquadrature-vicini inquadrature-dialoghi gambe-dritte vesti-avvolte protetti-urti
+b7beb000a06cd9b68b8fc8bc65e8b30e4dd0aacf krampus node
+b7beb000a06cd9b68b8fc8bc65e8b30e4dd0aacf 1798608565
+krampus-compila krampus-vicoli krampus-distanza krampus-dosso
