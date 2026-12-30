@@ -123,7 +123,12 @@ export class Traffico {
     const [x, z] = this.px, d = Math.hypot(o.x - x, o.z - z); return d < 9 && (this.vx ?? 0) ** 2 + (this.vz ?? 0) ** 2 > 1
   }
   /** Una macchina che va verso (x, z) e non ce la fa a fermarsi: chi vuole attraversare aspetta. */
-  arriva(x, z) { for (const c of this.auto) { if (c.sta) continue; const dx = x - c.x, dz = z - c.z, u = dx * c.fx + dz * c.fz, v = Math.abs(dx * c.fz - dz * c.fx); if (u > -c.mezza - 0.6 && v < 4.4 && (c.v > 0.5 ? u - c.mezza < 3 + c.v * 2.6 : Math.abs(u) < c.mezza + 1)) return true } return false }
+  arriva(x, z) { for (const c of this.auto) { if (c.sta) continue; const dx = x - c.x, dz = z - c.z, u = dx * c.fx + dz * c.fz, v = Math.abs(dx * c.fz - dz * c.fx); if (c.quieto > 1.5) { if (Math.abs(u) < c.mezza + 0.45 && v < 1.7) return true; continue } /* ferma lì: conta solo se ci sta sopra */ if (u > -c.mezza - 0.6 && v < 4.4 && (c.v > 0.5 ? u - c.mezza < 3 + c.v * 2.6 : Math.abs(u) < c.mezza + 1)) return true } return false }
+  /** Una macchina ferma sta proprio sul passaggio: di quanto spostarsi lungo la strada per girarle attorno, [x, z] da una parte e dall'altra, prima la più corta. null: non è una ferma a chiudere. */
+  sbarra(punti) {
+    let c = null; for (const [x, z] of punti) if ((c = this.auto.find((c) => !c.sta && c.quieto > 1.5 && Math.abs((x - c.x) * c.fx + (z - c.z) * c.fz) < c.mezza + 0.45 && Math.abs((x - c.x) * c.fz - (z - c.z) * c.fx) < 1.7))) break; if (!c) return null
+    let a = 1e9, b = -1e9; for (const [x, z] of punti) { const u = (x - c.x) * c.fx + (z - c.z) * c.fz; a = Math.min(a, u); b = Math.max(b, u) } const su = c.mezza + 0.9 - a, giu = -c.mezza - 0.9 - b; return [su, giu].sort((p, q) => Math.abs(p) - Math.abs(q)).map((l) => [c.fx * l, c.fz * l])
+  }
   /** Le due ruote stanno sulla strada: da lì vengono posizione, imbardata, pendenza e sterzo. */
   metti(c, dt) {
     const { lungo, assi: [[, davanti, raggio], [, dietro]] } = c.posa.modello, passo = davanti - dietro, a = this.su(c, c.s), b = this.su(c, Math.max(0, c.s - passo)), l = Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z) || 1, fx = (a.x - b.x) / l, fy = (a.y - b.y) / l, fz = (a.z - b.z) / l, o = Math.hypot(fx, fz) || 1
@@ -176,7 +181,7 @@ export class Traffico {
          if (resta < 90) v = Math.min(v, resta <= 0.3 ? 0 : Math.sqrt(2 * FRENO * 0.7 * resta))
         const dv = Math.max(-FRENO * 2.2 * dt, Math.min((c.paura ? 3.4 : 1.5) * dt, v - c.v)); c.frena = dv < -0.35 * dt || (c.v < 0.2 && v < 0.2); c.v = Math.max(0, c.v + dv); c.s += c.v * dt; c.via = c.fine && c.v < 0.3
         c.passa = Math.max(0, (c.passa ?? 0) - dt); c.fermo = c.v < 0.15 && c.chi && !c.ferma ? c.fermo + dt : 0; if (c.fermo > 5 && !c.chi.ferma && !c.chi.sta && c.seme < c.chi.seme && this.giro(c)) { c.passa = 4; c.fermo = 0 } // due che si aspettano a vicenda: passa la prima arrivata
-        this.metti(c, dt)
+        c.quieto = c.v < 0.15 ? (c.quieto ?? 0) + dt : 0; this.metti(c, dt)
       })
     }
     const finto = !this.allarme && this.auto.some((c) => c.pilota && c.servizio); if (finto) this.allarme = { x, z, stelle: 0 } // la pattuglia che insegue in auto ha scritta e lampeggianti anche senza l'allarme in paese

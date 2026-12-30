@@ -1,4 +1,4 @@
-**Pronto per main: `4fc3afe7`**, con dentro scatti (A), percorsi (B), meno copione (C) e la gente in piedi che cambia posto. Chi vuole fermarsi prima dei giretti prende `29b7780f`; chi vuole solo gli scatti, `83fd302d`. Non li ho portati io su main perché il mio incarico lo vieta: lo fa la regia. I messaggi alla regia da qui non partono (rifiutati), quindi vale questo diario.
+**Portato su main** da questa chat, su richiesta di Fabio: scatti (A), percorsi (B), meno copione (C) e la gente in piedi che cambia posto (versione provata `f9fd09f8`: 106 prove, 9 rosse, tutte con lo stesso errore anche su main). Il sito non è stato pubblicato: lo fa la regia. Prima dei giretti: `29b7780f`; solo gli scatti: `83fd302d`.
 
 # Gente viva — chi scia e chi fa festa
 
