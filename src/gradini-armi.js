@@ -11,5 +11,11 @@ export function legaGradini(o) {
   o.onBeforeShadow = (r, q, c, luce) => { metti(gradino(2 / (luce.projectionMatrix.elements[5] * (r.getRenderTarget()?.height ?? 2048)))) }
   o.onAfterRender = o.onAfterShadow = intera
 }
+/** Quanto cambia l'ombra scritta nei vertici fra due versioni dello stesso pezzo: media, pesata con l'area, delle differenze casella per casella (un centimetro). P posizioni, A ombra 0-1. */
+export function scartoOmbra(P, A, I, J, lato = 0.01) {
+  const conta = (L) => { const M = new Map(); for (let k = 0; k < L.length; k += 3) { const [a, b, c] = [L[k], L[k + 1], L[k + 2]], p = (v, j) => P[v * 3 + j], u = [0, 1, 2].map((j) => p(b, j) - p(a, j)), w = [0, 1, 2].map((j) => p(c, j) - p(a, j)), area = Math.hypot(u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]) / 2, n = Math.min(24, Math.max(1, Math.ceil(Math.max(Math.hypot(...u), Math.hypot(...w)) / lato * 1.5)))
+    for (let i = 0; i < n; i++) for (let j = 0; j < n - i; j++) { const s = (i + 0.33) / n, t = (j + 0.33) / n, q = [0, 1, 2].map((h) => Math.floor((p(a, h) + u[h] * s + w[h] * t) / lato)).join(), m = M.get(q) ?? [0, 0], e = area / (n * (n + 1) / 2); m[0] += e; m[1] += e * (A[a] * (1 - s - t) + A[b] * s + A[c] * t); M.set(q, m) } } return M }
+  const X = conta(I), Y = conta(J); let s = 0, t = 0; for (const [q, [e, v]] of X) { const y = Y.get(q); if (!y || y[0] < e * 0.2) continue; t += e; s += e * Math.abs(v / e - y[1] / y[0]) } return t ? s / t : 1
+}
 /** Da `g` del .json agli intervalli; chi non ha un gradino usa quello prima. */
 export function intervalli(quanti) { const R = [[0, quanti[0]]]; let da = quanti[0]; for (const n of quanti.slice(1)) { R.push(n ? [da, n] : R.at(-1)); da += n } return R }
