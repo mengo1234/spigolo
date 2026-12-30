@@ -51,3 +51,5 @@ In partita niente: passaggio fra le due teste mentre ci si avvicina, chi parla, 
 - **Occhi al cambio**: `PARI` in `visi-vicini.js` dice quanto chiudere le palpebre perché l'apertura sia uguale. Si controlla con `prove/due-teste.mjs`.
 - **Le foto le fanno i Mac** (`prove/visi-passanti-fogli.txt`); il PC serve solo ai ms.
 - **Donne**: nel gioco hanno ancora il viso di prima (`VISI_DONNE_PRIMA`).
+- **Occhi**: marroni leggibili, pupilla nera, palpebra più alta. Il puntino del sole mancava perché l'occhio era una palla liscia e il riflesso finiva sotto la palpebra: ora la cornea sporge (`visi-vicini.js`, `d_ * 1.4`).
+- **Resta**: al cambio alcune iridi passano da grigioverdi (cucito) a marroni o verdi (testa vera); la fronte cucita è 15-35% più chiara nei giovani.

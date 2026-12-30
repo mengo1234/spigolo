@@ -120,9 +120,17 @@ export function sposta(p, R, testa, lato = 1) {
 const PUNTI = { punta: [0, 1.6513, .1497], radice: [0, 1.6864, .1254], mento: [0, 1.5758, .1323], bocca: [0, 1.6156, .1323], ala: [.0165, 1.6527, .1268], mascella: [.0516, 1.6021, .0955], zigomo: [.0608, 1.6575, .0995], occhio: [.0302, 1.6930, .1160] }
 const MISURE = { fuori: [(q) => q.punta[2] - q.radice[2], ['occhi', 'naso'], ['naso_fuori', 'gobba']], lungo: [(q) => q.radice[1] - q.punta[1], ['naso', 'occhi'], ['naso_su', 'naso_fuori']], largo: [(q) => q.ala[0], ['naso'], ['naso_largo']], sotto: [(q) => q.punta[1] - q.bocca[1], ['bocca', 'naso'], ['naso_su', 'labbra']], mento: [(q) => q.bocca[1] - q.mento[1], ['mento', 'bocca'], ['mento_giu', 'labbra']], avanti: [(q) => q.mento[2] - q.radice[2], ['mento'], ['mento_fuori']], mascella: [(q) => q.mascella[0], ['mento'], ['mandibola', 'peso']], zigomo: [(q) => q.zigomo[0], ['resto'], ['zigomi', 'peso']], occhio: [(q) => q.occhio[0], ['occhi'], ['occhi_larghi']] }
 const misura = (R) => { const q = {}; for (const n in PUNTI) { const p = q[n] = [...PUNTI[n]]; sposta(p, R, 'tu') } pronti.delete(R); return Object.values(MISURE).map(([f]) => f(q)) }, limiti = new Map()
+const traLimiti = (lista, largo) => { const k = lista.join() + largo; if (!limiti.has(k)) { const X = lista.map((n) => misura({ f: { [n]: 1 }, s: {} })); limiti.set(k, X[0].map((_, i) => { const a = X.map((q) => q[i]), m = Math.min(...a), x = Math.max(...a); return [m - (x - m) * largo, x + (x - m) * largo] })) } return limiti.get(k) }
+/** Porta certe misure dove si vuole fra la più piccola (0) e la più grande (1) delle teste vere: { largo: .2, lungo: .9 }. Per ognuna muove il suo primo tratto. Senza, i nasi si somigliano: la somma di più teste torna sempre verso il mezzo. */
+export function mira(R, lista, dove, tetto = 2.4) {
+  if (!C) return; const G = traLimiti(lista, 0), nomi = Object.keys(MISURE)
+  for (let giro = 0; giro < 3; giro++) for (const n in dove) { const i = nomi.indexOf(n), t = MISURE[n][2][0], a = R.f[t] ?? 0, m = misura(R)[i]; R.f[t] = a + .5; const passo = (misura(R)[i] - m) * 2; R.f[t] = Math.abs(passo) < 1e-5 ? a : Math.max(-tetto, Math.min(tetto, a + (G[i][0] + (G[i][1] - G[i][0]) * dove[n] - m) / passo)) }
+}
+/** Per le prove: le misure di una ricetta, in millimetri. */
+export const misureDi = (R) => Object.fromEntries(Object.keys(MISURE).map((n, i) => [n, misura(R)[i] * 1000]))
 /** R: la ricetta già scritta; lista: tutte le teste vere del gruppo (servono a sapere fin dove arriva la gente vera). Torna quante volte ha dovuto ritoccare. */
 export function aggiusta(R, lista, largo = .15) {
-  if (!C) return 0; const k = lista.join(), G = limiti.get(k) ?? (() => { const X = lista.map((n) => misura({ f: { [n]: 1 }, s: {} })), g = X[0].map((_, i) => { const a = X.map((q) => q[i]), m = Math.min(...a), x = Math.max(...a); return [m - (x - m) * largo, x + (x - m) * largo] }); limiti.set(k, g); return g })()
+  if (!C) return 0; const G = traLimiti(lista, largo)
   for (let giro = 0; giro < 8; giro++) { const m = misura(R); let bene = true; Object.values(MISURE).forEach(([, zone, tratti], i) => { if (m[i] >= G[i][0] && m[i] <= G[i][1]) return; bene = false; for (const t of tratti) if (R.f[t]) R.f[t] *= .55; if (giro > 1 && R.zone) for (const z of zone) delete R.zone[z] }); if (bene) return giro }
   return 8
 }
