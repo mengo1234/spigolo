@@ -23,31 +23,33 @@ const RILEGGE = '#version 300 es\nprecision highp float; precision highp sampler
 
 class Pressa {
   constructor(r, p, lato, fogli, filo) {
-    const gl = this.gl = r.getContext(), livelli = this.livelli = Math.log2(lato) + 1; Object.assign(this, { r, lato, fogli, tutti: fogli + Math.ceil(fogli / 2) }); this.misure = []; let n = 0
-    for (let l = 0; l < livelli; l++) { const w = Math.max(1, lato >> l), b = Math.ceil(w / 4); this.misure.push({ w, b, da: n, n: b * b * 16 }); n += b * b * 16 }
+    const gl = this.gl = r.getContext(), livelli = this.livelli = Math.log2(lato) + 1; Object.assign(this, { r, lato, fogli, tutti: fogli + Math.ceil(fogli / 2) }); this.misure = []; 
+    for (let l = 0; l < livelli; l++) { const w = Math.max(1, lato >> l), b = Math.ceil(w / 4); this.misure.push({ w, b, n: b * b * 16 }) }
     const T = gl.TEXTURE_2D_ARRAY, X = gl.getExtension('EXT_texture_filter_anisotropic'), A = this.esce = gl.createTexture(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(T, A); gl.texStorage3D(T, livelli, BC5, lato, lato, this.tutti)
     gl.texParameteri(T, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(T, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(T, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(T, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); if (X && filo > 1) gl.texParameteri(T, X.TEXTURE_MAX_ANISOTROPY_EXT, filo)
     this.vere = [0, 1].map(() => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texStorage2D(gl.TEXTURE_2D, livelli, gl.RGBA8, lato, lato); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST_MIPMAP_NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST); return t })
     this.tela = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, this.tela); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA32UI, lato / 4, lato / 4); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST)
-    this.quadro = gl.createFramebuffer(); this.vao = gl.createVertexArray(); this.posto = gl.createBuffer(); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, this.posto); gl.bufferData(gl.PIXEL_PACK_BUFFER, n * this.tutti, gl.STREAM_COPY); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null)
+    this.quadro = gl.createFramebuffer(); this.vao = gl.createVertexArray(); this.posti = []
     this.p = p; this.u = Object.fromEntries(['pari', 'dispari', 'lv', 'incavo'].map((k) => [k, gl.getUniformLocation(this.p, k)])); this.rende()
   }
   /** three.js si ricorda com'era la scheda: dopo di noi deve ripartire da capo. */
   rende() { const { r } = this, dove = r.getRenderTarget(); r.resetState(); r.setRenderTarget(dove) }
   pulisce() { const gl = this.gl; for (const k of [gl.BLEND, gl.DEPTH_TEST, gl.STENCIL_TEST, gl.SCISSOR_TEST, gl.CULL_FACE, gl.SAMPLE_ALPHA_TO_COVERAGE, gl.RASTERIZER_DISCARD]) gl.disable(k); gl.colorMask(true, true, true, true); for (const k of [gl.PACK_ROW_LENGTH, gl.PACK_SKIP_PIXELS, gl.PACK_SKIP_ROWS, gl.UNPACK_ROW_LENGTH, gl.UNPACK_IMAGE_HEIGHT, gl.UNPACK_SKIP_PIXELS, gl.UNPACK_SKIP_ROWS, gl.UNPACK_SKIP_IMAGES]) gl.pixelStorei(k, 0); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4); gl.pixelStorei(gl.PACK_ALIGNMENT, 4) }
+  /** Dove aspettano i fogli già stretti, un livello per volta. La scheda azzera da capo ogni posto nuovo: tutti insieme erano 96 MB in un colpo. */
+  posto(l) { const gl = this.gl, b = this.posti[l] = gl.createBuffer(); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, b); gl.bufferData(gl.PIXEL_PACK_BUFFER, this.misure[l].n * this.tutti, gl.STREAM_COPY); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null) }
   /** La stoffa k, intera, con le sue miniature: ne restano due per volta. */
   sale(k, dati) { const gl = this.gl; this.pulisce(); gl.bindBuffer(gl.PIXEL_UNPACK_BUFFER, null); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.vere[k & 1]); if (ArrayBuffer.isView(dati)) gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, this.lato, this.lato, gl.RGBA, gl.UNSIGNED_BYTE, dati); else { gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, dati); dati.close() } gl.generateMipmap(gl.TEXTURE_2D); this.rende() }
-  /** Riscrive in riquadri: le pendenze della stoffa k, o l'incavo della coppia che finisce con k. Nel posto i fogli stanno livello per livello. */
+  /** Riscrive in riquadri: le pendenze della stoffa k, o l'incavo della coppia che finisce con k. Ogni livello ha il suo posto, coi fogli in fila. */
   stringe(k, incavo) {
     const gl = this.gl, foglio = incavo ? this.fogli + (k >> 1) : k; this.pulisce(); gl.bindVertexArray(this.vao); gl.useProgram(this.p); gl.uniform1i(this.u.pari, 0); gl.uniform1i(this.u.dispari, 1); gl.uniform1i(this.u.incavo, incavo ? 1 : 0)
     gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.vere[k & 1]); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.vere[incavo ? 0 : k & 1])
-    gl.bindFramebuffer(gl.FRAMEBUFFER, this.quadro); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, this.tela, 0); gl.drawBuffers([gl.COLOR_ATTACHMENT0]); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, this.posto)
-    for (const [l, m] of this.misure.entries()) { gl.viewport(0, 0, m.b, m.b); gl.uniform1i(this.u.lv, l); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.readPixels(0, 0, m.b, m.b, gl.RGBA_INTEGER, gl.UNSIGNED_INT, m.da * this.tutti + foglio * m.n) }
+    gl.bindFramebuffer(gl.FRAMEBUFFER, this.quadro); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, this.tela, 0); gl.drawBuffers([gl.COLOR_ATTACHMENT0])
+    for (const [l, m] of this.misure.entries()) { gl.viewport(0, 0, m.b, m.b); gl.uniform1i(this.u.lv, l); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, this.posti[l]); gl.readPixels(0, 0, m.b, m.b, gl.RGBA_INTEGER, gl.UNSIGNED_INT, foglio * m.n) }
     gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null); gl.bindVertexArray(null); this.rende()
   }
   /** Un livello di tutti i fogli insieme. A un foglio per volta la scheda azzerava prima la pila intera, 96 MB: 200-280 ms in un colpo sui Mac (prove/prima-posa.mjs). */
-  posa(l) { const gl = this.gl, m = this.misure[l]; this.pulisce(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D_ARRAY, this.esce); gl.bindBuffer(gl.PIXEL_UNPACK_BUFFER, this.posto); gl.compressedTexSubImage3D(gl.TEXTURE_2D_ARRAY, l, 0, 0, 0, m.w, m.w, this.tutti, BC5, m.n * this.tutti, m.da * this.tutti); gl.bindBuffer(gl.PIXEL_UNPACK_BUFFER, null); this.rende() }
-  chiude() { const gl = this.gl; for (const t of [...this.vere, this.tela]) gl.deleteTexture(t); gl.deleteFramebuffer(this.quadro); gl.deleteVertexArray(this.vao); gl.deleteBuffer(this.posto); this.rende() }
+  posa(l) { const gl = this.gl, m = this.misure[l]; this.pulisce(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D_ARRAY, this.esce); gl.bindBuffer(gl.PIXEL_UNPACK_BUFFER, this.posti[l]); gl.compressedTexSubImage3D(gl.TEXTURE_2D_ARRAY, l, 0, 0, 0, m.w, m.w, this.tutti, BC5, m.n * this.tutti, 0); gl.bindBuffer(gl.PIXEL_UNPACK_BUFFER, null); gl.deleteBuffer(this.posti[l]); this.posti[l] = null; this.rende() }
+  chiude() { const gl = this.gl; for (const t of [...this.vere, this.tela]) gl.deleteTexture(t); gl.deleteFramebuffer(this.quadro); gl.deleteVertexArray(this.vao); for (const b of this.posti) if (b) gl.deleteBuffer(b); this.rende() }
 }
 
 export const STOFFE = { spente: false, scarto: null, strette: 0, passi: {} }
@@ -67,7 +69,7 @@ async function capace(G) {
     const [p, q] = P2; if (gl.isContextLost() || !gl.getProgramParameter(p, gl.LINK_STATUS) || !gl.getProgramParameter(q, gl.LINK_STATUS)) return null
     const L = 16, D = [0, 1].map((k) => { const d = new Uint8Array(L * L * 4); for (let i = 0; i < L * L; i++) d.set([40 + (i % L) * 11, k ? 128 : 220 - (i >> 4) * 12, k ? 255 - (i % L) * 6 : (i % 8 < 4 ? 30 : 240), 255], i * 4); return d }), N = L * L * 4, B = [0, 1].map(() => new Uint8Array(N)); let P = null, letti = null
     const rilegge = (k) => { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, L, L); P.pulisce(); gl.bindFramebuffer(gl.FRAMEBUFFER, P.quadro); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); gl.bindVertexArray(P.vao); gl.useProgram(q); gl.uniform1i(gl.getUniformLocation(q, 'da'), k * 2); gl.bindTexture(gl.TEXTURE_2D_ARRAY, P.esce); gl.viewport(0, 0, L, L); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, letti); gl.readPixels(0, 0, L, L, gl.RGBA, gl.UNSIGNED_BYTE, k * N); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null); gl.bindVertexArray(null); gl.deleteTexture(t); P.rende() }
-    await fa(G, 'collaudo', () => { P = new Pressa(r, p, L, 2, 1); letti = gl.createBuffer(); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, letti); gl.bufferData(gl.PIXEL_PACK_BUFFER, N * 2, gl.STREAM_READ); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null); for (const k of [0, 1]) { P.sale(k, D[k]); P.stringe(k, false) } P.stringe(1, true); for (const l of P.misure.keys()) P.posa(l); rilegge(0); rilegge(1) }); if (!P) return null
+    await fa(G, 'collaudo', () => { P = new Pressa(r, p, L, 2, 1); for (const l of P.misure.keys()) P.posto(l); letti = gl.createBuffer(); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, letti); gl.bufferData(gl.PIXEL_PACK_BUFFER, N * 2, gl.STREAM_READ); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null); for (const k of [0, 1]) { P.sale(k, D[k]); P.stringe(k, false) } P.stringe(1, true); for (const l of P.misure.keys()) P.posa(l); rilegge(0); rilegge(1) }); if (!P) return null
     await finita(gl); let peggio = 999
     await fa(G, 'esito', () => { gl.bindBuffer(gl.COPY_READ_BUFFER, letti); for (const k of [0, 1]) gl.getBufferSubData(gl.COPY_READ_BUFFER, k * N, B[k]); gl.bindBuffer(gl.COPY_READ_BUFFER, null); gl.deleteBuffer(letti); P.chiude(); gl.deleteTexture(P.esce); gl.deleteProgram(q)
       peggio = 0; for (let i = 0; i < N; i++) peggio = Math.max(peggio, Math.abs(B[0][i] - D[i & 2 ? 1 : 0][(i & ~3) + (i & 1)])); for (let i = 0; i < L * L; i++) for (const k of [0, 1]) peggio = Math.max(peggio, Math.abs(B[1][i * 4 + k] - D[k][i * 4 + 2])) })
@@ -80,6 +82,7 @@ async function capace(G) {
 export async function stoffeStrette(quante, lato, filo, G, leggi) {
   if (STOFFE.spente) return null; const gl = G.r.getContext(); if (!gl.getExtension('EXT_texture_compression_rgtc')) return null
   let prossima = leggi(0); prossima.catch(() => {}); if (!CAPACI.has(gl)) CAPACI.set(gl, capace(G)); const p = await CAPACI.get(gl); let P = null; if (p) await fa(G, 'posto', () => { P = new Pressa(G.r, p, lato, quante, filo) }); if (!P) { (await prossima).close?.(); return null }
+  await finita(gl); for (const l of P.misure.keys()) { await fa(G, 'posto', () => P.posto(l)); if (l < 2) await finita(gl) } // finché la scheda azzera, chi le manda altro resta fermo ad aspettarla
   let fine = Promise.resolve()
   for (let k = 0; k < quante; k++) { // mentre la scheda lavora si apre già la stoffa dopo
     const dati = await prossima; prossima = k + 1 < quante ? leggi(k + 1) : null; prossima?.catch(() => {}); if (!(k & 1)) await fine

@@ -10,7 +10,7 @@ import { drappi as stoffe } from './bandiere.js'
 import { DINTORNI, muratura, vetri, stampe, orme, pesta, fumo, insegne, foglioArrivato, TEMPO, pronti, scalda } from './disegni.js'
 import { ADESSO, fissa, quandoSiSa } from './edifici-livelli.js'
 import { inverno, compilaPrima } from './ombre.js'
-import { conMagri } from './magri.js'
+import { conMagri, conOmbra } from './magri.js'
 import { LUCE } from './luce.js'
 import { inPari } from './anticipo.js'
 import { folla, genteViva } from './folla.js'
@@ -63,10 +63,10 @@ globalThis.__fabbrica = { finito, passi: passiFatti, livello: ADESSO }
 // ───────── Le maglie
 const passa = () => { TEMPO.value = (performance.now() / 1000) % 3600 }
 /** Da numeri stretti a geometria. */
-function geometria({ p, n, u, c, s, i, magri }) {
+function geometria({ p, n, u, c, s, i, magri, ombra }) {
   const g = new THREE.BufferGeometry(), S = new THREE.InterleavedBuffer(s, 4)
   g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.BufferAttribute(n, 4, true)); g.setAttribute('uv', new THREE.BufferAttribute(u, 2)); g.setAttribute('color', new THREE.BufferAttribute(c, 4, true))
-  g.setAttribute('strato', new THREE.InterleavedBufferAttribute(S, 1, 0)); g.setAttribute('ao', new THREE.InterleavedBufferAttribute(S, 1, 1, true)); g.setIndex(new THREE.BufferAttribute(i, 1)); return conMagri(g, magri)
+  g.setAttribute('strato', new THREE.InterleavedBufferAttribute(S, 1, 0)); g.setAttribute('ao', new THREE.InterleavedBufferAttribute(S, 1, 1, true)); g.setIndex(new THREE.BufferAttribute(i, 1)); return conOmbra(conMagri(g, magri), ombra)
 }
 /** La base subito, com'è uscita dal cantiere: senza ombra negli angoli, che arriva dopo. */
 function sciolta(v) {

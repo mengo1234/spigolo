@@ -38,6 +38,7 @@ import { bordiPC } from './bordi-rgb.js'
 import { primoVertice } from './primo-vertice.js'
 import { ombreNude } from './ombre-nude.js'
 import { OmbreMagre } from './ombre-magre.js'
+import { senzaDomande } from './senza-domande.js'
 import { disegnaMagri } from './magri.js'
 import { Magazzino, posePiccole } from './magazzino.js'
 import { Fusione, serve as serveFusione } from './fusione.js'
@@ -66,7 +67,7 @@ import { bracciaTavola, armadio, casaTavola, inTavola, posaDi, sciaTavola, togli
 export class Scena {
   /** scelta: { livello: 'auto' o il nome, tacca: quella dell'ultima volta su questo dispositivo, adagio: la si costruisce scorrendo `passi`, così la copertina resta viva } */
   constructor(tela, scelta = {}) {
-    this.r = new THREE.WebGLRenderer({ canvas: tela, antialias: /android|iphone|ipad|mobile/i.test(navigator.userAgent), powerPreference: 'high-performance' }); primoVertice(this.r)
+    this.r = new THREE.WebGLRenderer({ canvas: tela, antialias: /android|iphone|ipad|mobile/i.test(navigator.userAgent), powerPreference: 'high-performance' }); primoVertice(this.r); senzaDomande(this.r)
     this.r.shadowMap.enabled = true; this.r.shadowMap.type = THREE.PCFShadowMap
     this.r.toneMapping = THREE.CustomToneMapping; this.r.toneMappingExposure = 0.76
     this.r.debug.checkShaderErrors = import.meta.env.DEV // in produzione non si aspetta il compilatore per leggere errori che non ci sono
@@ -190,7 +191,7 @@ export class Scena {
   /** La montagna aperta: i suoi effetti, il cielo, e tutti i programmi pronti prima di entrarci. */
   async arreda(mondo, x, z) {
     if (!this.macchina.telefono) posaDi(this) // la tavola nasce durante il caricamento, anche se si parte con gli sci
-    if (!this.macchina.telefono && !this.tuLeggero) import('./tu-leggero.js').then(({ TuLeggero }) => { this.tuLeggero ??= new TuLeggero(this.tu) }).catch((e) => console.warn('[chi scia leggero]', e)) // gli elenchi corti li fa un operaio a parte; fino ad allora resta pieno
+    if (!this.tuLeggero) (this.macchina.telefono ? respiro(20000) : Promise.resolve()).then(() => import('./tu-leggero.js')).then(({ TuLeggero }) => { this.tuLeggero ??= new TuLeggero(this.tu, null, this.macchina.telefono ? .8 : undefined) }).catch((e) => console.warn('[chi scia leggero]', e)) // gli elenchi corti li fa un operaio a parte; fino ad allora resta pieno
     orlaCorpo(this.tu.gruppo); this.vesti(mondo); await respiro(); for (const _ of mondo.accosta(x, z)) await calma(); await mondo.rilievo.pronto; mondo.prepara(x, z); await respiro()
     this.applica(true)
     if (!this.macchina.telefono && !this.visoBomba) this.visoBomba = import('./viso-bomba.js').then(({ VisoBomba }) => VisoBomba.nasce(this.tu, { prepara: async (g) => this.carica(await this.compila([g], mondo.scena, { pausa: 40 }), true) })).catch((e) => console.warn('[viso di Bomba]', e)).then(async () => { const { TuLeggero } = await import('./tu-leggero.js'), L = new TuLeggero(this.tu); this.tuLeggero = L }).catch((e) => console.warn('[chi scia leggero]', e)) // il suo viso arriva dietro al caricamento: finché i programmi non sono pronti resta quello di prima
@@ -206,7 +207,7 @@ export class Scena {
     this.fxAp = new Effetti(mondo.scena, mondo, sole); this.fxAp.corpo = this.tu; mondo.fx = this.fxAp; mondo.spruzzi = this.fxAp.sp; mondo.scie = new Scie(mondo.scena, mondo, sole); mondo.boschi?.carico.collega(this.fxAp); // la scia degli altri: src/scie.js
     this.trAp = this.fxAp.tr // main.js alza la matita da qui
     mondo.mossa.monta(mondo.scena, mondo.matNeve, (x, z) => this.trAp.pendio(x, z), ((q) => (x, z) => mondo.piste.vicina(x, z, q))({}))
-    this.meteoAp = new Meteo(mondo.scena, sole, this.fxAp.sp, mondo, LIVELLI.estrema.fiocchi, (x, z) => this.fxAp.tr.quota(x, z))
+    this.meteoAp = new Meteo(mondo.scena, sole, this.fxAp.sp, mondo, LIVELLI.estrema.fiocchi, (x, z) => this.fxAp.tr.quota(x, z), (x, z) => this.fxAp.tr.quotaNodo(x, z))
   }
 
   /** Racines aperta: un'altra scena, con il suo cielo; lo sciatore ci si trasferisce. */
@@ -433,7 +434,7 @@ export class Scena {
       if (R.passo(ms, { gpu, corpo: this.corpoMs ?? 0, sali: libero || this.modo === 'sci' }) !== prima) this.applica(false)
       if (this.scelta === 'auto' && R.sicura !== this.ultimaSicura) { this.ultimaSicura = R.sicura; this.suTacca?.(R.sicura) }
     }
-    this.lavori.shift()?.(); if (this.magre) { this.magre.punto ||= 2 * qualita.ora.raggio / qualita.ora.ombra; this.magre.passo(this.modo === 'casa' || document.body.classList.contains('sipario') ? 6 : 1) } // tanto solo dove non si vede: mentre si gioca un millesimo
+    this.lavori.shift()?.(); if (this.magre) { this.magre.punto ||= 2 * qualita.ora.raggio / qualita.ora.ombra; this.magre.passo(this.modo === 'casa' || document.body.classList.contains('sipario') ? 6 : limita(ms * .04, 1, 5)) } // tanto solo dove non si vede: mentre si gioca un millesimo
     if (!this.bloccaQualita) this.crono.via()
     r.info.autoReset = false; r.info.reset()
     const G = this.guardia, sipario = document.body.classList.contains('sipario')

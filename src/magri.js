@@ -7,6 +7,10 @@ export const MAGRI = { accesi: false, punto: 0.5, usati: 0 } // spenti finché n
 const LISTE = new WeakMap(), C = new Vector3(), E = new Vector3()
 /** liste: [[errore in metri, indici], …] dal più preciso al più corto; quelle che manda l'operaio (magrezza.js). */
 export function conMagri(g, liste) { if (liste?.length && g.index) LISTE.set(g, { liste: liste.map(([errore, i]) => ({ errore, i, b: null, vita: -1 })), indice: g.index, versione: g.index.version }); return g }
+const OMBRE = new WeakMap()
+/** L'elenco che serve solo all'ombra (magrezza.js, sui telefoni). Vale finché nessuno tocca i triangoli veri. */
+export function conOmbra(g, i) { if (i?.length && g.index) OMBRE.set(g, { i, indice: g.index, versione: g.index.version }); return g }
+export const ombraDi = (g) => { const q = OMBRE.get(g); return q && q.indice === g.index && q.versione === g.index.version ? q.i : null }
 export const magriDi = (g) => LISTE.get(g)?.liste
 /** Quanti metri è largo un punto dello schermo nel punto più vicino della maglia. */
 export function largoPunto(camera, centro, raggio, alto) {
