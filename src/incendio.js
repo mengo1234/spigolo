@@ -58,8 +58,8 @@ export class Incendio {
           float y=vU.y, s=vL.y*17., corre=uT*(1.15+.5*fract(vL.y*7.));
           float a=texture2D(mappa,vec2(vU.x*.16+s,y*.30-corre*.42)).r, b=texture2D(mappa,vec2(vU.x*.42+s*1.7,y*.62-corre*.95)).g, c=texture2D(mappa,vec2(vU.x*.9+s*.3,y*1.25-corre*1.55)).r;
           float x=vU.x+(a-.5)*2.3*smoothstep(0.,.55,y)+(b-.62)*.8*y; // la lingua serpeggia: ferma al piede, libera in cima
-          float largo=.62*pow(max(0.,1.-y),.62)*smoothstep(-.22,.24,y)+.02, d=1.-abs(x)/largo;
-          float buchi=(1.-b)*1.15+(c-.5)*.9, dens=smoothstep(0.,.62,d*1.1-buchi*(.18+1.05*y)); dens*=1.-smoothstep(.52,1.,y+(a-.5)*.9); dens*=smoothstep(0.,.10,y+.02+(c-.5)*.08)*(1.-smoothstep(.82,1.,abs(vU.x)));
+          float largo=.62*pow(max(0.,1.-y),.62)*smoothstep(-.05,.30,y)+.01, d=1.-abs(x)/largo;
+          float buchi=(1.-b)*1.15+(c-.5)*.9, dens=smoothstep(0.,.62,d*1.1-buchi*(.18+1.05*y)); dens*=1.-smoothstep(.52,1.,y+(a-.5)*.9); dens*=smoothstep(0.,.20,y-.05*c)*(1.-smoothstep(.82,1.,abs(vU.x)));
           float vivo=dens*vL.z; if(vivo<.012) discard;
           float filo=texture2D(mappa,vec2(vU.x*1.5+s+(a-.5),y*.8-corre*1.25)).g; float caldo=clamp(dens*1.02-y*.80+.04+(c-.5)*.75-(1.-filo)*.75,0.,1.); // dal rosso scuro dei bordi al giallo quasi bianco del cuore
           vec3 col=mix(vec3(.50,.045,.008),vec3(1.,.23,.018),smoothstep(0.,.34,caldo)); col=mix(col,vec3(1.,.46,.06),smoothstep(.26,.58,caldo)); col=mix(col,vec3(1.,.74,.30),smoothstep(.60,1.,caldo));
