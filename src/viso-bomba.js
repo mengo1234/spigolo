@@ -103,7 +103,7 @@ export class VisoBomba {
     mat.onBeforeCompile = (s) => { mosso(s); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 cS,cL; varying vec2 vMaglia;')
       .replace('#include <map_fragment>', `#include <map_fragment>
   float cu=vMaglia.x*132., lon=fwidth(cu), costa=.5+.5*cos(cu*6.28318), vic=1.-smoothstep(.25,.7,lon), punto=.5+.5*cos(vMaglia.y*330.+3.14159*step(.5,fract(cu)));
-  diffuseColor.rgb=cS*1.25*mix(1.,(.55+.55*costa)*(.90+.16*punto),vic*.85); diffuseColor.rgb=mix(diffuseColor.rgb,cL*.85,smoothstep(.905,.915,vMaglia.y)*(1.-smoothstep(.935,.945,vMaglia.y))*.8);`)
+  diffuseColor.rgb=cS*1.25*mix(1.,(.55+.55*costa)*(.90+.16*punto),vic*.85); diffuseColor.rgb=mix(diffuseColor.rgb,cL*.85,smoothstep(.905,.915,vMaglia.y)*(1.-smoothstep(.935,.945,vMaglia.y))*.28);`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
   { vec3 px=dFdx(-vViewPosition),py=dFdy(-vViewPosition); float hh=.0011*(costa+.25*punto)*vic; vec3 r1=cross(py,normal),r2=cross(normal,px); float D=dot(px,r1)*faceDirection; vec3 nD=abs(D)*normal-sign(D)*(dFdx(hh)*r1+dFdy(hh)*r2); if(dot(nD,nD)>1e-24) normal=normalize(nD); }`) }
     mat.customProgramCacheKey = () => 'scaldacollo-bomba'; const om = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }); om.onBeforeCompile = mosso; om.customProgramCacheKey = () => 'scaldacollo-bomba-ombra'
