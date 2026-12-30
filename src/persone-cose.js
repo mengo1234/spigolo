@@ -259,6 +259,12 @@ export class Cose {
     }
   }
   accendi(v) { for (const { o, banda } of v.maglie) o.visible = banda === undefined ? v.accesi > 0 : v.bande[banda] > 0 }
+  /** Si vede davvero, se la si tiene in mano? Finché la scheda grafica prepara la sua forma no: chi la porta tiene le braccia lungo i fianchi, non la posa vuota. */
+  siVede(h) {
+    if (!h) return false; if (h.pronta) return true; const banda = h.v.inAttesa ? 1 : h.banda; let si = true
+    for (const { o, banda: b } of h.v.maglie) if ((b === undefined || banda === undefined || b === banda) && !disegnabile(o)) si = false
+    return (h.pronta = si)
+  }
   nascondi(h) { if (!h.visto) return; h.visto = false; h.v.accesi--; h.v.bande[h.banda]--; this.accendi(h.v); for (const { o } of h.v.maglie) { o.setMatrixAt(h.i, ZERO); o.instanceMatrix.needsUpdate = true } }
   lascia(h) { for (let i = this.fermi.length; i--;) if (this.fermi[i].h === h) this.fermi.splice(i, 1); this.nascondi(h); this.sfila(h); h.v.liberi.push(h.i) }
   togli() { for (const v of this.vasche.values()) for (const { o } of v.maglie) { this.scena.remove(o); o.geometry.dispose(); o.dispose() } this.vasche.clear(); this.fermi.length = 0 }
