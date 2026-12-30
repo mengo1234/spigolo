@@ -9,7 +9,7 @@ function fianco(largo) { // passa dalla ripresa del gioco: cielo, ombre e nebbia
   try { return scatto('') } finally { s.libera = quando; k.position.copy(prima[0]); k.quaternion.copy(prima[1]); k.fov = prima[2]; k.updateProjectionMatrix(); k.updateMatrixWorld(true) }
 }
 /** In dimostrazione la regia della montagna è ferma: dopo il tocco la muove la prova, se no vela e funi restano dove sono. */
-function regia() { const R = M().montagna; if (P().fase) return; R.passo(1 / 60, { d: D(), dt: 1 / 60, A: R.A, S: __s.S, puoToccare: true, interagisce: true, notte: 0, ora: 11, tempo: 'sereno', D: 0 }, __s.scena.c) }
+function regia() { const R = M().montagna; if (P().fase) return; const S = __s.S, prima = [S.demo, S.passi]; S.demo = false; S.passi = null; try { R.passo(1 / 60, __s.scena.c) } finally { [S.demo, S.passi] = prima } }
 function* apre({ testa, alto, quota, fino = 4.2, ogni = 0.15 }) {
   __s.S.pilota = (d) => { const y = d.aria && testa && d.aria > 1.7 ? 1 : 0; d.carica = 0; return misura({ x: 0, y }, d, { t: performance.now(), carica: 0 }) }
   via(posto('pista', [0.2, 0.42], 90), 13, 'sci'); for (let i = 0; i < 14; i++) { passi(2); scatto(''); yield { aspetta: 250 } }
