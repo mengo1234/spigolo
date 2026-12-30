@@ -130,7 +130,7 @@ export function passoTavola(d, m, dt) {
   d.derapata = d.aria ? 0 : Math.sign(beta) * liscio(0.3, 1.25, Math.min(larga, Math.PI - larga)) // per spruzzi, suono e camera
   d.giro += (giro(corsa - prima) / dt - d.giro) * Math.min(1, dt * 14)
   if (sullaLastra(d, piega, dt, { gx, gz, giu, piano })) return // src/lastra.js: il ghiaccio
-  const u = M.urti ? M.urti.sciatore(d, x0, z0) : !d.aria && M.urto(d.x, d.z)
+  const u = M.urti ? M.urti.sciatore(d, x0, z0, dt) : !d.aria && M.urto(d.x, d.z)
   if (u) {
     const dx = d.x - u[0], dz = d.z - u[1], L = Math.hypot(dx, dz) || 1, R = L < 3 ? 1.9 : 7.7
     d.x = u[0] + dx / L * R; d.z = u[1] + dz / L * R; d.rotta += (Math.sign(giro(massima - th)) || 1) * 0.5; d.corsa = undefined
