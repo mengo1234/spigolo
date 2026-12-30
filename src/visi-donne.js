@@ -23,6 +23,7 @@ export function ricetta(r, { donna, vecchio, robusto = 0 }, R) {
   const p = (n, a, b) => { f[n] = r.fra(a, b) }
   if (vecchio) { p('eta', -.1, .3); p('palpebre', -.25, .3); p('borse', -.35, .4); p('solchi', -.3, .4); p('guance_giu', -.3, .4); p('collo_eta', -.2, .3); p('bocca_eta', -.2, .3); p('scavato', -.15, .3) } else if (e > .02) { f.eta = e * .4; for (const [n, a, b] of [['palpebre', .1, .8], ['borse', .1, 1.1], ['solchi', .4, 1.3], ['guance_giu', .1, .9], ['collo_eta', .3, 1]]) f[n] = e * r.fra(a, b) }
   if (!vecchio && anni > 44) { const q = lim((anni - 42) / 20); for (const [n, a, b] of [['palpebre', .5, 1], ['borse', .5, 1.1], ['solchi', 1.0, 1.7], ['guance_giu', .7, 1.2], ['collo_eta', .9, 1.5], ['bocca_eta', .2, .6]]) f[n] = Math.max(f[n] ?? 0, q * r.fra(a, b)); f.eta = Math.max(f.eta ?? 0, q * .38); R.grigi = Math.round(lim(q * .9 + r.fra(-.25, .3)) * 100) / 100 } // dopo i quarantacinque gli anni si vedono: pieghe naso-bocca, palpebra scesa, mandibola meno tesa, collo, i primi grigi
+  if (vecchio) R.grigi = Math.round(lim((anni - 45) / 28) * 100) / 100 // serve solo a chi ha ancora i capelli scuri
   p('allegro', vecchio ? -.2 : 0, .35)
   f.occhi_alti = lim((r.fra(-.035, .04) - somma(APRE, f)) / .085, -1, 2)
   R.f = f; R.origine = O; R.ciglia = vecchio ? .62 : donna ? r.fra(.8, 1.05) : 1; R.pelle = r.uno(O ? CARNAGIONI[O] : NOSTRANA)
@@ -39,11 +40,11 @@ export function pelle(spec, a, seme) {
   if (T !== undefined) a.pelle = [T >> 16, T >> 8 & 255, T & 255].map((x) => { x /= 255; return x < .04045 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4 })
   const scura = a.pelle[1] < .15, anni = R.anni ?? spec.eta, scia = /sciat|maestro|montanaro/.test(spec.tipo)
   a.eta = vecchio ? lim((anni - 40) / 34, .7, 1) : anni < 39 ? 0 : lim((anni - 39) / 26) * .75 + lim((anni - 44) / 8) * .18; if (donna && !vecchio) a.foto = [scura ? 'p_zola' : anni > 38 ? 'p_berta' : 'f001', 'nonna']
-  a.freddo = scura ? .12 : .08 + (vecchio ? .3 : .26) * c(1); a.sole = scura || !scia || c(2) > .5 ? 0 : .35 + .45 * c(3); a.lucido = vecchio ? .35 + .4 * c(4) : .45 + .6 * c(4); a.pori = vecchio ? 1.1 : .5 + .4 * c(11) + (anni > 40 ? .3 : 0); a.macchie = .5 + .7 * c(12) + (anni > 45 ? .35 : 0); a.orecchie = a.freddo * (.8 + .6 * c(13))
+  a.freddo = scura ? .12 : (vecchio ? .05 : .08) + (vecchio ? .13 : .26) * c(1) /* di più, in ombra diventa una fascia viola */; a.sole = scura || !scia || c(2) > .5 ? 0 : .35 + .45 * c(3); a.lucido = vecchio ? .35 + .4 * c(4) : .45 + .6 * c(4); a.pori = vecchio ? 1.1 : .5 + .4 * c(11) + (anni > 40 ? .3 : 0); a.macchie = .5 + .7 * c(12) + (anni > 45 ? .35 : 0); a.orecchie = a.freddo * (.8 + .6 * c(13))
   a.labbra = scura ? .04 : vecchio ? .08 + .14 * c(5) : .24 + .30 * c(5); if (!donna) a.labbra *= .5; if (vecchio) { a.trucco = donna && c(6) < .3 ? .4 : 0; a.rossetto = a.trucco ? 1 : 0 } else { a.trucco *= .35; if (c(6) > .25) a.rossetto = 0 }
   a.luceIride = a.iride === 'nocciola' ? (R.origine ? .62 + .3 * c(16) : .8 + .45 * c(16)) : .8 + .25 * c(16) // quelli scuri non sono mai neri
   a.sopracciglia = vecchio ? .16 : .38 + .14 * c(7) + (R.arco < 10 ? .14 : 0)
   // ognuno ha la sua aria: serena, allegra, mezzo sorriso da una parte, curiosa, calda (gli occhi sorridono con la bocca). Le labbra restano chiuse
   const ARIE = [{ sorriso: .42 }, { sorriso: .62, chiudi: .05 }, { sorriso: .46, storto: .55 }, { sorriso: .34, stupore: .14 }, { sorriso: .54, chiudi: .09, storto: -.25 }], z = ARIE[c(8) * 5 | 0], q = vecchio ? .85 : 1
-  a.riposo = { sorriso: z.sorriso * q + .06 * c(9), stretta: (vecchio ? -.16 : -.08 - .08 * c(9)) - (z.sorriso > .5 ? .10 : 0), chiudi: .01 + (z.chiudi ?? 0) + .03 * c(10), stupore: z.stupore ?? 0, storto: z.storto ?? 0 }
+  a.riposo = { sorriso: z.sorriso * q + .06 * c(9), stretta: (vecchio ? -.16 : -.08 - .08 * c(9)) - (z.sorriso > .5 ? .10 : 0), chiudi: .01 + (z.chiudi ?? 0) + .03 * c(10), stupore: z.stupore ?? 0, storto: (z.storto ?? 0) * (vecchio ? .45 : 1) }
 }
