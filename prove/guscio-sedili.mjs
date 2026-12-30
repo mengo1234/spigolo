@@ -46,6 +46,7 @@ for (const nome of Object.keys(STILI)) for (const posti of [2, 6, 8]) {
   const V = maglia(colorati([vascaSeggiola(L - 0.02, 0x20262d, posti)[0]])), orlo = (x) => { const s = spara(V, [x, -1.5, -0.36], [0, -1, 0]); return s ? s.point.y : -9 }, P = L / posti
   if (posti > 2) for (let k = 1; k < posti - 2; k++) assert(orlo(-L / 2 + (k + 0.5) * P) > orlo(-L / 2 + (k + 1) * P) + 0.09, `${nome} ${posti}: bordo dritto al posto ${k}`)
   assert(orlo(-L / 2 + 0.12) > orlo(-L / 2 + 0.035) + 0.05, `${nome} ${posti}: angolo vivo`)
+  for (const [q] of vascaSeggiola(L - 0.02, 0x20262d, posti).slice(1, 1 + 2 * posti)) { q.computeVertexNormals(); assert(q.attributes.normal.getZ(5) < -0.5, `${nome} ${posti}: nervatura girata, da dietro non si vede`) }
   conta[`${nome} ${posti}`] = tri(S.sedili)
 }
 
