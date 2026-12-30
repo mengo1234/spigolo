@@ -188,7 +188,7 @@ function consumabile({ che = 0, dentro = '#ffffff', morso = 0, r = 0.03, seme = 
     if (che === 5) metti('float gLegno, gPasta, gVetro;', `float gLegno, gPasta, gVetro;
       float alI=0.; vec3 caI(vec3 p){ p=fract((p+61.7)*vec3(.1031,.1030,.0973)); p+=dot(p,p.yxz+33.33); return fract((p.xxy+p.yxx)*p.zyx); }
       vec3 impasto(vec3 p,out float ru){ // dadini di pane, crosta e speck legati dall'uovo, con l'erba tritata: gli stessi fuori e nel taglio
-        vec4 g=texture2D(tGrana,p.xy*6.+p.zz*4.), e=texture2D(tGrana,p.zy*7.+p.xx*3.+.4); vec3 w=p*142.+(vec3(g.b,e.b,g.a)-.5)*1.1, c=floor(w-.5), id=c; float d1=9., d2=9.; // otto celle invece di ventisette: con questo scarto le altre non arrivano mai prime
+        vec4 g=texture2D(tGrana,p.xy*6.+p.zz*4.), e=texture2D(tGrana,p.zy*7.+p.xx*3.+.4); vec3 w=p*142.+(vec3(g.b,e.b,g.a)-.5)*1.1, c=floor(w-.5), id=c; float d1=.75, d2=.75; // otto celle invece di ventisette: le altre stanno sempre oltre .75, e fermandosi lì non resta nessun salto tra un gruppo e l'altro
         for(int k=0;k<2;k++) for(int j=0;j<2;j++) for(int i=0;i<2;i++){ vec3 q=c+vec3(float(i),float(j),float(k)), a=abs(q+.5+.5*(caI(q)-.5)-w); float d=mix(max(a.x,max(a.y,a.z)),length(a),.45); if(d<d1){ d2=d1; d1=d; id=q; } else d2=min(d2,d); }
         vec3 h=caI(id+17.), f=caI(floor(p*520.+e.a*2.)+5.); float lega=1.-smoothstep(.0,.34,d2-d1-.10*(e.a-.5));
         vec3 pane=mix(vec3(.74,.53,.27),vec3(.60,.38,.16),h.y)*(.80+.42*e.a), o=pane; ru=.34; if(h.x>.80&&h.x<.90) o=vec3(.40,.20,.07)*(.7+.6*g.a);
@@ -197,6 +197,9 @@ function consumabile({ che = 0, dentro = '#ffffff', morso = 0, r = 0.03, seme = 
     metti('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
       if(dot(vQui,uPiano.xyz)+denti(vQui)>uPiano.w) discard;
       bool dentroT=${che === 6 || faccia === 'fuori' ? 'false' : faccia ? 'true' : '!gl_FrontFacing'}; vec3 pT=vQui; if(dentroT){ vec3 dT=vQui-uOcchio; float den=dot(uPiano.xyz,dT); if(abs(den)>1e-6){ float tT=(uPiano.w-dot(uPiano.xyz,uOcchio))/den; pT=uOcchio+dT*tT; tT=(uPiano.w-denti(pT)-dot(uPiano.xyz,uOcchio))/den; pT=uOcchio+dT*(tT>0.&&tT<1.?tT:1.); } }${che === 7 || faccia === 'dentro' ? ' vec4 mondoT=uMondo*vec4(pT+uPiano.xyz*.0006,1.);' : ''}`)
+    // La grana si proietta scegliendo l'asse pixel per pixel: scelta ai vertici, dove l'asse cambia la trama si schiacciava in un triangolo e usciva una riga a zigzag.
+    if (che === 5) { metti('vec4 G0=texture2D(tGrana,vGr.xy);', `vec3 mG=abs(vNq), qx=dFdx(vQui)*11.7, qy=dFdy(vQui)*11.7; bool aG=mG.x>=mG.y&&mG.x>=mG.z, bG=!aG&&mG.y>=mG.z; vec2 uG=(aG?vQui.zy:bG?vQui.xz:vQui.xy)*11.7, gx=aG?qx.zy:bG?qx.xz:qx.xy, gy=aG?qy.zy:bG?qy.xz:qy.xy; vec4 G0=textureGrad(tGrana,uG,gx,gy);`)
+      metti('vec2 gx=dFdx(vGr.xy), gy=dFdy(vGr.xy);', ''); metti('texture2D(tGrana,vGr.xy+gx)', 'textureGrad(tGrana,uG+gx,gx,gy)'); metti('texture2D(tGrana,vGr.xy+gy)', 'textureGrad(tGrana,uG+gy,gx,gy)') }
     metti('gVetro=max(0.,vGr.z-2.);', 'gVetro=dentroT?0.:max(0.,vGr.z-2.); if(dentroT){ gLegno=0.; gPasta=0.; }')
     metti('#include <alphamap_fragment>', `#include <alphamap_fragment>
       float lucT=.5; vec2 pendeT=vec2(0.); if(dentroT){ vec3 a=pT*9.; vec4 g1=texture2D(tGrana,a.xy+a.zz*.7), g2=texture2D(tGrana,a.zy*2.3+.3); vec3 c=uDentro;
