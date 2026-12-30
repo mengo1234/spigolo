@@ -3,7 +3,7 @@
 //   const L = new TuLeggero(tu); L.passo(camera, alto)   gli elenchi li fa un operaio a parte; se il gioco cambia un capo (sci, casco, zaino) il pezzo nuovo resta pieno finché i suoi non sono pronti
 import * as THREE from 'three'
 import { conFasce, fasceDi, ombraCorta } from './ordine-triangoli.js'
-export const MEZZO = .5, MINIMO = 1500, PIEGA = .4, STOFFA = 1.3 // stoffa: rannicchiato, l'errore cresce ancora un poco (misurato in prove/pieghe-leggere.mjs): si dichiara, e il cambio avviene più lontano
+export const MEZZO = .5, MINIMO = 1500, PIEGA = .4, STOFFA = 1.45 // stoffa: rannicchiato, l'errore cresce ancora un poco (misurato in prove/pieghe-leggere.mjs): si dichiara, e il cambio avviene più lontano
 const V = new THREE.Vector3(), W = new THREE.Vector3(), S = new THREE.Vector3(), Z = new THREE.Quaternion()
 const adatta = (m) => { const g = m.geometry, P = g?.attributes.position; return m.isMesh && m.visible && !((g.morphAttributes.position?.length ?? 0) > 6) /* il semplificatore regge 32 numeri a punto */ && !m.isInstancedMesh && P && !P.isInterleavedBufferAttribute && g.index && g.index.count / 3 >= MINIMO && !g.groups.length && g.drawRange.start === 0 && g.drawRange.count >= g.index.count && !/^(capelli|barba|ciglio|ciglia|pelle|occhio|cornea|bocca|neve sugli attrezzi)$/.test(m.name) } // la testa ha già i suoi livelli (testa-nuova.js); la neve sugli attrezzi cambia forma da sola
 const fila = (a, k, s = 1) => { const n = a.count, r = new Float32Array(n * k); for (let i = 0; i < n; i++) for (let c = 0; c < k; c++) r[i * k + c] = a.getComponent(i, c) * s; return r }
