@@ -12,4 +12,6 @@ const T0 = performance.now(); GENTE.forEach((S, i) => manda(corpo(2 + i, S))); a
 const ordine = arrivi.map((q) => q[0].id), quando = (id) => arrivi.find((q) => q[0].id === id), aspetta = quando(5)[1] - t; console.log('ordine', ordine.join(' '), '· testa dopo', aspetta.toFixed(0), 'ms · tutto dopo', (arrivi.at(-1)[1] - T0).toFixed(0), 'ms'); for (const [q] of arrivi) assert(!q.errore, q.errore)
 const uguali = (a, b, chi) => { for (const k in a) if (ArrayBuffer.isView(a[k])) assert(Buffer.from(a[k].buffer, a[k].byteOffset, a[k].byteLength).equals(Buffer.from(b[k].buffer, b[k].byteOffset, b[k].byteLength)), chi + ' diverso: ' + k) }
 const primo = quando(2)[0].esito.m, tua = quando(5)[0].esito; arrivi.length = 0; manda(corpo(6, GENTE[0])); await fino(1); uguali(arrivi[0][0].esito.m, primo, 'corpo'); uguali(sola.esito, tua, 'testa'); console.log('corpo interrotto e testa: uguali a quelli fatti da soli')
+// anche il corpo medio sa togliersi il viso, e toglie lo stesso pezzo di testa
+const medio = corpo(7, GENTE[0]); medio.lavoro.livello = 1; arrivi.length = 0; manda(medio); await fino(1); const f = arrivi[0][0].esito.m.fasce; assert(f?.[0][3] > 0 && f[0][3] < f[0][1], 'il corpo medio tiene il viso'); console.log('corpo medio: triangoli', f[0][1] / 3, 'senza viso', f[0][3] / 3)
 assert(ordine[0] === 5, 'la testa ha aspettato i corpi'); process.exit(0)

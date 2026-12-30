@@ -255,7 +255,7 @@ export function* cuciPiano(persone, livello) {
     }
     v += n; i += m; yield
   } }
-  if (!SARTO) return maglia({ pos, nor, chi, uv, oss, pes, idx, fasce: !livello && persone.length === 1 && [[0, idx.length, 0, testaInFondo(idx, 0, idx.length, pos, chi, persone[0].forma)]] }); const pieno = senzaNiente(idx), solo = !livello && persone.length === 1; if (!corti) return maglia({ pos, nor, chi, uv, oss, pes, idx: pieno, fasce: solo && [[0, pieno.length, 0, testaInFondo(pieno, 0, pieno.length, pos, chi, persone[0].forma)]] })
+  if (!SARTO) return maglia({ pos, nor, chi, uv, oss, pes, idx, fasce: livello < 2 && persone.length === 1 && [[0, idx.length, 0, testaInFondo(idx, 0, idx.length, pos, chi, persone[0].forma)]] }); const pieno = senzaNiente(idx), solo = livello < 2 && persone.length === 1; if (!corti) return maglia({ pos, nor, chi, uv, oss, pes, idx: pieno, fasce: solo && [[0, pieno.length, 0, testaInFondo(pieno, 0, pieno.length, pos, chi, persone[0].forma)]] })
   const tutti = new idx.constructor(corti.reduce((s, l) => s + l.length, pieno.length)), fasce = [[0, pieno.length, 0]]; tutti.set(pieno); let da = pieno.length; corti.forEach((l, q) => { tutti.set(l, da); fasce.push([da, l.length, FASCE_MM[q] ?? Infinity]); da += l.length }); for (const f of fasce) f[3] = testaInFondo(tutti, f[0], f[1], pos, chi, persone[0].forma)
   return maglia({ pos, nor, chi, uv, oss, pes, idx: tutti, fasce })
 }
