@@ -12,7 +12,7 @@ const caso = (a, b = 0) => { const n = Math.sin(a * 127.1 + b * 311.7) * 43758.5
 const NERO = 0x17191b, SCURO = 0x24282b, FERRO = 0x4a5054, LEGA = 0xb4b9bb, BIANCO = '#ecebe4', PETROLIO = '#17606b', SABBIA = '#d9a441', ARANCIO = '#e0661a'
 const PORTE = VANI.map((p) => [p.z, p.l * 2]) // centro e larghezza dei vani, sul fianco destro
 export const AUTOBUS = { nome: 'autobus', largo: 2.44, alto: 3.0, lungo: 8.6, assi: [[0.45, 2.2, 0.45], [0.45, -2.35, 0.45]] }
-export const SPAZZANEVE = { nome: 'spazzaneve', largo: 2.44, alto: 3.05, lungo: 7.0, assi: [[0.52, 1.75, 0.52], [0.52, -1.95, 0.52]] }
+export const SPAZZANEVE = { nome: 'spazzaneve', largo: 2.44, alto: 3.05, lungo: 7.0, muso: 5.0 /* fin dove arriva la lama, dal centro */, assi: [[0.52, 1.75, 0.52], [0.52, -1.95, 0.52]] }
 
 // ───────── Attrezzi
 /** I costruttori lavorano a fette (generatori): in partita una fetta per fotogramma, nelle prove tutto insieme. */

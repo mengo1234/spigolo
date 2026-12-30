@@ -92,6 +92,8 @@ function scritta(testo, w, h, { fondo = null, colore = '#ffb52e', punti = false,
 }
 const caso = (a, b = 0) => { const n = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return n - Math.floor(n) }, tra = (L, n) => L[Math.floor(n * L.length)]
 
+/** Quanto danno le plafoniere adesso: lo stesso numero per le pareti, i sedili e chi è a bordo. */
+export const plafoniere = () => Math.max(0.35, LUCE.uGiorno?.value?.w ?? 0)
 export class AutobusVero {
   constructor(g, modello) {
     this.g = g; this.modello = modello; this.radice = null; this.pronte = false
@@ -136,6 +138,6 @@ export class AutobusVero {
     for (const { p, s, x, z, l } of this.ante) { const a = 1.52 * k; p.rotation.y = -s * a; p.position.x = x - Math.max(0, l * Math.sin(a) + x + 0.95); p.position.z = z - s * 0.05 * liscio(0, 0.5, k) }
     for (const { p, o, s, davanti } of this.ruote) { o.rotation.x = c.giro * s; if (davanti) p.rotation.y = c.sterzo }
     this.sci.forEach((o, i) => (o.visible = i < sci))
-    const lampo = k > 0 && (this.t * 1.5) % 1 < 0.5 ? 1 : 0; U.uAcceso.value.set(buio, Math.max(0.25, buio), Math.max(0.35, buio), lampo); U.uFrena.value = c.frena ? 1 : 0
+    const lampo = k > 0 && (this.t * 1.5) % 1 < 0.5 ? 1 : 0; U.uAcceso.value.set(buio, Math.max(0.25, buio), plafoniere(), lampo); U.uFrena.value = c.frena ? 1 : 0
   }
 }

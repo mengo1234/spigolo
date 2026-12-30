@@ -30,7 +30,8 @@ export class Stacco {
     d.s = -d.z; d.piega = 0; d.verticale(dt, 40)
     if (d.v > 0.6) return false
     if (this.verso < 0) for (const i of [1, 0]) { const [a, b] = this.passi[i], q = this.soste?.[i] ?? (a + b) / 2, g = this.gratta ??= [0, 0]; if (this.u <= q && this.u > (this.soste ? q - 0.08 : a) && g[i] < GRATTA.dura && (g[i] > 0 || (this.suole?.[i] ?? 0) > GRATTA.da)) { g[i] = Math.min(GRATTA.dura, g[i] + dt); return false } }
-    const prima = this.u; this.u = Math.min(1, Math.max(0, this.u + this.verso * dt / this.dura))
+    if (this.verso < 0 && this.sosta?.(dt)) return false // sulla tavola: il tacco battuto e la pedana pulita con la mano (sgancio.js)
+    const prima = this.u; this.u = Math.min(1, Math.max(0, this.u + this.verso * dt * (this.ritmo?.(dt) ?? 1) / this.dura))
     for (const [i, [a, b]] of this.passi.entries()) { const q = this.verso > 0 ? a + 0.02 : a + 0.05; if ((prima - q) * (this.u - q) < 0) this.colpi.push(i) }
     return this.verso > 0 ? this.u >= 1 : this.u <= 0
   }
@@ -79,8 +80,9 @@ export function vestiStacco(scena, u, da, entra = 1, st = {}) {
 export function grattaVia(K, nevi, suona) { for (const i of [0, 1]) { const N = K.grattata ??= [0, 0]; while (N[i] < GRATTA.colpi.length && (K.gratta?.[i] ?? 0) > GRATTA.colpi[N[i]] * GRATTA.dura) { N[i]++; nevi.batte(i, 0.5, true); suona?.(i) } } }
 /** Nella discesa libera, al posto della posa di sempre: true se ha vestito lui. */
 export function inStacco(scena, K, p, dt) {
-  if (!K) return false; const nevi = K.tipo !== 'tavola' && scena.tu.attrezzi?.nevi; if (nevi && K.verso < 0 && K.u > 0.22) scena.tu.attrezzi.aggancia = 3 // prima di vestire: finché non è scattato l'attacco la neve sotto la suola resta lì
+  if (!K) return false; const suoi = scena.tu.attrezzi?.nevi, nevi = K.tipo !== 'tavola' && suoi; if (suoi && K.verso < 0 && K.u > (nevi ? 0.22 : 0.26)) scena.tu.attrezzi.aggancia = 3 // prima di vestire: finché non è scattato l'attacco la neve sotto la suola resta lì
   K.entra = Math.min(1, K.entra + dt / 0.22); if (K.veste) K.veste(scena, p, dt); else vestiStacco(scena, K.u, p, K.verso > 0 ? sfuma(0, 1, K.entra) : 1, K) // sgancio.js: gli attrezzi restano lì
+  if (suoi && !nevi && K.verso < 0) K.pulisce?.(suoi, dt, () => (scena.ap?.pedone ?? scena.pedone)?.suoni?.('passo', 0.45, scena.d))
   if (nevi) {
     K.suole = nevi.piedi.map((P) => P.q[5]); grattaVia(K, nevi, () => (scena.ap?.pedone ?? scena.pedone)?.suoni?.('passo', 0.35, scena.d)) }
   for (const i of K.colpi.splice(0)) { // l'attacco che scatta: due scatti di ferro, e la neve che salta da sotto il tallone

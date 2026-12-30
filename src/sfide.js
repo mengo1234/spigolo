@@ -139,7 +139,7 @@ export class Sfide {
   punto(s, l = 0) { const P = posto(this.G.via, s, l); return { x: P.x, z: P.z, tx: P.tx, tz: P.tz, rotta: Math.atan2(P.tx, -P.tz) } }
   suona(n) { this.H.suona(n) }
   dico(testo, tono = 'info', ms = 1500) { if (testo) this.A?.avviso?.(testo, tono, ms) }
-  dice(C, quale, forza = false) { const D = C.chi.detti ?? DETTI, t = this.frase = una(D[quale] ?? DETTI[quale], this.caso()); C.dice(t); this.disegno?.fumetto(C, t); this.A?.voce?.di?.(t, { forza, ritmo: C.chi.voce?.ritmo ?? 1, tono: C.chi.voce?.tono, timbro: C.chi.voce?.timbro }); return t }
+  dice(C, quale, forza = false) { const D = C.chi.detti ?? DETTI, t = this.frase = una(D[quale] ?? DETTI[quale], this.caso()); C.dice(t); { const g = this.memoria(C.chi.id); this.disegno?.fumetto(C, t, g && g.v + g.p > 0 ? C.chi.nome : '', !!this.A?.voce?.accesa) } /* il nome solo dopo la prima sfida */ this.A?.voce?.di?.(t, { forza, ritmo: C.chi.voce?.ritmo ?? 1, tono: C.chi.voce?.tono, timbro: C.chi.voce?.timbro }); return t }
 
   /** Chi si può sfidare con un cenno: un adulto che scia qui accanto, mai i bambini né la scuola. */
   cerca(r) {

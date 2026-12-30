@@ -12,6 +12,8 @@ import { CorpiVeri } from './corpo-vero.js'
 import { Fermo } from './fermo-scena.js'
 import { FestaColpita } from './festa-colpita.js'
 import { Mozzati } from './mozzato.js'
+import { VerniceInGioco } from './vernice-gioco.js'
+import { dice } from './gente-pista.js'
 import { Carabinieri } from './carabinieri.js'
 import { segnala } from './bambini-salvi.js' // UNITO: prossimità
 import { Fucile } from './gesti.js'
@@ -30,6 +32,7 @@ export class Azione {
     this.panico = new Panico({ azione: this, gente, mondo, sangue: this.sangue, suoni: this.suoni }); this.carabinieri = new Carabinieri({ azione: this, mondo, gente, suoni: this.suoni }); this.fermo = new Fermo(this.carabinieri)
     this.festaColpita = new FestaColpita({ mondo, sangue: this.sangue, segna: (...a) => this.panico.segnaColpo(...a) })
     this.mozzati = new Mozzati({ mondo, sangue: this.sangue, quota: (x, z) => this.quota(x, z), righe: () => mondo.persone?.righe }); this.mozzati.via = (p) => (this.S?.d ? Math.hypot(p.x - this.S.d.x, p.z - this.S.d.z) : 0); this.mozzati.tonfo = (p) => this.suoni.neve?.(1 / (1 + this.mozzati.via(p) / 12))
+    this.vernice = new VerniceInGioco({ mondo, gente, quota: (x, z) => this.quota(x, z), dice, tronco: this.sangue.muri.tronco, tuta: () => (this.tuta ??= this.cerca()), suoni: this.suoni }); this.armi.getto = (q) => this.vernice.getto(q); this.granate.vernice = (q) => this.vernice.scoppia(q) // finché nessuno spara vernice non costruisce niente
     this.festaColpita.mozzati = this.mozzati; this.riquadro = new Riquadro(this); this.armi.mostra = this.granate.mostra = () => this.riquadro.arma()
     this.armi.preso = (...a) => this.preso(...a); this.armi.rompi = (...a) => this.rompi(...a); this.armi.palla = (q) => this.granate.palla(q)
     vivo.su('comando', (c) => this.comando(c)); vivo.su('sparo', (e) => this.panico.sparo(e)); vivo.su('botto', (e) => this.panico.sparo({ ...e, botto: true }))
@@ -97,7 +100,7 @@ export class Azione {
   /** Sei stato colpito: rallenti, il bordo della vista si sporca, passa da solo. */
   ferito(S, quanto, x, z, come = 'sparo') {
     const d = S.d, dx = d.x - x, dz = d.z - z, l = Math.hypot(dx, dz) || 1; this.ferite = limita(this.ferite + quanto, 0, 1); this.dolore = 1; this.daDove = Math.atan2(-dx, dz) - d.rotta; d.scossa = Math.min(1.3, (d.scossa ?? 0) + 0.6); if (!d.caduta) d.v *= 0.72
-    this.sangue.schizzo(d.x, (d.y ?? this.M.altezza(d.x, d.z)) + 1.1, d.z, dx / l, 0.1, dz / l, 0.6); this.tuaFerita(this.daDove); this.suoni.colpito(1); const giu = this.ferite > 0.72 && !d.caduta && cadi(d, 'colpo', Math.random() < 0.5 ? -1 : 1); if (giu) this.ferite = 0.5
+    this.sangue.schizzo(d.x, (d.y ?? this.M.altezza(d.x, d.z)) + 1.1, d.z, dx / l, 0.1, dz / l, 0.6); this.tuaFerita(this.daDove); this.suoni.colpito(1); const steso = this.M.pedone?.postura, giaGiu = d.piedi && steso?.q > 1.3; steso?.colpito(); const giu = this.ferite > 0.72 && !d.caduta && !giaGiu && cadi(d, 'colpo', Math.random() < 0.5 ? -1 : 1); if (giu) this.ferite = 0.5
     vivo.manda('colpito', { chi: 'tu', rif: d, x: d.x, y: (d.y ?? 0) + 1.1, z: d.z, vx: dx / l * 2, vz: dz / l * 2, come, giu: !!giu })
   }
 
@@ -114,6 +117,8 @@ export class Azione {
     const d = S.d, vale = this.puo(S); this.S = S; this.A = A; this.t += dt; if (A.suono?.c && this.suoni.s !== A.suono) this.suoni.s = A.suono
     if (vale !== this.vale) { this.vale = vale; if (!vale) this.sospendi(S) }
     if (this.scena?.tu && d) (this.mio ??= new SangueMio(this.sangue)).passo(d, this.scena.tu, (x, z) => this.M.altezza(x, z), dt) // il male delle cadute e di ferisci(): male.js, male-scena.js
+    if (!this.vernice.fatto && this.armi.arma?.id === 'vernice') this.vernice.crea() // appena la prendi: la scheda la prepara prima del primo spruzzo
+    this.vernice.passo(dt, vale ? d : null); if (this.M.nevicata?.cade > 0.02) this.vernice.nevica(this.M.nevicata.scesa)
     this.sangue.passo(dt); this.granate.sfuma(dt); this.mozzati.passo(dt); if (!vale || !this.scena) { this.panico.passo(S, dt, 0); if (this.gare.attiva || this.gare.griglia) this.carabinieri.fermo(); return }
     // i gesti del corpo diventano gli stessi comandi del joystick
     if (this.gestiAccesi && S.m?.braccia && this.armi.arma && !this.giochi.cubi.ho?.gesto) for (const c of this.fucile.leggi(S.m)) { if (c.che === 'mira') { if (c.giu !== this.miraCorpo || c.giu) vivo.manda('comando', c); this.miraCorpo = c.giu } else vivo.manda('comando', c) }
@@ -122,6 +127,8 @@ export class Azione {
     if (this.armi.arma) segnala({ x: S.d.x, z: S.d.z, r: 18, dura: 1, tipo: 'arma', daTe: true }) // UNITO: con un'arma in mano i bambini vengono messi al sicuro, diario claude-prossimita
     this.armi.scalda(dt, this.scena)
     if (this.fatto) { this.mozzati.scalda(); this.armi.bloccate = this.carabinieri.occupato; this.armi.passo(S, dt, this.scena, this.carabinieri.lista); this.granate.passo(S, dt, this.scena, this, (!this.armi.arma || this.armi.uso === 'lancio' || this.armi.kk < 0.05) && !this.giochi.cubi.ho); if (this.armi.mirino && this.granate.k > 0.3) this.armi.mirino.visible = false }
+    if (this.armi.troppo && !((this.fermati = (this.fermati ?? 0) - dt) > 0)) { this.fermati = 25; A.avviso?.('Fermati per usare l’ottica', 'info', 2000) }
+    { const q = this.M.pedone?.postura; if (q?.avviso) { A.avviso?.(q.avviso, 'info', 1800); q.avviso = null } else if (d.piedi && this.armi.fuoco?.ottica && !this.insegnato) { this.insegnato = true; A.avviso?.(`${this.G?.comandi?.segno?.('china') ?? ''} Un tocco: in ginocchio. Tieni premuto: sdraiato`, 'info', 4200) } }
     d.zoom = this.armi.zoom + (this.carabinieri.zoom ?? 0)
     // le tue ferite: gocce mentre scii, poi il fiato torna
     if (this.ferite > 0) { this.ferite = Math.max(0, this.ferite - dt * (this.ferite > 0.5 ? 0.03 : 0.05)); if (!d.caduta && d.v > 4) d.v -= d.v * this.ferite * 0.12 * dt; if (this.ferite > 0.15) { if (Math.random() < dt * 5 * this.ferite) this.sangue.gocciola({ x: d.x, y: (d.y ?? this.M.altezza(d.x, d.z)) + 0.8, z: d.z }, Math.sin(d.rotta) * d.v * 0.8, -Math.cos(d.rotta) * d.v * 0.8) } if (!this.ferite && this.tuta) this.sangue.pulisci(this.tuta) } this.dolore = Math.max(0, this.dolore - dt * 1.4)
@@ -132,6 +139,6 @@ export class Azione {
   posaArmi() { this.armi.premuto = this.granate.premuto = this.miraCorpo = false; this.armi.voglia = this.armi.trattieni = 0; if (this.armi.mirino) this.armi.mirino.visible = false; if (this.granate.inMano) this.granate.inMano.visible = false; if (this.granate.punti) { this.granate.punti.count = 0; this.granate.cerchio.visible = false } this.fucile.azzera() }
   sospendi(S) { this.posaArmi(); this.armi.k = this.armi.kk = 0; if (S?.d) S.d.zoom = 0 }
   /** Quando si chiude il giro o si ricomincia: tutto come se niente fosse. */
-  azzera() { this.sospendi(); this.armi.via(); this.granate.via(); this.ferite = 0; this.mozzati.azzera(); this.panico.calma(); this.festaColpita.via(); this.carabinieri.azzera(); this.riquadro.arma(); this.riquadro.passo(0) }
+  azzera() { this.sospendi(); this.armi.via(); this.granate.via(); this.vernice.via(); this.ferite = 0; this.mozzati.azzera(); this.panico.calma(); this.festaColpita.via(); this.carabinieri.azzera(); this.riquadro.arma(); this.riquadro.passo(0) }
   mappa(tela, mappa, x, z) { this.carabinieri.mappa(tela, mappa, x, z) }
 }
