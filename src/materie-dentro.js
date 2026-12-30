@@ -79,7 +79,7 @@ export function materiaFine(L) {
         #if NUM_DIR_LIGHTS > 0
           so=passaSole(vPd,normalize(mat3(uCasaI)*inverseTransformDirection(directionalLights[0].direction,viewMatrix)));
         #endif
-        so*=smoothstep(.0,.55,chiaro); reflectedLight.directDiffuse*=so; reflectedLight.directSpecular*=so; reflectedLight.indirectDiffuse*=uFuori*chiaro; reflectedLight.indirectSpecular*=mix(.55,.9,vCosa.y)*chiaro*chiaro; }`)
+        so*=smoothstep(.0,.55,chiaro); reflectedLight.directDiffuse*=so; reflectedLight.directSpecular*=so; reflectedLight.indirectDiffuse*=uFuori*chiaro*vec3(1.18,1.08,.94); reflectedLight.indirectSpecular*=mix(.55,.9,vCosa.y)*chiaro*chiaro; }`)
   }
   m.customProgramCacheKey = () => 'materia-fine-2'; return m
 }

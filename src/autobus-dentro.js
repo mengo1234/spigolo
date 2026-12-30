@@ -28,7 +28,7 @@ export const USURA = `
       vec2 g=vec2((vB.x+.12)/.21,vB.z/.37); vec2 id=floor(g); float r1=hB(vec3(id,2.)), r2=hB(vec3(id,7.)); vec2 l=(fract(g)-.5)*vec2(.21,.37)+(vec2(r1,r2)-.5)*vec2(.05,.10); float an=(r2-.5)*.7; l=mat2(cos(an),-sin(an),sin(an),cos(an))*l;
       float suola=(1.-smoothstep(.040,.050,abs(l.x)+.10*l.y*l.y))*(1.-smoothstep(.135,.145,abs(l.y)))*step(.35,fract(l.y*38.+abs(l.x)*9.))*(.2+.8*smoothstep(0.,.012,abs(l.y+.03))), orma=suola*step(1.-.62*via,r1)*smoothstep(.25,.6,n2);
       float neve=smoothstep(.66,.74,n2*.8+.20*porta)*porta*smoothstep(.35,.55,n1);
-      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.33,.32,.30),bordo*.34+.12*n2+orma*.42); diffuseColor.rgb*=1.-.55*acqua; diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.62,.66,.70),neve*.85); velB=.30*angolo*n1; ruvB=mix(mix(.80,.055,acqua),.75,neve); altB=(1.-acqua)*(.00035*sc.x*fuB)+.004*neve;
+      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.33,.32,.30),bordo*.25+.10*n2+orma*.36); diffuseColor.rgb*=1.-.55*acqua; diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.62,.66,.70),neve*.85); velB=.30*angolo*n1; ruvB=mix(mix(.80,.055,acqua),.75,neve); altB=(1.-acqua)*(.00035*sc.x*fuB)+.004*neve;
     } else if(cheB==3.){ velB=max(velB,.10+.22*n2*smoothstep(.2,1.,abs(vNB.y))+.25*angolo); diffuseColor.rgb*=.8+.4*n1; altB=.00020*nB(vB*280.)*fuB; }
     else if(cheB==0.){ velB=.05+.18*angolo+.10*smoothstep(.55,.8,n2); }
   }`
