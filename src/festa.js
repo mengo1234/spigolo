@@ -79,11 +79,12 @@ export function* neveVistaAPassi(mondo, q, oltre = 12) {
   const terra = (u, v) => mondo.altezza(q.x + u * c + v * s, q.z - u * s + v * c) - q.y, H = new Float32Array(nx * nz), T = new Float32Array(nx * nz), A = new Float32Array(nx * nz)
   for (let j = 0; j < nz; j++) { if (j % 8 === 7) yield; for (let i = 0; i < nx; i++) T[j * nx + i] = H[j * nx + i] = A[j * nx + i] = terra(x0 + i * passo, z0 + j * passo) }
   const inv = new THREE.Matrix4().makeRotationY(q.rot).setPosition(q.x, q.y, q.z).invert(), m = new THREE.Matrix4(), palla = new THREE.Sphere(), centro = new THREE.Vector3(q.x, q.y, q.z), R = Math.hypot(nx, nz) * passo / 2
-  yield; const vicine = []; let fatti = 0; mondo.scena.traverse((o) => {
-    if (!o.isMesh || o.isInstancedMesh || o.isSkinnedMesh || o.userData.condivisa || !o.geometry.attributes.position || o.material.transparent) return
-    if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); o.updateWorldMatrix(true, false); palla.copy(o.geometry.boundingSphere).applyMatrix4(o.matrixWorld); if (palla.radius > 120 || palla.center.distanceTo(centro) > palla.radius + R) return
+  yield; const tutte = [], vicine = []; let fatti = 0; mondo.scena.traverse((o) => { if (o.isMesh && !o.isInstancedMesh && !o.isSkinnedMesh && !o.userData.condivisa && o.geometry.attributes.position && !o.material.transparent) tutte.push(o) }); yield
+  let conto = 0; for (const o of tutte) { // le palle che mancano si calcolano a passi: arrivando in paese ne mancano a centinaia, mezzo secondo di fila
+    if (conto > 40000) { conto = 0; yield } conto += 60; const g = o.geometry; if (!g.boundingSphere) { if (!g.attributes.position) continue; conto += g.attributes.position.count; g.computeBoundingSphere() }
+    o.updateWorldMatrix(true, false); palla.copy(g.boundingSphere).applyMatrix4(o.matrixWorld); if (palla.radius > 120 || palla.center.distanceTo(centro) > palla.radius + R) continue
     vicine.push(o)
-  }); yield
+  } yield
   for (const o of vicine) {
     const e = m.multiplyMatrices(inv, o.matrixWorld).elements, p = o.geometry.attributes.position, ix = o.geometry.index, n = ix ? ix.count : p.count, V = new Float32Array(9)
     for (let t = 0; t + 2 < n; t += 3) {
