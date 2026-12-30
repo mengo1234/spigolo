@@ -322,12 +322,12 @@ function lavora(m, o) {
   const spinti = m.spinti; delete m.spinti; const detto = [m.nome.padEnd(12), 'spinti', spinti ?? 0, 'via', coperchio, '+', tolti.size - coperchio, `(${pezzi.map((q) => `${q.T.length}:${q.lo.map((x) => x.toFixed(2))}/${q.hi.map((x) => x.toFixed(2))}`).join(' ')})`, '· dentro', pieni, '→', D.I.length, `triangoli (${base / 3} da fuori),`, D.P.length, 'punti · cintura', yB.toFixed(2), 'pavimento', C.yF.toFixed(2), 'cielo', C.yT.toFixed(2), 'fianco', W(yB - 0.06, zV).toFixed(2), 'fondo', zR.toFixed(2), 'luce', (AO.reduce((a, b) => a + b) / AO.length).toFixed(2), 'specchi', specchi.length].join(' ')
   // la maglia di primo piano senza coperchio
   const nI = new Uint16Array(restano.flat()); nuovo.push(BIN.subarray(o, o + testa), Buffer.from(nI.buffer), Buffer.alloc(nI.length % 2 * 2), BIN.subarray(o + lungo0, o + tot)); l0.i = nI.length; m.aperta = true
-  return { m, indice, detto, fuori: Buffer.concat(fuori.map((x) => Buffer.from(x.buffer, x.byteOffset, x.byteLength))), nuovo: Buffer.concat(nuovo) }
+  return { m, indice, detto, avanzi: tolti.size, fuori: Buffer.concat(fuori.map((x) => Buffer.from(x.buffer, x.byteOffset, x.byteLength))), nuovo: Buffer.concat(nuovo) }
 }
 const grande = (m) => m.livelli.reduce((s, q) => s + 20 * q.v + 2 * (q.i + q.i % 2), 0)
 if (!isMainThread) parentPort.postMessage(lavora(MODELLI[workerData.k], workerData.o))
 else {
   let o = 0; const L = MODELLI.map((m, k) => { const q = { k, o }; o += grande(m); return q }); if (o !== BIN.length) throw new Error('il binario non torna')
   const E = [], coda = [...L]; await Promise.all(Array.from({ length: Math.min(L.length, availableParallelism()) }, async () => { for (let q; (q = coda.shift());) await new Promise((ok, no) => new Worker(new URL(import.meta.url), { workerData: q }).on('message', (r) => { E[q.k] = r; console.log(r.detto); ok() }).on('error', no)) }))
-  const B = Buffer.concat(E.map((e) => e.fuori)); writeFileSync(f('abitacoli.bin'), B); writeFileSync(f('abitacoli.json'), JSON.stringify(E.map((e) => e.indice))); if (MODELLI.some((m) => !m.aperta)) { writeFileSync(f('macchine.bin'), Buffer.concat(E.map((e) => e.nuovo))); writeFileSync(f('macchine.json'), JSON.stringify(E.map((e) => e.m))) } console.log('in tutto', (B.length / 1024).toFixed(0), 'KB')
+  const B = Buffer.concat(E.map((e) => e.fuori)); writeFileSync(f('abitacoli.bin'), B); writeFileSync(f('abitacoli.json'), JSON.stringify(E.map((e) => e.indice))); if (MODELLI.some((m) => !m.aperta) || E.some((e) => e.avanzi)) { writeFileSync(f('macchine.bin'), Buffer.concat(E.map((e) => e.nuovo))); writeFileSync(f('macchine.json'), JSON.stringify(E.map((e) => e.m))) } console.log('in tutto', (B.length / 1024).toFixed(0), 'KB')
 }
