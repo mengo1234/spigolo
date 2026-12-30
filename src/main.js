@@ -782,4 +782,5 @@ try {
   // mentre guardi la copertina la montagna arriva; dove c'è forza da vendere si prepara già
   setTimeout(() => { scaricata ??= scaricaRacines(); scaricata.catch(() => { scaricata = null }); if (scena.nomeQualita !== 'leggera') setTimeout(() => apriRacines().catch(() => {}), 700) }, 500)
 } catch (e) { console.error(e); schermo('carica'); $('attesaT').textContent = 'Questo browser non riesce a mostrare la grafica 3D. Prova con Chrome aggiornato.' }
-if ('serviceWorker' in navigator && import.meta.env.PROD) navigator.serviceWorker.register('./sw.js?audio=' + voce.banca.ordine[0]).catch((e) => console.warn(e))
+if ('serviceWorker' in navigator && import.meta.env.PROD) navigator.serviceWorker.register('./sw.js?audio=' + voce.banca.ordine[0] + (scena?.macchina.telefono && !io.senzaRete ? '&corto=1' : '')) // sul telefono non si scarica tutto subito: src/impostazioni.js, «Senza rete»
+ .catch((e) => console.warn(e))
