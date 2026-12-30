@@ -173,19 +173,19 @@ export class Finale {
     if (n !== this.quale) { if (n && this.quale !== undefined) this.scena.salta = true; this.quale = n; this.da = t; if (n) this.accendi() }
     const s = t - this.da, P = (a, r, h) => { const x = rif.x + Math.sin(a) * r, z = rif.z + Math.cos(a) * r; pos.set(x, Math.max(y0 + h, M.altezza(x, z) + 0.28 + 0.03 * r), z) }; let zoom = 1
     if (n === 0) { // 1. ti fermi e vai in ginocchio
-      const k = sfuma(0.2, 1.8, t), a = davanti + Math.PI + (0.75 - Math.PI) * sfuma(0.4, 2.6, t), r = 4.9 - 1.9 * sfuma(0.4, 3, t); V.copy(pos); P(a, r, 1.9 - 1.18 * sfuma(0.4, 3, t)); V2.copy(pos); pos.lerpVectors(V, V2, k); V.set(rif.x, y0 + 0.95 - 0.65 * sfuma(1.2, 3.45, t), rif.z); mira.lerp(V, k)
+      const k = sfuma(0.2, 1.8, t), a = davanti + Math.PI + (0.75 - Math.PI) * sfuma(0.4, 2.6, t), r = 4.9 - (alto ? 1.9 : 1.3) * sfuma(0.4, 3, t); V.copy(pos); P(a, r, 1.9 - 1.18 * sfuma(0.4, 3, t)); V2.copy(pos); pos.lerpVectors(V, V2, k); V.set(rif.x, y0 + 0.95 - 0.65 * sfuma(1.2, 3.45, t), rif.z); mira.lerp(V, k)
     } else if (n === 1) { // 2. da vicino, bassa: la neve, il fiato nella luce
-      if (this.fitto ??= M.coperto(rif.x, rif.z) > 0.3) { P(davanti + 0.75, 3.1 - 0.08 * s, 0.9); mira.set(rif.x, y0 + 0.45, rif.z) } else { // nel bosco fitto la camera bassa finirebbe fra i rami
-      const c = this.testa(V2); const q = alto ? 0.8 : 0.5; P(this.contro + 0.42 - 0.05 * s, alto ? 4 : 3.3, 0.55); mira.set(rif.x + (c.x - rif.x) * q, Math.max(y0 + 0.2, y0 + (c.y - y0) * 0.55 + 0.08), rif.z + (c.z - rif.z) * q); if (alto) pos.x += (c.x - rif.x) * 0.6, pos.z += (c.z - rif.z) * 0.6 }
+      if (this.fitto ??= M.coperto(rif.x, rif.z) > 0.3) { P(davanti + 0.75, 3.8 - 0.08 * s, 1); mira.set(rif.x, y0 + 0.45, rif.z) } else { // nel bosco fitto la camera bassa finirebbe fra i rami
+      const c = this.testa(V2); const q = alto ? 0.8 : 0.5; P(this.contro + 0.42 - 0.05 * s, alto ? 4 : 4.2, alto ? 0.55 : 0.62); mira.set(rif.x + (c.x - rif.x) * q, Math.max(y0 + 0.2, y0 + (c.y - y0) * 0.55 + 0.08), rif.z + (c.z - rif.z) * q); if (alto) pos.x += (c.x - rif.x) * 0.6, pos.z += (c.z - rif.z) * 0.6 }
     } else if (n === 2) { // 3. dal bosco, col teleobiettivo
-      const b = this.primo(); P(this.dove ?? this.bosco(), 2.6, 0.75); if (b) { const g = this.gruppo(b); this.su ??= this.scavalca(pos, g); pos.y += this.su; mira.copy(g); zoom = this.stringi(pos.distanceTo(g), alto ? 2 : 4.6) * (1 + 0.06 * s) } else mira.set(rif.x + Math.sin(this.bosco()) * 20, y0 + 1, rif.z + Math.cos(this.bosco()) * 20)
+      const b = this.primo(); P(this.dove ?? this.bosco(), 2.6, 0.75); if (b) { const g = this.gruppo(b); this.su ??= this.scavalca(pos, g); pos.y += this.su; mira.copy(g); zoom = this.stringi(pos.distanceTo(g), alto ? 2 : 5.4) * (1 + 0.06 * s) } else mira.set(rif.x + Math.sin(this.bosco()) * 20, y0 + 1, rif.z + Math.cos(this.bosco()) * 20)
     } else if (n === 3 && this.muso(pos, mira, alto)) zoom = 1 // 4. il capobranco
     else if (n === 4 || n === 3) { // 5. da dietro chi è a terra: ti vengono addosso
-      const g = this.gruppo(this.primo()), a = Math.atan2(g.x - rif.x, g.z - rif.z); this.verso ??= a; P(this.verso + Math.PI + 0.3, alto ? 2.7 : 2.75, 0.55); mira.set(rif.x + Math.sin(this.verso) * 3, y0 + 0.5, rif.z + Math.cos(this.verso) * 3); if (alto) { const c = this.testa(V); for (const o of [pos, mira]) { o.x += (c.x - rif.x) * 1.05; o.z += (c.z - rif.z) * 1.05 } }
+      const g = this.gruppo(this.primo()), a = Math.atan2(g.x - rif.x, g.z - rif.z); this.verso ??= a; P(this.verso + Math.PI + 0.3, alto ? 2.7 : 3.2, alto ? 0.55 : 0.62); mira.set(rif.x + Math.sin(this.verso) * 3, y0 + 0.5, rif.z + Math.cos(this.verso) * 3); if (alto) { const c = this.testa(V); for (const o of [pos, mira]) { o.x += (c.x - rif.x) * 1.05; o.z += (c.z - rif.z) * 1.05 } }
     } else { // 6. il branco addosso; senza sangue lo sguardo sale alla luna e si sente soltanto
       const su = this.io.sangue === false && !this.saltato ? sfuma(.94, 1.9, s) : 0
       const sale = sfuma(.86, 2.8, s)
-      P(this.contro - 0.35 + 0.13 * s, (alto ? 4.2 : 3.1) + 2.9 * sale, 1.54 + 2.45 * sale); mira.set(rif.x + Math.sin(this.contro + Math.PI) * 6 * su, y0 + 0.45 + 5.4 * su, rif.z + Math.cos(this.contro + Math.PI) * 6 * su)
+      P(this.contro - 0.35 + 0.13 * s, (alto ? 4.2 : 3.7) + 2.9 * sale, 1.54 + 2.45 * sale); mira.set(rif.x + Math.sin(this.contro + Math.PI) * 6 * su, y0 + 0.45 + 5.4 * su, rif.z + Math.cos(this.contro + Math.PI) * 6 * su)
     }
     if (alto && n > 0) { const q = pos.distanceTo(mira) / zoom; mira.y += [0, 0.16, 0.26, 0.16, 0.2, 0.17][n] * q * (this.saltato ? 0 : 1) }
     this.zoom(zoom)
@@ -207,7 +207,7 @@ export class Finale {
   /** Il capobranco: la camera corre bassa davanti al muso. */
   muso(pos, mira, alto) {
     const M = this.mondo; this.capo ??= this.primo(); const c = this.capo; if (!c?.vivo || c.stato === 'addosso') return false; this.rottaCapo ??= c.rotta
-    this.rottaCapo += Math.atan2(Math.sin(c.rotta - this.rottaCapo), Math.cos(c.rotta - this.rottaCapo)) * 0.06; const a = this.rottaCapo + 0.42, r = alto ? 3 : 2.1, x = c.x + Math.sin(a) * r, z = c.z + Math.cos(a) * r, y = M.altezza(c.x, c.z)
+    this.rottaCapo += Math.atan2(Math.sin(c.rotta - this.rottaCapo), Math.cos(c.rotta - this.rottaCapo)) * 0.06; const a = this.rottaCapo + 0.42, r = alto ? 3 : 2.7, x = c.x + Math.sin(a) * r, z = c.z + Math.cos(a) * r, y = M.altezza(c.x, c.z)
     pos.set(x, Math.max(y + 0.46, M.altezza(x, z) + 0.3), z); mira.set(c.x + Math.sin(c.rotta) * 0.7, y + 0.66, c.z + Math.cos(c.rotta) * 0.7); return true
   }
   bosco() { if (this.B?.x === this.rif.x) return this.B.a; let a = 0, q = -1; for (let i = 0; i < 16; i++) { const w = i * Math.PI / 8; let s = 0; for (const r of [18, 26, 34]) s += this.mondo.coperto(this.rif.x + Math.sin(w) * r, this.rif.z + Math.cos(w) * r); if (s > q) { q = s; a = w } } this.B = { x: this.t > 1.85 ? this.rif.x : NaN, a }; return a }

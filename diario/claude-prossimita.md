@@ -209,3 +209,6 @@ Panca, bastoncini, posto negato, sorso e allegria: **visti nello studio** (giri 
 - Resta: chi scende di colpo da un muretto di circa 60 cm (verso 209,-1350) si abbassa ancora per meno di un secondo.
 - Caricamento sul Mac: mondo fino a sciare 83 s, scendere a piedi in paese 50 s, gente del paese 39 s.
 - «Salti» alla fermata: la prova ha nominato 26 volte chi sta salendo o viaggiando sull'autobus; da confermare con la scena `salti`.
+- **PC, 30/12 (Ultra, misura sporca: processore al 100%)**: persone 12,7 ms con le reazioni e 13,1 senza, nella stessa partita; con 6 persone entro 5 m 15,2. Valori assoluti da non usare. Caricamento: mondo 86 s, gente del paese 35 s.
+- I tre «salti» da 13 a 19 m di quella partita erano un errore della prova: ripartiva da posizioni vecchie dopo i ms. Corretta.
+- `filo` costa 0,009 ms a quadro con 64 persone. `prossimita-folla` rossa su Linux: macchina lenta il doppio, rossa anche su main.
