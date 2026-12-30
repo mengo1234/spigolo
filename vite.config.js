@@ -2,6 +2,7 @@ import { defineConfig } from 'vite'
 import { readdirSync, statSync, writeFileSync, readFileSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import { createHash } from 'node:crypto'
+import { tmpdir } from 'node:os'
 
 // Alla fine della build scrive sw.js con l'elenco dei file: dopo la prima apertura l'app funziona senza rete.
 // Le stoffe a 2048 (gente/alta) restano fuori: le chiede solo un computer, quando gli servono, e senza rete usa quelle normali.
@@ -52,4 +53,6 @@ self.addEventListener('activate',(e)=>e.waitUntil(caches.keys().then((k)=>Promis
 self.addEventListener('fetch',(e)=>{if(e.request.method!=='GET'||new URL(e.request.url).origin!==location.origin)return;e.respondWith(caches.match(e.request,{ignoreSearch:true,ignoreVary:true}).then((r)=>r||fetch(e.request).then((r)=>{if(r.ok&&(e.request.url.includes('/2k/')||e.request.url.includes('/voci/')||finiture.some(f=>e.request.url===new URL(f,self.location.href).href))){const k=r.clone();e.waitUntil(caches.open(N).then((c)=>c.put(e.request,k)))}else if(r.status===200&&corto){const f=decodeURIComponent(new URL(e.request.url).pathname.slice(new URL('./',self.location.href).pathname.length));if(tutti.includes(f)){const k=r.clone();e.waitUntil((async()=>{const b=await k.clone().arrayBuffer();if(await sha(b)===H[f])await (await caches.open(N)).put(f,k)})().catch(()=>{}))}}return r})))})
 `)
 } })
-export default defineConfig({ base: './', plugins: [offline()], worker: { format: 'es' }, build: { target: 'es2022', chunkSizeWarningLimit: 2000 }, server: { port: 5410, strictPort: true, host: '127.0.0.1' } })
+// I moduli pronti di vite stanno in node_modules, che le copie di lavoro hanno in comune: due server accesi insieme se li rifacevano a vicenda («Failed to fetch dynamically imported module»). Ognuno ha i suoi, per cartella e porta.
+const pronti = join(tmpdir(), 'spigolo-vite', createHash('sha1').update(process.cwd() + ' ' + process.argv.slice(2).join(' ')).digest('hex').slice(0, 12))
+export default defineConfig({ base: './', cacheDir: pronti, optimizeDeps: { entries: ['index.html'] /* solo il gioco: a leggere tutte le pagine delle prove l'avvio passava il minuto */ }, plugins: [offline()], worker: { format: 'es' }, build: { target: 'es2022', chunkSizeWarningLimit: 2000 }, server: { port: 5410, strictPort: true, host: '127.0.0.1' } })
