@@ -3,6 +3,8 @@
 import * as THREE from 'three'
 import { VARIANTI, cambiato } from '/prove/neve-varianti.js'
 const dormi = (ms) => new Promise((f) => setTimeout(f, ms))
+// nel gioco si cucinano solo queste: con diciannove insieme la preparazione dura tre minuti, e la pagina si è ricaricata. Le altre si provano in prove/neve-materiale.mjs
+const SOLO = ['gemella', 'ghiaccio di prima']
 const mats = new Map(), esito = {}
 const variante = (M, nome, cambia) => { const m = M.materialeNeve(), prima = m.onBeforeCompile; m.defines = { ...m.defines, ['LEVA_' + mats.size]: 1 }; m.onBeforeCompile = function (s, r) { prima.call(this, s, r); const manca = []; s.fragmentShader = cambiato(s.fragmentShader, cambia, manca); esito[nome] = manca.length ? 'NON TROVATI ' + manca.join(' | ') : 'ok' }; mats.set(nome, m); return m }
 const metti = (M, m) => { const era = M.matNeve, L = [...M.gruppoNeve.children], ord = L.map((o) => o.renderOrder); M.matNeve = m; for (const o of L) { o.material = m; o.renderOrder = -0.001 } return () => { M.matNeve = era; L.forEach((o, i) => { o.material = era; o.renderOrder = ord[i] }) } } // il materiale nuovo ha un numero più alto: senza l'ordine a mano finirebbe dopo tutte le cose piene, e costa 2-5 ms
@@ -12,7 +14,7 @@ const inFondo = (M, occhio, solo) => () => { const L = [...M.gruppoNeve.children
 
 globalThis.__preparaLeve = async (S) => {
   const M = S.ap, G = S.guardia, t0 = performance.now(), tempi = {}
-  for (const [nome, c] of Object.entries(VARIANTI)) { const torna = metti(M, variante(M, nome, c)); S.ritrae(); torna() } // tutti in fila, si cucinano insieme
+  for (const nome of SOLO) { const c = VARIANTI[nome]; const torna = metti(M, variante(M, nome, c)); S.ritrae(); torna() } // tutti in fila, si cucinano insieme
   let giri = 0; do { S.ritrae(); G.passo(4); await dormi(60); G.finisci(4) } while (!G.libera && ++giri < 1500); tempi.cottura = Math.round(performance.now() - t0); tempi.restano = G.fila.length + G.corso.length
   for (const [nome, m] of mats) { const torna = metti(M, m); let k = 0; do { S.ritrae(); G.passo(4); await dormi(30); G.finisci(4) } while (!G.libera && ++k < 200); torna(); if (k > 1) tempi[nome] = k }
   // chi si disegna fra le cose piene senza scrivere la profondità: se viene prima della neve, la neve lo cancella
