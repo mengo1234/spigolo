@@ -306,7 +306,7 @@ export function* cuciPiano(persone, livello) {
 }
 /** I triangoli del viso vanno in fondo al loro elenco: quando arriva la testa da vicino (visi-vicini.js) basta disegnarne meno. Il collo resta. Torna quanti indici restano senza il viso. */
 /** Donne e anziani vestiti: il collo scende e si stringe per entrare nella maglia. Lo fa anche la testa da vicino (visi-cuce.js), o le resta attorno un anello. */
-export const colloEntra = (f, capi) => !!f && (f.donna > .5 || !!f.vecchio) && !f.bambino && !capi.some((c) => c.n === 'busto')
+export const colloEntra = (f, capi) => !!f && !f.bambino && !capi.some((c) => c.n === 'busto')
 export function nellaMaglia(p) { if (p[1] >= 1.575) return; const k = S(1.575, 1.530, p[1]); p[1] -= .042 * k; p[0] *= 1 - .05 * k; p[2] = -.01 + (p[2] + .01) * (1 - .05 * k); if (p[2] > 0) p[2] -= .0185 * k * Math.exp(-((p[0] / .030) ** 2)) }
 /** Quanto scende (m) il collo di questa persona rispetto al modello: i bambini quattro o cinque centimetri. */
 export const colloGiu = (f) => { const p = [0, 1.522, 0]; deforma(p, f); return p[1] - 1.522 }
