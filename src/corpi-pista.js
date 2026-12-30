@@ -4,6 +4,7 @@
 // Chi è spaventato o colpito (n.azione) e ha già il suo corpo lo tiene, con le mosse di figure-azione.js; gli altri li veste corpo-vero.js. Il metodo dei punti è di quel file.
 import { propone } from './visi-vicini.js'
 import { scegliRifiniture } from './rifiniture-pista.js'
+import { primoDavanti } from './primo-vertice.js'
 import { BARBE, TAGLI, taglioPiano } from './capelli.js'
 import { DONNE_PRIMA, chiomaPista, tinteChioma } from './scelta-chioma.js'
 import { labbra } from './labbra-voce.js'
@@ -179,7 +180,7 @@ export function unoDiPista(i, C) { const P = panniPista(i), spec = abito({ i }, 
 /** I calzoni delle feste hanno il cavallo a mezza coscia: per sciare sale di una spanna, e le gambe si vedono. */
 function cavallo(g) {
   const p = g.attributes.position, chi = g.attributes.chi, S = (a, b, x) => { const u = Math.min(1, Math.max(0, (x - a) / (b - a))); return u * u * (3 - 2 * u) }
-  for (let i = 0; i < p.count; i++) { const z = chi.getX(i); if (z < K.POSTO.gambe || z >= K.POSTO.scarponi) continue; const x = p.getX(i), y = p.getY(i), h = K.RIPOSO[K.INDICE.L_Thigh][1] / 0.93; if (y > 0.44 * h && y < 0.82 * h) p.setY(i, y + 0.19 * h * Math.exp(-((x / 0.062) ** 2)) * S(0.44, 0.56, y / h) * (1 - S(0.62, 0.82, y / h))) }
+  for (let i = 0; i < p.count; i++) { const z = chi.array[i * 4]; if (z < K.POSTO.gambe || z >= K.POSTO.scarponi) continue; const x = p.getX(i), y = p.getY(i), h = K.RIPOSO[K.INDICE.L_Thigh][1] / 0.93; if (y > 0.44 * h && y < 0.82 * h) p.setY(i, y + 0.19 * h * Math.exp(-((x / 0.062) ** 2)) * S(0.44, 0.56, y / h) * (1 - S(0.62, 0.82, y / h))) }
 }
 /** Lo scollo, spicchio per spicchio: il punto più alto della giacca da quella parte. I punti buoni sono poche centinaia su settantamila: si scelgono una volta sola. */
 export function scollo(P, chi, nu) {
@@ -210,7 +211,7 @@ export function colletto(g, forma, L) {
     const p = da + r * nu + j, q = da + r * nu + (j + 1) % nu, p1 = p + nu, q1 = q + nu; orlo.set([p, q, p1, q, q1, p1], k); k += 6; t.copy(v(p)); b.copy(v(q)).sub(t); c.copy(v(p1)).sub(t); b.cross(c); for (const o of [p, q, p1, q1]) { N[(o - da) * 3] += b.x; N[(o - da) * 3 + 1] += b.y; N[(o - da) * 3 + 2] += b.z }
   }
   for (let i = 0; i < nv; i++) { const l = Math.hypot(N[i * 3], N[i * 3 + 1], N[i * 3 + 2]) || 1; for (let c = 0; c < 3; c++) D.normal[(da + i) * 4 + c] = Math.round(N[i * 3 + c] / l * 127) }
-  const idx = new (da + nv > 65535 ? Uint32Array : Uint16Array)(vecchie.reduce((n, f) => n + f[1] + giro, 0)), fasce = []; let qui = 0
+  primoDavanti(orlo, D.chi); const idx = new (da + nv > 65535 ? Uint32Array : Uint16Array)(vecchie.reduce((n, f) => n + f[1] + giro, 0)), fasce = []; let qui = 0
   for (const [inizio, n, mm] of vecchie) { idx.set(g.index.array.subarray(inizio, inizio + n), qui); idx.set(orlo, qui + n); fasce.push([qui, n + giro, mm]); qui += n + giro }
   G.setIndex(new THREE.BufferAttribute(idx, 1)); g.dispose(); return conFasce(G, fasce)
 }

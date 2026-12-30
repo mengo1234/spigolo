@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict'
 import { Guardia } from '../src/guardia.js'
 import { AvvioIphone } from '../src/avvio-iphone.js'
-import { Mesh, Texture, MeshBasicMaterial } from 'three'
+import { Camera, Mesh, Texture, MeshBasicMaterial } from 'three'
 
 const attesa = () => new Promise(si => setTimeout(si, 4))
 const tela = new EventTarget()
@@ -36,10 +36,11 @@ const figura = () => {
 }
 const inVista = Array.from({length: 17}, figura), lontane = Array.from({length: 56}, figura)
 G.pronti([...inVista, ...lontane])
+const camera = new Camera() // vera: la guardia ne guarda gli strati, come nel gioco
 const scena = { guardia: G, modo: 'casa', passo() { this.disegna() }, disegna() {
   G.viva = G.piano = true; G.ora = scena; G.finisci(4)
   const prima = disegni
-  for (const o of inVista) r.renderBufferDirect({}, scena, o.geometry, o.material, o)
+  for (const o of inVista) r.renderBufferDirect(camera, scena, o.geometry, o.material, o)
   assert(disegni - prima <= 5)
   G.viva = false; G.passo(4)
 }}
