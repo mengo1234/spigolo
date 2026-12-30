@@ -2,6 +2,7 @@
 // Solo conti, niente three.js: lo fa l'operaio (sarto.worker.js); se l'operaio non c'è, il filo principale lo fa a fettine.
 import { deforma, cartella } from './persone-corpo.js'
 import { pesiDi } from './visi-forme.js'
+import { fessura, chiudi } from './labbra-chiuse.js'
 import { PACCHETTI } from './visi-di.js'
 import { sulCorpo, orecchieSotto } from './figure-forme.js'
 import { pressioneLana } from './filamenti.js'
@@ -18,7 +19,7 @@ export const caricaForme = () => promessa ??= Promise.all([prende('gente'), pren
   const base = Object.fromEntries(Object.entries(J.base).map(([t, q]) => [t, numeri(b, q)])), ci = { ...J.ciglia, da: crudi(b, J.ciglia.da), scarto: numeri(b, J.ciglia.scarto), larg: numeri(b, J.ciglia.larg) }, NV = da, N = NV + ci.n * ci.q * 2
   // i punti doppi (cuciture della foto) hanno la stessa luce
   const B = crudi(b, J.base.tu), primo = new Uint16Array(NV), M = new Map(); for (let i = 0; i < NV; i++) { const k = B[i * 3] + ',' + B[i * 3 + 1] + ',' + B[i * 3 + 2]; if (!M.has(k)) M.set(k, i); primo[i] = M.get(k) }
-  return { J, b, C, pezzi, base, ci, NV, N, primo, spost: [G, ...PIU].flatMap(({ J, b }) => J.spost.map((q) => ({ a: crudi(b, q), k: q.s / 32767 }))) }
+  return { labbra: fessura(base.tu, pezzi[0].idx[0], primo), J, b, C, pezzi, base, ci, NV, N, primo, spost: [G, ...PIU].flatMap(({ J, b }) => J.spost.map((q) => ({ a: crudi(b, q), k: q.s / 32767 }))) }
 }).catch((e) => { promessa = null; throw e })
 
 /** come: { ricetta, testa: 'tu' | 'maestro', forma, capo: { n, lana, taglia } }. A passi. Torna { pos, nor, occhi: [6 numeri], apre }. */
@@ -26,6 +27,7 @@ export function* cuciViso(F, { ricetta, testa, forma, capo }) {
   const { J, NV, N, pezzi, ci, primo, spost } = F, folte = ricetta.ciglia ?? 1, [w, z] = pesiDi(ricetta, J.nomi), P = new Float32Array(N * 3), L = new Float32Array(NV), base = F.base[testa]; P.set(base)
   for (let i = 0; i < NV; i++) L[i] = Math.max(-1, Math.min(1, base[i * 3] / .012))
   for (let j = 0; j < w.length; j++) { if (!w[j] && !z[j]) continue; const { a, k } = spost[j], u = w[j] * k, d = z[j] * k; if (d) for (let i = 0; i < NV; i++) { const q = u + d * L[i]; P[i * 3] += a[i * 3] * q; P[i * 3 + 1] += a[i * 3 + 1] * q; P[i * 3 + 2] += a[i * 3 + 2] * q } else for (let i = 0; i < NV * 3; i++) P[i] += a[i] * u; if (j % 6 === 5) yield }
+  chiudi(P, base, primo, F.labbra, pezzi[0].v)
   const f = { ...forma, tratti: { fatto: true, ricetta } }, p = [0, 0, 0], occhi = new Float32Array(6); let apre = J.apre.base; const coperta = !['fascia', 'norvegese'].includes(capo.lana)
   const passa = () => { p[1] += 1.6; sulCorpo(p, capo.taglia || capo.n); if (capo.lana) { orecchieSotto(p, capo.lana, pressioneLana); if (coperta && p[1] > 1.72) { const t = Math.min(1, (p[1] - 1.72) / .022), k = 1 - .07 * t * t * (3 - 2 * t); p[0] *= k; p[1] = 1.70 + (p[1] - 1.70) * k; p[2] = .012 + (p[2] - .012) * k } } deforma(p, f) } // sotto il cappello il cranio rientra: non deve bucare la lana
   for (let i = 0; i < NV; i++) { p[0] = P[i * 3]; p[1] = P[i * 3 + 1]; p[2] = P[i * 3 + 2]; passa(); P[i * 3] = p[0]; P[i * 3 + 1] = p[1]; P[i * 3 + 2] = p[2]; if (i % 1500 === 1499) yield }

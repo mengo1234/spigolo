@@ -23,7 +23,7 @@ export const colCappuccio = (chioma, seme, donna) => ['lunghi', 'lisci', 'frangi
 export function tinteChioma(r, capello, { donna, vecchio, bimbo }) {
   let base = mischia(capello, .90 + .22 * r(), .97 + .06 * r()); const buio = Math.max(base >> 16, base >> 8 & 255, base & 255); if (buio < 72) base = verso(base, 0x503827, .85 * (1 - buio / 110)) // il nero vero al sole è un bruno scurissimo: se no le ciocche si perdono
   const luce = Math.max(base >> 16, base >> 8 & 255, base & 255), x = r()
-  if (vecchio && luce > 90) return [base, verso(mischia(base, .72), 0x3a332d, .35 * r()), mischia(base, 1.08)]
+  if (vecchio && luce > 90) { if (luce > 150 && !donna) base = mischia(base, 150 / luce + .10 * r()) /* al sole il bianco pieno brucia: i capelli bianchi veri rimandano meno di metà della luce */; return [base, verso(mischia(base, .70), 0x3a332d, .35 * r()), mischia(base, 1.08)] }
   const forte = donna && !bimbo && x < .24 ? .34 + .22 * r() : bimbo ? .16 : .06 + .14 * r() // qualcuna le mèches se le fa
   return [base, mischia(base, luce > 130 ? .64 : .80, 1.02), verso(base, luce > 130 ? 0xdccba6 : luce < 72 ? 0x8a6242 : 0xb98a55, luce < 72 ? forte + .12 : forte)]
 }
