@@ -14,7 +14,7 @@ const OMBRA = 3
 
 /** Prima la forma, poi il colore: ogni parte si disegna una volta senza colore, che non costa quasi niente, e poi si colora solo quello che si vede davvero, dal più vicino in là. L'immagine è la stessa.
  *  `su`: acceso; `sempre`: solo per le prove, anche se la parte ha addosso un altro materiale. */
-export const FORME = { su: true, sempre: false, colori: true /* il materiale leggero, qui sotto */ }
+export const FORME = { su: true, sempre: false, colori: true /* il materiale leggero, qui sotto */, presto: 0.65 /* quanto prima passano le copie leggere: così l'errore è un punto di schermo a 1080 righe, con 1 era poco più di mezzo */ }
 const PRIMA = -5, POI = -4 // dopo il cielo (−10), prima di tutto il resto: anche la neve che sta dietro le case non si colora
 const sagoma = new THREE.MeshBasicMaterial({ colorWrite: false, fog: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 2 }) // un pelo più in là: la forma vera ci passa sempre davanti
 sagoma.name = 'krampus-sagoma'; sagoma.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float strato;').replace('#include <project_vertex>', '#include <project_vertex>\nif(strato>7.5&&strato<8.5) gl_Position=vec4(2.,2.,2.,1.);') } // i teli si muovono al vento: quelli no
@@ -65,7 +65,7 @@ export function* snellisci(R) {
       if (vesti.colori !== FORME.colori) { vesti.colori = FORME.colori; for (const m of vesti.keys()) vesti_(m) }
       for (const s of L) {
         const d = this.lontano(s, a, b), D = s.dentro ? DENTRO : DA; if (s.minuzia) s.m.visible = !chiuso && d < (s.dentro ? 6 : MINUZIE) + (s.m.visible ? 1 : 0); else s.m.visible = !s.dentro || (!chiuso && d < BUIO + (s.m.visible ? 2 : 0)); s.d = d; s.m.renderOrder = FORME.su ? POI + Math.min(d, 900) / 1000 : 0; if (!s.m.visible) continue
-        let i = 0; for (let j = 0; j < D.length; j++) if (d > D[j] - (s.i > j ? 1 + j : 0)) i = j + 1; if (chiuso) i = Math.max(i, d > 11 ? 4 : 3); i = s.m.children.length ? 0 /* aperta da un botto (breccia.js attacca qui i bordi del buco): le copie leggere il buco non ce l'hanno */ : Math.min(i, s.V.length - 1); if (i !== s.i) { s.i = i; s.h.setDrawRange(...s.V[i]) }
+        let i = 0; for (let j = 0; j < D.length; j++) if (d > D[j] * FORME.presto - (s.i > j ? (1 + j) * FORME.presto : 0)) i = j + 1; if (chiuso) i = Math.max(i, d > 11 ? 4 : 3); i = s.m.children.length ? 0 /* aperta da un botto (breccia.js attacca qui i bordi del buco): le copie leggere il buco non ce l'hanno */ : Math.min(i, s.V.length - 1); if (i !== s.i) { s.i = i; s.h.setDrawRange(...s.V[i]) }
       }
       for (const G of gruppi) { let i = 9; let d = 900; for (const s of G.L) { if (s.i < i) i = s.i; if (s.d < d) d = s.d } G.m.renderOrder = FORME.su ? POI + d / 1000 : 0; const insieme = i >= INTERA; if (insieme && i - INTERA !== G.i) { G.i = i - INTERA; G.h.setDrawRange(...G.V[G.i]) } G.m.visible = insieme; if (insieme) for (const s of G.L) s.m.visible = false }
     },
