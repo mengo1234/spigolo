@@ -146,7 +146,7 @@ function abito(n, P, C) {
   s.scala *= C.bimbo ? 1 : 0.96
   s.capi = [...s.capi.filter((c) => c.n.startsWith('testa') || c.n === 'sopracciglia' || BARBE.includes(c.n)), { n: piuma ? 'piumino' : 'giacca', posto: S.sopra, disegno: piuma ? D.trapunta : D.liscio }, { n: 'calzoni', posto: S.gambe, disegno: D.liscio, stringi: [0.82, 0.87, -0.026], cima: 0.95, gamba }, { n: 'guanti', posto: S.guanti, disegno: D.liscio }, calzaturaPista(s.forma, s.scala, C.bimbo ? .73 : 1, C.tavola)]
   if (C.bimbo && !C.berretto) for (const c of s.capi) if (c.n.startsWith('testa')) c.lana = 'casco' // il cranio dei bambini arriva a filo del guscio: rientra come sotto un berretto, se no in cima usciva di 2-4 mm (visi-cuce.js)
-  s.capi.push({ n: chioma ?? 'sottoCasco', posto: S.capelli, disegno: D.ciocche, testa: s.capi.some((c) => c.n === 'testa_maestro') ? 'maestro' : 'tu', seme: n.i % 6, ...(chioma && { ...s.pettine, ...(DONNE_PRIMA && C.bimbo && n.i % 2 && { prima: 1 }), seme: n.i % 6, lana: C.berretto ? 'berretto' : 'casco' }), ...(chioma === 'coda' && { cala: 1 }) }) // sotto il casco escono comunque la nuca e le basette
+  s.capi.push({ n: chioma ?? 'sottoCasco', posto: S.capelli, disegno: D.ciocche, testa: s.capi.some((c) => c.n === 'testa_maestro') ? 'maestro' : 'tu', seme: n.i % 6, ...(chioma && { ...s.pettine, ...(DONNE_PRIMA && C.bimbo && n.i % 2 && { prima: 2 }), seme: n.i % 6, lana: C.berretto ? 'berretto' : 'casco' }), ...(chioma === 'coda' && { cala: 1 }) }) // sotto il casco escono comunque la nuca e le basette
   if (C.bimbo && !C.berretto && C.maschera === 'giu') { s.sottoMaschera = s.capi.filter((c) => c.n === 'sopracciglia'); s.capi = s.capi.filter((c) => c.n !== 'sopracciglia') } // la testa di un bambino riempie la maschera: i peli delle sopracciglia bucavano la lente. Tornano se perde il casco (capo-scoperto.js)
   if (C.bimbo) s.chioma = chioma ?? s.chioma
   if (!C.zaino && !C.capelli && !(C.bimbo && chioma) && n.i % 3 !== 1) s.capi.push({ n: 'cappuccio', posto: S.cappuccio, disegno: piuma ? D.trapunta : D.liscio })
@@ -179,7 +179,7 @@ export function unoDiPista(i, C) { const P = panniPista(i), spec = abito({ i }, 
 /** I calzoni delle feste hanno il cavallo a mezza coscia: per sciare sale di una spanna, e le gambe si vedono. */
 function cavallo(g) {
   const p = g.attributes.position, chi = g.attributes.chi, S = (a, b, x) => { const u = Math.min(1, Math.max(0, (x - a) / (b - a))); return u * u * (3 - 2 * u) }
-  for (let i = 0; i < p.count; i++) { const z = chi.getX(i); if (z < K.POSTO.gambe || z >= K.POSTO.scarponi) continue; const x = p.getX(i), y = p.getY(i), h = K.RIPOSO[K.INDICE.L_Thigh][1] / 0.93; if (y > 0.44 * h && y < 0.82 * h) p.setY(i, y + 0.19 * h * Math.exp(-((x / 0.062) ** 2)) * S(0.44, 0.56, y / h) * (1 - S(0.62, 0.82, y / h))) }
+  for (let i = 0; i < p.count; i++) { const z = chi.array[i * 4]; if (z < K.POSTO.gambe || z >= K.POSTO.scarponi) continue; const x = p.getX(i), y = p.getY(i), h = K.RIPOSO[K.INDICE.L_Thigh][1] / 0.93; if (y > 0.44 * h && y < 0.82 * h) p.setY(i, y + 0.19 * h * Math.exp(-((x / 0.062) ** 2)) * S(0.44, 0.56, y / h) * (1 - S(0.62, 0.82, y / h))) }
 }
 /** Lo scollo, spicchio per spicchio: il punto più alto della giacca da quella parte. I punti buoni sono poche centinaia su settantamila: si scelgono una volta sola. */
 export function scollo(P, chi, nu) {
