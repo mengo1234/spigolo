@@ -156,6 +156,8 @@ export function modello(id, v = 0) {
   const G = new THREE.Group(), U = G.userData, metti = (g, m = pieno(), dove = G) => { if (!g) return null; const o = new THREE.Mesh(g, m); o.castShadow = o.receiveShadow = true; if (m.userData.occhio) o.onBeforeRender = occhio; dove.add(o); return o }
   U.id = id; U.variante = v; U.cala = f.cala; if (f.prese) U.prese = f.prese; if (f.tenuta) U.tenuta = f.tenuta; U.corpo = metti(f.p); U.boccone = metti(f.b); U.accanto = metti(f.a); U.fette = f.f?.map((g) => metti(g)); U.tagli = f.t?.map((k) => { const due = k.che === 5, o = metti(k.g, consumabile(due ? { ...k, faccia: 'fuori' } : k)); o.userData.taglio = k; if (due) { const d = metti(k.g, consumabile({ ...k, faccia: 'dentro', piano: o.material.userData.piano }), o); d.castShadow = false; d.onBeforeRender = soloTagliato; d.onAfterRender = tuttaIntera } return o })
   if (f.l) { U.liquido = metti(f.l, consumabile({ che: f.liquido.che ?? 0, dentro: f.liquido.sopra, r: f.liquido.r, seme: f.liquido.seme })); U.liquido.userData.liquido = { ...f.liquido, h: f.liquido.y1 }; if (f.g) { U.galla = new THREE.Group(); G.add(U.galla); metti(f.g, pieno(), U.galla) } riempi(G, 1) }
+  // Prima quello che sta davanti: la scheda non calcola la ciotola dove poi la coprono canederli e brodo.
+  if (U.tagli && U.liquido) { for (const o of U.tagli) o.renderOrder = -3; U.liquido.renderOrder = -2; if (U.corpo) U.corpo.renderOrder = -1 }
   if (f.v) { const g = new THREE.Mesh(f.v, vetro()); g.renderOrder = 3; G.add(g) } return G
 }
 /** Quanto è pieno un bicchiere, 0..1. Il pelo resta orizzontale da solo, comunque lo si pieghi; quello che galleggia scende con lui. */
@@ -167,7 +169,7 @@ export function riempi(G, v) {
 /** Di quanto bisogna piegare il bicchiere (radianti) perché quello che resta arrivi all'orlo. orlo: [altezza, raggio]. */
 export const versaDi = (G, [H, R]) => { const L = G.userData.liquido?.userData.liquido; return L ? Math.min(1.42, Math.atan2(H - L.h, R)) : 0 }
 /** Quanto si è mangiato, 0..1: una cosa sola o più pezzi, uno dopo l'altro. */
-export function morsicato(G, k) { const T = G.userData.tagli; if (!T) return; T.forEach((o, i) => { const q = Math.min(1, Math.max(0, k * T.length - i)), c = o.userData.taglio; o.material.userData.piano.value.set(...c.asse, q > 0 ? c.da + (c.a - c.da) * q : 9); o.visible = q < 0.999 }); if (G.userData.cala) riempi(G, 1 - G.userData.cala * Math.min(1, k)) }
+export function morsicato(G, k) { const T = G.userData.tagli; if (!T) return; T.forEach((o, i) => { const q = Math.min(1, Math.max(0, k * T.length - i)), c = o.userData.taglio; o.material.userData.piano.value.set(...c.asse, q > 0 ? c.da + (c.a - c.da) * q : 9); o.visible = q < 0.999; if (c.che === 5) o.castShadow = q <= 0 /* la metà già mangiata faceva ancora ombra sul taglio */ }); if (G.userData.cala) riempi(G, 1 - G.userData.cala * Math.min(1, k)) }
 /** I quattro stati di chi mangia, detti per nome. */
 export const STATI = { intero: 0, meta: 0.5, quasi: 0.85, avanzi: 1 }
 export const stato = (G, nome) => morsicato(G, STATI[nome] ?? 0)
