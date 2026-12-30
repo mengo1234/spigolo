@@ -21,7 +21,7 @@ const lerp = (a, b, k) => a + (b - a) * k, caso = (n) => { let h = Math.imul(Mat
 // a vestirsi sul palco come prima, senza abbandonare il posto.
 const copioneFisso = d => d.recita && d.fa !== 'dj'
 /** Chi gira per il paese segue un copione, ma il cappuccio se lo tira su lo stesso: quando ha le mani libere e non è in mezzo a una scenetta. */
-const delPaese = (p) => p.gruppo.nome === 'paese', disturba = (p) => !!p.m.storia || p.saluta > 0 || p.cose.some((q) => !q.via && 'LRX'.includes(q.lato))
+const delPaese = (p) => p.gruppo.nome === 'paese', disturba = (p) => !!p.m.storia || p.saluta > 0
 
 /** Aggiunge al vestiario il giubbotto da mettersi se nevica: finché non serve non si disegna. Da chiamare prima di tinteggiare e cucire. */
 export function preparaGiubbotto(spec, seme, d = {}) {
@@ -148,11 +148,12 @@ export class AlRiparo {
   }
   /** Con tutte e due le mani occupate: la posata da appoggiare sul tavolo prima del gesto, `false` se non c'è dove posare, `null` se una mano è già libera. */
   daPosare(p) {
+    if (copioneFisso(p.d)) return this.libere(p, 1) ? null : false
     const m = p.cose.filter((q) => !q.via && (q.lato === 'L' || q.lato === 'R' || q.lato === 'X' && q.tipo !== 'coperta' && q.tipo !== 'boccone')); if (!m.some((q) => q.lato === 'X') && m.length < 2) return null
     const L = m.filter((q) => POSATE.includes(q.tipo)); return p.d.fa === 'siede' && L.length ? L.find((q) => (q.lato === 'R' ? 1 : 0) === (p.seme & 1)) ?? L[0] : false
   }
   /** Le mani che non reggono niente. */
-  libere(p, quante = 0) { const o = [true, true]; for (const q of p.cose) if (!q.via && (q.lato === 'L' || q.lato === 'R')) o[q.lato === 'R' ? 1 : 0] = false; else if (!q.via && q.lato === 'X') o[0] = o[1] = false; if (!FERMI.includes(p.d.fa)) return quante ? false : [false, false]; return quante ? (o[0] ? 1 : 0) + (o[1] ? 1 : 0) >= quante : o }
+  libere(p, quante = 0) { const o = [true, true]; if (copioneFisso(p.d)) { for (const q of p.cose) if (q.via) continue; else if (q.lato === 'L' || q.lato === 'R') o[q.lato === 'R' ? 1 : 0] = false; else if (q.lato === 'X' && q.tipo === 'scio') o[1] = false /* gli sci in spalla li tiene la destra */; else if (q.lato === 'X' && q.h.visto) o[0] = o[1] = false } else for (const q of p.cose) if (!q.via && (q.lato === 'L' || q.lato === 'R')) o[q.lato === 'R' ? 1 : 0] = false; else if (!q.via && q.lato === 'X') o[0] = o[1] = false; if (!FERMI.includes(p.d.fa)) return quante ? false : [false, false]; return quante ? (o[0] ? 1 : 0) + (o[1] ? 1 : 0) >= quante : o }
   /** Dopo l'azione della persona: il gesto passa sopra a quello che stava facendo con le mani. */
   gesto(p, dt) {
     const c = p.cop, O = p.corpo.posa._orli; if (!c) return; this.stacca(p, O)

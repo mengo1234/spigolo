@@ -7,8 +7,12 @@
 - `prove/cappucci-giacca.mjs` era rossa su main: ora è verde coi limiti di prima (punte a 97,7 mm su 100, sagoma 9,1 su 10).
 - Foto: su Linux con `strumenti/giro-nuvola.sh cappucci linux:giu="bash prove/spigolo-cappucci.sh giu"`. Istruzioni della simulazione in `strumenti/gente/cappuccio/LEGGIMI.md`.
 
+- 30 dicembre: la stoffa era rovesciata (il diritto stava dentro): da lì le ombre strappate. Raddrizzata, e la prova adesso lo controlla. Alzato si chiude attorno al colletto con la cima tonda; giù non ha più ali né cornetti; mentre sale le punte vanno dritte, senza strappi, e i ricci non bucano. Cordino con occhiello e fermacorda, fodera di un altro tono.
+- In paese quasi nessuno si copriva, perché chi segue un copione era escluso. Adesso con neve e vento si coprono anche loro: solo adulti, a mani libere, fuori dalle scenette.
+- Visto nello studio: giù, su, gesto. Visto in partita (Linux, qualità alta): giù col sole, su con la neve posata sopra. Prova: `bash prove/spigolo-cappucci.sh gioco`.
+- Triangoli: 7862 da vicino (erano 7616), 536 a media distanza (504).
+
 ## Resta
-- Felpa e giaccone sono pronti ma nessun vestito li usa ancora: aspettano le tute su main.
-- Cordini coi fermacorda e fodera di un altro tono: aspettano la chat della fluidità, che lavora sullo stesso materiale.
+- Felpa e giaccone sono pronti ma nessun vestito li usa ancora.
 - Gli escursionisti dei sentieri possono avere insieme cappuccio e zaino: da guardare. Tutti gli altri mai.
-- Millisecondi da misurare sul PC.
+- Millisecondi sul PC: `node prove/cappucci-studio.mjs costo dopo uomo donna piumino` (senza cappuccio, giù, su).
