@@ -38,16 +38,5 @@ PEZZI.secca = async () => { // sei foto e via
   accanto(18, 0.2, 0.4); { const y = M.altezza(20, 0); F.metti(0, 1, s(V(21.6, y + 1.2, -3.9), V(19.7, y + 0.7, 0), 38, 3), 'i piccoli e una persona'); const h = osso(L[0], 2).add(V(0, 0.08, 0)); F.metti(1, 1, s(h.clone().add(V(0.62, 0.05, -1.0)), h, 28, 0.7), 'il musetto') } tu.gruppo.visible = false
   { const luce = buio(); sta(L[0], 'fermo', 0, 1); sta(L[1], 'corre', 1, 1); const q = V(20.2, M.altezza(20, 0) + 0.55, 0.1); F.metti(2, 1, s(q.clone().add(V(1.2, 0.4, -2.7)), q, 36, 2), 'di notte'); luce() } for (const C of [G, ...L]) C.butta(); return conta()
 }
-/** Con e senza il passaggio di sola profondità: la foto deve restare la stessa, i millisecondi no. */
-const pari = async (nome, casi) => {
-  const F = new Foglio(nome, casi.length, 3, W, H), o = {}
-  for (const [i, [n, fondi, cose, da, a, fov]] of casi.entries()) {
-    const D = [false, true].map((si, j) => { for (const f of fondi) f.visible = si; const t = scatto(da, a, { w: W, h: H, fov, raggio: 6, centro: a }), c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(t, 0, 0); F.metti(i, j, c, `${n}, ${si ? 'adesso' : 'prima'}`); return x.getImageData(0, 0, W, H) })
-    let diversi = 0, forte = 0; const Z = new ImageData(W, H); for (let q = 0; q < D[0].data.length; q += 4) { const d = Math.max(...[0, 1, 2].map((k) => Math.abs(D[0].data[q + k] - D[1].data[q + k]))); if (d > 6) diversi++; if (d > 40) forte++; Z.data.set([d * 4, d * 4, d * 4, 255], q) }
-    const c = document.createElement('canvas'); c.width = W; c.height = H; c.getContext('2d').putImageData(Z, 0, 0); F.metti(i, 2, c, 'differenza per 4'); const T = []; for (const si of [false, true]) { for (const f of fondi) f.visible = si; T.push((await peso(cose, da, a, { fov: 60, giri: 30 })).pesa) }
-    o[n] = { diversi: +(100 * diversi / W / H).toFixed(2), forti: +(100 * forte / W / H).toFixed(3), prima: T[0], adesso: T[1] }
-  } return o
-}
-PEZZI.pari = async () => { const C = await metti(1, 1.12, 0, 0, 2.5); sta(C, 'fermo', 0); const o = {}; for (const m of [3, 8]) { C.lontano(m); Object.assign(o, await pari('yeti-pari-' + m, [[`adulto a ${m} m`, C.fondi, [C.g], V(0.3 * m, 1.8, -m), V(0, 1.6, 0), 50]])) } C.butta(); return o }
 PEZZI.ms = async () => { const o = {}, C = await metti(1, 1.12, 0, 0, 2.5); sta(C, 'fermo', 0); for (const [n, m] of [['adulto a 3 m', 3], ['adulto a 8 m', 8], ['adulto a 25 m', 25]]) { C.lontano(m); o[n] = await peso([C.g], V(0.3 * m, 1.8, -m), V(0, 1.6, 0)) } C.butta(); const L = [await metti(0, 0.40, 0, 0, 2.5), await metti(0, 0.36, 1.2, 0.5, 2.2), await metti(0, 0.33, -1.1, 0.4, 2.9)]; for (const [n, m] of [['tre piccoli a 3 m', 3], ['tre piccoli a 8 m', 8]]) { L.forEach((c) => { sta(c, 'fermo', 0, 0, 5); c.lontano(m * 1.6) }); o[n] = await peso(L.map((c) => c.g), V(0, 1.2, -m), V(0, 0.5, 0)) } L.forEach((c) => c.butta()); return o }
 window.pronto = true

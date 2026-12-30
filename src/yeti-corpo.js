@@ -3,7 +3,7 @@
 import * as THREE from 'three'
 import { QUANTI } from './animali-disegno.js'
 import { LUCE } from './luce.js'
-import { materiale, primaIlFondo } from './mammut.js'
+import { materiale } from './mammut.js'
 import { AV, BACINO, BR, BUSTO, CIGLIA, COS, GAM, MAND, MANO, misureYeti, PALP, PIEDE, scolpisciYeti, TESTA } from './yeti-forma.js'
 
 const limita = (v, a, b) => Math.min(b, Math.max(a, v)), PI = Math.PI
@@ -34,11 +34,11 @@ export class CorpoYeti {
   }
   vesti(F) {
     const gu = this.gu = new THREE.InstancedBufferGeometry(); for (const [n, a] of Object.entries(F.rada.attributes)) gu.setAttribute(n, a); gu.setIndex(F.rada.index); this.h = new THREE.InstancedBufferAttribute(new Float32Array(this.max), 1); gu.setAttribute('guscio', this.h); gu.instanceCount = 0
-    this.maglie = [F.pelle, gu, F.ciocche, F.duro].map((g, i) => { const m = new THREE.SkinnedMesh(g, materiale(i, this.U)); m.frustumCulled = false; m.castShadow = i !== 1; m.receiveShadow = true; m.userData.senzaPiede = true; this.dentro.add(m); m.bind(this.sk, new THREE.Matrix4()); return m }); this.gusci = this.maglie[1]; this.gusci.renderOrder = -1; this.fondi = [1, 2].map((i) => primaIlFondo(this.maglie[i], i, this.U, this.sk, new THREE.Matrix4())); this.quanti = -1; this.lontano(this.dist ?? 5)
+    this.maglie = [F.pelle, gu, F.ciocche, F.duro].map((g, i) => { const m = new THREE.SkinnedMesh(g, materiale(i, this.U)); m.frustumCulled = false; m.castShadow = i !== 1; m.receiveShadow = true; m.userData.senzaPiede = true; this.dentro.add(m); m.bind(this.sk, new THREE.Matrix4()); return m }); this.gusci = this.maglie[1]; this.gusci.renderOrder = -1; this.quanti = -1; this.lontano(this.dist ?? 5)
   }
   /** Quanti strati di pelo, da fuori in dentro (quelli coperti non si calcolano): tanti da vicino, nessuno da lontano (restano pelle e ciocche). */
   lontano(dist) { this.dist = dist; if (!this.gu) return; const n = dist > 60 ? 0 : Math.round(Math.min(this.max, QUANTI.gusci) * limita(1.25 - dist / 45, 0.3, 1)); if (n === this.quanti) return; this.quanti = n; this.gu.instanceCount = n; this.gusci.visible = n > 0; for (let i = 0; i < n; i++) this.h.setX(i, (n - i) / n); this.h.needsUpdate = true }
-  butta() { this.morto = true; this.g.removeFromParent(); for (const m of [...this.maglie, ...(this.fondi ?? [])]) m.material.dispose(); this.gu?.dispose(); this.sk.dispose(); this.brace.dispose() }
+  butta() { this.morto = true; this.g.removeFromParent(); for (const m of this.maglie) m.material.dispose(); this.gu?.dispose(); this.sk.dispose(); this.brace.dispose() }
   r(i, x = 0, y = 0, z = 0) { const B = this.B; B[i * 3] = x; B[i * 3 + 1] = y; B[i * 3 + 2] = z }
   /** Le pose. k: a che punto è (0–1) per i gesti, la fase per le andature; e: da che parte (−1, 1). */
   posa(nome, k = 0, e = 1, t = 0) {
