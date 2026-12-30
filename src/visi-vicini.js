@@ -86,13 +86,13 @@ const COLORE = /* glsl */`
     float labbro = smoothstep(.25, .6, mc(q, vec2(0., -.066), vec2(.028, .0115))), bar = max(vB.z * a3.z, a3.w * vE.y * step(q.y, -.01)) * (1. - labbro);
     diffuseColor.rgb = mix(diffuseColor.rgb, min(diffuseColor.rgb * .72, mix(diffuseColor.rgb * .55, a2.rgb * 1.1, smoothstep(.15, .9, bar))), min(.9, bar * .95)); // sotto le ciocche la pelle è già scura
     diffuseColor.rgb = mix(diffuseColor.rgb, min(diffuseColor.rgb * .78, mix(a2.rgb, diffuseColor.rgb * .5, .45)), vE.y * step(-.01, q.y) * a7.z); // l'ombra dei peli delle sopracciglia. È un'ombra: coi peli bianchi non schiarisce mai la pelle
-    float capp = step(1.5, a2.w), cute = smoothstep(.45, 1., mix(vB.x, vB.y, a7.w)), sotto = capp * smoothstep(.045, .020, vR.z) * smoothstep(.018, .030, q.y + .9 * max(0., .010 - vR.z)); // col cappello la tempia e la nuca fra bordo e ciocche sono capelli, mai pelle nuda
+    float capp = step(1.5, a2.w), cute = smoothstep(.45, 1., mix(vB.x, vB.y, a7.w)), sotto = max(capp, .85 * a7.w * step(.01, a2.w)) /* agli uomini anche senza cappello: sopra e dietro l'orecchio le ciocche non arrivano, e restava un buco di pelle */ * smoothstep(.045, .020, vR.z) * smoothstep(.018, .030, q.y + .9 * max(0., .010 - vR.z)); // col cappello la tempia e la nuca fra bordo e ciocche sono capelli, mai pelle nuda
     gFronte = step(.01, a2.w) * (1. - capp) * smoothstep(.034, .062, q.y + .016 * smoothstep(.030, .062, q.x)) * smoothstep(-.02, .03, vR.z); // l'ombra morbida dei capelli sulla fronte
     gRad = cute * max((a2.w - 2. * capp) * smoothstep(.030, .075, q.y + .5 * max(0., .02 - vR.z)), sotto * .95); // sulle tempie i tagli sono tanti: lì il bordo dipinto non c'è
      diffuseColor.rgb = mix(diffuseColor.rgb, a2.rgb * mix(.8, .50 + .50 * mix(.5, cs(vec2(floor(atan(vR.x, vR.z - .012) * 110.), 3.)), fine), sotto), gRad);
     diffuseColor.rgb = mix(diffuseColor.rgb, pe * vec3(.92, .62, .56), vE.z * .42); { float rad = gRad; ${sua(PEZZI.colore)} } // l'orlo umido della palpebra, non arrossato
     diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.10, .018, .014), vE.w); gDentro = 1. - vE.w; gRuv = .5; }
-  else if (vCh < 1.5) { vec3 c = texture(iridiT, vec3(vUv_(vU), a3.x)).rgb; float s = max(c.r, max(c.g, c.b)), sat = (s - min(c.r, min(c.g, c.b))) / max(.02, s); c *= mix(1., a3.y, smoothstep(.62, .40, s)); diffuseColor.rgb = c * mix(.26, 1., vE.x) * vec3(.57, .535, .505); gRuv = .12; gSpec = 1.; }
+  else if (vCh < 1.5) { vec3 c = texture(iridiT, vec3(vUv_(vU), a3.x)).rgb; float s = max(c.r, max(c.g, c.b)), sat = (s - min(c.r, min(c.g, c.b))) / max(.02, s); { vec3 ti = pow(mod(floor(vec3(a3.y / 65536., a3.y / 256., a3.y) + .001), 256.) / 255., vec3(2.2)); float l = dot(ti, vec3(.3, .55, .15)); c = mix(c, ti * clamp(l * .5, .045, .10) / max(l, .001) * dot(c, vec3(.3, .55, .15)) * (a3.x < .5 ? 11. : a3.x < 1.5 ? 7.5 : 9.), smoothstep(.62, .40, s)); } /* il disegno è della foto, il colore è la tinta 57 della persona: la stessa che legge il viso cucito */ diffuseColor.rgb = c * mix(.26, 1., vE.x) * vec3(.57, .535, .505); gRuv = .12; gSpec = 1.; }
   else if (vCh < 2.5) { float f = smoothstep(eS.z - .035, eS.z - .006, vR.z); gAO = mix(.25, 1., f); diffuseColor.rgb = vec3(.70, .61, .47) * mix(.35, 1., gAO); gRuv = .22; }
   else if (vCh < 4.5) { float f = smoothstep(eS.z - .035, eS.z - .006, vR.z); gAO = mix(.2, 1., f); diffuseColor.rgb = vec3(.41, .115, .095) * mix(.35, 1., gAO); gRuv = .25; }
   else { diffuseColor.rgb = vec3(.014, .010, .008); gRuv = .8; gSpec = .2; } }
@@ -194,11 +194,11 @@ class Testa {
       lentiggini: scura ? 0 : v5?.[1] ?? 0, lucido: 1, // lucido: 0 opaca, 1 com'è, 2 lustra
       labbra: bimbo ? .05 : donna ? .28 + .45 * (seme % 5) / 5 : .05, trucco: donna && !bimbo ? v5?.[2] ?? 0 : 0, rossetto: (v5?.[3] ?? 0) * 4, // labbra: quanto rosso resta della foto; trucco 0..1 e quale rossetto (1, 2, 3)
       sopracciglia: .34, capelli: ca, radice: spec.chioma && spec.chioma !== 'corona' ? .75 : 0, uomo: donna || bimbo ? 0 : 1, // ombra sotto le sopracciglia, colore e forza dell'attaccatura dipinta, attaccatura da uomo
-      iride: br ? 'nocciola' : ir1 > ir2 ? 'verde' : 'azzurro', luceIride: br ? lim((ir0 + ir1) * 2.2, .35, 1.05) : 1, barba: Math.max(num(P.viso)?.[2] ?? 0, 0), baffi: Math.max(num(P.viso)?.[3] ?? 0, 0),
+      iride: br ? 'nocciola' : ir1 > ir2 ? 'verde' : 'azzurro', barba: Math.max(num(P.viso)?.[2] ?? 0, 0), baffi: Math.max(num(P.viso)?.[3] ?? 0, 0),
       riposo: { sorriso: .30, stretta: -.10, chiudi: .07, stupore: 0 }, // il viso fermo: angoli della bocca su, labbra chiuse (stretta negativa), palpebre
     }
     DI[R.di]?.pelle?.(spec, a, seme); this.a = a; const foto = (n) => Math.max(0, FOTO.indexOf(n))
-    D.set([foto(a.foto[0]), a.eta, ...a.pelle, a.lentiggini, ...a.capelli, a.radice + (spec.lana ? 2 : 0), Math.max(0, IRIDI.indexOf(a.iride)), a.luceIride, a.barba, a.baffi, occhi[0], occhi[1], occhi[2], a.sole, occhi[3], occhi[4], occhi[5], a.freddo, apre, a.trucco, a.labbra, seme, K.colloGiu(spec.forma), a.rossetto, a.sopracciglia, a.uomo], o + 2)
+    D.set([foto(a.foto[0]), a.eta, ...a.pelle, a.lentiggini, ...a.capelli, a.radice + (spec.lana ? 2 : 0), Math.max(0, IRIDI.indexOf(a.iride)), ir, a.barba, a.baffi, occhi[0], occhi[1], occhi[2], a.sole, occhi[3], occhi[4], occhi[5], a.freddo, apre, a.trucco, a.labbra, seme, K.colloGiu(spec.forma), a.rossetto, a.sopracciglia, a.uomo], o + 2)
     D[o + 45] = foto(a.foto[1]); D[o + 46] = a.lucido; D[o + 47] = spec.capi.some((c) => /^(giacca|piumino|tuta)/.test(c.n)) ? 1 : 0; D.fill(0, o + 48, o + 52); D.set([a.freddo * 1.35, (a.orecchie ?? a.freddo) * 1.3, a.pori, a.macchie], o + 52); AD.pelleAdulti(D, o + 48, spec); this.pronta = true; this.tempi.cucita = performance.now(); maglia.add(this.o)
   }
   /** Le mosse del viso, dalla posa. */
