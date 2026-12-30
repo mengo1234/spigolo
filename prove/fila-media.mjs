@@ -29,4 +29,16 @@ for (let squadra = 3; squadra < 19; squadra++) for (let k = 0; k < posti.length;
   for (const y of suola) assert(y > .05 && y < .32, 'caviglia a ' + y)
 }
 console.log(gente, 'persone,', chi.size, 'diverse; velocità più alta', peggio.toFixed(2), 'm/s', dove); assert(chi.size > gente * .8); assert(peggio < 9)
-G.svuota(); console.log('fila media: verde'); process.exit()
+// chi cammina (l'addetto, chi entra in cabina con gli sci in spalla) e chi sta fermo in stazione
+const { camminante, fermi, Segue, SEGUITE } = await import('../src/gente-impianti.js'), { ALTRI } = await import('../src/gente-media.js'), { Scene, Mesh } = await import('three'); G.svuota(); assert.equal(ALTRI.size, 0)
+const scena = new Scene(), passo = new Mesh(); passo.morphTargetInfluences = [0, 0, 0, 0, 0, 0, 0]; scena.add(passo); const base = new Group(), maglia = new Mesh(); base.position.set(3, 1, 4); base.add(maglia); scena.add(base); scena.updateMatrixWorld(true)
+new Segue(scena, [camminante(passo, { giacca: 33, corpo: 2 }), camminante(passo, { giacca: 3, sci: true, seduto: true })]); fermi(base, [{ posa: 'spalla', giacca: 7, x: 1, y: 0, z: 0, giro: 1 }, { posa: 'riposo', giacca: 12, x: 2, y: 0, z: 0 }], maglia)
+const corpi = new Map()
+for (let f = 0; f < 240; f++) {
+  const k = (f / 40 * 6 / 2) % 6, i = Math.floor(k), w = passo.morphTargetInfluences; w.fill(0); if (i) w[i - 1] = 1 - k + i; if ((i + 1) % 6) w[i] = k - i; for (const s of SEGUITE) s.passo(0, 0); assert.equal(ALTRI.size, 4)
+  for (const n of ALTRI) { let o = corpi.get(n); if (!o) { const spec = vesti(n.donna ? 'sciatrice' : 'sciatore', n.i * 7 + 3); corpi.set(n, o = { n, k: 1, C: n.stoffa, P: new Posa(spec.forma, spec.scala * .96), X: new Float32Array(83), g: new Group(), mix: 1, maglie: [{}, {}], ferri: [], teste: [new Group(), new Group()], capo: [.12, 1], riga: 0, cav: [V(), V()], qp: [new Quaternion(), new Quaternion()], ...(n.tavola ? { tavola: coppia() } : { sci: coppia(), aste: coppia() }) }) }
+    C.giro++; C.anima(n, o, 5, 1 / 60); const q = V(); let basso = 9; for (const b of ['L_Foot', 'R_Foot']) { o.P.punto(q, INDICE[b], 0, 0, 0); basso = Math.min(basso, q.y) } assert(basso > .04 && basso < .2, `caviglia di ${n.i} a ${basso}`)
+    if (n.pose.length > 6 && !n.scalzo && o.sci) { const m = q.setFromMatrixPosition(o.sci.m[0]); assert(m.y > 1 && m.y < 1.7, 'sci in spalla a ' + m.y); const d = V(); o.P.punto(d, INDICE.R_Hand, 0, 0, 0); assert(d.y > .9, 'mano destra a ' + d.y) } }
+}
+for (const n of ALTRI) n.maglie[0].parent.visible = false; for (const s of SEGUITE) s.passo(0, 0); assert(!maglia.layers.isEnabled(0) && !passo.layers.isEnabled(0)); for (const s of [...SEGUITE]) s.togli(); assert.equal(ALTRI.size, 0)
+console.log('fila media: verde'); process.exit()

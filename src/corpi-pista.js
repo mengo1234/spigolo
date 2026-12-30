@@ -66,6 +66,7 @@ const QUATERNI = [33, 37, 41, 51, 55, 79]
 function punti(mossa, prima, k) {
   const J = F.giunti(mossa), o = new Float32Array(N), v = (i, q) => { o[i] = q.x * k; o[i + 1] = q.y * k; o[i + 2] = q.z * k }, d = (i, q) => { o[i] = q.x; o[i + 1] = q.y; o[i + 2] = q.z }, r = (i, q) => { o[i] = q.x; o[i + 1] = q.y; o[i + 2] = q.z; o[i + 3] = q.w }
   v(0, J.anca); d(3, J.su); d(6, J.fr); d(71, J.assB); r(41, J.qTesta)
+  if (J.spalla) { officina.conPaio(J); const q = J.spalla.q; J.sci = [-1, 1].map((s) => ({ p: J.spalla.p.clone().add(V(s * .004, 0, 0).applyQuaternion(q)), q: q.clone().multiply(Q_().setFromAxisAngle(V(0, 0, 1), -s * Math.PI / 2)) })) } // il paio in spalla, soletta contro soletta
   const S = J.sci ?? J.piedi.map((f) => ({ p: f.p.clone().add(V(0, -F.SUOLA, 0).applyQuaternion(f.q)), q: f.q })), B = J.bastoni ?? []
   for (let i = 0; i < 2; i++) {
     v(9 + i * 3, J.mani[i]); v(15 + i * 3, J.gomiti[i]); v(21 + i * 3, J.ginocchia[i]); v(27 + i * 3, J.piedi[i].p); r(33 + i * 4, J.piedi[i].q); v(45 + i * 3, S[i].p); r(51 + i * 4, S[i].q)
@@ -91,7 +92,8 @@ function mosse(tavola, ferma, k) { const c = `${+tavola}${+ferma}${k}`; let L = 
 /** Chi è a terra o aiuta, senza sci: figure-soccorso.js. */
 function senzaSci(k, C) { const c = 's' + k + !!C.tavola; let L = MOSSE.get(c); if (!L) { L = []; for (const m of mosseSoccorso(C)) L.push(punti(m, L[0], k)); MOSSE.set(c, L) } return L }
 /** In coda e seduti sulla seggiola: le pose di folla.js, sugli stessi corpi. */
-function fila(n, k) { const v = n.panni.posa, c = `f${+n.tavola}${k}${v}`; let L = MOSSE.get(c); if (!L) { L = []; for (const p of ['coda', 'sospeso']) { const q = officina.POSE[n.tavola ? p + 'Tavola' : p]; L.push(punti(q[v % q.length], L[0], k)) } MOSSE.set(c, L) } return L }
+const FILE_ = new Map()
+function fila(n, k) { let L = n.mosse_; if (L) return L; L = []; for (const p of n.pose) { let m = FILE_.get(p); if (!m) FILE_.set(p, m = {}); m = m[k] ??= punti(p, null, k); if (L.length) for (const i of QUATERNI) { let s = 0; for (let j = 0; j < 4; j++) s += m[i + j] * L[0][i + j]; if (s < 0) { m = m.slice(); for (let j = 0; j < 4; j++) m[i + j] *= -1 } } L.push(m) } return n.mosse_ = L }
 /** Le mosse di chi ha paura o cade, sugli stessi corpi. */
 function paura(tavola, k) { const c = `p${+tavola}${k}`; let L = MOSSE.get(c); if (!L) { L = []; for (const m of tavola ? mosseSpaventoTavola() : mosseSpavento()) L.push(punti(m, L[0], k)); MOSSE.set(c, L) } return L }
 
@@ -218,12 +220,12 @@ const APERTURA = [-1, 1].map(s => Q_().setFromAxisAngle(Y, angoloPiede(s)))
  * I due attacchi restano a ±27 cm anche sulla tavola corta, la quota della piastra resta riferita alla posa. */
 function appoggi(o, n) {
   const { X, P, cav, qp, k } = o
-  const quota = o.quotaSuola ??= pianoSuola(modello(n.i, o.C))
+  const quota = n.aPiedi ? 0 : o.quotaSuola ??= pianoSuola(modello(n.i, o.C))
   const h = P.L.caviglia * P.scala + quota * (o.tavola ? 1 : k)
   if (o.tavola) q.fromArray(X, 79).normalize()
   for (let i = 0; i < 2; i++) {
     const p = cav[i], r = qp[i]
-    if (n.forma === 'fila' && o.tavola) { // un piede solo nell'attacco, l'altro è libero
+    if (n.forma === 'fila' && (o.tavola || n.aPiedi)) { // un piede solo nell'attacco, l'altro è libero
       r.fromArray(X, 33 + i * 4).normalize(); p.set(0, h - F.SUOLA * k, 0).applyQuaternion(r).add(b.fromArray(X, 27 + i * 3))
     } else if (n.forma === 'soccorso' || o.scioglie > 0) {
       // Gli sci della figura di soccorso sono nascosti sotto la neve.
@@ -401,6 +403,7 @@ export class CorpiPista {
       for (const j of [0, 1]) if (z?.perso?.sci || z?.perso?.via?.[j]) o.sci.setMatrixAt(j, NIENTE); if (z?.perso?.asta) { o.aste.setMatrixAt(1, NIENTE); o.lacci?.setMatrixAt(1, NIENTE) } // volati via: src/urti.js
       o.sci.instanceMatrix.needsUpdate = o.aste.instanceMatrix.needsUpdate = true; if (o.lacci) o.lacci.instanceMatrix.needsUpdate = true
     } else { q.fromArray(X, 79).normalize(); a.fromArray(X, 76); o.tavola.setMatrixAt(0, M4.compose(a, q, UNO)); o.tavola.instanceMatrix.needsUpdate = true }
+    if (n.scalzo) { for (let i = 0; i < (o.sci ? 2 : 0); i++) { o.sci.setMatrixAt(i, NIENTE); o.aste.setMatrixAt(i, NIENTE); o.lacci?.setMatrixAt(i, NIENTE) } if (o.tavola) o.tavola.setMatrixAt(0, NIENTE) } // a piedi: chi disegna gli sci in mano o in spalla ci pensa da sé
     P.punto(a, I.Head, 0, o.capo[0] + 0.004, 0.01 * o.capo[1] - 0.004); q.fromArray(T, I.Head * 4).multiply(MEZZO); for (const G of o.teste) { G.position.copy(a); G.quaternion.copy(q) }
     if (o.zaini) { P.punto(a, I.Spine2, 0, 0, 0); q.fromArray(T, I.Spine2 * 4); for (const G of o.zaini) { G.position.copy(a); G.quaternion.copy(q); G.scale.set(o.schiena[0] * k, o.schiena[0] * k, o.schiena[1] * k) } }
   }

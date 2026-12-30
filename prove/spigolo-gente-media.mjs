@@ -1,7 +1,8 @@
 // La gente fra 8 e 60 metri, nel gioco vero e con la sua finitura (Ultra, 1920×1080): quanta ce n'è per fascia e con quale figura, e com'è.
-// PORTA=5410 USCITE=cartella node prove/spigolo-gente-media.mjs prima|dopo [conta file cambio costo]     (server acceso; CHROME, ANGOLO, LIVELLO come le altre)
+// PORTA=5410 USCITE=cartella node prove/spigolo-gente-media.mjs prima|dopo [conta file impianti cambio costo]     (server acceso; CHROME, ANGOLO, LIVELLO come le altre)
 //   conta  pista affollata, fila della seggiovia, terrazza, paese: persone nell'inquadratura per fascia di distanza e figura, più una foto → distanza-<versione>-<posto>.jpg
 //   file   le stesse quattro persone (sciatore, sciatrice, tavola, bambino) a 8, 15, 25, 40 e 60 metri, con ogni figura che il gioco può dare loro → distanza-<versione>-file.jpg (ritagli ingranditi)
+//   impianti la fila, chi è seduto in linea, chi scende in cima, chi entra in cabina e l'addetto, a 6, 15 e 30 metri → distanza-<versione>-impianti-<nome>.jpg
 //   cambio uno sciatore della pista che scende davvero verso chi guarda: un secondo prima e uno dopo ogni cambio di figura, anche col cannocchiale e col mirino → distanza-<versione>-cambio-<nome>.jpg
 //   costo  50, 100 e 150 persone in vista: chiamate, triangoli, millesimi del processore (quelli della scheda qui valgono solo come confronto)
 // I numeri stanno in distanza-<versione>.json.
@@ -55,6 +56,17 @@ try {
       __q.disegna(1 / 60); const c = conta(); await window.salva(posto, foto()); return { posto, gente: R && [R.gente, R.libere], fasce: c, medie: G.corpi.medie && { cucite: G.corpi.medie.di.size, ...G.corpi.medie.conto }, ...info() }
     }, posto).catch((e) => { male++; return { posto, errore: e.message } })
     console.log(JSON.stringify(r)); (tutto.conta ??= []).push(r)
+  }
+
+  if (vuole('impianti')) for (const [nome, tipo, capo, da, a] of [['coda-15', 0, 'valle', [4, 2, 20], [-2, 1, 9]], ['coda-6', 0, 'valle', [1.8, 1.7, 13], [-2.4, 1.1, 9]], ['coda-30', 0, 'valle', [10, 3, 36], [-2, 1, 9]], ['sedile', 0, 'valle', [5, 5, -20], [-2.5, 5, -24]], ['addetto', 0, 'valle', [-1, 1.7, 5], [-4.9, 1, .5]], ['cima', 0, 'monte', [6, 2, 14], [-1, 1, 5]], ['cabina-valle', 1, 'valle', [-9, 1.8, 6], [-4, 1.2, 1.5]], ['cabina-monte', 1, 'monte', [10, 1.8, 7], [4, 1.2, 1.5]]]) {
+    const r = await p.evaluate(async (nome, tipo, capo, da, a) => {
+      const { sc, M, G, d, occhio, sposta, disegna, dormi, foto } = __q, { ALTRI } = await import('/src/gente-media.js'), i = M.impianti.filter((i) => (i.tipo === 'cabinovia') === !!tipo && i.vivi).sort((a, b) => (b.posti ?? 0) - (a.posti ?? 0))[0]; if (!i) return { nome, errore: 'manca impianto' }
+      i.sempre = true; const W = i.vivi.base(capo), P = W(...[da[0], da[2]], da[1]), Q = W(...[a[0], a[2]], a[1]), guarda = () => occhio(P.slice(0, 3), Q.slice(0, 3), 46); guarda(); await sposta(P[0], P[2], Math.atan2(Q[0] - P[0], P[2] - Q[2]), 6, guarda)
+      const serve = nome === 'sedile' || nome === 'cima' || tipo, tu = { x: P[0], y: M.altezza(P[0], P[2]), z: P[2] }, C = sc.c; let meglio = -1, f = null, chi = null // il momento in cui se ne vedono di più
+      for (let k = 0; k < (serve ? 900 : 240); k++) { guarda(); M.aggiorna(sc.c, tu, sc.t += 1 / 30); G.passo(1 / 30, d); if (k % 3 === 0) { disegna(1 / 60); let n = 0; const v = C.position.clone(); for (const q of ALTRI) if (q.vivo && !q.maglie[0].parent.visible) { v.set(q.x, q.y + 1, q.z).project(C); if (Math.abs(v.x) < .85 && Math.abs(v.y) < .8 && v.z < 1) n++ } if (n > meglio) { meglio = n; f = foto(); chi = [...ALTRI].filter((q) => q.vivo).map((q) => q.corpoVero ? 'vero' : q.media?.cop ? 'media' : 'vecchia') } } if (k % 30 === 0) await dormi(8) }
+      await window.salva('impianti-' + nome, f); i.sempre = false; const conto = {}; for (const c of chi) conto[c] = (conto[c] ?? 0) + 1; return { nome, impianto: i.nome, visti: meglio, conto, cucite: G.corpi.medie?.di.size }
+    }, nome, tipo, capo, da, a).catch((e) => { male++; return { nome, errore: e.message } })
+    console.log(JSON.stringify(r)); (tutto.impianti ??= []).push(r)
   }
 
   if (vuole('file')) {

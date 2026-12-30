@@ -9,6 +9,7 @@ import { qualita } from './qualita.js'
 import * as THREE from 'three'
 import { folla, CADUTA_ALTRI, FERMO } from './folla.js'
 import { ALTRI } from './gente-media.js'
+import { SEGUITE } from './gente-impianti.js'
 import { misuraSagoma, formaSagoma, posaSagoma } from './misure-sagome.js'
 import { conMani, gestoLontano } from './cambio-presa.js'
 import { CorpiPista } from './corpi-pista.js'
@@ -456,6 +457,7 @@ export class AltriSciatori {
       if (!n.giu && !n.tregua && dist < (n.fai === 'seduto' && n.stato === 'fermo' ? 1.15 : 1.45) && Math.abs((d.y ?? n.y) - n.y) < 1.7) colpito = n // anche in volo: dall'altezza dipende dove lo si prende (scontro-conti.js)
     }
     if (this.t > (this.dopoTorto ?? 0)) this.ultimoTorto = null
+    for (const s of SEGUITE) s.passo(d.x, d.z)
     for (const n of ALTRI) { n.lascia ??= (m) => this.corpi.lascia(m); if (n.vivo) this.corpi.veste(n, n.stoffa, Math.hypot(n.x - d.x, n.z - d.z), dt); else if (n.corpoVero) this.corpi.svesti(n) }
     this.corpi.conMedie(this.scena, ALTRI.size ? [...this.lista, ...ALTRI] : this.lista, dt); this.corpi.fine(); return colpito
   }

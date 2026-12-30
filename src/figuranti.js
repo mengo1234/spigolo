@@ -2,12 +2,12 @@
 // chi entra ed esce dalle cabine con la porta aperta, e l'addetto che va avanti e indietro. Sono le stesse persone che poi
 // si vedono sedute, quindi il passaggio dal nastro al sedile non salta. Tutto è funzione del tempo del convoglio: niente stato.
 import * as THREE from 'three'
-import { materialeGente, PASSO } from './folla.js'
+import { CAMMINATORI, materialeGente, PASSO } from './folla.js'
 import { occupati, seduto, POSTI_CABINA } from './veicoli.js'
 import { dichiarazioniFila, posizioneFila, normaleFila, filaSeduta, imbarco, sbarco, allaPorta, passeggero, passeggeroVicino, Pendola, ORA_FILA, segna } from './imbarco-npc.js'
 import { qualita } from './qualita.js'
 import { manicaDestra } from './presa-portasci.js'
-import { GenteImpianti } from './gente-impianti.js'
+import { camminante, GenteImpianti, Segue } from './gente-impianti.js'
 import { FilaImbottita } from './fila-imbottita.js'
 import { Portasci } from './portasci-npc.js'
 import { caricoRitorno, uscitaValle } from './ritorno-cabina.js'
@@ -103,6 +103,7 @@ export class Figuranti {
       this.scarti.forEach((a, k) => gg.setAttribute('m' + k, a)); gg.setAttribute('mossa', this.mosse)
       this.gente = [metti(gg, GENTE, FILE)]; this.gente[0].customDepthMaterial = BUIO
     } else this.gente = []
+    this.segue = []
     this.piedi = [] // chi cammina davvero: maglie coi fotogrammi del passo
     this.ritorno = []
     const cammina = (g) => { const o = new THREE.Mesh(g, materialeGente); o.visible = false; o.castShadow = o.receiveShadow = true; this.gruppo.add(o); return o }
@@ -120,8 +121,9 @@ export class Figuranti {
         o.userData = { con, senza: senzaSci(con, true) }
         this.ritorno[i] = o
       }
+      this.segue.push(new Segue(this.gruppo, [...this.piedi.map((o, i) => [o, i % 4]), ...this.ritorno.map((o, i) => [o, i])].filter((q) => q?.[0]).map(([o, i]) => camminante(o, { giacca: POSTI_CABINA[i].giacca, sci: true, seduto: true }))))
     }).catch(e => console.warn('[imbarco]', e))
-    const chi = imp.nome.length % 2 ? 1 : 3; this.addetto = cammina(F.camminatore(chi, 1)); this.vesti = [this.addetto.geometry, null]; setTimeout(() => { this.vesti[1] = F.camminatore(chi, 0) }, 3000 + imp.nome.length * 90) // a due passi da te è fatto più fine
+    const chi = imp.nome.length % 2 ? 1 : 3; this.addetto = cammina(F.camminatore(chi, 1)); this.segue.push(new Segue(this.gruppo, [camminante(this.addetto, { giacca: CAMMINATORI[chi].chi, corpo: CAMMINATORI[chi].corpo })])); this.vesti = [this.addetto.geometry, null]; setTimeout(() => { this.vesti[1] = F.camminatore(chi, 0) }, 3000 + imp.nome.length * 90) // a due passi da te è fatto più fine
   }
 
   /** Chi è seduto sulla seggiola della squadra n: vero se sono tutti già disegnati con la figura nuova (gente-impianti.js). */
@@ -289,6 +291,7 @@ export class Figuranti {
         this.passo(o, p, m.giro, m.strada + j * .31, 0)
         veicolo?.applica(t, o.position, o.quaternion, m.aBordo)
         const coppia = this.portasci.coppie[indice]
+        o.quandoPresa = t
         avvicina(ritorno ? coppia.ritorno : coppia, o, this.portasci.occhio, m.siede, ritorno)
         o.geometry = m.sci ? o.userData.con : o.userData.senza
         const w = o.morphTargetInfluences

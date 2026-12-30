@@ -20,6 +20,38 @@ function identita(imp, n, k) {
   return { i, corpo: c }
 }
 
+/** Una posa di folla.js per quella persona: la stessa che sceglie persona(). */
+export function scegliPosa(nome, C, P) { const L = C.tavola && officina.POSE[nome + 'Tavola'] || officina.POSE[nome] || officina.POSE.riposo; return L[P.posa % L.length] }
+/** Una persona come quelle di gente-pista.js, ma mossa da altri: la prima posa è quella di base, le altre si mescolano coi pesi in maglie[0].morphTargetInfluences. */
+export function scheda(gruppo, { i, corpo, stoffa, panni, pose, seme = 0 }) {
+  const g = new THREE.Group(), tronco = new THREE.Group(); g.add(tronco); g.visible = false; tronco.matrixAutoUpdate = false; gruppo.add(g)
+  return { g, corpo: tronco, maglie: [{ morphTargetInfluences: new Float32Array(Math.max(1, pose.length - 1)), parent: { visible: true }, material: { userData: {} } }], i, taglia: corpo, panni, stoffa, pose, tavola: !!stoffa.tavola, bimbo: !!stoffa.bimbo, donna: !!stoffa.donna, forma: 'fila', stato: 'fermo', ruolo: 'fila', tipo: 'tranquillo', liv: 1, vivo: false, attivo: true, giu: 0, azione: null, t: 0, parla: 0, x: 0, y: 0, z: 0, yaw: 0, v: 0, vc: 0, curva: 0, alto: 0, sfuma: 0, seme }
+}
+/** La mette lì: la matrice nel mondo, divisa fra il gruppo (il posto) e il tronco (il verso). */
+export function posto(n, M) { const m = n.corpo.matrix; if (M !== m) m.copy(M); const e = m.elements; n.g.position.set(e[12], e[13], e[14]); n.x = e[12]; n.y = e[13]; n.z = e[14]; e[12] = e[13] = e[14] = 0; n.corpo.matrixWorldNeedsUpdate = true }
+
+/** Le figure di folla.js che stanno dentro altre maglie (l'addetto, chi aspetta la cabina, chi si sistema in cima): chi le disegna le registra qui, e da lontano
+ *  e da vicino si vedono con lo stesso corpo di chi scia. Finché non è pronto resta la maglia di prima. */
+export const SEGUITE = new Set()
+export class Segue {
+  /** gruppo: fermo all'origine del mondo; chi: [{ giacca, corpo?, pose, dove(M) → vero se c'è, pesi?(w), scalzo? }]; vecchia: la maglia che le teneva tutte (o niente, e allora decide `chi.vista(si)`). */
+  constructor(gruppo, chi, vecchia = null) { this.vecchia = vecchia; this.gruppo = gruppo; this.chi = chi; this.via = false; SEGUITE.add(this) }
+  passo(x, z) {
+    if (!this.gruppo) { let g = this.vecchia; while (g.parent) g = g.parent; if (!g.isScene) return; this.gruppo = g } else if (this.vecchia && !this.vecchia.parent) return this.togli()
+    let tutti = this.chi.length > 0
+    for (const c of this.chi) {
+      let n = c.n; const c_e = c.dove(T); if (!c_e) { if (n) { n.vivo = n.g.visible = false; n.prepara = false } tutti = false; continue }
+      const e = T.elements, d = Math.hypot(e[12] - x, e[14] - z); if (d > PRONTI) { if (n) { n.vivo = n.g.visible = false; n.prepara = false; if (d > PRONTI * 1.6) this.lascia(c) } c.vista?.(false); tutti = false; continue }
+      if (!n) { let corpo = c.corpo ?? officina.vestito(c.giacca).corpo; if (officina.CORPI[corpo].bimbo && !c.bimbo) corpo = 0; const panni = officina.vestitoPer(c.giacca, corpo), stoffa = { ...officina.CORPI[corpo], ...(c.senzaZaino && { zaino: null }) }; n = c.n = scheda(this.gruppo, { i: c.giacca, corpo, stoffa, panni, pose: typeof c.pose === 'string' ? [scegliPosa(c.pose, stoffa, panni)] : c.pose, seme: c.giacca * 1.37 }) }
+      ALTRI.add(n); n.aPiedi = !c.sci; n.scalzo = typeof c.scalzo === 'function' ? c.scalzo() : c.scalzo; n.aggiusta = c.aggiusta; posto(n, T); if (d > VISTA) { n.prepara = true; n.vivo = n.g.visible = false; c.vista?.(false); tutti = false; continue }
+      c.pesi?.(n.maglie[0].morphTargetInfluences, n); n.prepara = false; n.vivo = n.g.visible = true; const si = !n.maglie[0].parent.visible; c.vista?.(si); if (!si) tutti = false
+    }
+    this.vecchia?.layers.set(tutti ? 31 : 0)
+  }
+  lascia(c) { const n = c.n; if (!n) return; c.n = null; ALTRI.delete(n); n.vivo = false; n.lascia?.(n); n.g.removeFromParent() }
+  togli() { for (const c of this.chi) this.lascia(c); SEGUITE.delete(this) }
+}
+
 export class GenteImpianti {
   constructor(imp, gruppo, posti, luogo) { Object.assign(this, { imp, gruppo, posti, luogo }); this.chi = new Map(); this.quadro = 0; this.ora = 0; this.x = this.z = 0 }
   /** Una volta per quadro: chi non si è più visto da un po' lascia il posto. */
@@ -32,8 +64,7 @@ export class GenteImpianti {
 
   prendi(squadra, k) {
     const c = squadra * 16 + k; let n = this.chi.get(c); if (n) ALTRI.add(n); if (n || this.chi.size >= TETTO) return n
-    const { i, corpo } = identita(this.imp, squadra, k), stoffa = { ...officina.CORPI[corpo], zaino: null }, g = new THREE.Group(), tronco = new THREE.Group(); g.add(tronco); g.visible = false; tronco.matrixAutoUpdate = false; this.gruppo.add(g)
-    n = { g, corpo: tronco, maglie: [{ morphTargetInfluences: new Float32Array(1), parent: { visible: true }, material: { userData: {} } }], i, taglia: corpo, panni: panniPista(i, corpo), stoffa, tavola: !!stoffa.tavola, bimbo: false, donna: !!stoffa.donna, forma: 'fila', stato: 'fermo', ruolo: 'fila', tipo: 'tranquillo', liv: 1, vivo: false, attivo: true, giu: 0, azione: null, t: 0, parla: 0, x: 0, y: 0, z: 0, yaw: 0, v: 0, vc: 0, curva: 0, alto: 0, sfuma: 0, seme: k * 1.37 + (((squadra % 97) + 97) % 97) * 2.71 }
+    const { i, corpo } = identita(this.imp, squadra, k), stoffa = { ...officina.CORPI[corpo], zaino: null }, panni = panniPista(i, corpo); n = scheda(this.gruppo, { i, corpo, stoffa, panni, pose: ['coda', 'sospeso'].map((p) => scegliPosa(p, stoffa, panni)), seme: k * 1.37 + (((squadra % 97) + 97) % 97) * 2.71 })
     n.aggiusta = (X, o) => this.aspetta(X, o, n); this.chi.set(c, n); ALTRI.add(n); return n
   }
   /** Vero se questa persona, qui, si vede già con la figura nuova: la vecchia allora non si disegna. */
@@ -55,9 +86,7 @@ export class GenteImpianti {
     const i = this.posti[k]; P.set(seduto(this.imp.posti, i), -3.38, -.08); this.gira(n, veicolo, i, 1); n.siede = 1; n.passi = 0; n.quanto = 0; n.sfuma = 0; n.k = k; return this.mostra(n, d)
   }
   gira(n, riga, i, siede) {
-    Q.setFromAxisAngle(SU, (i % 3 - 1) * .08 * siede); S.setScalar(1 - (1 - (this.imp.posti > 6 ? .93 : .97)) * siede); T.compose(P, Q, S); n.corpo.matrix.multiplyMatrices(riga, T); n.corpo.matrixWorldNeedsUpdate = true
-    // il gruppo sta fermo all'origine: chi guarda la distanza legge n.g.position, chi disegna la matrice
-    const e = n.corpo.matrix.elements; n.g.position.set(e[12], e[13], e[14]); for (let c = 0; c < 3; c++) e[12 + c] = 0; n.x = n.g.position.x; n.y = n.g.position.y; n.z = n.g.position.z; n.maglie[0].morphTargetInfluences[0] = siede
+    Q.setFromAxisAngle(SU, (i % 3 - 1) * .08 * siede); S.setScalar(1 - (1 - (this.imp.posti > 6 ? .93 : .97)) * siede); T.compose(P, Q, S); n.corpo.matrix.multiplyMatrices(riga, T); posto(n, n.corpo.matrix); n.maglie[0].morphTargetInfluences[0] = siede
   }
 
   /** Chi aspetta non è una statua: le stesse mosse di aspetta() in imbarco-npc.js, ma sulle ossa, così mani e piedi restano dove appoggiano. */
@@ -71,4 +100,21 @@ export class GenteImpianti {
     QT.fromArray(X, 41).normalize(); QT.premultiply(QG.setFromAxisAngle(SU, k * occhi * .85)); QT.toArray(X, 41)
     if (!n.tavola) for (let i = 0; i < 2; i++) { const h = k * freddo * .045 * Math.max(0, Math.sin(t * 7 + (i ? -1.57 : 1.57))); X[28 + i * 3] += h; X[46 + i * 3] += h; X[22 + i * 3] += h * .7 }
   }
+}
+
+/** Chi cammina nella maglia `o` (camminatore o passeggero di folla.js: sei fotogrammi del passo, uno da fermo e, in cabina, uno seduto): stessi passi, stesso posto. La maglia resta accesa per chi la muove, ma non si disegna. */
+export function camminante(o, { giacca, corpo, sci = false, seduto = false }) {
+  const pose = [...officina.mossePasso(sci), ...(seduto ? officina.POSE.cabina.slice(0, 1) : [])]
+  return {
+    giacca, corpo, pose, senzaZaino: true, dove: (M) => { if (!o.visible) return false; o.updateMatrix(); M.copy(o.matrix); return true },
+    pesi: (w) => { for (let i = 0; i < w.length; i++) w[i] = o.morphTargetInfluences[i] ?? 0 }, vista: (si) => o.layers.set(si ? 31 : 0),
+    scalzo: () => !sci || (seduto && o.geometry !== o.userData.con), // gli sci che passano dall'anta alla spalla li disegna portasci-npc.js
+    aggiusta: seduto ? (X) => { const p = o.pugno; if (p?.peso > 0 && p.quando === o.quandoPresa) for (let c = 0; c < 3; c++) X[12 + c] += (p.p.getComponent(c) - X[12 + c]) * p.peso } : null,
+  }
+}
+
+/** Chi sta fermo in una posa dentro un pezzo di scena (stazioni.js): gente come la vuole gruppoDiGente, maglia: quella che li tiene tutti. */
+export function fermi(G, gente, maglia) {
+  const P = new THREE.Vector3(), Q = new THREE.Quaternion(), S = new THREE.Vector3()
+  return new Segue(null, gente.map((p) => { const posa = p.posa === 'riposo' ? 'coda' : p.posa, L = new THREE.Matrix4().compose(P.set(p.x, p.y, p.z), Q.setFromAxisAngle(SU, p.giro ?? 0), S.setScalar(p.scala ?? 1)); return { giacca: p.giacca, pose: posa, sci: posa === 'coda', scalzo: !['coda', 'sospeso', 'spalla'].includes(posa), senzaZaino: posa !== 'coda', dove: (M) => { M.multiplyMatrices(G.matrixWorld, L); return true } } }), maglia)
 }
