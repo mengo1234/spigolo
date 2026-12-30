@@ -6,6 +6,7 @@ import { materiaSasso, sasso } from './minuzie.js'
 import { perLivello } from './qualita.js'
 import { Fumo, SCINTILLA } from './fumo.js'
 import { SCIATORE } from './urti-conti.js'
+import { serieNelCampo } from './fuori-dal-campo.js'
 
 /** fin: metri fin dove si vedono i sassolini; fitti: quanti se ne seminano. Lo stesso prato di sassi ovunque, sul telefono finisce prima. */
 export const GHIAIA = { fin: 26, fitti: 1 }
@@ -21,7 +22,7 @@ export class Sassolini {
     this.U = U; this.M = U.M; this.Z = minuzie; this.celle = new Map(); this.centro = [1e9, 0]; this.vista = (x, z) => this.M.fx?.tr?.quota(x, z) ?? this.M.altezza(x, z) /* la neve com'è disegnata, a facce di due metri e mezzo: un sasso di due dita ci affogherebbe */; this.conti = { schizzati: 0, inciampi: 0, fermati: 0 }; this.p = {}
     this.fino = { value: new THREE.Vector2(20, 26) }; this.finoGrandi = { value: new THREE.Vector2(44, 60) }
     const mat = (f) => { const q = materiaSasso(true); q.userData.uFino = f; return q }, piccoli = mat(this.fino), grandi = mat(this.finoGrandi)
-    this.maglie = [[sasso(3, 1), piccoli, 1500], [sasso(8, 1), piccoli, 1500], [sasso(5, 3), grandi, 220], [sasso(12, 3), grandi, 220]].map(([g, m, n], i) => { const o = new THREE.InstancedMesh(g, m, n); o.instanceMatrix.setUsage(THREE.DynamicDrawUsage); o.setColorAt(0, C.set('#fff')); o.count = 0; o.visible = false; o.frustumCulled = false; o.castShadow = i > 1; o.receiveShadow = true; o.userData.senzaPiede = true; this.M.scena.add(o); return o })
+    this.maglie = [[sasso(3, 1), piccoli, 1500], [sasso(8, 1), piccoli, 1500], [sasso(5, 3), grandi, 220], [sasso(12, 3), grandi, 220]].map(([g, m, n], i) => { const o = new THREE.InstancedMesh(g, m, n); o.instanceMatrix.setUsage(THREE.DynamicDrawUsage); o.setColorAt(0, C.set('#fff')); o.count = 0; o.visible = false; o.castShadow = i > 1; o.receiveShadow = o.userData.senzaPiede = o.userData.paese = true; this.M.scena.add(serieNelCampo([o], { ordina: true })[0]); return o })
     this.scintille = new Fumo(this.M.scena); cambiati.add(() => { this.centro[0] = 1e9 })
   }
   rumore(x, z, c) { const d = (this.grana ??= this.M.paesaggio?.U?.uRumore?.value?.image?.data); if (!d) return 0; const u = (x * 256 % 256 + 256) % 256 | 0, v = (z * 256 % 256 + 256) % 256 | 0; return d[(v * 256 + u) * 4 + c] / 255 }
