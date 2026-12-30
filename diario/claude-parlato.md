@@ -150,3 +150,16 @@ Fabio ha visto le prime (su main con `b4cd298e`): i sorrisi fanno paura. Causa: 
 - **Errore mio, su main da `c64ddec6` e corretto dopo:** i muscoli del viso scrivevano nelle caselle 218-219 della riga delle ossa, già usate dalle molle di `orli.js` (216-219). Con la stoffa in movimento il sorriso si cancellava. Ora la riga ha due caselle in più, 222-223, solo del viso (`VISO` in `muscoli-viso.js`). `prove/facce-gente.mjs` lo controlla: col vecchio posto 0 quadri su 30, ora 30 su 30.
 - Bocca della gente: denti con colore vero (nella foto erano già in ombra), lingua e guance interne scure e calde (prima riflettevano il cielo ed erano viola), denti arretrati di 2,5 mm perché bucavano il labbro.
 - Foto finali: giro Mac 52535003092, studio. Non ancora visto in partita.
+
+## 30 dicembre, Krampus: luce della scena e foglio per il voto
+Tolte dal pelo le due luci proprie; corna di Vigil e Burga fuori dal crine, barba di Vigil dal mento, pelo fin sotto la maschera. Prova nuova: `krampus-corpo.mjs <cartella> <chi> voto|buio` con la luce del gioco; a luci spente zero (giro 52641864226). Visto nello studio, non in partita.
+
+Pelo della tuta rifatto (c79e8340): immagine nuova a ciuffetti, radici distribuite uguali, niente chiazze nude. Camera dei dialoghi da vicino: ramo claude/spigolo-inquadrature, ddfe3990, prova `inquadrature-vicini`. Studio e numeri, non partita.
+
+Poi 686f87c2: il pelo della tuta si piega attorno alla mandibola di ogni maschera (prima attraversava la bocca di Vigil e Perchta e copriva il mento di Zottel). Costo non rimisurato.
+
+Tetti di triangoli della regia (4c3682b4): maschere sfoltite nei file, sagoma sola da 8 m, corpo di sole facce da 25 e da 60 m, ombra sempre leggera. Foto secche di passaggi e bocche su cinque maschere, studio e non partita. ms non misurati.
+
+File dei Krampus da 28,4 a 11,6 MB: immagini AVIF alla stessa risoluzione, forme strette (strumenti/krampus/stringi.*, src/krampus-forme.js). Si nasce con la maschera leggera, piena() porta quella da vicino, leggera() la lascia. Prima e dopo a 1,5 m su Vigil, Perchta e Murl: nello studio non si distinguono (qualche ciocca della barba di Vigil a parte). Non visto in partita.
+
+Maschera per il telefono (38f76a63): piena(prepara, true), 0,18 MB, 3,3 MB in tutto. Vigil, Vroni e Nandl a 1,5 m nello studio: si perde solo un poco di vena fine. Non vista su un telefono vero. Il peso da 28,4 a 11,6 MB è votato dalla regia 8,5.
