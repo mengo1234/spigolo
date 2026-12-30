@@ -57,5 +57,7 @@ export async function nasceRe(mondo, dove, lume) {
     for (const [n, l] of [['L', 1], ['R', -1]]) { const h = sta(l) ? su : 0; P.mano(n, l * (.40 + .22 * h), 1.02 + (.40 + .015 * fiato) * h, .14 + .15 * h); P.dita(n, .42 + .30 * h, .3 + .2 * h, .2) } P.avanti()
     k.passo(dt, max(3.6, lontano), { apri: .55 * liscio(3.35, 3.5, s) * (1 - liscio(3.62, 3.95, s)) + .05 * liscio(2, 3, s) * (1 - liscio(4.8, 5.4, s)) }); c.matrix.multiplyMatrices(inv.copy(G.matrixWorld).invert(), M.multiplyMatrices(k.capo.matrixWorld, STORTA)); c.updateMatrixWorld(true)
   }
-  posa(1 / 60, 0, 0, 1, null, 12); await compilaPrima(G).catch(() => {}); return { k, gruppo: G, corona: c, posa, libera() { for (const [m, q] of nuovi) if (q !== m) q.dispose(); k.libera() } }
+  posa(1 / 60, 0, 0, 1, null, 12); await compilaPrima(G).catch(() => {})
+  // la maschera da vicino, anche lei con la luce della stanza; se non arriva resta la leggera. libera() la lascia andare
+  await k.piena((g) => { g.traverse((o) => { o.castShadow = false; o.material = inStanza(o.material, lume) }); return compilaPrima(g) }).catch(() => {}); return { k, gruppo: G, corona: c, posa, libera() { for (const [m, q] of nuovi) if (q !== m) q.dispose(); k.libera() } }
 }
