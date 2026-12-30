@@ -38,14 +38,20 @@ export function molleggia(s, D, o, I, t) {
 export const ORLI = /* glsl */`
 void orla(vec4 a, vec4 b, vec4 c, inout vec3 nn, inout vec3 t){
   if (chi.w > 63.5 || dot(a, a) < 1e-9) return; float tipo = mod(chi.w + .1, 32.) - .1, z = floor(chi.z + .5), strato = z > 254.5 ? 9. : capoBase(mod(z, 16.)), w = 0., dentro = .004, giro = 0., onda = 1.; bool testa = false; vec4 m; float x = abs(position.x), y = position.y;
+#ifndef SNELLA
 ${PERSONALE}
+#endif
   // Zip, linguette e tasche condividono il movimento del pannello.
   if (strato == 13. && ((chi.x >= 15. && chi.x < 20.) || chi.x >= 64.)) strato = 0.;
   bool guscio = strato < .5 && ((chi.x >= 15. && chi.x < 20.) || chi.x >= 64.);
+#ifndef SNELLA
 ${MANICHE_FAMIGLIA}
+#endif
   bool calzone = strato == 3. && chi.x >= 25. && chi.x < 30.;
   if (strato < 2.5) {
+#ifndef SNELLA
 ${MOTO_PISTA}
+#endif
     if (x > .34 || y > 1.06) return;
     w = 1. - smoothstep(.80, 1.06, y);
     w *= w * (strato < .5 ? 1. : strato < 1.5 ? .6 : .55);
@@ -66,9 +72,11 @@ ${MOTO_PISTA}
       p.z += bordo * (.039 * alza + .008 * fronte + .002 * coda);
       // Il bacino porta l'elastico. Verso il petto si torna alla posa
       // originale, così la cerniera e gli inserti seguono la stessa curva.
-      vec3 bacino = osso(0,int(chi.y+.5),p);
+      vec3 bacino = dalBacino(p);
       t = mix(t,bacino,bordo * (.29 + .31 * piega + .32 * fronte));
+#ifndef SNELLA
 ${FAMIGLIA}
+#endif
       w *= .40; giro *= .52; onda = .58; dentro = .002;
     }
   }
@@ -81,7 +89,7 @@ ${FAMIGLIA}
         float k = piega * smoothstep(.57,.85,y) * smoothstep(-.06,.105,position.z);
         vec3 cintura = position;
         cintura.xz *= .94;
-        t = mix(t,osso(0,int(chi.y+.5),cintura),.54*k);
+        t = mix(t,dalBacino(cintura),.54*k);
       }
       return;
     }
@@ -100,7 +108,7 @@ ${FAMIGLIA}
   else return;
   // la fodera del cappuccio guarda dall'altra parte, ma al vento va dove va il fuori: coi versi opposti lo attraversava
   float verso = strato > 6.5 && strato < 7.5 && chi.x > 44.5 && chi.x < 49.5 && mod(floor(chi.x + .5), 5.) > .5 ? -1. : 1.;
-  if (w < .002) return; vec3 n = normalize(nn) * verso, aria = nostro(vento) + cella(207).xyz, r = t - (testa ? osso(13, int(chi.y + .5), vec3(0., 1.6, 0.)) : osso(0, int(chi.y + .5), vec3(0., .9, 0.))); float f = min(length(aria), 16.), an = strato > 2.5 && strato < 3.5 ? atan(x - .11, position.z) : atan(position.x, position.z);
+  if (w < .002) return; vec3 n = normalize(nn) * verso, aria = nostro(vento) + cella(207).xyz, r = t - (testa ? osso(13, int(chi.y + .5), vec3(0., 1.6, 0.)) : dalBacino(vec3(0., .9, 0.))); float f = min(length(aria), 16.), an = strato > 2.5 && strato < 3.5 ? atan(x - .11, position.z) : atan(position.x, position.z);
   vec3 d = m.xyz * w * vec3(1., .5, 1.) + giro * min(w, 1.) * vec3(r.z, 0., -r.x) + aria * w * .0007;
   // al vento l'orlo sbatte: due onde che corrono intorno
   float e = w * onda * min(.0095, .0004 + f * .00085), p1 = an * 4. + ora * (3. + f * .75) + chi.y * 1.7, p2 = an * 7. - ora * (4.5 + f * 1.1) + chi.y, h = e * (sin(p1) + .55 * sin(p2)), dh = e * (4. * cos(p1) + 3.85 * cos(p2));
