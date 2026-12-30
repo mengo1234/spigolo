@@ -6,7 +6,7 @@ import { suLaGriglia, campiona, pezzi } from '../src/krampus-officina.js'
 import { snelle, pronta } from '../src/krampus-snelle.js'
 import { snellisci } from '../src/krampus-maglie.js'
 import { VILLA } from '../src/krampus-villone.js'
-import { sagoma, ombraLieve } from '../src/krampus-villone-ombra.js'
+import { sagoma, ombraLieve, siVede } from '../src/krampus-villone-ombra.js'
 await pronta; const { montagna } = await import('./montagna.mjs'), { mondo: W } = montagna(), N = campiona((x, z) => W.altezza(x, z)); let q = N.next(); while (!q.done) q = N.next()
 let male = 0; const vero = (si, ...t) => { if (!si) male++; console.log(si ? 'ok ' : 'NO ', ...t) }; pezzi(suLaGriglia(q.value))
 const D = rifinisci(costruisci({ tipo: 'krampus', id: 'villone', h: q.value })).maglie, S = sagoma(), R = new THREE.Group()
@@ -18,8 +18,9 @@ const D = rifinisci(costruisci({ tipo: 'krampus', id: 'villone', h: q.value })).
   vero(manca / casa < 0.14 && sporca / casa < 0.06, `sole da ${s.join(' ')}: alla sagoma manca il ${(manca / casa * 100).toFixed(1)}% della casa (quasi tutto mucchi di neve) e la copre per sbaglio nel ${(sporca / casa * 100).toFixed(1)}%`) } }
 snelle(D, 'villone'); for (const m of D) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(m.p, 3)); g.setIndex(new THREE.BufferAttribute(m.i, 1)); const o = new THREE.Mesh(g, new THREE.MeshStandardMaterial()); o.castShadow = m.ombra; o.userData = { tipo: m.tipo, gruppo: m.g, parti: m.parti, lontana: m.lontana }; R.add(o) }
 const coppia = console.warn; console.warn = () => {}; const G = snellisci(R); let k; do k = G.next(); while (!k.done); console.warn = coppia; const M = k.value; ombraLieve(R, M)
-const LIMITI = { 10: [165e3, 36e3], 25: [82e3, 36e3], 40: [36e3, 2500], 90: [11e3, 2500], 160: [11e3, 0] }
+const LIMITI = { 10: [156e3, 36.5e3], 25: [82e3, 36.5e3], 40: [36.5e3, 2500], 90: [11.5e3, 2500] }
 for (const [d, [mc, mo]] of Object.entries(LIMITI)) { for (let i = 0; i < 3; i++) M.passo(0, VILLA.balcone + 0.1 + +d); const c = { colore: [0, 0], forma: [0, 0], ombra: [0, 0] }, piu = (n, t) => { if (t) { c[n][0]++; c[n][1] += t } }; for (const o of R.children) if (o.visible) { const t = () => o.geometry.drawRange.count / 3; piu(o.name === 'sagoma' ? 'forma' : 'colore', t()); if (o.castShadow) { o.onBeforeShadow(); piu('ombra', t()); o.onAfterShadow() } }
   vero(c.colore[1] < mc && c.ombra[1] <= mo && c.ombra[0] < 2, `${d} m:`, Object.entries(c).map(([n, [a, b]]) => `${n} ${a} disegni ${Math.round(b)} triangoli`).join(' · ')) }
+vero(siVede(140, true) && siVede(149, false) && !siVede(155, true) && !siVede(160, false), 'oltre 150 m il villone è spento del tutto: 0 disegni, 0 triangoli (lo spegne krampus-villaggio.js)')
 { M.passo(0, 12); const muro = M.gruppi[0].L[0].m, finto = new THREE.Object3D(); muro.add(finto); M.passo(0, 12); const rotto = muro.castShadow && !R.children.some((o) => o.userData.ombra && o.visible); muro.remove(finto); M.passo(0, 12); vero(rotto && !muro.castShadow, "se un botto apre un muro l'ombra torna quella dei pezzi veri") }
 console.log(male ? `${male} da rifare` : 'tutto bene'); process.exit(male ? 1 : 0)

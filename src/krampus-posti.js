@@ -133,17 +133,17 @@ export const POSTI = {
 /** Le cose grosse in mezzo al villaggio: chi cammina ci gira attorno. Capanne, primo fuoco e tavola li sa già chi legge. */
 POSTI.ingombri = [{ x: FUOCO2.x, z: FUOCO2.z, giro: 0, w: 1.9, d: 1.9 }, ...RIEMPI, ...POSTI.altre.filter((c) => !c.vuoto).map((c) => ({ id: c.id, x: c.x, z: c.z, giro: c.giro, w: c.w ?? c.r * 1.8, d: c.d ?? c.r * 1.8 }))]
 
-/** Il villone del re (krampus-villone.js): in cima alla salita, in fondo al vicolo fra «capo» e «lunga». w e d sono i muri; il pavimento sta `piano` metri sopra la neve del centro, cioè a alt(x, z) + piano.
+/** Il villone del re (krampus-villone.js): sopra la piazza, dietro «lunga». La facciata guarda a est-sud-est quanto basta perché il sole del mattino la prenda in pieno dalle 8 alle 9 e mezza (prove/krampus-villone.mjs); `scalini` è la scala fin dove tocca la neve. w e d sono i muri; il pavimento sta `piano` metri sopra la neve del centro, cioè a alt(x, z) + piano.
  *  Tutti i posti qui sotto sono { x, z, giro } del mondo; `su` è l'altezza da alt(villone.x, villone.z). `corpi`: contro che cosa sbatte chi scia (mezze misure). */
-const VILLONE = { id: 'villone', x: 198.5, z: 1351.5, giro: 2.66, w: 10.4, d: 7.4, piano: 0.95, torre: { a: -7.5, b: 2.2, alta: 3.1, storta: 0.16 }, tettoia: { a: 6.35, b: -1.0, w: 1.9, d: 4.8 } }
+const VILLONE = { id: 'villone', x: 196.5, z: 1349, giro: 2.0, w: 10.4, d: 7.4, piano: 1.45, scalini: 9, torre: { a: -7.5, b: 2.2, alta: 3.1, storta: 0.16 }, tettoia: { a: 6.35, b: -1.0, w: 1.9, d: 4.8 } }
 { const V = VILLONE, qui = (a, b, giro = 0, su = V.piano) => ({ ...nelMondo(V, a, b, giro), su })
   V.guardie = [-1, 1].map((l) => qui(l * 1.95, 4.75)) // ai lati del portone, sul portico, faccia alla scala
-  V.guardieGiu = [-1, 1].map((l) => { const p = nelMondo(V, l * 1.25, 11.7); return { ...p, su: null } }) // le stesse due ai piedi della scala, sulla neve
-  V.arrivo = nelMondo(V, 0, 13.6, PI) // dove si ferma chi arriva
+  V.guardieGiu = [-1, 1].map((l) => { const p = nelMondo(V, l * 1.25, 10.15); return { ...p, su: null } }) // le stesse due ai piedi della scala, sulla neve
+  V.arrivo = nelMondo(V, 0, 12.05, PI) // dove si ferma chi arriva
   V.soglia = qui(0, 4.35, PI); V.interno = qui(0, 1.8, PI) // per entrarci un giorno: davanti al portone, e un passo oltre (non si chiama `dentro`, che per le altre case vuol dire «ci si entra»). Lì non c'è ancora niente
   V.portone = { ...qui(0, 3.85), w: 2.4, alto: 3 }
   V.balcone = qui(-0.6, 5.3, 0, V.piano + 3.98); V.trono = qui(1.45, 4.82, -0.12, V.piano + 3.98) // da dove il re guarda in piedi, e la poltrona
-  V.corpi = [[-2.6, 0, 2.8, 3.9], [2.6, 0, 2.8, 3.9], [0, 5.1, 3.6, 1.2], [0, 8.4, 2.0, 2.35], [-6.9, 2.2, 1.9, 1.35], [6.35, -1.0, 1.05, 2.5], [-2.45, 10.3, 0.4, 0.4], [2.45, 10.3, 0.4, 0.4], [3.0, 7.65, 0.5, 0.95], [-2.95, 7.6, 0.45, 0.45], [6.5, 1.9, 0.5, 0.5], [2.6, -4.2, 0.75, 0.65]].map(([a, b, w, d]) => ({ ...nelMondo(V, a, b), w, d }))
+  V.corpi = [[-2.6, 0, 2.8, 3.9], [2.6, 0, 2.8, 3.9], [0, 5.1, 3.6, 1.2], [0, 7.6, 2.0, 1.4], [-6.9, 2.2, 1.9, 1.35], [6.35, -1.0, 1.05, 2.5], [-2.45, 8.44, 0.4, 0.4], [2.45, 8.44, 0.4, 0.4], [3.45, 7.65, 0.5, 0.95], [-2.95, 7.6, 0.45, 0.45], [6.5, 1.9, 0.5, 0.5], [2.6, -4.2, 0.75, 0.65]].map(([a, b, w, d]) => ({ ...nelMondo(V, a, b), w, d }))
   POSTI.villone = V; POSTI.altre.push(V); POSTI.ingombri.push({ id: V.id, x: V.x, z: V.z, giro: V.giro, w: V.w, d: V.d }, ...V.corpi.slice(2).map((c) => ({ ...c, w: c.w * 2, d: c.d * 2 }))) }
 export { VILLONE }
 
