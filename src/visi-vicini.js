@@ -5,11 +5,12 @@
 import * as THREE from 'three'
 import * as K from './persone-corpo.js'
 import { visoFuori } from './sarto-fuori.js'
-import { senzaViso } from './ordine-triangoli.js'
+import { ordina, senzaViso } from './ordine-triangoli.js'
 import { disegnabile } from './guardia.js'
 import { crudi, numeri, prende } from './visi-cuce.js'
 import { DI, FOTO_IN_PIU } from './visi-di.js'
 import { grana, segni, PEZZI, RISPOSTA, VERTICE } from './pelle-dodici.js' // la pelle è quella dei dodici: un codice solo
+import { ombraBarba, SEGNI } from './barbe-forme.js'
 import { conSole } from './luce-pelle.js'
 import { strati } from './pellicole.js'
 import * as AD from './visi-adulti.js' // donne e anziani: foto con gli anni, rilievo e colore da vicino
@@ -56,7 +57,7 @@ float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); re
 float ign(vec2 p){ return fract(52.9829189 * fract(dot(p, vec2(.06711056, .00583715)))); }
 vec3 pelleFoto(vec2 u, float l, float e, float l2){ const vec3 M[${MEDIE.length}] = vec3[${MEDIE.length}](${MEDIE.map(v3).join(', ')}); int i = int(l + .5); vec3 c = texture(coloriT, vec3(u, l)).rgb / M[i]; if (e > .02) c = mix(c, texture(coloriT, vec3(u, l2)).rgb / M[int(l2 + .5)], e); return c; }
 mat3 telaio(vec3 p, vec3 N, vec2 u){ vec3 q0 = dFdx(p), q1 = dFdy(p); vec2 a = dFdx(u), b = dFdy(u); vec3 x = cross(q1, N), y = cross(N, q0), T = x * a.x + y * b.x, B = x * a.y + y * b.y; float d = max(dot(T, T), dot(B, B)), s = d == 0. ? 0. : inversesqrt(d); return mat3(T * s, B * s, N); }
-float gAO = 1., gDentro = 1., gLuc = 1., gRad = 0., gRuv = .5, gSpec = 1.; vec3 gAoc = vec3(1.); vec2 gSem = vec2(0.), gGiro = vec2(0.);
+float gAO = 1., gDentro = 1., gLuc = 1., gRad = 0., gRuv = .5, gSpec = 1.; vec3 gAoc = vec3(1.); vec2 gSem = vec2(0.), gGiro = vec2(0.); float gFronte = 0.;
 ${PEZZI.testa.replace('varying vec4 vS;', '').replace('uniform vec4 uPelle, uPelle2;', 'vec4 uPelle = vec4(0.), uPelle2 = vec4(0.);')}
 `
 /** La grana comincia da un punto diverso per ognuno: macchie, lentiggini e pori non si ripetono da una persona all'altra. */
@@ -74,10 +75,11 @@ const COLORE = /* glsl */`
     if (eS.w > .01) { float m = max(smoothstep(.054, .078, q.x), max(smoothstep(.020, .042, q.y), smoothstep(-.014, -.036, q.y + .010 * smoothstep(.016, .004, q.x)))); m *= smoothstep(-.02, .03, vR.z) * smoothstep(1.55, 1.59, vR.y - giu); diffuseColor.rgb *= mix(vec3(1.), vec3(.90, .77, .71), m * eS.w) ; diffuseColor.rgb *= mix(vec3(1.), vec3(1.05, .74, .70), eS.w * .7 * mc(q, vec2(0., -.034), vec2(.02, .016)) * av); }
     float li = smoothstep(1.15, 1.5, c.r / max(.05, c.g)) * mc(q, vec2(0., -.066), vec2(.038, .015)) * av; diffuseColor.rgb = mix(diffuseColor.rgb, pe * vec3(1.02, .78, .74) * dot(c, vec3(.3, .5, .2)), li * (1. - a6.z)); { float ro = suo(7).y; diffuseColor.rgb *= mix(vec3(1.), ro < 1.5 ? vec3(.99, .74, .72) : ro < 2.5 ? vec3(1.02, .60, .66) : vec3(.92, .40, .42), li * a6.y * .8); } // lo stesso rossetto che ha da lontano. Labbra: quanto sono colorate cambia da persona a persona
     ${AD.COLORE_ADULTI}
-    float labbro = smoothstep(.25, .6, mc(q, vec2(0., -.066), vec2(.028, .0115))), bar = max(vB.z * a3.z, a3.w * smoothstep(.35, .8, mc(q, vec2(.012, -.0515), vec2(.020, .0065))) * av) * (1. - labbro);
-    diffuseColor.rgb = mix(diffuseColor.rgb, mix(diffuseColor.rgb * .55, a2.rgb * 1.1, smoothstep(.15, .9, bar)), min(.9, bar * .95)); // sotto le ciocche la pelle è già scura
-    { float x = q.x * 1000., ar = 16.5 + 5. * sin(clamp((x - 11.) / 42., 0., 1.) * 2.3), al = mix(3.6, 1.4, smoothstep(26., 54., x)), so = (1. - smoothstep(al * .3, al * 1.25, abs(q.y * 1000. - ar))) * smoothstep(9., 17., x) * (1. - smoothstep(46., 55., x)) * av; diffuseColor.rgb = mix(diffuseColor.rgb, mix(a2.rgb, diffuseColor.rgb * .5, .45), so * a7.z); } // l'ombra dei peli delle sopracciglia
+    float labbro = smoothstep(.25, .6, mc(q, vec2(0., -.066), vec2(.028, .0115))), bar = max(vB.z * a3.z, a3.w * vE.y * step(q.y, -.01)) * (1. - labbro);
+    diffuseColor.rgb = mix(diffuseColor.rgb, min(diffuseColor.rgb * .72, mix(diffuseColor.rgb * .55, a2.rgb * 1.1, smoothstep(.15, .9, bar))), min(.9, bar * .95)); // sotto le ciocche la pelle è già scura
+    diffuseColor.rgb = mix(diffuseColor.rgb, min(diffuseColor.rgb * .78, mix(a2.rgb, diffuseColor.rgb * .5, .45)), vE.y * step(-.01, q.y) * a7.z); // l'ombra dei peli delle sopracciglia. È un'ombra: coi peli bianchi non schiarisce mai la pelle
     float capp = step(1.5, a2.w), cute = smoothstep(.45, 1., mix(vB.x, vB.y, a7.w)), sotto = capp * smoothstep(.045, .020, vR.z) * smoothstep(.018, .030, q.y + .9 * max(0., .010 - vR.z)); // col cappello la tempia e la nuca fra bordo e ciocche sono capelli, mai pelle nuda
+    gFronte = step(.01, a2.w) * (1. - capp) * smoothstep(.016, .050, q.y + .016 * smoothstep(.030, .062, q.x)) * smoothstep(-.02, .03, vR.z); // l'ombra morbida dei capelli sulla fronte
     gRad = cute * max((a2.w - 2. * capp) * smoothstep(.030, .075, q.y + .5 * max(0., .02 - vR.z)), sotto * .95); // sulle tempie i tagli sono tanti: lì il bordo dipinto non c'è
      diffuseColor.rgb = mix(diffuseColor.rgb, a2.rgb * mix(.8, .50 + .50 * mix(.5, cs(vec2(floor(atan(vR.x, vR.z - .012) * 110.), 3.)), fine), sotto), gRad);
     diffuseColor.rgb = mix(diffuseColor.rgb, pe * vec3(.92, .62, .56), vE.z * .42); { float rad = gRad; ${sua(PEZZI.colore)} } // l'orlo umido della palpebra, non arrossato
@@ -88,7 +90,7 @@ const COLORE = /* glsl */`
   else { diffuseColor.rgb = vec3(.014, .010, .008); gRuv = .8; gSpec = .2; } }
 `
 function materiale() {
-  const m = new THREE.MeshPhysicalMaterial({ roughness: .5, specularIntensity: 1 }); m.name = 'viso-vicino'; m.customProgramCacheKey = () => 'viso-vicino'; m.side = THREE.DoubleSide; m.polygonOffset = false
+  const m = new THREE.MeshPhysicalMaterial({ roughness: .5, specularIntensity: 1 }); m.name = 'viso-vicino'; m.customProgramCacheKey = () => 'viso-vicino'; m.side = THREE.FrontSide; /* il dietro della faccia non si vede mai e si colorava lo stesso: ciglia e bocca hanno i triangoli dai due versi */ m.polygonOffset = false
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, U, { uGrana: { value: grana() } }, { ossaT: K.comune.ossaT, viviT: { value: vivi } })
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + COMUNE + VERT.replace('OCCHIO_D', K.INDICE.OcchioD).replace('OCCHIO_S', K.INDICE.OcchioS)).replace('#include <beginnormal_vertex>', 'testa(); vec3 objectNormal = normalize(gN);').replace('#include <begin_vertex>', 'vec3 transformed = gP;')
@@ -103,8 +105,9 @@ void Mia(const in IncidentLight directLight, const in vec3 geometryPosition, con
 #define RE_Direct Mia`)
       .replace('#include <aomap_fragment>', `{ float rad = gRad; if (vCh < .5) { ${PEZZI.passa} } }
 float ao = mix(1., gAO, .66); vec3 aoc = pow(vec3(ao), vec3(.92, 1.0, 1.04)); reflectedLight.indirectDiffuse *= aoc * mix(.10, 1., gDentro); reflectedLight.indirectSpecular *= ao * ao * (1. - .8 * gRad) * gDentro * gSpec; reflectedLight.directSpecular *= smoothstep(.2, .7, gAO) * (1. - .85 * gRad) * gDentro * gSpec; reflectedLight.directDiffuse *= mix(vec3(1.), aoc, .35);
+if (vCh < .5) { vec3 om = mix(vec3(1.), vec3(.66, .59, .56), gFronte); reflectedLight.directDiffuse *= om; reflectedLight.indirectDiffuse *= om; reflectedLight.directSpecular *= 1. - .6 * gFronte; }
 if (vCh > 1.5) { reflectedLight.indirectDiffuse *= vec3(1., .84, .73); reflectedLight.indirectSpecular *= .10; }
-if (vCh > .5 && vCh < 1.5) reflectedLight.indirectSpecular *= smoothstep(.35, .8, gAO); // neve, cielo e lumi li dà la scena (luce.js): qui non si aggiunge luce, solo l'ombra delle palpebre sul velo umido`); s.fragmentShader = conSole(s.fragmentShader)
+if (vCh > .5 && vCh < 1.5) reflectedLight.indirectSpecular *= .38 * smoothstep(.35, .8, gAO); // il cielo intero riflesso rendeva grigi anche gli occhi marroni; neve, cielo e lumi li dà la scena (luce.js): qui non si aggiunge luce, solo l'ombra delle palpebre sul velo umido`); s.fragmentShader = conSole(s.fragmentShader)
   }
   return m
 }
@@ -123,20 +126,23 @@ export function caricaVisi(foto = 1024) {
     const ci = J.ciglia, da = crudi(b, ci.da); let NV = 0; for (const [, v] of J.pezzi) NV += v; const N = NV + ci.n * ci.q * 2, pel = CJ.pezzi.pelle0
     const uv = new Uint16Array(N * 2), ext = new Uint8Array(N * 4), ext2 = new Uint8Array(N * 4), oi = new Uint8Array(N * 4), op = new Uint8Array(N * 4), mv = new Uint16Array(N), OI = crudi(cb, pel.oi), OP = crudi(cb, pel.op), e2 = crudi(cb, pel.ext2), ao = crudi(b, J.ao), rD = crudi(b, J.radiceD), rU = crudi(b, J.radiceU), ba = crudi(b, J.barba), ossa = CJ.ossa.slice(0, 5).map((n) => K.INDICE[n]), testa = K.INDICE.Head
     uv.set(crudi(cb, pel.uv)); for (let i = 0; i < 12532; i++) { ext[i * 4] = ao[i]; ext[i * 4 + 2] = e2[i * 2]; ext[i * 4 + 3] = e2[i * 2 + 1]; ext2[i * 4] = rD[i]; ext2[i * 4 + 1] = rU[i]; ext2[i * 4 + 2] = ba[i]; for (let k = 0; k < 4; k++) { oi[i * 4 + k] = ossa[OI[i * 4 + k]] ?? testa; op[i * 4 + k] = OP[i * 4 + k] } }
-    const L = [[], []], M = CJ.mosse.map(() => new Float32Array(N * 3)); let v0 = 0
-    for (const [n, v] of J.pezzi) { const p = CJ.pezzi[n], che = n.slice(0, -1), k = +n.at(-1); for (const l of [0, 1]) { const I = p.idx[l] && crudi(cb, p.idx[l]); if (I) for (const x of I) L[l].push(x + v0) }
+    const L = [[], [], []], dentro = [[], [], []], M = CJ.mosse.map(() => new Float32Array(N * 3)); let v0 = 0
+    for (const [n, v] of J.pezzi) { const p = CJ.pezzi[n], che = n.slice(0, -1), k = +n.at(-1); for (const l of [0, 1, 2]) { const I = p.idx[l] && crudi(cb, p.idx[l]), q = che === 'bocca' ? dentro[l] : L[l]; if (I) for (const x of ordina(I, 0, I.length, p.v)) q.push(x + v0) } // in fila, coi vicini che si seguono: la scheda calcola un terzo dei punti
       if (che !== 'pelle') for (let i = v0; i < v0 + v; i++) { ext[i * 4] = 255; oi[i * 4] = testa; op[i * 4] = 255; ext2[i * 4 + 3] = (che === 'occhio' ? 1 : 2 + p.che) * 40 }
       if (che === 'occhio') { uv.set(crudi(b, J.occhioUv[k]), v0 * 2); const o = crudi(b, J.occhioOmbra[k]); for (let i = 0; i < v; i++) ext[(v0 + i) * 4] = o[i] }
       p.mosse?.forEach((q, j) => M[j].set(numeri(cb, q), v0 * 3)); v0 += v }
-    for (let i = 0; i < N; i++) mv[i] = i; for (let i = 0; i < ci.n; i++) for (let k = 0; k < ci.q * 2; k++) { const v = NV + i * ci.q * 2 + k, r = da[i]; mv[v] = r; ext[v * 4] = 255; ext2[v * 4 + 3] = 200; oi[v * 4] = testa; op[v * 4] = 255; if (k < ci.q * 2 - 2 && k % 2 === 0) for (const l of [0, 1]) if (!l || i % 2) L[l].push(v, v + 1, v + 2, v + 1, v + 3, v + 2) }
+    for (let i = 0; i < N; i++) mv[i] = i; for (let i = 0; i < ci.n; i++) for (let k = 0; k < ci.q * 2; k++) { const v = NV + i * ci.q * 2 + k, r = da[i]; mv[v] = r; ext[v * 4] = 255; ext2[v * 4 + 3] = 200; oi[v * 4] = testa; op[v * 4] = 255; if (k < ci.q * 2 - 2 && k % 2 === 0) for (const l of [0, 1]) if (!l || i % 2) L[l].push(v, v + 1, v + 2, v + 1, v + 3, v + 2, v, v + 2, v + 1, v + 1, v + 2, v + 3) }
+    const fuori = L.map((I) => I.length); L.forEach((I, l) => { const q = dentro[l]; for (let i = 0; i < q.length; i += 3) I.push(q[i], q[i + 1], q[i + 2], q[i], q[i + 2], q[i + 1]) }) // denti, lingua e gengive in coda: da lontano e a bocca chiusa non si disegnano
     // naso, guance, orecchie e palpebre sono gli stessi punti in tutte le teste: i segni si contano una volta sola, sulla testa media
     const sg = new Uint8Array(N * 4); { const P0 = numeri(b, J.base.tu).slice(0, 12532 * 3), O = [], k = J.occhio.base; for (const l of [1, -1]) O.push([k[0] * l, k[1] - 1.6, k[2]]); let i0 = 0, ra = []; for (const [n, v] of J.pezzi) { if (n === 'occhio0') { const Q = numeri(b, J.base.tu); for (let i = i0; i < i0 + v; i++) ra.push(Math.hypot(Math.abs(Q[i * 3]) - O[0][0], Q[i * 3 + 1] - O[0][1], Q[i * 3 + 2] - O[0][2])) } i0 += v } ra.sort((x, y) => x - y); sg.set(segni(P0, [0, .086, .012], O, ra[ra.length >> 1], null).array) }
+    // l'ombra sotto sopracciglia e baffi sta dove nascono i peli (barbe.js), sulla testa di partenza: poi segue le forme insieme a loro. Un'altezza fissa dagli occhi le metteva più su
+    { const Q = numeri(b, J.base.tu), s_ = (a, c, x) => { const k = lim((x - a) / (c - a)); return k * k * (3 - 2 * k) }; for (let i = 0; i < 12532; i++) { const x = Math.abs(Q[i * 3]), y = Q[i * 3 + 1] + 1.6, z = Q[i * 3 + 2]; if (z < .05) continue; const ar = 1.6952 + .0056 * Math.sin(lim((x - .010) / .048) * 2.3) - .004 * s_(.044, .062, x), al = .0042 * (1 - .72 * s_(.028, .060, x)), c = s_(al * 1.7, al * .4, Math.abs(y - ar)) * s_(.007, .014, x) * s_(.062, .053, x); ext[i * 4 + 1] = 255 * (y > 1.675 ? c : lim(ombraBarba([Q[i * 3], y, z], SEGNI.tu, 'soli_baffi') * 2)) } }
     sorridi(M, CJ.mosse, numeri(b, J.base.tu)); const alta = Math.ceil(NV / LM), T = new Uint16Array(LM * alta * NM * 2 * 4), h = THREE.DataUtils.toHalfFloat, Nn = pel.mosseN.map((q) => numeri(cb, q))
     for (let j = 0; j < NM; j++) { const a = j * LM * alta * 4, c = (j + NM) * LM * alta * 4; for (let i = 0; i < NV; i++) for (let k = 0; k < 3; k++) { T[a + i * 4 + k] = h(M[j][i * 3 + k]); if (i < 12532) T[c + i * 4 + k] = h(Nn[j][i * 3 + k]) } await new Promise((r) => setTimeout(r)) }
     const mo = new THREE.DataArrayTexture(T, LM, alta, NM * 2); mo.format = THREE.RGBAFormat; mo.type = THREE.HalfFloatType; mo.minFilter = mo.magFilter = THREE.NearestFilter; mo.needsUpdate = true
     lato = foto; const dove = (che) => FOTO.map((n) => K.cartella() + `teste/${n}_${che}.jpg`), pile = async (che, srgb, vuoto) => { const t = await strati(dove(che), srgb ? 'colore' : 'rilievo', foto).catch(() => null); if (t) return t; lato = Math.min(foto, 1024); return K.pila(FOTO.map((n) => `teste/${n}_${che}.jpg`), lato, srgb, vuoto) } // compresse la scheda ne tiene quattro volte tante: 2048 punti nello spazio di 1024
     const [co, no, ir] = await Promise.all([pile('c', true, 180), pile('n', false, 128), K.pila(IRIDI.map((n) => `teste/occhio_${n}.jpg`), Math.min(512, foto / 2), true, 128)]); U.mosseT.value = mo; U.coloriT.value = co; U.normaliT.value = no; U.iridiT.value = ir
-    const B = (a, n, norm) => new THREE.BufferAttribute(a, n, norm); F = { N, fissi: { uv: B(uv, 2, true), ext: B(ext, 4, true), ext2: B(ext2, 4, true), oi: B(oi, 4), op: B(op, 4, true), mv: B(mv, 1), segni: B(sg, 4, true) }, idx: L.map((I) => B(new Uint16Array(I), 1)), mosse: Object.fromEntries(CJ.mosse.map((n, i) => [n, i])) }; mat = materiale(); return F
+    const B = (a, n, norm) => new THREE.BufferAttribute(a, n, norm); F = { N, fissi: { uv: B(uv, 2, true), ext: B(ext, 4, true), ext2: B(ext2, 4, true), oi: B(oi, 4), op: B(op, 4, true), mv: B(mv, 1), segni: B(sg, 4, true) }, idx: L.map((I) => B(new Uint16Array(I), 1)), fuori, mosse: Object.fromEntries(CJ.mosse.map((n, i) => [n, i])) }; mat = materiale(); return F
   })().catch((e) => { console.warn('[visi]', e); return null })
 }
 /** MB sulla scheda: fissi, e per ogni testa. */
@@ -145,10 +151,14 @@ export const memoria = () => F ? { trame: ([U.coloriT, U.normaliT].reduce((s, u)
 class Testa {
   constructor(i) {
     this.i = i; const g = this.g = new THREE.InstancedBufferGeometry(); g.instanceCount = 1; this.P = new THREE.BufferAttribute(new Float32Array(F.N * 3), 3); this.N = new THREE.BufferAttribute(new Int8Array(F.N * 4), 4, true); g.setAttribute('position', this.P); g.setAttribute('normal', this.N)
-    for (const n in F.fissi) g.setAttribute(n, F.fissi[n]); g.setAttribute('posto', new THREE.InstancedBufferAttribute(new Float32Array([i]), 1)); g.setIndex(F.idx[0]); this.L = 0
-    const o = this.o = new THREE.Mesh(g, mat); o.name = 'viso-vicino'; o.frustumCulled = false; o.receiveShadow = true; o.castShadow = false; o.userData.condivisa = true; o.visible = false; this.chi = null; this.mio = null; this.entra = 0; this.pronta = false; this.via = false
+    for (const n in F.fissi) g.setAttribute(n, F.fissi[n]); g.setAttribute('posto', new THREE.InstancedBufferAttribute(new Float32Array([i]), 1)); g.setIndex(F.idx[0]); this.L = 0; g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), .3)
+    const o = this.o = new THREE.Mesh(g, mat); o.name = 'viso-vicino'; o.receiveShadow = true; o.castShadow = false; o.userData.condivisa = true; o.visible = false; this.chi = null; this.mio = null; this.entra = 0; this.pronta = false; this.via = false
   }
-  livello(l) { if (l !== this.L) { this.L = l; this.g.setIndex(F.idx[l]) } }
+  /** Quanti triangoli: fini fino a 2,3 m, medi fino a 4,8, radi oltre (lì la testa è alta meno di settanta punti). parla: la bocca è aperta. */
+  livello(d, parla) {
+    const l = d > (this.L > 0 ? 2.2 : 2.4) ? d > (this.L > 1 ? 4.6 : 5) ? 2 : 1 : 0; if (l !== this.L) { this.L = l; this.g.setIndex(F.idx[l]) } this.g.setDrawRange(0, l && !parla ? F.fuori[l] : Infinity)
+    const D = K.datiOssa, W = K.comune.ossaT.value.image.width, c = this.g.boundingSphere.center, r = (k) => { const e = (this.q.riga * W + K.INDICE.Head * 3 + k) * 4; return D[e + 1] * 1.66 + D[e + 2] * .03 + D[e + 3] }; c.set(r(0), r(1), r(2)) // chi è alle spalle non si disegna
+  }
   prende(q) {
     this.chi = q.chi; this.q = q; this.tempi = { chiesta: performance.now() }; this.pronta = false; this.via = false; this.entra = 0; this.o.visible = false; const { spec } = q, capo = spec.capi.find((c) => c.disegno === K.DISEGNO.testa), sarta = visoFuori({ ricetta: spec.forma.tratti.ricetta, testa: spec.forma.maestra ? 'maestro' : 'tu', forma: spec.forma, capo: { n: capo.n, lana: capo.lana, taglia: capo.taglia } }); this.sarta = sarta; this.ferma = false
   }
@@ -178,9 +188,9 @@ class Testa {
   }
   /** Le mosse del viso, dalla posa. */
   muove(dt, t) {
-    const { posa, riga, dist } = this.q, e = posa.faccia, o = this.i * LARGA * 4, D = dati, m = F.mosse; D[o] = riga; D[o + 1] = this.entra; this.livello(dist > 2.3 ? 1 : 0); D.fill(0, o + 32, o + 45); posa.cigliaSu = .0062 * this.entra; if (!e) return; const [bocca, so, occhi, st, br] = e, W = (n, x) => { D[o + 32 + m[n]] = x }
+    const { posa, riga, dist } = this.q, e = posa.faccia, o = this.i * LARGA * 4, D = dati, m = F.mosse; D[o] = riga; D[o + 1] = this.entra; this.livello(dist, !!e && (e[0] > .02 || e[1] > .5) || this.a.riposo.apri > 0); D.fill(0, o + 32, o + 45); posa.cigliaSu = .0062 * this.entra; if (!e) return; const [bocca, so, occhi, st, br] = e, W = (n, x) => { D[o + 32 + m[n]] = x }
     const b = lim(bocca, 0, 1.1), s = lim(so, 0, 1.2), denti = lim((s - .92) / .5) + lim(b * 3) * s * .4, ira = lim(br - 1.6 * st, 0, 1.2), pena = lim(1.4 * Math.min(br, st)), on = Math.sin(t * 7.3 + this.i * 2) * .5 + .5
-    const Z = this.a.riposo, calma = (1 - lim(ira * 2)) * (1 - lim(pena * 2)) * (1 - lim(b * 2)) * (1 - lim(s * 1.5)), pace = Z.sorriso * (1 - lim(ira * 2)) * (1 - lim(pena * 2)) * (1 - lim(b * 2)) /* a riposo gli angoli della bocca non pendono */; W('sorrisoS', pace * (1 + (Z.storto ?? 0)) + s * .62 * (1 - .4 * denti)); W('sorrisoD', pace * (1 - (Z.storto ?? 0)) + s * .57 * (1 - .4 * denti)); W('riso', lim(denti, 0, .62)); W('apri', b * .92); W('tonda', b * on * .45 * (1 - lim(s))); W('stretta', b * (1 - on) * .18 + Z.stretta * calma - lim(s) * .27 * (1 - lim(b * 4)) * (1 - denti)) /* al contrario tende le labbra e le chiude: sorridendo non si gonfiano */; W('stupore', lim(st + Z.stupore)); W('ira', ira * .75); W('pena', pena); W('triste', lim(br * .55 + (Z.giu ?? 0) * calma) * (1 - lim(ira))); W('chiudi', lim(Z.chiudi + occhi * .95 + .06 * s + posa.sguardoY * .011 - .05 * st, -.1, 1) * D[o + 24]); AD.mosseAdulti(D, o + 32, m, this.q, t)
+    const Z = this.a.riposo, calma = (1 - lim(ira * 2)) * (1 - lim(pena * 2)) * (1 - lim(b * 2)) * (1 - lim(s * 1.5)), pace = Z.sorriso * (1 - lim(ira * 2)) * (1 - lim(pena * 2)) * (1 - lim(b * 2)) /* a riposo gli angoli della bocca non pendono */; W('sorrisoS', pace * (1 + (Z.storto ?? 0)) + s * .62 * (1 - .4 * denti)); W('sorrisoD', pace * (1 - (Z.storto ?? 0)) + s * .57 * (1 - .4 * denti)); W('riso', lim(denti, 0, .62)); W('apri', b * .92 + (Z.apri ?? 0) * calma); W('tonda', b * on * .45 * (1 - lim(s))); W('stretta', b * (1 - on) * .18 + Z.stretta * calma - lim(s) * .27 * (1 - lim(b * 4)) * (1 - denti)) /* al contrario tende le labbra e le chiude: sorridendo non si gonfiano */; W('stupore', lim(st + Z.stupore)); W('ira', ira * .75); W('pena', pena); W('triste', lim(br * .55 + (Z.giu ?? 0) * calma) * (1 - lim(ira))); W('chiudi', lim(Z.chiudi + occhi * .95 + .06 * s + posa.sguardoY * .011 - .05 * st, -.1, 1) * D[o + 24]); AD.mosseAdulti(D, o + 32, m, this.q, t)
   }
   /** Il viso di prima si toglie da tutte e due le maglie del corpo, media e fine: quando una prende il posto dell'altra la testa non se ne accorge. */
   copre(si) { let fatto = false; for (const m of this.q.maglie ?? [this.q.maglia]) if (m) fatto = senzaViso(m.geometry, si) || fatto; this.sua = si && fatto }
