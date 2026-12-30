@@ -1,5 +1,6 @@
 // Il banco da lavoro: si costruisce pezzo per pezzo (tubi, scatole smussate, lastre, teli, cumuli di neve) e alla fine viene fuori una maglia sola.
 // Gli spigoli sono sempre arrotondati: è la riga di luce sullo smusso che fa sembrare vera una cosa. `grado`: 2 da vicino, 1 a media distanza, 0 sagoma.
+import { primoDavanti } from './primo-vertice.js'
 import * as THREE from 'three'
 import { SOSTANZE, TAGLIA, sostanza, tipografia } from './sostanze.js'
 
@@ -212,7 +213,7 @@ export class Banco {
 
   get tri3() { return this.k / 3 }
   forma() {
-    const g = new THREE.BufferGeometry(), n = this.n
+    const g = new THREE.BufferGeometry(), n = this.n; { const T = new Float32Array(n); for (let i = 0; i < n; i++) T[i] = this.G[i * 4 + 2]; primoDavanti(this.I.subarray(0, this.k), new Uint8Array(T.buffer)) } // fra due sostanze decide il vertice di prima
     g.setAttribute('position', new THREE.BufferAttribute(this.P.slice(0, n * 3), 3)); g.setAttribute('normal', new THREE.BufferAttribute(this.N.slice(0, n * 4), 4, true)); g.setAttribute('uv', new THREE.BufferAttribute(this.T.slice(0, n * 2), 2)); g.setAttribute('grana', new THREE.BufferAttribute(this.G.slice(0, n * 4), 4)); g.setAttribute('color', new THREE.BufferAttribute(this.C.slice(0, n * 4), 4, true)); g.setAttribute('vento', new THREE.BufferAttribute(this.O.slice(0, n * 4), 4, true))
     g.setIndex(new THREE.BufferAttribute(n < 65536 ? new Uint16Array(this.I.subarray(0, this.k)) : this.I.slice(0, this.k), 1)); this.P = this.N = this.T = this.G = this.C = this.O = this.I = null; return g
   }

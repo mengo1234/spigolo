@@ -1,0 +1,3 @@
+// Il suono della partita (src/suono.js) senza altoparlanti, ma severo: chi lo chiama coi parametri di un altro si scopre qui e non in gioco.
+const numero = (...v) => { for (const x of v) if (!Number.isFinite(x)) throw Error('suono: ' + x + ' non è un numero') }
+export const suonoFinto = () => ({ n: 0, soffi: 0, buf: { rumore: true }, grani: { rumore: true }, nota(f, dur = 0.16, vol = 0.14, quando = 0) { numero(f, dur, vol, quando); this.n++ }, soffio(buf, tipo, freq, vol, dur) { if (!buf?.rumore || !/^(lowpass|highpass|bandpass)$/.test(tipo)) throw Error('soffio vuole (rumore, filtro, frequenza, volume, durata)'); numero(freq, vol, dur); this.soffi++ } })

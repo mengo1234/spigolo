@@ -2,6 +2,7 @@
 // Così un attrezzo intero è una chiamata di disegno sola, e da vicino ha vernice con lo smalto, carbonio, acciaio spazzolato, soletta strutturata,
 // fianco a strati, cuciture, graffi e neve attaccata. I particolari fini svaniscono con la distanza: da lontano costa come un materiale semplice.
 import * as THREE from 'three'
+import { seMosso } from './luce.js'
 import { BORDI } from './paesaggio-misure.js'
 import { sottraiMarca, materialeAttacco, finituraAttacco, neveAttacco } from './attacchi-materia.js'
 import { COLORE, GRUMI, POSTO, VERTICE, uniformiNeve } from './neve-attrezzi-glsl.js'
@@ -148,5 +149,5 @@ export function materiaAttrezzi(map, { neve = 0.12, consumo = 0.5, scritte = fal
       #endif`)
     s.fragmentShader = f
   }
-  m.customProgramCacheKey = () => 'attrezzi'; return m
+  m.customProgramCacheKey = () => 'attrezzi' + seMosso(m); return m
 }

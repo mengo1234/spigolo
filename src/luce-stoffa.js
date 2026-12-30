@@ -41,3 +41,7 @@ export const TUTA_RUVIDA = /* glsl */`
   stoffa *= (1. - neve) * (1. - fer.x);
   diffuseColor.rgb = mix(diffuseColor.rgb, telaVera(diffuseColor.rgb), stoffa);
 `
+
+/** Le plafoniere addosso a chi è dentro un mezzo: la stessa luce che prendono le pareti, LUCE_DENTRO di autobus-dentro.js (chi cambia l'una cambi l'altra). quanto: 0 all'aperto. Va dopo la luce indiretta. */
+export const luceDentro = (quanto) => /* glsl */`
+  { float dentro = ${quanto}; if (dentro > 0.) { float su = dot(normal, normalize((viewMatrix * vec4(0., 1., 0., 0.)).xyz)); reflectedLight.indirectDiffuse += diffuseColor.rgb * vec3(1., .93, .80) * dentro * (.10 + .42 * clamp(.35 + .65 * su, 0., 1.) + .10 * (1. - abs(su))); } }`
