@@ -16,3 +16,4 @@
 - Fronte: ciocche corte più su, e nell'ombra ne conta una su tre (solo bambini, solo davanti).
 - Casco: trecce, code e capelli lunghi delle bambine escono da sotto; i lunghi passano dietro i cuscini. Chi li ha non porta il cappuccio della giacca.
 - Le spalle fino a nove anni stanno al minimo vero, 18,4% della statura: più strette (15,8%) `figure-misure` le boccia. Quella prova resta rossa per 115 teste di adulti, uguali anche prima di queste modifiche.
+- Ritocchi dopo il voto: il colletto dei piccoli si stringe sul collo (`stringiColletto`), i capelli tirati nascono fitti e sfalsati sulla fronte (vale per code, trecce e raccolti di tutte), sotto la maschera i bambini non hanno i peli delle sopracciglia, che bucavano la lente; tornano se il casco vola via.
