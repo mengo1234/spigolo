@@ -75,7 +75,6 @@ const PEZZI = [
 	`],
   ['float metalnessFactor=MET[st];', 'float metalnessFactor=rgOro?rgO*(1.-.9*rgSp):MET[st];'],
   ['if(st==9) totalEmissiveRadiance+=vColor.rgb*1.15;', /* glsl */`if(st==9&&!rgVetro) totalEmissiveRadiance+=vColor.rgb*1.15;
-	if(st==14&&rgQ==6.){ vec3 rgV=normalize(vPm-cameraPosition); float g=abs(dot(normalize(vNm),rgV)), f=in3(vPm*31.+rgV*9.); totalEmissiveRadiance+=vec3(1.,.60,.24)*(.10+1.1*pow(g,5.)*smoothstep(.45,.80,f)+.30*(1.-g)); }
 	if(lungi<16.&&(rgMarmo||rgFinto)) normal=rgRilievo(normal,rgAlto*(1.-smoothstep(9.,16.,lungi)),.8);
 	if(rgOro&&lungi<16.) normal=normalize(normal+(viewMatrix*vec4(vec3(in3(vPm*27.),in3(vPm*27.+9.),in3(vPm*27.+21.))-.5,0.)).xyz*.16*(1.-smoothstep(6.,16.,lungi)));`],
   ['#include <aomap_fragment>', /* glsl */`#include <aomap_fragment>
@@ -84,11 +83,12 @@ const PEZZI = [
 		if(rgOro){ // fra neve e cielo c'è la fascia scura del bosco: è quella che fa leggere il metallo
 			vec3 r=reflect(rgV,rgN); float buio=smoothstep(-.34,-.06,r.y)*(1.-smoothstep(.10,.30,r.y+.10*(in3(vPm*5.)-.5))); reflectedLight.indirectSpecular*=mix(1.,mix(1.35,.20,buio),rgO);
 			if(uGiorno.w>.01||uLumi[0].w>0.) reflectedLight.indirectSpecular+=diffuseColor.rgb*(luceLumi(vPm,normalize(rgN+r*.6))+luceCase(vPm,rgN)*uGiorno.w)*.40*(1.-rgSp)*rgO; }
-		{ vec3 q=uReLampa-vPm; float d2=dot(q,q); if(d2<14.&&uGiorno.w<.99){ float k=(max(0.,dot(rgN,q)/sqrt(d2))*.8+.2)/(.30+d2)*smoothstep(14.,5.,d2)*(1.-uGiorno.w)*(1.-posata); vec3 c=vec3(1.,.55,.22)*k; reflectedLight.indirectDiffuse+=diffuseColor.rgb*c*.62*(1.-.8*rgO); reflectedLight.indirectSpecular+=diffuseColor.rgb*c*.55*rgO*(1.-rgSp); } } // il lampadario sta acceso anche di giorno: sotto il balcone scalda legno e oro; di notte ci pensano i lumi
+		{ vec3 q=uReLampa-vPm; float d2=dot(q,q); if(d2<14.&&uGiorno.w<.99){ float k=(max(0.,dot(rgN,q)/sqrt(d2))*.8+.2)/(.30+d2)*smoothstep(14.,5.,d2)*(1.-uGiorno.w)*(1.-posata); vec3 c=vec3(1.,.55,.22)*k; reflectedLight.indirectDiffuse+=diffuseColor.rgb*c*2.1*(1.-.8*rgO); reflectedLight.indirectSpecular+=diffuseColor.rgb*c*1.5*rgO*(1.-rgSp); } } // il lampadario sta acceso anche di giorno: sotto il balcone scalda legno e oro; di notte ci pensano i lumi
 		if(st!=7) reflectedLight.indirectDiffuse+=uRimbalzo*diffuseColor.rgb*.3183*(.42+.85*(.5-.5*rgN.y))*(1.-uGiorno.w)*(1.-posata)*(1.-.9*rgO); } // la neve della piazza illumina la facciata in ombra: tronchi e portone si leggono
 	#endif`],
   ['#include <opaque_fragment>', /* glsl */`
 	#ifdef USE_FOG
+	if(st==14&&rgQ==6.){ vec3 V=normalize(vPm-cameraPosition); float g=abs(dot(normalize(vNm),V)), f=in3(vPm*31.+V*9.); outgoingLight=outgoingLight*.75+vec3(1.,.56,.20)*(.12+1.5*pow(g,4.)*smoothstep(.40,.72,f)+.30*(1.-g))*mix(.85,uGiorno.y,uGiorno.w); } // i cristalli del lampadario: qualche faccia brucia, le altre tengono un filo di fiamma
 	if(rgVetro) outgoingLight=rgFinestra(vUvM,normalize(vPm-cameraPosition),normalize(vNm),vPm,vColor.rgb);
 	if(rgSpecchio){ vec3 V=normalize(vPm-cameraPosition), N0=normalize(vNm), r=reflect(V,normalize(N0+.030*(vec3(in3(vPm*2.7),in3(vPm*2.7+9.),in3(vPm*2.7+21.))-.5))); vec2 m=vec2(vUvM.x-${SEGNO.specchio}.,vUvM.y); float orlo=length(m/vec2(.42,.68));
 		vec3 c=rgMondo(r,vPm)*vec3(.86,.90,.88); float fuori=max(dot(r,N0),.04); c=mix(c,uRimbalzo*vec3(.055,.040,.026)*(.6+.8*in3(vec3(floor(dot(vPm,cross(vec3(0.,1.,0.),N0))*4.+r.x*9.),3.5,2.5))),smoothstep(.80,.88,r.y/fuori)); // sopra c'è il balcone: tavole scure
