@@ -37,9 +37,9 @@ try {
       che = c; spegni(); s0 = 77; const passoLargo = Math.min(2.7, (via.w - 5) / 7)
       otto.forEach((n, k) => { G.parte(n, Q.indexOf(via), da + 6, LIV[k]); [n.x, n.z] = via.p(da + 6); Object.assign(n, { blend: 0, vc: n.v, vs: 0, as: 0 }); const l = (k - 3.5) * passoLargo; n.amp = Math.min(n.amp, 1.5); n.onda = Math.min(n.onda, 24); n.linea = l; n.scarto = l
         if (c === 'fermi') { const [x, z, tx, tz] = via.qui ? via.qui(da + 40, []) : [...via.p(da + 40), 0, 0], r = d3v(via, da + 40); const o = (k - 3.5) * 1.7; G.fermati(n, x + r[1] * o + r[0] * 6, z - r[0] * o + r[1] * 6, Math.atan2(-r[0], -r[1]), (E_.FAI?.split(',') ?? ['guarda', 'riposa', 'guarda', 'chiacchiera', 'riposa', 'guarda', 'allaccia', 'chiacchiera'])[k]); n.quanto = 1e9; n.verso = null } })
-      for (let k = 0; k < 90; k++) { passo(); if (k % 6 === 0) await new Promise((r) => setTimeout(r, 160)) } for (let k = 0; k < 40 && otto.some((n) => !n.corpoVero); k++) { passo(); await new Promise((r) => setTimeout(r, 250)) }
+      for (let k = 0; k < 90; k++) { passo(); if (k % 6 === 0) await new Promise((r) => setTimeout(r, 160)) } const da0 = performance.now(); while (otto.some((n) => !n.corpoVero) && performance.now() - da0 < 240000) { passo(); disegna(1 / 60); await new Promise((r) => setTimeout(r, 250)) } const attesa = Math.round((performance.now() - da0) / 1000), vestiti = otto.filter((n) => n.corpoVero).length // si disegna anche qui: senza un quadro la guardia non chiude mai i programmi e i corpi non arrivano
       const R = otto.map(() => []); for (let k = 0; k < misura * 60; k++) { passo(); if (k % 6 === 0) otto.forEach((n, i) => { const o = n.corpoVero; if (o && !n.giu) R[i].push({ t: k / 60, curva: n.curva, yaw: n.yaw, s: n.s, w: Array.from(n.pesi), ...vista(o) }) }); if (k % 600 === 0) await new Promise((r) => setTimeout(r, 5)) }
-      return { via: via.nome, w: via.w, corpi: otto.filter((n) => n.corpoVero).length, chi: otto.map((n, k) => ({ i: n.i, liv: LIV[k], tipo: n.tipo, tavola: n.tavola, tecnica: n.tec?.nome, piede: n.tec?.goffo })), R }
+      return { via: via.nome, w: via.w, attesa, vestiti, corpi: otto.filter((n) => n.corpoVero).length, chi: otto.map((n, k) => ({ i: n.i, liv: LIV[k], tipo: n.tipo, tavola: n.tavola, tecnica: n.tec?.nome, piede: n.tec?.goffo })), R }
     }
     const d3v = (v, s) => { const a = v.p(s), b = v.p(s + 3), l = Math.hypot(b[0] - a[0], b[1] - a[1]); return [(b[0] - a[0]) / l, (b[1] - a[1]) / l] }
     window.__foto = (n) => {
@@ -50,7 +50,8 @@ try {
   }, { FINE: E.FINE, FAI: E.FAI })
   const fuori = {}
   for (const che of voglio.length ? voglio : ['scia', 'fermi']) {
-    const t = Date.now(), { R, chi, ...dove } = await p.evaluate((c, m) => window.__via(c, m), che, +(E.MISURA ?? 36)), N = R.map((r, i) => {
+    const t = Date.now(), { R, chi, ...dove } = await p.evaluate((c, m) => window.__via(c, m), che, +(E.MISURA ?? 36)); if (dove.vestiti < 8) { process.exitCode = 1; console.log(`✗ ${che}: solo ${dove.vestiti} corpi veri su 8 dopo ${dove.attesa} s, i numeri non valgono`) }
+    const N = R.map((r, i) => {
       const o = { ...chi[i] }; for (const k of ['passo', 'ginocchio', 'pende', 'bacino', 'mani']) { const L = r.map((q) => q[k]).filter((q) => q != null); if (L.length) { o[k] = +media(L).toFixed(3); o[`${k}±`] = +scarto(L).toFixed(3) } }
       if (che === 'scia') { const T = []; let v = 0, da = null; for (const q of r) { const s = q.curva > 0.06 ? 1 : q.curva < -0.06 ? -1 : 0; if (s && s !== v) { if (da != null) T.push([q.t - da, v]); da = q.t; v = s } } const D = T.filter((q) => q[1] > 0).map((q) => q[0]), S = T.filter((q) => q[1] < 0).map((q) => q[0]); Object.assign(o, { curve: T.length, periodo: +media(T.map((q) => q[0])).toFixed(2), 'periodo±': +scarto(T.map((q) => q[0])).toFixed(2), destraSinistra: +(media(D) / media(S)).toFixed(2) }) }
       return o })
