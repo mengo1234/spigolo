@@ -614,3 +614,23 @@ Sul [Mac del bosco](https://github.com/mengo1234/spigolo/actions/runs/5242010848
 ### Ultra 63
 
 Vedi [risultati e istruzioni](ultra63.md). Nel bosco meno triangoli e meno pause lunghe nei due confronti Mac. FPS medi senza un guadagno confermato. I risultati della festa hanno portato a conservare il percorso precedente vicino alla folla musicale. In attesa del riscontro sulla 890M.
+
+## 30 dicembre · Il bosco a pezzi sulla 890M, in Ultra
+
+`MISURA=1920x1080 node <…>/turno-pc.mjs <tema> --minuti 6 -- node prove/bosco-pesi.mjs <nome>`. Gioco fermo nel bosco, 67,8 ms a fotogramma; PC con altre prove aperte (10-12 processori occupati, gioco compreso), quindi il totale non fa da base: valgono le differenze a coppie, 7 giri.
+
+| Si spegne | Scheda, ms a coppie | Metà delle misure |
+|---|---|---|
+| metà dei punti | 26,5 | 25,4 / 28,4 |
+| campioni da 4 a 1 | 11,5 | 11,1 / 13,8 |
+| alberi vicini | 10,6 | 9,6 / 11,4 |
+| neve per terra | 8,1 | 6,7 / 12,5 |
+| tutte le ombre vicine | 6,1 | 4,1 / 8,1 |
+| alberi medi | 5,8 | 5,2 / 8,1 |
+| alberi lontani | 1,4 | 0,7 / 2,7 |
+| gente | 0,9 | −2,0 / 7,5 |
+
+Dentro gli alberi vicini e medi: luce 8,8, aghi 7,0, cuscini di neve 4,3, legno e resto 3,7. Si sovrappongono, non si sommano. Tutti gli alberi insieme fanno circa 18 ms: da soli non bastano per arrivare a 33.
+
+- **Tenuto, in prova: la fascia fra vicini e medi più stretta** (`PASSAGGIO` in src/alberi.js). Lì ogni albero si disegna due volte. Con 0,35 / 0,55 sono 4,7 ms in meno (metà fra 1,4 e 6,6), ma il cembro cambia di scatto: 14,5 contro 10,5. Con 0,6 / 0,8 il tempo è lo stesso entro il rumore.
+- **Scartato: nella carta delle ombre solo gli alberi che ci cadono dentro.** Il 62% delle istanze era fuori, ma le ombre degli alberi sono 50 mila triangoli su 970 mila: −0,1 ms, metà fra −1,1 e 1,0. Non rifarlo.
