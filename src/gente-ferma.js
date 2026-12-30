@@ -67,7 +67,9 @@ export const ROSA = [['sciatore', 57], ['sciatrice', 83], ['montanaro', 29], ['p
 const QUANTI = { leggera: [4, 26], media: [6, 26], alta: [8, 26], ultra: [12, 30] }
 /** Dove sta la faccia interna del montante all'altezza della spalla: le carrozzerie si stringono verso il tetto, la portiera (M.X) è molto più in fuori. Misurate sui modelli. */
 const MONTANTE = { compatta: 0.44, 'due-volumi': 0.585, berlina: 0.455, familiare: 0.455, suv: 0.52, furgoncino: 0.635, pickup: 0.52, fuoristrada: 0.50 }
-const RESTA = 5, SVEGLIA = 90, ANCORA = 160, CINTURE = 16
+/** Fin dove il corpo intero, quello leggero e quello molto leggero: dietro i vetri si vedono pochi centimetri di persona. Il corpo intero solo a chi sta nell'auto più vicina. */
+const ALTRE = [0, 6, 11], PRIMA = [3.2, 7, 11]
+const RESTA = 5, SVEGLIA = 90, ANCORA = 160, CINTURE = 9
 export class Conducenti {
   constructor(mondo) { this.M = mondo; this.t = 0; this.prese = new Map(); this.misure = new Map(); this.conti = { auto: 0, persone: 0, senza: 0 } }
   mis(m) { let q = this.misure.get(m); if (!q) this.misure.set(m, (q = misure(m, m.dentro))); return q }
@@ -75,7 +77,7 @@ export class Conducenti {
     const n = (QUANTI[ADESSO.nome] ?? QUANTI.media)[0], palco = this.palco = new THREE.Group(), carab = ROSA.slice(-2); palco.name = 'conducenti'; this.M.scena.add(palco); this.ancora(x, z)
     const chi = [...ROSA.slice(0, -2).slice(0, n - (n > 6 ? 2 : 0)), ...(n > 6 ? carab : [])]
     this.gruppo = this.P.gruppo({ G: palco, nome: 'conducenti', seme: 77, suolo: () => 0, scene: { nasce: (g) => this.nasce(g), muore: () => this.scioglie() }, gente: chi.map(([tipo, seme]) => ({ tipo: tipo === 'carabiniere' ? 'sciatore' : tipo, seme, mestiere: MESTIERI[tipo], servizio: tipo === 'carabiniere', pedule: true, x: 0, z: 0, y: 0, fa: 'sta', sul: true, energia: 0.4, recita: (p, dt) => this.recita(p, dt), assente: () => true })) })
-    this.gruppo.fasce = [4.5, 10, 15] // dietro i vetri il corpo intero serve solo da vicino
+    this.gruppo.fasce = ALTRE
     this.gruppo.senzaOmbra = true // dentro l'auto l'ombra la fa già la carrozzeria
   }
   get P() { return this.M.persone }
@@ -108,17 +110,19 @@ export class Conducenti {
     if (vicina < SVEGLIA && Math.hypot(this.palco.position.x - x, this.palco.position.z - z) > (this.prese.size ? ANCORA : 40)) this.ancora(x, z)
     if (!this.gruppo.pronto) return
     for (const c of [...this.prese.keys()]) if (!L.some((q) => q[1] === c)) this.lascia(c)
-    L.sort((a, b) => a[0] - b[0]); for (const [d, c, m] of L) if (!this.prese.has(c)) { if (d > 12 && this.presto > this.t) continue; this.prendi(c, m); this.presto = this.t + 0.05 } // una alla volta: i corpi si cuciono in fila
+    L.sort((a, b) => a[0] - b[0]); // un'auto accanto a chi gioca non resta vuota perché la rosa è finita: la gente la cede la più lontana
+    if (L.length && L[0][0] < 12 && !this.prese.has(L[0][1]) && this.gruppo.gente.filter((p) => !p.auto && !p.d.servizio).length < 2) { const q = [...L].reverse().find((q) => this.prese.has(q[1]) && !Object.values(this.prese.get(q[1]).p).some((p) => p.d.servizio)); if (q && q[0] > L[0][0] + 5) this.lascia(q[1]) }
+    for (const [d, c, m] of L) if (!this.prese.has(c)) { if (d > 12 && this.presto > this.t) continue; this.prendi(c, m); this.presto = this.t + 0.05 } // una alla volta: i corpi si cuciono in fila
     this.conti.auto = this.prese.size; this.conti.persone = 0; this.eroe = this.eroe ?? [0, 0]; this.eroe[0] = x; this.eroe[1] = z
-    for (const S of this.prese.values()) for (const p of Object.values(S.p)) { this.conti.persone++; p.allarme = null; p.rientra = 0; if (p.rif.stato !== 'festa') { p.rif.stato = 'festa'; p.fis = null; p.corpo.cade = p.corpo.leva = null } const c = p.corpo, e = S.c.posa.m.elements, G = this.palco.position, o = S.M.siede.o * (p.posto === 's' ? 1 : -1), s = S.M.siede.z; c.x = e[12] + e[0] * o + e[8] * s - G.x; c.z = e[14] + e[2] * o + e[10] * s - G.z; c.y = e[13] - G.y; c.vx = c.vz = 0 }
+    for (const S of this.prese.values()) for (const p of Object.values(S.p)) { this.conti.persone++; p.fasce = S.c === L[0]?.[1] ? PRIMA : ALTRE; p.allarme = null; p.rientra = 0; if (p.rif.stato !== 'festa') { p.rif.stato = 'festa'; p.fis = null; p.corpo.cade = p.corpo.leva = null } const c = p.corpo, e = S.c.posa.m.elements, G = this.palco.position, o = S.M.siede.o * (p.posto === 's' ? 1 : -1), s = S.M.siede.z; c.x = e[12] + e[0] * o + e[8] * s - G.x; c.z = e[14] + e[2] * o + e[10] * s - G.z; c.y = e[13] - G.y; c.vx = c.vz = 0 }
     this.cinture.apri()
   }
   /** La posa, a ogni fotogramma: chiamata da persone.js, dopo che il traffico ha mosso l'auto. */
   recita(p, dt) {
     const S = p.S, c = S?.c; if (!c || p.auto !== c) return; const P = p.corpo.posa, q = p.st, posa = c.posa, M = S.M, guida = p.posto === 's', nel = M2.copy(this.palco.matrixWorld).invert().multiply(posa.m)
     q.t = (q.t ?? 0) + dt; q.poi = (q.poi ?? 0) - dt
-    if (q.poi <= 0 || !q.b) { // la posa intera; oltre i dieci metri basta quindici volte al secondo, oltre i quindici otto, ma il corpo segue l'auto a ogni fotogramma
-      const h = Math.max(dt, q.h ?? 0); q.h = 0; q.poi = p.dist > 15 ? 0.12 : p.dist > 10 ? 0.066 : 0; const sterzo = posa.moto[1] ?? 0, v = c.v ?? 0, frena = Math.max(0, posa.moto[3] % 2), k = 1 - Math.exp(-h * 5); q.sterzo = (q.sterzo ?? sterzo) + (sterzo - (q.sterzo ?? sterzo)) * k; q.frena = (q.frena ?? 0) + (frena - (q.frena ?? 0)) * k
+    if (q.poi <= 0 || !q.b) { // la posa intera; oltre i quattro metri basta trenta volte al secondo, oltre i sette quindici, oltre gli undici otto, ma il corpo segue l'auto a ogni fotogramma
+      const h = Math.max(dt, q.h ?? 0); q.h = 0; q.poi = !p.davanti ? 0.2 : p.dist > 11 ? 0.12 : p.dist > 7 ? 0.066 : p.dist > 4 ? 0.033 : 0; const sterzo = posa.moto[1] ?? 0, v = c.v ?? 0, frena = Math.max(0, posa.moto[3] % 2), k = 1 - Math.exp(-h * 5); q.sterzo = (q.sterzo ?? sterzo) + (sterzo - (q.sterzo ?? sterzo)) * k; q.frena = (q.frena ?? 0) + (frena - (q.frena ?? 0)) * k
       A.set(this.eroe[0], (this.M.altezza?.(this.eroe[0], this.eroe[1]) ?? 0) + 1.55, this.eroe[1]).applyMatrix4(M1.copy(posa.m).invert()); const g = sguardo(q, h, { M, posto: p.posto, sterzo: q.sterzo, v, tu: Math.hypot(A.x, A.z) < 11 ? A.toArray() : null }), respiro = Math.sin(q.t * 1.5 + p.seme)
       const gira = lim(-q.sterzo * 1.2, -0.18, 0.18), b = q.b = seduto(M, p.posto, { gira, lean: 0.5 * respiro + 3 * q.frena * Math.min(1, v / 4), fianco: lim(q.sterzo * v * 2.2, -4, 4), guarda: g.guarda, mani: caso(p.seme, 5) > 0.5 ? 1 : 0, come: q.come ??= comodo(P, M, p.posto) })
       vesti(P, b, null, { viso: { occhi: g.occhi, sorriso: guida ? 0.05 : 0.18 }, stretto: b.stretto, volante: guida ? M.volante : null, gira, mani: 84 }); if (!guida) inGrembo(P, b, caso(p.seme, 5) > 0.5 ? 1 : 0); q.lx = P.x; q.lz = P.z; q.lg = P.giro
