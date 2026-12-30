@@ -4,7 +4,7 @@
 import { DETTAGLIO } from './contrasto-locale.js'
 import * as THREE from 'three'
 import { LUCE } from './luce.js'
-import { GLSL_SOPRA, SOPRA, spegniSopra } from './fumo-sopra.js'
+import { GLSL_SOPRA, SOPRA, disegnaDopo, spegniSopra } from './fumo-sopra.js'
 
 const VERTICE = 'varying vec2 v; void main(){ v=position.xy*.5+.5; gl_Position=vec4(position.xy,0.,1.); }'
 // Le carte delle passate non hanno versioni rimpicciolite: si legge sempre la prima e lo si dice (textureLod). Con texture2D il compilatore di Direct3D doveva sapere quanto cambia la posizione fra un punto e l'altro, e per saperlo
@@ -200,6 +200,6 @@ export class Finitura {
     F.uTratto.value = this.prima62 ? 0 : 1
     F.uIncidi.value = dove || fuoco || !aperto ? 0 : (this.incidi ?? 0)
     F.uFuoco.value.set(Q.sfocato ? fuoco : 0, 0.9 * Q.sfocato); F.uPasso.value.set(this.h / this.w / 1000, 1 / 1000)
-    this.fai(this.mFine, dove); r.shadowMap.autoUpdate = S; r.info.autoReset = info
+    this.fai(this.mFine, dove); disegnaDopo(r, scena, c, this.foto, dove); r.shadowMap.autoUpdate = S; r.info.autoReset = info
   }
 }

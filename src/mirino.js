@@ -3,6 +3,7 @@
 import * as THREE from 'three'
 import { GLSL_ARIA } from './luce.js'
 import { GLSL_FUOCO } from './spari.js'
+import { davanti } from './fumo-sopra.js'
 
 const tinta = (c) => new THREE.Color(c).convertLinearToSRGB() // il colore com'è sullo schermo, uguale di giorno e di notte
 const TINTE = { libero: tinta('#ffffff'), nemico: tinta('#ff4a30'), vietato: tinta('#aab4c2'), grave: tinta('#ff2f1c') }
@@ -20,7 +21,7 @@ export class Mirino extends THREE.Mesh {
           if(uCarica<1.){ float g=atan(vU.x,vU.y)/6.28318; g=g<0.?g+1.:g; float c=max(0.,abs(r-.115)-.011), a=1.-smoothstep(0.,e*1.2,c), s=(1.-smoothstep(.008,.035,c))*.5; vec3 t=g<uCarica?vec3(1.,.69,.23):vec3(.25,.29,.35); o=mix(o,vec4(t*a,max(a,s)),max(a,s)*uA); }
           if(uPreso<1.){ vec2 k=abs(vec2(vU.x+vU.y,vU.y-vU.x)*.7071); if(k.x<k.y) k=k.yx; float su=.19+.12*(1.-smoothstep(0.,.25,uPreso)), c=asta(k,su,su+.21,.017), a=1.-smoothstep(0.,e*1.2,c), s=(1.-smoothstep(.012,.050,c))*.55, v=1.-smoothstep(.55,1.,uPreso); o=mix(o,vec4(uPresoT*a,max(a,s)),max(a,s)*v); }
           if(o.a<.01) discard; gl_FragColor=vec4(fuoco(o.rgb/max(o.a,.001)),o.a); }` }))
-    this.frustumCulled = false; this.renderOrder = 10; this.visible = false; this.U = U; this.apre = 0.3; this.t = 9
+    this.frustumCulled = false; this.renderOrder = 10; this.visible = false; this.U = U; this.apre = 0.3; this.t = 9; davanti(this)
   }
   /** Lo stato di adesso. k: quanto si vede; apre: quanto è largo; carica 0..1; modo: 0 fucile, 1 rosa di pallini, 2 non si spara; chi: 'libero' | 'nemico' | 'vietato'. */
   metti({ k, apre, carica, modo, chi }, dt) { const U = this.U; this.apre += (apre - this.apre) * (1 - Math.exp(-dt * (apre > this.apre ? 40 : 11))); U.uApre.value = this.apre; U.uA.value = k; U.uCarica.value = carica; U.uModo.value = modo; U.uTinta.value.lerp(TINTE[chi], 1 - Math.exp(-dt * 22)) }
