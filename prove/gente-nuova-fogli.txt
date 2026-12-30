@@ -1,3 +1,2 @@
-lastre tirolese#5~ombraprima=Anziano com era,tirolese#5=Anziano adesso,sciatore#ricci=Uomo adesso,bambino#4=Bambino adesso
-bambini bambina#12=Bambina 12,bambina#31=Bambina 31,bambina#5=Bambina 5,bambina#39=Bambina 39
-barbe nonno#41739=Nonno,tirolese#37273=Tirolese,bambino#8=Ragazzo di 14 anni,bambino#9576=Bambino 9576
+svelto sciatore#ricci~svelto=Uomo corpo svelto=25=2,sciatore#ricci=Uomo corpo intero=25=2,tirolese#5~svelto=Anziano corpo svelto=25=2,tirolese#5=Anziano corpo intero=25=2
+sveltodue nonno#41739~svelto=Nonno corpo svelto=25=2,nonno#41739=Nonno corpo intero=25=2,bambino#4~svelto=Bambino corpo svelto=25=2,bambino#4=Bambino corpo intero=25=2
