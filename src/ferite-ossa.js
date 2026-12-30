@@ -2,6 +2,7 @@
 // Le ferite viaggiano nella riga delle ossa di ognuno, in caselle che nessuno usa: niente materiali in più, e restano attaccate alla pelle.
 import * as THREE from 'three'
 import { FERITE_GLSL, QUANTE_FERITE, nuoveFerite } from './ferite.js'
+import { FOGLIO, RUMORE_VOLUME } from './tabelle-rumore.js'
 import { GANCI, INDICE, OSSA, RIGA, RIPOSO, datiOssa } from './persone-corpo.js'
 
 const CASA = 198 * 4, SEGNO = 206 * 4 // caselle 198-201 posti, 202-205 tempi, 206 quante sono, 220 lo squarcio (centro e raggio)
@@ -43,26 +44,23 @@ export class Carne {
 
 /** Dove passa un taglio (mozzato.js), dai segni della riga: 1 braccio sinistro, 2 destro, 3 gamba sinistra, 4 destra, con la frazione dell'osso. Torna la distanza oltre il taglio. */
 const TAGLIO = () => { const O = [['L_Forearm', 'L_Hand', .17], ['R_Forearm', 'R_Hand', .17], ['L_Calf', 'L_Foot', .3], ['R_Calf', 'R_Foot', .3]], v = (n) => `vec3(${RIPOSO[INDICE[n]].map((x) => x.toFixed(4)).join()})`, uno = (k, i) => O.map((q, j) => `${j < 3 ? `k==${j}?` : ''}${i < 2 ? v(q[i]) : q[2].toFixed(2)}`).join(':')
-  return `float tH(vec3 p){ p=fract(p*.3183099+.1); p*=17.; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
-float tN(vec3 x){ vec3 i=floor(x),f=fract(x); f=f*f*(3.-2.*f); return mix(mix(mix(tH(i),tH(i+vec3(1,0,0)),f.x),mix(tH(i+vec3(0,1,0)),tH(i+vec3(1,1,0)),f.x),f.y),mix(mix(tH(i+vec3(0,0,1)),tH(i+vec3(1,0,1)),f.x),mix(tH(i+vec3(0,1,1)),tH(i+vec3(1,1,1)),f.x),f.y),f.z); }
+  return `#define tN rumore3
 float taglio(vec3 P,float q){ if(q<.5) return -9.; int k=int(q)-1; vec3 a=${uno('k', 0)},b=${uno('k', 1)},n=normalize(b-a),d=P-mix(a,b,fract(q)); float s=dot(d,n); if(P.x*a.x<0.||s>.8||length(d-n*s)>(${uno('k', 2)})) return -9.; return s+(tN(P*42.)-.5)*.030+(tN(P*130.)-.5)*.022; }
 bool mozzo(vec3 P,vec4 q,out float su){ float s=max(taglio(P,q.y),taglio(P,q.z)); bool suo=q.w>.5; su=s<-8.?0.:1.-smoothstep(.0,.15,abs(s)+(tN(P*26.)-.5)*.09); return suo?s<0.:s>0.; }
 ` }
 
-/** Una riga nel materiale delle persone: chi non è ferito non paga niente. Senza CON_FERITE questi conti non ci sono nemmeno: all'inizio, sul PC (Persone.leggera). */
+/** Una riga nel materiale delle persone: chi non è ferito non paga niente. Vale anche per il programma svelto (RIPIEGO): quello vero su Windows arriva dopo minuti, e prima chi era colpito restava pulito. Il rumore è la tabella, una lettura, quindi costa poco e le macchie sono le stesse nei due programmi. */
 export function insanguinaOssa(s) {
-  s.vertexShader = s.vertexShader.replace('vRest = position;', 'vRest = position;\n#ifdef CON_FERITE\nvFer = texelFetch(ossaT, ivec2(206, int(chi.y + .5)), 0);\n#endif\n').replace('#include <common>', '#include <common>\n#ifdef CON_FERITE\nflat varying vec4 vFer;\n#endif')
-  s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n#ifdef CON_FERITE\nflat varying vec4 vFer;\n' + FERITE_GLSL.replace('uniform vec4 uFer', 'vec4 uFer') + TAGLIO() + '\n#endif\n')
-    .replace('col *= mix(1., gOcc, .35); diffuseColor.rgb = col;', `col *= mix(1., gOcc, .35); diffuseColor.rgb = col;
-#ifdef CON_FERITE
+  s.vertexShader = s.vertexShader.replace('vRest = position;', 'vRest = position;\nvFer = texelFetch(ossaT, ivec2(206, int(chi.y + .5)), 0);\n').replace('#include <common>', '#include <common>\nflat varying vec4 vFer;')
+  s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nflat varying vec4 vFer;\nfloat rumore3(vec3 p); // è scritta più sotto, in tabelle-rumore.js\nint quante = 0; // quante ferite guardare: col numero scritto nel ciclo il compilatore di Windows ricopia i conti quattro volte\n' + FERITE_GLSL.replace('uniform vec4 uFer', 'vec4 uFer').replace(`i<${QUANTE_FERITE}`, 'i<quante').replace(/^float fN\(vec3 x\).*$/m, '#define fN rumore3 // la tabella di tabelle-rumore.js, già nel programma della gente') + TAGLIO() + '\n')
+    .replaceAll('col *= mix(1., gOcc, .35); diffuseColor.rgb = col;', `col *= mix(1., gOcc, .35); diffuseColor.rgb = col;
   if (vFer.x + vFer.y > .5) { int y = int(vChi.y + .5); float orlo = 0.; { vec4 bu = texelFetch(ossaT, ivec2(220, y), 0); if (bu.w > .001 && vFer.w < .5) { vec3 dv = vRest - bu.xyz; float l = length(dv) / bu.w + (tN(vRest * 34.) - .5) * .34 + (tN(vRest * 120.) - .5) * .16; if (l < 1.) discard; orlo = 1. - smoothstep(.0, .75, l - 1. + (tN(vRest * 60.) - .5) * .5); } }
-    for (int i = 0; i < ${QUANTE_FERITE}; i++) { uFer[i] = texelFetch(ossaT, ivec2(198 + i, y), 0); uFerT[i] = texelFetch(ossaT, ivec2(202 + i, y), 0); } vec3 fer = ferite(vRest); if (vFer.y > .5) { float zuppo; if (mozzo(vRest, vFer, zuppo)) discard; fer.x = max(fer.x, smoothstep(.05, .45, zuppo)); fer.y = max(fer.y, zuppo); } fer.x = max(fer.x, smoothstep(.05, .45, orlo)); fer.y = max(fer.y, orlo); diffuseColor.rgb = insanguina(diffuseColor.rgb, fer); gRuvido = mix(gRuvido, mix(.42, .17, fer.y), fer.x * .9); gVello *= 1. - fer.x; }
-#endif
+    for (int i = 0; i < ${QUANTE_FERITE}; i++) { uFer[i] = texelFetch(ossaT, ivec2(198 + i, y), 0); uFerT[i] = texelFetch(ossaT, ivec2(202 + i, y), 0); } quante = int(min(vFer.x + vFer.y, 1.) * ${QUANTE_FERITE}. + .5); vec3 fer = ferite(vRest); if (vFer.y > .5) { float zuppo; if (mozzo(vRest, vFer, zuppo)) discard; fer.x = max(fer.x, smoothstep(.05, .45, zuppo)); fer.y = max(fer.y, zuppo); } fer.x = max(fer.x, smoothstep(.05, .45, orlo)); fer.y = max(fer.y, orlo); diffuseColor.rgb = insanguina(diffuseColor.rgb, fer); gRuvido = mix(gRuvido, mix(.42, .17, fer.y), fer.x * .9); gVello *= 1. - fer.x; }
 `)
 }
 /** L'ombra perde lo stesso pezzo. */
 insanguinaOssa.ombra = (s) => {
   s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nflat varying vec4 vFer; varying vec3 vPR;').replace('vec4 pR = vec4(position, 1.);', 'vPR = position; vFer = texelFetch(ossaT, ivec2(206, int(chi.y + .5)), 0); vec4 pR = vec4(position, 1.);')
-  s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nflat varying vec4 vFer; varying vec3 vPR;\n' + TAGLIO()).replace('#include <map_fragment>', '#include <map_fragment>\nif (vFer.y > .5) { float zuppo; if (mozzo(vPR, vFer, zuppo)) discard; }')
+  s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nflat varying vec4 vFer; varying vec3 vPR;\n' + FOGLIO + '\n' + RUMORE_VOLUME + '\n' + TAGLIO()).replace('#include <map_fragment>', '#include <map_fragment>\nif (vFer.y > .5) { float zuppo; if (mozzo(vPR, vFer, zuppo)) discard; }')
 }
 GANCI.push(insanguinaOssa) // il materiale della gente la chiama quando si compila
