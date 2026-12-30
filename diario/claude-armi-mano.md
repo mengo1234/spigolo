@@ -62,3 +62,21 @@ Foto del giro Mac 52764534541 guardate per otto armi (manca `caccia`). Attenzion
 - **Non provato:** le due correzioni sono passate solo dal controllo di sintassi. Prova nuova `prove/armi-steso.mjs` (appoggio, gomiti, salti, disegni con `USCITE=cartella`), mai vista girare: anche le sue soglie sono da verificare. Primo giro Linux: 52767398590 (artefatti `nuvola-ubuntu-a` … `-d`).
 - **Da guardare:** la canna contro casco e spalla da sdraiati (ora è più di traverso); la cinghia del biathlon, che da stesi stava ritta e può alzare l'arma perché conta nella sua sagoma; il costo di `Appoggio.scegli` quando si prende un'arma e quello di ogni fotogramma (limite 2 ms).
 - **Poi:** leggere il giro Linux e correggere; `bash strumenti/giro-mac.sh armi-partita` e guardare le nove armi di fianco, da dietro e davanti; `protetti-urti`, `a-terra`, `ottica`, `mira-occhi`, `arma-in-mano`, `arma-corpo:<arma>` e costruzione su Linux; ultimo commit «PRONTO: …». Niente main.
+
+### Chiusura online (30 dicembre, notte)
+Foto vere di fianco, da dietro e davanti nei giri Mac 52841431180, 52843570793 e 52846885824. Guardandole ho corretto:
+- **Arma sulla schiena:** poggia sullo zaino com'è in quel momento (prima 5-7 cm staccata). `zaino-armi.js` confronta le due sagome quadretto per quadretto; le misure si preparano mentre l'arma esce dallo zaino.
+- **Da sdraiati** l'arma resta in mano e a terra anche senza mirare. Lo sparaneve non salta più, le corte non stanno sopra la testa, il bipiede aperto non spinge via il cecchino.
+- **Alla spalla, a piedi:** chi mira col fucile sta di tre quarti e la testa scende sul calcio. Prima il calcio stava sopra la spalla e la sinistra si fermava prima dell'astina: 17 cm col pompa, 12 col biathlon, 10 col cecchino.
+- **Testa:** mirando in alto guardava in basso (segno al contrario), sugli sci e a piedi.
+- **In ginocchio su un pendio** il piede davanti poggia sulla neve. Riga in un file di altri: in `sciatore.js` `affonda` può essere uno per piede.
+- **Sparaneve:** la sinistra stringe il pomello, col pugno chiuso e il polso dritto.
+- **Prove:** `armi-steso.mjs` controlla anche mano sinistra, calcio, occhio e piede, in piedi, in ginocchio e in discesa.
+
+**Contatti piccoli rimasti** (`arma-corpo`): mitraglietta e lanciavernice in ginocchio, il braccio sinistro entra 7 cm nella giacca per un fotogramma mentre imbraccia; biathlon, il calcio sfiora l'avambraccio di 3 cm nel rinculo (ginocchio e sci); pompa in ginocchio, 3 mm nel casco nel rinculo; sugli sci, doppietta 6 cm nel braccio per un fotogramma e sparaneve 17 mm nello zaino mentre si ripone. Pompa da sdraiati: la sinistra resta 5 cm dietro l'astina.
+
+**Ancora da vedere meglio:** in ginocchio in discesa la punta dello scarpone davanti resta più dritta del pendio.
+
+**Prove finali:** Mac 52846885824 e nuvola 52849171838, verdi. Il codice delle armi non è cambiato dopo.
+
+**Da misurare sul PC:** il costo di `Appoggio` quando si prende un'arma. In Node: 5-10 ms una volta sola, poi meno di 0,02 ms a fotogramma.
