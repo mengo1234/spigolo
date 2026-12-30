@@ -125,3 +125,7 @@ Fabio ne vuole almeno quattordici. I testi dei primi sette sono rimasti uguali; 
 - Memoria: villaggio 234 MB nella pagina e 324 sulla scheda, corpi 37 e 95 più circa 484 di immagini. Lasciato il villaggio a metà di un dialogo i corpi restavano: corretto (`congeda`).
 - La lite della prova si è fermata alla tregua dopo 8 secondi: chi gioca stava fermo. Prova corretta, da rilanciare solo nella partita unica.
 - Da rivedere nelle inquadrature: nella scelta lo zaino copre Vroni; nella tregua chi parla si vede di spalle.
+- **Corpi più leggeri** (`src/krampus-sobrio.js`, `prove/krampus-sobrio.mjs`): oltre gli 8-9 m maschera, corna e arnesi sono un pezzo solo per osso, da 23-29 disegni a 5 per corpo; fuori dall'inquadratura niente; ossa a passi per lontani e fuori vista. Visto nello studio (Linux), interi e fusi a confronto: nessuna differenza. I millisecondi sul PC non sono ancora misurati (`prove/krampus-costo.mjs`).
+- **Distanza quando si parla** (`src/krampus-distanza.js`): dopo il berretto o lo spintone restavano a 0,6-1,1 m; ora tornano a 1,34 m camminando all'indietro. Solo conti, non visto.
+- **Villone del re**: lo fa un agente sul ramo `claude/spigolo-krampus-villone`. Fabio lo vuole metà robaccia e metà lusso rubato. Le due guardie e le loro parole sono da scrivere qui, e vanno all'audio.
+- Pelo della tuta ancora «a penne»: chiesto a parlato. Cartello a 3 secondi: chiesto ai rifugi. Tre inquadrature: chieste a schermo.
