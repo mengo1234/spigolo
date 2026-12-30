@@ -28,10 +28,10 @@ export function* forgiaFuori(T, come) {
 /** Quello che del capo si può mandare; la foggia è una funzione e resta qui. */
 const manda = (c) => { if (!c.foggia) return c; const { foggia, ...resto } = c; return { ...resto, foggiato: true } }
 /** Come cuciPiano, ma cuce l'operaio: finché non ha finito ogni passo torna la promessa da aspettare. */
-export function* cuciFuori(persone, livello) {
+export function* cuciFuori(persone, livello, lontane = false) { // lontane: anche gli elenchi corti della persona intera (fasce-lontane.js)
   if (!aperto || rotto) return yield* cuciPiano(persone, livello)
   let r, attesa
-  try { attesa = chiedi({ lavoro: { persone: persone.map(({ capi, forma, riga }) => ({ capi: capi.map(manda), forma, riga })), livello, folto: FOLTO.k } }).then((v) => { r = v }, (e) => { console.warn('[sarto]', e); r = null }) } catch (e) { console.warn('[sarto]', e); r = null } // qualcosa che non si può mandare
+  try { attesa = chiedi({ lavoro: { persone: persone.map(({ capi, forma, riga }) => ({ capi: capi.map(manda), forma, riga })), livello, folto: FOLTO.k, lontane } }).then((v) => { r = v }, (e) => { console.warn('[sarto]', e); r = null }) } catch (e) { console.warn('[sarto]', e); r = null } // qualcosa che non si può mandare
   while (r === undefined) yield attesa
   if (!r) return yield* cuciPiano(persone, livello)
   const p = [0, 0, 0], { pos } = r.m
