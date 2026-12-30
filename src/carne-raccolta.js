@@ -12,11 +12,18 @@ import { daCarne, infila, liberi, resa, sequestra, SELVAGGINA } from './selvaggi
 
 const ORA = {}, COL_COLTELLO = 2.7, SENZA = 1.6, CODA = 0.28 /* il tempo di riportare la mano dallo zaino con calma */, M = new THREE.Matrix4(), UNO = new THREE.Vector3(1, 1, 1)
 /** Il coltello da tasca: manico di corno, lama corta. La lama va verso −z, il filo in giù, come vuole la presa «coltello». */
-function coltello() {
-  const lama = velo((u, v) => { const a = u * Math.PI * 2, z = -0.055 - v * 0.098, punta = 1 - Math.max(0, (v - 0.55) / 0.45) ** 2.2, c = Math.cos(a), s = Math.sin(a); return [c * 0.0013 * (s > 0 ? 1 : 1 + s * 0.85), s > 0 ? s * 0.006 * (0.35 + 0.65 * punta) : s * 0.011 * punta, z] }, 24, 30)
-  const manico = velo((u, v) => { const a = u * Math.PI * 2, k = 0.86 + 0.16 * Math.sin(v * Math.PI) + 0.1 * Math.max(0, v - 0.8) * 5; return [Math.cos(a) * 0.0082 * k, Math.sin(a) * 0.0115 * k, -0.055 + v * 0.108] }, 28, 26)
+function* coltello() {
+  const lama = velo((u, v) => { const a = u * Math.PI * 2, z = -0.055 - v * 0.098, punta = 1 - Math.max(0, (v - 0.55) / 0.45) ** 2.2, c = Math.cos(a), s = Math.sin(a); return [c * 0.0013 * (s > 0 ? 1 : 1 + s * 0.85), s > 0 ? s * 0.006 * (0.35 + 0.65 * punta) : s * 0.011 * punta, z] }, 24, 30); yield
+  const manico = velo((u, v) => { const a = u * Math.PI * 2, k = 0.86 + 0.16 * Math.sin(v * Math.PI) + 0.1 * Math.max(0, v - 0.8) * 5; return [Math.cos(a) * 0.0082 * k, Math.sin(a) * 0.0115 * k, -0.055 + v * 0.108] }, 28, 26); yield
   return new THREE.Mesh(fondiMaterie([materia(lama, '#cfd6dc', { ruvido: 0.24, metallo: 1, doppio: true }), materia(manico, '#5a3b22', { tipo: 'legno', ruvido: 0.5, scala: 2, doppio: true }), materia(pezzo(0.019, 0.026, 0.006, 0.002).translate(0, 0, -0.056), '#b08a45', { ruvido: 0.3, metallo: 1 })]), ricco())
 }
+
+const finisci = (g) => { for (;;) { const q = g.next(); if (q.done) return q.value } }
+
+/** Dove ci si ferma davanti a un corpo a terra, e da che parte ci si gira. */
+const accanto = (b, d) => { const a = Math.atan2(b.x - d.x, d.z - b.z), l = Math.hypot(b.x - d.x, b.z - d.z) - 0.4 - 0.63 * Math.min(0.6, b.S.raggio); return { x: d.x + Math.sin(a) * l, z: d.z - Math.cos(a) * l, rotta: a } }
+/** Il corpo ha tempo di assestarsi mentre ci si cammina incontro; quando ci si china è fermo, se no scivola via da sotto le mani già posate. */
+const quieta = (b) => { if (b.crollo) b.crollo.fermo = true }
 
 export class Raccolta {
   /** I: chi va in giro a piedi (in-giro.js). */
@@ -28,8 +35,9 @@ export class Raccolta {
   }
   get v() { return dentro()?.fiato.v }
   /** Pacco e coltello si costruiscono prima che servano, un passo per fotogramma: da quando un animale è colpito, o se c'è già carne nello zaino. */
-  passo() { if (this.fatto || !(this.serve ||= !!this.v?.carne?.length)) return; this.lavoro ??= this.prepara(); this.fatto = !!this.lavoro.next().done }
-  *prepara() { yield* prepara('pacco'); this.pacco ??= modello('pacco'); yield; this.coltello ??= coltello() }
+  passo() { const m = this.mani, d = this.I.P.d, p = m && this.I.P.porta === m.porta ? m.porta : null /* solo la strada verso l'animale, non quella verso gli sci */; if (p && m && !m.b.crollo?.fermo && m.b.crollo) Object.assign(p, accanto(m.b, d)) /* scivola ancora a valle: gli si va dietro */; if (p && m && !m.fatte && ((m.b.crollo?.fermo ?? true) || m.b.crollo.andatura < 0.12 && Math.hypot(p.x - d.x, p.z - d.z) < 0.3)) { quieta(m.b); const q = this.mani.g.next(); if (q.done) { this.mani.fatte = true; this.mani.dove = q.value } }
+    if (this.fatto || !(this.serve ||= !!this.v?.carne?.length)) return; this.lavoro ??= this.prepara(); this.fatto = !!this.lavoro.next().done }
+  *prepara() { yield* prepara('pacco'); this.pacco ??= modello('pacco'); yield; this.coltello ??= yield* coltello() }
   conta(b) { let q = this.conti.get(b); if (!q) this.conti.set(b, (q = { colpi: 0, presi: 0, quando: -1 })); return q }
   /** Che cosa c'è ancora da prendere da questo animale. */
   resta(b) { if (!daCarne(b)) return null; const q = this.conta(b); q.resa ??= resa(b.nome, { colpi: Math.max(1, q.colpi), botto: q.quando >= 0 && this.botti.some(([x, z, t]) => Math.abs(t - q.quando) < 0.8 && Math.hypot(x - b.x, z - b.z) < 9) }); return q.resa.pezzi > q.presi ? q : null }
@@ -45,12 +53,13 @@ export class Raccolta {
   }
   comincia(b) {
     const I = this.I, d = I.P.d; if (liberi(this.v) < 1) { I.avviso?.('Zaino pieno', 'occhio', 1700); I.suona('legno', 0.3); return }
-    const a = Math.atan2(b.x - d.x, d.z - b.z), D = Math.hypot(b.x - d.x, b.z - d.z), l = D - 0.4 - 0.63 * Math.min(0.6, b.S.raggio); I.pugni.azzera()
-    I.P.porta = { x: d.x + Math.sin(a) * l, z: d.z - Math.cos(a) * l, rotta: a, fine: () => { if (this.resta(b)) I.fase = { che: 'taglia', t: 0, b, lama: I.X.azione?.io?.sangue !== false, dove: this.palpa(b, I.X.azione?.io?.sangue !== false) } } }
+    const lama = I.X.azione?.io?.sangue !== false; I.pugni.azzera()
+    I.P.porta = { ...accanto(b, d), fine: () => { quieta(b); if (this.resta(b)) I.fase = { che: 'taglia', t: 0, b, lama, dove: mani.fatte ? mani.dove : finisci(mani.g) } } }
+    const mani = this.mani = { b, porta: I.P.porta, g: this.palpa(b, I.P.porta, lama) }
   }
   /** Dove si appoggiano le mani: sulla pelle vera davanti a chi si china (src/mani-pelle.js). dove: i due polsi. */
-  palpa(b, lama) {
-    const I = this.I, d = I.P.d; let P = null, m = null; try { P = new Pelle(b, d, (x, z) => I.M.altezza(x, z)); m = P.cerca(lama) } catch { /* senza pelle da toccare si va sul centro */ }
+  *palpa(b, d, lama) {
+    const I = this.I; let P = null, m = null; try { P = new Pelle(b, d, (x, z) => I.M.altezza(x, z)); yield; m = yield* P.cerca(lama) } catch { /* senza pelle da toccare si va sul centro */ }
     if (m) return { basso: P.basso, giu: Math.min(0.14, 1.3 * Math.max(m[0].manca, m[1].manca)) /* se è più in basso di dove arrivano le braccia ci si abbassa ancora */, polsi: m.map((q) => q.w.toArray()), P, m, y0: P.y0 }
     const s = Math.sin(d.rotta), c = Math.cos(d.rotta), dx = b.x - d.x, dz = b.z - d.z, y = b.y - I.M.altezza(d.x, d.z) + 0.16, z = Math.min(-0.3, Math.max(-0.6, dz * c - dx * s)), x = 0.6 * Math.max(-0.2, Math.min(0.2, dx * c + dz * s)); return { basso: 1 - liscio(0.12, 0.36, y), polsi: [[x - 0.1, y, z], [x + 0.1, y, z]] }
   }
@@ -83,13 +92,13 @@ export class Raccolta {
     const k = Math.max(c, su * (1 - liscio(D - 0.1, D + CODA, t))), sale = liscio(D - 0.8, D - 0.45, t), polso = (q) => [q[0], q[1] + (0.82 - q[1]) * sale, q[2] + (-0.36 - 0.3 * basso * (1 - liscio(D - 0.6, D - 0.35, t)) - q[2]) * su]
     misto(F.m[0], polso(S), k); misto(F.m[1], polso(R), k * (1 - dietro)); misto(F.g[0], [-0.8, -0.35, 0.3], k); misto(F.g[1], [0.85, -0.25, 0.3], k)
     if (dietro > 0) { misto(F.m[1], [0.3 + F.a[0], F.a[1] + 0.42, 0.16], dietro); misto(F.g[1], [0.8, 0.3, 0.1], dietro) }
-    const ferme = liscio(0.04, 0.42, t) * (1 - liscio(D - 1.1, D - 0.8, t)); if (f.dove.P && ferme > 0) { p.tiene = (tu) => this.tiene(f, ferme, sega, tu); if (t > 0.12) p.mani = ['piano', f.lama ? 'coltello' : 'piano'] }
+    const ferme = liscio(0.04, 0.42, t) * (1 - liscio(D - 1.1, D - 0.8, t)); if (f.dove.P && ferme > 0) { p.inPiedi = (F) => { p.tiene = (tu) => this.tiene(f, ferme, sega, tu); F.libere = true } /* qui e non subito: armi.js svuota p.tiene dopo questa posa se non si ha un'arma in mano */; if (t > 0.12) p.mani = ['piano', f.lama ? 'coltello' : 'piano'] }
     if (f.lama && t > 0.3 && t < D - 1.05) (p.mani ??= ['sciolta', 'sciolta'])[1] = 'coltello'
   }
   /** Dopo il corpo: coltello e pacco seguono le mani vere. */
   dopo(tu) {
     const f = this.I.fase, si = f?.che === 'taglia', D = f?.lama ? COL_COLTELLO : SENZA, lama = si && f.lama && f.t > 0.34 && f.t < D - 1.08, pacco = si && f.preso && f.t < D - 0.26
-    if (lama && tu.dita?.pronte) { const o = (this.coltello ??= coltello()); o.castShadow = true; if (o.parent !== tu.gruppo) tu.gruppo.add(o); tu.dita.dove(1, 'coltello', M); M.decompose(o.position, o.quaternion, o.scale); o.scale.copy(UNO) } if (this.coltello) this.coltello.visible = lama
+    if (lama && tu.dita?.pronte) { const o = (this.coltello ??= finisci(coltello())); o.castShadow = true; if (o.parent !== tu.gruppo) tu.gruppo.add(o); tu.dita.dove(1, 'coltello', M); M.decompose(o.position, o.quaternion, o.scale); o.scale.copy(UNO) } if (this.coltello) this.coltello.visible = lama
     if (pacco) { const o = this.pacco, m = tu.punti?.manine; if (o.parent !== tu.gruppo) tu.gruppo.add(o); const s = Math.max(0.5, Math.cbrt((this.kg ?? 5) / 6)) * liscio(D - 1.05, D - 0.9, f.t); o.scale.setScalar(Math.max(0.01, s)); if (m) { o.position.copy(m[0]).lerp(m[1], 0.5 + 0.5 * liscio(D - 0.6, D - 0.3, f.t)); o.position.y -= 0.05 * s } o.rotation.set(0.2, 0.15, 0) } if (this.pacco) this.pacco.visible = !!pacco
   }
 }

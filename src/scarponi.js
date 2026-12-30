@@ -361,7 +361,7 @@ export function foglioScarpone(id) {
   nome(t, 140, c, 208); nome(t, 396, sopra, 208)
   x.fillStyle = c
   if (D.guscio !== undefined) { x.font = 'italic 800 150px "Barlow Condensed", sans-serif'; x.fillText(`FLEX ${Math.round(D.rigido * 14) * 10}`, 512, 582); x.font = '600 92px "Barlow Condensed", sans-serif'; x.fillText('98 MM · RACINES', 512, 702) }
-  const o = new THREE.CanvasTexture(k); o.colorSpace = THREE.SRGBColorSpace; o.anisotropy = 8; FOGLI.set(id, o); return o
+  const o = new THREE.CanvasTexture(k); o.colorSpace = THREE.SRGBColorSpace; o.anisotropy = 8; o.userData.piena = true /* la trasparenza qui è solo il fondo delle scritte, non taglia niente: magazzino.js può stringerla */; FOGLI.set(id, o); return o
 }
 const FORME = new Map()
 /** Lo specchio: il sinistro nasce dal destro (metà del lavoro); la scritta resta dritta. */

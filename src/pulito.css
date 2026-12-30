@@ -66,3 +66,4 @@ body.leva:not([data-leva=tocco])[data-schermo=sci] #fps { padding: 3px 9px 4px; 
 body.leva:not([data-leva=tocco])[data-schermo=sci] #fps { top: auto; bottom: calc(14px + var(--giu, 0px)); left: calc(16px + var(--sx, 0px)); translate: none } body.leva:not([data-leva=tocco]):has(#attacca:not([hidden]))[data-schermo=sci] #fps { bottom: calc(82px + var(--giu, 0px)) }
 /* il corpo davanti alla fotocamera: la radio in alto, i consigli restano sotto; il contatore sotto la cartina rotonda, non sulla barra del peso */
 .libero[data-leva=tocco][data-schermo=sci]:not(.leva) #fps { bottom: auto; top: calc(clamp(104px, 27vmin, 180px) + 28px + var(--su, 0px)); left: auto; right: calc(40px + var(--dx, 0px)); translate: none }
+@media (orientation: landscape) { body.dialogo[data-leva=tocco] #fps { opacity: 0 !important } } /* di traverso la frase lunga ci finiva addosso */
