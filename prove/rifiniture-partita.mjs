@@ -13,7 +13,7 @@ const VISTE = {
 // senza PORTA il gioco lo serve lei
 const server = E.PORTA ? null : await createServer({ server: { port: 5483, strictPort: true, host: '127.0.0.1', hmr: false, watch: null }, logLevel: 'error' }); await server?.listen()
 const b = await puppeteer.launch({ executablePath: E.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 1500000, args: ['--no-sandbox', '--enable-gpu', '--use-angle=' + (E.ANGOLO || 'd3d11'), '--ignore-gpu-blocklist', '--mute-audio'] })
-const GAZEBI = ['Jaufenalm', 'Pizzeria zum Sepp'], BANCO = { ordini: [[0.05, 1.62, 1.35], [0, 1.4, -1], 64], cliente: [[2.35, 1.55, 2.0], [0.75, 1.05, 0.7], 42] }
+const GAZEBI = E.GAZEBO ? [E.GAZEBO] : ['Jaufenalm', 'Pizzeria zum Sepp'], BANCO = { ordini: [[0.05, 1.62, 1.35], [0, 1.4, -1], 64], cliente: [[2.35, 1.55, 2.0], [0.75, 1.05, 0.7], 42] }
 const GIRI = +(E.GIRI ?? 16) // coppie di fotogrammi con e senza; sul Linux senza scheda grafica bastano 1: là si guarda solo che lo script giri
 let foto = 0
 try {
