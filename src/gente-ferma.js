@@ -85,8 +85,9 @@ export class Conducenti {
   }
   scioglie() { for (const c of [...this.prese.keys()]) this.lascia(c); this.cinture?.apri(); this.cinture?.chiudi() }
   via(p) { p.st = {}; p.rif.stato = 'via'; p.liv = p.prima = 4; p.mix = 1; p.nuovo = false; p.allarme = null; p.auto = null }
-  /** Finché la scheda non ha pronta la carrozzeria l'auto non si vede: senza questo, arrivando di colpo in paese, c'era gente seduta per strada senza macchina. */
-  carrozzeria(macchine, k) { const V = this.viste ??= new Set(); if (V.has(k)) return true; const o = macchine.dentro?.[k]; if (!o || !macchine.pronta(o)) return false; V.add(k); return true }
+  /** Finché la scheda non ha pronta la carrozzeria l'auto non si vede: senza questo, arrivando di colpo in paese, c'era gente seduta per strada senza macchina.
+   *  Si guarda a ogni fotogramma, una volta per modello e per livello: un cambio di luci o di ombre può rimandare in cottura una carrozzeria che si vedeva già. */
+  carrozzeria(macchine, c, x, z) { const p = c.posa, o = macchine.maglie?.[p.k]?.[macchine.livello(Math.hypot(p.x - x, p.z - z))], V = this.viste ??= new Map(); if (!o) return false; if (!V.has(o)) V.set(o, macchine.carrozza(o)); return V.get(o) }
   /** Chi c'è a bordo secondo il traffico: lo stesso conto di quando la si ruba. */
   bordo(c, m) { const p = c.posa; return p.bordo ??= aBordo({ seme: c.seme, chi: p.chi, cose: p.cose ??= cose(p.s * 977 + p.k, m.dentro, { ferma: false, accanto: p.chi[1] > 0 }), s: p.s, dietro: false }) }
   /** La persona della rosa più adatta: libera, dello stesso sesso e della stessa età; se l'auto ha già avuto qualcuno, quello. */
@@ -101,8 +102,8 @@ export class Conducenti {
   }
   lascia(c) { const S = this.prese.get(c); if (!S) return; for (const p of Object.values(S.p)) { p.lasciata = this.t; if (p.auto === c) this.via(p) } c.posa.chiVero = null; this.prese.delete(c) }
   passo(traffico, macchine, x, z, ora) {
-    this.t = ora; if (!this.P?.gruppo || !macchine.modelli) return; const [, fin] = QUANTI[ADESSO.nome] ?? QUANTI.media, L = []; let vicina = 1e9
-    for (const c of traffico.auto) { const m = macchine.modelli[c.posa.k]; if (c.nascosta || !m?.volante || !m.dentro || !c.posa.chi || !this.carrozzeria(macchine, c.posa.k)) { if (this.prese.has(c)) this.lascia(c); continue } const d = Math.hypot(c.posa.x - x, c.posa.z - z); vicina = Math.min(vicina, d); if (d < fin + (this.prese.has(c) ? RESTA : 0)) L.push([d, c, m]) }
+    this.t = ora; if (!this.P?.gruppo || !macchine.modelli) return; const [, fin] = QUANTI[ADESSO.nome] ?? QUANTI.media, L = []; let vicina = 1e9; this.viste?.clear()
+    for (const c of traffico.auto) { const m = macchine.modelli[c.posa.k]; if (c.nascosta || !m?.volante || !m.dentro || !c.posa.chi || !this.carrozzeria(macchine, c, x, z)) { if (this.prese.has(c)) this.lascia(c); continue } const d = Math.hypot(c.posa.x - x, c.posa.z - z); vicina = Math.min(vicina, d); if (d < fin + (this.prese.has(c) ? RESTA : 0)) L.push([d, c, m]) }
     if (!this.gruppo) { if (vicina < SVEGLIA) this.crea(x, z); return }
     if (vicina < SVEGLIA && Math.hypot(this.palco.position.x - x, this.palco.position.z - z) > (this.prese.size ? ANCORA : 40)) this.ancora(x, z)
     if (!this.gruppo.pronto) return
