@@ -37,7 +37,7 @@ export class Incendio {
         void main(){
           vU=position.xy; vM=vec2(position.x*lingua.x,position.y*piede.w); vL=lingua; vT=soffio.w; vec3 c=piede.xyz, p;
           if(lingua.w>.5){ p=c+vec3(position.x*lingua.x,0.,(position.y*2.-1.)*lingua.x); p.y+=soffio.x*(p.x-c.x)+soffio.z*(p.z-c.z); vec3 a=cameraPosition-p; p+=a*min(.45,(1.2+.5*lingua.x)/max(length(a),.1)); /* un alone largo scavalca gobbe più alte: senza, durante lo scoppio aveva un bordo netto */ /* verso gli occhi lungo lo stesso raggio: sullo schermo non si sposta, ma le gobbe della neve non lo tagliano */ vU.y=position.y*2.-1.; }
-          else { vec3 a=cameraPosition-c; vec3 d=normalize(vec3(-a.z,0.,a.x)); float y=position.y; p=c+d*position.x*lingua.x*(.8+.5*y)+vec3(0.,y*piede.w,0.)+vec3(soffio.x,0.,soffio.z)*y*y*piede.w*.32; p+=normalize(a)*(lingua.w>.1?soffio.w:.05); }
+          else { vec3 a=cameraPosition-c; vec3 d=normalize(vec3(-a.z,0.,a.x)); float y=position.y; p=c+d*position.x*lingua.x*(.8+.5*y)+vec3(0.,(y-(lingua.w>.1?.10:0.))*piede.w,0.)+vec3(soffio.x,0.,soffio.z)*y*y*piede.w*.32; p+=normalize(a)*(lingua.w>.1?soffio.w:.05); }
           gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);
         }`,
         fragmentShader: /* glsl */`
@@ -50,7 +50,8 @@ export class Incendio {
             float y=vU.y, s=vL.y*17., t=uT; vec2 m=vM; float o=texture2D(mappa,vec2(m.x*.22+s,m.y*.12-t*.20)).r-.5; m.x+=o*.95*y+(texture2D(mappa,vec2(m.x*.5+s,m.y*.34-t*.62)).r-.5)*.42*smoothstep(0.,.4,y);
             float cima=texture2D(mappa,vec2(m.x*.34+s*1.3,t*.13+s)).r, cima2=texture2D(mappa,vec2(m.x*.95+s*.7,t*.31+s)).r, H=clamp((cima*.62+cima2*.45-.17)*1.95,.16,1.); float lato=abs(vU.x+o*.9*(.35+y)+(cima2-.5)*.5); H*=1.-smoothstep(.25,.92,lato)*.93; // quanto è alta qui la fiamma
             float h=y/max(.06,H), a=texture2D(mappa,vec2(m.x*.42+s,m.y*.23-t*.55)).r, b=texture2D(mappa,vec2(m.x*1.05+s*1.7,m.y*.48-t*1.05)).g, c=texture2D(mappa,vec2(m.x*2.3+s,m.y*.95-t*1.7)).r;
-            float d=1.12-h+(a-.5)*1.1*(.25+h)-(1.-b)*.80*smoothstep(.1,1.,h)-(c-.5)*.35, dens=smoothstep(.02,.30,d)*smoothstep(0.,.16,y+(c-.5)*.10+(a-.5)*.12)*(1.-smoothstep(.50,.92,lato))*(1.-smoothstep(.80,1.,abs(vU.x)))*(1.-smoothstep(.86,1.,y)), vivo=dens*vL.z; if(vivo<.012) discard;
+            float piedeF=.11*vU.x*vU.x+.16*texture2D(mappa,vec2(m.x*.55+s*2.1,t*.17+s)).r+.07*c; // il piede è mosso e gira attorno alla macchia: tagliato in fondo al foglio era una riga dritta sospesa sul buco
+            float d=1.12-h+(a-.5)*1.1*(.25+h)-(1.-b)*.80*smoothstep(.1,1.,h)-(c-.5)*.35, dens=smoothstep(.02,.30,d)*smoothstep(0.,.13,y-piedeF)*(1.-smoothstep(.50,.92,lato))*(1.-smoothstep(.80,1.,abs(vU.x)))*(1.-smoothstep(.86,1.,y)), vivo=dens*vL.z; if(vivo<.012) discard;
             float caldo=clamp(d*1.02+.10+(c-.5)*.85-(1.-b)*.72+(a-.5)*.7-smoothstep(.3,.9,lato)*.35,0.,1.);
             vec3 col=mix(vec3(.42,.035,.006),vec3(.96,.19,.014),smoothstep(0.,.30,caldo)); col=mix(col,vec3(1.,.44,.055),smoothstep(.24,.56,caldo)); col=mix(col,vec3(1.,.80,.38),smoothstep(.56,.92,caldo));
             float copre=vivo*mix(.62,.95,smoothstep(.0,.45,caldo)); gl_FragColor=vec4(ariaFuoco(col)*copre,copre*mix(.80,.95,caldo)); return; }
