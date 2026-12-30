@@ -17,7 +17,7 @@ export function rifacibile(t) {
 }
 /** Una forma può scendere se i suoi numeri stanno anche nella memoria del gioco e non cambiano da soli. Chi cambia posa punto per punto resta: rifarlo costa. */
 const fissa = (g) => { if (g.morphAttributes.position || g.isInstancedBufferGeometry) return true; for (const k in g.attributes) { const a = g.attributes[k], v = a.isInterleavedBufferAttribute ? a.data : a; if (v.usage !== StaticDrawUsage || a.isGLBufferAttribute || !v.array?.length || v.count === undefined) return true } return !!g.index && (g.index.usage !== StaticDrawUsage || !g.index.array?.length) }
-const pesa = (g) => { let b = g.index?.array?.byteLength ?? 0; for (const k in g.attributes) { const a = g.attributes[k]; b += (a.isInterleavedBufferAttribute ? 0 : a.array?.byteLength) ?? 0 } return b }
+export const pesa = (g) => { let b = g.index?.array?.byteLength ?? 0; const gia = new Set(); for (const k in g.attributes) { const a = g.attributes[k], d = a.isInterleavedBufferAttribute ? a.data : a; if (!gia.has(d)) { gia.add(d); b += d.array?.byteLength ?? 0 } } return b }
 /** Le pile a fogli (disegni.js) salgono un foglio per volta: per risalire bisogna richiederli tutti. */
 const richiama = (t) => { const S = t.userData.strati; if (S && !ArrayBuffer.isView(t.image.data)) for (let k = 0; k < S.length; k++) t.addLayerUpdate(k) }
 
@@ -47,7 +47,7 @@ export class Magazzino {
     for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
       if (!m) continue; const L = this.di(m); if (!L.length) continue; const fori = m.transparent || m.alphaTest > 0 || m.alphaToCoverage
       const t = this.disegnati.get(m) ?? -1e9, ora = this.ora - t < 1500 || (viva && (near ??= this.vicino(o, camera)))
-      for (const x of L) { let q = this.T.get(x); if (!q) this.T.set(x, (q = { serve: this.ora - REGOLE.fermo + REGOLE.nuovo, via: false, fori: false, v: x.version, da: this.ora })); if (fori) q.fori = true; if (ora) q.serve = this.ora; else if (t > q.serve) q.serve = t; if (ora && q.via) { q.via = false; if (!this.sulla(x)) this.salgono.push(x) } }
+      for (const x of L) { let q = this.T.get(x); if (!q) this.T.set(x, (q = { serve: this.ora - REGOLE.fermo + REGOLE.nuovo, via: false, fori: false, v: x.version, da: this.ora })); if (fori && !x.userData.piena) q.fori = true; if (ora) q.serve = this.ora; else if (t > q.serve) q.serve = t; if (ora && q.via) { q.via = false; if (!this.sulla(x)) this.salgono.push(x) } }
     }
   }
   passo(scena, camera) {
@@ -76,7 +76,7 @@ export class Magazzino {
   }
   /** Le forme: finché c'è posto restano tutte. Oltre il tetto scendono quelle lontane che non si disegnano da più tempo; se servono ancora, three.js le rimanda su da solo. */
   alleggerisci() {
-    let b = 0, im = 0; const L = []; for (const [g, f] of this.F) { if (!f.su) { if (this.ora - f.t > 120000) this.F.delete(g); continue } b += f.b; if (!f.fissa && f.b > 20000 && this.ora - f.t > (f.d > REGOLE.lontana ? REGOLE.fermo : REGOLE.tanto)) L.push([g, f]) }
+    let b = 0, im = 0; const L = []; for (const [g, f] of this.F) { if (!f.su) { if (this.ora - f.t > 120000) this.F.delete(g); continue } b += f.b; if (!f.fissa && f.b > 20000 && this.ora - f.t > (f.d > REGOLE.lontana ? REGOLE.fermo / 2 : REGOLE.tanto)) L.push([g, f]) }
     for (const t of this.T.keys()) if (this.sulla(t)) im += peso(t) / (this.strizza.stretta(t) ? 4 : 1); this.forme = b / 1048576; this.immagini = im / 1048576
     let troppo = b + im - REGOLE.tetto * 1048576; if (troppo <= 0) return
     L.sort((a, c) => (c[1].d > REGOLE.lontana) - (a[1].d > REGOLE.lontana) || a[1].t - c[1].t); for (let n = 0; n < L.length && n < 150 && troppo > (L[n][1].d > REGOLE.lontana ? 0 : REGOLE.molto * 1048576); n++) { const [g, f] = L[n]; this.giu(g); f.su = false; f.scesa = true; troppo -= f.b; this.scese++ }
