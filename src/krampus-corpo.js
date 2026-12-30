@@ -1,7 +1,7 @@
 // Il corpo dei Krampus: maschera di cirmolo scolpita (strumenti/krampus/, public/krampus/), corna vere, criniera di crine, tuta di pelo di capra a ciocche, cinturone e campanacci.
 // Lo scheletro è quello della gente (persone-corpo.js, persone-ossa.js): chi muove usa k.P (una Posa) e poi chiama k.passo(). Le maschere sono disegno nostro.
 //   const k = await KrampusCorpo.nasce('capo', mondo); scena.add(k.gruppo)   // completo, con la maschera leggera (60 KB)
-//   await k.piena(compilaPrima)   // la maschera da vicino (0,8 MB); k.leggera() la lascia andare
+//   await k.piena(compilaPrima)   // la maschera da vicino (0,8 MB; sul telefono k.piena(compilaPrima, true), 0,17 MB); k.leggera() la lascia andare
 //   k.P.azzera(); …gesti…; k.P.avanti(); k.passo(dt, lontano, { detto, vento })
 //   k.suona = (quale, forza, dove) => {}   // un campanaccio ha battuto: la musica la mette krampus-suoni.js
 import { MeshoptSimplifier as Semplice } from 'three/examples/jsm/libs/meshopt_simplifier.module.js'
@@ -176,15 +176,16 @@ const MASCHERE = {}, PIENE = {}, centi = (a) => Float32Array.from(a, (x) => x / 
 const forma3 = ({ i, p, n }) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(centi(p), 3)); g.setAttribute('normal', new THREE.BufferAttribute(n, 3, true)); g.setIndex(new THREE.BufferAttribute(i, 1)); return g }
 /** La maschera leggera: basta per nascere, per vedersi da lontano e sul telefono. Resta in memoria. */
 const maschera = (n, gira) => gira ? MASCHERE[n + '!'] ??= maschera(n).then(allo_specchio) : MASCHERE[n] ??= (async () => {
-  const J = await fetch(DOVE + n + '.json').then((r) => r.json()), F = await apri(`${DOVE}${n}-leggera.bin`, J.leggera), o = { J, pezzi: {}, lontano: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .6 }) }
+  const J = await fetch(DOVE + n + '.json').then((r) => r.json()), F = await apri(`${DOVE}${n}-leggera.bin`, J.leggera, 'leggera'), o = { J, F, pezzi: {}, lontano: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .6 }) }
   for (const k of PEZZI) { const l = forma3(F[k]); l.setAttribute('color', new THREE.BufferAttribute(Float32Array.from(F[k].u, (x) => (x / 255) ** 2.2), 3)); o.pezzi[k] = l } return o
 })().catch((e) => { delete MASCHERE[n]; throw e })
 /** La maschera da vicino: forme fini e sei immagini. usi: quanti corpi la portano; quando nessuno la porta più lascia la memoria. */
-const prendiPiena = (n, J) => { const o = PIENE[n] ??= { usi: 0, p: (async () => {
+const prendiPiena = (n, { J, F: L }, piccola) => { const N = n + (piccola ? '~' : ''), o = PIENE[N] ??= { usi: 0, p: (async () => {
   const immagine = async (f, colore) => { const q = await fetch(DOVE + f); if (!q.ok) throw new Error(`${f}: ${q.status}`); const t = new THREE.Texture(await createImageBitmap(await q.blob(), { premultiplyAlpha: 'none', colorSpaceConversion: 'none' })); t.flipY = false; t.anisotropy = 8; t.colorSpace = colore ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.needsUpdate = true; return t }
-  const [F, ...I] = await Promise.all([apri(`${DOVE}${n}.bin`, J.piena, true), ...PEZZI.flatMap((k) => ['c', 'n', 'r'].map((q) => immagine(`${n}-${k}-${q}.avif`, q === 'c')))]), R = { I }
-  for (const [i, k] of PEZZI.entries()) { const g = forma3(F[k]), u = F[k].u; for (let j = 1; j < u.length; j += 2) u[j] = 65535 - u[j] /* le immagini arrivano già dritte: girarle costa */; g.setAttribute('uv', new THREE.BufferAttribute(u, 2, true)); R[k] = { g, c: I[i * 3], n: I[i * 3 + 1], r: I[i * 3 + 2] } } return R
-})() }; o.usi++; o.p.catch(() => { if (PIENE[n] === o) delete PIENE[n] }); return o.p }
+  const nomi = piccola ? [`${n}-piccola`] : PEZZI.map((k) => `${n}-${k}`), [F, ...I] = await Promise.all([apri(`${DOVE}${n}${piccola ? '-piccola' : ''}.bin`, piccola ? J.piccola : J.piena, piccola ? 'piccola' : 'piena'), ...nomi.flatMap((k) => ['c', 'n', 'r'].map((q) => immagine(`${k}-${q}.avif`, q === 'c')))]), R = { I }
+  if (piccola) for (const k of PEZZI) { const { da } = F[k], di = (A) => { const o = new A.constructor(da.length * 3); da.forEach((v, i) => { for (let j = 0; j < 3; j++) o[i * 3 + j] = A[v * 3 + j] }); return o }; F[k].p = di(L[k].p); F[k].n = di(L[k].n) } // posti e versi sono quelli della leggera, già scaricata
+  for (const [i, k] of PEZZI.entries()) { const g = forma3(F[k]), u = F[k].u; for (let j = 1; j < u.length; j += 2) u[j] = 65535 - u[j] /* le immagini arrivano già dritte: girarle costa */; g.setAttribute('uv', new THREE.BufferAttribute(u, 2, true)); R[k] = { g, c: I[i * 3 % I.length], n: I[(i * 3 + 1) % I.length], r: I[(i * 3 + 2) % I.length] } } return R
+})() }; o.usi++; o.p.catch(() => { if (PIENE[N] === o) delete PIENE[N] }); return o.p }
 const lasciaPiena = (n) => { const o = PIENE[n]; if (!o || --o.usi > 0) return; delete PIENE[n]; o.p.then((R) => { for (const t of R.I) { t.dispose(); t.image.close?.() } for (const k of PEZZI) R[k].g.dispose() }, () => {}) }
 const girata = (g) => { const n = new THREE.BufferGeometry(); for (const k in g.attributes) n.setAttribute(k, /position|normal/.test(k) ? g.attributes[k].clone() : g.attributes[k]); for (const k of ['position', 'normal']) { const a = n.attributes[k].array; for (let i = 0; i < a.length; i += 3) a[i] = -a[i] } const I = g.index.array.slice(); for (let i = 0; i < I.length; i += 3) { const t = I[i]; I[i] = I[i + 1]; I[i + 1] = t } n.setIndex(new THREE.BufferAttribute(I, 1)); return n }
 /** La stessa maschera allo specchio, coi suoi colori scambiati: i gemelli pesano come uno. */
@@ -274,10 +275,10 @@ g.userData.livelli(crine ? [[1, 2], [.45, 2], [.3, 3], [.10, 3], [.45, 3]] : [[f
     for (const o of this.maglie) o.castShadow = false; for (const k in this.portati) this.portati[k].traverse((o) => { if (o.isMesh) o.castShadow = false })
   }
   faccia(k, g, mt) { const m = new THREE.Mesh(g, mt); m.receiveShadow = m.userData.finito = true; if (k === 'sotto') { m.position.set(0, 6.2, -.4); this.mandibola.add(m) } else this.capo.add(m); return m }
-  /** Scarica la maschera da vicino e la mette al posto della leggera, che fino ad allora resta. prepara(gruppo): programmi e immagini pronti prima di mostrarla (compilaPrima di ombre.js). Promessa: true quando c'è, false se nel frattempo il corpo è andato via o ha chiamato leggera(). Se lo scarico non riesce la promessa fallisce, la leggera resta e si può richiamare. */
-  piena(prepara) {
+  /** Scarica la maschera da vicino e la mette al posto della leggera, che fino ad allora resta. prepara(gruppo): programmi e immagini pronti prima di mostrarla (compilaPrima di ombre.js). Promessa: true quando c'è, false se nel frattempo il corpo è andato via o ha chiamato leggera(). piccola: quella per il telefono (0,17 MB: i triangoli della leggera, con vena, pittura e rilievo in immagini piccole). Se lo scarico non riesce la promessa fallisce, la leggera resta e si può richiamare. */
+  piena(prepara, piccola = false) {
     return this.arriva ??= (async () => {
-      const io = this.turno = {}, n = this.spec.maschera, S = !!this.spec.specchio, R = await prendiPiena(n, this.mas.J); if (this.turno !== io) { lasciaPiena(n); return false }
+      const io = this.turno = {}, m_ = this.spec.maschera, n = m_ + (piccola ? '~' : ''), S = !!this.spec.specchio, R = await prendiPiena(m_, this.mas, piccola); if (this.turno !== io) { lasciaPiena(n); return false }
       const F = PEZZI.map((k) => { const m = this.faccia(k, S ? girata(R[k].g) : R[k].g, legno(R[k], S, this.tinte)); m.visible = false; return m }), via = () => { for (const m of F) { m.removeFromParent(); m.material.dispose(); if (S) m.geometry.dispose() } lasciaPiena(n) }
       if (prepara) { const G = { isObject3D: true, traverse: (f) => F.forEach(f), traverseVisible() {} }; await Promise.resolve(prepara(G)).catch(() => {}) } if (this.turno !== io) { via(); return false }
       this.vera = { F, via }; this.lod[0].push(...F); this.livello(this.L); return true
