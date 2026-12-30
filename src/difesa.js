@@ -39,9 +39,9 @@ export class Difesa {
   riceve(e, chi) {
     const G = this.G, P = G.P, T = G.lotta, R = chi?.R, come = this.stato(e.x, e.z); this.calda = 6; this.esito = come; if (!come) return null
     if (come === 'schiva') { T.suoni('fendente', 0.8); if (R) { R.attesa = Math.max(R.attesa ?? 0, 0.9); R.vx += e.x * 0.5; R.vz += e.z * 0.5; R.barcolla = Math.max(R.barcolla ?? 0, 0.35) } return 0 }
-    if (this.pronta && this.t < DIFESA.giusta) { this.esito = 'giusta'; this.pronta = false; this.urto = -0.8; T.suoni('stoffa', 1); T.suoni('attacco', 0.35); T.trema(0.5, 60); if (R) { R.vx -= e.x * 0.8; R.vz -= e.z * 0.8; R.barcolla = 0.6; R.attesa = 1.4; R.va?.('preso', 0.75) } return 0.1 } // deviato: lui resta aperto
+    if (this.pronta && this.t < DIFESA.giusta) { this.esito = 'giusta'; this.pronta = false; this.urto = -0.8; T.suoni('guardia', 0.6); T.suoni('stoffa', 1); T.trema(0.5, 60); if (R) { R.vx -= e.x * 0.8; R.vz -= e.z * 0.8; R.barcolla = 0.6; R.attesa = 1.4; R.va?.('preso', 0.75) } return 0.1 } // deviato: lui resta aperto
     this.stanca += (COSTO[e.che] ?? 0.25) * (e.forza ?? 1); if (this.stanca >= 1) { this.esito = 'rotta'; this.rotta = DIFESA.rotta; this.stanca = 0.6; this.su = false; e.forza = (e.forza ?? 1) * 0.7; T.suoni('fiato', 1); return null } // le braccia non reggono più
-    this.urto = 0.4 + 0.6 * Math.min(1, (COSTO[e.che] ?? 0.25) * 2.4); P.vx += e.x * 0.9 * this.urto; P.vz += e.z * 0.9 * this.urto; T.suoni('stoffa', 0.9); T.suoni('petto', 0.35); T.trema(0.4, 80); T.scossa({ che: 'jab', x: e.x, z: e.z }); return 0.05
+    this.urto = 0.4 + 0.6 * Math.min(1, (COSTO[e.che] ?? 0.25) * 2.4); P.vx += e.x * 0.9 * this.urto; P.vz += e.z * 0.9 * this.urto; T.suoni('guardia', 0.5 + 0.5 * this.urto); T.suoni('stoffa', 0.5); T.trema(0.4, 80); T.scossa({ che: 'jab', x: e.x, z: e.z }); return 0.05
   }
   /** Sul corpo: le mani salgono a coprire il viso, si chiudono quando arriva il colpo; nella schivata il busto esce di lato e si abbassa. */
   sopra(F) {
