@@ -16,7 +16,17 @@ def sole(*N):
     t = s
     for n in N: t = cambia(t, n)
     return t
-grandi = [n for n in sorted(NOMI, key=lambda n: -lungo[n]) if lungo[n] > 900]; V = [('tutte le grandi vuote', vuota(s, *grandi))] + [('senza ' + n, vuota(s, n)) for n in grandi]
+def corta(n, corpo_nuovo): # la stessa funzione, ma col corpo piu' corto possibile che dipende ancora da quello che riceve
+    def f(t):
+        m, L, j = corpo(t, n); a = [x.split()[-1] for x in m.group(3).split(',')]; return t[:m.end()] + corpo_nuovo.format(*a) + '\n' + '\n'.join(L[j:])
+    return f
+PROVE = {'f_onde': 'return frac({0}.x + {0}.y);', 'f_caso': 'return frac({0}.x + {0}.y);', 'f_rumore3': 'return frac({0}.x + {0}.y + {0}.z);', 'f_tinta': 'return float4({0}, {0}, {0}, {0});', 'f_grezza': 'return float4({0}, {0}, {0}, {0});'}
+def insieme(*N):
+    t = s
+    for n in N: t = corta(n, PROVE[n])(t)
+    return t
+V = [('corte ' + n, insieme(n)) for n in PROVE if n in NOMI] + [('corte onde+caso', insieme('f_onde', 'f_caso')), ('corte tinta+grezza', insieme('f_tinta', 'f_grezza')), ('corte tutte', insieme(*PROVE))]
+V += [('senza ' + n, vuota(s, n)) for n in ('f_cresta', 'f_coperto', 'f_grana', 'f_peli', 'f_puntoTuta', 'f_bottoncino', 'f_stoffaBagno', 'f_elastico') if n in NOMI]
 if parte == 0: print('più uscite:', *piu)
 def giro(b):
     for n, t in (('a', s), ('b', b)): open(f'pezzi/{n}-fs.hlsl', 'w', encoding='utf8').write(t)

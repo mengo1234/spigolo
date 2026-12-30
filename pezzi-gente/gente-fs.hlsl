@@ -385,6 +385,10 @@ float3x3 mat3_ctor(float3 x0, float3 x1, float3 x2)
 {
     return float3x3(x0, x1, x2);
 }
+float4 vec4_ctor(float x0, float x1, float x2, float x3)
+{
+    return float4(x0, x1, x2, x3);
+}
 float4 vec4_ctor(float2 x0, float2 x1)
 {
     return float4(x0, x1);
@@ -551,10 +555,11 @@ static float sc9f = {0};
 static float3 sca0 = {0, 0, 0};
 static float sca1 = {0};
 static float sca2 = {0.0};
-static float3 s102e = {0, 0, 0};
-static float s102f = {0.0};
-static float s1030 = {0};
-static float s1031 = {1.0};
+static float4 sd32 = {99.0, 0.0, 1.0, 0.0};
+static float3 s1035 = {0, 0, 0};
+static float s1036 = {0.0};
+static float s1037 = {0};
+static float s1038 = {1.0};
 float3 f_RRTAndODTFit(in float3 sbc5)
 {
 float3 sbc6 = ((sbc5 * (sbc5 + 0.0245785993)) - 9.05370034e-05);
@@ -612,12 +617,12 @@ float f_pSnodo(in float3 sc30, in float3 sc31, in float3 sc32, in float3 sc33, i
 {
 float3 sc37 = (sc30 - sc31);
 float sc38 = dot(sc37, sc32);
-bool s12d1 = (sc34 < 0.0599999987);
-if ((!s12d1))
+bool s12da = (sc34 < 0.0599999987);
+if ((!s12da))
 {
-(s12d1 = (abs(sc38) > (sc35 * 3.20000005)));
+(s12da = (abs(sc38) > (sc35 * 3.20000005)));
 }
-if (s12d1)
+if (s12da)
 {
 return 0.0;
 }
@@ -650,16 +655,16 @@ if ((sc4d < 0.0199999996))
 {
 return 0.0;
 }
-float s12d2 = {0};
+float s12db = {0};
 if ((sc4a.x < 0.0))
 {
-(s12d2 = -1.0);
+(s12db = -1.0);
 }
 else
 {
-(s12d2 = 1.0);
+(s12db = 1.0);
 }
-float sc4e = s12d2;
+float sc4e = s12db;
 float3 sc4f = (sc4a - sc4b.xyz);
 (sc4f.x *= sc4e);
 float sc50 = f_storto(sc4a);
@@ -707,25 +712,25 @@ return (((((((0.00800000038 * sc6d) * sc6d) * exp(((-sc6f) * sc6f))) + (((0.0099
 }
 float f_pGamba_float4(in float3 sc7b, in float4 sc7c, in float sc7d)
 {
-bool s12d3 = (sc7b.y > 0.819999993);
-if ((!s12d3))
+bool s12dc = (sc7b.y > 0.819999993);
+if ((!s12dc))
 {
-(s12d3 = (sc7b.y < 0.129999995));
+(s12dc = (sc7b.y < 0.129999995));
 }
-if (s12d3)
+if (s12dc)
 {
 return 0.0;
 }
-float s12d4 = {0};
+float s12dd = {0};
 if ((sc7b.x < 0.0))
 {
-(s12d4 = -1.0);
+(s12dd = -1.0);
 }
 else
 {
-(s12d4 = 1.0);
+(s12dd = 1.0);
 }
-float sc7e = s12d4;
+float sc7e = s12dd;
 float sc7f = (sc7b.y - sc7c.y);
 float sc80 = smoothstep(0.150000006, 1.35000002, sc7c.w);
 float sc81 = f_storto((sc7b * float3(1.0, 0.699999988, 1.0)));
@@ -747,12 +752,12 @@ float sc89 = (((sc7b.y + ((0.0130000003 * sin(((sc85.x * 1.70000005) + (sc7e * 1
 float sc8a = (0.579999983 + (0.419999987 * sin((((sc85.x * 2.29999995) + ((sc85.y * 1.60000002) * sc7e)) + (sc7b.y * 41.0)))));
 (sc82 += ((((0.0149999997 * sc88) * sc8a) * (0.800000012 + ((0.449999988 * sc80) * sc86))) * f_cresta(sc89)));
 }
-bool s12d5 = (sc80 > 0.00999999978);
-if (s12d5)
+bool s12de = (sc80 > 0.00999999978);
+if (s12de)
 {
-(s12d5 = (abs(sc7f) < 0.150000006));
+(s12de = (abs(sc7f) < 0.150000006));
 }
-if (s12d5)
+if (s12de)
 {
 float sc8b = (smoothstep(0.100000001, 0.850000024, sc87) * smoothstep(0.144999996, 0.0549999997, abs(sc7f)));
 (sc82 += (((sc80 * 0.0109999999) * sc8b) * f_cresta(((((sc7f + ((0.0199999996 * sc85.x) * sc7e)) + (0.00800000038 * sc81)) / (0.0500000007 * sc7d)) + 0.5))));
@@ -763,16 +768,16 @@ return sc82;
 }
 float f_passoTuta(in bool sca4, in bool sca5)
 {
-float s12d6 = {0};
+float s12df = {0};
 if ((sca4 && sca5))
 {
-(s12d6 = 3.58585858);
+(s12df = 3.58585858);
 }
 else
 {
-(s12d6 = 3.5999999);
+(s12df = 3.5999999);
 }
-return s12d6;
+return s12df;
 }
 float3 f_puntoTuta(in float sca7, in float sca8, in float sca9, in float scaa, in float scab)
 {
@@ -800,144 +805,144 @@ bool scc2 = (scbf == 4.0);
 bool scc3 = (scbf == 5.0);
 bool scc4 = (scbf == 6.0);
 bool scc5 = (scc1 > 180.0);
-bool s12d7 = scc4;
-if ((!s12d7))
+bool s12e0 = scc4;
+if ((!s12e0))
 {
-bool s12d8 = scc2;
-if (s12d8)
+bool s12e1 = scc2;
+if (s12e1)
 {
-(s12d8 = (!scc5));
-}
-(s12d7 = s12d8);
-}
-bool scc6 = s12d7;
-float s12d9 = {0};
-if (scc5)
-{
-(s12d9 = 200.0);
-}
-else
-{
-(s12d9 = 0.0);
-}
-(scc1 -= s12d9);
-float s12da = {0};
-if (scc4)
-{
-(s12da = 120.0);
-}
-else
-{
-float s12db = {0};
-if (scc3)
-{
-(s12db = 154.0);
-}
-else
-{
-float s12dc = {0};
-if (scc2)
-{
-float s12dd = {0};
-if (scc5)
-{
-(s12dd = 87.0);
-}
-else
-{
-(s12dd = 40.0);
-}
-(s12dc = s12dd);
-}
-else
-{
-float s12de = {0};
-if (scc5)
-{
-(s12de = 44.0);
-}
-else
-{
-(s12de = 130.0);
-}
-(s12dc = s12de);
-}
-(s12db = s12dc);
-}
-(s12da = s12db);
-}
-float scc7 = s12da;
-float s12df = {0};
-if (scc4)
-{
-(s12df = 540.0);
-}
-else
-{
-float s12e0 = {0};
-if (scc3)
-{
-(s12e0 = 180.0);
-}
-else
-{
-float s12e1 = {0};
-if (scc2)
-{
-float s12e2 = {0};
-if (scc5)
-{
-(s12e2 = 28.0);
-}
-else
-{
-(s12e2 = 355.0);
-}
-(s12e1 = s12e2);
-}
-else
-{
-float s12e3 = {0};
-if ((scbf == 3.0))
-{
-(s12e3 = 19.0);
-}
-else
-{
-(s12e3 = 116.0);
-}
-(s12e1 = s12e3);
+(s12e1 = (!scc5));
 }
 (s12e0 = s12e1);
 }
-(s12df = s12e0);
-}
-float scc8 = s12df;
-float scc9 = (scc0 * scc8);
-float s12e4 = {0};
-if (scc6)
+bool scc6 = s12e0;
+float s12e2 = {0};
+if (scc5)
 {
-(s12e4 = 999.0);
+(s12e2 = 200.0);
 }
 else
 {
-(s12e4 = min(scc9, (scc8 - scc9)));
+(s12e2 = 0.0);
 }
-float scca = s12e4;
+(scc1 -= s12e2);
+float s12e3 = {0};
+if (scc4)
+{
+(s12e3 = 120.0);
+}
+else
+{
+float s12e4 = {0};
+if (scc3)
+{
+(s12e4 = 154.0);
+}
+else
+{
+float s12e5 = {0};
+if (scc2)
+{
+float s12e6 = {0};
+if (scc5)
+{
+(s12e6 = 87.0);
+}
+else
+{
+(s12e6 = 40.0);
+}
+(s12e5 = s12e6);
+}
+else
+{
+float s12e7 = {0};
+if (scc5)
+{
+(s12e7 = 44.0);
+}
+else
+{
+(s12e7 = 130.0);
+}
+(s12e5 = s12e7);
+}
+(s12e4 = s12e5);
+}
+(s12e3 = s12e4);
+}
+float scc7 = s12e3;
+float s12e8 = {0};
+if (scc4)
+{
+(s12e8 = 540.0);
+}
+else
+{
+float s12e9 = {0};
+if (scc3)
+{
+(s12e9 = 180.0);
+}
+else
+{
+float s12ea = {0};
+if (scc2)
+{
+float s12eb = {0};
+if (scc5)
+{
+(s12eb = 28.0);
+}
+else
+{
+(s12eb = 355.0);
+}
+(s12ea = s12eb);
+}
+else
+{
+float s12ec = {0};
+if ((scbf == 3.0))
+{
+(s12ec = 19.0);
+}
+else
+{
+(s12ec = 116.0);
+}
+(s12ea = s12ec);
+}
+(s12e9 = s12ea);
+}
+(s12e8 = s12e9);
+}
+float scc8 = s12e8;
+float scc9 = (scc0 * scc8);
+float s12ed = {0};
+if (scc6)
+{
+(s12ed = 999.0);
+}
+else
+{
+(s12ed = min(scc9, (scc8 - scc9)));
+}
+float scca = s12ed;
 float sccb = min(scc1, (scc7 - scc1));
 float sccc = min(scca, sccb);
 float2 sccd = max(float2(0.0799999982, 0.0799999982), fwidth(vec2_ctor(scc9, scc1)));
 bool scce = (scca < sccb);
-float3 s12e5 = {0, 0, 0};
+float3 s12ee = {0, 0, 0};
 if (scc2)
 {
-(s12e5 = scba);
+(s12ee = scba);
 }
 else
 {
-(s12e5 = scb9);
+(s12ee = scb9);
 }
-float3 sccf = s12e5;
+float3 sccf = s12ee;
 if (scc4)
 {
 (sccf = lerp(float3(0.0289999992, 0.0329999998, 0.0419999994), scb9, 0.119999997));
@@ -946,157 +951,157 @@ if (scc3)
 {
 (sccf = ((scb9 * 0.899999976) + float3(0.00499999989, 0.00499999989, 0.00499999989)));
 }
-float s12e6 = {0};
+float s12ef = {0};
 if ((scbf == 3.0))
 {
-(s12e6 = 2.5999999);
+(s12ef = 2.5999999);
 }
 else
 {
-(s12e6 = 4.0);
+(s12ef = 4.0);
 }
-float scd0 = abs((sccc - s12e6));
+float scd0 = abs((sccc - s12ef));
 if (scc3)
 {
 (scd0 = min(scd0, abs((sccc - 8.0))));
 float scd1 = min(abs((scc1 - 46.0)), abs((scc1 - 108.0)));
-bool s12e7 = (scd1 < scd0);
-if (s12e7)
+bool s12f0 = (scd1 < scd0);
+if (s12f0)
 {
-(s12e7 = (scca > 8.0));
+(s12f0 = (scca > 8.0));
 }
-if (s12e7)
+if (s12f0)
 {
 (scd0 = scd1);
 (scce = false);
 }
 }
-float s12e8 = {0};
+float s12f1 = {0};
 if (scce)
 {
-(s12e8 = sccd.x);
+(s12f1 = sccd.x);
 }
 else
 {
-(s12e8 = sccd.y);
+(s12f1 = sccd.y);
 }
-float scd2 = s12e8;
-float s12e9 = {0};
+float scd2 = s12f1;
+float s12f2 = {0};
 if (scce)
 {
-(s12e9 = sccd.y);
+(s12f2 = sccd.y);
 }
 else
 {
-(s12e9 = sccd.x);
+(s12f2 = sccd.x);
 }
-float scd3 = s12e9;
-float s12ea = {0};
+float scd3 = s12f2;
+float s12f3 = {0};
 if (scce)
 {
-(s12ea = scc1);
+(s12f3 = scc1);
 }
 else
 {
-(s12ea = scc9);
+(s12f3 = scc9);
 }
-float scd4 = s12ea;
+float scd4 = s12f3;
 float3 scd5 = f_puntoTuta(scd0, scd4, f_passoTuta(scc2, scc6), scd2, scd3);
 float scd6 = ((1.0 - smoothstep(0.449999988, (1.35000002 + (scd2 * 0.5)), scd0)) * (1.0 - smoothstep(1.45000005, 4.0, scd2)));
 float scd7 = (1.0 - smoothstep(0.0, 2.79999995, sccc));
 (sccf *= (((1.0 - (0.209999993 * scd6)) - (0.170000002 * scd7)) - (0.230000004 * scd5.z)));
 float scd8 = (1.0 - smoothstep(0.200000003, 1.60000002, abs((sccc - 1.60000002))));
-float s12eb = {0};
+float s12f4 = {0};
 if (scc2)
 {
-(s12eb = 0.75999999);
+(s12f4 = 0.75999999);
 }
 else
 {
-(s12eb = 0.239999995);
+(s12f4 = 0.239999995);
 }
-(sccf = lerp(sccf, lerp(sccf, scbb, 0.189999998), (scd8 * s12eb)));
+(sccf = lerp(sccf, lerp(sccf, scbb, 0.189999998), (scd8 * s12f4)));
 float3 scd9 = min(float3(0.779999971, 0.779999971, 0.779999971), ((sccf * 1.51999998) + float3(0.0469999984, 0.0520000011, 0.0590000004)));
 (sccf = lerp(sccf, scd9, scd5.x));
 (scbc += ((((0.000260000001 * scd8) - (0.000180000003 * scd6)) + (0.00033000001 * scd5.y)) - (0.000119999997 * scd5.z)));
-float s12ec = {0};
+float s12f5 = {0};
 if (scc2)
 {
-(s12ec = 0.270000011);
+(s12f5 = 0.270000011);
 }
 else
 {
-(s12ec = 0.449999988);
+(s12f5 = 0.449999988);
 }
-float s12ed = {0};
+float s12f6 = {0};
 if (scc2)
 {
-(s12ed = 0.0);
+(s12f6 = 0.0);
 }
 else
 {
-float s12ee = {0};
+float s12f7 = {0};
 if (scc4)
 {
-(s12ee = 0.25);
+(s12f7 = 0.25);
 }
 else
 {
-(s12ee = 0.140000001);
+(s12f7 = 0.140000001);
 }
-(s12ed = s12ee);
+(s12f6 = s12f7);
 }
-float scda = ((scc1 * s12ec) + (scc9 * s12ed));
+float scda = ((scc1 * s12f5) + (scc9 * s12f6));
 float scdb = f_intreccioTuta(scda, fwidth(scda));
 float scdc = (f_intreccioTuta(scc9, sccd.x) * (1.0 - scd5.x));
-float s12ef = {0};
+float s12f8 = {0};
 if ((scc4 || scc2))
 {
-(s12ef = 0.129999995);
+(s12f8 = 0.129999995);
 }
 else
 {
-(s12ef = 0.0549999997);
+(s12f8 = 0.0549999997);
 }
-(sccf *= ((1.0 + (scdb * s12ef)) + (0.0480000004 * scdc)));
-float s12f0 = {0};
+(sccf *= ((1.0 + (scdb * s12f8)) + (0.0480000004 * scdc)));
+float s12f9 = {0};
 if (scc2)
 {
-(s12f0 = 0.00026999999);
+(s12f9 = 0.00026999999);
 }
 else
 {
-(s12f0 = 9.00000014e-05);
+(s12f9 = 9.00000014e-05);
 }
-(scbc += ((scdb * s12f0) + (3.50000009e-05 * scdc)));
-float s12f1 = {0};
+(scbc += ((scdb * s12f9) + (3.50000009e-05 * scdc)));
+float s12fa = {0};
 if (scc2)
 {
-(s12f1 = 0.910000026);
+(s12fa = 0.910000026);
 }
 else
 {
-float s12f2 = {0};
+float s12fb = {0};
 if (scc4)
 {
-(s12f2 = 0.670000017);
+(s12fb = 0.670000017);
 }
 else
 {
-float s12f3 = {0};
+float s12fc = {0};
 if (scc3)
 {
-(s12f3 = 0.850000024);
+(s12fc = 0.850000024);
 }
 else
 {
-(s12f3 = 0.810000002);
+(s12fc = 0.810000002);
 }
-(s12f2 = s12f3);
+(s12fb = s12fc);
 }
-(s12f1 = s12f2);
+(s12fa = s12fb);
 }
-(scbd = (((s12f1 - (0.0850000009 * scd5.y)) + (0.0350000001 * scdb)) + (0.0179999992 * scdc)));
+(scbd = (((s12fa - (0.0850000009 * scd5.y)) + (0.0350000001 * scdb)) + (0.0179999992 * scdc)));
 return sccf;
 }
 float3 f_davantiPista_int(in float scde, in int scdf, in float3 sce0, in float3 sce1, in float3 sce2)
@@ -1111,113 +1116,113 @@ if ((scdf > 6))
 }
 if ((scdf == 1))
 {
-float3 s12f4 = {0, 0, 0};
+float3 s12fd = {0, 0, 0};
 if ((scde > 1.38300002))
 {
-(s12f4 = sce1);
+(s12fd = sce1);
 }
 else
 {
-float3 s12f5 = {0, 0, 0};
+float3 s12fe = {0, 0, 0};
 if ((scde > 1.35300004))
 {
-(s12f5 = sce2);
+(s12fe = sce2);
 }
 else
 {
-(s12f5 = sce0);
+(s12fe = sce0);
 }
-(s12f4 = s12f5);
+(s12fd = s12fe);
 }
-return s12f4;
+return s12fd;
 }
 if ((scdf == 2))
 {
-float3 s12f6 = {0, 0, 0};
+float3 s12ff = {0, 0, 0};
 if ((scde > 1.30400002))
 {
-(s12f6 = sce2);
+(s12ff = sce2);
 }
 else
 {
-float3 s12f7 = {0, 0, 0};
+float3 s1300 = {0, 0, 0};
 if ((scde > 1.17799997))
 {
-(s12f7 = sce1);
+(s1300 = sce1);
 }
 else
 {
-(s12f7 = sce0);
+(s1300 = sce0);
 }
-(s12f6 = s12f7);
+(s12ff = s1300);
 }
-return s12f6;
+return s12ff;
 }
 if ((scdf == 3))
 {
-float3 s12f8 = {0, 0, 0};
+float3 s1301 = {0, 0, 0};
 if ((scde > 1.38300002))
 {
-(s12f8 = sce1);
+(s1301 = sce1);
 }
 else
 {
-(s12f8 = sce0);
+(s1301 = sce0);
 }
-return s12f8;
+return s1301;
 }
 if ((scdf == 4))
 {
-float3 s12f9 = {0, 0, 0};
+float3 s1302 = {0, 0, 0};
 if ((scde > 1.30400002))
 {
-(s12f9 = sce0);
+(s1302 = sce0);
 }
 else
 {
-(s12f9 = sce1);
+(s1302 = sce1);
 }
-return s12f9;
+return s1302;
 }
 if ((scdf == 5))
 {
-float3 s12fa = {0, 0, 0};
+float3 s1303 = {0, 0, 0};
 if ((scde > 1.30400002))
 {
-(s12fa = sce0);
+(s1303 = sce0);
 }
 else
 {
-float3 s12fb = {0, 0, 0};
+float3 s1304 = {0, 0, 0};
 if ((scde > 1.17799997))
 {
-(s12fb = sce2);
+(s1304 = sce2);
 }
 else
 {
-(s12fb = sce1);
+(s1304 = sce1);
 }
-(s12fa = s12fb);
+(s1303 = s1304);
 }
-return s12fa;
+return s1303;
 }
 if ((scdf == 6))
 {
-float3 s12fc = {0, 0, 0};
-bool s12fd = (scde > 1.35300004);
-if (s12fd)
+float3 s1305 = {0, 0, 0};
+bool s1306 = (scde > 1.35300004);
+if (s1306)
 {
-(s12fd = (scde < 1.38300002));
+(s1306 = (scde < 1.38300002));
 }
-if (s12fd)
+if (s1306)
 {
-(s12fc = sce2);
+(s1305 = sce2);
 }
 else
 {
-(s12fc = sce0);
+(s1305 = sce0);
 }
-return s12fc;
+return s1305;
 }
 return sce0;
 }
@@ -1229,12 +1234,12 @@ float3 scf1 = {0, 0, 0};
 (sced = 0.0);
 (scee = 1.0);
 (scec = 0.819999993);
-bool s12fe = (scef > 11.5);
-if (s12fe)
+bool s1307 = (scef > 11.5);
+if (s1307)
 {
-(s12fe = (scef < 13.5));
+(s1307 = (scef < 13.5));
 }
-if (s12fe)
+if (s1307)
 {
 float scf2 = (scf0 / 10.0);
 (scf1 = lerp(float3(0.300000012, 0.310000002, 0.330000013), float3(0.159999996, 0.165000007, 0.180000007), smoothstep(0.449999988, 0.800000012, scf2)));
@@ -1243,24 +1248,24 @@ float scf2 = (scf0 / 10.0);
 (scec = lerp(0.300000012, 0.460000008, smoothstep(0.5, 0.899999976, scf2)));
 return scf1;
 }
-bool s12ff = (scef > 13.5);
-if (s12ff)
+bool s1308 = (scef > 13.5);
+if (s1308)
 {
-(s12ff = (scef < 15.5));
+(s1308 = (scef < 15.5));
 }
-if (s12ff)
+if (s1308)
 {
 (scf1 = float3(0.0219999999, 0.0240000002, 0.0280000009));
 (scec = 0.439999998);
 (scee = 0.0);
 return scf1;
 }
-bool s1300 = (scef > 9.5);
-if (s1300)
+bool s1309 = (scef > 9.5);
+if (s1309)
 {
-(s1300 = (scef < 11.5));
+(s1309 = (scef < 11.5));
 }
-if (s1300)
+if (s1309)
 {
 float scf3 = frac(((scf0 / 1.70000005) + (sce4 * 2.0)));
 float scf4 = (smoothstep(0.0500000007, 0.5, scf3) * smoothstep(1.0, 0.550000012, scf3));
@@ -1268,12 +1273,12 @@ float scf4 = (smoothstep(0.0500000007, 0.5, scf3) * smoothstep(1.0, 0.550000012,
 (scec = 0.779999971);
 return scf1;
 }
-bool s1301 = (scef > 15.5);
-if (s1301)
+bool s130a = (scef > 15.5);
+if (s130a)
 {
-(s1301 = (scef < 17.5));
+(s130a = (scef < 17.5));
 }
-if (s1301)
+if (s130a)
 {
 (scf1 = float3(0.800000012, 0.819999993, 0.839999974));
 (scf1 = lerp(scf1, float3(0.0299999993, 0.170000002, 0.419999987), step(48.0, scf0)));
@@ -1285,12 +1290,12 @@ float scf5 = ((((step(12.0, scf0) * step(scf0, 26.0)) * step(0.119999997, sce4))
 (scee = 0.0);
 return scf1;
 }
-bool s1302 = (scef > 7.5);
-if (s1302)
+bool s130b = (scef > 7.5);
+if (s130b)
 {
-(s1302 = (scef < 8.5));
+(s130b = (scef < 8.5));
 }
-if (s1302)
+if (s130b)
 {
 float scf6 = (abs((sce4 - 0.5)) * 2.0);
 (scf1 = lerp(lerp(sce8, float3(0.600000024, 0.620000005, 0.639999986), 0.720000029), (sce6 * 0.550000012), smoothstep(0.620000005, 0.800000012, scf6)));
@@ -1313,177 +1318,177 @@ float3 scfa = f_puntoTuta(abs((scf7 - 2.4000001)), scf0, 3.4000001, max(0.079999
 return scf1;
 }
 bool scfb = (scef < 3.5);
-bool s1303 = (scef > 3.5);
-if (s1303)
+bool s130c = (scef > 3.5);
+if (s130c)
 {
-(s1303 = (scef < 5.5));
+(s130c = (scef < 5.5));
 }
-bool scfc = s1303;
-bool s1304 = (scef > 5.5);
-if (s1304)
+bool scfc = s130c;
+bool s130d = (scef > 5.5);
+if (s130d)
 {
-(s1304 = (scef < 7.5));
+(s130d = (scef < 7.5));
 }
-bool scfd = s1304;
-bool s1305 = (scef > 8.5);
-if (s1305)
+bool scfd = s130d;
+bool s130e = (scef > 8.5);
+if (s130e)
 {
-(s1305 = (scef < 9.5));
+(s130e = (scef < 9.5));
 }
-bool scfe = s1305;
+bool scfe = s130e;
 bool scff = (scef > 17.5);
 if ((scfe || scff))
 {
 (scf0 = mod_emu(sce5, 100.0));
 }
-float s1306 = {0};
+float s130f = {0};
 if (scfb)
 {
-(s1306 = 138.0);
+(s130f = 138.0);
 }
 else
 {
-float s1307 = {0};
+float s1310 = {0};
 if (scfc)
 {
-(s1307 = 147.0);
+(s1310 = 147.0);
 }
 else
 {
-float s1308 = {0};
+float s1311 = {0};
 if (scfd)
 {
-(s1308 = 46.0);
+(s1311 = 46.0);
 }
 else
 {
-float s1309 = {0};
+float s1312 = {0};
 if (scfe)
 {
-(s1309 = 68.0);
+(s1312 = 68.0);
 }
 else
 {
-(s1309 = 560.0);
+(s1312 = 560.0);
 }
-(s1308 = s1309);
+(s1311 = s1312);
 }
-(s1307 = s1308);
+(s1310 = s1311);
 }
-(s1306 = s1307);
+(s130f = s1310);
 }
-float sd00 = s1306;
-float s130a = {0};
+float sd00 = s130f;
+float s1313 = {0};
 if (scfb)
 {
-(s130a = 150.0);
+(s1313 = 150.0);
 }
 else
 {
-float s130b = {0};
+float s1314 = {0};
 if (scfc)
 {
-(s130b = 45.0);
+(s1314 = 45.0);
 }
 else
 {
-float s130c = {0};
+float s1315 = {0};
 if (scfd)
 {
-(s130c = 655.0);
+(s1315 = 655.0);
 }
 else
 {
-float s130d = {0};
+float s1316 = {0};
 if (scfe)
 {
-(s130d = 70.0);
+(s1316 = 70.0);
 }
 else
 {
-(s130d = 38.0);
+(s1316 = 38.0);
 }
-(s130c = s130d);
+(s1315 = s1316);
 }
-(s130b = s130c);
+(s1314 = s1315);
 }
-(s130a = s130b);
+(s1313 = s1314);
 }
-float sd01 = s130a;
+float sd01 = s1313;
 if (scfd)
 {
 (scf0 *= 3.44700003);
 }
 float2 sd02 = vec2_ctor((sce4 * sd00), scf0);
 float2 sd03 = max(float2(0.0799999982, 0.0799999982), fwidth(sd02));
-float s130e = {0};
+float s1317 = {0};
 if (scff)
 {
-(s130e = 999.0);
+(s1317 = 999.0);
 }
 else
 {
-(s130e = min(sd02.x, (sd00 - sd02.x)));
+(s1317 = min(sd02.x, (sd00 - sd02.x)));
 }
-float sd04 = s130e;
+float sd04 = s1317;
 float sd05 = min(scf0, (sd01 - scf0));
 float sd06 = min(sd04, sd05);
 bool sd07 = (sd04 < sd05);
-float3 s130f = {0, 0, 0};
+float3 s1318 = {0, 0, 0};
 if (scff)
 {
-float3 s1310 = {0, 0, 0};
+float3 s1319 = {0, 0, 0};
 if ((scea > 0.5))
 {
-(s1310 = sce6);
+(s1319 = sce6);
 }
 else
 {
-(s1310 = sce9);
+(s1319 = sce9);
 }
-float s1311 = {0};
+float s131a = {0};
 if ((scea > 0.5))
 {
-(s1311 = 0.300000012);
+(s131a = 0.300000012);
 }
 else
 {
-(s1311 = 0.519999981);
+(s131a = 0.519999981);
 }
-(s130f = lerp(s1310, float3(0.0199999996, 0.0219999999, 0.0270000007), s1311));
+(s1318 = lerp(s1319, float3(0.0199999996, 0.0219999999, 0.0270000007), s131a));
 }
 else
 {
-float3 s1312 = {0, 0, 0};
+float3 s131b = {0, 0, 0};
 if (scfe)
 {
-(s1312 = (lerp(sce9, sce7, 0.5) * 0.819999993));
+(s131b = (lerp(sce9, sce7, 0.5) * 0.819999993));
 }
 else
 {
-float3 s1313 = {0, 0, 0};
+float3 s131c = {0, 0, 0};
 if ((scea > 0.5))
 {
-(s1313 = sce6);
+(s131c = sce6);
 }
 else
 {
-float s1314 = {0};
+float s131d = {0};
 if (scfb)
 {
-(s1314 = 0.920000017);
+(s131d = 0.920000017);
 }
 else
 {
-(s1314 = 1.0);
+(s131d = 1.0);
 }
-(s1313 = (sce9 * s1314));
+(s131c = (sce9 * s131d));
 }
-(s1312 = s1313);
+(s131b = s131c);
 }
-(s130f = s1312);
+(s1318 = s131b);
 }
-(scf1 = s130f);
+(scf1 = s1318);
 if (scff)
 {
 float sd08 = f_intreccioTuta((sd02.x / 3.0999999), (sd03.x / 3.0999999));
@@ -1511,44 +1516,44 @@ return scf1;
 float sd0c = abs((sd06 - 2.5999999));
 float sd0d = abs((sd06 - 7.5999999));
 float sd0e = min(sd0c, sd0d);
-float s1315 = {0};
+float s131e = {0};
 if (sd07)
 {
-(s1315 = scf0);
+(s131e = scf0);
 }
 else
 {
-(s1315 = sd02.x);
+(s131e = sd02.x);
 }
-float s1316 = {0};
+float s131f = {0};
 if (sd07)
 {
-(s1316 = sd03.x);
+(s131f = sd03.x);
 }
 else
 {
-(s1316 = sd03.y);
+(s131f = sd03.y);
 }
-float s1317 = {0};
+float s1320 = {0};
 if (sd07)
 {
-(s1317 = sd03.y);
+(s1320 = sd03.y);
 }
 else
 {
-(s1317 = sd03.x);
+(s1320 = sd03.x);
 }
-float3 sd0f = f_puntoTuta(sd0e, s1315, 3.5, s1316, s1317);
-float s1318 = {0};
+float3 sd0f = f_puntoTuta(sd0e, s131e, 3.5, s131f, s1320);
+float s1321 = {0};
 if (sd07)
 {
-(s1318 = sd03.x);
+(s1321 = sd03.x);
 }
 else
 {
-(s1318 = sd03.y);
+(s1321 = sd03.y);
 }
-float sd10 = s1318;
+float sd10 = s1321;
 float sd11 = (1.0 - smoothstep(1.39999998, 4.0, sd10));
 float sd12 = ((1.0 - smoothstep(0.449999988, (1.39999998 + (sd10 * 0.5)), sd0e)) * sd11);
 float sd13 = (1.0 - smoothstep(0.0, 2.5999999, sd06));
@@ -1567,16 +1572,16 @@ float3 f_telaVera(in float3 sd17)
 float sd18 = dot(sd17, float3(0.212599993, 0.715200007, 0.0722000003));
 float sd19 = max(sd17.x, max(sd17.y, sd17.z));
 (sd17 = lerp(vec3_ctor(sd18), sd17, (0.930000007 - (0.0700000003 * smoothstep(0.25, 0.899999976, sd19)))));
-float s1319 = {0};
+float s1322 = {0};
 if ((sd19 < 0.360000014))
 {
-(s1319 = sd19);
+(s1322 = sd19);
 }
 else
 {
-(s1319 = (0.360000014 + (0.400000006 * (1.0 - exp(((-(sd19 - 0.360000014)) / 0.400000006))))));
+(s1322 = (0.360000014 + (0.400000006 * (1.0 - exp(((-(sd19 - 0.360000014)) / 0.400000006))))));
 }
-float sd1a = s1319;
+float sd1a = s1322;
 return (((sd17 * (sd1a / max(sd19, 9.99999975e-05))) * 0.970000029) + float3(0.0209999997, 0.0215000007, 0.023));
 }
 void f_luceStoffa__sReflectedLight_0(inout _sReflectedLight_0 sd1c, in float3 sd1d, in float3 sd1e, in float sd1f, in float sd20, in float sd21)
@@ -1589,11 +1594,11 @@ float sd25 = lerp(1.0, (0.170000002 + (0.200000003 * sd24)), sd1f);
 (sd1c._uindirectSpecular *= sd25);
 (sd1c._uindirectDiffuse *= (1.0 + ((sd1f * (0.0900000036 + (0.649999976 * sd21))) * sd23)));
 }
-float f_caso(in float2 see3);
+float f_caso(in float2 seea);
 ;
-float f_onde(in float2 see6);
+float f_onde(in float2 seed);
 ;
-float4 f_cella_int(in int sec2);
+float4 f_cella_int(in int sec9);
 ;
 float2 f_filaCalzone(in float sd2d, in float sd2e, in float sd2f)
 {
@@ -1601,2892 +1606,2899 @@ float sd30 = (1.0 - smoothstep(0.800000012, 2.20000005, sd2f));
 float sd31 = abs(sd2d);
 return vec2_ctor(((smoothstep((0.550000012 + (sd2f * 0.5)), 0.200000003, sd31) * step(0.340000004, frac((sd2e * 290.0)))) * sd30), (smoothstep((1.5 + sd2f), 0.200000003, sd31) * (1.0 - smoothstep(2.0, 7.0, sd2f))));
 }
-void f_cuciCalzone(inout float3 sd33, in float sd34, in float sd35, in float sd36, in float sd37)
+void f_cuciCalzone(inout float3 sd34, in float sd35, in float sd36, in float sd37, in float sd38)
 {
-float3 sd38 = (1.0 - smoothstep(float3(0.800000012, 2.0, 2.5), float3(2.20000005, 7.0, 9.0), vec3_ctor(sd36)));
-float2 sd39 = abs((sd34 - float2(2.20000005, 6.5999999)));
-float4 sd3a = vec2_ctor((0.550000012 + (sd36 * 0.5)), (1.5 + sd36)).xxyy;
-float4 sd3b = clamp(((vec4_ctor(sd39, sd39) - sd3a) / (0.200000003 - sd3a)), 0.0, 1.0);
-(sd3b = ((sd3b * sd3b) * (3.0 - (2.0 * sd3b))));
-(sd3b.xy *= step(float2(0.340000004, 0.340000004), frac(((sd35 + float2(0.0, 0.00170000002)) * 290.0))));
-float sd3c = (max(sd3b.x, sd3b.y) * sd38.x);
-float sd3d = (max(sd3b.z, sd3b.w) * sd38.y);
-float sd3e = (smoothstep((1.10000002 + sd36), 0.100000001, abs(sd34)) * sd38.z);
-(sd33 *= ((1.0 - (0.400000006 * sd3e)) - (0.129999995 * sd3d)));
-(sd33 = lerp(sd33, min(float3(0.800000012, 0.800000012, 0.800000012), ((sd33 * 1.5) + 0.0350000001)), (sd3c * 0.800000012)));
-(sca1 += (((((0.000419999997 * smoothstep(-0.600000024, 0.600000024, sd34)) * smoothstep(9.0, 7.0, sd34)) - (0.000260000001 * sd3d)) + (0.000199999995 * sd3c)) * sd37));
+if ((abs((sd35 - 4.4000001)) < abs((sd32.x - 4.4000001))))
+{
+(sd32 = vec4_ctor(sd35, sd36, sd37, sd38));
 }
-float3 f_taglioCalzone_int(in float3 sd40, in float3 sd41, in int sd42, in float sd43, inout float sd44)
-{
-float3 sd45 = _uvRest;
-float sd46 = sd45.y;
-float2 sd47 = vec2_ctor(((abs(sd45.x) - 0.0879999995) - (0.0289999992 * clamp(((0.894999981 - sd46) / 0.800000012), 0.0, 1.0))), (sd45.z + 0.00400000019));
-float sd48 = max(length(sd47), 0.00999999978);
-float sd49 = atan_emu(sd47.x, sd47.y);
-float sd4a = abs(sd49);
-float sd4b = ((sd49 - 1.62) * sd48);
-float3 sd4c = lerp((sd40 * 0.419999987), float3(0.0140000004, 0.0170000009, 0.0240000002), 0.349999994);
-float sd4d = dot(sd40, float3(0.300000012, 0.550000012, 0.150000006));
-float3 s131a = {0, 0, 0};
-if ((sd4d < 0.0299999993))
-{
-(s131a = ((sd40 * 1.89999998) + 0.0120000001));
 }
-else
+void f_cuciVera(inout float3 sd3a, in float sd3b, in float sd3c, in float sd3d, in float sd3e)
 {
-(s131a = (sd40 * 0.699999988));
+float3 sd3f = (1.0 - smoothstep(float3(0.800000012, 2.0, 2.5), float3(2.20000005, 7.0, 9.0), vec3_ctor(sd3d)));
+float2 sd40 = abs((sd3b - float2(2.20000005, 6.5999999)));
+float4 sd41 = vec2_ctor((0.550000012 + (sd3d * 0.5)), (1.5 + sd3d)).xxyy;
+float4 sd42 = clamp(((vec4_ctor(sd40, sd40) - sd41) / (0.200000003 - sd41)), 0.0, 1.0);
+(sd42 = ((sd42 * sd42) * (3.0 - (2.0 * sd42))));
+(sd42.xy *= step(float2(0.340000004, 0.340000004), frac(((sd3c + float2(0.0, 0.00170000002)) * 290.0))));
+float sd43 = (max(sd42.x, sd42.y) * sd3f.x);
+float sd44 = (max(sd42.z, sd42.w) * sd3f.y);
+float sd45 = (smoothstep((1.10000002 + sd3d), 0.100000001, abs(sd3b)) * sd3f.z);
+(sd3a *= ((1.0 - (0.400000006 * sd45)) - (0.129999995 * sd44)));
+(sd3a = lerp(sd3a, min(float3(0.800000012, 0.800000012, 0.800000012), ((sd3a * 1.5) + 0.0350000001)), (sd43 * 0.800000012)));
+(sca1 += (((((0.000419999997 * smoothstep(-0.600000024, 0.600000024, sd3b)) * smoothstep(9.0, 7.0, sd3b)) - (0.000260000001 * sd44)) + (0.000199999995 * sd43)) * sd3e));
 }
-float3 sd4e = s131a;
-(sd44 = 1000.0);
-if ((sd42 == 1))
+float3 f_taglioCalzone_int(in float3 sd47, in float3 sd48, in int sd49, in float sd4a, inout float sd4b)
 {
-float sd4f = (0.0299999993 + (0.0199999996 * smoothstep(0.300000012, 0.800000012, sd46)));
-float sd50 = (abs(sd4b) - sd4f);
-(sd40 = lerp(sd40, sd41, smoothstep(sd43, (-sd43), sd50)));
-(sd44 = sd50);
+float3 sd4c = _uvRest;
+float sd4d = sd4c.y;
+float2 sd4e = vec2_ctor(((abs(sd4c.x) - 0.0879999995) - (0.0289999992 * clamp(((0.894999981 - sd4d) / 0.800000012), 0.0, 1.0))), (sd4c.z + 0.00400000019));
+float sd4f = max(length(sd4e), 0.00999999978);
+float sd50 = atan_emu(sd4e.x, sd4e.y);
+float sd51 = abs(sd50);
+float sd52 = ((sd50 - 1.62) * sd4f);
+float3 sd53 = lerp((sd47 * 0.419999987), float3(0.0140000004, 0.0170000009, 0.0240000002), 0.349999994);
+float sd54 = dot(sd47, float3(0.300000012, 0.550000012, 0.150000006));
+float3 s1323 = {0, 0, 0};
+if ((sd54 < 0.0299999993))
+{
+(s1323 = ((sd47 * 1.89999998) + 0.0120000001));
 }
 else
 {
-if ((sd42 == 2))
+(s1323 = (sd47 * 0.699999988));
+}
+float3 sd55 = s1323;
+(sd4b = 1000.0);
+if ((sd49 == 1))
 {
-float sd51 = max((abs(((sd46 - 0.485000014) - (0.0199999996 * cos((sd49 * 2.0))))) - 0.135000005), ((sd4a - 1.01999998) * sd48));
-(sd40 = lerp(sd40, sd4c, (smoothstep(sd43, (-sd43), sd51) * 0.850000024)));
-(sd44 = sd51);
+float sd56 = (0.0299999993 + (0.0199999996 * smoothstep(0.300000012, 0.800000012, sd4d)));
+float sd57 = (abs(sd52) - sd56);
+(sd47 = lerp(sd47, sd48, smoothstep(sd4a, (-sd4a), sd57)));
+(sd4b = sd57);
 }
 else
 {
-if ((sd42 == 3))
+if ((sd49 == 2))
 {
-float sd52 = (abs(((sd49 - lerp(0.300000012, 1.62, smoothstep(0.75999999, 0.439999998, sd46))) * sd48)) - 0.00419999985);
-(sd40 = lerp(sd40, sd41, (smoothstep(sd43, (-sd43), sd52) * step(sd46, 0.800000012))));
-float sd53 = ((sd49 - lerp(0.300000012, 1.62, smoothstep(0.75999999, 0.439999998, sd46))) * sd48);
-(sd40 = lerp(sd40, sd4c, ((smoothstep((-sd43), sd43, (sd53 - 0.00419999985)) * smoothstep(sd43, (-sd43), sd4b)) * 0.800000012)));
+float sd58 = max((abs(((sd4d - 0.485000014) - (0.0199999996 * cos((sd50 * 2.0))))) - 0.135000005), ((sd51 - 1.01999998) * sd4f));
+(sd47 = lerp(sd47, sd53, (smoothstep(sd4a, (-sd4a), sd58) * 0.850000024)));
+(sd4b = sd58);
 }
 else
 {
-if ((sd42 == 4))
+if ((sd49 == 3))
 {
-float sd54 = (((sd46 - 0.439999998) - (0.0299999993 * sin(sd49))) - (0.0140000004 * cos(sd49)));
-(sd40 = lerp(sd40, sd4c, (smoothstep(sd43, (-sd43), sd54) * 0.899999976)));
-(sd40 = lerp(sd40, sd41, smoothstep(sd43, (-sd43), (abs((sd54 - 0.00899999961)) - 0.00449999981))));
-(sd44 = sd54);
+float sd59 = (abs(((sd50 - lerp(0.300000012, 1.62, smoothstep(0.75999999, 0.439999998, sd4d))) * sd4f)) - 0.00419999985);
+(sd47 = lerp(sd47, sd48, (smoothstep(sd4a, (-sd4a), sd59) * step(sd4d, 0.800000012))));
+float sd5a = ((sd50 - lerp(0.300000012, 1.62, smoothstep(0.75999999, 0.439999998, sd4d))) * sd4f);
+(sd47 = lerp(sd47, sd53, ((smoothstep((-sd4a), sd4a, (sd5a - 0.00419999985)) * smoothstep(sd4a, (-sd4a), sd52)) * 0.800000012)));
 }
 else
 {
-if ((sd42 == 5))
+if ((sd49 == 4))
 {
-float sd55 = (abs((abs((sd4b - 0.00600000005)) - 0.0130000003)) - 0.00620000018);
-(sd40 = lerp(sd40, sd41, (smoothstep(sd43, (-sd43), sd55) * smoothstep(0.189999998, 0.200000003, sd46))));
-(sd44 = sd55);
+float sd5b = (((sd4d - 0.439999998) - (0.0299999993 * sin(sd50))) - (0.0140000004 * cos(sd50)));
+(sd47 = lerp(sd47, sd53, (smoothstep(sd4a, (-sd4a), sd5b) * 0.899999976)));
+(sd47 = lerp(sd47, sd48, smoothstep(sd4a, (-sd4a), (abs((sd5b - 0.00899999961)) - 0.00449999981))));
+(sd4b = sd5b);
 }
 else
 {
-if ((sd42 == 6))
+if ((sd49 == 5))
 {
-float2 sd56 = (vec2_ctor(((sd49 * sd48) + (sd45.x * 0.300000012)), sd46) * 13.0);
-(sd56 += (0.5 * vec2_ctor(f_onde((sd56 * 0.5)), f_onde(((sd56 * 0.5) + 7.0)))));
-float2 sd57 = floor(sd56);
-float2 sd58 = frac(sd56);
-float s131b = {0};
-if ((f_caso(sd57) > 0.5))
-{
-(s131b = 1.0);
+float sd5c = (abs((abs((sd52 - 0.00600000005)) - 0.0130000003)) - 0.00620000018);
+(sd47 = lerp(sd47, sd48, (smoothstep(sd4a, (-sd4a), sd5c) * smoothstep(0.189999998, 0.200000003, sd4d))));
+(sd4b = sd5c);
 }
 else
 {
-(s131b = -1.0);
-}
-float s131c = {0};
-if ((f_caso(sd57) > 0.5))
+if ((sd49 == 6))
 {
-(s131c = 0.0);
+float2 sd5d = (vec2_ctor(((sd50 * sd4f) + (sd4c.x * 0.300000012)), sd4d) * 13.0);
+(sd5d += (0.5 * vec2_ctor(f_onde((sd5d * 0.5)), f_onde(((sd5d * 0.5) + 7.0)))));
+float2 sd5e = floor(sd5d);
+float2 sd5f = frac(sd5d);
+float s1324 = {0};
+if ((f_caso(sd5e) > 0.5))
+{
+(s1324 = 1.0);
 }
 else
 {
-(s131c = 1.0);
+(s1324 = -1.0);
 }
-float sd59 = step(((sd58.x * s131b) + s131c), sd58.y);
-float sd5a = f_caso((sd57 + (sd59 * 17.0)));
-(sd40 = lerp(sd40, sd4e, ((step(0.449999988, sd5a) * 0.75) + (step(0.819999993, sd5a) * 0.25))));
-}
-}
-}
-}
-}
-}
-return sd40;
-}
-void f_calzoniNeve_int(inout float3 sd5c, in float3 sd5d, in float3 sd5e, in int sd5f, in float sd60, in float sd61, in float sd62)
-{
-float3 sd63 = _uvRest;
-float sd64 = abs(sd63.x);
-float sd65 = sd63.y;
-float sd66 = clamp(((0.894999981 - sd65) / 0.800000012), 0.0, 1.0);
-float2 sd67 = vec2_ctor(((sd64 - 0.0879999995) - (0.0289999992 * sd66)), (sd63.z + 0.00400000019));
-float sd68 = max(length(sd67), 0.00999999978);
-float sd69 = atan_emu(sd67.x, sd67.y);
-float sd6a = abs(sd69);
-float sd6b = max(0.00039999999, (sd60 * 0.000600000028));
-float sd6c = smoothstep(0.800000012, 0.74000001, sd65);
-float sd6d = ((sd69 - 1.62) * sd68);
-float sd6e = ((sd69 + 1.62) * sd68);
-float sd6f = smoothstep(1.35000002, 0.899999976, sd6a);
-float sd70 = smoothstep(1.75, 2.29999995, sd6a);
-float sd71 = {0};
-(sd5c = f_taglioCalzone_int(sd5c, sd5e, sd5f, sd6b, sd71));
-if ((sd61 < 0.00999999978))
-{
-return;
-}
-if ((sd5f != 5))
-{
-f_cuciCalzone(sd5c, (sd6d * 1000.0), sd65, sd60, sd61);
-}
-f_cuciCalzone(sd5c, ((-sd6e) * 1000.0), sd65, sd60, (sd61 * sd6c));
-bool s131d = (abs(sd71) < 0.0120000001);
-if (s131d)
-{
-(s131d = (sd5f != 5));
-}
-if (s131d)
-{
-float s131e = {0};
-if ((sd5f == 1))
-{
-(s131e = sd65);
-}
-else
-{
-(s131e = (sd69 * sd68));
-}
-f_cuciCalzone(sd5c, (sd71 * 1000.0), s131e, sd60, sd61);
-}
-if ((sd6a > 1.5))
-{
-f_cuciCalzone(sd5c, (((0.846000016 - (0.0299999993 * smoothstep(0.100000001, 0.0, sd64))) - sd65) * 1000.0), sd63.x, sd60, sd61);
-}
-float sd72 = ((((abs((sd65 - 0.714999974)) * 0.550000012) + (max(0.0, (abs((sd63.z + 0.00999999978)) - 0.0)) * 1.0)) - 0.0579999983) * 1000.0);
-bool s131f = (sd64 < 0.061999999);
-if (s131f)
-{
-(s131f = (abs(sd72) < 12.0));
-}
-if (s131f)
-{
-f_cuciCalzone(sd5c, sd72, (sd63.z + sd65), sd60, sd61);
-}
-{ for(int sd73 = {0}; (sd73 < 2); (sd73++))
-{
-float s1320 = {0};
-if ((sd73 == 0))
-{
-(s1320 = 1.0);
-}
-else
-{
-(s1320 = -1.0);
-}
-float sd74 = s1320;
-float sd75 = ((1.62 - sd6a) / 0.720000029);
-bool s1321 = (sd75 < 0.0);
-if ((!s1321))
-{
-(s1321 = (sd75 > 1.0));
-}
-if (s1321)
-{
-continue;
-}
-float sd76 = ((((sd65 - 0.49000001) - (sd74 * (0.0520000011 - (0.0260000005 * sd75)))) * 1000.0) * sd74);
-float sd77 = (1.0 - smoothstep(0.75, 1.0, sd75));
-float2 sd78 = f_filaCalzone((sd76 - 2.4000001), (sd6a * sd68), sd60);
-float sd79 = ((smoothstep((1.20000005 + sd60), 0.100000001, abs(sd76)) * sd77) * (1.0 - smoothstep(2.5, 9.0, sd60)));
-(sd5c *= (1.0 - (0.360000014 * sd79)));
-(sd5c = lerp(sd5c, min(float3(0.800000012, 0.800000012, 0.800000012), ((sd5c * 1.5) + 0.0350000001)), ((sd78.x * sd77) * 0.75)));
-(sca1 += (((-0.00039999999 * sd79) + (((0.00109999999 * exp((((-sd76) * sd76) * 0.00600000005))) * sd77) * step(0.0, (-sd76)))) * sd61));
-}
-}
-int s1322 = {0};
-if ((sd63.x < 0.0))
-{
-(s1322 = 195);
-}
-else
-{
-(s1322 = 194);
-}
-float sd7a = smoothstep(0.25, 1.10000002, f_cella_int(s1322).w);
-int s1323 = {0};
-if ((sd63.x < 0.0))
-{
-(s1323 = 213);
-}
-else
-{
-(s1323 = 212);
-}
-float sd7b = smoothstep(0.349999994, 1.45000005, f_cella_int(s1323).w);
-bool s1324 = (sd63.z < 0.0);
-if (s1324)
-{
-(s1324 = (sd65 > 0.680000007));
-}
-if (s1324)
-{
-if ((sd64 < 0.0120000001))
-{
-f_cuciCalzone(sd5c, (sd63.x * 1000.0), sd65, sd60, sd61);
-}
-float sd7c = ((sd7b * exp((((-sd64) * sd64) / 0.000449999992))) * smoothstep(0.689999998, 0.74000001, sd65));
-(sd5c *= (1.0 - (0.419999987 * sd7c)));
-(sc9e *= (1.0 - (0.349999994 * sd7c)));
-}
-{
-float sd7d = ((sd7b * exp((((-((sd65 - 0.639999986) + (0.100000001 * (sd64 - 0.100000001)))) * ((sd65 - 0.639999986) + (0.100000001 * (sd64 - 0.100000001)))) / 0.000150000007))) * smoothstep(2.0, 2.5999999, sd6a));
-(sd5c *= (1.0 - (0.200000003 * sd7d)));
-}
-float sd7e = f_onde(vec2_ctor(((sd69 * 2.0999999) + (sd63.x * 9.0)), (sd65 * 9.0)));
-float sd7f = (((sd65 + (0.0199999996 * sin(((sd69 * 1.70000005) + (sd7e * 4.0))))) + (0.0160000008 * sd7e)) * 1.0);
-float sd80 = (((pow((0.5 + (0.5 * sin(((sd7f * 104.0) + (sd7e * 2.5999999))))), 1.70000005) * smoothstep(0.215000004, 0.254999995, sd65)) * smoothstep(0.38499999, 0.289999992, sd65)) * smoothstep(0.25, 0.600000024, (f_onde(vec2_ctor(((sd69 * 1.29999995) + 3.0), (sd65 * 26.0))) + (0.25 * sd70))));
-float sd81 = (((pow((0.5 + (0.5 * sin((((sd65 + (((0.100000001 * abs((sd69 - (3.1400001 * sign(sd69))))) * sd68) * sign((sd65 - 0.485000014)))) * 118.0) + (sd7e * 1.60000002))))), 1.79999995) * smoothstep(0.0850000009, 0.00999999978, abs((sd65 - 0.485000014)))) * sd70) * sd7a);
-float sd82 = ((((pow((0.5 + (0.5 * sin((((sd65 - (sd64 * 1.10000002)) * 92.0) + (sd7e * 2.20000005))))), 1.89999998) * smoothstep(0.644999981, 0.699999988, sd65)) * smoothstep(0.800000012, 0.75, sd65)) * sd6f) * smoothstep(0.170000002, 0.100000001, sd64));
-float s148b = (0.5 + (0.5 * sin(((atan_emu((sd64 - 0.0120000001), (sd65 - 0.689999998)) * 9.0) + (sd7e * 1.60000002)))));
-float sd83 = ((((s148b * s148b) * smoothstep(1.89999998, 2.5, sd6a)) * smoothstep(0.159999996, 0.0500000007, length(vec2_ctor(sd64, (sd65 - 0.699999988))))) * sd7b);
-float sd84 = ((((sd83 * 0.699999988) + (sd80 * 0.800000012)) + sd81) + (sd82 * 0.800000012));
-float sd85 = (1.0 - smoothstep(4.0, 14.0, sd60));
-(sca1 += ((sd84 * 0.00209999993) * sd61));
 float s1325 = {0};
-if (((((sd80 + sd81) + sd82) + sd83) > 0.0199999996))
-{
-(s1325 = 1.0);
-}
-else
+if ((f_caso(sd5e) > 0.5))
 {
 (s1325 = 0.0);
 }
-(sd5c *= (1.0 + (((0.109999999 * sd84) - ((0.0549999997 * s1325) * smoothstep(0.300000012, 0.0, sd84))) * sd85)));
-float sd86 = (max((exp(((-dot(vec2_ctor((sd69 * sd68), (sd65 - 0.5)), vec2_ctor((sd69 * sd68), (sd65 - 0.5)))) / 0.00319999992)) * step(sd6a, 1.39999998)), ((exp((((-(sd65 - 0.74000001)) * (sd65 - 0.74000001)) / 0.00359999994)) * sd70) * 0.800000012)) * (0.400000006 + (0.600000024 * sd62)));
-(sd5c = lerp(sd5c, ((sd5c * 1.17999995) + 0.00800000038), (sd86 * 0.550000012)));
-(sc9c = clamp((sc9c - (0.0900000036 * sd86)), 0.550000012, 0.949999988));
-}
-void f_stampaNeve_int(inout float3 sd88, in float3 sd89, in float3 sd8a, in float3 sd8b, in int sd8c, in bool sd8d, in float sd8e, in float sd8f, in float sd90, in float sd91, in float sd92, in float sd93, in float sd94, in float sd95, in float sd96)
-{
-float3 sd97 = _uvRest;
-float sd98 = dot(sd88, float3(0.300000012, 0.550000012, 0.150000006));
-float3 s1326 = {0, 0, 0};
-if ((sd98 < 0.0399999991))
-{
-(s1326 = ((sd88 * 1.89999998) + 0.0140000004));
-}
 else
 {
-(s1326 = (sd88 * 0.660000026));
+(s1325 = 1.0);
 }
-float3 sd99 = s1326;
-float sd9a = atan_emu(sd97.x, (sd97.z + 0.00999999978));
-if ((sd8c == 0))
-{
-float2 s1327 = {0, 0};
-if (sd8d)
-{
-(s1327 = vec2_ctor((sd97.z * 1.5), ((sd97.y - abs(sd97.x)) * 0.800000012)));
-}
-else
-{
-(s1327 = vec2_ctor((sd9a * 0.170000002), sd97.y));
-}
-float2 sd9b = (s1327 * 11.0);
-(sd9b += (0.600000024 * vec2_ctor(f_onde((sd9b * 0.600000024)), f_onde(((sd9b * 0.600000024) + 5.0)))));
-float2 sd9c = floor(sd9b);
-float2 sd9d = frac(sd9b);
-bool sd9e = (f_caso(sd9c) > 0.5);
-float s1328 = {0};
-if (sd9e)
-{
-(s1328 = step(sd9d.x, sd9d.y));
-}
-else
-{
-(s1328 = (2.0 + step((1.0 - sd9d.x), sd9d.y)));
-}
-float sd9f = f_caso((sd9c + (s1328 * 17.0)));
-(sd88 = lerp(sd88, sd99, (step(0.449999988, sd9f) * 0.800000012)));
-(sd88 = lerp(sd88, sd8a, (step(0.860000014, sd9f) * 0.899999976)));
-}
-if ((sd8c == 1))
-{
-{ for(int sda0 = {0}; (sda0 < 3); (sda0++))
-{
-float sda1 = ((sd8e + 0.075000003) + (0.0340000018 * float_ctor_int(sda0)));
-float3 s1329 = {0, 0, 0};
-if ((sda0 == 1))
-{
-(s1329 = sd8b);
-}
-else
-{
-(s1329 = sd8a);
-}
-(sd88 = lerp(sd88, s1329, smoothstep(sd94, (-sd94), (abs(sda1) - 0.0125000002))));
-}
-}
-}
-bool s132a = (sd8c == 2);
-if (s132a)
-{
-(s132a = (!sd8d));
-}
-if (s132a)
-{
-float sda2 = ((abs((frac((sd9a * 3.20000005)) - 0.5)) * 0.100000001) - 0.0250000004);
-float sda3 = ((sd8f - 0.075000003) + sda2);
-(sd88 = lerp(sd88, sd89, ((smoothstep(sd94, (-sd94), (abs(sda3) - 0.0170000009)) * step(0.0, sd8f)) * step(sd90, 0.0))));
-(sd88 = lerp(sd88, sd8b, ((smoothstep(sd94, (-sd94), (abs((sda3 + 0.0399999991)) - 0.00700000022)) * step(0.0, sd8f)) * step(sd90, 0.0))));
-}
-bool s132b = (sd8c == 3);
-if (s132b)
-{
-(s132b = (!sd8d));
-}
-if (s132b)
-{
-float sda4 = ((f_onde(vec2_ctor(((sd97.z * 13.0) + (sd97.x * 9.0)), (sd97.y * 11.0))) * 0.699999988) + (f_onde(vec2_ctor((sd97.z * 31.0), (sd97.y * 27.0))) * 0.300000012));
-float sda5 = frac((sda4 * 9.0));
-float sda6 = max(fwidth((sda4 * 9.0)), 0.0199999996);
-(sd88 = lerp(sd88, lerp(sd88, sd8b, 0.550000012), ((smoothstep((0.100000001 + sda6), 0.100000001, min(sda5, (1.0 - sda5))) * smoothstep(0.0, sd94, sd93)) * (1.0 - smoothstep(0.300000012, 0.899999976, sda6)))));
-}
-if ((sd8c == 5))
-{
-float s132c = {0};
-if (sd8d)
-{
-(s132c = (sd97.y - abs(sd97.x)));
-}
-else
-{
-(s132c = (sd97.y + (0.550000012 * abs(sd97.x))));
-}
-float sda7 = frac((s132c * 15.0));
-float sda8 = ((fwidth(sd97.y) * 15.0) + 0.00999999978);
-float sda9 = (smoothstep((0.5 + sda8), (0.5 - sda8), sda7) * smoothstep(0.0, sda8, sda7));
-if (sd8d)
-{
-(sd88 = lerp(sd88, sd99, (sda9 * 0.550000012)));
-}
-else
-{
-(sd88 = lerp(sd88, sd8a, ((sda9 * step(0.0, sd8f)) * step(sd90, 0.0))));
-}
-}
-bool s132e = (sd8c == 6);
-if (s132e)
-{
-(s132e = (!sd8d));
-}
-bool s132d = s132e;
-if (s132d)
-{
-(s132d = (sd8e < -0.0500000007));
-}
-if (s132d)
-{
-float2 sdaa = (vec2_ctor(((sd9a * 0.155000001) + sd97.y), ((sd9a * 0.155000001) - sd97.y)) * 17.0);
-float2 sdab = abs((frac(sdaa) - 0.5));
-float sdac = (0.5 - max(sdab.x, sdab.y));
-float sdad = max((sd96 * 0.0170000009), 0.0120000001);
-float sdae = smoothstep((0.0500000007 + sdad), 0.00999999978, sdac);
-(sd88 *= (1.0 - ((0.300000012 * sdae) * (1.0 - smoothstep(0.0500000007, 0.200000003, sdad)))));
-(sca1 += ((0.00159999996 * smoothstep(0.0, 0.300000012, sdac)) * sd95));
-}
-}
-void f_giaccaNeve_int(inout float3 sdb0, in float3 sdb1, in float3 sdb2, in float3 sdb3, in int sdb4, in bool sdb5, in bool sdb6, in float sdb7, in float sdb8, in float sdb9, in float sdba, in float sdbb)
-{
-bool sdbc = (_uvUvp.y > 0.644999981);
-float s132f = {0};
-if (sdbc)
-{
-(s132f = ((_uvUvp.y - 0.671999991) * 3.32200003));
-}
-else
-{
-(s132f = ((_uvUvp.y - 0.0270000007) * 1.676));
-}
-float sdbd = s132f;
-float sdbe = (1.0 - (4.0 * abs((frac((_uvUvp.x + 0.25)) - 0.5))));
-float sdbf = (1.0 - abs(sdbe));
-float sdc0 = (sdbf * sdbf);
-float sdc1 = abs(_uvRest.x);
-float sdc2 = dot(vec3_ctor((sdc1 - 0.209999993), (_uvRest.y - 1.42799997), _uvRest.z), float3(0.691999972, -0.699999988, 0.148000002));
-bool sdc3 = (sdb4 > 6);
-if (sdc3)
-{
-(sdb4 -= 7);
-}
-bool s1330 = (sdb4 == 2);
-if ((!s1330))
-{
-(s1330 = (sdb4 == 5));
-}
-bool sdc4 = s1330;
-float s1331 = {0};
-if (sdc4)
-{
-(s1331 = ((sdc1 - 0.129999995) + (0.579999983 * (_uvRest.y - 1.41999996))));
-}
-else
-{
-(s1331 = ((_uvRest.y - 1.38300002) + (0.419999987 * sdc1)));
-}
-float sdc5 = s1331;
-if ((!sdc4))
-{
-(sdc5 += ((0.159999996 * smoothstep(-0.112000003, -0.0659999996, ((0.699999988 * (sdc1 - 0.209999993)) + (0.691999972 * (_uvRest.y - 1.42799997))))) * smoothstep(0.0350000001, 0.0850000009, sdc2)));
-}
-float sdc6 = (min(sdc5, (0.136999995 - sdc2)) * 1.45000005);
-float s1332 = {0};
-if (sdbc)
-{
-(s1332 = (0.870000005 - sdbd));
-}
-else
-{
-(s1332 = (sdbd - 0.0850000009));
-}
-float sdc7 = s1332;
-float sdc8 = max(0.000199999995, (fwidth(sdc6) * 0.550000012));
-float sdc9 = smoothstep((-sdc8), sdc8, sdc6);
-float sdca = (1.0 - smoothstep((-sdc8), sdc8, sdc7));
-float sdcb = min(abs(sdc6), abs(sdc7));
-float3 sdcc = sdb1;
-float sdcd = (smoothstep((-sdc8), sdc8, (sdc6 + 0.0430000015)) - sdc9);
-if ((sdb4 >= 0))
-{
-float s1333 = {0};
-if (sdbc)
-{
-(s1333 = sdc6);
-}
-else
-{
-(s1333 = ((sdbd - 0.495000005) + (0.101999998 * sdc0)));
-}
-float sdce = s1333;
-float s1334 = {0};
-if (sdbc)
-{
-(s1334 = ((0.600000024 - sdbd) + (0.0659999996 * sdbe)));
-}
-else
-{
-(s1334 = ((sdbd - 0.660000026) + (0.129999995 * sdc0)));
-}
-float sdcf = s1334;
-float sdd0 = smoothstep((-sdc8), sdc8, sdce);
-float sdd1 = smoothstep((-sdc8), sdc8, sdcf);
-float sdd2 = (((sdbf - 0.600000024) + (0.140000001 * abs((sdbd - 0.379999995)))) - (0.0920000002 * smoothstep(0.150000006, 0.550000012, sdbd)));
-(sdd2 -= (0.899999976 * smoothstep(0.660000026, 0.800000012, sdbd)));
-float sdd3 = smoothstep((-sdc8), sdc8, sdd2);
-if ((sdb4 == 1))
-{
-(sdcc = lerp(lerp(sdb1, sdb3, sdcd), sdb2, sdc9));
-}
-if ((sdb4 == 2))
-{
-float3 s1335 = {0, 0, 0};
-if (sdbc)
-{
-(s1335 = sdb1);
-}
-else
-{
-(s1335 = lerp(lerp(sdb1, sdb2, sdd0), lerp(sdb1, sdb3, ((1.0 - sdd3) * ((1.0 - sdc9) - sdcd))), sdd1));
-}
-(sdcc = s1335);
-}
-if ((sdb4 == 3))
-{
-float s1336 = {0};
-if (sdbc)
-{
-(s1336 = sdc9);
-}
-else
-{
-(s1336 = max(sdc9, sdd3));
-}
-(sdcc = lerp(sdb1, sdb2, s1336));
-}
-if ((sdb4 == 4))
-{
-(sdcc = lerp(sdb2, sdb1, sdd1));
-}
-if ((sdb4 == 5))
-{
-float3 s1337 = {0, 0, 0};
-if (sdbc)
-{
-(s1337 = sdb1);
-}
-else
-{
-(s1337 = lerp(lerp(sdb2, sdb3, sdd0), sdb1, sdd1));
-}
-(sdcc = s1337);
-}
-if ((sdb4 == 6))
-{
-(sdcc = lerp(sdb1, sdb3, sdcd));
-}
-if (sdc3)
-{
-f_stampaNeve_int(sdcc, sdb1, sdb2, sdb3, sdb4, sdbc, sdc6, sdce, sdcf, sdbf, sdbd, sdd2, sdc8, sdb8, sdb7);
-}
-bool s1338 = (!sdbc);
-if (s1338)
-{
-bool s133a = (sdb4 == 2);
-if ((!s133a))
-{
-(s133a = (sdb4 == 4));
-}
-bool s1339 = s133a;
-if ((!s1339))
-{
-(s1339 = (sdb4 == 5));
-}
-(s1338 = s1339);
-}
-if (s1338)
-{
-float s133b = {0};
-if ((sdb4 == 4))
-{
-(s133b = abs(sdcf));
-}
-else
-{
-(s133b = min(abs(sdce), abs(sdcf)));
-}
-(sdcb = min(sdcb, s133b));
-}
-bool s133c = (sdb4 == 1);
-if ((!s133c))
-{
-(s133c = (sdb4 == 6));
-}
-if (s133c)
-{
-(sdcb = min(sdcb, abs((sdc6 + 0.0430000015))));
-}
-float3 s133d = {0, 0, 0};
-bool s133e = sdbc;
-if (s133e)
-{
-bool s133f = (sdb4 == 1);
-if ((!s133f))
-{
-(s133f = (sdb4 == 3));
-}
-(s133e = s133f);
-}
-if (s133e)
-{
-(s133d = sdb2);
-}
-else
-{
-(s133d = sdb1);
-}
-float3 sdd4 = s133d;
-float3 s1340 = {0, 0, 0};
-bool s1341 = (sdb4 == 4);
-if (s1341)
-{
-(s1341 = (!sdbc));
-}
-if (s1341)
-{
-(s1340 = sdb2);
-}
-else
-{
-float s1342 = {0};
-if (sdbc)
-{
-(s1342 = 0.5);
-}
-else
-{
-(s1342 = 0.550000012);
-}
-(s1340 = (sdd4 * s1342));
-}
-(sdcc = lerp(sdcc, s1340, sdca));
-float s1343 = {0};
-if (sdbc)
-{
-(s1343 = ((sdbd - 0.564999998) + (0.108000003 * sdbe)));
-}
-else
-{
-(s1343 = (sdd2 - 0.0939999968));
-}
-float sdd5 = s1343;
-bool s1344 = sdc3;
-if (s1344)
-{
-(s1344 = (sdb4 == 1));
-}
-if (s1344)
-{
-(sdd5 = min(sdd5, ((-sdc6) - 0.200000003)));
-}
-float sdd6 = (smoothstep((-sdc8), sdc8, sdd5) * (1.0 - sdca));
-float sdd7 = (1.0 - smoothstep((0.0130000003 - sdc8), (0.0130000003 + sdc8), abs((sdd5 + 0.0250000004))));
-float3 sdd8 = lerp((sdcc * 0.349999994), float3(0.0120000001, 0.0189999994, 0.0320000015), 0.419999987);
-float3 s1345 = {0, 0, 0};
-if ((sdb4 == 0))
-{
-(s1345 = sdb1);
+float sd60 = step(((sd5f.x * s1324) + s1325), sd5f.y);
+float sd61 = f_caso((sd5e + (sd60 * 17.0)));
+(sd47 = lerp(sd47, sd55, ((step(0.449999988, sd61) * 0.75) + (step(0.819999993, sd61) * 0.25))));
 }
-else
-{
-float3 s1346 = {0, 0, 0};
-if ((sdb4 == 3))
-{
-(s1346 = sdb2);
-}
-else
-{
-(s1346 = sdb3);
-}
-(s1345 = s1346);
-}
-float3 sdd9 = s1345;
-if (sdbc)
-{
-(sdcc = lerp(sdcc, sdd8, (sdd6 * 0.899999976)));
-(sdcc = lerp(sdcc, sdd9, (sdd7 * 0.910000026)));
-}
-else
-{
-(sdcc = lerp(sdcc, sdd8, (sdd6 * 0.74000001)));
-(sdcc = lerp(sdcc, sdd9, (((sdd7 * 0.620000005) * (1.0 - sdc9)) * (1.0 - sdca))));
-}
-if (sdc4)
-{
-float sdda = smoothstep((-sdc8), sdc8, (sdc6 + 0.0340000018));
-float3 s1347 = {0, 0, 0};
-if ((sdb4 == 5))
-{
-(s1347 = sdb3);
-}
-else
-{
-(s1347 = sdb1);
-}
-(sdcc = lerp(sdcc, lerp(s1347, sdb2, sdc9), sdda));
-(sdcb = min(sdcb, abs((sdc6 + 0.0340000018))));
-}
-(sdcb = min(sdcb, abs(sdd5)));
-(sdb0 = lerp(sdcc, sdb0, sdbb));
-}
-float s1348 = {0};
-if (sdbc)
-{
-(s1348 = 570.0);
-}
-else
-{
-(s1348 = 745.0);
-}
-float sddb = (sdcb * s1348);
-float s1349 = {0};
-if (sdbc)
-{
-(s1349 = 840.0);
-}
-else
-{
-(s1349 = 1280.0);
 }
-float sddc = (_uvUvp.x * s1349);
-float sddd = (1.0 - smoothstep(0.850000024, 2.0999999, sdb7));
-float sdde = (1.0 - smoothstep(0.349999994, (2.79999995 + (sdb7 * 0.379999995)), sddb));
-float sddf = min(abs((sddb - 3.0)), abs((sddb - 7.5)));
-float sde0 = (1.0 - smoothstep(0.280000001, 1.29999995, sddf));
-float sde1 = ((sde0 * (1.0 - smoothstep(0.180000007, 0.389999986, abs((frac((sddc / 3.5999999)) - 0.5))))) * sddd);
-float sde2 = ((1.0 - smoothstep(2.0, 11.0, sdb7)) * (1.0 - sdbb));
-float s134a = {0};
-if (sdbc)
-{
-(s134a = 0.0);
-}
-else
-{
-(s134a = (smoothstep(0.720000029, 0.954999983, sdbf) * (1.0 - smoothstep(0.639999986, 0.74000001, sdbd))));
-}
-float sde3 = max(sdca, s134a);
-float sde4 = ((sdca * abs((frac((sddc / 3.79999995)) - 0.5))) * sddd);
-float sde5 = ((((0.000339999999 * sde1) - (0.000560000015 * sdde)) - ((0.000220000002 * sde0) * sddd)) + (0.000390000001 * sde4));
-(sca1 += ((sde5 * sde2) * sdb8));
-(sc9e *= (1.0 - ((0.25999999 * sdde) * sde2)));
-(sdb0 *= ((1.0 - (0.0700000003 * sde3)) - (sde2 * (((0.25 * sdde) + ((0.119999997 * sde0) * sddd)) + (0.25 * sde4)))));
-(sdb0 = lerp(sdb0, min(float3(0.839999974, 0.839999974, 0.839999974), ((sdb0 * 1.49000001) + 0.0460000001)), ((sde1 * 0.769999981) * sde2)));
-float s134b = {0};
-if (sdb5)
-{
-(s134b = 0.785000026);
-}
-else
-{
-float s134c = {0};
-if (sdb6)
-{
-(s134c = 0.833999991);
-}
-else
-{
-(s134c = 0.875999987);
-}
-(s134b = s134c);
-}
-float sde6 = s134b;
-float sde7 = lerp(0.5, sdb9, (1.0 - smoothstep(0.649999976, 3.0, sdb7)));
-float sde8 = ((sdba - 0.5) * (1.0 - smoothstep(3.0, 11.0, sdb7)));
-(sc9c = clamp((((sde6 + (0.0799999982 * sde3)) + (0.0759999976 * (sde7 - 0.5))) - (0.0820000023 * sde8)), 0.649999976, 0.949999988));
-float s134d = {0};
-if (sdb5)
-{
-(s134d = 0.159999996);
-}
-else
-{
-float s134e = {0};
-if (sdb6)
-{
-(s134e = 0.219999999);
-}
-else
-{
-(s134e = 0.319999993);
 }
-(s134d = s134e);
 }
-(sc9f = s134d);
-float s134f = {0};
-if (sdb5)
-{
-(s134f = 0.790000021);
-}
-else
-{
-(s134f = 1.0);
 }
-(sc9b = s134f);
-float s1350 = {0};
-if (sdb5)
-{
-(s1350 = 0.135000005);
-}
-else
-{
-(s1350 = 0.0820000023);
 }
-(sdb0 *= (1.0 + (s1350 * sde8)));
+return sd47;
 }
-void f_bottoncino(inout float3 se10, in float2 se11, in float se12, in float3 se13, in float se14)
+void f_calzoniNeve_int(inout float3 sd63, in float3 sd64, in float3 sd65, in int sd66, in float sd67, in float sd68, in float sd69)
 {
-float se15 = (length(se11) / se12);
-if ((se15 > 1.60000002))
+float3 sd6a = _uvRest;
+float sd6b = abs(sd6a.x);
+float sd6c = sd6a.y;
+float sd6d = clamp(((0.894999981 - sd6c) / 0.800000012), 0.0, 1.0);
+float2 sd6e = vec2_ctor(((sd6b - 0.0879999995) - (0.0289999992 * sd6d)), (sd6a.z + 0.00400000019));
+float sd6f = max(length(sd6e), 0.00999999978);
+float sd70 = atan_emu(sd6e.x, sd6e.y);
+float sd71 = abs(sd70);
+float sd72 = max(0.00039999999, (sd67 * 0.000600000028));
+float sd73 = smoothstep(0.800000012, 0.74000001, sd6c);
+float sd74 = ((sd70 - 1.62) * sd6f);
+float sd75 = ((sd70 + 1.62) * sd6f);
+float sd76 = smoothstep(1.35000002, 0.899999976, sd71);
+float sd77 = smoothstep(1.75, 2.29999995, sd71);
+float sd78 = {0};
+(sd63 = f_taglioCalzone_int(sd63, sd65, sd66, sd72, sd78));
+if ((sd68 < 0.00999999978))
 {
 return;
 }
-float se16 = max(fwidth(se15), 0.0199999996);
-float se17 = smoothstep((1.0 + se16), (1.0 - se16), se15);
-float2 se18 = ((abs(se11) / se12) - 0.239999995);
-(se10 = lerp((se10 * (1.0 - (0.300000012 * smoothstep(1.60000002, 1.0, se15)))), ((se13 * (0.800000012 + (0.349999994 * smoothstep(0.620000005, 0.800000012, se15)))) * (1.0 - (0.75 * smoothstep((0.159999996 + se16), (0.159999996 - se16), length(se18))))), se17));
-(sc9c = lerp(sc9c, 0.340000004, se17));
-(sc9b *= (1.0 - se17));
-(sca1 += ((0.00109999999 * smoothstep(1.04999995, 0.850000024, se15)) * se14));
+if ((sd66 != 5))
+{
+f_cuciCalzone(sd63, (sd74 * 1000.0), sd6c, sd67, sd68);
 }
-void f_collettoGente(inout float3 se1a, in bool se1b, in float se1c, in float se1d)
+f_cuciCalzone(sd63, ((-sd75) * 1000.0), sd6c, sd67, (sd68 * sd73));
+bool s1326 = (abs(sd78) < 0.0120000001);
+if (s1326)
 {
-if (se1b)
+(s1326 = (sd66 != 5));
+}
+if (s1326)
 {
-float se1e = abs(_uvRest.x);
-float se1f = sin(((_uvRest.x * 9000.0) + (_uvRest.y * 5200.0)));
-(se1a = ((float3(0.360000014, 0.0199999996, 0.0340000018) * (0.860000014 + (0.200000003 * f_onde((_uvRest.xy * 190.0))))) * (1.0 - ((0.349999994 * smoothstep(0.0160000008, 0.00800000038, se1e)) * step(0.00779999979, se1e)))));
-(sca1 += ((3.9999999e-05 * se1f) * se1d));
+float s1327 = {0};
+if ((sd66 == 1))
+{
+(s1327 = sd6c);
+}
+else
+{
+(s1327 = (sd70 * sd6f));
+}
+f_cuciCalzone(sd63, (sd78 * 1000.0), s1327, sd67, sd68);
+}
+if ((sd71 > 1.5))
+{
+f_cuciCalzone(sd63, (((0.846000016 - (0.0299999993 * smoothstep(0.100000001, 0.0, sd6b))) - sd6c) * 1000.0), sd6a.x, sd67, sd68);
+}
+float sd79 = ((((abs((sd6c - 0.714999974)) * 0.550000012) + (max(0.0, (abs((sd6a.z + 0.00999999978)) - 0.0)) * 1.0)) - 0.0579999983) * 1000.0);
+bool s1328 = (sd6b < 0.061999999);
+if (s1328)
+{
+(s1328 = (abs(sd79) < 12.0));
+}
+if (s1328)
+{
+f_cuciCalzone(sd63, sd79, (sd6a.z + sd6c), sd67, sd68);
+}
+{ for(int sd7a = {0}; (sd7a < 2); (sd7a++))
+{
+float s1329 = {0};
+if ((sd7a == 0))
+{
+(s1329 = 1.0);
+}
+else
+{
+(s1329 = -1.0);
+}
+float sd7b = s1329;
+float sd7c = ((1.62 - sd71) / 0.720000029);
+bool s132a = (sd7c < 0.0);
+if ((!s132a))
+{
+(s132a = (sd7c > 1.0));
+}
+if (s132a)
+{
+continue;
+}
+float sd7d = ((((sd6c - 0.49000001) - (sd7b * (0.0520000011 - (0.0260000005 * sd7c)))) * 1000.0) * sd7b);
+float sd7e = (1.0 - smoothstep(0.75, 1.0, sd7c));
+float2 sd7f = f_filaCalzone((sd7d - 2.4000001), (sd71 * sd6f), sd67);
+float sd80 = ((smoothstep((1.20000005 + sd67), 0.100000001, abs(sd7d)) * sd7e) * (1.0 - smoothstep(2.5, 9.0, sd67)));
+(sd63 *= (1.0 - (0.360000014 * sd80)));
+(sd63 = lerp(sd63, min(float3(0.800000012, 0.800000012, 0.800000012), ((sd63 * 1.5) + 0.0350000001)), ((sd7f.x * sd7e) * 0.75)));
+(sca1 += (((-0.00039999999 * sd80) + (((0.00109999999 * exp((((-sd7d) * sd7d) * 0.00600000005))) * sd7e) * step(0.0, (-sd7d)))) * sd68));
+}
+}
+int s132b = {0};
+if ((sd6a.x < 0.0))
+{
+(s132b = 195);
+}
+else
+{
+(s132b = 194);
+}
+float sd81 = smoothstep(0.25, 1.10000002, f_cella_int(s132b).w);
+int s132c = {0};
+if ((sd6a.x < 0.0))
+{
+(s132c = 213);
+}
+else
+{
+(s132c = 212);
+}
+float sd82 = smoothstep(0.349999994, 1.45000005, f_cella_int(s132c).w);
+bool s132d = (sd6a.z < 0.0);
+if (s132d)
+{
+(s132d = (sd6c > 0.680000007));
+}
+if (s132d)
+{
+if ((sd6b < 0.0120000001))
+{
+f_cuciCalzone(sd63, (sd6a.x * 1000.0), sd6c, sd67, sd68);
+}
+float sd83 = ((sd82 * exp((((-sd6b) * sd6b) / 0.000449999992))) * smoothstep(0.689999998, 0.74000001, sd6c));
+(sd63 *= (1.0 - (0.419999987 * sd83)));
+(sc9e *= (1.0 - (0.349999994 * sd83)));
+}
+{
+float sd84 = ((sd82 * exp((((-((sd6c - 0.639999986) + (0.100000001 * (sd6b - 0.100000001)))) * ((sd6c - 0.639999986) + (0.100000001 * (sd6b - 0.100000001)))) / 0.000150000007))) * smoothstep(2.0, 2.5999999, sd71));
+(sd63 *= (1.0 - (0.200000003 * sd84)));
+}
+float sd85 = f_onde(vec2_ctor(((sd70 * 2.0999999) + (sd6a.x * 9.0)), (sd6c * 9.0)));
+float sd86 = (((sd6c + (0.0199999996 * sin(((sd70 * 1.70000005) + (sd85 * 4.0))))) + (0.0160000008 * sd85)) * 1.0);
+float sd87 = (((pow((0.5 + (0.5 * sin(((sd86 * 104.0) + (sd85 * 2.5999999))))), 1.70000005) * smoothstep(0.215000004, 0.254999995, sd6c)) * smoothstep(0.38499999, 0.289999992, sd6c)) * smoothstep(0.25, 0.600000024, (f_onde(vec2_ctor(((sd70 * 1.29999995) + 3.0), (sd6c * 26.0))) + (0.25 * sd77))));
+float sd88 = (((pow((0.5 + (0.5 * sin((((sd6c + (((0.100000001 * abs((sd70 - (3.1400001 * sign(sd70))))) * sd6f) * sign((sd6c - 0.485000014)))) * 118.0) + (sd85 * 1.60000002))))), 1.79999995) * smoothstep(0.0850000009, 0.00999999978, abs((sd6c - 0.485000014)))) * sd77) * sd81);
+float sd89 = ((((pow((0.5 + (0.5 * sin((((sd6c - (sd6b * 1.10000002)) * 92.0) + (sd85 * 2.20000005))))), 1.89999998) * smoothstep(0.644999981, 0.699999988, sd6c)) * smoothstep(0.800000012, 0.75, sd6c)) * sd76) * smoothstep(0.170000002, 0.100000001, sd6b));
+float s1494 = (0.5 + (0.5 * sin(((atan_emu((sd6b - 0.0120000001), (sd6c - 0.689999998)) * 9.0) + (sd85 * 1.60000002)))));
+float sd8a = ((((s1494 * s1494) * smoothstep(1.89999998, 2.5, sd71)) * smoothstep(0.159999996, 0.0500000007, length(vec2_ctor(sd6b, (sd6c - 0.699999988))))) * sd82);
+float sd8b = ((((sd8a * 0.699999988) + (sd87 * 0.800000012)) + sd88) + (sd89 * 0.800000012));
+float sd8c = (1.0 - smoothstep(4.0, 14.0, sd67));
+(sca1 += ((sd8b * 0.00209999993) * sd68));
+float s132e = {0};
+if (((((sd87 + sd88) + sd89) + sd8a) > 0.0199999996))
+{
+(s132e = 1.0);
+}
+else
+{
+(s132e = 0.0);
+}
+(sd63 *= (1.0 + (((0.109999999 * sd8b) - ((0.0549999997 * s132e) * smoothstep(0.300000012, 0.0, sd8b))) * sd8c)));
+float sd8d = (max((exp(((-dot(vec2_ctor((sd70 * sd6f), (sd6c - 0.5)), vec2_ctor((sd70 * sd6f), (sd6c - 0.5)))) / 0.00319999992)) * step(sd71, 1.39999998)), ((exp((((-(sd6c - 0.74000001)) * (sd6c - 0.74000001)) / 0.00359999994)) * sd77) * 0.800000012)) * (0.400000006 + (0.600000024 * sd69)));
+(sd63 = lerp(sd63, ((sd63 * 1.17999995) + 0.00800000038), (sd8d * 0.550000012)));
+(sc9c = clamp((sc9c - (0.0900000036 * sd8d)), 0.550000012, 0.949999988));
+}
+void f_stampaNeve_int(inout float3 sd8f, in float3 sd90, in float3 sd91, in float3 sd92, in int sd93, in bool sd94, in float sd95, in float sd96, in float sd97, in float sd98, in float sd99, in float sd9a, in float sd9b, in float sd9c, in float sd9d)
+{
+float3 sd9e = _uvRest;
+float sd9f = dot(sd8f, float3(0.300000012, 0.550000012, 0.150000006));
+float3 s132f = {0, 0, 0};
+if ((sd9f < 0.0399999991))
+{
+(s132f = ((sd8f * 1.89999998) + 0.0140000004));
+}
+else
+{
+(s132f = (sd8f * 0.660000026));
+}
+float3 sda0 = s132f;
+float sda1 = atan_emu(sd9e.x, (sd9e.z + 0.00999999978));
+if ((sd93 == 0))
+{
+float2 s1330 = {0, 0};
+if (sd94)
+{
+(s1330 = vec2_ctor((sd9e.z * 1.5), ((sd9e.y - abs(sd9e.x)) * 0.800000012)));
+}
+else
+{
+(s1330 = vec2_ctor((sda1 * 0.170000002), sd9e.y));
+}
+float2 sda2 = (s1330 * 11.0);
+(sda2 += (0.600000024 * vec2_ctor(f_onde((sda2 * 0.600000024)), f_onde(((sda2 * 0.600000024) + 5.0)))));
+float2 sda3 = floor(sda2);
+float2 sda4 = frac(sda2);
+bool sda5 = (f_caso(sda3) > 0.5);
+float s1331 = {0};
+if (sda5)
+{
+(s1331 = step(sda4.x, sda4.y));
+}
+else
+{
+(s1331 = (2.0 + step((1.0 - sda4.x), sda4.y)));
+}
+float sda6 = f_caso((sda3 + (s1331 * 17.0)));
+(sd8f = lerp(sd8f, sda0, (step(0.449999988, sda6) * 0.800000012)));
+(sd8f = lerp(sd8f, sd91, (step(0.860000014, sda6) * 0.899999976)));
+}
+if ((sd93 == 1))
+{
+{ for(int sda7 = {0}; (sda7 < 3); (sda7++))
+{
+float sda8 = ((sd95 + 0.075000003) + (0.0340000018 * float_ctor_int(sda7)));
+float3 s1332 = {0, 0, 0};
+if ((sda7 == 1))
+{
+(s1332 = sd92);
+}
+else
+{
+(s1332 = sd91);
+}
+(sd8f = lerp(sd8f, s1332, smoothstep(sd9b, (-sd9b), (abs(sda8) - 0.0125000002))));
+}
+}
+}
+bool s1333 = (sd93 == 2);
+if (s1333)
+{
+(s1333 = (!sd94));
+}
+if (s1333)
+{
+float sda9 = ((abs((frac((sda1 * 3.20000005)) - 0.5)) * 0.100000001) - 0.0250000004);
+float sdaa = ((sd96 - 0.075000003) + sda9);
+(sd8f = lerp(sd8f, sd90, ((smoothstep(sd9b, (-sd9b), (abs(sdaa) - 0.0170000009)) * step(0.0, sd96)) * step(sd97, 0.0))));
+(sd8f = lerp(sd8f, sd92, ((smoothstep(sd9b, (-sd9b), (abs((sdaa + 0.0399999991)) - 0.00700000022)) * step(0.0, sd96)) * step(sd97, 0.0))));
+}
+bool s1334 = (sd93 == 3);
+if (s1334)
+{
+(s1334 = (!sd94));
+}
+if (s1334)
+{
+float sdab = ((f_onde(vec2_ctor(((sd9e.z * 13.0) + (sd9e.x * 9.0)), (sd9e.y * 11.0))) * 0.699999988) + (f_onde(vec2_ctor((sd9e.z * 31.0), (sd9e.y * 27.0))) * 0.300000012));
+float sdac = frac((sdab * 9.0));
+float sdad = max(fwidth((sdab * 9.0)), 0.0199999996);
+(sd8f = lerp(sd8f, lerp(sd8f, sd92, 0.550000012), ((smoothstep((0.100000001 + sdad), 0.100000001, min(sdac, (1.0 - sdac))) * smoothstep(0.0, sd9b, sd9a)) * (1.0 - smoothstep(0.300000012, 0.899999976, sdad)))));
+}
+if ((sd93 == 5))
+{
+float s1335 = {0};
+if (sd94)
+{
+(s1335 = (sd9e.y - abs(sd9e.x)));
+}
+else
+{
+(s1335 = (sd9e.y + (0.550000012 * abs(sd9e.x))));
+}
+float sdae = frac((s1335 * 15.0));
+float sdaf = ((fwidth(sd9e.y) * 15.0) + 0.00999999978);
+float sdb0 = (smoothstep((0.5 + sdaf), (0.5 - sdaf), sdae) * smoothstep(0.0, sdaf, sdae));
+if (sd94)
+{
+(sd8f = lerp(sd8f, sda0, (sdb0 * 0.550000012)));
+}
+else
+{
+(sd8f = lerp(sd8f, sd91, ((sdb0 * step(0.0, sd96)) * step(sd97, 0.0))));
+}
+}
+bool s1337 = (sd93 == 6);
+if (s1337)
+{
+(s1337 = (!sd94));
+}
+bool s1336 = s1337;
+if (s1336)
+{
+(s1336 = (sd95 < -0.0500000007));
+}
+if (s1336)
+{
+float2 sdb1 = (vec2_ctor(((sda1 * 0.155000001) + sd9e.y), ((sda1 * 0.155000001) - sd9e.y)) * 17.0);
+float2 sdb2 = abs((frac(sdb1) - 0.5));
+float sdb3 = (0.5 - max(sdb2.x, sdb2.y));
+float sdb4 = max((sd9d * 0.0170000009), 0.0120000001);
+float sdb5 = smoothstep((0.0500000007 + sdb4), 0.00999999978, sdb3);
+(sd8f *= (1.0 - ((0.300000012 * sdb5) * (1.0 - smoothstep(0.0500000007, 0.200000003, sdb4)))));
+(sca1 += ((0.00159999996 * smoothstep(0.0, 0.300000012, sdb3)) * sd9c));
+}
+}
+void f_giaccaNeve_int(inout float3 sdb7, in float3 sdb8, in float3 sdb9, in float3 sdba, in int sdbb, in bool sdbc, in bool sdbd, in float sdbe, in float sdbf, in float sdc0, in float sdc1, in float sdc2)
+{
+bool sdc3 = (_uvUvp.y > 0.644999981);
+float s1338 = {0};
+if (sdc3)
+{
+(s1338 = ((_uvUvp.y - 0.671999991) * 3.32200003));
+}
+else
+{
+(s1338 = ((_uvUvp.y - 0.0270000007) * 1.676));
+}
+float sdc4 = s1338;
+float sdc5 = (1.0 - (4.0 * abs((frac((_uvUvp.x + 0.25)) - 0.5))));
+float sdc6 = (1.0 - abs(sdc5));
+float sdc7 = (sdc6 * sdc6);
+float sdc8 = abs(_uvRest.x);
+float sdc9 = dot(vec3_ctor((sdc8 - 0.209999993), (_uvRest.y - 1.42799997), _uvRest.z), float3(0.691999972, -0.699999988, 0.148000002));
+bool sdca = (sdbb > 6);
+if (sdca)
+{
+(sdbb -= 7);
+}
+bool s1339 = (sdbb == 2);
+if ((!s1339))
+{
+(s1339 = (sdbb == 5));
+}
+bool sdcb = s1339;
+float s133a = {0};
+if (sdcb)
+{
+(s133a = ((sdc8 - 0.129999995) + (0.579999983 * (_uvRest.y - 1.41999996))));
+}
+else
+{
+(s133a = ((_uvRest.y - 1.38300002) + (0.419999987 * sdc8)));
+}
+float sdcc = s133a;
+if ((!sdcb))
+{
+(sdcc += ((0.159999996 * smoothstep(-0.112000003, -0.0659999996, ((0.699999988 * (sdc8 - 0.209999993)) + (0.691999972 * (_uvRest.y - 1.42799997))))) * smoothstep(0.0350000001, 0.0850000009, sdc9)));
+}
+float sdcd = (min(sdcc, (0.136999995 - sdc9)) * 1.45000005);
+float s133b = {0};
+if (sdc3)
+{
+(s133b = (0.870000005 - sdc4));
+}
+else
+{
+(s133b = (sdc4 - 0.0850000009));
+}
+float sdce = s133b;
+float sdcf = max(0.000199999995, (fwidth(sdcd) * 0.550000012));
+float sdd0 = smoothstep((-sdcf), sdcf, sdcd);
+float sdd1 = (1.0 - smoothstep((-sdcf), sdcf, sdce));
+float sdd2 = min(abs(sdcd), abs(sdce));
+float3 sdd3 = sdb8;
+float sdd4 = (smoothstep((-sdcf), sdcf, (sdcd + 0.0430000015)) - sdd0);
+if ((sdbb >= 0))
+{
+float s133c = {0};
+if (sdc3)
+{
+(s133c = sdcd);
+}
+else
+{
+(s133c = ((sdc4 - 0.495000005) + (0.101999998 * sdc7)));
+}
+float sdd5 = s133c;
+float s133d = {0};
+if (sdc3)
+{
+(s133d = ((0.600000024 - sdc4) + (0.0659999996 * sdc5)));
+}
+else
+{
+(s133d = ((sdc4 - 0.660000026) + (0.129999995 * sdc7)));
+}
+float sdd6 = s133d;
+float sdd7 = smoothstep((-sdcf), sdcf, sdd5);
+float sdd8 = smoothstep((-sdcf), sdcf, sdd6);
+float sdd9 = (((sdc6 - 0.600000024) + (0.140000001 * abs((sdc4 - 0.379999995)))) - (0.0920000002 * smoothstep(0.150000006, 0.550000012, sdc4)));
+(sdd9 -= (0.899999976 * smoothstep(0.660000026, 0.800000012, sdc4)));
+float sdda = smoothstep((-sdcf), sdcf, sdd9);
+if ((sdbb == 1))
+{
+(sdd3 = lerp(lerp(sdb8, sdba, sdd4), sdb9, sdd0));
+}
+if ((sdbb == 2))
+{
+float3 s133e = {0, 0, 0};
+if (sdc3)
+{
+(s133e = sdb8);
+}
+else
+{
+(s133e = lerp(lerp(sdb8, sdb9, sdd7), lerp(sdb8, sdba, ((1.0 - sdda) * ((1.0 - sdd0) - sdd4))), sdd8));
+}
+(sdd3 = s133e);
+}
+if ((sdbb == 3))
+{
+float s133f = {0};
+if (sdc3)
+{
+(s133f = sdd0);
+}
+else
+{
+(s133f = max(sdd0, sdda));
+}
+(sdd3 = lerp(sdb8, sdb9, s133f));
+}
+if ((sdbb == 4))
+{
+(sdd3 = lerp(sdb9, sdb8, sdd8));
+}
+if ((sdbb == 5))
+{
+float3 s1340 = {0, 0, 0};
+if (sdc3)
+{
+(s1340 = sdb8);
+}
+else
+{
+(s1340 = lerp(lerp(sdb9, sdba, sdd7), sdb8, sdd8));
+}
+(sdd3 = s1340);
+}
+if ((sdbb == 6))
+{
+(sdd3 = lerp(sdb8, sdba, sdd4));
+}
+if (sdca)
+{
+f_stampaNeve_int(sdd3, sdb8, sdb9, sdba, sdbb, sdc3, sdcd, sdd5, sdd6, sdc6, sdc4, sdd9, sdcf, sdbf, sdbe);
+}
+bool s1341 = (!sdc3);
+if (s1341)
+{
+bool s1343 = (sdbb == 2);
+if ((!s1343))
+{
+(s1343 = (sdbb == 4));
+}
+bool s1342 = s1343;
+if ((!s1342))
+{
+(s1342 = (sdbb == 5));
+}
+(s1341 = s1342);
+}
+if (s1341)
+{
+float s1344 = {0};
+if ((sdbb == 4))
+{
+(s1344 = abs(sdd6));
+}
+else
+{
+(s1344 = min(abs(sdd5), abs(sdd6)));
+}
+(sdd2 = min(sdd2, s1344));
+}
+bool s1345 = (sdbb == 1);
+if ((!s1345))
+{
+(s1345 = (sdbb == 6));
+}
+if (s1345)
+{
+(sdd2 = min(sdd2, abs((sdcd + 0.0430000015))));
+}
+float3 s1346 = {0, 0, 0};
+bool s1347 = sdc3;
+if (s1347)
+{
+bool s1348 = (sdbb == 1);
+if ((!s1348))
+{
+(s1348 = (sdbb == 3));
+}
+(s1347 = s1348);
+}
+if (s1347)
+{
+(s1346 = sdb9);
+}
+else
+{
+(s1346 = sdb8);
+}
+float3 sddb = s1346;
+float3 s1349 = {0, 0, 0};
+bool s134a = (sdbb == 4);
+if (s134a)
+{
+(s134a = (!sdc3));
+}
+if (s134a)
+{
+(s1349 = sdb9);
+}
+else
+{
+float s134b = {0};
+if (sdc3)
+{
+(s134b = 0.5);
+}
+else
+{
+(s134b = 0.550000012);
+}
+(s1349 = (sddb * s134b));
+}
+(sdd3 = lerp(sdd3, s1349, sdd1));
+float s134c = {0};
+if (sdc3)
+{
+(s134c = ((sdc4 - 0.564999998) + (0.108000003 * sdc5)));
+}
+else
+{
+(s134c = (sdd9 - 0.0939999968));
+}
+float sddc = s134c;
+bool s134d = sdca;
+if (s134d)
+{
+(s134d = (sdbb == 1));
+}
+if (s134d)
+{
+(sddc = min(sddc, ((-sdcd) - 0.200000003)));
+}
+float sddd = (smoothstep((-sdcf), sdcf, sddc) * (1.0 - sdd1));
+float sdde = (1.0 - smoothstep((0.0130000003 - sdcf), (0.0130000003 + sdcf), abs((sddc + 0.0250000004))));
+float3 sddf = lerp((sdd3 * 0.349999994), float3(0.0120000001, 0.0189999994, 0.0320000015), 0.419999987);
+float3 s134e = {0, 0, 0};
+if ((sdbb == 0))
+{
+(s134e = sdb8);
+}
+else
+{
+float3 s134f = {0, 0, 0};
+if ((sdbb == 3))
+{
+(s134f = sdb9);
+}
+else
+{
+(s134f = sdba);
+}
+(s134e = s134f);
+}
+float3 sde0 = s134e;
+if (sdc3)
+{
+(sdd3 = lerp(sdd3, sddf, (sddd * 0.899999976)));
+(sdd3 = lerp(sdd3, sde0, (sdde * 0.910000026)));
+}
+else
+{
+(sdd3 = lerp(sdd3, sddf, (sddd * 0.74000001)));
+(sdd3 = lerp(sdd3, sde0, (((sdde * 0.620000005) * (1.0 - sdd0)) * (1.0 - sdd1))));
+}
+if (sdcb)
+{
+float sde1 = smoothstep((-sdcf), sdcf, (sdcd + 0.0340000018));
+float3 s1350 = {0, 0, 0};
+if ((sdbb == 5))
+{
+(s1350 = sdba);
+}
+else
+{
+(s1350 = sdb8);
+}
+(sdd3 = lerp(sdd3, lerp(s1350, sdb9, sdd0), sde1));
+(sdd2 = min(sdd2, abs((sdcd + 0.0340000018))));
+}
+(sdd2 = min(sdd2, abs(sddc)));
+(sdb7 = lerp(sdd3, sdb7, sdc2));
+}
+float s1351 = {0};
+if (sdc3)
+{
+(s1351 = 570.0);
+}
+else
+{
+(s1351 = 745.0);
+}
+float sde2 = (sdd2 * s1351);
+float s1352 = {0};
+if (sdc3)
+{
+(s1352 = 840.0);
+}
+else
+{
+(s1352 = 1280.0);
+}
+float sde3 = (_uvUvp.x * s1352);
+float sde4 = (1.0 - smoothstep(0.850000024, 2.0999999, sdbe));
+float sde5 = (1.0 - smoothstep(0.349999994, (2.79999995 + (sdbe * 0.379999995)), sde2));
+float sde6 = min(abs((sde2 - 3.0)), abs((sde2 - 7.5)));
+float sde7 = (1.0 - smoothstep(0.280000001, 1.29999995, sde6));
+float sde8 = ((sde7 * (1.0 - smoothstep(0.180000007, 0.389999986, abs((frac((sde3 / 3.5999999)) - 0.5))))) * sde4);
+float sde9 = ((1.0 - smoothstep(2.0, 11.0, sdbe)) * (1.0 - sdc2));
+float s1353 = {0};
+if (sdc3)
+{
+(s1353 = 0.0);
+}
+else
+{
+(s1353 = (smoothstep(0.720000029, 0.954999983, sdc6) * (1.0 - smoothstep(0.639999986, 0.74000001, sdc4))));
+}
+float sdea = max(sdd1, s1353);
+float sdeb = ((sdd1 * abs((frac((sde3 / 3.79999995)) - 0.5))) * sde4);
+float sdec = ((((0.000339999999 * sde8) - (0.000560000015 * sde5)) - ((0.000220000002 * sde7) * sde4)) + (0.000390000001 * sdeb));
+(sca1 += ((sdec * sde9) * sdbf));
+(sc9e *= (1.0 - ((0.25999999 * sde5) * sde9)));
+(sdb7 *= ((1.0 - (0.0700000003 * sdea)) - (sde9 * (((0.25 * sde5) + ((0.119999997 * sde7) * sde4)) + (0.25 * sdeb)))));
+(sdb7 = lerp(sdb7, min(float3(0.839999974, 0.839999974, 0.839999974), ((sdb7 * 1.49000001) + 0.0460000001)), ((sde8 * 0.769999981) * sde9)));
+float s1354 = {0};
+if (sdbc)
+{
+(s1354 = 0.785000026);
+}
+else
+{
+float s1355 = {0};
+if (sdbd)
+{
+(s1355 = 0.833999991);
+}
+else
+{
+(s1355 = 0.875999987);
+}
+(s1354 = s1355);
+}
+float sded = s1354;
+float sdee = lerp(0.5, sdc0, (1.0 - smoothstep(0.649999976, 3.0, sdbe)));
+float sdef = ((sdc1 - 0.5) * (1.0 - smoothstep(3.0, 11.0, sdbe)));
+(sc9c = clamp((((sded + (0.0799999982 * sdea)) + (0.0759999976 * (sdee - 0.5))) - (0.0820000023 * sdef)), 0.649999976, 0.949999988));
+float s1356 = {0};
+if (sdbc)
+{
+(s1356 = 0.159999996);
+}
+else
+{
+float s1357 = {0};
+if (sdbd)
+{
+(s1357 = 0.219999999);
+}
+else
+{
+(s1357 = 0.319999993);
+}
+(s1356 = s1357);
+}
+(sc9f = s1356);
+float s1358 = {0};
+if (sdbc)
+{
+(s1358 = 0.790000021);
+}
+else
+{
+(s1358 = 1.0);
+}
+(sc9b = s1358);
+float s1359 = {0};
+if (sdbc)
+{
+(s1359 = 0.135000005);
+}
+else
+{
+(s1359 = 0.0820000023);
+}
+(sdb7 *= (1.0 + (s1359 * sdef)));
+}
+void f_bottoncino(inout float3 se17, in float2 se18, in float se19, in float3 se1a, in float se1b)
+{
+float se1c = (length(se18) / se19);
+if ((se1c > 1.60000002))
+{
+return;
+}
+float se1d = max(fwidth(se1c), 0.0199999996);
+float se1e = smoothstep((1.0 + se1d), (1.0 - se1d), se1c);
+float2 se1f = ((abs(se18) / se19) - 0.239999995);
+(se17 = lerp((se17 * (1.0 - (0.300000012 * smoothstep(1.60000002, 1.0, se1c)))), ((se1a * (0.800000012 + (0.349999994 * smoothstep(0.620000005, 0.800000012, se1c)))) * (1.0 - (0.75 * smoothstep((0.159999996 + se1d), (0.159999996 - se1d), length(se1f))))), se1e));
+(sc9c = lerp(sc9c, 0.340000004, se1e));
+(sc9b *= (1.0 - se1e));
+(sca1 += ((0.00109999999 * smoothstep(1.04999995, 0.850000024, se1c)) * se1b));
+}
+void f_collettoGente(inout float3 se21, in bool se22, in float se23, in float se24)
+{
+if (se22)
+{
+float se25 = abs(_uvRest.x);
+float se26 = sin(((_uvRest.x * 9000.0) + (_uvRest.y * 5200.0)));
+(se21 = ((float3(0.360000014, 0.0199999996, 0.0340000018) * (0.860000014 + (0.200000003 * f_onde((_uvRest.xy * 190.0))))) * (1.0 - ((0.349999994 * smoothstep(0.0160000008, 0.00800000038, se25)) * step(0.00779999979, se25)))));
+(sca1 += ((3.9999999e-05 * se26) * se24));
 (sc9c = 0.460000008);
 return;
 }
-float se20 = ((_uvUvp.y - 0.981999993) * 3333.30005);
-if ((se20 < 14.0))
+float se27 = ((_uvUvp.y - 0.981999993) * 3333.30005);
+if ((se27 < 14.0))
 {
-f_cuciCalzone(se1a, se20, (_uvRest.x + _uvRest.z), se1c, se1d);
+f_cuciCalzone(se21, se27, (_uvRest.x + _uvRest.z), se23, se24);
 }
-(se1a *= 1.03999996);
-(sca1 += (((4.99999987e-05 * sin((((_uvRest.x + _uvRest.y) + _uvRest.z) * 7000.0))) * se1d) * (1.0 - smoothstep(0.200000003, 0.600000024, se1c))));
+(se21 *= 1.03999996);
+(sca1 += (((4.99999987e-05 * sin((((_uvRest.x + _uvRest.y) + _uvRest.z) * 7000.0))) * se24) * (1.0 - smoothstep(0.200000003, 0.600000024, se23))));
 }
-void f_camiciaGente_int(inout float3 se22, in float3 se23, in int se24, in float se25, in float se26, in bool se27)
+void f_camiciaGente_int(inout float3 se29, in float3 se2a, in int se2b, in float se2c, in float se2d, in bool se2e)
 {
-float3 se28 = _uvRest;
-float se29 = abs(se28.x);
-float se2a = se28.y;
-float se2b = max(0.00039999999, (se25 * 0.000600000028));
-float se2c = ((((se29 - 0.209999993) * 0.694999993) - ((se2a - 1.42799997) * 0.703000009)) + (se28.z * 0.149000004));
-bool se2d = (_uvUvp.y > 0.644999981);
-bool s1351 = (se28.z > 0.0);
-if (s1351)
+float3 se2f = _uvRest;
+float se30 = abs(se2f.x);
+float se31 = se2f.y;
+float se32 = max(0.00039999999, (se2c * 0.000600000028));
+float se33 = ((((se30 - 0.209999993) * 0.694999993) - ((se31 - 1.42799997) * 0.703000009)) + (se2f.z * 0.149000004));
+bool se34 = (_uvUvp.y > 0.644999981);
+bool s135a = (se2f.z > 0.0);
+if (s135a)
 {
-(s1351 = (!se2d));
+(s135a = (!se34));
 }
-bool se2e = s1351;
-if ((se24 == 3))
+bool se35 = s135a;
+if ((se2b == 3))
 {
-if (se2e)
+if (se35)
 {
-float se2f = max(max(((se29 - 0.125) + ((0.100000001 * smoothstep(1.01999998, 1.13499999, se2a)) * 0.550000012)), (se2a - 1.13499999)), (0.985000014 - se2a));
-if ((abs(se2f) < 0.0140000004))
+float se36 = max(max(((se30 - 0.125) + ((0.100000001 * smoothstep(1.01999998, 1.13499999, se31)) * 0.550000012)), (se31 - 1.13499999)), (0.985000014 - se31));
+if ((abs(se36) < 0.0140000004))
 {
-f_cuciCalzone(se22, ((-se2f) * 1000.0), (se2a + se28.x), se25, se26);
+f_cuciCalzone(se29, ((-se36) * 1000.0), (se31 + se2f.x), se2c, se2d);
 }
-if ((se2f < 0.0))
+if ((se36 < 0.0))
 {
-(sca1 += (0.00120000006 * se26));
+(sca1 += (0.00120000006 * se2d));
 }
-float2 se30 = vec2_ctor((se28.x / 0.0135000004), (se2a - 1.245));
-float se31 = floor(se30.x);
-float se32 = (0.0120000001 + ((0.0850000009 * pow(f_caso(vec2_ctor(se31, 3.70000005)), 1.39999998)) * exp((((-se31) * se31) * 0.0120000001))));
-float se33 = step(0.239999995, frac(((se2a - 1.245) * 110.0)));
-float se34 = ((((step(abs((se31 + 0.5)), 8.0) * step(0.180000007, frac(se30.x))) * step(0.0, se30.y)) * step(se30.y, se32)) * lerp(se33, 0.75999999, smoothstep(2.0, 5.0, se25)));
-(se22 = lerp(se22, lerp(se23, float3(0.850000024, 0.850000024, 0.850000024), (0.550000012 * smoothstep(0.0, 0.0900000036, se30.y))), (se34 * 0.920000017)));
-(sc9c = lerp(sc9c, 0.479999989, se34));
-float se35 = abs(((se29 - 0.0280000009) - ((0.00999999978 * sin(((se2a * 60.0) + (se28.x * 40.0)))) * 0.400000006)));
-float se36 = ((smoothstep((0.0027999999 + se2b), (0.0027999999 - se2b), se35) * step((1.33500004 + (0.0199999996 * step(0.0, se28.x))), se2a)) * step(se2a, 1.47000003));
-(se22 = lerp(se22, (float3(0.620000005, 0.620000005, 0.620000005) * (0.600000024 + (0.400000006 * step(0.5, frac((se2a * 260.0)))))), se36));
-(sca1 += ((0.00139999995 * se36) * se26));
+float2 se37 = vec2_ctor((se2f.x / 0.0135000004), (se31 - 1.245));
+float se38 = floor(se37.x);
+float se39 = (0.0120000001 + ((0.0850000009 * pow(f_caso(vec2_ctor(se38, 3.70000005)), 1.39999998)) * exp((((-se38) * se38) * 0.0120000001))));
+float se3a = step(0.239999995, frac(((se31 - 1.245) * 110.0)));
+float se3b = ((((step(abs((se38 + 0.5)), 8.0) * step(0.180000007, frac(se37.x))) * step(0.0, se37.y)) * step(se37.y, se39)) * lerp(se3a, 0.75999999, smoothstep(2.0, 5.0, se2c)));
+(se29 = lerp(se29, lerp(se2a, float3(0.850000024, 0.850000024, 0.850000024), (0.550000012 * smoothstep(0.0, 0.0900000036, se37.y))), (se3b * 0.920000017)));
+(sc9c = lerp(sc9c, 0.479999989, se3b));
+float se3c = abs(((se30 - 0.0280000009) - ((0.00999999978 * sin(((se31 * 60.0) + (se2f.x * 40.0)))) * 0.400000006)));
+float se3d = ((smoothstep((0.0027999999 + se32), (0.0027999999 - se32), se3c) * step((1.33500004 + (0.0199999996 * step(0.0, se2f.x))), se31)) * step(se31, 1.47000003));
+(se29 = lerp(se29, (float3(0.620000005, 0.620000005, 0.620000005) * (0.600000024 + (0.400000006 * step(0.5, frac((se31 * 260.0)))))), se3d));
+(sca1 += ((0.00139999995 * se3d) * se2d));
 }
 return;
 }
-float3 se37 = se22;
-bool se38 = (se24 == 2);
-float se39 = sin(((_uvUvp.x + _uvUvp.y) * 8000.0));
-(sca1 += (((4.99999987e-05 * se39) * se26) * (1.0 - smoothstep(0.200000003, 0.600000024, se25))));
-if (se2e)
+float3 se3e = se29;
+bool se3f = (se2b == 2);
+float se40 = sin(((_uvUvp.x + _uvUvp.y) * 8000.0));
+(sca1 += (((4.99999987e-05 * se40) * se2d) * (1.0 - smoothstep(0.200000003, 0.600000024, se2c))));
+if (se35)
 {
-float se3a = smoothstep(4.0, 7.0, se25);
-float se3b = max((((1.39199996 + ((0.620000005 * abs((se29 - 0.0520000011))) * step(0.0520000011, se29))) + (1.25 * max(0.0, (0.0520000011 - se29)))) - se2a), (0.00400000019 - se29));
-float se3c = (smoothstep(se2b, (-se2b), se3b) * se3a);
-if ((se3c < 0.5))
+float se41 = smoothstep(4.0, 7.0, se2c);
+float se42 = max((((1.39199996 + ((0.620000005 * abs((se30 - 0.0520000011))) * step(0.0520000011, se30))) + (1.25 * max(0.0, (0.0520000011 - se30)))) - se31), (0.00400000019 - se30));
+float se43 = (smoothstep(se32, (-se32), se42) * se41);
+if ((se43 < 0.5))
 {
-if ((abs((se29 - 0.0160000008)) < 0.00899999961))
+if ((abs((se30 - 0.0160000008)) < 0.00899999961))
 {
-f_cuciCalzone(se22, (((0.0160000008 - se29) * 1000.0) + 2.0), se2a, se25, se26);
+f_cuciCalzone(se29, (((0.0160000008 - se30) * 1000.0) + 2.0), se31, se2c, se2d);
 }
-(sca1 += ((0.000600000028 * smoothstep(0.0164999999, 0.0149999997, se29)) * se26));
-float se3d = ((se2a - 1.35500002) / 0.0780000016);
-float se3e = floor((se3d + 0.5));
-if ((se3e <= 0.0))
+(sca1 += ((0.000600000028 * smoothstep(0.0164999999, 0.0149999997, se30)) * se2d));
+float se44 = ((se31 - 1.35500002) / 0.0780000016);
+float se45 = floor((se44 + 0.5));
+if ((se45 <= 0.0))
 {
-f_bottoncino(se22, vec2_ctor(se28.x, ((se3d - se3e) * 0.0780000016)), 0.0055999998, float3(0.74000001, 0.720000029, 0.660000026), se26);
-}
-}
-bool s1352 = (!se38);
-if (s1352)
-{
-(s1352 = (!se27));
-}
-if (s1352)
-{
-float2 se3f = vec2_ctor((se29 - 0.0879999995), (se2a - 1.26199996));
-float se40 = max((abs(se3f.x) - 0.0460000001), max((se3f.y - 0.0520000011), ((-0.0520000011 - se3f.y) + ((0.00999999978 * abs(se3f.x)) / 0.0460000001))));
-float se41 = (se2a - (1.29200006 - (0.0120000001 * (1.0 - (abs(se3f.x) / 0.0460000001)))));
-if ((abs(se40) < 0.0120000001))
-{
-f_cuciCalzone(se22, ((-se40) * 1000.0), (se3f.x + se3f.y), se25, se26);
-}
-if ((se40 < 0.0))
-{
-(sca1 += (0.000699999975 * se26));
-if ((abs(se41) < 0.00999999978))
-{
-f_cuciCalzone(se22, (se41 * 1000.0), se3f.x, se25, se26);
-}
-f_bottoncino(se22, (se3f - float2(0.0, 0.0370000005)), 0.00499999989, float3(0.74000001, 0.720000029, 0.660000026), se26);
+f_bottoncino(se29, vec2_ctor(se2f.x, ((se44 - se45) * 0.0780000016)), 0.0055999998, float3(0.74000001, 0.720000029, 0.660000026), se2d);
 }
 }
-(se22 = lerp((se22 * (1.0 - (((0.419999987 * smoothstep(0.0130000003, 0.0, se3b)) * (1.0 - se3c)) * se3a))), (se37 * 1.05999994), se3c));
-(sca1 += ((0.00159999996 * se3c) * se26));
-}
-else
-{
-bool s1353 = (!se2d);
-if (s1353)
-{
-(s1353 = (abs((se2a - 1.39199996)) < 0.0120000001));
-}
-if (s1353)
-{
-f_cuciCalzone(se22, ((1.39199996 - se2a) * 1000.0), se28.x, se25, se26);
-}
-}
-if (se2d)
-{
-if ((abs((se2c - 0.425000012)) < 0.0120000001))
-{
-f_cuciCalzone(se22, ((se2c - 0.425000012) * 1000.0), se28.z, se25, se26);
-}
-if ((se2c > 0.425000012))
-{
-(sca1 += (0.000899999985 * se26));
-}
-}
-bool s1354 = se38;
-if (s1354)
-{
-(s1354 = (!se2d));
-}
-if (s1354)
-{
-float se42 = (se29 - max(0.0, ((se2a - 1.16499996) * 0.419999987)));
-float se43 = (lerp(0.178000003, 0.128000006, smoothstep(1.22000003, 1.44000006, se2a)) - se29);
-float s1355 = {0};
-if (se2e)
-{
-(s1355 = min((se42 + ((0.000500000024 * step(se2a, 1.16499996)) * 40.0)), se43));
-}
-else
-{
-(s1355 = se43);
-}
-float se44 = s1355;
-float se45 = smoothstep((-se2b), se2b, se44);
-if ((se2a < 1.16499996))
-{
-(se44 = se43);
-(se45 = smoothstep((-se2b), se2b, se44));
-}
-float se46 = (abs((frac(((se29 + se2a) * 95.0)) - 0.5)) * 2.0);
-float se47 = (1.0 - smoothstep(1.5, 4.0, se25));
-float s1356 = {0};
-if (se2e)
-{
-(s1356 = ((0.860000014 + (0.219999999 * lerp(0.5, se46, se47))) + (0.159999996 * f_onde((se28.xy * 300.0)))));
-}
-else
-{
-(s1356 = 0.720000029);
-}
-float3 se48 = (se23 * s1356);
-(se22 = lerp((se22 * (1.0 - ((0.280000001 * smoothstep(-0.00999999978, 0.0, se44)) * (1.0 - se45)))), se48, se45));
-float s1357 = {0};
-if (se2e)
-{
-(s1357 = ((9.99999975e-05 * se46) * se45));
-}
-else
-{
-(s1357 = 0.0);
-}
-(sca1 += (((0.00209999993 * se45) + s1357) * se26));
-float s1358 = {0};
-if (se2e)
-{
-(s1358 = 0.899999976);
-}
-else
-{
-(s1358 = 0.5);
-}
-(sc9c = lerp(sc9c, s1358, se45));
-if ((se45 > 0.5))
-{
-if ((se44 < 0.0120000001))
-{
-f_cuciCalzone(se22, (se44 * 1000.0), se2a, se25, se26);
-}
-if (se2e)
-{
-bool s135a = (se2a < 1.16499996);
-if (s135a)
-{
-(s135a = (se28.x > -0.00400000019));
-}
-bool s1359 = s135a;
-if (s1359)
-{
-(s1359 = (se28.x < 0.0120000001));
-}
-if (s1359)
-{
-f_cuciCalzone(se22, ((se28.x - 0.00200000009) * -1000.0), se2a, se25, se26);
-}
-float se49 = ((se2a - 1.13999999) / 0.0480000004);
-float se4a = floor((se49 + 0.5));
-if ((se4a <= 0.0))
-{
-f_bottoncino(se22, vec2_ctor((se28.x + 0.00600000005), ((se49 - se4a) * 0.0480000004)), 0.00680000009, float3(0.460000008, 0.400000006, 0.300000012), se26);
-}
-float se4b = ((se2a - 1.07500005) - (0.159999996 * (se29 - 0.0900000036)));
-float se4c = (abs((se29 - 0.0920000002)) - 0.0359999985);
-float se4d = max(se4c, (abs(se4b) - 0.00650000013));
-(se22 = lerp(se22, ((se23 * 1.70000005) + 0.0120000001), smoothstep(se2b, (-se2b), se4d)));
-(se22 *= (1.0 - (0.5 * smoothstep((0.00219999999 + se2b), 0.00079999998, abs(se4d)))));
-(sca1 += ((0.00079999998 * smoothstep(se2b, (-se2b), se4d)) * se26));
-if ((se28.x > 0.0))
-{
-float2 se4e = (vec2_ctor((se29 - 0.0939999968), (se2a - 1.09599996)) / float2(0.0149999997, 0.0140000004));
-float se4f = max(((abs(se4e.x) - 1.0) + (0.349999994 * se4e.y)), max((-se4e.y), ((se4e.y - 1.0) + (0.5 * abs(sin((se4e.x * 5.0)))))));
-(se22 = lerp(se22, float3(0.720000029, 0.699999988, 0.660000026), smoothstep(0.0599999987, -0.0599999987, se4f)));
-}
-}
-else
-{
-float se50 = abs((se2a - 1.09500003));
-(se22 = lerp(se22, (se23 * 1.04999995), smoothstep((0.0130000003 + se2b), (0.0130000003 - se2b), se50)));
-if ((abs((se50 - 0.0130000003)) < 0.00800000038))
-{
-f_cuciCalzone(se22, ((0.0130000003 - se50) * 1000.0), se28.x, se25, se26);
-}
-float se51 = max((abs((se29 - 0.0)) - 0.0140000004), (abs(se50) - 0.0170000009));
-(se22 = lerp(se22, float3(0.400000006, 0.360000014, 0.280000001), smoothstep(se2b, (-se2b), (abs(se51) - 0.00219999999))));
-}
-}
-if (se2e)
-{
-float2 se52 = vec2_ctor(se29, (se2a - 1.39999998));
-float se53 = max((se29 - 0.0500000007), ((abs(se52.y) - 0.00700000022) - (0.300000012 * se29)));
-float se54 = (smoothstep(se2b, (-se2b), se53) * smoothstep(4.0, 7.0, se25));
-float3 se55 = (float3(0.300000012, 0.0219999999, 0.0350000001) * (0.75 + (0.5 * smoothstep(0.0, 0.0500000007, se29))));
-(se22 = lerp(se22, lerp(se55, (se55 * 0.550000012), smoothstep(0.00899999961, 0.00600000005, se29)), se54));
-(sca1 += ((0.00319999992 * se54) * se26));
-(sc9c = lerp(sc9c, 0.460000008, se54));
-}
-}
-}
-void f_cuoioGente(inout float3 se57, in float se58, in float se59)
-{
-float3 se5a = _uvRest;
-float3 se5b = {0.5, 0.430000007, 0.25};
-float se5c = abs(se5a.x);
-float se5d = se5a.y;
-float se5e = max(0.00039999999, (se58 * 0.000600000028));
-float se5f = (se5a.z + 0.00400000019);
-if ((se5a.z > 0.0))
-{
-float se61 = max((se5c - 0.0719999969), (0.845000029 - se5d));
-bool s135b = (abs(se61) < 0.0120000001);
+bool s135b = (!se3f);
 if (s135b)
 {
-(s135b = (se5d < 0.964999974));
+(s135b = (!se2e));
 }
 if (s135b)
 {
-f_cuciCalzone(se57, (se61 * -1000.0), (se5d + se5a.x), se58, se59);
+float2 se46 = vec2_ctor((se30 - 0.0879999995), (se31 - 1.26199996));
+float se47 = max((abs(se46.x) - 0.0460000001), max((se46.y - 0.0520000011), ((-0.0520000011 - se46.y) + ((0.00999999978 * abs(se46.x)) / 0.0460000001))));
+float se48 = (se31 - (1.29200006 - (0.0120000001 * (1.0 - (abs(se46.x) / 0.0460000001)))));
+if ((abs(se47) < 0.0120000001))
+{
+f_cuciCalzone(se29, ((-se47) * 1000.0), (se46.x + se46.y), se2c, se2d);
 }
-bool s135c = (se61 < 0.0);
-if (s135c)
+if ((se47 < 0.0))
 {
-(s135c = (se5d < 0.964999974));
+(sca1 += (0.000699999975 * se2d));
+if ((abs(se48) < 0.00999999978))
+{
+f_cuciCalzone(se29, (se48 * 1000.0), se46.x, se2c, se2d);
 }
-if (s135c)
-{
-(sca1 += (0.00120000006 * se59));
+f_bottoncino(se29, (se46 - float2(0.0, 0.0370000005)), 0.00499999989, float3(0.74000001, 0.720000029, 0.660000026), se2d);
 }
-f_bottoncino(se57, vec2_ctor((se5c - 0.0599999987), (se5d - 0.948000014)), 0.00779999979, float3(0.360000014, 0.270000011, 0.170000002), se59);
-f_bottoncino(se57, vec2_ctor((se5c - 0.0599999987), (se5d - 0.861999989)), 0.00779999979, float3(0.360000014, 0.270000011, 0.170000002), se59);
-{ for(int se62 = {0}; (se62 < 2); (se62++))
-{
-float2 s135d = {0, 0};
-if ((se62 == 0))
-{
-(s135d = vec2_ctor(se5c, (se5d - 0.90200001)));
+}
+(se29 = lerp((se29 * (1.0 - (((0.419999987 * smoothstep(0.0130000003, 0.0, se42)) * (1.0 - se43)) * se41))), (se3e * 1.05999994), se43));
+(sca1 += ((0.00159999996 * se43) * se2d));
 }
 else
 {
-(s135d = vec2_ctor((se5c - 0.108000003), (se5d - 0.800000012)));
-}
-float2 se63 = s135d;
-float se64 = length(se63);
-float se65 = atan_emu(se63.y, se63.x);
-float se66 = (se64 - (0.0209999997 * (0.519999981 + (0.479999989 * abs(cos((se65 * 3.0)))))));
-float se67 = (smoothstep(se5e, (-se5e), se66) * (0.720000029 + ((0.280000001 * step(0.5, frac((se64 * 420.0)))) * (1.0 - smoothstep(1.0, 3.0, se58)))));
-float2 se68 = vec2_ctor((abs(se63.x) - 0.0379999988), ((se63.y + (0.100000001 * abs(se63.x))) - 0.00400000019));
-float se69 = min((abs(se68.y) - 0.00120000006), (length(vec2_ctor((mod_emu((se68.x + 0.00600000005), 0.0120000001) - 0.00600000005), (abs(se68.y) - 0.00549999997))) - 0.00319999992));
-(se67 = max(se67, (smoothstep(se5e, (-se5e), max(se69, (abs(se68.x) - 0.0170000009))) * float_ctor((se62 == 0)))));
-(se57 = lerp(se57, se5b, (se67 * 0.850000024)));
-(se57 = lerp(se57, float3(0.449999988, 0.280000001, 0.0399999991), smoothstep((0.00549999997 + se5e), (0.00549999997 - se5e), se64)));
-(sca1 += ((0.00079999998 * se67) * se59));
-}
-}
-}
-if ((se5c > 0.100000001))
+bool s135c = (!se34);
+if (s135c)
 {
-float se6a = abs(se5f);
-bool s135e = (se6a < 0.0120000001);
-if (s135e)
-{
-(s135e = (se5d > 0.560000002));
+(s135c = (abs((se31 - 1.39199996)) < 0.0120000001));
 }
-if (s135e)
+if (s135c)
 {
-f_cuciCalzone(se57, (se5f * 1000.0), se5d, se58, se59);
+f_cuciCalzone(se29, ((1.39199996 - se31) * 1000.0), se2f.x, se2c, se2d);
 }
-float se6b = ((se5d - 0.5) / 0.0130000003);
-float se6c = ((step(0.0, se6b) * step(se6b, 6.0)) * step(se6a, 0.0109999999));
-float se6d = abs((((abs((frac(se6b) - 0.5)) * 2.0) * 0.0109999999) - se6a));
-(se57 = lerp(se57, (se5b * 1.10000002), (se6c * smoothstep((0.00139999995 + se5e), (0.00139999995 - se5e), se6d))));
-(sca1 += (((0.00079999998 * se6c) * smoothstep(0.00200000009, 0.00079999998, se6d)) * se59));
 }
-float se6e = smoothstep(0.449999988, 0.800000012, f_onde(((se5a.xy * 14.0) + (se5a.z * 9.0))));
-(sc9c = clamp((sc9c - (0.159999996 * se6e)), 0.379999995, 0.949999988));
-(se57 *= (0.930000007 + (0.159999996 * se6e)));
-}
-float3 f_mimeticaGente(in float3 se70, in float3 se71)
+if (se34)
 {
-float3 se72 = _uvRest;
-float2 se73 = vec2_ctor(((atan_emu(se72.x, (se72.z + 0.00999999978)) * 0.170000002) + (se72.x * 0.5)), se72.y);
-float se74 = (f_onde((se73 * 90.0)) * 0.100000001);
-float se75 = (f_onde((se73 * float2(13.0, 19.0))) + se74);
-float se76 = (f_onde(((se73 * float2(17.0, 24.0)) + 31.0)) + se74);
-float se77 = (f_onde(((se73 * float2(24.0, 33.0)) + 73.0)) + se74);
-float3 se78 = se70;
-(se78 = lerp(se78, ((se70 * 1.75) + float3(0.0299999993, 0.0260000005, 0.00600000005)), smoothstep(0.620000005, 0.63499999, se76)));
-(se78 = lerp(se78, float3(0.0599999987, 0.0419999994, 0.0260000005), smoothstep(0.660000026, 0.675000012, se75)));
-return lerp(se78, (se71 * 0.449999988), smoothstep(0.75999999, 0.774999976, se77));
+if ((abs((se33 - 0.425000012)) < 0.0120000001))
+{
+f_cuciCalzone(se29, ((se33 - 0.425000012) * 1000.0), se2f.z, se2c, se2d);
 }
-void f_divisaGente_int(inout float3 se7a, in int se7b, in float se7c, in float se7d)
+if ((se33 > 0.425000012))
 {
-float3 se7e = _uvRest;
-float3 se7f = {0.519999981, 0.550000012, 0.579999983};
-float se80 = abs(se7e.x);
-float se81 = se7e.y;
-float se82 = max(0.00039999999, (se7c * 0.000600000028));
-float se83 = ((((se80 - 0.209999993) * 0.694999993) - ((se81 - 1.42799997) * 0.703000009)) + (se7e.z * 0.149000004));
-float se84 = (1.0 - smoothstep(2.0, 6.0, se7c));
-bool se85 = (_uvUvp.y > 0.644999981);
-if ((se7b == 0))
+(sca1 += (0.000899999985 * se2d));
+}
+}
+bool s135d = se3f;
+if (s135d)
 {
-float se86 = max((abs((se83 - 0.335000008)) - 0.0520000011), (abs((se7e.z + 0.0120000001)) - 0.075000003));
-float se87 = max((abs(((se81 - 1.40499997) + (0.25 * (se80 - 0.100000001)))) - 0.0280000009), (abs((se80 - 0.104999997)) - 0.0500000007));
+(s135d = (!se34));
+}
+if (s135d)
+{
+float se49 = (se30 - max(0.0, ((se31 - 1.16499996) * 0.419999987)));
+float se4a = (lerp(0.178000003, 0.128000006, smoothstep(1.22000003, 1.44000006, se31)) - se30);
+float s135e = {0};
+if (se35)
+{
+(s135e = min((se49 + ((0.000500000024 * step(se31, 1.16499996)) * 40.0)), se4a));
+}
+else
+{
+(s135e = se4a);
+}
+float se4b = s135e;
+float se4c = smoothstep((-se32), se32, se4b);
+if ((se31 < 1.16499996))
+{
+(se4b = se4a);
+(se4c = smoothstep((-se32), se32, se4b));
+}
+float se4d = (abs((frac(((se30 + se31) * 95.0)) - 0.5)) * 2.0);
+float se4e = (1.0 - smoothstep(1.5, 4.0, se2c));
 float s135f = {0};
-if (se85)
+if (se35)
 {
-(s135f = (smoothstep(se82, (-se82), se86) * step(se7e.z, 0.0199999996)));
+(s135f = ((0.860000014 + (0.219999999 * lerp(0.5, se4d, se4e))) + (0.159999996 * f_onde((se2f.xy * 300.0)))));
 }
 else
 {
+(s135f = 0.720000029);
+}
+float3 se4f = (se2a * s135f);
+(se29 = lerp((se29 * (1.0 - ((0.280000001 * smoothstep(-0.00999999978, 0.0, se4b)) * (1.0 - se4c)))), se4f, se4c));
 float s1360 = {0};
-if ((se7e.z > 0.0))
+if (se35)
+{
+(s1360 = ((9.99999975e-05 * se4d) * se4c));
+}
+else
 {
 (s1360 = 0.0);
 }
-else
-{
-(s1360 = smoothstep(se82, (-se82), se87));
-}
-(s135f = s1360);
-}
-float se88 = s135f;
+(sca1 += (((0.00209999993 * se4c) + s1360) * se2d));
 float s1361 = {0};
-if (se85)
+if (se35)
 {
-(s1361 = se83);
+(s1361 = 0.899999976);
 }
 else
 {
-(s1361 = se81);
+(s1361 = 0.5);
 }
-float se89 = s1361;
-float se8a = (abs((frac((se89 * 72.0)) - 0.5)) * 2.0);
-(se7a *= (1.0 - (((se88 * se84) * 0.340000004) * smoothstep(0.720000029, 1.0, se8a))));
-(sca1 += (((se88 * 0.0013) * (1.0 - (se8a * se8a))) * se7d));
-bool s1363 = se85;
+(sc9c = lerp(sc9c, s1361, se4c));
+if ((se4c > 0.5))
+{
+if ((se4b < 0.0120000001))
+{
+f_cuciCalzone(se29, (se4b * 1000.0), se31, se2c, se2d);
+}
+if (se35)
+{
+bool s1363 = (se31 < 1.16499996);
 if (s1363)
 {
-(s1363 = (abs(se86) < 0.00999999978));
+(s1363 = (se2f.x > -0.00400000019));
 }
 bool s1362 = s1363;
 if (s1362)
 {
-(s1362 = (se7e.z < 0.0199999996));
+(s1362 = (se2f.x < 0.0120000001));
 }
 if (s1362)
 {
-f_cuciCalzone(se7a, ((-se86) * 1000.0), se83, se7c, se7d);
+f_cuciCalzone(se29, ((se2f.x - 0.00200000009) * -1000.0), se31, se2c, se2d);
 }
-bool s1364 = (!se85);
+float se50 = ((se31 - 1.13999999) / 0.0480000004);
+float se51 = floor((se50 + 0.5));
+if ((se51 <= 0.0))
+{
+f_bottoncino(se29, vec2_ctor((se2f.x + 0.00600000005), ((se50 - se51) * 0.0480000004)), 0.00680000009, float3(0.460000008, 0.400000006, 0.300000012), se2d);
+}
+float se52 = ((se31 - 1.07500005) - (0.159999996 * (se30 - 0.0900000036)));
+float se53 = (abs((se30 - 0.0920000002)) - 0.0359999985);
+float se54 = max(se53, (abs(se52) - 0.00650000013));
+(se29 = lerp(se29, ((se2a * 1.70000005) + 0.0120000001), smoothstep(se32, (-se32), se54)));
+(se29 *= (1.0 - (0.5 * smoothstep((0.00219999999 + se32), 0.00079999998, abs(se54)))));
+(sca1 += ((0.00079999998 * smoothstep(se32, (-se32), se54)) * se2d));
+if ((se2f.x > 0.0))
+{
+float2 se55 = (vec2_ctor((se30 - 0.0939999968), (se31 - 1.09599996)) / float2(0.0149999997, 0.0140000004));
+float se56 = max(((abs(se55.x) - 1.0) + (0.349999994 * se55.y)), max((-se55.y), ((se55.y - 1.0) + (0.5 * abs(sin((se55.x * 5.0)))))));
+(se29 = lerp(se29, float3(0.720000029, 0.699999988, 0.660000026), smoothstep(0.0599999987, -0.0599999987, se56)));
+}
+}
+else
+{
+float se57 = abs((se31 - 1.09500003));
+(se29 = lerp(se29, (se2a * 1.04999995), smoothstep((0.0130000003 + se32), (0.0130000003 - se32), se57)));
+if ((abs((se57 - 0.0130000003)) < 0.00800000038))
+{
+f_cuciCalzone(se29, ((0.0130000003 - se57) * 1000.0), se2f.x, se2c, se2d);
+}
+float se58 = max((abs((se30 - 0.0)) - 0.0140000004), (abs(se57) - 0.0170000009));
+(se29 = lerp(se29, float3(0.400000006, 0.360000014, 0.280000001), smoothstep(se32, (-se32), (abs(se58) - 0.00219999999))));
+}
+}
+if (se35)
+{
+float2 se59 = vec2_ctor(se30, (se31 - 1.39999998));
+float se5a = max((se30 - 0.0500000007), ((abs(se59.y) - 0.00700000022) - (0.300000012 * se30)));
+float se5b = (smoothstep(se32, (-se32), se5a) * smoothstep(4.0, 7.0, se2c));
+float3 se5c = (float3(0.300000012, 0.0219999999, 0.0350000001) * (0.75 + (0.5 * smoothstep(0.0, 0.0500000007, se30))));
+(se29 = lerp(se29, lerp(se5c, (se5c * 0.550000012), smoothstep(0.00899999961, 0.00600000005, se30)), se5b));
+(sca1 += ((0.00319999992 * se5b) * se2d));
+(sc9c = lerp(sc9c, 0.460000008, se5b));
+}
+}
+}
+void f_cuoioGente(inout float3 se5e, in float se5f, in float se60)
+{
+float3 se61 = _uvRest;
+float3 se62 = {0.5, 0.430000007, 0.25};
+float se63 = abs(se61.x);
+float se64 = se61.y;
+float se65 = max(0.00039999999, (se5f * 0.000600000028));
+float se66 = (se61.z + 0.00400000019);
+if ((se61.z > 0.0))
+{
+float se68 = max((se63 - 0.0719999969), (0.845000029 - se64));
+bool s1364 = (abs(se68) < 0.0120000001);
 if (s1364)
 {
-(s1364 = (se7e.z > 0.0));
+(s1364 = (se64 < 0.964999974));
 }
 if (s1364)
 {
-float se8b = max((abs(((se80 - 0.0460000001) - (0.300000012 * (se81 - 1.46200001)))) - 0.00949999969), (abs((se81 - 1.46200001)) - 0.0160000008));
-float se8c = smoothstep(se82, (-se82), se8b);
-(se7a = lerp(se7a, (se7f * (0.720000029 + ((0.400000006 * step(0.5, frac(((se81 + se80) * 420.0)))) * se84))), se8c));
-(sc9d = lerp(sc9d, 0.5, se8c));
-(sc9c = lerp(sc9c, 0.349999994, se8c));
-(sca1 += ((0.00120000006 * se8c) * se7d));
-float2 se8d = vec2_ctor((se7e.x - 0.0879999995), (se81 - 1.31900001));
-float se8e = max((abs(se8d.x) - 0.0460000001), (abs(se8d.y) - 0.00850000046));
-float se8f = smoothstep(se82, (-se82), se8e);
-(se7a = lerp(se7a, (se7a * 0.449999988), se8f));
-float se90 = (((step(0.300000012, frac((se8d.x * 150.0))) * step(0.349999994, f_caso(vec2_ctor(floor((se8d.x * 150.0)), 2.0)))) * step(abs(se8d.y), 0.00419999985)) * step(abs(se8d.x), 0.0359999985));
-(se7a = lerp(se7a, float3(0.660000026, 0.660000026, 0.660000026), (((se8f * se90) * 0.800000012) * se84)));
-if ((abs(se8e) < 0.00600000005))
+f_cuciCalzone(se5e, (se68 * -1000.0), (se64 + se61.x), se5f, se60);
+}
+bool s1365 = (se68 < 0.0);
+if (s1365)
 {
-f_cuciCalzone(se7a, ((-se8e) * 1000.0), (se8d.x + se8d.y), se7c, se7d);
+(s1365 = (se64 < 0.964999974));
+}
+if (s1365)
+{
+(sca1 += (0.00120000006 * se60));
+}
+f_bottoncino(se5e, vec2_ctor((se63 - 0.0599999987), (se64 - 0.948000014)), 0.00779999979, float3(0.360000014, 0.270000011, 0.170000002), se60);
+f_bottoncino(se5e, vec2_ctor((se63 - 0.0599999987), (se64 - 0.861999989)), 0.00779999979, float3(0.360000014, 0.270000011, 0.170000002), se60);
+{ for(int se69 = {0}; (se69 < 2); (se69++))
+{
+float2 s1366 = {0, 0};
+if ((se69 == 0))
+{
+(s1366 = vec2_ctor(se63, (se64 - 0.90200001)));
+}
+else
+{
+(s1366 = vec2_ctor((se63 - 0.108000003), (se64 - 0.800000012)));
+}
+float2 se6a = s1366;
+float se6b = length(se6a);
+float se6c = atan_emu(se6a.y, se6a.x);
+float se6d = (se6b - (0.0209999997 * (0.519999981 + (0.479999989 * abs(cos((se6c * 3.0)))))));
+float se6e = (smoothstep(se65, (-se65), se6d) * (0.720000029 + ((0.280000001 * step(0.5, frac((se6b * 420.0)))) * (1.0 - smoothstep(1.0, 3.0, se5f)))));
+float2 se6f = vec2_ctor((abs(se6a.x) - 0.0379999988), ((se6a.y + (0.100000001 * abs(se6a.x))) - 0.00400000019));
+float se70 = min((abs(se6f.y) - 0.00120000006), (length(vec2_ctor((mod_emu((se6f.x + 0.00600000005), 0.0120000001) - 0.00600000005), (abs(se6f.y) - 0.00549999997))) - 0.00319999992));
+(se6e = max(se6e, (smoothstep(se65, (-se65), max(se70, (abs(se6f.x) - 0.0170000009))) * float_ctor((se69 == 0)))));
+(se5e = lerp(se5e, se62, (se6e * 0.850000024)));
+(se5e = lerp(se5e, float3(0.449999988, 0.280000001, 0.0399999991), smoothstep((0.00549999997 + se65), (0.00549999997 - se65), se6b)));
+(sca1 += ((0.00079999998 * se6e) * se60));
+}
+}
+}
+if ((se63 > 0.100000001))
+{
+float se71 = abs(se66);
+bool s1367 = (se71 < 0.0120000001);
+if (s1367)
+{
+(s1367 = (se64 > 0.560000002));
+}
+if (s1367)
+{
+f_cuciCalzone(se5e, (se66 * 1000.0), se64, se5f, se60);
+}
+float se72 = ((se64 - 0.5) / 0.0130000003);
+float se73 = ((step(0.0, se72) * step(se72, 6.0)) * step(se71, 0.0109999999));
+float se74 = abs((((abs((frac(se72) - 0.5)) * 2.0) * 0.0109999999) - se71));
+(se5e = lerp(se5e, (se62 * 1.10000002), (se73 * smoothstep((0.00139999995 + se65), (0.00139999995 - se65), se74))));
+(sca1 += (((0.00079999998 * se73) * smoothstep(0.00200000009, 0.00079999998, se74)) * se60));
+}
+float se75 = smoothstep(0.449999988, 0.800000012, f_onde(((se61.xy * 14.0) + (se61.z * 9.0))));
+(sc9c = clamp((sc9c - (0.159999996 * se75)), 0.379999995, 0.949999988));
+(se5e *= (0.930000007 + (0.159999996 * se75)));
+}
+float3 f_mimeticaGente(in float3 se77, in float3 se78)
+{
+float3 se79 = _uvRest;
+float2 se7a = vec2_ctor(((atan_emu(se79.x, (se79.z + 0.00999999978)) * 0.170000002) + (se79.x * 0.5)), se79.y);
+float se7b = (f_onde((se7a * 90.0)) * 0.100000001);
+float se7c = (f_onde((se7a * float2(13.0, 19.0))) + se7b);
+float se7d = (f_onde(((se7a * float2(17.0, 24.0)) + 31.0)) + se7b);
+float se7e = (f_onde(((se7a * float2(24.0, 33.0)) + 73.0)) + se7b);
+float3 se7f = se77;
+(se7f = lerp(se7f, ((se77 * 1.75) + float3(0.0299999993, 0.0260000005, 0.00600000005)), smoothstep(0.620000005, 0.63499999, se7d)));
+(se7f = lerp(se7f, float3(0.0599999987, 0.0419999994, 0.0260000005), smoothstep(0.660000026, 0.675000012, se7c)));
+return lerp(se7f, (se78 * 0.449999988), smoothstep(0.75999999, 0.774999976, se7e));
+}
+void f_divisaGente_int(inout float3 se81, in int se82, in float se83, in float se84)
+{
+float3 se85 = _uvRest;
+float3 se86 = {0.519999981, 0.550000012, 0.579999983};
+float se87 = abs(se85.x);
+float se88 = se85.y;
+float se89 = max(0.00039999999, (se83 * 0.000600000028));
+float se8a = ((((se87 - 0.209999993) * 0.694999993) - ((se88 - 1.42799997) * 0.703000009)) + (se85.z * 0.149000004));
+float se8b = (1.0 - smoothstep(2.0, 6.0, se83));
+bool se8c = (_uvUvp.y > 0.644999981);
+if ((se82 == 0))
+{
+float se8d = max((abs((se8a - 0.335000008)) - 0.0520000011), (abs((se85.z + 0.0120000001)) - 0.075000003));
+float se8e = max((abs(((se88 - 1.40499997) + (0.25 * (se87 - 0.100000001)))) - 0.0280000009), (abs((se87 - 0.104999997)) - 0.0500000007));
+float s1368 = {0};
+if (se8c)
+{
+(s1368 = (smoothstep(se89, (-se89), se8d) * step(se85.z, 0.0199999996)));
+}
+else
+{
+float s1369 = {0};
+if ((se85.z > 0.0))
+{
+(s1369 = 0.0);
+}
+else
+{
+(s1369 = smoothstep(se89, (-se89), se8e));
+}
+(s1368 = s1369);
+}
+float se8f = s1368;
+float s136a = {0};
+if (se8c)
+{
+(s136a = se8a);
+}
+else
+{
+(s136a = se88);
+}
+float se90 = s136a;
+float se91 = (abs((frac((se90 * 72.0)) - 0.5)) * 2.0);
+(se81 *= (1.0 - (((se8f * se8b) * 0.340000004) * smoothstep(0.720000029, 1.0, se91))));
+(sca1 += (((se8f * 0.0013) * (1.0 - (se91 * se91))) * se84));
+bool s136c = se8c;
+if (s136c)
+{
+(s136c = (abs(se8d) < 0.00999999978));
+}
+bool s136b = s136c;
+if (s136b)
+{
+(s136b = (se85.z < 0.0199999996));
+}
+if (s136b)
+{
+f_cuciCalzone(se81, ((-se8d) * 1000.0), se8a, se83, se84);
+}
+bool s136d = (!se8c);
+if (s136d)
+{
+(s136d = (se85.z > 0.0));
+}
+if (s136d)
+{
+float se92 = max((abs(((se87 - 0.0460000001) - (0.300000012 * (se88 - 1.46200001)))) - 0.00949999969), (abs((se88 - 1.46200001)) - 0.0160000008));
+float se93 = smoothstep(se89, (-se89), se92);
+(se81 = lerp(se81, (se86 * (0.720000029 + ((0.400000006 * step(0.5, frac(((se88 + se87) * 420.0)))) * se8b))), se93));
+(sc9d = lerp(sc9d, 0.5, se93));
+(sc9c = lerp(sc9c, 0.349999994, se93));
+(sca1 += ((0.00120000006 * se93) * se84));
+float2 se94 = vec2_ctor((se85.x - 0.0879999995), (se88 - 1.31900001));
+float se95 = max((abs(se94.x) - 0.0460000001), (abs(se94.y) - 0.00850000046));
+float se96 = smoothstep(se89, (-se89), se95);
+(se81 = lerp(se81, (se81 * 0.449999988), se96));
+float se97 = (((step(0.300000012, frac((se94.x * 150.0))) * step(0.349999994, f_caso(vec2_ctor(floor((se94.x * 150.0)), 2.0)))) * step(abs(se94.y), 0.00419999985)) * step(abs(se94.x), 0.0359999985));
+(se81 = lerp(se81, float3(0.660000026, 0.660000026, 0.660000026), (((se96 * se97) * 0.800000012) * se8b)));
+if ((abs(se95) < 0.00600000005))
+{
+f_cuciCalzone(se81, ((-se95) * 1000.0), (se94.x + se94.y), se83, se84);
 }
 }
 }
 else
 {
-float se91 = abs((se81 - 0.335000008));
-float se92 = smoothstep((0.0135000004 + se82), (0.0135000004 - se82), se91);
-(se7a = lerp(se7a, (se7f * (0.860000014 + ((0.219999999 * step(0.5, frac((((se80 + se7e.z) + se81) * 260.0)))) * se84))), se92));
-(sc9c = lerp(sc9c, 0.360000014, se92));
-(sc9b *= (1.0 - se92));
-if ((abs((se91 - 0.0135000004)) < 0.00800000038))
+float se98 = abs((se88 - 0.335000008));
+float se99 = smoothstep((0.0135000004 + se89), (0.0135000004 - se89), se98);
+(se81 = lerp(se81, (se86 * (0.860000014 + ((0.219999999 * step(0.5, frac((((se87 + se85.z) + se88) * 260.0)))) * se8b))), se99));
+(sc9c = lerp(sc9c, 0.360000014, se99));
+(sc9b *= (1.0 - se99));
+if ((abs((se98 - 0.0135000004)) < 0.00800000038))
 {
-f_cuciCalzone(se7a, ((0.0135000004 - se91) * 1000.0), (se7e.x + se7e.z), se7c, se7d);
+f_cuciCalzone(se81, ((0.0135000004 - se98) * 1000.0), (se85.x + se85.z), se83, se84);
 }
 }
 }
-float f_coperto(in float3 se98, in float se99)
+float f_coperto(in float3 se9f, in float sea0)
 {
-float se9a = abs(se98.x);
-float se9b = (((se9a - 0.209999993) * 0.694999993) - ((se98.y - 1.42799997) * 0.703000009));
-float se9c = (((se9a - 0.209999993) * 0.703000009) + ((se98.y - 1.42799997) * 0.694999993));
-bool s1365 = (se9b > 0.0149999997);
-if (s1365)
+float sea1 = abs(se9f.x);
+float sea2 = (((sea1 - 0.209999993) * 0.694999993) - ((se9f.y - 1.42799997) * 0.703000009));
+float sea3 = (((sea1 - 0.209999993) * 0.703000009) + ((se9f.y - 1.42799997) * 0.694999993));
+bool s136e = (sea2 > 0.0149999997);
+if (s136e)
 {
-(s1365 = (se9c > -0.115000002));
+(s136e = (sea3 > -0.115000002));
 }
-bool se9d = s1365;
-bool s1366 = se9d;
-if (s1366)
+bool sea4 = s136e;
+bool s136f = sea4;
+if (s136f)
 {
-(s1366 = (se98.x < 0.0));
+(s136f = (se9f.x < 0.0));
 }
-if (s1366)
+if (s136f)
 {
-return (se9b - (0.600000024 * (1.0 - smoothstep(0.0299999993, 0.300000012, se99))));
+return (sea2 - (0.600000024 * (1.0 - smoothstep(0.0299999993, 0.300000012, sea0))));
 }
-if (se9d)
+if (sea4)
 {
-return (((0.620000005 * smoothstep(0.460000008, 0.74000001, se99)) - se9b) - 0.0199999996);
+return (((0.620000005 * smoothstep(0.460000008, 0.74000001, sea0)) - sea2) - 0.0199999996);
 }
-float se9e = atan_emu(se98.x, (-se98.z));
-float se9f = max(0.100000001, length(se98.xz));
-float sea0 = smoothstep(0.860000014, 1.0, se99);
-float sea1 = ((se98.y - 0.800000012) / 0.720000029);
-float sea2 = lerp(0.620000005, 0.0, smoothstep((sea1 - 0.100000001), (sea1 + 0.219999999), (sea0 * 1.25)));
-float sea3 = (3.14159989 - sea2);
-if ((se9e < 0.0))
+float sea5 = atan_emu(se9f.x, (-se9f.z));
+float sea6 = max(0.100000001, length(se9f.xz));
+float sea7 = smoothstep(0.860000014, 1.0, sea0);
+float sea8 = ((se9f.y - 0.800000012) / 0.720000029);
+float sea9 = lerp(0.620000005, 0.0, smoothstep((sea8 - 0.100000001), (sea8 + 0.219999999), (sea7 * 1.25)));
+float seaa = (3.14159989 - sea9);
+if ((sea5 < 0.0))
 {
-return ((se9e + lerp(1.35000002, sea3, smoothstep(0.200000003, 0.419999987, se99))) * se9f);
+return ((sea5 + lerp(1.35000002, seaa, smoothstep(0.200000003, 0.419999987, sea0))) * sea6);
 }
-return ((lerp(-0.400000006, sea3, smoothstep(0.300000012, 0.839999974, se99)) - se9e) * se9f);
+return ((lerp(-0.400000006, seaa, smoothstep(0.300000012, 0.839999974, sea0)) - sea5) * sea6);
 }
-void f_copreVia_int_int(in int sea5, in int sea6)
+void f_copreVia_int_int(in int seac, in int sead)
 {
 if ((_uvPortato > 0.5))
 {
-bool s1367 = (_uvCopre.y < 0.999000013);
-if (s1367)
+bool s1370 = (_uvCopre.y < 0.999000013);
+if (s1370)
 {
-(s1367 = (f_coperto(_uvRest, _uvCopre.y) < (0.00600000005 * sin((_uvRest.y * 60.0)))));
+(s1370 = (f_coperto(_uvRest, _uvCopre.y) < (0.00600000005 * sin((_uvRest.y * 60.0)))));
 }
-if (s1367)
+if (s1370)
 {
 discard;
 }
 return;
 }
-bool s136f = (_uvCopre.y > 0.00999999978);
-if (s136f)
+bool s1378 = (_uvCopre.y > 0.00999999978);
+if (s1378)
 {
-(s136f = (_uvCopre.w > 0.5));
+(s1378 = (_uvCopre.w > 0.5));
 }
-bool s136e = s136f;
-if (s136e)
-{
-(s136e = (sea6 != 8));
-}
-bool s136d = s136e;
-if (s136d)
-{
-(s136d = (sea6 != 20));
-}
-bool s136c = s136d;
-if (s136c)
-{
-(s136c = (sea6 != 6));
-}
-bool s136b = s136c;
-if (s136b)
-{
-(s136b = (sea5 != 3));
-}
-bool s136a = s136b;
-if (s136a)
-{
-(s136a = (sea5 != 12));
-}
-bool s1369 = s136a;
-if (s1369)
-{
-bool s1370 = (_uvChi.x > 24.5);
-if (s1370)
-{
-(s1370 = (_uvChi.x < 44.5));
-}
-(s1369 = (!s1370));
-}
-bool s1368 = s1369;
-if (s1368)
-{
-bool s1371 = (_uvChi.x > 44.5);
-if (s1371)
-{
-(s1371 = (_uvChi.x < 49.5));
-}
-(s1368 = (!s1371));
-}
-if (s1368)
-{
-float sea7 = abs(_uvRest.x);
-float sea8 = (((sea7 - 0.209999993) * 0.694999993) - ((_uvRest.y - 1.42799997) * 0.703000009));
-float sea9 = (((sea7 - 0.209999993) * 0.703000009) + ((_uvRest.y - 1.42799997) * 0.694999993));
-bool s1372 = (sea8 > 0.0149999997);
-if (s1372)
-{
-(s1372 = (sea9 > -0.115000002));
-}
-bool seaa = s1372;
-bool s1374 = {0};
-if (seaa)
-{
-(s1374 = (sea8 < 0.460000008));
-}
-else
-{
-bool s1375 = (_uvRest.y > 0.899999976);
-if (s1375)
-{
-bool s1376 = (_uvRest.y < 1.42499995);
-if ((!s1376))
-{
-bool s1377 = (sea7 > 0.104999997);
+bool s1377 = s1378;
 if (s1377)
 {
-(s1377 = (_uvRest.y < 1.52999997));
+(s1377 = (sead != 8));
 }
-(s1376 = s1377);
+bool s1376 = s1377;
+if (s1376)
+{
+(s1376 = (sead != 20));
 }
-(s1375 = s1376);
+bool s1375 = s1376;
+if (s1375)
+{
+(s1375 = (sead != 6));
 }
-(s1374 = s1375);
+bool s1374 = s1375;
+if (s1374)
+{
+(s1374 = (seac != 3));
 }
 bool s1373 = s1374;
 if (s1373)
 {
-(s1373 = (f_coperto(_uvRest, _uvCopre.y) > lerp(0.0350000001, -0.0199999996, step(0.995000005, _uvCopre.y))));
+(s1373 = (seac != 12));
 }
-if (s1373)
+bool s1372 = s1373;
+if (s1372)
 {
-discard;
-}
-}
-bool s137a = (_uvEsce > (max(0.0, (0.699999988 - _uvCopre.x)) * 0.150000006));
-if (s137a)
-{
-(s137a = (_uvCopre.x > 0.449999988));
-}
-bool s1379 = s137a;
+bool s1379 = (_uvChi.x > 24.5);
 if (s1379)
 {
-bool s137b = (sea6 == 20);
-if ((!s137b))
-{
-bool s137c = (_uvChi.x > 34.5);
-if (s137c)
-{
-(s137c = (_uvChi.x < 39.5));
+(s1379 = (_uvChi.x < 44.5));
 }
-(s137b = s137c);
+(s1372 = (!s1379));
 }
-(s1379 = s137b);
-}
-bool s1378 = s1379;
-if (s1378)
+bool s1371 = s1372;
+if (s1371)
 {
-(s1378 = (_uvRest.y > 1.5));
-}
-if (s1378)
+bool s137a = (_uvChi.x > 44.5);
+if (s137a)
 {
-discard;
+(s137a = (_uvChi.x < 49.5));
 }
-bool s1380 = (_uvCopre.x > 0.819999993);
-if (s1380)
-{
-(s1380 = (sea6 == 20));
+(s1371 = (!s137a));
 }
-bool s137f = s1380;
-if (s137f)
+if (s1371)
 {
-(s137f = (_uvChi.x < 9.5));
+float seae = abs(_uvRest.x);
+float seaf = (((seae - 0.209999993) * 0.694999993) - ((_uvRest.y - 1.42799997) * 0.703000009));
+float seb0 = (((seae - 0.209999993) * 0.703000009) + ((_uvRest.y - 1.42799997) * 0.694999993));
+bool s137b = (seaf > 0.0149999997);
+if (s137b)
+{
+(s137b = (seb0 > -0.115000002));
 }
-bool s137e = s137f;
-if (s137e)
+bool seb1 = s137b;
+bool s137d = {0};
+if (seb1)
 {
-(s137e = (_uvRest.z < (lerp(0.061999999, 0.0299999993, smoothstep(1.65999997, 1.74000001, _uvRest.y)) + (0.0599999987 * smoothstep(1.76499999, 1.79999995, _uvRest.y)))));
-}
-bool s137d = s137e;
-if (s137d)
-{
-(s137d = (_uvRest.y > 1.39999998));
-}
-if (s137d)
-{
-discard;
-}
-}
-float f_rumore3(in float3 seac)
-{
-float3 sead = floor(seac);
-float3 seae = (seac - sead);
-(seae = ((seae * seae) * (3.0 - (2.0 * seae))));
-int3 seaf = (ivec3_ctor(sead) & 31);
-float4 seb0 = lerp(gl_texture2DFetch(_uscritte, ivec2_ctor_int_int((seaf.x + (seaf.z * 32)), (seaf.y + 1152)), 0), gl_texture2DFetch(_uscritte, ivec2_ctor_int_int((seaf.x + (((seaf.z + 1) & 31) * 32)), (seaf.y + 1152)), 0), seae.z);
-float2 seb1 = lerp(seb0.xz, seb0.yw, seae.x);
-return lerp(seb1.x, seb1.y, seae.y);
-}
-float f_cas3(in float3 seb3)
-{
-(seb3 = frac((seb3 * float3(0.103100002, 0.103, 0.0973000005))));
-(seb3 += dot(seb3, (seb3.yxz + 33.3300018)));
-return frac(((seb3.x + seb3.y) * seb3.z));
-}
-float f_grumi(in float3 seb5)
-{
-return f_rumore3(seb5);
-}
-float f_fiocco(in float3 seb7, in float seb8)
-{
-float3 seb9 = floor(seb7);
-float3 seba = (frac(seb7) - 0.5);
-float sebb = f_cas3((seb9 + 7.0));
-float3 sebc = ((vec3_ctor(f_cas3((seb9 + 11.0)), f_cas3((seb9 + 23.0)), f_cas3((seb9 + 37.0))) - 0.5) * 0.5);
-float s1381 = {0};
-if ((sebb < seb8))
-{
-(s1381 = smoothstep((0.119999997 + ((0.25999999 * sebb) / max(seb8, 0.00999999978))), 0.0599999987, length((seba - sebc))));
+(s137d = (seaf < 0.460000008));
 }
 else
 {
-(s1381 = 0.0);
+bool s137e = (_uvRest.y > 0.899999976);
+if (s137e)
+{
+bool s137f = (_uvRest.y < 1.42499995);
+if ((!s137f))
+{
+bool s1380 = (seae > 0.104999997);
+if (s1380)
+{
+(s1380 = (_uvRest.y < 1.52999997));
 }
-return s1381;
+(s137f = s1380);
+}
+(s137e = s137f);
+}
+(s137d = s137e);
+}
+bool s137c = s137d;
+if (s137c)
+{
+(s137c = (f_coperto(_uvRest, _uvCopre.y) > lerp(0.0350000001, -0.0199999996, step(0.995000005, _uvCopre.y))));
+}
+if (s137c)
+{
+discard;
+}
+}
+bool s1383 = (_uvEsce > (max(0.0, (0.699999988 - _uvCopre.x)) * 0.150000006));
+if (s1383)
+{
+(s1383 = (_uvCopre.x > 0.449999988));
+}
+bool s1382 = s1383;
+if (s1382)
+{
+bool s1384 = (sead == 20);
+if ((!s1384))
+{
+bool s1385 = (_uvChi.x > 34.5);
+if (s1385)
+{
+(s1385 = (_uvChi.x < 39.5));
+}
+(s1384 = s1385);
+}
+(s1382 = s1384);
+}
+bool s1381 = s1382;
+if (s1381)
+{
+(s1381 = (_uvRest.y > 1.5));
+}
+if (s1381)
+{
+discard;
+}
+bool s1389 = (_uvCopre.x > 0.819999993);
+if (s1389)
+{
+(s1389 = (sead == 20));
+}
+bool s1388 = s1389;
+if (s1388)
+{
+(s1388 = (_uvChi.x < 9.5));
+}
+bool s1387 = s1388;
+if (s1387)
+{
+(s1387 = (_uvRest.z < (lerp(0.061999999, 0.0299999993, smoothstep(1.65999997, 1.74000001, _uvRest.y)) + (0.0599999987 * smoothstep(1.76499999, 1.79999995, _uvRest.y)))));
+}
+bool s1386 = s1387;
+if (s1386)
+{
+(s1386 = (_uvRest.y > 1.39999998));
+}
+if (s1386)
+{
+discard;
+}
+}
+float f_rumore3(in float3 seb3)
+{
+float3 seb4 = floor(seb3);
+float3 seb5 = (seb3 - seb4);
+(seb5 = ((seb5 * seb5) * (3.0 - (2.0 * seb5))));
+int3 seb6 = (ivec3_ctor(seb4) & 31);
+float4 seb7 = lerp(gl_texture2DFetch(_uscritte, ivec2_ctor_int_int((seb6.x + (seb6.z * 32)), (seb6.y + 1152)), 0), gl_texture2DFetch(_uscritte, ivec2_ctor_int_int((seb6.x + (((seb6.z + 1) & 31) * 32)), (seb6.y + 1152)), 0), seb5.z);
+float2 seb8 = lerp(seb7.xz, seb7.yw, seb5.x);
+return lerp(seb8.x, seb8.y, seb5.y);
+}
+float f_cas3(in float3 seba)
+{
+(seba = frac((seba * float3(0.103100002, 0.103, 0.0973000005))));
+(seba += dot(seba, (seba.yxz + 33.3300018)));
+return frac(((seba.x + seba.y) * seba.z));
+}
+float f_grumi(in float3 sebc)
+{
+return f_rumore3(sebc);
+}
+float f_fiocco(in float3 sebe, in float sebf)
+{
+float3 sec0 = floor(sebe);
+float3 sec1 = (frac(sebe) - 0.5);
+float sec2 = f_cas3((sec0 + 7.0));
+float3 sec3 = ((vec3_ctor(f_cas3((sec0 + 11.0)), f_cas3((sec0 + 23.0)), f_cas3((sec0 + 37.0))) - 0.5) * 0.5);
+float s138a = {0};
+if ((sec2 < sebf))
+{
+(s138a = smoothstep((0.119999997 + ((0.25999999 * sec2) / max(sebf, 0.00999999978))), 0.0599999987, length((sec1 - sec3))));
+}
+else
+{
+(s138a = 0.0);
+}
+return s138a;
 }
 float f_versoPolso()
 {
 return smoothstep(0.0949999988, 0.0469999984, length((_uvRest - vec3_ctor((sign(_uvRest.x) * 0.588), 1.046, 0.0810000002))));
 }
-float4 f_tinta(in float sebf)
+float4 f_tinta(in float sec6)
 {
-float4 sec0 = gl_texture2DFetch(_utinteT, ivec2_ctor_int_int(int_ctor((((_uvChi.x + (_uvPortato * 49.0)) + sebf) + 0.5)), int_ctor((_uvChi.y + 0.5))), 0);
-(sec0.xyz = pow(sec0.xyz, float3(2.20000005, 2.20000005, 2.20000005)));
-return sec0;
+float4 sec7 = gl_texture2DFetch(_utinteT, ivec2_ctor_int_int(int_ctor((((_uvChi.x + (_uvPortato * 49.0)) + sec6) + 0.5)), int_ctor((_uvChi.y + 0.5))), 0);
+(sec7.xyz = pow(sec7.xyz, float3(2.20000005, 2.20000005, 2.20000005)));
+return sec7;
 }
-float4 f_cella_int(in int sec2)
+float4 f_cella_int(in int sec9)
 {
-return gl_texture2DFetch(_uossaT, ivec2_ctor_int_int(sec2, int_ctor((_uvChi.y + 0.5))), 0);
+return gl_texture2DFetch(_uossaT, ivec2_ctor_int_int(sec9, int_ctor((_uvChi.y + 0.5))), 0);
 }
-float f_cadeCalzone(in float3 sec4)
+float f_cadeCalzone(in float3 secb)
 {
-float sec5 = (abs(sec4.x) - (0.0879999995 + ((0.0289999992 * (0.894999981 - sec4.y)) / 0.800000012)));
-float sec6 = ((sec4.y - (0.289999992 * sec5)) + ((0.159999996 * sec4.z) * sign(sec4.x)));
-float sec7 = ((sec4.y - (0.439999998 * sec5)) + (0.150000006 * sec4.z));
-float sec8 = ((0.00499999989 * (1.0 - smoothstep(0.0, 0.0489999987, abs((sec6 - 0.224999994))))) - (0.00170000002 * (1.0 - smoothstep(0.0, 0.0309999995, abs((sec6 - 0.259000003))))));
-float sec9 = smoothstep(-0.0599999987, 0.0799999982, sec5);
-return (((smoothstep(0.140000001, 0.180000007, sec4.y) * sec8) + ((0.00219999999 * sec9) * (1.0 - smoothstep(0.0, 0.0820000023, abs((sec7 - 0.603999972)))))) + ((0.00179999997 * (0.300000012 + (0.699999988 * sec9))) * (1.0 - smoothstep(0.0, 0.0949999988, abs(((sec4.y + (0.430000007 * sec5)) - 0.354999989))))));
+float secc = (abs(secb.x) - (0.0879999995 + ((0.0289999992 * (0.894999981 - secb.y)) / 0.800000012)));
+float secd = ((secb.y - (0.289999992 * secc)) + ((0.159999996 * secb.z) * sign(secb.x)));
+float sece = ((secb.y - (0.439999998 * secc)) + (0.150000006 * secb.z));
+float secf = ((0.00499999989 * (1.0 - smoothstep(0.0, 0.0489999987, abs((secd - 0.224999994))))) - (0.00170000002 * (1.0 - smoothstep(0.0, 0.0309999995, abs((secd - 0.259000003))))));
+float sed0 = smoothstep(-0.0599999987, 0.0799999982, secc);
+return (((smoothstep(0.140000001, 0.180000007, secb.y) * secf) + ((0.00219999999 * sed0) * (1.0 - smoothstep(0.0, 0.0820000023, abs((sece - 0.603999972)))))) + ((0.00179999997 * (0.300000012 + (0.699999988 * sed0))) * (1.0 - smoothstep(0.0, 0.0949999988, abs(((secb.y + (0.430000007 * secc)) - 0.354999989))))));
 }
-float f_cadeGiacca(in float3 secb)
+float f_cadeGiacca(in float3 sed2)
 {
-float secc = abs(secb.x);
-float s1382 = {0};
-if ((secb.x < 0.0))
+float sed3 = abs(sed2.x);
+float s138b = {0};
+if ((sed2.x < 0.0))
 {
-(s1382 = -1.0);
-}
-else
-{
-(s1382 = 1.0);
-}
-float secd = s1382;
-float sece = (f_storto((secb * 0.800000012)) + (0.349999994 * secd));
-float3 secf = (vec3_ctor(secc, secb.yz) - float3(0.209999993, 1.42799997, 0.0));
-float sed0 = dot(secf, float3(0.694999993, -0.703000009, 0.149000004));
-float sed1 = smoothstep(0.165000007, 0.234999999, (secc - (max(0.0, (secb.y - 1.39999998)) * 0.5)));
-float s1383 = {0};
-if ((secb.z > 0.0))
-{
-(s1383 = 1.0);
+(s138b = -1.0);
 }
 else
 {
-(s1383 = -0.699999988);
+(s138b = 1.0);
 }
-float sed2 = ((((0.00700000022 * smoothstep(0.850000024, 0.899999976, secb.y)) * smoothstep(1.24000001, 1.08000004, secb.y)) * (0.349999994 + (0.649999976 * smoothstep(0.0199999996, 0.140000001, secc)))) * f_cresta((((secb.y + ((0.180000007 * secc) * s1383)) / 0.0719999969) + (0.449999988 * sece))));
-float sed3 = (((0.00680000009 * smoothstep(0.0599999987, 0.159999996, sed0)) * smoothstep(0.5, 0.439999998, sed0)) * f_cresta((((sed0 + (0.0299999993 * sin((atan_emu(secf.z, (secf.x + secf.y)) + secd)))) / 0.0659999996) + (0.400000006 * sece))));
-return lerp(sed2, sed3, sed1);
-}
-float f_viva_int(in int sed5, in float sed6)
+float sed4 = s138b;
+float sed5 = (f_storto((sed2 * 0.800000012)) + (0.349999994 * sed4));
+float3 sed6 = (vec3_ctor(sed3, sed2.yz) - float3(0.209999993, 1.42799997, 0.0));
+float sed7 = dot(sed6, float3(0.694999993, -0.703000009, 0.149000004));
+float sed8 = smoothstep(0.165000007, 0.234999999, (sed3 - (max(0.0, (sed2.y - 1.39999998)) * 0.5)));
+float s138c = {0};
+if ((sed2.z > 0.0))
 {
-int s1384 = {0};
+(s138c = 1.0);
+}
+else
+{
+(s138c = -0.699999988);
+}
+float sed9 = ((((0.00700000022 * smoothstep(0.850000024, 0.899999976, sed2.y)) * smoothstep(1.24000001, 1.08000004, sed2.y)) * (0.349999994 + (0.649999976 * smoothstep(0.0199999996, 0.140000001, sed3)))) * f_cresta((((sed2.y + ((0.180000007 * sed3) * s138c)) / 0.0719999969) + (0.449999988 * sed5))));
+float seda = (((0.00680000009 * smoothstep(0.0599999987, 0.159999996, sed7)) * smoothstep(0.5, 0.439999998, sed7)) * f_cresta((((sed7 + (0.0299999993 * sin((atan_emu(sed6.z, (sed6.x + sed6.y)) + sed4)))) / 0.0659999996) + (0.400000006 * sed5))));
+return lerp(sed9, seda, sed8);
+}
+float f_viva_int(in int sedc, in float sedd)
+{
+int s138d = {0};
 if ((_uvRest.x < 0.0))
 {
-(s1384 = 1);
+(s138d = 1);
 }
 else
 {
-(s1384 = 0);
+(s138d = 0);
 }
-int sed7 = s1384;
-float3 sed8 = _uvRest;
-bool sed9 = (sed5 == 3);
-float seda = abs(sed8.x);
-float sedb = {0.0};
-int s1385 = {0};
-if (sed9)
+int sede = s138d;
+float3 sedf = _uvRest;
+bool see0 = (sedc == 3);
+float see1 = abs(sedf.x);
+float see2 = {0.0};
+int s138e = {0};
+if (see0)
 {
-(s1385 = 212);
+(s138e = 212);
 }
 else
 {
-(s1385 = 196);
+(s138e = 196);
 }
-float4 sedc = f_cella_int((s1385 + sed7));
-int s1386 = {0};
-if (sed9)
+float4 see3 = f_cella_int((s138e + sede));
+int s138f = {0};
+if (see0)
 {
-(s1386 = 194);
+(s138f = 194);
 }
 else
 {
-(s1386 = 192);
+(s138f = 192);
 }
-float4 sedd = f_cella_int((s1386 + sed7));
-bool s1387 = sed9;
-if ((!s1387))
-{
-(s1387 = (seda > 0.25));
-}
-if (s1387)
-{
-int s1388 = {0};
-if (sed9)
-{
-(s1388 = 210);
-}
-else
-{
-(s1388 = 208);
-}
-float s1389 = {0};
-if (sed9)
-{
-(s1389 = 0.0799999982);
-}
-else
-{
-(s1389 = 0.0579999983);
-}
-float s138a = {0};
-if (sed9)
-{
-(s138a = 1.0);
-}
-else
-{
-(s138a = smoothstep(0.25, 0.289999992, seda));
-}
-(sedb = (f_pSnodo(sed8, sedd.xyz, normalize((sedd.xyz - sedc.xyz)), f_cella_int((s1388 + sed7)).xyz, sedd.w, s1389, sed6) * s138a));
-}
-if (sed9)
-{
-float s138b = {0};
-bool s138c = (_uvChi.x > 24.5);
-if (s138c)
-{
-(s138c = (_uvChi.x < 29.5));
-}
-if (s138c)
-{
-(s138b = f_pGamba_float4(sed8, vec4_ctor(sedd.xyz, (sedd.w * (1.0 - (0.850000024 * smoothstep(10.0, 14.0, length(_uvViewPosition)))))), sed6));
-}
-else
-{
-(s138b = 0.0);
-}
-(sedb += ((f_pAnca_float4(sed8, sedc, sed6) * smoothstep(0.860000014, 0.800000012, sed8.y)) + s138b));
-}
-else
-{
-if ((seda < 0.340000004))
-{
-(sedb += ((f_pSpalla_float4(sed8, sedc, sed6) * smoothstep(0.340000004, 0.289999992, seda)) + (f_pVita_float4(sed8, f_cella_int(214), sed6) * smoothstep(0.239999995, 0.200000003, seda))));
-}
-}
-return sedb;
-}
-float4 f_grezza(in float sedf)
-{
-return gl_texture2DFetch(_utinteT, ivec2_ctor_int_int(int_ctor((sedf + 0.5)), int_ctor((_uvChi.y + 0.5))), 0);
-}
-float3 f_lin_float4(in float4 see1)
-{
-return pow(see1.xyz, float3(2.20000005, 2.20000005, 2.20000005));
-}
-float f_caso(in float2 see3)
-{
-float3 see4 = frac((vec3_ctor(see3.xyx) * 0.103100002));
-(see4 += dot(see4, (see4.yzx + 33.3300018)));
-return frac(((see4.x + see4.y) * see4.z));
-}
-float f_onde(in float2 see6)
-{
-float2 see7 = floor(see6);
-float2 see8 = (see6 - see7);
-(see8 = ((see8 * see8) * (3.0 - (2.0 * see8))));
-float4 see9 = gl_texture2DFetch(_uscritte, ((ivec2_ctor(see7) & 511) + int2(0, 1536)), 0);
-float2 seea = lerp(see9.xz, see9.yw, see8.x);
-return lerp(seea.x, seea.y, see8.y);
-}
-float f_norve(in float2 seec)
-{
-float2 seed = floor((abs((frac(seec) - 0.5)) * 17.0));
-float seee = (seed.x + seed.y);
-float seef = (((step(seee, 7.5) * step(0.5, abs((seed.x - seed.y)))) * step(1.5, abs((seee - 4.0)))) + step(seee, 0.5));
-return clamp((seef + (step(abs((seee - 8.0)), 0.400000006) * step(seed.y, 2.5))), 0.0, 1.0);
-}
-float2 f_scritta_int(in int sef1, in float2 sef2, in float2 sef3, in float sef4)
-{
-float2 sef5 = (((sef2 - sef3) / vec2_ctor(sef4, (sef4 * 0.125))) + 0.5);
-float2 sef6 = vec2_ctor(((sef5.x + float_ctor_int((sef1 % 2))) * 0.5), (1.0 - (((float_ctor_int((sef1 / 2)) + 1.0) - sef5.y) / 16.0)));
-(sef6.y *= 0.5);
-float2 sef7 = (float2(0.5, 0.03125) * (1.0 - _uuPassoStampa));
-float2 sef8 = gl_texture2DGrad(_uscritte, sef6, (ddx(sef5) * sef7), (ddy(sef5) * sef7)).xy;
-float2 s138d = {0, 0};
-bool s1390 = (sef5.x < 0.0);
+float4 see4 = f_cella_int((s138f + sede));
+bool s1390 = see0;
 if ((!s1390))
 {
-(s1390 = (sef5.x > 1.0));
+(s1390 = (see1 > 0.25));
 }
-bool s138f = s1390;
-if ((!s138f))
+if (s1390)
 {
-(s138f = (sef5.y < 0.0299999993));
-}
-bool s138e = s138f;
-if ((!s138e))
+int s1391 = {0};
+if (see0)
 {
-(s138e = (sef5.y > 0.970000029));
-}
-if (s138e)
-{
-(s138d = float2(0.0, 0.0));
+(s1391 = 210);
 }
 else
 {
-(s138d = sef8);
+(s1391 = 208);
 }
-return s138d;
-}
-float3 f_fibraCapelli(in float sefa, in float sefb, in float sefc, in float sefd, in float sefe, in float seff)
+float s1392 = {0};
+if (see0)
 {
-float sf00 = (sefc * 2.39996004);
-float sf01 = sin((sf00 + (sefb * (5.30000019 + (3.9000001 * sefe)))));
-float sf02 = (((sefa * seff) * (1.60000002 + (frac((sefc * 0.617999971)) * 0.600000024))) + (sf01 * 0.340000004));
-float sf03 = fwidth(sf02);
-float sf04 = (sefd * (1.0 - smoothstep(0.180000007, 0.639999986, sf03)));
-if ((sf04 < 0.00200000009))
+(s1392 = 0.0799999982);
+}
+else
+{
+(s1392 = 0.0579999983);
+}
+float s1393 = {0};
+if (see0)
+{
+(s1393 = 1.0);
+}
+else
+{
+(s1393 = smoothstep(0.25, 0.289999992, see1));
+}
+(see2 = (f_pSnodo(sedf, see4.xyz, normalize((see4.xyz - see3.xyz)), f_cella_int((s1391 + sede)).xyz, see4.w, s1392, sedd) * s1393));
+}
+if (see0)
+{
+float s1394 = {0};
+bool s1395 = (_uvChi.x > 24.5);
+if (s1395)
+{
+(s1395 = (_uvChi.x < 29.5));
+}
+if (s1395)
+{
+(s1394 = f_pGamba_float4(sedf, vec4_ctor(see4.xyz, (see4.w * (1.0 - (0.850000024 * smoothstep(10.0, 14.0, length(_uvViewPosition)))))), sedd));
+}
+else
+{
+(s1394 = 0.0);
+}
+(see2 += ((f_pAnca_float4(sedf, see3, sedd) * smoothstep(0.860000014, 0.800000012, sedf.y)) + s1394));
+}
+else
+{
+if ((see1 < 0.340000004))
+{
+(see2 += ((f_pSpalla_float4(sedf, see3, sedd) * smoothstep(0.340000004, 0.289999992, see1)) + (f_pVita_float4(sedf, f_cella_int(214), sedd) * smoothstep(0.239999995, 0.200000003, see1))));
+}
+}
+return see2;
+}
+float4 f_grezza(in float see6)
+{
+return gl_texture2DFetch(_utinteT, ivec2_ctor_int_int(int_ctor((see6 + 0.5)), int_ctor((_uvChi.y + 0.5))), 0);
+}
+float3 f_lin_float4(in float4 see8)
+{
+return pow(see8.xyz, float3(2.20000005, 2.20000005, 2.20000005));
+}
+float f_caso(in float2 seea)
+{
+float3 seeb = frac((vec3_ctor(seea.xyx) * 0.103100002));
+(seeb += dot(seeb, (seeb.yzx + 33.3300018)));
+return frac(((seeb.x + seeb.y) * seeb.z));
+}
+float f_onde(in float2 seed)
+{
+float2 seee = floor(seed);
+float2 seef = (seed - seee);
+(seef = ((seef * seef) * (3.0 - (2.0 * seef))));
+float4 sef0 = gl_texture2DFetch(_uscritte, ((ivec2_ctor(seee) & 511) + int2(0, 1536)), 0);
+float2 sef1 = lerp(sef0.xz, sef0.yw, seef.x);
+return lerp(sef1.x, sef1.y, seef.y);
+}
+float f_norve(in float2 sef3)
+{
+float2 sef4 = floor((abs((frac(sef3) - 0.5)) * 17.0));
+float sef5 = (sef4.x + sef4.y);
+float sef6 = (((step(sef5, 7.5) * step(0.5, abs((sef4.x - sef4.y)))) * step(1.5, abs((sef5 - 4.0)))) + step(sef5, 0.5));
+return clamp((sef6 + (step(abs((sef5 - 8.0)), 0.400000006) * step(sef4.y, 2.5))), 0.0, 1.0);
+}
+float2 f_scritta_int(in int sef8, in float2 sef9, in float2 sefa, in float sefb)
+{
+float2 sefc = (((sef9 - sefa) / vec2_ctor(sefb, (sefb * 0.125))) + 0.5);
+float2 sefd = vec2_ctor(((sefc.x + float_ctor_int((sef8 % 2))) * 0.5), (1.0 - (((float_ctor_int((sef8 / 2)) + 1.0) - sefc.y) / 16.0)));
+(sefd.y *= 0.5);
+float2 sefe = (float2(0.5, 0.03125) * (1.0 - _uuPassoStampa));
+float2 seff = gl_texture2DGrad(_uscritte, sefd, (ddx(sefc) * sefe), (ddy(sefc) * sefe)).xy;
+float2 s1396 = {0, 0};
+bool s1399 = (sefc.x < 0.0);
+if ((!s1399))
+{
+(s1399 = (sefc.x > 1.0));
+}
+bool s1398 = s1399;
+if ((!s1398))
+{
+(s1398 = (sefc.y < 0.0299999993));
+}
+bool s1397 = s1398;
+if ((!s1397))
+{
+(s1397 = (sefc.y > 0.970000029));
+}
+if (s1397)
+{
+(s1396 = float2(0.0, 0.0));
+}
+else
+{
+(s1396 = seff);
+}
+return s1396;
+}
+float3 f_fibraCapelli(in float sf01, in float sf02, in float sf03, in float sf04, in float sf05, in float sf06)
+{
+float sf07 = (sf03 * 2.39996004);
+float sf08 = sin((sf07 + (sf02 * (5.30000019 + (3.9000001 * sf05)))));
+float sf09 = (((sf01 * sf06) * (1.60000002 + (frac((sf03 * 0.617999971)) * 0.600000024))) + (sf08 * 0.340000004));
+float sf0a = fwidth(sf09);
+float sf0b = (sf04 * (1.0 - smoothstep(0.180000007, 0.639999986, sf0a)));
+if ((sf0b < 0.00200000009))
 {
 return float3(1.0, 0.0, 0.0);
 }
-float sf05 = (1.0 - smoothstep(0.064000003, 0.239999995, sf03));
-float sf06 = ((sf02 * 6.28318501) + sf00);
-float sf07 = sin(sf06);
-float sf08 = sin(((2.71000004 * sf06) + (sefb * 2.5999999)));
-float sf09 = (((sf07 * 0.209999993) + ((sf05 * 0.104999997) * sf08)) * sf04);
-return vec3_ctor((1.0 + sf09), (sf04 * ((0.239999995 * cos(sf06)) + ((sf05 * 0.0900000036) * sf08))), (sf04 * ((0.270000011 * sf01) + (0.159999996 * sf07))));
+float sf0c = (1.0 - smoothstep(0.064000003, 0.239999995, sf0a));
+float sf0d = ((sf09 * 6.28318501) + sf07);
+float sf0e = sin(sf0d);
+float sf0f = sin(((2.71000004 * sf0d) + (sf02 * 2.5999999)));
+float sf10 = (((sf0e * 0.209999993) + ((sf0c * 0.104999997) * sf0f)) * sf0b);
+return vec3_ctor((1.0 + sf10), (sf0b * ((0.239999995 * cos(sf0d)) + ((sf0c * 0.0900000036) * sf0f))), (sf0b * ((0.270000011 * sf08) + (0.159999996 * sf0e))));
 }
-float3 f_irideGente(in float3 sf0b, in float3 sf0c, in float2 sf0d, in float sf0e, in float sf0f)
+float3 f_irideGente(in float3 sf12, in float3 sf13, in float2 sf14, in float sf15, in float sf16)
 {
-float2 sf10 = (sf0d - float2(0.262699991, 0.932200015));
-float sf11 = length(sf10);
-float sf12 = dot(sf0b, float3(0.330000013, 0.330000013, 0.330000013));
-float sf13 = (1.0 - smoothstep(1.70000005, 5.0, sf0e));
-float3 sf14 = (lerp(vec3_ctor(dot(sf0c, float3(0.300000012, 0.550000012, 0.150000006))), sf0c, 0.860000014) * ((sf12 * 3.0) + 0.0700000003));
-float sf15 = max(length(fwidth(sf10)), 9.99999975e-05);
-bool s1391 = (sf13 > 0.00999999978);
-if (s1391)
+float2 sf17 = (sf14 - float2(0.262699991, 0.932200015));
+float sf18 = length(sf17);
+float sf19 = dot(sf12, float3(0.330000013, 0.330000013, 0.330000013));
+float sf1a = (1.0 - smoothstep(1.70000005, 5.0, sf15));
+float3 sf1b = (lerp(vec3_ctor(dot(sf13, float3(0.300000012, 0.550000012, 0.150000006))), sf13, 0.860000014) * ((sf19 * 3.0) + 0.0700000003));
+float sf1c = max(length(fwidth(sf17)), 9.99999975e-05);
+bool s139a = (sf1a > 0.00999999978);
+if (s139a)
 {
-(s1391 = (sf11 < 0.0219999999));
+(s139a = (sf18 < 0.0219999999));
 }
-if (s1391)
+if (s139a)
 {
-float sf16 = (0.5 + (0.5 * clamp((sf10.y * 53.0), -1.0, 1.0)));
-float sf17 = (1.0 - smoothstep(0.000449999992, 0.0027999999, sf15));
-float sf18 = atan_emu(sf10.y, (sf10.x + 9.99999997e-07));
-float sf19 = ((sf18 * 41.0) + (2.0 * sin(((11.0 * sf18) + (sf11 * 360.0)))));
-float sf1a = ((0.189999998 * sin(sf19)) + (0.109999999 * sin(((65.0 * sf18) + (sf11 * 437.0)))));
-float sf1b = (1.0 - smoothstep(0.000300000014, 0.00209999993, abs(((sf11 - 0.0109999999) + (0.0013 * sin((sf18 * 14.0)))))));
-(sf14 *= (1.0 + (sf13 * (((sf16 - 0.5) * 0.340000004) + (sf17 * (sf1a + (0.109999999 * sf1b)))))));
+float sf1d = (0.5 + (0.5 * clamp((sf17.y * 53.0), -1.0, 1.0)));
+float sf1e = (1.0 - smoothstep(0.000449999992, 0.0027999999, sf1c));
+float sf1f = atan_emu(sf17.y, (sf17.x + 9.99999997e-07));
+float sf20 = ((sf1f * 41.0) + (2.0 * sin(((11.0 * sf1f) + (sf18 * 360.0)))));
+float sf21 = ((0.189999998 * sin(sf20)) + (0.109999999 * sin(((65.0 * sf1f) + (sf18 * 437.0)))));
+float sf22 = (1.0 - smoothstep(0.000300000014, 0.00209999993, abs(((sf18 - 0.0109999999) + (0.0013 * sin((sf1f * 14.0)))))));
+(sf1b *= (1.0 + (sf1a * (((sf1d - 0.5) * 0.340000004) + (sf1e * (sf21 + (0.109999999 * sf22)))))));
 }
-float sf1c = smoothstep(0.0219999999, 0.0599999987, abs(sf10.x));
-float3 sf1d = (sf0b * lerp(float3(0.939999998, 0.930000007, 0.920000017), float3(0.800000012, 0.620000005, 0.579999983), sf1c));
-(sf0b = lerp(sf1d, sf14, (1.0 - smoothstep(0.0175000001, 0.0205000006, sf11))));
-(sf0b = lerp(sf0b, float3(0.00400000019, 0.00400000019, 0.00400000019), (1.0 - smoothstep(0.00639999984, 0.00779999979, sf11))));
-(sf0b *= lerp(1.0, 0.49000001, (smoothstep(0.0164999999, 0.0195000004, sf11) * (1.0 - smoothstep(0.0195000004, 0.0225000009, sf11)))));
-(sf0b *= (lerp(0.400000006, 1.0, smoothstep(-0.0340000018, 0.00200000009, sf10.y)) * lerp(1.0, 0.720000029, sf1c)));
-return (sf0b * (1.0 - ((0.270000011 * sf13) * smoothstep(0.129999995, 0.5, sf0f))));
+float sf23 = smoothstep(0.0219999999, 0.0599999987, abs(sf17.x));
+float3 sf24 = (sf12 * lerp(float3(0.939999998, 0.930000007, 0.920000017), float3(0.800000012, 0.620000005, 0.579999983), sf23));
+(sf12 = lerp(sf24, sf1b, (1.0 - smoothstep(0.0175000001, 0.0205000006, sf18))));
+(sf12 = lerp(sf12, float3(0.00400000019, 0.00400000019, 0.00400000019), (1.0 - smoothstep(0.00639999984, 0.00779999979, sf18))));
+(sf12 *= lerp(1.0, 0.49000001, (smoothstep(0.0164999999, 0.0195000004, sf18) * (1.0 - smoothstep(0.0195000004, 0.0225000009, sf18)))));
+(sf12 *= (lerp(0.400000006, 1.0, smoothstep(-0.0340000018, 0.00200000009, sf17.y)) * lerp(1.0, 0.720000029, sf23)));
+return (sf12 * (1.0 - ((0.270000011 * sf1a) * smoothstep(0.129999995, 0.5, sf16))));
 }
-void f_arcoGente(in float2 sf1f, in float sf20, in float sf21, in float sf22, inout float sf23, inout float sf24, inout float sf25)
+void f_arcoGente(in float2 sf26, in float sf27, in float sf28, in float sf29, inout float sf2a, inout float sf2b, inout float sf2c)
 {
-float2 sf26 = (vec2_ctor(abs((sf1f.x - 0.5)), sf1f.y) * 1024.0);
-float sf27 = max(fwidth(sf26.x), fwidth(sf26.y));
-bool s1393 = (sf26.y < 192.0);
-if ((!s1393))
+float2 sf2d = (vec2_ctor(abs((sf26.x - 0.5)), sf26.y) * 1024.0);
+float sf2e = max(fwidth(sf2d.x), fwidth(sf2d.y));
+bool s139c = (sf2d.y < 192.0);
+if ((!s139c))
 {
-(s1393 = (sf26.y > 338.0));
+(s139c = (sf2d.y > 338.0));
 }
-bool s1392 = s1393;
-if ((!s1392))
+bool s139b = s139c;
+if ((!s139b))
 {
-(s1392 = (sf26.x > 153.0));
+(s139b = (sf2d.x > 153.0));
 }
-if (s1392)
+if (s139b)
 {
 return;
 }
-float sf28 = ((1.0 - smoothstep(1.39999998, 4.30000019, sf22)) * (1.0 - smoothstep(1.20000005, 4.0, sf27)));
-if ((sf28 < 0.00100000005))
+float sf2f = ((1.0 - smoothstep(1.39999998, 4.30000019, sf29)) * (1.0 - smoothstep(1.20000005, 4.0, sf2e)));
+if ((sf2f < 0.00100000005))
 {
 return;
 }
-float sf29 = (smoothstep(13.0, 38.0, sf26.x) * (1.0 - smoothstep(95.0, 126.0, sf26.x)));
-float sf2a = (sf26.x - 71.0);
-float sf2b = ((sf26.y - 253.0) - ((0.00600000005 * sf2a) * sf2a));
-float sf2c = ((1.0 - smoothstep(2.0, 10.0, abs(sf2b))) * sf29);
-float sf2d = ((sf26.y - 274.0) - ((0.00999999978 * sf2a) * sf2a));
-float sf2e = ((1.0 - smoothstep(0.600000024, 3.20000005, abs(sf2d))) * sf29);
-float sf2f = smoothstep(0.25, 4.0, abs(sf20));
-float sf30 = (sf26.x - 109.0);
-float sf31 = (smoothstep(95.0, 114.0, sf26.x) * (1.0 - smoothstep(119.0, 150.0, sf26.x)));
-float sf32 = (sf26.y - 296.0);
-float sf33 = (sf31 * (1.0 - smoothstep(0.400000006, 2.20000005, min(abs((sf32 - (0.439999998 * sf30))), abs(((sf32 + (0.239999995 * sf30)) + 5.0))))));
-float sf34 = ((((1.0 - smoothstep(1.0, 4.0, abs(((sf26.x - 10.0) - ((sf26.y - 239.0) * 0.159999996))))) * smoothstep(208.0, 237.0, sf26.y)) * (1.0 - smoothstep(247.0, 266.0, sf26.y))) * smoothstep(0.100000001, 2.0, (-sf20)));
-float sf35 = (((0.550000012 * sf2e) + (sf33 * ((0.360000014 * sf21) + (0.639999986 * sf2f)))) + (sf34 * 0.819999993));
-(sf23 += (sf28 * ((0.000319999992 * sf2c) - (0.000239999994 * sf35))));
-(sf24 += (sf28 * ((0.0759999976 * sf2c) - (0.0340000018 * sf2e))));
-(sf25 *= (1.0 - ((0.0799999982 * sf28) * sf35)));
+float sf30 = (smoothstep(13.0, 38.0, sf2d.x) * (1.0 - smoothstep(95.0, 126.0, sf2d.x)));
+float sf31 = (sf2d.x - 71.0);
+float sf32 = ((sf2d.y - 253.0) - ((0.00600000005 * sf31) * sf31));
+float sf33 = ((1.0 - smoothstep(2.0, 10.0, abs(sf32))) * sf30);
+float sf34 = ((sf2d.y - 274.0) - ((0.00999999978 * sf31) * sf31));
+float sf35 = ((1.0 - smoothstep(0.600000024, 3.20000005, abs(sf34))) * sf30);
+float sf36 = smoothstep(0.25, 4.0, abs(sf27));
+float sf37 = (sf2d.x - 109.0);
+float sf38 = (smoothstep(95.0, 114.0, sf2d.x) * (1.0 - smoothstep(119.0, 150.0, sf2d.x)));
+float sf39 = (sf2d.y - 296.0);
+float sf3a = (sf38 * (1.0 - smoothstep(0.400000006, 2.20000005, min(abs((sf39 - (0.439999998 * sf37))), abs(((sf39 + (0.239999995 * sf37)) + 5.0))))));
+float sf3b = ((((1.0 - smoothstep(1.0, 4.0, abs(((sf2d.x - 10.0) - ((sf2d.y - 239.0) * 0.159999996))))) * smoothstep(208.0, 237.0, sf2d.y)) * (1.0 - smoothstep(247.0, 266.0, sf2d.y))) * smoothstep(0.100000001, 2.0, (-sf27)));
+float sf3c = (((0.550000012 * sf35) + (sf3a * ((0.360000014 * sf28) + (0.639999986 * sf36)))) + (sf3b * 0.819999993));
+(sf2a += (sf2f * ((0.000319999992 * sf33) - (0.000239999994 * sf3c))));
+(sf2b += (sf2f * ((0.0759999976 * sf33) - (0.0340000018 * sf35))));
+(sf2c *= (1.0 - ((0.0799999982 * sf2f) * sf3c)));
 }
-float f_peli(in float2 sf38, in float sf39)
+float f_peli(in float2 sf3f, in float sf40)
 {
-float2 sf3a = floor(sf38);
-float2 sf3b = frac(sf38);
-float sf3c = {0.0};
-{ for(int sf3d = {-1}; (sf3d < 2); (sf3d++))
+float2 sf41 = floor(sf3f);
+float2 sf42 = frac(sf3f);
+float sf43 = {0.0};
+{ for(int sf44 = {-1}; (sf44 < 2); (sf44++))
 {
-{ for(int sf3e = {-1}; (sf3e < 1); (sf3e++))
+{ for(int sf45 = {-1}; (sf45 < 1); (sf45++))
 {
-float2 sf3f = vec2_ctor(float_ctor_int(sf3d), float_ctor_int(sf3e));
-float2 sf40 = (sf3a + sf3f);
-if ((f_caso((sf40 + 3.0)) > sf39))
+float2 sf46 = vec2_ctor(float_ctor_int(sf44), float_ctor_int(sf45));
+float2 sf47 = (sf41 + sf46);
+if ((f_caso((sf47 + 3.0)) > sf40))
 {
 continue;
 }
-float2 sf41 = ((sf3b - sf3f) - vec2_ctor(f_caso(sf40), (f_caso((sf40 + 17.0)) * 0.600000024)));
-float sf42 = sf41.y;
-bool s1394 = (sf42 < 0.0);
-if ((!s1394))
+float2 sf48 = ((sf42 - sf46) - vec2_ctor(f_caso(sf47), (f_caso((sf47 + 17.0)) * 0.600000024)));
+float sf49 = sf48.y;
+bool s139d = (sf49 < 0.0);
+if ((!s139d))
 {
-(s1394 = ((sf42 > 1.10000002) + false));
+(s139d = ((sf49 > 1.10000002) + false));
 }
-if (s1394)
-{
-continue;
-}
-float sf43 = ((f_caso((sf40 + 31.0)) - 0.5) * 0.899999976);
-(sf3c = (max(sf3c, smoothstep((0.100000001 * (1.14999998 - sf42)), (0.0299999993 * (1.14999998 - sf42)), abs((sf41.x - ((sf43 * sf42) * sf42))))) + 0.0));
-}
-}
-}
-}
-return sf3c;
-}
-float f_segmento(in float2 sf45, in float2 sf46, in float2 sf47)
-{
-float2 sf48 = (sf45 - sf46);
-float2 sf49 = (sf47 - sf46);
-return length((sf48 - (sf49 * clamp((dot(sf48, sf49) / dot(sf49, sf49)), 0.0, 1.0))));
-}
-float3 f_grana(in float2 sf4b)
-{
-float2 sf4c = ((sf4b * float2(0.800000012, 4.5999999)) + 0.129999995);
-float2 sf4d = ddx(sf4b);
-float2 sf4e = ddy(sf4b);
-float2 sf4f = abs(((frac(sf4c) * 2.0) - 1.0));
-float3 sf50 = (gl_texture2DArrayGrad(_upelli, vec3_ctor((0.0500000007 + (0.899999976 * sf4f.x)), (0.0199999996 + (0.129999995 * sf4f.y)), 0.0), (sf4d * float2(1.44000006, 1.20000005)), (sf4e * float2(1.44000006, 1.20000005))).xyz / float3(0.574999988, 0.272000015, 0.165999994));
-(sf4c = ((sf4b * float2(2.0999999, 11.0)) + 0.370000005));
-(sf4f = abs(((frac(sf4c) * 2.0) - 1.0)));
-float3 sf51 = (gl_texture2DArrayGrad(_upelli, vec3_ctor((0.0500000007 + (0.899999976 * sf4f.x)), (0.0199999996 + (0.129999995 * sf4f.y)), 1.0), (sf4d * float2(3.79999995, 2.9000001)), (sf4e * float2(3.79999995, 2.9000001))).xyz / float3(0.600000024, 0.275000006, 0.165000007));
-return (lerp(float3(1.0, 1.0, 1.0), clamp(sf50, 0.550000012, 1.5), 0.620000005) * lerp(float3(1.0, 1.0, 1.0), clamp(sf51, 0.550000012, 1.5), 0.419999987));
-}
-void f_stoffaBagno(inout float3 sf53, in float sf54)
-{
-float3 sf55 = _uvRest;
-float sf56 = (_uvUvp.x * 0.0500000007);
-float4 sf58 = f_grezza(50.0);
-float3 sf59 = f_lin_float4(sf58);
-float3 sf5a = f_lin_float4(f_grezza(51.0));
-bool s1395 = (sf55.y > 1.33500004);
-if ((!s1395))
-{
-bool s1396 = (sf55.z < 0.0);
-if (s1396)
-{
-(s1396 = (sf55.y > 1.26400006));
-}
-(s1395 = s1396);
-}
-bool sf5b = s1395;
-if (sf5b)
-{
-(sf56 = min(sf56, 0.00300000003));
-}
-float s1397 = {0};
-if ((sf55.y < 1.10000002))
-{
-(s1397 = (atan_emu(sf55.x, sf55.z) * 0.150000006));
-}
-else
-{
-(s1397 = (atan_emu(sf55.x, sf55.z) * 0.135000005));
-}
-float sf5c = s1397;
-float sf5d = (sf55.y + (0.00109999999 * sin(((sf55.x * 60.0) + 1.0))));
-float sf5e = (max(fwidth(sf5c), fwidth(sf5d)) * 1000.0);
-float sf5f = ((abs((frac((sf5d / 0.0209999997)) - 0.5)) * 0.0209999997) - 0.00524999993);
-float sf60 = max(fwidth(sf5d), 0.000199999995);
-float s1398 = {0};
-if (sf5b)
-{
-(s1398 = 0.0);
-}
-else
-{
-(s1398 = 1.0);
-}
-float sf61 = ((smoothstep((-sf60), sf60, sf5f) * step(0.5, sf58.w)) * s1398);
-(sf53 = lerp(sf59, sf5a, sf61));
-float sf62 = (1.0 - smoothstep(0.349999994, 1.10000002, sf5e));
-float sf63 = ((sin(((sf5c * 6283.0) / 1.14999998)) * 0.5) + 0.5);
-float sf64 = ((sin((((sf5d * 6283.0) / 0.899999976) + (3.1400001 * step(0.5, frac(((sf5c * 1000.0) / 1.14999998)))))) * 0.5) + 0.5);
-(sf53 *= lerp(0.930000007, ((0.839999974 + (0.119999997 * sf63)) + (0.0500000007 * sf64)), sf62));
-(sca1 += (((sf63 * 9.99999975e-05) + (sf64 * 3.9999999e-05)) * sf62));
-float sf65 = max(fwidth(sf56), 0.000119999997);
-float s1399 = {0};
-if (sf5b)
-{
-(s1399 = 0.0);
-}
-else
-{
-(s1399 = 1.0);
-}
-float sf66 = (smoothstep((0.00680000009 + sf65), (0.00680000009 - sf65), sf56) * s1399);
-(sf53 = lerp(sf53, (sf59 * 0.939999998), sf66));
-float s139a = {0};
-if (sf5b)
-{
-(s139a = 0.0);
-}
-else
-{
-(s139a = 1.0);
-}
-(sca1 += ((0.000500000024 * smoothstep(0.00700000022, 0.00579999993, sf56)) * s139a));
-float sf67 = (1.0 - smoothstep(0.000199999995, 0.000699999975, fwidth(sf56)));
-float sf68 = (step(0.319999993, frac((((sf5c + sf5d) * 1000.0) / 2.5999999))) * sf67);
-if ((!sf5b))
-{
-float sf69 = smoothstep(0.000380000012, 0.000180000003, abs((sf56 - 0.00520000001)));
-float sf6a = smoothstep(0.000380000012, 0.000180000003, abs((sf56 - 0.00359999994)));
-(sf53 = lerp(sf53, min(float3(1.0, 1.0, 1.0), ((sf59 * 1.25) + 0.0299999993)), ((max(sf69, sf6a) * sf68) * 0.800000012)));
-(sca1 -= ((max(sf69, sf6a) * 0.000159999996) * sf67));
-(sf53 *= (1.0 - (0.280000001 * smoothstep(0.000899999985, 0.0, abs((sf56 - 0.00700000022))))));
-}
-float s139b = {0};
-if (sf5b)
-{
-(s139b = 0.0);
-}
-else
-{
-(s139b = 1.0);
-}
-float sf6b = (((f_onde(vec2_ctor((sf5c * 34.0), (sf5d * 120.0))) - 0.5) * smoothstep(0.0299999993, 0.00800000038, sf56)) * s139b);
-(sca1 += (sf6b * 0.000699999975));
-(sf53 *= (1.0 + (sf6b * 0.100000001)));
-float4 sf6c = f_grezza(54.0);
-(sc9c = lerp(0.620000005, 0.400000006, sf6c.x));
-(sf53 *= (1.0 - (0.159999996 * sf6c.x)));
-(sc9e = 1.0);
-(sc9b = 1.0);
-(sc9f = 0.119999997);
-}
-void f_pelleNuda(inout float3 sf6e, in float sf6f)
-{
-if ((_uvChi.x > 0.5))
-{
-f_stoffaBagno(sf6e, sf6f);
-return;
-}
-float4 sf70 = f_grezza(54.0);
-bool sf71 = (sf70.w > 0.5);
-float3 sf72 = _uvRest;
-float sf73 = abs(sf72.x);
-float sf74 = (1.0 - smoothstep(3.0, 7.0, sf6f));
-float s139c = {0};
-if ((sf72.x < 0.0))
-{
-(s139c = -1.0);
-}
-else
-{
-(s139c = 1.0);
-}
-float sf75 = s139c;
-bool s139d = ((sf73 - (max(0.0, (sf72.y - 1.39999998)) * 0.5)) > 0.200000003);
 if (s139d)
 {
-(s139d = (sf72.y > 0.949999988));
+continue;
 }
-bool sf76 = s139d;
-float3 sf77 = (vec3_ctor(sf73, sf72.y, sf72.z) - float3(0.2104, 1.42809999, -0.0253999997));
-float3 sf78 = (vec3_ctor(sf73, sf72.y, sf72.z) - float3(0.416200012, 1.2299, -0.0192000009));
-float3 sf79 = {0.720000029, -0.693000019, 0.0219999999};
-float3 sf7a = {0.633000016, -0.680000007, 0.370000005};
-float sf7b = min(0.28580001, dot(sf77, sf79));
-float sf7c = max(0.0, dot(sf78, sf7a));
-float3 sf7d = (sf77 - (sf79 * sf7b));
-(sf78 -= (sf7a * sf7c));
-if ((dot(sf78, sf78) < dot(sf7d, sf7d)))
-{
-(sf7d = sf78);
-(sf7b = (0.28580001 + sf7c));
+float sf4a = ((f_caso((sf47 + 31.0)) - 0.5) * 0.899999976);
+(sf43 = (max(sf43, smoothstep((0.100000001 * (1.14999998 - sf49)), (0.0299999993 * (1.14999998 - sf49)), abs((sf48.x - ((sf4a * sf49) * sf49))))) + 0.0));
 }
-float sf7e = atan_emu(dot(sf7d, float3(0.711000025, 0.703000009, 0.0)), sf7d.z);
-float2 s139e = {0, 0};
-if (sf76)
-{
-(s139e = vec2_ctor((sf7e * 0.0450000018), sf7b));
 }
-else
-{
-float2 s139f = {0, 0};
-if ((sf72.y < 0.800000012))
-{
-(s139f = vec2_ctor((atan_emu((sf73 - 0.100000001), sf72.z) * 0.0599999987), sf72.y));
 }
-else
+}
+return sf43;
+}
+float f_segmento(in float2 sf4c, in float2 sf4d, in float2 sf4e)
 {
-(s139f = vec2_ctor((atan_emu(sf72.x, sf72.z) * 0.159999996), sf72.y));
+float2 sf4f = (sf4c - sf4d);
+float2 sf50 = (sf4e - sf4d);
+return length((sf4f - (sf50 * clamp((dot(sf4f, sf50) / dot(sf50, sf50)), 0.0, 1.0))));
+}
+float3 f_grana(in float2 sf52)
+{
+float2 sf53 = ((sf52 * float2(0.800000012, 4.5999999)) + 0.129999995);
+float2 sf54 = ddx(sf52);
+float2 sf55 = ddy(sf52);
+float2 sf56 = abs(((frac(sf53) * 2.0) - 1.0));
+float3 sf57 = (gl_texture2DArrayGrad(_upelli, vec3_ctor((0.0500000007 + (0.899999976 * sf56.x)), (0.0199999996 + (0.129999995 * sf56.y)), 0.0), (sf54 * float2(1.44000006, 1.20000005)), (sf55 * float2(1.44000006, 1.20000005))).xyz / float3(0.574999988, 0.272000015, 0.165999994));
+(sf53 = ((sf52 * float2(2.0999999, 11.0)) + 0.370000005));
+(sf56 = abs(((frac(sf53) * 2.0) - 1.0)));
+float3 sf58 = (gl_texture2DArrayGrad(_upelli, vec3_ctor((0.0500000007 + (0.899999976 * sf56.x)), (0.0199999996 + (0.129999995 * sf56.y)), 1.0), (sf54 * float2(3.79999995, 2.9000001)), (sf55 * float2(3.79999995, 2.9000001))).xyz / float3(0.600000024, 0.275000006, 0.165000007));
+return (lerp(float3(1.0, 1.0, 1.0), clamp(sf57, 0.550000012, 1.5), 0.620000005) * lerp(float3(1.0, 1.0, 1.0), clamp(sf58, 0.550000012, 1.5), 0.419999987));
+}
+void f_stoffaBagno(inout float3 sf5a, in float sf5b)
+{
+float3 sf5c = _uvRest;
+float sf5d = (_uvUvp.x * 0.0500000007);
+float4 sf5f = f_grezza(50.0);
+float3 sf60 = f_lin_float4(sf5f);
+float3 sf61 = f_lin_float4(f_grezza(51.0));
+bool s139e = (sf5c.y > 1.33500004);
+if ((!s139e))
+{
+bool s139f = (sf5c.z < 0.0);
+if (s139f)
+{
+(s139f = (sf5c.y > 1.26400006));
 }
 (s139e = s139f);
 }
-float2 sf7f = s139e;
-float s13a0 = {0};
-if (sf76)
+bool sf62 = s139e;
+if (sf62)
 {
-(s13a0 = smoothstep(0.547999978, 0.469999999, sf7b));
+(sf5d = min(sf5d, 0.00300000003));
+}
+float s13a0 = {0};
+if ((sf5c.y < 1.10000002))
+{
+(s13a0 = (atan_emu(sf5c.x, sf5c.z) * 0.150000006));
 }
 else
 {
-(s13a0 = 1.0);
+(s13a0 = (atan_emu(sf5c.x, sf5c.z) * 0.135000005));
 }
+float sf63 = s13a0;
+float sf64 = (sf5c.y + (0.00109999999 * sin(((sf5c.x * 60.0) + 1.0))));
+float sf65 = (max(fwidth(sf63), fwidth(sf64)) * 1000.0);
+float sf66 = ((abs((frac((sf64 / 0.0209999997)) - 0.5)) * 0.0209999997) - 0.00524999993);
+float sf67 = max(fwidth(sf64), 0.000199999995);
 float s13a1 = {0};
-bool s13a2 = (sf72.y > 1.39999998);
-if (s13a2)
+if (sf62)
 {
-(s13a2 = (!sf76));
-}
-if (s13a2)
-{
-(s13a1 = smoothstep(0.0, 0.0350000001, ((1.49300003 + (max(0.0, (0.064000003 - sf72.z)) * 0.340000004)) - sf72.y)));
+(s13a1 = 0.0);
 }
 else
 {
 (s13a1 = 1.0);
 }
-float sf80 = (s13a0 * s13a1);
-float3 sf81 = sf6e;
-float sf82 = f_onde(((sf72.xy * 21.0) + (sf72.z * 17.0)));
-float sf83 = f_onde(((sf7f * 260.0) + 3.0));
-float sf84 = (f_onde(((sf72.xy * 95.0) + (sf72.z * 60.0))) - 0.5);
-(sf6e *= (1.0 + (sf84 * float3(0.0500000007, 0.109999999, 0.109999999))));
-(sf6e *= lerp(float3(1.01999998, 0.949999988, 0.930000007), float3(0.99000001, 1.03999996, 1.03999996), sf82));
-(sf6e *= (0.985000014 + (0.0299999993 * sf83)));
-float sf85 = {0.0};
-if (sf76)
+float sf68 = ((smoothstep((-sf67), sf67, sf66) * step(0.5, sf5f.w)) * s13a1);
+(sf5a = lerp(sf60, sf61, sf68));
+float sf69 = (1.0 - smoothstep(0.349999994, 1.10000002, sf65));
+float sf6a = ((sin(((sf63 * 6283.0) / 1.14999998)) * 0.5) + 0.5);
+float sf6b = ((sin((((sf64 * 6283.0) / 0.899999976) + (3.1400001 * step(0.5, frac(((sf63 * 1000.0) / 1.14999998)))))) * 0.5) + 0.5);
+(sf5a *= lerp(0.930000007, ((0.839999974 + (0.119999997 * sf6a)) + (0.0500000007 * sf6b)), sf69));
+(sca1 += (((sf6a * 9.99999975e-05) + (sf6b * 3.9999999e-05)) * sf69));
+float sf6c = max(fwidth(sf5d), 0.000119999997);
+float s13a2 = {0};
+if (sf62)
 {
-float s148c = (((sf7b - 0.287999988) + (0.0199999996 * (sf82 - 0.5))) / 0.0260000005);
-(sf85 = (((0.800000012 * exp((-(s148c * s148c)))) * smoothstep(-0.200000003, -0.949999988, cos(sf7e))) + (0.400000006 * smoothstep(0.460000008, 0.540000021, sf7b))));
+(s13a2 = 0.0);
 }
 else
 {
-if ((sf72.y < 0.800000012))
-{
-float s148d = ((sf72.y - 0.5) / 0.0350000001);
-(sf85 = (exp((-(s148d * s148d))) * smoothstep(0.0, 0.0599999987, sf72.z)));
+(s13a2 = 1.0);
 }
-else
-{
-float s148e = ((sf72.y - 1.44000006) / 0.0350000001);
-(sf85 = (((0.550000012 * exp((-(s148e * s148e)))) * smoothstep(0.0, 0.0500000007, sf72.z)) + ((0.400000006 * smoothstep(0.129999995, 0.189999998, sf73)) * smoothstep(1.39999998, 1.46000004, sf72.y))));
-}
-}
-(sf6e = lerp(sf6e, (sf6e * float3(1.05999994, 0.75999999, 0.720000029)), (clamp((sf85 * sf80), 0.0, 1.0) * 0.550000012)));
-{
-float sf86 = (smoothstep(0.170000002, 0.25, (sf73 - (max(0.0, (sf72.y - 1.39999998)) * 0.5))) * smoothstep(0.959999979, 1.01999998, sf72.y));
-float sf87 = lerp(sf72.x, (sf75 * (sf73 - 0.100000001)), smoothstep(0.879999995, 0.720000029, sf72.y));
-float sf88 = smoothstep(0.349999994, 0.649999976, (abs(sf72.z) / ((abs(sf72.z) + (abs(sf87) * 0.75)) + 9.99999975e-05)));
-float sf89 = dot(sf7d, float3(0.711000025, 0.703000009, 0.0));
-float sf8a = smoothstep(0.349999994, 0.649999976, (abs(sf89) / ((abs(sf89) + abs(sf7d.z)) + 9.99999975e-05)));
-float3 sf8b = {1.0, 1.0, 1.0};
-if ((sf86 < 0.995000005))
-{
-(sf8b = lerp(f_grana(vec2_ctor(((sf72.z * 1.01999998) + 3.0), sf72.y)), f_grana(vec2_ctor(sf72.x, sf72.y)), sf88));
-}
-if ((sf86 > 0.00499999989))
-{
-(sf8b = lerp(sf8b, lerp(f_grana(vec2_ctor((sf89 + 1.70000005), sf7b)), f_grana(vec2_ctor((sf7d.z + 0.600000024), sf7b)), sf8a), sf86));
-}
-{
-float3 sf8c = cross(ddx(sf72), ddy(sf72));
-float sf8d = (smoothstep(0.620000005, 0.860000014, (abs(sf8c.y) / max(length(sf8c), 9.99999972e-10))) * step(1.36000001, sf72.y));
-if ((sf8d > 0.00999999978))
-{
-(sf8b = lerp(sf8b, f_grana(vec2_ctor((sf72.x + 5.0), sf72.z)), sf8d));
-}
-}
-(sf6e *= lerp(float3(1.0, 1.0, 1.0), sf8b, sf80));
-}
+float sf6d = (smoothstep((0.00680000009 + sf6c), (0.00680000009 - sf6c), sf5d) * s13a2);
+(sf5a = lerp(sf5a, (sf60 * 0.939999998), sf6d));
 float s13a3 = {0};
-if ((_uvCav > -5.0))
-{
-(s13a3 = _uvCav);
-}
-else
+if (sf62)
 {
 (s13a3 = 0.0);
 }
-float sf8e = (s13a3 * sf80);
-(sc9e = (1.0 - (0.300000012 * smoothstep(0.0, 0.899999976, sf8e))));
-(sf6e = lerp(sf6e, (sf6e * float3(0.939999998, 0.800000012, 0.769999981)), (smoothstep(0.0500000007, 0.899999976, sf8e) * 0.5)));
-(sc9c = (0.560000002 + (0.0799999982 * sf82)));
-bool s13a5 = (!sf76);
-if (s13a5)
+else
 {
-(s13a5 = (sf72.y > 0.949999988));
+(s13a3 = 1.0);
 }
-bool s13a4 = s13a5;
-if (s13a4)
+(sca1 += ((0.000500000024 * smoothstep(0.00700000022, 0.00579999993, sf5d)) * s13a3));
+float sf6e = (1.0 - smoothstep(0.000199999995, 0.000699999975, fwidth(sf5d)));
+float sf6f = (step(0.319999993, frac((((sf63 + sf64) * 1000.0) / 2.5999999))) * sf6e);
+if ((!sf62))
 {
-(s13a4 = (sf72.z > 0.0));
+float sf70 = smoothstep(0.000380000012, 0.000180000003, abs((sf5d - 0.00520000001)));
+float sf71 = smoothstep(0.000380000012, 0.000180000003, abs((sf5d - 0.00359999994)));
+(sf5a = lerp(sf5a, min(float3(1.0, 1.0, 1.0), ((sf60 * 1.25) + 0.0299999993)), ((max(sf70, sf71) * sf6f) * 0.800000012)));
+(sca1 -= ((max(sf70, sf71) * 0.000159999996) * sf6e));
+(sf5a *= (1.0 - (0.280000001 * smoothstep(0.000899999985, 0.0, abs((sf5d - 0.00700000022))))));
 }
-bool sf8f = s13a4;
-if (sf8f)
+float s13a4 = {0};
+if (sf62)
 {
-float2 sf90 = vec2_ctor(sf72.x, (sf72.y - 1.06200004));
-float sf91 = length((sf90 * float2(1.25, 0.800000012)));
-float sf92 = (smoothstep(0.00850000046, 0.00200000009, length(((sf90 - float2(0.0, 0.00219999999)) * float2(1.04999995, 1.35000002)))) * smoothstep(0.00899999961, 0.00600000005, sf91));
-(sca1 -= (0.00340000005 * smoothstep(0.00949999969, 0.00200000009, sf91)));
-(sca1 += ((0.00079999998 * smoothstep(0.00600000005, 0.0, abs((sf91 - 0.0104999999)))) * step(1.06200004, sf72.y)));
-(sf6e *= lerp(float3(1.0, 1.0, 1.0), float3(0.74000001, 0.600000024, 0.560000002), (sf92 * 0.800000012)));
-(sc9e *= (1.0 - (0.449999988 * sf92)));
+(s13a4 = 0.0);
 }
-bool s13a6 = (sf8f && sf71);
+else
+{
+(s13a4 = 1.0);
+}
+float sf72 = (((f_onde(vec2_ctor((sf63 * 34.0), (sf64 * 120.0))) - 0.5) * smoothstep(0.0299999993, 0.00800000038, sf5d)) * s13a4);
+(sca1 += (sf72 * 0.000699999975));
+(sf5a *= (1.0 + (sf72 * 0.100000001)));
+float4 sf73 = f_grezza(54.0);
+(sc9c = lerp(0.620000005, 0.400000006, sf73.x));
+(sf5a *= (1.0 - (0.159999996 * sf73.x)));
+(sc9e = 1.0);
+(sc9b = 1.0);
+(sc9f = 0.119999997);
+}
+void f_pelleNuda(inout float3 sf75, in float sf76)
+{
+if ((_uvChi.x > 0.5))
+{
+f_stoffaBagno(sf75, sf76);
+return;
+}
+float4 sf77 = f_grezza(54.0);
+bool sf78 = (sf77.w > 0.5);
+float3 sf79 = _uvRest;
+float sf7a = abs(sf79.x);
+float sf7b = (1.0 - smoothstep(3.0, 7.0, sf76));
+float s13a5 = {0};
+if ((sf79.x < 0.0))
+{
+(s13a5 = -1.0);
+}
+else
+{
+(s13a5 = 1.0);
+}
+float sf7c = s13a5;
+bool s13a6 = ((sf7a - (max(0.0, (sf79.y - 1.39999998)) * 0.5)) > 0.200000003);
 if (s13a6)
 {
-(s13a6 = (sf70.y < 0.5));
+(s13a6 = (sf79.y > 0.949999988));
 }
-if (s13a6)
+bool sf7d = s13a6;
+float3 sf7e = (vec3_ctor(sf7a, sf79.y, sf79.z) - float3(0.2104, 1.42809999, -0.0253999997));
+float3 sf7f = (vec3_ctor(sf7a, sf79.y, sf79.z) - float3(0.416200012, 1.2299, -0.0192000009));
+float3 sf80 = {0.720000029, -0.693000019, 0.0219999999};
+float3 sf81 = {0.633000016, -0.680000007, 0.370000005};
+float sf82 = min(0.28580001, dot(sf7e, sf80));
+float sf83 = max(0.0, dot(sf7f, sf81));
+float3 sf84 = (sf7e - (sf80 * sf82));
+(sf7f -= (sf81 * sf83));
+if ((dot(sf7f, sf7f) < dot(sf84, sf84)))
 {
-float sf93 = length(vec2_ctor((sf73 - 0.0979999974), (sf72.y - 1.29299998)));
-float sf94 = (sf93 + (0.00159999996 * (f_onde((sf72.xy * 900.0)) - 0.5)));
-(sf6e = lerp(sf6e, (sf6e * float3(0.720000029, 0.5, 0.479999989)), (smoothstep(0.0125000002, 0.00949999969, sf94) * 0.800000012)));
-(sca1 += (0.00219999999 * smoothstep(0.00419999985, 0.00179999997, sf93)));
+(sf84 = sf7f);
+(sf82 = (0.28580001 + sf83));
 }
-if ((sf74 > 0.00999999978))
+float sf85 = atan_emu(dot(sf84, float3(0.711000025, 0.703000009, 0.0)), sf84.z);
+float2 s13a7 = {0, 0};
+if (sf7d)
 {
-float2 sf95 = (sf7f * 1150.0);
-float sf96 = (1.0 - smoothstep(0.349999994, 1.0, max(fwidth(sf95.x), fwidth(sf95.y))));
-if ((sf96 > 0.00999999978))
-{
-float2 sf97 = floor(sf95);
-float2 sf98 = ((frac(sf95) - 0.5) - ((vec2_ctor(f_caso(sf97), f_caso((sf97 + 5.0))) - 0.5) * 0.600000024));
-float sf99 = (smoothstep(0.360000014, 0.0500000007, length(sf98)) * (0.300000012 + (0.699999988 * f_caso((sf97 + 11.0)))));
-(sca1 -= ((sf99 * 4.99999987e-05) * sf96));
-(sf6e *= (1.0 - ((0.100000001 * sf99) * sf96)));
-(sca1 += (((f_onde((sf7f * 1900.0)) - 0.5) * 5.99999985e-05) * sf96));
-}
-{
-float2 sf9a = (sf7f * 62.0);
-float2 sf9b = floor(sf9a);
-float2 sf9c = ((frac(sf9a) - 0.5) - ((vec2_ctor(f_caso((sf9b + 2.0)), f_caso((sf9b + 8.0))) - 0.5) * 0.699999988));
-float sf9d = (step(0.930000007, f_caso((sf9b + 41.0))) * smoothstep(0.100000001, 0.0500000007, (length(sf9c) * (1.20000005 + f_caso((sf9b + 4.0))))));
-(sf6e = lerp(sf6e, (sf6e * float3(0.419999987, 0.300000012, 0.25999999)), (((sf9d * sf74) * 0.800000012) * (1.0 - smoothstep(0.25, 0.699999988, (fwidth(sf9a.x) * 4.0))))));
-float2 sf9e = (sf7f * 210.0);
-float2 sf9f = floor(sf9e);
-float2 sfa0 = ((frac(sf9e) - 0.5) - ((vec2_ctor(f_caso((sf9f + 2.0)), f_caso((sf9f + 8.0))) - 0.5) * 0.600000024));
-float s13a7 = {0};
-bool s13a8 = sf76;
-if ((!s13a8))
-{
-(s13a8 = (sf72.y > 1.29999995));
-}
-if (s13a8)
-{
-(s13a7 = 1.0);
+(s13a7 = vec2_ctor((sf85 * 0.0450000018), sf82));
 }
 else
 {
-(s13a7 = 0.200000003);
-}
-float sfa1 = (((step(0.800000012, f_caso((sf9f + 23.0))) * smoothstep(0.219999999, 0.0799999982, length(sfa0))) * smoothstep(0.5, 0.75, f_onde(((sf72.xy * 13.0) + 4.0)))) * s13a7);
-(sf6e = lerp(sf6e, (sf6e * float3(0.779999971, 0.600000024, 0.519999981)), ((sfa1 * sf74) * 0.550000012)));
-}
-bool s13a9 = sf71;
-if (s13a9)
+float2 s13a8 = {0, 0};
+if ((sf79.y < 0.800000012))
 {
-(s13a9 = (sf70.z > 0.0199999996));
-}
-if (s13a9)
-{
-float sfa2 = {0.0};
-float2 sfa3 = sf7f;
-if (sf76)
-{
-(sfa2 = ((smoothstep(0.239999995, 0.360000014, sf7b) * (0.550000012 + (0.449999988 * cos((sf7e - 0.800000012))))) * 0.800000012));
-(sfa3 = vec2_ctor((sf7f.x + (sf7f.y * 0.349999994)), sf7f.y));
+(s13a8 = vec2_ctor((atan_emu((sf7a - 0.100000001), sf79.z) * 0.0599999987), sf79.y));
 }
 else
 {
-if ((sf72.y < 0.800000012))
+(s13a8 = vec2_ctor((atan_emu(sf79.x, sf79.z) * 0.159999996), sf79.y));
+}
+(s13a7 = s13a8);
+}
+float2 sf86 = s13a7;
+float s13a9 = {0};
+if (sf7d)
 {
-(sfa2 = (0.800000012 * smoothstep(0.800000012, 0.660000026, sf72.y)));
-(sfa3 = vec2_ctor(((sf7f.x + (0.00999999978 * f_onde((sf72.xy * 38.0)))) + ((sf7f.y * 0.219999999) * sf75)), ((-sf7f.y) * 1.25)));
+(s13a9 = smoothstep(0.547999978, 0.469999999, sf82));
 }
 else
 {
-if ((sf72.z > 0.0))
-{
-float s148f = ((sf72.y - 1.32500005) / 0.0500000007);
-(sfa2 = (((exp((-(s148f * s148f))) * smoothstep(0.135000005, 0.0299999993, sf73)) + ((0.899999976 * smoothstep(0.0240000002, 0.00600000005, sf73)) * smoothstep(1.24000001, 1.14999998, sf72.y))) + ((0.400000006 * smoothstep(0.0500000007, 0.00999999978, sf73)) * smoothstep(1.05999994, 0.99000001, sf72.y))));
-(sfa3 = vec2_ctor(((sf7f.x * 1.0) + ((sf75 * (sf72.y - 1.33000004)) * 0.5)), (-sf72.y)));
+(s13a9 = 1.0);
 }
-}
-}
-(sfa2 *= sf70.z);
-float2 sfa4 = (sfa3 * float2(560.0, 105.0));
-float sfa5 = (1.0 - smoothstep(0.219999999, 0.649999976, fwidth(sfa4.x)));
-float sfa6 = max(f_peli(sfa4, (sfa2 * 0.850000024)), f_peli(((sfa4 * 1.23000002) + 40.0), (sfa2 * 0.600000024)));
-float3 sfa7 = (f_tinta(5.0).xyz * 0.550000012);
 float s13aa = {0};
-if ((sf72.y < 0.800000012))
-{
-(s13aa = 0.400000006);
-}
-else
-{
-(s13aa = 0.519999981);
-}
-(sf6e = lerp(sf6e, sfa7, (((sfa6 * s13aa) * sfa5) * sf74)));
-(sf6e = lerp(sf6e, lerp(sfa7, sf6e, 0.550000012), ((sfa2 * 0.159999996) * smoothstep(1.39999998, 3.0, sf6f))));
-(sca1 += ((sfa6 * 9.99999975e-05) * sfa5));
-(sc9c += ((0.100000001 * sfa6) * sfa5));
-}
-}
-if (sf76)
-{
-(sf6e = lerp(sf81, sf6e, sf80));
-(sc9c = lerp(0.550000012, sc9c, sf80));
-(sc9e = lerp(1.0, sc9e, sf80));
-(sca1 *= sf80);
-}
-bool s13ac = sf71;
-if (s13ac)
-{
-(s13ac = (sf70.y > 0.5));
-}
-bool s13ab = s13ac;
+bool s13ab = (sf79.y > 1.39999998);
 if (s13ab)
 {
-(s13ab = (!sf76));
+(s13ab = (!sf7d));
 }
 if (s13ab)
 {
-float sfa8 = {1.0};
-float sfa9 = smoothstep(-0.0299999993, 0.0299999993, sf72.z);
-float2 sfaa = vec2_ctor(sf73, sf72.y);
-if ((sf72.z > 0.0))
-{
-float sfab = max(max(((1.20200002 + (0.0260000005 * smoothstep(0.115000002, 0.150000006, sf73))) - sf72.y), (sf72.y - ((1.34200001 - (0.0299999993 * smoothstep(0.0549999997, 0.0, sf73))) - (0.419999987 * max(0.0, (sf73 - 0.109999999)))))), -1.0);
-(sfa8 = lerp(max((1.22599995 - sf72.y), (sf72.y - 1.26199996)), sfab, ((sfa9 * 2.0) - 1.0)));
+(s13aa = smoothstep(0.0, 0.0350000001, ((1.49300003 + (max(0.0, (0.064000003 - sf79.z)) * 0.340000004)) - sf79.y)));
 }
 else
 {
-(sfa8 = max((1.22599995 - sf72.y), (sf72.y - 1.26199996)));
+(s13aa = 1.0);
 }
-bool s13ad = (sf72.y > 1.25999999);
-if (s13ad)
+float sf87 = (s13a9 * s13aa);
+float3 sf88 = sf75;
+float sf89 = f_onde(((sf79.xy * 21.0) + (sf79.z * 17.0)));
+float sf8a = f_onde(((sf86 * 260.0) + 3.0));
+float sf8b = (f_onde(((sf79.xy * 95.0) + (sf79.z * 60.0))) - 0.5);
+(sf75 *= (1.0 + (sf8b * float3(0.0500000007, 0.109999999, 0.109999999))));
+(sf75 *= lerp(float3(1.01999998, 0.949999988, 0.930000007), float3(0.99000001, 1.03999996, 1.03999996), sf89));
+(sf75 *= (0.985000014 + (0.0299999993 * sf8a)));
+float sf8c = {0.0};
+if (sf7d)
 {
-(s13ad = (_uvCav < -5.0));
-}
-if (s13ad)
-{
-float2 s13ae = {0, 0};
-if ((sf72.z > 0.0))
-{
-(s13ae = float2(0.0979999974, 1.32500005));
+float s1495 = (((sf82 - 0.287999988) + (0.0199999996 * (sf89 - 0.5))) / 0.0260000005);
+(sf8c = (((0.800000012 * exp((-(s1495 * s1495)))) * smoothstep(-0.200000003, -0.949999988, cos(sf85))) + (0.400000006 * smoothstep(0.460000008, 0.540000021, sf82))));
 }
 else
 {
-(s13ae = float2(0.100000001, 1.26199996));
+if ((sf79.y < 0.800000012))
+{
+float s1496 = ((sf79.y - 0.5) / 0.0350000001);
+(sf8c = (exp((-(s1496 * s1496))) * smoothstep(0.0, 0.0599999987, sf79.z)));
 }
-(sfa8 = min(sfa8, (f_segmento(sfaa, s13ae, float2(0.122000001, 1.53999996)) - 0.00549999997)));
+else
+{
+float s1497 = ((sf79.y - 1.44000006) / 0.0350000001);
+(sf8c = (((0.550000012 * exp((-(s1497 * s1497)))) * smoothstep(0.0, 0.0500000007, sf79.z)) + ((0.400000006 * smoothstep(0.129999995, 0.189999998, sf7a)) * smoothstep(1.39999998, 1.46000004, sf79.y))));
 }
-(sfa9 = smoothstep(-0.075000003, 0.075000003, sf72.z));
-float sfac = max(((sf72.y - 0.967999995) + (0.00999999978 * smoothstep(0.119999997, 0.0, sf73))), ((lerp(0.791000009, 0.799000025, sfa9) + (lerp(0.620000005, 0.720000029, sfa9) * max(0.0, (sf73 - 0.0299999993)))) - sf72.y));
-(sfa8 = min(sfa8, sfac));
+}
+(sf75 = lerp(sf75, (sf75 * float3(1.05999994, 0.75999999, 0.720000029)), (clamp((sf8c * sf87), 0.0, 1.0) * 0.550000012)));
+{
+float sf8d = (smoothstep(0.170000002, 0.25, (sf7a - (max(0.0, (sf79.y - 1.39999998)) * 0.5))) * smoothstep(0.959999979, 1.01999998, sf79.y));
+float sf8e = lerp(sf79.x, (sf7c * (sf7a - 0.100000001)), smoothstep(0.879999995, 0.720000029, sf79.y));
+float sf8f = smoothstep(0.349999994, 0.649999976, (abs(sf79.z) / ((abs(sf79.z) + (abs(sf8e) * 0.75)) + 9.99999975e-05)));
+float sf90 = dot(sf84, float3(0.711000025, 0.703000009, 0.0));
+float sf91 = smoothstep(0.349999994, 0.649999976, (abs(sf90) / ((abs(sf90) + abs(sf84.z)) + 9.99999975e-05)));
+float3 sf92 = {1.0, 1.0, 1.0};
+if ((sf8d < 0.995000005))
+{
+(sf92 = lerp(f_grana(vec2_ctor(((sf79.z * 1.01999998) + 3.0), sf79.y)), f_grana(vec2_ctor(sf79.x, sf79.y)), sf8f));
+}
+if ((sf8d > 0.00499999989))
+{
+(sf92 = lerp(sf92, lerp(f_grana(vec2_ctor((sf90 + 1.70000005), sf82)), f_grana(vec2_ctor((sf84.z + 0.600000024), sf82)), sf91), sf8d));
+}
+{
+float3 sf93 = cross(ddx(sf79), ddy(sf79));
+float sf94 = (smoothstep(0.620000005, 0.860000014, (abs(sf93.y) / max(length(sf93), 9.99999972e-10))) * step(1.36000001, sf79.y));
+if ((sf94 > 0.00999999978))
+{
+(sf92 = lerp(sf92, f_grana(vec2_ctor((sf79.x + 5.0), sf79.z)), sf94));
+}
+}
+(sf75 *= lerp(float3(1.0, 1.0, 1.0), sf92, sf87));
+}
+float s13ac = {0};
 if ((_uvCav > -5.0))
 {
-(sf6e *= (1.0 - (0.300000012 * smoothstep(0.00600000005, 0.0, sfa8))));
-(sfa8 += 0.00700000022);
+(s13ac = _uvCav);
 }
-float sfad = max(fwidth(sfa8), 0.000250000012);
-float sfae = smoothstep(sfad, (-sfad), sfa8);
-float4 sfaf = f_grezza(50.0);
-float3 sfb0 = f_lin_float4(sfaf);
-float3 sfb1 = f_lin_float4(f_grezza(51.0));
-float3 sfb2 = lerp(sfb0, sfb1, (smoothstep(-0.0299999993, 0.0299999993, (sin(((sf72.x + sf72.y) * 138.0)) * 0.5)) * step(0.5, sfaf.w)));
-float sfb3 = (1.0 - smoothstep(0.300000012, 1.20000005, (fwidth(sf7f.x) * 1000.0)));
-float sfb4 = ((sin((sf7f.x * 5200.0)) * 0.5) + 0.5);
-(sfb2 *= (0.899999976 + ((0.100000001 * sfb4) * sfb3)));
-float sfb5 = smoothstep(-0.00499999989, -0.00419999985, sfa8);
-float sfb6 = (smoothstep(0.000600000028, 0.000199999995, abs((sfa8 + 0.0046000001))) * step(0.300000012, frac(((sf7f.x + sf7f.y) * 330.0))));
-(sfb2 = lerp(sfb2, (sfb0 * 0.860000014), sfb5));
-(sfb2 *= (1.0 - ((0.300000012 * sfb6) * sfb3)));
-(sf6e *= (1.0 - ((0.219999999 * smoothstep(0.00449999981, 0.0, sfa8)) * (1.0 - sfae))));
-(sf6e = lerp(sf6e, sfb2, sfae));
-(sc9c = lerp(sc9c, 0.550000012, sfae));
-(sca1 = lerp(sca1, ((((0.00100000005 * smoothstep(0.0, -0.00159999996, sfa8)) + (0.00039999999 * sfb5)) - ((0.000300000014 * sfb6) * sfb3)) + ((5.99999985e-05 * sfb4) * sfb3)), sfae));
+else
+{
+(s13ac = 0.0);
 }
-bool s13af = sf71;
+float sf95 = (s13ac * sf87);
+(sc9e = (1.0 - (0.300000012 * smoothstep(0.0, 0.899999976, sf95))));
+(sf75 = lerp(sf75, (sf75 * float3(0.939999998, 0.800000012, 0.769999981)), (smoothstep(0.0500000007, 0.899999976, sf95) * 0.5)));
+(sc9c = (0.560000002 + (0.0799999982 * sf89)));
+bool s13ae = (!sf7d);
+if (s13ae)
+{
+(s13ae = (sf79.y > 0.949999988));
+}
+bool s13ad = s13ae;
+if (s13ad)
+{
+(s13ad = (sf79.z > 0.0));
+}
+bool sf96 = s13ad;
+if (sf96)
+{
+float2 sf97 = vec2_ctor(sf79.x, (sf79.y - 1.06200004));
+float sf98 = length((sf97 * float2(1.25, 0.800000012)));
+float sf99 = (smoothstep(0.00850000046, 0.00200000009, length(((sf97 - float2(0.0, 0.00219999999)) * float2(1.04999995, 1.35000002)))) * smoothstep(0.00899999961, 0.00600000005, sf98));
+(sca1 -= (0.00340000005 * smoothstep(0.00949999969, 0.00200000009, sf98)));
+(sca1 += ((0.00079999998 * smoothstep(0.00600000005, 0.0, abs((sf98 - 0.0104999999)))) * step(1.06200004, sf79.y)));
+(sf75 *= lerp(float3(1.0, 1.0, 1.0), float3(0.74000001, 0.600000024, 0.560000002), (sf99 * 0.800000012)));
+(sc9e *= (1.0 - (0.449999988 * sf99)));
+}
+bool s13af = (sf96 && sf78);
 if (s13af)
 {
-(s13af = (sf70.x > 0.0199999996));
+(s13af = (sf77.y < 0.5));
 }
 if (s13af)
 {
-(sc9c -= ((0.129999995 * sf70.x) * smoothstep(0.349999994, 0.75, f_onde(((sf72.xy * 34.0) + (sf72.z * 23.0))))));
-float2 sfb7 = (sf7f * float2(170.0, 140.0));
-float2 sfb8 = floor(sfb7);
-float2 sfb9 = ((frac(sfb7) - 0.5) - ((vec2_ctor(f_caso((sfb8 + 6.0)), f_caso((sfb8 + 9.0))) - 0.5) * 0.5));
-float sfba = step(0.930000007, f_caso((sfb8 + 13.0)));
-float sfbb = length((sfb9 * float2(1.14999998, 0.850000024)));
-float sfbc = (0.100000001 + (0.200000003 * f_caso((sfb8 + 27.0))));
-float sfbd = (((sfba * smoothstep(sfbc, (sfbc * 0.600000024), sfbb)) * sf74) * (1.0 - smoothstep(0.200000003, 0.699999988, fwidth(sfb7.x))));
-(sc9c = lerp(sc9c, 0.140000001, sfbd));
+float sf9a = length(vec2_ctor((sf7a - 0.0979999974), (sf79.y - 1.29299998)));
+float sf9b = (sf9a + (0.00159999996 * (f_onde((sf79.xy * 900.0)) - 0.5)));
+(sf75 = lerp(sf75, (sf75 * float3(0.720000029, 0.5, 0.479999989)), (smoothstep(0.0125000002, 0.00949999969, sf9b) * 0.800000012)));
+(sca1 += (0.00219999999 * smoothstep(0.00419999985, 0.00179999997, sf9a)));
 }
-}
-void f_elastico(inout float3 sfbf)
+if ((sf7b > 0.00999999978))
 {
-float sfc0 = _uvRest.y;
-float sfc1 = atan_emu(_uvRest.x, _uvRest.z);
-float sfc2 = max(fwidth(sfc0), (fwidth(sfc1) * 0.150000006));
-float sfc3 = (1.0 - smoothstep(0.000600000028, 0.00219999999, sfc2));
-float sfc4 = smoothstep(0.952000022, 0.953499973, sfc0);
-float sfc5 = ((sin(((sfc1 * 95.0) + (1.5 * sin((sfc1 * 23.0))))) * 0.5) + 0.5);
-(sfbf *= (1.0 - (((0.159999996 * sfc4) * sfc5) * sfc3)));
-(sca1 += (((sfc4 * sfc5) * 0.000899999985) * sfc3));
-float sfc6 = max(smoothstep(0.000699999975, 0.000300000014, abs((sfc0 - 0.953999996))), smoothstep(0.000699999975, 0.000300000014, abs((sfc0 - 0.967999995))));
-(sfc6 = (max(sfc6, smoothstep(0.000699999975, 0.000300000014, abs((sfc0 - 0.633000016)))) * step(0.349999994, frac((sfc1 * 62.0)))));
-(sfbf = lerp(sfbf, ((sfbf * 1.70000005) + 0.0599999987), ((sfc6 * sfc3) * 0.600000024)));
-(sca1 -= ((sfc6 * 0.000199999995) * sfc3));
-(sfbf *= (1.0 - ((0.25 * smoothstep(0.00120000006, 0.0, abs((sfc0 - 0.951499999)))) * sfc3)));
-if ((_uvRest.z > 0.0))
+float2 sf9c = (sf86 * 1150.0);
+float sf9d = (1.0 - smoothstep(0.349999994, 1.0, max(fwidth(sf9c.x), fwidth(sf9c.y))));
+if ((sf9d > 0.00999999978))
 {
-float sfc7 = _uvRest.x;
-float sfc8 = min(f_segmento(_uvRest.xy, float2(-0.00400000019, 0.964999974), vec2_ctor(-0.0199999996, (0.904999971 + (0.00400000019 * sin((sfc7 * 300.0)))))), f_segmento(_uvRest.xy, float2(0.00400000019, 0.964999974), vec2_ctor(0.0160000008, (0.89200002 + (0.00400000019 * sin((sfc7 * 260.0)))))));
-(sfc8 = min(sfc8, abs((length(((_uvRest.xy - float2(0.0120000001, 0.959999979)) * float2(1.0, 1.70000005))) - 0.00999999978))));
-(sfc8 = min(sfc8, abs((length(((_uvRest.xy - float2(-0.0120000001, 0.959999979)) * float2(1.0, 1.70000005))) - 0.00999999978))));
-float sfc9 = max(fwidth(sfc8), 0.000199999995);
-float sfca = smoothstep((0.00209999993 + sfc9), (0.00209999993 - sfc9), sfc8);
-(sfbf *= (1.0 - ((0.300000012 * smoothstep(0.00499999989, 0.00209999993, sfc8)) * (1.0 - sfca))));
-(sfbf = lerp(sfbf, (float3(0.779999971, 0.769999981, 0.730000019) * (0.819999993 + ((0.180000007 * sin(((sfc0 + sfc7) * 2600.0))) * sfc3))), sfca));
-(sca1 = lerp(sca1, (0.00109999999 * sqrt(max(0.0, (1.0 - ((sfc8 * sfc8) / 4.80000017e-06))))), sfca));
+float2 sf9e = floor(sf9c);
+float2 sf9f = ((frac(sf9c) - 0.5) - ((vec2_ctor(f_caso(sf9e), f_caso((sf9e + 5.0))) - 0.5) * 0.600000024));
+float sfa0 = (smoothstep(0.360000014, 0.0500000007, length(sf9f)) * (0.300000012 + (0.699999988 * f_caso((sf9e + 11.0)))));
+(sca1 -= ((sfa0 * 4.99999987e-05) * sf9d));
+(sf75 *= (1.0 - ((0.100000001 * sfa0) * sf9d)));
+(sca1 += (((f_onde((sf86 * 1900.0)) - 0.5) * 5.99999985e-05) * sf9d));
 }
-}
-float f_dirndl(inout float3 sfcc, in float3 sfcd, in float3 sfce, in float sfcf)
 {
-float3 sfd0 = _uvRest;
-float sfd1 = abs(sfd0.x);
-float sfd2 = (abs(atan_emu(sfd0.x, (sfd0.z + 0.00499999989))) / 1.57079995);
-float sfd3 = step(0.0, sfd0.z);
-float sfd4 = sfd0.y;
-float sfd5 = {0.0};
-if ((sfd0.z < 0.0))
-{
-(sfd2 = (2.0 - sfd2));
-}
-float sfd6 = max(fwidth(sfd4), max(fwidth(sfd1), 0.000199999995));
-float sfd7 = (1.0 - smoothstep(0.00039999999, 0.00159999996, sfd6));
-float s1490 = (sfd2 / 0.340000004);
-float sfd8 = (1.29100001 + (0.0439999998 * (1.0 - exp((-(s1490 * s1490))))));
-float sfd9 = (lerp(0.181999996, 0.166999996, smoothstep(1.23500001, 1.29999995, sfd4)) + (0.200000003 * smoothstep(1.14999998, 1.10000002, sfd4)));
+float2 sfa1 = (sf86 * 62.0);
+float2 sfa2 = floor(sfa1);
+float2 sfa3 = ((frac(sfa1) - 0.5) - ((vec2_ctor(f_caso((sfa2 + 2.0)), f_caso((sfa2 + 8.0))) - 0.5) * 0.699999988));
+float sfa4 = (step(0.930000007, f_caso((sfa2 + 41.0))) * smoothstep(0.100000001, 0.0500000007, (length(sfa3) * (1.20000005 + f_caso((sfa2 + 4.0))))));
+(sf75 = lerp(sf75, (sf75 * float3(0.419999987, 0.300000012, 0.25999999)), (((sfa4 * sf7b) * 0.800000012) * (1.0 - smoothstep(0.25, 0.699999988, (fwidth(sfa1.x) * 4.0))))));
+float2 sfa5 = (sf86 * 210.0);
+float2 sfa6 = floor(sfa5);
+float2 sfa7 = ((frac(sfa5) - 0.5) - ((vec2_ctor(f_caso((sfa6 + 2.0)), f_caso((sfa6 + 8.0))) - 0.5) * 0.600000024));
 float s13b0 = {0};
-if ((sfd4 > 1.01999998))
+bool s13b1 = sf7d;
+if ((!s13b1))
 {
-(s13b0 = max((sfd4 - sfd8), (sfd1 - sfd9)));
-}
-else
-{
-(s13b0 = -1.0);
-}
-float sfda = s13b0;
-float sfdb = smoothstep((-sfd6), sfd6, sfda);
-(sfcc = lerp(sfcc, sfce, sfdb));
-float sfdc = smoothstep((0.00340000005 + sfd6), (0.00340000005 - sfd6), abs((sfda + 0.00340000005)));
-(sfcc = lerp(sfcc, (sfcd * 0.920000017), sfdc));
-(sfd5 += ((0.00109999999 * smoothstep(0.00439999998, 0.00100000005, abs((sfda + 0.00340000005)))) - ((0.000600000028 * smoothstep(0.00400000019, 0.0, sfda)) * sfdb)));
-(sfcc *= (1.0 - (((0.300000012 * smoothstep(0.00499999989, 0.0, sfda)) * sfdb) * (1.0 - sfdc))));
-float sfdd = (smoothstep(0.00449999981, 0.0, abs((sfda - 0.0120000001))) * sfdb);
-(sfd5 += ((((sfdd * 0.00079999998) * (0.5 + (0.5 * sin((sfd0.x * 900.0))))) * sfd7) * step(sfd1, (sfd9 - 0.0120000001))));
-float sfde = (((1.0 - sfdb) * (1.0 - sfdc)) * step(1.03600001, sfd4));
-if ((sfde > 0.0))
-{
-float sfdf = (sfd1 - (0.0659999996 + (0.0350000001 * smoothstep(1.05999994, 1.26999998, sfd4))));
-(sfd5 -= ((0.000699999975 * smoothstep(0.00159999996, 0.0, abs(sfdf))) * sfde));
-(sfcc *= (1.0 - (((0.219999999 * smoothstep(0.00139999995, 0.0, abs(sfdf))) * sfde) * (0.400000006 + (0.600000024 * sfd7)))));
-bool s13b1 = (sfd3 > 0.5);
-if (s13b1)
-{
-(s13b1 = (sfd1 < 0.0500000007));
+(s13b1 = (sf79.y > 1.29999995));
 }
 if (s13b1)
 {
-float sfe0 = smoothstep((0.0205000006 + sfd6), (0.0205000006 - sfd6), sfd1);
-(sfcc = lerp(sfcc, (sfcc * 0.620000005), (sfe0 * sfde)));
-float sfe1 = smoothstep((0.00240000011 + sfd6), (0.00240000011 - sfd6), abs((sfd1 - 0.0225000009)));
-(sfcc = lerp(sfcc, (sfcd * 0.920000017), (sfe1 * sfde)));
-(sfd5 += ((0.000899999985 * smoothstep(0.00319999992, 0.00079999998, abs((sfd1 - 0.0225000009)))) * sfde));
-float sfe2 = ((sfd4 - 1.05200005) / 0.0344999991);
-float sfe4 = frac(sfe2);
-float sfe5 = (step(0.0, sfe2) * step(sfe2, 6.0));
-if ((sfe5 > 0.5))
-{
-float sfe6 = abs((sfd0.x - lerp(-0.0270000007, 0.0270000007, sfe4)));
-float sfe7 = abs((sfd0.x - lerp(0.0270000007, -0.0270000007, sfe4)));
-float sfe8 = (min(sfe6, sfe7) * 0.819999993);
-float sfe9 = (smoothstep((0.00170000002 + sfd6), (0.00170000002 - sfd6), sfe8) * step(sfd1, 0.0270000007));
-float s13b2 = {0};
-if ((sfe6 < sfe7))
-{
-(s13b2 = sfd0.x);
+(s13b0 = 1.0);
 }
 else
 {
-(s13b2 = (-sfd0.x));
+(s13b0 = 0.200000003);
 }
-float sfea = (0.800000012 + ((0.280000001 * sin(((sfd0.y + s13b2) * 3400.0))) * sfd7));
-(sfcc *= (1.0 - (((0.400000006 * smoothstep(0.00419999985, 0.00150000001, sfe8)) * (1.0 - sfe9)) * step(sfd1, 0.0280000009))));
-(sfcc = lerp(sfcc, (((sfcd * 1.25) * sfea) + 0.0199999996), sfe9));
-(sfd5 += ((0.00139999995 * sqrt(max(0.0, (1.0 - ((sfe8 * sfe8) / 2.90000003e-06))))) * sfe9));
+float sfa8 = (((step(0.800000012, f_caso((sfa6 + 23.0))) * smoothstep(0.219999999, 0.0799999982, length(sfa7))) * smoothstep(0.5, 0.75, f_onde(((sf79.xy * 13.0) + 4.0)))) * s13b0);
+(sf75 = lerp(sf75, (sf75 * float3(0.779999971, 0.600000024, 0.519999981)), ((sfa8 * sf7b) * 0.550000012)));
 }
-float sfeb = length(vec2_ctor((sfd1 - 0.0274999999), ((sfe4 - step(0.5, sfe4)) * 0.0344999991)));
-float sfec = (step(-0.300000012, sfe2) * step(sfe2, 6.30000019));
-float sfed = (smoothstep((0.00359999994 + sfd6), (0.00359999994 - sfd6), sfeb) * sfec);
-(sfcc = lerp(sfcc, float3(0.620000005, 0.579999983, 0.5), sfed));
-(sfcc = lerp(sfcc, float3(0.0299999993, 0.0299999993, 0.0299999993), (smoothstep((0.00150000001 + sfd6), (0.00150000001 - sfd6), sfeb) * sfec)));
-(sfd5 += ((0.00100000005 * smoothstep(0.00120000006, 0.0, abs((sfeb - 0.00260000001)))) * sfec));
-(sc9c = lerp(sc9c, 0.349999994, sfed));
-}
-}
-float sfee = (sfd2 - lerp(0.234999999, 0.514999986, clamp(((1.03499997 - sfd4) / 0.504999995), 0.0, 1.0)));
-float sfef = (0.150000006 + (0.215000004 * pow(clamp(((1.02999997 - sfd4) / 0.529999971), 0.0, 1.0), 0.720000029)));
-float sff0 = max(((sfee * 1.57079995) * sfef), (0.527999997 - sfd4));
-float sff1 = max(fwidth(sff0), 0.000300000014);
-bool s13b3 = (sfd3 > 0.5);
-if (s13b3)
+bool s13b2 = sf78;
+if (s13b2)
 {
-(s13b3 = (sfd4 < 1.00999999));
+(s13b2 = (sf77.z > 0.0199999996));
 }
-if (s13b3)
+if (s13b2)
 {
-float3 sff2 = sfcc;
-float sff3 = (1.0 - smoothstep((-sff1), sff1, sff0));
-(sfcc = lerp((sfcc * (1.0 - (0.300000012 * (1.0 - smoothstep(0.0, 0.00999999978, sff0))))), sfcd, sff3));
-(sfd5 += (0.00120000006 * (1.0 - smoothstep(-0.00150000001, 0.00150000001, sff0))));
-float sff4 = (1.0 - smoothstep(0.000500000024, 0.00179999997, sff1));
-(sfcc *= (1.0 - ((0.219999999 * (1.0 - smoothstep(0.0, 0.00120000006, abs((sff0 + 0.0109999999))))) * sff4)));
-(sfcc = lerp(sfcc, min(float3(1.0, 1.0, 1.0), ((sfcc * 1.5) + 0.0399999991)), ((((1.0 - smoothstep(0.00039999999, 0.000899999985, abs((sff0 + 0.0092000002)))) * step(0.400000006, frac(((sfd0.x + sfd4) * 210.0)))) * sff4) * 0.699999988)));
-float sff5 = ((sff3 * (1.0 - smoothstep(0.00100000005, (0.00499999989 + sff1), abs((sff0 + 0.00499999989))))) * (1.0 - smoothstep(0.00499999989, 0.0120000001, sff1)));
-(sfcc *= (1.0 + (0.140000001 * sff5)));
-(sfd5 += (0.000549999997 * sff5));
-bool s13b4 = (sfd4 > 0.540000021);
+float sfa9 = {0.0};
+float2 sfaa = sf86;
+if (sf7d)
+{
+(sfa9 = ((smoothstep(0.239999995, 0.360000014, sf82) * (0.550000012 + (0.449999988 * cos((sf85 - 0.800000012))))) * 0.800000012));
+(sfaa = vec2_ctor((sf86.x + (sf86.y * 0.349999994)), sf86.y));
+}
+else
+{
+if ((sf79.y < 0.800000012))
+{
+(sfa9 = (0.800000012 * smoothstep(0.800000012, 0.660000026, sf79.y)));
+(sfaa = vec2_ctor(((sf86.x + (0.00999999978 * f_onde((sf79.xy * 38.0)))) + ((sf86.y * 0.219999999) * sf7c)), ((-sf86.y) * 1.25)));
+}
+else
+{
+if ((sf79.z > 0.0))
+{
+float s1498 = ((sf79.y - 1.32500005) / 0.0500000007);
+(sfa9 = (((exp((-(s1498 * s1498))) * smoothstep(0.135000005, 0.0299999993, sf7a)) + ((0.899999976 * smoothstep(0.0240000002, 0.00600000005, sf7a)) * smoothstep(1.24000001, 1.14999998, sf79.y))) + ((0.400000006 * smoothstep(0.0500000007, 0.00999999978, sf7a)) * smoothstep(1.05999994, 0.99000001, sf79.y))));
+(sfaa = vec2_ctor(((sf86.x * 1.0) + ((sf7c * (sf79.y - 1.33000004)) * 0.5)), (-sf79.y)));
+}
+}
+}
+(sfa9 *= sf77.z);
+float2 sfab = (sfaa * float2(560.0, 105.0));
+float sfac = (1.0 - smoothstep(0.219999999, 0.649999976, fwidth(sfab.x)));
+float sfad = max(f_peli(sfab, (sfa9 * 0.850000024)), f_peli(((sfab * 1.23000002) + 40.0), (sfa9 * 0.600000024)));
+float3 sfae = (f_tinta(5.0).xyz * 0.550000012);
+float s13b3 = {0};
+if ((sf79.y < 0.800000012))
+{
+(s13b3 = 0.400000006);
+}
+else
+{
+(s13b3 = 0.519999981);
+}
+(sf75 = lerp(sf75, sfae, (((sfad * s13b3) * sfac) * sf7b)));
+(sf75 = lerp(sf75, lerp(sfae, sf75, 0.550000012), ((sfa9 * 0.159999996) * smoothstep(1.39999998, 3.0, sf76))));
+(sca1 += ((sfad * 9.99999975e-05) * sfac));
+(sc9c += ((0.100000001 * sfad) * sfac));
+}
+}
+if (sf7d)
+{
+(sf75 = lerp(sf88, sf75, sf87));
+(sc9c = lerp(0.550000012, sc9c, sf87));
+(sc9e = lerp(1.0, sc9e, sf87));
+(sca1 *= sf87);
+}
+bool s13b5 = sf78;
+if (s13b5)
+{
+(s13b5 = (sf77.y > 0.5));
+}
+bool s13b4 = s13b5;
 if (s13b4)
 {
-(s13b4 = (sfd4 < 0.620000005));
+(s13b4 = (!sf7d));
 }
 if (s13b4)
 {
-float sff6 = abs((sfd4 - 0.578000009));
-float sff7 = (1.0 - smoothstep(0.00120000006, 0.00449999981, sfd6));
-float sff8 = (1.0 - smoothstep(0.00449999981, 0.0109999999, sfd6));
-float sff9 = ((sff3 * smoothstep(0.0130000003, 0.0240000002, (-sff0))) * sff8);
-float sffa = (sff9 * (1.0 - smoothstep((0.0130000003 - sfd6), (0.0130000003 + sfd6), sff6)));
-float sffb = (1.0 - smoothstep(0.000449999992, (0.00115000003 + sfd6), abs((sff6 - 0.0109999999))));
-float sffc = (abs((frac(((sfd0.x / 0.0280000009) + 0.5)) - 0.5)) * 0.0280000009);
-float sffd = ((sffc * 0.639999986) + sff6);
-float sffe = (1.0 - smoothstep(0.000479999988, (0.00135000004 + sfd6), abs((sffd - 0.00760000013))));
-float sfff = (1.0 - smoothstep(0.00100000005, (0.00200000009 + sfd6), sffd));
-float s1000 = ((sffa * sff7) * max(sffb, max(sffe, sfff)));
-(sfcc *= (1.0 - (0.180000007 * sffa)));
-(sfcc = lerp(sfcc, sfce, (0.639999986 * s1000)));
-float s1001 = (sffa * (1.0 - sff7));
-float s1002 = (s1001 * (1.0 - smoothstep((0.00499999989 - sfd6), (0.00499999989 + sfd6), sff6)));
-(sfcc = lerp(sfcc, sff2, (0.340000004 * s1001)));
-(sfcc = lerp(sfcc, sfce, (0.400000006 * s1002)));
-(sfd5 += ((0.000319999992 * sffa) + (0.000479999988 * s1000)));
-}
-float s1003 = (smoothstep(0.944999993, 1.0, sfd4) * sff3);
-(sfd5 += ((s1003 * 0.00159999996) * sin(((sfd0.x * 420.0) + (2.0 * sin((sfd0.x * 90.0)))))));
-(sfcc *= (1.0 - (((0.119999997 * s1003) * (0.5 + (0.5 * sin(((sfd0.x * 420.0) + (2.0 * sin((sfd0.x * 90.0)))))))) * sfd7)));
-}
-float s1004 = (abs((sfd4 - 1.01800001)) - 0.0185000002);
-float s13b5 = {0};
-if ((sfd1 < 0.200000003))
+float sfaf = {1.0};
+float sfb0 = smoothstep(-0.0299999993, 0.0299999993, sf79.z);
+float2 sfb1 = vec2_ctor(sf7a, sf79.y);
+if ((sf79.z > 0.0))
 {
-(s13b5 = smoothstep(sfd6, (-sfd6), s1004));
+float sfb2 = max(max(((1.20200002 + (0.0260000005 * smoothstep(0.115000002, 0.150000006, sf7a))) - sf79.y), (sf79.y - ((1.34200001 - (0.0299999993 * smoothstep(0.0549999997, 0.0, sf7a))) - (0.419999987 * max(0.0, (sf7a - 0.109999999)))))), -1.0);
+(sfaf = lerp(max((1.22599995 - sf79.y), (sf79.y - 1.26199996)), sfb2, ((sfb0 * 2.0) - 1.0)));
 }
 else
 {
-(s13b5 = 0.0);
+(sfaf = max((1.22599995 - sf79.y), (sf79.y - 1.26199996)));
 }
-float s1005 = s13b5;
-(sfcc *= (1.0 - (((0.300000012 * smoothstep(0.00700000022, 0.0, s1004)) * step(0.0, s1004)) * step(sfd1, 0.200000003))));
-(sfcc = lerp(sfcc, (sfcd * 0.899999976), s1005));
-(sfd5 += ((0.00179999997 * smoothstep(0.00120000006, -0.00159999996, s1004)) * step(sfd1, 0.200000003)));
-(sfcc = lerp(sfcc, min(float3(1.0, 1.0, 1.0), ((sfcd * 1.35000002) + 0.0299999993)), ((((s1005 * smoothstep(0.000899999985, 0.00039999999, abs((s1004 + 0.00350000011)))) * step(0.400000006, frac((atan_emu(sfd0.x, sfd0.z) * 32.0)))) * sfd7) * 0.699999988)));
-return (sfd5 * sfcf);
+bool s13b6 = (sf79.y > 1.25999999);
+if (s13b6)
+{
+(s13b6 = (_uvCav < -5.0));
 }
-float f_cappuccio(inout float3 s1007, in float s1008, in bool s1009, in float s100a)
+if (s13b6)
 {
-float s100b = ((_uvUvp.x - 0.200000003) / 0.519999981);
-float s100c = ((_uvUvp.y - 0.0359999985) / 0.209999993);
-float s100d = (s100b * 660.0);
-float s100e = (s100c * 275.0);
-float s100f = {0.0};
-float s1010 = (abs((abs((s100b - 0.5)) - lerp(0.155000001, 0.100000001, s100c))) * 660.0);
-float s1011 = step(0.419999987, frac((s100e * 0.300000012)));
-float s1012 = step(0.419999987, frac((s100d * 0.300000012)));
-float s13b6 = {0};
-if (s1009)
+float2 s13b7 = {0, 0};
+if ((sf79.z > 0.0))
 {
-(s13b6 = 0.25);
+(s13b7 = float2(0.0979999974, 1.32500005));
 }
 else
 {
-(s13b6 = 1.0);
+(s13b7 = float2(0.100000001, 1.26199996));
 }
-float s1013 = s13b6;
-float s1014 = max(fwidth(s100d), fwidth(s100e));
-float s1015 = (s100a * (1.0 - smoothstep(0.5, 1.60000002, s1014)));
-float s1016 = exp((((-s1010) * s1010) / 1.60000002));
-float s1491 = ((s1010 - 3.20000005) / 2.4000001);
-float s1017 = exp((-(s1491 * s1491)));
-float s1018 = (smoothstep(0.75, 0.300000012, abs((s1010 - 4.19999981))) * s1011);
-(s100f += (((-0.00109999999 * s1016) + (0.000500000024 * s1017)) + (((0.000349999988 * s1018) * s1015) * s1013)));
-(s1007 *= (1.0 - ((0.379999995 * s1016) * s100a)));
-(s1007 = lerp(s1007, ((s1007 * 1.5) + 0.0199999996), ((s1018 * s1015) * 0.75)));
-float s1019 = (s100e - 21.0);
-float s101a = exp((((-s1019) * s1019) / 1.5));
-float s101b = (smoothstep(0.75, 0.300000012, abs((s1019 - 3.0))) * s1012);
-float s1492 = ((s100e - 9.0) / 5.0);
-float s101c = exp((-(s1492 * s1492)));
-(s100f += (((-0.000899999985 * s101a) + ((0.000899999985 * s101c) * (0.850000024 + (0.150000006 * sin(((s100d * 0.550000012) + (3.0 * f_onde(vec2_ctor((s100d * 0.0399999991), 3.0))))))))) + (((0.000349999988 * s101b) * s1015) * s1013)));
-(s1007 *= (1.0 - ((0.340000004 * s101a) * s100a)));
-(s1007 = lerp(s1007, ((s1007 * 1.5) + 0.0199999996), ((s101b * s1015) * 0.75)));
-float s101d = (f_onde(vec2_ctor((s100e * 0.0850000009), ((s1010 * 0.0199999996) + 7.0))) - 0.5);
-float s101e = (f_onde(vec2_ctor((s100d * 0.0949999988), (s100e * 0.0199999996))) - 0.5);
-(s100f += (lerp(0.449999988, 1.0, step(0.899999976, s1013)) * (((0.00159999996 * s101d) * exp(((-s1010) / 11.0))) + ((0.00139999995 * s101e) * exp(((-abs(s1019)) / 9.0))))));
-float s101f = min(s100d, (660.0 - s100d));
-bool s13b8 = (s1008 < 0.5);
+(sfaf = min(sfaf, (f_segmento(sfb1, s13b7, float2(0.122000001, 1.53999996)) - 0.00549999997)));
+}
+(sfb0 = smoothstep(-0.075000003, 0.075000003, sf79.z));
+float sfb3 = max(((sf79.y - 0.967999995) + (0.00999999978 * smoothstep(0.119999997, 0.0, sf7a))), ((lerp(0.791000009, 0.799000025, sfb0) + (lerp(0.620000005, 0.720000029, sfb0) * max(0.0, (sf7a - 0.0299999993)))) - sf79.y));
+(sfaf = min(sfaf, sfb3));
+if ((_uvCav > -5.0))
+{
+(sf75 *= (1.0 - (0.300000012 * smoothstep(0.00600000005, 0.0, sfaf))));
+(sfaf += 0.00700000022);
+}
+float sfb4 = max(fwidth(sfaf), 0.000250000012);
+float sfb5 = smoothstep(sfb4, (-sfb4), sfaf);
+float4 sfb6 = f_grezza(50.0);
+float3 sfb7 = f_lin_float4(sfb6);
+float3 sfb8 = f_lin_float4(f_grezza(51.0));
+float3 sfb9 = lerp(sfb7, sfb8, (smoothstep(-0.0299999993, 0.0299999993, (sin(((sf79.x + sf79.y) * 138.0)) * 0.5)) * step(0.5, sfb6.w)));
+float sfba = (1.0 - smoothstep(0.300000012, 1.20000005, (fwidth(sf86.x) * 1000.0)));
+float sfbb = ((sin((sf86.x * 5200.0)) * 0.5) + 0.5);
+(sfb9 *= (0.899999976 + ((0.100000001 * sfbb) * sfba)));
+float sfbc = smoothstep(-0.00499999989, -0.00419999985, sfaf);
+float sfbd = (smoothstep(0.000600000028, 0.000199999995, abs((sfaf + 0.0046000001))) * step(0.300000012, frac(((sf86.x + sf86.y) * 330.0))));
+(sfb9 = lerp(sfb9, (sfb7 * 0.860000014), sfbc));
+(sfb9 *= (1.0 - ((0.300000012 * sfbd) * sfba)));
+(sf75 *= (1.0 - ((0.219999999 * smoothstep(0.00449999981, 0.0, sfaf)) * (1.0 - sfb5))));
+(sf75 = lerp(sf75, sfb9, sfb5));
+(sc9c = lerp(sc9c, 0.550000012, sfb5));
+(sca1 = lerp(sca1, ((((0.00100000005 * smoothstep(0.0, -0.00159999996, sfaf)) + (0.00039999999 * sfbc)) - ((0.000300000014 * sfbd) * sfba)) + ((5.99999985e-05 * sfbb) * sfba)), sfb5));
+}
+bool s13b8 = sf78;
 if (s13b8)
 {
-(s13b8 = (s101f < 74.0));
+(s13b8 = (sf77.x > 0.0199999996));
 }
-bool s13b7 = s13b8;
-if (s13b7)
+if (s13b8)
 {
-(s13b7 = (s100e < 30.0));
+(sc9c -= ((0.129999995 * sf77.x) * smoothstep(0.349999994, 0.75, f_onde(((sf79.xy * 34.0) + (sf79.z * 23.0))))));
+float2 sfbe = (sf86 * float2(170.0, 140.0));
+float2 sfbf = floor(sfbe);
+float2 sfc0 = ((frac(sfbe) - 0.5) - ((vec2_ctor(f_caso((sfbf + 6.0)), f_caso((sfbf + 9.0))) - 0.5) * 0.5));
+float sfc1 = step(0.930000007, f_caso((sfbf + 13.0)));
+float sfc2 = length((sfc0 * float2(1.14999998, 0.850000024)));
+float sfc3 = (0.100000001 + (0.200000003 * f_caso((sfbf + 27.0))));
+float sfc4 = (((sfc1 * smoothstep(sfc3, (sfc3 * 0.600000024), sfc2)) * sf7b) * (1.0 - smoothstep(0.200000003, 0.699999988, fwidth(sfbe.x))));
+(sc9c = lerp(sc9c, 0.140000001, sfc4));
 }
-if (s13b7)
+}
+void f_elastico(inout float3 sfc6)
 {
-float s1020 = ((9.0 + ((62.0 - s101f) * 0.150000006)) + (1.10000002 * sin((s101f * 0.189999998))));
-float s1021 = abs((s100e - s1020));
-float s1022 = (step(16.0, s101f) * step(s101f, 62.0));
-float s1023 = (smoothstep(2.0999999, 1.29999995, s1021) * s1022);
-float2 s1024 = (abs(vec2_ctor((s101f - 33.0), (s100e - 13.0))) - float2(4.5999999, 2.20000005));
-float s1025 = (length(max(s1024, 0.0)) - 1.60000002);
-float s1026 = smoothstep(0.5, -0.5, s1025);
-float s1027 = length(vec2_ctor((s101f - 64.0), (s100e - 9.0)));
-float s1028 = smoothstep(0.899999976, 0.300000012, abs((s1027 - 3.0999999)));
-float s1029 = smoothstep(3.20000005, 2.20000005, length(vec2_ctor((s101f - 17.0), (s100e - 16.0))));
-float s102a = (exp(((-max(0.0, (min((s1021 - 2.0), (s1025 + 0.5)) + 1.0))) / 1.79999995)) * s1022);
-(s1007 *= (1.0 - ((0.300000012 * s102a) * s100a)));
-(s1023 = max(s1023, s1029));
-(s100f += ((((0.00159999996 * sqrt(max(0.0, (1.0 - ((s1021 * s1021) / 4.4000001))))) * s1023) + (0.00300000003 * s1026)) + (0.000699999975 * s1028)));
-(s1007 = lerp(s1007, (float3(0.0500000007, 0.0520000011, 0.0560000017) * (0.800000012 + ((0.400000006 * step(0.5, frac(((s101f * 0.5) + (s100e * 0.349999994))))) * s1015))), s1023));
-(s1007 = lerp(s1007, float3(0.0160000008, 0.0160000008, 0.0160000008), s1026));
-(s1007 = lerp(s1007, float3(0.300000012, 0.310000002, 0.319999993), s1028));
-(s1007 = lerp(s1007, float3(0.00400000019, 0.00400000019, 0.00400000019), (smoothstep(2.5999999, 2.0, s1027) * (1.0 - s1023))));
-}
-if ((s1008 > 0.5))
+float sfc7 = _uvRest.y;
+float sfc8 = atan_emu(_uvRest.x, _uvRest.z);
+float sfc9 = max(fwidth(sfc7), (fwidth(sfc8) * 0.150000006));
+float sfca = (1.0 - smoothstep(0.000600000028, 0.00219999999, sfc9));
+float sfcb = smoothstep(0.952000022, 0.953499973, sfc7);
+float sfcc = ((sin(((sfc8 * 95.0) + (1.5 * sin((sfc8 * 23.0))))) * 0.5) + 0.5);
+(sfc6 *= (1.0 - (((0.159999996 * sfcb) * sfcc) * sfca)));
+(sca1 += (((sfcb * sfcc) * 0.000899999985) * sfca));
+float sfcd = max(smoothstep(0.000699999975, 0.000300000014, abs((sfc7 - 0.953999996))), smoothstep(0.000699999975, 0.000300000014, abs((sfc7 - 0.967999995))));
+(sfcd = (max(sfcd, smoothstep(0.000699999975, 0.000300000014, abs((sfc7 - 0.633000016)))) * step(0.349999994, frac((sfc8 * 62.0)))));
+(sfc6 = lerp(sfc6, ((sfc6 * 1.70000005) + 0.0599999987), ((sfcd * sfca) * 0.600000024)));
+(sca1 -= ((sfcd * 0.000199999995) * sfca));
+(sfc6 *= (1.0 - ((0.25 * smoothstep(0.00120000006, 0.0, abs((sfc7 - 0.951499999)))) * sfca)));
+if ((_uvRest.z > 0.0))
 {
-(s1007 = ((lerp(vec3_ctor(dot(s1007, float3(0.300000012, 0.5, 0.200000003))), s1007, 0.620000005) * 0.800000012) + 0.00600000005));
-float2 s102b = (vec2_ctor(s100d, s100e) * 0.550000012);
-(s1007 *= (1.0 - (((0.100000001 * s1015) * sin((s102b.x * 6.28299999))) * sin((s102b.y * 6.28299999)))));
-float2 s102c = (abs(vec2_ctor((s100d - 330.0), (s100e - 236.0))) - float2(15.0, 8.0));
-float s102d = smoothstep(0.600000024, -0.600000024, max(s102c.x, s102c.y));
-(s1007 = lerp(s1007, float3(0.0350000001, 0.0350000001, 0.0350000001), s102d));
-(s1007 = lerp(s1007, float3(0.550000012, 0.550000012, 0.550000012), ((((s102d * s1015) * step(0.5, f_onde(vec2_ctor((s100d * 0.899999976), (floor((s100e * 0.280000001)) * 9.0))))) * step(abs((s100e - 236.0)), 4.5)) * step(abs((s100d - 330.0)), 11.0))));
+float sfce = _uvRest.x;
+float sfcf = min(f_segmento(_uvRest.xy, float2(-0.00400000019, 0.964999974), vec2_ctor(-0.0199999996, (0.904999971 + (0.00400000019 * sin((sfce * 300.0)))))), f_segmento(_uvRest.xy, float2(0.00400000019, 0.964999974), vec2_ctor(0.0160000008, (0.89200002 + (0.00400000019 * sin((sfce * 260.0)))))));
+(sfcf = min(sfcf, abs((length(((_uvRest.xy - float2(0.0120000001, 0.959999979)) * float2(1.0, 1.70000005))) - 0.00999999978))));
+(sfcf = min(sfcf, abs((length(((_uvRest.xy - float2(-0.0120000001, 0.959999979)) * float2(1.0, 1.70000005))) - 0.00999999978))));
+float sfd0 = max(fwidth(sfcf), 0.000199999995);
+float sfd1 = smoothstep((0.00209999993 + sfd0), (0.00209999993 - sfd0), sfcf);
+(sfc6 *= (1.0 - ((0.300000012 * smoothstep(0.00499999989, 0.00209999993, sfcf)) * (1.0 - sfd1))));
+(sfc6 = lerp(sfc6, (float3(0.779999971, 0.769999981, 0.730000019) * (0.819999993 + ((0.180000007 * sin(((sfc7 + sfce) * 2600.0))) * sfca))), sfd1));
+(sca1 = lerp(sca1, (0.00109999999 * sqrt(max(0.0, (1.0 - ((sfcf * sfcf) / 4.80000017e-06))))), sfd1));
 }
-return (s100f * s100a);
 }
-float3 f_testaModello_float4(in float3 s1033, inout float4 s1034)
+float f_dirndl(inout float3 sfd3, in float3 sfd4, in float3 sfd5, in float sfd6)
 {
-float s1035 = step(0.899999976, s1034.y);
-float s1036 = step(0.449999988, s1034.w);
-float s1037 = step(0.100000001, (s1034.w - (0.5 * s1036)));
+float3 sfd7 = _uvRest;
+float sfd8 = abs(sfd7.x);
+float sfd9 = (abs(atan_emu(sfd7.x, (sfd7.z + 0.00499999989))) / 1.57079995);
+float sfda = step(0.0, sfd7.z);
+float sfdb = sfd7.y;
+float sfdc = {0.0};
+if ((sfd7.z < 0.0))
+{
+(sfd9 = (2.0 - sfd9));
+}
+float sfdd = max(fwidth(sfdb), max(fwidth(sfd8), 0.000199999995));
+float sfde = (1.0 - smoothstep(0.00039999999, 0.00159999996, sfdd));
+float s1499 = (sfd9 / 0.340000004);
+float sfdf = (1.29100001 + (0.0439999998 * (1.0 - exp((-(s1499 * s1499))))));
+float sfe0 = (lerp(0.181999996, 0.166999996, smoothstep(1.23500001, 1.29999995, sfdb)) + (0.200000003 * smoothstep(1.14999998, 1.10000002, sfdb)));
 float s13b9 = {0};
-if ((s1035 > 0.5))
+if ((sfdb > 1.01999998))
 {
-(s13b9 = 1.24000001);
+(s13b9 = max((sfdb - sfdf), (sfd8 - sfe0)));
 }
 else
 {
-(s13b9 = (1.0 + (0.25 * s1034.y)));
+(s13b9 = -1.0);
 }
-float s1038 = s13b9;
-(s1034.y = s1035);
-(s1034.w = s1036);
-(s1033.z -= (0.0299999993 * s1037));
-(s1033.y = (1.54999995 + (((s1033.y + (0.0500000007 * s1035)) - 1.54999995) / s1038)));
-(s1033.xz /= s1038);
-(s1033.y = (1.65999997 + ((s1033.y - 1.65999997) / (1.0 - (0.0350000001 * s1034.x)))));
-(s1033.x /= (1.0 - (0.0450000018 * s1034.x)));
-return s1033;
-}
-float f_attaccatura(in float s103a, in float s103b)
+float sfe1 = s13b9;
+float sfe2 = smoothstep((-sfdd), sfdd, sfe1);
+(sfd3 = lerp(sfd3, sfd5, sfe2));
+float sfe3 = smoothstep((0.00340000005 + sfdd), (0.00340000005 - sfdd), abs((sfe1 + 0.00340000005)));
+(sfd3 = lerp(sfd3, (sfd4 * 0.920000017), sfe3));
+(sfdc += ((0.00109999999 * smoothstep(0.00439999998, 0.00100000005, abs((sfe1 + 0.00340000005)))) - ((0.000600000028 * smoothstep(0.00400000019, 0.0, sfe1)) * sfe2)));
+(sfd3 *= (1.0 - (((0.300000012 * smoothstep(0.00499999989, 0.0, sfe1)) * sfe2) * (1.0 - sfe3))));
+float sfe4 = (smoothstep(0.00449999981, 0.0, abs((sfe1 - 0.0120000001))) * sfe2);
+(sfdc += ((((sfe4 * 0.00079999998) * (0.5 + (0.5 * sin((sfd7.x * 900.0))))) * sfde) * step(sfd8, (sfe0 - 0.0120000001))));
+float sfe5 = (((1.0 - sfe2) * (1.0 - sfe3)) * step(1.03600001, sfdb));
+if ((sfe5 > 0.0))
 {
-if ((s103a < 50.0))
-{
-return (((1.75199997 + (0.00300000003 * cos((s103a * 0.100000001)))) + ((s103b * 0.0299999993) * smoothstep(10.0, 34.0, s103a))) - ((0.0240000002 * smoothstep(32.0, 50.0, s103a)) * (1.0 - (s103b * 0.5))));
-}
-if ((s103a < 65.0))
-{
-return lerp((1.72809994 + (s103b * 0.0419999994)), 1.66400003, smoothstep(50.0, 65.0, s103a));
-}
-if ((s103a < 98.0))
-{
-return lerp(1.66400003, 1.70050001, smoothstep(73.0, 83.0, s103a));
-}
-return lerp(1.70050001, 1.58800006, smoothstep(96.0, 122.0, s103a));
-}
-float3 f_getAmbientLightIrradiance(const float3 s103f)
-{
-float3 s1040 = s103f;
-return s1040;
-}
-void f_getDirectionalLightInfo__sDirectionalLight_0__sIncidentLight_0(const _sDirectionalLight_0 s104d, inout _sIncidentLight_0 s104e)
-{
-(s104e._ucolor = s104d._ucolor);
-(s104e._udirection = s104d._udirection);
-(s104e._uvisible = true);
-}
-float3 f_getHemisphereLightIrradiance__sHemisphereLight_0(const _sHemisphereLight_0 s1052, const float3 s1053)
-{
-float s1054 = dot(s1053, s1052._udirection);
-float s1055 = ((0.5 * s1054) + 0.5);
-float3 s1056 = lerp(s1052._ugroundColor, s1052._uskyColor, s1055);
-return s1056;
-}
-float3 f_getHemisphereLightRadiance__sHemisphereLight_0(const _sHemisphereLight_0 s1058, const float3 s1059, const float s105a)
-{
-float s105b = f_pow2(s105a);
-float s105c = ((2.0 * s105b) / (1.0 + s105b));
-float s105d = dot(s1059, s1058._udirection);
-float s105e = (0.5 * length(vec2_ctor(ddx(s105d), ddy(s105d))));
-float s105f = (f_pow2(s105c) * (1.0 - f_pow2(s105d)));
-float s1060 = sqrt((f_pow2((s105d + s105e)) + s105f));
-float s1061 = sqrt((f_pow2((s105d - s105e)) + s105f));
-float s1062 = clamp(((s105d / max((s1060 + s1061), 0.000199999995)) + 0.5), 0.0, 1.0);
-return (lerp(s1058._ugroundColor, s1058._uskyColor, s1062) * 0.318309873);
-}
-float3 f_getIndirectLightRadiance(const float3 s1064, const float3 s1065, const float s1066)
-{
-float3 s1067 = (f_getAmbientLightIrradiance(_uambientLightColor) * 0.318309873);
-float3 s1068 = normalize(lerp(s1064, s1065, f_pow4(s1066)));
-(s1067 += f_getHemisphereLightRadiance__sHemisphereLight_0(_uhemisphereLights[0], s1068, s1066));
-return s1067;
-}
-float f_V_GGX_SmithCorrelated(const float s1078, const float s1079, const float s107a)
-{
-float s107b = f_pow2(s1078);
-float s107c = (s1079 * sqrt((s107b + ((1.0 - s107b) * f_pow2(s107a)))));
-float s107d = (s107a * sqrt((s107b + ((1.0 - s107b) * f_pow2(s1079)))));
-return (0.5 / max((s107c + s107d), 9.99999997e-07));
-}
-float f_D_GGX(const float s107f, const float s1080)
-{
-float s1081 = f_pow2(s107f);
-float s1082 = ((f_pow2(s1080) * (s1081 - 1.0)) + 1.0);
-return ((0.318309873 * s1081) / f_pow2(s1082));
-}
-float3 f_BRDF_GGX__sPhysicalMaterial_0(const float3 s1084, const float3 s1085, const float3 s1086, const _sPhysicalMaterial_0 s1087)
-{
-float3 s1088 = s1087._uspecularColorBlended;
-float s1089 = s1087._uspecularF90;
-float s108a = max(s1087._uroughness, 0.0450000018);
-float s108b = f_pow2(s108a);
-float3 s108c = normalize((s1084 + s1085));
-float s108d = clamp(dot(s1086, s1084), 0.0, 1.0);
-float s108e = clamp(dot(s1086, s1085), 0.0, 1.0);
-float s108f = clamp(dot(s1086, s108c), 0.0, 1.0);
-float s1090 = clamp(dot(s1085, s108c), 0.0, 1.0);
-float3 s1091 = f_F_Schlick(s1088, s1089, s1090);
-float s1092 = f_V_GGX_SmithCorrelated(s108b, s108d, s108e);
-float s1093 = f_D_GGX(s108b, s108f);
-return (s1091 * (s1092 * s1093));
-}
-void f_computeMultiscattering(const float2 s10cb, const float3 s10cc, const float s10cd, inout float3 s10ce, inout float3 s10cf)
-{
-float3 s10d0 = s10cc;
-float3 s10d1 = ((s10d0 * s10cb.x) + (s10cd * s10cb.y));
-float s10d2 = (s10cb.x + s10cb.y);
-float s10d3 = (1.0 - s10d2);
-float3 s10d4 = (s10d0 + ((1.0 - s10d0) * 0.0476190001));
-float3 s10d5 = ((s10d1 * s10d4) / (1.0 - (s10d3 * s10d4)));
-(s10ce += s10d1);
-(s10cf += (s10d5 * s10d3));
-}
-void f_RE_Direct_Physical__sIncidentLight_0__sPhysicalMaterial_0__sReflectedLight_0(const _sIncidentLight_0 s10d7, const float3 s10d8, const float3 s10d9, const float3 s10da, const float3 s10db, const _sPhysicalMaterial_0 s10dc, inout _sReflectedLight_0 s10dd)
-{
-float s10de = clamp(dot(s10d9, s10d7._udirection), 0.0, 1.0);
-float3 s10df = (s10de * s10d7._ucolor);
-float3 s10e0 = f_BRDF_GGX__sPhysicalMaterial_0(s10d7._udirection, s10da, s10d9, s10dc);
-(s10dd._udirectSpecular += ((s10df * s10e0) * s10dc._umultiScatteringCompensation));
-float3 s10e1 = normalize((s10d7._udirection + s10da));
-float s10e2 = clamp(dot(s10da, s10e1), 0.0, 1.0);
-float3 s10e3 = f_F_Schlick(s10dc._uspecularColor, s10dc._uspecularF90, s10e2);
-float3 s10e4 = f_BRDF_Lambert(s10dc._udiffuseContribution);
-(s10dd._udirectDiffuse += ((s10df * s10e4) * (1.0 - s10e3)));
-}
-void f_RE_IndirectDiffuse_Physical__sPhysicalMaterial_0__sReflectedLight_0(const float3 s10e6, const float3 s10e7, const float3 s10e8, const float3 s10e9, const float3 s10ea, const _sPhysicalMaterial_0 s10eb, inout _sReflectedLight_0 s10ec)
-{
-float3 s10ed = {0.0, 0.0, 0.0};
-float3 s10ee = {0.0, 0.0, 0.0};
-f_computeMultiscattering(s10eb._udfg, s10eb._uspecularColor, s10eb._uspecularF90, s10ed, s10ee);
-float3 s10ef = ((s10e6 * f_BRDF_Lambert(s10eb._udiffuseContribution)) * ((1.0 - s10ed) - s10ee));
-(s10ec._uindirectDiffuse += s10ef);
-}
-void f_RE_IndirectSpecular_Physical__sPhysicalMaterial_0__sReflectedLight_0(const float3 s10f1, const float3 s10f2, const float3 s10f3, const float3 s10f4, const float3 s10f5, const float3 s10f6, const _sPhysicalMaterial_0 s10f7, inout _sReflectedLight_0 s10f8)
-{
-float3 s10f9 = {0.0, 0.0, 0.0};
-float3 s10fa = {0.0, 0.0, 0.0};
-float3 s10fb = {0.0, 0.0, 0.0};
-float3 s10fc = {0.0, 0.0, 0.0};
-f_computeMultiscattering(s10f7._udfg, s10f7._uspecularColor, s10f7._uspecularF90, s10f9, s10fa);
-f_computeMultiscattering(s10f7._udfg, s10f7._udiffuseColor, s10f7._uspecularF90, s10fb, s10fc);
-float3 s10fd = lerp(s10f9, s10fb, s10f7._umetalness);
-float3 s10fe = lerp(s10fa, s10fc, s10f7._umetalness);
-float3 s10ff = (s10f1 * (s10fd + s10fe));
-(s10f8._uindirectSpecular += s10ff);
-}
-float f_getShadow_float4(const uint s110f, in float2 s1110, in float s1111, in float s1112, in float s1113, in float4 s1114)
-{
-float s1115 = {1.0};
-(s1114.xyz /= s1114.w);
-(s1114.z += s1112);
-bool s13bc = (s1114.x >= 0.0);
-if (s13bc)
-{
-(s13bc = (s1114.x <= 1.0));
-}
-bool s13bb = s13bc;
-if (s13bb)
-{
-(s13bb = (s1114.y >= 0.0));
-}
-bool s13ba = s13bb;
+float sfe6 = (sfd8 - (0.0659999996 + (0.0350000001 * smoothstep(1.05999994, 1.26999998, sfdb))));
+(sfdc -= ((0.000699999975 * smoothstep(0.00159999996, 0.0, abs(sfe6))) * sfe5));
+(sfd3 *= (1.0 - (((0.219999999 * smoothstep(0.00139999995, 0.0, abs(sfe6))) * sfe5) * (0.400000006 + (0.600000024 * sfde)))));
+bool s13ba = (sfda > 0.5);
 if (s13ba)
 {
-(s13ba = (s1114.y <= 1.0));
+(s13ba = (sfd8 < 0.0500000007));
 }
-bool s1116 = s13ba;
-bool s13bd = s1116;
+if (s13ba)
+{
+float sfe7 = smoothstep((0.0205000006 + sfdd), (0.0205000006 - sfdd), sfd8);
+(sfd3 = lerp(sfd3, (sfd3 * 0.620000005), (sfe7 * sfe5)));
+float sfe8 = smoothstep((0.00240000011 + sfdd), (0.00240000011 - sfdd), abs((sfd8 - 0.0225000009)));
+(sfd3 = lerp(sfd3, (sfd4 * 0.920000017), (sfe8 * sfe5)));
+(sfdc += ((0.000899999985 * smoothstep(0.00319999992, 0.00079999998, abs((sfd8 - 0.0225000009)))) * sfe5));
+float sfe9 = ((sfdb - 1.05200005) / 0.0344999991);
+float sfeb = frac(sfe9);
+float sfec = (step(0.0, sfe9) * step(sfe9, 6.0));
+if ((sfec > 0.5))
+{
+float sfed = abs((sfd7.x - lerp(-0.0270000007, 0.0270000007, sfeb)));
+float sfee = abs((sfd7.x - lerp(0.0270000007, -0.0270000007, sfeb)));
+float sfef = (min(sfed, sfee) * 0.819999993);
+float sff0 = (smoothstep((0.00170000002 + sfdd), (0.00170000002 - sfdd), sfef) * step(sfd8, 0.0270000007));
+float s13bb = {0};
+if ((sfed < sfee))
+{
+(s13bb = sfd7.x);
+}
+else
+{
+(s13bb = (-sfd7.x));
+}
+float sff1 = (0.800000012 + ((0.280000001 * sin(((sfd7.y + s13bb) * 3400.0))) * sfde));
+(sfd3 *= (1.0 - (((0.400000006 * smoothstep(0.00419999985, 0.00150000001, sfef)) * (1.0 - sff0)) * step(sfd8, 0.0280000009))));
+(sfd3 = lerp(sfd3, (((sfd4 * 1.25) * sff1) + 0.0199999996), sff0));
+(sfdc += ((0.00139999995 * sqrt(max(0.0, (1.0 - ((sfef * sfef) / 2.90000003e-06))))) * sff0));
+}
+float sff2 = length(vec2_ctor((sfd8 - 0.0274999999), ((sfeb - step(0.5, sfeb)) * 0.0344999991)));
+float sff3 = (step(-0.300000012, sfe9) * step(sfe9, 6.30000019));
+float sff4 = (smoothstep((0.00359999994 + sfdd), (0.00359999994 - sfdd), sff2) * sff3);
+(sfd3 = lerp(sfd3, float3(0.620000005, 0.579999983, 0.5), sff4));
+(sfd3 = lerp(sfd3, float3(0.0299999993, 0.0299999993, 0.0299999993), (smoothstep((0.00150000001 + sfdd), (0.00150000001 - sfdd), sff2) * sff3)));
+(sfdc += ((0.00100000005 * smoothstep(0.00120000006, 0.0, abs((sff2 - 0.00260000001)))) * sff3));
+(sc9c = lerp(sc9c, 0.349999994, sff4));
+}
+}
+float sff5 = (sfd9 - lerp(0.234999999, 0.514999986, clamp(((1.03499997 - sfdb) / 0.504999995), 0.0, 1.0)));
+float sff6 = (0.150000006 + (0.215000004 * pow(clamp(((1.02999997 - sfdb) / 0.529999971), 0.0, 1.0), 0.720000029)));
+float sff7 = max(((sff5 * 1.57079995) * sff6), (0.527999997 - sfdb));
+float sff8 = max(fwidth(sff7), 0.000300000014);
+bool s13bc = (sfda > 0.5);
+if (s13bc)
+{
+(s13bc = (sfdb < 1.00999999));
+}
+if (s13bc)
+{
+float3 sff9 = sfd3;
+float sffa = (1.0 - smoothstep((-sff8), sff8, sff7));
+(sfd3 = lerp((sfd3 * (1.0 - (0.300000012 * (1.0 - smoothstep(0.0, 0.00999999978, sff7))))), sfd4, sffa));
+(sfdc += (0.00120000006 * (1.0 - smoothstep(-0.00150000001, 0.00150000001, sff7))));
+float sffb = (1.0 - smoothstep(0.000500000024, 0.00179999997, sff8));
+(sfd3 *= (1.0 - ((0.219999999 * (1.0 - smoothstep(0.0, 0.00120000006, abs((sff7 + 0.0109999999))))) * sffb)));
+(sfd3 = lerp(sfd3, min(float3(1.0, 1.0, 1.0), ((sfd3 * 1.5) + 0.0399999991)), ((((1.0 - smoothstep(0.00039999999, 0.000899999985, abs((sff7 + 0.0092000002)))) * step(0.400000006, frac(((sfd7.x + sfdb) * 210.0)))) * sffb) * 0.699999988)));
+float sffc = ((sffa * (1.0 - smoothstep(0.00100000005, (0.00499999989 + sff8), abs((sff7 + 0.00499999989))))) * (1.0 - smoothstep(0.00499999989, 0.0120000001, sff8)));
+(sfd3 *= (1.0 + (0.140000001 * sffc)));
+(sfdc += (0.000549999997 * sffc));
+bool s13bd = (sfdb > 0.540000021);
 if (s13bd)
 {
-(s13bd = (s1114.z <= 1.0));
+(s13bd = (sfdb < 0.620000005));
 }
-bool s1117 = s13bd;
-if (s1117)
+if (s13bd)
 {
-float s1118 = gl_texture2DLod(s110f, s1114.xy, 0.0).x;
-(s1115 = step(s1114.z, s1118));
+float sffd = abs((sfdb - 0.578000009));
+float sffe = (1.0 - smoothstep(0.00120000006, 0.00449999981, sfdd));
+float sfff = (1.0 - smoothstep(0.00449999981, 0.0109999999, sfdd));
+float s1000 = ((sffa * smoothstep(0.0130000003, 0.0240000002, (-sff7))) * sfff);
+float s1001 = (s1000 * (1.0 - smoothstep((0.0130000003 - sfdd), (0.0130000003 + sfdd), sffd)));
+float s1002 = (1.0 - smoothstep(0.000449999992, (0.00115000003 + sfdd), abs((sffd - 0.0109999999))));
+float s1003 = (abs((frac(((sfd7.x / 0.0280000009) + 0.5)) - 0.5)) * 0.0280000009);
+float s1004 = ((s1003 * 0.639999986) + sffd);
+float s1005 = (1.0 - smoothstep(0.000479999988, (0.00135000004 + sfdd), abs((s1004 - 0.00760000013))));
+float s1006 = (1.0 - smoothstep(0.00100000005, (0.00200000009 + sfdd), s1004));
+float s1007 = ((s1001 * sffe) * max(s1002, max(s1005, s1006)));
+(sfd3 *= (1.0 - (0.180000007 * s1001)));
+(sfd3 = lerp(sfd3, sfd5, (0.639999986 * s1007)));
+float s1008 = (s1001 * (1.0 - sffe));
+float s1009 = (s1008 * (1.0 - smoothstep((0.00499999989 - sfdd), (0.00499999989 + sfdd), sffd)));
+(sfd3 = lerp(sfd3, sff9, (0.340000004 * s1008)));
+(sfd3 = lerp(sfd3, sfd5, (0.400000006 * s1009)));
+(sfdc += ((0.000319999992 * s1001) + (0.000479999988 * s1007)));
 }
-return lerp(1.0, s1115, s1111);
+float s100a = (smoothstep(0.944999993, 1.0, sfdb) * sffa);
+(sfdc += ((s100a * 0.00159999996) * sin(((sfd7.x * 420.0) + (2.0 * sin((sfd7.x * 90.0)))))));
+(sfd3 *= (1.0 - (((0.119999997 * s100a) * (0.5 + (0.5 * sin(((sfd7.x * 420.0) + (2.0 * sin((sfd7.x * 90.0)))))))) * sfde)));
 }
-float3x3 f_getTangentFrame(in float3 s111a, in float3 s111b, in float2 s111c)
-{
-float3 s111d = ddx(s111a);
-float3 s111e = ddy(s111a);
-float2 s111f = ddx(s111c);
-float2 s1120 = ddy(s111c);
-float3 s1121 = s111b;
-float3 s1122 = cross(s111e, s1121);
-float3 s1123 = cross(s1121, s111d);
-float3 s1124 = ((s1122 * s111f.x) + (s1123 * s1120.x));
-float3 s1125 = ((s1122 * s111f.y) + (s1123 * s1120.y));
-float s1126 = max(dot(s1124, s1124), dot(s1125, s1125));
+float s100b = (abs((sfdb - 1.01800001)) - 0.0185000002);
 float s13be = {0};
-if ((s1126 == 0.0))
+if ((sfd8 < 0.200000003))
+{
+(s13be = smoothstep(sfdd, (-sfdd), s100b));
+}
+else
 {
 (s13be = 0.0);
 }
+float s100c = s13be;
+(sfd3 *= (1.0 - (((0.300000012 * smoothstep(0.00700000022, 0.0, s100b)) * step(0.0, s100b)) * step(sfd8, 0.200000003))));
+(sfd3 = lerp(sfd3, (sfd4 * 0.899999976), s100c));
+(sfdc += ((0.00179999997 * smoothstep(0.00120000006, -0.00159999996, s100b)) * step(sfd8, 0.200000003)));
+(sfd3 = lerp(sfd3, min(float3(1.0, 1.0, 1.0), ((sfd4 * 1.35000002) + 0.0299999993)), ((((s100c * smoothstep(0.000899999985, 0.00039999999, abs((s100b + 0.00350000011)))) * step(0.400000006, frac((atan_emu(sfd7.x, sfd7.z) * 32.0)))) * sfde) * 0.699999988)));
+return (sfdc * sfd6);
+}
+float f_cappuccio(inout float3 s100e, in float s100f, in bool s1010, in float s1011)
+{
+float s1012 = ((_uvUvp.x - 0.200000003) / 0.519999981);
+float s1013 = ((_uvUvp.y - 0.0359999985) / 0.209999993);
+float s1014 = (s1012 * 660.0);
+float s1015 = (s1013 * 275.0);
+float s1016 = {0.0};
+float s1017 = (abs((abs((s1012 - 0.5)) - lerp(0.155000001, 0.100000001, s1013))) * 660.0);
+float s1018 = step(0.419999987, frac((s1015 * 0.300000012)));
+float s1019 = step(0.419999987, frac((s1014 * 0.300000012)));
+float s13bf = {0};
+if (s1010)
+{
+(s13bf = 0.25);
+}
 else
 {
-(s13be = rsqrt(s1126));
+(s13bf = 1.0);
 }
-float s1127 = s13be;
-return mat3_ctor((s1124 * s1127), (s1125 * s1127), s1121);
+float s101a = s13bf;
+float s101b = max(fwidth(s1014), fwidth(s1015));
+float s101c = (s1011 * (1.0 - smoothstep(0.5, 1.60000002, s101b)));
+float s101d = exp((((-s1017) * s1017) / 1.60000002));
+float s149a = ((s1017 - 3.20000005) / 2.4000001);
+float s101e = exp((-(s149a * s149a)));
+float s101f = (smoothstep(0.75, 0.300000012, abs((s1017 - 4.19999981))) * s1018);
+(s1016 += (((-0.00109999999 * s101d) + (0.000500000024 * s101e)) + (((0.000349999988 * s101f) * s101c) * s101a)));
+(s100e *= (1.0 - ((0.379999995 * s101d) * s1011)));
+(s100e = lerp(s100e, ((s100e * 1.5) + 0.0199999996), ((s101f * s101c) * 0.75)));
+float s1020 = (s1015 - 21.0);
+float s1021 = exp((((-s1020) * s1020) / 1.5));
+float s1022 = (smoothstep(0.75, 0.300000012, abs((s1020 - 3.0))) * s1019);
+float s149b = ((s1015 - 9.0) / 5.0);
+float s1023 = exp((-(s149b * s149b)));
+(s1016 += (((-0.000899999985 * s1021) + ((0.000899999985 * s1023) * (0.850000024 + (0.150000006 * sin(((s1014 * 0.550000012) + (3.0 * f_onde(vec2_ctor((s1014 * 0.0399999991), 3.0))))))))) + (((0.000349999988 * s1022) * s101c) * s101a)));
+(s100e *= (1.0 - ((0.340000004 * s1021) * s1011)));
+(s100e = lerp(s100e, ((s100e * 1.5) + 0.0199999996), ((s1022 * s101c) * 0.75)));
+float s1024 = (f_onde(vec2_ctor((s1015 * 0.0850000009), ((s1017 * 0.0199999996) + 7.0))) - 0.5);
+float s1025 = (f_onde(vec2_ctor((s1014 * 0.0949999988), (s1015 * 0.0199999996))) - 0.5);
+(s1016 += (lerp(0.449999988, 1.0, step(0.899999976, s101a)) * (((0.00159999996 * s1024) * exp(((-s1017) / 11.0))) + ((0.00139999995 * s1025) * exp(((-abs(s1020)) / 9.0))))));
+float s1026 = min(s1014, (660.0 - s1014));
+bool s13c1 = (s100f < 0.5);
+if (s13c1)
+{
+(s13c1 = (s1026 < 74.0));
+}
+bool s13c0 = s13c1;
+if (s13c0)
+{
+(s13c0 = (s1015 < 30.0));
+}
+if (s13c0)
+{
+float s1027 = ((9.0 + ((62.0 - s1026) * 0.150000006)) + (1.10000002 * sin((s1026 * 0.189999998))));
+float s1028 = abs((s1015 - s1027));
+float s1029 = (step(16.0, s1026) * step(s1026, 62.0));
+float s102a = (smoothstep(2.0999999, 1.29999995, s1028) * s1029);
+float2 s102b = (abs(vec2_ctor((s1026 - 33.0), (s1015 - 13.0))) - float2(4.5999999, 2.20000005));
+float s102c = (length(max(s102b, 0.0)) - 1.60000002);
+float s102d = smoothstep(0.5, -0.5, s102c);
+float s102e = length(vec2_ctor((s1026 - 64.0), (s1015 - 9.0)));
+float s102f = smoothstep(0.899999976, 0.300000012, abs((s102e - 3.0999999)));
+float s1030 = smoothstep(3.20000005, 2.20000005, length(vec2_ctor((s1026 - 17.0), (s1015 - 16.0))));
+float s1031 = (exp(((-max(0.0, (min((s1028 - 2.0), (s102c + 0.5)) + 1.0))) / 1.79999995)) * s1029);
+(s100e *= (1.0 - ((0.300000012 * s1031) * s1011)));
+(s102a = max(s102a, s1030));
+(s1016 += ((((0.00159999996 * sqrt(max(0.0, (1.0 - ((s1028 * s1028) / 4.4000001))))) * s102a) + (0.00300000003 * s102d)) + (0.000699999975 * s102f)));
+(s100e = lerp(s100e, (float3(0.0500000007, 0.0520000011, 0.0560000017) * (0.800000012 + ((0.400000006 * step(0.5, frac(((s1026 * 0.5) + (s1015 * 0.349999994))))) * s101c))), s102a));
+(s100e = lerp(s100e, float3(0.0160000008, 0.0160000008, 0.0160000008), s102d));
+(s100e = lerp(s100e, float3(0.300000012, 0.310000002, 0.319999993), s102f));
+(s100e = lerp(s100e, float3(0.00400000019, 0.00400000019, 0.00400000019), (smoothstep(2.5999999, 2.0, s102e) * (1.0 - s102a))));
+}
+if ((s100f > 0.5))
+{
+(s100e = ((lerp(vec3_ctor(dot(s100e, float3(0.300000012, 0.5, 0.200000003))), s100e, 0.620000005) * 0.800000012) + 0.00600000005));
+float2 s1032 = (vec2_ctor(s1014, s1015) * 0.550000012);
+(s100e *= (1.0 - (((0.100000001 * s101c) * sin((s1032.x * 6.28299999))) * sin((s1032.y * 6.28299999)))));
+float2 s1033 = (abs(vec2_ctor((s1014 - 330.0), (s1015 - 236.0))) - float2(15.0, 8.0));
+float s1034 = smoothstep(0.600000024, -0.600000024, max(s1033.x, s1033.y));
+(s100e = lerp(s100e, float3(0.0350000001, 0.0350000001, 0.0350000001), s1034));
+(s100e = lerp(s100e, float3(0.550000012, 0.550000012, 0.550000012), ((((s1034 * s101c) * step(0.5, f_onde(vec2_ctor((s1014 * 0.899999976), (floor((s1015 * 0.280000001)) * 9.0))))) * step(abs((s1015 - 236.0)), 4.5)) * step(abs((s1014 - 330.0)), 11.0))));
+}
+return (s1016 * s1011);
+}
+float3 f_testaModello_float4(in float3 s103a, inout float4 s103b)
+{
+float s103c = step(0.899999976, s103b.y);
+float s103d = step(0.449999988, s103b.w);
+float s103e = step(0.100000001, (s103b.w - (0.5 * s103d)));
+float s13c2 = {0};
+if ((s103c > 0.5))
+{
+(s13c2 = 1.24000001);
+}
+else
+{
+(s13c2 = (1.0 + (0.25 * s103b.y)));
+}
+float s103f = s13c2;
+(s103b.y = s103c);
+(s103b.w = s103d);
+(s103a.z -= (0.0299999993 * s103e));
+(s103a.y = (1.54999995 + (((s103a.y + (0.0500000007 * s103c)) - 1.54999995) / s103f)));
+(s103a.xz /= s103f);
+(s103a.y = (1.65999997 + ((s103a.y - 1.65999997) / (1.0 - (0.0350000001 * s103b.x)))));
+(s103a.x /= (1.0 - (0.0450000018 * s103b.x)));
+return s103a;
+}
+float f_attaccatura(in float s1041, in float s1042)
+{
+if ((s1041 < 50.0))
+{
+return (((1.75199997 + (0.00300000003 * cos((s1041 * 0.100000001)))) + ((s1042 * 0.0299999993) * smoothstep(10.0, 34.0, s1041))) - ((0.0240000002 * smoothstep(32.0, 50.0, s1041)) * (1.0 - (s1042 * 0.5))));
+}
+if ((s1041 < 65.0))
+{
+return lerp((1.72809994 + (s1042 * 0.0419999994)), 1.66400003, smoothstep(50.0, 65.0, s1041));
+}
+if ((s1041 < 98.0))
+{
+return lerp(1.66400003, 1.70050001, smoothstep(73.0, 83.0, s1041));
+}
+return lerp(1.70050001, 1.58800006, smoothstep(96.0, 122.0, s1041));
+}
+float3 f_getAmbientLightIrradiance(const float3 s1046)
+{
+float3 s1047 = s1046;
+return s1047;
+}
+void f_getDirectionalLightInfo__sDirectionalLight_0__sIncidentLight_0(const _sDirectionalLight_0 s1054, inout _sIncidentLight_0 s1055)
+{
+(s1055._ucolor = s1054._ucolor);
+(s1055._udirection = s1054._udirection);
+(s1055._uvisible = true);
+}
+float3 f_getHemisphereLightIrradiance__sHemisphereLight_0(const _sHemisphereLight_0 s1059, const float3 s105a)
+{
+float s105b = dot(s105a, s1059._udirection);
+float s105c = ((0.5 * s105b) + 0.5);
+float3 s105d = lerp(s1059._ugroundColor, s1059._uskyColor, s105c);
+return s105d;
+}
+float3 f_getHemisphereLightRadiance__sHemisphereLight_0(const _sHemisphereLight_0 s105f, const float3 s1060, const float s1061)
+{
+float s1062 = f_pow2(s1061);
+float s1063 = ((2.0 * s1062) / (1.0 + s1062));
+float s1064 = dot(s1060, s105f._udirection);
+float s1065 = (0.5 * length(vec2_ctor(ddx(s1064), ddy(s1064))));
+float s1066 = (f_pow2(s1063) * (1.0 - f_pow2(s1064)));
+float s1067 = sqrt((f_pow2((s1064 + s1065)) + s1066));
+float s1068 = sqrt((f_pow2((s1064 - s1065)) + s1066));
+float s1069 = clamp(((s1064 / max((s1067 + s1068), 0.000199999995)) + 0.5), 0.0, 1.0);
+return (lerp(s105f._ugroundColor, s105f._uskyColor, s1069) * 0.318309873);
+}
+float3 f_getIndirectLightRadiance(const float3 s106b, const float3 s106c, const float s106d)
+{
+float3 s106e = (f_getAmbientLightIrradiance(_uambientLightColor) * 0.318309873);
+float3 s106f = normalize(lerp(s106b, s106c, f_pow4(s106d)));
+(s106e += f_getHemisphereLightRadiance__sHemisphereLight_0(_uhemisphereLights[0], s106f, s106d));
+return s106e;
+}
+float f_V_GGX_SmithCorrelated(const float s107f, const float s1080, const float s1081)
+{
+float s1082 = f_pow2(s107f);
+float s1083 = (s1080 * sqrt((s1082 + ((1.0 - s1082) * f_pow2(s1081)))));
+float s1084 = (s1081 * sqrt((s1082 + ((1.0 - s1082) * f_pow2(s1080)))));
+return (0.5 / max((s1083 + s1084), 9.99999997e-07));
+}
+float f_D_GGX(const float s1086, const float s1087)
+{
+float s1088 = f_pow2(s1086);
+float s1089 = ((f_pow2(s1087) * (s1088 - 1.0)) + 1.0);
+return ((0.318309873 * s1088) / f_pow2(s1089));
+}
+float3 f_BRDF_GGX__sPhysicalMaterial_0(const float3 s108b, const float3 s108c, const float3 s108d, const _sPhysicalMaterial_0 s108e)
+{
+float3 s108f = s108e._uspecularColorBlended;
+float s1090 = s108e._uspecularF90;
+float s1091 = max(s108e._uroughness, 0.0450000018);
+float s1092 = f_pow2(s1091);
+float3 s1093 = normalize((s108b + s108c));
+float s1094 = clamp(dot(s108d, s108b), 0.0, 1.0);
+float s1095 = clamp(dot(s108d, s108c), 0.0, 1.0);
+float s1096 = clamp(dot(s108d, s1093), 0.0, 1.0);
+float s1097 = clamp(dot(s108c, s1093), 0.0, 1.0);
+float3 s1098 = f_F_Schlick(s108f, s1090, s1097);
+float s1099 = f_V_GGX_SmithCorrelated(s1092, s1094, s1095);
+float s109a = f_D_GGX(s1092, s1096);
+return (s1098 * (s1099 * s109a));
+}
+void f_computeMultiscattering(const float2 s10d2, const float3 s10d3, const float s10d4, inout float3 s10d5, inout float3 s10d6)
+{
+float3 s10d7 = s10d3;
+float3 s10d8 = ((s10d7 * s10d2.x) + (s10d4 * s10d2.y));
+float s10d9 = (s10d2.x + s10d2.y);
+float s10da = (1.0 - s10d9);
+float3 s10db = (s10d7 + ((1.0 - s10d7) * 0.0476190001));
+float3 s10dc = ((s10d8 * s10db) / (1.0 - (s10da * s10db)));
+(s10d5 += s10d8);
+(s10d6 += (s10dc * s10da));
+}
+void f_RE_Direct_Physical__sIncidentLight_0__sPhysicalMaterial_0__sReflectedLight_0(const _sIncidentLight_0 s10de, const float3 s10df, const float3 s10e0, const float3 s10e1, const float3 s10e2, const _sPhysicalMaterial_0 s10e3, inout _sReflectedLight_0 s10e4)
+{
+float s10e5 = clamp(dot(s10e0, s10de._udirection), 0.0, 1.0);
+float3 s10e6 = (s10e5 * s10de._ucolor);
+float3 s10e7 = f_BRDF_GGX__sPhysicalMaterial_0(s10de._udirection, s10e1, s10e0, s10e3);
+(s10e4._udirectSpecular += ((s10e6 * s10e7) * s10e3._umultiScatteringCompensation));
+float3 s10e8 = normalize((s10de._udirection + s10e1));
+float s10e9 = clamp(dot(s10e1, s10e8), 0.0, 1.0);
+float3 s10ea = f_F_Schlick(s10e3._uspecularColor, s10e3._uspecularF90, s10e9);
+float3 s10eb = f_BRDF_Lambert(s10e3._udiffuseContribution);
+(s10e4._udirectDiffuse += ((s10e6 * s10eb) * (1.0 - s10ea)));
+}
+void f_RE_IndirectDiffuse_Physical__sPhysicalMaterial_0__sReflectedLight_0(const float3 s10ed, const float3 s10ee, const float3 s10ef, const float3 s10f0, const float3 s10f1, const _sPhysicalMaterial_0 s10f2, inout _sReflectedLight_0 s10f3)
+{
+float3 s10f4 = {0.0, 0.0, 0.0};
+float3 s10f5 = {0.0, 0.0, 0.0};
+f_computeMultiscattering(s10f2._udfg, s10f2._uspecularColor, s10f2._uspecularF90, s10f4, s10f5);
+float3 s10f6 = ((s10ed * f_BRDF_Lambert(s10f2._udiffuseContribution)) * ((1.0 - s10f4) - s10f5));
+(s10f3._uindirectDiffuse += s10f6);
+}
+void f_RE_IndirectSpecular_Physical__sPhysicalMaterial_0__sReflectedLight_0(const float3 s10f8, const float3 s10f9, const float3 s10fa, const float3 s10fb, const float3 s10fc, const float3 s10fd, const _sPhysicalMaterial_0 s10fe, inout _sReflectedLight_0 s10ff)
+{
+float3 s1100 = {0.0, 0.0, 0.0};
+float3 s1101 = {0.0, 0.0, 0.0};
+float3 s1102 = {0.0, 0.0, 0.0};
+float3 s1103 = {0.0, 0.0, 0.0};
+f_computeMultiscattering(s10fe._udfg, s10fe._uspecularColor, s10fe._uspecularF90, s1100, s1101);
+f_computeMultiscattering(s10fe._udfg, s10fe._udiffuseColor, s10fe._uspecularF90, s1102, s1103);
+float3 s1104 = lerp(s1100, s1102, s10fe._umetalness);
+float3 s1105 = lerp(s1101, s1103, s10fe._umetalness);
+float3 s1106 = (s10f8 * (s1104 + s1105));
+(s10ff._uindirectSpecular += s1106);
+}
+float f_getShadow_float4(const uint s1116, in float2 s1117, in float s1118, in float s1119, in float s111a, in float4 s111b)
+{
+float s111c = {1.0};
+(s111b.xyz /= s111b.w);
+(s111b.z += s1119);
+bool s13c5 = (s111b.x >= 0.0);
+if (s13c5)
+{
+(s13c5 = (s111b.x <= 1.0));
+}
+bool s13c4 = s13c5;
+if (s13c4)
+{
+(s13c4 = (s111b.y >= 0.0));
+}
+bool s13c3 = s13c4;
+if (s13c3)
+{
+(s13c3 = (s111b.y <= 1.0));
+}
+bool s111d = s13c3;
+bool s13c6 = s111d;
+if (s13c6)
+{
+(s13c6 = (s111b.z <= 1.0));
+}
+bool s111e = s13c6;
+if (s111e)
+{
+float s111f = gl_texture2DLod(s1116, s111b.xy, 0.0).x;
+(s111c = step(s111b.z, s111f));
+}
+return lerp(1.0, s111c, s1118);
+}
+float3x3 f_getTangentFrame(in float3 s1121, in float3 s1122, in float2 s1123)
+{
+float3 s1124 = ddx(s1121);
+float3 s1125 = ddy(s1121);
+float2 s1126 = ddx(s1123);
+float2 s1127 = ddy(s1123);
+float3 s1128 = s1122;
+float3 s1129 = cross(s1125, s1128);
+float3 s112a = cross(s1128, s1124);
+float3 s112b = ((s1129 * s1126.x) + (s112a * s1127.x));
+float3 s112c = ((s1129 * s1126.y) + (s112a * s1127.y));
+float s112d = max(dot(s112b, s112b), dot(s112c, s112c));
+float s13c7 = {0};
+if ((s112d == 0.0))
+{
+(s13c7 = 0.0);
+}
+else
+{
+(s13c7 = rsqrt(s112d));
+}
+float s112e = s13c7;
+return mat3_ctor((s112b * s112e), (s112c * s112e), s1128);
 }
 @@ PIXEL OUTPUT @@
 
 PS_OUTPUT main(@@ PIXEL MAIN PARAMETERS @@){
 @@ MAIN PROLOGUE @@
-float4 s112a = vec4_ctor(_udiffuse, _uopacity);
-_sReflectedLight_0 s112b = {0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0};
-float3 s112c = _uemissive;
+float4 s1131 = vec4_ctor(_udiffuse, _uopacity);
+_sReflectedLight_0 s1132 = {0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0};
+float3 s1133 = _uemissive;
 {
-float s112d = frac((52.9829178 * frac(dot(gl_FragCoord.xy, float2(0.0671105608, 0.00583714992)))));
-bool s13bf = {0};
+float s1134 = frac((52.9829178 * frac(dot(gl_FragCoord.xy, float2(0.0671105608, 0.00583714992)))));
+bool s13c8 = {0};
 if ((_uvDis >= 0.0))
 {
-(s13bf = (s112d > _uvDis));
+(s13c8 = (s1134 > _uvDis));
 }
 else
 {
-(s13bf = (s112d < (-_uvDis)));
+(s13c8 = (s1134 < (-_uvDis)));
 }
-if (s13bf)
+if (s13c8)
 {
 discard;
 }
-if ((s112d > smoothstep(0.419999987, 0.74000001, _uvVia)))
+if ((s1134 > smoothstep(0.419999987, 0.74000001, _uvVia)))
 {
 discard;
 }
 }
-int s112e = int_ctor((_uvChi.z + 0.5));
-int s112f = int_ctor((_uvChi.w + 0.5));
-f_copreVia_int_int(s112e, s112f);
-bool s1130 = (s112f == 18);
-bool s1131 = {false};
-if (s1130)
+int s1135 = int_ctor((_uvChi.z + 0.5));
+int s1136 = int_ctor((_uvChi.w + 0.5));
+f_copreVia_int_int(s1135, s1136);
+bool s1137 = (s1136 == 18);
+bool s1138 = {false};
+if (s1137)
 {
-(s112f = 5);
+(s1136 = 5);
 }
-float3 s1132 = {0.5, 0.5, 0.5};
+float3 s1139 = {0.5, 0.5, 0.5};
 (sc9d = 0.0);
 (sc9c = 0.75);
 (sc9e = 1.0);
 (sc9f = 0.0);
 (sca1 = 0.0);
 (sca0 = float3(0.5, 0.5, 1.0));
-float s1133 = length(_uvViewPosition);
-float s1134 = (1.0 - smoothstep(5.0, 11.0, s1133));
-float2 s1135 = (_uvUvp * 1280.0);
-if ((s112e < 12))
+float s113a = length(_uvViewPosition);
+float s113b = (1.0 - smoothstep(5.0, 11.0, s113a));
+float2 s113c = (_uvUvp * 1280.0);
+if ((s1135 < 12))
 {
-(sca0 = gl_texture2DArray(_urilievo, vec3_ctor(_uvUvp, float_ctor_int(s112e))).xyz);
+(sca0 = gl_texture2DArray(_urilievo, vec3_ctor(_uvUvp, float_ctor_int(s1135))).xyz);
 }
-float s13c0 = {0};
-if ((s112e == 11))
+float s13c9 = {0};
+if ((s1135 == 11))
 {
-(s13c0 = 1.0);
+(s13c9 = 1.0);
 }
 else
 {
-(s13c0 = sca0.z);
+(s13c9 = sca0.z);
 }
-(sc9e = s13c0);
-if ((s112e < 8))
+(sc9e = s13c9);
+if ((s1135 < 8))
 {
-float s1136 = max(smoothstep(0.340000004, 0.159999996, sc9e), smoothstep(0.720000029, 0.920000017, length(((sca0.xy * 2.0) - 1.0))));
-(sc9e = lerp(sc9e, 0.720000029, s1136));
-(sca0.xy = lerp(sca0.xy, float2(0.5, 0.5), s1136));
-bool s13c1 = (_uvChi.x > 44.5);
-if (s13c1)
+float s113d = max(smoothstep(0.340000004, 0.159999996, sc9e), smoothstep(0.720000029, 0.920000017, length(((sca0.xy * 2.0) - 1.0))));
+(sc9e = lerp(sc9e, 0.720000029, s113d));
+(sca0.xy = lerp(sca0.xy, float2(0.5, 0.5), s113d));
+bool s13ca = (_uvChi.x > 44.5);
+if (s13ca)
 {
-(s13c1 = (_uvChi.x < 49.5));
+(s13ca = (_uvChi.x < 49.5));
 }
-if (s13c1)
+if (s13ca)
 {
 (sc9e = 0.920000017);
 (sca0 = float3(0.5, 0.5, 1.0));
 }
 else
 {
-if ((s112e == 1))
+if ((s1135 == 1))
 {
 (sc9e = max(sc9e, 0.75));
 (sca0.xy = lerp(sca0.xy, float2(0.5, 0.5), 0.449999988));
 }
 else
 {
-bool s13c2 = (s112f != 2);
-if (s13c2)
+bool s13cb = (s1136 != 2);
+if (s13cb)
 {
-(s13c2 = (_uvCav > -5.0));
+(s13cb = (_uvCav > -5.0));
 }
-if (s13c2)
+if (s13cb)
 {
 (sc9e = lerp(sc9e, 1.0, 0.5));
 (sca0.xy = lerp(sca0.xy, float2(0.5, 0.5), 0.600000024));
 }
 else
 {
-if ((s112f == 15))
+if ((s1136 == 15))
 {
 (sc9e = lerp(sc9e, 1.0, 0.850000024));
 (sca0.xy = lerp(sca0.xy, float2(0.5, 0.5), 0.920000017));
@@ -4495,146 +4507,146 @@ if ((s112f == 15))
 }
 }
 }
-bool s13c4 = (s112e == 3);
-if (s13c4)
+bool s13cd = (s1135 == 3);
+if (s13cd)
 {
-(s13c4 = (f_grezza(54.0).w > 0.5));
+(s13cd = (f_grezza(54.0).w > 0.5));
 }
-bool s13c3 = s13c4;
-if (s13c3)
+bool s13cc = s13cd;
+if (s13cc)
 {
-(s13c3 = (_uvRest.y > 0.600000024));
+(s13cc = (_uvRest.y > 0.600000024));
 }
-bool s1137 = s13c3;
-if (s1137)
+bool s113e = s13cc;
+if (s113e)
 {
 (sca0 = float3(0.5, 0.5, 1.0));
 (sc9e = 1.0);
 }
 (sc9b = 0.0);
-bool s13c5 = (_uvChi.x > 44.5);
-if (s13c5)
+bool s13ce = (_uvChi.x > 44.5);
+if (s13ce)
 {
-(s13c5 = (_uvChi.x < 46.5));
+(s13ce = (_uvChi.x < 46.5));
 }
-bool s1138 = s13c5;
-bool s13c6 = (_uvCav > -5.0);
-if (s13c6)
+bool s113f = s13ce;
+bool s13cf = (_uvCav > -5.0);
+if (s13cf)
 {
-(s13c6 = (!s1138));
+(s13cf = (!s113f));
 }
-bool s1139 = s13c6;
-bool s13cc = ((!gl_FrontFacing) && s1139);
-if (s13cc)
+bool s1140 = s13cf;
+bool s13d5 = ((!gl_FrontFacing) && s1140);
+if (s13d5)
 {
-(s13cc = (_uvCav < 1.04999995));
+(s13d5 = (_uvCav < 1.04999995));
 }
-bool s13cb = s13cc;
-if (s13cb)
+bool s13d4 = s13d5;
+if (s13d4)
 {
-(s13cb = (s112e < 3));
+(s13d4 = (s1135 < 3));
 }
-bool s13ca = s13cb;
-if (s13ca)
+bool s13d3 = s13d4;
+if (s13d3)
 {
-(s13ca = (abs(_uvRest.x) > 0.129999995));
+(s13d3 = (abs(_uvRest.x) > 0.129999995));
 }
-bool s13c9 = s13ca;
-if (s13c9)
+bool s13d2 = s13d3;
+if (s13d2)
 {
-(s13c9 = (abs(_uvRest.x) < 0.519999981));
+(s13d2 = (abs(_uvRest.x) < 0.519999981));
 }
-bool s13c8 = s13c9;
-if (s13c8)
+bool s13d1 = s13d2;
+if (s13d1)
 {
-(s13c8 = (_uvRest.y < 1.45000005));
+(s13d1 = (_uvRest.y < 1.45000005));
 }
-bool s13c7 = s13c8;
-if (s13c7)
+bool s13d0 = s13d1;
+if (s13d0)
 {
-(s13c7 = (_uvRest.y > 0.970000029));
+(s13d0 = (_uvRest.y > 0.970000029));
 }
-if (s13c7)
+if (s13d0)
 {
 discard;
 }
-if ((s112e == 13))
+if ((s1135 == 13))
 {
-float s113a = floor((_uvUvp.x * 8.0));
-float s113b = clamp(((frac((_uvUvp.x * 8.0)) - 0.0199999996) / 0.959999979), 0.0, 1.0);
-float s113c = (_uvUvp.y * 2000.0);
-float s113d = abs((s113b - 0.5));
-float4 s113e = f_tinta(0.0);
-float4 s113f = f_tinta(1.0);
-float4 s1140 = f_tinta(2.0);
-float3 s1141 = f_davantiPista_int(_uvRest.y, (int_ctor(((f_grezza(59.0).w * 255.0) + 0.5)) - 1), s113e.xyz, s113f.xyz, f_tinta(3.0).xyz);
-float s1142 = max(fwidth(s113c), 0.00100000005);
+float s1141 = floor((_uvUvp.x * 8.0));
+float s1142 = clamp(((frac((_uvUvp.x * 8.0)) - 0.0199999996) / 0.959999979), 0.0, 1.0);
+float s1143 = (_uvUvp.y * 2000.0);
+float s1144 = abs((s1142 - 0.5));
+float4 s1145 = f_tinta(0.0);
+float4 s1146 = f_tinta(1.0);
+float4 s1147 = f_tinta(2.0);
+float3 s1148 = f_davantiPista_int(_uvRest.y, (int_ctor(((f_grezza(59.0).w * 255.0) + 0.5)) - 1), s1145.xyz, s1146.xyz, f_tinta(3.0).xyz);
+float s1149 = max(fwidth(s1143), 0.00100000005);
 (sc9b = 1.0);
 if ((_uvChi.x == 25.0))
 {
-float4 s1143 = f_grezza(29.0);
-int s1144 = (int_ctor(((s1143.w * 255.0) + 0.5)) - 1);
-float s1145 = {0};
-if ((s1144 < 7))
+float4 s114a = f_grezza(29.0);
+int s114b = (int_ctor(((s114a.w * 255.0) + 0.5)) - 1);
+float s114c = {0};
+if ((s114b < 7))
 {
-(s113e.xyz = f_taglioCalzone_int(s113e.xyz, f_lin_float4(s1143), s1144, 0.000600000028, s1145));
+(s1145.xyz = f_taglioCalzone_int(s1145.xyz, f_lin_float4(s114a), s114b, 0.000600000028, s114c));
 }
 }
-if ((s113a < 0.5))
+if ((s1141 < 0.5))
 {
-float s1146 = smoothstep(0.135000005, 0.125, s113d);
-float s1147 = (smoothstep(0.170000002, 0.155000001, s113d) * (1.0 - s1146));
-float s1148 = ((smoothstep(0.0299999993, 0.0199999996, abs((s113d - 0.330000013))) * step(0.379999995, frac((s113c / 3.4000001)))) * (1.0 - smoothstep(1.0, 2.4000001, s1142)));
-float s1149 = frac(((s113c / 2.5999999) + (step(0.5, s113b) * 0.5)));
-float s114a = (smoothstep(0.119999997, 0.239999995, s1149) * smoothstep(0.879999995, 0.75999999, s1149));
-float s114b = (1.0 - smoothstep(0.699999988, 1.60000002, s1142));
-(s1132 = (s1141 * 0.959999979));
-(s1132 = lerp(s1132, (s1140.xyz * 0.550000012), s1147));
-(s1132 = lerp(s1132, lerp((s1140.xyz * 0.620000005), (s1140.xyz * lerp(0.280000001, 1.14999998, s114a)), s114b), s1146));
-(s1132 *= (1.0 + (0.5 * s1148)));
-(sc9e = (1.0 - (0.550000012 * s1147)));
-(sca1 = (((((s1146 * s114a) * s114b) * 0.000600000028) - (s1148 * 0.000199999995)) * s1134));
-(sc9c = lerp(0.819999993, 0.419999987, s1146));
-(sc9b = (1.0 - s1146));
+float s114d = smoothstep(0.135000005, 0.125, s1144);
+float s114e = (smoothstep(0.170000002, 0.155000001, s1144) * (1.0 - s114d));
+float s114f = ((smoothstep(0.0299999993, 0.0199999996, abs((s1144 - 0.330000013))) * step(0.379999995, frac((s1143 / 3.4000001)))) * (1.0 - smoothstep(1.0, 2.4000001, s1149)));
+float s1150 = frac(((s1143 / 2.5999999) + (step(0.5, s1142) * 0.5)));
+float s1151 = (smoothstep(0.119999997, 0.239999995, s1150) * smoothstep(0.879999995, 0.75999999, s1150));
+float s1152 = (1.0 - smoothstep(0.699999988, 1.60000002, s1149));
+(s1139 = (s1148 * 0.959999979));
+(s1139 = lerp(s1139, (s1147.xyz * 0.550000012), s114e));
+(s1139 = lerp(s1139, lerp((s1147.xyz * 0.620000005), (s1147.xyz * lerp(0.280000001, 1.14999998, s1151)), s1152), s114d));
+(s1139 *= (1.0 + (0.5 * s114f)));
+(sc9e = (1.0 - (0.550000012 * s114e)));
+(sca1 = (((((s114d * s1151) * s1152) * 0.000600000028) - (s114f * 0.000199999995)) * s113b));
+(sc9c = lerp(0.819999993, 0.419999987, s114d));
+(sc9b = (1.0 - s114d));
 }
 else
 {
-if ((s113a < 1.5))
+if ((s1141 < 1.5))
 {
-(s1132 = lerp(s1140.xyz, float3(0.159999996, 0.159999996, 0.159999996), 0.550000012));
+(s1139 = lerp(s1147.xyz, float3(0.159999996, 0.159999996, 0.159999996), 0.550000012));
 (sc9c = 0.360000014);
 (sc9d = 0.550000012);
 (sc9b = 0.0);
 }
 else
 {
-if ((s113a >= 3.0))
+if ((s1141 >= 3.0))
 {
-(s1132 = f_tessutoCucito(_uvUvp, s113e.xyz, s113f.xyz, s1140.xyz, sca1, sc9c));
-(sca1 *= s1134);
+(s1139 = f_tessutoCucito(_uvUvp, s1145.xyz, s1146.xyz, s1147.xyz, sca1, sc9c));
+(sca1 *= s113b);
 }
 else
 {
-if ((s113c >= 200.0))
+if ((s1143 >= 200.0))
 {
-float s13cd = {0};
+float s13d6 = {0};
 if ((_uvChi.x > 24.5))
 {
-(s13cd = 1.0);
+(s13d6 = 1.0);
 }
 else
 {
-(s13cd = 0.0);
+(s13d6 = 0.0);
 }
-(s1132 = f_rifinituraTuta(s113b, s113c, s113e.xyz, s113f.xyz, s1140.xyz, s1141, s13cd, sca1, sc9c, sc9d, sc9b));
-(sca1 *= s1134);
+(s1139 = f_rifinituraTuta(s1142, s1143, s1145.xyz, s1146.xyz, s1147.xyz, s1148, s13d6, sca1, sc9c, sc9d, sc9b));
+(sca1 *= s113b);
 }
 else
 {
-(s1132 = (s1141 * 0.800000012));
-float s114c = ((smoothstep(0.0179999992, 0.00999999978, abs((s113d - 0.400000006))) * step(0.379999995, frac((s113c / 3.4000001)))) * (1.0 - smoothstep(1.0, 2.4000001, s1142)));
-(s1132 *= (1.0 + (0.699999988 * s114c)));
-(sca1 = (((-s114c) * 0.000199999995) * s1134));
+(s1139 = (s1148 * 0.800000012));
+float s1153 = ((smoothstep(0.0179999992, 0.00999999978, abs((s1144 - 0.400000006))) * step(0.379999995, frac((s1143 / 3.4000001)))) * (1.0 - smoothstep(1.0, 2.4000001, s1149)));
+(s1139 *= (1.0 + (0.699999988 * s1153)));
+(sca1 = (((-s1153) * 0.000199999995) * s113b));
 (sc9c = 0.800000012);
 }
 }
@@ -4643,1116 +4655,1116 @@ float s114c = ((smoothstep(0.0179999992, 0.00999999978, abs((s113d - 0.400000006
 }
 else
 {
-if ((s112f == 8))
+if ((s1136 == 8))
 {
-float4 s114d = f_grezza(55.0);
-float4 s114e = f_grezza(56.0);
-float3 s114f = gl_texture2DArray(_upelli, vec3_ctor(_uvUvp, floor(((s114d.x * 4.0) + 0.5)))).xyz;
-bool s13ce = (_uvUvp.x > 0.200000003);
-if (s13ce)
+float4 s1154 = f_grezza(55.0);
+float4 s1155 = f_grezza(56.0);
+float3 s1156 = gl_texture2DArray(_upelli, vec3_ctor(_uvUvp, floor(((s1154.x * 4.0) + 0.5)))).xyz;
+bool s13d7 = (_uvUvp.x > 0.200000003);
+if (s13d7)
 {
-(s13ce = (_uvUvp.y > 0.870000005));
+(s13d7 = (_uvUvp.y > 0.870000005));
 }
-bool s1151 = s13ce;
-bool s13d0 = (!s1151);
-if (s13d0)
+bool s1158 = s13d7;
+bool s13d9 = (!s1158);
+if (s13d9)
 {
-(s13d0 = (_uvUvp.y > 0.61500001));
+(s13d9 = (_uvUvp.y > 0.61500001));
 }
-bool s13cf = s13d0;
-if (s13cf)
+bool s13d8 = s13d9;
+if (s13d8)
 {
-(s13cf = (_uvRest.y > 1.54999995));
+(s13d8 = (_uvRest.y > 1.54999995));
 }
-bool s1152 = s13cf;
-float4 s1153 = f_tinta(0.0);
-if (s1151)
+bool s1159 = s13d8;
+float4 s115a = f_tinta(0.0);
+if (s1158)
 {
-(s1132 = f_irideGente(s114f, f_lin_float4(f_grezza(57.0)), _uvUvp, s1133, _uvCav));
+(s1139 = f_irideGente(s1156, f_lin_float4(f_grezza(57.0)), _uvUvp, s113a, _uvCav));
 (sc9c = 0.159999996);
 (sca0.xy = float2(0.5, 0.5));
 }
 else
 {
-if (s1152)
+if (s1159)
 {
-float s1154 = (smoothstep(0.419999987, 0.600000024, (s114f.y / max(0.00999999978, s114f.x))) * smoothstep(0.0350000001, 0.119999997, s114f.x));
-(s1132 = lerp((s114f * float3(1.35000002, 0.850000024, 0.819999993)), (float3(0.75999999, 0.689999998, 0.579999983) * lerp(0.5, 1.0, smoothstep(0.0500000007, 0.319999993, s114f.x))), s1154));
-(sc9c = lerp(0.850000024, 0.25999999, s1154));
-(sc9e = lerp(0.300000012, 1.0, s1154));
-(sca2 = s1154);
+float s115b = (smoothstep(0.419999987, 0.600000024, (s1156.y / max(0.00999999978, s1156.x))) * smoothstep(0.0350000001, 0.119999997, s1156.x));
+(s1139 = lerp((s1156 * float3(1.35000002, 0.850000024, 0.819999993)), (float3(0.75999999, 0.689999998, 0.579999983) * lerp(0.5, 1.0, smoothstep(0.0500000007, 0.319999993, s1156.x))), s115b));
+(sc9c = lerp(0.850000024, 0.25999999, s115b));
+(sc9e = lerp(0.300000012, 1.0, s115b));
+(sca2 = s115b);
 }
 else
 {
-(s114f = lerp(float3(0.5, 0.223000005, 0.134000003), s114f, smoothstep(0.00400000019, 0.075000003, ((_uvRest.y - 1.47899997) - (max(0.0, (0.064000003 - _uvRest.z)) * 0.340000004)))));
-float2 s1155 = vec2_ctor(abs(_uvRest.x), _uvRest.y);
-float s1493 = ((s1155.x - 0.0480000004) / 0.0240000002);
-float s1494 = ((s1155.y - 1.64600003) / 0.0219999999);
-float s1495 = (s1155.x / 0.0179999992);
-float s1496 = ((s1155.y - 1.648) / 0.0170000009);
-float s1156 = ((exp(((-(s1493 * s1493)) - (s1494 * s1494))) + ((0.899999976 * exp(((-(s1495 * s1495)) - (s1496 * s1496)))) * step(0.100000001, _uvRest.z))) + ((0.800000012 * smoothstep(0.0659999996, 0.0759999976, s1155.x)) * step(abs((s1155.y - 1.66499996)), 0.0399999991)));
-(s1132 = ((s114f * s1153.xyz) * float3(1.85000002, 2.9000001, 3.5999999)));
-(s1132 = lerp(s1132, (s1132 * float3(1.17999995, 0.600000024, 0.550000012)), ((clamp(s1156, 0.0, 1.0) * s114e.y) * 0.550000012)));
+(s1156 = lerp(float3(0.5, 0.223000005, 0.134000003), s1156, smoothstep(0.00400000019, 0.075000003, ((_uvRest.y - 1.47899997) - (max(0.0, (0.064000003 - _uvRest.z)) * 0.340000004)))));
+float2 s115c = vec2_ctor(abs(_uvRest.x), _uvRest.y);
+float s149c = ((s115c.x - 0.0480000004) / 0.0240000002);
+float s149d = ((s115c.y - 1.64600003) / 0.0219999999);
+float s149e = (s115c.x / 0.0179999992);
+float s149f = ((s115c.y - 1.648) / 0.0170000009);
+float s115d = ((exp(((-(s149c * s149c)) - (s149d * s149d))) + ((0.899999976 * exp(((-(s149e * s149e)) - (s149f * s149f)))) * step(0.100000001, _uvRest.z))) + ((0.800000012 * smoothstep(0.0659999996, 0.0759999976, s115c.x)) * step(abs((s115c.y - 1.66499996)), 0.0399999991)));
+(s1139 = ((s1156 * s115a.xyz) * float3(1.85000002, 2.9000001, 3.5999999)));
+(s1139 = lerp(s1139, (s1139 * float3(1.17999995, 0.600000024, 0.550000012)), ((clamp(s115d, 0.0, 1.0) * s1155.y) * 0.550000012)));
 {
-float s1157 = smoothstep(0.0500000007, 0.100000001, _uvRest.z);
-float s1158 = (smoothstep(1.70000005, 1.73500001, s1155.y) * s1157);
-float s1159 = (smoothstep(1.625, 1.60000002, s1155.y) * s1157);
-float s1497 = ((s1155.x - 0.0340000018) / 0.0160000008);
-float s1498 = ((s1155.y - 1.67200005) / 0.00800000038);
-float s115a = (exp(((-(s1497 * s1497)) - (s1498 * s1498))) * s1157);
-float s115b = (f_onde(((_uvRest.xy * 95.0) + (_uvRest.z * 60.0))) - 0.5);
-(s1132 *= (((lerp(float3(1.0, 1.0, 1.0), float3(1.0, 1.02999997, 0.930000007), s1158) * lerp(float3(1.0, 1.0, 1.0), float3(0.930000007, 0.970000029, 1.0), s1159)) * lerp(float3(1.0, 1.0, 1.0), float3(0.860000014, 0.829999983, 0.899999976), s115a)) * (1.0 + (s115b * float3(0.0500000007, 0.109999999, 0.109999999)))));
+float s115e = smoothstep(0.0500000007, 0.100000001, _uvRest.z);
+float s115f = (smoothstep(1.70000005, 1.73500001, s115c.y) * s115e);
+float s1160 = (smoothstep(1.625, 1.60000002, s115c.y) * s115e);
+float s14a0 = ((s115c.x - 0.0340000018) / 0.0160000008);
+float s14a1 = ((s115c.y - 1.67200005) / 0.00800000038);
+float s1161 = (exp(((-(s14a0 * s14a0)) - (s14a1 * s14a1))) * s115e);
+float s1162 = (f_onde(((_uvRest.xy * 95.0) + (_uvRest.z * 60.0))) - 0.5);
+(s1139 *= (((lerp(float3(1.0, 1.0, 1.0), float3(1.0, 1.02999997, 0.930000007), s115f) * lerp(float3(1.0, 1.0, 1.0), float3(0.930000007, 0.970000029, 1.0), s1160)) * lerp(float3(1.0, 1.0, 1.0), float3(0.860000014, 0.829999983, 0.899999976), s1161)) * (1.0 + (s1162 * float3(0.0500000007, 0.109999999, 0.109999999)))));
 }
-float3 s115c = f_tinta(5.0).xyz;
-float3 s115d = f_tinta(10.0).xyz;
-float s115e = {0.0};
-float s115f = {0.0};
-float s1160 = ((f_onde((_uvUvp * 900.0)) * 0.5) + (f_onde(((_uvUvp * 430.0) + 7.0)) * 0.5));
+float3 s1163 = f_tinta(5.0).xyz;
+float3 s1164 = f_tinta(10.0).xyz;
+float s1165 = {0.0};
+float s1166 = {0.0};
+float s1167 = ((f_onde((_uvUvp * 900.0)) * 0.5) + (f_onde(((_uvUvp * 430.0) + 7.0)) * 0.5));
 {
-float4 s1161 = f_grezza(58.0);
-float3 s1162 = f_testaModello_float4(_uvRest, s1161);
-float s1163 = abs(degrees(atan_emu(s1162.x, (s1162.z - 0.00800000038))));
-float s1164 = f_attaccatura(s1163, s114e.z);
-float s1165 = ((f_onde(vec2_ctor((s1163 * 1.89999998), (s1162.y * 70.0))) * 0.00999999978) + (f_onde(vec2_ctor((s1163 * 5.0), (s1162.y * 160.0))) * 0.00600000005));
-float s1166 = (((s1162.y - s1164) + s1165) - 0.00800000038);
-float s1167 = ((smoothstep(-0.00400000019, 0.00999999978, s1166) * s114e.x) * (1.0 - (s1161.w * max((0.150000006 + (0.850000024 * smoothstep(1.71200001, 1.74199998, (s1162.y - (s1165 * 2.0))))), smoothstep(68.0, 58.0, s1163)))));
-float s1168 = f_caso(floor((_uvUvp * 1500.0)));
-(s1167 *= lerp(lerp(0.349999994, 1.0, s1168), 1.0, smoothstep(0.449999988, 0.899999976, s114e.x)));
-(s1132 = lerp(s1132, (lerp(s115c, s1132, (0.300000012 * s1161.w)) * lerp((0.579999983 + (0.360000014 * s1160)), 0.800000012, s1161.w)), clamp(s1167, 0.0, 0.970000029)));
-(s115e = s1167);
-(sc9e *= (1.0 - (0.200000003 * s1167)));
+float4 s1168 = f_grezza(58.0);
+float3 s1169 = f_testaModello_float4(_uvRest, s1168);
+float s116a = abs(degrees(atan_emu(s1169.x, (s1169.z - 0.00800000038))));
+float s116b = f_attaccatura(s116a, s1155.z);
+float s116c = ((f_onde(vec2_ctor((s116a * 1.89999998), (s1169.y * 70.0))) * 0.00999999978) + (f_onde(vec2_ctor((s116a * 5.0), (s1169.y * 160.0))) * 0.00600000005));
+float s116d = (((s1169.y - s116b) + s116c) - 0.00800000038);
+float s116e = ((smoothstep(-0.00400000019, 0.00999999978, s116d) * s1155.x) * (1.0 - (s1168.w * max((0.150000006 + (0.850000024 * smoothstep(1.71200001, 1.74199998, (s1169.y - (s116c * 2.0))))), smoothstep(68.0, 58.0, s116a)))));
+float s116f = f_caso(floor((_uvUvp * 1500.0)));
+(s116e *= lerp(lerp(0.349999994, 1.0, s116f), 1.0, smoothstep(0.449999988, 0.899999976, s1155.x)));
+(s1139 = lerp(s1139, (lerp(s1163, s1139, (0.300000012 * s1168.w)) * lerp((0.579999983 + (0.360000014 * s1167)), 0.800000012, s1168.w)), clamp(s116e, 0.0, 0.970000029)));
+(s1165 = s116e);
+(sc9e *= (1.0 - (0.200000003 * s116e)));
 }
-float3 s1169 = gl_texture2DArray(_umasch, vec3_ctor(_uvUvp, 8.0), 4.0).xyz;
-float s116a = lerp(0.5, ((f_onde((_uvUvp * 2600.0)) * 0.550000012) + (f_onde(((_uvUvp * 1500.0) + 7.0)) * 0.449999988)), (1.0 - smoothstep(0.200000003, 0.699999988, (fwidth(_uvUvp.x) * 2600.0))));
-float s116b = clamp(((max((s1169.y * s114d.y), (s1169.z * s114d.z)) * 2.0999999) * (0.819999993 + (0.239999995 * s116a))), 0.0, 0.920000017);
-(s1132 = lerp(s1132, lerp((s115d * (0.699999988 + (0.400000006 * s116a))), (s1132 * 0.5), 0.180000007), s116b));
-bool s13d1 = (f_grezza(58.0).x > 0.100000001);
-if (s13d1)
+float3 s1170 = gl_texture2DArray(_umasch, vec3_ctor(_uvUvp, 8.0), 4.0).xyz;
+float s1171 = lerp(0.5, ((f_onde((_uvUvp * 2600.0)) * 0.550000012) + (f_onde(((_uvUvp * 1500.0) + 7.0)) * 0.449999988)), (1.0 - smoothstep(0.200000003, 0.699999988, (fwidth(_uvUvp.x) * 2600.0))));
+float s1172 = clamp(((max((s1170.y * s1154.y), (s1170.z * s1154.z)) * 2.0999999) * (0.819999993 + (0.239999995 * s1171))), 0.0, 0.920000017);
+(s1139 = lerp(s1139, lerp((s1164 * (0.699999988 + (0.400000006 * s1171))), (s1139 * 0.5), 0.180000007), s1172));
+bool s13da = (f_grezza(58.0).x > 0.100000001);
+if (s13da)
 {
-(s13d1 = (_uvRest.z > 0.0500000007));
+(s13da = (_uvRest.z > 0.0500000007));
 }
-if (s13d1)
+if (s13da)
 {
-float4 s116c = f_grezza(58.0);
-float3 s116d = f_testaModello_float4(_uvRest, s116c);
-float s116e = s116d.y;
-float s116f = abs(s116d.x);
-float s1170 = ((1.69550002 + (0.00879999995 * sin((clamp(((s116f - 0.0120000001) / 0.0430000015), 0.0, 1.0) * 2.3499999)))) - (0.00219999999 * smoothstep(0.0399999991, 0.0599999987, s116f)));
-float s1171 = (0.00249999994 * (1.0 - (0.620000005 * smoothstep(0.0280000009, 0.0579999983, s116f))));
-float s1172 = (((smoothstep(s1171, (s1171 * 0.25), abs((s116e - s1170))) * smoothstep(0.0115, 0.0199999996, s116f)) * smoothstep(0.0595000014, 0.0500000007, s116f)) * (0.620000005 + (0.379999995 * f_onde(vec2_ctor(((s116f * 1500.0) - (_uvRest.y * 700.0)), (_uvRest.y * 260.0))))));
-(s1132 = lerp(s1132, ((f_tinta(9.0).xyz * 0.899999976) + 0.0120000001), (s1172 * 0.720000029)));
+float4 s1173 = f_grezza(58.0);
+float3 s1174 = f_testaModello_float4(_uvRest, s1173);
+float s1175 = s1174.y;
+float s1176 = abs(s1174.x);
+float s1177 = ((1.69550002 + (0.00879999995 * sin((clamp(((s1176 - 0.0120000001) / 0.0430000015), 0.0, 1.0) * 2.3499999)))) - (0.00219999999 * smoothstep(0.0399999991, 0.0599999987, s1176)));
+float s1178 = (0.00249999994 * (1.0 - (0.620000005 * smoothstep(0.0280000009, 0.0579999983, s1176))));
+float s1179 = (((smoothstep(s1178, (s1178 * 0.25), abs((s1175 - s1177))) * smoothstep(0.0115, 0.0199999996, s1176)) * smoothstep(0.0595000014, 0.0500000007, s1176)) * (0.620000005 + (0.379999995 * f_onde(vec2_ctor(((s1176 * 1500.0) - (_uvRest.y * 700.0)), (_uvRest.y * 260.0))))));
+(s1139 = lerp(s1139, ((f_tinta(9.0).xyz * 0.899999976) + 0.0120000001), (s1179 * 0.720000029)));
 }
 {
-float s1173 = ((f_grezza(58.0).x * (1.0 - step(0.899999976, f_grezza(58.0).y))) * step(0.100000001, _uvRest.z));
-if ((s1173 > 0.5))
+float s117a = ((f_grezza(58.0).x * (1.0 - step(0.899999976, f_grezza(58.0).y))) * step(0.100000001, _uvRest.z));
+if ((s117a > 0.5))
 {
-float2 s1174 = abs(((_uvUvp * 1024.0) - float2(512.0, 413.0)));
-bool s1175 = ((_uvUvp.y * 1024.0) > 413.0);
-float s13d2 = {0};
-if (s1175)
+float2 s117b = abs(((_uvUvp * 1024.0) - float2(512.0, 413.0)));
+bool s117c = ((_uvUvp.y * 1024.0) > 413.0);
+float s13db = {0};
+if (s117c)
 {
-(s13d2 = 18.5);
-}
-else
-{
-(s13d2 = 16.5);
-}
-float s1176 = (s13d2 * sqrt(max(0.0, (1.0 - pow((s1174.x / 50.0), 2.20000005)))));
-float s1177 = (smoothstep(1.20000005, -1.20000005, (s1174.y - s1176)) * step(s1174.x, 50.0));
-float s1178 = f_caso(vec2_ctor(((floor(_uvChi.y) * 1.70000005) + 3.0), 8.0));
-float s1179 = (s1177 * lerp(0.25, 0.800000012, f_caso(vec2_ctor((s1178 * 91.0), 2.0))));
-float3 s13d3 = {0, 0, 0};
-if ((s1178 < 0.400000006))
-{
-(s13d3 = float3(1.01999998, 0.600000024, 0.660000026));
+(s13db = 18.5);
 }
 else
 {
-float3 s13d4 = {0, 0, 0};
-if ((s1178 < 0.699999988))
+(s13db = 16.5);
+}
+float s117d = (s13db * sqrt(max(0.0, (1.0 - pow((s117b.x / 50.0), 2.20000005)))));
+float s117e = (smoothstep(1.20000005, -1.20000005, (s117b.y - s117d)) * step(s117b.x, 50.0));
+float s117f = f_caso(vec2_ctor(((floor(_uvChi.y) * 1.70000005) + 3.0), 8.0));
+float s1180 = (s117e * lerp(0.25, 0.800000012, f_caso(vec2_ctor((s117f * 91.0), 2.0))));
+float3 s13dc = {0, 0, 0};
+if ((s117f < 0.400000006))
 {
-(s13d4 = float3(0.920000017, 0.379999995, 0.419999987));
+(s13dc = float3(1.01999998, 0.600000024, 0.660000026));
 }
 else
 {
-(s13d4 = float3(0.980000019, 0.660000026, 0.600000024));
-}
-(s13d3 = s13d4);
-}
-float3 s117a = s13d3;
-(s1132 *= lerp(float3(1.0, 1.0, 1.0), s117a, s1179));
-(s115f = s1177);
-}
-}
-(sc9c = lerp(0.5, 0.720000029, s116b));
-(sc9c = lerp(sc9c, 0.300000012, s115f));
-(sc9c = lerp(sc9c, 0.860000014, clamp(s115e, 0.0, 1.0)));
-float s1499 = (s1155.x / 0.0299999993);
-(sc9c -= ((0.100000001 * exp((-(s1499 * s1499)))) * step(1.62, s1155.y)));
-float2 s117b = (gl_texture2DArray(_urilievo, vec3_ctor(_uvUvp, 11.0)).xy - 0.5);
-(sca0.xy += ((s117b * s114d.w) * 1.5));
-(sca1 = (((s1160 * 0.000119999997) + ((s116b * s1160) * 0.000600000028)) * s1134));
-(s1132 = lerp(s1132, (s1132 * float3(0.899999976, 0.819999993, 0.800000012)), (s114d.w * 0.300000012)));
+float3 s13dd = {0, 0, 0};
+if ((s117f < 0.699999988))
 {
-float2 s117c = (_uvUvp * 1450.0);
-float s117d = (1.0 - smoothstep(0.349999994, 1.0, max(fwidth(s117c.x), fwidth(s117c.y))));
-if ((s117d > 0.00999999978))
+(s13dd = float3(0.920000017, 0.379999995, 0.419999987));
+}
+else
 {
-float2 s117e = floor(s117c);
-float2 s117f = ((frac(s117c) - 0.5) - ((vec2_ctor(f_caso(s117e), f_caso((s117e + 5.0))) - 0.5) * 0.600000024));
-float s149a = ((s1155.x - 0.0199999996) / 0.0299999993);
-float s149b = ((s1155.y - 1.65499997) / 0.0350000001);
-float s1180 = ((smoothstep(0.340000004, 0.0500000007, length(s117f)) * (0.349999994 + (0.649999976 * f_caso((s117e + 11.0))))) * lerp(0.550000012, 1.25, exp(((-(s149a * s149a)) - (s149b * s149b)))));
-float s1181 = f_onde((_uvUvp * 210.0));
-(sca1 -= (((s1180 * 5.99999985e-05) * s117d) * (1.0 - s116b)));
-(s1132 *= (1.0 - ((s1180 * 0.129999995) * s117d)));
-(sc9c += ((0.0799999982 * s1180) * s117d));
-(s1132 *= lerp(float3(1.0, 1.0, 1.0), float3(1.02999997, 0.959999979, 0.939999998), (((s1181 - 0.5) * 1.20000005) * s117d)));
+(s13dd = float3(0.980000019, 0.660000026, 0.600000024));
+}
+(s13dc = s13dd);
+}
+float3 s1181 = s13dc;
+(s1139 *= lerp(float3(1.0, 1.0, 1.0), s1181, s1180));
+(s1166 = s117e);
 }
 }
-if ((s1133 < 4.30000019))
+(sc9c = lerp(0.5, 0.720000029, s1172));
+(sc9c = lerp(sc9c, 0.300000012, s1166));
+(sc9c = lerp(sc9c, 0.860000014, clamp(s1165, 0.0, 1.0)));
+float s14a2 = (s115c.x / 0.0299999993);
+(sc9c -= ((0.100000001 * exp((-(s14a2 * s14a2)))) * step(1.62, s115c.y)));
+float2 s1182 = (gl_texture2DArray(_urilievo, vec3_ctor(_uvUvp, 11.0)).xy - 0.5);
+(sca0.xy += ((s1182 * s1154.w) * 1.5));
+(sca1 = (((s1167 * 0.000119999997) + ((s1172 * s1167) * 0.000600000028)) * s113b));
+(s1139 = lerp(s1139, (s1139 * float3(0.899999976, 0.819999993, 0.800000012)), (s1154.w * 0.300000012)));
 {
-f_arcoGente(_uvUvp, _uvCav, s114d.w, s1133, sca1, sc9c, sc9e);
+float2 s1183 = (_uvUvp * 1450.0);
+float s1184 = (1.0 - smoothstep(0.349999994, 1.0, max(fwidth(s1183.x), fwidth(s1183.y))));
+if ((s1184 > 0.00999999978))
+{
+float2 s1185 = floor(s1183);
+float2 s1186 = ((frac(s1183) - 0.5) - ((vec2_ctor(f_caso(s1185), f_caso((s1185 + 5.0))) - 0.5) * 0.600000024));
+float s14a3 = ((s115c.x - 0.0199999996) / 0.0299999993);
+float s14a4 = ((s115c.y - 1.65499997) / 0.0350000001);
+float s1187 = ((smoothstep(0.340000004, 0.0500000007, length(s1186)) * (0.349999994 + (0.649999976 * f_caso((s1185 + 11.0))))) * lerp(0.550000012, 1.25, exp(((-(s14a3 * s14a3)) - (s14a4 * s14a4)))));
+float s1188 = f_onde((_uvUvp * 210.0));
+(sca1 -= (((s1187 * 5.99999985e-05) * s1184) * (1.0 - s1172)));
+(s1139 *= (1.0 - ((s1187 * 0.129999995) * s1184)));
+(sc9c += ((0.0799999982 * s1187) * s1184));
+(s1139 *= lerp(float3(1.0, 1.0, 1.0), float3(1.02999997, 0.959999979, 0.939999998), (((s1188 - 0.5) * 1.20000005) * s1184)));
+}
+}
+if ((s113a < 4.30000019))
+{
+f_arcoGente(_uvUvp, _uvCav, s1154.w, s113a, sca1, sc9c, sc9e);
 }
 }
 }
 }
 else
 {
-bool s13d5 = (s112f == 7);
-if ((!s13d5))
+bool s13de = (s1136 == 7);
+if ((!s13de))
 {
-(s13d5 = (s112f == 9));
+(s13de = (s1136 == 9));
 }
-if (s13d5)
+if (s13de)
 {
-float3 s1182 = f_tinta(0.0).xyz;
-if ((s112f == 9))
+float3 s1189 = f_tinta(0.0).xyz;
+if ((s1136 == 9))
 {
-(s1132 = (gl_texture2DArray(_upelli, vec3_ctor(_uvUvp, 3.0)).xyz * float3(0.920000017, 0.88499999, 0.800000012)));
-float s1183 = f_versoPolso();
-(s1132 = ((lerp(s1132, float3(0.5, 0.223000005, 0.134000003), s1183) * s1182) * float3(1.85000002, 2.9000001, 3.5999999)));
+(s1139 = (gl_texture2DArray(_upelli, vec3_ctor(_uvUvp, 3.0)).xyz * float3(0.920000017, 0.88499999, 0.800000012)));
+float s118a = f_versoPolso();
+(s1139 = ((lerp(s1139, float3(0.5, 0.223000005, 0.134000003), s118a) * s1189) * float3(1.85000002, 2.9000001, 3.5999999)));
 (sc9c = 0.550000012);
-(sca0 = lerp(sca0, float3(0.5, 0.5, 1.0), s1183));
-(sc9e = lerp(sc9e, 1.0, s1183));
+(sca0 = lerp(sca0, float3(0.5, 0.5, 1.0), s118a));
+(sc9e = lerp(sc9e, 1.0, s118a));
 }
 else
 {
 (sca0 = float3(0.5, 0.5, 1.0));
 (sc9e = 1.0);
-(s1132 = ((float3(0.5, 0.223000005, 0.134000003) * s1182) * float3(1.85000002, 2.9000001, 3.5999999)));
-f_pelleNuda(s1132, s1133);
+(s1139 = ((float3(0.5, 0.223000005, 0.134000003) * s1189) * float3(1.85000002, 2.9000001, 3.5999999)));
+f_pelleNuda(s1139, s113a);
 }
 }
 else
 {
-if ((s112e == 12))
+if ((s1135 == 12))
 {
-float4 s1184 = f_tinta(0.0);
-float4 s1185 = f_tinta(1.0);
-float4 s1186 = f_tinta(2.0);
-float s1187 = (((_uvUvp.x * 1000.0) * 0.319999993) - 80.0);
-float s1188 = ((_uvUvp.y * 2.0) - 1.0);
-float s1189 = max(fwidth(s1187), 0.00999999978);
-float s118a = max(fwidth(s1188), 0.00100000005);
-float s118b = (1.0 - smoothstep(0.600000024, 2.20000005, s1189));
+float4 s118b = f_tinta(0.0);
+float4 s118c = f_tinta(1.0);
+float4 s118d = f_tinta(2.0);
+float s118e = (((_uvUvp.x * 1000.0) * 0.319999993) - 80.0);
+float s118f = ((_uvUvp.y * 2.0) - 1.0);
+float s1190 = max(fwidth(s118e), 0.00999999978);
+float s1191 = max(fwidth(s118f), 0.00100000005);
+float s1192 = (1.0 - smoothstep(0.600000024, 2.20000005, s1190));
 (sca0 = float3(0.5, 0.5, 1.0));
 (sc9e = 1.0);
-float s118c = f_onde(((_uvRest.xy * 90.0) + (_uvRest.z * 70.0)));
-float s118d = f_onde((vec2_ctor((_uvRest.x + _uvRest.z), (_uvRest.y - (_uvRest.z * 0.600000024))) * 700.0));
-float s118e = (smoothstep((0.0199999996 + s118a), (0.0199999996 - s118a), s1188) * smoothstep(9.0, 11.0, s1187));
-float s118f = (smoothstep((-9.0 - s1189), (-9.0 + s1189), s1187) * smoothstep((9.0 + s1189), (9.0 - s1189), s1187));
-(s1132 = (s1184.xyz * (0.860000014 + (0.219999999 * s118c))));
+float s1193 = f_onde(((_uvRest.xy * 90.0) + (_uvRest.z * 70.0)));
+float s1194 = f_onde((vec2_ctor((_uvRest.x + _uvRest.z), (_uvRest.y - (_uvRest.z * 0.600000024))) * 700.0));
+float s1195 = (smoothstep((0.0199999996 + s1191), (0.0199999996 - s1191), s118f) * smoothstep(9.0, 11.0, s118e));
+float s1196 = (smoothstep((-9.0 - s1190), (-9.0 + s1190), s118e) * smoothstep((9.0 + s1190), (9.0 - s1190), s118e));
+(s1139 = (s118b.xyz * (0.860000014 + (0.219999999 * s1193))));
 (sc9c = 0.720000029);
-(sca1 = (((s118d - 0.5) * 0.000199999995) * s118b));
-float s1190 = (step(0.5, frac((s1187 * 0.550000012))) * (1.0 - s118e));
-(s1132 *= (1.0 - ((0.0700000003 * s1190) * s118b)));
-float s1191 = smoothstep(0.0500000007, 0.349999994, s1188);
-float s1192 = ((s1191 * smoothstep(76.0, 80.0, s1187)) * smoothstep(102.0, 98.0, s1187));
-float s1193 = (abs((frac(((s1187 - 104.0) / 11.5)) - 0.5)) * 11.5);
-float s1194 = ((s1191 * smoothstep(104.0, 106.0, s1187)) * smoothstep(1.60000002, 0.200000003, s1193));
-(sca1 -= ((s1194 * 0.0013) * s118b));
-(s1132 *= (1.0 - ((0.400000006 * s1194) * s118b)));
-(sc9e *= (1.0 - ((0.300000012 * s1194) * s118b)));
-float s1195 = min(min(abs((s1187 - 78.0)), abs((s1187 - 100.0))), abs((s1187 - 40.0)));
-float s1196 = (s1191 * smoothstep(1.5, 0.200000003, s1195));
-(sca1 += (((s1192 * 0.00120000006) * s118b) - ((s1196 * 0.00100000005) * s118b)));
-(s1132 = lerp(s1132, (s1185.xyz * (0.899999976 + (0.200000003 * s118c))), (s1192 * 0.850000024)));
-(s1132 *= (1.0 - ((0.349999994 * s1196) * s118b)));
-(s1132 = lerp(s1132, (s1185.xyz * ((0.620000005 + (0.300000012 * s118c)) + (0.180000007 * s118d))), s118e));
-(sc9c = lerp(sc9c, 0.550000012, s118e));
-(sca1 += ((s118e * (((s118d - 0.5) * 0.00039999999) + ((0.00039999999 * sin(((s1187 * 0.550000012) + (3.0 * s118c)))) * smoothstep(12.0, 40.0, s1187)))) * s118b));
-float s1197 = (smoothstep(0.100000001, 0.0199999996, abs((s1188 - 0.0199999996))) * smoothstep(12.0, 16.0, s1187));
-(sca1 -= ((s1197 * 0.000899999985) * s118b));
-(s1132 *= (1.0 - ((0.400000006 * s1197) * s118b)));
-float s1198 = ((smoothstep(0.0500000007, 0.0, abs((abs((s1188 - 0.0199999996)) - 0.159999996))) * step(0.360000014, frac((s1187 / 3.4000001)))) * smoothstep(12.0, 16.0, s1187));
-(s1132 = lerp(s1132, ((s1132 * 1.60000002) + 0.0500000007), ((s1198 * 0.5) * s118b)));
-(s1132 = lerp(s1132, (s1186.xyz * (0.850000024 + (0.200000003 * s118d))), s118f));
-(sca1 += ((s118f * 0.00139999995) * s118b));
-if ((s1187 < -9.0))
+(sca1 = (((s1194 - 0.5) * 0.000199999995) * s1192));
+float s1197 = (step(0.5, frac((s118e * 0.550000012))) * (1.0 - s1195));
+(s1139 *= (1.0 - ((0.0700000003 * s1197) * s1192)));
+float s1198 = smoothstep(0.0500000007, 0.349999994, s118f);
+float s1199 = ((s1198 * smoothstep(76.0, 80.0, s118e)) * smoothstep(102.0, 98.0, s118e));
+float s119a = (abs((frac(((s118e - 104.0) / 11.5)) - 0.5)) * 11.5);
+float s119b = ((s1198 * smoothstep(104.0, 106.0, s118e)) * smoothstep(1.60000002, 0.200000003, s119a));
+(sca1 -= ((s119b * 0.0013) * s1192));
+(s1139 *= (1.0 - ((0.400000006 * s119b) * s1192)));
+(sc9e *= (1.0 - ((0.300000012 * s119b) * s1192)));
+float s119c = min(min(abs((s118e - 78.0)), abs((s118e - 100.0))), abs((s118e - 40.0)));
+float s119d = (s1198 * smoothstep(1.5, 0.200000003, s119c));
+(sca1 += (((s1199 * 0.00120000006) * s1192) - ((s119d * 0.00100000005) * s1192)));
+(s1139 = lerp(s1139, (s118c.xyz * (0.899999976 + (0.200000003 * s1193))), (s1199 * 0.850000024)));
+(s1139 *= (1.0 - ((0.349999994 * s119d) * s1192)));
+(s1139 = lerp(s1139, (s118c.xyz * ((0.620000005 + (0.300000012 * s1193)) + (0.180000007 * s1194))), s1195));
+(sc9c = lerp(sc9c, 0.550000012, s1195));
+(sca1 += ((s1195 * (((s1194 - 0.5) * 0.00039999999) + ((0.00039999999 * sin(((s118e * 0.550000012) + (3.0 * s1193)))) * smoothstep(12.0, 40.0, s118e)))) * s1192));
+float s119e = (smoothstep(0.100000001, 0.0199999996, abs((s118f - 0.0199999996))) * smoothstep(12.0, 16.0, s118e));
+(sca1 -= ((s119e * 0.000899999985) * s1192));
+(s1139 *= (1.0 - ((0.400000006 * s119e) * s1192)));
+float s119f = ((smoothstep(0.0500000007, 0.0, abs((abs((s118f - 0.0199999996)) - 0.159999996))) * step(0.360000014, frac((s118e / 3.4000001)))) * smoothstep(12.0, 16.0, s118e));
+(s1139 = lerp(s1139, ((s1139 * 1.60000002) + 0.0500000007), ((s119f * 0.5) * s1192)));
+(s1139 = lerp(s1139, (s118d.xyz * (0.850000024 + (0.200000003 * s1194))), s1196));
+(sca1 += ((s1196 * 0.00139999995) * s1192));
+if ((s118e < -9.0))
 {
-float s1199 = sin((s1187 * 1.70000005));
-(sca1 += ((s1199 * 0.000500000024) * s118b));
-(s1132 *= (0.860000014 + ((0.100000001 * s1199) * s118b)));
+float s11a0 = sin((s118e * 1.70000005));
+(sca1 += ((s11a0 * 0.000500000024) * s1192));
+(s1139 *= (0.860000014 + ((0.100000001 * s11a0) * s1192)));
 }
-float3 s119a = (_uvRest * 1000.0);
-float s119b = ((f_onde(vec2_ctor(((s119a.x * 0.109999999) + (s119a.z * 0.0500000007)), ((s119a.y * 0.109999999) - (s119a.z * 0.0799999982)))) * 0.600000024) + (f_onde(vec2_ctor(((s119a.x * 0.370000005) + (s119a.z * 0.209999993)), ((s119a.y * 0.349999994) - (s119a.z * 0.239999995)))) * 0.400000006));
-float s119c = (smoothstep(0.600000024, 0.74000001, s119b) * s1191);
-(s1132 = lerp(s1132, float3(0.800000012, 0.850000024, 0.910000026), ((s119c * smoothstep(60.0, 110.0, s1187)) * 0.419999987)));
-(sc9c = lerp(sc9c, 0.860000014, (s119c * 0.600000024)));
+float3 s11a1 = (_uvRest * 1000.0);
+float s11a2 = ((f_onde(vec2_ctor(((s11a1.x * 0.109999999) + (s11a1.z * 0.0500000007)), ((s11a1.y * 0.109999999) - (s11a1.z * 0.0799999982)))) * 0.600000024) + (f_onde(vec2_ctor(((s11a1.x * 0.370000005) + (s11a1.z * 0.209999993)), ((s11a1.y * 0.349999994) - (s11a1.z * 0.239999995)))) * 0.400000006));
+float s11a3 = (smoothstep(0.600000024, 0.74000001, s11a2) * s1198);
+(s1139 = lerp(s1139, float3(0.800000012, 0.850000024, 0.910000026), ((s11a3 * smoothstep(60.0, 110.0, s118e)) * 0.419999987)));
+(sc9c = lerp(sc9c, 0.860000014, (s11a3 * 0.600000024)));
 }
 else
 {
-if ((s112f == 10))
+if ((s1136 == 10))
 {
-float4 s119d = f_tinta(0.0);
-(s1132 = s119d.xyz);
-(sc9c = s119d.w);
-float s119e = (_uvChi.x - 30.0);
-float s119f = _uvRest.y;
-float s11a0 = ((_uvUvp.y - 0.5) * 40.0);
-float s11a1 = (fwidth((_uvUvp.x * 1000.0)) + fwidth((_uvRest.y * 1000.0)));
-float s11a2 = (1.0 - smoothstep(0.5, 1.60000002, s11a1));
-bool s11a3 = (f_tinta((-s119e)).w > 0.5);
+float4 s11a4 = f_tinta(0.0);
+(s1139 = s11a4.xyz);
+(sc9c = s11a4.w);
+float s11a5 = (_uvChi.x - 30.0);
+float s11a6 = _uvRest.y;
+float s11a7 = ((_uvUvp.y - 0.5) * 40.0);
+float s11a8 = (fwidth((_uvUvp.x * 1000.0)) + fwidth((_uvRest.y * 1000.0)));
+float s11a9 = (1.0 - smoothstep(0.5, 1.60000002, s11a8));
+bool s11aa = (f_tinta((-s11a5)).w > 0.5);
 (sca0 = float3(0.5, 0.5, 1.0));
-(sc9e = clamp((0.620000005 + (s119f * 3.20000005)), 0.5, 1.0));
-float s11a4 = f_onde(((_uvRest.xy * 60.0) + (_uvRest.z * 40.0)));
-float s11a5 = f_onde((vec2_ctor((_uvRest.x + (_uvRest.z * 0.699999988)), (_uvRest.y - (_uvRest.z * 0.400000006))) * 420.0));
-float s11a6 = ((f_onde(vec2_ctor((_uvUvp.x * 26.0), ((s119f * 34.0) + 3.0))) * 0.649999976) + (f_onde(vec2_ctor((_uvUvp.x * 71.0), (s119f * 83.0))) * 0.349999994));
-float2 s11a7 = vec2_ctor((abs(_uvRest.x) - 0.116999999), (_uvRest.z + 0.0144999996));
-float s11a8 = ((s11a7.x * 0.246999994) + (s11a7.y * 0.968999982));
-float s11a9 = ((s11a7.x * 0.968999982) - (s11a7.y * 0.246999994));
-float s11aa = (max(fwidth(s11a8), fwidth(s119f)) * 1000.0);
-float s11ab = (1.0 - smoothstep(0.5, 1.60000002, s11aa));
-if ((s119e > 3.5))
+(sc9e = clamp((0.620000005 + (s11a6 * 3.20000005)), 0.5, 1.0));
+float s11ab = f_onde(((_uvRest.xy * 60.0) + (_uvRest.z * 40.0)));
+float s11ac = f_onde((vec2_ctor((_uvRest.x + (_uvRest.z * 0.699999988)), (_uvRest.y - (_uvRest.z * 0.400000006))) * 420.0));
+float s11ad = ((f_onde(vec2_ctor((_uvUvp.x * 26.0), ((s11a6 * 34.0) + 3.0))) * 0.649999976) + (f_onde(vec2_ctor((_uvUvp.x * 71.0), (s11a6 * 83.0))) * 0.349999994));
+float2 s11ae = vec2_ctor((abs(_uvRest.x) - 0.116999999), (_uvRest.z + 0.0144999996));
+float s11af = ((s11ae.x * 0.246999994) + (s11ae.y * 0.968999982));
+float s11b0 = ((s11ae.x * 0.968999982) - (s11ae.y * 0.246999994));
+float s11b1 = (max(fwidth(s11af), fwidth(s11a6)) * 1000.0);
+float s11b2 = (1.0 - smoothstep(0.5, 1.60000002, s11b1));
+if ((s11a5 > 3.5))
 {
 (sc9d = 0.899999976);
-(sc9c = (0.300000012 + (0.180000007 * s11a4)));
+(sc9c = (0.300000012 + (0.180000007 * s11ab)));
 }
 else
 {
-if ((s119e > 2.5))
+if ((s11a5 > 2.5))
 {
 (sc9c = 0.819999993);
-(s1132 *= (0.800000012 + (0.400000006 * s11a4)));
-(s1132 += ((0.0299999993 * smoothstep(0.550000012, 0.899999976, s11a6)) * step(s119f, 0.0599999987)));
-(sca1 = ((s11a5 * 0.000300000014) * s11a2));
+(s1139 *= (0.800000012 + (0.400000006 * s11ab)));
+(s1139 += ((0.0299999993 * smoothstep(0.550000012, 0.899999976, s11ad)) * step(s11a6, 0.0599999987)));
+(sca1 = ((s11ac * 0.000300000014) * s11a9));
 }
 else
 {
-bool s13d6 = s11a3;
-if (s13d6)
+bool s13df = s11aa;
+if (s13df)
 {
-(s13d6 = (s119e < 1.5));
+(s13df = (s11a5 < 1.5));
 }
-if (s13d6)
+if (s13df)
 {
-float s11ac = ((_uvRest.z * 0.970000029) + (abs(_uvRest.x) * 0.25));
-float s149c = ((s11ac - 0.0920000002) / 0.0299999993);
-float s11ad = ((exp((-(s149c * s149c))) * smoothstep(0.0549999997, 0.0850000009, s119f)) * smoothstep(0.135000005, 0.100000001, s119f));
-float s11ae = sin(((s11ac * 620.0) + (5.0 * f_onde((_uvRest.xy * 45.0)))));
-(sca1 = ((((s11a5 - 0.5) * 0.000500000024) + ((s11ad * s11ae) * 0.00100000005)) * s11a2));
-(s1132 *= ((0.800000012 + (0.25999999 * s11a4)) + (0.159999996 * s11a5)));
-(s1132 *= (1.0 - ((0.219999999 * s11ad) * smoothstep(0.200000003, -0.899999976, s11ae))));
-float s11af = ((smoothstep(0.5, 0.779999971, s11a6) * max(smoothstep(0.135000005, 0.165000007, s11ac), smoothstep(-0.0850000009, -0.104999997, _uvRest.z))) * smoothstep(0.100000001, 0.0599999987, s119f));
-(s1132 = lerp(s1132, ((s1132 * 1.45000005) + 0.0350000001), (s11af * 0.699999988)));
-(sc9c += ((0.100000001 * s11a5) + (0.119999997 * s11af)));
-if ((s119e > 0.5))
+float s11b3 = ((_uvRest.z * 0.970000029) + (abs(_uvRest.x) * 0.25));
+float s14a5 = ((s11b3 - 0.0920000002) / 0.0299999993);
+float s11b4 = ((exp((-(s14a5 * s14a5))) * smoothstep(0.0549999997, 0.0850000009, s11a6)) * smoothstep(0.135000005, 0.100000001, s11a6));
+float s11b5 = sin(((s11b3 * 620.0) + (5.0 * f_onde((_uvRest.xy * 45.0)))));
+(sca1 = ((((s11ac - 0.5) * 0.000500000024) + ((s11b4 * s11b5) * 0.00100000005)) * s11a9));
+(s1139 *= ((0.800000012 + (0.25999999 * s11ab)) + (0.159999996 * s11ac)));
+(s1139 *= (1.0 - ((0.219999999 * s11b4) * smoothstep(0.200000003, -0.899999976, s11b5))));
+float s11b6 = ((smoothstep(0.5, 0.779999971, s11ad) * max(smoothstep(0.135000005, 0.165000007, s11b3), smoothstep(-0.0850000009, -0.104999997, _uvRest.z))) * smoothstep(0.100000001, 0.0599999987, s11a6));
+(s1139 = lerp(s1139, ((s1139 * 1.45000005) + 0.0350000001), (s11b6 * 0.699999988)));
+(sc9c += ((0.100000001 * s11ac) + (0.119999997 * s11b6)));
+if ((s11a5 > 0.5))
 {
 (sc9c = 0.850000024);
-(sca1 += ((0.00079999998 * s11a2) * s11a5));
+(sca1 += ((0.00079999998 * s11a9) * s11ac));
 }
 else
 {
-float s11b0 = ((((s11a8 - 0.145999998) + ((s11a9 * s11a9) * 9.0)) + ((s119f - 0.0700000003) * 0.349999994)) * 1000.0);
-float s11b1 = (((s11a8 - 0.061999999) + ((s119f - 0.115000002) * 1.5)) * 1000.0);
-if ((abs(s11b0) < abs(s11a0)))
+float s11b7 = ((((s11af - 0.145999998) + ((s11b0 * s11b0) * 9.0)) + ((s11a6 - 0.0700000003) * 0.349999994)) * 1000.0);
+float s11b8 = (((s11af - 0.061999999) + ((s11a6 - 0.115000002) * 1.5)) * 1000.0);
+if ((abs(s11b7) < abs(s11a7)))
 {
-(s11a0 = s11b0);
+(s11a7 = s11b7);
 }
-bool s13d7 = (abs(s11a9) > 0.0240000002);
-if (s13d7)
+bool s13e0 = (abs(s11b0) > 0.0240000002);
+if (s13e0)
 {
-(s13d7 = (abs(s11b1) < abs(s11a0)));
+(s13e0 = (abs(s11b8) < abs(s11a7)));
 }
-if (s13d7)
+if (s13e0)
 {
-(s11a0 = s11b1);
+(s11a7 = s11b8);
 }
-(sca1 += (((smoothstep(-0.600000024, 0.400000006, s11b0) * 0.000600000028) + ((smoothstep(0.400000006, -0.600000024, s11b1) * step(0.0240000002, abs(s11a9))) * 0.000600000028)) * s11ab));
-(s11a2 = max(s11a2, s11ab));
-float s11b2 = abs((abs(s11a0) - 2.20000005));
-float s13d8 = {0};
-if ((abs((s11a0 - s11b0)) < 0.00999999978))
+(sca1 += (((smoothstep(-0.600000024, 0.400000006, s11b7) * 0.000600000028) + ((smoothstep(0.400000006, -0.600000024, s11b8) * step(0.0240000002, abs(s11b0))) * 0.000600000028)) * s11b2));
+(s11a9 = max(s11a9, s11b2));
+float s11b9 = abs((abs(s11a7) - 2.20000005));
+float s13e1 = {0};
+if ((abs((s11a7 - s11b7)) < 0.00999999978))
 {
-(s13d8 = (s11a9 * 1000.0));
-}
-else
-{
-float s13d9 = {0};
-if ((abs((s11a0 - s11b1)) < 0.00999999978))
-{
-(s13d9 = (s119f * 1200.0));
+(s13e1 = (s11b0 * 1000.0));
 }
 else
 {
-(s13d9 = (_uvUvp.x * 1000.0));
-}
-(s13d8 = s13d9);
-}
-float s11b3 = (smoothstep(0.75, 0.25, s11b2) * step(0.340000004, frac((s13d8 / 3.79999995))));
-(sca1 -= ((0.00109999999 * smoothstep(1.10000002, 0.0, abs(s11a0))) * s11a2));
-(sca1 += ((0.000500000024 * s11b3) * s11a2));
-(s1132 *= (1.0 - ((0.449999988 * smoothstep(1.20000005, 0.100000001, abs(s11a0))) * s11a2)));
-(s1132 = lerp(s1132, ((s1132 * 1.89999998) + 0.0599999987), ((s11b3 * 0.75) * s11a2)));
-}
+float s13e2 = {0};
+if ((abs((s11a7 - s11b8)) < 0.00999999978))
+{
+(s13e2 = (s11a6 * 1200.0));
 }
 else
 {
-if ((s119e > 1.5))
-{
-float s13da = {0};
-if (s11a3)
-{
-(s13da = 0.800000012);
+(s13e2 = (_uvUvp.x * 1000.0));
 }
-else
-{
-(s13da = 0.360000014);
+(s13e1 = s13e2);
 }
-(sc9c = s13da);
-if (s11a3)
-{
-(s1132 *= (0.779999971 + (0.400000006 * step(0.5, frac((((_uvRest.x + (_uvRest.y * 1.70000005)) + _uvRest.z) * 260.0))))));
+float s11ba = (smoothstep(0.75, 0.25, s11b9) * step(0.340000004, frac((s13e1 / 3.79999995))));
+(sca1 -= ((0.00109999999 * smoothstep(1.10000002, 0.0, abs(s11a7))) * s11a9));
+(sca1 += ((0.000500000024 * s11ba) * s11a9));
+(s1139 *= (1.0 - ((0.449999988 * smoothstep(1.20000005, 0.100000001, abs(s11a7))) * s11a9)));
+(s1139 = lerp(s1139, ((s1139 * 1.89999998) + 0.0599999987), ((s11ba * 0.75) * s11a9)));
 }
 }
 else
 {
-(sc9c = (s119d.w + (0.100000001 * s11a4)));
-(s1132 *= (0.930000007 + (0.100000001 * s11a4)));
-if ((s119e < 0.5))
+if ((s11a5 > 1.5))
 {
-(sca1 += (((0.00159999996 * smoothstep(-0.000500000024, 0.000899999985, (s11a9 - 0.00800000038))) * smoothstep(0.0850000009, 0.100000001, s119f)) * s11ab));
+float s13e3 = {0};
+if (s11aa)
+{
+(s13e3 = 0.800000012);
 }
-int s11b4 = (int_ctor(((f_grezza(59.0).x * 255.0) + 0.5)) - 1);
-bool s13dc = (s11b4 >= 0);
-if (s13dc)
+else
 {
-(s13dc = (s11a9 > 0.0));
+(s13e3 = 0.360000014);
 }
-bool s13db = s13dc;
-if (s13db)
+(sc9c = s13e3);
+if (s11aa)
 {
-(s13db = (s119f < 0.109999999));
+(s1139 *= (0.779999971 + (0.400000006 * step(0.5, frac((((_uvRest.x + (_uvRest.y * 1.70000005)) + _uvRest.z) * 260.0))))));
 }
-if (s13db)
+}
+else
 {
-float s13dd = {0};
+(sc9c = (s11a4.w + (0.100000001 * s11ab)));
+(s1139 *= (0.930000007 + (0.100000001 * s11ab)));
+if ((s11a5 < 0.5))
+{
+(sca1 += (((0.00159999996 * smoothstep(-0.000500000024, 0.000899999985, (s11b0 - 0.00800000038))) * smoothstep(0.0850000009, 0.100000001, s11a6)) * s11b2));
+}
+int s11bb = (int_ctor(((f_grezza(59.0).x * 255.0) + 0.5)) - 1);
+bool s13e5 = (s11bb >= 0);
+if (s13e5)
+{
+(s13e5 = (s11b0 > 0.0));
+}
+bool s13e4 = s13e5;
+if (s13e4)
+{
+(s13e4 = (s11a6 < 0.109999999));
+}
+if (s13e4)
+{
+float s13e6 = {0};
 if ((_uvRest.x > 0.0))
 {
-(s13dd = -0.0120000001);
+(s13e6 = -0.0120000001);
 }
 else
 {
-(s13dd = 0.0120000001);
+(s13e6 = 0.0120000001);
 }
-float2 s11b5 = f_scritta_int(s11b4, vec2_ctor((((-_uvRest.x) / abs(_uvRest.x)) * s11a8), s119f), vec2_ctor(s13dd, 0.0469999984), 0.0900000036);
-float s11b6 = smoothstep(0.25, 0.75, max(s11b5.x, s11b5.y));
-float3 s13de = {0, 0, 0};
-if ((dot(s119d.xyz, float3(0.300000012, 0.550000012, 0.150000006)) < 0.219999999))
+float2 s11bc = f_scritta_int(s11bb, vec2_ctor((((-_uvRest.x) / abs(_uvRest.x)) * s11af), s11a6), vec2_ctor(s13e6, 0.0469999984), 0.0900000036);
+float s11bd = smoothstep(0.25, 0.75, max(s11bc.x, s11bc.y));
+float3 s13e7 = {0, 0, 0};
+if ((dot(s11a4.xyz, float3(0.300000012, 0.550000012, 0.150000006)) < 0.219999999))
 {
-(s13de = float3(0.800000012, 0.819999993, 0.839999974));
+(s13e7 = float3(0.800000012, 0.819999993, 0.839999974));
 }
 else
 {
-(s13de = float3(0.0149999997, 0.0149999997, 0.0149999997));
+(s13e7 = float3(0.0149999997, 0.0149999997, 0.0149999997));
 }
-(s1132 = lerp(s1132, s13de, s11b6));
+(s1139 = lerp(s1139, s13e7, s11bd));
 }
-float s11b7 = (smoothstep(0.800000012, 0.839999974, f_onde(vec2_ctor(((_uvRest.z * 300.0) + (_uvRest.y * 900.0)), ((_uvRest.y * 60.0) + (_uvRest.x * 40.0))))) * smoothstep(0.119999997, 0.0500000007, s119f));
-(s1132 = lerp(s1132, ((s1132 * 0.699999988) + 0.159999996), ((s11b7 * 0.5) * s11a2)));
-(sc9c += ((0.25 * s11b7) * s11a2));
-}
-}
+float s11be = (smoothstep(0.800000012, 0.839999974, f_onde(vec2_ctor(((_uvRest.z * 300.0) + (_uvRest.y * 900.0)), ((_uvRest.y * 60.0) + (_uvRest.x * 40.0))))) * smoothstep(0.119999997, 0.0500000007, s11a6));
+(s1139 = lerp(s1139, ((s1139 * 0.699999988) + 0.159999996), ((s11be * 0.5) * s11a9)));
+(sc9c += ((0.25 * s11be) * s11a9));
 }
 }
-float s11b8 = max(s11aa, (fwidth(s11a9) * 1000.0));
-bool s13df = (!s11a3);
-if (s13df)
+}
+}
+float s11bf = max(s11b1, (fwidth(s11b0) * 1000.0));
+bool s13e8 = (!s11aa);
+if (s13e8)
 {
-(s13df = (s1134 > 0.00100000005));
+(s13e8 = (s113b > 0.00100000005));
 }
-if (s13df)
+if (s13e8)
 {
-float s11b9 = (s1134 * (1.0 - smoothstep(0.540000021, 1.64999998, s11b8)));
-float s11ba = (s1134 * (1.0 - smoothstep(1.70000005, 5.19999981, s11b8)));
-float s11bb = ((s11a5 - 0.5) * s11b9);
-float s11bc = (s11a4 - 0.5);
-bool s11bd = (min(_uvUvp.x, _uvUvp.y) > 0.949899971);
-if ((s119e < 1.5))
+float s11c0 = (s113b * (1.0 - smoothstep(0.540000021, 1.64999998, s11bf)));
+float s11c1 = (s113b * (1.0 - smoothstep(1.70000005, 5.19999981, s11bf)));
+float s11c2 = ((s11ac - 0.5) * s11c0);
+float s11c3 = (s11ab - 0.5);
+bool s11c4 = (min(_uvUvp.x, _uvUvp.y) > 0.949899971);
+if ((s11a5 < 1.5))
 {
-float s11be = ((1.0 - smoothstep(0.0199999996, 1.0, _uvUvp.y)) * s1134);
-float s11bf = (1.0 - smoothstep(0.00100000005, 0.00999999978, abs((s119f - 0.0260000005))));
-float s11c0 = (1.0 - smoothstep(0.00100000005, 0.0130000003, abs(((s119f - 0.119999997) - (0.0419999994 * s11a8)))));
-float s11c1 = (max(s11bf, s11c0) * s11ba);
-float s11c2 = max(s11be, (0.560000002 * s11c1));
-(sc9e *= (1.0 - (0.560000002 * s11c2)));
-float s11c3 = max(smoothstep(0.103, 0.158000007, s11a8), (1.0 - smoothstep(-0.108000003, -0.075000003, s11a8)));
-float s11c4 = max(s11c3, smoothstep(0.0250000004, 0.0460000001, abs(s11a9)));
-float s11c5 = ((s11c4 * (1.0 - smoothstep(0.0359999985, 0.0900000036, s119f))) * smoothstep(0.319999993, 0.680000007, s11a6));
-float s11c6 = abs((frac(((((270.0 * s119f) + (15.0 * s11a8)) + (7.0 * abs(s11a9))) + (0.189999998 * s11bc))) - 0.5));
-float s11c7 = (((1.0 - smoothstep(0.0149999997, 0.140000001, s11c6)) * s11c5) * s11b9);
-float3 s11c8 = (s1132 * ((0.949999988 + (0.0719999969 * s11bc)) + (0.0520000011 * s11bb)));
-(s11c8 = lerp(s11c8, vec3_ctor(dot(s1132, float3(0.230000004, 0.680000007, 0.0900000036))), 0.0469999984));
-(s1132 = (lerp(s1132, s11c8, s1134) * (1.0 - (0.379999995 * s11c2))));
-(s1132 = lerp(s1132, ((s1132 * 0.680000007) + float3(0.136999995, 0.150999993, 0.158000007)), (s11c7 * 0.709999979)));
-float s13e0 = {0};
-if ((s119e < 0.5))
+float s11c5 = ((1.0 - smoothstep(0.0199999996, 1.0, _uvUvp.y)) * s113b);
+float s11c6 = (1.0 - smoothstep(0.00100000005, 0.00999999978, abs((s11a6 - 0.0260000005))));
+float s11c7 = (1.0 - smoothstep(0.00100000005, 0.0130000003, abs(((s11a6 - 0.119999997) - (0.0419999994 * s11af)))));
+float s11c8 = (max(s11c6, s11c7) * s11c1);
+float s11c9 = max(s11c5, (0.560000002 * s11c8));
+(sc9e *= (1.0 - (0.560000002 * s11c9)));
+float s11ca = max(smoothstep(0.103, 0.158000007, s11af), (1.0 - smoothstep(-0.108000003, -0.075000003, s11af)));
+float s11cb = max(s11ca, smoothstep(0.0250000004, 0.0460000001, abs(s11b0)));
+float s11cc = ((s11cb * (1.0 - smoothstep(0.0359999985, 0.0900000036, s11a6))) * smoothstep(0.319999993, 0.680000007, s11ad));
+float s11cd = abs((frac(((((270.0 * s11a6) + (15.0 * s11af)) + (7.0 * abs(s11b0))) + (0.189999998 * s11c3))) - 0.5));
+float s11ce = (((1.0 - smoothstep(0.0149999997, 0.140000001, s11cd)) * s11cc) * s11c0);
+float3 s11cf = (s1139 * ((0.949999988 + (0.0719999969 * s11c3)) + (0.0520000011 * s11c2)));
+(s11cf = lerp(s11cf, vec3_ctor(dot(s1139, float3(0.230000004, 0.680000007, 0.0900000036))), 0.0469999984));
+(s1139 = (lerp(s1139, s11cf, s113b) * (1.0 - (0.379999995 * s11c9))));
+(s1139 = lerp(s1139, ((s1139 * 0.680000007) + float3(0.136999995, 0.150999993, 0.158000007)), (s11ce * 0.709999979)));
+float s13e9 = {0};
+if ((s11a5 < 0.5))
 {
-(s13e0 = 0.540000021);
+(s13e9 = 0.540000021);
 }
 else
 {
-(s13e0 = 0.610000014);
+(s13e9 = 0.610000014);
 }
-float s11c9 = ((s13e0 + (0.0900000036 * s11bc)) + (0.0949999988 * s11bb));
-float s11ca = max(0.0, ((sc9c - s119d.w) - (0.100000001 * s11a4)));
-(sc9c = lerp(sc9c, (((s11c9 + (0.104999997 * s11c5)) + (0.100000001 * s11c2)) + s11ca), s1134));
-(sca1 += (((0.00013 * s11bb) - (0.000220000002 * s11c7)) - (0.000349999988 * s11c1)));
-}
-else
-{
-if ((s119e > 3.5))
-{
-float s11cb = abs((frac((((590.0 * s119f) + (34.0 * s11a8)) - (0.0799999982 * s11bc))) - 0.5));
-float s11cc = ((0.25 - s11cb) * s11b9);
-float s13e1 = {0};
-if (s11bd)
-{
-(s13e1 = 0.419999987);
+float s11d0 = ((s13e9 + (0.0900000036 * s11c3)) + (0.0949999988 * s11c2));
+float s11d1 = max(0.0, ((sc9c - s11a4.w) - (0.100000001 * s11ab)));
+(sc9c = lerp(sc9c, (((s11d0 + (0.104999997 * s11cc)) + (0.100000001 * s11c9)) + s11d1), s113b));
+(sca1 += (((0.00013 * s11c2) - (0.000220000002 * s11ce)) - (0.000349999988 * s11c8)));
 }
 else
 {
-(s13e1 = 0.219999999);
-}
-float3 s11cd = lerp(s1132, float3(0.460000008, 0.50999999, 0.560000002), s13e1);
-(s1132 = (lerp(s1132, s11cd, s1134) * ((1.0 + (0.219999999 * s11cc)) + (0.0549999997 * s11bb))));
-(sc9d = lerp(sc9d, 0.75999999, s1134));
-(sc9c = lerp(sc9c, ((0.414999992 + (0.140000001 * s11cc)) + (0.0799999982 * s11bb)), s1134));
-(sca1 += (s11cc * 0.000150000007));
+if ((s11a5 > 3.5))
+{
+float s11d2 = abs((frac((((590.0 * s11a6) + (34.0 * s11af)) - (0.0799999982 * s11c3))) - 0.5));
+float s11d3 = ((0.25 - s11d2) * s11c0);
+float s13ea = {0};
+if (s11c4)
+{
+(s13ea = 0.419999987);
 }
 else
 {
-if ((s119e > 2.5))
-{
-float s11ce = (1.0 - smoothstep(0.0189999994, 0.0240000002, s119f));
-float s11cf = smoothstep(0.0260000005, 0.0520000011, abs((s11a8 - 0.0109999999)));
-float s11d0 = abs((frac(((56.0 * s11a8) + (8.0 * abs(s11a9)))) - 0.5));
-float s11d1 = ((((1.0 - smoothstep(0.0430000015, 0.129999995, s11d0)) * s11ce) * s11cf) * s11ba);
-float s11d2 = (((1.0 - smoothstep(0.00200000009, 0.00899999961, s119f)) * s11cf) * s1134);
-(s1132 *= ((1.0 - (0.379999995 * s11d1)) + (0.100000001 * s11bb)));
-(s1132 += (float3(0.0219999999, 0.0240000002, 0.0260000005) * s11d2));
-(sc9e *= (1.0 - (0.340000004 * s11d1)));
-float s13e2 = {0};
-if (s11bd)
-{
-(s13e2 = 0.74000001);
+(s13ea = 0.219999999);
+}
+float3 s11d4 = lerp(s1139, float3(0.460000008, 0.50999999, 0.560000002), s13ea);
+(s1139 = (lerp(s1139, s11d4, s113b) * ((1.0 + (0.219999999 * s11d3)) + (0.0549999997 * s11c2))));
+(sc9d = lerp(sc9d, 0.75999999, s113b));
+(sc9c = lerp(sc9c, ((0.414999992 + (0.140000001 * s11d3)) + (0.0799999982 * s11c2)), s113b));
+(sca1 += (s11d3 * 0.000150000007));
 }
 else
 {
-(s13e2 = 0.860000014);
-}
-(sc9c = lerp(sc9c, ((s13e2 + (0.0500000007 * s11bb)) - (0.119999997 * s11d1)), s1134));
-(sca1 += ((0.000230000005 * s11bb) - (0.000850000011 * s11d1)));
+if ((s11a5 > 2.5))
+{
+float s11d5 = (1.0 - smoothstep(0.0189999994, 0.0240000002, s11a6));
+float s11d6 = smoothstep(0.0260000005, 0.0520000011, abs((s11af - 0.0109999999)));
+float s11d7 = abs((frac(((56.0 * s11af) + (8.0 * abs(s11b0)))) - 0.5));
+float s11d8 = ((((1.0 - smoothstep(0.0430000015, 0.129999995, s11d7)) * s11d5) * s11d6) * s11c1);
+float s11d9 = (((1.0 - smoothstep(0.00200000009, 0.00899999961, s11a6)) * s11d6) * s113b);
+(s1139 *= ((1.0 - (0.379999995 * s11d8)) + (0.100000001 * s11c2)));
+(s1139 += (float3(0.0219999999, 0.0240000002, 0.0260000005) * s11d9));
+(sc9e *= (1.0 - (0.340000004 * s11d8)));
+float s13eb = {0};
+if (s11c4)
+{
+(s13eb = 0.74000001);
 }
 else
 {
-float s11d3 = ((0.25 - abs((frac(((242.0 * s119f) + (15.0 * s11a9))) - 0.5))) * s11b9);
-(s1132 *= ((1.0 + (0.180000007 * s11d3)) + (0.0649999976 * s11bb)));
-(sc9c = lerp(sc9c, ((0.50999999 + (0.0649999976 * s11bc)) + (0.115000002 * s11d3)), s1134));
-(sca1 += (0.000300000014 * s11d3));
+(s13eb = 0.860000014);
 }
+(sc9c = lerp(sc9c, ((s13eb + (0.0500000007 * s11c2)) - (0.119999997 * s11d8)), s113b));
+(sca1 += ((0.000230000005 * s11c2) - (0.000850000011 * s11d8)));
 }
-}
-}
-float s11d4 = ((f_onde(vec2_ctor(((s11a8 * 62.0) + (s119f * 21.0)), ((s11a9 * 74.0) + (s119f * 83.0)))) * 0.620000005) + (f_onde(vec2_ctor(((s11a8 * 171.0) - (s119f * 60.0)), ((s11a9 * 160.0) + (s119f * 214.0)))) * 0.379999995));
-float s11d5 = ((smoothstep(0.0489999987, 0.00600000005, (s119f + (0.0340000018 * (s11d4 - 0.5)))) * smoothstep(0.560000002, 0.689999998, s11d4)) * step(0.00150000001, s119f));
-(s1132 = lerp(s1132, float3(0.779999971, 0.829999983, 0.899999976), (s11d5 * 0.779999971)));
-(sc9c = lerp(sc9c, 0.860000014, s11d5));
-(sc9d *= (1.0 - s11d5));
-(sca1 += ((s11d5 * 0.000600000028) * s11ab));
-if (s11a3)
+else
 {
-(s1132 *= (1.0 - (0.25 * smoothstep(0.0949999988, 0.0299999993, s119f))));
+float s11da = ((0.25 - abs((frac(((242.0 * s11a6) + (15.0 * s11b0))) - 0.5))) * s11c0);
+(s1139 *= ((1.0 + (0.180000007 * s11da)) + (0.0649999976 * s11c2)));
+(sc9c = lerp(sc9c, ((0.50999999 + (0.0649999976 * s11c3)) + (0.115000002 * s11da)), s113b));
+(sca1 += (0.000300000014 * s11da));
+}
+}
+}
+}
+float s11db = ((f_onde(vec2_ctor(((s11af * 62.0) + (s11a6 * 21.0)), ((s11b0 * 74.0) + (s11a6 * 83.0)))) * 0.620000005) + (f_onde(vec2_ctor(((s11af * 171.0) - (s11a6 * 60.0)), ((s11b0 * 160.0) + (s11a6 * 214.0)))) * 0.379999995));
+float s11dc = ((smoothstep(0.0489999987, 0.00600000005, (s11a6 + (0.0340000018 * (s11db - 0.5)))) * smoothstep(0.560000002, 0.689999998, s11db)) * step(0.00150000001, s11a6));
+(s1139 = lerp(s1139, float3(0.779999971, 0.829999983, 0.899999976), (s11dc * 0.779999971)));
+(sc9c = lerp(sc9c, 0.860000014, s11dc));
+(sc9d *= (1.0 - s11dc));
+(sca1 += ((s11dc * 0.000600000028) * s11b2));
+if (s11aa)
+{
+(s1139 *= (1.0 - (0.25 * smoothstep(0.0949999988, 0.0299999993, s11a6))));
 }
 }
 else
 {
-if ((s112f == 20))
+if ((s1136 == 20))
 {
-float s11d6 = (_uvUvp.x * 32.0);
-float s11d7 = floor(s11d6);
-float s11d8 = clamp(((frac(s11d6) - 0.0199999996) / 0.959999979), 0.0, 0.999000013);
-float s11d9 = clamp(((frac((_uvUvp.y * 16.0)) - 0.00999999978) / 0.980000019), 0.0, 1.0);
-float s11da = floor(((_uvChi.x / 5.0) + 0.00999999978));
-float s11db = (_uvChi.x - (s11da * 5.0));
-float3 s11dc = pow(gl_texture2DFetch(_utinteT, ivec2_ctor_int_int(int_ctor(((s11da * 5.0) + 0.5)), int_ctor((_uvChi.y + 0.5))), 0).xyz, float3(2.20000005, 2.20000005, 2.20000005));
-(s11dc = max(s11dc, float3(0.0130000003, 0.0104999999, 0.00899999961)));
-bool s13e3 = (s11db > 0.5);
-if (s13e3)
+float s11dd = (_uvUvp.x * 32.0);
+float s11de = floor(s11dd);
+float s11df = clamp(((frac(s11dd) - 0.0199999996) / 0.959999979), 0.0, 0.999000013);
+float s11e0 = clamp(((frac((_uvUvp.y * 16.0)) - 0.00999999978) / 0.980000019), 0.0, 1.0);
+float s11e1 = floor(((_uvChi.x / 5.0) + 0.00999999978));
+float s11e2 = (_uvChi.x - (s11e1 * 5.0));
+float3 s11e3 = pow(gl_texture2DFetch(_utinteT, ivec2_ctor_int_int(int_ctor(((s11e1 * 5.0) + 0.5)), int_ctor((_uvChi.y + 0.5))), 0).xyz, float3(2.20000005, 2.20000005, 2.20000005));
+(s11e3 = max(s11e3, float3(0.0130000003, 0.0104999999, 0.00899999961)));
+bool s13ec = (s11e2 > 0.5);
+if (s13ec)
 {
-(s13e3 = (s11db < 1.5));
+(s13ec = (s11e2 < 1.5));
 }
-if (s13e3)
+if (s13ec)
 {
-(s1132 = (f_tinta(0.0).xyz * (0.699999988 + (0.400000006 * abs(sin((s11d8 * 22.0)))))));
+(s1139 = (f_tinta(0.0).xyz * (0.699999988 + (0.400000006 * abs(sin((s11df * 22.0)))))));
 (sc9c = 0.800000012);
 }
 else
 {
-float s11dd = step(1.5, s11da);
-float s11de = floor((s11d7 / 8.0));
-float s13e4 = {0};
-if ((s11de < 0.5))
-{
-(s13e4 = 5.0);
-}
-else
-{
-float s13e5 = {0};
-if ((s11de < 1.5))
-{
-(s13e5 = 12.0);
-}
-else
-{
-float s13e6 = {0};
-if ((s11de < 2.5))
-{
-(s13e6 = 34.0);
-}
-else
-{
-(s13e6 = 64.0);
-}
-(s13e5 = s13e6);
-}
-(s13e4 = s13e5);
-}
-float s11df = s13e4;
-float s11e0 = step(1.5, s11de);
-float s11e1 = ((s11d8 * s11df) + (((s11d8 * (1.0 - s11d8)) * s11df) * ((0.135000005 * sin((((s11d9 * (7.0 + (s11dd * 2.0))) + s11d7) + (2.5999999 * s11d8)))) + ((s11e0 * 0.0500000007) * sin((((s11d9 * 13.0) + (s11d8 * 9.0)) + (s11d7 * 2.0)))))));
-float s11e2 = floor(s11e1);
-float s11e3 = f_caso(vec2_ctor((s11e2 + 0.5), (s11d7 + 0.5)));
-float s11e4 = f_caso(vec2_ctor(((s11d7 * 3.0) + 1.5), (s11e2 + 7.5)));
-float s11e5 = max(fwidth(s11e1), 0.00100000005);
-float s11e6 = f_caso(vec2_ctor((floor((s11e1 / 5.0)) + 0.5), (s11d7 + 9.5)));
-float s11e7 = step(floor((_uvUvp.y * 16.0)), 0.5);
-float s11e8 = (s1134 * (1.0 - smoothstep(0.5, 1.39999998, s11e5)));
-if ((s11da == 2.0))
-{
-float s11e9 = (s1134 * (1.0 - s11e8));
-(s11e3 = lerp(s11e3, (0.349999994 + (0.300000012 * frac((s11d7 * 0.617999971)))), (0.730000019 * s11e9)));
-(s11e4 = lerp(s11e4, 0.5, (0.519999981 * s11e9)));
-}
-if ((s1133 < 14.0))
-{
-float s11ea = max(fwidth(s11d9), 0.00400000019);
-float s11eb = smoothstep(lerp(0.550000012, 0.219999999, s11e7), 1.0, s11d9);
-float s11ec = smoothstep(0.289999992, 0.50999999, abs((s11d8 - 0.5)));
-float s13e7 = {0};
-if ((s11dd > 0.5))
-{
-(s13e7 = (0.460000008 + (0.540000021 * s11e3)));
-}
-else
-{
-(s13e7 = (0.660000026 + (0.340000004 * s11e3)));
-}
-float s11ed = (clamp((((lerp(s13e7, (1.0 - (0.460000008 * ((0.349999994 * s11e3) + (0.649999976 * s11e6)))), s11e0) - s11d9) / s11ea) + 0.5), 0.0, 1.0) * clamp((((s11d9 - (lerp(lerp(0.159999996, 0.0700000003, s11e7), 0.300000012, ((step(1.5, s11da) * step(s11da, 2.5)) * step(0.5, s11de))) * s11e4)) / s11ea) + 0.5), 0.0, 1.0));
-float s13e8 = {0};
-if ((s11de < 0.5))
-{
-(s13e8 = 0.620000005);
-}
-else
-{
-float s13e9 = {0};
-bool s13ea = (s11da > 1.5);
-if (s13ea)
-{
-(s13ea = (s11da < 2.5));
-}
-if (s13ea)
-{
-(s13e9 = 0.340000004);
-}
-else
-{
-(s13e9 = 0.540000021);
-}
-(s13e8 = s13e9);
-}
-float s11ee = (s13e8 - ((lerp(0.460000008, 0.219999999, (step(1.5, s11da) * step(s11da, 2.5))) * max(max(s11eb, (s11ec * smoothstep(0.119999997, 0.5, s11d9))), ((s11e0 * 0.550000012) * smoothstep(0.100000001, 0.449999988, s11d9)))) * (0.349999994 + lerp(s11e4, ((s11e6 * 0.600000024) + (s11e4 * 0.600000024)), s11e0))));
-float s11ef = (((s11ee - abs((frac(s11e1) - 0.5))) / s11e5) + 0.5);
-(s11ed *= lerp(lerp(1.0, min(1.0, (2.0 * s11ee)), s1134), clamp(s11ef, 0.0, 1.0), s11e8));
-if ((s11ed < 0.119999997))
-{
-discard;
-}
-(s1031 = smoothstep(0.119999997, 0.75, s11ed));
-}
-float s13eb = {0};
-bool s13ec = (s11da > 1.5);
-if (s13ec)
-{
-(s13ec = (s11da < 2.5));
-}
-if (s13ec)
-{
-(s13eb = 0.720000029);
-}
-else
-{
+float s11e4 = step(1.5, s11e1);
+float s11e5 = floor((s11de / 8.0));
 float s13ed = {0};
-if ((s11de < 0.5))
+if ((s11e5 < 0.5))
 {
-(s13ed = 0.74000001);
+(s13ed = 5.0);
 }
 else
 {
-(s13ed = 0.360000014);
-}
-(s13eb = s13ed);
-}
 float s13ee = {0};
-if ((s11db > 2.5))
+if ((s11e5 < 1.5))
 {
-(s13ee = 1.20000005);
+(s13ee = 12.0);
 }
 else
 {
 float s13ef = {0};
-if ((s11db > 1.5))
+if ((s11e5 < 2.5))
 {
-(s13ef = 0.720000029);
+(s13ef = 34.0);
 }
 else
 {
-(s13ef = 1.0);
+(s13ef = 64.0);
 }
 (s13ee = s13ef);
 }
-float s149d = (abs((frac(s11e1) - 0.5)) * 2.0);
-(s1132 = ((((((s11dc * lerp(lerp(s13eb, 0.899999976, s11e7), 1.0, smoothstep(0.0, 0.419999987, s11d9))) * lerp(1.0, (0.620000005 + (0.75999999 * s11e3)), (0.25 + (0.75 * s11e8)))) * lerp(1.0, (0.74000001 + (0.519999981 * s11e6)), (s11e0 * (0.400000006 + (0.600000024 * s1134))))) * (1.0 - ((0.300000012 * s11e8) * (s149d * s149d)))) * (0.860000014 + (0.280000001 * f_onde(vec2_ctor(((((s11e1 * 0.449999988) * 11.0) / s11df) + s11d7), (s11d9 * 9.0)))))) * s13ee));
-(s1132 += ((s11dc * 0.100000001) * smoothstep(0.550000012, 1.0, s11d9)));
-float s13f0 = {0};
-bool s13f1 = (s11db > 1.5);
-if (s13f1)
-{
-(s13f1 = (s11db < 2.5));
+(s13ed = s13ee);
 }
-if (s13f1)
+float s11e6 = s13ed;
+float s11e7 = step(1.5, s11e5);
+float s11e8 = ((s11df * s11e6) + (((s11df * (1.0 - s11df)) * s11e6) * ((0.135000005 * sin((((s11e0 * (7.0 + (s11e4 * 2.0))) + s11de) + (2.5999999 * s11df)))) + ((s11e7 * 0.0500000007) * sin((((s11e0 * 13.0) + (s11df * 9.0)) + (s11de * 2.0)))))));
+float s11e9 = floor(s11e8);
+float s11ea = f_caso(vec2_ctor((s11e9 + 0.5), (s11de + 0.5)));
+float s11eb = f_caso(vec2_ctor(((s11de * 3.0) + 1.5), (s11e9 + 7.5)));
+float s11ec = max(fwidth(s11e8), 0.00100000005);
+float s11ed = f_caso(vec2_ctor((floor((s11e8 / 5.0)) + 0.5), (s11de + 9.5)));
+float s11ee = step(floor((_uvUvp.y * 16.0)), 0.5);
+float s11ef = (s113b * (1.0 - smoothstep(0.5, 1.39999998, s11ec)));
+if ((s11e1 == 2.0))
 {
-(s13f0 = 0.449999988);
+float s11f0 = (s113b * (1.0 - s11ef));
+(s11ea = lerp(s11ea, (0.349999994 + (0.300000012 * frac((s11de * 0.617999971)))), (0.730000019 * s11f0)));
+(s11eb = lerp(s11eb, 0.5, (0.519999981 * s11f0)));
+}
+if ((s113a < 14.0))
+{
+float s11f1 = max(fwidth(s11e0), 0.00400000019);
+float s11f2 = smoothstep(lerp(0.550000012, 0.219999999, s11ee), 1.0, s11e0);
+float s11f3 = smoothstep(0.289999992, 0.50999999, abs((s11df - 0.5)));
+float s13f0 = {0};
+if ((s11e4 > 0.5))
+{
+(s13f0 = (0.460000008 + (0.540000021 * s11ea)));
 }
 else
 {
-(s13f0 = 1.0);
+(s13f0 = (0.660000026 + (0.340000004 * s11ea)));
 }
-(s1030 = ((s13f0 * smoothstep(0.0199999996, 0.300000012, s11d9)) * (0.600000024 + (0.800000012 * s11e3))));
-(sc9c = 0.680000007);
+float s11f4 = (clamp((((lerp(s13f0, (1.0 - (0.460000008 * ((0.349999994 * s11ea) + (0.649999976 * s11ed)))), s11e7) - s11e0) / s11f1) + 0.5), 0.0, 1.0) * clamp((((s11e0 - (lerp(lerp(0.159999996, 0.0700000003, s11ee), 0.300000012, ((step(1.5, s11e1) * step(s11e1, 2.5)) * step(0.5, s11e5))) * s11eb)) / s11f1) + 0.5), 0.0, 1.0));
+float s13f1 = {0};
+if ((s11e5 < 0.5))
 {
-float s11f0 = gl_texture2DFetch(_uossaT, ivec2_ctor_int_int(207, int_ctor((_uvChi.y + 0.5))), 0).w;
-if ((s11f0 > 0.00999999978))
+(s13f1 = 0.620000005);
+}
+else
 {
 float s13f2 = {0};
-bool s13f3 = (s11da > 1.5);
+bool s13f3 = (s11e1 > 1.5);
 if (s13f3)
 {
-(s13f3 = (s11da < 2.5));
+(s13f3 = (s11e1 < 2.5));
 }
 if (s13f3)
 {
-(s13f2 = 1.0);
+(s13f2 = 0.340000004);
 }
 else
 {
-(s13f2 = (0.550000012 * step(_uvRest.y, 1.72000003)));
+(s13f2 = 0.540000021);
 }
-float s11f1 = ((s13f2 * s11f0) * smoothstep(0.300000012, 0.949999988, ((s11d9 + (0.5 * (s11e3 - 0.5))) + (0.349999994 * (f_onde((_uvRest.xy * 90.0)) - 0.5)))));
-(s1132 = lerp(s1132, float3(0.800000012, 0.850000024, 0.910000026), min(0.899999976, s11f1)));
-(s1030 *= (1.0 - s11f1));
+(s13f1 = s13f2);
 }
-}
-(sc9e = lerp(lerp(0.449999988, 0.949999988, s11e7), 1.0, smoothstep(0.0, 0.5, s11d9)));
-float3 s11f2 = f_fibraCapelli(s11d8, s11d9, s11d7, s11e8, s11dd, s11df);
-(s1132 *= (s11f2.x * lerp(float3(1.0, 1.0, 1.0), lerp(float3(0.860000014, 0.860000014, 0.889999986), float3(1.04999995, 1.01999998, 0.980000019), smoothstep(0.0799999982, 0.949999988, s11d9)), s1134)));
-if ((s11da == 2.0))
-{
-float s11f3 = smoothstep(0.200000003, 0.699999988, dot(s11dc, float3(0.213, 0.714999974, 0.0719999969)));
-float s11f4 = max(s1132.x, max(s1132.y, s1132.z));
-float s11f5 = smoothstep(0.0199999996, 0.300000012, s11d9);
-float s11f6 = smoothstep(0.579999983, 0.980000019, s11d9);
-(s1132 *= lerp(1.0, ((0.779999971 + (0.219999999 * s11f5)) / (1.0 + (0.670000017 * max(0.0, (s11f4 - 0.400000006))))), s1134));
-(s1030 *= lerp(1.0, (lerp(0.689999998, 0.340000004, s11f3) * (1.0 - (0.419999987 * s11f6))), s1134));
-(sc9c += (0.0799999982 * s1134));
-(s1031 *= lerp(1.0, ((0.600000024 + (0.400000006 * s11f5)) * (1.0 - (0.319999993 * s11f6))), s1134));
-}
-bool s13f4 = (s11db > 3.5);
-if (s13f4)
-{
-(s13f4 = (s11da == 1.0));
-}
-if (s13f4)
-{
-(s1132 *= lerp(0.519999981, 0.779999971, smoothstep(0.100000001, 0.839999974, s11d9)));
-(sc9c = 0.75999999);
-(s1030 *= 0.25999999);
-}
-(s102e = vec3_ctor(((frac(s11e1) - 0.5) + s11f2.y), ((s11e3 - 0.5) + s11f2.z), s11e8));
-}
-}
-else
-{
-if ((s112f == 6))
-{
-float3 s11f7 = gl_texture2DArray(_umasch, vec3_ctor(_uvUvp, 7.0)).xyz;
-float4 s11f8 = f_tinta(0.0);
-float s11f9 = ((s11f7.y * 0.949999988) + ((s11f7.x - 0.5) * 1.5));
-bool s13f5 = (s1133 < 14.0);
-if (s13f5)
-{
-(s13f5 = (s11f9 < 0.340000004));
-}
-if (s13f5)
+float s11f5 = (s13f1 - ((lerp(0.460000008, 0.219999999, (step(1.5, s11e1) * step(s11e1, 2.5))) * max(max(s11f2, (s11f3 * smoothstep(0.119999997, 0.5, s11e0))), ((s11e7 * 0.550000012) * smoothstep(0.100000001, 0.449999988, s11e0)))) * (0.349999994 + lerp(s11eb, ((s11ed * 0.600000024) + (s11eb * 0.600000024)), s11e7))));
+float s11f6 = (((s11f5 - abs((frac(s11e8) - 0.5))) / s11ec) + 0.5);
+(s11f4 *= lerp(lerp(1.0, min(1.0, (2.0 * s11f5)), s113b), clamp(s11f6, 0.0, 1.0), s11ef));
+if ((s11f4 < 0.119999997))
 {
 discard;
 }
-{
-float s11fa = f_grezza(56.0).w;
-bool s13f6 = (s11fa > 0.200000003);
-if (s13f6)
-{
-(s13f6 = (s11fa < 0.5));
+(s1038 = smoothstep(0.119999997, 0.75, s11f4));
 }
-if (s13f6)
+float s13f4 = {0};
+bool s13f5 = (s11e1 > 1.5);
+if (s13f5)
 {
+(s13f5 = (s11e1 < 2.5));
+}
+if (s13f5)
+{
+(s13f4 = 0.720000029);
+}
+else
+{
+float s13f6 = {0};
+if ((s11e5 < 0.5))
+{
+(s13f6 = 0.74000001);
+}
+else
+{
+(s13f6 = 0.360000014);
+}
+(s13f4 = s13f6);
+}
 float s13f7 = {0};
-if ((s11fa > 0.349999994))
+if ((s11e2 > 2.5))
 {
-(s13f7 = 1.24000001);
+(s13f7 = 1.20000005);
 }
 else
 {
-(s13f7 = 1.0);
-}
-float s11fb = s13f7;
-float s11fc = (1.54999995 + ((0.194000006 - (0.00400000019 * cos(atan_emu(_uvRest.x, _uvRest.z)))) * s11fb));
-if ((abs((_uvRest.y - s11fc)) < (0.0329999998 * s11fb)))
+float s13f8 = {0};
+if ((s11e2 > 1.5))
 {
-discard;
+(s13f8 = 0.720000029);
 }
-}
-bool s13f8 = (s11fa > 0.5);
-if (s13f8)
+else
 {
+(s13f8 = 1.0);
+}
+(s13f7 = s13f8);
+}
+float s14a6 = (abs((frac(s11e8) - 0.5)) * 2.0);
+(s1139 = ((((((s11e3 * lerp(lerp(s13f4, 0.899999976, s11ee), 1.0, smoothstep(0.0, 0.419999987, s11e0))) * lerp(1.0, (0.620000005 + (0.75999999 * s11ea)), (0.25 + (0.75 * s11ef)))) * lerp(1.0, (0.74000001 + (0.519999981 * s11ed)), (s11e7 * (0.400000006 + (0.600000024 * s113b))))) * (1.0 - ((0.300000012 * s11ef) * (s14a6 * s14a6)))) * (0.860000014 + (0.280000001 * f_onde(vec2_ctor(((((s11e8 * 0.449999988) * 11.0) / s11e6) + s11de), (s11e0 * 9.0)))))) * s13f7));
+(s1139 += ((s11e3 * 0.100000001) * smoothstep(0.550000012, 1.0, s11e0)));
 float s13f9 = {0};
-if ((s11fa > 0.899999976))
-{
-(s13f9 = 1.64999998);
-}
-else
-{
-(s13f9 = (1.70500004 + (0.0199999996 * sin((_uvRest.x * 90.0)))));
-}
-(s13f8 = (_uvRest.y > s13f9));
-}
-if (s13f8)
-{
-discard;
-}
-}
-{
-float s11fd = atan_emu(_uvRest.x, (_uvRest.z - 0.00999999978));
-float s11fe = ((f_onde(vec2_ctor((s11fd * 95.0), (_uvRest.y * 16.0))) * 0.600000024) + (f_onde(vec2_ctor(((s11fd * 210.0) + 3.0), (_uvRest.y * 26.0))) * 0.400000006));
-(s11f7.x = lerp(s11f7.x, clamp(((s11f7.x * 0.550000012) + (s11fe * 0.550000012)), 0.0, 1.0), s1134));
-}
-(s1132 = ((s11f8.xyz * ((0.200000003 + ((1.54999995 * s11f7.x) * s11f7.x)) + (0.150000006 * s11f7.x))) * (0.800000012 + (0.340000004 * f_onde((_uvRest.xy * 38.0))))));
-(sc9c = lerp(0.620000005, 0.460000008, s11f7.x));
-(sc9f = 0.349999994);
-(sca1 = ((s11f7.x * 0.00219999999) * s1134));
-(sc9e *= (0.449999988 + (0.550000012 * s11f7.x)));
-}
-else
-{
-float3 s11ff = gl_texture2DArray(_umasch, vec3_ctor(_uvUvp, float_ctor_int(min(s112e, 7)))).xyz;
-float4 s1200 = f_tinta(0.0);
-if (s1130)
-{
-float3 s1201 = vec3_ctor(abs(_uvRest.x), _uvRest.yz);
-(s1200 = vec4_ctor(f_lin_float4(f_grezza(35.0)), 0.949999988));
-float s1202 = (f_onde((_uvRest.xy * 90.0)) * 0.159999996);
-(s1200.xyz = lerp(s1200.xyz, f_lin_float4(f_grezza(36.0)), max(smoothstep(1.05999994, 0.899999976, (length(((s1201 - float3(0.0, 1.63499999, 0.135000005)) / float3(0.104999997, 0.075000003, 0.0850000009))) + s1202)), smoothstep(1.04999995, 0.850000024, (length(((s1201 - float3(0.119999997, 1.83800006, 0.0219999999)) / float3(0.0280000009, 0.0309999995, 0.0219999999))) + s1202)))));
-(s1200.xyz *= lerp(1.0, 0.550000012, smoothstep(1.25, 0.949999988, length(((s1201 - float3(0.0579999983, 1.73500001, 0.143000007)) / float3(0.0260000005, 0.0299999993, 0.0299999993))))));
-}
-(s1132 = s1200.xyz);
-(sc9c = s1200.w);
-bool s1203 = (s112e < 6);
-bool s13fa = s1139;
+bool s13fa = (s11e2 > 1.5);
 if (s13fa)
 {
-(s13fa = (s112e < 2));
+(s13fa = (s11e2 < 2.5));
 }
 if (s13fa)
 {
-(s11ff.y = 0.0);
+(s13f9 = 0.449999988);
 }
+else
+{
+(s13f9 = 1.0);
+}
+(s1037 = ((s13f9 * smoothstep(0.0199999996, 0.300000012, s11e0)) * (0.600000024 + (0.800000012 * s11ea))));
+(sc9c = 0.680000007);
+{
+float s11f7 = gl_texture2DFetch(_uossaT, ivec2_ctor_int_int(207, int_ctor((_uvChi.y + 0.5))), 0).w;
+if ((s11f7 > 0.00999999978))
+{
 float s13fb = {0};
-if ((s112f == 15))
+bool s13fc = (s11e1 > 1.5);
+if (s13fc)
 {
-(s13fb = 0.620000005);
+(s13fc = (s11e1 < 2.5));
 }
-else
+if (s13fc)
 {
 (s13fb = 1.0);
 }
-(sc9b = s13fb);
-float4 s1204 = f_tinta(1.0);
-float4 s1205 = f_tinta(2.0);
-float4 s1206 = f_tinta(3.0);
-if ((s112f == 2))
+else
 {
-bool s13fc = (s112e == 2);
-if (s13fc)
-{
-(s13fc = (_uvUvp.y > 0.977999985));
+(s13fb = (0.550000012 * step(_uvRest.y, 1.72000003)));
 }
-bool s1207 = s13fc;
-bool s13fe = (s112e == 2);
-if (s13fe)
-{
-(s13fe = (_uvUvp.y > 0.644999981));
+float s11f8 = ((s13fb * s11f7) * smoothstep(0.300000012, 0.949999988, ((s11e0 + (0.5 * (s11ea - 0.5))) + (0.349999994 * (f_onde((_uvRest.xy * 90.0)) - 0.5)))));
+(s1139 = lerp(s1139, float3(0.800000012, 0.850000024, 0.910000026), min(0.899999976, s11f8)));
+(s1037 *= (1.0 - s11f8));
 }
-bool s13fd = s13fe;
+}
+(sc9e = lerp(lerp(0.449999988, 0.949999988, s11ee), 1.0, smoothstep(0.0, 0.5, s11e0)));
+float3 s11f9 = f_fibraCapelli(s11df, s11e0, s11de, s11ef, s11e4, s11e6);
+(s1139 *= (s11f9.x * lerp(float3(1.0, 1.0, 1.0), lerp(float3(0.860000014, 0.860000014, 0.889999986), float3(1.04999995, 1.01999998, 0.980000019), smoothstep(0.0799999982, 0.949999988, s11e0)), s113b)));
+if ((s11e1 == 2.0))
+{
+float s11fa = smoothstep(0.200000003, 0.699999988, dot(s11e3, float3(0.213, 0.714999974, 0.0719999969)));
+float s11fb = max(s1139.x, max(s1139.y, s1139.z));
+float s11fc = smoothstep(0.0199999996, 0.300000012, s11e0);
+float s11fd = smoothstep(0.579999983, 0.980000019, s11e0);
+(s1139 *= lerp(1.0, ((0.779999971 + (0.219999999 * s11fc)) / (1.0 + (0.670000017 * max(0.0, (s11fb - 0.400000006))))), s113b));
+(s1037 *= lerp(1.0, (lerp(0.689999998, 0.340000004, s11fa) * (1.0 - (0.419999987 * s11fd))), s113b));
+(sc9c += (0.0799999982 * s113b));
+(s1038 *= lerp(1.0, ((0.600000024 + (0.400000006 * s11fc)) * (1.0 - (0.319999993 * s11fd))), s113b));
+}
+bool s13fd = (s11e2 > 3.5);
 if (s13fd)
 {
-(s13fd = (!s1207));
+(s13fd = (s11e1 == 1.0));
 }
-bool s1208 = s13fd;
-float s1209 = abs(_uvRest.x);
-float2 s13ff = {0, 0};
-if ((s112e == 2))
+if (s13fd)
 {
-float2 s1400 = {0, 0};
-if (s1208)
-{
-(s1400 = vec2_ctor((atan_emu((((s1209 + (_uvRest.y * 0.899999976)) - 1.51199996) / 1.34500003), (_uvRest.z + 0.00999999978)) * 0.636600018), lerp((_uvRest.y * 11.0), (((_uvRest.y - s1209) * 7.5999999) + 6.21000004), smoothstep(0.170000002, 0.25999999, s1209))));
+(s1139 *= lerp(0.519999981, 0.779999971, smoothstep(0.100000001, 0.839999974, s11e0)));
+(sc9c = 0.75999999);
+(s1037 *= 0.25999999);
+}
+(s1035 = vec3_ctor(((frac(s11e8) - 0.5) + s11f9.y), ((s11ea - 0.5) + s11f9.z), s11ef));
+}
 }
 else
 {
-(s1400 = vec2_ctor((atan_emu(_uvRest.x, (_uvRest.z + 0.00999999978)) * 1.7507), (_uvRest.y * 11.0)));
+if ((s1136 == 6))
+{
+float3 s11fe = gl_texture2DArray(_umasch, vec3_ctor(_uvUvp, 7.0)).xyz;
+float4 s11ff = f_tinta(0.0);
+float s1200 = ((s11fe.y * 0.949999988) + ((s11fe.x - 0.5) * 1.5));
+bool s13fe = (s113a < 14.0);
+if (s13fe)
+{
+(s13fe = (s1200 < 0.340000004));
 }
-(s13ff = s1400);
+if (s13fe)
+{
+discard;
+}
+{
+float s1201 = f_grezza(56.0).w;
+bool s13ff = (s1201 > 0.200000003);
+if (s13ff)
+{
+(s13ff = (s1201 < 0.5));
+}
+if (s13ff)
+{
+float s1400 = {0};
+if ((s1201 > 0.349999994))
+{
+(s1400 = 1.24000001);
 }
 else
 {
-(s13ff = (_uvRest.xy * 11.0));
+(s1400 = 1.0);
 }
-float2 s120a = s13ff;
-bool s1401 = s1207;
+float s1202 = s1400;
+float s1203 = (1.54999995 + ((0.194000006 - (0.00400000019 * cos(atan_emu(_uvRest.x, _uvRest.z)))) * s1202));
+if ((abs((_uvRest.y - s1203)) < (0.0329999998 * s1202)))
+{
+discard;
+}
+}
+bool s1401 = (s1201 > 0.5);
 if (s1401)
 {
-(s1401 = (_uvUvp.x > 0.119999997));
+float s1402 = {0};
+if ((s1201 > 0.899999976))
+{
+(s1402 = 1.64999998);
+}
+else
+{
+(s1402 = (1.70500004 + (0.0199999996 * sin((_uvRest.x * 90.0)))));
+}
+(s1401 = (_uvRest.y > s1402));
 }
 if (s1401)
 {
-(s120a += float2(0.310000002, 0.430000007));
+discard;
 }
-float2 s120b = frac(s120a);
-float2 s120c = (smoothstep(float2(0.0, 0.0), float2(0.0199999996, 0.0199999996), s120b) * smoothstep(float2(0.519999981, 0.519999981), float2(0.5, 0.5), s120b));
-float2 s120d = (smoothstep(float2(0.699999988, 0.699999988), float2(0.709999979, 0.709999979), s120b) * smoothstep(float2(0.75999999, 0.75999999), float2(0.75, 0.75), s120b));
-float s120e = lerp(1.0, (0.800000012 + (0.400000006 * step(0.5, frac(((s1135.x + s1135.y) * 0.219999999))))), s1134);
-(s1132 = lerp(s1132, s1204.xyz, ((0.5 * s120c.x) * s120e)));
-(s1132 = lerp(s1132, s1204.xyz, ((0.5 * s120c.y) * (1.79999995 - s120e))));
-(s1132 = lerp(s1132, s1205.xyz, (0.600000024 * max(s120d.x, s120d.y))));
 }
-else
 {
-if ((s112f == 3))
-{
-bool s1402 = (s112e == 2);
-if (s1402)
-{
-(s1402 = (_uvUvp.y > 0.644999981));
+float s1204 = atan_emu(_uvRest.x, (_uvRest.z - 0.00999999978));
+float s1205 = ((f_onde(vec2_ctor((s1204 * 95.0), (_uvRest.y * 16.0))) * 0.600000024) + (f_onde(vec2_ctor(((s1204 * 210.0) + 3.0), (_uvRest.y * 26.0))) * 0.400000006));
+(s11fe.x = lerp(s11fe.x, clamp(((s11fe.x * 0.550000012) + (s1205 * 0.550000012)), 0.0, 1.0), s113b));
 }
-bool s120f = s1402;
-float s1210 = abs(_uvRest.x);
-float s1211 = ((((s1210 - 0.209999993) * 0.694999993) - ((_uvRest.y - 1.42799997) * 0.703000009)) + (_uvRest.z * 0.149000004));
-float s1403 = {0};
-if (s120f)
-{
-(s1403 = lerp(_uvRest.y, (1.42999995 - s1211), smoothstep(0.0, 0.075000003, (s1211 + 0.0120000001))));
+(s1139 = ((s11ff.xyz * ((0.200000003 + ((1.54999995 * s11fe.x) * s11fe.x)) + (0.150000006 * s11fe.x))) * (0.800000012 + (0.340000004 * f_onde((_uvRest.xy * 38.0))))));
+(sc9c = lerp(0.620000005, 0.460000008, s11fe.x));
+(sc9f = 0.349999994);
+(sca1 = ((s11fe.x * 0.00219999999) * s113b));
+(sc9e *= (0.449999988 + (0.550000012 * s11fe.x)));
 }
 else
 {
-(s1403 = _uvRest.y);
+float3 s1206 = gl_texture2DArray(_umasch, vec3_ctor(_uvUvp, float_ctor_int(min(s1135, 7)))).xyz;
+float4 s1207 = f_tinta(0.0);
+if (s1137)
+{
+float3 s1208 = vec3_ctor(abs(_uvRest.x), _uvRest.yz);
+(s1207 = vec4_ctor(f_lin_float4(f_grezza(35.0)), 0.949999988));
+float s1209 = (f_onde((_uvRest.xy * 90.0)) * 0.159999996);
+(s1207.xyz = lerp(s1207.xyz, f_lin_float4(f_grezza(36.0)), max(smoothstep(1.05999994, 0.899999976, (length(((s1208 - float3(0.0, 1.63499999, 0.135000005)) / float3(0.104999997, 0.075000003, 0.0850000009))) + s1209)), smoothstep(1.04999995, 0.850000024, (length(((s1208 - float3(0.119999997, 1.83800006, 0.0219999999)) / float3(0.0280000009, 0.0309999995, 0.0219999999))) + s1209)))));
+(s1207.xyz *= lerp(1.0, 0.550000012, smoothstep(1.25, 0.949999988, length(((s1208 - float3(0.0579999983, 1.73500001, 0.143000007)) / float3(0.0260000005, 0.0299999993, 0.0299999993))))));
 }
-float s1212 = s1403;
-float s1213 = (atan_emu((((s1210 + (_uvRest.y * 0.899999976)) - 1.51199996) / 1.34500003), ((_uvRest.z + 0.00999999978) - (s1211 * 0.149000004))) * 0.636600018);
-float s1214 = step(abs((s1212 - 1.34000003)), 0.0549999997);
-float s1215 = (step(abs((s1212 - 1.26199996)), 0.00999999978) + step(abs((s1212 - 1.41799998)), 0.00999999978));
+(s1139 = s1207.xyz);
+(sc9c = s1207.w);
+bool s120a = (s1135 < 6);
+bool s1403 = s1140;
+if (s1403)
+{
+(s1403 = (s1135 < 2));
+}
+if (s1403)
+{
+(s1206.y = 0.0);
+}
 float s1404 = {0};
+if ((s1136 == 15))
+{
+(s1404 = 0.620000005);
+}
+else
+{
+(s1404 = 1.0);
+}
+(sc9b = s1404);
+float4 s120b = f_tinta(1.0);
+float4 s120c = f_tinta(2.0);
+float4 s120d = f_tinta(3.0);
+if ((s1136 == 2))
+{
+bool s1405 = (s1135 == 2);
+if (s1405)
+{
+(s1405 = (_uvUvp.y > 0.977999985));
+}
+bool s120e = s1405;
+bool s1407 = (s1135 == 2);
+if (s1407)
+{
+(s1407 = (_uvUvp.y > 0.644999981));
+}
+bool s1406 = s1407;
+if (s1406)
+{
+(s1406 = (!s120e));
+}
+bool s120f = s1406;
+float s1210 = abs(_uvRest.x);
+float2 s1408 = {0, 0};
+if ((s1135 == 2))
+{
+float2 s1409 = {0, 0};
 if (s120f)
 {
-(s1404 = (s1213 + 0.5));
+(s1409 = vec2_ctor((atan_emu((((s1210 + (_uvRest.y * 0.899999976)) - 1.51199996) / 1.34500003), (_uvRest.z + 0.00999999978)) * 0.636600018), lerp((_uvRest.y * 11.0), (((_uvRest.y - s1210) * 7.5999999) + 6.21000004), smoothstep(0.170000002, 0.25999999, s1210))));
 }
 else
 {
-(s1404 = (atan_emu(_uvRest.x, (_uvRest.z + 0.0199999996)) * 1.70000005));
-}
-float2 s1216 = vec2_ctor(s1404, (((s1212 - 1.34000003) / 0.109999999) + 0.5));
-float s1217 = (s1214 * f_norve(s1216));
-(s1217 = max(s1217, (s1215 * step(0.5, frac(((s1216.x * 6.0) + (step(0.5, frac((s1212 * 100.0))) * 0.5)))))));
-float s1405 = {0};
-if (s120f)
-{
-(s1405 = (s1213 * 3.0));
-}
-else
-{
-(s1405 = (atan_emu(_uvRest.x, _uvRest.z) * 5.5));
-}
-float s1218 = (((1.0 - s1214) * step(length((frac(vec2_ctor(s1405, (s1212 * 24.0))) - 0.5)), 0.109999999)) * step(s1212, 1.24000001));
-(s1132 = lerp(s1132, s1204.xyz, clamp((s1217 + s1218), 0.0, 1.0)));
-(s1132 = lerp(s1132, s1205.xyz, (s1215 * (1.0 - s1217))));
-}
-else
-{
-if ((s112f == 4))
-{
-float s1219 = (_uvRest.y + (_uvRest.x * 0.550000012));
-float s121a = frac(((s1219 * 1.89999998) + (0.200000003 * sin((_uvRest.x * 9.0)))));
-float3 s1406 = {0, 0, 0};
-if ((s121a < 0.300000012))
-{
-(s1406 = s1200.xyz);
-}
-else
-{
-float3 s1407 = {0, 0, 0};
-if ((s121a < 0.5))
-{
-(s1407 = s1204.xyz);
-}
-else
-{
-float3 s1408 = {0, 0, 0};
-if ((s121a < 0.620000005))
-{
-(s1408 = s1205.xyz);
-}
-else
-{
-float3 s1409 = {0, 0, 0};
-if ((s121a < 0.800000012))
-{
-(s1409 = s1206.xyz);
-}
-else
-{
-(s1409 = s1200.xyz);
+(s1409 = vec2_ctor((atan_emu(_uvRest.x, (_uvRest.z + 0.00999999978)) * 1.7507), (_uvRest.y * 11.0)));
 }
 (s1408 = s1409);
 }
-(s1407 = s1408);
-}
-(s1406 = s1407);
-}
-(s1132 = s1406);
-float s121b = (step(0.800000012, s121a) * step(0.5, frac(((_uvRest.x * 9.0) + (step(0.5, frac((_uvRest.y * 14.0))) * 0.5)))));
-(s1132 = lerp(s1132, s1205.xyz, s121b));
-}
 else
 {
-if ((s112f == 12))
-{
-float2 s121c = vec2_ctor((atan_emu(_uvRest.x, _uvRest.z) * 9.0), (_uvRest.y * 30.0));
-float2 s121d = floor(s121c);
-float2 s121e = ((frac(s121c) - 0.5) - ((vec2_ctor(f_caso(s121d), f_caso((s121d + 9.0))) - 0.5) * 0.5));
-float s121f = length(s121e);
-float s1220 = atan_emu(s121e.y, s121e.x);
-float s1221 = smoothstep(0.0199999996, -0.0199999996, ((s121f - 0.200000003) - (0.0599999987 * cos((s1220 * 5.0)))));
-(s1132 = lerp(s1132, s1205.xyz, (s1221 * 0.899999976)));
-(s1132 = lerp(s1132, float3(0.800000012, 0.600000024, 0.100000001), smoothstep(0.0799999982, 0.0599999987, s121f)));
+(s1408 = (_uvRest.xy * 11.0));
 }
-else
-{
-if ((s112f == 13))
-{
-float2 s1222 = ((_uvRest.xy * 7.0) + (_uvRest.z * 3.0));
-float s1223 = ((f_onde(s1222) * 0.699999988) + (f_onde((s1222 * 2.29999995)) * 0.300000012));
-(s1132 = lerp(s1132, s1204.xyz, smoothstep(0.5, 0.519999981, s1223)));
-}
-else
-{
-if ((s112f == 14))
-{
-float2 s1224 = ((_uvRest.xy + (_uvRest.z * 0.699999988)) * 34.0);
-float2 s1225 = floor(s1224);
-float2 s1226 = (frac(s1224) - 0.5);
-float s1227 = length((s1226 + ((vec2_ctor(f_caso(s1225), f_caso((s1225 + 3.0))) - 0.5) * 0.400000006)));
-(s1132 = lerp(s1132, s1204.xyz, ((smoothstep(0.400000006, 0.340000004, s1227) * smoothstep(0.159999996, 0.219999999, s1227)) * step(0.25, (f_caso((s1225 + 5.0)) + (0.300000012 * sin((atan_emu(s1226.y, s1226.x) * 3.0))))))));
-(s1132 = lerp(s1132, ((s1205.xyz * 0.600000024) + (s1132 * 0.300000012)), smoothstep(0.200000003, 0.140000001, s1227)));
-}
-else
-{
-if ((s112f == 16))
-{
-(s1132 = lerp(s1132, s1204.xyz, step(0.5, frac((_uvRest.y * 9.0)))));
-}
-}
-}
-}
-}
-}
-}
-bool s140a = s1203;
+float2 s1211 = s1408;
+bool s140a = s120e;
 if (s140a)
 {
-(s140a = (s112f != 5));
+(s140a = (_uvUvp.x > 0.119999997));
 }
 if (s140a)
 {
-bool s1228 = (s112e == 5);
-bool s1229 = (s112e == 2);
-bool s140e = (!s1229);
-if (s140e)
-{
-(s140e = (!s1228));
+(s1211 += float2(0.310000002, 0.430000007));
 }
-bool s140d = s140e;
-if (s140d)
-{
-(s140d = (s112f != 4));
+float2 s1212 = frac(s1211);
+float2 s1213 = (smoothstep(float2(0.0, 0.0), float2(0.0199999996, 0.0199999996), s1212) * smoothstep(float2(0.519999981, 0.519999981), float2(0.5, 0.5), s1212));
+float2 s1214 = (smoothstep(float2(0.699999988, 0.699999988), float2(0.709999979, 0.709999979), s1212) * smoothstep(float2(0.75999999, 0.75999999), float2(0.75, 0.75), s1212));
+float s1215 = lerp(1.0, (0.800000012 + (0.400000006 * step(0.5, frac(((s113c.x + s113c.y) * 0.219999999))))), s113b);
+(s1139 = lerp(s1139, s120b.xyz, ((0.5 * s1213.x) * s1215)));
+(s1139 = lerp(s1139, s120b.xyz, ((0.5 * s1213.y) * (1.79999995 - s1215))));
+(s1139 = lerp(s1139, s120c.xyz, (0.600000024 * max(s1214.x, s1214.y))));
 }
-bool s140c = s140d;
-if (s140c)
+else
 {
-(s140c = (s112f != 13));
-}
-bool s140b = s140c;
+if ((s1136 == 3))
+{
+bool s140b = (s1135 == 2);
 if (s140b)
 {
-(s140b = (s112f != 14));
+(s140b = (_uvUvp.y > 0.644999981));
 }
-if (s140b)
+bool s1216 = s140b;
+float s1217 = abs(_uvRest.x);
+float s1218 = ((((s1217 - 0.209999993) * 0.694999993) - ((_uvRest.y - 1.42799997) * 0.703000009)) + (_uvRest.z * 0.149000004));
+float s140c = {0};
+if (s1216)
 {
-(s1132 = lerp(s1132, s1204.xyz, smoothstep(0.400000006, 0.600000024, s11ff.x)));
+(s140c = lerp(_uvRest.y, (1.42999995 - s1218), smoothstep(0.0, 0.075000003, (s1218 + 0.0120000001))));
 }
-if (s1228)
+else
 {
-(s102f = f_dirndl(s1132, s1204.xyz, s1206.xyz, s1134));
+(s140c = _uvRest.y);
+}
+float s1219 = s140c;
+float s121a = (atan_emu((((s1217 + (_uvRest.y * 0.899999976)) - 1.51199996) / 1.34500003), ((_uvRest.z + 0.00999999978) - (s1218 * 0.149000004))) * 0.636600018);
+float s121b = step(abs((s1219 - 1.34000003)), 0.0549999997);
+float s121c = (step(abs((s1219 - 1.26199996)), 0.00999999978) + step(abs((s1219 - 1.41799998)), 0.00999999978));
+float s140d = {0};
+if (s1216)
+{
+(s140d = (s121a + 0.5));
+}
+else
+{
+(s140d = (atan_emu(_uvRest.x, (_uvRest.z + 0.0199999996)) * 1.70000005));
+}
+float2 s121d = vec2_ctor(s140d, (((s1219 - 1.34000003) / 0.109999999) + 0.5));
+float s121e = (s121b * f_norve(s121d));
+(s121e = max(s121e, (s121c * step(0.5, frac(((s121d.x * 6.0) + (step(0.5, frac((s1219 * 100.0))) * 0.5)))))));
+float s140e = {0};
+if (s1216)
+{
+(s140e = (s121a * 3.0));
+}
+else
+{
+(s140e = (atan_emu(_uvRest.x, _uvRest.z) * 5.5));
+}
+float s121f = (((1.0 - s121b) * step(length((frac(vec2_ctor(s140e, (s1219 * 24.0))) - 0.5)), 0.109999999)) * step(s1219, 1.24000001));
+(s1139 = lerp(s1139, s120b.xyz, clamp((s121e + s121f), 0.0, 1.0)));
+(s1139 = lerp(s1139, s120c.xyz, (s121c * (1.0 - s121e))));
+}
+else
+{
+if ((s1136 == 4))
+{
+float s1220 = (_uvRest.y + (_uvRest.x * 0.550000012));
+float s1221 = frac(((s1220 * 1.89999998) + (0.200000003 * sin((_uvRest.x * 9.0)))));
+float3 s140f = {0, 0, 0};
+if ((s1221 < 0.300000012))
+{
+(s140f = s1207.xyz);
+}
+else
+{
+float3 s1410 = {0, 0, 0};
+if ((s1221 < 0.5))
+{
+(s1410 = s120b.xyz);
+}
+else
+{
+float3 s1411 = {0, 0, 0};
+if ((s1221 < 0.620000005))
+{
+(s1411 = s120c.xyz);
+}
+else
+{
+float3 s1412 = {0, 0, 0};
+if ((s1221 < 0.800000012))
+{
+(s1412 = s120d.xyz);
+}
+else
+{
+(s1412 = s1207.xyz);
+}
+(s1411 = s1412);
+}
+(s1410 = s1411);
+}
+(s140f = s1410);
+}
+(s1139 = s140f);
+float s1222 = (step(0.800000012, s1221) * step(0.5, frac(((_uvRest.x * 9.0) + (step(0.5, frac((_uvRest.y * 14.0))) * 0.5)))));
+(s1139 = lerp(s1139, s120c.xyz, s1222));
+}
+else
+{
+if ((s1136 == 12))
+{
+float2 s1223 = vec2_ctor((atan_emu(_uvRest.x, _uvRest.z) * 9.0), (_uvRest.y * 30.0));
+float2 s1224 = floor(s1223);
+float2 s1225 = ((frac(s1223) - 0.5) - ((vec2_ctor(f_caso(s1224), f_caso((s1224 + 9.0))) - 0.5) * 0.5));
+float s1226 = length(s1225);
+float s1227 = atan_emu(s1225.y, s1225.x);
+float s1228 = smoothstep(0.0199999996, -0.0199999996, ((s1226 - 0.200000003) - (0.0599999987 * cos((s1227 * 5.0)))));
+(s1139 = lerp(s1139, s120c.xyz, (s1228 * 0.899999976)));
+(s1139 = lerp(s1139, float3(0.800000012, 0.600000024, 0.100000001), smoothstep(0.0799999982, 0.0599999987, s1226)));
+}
+else
+{
+if ((s1136 == 13))
+{
+float2 s1229 = ((_uvRest.xy * 7.0) + (_uvRest.z * 3.0));
+float s122a = ((f_onde(s1229) * 0.699999988) + (f_onde((s1229 * 2.29999995)) * 0.300000012));
+(s1139 = lerp(s1139, s120b.xyz, smoothstep(0.5, 0.519999981, s122a)));
+}
+else
+{
+if ((s1136 == 14))
+{
+float2 s122b = ((_uvRest.xy + (_uvRest.z * 0.699999988)) * 34.0);
+float2 s122c = floor(s122b);
+float2 s122d = (frac(s122b) - 0.5);
+float s122e = length((s122d + ((vec2_ctor(f_caso(s122c), f_caso((s122c + 3.0))) - 0.5) * 0.400000006)));
+(s1139 = lerp(s1139, s120b.xyz, ((smoothstep(0.400000006, 0.340000004, s122e) * smoothstep(0.159999996, 0.219999999, s122e)) * step(0.25, (f_caso((s122c + 5.0)) + (0.300000012 * sin((atan_emu(s122d.y, s122d.x) * 3.0))))))));
+(s1139 = lerp(s1139, ((s120c.xyz * 0.600000024) + (s1139 * 0.300000012)), smoothstep(0.200000003, 0.140000001, s122e)));
+}
+else
+{
+if ((s1136 == 16))
+{
+(s1139 = lerp(s1139, s120b.xyz, step(0.5, frac((_uvRest.y * 9.0)))));
+}
+}
+}
+}
+}
+}
+}
+bool s1413 = s120a;
+if (s1413)
+{
+(s1413 = (s1136 != 5));
+}
+if (s1413)
+{
+bool s122f = (s1135 == 5);
+bool s1230 = (s1135 == 2);
+bool s1417 = (!s1230);
+if (s1417)
+{
+(s1417 = (!s122f));
+}
+bool s1416 = s1417;
+if (s1416)
+{
+(s1416 = (s1136 != 4));
+}
+bool s1415 = s1416;
+if (s1415)
+{
+(s1415 = (s1136 != 13));
+}
+bool s1414 = s1415;
+if (s1414)
+{
+(s1414 = (s1136 != 14));
+}
+if (s1414)
+{
+(s1139 = lerp(s1139, s120b.xyz, smoothstep(0.400000006, 0.600000024, s1206.x)));
+}
+if (s122f)
+{
+(s1036 = f_dirndl(s1139, s120b.xyz, s120d.xyz, s113b));
 if ((_uvRest.y > 0.99000001))
 {
 (sca0.xy = lerp(sca0.xy, float2(0.5, 0.5), 0.800000012));
@@ -5761,773 +5773,777 @@ if ((_uvRest.y > 0.99000001))
 }
 else
 {
-if ((!s1229))
+if ((!s1230))
 {
-(s1132 = lerp(s1132, s1205.xyz, smoothstep(0.400000006, 0.600000024, s11ff.y)));
+(s1139 = lerp(s1139, s120c.xyz, smoothstep(0.400000006, 0.600000024, s1206.y)));
 }
 }
-bool s1412 = s1229;
-if (s1412)
-{
-(s1412 = (_uvUvp.y < 0.977999985));
-}
-bool s1411 = s1412;
-if (s1411)
-{
-(s1411 = (s1206.w > 0.0199999996));
-}
-bool s1410 = s1411;
-if (s1410)
-{
-(s1410 = (_uvRest.y < 1.53999996));
-}
-bool s140f = s1410;
-if (s140f)
-{
-(s140f = (abs(_uvRest.x) < 0.170000002));
-}
-if (s140f)
-{
-float s122a = abs(_uvRest.x);
-float s1413 = {0};
-if ((_uvRest.z > 0.0))
-{
-(s1413 = 0.0879999995);
-}
-else
-{
-(s1413 = (lerp(0.0, 0.0879999995, clamp(((_uvRest.y - 1.20000005) / 0.280000001), 0.0, 1.0)) + ((step(_uvRest.y, 1.20000005) * (1.20000005 - _uvRest.y)) * 0.340000004)));
-}
-float s122b = s1413;
-float s122c = max(fwidth(s122a), 0.00039999999);
-float s122d = smoothstep((0.0175000001 + s122c), (0.0175000001 - s122c), abs((s122a - s122b)));
-float s122e = max(fwidth(_uvRest.y), 0.00039999999);
-if ((_uvRest.z > 0.0))
-{
-(s122d = max(s122d, (smoothstep((0.0189999994 + s122e), (0.0189999994 - s122e), abs((_uvRest.y - 1.28499997))) * step(s122a, 0.0879999995))));
-}
-float s122f = (((smoothstep(0.0144999996, 0.0135000004, abs((s122a - s122b))) * smoothstep(0.0115, 0.0125000002, abs((s122a - s122b)))) * s1134) * step(0.400000006, frac((_uvRest.y * 170.0))));
-(s1132 = lerp(s1132, ((s1206.xyz * (0.860000014 + (0.219999999 * f_onde((_uvRest.xy * 320.0))))) * (1.0 + (0.5 * s122f))), s122d));
-(sc9c = lerp(sc9c, 0.5, s122d));
-(sca1 += (s122d * 0.00159999996));
-}
-else
-{
-bool s1415 = s1229;
-if (s1415)
-{
-(s1415 = (s112f == 2));
-}
-bool s1414 = s1415;
-if (s1414)
-{
-(s1414 = (s11ff.y > 0.5));
-}
-if (s1414)
-{
-(s1132 *= 0.800000012);
-}
-}
-bool s1416 = (s112e == 1);
-if (s1416)
-{
-(s1416 = (s11ff.z > 0.5));
-}
-if (s1416)
-{
-(s1132 = (s1204.xyz * 0.699999988));
-}
-}
-bool s1418 = (s112f == 1);
-if ((!s1418))
-{
-(s1418 = (s112f == 3));
-}
-bool s1417 = s1418;
-if ((!s1417))
-{
-bool s141b = (s112e == 7);
+bool s141b = s1230;
 if (s141b)
 {
-(s141b = (s112f == 0));
+(s141b = (_uvUvp.y < 0.977999985));
 }
 bool s141a = s141b;
 if (s141a)
 {
-(s141a = (_uvChi.x > 34.5));
+(s141a = (s120d.w > 0.0199999996));
 }
 bool s1419 = s141a;
 if (s1419)
 {
-(s1419 = (_uvChi.x < 39.5));
+(s1419 = (_uvRest.y < 1.53999996));
 }
-(s1417 = s1419);
-}
-if (s1417)
+bool s1418 = s1419;
+if (s1418)
 {
-float2 s1230 = (s1135 * float2(0.200000003, 0.239999995));
-float s1231 = abs((frac(s1230.x) - 0.5));
-float s1232 = (sqrt(max(0.0, (0.25 - (s1231 * s1231)))) * (0.699999988 + (0.300000012 * sin(((s1230.y + (s1231 * 1.39999998)) * 6.28299999)))));
-(sca1 = (((s1232 * 0.00159999996) * s1134) * step(float_ctor_int(s112e), 6.0)));
-(s1132 *= lerp(1.0, (0.720000029 + (0.620000005 * s1232)), s1134));
+(s1418 = (abs(_uvRest.x) < 0.170000002));
+}
+if (s1418)
+{
+float s1231 = abs(_uvRest.x);
+float s141c = {0};
+if ((_uvRest.z > 0.0))
+{
+(s141c = 0.0879999995);
+}
+else
+{
+(s141c = (lerp(0.0, 0.0879999995, clamp(((_uvRest.y - 1.20000005) / 0.280000001), 0.0, 1.0)) + ((step(_uvRest.y, 1.20000005) * (1.20000005 - _uvRest.y)) * 0.340000004)));
+}
+float s1232 = s141c;
+float s1233 = max(fwidth(s1231), 0.00039999999);
+float s1234 = smoothstep((0.0175000001 + s1233), (0.0175000001 - s1233), abs((s1231 - s1232)));
+float s1235 = max(fwidth(_uvRest.y), 0.00039999999);
+if ((_uvRest.z > 0.0))
+{
+(s1234 = max(s1234, (smoothstep((0.0189999994 + s1235), (0.0189999994 - s1235), abs((_uvRest.y - 1.28499997))) * step(s1231, 0.0879999995))));
+}
+float s1236 = (((smoothstep(0.0144999996, 0.0135000004, abs((s1231 - s1232))) * smoothstep(0.0115, 0.0125000002, abs((s1231 - s1232)))) * s113b) * step(0.400000006, frac((_uvRest.y * 170.0))));
+(s1139 = lerp(s1139, ((s120d.xyz * (0.860000014 + (0.219999999 * f_onde((_uvRest.xy * 320.0))))) * (1.0 + (0.5 * s1236))), s1234));
+(sc9c = lerp(sc9c, 0.5, s1234));
+(sca1 += (s1234 * 0.00159999996));
+}
+else
+{
+bool s141e = s1230;
+if (s141e)
+{
+(s141e = (s1136 == 2));
+}
+bool s141d = s141e;
+if (s141d)
+{
+(s141d = (s1206.y > 0.5));
+}
+if (s141d)
+{
+(s1139 *= 0.800000012);
+}
+}
+bool s141f = (s1135 == 1);
+if (s141f)
+{
+(s141f = (s1206.z > 0.5));
+}
+if (s141f)
+{
+(s1139 = (s120b.xyz * 0.699999988));
+}
+}
+bool s1421 = (s1136 == 1);
+if ((!s1421))
+{
+(s1421 = (s1136 == 3));
+}
+bool s1420 = s1421;
+if ((!s1420))
+{
+bool s1424 = (s1135 == 7);
+if (s1424)
+{
+(s1424 = (s1136 == 0));
+}
+bool s1423 = s1424;
+if (s1423)
+{
+(s1423 = (_uvChi.x > 34.5));
+}
+bool s1422 = s1423;
+if (s1422)
+{
+(s1422 = (_uvChi.x < 39.5));
+}
+(s1420 = s1422);
+}
+if (s1420)
+{
+float2 s1237 = (s113c * float2(0.200000003, 0.239999995));
+float s1238 = abs((frac(s1237.x) - 0.5));
+float s1239 = (sqrt(max(0.0, (0.25 - (s1238 * s1238)))) * (0.699999988 + (0.300000012 * sin(((s1237.y + (s1238 * 1.39999998)) * 6.28299999)))));
+(sca1 = (((s1239 * 0.00159999996) * s113b) * step(float_ctor_int(s1135), 6.0)));
+(s1139 *= lerp(1.0, (0.720000029 + (0.620000005 * s1239)), s113b));
 (sc9c = 0.920000017);
 (sc9f = 0.550000012);
 }
 else
 {
-if ((s112f == 5))
+if ((s1136 == 5))
 {
-float s1233 = ((f_onde((_uvUvp * float2(420.0, 110.0))) * 0.550000012) + (f_onde(((_uvUvp * float2(900.0, 260.0)) + 5.0)) * 0.449999988));
-float s1234 = f_onde(((_uvRest.xy * 46.0) + (_uvRest.z * 40.0)));
-if ((s112e < 6))
+float s123a = ((f_onde((_uvUvp * float2(420.0, 110.0))) * 0.550000012) + (f_onde(((_uvUvp * float2(900.0, 260.0)) + 5.0)) * 0.449999988));
+float s123b = f_onde(((_uvRest.xy * 46.0) + (_uvRest.z * 40.0)));
+if ((s1135 < 6))
 {
-(s1132 = lerp(s1132, s1204.xyz, ((smoothstep(0.100000001, 0.075000003, length(vec2_ctor(_uvRest.x, ((_uvRest.y - 1.12) * 0.550000012)))) * step(0.0, _uvRest.z)) * step(float_ctor_int(s112e), 2.0))));
+(s1139 = lerp(s1139, s120b.xyz, ((smoothstep(0.100000001, 0.075000003, length(vec2_ctor(_uvRest.x, ((_uvRest.y - 1.12) * 0.550000012)))) * step(0.0, _uvRest.z)) * step(float_ctor_int(s1135), 2.0))));
 }
-(s1132 *= lerp(0.949999988, ((0.5 + (0.550000012 * s1233)) + (0.349999994 * s1234)), ((s1134 * 0.600000024) + 0.400000006)));
-(sca1 = (((s1233 * 0.00200000009) + (s1234 * 0.00300000003)) * s1134));
+(s1139 *= lerp(0.949999988, ((0.5 + (0.550000012 * s123a)) + (0.349999994 * s123b)), ((s113b * 0.600000024) + 0.400000006)));
+(sca1 = (((s123a * 0.00200000009) + (s123b * 0.00300000003)) * s113b));
 (sc9c = 0.970000029);
 (sc9f = 1.0);
 (sca0.xy = lerp(sca0.xy, float2(0.5, 0.5), 0.600000024));
 }
 else
 {
-if ((s112f == 11))
+if ((s1136 == 11))
 {
-float s1235 = ((f_onde((s1135 * 0.159999996)) * 0.600000024) + (f_onde((s1135 * 0.449999988)) * 0.400000006));
-(s1132 *= (0.75 + (0.400000006 * s1235)));
-(sca1 = ((s1235 * 0.000600000028) * s1134));
-(sc9c = (0.620000005 + (0.200000003 * s1235)));
-float s141c = {0};
-if ((s112e == 4))
+float s123c = ((f_onde((s113c * 0.159999996)) * 0.600000024) + (f_onde((s113c * 0.449999988)) * 0.400000006));
+(s1139 *= (0.75 + (0.400000006 * s123c)));
+(sca1 = ((s123c * 0.000600000028) * s113b));
+(sc9c = (0.620000005 + (0.200000003 * s123c)));
+float s1425 = {0};
+if ((s1135 == 4))
 {
-(s141c = smoothstep(0.0, 1.0, (sin((_uvUvp.x * 160.0)) * sin((_uvUvp.y * 160.0)))));
+(s1425 = smoothstep(0.0, 1.0, (sin((_uvUvp.x * 160.0)) * sin((_uvUvp.y * 160.0)))));
 }
 else
 {
-(s141c = 0.0);
+(s1425 = 0.0);
 }
-float s1236 = s141c;
-(s1132 *= (1.0 + (0.0 * s1236)));
-bool s141d = (s112e == 4);
-if (s141d)
+float s123d = s1425;
+(s1139 *= (1.0 + (0.0 * s123d)));
+bool s1426 = (s1135 == 4);
+if (s1426)
 {
-(s141d = (_uvChi.x == 20.0));
+(s1426 = (_uvChi.x == 20.0));
 }
-if (s141d)
+if (s1426)
 {
-f_cuoioGente(s1132, max(fwidth(s1135.x), fwidth(s1135.y)), s1134);
+f_cuoioGente(s1139, max(fwidth(s113c.x), fwidth(s113c.y)), s113b);
 }
 }
 else
 {
-if ((s112f == 17))
+if ((s1136 == 17))
 {
 (sc9c = 0.949999988);
 (sc9f = 0.5);
-float s1237 = f_onde(((_uvRest.xy * 210.0) + (_uvRest.z * 170.0)));
-(s1132 *= (0.879999995 + (0.200000003 * s1237)));
-(sca1 = ((s1237 * 0.00039999999) * s1134));
+float s123e = f_onde(((_uvRest.xy * 210.0) + (_uvRest.z * 170.0)));
+(s1139 *= (0.879999995 + (0.200000003 * s123e)));
+(sca1 = ((s123e * 0.00039999999) * s113b));
 }
 else
 {
-float4 s1238 = f_grezza(59.0);
-float s1239 = {0};
-float s123a = step(0.5, s1238.z);
-float s123b = max(fwidth(s1135.x), fwidth(s1135.y));
-float s123c = (1.0 - smoothstep(0.280000001, 0.75, s123b));
-float s123d = (1.0 - smoothstep(1.20000005, 4.0, s123b));
-float s123e = f_onde((s1135 * 0.0350000001));
-float s123f = ((f_onde((s1135 * float2(0.620000005, 0.170000002))) * 0.5) + (f_onde(((s1135 * float2(0.170000002, 0.620000005)) + 9.0)) * 0.5));
-float s1240 = (1.0 - (abs(((f_onde(((s1135 * 0.061999999) + 3.0)) + (0.5 * f_onde((s1135 * 0.150000006)))) - 0.75)) * 1.60000002));
-float s1241 = sin(((s1135.x + s1135.y) * 3.5999999));
-float s1242 = max(smoothstep(0.419999987, 0.469999999, abs((frac((s1135.x / 6.0)) - 0.5))), smoothstep(0.419999987, 0.469999999, abs((frac((s1135.y / 6.0)) - 0.5))));
-if ((s112f == 15))
+float4 s123f = f_grezza(59.0);
+float s1240 = {0};
+float s1241 = step(0.5, s123f.z);
+float s1242 = max(fwidth(s113c.x), fwidth(s113c.y));
+float s1243 = (1.0 - smoothstep(0.280000001, 0.75, s1242));
+float s1244 = (1.0 - smoothstep(1.20000005, 4.0, s1242));
+float s1245 = f_onde((s113c * 0.0350000001));
+float s1246 = ((f_onde((s113c * float2(0.620000005, 0.170000002))) * 0.5) + (f_onde(((s113c * float2(0.170000002, 0.620000005)) + 9.0)) * 0.5));
+float s1247 = (1.0 - (abs(((f_onde(((s113c * 0.061999999) + 3.0)) + (0.5 * f_onde((s113c * 0.150000006)))) - 0.75)) * 1.60000002));
+float s1248 = sin(((s113c.x + s113c.y) * 3.5999999));
+float s1249 = max(smoothstep(0.419999987, 0.469999999, abs((frac((s113c.x / 6.0)) - 0.5))), smoothstep(0.419999987, 0.469999999, abs((frac((s113c.y / 6.0)) - 0.5))));
+if ((s1136 == 15))
 {
-(sca1 = ((((0.000479999988 * s1240) * s123d) + (0.000300000014 * f_onde((s1135 * 0.219999999)))) * s1134));
-(sc9c = (0.620000005 + (0.119999997 * (s123f - 0.5))));
+(sca1 = ((((0.000479999988 * s1247) * s1244) + (0.000300000014 * f_onde((s113c * 0.219999999)))) * s113b));
+(sc9c = (0.620000005 + (0.119999997 * (s1246 - 0.5))));
 (sc9f = 0.119999997);
-(s1239 = (((0.899999976 + (0.159999996 * s123e)) * (1.0 + ((s1241 * 0.0700000003) * s123c))) * lerp(1.0, (0.899999976 + (0.200000003 * s123f)), s123d)));
+(s1240 = (((0.899999976 + (0.159999996 * s1245)) * (1.0 + ((s1248 * 0.0700000003) * s1243))) * lerp(1.0, (0.899999976 + (0.200000003 * s1246)), s1244)));
 }
 else
 {
-(sca1 = ((((lerp((s1241 * 5.99999985e-05), (s1242 * 9.99999975e-05), s123a) * s123c) + ((lerp(0.000220000002, 0.000620000006, s123a) * s1240) * s123d)) + (0.000549999997 * f_onde((s1135 * float2(0.0500000007, 0.0340000018))))) * s1134));
-(s1239 = (((0.899999976 + (0.159999996 * s123e)) * lerp(1.0, (0.800000012 + (0.400000006 * s123f)), (s123d * 0.800000012))) * (1.0 + (lerp((s1241 * 0.100000001), ((-s1242) * 0.129999995), s123a) * s123c))));
-(sc9c = clamp((max(sc9c, lerp(0.819999993, 0.699999988, s123a)) + (0.100000001 * (s123f - 0.5))), 0.600000024, 0.949999988));
-(sc9f = lerp(0.300000012, 0.100000001, s123a));
+(sca1 = ((((lerp((s1248 * 5.99999985e-05), (s1249 * 9.99999975e-05), s1241) * s1243) + ((lerp(0.000220000002, 0.000620000006, s1241) * s1247) * s1244)) + (0.000549999997 * f_onde((s113c * float2(0.0500000007, 0.0340000018))))) * s113b));
+(s1240 = (((0.899999976 + (0.159999996 * s1245)) * lerp(1.0, (0.800000012 + (0.400000006 * s1246)), (s1244 * 0.800000012))) * (1.0 + (lerp((s1248 * 0.100000001), ((-s1249) * 0.129999995), s1241) * s1243))));
+(sc9c = clamp((max(sc9c, lerp(0.819999993, 0.699999988, s1241)) + (0.100000001 * (s1246 - 0.5))), 0.600000024, 0.949999988));
+(sc9f = lerp(0.300000012, 0.100000001, s1241));
 }
-bool s141f = (s112e < 2);
-if (s141f)
+bool s1428 = (s1135 < 2);
+if (s1428)
 {
-(s141f = (_uvChi.x == 15.0));
-}
-bool s141e = s141f;
-if (s141e)
-{
-bool s1420 = (s112f == 0);
-if ((!s1420))
-{
-(s1420 = (s112f == 15));
-}
-(s141e = s1420);
-}
-if (s141e)
-{
-f_giaccaNeve_int(s1132, s1200.xyz, s1204.xyz, s1206.xyz, (int_ctor(((s1238.w * 255.0) + 0.5)) - 1), (s112f == 15), (s123a > 0.5), s123b, s1134, s123f, s1240, smoothstep(0.400000006, 0.600000024, s11ff.y));
-}
-bool s1422 = (s112e == 2);
-if (s1422)
-{
-(s1422 = (_uvChi.x == 15.0));
-}
-bool s1421 = s1422;
-if (s1421)
-{
-bool s1423 = (s112f == 0);
-if ((!s1423))
-{
-(s1423 = (s112f == 2));
-}
-(s1421 = s1423);
-}
-if (s1421)
-{
-float4 s1243 = f_grezza(19.0);
-int s1244 = int_ctor(((s1243.w * 255.0) + 0.5));
-if ((_uvUvp.y > 0.977999985))
-{
-f_collettoGente(s1132, (_uvUvp.x > 0.5), s123b, s1134);
-}
-else
-{
-bool s1424 = (s1244 > 0);
-if (s1424)
-{
-(s1424 = (s1244 < 4));
-}
-if (s1424)
-{
-f_camiciaGente_int(s1132, f_lin_float4(s1243), s1244, s123b, s1134, (s1206.w > 0.0199999996));
-}
-}
-}
-bool s1426 = (s112e == 3);
-if (s1426)
-{
-(s1426 = (_uvChi.x == 25.0));
-}
-bool s1425 = s1426;
-if (s1425)
-{
-bool s1428 = (s112f == 0);
-if ((!s1428))
-{
-(s1428 = (s112f == 4));
+(s1428 = (_uvChi.x == 15.0));
 }
 bool s1427 = s1428;
-if ((!s1427))
+if (s1427)
 {
-(s1427 = (s112f == 19));
-}
-(s1425 = s1427);
-}
-if (s1425)
+bool s1429 = (s1136 == 0);
+if ((!s1429))
 {
-float4 s1245 = f_grezza(29.0);
-int s1429 = {0};
-if ((s112f == 0))
+(s1429 = (s1136 == 15));
+}
+(s1427 = s1429);
+}
+if (s1427)
 {
-(s1429 = (int_ctor(((s1245.w * 255.0) + 0.5)) - 1));
+f_giaccaNeve_int(s1139, s1207.xyz, s120b.xyz, s120d.xyz, (int_ctor(((s123f.w * 255.0) + 0.5)) - 1), (s1136 == 15), (s1241 > 0.5), s1242, s113b, s1246, s1247, smoothstep(0.400000006, 0.600000024, s1206.y));
 }
-else
+bool s142b = (s1135 == 2);
+if (s142b)
 {
-(s1429 = -1);
+(s142b = (_uvChi.x == 15.0));
 }
-int s1246 = s1429;
-if ((s1246 < 7))
+bool s142a = s142b;
+if (s142a)
 {
-f_calzoniNeve_int(s1132, s1200.xyz, f_lin_float4(s1245), s1246, s123b, s1134, s123f);
-}
-}
-(s1132 *= s1239);
-}
-}
-}
-}
-if (s1130)
+bool s142c = (s1136 == 0);
+if ((!s142c))
 {
-float3 s1247 = vec3_ctor(abs(_uvRest.x), _uvRest.yz);
-float s1248 = length(((s1247 - float3(0.0579999983, 1.73500001, 0.143000007)) / float3(0.0185000002, 0.0225000009, 0.0205000006)));
-float s1249 = length(((s1247 - float3(0.0, 1.68799996, 0.192000002)) / float3(0.0260000005, 0.0189999994, 0.0199999996)));
-float s124a = max((abs((s1247.x - 0.00899999961)) / 0.00850000046), max((abs((s1247.y - 1.58299994)) / 0.0260000005), ((0.167999998 - s1247.z) / 0.00100000005)));
-bool s142a = (s1248 < 1.0);
-if ((!s142a))
-{
-(s142a = (s1249 < 1.0));
+(s142c = (s1136 == 2));
+}
+(s142a = s142c);
 }
 if (s142a)
 {
-(s1132 = float3(0.0120000001, 0.0120000001, 0.0120000001));
-float s142b = {0};
-if ((s1248 < 1.0))
+float4 s124a = f_grezza(19.0);
+int s124b = int_ctor(((s124a.w * 255.0) + 0.5));
+if ((_uvUvp.y > 0.977999985))
 {
-(s142b = 0.0599999987);
+f_collettoGente(s1139, (_uvUvp.x > 0.5), s1242, s113b);
 }
 else
 {
-(s142b = 0.319999993);
+bool s142d = (s124b > 0);
+if (s142d)
+{
+(s142d = (s124b < 4));
 }
-(sc9c = s142b);
+if (s142d)
+{
+f_camiciaGente_int(s1139, f_lin_float4(s124a), s124b, s1242, s113b, (s120d.w > 0.0199999996));
+}
+}
+}
+bool s142f = (s1135 == 3);
+if (s142f)
+{
+(s142f = (_uvChi.x == 25.0));
+}
+bool s142e = s142f;
+if (s142e)
+{
+bool s1431 = (s1136 == 0);
+if ((!s1431))
+{
+(s1431 = (s1136 == 4));
+}
+bool s1430 = s1431;
+if ((!s1430))
+{
+(s1430 = (s1136 == 19));
+}
+(s142e = s1430);
+}
+if (s142e)
+{
+float4 s124c = f_grezza(29.0);
+int s1432 = {0};
+if ((s1136 == 0))
+{
+(s1432 = (int_ctor(((s124c.w * 255.0) + 0.5)) - 1));
+}
+else
+{
+(s1432 = -1);
+}
+int s124d = s1432;
+if ((s124d < 7))
+{
+f_calzoniNeve_int(s1139, s1207.xyz, f_lin_float4(s124c), s124d, s1242, s113b, s1246);
+}
+}
+(s1139 *= s1240);
+}
+}
+}
+}
+if (s1137)
+{
+float3 s124e = vec3_ctor(abs(_uvRest.x), _uvRest.yz);
+float s124f = length(((s124e - float3(0.0579999983, 1.73500001, 0.143000007)) / float3(0.0185000002, 0.0225000009, 0.0205000006)));
+float s1250 = length(((s124e - float3(0.0, 1.68799996, 0.192000002)) / float3(0.0260000005, 0.0189999994, 0.0199999996)));
+float s1251 = max((abs((s124e.x - 0.00899999961)) / 0.00850000046), max((abs((s124e.y - 1.58299994)) / 0.0260000005), ((0.167999998 - s124e.z) / 0.00100000005)));
+bool s1433 = (s124f < 1.0);
+if ((!s1433))
+{
+(s1433 = (s1250 < 1.0));
+}
+if (s1433)
+{
+(s1139 = float3(0.0120000001, 0.0120000001, 0.0120000001));
+float s1434 = {0};
+if ((s124f < 1.0))
+{
+(s1434 = 0.0599999987);
+}
+else
+{
+(s1434 = 0.319999993);
+}
+(sc9c = s1434);
 (sca1 = 0.0);
 (sc9f = 0.0);
 }
 else
 {
-if ((s124a < 1.0))
+if ((s1251 < 1.0))
 {
-(s1132 = f_lin_float4(f_grezza(39.0)));
+(s1139 = f_lin_float4(f_grezza(39.0)));
 (sc9c = 0.300000012);
 (sca1 = 0.0);
 (sc9f = 0.0);
 }
 }
 }
-if ((s112e == 5))
+if ((s1135 == 5))
 {
-(sca1 += s102f);
+(sca1 += s1036);
 }
-bool s142c = s1138;
-if (s142c)
+bool s1435 = s113f;
+if (s1435)
 {
-(s142c = (_uvCav > -5.0));
+(s1435 = (_uvCav > -5.0));
 }
-if (s142c)
+if (s1435)
 {
-float s142d = {0};
+float s1436 = {0};
 if ((_uvChi.x > 45.5))
 {
-(s142d = 0.400000006);
+(s1436 = 0.400000006);
 }
 else
 {
-(s142d = 1.0);
+(s1436 = 1.0);
 }
-float s124b = lerp(clamp((((_uvCav * 6.0) + 7.0) / 13.0), 0.0, 1.0), s142d, _uvCopre.z);
-(sc9e *= lerp(0.349999994, 1.0, s124b));
-(s1132 *= lerp(0.550000012, 1.0, s124b));
+float s1252 = lerp(clamp((((_uvCav * 6.0) + 7.0) / 13.0), 0.0, 1.0), s1436, _uvCopre.z);
+(sc9e *= lerp(0.349999994, 1.0, s1252));
+(s1139 *= lerp(0.550000012, 1.0, s1252));
 }
-bool s142e = s1138;
-if (s142e)
-{
-(s142e = (s1134 > 0.00999999978));
-}
-if (s142e)
-{
-(sca1 += f_cappuccio(s1132, (_uvChi.x - 45.0), (s112f == 15), s1134));
-}
-bool s1432 = (_uvChi.x >= 15.0);
-if (s1432)
-{
-(s1432 = (_uvChi.x <= 25.0));
-}
-bool s1431 = s1432;
-if ((!s1431))
-{
-(s1431 = (_uvChi.x == 45.0));
-}
-bool s1430 = s1431;
-if (s1430)
-{
-(s1430 = (s112e < 6));
-}
-bool s142f = s1430;
-if (s142f)
-{
-(s142f = (s112f != 5));
-}
-if (s142f)
-{
-float s1433 = {0};
-if ((_uvChi.x == 25.0))
-{
-(s1433 = 0.850000024);
-}
-else
-{
-(s1433 = 0.800000012);
-}
-float s124c = s1433;
-float s1434 = {0};
-if ((s112f == 15))
-{
-(s1434 = 0.720000029);
-}
-else
-{
-(s1434 = s124c);
-}
-(sc9c = max(sc9c, s1434));
-}
-if ((s112f == 19))
-{
-float3 s124d = (s1205.xyz * (0.879999995 + (0.219999999 * f_onde((s1135 * 0.5)))));
-float s124e = abs(_uvRest.x);
-float s124f = _uvRest.y;
-bool s1435 = (s112e != 13);
-if (s1435)
-{
-(s1435 = (int_ctor(((f_grezza(59.0).x * 255.0) + 0.5)) == 28));
-}
-if (s1435)
-{
-(s1132 = f_mimeticaGente(s1132, s1204.xyz));
-}
-bool s1436 = (s112e == 0);
-if (s1436)
-{
-(s1436 = (_uvCav < 1.01999998));
-}
-if (s1436)
-{
-bool s1250 = (_uvUvp.y > 0.644999981);
-bool s1437 = (_uvRest.z > 0.0);
+bool s1437 = s113f;
 if (s1437)
 {
-(s1437 = (!s1250));
+(s1437 = (s113b > 0.00999999978));
 }
-bool s1251 = s1437;
-float s1252 = ((((s124e - 0.209999993) * 0.694999993) - ((s124f - 1.42799997) * 0.703000009)) + (_uvRest.z * 0.149000004));
-float s1438 = {0};
-if (s1250)
+if (s1437)
 {
-(s1438 = (0.075000003 - s1252));
+(sca1 += f_cappuccio(s1139, (_uvChi.x - 45.0), (s1136 == 15), s113b));
 }
-else
-{
-(s1438 = -1.0);
-}
-float s1253 = s1438;
-float s1439 = {0};
-if (s1250)
-{
-(s1439 = abs((s1252 - 0.204999998)));
-}
-else
-{
-(s1439 = abs((s124f - 1.27499998)));
-}
-float s1254 = s1439;
-float s1255 = max(fwidth(s1253), 0.000300000014);
-float s1256 = max(fwidth(s1254), 0.000300000014);
-(s1132 = lerp(s1132, (s1204.xyz * (0.899999976 + (0.159999996 * f_onde((s1135 * 0.0350000001))))), smoothstep((-s1255), s1255, s1253)));
-bool s143a = (!s1250);
-if (s143a)
-{
-(s143a = (s124f < 1.24000001));
-}
-if (s143a)
-{
-float s1257 = (abs((_uvRest.z + 0.00999999978)) - 0.0399999991);
-(s1132 = lerp(s1132, s1204.xyz, (smoothstep(s1255, (-s1255), s1257) * step(0.100000001, s124e))));
-}
-(s1132 = lerp(s1132, s124d, smoothstep((0.00319999992 + s1255), (0.00319999992 - s1255), abs(s1253))));
-(sca1 += ((0.00079999998 * smoothstep(0.00449999981, 0.00100000005, abs(s1253))) * s1134));
-(s1132 = lerp(s1132, s124d, smoothstep((0.0199999996 + s1256), (0.0199999996 - s1256), s1254)));
-float s1258 = smoothstep((0.00499999989 + s1256), (0.00499999989 - s1256), abs((s1254 - 0.0274999999)));
-(s1132 = lerp(s1132, (float3(0.469999999, 0.5, 0.529999971) * (0.920000017 + (0.159999996 * step(0.5, frac(((s1135.x + s1135.y) * 0.5)))))), s1258));
-(sc9c = lerp(sc9c, 0.340000004, s1258));
-(sc9b *= (1.0 - s1258));
-(sc9f *= (1.0 - s1258));
-float s1259 = abs((s1254 - 0.0170000009));
-float s125a = (1.0 - smoothstep(0.000349999988, (0.00120000006 + s1256), s1259));
-float s125b = (1.0 - smoothstep(0.000699999975, 0.00300000003, s1256));
-float s125c = ((s125a * s125b) * step(0.370000005, frac((s1135.x / 3.79999995))));
-(sca1 += (((0.000520000001 * s125c) - (0.000300000014 * s125a)) * s1134));
-(s1132 = ((s1132 * (1.0 - ((0.319999993 * s125a) * s125b))) + (s125c * float3(0.0850000009, 0.0189999994, 0.0179999992))));
-if (s1251)
-{
-float2 s125d = vec2_ctor((s124e - 0.112000003), (s124f - 1.21200001));
-float2 s125e = (abs(s125d) - float2(0.0460000001, 0.0209999997));
-float2 s125f = (abs(vec2_ctor((s124e - 0.118000001), (s124f - 0.904999971))) - float2(0.0520000011, 0.0240000002));
-float s1260 = min(abs(max(s125e.x, s125e.y)), abs(max(s125f.x, s125f.y)));
-float s1261 = min(max(s125e.x, s125e.y), max(s125f.x, s125f.y));
-(s1132 *= (1.0 - (0.449999988 * smoothstep(0.00219999999, 0.000600000028, s1260))));
-(sca1 += ((0.00109999999 * smoothstep(0.00100000005, -0.00150000001, s1261)) * s1134));
-(s1132 = lerp(s1132, ((s1132 * 1.60000002) + 0.0199999996), ((smoothstep(0.000899999985, 0.00039999999, abs((s1261 + 0.00449999981))) * step(0.400000006, frac(((s1135.x + s1135.y) / 3.4000001)))) * (1.0 - smoothstep(0.800000012, 2.0, max(fwidth(s1135.x), fwidth(s1135.y)))))));
-float2 s1262 = ((_uvRest.xy - float2(-0.0900000036, 1.352)) / float2(0.0209999997, 0.0299999993));
-float s1263 = max(abs(s1262.x), abs(s1262.y));
-float s1264 = max(fwidth(s1262.x), fwidth(s1262.y));
-if ((s1263 < 1.10000002))
-{
-int s1265 = int_ctor(((f_grezza(59.0).w * 255.0) + 0.5));
-float3 s1266 = (s1204.xyz * 0.600000024);
-float s1267 = (((s1262.y - 0.620000005) + (abs(s1262.x) * 0.419999987)) / -0.340000004);
-float s1268 = (((step(0.0, s1267) * step(s1267, float_ctor_int(s1265))) * step(abs(s1262.x), 0.680000007)) * smoothstep(0.300000012, 0.200000003, abs((frac(s1267) - 0.419999987))));
-(s1266 = lerp(s1266, float3(0.74000001, 0.75, 0.769999981), s1268));
-(s1266 = lerp(s1266, s124d, smoothstep((0.860000014 - s1264), 0.860000014, s1263)));
-(s1132 = lerp(s1132, s1266, smoothstep((1.0 + s1264), (1.0 - s1264), s1263)));
-(sca1 += ((0.00100000005 * smoothstep(1.04999995, 0.949999988, s1263)) * s1134));
-}
-}
-bool s143b = s1250;
+bool s143b = (_uvChi.x >= 15.0);
 if (s143b)
 {
-(s143b = ((((s124e - 0.209999993) * 0.703000009) + ((s124f - 1.42799997) * 0.694999993)) > 0.0));
+(s143b = (_uvChi.x <= 25.0));
 }
-if (s143b)
+bool s143a = s143b;
+if ((!s143a))
 {
-float2 s1269 = f_scritta_int(24, vec2_ctor(((-_uvRest.z) * sign(_uvRest.x)), (-s1252)), float2(0.0, -0.129999995), 0.519999981);
-float s126a = smoothstep(0.25, 0.75, s1269.x);
-(s1132 = lerp(s1132, float3(0.779999971, 0.790000021, 0.800000012), s126a));
-(s1132 = lerp(s1132, s124d, (smoothstep(0.25, 0.75, s1269.y) * (1.0 - s126a))));
+(s143a = (_uvChi.x == 45.0));
 }
+bool s1439 = s143a;
+if (s1439)
+{
+(s1439 = (s1135 < 6));
+}
+bool s1438 = s1439;
+if (s1438)
+{
+(s1438 = (s1136 != 5));
+}
+if (s1438)
+{
+float s143c = {0};
+if ((_uvChi.x == 25.0))
+{
+(s143c = 0.850000024);
 }
 else
 {
-bool s143c = (s112e == 3);
-if (s143c)
+(s143c = 0.800000012);
+}
+float s1253 = s143c;
+float s143d = {0};
+if ((s1136 == 15))
 {
-(s143c = (_uvCav < 1.01999998));
+(s143d = 0.720000029);
 }
-if (s143c)
+else
 {
-float s126b = abs((_uvRest.z + 0.0120000001));
-float s126c = max(fwidth(s126b), 0.000300000014);
-float s126d = (smoothstep(0.0219999999, 0.0, (abs((s124f - 0.5)) - 0.0850000009)) * step(0.0, _uvRest.z));
-(s1132 = lerp(s1132, (s1204.xyz * 0.800000012), (s126d * 0.800000012)));
-(s1132 = lerp(s1132, s124d, (smoothstep((0.0209999997 + s126c), (0.0209999997 - s126c), s126b) * step(0.129999995, s124e))));
+(s143d = s1253);
 }
+(sc9c = max(sc9c, s143d));
 }
-bool s143e = (s112e == 0);
-if ((!s143e))
+if ((s1136 == 19))
 {
-(s143e = (s112e == 3));
-}
-bool s143d = s143e;
-if (s143d)
+float3 s1254 = (s120c.xyz * (0.879999995 + (0.219999999 * f_onde((s113c * 0.5)))));
+float s1255 = abs(_uvRest.x);
+float s1256 = _uvRest.y;
+bool s143e = (s1135 != 13);
+if (s143e)
 {
-(s143d = (_uvCav < 1.01999998));
+(s143e = (int_ctor(((f_grezza(59.0).x * 255.0) + 0.5)) == 28));
 }
-if (s143d)
+if (s143e)
 {
-f_divisaGente_int(s1132, s112e, max(fwidth(s1135.x), fwidth(s1135.y)), s1134);
+(s1139 = f_mimeticaGente(s1139, s120b.xyz));
 }
-}
-bool s1441 = (s112e == 0);
-if ((!s1441))
-{
-(s1441 = (s112e == 1));
-}
-bool s1440 = s1441;
-if ((!s1440))
-{
-(s1440 = (s112e == 3));
-}
-bool s143f = s1440;
+bool s143f = (s1135 == 0);
 if (s143f)
 {
-bool s1443 = (s112f == 0);
-if ((!s1443))
-{
-(s1443 = (s112f == 15));
-}
-bool s1442 = s1443;
-if ((!s1442))
-{
-(s1442 = (s112f == 19));
-}
-(s143f = s1442);
+(s143f = (_uvCav < 1.01999998));
 }
 if (s143f)
 {
-int4 s126e = ivec4_ctor_float4(((f_grezza(59.0) * 255.0) + 0.5));
-if ((s126e.x > 0))
+bool s1257 = (_uvUvp.y > 0.644999981);
+bool s1440 = (_uvRest.z > 0.0);
+if (s1440)
 {
-int s126f = (s126e.x - 1);
-float2 s1270 = {0.0, 0.0};
-float s1271 = step(0.0, _uvRest.z);
-float s1272 = abs(_uvRest.x);
-if ((s112f != 19))
+(s1440 = (!s1257));
+}
+bool s1258 = s1440;
+float s1259 = ((((s1255 - 0.209999993) * 0.694999993) - ((s1256 - 1.42799997) * 0.703000009)) + (_uvRest.z * 0.149000004));
+float s1441 = {0};
+if (s1257)
 {
-if ((s112e < 3))
-{
-float2 s1444 = {0, 0};
-if ((s1272 > 0.234999999))
-{
-(s1444 = float2(0.0, 0.0));
+(s1441 = (0.075000003 - s1259));
 }
 else
 {
-float2 s1445 = {0, 0};
-if ((s1271 > 0.5))
+(s1441 = -1.0);
+}
+float s125a = s1441;
+float s1442 = {0};
+if (s1257)
 {
-float s1446 = {0};
-if ((s112f == 15))
-{
-(s1446 = 1.37600005);
+(s1442 = abs((s1259 - 0.204999998)));
 }
 else
 {
-(s1446 = 1.35099995);
+(s1442 = abs((s1256 - 1.27499998)));
 }
-(s1445 = f_scritta_int(s126f, _uvRest.xy, vec2_ctor(0.0790000036, s1446), 0.115999997));
+float s125b = s1442;
+float s125c = max(fwidth(s125a), 0.000300000014);
+float s125d = max(fwidth(s125b), 0.000300000014);
+(s1139 = lerp(s1139, (s120b.xyz * (0.899999976 + (0.159999996 * f_onde((s113c * 0.0350000001))))), smoothstep((-s125c), s125c, s125a)));
+bool s1443 = (!s1257);
+if (s1443)
+{
+(s1443 = (s1256 < 1.24000001));
+}
+if (s1443)
+{
+float s125e = (abs((_uvRest.z + 0.00999999978)) - 0.0399999991);
+(s1139 = lerp(s1139, s120b.xyz, (smoothstep(s125c, (-s125c), s125e) * step(0.100000001, s1255))));
+}
+(s1139 = lerp(s1139, s1254, smoothstep((0.00319999992 + s125c), (0.00319999992 - s125c), abs(s125a))));
+(sca1 += ((0.00079999998 * smoothstep(0.00449999981, 0.00100000005, abs(s125a))) * s113b));
+(s1139 = lerp(s1139, s1254, smoothstep((0.0199999996 + s125d), (0.0199999996 - s125d), s125b)));
+float s125f = smoothstep((0.00499999989 + s125d), (0.00499999989 - s125d), abs((s125b - 0.0274999999)));
+(s1139 = lerp(s1139, (float3(0.469999999, 0.5, 0.529999971) * (0.920000017 + (0.159999996 * step(0.5, frac(((s113c.x + s113c.y) * 0.5)))))), s125f));
+(sc9c = lerp(sc9c, 0.340000004, s125f));
+(sc9b *= (1.0 - s125f));
+(sc9f *= (1.0 - s125f));
+float s1260 = abs((s125b - 0.0170000009));
+float s1261 = (1.0 - smoothstep(0.000349999988, (0.00120000006 + s125d), s1260));
+float s1262 = (1.0 - smoothstep(0.000699999975, 0.00300000003, s125d));
+float s1263 = ((s1261 * s1262) * step(0.370000005, frac((s113c.x / 3.79999995))));
+(sca1 += (((0.000520000001 * s1263) - (0.000300000014 * s1261)) * s113b));
+(s1139 = ((s1139 * (1.0 - ((0.319999993 * s1261) * s1262))) + (s1263 * float3(0.0850000009, 0.0189999994, 0.0179999992))));
+if (s1258)
+{
+float2 s1264 = vec2_ctor((s1255 - 0.112000003), (s1256 - 1.21200001));
+float2 s1265 = (abs(s1264) - float2(0.0460000001, 0.0209999997));
+float2 s1266 = (abs(vec2_ctor((s1255 - 0.118000001), (s1256 - 0.904999971))) - float2(0.0520000011, 0.0240000002));
+float s1267 = min(abs(max(s1265.x, s1265.y)), abs(max(s1266.x, s1266.y)));
+float s1268 = min(max(s1265.x, s1265.y), max(s1266.x, s1266.y));
+(s1139 *= (1.0 - (0.449999988 * smoothstep(0.00219999999, 0.000600000028, s1267))));
+(sca1 += ((0.00109999999 * smoothstep(0.00100000005, -0.00150000001, s1268)) * s113b));
+(s1139 = lerp(s1139, ((s1139 * 1.60000002) + 0.0199999996), ((smoothstep(0.000899999985, 0.00039999999, abs((s1268 + 0.00449999981))) * step(0.400000006, frac(((s113c.x + s113c.y) / 3.4000001)))) * (1.0 - smoothstep(0.800000012, 2.0, max(fwidth(s113c.x), fwidth(s113c.y)))))));
+float2 s1269 = ((_uvRest.xy - float2(-0.0900000036, 1.352)) / float2(0.0209999997, 0.0299999993));
+float s126a = max(abs(s1269.x), abs(s1269.y));
+float s126b = max(fwidth(s1269.x), fwidth(s1269.y));
+if ((s126a < 1.10000002))
+{
+int s126c = int_ctor(((f_grezza(59.0).w * 255.0) + 0.5));
+float3 s126d = (s120b.xyz * 0.600000024);
+float s126e = (((s1269.y - 0.620000005) + (abs(s1269.x) * 0.419999987)) / -0.340000004);
+float s126f = (((step(0.0, s126e) * step(s126e, float_ctor_int(s126c))) * step(abs(s1269.x), 0.680000007)) * smoothstep(0.300000012, 0.200000003, abs((frac(s126e) - 0.419999987))));
+(s126d = lerp(s126d, float3(0.74000001, 0.75, 0.769999981), s126f));
+(s126d = lerp(s126d, s1254, smoothstep((0.860000014 - s126b), 0.860000014, s126a)));
+(s1139 = lerp(s1139, s126d, smoothstep((1.0 + s126b), (1.0 - s126b), s126a)));
+(sca1 += ((0.00100000005 * smoothstep(1.04999995, 0.949999988, s126a)) * s113b));
+}
+}
+bool s1444 = s1257;
+if (s1444)
+{
+(s1444 = ((((s1255 - 0.209999993) * 0.703000009) + ((s1256 - 1.42799997) * 0.694999993)) > 0.0));
+}
+if (s1444)
+{
+float2 s1270 = f_scritta_int(24, vec2_ctor(((-_uvRest.z) * sign(_uvRest.x)), (-s1259)), float2(0.0, -0.129999995), 0.519999981);
+float s1271 = smoothstep(0.25, 0.75, s1270.x);
+(s1139 = lerp(s1139, float3(0.779999971, 0.790000021, 0.800000012), s1271));
+(s1139 = lerp(s1139, s1254, (smoothstep(0.25, 0.75, s1270.y) * (1.0 - s1271))));
+}
 }
 else
 {
-float2 s1447 = {0, 0};
-if ((s126e.y > 0))
+bool s1445 = (s1135 == 3);
+if (s1445)
 {
-float2 s1448 = {0, 0};
-if ((s126e.y > 2))
+(s1445 = (_uvCav < 1.01999998));
+}
+if (s1445)
 {
-(s1448 = float2(0.0, 1.36000001));
+float s1272 = abs((_uvRest.z + 0.0120000001));
+float s1273 = max(fwidth(s1272), 0.000300000014);
+float s1274 = (smoothstep(0.0219999999, 0.0, (abs((s1256 - 0.5)) - 0.0850000009)) * step(0.0, _uvRest.z));
+(s1139 = lerp(s1139, (s120b.xyz * 0.800000012), (s1274 * 0.800000012)));
+(s1139 = lerp(s1139, s1254, (smoothstep((0.0209999997 + s1273), (0.0209999997 - s1273), s1272) * step(0.129999995, s1255))));
+}
+}
+bool s1447 = (s1135 == 0);
+if ((!s1447))
+{
+(s1447 = (s1135 == 3));
+}
+bool s1446 = s1447;
+if (s1446)
+{
+(s1446 = (_uvCav < 1.01999998));
+}
+if (s1446)
+{
+f_divisaGente_int(s1139, s1135, max(fwidth(s113c.x), fwidth(s113c.y)), s113b);
+}
+}
+if ((abs((sd32.x - 4.4000001)) < 20.0))
+{
+f_cuciVera(s1139, sd32.x, sd32.y, sd32.z, sd32.w);
+}
+bool s144a = (s1135 == 0);
+if ((!s144a))
+{
+(s144a = (s1135 == 1));
+}
+bool s1449 = s144a;
+if ((!s1449))
+{
+(s1449 = (s1135 == 3));
+}
+bool s1448 = s1449;
+if (s1448)
+{
+bool s144c = (s1136 == 0);
+if ((!s144c))
+{
+(s144c = (s1136 == 15));
+}
+bool s144b = s144c;
+if ((!s144b))
+{
+(s144b = (s1136 == 19));
+}
+(s1448 = s144b);
+}
+if (s1448)
+{
+int4 s1275 = ivec4_ctor_float4(((f_grezza(59.0) * 255.0) + 0.5));
+if ((s1275.x > 0))
+{
+int s1276 = (s1275.x - 1);
+float2 s1277 = {0.0, 0.0};
+float s1278 = step(0.0, _uvRest.z);
+float s1279 = abs(_uvRest.x);
+if ((s1136 != 19))
+{
+if ((s1135 < 3))
+{
+float2 s144d = {0, 0};
+if ((s1279 > 0.234999999))
+{
+(s144d = float2(0.0, 0.0));
 }
 else
 {
-float2 s1449 = {0, 0};
-if ((s126e.y > 1))
+float2 s144e = {0, 0};
+if ((s1278 > 0.5))
 {
-(s1449 = float2(0.0, 1.20500004));
+float s144f = {0};
+if ((s1136 == 15))
+{
+(s144f = 1.37600005);
 }
 else
 {
-(s1449 = float2(0.0, 1.41499996));
+(s144f = 1.35099995);
 }
-(s1448 = s1449);
-}
-float s144a = {0};
-if ((s126e.y > 2))
-{
-(s144a = 0.400000006);
+(s144e = f_scritta_int(s1276, _uvRest.xy, vec2_ctor(0.0790000036, s144f), 0.115999997));
 }
 else
 {
-(s144a = 0.239999995);
-}
-(s1447 = f_scritta_int(s126f, vec2_ctor((-_uvRest.x), _uvRest.y), s1448, s144a));
+float2 s1450 = {0, 0};
+if ((s1275.y > 0))
+{
+float2 s1451 = {0, 0};
+if ((s1275.y > 2))
+{
+(s1451 = float2(0.0, 1.36000001));
 }
 else
-{
-(s1447 = float2(0.0, 0.0));
-}
-(s1445 = s1447);
-}
-(s1444 = s1445);
-}
-(s1270 = s1444);
-}
-else
-{
-if ((s1271 > 0.5))
-{
-(s1270 = f_scritta_int(s126f, vec2_ctor((-_uvRest.y), _uvRest.x), float2(-0.699999988, 0.125), 0.129999995));
-}
-}
-}
-else
-{
-if ((s112e == 0))
-{
-float2 s144b = {0, 0};
-if ((s1272 > 0.234999999))
-{
-(s144b = float2(0.0, 0.0));
-}
-else
-{
-float2 s144c = {0, 0};
-if ((s1271 > 0.5))
-{
-(s144c = f_scritta_int(s126f, _uvRest.xy, float2(0.0920000002, 1.352), 0.135000005));
-}
-else
-{
-(s144c = f_scritta_int(s126f, vec2_ctor((-_uvRest.x), _uvRest.y), float2(0.0, 1.36199999), 0.400000006));
-}
-(s144b = s144c);
-}
-(s1270 = s144b);
-}
-}
-float s144d = {0};
-if ((s112e < 2))
-{
-(s144d = smoothstep(0.400000006, 0.600000024, s11ff.x));
-}
-else
-{
-(s144d = 0.0);
-}
-float s1273 = dot(lerp(s1200.xyz, s1204.xyz, s144d), float3(0.300000012, 0.550000012, 0.150000006));
-float3 s144e = {0, 0, 0};
-bool s144f = (s112f == 19);
-if ((!s144f))
-{
-(s144f = (s1273 < 0.219999999));
-}
-if (s144f)
-{
-(s144e = float3(0.800000012, 0.819999993, 0.839999974));
-}
-else
-{
-(s144e = float3(0.0120000001, 0.0130000003, 0.0160000008));
-}
-float3 s1274 = s144e;
-float s1275 = smoothstep(0.25, 0.75, s1270.x);
-(s1132 = lerp(s1132, s1274, s1275));
-float3 s1450 = {0, 0, 0};
-if ((s112f == 19))
-{
-(s1450 = float3(0.5, 0.00999999978, 0.0199999996));
-}
-else
-{
-(s1450 = s1274);
-}
-(s1132 = lerp(s1132, s1450, (smoothstep(0.25, 0.75, s1270.y) * (1.0 - s1275))));
-(sc9c = lerp(sc9c, 0.419999987, s1275));
-(sc9b *= (1.0 - (0.649999976 * s1275)));
-(sca1 += ((s1275 * 0.000300000014) * s1134));
-}
-}
-if (s1139)
-{
-float s1276 = clamp(_uvCav, 0.0, 1.0);
-float s1277 = clamp((-_uvCav), 0.0, 1.0);
-float s1278 = dot(s1132, float3(0.300000012, 0.550000012, 0.150000006));
-(s1132 = lerp(s1132, (max(float3(0.0, 0.0, 0.0), lerp(vec3_ctor(s1278), s1132, 1.03999996)) * 0.699999988), (s1276 * 0.75)));
-(s1132 = lerp(s1132, ((lerp(vec3_ctor(s1278), s1132, 0.860000014) * 1.13) + 0.00600000005), (s1277 * 0.699999988)));
-(sc9e *= (1.0 - (0.449999988 * s1276)));
-bool s1451 = (s112e == 0);
-if ((!s1451))
-{
-(s1451 = (s112e == 3));
-}
-if (s1451)
 {
 float2 s1452 = {0, 0};
-if ((s112e == 0))
+if ((s1275.y > 1))
 {
-(s1452 = float2(57.0, 1222.0));
+(s1452 = float2(0.0, 1.20500004));
 }
 else
 {
-(s1452 = float2(52.0, -99.0));
+(s1452 = float2(0.0, 1.41499996));
 }
-float2 s1279 = s1452;
-float s127a = min(min(abs((s1135.y - s1279.x)), abs(((s1135.y - s1279.x) - 5.0))), min(abs((s1135.y - s1279.y)), abs(((s1135.y - s1279.y) + 5.0))));
-float s127b = max(fwidth(s1135.y), 0.00100000005);
-float s127c = ((smoothstep((0.75 + (s127b * 0.5)), 0.349999994, s127a) * step(0.360000014, frac((s1135.x / 3.5999999)))) * (1.0 - smoothstep(0.899999976, 2.20000005, max(s127b, fwidth(s1135.x)))));
-(s1132 = lerp(s1132, ((s1132 * 1.5) + 0.0199999996), (s127c * 0.800000012)));
-(sca1 -= ((smoothstep(2.4000001, 0.400000006, s127a) * 0.000349999988) * s1134));
+(s1451 = s1452);
+}
+float s1453 = {0};
+if ((s1275.y > 2))
+{
+(s1453 = 0.400000006);
+}
+else
+{
+(s1453 = 0.239999995);
+}
+(s1450 = f_scritta_int(s1276, vec2_ctor((-_uvRest.x), _uvRest.y), s1451, s1453));
+}
+else
+{
+(s1450 = float2(0.0, 0.0));
+}
+(s144e = s1450);
+}
+(s144d = s144e);
+}
+(s1277 = s144d);
+}
+else
+{
+if ((s1278 > 0.5))
+{
+(s1277 = f_scritta_int(s1276, vec2_ctor((-_uvRest.y), _uvRest.x), float2(-0.699999988, 0.125), 0.129999995));
+}
+}
+}
+else
+{
+if ((s1135 == 0))
+{
+float2 s1454 = {0, 0};
+if ((s1279 > 0.234999999))
+{
+(s1454 = float2(0.0, 0.0));
+}
+else
+{
+float2 s1455 = {0, 0};
+if ((s1278 > 0.5))
+{
+(s1455 = f_scritta_int(s1276, _uvRest.xy, float2(0.0920000002, 1.352), 0.135000005));
+}
+else
+{
+(s1455 = f_scritta_int(s1276, vec2_ctor((-_uvRest.x), _uvRest.y), float2(0.0, 1.36199999), 0.400000006));
+}
+(s1454 = s1455);
+}
+(s1277 = s1454);
+}
+}
+float s1456 = {0};
+if ((s1135 < 2))
+{
+(s1456 = smoothstep(0.400000006, 0.600000024, s1206.x));
+}
+else
+{
+(s1456 = 0.0);
+}
+float s127a = dot(lerp(s1207.xyz, s120b.xyz, s1456), float3(0.300000012, 0.550000012, 0.150000006));
+float3 s1457 = {0, 0, 0};
+bool s1458 = (s1136 == 19);
+if ((!s1458))
+{
+(s1458 = (s127a < 0.219999999));
+}
+if (s1458)
+{
+(s1457 = float3(0.800000012, 0.819999993, 0.839999974));
+}
+else
+{
+(s1457 = float3(0.0120000001, 0.0130000003, 0.0160000008));
+}
+float3 s127b = s1457;
+float s127c = smoothstep(0.25, 0.75, s1277.x);
+(s1139 = lerp(s1139, s127b, s127c));
+float3 s1459 = {0, 0, 0};
+if ((s1136 == 19))
+{
+(s1459 = float3(0.5, 0.00999999978, 0.0199999996));
+}
+else
+{
+(s1459 = s127b);
+}
+(s1139 = lerp(s1139, s1459, (smoothstep(0.25, 0.75, s1277.y) * (1.0 - s127c))));
+(sc9c = lerp(sc9c, 0.419999987, s127c));
+(sc9b *= (1.0 - (0.649999976 * s127c)));
+(sca1 += ((s127c * 0.000300000014) * s113b));
+}
+}
+if (s1140)
+{
+float s127d = clamp(_uvCav, 0.0, 1.0);
+float s127e = clamp((-_uvCav), 0.0, 1.0);
+float s127f = dot(s1139, float3(0.300000012, 0.550000012, 0.150000006));
+(s1139 = lerp(s1139, (max(float3(0.0, 0.0, 0.0), lerp(vec3_ctor(s127f), s1139, 1.03999996)) * 0.699999988), (s127d * 0.75)));
+(s1139 = lerp(s1139, ((lerp(vec3_ctor(s127f), s1139, 0.860000014) * 1.13) + 0.00600000005), (s127e * 0.699999988)));
+(sc9e *= (1.0 - (0.449999988 * s127d)));
+bool s145a = (s1135 == 0);
+if ((!s145a))
+{
+(s145a = (s1135 == 3));
+}
+if (s145a)
+{
+float2 s145b = {0, 0};
+if ((s1135 == 0))
+{
+(s145b = float2(57.0, 1222.0));
+}
+else
+{
+(s145b = float2(52.0, -99.0));
+}
+float2 s1280 = s145b;
+float s1281 = min(min(abs((s113c.y - s1280.x)), abs(((s113c.y - s1280.x) - 5.0))), min(abs((s113c.y - s1280.y)), abs(((s113c.y - s1280.y) + 5.0))));
+float s1282 = max(fwidth(s113c.y), 0.00100000005);
+float s1283 = ((smoothstep((0.75 + (s1282 * 0.5)), 0.349999994, s1281) * step(0.360000014, frac((s113c.x / 3.5999999)))) * (1.0 - smoothstep(0.899999976, 2.20000005, max(s1282, fwidth(s113c.x)))));
+(s1139 = lerp(s1139, ((s1139 * 1.5) + 0.0199999996), (s1283 * 0.800000012)));
+(sca1 -= ((smoothstep(2.4000001, 0.400000006, s1281) * 0.000349999988) * s113b));
 }
 if ((_uvCav > 1.04999995))
 {
-(s1132 = lerp(s1132, ((lerp(vec3_ctor(s1278), s1132, 0.5) * 0.5) + 0.0120000001), smoothstep(1.04999995, 1.12, _uvCav)));
+(s1139 = lerp(s1139, ((lerp(vec3_ctor(s127f), s1139, 0.5) * 0.5) + 0.0120000001), smoothstep(1.04999995, 1.12, _uvCav)));
 (sc9c = 0.699999988);
 }
 }
-(s1203 = true);
+(s120a = true);
 }
 }
 }
@@ -6535,570 +6551,578 @@ if ((_uvCav > 1.04999995))
 }
 }
 }
-bool s1454 = (s112e == 13);
-if (s1454)
+bool s145d = (s1135 == 13);
+if (s145d)
 {
-(s1454 = (_uvChi.x > 24.5));
+(s145d = (_uvChi.x > 24.5));
 }
-bool s1453 = s1454;
-if (s1453)
+bool s145c = s145d;
+if (s145c)
 {
-(s1453 = (_uvChi.x < 28.5));
+(s145c = (_uvChi.x < 28.5));
 }
-bool s127d = s1453;
-bool s1455 = (s112f != 5);
-if (s1455)
+bool s1284 = s145c;
+bool s145e = (s1136 != 5);
+if (s145e)
 {
-bool s1457 = s1131;
-if (s1457)
-{
-(s1457 = (s112e < 6));
-}
-bool s1456 = s1457;
-if ((!s1456))
-{
-bool s1459 = s127d;
-if (s1459)
-{
-(s1459 = (sc9d < 0.100000001));
-}
-bool s1458 = s1459;
-if (s1458)
-{
-(s1458 = (s112f != 20));
-}
-(s1456 = s1458);
-}
-(s1455 = s1456);
-}
-if (s1455)
-{
-float s127e = (1.0 - smoothstep(20.0, 38.0, s1133));
-if ((s127e > 0.00999999978))
-{
-int s145a = {0};
-if (s127d)
-{
-(s145a = 3);
-}
-else
-{
-(s145a = s112e);
-}
-float s145b = {0};
-if (s127d)
-{
-(s145b = 1.0);
-}
-else
-{
-float s145c = {0};
-if ((s112f == 15))
-{
-(s145c = 1.79999995);
-}
-else
-{
-float s145d = {0};
-if ((s112e == 2))
-{
-(s145d = 1.39999998);
-}
-else
-{
-(s145d = 1.0);
-}
-(s145c = s145d);
-}
-(s145b = s145c);
-}
-float s127f = f_viva_int(s145a, s145b);
-(sca1 += (s127f * s127e));
-float s145e = {0};
-if (s127d)
-{
-(s145e = clamp((((-s127f) * s127e) * 170.0), 0.0, 1.0));
-}
-else
-{
-(s145e = (clamp(((-s127f) * 170.0), 0.0, 1.0) * s127e));
-}
-float s1280 = s145e;
-(s1132 *= (1.0 - (0.300000012 * s1280)));
-(sc9e *= (1.0 - (0.400000006 * s1280)));
-}
-}
-bool s1460 = s1131;
+bool s1460 = s1138;
 if (s1460)
 {
-(s1460 = (s112e < 6));
+(s1460 = (s1135 < 6));
 }
 bool s145f = s1460;
-if (s145f)
+if ((!s145f))
 {
-(s145f = (s112e != 2));
-}
-if (s145f)
-{
-float s1281 = smoothstep(0.340000004, 0.100000001, _uvRest.y);
-(s1132 = lerp(s1132, ((s1132 * 0.620000005) + float3(0.0500000007, 0.0500000007, 0.0500000007)), (s1281 * (0.349999994 + (0.400000006 * f_onde((s1135 * 0.0299999993)))))));
-}
-bool s1466 = (_uvChi.x > 14.5);
-if (s1466)
-{
-(s1466 = (_uvChi.x < 29.5));
-}
-bool s1465 = s1466;
-if ((!s1465))
-{
-bool s1467 = (_uvChi.x > 44.5);
-if (s1467)
-{
-(s1467 = (_uvChi.x < 49.5));
-}
-(s1465 = s1467);
-}
-bool s1464 = s1465;
-if (s1464)
-{
-(s1464 = (sc9d < 0.100000001));
-}
-bool s1463 = s1464;
-if (s1463)
-{
-bool s1469 = (s112e < 6);
-if ((!s1469))
-{
-(s1469 = (s112e == 13));
-}
-bool s1468 = s1469;
-if ((!s1468))
-{
-(s1468 = (s112e == 7));
-}
-(s1463 = s1468);
-}
-bool s1462 = s1463;
+bool s1462 = s1284;
 if (s1462)
 {
-(s1462 = (s112f != 5));
+(s1462 = (sc9d < 0.100000001));
 }
 bool s1461 = s1462;
 if (s1461)
 {
-(s1461 = (s112f != 20));
+(s1461 = (s1136 != 20));
 }
-if (s1461)
-{
-bool s1282 = ((s112e == 3) || s127d);
-float s1283 = (1.0 - smoothstep(20.0, 38.0, s1133));
-bool s146a = s1282;
-if (s146a)
-{
-(s146a = (!s1139));
+(s145f = s1461);
 }
-if (s146a)
-{
-float s1284 = clamp(((0.894999981 - _uvRest.y) / 0.800000012), 0.0, 1.0);
-float2 s1285 = vec2_ctor(((0.0879999995 + (0.0289999992 * s1284)) - abs(_uvRest.x)), _uvRest.z);
-float s1286 = (0.238999993 + (0.0670000017 * clamp((((s1285.x / (length(s1285) + 9.99999975e-05)) * 2.0) - 0.230000004), 0.0, 1.0)));
-float s1287 = max(fwidth(_uvRest.y), 0.00079999998);
-(s1132 = lerp(s1132, lerp(float3(0.0289999992, 0.0329999998, 0.0419999994), f_tinta(0.0).xyz, 0.119999997), (smoothstep((s1286 + s1287), (s1286 - s1287), _uvRest.y) * smoothstep((0.152999997 - s1287), (0.152999997 + s1287), _uvRest.y))));
+(s145e = s145f);
 }
-bool s146b = (s1283 > 0.00999999978);
-if (s146b)
+if (s145e)
 {
-bool s146c = s1282;
-if ((!s146c))
+float s1285 = (1.0 - smoothstep(20.0, 38.0, s113a));
+if ((s1285 > 0.00999999978))
 {
-bool s146e = (s112e < 2);
-if (s146e)
+int s1463 = {0};
+if (s1284)
 {
-(s146e = (s112f == 0));
+(s1463 = 3);
+}
+else
+{
+(s1463 = s1135);
+}
+float s1464 = {0};
+if (s1284)
+{
+(s1464 = 1.0);
+}
+else
+{
+float s1465 = {0};
+if ((s1136 == 15))
+{
+(s1465 = 1.79999995);
+}
+else
+{
+float s1466 = {0};
+if ((s1135 == 2))
+{
+(s1466 = 1.39999998);
+}
+else
+{
+(s1466 = 1.0);
+}
+(s1465 = s1466);
+}
+(s1464 = s1465);
+}
+float s1286 = f_viva_int(s1463, s1464);
+(sca1 += (s1286 * s1285));
+float s1467 = {0};
+if (s1284)
+{
+(s1467 = clamp((((-s1286) * s1285) * 170.0), 0.0, 1.0));
+}
+else
+{
+(s1467 = (clamp(((-s1286) * 170.0), 0.0, 1.0) * s1285));
+}
+float s1287 = s1467;
+(s1139 *= (1.0 - (0.300000012 * s1287)));
+(sc9e *= (1.0 - (0.400000006 * s1287)));
+}
+}
+bool s1469 = s1138;
+if (s1469)
+{
+(s1469 = (s1135 < 6));
+}
+bool s1468 = s1469;
+if (s1468)
+{
+(s1468 = (s1135 != 2));
+}
+if (s1468)
+{
+float s1288 = smoothstep(0.340000004, 0.100000001, _uvRest.y);
+(s1139 = lerp(s1139, ((s1139 * 0.620000005) + float3(0.0500000007, 0.0500000007, 0.0500000007)), (s1288 * (0.349999994 + (0.400000006 * f_onde((s113c * 0.0299999993)))))));
+}
+bool s146f = (_uvChi.x > 14.5);
+if (s146f)
+{
+(s146f = (_uvChi.x < 29.5));
+}
+bool s146e = s146f;
+if ((!s146e))
+{
+bool s1470 = (_uvChi.x > 44.5);
+if (s1470)
+{
+(s1470 = (_uvChi.x < 49.5));
+}
+(s146e = s1470);
 }
 bool s146d = s146e;
 if (s146d)
 {
-(s146d = (!s1139));
+(s146d = (sc9d < 0.100000001));
 }
-(s146c = s146d);
+bool s146c = s146d;
+if (s146c)
+{
+bool s1472 = (s1135 < 6);
+if ((!s1472))
+{
+(s1472 = (s1135 == 13));
 }
-(s146b = s146c);
+bool s1471 = s1472;
+if ((!s1471))
+{
+(s1471 = (s1135 == 7));
 }
+(s146c = s1471);
+}
+bool s146b = s146c;
 if (s146b)
 {
-float s146f = {0};
-if (s1282)
+(s146b = (s1136 != 5));
+}
+bool s146a = s146b;
+if (s146a)
 {
-float s1470 = {0};
-if (s1139)
+(s146a = (s1136 != 20));
+}
+if (s146a)
 {
-(s1470 = 0.159999996);
-}
-else
-{
-float s1471 = {0};
-if ((s112e == 13))
-{
-(s1471 = 0.75);
-}
-else
-{
-(s1471 = 1.0);
-}
-(s1470 = s1471);
-}
-(s146f = (f_cadeCalzone(_uvRest) * s1470));
-}
-else
-{
-(s146f = f_cadeGiacca(_uvRest));
-}
-float s1288 = (s146f * s1283);
-float s1289 = clamp(((-s1288) * 200.0), 0.0, 1.0);
-(sca1 += s1288);
-(s1132 *= ((1.0 - (0.340000004 * s1289)) + (0.100000001 * clamp((s1288 * 300.0), 0.0, 1.0))));
-(sc9e *= (1.0 - (0.349999994 * s1289)));
-}
-bool s1472 = s1139;
-if (s1472)
-{
-(s1472 = (_uvCav < 1.01999998));
-}
-if (s1472)
-{
-float s128a = max(s1132.x, max(s1132.y, s1132.z));
-float s128b = (1.0 - smoothstep(0.0399999991, 0.25999999, s128a));
-(s1132 = ((s1132 * (1.0 + ((0.899999976 * s128b) * max(0.0, (-_uvCav))))) + ((s128b * ((0.0299999993 * smoothstep(-0.100000001, -0.75, _uvCav)) - (0.00999999978 * smoothstep(0.100000001, 0.699999988, _uvCav)))) * float3(0.939999998, 0.980000019, 1.08000004))));
-(sc9f = lerp(sc9f, max(sc9f, 0.550000012), s128b));
-}
-if (s1137)
-{
-f_elastico(s1132);
-}
-(s1132 = f_telaVera(s1132));
-}
-bool s1473 = (s112f >= 7);
+bool s1289 = ((s1135 == 3) || s1284);
+float s128a = (1.0 - smoothstep(20.0, 38.0, s113a));
+bool s1473 = s1289;
 if (s1473)
 {
-(s1473 = (s112f <= 9));
+(s1473 = (!s1140));
 }
 if (s1473)
 {
-(s1132 = lerp(s1132, vec3_ctor(dot(s1132, float3(0.300000012, 0.550000012, 0.150000006))), 0.159999996));
+float s128b = clamp(((0.894999981 - _uvRest.y) / 0.800000012), 0.0, 1.0);
+float2 s128c = vec2_ctor(((0.0879999995 + (0.0289999992 * s128b)) - abs(_uvRest.x)), _uvRest.z);
+float s128d = (0.238999993 + (0.0670000017 * clamp((((s128c.x / (length(s128c) + 9.99999975e-05)) * 2.0) - 0.230000004), 0.0, 1.0)));
+float s128e = max(fwidth(_uvRest.y), 0.00079999998);
+(s1139 = lerp(s1139, lerp(float3(0.0289999992, 0.0329999998, 0.0419999994), f_tinta(0.0).xyz, 0.119999997), (smoothstep((s128d + s128e), (s128d - s128e), _uvRest.y) * smoothstep((0.152999997 - s128e), (0.152999997 + s128e), _uvRest.y))));
 }
-bool s1475 = (_uvBianca > 0.00999999978);
-if (s1475)
-{
-bool s1476 = (s112f >= 7);
-if (s1476)
-{
-(s1476 = (s112f <= 9));
-}
-(s1475 = (!s1476));
-}
-bool s1474 = s1475;
+bool s1474 = (s128a > 0.00999999978);
 if (s1474)
 {
-bool s1477 = (_uvCopre.x > 0.5);
+bool s1475 = s1289;
+if ((!s1475))
+{
+bool s1477 = (s1135 < 2);
 if (s1477)
 {
-bool s1478 = (s112f == 20);
-if ((!s1478))
+(s1477 = (s1136 == 0));
+}
+bool s1476 = s1477;
+if (s1476)
 {
-(s1478 = (s112f == 6));
+(s1476 = (!s1140));
 }
-(s1477 = s1478);
+(s1475 = s1476);
 }
-(s1474 = (!s1477));
+(s1474 = s1475);
 }
 if (s1474)
 {
-float3 s128c = normalize(mul(transpose(_uviewMatrix), float4(0.0, 1.0, 0.0, 0.0)).xyz);
-float s128d = dot(normalize(_uvNormal), s128c);
-float s128e = smoothstep(0.119999997, 0.879999995, s128d);
-float s128f = (1.0 - smoothstep(10.0, 34.0, s1133));
-float3 s1479 = {0, 0, 0};
-bool s147a = (_uvChi.x > 44.5);
-if (s147a)
+float s1478 = {0};
+if (s1289)
 {
-(s147a = (_uvChi.x < 49.5));
-}
-if (s147a)
+float s1479 = {0};
+if (s1140)
 {
-(s1479 = vec3_ctor((((_uvUvp.x - 0.200000003) / 0.519999981) * 0.620000005), (((_uvUvp.y - 0.0359999985) / 0.209999993) * 0.360000014), 0.0));
+(s1479 = 0.159999996);
 }
 else
 {
-(s1479 = _uvRest);
-}
-float3 s1290 = s1479;
-float s1291 = f_grumi(((s1290 * 30.0) + (_uvChi.y * 7.0)));
-float s1292 = f_grumi(((s1290 * 85.0) + 3.0));
-float s147b = {0};
-if ((s128f > 0.00999999978))
+float s147a = {0};
+if ((s1135 == 13))
 {
-(s147b = f_grumi((s1290 * 420.0)));
+(s147a = 0.75);
 }
 else
 {
-(s147b = 0.5);
+(s147a = 1.0);
 }
-float s1293 = s147b;
-float s1294 = ((((_uvBianca * 1.54999995) * s128e) - 0.159999996) - (0.800000012 * ((s1291 * 0.579999983) + (s1292 * 0.419999987))));
-float s1295 = smoothstep(-0.0120000001, 0.0850000009, s1294);
-float s147c = {0};
-if ((s128f < 0.00999999978))
-{
-(s147c = 0.0);
+(s1479 = s147a);
+}
+(s1478 = (f_cadeCalzone(_uvRest) * s1479));
 }
 else
 {
-(s147c = ((max(f_fiocco(((s1290 * 95.0) + (s1292 * 0.600000024)), ((0.100000001 + (0.419999987 * _uvBianca)) * smoothstep(-0.100000001, 0.75, s128d))), (0.800000012 * f_fiocco(((s1290 * 170.0) + s1291), ((0.0799999982 + (0.400000006 * _uvBianca)) * smoothstep(-0.25, 0.600000024, s128d))))) * smoothstep(0.0, 0.100000001, _uvBianca)) * s128f));
+(s1478 = f_cadeGiacca(_uvRest));
 }
-float s1296 = s147c;
-(s1295 = max(s1295, (s1296 * 0.899999976)));
-if ((s112f == 20))
+float s128f = (s1478 * s128a);
+float s1290 = clamp(((-s128f) * 200.0), 0.0, 1.0);
+(sca1 += s128f);
+(s1139 *= ((1.0 - (0.340000004 * s1290)) + (0.100000001 * clamp((s128f * 300.0), 0.0, 1.0))));
+(sc9e *= (1.0 - (0.349999994 * s1290)));
+}
+bool s147b = s1140;
+if (s147b)
 {
-(s1295 *= 0.75);
+(s147b = (_uvCav < 1.01999998));
 }
-(s1132 = lerp(s1132, (float3(0.839999974, 0.88499999, 0.949999988) * (0.930000007 + (0.0900000036 * s1293))), (s1295 * 0.970000029)));
-(sca1 = lerp(sca1, (((((0.00340000005 * smoothstep(0.0, 0.419999987, s1294)) + ((0.00109999999 * s1292) * step(0.0, s1294))) + (s1296 * 0.000899999985)) + (s1293 * 0.000250000012)) * s128f), s1295));
-(sca0 = lerp(sca0, float3(0.5, 0.5, 1.0), s1295));
-(sc9c = lerp(sc9c, 0.860000014, s1295));
-(sc9e = lerp(sc9e, 1.0, s1295));
-(sc9f *= (1.0 - s1295));
-(sc9d *= (1.0 - s1295));
-}
-(s1132 *= lerp(1.0, sc9e, 0.349999994));
-(s112a.xyz = s1132);
-(s112a.w = s1031);
-float s1297 = clamp(sc9c, 0.0500000007, 1.0);
-float s1298 = sc9d;
-float s147d = {0};
-if (gl_FrontFacing)
+if (s147b)
 {
-(s147d = 1.0);
+float s1291 = max(s1139.x, max(s1139.y, s1139.z));
+float s1292 = (1.0 - smoothstep(0.0399999991, 0.25999999, s1291));
+(s1139 = ((s1139 * (1.0 + ((0.899999976 * s1292) * max(0.0, (-_uvCav))))) + ((s1292 * ((0.0299999993 * smoothstep(-0.100000001, -0.75, _uvCav)) - (0.00999999978 * smoothstep(0.100000001, 0.699999988, _uvCav)))) * float3(0.939999998, 0.980000019, 1.08000004))));
+(sc9f = lerp(sc9f, max(sc9f, 0.550000012), s1292));
 }
-else
+if (s113e)
 {
-(s147d = -1.0);
+f_elastico(s1139);
 }
-float s1299 = s147d;
-float3 s129a = normalize(_uvNormal);
-(s129a *= s1299);
-float3 s129b = s129a;
+(s1139 = f_telaVera(s1139));
+}
+bool s147c = (s1136 >= 7);
+if (s147c)
 {
-float2 s129c = ((sca0.xy * 2.0) - 1.0);
-float3x3 s129d = f_getTangentFrame((-_uvViewPosition), s129a, _uvUvp);
-(s129a = normalize(mul(transpose(s129d), vec3_ctor((s129c * lerp(1.14999998, 0.800000012, smoothstep(6.0, 20.0, s1133))), sqrt(max(0.0500000007, (1.0 - dot(s129c, s129c))))))));
-if ((s112f == 20))
+(s147c = (s1136 <= 9));
+}
+if (s147c)
 {
-if ((!gl_FrontFacing))
+(s1139 = lerp(s1139, vec3_ctor(dot(s1139, float3(0.300000012, 0.550000012, 0.150000006))), 0.159999996));
+}
+bool s147e = (_uvBianca > 0.00999999978);
+if (s147e)
 {
-(s129a = (-s129a));
-}
-(s129a = normalize((s129a + (((s129d[0] * s102e.x) * 0.899999976) * s102e.z))));
-float3 s129e = s129d[1];
-float s129f = (s102e.y * 0.180000007);
-(s102e = normalize(((s129e + (s129a * s129f)) + 9.99999975e-06)));
-}
-if ((sca1 != 0.0))
+bool s147f = (s1136 >= 7);
+if (s147f)
 {
-float3 s12a0 = ddx((-_uvViewPosition));
-float3 s12a1 = ddy((-_uvViewPosition));
-float3 s12a2 = cross(s12a1, s129a);
-float3 s12a3 = cross(s129a, s12a0);
-float s12a4 = dot(s12a0, s12a2);
-float3 s12a5 = (sign(s12a4) * ((ddx(sca1) * s12a2) + (ddy(sca1) * s12a3)));
-(s129a = normalize(((abs(s12a4) * s129a) + (clamp(s12a5, (-abs(s12a4)), abs(s12a4)) * 1.0))));
+(s147f = (s1136 <= 9));
 }
+(s147e = (!s147f));
 }
-(s112c += ((((s112a.xyz * float3(1.0, 0.620000005, 0.319999993)) * _useraLume) * 1.04999995) * (0.550000012 + (0.449999988 * dot(s129a, normalize(mul(transpose(_uviewMatrix), float4(0.349999994, 0.800000012, 0.300000012, 0.0)).xyz))))));
-_sPhysicalMaterial_0 s12a6 = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
-(s12a6._udiffuseColor = s112a.xyz);
-(s12a6._udiffuseContribution = (s112a.xyz * (1.0 - s1298)));
-(s12a6._umetalness = s1298);
-float3 s12a7 = max(abs(ddx(s129b)), abs(ddy(s129b)));
-float s12a8 = max(max(s12a7.x, s12a7.y), s12a7.z);
-(s12a6._uroughness = max(s1297, 0.0450000018));
-(s12a6._uroughness += s12a8);
-(s12a6._uroughness = min(s12a6._uroughness, 1.0));
-(s12a6._uspecularColor = float3(0.0399999991, 0.0399999991, 0.0399999991));
-(s12a6._uspecularColorBlended = lerp(s12a6._uspecularColor, s112a.xyz, s1298));
-(s12a6._uspecularF90 = 1.0);
-float3 s12a9 = (-_uvViewPosition);
-float3 s12aa = s129a;
-float3 s147e = {0, 0, 0};
-if (_uisOrthographic)
+bool s147d = s147e;
+if (s147d)
 {
-(s147e = float3(0.0, 0.0, 1.0));
-}
-else
-{
-(s147e = normalize(_uvViewPosition));
-}
-float3 s12ab = s147e;
-float3 s12ac = {0.0, 0.0, 0.0};
-float s12ad = clamp(dot(s12aa, s12ab), 0.0, 1.0);
-(s12a6._udfg = gl_texture2DLod(_udfgLUT, vec2_ctor(s12a6._uroughness, s12ad), 0.0).xy);
-float s12ae = (s12a6._udfg.x + s12a6._udfg.y);
-(s12a6._umultiScatteringCompensation = (1.0 + (s12a6._uspecularColorBlended * ((1.0 / s12ae) - 1.0))));
-_sIncidentLight_0 s12af = {0, 0, 0, 0, 0, 0, 0};
-_sDirectionalLight_0 s12b0 = {0, 0, 0, 0, 0, 0};
-_sDirectionalLightShadow_0 s12b1 = {0, 0, 0, 0, 0, 0};
-(s12b0 = _udirectionalLights[0]);
-f_getDirectionalLightInfo__sDirectionalLight_0__sIncidentLight_0(s12b0, s12af);
-(s12b1 = _udirectionalLightShadows[0]);
-float s147f = {0};
-if ((s12af._uvisible && _ureceiveShadow))
-{
-(s147f = f_getShadow_float4(_udirectionalShadowMap[0], s12b1._ushadowMapSize, s12b1._ushadowIntensity, s12b1._ushadowBias, s12b1._ushadowRadius, _uvDirectionalShadowCoord[0]));
-}
-else
-{
-(s147f = 1.0);
-}
-(s12af._ucolor *= s147f);
-f_RE_Direct_Physical__sIncidentLight_0__sPhysicalMaterial_0__sReflectedLight_0(s12af, s12a9, s12aa, s12ab, s12ac, s12a6, s112b);
-float3 s12b2 = f_getAmbientLightIrradiance(_uambientLightColor);
-(s12b2 += f_getHemisphereLightIrradiance__sHemisphereLight_0(_uhemisphereLights[0], s12aa));
-float3 s12b3 = s12aa;
-float3 s12b4 = f_getIndirectLightRadiance(reflect((-s12ab), s12b3), s12b3, s12a6._uroughness);
-float3 s12b5 = {0.0, 0.0, 0.0};
-f_RE_IndirectDiffuse_Physical__sPhysicalMaterial_0__sReflectedLight_0(s12b2, s12a9, s12aa, s12ab, s12ac, s12a6, s112b);
-f_RE_IndirectSpecular_Physical__sPhysicalMaterial_0__sReflectedLight_0(s12b4, s12b5, s12a9, s12aa, s12ab, s12ac, s12a6, s112b);
-f_luceStoffa__sReflectedLight_0(s112b, s129a, _uvViewPosition, sc9b, s1297, sc9f);
-(s112b._uindirectDiffuse *= sc9e);
-(s112b._uindirectSpecular *= (sc9e * sc9e));
-bool s1482 = (s112f == 8);
-if (s1482)
-{
-(s1482 = (_uvUvp.x > 0.200000003));
-}
-bool s1481 = s1482;
-if (s1481)
-{
-(s1481 = (_uvUvp.y > 0.870000005));
-}
-bool s1480 = s1481;
+bool s1480 = (_uvCopre.x > 0.5);
 if (s1480)
 {
-(s1480 = (s1133 < 5.0));
-}
-if (s1480)
+bool s1481 = (s1136 == 20);
+if ((!s1481))
 {
-float3 s12b6 = normalize(_uvViewPosition);
-float s12b7 = dot(s129a, normalize((s12b6 + float3(-0.360000014, 0.340000004, 0.819999993))));
-float s12b8 = dot(s129a, normalize((s12b6 + float3(0.180000007, -0.349999994, 0.910000026))));
-float s12b9 = ((1.0 - smoothstep(1.79999995, 5.0, s1133)) * (1.0 - smoothstep(0.239999995, 0.449999988, _uvCav)));
-float s12ba = clamp((dot((s112b._uindirectDiffuse + s112b._udirectDiffuse), float3(0.333000004, 0.333000004, 0.333000004)) / max(0.00300000003, dot(s112a.xyz, float3(0.333000004, 0.333000004, 0.333000004)))), 0.0, 1.39999998);
-(s112b._uindirectSpecular += ((s12b9 * s12ba) * ((float3(0.980000019, 1.05999994, 1.13) * smoothstep(0.997600019, 0.999499977, s12b7)) + (float3(0.0670000017, 0.0769999996, 0.0909999982) * smoothstep(0.987999976, 0.999000013, s12b8)))));
+(s1481 = (s1136 == 6));
 }
-bool s1483 = (s112f == 20);
+(s1480 = s1481);
+}
+(s147d = (!s1480));
+}
+if (s147d)
+{
+float3 s1293 = normalize(mul(transpose(_uviewMatrix), float4(0.0, 1.0, 0.0, 0.0)).xyz);
+float s1294 = dot(normalize(_uvNormal), s1293);
+float s1295 = smoothstep(0.119999997, 0.879999995, s1294);
+float s1296 = (1.0 - smoothstep(10.0, 34.0, s113a));
+float3 s1482 = {0, 0, 0};
+bool s1483 = (_uvChi.x > 44.5);
 if (s1483)
 {
-(s1483 = (s1030 > 0.0));
+(s1483 = (_uvChi.x < 49.5));
 }
 if (s1483)
 {
-float3 s12bb = normalize(_uvViewPosition);
-float3 s12bc = normalize((_udirectionalLights[0]._udirection + s12bb));
-float s12bd = clamp((dot(s112b._udirectDiffuse, float3(0.330000013, 0.330000013, 0.330000013)) / max(9.99999975e-05, (dot((s112a.xyz * _udirectionalLights[0]._ucolor), float3(0.330000013, 0.330000013, 0.330000013)) * 0.318309873))), 0.0, 1.0);
-float s12be = dot(s102e, s12bc);
-float s12bf = dot(normalize((s102e - (s129a * 0.159999996))), s12bc);
-(s112b._udirectSpecular *= 0.349999994);
-(s112b._udirectSpecular += (((_udirectionalLights[0]._ucolor * s1030) * s12bd) * ((0.0399999991 * pow(max(0.0, (1.0 - (s12be * s12be))), 46.0)) + (((s112a.xyz + 0.00600000005) * 0.600000024) * pow(max(0.0, (1.0 - (s12bf * s12bf))), 12.0)))));
-float3 s12c0 = normalize(mul(transpose(_uviewMatrix), float4(0.0, 1.0, 0.0, 0.0)).xyz);
-float s12c1 = dot(s102e, normalize((s12c0 + s12bb)));
-float s149e = max(0.0, (1.0 - (s12c1 * s12c1)));
-(s112b._uindirectSpecular += (((((s1030 * sc9e) * s112b._uindirectDiffuse) / (s112a.xyz + 0.00400000019)) * 0.0130000003) * ((((((((s149e * s149e) * s149e) * s149e) * s149e) * s149e) * s149e) * s149e) * s149e)));
+(s1482 = vec3_ctor((((_uvUvp.x - 0.200000003) / 0.519999981) * 0.620000005), (((_uvUvp.y - 0.0359999985) / 0.209999993) * 0.360000014), 0.0));
 }
+else
 {
-float3 s12c2 = normalize(mul(transpose(_uviewMatrix), float4(0.0, 1.0, 0.0, 0.0)).xyz);
-float s12c3 = max(0.0, dot(_udirectionalLights[0]._udirection, s12c2));
-float s12c4 = (0.5 - (0.5 * dot(s129a, s12c2)));
-bool s1484 = (s112f >= 7);
-if (s1484)
-{
-(s1484 = (s112f <= 9));
+(s1482 = _uvRest);
 }
-bool s12c5 = s1484;
+float3 s1297 = s1482;
+float s1298 = f_grumi(((s1297 * 30.0) + (_uvChi.y * 7.0)));
+float s1299 = f_grumi(((s1297 * 85.0) + 3.0));
+float s1484 = {0};
+if ((s1296 > 0.00999999978))
+{
+(s1484 = f_grumi((s1297 * 420.0)));
+}
+else
+{
+(s1484 = 0.5);
+}
+float s129a = s1484;
+float s129b = ((((_uvBianca * 1.54999995) * s1295) - 0.159999996) - (0.800000012 * ((s1298 * 0.579999983) + (s1299 * 0.419999987))));
+float s129c = smoothstep(-0.0120000001, 0.0850000009, s129b);
 float s1485 = {0};
-if (s12c5)
+if ((s1296 < 0.00999999978))
 {
-(s1485 = 0.949999988);
+(s1485 = 0.0);
 }
 else
 {
-(s1485 = 0.25999999);
+(s1485 = ((max(f_fiocco(((s1297 * 95.0) + (s1299 * 0.600000024)), ((0.100000001 + (0.419999987 * _uvBianca)) * smoothstep(-0.100000001, 0.75, s1294))), (0.800000012 * f_fiocco(((s1297 * 170.0) + s1298), ((0.0799999982 + (0.400000006 * _uvBianca)) * smoothstep(-0.25, 0.600000024, s1294))))) * smoothstep(0.0, 0.100000001, _uvBianca)) * s1296));
 }
-(s112b._uindirectDiffuse += (((((((s112a.xyz * 0.318309873) * _udirectionalLights[0]._ucolor) * float3(0.860000014, 0.850000024, 0.839999974)) * s12c3) * s12c4) * s1485) * lerp(1.0, sc9e, 0.600000024)));
-if ((sca2 > 0.00999999978))
+float s129d = s1485;
+(s129c = max(s129c, (s129d * 0.899999976)));
+if ((s1136 == 20))
 {
-(s112b._udirectDiffuse *= (1.0 - (0.400000006 * sca2)));
-(s112b._uindirectDiffuse = (lerp(s112b._uindirectDiffuse, (vec3_ctor(dot(s112b._uindirectDiffuse, float3(0.333000004, 0.333000004, 0.333000004))) * float3(1.08000004, 1.0, 0.879999995)), (0.699999988 * sca2)) + (((((s112a.xyz * 0.318309873) * _udirectionalLights[0]._ucolor) * float3(0.170000002, 0.144999996, 0.115000002)) * sca2) * max(0.0, s12c3))));
+(s129c *= 0.75);
 }
-if (s12c5)
-{
-float s12c6 = dot(s129a, _udirectionalLights[0]._udirection);
+(s1139 = lerp(s1139, (float3(0.839999974, 0.88499999, 0.949999988) * (0.930000007 + (0.0900000036 * s129a))), (s129c * 0.970000029)));
+(sca1 = lerp(sca1, (((((0.00340000005 * smoothstep(0.0, 0.419999987, s129b)) + ((0.00109999999 * s1299) * step(0.0, s129b))) + (s129d * 0.000899999985)) + (s129a * 0.000250000012)) * s1296), s129c));
+(sca0 = lerp(sca0, float3(0.5, 0.5, 1.0), s129c));
+(sc9c = lerp(sc9c, 0.860000014, s129c));
+(sc9e = lerp(sc9e, 1.0, s129c));
+(sc9f *= (1.0 - s129c));
+(sc9d *= (1.0 - s129c));
+}
+(s1139 *= lerp(1.0, sc9e, 0.349999994));
+(s1131.xyz = s1139);
+(s1131.w = s1038);
+float s129e = clamp(sc9c, 0.0500000007, 1.0);
+float s129f = sc9d;
 float s1486 = {0};
-if ((s112f == 7))
+if (gl_FrontFacing)
 {
 (s1486 = 1.0);
 }
 else
 {
-float s1487 = {0};
-if ((s112f == 8))
+(s1486 = -1.0);
+}
+float s12a0 = s1486;
+float3 s12a1 = normalize(_uvNormal);
+(s12a1 *= s12a0);
+float3 s12a2 = s12a1;
 {
-(s1487 = smoothstep(1.57000005, 1.49000001, _uvRest.y));
+float2 s12a3 = ((sca0.xy * 2.0) - 1.0);
+float3x3 s12a4 = f_getTangentFrame((-_uvViewPosition), s12a1, _uvUvp);
+(s12a1 = normalize(mul(transpose(s12a4), vec3_ctor((s12a3 * lerp(1.14999998, 0.800000012, smoothstep(6.0, 20.0, s113a))), sqrt(max(0.0500000007, (1.0 - dot(s12a3, s12a3))))))));
+if ((s1136 == 20))
+{
+if ((!gl_FrontFacing))
+{
+(s12a1 = (-s12a1));
+}
+(s12a1 = normalize((s12a1 + (((s12a4[0] * s1035.x) * 0.899999976) * s1035.z))));
+float3 s12a5 = s12a4[1];
+float s12a6 = (s1035.y * 0.180000007);
+(s1035 = normalize(((s12a5 + (s12a1 * s12a6)) + 9.99999975e-06)));
+}
+if ((sca1 != 0.0))
+{
+float3 s12a7 = ddx((-_uvViewPosition));
+float3 s12a8 = ddy((-_uvViewPosition));
+float3 s12a9 = cross(s12a8, s12a1);
+float3 s12aa = cross(s12a1, s12a7);
+float s12ab = dot(s12a7, s12a9);
+float3 s12ac = (sign(s12ab) * ((ddx(sca1) * s12a9) + (ddy(sca1) * s12aa)));
+(s12a1 = normalize(((abs(s12ab) * s12a1) + (clamp(s12ac, (-abs(s12ab)), abs(s12ab)) * 1.0))));
+}
+}
+(s1133 += ((((s1131.xyz * float3(1.0, 0.620000005, 0.319999993)) * _useraLume) * 1.04999995) * (0.550000012 + (0.449999988 * dot(s12a1, normalize(mul(transpose(_uviewMatrix), float4(0.349999994, 0.800000012, 0.300000012, 0.0)).xyz))))));
+_sPhysicalMaterial_0 s12ad = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+(s12ad._udiffuseColor = s1131.xyz);
+(s12ad._udiffuseContribution = (s1131.xyz * (1.0 - s129f)));
+(s12ad._umetalness = s129f);
+float3 s12ae = max(abs(ddx(s12a2)), abs(ddy(s12a2)));
+float s12af = max(max(s12ae.x, s12ae.y), s12ae.z);
+(s12ad._uroughness = max(s129e, 0.0450000018));
+(s12ad._uroughness += s12af);
+(s12ad._uroughness = min(s12ad._uroughness, 1.0));
+(s12ad._uspecularColor = float3(0.0399999991, 0.0399999991, 0.0399999991));
+(s12ad._uspecularColorBlended = lerp(s12ad._uspecularColor, s1131.xyz, s129f));
+(s12ad._uspecularF90 = 1.0);
+float3 s12b0 = (-_uvViewPosition);
+float3 s12b1 = s12a1;
+float3 s1487 = {0, 0, 0};
+if (_uisOrthographic)
+{
+(s1487 = float3(0.0, 0.0, 1.0));
 }
 else
 {
-(s1487 = f_versoPolso());
+(s1487 = normalize(_uvViewPosition));
 }
-(s1486 = s1487);
-}
-(s112b._udirectDiffuse += ((((((s112a.xyz * 0.318309873) * _udirectionalLights[0]._ucolor) * lerp(float3(0.300000012, 0.075000003, 0.0350000001), float3(0.104999997, 0.0359999985, 0.0199999996), s1486)) * smoothstep(-0.319999993, 0.0199999996, s12c6)) * smoothstep(0.550000012, 0.0799999982, s12c6)) * sc9e));
-}
-}
+float3 s12b2 = s1487;
+float3 s12b3 = {0.0, 0.0, 0.0};
+float s12b4 = clamp(dot(s12b1, s12b2), 0.0, 1.0);
+(s12ad._udfg = gl_texture2DLod(_udfgLUT, vec2_ctor(s12ad._uroughness, s12b4), 0.0).xy);
+float s12b5 = (s12ad._udfg.x + s12ad._udfg.y);
+(s12ad._umultiScatteringCompensation = (1.0 + (s12ad._uspecularColorBlended * ((1.0 / s12b5) - 1.0))));
+_sIncidentLight_0 s12b6 = {0, 0, 0, 0, 0, 0, 0};
+_sDirectionalLight_0 s12b7 = {0, 0, 0, 0, 0, 0};
+_sDirectionalLightShadow_0 s12b8 = {0, 0, 0, 0, 0, 0};
+(s12b7 = _udirectionalLights[0]);
+f_getDirectionalLightInfo__sDirectionalLight_0__sIncidentLight_0(s12b7, s12b6);
+(s12b8 = _udirectionalLightShadows[0]);
+float s1488 = {0};
+if ((s12b6._uvisible && _ureceiveShadow))
 {
-float s149f = (1.0 - clamp(dot(s129a, normalize(_uvViewPosition)), 0.0, 1.0));
-float s12c7 = ((s149f * s149f) * s149f);
-(s112b._uindirectDiffuse *= (1.0 + ((((1.0 - sc9b) * sc9f) * s12c7) * 1.60000002)));
-bool s1488 = (s112f >= 7);
-if (s1488)
-{
-(s1488 = (s112f <= 9));
-}
-if (s1488)
-{
-float s1489 = {0};
-if ((s112f == 7))
-{
-(s1489 = 0.800000012);
+(s1488 = f_getShadow_float4(_udirectionalShadowMap[0], s12b8._ushadowMapSize, s12b8._ushadowIntensity, s12b8._ushadowBias, s12b8._ushadowRadius, _uvDirectionalShadowCoord[0]));
 }
 else
 {
-float s148a = {0};
-if ((s112f == 9))
+(s1488 = 1.0);
+}
+(s12b6._ucolor *= s1488);
+f_RE_Direct_Physical__sIncidentLight_0__sPhysicalMaterial_0__sReflectedLight_0(s12b6, s12b0, s12b1, s12b2, s12b3, s12ad, s1132);
+float3 s12b9 = f_getAmbientLightIrradiance(_uambientLightColor);
+(s12b9 += f_getHemisphereLightIrradiance__sHemisphereLight_0(_uhemisphereLights[0], s12b1));
+float3 s12ba = s12b1;
+float3 s12bb = f_getIndirectLightRadiance(reflect((-s12b2), s12ba), s12ba, s12ad._uroughness);
+float3 s12bc = {0.0, 0.0, 0.0};
+f_RE_IndirectDiffuse_Physical__sPhysicalMaterial_0__sReflectedLight_0(s12b9, s12b0, s12b1, s12b2, s12b3, s12ad, s1132);
+f_RE_IndirectSpecular_Physical__sPhysicalMaterial_0__sReflectedLight_0(s12bb, s12bc, s12b0, s12b1, s12b2, s12b3, s12ad, s1132);
+f_luceStoffa__sReflectedLight_0(s1132, s12a1, _uvViewPosition, sc9b, s129e, sc9f);
+(s1132._uindirectDiffuse *= sc9e);
+(s1132._uindirectSpecular *= (sc9e * sc9e));
+bool s148b = (s1136 == 8);
+if (s148b)
 {
-(s148a = lerp(2.0, 0.800000012, f_versoPolso()));
+(s148b = (_uvUvp.x > 0.200000003));
+}
+bool s148a = s148b;
+if (s148a)
+{
+(s148a = (_uvUvp.y > 0.870000005));
+}
+bool s1489 = s148a;
+if (s1489)
+{
+(s1489 = (s113a < 5.0));
+}
+if (s1489)
+{
+float3 s12bd = normalize(_uvViewPosition);
+float s12be = dot(s12a1, normalize((s12bd + float3(-0.360000014, 0.340000004, 0.819999993))));
+float s12bf = dot(s12a1, normalize((s12bd + float3(0.180000007, -0.349999994, 0.910000026))));
+float s12c0 = ((1.0 - smoothstep(1.79999995, 5.0, s113a)) * (1.0 - smoothstep(0.239999995, 0.449999988, _uvCav)));
+float s12c1 = clamp((dot((s1132._uindirectDiffuse + s1132._udirectDiffuse), float3(0.333000004, 0.333000004, 0.333000004)) / max(0.00300000003, dot(s1131.xyz, float3(0.333000004, 0.333000004, 0.333000004)))), 0.0, 1.39999998);
+(s1132._uindirectSpecular += ((s12c0 * s12c1) * ((float3(0.980000019, 1.05999994, 1.13) * smoothstep(0.997600019, 0.999499977, s12be)) + (float3(0.0670000017, 0.0769999996, 0.0909999982) * smoothstep(0.987999976, 0.999000013, s12bf)))));
+}
+bool s148c = (s1136 == 20);
+if (s148c)
+{
+(s148c = (s1037 > 0.0));
+}
+if (s148c)
+{
+float3 s12c2 = normalize(_uvViewPosition);
+float3 s12c3 = normalize((_udirectionalLights[0]._udirection + s12c2));
+float s12c4 = clamp((dot(s1132._udirectDiffuse, float3(0.330000013, 0.330000013, 0.330000013)) / max(9.99999975e-05, (dot((s1131.xyz * _udirectionalLights[0]._ucolor), float3(0.330000013, 0.330000013, 0.330000013)) * 0.318309873))), 0.0, 1.0);
+float s12c5 = dot(s1035, s12c3);
+float s12c6 = dot(normalize((s1035 - (s12a1 * 0.159999996))), s12c3);
+(s1132._udirectSpecular *= 0.349999994);
+(s1132._udirectSpecular += (((_udirectionalLights[0]._ucolor * s1037) * s12c4) * ((0.0399999991 * pow(max(0.0, (1.0 - (s12c5 * s12c5))), 46.0)) + (((s1131.xyz + 0.00600000005) * 0.600000024) * pow(max(0.0, (1.0 - (s12c6 * s12c6))), 12.0)))));
+float3 s12c7 = normalize(mul(transpose(_uviewMatrix), float4(0.0, 1.0, 0.0, 0.0)).xyz);
+float s12c8 = dot(s1035, normalize((s12c7 + s12c2)));
+float s14a7 = max(0.0, (1.0 - (s12c8 * s12c8)));
+(s1132._uindirectSpecular += (((((s1037 * sc9e) * s1132._uindirectDiffuse) / (s1131.xyz + 0.00400000019)) * 0.0130000003) * ((((((((s14a7 * s14a7) * s14a7) * s14a7) * s14a7) * s14a7) * s14a7) * s14a7) * s14a7)));
+}
+{
+float3 s12c9 = normalize(mul(transpose(_uviewMatrix), float4(0.0, 1.0, 0.0, 0.0)).xyz);
+float s12ca = max(0.0, dot(_udirectionalLights[0]._udirection, s12c9));
+float s12cb = (0.5 - (0.5 * dot(s12a1, s12c9)));
+bool s148d = (s1136 >= 7);
+if (s148d)
+{
+(s148d = (s1136 <= 9));
+}
+bool s12cc = s148d;
+float s148e = {0};
+if (s12cc)
+{
+(s148e = 0.949999988);
 }
 else
 {
-(s148a = 2.0);
+(s148e = 0.25999999);
 }
-(s1489 = s148a);
+(s1132._uindirectDiffuse += (((((((s1131.xyz * 0.318309873) * _udirectionalLights[0]._ucolor) * float3(0.860000014, 0.850000024, 0.839999974)) * s12ca) * s12cb) * s148e) * lerp(1.0, sc9e, 0.600000024)));
+if ((sca2 > 0.00999999978))
+{
+(s1132._udirectDiffuse *= (1.0 - (0.400000006 * sca2)));
+(s1132._uindirectDiffuse = (lerp(s1132._uindirectDiffuse, (vec3_ctor(dot(s1132._uindirectDiffuse, float3(0.333000004, 0.333000004, 0.333000004))) * float3(1.08000004, 1.0, 0.879999995)), (0.699999988 * sca2)) + (((((s1131.xyz * 0.318309873) * _udirectionalLights[0]._ucolor) * float3(0.170000002, 0.144999996, 0.115000002)) * sca2) * max(0.0, s12ca))));
 }
-(s112b._udirectDiffuse += (((s112a.xyz * float3(0.100000001, 0.0250000004, 0.0120000001)) * s12c7) * s1489));
+if (s12cc)
+{
+float s12cd = dot(s12a1, _udirectionalLights[0]._udirection);
+float s148f = {0};
+if ((s1136 == 7))
+{
+(s148f = 1.0);
+}
+else
+{
+float s1490 = {0};
+if ((s1136 == 8))
+{
+(s1490 = smoothstep(1.57000005, 1.49000001, _uvRest.y));
+}
+else
+{
+(s1490 = f_versoPolso());
+}
+(s148f = s1490);
+}
+(s1132._udirectDiffuse += ((((((s1131.xyz * 0.318309873) * _udirectionalLights[0]._ucolor) * lerp(float3(0.300000012, 0.075000003, 0.0350000001), float3(0.104999997, 0.0359999985, 0.0199999996), s148f)) * smoothstep(-0.319999993, 0.0199999996, s12cd)) * smoothstep(0.550000012, 0.0799999982, s12cd)) * sc9e));
 }
 }
-float3 s12c8 = (s112b._udirectDiffuse + s112b._uindirectDiffuse);
-float3 s12c9 = (s112b._udirectSpecular + s112b._uindirectSpecular);
-float3 s12ca = ((s12c8 + s12c9) + s112c);
-(out_pc_fragColor = vec4_ctor(s12ca, s112a.w));
+{
+float s14a8 = (1.0 - clamp(dot(s12a1, normalize(_uvViewPosition)), 0.0, 1.0));
+float s12ce = ((s14a8 * s14a8) * s14a8);
+(s1132._uindirectDiffuse *= (1.0 + ((((1.0 - sc9b) * sc9f) * s12ce) * 1.60000002)));
+bool s1491 = (s1136 >= 7);
+if (s1491)
+{
+(s1491 = (s1136 <= 9));
+}
+if (s1491)
+{
+float s1492 = {0};
+if ((s1136 == 7))
+{
+(s1492 = 0.800000012);
+}
+else
+{
+float s1493 = {0};
+if ((s1136 == 9))
+{
+(s1493 = lerp(2.0, 0.800000012, f_versoPolso()));
+}
+else
+{
+(s1493 = 2.0);
+}
+(s1492 = s1493);
+}
+(s1132._udirectDiffuse += (((s1131.xyz * float3(0.100000001, 0.0250000004, 0.0120000001)) * s12ce) * s1492));
+}
+}
+{
+float s12cf = (f_grezza(60.0).x * sc9e);
+if ((s12cf > 0.0))
+{
+float s12d0 = dot(s12a1, normalize(mul(transpose(_uviewMatrix), float4(0.0, 1.0, 0.0, 0.0)).xyz));
+(s1132._uindirectDiffuse += (((s1131.xyz * float3(1.0, 0.930000007, 0.800000012)) * s12cf) * ((0.100000001 + (0.419999987 * clamp((0.349999994 + (0.649999976 * s12d0)), 0.0, 1.0))) + (0.100000001 * (1.0 - abs(s12d0))))));
+}
+}
+float3 s12d1 = (s1132._udirectDiffuse + s1132._uindirectDiffuse);
+float3 s12d2 = (s1132._udirectSpecular + s1132._uindirectSpecular);
+float3 s12d3 = ((s12d1 + s12d2) + s1133);
+(out_pc_fragColor = vec4_ctor(s12d3, s1131.w));
 (out_pc_fragColor.xyz = f_toneMapping(out_pc_fragColor.xyz));
 (out_pc_fragColor = f_linearToOutputTexel_float4(out_pc_fragColor));
 return generateOutput();
