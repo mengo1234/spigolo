@@ -3,7 +3,7 @@
 import puppeteer from 'puppeteer-core'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { LIBRO } from './libro-memoria.js'
-if (process.platform === 'darwin') { process.env.PESI ??= '1'; process.env.PROVA ??= '1'; process.env.SECONDI ??= '4' } // i Mac di GitHub hanno una scheda Apple, della stessa famiglia degli iPhone: lì i pesi contano, e gira anche la prova di Fabio
+if (process.platform === 'darwin') { process.env.PESI ??= '1'; process.env.CPU ??= '1'; process.env.PROVA ??= '1'; process.env.SECONDI ??= '4' } // i Mac di GitHub hanno una scheda Apple, della stessa famiglia degli iPhone: lì i pesi contano, e gira anche la prova di Fabio
 const E = process.env, FASE = process.argv[2] ?? 'dopo', PORTA = E.PORTA ?? 5410, USCITE = E.USCITE ?? 'prove/uscite/cellulare', POSTI = (E.POSTI ?? 'Pista,Paese,Festa,Bosco').split(','), LIVELLI = (E.LIVELLI ?? 'media').split(','); mkdirSync(USCITE, { recursive: true })
 // senza scheda vera Chrome disegna col processore: chiamate, triangoli, memoria e foto valgono, i tempi no
 const ANDROID = 'Mozilla/5.0 (Linux; Android 16; Pixel 10 Pro XL) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Mobile Safari/537.36', IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1'
@@ -42,6 +42,13 @@ for (const vista of scelte) for (const livello of LIVELLI) {
       out.misure.push({ vista, livello, posto: n, ...m, ...d, chi }); writeFileSync(`${USCITE}/${FASE}-cellulare.json`, JSON.stringify(out, null, 1))
       console.log(`■ ${vista} ${livello} ${n}: ${m.chiamate} chiamate · ${(m.triangoli / 1e6).toFixed(2)} M triangoli · disegna ${d.disegna.join('×')} su ${d.schermo.join('×')} · scheda ${d.scheda} MB · js ${d.js} MB · ${d.programmi} programmi · telefono ${d.telefono}${d.apple ? ' apple' : ''} · qui ${m.ms} ms`)
       for (const [k, t, ch] of chi.slice(0, 34)) console.log(`    ${(t / 1000).toFixed(0).padStart(6)}k ${String(ch).padStart(4)}  ${k}`)
+      if (E.CPU) { // chi spende il processore, a gioco che va: millesimi per fotogramma, da soli e con quelli che chiamano
+        const c = await p.createCDPSession(); if (E.LENTO) await p.evaluate(() => { const s = __s.scena; s.finezza = () => .05; s.scala = .05; s.dimensiona() }); await c.send('Profiler.enable'); await c.send('Profiler.setSamplingInterval', { interval: 250 }); await p.evaluate(() => { const s = __s.scena; s.quadri_ = 0; const v = s.disegna; s.disegna = function (dt) { s.quadri_++; v.call(s, dt) } })
+        await c.send('Profiler.start'); await dorme(E.LENTO ? 25000 : 6000); const { profile: P } = await c.send('Profiler.stop'), q = await p.evaluate(() => { const s = __s.scena; delete s.disegna; return s.quadri_ }) || 1, N = new Map(P.nodes.map((n) => [n.id, { ...n, io: 0 }])); P.samples.forEach((id, i) => { N.get(id).io += P.timeDeltas[i] / 1000 })
+        const soli = new Map(), tutti = new Map(), nome = (n) => `${n.callFrame.functionName || '·'} ${n.callFrame.url.split('/').pop().split('?')[0]}:${n.callFrame.lineNumber + 1}`, radice = P.nodes[0].id
+        const giro = (id, sopra) => { const n = N.get(id), k = nome(n), nuovo = !sopra.has(k); if (nuovo) sopra.add(k); let t = n.io; for (const f of n.children ?? []) t += giro(f, sopra); if (nuovo) { sopra.delete(k); tutti.set(k, (tutti.get(k) ?? 0) + t) } soli.set(k, (soli.get(k) ?? 0) + n.io); return t }; giro(radice, new Set())
+        const testa = (M, n) => [...M].filter(([k]) => !/^\((idle|root)/.test(k)).sort((a, b) => b[1] - a[1]).slice(0, n).map(([k, v]) => [k, +(v / q).toFixed(2)]); out.misure.at(-1).cpu = { quadri: q, soli: testa(soli, 40), tutti: testa(tutti, 70) }; console.log(`  processore ${n}: ${q} fotogrammi, ms per fotogramma\n    DA SOLI  ${testa(soli, 26).map(([k, v]) => `${v} ${k}`).join(' | ')}\n    CON CHI CHIAMANO  ${testa(tutti, 60).map(([k, v]) => `${v} ${k}`).join(' | ')}`); await c.detach()
+      }
       if (E.PESI) { const w = await p.evaluate(() => __pesi()); out.misure.at(-1).pesi = w; console.log(`  pesi ms ${n}: ${JSON.stringify(w)}`) }
       if (E.FOTO !== '0') await p.screenshot({ path: `${USCITE}/${FASE}-${vista}-${livello}-${n}.png` })
       if (E.SCALE) { // la stessa inquadratura, ferma, con più o meno punti: quello che si vede davvero su uno schermo da telefono
