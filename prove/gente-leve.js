@@ -12,6 +12,6 @@ const derivate = (s) => { s.fragmentShader = s.fragmentShader.replace('max(fwidt
 const vuota = (firma, nuovo = '') => (s) => { s.fragmentShader = corpo(s.fragmentShader, firma, nuovo) }
 const ramo = (cerca) => (s) => { if (!s.fragmentShader.includes(cerca)) throw Error('non trovo ' + cerca); s.fragmentShader = s.fragmentShader.replace(cerca, cerca.replace(/\((.*)\) \{$/, '(false && ($1)) {')) }
 export const LEVE = {
-  base: [], pelle: [vuota('void pelleNuda(', 'col *= lont;')], dirndl: [vuota('void dirndl(')], camicia: [vuota('void camiciaGente(')], rifinitura: [vuota('vec3 rifinituraTuta(', 'return vec3(.5);'), vuota('vec3 tessutoCucito(', 'return vec3(.5);')], giacca: [vuota('void giaccaNeve(')], calzoni: [vuota('void calzoniNeve(')],
+  base: [], pelle: [vuota('void pelleNuda(', 'col *= lont;')], dirndl: [vuota('float dirndl(', 'return 0.;')], camicia: [vuota('void camiciaGente(')], rifinitura: [vuota('vec3 rifinituraTuta(', 'return vec3(.5);'), vuota('vec3 tessutoCucito(', 'return vec3(.5);')], giacca: [vuota('void giaccaNeve(')], calzoni: [vuota('void calzoniNeve(')],
   strato13: [ramo('if (strato == 13) {')], testa: [ramo('else if (tipo == 8) {')], guanti: [ramo('else if (strato == 12) {')], scarpe: [ramo('else if (tipo == 10) {')], ciocche: [ramo('else if (tipo == 20) {')], viva: [vuota('float viva(int strato', 'return 0.;')], copre: [vuota('void copreVia(')],
 }
