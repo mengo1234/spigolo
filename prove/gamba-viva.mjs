@@ -13,8 +13,8 @@ for (const t of [-1, 0, 1]) for (const d of [0, 1]) { assert.equal(larghezzaGamb
 assert.equal(larghezzaGamba(.5, 0, 0), 1); assert.ok(larghezzaGamba(.5, 1, 0) > 1.06 && larghezzaGamba(.5, -1, 0) < .95); assert.ok(larghezzaGamba(.5, 0, 1) < .95 && larghezzaGamba(.6, 0, 1) > larghezzaGamba(.5, 0, 1), 'da donna: ginocchio più stretto della coscia')
 for (let y = .1; y < .9; y += .005) for (const t of [-1, 1]) for (const d of [0, 1]) assert.ok(larghezzaGamba(y, t, d) > .84 && larghezzaGamba(y, t, d) < 1.09)
 // la stessa altezza sposta i vertici e fa l'ombra; toppe e ghette hanno tutte e quattro le tinte dei calzoni
-const K = leggi('persone-corpo.js'); assert.match(K, /VERT = STOFFA \+ GAMBA/); assert.match(K, /FRAG = STOFFA \+ GAMBA/); assert.match(K, /strato == 13\. && chi\.x > \$\{POSTO\.gambe - 1\}\.5 && chi\.x < \$\{POSTO\.gambe \+ 3\}\.5 \? 3\./)
-assert.match(K, /if \(cucita && cala > \.01\)/); assert.match(K, /pGambaLontana\(position/); assert.doesNotMatch(GAMBA, /floor\(/, 'le pieghe non si spezzano')
+const K = leggi('persone-corpo.js'); assert.match(K, /VERT = .*STOFFA \+ GAMBA \+/); assert.match(K, /FRAG = STOFFA \+ GAMBA/); assert.match(K, /strato == 13\. && chi\.x > \$\{POSTO\.gambe - 1\}\.5 && chi\.x < \$\{POSTO\.gambe \+ 3\}\.5 \? 3\./)
+assert.match(K, /viva\(cucita \? 3 : strato, cucita \? 1\. :/, 'toppe e ghette fanno le stesse pieghe della tela'); assert.match(K, /pGambaLontana\(position/); assert.doesNotMatch(GAMBA, /floor\(/, 'le pieghe non si spezzano')
 assert.match(leggi('atleta.js'), /formaGamba\(d\.y-mis2\.x/); assert.doesNotMatch(leggi('giacche-pista.js'), /g\*2\.7/, 'il confine fra i due colori va dritto')
 // il due toni chiude il giro dietro la gamba
 const due = leggi('calzoni-pista.js').match(/float d = y - \.440 - (.+?) \* sin\(an\) - (.+?) \* cos\(an\);/); assert.ok(due)
