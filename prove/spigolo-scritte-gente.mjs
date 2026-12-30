@@ -11,7 +11,7 @@ const SCENE = [ // posto, ora, [metri, di lato, frase, peso, nome]
   ['rifugio-8-lunga', 'rifugio', 14, [[8, 0, LUNGA, 2]]], ['rifugio-due', 'rifugio', 14, [[4.6, -0.8, 'Alt! Carabinieri!', 4], [5.6, 1, LUNGA, 2]]],
   ['notte-2-lunga', 'neve', 21, [[2.2, 0, LUNGA, 2]]], ['notte-8-corta', 'neve', 21, [[8, 0, CORTA, 3]]], ['notte-20-lunga', 'neve', 21, [[20, 0, LUNGA, 2]]],
 ]
-async function vista(v) {
+async function vista(v, parte) { const conta = parte === 'conto', mie = SCENE.filter((s) => parte.split('+').some((q) => s[0].startsWith(q)))
   const [w, h, tel] = VISTE[v], b = await puppeteer.launch({ executablePath: E.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 300000, args: ['--no-sandbox', '--enable-gpu', '--use-angle=' + (E.ANGOLO ?? 'd3d11'), '--ignore-gpu-blocklist', '--mute-audio'] })
   try {
     const p = await b.newPage(); p.setDefaultTimeout(240000); p.setDefaultNavigationTimeout(240000); await p.setViewport({ width: w, height: h, hasTouch: tel, isMobile: tel, deviceScaleFactor: tel ? 2 : 1 }); p.on('console', (m) => { if (/^bosco /.test(m.text())) console.log(v, m.text()) }); p.on('pageerror', (e) => errori.push(v + ' ' + String(e.stack ?? e).slice(0, 300)))
@@ -36,7 +36,7 @@ async function vista(v) {
       return G.posti
     })))
     let ora = 0
-    for (const [nome, dove, alle, chi] of SCENE) {
+    for (const [nome, dove, alle, chi] of mie) {
       const posto = await p.evaluate((q) => G.posti[q], dove); if (!posto) { errori.push(`${v} ${nome}: posto non trovato`); continue }
       await p.evaluate(async ({ posto: [x, z, r], alle, cambia, dove }) => { const { S, M } = G; if (cambia) { M.cielo.ora(alle, 0); M.cielo.meteo('sereno', 0) } S.d.caduta = null; if (G.qui !== dove) { G.qui = dove; S.giro.vai(x, z, r); G.sc.salta = true; await new Promise((q) => setTimeout(q, 2200)) } S.d.v = 0; S.d.x = x; S.d.z = z }, { posto, alle, cambia: ora !== alle, dove }); ora = alle
       for (const s of VESTITI) {
@@ -49,8 +49,8 @@ async function vista(v) {
       }
     }
     console.log(v, 'foto fatte', ore())
-    const conto = await p.evaluate(async (dopo) => {
-      const { S, sc, M, parlata } = G, pausa = (ms) => new Promise((q) => setTimeout(q, ms)), t0 = sc.r.info.memory.textures, n = G.chi[0].n; let ms = 0, volte = 0
+    if (!conta) return; const conto = await p.evaluate(async (dopo) => {
+      const { S, sc, M, parlata } = G, pausa = (ms) => new Promise((q) => setTimeout(q, ms)), t0 = sc.r.info.memory.textures, n = (G.chi[0] ??= { m: 5, l: 0, n: S.gente.lista.find((q) => !q.bimbo && !q.giu && q.g) }).n; G.posa ??= G.posti.neve; let ms = 0, volte = 0
       for (let i = 0; i < 90; i++) { parlata.attivi = []; parlata.zitti = parlata.allarme = parlata.chiacchiera = 0; G.dice(n, `Frase di prova numero ${i}, detta passando`, 3, 2.35, 4, 'prova'); if (n.fum && !n.fum.conta) { const f = n.fum.onBeforeRender; n.fum.conta = true; n.fum.onBeforeRender = function (...a) { const t = performance.now(); f.apply(this, a); ms += performance.now() - t; volte++ } } await pausa(45) }
       const r = { trame: sc.r.info.memory.textures - t0, scritteVive: document.querySelectorAll('.detto').length, msPerFotogramma: +(ms / Math.max(1, volte)).toFixed(3) }; await pausa(700); r.dopoUnPo = document.querySelectorAll('.detto').length
       if (dopo && G.posti.rifugio) { // dietro la casa non si legge, davanti sì
@@ -60,5 +60,6 @@ async function vista(v) {
     }, quando === 'dopo'); dati[`${v} conto`] = conto; if (quando === 'dopo') { const [f, d] = conto.muro ?? []; if (!f?.[3]) errori.push(v + ': davanti non si legge'); if (!d?.[1] || d[3]) errori.push(v + ': dietro la casa si legge') } console.log(v, JSON.stringify(conto))
   } catch (e) { errori.push(v + ' ' + String(e.stack ?? e).slice(0, 500)) } finally { await b.close().catch(() => {}) }
 }
-for (const v of (E.VISTE ?? 'pc,piedi').split(',')) await vista(v)
+// un browser nuovo per ogni parte: al rifugio la scheda dei Mac si ferma (il gioco mostra l'avviso) e si portava dietro tutto il resto
+for (const g of (E.PARTI ?? 'pc:conto piedi:conto pc:neve+bosco pc:rifugio pc:notte piedi:rifugio').split(' ')) { const [v, q] = g.split(':'); if (!E.VISTE || E.VISTE.split(',').includes(v)) await vista(v, q) }
 writeFileSync(`${dir}/${quando}.json`, JSON.stringify({ dati, errori }, null, 1)); for (const e of [...new Set(errori)].slice(0, 12)) console.log('ERR', e); console.log('fatto', ore()); process.exit(quando === 'dopo' && errori.length ? 1 : 0)
