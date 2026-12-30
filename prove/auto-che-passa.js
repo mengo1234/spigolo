@@ -1,5 +1,5 @@
 // Una macchina del traffico mandata su un punto di una stradina: la usano strade-passa.mjs (conti) e giro-fluido.mjs (foto). Le stradine sono a senso unico: se il punto è all'imbocco si arriva dall'altra strada e si svolta.
-export const PUNTI = { unterdorf: [-379.3, -1473.1], maso: [-50, -1482], sala: [-41, -1306.9], fermata: [226.1, -1386.5], doppio: [757, -1530], chalet: [846, -1414], bivio: [338, -1406.4] }
+export const PUNTI = { unterdorf: [-379.3, -1473.1], maso: [-50, -1482], sala: [-41, -1306.9], fermata: [226.1, -1386.5], doppio: [768, -1533], chalet: [846, -1414], bivio: [338, -1406.4] }
 /** Il punto della stradina più vicino a [x, z]. */
 export const presso = (T, [x, z]) => { let b = null; T.tratti.forEach((o, t) => o.stretta && o.P.forEach(([a, , c], k) => { const d = Math.hypot(a - x, c - z); if (!b || d < b.d) b = { t, k, d } })); return b }
 /** L'auto pronta a partire, una cinquantina di metri prima del punto b. */
