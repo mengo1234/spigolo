@@ -45,7 +45,7 @@ export const TAGLI = { lunghi: 'lungomosso', lisci: 'lisci', frangia: 'tendina',
 export const taglioDonna = (n) => DONNE[TAGLI[n] ?? n]
 /** Lo stesso taglio con un terzo dei triangoli, per chi sta fra due e cinque metri. Le ciocche crescono tutte come sempre e se ne disegna una parte, più larghe e con meno nodi: così forma e onde sono le stesse e il cambio non si vede. */
 export const leggero = (T) => ({ ...T, poca: true })
-const TIENE = (m, f, T) => m.filo ? .34 : m.peluria ? (T.coperta ? .55 : .36) : f.intreccio ? .50 : T.riccio ? .46 : .46, SPESSE = (m, f, T) => m.peluria ? 1.7 : f.intreccio ? 1.35 : T.riccio ? 1.75 : 1.55
+const TIENE = (m, f, T) => m.filo ? (T.fili ? .9 : .34) /* cucita, l'attaccatura la fanno solo questi: pochi e larghi erano denti */ : m.peluria ? (T.coperta ? .55 : .36) : f.intreccio ? .50 : T.riccio ? .46 : .46, SPESSE = (m, f, T) => m.filo && T.fili ? 1 : m.peluria ? 1.7 : f.intreccio ? 1.35 : T.riccio ? 1.75 : 1.55
 
 /** La testa vera vista dal centro: per ogni direzione quanto dista la pelle. Due carte: una precisa per le radici e una liscia, orecchie comprese, su cui scorrono le ciocche. */
 const LA = 96, LB = 56

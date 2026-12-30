@@ -13,7 +13,7 @@ const avanti = (P, F) => { const t = [0, 0, 0]; for (let i = 0; i < P.length; i 
 export function* cucitaPiano(n, testa, seme, abito, vestito, cade = 0) {
   const v = seme % 6, k = `${n}|${testa}|${v}|${abito}|${cade}`; let z = FATTE.get(k); if (z) { FATTE.delete(k); FATTE.set(k, z); return z }
   const N = new Nastri(), V = MAGLIE[testa].V, P = new Float32Array(V.length * 3), stem = .02 + .05 * ((v * 7 % 10) / 10) /* la stessa attaccatura di chioma-donna.js */; V.forEach((q, i) => P.set(q.p, i * 3))
-  teloCorto(N, 1, CRANI[testa], v, stem, { alto: (u) => .0014 + .0050 * Math.min(1, Math.max(0, (u[1] - .25) / .2)) /* in cima la cute dei visi nuovi è quattro millimetri più alta del cranio di base (cute-coperta.mjs) */, orlo: (g) => attaccatura(Math.abs(g), stem) + .005 }, { raggio, attaccatura }, 2) // il fondo scuro: fra le ciocche non si vede mai la pelle
+  teloCorto(N, 1, CRANI[testa], v, stem, { alto: (u) => .0014 + .0050 * Math.min(1, Math.max(0, (u[1] - .25) / .2)) /* in cima la cute dei visi nuovi è quattro millimetri più alta del cranio di base (cute-coperta.mjs) */, orlo: (g) => attaccatura(Math.abs(g), stem) + .0015 }, { raggio, attaccatura }, 2) // il fondo scuro: fra le ciocche non si vede mai la pelle
   const F = { donna: 1, ...(cade && { cade }) }; avanti(N.P, F); yield; let conta = 0
   yield* cresce({ testa: avanti(P, F), vestito: avanti(vestito(), F), forma: F, seme: v, taglio: { ...leggero(taglioDonna(n)), fili: (f) => {
     const { pt, no, largo, tinta, prof, peluria, legata, lungo } = f; conta++
