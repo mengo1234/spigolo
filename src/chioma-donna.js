@@ -17,7 +17,7 @@ const MANI = [
   { n: 330, alto: [.012, .019], largo: [.007, .012], col: [1, 2, 2], fondo: .6, nodi: 21 },
   { n: 90, alto: [.013, .021], largo: [.006, .010], col: [3], fondo: .8, nodi: 21 },
   { n: 760, alto: [.0008, .0035], largo: [.0028, .0052], col: [2, 3, 3], fondo: .7, nodi: 7, peluria: .075 },
-  { n: 1700, alto: [.0003, .0016], largo: [.0006, .0012], col: [2, 3], fondo: .5, nodi: 5, peluria: .038, filo: 1 }, // l'attaccatura: capelli fini uno per uno, a cavallo del bordo. Senza, il bordo erano i nastri: denti di sega
+  { n: 1300, alto: [.0003, .0016], largo: [.0010, .0017], col: [2, 3], fondo: .5, nodi: 5, peluria: .038, filo: 1 }, // l'attaccatura: capelli fini uno per uno, a cavallo del bordo. Senza, il bordo erano i nastri: denti di sega
 ]
 /** I tagli. lungo: metri dalla radice; strati: quanto sono più corte le ciocche alte; viso: lunghezza di quelle che incorniciano il viso; onda, passo: quanto e ogni quanto fanno l'onda; volume: in cima e ai lati.
  *  fino: si fermano a questa altezza sotto il centro della testa (m), con le punte che rientrano di `rientra`; frangia: lunghezza della frangia a tendina.
@@ -29,7 +29,7 @@ export const DONNE = {
   lisci: dà({ onda: .0035, passo: .20, strati: .20, lungo: .43, viso: .36, raduna: .5 }),
   tendina: dà({ frangia: .125, strati: .55, lungo: .40, onda: .0100 }),
   boccoli: dà({ lungo: .43, strati: .5, onda: .0180, passo: .072, volume: [.0065, .019], raduna: .76, mani: fitte(.92, 27) }),
-  ricci: dà({ coperta: 1, lungo: .22, strati: .50, viso: .22, onda: .0150, passo: .040, volume: [.0200, .030], raduna: .66, solco: 1, riga: null, molla: .5, mani: fitte(1.05, 29), riccio: 1 }),
+  ricci: dà({ coperta: 1, lungo: .22, strati: .50, viso: .22, onda: .0150, passo: .040, volume: [.0165, .030], raduna: .60, solco: 1, riga: null, molla: .5, mani: fitte(1.55, 27).map((m) => (m.peluria ? m : { ...m, largo: m.largo.map((x) => x * .55), col: [1, 2, 2] })) /* fili stretti: i nastri larghi, arricciati, sembravano trucioli */, riccio: 1 }),
   mediolungo: dà({ lungo: .36, fino: .215, rientra: .1, strati: .25, onda: .0085, passo: .11, viso: .26 }),
   caschetto: dà({ lungo: .33, fino: .135, rientra: .55, strati: .12, onda: .0045, passo: .13, viso: .30, volume: [.0060, .019], solco: .95 }),
   corto: dà({ lungo: .125, strati: .30, viso: .115, onda: .0060, passo: .075, volume: [.013, .013], fino: .115, rientra: .35, frangia: .085 }),
@@ -45,7 +45,7 @@ export const TAGLI = { lunghi: 'lungomosso', lisci: 'lisci', frangia: 'tendina',
 export const taglioDonna = (n) => DONNE[TAGLI[n] ?? n]
 /** Lo stesso taglio con un terzo dei triangoli, per chi sta fra due e cinque metri. Le ciocche crescono tutte come sempre e se ne disegna una parte, più larghe e con meno nodi: così forma e onde sono le stesse e il cambio non si vede. */
 export const leggero = (T) => ({ ...T, poca: true })
-const TIENE = (m, f, T) => m.filo ? .34 : m.peluria ? (T.coperta ? .55 : .36) : f.intreccio ? .50 : T.riccio ? .56 : .46, SPESSE = (m, f, T) => m.peluria ? 1.7 : f.intreccio ? 1.35 : T.riccio ? 1.7 : 1.55
+const TIENE = (m, f, T) => m.filo ? .34 : m.peluria ? (T.coperta ? .55 : .36) : f.intreccio ? .50 : T.riccio ? .46 : .46, SPESSE = (m, f, T) => m.peluria ? 1.7 : f.intreccio ? 1.35 : T.riccio ? 1.75 : 1.55
 
 /** La testa vera vista dal centro: per ogni direzione quanto dista la pelle. Due carte: una precisa per le radici e una liscia, orecchie comprese, su cui scorrono le ciocche. */
 const LA = 96, LB = 56
@@ -157,9 +157,9 @@ export function* cresce({ testa, vestito, forma, taglio: T, seme = 0 }) {
       // una ciocca spezzata su un orlo o rimasta sul viso si butta
       const tw_ = r(); if (!m.peluria && !fermo) { let rotta = m.fondo > .7 && f.fronte > .5 && Math.abs(f.o.pv[0]) < .05; for (let i = Math.round(Q * .4); i < Q && !rotta; i++) { const a = V[i - 2], b = V[i - 1], e = V[i], u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [e[0] - b[0], e[1] - b[1], e[2] - b[2]]; rotta = !T.riccio && T.passo > .08 && pun(u, v) < .72 * Math.hypot(...u) * Math.hypot(...v) || Math.hypot(...v) > f.lungo / Q * 1.8 } if (rotta || V.some((a, i) => i > Q / 2 && Math.abs(a[0]) > (T.riccio ? .150 : .122) + .012 * tw_ && a[2] < C[2] - .03)) continue }
       // il nastro
-      const v0 = pos.length / 3, col = m.col[Math.floor(r() * m.col.length)], fine = fra(.86, 1), ro = (r() + r() - 1) * .5, cr = Math.cos(ro), sr = Math.sin(ro), tw = r(), prof = f.prof ?? lim(m.fondo + .5 * (f.st - m.alto[0]) / (m.alto[1] - m.alto[0])); let prima = null, posto = 0; const poca = T.poca, largo_ = poca ? SPESSE(m, f, T) : 1, ogni = poca && !m.peluria ? (T.riccio ? 1.22 : f.intreccio ? 1.45 : 1.6) : 1, nodi = Math.max(3, Math.round((Q - 1) / ogni) + 1)
+      const v0 = pos.length / 3, col = m.col[Math.floor(r() * m.col.length)], fine = fra(.86, 1), ro = (r() + r() - 1) * .5, cr = Math.cos(ro), sr = Math.sin(ro), tw = r(), prof = f.prof ?? lim(m.fondo + .5 * (f.st - m.alto[0]) / (m.alto[1] - m.alto[0])); let prima = null, posto = 0; const poca = T.poca, largo_ = poca ? SPESSE(m, f, T) : 1, ogni = poca && !m.peluria ? (T.riccio ? 1.4 : f.intreccio ? 1.45 : 1.6) : 1, nodi = Math.max(3, Math.round((Q - 1) / ogni) + 1)
       if (poca && k * .6180339887 % 1 >= TIENE(m, f, T)) continue
-      if (T.fili) { const pt = [], no = []; for (; posto < nodi; posto++) { const i = Math.round(posto * (Q - 1) / (nodi - 1)); pt.push(V[i]); no.push(f.N[i]) } T.fili({ pt, no, largo: (t) => f.largo * largo_ * (1 - (f.intreccio ? .1 : .62) * t * t) * Math.min(1, .28 + t * f.lungo / .026) * .5, tinta, prof, peluria: m.peluria, legata: f.legata || f.intreccio, lungo: f.lungo }); conto++; continue } // la vuole chioma-cucita.js: stesse ciocche, ma cucite nel corpo
+      if (T.fili) { const pt = [], no = []; for (; posto < nodi; posto++) { const i = Math.round(posto * (Q - 1) / (nodi - 1)); pt.push(V[i]); no.push(f.N[i]) } T.fili({ pt, no, largo: (t) => f.largo * largo_ * (T.riccio && !m.peluria ? .72 : 1) * (1 - (f.intreccio ? .1 : .62) * t * t) * Math.min(1, .28 + t * f.lungo / .026) * .5, tinta, prof, peluria: m.peluria, legata: f.legata || f.intreccio, lungo: f.lungo }); conto++; continue } // la vuole chioma-cucita.js: stesse ciocche, ma cucite nel corpo
       for (; posto < nodi; posto++) { const i = Math.round(posto * (Q - 1) / (nodi - 1)), t = i / (Q - 1), a = V[Math.max(0, i - 1)], b = V[Math.min(Q - 1, i + 1)], d = uni([b[0] - a[0], b[1] - a[1], b[2] - a[2]]); let bi = uni(cro(d, f.N[i])); let n = cro(bi, d); { const q = bi.map((x, e) => x * cr + n[e] * sr); n = n.map((x, e) => x * cr - bi[e] * sr); bi = q } if (prima && pun(prima, bi) < 0) { bi = bi.map((x) => -x) } prima = bi
         const wd = f.largo * largo_ * (1 - (f.intreccio ? .1 : .62) * t * t) * Math.min(1, .28 + t * f.lungo / .026) * .5, giu = 1 - S(C[1] - .26, C[1] - .11, V[i][1])
         for (const l of [-1, 1]) { pos.push(V[i][0] + bi[0] * wd * l, V[i][1] + bi[1] * wd * l, V[i][2] + bi[2] * wd * l); const q = uni([n[0] + bi[0] * .55 * l, n[1] + bi[1] * .55 * l, n[2] + bi[2] * .55 * l]); nor.push(...q); tan.push(...d); uv.push(col / 4 + (l > 0 ? .244 : .006), t * fine); ext.push(t, tw, tinta, prof); op.push(giu, f.coda ? 1 : lim(t * f.lungo / (f.sfuma ?? .011))) }

@@ -8,7 +8,7 @@ import { TINTE } from './visi-forme.js'
 import { anniDi, corpoDi } from './anni-bambini.js'
 import { corporatura } from './figure-forme.js'
 import { BARBE, CHIOME, GRANDI, stempioDi } from './capelli.js'
-import { DONNE_PRIMA, dirndlPrima, TAGLI_PRIMA, VISO_PRIMA, VISI_DONNE_PRIMA, taglioDi, colCappuccio, tinteChioma, misureChioma } from './scelta-chioma.js'
+import { DONNE_PRIMA, naturale, dirndlPrima, TAGLI_PRIMA, VISO_PRIMA, VISI_DONNE_PRIMA, taglioDi, colCappuccio, tinteChioma, misureChioma } from './scelta-chioma.js'
 import { RASATURA, scegliBarba } from './barbe.js'
 export function dado(seme) { let a = seme * 2654435761 >>> 0; const r = () => { a = a + 0x6d2b79f5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 }; r.fra = (x, y) => x + (y - x) * r(); r.uno = (l) => l[Math.min(l.length - 1, r() * l.length | 0)]; r.si = (p) => r() < p; return r }
 const PELLI = [0xd1a58c, 0xc99a82, 0xc29077, 0xd8b09a, 0xbd8c72, 0xb0806a, 0x8e6450, 0x63402e, 0xcfa590], CAPELLI = [0x2a1a10, 0x3d2616, 0x573820, 0x7a5430, 0x917551, 0xb29b76, 0x15100c, 0x6e3318, 0x8f8a84], IRIDI = [0x5a7f9a, 0x4b6b52, 0x5b3d22, 0x7a5a34, 0x3a2616, 0x6f8c8e]
@@ -105,6 +105,7 @@ export function vesti(tipo, seme, senza = {}) {
   { const m = tipo === 'maestro' ? 'maestro' : marcaPer(capi.some((c) => c.n === 'piumino') ? 'piumino' : 'giacca', seme * 7 + TIPI.indexOf(tipo)); num.push([P.viso + 4, (POSTI_ATLANTE.indexOf(m) + 1) / 255, (tipo === 'maestro' ? 3 : seme % 3 ? 0 : capi.some((c) => c.n === 'cappuccio') ? 2 : 1) / 255, seme * .618 % 1, 0]) } // la marca sul giaccone
   rifinisciVestito({ tipo, seme, capi, num, tinte }, P, D)
   if (senza.abito) for (const q of capi) { if (q.n === 'maglione') q.da = 9; if (q.n === 'dirndl') q.taglia = 1.018 } // chi serve al banco ha l'abito cucito a parte (abito-oste.js), a ogni distanza: sotto, da qualche metro, spuntava questo
+  if (DONNE_PRIMA && donna && !bimbo) for (const q of tinte) if (q[0] >= P.capelli && q[0] < P.capelli + 4 && q[1] !== undefined) q[1] = naturale(q[1])
   return { pettine: chioma ? { posto: P.capelli, disegno: D.ciocche, testa, seme: taglio6, ...misure } : null, lana, tipo, seme, capi, forma, scala, tinte, num, bambino: bimbo, donna, eta, cappello, casco, chioma, nudo }
 }
 /** La stessa persona quando il cappello o il casco non c'è più: i capelli che aveva sotto, un po' schiacciati, e le orecchie libere. */

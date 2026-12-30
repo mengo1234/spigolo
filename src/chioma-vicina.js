@@ -3,8 +3,8 @@
 import * as THREE from 'three'
 import * as K from './persone-corpo.js'
 import { chiomaPronta, LATO } from './chioma-donna.js'
+import { lineare, naturale } from './scelta-chioma.js'
 
-const lineare = (h) => [h >> 16, h >> 8 & 255, h & 255].map((x) => { x /= 255; return x < .04045 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4 })
 let trama = null, mat = null, buio = null
 const caricaTrama = () => trama ??= new THREE.TextureLoader().loadAsync(K.cartella() + 'teste/ciocche.png').then((t) => { t.flipY = false; t.anisotropy = 8; t.colorSpace = THREE.NoColorSpace; return t })
 const VERT = () => /* glsl */`
@@ -49,7 +49,7 @@ void Mia(const in IncidentLight directLight, const in vec3 geometryPosition, con
   buio.onBeforeCompile = (s) => { vert(s, false); s.vertexShader = s.vertexShader.replace('#include <beginnormal_vertex>', ''); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + COPRE).replace('#include <map_fragment>', 'if (vU.x > .5 || copre(texture2D(ciocche, vU)) < .5) discard; // i pochi fili di sopra non fanno ombra: sul viso sembravano graffi') }
 }
 /** I colori della persona: scuro alla radice e in fondo, chiaro sulle punte e sulle mèches. */
-export function tinteDi(spec) { const T = (n) => spec.tinte.find((t) => t[0] === K.POSTO.capelli + n)?.[1], calda = (v) => { const [r, g, b] = v, k = Math.max(1, .030 / Math.max(r, 1e-4)), c = [r * k, Math.min(g * k, r * k * .60), b * k]; return [c[0], Math.max(c[1], c[0] * .40), Math.min(Math.max(c[2], c[0] * .24), c[1] * .75)] } /* un biondo non è mai verde, un moro non è mai nero pieno */, a = calda(lineare(T(0) ?? 0x4a3322)), m = calda(lineare(T(2) ?? T(0) ?? 0x6a4a30)); return { scuro: a.map((x) => x * .42), chiaro: a.map((x, i) => Math.min(.75, (x * 1.5 + m[i] * .6))) } }
+export function tinteDi(spec) { const T = (n) => spec.tinte.find((t) => t[0] === K.POSTO.capelli + n)?.[1], a = lineare(naturale(T(0) ?? 0x4a3322)), m = lineare(naturale(T(2) ?? T(0) ?? 0x6a4a30)); return { scuro: a.map((x) => x * .48), chiaro: a.map((x, i) => Math.min(.75, x * 1.85 + m[i] * .22)) } }
 /** File e materiale: una volta sola per tutti. */
 export const preparaChiome = () => caricaTrama().then((t) => { if (!mat) materiale(t); return true })
 export class ChiomaVicina {
