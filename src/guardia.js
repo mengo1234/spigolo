@@ -75,6 +75,10 @@ export class Guardia {
     this.saltati = this.mancano = this.nuovi = 0
     this.ripresa = true
   }
+  /** Manca ancora qualcosa di chi gioca, o il materiale m (la neve)? Il resto può comparire dopo, questi no. */
+  manca(m) { return [this.fila, this.corso].some((L) => L.some((q) => q.m === m || q.o.material === m || this.miei(q.o))) }
+  /** Il sipario ha finito il suo conto: resta giù ancora un po' se manca chi conta, ma mai oltre 45 s di quadri disegnati (a scheda nascosta il tempo non passa). Poi si gioca lo stesso. */
+  trattiene(m, ms) { this.chiuso = (this.chiuso ?? 0) + Math.min(Math.max(ms, 0), 10000); return this.chiuso < 45000 && this.manca(m) }
   get libera() { return !this.persa && !this.fila.length && !this.corso.length && !(this.piano && this.saltati) }
   /**
    * Sull'iPhone, dietro al sipario: un programma pronto costa ancora molto al primo disegno, e tutti insieme tenevano ferma la scheda per decine di secondi, finché il telefono non la staccava.

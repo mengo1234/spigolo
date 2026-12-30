@@ -1,0 +1,37 @@
+// node prove/krampus-attacco.mjs [case …] — le case dei Krampus toccano terra e la neve sui tetti è fatta come si deve. Si misura sui triangoli veri, a raggi:
+// lungo tutto il perimetro il muro o lo zoccolo scende senza buchi fin sotto la neve; pali, ruote e ceppi toccano; sul colmo la neve è meno di metà che a mezza falda, e alla gronda sporge e si piega in giù.
+import { Cantiere, materiali } from '../src/edile.js'
+import { tinte } from '../src/krampus-cose.js'
+import { pezzi } from '../src/krampus-officina.js'
+import { POSTI, nelMondo, versoLocale } from '../src/krampus-posti.js'
+import { contorno, cerchio } from '../src/krampus-tetti.js'
+import { STRATI } from '../src/disegni-misure.js'
+import { montagna } from './montagna.mjs'
+const { mondo: W } = montagna(), alt = (x, z) => W.altezza(x, z), T = tinte(materiali()), L = pezzi(alt), chiesti = process.argv.slice(2); let male = 0
+const vero = (ok, ...t) => { if (!ok) male++; console.log(ok ? 'ok ' : 'NO ', ...t) }, mezzo = (a) => a.slice().sort((x, y) => x - y)[a.length >> 1]
+/** Il primo triangolo di `v` (9 numeri l'uno) che il raggio incontra, in metri; Infinity se nessuno. */
+const raggio = (v, o, d, lungo) => { let t0 = Infinity; for (let i = 0; i < v.length; i += 9) {
+  const ax = v[i + 3] - v[i], ay = v[i + 4] - v[i + 1], az = v[i + 5] - v[i + 2], bx = v[i + 6] - v[i], by = v[i + 7] - v[i + 1], bz = v[i + 8] - v[i + 2], px = d[1] * bz - d[2] * by, py = d[2] * bx - d[0] * bz, pz = d[0] * by - d[1] * bx, k = ax * px + ay * py + az * pz; if (Math.abs(k) < 1e-12) continue
+  const x = o[0] - v[i], y = o[1] - v[i + 1], z = o[2] - v[i + 2], u = (x * px + y * py + z * pz) / k; if (u < 0 || u > 1) continue; const qx = y * az - z * ay, qy = z * ax - x * az, qz = x * ay - y * ax, w = (d[0] * qx + d[1] * qy + d[2] * qz) / k; if (w < 0 || u + w > 1) continue; const t = (bx * qx + by * qy + bz * qz) / k; if (t > 0 && t < t0 && t < lungo) t0 = t } return t0 }
+const casella = 0.3, chiave = (x, z) => Math.floor(x / casella) * 4096 + Math.floor(z / casella)
+const SOSPESE = { palafitta: (c) => { const X = c.w / 2, Z = c.d / 2; return [[-X, Z], [X, Z], [-X, -Z], [X, -Z], [-X, -Z - 1.7], [X, -Z - 1.7]].map(([x, z]) => [x * 1.12, z * 1.06, 0.2]) }, carro: (c) => [-1, 1].flatMap((a) => [-1, 1].map((b) => [a * (c.w / 2 - 0.95), b * (c.d / 2 + 0.2), 0.12])), vagoncino: (c) => [-1, 0, 1].flatMap((a) => [-1, 1].map((b) => [a * (c.w / 2 - 0.6), b * (c.d / 2 - 0.3), 0.45])) }
+for (const c of [...POSTI.capanne, ...POSTI.altre.filter((q) => q.id === 'bottega' || q.id === 'tenda')]) {
+  if (chiesti.length && !chiesti.includes(c.id)) continue
+  const p = L.find((q) => q.id === c.id), C = new Cantiere(); p.fa(C, T); const suolo = (a, b) => { const q = nelMondo(p, a, b); return alt(q.x, q.z) - p.y }, bassi = new Map(), neve = []; let punti = 0
+  for (const F of C.maglie.values()) for (let i = 0; i < F.n; i += 39) { const t = [0, 1, 2].flatMap((k) => [F.v[i + k * 13], F.v[i + k * 13 + 1], F.v[i + k * 13 + 2]]); if (F.strato === STRATI.neve) { if (F.g !== 1) neve.push(...t); continue } if (F.tipo !== 'muratura' || F.g === 1 || Math.min(t[1], t[4], t[7]) > 0.3) continue; const x = [t[0], t[3], t[6]], z = [t[2], t[5], t[8]]; punti++; for (let a = Math.floor(Math.min(...x) / casella); a <= Math.floor(Math.max(...x) / casella); a++) for (let b = Math.floor(Math.min(...z) / casella); b <= Math.floor(Math.max(...z) / casella); b++) { const k = a * 4096 + b; let q = bassi.get(k); if (!q) bassi.set(k, (q = [])); q.push(...t) } }
+  const vicini = (x, z, nx, nz) => { const S = new Set(); for (let e = -0.3; e <= 0.5; e += 0.1) S.add(chiave(x + nx * e, z + nz * e)); return [...S].flatMap((k) => bassi.get(k) ?? []) }
+  if (SOSPESE[c.id]) { const alti = SOSPESE[c.id](c).map(([x, z, r]) => { let y = 9; for (const q of bassi.values()) for (let i = 0; i < q.length; i += 3) if (Math.hypot(q[i] - x, q[i + 2] - z) < r && q[i + 1] < y) y = q[i + 1]; return y - suolo(x, z) }); vero(Math.max(...alti) <= 0, `${c.id}: ${alti.length} appoggi, il più alto sta a ${Math.max(...alti).toFixed(2)} m dalla neve`) } else {
+    const O = c.w && !c.tonda ? contorno(c.w + 0.05, c.d + 0.05) : cerchio(c.tonda ? c.w / 2 - 0.05 : 2.72); let peggio = -9, dove = null, salto = 0; const n = Math.ceil(O.L / 0.12)
+    for (let k = 0; k < n; k++) { const [x, z, nx, nz] = O.a((k + 0.5) * O.L / n), s = suolo(x + nx * 0.08, z + nz * 0.08); if (!c.w && nz > 0.9) continue /* l'ingresso della tenda */; const v = vicini(x, z, nx, nz).concat(c.w ? [] : neve); let y = 0; for (; y > s - 0.04; y -= 0.03) if (raggio(v, [x + nx * 0.5, y, z + nz * 0.5], [-nx, 0, -nz], 0.75) === Infinity && y < -0.09) break; const d = y - s; salto = Math.max(salto, -s); if (d > peggio) { peggio = d; dove = [x.toFixed(1), z.toFixed(1)] } }
+    vero(peggio <= 0, `${c.id}: ${n} punti del perimetro, vuoto sotto fino a ${salto.toFixed(2)} m, il piede più alto a ${peggio.toFixed(2)} m dalla neve`, peggio > 0 ? dove : '') }
+  for (const [k, m] of (C.manti ?? []).entries()) {
+    const E = m.M.elements, mondo = (q, w = 1) => [0, 1, 2].map((i) => E[i] * q[0] + E[4 + i] * q[1] + E[8 + i] * q[2] + E[12 + i] * w), colmo = [], meta = [], fuori = [], cala = [], nudo = m.tratti.filter((q) => q[1] < 0.9).length / m.tratti.length, buono = (s) => m.tratti.reduce((a, q) => (Math.abs(q[0] - s) < Math.abs(a[0] - s) ? q : a))[1] > 0.985
+    const spesso = (s, t) => { const a = m.P(s, t, 0); if (m.fori.some((f) => Math.hypot(a[0] - f.x, a[2] - f.z) < (f.r ?? 0.1) + 0.5)) return null; const b = m.P(s, t, 1), l = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]), d = a.map((x, i) => (x - b[i]) / l), h = raggio(neve, mondo(a.map((x, i) => x - d[i] * 0.9)), mondo(d, 0), 1.0); return h === Infinity ? 0 : 0.9 - h }
+    for (let i = 0; i < 24; i++) { const s = 0.12 + 0.76 * (i + 0.5) / 24; if (!buono(s)) continue; const a = spesso(s, (m.libero ? 0.09 : 0.02) / m.G), b = spesso(s, 0.55); if (a !== null) colmo.push(a); if (b !== null) meta.push(b)
+      if (m.gronda) { const A = m.P(s, 1, 0), B = m.P(s, 0.97, 0), l = Math.hypot(A[0] - B[0], A[2] - B[2]), dx = (A[0] - B[0]) / l, dz = (A[2] - B[2]) / l; let e = 0, giu = 0; for (let q = 0.02; q < 0.5; q += 0.01) { const o = mondo([A[0] + dx * q, A[1] - 1, A[2] + dz * q]), h = raggio(neve, o, [0, 1, 0], 1.6); if (h === Infinity) break; e = q; giu = h - 1 - q * (A[1] - B[1]) / l } fuori.push(e); cala.push(giu) } }
+    const a = mezzo(colmo), b = mezzo(meta), su = Math.max(...meta), giu = Math.min(...meta), f = m.gronda ? mezzo(fuori) : 0, bene = a < b / 2 && a > 0.03 && a < 0.13 && b > 0.17 && b < 0.45 && su - giu > 0.03 && (!m.gronda || (f >= 0.10 && f <= 0.25))
+    vero(bene, `   ${c.id} falda ${k + 1}: colmo ${(a * 100).toFixed(0)} cm, mezza falda ${(b * 100).toFixed(0)} (da ${(giu * 100).toFixed(0)} a ${(su * 100).toFixed(0)})${m.gronda ? `, sporge ${(f * 100).toFixed(0)} cm` : ', senza gronda'}, scivolata per il ${(nudo * 100).toFixed(0)}%`) }
+  // i ganci: davanti alla porta non c'è niente
+  for (const q of POSTI.armi.filter((a) => a.capanna === c.id)) { const [x, z] = versoLocale(c, q.x, q.z); let ci = 0; for (const F of C.maglie.values()) for (let i = 0; i < F.n; i += 13) if (Math.abs(F.v[i] - x) < 0.13 && Math.abs(F.v[i + 1] - q.alto) < 0.08 && F.v[i + 2] - z > 0.08 && F.v[i + 2] - z < 0.30) ci++; if (ci < 40) vero(false, `   ${c.id}: manca il gancio di ${q.di}`) }
+}
+console.log(male ? male + ' da rifare' : 'tutto bene'); process.exit(male ? 1 : 0)

@@ -73,7 +73,7 @@ export class DietroIMonti {
  *  hanno le istanze nella geometria, le bandiere e le funi si muovono nel programma) i vertici da soli non dicono dove finisce la cosa, e vale la palla intera. */
 const CIME = new WeakMap()
 export function cimaDi(g, e) {
-  const s = g.boundingSphere, c = s.center; let q = CIME.get(g); if (!q || q.r !== s.radius || q.x !== c.x || q.y !== c.y || q.z !== c.z) { // palla cambiata: i vertici sono altri
+  const s = g.boundingSphere, c = s.center; let q = CIME.get(g); if (!q || !g.boundingBox /* buttata via con la palla, che rifatta può venire uguale */ || q.r !== s.radius || q.x !== c.x || q.y !== c.y || q.z !== c.z) { // palla cambiata: i vertici sono altri
     if (q || !g.boundingBox) g.computeBoundingBox(); const { min: a, max: b } = g.boundingBox, mezza = Math.hypot(b.x - a.x, b.y - a.y, b.z - a.z) / 2
     CIME.set(g, q = { r: s.radius, x: c.x, y: c.y, z: c.z, si: !g.isInstancedBufferGeometry && Math.hypot(c.x - (a.x + b.x) / 2, c.y - (a.y + b.y) / 2, c.z - (a.z + b.z) / 2) + s.radius <= mezza * 1.001 + 0.01 })
   }
