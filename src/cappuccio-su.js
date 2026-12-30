@@ -39,9 +39,9 @@ vec3 dove(float s, float t, vec3 giu, float su, vec3 a) {
   vec2 g = giu.yz - vec2(1.540, .016), h = a.yz - vec2(1.540, .016); float fg = atan(g.x, g.y), fh = atan(h.x, h.y); if (fg < .5) fg += 6.28318; if (fh < -.6) fh += 6.28318;
   float rg = length(g), rh = length(h), orlo = mix(smoothstep(0., .035, s) * smoothstep(1., .965, s), 1., smoothstep(.1, .6, su)) * smoothstep(1., .92, t);
   float f = mix(fg, fh, k), r = mix(rg, rh, k) + .030 * sin(3.14159 * k) * (1. - t); // a metà strada la stoffa si gonfia
-  vec3 p = vec3(mix(giu.x, a.x, k), 1.540 + r * sin(f), .016 + r * cos(f)); return mix(giu, p, orlo); }
+  vec3 p = vec3(mix(giu.x, a.x, k), 1.540 + r * sin(f), .016 + r * cos(f)); return mix(giu, mix(mix(giu, a, k), p, smoothstep(.02, .16, min(s, 1. - s))), orlo); } // le punte vanno dritte al loro posto: girando attorno al mento la tela si strapperebbe
 void copre(inout vec4 p, inout vec3 n, inout vec4 a, inout vec4 b, inout vec4 c) {
-  int y = int(chi.y + .5); vec4 K = texelFetch(ossaT, ivec2(${CASELLA}, y), 0); vPortato = chi.x > 63.5 ? 1. : 0.; float portato = floor(K.w + .01), alto = (K.w - portato) * .08; vCopre = vec4(K.xy, alto, portato); vEsce = K.x > .5 ? esce(p.xyz, alto) : -1.;
+  int y = int(chi.y + .5); vec4 K = texelFetch(ossaT, ivec2(${CASELLA}, y), 0); vPortato = chi.x > 63.5 ? 1. : 0.; float portato = floor(K.w + .01), alto = (K.w - portato) * .08; vCopre = vec4(K.xy, alto, portato); vEsce = K.x > .45 ? esce(p.xyz, alto) : -1.;
   if (chi.x > 44.5 && chi.x < 49.5) {
     if (dot(a, a) < 1e-9) return; // figura spenta: resta tutta in un punto
     vCopre.z = K.x; if (K.x < .002) return;
@@ -99,7 +99,7 @@ void copreVia(int strato, int tipo) {
     float ax = abs(vRest.x), lm = (ax - .21) * .695 - (vRest.y - 1.428) * .703, pd = (ax - .21) * .703 + (vRest.y - 1.428) * .695; bool br = lm > .015 && pd > -.115;
     if ((br ? lm < .46 : vRest.y > .90 && (vRest.y < 1.425 || ax > .105 && vRest.y < 1.53)) && coperto(vRest, vCopre.y) > mix(.035, -.02, step(.995, vCopre.y))) discard; }
   // quello che uscirebbe dalla tela (ricci, pompon, ciuffi, trecce raccolte) resta dentro: si taglia alla distanza vera della stoffa in quella direzione
-  if (vEsce > 0. && vCopre.x > .70 && (tipo == 20 || vChi.x > float(${CAPPELLO}) - .5 && vChi.x < float(${CAPPELLO}) + 4.5) && vRest.y > 1.50) discard;
+  if (vEsce > max(0., .70 - vCopre.x) * .15 && vCopre.x > .45 && (tipo == 20 || vChi.x > float(${CAPPELLO}) - .5 && vChi.x < float(${CAPPELLO}) + 4.5) && vRest.y > 1.50) discard;
   // sotto il cappuccio alzato i capelli dietro non si vedono: tolti, non bucano la tela
   if (vCopre.x > .82 && tipo == 20 && vChi.x < 9.5 && vRest.z < mix(.062, .030, smoothstep(1.66, 1.74, vRest.y)) + .060 * smoothstep(1.765, 1.80, vRest.y) && vRest.y > 1.40) discard;
 }`

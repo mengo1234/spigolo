@@ -12,11 +12,25 @@ const pende = (P, quanto) => { const W = M + 1, G = new Float64Array(P.length), 
     for (let h = 0; h < H.length - 1; h++) for (let j = H[h] + 1; j < H[h + 1]; j++) { const [a, b] = [F[H[h]], F[H[h + 1]]], u = Math.min(1, Math.max(0, (F[j][0] - a[0]) / (b[0] - a[0] || 1e-9))); G[j * W + i] = Math.max(0, a[1] + (b[1] - a[1]) * u - F[j][1]) } }
   for (let g = 0; g < 6; g++) { const R = G.slice(); for (let j = 1; j < N; j++) for (let i = 1; i < M; i++) { const k = j * W + i; G[k] = Math.max(R[k] * .5, (R[k] * 2 + R[k - 1] + R[k + 1] + R[k - W] + R[k + W]) / 6) } }
   return P.map((p, k) => { const e = G[k] * quanto / (D(p) || 1); return [p[0] * (1 + e), p[1], p[2] + (p[2] + .01) * e] }) }
-const alzati = (nome) => ['nuda', 'papalina', 'casco'].map((t) => { if (!existsSync(DA + `s-${nome}-${t}.f32`)) return ''; const A = stira(pende(griglia(`s-${nome}-${t}.f32`), .8), M, N, 5), o = new Int16Array(A.length * 3); A.forEach((p, k) => { o[k * 3] = Math.round(p[0] * 1e5); o[k * 3 + 1] = Math.round((p[1] - 1.60) * 1e5); o[k * 3 + 2] = Math.round((p[2] + .10) * 1e5) }); return Buffer.from(o.buffer).toString('base64') })
+// alzato, la caduta lasciava i lembi davanti sparsi sulle spalle e la cima a spigolo: i lembi si chiudono attorno al colletto, la cima torna tonda, le pieghe si diradano. Tutto sfuma: nessuno strappo
+const liscio = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }
+const avvolgi = (A, nome) => { const W = M + 1, gonfio = nome === 'piumino' ? .010 : nome === 'giaccone' ? .004 : 0; let P = A.map((p) => [...p])
+  P = P.map((p, k) => { const i = k % W, m = A[k - i + M - i]; return [p[0] * .7 - m[0] * .3, p[1] * .7 + m[1] * .3, p[2] * .7 + m[2] * .3] })
+  for (const c of [0, M]) { const v = c ? 1 : -1, f = P[N * W + c], a1 = Math.atan2(Math.abs(f[0]), f[2] + .02), r1 = Math.hypot(f[0], f[2] + .02), sposta = []
+    for (let j = 0; j <= N; j++) { const u = j / N, p = P[j * W + c], an = .62 + (a1 - .62) * (u * .75 + u * u * .25), r = .114 + gonfio + (r1 - .114 - gonfio) * liscio(.55, 1, u); sposta.push([v * r * Math.sin(an) - p[0], (1.519 + gonfio * .6) * (1 - liscio(.45, 1, u)) + f[1] * liscio(.45, 1, u) - p[1], -.02 + r * Math.cos(an) - p[2]]) }
+    for (let j = 0; j <= N; j++) for (let i = 0; i <= M; i++) { const w = liscio(19, 0, Math.abs(i - c)) * liscio(1.72, 1.54, P[j * W + i][1]); if (w) for (let a = 0; a < 3; a++) P[j * W + i][a] += sposta[j][a] * w } }
+  // la cima: mai più larga di un'ellisse
+  const alto = Math.max(...P.map((p) => p[1])) + .004, largo = Math.max(...P.filter((p) => Math.abs(p[1] - 1.67) < .02).map((p) => Math.abs(p[0])))
+  P = P.map(([x, y, z]) => { if (y < 1.66) return [x, y, z]; const e = largo * Math.sqrt(Math.max(.02, 1 - ((y - 1.66) / (alto - 1.66)) ** 2)) * 1.05, h = Math.abs(x), q = h / e; return [Math.sign(x) * (q < .8 ? h : e * (.8 + .2 * Math.tanh((q - .8) / .2))), y, z] })
+  for (let g = 0; g < 14; g++) { const V = P.map((p) => [...p]); for (let j = 0; j < N; j++) for (let i = 1; i < M; i++) { const k = j * W + i, w = .5 * liscio(0, 5, N - j); for (let a = 0; a < 3; a++) P[k][a] += w * ((V[k - 1][a] + V[k + 1][a]) / 2 - V[k][a]) } }
+  return P }
+const alzati = (nome) => ['nuda', 'papalina', 'casco'].map((t) => { if (!existsSync(DA + `s-${nome}-${t}.f32`)) return ''; const A = stira(avvolgi(pende(griglia(`s-${nome}-${t}.f32`), .8), nome), M, N, 3), o = new Int16Array(A.length * 3); A.forEach((p, k) => { o[k * 3] = Math.round(p[0] * 1e5); o[k * 3 + 1] = Math.round((p[1] - 1.60) * 1e5); o[k * 3 + 2] = Math.round((p[2] + .10) * 1e5) }); return Buffer.from(o.buffer).toString('base64') })
 // le punte dell'orlo finivano fuori dalle spalle, a mezz'aria: si raccolgono verso il collo, salendo di quanto sale la spalla. È una deformazione liscia: non crea incroci
 const raccogli = (P) => P.map(([x, y, z]) => { const A = .125, h = Math.abs(x), e = Math.max(0, h - A), k = e - e * .42 - Math.min(e, .02) * .3, via = Math.max(0, k), t = Math.min(1, Math.max(0, (z + .17) / .09)); return [Math.sign(x) * (h - via), y + via * .32 * t * t * (3 - 2 * t), z] })
+// l'orlo cade in una curva sola: senza i cornetti dove l'ala si piega
+const spiana = (P) => { for (let g = 0; g < 40; g++) { const V = P.map((p) => [...p]); for (let j = 0; j < 8; j++) for (let i = 1; i < M; i++) { const k = j * (M + 1) + i, w = .5 * liscio(8, 1, j); for (let a = 0; a < 3; a++) P[k][a] += w * ((V[k - 1][a] + V[k + 1][a]) / 2 - V[k][a]) } } return P }
 async function una(nome) {
-  const { guscio } = await import('../../../src/cappuccio-giacca.js'), T = griglia(`f-${nome}.t32`), X = raccogli(griglia(`f-${nome}.f32`)), esce = [], note = []
+  const { guscio } = await import('../../../src/cappuccio-giacca.js'), T = griglia(`f-${nome}.t32`), X = spiana(raccogli(griglia(`f-${nome}.f32`))), esce = [], note = []
   let base = pulisci(stira(X, M, N, 2), M, N, LUCE[nome], T).P
   for (const c of [0, M]) { // negli angoli dove la cucitura gira la tela si accartoccia dentro al colletto: quel lembo si tende fra i suoi bordi, sfumando
     const R = +(process.env.LEMBO ?? 9), W = M + 1; for (let g = 0; g < 80; g++) { const V = base.map((p) => [...p]); for (let j = N - R; j < N; j++) for (let i = 1; i < M; i++) { const l = Math.hypot(i - c, j - N) / R; if (l >= 1) continue; const k = j * W + i, w = .6 * Math.min(1, (1 - l) * 2.5); for (let a = 0; a < 3; a++) base[k][a] += w * ((V[k - 1][a] + V[k + 1][a] + V[k - W][a] + V[k + W][a]) / 4 - V[k][a]) } }
