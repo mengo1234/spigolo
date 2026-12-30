@@ -1,5 +1,6 @@
 // Guarda una chioma col solo processore, in pochi secondi: serve a correggere la forma. Il giudizio si dà sulle foto da studio. node strumenti/vedi-chioma.mjs <trama.rgba> <uscita.ppm> <taglio> <tipo> <seme> [angoli]
 import { readFile, writeFile } from 'node:fs/promises'
+globalThis.DONNE_NUOVE = 1
 globalThis.fetch = async (u) => { const b = await readFile('public/' + String(u).replace(/^\//, '')); return { ok: true, json: async () => JSON.parse(b), arrayBuffer: async () => b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) } }
 const [tr, esce, nome, tipo, seme, ang = '0,40,90,180'] = process.argv.slice(2), K = await import('../src/persone-corpo.js'), { vesti } = await import('../src/persone-guardaroba.js'), { caricaForme, cuciViso } = await import('../src/visi-cuce.js'), { cresce, taglioDonna } = await import('../src/chioma-donna.js')
 await K.carica(); const F = await caricaForme(), fino = (g) => { let r; do r = g.next(); while (!r.done); return r.value }, T = await readFile(tr)

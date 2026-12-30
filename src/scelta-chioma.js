@@ -14,7 +14,7 @@ const pesca = (P, x) => { let s = 0; for (const k in P) s += P[k]; x *= s; for (
 /** Il taglio di una persona. r: il suo dado. Non torna mai null. */
 export const taglioDi = (r, { bimbo, donna, vecchio, tipo }) => pesca(PESI[tipo === 'dirndl' || tipo === 'cameriera' ? 'dirndl' : bimbo ? donna ? 'bambina' : 'bambino' : donna ? vecchio ? 'anziana' : 'donna' : vecchio ? 'anziano' : 'uomo'], r())
 /** Le donne adulte tengono anche il viso di prima: niente tratti scolpiti e niente testa vera da vicino, finché la regia non dice sì ai visi nuovi. */
-export const VISO_PRIMA = Object.freeze({ comePrima: true, lentiggini: 0, trucco: 0, rosso: 0 }), VISI_DONNE_PRIMA = true
+export const VISO_PRIMA = Object.freeze({ comePrima: true, lentiggini: 0, trucco: 0, rosso: 0 }), VISI_DONNE_PRIMA = !globalThis.DONNE_NUOVE /* lo accendono solo le prove delle donne nuove */
 /** Donne e bambine tengono i tagli di prima (capelli-donne.js) finché quelli nuovi non piacciono. Per passare a quelli nuovi basta metterlo a false. */
 export const DONNE_PRIMA = true, TAGLI_PRIMA = ['ricci', 'lunghi', 'caschetto', 'coda', 'raccolti', 'trecce']
 /** Sotto un cappuccio i lunghi entrerebbero nella stoffa: restano raccolti o al collo. */

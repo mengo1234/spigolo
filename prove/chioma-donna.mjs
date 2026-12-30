@@ -16,4 +16,7 @@ try {
   const castano = { scuro: [.060, .032, .018], chiaro: [.34, .205, .118] }, SEI = [['lunghi', 'sciatrice', 57, castano], ['caschetto', 'piumino', 31], ['coda', 'sciatrice', 12], ['trecce', 'dirndl', 44], ['ricci', 'piumino', 54], ['raccolti', 'sciatrice', 103]], NOMI = { lunghi: 'lungo mosso', caschetto: 'caschetto', coda: 'coda alta', trecce: 'trecce', ricci: 'ricci larghi', raccolti: 'raccolto morbido' }
   for (const [taglio, tipo, seme, tinte] of SEI) { if (che !== 'guarda' && che !== taglio) continue; if (!E.RIFAI && existsSync(join(dove, 'striscia-' + taglio + '.jpg'))) continue
     const lei = { tipo, seme, taglio, ...(tinte ? { tinte } : {}) }; await f('striscia-' + taglio, [[NOMI[taglio] + ', ' + tipo + ' ' + seme, lei, 'sole']], { ombraA: 42, lato: [400, 500], dist: 1.1 }) }
+  // gli stessi tagli tirati, ma cuciti nel corpo: bambine e donne in partita oggi portano questi
+  for (const [taglio, tipo, seme] of [['coda', 'bambina', 3], ['trecce', 'bambina', 11], ['raccolti', 'sciatrice', 103]]) { const n = 'cucita-' + taglio; if (che !== 'guarda' && che !== n) continue; if (!E.RIFAI && existsSync(join(dove, 'striscia-' + n + '.jpg'))) continue
+    await f('striscia-' + n, [[NOMI[taglio] + ' cucito, ' + tipo + ' ' + seme, { tipo, seme, taglio, cucita: 1 }, 'sole']], { ombraA: 42, lato: [400, 500], dist: 1.0 }) }
 } catch (e) { male = 1; console.log('ERR', String(e.stack ?? e).slice(0, 600)) } finally { await b?.close().catch(() => {}); await server.close() } process.exit(male)
