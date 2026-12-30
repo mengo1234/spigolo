@@ -5,10 +5,17 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' ws://127.0.0.1:*; worker-src 'self' blob:">
 <meta name="theme-color" content="#1e2b3f"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
-<title>Spigolo</title>
+<title>Spigolo Sant Racines</title>
 <link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icona.svg" type="image/svg+xml">
-  <script type="module" crossorigin src="./assets/index-BEIDctcS.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-CjsDwQOO.css">
+  <script type="module" crossorigin src="./assets/index-CurlEWEa.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/scultura-CRz43d3i.js">
+  <link rel="modulepreload" crossorigin href="./assets/mascherine-MXH9Fp6f.js">
+  <link rel="modulepreload" crossorigin href="./assets/bevute-BjQ97kd4.js">
+  <link rel="modulepreload" crossorigin href="./assets/gente-pista-DG6ZX74i.js">
+  <link rel="modulepreload" crossorigin href="./assets/cibi-DKSSKkFe.js">
+  <link rel="modulepreload" crossorigin href="./assets/viso-mio-BCxOSAnF.js">
+  <link rel="modulepreload" crossorigin href="./assets/sopravvivi-Cybj4wNa.js">
+  <link rel="stylesheet" crossorigin href="./assets/index-BvKbG4xO.css">
   <link rel="stylesheet" crossorigin href="./assets/latin-700-DAsIe0UO.css">
 </head>
 <body data-schermo="casa">
@@ -75,12 +82,11 @@
 <canvas id="pista" aria-hidden="true"></canvas>
 
 <section id="casa" class="schermo">
-  <div class="neve" aria-hidden="true"></div>
+  <div class="cop" aria-hidden="true"><i class="cop-luogo"></i><i class="cop-neve n-lontana"></i><i class="cop-gente"></i><i class="cop-neve n-media"></i><i class="cop-neve n-vicina"></i></div>
   <button id="impoCasa" aria-label="Impostazioni"><svg class="ico"><use href="#i-ruota"/></svg></button>
   <header class="logo">
-    <svg class="stemma" viewBox="0 0 200 92" aria-hidden="true"><path fill="#fff" stroke="#1e2b3f" stroke-width="5" stroke-linejoin="round" d="M8 86L66 14c3-4 8-4 11 0l23 29 14-18c3-4 8-4 11 0l67 61z"/><path fill="#a9b4c4" d="M22 83l49-61 20 26-13-5-9 10-10-9zM121 33l52 50h-42l-16-21z"/><path fill="none" stroke="#f08a12" stroke-width="7" stroke-linecap="round" d="M71 40c28 10-22 22 6 31s40 2 58 12"/></svg>
-    <h1>Spigolo</h1>
-    <p class="nastro">Racines · Giovo</p>
+    <h1 style="--bordo: 17.6%">Spigolo</h1>
+    <p class="nastro">Sant Racines</p>
   </header>
   <div class="foglio">
     <button id="aperta" class="grande gioca entra"><svg class="ico"><use href="#i-via"/></svg><b>Entra</b></button>
@@ -119,7 +125,6 @@
     <span id="lezN"></span>
   </div>
   <button class="chiudi" data-esci aria-label="Termina"></button>
-  <button id="menu" aria-label="Menu: cartina, scuola sci, impostazioni"><i></i></button>
   <div class="punteggio"><b><svg class="ico"><use href="#i-stella"/></svg><span id="punti">0</span></b><span id="combo"></span></div>
   <div class="piega" id="piegaBox"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2v6l6 5-4 8M9 21h7"/><circle cx="10" cy="3" r="1.500"/></svg><div><i id="piegaI"></i></div><b><span id="piegaN">0</span>°</b></div>
   <div id="avviso" role="status" aria-live="polite"></div>
@@ -130,32 +135,29 @@
     <span class="lato dx">DX</span>
     <div class="binario"><em id="pesoE"></em><i id="pesoI"></i></div>
   </div>
-  <canvas id="minimappa" width="240" height="240" role="button" aria-label="Apri la cartina"></canvas>
+  <canvas id="minimappa" width="240" height="240" role="button" aria-label="Tira fuori il telefono"></canvas>
   <div id="compito" aria-live="polite"></div>
   <div id="nomePista"><div class="meta"><svg class="ico" id="metaF"><use href="#i-freccia"/></svg><svg class="ico"><use id="metaIco" href="#i-sci"/></svg><b id="metaNome"></b><b id="metaM"></b></div><small><i></i><span></span></small></div>
   <button id="salta">Salta la salita <svg class="ico"><use href="#i-via"/></svg></button>
-  <div id="cartina">
-    <div class="mappa"><canvas></canvas><div id="striscia"></div></div>
-    <div id="partenze"></div>
-    <nav class="tasti">
-      <button id="scuola" aria-label="Scuola sci"><svg class="ico"><use href="#i-sci"/></svg><small>Scuola</small></button>
-      <button id="opzScelta" aria-label="Cambia: corpo o levette, sci o snowboard"><svg class="ico"><use href="#i-scelta"/></svg><small>Cambia</small></button>
-      <button id="opzMio" aria-label="Il tuo sciatore: traguardi e armadio"><svg class="ico"><use href="#i-t-casco"/></svg><small>Tu</small></button>
-      <button id="impo" aria-label="Impostazioni: grafica, suono, comandi"><svg class="ico"><use href="#i-ruota"/></svg><small>Opzioni</small></button>
-      <button id="esci" aria-label="Esci: torna alla copertina"><svg class="ico"><use href="#i-casa"/></svg><small>Esci</small></button>
-    </nav>
-    <button id="chiudiCartina" class="grande"><svg class="ico"><use href="#i-via"/></svg>Torna in pista</button>
-  </div>
+  <div id="telefono"></div>
   <div id="pausa">
-    <div class="scheda">
-      <div class="gesto"><svg><use id="pausaIco" href="#i-mani"/></svg></div>
-      <h2>Pausa</h2><p id="pausaT"></p>
+    <div class="pannello">
+      <div class="qui">
+        <div class="cima"><div class="gesto"><svg><use id="pausaIco" href="#i-mani"/></svg></div><h2>Pausa</h2></div><p id="pausaT"></p>
+        <div id="pausaOb"></div>
+        <button id="riprendi"><svg class="ico"><use href="#i-via"/></svg>Riprendi</button>
+      </div>
+      <div class="altro">
+        <div class="voci">
+          <button id="ricomincia" hidden><i><svg class="ico"><use href="#i-gara"/></svg></i>Rifai la gara</button>
+          <button id="pausaScelta"><i><svg class="ico"><use href="#i-scelta"/></svg></i>Sci e comandi</button>
+          <button id="pausaImpo"><i><svg class="ico"><use href="#i-ruota"/></svg></i>Impostazioni</button>
+          <button id="opzMio"><i><svg class="ico"><use href="#i-t-casco"/></svg></i>Tu e l’armadio</button>
+          <button id="scuola"><i><svg class="ico"><use href="#i-sci"/></svg></i>Scuola sci</button>
+        </div>
+        <button id="finisci">Termina</button>
+      </div>
       <div id="legenda"></div>
-      <button class="grande" id="riprendi"><svg class="ico"><use href="#i-via"/></svg>Riprendi</button>
-      <button id="ricomincia" hidden><svg class="ico"><use href="#i-gara"/></svg> Rifai la gara</button>
-      <button id="pausaScelta"><svg class="ico"><use href="#i-scelta"/></svg> Cambia</button>
-      <button id="pausaImpo"><svg class="ico"><use href="#i-ruota"/></svg>Impostazioni</button>
-      <button id="finisci">Termina</button>
     </div>
   </div>
 </section>
@@ -174,11 +176,24 @@
 <div class="coriandoli" id="coriandoli" aria-hidden="true"></div>
 
 <div id="attesa">
-  <div class="neve" aria-hidden="true"></div>
-  <div class="disco-sci" aria-hidden="true"><svg class="ico"><use href="#i-sci"/></svg></div>
-  <b>Spigolo</b><span id="attesaT">Preparo la montagna</span>
-  <div class="puntini" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div class="scorcio bomba" aria-hidden="true"><i class="luogo"></i><i class="figura"></i></div>
+  <div class="scorcio toni" aria-hidden="true"><i class="luogo"></i><i class="figura"></i></div>
+  <div class="scorcio greta" aria-hidden="true"><i class="luogo"></i><i class="figura"></i></div>
+  <div class="scorcio volpe" aria-hidden="true"><i class="luogo"></i><i class="figura"></i></div>
+  <div class="scorcio milo" aria-hidden="true"><i class="luogo"></i><i class="figura"></i></div>
+  <p><b>Spigolo</b><span id="attesaT" role="status">Preparo la montagna</span><i class="gira" aria-hidden="true"></i></p>
 </div>
+<script>/* i quadri del caricamento (src/caricamento.css): ogni volta si comincia da un altro. Il primo si scarica appena la copertina è pronta, gli altri quando servono; sul telefono bastano tre */
+(function () {
+  var A = document.getElementById('attesa'), B = document.body, Q = [].slice.call(A.querySelectorAll('.scorcio')), n = matchMedia('(pointer: coarse)').matches ? 3 : Q.length, via = 0, su = false, fine = 0
+  try { via = (+localStorage.getItem('spigolo-quadro') || 0) % Q.length } catch (e) {}
+  function ordine() { Q.forEach(function (q, i) { var k = (i - via + Q.length) % Q.length; q.className = q.className.replace(/ sc-(apre|segue|salta)/g, '') + (k ? k < n ? ' sc-segue' : ' sc-salta' : ' sc-apre'); q.style.setProperty('--k', k) }); A.style.setProperty('--n', n); A.dataset.n = n }
+  function guarda() {
+    var ora = B.dataset.schermo === 'carica' || B.classList.contains('sipario'); if (ora === su) return; su = ora; clearTimeout(fine)
+    if (su) { A.classList.remove('va'); ordine(); void A.offsetWidth; A.classList.add('va') } else fine = setTimeout(function () { A.classList.remove('va'); via = (via + 1) % Q.length; try { localStorage.setItem('spigolo-quadro', via) } catch (e) {} ordine() }, 700)
+  }
+  ordine(); new MutationObserver(guarda).observe(B, { attributes: true, attributeFilter: ['data-schermo', 'class'] }); addEventListener('load', function () { setTimeout(function () { A.classList.add('pronta') }, 300) })
+})()</script>
 <script>/* chi tocca Entra prima che il gioco sia arrivato non aspetta due volte: main.js riprende da qui */
 document.getElementById('aperta').onclick = function () { window.tocco = true; document.getElementById('attesaT').textContent = 'Un attimo'; document.body.dataset.schermo = 'carica' }</script>
 <script>/* l'ultima volta è caduto entrando: se sul sito c'è una versione più nuova di quella salvata qui, si apre quella */
