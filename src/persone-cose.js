@@ -224,7 +224,7 @@ export class Cose {
     }
     const gruppi = new Map(), T = ADDOSSO[tipo], vicina = vicine[tipo], carica = modelloVicino(tipo)
     const pezzi = banda => T ? T(this.fini[banda]) : !banda && vicina ? vicina() : FORME[tipo === 'giacca1L' ? 'giacca1' : tipo]()
-    const conBanda = function* (banda) { return (T?.piano ? yield* T.piano(this.fini[banda]) : pezzi(banda)).map(q => [q[0], q[1], q[2], q[3], banda]) }.bind(this)
+    const conBanda = function* (banda) { return (T?.piano ? yield* T.piano(this.fini[banda]) : !T && !banda && vicina?.piano ? yield* vicina.piano() : pezzi(banda)).map(q => [q[0], q[1], q[2], q[3], banda]) }.bind(this)
     const parti = []; if (T || vicina) { parti.push(...yield* conBanda(0)); yield; parti.push(...yield* conBanda(1)); yield } else parti.push(...(carica ? yield* conBanda(1) : pezzi()))
     if ((v = this.vasche.get(tipo))) return v // nel frattempo è servita a qualcun altro, che l'ha finita subito
     if (T?.calza) for (const [g, m] of parti) if (!g.attributes.spugna && parti.some(([q, n]) => n === m && q.attributes.spugna)) g.setAttribute('spugna', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 3), 3)) // casco e maschera restano una maglia sola
