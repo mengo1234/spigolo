@@ -11,7 +11,11 @@ export const FATTI = {
 }
 const NOMI = Object.keys(FATTI), num = (v, a, b, se) => (Number.isFinite(v) ? Math.min(b, Math.max(a, v)) : se)
 
-export const chiE = (p) => (p.d?.chi ? '@' + p.d.chi : `${p.gruppo?.nome ?? ''}/${p.seme}/${p.d?.tipo ?? ''}`)
+const NOME = new WeakMap() // il nome si compone una volta sola: si chiede più volte per persona a ogni fotogramma
+export function chiE(p) {
+  const d = p.d, g = p.gruppo?.nome ?? '', t = d?.tipo ?? '', chi = d?.chi; let N = NOME.get(p); if (N && N.chi === chi && N.seme === p.seme && N.t === t && N.g === g) return N.nome
+  NOME.set(p, N = { chi, seme: p.seme, t, g, nome: chi ? '@' + chi : `${g}/${p.seme}/${t}` }); return N.nome
+}
 
 let DEPOSITO = null // { io, salva, nomi }
 /** Una volta sola, quando il salvataggio è stato letto. io: l'oggetto della partita; salva: chi lo scrive; nomi: { leggi(id), scrivi(id, n, perche) } per le persone con un nome (incontri.js), che hanno già la loro memoria. */
