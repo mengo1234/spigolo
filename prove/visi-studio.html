@@ -4,6 +4,7 @@
 import * as THREE from 'three'
 import '../src/scena.js'
 import { luceStudio, SOLE } from '/prove/luce-studio.js'
+import { LUCI as SEI, seiLuci, media } from '/prove/sei-luci.js'
 import * as K from '/src/persone-corpo.js'
 import { Posa } from '/src/persone-ossa.js'
 import { vesti, tinteggia } from '/src/persone-guardaroba.js'
@@ -19,11 +20,12 @@ const A = { r, scena: new THREE.Scene() }; luceStudio(A); const s = A.scena, c =
 Object.assign(A.sole.shadow.camera, { left: -1.2, right: 1.2, top: 1.2, bottom: -1.2 }); A.sole.shadow.camera.updateProjectionMatrix(); A.sole.target.position.set(0, 1.4, 0); A.sole.target.updateMatrixWorld(); A.sole.position.copy(SOLE).multiplyScalar(80).add(A.sole.target.position); A.sole.position.x += 0
 const neve = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.MeshStandardMaterial({ color: 0xe8edf2, roughness: 0.95 })); neve.rotation.x = -Math.PI / 2; neve.receiveShadow = true; s.add(neve)
 await K.carica(); await K.caricaTrame(); const mat = K.materiale(), cose = new Cose(s, 8), M = new THREE.Matrix4(), O = new THREE.Vector3(), X = new THREE.Vector3(), Y = new THREE.Vector3(), Z = new THREE.Vector3(); let g = null, h = null, T = null
+const glabra = (spec, via) => { if (via) spec.capi = spec.capi.filter((c) => !via.includes(c.n)); return spec }
 /** Mette in scena una persona sola. nuda: senza cappello. */
-window.metti = async (tipo, seme, { nuda = true, faccia: f = '', liv = 0, vero = false, ombra = false } = {}) => {
+window.metti = async (tipo, seme, { nuda = true, faccia: f = '', liv = 0, vero = false, ombra = false, glabro = false } = {}) => {
   VV.passoVisi(1, 'ultra'); VV.passoVisi(1, 'ultra'); A.sole.castShadow = true; A.sole.visible = !ombra
   if (g) { s.remove(g.o); g.o.geometry.dispose() } if (h) { cose.nascondi(h); cose.lascia(h); h = null }
-  if (T) { s.remove(T); T = null } const uno = tipo === 'pista' ? (await import('/src/corpi-pista.js')).unoDiPista(seme, (await (await import('/src/folla.js')).folla()).corporatura(seme)) : null, spec = uno?.spec ?? vesti(tipo, seme, nuda ? { cappello: true } : {}), t0 = performance.now(), geo = K.cuci([{ ...spec, riga: 0 }], liv), ms = performance.now() - t0, o = new THREE.Mesh(geo, mat.m); o.customDepthMaterial = mat.d; o.castShadow = o.receiveShadow = true; o.frustumCulled = false; s.add(o); tinteggia(spec, 0)
+  if (T) { s.remove(T); T = null } const uno = tipo === 'pista' ? (await import('/src/corpi-pista.js')).unoDiPista(seme, (await (await import('/src/folla.js')).folla()).corporatura(seme)) : null, spec = uno?.spec ?? glabra(vesti(tipo, seme, nuda ? { cappello: true } : {}), glabro), t0 = performance.now(), geo = K.cuci([{ ...spec, riga: 0 }], liv), ms = performance.now() - t0, o = new THREE.Mesh(geo, mat.m); o.customDepthMaterial = mat.d; o.castShadow = o.receiveShadow = true; o.frustumCulled = false; s.add(o); tinteggia(spec, 0)
   const posa = new Posa(spec.forma, spec.scala), V = { bocca: 0, sorriso: 0.1, occhi: 0, stupore: 0, broncio: 0 }; faccia(V, f, 1); posa.azzera(); posa.viso(V); posa.avanti(); posa.scrivi(0); K.comune.ossaT.value.needsUpdate = true; g = { o, posa, spec }
   if (uno) { T = uno.T; const i = K.INDICE.Head, [su, k] = uno.capo; posa.punto(T.position, i, 0, su + .004, .01 * k - .004); T.quaternion.set(0, 1, 0, 0); s.add(T) } if (!nuda && !uno && spec.lana) { const p = cose.vascaPiano?.(spec.lana); if (p) while (!p.next().done); h = cose.prendi(spec.lana); const [su, k] = misuraCapo(spec.forma), i = K.INDICE.Head; posa.punto(O, i, 0, su, .01 * k); posa.punto(X, i, k, su, .01 * k); posa.punto(Y, i, 0, k + su, .01 * k); X.sub(O); Y.sub(O); Z.crossVectors(X, Y).setLength(X.length()); const t = calzaLana(spec.forma, K, su); O.addScaledVector(Z, t.dz / k); /* calzato come nel gioco: persone.js */ M.makeBasis(X.multiplyScalar(t.x / k), Y.multiplyScalar(t.y / k), Z.multiplyScalar(t.z / k)).setPosition(O); if (h) cose.metti(h, M, 1, false) }
   const q = new THREE.Vector3(); posa.punto(q, K.INDICE.Head, 0, .075, .03); g.mira = q
@@ -68,13 +70,21 @@ window.luce = (nome) => {
   A.sole.visible = A.sole.castShadow = true; A.sole.position.copy(d).multiplyScalar(80).add(t); A.sole.intensity = L?.forza ?? GIORNO.forza; if (L?.tinta) A.sole.color.setRGB(...L.tinta); else A.sole.color.copy(GIORNO.sole); if (emi) emi.intensity = GIORNO.emi * k; s.environmentIntensity = GIORNO.amb * k; sera.value = L?.notte ?? 0
   LUCE.uCubo.value.forEach((v, f) => v.set(.62, .86, 1.25).multiplyScalar(k * (f === 2 ? 1.5 : f === 3 ? .12 : 1))); LUCE.uRimbalzo.value.set(A.sole.color.r, A.sole.color.g, A.sole.color.b).multiplyScalar(A.sole.intensity * d.y).add(LUCE.uCubo.value[2]).multiplyScalar(.8 * .58)
   LUCE.uLumi.value[0].set(0, 0, 0, 0); if (L?.lume) { const [x, y, z, r, f] = L.lume; LUCE.uLumi.value[0].set(x, y, z, r); LUCE.uLumiC.value[0].set(f, f * .62, f * .30, 0) } riparo.visible = !!L?.riparo; riparo.position.copy(d).multiplyScalar(1.6).add(t); riparo.lookAt(t); A.volta.visible = k > .3; r.setClearColor(0) }
-window.luci = async (chi, { lato = [300, 300], ...come } = {}) => {
+window.luciPalla = async (chi, { lato = [300, 300], ...come } = {}) => {
   const [W, H] = lato, N = Object.keys(LUCI), F = document.createElement('canvas'), q = F.getContext('2d', { willReadFrequently: true }), dati = []; F.width = N.length * W; F.height = chi.length * H + 20; q.fillStyle = '#111'; q.fillRect(0, 0, 1e4, 1e4); q.font = '13px sans-serif'; r.setSize(W, H, false); c.aspect = W / H
   const lum = ([x, y]) => { const l = 5, D = q.getImageData(Math.round(x - l), Math.round(y - l), l * 2, l * 2).data; let t = 0; for (let i = 0; i < D.length; i += 4) t += [.2126, .7152, .0722].reduce((v, k, j) => v + k * (D[i + j] / 255) ** 2.2, 0); return +(t / (D.length / 4)).toFixed(4) }
   for (const [j, [tipo, seme, f]] of chi.entries()) { window.luce(''); await window.metti(tipo, seme, { vero: true, ...come, faccia: f ?? '' }); const m = g.mira.clone(); palla.visible = true; palla.position.set(m.x + .165, m.y, m.z + .02); c.fov = 24; c.updateProjectionMatrix(); c.position.set(m.x + .05, m.y + .01, m.z + 1.05); c.lookAt(m.x + .05, m.y, m.z)
     for (const [i, n] of N.entries()) { window.luce(n); r.render(s, c); q.drawImage(r.domElement, i * W, j * H + 20); const pt = (x, y, z) => { const v = new THREE.Vector3(m.x + x, m.y + y, m.z + z).project(c); return [i * W + (v.x + 1) / 2 * W, j * H + 20 + (1 - v.y) / 2 * H] }, d = { tipo, seme, luce: n, viso: [lum(pt(-.042, -.02, .07)), lum(pt(.042, -.02, .07))], palla: [lum(pt(.165 - .028, 0, .06)), lum(pt(.165 + .028, 0, .06))] }
       if (n === 'spento') { const D = q.getImageData(i * W, j * H + 20, W, H).data; d.nero = 0; for (let e = 0; e < D.length; e++) if (e % 4 < 3) d.nero = Math.max(d.nero, D[e]) } dati.push(d); q.fillStyle = '#fff'; q.fillText(n, i * W + 6, 14) } }
   palla.visible = false; window.luce(''); s.fog = null; return { u: F.toDataURL('image/jpeg', .93), dati }
+}
+/** Le sei luci su gente comune: [tipo, seme]. Torna anche il massimo a luci spente. */
+window.luci = async (chi, w = 330, h = 400) => {
+  const F = document.createElement('canvas'), q = F.getContext('2d'), dati = []; F.width = 6 * w; F.height = chi.length * h; q.font = '13px sans-serif'; q.fillStyle = '#fff'
+  for (const [j, [tipo, seme]] of chi.entries()) { await window.metti(tipo, seme, {}); const L = seiLuci(A, g.mira.y - .02), riga = { tipo, seme }; r.setSize(w, h, false); c.aspect = w / h
+    for (const [i, n] of SEI.entries()) { L.metti(n); neve.visible = n !== 'interno'; scatta(18, .85, .02); if (i < 6) { q.drawImage(r.domElement, i * w, j * h); q.fillText(`${tipo} ${seme} ${n}`, i * w + 6, j * h + 15) } else riga.spente = +media(r, s, c, L.volta).max.toFixed(5) }
+    neve.visible = true; dati.push(riga); L.via() }
+  return { u: F.toDataURL('image/jpeg', .93), dati }
 }
 window.pronto = true
 </script>

@@ -235,3 +235,36 @@ La prima versione del girocollo non andava: ai lati la pelle passava sopra il bo
 ## 29 dicembre, 22:00: «è il manichino del collo che devi mettere più in basso»
 Fabio aveva ragione: dal mento alle spalle c'erano circa 12-13 cm invece di 8-9. Testa, collo e spalle delle teste nuove scendono di 3,2 cm (`GIU` in `testa-nuova.js`), col cappello (`testaGiu` in `sciatore.js`). Lo scollo del maglione scende 3,4 cm davanti e resta su dietro; i colletti delle giacche scendono di 2-3 cm, se no il mento li tocca (`scolla`). Tolta una piega alla gola: i punti sull'asse della testa prendevano l'altezza dell'orlo di dietro.
 Prove: scollo-misure pulita per i dodici coi loro vestiti in quattro pose, tranne Luis chinato in avanti (mento nell'imbottitura, 4 cm, sotto la barba). Forma vista in Blender (`prove/forma-collo.mjs`), **nel gioco da vedere**.
+
+## 29 dicembre, 22:45: le correzioni chieste dalla regia
+- **Berretto che mancava nel primo quadro** (Loris, Fumagalli): `guardia.js` salta un pezzo finché la sua immagine non è sulla scheda, e il berretto arrivava dopo la testa. Ora la persona compare solo quando è completa (`compare()` in `attori.js`, al massimo 6 secondi).
+- **Memoria**: contati i dodici con `prove/testa-nuova-memoria.mjs`. Una testa 70 MB, dodici 401 MB, mai liberati. Ora chi non è in scena da 20 secondi lascia la memoria (`riposa`, `sveglia`). `una-copia.js:28` era una conseguenza della scheda già persa, non la causa: ora non dà più errore.
+- **Sorriso**: il modello alzava tutta la bocca di 12 mm e la lasciava dritta. `sorridi()` rifatta: centro fermo, angoli su, guance, palpebra di sotto. A riposo angoli appena su e occhi più aperti (`calma` in `mosseDa`).
+- **Palpebre**: il bordo (608 punti) era dipinto di rosso scuro al 75%, ora al 42% e color pelle. Aggiunta la luce del cielo riflessa sulla cornea.
+- **Capelli** di Rudi, Kassian, Loris, Fumagalli, Cardamone: lati da 3 a 4,6 cm invece di 1,4-2,2, sopra da 5,8 a 9,2, circa un terzo di peli in più; basette corte.
+Visto in Blender (`prove/forma-viso.mjs`), **nel gioco da vedere**. Build e prove una-copia, volto-vivo, scollo-misure, testa-nuova-conti passate.
+
+## 29 dicembre, 23:20: il collo di Greta visto in partita, e un difetto nuovo trovato
+Giro Mac 52602775847 (1303433e): altezza del collo e scollo giusti in partita. Però **Greta aveva la pelle a macchie e un anello nero sotto il collo**: ricalcolavo le normali coi triangoli della forma da lontano e 11.268 punti restavano a zero. Ora `rifaiNormali()` tocca solo i punti mossi e usa la forma piena; `scollo-misure.mjs` lo controlla (col vecchio codice fallisce, col nuovo passa).
+Puntini bianchi su giacche e lana: idea, da confermare con le foto: in controluce il rilievo del tessuto girava qualche punto verso il sole dietro, e i fori della mappa delle ombre lo lasciavano passare. Tre righe in `persone-corpo.js` e `berretti.js`.
+
+## 29 dicembre, 00:15: foto di studio nella nuvola
+Fabio: «ma anche github windows o linux». Provato: `testa-attore.mjs` con `ANGOLO=swiftshader` fa le foto su Linux e Windows di GitHub in 30-50 secondi, senza turno del PC. Non vale per i tempi. Lì si è visto subito un errore di scrittura nello shader delle persone (riga `#endif`), corretto in 5aecab19.
+Visto nello studio (Linux): Thea e Greta sorridono e la pelle di Greta è pulita; Rudi, Loris e Kassian con capelli pieni, berretti presenti, giacche senza puntini. I puntini dei berretti erano i peletti della lana col riflesso bianco (`fibra`): abbassato in dd48eb4e, da rivedere. **Nel gioco ancora da vedere** (giro Mac lanciato su dd48eb4e, confronto con main).
+
+## 30 dicembre, 0:15: colli dei dodici
+Fabio: «troppo in basso e vanno allargate». Testa e collo più alti di 1,1 cm (`GIU` .032 → .021), collo più largo e aperto verso le spalle (`allarga()`), colletti delle giacche più stretti, bordo della pelle sfumato. Le toppe a coste sulle spalle di Volpe, Ilse e Milo erano il corpo del vecchio modello rimasto acceso: spento. **Visto nello studio** (giro 52622364391), non ancora in partita.
+Puntini bianchi: nel confronto Mac 52614524763 sui berretti spariti, sulle giacche di Volpe e Milo ancora presenti (ci sono anche su main). Causa: la correzione valeva per le pieghe e non per la trama; ora per entrambe, pulito nello studio, da vedere in partita.
+Stesso giro, scena di dialogo su Mac condiviso: disegno 106,2 ms main, 144 ms nuovo (mediana); 399 e 355 ms al 95%. Da rimisurare.
+
+## 29 dicembre, 23:45: ritocchi chiesti dalla regia ai dodici
+Berretti di Thea e Milo: seguono il cranio e la stoffa scende verso la nuca. Barbe corte di Rudi, Loris e Milo rifatte a peli con una direzione. Colletti delle giacche stretti sul collo vero di ognuno. Fodera di un colore solo. Lana nera senza velo bianco.
+Errore mio in d5970693: stringendo la pelle dentro il colletto rientrava anche il mento (barbe staccate, labbra storte). In b93dc07e si stringono solo nuca e lati, e `scollo-misure` controlla che la mandibola resti ferma (col codice sbagliato fallisce: 4,7 mm).
+Nuova parte `memoria` in `spigolo-volti-vivi.mjs`: conta nel gioco i byte veri sulla scheda, coi dodici visti e dopo che se ne sono andati.
+
+## 30 dicembre, 0:50: dalla partita (giro Mac 52625129009, aad9ed43) tre difetti veri
+- **Puntini bianchi sulle giacche**: non erano riflessi, come avevo scritto il 29 e il 30, ma buchi. Chi sta a meno di 74 cm dalla camera si scioglie a puntini (regola della folla) e dietro si vedeva la neve. Ora chi recita resta intero fino a 40 cm. Si vedevano anche su main.
+- **Berretto mancante** nel primo quadro di Loris e Fumagalli: l'attesa scadeva dopo 6 secondi d'orologio, cioè una trentina di quadri sul Mac lento. Ora servono anche 240 quadri. Anche la prova forzava la comparsa dopo 9 secondi: ora 90.
+- **Bordo a dentini dietro il collo**: la pelle passava dai pesi del collo a quelli della giacca in 3 cm, sopra l'orlo. Ora il passaggio è sotto l'orlo, e i pesi del collo sono lisciati (`strumenti/volti-nuovi/liscia-pesi.py`). Visto nello studio, giro 52635656878.
+Tempi dello stesso giro, scena di dialogo, Mac condiviso: disegno 112,7 ms main e 127,6 nuovo (mediana); 480 e 333 al 95%.
+Prove `mondo-abiti-npc-cursore`, `-orlo` e `-zip`: falliscono già con la `sartoria.js` di main, non toccate.
