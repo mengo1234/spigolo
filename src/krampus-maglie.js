@@ -13,17 +13,25 @@ const DENTRO = [2, 3.5, 7, 13, 1e9], BUIO = 24
 const FONDO = 4
 /** Quale copia fa l'ombra: quella che sbaglia di un centimetro, che sotto il sole basso non si distingue. */
 const OMBRA = 3
+/** I fogli di neve battuta stanno a quattro dita dal suolo: la loro ombra non si vede. */
+const PIANI = new Set(['piazza', 'sentieri'])
+/** Oltre questi metri la passata della sola forma non serve più: lì i pezzi sono grandi, e l'ordine basta. */
+const SAGOMA = 22
 
 /** Prima la forma, poi il colore: ogni parte si disegna una volta senza colore, che non costa quasi niente, e poi si colora solo quello che si vede davvero, dal più vicino in là. L'immagine è la stessa.
  *  `su`: acceso; `sempre`: solo per le prove, anche se la parte ha addosso un altro materiale. */
-export const FORME = { su: true, sempre: false, colori: true /* il materiale leggero, qui sotto */, presto: 0.65 /* quanto prima passano le copie leggere: così l'errore è un punto di schermo a 1080 righe, con 1 era poco più di mezzo */ }
+export const FORME = { su: true, sempre: false, colori: true /* il materiale leggero, qui sotto */, fusi: true /* una sola ombra per pezzo, e da fuori paese il villaggio in pochi disegni */, presto: 0.65 /* quanto prima passano le copie leggere: così l'errore è un punto di schermo a 1080 righe, con 1 era poco più di mezzo */ }
 const PRIMA = -5, POI = -4 // dopo il cielo (−10), prima di tutto il resto: anche la neve che sta dietro le case non si colora
 const sagoma = new THREE.MeshBasicMaterial({ colorWrite: false, fog: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 2 }) // un pelo più in là: la forma vera ci passa sempre davanti
 sagoma.name = 'krampus-sagoma'; sagoma.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float strato;').replace('#include <project_vertex>', '#include <project_vertex>\nif(strato>7.5&&strato<8.5) gl_Position=vec4(2.,2.,2.,1.);') } // i teli si muovono al vento: quelli no
+/** Per chi fa solo ombra: due facce, così anche la copia da sette centimetri, dove le assi perdono il retro, la fa intera. */
+const soloOmbra = sagoma.clone(); soloOmbra.onBeforeCompile = sagoma.onBeforeCompile; soloOmbra.name = 'krampus-ombra'; soloOmbra.shadowSide = THREE.DoubleSide
+const SOLA = { breccia: true, senzaUrto: true, fino: true, mio: true, sagoma: true }
+function ombraSola(k, V) { const q = new THREE.Mesh(k, soloOmbra); q.name = 'sola-ombra'; q.renderOrder = PRIMA; q.castShadow = true; q.receiveShadow = false; q.raycast = () => {}; q.userData = { ...SOLA }; k.setDrawRange(0, -3); q.onBeforeShadow = () => k.setDrawRange(...V()); q.onAfterShadow = () => k.setDrawRange(0, -3); return q } // nell'immagine non ha triangoli
 /** La sagoma di una maglia: stessa geometria, sempre quella di adesso. Se la maglia cambia materiale (stanze aperte da un botto, cose bruciate) si fa da parte. */
 function forma(m) {
   const o = new THREE.Mesh(m.geometry, sagoma), suoi = coppia(m.material); o.name = 'sagoma'; o.position.copy(m.position); o.quaternion.copy(m.quaternion); o.scale.copy(m.scale); o.renderOrder = PRIMA; o.castShadow = o.receiveShadow = false; o.raycast = () => {}; o.userData = { breccia: true, senzaUrto: true, fino: true, mio: true, sagoma: true }
-  Object.defineProperty(o, 'geometry', { get: () => m.geometry, set() {} }); Object.defineProperty(o, 'visible', { get: () => FORME.su && m.visible && (suoi.includes(m.material) || FORME.sempre), set() {} }); return o
+  Object.defineProperty(o, 'geometry', { get: () => m.geometry, set() {} }); Object.defineProperty(o, 'visible', { get: () => FORME.su && m.visible && (suoi.includes(m.material) || FORME.sempre) && (!FORME.fusi || (m.vicina ?? true)), set() {} }); return o
 }
 // ───────── Il materiale delle case, uguale ma più svelto. Macchie, colature e fibra del legno vengono da una dozzina di rumori per punto, ognuno rifatto da zero
 // con otto sorteggi; qui gli stessi sorteggi stanno in un cubo da 64 e ogni rumore è una lettura sola. I rilievi, che vogliono numeri fini, restano calcolati.
@@ -48,11 +56,28 @@ export function svelto(f) {
   const g = f.slice(0, rilievo) + f.slice(rilievo, fine).replaceAll('in3(', 'in3e(') + f.slice(fine)
   return g.slice(0, da) + 'uniform mediump sampler3D uSorteggi; float in3(vec3 p){ vec3 f=fract(p); return textureLod(uSorteggi,(floor(p)+f*f*(3.-2.*f)+.5)/64.,0.).r; }\n float in3e(vec3 p){' + g.slice(da + capo.length)
 }
+/** I «se» che saltano davvero il lavoro. Su Windows un ramo con dentro una lettura che sceglie da sola la nitidezza (texture, dFdx, fwidth) viene eseguito per ogni punto, anche quando è spento:
+ *  neve sui tetti, neve fresca, tela, intonaco e boccali si calcolavano su ogni asse. Qui la nitidezza si trova una volta sola in cima al programma, e i rami tornano veri. Null se il programma di partenza è cambiato. */
+export function ramiVeri(f) {
+  let ok = true; const c = (a, b) => { if (f.split(a).length !== 2) { ok = false; console.warn('[krampus] rami: manca', a.slice(0, 60)); return } f = f.replace(a, () => b) }
+  c('texture2D(uNeveSopra,vec2(dot(p,vec2(.8,-.6)),dot(p,vec2(.6,.8)))/m)', 'textureLod(uNeveSopra,vec2(dot(p,vec2(.8,-.6)),dot(p,vec2(.6,.8)))/m,orma_+9.-log2(m))')
+  for (const [a, k] of [['q * .37', .37], ['q * vec2( 1.9, .16 ) + .31', .9], ['Q.xz * .83 + Q.y * vec2( .64, -.61 )', .83], ['Q.xz * 4.7 + Q.y * vec2( 3.7, -3.5 )', 4.7], ['P.xz * 5.3', 5.3], ['q * .43', .35], ['q * 2.7', 2.2]]) c(`texture2D( uPolvere, ${a} )`, `textureLod( uPolvere, ${a}, orma_ + ${(8 + Math.log2(k)).toFixed(3)} )`)
+  { const a = f.indexOf('if(st==3&&lungi<11.){'), b = f.indexOf('if(st>=13&&lungi<14.){'); if (a < 0 || b < a) ok = false; else f = f.slice(0, a) + f.slice(b) } // l'intonaco qui non c'è
+  c('vec2 fw=fwidth(vUvM)*430.;', 'vec2 fw=largo_*430.;'); c('float px=fwidth(cuc)+1e-5', 'bool sx_=abs(vUvM.x)<abs(vUvM.y); float px=(sx_?largo_.x:largo_.y)+1e-5'); c('fwidth(lungo)*3.', '(sx_?largo_.y:largo_.x)*3.')
+  { const a = f.indexOf('if(st>=13&&lungi<14.){ float hh;'), b = f.indexOf('vec3 r5=cross(q1,normal)', a); if (a < 0 || b < 0) ok = false; else f = f.slice(0, a) + 'if(st>=13&&lungi<14.){ float hh=grinze_(st,vPm,vUvM,lungi);\n' + f.slice(b) }
+  c('dFdx(hh)*r5+dFdy(hh)*r6', '(grinze_(st,vPm+dPx_,vUvM+dUx_,lungi)-hh)*r5+(grinze_(st,vPm+dPy_,vUvM+dUy_,lungi)-hh)*r6')
+  c('uniform mediump sampler3D uSorteggi;', 'float orma_=0.; vec2 largo_=vec2(0.), dUx_, dUy_; vec3 dPx_, dPy_; uniform mediump sampler3D uSorteggi;')
+  c('void main() {', `float grinze_(int st, vec3 P, vec2 U, float lungi){
+    if(st==13){ float cu=min(abs(U.x),abs(U.y)); return (1.-smoothstep(5.,14.,lungi))*(.012*in3e(P*vec3(6.,2.,6.))+.0022*in3e(P*vec3(17.,7.,17.)))+(1.-smoothstep(1.5,4.,lungi))*.0008*smoothstep(.028,.016,cu); }
+    if(st==14) return -.0028*fossetta(U).z; return .0022*in3e(vec3(U*170.,5.))+.0007*in3e(vec3(U*520.,2.)); }
+  void main() { dPx_=dFdx(vPm); dPy_=dFdy(vPm); dUx_=dFdx(vUvM); dUy_=dFdy(vUvM); largo_=abs(dUx_)+abs(dUy_); orma_=log2(max(1e-5,sqrt(length(dPx_)*length(dPy_))));`)
+  return ok ? f : null
+}
 const coppie = new Map()
 /** Il materiale com'è e quello svelto, da uno qualsiasi dei due. */
 function coppia(m) {
   let q = coppie.get(m); if (q) return q; const c = m.clone(); c.name = 'krampus-lieve'
-  c.onBeforeCompile = (s, r) => { m.onBeforeCompile(s, r); s.fragmentShader = conPiede(s.fragmentShader) ?? (console.warn('[krampus] la neve al piede è cambiata: resta quella comune'), s.fragmentShader); const f = svelto(s.fragmentShader); if (f) { s.uniforms.uSorteggi = { value: sorteggi() }; s.fragmentShader = f } else console.warn('[krampus] il materiale delle case è cambiato: resta quello di prima') }
+  c.onBeforeCompile = (s, r) => { m.onBeforeCompile(s, r); s.fragmentShader = conPiede(s.fragmentShader) ?? (console.warn('[krampus] la neve al piede è cambiata: resta quella comune'), s.fragmentShader); const f = svelto(s.fragmentShader); if (f) { s.uniforms.uSorteggi = { value: sorteggi() }; s.fragmentShader = ramiVeri(f) ?? f } else console.warn('[krampus] il materiale delle case è cambiato: resta quello di prima') }
   c.customProgramCacheKey = () => m.customProgramCacheKey() + 'lieve'; q = [m, c]; coppie.set(m, q); coppie.set(c, q); return q
 }
 const piena = (m) => m.userData.tipo === 'muratura' && !m.material.transparent
@@ -67,11 +92,13 @@ export function* snellisci(R) {
     const { parti, lontana } = o.userData; if (!parti) continue; delete o.userData.parti; delete o.userData.lontana; const g = o.geometry, minuzia = o.userData.gruppo === 1, G = { L: [], m: null }
     for (const [n, q] of parti.entries()) {
       const m = n ? o.clone() : o, h = geo(g, q), V = q.V; m.geometry = h; h.userData = { ...g.userData, vero: V[0][1] } /* chi cammina o sfonda sente solo la forma vera */; if (n) { m.userData = o.userData; R.add(m) }
-      const s = { m, h, V, i: 0, minuzia, dentro: q.dentro, B: [q.box[0], q.box[2], q.box[3], q.box[5]] }; if (q.dentro) m.castShadow = false; if (m.castShadow) ombra(m, h, V, (o) => (!o ? s.i : m.children.length ? 0 : Math.min(V.length - 1, FONDO, Math.max(OMBRA, s.i + 1)))); L.push(s); if (!q.dentro) G.L.push(s); if (piena(m)) { if (!minuzia) sagome.push(forma(m)); vesti.set(m, coppia(m.material)); vesti_(m) }
+      const s = { m, h, V, i: 0, ombra: o.castShadow && !q.dentro && !PIANI.has(R.name), minuzia, dentro: q.dentro, B: [q.box[0], q.box[2], q.box[3], q.box[5]] }; if (q.dentro) m.castShadow = false; if (m.castShadow) ombra(m, h, V, (o) => (!o ? s.i : m.children.length ? 0 : Math.min(V.length - 1, FONDO, Math.max(OMBRA, s.i + 1)))); L.push(s); if (!q.dentro) G.L.push(s); if (piena(m)) { if (!minuzia) sagome.push(forma(m)); vesti.set(m, coppia(m.material)); vesti_(m) }
     }
-    if (lontana) { const m = o.clone(), h = geo(g, lontana), V = lontana.V; if (piena(o)) { sagome.push(forma(m)); vesti.set(m, coppia(m.material)); vesti_(m) } m.geometry = h; m.userData = { breccia: true, senzaUrto: true }; m.visible = false; G.m = m; G.V = V; G.h = h; G.i = 0; if (m.castShadow) ombra(m, h, V, (o) => (o ? Math.min(V.length - 1, FONDO - INTERA, G.i + 1) : G.i)); R.add(m); gruppi.push(G) } yield
+    if (lontana) { const m = o.clone(), h = geo(g, lontana), V = lontana.V; if (piena(o)) { sagome.push(forma(m)); vesti.set(m, coppia(m.material)); vesti_(m) } m.geometry = h; m.userData = { breccia: true, senzaUrto: true }; m.visible = false; G.m = m; G.V = V; G.h = h; G.i = 0; if (m.castShadow) ombra(m, h, V, (o) => (o ? Math.min(V.length - 1, FONDO - INTERA, G.i + 1) : G.i)); R.add(m); gruppi.push(G)
+      if (o.castShadow && piena(o) && !PIANI.has(R.name)) { const k = geo(g, lontana); G.o = ombraSola(k, () => V[Math.min(V.length - 1, G.vista ?? 0)]); R.add(G.o) } }
   }
   for (const o of sagome) R.add(o)
+  const presi = new Set(gruppi.flatMap((G) => G.L)), soli = L.filter((s) => !presi.has(s))
   return {
     /** Quanto dista (a, b), nelle coordinate del pezzo, dal riquadro. */
     lontano: (s, a, b) => Math.hypot(Math.max(s.B[0] - a, 0, a - s.B[2]), Math.max(s.B[1] - b, 0, b - s.B[3])),
@@ -80,10 +107,32 @@ export function* snellisci(R) {
       if (vesti.colori !== FORME.colori) { vesti.colori = FORME.colori; for (const m of vesti.keys()) vesti_(m) }
       for (const s of L) {
         const d = this.lontano(s, a, b), D = s.dentro ? DENTRO : DA; if (s.minuzia) s.m.visible = !chiuso && d < (s.dentro ? 6 : MINUZIE) + (s.m.visible ? 1 : 0); else s.m.visible = !s.dentro || (!chiuso && d < BUIO + (s.m.visible ? 2 : 0)); s.d = d; s.m.renderOrder = FORME.su ? POI + Math.min(d, 900) / 1000 : 0; if (!s.m.visible) continue
-        let i = 0; for (let j = 0; j < D.length; j++) if (d > D[j] * FORME.presto - (s.i > j ? (1 + j) * FORME.presto : 0)) i = j + 1; if (chiuso) i = Math.max(i, d > 11 ? 4 : 3); i = s.m.children.length ? 0 /* aperta da un botto (breccia.js attacca qui i bordi del buco): le copie leggere il buco non ce l'hanno */ : Math.min(i, s.V.length - 1); if (i !== s.i) { s.i = i; s.h.setDrawRange(...s.V[i]) }
+        s.m.vicina = d < SAGOMA; let i = 0; for (let j = 0; j < D.length; j++) if (d > D[j] * FORME.presto - (s.i > j ? (1 + j) * FORME.presto : 0)) i = j + 1; if (chiuso) i = Math.max(i, d > 11 ? 4 : 3); i = s.m.children.length ? 0 /* aperta da un botto (breccia.js attacca qui i bordi del buco): le copie leggere il buco non ce l'hanno */ : Math.min(i, s.V.length - 1); if (i !== s.i) { s.i = i; s.h.setDrawRange(...s.V[i]) }
       }
-      for (const G of gruppi) { let i = 9; let d = 900; for (const s of G.L) { if (s.i < i) i = s.i; if (s.d < d) d = s.d } G.m.renderOrder = FORME.su ? POI + d / 1000 : 0; const insieme = i >= INTERA; if (insieme && i - INTERA !== G.i) { G.i = i - INTERA; G.h.setDrawRange(...G.V[G.i]) } G.m.visible = insieme; if (insieme) for (const s of G.L) s.m.visible = false }
+      for (const G of gruppi) { let i = 9; let d = 900; for (const s of G.L) { if (s.i < i) i = s.i; if (s.d < d) d = s.d } G.m.renderOrder = FORME.su ? POI + d / 1000 : 0; const insieme = i >= INTERA; if (insieme && i - INTERA !== G.i) { G.i = i - INTERA; G.h.setDrawRange(...G.V[G.i]) } G.m.visible = insieme; G.m.vicina = d < SAGOMA; if (insieme) for (const s of G.L) s.m.visible = false; const una = FORME.fusi && !!G.o && !G.L.some((s) => s.m.children.length); if (G.o) { G.o.visible = una; G.vista = Math.max(0, i - INTERA + 1) } G.m.castShadow = !una && !!G.L[0]?.ombra; for (const s of G.L) s.m.castShadow = !una && s.ombra }
+      for (const s of soli) s.m.castShadow = s.ombra
     },
     conto: () => L.filter((s) => !s.minuzia).map((s) => s.V.map((v) => v[1] / 3)), pezzi: L, gruppi,
+    /** Qualcosa si è rotto o ha cambiato materiale: la copia fusa non lo sa. */
+    toccato: () => L.some((s) => s.m.children.length || (vesti.has(s.m) && !vesti.get(s.m).includes(s.m.material))),
+    /** Quello che la copia fusa sostituisce: [geometria, triangoli all'errore di tre centimetri, triangoli a quello di sette]. */
+    fondi: () => { const F = []; for (const G of gruppi) if (vesti.has(G.m)) F.push([G.h, G.V[Math.min(G.V.length - 1, FONDO - INTERA)], G.V.at(-1)]); for (const s of soli) if (vesti.has(s.m) && !s.minuzia && !s.dentro) F.push([s.h, s.V[Math.min(s.V.length - 1, FONDO)], s.V.at(-1)]); return F },
+    nascondi: () => { for (const G of gruppi) if (vesti.has(G.m)) { G.m.visible = false; if (G.o) G.o.visible = false } for (const s of L) if (vesti.has(s.m)) s.m.visible = false }, veste: () => [...vesti.values()][0],
   }
+}
+
+/** Fonde le case di un posto in una maglia sola, con le stesse tinte: { m, box }. `pezzi`: [{ R, magre }]; un po' per volta. */
+export function* fuso(pezzi) {
+  const Q = []; for (const { R, magre } of pezzi) for (const [h, V, B] of magre.fondi()) if (V[1]) Q.push([R, h, V, B]); if (!Q.length) return null
+  const nomi = Object.keys(Q[0][1].attributes), usati = []; let n = 0, t = 0, tb = 0
+  for (const [, h, ...VV] of Q) { const I = h.index.array, u = new Map(); for (const [da, q] of VV) for (let i = da; i < da + q; i++) if (!u.has(I[i])) u.set(I[i], n++); usati.push(u); t += VV[0][1]; tb += VV[1][1]; yield }
+  const O = Q[0][0].position.clone(), T = new Uint32Array(t + tb), A = Object.fromEntries(nomi.map((k) => { const a = Q[0][1].attributes[k]; return [k, new a.array.constructor(n * a.itemSize)] })), D = new THREE.Vector3(), box = new THREE.Box3(); let j = 0, jb = t
+  for (const [k, [R, h, [da, q], [db, qb]]] of Q.entries()) {
+    const I = h.index.array, u = usati[k], c = Math.cos(R.rotation.y), s = Math.sin(R.rotation.y); for (let i = da; i < da + q; i++) T[j++] = u.get(I[i]); for (let i = db; i < db + qb; i++) T[jb++] = u.get(I[i])
+    for (const a of nomi) { const { array: X, itemSize: w } = h.attributes[a], Y = A[a]; for (const [v, o] of u) for (let e = 0; e < w; e++) Y[o * w + e] = X[v * w + e] }
+    for (const o of u.values()) { const P = A.position, N = A.normal, w = h.attributes.normal.itemSize, x = P[o * 3], z = P[o * 3 + 2], nx = N[o * w], nz = N[o * w + 2], giro = N.BYTES_PER_ELEMENT < 4 ? Math.round : (v) => v; P[o * 3] = c * x + s * z + R.position.x - O.x; P[o * 3 + 1] += R.position.y - O.y; P[o * 3 + 2] = c * z - s * x + R.position.z - O.z; const fuori = giro === Math.round ? Math.max(1, Math.hypot(nx, N[o * w + 1], nz) / (2 ** (8 * N.BYTES_PER_ELEMENT - 1) - 1)) : 1 /* le normali non sono lunghe uno: girate uscirebbero dalla scala */; N[o * w] = giro((c * nx + s * nz) / fuori); N[o * w + 1] = giro(N[o * w + 1] / fuori); N[o * w + 2] = giro((c * nz - s * nx) / fuori); box.expandByPoint(D.set(P[o * 3], P[o * 3 + 1], P[o * 3 + 2])) } yield
+  }
+  const g = new THREE.BufferGeometry(); for (const a of nomi) { const { itemSize, normalized, gpuType } = Q[0][1].attributes[a], b = new THREE.BufferAttribute(A[a], itemSize, normalized); if (gpuType) b.gpuType = gpuType; g.setAttribute(a, b) } g.setIndex(new THREE.BufferAttribute(T, 1)); g.boundingBox = box; g.boundingSphere = box.getBoundingSphere(new THREE.Sphere()); const go = g.clone(); for (const a of nomi) go.setAttribute(a, g.attributes[a]); go.setIndex(g.index) // stessi punti, altro tratto di triangoli
+  const m = new THREE.Mesh(g, pezzi[0].magre.veste()[1]); m.name = 'krampus-fuso'; m.position.copy(O); m.renderOrder = POI + 0.9; m.castShadow = false; m.receiveShadow = true; m.visible = false; m.raycast = () => {}; m.userData = { breccia: true, senzaUrto: true, fino: true, mio: true }; m.add(ombraSola(go, () => [t, tb])); g.setDrawRange(0, t)
+  return { m, /** da quanto lontano si guarda */ da: (d) => { if (d > DA[4] * FORME.presto) g.setDrawRange(t, tb); else g.setDrawRange(0, t) }, box: box.clone().translate(O), triangoli: t / 3, magri: tb / 3 }
 }
