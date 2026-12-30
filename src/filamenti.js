@@ -52,7 +52,7 @@ export function sfila(N,pt,no,seme,molle,ossa,da,v0) {
   const f=N.fine, n=pt.length
   if (f.resto<4 || n<3 || n>30) return
   const id=v0+seme*21+f.seme*71
-  if(caso(id,6)>(f.barba ? .037:.030))return // pochi: tanti fili soli sembrano nylon
+  if(caso(id,6)>(f.barba ? .037:.115))return
   const start=n<=5?0:Math.floor(n*.32)
   const passi=n-start-1
   if (2*passi>f.resto) return

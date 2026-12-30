@@ -516,25 +516,13 @@ function materialeBocca() {
     side: THREE.DoubleSide, envMapIntensity: .68
   })
   M.onBeforeCompile = q => {
-    const comune = '#include <common>\nvarying float vIngresso; varying vec3 vArcata;'
+    const comune = '#include <common>\nvarying float vIngresso;'
     q.vertexShader = q.vertexShader.replace('#include <common>', comune)
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvIngresso=smoothstep(.068,.121,position.z); vArcata=position;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvIngresso=smoothstep(.068,.121,position.z);')
     q.fragmentShader = q.fragmentShader.replace('#include <common>', comune)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
         float smalto = smoothstep(.44,.74,diffuseColor.g/max(.001,diffuseColor.r));
-        roughnessFactor = mix(roughnessFactor, .40, smalto);
-        { // un dente alla volta: il solco scuro fra due corone, il colletto caldo, il bordo quasi trasparente. Le misure sono quelle di arcate.js
-          float y = (vArcata.y-${BOCCA.toFixed(5)})*1000., su = step(-2.6,y), a = abs(atan(vArcata.x/.0235,(vArcata.z-.0945)/.0272));
-          vec4 k = mix(vec4(.25,.48,.74,1.),vec4(.34,.61,.86,1.07),su); vec4 d4 = abs(vec4(a)-k); float d = min(min(a,min(d4.x,d4.y)),min(d4.z,d4.w))*25., px = max(.06,fwidth(a)*25.);
-          float t = clamp(mix((y+10.6)/7.4,(7.-y)/9.2,su),0.,1.), solco = exp(-pow(d/max(.24,px),2.))*(.5+.5*smoothstep(1.,.35,t))*min(1.,.24/px+.25), nd = floor(a*5.3)+7.*su+3.*step(0.,vArcata.x);
-          vec3 dente = mix(vec3(.90,.78,.62),vec3(.97,.94,.90),smoothstep(.05,.7,t)); dente = mix(dente,vec3(.80,.84,.90),.55*smoothstep(.82,1.,t));
-          dente *= .93+.07*sin(nd*4.7); diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb*dente*mix(vec3(1.),vec3(.34,.20,.17),solco), smalto);
-          // la lingua: papille fitte sul dorso, solco in mezzo, bordi più scuri e umidi
-          float carne = (1.-smalto)*smoothstep(-13.,-11.,y)*smoothstep(-1.,-4.,y)*smoothstep(.0175,.0150,abs(vArcata.x))*smoothstep(.074,.084,vArcata.z);
-          vec2 g = vArcata.xz*vec2(1500.,1250.); float pap = sin(g.x+1.7*sin(g.y*.31))*sin(g.y+1.3*sin(g.x*.27)), vic = 1.-smoothstep(.35,1.2,max(fwidth(g.x),fwidth(g.y))), lar = abs(vArcata.x)/.0164;
-          diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb*vec3(.98,1.12,1.08)*(1.+.16*pap*vic)*(1.-.34*exp(-pow(vArcata.x/.0013,2.)))*mix(1.05,.66,smoothstep(.45,1.,lar)), carne);
-          roughnessFactor = mix(roughnessFactor, .42+.12*pap*vic, carne);
-        }`)
+        roughnessFactor = mix(roughnessFactor, .51, smalto);`)
       .replace('#include <opaque_fragment>', `
         // Luce rimbalzata dalle pareti, proporzionale alla luce di scena.
         float luceBocca = 0.;
@@ -542,7 +530,7 @@ function materialeBocca() {
           luceBocca = dot(directionalLights[0].color, vec3(.2126,.7152,.0722));
         #endif
         float luceRiflessa = luceBocca/(2.+luceBocca);
-        vec3 diffusa = totalDiffuse*.76 + diffuseColor.rgb*luceRiflessa*mix(.24,.30,smalto);
+        vec3 diffusa = totalDiffuse*.76 + diffuseColor.rgb*luceRiflessa*mix(.24,.42,smalto);
         vec3 velo = totalSpecular / (vec3(1.) + totalSpecular*mix(65.,24.,smalto));
         outgoingLight = (diffusa + velo)*mix(.36,.86,vIngresso);
         #include <opaque_fragment>`)

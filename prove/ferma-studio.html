@@ -1,7 +1,7 @@
 <!doctype html><meta charset="utf-8"><title>Spigolo · la gente ferma</title><style>body{margin:0;overflow:hidden;background:#889}canvas{display:block}</style>
 <script type="module">
-// Chi guida, chi lavora sui mezzi, chi aspetta alle stazioni, il pubblico e chi balla: figura vecchia e corpo vero, stessa inquadratura. Si usa con prove/ferma-studio.mjs
-//   await scena('auto:suv' | 'slitta' | 'gatto' | 'sceso' | 'pubblico' | 'festa' | 'stazione', prima)     foto(metri, { luce, lato }) → immagine
+// Chi guida e chi lavora sui mezzi: figura vecchia e corpo vero, stessa inquadratura. Si usa con prove/ferma-studio.mjs
+//   await scena('auto:suv' | 'slitta' | 'gatto' | 'sceso', prima)     foto(metri, { luce, lato }) → immagine
 import * as THREE from 'three'
 import { luceStudio, SOLE } from './luce-studio.js'
 import { ADESSO } from '../src/edifici-livelli.js'
@@ -10,11 +10,8 @@ import { MezzoVisto, prepara, lavora, MEZZI } from '../src/mezzi-visti.js'
 import { Persone } from '../src/persone.js'
 import { Autisti } from '../src/autisti.js'
 import { Conducenti } from '../src/gente-ferma.js'
-import { Aspettano, InScena } from '../src/gente-scena.js'
-import { aspetta } from '../src/chi-aspetta.js'
-import { folla, gruppoDiGente, materialeGente, officina as O } from '../src/folla.js'
+import { folla, officina as O } from '../src/folla.js'
 import { corpoDi, P as POSE, preparaFigure, SERVIZIO } from '../src/figure-azione.js'
-import { Scenografia } from '../src/scenografia.js'
 import { LUCE } from '../src/luce.js'
 const q = new URLSearchParams(location.search); ADESSO.nome = 'ultra'
 const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(innerWidth, innerHeight); document.body.append(r.domElement); r.toneMapping = THREE.ACESFilmicToneMapping; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap
@@ -38,25 +35,18 @@ const FAI = {
     const d = { x: eroe.x, z: eroe.z, y: 0 }, H = Object.create(Autisti.prototype), G = { M: mondo, lista: [u], sveglia: (z) => z, S: { d } }; Object.assign(H, { G, lista: [], auto: { passo() {} } }); let quando = -1
     return { mira: sceso ? [1.9, 1.35, 0] : di === 'gatto' ? [0, 2.2, 0.7] : [0, 1.35, -0.6], da: [0.62, 0.12, 0.9], H, passo(dt) { d.x = eroe.x; d.z = eroe.z; H.passo(dt, { d }, {}); const n = H.lista[0]; if (n?.fum) n.fum.visible = false; if (sceso && n?.p && quando < 0) { quando = t; H.scaccia(u, 1) } }, pronta: () => H.lista[0]?.p && (!sceso || H.lista[0].t > 2.6 && H.lista[0].fase === 'giu'), via() { for (const n of [...H.lista]) H.via(n); V.g.removeFromParent() } }
   },
-  async gente(tipo, prima) {
-    const L = []; if (tipo === 'pubblico') for (let i = 0; i < 26; i++) { const l = (i % 2 ? 1 : -1) * (4 + 1.2 + (i % 5) * 0.75), s = -((i * 0.83) % 14); L.push({ x: -l, z: -s - 5, rotta: Math.PI + Math.atan2(0, Math.sign(l)) * 0 + (l > 0 ? 1.57 : -1.57), n: i, fila: 1 }) } else for (let i = 0; i < 24; i++) L.push({ x: (i % 6 - 2.5) * 1.9 + 0.4 * Math.sin(i * 5), z: 2 - Math.floor(i / 6) * 3 + 0.6 * Math.cos(i * 7), rotta: i * 2.1, n: i, colpito: i === 8 ? 1 : 0 })
-    const Z = Object.assign(Object.create(Scenografia.prototype), { mondo, t: 0, G: sc }), g = new THREE.Group(); sc.add(g); let D = null, W = null; if (!prima) W = new InScena(mondo, tipo === 'pubblico' ? 'pubblico' : 'ballerino', L)
-    const uno = L[tipo === 'pubblico' ? 1 : 3]; return { mira: [uno.x, 1.35, uno.z], da: tipo === 'pubblico' ? [-0.75, 0.1, 0.55] : [0.3, 0.12, 0.95], passo(dt) { Z.t += dt; D ??= Z.balla(L, g); if (D) Z.anima(D, dt); W?.passo({ x: 0, z: 6 }, dt) }, pronta: () => D && (prima || W.g?.pronto && L.every((p) => p.vera)), W, via() { W?.togli(); g.removeFromParent() } }
-  },
-  async stazione(_, prima) {
-    const F = await folla(), G = new THREE.Group(), L = [[-1.6, 1], [0.5, 0.9], [-0.6, 2.9], [1.65, 2.6], [-1.75, 4.6], [1, 4.9]].map(([x, z], i) => ({ posa: 'spalla', giacca: i * 3 + 7, x, y: 0.02, z, giro: Math.PI + ((i * 7 + 7) % 5 - 2) * 0.07, scala: 0.96 + ((i + 7) % 3) * 0.03 })), o = new THREE.Mesh(gruppoDiGente(F, L), materialeGente); o.castShadow = o.receiveShadow = true; G.add(o); sc.add(G); const V = prima ? null : aspetta({ nome: 'stazione', seme: 7, G, suolo: () => 0.02, gente: L, ripiego: o }), W = new Aspettano(mondo)
-    return { mira: [0.5, 1.35, 0.9], da: [0.7, 0.1, -0.75], passo() { if (V) W.passo(eroe.x, eroe.z) }, pronta: () => prima || V.g?.pronto, via() { if (V) { V.tolta = true; if (V.g) { const i = P.gruppi.indexOf(V.g); V.g.spegni(); P.gruppi.splice(i, 1) } } G.removeFromParent() } }
-  },
 }
 window.scena = async (nome, prima = false) => {
-  S?.via(); S = null; const [a, b] = nome.split(':'); S = await (a === 'auto' ? FAI.auto(b, prima) : a === 'sceso' ? FAI.mezzo('slitta', prima, true) : a === 'slitta' || a === 'gatto' ? FAI.mezzo(a, prima) : a === 'stazione' ? FAI.stazione(b, prima) : FAI.gente(a, prima)); posto(4)
-  for (let i = 0; i < 4000 && !S.pronta(); i++) { passo(1 / 60); r.render(sc, c); await fiato(i % 10 ? 0 : 8) } if (!S.pronta()) throw Error(nome + ' non pronta'); return true
+  S?.via(); S = null; const [a, b] = nome.split(':'); S = await (a === 'auto' ? FAI.auto(b, prima) : a === 'sceso' ? FAI.mezzo('slitta', prima, true) : FAI.mezzo(a, prima)); posto(4)
+  const t0 = performance.now(); let n = 0; while (!S.pronta() && performance.now() - t0 < 45e3) { passo(1 / 60); if (n++ % 40 === 0) disegna(); await fiato(4) } const come = P.gruppi.map((g) => `${g.nome}: ${g.pronto ? 'pronto' : g.monta ? 'monta' : 'fermo'} ${g.gente?.length} liv ${g.gente?.map((p) => p.liv).join('')} visto ${g.visto?.toFixed(0)}`).join(' | '); if (!S.pronta()) throw Error(`${nome} non pronta dopo ${n} passi: ${come}`); return `${((performance.now() - t0) / 1000).toFixed(1)} s, ${n} passi, ${come}`
 }
 function posto(l) { const d = new THREE.Vector3(...S.da).normalize(), m = new THREE.Vector3(...S.mira); c.position.copy(m).addScaledVector(d, l); c.lookAt(m); c.fov = l < 2 ? 46 : l < 8 ? 34 : 20; c.updateProjectionMatrix(); eroe.set(c.position.x, 0, c.position.z); const B = A.sole.shadow.camera, k = l < 8 ? 6 : 14; Object.assign(B, { left: -k, right: k, top: k, bottom: -k }); B.updateProjectionMatrix(); A.sole.position.copy(m).addScaledVector(SOLE, 60); A.sole.target.position.copy(m) }
+/** Un disegno che si è fatto aspettare lo dice: quasi sempre è uno shader nuovo. */
+function disegna() { const a = performance.now(); r.render(sc, c); r.getContext().finish(); const m = performance.now() - a; if (m > 1500) console.log(`STUDIO disegno di ${(m / 1000).toFixed(1)} s, ${r.info.programs.length} programmi`) }
 /** luce: sole | ombra | sera | nero. nero: tutte le luci spente, il viso deve sparire. */
-window.foto = async (l, { luce = 'sole', aspetta: n = 90 } = {}) => {
+window.foto = async (l, { luce = 'sole', aspetta: n = 60 } = {}) => {
   const [s, e, a, x] = { sole: [4.5, 0.85, 0.4, 1], ombra: [0, 0.85, 0.4, 1.4], sera: [0.05, 0.05, 0.03, 2.2], nero: [0, 0, 0, 1] }[luce]; posto(l); A.sole.intensity = s; for (const o of emi) o.intensity = e; sc.environmentIntensity = a; r.toneMappingExposure = x; LUCE.uGiorno?.value.set(luce === 'sera' ? 0.12 : 1, 1, 1, luce === 'sera' ? 1 : 0); sc.background = luce === 'nero' ? new THREE.Color(0) : new THREE.Color(luce === 'sera' ? 0x0a1222 : 0x9db4cc); if (A.volta) A.volta.visible = luce === 'sole'
-  for (let i = 0; i < n; i++) { passo(1 / 60); if (i % 15 === 0) { r.render(sc, c); await fiato(2) } } await r.compileAsync(sc, c); passo(1 / 60); r.render(sc, c); return r.domElement.toDataURL('image/jpeg', 0.92)
+  for (let i = 0; i < n; i++) { passo(1 / 60); if (i % 20 === 0) disegna(); await fiato(4) } passo(1 / 60); disegna(); return r.domElement.toDataURL('image/jpeg', 0.92)
 }
 window.conti = () => ({ chiamate: r.info.render.calls, triangoli: r.info.render.triangles, geometrie: r.info.memory.geometries, trame: r.info.memory.textures })
 window.pronto = true

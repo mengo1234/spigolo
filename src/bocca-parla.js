@@ -7,7 +7,6 @@ import { labbra, labbraMute } from './labbra-voce.js'
 import { arrotondaLabbra } from './labbra.js'
 import { VisoMio } from './viso-mio.js'
 import { Volto } from './volto-vivo.js'
-import { mosseDa } from './testa-nuova.js'
 
 const BOCCA = 1.6141, CARDINE = [1.655, 0.012], ANGOLO = 0.27
 export const NUOVE = ['sigilla', 'preme', 'morde', 'tende', 'scopre', 'mezzo', 'socchiude', 'interne']
@@ -176,7 +175,7 @@ export class BoccaParla {
     this.teste = teste; this.seme = seme; this.v = null; this.t = caso(seme) * 9; this.parla = 0; this.cenno = { su: 0, no: 0, lato: 0 }; this.traccia = null; this.F = {}; this.resto = {}; this.decade = 0; this.uFuori = { value: 0 }
     this.ampia = 0.93 + 0.16 * caso(seme + 3); this.vivace = 0.75 + 0.5 * caso(seme + 7); this.battute = 0; this.accento = 0; this.arco = 0; this.battito = 1; this.colpo = { su: 0, no: 0, lato: 0 }; this.eraForte = false
     this.riposa = giocatore ? 0.35 : 0 // la testa di chi gioca ha le labbra un filo staccate anche a bocca chiusa
-    this.lato = caso(seme + 11) < 0.5 ? -1 : 1; this.viva = new THREE.Vector2(); if (teste.nuova) { this.nuova = teste.nuova; this.teste = []; return } /* le teste nuove (testa-nuova.js) hanno già denti, lingua e labbra */ const loro = this.loro = linguaLoro(teste[1].geometry, this.lato)
+    this.lato = caso(seme + 11) < 0.5 ? -1 : 1; this.viva = new THREE.Vector2(); const loro = this.loro = linguaLoro(teste[1].geometry, this.lato)
     if (giocatore && !loro && !CUCITE.has(teste[0].geometry)) arrotondaLabbra(teste[0].geometry) // e non ha la parete interna: di lato ci si vedeva attraverso
     this.da = []; teste.forEach((o, i) => { if (i === 1 || !o.geometry.morphAttributes.position) return; this.da[i] = cuci(o.geometry, this.lato); this.aggiorna(o) }); pelleViva(teste[0].material, { value: this.viva })
     if (loro) { this.aggiorna(teste[1]); angoli(teste[1].material); return } // lingua, gola, guance e luce ci sono già
@@ -211,7 +210,6 @@ export class BoccaParla {
       v[MOSSE.apri] = v[MOSSE.apri] * (1 - attiva) + apri * attiva; v[MOSSE.stretta] = v[MOSSE.stretta] * (1 - attiva) + 0.92 * C.tondo * attiva; v[MOSSE.sorriso] *= 1 - 0.55 * C.tondo * attiva - 0.3 * chiuse * attiva
       v[MOSSE.sopracciglia] = Math.min(1.1, v[MOSSE.sopracciglia] + this.arco); if (!this.volto) v[MOSSE.palpebre] = Math.max(v[MOSSE.palpebre], this.chiude)
     }
-    if (this.nuova) { if (v) this.nuova.viso(mosseDa(MOSSE, v, pesi, C, this.volto ? { ...X, lato: this.lato } : null)); return }
     this.teste.forEach((o, i) => { const w = o.morphTargetInfluences; if (!w) return; if (v) for (let k = 0; k < 9; k++) w[k] = v[k]; const da = this.da[i]; if (da !== undefined) for (let k = 0; k < 8; k++) w[da + k] = pesi[k] })
     if (this.loro) { const w = this.teste[1].morphTargetInfluences, a = v ? v[MOSSE.apri] : apri, k = this.loro, p = C.punta * (1 - 0.35 * chiuse); w[k] = p; w[k + 1] = a * p; w[k + 2] = C.dorso; w[k + 3] = a * C.dorso * (1 - p); for (let i = 0; i < 6; i++) w[k + 4 + i] = pesi[i]; return }
     if (this.parete) { const w = this.parete.morphTargetInfluences, o = this.teste[0].morphTargetInfluences; for (let k = 0; k < w.length; k++) w[k] = o[k] }

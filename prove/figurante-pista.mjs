@@ -38,7 +38,7 @@ export function sciatore(i, liv, tavola = false, tipo = 'sciatore') {
   const o = {
     n,
     k: 1, C: { tavola }, P: new Posa(spec.forma, spec.scala * .96), X: new Float32Array(83),
-    g: new Group(), mix: 1, maglie: [{}, {}], ferri: [], teste: [new Group(), new Group()], capo: [.12, 1],
+    g: new Group(), mix: 1, maglie: [{ userData: { disegnabile: true } }, { userData: { disegnabile: true } }], ferri: [], teste: [new Group(), new Group()], capo: [.12, 1],
     riga: 0, cav: [V(), V()], qp: [new Quaternion(), new Quaternion()],
     ...(tavola ? { tavola: coppia() } : { sci: coppia(), aste: coppia() }),
   }

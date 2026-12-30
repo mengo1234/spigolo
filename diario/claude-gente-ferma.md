@@ -23,5 +23,5 @@
 - `cinture.js`: un nastro solo per tutti, steso sul petto vero.
 - `abiti-lavoro.js`: soccorritore, gattista, carabiniere al volante.
 - `autisti.js` riscritto sul corpo vero; restano i nomi che usano `peso.js` e `slitte-lama.js`.
-- `gente-scena.js`: stazioni, pubblico, ballerini. Oltre 95 m (festa e pubblico) e 170 m (stazioni) resta la figura vecchia.
+- Stazioni, pubblico delle gare e festa in pista: li fa l'agente della media distanza (`gente-impianti.js`, `fermi` e `platea`), col corpo di chi scia. La mia versione (`gente-scena.js`, corpi di persone.js con gesti di tifo e di ballo) è tolta, per non avere due sistemi sulle stesse persone: sta nella storia, commit 632a1857.
 - Pagina di studio: `prove/ferma-studio.mjs`. Prova Node: `prove/gente-ferma.mjs`.

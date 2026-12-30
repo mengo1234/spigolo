@@ -15,7 +15,6 @@ import { pallaPigiata } from './palle-neve.js'
 import { compilaPrima } from './ombre.js'
 import { verso } from './comparse.js'
 import { CorpoAttore } from './corpo-attore.js'
-import { TestaNuova } from './testa-nuova.js'
 import { sorso } from './cose-attori.js'
 import { SUOLA_SCI } from './scarponi.js'
 
@@ -70,7 +69,7 @@ export class Attore {
   constructor(chi, mondo) {
     this.chi = chi; this.s = new Sciatore(chi.base); this.pronto = false; this.teste = []; this.t = caso(chi.voce?.timbro ?? 1) * 40; this.viso = new Float32Array(9); this.occhi = { x: 0, y: 0 }; this.dt = 0; this.g = new Gesti(chi.id); this.tace = 99
     this.s.gruppo.scale.setScalar(chi.statura ?? 1); this.s.gruppo.visible = false; this.s.gruppo.name = `attore:${chi.id}`
-    this.fatto = this.s.pronto.then(async () => { if (!this.s.atleta) return; this.teste = daiVolto(this.s, chi); if (chi.volto && mondo?.persone?.righe) this.nuova = this.teste.nuova = await TestaNuova.nasce(chi.volto.testa, chi.volto).catch((e) => { console.warn('[testa]', e); return null }); this.bocca = new BoccaParla(this.teste, chi.voce?.timbro ?? 1); this.volto = new Volto(chi.id); this.volto.io.lato = this.volto.out.x.lato = this.bocca.lato; this.corpo = await CorpoAttore.nasce(this, mondo); if (this.nuova && !this.corpo) { this.nuova.libera(); this.nuova = this.teste.nuova = null; this.bocca = new BoccaParla(this.teste, chi.voce?.timbro ?? 1) } if (chi.abito) this.vesti(chi.abito); this.pronto = true })
+    this.fatto = this.s.pronto.then(async () => { if (!this.s.atleta) return; this.teste = daiVolto(this.s, chi); this.bocca = new BoccaParla(this.teste, chi.voce?.timbro ?? 1); this.volto = new Volto(chi.id); this.volto.io.lato = this.volto.out.x.lato = this.bocca.lato; this.corpo = await CorpoAttore.nasce(this, mondo); if (chi.abito) this.vesti(chi.abito); this.pronto = true })
   }
   vesti(abito) { this.s.atleta?.colora(abito); this.corpo?.tingi(abito) }
   /** Disegna la comparsa C. occhio: la posizione della camera, per decidere quanta cura serve. */

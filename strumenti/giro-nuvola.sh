@@ -22,7 +22,8 @@ N=$(node -p 'JSON.parse(process.argv[1]).length' "$J"); R=claude/spigolo-nuvola-
 for k in $(seq 1 80); do ORA=0
   for s in in_progress queued; do for q in $(gh run list --workflow spigolo-nuvola.yml --status $s --limit 20 --json databaseId,headBranch --jq '.[] | "\(.databaseId),\(.headBranch)"' 2>/dev/null || true); do
     [ "${q#*,}" = "$R" ] || ORA=$((ORA + $(gh api "repos/{owner}/{repo}/actions/runs/${q%%,*}/jobs" --jq '[.jobs[] | select(.status != "completed")] | length' 2>/dev/null || echo 0))); done; done
-  [ $((ORA + N)) -le 15 ] && break; [ $k = 1 ] && echo "ci sono già $ORA lavori, questo ne chiede $N: aspetto"; [ $k = 80 ] && { echo "nessun posto in 40 minuti"; exit 1; }; sleep 30; done
+  [ $((ORA + N)) -le 15 ] && break; [ -z "${PRIMA:-}" ] || break; # PRIMA=1: solo la regia, prima di main
+  [ $k = 1 ] && echo "ci sono già $ORA lavori, questo ne chiede $N: aspetto"; [ $k = 80 ] && { echo "nessun posto in 40 minuti"; exit 1; }; sleep 30; done
 I=$(git rev-parse --absolute-git-dir)/indice-nuvola-$$; export GIT_INDEX_FILE=$I; trap 'rm -f "$I" "$I.lock"' EXIT; git read-tree "$H"
 git update-index --add --cacheinfo "100644,$(git hash-object -w .github/workflows/spigolo-nuvola.yml),.github/workflows/spigolo-nuvola.yml"
 git update-index --add --cacheinfo "100644,$(git hash-object -w strumenti/prove-nuvola.mjs),strumenti/prove-nuvola.mjs"

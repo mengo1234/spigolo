@@ -2,13 +2,14 @@
 import { Guardia } from './guardia.js'
 import { AvvioIphone } from './avvio-iphone.js'
 import { Anticipo } from './anticipo.js'
+import { orlaCorpo } from './controluce.js'
 import { corpoFrena } from './corpo-frena.js'
 import { corica, posaCaduta } from './caduta.js'
 import { ruzzolaTavola } from './tavola-cade.js'
 import { posaMale, soffri } from './male.js'
 import { cascoVia } from './casco-via.js'
 import { cameraA } from './atterraggio.js'
-import { giraTuffo, inquadraTuffo, posaTuffo } from './tuffo.js'
+import { giraTuffo, inquadraTuffo, posaTuffo, vediChiCade } from './tuffo.js'
 import { giraTrick, posaTrick } from './trick.js'
 import * as THREE from 'three'
 import { VISTA } from './ordine-triangoli.js'
@@ -73,7 +74,7 @@ export class Scena {
   }
   *nasce(scelta) {
     yield; this.mondo = new Mondo(this.s, this.r, true); for (const _ of this.mondo.passi) yield
-    yield; this.tu = new Sciatore('tu'); yield; this.maestro = new Sciatore('maestro'); yield; this.s.add(this.tu.gruppo, this.maestro.gruppo)
+    yield; this.tu = new Sciatore('tu'); yield; this.maestro = new Sciatore('maestro'); yield; this.s.add(this.tu.gruppo, this.maestro.gruppo); if (!this.macchina.telefono) this.guardia.mio = this.tu.gruppo
     this.fx = new Effetti(this.s, this.mondo, SOLE); this.meteo = new Meteo(this.s, SOLE, this.fx.sp, this.mondo, 640); this.trMa = new Tracce(this.s, this.mondo, SOLE, 420); this.velo = velo(); yield; this.giu = 0; this.giuV = 0
     this.modo = 'casa'; this.t = 0; this.scala = 1; this.media = 16
     this.pos = V(); this.mira = V(); this.gradi = 13; this.anima = new Anima(); this.salta = true; this.casa = 210; this.evid = { parte: null, f: 0 }
@@ -164,7 +165,7 @@ export class Scena {
   }
   /** La copertina: appena ha i suoi pezzi si preparano i programmi di quello che si vede; il resto dopo, senza fretta. */
   async copertina() {
-    await this.mondo.pronto; await Promise.race([this.tu.pronto, respiro(6000)])
+    await this.mondo.pronto; await Promise.race([this.tu.pronto, respiro(6000)]); orlaCorpo(this.tu.gruppo) // il bordo di luna del finale è un programma diverso: aggiunto a metà partita faceva sparire testa, casco e attrezzi finché non era pronto
     await this.carica(await this.compila([this.s], this.s, { nascosti: false }))
     if (this.iphone) { await this.iphone.copertina(this); return }
     this.maestro.pronto?.then(() => respiro(1500)).then(() => this.compila([this.s], this.s, { pausa: 60, cede: true })).catch((e) => console.warn('[programmi]', e))
@@ -176,7 +177,7 @@ export class Scena {
   /** La montagna aperta: i suoi effetti, il cielo, e tutti i programmi pronti prima di entrarci. */
   async arreda(mondo, x, z) {
     if (!this.macchina.telefono) posaDi(this) // la tavola nasce durante il caricamento, anche se si parte con gli sci
-    this.vesti(mondo); await respiro(); for (const _ of mondo.accosta(x, z)) await calma(); await mondo.rilievo.pronto; mondo.prepara(x, z); await respiro()
+    orlaCorpo(this.tu.gruppo); this.vesti(mondo); await respiro(); for (const _ of mondo.accosta(x, z)) await calma(); await mondo.rilievo.pronto; mondo.prepara(x, z); await respiro()
     this.applica(true)
     if (mondo.persone?.provino) { // i due materiali più pesanti (la gente e i suoi attrezzi) partono per primi, e non li aspetta nessuno
       const prepara = (L) => this.iphone ? this.iphone.prepara(L, this.c, mondo.scena) : this.r.compileAsync({ traverse: (f) => L.forEach(f), traverseVisible() {} }, this.c, mondo.scena); if (!this.macchina.telefono) mondo.persone.leggera(); prepara([...mondo.persone.provino]).then(() => mondo.persone.provaSci()).then(prepara).then(() => { this.gentePronta = performance.now(); return respiro(3000) }).then(() => mondo.persone.intera(prepara)).catch((e) => console.warn('[programmi]', e))
@@ -234,7 +235,7 @@ export class Scena {
   /** posa: quella dello sciatore; v: velocità ecc. dalla fisica */
   passo(dt, posa) {
     this.t += dt; dt = Math.min(dt, 0.05)
-    this.evid.f = this.d?.caduta || this.d?.tuffo ? 0 : Math.max(0, this.evid.f - dt / 2.6)
+    this.evid.f = this.d?.caduta || this.d?.aria || this.d?.tuffo ? 0 : Math.max(0, this.evid.f - dt / 2.6)
     this.tu.evidenzia(this.evid.parte, this.evid.f > 0 ? this.evid.f * (0.55 + 0.35 * Math.sin(this.t * 9)) : 0, this.evid.bene)
     if (this.modo === 'libero') {
       this.scorri(dt, posa); this.fxAp.sp.eroe.copy(this.tu.gruppo.position).y += 0.9; this.fxAp.sp.aggiorna(dt, this.c.position); this.meteoAp.aggiorna(dt, this.c, this.t); this.ap.mossa.passo(dt, this.d.x, this.d.z); this.fxAp.ricorda(this.d.x, this.d.z)
@@ -282,6 +283,7 @@ export class Scena {
     const pos = V(px, Math.max(piano - die * m * 0.62 + alt, M.altezza(px, pz) + 1.2), pz), mira = V(x + fx * 5, piano + 5 * m + (this.verticale ? 0.75 : 1.05), z + fz * 5)
     const cade = inquadraTuffo(d, this.yaw, x, quota, z, pos, mira, dt); if (cade || d.vistaTuffo) pos.y = Math.max(pos.y, M.altezza(pos.x, pos.z) + 1.2); this.allarga(dt, d.v + (d.turbo ?? 0) * 12 + cade) // la spinta delle pedane allarga il mondo, la caduta anche: src/tuffo.js
     M.paesaggio?.sagome?.sguardo(pos, V(x, quota + 1.2, z)) // sopra le rocce, mai dentro
+    vediChiCade(d, M, this.yaw, x, quota, z, pos, mira, dt) // a terra contro un masso: la camera gira dove la persona si vede
     gira(this, dt, pos, mira, x, z) // appena scesi dalla seggiovia
     this.giro.stacco?.inquadra?.(this, pos, mira) // gli attacchi da vicino: src/sgancio.js
     d.regia?.(pos, mira) // valanga e botti spostano la camera (giochi.js)
