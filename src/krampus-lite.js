@@ -37,7 +37,7 @@ export const SUA = { murl: 'mazza', vroni: 'verghe', zottel: 'forcone', zack: 'c
 export const FUCILE = new Set(['murl', 'vigil'])
 /** Quanto fiato hanno: i colpi di chi gioca valgono circa 13 con le mani. */
 export const FIATO = { murl: 190, zottel: 210, ploff: 180, lumpi: 125, vigil: 115, nandl: 130, hois: 130 }
-export const LITE = { addosso: 3, insieme: 8, cerchio: 4.4, corno: 4, riprova: 7, ondata: 11, primi: 2, vicini: 80, chiamati: 150, confine: 135, fuori: 60, bimbi: 14, prende: 1.3, aiuta: 3, giu: 24, tregua: 3, ancora: 22, dura: 240, freddo: 1100 }
+export const LITE = { parato: .25 /* di un colpo parato passa un quarto */, addosso: 3, insieme: 8, cerchio: 4.4, corno: 4, riprova: 7, ondata: 11, primi: 2, vicini: 80, chiamati: 150, confine: 135, fuori: 60, bimbi: 14, prende: 1.3, aiuta: 3, giu: 24, tregua: 3, ancora: 22, dura: 240, freddo: 1100 }
 
 /** Fermarsi con le mani ferme nel mezzo di una lite: uno di loro parla, gli altri abbassano le armi finché non rispondi. Le parole sono sue (TREGUA_DI), le scelte e quello che ne viene sono uguali per tutti. */
 export const tregua = (id, T = TREGUA_DI[id]) => [
@@ -188,7 +188,8 @@ export class Lite {
   /** Il colpo parte. Se nel frattempo ti sei spostato va a vuoto, e lui resta scoperto più a lungo. */
   mena(k, A, l) {
     const S = this.ora, K = this.K, tu = K.tu, q = k.lite, arma = q.armata ? k.arma : 'mani'; q.att = null; const preso = !tu.terra && (A.lontano ? l < A.raggio && this.pulita(k) && K.caso() < lim(0.78 - 0.07 * (tu.v ?? 0), 0.12, 0.78) : l < A.raggio + 0.3 && Math.abs(gira(this.verso(k) - k.rotta)) < 0.6); q.dopo = A.dopo * (preso ? 1 : 1.5) * (0.85 + 0.3 * K.caso())
-    if (preso) { S.fiato -= A.danno; S.presi = (S.presi ?? 0) + 1 } K.manda('colpo', k, { arma, danno: A.danno, preso, tx: tu.x, tz: tu.z, botta: preso ? this.botta(k, arma) : null }); this.offende(k, preso ? 0.05 : 0.12)
+    const botta = preso ? this.botta(k, arma) : null, difesa = botta && K.M.difesa?.(botta.x, botta.z) || null, danno = difesa === 'schiva' ? 0 : difesa === 'para' ? A.danno * LITE.parato : A.danno, segno = preso && difesa !== 'schiva' // la schivata e la parata le fa il corpo di chi gioca (difesa.js)
+    if (segno) { S.fiato -= danno; if (!difesa) S.presi = (S.presi ?? 0) + 1 } K.manda('colpo', k, { arma, danno, preso: segno, difesa, tx: tu.x, tz: tu.z, botta }); this.offende(k, segno ? 0.05 : 0.12)
   }
   rialza(k, vita) { const q = k.lite; q.giu = 0; q.vita = vita; q.dopo = 1.5; q.attesa = 1; q.su = 0; k.campane = true; this.K.manda('rialza', k) }
   /** Nessuno dentro un altro, nessuno dentro di te: si scostano piano, coi piedi. */
