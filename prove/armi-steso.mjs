@@ -25,4 +25,13 @@ for (const id of nomi) for (const pieno of id === 'cecchino' ? [0, 1] : [.15]) {
   if (pieno < 1) { ok(Math.max(...su) < .24 && Math.min(...giu) > .03, `${id}: a mirare i gomiti stanno bassi`, `sinistro ${cm(su[0])} destro ${cm(su[1])} cm`); ok(salto < .012, `${id}: i gomiti non saltano`, `${cm(salto)} cm a fotogramma`); foto('mira', [2.1, .8, .3], [0, .25, -.3]); foto('mira-davanti', [-1.2, .8, -2], [0, .25, -.2]) }
   a.gruppo.removeFromParent()
 }
+// In piedi e in ginocchio, in piano e in discesa: la sinistra tocca l'arma, il calcio sta all'altezza della spalla e l'occhio dietro la canna, il piede davanti sulla neve.
+for (const id of nomi) for (const [q, pend] of [[0, 0], [1, 0], [1, .25]]) {
+  const { a, B, giro } = mondo(id, pend); await a.gruppo.userData.pronto; giro(.5); B.vai(q); giro(1.2); a.comando({ che: 'mira', giu: true, dx: 0, dy: 0 }); giro(1.8); tu.gruppo.updateMatrixWorld(true)
+  const g = a.gruppo, C = a.corpo, m = tu.dita.pezzi[0].mano.getWorldPosition(new Vector3()).distanceTo(tu.gruppo.localToWorld(a.T[0].p.clone())), come = `${id}, ${q ? 'in ginocchio' : 'in piedi'}${pend ? ' in discesa' : ''}`
+  ok(m < .03, `${come}: la sinistra arriva all'arma`, `manca ${cm(m)} cm`)
+  if (a.imbracciata) { const P = g.userData.punti, z = Math.max(...P.map((p) => p.z)), Y = P.filter((p) => p.z > z - .04).map((p) => p.clone().applyQuaternion(g.quaternion).add(g.position).sub(C.petto).dot(C.su)), giu = Math.min(...Y) - C.s[1].y, H = tu.atleta.W.Head, o = new Vector3(.075, .085, -.032).applyQuaternion(H.q).add(H.p).sub(g.position).applyQuaternion(g.quaternion.clone().invert()); ok(giu < (pend ? .045 : .025) /* la canna in giù alza il calcio */ && Math.abs(o.x) < .08, `${come}: il calcio alla spalla, l'occhio dietro la canna`, `calcio ${cm(giu)} cm sopra la spalla, occhio a ${cm(o.x)} cm`) }
+  if (pend) { const p = tu.gruppo.localToWorld(tu.punti.cav[0].clone()), y = p.y - a.M.altezza(p.x, p.z); ok(y > .05 && y < .115, `${come}: il piede davanti sulla neve`, `caviglia a ${cm(y)} cm`) }
+  g.removeFromParent()
+}
 console.log(male ? `${male} da sistemare` : 'tutto giusto'); process.exit(male ? 1 : 0)
