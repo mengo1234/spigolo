@@ -14,6 +14,7 @@ import { villaggio, POSTI, CENTRO, quotaPark, versoLocale, pavimento } from './k
 import { protetti } from './bambini-salvi.js'
 import { InMano, Armeria } from './krampus-inmano.js'
 import { Maschere } from './krampus-maschere.js'
+import { Botte } from './krampus-botte.js'
 import { compilaPrima } from './ombre.js'
 import { vivo } from './vivo.js'
 
@@ -45,7 +46,7 @@ function sci(k) {
 class Vivo {
   constructor(S, k, corpo) {
     this.S = S; this.k = k; this.corpo = corpo; this.vero = true; const c = this.c = new Corpo(corpo.P, k.i * 7 + 3, .6); c.suolo = (x, z) => S.suolo(x + OX, z + OZ); this.M = new Mosse(c, { seme: k.i * 7 + 3, evento: (n, d) => this.succede(n, d), indole: { coraggio: k.chi.reazione === 'timido' ? .3 : .75, robusto: lim((k.chi.statura ?? 1) - .4, .3, 1), nervi: .5 } }); this.M.riga = -1; this.guida = new Guida(this.M, k, { banda: S.K.banda, origine: { x: OX, z: OZ }, vede: (x, z) => S.vede(x, z) })
-    this.arma = new InMano(corpo.gruppo, k.i); this.sci = [sci(corpo.P.scala), sci(corpo.P.scala)]; for (const s of this.sci) { s.visible = false; corpo.gruppo.add(s) }
+    this.botte = new Botte(this.M, k, { x: OX, z: OZ }, (x, z) => S.K.banda.libero(x, z)); this.arma = new InMano(corpo.gruppo, k.i); this.sci = [sci(corpo.P.scala), sci(corpo.P.scala)]; for (const s of this.sci) { s.visible = false; corpo.gruppo.add(s) }
     // la camera dei dialoghi lo cerca fra gli attori (inquadrature.js)
     this.attore = { chi: k.chi, pronto: true, s: { gruppo: { get visible() { return corpo.gruppo.visible }, set visible(_) {}, position: new THREE.Vector3() }, dettaglio() {} }, occhio: (v = V()) => this.osso(v, 'Head', .07, .10), petto: (v = V()) => { const a = this.osso(V(), 'Spine2', .05, 0); this.osso(v, 'Spine2', .05, .3).sub(a).y = 0; return v.normalize() } /* un verso, come fronte: la camera sceglie su dove è girato il corpo */, fronte: (v = V()) => { const a = this.osso(V(), 'Head', .07, 0); return this.osso(v, 'Head', .07, .3).sub(a).normalize() }, volto: null, g: null }
   }
@@ -60,7 +61,7 @@ class Vivo {
       if (M.stare !== 'piedi' && k.meta && !k.fase) k.aspetta = Math.max(k.aspetta ?? 0, .1) // la giornata aspetta che si sia alzato davvero
       if (k.gesto && k.gesto !== this.era) { this.era = k.gesto; if (GESTO[k.gesto.nome]) M.chiedi(GESTO[k.gesto.nome], { tu }) }
     }
-    this.corpo.passo(dt, lontano, { detto: k.detto }); this.corpo.sobrio?.passo(); this.arma.passo(M, dt, lontano, c.y)
+    this.botte.passo(); this.corpo.passo(dt, lontano, { detto: k.detto }); this.corpo.sobrio?.passo(); this.arma.passo(M, dt, lontano, c.y)
   }
 }
 
@@ -71,7 +72,7 @@ export class KrampusScena {
     this.K = new Krampus({ mondo: { quota: (x, z) => M.altezza(x, z), pista: pistaDi(H.vie), posti: posti(), chi: CHI.filter((c) => KRAMPUS[c.id] && PRONTI.has(c.id)) /* solo chi ha già un corpo */, vede: (x, z) => this.vede(x, z), libera: (a, b, x, z) => this.libera(a, b, x, z), bimbi: (x, z, r) => { for (const _ of protetti(M, this.gente(), x, z, r)) return true; return false } },
       gioco: { b: (id) => H.storia.T.gente?.[id]?.b ?? 0, ricorda: (id, n, che) => H.incontri.ricorda(id, n, che), apri: (...q) => this.apri(...q), manda: (tipo, d) => this.sente(tipo, d) } }); this.K.banda.leggi(H.io.trama?.krampus); this.K.lite.freddo = lim(+H.io.trama?.krampus?.freddo || 0, 0, 4000); this.salvato = 0
     // spari e botti si sentono; i colpi delle mani e delle armi li dà chi fa i danni con colpito()
-    this.orecchie = [vivo.su('sparo', (e) => { if (e?.da === 'tu') this.botta(e.x, e.z, 60) }), vivo.su('botto', (e) => { if (e && e.forza >= .4) this.botta(e.x, e.z, 75) }), vivo.su('krampus:colpisci', (e) => { e.esito = this.colpisci(e) })]
+    this.orecchie = [vivo.su('sparo', (e) => { if (e?.da === 'tu') this.botta(e.x, e.z, 60) }), vivo.su('botto', (e) => { if (e && e.forza >= .4) this.botta(e.x, e.z, 75) }), vivo.su('krampus:colpisci', (e) => { e.esito = this.colpisci(e) })]; M.krampusVicino = (x, z, r) => this.vicino(x, z, r)
   }
   gente() { return this.H.S?.gente?.lista ?? this.H.gente?.lista ?? [] }
   /** Il terreno coi salti e i pavimenti delle capanne: sulla soglia si sale in mezzo metro. */
@@ -88,7 +89,8 @@ export class KrampusScena {
   }
   /** Quello che decide krampus.js diventa un gesto; il resto (campane, voci) lo ascolta chi vuole da vivo.js. */
   sente(tipo, d) {
-    vivo.manda(tipo, d); const v = this.vivi.get(d.chi), che = tipo.slice(8), tu = this.tuM; if (che === 'colpo' && d.preso && d.botta) this.addosso(d); if (!v?.vero) return; if (che === 'cornoRotto') { v.M.smetti(); return } if (LITE_GESTI[che]) { const g = LITE_GESTI[che](d); if (g) v.M.chiedi(g[0], { tu, ...g[1] }); return } if (che !== 'dice') v.guida.sente(che, { ...d, tu })
+    vivo.manda(tipo, d); const v = this.vivi.get(d.chi), che = tipo.slice(8), tu = this.tuM; if (che === 'colpo' && d.preso && d.botta) this.addosso(d); if (!v?.vero) return; if (che === 'cornoRotto') { v.M.smetti(); return } if (che === 'preso') { v.botte.preso(d, tu); return } if (che === 'aTerra' && v.botte.aTerra(tu)) return
+    if (LITE_GESTI[che]) { const g = LITE_GESTI[che](d), m = g && { tu, ...g[1] }; if (g && !(che === 'stordito' && v.M.R) && !v.botte.dopo(g[0], m)) v.M.chiedi(g[0], m); return } if (che !== 'dice') v.guida.sente(che, { ...d, tu })
   }
   /** Il colpo di uno di loro arriva addosso a chi gioca: a piedi reagisce il suo corpo (lotta.js), sugli sci è una botta che rallenta. Il danno e la fine della lite li conta krampus-lite.js. */
   addosso({ chi, botta }) {
@@ -103,6 +105,11 @@ export class KrampusScena {
   lontanoDa(v) { return Math.hypot(v.c.x - this.tuM.x, v.c.z - this.tuM.z) }
   /** Uno sparo o un botto vicino al villaggio. Da lontano lo sentono, ma non è affar loro. */
   botta(x, z, r) { if (this.K.tu && Math.hypot(x - OX, z - OZ) < 260) this.K.lite.sparo(x, z, r) }
+  /** Il più vicino fra quelli in piedi che hanno un corpo e si vedono: { id, x, y, z, alto } nel mondo, o null. Lo usano pugni.js per la mira e granate.js per le palle di neve. */
+  vicino(x, z, r) {
+    let m = r, n = null; for (const v of this.vivi.values()) { const k = v.k; if (!v.vero || !v.corpo.gruppo.visible || k.nascosto || k.capanna || k.scosso === 'terra' || k.lite?.giu > 0 || k.stato === 'dorme' && !k.lite) continue; const l = Math.hypot(v.c.x + OX - x, v.c.z + OZ - z); if (l < m) { m = l; n = v } }
+    return n && { id: n.k.id, x: n.c.x + OX, y: n.c.y, z: n.c.z + OZ, alto: 1.78 * (n.c.k ?? 1) }
+  }
   /** Un colpo di chi gioca su uno di loro: danno su 100, arma 'mani' | 'palla' | 'fucile'… Torna false se non si può (bambini vicini, dorme, è già a terra), 'para' se l'ha preso lo slittino. */
   /** La porta per chi fa i danni: const e = { id, danno, arma }; vivo.manda('krampus:colpisci', e); poi si legge e.esito. Senza id si dà { x, z, r } e vale il più vicino in piedi. botta: la stessa e di prende(e) in reazione.js; torna uguale in 'krampus:preso'. */
   colpisci({ id, x, z, r = 1.2, danno, arma, botta }) {
