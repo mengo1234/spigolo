@@ -156,7 +156,7 @@ export class Locanda {
     if (this.fase === 'entra') { if (t > 0.34 && !this.k) this.metti(); // il nero si apre quando chi serve è già lì, vestita e con le mani sue (al massimo due secondi e mezzo in più)
       if (t > 0.5 && !this.visti && (this.banco.oste.vicino || t > 3)) { this.visti = t; this.nero.classList.remove('su'); this.banco.fai('saluta') } const v = this.visti ? t - this.visti : 0; if (v > 0.2 && !this.sentito.s) { this.sentito.s = 1; this.saluto() } if (v > 0.85) this.apri() }
     else if (this.fase === 'menu') { if (m?.leva) this.leva(m.sterzo ?? 0, dt); const q = this.scelta.passo(m, dt); this.bSi.style.setProperty('--k', q.verso > 0 ? q.k.toFixed(2) : 0); this.bNo.style.setProperty('--k', q.verso < 0 ? q.k.toFixed(2) : 0) }
-    else if (this.fase === 'vende') { if (t < 0.1 && !this.banco.oste.vicino && (this.attendo += dt) < 5) this.t = 0; this.vendendo(this.t) } // i pacchi si posano quando dietro al banco c'è qualcuno
+    else if (this.fase === 'vende') { if (t < 0.1 && !(this.banco.oste.visibile ?? this.banco.oste.vicino) && (this.attendo += dt) < 5) this.t = 0; this.vendendo(this.t) } // i pacchi si posano quando dietro al banco c'è qualcuno
     else if (this.fase === 'serve') this.serve(t)
     else if (this.fase === 'tavola') this.tavola(t)
     else if (this.fase === 'riempie') this.riempie(t)

@@ -9,7 +9,8 @@ const sci = { x: 0.9, r: 3.4, prima: 2 }; P.offri((x, z) => ({ ...sci, z: 0, nom
 const vince = () => P.vicino()?.nome
 ok(/carne/.test(vince()), 'guardo il cervo, gli sci sono a un passo: carne', vince())
 sci.x = 0.05; B.z = -2.5; ok(/carne/.test(vince()), 'appena sceso, in piedi sugli sci, cervo a due metri e mezzo: carne', vince()); sci.x = 0.9; B.z = -1.88
-d.rotta = Math.PI / 2; ok(/sci/.test(vince()), 'guardo gli sci: sci', vince())
+sci.x = 0; B.z = -2.59; vince(); B.z = -2.75; ok(/carne/.test(vince()), 'in piedi sugli sci, il cervo al limite si assesta di un palmo: resta la carne', vince()); B.z = -3.1; ok(/sci/.test(vince()), 'cervo ormai lontano: sci', vince()); sci.x = 0.9; B.z = -1.88
+d.rotta = Math.PI / 2; sci.x = 1.4; B.z = -0.9; ok(/carne/.test(vince()), 'non guardo nessuno dei due, il cervo è più vicino: carne', vince()); sci.x = 0.9; B.z = -1.88; ok(/sci/.test(vince()), 'guardo gli sci: sci', vince())
 d.rotta = 0; v.carne = Array.from({ length: 4 }, () => ({ s: 'cervo', kg: 6, q: 1, e: 0 })); ok(/sci/.test(vince()), 'zaino pieno: sci', vince())
 P.offerte.splice(0, 1); ok(/carne/.test(vince()), 'zaino pieno e niente altro vicino: lo dice comunque', vince())
 v.carne = []; B.vivo = true; ok(!vince(), 'animale vivo: niente'); B.vivo = false; B.nome = 'lupo'; ok(!vince(), 'lupo: mai')
