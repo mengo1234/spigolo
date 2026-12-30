@@ -158,7 +158,7 @@ export class Locanda {
 
   /** Bere e mangiare: il bicchiere va dal banco alla mano, in alto per il brindisi, alle labbra, e si svuota; il cibo cala a ogni morso. */
   tavola(t) {
-    const C = CIBI[this.id], id = this.id, p = this.pezzo(id), prese = this.bocconi(id), giroM = prese ? 1 : GIRO_MORSO, D = this.dura(id), K = this.dita, una = (n, q, f) => { if (t >= q && this.colpi < n) { this.colpi = n; f() } }
+    const C = CIBI[this.id], id = this.id, p = this.pezzo(id), prese = this.bocconi(id), giroM = prese ? BOCCONE : GIRO_MORSO, D = this.dura(id), K = this.dita, una = (n, q, f) => { if (t >= q && this.colpi < n) { this.colpi = n; f() } }
     if (C.tipo === 'bere') {
       const caldo = id === 'brule' || id === 'cioccolata' || id === 'te', due = D > 3, F = D + 0.42, casa = (M) => M.compose(V1.set(DAVANTI[0] + 0.02, PIANO, DAVANTI[1] + 0.05), DRITTO.setFromAxisAngle(ASSE, 0.55), UNO)
       const alto = (M) => M.compose(V1.set(0.115, id === 'cioccolata' ? 1.34 : 1.36, 0.27), DRITTO.setFromAxisAngle(ASSE, 0.3), UNO)
@@ -172,11 +172,11 @@ export class Locanda {
       una(1, 0.5, () => { corpoVai(this, 'raccoglie', 0.4); K.gettoni(0); if (posata !== 'fetta') { f.userData.boccone.visible = false; f.visible = true; this.banco.G.add(f); f.position.set(0.3, PIANO + 0.004, 0.16); f.quaternion.copy(verso([-0.35, 0, -0.94])); K.prende(1, f, nome, { scosta: [0.03, 0.06, 0.03] }) } K.appoggia(0, id === 'canederli' ? -0.055 : -0.08, id === 'canederli' ? 0.2 : 0.21, -0.55) }); una(2, 0.75, () => this.dici(C.detto))
       una(3, 0.95, () => { if (posata !== 'fetta') K.stringe(1, f, nome) })
       if (t > 1.05 && n < quanti) {
-        if (this.giroM !== n) { this.giroM = n; this.tempo = 0; corpoVai(this, 'raccoglie', 0.3); const q = p.position, g = prese ? null : this.doveMorde(id, n, quanti); if (prese) this.affonda(p, prese[n], 1.05 + n * giroM); else if (posata === 'fetta') { const k = p.userData.fette; this.presaF = k[k.length - 1 - n]; if (n) f.removeFromParent(); K.mani[1].cosa = null; K.mani[1].nome = 'speck'; K.posa(1, (M) => M.compose(V1.set(q.x + g[0], q.y + g[1], q.z + g[2]), verso([0.25, 0.3, 0.9]), UNO), 12) } else K.posa(1, (M) => { const z = verso([-0.5, -0.74, -0.45], [-0.3, 1, -0.2], Q1); M.compose(V2.set(q.x + g[0], q.y + g[1], q.z + g[2]).sub(V1.set(0, 0.004, 0.066).applyQuaternion(z)), z, UNO) }, 12) }
+        if (this.giroM !== n) { this.giroM = n; this.tempo = 0; corpoVai(this, 'raccoglie', 0.3); const q = p.position, g = prese ? null : this.doveMorde(id, n, quanti); if (prese) this.cucchiaiata(p, prese[n], 1.05 + n * giroM, !n); else if (posata === 'fetta') { const k = p.userData.fette; this.presaF = k[k.length - 1 - n]; if (n) f.removeFromParent(); K.mani[1].cosa = null; K.mani[1].nome = 'speck'; K.posa(1, (M) => M.compose(V1.set(q.x + g[0], q.y + g[1], q.z + g[2]), verso([0.25, 0.3, 0.9]), UNO), 12) } else K.posa(1, (M) => { const z = verso([-0.5, -0.74, -0.45], [-0.3, 1, -0.2], Q1); M.compose(V2.set(q.x + g[0], q.y + g[1], q.z + g[2]).sub(V1.set(0, 0.004, 0.066).applyQuaternion(z)), z, UNO) }, 12) }
         const fatto = (k, quando, fa) => { if (u >= quando && this.tempo < k) { this.tempo = k; fa() } }
-        if (prese && u > 0.3) morsicato(p, prese[n].da + (prese[n].a - prese[n].da) * sfuma(0.3, 0.42, u)) // si stacca mentre il cucchiaio entra
-        fatto(1, 0.42, () => { if (!prese) morsicato(p, (n + 1) / quanti * 0.985); if (posata === 'fetta') { this.presaF.visible = false; f.visible = true; morsicato(f, 0); this.banco.G.add(f); this.presaF.geometry.computeBoundingBox(); f.position.copy(this.presaF.geometry.boundingBox.getCenter(V1).applyQuaternion(p.quaternion).add(p.position)); f.quaternion.copy(verso([0.25, 0.3, 0.9])); K.stringe(1, f, 'speck') } else f.userData.boccone.visible = true; corpoVai(this, 'mangia', 0.34); K.porta(1, (M) => { const z = posata === 'fetta' ? verso([0.35, 0.1, 0.9], [0.1, 1, 0.35], Q1) : verso([-0.9, 0.06, 0.43], [0, 1, 0.12], Q1); M.compose(V1.copy(K.labbra).sub(V2.set(...(posata === 'fetta' ? [-0.03, 0.006, 0] : [0, 0.006, 0.06])).applyQuaternion(z)), z, UNO) }, 11) })
-        fatto(1.5, 0.62, () => K.viso.fai('apre')); fatto(2, 0.9, () => { K.viso.fai('mastica'); if (posata === 'fetta') morsicato(f, 0.55); else f.userData.boccone.visible = false; this.gioco.soffio(1900, 700, 0.12, 0.13, { q: 2 }) }); if (posata === 'fetta') fatto(3, 1.02, () => { morsicato(f, 1) })
+        if (prese && u > 0.44) morsicato(p, prese[n].da + (prese[n].a - prese[n].da) * sfuma(0.44, 0.56, u)) // si stacca mentre il cucchiaio entra
+        fatto(1, prese ? 0.56 : 0.42, () => { if (!prese) morsicato(p, (n + 1) / quanti * 0.985); if (posata === 'fetta') { this.presaF.visible = false; f.visible = true; morsicato(f, 0); this.banco.G.add(f); this.presaF.geometry.computeBoundingBox(); f.position.copy(this.presaF.geometry.boundingBox.getCenter(V1).applyQuaternion(p.quaternion).add(p.position)); f.quaternion.copy(verso([0.25, 0.3, 0.9])); K.stringe(1, f, 'speck') } else f.userData.boccone.visible = true; corpoVai(this, 'mangia', prese ? 0.42 : 0.34); if (!prese) K.porta(1, (M) => { const z = posata === 'fetta' ? verso([0.35, 0.1, 0.9], [0.1, 1, 0.35], Q1) : verso([-0.9, 0.06, 0.43], [0, 1, 0.12], Q1); M.compose(V1.copy(K.labbra).sub(V2.set(...(posata === 'fetta' ? [-0.03, 0.006, 0] : [0, 0.006, 0.06])).applyQuaternion(z)), z, UNO) }, 11) })
+        fatto(1.5, prese ? 0.8 : 0.62, () => K.viso.fai('apre')); fatto(2, prese ? 1.06 : 0.9, () => { K.viso.fai('mastica'); if (posata === 'fetta') morsicato(f, 0.55); else f.userData.boccone.visible = false; this.gioco.soffio(1900, 700, 0.12, 0.13, { q: 2 }) }); if (posata === 'fetta') fatto(3, 1.02, () => { morsicato(f, 1) })
       }
       una(4, D + 0.42, () => { corpoVai(this, 'banco', 0.5); if (posata === 'fetta') { K.mani[1].cosa = null; f.removeFromParent(); this.pulisce() } else K.posa(1, (M) => M.compose(V1.set(0.3, PIANO + 0.004, 0.16), verso([-0.35, 0, -0.94]), UNO), 11) }); una(5, D + 0.84, () => { if (posata !== 'fetta') { K.lascia(1); this.pulisce() } })
     }
@@ -185,15 +185,17 @@ export class Locanda {
   /** Il piattino resta sul banco: si alza solo la tazza. */
   solo(p) { const a = p.userData.accanto; if (a.parent === p) { this.accanto = a; this.suo = p; this.banco.G.add(a); a.position.copy(p.position); a.quaternion.copy(p.quaternion) } return p }
   riunisci() { if (this.accanto) { this.suo.add(this.accanto); this.accanto.position.set(0, 0, 0); this.accanto.quaternion.identity(); this.accanto = this.suo = null } }
-  /** I bocconi che il piatto dichiara, se si mangia col cucchiaio; e quanto ci si mette: uno al secondo. */
+  /** I bocconi che il piatto dichiara, se si mangia col cucchiaio; e quanto ci si mette. */
   bocconi(id) { const L = CIBI[id].tipo === 'mangia' && this.pezzo(id).userData.prese; return L && L[0].modo === 'cucchiaio' ? L : null }
-  dura(id) { const L = this.bocconi(id); return L ? 0.65 + L.length : CIBI[id].secondi }
-  /** Il cucchiaio arriva sopra il boccone, entra dalla parte da cui il piatto dice di prenderlo e lo raccoglie. da: quando comincia. */
-  affonda(p, presa, da) {
-    this.dita.posa(1, (M) => {
-      const u = this.t - da, giu = sfuma(0.14, 0.4, u), z = verso([-0.62, -0.62 + 0.25 * giu, -0.5], [-0.3, 1, -0.2], Q1)
-      V2.fromArray(presa.verso).multiplyScalar(0.034 * (1 - giu) - 0.004).add(V1.fromArray(presa.punto)).applyQuaternion(p.quaternion).add(p.position); M.compose(V2.sub(V1.set(0, 0.004, 0.066).applyQuaternion(z)), z, UNO)
-    }, 14)
+  dura(id) { const L = this.bocconi(id); return L ? 0.65 + L.length * BOCCONE : CIBI[id].secondi }
+  /** Una cucchiaiata, tutta su un percorso solo: dalle labbra torna sopra il piatto, entra dalla parte da cui il piatto dice di prenderlo, sale e si ferma in bocca. da: quando comincia. */
+  cucchiaiata(p, presa, da, prima) {
+    const K = this.dita; K.porta(1, (M) => {
+      const u = this.t - da, giu = sfuma(0.3, 0.54, u), su = u < 0.5 ? (prima ? 0 : 1 - sfuma(0, 0.38, u)) : sfuma(0.56, 0.98, u)
+      verso([-0.62, -0.62 + 0.25 * giu, -0.5], [-0.3, 1, -0.2], Q1); V2.fromArray(presa.verso).multiplyScalar(0.034 * (1 - giu) - 0.004).add(V1.fromArray(presa.punto)).applyQuaternion(p.quaternion).add(p.position)
+      M.compose(V2.sub(V1.set(0, 0.004, 0.066).applyQuaternion(Q1)), Q1, UNO).premultiply(K.banco).decompose(PA, QA, V1)
+      verso([-0.9, 0.06, 0.43], [0, 1, 0.12], Q1); V2.copy(K.labbra).sub(V1.set(0, 0.006, 0.06).applyQuaternion(Q1)); PA.lerp(V2, su); PA.y += 0.05 * Math.sin(Math.PI * su); M.compose(PA, QA.slerp(Q1, su), UNO)
+    }, 18)
   }
   /** Dove affonda la posata, dal centro del piatto. */
   doveMorde(id, n, tot) { const k = n / tot; if (id === 'strudel') { const s = 0.034 - 0.09 * k; return GIRA_V.set(-0.006 + s * Math.sin(1.15), 0.034, -0.008 + s * Math.cos(1.15)).applyAxisAngle(ASSE, 0.5).toArray() } return GIRA_V.set(-0.06, 0.036, -0.05 + (6 - n) * 0.0152).applyAxisAngle(ASSE, 0.5).toArray() }
@@ -244,5 +246,5 @@ export class Locanda {
     if (quale !== 'banco') pos.sub(mira).multiplyScalar(quale === 'tu' && alto ? 1.6 : alto ? 1.95 : 1.65 /* di più no: il palo e la lanterna del chiosco finiscono davanti */).add(mira) // un passo indietro: da vicinissimo si vedevano i difetti, non la persona
   }
 }
-const V1 = new THREE.Vector3(), V2 = new THREE.Vector3(), SU = new THREE.Vector3(), GIRA_V = new THREE.Vector3(), ASSE = new THREE.Vector3(0, 1, 0), UNO = new THREE.Vector3(1, 1, 1), Q1 = new THREE.Quaternion(), DRITTO = new THREE.Quaternion(), GIRATO = verso([-0.35, 0, -0.94]), GIRO_MORSO = 1.12
+const V1 = new THREE.Vector3(), V2 = new THREE.Vector3(), SU = new THREE.Vector3(), GIRA_V = new THREE.Vector3(), ASSE = new THREE.Vector3(0, 1, 0), UNO = new THREE.Vector3(1, 1, 1), Q1 = new THREE.Quaternion(), DRITTO = new THREE.Quaternion(), GIRATO = verso([-0.35, 0, -0.94]), GIRO_MORSO = 1.12, BOCCONE = 1.2, PA = new THREE.Vector3(), QA = new THREE.Quaternion()
 const corpoVai = (L, nome, dura) => L.corpo.vai(nome, dura), posto = (L) => L.posto.nome
