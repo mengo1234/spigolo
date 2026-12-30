@@ -26,4 +26,8 @@ const t0 = performance.now(), via = scena.anteprima(); ok('mentre cuoce mancano 
 ok('nessun programma preteso prima che fosse pronto', presto === 0); ok('finisce appena tutto è pronto', guardia.libera && performance.now() - t0 < CUOCE * 5); ok('poi non manca più niente', !guardia.manca(neve))
 disegnati = 0; scena.disegna(0); ok('il primo quadro mostrato è completo', disegnati === 22 && presto === 0)
 const tardi = new Mesh(new BoxGeometry(), new MeshStandardMaterial()); s.add(tardi); disegnati = 0; scena.disegna(0); ok('chi arriva dopo, in copertina, aspetta il suo turno', disegnati === 22 && presto === 0 && !guardia.manca(neve))
+// un programma che non arriva mai: la valle si mostra lo stesso, e il sipario si alza lo stesso
+const mai = new Mesh(new BoxGeometry(), neve.clone()); prop(mai.material).programs = new Map([['a', { isReady: () => false, getUniforms() { presto++ }, getAttributes() {} }]]); prop(mai.material).currentProgram = { isReady: () => false }; mio.add(mai); presto = 0
+const t1 = performance.now(); await scena.anteprima(600); const d = performance.now() - t1; ok('scaduto il tempo si va avanti (' + Math.round(d) + ' ms), senza pretenderlo', d >= 600 && d < 1200 && presto === 0)
+guardia.chiuso = 0; ok('il sipario aspetta chi gioca', guardia.trattiene(neve, 16)); ok('un\'ora a scheda nascosta non consuma l\'attesa', guardia.trattiene(neve, 3.6e6)); let n = 0; while (guardia.trattiene(neve, 1000) && n < 100) n++; ok('ma dopo 45 s di quadri si gioca lo stesso (' + n + ')', n > 25 && n < 40)
 process.exit(no ? 1 : 0)
