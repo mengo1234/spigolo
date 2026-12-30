@@ -1,5 +1,5 @@
 // Fogli prima/dopo della gente ferma (prove/ferma-studio.html). Su Linux: ANGOLO=swiftshader node prove/ferma-studio.mjs prove/uscite/nuvola auto:suv slitta gatto …
-//   scena[+ombra|+sera|+nero][@1.5,5,15]    PRIMA=0: niente figura vecchia
+//   scena[+ombra|+sera|+nero][@1.5,5,15]    SOLO_DOPO=1: niente figura vecchia (non chiamarla PRIMA: quella la legge turno-pc.mjs e fa saltare la fila)
 import puppeteer from 'puppeteer-core'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { createServer } from 'vite'
@@ -11,7 +11,7 @@ try {
   await p.goto(`http://127.0.0.1:${server.httpServer.address().port}/prove/ferma-studio.html`); await p.waitForFunction('window.pronto', { timeout: 240000, polling: 300 }); console.log(`pronta in ${((Date.now() - t0) / 1000).toFixed(0)} s`)
   for (const v of voglio) {
     const [chi, metri = '1.5,5,15'] = v.split('@'), [nome, luce = 'sole'] = chi.split('+')
-    for (const prima of E.PRIMA === '0' || luce !== 'sole' ? [false] : [true, false]) try {
+    for (const prima of E.SOLO_DOPO || luce !== 'sole' ? [false] : [true, false]) try {
       await p.evaluate((n, q) => scena(n, q), nome, prima); for (const l of metri.split(',')) { const u = await p.evaluate((l, o) => foto(l, o), +l, { luce }); writeFileSync(`${dir}/${nome.replace(':', '-')}-${luce}-${l}-${prima ? 'prima' : 'dopo'}.jpg`, Buffer.from(u.split(',')[1], 'base64')) }
       console.log(nome, luce, prima ? 'prima' : 'dopo', JSON.stringify(await p.evaluate(() => conti())), `${((Date.now() - t0) / 1000).toFixed(0)} s`)
     } catch (e) { errori.add(`${v} ${prima}: ${e.message.slice(0, 500)}`) }
