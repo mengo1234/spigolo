@@ -19,9 +19,9 @@ const POLSO = 0.14, RAD = Math.PI / 180
 export class Serie {
   constructor() { this.s = -1; this.i = 9; this.mano = 0 }
   prossimo(t, { corsa = false, aggrappato = false, lontano = 0, terra = false } = {}) {
-    if (terra) { const dove = Math.random() < 0.42 ? 'testa' : Math.random() < 0.7 ? 'pancia' : 'petto'; this.i = 9; return { che: 'calcio', mano: 1, dove, M: MOSSE.calcio, piccolo: 1, alto: 0, lato: 0 } } // chi è già giù si prende a calci
+    if (terra) { const dove = Math.random() < 0.42 ? 'testa' : Math.random() < 0.7 ? 'pancia' : 'petto'; this.i = 9; return { che: 'calcio', mano: 1, dove, M: MOSSE.calcio, piccolo: 1, alto: 0 } } // chi è già giù si prende a calci
     let che, L = SERIE[this.s]; if (corsa || aggrappato) che = 'spinta'; else { if (!L || this.i >= L.length || t - (this.t ?? -9) > 1.25) { let s; do s = Math.random() * SERIE.length | 0; while (s === this.s); this.s = s; this.i = 0; L = SERIE[s] } che = L[this.i++]; if (lontano > 1.35 && (che === 'gancio' || che === 'corpo')) che = 'diretto' } this.t = t
-    const mano = che === 'spinta' ? 2 : che === 'jab' ? 0 : che === 'diretto' ? 1 : this.mano === 2 ? Math.random() * 2 | 0 : 1 - this.mano; this.mano = mano; return { che, mano, dove: MOSSE[che].dove, M: MOSSE[che], piccolo: 0.97 + Math.random() * 0.06, alto: Math.random() * 0.06 - 0.03, lato: Math.random() * 0.05 - 0.025 }
+    const mano = che === 'spinta' ? 2 : che === 'jab' ? 0 : che === 'diretto' ? 1 : this.mano === 2 ? Math.random() * 2 | 0 : 1 - this.mano; this.mano = mano; return { che, mano, dove: MOSSE[che].dove, M: MOSSE[che], piccolo: 0.97 + Math.random() * 0.06, alto: Math.random() * 0.06 - 0.03 }
   }
 }
 

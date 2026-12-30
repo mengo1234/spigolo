@@ -76,3 +76,6 @@ Il gioco tiene 1,8–3,1 GB di memoria normale, in gran parte elenchi di vertici
 | Paese (posto corretto, senza un «prima») | | 851 × 1710 | 3,55 M | 0,71 M | 1.216 MB |
 
 Prima apertura: 198,5 → 41,2 MB. Foto del dopo da `main` a ccd26167 (giro 52667657324).
+
+### Prova dell'avvio su iPhone (30 dicembre)
+`prove/avvio-iphone.mjs` era rossa su main 382afe76 (`G.libera`). Era la prova rimasta indietro, non il gioco: passava alla guardia una telecamera finta (`{}`) e, da 59d3168e, la guardia ne legge gli strati (`layers`). La preparazione andava in errore e la fila non si svuotava. Nel gioco le telecamere sono sempre quelle di three.js. Ora la prova ne usa una vera; i controlli sono gli stessi.
