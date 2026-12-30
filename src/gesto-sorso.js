@@ -22,6 +22,8 @@ const punto = { x: 0, y: 0, z: 0 }
 const interpola = (a, b, q) => a + q * (b - a)
 const fase = (u, a, b, c, d) => liscio(a, b, u) * (1 - liscio(c, d, u))
 
+const caso = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x) }
+
 // In piedi il copione iniziale ha già mosso gambe, busto e braccio libero.
 // In pista da ballo o durante un saluto basta chiudere le dita sul manico.
 export function gestoSorso(c, t, m, p, azione = 'siede') {
@@ -86,11 +88,12 @@ export function gestoSorso(c, t, m, p, azione = 'siede') {
   // bicchiere descrive un arco, il fondo si alza senza scivolare sul viso.
   let x0 = -.183 * segno, z0, y0
   // fra un sorso e l'altro lo tiene al petto, più in basso o quasi al fianco, e ogni tanto cambia
-  const posto = M ? (su > .97 ? M.posto = (quale * 7 + c.seme % 5) % 5 / 4 : M.posto) : 0
+  if (M && su > .995 && M.sorsoN !== quale) { M.sorsoN = quale; M.posto = caso(quale * 3.7 + c.seme * 1.1); M.largo = caso(quale * 5.1 + c.seme); M.alto = caso(quale * 8.3 + c.seme * 2) }
+  const posto = M ? M.posto : 0, suo = M && inPiedi, largo = suo ? M.largo : .4, alto_ = suo ? M.alto : .4 // e ogni sorso fa una strada sua
   if (inPiedi) {
     y0 = 1.16 - .15 * posto + .018 * vaga(t * .95, s)
     z0 = .346 - .05 * posto + .016 * vaga(t * .72, s)
-    x0 *= 1 + .3 * posto
+    x0 *= 1 + .3 * posto + .35 * (largo - .4)
     if (cin) {
       // Quattro boccali in quadrato. Gli orli adiacenti si sfiorano.
       const q = c.locale(punto, m.punto.x, m.punto.y, m.punto.z)
@@ -128,8 +131,8 @@ export function gestoSorso(c, t, m, p, azione = 'siede') {
   const r = vetro.cannuccia ? cz * dx - cx * dz : vetro.r
   if (vetro.cannuccia) x -= segno * (cx * dx + cz * dz)
   const arco = 4 * su * (1 - su)
-  x = interpola(x0, x, su) - .024 * segno * arco
-  y = interpola(y0, y - alto * cs + r * sn, su) + .042 * arco
+  x = interpola(x0, x, su) - (suo ? -.012 + .09 * largo : .024) * segno * arco
+  y = interpola(y0, y - alto * cs + r * sn, su) + (suo ? -.02 + .11 * alto_ : .042) * arco
   z = interpola(z0, z + alto * sn + r * cs + .002, su) + .038 * arco
 
   // Asse delle dita e normale al palmo ruotano insieme.

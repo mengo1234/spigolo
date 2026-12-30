@@ -33,7 +33,7 @@ export class Gelo {
     const che = this.brina > 0.25 ? 'brina' : this.attivo ? this.detto : 'passato'; if (che !== this.detto) { this.detto = che; vivo.manda('gelo', { che, quanto: this.brina }) }
     const sc = S?.R?.extra?.inGiro?.scena; if (sc && !d.mezzo) this.addosso(sc, d, dt)
     if (d.piedi && !N) d.piedi.corto = Math.max(d.piedi.corto ?? 0, 0.2 * this.freddo) // il respiro corto: la nuvoletta e il petto li fa già chi cammina (fiato.js)
-    if (d.vesti && d.vesti !== this.mia) { const prima = d.vesti; this.mia = d.vesti = (p) => { prima(p); this.posa(p, d) } }
+    if (d.vesti && d.vesti.gelo !== this) { const prima = d.vesti; d.vesti = Object.assign((p) => { prima(p); this.posa(p, d) }, prima, { gelo: this }) } // i segni degli altri si copiano: se no freddo e montagna-mani.js si avvolgono a vicenda a ogni quadro, e in una bufera il gioco si rompe
   }
   /** Sulla stoffa: la brina è la stessa neve di neve-addosso.js, il bagnato scurisce le tinte della tuta e gocciola. */
   addosso(sc, d, dt) {
