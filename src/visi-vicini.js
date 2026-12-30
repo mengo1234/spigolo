@@ -93,7 +93,7 @@ const COLORE = /* glsl */`
   else { diffuseColor.rgb = vec3(.014, .010, .008); gRuv = .8; gSpec = .2; } }
 `
 /** Gli stessi conti di insieme_ in luce.js per il resto della gente: niente tinte pure, niente nero assoluto. Senza, il viso cambierebbe tono rispetto al collo del corpo. */
-const COLORI_VERI = /* glsl */`if (uInsieme > .5) { vec3 c = diffuseColor.rgb; float mx = max(c.r, max(c.g, c.b)), mn = min(c.r, min(c.g, c.b)), sa = (mx - mn) / max(mx, 1e-3); diffuseColor.rgb = min(mix(c, vec3(dot(c, vec3(.2126, .7152, .0722))), .03 + .11 * smoothstep(.62, 1., sa) * smoothstep(.05, .4, mx)), vec3(1.)) * .86 + .014; if (roughnessFactor > .12) roughnessFactor = max(roughnessFactor, .34); }
+const COLORI_VERI = /* glsl */`if (uInsieme > .5 && (vCh < .5 || vCh > 1.5)) { vec3 c = diffuseColor.rgb; float mx = max(c.r, max(c.g, c.b)), mn = min(c.r, min(c.g, c.b)), sa = (mx - mn) / max(mx, 1e-3); diffuseColor.rgb = min(mix(c, vec3(dot(c, vec3(.2126, .7152, .0722))), .03 + .11 * smoothstep(.62, 1., sa) * smoothstep(.05, .4, mx)), vec3(1.)) * .86 + .014; if (roughnessFactor > .12) roughnessFactor = max(roughnessFactor, .34); }
 `
 function materiale() {
   const m = new THREE.MeshPhysicalMaterial({ roughness: .5, specularIntensity: 1 }); m.name = 'viso-vicino'; m.customProgramCacheKey = () => 'viso-vicino'; m.side = THREE.FrontSide; /* il dietro della faccia non si vede mai e si colorava lo stesso: ciglia e bocca hanno i triangoli dai due versi */ m.polygonOffset = false
@@ -115,7 +115,7 @@ void Mia(const in IncidentLight directLight, const in vec3 geometryPosition, con
 float ao = mix(1., gAO, .66); vec3 aoc = pow(vec3(ao), vec3(.92, 1.0, 1.04)); reflectedLight.indirectDiffuse *= aoc * mix(.10, 1., gDentro); reflectedLight.indirectSpecular *= ao * ao * (1. - .8 * gRad) * gDentro * gSpec; reflectedLight.directSpecular *= smoothstep(.2, .7, gAO) * (1. - .85 * gRad) * gDentro * gSpec; reflectedLight.directDiffuse *= mix(vec3(1.), aoc, .35);
 if (vCh < .5) { vec3 om = mix(vec3(1.), vec3(.80, .75, .73), gFronte); reflectedLight.directDiffuse *= om; reflectedLight.indirectDiffuse *= om; reflectedLight.directSpecular *= 1. - .6 * gFronte; }
 if (vCh > 1.5) { reflectedLight.indirectDiffuse *= vec3(1., .84, .73); reflectedLight.indirectSpecular *= .10; }
-if (vCh > .5 && vCh < 1.5) reflectedLight.indirectSpecular *= .38 * smoothstep(.35, .8, gAO); // il cielo intero riflesso rendeva grigi anche gli occhi marroni; neve, cielo e lumi li dà la scena (luce.js): qui non si aggiunge luce, solo l'ombra delle palpebre sul velo umido`); s.fragmentShader = conSole(s.fragmentShader)
+if (vCh > .5 && vCh < 1.5) reflectedLight.indirectSpecular *= .24 * smoothstep(.35, .8, gAO); // il cielo intero riflesso rendeva grigi anche gli occhi marroni; neve, cielo e lumi li dà la scena (luce.js): qui non si aggiunge luce, solo l'ombra delle palpebre sul velo umido`); s.fragmentShader = conSole(s.fragmentShader)
   }
   return m
 }

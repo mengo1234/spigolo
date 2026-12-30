@@ -30,17 +30,17 @@ export function ricetta(r, chi, R) {
   // labbra chiuse e occhi aperti il giusto: ogni testa stacca le labbra di un tanto e apre l'occhio di un tanto (misurati), e conta quella che dà la bocca, o gli occhi
   const g = R.f, boc = R.zone?.bocca ?? prima, ore = R.zone?.orecchie ?? prima, fine = O === 'qui' ? [17.8, 22] : [19.5, 26.5] // labbra: quanto sono spesse e larghe lo decide una misura, non il caso; le orecchie sporgono da 10 a 16 mm; niente guance gonfie
   g.labbra = lim((r.fra(...fine) - SPESSE[boc]) / 1.7, -1.6, 1); g.bocca = lim((r.fra(51.5, 57) - LARGA[boc]) / 2.8, -1.6, .6); g.orecchie = lim((r.fra(10, 16) - SPORGE[ore]) / 4.4, -1.8, .6); g.peso = Math.min(g.peso ?? 0, magro ? 0 : .75) - Math.max(0, GUANCIA[prima] * .5 + GUANCIA[boc] * .5 - 90) / 4.2 * .6
-  g.chiusa = lim((STACCA[boc] + .98 * Math.max(0, g.eta ?? 0) - .27 * g.labbra - .29 * g.peso + .10) / .6, -.4, 2); g.occhi_alti = lim((r.fra(.93, 1.08) - 1.06 - APRE[R.zone?.occhi ?? prima] + .099 * Math.max(0, g.eta ?? 0)) / .085, -2, 3)
+  g.chiusa = lim((STACCA[boc] + .98 * Math.max(0, g.eta ?? 0) - .27 * g.labbra - .29 * g.peso + .10) / .6, -.4, 2); g.occhi_alti = lim((r.fra(1.0, 1.15) - 1.06 - APRE[R.zone?.occhi ?? prima] + .099 * Math.max(0, g.eta ?? 0)) / .085, -2, 3)
   R.ciglia = r.fra(.55, .78); R.pelle = r.uno(CARNAGIONI[O]); return R
 }
 /** Mai due uomini con la stessa pelle: più o meno rossi di freddo, lustri o opachi, il viso fermo ognuno a modo suo. */
 export function pelle(spec, a, seme) {
   const scura = a.pelle[1] < .17; a.freddo = scura ? .15 : .20 + .26 * caso(seme, 1); a.lucido = .5 + .9 * caso(seme, 2); a.pori = .9 + .5 * caso(seme, 6); a.macchie = .6 + .9 * caso(seme, 7); const R = spec.forma.tratti.ricetta, T = spec.tinte.filter((t) => t[0] === 0).at(-1)?.[1]; if (T !== undefined) a.pelle = [T >> 16, T >> 8 & 255, T & 255].map((x, i) => ((x / 255 + .055) / 1.055) ** 2.4 * [1.19, 1.23, 1.32][i]) // il rapporto fra questa pelle e quella del viso cucito, misurato in foto: avvicinandosi il colore non deve cambiare
-  a.luceIride = a.iride === 'nocciola' ? a.luceIride * .72 : a.iride === 'verde' ? .50 : .58; a.sopracciglia = .48 + .16 * caso(seme, 11)
+  a.luceIride = a.iride === 'nocciola' ? lim(a.luceIride * .78, .66, .95) /* più scura di così la pupilla non si stacca */ : a.iride === 'verde' ? .50 : .58; a.sopracciglia = .48 + .16 * caso(seme, 11)
   if (R.anni) a.eta = lim((R.anni - 27) / 42, 0, .75); a.orecchie = a.freddo * (.7 + .6 * caso(seme, 8)); a.labbra = .03 + .12 * caso(seme, 3)
   // a riposo ognuno ha la sua bocca: neutra, appena sorridente, sorriso da un lato, labbra strette, angoli in giù
   const q = caso(seme, 4), k = caso(seme, 5), sole = caso(seme, 10), B = q < .20 ? { sorriso: .08 + .10 * k, stretta: -.04 } : q < .36 ? { sorriso: .34 + .16 * k, stretta: -.08 } : q < .54 ? { sorriso: .58 + .22 * k, stretta: -.10, chiudi: .10 + .08 * k } : q < .66 ? { sorriso: .34, storto: k < .5 ? .8 : -.8, stretta: -.04 } : q < .76 ? { sorriso: .10, apri: .07 + .05 * k, stretta: -.05 } : q < .88 ? { sorriso: .02, stretta: .16 + .14 * k } : { sorriso: 0, giu: .12 + .14 * k, stretta: 0 }; if (sole > .78) B.chiudi = .20 + .10 * k // uno su cinque stringe gli occhi al sole
-  a.riposo = { chiudi: .01 + .09 * caso(seme, 9), stupore: sole < .2 ? .10 : 0, ...B }
+  a.riposo = { chiudi: .05 * caso(seme, 9), stupore: sole < .2 ? .10 : 0, ...B }
 }
 const S = (a, b, x) => { const t = lim((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) }
 /** L'ossatura, uguale sul viso cucito e sulla testa da vicino: stringe zigomi, guance e mandibola, allunga sotto gli occhi, scava la guancia. Non tocca occhi, cranio e collo. */
