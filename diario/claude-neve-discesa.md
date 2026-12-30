@@ -22,6 +22,57 @@ Le crepe, le bolle e i graffi del ghiaccio si calcolavano in ogni punto della ne
 - **Neve dopo case e persone:** 2-5 ms in più. Il pendio copre più cose di quante lo coprano, e disegnarlo presto conviene.
 - **Tasselli dal più vicino al più lontano:** −0,2 e +0,4 ms, dentro il rumore.
 
+- **Roccia, gobbe, dossi, sassi, bosco del materiale:** tolti uno per uno nello studio, nessuno arriva a 2 ms (i più grossi circa 1,2). La neve a tutto schermo costa circa 7 ms, e toglierne quasi tutto ne risparmia 3,3 ma si vede. Il materiale è chiuso.
+
+## La scheda che si stacca durante le misure
+Successo due volte alla Rinner. La memoria della scheda era ferma (3,7 GB circa) e non cresceva con le leve: non sembra memoria piena. La seconda volta la pagina è rimasta bloccata circa 97 secondi e poi Chrome ha chiuso il processo grafico. Quale programma stesse cuocendo non si sa: la spia non lo segnava ancora. Nel giro dopo non è ricapitato.
+Difetto del banco, corretto: le leve disegnavano senza la guardia accesa, e un programma mai visto si cuoceva a metà disegno. `prove/scheda-spia.mjs` ora segna memoria, ms, programmi nati e chi li chiede.
+Aperto: in partita, dopo uno spostamento, dieci programmi piccoli delle ombre nascono ancora a metà disegno. Lo guarda chi tiene `guardia.js`. `prove/spigolo-programmi.mjs` conta sui Mac quelli nati in dieci minuti di gioco.
+
 ## Per chi misura
 Un materiale nuovo ha un numero più alto, e three.js a parità d'ordine lo disegna per ultimo: ogni variante si portava dietro 2-5 ms finti. Ora la leva mette la neve allo stesso posto, e la copia identica (`gemella`) dà −0,2 e +0,4 ms. Provarla sempre insieme alle altre.
 `node prove/neve-materiale.mjs` mostra il materiale vero su un pendio finto, senza aprire il gioco.
+
+## 30 dicembre, mattina: le fette della Rinner e le 17 immagini
+
+Misura sul PC, Ultra a 1080p, `classifica5`. Avvertenza: mentre girava ho unito main nella stessa copia. La pagina non si è ricaricata, ma le fette sono indicative.
+
+- Somma 57 ms: neve 16,1, MeshStandard 15,3, chi scia 6,7, MeshLambert 2,9, unione dei campioni 2,9, alberi lontani 2,6. Processore 13,5.
+- Senza trasparenti: scheda −2,9, processore −4,6 (a vuoto +0,1 e +2,3). I −22,6 di processore di prima non si ripetono.
+- La leva «gemella» va corretta: −12,9 perché la neve non veniva disegnata (93 disegni in meno), non perché costi meno.
+
+**Avviso «17 immagini su 16».** Dal codice: il materiale della gente (`src/persone-corpo.js:641`) ne aggancia 18: 6 sue, 6 di `luce.js`, 2 ombre, riflesso, tabella di three.js, più `cappT` e `cappR` dei cappucci (`src/cappuccio-giacca.js:54`, entrate con d15530d6). Da confermare in partita con `prove/spigolo-immagini.mjs`, giro Mac 52689712582. La correzione spetta a chi ha i cappucci.
+
+## 30 dicembre: entrare nel gatto in Ultra, sul PC
+
+Un passaggio di 4 minuti, con la cabina nuova (main 947898f4). Il gioco ha impiegato 175 secondi ad aprirsi e il tempo è finito subito dopo l'ingresso: niente foto e niente verdetto completo.
+- La scheda non è caduta, ma la pagina è rimasta ferma **18,3 secondi** aspettando la scheda, mentre cuocevano due programmi nuovi (19 secondi): uno piccolo da 192 righe, con gli uniform di `ariaNeve` (forse il quadro strumenti), e `insieme:mosso` da 2368. Quale dei due non si sa ancora. L'attesa la chiedeva la prova stessa (readPixels): quanto si ferma chi gioca va misurato col caso «dal vero» di `prove/spigolo-cabina.mjs`.
+- Memoria stabile, 3,3 + 0,7 GB. 
+
+### Secondo passaggio, versione costruita, come chi gioca
+
+- Gatto in Ultra: **la scheda regge**. Fermate entrando: 0,29, 0,40 e 0,31 secondi, invece dei 18,3 di prima. Foto da dentro fatta (`prove/uscite/cabina-pc2`), ma nella foto **mancano braccia e mani di chi guida**. La prova ha scritto «CADE» per sbaglio: il contesto era vivo, l'errore 0x501 è arrivato solo dopo che la prova aveva cotto programmi per conto suo, e la foto nera finale leggeva una tela già svuotata.
+- I due passaggi non sono uguali (sviluppo e costruita, 75 fotogrammi e 4, attese chieste dalla prova): non si può dire quanto del miglioramento venga dalla versione costruita.
+- I cinque programmi della cabina, da soli: vetro 320 ms, gli altri 94, 82, 43, 21. Quello lungo era un altro, 2733 righe, il vestito con gomiti e ginocchia (`src/atleta.js:135`): 13,7 secondi.
+- Apertura: 119 secondi (175 in sviluppo, col computer occupato in tutt'e due). Rete 1,2; pagina al lavoro 102,8, di cui circa 10 in `pixel()` di `src/gente-media.js` che rilegge le tele; attese WebGL circa 9.
+- Rimedio scritto in `src/vista-dentro.js`, non ancora visto in partita: la cabina si prepara stando accanto al mezzo e la vista si accende quando programmi e chi guida sono pronti, al massimo dopo 1,8 secondi per chi guida (prima versione: venti, troppi).
+
+### Terzo passaggio, 30 dicembre: non basta
+
+- Misura sporca (processore al 100%, non si sa per colpa di chi: ora la prova lo scrive). Scheda mai persa, una fermata sola di 0,49 s, vista accesa dopo 2,16 s. I 75 fotogrammi da dentro non sono stati fatti: la prova si fermava al primo errore innocuo. Corretta.
+- Mani: la sinistra è sul volante come nel foglio dei mezzi; la destra in quella foto resta fuori vista.
+- Dopo: i pezzi della cabina si costruiscono uno per fotogramma. Che la fermata venisse da lì è un'ipotesi, la dice il quarto passaggio (`prove/uscite/cabina-pc4`).
+
+## 30 dicembre: la partita persa sui Mac entrando in un mezzo
+
+- Sui Mac, in Ultra, con gli specchietti il contesto si perde in 4 entrate su 8 (con la cabina di prima 2 su 2), senza specchietti mai (2 su 2 reggono). Succede sempre nei primi quadri dello specchio: un quadro da 8 a 22 secondi anche quando regge. La memoria non sale.
+- Ipotesi da provare: la foto della scena ha quattro campioni per punto, lo specchio ne aveva zero, e la scheda dei Mac deve preparare di nuovo ogni materiale che si vede dietro. In `src/specchietti.js` ora i campioni sono gli stessi (circa 6 MB in più, per conto). Confronto sui Mac: giro 52704278445, casi «campioni uguali» e «campioni diversi».
+- Resta comunque da togliere dalla ripresa quello che lo specchio non può mostrare: circa 400 disegni e 1,9 milioni di triangoli. La prova ora stampa l'elenco.
+
+## Edifici e stazioni da lontano (`src/magri.js`), da vedere
+
+- Stessi vertici, meno triangoli; l'elenco si sceglie sulla grandezza a schermo (errore sotto mezzo punto), anche col mirino. Le ombre usano le loro liste di sempre. Rinneralm 26.753 → 5.678 triangoli, Flecknerhütte 33.498 → 5.633. Controllati i conti con `prove/magri.mjs`; foto, movimento e ms mancano ancora.
+
+## Immagini per materiale
+
+- `prove/spigolo-immagini.mjs` guarda le 20:30 e le 11:00. **Le 17:30 non sono controllate** dopo la correzione dei cappucci.
