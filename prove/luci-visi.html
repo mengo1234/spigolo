@@ -6,26 +6,58 @@ import '../src/scena.js'
 import { metti } from '../src/qualita.js'
 import { LuceGioco } from '/prove/luce-gioco.js'
 import { PERSONE, PASSANTI } from '../src/personaggi.js'
+import { chiomaPista } from '../src/scelta-chioma.js'
 import { Attore } from '../src/attori.js'
 import { Comparsa } from '../src/comparse.js'
 import { umoreDi } from '../src/volto-vivo.js'
 import { Persone } from '../src/persone.js'
 import { LUCE } from '../src/luce.js'
+import * as K from '../src/persone-corpo.js'
+import * as VV from '../src/visi-vicini.js'
+import { Posa } from '../src/persone-ossa.js'
+import { vesti, tinteggia } from '../src/persone-guardaroba.js'
+import { unoDiPista } from '../src/corpi-pista.js'
+import { folla } from '../src/folla.js'
+import { faccia } from '../src/facce-gente.js'
 metti('ultra'); const r = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), antialias: true, preserveDrawingBuffer: true }); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.toneMapping = THREE.CustomToneMapping; r.setPixelRatio(1)
 const s = new THREE.Scene(), c = new THREE.PerspectiveCamera(30, 1, .05, 200), L = new LuceGioco(r, s), V = () => new THREE.Vector3()
+// ombre fini come nel gioco in Ultra (src/qualita.js: 56 m per 4096 punti, 2,7 cm l'uno): più fini, ogni ciuffo lascia sul viso una riga nera che in partita non c'è. ?ombre=fini per averle come prima
+if (!location.search.includes('ombre=fini')) { const o = L.sole.shadow, punto = 2 * 56 / 4096; o.mapSize.setScalar(Math.round((o.camera.right - o.camera.left) / punto)); o.radius = 1.3; o.normalBias = .035 * (56 / 4096) / (48 / 2048) }
 const palla = new THREE.Mesh(new THREE.SphereGeometry(.085, 48, 32), new THREE.MeshStandardMaterial({ color: new THREE.Color(.30, .30, .30), roughness: 1, envMapIntensity: 0 })); palla.material.userData.insieme = [0, 0]; palla.castShadow = palla.receiveShadow = true; s.add(palla)
 const mondo = { scena: s, altezza: () => 0, normale: () => new THREE.Vector3(0, 1, 0), aggiorna() {} }; mondo.persone = new Persone(mondo)
 const TUTTI = { ...PERSONE, ...Object.fromEntries(PASSANTI.map((p) => [p.id, p])) }, ATTORI = {}, tu = { x: 0, z: 1.6, y: 1.6 }
-const prendi = async (id) => { const v = id.endsWith('*'), n = id.replace('*', ''); if (!ATTORI[id]) { const a = ATTORI[id] = new Attore(v ? { ...TUTTI[n], volto: null } : TUTTI[n], mondo); await a.fatto; s.add(a.s.gruppo); console.log('foto pronto', id, !!a.nuova) } return ATTORI[id] }
-const posa = (a, umore, frase, fino, d, az = 0) => { const k = az * Math.PI / 180, q0 = doveTesta(a); c.position.set(Math.sin(k) * d, q0.y > 1 ? q0.y - .035 : 1.6, Math.cos(k) * d); /* la camera ad altezza occhi: chi parla la cerca, come in partita */ for (const q of Object.values(ATTORI)) q.s.gruppo.visible = q === a; if (window.senza) a.s.gruppo.traverse((o) => { if (o.isMesh && (o.material?.type === 'MeshBasicMaterial' && o.material.transparent || window.senza > 1 && /mascher|occhial/i.test(o.name + o.parent?.name))) o.visible = false }); const C = new Comparsa(a.chi, { x: 0, z: 0, rotta: Math.PI, guarda: tu }); C.senti(umoreDi(umore)); C.lontano = d; if (frase) C.dice(frase); for (let t = 0; t < fino; t += 1 / 30) { C.passo(1 / 30); a.passo(1 / 30, C, mondo, tu, c) } }
+/** Chi non si propone a ogni quadro perde la testa da vicino e torna al viso cucito nel corpo: qui si propongono sempre tutti. tipo#seme* è la stessa persona col viso cucito. */
+const tiene = (io) => { for (const a of Object.values(ATTORI)) if (a.io) VV.propone(a.io); if (io && !Object.values(ATTORI).some((a) => a.io === io)) VV.propone(io); VV.passoVisi(.05, 'ultra', 50) }
+/** Una persona comune (tipo#seme) con la testa da vicino, accanto ai dodici: stessa scena, stessa luce, stessa camera. */
+let mat = null, riga = 40; const FACCE = { serio: '', felice: 'allegria' }
+// pista#7: quel numero; pista#m2: il terzo uomo col casco e la mascherina alzata, pista#fl0: la prima donna coi capelli lunghi; pista#f0: la prima donna
+const scia = async (seme) => { const F = await folla(); let i = +seme; if (/^[mf]l?\d/.test(seme)) { let k = +seme.replace(/\D+/, ''); const lunga = seme[1] === 'l'; for (i = 0; ; i++) { if (i > 3000) throw new Error('nessuno: pista#' + seme); const C = F.corporatura(i); if (!C.berretto && !C.bimbo && !C.bambino && !!C.donna === (seme[0] === 'f') && (lunga || C.maschera === 'su') && (lunga || C.casco !== 'visiera') && (!lunga || ['lunghi', 'lisci', 'boccoli', 'frangia', 'mediolungo'].includes(chiomaPista(C, i))) && k-- === 0) break } } return unoDiPista(i, F.corporatura(i)) }
+/** dirndl#trecce: la prima persona di quel tipo con quel taglio e senza berretto. */
+const cerca = (tipo, taglio) => { for (let k = 1; k < 3000; k++) { const S = vesti(tipo, k, { cappello: true }); if (S.chioma === taglio && !S.lana && !S.capi.some((c) => c.lana)) return k } throw new Error('nessuno: ' + tipo + '#' + taglio) }
+/** Il programma svelto dell'inizio (RIPIEGO) non passa mai dallo studio: qui si compila una volta, così un errore si vede. */
+let provato = false; const svelto = () => { if (provato) return; provato = true; r.render(s, c); const g = r.getContext(), P = r.info.programs.find((q) => g.getShaderSource(q.fragmentShader)?.includes('#ifndef RIPIEGO')); if (!P) return console.log('ERROR: programma della gente non trovato'); const t = g.getShaderSource(P.fragmentShader), k = t.indexOf('\n') + 1, f = g.createShader(g.FRAGMENT_SHADER); g.shaderSource(f, t.startsWith('#version') ? t.slice(0, k) + '#define RIPIEGO\n' + t.slice(k) : '#define RIPIEGO\n' + t); g.compileShader(f); console.log(g.getShaderParameter(f, g.COMPILE_STATUS) ? 'foto programma svelto compilato' : 'ERROR: programma svelto: ' + g.getShaderInfoLog(f)); g.deleteShader(f) }
+const comune = async (id) => {
+  await K.carica(); await K.caricaTrame(); await VV.caricaVisi(VV.VISI.ultra.foto); mat ??= K.materiale(); VV.PROVA.subito = true; const [tipo, seme, china] = id.replace('*', '').split(/[#~]/), cucita = id.endsWith('*'), uno = tipo === 'pista' ? await scia(seme) : null, seme1 = uno || +seme ? +seme : cerca(tipo, seme), spec = uno?.spec ?? vesti(tipo, seme1, { cappello: true }), i = (china === 'nudo' && (spec.capi = spec.capi.filter((c) => c.disegno !== K.DISEGNO.ciocche)) /* ~nudo: senza ciocche */, riga++), o = new THREE.Mesh(K.cuci([{ ...spec, riga: i }], 0), mat.m), gruppo = new THREE.Group(), testa = new THREE.Object3D(); o.customDepthMaterial = mat.d; o.castShadow = china !== 'senzaombra'; o.receiveShadow = true; o.frustumCulled = false; gruppo.add(o, testa); s.add(gruppo); tinteggia(spec, i); if (uno) gruppo.add(uno.T)
+  const posa = new Posa(spec.forma, spec.scala), io = { chi: o, spec, posa, riga: i, maglia: o, dist: 1 }, a = { comune: true, s: { gruppo, testa }, umore(u) { const V = { bocca: 0, sorriso: .1, occhi: 0, stupore: 0, broncio: 0 }; faccia(V, FACCE[u] ?? '', 1); posa.azzera(); if (china === 'china') { posa.gira('Spine1', 34); posa.gira('Neck', 18); posa.gira('Head', 26) } /* ~china: seduto col viso sul piatto */ posa.viso(V); posa.avanti(); posa.scrivi(i); K.comune.ossaT.value.needsUpdate = true; posa.punto(testa.position, K.INDICE.Head, 0, .075, .03); if (uno) { const [su, k] = uno.capo; posa.punto(uno.T.position, K.INDICE.Head, 0, su + .004, .01 * k - .004); uno.T.quaternion.set(0, 1, 0, 0) } } }; a.umore('serio')
+  svelto(); a.china = china; a.io = cucita ? null : io; const sua = () => cucita || VV.teste().some((t) => t.chi === o && t.sua); for (let k = 0; k < 900 && spec.forma.tratti?.ricetta && !sua(); k++) { tiene(io); r.render(s, c); await new Promise((z) => setTimeout(z)) } a.nuova = sua(); console.log('foto memoria', id, a.nuova, JSON.stringify(VV.memoria())); return a
+}
+const prendi = async (id) => { if (id.includes('#')) return ATTORI[id] ??= await comune(id); const v = id.endsWith('*'), n = id.replace('*', ''); if (!ATTORI[id]) { const a = ATTORI[id] = new Attore(v ? { ...TUTTI[n], volto: null } : TUTTI[n], mondo); await a.fatto; s.add(a.s.gruppo); console.log('foto pronto', id, !!a.nuova) } return ATTORI[id] }
+const posa = (a, umore, frase, fino, d, az = 0) => { const k = az * Math.PI / 180, q0 = doveTesta(a); c.position.set(Math.sin(k) * d, q0.y > 1 ? q0.y - .035 : 1.6, Math.cos(k) * d); /* la camera ad altezza occhi: chi parla la cerca, come in partita */ for (const q of Object.values(ATTORI)) q.s.gruppo.visible = q === a; if (a.china === 'ombraprima') K.comune.uSpinta.value.set(0, 0); else K.comune.uSpinta.value.set(.010, .022); /* ~ombraprima: com'era */ { const S = a.china === 'svelto'; if (S !== ('RIPIEGO' in K.aStadio())) K.passaA(S ? { RIPIEGO: '' } : { CON_FERITE: '' }) } /* ~svelto: la testa vera sul corpo col programma dell'inizio */ if (a.comune) { a.umore(umore); return tiene() } if (window.senza) a.s.gruppo.traverse((o) => { if (o.isMesh && (o.material?.type === 'MeshBasicMaterial' && o.material.transparent || window.senza > 1 && /mascher|occhial/i.test(o.name + o.parent?.name))) o.visible = false }); const C = new Comparsa(a.chi, { x: 0, z: 0, rotta: Math.PI, guarda: tu }); C.senti(umoreDi(umore)); C.lontano = d; if (frase) C.dice(frase); for (let t = 0; t < fino; t += 1 / 30) { C.passo(1 / 30); a.passo(1 / 30, C, mondo, tu, c) } }
 const inquadra = (q, az, d, giu, fov, w, h, tela = null) => { r.setSize(w, h, false); c.fov = fov; c.aspect = w / h; c.updateProjectionMatrix(); const k = az * Math.PI / 180; c.position.set(q.x + Math.sin(k) * d, q.y - giu, q.z + Math.cos(k) * d); c.lookAt(q.x, q.y - giu, q.z); r.setRenderTarget(tela); r.render(s, c); r.setRenderTarget(null) }
 const doveTesta = (a) => a.s.testa.getWorldPosition(V())
 /** celle: [chi, luce, umore, frase, secondi, gradi, distanza, giù, campo] */
-window.scene = async (celle, colonne, w, h, conPalla = true) => {
+window.scene = async (celle, colonne, w, h, conPalla = true, nomi = null) => {
   const F = document.createElement('canvas'), g = F.getContext('2d'); F.width = colonne * w; F.height = Math.ceil(celle.length / colonne) * h; g.font = '15px sans-serif'; g.fillStyle = '#fff'
   for (const [i, [id, luce, umore, frase, fino, az, d, giu, fov = 30]] of celle.entries()) { const a = await prendi(id); posa(a, umore, frase, fino, d, az); const q = doveTesta(a); L.metti(luce, q); const k = az * Math.PI / 180, lato = .20; palla.visible = conPalla; palla.position.set(q.x + Math.cos(k) * lato + Math.sin(k) * .02, q.y - .02, q.z - Math.sin(k) * lato + Math.cos(k) * .02)
-    inquadra(q, az, d, giu, fov, w, h); g.drawImage(r.domElement, i % colonne * w, Math.floor(i / colonne) * h); g.fillText(`${id} · ${luce}`, i % colonne * w + 6, Math.floor(i / colonne) * h + 17) }
+    inquadra(q, az, d, giu, fov, w, h); g.drawImage(r.domElement, i % colonne * w, Math.floor(i / colonne) * h); if (nomi) { const x = i % colonne * w, y = Math.floor(i / colonne) * h; g.fillStyle = 'rgba(0,0,0,.62)'; g.fillRect(x, y + h - 44, w, 44); g.fillStyle = '#fff'; g.font = '600 26px sans-serif'; g.fillText(nomi[i], x + 14, y + h - 14) } else g.fillText(`${id} · ${luce}`, i % colonne * w + 6, Math.floor(i / colonne) * h + 17) }
   return F.toDataURL('image/jpeg', .93)
+}
+/** Tanti visi, uno per cella e uno alla volta (le teste da vicino sono al massimo sedici): serve a vedere se si somigliano e se si riconoscono i dodici. */
+window.tanti = async (chi, colonne, w, h, luce = 'fronte', az = 12, d = .95) => {
+  const F = document.createElement('canvas'), g = F.getContext('2d'); F.width = colonne * w; F.height = Math.ceil(chi.length / colonne) * h; g.font = '11px sans-serif'; g.fillStyle = '#fff'; palla.visible = false
+  for (const [i, id] of chi.entries()) { const a = await prendi(id); posa(a, 'serio', null, .9, d); const q = doveTesta(a); L.metti(luce, q); inquadra(q, az, d, .01, 22, w, h); g.drawImage(r.domElement, i % colonne * w, Math.floor(i / colonne) * h); g.fillText(id, i % colonne * w + 4, Math.floor(i / colonne) * h + 12)
+    if (a.comune) { s.remove(a.s.gruppo); a.s.gruppo.traverse((o) => o.geometry?.dispose()); delete ATTORI[id]; riga-- } }
+  return F.toDataURL('image/jpeg', .92)
 }
 /** Luce vera (lineare, senza sviluppo): fronte e guance contro la palla nelle stesse direzioni. Il rapporto deve restare quasi uguale in tutte le luci. */
 window.numeri = async (id, luce) => {

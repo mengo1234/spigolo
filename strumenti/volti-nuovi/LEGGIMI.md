@@ -11,3 +11,11 @@ Alla luce del gioco: `prove/volto-nuovo.html` con `prove/volto-nuovo.mjs`; legge
 
 Per il gioco: `leggere.mjs <lavoro>/fatti <nome>` (versioni leggere, basta la prima persona della lista) e poi `RADICE=$PWD python strumenti/volti-nuovi/impacca.py <lavoro> public/gente/teste ragazza uomo …`: triangoli, mosse e ossa stanno una volta sola in `comune.bin`, ogni persona pesa circa 450 KB.
 Controlli: `node prove/testa-nuova-conti.mjs` (senza browser), `prove/volto-nuovo.mjs` e `prove/testa-attore.mjs` (col turno del PC).
+
+Per la gente comune: `combacia.py tu` e `combacia.py maestro`, poi `forme.py <public/gente/teste>` scrive `gente.bin/.json` (sedici forme e i tratti, punto per punto, per la testa da vicino) e `campo.bin/.json` (gli stessi spostamenti per angolo e altezza, per la testa cucita nel corpo). `vedi_forme.py` le disegna nude con Blender, senza il gioco. Conti: `node prove/visi-passanti-conti.mjs`.
+
+Per bambini e ragazzi (dopo `forme.py`, nella stessa cartella di lavoro):
+- `giovane.py` ringiovanisce una persona intera del modello all'età voluta (voce `bimbo` del .json): è la strada di tutte le teste di bambini.
+- Teste intere come i dodici: `pelle_bimbi.py`, `pelle_bimbi2.py` (pelle senza trucco con la grana vera della f001), `teste_bimbi.py` (scrive tea, kofi, mei, leo, alma, nico e le loro pelli `b_…`), poi `fai.py`, `leggere.mjs`, `impacca.py` come per i dodici. **Impaccare in una cartella a parte** e portare solo `<nome>.bin/.json`, mai `comune.bin`. I nomi delle foto non devono cominciare per «m»: il gioco darebbe il collo da uomo.
+- Folla: `bambini.py <public/gente/teste>` legge `folla.json` (sedici teste: le sei più dieci) e scrive `gente-bimbi.*` e `campo-bimbi.*`: «piccolo», «ragazzo» e le teste senza la parte dell'età, che il gioco rimette. Conti: `node prove/visi-mischiati-conti.mjs 100 bambino` e `bambina`.
+- Accanto a uno dei dodici: `node prove/teste-bimbi.mjs <cartella> leo confronto` (prima `scalda`, che prepara vite fuori dal turno).
