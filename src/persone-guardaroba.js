@@ -1,6 +1,6 @@
 // Il guardaroba: da un tipo e da un seme nasce una persona, sempre la stessa. Nessun marchio: solo tinte e disegni.
 import { rifinisciVestito } from './capi-gente.js'
-import { POSTO as P, DISEGNO as D, tingi, numeri, copri, cresceTesta } from './persone-corpo.js'
+import { POSTO as P, DISEGNO as D, tingi, numeri, copri, interno, cresceTesta } from './persone-corpo.js'
 import { marcaPer, POSTI_ATLANTE } from './marche.js'
 import { SCARPE } from './scarpe-gente.js'
 import { corporatura } from './figure-forme.js'
@@ -100,4 +100,4 @@ export function vesti(tipo, seme, senza = {}) {
   if (senza.abito) for (const q of capi) { if (q.n === 'maglione') q.da = 9; if (q.n === 'dirndl') q.taglia = 1.018 } // chi serve al banco ha l'abito cucito a parte (abito-oste.js), a ogni distanza: sotto, da qualche metro, spuntava questo
   return { lana, tipo, seme, capi, forma, scala, tinte, num, bambino: bimbo, donna, eta, cappello, casco, chioma, nudo }
 }
-export function tinteggia(spec, riga) { copri(riga, 0, 1); for (const [s, h, a] of spec.tinte) tingi(riga, s, h, a); for (const [s, a, b, c, d] of spec.num) numeri(riga, s, a, b, c, d) }
+export function tinteggia(spec, riga) { copri(riga, 0, 1); interno(riga, 0); for (const [s, h, a] of spec.tinte) tingi(riga, s, h, a); for (const [s, a, b, c, d] of spec.num) numeri(riga, s, a, b, c, d) }

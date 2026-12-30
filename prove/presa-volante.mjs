@@ -3,7 +3,7 @@
 import { execFile } from 'node:child_process'
 import assert from 'node:assert/strict'
 import { availableParallelism } from 'node:os'
-const giri = ['compatta', 'berlina', 'familiare', 'suv', 'furgoncino', 'pickup', 'fuoristrada', 'gatto', 'slitta:sportiva'].flatMap((m) => (/compatta|familiare|gatto|slitta/.test(m) ? [0, 0.35, -0.35] : [0]).map((g) => [m, g]))
+const giri = ['compatta', 'berlina', 'familiare', 'suv', 'furgoncino', 'pickup', 'fuoristrada', 'gatto', 'slitta:sportiva'].flatMap((m) => (m === 'gatto' ? [0, 1, -1] : /compatta|familiare|slitta/.test(m) ? [0, 0.35, -0.35] : [0]).map((g) => [m, g]))
 let n = 0; const male = [], stretto = [], va = (nome, si) => { n++; if (!si) male.push(nome) }
 const uno = ([m, g]) => new Promise((ok, no) => execFile(process.execPath, ['strumenti/anteprima-guida.mjs', '-', m, String(g)], { timeout: 60000 }, (e, testo) => {
   if (e) return no(e); const righe = testo.split('\n').filter((r) => /mm dalla corona/.test(r)); va(`${m} ${g}: due mani`, righe.length === 2)

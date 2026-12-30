@@ -12,7 +12,8 @@ import { Fari } from './fari-mezzi.js'
 import { luceCabina } from './materie-dentro.js'
 import { volanteVero } from './volante-vero.js'
 import { interniVeri, RICCO } from './interni-veri.js'
-import { VOLANTE } from './cabina-gatto.js'
+import { GIRO_GATTO, LEVA, VOLANTE } from './cabina-gatto.js'
+import { nascondiTesta } from './testa-nascosta.js'
 /** I vetri della cabina del gatto, come li vuole la luce (src/abitacolo.js): z e y sotto e sopra davanti, lo stesso dietro. */
 const CABINA = { parabrezza: [1.75, 1.62, 1.35, 2.74], lunotto: [-0.5, 1.7, -0.45, 2.74], cintura: 1.66, tetto: 2.80, fianco: 0.95, montanti: [0.45] }
 
@@ -22,7 +23,8 @@ const tende = (dt, k) => 1 - Math.exp(-dt * k)
 
 /** Dove sta l'occhio, nelle coordinate del telaio (+z avanti, +x a sinistra). Nelle auto un palmo avanti e in alto: da più giù il mozzo del volante copre gli strumenti. */
 export function occhioDi(q) {
-  if (q.auto) { const { o, y, z } = q.M.volante; return [o, Math.min(q.M.tetto - 0.088, y + 0.29), z - 0.50] }
+  // in auto l'occhio sta abbastanza basso e avanti da vedere la strada: il bordo alto del parabrezza resta almeno 13 gradi sopra lo sguardo (si misura con strumenti/quanta-strada.mjs)
+  if (q.auto) { const { o, y, z } = q.M.volante, v = q.m?.dentro?.parabrezza, e = z - 0.43; return [o, Math.min(q.M.tetto - 0.088, y + 0.29, v ? v[3] - 0.04 - (v[2] - e) * 0.25 : 9), e] }
   return q.T.di === 'gatto' ? [0, 2.50, 0.70] : [0, 1.70, -0.43]
 }
 
@@ -43,13 +45,13 @@ export class VistaDentro {
   }
   /** Prima della scena di sempre: la camera torna com'era, così da dietro nessuno si accorge di niente. */
   prima(sc) { this.sc = sc; if (this.dentro) { sc.c.near = this.vicino; this.capo(sc.tu, true) } }
-  /** La testa di chi guida: casco e capelli sono nel gruppo, viso e collo sono del corpo e si tagliano nel loro materiale (l'ombra per terra resta intera). */
-  capo(tu, si) { tu.testa.visible = si; const D = tu.viso?.teste?.[1]; if (D) D.visible = si /* i denti sono una maglia a parte (conBocca): il taglio non li toglie */; const t = tu.atleta?.taglio; if (!t) return; if (si) { if (this.collo !== undefined) t.value = this.collo; this.collo = undefined } else { this.collo ??= t.value; t.value = 9 } }
+  /** La testa di chi guida: casco e capelli sono nel gruppo, viso e collo sono del corpo e si tagliano nel loro materiale (l'ombra per terra resta intera, casco compreso: testa-nascosta.js). */
+  capo(tu, si) { nascondiTesta(tu, si ? null : this.sc.c); const D = tu.viso?.teste?.[1]; if (D) D.visible = si /* i denti sono una maglia a parte (conBocca): il taglio non li toglie */; const t = tu.atleta?.taglio; if (!t) return; if (si) { if (this.collo !== undefined) t.value = this.collo; this.collo = undefined } else { this.collo ??= t.value; t.value = 9 } }
   /** Quello che serve a questo mezzo. */
   prendi(q) {
     if (this.corredo?.q === q) return this.corredo; this.lascia(); const casa = q.visto?.telaio; if (!casa) return null; const C = this.corredo = { q, casa, g: new THREE.Group(), nuovo: true }; C.g.name = 'vista-dentro'; C.g.visible = false; casa.add(C.g)
     const m = misuraVetro(q); if (m) { C.tergi = new Tergi(m, q); casa.add(C.tergi.o) } C.m = m
-    if (q.T?.di === 'gatto') { C.luce = luceCabina(CABINA, 3); C.giro = volanteVero({ volante: { o: 0, ...VOLANTE } }, C.luce); C.perno = C.giro.g.matrix.clone(); C.grezzi = []; casa.add(C.giro.g, C.giro.fermo) } return C
+    if (q.T?.di === 'gatto') { C.luce = luceCabina(CABINA, 3); C.giro = volanteVero({ volante: { ...VOLANTE }, leva: LEVA }, C.luce); C.perno = C.giro.g.matrix.clone(); C.grezzi = []; casa.add(C.giro.g, C.giro.fermo, C.giro.leva) } return C
   }
   arreda(C) { const q = C.q; C.nuovo = false; C.strumenti = new Strumenti(q, C.g, this.G, occhioDi(q)); if (C.m) C.vetro = new Vetro(C.m, C.tergi, C.g, q); C.specchi = new Specchietti(q, C.g, occhioDi(q)); this.volante(C); fuoriDallaCabina(this.sc) }
   /** Il volante da vicino prende il posto di quello dell'abitacolo, solo mentre si guarda da dentro. */
@@ -67,7 +69,7 @@ export class VistaDentro {
 
   dopo(sc, dt) {
     const G = this.G, q = G.q; if (!q || G.fase !== 'guida') return void this.lascia(); this.t += dt; const C = this.prendi(q); if (!C) return; this.manine(sc.tu, !!q.auto || q.T.di === 'gatto'); const f = q.f, cielo = G.M.cielo, cade = cielo?.nevicata?.cade ?? 0
-    const luci = q.auto ? !!q.luci : !!q.motore; if (C.luce) { C.luce.segui(C.casa.matrixWorld); C.luce.u.uAcceso.value = luci ? 1 : 0 } if (C.perno) { C.giro.g.matrix.copy(C.perno).multiply(INV.makeRotationZ(-f.sterzo * 1.1)); C.giro.g.matrixWorldNeedsUpdate = true } this.fari.passo(q, luci); C.tergi?.passo(dt, cade, q.motore !== false, Math.hypot(f.vx, f.vz))
+    const luci = q.auto ? !!q.luci : !!q.motore; if (C.luce) { C.luce.segui(C.casa.matrixWorld); C.luce.u.uAcceso.value = luci ? 1 : 0 } if (C.perno) { C.giro.g.matrix.copy(C.perno).multiply(INV.makeRotationZ(-f.sterzo * GIRO_GATTO)); C.giro.g.matrixWorldNeedsUpdate = true; C.giro.muovi(q.guida?.leva) } this.fari.passo(q, luci); C.tergi?.passo(dt, cade, q.motore !== false, Math.hypot(f.vx, f.vz))
     if (!this.vuole || sc.fissa || sc.film || document.body.classList.contains('dialogo') /* mentre si parla la camera è di chi racconta */) return void this.esci(); if (C.nuovo) this.arreda(C); if (!this.dentro) { this.dentro = true; this.vicino = sc.c.near; this.testa = null; C.vetro?.entra(q, cade); if (C.m) this.asciutto(sc, true) } C.g.visible = true; this.scambia(C, true); this.capo(sc.tu, false)
     // l'occhio: fermo col mezzo, con la testa che per inerzia resta un filo indietro
     const c = sc.c, T = C.casa, e = occhioDi(q); T.updateWorldMatrix(true, false); if (!q.auto) { const gatto = q.T.di === 'gatto'; /* dove sta davvero la testa di chi guida */ V.copy(sc.tu.testa.getWorldPosition(V)).applyMatrix4(INV.copy(T.matrixWorld).invert()); V.x *= 0.5; V.y -= 0.02; V.z += gatto ? 0.09 : 0.04 /* da qui si vedono le mani sui comandi */; if (this.testa) this.testa.lerp(V, tende(dt, 12)); else this.testa = V.clone(); e[0] = this.testa.x; e[1] = this.testa.y; e[2] = this.testa.z }
