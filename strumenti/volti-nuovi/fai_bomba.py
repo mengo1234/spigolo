@@ -18,5 +18,7 @@ cambia("brutte|=(hh<-.006).any(1);","brutte|=(hh<-.006).any(1); brutte|=(hh>pelo
 cambia("*np.clip(.35+.65*de,0,1); prof" if s.count("*np.clip(.35+.65*de,0,1); prof")==1 else "np.clip(.35+.65*de,0,1)","*np.clip(.16+.84*de**1.4,0,1); prof" if s.count("*np.clip(.35+.65*de,0,1); prof")==1 else "np.clip(.16+.84*de**1.4,0,1)")
 # l'attaccatura: una punta bassa in mezzo, due rientri sopra le tempie, il bordo mai dritto né uguale dalle due parti
 cambia("[(505,196),(550,190),(597,196),(645,205),(678,226),(696,262)","[(505,192),(528,197),(550,201),(572,196),(596,186),(622,180),(648,186),(672,210),(690,240),(698,266)")
-cambia("pa=Path(poly)","po_=np.array(poly,float); po_=np.concatenate([np.linspace(a,b,9)[:-1] for a,b in zip(po_,np.roll(po_,-1,0))]); fr_=(po_[:,1]<262)[:,None]; po_=po_+fr_*np.random.default_rng(77).normal(0,3.4,po_.shape); pa=Path(po_)")
+# la nuca: scende in mezzo e il bordo è mosso, non una riga dritta dietro l'orecchio
+cambia("[(850,488),(1100,506),(1100,1100),(0,1100),(0,506),(250,488)]","[(812,470),(850,494),(900,512),(960,530),(1030,540),(1100,543),(1100,1100),(0,1100),(0,543),(70,540),(140,530),(200,512),(250,494),(288,470)]")
+cambia("pa=Path(poly)","po_=np.array(poly,float); po_=np.concatenate([np.linspace(a,b,9)[:-1] for a,b in zip(po_,np.roll(po_,-1,0))]); fr_=((po_[:,1]<262)*1.+((po_[:,1]>465)&(po_[:,1]<560))*2.2)[:,None]; po_=po_+fr_*np.random.default_rng(77).normal(0,3.4,po_.shape); pa=Path(po_)")
 exec(compile(s,'fai.py','exec'))
