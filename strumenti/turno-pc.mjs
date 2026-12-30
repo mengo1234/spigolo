@@ -26,6 +26,9 @@ for (;;) {
   lascia(); if (Date.now() > fine) { console.error('Turno non arrivato:', perche); process.exit(75) }
   if (Date.now() - detto > 60e3) { detto = Date.now(); console.log('Aspetto il turno:', perche) } await dorme(f.length ? 3 : .4) // PRIMA=1: la prova che serve per pubblicare, solo la regia
 }
+// MISURA=1: tenendo il turno (così nessuna prova secca nuova parte) aspetta che finisca quella secca già in corso e che si chiudano i Chrome di prova lanciati fuori turno; dopo 4 minuti parte lo stesso e lo scrive.
+const estranei = () => { try { const q = JSON.parse(readFileSync(join(comune, 'turno-pc-secca', 'chi.json'), 'utf8')); if (vivo(q.pid)) return `prova secca ${q.chi}` } catch {} if (process.platform === 'win32') try { const n = +execFileSync('powershell', ['-NoProfile', '-Command', "@(Get-CimInstance Win32_Process -Filter \"Name='chrome.exe'\" | Where-Object { $_.CommandLine -match 'puppeteer|--enable-automation|--remote-debugging-port' -and $_.CommandLine -notmatch '--type=' }).Count"], { encoding: 'utf8' }); if (n > 0) return `${n} Chrome di prova fuori turno` } catch {} return null }
+if (process.env.MISURA) for (const da = Date.now(); ;) { const e = estranei(); if (!e) break; if (Date.now() - da > 240e3) { console.log(`MISURA SPORCA: parto con ${e}`); break } console.log('Prima di misurare aspetto:', e); await dorme(8) }
 via(); const f = spawn(comando[0], comando.slice(1), { stdio: 'inherit' }), ferma = () => { if (f.exitCode === null) { if (process.platform === 'win32') try { execFileSync('taskkill', ['/PID', String(f.pid), '/T', '/F'], { stdio: 'ignore' }) } catch {} else f.kill() } }
 for (const s of ['SIGINT', 'SIGTERM']) process.on(s, () => { ferma(); process.exit(130) })
 let tardi = false; const o = setTimeout(() => { tardi = true; console.error(`Fermato dopo ${minuti} minuti`); ferma() }, minuti * 60e3)
