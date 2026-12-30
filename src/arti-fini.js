@@ -1,6 +1,7 @@
 // L'arto staccato, da vicino: si ricuce dai capi più fini della persona (non dalla maglia di media distanza con cui stava correndo), si taglia, e ogni triangolo
 // si incurva seguendo le sue normali: guanto, scarpone e manica tornano tondi. Attorno al taglio la stoffa ha uno spessore, si apre e si sfilaccia.
 // Lavora a fette mentre l'arto è ancora in volo; finché non ha finito si vede la forma di prima.
+import { PRIMO } from './primo-vertice.js'
 import * as THREE from 'three'
 import { indici } from './ordine-triangoli.js'
 import * as K from './persone-corpo.js'
@@ -52,7 +53,7 @@ export function* incurva(g, lungo = 0) {
     let ox = -(w1 * e.na[0] / la + w2 * e.nb[0] / lb) / 8, oy = -(w1 * e.na[1] / la + w2 * e.nb[1] / lb) / 8, oz = -(w1 * e.na[2] / la + w2 * e.nb[2] / lb) / 8; const m = Math.hypot(ox, oy, oz), f = k * (m > L * 0.14 ? L * 0.14 / m : 1); e.p[0] += ox * f; e.p[1] += oy * f; e.p[2] += oz * f
   }
   yield
-  // il punto in mezzo prende i dati dai due capi; lo strato e il posto (che il disegno legge piatti, dal primo vertice: src/primo-vertice.js) li prende dal primo vertice del triangolo
+  // il punto in mezzo prende i dati dai due capi; lo strato e il posto (che il disegno legge piatti, su Windows dal primo vertice, altrove dall'ultimo: src/primo-vertice.js) li prende dallo stesso vertice del triangolo
   const nomi = Object.keys(A), liste = {}; for (const k of nomi) { liste[k] = Array.from(A[k].array); yield }
   const mezzi = new Map(), idx = []; let conta = n
   const mezzo = (a, b, u) => {
@@ -65,7 +66,7 @@ export function* incurva(g, lungo = 0) {
       else if (nome !== 'pesi4') for (let j = 0; j < z; j++) { const q = (v[a * z + j] + v[b * z + j]) / 2; L.push(v instanceof Float32Array ? q : Math.round(q)) }
     } return m
   }
-  for (let t = 0; t < I.length; t += 3) { if (t % 3000 === 2997) yield; const a = I[t], b = I[t + 1], c = I[t + 2], ab = mezzo(a, b, a), bc = mezzo(b, c, a), ca = mezzo(c, a, a); idx.push(a, ab, ca, ab, b, bc, ca, bc, c, ab, bc, ca) }
+  for (let t = 0; t < I.length; t += 3) { if (t % 3000 === 2997) yield; const a = I[t], b = I[t + 1], c = I[t + 2], da = PRIMO ? a : c, ab = mezzo(a, b, da), bc = mezzo(b, c, da), ca = mezzo(c, a, da); idx.push(a, ab, ca, ab, b, bc, ca, bc, c, ab, bc, ca) }
   yield; const G = new THREE.BufferGeometry(); for (const k of nomi) { G.setAttribute(k, new THREE.BufferAttribute(new A[k].array.constructor(liste[k]), A[k].itemSize, A[k].normalized)); yield } G.setIndex(conta > 65535 ? new THREE.BufferAttribute(new Uint32Array(idx), 1) : idx); return G
 }
 
