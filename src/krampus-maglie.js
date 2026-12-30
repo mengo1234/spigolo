@@ -9,7 +9,7 @@ export const DA = [3.5, 8, 19, 42, 95], INTERA = 3, STANZE = [...POSTI.capanne, 
 export const MINUZIE = 17
 /** Quello che sta sotto un tetto: da fuori si vede solo dalla porta e dalle finestre, quindi le copie leggere arrivano prima, e oltre l'ultima misura non si disegna. */
 const DENTRO = [2, 3.5, 7, 13, 1e9], BUIO = 24
-/** L'ultima copia buona per l'ombra: quella dopo sbaglia di sette centimetri, le assi perdono il retro e la casa resta senza ombra. */
+/** L'ultima copia per l'ombra di ogni pezzo: quella dopo è il solo guscio visto da fuori. */
 const FONDO = 4
 /** Quale copia fa l'ombra: quella che sbaglia di un centimetro, che sotto il sole basso non si distingue. */
 const OMBRA = 3
@@ -24,7 +24,7 @@ export const FORME = { su: true, sempre: false, colori: true /* il materiale leg
 const PRIMA = -5, POI = -4 // dopo il cielo (−10), prima di tutto il resto: anche la neve che sta dietro le case non si colora
 const sagoma = new THREE.MeshBasicMaterial({ colorWrite: false, fog: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 2 }) // un pelo più in là: la forma vera ci passa sempre davanti
 sagoma.name = 'krampus-sagoma'; sagoma.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float strato;').replace('#include <project_vertex>', '#include <project_vertex>\nif(strato>7.5&&strato<8.5) gl_Position=vec4(2.,2.,2.,1.);') } // i teli si muovono al vento: quelli no
-/** Per chi fa solo ombra: due facce, così anche la copia da sette centimetri, dove le assi perdono il retro, la fa intera. */
+/** Per chi fa solo ombra: due facce, così la fa intera anche il guscio, che del retro delle assi tiene solo quello che si vede. */
 const soloOmbra = sagoma.clone(); soloOmbra.onBeforeCompile = sagoma.onBeforeCompile; soloOmbra.name = 'krampus-ombra'; soloOmbra.shadowSide = THREE.DoubleSide
 const SOLA = { breccia: true, senzaUrto: true, fino: true, mio: true, sagoma: true }
 function ombraSola(k, V) { const q = new THREE.Mesh(k, soloOmbra); q.name = 'sola-ombra'; q.renderOrder = PRIMA; q.castShadow = true; q.receiveShadow = false; q.raycast = () => {}; q.userData = { ...SOLA }; k.setDrawRange(0, -3); q.onBeforeShadow = () => k.setDrawRange(...V()); q.onAfterShadow = () => k.setDrawRange(0, -3); return q } // nell'immagine non ha triangoli
@@ -117,7 +117,7 @@ export function* snellisci(R) {
     conto: () => L.filter((s) => !s.minuzia).map((s) => s.V.map((v) => v[1] / 3)), pezzi: L, gruppi, remote,
     /** Qualcosa si è rotto o ha cambiato materiale: la copia fusa non lo sa. */
     toccato: () => L.some((s) => rotta(s) || (vesti.has(s.m) && !vesti.get(s.m).includes(s.m.material))),
-    /** Quello che la copia fusa sostituisce: [geometria, triangoli all'errore di tre centimetri, triangoli a quello di sette]. */
+    /** Quello che la copia fusa sostituisce: [geometria, triangoli all’errore di tre centimetri, triangoli del guscio]. */
     fondi: () => { const F = []; for (const G of gruppi) if (vesti.has(G.m)) F.push([G.h, G.V[Math.min(G.V.length - 1, FONDO - INTERA)], G.V.at(-1)]); for (const s of soli) if (vesti.has(s.m) && !s.minuzia && !s.dentro) F.push([s.h, s.V[Math.min(s.V.length - 1, FONDO)], s.V.at(-1)]); return F },
     nascondi: () => { for (const G of gruppi) if (vesti.has(G.m)) { G.m.visible = false; if (G.o) G.o.visible = false } for (const s of L) if (vesti.has(s.m)) s.m.visible = false }, veste: () => [...vesti.values()][0],
   }
