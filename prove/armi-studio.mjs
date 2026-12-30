@@ -62,6 +62,7 @@ try {
     if (chiesti.includes('fumoResto')) { const z = await p.evaluate(() => window.senzaFumo()); console.log('senza fumo', JSON.stringify(z)); if (z.diversi) errori.push('senza fumo: ' + z.diversi + ' valori diversi') } }
   if (chiesti.includes('fumoDavanti')) { // mirino, bollino e fumetti sopra due nubi, di giorno e di notte, e una camminata dentro il fumo
     await p.setViewport({ width: 1920, height: 1080 }); console.log('volute', await p.evaluate(async () => { await window.metti([['pompa', 1.62]]); window.cose(true); await window.finitura(); return window.davantiAllaNube() }))
+    const prima = await p.evaluate((w) => window.primaNube(w), [[1, 1.6, 1], [1.4, 1.2, -10], 60]); console.log('prima nube', JSON.stringify(prima)); if (prima.nuovi) errori.push('prima nube: ' + prima.nuovi + ' programmi nati nel quadro')
     const foto = async (nome, k, w) => { await p.evaluate(async (k, w) => { await window.modo(k, 0.25); for (let i = 0; i < 12; i++) window.scatta(...w) }, k, w); writeFileSync(`${dir}/davanti-${nome}-${k}.jpg`, Buffer.from(await p.evaluate((w) => window.scatta(...w), w), 'base64')); console.log('foto', nome, k) }, V = [[1, 1.6, 1], [1.4, 1.2, -10], 60]
     for (const k of ['intera', 'sopra']) await foto('giorno', k, V); for (let i = 0; i < 4; i++) await foto('passo' + i, 'sopra', [[1 + i * 0.4, 1.6, -4.5 - i * 1.4], [3, 1.3, -14], 60])
     console.log('passaggi', JSON.stringify(await p.evaluate(() => window.passaggi())))
