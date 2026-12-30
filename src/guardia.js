@@ -7,10 +7,9 @@ const LUCI = new Camera()
 const specie = (o) => { const g = o.geometry, a = g?.attributes ?? {}, m = g?.morphAttributes; return (o.isInstancedMesh ? 1 : 0) | (o.instanceColor ? 2 : 0) | (o.isSkinnedMesh ? 4 : 0) | (o.receiveShadow ? 8 : 0) | (a.color ? (a.color.itemSize === 4 ? 32 : 16) : 0) | (a.uv ? 64 : 0) | (a.uv1 ? 128 : 0) | (a.normal ? 256 : 0) | (a.tangent ? 512 : 0) | (o.isBatchedMesh ? 1024 : 0) | (o.isPoints ? 2048 : 0) | ((m?.position?.length ?? 0) << 12) }
 
 let una = null
-/** Tutto quello che sta in g si può già disegnare? Se no lo mette in fila e torna falso: chi deve prendere il posto di una figura aspetta qui, e non si vede mai un casco senza corpo.
- *  davanti: passa prima degli altri. Solo per un materiale unico che serve a tanti (la pelle dei visi da vicino): su una terrazza piena la fila è lunga centinaia di fotogrammi. */
-export function disegnabile(g, davanti = false) {
-  if (g.userData.disegnabile || !una?.accesa || !una.camera) return true; let si = true; const c = una.fila.length; g.traverse((o) => { if (o.material && !Array.isArray(o.material) && !una.solito(o, o.material, una.dove) && !una.vede(o.material, o, una.camera, una.dove)) si = false }); if (davanti && una.fila.length > c) { const L = una.fila.splice(c); for (const q of L) q.davanti = true; una.fila.unshift(...L) } return (g.userData.disegnabile = si)
+/** Tutto quello che sta in g si può già disegnare? Se no lo mette in fila e torna falso: chi deve prendere il posto di una figura aspetta qui, e non si vede mai un casco senza corpo. */
+export function disegnabile(g) {
+  if (g.userData.disegnabile || !una?.accesa || !una.camera) return true; let si = true; g.traverse((o) => { if (o.material && !Array.isArray(o.material) && !una.solito(o, o.material, una.dove) && !una.vede(o.material, o, una.camera, una.dove)) si = false }); return (g.userData.disegnabile = si)
 }
 /** Un'immagine qualunque, non lo schermo né quella che fa da schermo (src/finitura.js): lì three.js vuole altri programmi. */
 const altrove = (dove) => !!dove && !dove.isXRRenderTarget
@@ -104,7 +103,7 @@ export class Guardia {
       const q = this.fila.shift(), finto = Object.create(q.o, { material: { value: q.m } }), prima = r.getRenderTarget(), lato = q.m.side, foschia = q.scena?.fog
       // three.js conta solo le luci che la camera vede, e tiene quel conto per la scena. La camera delle ombre lontane guarda solo il suo strato: zero luci, un programma che non serve a nessuno, e al fotogramma dopo tutte le ombre ne cercavano uno mai preparato e lo cuocevano a metà disegno
       // le ombre three.js le disegna senza scena, quindi senza foschia: preparate con la foschia erano un altro programma, e quello vero si compilava lo stesso al primo disegno, fermando tutto
-      try { if (q.lato !== null) { q.m.side = q.lato; if (foschia) q.scena.fog = null } r.setRenderTarget(q.dove ?? null); r.compile({ traverse: (f) => f(finto), traverseVisible() {} }, q.camera.layers.isEnabled(0) ? q.camera : LUCI, q.scena); if (q.davanti || q.primo) this.corso.unshift(q); else this.corso.push(q) } catch (e) { console.warn('[guardia]', e); this.stato(q.m).set(q.k, 2) } finally { q.m.side = lato; if (foschia) q.scena.fog = foschia; r.setRenderTarget(prima) }
+      try { if (q.lato !== null) { q.m.side = q.lato; if (foschia) q.scena.fog = null } r.setRenderTarget(q.dove ?? null); r.compile({ traverse: (f) => f(finto), traverseVisible() {} }, q.camera.layers.isEnabled(0) ? q.camera : LUCI, q.scena); q.primo ? this.corso.unshift(q) : this.corso.push(q) } catch (e) { console.warn('[guardia]', e); this.stato(q.m).set(q.k, 2) } finally { q.m.side = lato; if (foschia) q.scena.fog = foschia; r.setRenderTarget(prima) }
     }
     if ((this.corso.length || this.dopo.length) && !this.segno) { const g = r.getContext(); this.segno = g.fenceSync(g.SYNC_GPU_COMMANDS_COMPLETE, 0); this.attesa = 0 }
   }
