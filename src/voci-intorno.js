@@ -80,8 +80,8 @@ export class VociIntorno {
   }
   /** Il fumetto resta finché la persona ha finito di parlare. */
   aTempo(n, dura) {
-    if (n.krampus) { const d = n.k?.detto; if (d) d.dura = /…$/.test(d.testo) ? (d.t ?? 0) + dura : Math.max(d.dura, (d.t ?? 0) + dura + .2); return } // una frase lasciata a metà finisce con la voce: l'altro la chiude subito
     if (n.fum) n.fum.userData.voce = { da: performance.now(), dura: dura * 1000 }
+    if (n.krampus) { const d = n.k?.detto; if (d) d.dura = /…$/.test(d.testo) ? (d.t ?? 0) + dura : Math.max(d.dura, (d.t ?? 0) + dura + .2); return } // una frase lasciata a metà finisce con la voce: l'altro la chiude subito
     const a = parlata.attivi.find((q) => q.n === n), manca = a ? a.fino - parlata.t : n.parla ?? 0, piu = dura + .2 - manca; if (piu <= 0) return
     if (a) a.fino += piu; if (n.parla > 0) n.parla += piu; if (Number.isFinite(n.fino)) n.fino += piu; if (n.auto && n.t > 0) n.t += piu; const f = n.fum?.userData; if (f?.fino > 0) f.fino += piu
   }
