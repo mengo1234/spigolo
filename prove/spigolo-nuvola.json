@@ -1,1 +1,1 @@
-[{"dove":"ubuntu","nome":"voto","fai":"ANGOLO=swiftshader USCITE=prove/uscite/nuvola PARTI=voto node prove/spigolo-visi-passanti.mjs dopo"},{"dove":"ubuntu","nome":"caso","fai":"ANGOLO=swiftshader USCITE=prove/uscite/nuvola PARTI=caso node prove/spigolo-visi-passanti.mjs dopo"}]
+[{"dove":"ubuntu","nome":"accanto","fai":"ANGOLO=swiftshader node prove/luci-visi.mjs prove/uscite/nuvola/accanto loris,sciatore#3,rudi,sciatore#14,piumino#8 accanto"}]
