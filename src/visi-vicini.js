@@ -48,10 +48,10 @@ uniform highp sampler2D ossaT; uniform highp sampler2DArray mosseT;
 vec3 gP; vec3 gN;
 void testa(){
   vP = posto; vS = segni; vE = ext; vCh = floor(ext2.w * 255. / 40. + .5); vB = ext2.xyz; vU = uv; gP = position; gN = normal; vR = position;
-  vec4 a0 = suo(0); int y = int(a0.x + .5), id = int(mv + .5); ivec2 q = ivec2(id % ${LM}, id / ${LM});
+  vec4 a0 = suo(0); int y = int(a0.x + .5), id = int(mv * 65535. + .5); ivec2 q = ivec2(id % ${LM}, id / ${LM});
   if (vCh < .5 || vCh > 1.5) for (int i = 0; i < ${NM}; i++) { float w = suo(8 + i / 4)[i % 4]; if (abs(w) < .004) continue; gP += w * texelFetch(mosseT, ivec3(q, i), 0).xyz; if (vCh < .5) gN += w * texelFetch(mosseT, ivec3(q, i + ${NM}), 0).xyz; }
   if (vCh < .5) { float k = smoothstep(1.526, 1.507, vR.y - suo(7).x); gP.xz = mix(gP.xz, vec2(0., -.015), .075 * k); } // l'orlo di sotto s'infila nel collo del corpo: prima sfumava a puntini, e fuori dal maglione si vedevano
-  vec4 a = vec4(0.), b = a, c = a; for (int k = 0; k < 4; k++) if (op[k] > .003) { int o = int(oi[k] + .5) * 3; a += op[k] * texelFetch(ossaT, ivec2(o, y), 0); b += op[k] * texelFetch(ossaT, ivec2(o + 1, y), 0); c += op[k] * texelFetch(ossaT, ivec2(o + 2, y), 0); }
+  vec4 a = vec4(0.), b = a, c = a; for (int k = 0; k < 4; k++) if (op[k] > .003) { int o = int(oi[k] * 255. + .5) * 3; a += op[k] * texelFetch(ossaT, ivec2(o, y), 0); b += op[k] * texelFetch(ossaT, ivec2(o + 1, y), 0); c += op[k] * texelFetch(ossaT, ivec2(o + 2, y), 0); }
   { mat4 A = mat4(texelFetch(ossaT, ivec2(0, y), 0), texelFetch(ossaT, ivec2(1, y), 0), texelFetch(ossaT, ivec2(2, y), 0), vec4(0., 0., 0., 1.)), B = mat4(texelFetch(ossaT, ivec2(39, y), 0), texelFetch(ossaT, ivec2(40, y), 0), texelFetch(ossaT, ivec2(41, y), 0), vec4(0., 0., 0., 1.)); vec3 pa = (modelMatrix * (vec4(0., .95, 0., 1.) * A)).xyz, u = (modelMatrix * (vec4(0., 1.70, .02, 1.) * B)).xyz - pa, q = cameraPosition - pa; vVia = distance(q, u * clamp(dot(q, u) / dot(u, u), 0., 1.)); } // a ridosso della camera si scioglie col corpo
   vec4 p = vec4(gP, 1.);
   if (vCh > .5 && vCh < 1.5) { // l'occhio gira attorno al suo centro, che si muove con la testa
@@ -158,7 +158,7 @@ export function caricaVisi(foto = 1024) {
     const mo = new THREE.DataArrayTexture(T, LM, alta, NM * 2); mo.format = THREE.RGBAFormat; mo.type = THREE.HalfFloatType; mo.minFilter = mo.magFilter = THREE.NearestFilter; mo.needsUpdate = true
     lato = foto; const dove = (che) => FOTO.map((n) => K.cartella() + `teste/${n}_${che}.jpg`), pile = async (che, srgb, vuoto) => { const t = await strati(dove(che), srgb ? 'colore' : 'rilievo', foto).catch(() => null); if (t) return t; lato = Math.min(foto, 1024); return K.pila(FOTO.map((n) => `teste/${n}_${che}.jpg`), lato, srgb, vuoto) } // compresse la scheda ne tiene quattro volte tante: 2048 punti nello spazio di 1024
     const [co, no, ir] = await Promise.all([pile('c', true, 180), pile('n', false, 128), K.pila(IRIDI.map((n) => `teste/occhio_${n}.jpg`), Math.min(512, foto / 2), true, 128)]); U.mosseT.value = mo; U.coloriT.value = co; U.normaliT.value = no; U.iridiT.value = ir
-    const B = (a, n, norm) => new THREE.BufferAttribute(a, n, norm); F = { N, fissi: { uv: B(uv, 2, true), ext: B(ext, 4, true), ext2: B(ext2, 4, true), oi: B(oi, 4), op: B(op, 4, true), mv: B(mv, 1), segni: B(sg, 4, true) }, idx: L.map((I) => B(new Uint16Array(I), 1)), mosse: Object.fromEntries(CJ.mosse.map((n, i) => [n, i])) }; mat = materiale(); return F
+    const B = (a, n, norm) => new THREE.BufferAttribute(a, n, norm); F = { N, fissi: { uv: B(uv, 2, true), ext: B(ext, 4, true), ext2: B(ext2, 4, true), oi: B(oi, 4, true), op: B(op, 4, true), mv: B(mv, 1, true), /* normalizzati anche i numeri interi: vedi interi() in persone-corpo.js */ segni: B(sg, 4, true) }, idx: L.map((I) => B(new Uint16Array(I), 1)), mosse: Object.fromEntries(CJ.mosse.map((n, i) => [n, i])) }; mat = materiale(); return F
   })().catch((e) => { console.warn('[visi]', e); return null })
 }
 /** MB sulla scheda: fissi, e per ogni testa. */
@@ -172,7 +172,7 @@ class Testa {
   }
   livello(l) { if (l !== this.L) { this.L = l; this.g.setIndex(F.idx[l]) } }
   prende(q) {
-    this.chi = q.chi; this.q = q; this.tempi = { chiesta: performance.now() }; this.pronta = false; this.via = false; this.entra = 0; this.o.visible = false; const { spec } = q, capo = spec.capi.find((c) => c.disegno === K.DISEGNO.testa), sarta = visoFuori({ ricetta: spec.forma.tratti.ricetta, testa: spec.forma.maestra ? 'maestro' : 'tu', forma: spec.forma, capo: { n: capo.n, lana: capo.lana, taglia: capo.taglia } }); this.sarta = sarta; this.ferma = false
+    this.chi = q.chi; this.q = q; this.spec = q.spec; this.tempi = { chiesta: performance.now() }; this.pronta = false; this.via = false; this.entra = 0; this.o.visible = false; const { spec } = q, capo = spec.capi.find((c) => c.disegno === K.DISEGNO.testa), sarta = visoFuori({ ricetta: spec.forma.tratti.ricetta, testa: spec.forma.maestra ? 'maestro' : 'tu', forma: spec.forma, capo: { n: capo.n, lana: capo.lana, taglia: capo.taglia } }); this.sarta = sarta; this.ferma = false
   }
   /** Il lavoro del sarto, a pezzetti se l'operaio non c'è. */
   cuce(ms) {
@@ -220,7 +220,7 @@ export function passoVisi(dt, livello = 'alta', ms = .8) {
   if (!F) { if (!PROVA.spenti && (Q.subito || L.some((q) => q.dist < Q.presto * 2))) caricaVisi(Q.foto); return } // i file in comune: appena c'è qualcuno a portata, non quando è già in faccia
   if (CODA.aspetta) return // prima lo svelto di tutta la gente
   if (!calda) { if (!TESTE.length) TESTE.push(new Testa(0)); calda = disegnabile(TESTE[0].o) } // il programma della pelle si prepara appena tocca a lui, non quando la prima testa è già cucita: è l'attesa più lunga
-  L.sort(vicino); let n = 0; for (const T of TESTE) T.tiene = false
+  L.sort(vicino); let n = 0; for (const T of TESTE) { T.tiene = false; if (T.chi && T.q.spec !== T.spec) T.lascia() } // ha perso o rimesso il cappello: orecchie e cranio cambiano, si ricuce
   for (const q of L) { if (n >= Q.quante || PROVA.spenti) break; const T = TESTE.find((x) => x.chi === q.chi); if (q.dist > Q.presto * (T ? 1.12 : 1)) break; n++; if (T) { T.tiene = true; if (T.q !== q || T.maglia !== q.maglia) { if (T.maglia !== q.maglia && T.pronta) q.maglia.add(T.o); T.q = q } } else q.vuole = true }
   for (const T of TESTE) if (T.chi && !T.tiene) { // se ne va: torna il viso cucito, e questo svanisce sopra
     if (!T.pronta || !T.vista || !L.some((q) => q.chi === T.chi)) { T.lascia(); continue } if (T.sua) T.copre(false); T.entra -= PROVA.subito ? 1 : dt / .28; if (T.entra <= 0) T.lascia() }
