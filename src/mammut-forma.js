@@ -73,9 +73,9 @@ export function* scolpisciMammut(e = 0) {
   g.setAttribute('skinIndex', new THREE.BufferAttribute(si, 4)); g.setAttribute('skinWeight', new THREE.BufferAttribute(sw, 4)); g.setAttribute('pelo', new THREE.BufferAttribute(pelo, 4)); g.setAttribute('verso', new THREE.BufferAttribute(verso, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3))
   if (rada) { const A = g.index.array, B = []; for (let t = 0; t < A.length; t += 3) if (max(pelo[A[t] * 4], pelo[A[t + 1] * 4], pelo[A[t + 2] * 4]) >= 0.035) B.push(A[t], A[t + 1], A[t + 2]); g.setIndex(B) }
   return { g, P, Nn, si, sw, pelo, verso, col, neve } }
-  const { g, P, Nn, si, sw, pelo, verso, col, neve } = yield* maglia(fino); yield; const larga = (yield* maglia(fino * 2.3, true)).g; yield
-  // sulla proboscide le pieghe sono più fini della maglia rada: lì i gusci tengono quella fine
-  const rada = new THREE.BufferGeometry(), naso = (h, i) => { let w = 0; for (let k = 0; k < 4; k++) { const o = h.attributes.skinIndex.array[i * 4 + k]; if (o >= TROMBA && o < TROMBA + 7) w += h.attributes.skinWeight.array[i * 4 + k] } return w > 0.5 }
+  const { g, P, Nn, si, sw, pelo, verso, col, neve } = yield* maglia(fino); yield; const larga = (yield* maglia(fino * 2.45, true)).g; yield
+  // proboscide e orecchie sono più fini della maglia rada: lì i gusci tengono quella fine
+  const rada = new THREE.BufferGeometry(), naso = (h, i) => { let w = 0; for (let k = 0; k < 4; k++) { const o = h.attributes.skinIndex.array[i * 4 + k]; if (o >= TROMBA && o < ORECCHIE + 2) w += h.attributes.skinWeight.array[i * 4 + k] } return w > 0.5 }
   { const nL = larga.attributes.position.count, posto = new Map(), presi = [], I = [], A = larga.index.array, B = g.index.array; for (let t = 0; t < A.length; t += 3) if (!(naso(larga, A[t]) && naso(larga, A[t + 1]) && naso(larga, A[t + 2]))) I.push(A[t], A[t + 1], A[t + 2])
     for (let t = 0; t < B.length; t += 3) { const T = [B[t], B[t + 1], B[t + 2]]; if (!T.some((i) => naso(g, i)) || max(...T.map((i) => pelo[i * 4])) < 0.035) continue; for (const i of T) { if (!posto.has(i)) { posto.set(i, nL + presi.length); presi.push(i) } I.push(posto.get(i)) } }
     for (const [k, a] of Object.entries(larga.attributes)) { const n = a.itemSize, F = g.attributes[k].array, C = new a.array.constructor((nL + presi.length) * n); C.set(a.array); presi.forEach((i, j) => { for (let q = 0; q < n; q++) C[(nL + j) * n + q] = F[i * n + q] }); rada.setAttribute(k, new THREE.BufferAttribute(C, n, a.normalized)) } rada.setIndex(I) } yield
