@@ -1,5 +1,6 @@
 // Dentro l'abitacolo, nel gioco vero: PORTA=5410 USCITE=… node prove/spigolo-abitacoli.mjs prima|dopo [mezzo …]
 // Per ogni mezzo si sale davvero e si fotografa quello che vede chi guida: di giorno in marcia, in curva, sotto la neve con la spazzola a metà, di sera coi fari. Da fuori le stesse camere sulle due versioni.
+// SOLO='fermo|mani|sera$': soltanto quelle foto.
 // Alla fine i millisecondi: da fuori, da dentro, da dentro senza specchi. Un processo per mezzo; una foto nera ferma il gruppo e lo si rifà.
 import puppeteer from 'puppeteer-core'
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
@@ -64,7 +65,7 @@ try {
       const D = new V(1.75, 0, -0.75).applyMatrix4(m); d.x = D.x; d.z = D.z; d.rotta = r; M.pedone?.passi?.metti(M.pedone.stato()); await T.muto(60, (i) => i > 8 && Z.puo?.auto, 5); if (!Z.puo?.auto) return 'il comando non c’è'; Z.puo.serra = 'aperta'; T.usa(); T.lascia(); await T.muto(420, () => Z.fase === 'guida', 4, 6); T.q = Z.q; if (Z.q) T.casa = { x: Z.q.f.x, z: Z.q.f.z, r: Z.q.f.rotta }; return Z.fase
       function V3_(sc) { return sc.c.position.constructor }
     }, K); console.log(n, fase, `${((Date.now() - t0) / 1000).toFixed(0)} s`); if (fase !== 'guida') { manca.push(`${n}: ${fase}`); continue }
-    const scatta = async (nome, f, ...a) => salva(`${n}-${nome}`, await p.evaluate(f, ...a)), auto = !!K.k || K.k === 0, gas = auto ? 45 : 60
+    const scatta = async (nome, f, ...a) => E.SOLO && !new RegExp(E.SOLO).test(nome) ? null : salva(`${n}-${nome}`, await p.evaluate(f, ...a)), auto = !!K.k || K.k === 0, gas = auto ? 45 : 60
     // da fuori: le stesse camere sulle due versioni
     await p.evaluate(async () => { T.vista(false); T.torna(); T.M.cielo.ora(11, 0); await T.muto(20); await T.pronto() })
     const FUORI = auto ? { 'fuori-muso': [[2.2, 1.35, 3.7], [0, 0.7, 0.6], 46], 'fuori-retro': [[-1.9, 1.3, -3.9], [0, 0.75, -0.8], 46], 'fuori-fianco': [[4.4, 1.5, 0.6], [0, 0.75, 0], 46] } : K.m === 'gatto0' ? { 'fuori-muso': [[2.8, 2.3, 5.8], [0, 1.4, 1], 52] } : { 'fuori-muso': [[1.5, 1.25, 2.6], [0, 0.6, 0.1], 48] }

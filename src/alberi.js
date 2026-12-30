@@ -711,6 +711,8 @@ export class Bosco {
     dividi([...this.modelli, ...this.ricchi, ...this.leggeri, this.sotto[0]]) // lame e cuscini col loro programma, più corto: src/alberi-divisi.js
   }
 
+  /** Quanto è largo un albero per ogni metro d'altezza: serve a chi ci si posa (src/uccelli-appigli.js). */
+  stazza(tipo, x, z) { return stazza(tipo, x, z) }
   /** Rilegge le distanze di src/natura.js. */
   distanze() {
     fasce(); const { quasi, abeti, bimbi, la, giu } = this.materiali, metti = (m, a, b) => { if (a) m.userData.u.uEntra.value.set(...a); m.userData.u.uEsce.value.set(...b) }

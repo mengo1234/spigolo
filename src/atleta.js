@@ -1,4 +1,7 @@
+import { TELEFONO } from './edifici-livelli.js'
+import { SOPRA_COSCE, SOTTO_ORLO } from './giacca-cosce.js'
 import { gomitoSegue, portata, ricorda } from './gomito.js'
+import { FORMA } from './gamba-viva.js'
 import { sopraNeve } from './contatto-arto.js'
 import { orloAtleta } from './orlo-atleta.js'
 import { caricaPezze, foderaAtleta } from './tute-dettagli.js'
@@ -22,6 +25,7 @@ const MODELLI = {}, TUTE = {}
 async function tuta() { // la stessa per tutti e due: stesso corpo, colori diversi
   const base = `${import.meta.env.BASE_URL}atleti/tuta`, car = new THREE.TextureLoader()
   const [t, b, rilievo, pezze] = await Promise.all([fetch(base + '.json').then((r) => r.json()), fetch(base + '.bin').then((r) => r.arrayBuffer()), car.loadAsync(base + '_n.jpg'), caricaPezze(`${import.meta.env.BASE_URL}atleti/`)])
+  if (TELEFONO) { const k = document.createElement('canvas'), x = k.getContext('2d'); k.width = k.height = 1024; x.imageSmoothingQuality = 'high'; x.drawImage(rilievo.image, 0, 0, 1024, 1024); rilievo.image = k } // un punto per 2 mm di stoffa: lo schermo del telefono non ne mostra di più, e sono 16 MB in meno sulla scheda
   rilievo.anisotropy = 8
   let o = 0; const leggi = (T, k) => { const a = new T(b, o, k); o += Math.ceil(a.byteLength / 4) * 4; return a }, V = t.vertici, g = new THREE.BufferGeometry()
   for (const [nome, T, k] of [['position', Float32Array, 3], ['normal', Float32Array, 3], ['disegno', Float32Array, 4], ['skinWeight', Float32Array, 4], ['skinIndex', Uint16Array, 4], ['uv', Float32Array, 2]]) g.setAttribute(nome, new THREE.BufferAttribute(leggi(T, V * k), k))
@@ -54,12 +58,13 @@ uniform vec2 uFletti,uGom,uGin,uIncavo; uniform vec4 uAlza; uniform vec3 uBusto,
 float asseF(float t){ return .022+.245*t+.30*max(0.,t-.285); } float asseV(float t){ return -.003-.13*max(0.,t-.24); }
 float gob(float d,float w){ d/=w; return exp(-d*d); }
 float cresta(float a){ float s=sin(a); return s*(1.35-.35*abs(s)); }
-float piega(vec3 d,float tipo){
+${FORMA}float piega(vec3 d,float tipo){
   if(tipo>1.5) return 0.;
   float ax=abs(d.x), l=step(0.,d.x), s=l*2.-1., n=1.7*sin(d.x*27.+d.z*19.)*sin(d.y*17.+d.z*11.+1.3), h=0.;
   if(tipo<.5){
     float g=mix(uGin.y,uGin.x,l), u=mix(uFletti.y,uFletti.x,l), dietro=1.-smoothstep(-.03,.035,d.z-uFondo.x);
-    h+=g*(.0052*dietro*cresta(d.y*172.+n)*gob(d.y-mis2.x,.055)-.004*(1.-dietro)*gob(d.y-mis2.x,.05)*cresta((d.y+ax*.5)*96.+n));
+    { vec2 q=vec2(ax-.112,d.z-uFondo.x); q/=max(length(q),.02); h+=.8*formaGamba(d.y-mis2.x,max(q.y,0.),max(-q.y,0.)); } // la stessa gamba degli altri: coscia, rotula, polpaccio
+    h+=g*(.0088*dietro*cresta(d.y*172.+n)*gob(d.y-mis2.x,.055)-.004*(1.-dietro)*gob(d.y-mis2.x,.05)*cresta((d.y+ax*.5)*96.+n));
     h+=u*.0065*smoothstep(-.02,.05,d.z)*cresta((d.y+ax*.75)*118.+n)*gob(d.y-mis.z+.075,.06);
     h+=(.35+.65*g)*.0042*cresta((d.y-s*d.z*.35)*128.+n)*gob(d.y-mis2.y-.2,.05);
     // l'orlo si posa sullo scarpone: davanti rompe in due pieghe sul collo del piede, dietro si accascia, e il bordo ondeggia
@@ -132,17 +137,14 @@ export class Atleta {
       snoda(q, this.snodi); insanguinabile(q, ferite, 'vD.xyz') // gomiti e ginocchia: src/giunti.js; le macchie di sangue: src/ferite.js
       Object.assign(q.uniforms, { uIncavo: { value: incavo }, uAlza: this.alza, uFletti: this.fletti, uVento: this.vento, uGom: this.gom, uGin: this.gin, uBusto: this.busto, uNeve: this.neve, uNeveB: this.neveB, uNeveC: this.neveC, uNeveG: this.neveG, uBrina: this.brina, uMolle: this.molle, uCosce: this.cosce, uFondo: { value: fondo }, ...tinte, uManica: this.lungaManica, tinta: this.tinta, scelta: this.scelta, scritta: { value: scritta(C) },
         mis: { value: new THREE.Vector4(Mi.orlo, Mi.spalla, Mi.anca, Mi.sx) }, mis2: { value: new THREE.Vector2(Mi.ginocchio, Mi.caviglia) } })
-      q.vertexShader = q.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 disegno; attribute vec2 paramento; varying vec2 vPezza; varying vec4 vD; varying vec3 vNr; uniform vec2 uNeve,uNeveG; uniform vec4 uNeveB,uNeveC; uniform vec2 uVento; uniform vec2 uMolle; uniform vec3 uCosce[4]; uniform vec4 mis; uniform vec2 mis2;' + PIEGHE + COPERTA).replace('#include <begin_vertex>', `#include <begin_vertex>
+      q.vertexShader = q.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 disegno; attribute vec2 paramento; varying vec2 vPezza; varying vec4 vD; varying vec3 vNr; uniform vec2 uNeve,uNeveG; uniform vec4 uNeveB,uNeveC; uniform vec2 uVento; uniform vec2 uMolle; uniform vec3 uCosce[4]; uniform vec4 mis; uniform vec2 mis2;' + PIEGHE + COPERTA).replace('#include <project_vertex>', '#include <project_vertex>\nif(disegno.w<.5 && paramento.x+paramento.y>0.){ vec4 q=projectionMatrix*(mvPosition+vec4(0.,0.,.009,0.)); gl_Position.z=q.z/q.w*gl_Position.w; } // le pezze cucite sui calzoni hanno la maglia più rada della tela: stanno davanti, se no la tela le buca').replace('#include <begin_vertex>', `#include <begin_vertex>
 vD=disegno; vPezza=paramento; vNr=normal; transformed+=normal*piega(disegno.xyz,disegno.w);
 if(uNeve.x+uNeve.y>.003){ float c=coperta(disegno,normal,.5,mis,mis2); transformed+=normal*c*c*(.003+.011*uNeveG.y)*(.55+.45*sin(disegno.x*61.+disegno.y*47.)*sin(disegno.z*53.-disegno.y*71.)); } // la neve fa spessore
 if(disegno.w<.5){ float giu=1.-smoothstep(.0,.11,disegno.y-uFondo.z); transformed.y+=giu*mix(-.017,.005,smoothstep(-.05,.07,disegno.z-uFondo.x)); } // dietro scende sul tallone, davanti si appoggia sui ganci
-if(disegno.w>.5 && disegno.w<1.5){ // coscia che sale: il davanti del bordo le passa sopra, come fa il tessuto vero
-  float basso=(1.-smoothstep(mis.x+.02,mis.x+.27,disegno.y))*smoothstep(-.02,.09,disegno.z)*(1.-smoothstep(mis.w-.03,mis.w+.01,abs(disegno.x)));
-  float su=basso*mix(uFletti.y,uFletti.x,smoothstep(-.07,.07,disegno.x));
-  transformed+=vec3(0.,.036,.102)*su;
-}
+if(disegno.w>.5 && disegno.w<1.5) transformed+=normal*.009*max(uFletti.x,uFletti.y)*smoothstep(-.02,-.09,disegno.z)*(1.-smoothstep(mis.x+.14,mis.x+.24,disegno.y))*(1.-smoothstep(mis.w-.03,mis.w+.01,abs(disegno.x))); // dietro la giacca si scosta di un dito dal sedere che si tende
 // e la vita dei pantaloni, nascosta sotto la giacca, rientra invece di sbucarle dal davanti
 if(disegno.w<.5) transformed.z-=.05*max(uFletti.x,uFletti.y)*smoothstep(mis.x-.025,mis.x+.03,disegno.y)*smoothstep(-.02,.06,disegno.z);
+${SOTTO_ORLO}
 if(disegno.w>.5 && disegno.w<1.5){ // il fondo della giacca pende: resta indietro quando il corpo cambia inclinazione
   float g=1.-smoothstep(mis.x+.03,mis.x+.3,disegno.y); transformed.xz+=uMolle*g*(1.-smoothstep(mis.w-.02,mis.w+.02,abs(disegno.x)));
 }
@@ -152,13 +154,9 @@ if(uVento.x>0. && disegno.w<1.5){
     : dietro*smoothstep(mis2.y+.14,mis2.y+.24,disegno.y)*(1.-smoothstep(mis2.x+.02,mis2.x+.2,disegno.y));
   float schiena=disegno.w>.5 ? dietro*smoothstep(mis.x+.08,mis.x+.24,disegno.y)*(1.-smoothstep(mis.y-.16,mis.y-.02,disegno.y))*(1.-smoothstep(mis.w-.07,mis.w,abs(disegno.x))) : 0.;
   transformed+=normal*uVento.x*(.018*molle*onda+schiena*(.012+.008*onda));
-}`).replace('// giacca', `
-// la giacca sta sopra le cosce, sempre: dove una coscia la bucherebbe, la stoffa le si appoggia
-if(disegno.w>.5 && disegno.w<1.5){
-  float quanto=smoothstep(.0,.055,disegno.z)*(1.-smoothstep(mis.x+.24,mis.x+.42,disegno.y))*(1.-smoothstep(mis.w-.05,mis.w-.01,abs(disegno.x)));
-  if(quanto>0.) for(int i=0;i<2;i++){ vec3 a=uCosce[i*2], ab=uCosce[i*2+1]-a, d=transformed-a; float q2=dot(ab,ab), t=clamp(dot(d,ab)/q2,.0,1.), R=mix(.118,.102,t)+.3*max(0.,disegno.y-mis.x)*(1.-smoothstep(.1,.3,disegno.y-mis.x)); vec3 r=d-ab*t;
-    vec3 su=vec3(0.,.8,.6); su=normalize(su-ab*dot(su,ab)/q2); float s=dot(r,su), c=length(r-su*s)/R; // quanto manca, salendo, per uscire dalla coscia
-    transformed+=su*clamp(R*sqrt(max(0.,1.-c*c*.8))-s,0.,.24)*(1.-smoothstep(.72,1.12,c))*quanto*smoothstep(.12,.5,mix(uFletti.y,uFletti.x,float(1-i))); }
+}`).replace('#include <skinning_pars_vertex>', '#include <skinning_pars_vertex>\n' + SOPRA_COSCE).replace('// giacca', `
+// la giacca sta sopra le cosce, sempre: src/giacca-cosce.js
+if(disegno.w>.5 && disegno.w<1.5){ vec4 stesa=sopraCosce(riposo_,transformed,mis.w,0.); if(stesa.w>0.) vNormal=normalize(mix(vNormal,normalMatrix*stesa.xyz,.85*stesa.w)); 
 }`)
       q.fragmentShader = q.fragmentShader.replace('#include <common>', `#include <common>
 uniform vec3 cG,cS,cP,cL; uniform float uManica; varying float vRil; uniform vec4 tinta,mis; uniform vec2 mis2; uniform float scelta; uniform sampler2D scritta; uniform float uPassoStampa; uniform float uBrina; uniform vec2 uNeve,uNeveG; uniform vec4 uNeveB,uNeveC; varying vec4 vD; varying vec3 vNr; varying vec2 vPezza;${PIEGHE}${COPERTA}
@@ -201,6 +199,7 @@ float altezza_(vec3 d,float tipo){
           #else
           vec3 dpx_=dFdx(vD.xyz), dpy_=dFdy(vD.xyz); float alta=0.; vec2 pende=vec2(0.); for(int j=0;j<3;j++){ float q=altezza_(vD.xyz+(j==1?dpx_:j==2?dpy_:vec3(0.)),tipo); if(j==0) alta=q; else if(j==1) pende.x=q; else pende.y=q; } pende-=alta; float alta0=alta; // la pendenza si calcola, non si legge dai pixel vicini: niente quadretti. In un ciclo: scritto tre volte, il programma ci metteva il doppio a prepararsi
           #endif
+          { float gi=step(tipo,.5)*gob(z-mis2.x-.01,.085)*smoothstep(-.075,-.02,-abs(f-.004)); nMappa=mix(nMappa,vec4(.5,.5,1.,nMappa.a),.72*gi); } // sul fianco del ginocchio la mappa ha un ricciolo di stoffa che non segue la piega: lì parlano le pieghe vive
           float incavo=smoothstep(.45,1.,nMappa.b), neve=0.;
           float pant=step(tipo,.5), giac=step(.5,tipo)*step(tipo,1.5), collo=step(1.5,tipo)*step(tipo,2.5);
           float fodera=collo*smoothstep(2.12,2.3,tipo), liscio=0.;
@@ -329,7 +328,12 @@ float altezza_(vec3 d,float tipo){
           #include <opaque_fragment>`)
     }
     const G = this.snodi = Object.assign(giunti(this.B, T.ossa), { uGom: this.gom, uAlza: this.alza }); { const [S_, E_, W_] = G.uSnodi.value, e = E_.clone().sub(S_).normalize(), c = W_.clone().sub(E_).normalize(); c.addScaledVector(e, -c.dot(e)); const l = Math.sign(S_.x) || 1; incavo.set(c.x * l * 0.69 + c.y * 0.72, c.z).normalize() } // da che parte si piega il gomito, a riposo
-    const o = new THREE.SkinnedMesh(T.g, mat); o.customDepthMaterial = ombraSnodata(G); o.userData.tuta = true; o.castShadow = o.receiveShadow = true; o.frustumCulled = false; m.add(o); m.updateMatrixWorld(true)
+    const o = new THREE.SkinnedMesh(T.g, mat); o.customDepthMaterial = ombraSnodata(G, (q) => { // anche l'ombra della giacca si stende sulle cosce; e i calzoni che ci stanno sotto rientrano, se no da piegati le macchiano la schiena
+      Object.assign(q.uniforms, { uCosce: this.cosce, uFletti: this.fletti, mis: { value: new THREE.Vector4(Mi.orlo, Mi.spalla, Mi.anca, Mi.sx) } })
+      q.vertexShader = q.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 disegno; uniform vec3 uCosce[4]; uniform vec2 uFletti; uniform vec4 mis;').replace('#include <skinning_pars_vertex>', '#include <skinning_pars_vertex>\n' + SOPRA_COSCE)
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\nif(disegno.w<.5) transformed.xz*=1.-.20*max(uFletti.x,uFletti.y)*smoothstep(mis.x-.01,mis.x+.05,disegno.y);\n' + SOTTO_ORLO)
+        .replace('// giacca', 'if(disegno.w>.5 && disegno.w<1.5) sopraCosce(riposo_,transformed,mis.w,0.);')
+    }); o.userData.tuta = true; o.castShadow = o.receiveShadow = true; o.frustumCulled = false; m.add(o); m.updateMatrixWorld(true)
     const ossa = T.ossa.map((n) => this.B[n])
     o.bind(new THREE.Skeleton(ossa, ossa.map((b) => b.matrixWorld.clone().invert())), o.matrixWorld.clone()); this.maglia = o
   }
@@ -416,7 +420,7 @@ float altezza_(vec3 d,float tipo){
       this.fletti.value.setComponent(i, limita((flesso - 0.75) / 0.85, 0, 1))
       const fw = V(0, 0, -1).applyQuaternion(qB).setY(0).normalize(), qp = terna(V().crossVectors(fw, U), U)
       this.gin.value.setComponent(i, limita((k.mezzo.clone().sub(H).angleTo(k.fine.clone().sub(k.mezzo)) - 0.2) / 1.1, 0, 1))
-      this.gambe[i] = { anca: H, ginocchio: k.mezzo, caviglia: k.fine }
+      this.gambe[i] = { anca: H, ginocchio: k.mezzo, caviglia: k.fine, petto: W.Spine2.p.clone().addScaledVector(H.clone().sub(an), .5), fuori: H.clone().sub(an).normalize() }
       if (J.piedi) qp.slerp(J.piedi[i], J.k) // a terra il piede sta nello scarpone, non girato col bacino
       this.osso(s + '_Foot', qp); W[s + '_Foot'].p = k.fine; this.osso(s + '_Toe0', qp)
       // Braccio

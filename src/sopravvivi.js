@@ -27,7 +27,7 @@ const STILE = `@media (orientation:landscape){.libero:not(.inLocanda) .pillole{f
 class Vita {
   constructor(S, A, scena, io) {
     this.io = io; this.scena = scena; this.mondo = scena.ap; this.fiato = new Fiato(io, { suCambio: (l) => { vivo.manda('energia', { quanta: this.fiato.energia, livello: l }) }, salva: () => A.salva() })
-    const X = S.R.extra; this.zaino = new Zaino(this.fiato); const regole = { feste: X.festa.posti, sgombro: (x, z) => !X.giochi.percorsi.occupa(x, z, 6) && X.gare.lista.every((g) => Math.hypot(g.a[0] - x, g.a[1] - z) > 26) && this.mondo.impianti.every((i) => [i.valle, i.monte].every(([a, b]) => Math.hypot(a - x, b - z) > 22)) }; this.posti = cercaPosti(this.mondo, regole)
+    const X = S.R.extra; this.zaino = new Zaino(this.fiato); const regole = { feste: X.festa.posti, sgombro: (x, z) => X.pista.tutti.every((q) => Math.hypot(q.x - x, q.z - z) > 3.4) /* le rastrelliere degli sci coprivano chi ordina */ && !X.giochi.percorsi.occupa(x, z, 6) && X.gare.lista.every((g) => Math.hypot(g.a[0] - x, g.a[1] - z) > 26) && this.mondo.impianti.every((i) => [i.valle, i.monte].every(([a, b]) => Math.hypot(a - x, b - z) > 22)) }; this.posti = cercaPosti(this.mondo, regole)
     this.banco = new Bancone(this.mondo, this.posti, regole); this.locanda = new Locanda({ fiato: this.fiato, zaino: this.zaino, banco: this.banco, mondo: this.mondo }); this.finale = new Finale({ mondo: this.mondo, svegliati: (p) => this.svegliati(p) }); this.scelta = new Scelta(); this.gioco = new SuoniGioco(A.suono); this.aperto = new Sacca({ fiato: this.fiato, scelta: this.scelta, A, r: scena.r, scena, roba: () => X.inGiro.roba, segno: (k) => X.inGiro.comandi.segno(k), mangia: (id) => { this.zaino.apri(id); this.gioco.graffio() } })
     this.negozio = new Negozio({ mondo: this.mondo, scena }) // il negozio di sci sotto la Stub'n
     vivo.su('comando', ({ che, giu }) => { if (che === 'zaino' && giu && !X.giochi.percorsi.attiva?.V.vivo?.impegna) this.mangia(true) }) // nella valanga lo zaino è la maniglia dell'airbag
@@ -137,6 +137,8 @@ const V = new THREE.Vector3()
 let vita = null
 /** A ogni quadro nel mondo aperto. */
 export function vivi(S, dt, A, scena, io) { if (!vita) { if (S.demo || S.passi) return; vita = new Vita(S, A, scena, io) } vita.passo(S, dt, A) }
+/** Dietro al sipario del caricamento: il banco vicino a dove si parte e chi ci serve. Torna vero quando si può aprire. */
+export function preparaVivi(S, A, scena, io) { if (S.demo || S.passi || !S.d) return true; try { vita ??= new Vita(S, A, scena, io); return vita.banco.prepara(S.d.x, S.d.z) } catch (e) { console.warn('[banco]', e); return true } }
 /** La guida punta a un rifugio? */
 export const affamato = (S) => !!vita?.meta(S)
 /** Si esce dal mondo aperto: tutto torna com'era. */

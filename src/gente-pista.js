@@ -8,8 +8,10 @@ import { vivo } from './vivo.js'
 import { qualita } from './qualita.js'
 import * as THREE from 'three'
 import { folla, CADUTA_ALTRI, FERMO } from './folla.js'
+import { ALTRI } from './gente-media.js'
+import { SEGUITE } from './gente-impianti.js'
 import { misuraSagoma, formaSagoma, posaSagoma } from './misure-sagome.js'
-import { gestoLontano } from './cambio-presa.js'
+import { conMani, gestoLontano } from './cambio-presa.js'
 import { CorpiPista } from './corpi-pista.js'
 import { Cervello, CARATTERI, carattereDi } from './cervello.js'
 import { Affollamento, AFFOLLA, via } from './affollamento.js'
@@ -170,7 +172,7 @@ export class AltriSciatori {
     const lod = new THREE.LOD(); maglie.forEach((o, k) => lod.addLevel(o, [0, 16, 60][k])); tronco.add(lod)
     g.add(tronco); g.visible = false; this.scena.add(g)
     const C = this.F.corporatura(i, corpo)
-    this.lista.push(new Scheda({ g, corpo: tronco, maglie, i, taglia: corpo, forma: 'scia', tavola: !!C.tavola, bimbo: !!C.bimbo, donna: !!C.donna, ruolo, stato: 'scia', vivo: false, attivo: true, giu: 0, q: null, pesi: new Float32Array(QUANTE_FERMO), t: 0, ritmo: 0.78 + ((i * 0.618) % 1) * 0.5, conto: 0, grato: 0, x: 0, z: 0, ...altro }))
+    this.lista.push(new Scheda({ g, corpo: tronco, maglie, i, taglia: corpo, forma: 'scia', stoffa: C, tavola: !!C.tavola, bimbo: !!C.bimbo, donna: !!C.donna, ruolo, stato: 'scia', vivo: false, attivo: true, giu: 0, q: null, pesi: new Float32Array(QUANTE_FERMO), t: 0, ritmo: 0.78 + ((i * 0.618) % 1) * 0.5, conto: 0, grato: 0, x: 0, z: 0, ...altro }))
     if (altro?.divisa) { const n = this.lista.at(-1); n.panni = inDivisa(i, altro.divisa); const m = stoffaDivisa(n.panni); for (const o of maglie) o.material = m }
     misuraSagoma(this.lista.at(-1), C)
     return true
@@ -455,7 +457,9 @@ export class AltriSciatori {
       if (!n.giu && !n.tregua && dist < (n.fai === 'seduto' && n.stato === 'fermo' ? 1.15 : 1.45) && Math.abs((d.y ?? n.y) - n.y) < 1.7) colpito = n // anche in volo: dall'altezza dipende dove lo si prende (scontro-conti.js)
     }
     if (this.t > (this.dopoTorto ?? 0)) this.ultimoTorto = null
-    this.corpi.fine(); return colpito
+    for (const s of SEGUITE) s.passo(d.x, d.z)
+    for (const n of ALTRI) { n.lascia ??= (m) => this.corpi.lascia(m); if (n.soloMedia) continue; if (n.vivo) this.corpi.veste(n, n.stoffa, Math.hypot(n.x - d.x, n.z - d.z), dt); else if (n.corpoVero) this.corpi.svesti(n) }
+    this.corpi.conMedie(this.scena, ALTRI.size ? [...this.lista, ...ALTRI] : this.lista, dt); this.corpi.fine(); return colpito
   }
   /** Gli sei finito addosso davvero: lo dice scontro.js quando i corpi si toccano. Un torto per volta. */
   urtato(n) { if (n === this.ultimoTorto) return; this.ultimoTorto = n; this.dopoTorto = this.t + 6; this.torto(n, 'urtato') }
@@ -553,6 +557,8 @@ export class AltriSciatori {
     // La posizione visibile è alla fine di questo passo. Ripetere quella
     // iniziale faceva percorrere in un quadro breve i metri del quadro lungo.
     n.s = Math.min(n.s, n.q.lunga - 2)
+    // anche lo spostamento verso il bordo: col posto di prima, a tempi irregolari, chi andava a fermarsi saltellava di 10–17 cm
+    if ((n.stato === 'arriva' || n.stato === 'frena') && n.posto) n.blend = Math.max(n.blend, liscio(0, 1, (n.s - n.da) / Math.max(1, n.posto.s - n.da - 3)))
     const posto = this.dove(n, n.s), qx = posto[0] - x, qz = posto[1] - z, D = Math.hypot(qx, qz), M = 3 * n.vc * dt + .12
     if (D > M && D < 30) { // anche vicino a un gomito della pista
       const dx = qx * (1 - M / D), dz = qz * (1 - M / D)
@@ -584,13 +590,13 @@ export class AltriSciatori {
   inFila(n, dt, d, dist) {
     n.tregua = Math.max(0, (n.tregua ?? 0) - dt); if (n.gesto && (n.gesto.t += dt) > n.gesto.dura) n.gesto = null; const K = n.classe; if (!K) return this.spegni(n); const o = raduna(K, n, dt, d, this.t, [chiArriva(d)]); if (!o) return
     const m = K.maestro; n.sguardo += ((dist < 16 && Math.sin(this.t * 0.6 + n.i * 2) > 0.5 ? Math.max(-1.2, Math.min(1.2, verso(o.yaw, Math.atan2(d.x - o.x, d.z - o.z)))) : m.stato === 'fermo' && n.vc < 1 ? Math.max(-1.2, Math.min(1.2, verso(o.yaw, Math.atan2(m.x - o.x, m.z - o.z)))) : 0) - n.sguardo) * Math.min(1, dt * 4)
-    this.posa(n, o.x, o.z, o.yaw, 0.03); n.curva = o.curva; n.frenata = 0; n.plow = o.plow; n.vs = 0; this.mossa(n, dist, { curva: o.curva, plow: o.plow, meta: 0, forza: 0.6, fase: 0, discesa: 0.15, yaw: o.yaw, tx: Math.sin(o.yaw), tz: Math.cos(o.yaw) })
+    this.posa(n, o.x, o.z, o.yaw, 0.03); n.curva = o.curva; n.frenata = 0; n.plow = o.plow; n.vs = 0; this.mossa(n, dist, { curva: o.curva, plow: o.plow, meta: 0, forza: 0.6, fase: 0, discesa: 0.15, yaw: o.yaw, tx: Math.sin(o.yaw), tz: Math.cos(o.yaw), guida: o.curva * 0.6 })
   }
 
   /** La posa di chi scia, dalla curva che sta facendo. */
-  mossa(n, dist, { curva, plow, meta, forza, fase, discesa, yaw, tx, tz, uovoPiu = 0, braccia = 0 }) {
+  mossa(n, dist, { curva, plow, meta, forza, fase, discesa, yaw, tx, tz, uovoPiu = 0, braccia = 0, guida }) {
     if (dist < 260 * qualita.ora.gente) {
-      const resta = 1 - meta, altro = {}, X = tecnica(n), gira = Math.sin(2 * fase), specchio = X.goffo ? -1 : 1
+      const resta = 1 - meta, altro = {}, X = tecnica(n), spalle = -(guida ?? Math.sin(fase + 0.95) * Math.min(1, forza * 1.4)) * Math.min(1, n.vc / 3) * resta /* + = verso destra, come busD */, gira = Math.sin(2 * fase), specchio = X.goffo ? -1 : 1
       let c = curva, punta = 0, uovo = n.basso * (n.liv === 2 ? liscio(0.3, 0.12, discesa) : 1)
       if (n.tavola) { // la tavola: punte a destra, talloni a sinistra, si distende nel cambio
         c = curva * resta * X.pende * specchio; if (X.foglia) c = -(0.42 + 0.2 * Math.sin(fase + 1)) * X.foglia * resta // giù sui talloni
@@ -598,21 +604,23 @@ export class AltriSciatori {
         altro.alto = (1 - Math.abs(curva)) ** 2 * 0.5 * X.molleggio * resta
       } else if (n.liv === 0) { // il principiante: a spazzaneve, col peso su uno sci per volta
         c = 0; const p = X.pende, k = 1 - X.chiude * Math.max(0, -gira) * Math.min(1, n.vc / 4); altro.plowD = Math.max(0, curva) * resta * p; altro.plowS = Math.max(0, -curva) * resta * p; plow = Math.max(0, plow * k - Math.abs(curva) * resta * p)
+        altro.busD = Math.max(0, spalle * 0.5); altro.busS = Math.max(0, -spalle * 0.5) // chi impara gira con le spalle, e gli sci gli vanno dietro
       } else {
         c = curva * resta * X.pende; if (X.apre) plow = Math.max(plow, X.apre * Math.max(0, gira) * resta * Math.min(1, n.vc / 3)) // la cristiania: apre, gira, richiude
         if (X.nome === 'condotta' || (n.liv === 2 && X.nome !== 'derapata')) { altro.condD = Math.max(0, c); altro.condS = Math.max(0, -c); c = 0 }
         altro.alto = (1 - Math.abs(curva) / Math.max(0.3, forza)) ** 2 * (n.liv === 2 ? 0.45 : 0.75) * resta * forza * X.molleggio
         // le spalle restano a valle mentre gli sci girano
-        const devia = verso(Math.atan2(tx, tz), yaw), busto = Math.max(-1, Math.min(1, devia / 0.6)) * X.separa * resta
+        const devia = verso(Math.atan2(tx, tz), yaw), busto = Math.max(-1.7, Math.min(1.7, Math.max(-1, Math.min(1, devia / 0.6)) * X.separa * resta + spalle * (0.26 + 0.04 * n.liv))) // e guardano già alla curva dopo, mezzo secondo prima dei piedi
         altro.busD = Math.max(0, busto); altro.busS = Math.max(0, -busto)
         // il bastone si pianta un attimo prima di cambiare, dalla parte della curva che viene
         const f = fase + 0.4 + X.anticipo * 0.6
-        punta = Math.max(0, 1 - Math.abs(Math.sin(f)) / 0.45) * Math.sign(Math.cos(f)) * resta * Math.min(1, forza * 2) * Math.min(1.1, X.pianta)
+        const vicino = 1 - Math.abs(Math.sin(f)) / 0.45; if (vicino <= 0) n.pianta_ = null; else n.pianta_ ??= X.pianta > 0.05 && caso(X.seme * 7.7 + n.curve * 2.39) < 0.55 + 0.6 * X.pianta ? 1 : 0 // a ogni cambio decide: chi lo fa di mestiere sempre, gli altri qualche volta lo saltano
+        punta = Math.max(0, vicino) * Math.sign(Math.cos(f)) * resta * n.pianta_ * Math.min(1, forza * 4) * Math.min(1, n.vc / 3) * Math.max(0.7, Math.min(1.1, X.pianta))
       }
       if (n.spinta && !n.tavola) { const g = Math.sin(this.t * 7 + n.i); altro.condD = Math.max(altro.condD ?? 0, g * 0.5 * n.spinta); altro.condS = Math.max(altro.condS ?? 0, -g * 0.5 * n.spinta); uovo *= 1 - n.spinta } // a passo di pattinaggio, per prendere velocità
       if (n.aiuta > 0 && n.vc < 2 && n.liv > 0) { if (n.vc > 0.35) n.quieto_ = null; const q = n.vc > 0.35 ? 0 : Math.min(1, (this.t - (n.quieto_ ??= this.t)) * 1.1); altro.frenaD = Math.max(0, 1 - n.vc / 2) * (1 - 0.85 * liscio(0, 1, q)); if (!n.tavola) plow = Math.max(plow, 0.55 * liscio(0, 1, q)) } // fermo accanto a chi è caduto: si raddrizza, sci a punta
       uovo = Math.max(0, uovo * (0.55 + 5 * Math.max(0, X.basso)) * (1 - 0.4 * (n.stanco ?? 0))) + uovoPiu; if (n.molla) uovo = Math.max(uovo, n.molla)
-      if (braccia && !n.corpoVero) { const a = 0.5 + 0.5 * vaga(this.t * 6, X.seme); altro.protesta = 0.45 * braccia * a; altro.protestaB = 0.45 * braccia * (1 - a) }
+      if (braccia && !n.corpoVero && !conMani(n)) { const a = 0.5 + 0.5 * vaga(this.t * 6, X.seme); altro.protesta = 0.45 * braccia * a; altro.protestaB = 0.45 * braccia * (1 - a) }
       gestoLontano(n, dist, this.corpi.Q.entra, this.t, altro)
       if (meta) { const p = n.posto; altro[p.lato * specchio > 0 ? 'frenaD' : 'frenaS'] = meta; uovo = 0; punta = 0; plow = n.liv === 0 ? plow : 0 }
       this.muovi(n, c, punta, plow, uovo, altro)

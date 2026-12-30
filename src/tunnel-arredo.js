@@ -74,9 +74,9 @@ function polvere(centro, uT, n = 190) {
   const m = new THREE.Points(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uT, uGiorno: LUCE.uGiorno, uAlto: { value: 900 }, uTerra: { value: centro.y } }, vertexShader: 'attribute float k; uniform float uT,uAlto,uTerra; varying float vK; void main(){ vec3 q=position; q.y=uTerra+mod(q.y-uTerra-uT*(.04+.06*k),5.); q.xz+=.25*vec2(sin(uT*.31+k*50.),cos(uT*.27+k*70.)); vec4 p=modelViewMatrix*vec4(q,1.); vK=pow(.5+.5*sin(uT*(1.5+3.*k)+k*90.),6.)*smoothstep(.5,1.5,-p.z)*smoothstep(0.,.6,q.y-uTerra)*smoothstep(5.,4.,q.y-uTerra); gl_PointSize=clamp(uAlto*(.010+.010*k)/-p.z,1.,7.); gl_Position=projectionMatrix*p; }',
     fragmentShader: 'varying float vK; uniform vec4 uGiorno; void main(){ vec2 q=gl_PointCoord*2.-1.; float a=max(0.,1.-length(q)); gl_FragColor=vec4(vec3(.8,.94,1.)*a*a*vK*mix(1.,.35,uGiorno.w),1.);\n#include <colorspace_fragment>\n}' })); m.frustumCulled = false; m.renderOrder = 5; return m
 }
-/** Le monete a meno di due metri dall'occhio si dissolvono a puntini: non coprono la vista. */
+/** Le monete a meno di tre metri dall’occhio si dissolvono a puntini: non coprono la vista. */
 function sfumaVicino(m) {
-  if (!m) return; const prima = m.onBeforeCompile; m.onBeforeCompile = (s, r) => { prima.call(m, s, r); s.fragmentShader = s.fragmentShader.replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n{ float vq=smoothstep(1.1,2.2,length(vViewPosition)), gq=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))); if(vq<=gq) discard; }') }
+  if (!m) return; const prima = m.onBeforeCompile; m.onBeforeCompile = (s, r) => { prima.call(m, s, r); s.fragmentShader = s.fragmentShader.replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n{ float vq=smoothstep(2.0,3.4,length(vViewPosition)), gq=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))); if(vq<=gq) discard; }') }
   const chiave = m.customProgramCacheKey?.() ?? ''; m.customProgramCacheKey = () => chiave + 'sfumaVicino'; m.needsUpdate = true
 }
 let metalli = null, legno = null
@@ -146,7 +146,7 @@ export const arreda = {
           // chi risponde è la canna più vicina
           if (T.dentro) { let c = null, a = 1e9; for (const e of S.canne) { const w = hypot(e.x - m.x, e.z - m.z) + 0.6 * caso(e.i, i); if (w < a) { a = w; c = e } } if (c && a < 9) { this.suona(T, c, 1, R.A?.suono) } } }
         if (m.presa > 0 && t - m.presa > 60 && l > 120) m.presa = 0; if (!m.presa) V.push(m) }); V.sort((a, b) => b.dist - a.dist)
-      for (const m of V) { const i = m.k, rara = m === S.rara, su = 0.5 + 0.5 * sin(t * 2.2 - i * 0.55); P.position.set(m.x, m.y + 0.1 * su, m.z); P.rotation.set(0.1 * sin(t * 2.2 - i * 0.5), t * (rara ? 1.2 : 1.9) + i * 0.5, 0, 'YXZ'); P.scale.setScalar(rara ? 1.5 : 1); P.updateMatrix(); Q.metti(P.matrix, m.dist) }
+      for (const m of V) { const i = m.k, rara = m === S.rara, su = 0.5 + 0.5 * sin(t * 2.2 - i * 0.55); P.position.set(m.x, m.y + 0.1 * su, m.z); P.rotation.set(0.1 * sin(t * 2.2 - i * 0.5), t * (rara ? 1.2 : 1.9) + i * 0.5, 0, 'YXZ'); P.scale.setScalar(rara ? 1.25 : 1); P.updateMatrix(); Q.metti(P.matrix, m.dist) }
       if (prese) { R.A?.moneta?.(prese); R.A?.fatto?.('moneta', prese); suonaMoneta(R.A?.suono, S.fila) }
     }
     S.volo = S.volo.filter((v) => { v.t += dt / 0.42; const u = min(1, v.t), e = u * u * (3 - 2 * u), ax = sin(d.rotta) * 0.9, az = -cos(d.rotta) * 0.9; if (v.t >= 1) { Q.scoppia(ax, 2.15, az, v.fila); return false } P.position.set(d.x + v.x + (ax - v.x) * e, y0 + v.y + (2.15 - v.y) * e, d.z + v.z + (az - v.z) * e); P.rotation.set(0, v.giro + 15 * u, 0); P.scale.setScalar(v.k * (1 - 0.35 * u)); P.updateMatrix(); Q.metti(P.matrix, 3); return true }); Q.finisci()
