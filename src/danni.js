@@ -47,9 +47,10 @@ export class Danni {
   // ───────── Il fuoco
   /** Quanto è bruciata la carrozzeria e quanto brillano le braci, poi si disegna tutto. */
   vedi(dt, S) {
-    if (!this.inc_?.caldo && this.G.sc?.guardia && (S.R?.extra?.azione?.granate?.ho || this.G.lista.some((q) => q.f && Math.hypot(q.f.x - S.d.x, q.f.z - S.d.z) < 70))) this.inc.scalda(this.G.sc) // vicino a un mezzo il fuoco si tiene pronto
+    const sc = this.G.sc ?? S.R?.extra?.azione?.scena // chi non è mai salito su un mezzo ha solo quella delle azioni: senza, l'incendiaria bruciava senza fiamme
+    if (!this.inc_?.caldo && sc?.guardia && (S.R?.extra?.azione?.granate?.ho || this.G.lista.some((q) => q.f && Math.hypot(q.f.x - S.d.x, q.f.z - S.d.z) < 70))) this.inc.scalda(sc) // vicino a un mezzo il fuoco si tiene pronto
     for (const q of this.G.lista) if (q.arde) { const u = q.arde; if (q.brucia) { u.uBr.value = Math.min(0.78, u.uBr.value + dt * 0.085); u.uBrace.value += (1 - u.uBrace.value) * dt * 2 } else if (q.bruciato) { u.uBr.value = Math.min(1, u.uBr.value + dt * 0.05); u.uBrace.value += (0 - u.uBrace.value) * dt * 0.055 } else u.uBrace.value *= Math.exp(-dt * 1.5) }
-    if (this.inc_) { const o = this.G.sc?.c?.position ?? S.d; this.inc_.passo(dt, o) }
+    if (this.inc_) { const o = sc?.c?.position ?? S.d; this.inc_.passo(dt, o) }
   }
   accendi(q) { if (q.brucia || q.bruciato || q.f?.bagnato) return; q.brucia = true; this.arde(q); this.G.A?.avviso?.(q === this.G.q ? 'Va a fuoco! Scendi!' : 'Va a fuoco!', 'occhio', 1900); this.fuochi.push({ q, t: 0, dura: FUOCHI.scoppia, forza: 0.2, r: q.T.di === 'gatto' ? 1.3 : 0.65, x: q.f.x, y: q.f.y, z: q.f.z }); vivo.manda('fuoco', { x: q.f.x, z: q.f.z }) }
   /** Un oggetto della scorta (cartello, panchina, striscione…). */
