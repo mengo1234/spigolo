@@ -74,7 +74,7 @@ export class Caduta {
       if (this.bassa > 0) for (const [a, g, c] of [[AS, KS, CS], [AD, KD, CD]]) { const A = a * 3, G = g * 3, C = c * 3, d = p[C + 1] - suolo(p[C], p[C + 2]) - p[G + 1] + suolo(p[G], p[G + 2]) - .07 * k; if (d > 0) { const e = Math.min(.0022, d * .3) * this.bassa, x = p[C] - p[A], z = p[C + 2] - p[A + 2], l = Math.max(.1, Math.hypot(x, z)); p[C + 1] -= e; p[C] += x / l * e; p[C + 2] += z / l * e } }
       // la neve sotto, i gradini e i tavoli attorno
       let toc = 0; for (let i = 0; i < N; i++) {
-        const j = i * 3, R = this.spesso(i) * k; for (const q of this.ostacoli) { const s = Math.sin(q.giro ?? 0), c = Math.cos(q.giro ?? 0), ux = (p[j] - q.x) * c - (p[j + 2] - q.z) * s, uz = (p[j] - q.x) * s + (p[j + 2] - q.z) * c, ex = q.w / 2 + R - Math.abs(ux), ez = q.d / 2 + R - Math.abs(uz); if (ex > 0 && ez > 0 && p[j + 1] - this.suolo0 < .75) { const e = Math.min(ex, ez, .02), a = ex < ez ? Math.sign(ux) : 0, b = ex < ez ? 0 : Math.sign(uz); p[j] += (a * c + b * s) * e; p[j + 2] += (-a * s + b * c) * e } }
+        const j = i * 3, R = this.spesso(i) * k; for (const q of this.ostacoli) { const s = Math.sin(q.giro ?? 0), c = Math.cos(q.giro ?? 0), ux = (p[j] - q.x) * c - (p[j + 2] - q.z) * s, uz = (p[j] - q.x) * s + (p[j + 2] - q.z) * c, ex = q.w / 2 + R - Math.abs(ux), ez = q.d / 2 + R - Math.abs(uz); if (ex > 0 && ez > 0 && p[j + 1] - this.suolo0 < .75) { const e = Math.min(ex, ez, .02), a = ex < ez ? Math.sign(ux) : 0, b = ex < ez ? 0 : Math.sign(uz); p[j] += (a * c + b * s) * e; p[j + 2] += (-a * s + b * c) * e; this.urta = true } }
         let h = suolo(p[j], p[j + 2]) + R; if (h - p[j + 1] > .24 * k) { p[j] = o[j]; p[j + 2] = o[j + 2]; h = suolo(p[j], p[j + 2]) + R } if (p[j + 1] >= h) continue
         // La prima proiezione può già togliere il contatto. Campionare
         // soltanto all'ultima iterazione perdeva gran parte degli impatti.
@@ -89,7 +89,7 @@ export class Caduta {
     if (this.a && Math.abs(cy) < .75) { const g = 5 * PASSO * PASSO * (prono ? 1 : -1), n = Math.hypot(cx, cz) || 1; for (const [a, b] of [[SS, SD], [AS, AD]]) { const j = (p[a * 3 + 1] > p[b * 3 + 1] ? a : b) * 3; p[j] += cx / n * g; p[j + 2] += cz / n * g } }
     if (this.a) { const e = liscio(this.a + .5, this.a + 1.1, t) * (1 - liscio(this.a + 1.2, this.a + 1.6, t)), i = caso(this.seme * 4.9) > .5 ? 1 : 0; if (e > .01) { const m = (i ? MD : MS), T = TE * 3; if (caso(this.seme * 8.3) > .35) this.tira(m, p[T] + cx * .1 * k, p[T + 1] + .1 * k, p[T + 2] + cz * .1 * k, e * 34) } this.riprende = e; this.quale = i ? 0 : 1 }
     if (!this.a && this.colpo >= 1) this.a = t
-    if (this.a) { const e = this.era ??= new Float64Array(N * 3); e.set(p); this.distende(suolo); this.sulPosto(e) }
+    if (this.a) { const e = this.era ??= new Float64Array(N * 3); e.set(p); this.distende(suolo); this.sulPosto(e); this.striscia(suolo) }
     // Alla fine della distensione smorziamo le oscillazioni residue
     // solo mentre il busto tocca terra. Il volo conserva la sua inerzia.
     if (this.colpo && this.a && t > this.a + 2.4) {
@@ -103,6 +103,15 @@ export class Caduta {
     const { p, o } = this; let m = 0, x = 0, z = 0, X = 0, Z = 0; for (let i = 0; i < N; i++) { const j = i * 3, w = 1 / LEGGERO[i]; m += w; x += era[j] * w; z += era[j + 2] * w; X += p[j] * w; Z += p[j + 2] * w } x /= m; z /= m; X /= m; Z /= m
     let a = 0, b = 0; for (let i = 0; i < N; i++) { const j = i * 3, w = 1 / LEGGERO[i], ex = era[j] - x, ez = era[j + 2] - z, px = p[j] - X, pz = p[j + 2] - Z; a += w * (ex * pz - ez * px); b += w * (ex * px + ez * pz) }
     const g = -.5 * Math.atan2(a, b), c = Math.cos(g), s = Math.sin(g); for (const q of [p, o]) for (let j = 0; j < N * 3; j += 3) { const u = q[j] - X, v = q[j + 2] - Z; q[j] = x + u * c - v * s; q[j + 2] = z + u * s + v * c }
+  }
+  /** Lo stesso in orizzontale: ossa e riflessi tirano fra loro e non possono far ripartire tutto il corpo. A terra si va più svelti di prima solo se spinge il pendio, o piano, per finire di adagiarsi. Contro un tavolo (urta) il corpo ne esce, ma senza prendere slancio. */
+  striscia(suolo) {
+    const { p, o } = this, t = this.t - this.a; let m = 0, x = 0, z = 0, X = 0, Z = 0; for (let i = 0; i < N; i++) { const j = i * 3, w = 1 / LEGGERO[i]; m += w; X += p[j] * w; Z += p[j + 2] * w; x += (p[j] - o[j]) * w; z += (p[j + 2] - o[j + 2]) * w } x /= m; z /= m; X /= m; Z /= m
+    const v = Math.hypot(x, z), piano = (.9 - .6 * liscio(.05, .5, t)) * PASSO; if (v > piano) {
+      const h = suolo(X, Z), a = Math.max(-.8, Math.min(.8, (h - suolo(X + .1, Z)) / .1)), b = Math.max(-.8, Math.min(.8, (h - suolo(X, Z + .1)) / .1)), giu = Math.max(0, (a * x + b * z) / v) / (1 + a * a + b * b) * 9.8 * PASSO * PASSO, puo = Math.max(piano, (this.corsa ?? v) + giu)
+      if (v > puo) { const e = 1 - puo / v, f = this.urta ? o : p, s = this.urta ? e : -e; for (let j = 0; j < N * 3; j += 3) { f[j] += x * s; f[j + 2] += z * s } this.corsa = puo } else this.corsa = v
+    } else this.corsa = v
+    this.urta = false
   }
   /** La terra ferma chi cade, non lo rilancia: se le ossa puntellate danno al corpo intero una spinta in su che prima non aveva, si toglie a tutti i punti allo stesso modo. */
   pesa() {
