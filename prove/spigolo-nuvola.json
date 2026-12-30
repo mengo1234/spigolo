@@ -1,0 +1,1 @@
+[{"dove":"ubuntu","nome":"foto","fai":"git fetch -q --depth 1 origin main; export QUANTI=12 CHROME=$(which google-chrome) ANGOLO=swiftshader; git worktree add -q --detach ../gente-prima FETCH_HEAD; ln -s $PWD/node_modules ../gente-prima/node_modules; node prove/gente-pari.mjs prove/uscite/nuvola/p"}]
