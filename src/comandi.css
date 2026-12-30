@@ -75,6 +75,7 @@ body:not([data-leva=tocco]) #leve :is(.leva, .bottoni) { display: none }
 #attacca .z { display: flex; align-items: center; gap: 6px; margin-left: 4px; padding-left: 12px; border-left: 2px solid rgba(255, 255, 255, .28) } #attacca .z[hidden] { display: none } #attacca .z .ico { width: 28px; height: 28px; color: #fff }
 #attacca i { position: absolute; left: 0; bottom: 0; height: 5px; width: calc(var(--k, 0) * 100%); background: #ffb13b }
 #leve .t-attacchi { --blocco: var(--b-bosco) }
+#leve .t-china { display: none; right: calc(var(--b) * 3.7); bottom: calc(var(--b) * .1) } #leve.piedi.mondo .t-china { display: grid } /* accovacciarsi e sdraiarsi: src/a-terra.js */
 @media (orientation: portrait) { #attacca { bottom: 34vh } #leve:not(.piedi) .t-attacchi { right: calc(var(--b) * .02); bottom: calc(var(--b) * 2.95) } }
 @media (orientation: landscape) { #leve.piedi:not(.miro) .t-mira { right: calc(var(--b) * 2.98); bottom: calc(var(--b) * 1.24) } #leve.piedi .t-parla { right: calc(var(--b) * 2.98); bottom: calc(var(--b) * 2.12) } #leve.piedi .t-zaino { right: calc(var(--b) * 2.62); bottom: calc(var(--b) * .12) } #leve:not(.piedi).attacca .t-parla { bottom: calc(var(--b) * 3.05) } }
 
