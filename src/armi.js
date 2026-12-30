@@ -64,6 +64,7 @@ export function cilindro(ox, oy, oz, dx, dy, dz, x, y, z, r, alto) {
 const RICARICA = [.55, .7, -.38, .1, -.13, .3], NEVE_VICINO = [.5, .7, -.6, .0, -.1, .23], RICARICA_NEVE = [.7, .5, -.5, .1, -.12, .47]
 export class Armi {
   constructor({ mondo, suoni }) {
+    try { this.vista = localStorage.getItem('spigolo-mira') === 'occhi' } catch { this.vista = false } // da dietro la spalla o con gli occhi suoi: l'ultima scelta resta
     Object.assign(this, { M: mondo, suoni, zaino: [], arma: null, k: 0, premuto: false, dx: 0, dy: 0, sx: 0, sy: 0, attesa: 0, rinculo: 0, rinculoV: 0, voglia: 0, fiato: 1, mirato: null, t: 0, L: [], modelli: {}, dir: V(0, 0, -1), q: new THREE.Quaternion(), prepara: 0, vicini: [], uso: 'arma', maneggio: new ArmaInMano(), respiri: new Fiato(), volano: [], ko: 0, ric: null, kr: 0, kg: 0, spinta: 0, spintaV: 0, sale: 0, piega: 0, secca: 0, seccaV: 0, botto: 0, bottoV: 0, pompata: 0, getta: 0 })
     this.T = [0, 1].map(() => ({ k: 0, p: V(), asse: V(0, 1, 0), polo: V() })); this.bocca = V(); this.versoLocale = V(0, 0, -1)
   }
@@ -132,6 +133,7 @@ export class Armi {
     else if (che === 'spara') { if (giu) { this.grilletto = true; this.voglia = 1.1 } else this.grilletto = false }
     else if (che === 'ricarica') { if (giu) this.carica() }
     else if (che === 'fiato') this.vuoleFiato = !!giu
+    else if (che === 'vista' && giu && this.gruppo) { this.vista = !this.vista; try { localStorage.setItem('spigolo-mira', this.vista ? 'occhi' : 'spalla') } catch { /* si ricorda finché dura la partita */ } }
   }
   /** Comincia a ricaricare, se serve e se si può. */
   carica() {
@@ -323,7 +325,7 @@ export class Armi {
 
   /** Un passo: comandi → mira → colpi. `scena` è la Scena di main. */
   passo(S, dt, scena, carabinieri) {
-    this.t += dt; this.dt = dt; this.scenaOra = scena; const d = S.d; this.basso = this.M.pedone?.postura ?? null; this.fermezza = this.basso?.fermezza ?? 1; if (this.basso && !d.piedi) this.basso.passo(dt)
+    this.t += dt; this.dt = dt; this.scenaOra = scena; if (this.via_ && this.t - (this.ripresa ?? 0) > .12) { this.occ = 0; this.senzaTesta(false) } const d = S.d; this.basso = this.M.pedone?.postura ?? null; this.fermezza = this.basso?.fermezza ?? 1; if (this.basso && !d.piedi) this.basso.passo(dt)
      this.attesa -= dt; this.voglia = Math.max(0, this.voglia - dt); this.trattieni = Math.max(0, (this.trattieni ?? 0) - dt); if (this.lascia && this.voglia <= 0 && this.trattieni <= 0.45) { this.lascia = false; this.dx = this.dy = 0 } this.effetti(dt)
     const A = this.arma && ARMI[this.arma.id]
     this.inTavola = d.attrezzo === 'tavola' && !d.piedi
@@ -514,13 +516,25 @@ export class Armi {
   }
   /** La camera sopra la spalla destra mentre miri. */
   regia(d, pos, mira) {
-    const k = this.kk ?? 0; if (k < 0.01 || !this.gruppo) return
+    this.ripresa = this.t; const k = this.kk ?? 0; { const o = this.occ ?? 0, h = Math.min(.05, this.dt ?? 1 / 60) / .16; this.occ = this.gruppo && this.vista && this.miraOra && !this.ric && k > .55 ? Math.min(1, o + h) : Math.max(0, o - h) } this.senzaTesta(this.occ > .55 && this.ko <= .5 && !d.caduta); if (k < 0.01 || !this.gruppo) return
     if (this.ko > .5 && this.dritta) { // l'occhio passa davanti alla bocca, sulla stessa linea: niente canna davanti, e il corpo resta dietro
       const o = this.occhio, w = this.dritta, l = 1.15; pos.set(o.x + w.x * l, Math.max(o.y + w.y * l, this.M.altezza(o.x + w.x * l, o.z + w.z * l) + .16), o.z + w.z * l); mira.copy(pos).addScaledVector(w, 40)
       const s = this.scenaOra; if (s?.pos && s.mira) { s.pos.copy(pos); s.mira.copy(mira); if (s.libera) s.libera.giro = s.libera.su = 0 } return }
     const v = this.dir, l = Math.hypot(v.x, v.z) || 1, fx = v.x / l, fz = v.z / l, y0 = d.y ?? this.M.altezza(d.x, d.z)
     const lato = limita(0.62 + 0.42 * innerWidth / innerHeight, 0.78, 1.25), px = d.x - fx * 2.5 - fz * lato, pz = d.z - fz * 2.5 + fx * lato, giu = this.basso ? .42 * this.basso.chino + .55 * this.basso.steso : 0, py = Math.max(y0 + 1.72 - giu - v.y * 2.3, this.M.altezza(px, pz) + 0.9 - .5 * Math.min(1, giu))
     pos.x += (px - pos.x) * k; pos.y += (py - pos.y) * k; pos.z += (pz - pos.z) * k; mira.x += (px + v.x * 9 - mira.x) * k; mira.y += (py + v.y * 9 - 0.12 - mira.y) * k; mira.z += (pz + v.z * 9 - mira.z) * k
+    if (this.occ > 0) this.dagliOcchi(pos, mira, v); this.M.tunnel?.sguardo?.(pos, mira) // dentro il ghiaccio la camera non esce dalla parete
+  }
+  /** In prima persona: l'occhio dietro le mire (o dov'è davvero, con le armi tenute basse); il rinculo si vede perché l'arma gli si muove davanti. */
+  dagliOcchi(pos, mira, v) {
+    const g = this.gruppo, W = this.scenaOra?.tu?.atleta?.W?.Head, e = this.occhioTu ??= V(), w = liscio(0, 1, this.occ); if (!W || !g.parent) return
+    e.set(.075, .085, -.032).applyQuaternion(W.q).add(W.p); if (this.imbracciata || this.arma.id === 'pistola') { this.occhioGira ??= new THREE.Quaternion(); const z = e.clone().sub(g.position).applyQuaternion(this.occhioGira.copy(g.quaternion).invert()).z; e.set(0, (OCCHIO[this.arma.id] ?? .085) + .012, limita(z, .2, .7)).applyQuaternion(g.quaternion).add(g.position) }
+    g.parent.localToWorld(e); e.y = Math.max(e.y, this.M.altezza(e.x, e.z) + .12); pos.lerp(e, w); mira.lerp(V().copy(e).addScaledVector(v, 9), w); const s = this.scenaOra; if (w > .98 && s?.pos && s.mira) { s.pos.copy(pos); s.mira.copy(mira) }
+  }
+  /** Con gli occhi suoi la testa non si disegna e la camera vede da vicino; appena si smette torna tutto com'era. */
+  senzaTesta(via) {
+    if (via === !!this.via_) return; const s = this.scenaOra, tu = s?.tu; if (!tu?.testa) return; this.via_ = via; const D = tu.viso?.teste?.[1], t = tu.atleta?.taglio; tu.testa.visible = !via; if (D) D.visible = !via
+    if (t) { if (via) { this.collo = t.value; t.value = 9 } else t.value = this.collo } if (s.c?.updateProjectionMatrix) { if (via) { this.vicino = s.c.near; s.c.near = .05 } else s.c.near = this.vicino; s.c.updateProjectionMatrix() }
   }
   get zoom() { if (this.ko > .5) return this.base - this.campoOttica; return this.gruppo ? (ARMI[this.arma?.id]?.zoom ?? 6) * (this.kk ?? 0) : 0 }
   /** Per il tasto del fuoco: { carica 0..1, preda, fermo }, o null se non hai un'arma da fuoco in uso. */
