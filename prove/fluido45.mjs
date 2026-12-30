@@ -40,6 +40,7 @@ try {
   for (const fase of fasi) {
     const [che, arg] = fase.split(/[:=]/), M = ['livelli', 'costi', 'dopo'].includes(che) ? {} : await misura(che === 'vivo' ? arg : E.VISTA ?? '1080'); console.log(`\n■■ ${fase} ${JSON.stringify(M)}`)
     if (che === 'livelli') { // un'apertura sola, i livelli uno dopo l'altro negli stessi posti; `alt` = nuclei usati dagli altri programmi durante la misura
+      await p.evaluate(async () => { (await import('/src/rami.js')).RAMI.salta = false }) // la tabella è quella di main
       const T = []; let scatto = foto(); await cd.send('Emulation.setDeviceMetricsOverride', { width: 1920, height: 1080, deviceScaleFactor: 1, mobile: false })
       const quieta = (max) => p.evaluate(async (max) => { const t = performance.now(); let q = 0; while (performance.now() - t < max && q < 6) { await new Promise((f) => setTimeout(f, 250)); q = __s.scena.guardia.libera ? q + 1 : 0 } return Math.round((performance.now() - t) / 100) / 10 }, max)
       for (const l of arg.split(',')) {
@@ -55,7 +56,8 @@ try {
     }
     else if (che === 'dopo') { // le leve alla fine, nel livello rimasto: DOPO=1 NUOVE=nuvola45.js dopo=festa. Solo se c'è ancora tempo
       if (Date.now() - T0 > +(E.TETTO ?? 640) * 1000) { console.log('■ tempo finito prima delle leve'); continue }
-      await L('congela', arg, 9000); await nuove(); const nomi = await p.evaluate(() => Object.keys(globalThis.__leveNuove?.(__s.scena) ?? {}))
+      await L('congela', arg, 9000); { const r = await p.evaluate(async () => { const { RAMI, inFoto } = await import('/src/rami.js'), s = __s.scena, T = [[], []]; for (let k = 0; k < 120; k++) { RAMI.salta = k % 2 > 0; const t = performance.now(); inFoto(() => s.scenaAp.updateMatrixWorld()); T[k % 2].push(performance.now() - t); if (k % 10 === 9) await new Promise((f) => setTimeout(f, 5)) } RAMI.salta = false; return T.map((v) => +v.sort((a, b) => a - b)[30].toFixed(2)) }); scrivi({ fase, posto: arg, rami: r }); console.log(`■ ${arg} · matrici del mondo, ms senza e con il salto dei rami nascosti: ${r}`) }
+      await nuove(); const nomi = await p.evaluate(() => Object.keys(globalThis.__leveNuove?.(__s.scena) ?? {}))
       for (const l of nomi) { const o = await L('coppie', l, GIRI).catch((e) => ({ guasto: e.message.slice(0, 200) })); scrivi({ fase, posto: arg, leva: l, ...o }); console.log(`■ ${arg} · ${l}: ${JSON.stringify(o)}`) } await L('scongela')
     }
     else if (che === 'costi') { // dove vanno i ms di un livello: processore per funzione, scheda a fette. Si ferma quando il tempo del turno sta per finire
