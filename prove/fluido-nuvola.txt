@@ -1,10 +1,10 @@
-# tredicesimo giro: il processore posto per posto, con le rocce a righe e senza riletture; ogni posto tre volte, conta l'ultima
+# bosco in Ultra: chi pesa, un pezzo per volta
 # apre ultra
-G="node prove/giro-fluido.mjs"; export PORTA=5410 MISURA=1920x1080 LIVELLO=ultra APRE=ultra
+G="node prove/giro-fluido.mjs"; export PORTA=5410 MISURA=1920x1080 LIVELLO=ultra APRE=ultra SU=spento POSTI=bosco
 due() { "$@" || { echo "■ seconda prova"; POSTI=nessuno $G ricarica x; "$@"; }; }
 case $GRUPPO in
-1) POSTI=festa,festa,festa due $G conti x;;
-2) POSTI=stazione,stazione,stazione due $G conti x;;
-3) POSTI=bosco,bosco,bosco due $G conti x;;
-4) POSTI=veloce,veloce,veloce due $G conti x;;
+1) $G ombre x; $G foto bosco; $G vista x;;
+2) GIRI=9 SOLO="alberi,ombre vicine,campioni,neve per terra,gente,angoli,metà" due $G pesi x;;
+3) GIRI=9 SOLO="rami,alberi vicini" due $G pesi x;;
+4) GIRI=9 SOLO="· ,non visti" due $G pesi x;;
 esac
