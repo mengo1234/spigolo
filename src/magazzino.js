@@ -47,7 +47,7 @@ export class Magazzino {
     for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
       if (!m) continue; const L = this.di(m); if (!L.length) continue; const fori = m.transparent || m.alphaTest > 0 || m.alphaToCoverage
       const t = this.disegnati.get(m) ?? -1e9, ora = this.ora - t < 1500 || (viva && (near ??= this.vicino(o, camera)))
-      for (const x of L) { let q = this.T.get(x); if (!q) this.T.set(x, (q = { serve: this.ora - REGOLE.fermo + REGOLE.nuovo, via: false, fori: false, v: x.version, da: this.ora })); if (fori) q.fori = true; if (ora) q.serve = this.ora; else if (t > q.serve) q.serve = t; if (ora && q.via) { q.via = false; if (!this.sulla(x)) this.salgono.push(x) } }
+      for (const x of L) { let q = this.T.get(x); if (!q) this.T.set(x, (q = { serve: this.ora - REGOLE.fermo + REGOLE.nuovo, via: false, fori: false, v: x.version, da: this.ora })); if (fori && !x.userData.piena) q.fori = true; if (ora) q.serve = this.ora; else if (t > q.serve) q.serve = t; if (ora && q.via) { q.via = false; if (!this.sulla(x)) this.salgono.push(x) } }
     }
   }
   passo(scena, camera) {
