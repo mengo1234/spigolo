@@ -11,6 +11,7 @@ import { fotogrammaAuto } from './guida-auto.js'
 import { fuoriDallaCabina } from './vetro-vivo.js'
 import { MANIGLIE, PALI, pavimento, PIANO, PORTE } from './autobus-misure.js'
 import { nascondiTesta } from './testa-nascosta.js'
+import { sottoLePlafoniere } from './bordo-autobus.js'
 
 const limita = (v, a, b) => Math.min(b, Math.max(a, v)), giro = (a) => Math.atan2(Math.sin(a), Math.cos(a)), V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z)
 const DRITTO = { altezza: () => 0, n: V(0, 1, 0), normale: () => DRITTO.n }, M1 = new THREE.Matrix4(), M2 = new THREE.Matrix4(), S1 = V(), A = V(), B = V()
@@ -88,7 +89,7 @@ export class ViaggioAutobus {
     { const f = giro(yaw - this.volta), s = Math.sin(f); if (s < 0.2) yaw = this.volta + (Math.cos(f) > 0 ? 0.2 : Math.PI - 0.2) } // la camera sta alle spalle: guardando via dall'autobus ci finirebbe dentro, allora si guarda lungo la fiancata
     this.lascia(); P.ultimo = { x, z, y: this.terra(x, z) }; d.x = x; d.z = z; P.scendi(giro(r)); P.yaw = yaw; P.d.immune = 1.5
   }
-  lascia() { if (!this.c) return; this.c = null; this.P.porta = null; this.libera(); this.stato = null; this.dice(null); this.occhio(this.sc, false) }
+  lascia() { if (!this.c) return; this.c = null; this.P.porta = null; this.libera(); this.stato = null; this.dice(null); this.occhio(this.sc, false); if (this.sc?.tu) this.sc.tu.interno = 0 }
 
   // ───────── Un passo, nelle coordinate dell'autobus
   gira0(c) { const e = c.posa.m.elements; return Math.atan2(-e[8], e[10]) }
@@ -165,7 +166,7 @@ export class ViaggioAutobus {
   }
   disegna(sc, dt) {
     const P = this.P, d = P.d, tu = sc.tu, W = M1.copy(this.mezzo.g.matrix); this.sc = sc; P.scena = sc; tu.chi = d; tu.gruppo.rotation.order = 'XYZ'; const T = d.attrezzo === 'tavola' ? posaDi(sc).T : null; T?.metti(true); if (T) T.gruppo.visible = false; else sc.posaT?.T.metti(false); P.spoglia(tu, true); P.sottoPiede = null
-    const F = this.corpo(dt), pugno = this.presa && this.tiene[this.presa.i] > 0.55, p = { ...posaIdeale(0), rotta: 0, spigolo: 0, tempo: sc.t, vento: 0, braccia: BRACCIA, sparisce: [1, 1], mani: [0, 1].map((i) => (pugno && this.presa.i === i ? 'pugno' : 'sciolta')), scalzo: 1 }; F.fusi = null; F.libere = false; d.vesti?.(p); p.sparisce = [1, 1]; p.caduto = F; sc.gesto?.via(); tu.applica(p); sc.gesto?.segui(tu)
+    const F = this.corpo(dt), pugno = this.presa && this.tiene[this.presa.i] > 0.55, p = { ...posaIdeale(0), rotta: 0, spigolo: 0, tempo: sc.t, vento: 0, braccia: BRACCIA, sparisce: [1, 1], mani: [0, 1].map((i) => (pugno && this.presa.i === i ? 'pugno' : 'sciolta')), scalzo: 1 }; F.fusi = null; F.libere = false; d.vesti?.(p); p.sparisce = [1, 1]; p.caduto = F; sc.gesto?.via(); tu.interno = sottoLePlafoniere(this.x); tu.applica(p); sc.gesto?.segui(tu)
     tu.colloca(this.x, this.z, DRITTO, this.r, this.quota); tu.gruppo.updateMatrix(); M2.multiplyMatrices(W, tu.gruppo.matrix).decompose(tu.gruppo.position, tu.gruppo.quaternion, S1); tu.gruppo.updateMatrixWorld(true); tu.gruppo.visible = true; if (T) T.segui(P.sotto ??= { aperti: [1, 1], centro: V(0, -9, 0), q: new THREE.Quaternion(), z: [-0.27, 0.27], gira: [0, 0] })
     P.corpoY = tu.gruppo.position.y; const fx = sc.fxAp; if (fx) { fx.trAp?.azzera?.(); fx.solchi?.azzera?.(); fx.tr?.azzera?.(); fx.zolle?.aggiorna(dt, 0); fx.sp?.scorre?.() } this.inquadra(sc, dt, W)
   }
