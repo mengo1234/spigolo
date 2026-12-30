@@ -212,11 +212,14 @@ export class Tunnel {
     this.lista = lista.map((D) => ({ G: new Galleria(D, prima), stato: 'lontano', note: { uT: this.uT, uNote: { value: Array.from({ length: 8 }, () => new THREE.Vector4(0, 0, 0, -99)) }, uTu: { value: new THREE.Vector3(0, -999, 0) }, lumi: [], prossima: 0 } }))
     M.altezza = (x, z) => { const h = prima(x, z); for (const { G } of this.lista) { const q = G.dove(x, z, o); if (!q) continue; const k = G.peso(q.s, q.l), su = q.s < G.da + 0.4 || q.s > G.a - 0.4 ? G.ala(q.s, q.l, x, z) : 0; return k > 0 ? h + max(0, G.fondo(q.s) - h) * k + su : h + su } return h }
     this.zitto = vivo.su('sparo', (e) => { for (const T of this.lista) if (T.S && T.qui) { arreda.colpo(this, T, e); if (e.da === 'tu') OSPITI[T.G.id]?.colpo(this, T, e) } })
+    // dentro la neve è pesta, un velo sul ghiaccio: non ci si affonda (il pavimento non si scava, e taglierebbe le gambe). Alle bocche passa piano alla fresca
+    const battuto = M.battuto?.bind(M); M.battuto = (x, z) => { const h = battuto?.(x, z) ?? 0; for (const { G } of this.lista) { const q = G.dove(x, z, o); if (q && abs(q.l) < G.mezza(lim(q.s, G.da, G.a)) + 1) return max(h, liscio(G.da - 5, G.da - 1, q.s) * liscio(G.a + 5, G.a + 1, q.s)) } return h }
     // chi arriva di fianco trova una duna dura, non ci passa attraverso
     M.urto = (x, z) => { for (const { G, S } of this.lista) { const q = G.dove(x, z, o); if (!q || q.s < G.da + 0.4 || q.s > G.a - 0.4) continue; const C = S?.colonna; if (C && hypot(x - C.x, z - C.z) < C.r + 0.3) return [C.x, C.z]; const W = G.mezza(q.s), l = abs(q.l); if (l > W + 0.7 && l < W + 3.4) { const p = G.posto(q.s, sign(q.l) * (l - 1.5)); return [p.x, p.z] } } return urto(x, z) }
   }
   /** La neve riportata (manto.js) è la cima che si vede dall'alto: sotto la volta sarebbe il tetto, e solchi e impronte salirebbero fin lassù. */
   sottoIlTetto() {
+    const N = this.R.M.nevicata; if (N?.sotto && this.nevica !== N) { this.nevica = N; const sotto = N.sotto.bind(N), o = {}; N.sotto = (x, z, ...a) => { for (const { G } of this.lista) { const q = G.dove(x, z, o); if (q && G.dentro(q.s, q.l)) return 0 } return sotto(x, z, ...a) } } // e la neve appena caduta resta fuori
     const M = this.R.M.manto; if (!M || this.manto === M) return; this.manto = M; const quota = M.quota.bind(M), o = {}
     M.quota = (x, z) => { for (const { G, S } of this.lista) { if (!S) continue; const q = G.dove(x, z, o); if (q && q.s > G.da - 11 && q.s < G.a + 11 && (abs(q.l) < G.mezza(q.s) + 1.2 || q.s < G.da + 0.4 || q.s > G.a - 0.4)) { M.tinta = 0; return -1e9 } } return quota(x, z) }
   }
