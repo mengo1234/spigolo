@@ -2,8 +2,9 @@
 import puppeteer from 'puppeteer-core'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { createServer as libera } from 'node:net'
 import { createServer } from 'vite'
-const E = process.env, dove = process.argv[2], CHI = (process.argv[3] ?? 'loris,thea').split(','), parti = (process.argv[4] ?? 'foto,numeri').split(','), porta = +(E.PORTA ?? 5439), SEI = ['fronte', 'dietro', 'ombra', 'tramonto', 'notte', 'rifugio']; mkdirSync(dove, { recursive: true }); let male = 0
+const E = process.env, dove = process.argv[2], CHI = (process.argv[3] ?? 'loris,thea').split(','), parti = (process.argv[4] ?? 'foto,numeri').split(','), porta = +(E.PORTA ?? await new Promise((k) => { const q = libera().listen(0, '127.0.0.1', () => { const n = q.address().port; q.close(() => k(n)) }) })), SEI = ['fronte', 'dietro', 'ombra', 'tramonto', 'notte', 'rifugio']; mkdirSync(dove, { recursive: true }); let male = 0
 const server = await createServer({ root: process.cwd(), logLevel: 'error', server: { port: porta, strictPort: true, host: '127.0.0.1', watch: null, hmr: false } }); await server.listen(); let b
 try {
   b = await puppeteer.launch({ executablePath: E.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 900000, args: ['--enable-gpu', `--use-angle=${E.ANGOLO ?? 'd3d11'}`, '--ignore-gpu-blocklist', ...(E.ANGOLO === 'swiftshader' ? ['--enable-unsafe-swiftshader', '--no-sandbox'] : [])] }); const p = await b.newPage(); await p.setViewport({ width: 640, height: 360 })
