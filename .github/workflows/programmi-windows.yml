@@ -15,7 +15,7 @@ jobs:
         with: { node-version: 22 }
       - run: npm ci --no-audit --no-fund
       - run: node prove/programmi-windows.mjs
-        env: { USCITE: uscite-windows, GIRI: "${{ endsWith(github.ref_name, '-tutti') && '1' || '3' }}", SOLO: "${{ endsWith(github.ref_name, '-tutti') && '' || '^gente-(vero|ferite|svelto)$' }}" }
+        env: { USCITE: uscite-windows, GIRI: "${{ endsWith(github.ref_name, '-tutti') && '1' || '3' }}", SOLO: "${{ endsWith(github.ref_name, '-tutti') && '.' || '^gente-' }}" }
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: programmi-windows, path: uscite-windows, retention-days: 5 }
