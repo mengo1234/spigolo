@@ -15,13 +15,21 @@ export const MOSSE = {
 const SERIE = [['jab', 'diretto', 'gancio'], ['jab', 'jab', 'diretto', 'spinta'], ['diretto', 'gancio', 'corpo'], ['jab', 'corpo', 'gancio', 'diretto'], ['corpo', 'gancio', 'diretto'], ['jab', 'diretto', 'corpo', 'gancio']]
 const POLSO = 0.14, RAD = Math.PI / 180
 
+/** Il calcio alla gamba di chi sta in piedi. */
+export const BASSO = { ...MOSSE.calcio, gap: 0.84 }
+
 /** Sceglie il prossimo colpo: una serie corta, mai la stessa due volte di fila. */
 export class Serie {
   constructor() { this.s = -1; this.i = 9; this.mano = 0 }
-  prossimo(t, { corsa = false, aggrappato = false, lontano = 0, terra = false } = {}) {
+  prossimo(t, { corsa = false, aggrappato = false, lontano = 0, terra = false, voglio = null } = {}) {
     if (terra) { const dove = Math.random() < 0.42 ? 'testa' : Math.random() < 0.7 ? 'pancia' : 'petto'; this.i = 9; return { che: 'calcio', mano: 1, dove, M: MOSSE.calcio, piccolo: 1, alto: 0 } } // chi è già giù si prende a calci
     let che, L = SERIE[this.s]; if (corsa || aggrappato) che = 'spinta'; else { if (!L || this.i >= L.length || t - (this.t ?? -9) > 1.25) { let s; do s = Math.random() * SERIE.length | 0; while (s === this.s); this.s = s; this.i = 0; L = SERIE[s] } che = L[this.i++]; if (lontano > 1.35 && (che === 'gancio' || che === 'corpo')) che = 'diretto' } this.t = t
-    const mano = che === 'spinta' ? 2 : che === 'jab' ? 0 : che === 'diretto' ? 1 : this.mano === 2 ? Math.random() * 2 | 0 : 1 - this.mano; this.mano = mano; return { che, mano, dove: MOSSE[che].dove, M: MOSSE[che], piccolo: 0.97 + Math.random() * 0.06, alto: Math.random() * 0.06 - 0.03 }
+    if (voglio && !corsa && !aggrappato) { // l'hai scelto tu, dove guardi e dove spingi
+      const { quota, mano: lato } = voglio; if (quota === 'gamba') { const mano = lato ?? (this.mano === 1 ? 0 : 1); this.mano = mano; return { che: 'calcio', basso: true, mano, dove: 'pancia', M: BASSO, piccolo: 1, alto: 0 } }
+      if (quota === 'corpo') che = lato != null || che === 'gancio' || che === 'spinta' ? 'corpo' : che; else if (lato != null || (quota && che === 'corpo')) che = 'gancio'; else if (quota && che === 'spinta') che = 'diretto'
+      if (lato != null) { this.mano = lato; return { che, quota, mano: lato, dove: MOSSE[che].dove, M: MOSSE[che], piccolo: 0.97 + Math.random() * 0.06, alto: Math.random() * 0.06 - 0.03 } }
+    }
+    const mano = che === 'spinta' ? 2 : che === 'jab' ? 0 : che === 'diretto' ? 1 : this.mano === 2 ? Math.random() * 2 | 0 : 1 - this.mano; this.mano = mano; return { che, mano, quota: voglio?.quota, dove: voglio?.quota === 'corpo' ? 'pancia' : MOSSE[che].dove, M: MOSSE[che], piccolo: 0.97 + Math.random() * 0.06, alto: Math.random() * 0.06 - 0.03 }
   }
 }
 
@@ -58,7 +66,7 @@ export function tira(F, C, u, T, grosso) {
 function calcia(F, C, u, T, grosso) {
   const { M } = C, a = M.arriva * 0.5, c = liscio(0, a, u) * (1 - liscio(a, M.arriva, u)), via = liscio(a * 0.9, M.arriva, u) ** 1.5 * (1 - liscio(M.resta, M.fine, u)), k = Math.max(c, via), i = C.mano, s = i ? 1 : -1, t = T ?? [0, 0.15, -0.7], l = Math.hypot(t[0], t[2]) || 1, d = Math.max(0.3, l - (grosso ?? 0.12) - 0.17)
   F.a[0] -= s * 0.075 * k; F.a[1] -= 0.045 * k; F.a[2] += 0.05 * c - 0.03 * via; const n = Math.hypot(F.su[1], F.su[2]) || 1, p = Math.atan2(-F.su[2], F.su[1]) + 0.14 * c - 0.16 * via; F.su[1] = n * Math.cos(p); F.su[2] = -n * Math.sin(p); F.su[0] -= s * 0.07 * k; F.te[0] -= 24 * k // gli occhi in basso
-  misto(F.p[i], [s * 0.12, 0.34, 0.46], c); misto(F.p[i], [t[0] / l * d + s * 0.02, Math.max(0.13, Math.min(0.42, t[1])), t[2] / l * d], via); misto(F.sc[i], [t[0] / l, -0.75 * c + 0.12 * via, t[2] / l], k); misto(F.gi[i], [s * 0.12, 0.1, -1], k)
+  misto(F.p[i], [s * 0.12, 0.34, 0.46], c); misto(F.p[i], [t[0] / l * d + s * 0.02, Math.max(0.13, Math.min(C.basso ? 0.56 : 0.42, t[1])), t[2] / l * d], via); misto(F.sc[i], [t[0] / l, -0.75 * c + 0.12 * via, t[2] / l], k); misto(F.gi[i], [s * 0.12, 0.1, -1], k)
   const y0 = F.a[1] + 0.44; misto(F.m[i], [s * 0.34, y0 - 0.28, 0.16 * via - 0.2 * c], 0.8 * k); misto(F.m[1 - i], [-s * 0.42, y0 - 0.2, -0.28 * via + 0.1 * c], 0.8 * k); return via
 }
 
