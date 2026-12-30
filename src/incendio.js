@@ -45,7 +45,7 @@ export class Incendio {
         vec3 ariaFuoco(vec3 c){ return uLineare>.5 ? pow(c,vec3(2.2))/max(.05,uEspo) : c; } // fa luce da sé: di notte non si scurisce
         uniform sampler2D mappa; uniform float uT; varying vec2 vU, vM; varying vec4 vL; varying float vT;
         void main(){
-          if(vL.w>.5){ float r=length(vU); float k=exp(-r*r*3.2)*(1.-smoothstep(.7,1.,r))*vL.z; if(k<.004) discard; gl_FragColor=vec4(ariaFuoco(vec3(1.,.50,.17))*k,k*.72); return; } // tinge la neve d'arancione: solo sommato, sul bianco diventava rosa
+          if(vL.w>.5){ float r=length(vU); float k=exp(-r*r*3.2)*(1.-smoothstep(.7,1.,r))*vL.z; if(k<.004) discard; gl_FragColor=vec4(ariaFuoco(vec3(1.,.60,.20))*k,k*.95); return; } // tinge la neve d'arancione: il blu va tolto quasi tutto, o sul bianco diventa rosa
           if(vL.w>.1){ // la cortina: i conti sono in metri, così grande o piccola ha la stessa grana
             float y=vU.y, s=vL.y*17., t=uT; vec2 m=vM; float o=texture2D(mappa,vec2(m.x*.22+s,m.y*.12-t*.20)).r-.5; m.x+=o*.95*y+(texture2D(mappa,vec2(m.x*.5+s,m.y*.34-t*.62)).r-.5)*.42*smoothstep(0.,.4,y);
             float cima=texture2D(mappa,vec2(m.x*.34+s*1.3,t*.13+s)).r, cima2=texture2D(mappa,vec2(m.x*.95+s*.7,t*.31+s)).r, H=clamp((cima*.62+cima2*.45-.17)*1.95,.16,1.); float lato=abs(vU.x+o*.9*(.35+y)+(cima2-.5)*.5); H*=1.-smoothstep(.25,.92,lato)*.93; // quanto è alta qui la fiamma

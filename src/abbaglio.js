@@ -15,7 +15,7 @@ export function accecaAgenti(caccia, l) {
 }
 /** Chi scia lì vicino alza la mano davanti agli occhi. bersagli: la lista di armi.js, chi è protetto (`vietato`) resta com'è. Torna quanti. */
 export function copronoGliOcchi(bersagli, l) {
-  let n = 0; for (const { tipo, o, x, y, z, vietato } of bersagli) { if (vietato || tipo !== 'gente' || o.azione || o.giu) continue; const g = o.yaw ?? 0, k = preso(l, x, y + 1.6, z, Math.sin(g), Math.cos(g)); if (k < 0.08) continue; o.gesto = { nome: 'ripara', t: 0, dura: 1.6 + 2.4 * k, lato: 1 }; n++ } return n
+  let n = 0; for (const { tipo, o, x, y, z, vietato } of bersagli) { if (vietato || tipo !== 'gente' || o.azione || o.giu) continue; const g = o.yaw ?? 0, k = preso(l, x, y + 1.6, z, Math.sin(g), Math.cos(g)); if (k < 0.08) continue; o.gesto = { nome: 'occhiali', t: 0, dura: 1.6 + 2.4 * k, lato: 1 }; n++ } return n
 }
 /** Quello che resta negli occhi: bianco pieno, poi la macchia scura del lampo che si scioglie al centro. */
 export class Occhi {
