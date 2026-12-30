@@ -56,3 +56,10 @@ Manca: auto, reti e vetri dei mezzi non si sporcano; il tempo della scheda grafi
 - Il gioco intero su Linux (SwiftShader) non finisce: usarlo solo per lo studio.
 - Partita delle 01:32: sulla neve ripida la scia aveva un bordo bianco a spigoli e pezzi storti. Riprodotto nello studio (`fermo`, `ripido`). Cause in vernice-scia.js: le gocce sparse davano zero invece di niente (si tingeva tutto il nastro) e chi spruzza da fermo legava palle cadute a caso. Ora la striscia nasce solo dopo tre palle in fila e si chiude se gira piu stretto della sua larghezza; il resto fa macchie. Corretto nel codice, da rivedere in foto e in partita.
 - L arma non sparava nella prova perche lo sciatore era entrato in gara (Giganti di Pietra): in gara le armi stanno ferme, per scelta del gioco. La riga chiesta a cadute per `qLocale` non e piu necessaria: nel gioco l arma si raccoglie dentro al passo.
+
+## 30 dicembre, consegna
+- Visto in partita (Ultra, sulla 890M): lanciavernice in mano, getto unito dalla bocca fino a terra a 15,7 m/s, striscia densa sulla neve, verso i bambini non parte niente.
+- Il getto era rado perché il filo si misurava con una palla già mossa e l'altra ferma, e la velocità di chi scia era contata due volte: corretto, prova `vernice-getto.mjs`.
+- Parete sepolta nella neve: la vernice resta sulla neve invece di stare sospesa. Prove Node verdi, non ancora vista in gioco.
+- Persona sporca in partita: nella foto delle 10:40 non si vedeva. Le macchie stanno nel programma della gente con le ferite, che arriva dopo l'avvio; da rivedere.
+- Non si sporcano ancora auto, reti e vetri dei mezzi. Pesi noti: getto, neve e scia +1,30 ms; persone sporche mai misurate.
