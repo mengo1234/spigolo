@@ -285,7 +285,7 @@ export const colloGiu = (f) => { const p = [0, 1.522, 0]; deforma(p, f); return 
 /** Dove finisce il collo della testa da vicino. A chi ce l'ha infilato nella maglia finisce tre centimetri più giù, e lì sotto il collo del corpo non si disegna: lo bucava a chiazze. */
 export const colloVero = ({ forma, capi }) => colloGiu(forma) - (colloEntra(forma, capi) ? .030 : 0)
 function testaInFondo(I, da, n, pos, chi, spec) { // sulla nuca la testa nuova comincia più in alto, e il collo la segue
-  const giu = colloVero(spec), entra = giu < colloGiu(spec.forma), T = [], su = (v) => pos[v * 3 + 1] > 1.522 + giu + .040 * S(.0, -.045, pos[v * 3 + 2]) && chi[v * 4 + 3] % 32 === DISEGNO.testa; let q = da; for (let i = da; i < da + n; i += 3) { const a = I[i], b = I[i + 1], c = I[i + 2]; if (entra ? su(a) || su(b) || su(c) : su(a) && su(b) && su(c)) T.push(a, b, c); else { I[q++] = a; I[q++] = b; I[q++] = c } }
+  const giu = colloVero(spec), entra = giu < colloGiu(spec.forma), T = [], su = (v) => pos[v * 3 + 1] > 1.522 + giu + .040 * S(.0, -.045, pos[v * 3 + 2]) && chi[v * 4 + 3] % 32 === DISEGNO.testa; const via = entra && new Uint8Array(chi.length / 4); /* nella maglia vanno via anche i triangoli a cavallo; per punti, come fa fasce-lontane.js coi suoi elenchi */ if (via) for (let i = da; i < da + n; i += 3) if (su(I[i]) || su(I[i + 1]) || su(I[i + 2])) via[I[i]] = via[I[i + 1]] = via[I[i + 2]] = 1; let q = da; for (let i = da; i < da + n; i += 3) { const a = I[i], b = I[i + 1], c = I[i + 2]; if (via ? via[a] && via[b] && via[c] : su(a) && su(b) && su(c)) T.push(a, b, c); else { I[q++] = a; I[q++] = b; I[q++] = c } }
   for (let i = 0; i < T.length; i++) I[q + i] = T[i]; return q - da
 }
 /** Quanti punti ha un capo a un livello. */
