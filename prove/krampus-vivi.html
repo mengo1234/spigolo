@@ -16,10 +16,12 @@ const ap = montagna((n) => F[n]), bosco = pianta(ap), alt = (x, z) => ap.altezza
 { const X = 212, Z = 1300, L = 340, n = 850, g = new T.PlaneGeometry(L, L, n, n).rotateX(-Math.PI / 2), q = g.attributes.position; for (let i = 0; i < q.count; i++) { const x = q.getX(i) + X, z = q.getZ(i) + Z; q.setXYZ(i, x, alt(x, z), z) } g.computeVertexNormals()
   const o = new T.Mesh(g, new T.MeshStandardMaterial({ color: 0xe9f1fb, roughness: 0.9 })); o.receiveShadow = o.castShadow = true; s.add(o)
   const A = bosco.vicini(X, Z, 190).filter(([x, , z]) => !nelVillaggio(x, z)), verde = new T.MeshStandardMaterial({ color: 0x24402f, roughness: 1 }), cono = new T.ConeGeometry(1, 1, 9).translate(0, 0.5, 0), M = new T.InstancedMesh(cono, verde, A.length * 3), D = new T.Object3D(); A.forEach(([x, y, z, h], i) => { const a = Math.max(2.5, h > 1 ? h : 9); for (let k = 0; k < 3; k++) { D.position.set(x, y + a * (0.08 + 0.27 * k), z); D.scale.set(a * (0.15 - 0.04 * k), a * 0.42, a * (0.15 - 0.04 * k)); D.updateMatrix(); M.setMatrixAt(i * 3 + k, D.matrix) } }); M.castShadow = M.receiveShadow = true; M.frustumCulled = false; s.add(M); window.alberi = A.length }
+if (Q.get('cotti')) pronti(Q.get('cotti'))
 const t0 = performance.now(), passi = [], solo = Q.get('solo')?.split(',') ?? null, V = villaggio(alt, solo); let q, tp = performance.now(); while (!(q = V.next()).done) { passi.push(performance.now() - tp); tp = performance.now(); await new Promise((f) => setTimeout(f, 0)); tp = performance.now() } const G = q.value; s.add(G); G.updateMatrixWorld(true); await finito()
 import { Persone } from '/src/persone.js'
 import { vie } from '/src/vie.js'
 import { KrampusScena } from '/src/krampus-scena.js'
+import { pronti } from '/prove/krampus-cotto-pagina.js'
 import { FORME } from '/src/krampus-maglie.js'
 import { Krampus } from '/src/krampus.js'
 const c = new T.PerspectiveCamera(45, W / H, 0.05, 700), dt = 1 / 60; s.add(c)
