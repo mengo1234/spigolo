@@ -1,2 +1,2 @@
-99139967f2ee110e4ad8526a38d62ec40ad08bb5 sci-in-spalla confronto
-lancio c3b2d4eb22540358dc2d39d61c4042397cc7b4e9 1798670135
+fab239f92ccbbdc9df148b7a345e347d2b0fec5d sci-in-spalla confronto
+lancio 5cfee5cf386eb79319a70b46dc9939d8e915bafa 1798671061
