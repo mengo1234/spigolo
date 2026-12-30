@@ -8,6 +8,6 @@ const scena = (quando) => { let t = 0; const g = { fila: [], corso: [], persa: f
 { let pronto = false; const s = scena((t) => { pronto = t >= 12000 }); s.P.push({ isReady: () => pronto }); assert.equal(await s.gira(), true); assert(s.t() >= 13500, 'aspetta anche i programmi chiesti fuori dalla guardia') }
 { const s = scena((t, g) => { g.corso.length = t % 1000 === 0 ? 1 : 0 }); assert.equal(await s.gira(), false); assert(s.t() >= 60000 && s.t() < 61000, 'dopo un minuto passa comunque') }
 { const s = scena((t, g) => { g.persa = t < 5000 }); s.g.persa = true; assert.equal(await s.gira(), true); assert(s.t() >= 6500, 'con la scheda persa aspetta') }
-{ const f = readFileSync(new URL('../src/scena.js', import.meta.url), 'utf8'), a = f.indexOf('ultimo(this.r, this.guardia)'), b = f.indexOf('persone.intera(prepara)'); assert(a > 0 && b > a, 'la scena aspetta prima di chiedere il programma vero') }
+{ const f = readFileSync(new URL('../src/scena.js', import.meta.url), 'utf8'); assert.match(f, /persone\.intera\(async \(L\) => \{ if \(!this\.macchina\.telefono\) await ultimo\(this\.r, this\.guardia\); return prepara\(L\) \}\)/, 'la scena aspetta prima di chiedere ogni programma vero') }
 { const s = scena(() => {}); s.P.push({ isReady() { throw TypeError('fuso') } }); assert.equal(await s.gira(), true, 'un programma fuso non lo ferma') }
 console.log('TUTTO BENE')
