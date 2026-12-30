@@ -138,7 +138,7 @@ export class Giochi {
     else if (e.tipo === 'doppio') A.avviso('+2 monete', 'info', 900)
     else if (e.tipo === 'usa' && e.id === 'tazza') { this.pedane.spingi(S.d, 3.2, 8); A.avviso('Che buona!', 'bene', 1400) }
     else if (e.tipo === 'usa' && e.id === 'yeti') A.avviso('RAAAAAH!', 'bene', 1500)
-    else if (e.tipo === 'colpito') { A.moneta(e.come === 'cade' ? 3 : 1); A.avviso(e.come === 'cade' ? 'Preso in pieno! +3' : e.come === 'pupazzo' ? 'Povero pupazzo! +1' : 'Splat! +1', 'bene', 1300) }
+    else if (e.tipo === 'colpito') { if (e.come === 'ride') return /* bambini, scuola sci e maestri: ci ridono su, nessun premio */; A.moneta(e.come === 'cade' ? 3 : 1); A.avviso(e.come === 'cade' ? 'Preso in pieno! +3' : e.come === 'pupazzo' ? 'Povero pupazzo! +1' : 'Splat! +1', 'bene', 1300) }
   }
 
   racconta(e, S, A, G) {
