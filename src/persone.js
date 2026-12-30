@@ -135,7 +135,7 @@ export class Gruppo {
 /** Quanto è largo e profondo il busto rispetto a quello del modello, per gli zaini. */
 export function misuraSchiena(f) { const o = K.scheletro(f), i = K.INDICE.Spine2 * 3, r = K.RIPOSO[K.INDICE.Spine2], q = [.15, 1.32, r[2]], z = [0, 1.30, -.12]; K.deforma(q, f); K.deforma(z, f); return [q[0] / .15, (z[2] - o[i + 2]) / (-.12 - r[2])] }
 const LANA_VERA = /^(berretto|mascherina|fascia|colbacco|tirolese|corna)\d/ // i berretti seguono il cranio di chi li porta: src/figure-forme.js
-export function misuraCapo(f) { const o = K.scheletro(f), q = [0, 1.702, .018], r = [.085, 1.70, .018]; K.deforma(q, f); K.deforma(r, f); return [q[1] - o[K.INDICE.Head * 3 + 1], Math.max(.965, r[0] / .085)] }
+export function misuraCapo(f) { const o = K.scheletro(f), q = [0, 1.702, .018], r = [.085, 1.70, .018]; K.deforma(q, f); K.deforma(r, f); const k = Math.max(.965, r[0] / .085); if (f.donna && f.tratti?.ricetta?.di === 'donne') q[1] += .004 /* teste vere: la misura segue le sopracciglia, che sono più lontane dalla cima; senza questi millimetri lo chignon esce dalla fascia */; return [q[1] - o[K.INDICE.Head * 3 + 1], k] }
 /** Mascherina alzata sul berretto e occhiali da sole: li ha chi viene dalle piste, non tutti. Coppie [tipo, dove]. */
 function orpelliDi(p) {
   const { d, spec, seme } = p, L = [], ha = (n) => spec.capi.some((c) => c.n === n); if (d.recita || spec.bambino || spec.casco || spec.cappello === 'fascia' && seme % 2 || (d.cose ?? []).some((c) => c[1] === 'cuffie') || ha('marmotta') || d.fa === 'dorme' || d.fa === 'male') return L

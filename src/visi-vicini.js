@@ -84,7 +84,7 @@ const COLORE = /* glsl */`
   float grana = ign(gl_FragCoord.xy); if (a0.y < .995 && grana > a0.y || grana > smoothstep(.42, .74, vVia)) discard;
   float lont = length(vViewPosition), fine = 1. - smoothstep(1.6, 4.2, lont); gAO = vE.x; gLuc = a8.z;
   if (vCh < .5) {
-    float giu = colloG(); if (vR.y < 1.507 + finisce() + .002 * grana) discard; // sotto c'è il collo del corpo
+    float giu = colloG(); if (vR.y < 1.507 + finisce() + (.002 + .012 * step(99.5, suo(12).w)) * grana) discard; // sotto c'è il collo del corpo
     vec2 u = vUv_(vU); vec3 c = pelleFoto(u, a0.z, a0.w, a8.y), pe = a1.rgb; diffuseColor.rgb = c * pe;
     vec2 q = vec2(abs(vR.x), vR.y - .5 * (eS.y + eD.y)); float av = smoothstep(.02, .07, vR.z);
     uPelle = suo(13); uPelle2 = vec4(a1.w, a8.z * .5, 0., 0.); gSem = fract(vec2(.137, .291) * a6.w); gGiro = vec2(atan(vR.x, vR.z - .012) * .09, vR.y) * 1.19; // freddo, pori, macchie, lentiggini e lucido sono quelli di pelle-dodici.js; qui sotto la scottatura intorno al segno della mascherina
@@ -184,7 +184,7 @@ class Testa {
     const D = K.datiOssa, W = K.comune.ossaT.value.image.width, c = this.g.boundingSphere.center, r = (k) => { const e = (this.q.riga * W + K.INDICE.Head * 3 + k) * 4; return D[e + 1] * 1.66 + D[e + 2] * .03 + D[e + 3] }; c.set(r(0), r(1), r(2)) // chi è alle spalle non si disegna
   }
   prende(q) {
-    this.chi = q.chi; this.q = q; this.spec = q.spec; this.tempi = { chiesta: performance.now() }; this.pronta = false; this.via = false; this.entra = 0; this.o.visible = false; const { spec } = q, capo = spec.capi.find((c) => c.disegno === K.DISEGNO.testa); this.capo = capo.n; const sarta = visoFuori({ ricetta: spec.forma.tratti.ricetta, testa: spec.forma.maestra ? 'maestro' : 'tu', forma: spec.forma, capo: { n: capo.n, lana: capo.lana, taglia: capo.taglia, entra: K.colloEntra(spec.forma, spec.capi) } }); this.sarta = sarta; this.ferma = false
+    this.chi = q.chi; this.q = q; this.spec = q.spec; this.tempi = { chiesta: performance.now() }; this.pronta = false; this.via = false; this.entra = 0; this.o.visible = false; const { spec } = q, capo = spec.capi.find((c) => c.disegno === K.DISEGNO.testa); this.capo = capo.n; const sarta = AD.conCollo(spec, visoFuori({ ricetta: spec.forma.tratti.ricetta, testa: spec.forma.maestra ? 'maestro' : 'tu', forma: spec.forma, capo: { n: capo.n, lana: capo.lana, taglia: capo.taglia, entra: K.colloEntra(spec.forma, spec.capi) } })); this.sarta = sarta; this.ferma = false
   }
   /** Il lavoro del sarto, a pezzetti se l'operaio non c'è. */
   cuce(ms) {

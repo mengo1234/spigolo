@@ -1,6 +1,6 @@
 // Donne adulte e anziani a riposo, coi numeri: bocca chiusa, occhi né sbarrati né mezzi chiusi, volti diversi, nessun bambino toccato. Senza browser: node prove/visi-adulti-conti.mjs [tipo seme …]
 import { readFile } from 'node:fs/promises'
-globalThis.fetch = async (u) => { const b = await readFile('public/' + String(u).replace(/^\//, '')); return { ok: true, json: async () => JSON.parse(b), arrayBuffer: async () => b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) } }
+globalThis.DONNE_NUOVE = 1; globalThis.fetch = async (u) => { const b = await readFile('public/' + String(u).replace(/^\//, '')); return { ok: true, json: async () => JSON.parse(b), arrayBuffer: async () => b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) } }
 const K = await import('../src/persone-corpo.js'), { vesti } = await import('../src/persone-guardaroba.js'), { caricaForme, cuciViso, numeri } = await import('../src/visi-cuce.js'), V = await import('../src/visi-donne.js')
 await K.caricaCorpi(); const F = await caricaForme(); let male = 0; const vuole = (si, che) => { console.log(si ? 'bene ' : 'MALE ', che); if (!si) male++ }, fino = (g) => { let r; do r = g.next(); while (!r.done); return r.value }
 const testa = (s) => { const c = s.capi.find((c) => c.disegno === K.DISEGNO.testa); return fino(cuciViso(F, { ricetta: s.forma.tratti.ricetta, testa: s.forma.maestra ? 'maestro' : 'tu', forma: s.forma, capo: { n: c.n, lana: c.lana, taglia: c.taglia, entra: K.colloEntra(s.forma, s.capi) } })) }

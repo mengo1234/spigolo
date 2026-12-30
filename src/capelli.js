@@ -24,6 +24,7 @@ export function normaleCranio(p, c) { const x = p[0] - CX, y = p[1] - CY, z = p[
 /** L'attaccatura dei capelli: altezza sotto cui, a quell'angolo (gradi dal naso), la pelle è nuda. La rasatura dipinta la legge da qui, punto per punto (persone-corpo.js, quarto numero della normale). */
 export function attaccatura(an, stempio = 0) {
   // più bassa di prima e mai diritta: rientra e sporge di uno o due millimetri
+  if (stempio < 0 && an < 83) { const y = 1.7340 + .0028 * Math.cos(an * .1) + .0016 * Math.sin(an * .37 + 1) + .0010 * Math.sin(an * .93) - .0195 * S(20, 58, an); return an < 58 ? y : mis(mis(y, 1.6830, S(56, 73, an)), 1.7005, S(74, 83, an)) } // BASSA: chi li ha tirati su ha la fronte un dito più bassa, le tempie tonde e una basetta corta
   if (an < 50) return 1.7462 + .003 * Math.cos(an * .1) + .0013 * Math.sin(an * .37 + 1) + .0008 * Math.sin(an * .93) + stempio * .030 * S(10, 34, an) - .024 * S(32, 50, an) * (1 - stempio * .5)
   if (an < 65) return mis(1.7245 + stempio * .042, 1.664, S(50, 65, an)); if (an < 98) return mis(1.664, 1.7005, S(73, 83, an))
   return mis(1.7005, 1.588, S(96, 122, an))
@@ -125,7 +126,7 @@ export function* peli(N, punti, { lungo, largo, verso, alza = .003, passi = 4, t
     N.ciocca(pt, no, profilo, { tinta: tinta ?? (caso(i, 34) < .2 ? 3 : caso(i, 35) < .3 ? 2 : 0), seme: Math.floor(caso(i, 36) * 31.9), molle: vento, storta: (caso(i, 37) - .5) * storta, ossa: () => ossa }) }
 }
 /** La nuca: lì la testa diventa collo e il cranio liscio non arriva. su = tirati verso l'alto (coda, chignon, trecce). */
-export function* nuca(N, liv, testa, su, seme, T = null) { if (liv > 1) return; yield* peli(N, yield* sullaPelle(testa, liv ? 26 : 900, (p, n) => p[2] < .02 && p[1] < 1.700 && p[1] > 1.575 && p[1] > attaccatura(angolo(p), .1) - .002 && angolo(p) > 99 ? 1 : 0, seme), { lungo: (p) => su ? .030 : mis(.013, .024, S(1.59, 1.68, p[1])), largo: liv ? .012 : .0012, passi: liv ? 3 : 4, alza: su ? .004 : .0038, base: -.00035, punta: .95, attacco: true, verso: (p, n, i) => su ? [T[0] - p[0] + .02 * (caso(i, 3) - .5), T[1] - p[1] + .01, T[2] - p[2]] : [-p[0] * 2 + .5 * (caso(i, 3) - .5), -1, 0], molle: 0 }) }
+export function* nuca(N, liv, testa, su, seme, T = null) { if (liv > 1) return; yield* peli(N, yield* sullaPelle(testa, liv ? 26 : su ? 1500 : 900, (p, n) => p[2] < .02 && p[1] < 1.700 && p[1] > 1.575 && p[1] > attaccatura(angolo(p), .1) - .002 && angolo(p) > 99 ? 1 : 0, seme), { lungo: (p) => su ? .030 : mis(.013, .024, S(1.59, 1.68, p[1])), largo: liv ? .012 : su ? .0008 : .0012, passi: liv ? 3 : 4, alza: su ? (liv ? .004 : .0016) : .0038, base: -.00035, punta: .95, attacco: true, verso: (p, n, i) => su ? [T[0] - p[0] + .02 * (caso(i, 3) - .5), T[1] - p[1] + .01, T[2] - p[2]] : [-p[0] * 2 + .5 * (caso(i, 3) - .5), -1, 0], molle: 0 }) }
 
 /** Quante ciocche e quanti passi, per livello di dettaglio: [quante, passi corti, passi lunghi, larghezza]. */
 export const FITTO = [[1050, 5, 10, 1], [150, 3, 5, 2.5], [28, 3, 3, 5], [10, 2, 3, 8.4]]
@@ -342,6 +343,8 @@ export { BARBE }
 export const LUNGHI = ['lunghi', 'lisci', 'frangia', 'boccoli'], GRANDI = ['ricci', ...LUNGHI, 'coda', 'codabassa', 'raccolti', 'trecce', 'treccia', 'caschetto', 'mediolungo'], CHIOME = [...GRANDI, ...Object.keys(CORTI), 'corona']
 /** Quanto sono salite le tempie, da 0 a 1: la stessa misura per le ciocche e per la tinta sotto. */
 const STEMPIO = { corona: .4, stempiati: .5, ciuffo: .15, corti: .12, cortiCoperti: .12 }
+/** La linea dei capelli legati di donne e bambine, da dare al posto della stempiatura. */
+export const BASSA = -.5, lineaDi = (n) => ['coda', 'codabassa', 'raccolti', 'treccia', 'trecce'].includes(n) ? BASSA : stempioDi(n)
 export function stempioDi(n) { return STEMPIO[n] ?? .1 }
 /** I tagli che non passano da chiome.js: qui i fili in meno si tolgono uno sì e uno no. */
 const RADI = ['ricci', 'coda', 'codabassa', 'raccolti', 'trecce', 'treccia', 'corona', 'basette']
