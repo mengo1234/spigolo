@@ -39,7 +39,7 @@ export class TuLeggero {
     if (!m.userData.corto) { m.userData.corto = true; ombraCorta(m) } this.pezzi.push(m)
   }
   async prepara(m) {
-    const g = m.geometry; this.fatte.set(g, null); m.updateWorldMatrix(true, false); m.matrixWorld.decompose(V, Z, S); const c = conElenchi(g, await this.conto(dati(g, S.x || 1)))
+    const g = m.geometry; this.fatte.set(g, null); m.updateWorldMatrix(true, false); m.matrixWorld.decompose(V, Z, S); const e = await this.conto(dati(g, S.x || 1)); if (m.userData.zaino) e.F = [e.F[0], e.F[1], e.F.at(-1)] /* etichetta e scritta stanno a meno di un millimetro dalla stoffa: con elenchi più corti ci affondavano (visto a 9 m) */; const c = conElenchi(g, e)
     this.fatte.set(g, c); this.tu.gruppo.traverse((o) => { if (o.isMesh && o.geometry === g) this.metti(o, c) }); return c
   }
   passo(camera, alto) {
