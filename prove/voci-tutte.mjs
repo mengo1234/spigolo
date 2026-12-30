@@ -17,7 +17,7 @@ const grezzo = leggi('src/voci-gente-indice.json', { testi: [], voci: {} }), I =
 // Le voci arrivano a gruppi (strumenti/pacchi-gente.py): di un gruppo portato non manca niente, tranne le dubbie scritte una per una.
 const GRUPPI = [/^[ntb][mf]$/, /^g\d[mf]$/, /^bomba$/, null, /^p\d$/], fatti = leggi('strumenti/voci-gruppi.json', []), dubbie = new Set(leggi('strumenti/voci-dubbie.json', [])), gruppo = (v) => { const i = GRUPPI.findIndex((r) => r?.test(v)); return i < 0 ? 4 : i + 1 }
 const L = await frasiVicine(), D = await dialoghiVicini(), mute = new Map(), manca = (chi, t) => mute.set(chi, [...(mute.get(chi) ?? []), t]), visti = new Set(); let casi = 0
-for (const q of L) for (const v of VOCI_PER[q.chi]) { const k = v + '/' + q.testo; if (visti.has(k)) continue; visti.add(k); casi++; if (!I[v]?.has(q.testo)) manca(v, q.testo) }
+for (const q of L) for (const v of VOCI_PER[q.chi]) { const k = v + '/' + q.testo; if (visti.has(k)) continue; visti.add(k); casi++; if (!I[v]?.has(q.testo) && !F[k]) manca(v, q.testo) } // certi richiami dei carabinieri stanno fra i dialoghi, con la stessa voce
 for (const t of [...Object.values(RISPOSTE).flat(), ...Object.values(TRAMA).flat().map((q) => q.testo)]) { casi++; if (!I.bomba?.has(t)) manca('bomba', t) }
 for (const q of D) { if (q.chi === 'bomba' && GESTI.has(q.testo)) continue; casi++; if (!F[q.chi + '/' + q.testo]) manca(q.chi, q.testo) }
 const totMute = [...mute.values()].reduce((s, l) => s + l.length, 0)
@@ -63,6 +63,11 @@ const uomo = (x, i = 1, o = {}) => casa({ i, x, z: -2, stoffa: { donna: false },
 {
   const V = nuovo(); for (let i = 0; i < 5; i++) { const n = uomo(20 - i * 4, i * 9 + 1); V.fumetto(n, [...I[voceDi(n, V.sentiti)].keys()][i + 3]) } V.passo(S, camera, .02)
   assert.equal(V.vive.length, VOCI.insieme, 'mai più di tre'); assert.ok(Math.max(...V.vive.map((v) => v.r)) < 13, 'restano le più vicine'); V.zittisci()
+}
+{ // chi risponde aspetta che l'altro abbia finito; chi viene urtato no
+  const V = nuovo(), g = {}, a = uomo(3, 1, { gruppo: g }), b = uomo(5, 2, { gruppo: g }), dico = (n, m) => V.fumetto(n, [...I[voceDi(n, V.sentiti)].keys()][5], m); g.gente = [a, b]; c.currentTime = 50
+  dico(a, 'scambio amici'); V.passo(S, camera, .02); dico(b, 'scambio amici'); c.currentTime += .3; V.passo(S, camera, .02); assert.equal(V.vive.length, 1, 'uno per volta'); c.currentTime = V.vive[0].fine; partite.at(-1).onended(); V.passo(S, camera, .02); assert.equal(V.vive[0]?.n, b, 'poi tocca a lui')
+  dico(a, 'urtato'); V.passo(S, camera, .02); assert.equal(V.vive.length, 2, 'un urto si sente subito'); V.zittisci()
 }
 {
   const V = nuovo(), n = uomo(3, 4), voce = voceDi(n), [testo] = [...I[voce]].find(([, t]) => t.length > 1), usate = []; for (let i = 0; i < 6; i++) usate.push(V.presa(voce, testo)); for (let i = 1; i < 6; i++) assert.notEqual(usate[i], usate[i - 1], 'mai la stessa lettura due volte di fila')

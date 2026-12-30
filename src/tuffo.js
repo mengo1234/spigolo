@@ -57,6 +57,9 @@ function corregge(T, d, dt) {
   if ((T.cambia -= dt) <= 0) {
     const n = 20 * ++T.conta, forte = limita(-d.vy / 40, 0, 1); T.cambia = 0.3 + (0.75 - 0.3 * forte) * caso(n)
     for (let i = 0; i < 8; i++) T.vuole[i] = caso(n + i + 1) < 0.62 ? (caso(n + i + 10) * 2 - 1) * (0.8 + 0.4 * forte) : 0.25 * T.vuole[i]
+    if (T.conta % 5 === 3) { // ogni tanto un gesto ampio e lento, che si vede anche da lontano: braccia che si aprono, una sola, o le ginocchia che si raccolgono
+      const q = caso(n + 18); T.cambia = 1.1 + 0.4 * caso(n + 17); T.vuole[0] = q < 0.7 ? 1.7 : -0.6; T.vuole[1] = q < 0.35 || q > 0.7 ? 1.7 : -0.6; T.vuole[2] = q > 0.5 ? 1.25 : 0.3
+    }
     if (caso(n + 19) < 0.5) T.vuole[3] = 0.6 * (T.vuole[1] - T.vuole[0]) // un braccio che si apre porta con sé le spalle
   }
   T.C = [...T.V.va(T.vuole, dt)]
@@ -133,7 +136,7 @@ export function inquadraTuffo(d, yaw, x, y, z, pos, mira, dt = 1 / 60) {
   const T = d.tuffo, volo = T && !d.caduta; if (!volo) return d.vistaTuffo ? (gira(d, 0, x, z, pos, mira, dt, 1.7), 0) : 0
   const M = d.mondo, k = dolce(0, 1, T.k) * (1 - 0.75 * dolce(0, 1, T.piedi)), giu = Math.max(0, -d.vy), forte = limita((giu - 10) / 40, 0, 1), q = T.testa, arriva = 1 - limita((T.manca ?? 4) / 1.1, 0, 1)
   const fx = Math.sin(yaw), fz = -Math.cos(yaw), mix = (a, b) => a + (b - a) * q, die = mix(4.7 + 1.1 * forte, 5.1 + 0.6 * forte), su = mix(2.7 + 1.3 * forte, 1.35 + 0.5 * forte + 0.9 * arriva), c = y + 0.86
-  P0.set(x - fx * die, c + su, z - fz * die); P1.set(x + fx * mix(1.6, 0.8), c - mix(1.1 + 1.7 * forte, Math.max(0.4, 2 - 1.6 * forte)), z + fz * mix(1.6, 0.8))
+  P0.set(x - fx * die, c + su, z - fz * die); P1.set(x + fx * mix(1.6, 0.8), c - mix(1.1 + 1.7 * forte, Math.max(0.1, 1.3 - 1.4 * forte)), z + fz * mix(1.6, 0.8))
   const f = 1 - Math.exp(-dt * 9), resta = (a) => giu * dt * (1 - Math.min(1, a)) / Math.max(0.01, Math.min(1, a)); P0.y -= resta(f * 1.6); P1.y -= resta(f * 2.2) // la camera insegue: senza questo, a sessanta metri al secondo chi cade esce dal quadro
   pos.lerp(P0, k); mira.lerp(P1, k)
   // da che parte: dove il terreno sta più basso, e lontano da alberi e massi; se non c'è posto si resta dietro
@@ -149,4 +152,20 @@ function gira(d, va, x, z, pos, mira, dt, w) {
   const V = (d.vistaTuffo ??= new Molla(2.6)); if (!V.x) V.metti([0]); const a = V.va([va], dt, w)[0], s = Math.sin(a), c = Math.cos(a)
   if (!va && Math.abs(a) < 0.004 && Math.abs(V.v[0]) < 0.004) { d.vistaTuffo = null; return }
   for (const p of [pos, mira]) { const vx = p.x - x, vz = p.z - z; p.x = x + vx * c - vz * s; p.z = z + vx * s + vz * c }
+}
+/** Chi è finito a terra si deve vedere: se fra lui e la camera c'è un masso o un dosso, la camera gli gira attorno fin dove è libero, e torna dietro
+ *  quando riparte. Va chiamata per ultima, con la camera già alzata sopra le rocce. */
+export function vediChiCade(d, M, yaw, x, y, z, pos, mira, dt) {
+  let A = d.vistaCaduta; if (!d.caduta && !A) return
+  const S = M.paesaggio?.sagome, alto = (X, Z) => Math.max(M.altezza(X, Z), S?.cima?.(X, Z) ?? -Infinity), fermo = d.caduta || d.v < 2.5
+  const libero = (X, Y, Z) => { const L = Math.hypot(X - x, Z - z) || 1, n = Math.ceil(L / 0.35); for (let i = 2; i <= n; i++) { const t = i / n; if (alto(x + (X - x) * t, z + (Z - z) * t) + 0.12 > y + 0.55 + (Y - y - 0.55) * t) return false } return true }
+  const posto = (a) => { const f = yaw + a, X = x - Math.sin(f) * 4.9, Z = z + Math.cos(f) * 4.9; return [X, Math.max(alto(X, Z) + 1.3, y + 1.7), Z] }
+  A ??= { m: new Molla(2.4), va: 0, t: 0, chiusa: 0 }; if (!A.m.x) A.m.metti([0])
+  if ((A.t -= dt) <= 0) { A.t = 0.15
+    if (!fermo) A.va = 0
+    else if (A.va ? libero(...posto(A.va)) : libero(pos.x, pos.y, pos.z)) A.chiusa = 0
+    else if (++A.chiusa > 1) { let meglio = null; for (let i = 1; i <= 12; i++) { const a = (i % 2 ? 1 : -1) * Math.ceil(i / 2) * Math.PI / 6; if (libero(...posto(a)) && (!meglio || Math.abs(a - A.m.x[0]) < Math.abs(meglio - A.m.x[0]))) meglio = a } if (meglio) { A.va = meglio; A.chiusa = 0 } }
+  }
+  d.vistaCaduta = A; const a = A.m.va([A.va], dt)[0], k = dolce(0, 0.5, Math.abs(a)); if (!A.va && Math.abs(a) < 0.004) { if (!d.caduta) d.vistaCaduta = null; return }
+  pos.lerp(P0.set(...posto(a)), k); mira.lerp(P1.set(x, y + 0.7, z), k)
 }
