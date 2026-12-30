@@ -18,6 +18,9 @@ export function conLontane(g, livello) {
   const L = vecchie.filter((f) => f[2] <= Q.tieni).map((f) => [pezzo(f), f[2]]), ombra = vecchie.find((f) => f[2] === Infinity); let da = Uint32Array.from(L.at(-1)[0])
   for (const [mm, metri] of Q.passi) { da = corta(da, mm); L.push([da, scatta(metri)]) }
   L.push([ombra ? pezzo(ombra) : corta(Uint32Array.from(L[0][0]), Q.ombra), Infinity])
-  const tutti = new I.constructor(L.reduce((s, [l]) => s + l.length, 0)), fasce = []; let q = 0; for (const [l, mm] of L) { tutti.set(l, q); fasce.push([q, l.length, mm]); q += l.length }
+  // il viso cucito sta in fondo a ogni elenco, e il quarto numero dice dove comincia: con la testa da vicino si smette lì (senzaViso in ordine-triangoli.js)
+  const [d0, n0, , senza] = vecchie[0]; let viso = null; if (senza) { viso = new Uint8Array(n); for (let i = d0 + senza; i < d0 + n0; i++) viso[I[i]] = 1 }
+  const inFondo = (l) => { if (!viso) return [l]; const su = (i) => viso[l[i]] && viso[l[i + 1]] && viso[l[i + 2]], r = new Uint32Array(l.length); let q = 0; for (const si of [false, true]) { if (si) r.quanti = q; for (let i = 0; i < l.length; i += 3) if (!!su(i) === si) { r[q++] = l[i]; r[q++] = l[i + 1]; r[q++] = l[i + 2] } } return [r, r.quanti] }
+  const tutti = new I.constructor(L.reduce((s, [l]) => s + l.length, 0)), fasce = []; let q = 0; for (const [l0, mm] of L) { const [l, k] = inFondo(l0); tutti.set(l, q); fasce.push(viso ? [q, l.length, mm, k] : [q, l.length, mm]); q += l.length }
   g.index.array = tutti; g.index.count = tutti.length; return conFasce(g, fasce)
 }

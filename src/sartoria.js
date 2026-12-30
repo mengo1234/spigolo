@@ -361,7 +361,7 @@ export function* cuciCapo(B, z, nome, scala, aggiunte) {
       const r = [q, ...P.map(([x, y, a, b], i) => {
         if (guscio && A.p[1] > 1.48) {
           const interno = risvoltoCollo(A.p, i)
-          return agg(A, interno.p, interno.n, { fod: i === 3 })
+          return agg(A, interno.p, interno.n, { fod: i > 0 })
         }
         if (guscio && A.p[1] < .90) {
           const interno = foderaGiacca(A.p, i)
@@ -396,6 +396,7 @@ export function* cuciCapo(B, z, nome, scala, aggiunte) {
   if (aggiunte) yield* aggiunte(V, T, nome, c, su, agg, lati)
   if (nome === 'giacca' || nome === 'piumino') {
     raccordaCollo(V,T)
+    for (const v of V) if (v.p[1] > 1.48 && v.s === undefined) { const l = Math.hypot(v.p[0], v.p[2]); if (l < .16 && (v.n[0] * v.p[0] + v.n[2] * v.p[2]) / l < -.25) { v.fod = true; } } // il colletto ripiegato mostra dentro la fodera, non il disegno di fuori
     for (let i=0; i<V.length; i++) {
       if (i%500===0) yield
       if (V[i].p[1]<.88) ripiegaGiacca(V[i])

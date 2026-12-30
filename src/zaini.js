@@ -342,11 +342,12 @@ vec2 trama(vec2 u,float s,float e,vec3 p,float vuoto){
     if(e<.5){ float o=exp(-e/.016); r.x+=.0011*o*sin((u.x+u.y)*330.+6.*nz(p*30.)); r.y*=1.-.16*o; } }
   return r;
 }`
-/** La stoffa degli zaini. u: { uPieno, uApre, uMoto, uTempo, uNeve, uCerniera, uStampa } */
+const ZERO = { value: 0 }
+/** La stoffa degli zaini. u: { uPieno, uApre, uMoto, uTempo, uNeve, uBrina, uCerniera, uStampa } */
 function stoffa(u) {
   const m = new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.8, side: THREE.DoubleSide, sheen: 0.25, sheenRoughness: 0.6, sheenColor: new THREE.Color('#aab4c4') })
   m.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, u)
+    Object.assign(s.uniforms, { uBrina: ZERO }, u)
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
       attribute vec3 vuotoP,vuotoN; attribute vec2 metri,vivo; attribute float tipo,cucito; uniform float uPieno,uApre; uniform vec3 uMoto,uCerniera; uniform vec2 uTempo; varying vec2 vMetri; varying vec3 vPz; varying float vTipo,vCuc; uniform vec3 uCosce[4]; uniform vec2 uFletti;`)
       .replace('#include <skinning_pars_vertex>', '#include <skinning_pars_vertex>\n#ifdef USE_SKINNING\n' + SOPRA_COSCE + '\n#endif')
@@ -365,7 +366,7 @@ if(uFletti.x+uFletti.y>.02 && riposo_.z>-.03 && riposo_.y<1.2){ // la cintura si
       if(vivo.y>0.){ vec2 q=transformed.yz-uCerniera.yz; transformed.yz=uCerniera.yz+mat2(cA,sA,-sA,cA)*q; }
       if(vivo.x>0.){ float l=vivo.x*vivo.x; transformed+=uMoto*l; float f=uTempo.x*(17.+position.x*40.)+position.y*60.; transformed+=vec3(sin(f),.35*sin(f*1.7+2.),cos(f*.83+1.))*uTempo.y*l*.016; }`)
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-      varying vec2 vMetri; varying vec3 vPz; varying float vTipo,vCuc; uniform float uPieno,uNeve; uniform sampler2D uStampa; ${TESSUTO}`)
+      varying vec2 vMetri; varying vec3 vPz; varying float vTipo,vCuc; uniform float uPieno,uNeve,uBrina; uniform sampler2D uStampa; ${TESSUTO}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
       float tp=floor(vTipo+.5); if(tp==8.){ vec2 q=vec2(vMetri.x+vMetri.y,vMetri.x-vMetri.y)/.0125; vec2 g=abs(fract(q)-.5); float spessore=.075+.055*smoothstep(.04,.40,max(fwidth(q.x),fwidth(q.y))); if(max(g.x,g.y)<.5-spessore) discard; }
       vec2 tr=trama(vMetri,tp,vCuc,vPz,1.-uPieno); if(tp==9.){ vec4 t=texture2D(uStampa,vMetri); if(t.a<.4) discard; diffuseColor.rgb=t.rgb; }
@@ -374,11 +375,12 @@ if(uFletti.x+uFletti.y>.02 && riposo_.z>-.03 && riposo_.y<1.2){ // la cintura si
       .replace('#include <roughnessmap_fragment>', `float roughnessFactor=tp==2.?.42:tp==3.?.5:tp==5.?.46:tp==6.?.28:tp==7.?.35:tp==9.?.6:.86; roughnessFactor*=.9+.2*nz(vPz*160.); roughnessFactor=mix(roughnessFactor,.95,nv_);`)
       .replace('#include <metalnessmap_fragment>', 'float metalnessFactor=tp==6.?.95:0.;')
       .replace('#include <normal_fragment_maps>', `{ float cielo=dot(normal,vec3(viewMatrix[1].x,viewMatrix[1].y,viewMatrix[1].z)); nv_=clamp(nv_+uNeve*.6*smoothstep(.45,.85,cielo)*smoothstep(.25,.55,nz(vPz*45.)+uNeve*.3),0.,1.); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.87,.91,.97),nv_*.95);
+        if(uBrina>.003){ float larga=.6*nz(vPz*5.)+.4*nz(vPz*14.), fine=.5*nz(vPz*170.)+.5*nz(vPz*430.), velo=clamp(uBrina*(.05+.55*smoothstep(.40,.72,larga+.22*(fine-.5)))*(.72+.56*fine),0.,.62); if(tp==6.) velo*=.6; diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.70,.78,.86)*(.92+.16*fine),velo*(1.-nv_)); roughnessFactor=mix(roughnessFactor,.9,velo); } // la brina di chi è uscito dall'acqua: la stessa della giacca (atleta.js)
         float alta=tr.x*(1.-.8*nv_)+nv_*.0022*nz(vPz*90.); vec3 pX=dFdx(-vViewPosition),pY=dFdy(-vViewPosition),r1=cross(pY,normal),r2=cross(normal,pX); float D=dot(pX,r1)*faceDirection; normal=normalize(abs(D)*normal-sign(D)*(dFdx(alta)*r1+dFdy(alta)*r2)); }`)
-      .replace('#include <opaque_fragment>', `float su_=dot(normal,vec3(viewMatrix[1].x,viewMatrix[1].y,viewMatrix[1].z)); outgoingLight*=.84+.30*smoothstep(-.55,.75,su_); outgoingLight+=diffuseColor.rgb*(.10+.16*max(0.,dot(normal,normalize(vViewPosition))))*(tp==6.?0.:1.); if(tp==7.) outgoingLight+=vec3(.5)*pow(max(0.,dot(normal,normalize(vViewPosition))),6.);
+      .replace('#include <opaque_fragment>', `float su_=dot(normal,vec3(viewMatrix[1].x,viewMatrix[1].y,viewMatrix[1].z)); outgoingLight*=.84+.30*smoothstep(-.55,.75,su_); vec3 presa_=(reflectedLight.directDiffuse+reflectedLight.indirectDiffuse)/max(diffuseColor.rgb,vec3(.012)); float lume_=clamp(dot(presa_,vec3(.2126,.7152,.0722))/.22,0.,1.); /* quanta luce arriva: di giorno 1, al buio 0 */ outgoingLight+=lume_*diffuseColor.rgb*(.10+.16*max(0.,dot(normal,normalize(vViewPosition))))*(tp==6.?0.:1.); if(tp==7.) outgoingLight+=lume_*vec3(.5)*pow(max(0.,dot(normal,normalize(vViewPosition))),6.);
       #include <opaque_fragment>`)
   }
-  m.customProgramCacheKey = () => 'zaino' + seMosso(m); return m
+  m.customProgramCacheKey = () => 'zaino-lume' + seMosso(m); return m
 }
 const stampe = new Map()
 function stampa(nome, C) { const k = nome + C.scritta; if (!stampe.has(k)) { const c = document.createElement('canvas'); c.width = 512; c.height = 256; const x = c.getContext('2d'); x.fillStyle = C.scritta ?? '#f4f6f8'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = 'italic 800 84px "Barlow Condensed", sans-serif'; x.fillText(nome, 256, 66, 480); x.fillStyle = '#e9ecef'; x.fillRect(4, 132, 152, 118); x.fillStyle = '#15181c'; x.beginPath(); x.moveTo(16, 218); x.lineTo(58, 150); x.lineTo(80, 184); x.lineTo(98, 160); x.lineTo(144, 218); x.fill(); x.font = '800 24px "Barlow Condensed", sans-serif'; x.fillText('VAL RIDANNA', 80, 235, 140); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; stampe.set(k, t) } return stampe.get(k) }
@@ -452,7 +454,7 @@ export function zainoFermo(giacca, tipo = 'cresta', colori = COLORI_ZAINI.tu, lo
 export class Zaino {
   constructor(atleta, tipo = 'cresta', colori = COLORI_ZAINI.tu) {
     let pelle = atleta.pelle ?? null; const k = this.rapporto = atleta.rapporto ?? 1; if (!pelle) atleta.gruppo.traverse((o) => { if (o.isSkinnedMesh && o.userData.tuta) pelle = o }); this.pelle = pelle; this.tipo = tipo; this.colori = colori; this.atleta = atleta; const T = geometria(pelle.geometry, tipo, colori, 0, k)
-    this.u = { uPieno: { value: 1 }, uApre: { value: 0 }, uMoto: { value: V() }, uTempo: { value: new THREE.Vector2() }, uNeve: { value: 0 }, uCosce: atleta.cosce ?? { value: [V(), V(), V(), V()] }, uFletti: (atleta.cosce && atleta.fletti) || { value: new THREE.Vector2() }, uCerniera: { value: V(0, ZAINI[tipo].y[1] - 0.045, T.G.dorso(ZAINI[tipo].y[1] - 0.05).z - 0.02).multiplyScalar(k) }, uStampa: { value: stampa(ZAINI[tipo].nome, colori) } }
+    this.u = { uPieno: { value: 1 }, uApre: { value: 0 }, uMoto: { value: V() }, uTempo: { value: new THREE.Vector2() }, uNeve: { value: 0 }, uBrina: { value: 0 }, uCosce: atleta.cosce ?? { value: [V(), V(), V(), V()] }, uFletti: (atleta.cosce && atleta.fletti) || { value: new THREE.Vector2() }, uCerniera: { value: V(0, ZAINI[tipo].y[1] - 0.045, T.G.dorso(ZAINI[tipo].y[1] - 0.05).z - 0.02).multiplyScalar(k) }, uStampa: { value: stampa(ZAINI[tipo].nome, colori) } }
     const m = this.maglia = new THREE.SkinnedMesh(T.g, stoffa(this.u)); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; m.userData.finito = m.userData.zaino = true; m.bind(pelle.skeleton, pelle.bindMatrix); pelle.parent.add(m)
     // i punti si attaccano all'osso della schiena: seguono il busto
     const osso = this.osso = atleta.B.Spine2, i = pelle.skeleton.bones.indexOf(osso), inv = pelle.skeleton.boneInverses[i].clone().multiply(pelle.bindMatrix), punto = (p) => { const o = new THREE.Object3D(); inv.decompose(o.position, o.quaternion, o.scale); o.position.copy(p).multiplyScalar(k).applyMatrix4(inv); osso.add(o); return o }
@@ -480,8 +482,8 @@ export class Zaino {
     o.position.copy(p).addScaledVector(g, 0.41).y += 0.08 + ((Z.y[1] - Z.y[0]) / 2 * s + Z.d / 2 * c) * k * kk; o.position.sub(g.set(0, (Z.y[0] + Z.y[1]) / 2, -0.17).multiplyScalar(k * kk).applyQuaternion(o.quaternion))
   }
   /** Ogni fotogramma: le cinghie restano indietro quando acceleri, giri e salti, e sbattono nel vento. velocita in m/s, neve 0–1. */
-  passo(dt, velocita = 0, neve = 0) {
-    const u = this.u, k = 1 - Math.exp(-dt * 3); this.pieno += (this.va.pieno - this.pieno) * k; u.uPieno.value = this.pieno; u.uApre.value += (this.va.apre - u.uApre.value) * (1 - Math.exp(-dt * 7)); u.uNeve.value = neve; u.uTempo.value.set(u.uTempo.value.x + dt, lim((velocita - 3) / 20, 0, 1))
+  passo(dt, velocita = 0, neve = 0, brina = 0) {
+    const u = this.u, k = 1 - Math.exp(-dt * 3); this.pieno += (this.va.pieno - this.pieno) * k; u.uPieno.value = this.pieno; u.uApre.value += (this.va.apre - u.uApre.value) * (1 - Math.exp(-dt * 7)); u.uNeve.value = neve; u.uBrina.value = brina; u.uTempo.value.set(u.uTempo.value.x + dt, lim((velocita - 3) / 20, 0, 1))
     if (dt <= 0) return; const p = this.osso.getWorldPosition(this.a); if (!this.vecchio) { this.vecchio = p.clone(); this.w = V(); return } // molla smorzata, nel verso del corpo
     const b = this.b.copy(p).sub(this.vecchio).divideScalar(dt); this.vecchio.copy(p); if (b.lengthSq() > 3600) { this.w.set(0, 0, 0); this.v.set(0, 0, 0); return } const ax = b.x - this.w.x, ay = b.y - this.w.y, az = b.z - this.w.z; this.w.copy(b)
     const s = Math.min(1, dt * 30), M = u.uMoto.value; this.maglia.getWorldQuaternion(this.q).invert(); this.a.set(-ax, -ay, -az).multiplyScalar(Math.min(1, dt * 60) * 0.010).applyQuaternion(this.q); this.v.addScaledVector(this.a, 1).addScaledVector(M, -s * 4.2 * dt * 30).multiplyScalar(Math.exp(-dt * 5)); M.addScaledVector(this.v, dt * 6); const l = M.length(); if (l > 0.055) M.multiplyScalar(0.055 / l)

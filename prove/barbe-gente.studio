@@ -1,0 +1,44 @@
+// PORTA=5420 L=360 A=400 CHROME=… node prove/persone-studio.mjs prove/barbe-gente.studio prove/uscite/barbe-gente.jpg 8
+// Barbe e baffi addosso a ogni tipo di gente: due righe a un metro (con casco, mascherina, boccale alla bocca), due a quindici metri col taglio da lontano.
+const {THREE:T,K,s}=ST
+const { Persone } = await import('/src/persone.js'), { vesti } = await import('/src/persone-guardaroba.js'), { BARBE } = await import('/src/barbe.js')
+const P=new Persone({scena:s},'alta'), G=new T.Group()
+s.add(G)
+const usati=new Set(), cerca=(tipo,quali)=>{for(let x=1;x<1500;x++){if(usati.has(tipo+x))continue;const n=vesti(tipo,x).capi.find(c=>BARBE.includes(c.n))?.n;if(quali.includes(n)){usati.add(tipo+x);return x}}return 3}
+const chi=(tipo,quali,altro={},az=30)=>[{tipo,seme:quali?cerca(tipo,quali):altro.seme??3,fa:'sta',...altro},az]
+const visi=[
+  chi('sciatore',['barbapiena'],{casco:true,cappello:1,cose:[['T','casco0',.115]]}), chi('sciatore',['soli_baffi'],{casco:true,cappello:1,cose:[['T','casco2',.115]]},-35), chi('sciatore',['barbalunga'],{casco:true,cappello:1,cose:[['T','casco4',.115]]},60),
+  chi('sciatore',['barbacorta']), chi('maestro',['barbaincolta','barbacorta']), chi('montanaro',['montanara']), chi('tirolese',['baffoni']), chi('nonno',['barbapiena','barbalunga']),
+  chi('cameriere',['pizzetto','barbacorta']), chi('dj',['pizzo','pizzetto']), chi('piumino',['barbapiena']), chi('nonno',['soli_baffi'],{fa:'beve',m:{bicchiere:1},cose:[['R','boccale']]}), chi('montanaro',['barbapiena'],{fa:'beve',m:{bicchiere:1},cose:[['R','boccale']]}), chi('anni80',['baffetti','soli_baffi']), chi('bambino',null,{seme:3}), chi('nonna',null,{seme:4})]
+const gente=visi.map(([q],j)=>({...q,x:j*2,z:0,giro:0,...(q.fa==='sta'?{recita(){}}:{})}))
+const g=P.gruppo({G,nome:'banco',gente})
+await g.attiva()
+if(!g.pronto)throw Error('Manca la gente')
+g.eroe.set(30,0,12)
+g.angolo=g.accolti=0
+for(const lontano of [false,true]) for(const [j,p] of g.gente.entries()){
+  const az=visi[j][1],c=p.corpo
+  G.position.set(-c.x,0,0)
+  G.updateMatrixWorld(true)
+  Object.assign(p,{liv:lontano?2:0,prima:lontano?2:0,mix:1,resto:0,dist:.5,davanti:true})
+  const o=new T.Mesh(K.cuci([{...p.spec,riga:p.riga}],lontano?2:0),P.mat.m)
+  p.maglie[0]=lontano?null:o // nella casella del vicino, da lontano, la spegnerebbe muovi()
+  o.customDepthMaterial=P.mat.d
+  o.castShadow=o.receiveShadow=true
+  o.frustumCulled=false
+  G.add(o)
+  c.nuovo=true
+  p.t=2
+  if(p.d.fa==='sta') for(let n=0;n<3;n++) P.muovi(p,1/30,0,false,false)
+  else { // si va avanti finché il boccale è salito alla bocca e ci sta da sei decimi: è il sorso
+    const v=p.cose.find(q=>q.tipo==='boccale'); let su=0,alto=0
+    for(let n=0;n<1800&&su<18;n++){P.muovi(p,1/30,0,false,false);const y=v.mondo?.elements[13]??0;alto=Math.max(alto,y);su=y>1.36*c.k?su+1:0}
+    console.log('boccale alto '+alto.toFixed(2)+' fermo '+su)
+  }
+  for(const q of p.cose) if(q.h?.v?.pronta)await q.h.v.pronta
+  P.muovi(p,1/30,0,false,false)
+  await foto([0,1.60*c.k,.03],az,lontano?15:1.05,lontano?.02:-.02,lontano?6:22)
+  for(const q of p.cose)P.cose.nascondi(q.h)
+  G.remove(o)
+  o.geometry.dispose()
+}
