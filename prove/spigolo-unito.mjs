@@ -80,6 +80,20 @@ const TAPPE = {
       return { ...r, ok: r.piedi && r.ginocchio === 1 && r.steso === 2 && r.sparato === 1 && r.strisciati > 0.8 && r.su === 0 && r.occhi === 1 && r.testa }
     }, r)
   },
+  /** Come sta il corpo con ogni arma, a piedi, nel gioco vero: di fianco, da dietro e davanti; fermo, che cammina, in ginocchio e sdraiato. Un foglio per arma: posa-cecchino, posa-pompa… */
+  ...Object.fromEntries(['cecchino', 'caccia', 'doppietta', 'biathlon', 'pompa', 'mitraglietta', 'pistola', 'neve', 'vernice'].map((id) => ['posa-' + id, async () => p.evaluate(async (id) => {
+    const { X, S, d, M, sc } = T, A = X.azione, P = T.pista(), [x, z] = P.p(300), [u, w] = P.p(308); await T.metti(x, z, Math.atan2(u - x, z - w), 0); A.raccogli(id, S, { avviso() {}, voce: { di() {} } }); await A.armi.gruppo?.userData.pronto; await T.va(1.2); if (!d.piedi) { M.pedone.scendi(); await T.va(2.5) }
+    // giro 0 = da dietro, 90 = dal fianco destro, 180 = davanti: attorno a dove guarda il corpo
+    const foto = (nome, giro, l = 2.7, su = 1.25, alto = .95, avanti = 0) => { const c = sc.c, k = { p: c.position.clone(), q: c.quaternion.clone(), f: c.fov, n: c.near }, H = sc.tu.atleta?.W?.Hips?.p, r = Math.atan2(A.armi.dir?.x ?? Math.sin(d.rotta), -(A.armi.dir?.z ?? -Math.cos(d.rotta))), a = r + Math.PI - giro * Math.PI / 180, y = M.altezza(d.x, d.z), g = sc.tu.gruppo.position
+      const cx = g.x + Math.sin(r) * avanti, cz = g.z - Math.cos(r) * avanti, px = cx + Math.sin(a) * l, pz = cz - Math.cos(a) * l; c.position.set(px, Math.max(y + su, M.altezza(px, pz) + .25), pz); c.up.set(0, 1, 0); c.fov = 42; c.near = .05; c.lookAt(cx, M.altezza(cx, cz) + alto, cz); c.updateProjectionMatrix(); c.updateMatrixWorld(true); T.quadro(id + ' ' + nome)
+      c.position.copy(k.p); c.quaternion.copy(k.q); c.fov = k.f; c.near = k.n; c.updateProjectionMatrix(); c.updateMatrixWorld(true) }
+    const punta = async (si, s) => { si ? T.K.dita.add('mira') : T.K.dita.delete('mira'); await T.va(s) }, o = { arma: A.armi.arma?.id, piedi: !!d.piedi }
+    foto('fermo fianco', 90); foto('fermo dietro', 0); await punta(true, 1.3); foto('mira fianco', 90); foto('mira dietro', 0); foto('mira davanti', 155); await punta(false, .8)
+    T.giu.add('KeyW'); await T.va(1.4); foto('cammina fianco', 90); T.giu.clear(); await T.va(.8)
+    await T.tocca('KeyX', .1); await T.va(1); await punta(true, 1.3); o.ginocchio = M.pedone.postura?.q; foto('ginocchio fianco', 90, 2.4, .9, .6); foto('ginocchio dietro', 0, 2.4, 1, .6); await punta(false, .8)
+    await T.tocca('KeyX', .6); await T.va(2.2); o.steso = M.pedone.postura?.q; foto('steso fianco', 90, 2.7, .7, .2, -.2); await punta(true, 1.6); foto('steso mira fianco', 90, 2.7, .5, .2, -.2); foto('steso mira dietro', 20, 2.9, 1.3, .15, -.2); foto('steso mira davanti', 135, 2.2, .8, .2, .1); await punta(false, .8)
+    await T.tocca('KeyX', .6); await T.va(2.5); o.su = M.pedone.postura?.q; return { ...o, ok: o.arma === id && o.piedi && o.ginocchio === 1 && o.su === 0 }
+  }, id)])),
   /** Trenta secondi in pista, con le svolte. */
   discesa: async () => p.evaluate(async () => {
     const { d } = T, P = T.pista(); let s = 60; const [x, z] = P.p(s), [u, w] = P.p(s + 8); await T.metti(x, z, Math.atan2(u - x, z - w), 4); let max = 0
@@ -155,7 +169,7 @@ const TAPPE = {
     await pagina('dieci-fine'); const g = (q) => giri.map((o) => o[q]); return { minuti: +(g('sim').reduce((a, b) => a + b, 0) / 60).toFixed(1), js: g('js'), geo: g('geo'), tex: g('tex'), nodi: g('nodi'), dom: g('dom'), disegna: g('disegna'), dialoghi: giri.at(-1).dialoghi, ok: await p.evaluate(() => T.mai === 0 && Number.isFinite(T.d.x + T.d.z + T.d.v)) }
   },
 }
-const nomi = coda.length ? coda : Object.keys(TAPPE); let male = 0
+const nomi = coda.length ? coda : Object.keys(TAPPE).filter((n) => !n.startsWith('posa-')); let male = 0
 try {
   esiti.avvio = await apri(true); console.log('avvio', JSON.stringify(esiti.avvio))
   for (const n of nomi) for (let volta = 0; volta < 3; volta++) {
