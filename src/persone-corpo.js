@@ -246,7 +246,9 @@ export function cuci(persone, livello) { const g = cuciPiano(persone, livello); 
 const PETTO = new Map(), petto = (c) => { const k = c.n + '|' + (c.disegno === DISEGNO.trapunta); let o = PETTO.get(k); if (!o) { const B = prendi1(c, 0), sc = D.scala / 32767, L = []; for (let i = 0; i < B.n; i++) { const h = (B.v0 + i) * 11, y = B.i16[h + 1] * sc; if (y > 1.05 && y < 1.62 && Math.abs(B.i16[h] * sc) < .3) L.push(B.i16[h] * sc, y, B.i16[h + 2] * sc) } PETTO.set(k, o = L) } return o }
 const SENZA_PETTO = new Set([DISEGNO.testa, DISEGNO.ciocche, DISEGNO.capelli, DISEGNO.mani])
 /** I capelli di una donna grande a testa scoperta nascono dalle stesse ciocche della chioma da vicino. */
-const daVicina = (c, liv, sua) => !liv && c.prima === 1 && !c.lana && c.testa && c.disegno === DISEGNO.ciocche && sua && !sua.bambino
+// Ricci, trecce e lunghi restano al taglio di prima: rifatti così venivano sgranati in punta e piatti davanti.
+const TAGLIO_DI_PRIMA = new Set(['ricci', 'trecce', 'lunghi'])
+const daVicina = (c, liv, sua) => !liv && !TAGLIO_DI_PRIMA.has(c.n) && c.prima === 1 && !c.lana && c.testa && c.disegno === DISEGNO.ciocche && sua && !sua.bambino
 /** Come cuci, ma si ferma dopo ogni pezzo: chi la chiama decide quando andare avanti (niente scatti mentre si gioca). */
 export function* cuciPiano(persone, livello) {
   const JS = SPALLE.map((n) => INDICE[n])
