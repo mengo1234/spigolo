@@ -63,7 +63,11 @@ export class Dialogo {
   /** aspetta: la voce sta ancora parlando (al massimo due secondi e mezzo oltre il previsto). */
   passo(dt, aspetta = false) {
     if (this.finito) return
-    if (this.riga) { this.riga.t += dt; if (this.riga.t > this.riga.dura + (aspetta ? 2.5 : 0.25)) this.avanti(); return }
+    if (this.riga) {
+      const r = this.riga, poi = this.copione[this.i]; r.t += dt; if (aspetta && r.t > 0.2) r.detta = true // nei primi istanti può essere la coda della voce di prima
+      const lega = Array.isArray(poi) && /…$/.test(r.testo) && /^…/.test(poi[1]) // una frase detta in due: chi la finisce attacca appena l'altro tace
+      if (r.t > r.dura + (aspetta ? 2.5 : 0.25) || (lega && r.detta && !aspetta && r.t > Math.max(0.5, r.dura * 0.4))) this.avanti(); return
+    }
     const S = this.scelta; if (S && (S.t += dt) > S.dura) { this.scelta = null; this.muto = true; if (S.muto) { this.vai(S.muto); if (!this.finito) this.avanti() } else this.scelte(S.opzioni[0]) }
   }
 }

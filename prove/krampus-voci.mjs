@@ -2,12 +2,13 @@
 import assert from 'node:assert/strict'
 import { existsSync, readFileSync, statSync } from 'node:fs'
 import { KRAMPUS, VOCI, VociIntorno, apri } from '../src/voci-intorno.js'
+import { seguito } from '../src/voce.js'
 import { labbra } from '../src/labbra-voce.js'
 process.on('unhandledRejection', (e) => { if (!/BASE_URL/.test(e?.message)) throw e })
 const leggi = (f, v) => existsSync(f) ? JSON.parse(readFileSync(f, 'utf8')) : v, grezzo = leggi('src/voci-gente-indice.json'), I = apri(grezzo), F = leggi('src/battute-incise.json').frasi, dubbie = new Set(leggi('strumenti/voci-dubbie.json')), nudo = (t) => t.replace(/[«»“”]/g, '')
 
 // ───────── 1. Nessuna frase muta, tranne quelle scritte fra le dubbie
-const R = ['', '-lite', '-tregua'].flatMap((s) => leggi(`strumenti/battute-krampus${s}.json`, [])), mute = R.filter((q) => !(q.chi === 'bomba' ? F['bomba/' + q.testo] ?? F['bomba/' + nudo(q.testo)] : I[q.chi]?.has(nudo(q.testo)))).map((q) => q.chiave)
+const R = ['', '-lite', '-tregua', '-guardie'].flatMap((s) => leggi(`strumenti/battute-krampus${s}.json`, [])), mute = R.filter((q) => !(q.chi === 'bomba' ? F['bomba/' + q.testo] ?? F['bomba/' + nudo(q.testo)] : I[q.chi]?.has(nudo(q.testo)))).map((q) => q.chiave)
 console.log(R.length, 'frasi scritte,', R.length - mute.length, 'con la voce; senza:', mute); assert.deepEqual(mute.filter((k) => !dubbie.has(k)), [])
 for (const k of KRAMPUS) assert.ok(I[k]?.size > 60, k + ' ha la sua voce'); assert.ok(!I.ploff, 'Ploff non parla')
 let peso = 0, piu = 0; for (const k of KRAMPUS) for (const n of new Set(grezzo.voci[k].map((r) => r[1]))) for (const e of ['ogg', 'm4a']) { const b = statSync(`public/voci/gente-${k}-${n}.${e}`).size; peso += b; piu = Math.max(piu, b) } console.log((peso / 1e6).toFixed(1), 'MB per i Krampus, il pacchetto più grande', (piu / 1e3).toFixed(0), 'KB'); assert.ok(piu < 200e3)
@@ -24,5 +25,9 @@ const forte = v.fonte.gain.gain.value; murl.x = 22; V.passo(S, camera, .3); asse
 dice(hois, 'normale'); assert.equal(V.vive.length, 1, 'uno per volta'); V.zittisci(); dice(murl, 'normale', 1); dice(hois, 'grido', 1); assert.equal(V.vive.length, 2, 'chi grida non aspetta'); assert.ok(V.vive[1].urla > V.vive[0].urla)
 for (let i = 0; i < 20; i++) { V.zittisci(); dice({ id: KRAMPUS[i % 13], x: 4, z: 0 }, 'grido', i) } assert.ok(V.vive.length <= VOCI.insieme)
 V.zittisci(); assert.equal(V.krampus({ chi: 'ploff', testo: 'x', x: 1, z: 1 }), null); assert.equal(V.krampus({ chi: 'murl', testo: 'frase mai scritta', x: 1, z: 1 }), null, 'senza incisione resta scritta')
+assert.equal(seguito({ i: 1, copione: [0, ['q', '…pulirsi «le» scarpe.', {}]], persone: { q: { chi: { id: 'hois' } } } }), 'hois/…pulirsi le scarpe.'); assert.equal(seguito({ i: 0, copione: ['>fine'] }), null)
+{ // i gemelli si dividono la frase: Hois è già caricato quando Hias la lascia a metà
+  const hias = { id: 'hias', x: 4, z: 0 }, meta = [...I.hias.keys()].find((t) => /…$/.test(t)), poi = { chi: 'hois', testo: testo('hois', 3) }; hias.detto = { testo: meta, t: 0, dura: 9 }; chieste.length = 0; V.krampus({ chi: 'hias', testo: meta, x: 4, z: 0, k: hias, poi }); assert.ok(chieste.some((p) => p.startsWith('gente-hois-'))); V.passo(S, camera, .02); assert.equal(hias.detto.dura, V.vive[0].taglio[2], 'la frase a metà finisce con la voce'); V.zittisci()
+}
 const lontano = { id: 'zack', x: 80, z: 0 }; dice(lontano, 'grido'); assert.equal(V.vive.length, 0, 'da lontano non si sente')
 assert.ok(V.prima['murl/' + nudo(testo('murl'))], 'e nel dialogo c’è la stessa voce'); console.log('ok krampus-voci'); process.exit(0)

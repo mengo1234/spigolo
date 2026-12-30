@@ -32,10 +32,16 @@ for pezzo,lato in (('sopra',2048),('sotto',1024)):
     rug=.62-.20*spig+.16*solco+.03*rum(P,(4,2,4),1)
     y=P[:,1]; ax=np.abs(P[:,0]); ved=np.zeros(len(P))
     if F.get('velo') is not None: # pittura vecchia: resta nei solchi, sugli spigoli il legno torna fuori
-        ved=np.clip(1.02-1.25*ss(.05,.42,cur+.10*rum(P,(1.6,1.0,1.6)))-.55*ss(1.0,1.9,rum(P,(.8,.35,.8),2)),0,1); v=lin(F['velo'])*(1+.12*rum(P,(2,2,2)))[:,None]*(1-.62*ss(.2,.8,solco))[:,None]; col=mix(col,v,.90*ved); rug=rug-.14*ved
+        ved=np.clip(1.02-1.25*ss(.05,.42,cur+.10*rum(P,(1.6,1.0,1.6)))-.55*ss(1.0,1.9,rum(P,(.8,.35,.8),2)),0,1); v=np.broadcast_to(lin(F['velo']),P.shape); v=mix(v,lin(F['velo2']),ss(-.10,.10,P[:,0]-.35*np.sin(P[:,1]*.21+F.get('fase',1))*F.get('storta',.4)+.10*rum(P,(.5,.9,.5)))) if F.get('velo2') else v; v=v*(1+.12*rum(P,(2,2,2)))[:,None]*(1-.62*ss(.2,.8,solco))[:,None]; col=mix(col,v,.90*ved); rug=rug-.14*ved
     # labbra e sopracciglia di colore
     lb=((camp(D['denti'],P)<1.15)&legno&(P[:,2]>6)); lb=lb*ss(1.15,.55,camp(D['denti'],P)); col=mix(col,lin(F['labbra']),.72*lb*(1-.7*spig)); rug-=.12*lb
     if pezzo=='sopra': ira=F.get('ira',1); yb=np.interp(ax,[0,2.2,5.2,8.4,10.2],[2.6-ira*.6,2.0-ira*.2,3.4+ira*.6,5.2+ira*1.6,6.4+ira*2.6]); y=y/np.where(y>0,*F.get('cranio',(1,1))[:2]); so=np.exp(-((y-yb-.5)/.95)**2)*ss(1.2,2.2,ax)*ss(10.4,8.6,ax)*(P[:,2]>4); so=np.clip(so*1.25-.35*np.clip(rum(P,(5,1.2,5),2),0,2),0,1); col=mix(col,lin((.012,.008,.006)),.86*so*(1-.45*spig))
+    dis=np.zeros(len(P)) # il disegno dipinto a mano: 1 fondo, 2 raggi attorno agli occhi, 3 punti sulla fronte, 4 onde sul mento e guance tonde. Il gioco sceglie i quattro colori
+    if F.get('disegno'):
+        X=P[:,0]+.10*rum(P,(.9,.9,.9)); Y=P[:,1]+.10*rum(P,(.9,.9,.9),1); a_=np.arctan2(Y+.7,ax-4.25); d_=np.hypot(ax-4.25,(Y+.7)*1.05); dis[:]=1; dis[(d_>2.7)&(d_<4.9+.9*np.cos(a_*9))&(np.cos(a_*9)>-.15)]=2
+        for q in range(7): dis[np.hypot(X-(q-3)*2.1,Y-(9.2-.16*(q-3)**2))<.62]=3
+        for q in range(4): dis[np.hypot(X,(Y-4.6-q*1.15)*1.0)<.42-.04*q]=3
+        dis[np.hypot(ax-7.2,Y+5.8)<1.75]=4; dis[(Y<-13.6)&(np.sin((Y+.55*np.sin(X*1.5))*3.3)>.1)]=4; dis=dis*(ved>.28)
     k=osso; col[k]=mix(np.broadcast_to(lin((.66,.55,.37)),(k.sum(),3)),lin((.20,.105,.04)),np.clip(1.1*ss(.1,.8,solco[k])+.12*rum(P[k],(6,1,6)),0,.9)); rug[k]=.30
     k=lingua; col[k]=lin((.20,.022,.018))*(1+.13*rum(P[k],(3,3,3)))[:,None]*(1-.6*ss(.1,.8,solco[k]))[:,None]; rug[k]=.40+.08*rum(P[k],(5,5,5))
     def riempi(v,base): # il bordo delle isole si allarga, se no da lontano si vedono le cuciture
@@ -43,7 +49,7 @@ for pezzo,lato in (('sopra',2048),('sotto',1024)):
         for s_ in (1.5,5): w_=gf(W,s_); q=np.stack([gf(A[...,i]*W,s_) for i in range(3)],2)/np.maximum(w_,1e-6)[...,None]; k=(W<.5)&(w_>1e-3); A[k]=q[k]; W[k]=1
         i=dt(W<.5,return_distances=False,return_indices=True); return A[i[0],i[1]]
     sal=lambda a,n,q,s=S:Image.fromarray((np.clip(a,0,1)*255).round().astype(np.uint8)).resize((s,s),Image.LANCZOS).save(f'{USC}/{chi}-{pezzo}-{n}.jpg',quality=q)
-    sal(riempi(np.clip(col,0,1)**(1/2.2),.2),'c',90); sal(riempi(nn*.5+.5,.5),'n',92); sal(riempi(np.stack([ao,np.clip(rug,.15,1),osso*1.],1),.6),'r',86,S//2)
+    sal(riempi(np.clip(col,0,1)**(1/2.2),.2),'c',90); sal(riempi(nn*.5+.5,.5),'n',92); sal(riempi(np.stack([ao,np.clip(rug,.15,1),dis/4*(~osso&~lingua) if F.get('disegno') else osso*1.],1),.6),'r',86,S//2)
     q={}; V,inv=np.unique(np.c_[f.reshape(-1),np.round(uv.reshape(-1,2)*65535)].astype(np.int64),axis=0,return_inverse=True); mette((p[V[:,0]]*1000).round().astype(np.int16),'p',q); mette(V[:,1:].astype(np.uint16),'uv',q); mette(inv.reshape(-1).astype(np.uint16),'i',q); mette((M['p1']*1000).round().astype(np.int16),'p1',q); mette(M['f1'].reshape(-1).astype(np.uint16),'i1',q)
     vc=V[:,0]; nb=no(p.astype(float)); mette(np.clip(nb[vc]*127,-127,127).astype(np.int8),'n',q); mette(np.clip(no(M['p1'].astype(float))*127,-127,127).astype(np.int8),'n1',q); kd=__import__('scipy.spatial',fromlist=['x']).cKDTree(P); j=kd.query(M['p1'])[1]; mette((np.clip(col[j]*(.35+.65*ao[j,None]),0,1)**(1/2.2)*255).astype(np.uint8),'c1',q); J['pezzi'][pezzo]=q; print(chi,pezzo,'vertici',len(V),'triangoli',len(f),len(M['f1']),'texel',int(C.sum()))
 st,fa=F.get('storta',.4),F.get('fase',1.); su,giu,fro,mas=F.get('cranio',(1,1,1,1))

@@ -71003,5 +71003,45 @@
   "personaggio": "nives",
   "chiave": "p4/Scuse accettate. La prossima volta passa largo.",
   "pacco": "dialoghi26-p4-1"
+ },
+ {
+  "id": "dialoghi26-25492a30",
+  "voce": "M3-34",
+  "testo": "E perché sta fuori?",
+  "lingua": "it",
+  "umore": "stupito",
+  "personaggio": "bomba",
+  "chiave": "bomba/E perché sta fuori?",
+  "pacco": "dialoghi26-bomba-8"
+ },
+ {
+  "id": "dialoghi26-a1b39eb0",
+  "voce": "M3-34",
+  "testo": "E come esce?",
+  "lingua": "it",
+  "umore": "stupito",
+  "personaggio": "bomba",
+  "chiave": "bomba/E come esce?",
+  "pacco": "dialoghi26-bomba-8"
+ },
+ {
+  "id": "dialoghi26-f3ff83cd",
+  "voce": "M3-34",
+  "testo": "Nuovo? C’è ancora scritto «Sala da ballo, non calpestare».",
+  "lingua": "it",
+  "umore": "stupito",
+  "personaggio": "bomba",
+  "chiave": "bomba/Nuovo? C’è ancora scritto «Sala da ballo, non calpestare».",
+  "pacco": "dialoghi26-bomba-8"
+ },
+ {
+  "id": "dialoghi26-69a4b87d",
+  "voce": "M3-34",
+  "testo": "Ma non comanda Murl?",
+  "lingua": "it",
+  "umore": "stupito",
+  "personaggio": "bomba",
+  "chiave": "bomba/Ma non comanda Murl?",
+  "pacco": "dialoghi26-bomba-8"
  }
 ]

@@ -1,10 +1,10 @@
 // I controlli dell'azione dentro la pagina: li chiama prove/armi.mjs. Tutto a passo fisso, con i comandi che mandano anche joystick e tastiera.
 import { attendi, banco, vivo } from '/prove/azione-banco.js'
-import { protetto } from '/src/armi.js'
+import { ARMI, protetto } from '/src/armi.js'
 
 export async function GIOCO(nota, quali) {
   const B = await banco(), { S, d, X, z, A, metti, giri, passo, comando, tratto, togliGente, persona, corpo, detti, M } = B, G = S.gente, semina = G.semina, T = tratto(9) ?? tratto(0), K = z.carabinieri.caccia, fatti = []
-  for (const t of ['sparo', 'colpito', 'paura', 'reato', 'ricercato', 'arresto', 'botto']) vivo.su(t, (e) => fatti.push({ t, ...e }))
+  for (const t of ['sparo', 'colpito', 'paura', 'reato', 'ricercato', 'arresto', 'fermo', 'botto']) vivo.su(t, (e) => fatti.push({ t, ...e }))
   const miei = () => quanti('sparo', (e) => e.da === 'tu'), quanti = (t, f = () => true) => fatti.filter((e) => e.t === t && f(e)).length, via = (v = 7) => metti(T.x, T.z, T.rotta, v), aspetta = async (f) => { for (let i = 0; i < 200 && !f(); i++) { passo(); await attendi(100) } return !!f() }
   const pulito = () => { z.azzera(); K.tregua = 0; G.semina = () => false; togliGente(); z.panico.livello = 0; fatti.length = 0; detti.length = 0; via() }
   const mira = (dx = 0, dy = 0) => comando('mira', true, { dx, dy }), posa = () => comando('mira', false), spara = () => { comando('spara', true); giri(0.1, null, true); comando('spara', false) }, dai = async (id) => { z.raccogli(id, S, A); await z.armi.gruppo?.userData.pronto }
@@ -14,7 +14,7 @@ export async function GIOCO(nota, quali) {
   const F = {
     async cubo() { // un'arma dal cubo, rompendolo sciandoci dentro
       const C = X.giochi.cubi, q = C.lista[0], trova = z.armi.trova.bind(z.armi); z.armi.trova = (a) => trova(a, 0.001); C.posa(); q.rotto = 0; metti(q.x - q.tx * 7, q.z - q.tz * 7, Math.atan2(q.tx, -q.tz)); for (let k = 0; k < 90 && !z.armi.arma; k++) { d.rotta = Math.atan2(q.x - d.x, d.z - q.z); passo() } z.armi.trova = trova
-      nota(z.armi.arma?.id === 'caccia' && z.armi.arma.colpi === 5, 'il cubo «?» dà il fucile', `${z.armi.arma?.id} ${z.armi.arma?.colpi} colpi, «${detti.at(-1)}»`); giri(0.6, null, true)
+      nota(z.armi.arma?.id === 'caccia' && z.armi.arma.colpi === ARMI.caccia.colpi, 'il cubo «?» dà il fucile', `${z.armi.arma?.id} ${z.armi.arma?.colpi} colpi, «${detti.at(-1)}»`); giri(0.6, null, true)
       const g = z.armi.gruppo; nota(g?.parent === __s.scena.tu.gruppo && z.armi.kk === 0, 'sta sulla schiena finché non miri')
     },
     async mira() {
@@ -25,7 +25,7 @@ export async function GIOCO(nota, quali) {
     },
     async spalla() { // il calcio appoggia davanti alla spalla senza bucarla, il gomito resta giù, e prendendo l'arma la mano non passa dietro la schiena
       const storti = [], tu = __s.scena.tu, V = z.armi.bocca.constructor; let dentro = 9, fuori = 0, dietro = 0
-      const guarda = (nome) => { const g = z.armi.gruppo, B = tu.atleta.braccia[1], av = new V(0, 0, -1).applyQuaternion(g.quaternion), c = g.localToWorld(g.userData.calcio.clone()); tu.gruppo.worldToLocal(c); c.sub(B.spalla); const avanti = c.dot(av); dentro = Math.min(dentro, avanti); fuori = Math.max(fuori, c.length()); if (B.gomito.y > B.spalla.y - 0.05 || avanti < 0.03 || c.length() > 0.24) storti.push(`${nome} ${avanti.toFixed(2)} ${c.length().toFixed(2)} ${(B.spalla.y - B.gomito.y).toFixed(2)}`) }
+      const guarda = (nome) => { const g = z.armi.gruppo, B = tu.atleta.braccia[1], av = new V(0, 0, -1).applyQuaternion(g.quaternion), c = g.localToWorld(g.userData.calcio.clone()); tu.gruppo.worldToLocal(c); c.sub(B.spalla); const avanti = c.dot(av); dentro = Math.min(dentro, avanti); fuori = Math.max(fuori, c.length()); if (B.gomito.y > B.spalla.y - 0.05 || avanti < 0.03 || c.length() > 0.31) /* il calcio sta fra spalla e guancia: l'occhio dietro la canna */ storti.push(`${nome} ${avanti.toFixed(2)} ${c.length().toFixed(2)} ${(B.spalla.y - B.gomito.y).toFixed(2)}`) }
       for (const id of ['caccia', 'doppietta', 'biathlon']) {
         pulito(); await dai(id); giri(0.4, null, true); mira(); for (let i = 0; i < 30; i++) { giri(1 / 60, null, true); const B = tu.atleta.braccia[1]; if (z.armi.kk > 0.02 && z.armi.kk < 0.9) dietro = Math.max(dietro, B.polso.z - B.spalla.z) }
         for (const [nome, x, y] of [['dritto', 0, 0], ['destra', 0.7, 0], ['sinistra', -0.7, 0], ['alto', 0, 0.5], ['basso', 0, -0.5]]) { mira(x, y); giri(0.7, null, true); guarda(`${id} ${nome}`) }
@@ -35,7 +35,7 @@ export async function GIOCO(nota, quali) {
       nota(dietro < 0.12, 'imbracciando la mano non finisce dietro la schiena', `${(dietro * 100).toFixed(0)} cm`)
     },
     async sparo() {
-      for (const [id, n] of [['caccia', 5], ['doppietta', 6], ['biathlon', 10], ['neve', 14]]) { pulito(); await dai(id); comando('spara', true); giri(0.1, null, true); comando('spara', false); const presto = miei(); mira(0, 0.6); giri(0.9, null, true); let c = 0; for (; c < 40 && z.armi.arma; c++) { via(6); spara(); giri(0.9, null, true) } nota(!presto && miei() === n && !z.armi.arma, `${id}: ${n} colpi e poi basta`, `spari ${miei()}${presto ? ', uno senza mirare' : ''}`) }
+      for (const id of ['caccia', 'doppietta', 'biathlon', 'neve']) { const n = ARMI[id].colpi; pulito(); await dai(id); comando('spara', true); giri(0.1, null, true); comando('spara', false); const presto = miei(); mira(0, 0.6); giri(0.9, null, true); let c = 0; for (; c < 40 && z.armi.arma; c++) { via(6); spara(); giri(0.9, null, true) } nota(!presto && miei() === n && !z.armi.arma, `${id}: ${n} colpi e poi basta`, `spari ${miei()}${presto ? ', uno senza mirare' : ''}`) }
       nota(quanti('reato') === 0, 'lo sparaneve non è un reato')
     },
     async colpo() {
@@ -87,10 +87,9 @@ export async function GIOCO(nota, quali) {
       const sec = {}; for (const [nome, f] of [['tempo e distanza', () => {}], ['tuta nuova', () => { z.vestiti = () => 'altra' }], ['seggiovia', () => {}]]) { pulito(); const era = z.vestiti; ricercato(2); giri(60, (t) => { K.presa = 0; d.immune = 9; return (t > 3 && K.visto) || corpo() }); const P = tratto(24) ?? tratto(2); metti(P.x, P.z, P.rotta, 5); for (const u of K.unita) { u.x += 0; } const nasce = K.nasce; K.nasce = () => null; giri(0.5); f(); let t = 0; const come = z.carabinieri.come.bind(z.carabinieri); if (nome === 'seggiovia') z.carabinieri.come = (q) => Object.assign(come(q), { nascosto: 'su' }); while (K.stelle && t < 200) { giri(0.5, () => { d.v = Math.min(d.v, 4); K.presa = 0 }); t += 0.5 } sec[nome] = t; K.nasce = nasce; z.vestiti = era; z.carabinieri.come = come } nota(Object.values(sec).every((t) => t < 120) && sec['tuta nuova'] < sec['tempo e distanza'] && sec.seggiovia < sec['tempo e distanza'], 'si semina: sparendo, cambiando tuta, salendo in seggiovia', Object.entries(sec).map(([k, t]) => `${k} ${t} s`).join(' · ')); nota(!K.stelle && !z.occupato, 'e dopo è tutto come prima')
     },
     async arresto() {
-      for (const come of ['resa', 'preso']) { pulito(); await dai('caccia'); z.raccogli('granata', S, A); z.io.monete = 100; ricercato(3); if (!z.carabinieri.caccia.stelle) giri(1); let t = 0; for (; t < 90 && !z.carabinieri.arresto; t += 0.25) giri(0.25, () => { d.v = 0; if (come === 'resa' && vicini() < 30) comando('resa', true); return corpo() }); if (come === 'resa') comando('resa', false); const preso = z.carabinieri.arresto?.come === come, x = d.x, y = d.z; giri(7.5, null, true)
-        const m = M.piste.vicina(d.x, d.z, {}).margine; nota(preso && !z.armi.arma && !z.granate.ho && z.io.monete < 100 && z.io.monete >= 0 && !K.stelle && !z.carabinieri.arresto && Math.hypot(d.x - x, d.z - y) > 30 && m > 0, come === 'resa' ? 'mani in alto: arresto, multa, armi via, ripartenza a valle' : 'chi si ferma viene preso, e poi riparte', `dopo ${t.toFixed(0)} s, monete ${z.io.monete}, a ${Math.hypot(d.x - x, d.z - y).toFixed(0)} m, in pista ${m.toFixed(0)} m`)
+      for (const come of ['resa', 'preso']) { pulito(); await dai('caccia'); z.raccogli('granata', S, A); z.io.monete = 100; ricercato(3); if (!z.carabinieri.caccia.stelle) giri(1); let t = 0; for (; t < 90 && !z.carabinieri.arresto; t += 0.25) giri(0.25, () => { d.v = 0; if (come === 'resa' && vicini() < 30) comando('resa', true); return corpo() }); if (come === 'resa') comando('resa', false); const preso = z.carabinieri.arresto?.come === come, x = d.x, y = d.z; /* il fermo parla e fa scegliere (src/fermo-scena.js): si collabora sempre */ for (let k = 0; k < 160 && z.carabinieri.arresto; k++) { giri(0.5, null, true); await attendi(5); const D = z.carabinieri.fermo.q?.D; if (D?.scelta?.t > 0.6) D.comando((D.scelta.opzioni.find((o) => o.che === 'si') ?? D.scelta.opzioni[0]).che) }
+        const come_ = fatti.filter((e) => e.t === 'fermo').map((e) => e.esito), via_ = ['arresto', 'valle'].includes(come_[0]), m = M.piste.vicina(d.x, d.z, {}).margine; nota(preso && come_.length === 1 && come_[0] !== 'fuga' && !K.stelle && !z.carabinieri.arresto && z.io.monete >= 0 && z.io.monete <= 100 && m > 0 && (!via_ || Math.hypot(d.x - x, d.z - y) > 30), come === 'resa' ? 'mani in alto: ti fermano, si parla e finisce' : 'chi si ferma viene preso, si parla e finisce', `dopo ${t.toFixed(0)} s, ${come_.join(',')}, monete ${z.io.monete}, a ${Math.hypot(d.x - x, d.z - y).toFixed(0)} m, in pista ${m.toFixed(0)} m`)
         const a = [d.x, d.z]; giri(6); nota(Math.hypot(d.x - a[0], d.z - a[1]) > 3 || !!S.giro.salita, 'e si torna a giocare', `${Math.hypot(d.x - a[0], d.z - a[1]).toFixed(0)} m in 6 s`) }
-      nota(quanti('arresto') === 1, 'il fatto `arresto` una volta sola')
     },
     async scoppi() {
       pulito(); z.raccogli('granata', S, A); let n = []; mira(0, 0); giri(0.6, null, true); comando('spara', true); giri(0.05, null, true); comando('spara', false); posa(); let q = null, max = 0; giri(2.3, () => { d.v = 0; q = z.granate.volo[0] ?? q }, true); for (let i = 0; i < 6; i++) { const m = persona(T, 12, 0, 0); if (m) { m.x = q.x + Math.cos(i) * (2 + i * 0.7); m.z = q.z + Math.sin(i) * (2 + i * 0.7); G.posa(m, m.x, m.z, i); n.push([m, m.x, m.z]) } } giri(3, () => { d.v = 0 }); for (const [m, x, y] of n) max = Math.max(max, Math.hypot(m.x - x, m.z - y))
@@ -107,7 +106,7 @@ export async function GIOCO(nota, quali) {
     },
     async animale() { // l'animale decide da sé quanto è grave; il sangue è lo stesso di tutti
       pulito(); await dai('caccia'); const R = M.animali; let b = null; for (const g of R.gruppi) { if (!['capriolo', 'cervo', 'camoscio'].includes(g.s)) continue; metti(g.x + 14, g.z, -Math.PI / 2, 0); for (let i = 0; i < 60 && !b; i++) { d.v = 0; passo(undefined, true); await attendi(15); b = R.vivi.find((q) => q.g === g && q.vivo) } if (b) break }
-      if (!b) return nota(false, 'c’è un animale da incontrare'); const h = b.C.O.anca * b.k, l = Math.hypot(b.x - d.x, b.z - d.z), dir = { x: (b.x - d.x) / l, y: 0, z: (b.z - d.z) / l }, k0 = z.sangue.k, w = z.armi.raggio({ x: b.x - dir.x * 12, y: b.y + h * 0.95, z: b.z - dir.z * 12 }, dir, 60, false); nota(w.tipo === 'animale' && w.t < 14, 'la mira lo trova', `${w.tipo} a ${w.t.toFixed(0)} m`)
+      if (!b) return nota(false, 'c’è un animale da incontrare'); const h = b.C.O.anca * b.k, l = Math.hypot(b.x - d.x, b.z - d.z), dir = { x: (b.x - d.x) / l, y: 0, z: (b.z - d.z) / l }, k0 = z.sangue.k, da = { x: b.x - dir.x * 12, z: b.z - dir.z * 12 }, alto = Math.max(b.y + h * 0.95, M.altezza(da.x, da.z) + 1.4), giu = b.y + h * 0.95 - alto, lungo = Math.hypot(12, giu), w = z.armi.raggio({ ...da, y: alto }, { x: dir.x * 12 / lungo, y: giu / lungo, z: dir.z * 12 / lungo }, 60, false) /* dall'altezza di chi spara, non da sotto la neve */; nota(w.tipo === 'animale' && w.t < 14, 'la mira lo trova', `${w.tipo} a ${w.t.toFixed(0)} m`)
       for (let i = 0; i < 6 && b.vivo; i++) { z.preso('animale', b, { x: b.x, y: b.y + h, z: b.z, dir, forza: 1.25, parte: 'busto', quota: 0.5, dist: l }); for (let j = 0; j < 40; j++) passo(corpo(), true); __s.scena.ap.animali.muovi(0) } nota(z.sangue.k > k0 && b.x === b.x, 'sanguina sulla neve', `${z.sangue.k - k0} macchie, ${b.stato}`); nota(quanti('reato') <= 6, 'per un animale non arriva l’elicottero', `livello ${K.stelle}`)
     },
     async corpi() { // da vicino il corpo con le ossa, da lontano quello leggero; niente posti persi
@@ -124,7 +123,7 @@ export async function GIOCO(nota, quali) {
       prova('giro dimostrativo', () => { S.demo = true }, () => { S.demo = false }); prova('primi passi', () => { S.passi = { passo() {} } }, () => { S.passi = null }); prova('in gara', () => { X.gare.griglia = { t: 0 } }, () => { X.gare.griglia = null }); prova('nella Scuola', () => { S.giroVero = S.giro; S.giro = null }, () => { S.giro = S.giroVero })
     },
   }
-  for (const [nome, f] of Object.entries(F)) { if (quali && !quali.includes(nome)) continue; try { pulito(); await f() } catch (e) { await nota(false, nome, e.stack.split('\n').slice(0, 4).join(' | ')) } } pulito()
+  for (const [nome, f] of Object.entries(F)) { if (quali && !quali.includes(nome)) continue; try { pulito(); await f(); const q = B.perso(); if (q) await nota(false, `${nome}: un numero perso`, q) } catch (e) { await nota(false, nome, e.stack.split('\n').slice(0, 4).join(' | ')) } } pulito()
 }
 
 /** Il gesto con il riconoscimento vero: un attore davanti alla finta fotocamera imbraccia, tira, scia. */
@@ -134,6 +133,7 @@ export async function CORPO(nota) {
   const { Fucile } = await import('/src/gesti.js'), F = new Fucile(); let ultimo = null, letture = 0, spari = 0, mira = false, mire = 0, attivo = true; const ascolta = () => { const S = __s.S; if (S) { S.durata = 1e9; if (S.fase === 'pausa') document.getElementById('riprendi').click(); const m = S.m; if (m && m.t !== ultimo) { ultimo = m.t; letture++; for (const c of F.leggi(m)) { if (c.che === 'spara' && c.giu) spari++; if (c.che === 'mira') { if (c.giu && !mira) mire++; mira = c.giu } } } } if (attivo) setTimeout(ascolta, 4) }; ascolta()
   const sp = (v) => [-v[0], v[1], v[2]], pari = (a, b) => ({ sopraD: a, sottoD: b, sopraS: sp(a), sottoS: sp(b) }), IMB = pari([-0.12, -0.08, 0.98], [-0.28, 0.06, 0.95])
   let mirato = 0, colpi = 0; const N = 4; for (let i = 0; i < N; i++) { spari = 0; mira = false; F.azzera(); attore.posa({ braccia: IMB }); await dormi(1500); if (mira) mirato++; attore.posa({ braccia: { ...IMB, sopraD: [0.45, -0.6, -0.1], sottoD: [-0.3, 0.12, 0.94] } }); await dormi(420); attore.posa({ braccia: IMB }); await dormi(700); if (spari >= 1) colpi++; attore.posa({}); await dormi(900) }
+  if (!letture) console.log('GESTO', JSON.stringify({ fase: __s.S?.fase, passo: __s.S?.passo, m: !!__s.S?.m, t: __s.S?.m?.t, posa: !!__s.S?.corpo, schermo: document.body.dataset.schermo }))
   await nota(mirato >= N - 1 && colpi >= N - 1, 'davanti alla fotocamera: si imbraccia e si spara', `mira ${mirato}/${N}, colpi ${colpi}/${N}, ${letture} letture`)
   spari = mire = 0; for (let k = 0; k < 3; k++) { for (const s of [1, -1]) { attore.posa({ spigolo: 28 * s, angolazione: 18 * s, giroSpalle: 12 * s }); await dormi(500) } attore.posa({ bustoAvanti: 12, braccia: pari([0.3, -0.2, 0.93], [0, 0.5, 0.86]) }); await dormi(420); attore.posa({ bustoAvanti: 40, braccia: pari([0.2, -0.85, -0.45], [0.05, -0.9, -0.3]) }); await dormi(420); attore.posa({}); await dormi(400) } attivo = false
   await nota(!spari, 'curve e spinte davanti alla fotocamera: nessuno sparo', `mire per sbaglio ${mire}`); document.getElementById('esci')?.click(); __s.S && (__s.S.fase = 'fine')
