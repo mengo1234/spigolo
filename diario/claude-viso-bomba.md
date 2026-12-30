@@ -7,3 +7,9 @@
 - Lo scaldacollo è un tubo di maglia con due forme, su e giù. I copricapi del gioco si infilano sopra il casco: un berretto senza casco non esiste.
 - Il sorriso è pieno, con guance e occhi; solo l'ironia resta da una parte.
 - Prove: `prove/viso-bomba-conti.mjs` (Node), `prove/viso-bomba.mjs` (studio), `prove/viso-bomba-partita.mjs` (gioco vero, ms, cambio della testa, rifugio).
+- Scaldacollo su che si allungava in partita (la «trave»): l'osso della testa va usato fra `bindMatrixInverse` e `bindMatrix`. In studio non si vedeva perché Bomba stava all'origine: ora sta altrove. La prova che misura ogni pezzo addosso è `prove/pezzi-bomba.mjs` (Node) e `prove/pezzi-in-partita.mjs` (gioco).
+
+## Chi scia più leggero
+- `src/tu-leggero.js`: ogni pezzo grande riceve elenchi di triangoli più corti sugli stessi vertici; a ogni quadro si usa il più corto che sbaglia meno di mezzo punto dello schermo. Da vicino resta quello pieno. I conti li fa `tu-leggero.worker.js`.
+- Nel conto entrano anche sci che si flettono, scaldacollo che scende e stoffa che segue le ossa. Prove: `prove/pieghe-leggere.mjs`, `prove/peso-bomba.mjs`.
+- `scena.js` ha fine riga misti: chi lo riscrive con uno script deve lavorare sui byte, altrimenti l'unione con main va in conflitto su tutto il file.
