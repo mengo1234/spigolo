@@ -129,3 +129,4 @@ Fabio ne vuole almeno quattordici. I testi dei primi sette sono rimasti uguali; 
 - **Distanza quando si parla** (`src/krampus-distanza.js`): dopo il berretto o lo spintone restavano a 0,6-1,1 m; ora tornano a 1,34 m camminando all'indietro. Solo conti, non visto.
 - **Villone del re**: lo fa un agente sul ramo `claude/spigolo-krampus-villone`. Fabio lo vuole metà robaccia e metà lusso rubato. Le due guardie e le loro parole sono da scrivere qui, e vanno all'audio.
 - Pelo della tuta ancora «a penne»: chiesto a parlato. Cartello a 3 secondi: chiesto ai rifugi. Tre inquadrature: chieste a schermo.
+- **Guardie del villone** (`src/krampus-guardie.js`, `prove/krampus-guardie.mjs`): Hias e Hois, 30 battute. Fabio: «Vanno bene» (30 dicembre). L'audio le sta incidendo. Mancano l'aggancio (posti di guardia, ALT la prima volta, ANCORA le altre, TENDA) quando arriva il villone, e le maschere dei gemelli votate.
