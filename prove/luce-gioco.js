@@ -1,0 +1,34 @@
+// La luce del mondo aperto in una pagina di studio: gli stessi conti di src/cielo.js (sereno), con il sole messo a mano. Serve a provare visi e persone con la strada vera
+// dello shader (uInsieme = 1: cielo sulle sei facce, neve che rimbalza, lumi) e non con quella della Scuola.
+//   const L = new LuceGioco(renderer, scena) · L.metti('fronte' | 'dietro' | 'ombra' | 'tramonto' | 'notte' | 'rifugio' | 'buio', centro)
+import * as THREE from 'three'
+import { LUCE, GLSL_CIELO } from '../src/luce.js'
+import { W, H, cieloDi, solePieno, cuboDi, liscio } from '../src/aria.js'
+import { secondaLuce } from '../src/ombre-lontane.js'
+const FORZA = 5.2, BIL = [1.104, 1.182, 1.306], NEVE = .8, lum = (c) => c[0] * .2126 + c[1] * .7152 + c[2] * .0722, mesc = (a, b, t) => a + (b - a) * t
+// giro: gradi, 0 = in faccia; alto: gradi sull'orizzonte
+export const LUCI = { fronte: { giro: 38, alto: 32 }, dietro: { giro: 205, alto: 30 }, ombra: { giro: 60, alto: 32, muro: true }, tramonto: { giro: 60, alto: 3 }, notte: { giro: 150, alto: 40, notte: 1, lume: [1.1, .55, .55] }, rifugio: { dentro: true, giro: -70, alto: 25 }, buio: { spenta: true, giro: 0, alto: 30 } }
+export class LuceGioco {
+  constructor(r, scena) {
+    this.r = r; this.scena = scena; scena.fog = new THREE.FogExp2(0xffffff, 0); const S = this.sole = new THREE.DirectionalLight(0xffffff, 1); S.castShadow = true; S.shadow.mapSize.set(2048, 2048); Object.assign(S.shadow.camera, { left: -1.1, right: 1.1, top: 1.1, bottom: -1.1, near: 1, far: 60 }); S.shadow.bias = -.0002; S.shadow.normalBias = .003; S.shadow.radius = 1.5; this.cielo = new THREE.HemisphereLight(0, 0, 0); scena.add(S, S.target); secondaLuce(scena); scena.add(this.cielo)
+    this.tela = new THREE.DataTexture(new Uint16Array(W * H * 4), W, H, THREE.RGBAFormat, THREE.HalfFloatType); this.tela.minFilter = this.tela.magFilter = THREE.LinearFilter; LUCE.uCieloT.value = this.tela
+    this.volta = new THREE.Mesh(new THREE.SphereGeometry(80, 48, 32), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { uCieloT: LUCE.uCieloT, uSoleV: LUCE.uSoleV, uSoleA: LUCE.uSoleA, terra: { value: new THREE.Vector3() }, dentro: { value: 0 } }, vertexShader: 'varying vec3 d; void main(){ d = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }', fragmentShader: `varying vec3 d; uniform vec3 terra; uniform float dentro; ${GLSL_CIELO}\nvoid main(){ vec3 r = normalize(d), c = r.y > 0. ? cieloVerso(r) : terra; c = mix(c, vec3(.20, .12, .07) * (.35 + .65 * max(0., r.y)), dentro); gl_FragColor = vec4(c, 1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}` })); this.volta.frustumCulled = false; this.volta.renderOrder = -10; scena.add(this.volta)
+    this.neve = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.MeshStandardMaterial({ color: 0xe8edf2, roughness: .95 })); this.neve.rotation.x = -Math.PI / 2; this.neve.receiveShadow = true; scena.add(this.neve)
+    this.muro = new THREE.Mesh(new THREE.BoxGeometry(6, 6, .2), new THREE.MeshStandardMaterial({ color: 0x806a55 })); this.muro.castShadow = true; scena.add(this.muro)
+    this.lampione = new THREE.Mesh(new THREE.SphereGeometry(.05, 16, 12), new THREE.MeshBasicMaterial({ color: 0xffd9a0 })); scena.add(this.lampione); this.foto = {}
+  }
+  metti(nome, C) {
+    const q = LUCI[nome], a = q.giro * Math.PI / 180, e = q.alto * Math.PI / 180, v = new THREE.Vector3(Math.sin(a) * Math.cos(e), Math.sin(e), Math.cos(a) * Math.cos(e)), n = q.notte ? 1 : 0, seno = n ? -.35 : v.y, az = [Math.sin(a), Math.cos(a)], g = new Float32Array(W * H * 4), p = new Float32Array(W * H * 4), S = solePieno(seno).map((x, i) => x * BIL[i] * FORZA), luna = [.21, .27, .38].map((x) => x * n)
+    for (const _ of cieloDi(seno, .9, g)); const d = this.tela.image.data; for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const k = (j * W + i) * 4, y = (j / (H - 1)) ** 2, c = [0, 1, 2].map((o) => g[k + o] * BIL[o] * FORZA), l = lum(c), ng = .55 + .75 * (1 - Math.sqrt(y)); for (let o = 0; o < 3; o++) d[k + o] = THREE.DataUtils.toHalfFloat(p[k + o] = mesc(c[o], l, .16) + [.0060, .0105, .0235][o] * n * ng); p[k + 3] = 1; d[k + 3] = 15360 } this.tela.needsUpdate = true
+    const resta = 1 - .18 * .62, D = (n ? luna : S).map((x) => x * resta), M = Math.max(1e-4, ...D), K = cuboDi(p, ...az), terra = [0, 1, 2].map((c) => D[c] * v.y + K[2][c]); LUCE.uSoleV.value.copy(v); LUCE.uSoleA.value.set(...az)
+    for (let f = 0; f < 6; f++) { const o = f === 2 ? .05 : f === 3 ? 0 : .10, c = [0, 1, 2].map((i) => K[f][i] + terra[i] * NEVE * o), l = lum(c); LUCE.uCubo.value[f].set(...c.map((x) => mesc(x, l, .07))) } LUCE.uRimbalzo.value.set(...terra.map((x, c) => x * NEVE * .58 * [1, .985, .97][c]))
+    const E = lum(terra), rif = 2.9, k = Math.max(1e-3, E / rif), espo = Math.min(3.4, Math.max(.98, k ** -.70)); this.r.toneMappingExposure = .96 * espo; LUCE.uGiorno.value.set(k, mesc(.4, 1.5, n), k, n); LUCE.uPresa.value.set(1, 0, 0, 1.08); LUCE.uInsieme.value = q.dentro ? 0 : 1; LUCE.uLineare.value = 0
+    this.sole.color.setRGB(D[0] / M, D[1] / M, D[2] / M); this.sole.intensity = M; this.sole.target.position.copy(C); this.sole.target.updateMatrixWorld(); this.sole.position.copy(C).addScaledVector(v, 20); this.cielo.intensity = 0
+    this.muro.visible = !!q.muro; this.muro.position.copy(C).addScaledVector(v, 5); this.muro.lookAt(C); this.sole.shadow.camera.far = 60
+    LUCE.uLumi.value[0].w = 0; this.lampione.visible = !!q.lume; if (q.lume) { this.lampione.position.set(C.x + q.lume[0], C.y + q.lume[1], C.z + q.lume[2]); LUCE.uLumi.value[0].set(...this.lampione.position.toArray(), 1.7); LUCE.uLumiC.value[0].set(1.6, 1.08, .56, 0) }
+    this.volta.material.uniforms.dentro.value = q.dentro ? 1 : 0; this.volta.material.uniforms.terra.value.set(...terra.map((x) => x * NEVE / Math.PI)); this.neve.visible = !q.dentro
+    if (q.dentro) { this.sole.color.setRGB(1, .80, .58); this.sole.intensity = 2.1; this.cielo.intensity = Math.PI * .22; this.cielo.color.setRGB(1, .84, .66); this.cielo.groundColor.setRGB(.62, .44, .30); this.r.toneMappingExposure = 1.1 }
+    if (q.spenta) { this.sole.intensity = 0; LUCE.uRimbalzo.value.set(0, 0, 0); for (const c of LUCE.uCubo.value) c.set(0, 0, 0); this.volta.visible = false; this.neve.visible = false; this.scena.environmentIntensity = 0; LUCE.uGiorno.value.set(1, 1, 1, 0); return }
+    this.volta.visible = true; const t = this.r.toneMapping; this.r.toneMapping = THREE.NoToneMapping; if (!this.foto[nome]) { const s = new THREE.Scene(), m = this.volta.clone(); s.add(m); const pm = new THREE.PMREMGenerator(this.r); this.foto[nome] = pm.fromScene(s, .02).texture; pm.dispose() } this.r.toneMapping = t; this.scena.environment = this.foto[nome]; this.scena.environmentIntensity = q.dentro ? .12 : 1
+  }
+}
