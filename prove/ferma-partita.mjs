@@ -5,7 +5,7 @@ import puppeteer from 'puppeteer-core'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { spawnSync } from 'node:child_process'
 const E = process.env, parti = process.argv.slice(2).length ? process.argv.slice(2) : ['auto', 'gatto', 'slitta'], cartella = `${E.USCITE ?? 'prove/uscite/spigolo'}/ferma-partita`, t0 = Date.now(), errori = [], T_ = {}; mkdirSync(cartella, { recursive: true })
-if (parti.length > 1) { const male = parti.map((n) => { let e = 1; for (let k = 0; e && k < 2; k++) e = spawnSync(process.execPath, [process.argv[1], n], { stdio: 'inherit', env: E, timeout: 15 * 60e3 }).status ?? 1; return e }); console.log('partita:', parti.map((n, i) => n + ' ' + (male[i] ? 'ROSSA' : 'bene')).join(', ')); process.exit(male.some(Boolean) ? 1 : 0) } // un browser per parte: se una perde la scheda le altre no
+if (parti.length > 1) { const male = parti.map((n) => { let e = 1; for (const liv of n === 'senza' ? ['ultra', 'ultra'] : [E.LIVELLO ?? 'ultra', 'ultra', 'alta']) if (e) { console.log('—', n, liv); e = spawnSync(process.execPath, [process.argv[1], n], { stdio: 'inherit', env: { ...E, LIVELLO: liv }, timeout: 15 * 60e3 }).status ?? 1 } return e }); console.log('partita:', parti.map((n, i) => n + ' ' + (male[i] ? 'ROSSA' : 'bene')).join(', ')); process.exit(male.some((m, i) => m && parti[i] !== 'senza') ? 1 : 0) } // senza: la stessa scena senza conducenti veri, per sapere se la scheda cade lo stesso; un browser per parte: se una perde la scheda le altre no
 const b = await puppeteer.launch({ executablePath: E.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 800000, args: ['--no-sandbox', '--use-angle=' + (E.ANGOLO ?? 'd3d11'), '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
 try {
   const p = await b.newPage(); p.setDefaultTimeout(240000); p.setDefaultNavigationTimeout(240000); await p.setViewport({ width: +(E.L ?? 1280), height: +(E.A ?? 800) })
@@ -47,6 +47,10 @@ try {
   for (const n of parti) {
     const r = await p.evaluate(async (n) => {
       const { M, S, sc, d, Z } = T, foto = {}, ESCE = { foto }
+      if (n === 'senza') { // le stesse auto e le stesse camere, coi pupazzi di prima
+        await T.inPaese(); const C = M.paese.conducenti; C.passo = () => {}; { const e = T.sei(); if (e) return { errore: e } } await T.muto(110, null, 12, 5); const L = M.paese.traffico.auto
+        for (const giro of [0, 1, 2]) for (const D of [2, 5, 15]) { const c = L[giro % L.length], S_ = C.mis(M.paese.macchine.modelli[c.posa.k]).siede; d.x = c.posa.x + 7; d.z = c.posa.z + 7; foto[`senza-${giro}-${D}`] = await T.segue(() => c.posa.m, [S_.o, S_.y + 0.45, S_.z], [0.75, 0.16, 0.66], D, D > 9 ? 22 : 40) } T.libera(); return ESCE
+      }
       if (n === 'auto') {
         await T.inPaese(); const C = () => M.paese.conducenti, pronte = () => T.persone().filter((q) => q.posto === 's' && q.liv < 4)
         { const e = T.sei(); if (e) return { errore: e } } ESCE.passi = await T.muto(700, () => pronte().length >= 3 && T.persone().every((q) => q.liv > 1 || q.maglie[q.liv]), 12, 5); ESCE.persone = T.persone().length; ESCE.carrozzerie = [...C().viste ?? []]
