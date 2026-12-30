@@ -7,7 +7,7 @@ const b = await puppeteer.launch({ executablePath: process.env.CHROME ?? 'C:/Pro
 try {
   const p = await b.newPage(); await p.setViewport({ width: 800, height: 600 })
   p.on('pageerror', (e) => { ko++; console.log('ERR', String(e.stack).split('\n').slice(0, 4).join(' | ')) }); p.on('console', (m) => m.type() === 'error' && !/404/.test(m.text()) && console.log('·', m.text().slice(0, 500)))
-  await p.goto(`http://127.0.0.1:${process.env.PORTA ?? 5410}/prove/${process.env.PAGINA ?? 'montagna-studio.html'}`); await p.waitForFunction('window.pronto || window.rotto', { timeout: 120000, polling: 200 }); const rotto = await p.evaluate(() => window.rotto); if (rotto) throw Error(rotto)
+  p.setDefaultNavigationTimeout(100000); await p.goto(`http://127.0.0.1:${process.env.PORTA ?? 5410}/prove/${process.env.PAGINA ?? 'montagna-studio.html'}`); await p.waitForFunction('window.pronto || window.rotto', { timeout: 120000, polling: 200 }); const rotto = await p.evaluate(() => window.rotto); if (rotto) throw Error(rotto)
   for (const n of voglio.length ? voglio : await p.evaluate(() => Object.keys(PEZZI))) { const t = Date.now(), r = await p.evaluate(async (n) => { FOGLI.length = 0; const note = await PEZZI[n](); return { note, fogli: FOGLI.map(([k, c]) => [k, c.toDataURL('image/jpeg', 0.92)]) } }, n)
     for (const [k, u] of r.fogli) { writeFileSync(`${dir}/${k}.jpg`, Buffer.from(u.split(',')[1], 'base64')); console.log(`  foto  ${k}.jpg`) } console.log(`${n} (${((Date.now() - t) / 1000).toFixed(0)} s) ${JSON.stringify(r.note ?? {})}`) }
 } catch (e) { ko++; console.log('NO', e.message.slice(0, 900)) } finally { await b.close() }
