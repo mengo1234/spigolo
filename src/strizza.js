@@ -38,6 +38,7 @@ export class Strizza {
     this.r = r; this.fila = []; this.ora = null; this.fatte = this.mb = 0; this.ok = false; const gl = this.gl = r.getContext(), X = gl.getExtension('WEBGL_compressed_texture_astc'); if (!X) return
     this.vera = gl.bindTexture.bind(gl); const butta = gl.deleteTexture.bind(gl); this.butta = butta; this.liscio = gl.getExtension('EXT_texture_filter_anisotropic')
     gl.bindTexture = (dove, t) => this.vera(dove, t?.stretta ?? t); gl.deleteTexture = (t) => { if (t?.stretta) { butta(t.stretta); t.stretta = null } butta(t) }
+    r.domElement?.addEventListener?.('webglcontextlost', () => { this.ok = false; this.fila.length = 0; this.ora = null }) // se la scheda cade, le trame tornano intere
     try { this.ok = this.collauda() } catch (e) { console.warn('[strizza]', e) } r.resetState(); if (!this.ok) console.warn('[strizza] questa scheda non la vuole: le trame restano com’erano')
   }
   programma(pila) {

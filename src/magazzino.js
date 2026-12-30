@@ -5,7 +5,7 @@
 import { StaticDrawUsage, Vector3 } from 'three'
 import { Strizza } from './strizza.js'
 
-export const REGOLE = { vicino: 60, fermo: 20000, nuovo: 5000, minimo: 300e3, nodi: 350, ogni: 500, tetto: 760, lontana: 60, quadro: 8e6, calma: 6000, tanto: 45000 } // metri attorno a chi gioca; millesimi senza servire prima di scendere (nuovo: mai servita da quando è salita); byte; oggetti guardati per fotogramma; millesimi fra un giro e l'altro; MB fra immagini e forme oltre i quali scendono anche le forme non viste da un po', le più vecchie per prime; metri oltre i quali una forma può scendere; byte di forme che risalgono in un fotogramma; da quanto un'immagine non cambia prima di stringerla; oltre il tetto, da quanto non si disegna una forma vicina per scendere anche lei
+export const REGOLE = { vicino: 60, fermo: 20000, nuovo: 5000, minimo: 300e3, nodi: 350, ogni: 500, tetto: 760, lontana: 60, quadro: 8e6, calma: 6000, tanto: 45000, scatto: 1000, molto: 100 } // metri attorno a chi gioca; millesimi senza servire prima di scendere (nuovo: mai servita da quando è salita); byte; oggetti guardati per fotogramma; millesimi fra un giro e l'altro; MB fra immagini e forme oltre i quali scendono anche le forme non viste da un po', le più vecchie per prime; metri oltre i quali una forma può scendere; byte di forme che risalgono in un fotogramma; da quanto un'immagine non cambia prima di stringerla; oltre il tetto, da quanto non si disegna una forma vicina per scendere anche lei; quanto conta al massimo un fotogramma; MB oltre il tetto prima di toccare le forme vicine
 const QUI = new Vector3()
 /** Quanto pesa sulla scheda, miniature comprese (le nostre sono tutte a quattro byte per punto). */
 export const peso = (t) => { const I = t.image; return (I?.width ?? 0) * (I?.height ?? 0) * (I?.depth ?? 1) * 4 * (t.generateMipmaps ? 4 / 3 : 1) }
@@ -25,8 +25,8 @@ export class Magazzino {
   constructor(r, guardia, strizza = new Strizza(r)) {
     Object.assign(this, { r, guardia, strizza }); this.strette = new Set(); this.T = new Map(); this.disegnati = new WeakMap(); this.liste = new WeakMap(); this.pila = null; this.fine = 0; this.F = new Map(); this.salgono = []; this.forme = this.risale = this.scese = 0; this.incorso = false; this.scesi = this.saliti = this.mb = this.ms = this.giri = 0
     const disegna = r.renderBufferDirect, io = this
-    r.renderBufferDirect = function (camera, scena, forma, m, o, gruppo) { io.disegnati.set(m, io.ora); const f = io.F.get(forma); if (f) { if (f.scesa) { if (io.risale > REGOLE.quadro) return; io.risale += f.b; f.scesa = false } /* girandosi di colpo non risale tutto insieme: le cose lontane compaiono in qualche fotogramma, e il gioco non si ferma */ f.t = io.ora; f.su = true } else io.F.set(forma, { t: io.ora, su: true, b: pesa(forma), d: 0, fissa: fissa(forma) }); return disegna.call(this, camera, scena, forma, m, o, gruppo) }
-    this.ora = performance.now()
+    r.renderBufferDirect = function (camera, scena, forma, m, o, gruppo) { io.disegnati.set(m, io.ora); const f = io.F.get(forma); if (f) { if (f.scesa) { if (io.risale > REGOLE.quadro && f.d > REGOLE.lontana && (o.boundingSphere ?? forma.boundingSphere)?.radius < 15) return; io.risale += f.b; f.scesa = false } /* girandosi di colpo non risale tutto insieme: le cose piccole e lontane compaiono in qualche fotogramma. Terreno, case e tutto quello che è vicino mai: resterebbe un buco */ f.t = io.ora; f.su = true } else io.F.set(forma, { t: io.ora, su: true, b: pesa(forma), d: 0, fissa: fissa(forma) }); return disegna.call(this, camera, scena, forma, m, o, gruppo) }
+    this.vera = this.ora = performance.now()
   }
   /** La carta delle ombre di un posto dove adesso non si è (la copertina): 32 MB che three.js rifà da solo quando si torna. */
   carta(luce) { const s = luce?.shadow; if (!s?.map) return; s.map.depthTexture?.dispose(); s.map.depthTexture = null; s.map.dispose(); s.map = null; s.needsUpdate = true }
@@ -47,11 +47,11 @@ export class Magazzino {
     for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
       if (!m) continue; const L = this.di(m); if (!L.length) continue; const fori = m.transparent || m.alphaTest > 0 || m.alphaToCoverage
       const t = this.disegnati.get(m) ?? -1e9, ora = this.ora - t < 1500 || (viva && (near ??= this.vicino(o, camera)))
-      for (const x of L) { let q = this.T.get(x); if (!q) this.T.set(x, (q = { serve: this.ora - REGOLE.fermo + REGOLE.nuovo, via: false, fori: false, v: x.version, da: this.ora })); if (fori) q.fori = true; if (ora) q.serve = this.ora; else if (t > q.serve) q.serve = t; if (ora && q.via) { q.via = false; if (!this.sulla(x)) this.salgono.push(x) } }
+      for (const x of L) { let q = this.T.get(x); if (!q) this.T.set(x, (q = { serve: this.ora - REGOLE.fermo + REGOLE.nuovo, via: false, fori: false, v: x.version, da: this.ora })); if (fori && !x.userData.piena) q.fori = true; if (ora) q.serve = this.ora; else if (t > q.serve) q.serve = t; if (ora && q.via) { q.via = false; if (!this.sulla(x)) this.salgono.push(x) } }
     }
   }
   passo(scena, camera) {
-    const t0 = this.ora = performance.now(); this.risale = 0; for (const t of this.strette) if (!this.strizza.stretta(t)) this.strette.delete(t); else if (this.r.properties.get(t).__webglTexture.versioneStretta !== t.version) { this.strette.delete(t); richiama(t); t.dispose() } /* ridisegnata: risale intera */
+    const t0 = performance.now(); this.ora += Math.min(REGOLE.scatto, t0 - this.vera); this.vera = t0 /* si conta il tempo giocato: col telefono in tasca un minuto nessuno disegna, ma serve ancora tutto */; this.risale = 0; for (const t of this.strette) if (!this.strizza.stretta(t)) this.strette.delete(t); else if (this.r.properties.get(t).__webglTexture.versioneStretta !== t.version) { this.strette.delete(t); richiama(t); t.dispose() } /* ridisegnata: risale intera */
     this.sali(); if (!this.incorso && !this.salgono.length) this.strizza.passo()
     if (!this.pila) { if (this.ora - this.fine < REGOLE.ogni && this.scena === scena) return; this.scena = scena; this.pila = [scena, true] }
     if (this.scena !== scena) { this.pila = null; return }
@@ -79,7 +79,7 @@ export class Magazzino {
     let b = 0, im = 0; const L = []; for (const [g, f] of this.F) { if (!f.su) { if (this.ora - f.t > 120000) this.F.delete(g); continue } b += f.b; if (!f.fissa && f.b > 20000 && this.ora - f.t > (f.d > REGOLE.lontana ? REGOLE.fermo : REGOLE.tanto)) L.push([g, f]) }
     for (const t of this.T.keys()) if (this.sulla(t)) im += peso(t) / (this.strizza.stretta(t) ? 4 : 1); this.forme = b / 1048576; this.immagini = im / 1048576
     let troppo = b + im - REGOLE.tetto * 1048576; if (troppo <= 0) return
-    L.sort((a, c) => (c[1].d > REGOLE.lontana) - (a[1].d > REGOLE.lontana) || a[1].t - c[1].t); for (let n = 0; n < L.length && n < 150 && troppo > 0; n++) { const [g, f] = L[n]; this.giu(g); f.su = false; f.scesa = true; troppo -= f.b; this.scese++ }
+    L.sort((a, c) => (c[1].d > REGOLE.lontana) - (a[1].d > REGOLE.lontana) || a[1].t - c[1].t); for (let n = 0; n < L.length && n < 150 && troppo > (L[n][1].d > REGOLE.lontana ? 0 : REGOLE.molto * 1048576); n++) { const [g, f] = L[n]; this.giu(g); f.su = false; f.scesa = true; troppo -= f.b; this.scese++ }
   }
   giu(g) { g.userData.scende = true; try { g.dispose() } finally { delete g.userData.scende } }
   /** Si lascia un posto (la copertina): quello che serviva solo lì scende tutto. Va chiamato quando nell'altro si gioca già. */
