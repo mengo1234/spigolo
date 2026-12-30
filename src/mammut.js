@@ -37,7 +37,7 @@ export function materiale(tipo, U) {
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\n${tipo < 2 ? 'varying vec4 vPelo; varying vec3 vVerso;' : ''} ${tipo === 3 ? 'varying float vRuvido;' : ''} varying vec3 vQui, vNq; varying float vSu; uniform sampler2D uCio; uniform vec3 uDentro; uniform float uBrina, uChiusi, uOcchi, uScala; uniform vec4 uGiorno;
       vec4 cio3(float s){ s*=uScala; vec3 w=abs(vNq); w*=w; w*=w; w/=w.x+w.y+w.z+1e-5; return texture2D(uCio,vQui.zy*vec2(1.,.42)*s)*w.x+texture2D(uCio,vQui.xz*vec2(1.,.6)*s)*w.y+texture2D(uCio,vQui.xy*vec2(1.,.42)*s)*w.z; }`)
       .replace('#include <color_fragment>', `#include <color_fragment>\nvec4 cio=cio3(${tipo === 1 ? '3.6' : '4.6'}); float largo=cio3(.55).a;
-        ${tipo === 0 ? 'float eP=smoothstep(.03,.14,vPelo.x); diffuseColor.rgb*=mix(.78+.5*cio.b,(.34+.22*cio.g),eP); diffuseColor.rgb*=1.-.35*vPelo.y*(1.-eP)*smoothstep(.2,-.6,sin(vQui.y*112.+9.*abs(vQui.x)));' : ''}
+        ${tipo === 0 ? 'float eP=smoothstep(.03,.14,vPelo.x); diffuseColor.rgb*=mix(.78+.5*cio.b,(.34+.22*cio.g),eP); diffuseColor.rgb*=1.-.20*vPelo.y*(1.-eP)*smoothstep(.1,-.8,sin(vQui.y*170.+9.*abs(vQui.x)+7.*cio.b));' : ''}
         ${tipo === 1 ? 'if(vPelo.x<.035) discard; float lun=cio.r*(.62+.55*largo); if(lun<vSu-.04) discard; diffuseColor.rgb*=(.38+1.02*smoothstep(0.,.9,vSu))*(.50+.98*cio.g)*(.76+.48*largo);' : ''}
         ${tipo === 2 ? 'diffuseColor.rgb*=(.45+.85*smoothstep(0.,.8,vSu));' : ''}
         ${tipo === 1 || tipo === 2 ? '{ float neve=uBrina*smoothstep(.45,.95,vNq.y)*smoothstep(.35,.95,vSu)*smoothstep(.42,.62,largo); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.84,.89,.95),neve*' + (tipo === 2 ? '.30' : '.85') + '); }' : ''}`)
