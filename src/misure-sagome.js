@@ -3,7 +3,7 @@
 // coordinate dei piedi, le piastre, i guanti o le punte dei bastoncini.
 import { MeshDepthMaterial, Vector3 } from 'three'
 import { sarto as F, officina as O, panniPista, formaSciSagoma } from './folla.js'
-import { ANNI_PISTA } from './visi-bambini.js'
+import { ANNI_PISTA } from './anni-bambini.js'
 import { vesti } from './persone-guardaroba.js'
 import { sceltaGente } from './attrezzi-gente.js'
 import { formaSci } from './attrezzi-grafiche.js'
