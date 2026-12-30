@@ -41,6 +41,10 @@ const canederlo = (R, dove, seme) => {
 }
 /** Un anellino d'erba cipollina. */
 const erba = (dove, gira, k = 1) => poni(materia(tornio([[0.0009, -0.0018], [0.0013, -0.0018], [0.0013, 0.0018], [0.0009, 0.0018]], { lati: 9, duro: true }), (x, y) => (Math.abs(y) > 0.0016 ? lin('#7f9f4c') : lin('#2f6424')), { ruvido: 0.32 }), dove, gira, [k, k, k])
+/** Due cucchiaiate per ogni pezzo nella ciotola. */
+const cucchiaiate = (L, pezzo) => L.flatMap(([R, c], i) => [0, 1].map((q) => ({ modo: 'cucchiaio', punto: [c[0] + R * (0.45 - 0.9 * q), c[1] + R * 0.35, c[2] + R * 0.2], verso: [0.55, 0.78, 0.3], da: (i + q / 2) / 3, a: (i + (q + 1) / 2) / 3, pezzo })))
+/** I tre pezzi di carne: raggio, centro, seme. */
+const SPEZZATINO = [[0.0245, [0.028, 0.0515, 0.013], 4], [0.0255, [-0.026, 0.0515, 0.01], 1], [0.024, [0.0015, 0.052, -0.0325], 7]]
 /** Dove stanno i tre canederli nella ciotola: centro e raggio (locanda.js usa gli stessi centri). */
 const TRE = [[0.027, [0.028, 0.0545, 0.013], 4], [0.0275, [-0.026, 0.0545, 0.01], 1], [0.0265, [0.0015, 0.055, -0.0325], 7]]
 /** Una fetta di speck arricciata: bordo scuro di fumo, magro rosso e vene bianche. */
@@ -100,11 +104,12 @@ const FATTI = {
     p: [ciotola(true), ...Array.from({ length: 26 }, (_, i) => { const a = caso(i * 3 + v) * TAU, r = 0.012 + 0.034 * Math.sqrt(caso(i * 7 + v)), l = 0.0016 + 0.0026 * caso(i * 5), y = 0.0125 + 0.0095 * (r / 0.052) ** 1.6; return dadino(l, i % 5 === 0 ? '#a83a34' : i % 5 === 1 ? '#4f8f33' : i % 2 ? '#dcae68' : '#b98343', [Math.cos(a) * r, y + l * 0.3, Math.sin(a) * r], [i, i * 2, i * 3], [1.2, 0.7, 1], { ruvido: 0.22 }) })],
     l: [materia(tornio([[0.0005, 0.0128], [0.0515, 0.0224], [0.0684, 0.0412], [0.0762, 0.06], [0.0005, 0.06]], { lati: 48, giri: 8 }), '#b4701c', { ruvido: 0.05 })], liquido: { y0: 0.0135, y1: 0.0458, r: 0.0708, sopra: '#dfae62', che: 7, scende: 0.034, seme: v * 3.7 }, cala: 0.8,
     g: Array.from({ length: 30 }, (_, i) => { const a = caso(i + v * 31) * TAU, r = 0.066 * Math.sqrt(caso(i * 5 + v * 17)), x = Math.cos(a) * r, z = Math.sin(a) * r; return TRE.some(([R, c]) => Math.hypot(x - c[0], z - c[2]) < R + 0.0012) ? null : erba([x, 0.0462, z], [1.45, i, 0.2]) }).filter(Boolean),
-    prese: TRE.flatMap(([R, c], i) => [0, 1].map((q) => ({ modo: 'cucchiaio', punto: [c[0] + R * (0.45 - 0.9 * q), c[1] + R * 0.35, c[2] + R * 0.2], verso: [0.55, 0.78, 0.3], da: (i + q / 2) / 3, a: (i + (q + 1) / 2) / 3, pezzo: 'boccone' }))),
+    prese: cucchiaiate(TRE, 'boccone'),
   }),
   // tre pezzi grossi di carne nel sugo scuro, polenta, ginepro e timo
   selvaggina: () => ({
-    t: [[0.0245, [0.028, 0.0515, 0.013], 4], [0.0255, [-0.026, 0.0515, 0.01], 1], [0.024, [0.0015, 0.052, -0.0325], 7]].map(([R, c, s]) => ({ g: poni(materia(pallina((x, y, z) => R * (1 / Math.max(Math.abs(x) * 0.98, Math.abs(y) * 1.16, Math.abs(z)) ** 0.55) * (0.93 + 0.2 * (nuvole(x * 2.4 + s, y * 2.4, z * 2.4, 3) - 0.5)), 72, 46), (x, y, z) => { const f = nuvole(x * 60 + s, y * 420, z * 60, 3), m = nuvole(x * 90, y * 90 + s, z * 90, 3); return mescola(mescola(lin('#2f150c'), lin('#6e3820'), f * 1.1), lin('#93562f'), liscia(0.56, 0.78, m) * 0.6) }, { ruvido: 0.26 }), c, [0.2 * s, s, 0.1]), asse: [0.86, 0.34, 0.38], da: c[0] * 0.86 + c[1] * 0.34 + c[2] * 0.38 + 0.034, a: c[0] * 0.86 + c[1] * 0.34 + c[2] * 0.38 - 0.035, che: 8, dentro: '#6b473b' })),
+    prese: cucchiaiate(SPEZZATINO, 'bocconeCarne'),
+    t: SPEZZATINO.map(([R, c, s]) => ({ g: poni(materia(pallina((x, y, z) => R * (1 / Math.max(Math.abs(x) * 0.98, Math.abs(y) * 1.16, Math.abs(z)) ** 0.55) * (0.93 + 0.2 * (nuvole(x * 2.4 + s, y * 2.4, z * 2.4, 3) - 0.5)), 72, 46), (x, y, z) => { const f = nuvole(x * 60 + s, y * 420, z * 60, 3), m = nuvole(x * 90, y * 90 + s, z * 90, 3); return mescola(mescola(lin('#2f150c'), lin('#6e3820'), f * 1.1), lin('#93562f'), liscia(0.56, 0.78, m) * 0.6) }, { ruvido: 0.26 }), c, [0.2 * s, s, 0.1]), asse: [0.86, 0.34, 0.38], da: c[0] * 0.86 + c[1] * 0.34 + c[2] * 0.38 + 0.034, a: c[0] * 0.86 + c[1] * 0.34 + c[2] * 0.38 - 0.035, che: 8, dentro: '#6b473b' })),
     p: [ciotola(), materia(tornio([[0.0725, 0.0468], [0.0715, 0.0458], [0.0005, 0.0455]], { lati: 56, duro: true }), '#3a180b', { ruvido: 0.09 }),
       poni(materia(pallina((x, y, z) => 0.024 * (1 + 0.14 * (nuvole(x * 4, y * 4, z * 4, 3) - 0.5)), 50, 30), (x, y, z) => mescola(lin('#dfa52c'), lin('#f7d368'), nuvole(x * 210, y * 210, z * 210, 3) * 1.2), { ruvido: 0.5 }), [-0.043, 0.0475, -0.032], [0, 0.6, 0], [1, 0.5, 0.86]),
       ...Array.from({ length: 9 }, (_, i) => { const a = caso(i * 3) * TAU, r = 0.045 + 0.02 * caso(i * 7); return materia(pallina(0.0032 + 0.0006 * caso(i), 16, 10), '#231a2c', { ruvido: 0.35 }).translate(Math.cos(a) * r, 0.0472, Math.sin(a) * r) }),
@@ -160,6 +165,7 @@ const FATTI = {
   piatto: () => ({ p: [piatto()] }),
   ciotola: () => ({ p: [ciotola(), materia(tornio([[0.0485, 0.0232], [0.047, 0.0226], [0.0005, 0.0222]], { lati: 48, duro: true }), '#b56a12', { ruvido: 0.05 }), poni(cucchiaio(), [0.028, 0.056, 0.012], [0.62, -1.9, 0])] }),
   asse: () => ({ p: [tagliereLegno(), ...Array.from({ length: 26 }, (_, i) => materia(pallina((x, y, z) => 0.0022 * (0.6 + 0.8 * caso(i)) * (1 + 0.5 * (rumore(x * 3 + i, y * 3, z * 3) - 0.5)), 8, 6), i % 3 ? '#9a6431' : '#6b3c18', { ruvido: 0.9 }).translate((caso(i) - 0.5) * 0.19, 0.0195, (caso(i * 3) - 0.5) * 0.11))] }),
+  bocconeCarne: () => ({ p: [cucchiaio()], b: [materia(pallina((x, y, z) => 0.0128 * (1 / Math.max(Math.abs(x), Math.abs(y) * 1.2, Math.abs(z)) ** 0.5) * (0.92 + 0.22 * (nuvole(x * 3, y * 3, z * 3, 3) - 0.5)), 36, 24), (x, y, z) => mescola(lin('#3a1c11'), lin('#7a4a34'), nuvole(x * 90, y * 460, z * 90, 3) * 1.15), { ruvido: 0.3 }).translate(0, 0.009, 0.062)] }),
   boccone: () => ({ p: [cucchiaio()], b: [materia(pallina((x, y, z) => 0.0145 * (1 + 0.2 * (nuvole(x * 3, y * 3, z * 3, 3) - 0.5)), 36, 24), (x, y, z) => mescola(lin('#b87a34'), lin('#f1d08f'), nuvole(x * 160, y * 160, z * 160, 3) * 1.2), { tipo: 'pasta', ruvido: 0.45 }).translate(0, 0.009, 0.062)] }),
   forchetta: () => ({ p: [forchetta()], b: [materia(pallina((x, y, z) => 0.0125 * (1 + 0.3 * (nuvole(x * 3 + 4, y * 3, z * 3, 3) - 0.5)) * (Math.abs(y) > 0.6 ? 0.82 : 1), 32, 22), (x, y, z) => (nuvole(x * 200, y * 200, z * 200, 3) > 0.64 ? lin('#4a2412') : mescola(lin('#c98a3c'), lin('#f6dd9c'), nuvole(x * 130, y * 130, z * 130, 3) * 1.25)), { tipo: 'pasta', ruvido: 0.34 }).translate(0, 0.0065, 0.071)] }),
   /** Una fetta di speck da sola, con l'origine nel mezzo: quella che si prende con le dita. */

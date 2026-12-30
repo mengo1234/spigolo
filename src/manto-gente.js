@@ -22,8 +22,7 @@ void imbianca(vec3 n, inout vec3 t) { float q = texelFetch(ossaT, ivec2(221, int
 /** Rumore pieno, in tre dimensioni: sulla stoffa in piedi non fa righe. */
 export const GRUMI = /* glsl */`
 float cas3(vec3 p) { p = fract(p * vec3(.1031, .1030, .0973)); p += dot(p, p.yxz + 33.33); return fract((p.x + p.y) * p.z); }
-float grumi(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); vec2 e = vec2(0., 1.);
-  return mix(mix(mix(cas3(i), cas3(i + e.yxx), f.x), mix(cas3(i + e.xyx), cas3(i + e.yyx), f.x), f.y), mix(mix(cas3(i + e.xxy), cas3(i + e.yxy), f.x), mix(cas3(i + e.xyy), cas3(i + e.yyy), f.x), f.y), f.z); }
+float grumi(vec3 p) { return rumore3(p); } // tabelle-rumore.js
 // i fiocchi: uno per cubetto, tondo, di misura diversa
 float fiocco(vec3 p, float quanti) { vec3 i = floor(p), f = fract(p) - .5; float c = cas3(i + 7.); vec3 o = (vec3(cas3(i + 11.), cas3(i + 23.), cas3(i + 37.)) - .5) * .5; return c < quanti ? smoothstep(.12 + .26 * c / max(quanti, .01), .06, length(f - o)) : 0.; }`
 /** Nel colore, dopo tutto il resto. */

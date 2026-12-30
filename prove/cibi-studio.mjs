@@ -3,7 +3,7 @@ import puppeteer from 'puppeteer-core'
 import { createServer } from 'vite'
 import { mkdirSync, writeFileSync } from 'node:fs'
 const E = process.env, dir = `${E.USCITE ?? 'prove/uscite'}/cibi-studio`, chiesti = process.argv.slice(2), t0 = Date.now(), errori = []; mkdirSync(dir, { recursive: true })
-const TUTTI = ['canederli', 'selvaggina', 'pacco', 'tagliere', 'strudel', 'panino', 'stecca', 'barretta', 'fetta', 'boccone', 'forchetta', 'terrazza', 'bombardino', 'cioccolata', 'brule', 'te', 'grappa', 'birra', 'thermos', 'ciotola', 'asse', 'piatto'], SI_MANGIA = ['selvaggina', 'strudel', 'tagliere', 'panino', 'stecca', 'barretta', 'canederli']
+const TUTTI = ['canederli', 'selvaggina', 'pacco', 'tagliere', 'strudel', 'panino', 'stecca', 'barretta', 'fetta', 'boccone', 'bocconeCarne', 'forchetta', 'terrazza', 'bombardino', 'cioccolata', 'brule', 'te', 'grappa', 'birra', 'thermos', 'ciotola', 'asse', 'piatto'], SI_MANGIA = ['selvaggina', 'strudel', 'tagliere', 'panino', 'stecca', 'barretta', 'canederli']
 const porta = +(E.PORTA_STUDIO ?? 5476), server = await createServer({ server: { port: porta, strictPort: true, host: '127.0.0.1', fs: { strict: false }, hmr: false, watch: null }, logLevel: 'error' }); await server.listen()
 const b = await puppeteer.launch({ executablePath: E.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 240000, args: ['--no-sandbox', '--use-angle=' + (E.ANGOLO ?? 'd3d11'), '--ignore-gpu-blocklist'] })
 try {
