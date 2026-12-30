@@ -18,7 +18,7 @@ export function ricamo(B,C,d,z,su) {
   }
   // Il bordo è preso sotto il cordoncino. La pezza si gonfia appena
   // al centro e segue la curvatura dei due pannelli davanti.
-  B.con('#ffffff','corda')
+  B.con('#ffffff','corda',0,{tre:[C.terzo,C.secondo,C.secondo]})
   B.griglia(nx,ny,(u,v)=>punto(u,v,.0011+.001*Math.sin(u*Math.PI)*Math.sin(v*Math.PI)),{
     zona:z, stampa:(u,v)=>{const [x,y]=pezza(u,v);return [1-x,1-y]},
     metri:[.06,.04]
