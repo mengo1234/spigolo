@@ -157,3 +157,5 @@ Tolte dal pelo le due luci proprie; corna di Vigil e Burga fuori dal crine, barb
 Pelo della tuta rifatto (c79e8340): immagine nuova a ciuffetti, radici distribuite uguali, niente chiazze nude. Camera dei dialoghi da vicino: ramo claude/spigolo-inquadrature, ddfe3990, prova `inquadrature-vicini`. Studio e numeri, non partita.
 
 Poi 686f87c2: il pelo della tuta si piega attorno alla mandibola di ogni maschera (prima attraversava la bocca di Vigil e Perchta e copriva il mento di Zottel). Costo non rimisurato.
+
+Tetti di triangoli della regia (4c3682b4): maschere sfoltite nei file, sagoma sola da 8 m, corpo di sole facce da 25 e da 60 m, ombra sempre leggera. Foto secche di passaggi e bocche su cinque maschere, studio e non partita. ms non misurati.
