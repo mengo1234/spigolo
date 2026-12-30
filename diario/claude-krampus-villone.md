@@ -18,3 +18,4 @@
 - Il lampadario è acceso anche di giorno: i cristalli hanno un segno loro e `uReLampa` scalda legno e oro lì attorno; di notte ci pensano i lumi.
 - `prove/krampus-lusso.mjs`: compone gli shader senza browser e li compila con `glslangValidator`, se c'è.
 - Il rotolo del tappeto affonda di tre centimetri nella neve. La neve disegnata (`tassello` in aperto.js, un punto ogni 1,25 m) sta da 0,1 a 1,2 cm sotto quella calcolata; oltre 118 m fino a 4,6 cm. Non servono margini «a occhio»: era quello a tenerlo sollevato. `prove/krampus-rotolo.mjs`.
+- La ringhiera di legno è sfondata apposta davanti alla portafinestra: da 15 e 25 m, dal basso, la faccia del re deve vedersi tutta. `prove/krampus-re.mjs` conta i punti coperti (zero).
