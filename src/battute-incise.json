@@ -41590,6 +41590,671 @@
     5.92958,
     0.97962
    ]
+  ],
+  "banco-0/Questa è andata. Buttala, dai.": [
+   [
+    "dialoghi26-banco-0-0",
+    0.0,
+    1.89033
+   ]
+  ],
+  "banco-0/Senti che odore. No, grazie.": [
+   [
+    "dialoghi26-banco-0-0",
+    1.95033,
+    1.87037
+   ]
+  ],
+  "banco-0/Per oggi sono pieno. Torna domani.": [
+   [
+    "dialoghi26-banco-0-0",
+    3.88071,
+    2.27408
+   ]
+  ],
+  "banco-0/Ho la cella piena, provaci in un altro rifugio.": [
+   [
+    "dialoghi26-banco-0-0",
+    6.21479,
+    2.92008
+   ]
+  ],
+  "banco-0/Questa da noi non la mangia nessuno.": [
+   [
+    "dialoghi26-banco-0-0",
+    9.19487,
+    1.96292
+   ]
+  ],
+  "banco-0/Ma cosa le hai fatto? Ci esce giusto un ragù.": [
+   [
+    "dialoghi26-banco-0-0",
+    11.21779,
+    2.64312
+   ]
+  ],
+  "banco-0/È tutta rovinata. Te la pago poco.": [
+   [
+    "dialoghi26-banco-0-0",
+    13.92092,
+    2.44217
+   ]
+  ],
+  "banco-0/Ha già preso un po’ d’aria. La faccio in umido.": [
+   [
+    "dialoghi26-banco-0-0",
+    16.42308,
+    2.77742
+   ]
+  ],
+  "banco-0/Un’ora fa valeva di più, lo sai?": [
+   [
+    "dialoghi26-banco-0-0",
+    19.2605,
+    1.76908
+   ]
+  ],
+  "banco-0/Bella carne. La metto subito al fresco.": [
+   [
+    "dialoghi26-banco-0-1",
+    0.0,
+    2.93737
+   ]
+  ],
+  "banco-0/Va bene, la prendo. Da dove viene non te lo chiedo.": [
+   [
+    "dialoghi26-banco-0-1",
+    2.99737,
+    2.56942
+   ]
+  ],
+  "banco-0/Carne di cervo! È quella che mi chiedono tutti.": [
+   [
+    "dialoghi26-banco-0-1",
+    5.62679,
+    2.58625
+   ]
+  ],
+  "banco-0/Bella. Con la carne di stambecco stasera faccio festa.": [
+   [
+    "dialoghi26-banco-0-1",
+    8.27304,
+    3.21154
+   ]
+  ],
+  "banco-0/Carne di camoscio! È quella che mi chiedono tutti.": [
+   [
+    "dialoghi26-banco-0-1",
+    11.54458,
+    2.49996
+   ]
+  ],
+  "banco-0/Bella. Con la carne di capriolo stasera faccio festa.": [
+   [
+    "dialoghi26-banco-0-1",
+    14.10454,
+    3.93808
+   ]
+  ],
+  "banco-0/Carne di marmotta! È quella che mi chiedono tutti.": [
+   [
+    "dialoghi26-banco-0-1",
+    18.10262,
+    2.69221
+   ]
+  ],
+  "banco-0/Bella. Con la carne di lepre stasera faccio festa.": [
+   [
+    "dialoghi26-banco-0-1",
+    20.85483,
+    3.01733
+   ]
+  ],
+  "banco-0/Carne di pernice! È quella che mi chiedono tutti.": [
+   [
+    "dialoghi26-banco-0-2",
+    0.0,
+    2.92846
+   ]
+  ],
+  "banco-0/Bella. Con la carne di forcello stasera faccio festa.": [
+   [
+    "dialoghi26-banco-0-2",
+    2.98846,
+    3.32246
+   ]
+  ],
+  "banco-1/Questa è andata. Buttala, dai.": [
+   [
+    "dialoghi26-banco-1-0",
+    0.0,
+    1.84483
+   ]
+  ],
+  "banco-1/Senti che odore. No, grazie.": [
+   [
+    "dialoghi26-banco-1-0",
+    1.90483,
+    1.72625
+   ]
+  ],
+  "banco-1/Per oggi sono pieno. Torna domani.": [
+   [
+    "dialoghi26-banco-1-0",
+    3.69108,
+    2.04992
+   ]
+  ],
+  "banco-1/Ho la cella piena, provaci in un altro rifugio.": [
+   [
+    "dialoghi26-banco-1-0",
+    5.801,
+    2.80779
+   ]
+  ],
+  "banco-1/Questa da noi non la mangia nessuno.": [
+   [
+    "dialoghi26-banco-1-0",
+    8.66879,
+    2.01671
+   ]
+  ],
+  "banco-1/Ma cosa le hai fatto? Ci esce giusto un ragù.": [
+   [
+    "dialoghi26-banco-1-0",
+    10.7455,
+    2.36592
+   ]
+  ],
+  "banco-1/È tutta rovinata. Te la pago poco.": [
+   [
+    "dialoghi26-banco-1-0",
+    13.17142,
+    2.12996
+   ]
+  ],
+  "banco-1/Ha già preso un po’ d’aria. La faccio in umido.": [
+   [
+    "dialoghi26-banco-1-0",
+    15.36138,
+    2.46913
+   ]
+  ],
+  "banco-1/Un’ora fa valeva di più, lo sai?": [
+   [
+    "dialoghi26-banco-1-0",
+    17.8905,
+    1.44762
+   ]
+  ],
+  "banco-1/Bella carne. La metto subito al fresco.": [
+   [
+    "dialoghi26-banco-1-0",
+    19.39813,
+    2.23133
+   ]
+  ],
+  "banco-1/Va bene, la prendo. Da dove viene non te lo chiedo.": [
+   [
+    "dialoghi26-banco-1-1",
+    0.0,
+    2.56642
+   ]
+  ],
+  "banco-1/Carne di cervo! È quella che mi chiedono tutti.": [
+   [
+    "dialoghi26-banco-1-1",
+    2.62642,
+    2.48821
+   ]
+  ],
+  "banco-1/Bella. Con la carne di stambecco stasera faccio festa.": [
+   [
+    "dialoghi26-banco-1-1",
+    5.17462,
+    3.14908
+   ]
+  ],
+  "banco-1/Carne di camoscio! È quella che mi chiedono tutti.": [
+   [
+    "dialoghi26-banco-1-1",
+    8.38371,
+    2.43783
+   ]
+  ],
+  "banco-1/Bella. Con la carne di capriolo stasera faccio festa.": [
+   [
+    "dialoghi26-banco-1-1",
+    10.88154,
+    3.05388
+   ]
+  ],
+  "banco-1/Carne di marmotta! È quella che mi chiedono tutti.": [
+   [
+    "dialoghi26-banco-1-1",
+    13.99542,
+    2.65462
+   ]
+  ],
+  "banco-1/Bella. Con la carne di lepre stasera faccio festa.": [
+   [
+    "dialoghi26-banco-1-1",
+    16.71004,
+    2.79846
+   ]
+  ],
+  "banco-1/Carne di pernice! È quella che mi chiedono tutti.": [
+   [
+    "dialoghi26-banco-1-1",
+    19.5685,
+    2.49858
+   ]
+  ],
+  "banco-1/Bella. Con la carne di forcello stasera faccio festa.": [
+   [
+    "dialoghi26-banco-1-2",
+    0.0,
+    2.95904
+   ]
+  ],
+  "banco-2/Questa è andata. Buttala, dai.": [
+   [
+    "dialoghi26-banco-2-0",
+    0.0,
+    1.82896
+   ]
+  ],
+  "banco-2/Senti che odore. No, grazie.": [
+   [
+    "dialoghi26-banco-2-0",
+    1.88896,
+    1.804
+   ]
+  ],
+  "banco-2/Per oggi sono pieno. Torna domani.": [
+   [
+    "dialoghi26-banco-2-0",
+    3.75296,
+    2.32046
+   ]
+  ],
+  "banco-2/Ho la cella piena, provaci in un altro rifugio.": [
+   [
+    "dialoghi26-banco-2-0",
+    6.13342,
+    2.65287
+   ]
+  ],
+  "banco-2/Questa da noi non la mangia nessuno.": [
+   [
+    "dialoghi26-banco-2-0",
+    8.84629,
+    1.92775
+   ]
+  ],
+  "banco-2/Ma cosa le hai fatto? Ci esce giusto un ragù.": [
+   [
+    "dialoghi26-banco-2-0",
+    10.83404,
+    2.30238
+   ]
+  ],
+  "banco-2/È tutta rovinata. Te la pago poco.": [
+   [
+    "dialoghi26-banco-2-0",
+    13.19642,
+    2.11004
+   ]
+  ],
+  "banco-2/Ha già preso un po’ d’aria. La faccio in umido.": [
+   [
+    "dialoghi26-banco-2-0",
+    15.36646,
+    2.61996
+   ]
+  ],
+  "banco-2/Un’ora fa valeva di più, lo sai?": [
+   [
+    "dialoghi26-banco-2-0",
+    18.04642,
+    1.53829
+   ]
+  ],
+  "banco-2/Bella carne. La metto subito al fresco.": [
+   [
+    "dialoghi26-banco-2-0",
+    19.64471,
+    2.06121
+   ]
+  ],
+  "banco-2/Va bene, la prendo. Da dove viene non te lo chiedo.": [
+   [
+    "dialoghi26-banco-2-1",
+    0.0,
+    2.5895
+   ]
+  ],
+  "banco-2/Carne di cervo! È quella che mi chiedono tutti.": [
+   [
+    "dialoghi26-banco-2-1",
+    2.6495,
+    2.50471
+   ]
+  ],
+  "banco-2/Bella. Con la carne di stambecco stasera faccio festa.": [
+   [
+    "dialoghi26-banco-2-1",
+    5.21421,
+    2.95388
+   ]
+  ],
+  "banco-2/Carne di camoscio! È quella che mi chiedono tutti.": [
+   [
+    "dialoghi26-banco-2-1",
+    8.22808,
+    2.74025
+   ]
+  ],
+  "banco-2/Bella. Con la carne di capriolo stasera faccio festa.": [
+   [
+    "dialoghi26-banco-2-1",
+    11.02833,
+    2.89533
+   ]
+  ],
+  "banco-2/Carne di marmotta! È quella che mi chiedono tutti.": [
+   [
+    "dialoghi26-banco-2-1",
+    13.98367,
+    2.71937
+   ]
+  ],
+  "banco-2/Bella. Con la carne di lepre stasera faccio festa.": [
+   [
+    "dialoghi26-banco-2-1",
+    16.76304,
+    2.81417
+   ]
+  ],
+  "banco-2/Carne di pernice! È quella che mi chiedono tutti.": [
+   [
+    "dialoghi26-banco-2-1",
+    19.63721,
+    2.71013
+   ]
+  ],
+  "banco-2/Bella. Con la carne di forcello stasera faccio festa.": [
+   [
+    "dialoghi26-banco-2-2",
+    0.0,
+    2.9005
+   ]
+  ],
+  "banco-3/Questa è andata. Buttala, dai.": [
+   [
+    "dialoghi26-banco-3-0",
+    0.0,
+    1.79296
+   ]
+  ],
+  "banco-3/Senti che odore. No, grazie.": [
+   [
+    "dialoghi26-banco-3-0",
+    1.85296,
+    1.96408
+   ]
+  ],
+  "banco-3/Per oggi sono pieno. Torna domani.": [
+   [
+    "dialoghi26-banco-3-0",
+    3.87704,
+    2.50329
+   ]
+  ],
+  "banco-3/Ho la cella piena, provaci in un altro rifugio.": [
+   [
+    "dialoghi26-banco-3-0",
+    6.44033,
+    3.14833
+   ]
+  ],
+  "banco-3/Questa da noi non la mangia nessuno.": [
+   [
+    "dialoghi26-banco-3-0",
+    9.64867,
+    2.126
+   ]
+  ],
+  "banco-3/Ma cosa le hai fatto? Ci esce giusto un ragù.": [
+   [
+    "dialoghi26-banco-3-0",
+    11.83467,
+    2.58146
+   ]
+  ],
+  "banco-3/È tutta rovinata. Te la pago poco.": [
+   [
+    "dialoghi26-banco-3-0",
+    14.47612,
+    2.32996
+   ]
+  ],
+  "banco-3/Ha già preso un po’ d’aria. La faccio in umido.": [
+   [
+    "dialoghi26-banco-3-0",
+    16.86608,
+    2.85513
+   ]
+  ],
+  "banco-3/Un’ora fa valeva di più, lo sai?": [
+   [
+    "dialoghi26-banco-3-0",
+    19.78121,
+    1.67687
+   ]
+  ],
+  "banco-3/Bella carne. La metto subito al fresco.": [
+   [
+    "dialoghi26-banco-3-0",
+    21.51808,
+    2.45321
+   ]
+  ],
+  "banco-3/Va bene, la prendo. Da dove viene non te lo chiedo.": [
+   [
+    "dialoghi26-banco-3-1",
+    0.0,
+    2.78746
+   ]
+  ],
+  "banco-3/Carne di cervo! È quella che mi chiedono tutti.": [
+   [
+    "dialoghi26-banco-3-1",
+    2.84746,
+    2.67333
+   ]
+  ],
+  "banco-3/Bella. Con la carne di stambecco stasera faccio festa.": [
+   [
+    "dialoghi26-banco-3-1",
+    5.58079,
+    3.28129
+   ]
+  ],
+  "banco-3/Carne di camoscio! È quella che mi chiedono tutti.": [
+   [
+    "dialoghi26-banco-3-1",
+    8.92208,
+    2.90283
+   ]
+  ],
+  "banco-3/Bella. Con la carne di capriolo stasera faccio festa.": [
+   [
+    "dialoghi26-banco-3-1",
+    11.88492,
+    3.43617
+   ]
+  ],
+  "banco-3/Carne di marmotta! È quella che mi chiedono tutti.": [
+   [
+    "dialoghi26-banco-3-1",
+    15.38108,
+    2.76558
+   ]
+  ],
+  "banco-3/Bella. Con la carne di lepre stasera faccio festa.": [
+   [
+    "dialoghi26-banco-3-1",
+    18.20667,
+    2.98604
+   ]
+  ],
+  "banco-3/Carne di pernice! È quella che mi chiedono tutti.": [
+   [
+    "dialoghi26-banco-3-1",
+    21.25271,
+    2.59083
+   ]
+  ],
+  "banco-3/Bella. Con la carne di forcello stasera faccio festa.": [
+   [
+    "dialoghi26-banco-3-2",
+    0.0,
+    3.15796
+   ]
+  ],
+  "banco-4/Questa è andata. Buttala, dai.": [
+   [
+    "dialoghi26-banco-4-0",
+    0.0,
+    1.64258
+   ]
+  ],
+  "banco-4/Senti che odore. No, grazie.": [
+   [
+    "dialoghi26-banco-4-0",
+    1.70258,
+    1.65167
+   ]
+  ],
+  "banco-4/Per oggi sono pieno. Torna domani.": [
+   [
+    "dialoghi26-banco-4-0",
+    3.41425,
+    2.07896
+   ]
+  ],
+  "banco-4/Ho la cella piena, provaci in un altro rifugio.": [
+   [
+    "dialoghi26-banco-4-0",
+    5.55321,
+    2.61037
+   ]
+  ],
+  "banco-4/Questa da noi non la mangia nessuno.": [
+   [
+    "dialoghi26-banco-4-0",
+    8.22358,
+    1.61013
+   ]
+  ],
+  "banco-4/Ma cosa le hai fatto? Ci esce giusto un ragù.": [
+   [
+    "dialoghi26-banco-4-0",
+    9.89371,
+    2.17271
+   ]
+  ],
+  "banco-4/È tutta rovinata. Te la pago poco.": [
+   [
+    "dialoghi26-banco-4-0",
+    12.12642,
+    2.0065
+   ]
+  ],
+  "banco-4/Ha già preso un po’ d’aria. La faccio in umido.": [
+   [
+    "dialoghi26-banco-4-0",
+    14.19292,
+    2.60017
+   ]
+  ],
+  "banco-4/Un’ora fa valeva di più, lo sai?": [
+   [
+    "dialoghi26-banco-4-0",
+    16.85308,
+    1.44287
+   ]
+  ],
+  "banco-4/Bella carne. La metto subito al fresco.": [
+   [
+    "dialoghi26-banco-4-0",
+    18.35596,
+    1.95875
+   ]
+  ],
+  "banco-4/Va bene, la prendo. Da dove viene non te lo chiedo.": [
+   [
+    "dialoghi26-banco-4-0",
+    20.37471,
+    2.43083
+   ]
+  ],
+  "banco-4/Carne di cervo! È quella che mi chiedono tutti.": [
+   [
+    "dialoghi26-banco-4-1",
+    0.0,
+    2.45421
+   ]
+  ],
+  "banco-4/Bella. Con la carne di stambecco stasera faccio festa.": [
+   [
+    "dialoghi26-banco-4-1",
+    2.51421,
+    2.931
+   ]
+  ],
+  "banco-4/Carne di camoscio! È quella che mi chiedono tutti.": [
+   [
+    "dialoghi26-banco-4-1",
+    5.50521,
+    2.39438
+   ]
+  ],
+  "banco-4/Bella. Con la carne di capriolo stasera faccio festa.": [
+   [
+    "dialoghi26-banco-4-1",
+    7.95958,
+    2.94658
+   ]
+  ],
+  "banco-4/Carne di marmotta! È quella che mi chiedono tutti.": [
+   [
+    "dialoghi26-banco-4-1",
+    10.96617,
+    2.43783
+   ]
+  ],
+  "banco-4/Bella. Con la carne di lepre stasera faccio festa.": [
+   [
+    "dialoghi26-banco-4-1",
+    13.464,
+    2.68929
+   ]
+  ],
+  "banco-4/Carne di pernice! È quella che mi chiedono tutti.": [
+   [
+    "dialoghi26-banco-4-1",
+    16.21329,
+    2.48792
+   ]
+  ],
+  "banco-4/Bella. Con la carne di forcello stasera faccio festa.": [
+   [
+    "dialoghi26-banco-4-1",
+    18.76121,
+    2.9545
+   ]
   ]
  },
  "coppie": {
