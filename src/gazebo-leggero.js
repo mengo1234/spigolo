@@ -20,6 +20,6 @@ const V = new THREE.Vector3(), INV = new THREE.Matrix4()
 export function legaDistanza(o) {
   const metti = (k) => { const G = o.geometry.userData.gradini; if (G) o.geometry.setDrawRange(...G[k]) }
   o.onBeforeRender = (r, s, c) => { const g = o.geometry; if (!g.userData.gradini) return; if (!g.boundingBox) g.computeBoundingBox(); const d = c.isPerspectiveCamera ? 0.8 * g.boundingBox.distanceToPoint(V.setFromMatrixPosition(c.matrixWorld).applyMatrix4(INV.copy(o.matrixWorld).invert())) : 1; metti(gradino(2 * d / (c.projectionMatrix.elements[5] * r.domElement.height))) }
-  o.onBeforeShadow = (r, q, c, luce) => metti(gradino(2 / (luce.projectionMatrix.elements[5] * (r.getRenderTarget()?.height ?? 2048))))
+  o.onBeforeShadow = (r, q, c, luce) => { const k = gradino(2 / (luce.projectionMatrix.elements[5] * (r.getRenderTarget()?.height ?? 2048))); metti(k === 3 ? 4 : k) }
   o.onAfterRender = o.onAfterShadow = () => metti(0)
 }
