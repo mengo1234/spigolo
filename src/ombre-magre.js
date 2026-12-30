@@ -58,6 +58,6 @@ export class OmbreMagre {
     if (!tutti.length || tutti.length > n * 0.75) return // non vale la pena
     const magro = this.carica(g.attributes.position.count > 65535 ? new Uint32Array(tutti) : new Uint16Array(tutti)); this.risparmio += (n - tutti.length) / 3
     this.fatte.set(g, { magro, pezzi, versione, indice: g.index, quanti })
-    const via = () => { g.removeEventListener('dispose', via); this.fatte.delete(g); this.r.getContext().deleteBuffer(magro.buffer) }; g.addEventListener('dispose', via)
+    const via = () => { if (g.userData.scende) return /* scende dalla scheda per un po' (magazzino.js): torna uguale */; g.removeEventListener('dispose', via); this.fatte.delete(g); this.r.getContext().deleteBuffer(magro.buffer) }; g.addEventListener('dispose', via)
   }
 }
