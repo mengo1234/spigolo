@@ -107,7 +107,7 @@ export function* radiciFini(N, nome, testa, seme, maglia, sullaPelle, peli, atta
     if(z<-.033) {
       if(r<.65 && d>-.003)nuca.push(q)
     } else if(a>55 && y<1.709) {
-      if(d>-.003 && (casco?y<1.691:true))tempia.push(q)
+      if(d>-.003 && (casco?y<1.691:!raccolti||y>1.698))tempia.push(q)
     } else if(!casco&&!corona && a<58 && d>-.006 && r<.82)fronte.push(q)
   }
   // Limite per zona, distribuendo comunque i fili su entrambi i lati.

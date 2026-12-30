@@ -48,8 +48,8 @@ function* raccolta(N, liv, c, seme, T, solo = () => true, quante = 1, morbido = 
 /** Una sola ciocca libera davanti all'orecchio, da una parte e non a tutte: fitta e intera. Più ciuffetti radi sembravano fili sospesi nell'aria. */
 function* tempie(N, c, seme, solo, morbido) {
   if (!morbido && seme % 3) return; const s = lato(seme), j = seme * 20, p = sulCranio([s * .08, 1.708 + .010 * caso(j, 1), .050 + .008 * caso(j, 2)], c); if (!solo(p)) return; yield
-  const [pt, no] = pettina(p, morbido ? .085 + .030 * caso(j, 3) : .050 + .015 * caso(j, 3), 10, (q, t) => [s * (.16 - .20 * t), -1, .10 - .45 * t + .25 * Math.sin(t * 5 + j)], (t) => .0025 + .0045 * Math.sin(Math.min(1, t * 1.4) * PI / 2), c, 1)
-  for (let f = 0; f < 34; f++) { const a = caso(j * 7 + f, 61) - .5, b = caso(j * 7 + f, 62) - .5, n = 7 + (caso(j * 7 + f, 63) * 4 | 0); N.ciocca(pt.slice(0, n).map((q, k) => [q[0] + a * .0030, q[1], q[2] + b * .0085 * mis(1, .35, k / 9)]), no.slice(0, n), (t) => .00075 * (1 - .7 * t * t), { seme: 8 + (f * 3 + j) % 8, molle: 5, tinta: f % 5 === 1 ? 3 : 0 }) }
+  const [pt, no] = pettina(p, morbido ? .085 + .030 * caso(j, 3) : .050 + .015 * caso(j, 3), 10, (q, t) => [s * (.16 - .20 * t), -1, .10 - .45 * t + .25 * Math.sin(t * 5 + j)], (t) => .0025 + .0095 * Math.sin(Math.min(1, t * 2) * PI / 2) /* le guance cucite sono più larghe del cranio: più bassa ci affondava a pezzi */, c, 1)
+  for (let f = 0; f < 70; f++) { const a = caso(j * 7 + f, 61) - .5, b = caso(j * 7 + f, 62) - .5, n = 7 + (caso(j * 7 + f, 63) * 4 | 0); N.ciocca(pt.slice(0, n).map((q, k) => [q[0] + a * .0030, q[1], q[2] + b * .0085 * mis(1, .35, k / 9)]), no.slice(0, n), (t) => .00085 * (1 - .7 * t * t), { seme: 8 + (f * 3 + j) % 8, molle: 5, tinta: f % 5 === 1 ? 3 : 0 }) }
 }
 
 export const TAGLI_DONNE = {
@@ -79,10 +79,10 @@ export const TAGLI_DONNE = {
 }
 const RADI = ['ricci', 'coda', 'raccolti', 'trecce'], FATTI = new Map(), TENUTE = 24
 /** Il pezzo di un taglio a un livello, a fettine: come taglioPiano di capelli.js. */
-export function* taglioDonna(n, liv, testa = 'tu', seme = 0) {
-  const v = seme % 6, k = `${n}|${liv}|${testa}|${v}|${liv ? 1 : FOLTO.k}`; let z = FATTI.get(k)
+export function* taglioDonna(n, liv, testa = 'tu', seme = 0, bimba = false) {
+  const v = seme % 6, k = `${n}|${liv}|${testa}|${v}|${liv ? 1 : FOLTO.k}|${bimba ? 'b' : ''}`; let z = FATTI.get(k)
   if (!z) {
-    const N = new Nastri(); if (!liv) N.fine = { barba: false, folta: false, corto: false, lunghi: n === 'lunghi', seme: v, resto: 860 }
+    const N = new Nastri(); N.bimba = bimba; if (!liv) N.fine = { barba: false, folta: false, corto: false, lunghi: n === 'lunghi', seme: v, resto: 860 }
     if (!liv && FOLTO.k < 1 && RADI.includes(n)) N.rado = Math.pow(FOLTO.k, .6)
     yield* TAGLI_DONNE[n](N, liv, CRANI[testa], v, testa); N.fine = null; N.rado = 1
     if (!liv) { posaSuTesta(N.P, testa, CRANI[testa], MAGLIE[testa]); yield; yield* radiciFini(N, n, testa, v, MAGLIE[testa], sullaPelle, peli, attaccatura); liberaOrecchio(N.P, testa, n === 'lunghi' || n === 'caschetto' || n === 'ricci'); if (VESTE_ORECCHIO.includes(n)) yield* attornoOrecchio(N, n, testa, v, sullaPelle, peli) }
