@@ -47,17 +47,15 @@ export function semplici(z, dati, stretto = 1) { // stretto: quota dell'errore c
   brevi.set(z.i, q); return q
 }
 const FASCE = new WeakMap()
-/** Con la testa da vicino (visi-vicini.js) il viso cucito nel corpo non si disegna; nell'ombra resta. Torna falso se questo corpo non sa farlo. */
-export function senzaViso(g, si) { const f = FASCE.get(g); if (!f || !f[0][3]) return false; f.senza = si; const k = Math.max(0, f.findIndex((q) => q[0] === g.drawRange.start)); g.setDrawRange(f[k][0], si ? f[k][3] : f[k][1]); return true }
 /** f: [[da, quanti indici, millimetri], …], la prima è quella piena. Non sta in userData: chi copia la geometria per tagliarla non se la porta dietro. */
-export function conFasce(g, f) { if (f?.length > 1 || f?.[0]?.[3]) { FASCE.set(g, f); g.setDrawRange(f[0][0], f[0][1]) } return g }
+export function conFasce(g, f) { if (f?.length > 1) { FASCE.set(g, f); g.setDrawRange(f[0][0], f[0][1]) } return g }
 export const fasceDi = (g) => FASCE.get(g)
 /** Gli indici del corpo pieno, qualunque fascia si stia disegnando. */
 export const indici = (g) => { const f = FASCE.get(g); return f ? g.index.array.subarray(f[0][0], f[0][0] + f[0][1]) : g.index.array }
 /** perMetro: quanti punti dello schermo fa un metro a quella distanza. */
 export function fascia(g, perMetro) {
   const f = FASCE.get(g); if (!f) return; let k = 0; if (!VISTA.piene) for (let i = 1; i < f.length; i++) if (f[i][2] / 1000 * perMetro < QUARTO * (g.drawRange.start >= f[i][0] ? 1 : 0.92)) k = i // per tornare al pieno aspetta un filo: sul confine non fa avanti e indietro
-  const n = f.senza ? f[k][3] : f[k][1]; if (g.drawRange.start !== f[k][0] || g.drawRange.count !== n) g.setDrawRange(f[k][0], n)
+  if (g.drawRange.start !== f[k][0]) g.setDrawRange(f[k][0], f[k][1])
 }
 /** Nell'ombra basta sempre l'ultimo elenco, che si usa solo qui (come distanza dichiara Infinity: fascia() non lo sceglie mai). Un punto della carta delle ombre vicine è largo più di due centimetri, l'errore è di cinque millimetri e lo scarto contro le macchie (normalBias) è di due centimetri. */
 export function ombraCorta(o) {

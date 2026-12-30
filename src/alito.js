@@ -2,7 +2,7 @@
 // vicino all'obiettivo, apposta: il fiato si guarda proprio da lì, quindi ha le sue. Una sola chiamata di disegno, e solo quando qualcuno respira vicino.
 import * as THREE from 'three'
 import { SCURO, ARIA_VIVA } from './spruzzi.js'
-import { LUCE, GLSL_ARIA } from './luce.js'
+import { LUCE } from './luce.js'
 const P = new THREE.Vector3(), Q = new THREE.Vector3(), N = 72, S = 8 // x y z · vx vy vz · età · seme
 export class Alito {
   constructor(scena) {
@@ -10,7 +10,7 @@ export class Alito {
     const g = this.g = new THREE.BufferGeometry(); this.p = new THREE.BufferAttribute(new Float32Array(N * 3), 3).setUsage(THREE.DynamicDrawUsage); this.a = new THREE.BufferAttribute(new Float32Array(N * 3), 3).setUsage(THREE.DynamicDrawUsage); g.setAttribute('position', this.p); g.setAttribute('dati', this.a); g.setDrawRange(0, 0)
     const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { uAlto: { value: 800 }, uScuro: SCURO, uLineare: LUCE.uLineare },
       vertexShader: 'attribute vec3 dati; uniform float uAlto; varying vec2 vD; void main(){ vec4 q=modelViewMatrix*vec4(position,1.); gl_Position=projectionMatrix*q; gl_PointSize=min(uAlto*.4,dati.x*projectionMatrix[1][1]*uAlto/max(.05,-q.z)); vD=dati.yz; }',
-      fragmentShader: GLSL_ARIA + 'uniform vec3 uScuro; varying vec2 vD; void main(){ vec2 p=gl_PointCoord*2.-1.; float r=dot(p,p); if(r>1.) discard; float c=cos(vD.y*6.28),s=sin(vD.y*6.28); vec2 q=mat2(c,s,-s,c)*p*2.6+vD.y*9.; float n=.5+.25*sin(q.x*2.1+1.7*sin(q.y*1.3))+.25*sin(q.y*2.7+1.3*sin(q.x*1.9)); float a=vD.x*(1.-r)*(1.-r)*(.35+.9*n); if(uLineare<.5) a=min(.75,a*1.9); if(a<.004) discard; gl_FragColor=vec4(ariaNeve(vec3(.90,.94,1.)*uScuro),a); }' })
+      fragmentShader: 'uniform vec3 uScuro; varying vec2 vD; void main(){ vec2 p=gl_PointCoord*2.-1.; float r=dot(p,p); if(r>1.) discard; float c=cos(vD.y*6.28),s=sin(vD.y*6.28); vec2 q=mat2(c,s,-s,c)*p*2.6+vD.y*9.; float n=.5+.25*sin(q.x*2.1+1.7*sin(q.y*1.3))+.25*sin(q.y*2.7+1.3*sin(q.x*1.9)); float a=vD.x*(1.-r)*(1.-r)*(.35+.9*n); if(uLineare<.5) a=min(.75,a*1.9); if(a<.004) discard; gl_FragColor=vec4(vec3(.90,.94,1.)*uScuro,a); }' })
     this.m = new THREE.Points(g, m); this.m.frustumCulled = false; this.m.renderOrder = 5; this.m.visible = false; this.m.name = 'alito'; scena.add(this.m)
     this.m.onBeforeRender = (r) => { const t = r.getRenderTarget(); m.uniforms.uAlto.value = t ? t.height : r.domElement.height }
   }

@@ -74,11 +74,13 @@ export class Posa {
   }
   /** Mano verso un punto (spazio della persona). lato 'L' | 'R'. gomito: direzione. */
   mano(lato, x, y, z, gx = lato === 'L' ? .5 : -.5, gy = -1, gz = -.45, quanto = 1) { const m = this.M[lato]; z += this._davanti(x, y, z); this._spalla(m, lato === 'L' ? 1 : -1, x, y, z, quanto); this.due(m.braccio, m.avambraccio, m.mano, x, y, z, gx, gy, gz, quanto) }
+  /** La superficie davanti del busto all'altezza y, senza seno né pancia: la stessa di _davanti. */
+  davantiA(y) { const a = INDICE.Spine2 * 3; ruota(T, 44, this.R, INDICE.Spine2 * 4, 0, 0, 1); return this.P[a + 2] + (T[46] < .5 ? 0 : T[45] / T[46] * (y - this.P[a + 1]) * -1) + .230 }
   /** Quanto portare avanti una mano che finirebbe dentro il petto o la pancia di chi la muove: le azioni sono scritte per un busto solo, le corporature sono tante. */
   _davanti(x, y, z) {
     const f = this.forma; if (f.nudo && !f.donna) return 0; const i = INDICE.Spine2, a = i * 3, dy = y - this.P[a + 1]; if (dy > .10 || dy < -.42) return 0; ruota(T, 44, this.R, i * 4, 0, 0, 1); if (T[46] < .5) return 0
     const d = f.bambino ? 0 : f.donna || 0, w = Math.max(0, 1 - Math.max(0, Math.abs(x - this.P[a]) - .11) / .10) * Math.min(1, (.10 - dy) / .06, (dy + .42) / .10), pe = d * (.030 + .055 * (f.petto ?? .5)) * Math.exp(-(((dy + .06) / .13) ** 2)), pa = f.bambino ? 0 : .075 * (f.pancia || 0) * Math.exp(-(((dy + .27) / .16) ** 2)) + .02 * Math.max(0, f.robusto || 0)
-    const z0 = this.P[a + 2] - T[45] / T[46] * -dy * -1 + .230 + pe + pa; return z < z0 + .05 && z > z0 - .24 ? (z0 + Math.max(0, z - z0 + .10) / 3 - z) * w : 0 // due mani una sull'altra restano una sull'altra
+    const z0 = this.P[a + 2] - T[45] / T[46] * -dy * -1 + .230 + pe + pa; if (!(z < z0 + .05 && z > z0 - .24)) return 0; const e = Math.min(1, (z - z0 + .24) / .11); return (z0 + Math.max(0, z - z0 + .10) / 3 - z) * w * e * e * (3 - 2 * e) /* da dietro ci si arriva piano: di colpo erano venti centimetri in un fotogramma */ // due mani una sull'altra restano una sull'altra
   }
   /** A braccio alzato clavicola e scapola salgono col braccio: senza, tutta l'alzata cadeva sul deltoide e l'ascella tirava il fianco. Aggiunge solo quello che manca, così chiamarla due volte non somma. */
   _spalla(m, s, x, y, z, quanto) {
@@ -111,12 +113,10 @@ export class Posa {
   /** Rotazione locale di un osso da tre angoli in gradi (piega x, giro y, lato z), senza sommarsi a quella di prima. */
   metti(osso, x, y, z) { const i = typeof osso === 'number' ? osso * 4 : INDICE[osso] * 4, k = Math.PI / 360, a = seno(x * k), b = coseno(x * k), c = seno(y * k), d = coseno(y * k), e = seno(z * k), f = coseno(z * k), q = this.q; q[i] = a * d * f + b * c * e; q[i + 1] = b * c * f - a * d * e; q[i + 2] = b * d * e - a * c * f; q[i + 3] = b * d * f + a * c * e }
   /** Il viso: tutto 0..1 tranne sguardo (gradi). */
-  cigliaSu = 0 // quanto alza i peli delle sopracciglia la testa da vicino, che ha l'arcata più alta (visi-vicini.js)
   viso({ bocca = 0, sorriso = 0, occhi = 0, stupore = 0, broncio = 0, sx = 0, sy = 0 }) {
-    { const e = this.faccia ??= new Float32Array(5); e[0] = bocca; e[1] = sorriso; e[2] = occhi; e[3] = stupore; e[4] = broncio; this.sguardoY = sy } // la legge la testa da vicino (visi-vicini.js)
     const q = this.q, I = INDICE, r = (o, x, y = 0, z = 0) => { const i = I[o] * 4; q[i] = q[i + 1] = q[i + 2] = 0; q[i + 3] = 1; this.gira(o, x, y, z) }; r('Mandibola', bocca * 21); const s = this.sposta ??= new Float32Array(NOSSA * 3); const m = (o, x, y, z) => { const i = I[o] * 3; s[i] = x; s[i + 1] = y; s[i + 2] = z }
     broncio = Math.min(1.7, broncio * this.tenero); const M = this.mimica, pena = Math.min(1, 1.4 * Math.min(broncio, stupore)), ira = Math.max(0, broncio - 1.6 * stupore); M[0] = sorriso * this.lieve; M[1] = sorriso * Math.min(1, bocca * 8) * this.lieve; M[2] = pena * this.lieve; M[3] = Math.min(1.3, ira) * this.lieve // broncio da solo: sopracciglia giù in mezzo. Con lo stupore: su in mezzo, è paura
-    for (const [l, k] of [['S', 1], ['D', -1]]) { r('Sopra' + l, 0, 0, k * (13 * ira - 17 * pena)); r('Palpebra' + l, occhi * 36 - stupore * 6 + 2 + sorriso * 2 + sy * .4); r('Occhio' + l, sy, sx); m('Sopra' + l, k * broncio * -.003, stupore * .0075 - broncio * .005 * (1 - pena) + sorriso * .0012 + this.cigliaSu, 0); m('Angolo' + l, -k * bocca * .003 * Math.max(0, 1 - sorriso), sorriso * .0008 - broncio * .0020, 0) } m('Labbro', 0, 0, 0)
+    for (const [l, k] of [['S', 1], ['D', -1]]) { r('Sopra' + l, 0, 0, k * (13 * ira - 17 * pena)); r('Palpebra' + l, occhi * 36 - stupore * 6 + 2 + sorriso * 2 + sy * .4); r('Occhio' + l, sy, sx); m('Sopra' + l, k * broncio * -.003, stupore * .0075 - broncio * .005 * (1 - pena) + sorriso * .0012, 0); m('Angolo' + l, -k * bocca * .003 * Math.max(0, 1 - sorriso), sorriso * .0008 - broncio * .0020, 0) } m('Labbro', 0, 0, 0)
   }
   /** Scrive la persona nella texture delle ossa. */
   scrivi(riga) {
