@@ -18,7 +18,7 @@ try {
     try { X.gare.tregua = X.giochi.percorsi.tregua = X.vivi.tregua = 1e9; X.giochi.yeti.riposo = 1e9 } catch { /* non c'è */ } X.vivi.H?.interrompi?.(); if (X.vivi.H) X.vivi.H.passo = () => {}
     const T = window.__d = { nastro: [], righe: [], da: 0, primo: null }, muto = c.createGain(); muto.gain.value = 0
     // si registra fuori dal filo del gioco: se un quadro dura un secondo il nastro non perde niente. Ogni pezzo porta il suo posto nel tempo.
-    await c.audioWorklet.addModule(URL.createObjectURL(new Blob(["registerProcessor('nastro', class extends AudioWorkletProcessor { constructor() { super(); this.b = new Float32Array(4096) } process([I]) { const o = currentFrame % 4096; if (I[0]) this.b.set(I[0], o); else this.b.fill(0, o, o + 128); if (o === 3968) { this.port.postMessage([(currentFrame - o) / 4096, this.b]); this.b = new Float32Array(4096) } return true } })"], { type: 'text/javascript' })))
+    await c.audioWorklet.addModule('/prove/nastro-voci.js')
     const sp = new AudioWorkletNode(c, 'nastro', { channelCount: 1, channelCountMode: 'explicit', numberOfOutputs: 1 }); W.suono.vocale.connect(sp); sp.connect(muto).connect(c.destination); sp.port.onmessage = ({ data: [i, b] }) => { T.primo ??= i; T.nastro[i] = b }
     await A.prepara(); if (!X.azione.vernice.fatto) X.azione.vernice.crea(); await dorme(500)
     const pezzo = (da, dura) => { const R = c.sampleRate, n = Math.floor(dura * R), o = new Float32Array(n), i0 = Math.round((da - T.da) * R); for (let i = 0; i < n; i++) { const k = i0 + i, q = T.nastro[k >> 12]; if (k >= 0 && q) o[i] = q[k & 4095] } return o }
