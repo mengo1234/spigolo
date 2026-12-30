@@ -99,10 +99,10 @@ Fabio: «io arretrerei la telecamera così si vedono meno difetti, in tutte». V
 - Aperto: nel negozio di sci il terreno sta sopra il pavimento, da 0,2 m alla porta a 2 m in fondo, e si vede neve nella stanza. Misurato in partita, c'era anche prima.
 
 ## Le parole della gente
-Via la nuvoletta bianca: testo chiaro con ombra e alone scuro, vicino alla testa vera di chi parla, tre insieme al massimo, più piccolo e trasparente con la distanza. Lo fa `src/fumetto.js` con pezzi di pagina, non più con un'immagine per frase. Due stili in prova: `a` sopra la testa, `b` di fianco; quello che perde il voto si toglie, con `dataset.detti`.
+Via la nuvoletta bianca: testo chiaro con ombra e alone scuro, vicino alla testa vera di chi parla, tre insieme al massimo, più piccolo e trasparente con la distanza. Lo fa `src/fumetto.js` con pezzi di pagina, non più con un'immagine per frase. Stanno sopra la testa: scelta della regia il 30 dicembre, Fabio non ha ancora votato. Lo stile di fianco (B) è nel ramo `claude/spigolo-scritte-gente`, commit 4eef8fa3; per averlo di nuovo si annulla il commit «Parole della gente: resta lo stile sopra la testa».
 - **File d'altri toccati, il minimo:** cubi, festa, gente-pista, impostazioni, main, parlata, scena, sfide, sfide-disegno, voci-intorno.
 - **Dietro una casa non si legge.** Il mondo lo dà la camera (`userData.parole`): chi parla non lo conosce. Il segno non può chiamarsi `occhio`, che vuol dire specchio e spegne riflessi e interni.
 - **Visto in partita sui Mac**, PC e telefono: neve, bosco, notte, rifugio a 2, 8 e 20 metri; dietro la casa sparisce, davanti si legge (giro 52700505591). Dopo un minuto di frasi restano 0 scritte vive.
-- **Scheda ferma al rifugio, sui Mac:** non dipende dalle scritte. A ordine rovesciato è caduto main (giro 52714719931) e le scritte hanno retto otto volte su otto. Causa ignota, dati alla regia.
+- **Scheda ferma al rifugio, sui Mac:** succede anche senza le scritte. Con le immagini leggere: main 1 volta su 20, scritte 1 su 16 più una dubbia; a ordine rovesciato è caduto main (giro 52714719931). Pochi casi: non provano che le scritte non pesino niente. Causa ignota, dati alla regia.
 - **Aperto:** cielo nero in tre foto vicino a un dirupo, viste una volta sola, causa ignota. `sfide.mjs` e `voci-partita.mjs` non sono mai arrivate in fondo.
 - **Rosse trovate per strada:** `voci-tutte` (la frase di `palle-corpo` manca dall'elenco: viene da main, ma su main non l'ho rifatta), `mondo-corpi` (anche su main), `palle-corpo` a seconda del caso (su main una volta su sei).
