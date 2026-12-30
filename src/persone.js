@@ -181,15 +181,13 @@ export class Persone {
   }
   /** Cambia livello mentre si gioca: un nome della tabella o dei numeri sciolti. Le trame si ricaricano solo se cambia la loro misura. */
   /** Il programma della gente è il più lungo del gioco, e i conti delle ferite (ferite-ossa.js) ne sono quasi metà: su Windows ci metteva più di un minuto e la gente arrivava tardi.
-   *  Si parte senza; quello intero si prepara da parte su un materiale gemello, e quando è pronto prende il posto dell'altro. Nessuno se ne accorge: chi non è ferito esce uguale. */
+   *  Si parte da quello svelto; quello intero si prepara da parte su un materiale gemello, e quando è pronto prende il posto dell'altro. Nessuno se ne accorge: chi non è ferito esce uguale. */
   leggera() { K.passaA({ RIPIEGO: '' }) }
-  /** Prima il ripiego, che è pronto presto; poi il programma vero; poi quello con le ferite. Ogni volta si prepara su un materiale gemello, e solo quando è pronto prende il posto dell'altro: nessuno sparisce e nessuno aspetta. */
+  /** Prima il ripiego, che è pronto presto; poi il programma vero, che ha già dentro le ferite: da quando il rumore sta in tabella ci mette meno di quanto ci metteva quello senza, e prepararli tutti e due teneva occupato il compilatore per niente. Si prepara su un materiale gemello, e solo quando è pronto prende il posto dell'altro: nessuno sparisce e nessuno aspetta. */
   async intera(prepara) {
-    const m = this.mat.m; for (const q of [{}, { CON_FERITE: '' }]) {
-      if ('CON_FERITE' in m.defines || !('RIPIEGO' in m.defines) && !('CON_FERITE' in q)) continue
-      const g = new THREE.MeshStandardMaterial().copy(m), o = new THREE.Mesh(this.provino[0].geometry, g), d = { ...m.defines }; delete d.RIPIEGO; delete d.CON_FERITE; g.defines = { ...d, ...q }; g.onBeforeCompile = m.onBeforeCompile; g.customProgramCacheKey = m.customProgramCacheKey; o.receiveShadow = true
-      this.gemella?.dispose(); this.gemella = g; await prepara([o]); if (this.tolta) return; K.passaA(q); (this.stadi ??= []).push(performance.now()) // quando arriva il programma vero, e quando le ferite: lo legge prove/spigolo-capelli-ripiego.mjs
-    }
+    const m = this.mat.m, q = { CON_FERITE: '' }; if ('CON_FERITE' in m.defines) return
+    const g = new THREE.MeshStandardMaterial().copy(m), o = new THREE.Mesh(this.provino[0].geometry, g), d = { ...m.defines }; delete d.RIPIEGO; delete d.CON_FERITE; g.defines = { ...d, ...q }; g.onBeforeCompile = m.onBeforeCompile; g.customProgramCacheKey = m.customProgramCacheKey; o.receiveShadow = true
+    this.gemella?.dispose(); this.gemella = g; await prepara([o]); if (this.tolta) return; K.passaA(q); (this.stadi ??= []).push(performance.now()) // quando arriva il programma vero: lo legge prove/spigolo-capelli-ripiego.mjs
   }
   /** Anche sci e bastoncini della gente: stesso motivo di provino (persone-corpo.js). */
   async provaSci() {
@@ -259,6 +257,7 @@ export class Persone {
     if (D[o] !== p.liv || D[o + 1] !== p.prima || D[o + 2] !== Math.fround(p.mix) || D[o + 3] !== 1) {
       D[o] = p.liv; D[o + 1] = p.prima; D[o + 2] = p.mix; D[o + 3] = 1; manda(p.riga)
     }
+    K.interno(p.riga, p.interno ?? 0) // le plafoniere di chi è a bordo (bordo-autobus.js)
     for (const l of [0, 1]) if (p.maglie[l]) { p.maglie[l].visible = p.davanti && (p.liv === l || p.mix < 1 && p.prima === l); p.maglie[l].userData.veste = p.veste }
     for (const o of p.maglie) if (o?.visible) fascia(o.geometry, this.punti / Math.max(.3, p.dist - .6))
     p.t += dt
