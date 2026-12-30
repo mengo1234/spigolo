@@ -38,8 +38,8 @@ export class Cortina extends Fumo {
     v.fragmentShader = `varying vec2 vU; varying float vA,vH,vE; varying vec3 vL,vO,vS,vK; uniform sampler2D uF; void main(){ vec4 t=texture2D(uF,vU); float a=clamp((t.a-vE)/(1.-vE),0.,1.)*vA*smoothstep(-.05,.55,vH); if(a<.004) discard; vec2 g=(t.rg*2.-1.)*.62; g=vec2(g.x*vK.y-g.y*vK.z,g.x*vK.z+g.y*vK.y); float l=clamp(dot(vec3(g,sqrt(max(.05,1.-dot(g,g)))),vL)*.6+.5,0.,1.); gl_FragColor=vec4(mix(vO,vS,l)*a,a); }`
     v.needsUpdate = true; this.foglio = new Foglio(this); const D = new THREE.Vector4()
     this.m.onBeforeRender = (r, q, c) => {
-      const e = c.projectionMatrix.elements, F = this.foglio; this.nasconde(c.matrixWorldInverse.elements, 1 / e[0], 1 / e[5]); if (F.acceso) F.stende(r, c, r.getCurrentViewport(D))
-      F.sceglie(this.strati ?? 0) // vale dal prossimo quadro: quello in corso è già deciso
+      const e = c.projectionMatrix.elements, F = this.foglio; this.nasconde(c.matrixWorldInverse.elements, 1 / e[0], 1 / e[5]); F.sceglie(this.strati ?? 0) // vale già per questo quadro: la nube si disegna subito dopo, i veli dopo di lei. Cambiare livello col fumo acceso non lo fa sparire né raddoppiare
+      if (F.acceso) { F.stende(r, c, r.getCurrentViewport(D)); if (!F.permesso) F.sceglie(0) }
     }
   }
   /**
@@ -109,7 +109,7 @@ const FETTE = 3, FOGLIO = { scala: 0.25, accendi: 4.5, spegni: 3.5 } // quanto �
 class Foglio {
   constructor(cortina) {
     this.c = cortina; this.acceso = false; this.permesso = true; this.scala = FOGLIO.scala; const g = (this.g = new THREE.InstancedBufferGeometry()), o = cortina.g, v = cortina.m.material; g.setIndex(o.index); for (const k in o.attributes) g.setAttribute(k, o.attributes[k])
-    this.scena = new THREE.Scene(); this.uDa = { value: new THREE.Vector2(0, 1) }; this.uCella = { value: new THREE.Vector2(1, 1) }; this.uF = { value: null }; this.uUno = { value: 1 }; this.quadri = []; const UNO = THREE.OneFactor, MENO = THREE.OneMinusSrcAlphaFactor, piano = new THREE.PlaneGeometry(2, 2)
+    this.scena = new THREE.Scene(); this.uDa = { value: new THREE.Vector2(0, 1) }; this.uCella = { value: new THREE.Vector2(1, 1) }; this.uF = { value: null }; this.uUno = { value: 1 }; this.quadri = []; const UNO = THREE.OneFactor, MENO = THREE.OneMinusSrcAlphaFactor, piano = (this.piano = new THREE.PlaneGeometry(2, 2))
     for (let f = 0; f <= FETTE; f++) { // 0 la più vicina, l'ultima è la luce: due per due sullo stesso foglio
       const cella = { value: new THREE.Vector2(f & 1, f >> 1) }
       const m = new THREE.ShaderMaterial({ transparent: true, depthTest: false, depthWrite: false, premultipliedAlpha: true, blending: THREE.CustomBlending, blendSrc: UNO, blendDst: MENO, blendSrcAlpha: UNO, blendDstAlpha: MENO, uniforms: { uF: v.uniforms.uF, uSole: v.uniforms.uSole, uDa: this.uDa, uMisura: this.uCella, uFetta: { value: f === FETTE ? -1 : f }, uCella: cella },
@@ -128,11 +128,11 @@ class Foglio {
           fragmentShader: `varying vec2 vU; varying vec3 vO,vS; varying float vP,vR; uniform sampler2D tF; uniform vec2 uCella; uniform float uUno; uniform mat4 projectionMatrix;
             void main(){ vec2 z=1./vec2(textureSize(tF,0)); vec4 t=texture2D(tF,clamp(vU*.5,z,.5-z)+uCella*.5); if(t.a<.006) discard; float d=t.g/t.a*vR, a=uUno>.5?min(t.a,1.):1.-sqrt(1.-min(t.a,1.)); vec4 l=texture2D(tF,clamp(vU*.5,z,.5-z)+.5); l/=max(l.a,.004); gl_FragDepth=clamp((projectionMatrix[2][2]*-d+projectionMatrix[3][2])/d*.5+.5,0.,1.);
               gl_FragColor=vec4(mix(vO,vS,l.r)*(1.+vP*(l.b/.82-1.))*a,a); }` }))
-        q.frustumCulled = false; q.renderOrder = 6.01 + (FETTE - f) * 0.02 - verso * 0.005; q.visible = false; q.userData.fetta = f; cortina.m.add(q); this.quadri.push(q)
+        q.frustumCulled = false; q.renderOrder = 6.01 + (FETTE - f) * 0.02 - verso * 0.005; q.visible = !(this.uUno.value && verso < 0); q.userData.fetta = f; cortina.m.add(q); this.quadri.push(q)
       }
     }
   }
-  sceglie(strati) { const si = this.permesso && strati > (SOPRA.chi ? 0 : this.acceso ? FOGLIO.spegni : FOGLIO.accendi), veli = si && !SOPRA.chi; if (si !== this.acceso || veli !== this.veli) { this.acceso = si; this.veli = veli; for (const [i, q] of this.quadri.entries()) q.visible = veli && !(this.uUno.value && i % 2) } this.c.g.instanceCount = si ? 0 : this.c.quante ?? 0 }
+  sceglie(strati) { const si = this.permesso && strati > (SOPRA.chi ? 0 : this.acceso ? FOGLIO.spegni : FOGLIO.accendi), veli = si && !SOPRA.chi; if (si && !this.acceso) this.steso = false; this.acceso = si; this.veli = veli; this.piano.setDrawRange(0, veli ? Infinity : 0); this.c.g.instanceCount = si ? 0 : this.c.quante ?? 0 }
   tela(w, h) { return new THREE.WebGLRenderTarget(w * 2, h * 2, { type: THREE.HalfFloatType, depthBuffer: false }) }
   /** Dipinge le fette e dice a ognuna quale rettangolo dello schermo le serve. */
   stende(r, c, vista) {

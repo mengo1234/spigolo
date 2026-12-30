@@ -32,7 +32,8 @@ export function disegnaDopo(r, scena, c, foto, dove) {
   try { r.autoClear = false; r.setRenderTarget(dove); r.render(TELA, c) } finally { r.autoClear = auto; TELA.children = []; dopo.length = 0; FONDO.tFondoQui.value = fondo; FONDO.uFondoQui.value.z = 0 }
 }
 export const spegniSopra = () => { dopo.length = 0; SOPRA.u.uFumo.value.x = 0; SOPRA.u.tFumo.value = vuoto }
-/** c: il colore del punto già con le sue ombre; d: a quanti metri sta. Ogni fetta copre quello che le sta dietro, con un passaggio morbido largo quanto la fetta. */
+/** Questo testo va messo solo dentro `passata()` di finitura.js: è lì che texture2D diventa textureLod. Altrove tornerebbero le derivate nei rami, e su Direct3D si pagano anche spenti.
+ *  c: il colore del punto già con le sue ombre; d: a quanti metri sta. Ogni fetta copre quello che le sta dietro, con un passaggio morbido largo quanto la fetta. */
 export const GLSL_SOPRA = /* glsl */`uniform sampler2D tFumo; uniform vec2 uFumo; uniform vec4 uFumoO; uniform vec3 uFumoS;
   float fettaFumo(vec2 p,float lo){ vec4 t=texture2D(tFumo,p); return t.a<.004 ? 1. : 1.-min(t.a,1.)*smoothstep(-.5,.5,(lo-log(max(t.g/t.a,.05)))/uFumo.y); }
   vec3 fumoSopra(vec3 c,float d){ vec2 z=1./vec2(textureSize(tFumo,0)), p=clamp(v*.5,z,.5-z); vec4 l=texture2D(tFumo,p+.5); if(l.a<.004) return c;
