@@ -5,7 +5,7 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { spawnSync } from 'node:child_process'
 import { createServer } from 'vite'
-const E = process.env, CPU = E.ANGOLO === 'swiftshader', nome = process.argv[2] ?? 'dopo', dove = resolve(E.USCITE ?? 'prove/uscite/nuvola', 'bambini-' + nome), parti = (E.PARTI ?? (E.ANGOLO === 'metal' ? 'berretto,casco,lontano' : 'nudi,berretto,casco,lontano')).split(','), porta = 5463 /* non PORTA: sui Mac lì c'è già il server del giro */; mkdirSync(dove, { recursive: true })
+const E = process.env, CPU = E.ANGOLO === 'swiftshader', nome = process.argv[2] ?? 'dopo', dove = resolve(E.USCITE ?? 'prove/uscite/nuvola', 'bambini-' + nome), parti = (E.PARTI ?? (E.ANGOLO === 'metal' ? 'casco' : 'nudi,berretto,casco,lontano')).split(','), porta = 5463 /* non PORTA: sui Mac lì c'è già il server del giro */; mkdirSync(dove, { recursive: true })
 export const DODICI = [['bambina', 3], ['bambino', 21], ['bambino', 28], ['bambina', 16], ['bambino', 4], ['bambina', 35], ['bambino', 207], ['bambino', 17], ['bambina', 18], ['bambina', 6], ['bambina', 22], ['bambino', 15]], GRANDE = ['piumino', 8]
 if (E.RADICE) process.chdir(E.RADICE)
 const giriMale = []
