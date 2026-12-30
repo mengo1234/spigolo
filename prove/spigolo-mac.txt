@@ -1,2 +1,2 @@
 fab239f92ccbbdc9df148b7a345e347d2b0fec5d sci-in-spalla confronto
-lancio 5cfee5cf386eb79319a70b46dc9939d8e915bafa 1798671061
+lancio 18696df685bf2880a7fb903a29a7ed0529d4e32b 1798672496
