@@ -34,7 +34,9 @@ export class Raccolta {
   offerta(x, z) {
     const I = this.I, A = I.M.animali, S = I.S; if (!A || !S || !this.v || I.fase || I.mano || I.P.porta || S.d.caduta || S.d.v > 2.4 || !I.puo(S)) return null; let m = null, l = 9
     for (const L of [A.vivi, A.uccelli]) for (const b of L ?? []) if (!b.vivo) { const d = Math.hypot(b.x - x, b.z - z); if (d < 2.6 && d < l && Math.abs(b.y - I.P.y) < 1.4 && this.giace(b) && this.resta(b)) { l = d; m = b } }
-    return m ? { x: m.x, z: m.z, r: 2.6, prima: -0.4, figura: 'pacco', nome: `Prendi la carne ${SELVAGGINA[m.nome].di}`, fai: () => this.comincia(m) } : null
+    // ci si ferma accanto all'animale e gli sci restano lì, a un passo: se lo si guarda vince lui, se no (o con lo zaino pieno) vincono gli sci
+    const guarda = m && (Math.sin(S.d.rotta) * (m.x - x) - Math.cos(S.d.rotta) * (m.z - z)) / Math.max(l, 0.01) > 0.6 || l < 0.7
+    return m ? { x: m.x, z: m.z, r: 2.6, prima: liberi(this.v) < 1 ? -2 : guarda ? 4.6 : -0.4, figura: 'pacco', nome: `Prendi la carne ${SELVAGGINA[m.nome].di}`, fai: () => this.comincia(m) } : null
   }
   comincia(b) {
     const I = this.I, d = I.P.d; if (liberi(this.v) < 1) { I.avviso?.('Zaino pieno', 'occhio', 1700); I.suona('legno', 0.3); return }
@@ -44,6 +46,7 @@ export class Raccolta {
   /** Un istante della fase. */
   avanti(F, dt) {
     const I = this.I, D = F.lama ? COL_COLTELLO : SENZA, b = F.b; if (I.S.d.caduta) { I.fase = null; return }
+    if (!this.pacco) this.pacco = modello('pacco') // si fa mentre ci si china, non quando compare in mano
     if (F.lama && F.t > 0.55 && F.t < 1.5 && F.t > (F.suono ?? 0)) { F.suono = F.t + 0.34; I.suona('neve', 0.16) }
     if (!F.preso && F.t > D - 1.05) { F.preso = true; this.prende(b) } if (!F.dentro && F.t > D - 0.28) { F.dentro = true; I.suona('attacco', 0.35) } if (F.t > D) I.fase = null
   }
@@ -68,6 +71,6 @@ export class Raccolta {
   dopo(tu) {
     const f = this.I.fase, si = f?.che === 'taglia', D = f?.lama ? COL_COLTELLO : SENZA, lama = si && f.lama && f.t > 0.34 && f.t < D - 1.08, pacco = si && f.preso && f.t < D - 0.26
     if (lama && tu.dita?.pronte) { const o = (this.coltello ??= coltello()); o.castShadow = true; if (o.parent !== tu.gruppo) tu.gruppo.add(o); tu.dita.dove(1, 'coltello', M); M.decompose(o.position, o.quaternion, o.scale); o.scale.copy(UNO) } if (this.coltello) this.coltello.visible = lama
-    if (pacco) { const o = (this.pacco ??= modello('pacco')), m = tu.punti?.manine; if (o.parent !== tu.gruppo) tu.gruppo.add(o); const s = Math.max(0.5, Math.cbrt((this.kg ?? 5) / 6)) * liscio(D - 1.05, D - 0.9, f.t); o.scale.setScalar(Math.max(0.01, s)); if (m) { o.position.copy(m[0]).lerp(m[1], 0.5 + 0.5 * liscio(D - 0.6, D - 0.3, f.t)); o.position.y -= 0.05 * s } o.rotation.set(0.2, 0.15, 0) } if (this.pacco) this.pacco.visible = !!pacco
+    if (pacco) { const o = this.pacco, m = tu.punti?.manine; if (o.parent !== tu.gruppo) tu.gruppo.add(o); const s = Math.max(0.5, Math.cbrt((this.kg ?? 5) / 6)) * liscio(D - 1.05, D - 0.9, f.t); o.scale.setScalar(Math.max(0.01, s)); if (m) { o.position.copy(m[0]).lerp(m[1], 0.5 + 0.5 * liscio(D - 0.6, D - 0.3, f.t)); o.position.y -= 0.05 * s } o.rotation.set(0.2, 0.15, 0) } if (this.pacco) this.pacco.visible = !!pacco
   }
 }
