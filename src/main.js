@@ -81,7 +81,8 @@ const metti = (chiave, valore, fai) => { if (scritti.get(chiave) !== valore) { s
 const scrivi = (id, v) => metti(id, v, () => { $(id).textContent = v })
 const stelleDi = (voto) => voto >= 90 ? 3 : voto >= 75 ? 2 : voto >= 50 ? 1 : 0
 const treStelle = (n, classe) => `<span class="${classe}" aria-label="${n} stelle su 3">${[0, 1, 2].map((i) => ico('stella', i < n ? 'su' : '')).join('')}</span>`
-const memoria = { leggi() { try { return JSON.parse(localStorage.getItem('spigolo')) ?? {} } catch { return {} } }, scrivi(v) { try { localStorage.setItem('spigolo', JSON.stringify(v)) } catch { /* memoria piena o vietata: si continua */ } } }
+const provaDelTelefono = new URLSearchParams(location.search).has('provatelefono') // src/prova-telefono.js: gira da sola, non deve toccare i progressi di chi gioca
+const memoria = { leggi() { try { return JSON.parse(localStorage.getItem('spigolo')) ?? {} } catch { return {} } }, scrivi(v) { if (provaDelTelefono) return; try { localStorage.setItem('spigolo', JSON.stringify(v)) } catch { /* memoria piena o vietata: si continua */ } } }
 const io = { livello: 'medio', voce: true, lato: 'user', voti: {}, storia: [], record: {}, ...memoria.leggi() }
 io.record ??= {}
 collega(io, () => salva()) // la gente si ricorda di te anche dopo aver chiuso
@@ -442,6 +443,7 @@ function eventi() {
     else if (e.tipo === 'ribatte') suono.atterra(0.6 * e.forza, { soffice: e.soffice, fondo: 0.4 * e.forza, vn: 7 * e.forza, giu: 0.05, fermo: 0.05 }, S.d.attrezzo === 'tavola')
     else if (e.tipo === 'rialzo') avviso('Di nuovo in piedi', 'info', 1100)
     else if (e.tipo === 'stacco') suono.stacco(S.d)
+    else if (e.tipo === 'tuffo') { if ((S.tuffi = (S.tuffi ?? 0) + 1) < 4) avviso('Avanti: di testa · Indietro: frena', 'info', 2200) } // le prime volte si dice come: src/tuffo.js
     else if (e.tipo === 'atterra' && e.durata > (S.leva ? 1 : 0.35)) { if (S.fatta > S.tempo - 0.3) continue; if (S.lezione.tipo === 'gara') { S.punti += Math.round(e.durata * 200); S.voli++ } avviso(`Volo ${e.durata.toFixed(1).replace('.', ',')} s`, 'info', 1400) }
     else if (e.tipo === 'morbido') { if (S.lezione.tipo === 'gara') S.punti += 100; if (S.leva) continue; suono.bene(); avviso('Atterraggio perfetto!', 'bene', 1400) }
     else if (e.tipo === 'urto') { suono.correggi(); avviso('Attento agli ostacoli', 'occhio', 1500) }
@@ -527,7 +529,8 @@ let prima = 0, lento = 1, sipario = 0, apriSipario = null, scheda = null
 function ciclo(t) {
   requestAnimationFrame(ciclo)
   if (scheda?.persa) return scheda.tasto() // non si disegna più niente: il gioco sta fermo dietro al messaggio
-  if (!ritmo.tocca(t, !!scena && !scena.macchina.telefono && !posa.attiva, scena?.crono.ms)) return
+  if (scena) ritmo.saldo = !!scena.regola.prova || document.body.dataset.schermo !== 'sci' || !scena.guardia.libera || !!sipario // il passo del telefono si decide solo mentre si gioca davvero
+  if (!ritmo.tocca(t, !!scena && !scena.macchina.telefono && !posa.attiva, scena?.crono.ms, !!scena && scena.macchina.telefono && !posa.attiva)) return
   if (sipario) { // prima la scheda grafica si prepara a gioco fermo, poi il gioco parte e dopo qualche fotogramma si apre
     const via = document.body.dataset.schermo !== 'sci', pronta = scena?.guardia.libera 
     if (apriSipario && (via || !--sipario || (sipario < 236 && pronta))) { apriSipario(); apriSipario = null; sipario = 90 } else if (!apriSipario && (via || !--sipario || (sipario < 84 && pronta))) { sipario = 0; document.body.classList.remove('sipario'); setTimeout(segno, 20000) }
@@ -535,7 +538,7 @@ function ciclo(t) {
   fps.passo(t); turno.passo(performance.now(), occupato())
   const vero = limita((t - prima) / 1000, 0.001, 0.1); lento += ((S?.leva && S.fase === 'scia' ? trick.lento : 1) - lento) * (1 - Math.exp(-vero / 0.07)); const dt = vero * (S?.giro ? Math.min(lento, S.R.extra.azione.tempo) : lento); prima = t // mirando il tempo va un po' più piano
   if (!scena) return
-  scena.regola.bersaglio = ritmo.metro(scena.macchina.telefono, posa.attiva) // chi vuole 30 fotogrammi non deve vedersi abbassare la grafica
+  scena.regola.bersaglio = ritmo.metro(scena.macchina.telefono, posa.attiva); scena.regola.telefono = scena.macchina.telefono; scena.regola.tetto = scena.macchina.telefono && ritmo.tirato // chi vuole 30 fotogrammi non deve vedersi abbassare la grafica
   const s = document.body.dataset.schermo; comandi.passo(dt, vero)
   if (s === 'impostazioni' && S) return scena.disegna(dt) // gioco fermo, ma quello che cambi si vede
   sospendi(!!S && S.lezione.tipo !== 'libero')
@@ -775,7 +778,9 @@ try {
   if (import.meta.env.DEV) window.__s = { get S() { return S }, get scena() { return scena }, posa, avvia, avviso, guida, pausa, riquadro, pro, aiuto, mio, rifai, allaPartenza, incontri: azioni, get ombra() { return ombra }, LEZIONI, GARE, LIBERO, io, comandi, scelta, opzioni, telefono }
   scena.suTacca = (tacca) => { io.grafica = { tacca, gpu: scena.macchina.gpu }; memoria.scrivi(io) }
   siApre(); await scena.copertina(); requestAnimationFrame((t) => { ciclo(t); document.body.dataset.vivo = 1 })
+  if (provaDelTelefono) import('./prova-telefono.js').then((q) => q.provaTelefono({ scena, S: () => S, avvia: () => avvia(LIBERO, true) })).catch((e) => console.error(e))
   // mentre guardi la copertina la montagna arriva; dove c'è forza da vendere si prepara già
   setTimeout(() => { scaricata ??= scaricaRacines(); scaricata.catch(() => { scaricata = null }); if (scena.nomeQualita !== 'leggera') setTimeout(() => apriRacines().catch(() => {}), 700) }, 500)
 } catch (e) { console.error(e); schermo('carica'); $('attesaT').textContent = 'Questo browser non riesce a mostrare la grafica 3D. Prova con Chrome aggiornato.' }
-if ('serviceWorker' in navigator && import.meta.env.PROD) navigator.serviceWorker.register('./sw.js?audio=' + voce.banca.ordine[0]).catch((e) => console.warn(e))
+if ('serviceWorker' in navigator && import.meta.env.PROD) navigator.serviceWorker.register('./sw.js?audio=' + voce.banca.ordine[0] + (scena?.macchina.telefono && !io.senzaRete ? '&corto=1' : '')) // sul telefono non si scarica tutto subito: src/impostazioni.js, «Senza rete»
+ .catch((e) => console.warn(e))
