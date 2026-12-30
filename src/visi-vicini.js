@@ -191,7 +191,7 @@ export function passoVisi(dt, livello = 'alta', ms = .8) {
   if (!F) { if (!PROVA.spenti && L.some((q) => q.dist < Q.presto * 2)) caricaVisi(Q.foto); return } // i file in comune: appena c'è qualcuno a portata, non quando è già in faccia
   if (!calda) { if (!TESTE.length) TESTE.push(new Testa(0)); calda = disegnabile(TESTE[0].o) } // il programma della pelle si prepara subito, non quando la prima testa è già cucita: è l'attesa più lunga
   L.sort(vicino); let n = 0; for (const T of TESTE) T.tiene = false
-  for (const q of L) { if (n >= Q.quante || PROVA.spenti) break; const T = TESTE.find((x) => x.chi === q.chi); if (q.dist > Q.presto * (T ? 1.12 : 1)) break; n++; if (T) { T.tiene = true; if (T.q !== q || T.maglia !== q.maglia) { if (T.maglia !== q.maglia && T.pronta) q.maglia.add(T.o) T.q = q } } else q.vuole = true }
+  for (const q of L) { if (n >= Q.quante || PROVA.spenti) break; const T = TESTE.find((x) => x.chi === q.chi); if (q.dist > Q.presto * (T ? 1.12 : 1)) break; n++; if (T) { T.tiene = true; if (T.q !== q || T.maglia !== q.maglia) { if (T.maglia !== q.maglia && T.pronta) q.maglia.add(T.o); T.q = q } } else q.vuole = true }
   for (const T of TESTE) if (T.chi && !T.tiene) { // se ne va: torna il viso cucito, e questo svanisce sopra
     if (!T.pronta || !T.vista || !L.some((q) => q.chi === T.chi)) { T.lascia(); continue } if (T.sua) T.copre(false); T.entra -= PROVA.subito ? 1 : dt / .28; if (T.entra <= 0) T.lascia() }
   for (const q of L) if (q.vuole) { q.vuole = false; let T = TESTE.find((x) => !x.chi && x.rotta !== q.chi); if (!T && TESTE.length < Math.min(POSTI, Q.quante)) TESTE.push(T = new Testa(TESTE.length)); if (T) { T.prende(q); T.tiene = true; T.maglia = q.maglia } }
