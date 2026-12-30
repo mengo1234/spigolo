@@ -8,6 +8,7 @@ import { visoFuori } from './sarto-fuori.js'
 import { ordina, senzaViso } from './ordine-triangoli.js'
 import { ombraBarba, SEGNI } from './barbe-forme.js'
 import { disegnabile } from './guardia.js'
+import { passoChiome } from './chiome-vicine.js'
 import { crudi, numeri, prende, dietroOrecchio } from './visi-cuce.js'
 import { DI, FOTO_IN_PIU } from './visi-di.js'
 import { grana, segni, PEZZI, RISPOSTA, VERTICE } from './pelle-dodici.js' // la pelle è quella dei dodici: un codice solo
@@ -227,6 +228,7 @@ export function propone(q) { if (q.spec?.forma?.tratti?.ricetta && q.maglia) pro
 const vicino = (a, b) => a.dist - b.dist
 /** Una testa vera sta accesa solo sul corpo del suo padrone: la riga delle ossa scritta nella maglia deve essere la sua, e nessun'altra testa accesa può stare sulla stessa riga. Altrimenti si spegne nello stesso quadro e torna il viso cucito. */
 export const sulSuo = (T, tutte = TESTE) => { const q = T.q, k = q?.maglia?.geometry?.attributes?.chi; return !!q && q.chi === T.chi && T.o.parent === q.maglia && (!k?.array?.length || k.getY(0) === q.riga) && !tutte.some((x) => x !== T && x.i < T.i && x.chi && x.entra > 0 && x.q.riga === q.riga) }
+const puntiDi = (chi) => { const T = TESTE.find((x) => x.chi === chi && x.pronta); return T ? T.P.array.slice(0, 12532 * 3) : null }
 /** Una volta per quadro, dopo che tutti si sono proposti. */
 export function passoVisi(dt, livello = 'alta', ms = .8) {
   const L = proposte; proposte = PRIMA; PRIMA = L; proposte.length = 0; tempo += dt; const Q = VISI[livello] ?? VISI.alta; soglia = Q.fino
@@ -245,6 +247,7 @@ export function passoVisi(dt, livello = 'alta', ms = .8) {
     if (T.entra > 0 && !sulSuo(T)) { if (!T.avvisata) { T.avvisata = true; console.warn('[visi] testa sul corpo di un altro, spenta', T.q.riga) } if (T.sua) T.copre(false); T.entra = 0 }
     T.o.visible = T.entra > 0; if (T.o.visible) T.muove(dt, tempo) }
   if (TESTE.some((T) => T.pronta)) vivi.needsUpdate = true
+  passoChiome(L, dt, livello, puntiDi) // la chioma da vicino delle donne
 }
 let PRIMA = [], calda = false
 export const teste = () => TESTE
