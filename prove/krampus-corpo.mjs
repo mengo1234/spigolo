@@ -3,8 +3,8 @@ import puppeteer from 'puppeteer-core'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { createServer } from 'vite'
-const E = process.env, dove = process.argv[2], CHI = (process.argv[3] ?? 'capo,destro').split(','), parti = (process.argv[4] ?? 'visi,interi,mosso,costo').split(','), porta = +(E.PORTA ?? 5438); mkdirSync(dove, { recursive: true }); let male = 0
-const server = await createServer({ root: process.cwd(), logLevel: 'error', server: { port: porta, strictPort: true, host: '127.0.0.1', watch: null, hmr: false } }); await server.listen(); let b
+const E = process.env, dove = process.argv[2], CHI = (process.argv[3] ?? 'capo,destro').split(','), parti = (process.argv[4] ?? 'visi,interi,mosso,costo').split(','), porta0 = +(E.PORTA ?? 5438); mkdirSync(dove, { recursive: true }); let male = 0
+const server = await createServer({ root: process.cwd(), logLevel: 'error', server: { port: porta0, strictPort: false, host: '127.0.0.1', watch: null, hmr: false } }); await server.listen(); const porta = server.httpServer.address().port; let b
 try {
   b = await puppeteer.launch({ executablePath: E.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: +(E.ASPETTA ?? 290000), ...(E.PROFILO ? { userDataDir: E.PROFILO } : {}), args: ['--enable-gpu', `--use-angle=${E.ANGOLO ?? 'd3d11'}`, '--ignore-gpu-blocklist', ...(E.ANGOLO === 'swiftshader' ? ['--enable-unsafe-swiftshader', '--no-sandbox'] : [])] }); const p = await b.newPage(); await p.setViewport({ width: 640, height: 360 })
   p.on('pageerror', (e) => { male = 1; console.log('ERR', String(e.stack ?? e).slice(0, 500)) }); p.on('console', (m) => { const t = m.text(); if (/^foto/.test(t)) console.log(t); if (/Shader Error|ERROR:/.test(t)) { male = 1; console.log('ERR', t.match(/ERROR:.*/g)?.slice(0, 6).join('\n') ?? t.slice(0, 400)) } })
