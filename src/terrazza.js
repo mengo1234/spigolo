@@ -1,3 +1,4 @@
+import { specchioVasca } from './specchio-vasca.js'
 import { gestoDJ } from './gesto-dj.js'
 import { regiaPiatti } from './regia-piatti.js'
 import { banco, bottiglia } from './banco-apres.js'
@@ -27,29 +28,26 @@ function legni() {
 /** L'acqua della tinozza: verde scura e lucida, increspata dai getti, con la schiuma fine che si raccoglie in chiazze e lungo il legno. Colore e onde scorrono in versi diversi. */
 const OSPITI_VASCA = [.5, 2.7, 4.6] // dove siedono, in giro
 /** L'acqua sente chi c'è dentro: increspature che partono dal corpo, il filo di luce dove sale sulla pelle e l'ombra sotto. corpi: [x, z] dal centro della vasca. */
-function attornoAiCorpi(m, corpi, ora, r) {
-  if (!corpi.length) return; const n = corpi.length, dove = { value: corpi.map(([a, b]) => new THREE.Vector2(a, b)) }
-  m.onBeforeCompile = (s) => { s.uniforms.uCorpi = dove; s.uniforms.uOraAcqua = ora
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vVasca; varying vec3 vOcchio; flat varying vec2 vGira;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvVasca = position.xz; vOcchio = (modelMatrix * vec4(position, 1.)).xyz - cameraPosition; vGira = normalize(modelMatrix[0].xz);')
+function attornoAiCorpi(m, corpi, ora, r, specchio) {
+  if (!corpi.length) return; const n = corpi.length, dove = { value: corpi.map(([a, b]) => new THREE.Vector3(a, b, 1)) }
+  m.onBeforeCompile = (s) => { s.uniforms.uCorpi = dove; s.uniforms.uOraAcqua = ora; Object.assign(s.uniforms, specchio.u)
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vVasca; varying vec3 vOcchio; flat varying vec2 vGira; varying vec4 vSchermo;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvVasca = position.xz; vOcchio = (modelMatrix * vec4(position, 1.)).xyz - cameraPosition; vGira = normalize(modelMatrix[0].xz);').replace('#include <project_vertex>', '#include <project_vertex>\nvSchermo = gl_Position;')
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-varying vec2 vVasca; varying vec3 vOcchio; flat varying vec2 vGira; uniform vec2 uCorpi[${n}]; uniform float uOraAcqua;
+varying vec2 vVasca; varying vec3 vOcchio; flat varying vec2 vGira; varying vec4 vSchermo; uniform sampler2D uSpecchio; uniform float uQuanto; uniform vec2 uFuoco; uniform vec3 uCorpi[${n}]; uniform float uOraAcqua;
 vec3 daVasca(vec3 v){ return vec3(vGira.x * v.x - vGira.y * v.z, v.y, vGira.y * v.x + vGira.x * v.z); } // la terrazza è girata: dalla vasca al mondo e ritorno
 vec3 aVasca(vec3 v){ return vec3(vGira.x * v.x + vGira.y * v.z, v.y, vGira.x * v.z - vGira.y * v.x); }
-vec3 giri(vec2 p){ vec3 g = vec3(0.); for (int i = 0; i < ${n}; i++) { vec2 u = normalize(-uCorpi[i]), v = p - uCorpi[i], q = vec2(dot(v, vec2(u.y, -u.x)) / 1.45, dot(v, u)); float d = max(length(q) - .115, 0.), a = exp(-d * 7.5), f = d * 105. - uOraAcqua * 5.2 + float(i) * 2.; g.xy += normalize(v + 1e-5) * cos(f) * a * .20; g.z += exp(-pow((d - .006) / .007, 2.)) * .55 + a * .10 * sin(f) - .42 * exp(-d * 26.); } return g; }
-// quanto un raggio che parte dall'acqua entra in un uovo: 0 fuori, 1 in mezzo, orlo morbido
-float uovo(vec3 o, vec3 d, vec3 c, vec3 r){ vec3 a = (o - c) / r, b = d / r; float t = max(-dot(a, b) / dot(b, b), 0.); return smoothstep(1.12, .80, length(a + b * t)); }
-// chi è a mollo e il legno del bordo si specchiano: busto, spalle e testa sono tre uova, il bordo un cilindro. Niente secondo disegno della scena
-vec4 specchio(vec3 o, vec3 d){ float q = dot(d.xz, d.xz), b = dot(o.xz, d.xz), t = (-b + sqrt(max(0., b * b - q * (dot(o.xz, o.xz) - ${(r * r).toFixed(4)}))) ) / max(q, 1e-4), y = t * d.y;
+vec3 giri(vec2 p){ vec3 g = vec3(0.); for (int i = 0; i < ${n}; i++) { vec2 u = normalize(-uCorpi[i].xy), v = p - uCorpi[i].xy, q = vec2(dot(v, vec2(u.y, -u.x)) / 1.45, dot(v, u)); float d = max(length(q) - .115, 0.), a = exp(-d * 7.5) * uCorpi[i].z, f = d * 105. - uOraAcqua * 5.2 + float(i) * 2.; g.xy += normalize(v + 1e-5) * cos(f) * a * .20; g.z += uCorpi[i].z * (exp(-pow((d - .004) / .016, 2.)) * .14 - .34 * exp(-d * 26.)) + a * .10 * sin(f); } return g; }
+// il legno del bordo è un cilindro; chi è a mollo arriva già specchiato da specchio-vasca.js
+vec4 specchio(vec3 o, vec3 d){ float q = dot(d.xz, d.xz), b = dot(o.xz, d.xz), t = (-b + sqrt(max(0., b * b - q * (dot(o.xz, o.xz) - ${(r * r).toFixed(4)})))) / max(q, 1e-4), y = t * d.y;
   vec4 c = vec4(mix(vec3(.10, .052, .028), vec3(.30, .19, .10), smoothstep(.10, .12, y)), smoothstep(.20, .17, y));
-  for (int i = 0; i < ${n}; i++) { vec2 u = normalize(-uCorpi[i]); vec3 p = vec3(uCorpi[i].x, 0., uCorpi[i].y); float k = max(max(uovo(o, d, p + vec3(0., .10, 0.), vec3(.165, .32, .165)), uovo(o, d, p + vec3(-u.x * .02, .32, -u.y * .02), vec3(.20, .09, .20))), uovo(o, d, p + vec3(0., .56, 0.), vec3(.085, .14, .085))); c = mix(c, vec4(.40, .19, .12, 1.), k); }
   return c; }`)
       .replace('#include <color_fragment>', '#include <color_fragment>\nvec3 gAcqua = giri(vVasca); diffuseColor.rgb *= 1. + gAcqua.z;')
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal = normalize(normal + (viewMatrix * vec4(daVasca(vec3(gAcqua.x, 0., gAcqua.y)), 0.)).xyz);')
       .replace('#include <opaque_fragment>', `{ vec3 nA = aVasca((vec4(normal, 0.) * viewMatrix).xyz), dA = reflect(normalize(aVasca(vOcchio)), normalize(vec3(nA.x * .55, nA.y, nA.z * .55))); dA.y = max(dA.y, .02);
-        vec4 sp = specchio(vec3(vVasca.x, 0., vVasca.y), dA); float fr = .04 + .96 * pow(1. - clamp(dot(normal, normalize(vViewPosition)), 0., 1.), 5.);
+        vec4 sp = specchio(vec3(vVasca.x, 0., vVasca.y), dA); if (uQuanto > .0) { vec2 onda = clamp(normal.xy - (viewMatrix * vec4(0., 1., 0., 0.)).xy, -.35, .35); vec4 g = texture2D(uSpecchio, vSchermo.xy / vSchermo.w * .5 + .5 + onda * uFuoco * .16 / max(vViewPosition.z, .3)) * uQuanto; sp = vec4(mix(sp.rgb, g.rgb / max(g.a, .001), g.a), max(sp.a, g.a)); } float fr = .04 + .96 * pow(1. - clamp(dot(normal, normalize(vViewPosition)), 0., 1.), 5.);
         vec3 lume = (reflectedLight.indirectDiffuse + reflectedLight.directDiffuse * .6) / max(diffuseColor.rgb, vec3(.03)); outgoingLight = mix(outgoingLight, sp.rgb * lume, sp.a * clamp(fr * 2.6 + .10, 0., .72)); }
       #include <opaque_fragment>`) }
-  m.customProgramCacheKey = () => 'vasca' + n
+  m.customProgramCacheKey = () => 'vasca' + n; return dove.value
 }
 function acquaCalda(x, z, r) {
   const corpi = OSPITI_VASCA.map((a) => [Math.sin(a) * .68, Math.cos(a) * .68])
@@ -59,9 +57,9 @@ function acquaCalda(x, z, r) {
     for (let k = 0; k < 26; k++) { const a = caso(k * 3.1) * N, b = caso(k * 7.7) * N, R = 10 + 26 * caso(k * 1.9), g = caso(k * 5) * 3; for (let n = 0; n < 150; n++) { const s = caso(k * 91 + n * 1.7), w = caso(k * 53 + n * 2.9) * 6.3, d = R * s ** .7; punto(a + Math.cos(w) * d * (1 + .6 * Math.sin(g)), b + Math.sin(w) * d * (1 + .6 * Math.cos(g)), .35 + 1.15 * caso(n * 3.7 + k) ** 4, `rgba(226,244,244,${.16 + .42 * (1 - s) * caso(n + k)})`) } } }); t.colorSpace = THREE.SRGBColorSpace
   // dischi concentrici: l'onda muove davvero la superficie, il bordo resta fermo contro il legno
   const g = new THREE.RingGeometry(.001, r - .02, 40, 9).rotateX(-PI / 2), P = g.attributes.position, uv = g.attributes.uv, col = new Float32Array(P.count * 3), bordo = new Float32Array(P.count); for (let i = 0; i < P.count; i++) { const a = P.getX(i), b = P.getZ(i), q = Math.hypot(a, b) / (r - .02), s = q > .97 ? 1.5 : 1.02 - .22 * q; uv.setXY(i, a * .9, b * .9); col.set([s, s * (q > .97 ? 1 : 1.02), s], i * 3); bordo[i] = 1 - q ** 4 } g.setAttribute('color', new THREE.BufferAttribute(col, 3)); onda.repeat.set(1.1, 1.1)
-  const o = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: t, bumpMap: onda, bumpScale: 5, roughness: .07, envMapIntensity: 1.25, vertexColors: true })), ora = { value: 0 }
-  attornoAiCorpi(o.material, corpi, ora, r); o.position.set(x, .90, z); o.receiveShadow = true; let T = 0
-  return { o, passo(_, dt) { T += dt; ora.value = T; t.offset.set(T * .022 + .03 * Math.sin(T * .5), .04 * Math.sin(T * .7)); onda.offset.set(-T * .05, T * .037); for (let i = 0; i < P.count; i++) { const a = P.getX(i), b = P.getZ(i); P.setY(i, bordo[i] * (.0045 * Math.sin(a * 9 + T * 2.6) + .0045 * Math.sin(b * 11 - T * 2.1) + .003 * Math.sin((a + b) * 17 + T * 3.7))) } P.needsUpdate = true; o.position.y = .90 + .006 * Math.sin(T * 1.7) } }
+  const o = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: t, bumpMap: onda, bumpScale: 5, roughness: .07, envMapIntensity: 1.25, vertexColors: true })), ora = { value: 0 }, specchio = specchioVasca(.90)
+  const dove = attornoAiCorpi(o.material, corpi, ora, r, specchio); o.onBeforeRender = (r, _, camera) => { if (o.parent) specchio.disegna(r, camera, o.parent) }; o.position.set(x, .90, z); o.receiveShadow = true; let T = 0
+  return { o, passo(g, dt) { T += dt; ora.value = T; specchio.passo(g); if (g?.gente) { let k = 0; for (const p of g.gente) if (p.d.acqua && k < dove.length) { const c = p.corpo, q = dove[k++], si = Math.hypot(c.x - x, c.z - z) < r && p.rif.stato === 'festa'; q.set(c.x - x, c.z - z, si ? 1 : 0) } for (; k < dove.length;) dove[k++].z = 0 } t.offset.set(T * .022 + .03 * Math.sin(T * .5), .04 * Math.sin(T * .7)); onda.offset.set(-T * .05, T * .037); for (let i = 0; i < P.count; i++) { const a = P.getX(i), b = P.getZ(i); P.setY(i, bordo[i] * (.0045 * Math.sin(a * 9 + T * 2.6) + .0045 * Math.sin(b * 11 - T * 2.1) + .003 * Math.sin((a + b) * 17 + T * 3.7))) } P.needsUpdate = true; o.position.y = .90 + .006 * Math.sin(T * 1.7) } }
 }
 function chitarraSci(C, M, x, z, giro) { C.entro(x, 0, z, giro, () => { for (const [d, i, m] of [[-.05, .07, 0], [.05, .06, 0], [.5, -.05, 3], [.6, -.06, 3]]) C.asta([d, 0, .12], [d + i, 1.72, -.05], .078, .018, M.sci[m], [0, 0, 1]) }) }
 /** Neve pestata e sporca attorno, chiazze e pozze sulle assi: un disegno solo steso sopra. */

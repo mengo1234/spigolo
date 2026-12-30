@@ -95,6 +95,7 @@ export function vesti(tipo, seme, senza = {}) {
   if (lana) { const [, a, b] = LANE[lana]; t(P.cappello, parseInt(a.slice(1), 16), .95); t(P.cappello + 1, parseInt(b.slice(1), 16), .95); c(cappello, P.cappello, D.liscio); capi.at(-1).da = 3 } // la forma leggera, solo per chi è oltre i 50 metri
   else if (cappello) c(cappello, P.cappello, cappello === 'marmotta' ? D.muso : cappello === 'colbacco' ? D.pelliccia : cappello === 'tirolese' ? D.feltro : cappello === 'corna' ? D.feltro : D.liscio)
   if (cappello && cappello !== 'fascia') for (const x of capi) if (x.n === 'coda') x.cala = 1
+  if (senza.acqua) for (const x of capi) if (x.posto === P.capelli) x.bagnati = 1 // chi è a mollo ha i capelli zuppi: persone-corpo.js li abbassa
   if (cappello) for (const x of capi) if (CHIOME.includes(x.n) || lana && x.n.startsWith('testa')) x.lana = cappello === 'berretto' ? LANE[lana][0] : cappello // i capelli restano sotto la maglia
   { const m = tipo === 'maestro' ? 'maestro' : marcaPer(capi.some((c) => c.n === 'piumino') ? 'piumino' : 'giacca', seme * 7 + TIPI.indexOf(tipo)); num.push([P.viso + 4, (POSTI_ATLANTE.indexOf(m) + 1) / 255, (tipo === 'maestro' ? 3 : seme % 3 ? 0 : capi.some((c) => c.n === 'cappuccio') ? 2 : 1) / 255, seme * .618 % 1, 0]) } // la marca sul giaccone
   rifinisciVestito({ tipo, seme, capi, num, tinte }, P, D)
