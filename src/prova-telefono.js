@@ -17,9 +17,9 @@ export function riassumi(q) {
 export const POSTI = {
   Pista: (S, M) => { const i = M.impianti.find((q) => q.nome.startsWith('Saxner')) ?? M.impianti[0]; S.giro.parti(i); S.d.v = 8; return () => { S.d.immune = 1 } },
   Paese: (S, M) => { // davanti al gruppo di case più fitto, nel punto più libero attorno
-    const C = M.case.filter((q) => q.p).map(({ p }) => (Array.isArray(p) ? p : [p.x, p.z])), lontano = (a, x, z) => Math.hypot(a[0] - x, a[1] - z), vicine = C.map((a) => C.filter((b) => lontano(b, ...a) < 60)), g = vicine.sort((a, b) => b.length - a.length)[0]
+    const C = M.paese.edifici.map((e) => [e.x, e.z]), lontano = (a, x, z) => Math.hypot(a[0] - x, a[1] - z), vicine = C.map((a) => C.filter((b) => lontano(b, ...a) < 60)), g = vicine.sort((a, b) => b.length - a.length)[0]
     const cx = g.reduce((t, q) => t + q[0], 0) / g.length, cz = g.reduce((t, q) => t + q[1], 0) / g.length; let meglio = null
-    for (let k = 0; k < 24; k++) for (const r of [26, 36, 48]) { const x = cx + Math.cos(k * 0.2618) * r, z = cz + Math.sin(k * 0.2618) * r, d = Math.min(...C.map((a) => lontano(a, x, z))); if (!meglio || Math.min(d, 14) * 10 - r > meglio.v) meglio = { x, z, v: Math.min(d, 14) * 10 - r } }
+    for (let k = 0; k < 24; k++) for (const r of [26, 36, 48]) { const x = cx + Math.cos(k * 0.2618) * r, z = cz + Math.sin(k * 0.2618) * r, d = Math.min(...C.map((a) => lontano(a, x, z))); if (!meglio || Math.min(d, 18) * 10 - r > meglio.v) meglio = { x, z, v: Math.min(d, 18) * 10 - r } }
     S.giro.vai(meglio.x, meglio.z, Math.atan2(cx - meglio.x, meglio.z - cz) - 0.3); return gira(S, 0.06) },
   Festa: (S) => { const L = S.R.extra.festa.posti, q = L.find((o) => o.nome.startsWith('Ratsch')) ?? L[0], x = q.x + Math.sin(2.4) * 10, z = q.z - Math.cos(2.4) * 10; S.giro.vai(x, z, Math.atan2(q.x - x, z - q.z)); return gira(S, 0.08) },
   Bosco: (S) => { S.giro.vai(-538, -500, Math.PI / 3); return gira(S, 0.1) },
