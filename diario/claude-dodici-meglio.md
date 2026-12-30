@@ -13,5 +13,15 @@ Foto della pelle compresse BC7 da un operaio (`src/bc7.js`, `src/pellicole.js`),
 - Berretti di Thea e Milo: tipo `morbido`, la lana cade sulla nuca.
 - Colletti: la stretta era una misura sola per tutta l'altezza, per questo si aprivano a imbuto. Ora ogni altezza segue il collo che ha dietro.
 
+## 30 dicembre, mattina: seconda tornata dopo il voto della regia
+- Tratti anche per Volpe, Cardamone, Fumagalli, Sepp e Toni; colli più stretti con muscoli e pomo d'Adamo; colletti delle giacche appoggiati alla gola.
+- Loris e Fumagalli avevano perso tre quarti delle sopracciglia: la regola che non pianta peli dentro la bocca (`src/barbe-forme.js`) arrivava fino alla fronte quando le labbra sono piene. Prova nuova: `prove/sopracciglia-conti.mjs`.
+- Fumagalli aveva la tempia calva e dipinta: le stanghette degli occhiali contavano come bordo del cappello (`src/corpo-attore.js`).
+- Con «contento» entrava la mossa della risata coi denti scoperti: ora i denti si vedono solo ridendo, e la fronte in pena si spegne nel sorriso.
+- L'orecchio di Greta non buca più il paraorecchie. Pupille più nere.
+- Il programma svelto della gente (RIPIEGO) usa la stessa pelle di quello vero e non chiama più una variabile che lì non esiste. Non ancora compilato su una scheda.
+- Memoria «prima» misurata in partita sul Mac (a76a7879): i dodici aggiungono 268 MB di foto e 86 di forme. «Dopo»: 120 MB, solo calcolati.
+- Rossa già su main: `sguardo-gente` (tirolese 19).
+
 ## Difetti trovati in file di altri
 - `src/volti.js`, testa vecchia: il riflesso dell'occhio è sommato come luce propria (`totalEmissiveRadiance`). Segue in parte l'ambiente ma non l'ombra.
