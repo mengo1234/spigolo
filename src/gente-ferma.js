@@ -10,7 +10,7 @@ import { misure, risolvi, busto, addosso, corona } from './furto-auto.js'
 import { nelGruppo, stretto, vesti } from './guida-auto.js'
 import { aBordo } from './occupanti-auto.js'
 import { cose } from './abitacolo.js'
-import { comodo, sulVolante, sullaManopola } from './mani-comandi.js'
+import { comodo, guanti, sulVolante, sullaManopola } from './mani-comandi.js'
 import { Cinture, misuraCintura } from './cinture.js'
 import { POSTI } from './guida-posa.js'
 import { VOLANTE } from './cabina-gatto.js'
@@ -65,6 +65,8 @@ export function sguardo(q, dt, { M, posto, sterzo = 0, v = 0, tu = null }) {
 export const ROSA = [['sciatore', 57], ['sciatrice', 83], ['montanaro', 29], ['piumino', 31], ['nonno', 16], ['piumino', 63], ['sciatore', 83], ['nonna', 65], ['montanaro', 71], ['sciatrice', 45], ['carabiniere', 38], ['carabiniere', 2]] // tutti di statura che sta sotto un tetto
 /** Quante persone, e fin dove: qualche metro prima che i vetri si facciano trasparenti (QUANTO di auto.js), così nessuno compare. */
 const QUANTI = { leggera: [4, 26], media: [6, 26], alta: [8, 26], ultra: [12, 30] }
+/** Dove sta la faccia interna del montante all'altezza della spalla: le carrozzerie si stringono verso il tetto, la portiera (M.X) è molto più in fuori. Misurate sui modelli. */
+const MONTANTE = { compatta: 0.44, 'due-volumi': 0.585, berlina: 0.455, familiare: 0.455, suv: 0.52, furgoncino: 0.635, pickup: 0.52, fuoristrada: 0.50 }
 const RESTA = 5, SVEGLIA = 90, ANCORA = 160, CINTURE = 16
 export class Conducenti {
   constructor(mondo) { this.M = mondo; this.t = 0; this.prese = new Map(); this.misure = new Map(); this.conti = { auto: 0, persone: 0, senza: 0 } }
@@ -78,7 +80,7 @@ export class Conducenti {
   get P() { return this.M.persone }
   ancora(x, z) { this.palco.position.set(x, this.M.altezza?.(x, z) ?? 0, z); this.palco.updateMatrixWorld(true) }
   nasce(g) {
-    this.cinture ??= new Cinture(this.M.scena); for (const p of g.gente) { p.donna = p.spec.donna; p.vecchio = /^nonn/.test(p.d.tipo); p.st = {}; p.rif.aBordo = p.rif.alVolante = true; p.nastro = {}; p.corpo.quadro = (h, riga) => { if (riga >= 0) p.corpo.posa.scrivi(riga) }; this.via(p) }
+    this.cinture ??= new Cinture(this.M.scena); for (const p of g.gente) { p.corpo.posa.guanti = guanti(p.spec); p.donna = p.spec.donna; p.vecchio = /^nonn/.test(p.d.tipo); p.st = {}; p.rif.aBordo = p.rif.alVolante = true; p.nastro = {}; p.corpo.quadro = (h, riga) => { if (riga >= 0) p.corpo.posa.scrivi(riga) }; this.via(p) }
   }
   scioglie() { for (const c of [...this.prese.keys()]) this.lascia(c); this.cinture?.apri(); this.cinture?.chiudi() }
   via(p) { p.st = {}; p.rif.stato = 'via'; p.liv = p.prima = 4; p.mix = 1; p.nuovo = false; p.allarme = null; p.auto = null }
@@ -119,8 +121,9 @@ export class Conducenti {
     } else q.h = (q.h ?? 0) + dt
     P.x = q.lx; P.y = 0; P.z = q.lz; P.giro = q.lg; P.piega = P.lato = 0; nelGruppo(P, nel); const C = p.corpo; C.x = P.x; C.y = P.y; C.z = P.z; C.giro = P.giro
     if (p.dist < CINTURE && p.davanti) {
-      const F = p.nastro[p.posto] === undefined && this.gruppo.maglia[2] ? (p.nastro[p.posto] = misuraCintura(this.gruppo.maglia[2].geometry, p.riga, P, guida ? 1 : -1)) : p.nastro[p.posto]
-      if (F) { const l = guida ? 1 : -1; this.cinture.metti(P, F, this.palco.matrixWorld, A.set(l * (M.X - 0.055), M.siede.y + 0.62, M.siede.z - 0.16).applyMatrix4(posa.m), B.set(l * (M.siede.o - 0.25), M.siede.y - 0.03, M.siede.z + 0.06).applyMatrix4(posa.m)); this.cinture.chiudi() }
+      // il nastro si stende sulla maglia che si vede: la giacca intera sta fino a qualche centimetro più in fuori di quella leggera
+      const o = p.liv < 2 && p.maglie[p.liv] || this.gruppo.maglia[2], k = p.posto + Math.min(p.liv, 2), F = p.nastro[k] === undefined && o ? (p.nastro[k] = misuraCintura(o.geometry, p.riga, P, guida ? 1 : -1)) : p.nastro[k]
+      if (F) { const l = guida ? 1 : -1; this.cinture.metti(P, F, this.palco.matrixWorld, A.set(l * (MONTANTE[M.nome] ?? M.X - 0.28), M.siede.y + 0.58, M.z0 - 0.02).applyMatrix4(posa.m), B.set(l * (M.siede.o - 0.25), M.siede.y - 0.03, M.siede.z + 0.06).applyMatrix4(posa.m)); this.cinture.chiudi() }
     }
   }
   togli() { this.scioglie(); this.cinture?.togli(); this.palco?.removeFromParent() }
