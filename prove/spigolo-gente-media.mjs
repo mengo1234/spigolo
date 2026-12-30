@@ -1,5 +1,5 @@
 // La gente fra 8 e 60 metri, nel gioco vero e con la sua finitura (Ultra, 1920×1080): quanta ce n'è per fascia e con quale figura, e com'è.
-// PORTA=5410 USCITE=cartella node prove/spigolo-gente-media.mjs prima|dopo [conta file cambio costo, o entra: solo cento persone coi corpi veri che entrano a 40 o a 26 metri]     (server acceso; CHROME, ANGOLO, LIVELLO come le altre)
+// PORTA=5410 USCITE=cartella node prove/spigolo-gente-media.mjs prima|dopo [conta nasce file cambio costo, o entra: solo cento persone coi corpi veri che entrano a 40 o a 26 metri]     (server acceso; CHROME, ANGOLO, LIVELLO come le altre)
 //   conta  pista affollata, fila della seggiovia, terrazza, paese: persone nell'inquadratura per fascia di distanza e figura, più una foto → distanza-<versione>-<posto>.jpg
 //   file   le stesse quattro persone (sciatore, sciatrice, tavola, bambino) a 8, 15, 25, 40 e 60 metri, con ogni figura che il gioco può dare loro → distanza-<versione>-file.jpg (ritagli ingranditi)
 //   cambio uno sciatore della pista che scende davvero verso chi guarda: un secondo prima e uno dopo ogni cambio di figura, anche col cannocchiale e col mirino → distanza-<versione>-cambio-<nome>.jpg
@@ -56,6 +56,16 @@ try {
     }, posto).catch((e) => { male++; return { posto, errore: e.message } })
     console.log(JSON.stringify(r)); (tutto.conta ??= []).push(r)
   }
+
+  // Un minuto e mezzo di pista a tempo vero, cambiando posto ogni trenta secondi: quante persone inquadrate si vedono ancora con la figura leggera, senza e con la cucitura anticipata.
+  if (vuole('nasce')) { const r = await p.evaluate(async () => {
+    const { sc, M, G, d, occhio, disegna, dormi } = __q, C = G.corpi, { MEDIA } = await import('/src/gente-media.js'), Q = G.percorsi, tieni = MEDIA.riserva, out = [], posti = [...Q].sort((a, b) => b.w - a.w).slice(0, 3)
+    for (const anticipo of [false, true]) { MEDIA.riserva = anticipo ? tieni : 1e9; C.medie?.chiudi(); C.medie = null; for (const n of G.lista) { C.svesti(n); n.media = null; n.maglie[0].parent.visible = true } const T = []
+      for (const v of posti) { const s = Math.min(150, v.lunga * .4), [x, z] = v.p(s), [X, Z] = v.p(s - 60), y = M.altezza(x, z), guarda = () => occhio([x, y + 3, z], [X, M.altezza(X, Z) + 1, Z], 60); Object.assign(d, { x, z, v: 0, y, caduta: null, aria: 0 }); M.prepara(x, z); await M.pronto; G.nati = false
+        const o = { visti: 0, leggeri: 0, dopo5: 0, cambi: 0, vicini: 0 }, era = new Map(); let t0 = performance.now(), prima = t0, t = 0
+        while (t < 30) { const ora = performance.now(), dt = Math.min(.1, (ora - prima) / 1000); prima = ora; t = (ora - t0) / 1000; guarda(); M.aggiorna(sc.c, { x, y, z }, sc.t += dt); G.passo(dt, d); disegna(dt)
+          for (const n of G.lista) { if (!n.vivo || !n.g.visible) { era.delete(n); continue } const p = n.g.position.clone(), l = p.distanceTo(sc.c.position); p.y += 1; p.project(sc.c); if (Math.abs(p.x) > 1 || Math.abs(p.y) > 1 || p.z > 1 || l > 200) { era.delete(n); continue } const L = n.maglie[0].parent.visible; o.visti++; if (L) { o.leggeri++; if (l < 60) o.vicini++; if (t > 5) o.dopo5++ } else if (era.get(n)) o.cambi++; era.set(n, L) } await dormi(1) } T.push(o) }
+      out.push({ anticipo, posti: T, cucite: C.medie?.di.size, vivi: G.lista.filter((n) => n.vivo).length, lista: G.lista.length }) } MEDIA.riserva = tieni; return out }).catch((e) => { male++; return { errore: e.stack } }); console.log(JSON.stringify(r)); tutto.nasce = r }
 
   if (vuole('file')) {
     const r = await p.evaluate(async () => {
