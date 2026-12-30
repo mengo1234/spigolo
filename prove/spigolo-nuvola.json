@@ -1,0 +1,1 @@
+[{"dove":"ubuntu","nome":"prima","fai":"ANGOLO=swiftshader USCITE=prove/uscite/nuvola DA_SOLO=1 PARTI=vicino,passanti,cappelli node prove/spigolo-chiome-folte.mjs prima"}]
