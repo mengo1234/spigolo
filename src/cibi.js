@@ -13,6 +13,48 @@ const PI = Math.PI, TAU = PI * 2, lin = (c) => { const q = new THREE.Color(c); r
 const liscia = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }
 const CERAMICA = { ruvido: 0.16 }, panno = lin('#fff6e6')
 
+// ───────── Salumi, formaggio, pane e legno: la trama si calcola pixel per pixel su coordinate piane del pezzo (`grana`.xy, in metri), così non ci sono scacchi né strisciate.
+const VERO = { speck: 10, formaggio: 20, burro: 30, segale: 40, schuettel: 50, legno: 60 }
+/** Dà a una forma una di queste nature. dove(x, y, z) → coordinate piane; seme 0..9 cambia il disegno. */
+function vero(g, tipo, dove, seme = 0, doppio = false, tinta = '#ffffff') {
+  g = materia(g, tinta, { ruvido: 0.5, doppio }); const p = g.attributes.position, G = g.attributes.grana
+  for (let i = 0; i < p.count; i++) { const [a, b] = dove(p.getX(i), p.getY(i), p.getZ(i)); G.setXYZW(i, a, b, VERO[tipo] + (seme % 9), 0.5) } return g
+}
+function trameVere(s) {
+  const metti = (a, b) => { if (!s.fragmentShader.includes(a)) console.warn('[cibi]', a); s.fragmentShader = s.fragmentShader.replace(a, b) }
+  metti('float gLegno, gPasta, gVetro;', `float gLegno, gPasta, gVetro; float alV=0., ruV=-1.; vec2 caV(vec2 k){ return fract(sin(vec2(dot(k,vec2(127.1,311.7)),dot(k,vec2(269.5,183.3))))*43758.5453); }`)
+  metti('#include <alphamap_fragment>', `#include <alphamap_fragment>
+    if(vGr.z>9.){ gVetro=0.; int tV=int(vGr.z*.1+.01); float se=vGr.z-10.*float(tV); vec2 q=vGr.xy; vec3 c=vec3(.5);
+      if(tV==1){ // speck: il magro, la vena e la cotenna di grasso, il bordo nero di fumo e spezie
+        vec4 a=texture2D(tGrana,vec2(q.x*2.6+se*.37,q.y*8.+se*.61)), b=texture2D(tGrana,vec2(q.x*11.+se*.21,q.y*27.+se*.43)); float y=q.y+(a.b-.5)*.013;
+        float grasso=smoothstep(.0088,.0102,y); grasso=max(grasso,(1.-smoothstep(.0007,.0019,abs(y+.0012+.004*sin(q.x*48.+se))))*smoothstep(.40,.52,a.a*.5+b.b*.5)); grasso=max(grasso,(1.-smoothstep(.0,.045,abs(b.b-.5)))*.6*smoothstep(.42,.6,a.b));
+        float fumo=1.-smoothstep(-.0154,-.0132,q.y+(b.a-.5)*.0016); c=mix(vec3(.24,.022,.022),vec3(.44,.072,.055),b.a*.6+a.b*.5); c=mix(c,vec3(.17,.02,.016),smoothstep(-.006,-.014,q.y)*.7);
+        c=mix(c,mix(vec3(.80,.50,.38),vec3(.90,.70,.56),b.a),grasso); c=mix(c,vec3(.055,.026,.014)*(.6+b.g),fumo); ruV=mix(mix(.36,.22,grasso),.8,fumo); alV=grasso*.7+b.a*.55*(1.-grasso)+fumo*b.b; }
+      else if(tV==2){ // formaggio di malga: pasta con pochi occhi, la crosta grigia e ruvida
+        vec4 a=texture2D(tGrana,q*7.+se*.17), b=texture2D(tGrana,q*24.+se*.31); vec2 g=q*95.+se*3.7, k=floor(g), h=caV(k); float d=length(g-k-.5-(h-.5)*.45), R=.10+.24*h.x*h.y, e=step(.70,fract(h.x*7.7+h.y*3.3))*(1.-smoothstep(R*.72,R,d))*step(abs(q.x),.0195)*step(abs(q.y),.0135);
+        c=mix(vec3(.74,.47,.16),vec3(.86,.64,.29),a.b*.7+b.a*.4); c*=1.-.5*e; float cr=1.-smoothstep(-.0222,-.0204,q.x+(b.a-.5)*.0012); c=mix(c,vec3(.76,.44,.15),(1.-smoothstep(-.0204,-.016,q.x))*.7); c=mix(c,mix(vec3(.20,.105,.045),vec3(.42,.29,.17),b.b),cr); ruV=mix(.40,.85,cr); alV=b.a*.35-e*1.6+cr*b.a*1.4; }
+      else if(tV==3){ vec4 a=texture2D(tGrana,vec2(q.x*3.,q.y*34.)); c=mix(vec3(.84,.62,.24),vec3(.92,.76,.42),a.g); ruV=.27; alV=a.g*.8; }
+      else if(tV==4){ // pane di segale: mollica scura e umida, pori, semi, crosta infarinata
+        vec4 a=texture2D(tGrana,q*9.+se*.23), b=texture2D(tGrana,q*23.+se*.37); float po=smoothstep(.52,.62,b.a*.65+a.a*.35); c=mix(vec3(.17,.088,.040),vec3(.36,.215,.112),a.b*.55+b.b*.5); c*=1.-.6*po; alV=-1.5*po+b.b*.5; ruV=.86;
+        vec2 g=q*205.+se*5.3, k=floor(g), h=caV(k), d=g-k-.5-(h-.5)*.4; float an=h.x*6.28; d=mat2(cos(an),-sin(an),sin(an),cos(an))*d; float sm=step(.74,fract(h.x*5.3+h.y*9.1))*(1.-smoothstep(.26,.33,length(d*vec2(1.,2.3)))); c=mix(c,mix(vec3(.52,.36,.17),vec3(.23,.12,.05),step(.5,h.y)),sm); alV+=sm*1.2; ruV=mix(ruV,.5,sm);
+        float cr=smoothstep(.0268,.0286,length(q)+(a.b-.5)*.004); c=mix(c,mix(vec3(.13,.055,.02),vec3(.30,.15,.065),b.a),cr); c=mix(c,vec3(.62,.52,.40),cr*smoothstep(.50,.66,a.b*.5+b.b*.5)*.6); alV=mix(alV,b.a*1.2,cr); }
+      else if(tV==5){ // Schüttelbrot: sottile, bolle bruciacchiate, cumino e farina
+        vec4 a=texture2D(tGrana,q*6.+se*.29), b=texture2D(tGrana,q*21.+se*.41); float bo=smoothstep(.50,.66,a.b*.7+b.b*.3); c=mix(vec3(.46,.235,.085),vec3(.70,.45,.21),b.b*.6+a.a*.4); c=mix(c,vec3(.24,.095,.03),bo*.75); c=mix(c,vec3(.80,.70,.56),smoothstep(.54,.68,b.a*.5+a.a*.5)*.45*(1.-bo));
+        vec2 g=q*170.+se*4.1, k=floor(g), h=caV(k), d=g-k-.5-(h-.5)*.4; float an=h.y*6.28; d=mat2(cos(an),-sin(an),sin(an),cos(an))*d; float sm=step(.84,h.x)*(1.-smoothstep(.24,.32,length(d*vec2(1.,3.)))); c=mix(c,vec3(.17,.085,.035),sm); ruV=.78; alV=a.b*2.2+b.a*.7+sm; }
+      else { // il legno del tagliere: venatura, tagli di coltello, l'unto dove stava lo speck
+        float l=vQui.x, t=vQui.z+vQui.y; vec4 a=texture2D(tGrana,vec2(t*2.3+.13,l*.5+.2)), b=texture2D(tGrana,vQui.xz*9.); c=mix(vec3(.27,.125,.048),vec3(.60,.36,.17),a.r*.9+b.b*.15); float su=step(.8,vNq.y);
+        float r1=abs(fract((l*.31+t)*61.+b.b*.5)-.5), r2=abs(fract((l*-.52+t)*37.+b.b*.4)-.5), gr=su*max((1.-smoothstep(.0,.035,r1))*step(.60,b.b),(1.-smoothstep(.0,.025,r2))*step(.58,a.b)); c=mix(c,c*.55,gr*.8); float un=su*smoothstep(.062,.034,length((vQui.xz-vec2(-.066,.0))*vec2(1.,.72))+(b.b-.5)*.03); c*=mix(vec3(1.),vec3(.66,.58,.50),un); ruV=mix(.60+.15*a.g,.30,un); alV=a.g*1.1-gr*1.3; }
+      diffuseColor.rgb=vColor.rgb*c; }`)
+  metti('float metalnessFactor=step(1.,vGr.w);', 'float metalnessFactor=step(1.,vGr.w); if(ruV>0.) roughnessFactor=ruV;')
+  metti('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+    if(ruV>0.){ vec3 px=dFdx(-vViewPosition), py=dFdy(-vViewPosition), r1=cross(py,normal), r2=cross(normal,px); float det=dot(px,r1)*faceDirection; normal=normalize(abs(det)*normal-sign(det)*.00020*(clamp(dFdx(alV),-.2,.2)*r1+clamp(dFdy(alV),-.2,.2)*r2)); }`)
+  // Il cibo è umido e lascia passare la luce: all'ombra tiene il suo colore invece di diventare grigio-azzurro.
+  metti('#include <aomap_fragment>', `#include <aomap_fragment>
+    if(ruV>0.&&vGr.z<59.){ float lT=dot(reflectedLight.indirectDiffuse/max(diffuseColor.rgb,vec3(.02)),vec3(.30,.55,.15)); reflectedLight.indirectDiffuse=mix(reflectedLight.indirectDiffuse,diffuseColor.rgb*lT*vec3(1.18,1.,.80)*1.15,.65); }`)
+}
+let _tavola = null
+const tavola = () => { if (_tavola) return _tavola; const m = (_tavola = ricco()), prima = m.onBeforeCompile; m.onBeforeCompile = (s) => { prima(s); trameVere(s) }; m.customProgramCacheKey = () => 'tavola'; return m }
+
 /** La panna dal sac à poche: un ricciolo a stella che si avvita e finisce a punta. */
 function panna(r, y, alto = 1.25) {
   return materia(velo((u, v) => { const a = -u * TAU, giri = v * 2.5, gonfio = Math.abs(Math.sin(giri * PI)) ** 0.5, R = r * (1 - v) ** 0.62 * (0.8 + 0.2 * gonfio) * (1 + 0.1 * Math.cos(a * 7 + v * 13)) * (v < 0.04 ? 0.86 + v * 3.5 : 1), s = 0.05 * r * Math.sin(v * 9); return [Math.cos(a) * R + s, y + r * alto * v * (1 + 0.05 * Math.cos(a - v * 15)), Math.sin(a) * R + s * 0.6] }, 72, 60), (x, h, z, nx, ny) => mescola(lin('#efd9b4'), panno, 0.55 + 0.5 * ny), { ruvido: 0.42 })
@@ -28,7 +70,7 @@ const piatto = (k = 1, filetto = '#24598f') => materia(tornio(PIATTO.map(([r, y]
 const ciotola = (unto = false) => materia(tornio([[0.001, 0.006], [0.03, 0.006], [0.0325, 0], [0.036, 0.003], [0.037, 0.009], [0.055, 0.019], [0.071, 0.038], [0.0795, 0.06], [0.0805, 0.064], [0.0775, 0.0635], [0.069, 0.041], [0.052, 0.022], [0.001, 0.0125]], { lati: 60, giri: 44 }), (x, y, z, nx, ny, nz) => { const r = Math.hypot(x, z), a = Math.atan2(z, x); if (y > 0.0595) return lin('#24598f'); if (!unto && r > 0.066 && y > 0.044 && y < 0.054 && Math.abs(Math.sin(a * 12)) > 0.55 || unto && y > 0.0522 && y < 0.0556) return lin(unto ? '#b5332a' : '#c33126') /* due fili puliti: i quadretti qui uscivano sfocati */
   const orlo = 0.0462 + 0.0016 * (nuvole(x * 60, 3, z * 60, 3) - 0.5); return unto && ny > 0.05 && y > 0.0124 && nx * x + nz * z < 0 && y < orlo ? mescola(lin('#fbf6ea'), lin('#e2b45c'), 0.16 + 0.2 * liscia(orlo - 0.003, orlo, y) + 0.3 * nuvole(x * 90, y * 90, z * 90, 3) * liscia(0.03, 0.016, y)) : lin('#fbf6ea') }, CERAMICA) // unto: il velo che il brodo lascia dentro quando cala
 const foglia = (l, w, colore, dove, gira) => poni(materia(velo((u, v) => { const t = v, q = (u - 0.5) * 2, larga = w * Math.sin(PI * Math.min(1, t * 0.96 + 0.04)) ** 0.8; return [q * larga, 0.004 * Math.sin(t * 5) + Math.abs(q) * larga * 0.35 - l * 0.25 * t * t, t * l] }, 12, 18, false), (x, y, z) => (Math.abs(x) < 0.0009 ? lin('#a9cf7c') : mescola(lin(colore), lin('#8fc052'), 0.4 * rumore(x * 400, z * 300, 2))), { ruvido: 0.5, doppio: true }), dove, gira)
-const tagliereLegno = (r = 0.008) => [materia(pezzo(0.25, 0.018, 0.15, r), '#c78a4c', { tipo: 'legno', ruvido: 0.62, seme: 3, scala: 1.6 }), poni(materia(pezzo(0.07, 0.0175, 0.042, r), '#c78a4c', { tipo: 'legno', ruvido: 0.62, seme: 3, scala: 1.6, lungo: 0 }), [0.152, 0, 0])].map((g) => g.translate(0, 0.009, 0))
+const tagliereLegno = (r = 0.006) => [pezzo(0.25, 0.018, 0.15, r), poni(pezzo(0.07, 0.0175, 0.042, r), [0.152, 0, 0])].map((g) => vero(g, 'legno', () => [0, 0]).translate(0, 0.009, 0))
 
 /** Un dadino smussato: pane, speck o crosta nell'impasto. */
 const dadino = (l, colore, dove, gira, k = [1, 1, 1], o = {}) => poni(materia(pallina((x, y, z) => l * 0.5 / (Math.abs(x) ** 7 + Math.abs(y) ** 7 + Math.abs(z) ** 7) ** (1 / 7) * (1 + 0.16 * (rumore(x * 2.3 + l * 9e3, y * 2.3, z * 2.3) - 0.5)), 9, 6), colore, { ruvido: 0.3, ...o }), dove, gira, k)
@@ -43,9 +85,15 @@ const canederlo = (R, dove, seme) => {
 const erba = (dove, gira, k = 1) => poni(materia(tornio([[0.0009, -0.0018], [0.0013, -0.0018], [0.0013, 0.0018], [0.0009, 0.0018]], { lati: 9, duro: true }), (x, y) => (Math.abs(y) > 0.0016 ? lin('#7f9f4c') : lin('#2f6424')), { ruvido: 0.32 }), dove, gira, [k, k, k])
 /** Dove stanno i tre canederli nella ciotola: centro e raggio (locanda.js usa gli stessi centri). */
 const TRE = [[0.027, [0.028, 0.0545, 0.013], 4], [0.0275, [-0.026, 0.0545, 0.01], 1], [0.0265, [0.0015, 0.055, -0.0325], 7]]
-/** Una fetta di speck arricciata: bordo scuro di fumo, magro rosso e vene bianche. */
-const speck = (dove, gira, seme) => poni(materia(velo((u, v) => { const x = (u - 0.5) * 0.088, z = (v - 0.5) * 0.034; return [x * (0.86 + 0.05 * Math.sin(v * 7 + seme)), 0.0065 * Math.sin(u * 13 + seme) * (0.6 + 0.5 * v) + 0.004 * Math.sin(u * 27 + v * 4 + seme) + 0.007, z + 0.005 * Math.sin(u * 6.5 + seme)] }, 64, 18, false), (x, y, z) => { const v = z / 0.034 + 0.5, m = nuvole(x * 45 + seme * 3, z * 150, seme, 3); if (v > 0.9) return lin('#4c2016'); let q = mescola(lin('#8e1a22'), lin('#c2453f'), m); q = mescola(q, lin('#f6e1d2'), liscia(0.57, 0.66, nuvole(x * 30 + 9, z * 190, seme * 2, 2))); return mescola(q, lin('#f8e7d8'), liscia(0.62, 0.76, v)) }, { ruvido: 0.3, doppio: true }), dove, gira)
-const paneNero = (dove, gira, seme) => poni(materia(tornio([[0.0005, -0.0055], [0.027, -0.0055], [0.0305, -0.002], [0.0305, 0.002], [0.027, 0.0055], [0.0005, 0.0055]], { lati: 56, giri: 40, storto: (a, v, r) => r * (1 + 0.05 * Math.sin(a * 2 + seme) + 0.02 * Math.sin(a * 5)) }), (x, y, z) => { const r = Math.hypot(x, z); return r > 0.0268 ? mescola(lin('#4a260f'), lin('#83502a'), rumore(x * 300, y * 300, z * 300)) : mescola(lin('#8d5c30'), lin('#c79a64'), nuvole(x * 170, seme, z * 170, 3)) }, { tipo: 'pasta', ruvido: 0.85, scala: 1.6 }), dove, gira)
+/** Una fetta di speck sottile, appoggiata morbida: si adagia, ondeggia e solleva appena un lembo. */
+const speck = (dove, gira, seme) => { const U = []; const g = velo((u, v) => { const x = (u - 0.5) * 0.088, k = Math.abs(2 * u - 1), z = (v - 0.5) * 0.034 * (1 - 0.3 * k ** 7) * (1 + 0.05 * Math.sin(u * 9 + seme)); U.push(x, (v - 0.5) * 0.034); return [x * (0.93 + 0.03 * Math.sin(v * 5 + seme)), 0.0042 + 0.0026 * Math.sin(u * 8.5 + seme + v * 0.9) + 0.0013 * Math.sin(u * 19 + v * 2.4 + seme * 2) * (0.4 + 0.8 * v) + 0.004 * k ** 5 * Math.sin(seme * 3 + u * 2), z + 0.0032 * Math.sin(u * 5.2 + seme)] }, 44, 14, false)
+  let i = -1; const n = U.length / 2; return poni(vero(g, 'speck', () => { i = (i + 1) % n; return [U[i * 2], U[i * 2 + 1]] }, Math.abs(Math.round(seme * 2.3)), true), dove, gira) }
+/** Briciole irregolari sparse sul legno: centro [x, z], quanto si spargono. */
+const briciole = (n, [cx, cz], [lx, lz], seme = 0) => Array.from({ length: n }, (_, i) => { const l = 0.0012 + 0.0022 * caso(i * 3 + seme) ** 2; return dadino(l, i % 3 ? '#8a5a2e' : '#4f2c14', [cx + (caso(i + seme) * 2 - 1) * lx, 0.018 + l * 0.3, cz + (caso(i * 5 + seme) * 2 - 1) * lz], [i, i * 2, i * 3], [1.2, 0.65, 0.9], { ruvido: 0.88 }) })
+/** Pane di segale tagliato: ogni fetta un po' diversa. */
+const paneNero = (dove, gira, seme, k = [1, 1, 1]) => poni(vero(tornio([[0.0005, -0.0042], [0.027, -0.0042], [0.0302, -0.0016], [0.0302, 0.0016], [0.027, 0.0042], [0.0005, 0.0042]], { lati: 52, giri: 20, storto: (a, v, r) => r * (1 + 0.05 * Math.sin(a * 2 + seme) + 0.025 * Math.sin(a * 5 + seme * 2) + 0.012 * Math.sin(a * 11 + seme)) }), 'segale', (x, y, z) => [x, z], seme), dove, gira, k)
+/** Un coccio di Schüttelbrot: orlo rotto da un lato, tondo dall'altro. */
+const coccio = (R, apre, dove, gira, seme) => poni(vero(velo((u, v) => { const a = u * TAU, giro = [Math.cos(a), Math.sin(a)], q = v < 0.42 ? v / 0.42 : v < 0.58 ? 1 : (1 - v) / 0.42, su = v < 0.5 ? -1 : 1, l = R * (Math.abs(((a + PI) % TAU) - PI) < apre ? 1 + 0.02 * Math.sin(a * 9) : 0.52 + 0.12 * Math.abs(Math.sin(a * 2.5 + seme)) + 0.05 * caso(Math.floor(a * 6) + seme)), x = giro[0] * l * q, z = giro[1] * l * q; return [x, su * 0.0013 * (v > 0.42 && v < 0.58 ? (v - 0.42) / 0.08 * su - su : 1) + 0.003 * (nuvole(x * 70 + seme, z * 70, 1, 2) - 0.5), z] }, 56, 22), 'schuettel', (x, y, z) => [x, z], seme), dove, gira)
 
 /** La frolla sul piattino, con la marmellata. */
 const FROLLA = () => poni(materia(tornio([[0.0005, 0], [0.0125, 0], [0.0145, 0.0035], [0.0125, 0.0072], [0.007, 0.0078], [0.0062, 0.0062], [0.0005, 0.0062]], { lati: 60, giri: 34, storto: (a, v, r) => r * (1 + 0.07 * Math.cos(a * 9)) }), (x, y, z) => (Math.hypot(x, z) < 0.0066 && y > 0.004 ? lin('#a80f1c') : mescola(lin('#d99a48'), lin('#f0c77d'), rumore(x * 500, y * 500, z * 500))), { tipo: 'pasta', ruvido: 0.62 }), [-0.054, 0.0125, 0.022], [0.1, 0, 0.14])
@@ -102,20 +150,26 @@ const FATTI = {
     g: Array.from({ length: 30 }, (_, i) => { const a = caso(i + v * 31) * TAU, r = 0.066 * Math.sqrt(caso(i * 5 + v * 17)), x = Math.cos(a) * r, z = Math.sin(a) * r; return TRE.some(([R, c]) => Math.hypot(x - c[0], z - c[2]) < R + 0.0012) ? null : erba([x, 0.0462, z], [1.45, i, 0.2]) }).filter(Boolean),
     prese: TRE.flatMap(([R, c], i) => [0, 1].map((q) => ({ modo: 'cucchiaio', punto: [c[0] + R * (0.45 - 0.9 * q), c[1] + R * 0.35, c[2] + R * 0.2], verso: [0.55, 0.78, 0.3], da: (i + q / 2) / 3, a: (i + (q + 1) / 2) / 3, pezzo: 'boccone' }))),
   }),
-  tagliere: () => ({
-    f: Array.from({ length: 7 }, (_, i) => speck([-0.068 + (i % 2) * 0.012 + 0.004 * caso(i), 0.018 + 0.0025 * i, -0.05 + i * 0.0152], [0.24, 0.12 * Math.sin(i * 2), 0], i * 1.7)),
-    p: [tagliereLegno(),
-      // il formaggio di malga con la crosta e gli occhi
-      ...[0, 1, 2, 3].map((i) => poni(materia(pezzo(0.0115, 0.034, 0.048, 0.0022), (x, y, z) => (z < -0.0195 ? lin('#b77a2c') : mescola(lin('#efc24a'), lin('#ffe79a'), 0.4 + 0.5 * rumore(y * 90, z * 90, i))), { ruvido: 0.38 }), [0.01 + i * 0.0142, 0.0348 - 0.0012 * i, -0.04], [0, 0.08, -0.16 - 0.07 * i])),
-      ...[0, 1, 2, 3].map((i) => paneNero([0.026 + i * 0.0235, 0.0265 + i * 0.0038, 0.034 + 0.002 * i], [0.18, 0.4 * i, 0.27], i)),
-      ...[0, 1, 2].map((i) => poni(materia(velo((u, v) => { const a = -u * TAU, r = 0.0062 * Math.sin(PI * (0.06 + 0.88 * v)) ** 0.55 * (1 + 0.1 * rumore(Math.cos(a) * 5 + i, v * 20, Math.sin(a) * 5)); return [Math.cos(a) * r + 0.004 * Math.sin(v * 3), Math.sin(a) * r, (v - 0.5) * 0.043] }, 28, 40), (x, y, z) => mescola(lin('#4c6f1c'), lin('#9ab53e'), nuvole(x * 300 + i, y * 300, z * 160, 3)), { ruvido: 0.22 }), [0.088 + i * 0.0125, 0.0242, -0.036 + i * 0.003], [0, 0.16 * i - 0.2, 0])),
-      // il ricciolo di burro e il rafano
-      materia(velo((u, v) => { const a = u * TAU * 1.2, r = 0.0095 - 0.0035 * u; return [Math.cos(a) * r, 0.0285 + Math.sin(a) * r, (v - 0.5) * 0.022] }, 48, 10, false), '#ffe58f', { ruvido: 0.35 }).translate(0.072, 0, -0.012), foglia(0.026, 0.008, '#3f8d3a', [0.075, 0.02, 0.06], [0.1, 2.1, 0])],
-  }),
+  tagliere: (v = 0) => { const c = (n) => caso(n + v * 17), cacio = (i) => { const q = pezzo(0.0085 + 0.002 * c(i), 0.032, 0.046, 0.0014); return poni(vero(q, 'formaggio', (x, y, z) => [z, y], i + v * 3), [0.004 + i * 0.0125, 0.0346 - 0.0014 * i, -0.042 + 0.003 * c(i + 4)], [0, 0.10 * (c(i + 8) - 0.3), -0.18 - 0.08 * i]) }
+    const pane = [[0.030, 0.0242, 0.036, 0.10, 0.2, 0.05, [1.16, 1, 0.94]], [0.056, 0.0278, 0.031, 0.05, 1.1, 0.22, [1.1, 1, 0.9]], [0.082, 0.0305, 0.036, 0.12, 2.3, 0.25, [1.13, 1, 0.92]]].map(([x, y, z, a, b, d, k], i) => paneNero([x, y, z], [a, b, d], i + v * 3, k))
+    return { m: tavola,
+      f: Array.from({ length: 7 }, (_, i) => speck([-0.069 + (i % 2) * 0.009 + 0.004 * c(i), 0.0182 + 0.0014 * i, -0.048 + i * 0.0152], [0.10 + 0.03 * c(i + 2), 0.16 * Math.sin(i * 2 + v), 0], i * 1.7 + v)),
+      p: [tagliereLegno(),
+        coccio(0.036, 1.1, [-0.004, 0.0212, 0.047], [0.05, 2.5 + v, 0.03], 2 + v), coccio(0.031, 0.9, [0.012, 0.0247, 0.052], [0.14, 0.7, 0.10], 5 + v),
+        // cetriolini sott'aceto: bitorzoli, punta chiara, lucidi d'aceto
+        ...[0, 1, 2].map((i) => poni(materia(velo((a, b) => { const w = -a * TAU, r = (0.0056 + 0.0009 * c(i)) * Math.sin(PI * (0.05 + 0.9 * b)) ** 0.5 * (1 + 0.16 * (rumore(Math.cos(w) * 4 + i, b * 16, Math.sin(w) * 4) - 0.4)); return [Math.cos(w) * r + 0.005 * Math.sin(b * 3 + i), Math.sin(w) * r, (b - 0.5) * (0.036 + 0.006 * c(i + 3))] }, 26, 34), (x, y, z) => mescola(mescola(lin('#33480f'), lin('#7d8f2c'), nuvole(x * 260 + i, y * 260, z * 120, 3)), lin('#b9b862'), liscia(0.012, 0.02, Math.abs(z)) * 0.6), { ruvido: 0.16 }), [0.093 + i * 0.0112, 0.0238 + (i === 1 ? 0.0012 : 0), -0.040 + i * 0.004], [0, 0.22 * i - 0.25, 0])),
+        // burro col segno del coltello e rafano grattugiato
+        poni(vero(pezzo(0.024, 0.013, 0.019, 0.0026), 'burro', (x, y, z) => [x, z + y]), [0.076, 0.0243, -0.021], [0, 0.35, 0.03]),
+        ...Array.from({ length: 30 }, (_, i) => { const a = c(i) * TAU, r = 0.0105 * Math.sqrt(c(i * 3 + 1)), l = 0.006 + 0.006 * c(i * 5); return poni(materia(velo((u, t) => { const w = u * TAU; return [Math.cos(w) * 0.0006, Math.sin(w) * 0.00035 + 0.0022 * Math.sin(t * PI), (t - 0.5) * l] }, 5, 5), i % 4 ? '#f2ead2' : '#e2d3a8', { ruvido: 0.42 }), [0.108 + Math.cos(a) * r, 0.0184 + 0.0055 * (1 - r / 0.0105) * c(i * 7) + 0.0004, 0.006 + Math.sin(a) * r], [0.4 * (c(i * 9) - 0.5), i * 2.4, 0.5 * (c(i * 11) - 0.5)]) }),
+        ...briciole(16, [0.045, 0.045], [0.07, 0.022], v)],
+      // quello che sparisce mangiando: a metà e verso la fine
+      r: [{ fino: 0.45, g: [cacio(3), cacio(2), pane[2]] }, { fino: 0.8, g: [cacio(1), pane[1]] }, { fino: 0.97, g: [cacio(0), pane[0]] }],
+      prese: Array.from({ length: 7 }, (_, i) => ({ modo: 'dita', punto: [-0.028 + (i % 2) * 0.009, 0.0245 + 0.0014 * i, -0.048 + i * 0.0152], verso: [0, 1, 0], pezzo: 'fetta', n: i })).reverse().map((q, i) => ({ ...q, da: i / 7, a: (i + 1) / 7 })) }
+  },
   // quello che resta dopo
   piatto: () => ({ p: [piatto()] }),
   ciotola: () => ({ p: [ciotola(), materia(tornio([[0.0485, 0.0232], [0.047, 0.0226], [0.0005, 0.0222]], { lati: 48, duro: true }), '#b56a12', { ruvido: 0.05 }), poni(cucchiaio(), [0.028, 0.056, 0.012], [0.62, -1.9, 0])] }),
-  asse: () => ({ p: [tagliereLegno(), ...Array.from({ length: 26 }, (_, i) => materia(pallina((x, y, z) => 0.0022 * (0.6 + 0.8 * caso(i)) * (1 + 0.5 * (rumore(x * 3 + i, y * 3, z * 3) - 0.5)), 8, 6), i % 3 ? '#9a6431' : '#6b3c18', { ruvido: 0.9 }).translate((caso(i) - 0.5) * 0.19, 0.0195, (caso(i * 3) - 0.5) * 0.11))] }),
+  asse: () => ({ m: tavola, p: [tagliereLegno(), ...briciole(30, [0.03, 0.02], [0.09, 0.045], 3), ...briciole(9, [-0.06, 0], [0.04, 0.05], 8), ...Array.from({ length: 5 }, (_, i) => poni(materia(velo((u, t) => { const w = u * TAU; return [Math.cos(w) * 0.0009, Math.sin(w) * 0.0004 + 0.0006 * Math.sin(t * 5), (t - 0.5) * 0.014] }, 6, 8), i % 2 ? '#3b160e' : '#e6c3a6', { ruvido: 0.3 }), [-0.09 + 0.018 * i, 0.0186, 0.03 * Math.sin(i * 2.3)], [0, i * 1.9, 0]))] }),
   boccone: () => ({ p: [cucchiaio()], b: [materia(pallina((x, y, z) => 0.0145 * (1 + 0.2 * (nuvole(x * 3, y * 3, z * 3, 3) - 0.5)), 36, 24), (x, y, z) => mescola(lin('#b87a34'), lin('#f1d08f'), nuvole(x * 160, y * 160, z * 160, 3) * 1.2), { tipo: 'pasta', ruvido: 0.45 }).translate(0, 0.009, 0.062)] }),
   forchetta: () => ({ p: [forchetta()], b: [materia(pallina((x, y, z) => 0.0125 * (1 + 0.3 * (nuvole(x * 3 + 4, y * 3, z * 3, 3) - 0.5)) * (Math.abs(y) > 0.6 ? 0.82 : 1), 32, 22), (x, y, z) => (nuvole(x * 200, y * 200, z * 200, 3) > 0.64 ? lin('#4a2412') : mescola(lin('#c98a3c'), lin('#f6dd9c'), nuvole(x * 130, y * 130, z * 130, 3) * 1.25)), { tipo: 'pasta', ruvido: 0.34 }).translate(0, 0.0065, 0.071)] }),
   /** Una fetta di speck da sola, con l'origine nel mezzo: quella che si prende con le dita. */
@@ -152,9 +206,9 @@ const soloForma = (g) => { for (const a of Object.keys(g.attributes)) if (a !== 
 /** Un modello pronto da mettere in scena; la geometria è condivisa. Base a y = 0, misure vere in metri. */
 export function modello(id, v = 0) {
   if (INTERI[id]) { const G = INTERI[id](); G.userData.id = id; return G }
-  const nome = v ? `${id}/${v}` : id; let f = forme.get(nome); if (!f) { const q = FATTI[id](v), una = (L) => (L?.length ? fondiMaterie(L) : null), tutto = q.t && !q.t[0].g; forme.set(nome, (f = { cala: q.cala, prese: q.prese, tenuta: q.tenuta, p: tutto ? null : una(q.p), v: q.v ? fondiMaterie(q.v.map(soloForma)) : null, l: una(q.l), g: una(q.g), a: una(q.a), b: una(q.b), f: q.f, liquido: q.liquido, t: q.t?.map((k) => ({ ...k, g: k.g ? fondiMaterie([k.g]) : una(q.p) })) })) }
-  const G = new THREE.Group(), U = G.userData, metti = (g, m = pieno(), dove = G) => { if (!g) return null; const o = new THREE.Mesh(g, m); o.castShadow = o.receiveShadow = true; if (m.userData.occhio) o.onBeforeRender = occhio; dove.add(o); return o }
-  U.id = id; U.variante = v; U.cala = f.cala; if (f.prese) U.prese = f.prese; if (f.tenuta) U.tenuta = f.tenuta; U.corpo = metti(f.p); U.boccone = metti(f.b); U.accanto = metti(f.a); U.fette = f.f?.map((g) => metti(g)); U.tagli = f.t?.map((k) => { const due = k.che === 5, o = metti(k.g, consumabile(due ? { ...k, faccia: 'fuori' } : k)); o.userData.taglio = k; if (due) { const d = metti(k.g, consumabile({ ...k, faccia: 'dentro', piano: o.material.userData.piano }), o); d.castShadow = false; d.onBeforeRender = soloTagliato; d.onAfterRender = tuttaIntera } return o })
+  const nome = v ? `${id}/${v}` : id; let f = forme.get(nome); if (!f) { const q = FATTI[id](v), una = (L) => (L?.length ? fondiMaterie(L) : null), tutto = q.t && !q.t[0].g; forme.set(nome, (f = { m: q.m, r: q.r?.map((k) => ({ fino: k.fino, g: una(k.g) })), cala: q.cala, prese: q.prese, tenuta: q.tenuta, p: tutto ? null : una(q.p), v: q.v ? fondiMaterie(q.v.map(soloForma)) : null, l: una(q.l), g: una(q.g), a: una(q.a), b: una(q.b), f: q.f, liquido: q.liquido, t: q.t?.map((k) => ({ ...k, g: k.g ? fondiMaterie([k.g]) : una(q.p) })) })) }
+  const G = new THREE.Group(), U = G.userData, metti = (g, m = (f.m ?? pieno)(), dove = G) => { if (!g) return null; const o = new THREE.Mesh(g, m); o.castShadow = o.receiveShadow = true; if (m.userData.occhio) o.onBeforeRender = occhio; dove.add(o); return o }
+  U.id = id; U.variante = v; U.cala = f.cala; if (f.prese) U.prese = f.prese; if (f.tenuta) U.tenuta = f.tenuta; U.corpo = metti(f.p); U.boccone = metti(f.b); U.accanto = metti(f.a); U.fette = f.f?.map((g) => metti(g)); U.resti = f.r?.map((k) => { const o = metti(k.g); o.userData.fino = k.fino; return o }); U.tagli = f.t?.map((k) => { const due = k.che === 5, o = metti(k.g, consumabile(due ? { ...k, faccia: 'fuori' } : k)); o.userData.taglio = k; if (due) { const d = metti(k.g, consumabile({ ...k, faccia: 'dentro', piano: o.material.userData.piano }), o); d.castShadow = false; d.onBeforeRender = soloTagliato; d.onAfterRender = tuttaIntera } return o })
   if (f.l) { U.liquido = metti(f.l, consumabile({ che: f.liquido.che ?? 0, dentro: f.liquido.sopra, r: f.liquido.r, seme: f.liquido.seme })); U.liquido.userData.liquido = { ...f.liquido, h: f.liquido.y1 }; if (f.g) { U.galla = new THREE.Group(); G.add(U.galla); metti(f.g, pieno(), U.galla) } riempi(G, 1) }
   // Prima quello che sta davanti: la scheda non calcola la ciotola dove poi la coprono canederli e brodo.
   if (U.tagli && U.liquido) { for (const o of U.tagli) o.renderOrder = -3; U.liquido.renderOrder = -2; if (f.liquido.che === 7) U.liquido.castShadow = false /* la forma arriva sopra il pelo e gli farebbe ombra; la fa già la scodella */; if (U.corpo) U.corpo.renderOrder = -1 }
@@ -172,7 +226,7 @@ export const versaDi = (G, [H, R]) => { const L = G.userData.liquido?.userData.l
 export function morsicato(G, k) { const T = G.userData.tagli; if (!T) return; T.forEach((o, i) => { const q = Math.min(1, Math.max(0, k * T.length - i)), c = o.userData.taglio; o.material.userData.piano.value.set(...c.asse, q > 0 ? c.da + (c.a - c.da) * q : 9); o.visible = q < 0.999; if (c.che === 5) o.castShadow = q <= 0 /* la metà già mangiata faceva ancora ombra sul taglio */ }); if (G.userData.cala) riempi(G, 1 - G.userData.cala * Math.min(1, k)) }
 /** I quattro stati di chi mangia, detti per nome. */
 export const STATI = { intero: 0, meta: 0.5, quasi: 0.85, avanzi: 1 }
-export const stato = (G, nome) => morsicato(G, STATI[nome] ?? 0)
+export function stato(G, nome) { const k = STATI[nome] ?? 0, F = G.userData.fette; morsicato(G, k); if (F) F.forEach((o, i) => { o.visible = i < F.length - Math.round(k * F.length) }); for (const o of G.userData.resti ?? []) o.visible = k < o.userData.fino }
 
 /** Una materia che si consuma: sparisce oltre un piano, e sul taglio si vede il dentro (o il pelo del liquido), con la profondità giusta. Nessun triangolo in più. */
 // `faccia`: divisa in due maglie. Il fuori non fa nessun conto del taglio; il dentro scrive la distanza del taglio, sennò il brodo gli passava davanti, e si disegna solo dopo il primo morso.
@@ -213,6 +267,7 @@ function consumabile({ che = 0, dentro = '#ffffff', morso = 0, r = 0.03, seme = 
         diffuseColor.rgb=c; }${che === 5 ? ' else if(gPasta>.5){ float ru; diffuseColor.rgb=vColor.rgb*impasto(vQui,ru); lucT=ru*(.55+.45*vColor.b); }' : ''}`)
     metti('float metalnessFactor=step(1.,vGr.w);', 'float metalnessFactor=step(1.,vGr.w); if(dentroT){ roughnessFactor=lucT; metalnessFactor=0.; }' + (che === 5 ? ' else if(gPasta>.5) roughnessFactor=lucT;' : ''))
     metti('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n if(dentroT) normal=normalize(uNv+(viewMatrix*vec4(pendeT.x,0.,pendeT.y,0.)).xyz);' + (faccia === 'dentro' ? ' { vec3 vT=(uVista*vec4(pT,1.)).xyz, px=dFdx(vT), py=dFdy(vT), r1=cross(py,normal), r2=cross(normal,px); float det=dot(px,r1); normal=normalize(abs(det)*normal-sign(det)*.00022*(clamp(dFdx(alI),-.16,.16)*r1+clamp(dFdy(alI),-.16,.16)*r2)); }' : che === 5 ? ' { float hx=clamp(dFdx(alI),-.16,.16)*.00022, hy=clamp(dFdy(alI),-.16,.16)*.00022; if(!dentroT&&gPasta>.5){ vec3 px=dFdx(-vViewPosition), py=dFdy(-vViewPosition), r1=cross(py,normal), r2=cross(normal,px); float det=dot(px,r1)*faceDirection; normal=normalize(abs(det)*normal-sign(det)*(hx*r1+hy*r2)); } }' : ''))
+    if (che === 6) trameVere(s)
     // L'ombra si legge dove sta davvero il pelo del brodo, o la faccia del morso: letta sul fondo usciva una macchia a quadretti.
     if (che === 7 || faccia === 'dentro') { metti('#include <lights_fragment_begin>', THREE.ShaderChunk.lights_fragment_begin.replace(/vDirectionalShadowCoord\[ (\w+) \]/g, '( dentroT ? directionalShadowMatrix[ $1 ] * mondoT : vDirectionalShadowCoord[ $1 ] )').replace(/getShadow\(/g, che === 7 ? 'ombraM(' : 'getShadow('))
       metti('#include <shadowmap_pars_fragment>', '#include <shadowmap_pars_fragment>\n#if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 0\nuniform mat4 directionalShadowMatrix[ NUM_DIR_LIGHT_SHADOWS ];\n#endif' + (che === 7 ? `
