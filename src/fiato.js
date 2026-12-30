@@ -3,6 +3,7 @@
 // Qui stanno anche il caldo di quello che hai bevuto e i giri di testa. Niente grafica e niente DOM: si prova anche da riga di comando.
 import { limita } from './corpo.js'
 import { CIBI, POSTI, posti, rende } from './dispensa.js'
+import { invecchia, liberi, ordinaCarne } from './selvaggina.js'
 
 const sfuma = (a, b, x) => { const t = limita((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) }
 /** Minuti da pieno a vuoto sciando normalmente. */
@@ -20,7 +21,7 @@ export function ordina(io) {
   let q = 0
   for (const [id, k] of Object.entries(v.zaino && typeof v.zaino === 'object' ? v.zaino : {})) if (CIBI[id]?.tipo === 'zaino') { const m = Math.min(POSTI - q, Math.floor(n(k, 0, POSTI, 0))); if (m > 0) { zaino[id] = m; q += m } }
   io.vita = { ...v, energia: n(v.energia, 0, 1, 1), zaino, caldo: n(v.caldo, 0, 1, 0), ebbro: n(v.ebbro, 0, 1, 0), tasca: v.tasca !== false }
-  return io.vita
+  return ordinaCarne(io.vita)
 }
 
 /** Gira chi scia di `a` radianti: in tavola il moto e la punta sono due cose, e girano insieme. */
@@ -59,7 +60,7 @@ export class Fiato {
 
   /** Un istante di vita. fuori: in gara o in un percorso segreto si consuma, ma non si crolla. */
   passo(dt, d, { salita = false, fuori = false } = {}) {
-    this.t += dt; const V = this.v
+    this.t += dt; const V = this.v; invecchia(V, dt, 2 - 0.0065 * ((d.y ?? 0) + 500)) // su in cima fa più freddo, e la carne dura di più
     V.caldo = Math.max(0, V.caldo - dt / 330); V.ebbro = Math.max(0, V.ebbro - dt / 260)
     if (salita) { this.y = null; const r = Math.min(dt * 0.0045, 0.07 - this.seduto); if (r > 0) { this.seduto += r; V.energia = Math.min(1, V.energia + r) } } // seduti si riprende fiato: una corsa vale quasi un minuto di sci
     else {
@@ -129,6 +130,6 @@ export class Fiato {
     this.dai(rende(id, rifugio)); this.salva(); return V.energia - prima
   }
   /** Nello zaino: vero se ci sta. */
-  metti(id) { if (posti(this.v.zaino) >= POSTI || CIBI[id]?.tipo !== 'zaino') return false; this.v.zaino[id] = (this.v.zaino[id] ?? 0) + 1; this.salva(); return true }
+  metti(id) { if (liberi(this.v) < 1 || CIBI[id]?.tipo !== 'zaino') return false; this.v.zaino[id] = (this.v.zaino[id] ?? 0) + 1; this.salva(); return true }
   togli(id) { if (!(this.v.zaino[id] > 0)) return false; if (--this.v.zaino[id] <= 0) delete this.v.zaino[id]; this.salva(); return true }
 }
