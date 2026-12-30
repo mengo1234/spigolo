@@ -24,11 +24,16 @@ export function dietroLeCose(M) {
   M.onBeforeCompile = (s) => { Object.assign(s.uniforms, FONDO); s.fragmentShader = s.fragmentShader.replace('void main() {', 'uniform highp sampler2D tFondoQui; uniform vec3 uFondoQui;\nvoid main() {\n if(uFondoQui.z>.5 && gl_FragCoord.z>textureLod(tFondoQui,gl_FragCoord.xy/uFondoQui.xy,0.).r) discard;') }
   M.customProgramCacheKey = () => 'dietro'; return M
 }
+/** Bollini e mirini scritti coi colori dello schermo: in alta gamma passavano comunque dallo sviluppo dell'ultima passata. Disegnati dopo, se lo fanno da soli: stesso rosso con e senza fumo. */
+export function comeNellaFoto(M) {
+  M.onBeforeCompile = (s) => { s.uniforms.uFondoQui = FONDO.uFondoQui; s.fragmentShader = s.fragmentShader.replace('void main() {', '#ifndef TONE_MAPPING\n#include <tonemapping_pars_fragment>\n#endif\nuniform vec3 uFondoQui;\nvoid main() {').replace('#include <tonemapping_fragment>', 'if(uFondoQui.z>1.5) gl_FragColor.rgb=CustomToneMapping(gl_FragColor.rgb);') }
+  M.customProgramCacheKey = () => 'nella foto'; return M
+}
 let luci = null
 /** foto: quella appena finita; dove: lo schermo o il quadro. Le luci della scena vengono con sé: stesso numero di luci, stessi programmi, niente scatti. */
-export function disegnaDopo(r, scena, c, foto, dove) {
+export function disegnaDopo(r, scena, c, foto, dove, alta = false) {
   if (!dopo.length) return; if (luci?.di !== scena) { luci = []; luci.di = scena; scena.traverse((o) => { if (o.isLight) luci.push(o) }) }
-  const auto = r.autoClear, fondo = FONDO.tFondoQui.value; TELA.fog = scena.fog; TELA.environment = scena.environment; TELA.children = [...luci.filter((l) => { for (let o = l; o; o = o.parent) if (!o.visible) return false; return true }), ...dopo]; FONDO.tFondoQui.value = foto.depthTexture; FONDO.uFondoQui.value.set(foto.width, foto.height, 1)
+  const auto = r.autoClear, fondo = FONDO.tFondoQui.value; TELA.fog = scena.fog; TELA.environment = scena.environment; TELA.children = [...luci.filter((l) => { for (let o = l; o; o = o.parent) if (!o.visible) return false; return true }), ...dopo]; FONDO.tFondoQui.value = foto.depthTexture; FONDO.uFondoQui.value.set(foto.width, foto.height, alta ? 2 : 1)
   try { r.autoClear = false; r.setRenderTarget(dove); r.render(TELA, c) } finally { r.autoClear = auto; TELA.children = []; dopo.length = 0; FONDO.tFondoQui.value = fondo; FONDO.uFondoQui.value.z = 0 }
 }
 export const spegniSopra = () => { dopo.length = 0; SOPRA.u.uFumo.value.x = 0; SOPRA.u.tFumo.value = vuoto }
