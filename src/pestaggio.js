@@ -17,7 +17,7 @@ export class Pestaggio {
   /** Un colpo arrivato. x, z: il verso; torna vero se è stato l'ultimo. */
   colpo(che, dove, x, z) {
     const S = this.S, R = this.v.R, k = MALE[che] ?? 0.5, testa = dove === 'testa'; if (this.morto) { if (testa && this.viso > 1) this.gocce(3, x, z, 0.6); return false }
-    this.danno += k * fra(0.85, 1.15) * (testa ? 1.15 : 0.9); if (testa) this.viso += k; else if (R.giu && che === 'calcio' && this.danno > 0.55 * this.soglia) this.viso += 0.45 // a forza di calci il sangue viene alla bocca
+    this.danno += k * fra(0.85, 1.15) * (testa ? 1.15 : dove === 'braccio' || dove === 'gamba' ? 0.35 : 0.9); if (testa) this.viso += k; else if (R.giu && che === 'calcio' && this.danno > 0.55 * this.soglia) this.viso += 0.45 // a forza di calci il sangue viene alla bocca
     if (!R.giu) this.danno = Math.min(this.danno, this.soglia - 1.9) // in piedi si va a terra, non si muore: conta quello che fai dopo
     if (S?.acceso) {
       while (this.ferite < VISO.length && this.viso >= VISO[this.ferite][0]) { const [, fx, y, r, cola] = VISO[this.ferite++], s = fx > 0.02 ? Math.sign(R.lato || 1) : 1; this.faccia(fx * s, y, 0.4, a); this.faccia(fx * s, y, 0, b); b.sub(a).normalize(); S.ferisci(this.pelle, a, b, { raggio: r / 0.7, esce: false, cola }) }

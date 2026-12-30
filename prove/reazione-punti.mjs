@@ -1,0 +1,28 @@
+// Ogni punto ha la sua reazione: le mani arrivano dove fa male, il collo resta un collo, i tempi sono diversi, il male resta. node prove/reazione-punti.mjs
+import assert from 'node:assert/strict'
+import { vesti } from './teste-vere.mjs'
+const { Posa } = await import('../src/persone-ossa.js'), { Corpo, AZIONI, B } = await import('../src/movimenti.js'), { Reazione } = await import('../src/reazione.js'), { PUNTI } = await import('../src/punti-corpo.js')
+const dt = 1 / 60, vero = Math.random, U = {}, V = {}, W = {}
+// dove deve stare una mano (osso e scarto; la x cambia segno col lato), quale mano (0 quella del lato colpito, 1 l'altra) e entro quanto
+const CERCA = { tempia: ['Head', .095, .085, .03, 0], mandibola: ['Head', .066, .022, .07, 0], naso: ['Head', 0, .045, .13, 0], gola: ['Neck', 0, .03, .08, 0], nuca: ['Head', .025, .015, -.088, 0], petto: ['Spine2', -.02, .02, .17, 0], plesso: ['Spine1', -.035, .0, .14, 0], pancia: ['Spine', -.02, -.01, .135, 0], fegato: ['Spine1', .1, -.045, .1, 0], fianco: ['Spine1', .135, -.03, .05, 0], schiena: ['Spine', .055, .03, -.12, 0], spalla: ['_UpperArm', .012, .015, .082, 1], braccio: ['_Forearm', -.05, 0, .06, 1], mano: ['_Hand', 0, 0, .05, 1], coscia: ['_Thigh', .02, -.17, .1, 0], ginocchio: ['_Thigh', .035, -.32, .085, 0], stinco: ['_Thigh', .02, -.33, .085, 0] }
+const MOSSA = { mandibola: 'gancio', nuca: 'gancio', plesso: 'corpo', fegato: 'corpo', pancia: 'corpo', fianco: 'corpo', coscia: 'calcio', ginocchio: 'calcio', stinco: 'calcio' }
+function giro(punto, lato, che = MOSSA[punto] ?? 'diretto', robusto = .5) {
+  let n = 4242; Math.random = () => (n = n * 16807 % 2147483647) / 2147483647
+  const s = vesti('montanaro', 5, {}), c = new Corpo(new Posa(s.forma, s.scala), 3, .6); c.suolo = () => 0; const m = {}; for (let i = 0; i < 60; i++) { AZIONI.sta(c, 5 + i * dt, m); c.quadro(dt, -1) }
+  const dietro = punto === 'nuca' || punto === 'schiena', f = che === 'gancio' ? .8 : .35, l = Math.hypot(1, f), x = -lato * f / l, z = (dietro ? 1 : -1) / l, R = new Reazione(c, { nemico: () => ({ x: -x * .85, y: 0, z: -z * .85 }), colpisce: () => 0, ostacoli: [] }, { coraggio: .5, robusto, nervi: .5 }); R.vita = R.pieno = 9; R.prende({ che, dove: punto, x, z, lato, forza: 1 })
+  const o = { collo: 0, ms: 0, tr: [], mano: 9, quando: 9, gin: 0 }, P = c.posa, C = CERCA[punto], i0 = R.i, i = C[4] ? 1 - i0 : i0, osso = (C[0][0] === '_' ? (i0 ? 'R' : 'L') : '') + C[0]; let t = 0
+  for (; t < 2.4; t += dt) { const a = performance.now(); R.passo(dt); c.quadro(dt, -1); o.ms += performance.now() - a; o.collo = Math.max(o.collo, R.A?.collo ?? 0); if (R.fase !== 'preso' && R.fase !== 'tiene') break
+    P.punto(U, osso, C[1] * R.parte, C[2], C[3]); const h = i ? 'R' : 'L'; P.punto(V, h + '_Hand'); P.punto(W, h + '_Finger2'); const d = Math.hypot((V.x + W.x) / 2 - U.x, (V.y + W.y) / 2 - U.y, (V.z + W.z) / 2 - U.z); if (d < o.mano) o.mano = d; if (d < .09 && o.quando > 8) o.quando = t
+    const q = []; for (const a of ['Head', 'Spine2', 'Pelvis', 'L_Hand', 'R_Hand', 'L_Calf', 'R_Calf']) { P.punto(U, a); q.push(U.x - c.x, U.y, U.z - c.z) } o.tr.push(q) }
+  o.dura = t; o.ms /= t / dt; o.R = R; o.c = c; return o
+}
+const diverse = (a, b) => { const n = Math.min(a.tr.length, b.tr.length); let s = 0; for (let i = 0; i < n; i++) for (let j = 0; j < 21; j += 3) s += Math.hypot(a.tr[i][j] - b.tr[i][j], a.tr[i][j + 1] - b.tr[i][j + 1], a.tr[i][j + 2] - b.tr[i][j + 2]); return s / n / 7 * 100 }
+let male = 0; const G = {}, no = (x) => { male++; console.log('  NO', x) }
+for (const p of PUNTI) { const S = giro(p, 1), D = giro(p, -1); G[p] = D; console.log(`${p.padEnd(10)} mano a ${(S.mano * 100).toFixed(1)}/${(D.mano * 100).toFixed(1)} cm dal punto, dopo ${S.quando.toFixed(2)}/${D.quando.toFixed(2)} s · dura ${S.dura.toFixed(2)}/${D.dura.toFixed(2)} s · collo ${(Math.max(S.collo, D.collo) * 57.3).toFixed(0)}° · ${D.ms.toFixed(2)} ms`)
+  if (Math.max(S.mano, D.mano) > .09) no(p + ': la mano non arriva'); if (Math.max(S.collo, D.collo) > .95) no(p + ': collo oltre 54°') }
+let peggio = [99]; for (const a of PUNTI) for (const b of PUNTI) if (a < b) { const d = diverse(G[a], G[b]); if (d < peggio[0]) peggio = [d, a, b] } console.log('i due punti più simili:', peggio[1], peggio[2], peggio[0].toFixed(1), 'cm'); if (peggio[0] < 2.5) no('due punti con la stessa reazione')
+{ const q = G.fegato.tr.map((o) => o[1]), g = G.plesso.tr.map((o) => o[1]), a = (k) => (q[0] - q[Math.round(k / dt)]) * 100, b = (k) => (g[0] - g[Math.round(k / dt)]) * 100; console.log(`testa che scende, fegato: ${a(.35).toFixed(0)} cm a 0,35 s, ${a(.9).toFixed(0)} a 0,9 · plesso: ${b(.35).toFixed(0)} e ${b(.9).toFixed(0)}`); if (a(.35) > 6 || a(.9) < 12) no('il fegato non aspetta') }
+{ // il male resta: chi è stato preso al ginocchio cammina storto, chi al braccio tiene la guardia più bassa da quel lato
+  const { R, c } = giro('ginocchio', 1); R.va('vattene', 99); const su = [0, 0]; for (let i = 0; i < 360; i++) { R.passo(dt); c.quadro(dt, -1); for (const k of [0, 1]) su[k] += c.piedi[k].t >= 1 && c.piedi[1 - k].t < 1 } console.log('zoppica: solo sulla gamba male', (su[0] * dt).toFixed(2), 's, solo sulla buona', (su[1] * dt).toFixed(2), 's'); if (su[0] > .85 * su[1]) no('non zoppica')
+  const g = giro('braccio', 1); g.R.va('affronta', 9); g.R.attesa = 99; let a = 0, b = 0; for (let i = 0; i < 90; i++) { g.R.passo(dt); g.c.quadro(dt, -1); if (i > 45) { g.c.posa.punto(U, 'L_Hand'); a += U.y; g.c.posa.punto(U, 'R_Hand'); b += U.y } } console.log('guardia: braccio male', (a / 44).toFixed(2), 'm, braccio buono', (b / 44).toFixed(2), 'm'); if (b - a < 44 * .08) no('la guardia non cala') }
+Math.random = vero; console.log(male ? 'MALE ' + male : 'tutto ok'); process.exit(male ? 1 : 0)
