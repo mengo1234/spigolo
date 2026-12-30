@@ -5,6 +5,7 @@ import { Fumo, FUMO } from './fumo.js'
 import { GLSL_ARIA } from './luce.js'
 import { ARIA_VIVA } from './spruzzi.js'
 import { VISTA } from './vista-fumo.js'
+import { SOPRA, mandaSopra } from './fumo-sopra.js'
 const BORDI = [[0, 0], [0.7, 0], [-0.7, 0], [0, 0.7], [0, -0.7], [0.5, 0.5], [-0.5, 0.5], [0.5, -0.5], [-0.5, -0.5]], S = 13, caso = (a, b) => a + Math.random() * (b - a), limita = (v, a, b) => Math.min(b, Math.max(a, v))
 export const CORTINA = { dura: 9, volute: 8, vita: [13, 18], largo: [1.9, 3.1] } // secondi che soffia · volute al secondo · quanto resta ognuna · raggio da grande
 
@@ -104,11 +105,11 @@ export class Cortina extends Fumo {
  * Una voluta a metà fra due fette copre in tutto quanto una intera. Ogni fetta torna in scena in due veli, uno davanti e uno dietro la sua metà,
  * e ognuno si confronta con la distanza vera della scena: chi sta dentro la nube viene coperto a gradi, da quanto fumo ha davanti.
  */
-const FETTE = 3, FOGLIO = { scala: 0.4, accendi: 2.4, spegni: 1.5 } // quanto è piccolo · sopra quanti strati a tutto schermo si accende, e sotto quanti si spegne
+const FETTE = 3, FOGLIO = { scala: 0.25, accendi: 4.5, spegni: 3.5 } // quanto è piccolo · sopra quanti strati a tutto schermo si accende, e sotto quanti si spegne
 class Foglio {
   constructor(cortina) {
     this.c = cortina; this.acceso = false; this.permesso = true; this.scala = FOGLIO.scala; const g = (this.g = new THREE.InstancedBufferGeometry()), o = cortina.g, v = cortina.m.material; g.setIndex(o.index); for (const k in o.attributes) g.setAttribute(k, o.attributes[k])
-    this.scena = new THREE.Scene(); this.uDa = { value: new THREE.Vector2(0, 1) }; this.uCella = { value: new THREE.Vector2(1, 1) }; this.uF = { value: null }; this.uUno = { value: 0 }; this.quadri = []; const UNO = THREE.OneFactor, MENO = THREE.OneMinusSrcAlphaFactor, piano = new THREE.PlaneGeometry(2, 2)
+    this.scena = new THREE.Scene(); this.uDa = { value: new THREE.Vector2(0, 1) }; this.uCella = { value: new THREE.Vector2(1, 1) }; this.uF = { value: null }; this.uUno = { value: 1 }; this.quadri = []; const UNO = THREE.OneFactor, MENO = THREE.OneMinusSrcAlphaFactor, piano = new THREE.PlaneGeometry(2, 2)
     for (let f = 0; f <= FETTE; f++) { // 0 la più vicina, l'ultima è la luce: due per due sullo stesso foglio
       const cella = { value: new THREE.Vector2(f & 1, f >> 1) }
       const m = new THREE.ShaderMaterial({ transparent: true, depthTest: false, depthWrite: false, premultipliedAlpha: true, blending: THREE.CustomBlending, blendSrc: UNO, blendDst: MENO, blendSrcAlpha: UNO, blendDstAlpha: MENO, uniforms: { uF: v.uniforms.uF, uSole: v.uniforms.uSole, uDa: this.uDa, uMisura: this.uCella, uFetta: { value: f === FETTE ? -1 : f }, uCella: cella },
@@ -131,7 +132,7 @@ class Foglio {
       }
     }
   }
-  sceglie(strati) { const si = this.permesso && strati > (this.acceso ? FOGLIO.spegni : FOGLIO.accendi); if (si !== this.acceso) { this.acceso = si; for (const q of this.quadri) q.visible = si } this.c.g.instanceCount = si ? 0 : this.c.quante ?? 0 }
+  sceglie(strati) { const si = this.permesso && strati > (SOPRA.chi ? 0 : this.acceso ? FOGLIO.spegni : FOGLIO.accendi), veli = si && !SOPRA.chi; if (si !== this.acceso || veli !== this.veli) { this.acceso = si; this.veli = veli; for (const [i, q] of this.quadri.entries()) q.visible = veli && !(this.uUno.value && i % 2) } this.c.g.instanceCount = si ? 0 : this.c.quante ?? 0 }
   tela(w, h) { return new THREE.WebGLRenderTarget(w * 2, h * 2, { type: THREE.HalfFloatType, depthBuffer: false }) }
   /** Dipinge le fette e dice a ognuna quale rettangolo dello schermo le serve. */
   stende(r, c, vista) {
@@ -143,6 +144,6 @@ class Foglio {
       for (let i = 0; i < n; i++) { const a = i * 5, d = Q[a + 2], z = Q[a + 3]; if (d < 0.05 || Q[a + 4] < 0.003 || Math.abs(Math.min(FETTE - 1, Math.max(0, (Math.log(d) - D.x) / D.y)) - f) > 1.05) continue; const x = Q[a] / d * e[0], y = Q[a + 1] / d * e[5], kx = z / d * e[0] * 1.1, ky = z / d * e[5] * 1.1; R.x = Math.min(R.x, x - kx); R.y = Math.min(R.y, y - ky); R.z = Math.max(R.z, x + kx); R.w = Math.max(R.w, y + ky) }
       R.x = Math.max(-1, R.x); R.y = Math.max(-1, R.y); R.z = Math.min(1, R.z); R.w = Math.min(1, R.w); if (R.z < R.x || R.w < R.y) R.set(0, 0, 0, 0) }
     this.g.instanceCount = n; this.uCella.value.set(w, h); const prima = r.getRenderTarget(), faccia = r.getActiveCubeFace(), tinta = r.getClearColor(this.tinta ??= new THREE.Color()), alfa = r.getClearAlpha(), auto = r.autoClear, ombre = r.shadowMap.autoUpdate
-    r.shadowMap.autoUpdate = false; r.autoClear = true; r.setClearColor(0, 0); r.setRenderTarget(this.rt); r.render(this.scena, c); r.setRenderTarget(prima, faccia); r.setClearColor(tinta, alfa); r.autoClear = auto; r.shadowMap.autoUpdate = ombre
+    r.shadowMap.autoUpdate = false; r.autoClear = true; r.setClearColor(0, 0); r.setRenderTarget(this.rt); r.render(this.scena, c); r.setRenderTarget(prima, faccia); r.setClearColor(tinta, alfa); r.autoClear = auto; r.shadowMap.autoUpdate = ombre; if (SOPRA.chi) mandaSopra(this.rt, D.y)
   }
 }
