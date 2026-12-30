@@ -1,4 +1,4 @@
-import { liberaOrecchio, piegaFascio, cadutaLunga, radiciFini } from './filamenti.js'
+import { dietroOrecchio, liberaOrecchio, piegaFascio, cadutaLunga, radiciFini } from './filamenti.js'
 import { posaSuTesta, guida, ricampiona, vesti as vestiTesta, FOLTO } from './chiome.js'
 import { attornoOrecchio, VESTE_ORECCHIO } from './orecchio.js'
 import { teloSciolto, teloRaccolto } from './telo-donne.js'
