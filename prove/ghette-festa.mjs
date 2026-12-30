@@ -19,7 +19,7 @@ try {
 for (const mat of Object.values(materiale())) {
   const sh = { uniforms:{}, vertexShader:'#include <common>', fragmentShader:'#include <common>' }
   mat.onBeforeCompile(sh)
-  assert(sh.vertexShader.includes('chi.x == ' + POSTO.gambe + '. ? 3. : strato'))
+  assert(sh.vertexShader.includes('chiV.x == ' + POSTO.gambe + '. ? 3. : strato'))
   assert.equal(sh.vertexShader.split('capoBase(mod(z, 16.))').length,3)
 }
 let d
