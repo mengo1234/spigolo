@@ -64,18 +64,27 @@ async function catalogo() {
     const tutte = ['corvoImperiale', 'gipeto', 'perniceBianca', 'cinciaCiuffo', 'galloForcello', 'picchioNero', 'nocciolaia', 'civettaCapogrosso'], o = window.OROLOGIO.vero, mediana = (q) => { const l = [...q].sort((a, b) => a - b); return +l[l.length >> 1].toFixed(3) }
     const conti = () => { const q = []; for (let k = 0; k < 240; k++) { const a = o(); for (let i = 0; i < 4; i++) { muovi(1 / 60); U.mosso = true; U.disegna(c, C.t += 1 / 60, null) } q.push((o() - a) / 4) } return mediana(q) }
     alla(12); const piano = (g) => { let m = 0; for (let k = 0; k < 8; k++) m = Math.max(m, Math.abs(M.altezza(g.x + 8 * Math.sin(k), g.z + 8 * Math.cos(k)) - M.altezza(g.x, g.z))); return m }, g = gruppi('perniceBianca').sort((p, q) => piano(p) - piano(q))[0]
+    // «Prima»: i gusci del pelo con la maglia intera, com'erano fino a eada5140. Si scambiano solo gli indici.
+    const gusci = [...U.disegno.specie.values()].flatMap((X) => X.gusci.map((G, i) => ({ G, ora: G.g.index, max: G.max, prima: X.F.indici[Math.min(i ? 1 : X.F.lodGusci ?? 0, X.F.indici.length - 1)], tanti: i ? 192 : 96 }))), vecchio = (si) => { for (const q of gusci) { q.G.g.setIndex(si ? q.prima : q.ora); q.G.max = si ? q.tanti : q.max } }
+    for (const q of gusci) if (q.G.chi.count < q.tanti) { const T = q.G.chi.constructor; q.G.chi = new T(new Float32Array(q.tanti * 4), 4); q.G.g.setAttribute('chi', q.G.chi) }
+    const px = new Uint8Array(4), gl = sc.r.getContext(), I = sc.r.info, leggi = () => gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px), tempo = () => { sc.ritrae(); leggi(); const a = o(); for (let k = 0; k < 4; k++) sc.ritrae(); leggi(); return (o() - a) / 4 }
+    const quarti = (q) => { const l = [...q].sort((a, b) => a - b); return [l[l.length >> 2], l[l.length >> 1], l[(l.length * 3) >> 2]].map((v) => +v.toFixed(2)) }
+    const misura = async (casi) => {
+      const lista = U.lista, t = {}, conta = {}, nomi = Object.keys(casi), N = nomi.length; let foto
+      const metti = (k) => { vecchio(/Prima$/.test(k)); U.lista = casi[k]; U.mosso = true; U.disegna(c, C.t, null) }
+      for (const k of nomi) { t[k] = []; metti(k); sc.ritrae(); I.autoReset = false; I.reset(); sc.ritrae(); conta[k] = { triangoli: I.render.triangles, chiamate: I.render.calls, visti: U.visti }; I.autoReset = true; if (!/Prima$|senza/.test(k)) { sc.ritrae(); foto = sc.r.domElement.toDataURL('image/jpeg', 0.9).split(',')[1] } }
+      for (let k = 0; k < 24; k++) for (let i = 0; i < N; i++) { const q = nomi[(k + (k & 1 ? N - 1 - i : i)) % N]; metti(q); t[q].push(tempo()) }
+      vecchio(false); U.lista = lista; const esce = { senza: mediana(t.senza), conta, foto }; for (const k of nomi) if (k !== 'senza') esce[k] = quarti(t[k].map((v, i) => v - t.senza[i])); return esce
+    }
     await zona(g); corri(20); const veri = U.lista.length; posa([g.x, M.altezza(g.x, g.z) + 1.7, g.z], [g.x, M.altezza(g.x, g.z) + 1.5, g.z - 9]); const contiVeri = conti()
+    // caso normale: chi scia arriva a dodici metri dalle pernici che stanno lì davvero
+    const b0 = U.lista.find((b) => b.modo === 'posato') ?? U.lista[0], qx = b0.x, qz = b0.z + 12, qy = Math.max(M.altezza(qx, qz), M.altezza(qx, qz - 6)) + 1.7; await C.inquadra({ occhio: [qx, qy, qz], mira: [b0.x, b0.y, b0.z], fov: 65, qui: [qx, qy - 1.7, qz] }); const normale = await misura({ senza: [], ora: U.lista, oraPrima: U.lista })
     for (const s of tutte) if (U.lista.filter((b) => b.nome === s).length < 2) U.metti(s, g.x, g.z, 2); corri(3)
     const primi = [], fila = tutte.flatMap((s) => U.lista.filter((b) => b.nome === s).slice(0, 2)); let n = 0, terra = -1e9
     for (const b of fila) { const d = 3 + 0.8 * (n >> 1), l = ((n % 4) - 1.5) * d * 0.3; b.x = g.x + l; b.z = g.z - d; b.posto = null; b.modo = 'posato'; b.sotto = 0; b.nascosto = false; b.C.parete = 0; b.C.zampe = 1; b.C.aperte = b.C.batte = 0; b.C.presa = 0; b.rotta = 1.2; b.y = M.altezza(b.x, b.z) + b.X.O.alto * b.k; b.C.apertura = -1; U.posa(b, 0.0001); terra = Math.max(terra, M.altezza(b.x, b.z)); n++ }
     const y = Math.max(terra, M.altezza(g.x, g.z)) + 1.7, m = fila[6]; await C.inquadra({ occhio: [g.x, y, g.z], mira: [g.x, m.y, m.z - 1], fov: 65, qui: [g.x, y - 1.7, g.z] })
-    const px = new Uint8Array(4), gl = sc.r.getContext(), I = sc.r.info, leggi = () => gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px), tempo = () => { sc.ritrae(); leggi(); const a = o(); for (let k = 0; k < 4; k++) sc.ritrae(); leggi(); return (o() - a) / 4 }
-    const lista = U.lista, casi = { senza: [], tre: fila.filter((b, i) => i === 0 || i === 4 || i === 12), tutti: fila }, t = {}, conta = {}; let foto = null, visti = 0
-    const metti = (k) => { U.lista = casi[k]; U.mosso = true; U.disegna(c, C.t, null) }
-    for (const k in casi) { t[k] = []; metti(k); sc.ritrae(); I.autoReset = false; I.reset(); sc.ritrae(); conta[k] = { triangoli: I.render.triangles, chiamate: I.render.calls }; I.autoReset = true; if (k === 'tutti') { visti = U.visti; sc.ritrae(); foto = sc.r.domElement.toDataURL('image/jpeg', 0.9).split(',')[1] } }
-    const nomi = Object.keys(casi); for (let k = 0; k < 36; k++) for (let i = 0; i < 3; i++) { const q = nomi[(k + (k & 1 ? 2 - i : i)) % 3]; metti(q); t[q].push(tempo()) }
-    const quarti = (q) => { const l = [...q].sort((a, b) => a - b); return [l[l.length >> 2], l[l.length >> 1], l[(l.length * 3) >> 2]].map((v) => +v.toFixed(2)) }; U.lista = lista
-    return { veri, contiVeri, uccelli: lista.length, contiTutti: conti(), senza: mediana(t.senza), tre: quarti(t.tre.map((v, i) => v - t.senza[i])), tutti: quarti(t.tutti.map((v, i) => v - t.senza[i])), conta, schierati: n, visti, foto }
+    const tutti = await misura({ senza: [], tre: fila.filter((b, i) => i === 0 || i === 4 || i === 12), tutti: fila, tuttiPrima: fila }); U.lista = [...new Set([...fila, ...U.lista])]
+    return { veri, contiVeri, uccelli: U.lista.length, contiTutti: conti(), normale, tutti, foto: tutti.foto, fotoNormale: normale.foto }
   }
   C.apri = async (n) => { C.dopoPezzo = null; M.cielo.ora(12, 0); C.viste = await T[n](); return C.viste.map((v) => v.n) }
   C.chiudi = () => { C.dopoPezzo?.(); C.dopoPezzo = null; window.OROLOGIO.libera() }
@@ -108,7 +117,7 @@ const apri = async () => {
 }
 try {
   let [p, nomi] = await apri(), daAvvio = 0; const OGNI = +(E.OGNI ?? 5)
-  if (versione === 'dopo' && (!scelti.length || scelti.includes('costo'))) { const t = []; for (let k = 0; k < 2; k++) { const { foto, ...q } = await p.evaluate(() => CP.costo()); writeFileSync(join(DOVE, 'costo.jpg'), Buffer.from(foto, 'base64')); t.push(q) } console.log('costo', JSON.stringify(t)); writeFileSync(join(DOVE, 'costo.json'), JSON.stringify(t)) }
+  if (versione === 'dopo' && (!scelti.length || scelti.includes('costo'))) { const t = []; { const { foto, fotoNormale, ...q } = await p.evaluate(() => CP.costo()); delete q.tutti.foto; delete q.normale.foto; writeFileSync(join(DOVE, 'costo.jpg'), Buffer.from(foto, 'base64')); writeFileSync(join(DOVE, 'costo-normale.jpg'), Buffer.from(fotoNormale, 'base64')); t.push(q) } console.log('costo', JSON.stringify(t)); writeFileSync(join(DOVE, 'costo.json'), JSON.stringify(t)) }
   for (const n of nomi) {
     if (scelti.length && !scelti.includes(n)) continue
     if (daAvvio++ >= OGNI) { [p] = await apri(); daAvvio = 1 }
