@@ -10,7 +10,7 @@ import * as K from '../../../src/persone-corpo.js'
 import { Posa } from '../../../src/persone-ossa.js'
 import { distendi, inJS, ponte, VESTE } from '../../../src/vestiti-tesi.js'
 import { NOMI, pesiSpallaSubito } from '../../../src/spalla-gente.js'
-import { giraSpalla } from '../../giro-spalla.mjs'
+import { giraSpalla } from '../../../prove/giro-spalla.mjs'
 globalThis.STOFFA_PRIMA = true // i capi si cuciono com'erano; la correzione la si mette qui sotto, così si confronta sulla stessa maglia
 const rete = globalThis.fetch
 try { globalThis.fetch = async (f) => new Response(await readFile('public' + f)); await (process.env.PRONTI && existsSync(process.env.PRONTI) ? K.caricaCorpi() : K.carica({ capi: [] })) } finally { globalThis.fetch = rete }
