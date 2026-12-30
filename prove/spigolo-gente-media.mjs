@@ -69,6 +69,14 @@ try {
     console.log(JSON.stringify(r)); (tutto.impianti ??= []).push(r)
   }
 
+  // carabinieri (sugli sci e in motoslitta) e chi guida gatto e motoslitta del soccorso: le loro mosse, con la figura di tutti
+  if (vuole('impianti')) { const r = await p.evaluate(async () => {
+    const { sc, M, G, d, occhio, sposta, disegna, dormi, foto } = __q, Z = __s.S.R.extra.azione, B = Z.carabinieri, Q = G.percorsi.reduce((a, b) => (b.lunga > a.lunga ? b : a)), [x, z] = Q.p(200), [x1, z1] = Q.p(225), l = Math.hypot(x1 - x, z1 - z), ux = (x1 - x) / l, uz = (z1 - z) / l, h = M.altezza(x1, z1), out = {}
+    const guarda = () => occhio([x, M.altezza(x, z) + 1.9, z], [x1, h + 1, z1], 30); guarda(); await sposta(x, z, Math.atan2(ux, -uz), 1, guarda); for (const n of G.lista) if (n.vivo) G.spegni(n); B.prepara(); for (let k = 0; k < 600 && !B.pronti; k++) await dormi(100); if (!B.pronti) return { errore: 'forme non pronte' }
+    const L = [['sci', 0, 0], ['sci', 5, 0], ['sci', 0, 1], ['moto', 0, 0], ['sci', 9, 0]].map(([tipo, v, e], k) => ({ tipo, v, esercito: !!e, x: x1 - uz * (k - 2) * 2, z: z1 + ux * (k - 2) * 2, yaw: Math.atan2(-ux, -uz) + .5, curva: k === 1 ? .6 : 0, mira: 0, pend: .2 }))
+    for (const [nome, spento] of [['prima', true], ['dopo', false]]) { const { MEDIA } = await import('/src/gente-media.js'); void MEDIA; for (let k = 0; k < 200; k++) { guarda(); for (const u of L) { u.vivo = true; B.veste(u, 1 / 30, d) } if (spento) for (const u of L) if (u.f) u.f.nascosta = true; G.passo(1 / 30, d); if (k % 4 === 0) disegna(1 / 60); await dormi(4) } await window.salva('servizio-' + nome, foto()); out[nome] = L.map((u) => u.f?.ossuto ? 'vero' : u.f?.media?.cop ? 'media' : 'vecchia') }
+    for (const u of L) B.lascia(u); return out }).catch((e) => { male++; return { errore: e.message } }); console.log(JSON.stringify({ servizio: r })); tutto.servizio = r }
+
   if (vuole('file')) {
     const r = await p.evaluate(async () => {
       const { sc, M, G, d, F, occhio, sposta, disegna, dormi } = __q, C = G.corpi, di = (n) => F.corporatura(n.i, n.taglia), sc2 = (f) => G.lista.find((n) => !n.panni?.divisa && f(di(n)))
