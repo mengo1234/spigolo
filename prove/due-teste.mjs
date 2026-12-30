@@ -2,7 +2,7 @@
 // node prove/due-teste.mjs
 import { readFile } from 'node:fs/promises'
 globalThis.fetch = async (u) => { const b = await readFile('public/' + String(u).replace(/^\/+/, '').replace(/^public\//, '')); return { ok: true, status: 200, json: async () => JSON.parse(b), arrayBuffer: async () => b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) } }
-const K = await import('../src/persone-corpo.js'), { vesti } = await import('../src/persone-guardaroba.js'), { fasceDi } = await import('../src/ordine-triangoli.js'), { caricaForme, cuciViso, numeri } = await import('../src/visi-cuce.js')
+const K = await import('../src/persone-corpo.js'), { vesti } = await import('../src/persone-guardaroba.js'), { fasceDi } = await import('../src/ordine-triangoli.js'), { caricaForme, cuciViso, numeri } = await import('../src/visi-cuce.js'), PARI = +(await readFile('src/visi-vicini.js', 'utf8')).match(/const PARI = ([\d.]+)/)[1]; let male = 0
 await K.caricaCorpi(); const F = await caricaForme(), fino = (g) => { let r; do r = g.next(); while (!r.done); return r.value }, dice = (t) => console.log((process.env.GITHUB_ACTIONS ? '::notice::' : '') + t)
 /** Il primo triangolo che incontra una retta (o l'ultimo). Ogni triangolo: nove numeri e un segno. Torna [distanza, segno]. */
 const incontra = (T, o, d, ultimo) => { let m = ultimo ? -9 : 9, s = null; for (const t of T) { const e1 = [t[3] - t[0], t[4] - t[1], t[5] - t[2]], e2 = [t[6] - t[0], t[7] - t[1], t[8] - t[2]], h = [d[1] * e2[2] - d[2] * e2[1], d[2] * e2[0] - d[0] * e2[2], d[0] * e2[1] - d[1] * e2[0]], a = e1[0] * h[0] + e1[1] * h[1] + e1[2] * h[2]; if (Math.abs(a) < 1e-14) continue; const f = 1 / a, q = [o[0] - t[0], o[1] - t[1], o[2] - t[2]], u = f * (q[0] * h[0] + q[1] * h[1] + q[2] * h[2]); if (u < 0 || u > 1) continue; const r = [q[1] * e1[2] - q[2] * e1[1], q[2] * e1[0] - q[0] * e1[2], q[0] * e1[1] - q[1] * e1[0]], v = f * (d[0] * r[0] + d[1] * r[1] + d[2] * r[2]); if (v < 0 || u + v > 1) continue; const w = f * (e2[0] * r[0] + e2[1] * r[1] + e2[2] * r[2]); if (w > 0 && (ultimo ? w > m : w < m)) { m = w; s = t[9] } } return [m, s] }
@@ -20,6 +20,8 @@ for (const [t, s] of [['nonno', 41739], ['nonno', 3], ['nonno', 8], ['tirolese',
   const [ox, oy] = C.occhi, a = apertura(corpo, ox, oy), v = [0, .1, .2, .3, .4, .5].map((k) => apertura(vera(k * C.apre), ox, oy))
   // quanto esce il collo del corpo da quello della testa vera, davanti e di lato, sopra il taglio della testa
   const V = vera(0, true), quote = {}; let buca = 0, peggio = 0; for (let y = 1.510 + giu; y < 1.56 + giu; y += .004) for (let u = -90; u <= 90; u += 10) { const d = [Math.sin(u * Math.PI / 180), 0, Math.cos(u * Math.PI / 180)], o = [0, y, -.015], b = incontra(collo, o, d, true)[0], w = incontra(V, o, d, true)[0]; if (b > 0 && w > 0 && b > w + .0002) { buca++; peggio = Math.max(peggio, (b - w) * 1000); const k = (y - giu).toFixed(3); quote[k] = (quote[k] ?? 0) + 1 } }
-  dice(`${t} ${s} · occhi mm: cucito ${a.toFixed(2)}, vera con palpebra 0/.1/.2/.3/.4/.5: ${v.map((x) => x.toFixed(2)).join(' ')} · apre ${C.apre.toFixed(2)} · collo fuori: ${buca} punti, fino a ${peggio.toFixed(1)} mm ${JSON.stringify(quote)} giu ${giu.toFixed(3)} vecchio ${S.forma.vecchio ?? 0}`)
+  const pari = apertura(vera(PARI * C.apre), ox, oy); if (Math.abs(pari - a) > 1.1) { male = 1; dice(`no: ${t} ${s}, al cambio l'occhio passa da ${a} a ${pari} mm`) }
+  if (S.forma.vecchio && Object.keys(quote).some((k) => +k > 1.52)) { male = 1; dice(`no: ${t} ${s}, il collo del corpo esce da quello della testa vera`) }
+  dice(`${t} ${s} · al cambio ${pari} · occhi mm: cucito ${a.toFixed(2)}, vera con palpebra 0/.1/.2/.3/.4/.5: ${v.map((x) => x.toFixed(2)).join(' ')} · apre ${C.apre.toFixed(2)} · collo fuori: ${buca} punti, fino a ${peggio.toFixed(1)} mm ${JSON.stringify(quote)} giu ${giu.toFixed(3)} vecchio ${S.forma.vecchio ?? 0}`)
 }
-process.exit(0)
+process.exit(male)
