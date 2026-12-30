@@ -617,7 +617,7 @@ Vedi [risultati e istruzioni](ultra63.md). Nel bosco meno triangoli e meno pause
 
 ## 30 dicembre · Il bosco a pezzi sulla 890M, in Ultra
 
-`MISURA=1920x1080 node <…>/turno-pc.mjs <tema> --minuti 6 -- node prove/bosco-pesi.mjs <nome>`. Gioco fermo nel bosco, 67,8 ms a fotogramma; PC con altre prove aperte (10-12 processori occupati, gioco compreso), quindi il totale non fa da base: valgono le differenze a coppie, 7 giri.
+`MISURA=1920x1080 node <…>/turno-pc.mjs <tema> --minuti 6 -- node prove/bosco-pesi.mjs <nome>`. Gioco fermo nel bosco, 67,8 ms a fotogramma; PC con altre prove aperte (10-12 processori occupati, gioco compreso), quindi il totale non fa da base: valgono le differenze a coppie, 7 giri. **Numeri provvisori**: tutte le coppie sono state prese mentre girava anche una costruzione di fluido-45 (dalle 10:35:55 alle 10:37:23). Vanno rifatte.
 
 | Si spegne | Scheda, ms a coppie | Metà delle misure |
 |---|---|---|
@@ -633,4 +633,4 @@ Vedi [risultati e istruzioni](ultra63.md). Nel bosco meno triangoli e meno pause
 Dentro gli alberi vicini e medi: luce 8,8, aghi 7,0, cuscini di neve 4,3, legno e resto 3,7. Si sovrappongono, non si sommano. Tutti gli alberi insieme fanno circa 18 ms: da soli non bastano per arrivare a 33.
 
 - **Tenuto, in prova: la fascia fra vicini e medi più stretta** (`PASSAGGIO` in src/alberi.js). Lì ogni albero si disegna due volte. Con 0,35 / 0,55 sono 4,7 ms in meno (metà fra 1,4 e 6,6), ma il cembro cambia di scatto: 14,5 contro 10,5. Con 0,6 / 0,8 il tempo è lo stesso entro il rumore.
-- **Scartato: nella carta delle ombre solo gli alberi che ci cadono dentro.** Il 62% delle istanze era fuori, ma le ombre degli alberi sono 50 mila triangoli su 970 mila: −0,1 ms, metà fra −1,1 e 1,0. Non rifarlo.
+- **Scartato: nella carta delle ombre solo gli alberi che ci cadono dentro.** Il 62% delle istanze era fuori, ma le ombre degli alberi sono 50 mila triangoli su 970 mila: −0,1 ms, metà fra −1,1 e 1,0. Il tempo è preso nel giro sporco, ma la scelta si regge sul conto dei triangoli.
