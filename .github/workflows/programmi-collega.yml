@@ -1,21 +1,28 @@
 name: Programmi che si collegano su Windows
-# Chrome su Windows collega davvero i programmi della gente: si spinge un ramo claude/spigolo-collega-<tema>
 on:
   push:
     branches: ['claude/spigolo-collega-*']
 permissions:
   contents: read
 jobs:
-  collega:
+  compila:
     runs-on: windows-latest
-    timeout-minutes: 90
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: npm ci --no-audit --no-fund
-      - run: node prove/programmi-collega.mjs
-        env: { USCITE: uscite-windows }
-      - uses: actions/upload-artifact@v4
+      - run: node prove/gente-compila.mjs
+        env: { ANGOLO: d3d11-warp }
+      - run: node prove/stampe-poche.mjs
         if: always()
-        with: { name: programmi-collega, path: uscite-windows, retention-days: 5 }
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci --no-audit --no-fund
+      - run: npx vite build
