@@ -47,7 +47,7 @@ try {
     T.libera = () => { T.fissa = null }; void V3; void Z
     /** Conta i quadri in cui un'auto in marcia vicina non ha ancora la carrozzeria, e quelli in cui nonostante questo restano seduti dei pupazzi, dei vetri o delle ruote. */
     T.spia = () => { const mac = M.paese.macchine, vero = mac.muovi.bind(mac), C = (T.conta = { quadri: 0, senzaCarrozzeria: 0, resti: 0 }); mac.muovi = (L, x, z) => { vero(L, x, z); const V = L.filter((p) => Math.hypot(p.x - x, p.z - z) < 22); if (!V.length || !mac.maglie) return; C.quadri++; const no = V.filter((p) => !mac.carrozza(mac.maglie[p.k][mac.livello(Math.hypot(p.x - x, p.z - z))])); if (!no.length) return; C.senzaCarrozzeria++
-      const seduti = mac.gente.reduce((n, o) => n + (o?.isMesh && o.visible ? o.count : 0), 0), posti = V.filter((p) => !no.includes(p)).reduce((n, p) => n + 1 + (p.chi[1] > 0), 0); if (seduti > posti || no.some((p) => p.vere)) C.resti++ } }
+      const seduti = mac.gente.reduce((n, o) => n + (o?.isMesh && o.visible ? o.count : 0), 0), posti = L.filter((p) => !no.includes(p)).reduce((n, p) => n + 1 + (p.chi[1] > 0), 0); const vetri = no.some((p) => { const o = mac.maglie[p.k][mac.livello(Math.hypot(p.x - x, p.z - z))]; return o.visible && o.geometry.groups[1]?.count > 0 }); if (seduti > posti || vetri || no.some((p) => p.vere)) C.resti++ } }
   })
   for (const n of parti) {
     const r = await p.evaluate(async (n) => {
