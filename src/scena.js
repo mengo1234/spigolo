@@ -178,6 +178,7 @@ export class Scena {
   /** La montagna aperta: i suoi effetti, il cielo, e tutti i programmi pronti prima di entrarci. */
   async arreda(mondo, x, z) {
     if (!this.macchina.telefono) posaDi(this) // la tavola nasce durante il caricamento, anche se si parte con gli sci
+    if (!this.macchina.telefono && !this.tuLeggero) import('./tu-leggero.js').then(({ TuLeggero }) => { this.tuLeggero ??= new TuLeggero(this.tu) }).catch((e) => console.warn('[chi scia leggero]', e)) // gli elenchi corti li fa un operaio a parte; fino ad allora resta pieno
     orlaCorpo(this.tu.gruppo); this.vesti(mondo); await respiro(); for (const _ of mondo.accosta(x, z)) await calma(); await mondo.rilievo.pronto; mondo.prepara(x, z); await respiro()
     this.applica(true)
     if (mondo.persone?.provino) { // i due materiali più pesanti (la gente e i suoi attrezzi) partono per primi, e non li aspetta nessuno
@@ -385,7 +386,7 @@ export class Scena {
 
   /** Una foto: il mondo aperto con la luce comune (src/luce.js), la Scuola con la sua di sempre; ai livelli alti con le passate di src/finitura.js. */
   ritrae() {
-    VISTA.alto = this.r.domElement.height
+    VISTA.alto = this.r.domElement.height; this.tuLeggero?.passo(this.c, VISTA.alto)
     const fuori = this.modo === 'libero', s = fuori ? this.ap.scena : this.s, r = this.r, L = LUCE, Q = qualita.ora
     L.uInsieme.value = L.uPresa.value.x = fuori ? 1 : 0; r.toneMappingExposure = fuori ? this.ap.cielo.esposizione * (this.ap.cielo.occhio ?? 1) : 0.76; L.uEspo.value = r.toneMappingExposure; r.toneMappingExposure *= this.chiaro // la luminosità scelta da chi gioca
     const N = this.nitida, grande = !!N.foto; if (grande) { L.uSchermo.value.set(N.w, N.h); if (this.eraFuori !== fuori) N.vale = false; this.eraFuori = fuori } else r.getDrawingBufferSize(L.uSchermo.value)
