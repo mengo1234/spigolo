@@ -53,18 +53,19 @@ function fila(p, L, vertici) {
   for (const x of L) { T.set(x, u); V.push([u, x.length]); u += x.length } for (let i = 0; i < T.length; i++) for (let j = 0; j < 3; j++) { const q = p[T[i] * 3 + j]; if (q < b[j]) b[j] = q; if (q > b[3 + j]) b[3 + j] = q } return { T, V, box: b }
 }
 /** Dà a ogni maglia di un pezzo le sue `parti` { T, V, box, dentro } e, se sono tante, la `lontana` che le disegna tutte insieme. */
-export function snelle(maglie, id) {
+/** `fuori`: serve anche la forma vista da lontano (guscio e remota). Nel gioco no: quella sta già pronta in public/krampus/lontano.dat (strumenti/krampus-lontano.mjs). */
+export function snelle(maglie, id, fuori = false) {
   const stanza = STANZE.find((c) => c.id === id), larga = FOGLI[id] ?? 1
   for (const m of maglie) {
     if (m.tipo === 'vetro' || !m.i.length) continue; const n = m.p.length / 3, I = Uint32Array.from(m.i), minuzia = m.g === 1, [f, d] = stanza ? spartisci(m.p, I, stanza) : [I, I.subarray(0, 0)]; m.parti = []
-    const errori = ERRORE.slice(0, minuzia ? 3 : 4), Q = [], conGuscio = (L) => { const I = L.at(-1); if (I.length) L.push(guscio(m.p, FOGLI[id] ? copie(m, I, larga, [0.07]).at(-1) /* un foglio non ha pareti da perdere */ : I)); return L }
+    const errori = ERRORE.slice(0, minuzia ? 3 : 4), Q = [], conGuscio = (L) => { const I = L.at(-1); if (fuori && I.length) L.push(guscio(m.p, FOGLI[id] ? copie(m, I, larga, [0.07]).at(-1) /* un foglio non ha pareti da perdere */ : I)); return L }
     if (f.length) {
       const b = fila(m.p, [f], 1e6).box, w = b[3] - b[0], z = b[5] - b[2], sola = Math.max(w, z) < LATO * 1.5, nx = sola ? 1 : Math.max(1, Math.round(w / LATO)), nz = sola ? 1 : Math.max(1, Math.round(z / LATO)), per = Array.from({ length: nx * nz }, () => [])
       for (let i = 0; i < f.length; i += 3) { const v = f[i] * 3; per[Math.min(nx - 1, Math.floor((m.p[v] - b[0]) / w * nx)) + nx * Math.min(nz - 1, Math.floor((m.p[v + 2] - b[2]) / z * nz))].push(f[i], f[i + 1], f[i + 2]) } for (const q of per) if (q.length) Q.push(Uint32Array.from(q))
     }
     const F = Q.length + (d.length ? 1 : 0) > 1 ? confine(m.p, d.length ? [...Q, d] : Q) : null, C = Q.map((q) => copie(m, q, larga, errori, F)); if (!minuzia && C.length === 1) conGuscio(C[0]); for (const L of C) m.parti.push({ ...fila(m.p, L, n), dentro: false })
     if (!minuzia && C.length > 1) { const J = new Uint32Array(C.reduce((a, L) => a + L[INTERA - 1].length, 0)); let u = 0; for (const L of C) { J.set(L[INTERA - 1], u); u += L[INTERA - 1].length } m.lontana = fila(m.p, conGuscio(copie(m, J, larga, ERRORE.slice(INTERA - 1), d.length ? confine(m.p, [f, d]) : null).slice(1)), n) } // da lontano si disegna tutta insieme: qui i confini fra riquadri non servono
-    if (!minuzia && m.tipo === 'muratura' && C.length) m.parti[0].remota = remota(m, m.lontana ? Uint32Array.from(m.lontana.T.subarray(m.lontana.V.at(-1)[0], m.lontana.V.at(-1)[0] + m.lontana.V.at(-1)[1])) : C[0].at(-1)) // la legge solo la copia fusa
+    if (fuori && !minuzia && m.tipo === 'muratura' && C.length) m.parti[0].remota = remota(m, m.lontana ? Uint32Array.from(m.lontana.T.subarray(m.lontana.V.at(-1)[0], m.lontana.V.at(-1)[0] + m.lontana.V.at(-1)[1])) : C[0].at(-1)) // la legge solo la copia fusa
     if (d.length) m.parti.push({ ...fila(m.p, copie(m, d, larga, errori, F), n), dentro: true })
   } return maglie
 }

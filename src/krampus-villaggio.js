@@ -2,25 +2,59 @@
 import * as THREE from 'three'
 import { edificio, congeda } from './fabbrica.js'
 import { DENTRO } from './lumi.js'
-import { snellisci, fuso, FORME, NIENTE, STANZE } from './krampus-maglie.js'
+import { snellisci, VISTA, STANZE } from './krampus-maglie.js'
+import { chiedi, lontano } from './krampus-lontano.js'
 import { pezzi, suLaGriglia, campiona } from './krampus-officina.js'
 import { fascio } from './krampus-fascio.js'
 import { LUCE } from './luce.js'
+import { coperto } from './krampus-distanza.js'
 import { POSTI, CENTRO, quotaPark, nelMondo, versoLocale, nelVillaggio, pavimento } from './krampus-posti.js'
 export { POSTI, CENTRO, quotaPark, nelMondo, versoLocale, nelVillaggio, pavimento }
 
-/** Monta tutto un pezzo per volta mentre si scia: i conti li fa il lavoratore. `next()` una volta per fotogramma; il valore finale è il gruppo, con userData.distanza(x, z) da chiamare ogni tanto. */
+/** Torna appena ha letto la neve, con la sola luce del faro. Il resto viene da sé, un po' per volta: entro SCARICA metri dal centro si chiede il file del villaggio visto da fuori (krampus-lontano.js), poi i pezzi veri, dal più vicino a chi guarda, quando si è a meno di VICINO.
+ *  `next()` una volta per fotogramma; il valore finale è il gruppo: userData.distanza(x, z, camera) da chiamare ogni tanto, userData.fuori la promessa della copia, userData.finito di quando c'è tutto: chi chiede una delle due non aspetta che qualcuno si avvicini (studi e misure). Senza il file (o con `solo`) i pezzi si vedono man mano che arrivano. */
+const SCARICA = 500, VICINO = 480, INSIEME = 4
 export function* villaggio(alt, solo = null) {
   const G = new THREE.Group(), P = [], h = yield* campiona(alt); G.name = 'krampus-villaggio'
-  // il lavoratore ha sempre in mano i prossimi due pezzi: mentre qui si monta uno, gli altri si preparano
-  const L = pezzi(suLaGriglia(h)).filter((p) => !solo || solo.includes(p.id)), via = L.map(() => null), avvia = (k) => { if (k < L.length && !via[k]) { via[k] = edificio({ tipo: 'krampus', id: L[k].id, h }); via[k].next() } }
-  for (const [n, p] of L.entries()) { for (let k = 0; k < 3; k++) avvia(n + k); const g = via[n]; via[n] = true; let q = g.next(); while (!q.done) { yield q.value === 'attesa' ? 'attesa' : p.id; q = g.next() } const R = q.value; R.position.set(p.x, p.y, p.z); R.rotation.y = p.giro; R.name = p.id; R.userData.quota = alt; R.updateMatrixWorld(true); const m = snellisci(R); let k = m.next(); while (!k.done) { yield 'magre'; k = m.next() } R.userData.magre = k.value; G.add(R); P.push(R); yield p.id } congeda()
+  const L = pezzi(suLaGriglia(h)).filter((p) => !solo || solo.includes(p.id)), fatti = new Map()
   const f = L.find((p) => p.id === 'faro'), F = f ? fascio(f, (x, z) => alt(x, z) + quotaPark(x, z)) : null; if (F) { F.visible = false; G.add(F); yield 'fascio' } // la luce che gira: si vede anche da dove il villaggio non si disegna più
-  // le copie fuse: una per il paese, una per la fila di salti, una per ogni altro posto. Da fuori si vede quella, uguale alle copie leggere di quella distanza
-  const POSTO = (R) => R.position.x > 180 && R.position.x < 275 && R.position.z > 1292 ? 'paese' : R.position.x > 300 ? 'varco' : R.position.z < 1290 ? 'nord' : 'sud', mucchi = Map.groupBy ? Map.groupBy(P, POSTO) : P.reduce((M, R) => (M.set(POSTO(R), [...(M.get(POSTO(R)) ?? []), R]), M), new Map()), FUSI = []
-  for (const tutti of mucchi.values()) { const L = tutti.filter((R) => R.name !== 'serra') /* quando brucia si consuma vertice per vertice (krampus-rogo.js): resta da sola */; if (L.length < 2) continue; const f = yield* fuso(L.map((R) => ({ R, magre: R.userData.magre }))); if (f) { FUSI.push({ ...f, L, acceso: false }); G.add(f.m) } } G.userData.fusi = FUSI
-  let in_ = false
-  G.userData.distanza = (x, z) => { const casa = STANZE.find((c) => { const [a, b] = versoLocale(c, x, z); return Math.abs(a) < (c.w ?? c.r * 1.6) / 2 && Math.abs(b) < (c.d ?? c.r * 1.6) / 2 }), qui = !!casa; if (qui !== in_) { in_ = qui; DENTRO.k = qui ? 1 : 0 } // sotto il tetto stufa e lanterne contano anche di giorno
-    const d = Math.hypot(x - CENTRO.x, z - CENTRO.z), notte = !!F && LUCE.uGiorno.value.w > 0.03, vicino = d < 900; if (F) F.visible = notte; G.visible = vicino || notte; for (const R of P) R.visible = vicino; if (vicino) for (const R of P) { R.userData.distanza(Math.hypot(x - R.position.x, z - R.position.z), x, z); const [a, b] = versoLocale({ x: R.position.x, z: R.position.z, giro: R.rotation.y }, x, z); R.userData.magre.passo(a, b, !!casa?.letti && R.name !== casa.id) }
-    for (const f of FUSI) { const b = f.box, lungi = Math.hypot(Math.max(b.min.x - x, 0, x - b.max.x), Math.max(b.min.z - z, 0, z - b.max.z)); f.acceso = f.m.visible = vicino && FORME.fusi && lungi > (f.acceso ? 28 : 30) && !f.L.some((R) => R.userData.magre.toccato()); if (f.acceso) { f.da(lungi); for (const R of f.L) { R.userData.magre.nascondi(); if (lungi > NIENTE) for (const o of R.children) if (o.isMesh && ['lastra', 'pesta', 'orme'].includes(o.userData.tipo)) o.visible = false } } } }; return G
+
+  // ───────── I pezzi veri, dopo
+  const resta = [...L], mano = []; let fermo = false, dove = null, ultimo = null, fuori = null, premura = false, fine, vista; const tutto = new Promise((ok) => { fine = ok }), copia = new Promise((ok) => { vista = ok }); Object.defineProperties(G.userData, { finito: { get: () => { premura = true; return tutto } }, fuori: { get: () => { premura = true; return copia } } }); G.userData.mancano = () => resta.length + mano.length
+  function* monta(p) {
+    const g = edificio({ tipo: 'krampus', id: p.id, h }); let q = g.next(); while (!q.done) { yield q.value === 'attesa' ? 'attesa' : p.id; q = g.next() }
+    const R = q.value; R.position.set(p.x, p.y, p.z); R.rotation.y = p.giro; R.name = p.id; R.userData.quota = alt; R.updateMatrixWorld(true); const m = snellisci(R); let k = m.next(); while (!k.done) { yield 'magre'; k = m.next() }
+    R.userData.magre = k.value; R.userData.aria = R.children.filter((o) => o.geometry?.attributes.pennac || o.geometry?.attributes.vampa); if (fermo) { R.userData.butta?.(); return } G.add(R); P.push(R); fatti.set(p.id, R); if (ultimo) G.userData.distanza(...ultimo); fuori?.togli(p.id)
+  }
+  function* apri() { // la copia vista da fuori: nemmeno un byte finché chi gioca è lontano
+    let B = null, aperto = false; chiedi().then((b) => { B = b }, (e) => console.warn(String(e.message ?? e))).finally(() => { aperto = true }); while (!aperto) yield 'attesa'
+    if (B) try { const f = yield* lontano(B, L); if (fermo) { for (const o of [f.G, ...f.copie]) o.traverse((q) => q.geometry?.dispose()); return } fuori = f; G.add(f.G, ...f.copie); f.G.updateMatrixWorld(true); if (ultimo) G.userData.distanza(...ultimo) } catch (e) { console.warn('krampus: il villaggio da lontano non si apre', e) }
+  }
+  let primo = solo ? null : apri(); if (solo) vista(null)
+  const lavora = () => {
+    if (fermo) return; const t0 = performance.now(); let aspetta = false
+    if (primo) { if (!premura && !(dove && Math.hypot(dove.x - CENTRO.x, dove.z - CENTRO.z) < SCARICA)) return setTimeout(lavora, 250); let q; do q = primo.next(); while (!q.done && q.value !== 'attesa' && performance.now() - t0 < 3); if (q.done) { primo = null; vista(fuori) } return setTimeout(lavora, 12) }
+    if (!premura && dove && !mano.length && resta.every((p) => Math.hypot(p.x - dove.x, p.z - dove.z) > VICINO)) return setTimeout(lavora, 250) // chi passa lontano vede già tutto
+    while (mano.length < INSIEME && resta.length) { let k = 0; if (dove) resta.forEach((p, i) => { if (Math.hypot(p.x - dove.x, p.z - dove.z) < Math.hypot(resta[k].x - dove.x, resta[k].z - dove.z)) k = i }); const [p] = resta.splice(k, 1), g = monta(p); g.next(); mano.push([p, g]) }
+    do { aspetta = true; for (const c of [...mano]) { let q; try { q = c[1].next() } catch (e) { console.error('krampus: il pezzo', c[0].id, 'non si monta', e); q = { done: true } } if (q.done) mano.splice(mano.indexOf(c), 1); if (q.done || q.value !== 'attesa') { aspetta = false; break } } } while (!aspetta && mano.length && performance.now() - t0 < 3)
+    if (mano.length || resta.length) setTimeout(lavora, 12); else { congeda(); fine(G) }
+  }
+  { const o = new THREE.Object3D(); o.name = 'cantiere'; o.userData = { mio: true, butta: () => { fermo = true; congeda(); vista(fuori); fine(G) } }; G.add(o) } // quando il gioco smonta il villaggio chiama `butta` di ognuno: qui ci si ferma
+
+  // dove guardare per sapere se c'è un dosso davanti: tutti i pezzi, dalla cima. Il margine copre anche le ombre e la strada fatta fra un controllo e l'altro
+  const ORLI = [...L].sort((a, b) => (b.id === 'faro') - (a.id === 'faro')) /* il faro è il più alto: di solito basta lui a dire che si vede */, nascosto = (occhio) => ORLI.every((p) => coperto(alt, occhio, p, p.id === 'faro' ? 24 : 12))
+  let in_ = false; const NESSUNO = new Set(), rotto = (id) => !!fatti.get(id)?.userData.magre.toccato(), vero = (id) => fatti.has(id)
+  /** (x, z) di chi guarda; con la camera si spegne anche quello che è dietro un dosso e l'ombra di quello che è alle spalle. */
+  G.userData.distanza = (x, z, occhio = null) => {
+    dove = { x, z }; ultimo = [x, z, occhio]; VISTA.occhio = occhio
+    const casa = STANZE.find((c) => { const [a, b] = versoLocale(c, x, z); return Math.abs(a) < (c.w ?? c.r * 1.6) / 2 && Math.abs(b) < (c.d ?? c.r * 1.6) / 2 }), qui = !!casa; if (qui !== in_) { in_ = qui; DENTRO.k = qui ? 1 : 0 } // sotto il tetto stufa e lanterne contano anche di giorno
+    const d = Math.hypot(x - CENTRO.x, z - CENTRO.z), notte = !!F && LUCE.uGiorno.value.w > 0.03, vicino = d < 900 && !(occhio && d > 90 && nascosto(occhio.position)); if (F) F.visible = notte; G.visible = vicino || notte
+    const spenti = fuori?.passo(x, z, vicino, rotto, vero) ?? NESSUNO, via = spenti.size >= L.length && !!fuori?.via
+    for (const R of P) {
+      R.visible = vicino && !via; if (!R.visible) continue; const spento = spenti.has(R.name); if (spento !== !!R.userData.spento) { R.userData.spento = spento; for (const o of R.userData.aria) spento ? o.layers.disableAll() : o.layers.set(0) } // `visible` dei fumi lo comanda fabbrica.js
+      R.userData.distanza(Math.hypot(x - R.position.x, z - R.position.z), x, z); if (spento) { R.userData.magre.nascondi(); continue } const [a, b] = versoLocale({ x: R.position.x, z: R.position.z, giro: R.rotation.y }, x, z); R.userData.magre.passo(a, b, !!casa?.letti && R.name !== casa.id)
+    }
+  }
+  setTimeout(lavora, 0)
+  return G
 }
