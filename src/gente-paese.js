@@ -221,7 +221,7 @@ export class GentePaese {
     m.lato_ = (m.lato_ ?? 0) + (Math.max(-0.9, Math.min(0.9, spinta)) - (m.lato_ ?? 0)) * Math.min(1, dt * (N.lato ? 5 : 3.5)); const l = Math.abs(m.lato_) < 0.01 ? 0 : m.lato_ /* ci si scosta e si rientra piano: da un fotogramma all'altro faceva zigzag */, ux = dx - dz * -l, uz = dz + dx * -l, n = Math.hypot(ux, uz) || 1, nx = c.x + ux / n * m.v * dt, nz = c.z + uz / n * m.v * dt
     const lm = 0.34 * Math.sign(l), muro = l && (this.P.tipo(nx + this.ox, nz + this.oz) === 0 || this.P.tipo(x + dz * lm, z - dx * lm) === 0) /* scostandosi non si striscia la spalla sul muro */; vira(m, (muro ? dx : ux / n) * m.v + M.x, (muro ? dz : uz / n) * m.v + M.z, dt); c.vx = m.mx; c.vz = m.mz; c.x += c.vx * dt; c.z += c.vz * dt; const y = c.suolo(c.x, c.z); c.sale(y, dt)
     if (m.v > 0.08 || vuole > 0.02) c.giro += gira(Math.atan2(ux, uz) - c.giro) * Math.min(1, dt * 6); if (m.v <= 0.08) c.vx = c.vz = 0
-    if (m.v > 0.08) { AZIONI.cammina(c, p.t, m); spalla(p, N, dt); const io = p.gruppo.gente.indexOf(p), con = p.gruppo.gente[io + 1]; if (con?.d.capo === io && con.rif.stato === 'festa' && !N.lato) occhiata(p, con.corpo) } else { AZIONI.sta(c, p.t, VUOTO); if (fermo) c.T[B.ty] += 55 * Math.sin(p.t * 1.5 + p.seme) } // guarda di qua e di là
+    if (m.v > 0.08) { AZIONI.cammina(c, p.t, m); spalla(p, N, dt, E.x - c.x, E.z - c.z); const io = p.gruppo.gente.indexOf(p), con = p.gruppo.gente[io + 1]; if (con?.d.capo === io && con.rif.stato === 'festa' && !N.lato) occhiata(p, con.corpo) } else { AZIONI.sta(c, p.t, VUOTO); if (fermo) c.T[B.ty] += 55 * Math.sin(p.t * 1.5 + p.seme) } // guarda di qua e di là
     return false
   }
   sta(p, s, dt) {
