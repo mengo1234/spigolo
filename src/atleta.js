@@ -1,3 +1,4 @@
+import { TELEFONO } from './edifici-livelli.js'
 import { SOPRA_COSCE, SOTTO_ORLO } from './giacca-cosce.js'
 import { gomitoSegue, portata, ricorda } from './gomito.js'
 import { FORMA } from './gamba-viva.js'
@@ -7,6 +8,7 @@ import { caricaPezze, foderaAtleta } from './tute-dettagli.js'
 // Lo sciatore è una persona vera (modelli Microsoft Rocketbox, licenza MIT) vestita da sci.
 // Si muove sulle articolazioni calcolate dal tuo corpo: caviglie e mani arrivano esattamente lì.
 import * as THREE from 'three'
+import { seMosso } from './luce.js'
 import { LUCE_STOFFA, TUTA_RUVIDA } from './luce-stoffa.js'
 import { IMPUNTURE } from './tute-tessuto.js'
 import { infittisci } from './infittisci.js'
@@ -24,6 +26,7 @@ const MODELLI = {}, TUTE = {}
 async function tuta() { // la stessa per tutti e due: stesso corpo, colori diversi
   const base = `${import.meta.env.BASE_URL}atleti/tuta`, car = new THREE.TextureLoader()
   const [t, b, rilievo, pezze] = await Promise.all([fetch(base + '.json').then((r) => r.json()), fetch(base + '.bin').then((r) => r.arrayBuffer()), car.loadAsync(base + '_n.jpg'), caricaPezze(`${import.meta.env.BASE_URL}atleti/`)])
+  if (TELEFONO) { const k = document.createElement('canvas'), x = k.getContext('2d'); k.width = k.height = 1024; x.imageSmoothingQuality = 'high'; x.drawImage(rilievo.image, 0, 0, 1024, 1024); rilievo.image = k } // un punto per 2 mm di stoffa: lo schermo del telefono non ne mostra di più, e sono 16 MB in meno sulla scheda
   rilievo.anisotropy = 8
   let o = 0; const leggi = (T, k) => { const a = new T(b, o, k); o += Math.ceil(a.byteLength / 4) * 4; return a }, V = t.vertici, g = new THREE.BufferGeometry()
   for (const [nome, T, k] of [['position', Float32Array, 3], ['normal', Float32Array, 3], ['disegno', Float32Array, 4], ['skinWeight', Float32Array, 4], ['skinIndex', Uint16Array, 4], ['uv', Float32Array, 2]]) g.setAttribute(nome, new THREE.BufferAttribute(leggi(T, V * k), k))
@@ -298,7 +301,7 @@ float altezza_(vec3 d,float tipo){
           #endif
           if(uBrina>.003){ // la brina di chi è uscito dall'acqua: un velo che sfuma, più fitto sui rilievi e sulle cuciture, coi cristalli che si vedono solo da vicino
             float larga=.6*nuvola(vD.xyz*5.)+.4*nuvola(vD.xyz*14.), fine=.5*nuvola(vD.xyz*170.)+.5*nuvola(vD.xyz*430.);
-            float velo=uBrina*(.13+.47*smoothstep(.34,.68,larga+.22*(fine-.5)))*(.72+.56*fine) /* fitta dove l'acqua si è fermata, appena un'ombra altrove: il colore della giacca resta */*(1.-.45*clamp(-alta*70.,0.,1.))*(1.-fodera);
+            float velo=uBrina*(.05+.55*smoothstep(.40,.72,larga+.22*(fine-.5)))*(.72+.56*fine) /* fitta dove l'acqua si è fermata, appena un'ombra altrove: il colore della giacca resta */*(1.-.45*clamp(-alta*70.,0.,1.))*(1.-fodera);
             cc=mix(cc,vec3(.70,.78,.86)*(.92+.16*fine),clamp(velo,0.,.62)); }
           vec2 tr=floor(vec2(x+f,z)*520.); float grana=fract(sin(dot(tr,vec2(12.9,78.2)))*437.5);
           float tramaVicino=1.-clamp(max(fwidth(x+f),fwidth(z))*400.,0.,1.);
@@ -371,7 +374,7 @@ float altezza_(vec3 d,float tipo){
           #include <opaque_fragment>`)
     }
     const dopo = m.onBeforeCompile, ferite = m.userData.sangue = nuoveFerite(); m.userData.viso = m.name === 'testa'; m.onBeforeCompile = (q) => { dopo(q); insanguinabile(q, ferite, 'vB') } // il naso che sanguina: src/male-scena.js
-    m.customProgramCacheKey = () => 'testa'
+    m.customProgramCacheKey = () => 'testa' + seMosso(m)
   }
 
   /** Fin dove arriva la manica lungo il braccio: 0,457 dentro il guanto, 0,528 al polso nudo. */
@@ -404,7 +407,7 @@ float altezza_(vec3 d,float tipo){
     this.osso('Pelvis', qB); this.osso('Spine', qB.clone().slerp(qS, 0.25)); this.osso('Spine1', qB.clone().slerp(qS, 0.65)); this.osso('Spine2', qS)
     const sB = qB.clone().invert().multiply(qS), grado = 2 * Math.sign(sB.w || 1); this.busto.value.set(limita(-sB.x * grado / 0.75, 0, 1), limita(sB.y * grado / 0.45, -1, 1), limita(-sB.z * grado / 0.4, -1, 1)) // quanto si piega, si avvita, si inclina
     this.busto.value.z = limita(this.busto.value.z + (J.pende ?? 0), -1, 1); this.molle.value.set(-(J.molle?.x ?? 0) * 0.11, -(J.molle?.z ?? 0) * 0.07) // la maglia guarda all'indietro: x e z sono rovesciate
-    this.brina.value = J.coperta?.brina ?? 0
+    this.brina.value = J.coperta?.brina ?? 0; { const N = J.coperta, dura = N ? Math.max(0.55 * N.bagnato, 0.85 * N.brina) : 0; if (dura > 0.01) this.molle.value.multiplyScalar(1 - dura) } // fradicia pesa, gelata è rigida: la giacca non molleggia più
     { const N = J.coperta, n = J.neve?.[0] ?? 0, g = J.neve?.[1] ?? 0; this.neve.value.set(n, g); if (N) { this.neveB.value.fromArray(N.busto); this.neveC.value.fromArray(N.cosce); this.neveG.value.set(N.alta / this.scala, N.farina) } else { this.neveB.value.setScalar(n); this.neveC.value.setScalar(n); this.neveG.value.set(0.42, 0.5) } }
     const qT = Q().setFromEuler(J.testa)
     this.osso('Neck', qS.clone().slerp(qT, 0.5)); this.osso('Head', qT)
