@@ -103,9 +103,12 @@ export class AutobusVero {
     const u = { uAcceso: { value: new THREE.Vector4(0, 0, 0, 0) }, uFrena: { value: 0 } }, R = new THREE.Group(), m = materia(u), v = cristallo(); R.name = 'autobus-vero'
     // da vicino il pezzo intero, da lontano quello con pochi triangoli: li cambia la distanza dalla camera
     const due = (nome, tinte, ombra, mat) => { const fai = (n) => { const o = new THREE.Mesh(forma(E, n, false, tinte), mat); o.name = n; o.castShadow = ombra; o.receiveShadow = true; return o }; if (!E.pezzi[nome + '_lontano']) return fai(nome); const L = new THREE.LOD(); L.name = nome; L.addLevel(fai(nome), 0); L.addLevel(fai(nome + '_lontano'), nome === 'corpo' ? 45 : 30, 0.06); return L }
+    // prima la sola profondità di scocca e interni, un pelo più in là: ogni punto si colora una volta sola invece di quattro o cinque. L'immagine è la stessa, a bordo costa metà
+    const cieco = new THREE.MeshBasicMaterial({ colorWrite: false, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 }); cieco.userData.insieme = [0, 0]
+    const prima = (o) => { const vicino = o.isLOD ? o.levels[0].object : o, q = new THREE.Mesh(vicino.geometry, cieco); q.name = vicino.name + '-fondo'; q.renderOrder = -9; q.userData.senzaPiede = true; vicino.add(q); return o }
     const md = materia(u, true), pezzo = (nome, padre, tinte, ombra = true, mat = m) => { const o = due(nome, tinte, ombra, mat); padre.add(o); const gv = forma(E, nome, true); if (gv) { const w = new THREE.Mesh(gv, v); w.name = nome + '-vetro'; w.renderOrder = 2; w.receiveShadow = true; padre.add(w) } return o }
-    pezzo('corpo', R); await respiro(); pezzo('dentro', R, {}, false, md); await respiro(); R.add(cartelli(u)); await respiro()
-    this.ante = [0, 1, 2, 3].map((i) => { const p = new THREE.Group(), [x, y, z] = E.pezzi['anta' + i].dove; p.position.set(x, y, z); p.name = 'perno-anta' + i; R.add(p); pezzo('anta' + i, p); return { p, s: i % 2 ? -1 : 1, x, z, l: PORTE[i >> 1].l } })
+    prima(pezzo('corpo', R)); await respiro(); prima(pezzo('dentro', R, {}, false, md)); await respiro(); R.add(cartelli(u)); await respiro()
+    this.ante = [0, 1, 2, 3].map((i) => { const p = new THREE.Group(), [x, y, z] = E.pezzi['anta' + i].dove; p.position.set(x, y, z); p.name = 'perno-anta' + i; R.add(p); prima(pezzo('anta' + i, p)); return { p, s: i % 2 ? -1 : 1, x, z, l: PORTE[i >> 1].l } })
     this.ruote = this.modello.assi.flatMap(([y, z], a) => [1, -1].map((s) => { const p = new THREE.Group(), q = new THREE.Group(); p.position.set(s * (a ? 1.055 : 1.035), y, z); if (s < 0) q.rotation.y = Math.PI; const o = due(a ? 'ruota_dietro' : 'ruota_davanti', {}, true, m); q.add(o); p.add(q); R.add(p); return { p, o, s, davanti: !a } }))
     await respiro()
     // sci e bastoncini nella gerla
