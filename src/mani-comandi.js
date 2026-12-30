@@ -10,7 +10,7 @@ const R = Math.PI / 180, lim = (v, a, b) => Math.min(b, Math.max(a, v))
 export const guanti = (spec) => (spec.capi.some((c) => c.n.startsWith('guant')) ? 0.0025 : 0)
 const croce = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], per = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], norma = (v) => { const l = Math.hypot(...v) || 1; return v.map((x) => x / l) }
 /** Dal polso al centro del tubo: lungo le dita e in fuori dal palmo, in metri veri. Trovati a numeri sulla mano cucita (prove/gente-ferma.mjs). */
-export const PRESA = { lungo: 0.075, fuori: 0.034, dita: 0.36, pollice: 0.62, sbieco: -0.15 }
+export const PRESA = { lungo: 0.075, fuori: 0.034, dita: 0.47, pollice: 0.62, sbieco: -0.15 }
 /** p: centro del tubo; N verso chi tiene; F dalla parte del dorso; tutti e due di traverso al tubo. f0…f1: quanto la mano può rotolare attorno, in radianti. */
 function afferra(P, lato, p, N, F, [f0, f1], polo) {
   const k = P.scala, l = PRESA.lungo / k, h = (PRESA.fuori + (P.guanti ?? 0)) / k /* P.guanti: quanto è spesso il guanto, in metri */, m = P.M[lato], w = m.mano * 3, e = m.avambraccio * 3; let fi = (f0 + f1) / 2, sc = [0, 0, 0], Z, D, v
@@ -20,7 +20,7 @@ function afferra(P, lato, p, N, F, [f0, f1], polo) {
     if (n < 5) { fi += (lim(Math.atan2(per(g, F), per(g, N)), f0, f1) - fi) * 0.8; for (let i = 0; i < 3; i++) sc[i] = lim(sc[i] + (v[i] - P.P[w + i]) * 0.8, -0.12, 0.12) } // il busto pieno sposta la mano in avanti (_davanti): qui la mano ha un posto solo
   }
   const T = croce(Z, D).map((q) => q * (lato === 'L' ? 1 : -1) * PRESA.sbieco)
-  P.palmo(lato, -Z[0] + T[0], -Z[1] + T[1], -Z[2] + T[2], -D[0], -D[1], -D[2]); P.dita(lato, PRESA.dita - (P.guanti ? 0.08 : 0), PRESA.pollice)
+  P.palmo(lato, -Z[0] + T[0], -Z[1] + T[1], -Z[2] + T[2], -D[0], -D[1], -D[2]); P.dita(lato, PRESA.dita - (P.guanti ? 0.19 : 0), PRESA.pollice)
   return Math.hypot(v[0] - P.P[w], v[1] - P.P[w + 1], v[2] - P.P[w + 2]) * k
 }
 export function sulVolante(P, lato, W, ang, porta = (q) => q, polo = null) {
