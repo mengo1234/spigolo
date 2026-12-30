@@ -31,7 +31,7 @@ export class Stacco {
     if (d.v > 0.6) return false
     if (this.verso < 0) for (const i of [1, 0]) { const [a, b] = this.passi[i], q = this.soste?.[i] ?? (a + b) / 2, g = this.gratta ??= [0, 0]; if (this.u <= q && this.u > (this.soste ? q - 0.08 : a) && g[i] < GRATTA.dura && (g[i] > 0 || (this.suole?.[i] ?? 0) > GRATTA.da)) { g[i] = Math.min(GRATTA.dura, g[i] + dt); return false } }
     if (this.verso < 0 && this.sosta?.(dt)) return false // sulla tavola: il tacco battuto e la pedana pulita con la mano (sgancio.js)
-    const prima = this.u; this.u = Math.min(1, Math.max(0, this.u + this.verso * dt / this.dura))
+    const prima = this.u; this.u = Math.min(1, Math.max(0, this.u + this.verso * dt * (this.ritmo?.(dt) ?? 1) / this.dura))
     for (const [i, [a, b]] of this.passi.entries()) { const q = this.verso > 0 ? a + 0.02 : a + 0.05; if ((prima - q) * (this.u - q) < 0) this.colpi.push(i) }
     return this.verso > 0 ? this.u >= 1 : this.u <= 0
   }

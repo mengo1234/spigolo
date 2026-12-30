@@ -91,7 +91,7 @@ export class PeloNuovo {
     e.needsUpdate = true }
   *semina() {
     const c = this.come, m = c.corta ?? 1; if (this.M) { const B = yield* seminaBarba(this.pelle, c.barba, { seme: c.seme ?? 0, corta: m }); if (B.length) { const s = this.segni, lungo = this.M.lungo.mento * m > 30; this.metti('barba', mescolaDado(B), c.grigi ?? 0, lungo ? (p) => .45 * S(s.sotto - .004, s.sotto - .06, p[1]) : null, this.M.lungo.mento * m > 12 || this.M.lungo.baffo > 10); yield } }
-    if (c.cigli) { const a = this.arco; const B = yield* seminaCigli(this.pelle, a.arco, a.da, { seme: c.seme ?? 0, folte: c.cigli.folte, lunghe: c.cigli.lunghe, disordine: c.cigli.disordine }); if (B.length) this.metti('ciglio', mescolaDado(B), c.grigi ?? 0, null, false) }
+    if (c.cigli) { const a = this.arco; const B = yield* seminaCigli(this.pelle, a.arco, a.da, { seme: c.seme ?? 0, folte: c.cigli.folte, lunghe: c.cigli.lunghe, disordine: c.cigli.disordine, coda: c.cigli.coda }); if (B.length) this.metti('ciglio', mescolaDado(B), c.grigi ?? 0, null, false) }
   }
   metti(nome, B, grigi, collo, scura) {
     const { g, idx } = maglia(B, grigi, collo), U = this.U, n = this.mosse.n, q = this.mosse.quante; g.setIndex(idx[0]); const m = new THREE.SkinnedMesh(g, materiale(nome, this.T.J, U, n, q, this.luci, this.come.cigli?.chiare)); m.name = nome; m.frustumCulled = false; m.receiveShadow = true; m.castShadow = scura; if (scura) m.customDepthMaterial = ombra({ ...U, uLargo: { value: 6.5 } }, n, q); m.userData.idx = idx; m.userData.finito = true; m.userData.nodi = B[0].p.length; m.userData.pelo = true; m.userData.passi = idx.map((x) => x.count / Math.ceil(B.length * [1, .42, .13][idx.indexOf(x)]))

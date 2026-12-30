@@ -2,8 +2,8 @@
 import * as T from 'three'
 T.TextureLoader.prototype.loadAsync = async () => { const t = new T.Texture(); t.image = { width: 8, height: 8 }; return t }
 await import('./giocatore-nodo.mjs')
-const { Sciatore, posaIdeale } = await import('../src/sciatore.js'), { TuLeggero } = await import('../src/tu-leggero.js'), { elenchi } = await import('../src/tu-elenchi.js'), { fasceDi } = await import('../src/ordine-triangoli.js')
-const tu = new Sciatore('tu'); await tu.pronto; tu.applica({ ...posaIdeale(0), rotta: 0 }); tu.gruppo.updateMatrixWorld(true); const L = new TuLeggero(tu, elenchi); let m; while ((m = L.cerca())) await L.prepara(m); L.cerca()
+const { Sciatore, posaIdeale } = await import('../src/sciatore.js'), { VisoBomba } = await import('../src/viso-bomba.js'), { TuLeggero } = await import('../src/tu-leggero.js'), { elenchi } = await import('../src/tu-elenchi.js'), { fasceDi } = await import('../src/ordine-triangoli.js')
+const tu = new Sciatore('tu'); await tu.pronto; await VisoBomba.nasce(tu); tu.applica({ ...posaIdeale(0), rotta: 0 }); tu.gruppo.updateMatrixWorld(true); const L = new TuLeggero(tu, elenchi); let m; while ((m = L.cerca())) await L.prepara(m); L.cerca()
 const POSE = { diritto: { piega: 5, bustoAvanti: 0 }, scia: { piega: 45, bustoAvanti: 25 }, rannicchiato: { piega: 105, bustoAvanti: 60 }, curva: { piega: 60, bustoAvanti: 30, spigolo: 45, inclina: 35 } }, C = 0.02, a = new T.Vector3(), t = new T.Triangle(), q = new T.Vector3(); let male = 0, storti = 0
 for (const o of L.pezzi.filter((o) => o.isSkinnedMesh && (o.userData.tuta || o.name === 'scaldacollo' || o.userData.zaino))) for (const [nome, posa] of Object.entries(POSE)) {
   tu.applica({ ...posaIdeale(0), rotta: 0, ...posa }); tu.gruppo.updateMatrixWorld(true); o.skeleton.update(); const g = o.geometry, f = fasceDi(g), n = g.attributes.position.count, P = new Float32Array(n * 3); for (let i = 0; i < n; i++) o.getVertexPosition(i, a).toArray(P, i * 3)

@@ -1,0 +1,12 @@
+/* Le parole di chi parla in giro (src/fumetto.js). Stesso carattere e stesso alone dei dialoghi: nessun riquadro, nessun bordo, nessuna coda. Sopra la testa, con una tacca sottile verso chi parla. */
+#detti { position: absolute; inset: 0; overflow: hidden; pointer-events: none; contain: strict }
+body:is(.dialogo, .cartina, .inPausa, .sipario) #detti { visibility: hidden }
+.detto { --tono: rgba(255, 255, 255, .78); position: absolute; left: 0; top: 0; width: max-content; max-width: min(100vw - 24px, 17em); margin: 0; color: #fff; font: 600 16px/1.17 "Barlow Condensed", "Arial Narrow", sans-serif; letter-spacing: .012em; text-align: center; text-wrap: balance; text-shadow: 0 0 1px rgba(5, 8, 13, .9), 0 1px 2px rgba(5, 8, 13, .95), 0 0 5px rgba(5, 8, 13, .8), 0 0 11px rgba(5, 8, 13, .6); opacity: 0; transition: opacity .2s ease-out; will-change: transform, opacity }
+.detto.su { opacity: var(--vede, 1) }
+.detto.amico { --tono: var(--s-bene) } .detto.contro { --tono: var(--s-rosso) } .detto.legge { --tono: #7fb0ff }
+.detto::before { content: ""; position: absolute; z-index: -1; inset: -1em -2em -1.1em; background: radial-gradient(closest-side, rgba(8, 11, 16, .5), rgba(8, 11, 16, .47) 35%, rgba(8, 11, 16, .37) 53%, rgba(8, 11, 16, .23) 69%, rgba(8, 11, 16, .1) 84%, rgba(8, 11, 16, .03) 94%, transparent) }
+.detto b { display: block; font-weight: 700; font-size: .78em; line-height: 1.25; letter-spacing: .05em; color: var(--tono) }
+.detto i { font-style: normal; opacity: 0; transition: opacity .13s linear } .detto i.si { opacity: 1 }
+.detto u { position: absolute; left: calc(50% + var(--verso, 0px)); width: 2px; height: .62em; margin-left: -1px; border-radius: 1px; text-decoration: none; background: linear-gradient(var(--tono), transparent); box-shadow: 0 0 3px rgba(0, 0, 0, .5) }
+.detto[data-lato=su] u { top: calc(100% + .1em) } .detto[data-lato=giu] u { bottom: calc(100% + .1em); rotate: 180deg }
+.detto:is([data-lato=dx], [data-lato=sx]) u { top: .12em; bottom: .12em; height: auto; background: var(--tono) } .detto[data-lato=dx] u { left: -.42em } .detto[data-lato=sx] u { left: auto; right: -.42em }

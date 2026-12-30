@@ -4,7 +4,7 @@
 import * as THREE from 'three'
 import '../src/scena.js'
 import { luceStudio } from '/prove/luce-studio.js'
-import { modello, riempi, morsicato } from '../src/cibi.js'
+import { modello, riempi, morsicato, stato } from '../src/cibi.js'
 import { crauti, porcellana, senape, wurstel } from '../src/piatto-vicino.js'
 import { impasto } from '../src/boccone-tavola.js'
 const r = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), antialias: true, preserveDrawingBuffer: true }); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.toneMapping = THREE.CustomToneMapping; r.toneMappingExposure = 0.76
@@ -17,7 +17,7 @@ const G = new THREE.Group(); s.add(G)
 const terrazza = () => { const g = new THREE.Group(), m = (ru) => new THREE.MeshStandardMaterial({ vertexColors: true, roughness: ru }), lu = m(0.3), op = m(0.75), u = (q, k) => { const o = new THREE.Mesh(q, k); o.castShadow = o.receiveShadow = true; g.add(o) }
   u(porcellana(), lu); u(impasto('tagliato'), op); u(impasto('intero'), op); u(wurstel().rotateY(0.5).translate(0.022, 0.0205, -0.040), lu); for (const q of crauti()) u(q.translate(-0.050, 0.0058, -0.046), op); u(senape().translate(0.076, 0.0058, -0.012), lu); return g }
 /** L: [nome, x, z, quanto mangiato, variante]. Torna triangoli e disegni. */
-window.metti = (L) => { G.clear(); let tri = 0, d = 0; for (const [id, x = 0, z = 0, k = 0, v] of L) { const g = id === 'terrazza' ? terrazza() : modello(id, v); if (g.userData.tagli) morsicato(g, k); else riempi(g, 1 - k); g.position.set(x, id === 'fetta' ? 0.008 : 0, z); if (id === 'boccone' || id === 'forchetta') g.position.y = 0.012; G.add(g) } G.updateMatrixWorld(true)
+window.metti = (L) => { G.clear(); let tri = 0, d = 0; for (const [id, x = 0, z = 0, k = 0, v] of L) { const g = id === 'terrazza' ? terrazza() : modello(id, v); if (g.userData.resti) stato(g, k >= 1 ? 'avanzi' : k > 0.8 ? 'quasi' : k > 0.4 ? 'meta' : 'intero'); else if (g.userData.tagli) morsicato(g, k); else riempi(g, 1 - k); g.position.set(x, id === 'fetta' ? 0.008 : 0, z); if (id === 'boccone' || id === 'forchetta') g.position.y = 0.012; G.add(g) } G.updateMatrixWorld(true)
   G.traverse((o) => { if (o.isMesh && o.visible) { tri += (o.geometry.index?.count ?? o.geometry.attributes.position.count) / 3; d++ } }); const q = new THREE.Box3().setFromObject(G).getCenter(new THREE.Vector3()); return { tri: Math.round(tri), disegni: d, centro: q.toArray() } }
 /** quanto: metri dall'occhio al centro; su e giro in gradi. */
 window.scatta = (m, quanto, su, giro, campo) => { r.setSize(innerWidth, innerHeight, false); c.aspect = innerWidth / innerHeight; c.fov = campo; c.updateProjectionMatrix(); const a = su * Math.PI / 180, b = giro * Math.PI / 180; c.position.set(m[0] + quanto * Math.cos(a) * Math.sin(b), m[1] + quanto * Math.sin(a), m[2] + quanto * Math.cos(a) * Math.cos(b)); c.lookAt(...m); c.updateMatrixWorld(); r.render(s, c); r.render(s, c); return r.domElement.toDataURL('image/jpeg', 0.92).split(',')[1] }
