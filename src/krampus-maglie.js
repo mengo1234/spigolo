@@ -11,29 +11,43 @@ const DENTRO = [2, 3.5, 7, 13, 1e9], BUIO = 24
 /** Quale copia fa l'ombra: quella che sbaglia di un centimetro, che sotto il sole basso non si distingue. */
 const OMBRA = 3
 
+/** Prima la forma, poi il colore: ogni parte si disegna una volta senza colore, che non costa quasi niente, e poi si colora solo quello che si vede davvero, dal più vicino in là. L'immagine è la stessa.
+ *  `su`: acceso; `sempre`: solo per le prove, anche se la parte ha addosso un altro materiale. */
+export const FORME = { su: true, sempre: false }
+const PRIMA = -5, POI = -4 // dopo il cielo (−10), prima di tutto il resto: anche la neve che sta dietro le case non si colora
+const sagoma = new THREE.MeshBasicMaterial({ colorWrite: false, fog: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 2 }) // un pelo più in là: la forma vera ci passa sempre davanti
+sagoma.name = 'krampus-sagoma'; sagoma.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float strato;').replace('#include <project_vertex>', '#include <project_vertex>\nif(strato>7.5&&strato<8.5) gl_Position=vec4(2.,2.,2.,1.);') } // i teli si muovono al vento: quelli no
+/** La sagoma di una maglia: stessa geometria, sempre quella di adesso. Se la maglia cambia materiale (stanze aperte da un botto, cose bruciate) si fa da parte. */
+function forma(m) {
+  const o = new THREE.Mesh(m.geometry, sagoma), suo = m.material; o.name = 'sagoma'; o.position.copy(m.position); o.quaternion.copy(m.quaternion); o.scale.copy(m.scale); o.renderOrder = PRIMA; o.castShadow = o.receiveShadow = false; o.raycast = () => {}; o.userData = { breccia: true, senzaUrto: true, fino: true, mio: true, sagoma: true }
+  Object.defineProperty(o, 'geometry', { get: () => m.geometry, set() {} }); Object.defineProperty(o, 'visible', { get: () => FORME.su && m.visible && (m.material === suo || FORME.sempre), set() {} }); return o
+}
+const piena = (m) => m.userData.tipo === 'muratura' && !m.material.transparent
+
 /** Monta le parti di un pezzo e torna { passo(a, b, chiuso) }: la chiama il villaggio con dove si è, nelle coordinate del pezzo. */
 export function* snellisci(R) {
-  const L = [], gruppi = []
+  const L = [], gruppi = [], sagome = []
   const geo = (g, { T, V, box: b }) => { const h = new THREE.BufferGeometry(); for (const a in g.attributes) h.setAttribute(a, g.attributes[a]); h.setIndex(new THREE.BufferAttribute(T, 1)); h.setDrawRange(...V[0]); h.boundingBox = new THREE.Box3(new THREE.Vector3(b[0], b[1], b[2]), new THREE.Vector3(b[3], b[4], b[5])); h.boundingSphere = h.boundingBox.getBoundingSphere(new THREE.Sphere()); return h }
   const ombra = (m, h, V, i) => { m.onBeforeShadow = () => h.setDrawRange(...V[i(true)]); m.onAfterShadow = () => h.setDrawRange(...V[i(false)]) }
   for (const o of [...R.children]) {
     const { parti, lontana } = o.userData; if (!parti) continue; delete o.userData.parti; delete o.userData.lontana; const g = o.geometry, minuzia = o.userData.gruppo === 1, G = { L: [], m: null }
     for (const [n, q] of parti.entries()) {
       const m = n ? o.clone() : o, h = geo(g, q), V = q.V; m.geometry = h; h.userData = { ...g.userData, vero: V[0][1] } /* chi cammina o sfonda sente solo la forma vera */; if (n) { m.userData = o.userData; R.add(m) }
-      const s = { m, h, V, i: 0, minuzia, dentro: q.dentro, B: [q.box[0], q.box[2], q.box[3], q.box[5]] }; if (q.dentro) m.castShadow = false; if (m.castShadow) ombra(m, h, V, (o) => (!o ? s.i : m.children.length ? 0 : Math.min(V.length - 1, Math.max(OMBRA, s.i + 1)))); L.push(s); if (!q.dentro) G.L.push(s)
+      const s = { m, h, V, i: 0, minuzia, dentro: q.dentro, B: [q.box[0], q.box[2], q.box[3], q.box[5]] }; if (q.dentro) m.castShadow = false; if (m.castShadow) ombra(m, h, V, (o) => (!o ? s.i : m.children.length ? 0 : Math.min(V.length - 1, Math.max(OMBRA, s.i + 1)))); L.push(s); if (!q.dentro) G.L.push(s); if (!minuzia && piena(m)) sagome.push(forma(m))
     }
-    if (lontana) { const m = o.clone(), h = geo(g, lontana), V = lontana.V; m.geometry = h; m.userData = { breccia: true, senzaUrto: true }; m.visible = false; G.m = m; G.V = V; G.h = h; G.i = 0; if (m.castShadow) ombra(m, h, V, (o) => (o ? Math.min(V.length - 1, G.i + 1) : G.i)); R.add(m); gruppi.push(G) } yield
+    if (lontana) { const m = o.clone(), h = geo(g, lontana), V = lontana.V; if (piena(o)) sagome.push(forma(m)); m.geometry = h; m.userData = { breccia: true, senzaUrto: true }; m.visible = false; G.m = m; G.V = V; G.h = h; G.i = 0; if (m.castShadow) ombra(m, h, V, (o) => (o ? Math.min(V.length - 1, G.i + 1) : G.i)); R.add(m); gruppi.push(G) } yield
   }
+  for (const o of sagome) R.add(o)
   return {
     /** Quanto dista (a, b), nelle coordinate del pezzo, dal riquadro. */
     lontano: (s, a, b) => Math.hypot(Math.max(s.B[0] - a, 0, a - s.B[2]), Math.max(s.B[1] - b, 0, b - s.B[3])),
     /** `chiuso`: chi guarda sta dentro un'altra casa e di qui vede solo quello che passa dalla porta. */
     passo(a, b, chiuso = false) {
       for (const s of L) {
-        const d = this.lontano(s, a, b), D = s.dentro ? DENTRO : DA; if (s.minuzia) s.m.visible = !chiuso && d < (s.dentro ? 6 : MINUZIE) + (s.m.visible ? 1 : 0); else s.m.visible = !s.dentro || (!chiuso && d < BUIO + (s.m.visible ? 2 : 0)); if (!s.m.visible) continue
+        const d = this.lontano(s, a, b), D = s.dentro ? DENTRO : DA; if (s.minuzia) s.m.visible = !chiuso && d < (s.dentro ? 6 : MINUZIE) + (s.m.visible ? 1 : 0); else s.m.visible = !s.dentro || (!chiuso && d < BUIO + (s.m.visible ? 2 : 0)); s.d = d; s.m.renderOrder = FORME.su ? POI + Math.min(d, 900) / 1000 : 0; if (!s.m.visible) continue
         let i = 0; for (let j = 0; j < D.length; j++) if (d > D[j] - (s.i > j ? 1 + j : 0)) i = j + 1; if (chiuso) i = Math.max(i, d > 11 ? 4 : 3); i = s.m.children.length ? 0 /* aperta da un botto (breccia.js attacca qui i bordi del buco): le copie leggere il buco non ce l'hanno */ : Math.min(i, s.V.length - 1); if (i !== s.i) { s.i = i; s.h.setDrawRange(...s.V[i]) }
       }
-      for (const G of gruppi) { let i = 9; for (const s of G.L) if (s.i < i) i = s.i; const insieme = i >= INTERA; if (insieme && i - INTERA !== G.i) { G.i = i - INTERA; G.h.setDrawRange(...G.V[G.i]) } G.m.visible = insieme; if (insieme) for (const s of G.L) s.m.visible = false }
+      for (const G of gruppi) { let i = 9; let d = 900; for (const s of G.L) { if (s.i < i) i = s.i; if (s.d < d) d = s.d } G.m.renderOrder = FORME.su ? POI + d / 1000 : 0; const insieme = i >= INTERA; if (insieme && i - INTERA !== G.i) { G.i = i - INTERA; G.h.setDrawRange(...G.V[G.i]) } G.m.visible = insieme; if (insieme) for (const s of G.L) s.m.visible = false }
     },
     conto: () => L.filter((s) => !s.minuzia).map((s) => s.V.map((v) => v[1] / 3)), pezzi: L, gruppi,
   }
