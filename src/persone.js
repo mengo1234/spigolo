@@ -228,6 +228,8 @@ export class Persone {
     if (this.sfuse.M.mobili?.pronti(this.sfuse.svegli) ?? true) this.sfuse.passo(dt, cp); this.schizzi.passo(dt); this.fumo.passo(dt)
   }
   chiedi(p, l) { for (const L of [this.coda, this.fette]) for (const q of L) if (q.p === p && q.l === l) return; this.coda.push({ p, l, g: null }) }
+  /** Vero se qualcuno a pochi passi, davanti, aspetta ancora il corpo: il sipario resta giù un altro momento, mai oltre il suo tempo (main.js). */
+  senzaCorpo(entro = 25) { for (const L of [this.coda, this.fette]) for (const { p, l } of L) if (l && p.davanti && p.dist < entro && !p.maglie[0] && !p.maglie[1]) return true; return false }
   /** Mette in lavoro il prossimo della coda: un intero alla volta, e fino a IN_VOLO medi. Falso se non c'è altro da cominciare. */
   prossimo() {
     while (this.coda.length) {

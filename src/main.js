@@ -534,7 +534,7 @@ function ciclo(t) {
   if (!ritmo.tocca(t, !!scena && !scena.macchina.telefono && !posa.attiva, scena?.crono.ms, !!scena && scena.macchina.telefono && !posa.attiva)) return
   if (sipario) { // prima la scheda grafica si prepara a gioco fermo, poi il gioco parte e dopo qualche fotogramma si apre
     const via = document.body.dataset.schermo !== 'sci', banco = !apriSipario || !S?.giro || preparaVivi(S, azioni, scena, io) /* il banco del primo rifugio nasceva davanti agli occhi */, pronta = banco && scena?.guardia.libera 
-    if (apriSipario && (via || !--sipario || (sipario < 236 && pronta))) { apriSipario(); apriSipario = null; sipario = 90 } else if (!apriSipario && (via || !--sipario || (sipario < 84 && pronta))) { sipario = 0; document.body.classList.remove('sipario'); setTimeout(segno, 20000) }
+    if (apriSipario && (via || !--sipario || (sipario < 236 && pronta))) { apriSipario(); apriSipario = null; sipario = 90 } else if (!apriSipario && (via || !--sipario || (sipario < 84 && pronta && !scena.ap?.persone?.senzaCorpo()))) { sipario = 0; document.body.classList.remove('sipario'); setTimeout(segno, 20000) }
   }
   fps.passo(t); turno.passo(performance.now(), occupato())
   const vero = limita((t - prima) / 1000, 0.001, 0.1); lento += ((S?.leva && S.fase === 'scia' ? trick.lento : 1) - lento) * (1 - Math.exp(-vero / 0.07)); const dt = vero * (S?.giro ? Math.min(lento, S.R.extra.azione.tempo) : lento); prima = t // mirando il tempo va un po' più piano
