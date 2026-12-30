@@ -45,3 +45,10 @@ Fabio ha dato 5 alle donne cucite: parrucche. Rifatte da vicino con la tecnica d
 - **Donne da vicino** (`chioma-donna.js`, non ancora nel gioco): tolte le due gobbe ai lati della riga; bordo di capelli fini uno per uno.
 - **Foglio**: `prove/fogli/chiome-donne-sei-tagli.jpg`, sei tagli da vicino e tre cuciti, sul PC. La pagina di prova ha bisogno della nebbia (densità zero): senza, lo shader del viso non compila e le teste spariscono.
 - **Ancora da sistemare**: solco sulla riga di caschetto e ricci; coda delle bambine a denti sulla fronte; buchi sopra l'orecchio e trecce troppo aperte nelle bambine.
+
+## 30 dicembre: capelli cuciti nuovi e chioma da vicino collegata (spenta)
+- **Capelli cuciti delle donne grandi a testa scoperta** (`chioma-cucita.js`): nascono dalle stesse ciocche della chioma da vicino (`chioma-donna.js`, `T.fili`). Fondo di tre teli sfalsati: con uno solo la pelle passava fra le fibre e sulla fronte faceva i denti. In cima fondo e ciocche salgono con la cute dei visi nuovi; vicino alla riga le ciocche salgono di più, se no il fondo la copre. Fra i due c'è mezzo millimetro: dopo ogni ritocco `cute-coperta` e `chioma-sagome` insieme (le trecce a 45° stanno al 75%, la soglia).
+- **Colori**: `naturale()` in `scelta-chioma.js`; il tetto del verde sale coi biondi, se no diventano rosa. Il grigio (tinte 2 e 3) va solo nelle ciocche sottili.
+- **Ciocca libera alla tempia** (`tempie`): tolta, restava staccata e nera.
+- **Chioma da vicino** (`chiome-vicine.js`): spenta con `PROVA_C.spente = true`; spenta non carica niente. Per accenderla mancano i passaggi e il vento visti in partita e i ms. Prova: `prove/spigolo-chiome-partita.mjs` (`PARTI=foglio,passaggi,vento`; `PARTI=costo` da solo, col PC fermo e `MISURA=1`). L'unica corsa fatta si è fermata perché le persone nascono con la festa: ora le aspetta, ma non è ancora stata riprovata.
+- **Foto di studio sulla nuvola**: `linux:foto='ANGOLO=swiftshader USCITE=prove/uscite/nuvola ALTO=.32 node prove/chioma-donna.mjs chi:dirndl:131'` con `giro-nuvola.sh chiome-donne`. Il «prima» è il ramo `claude/spigolo-chiome-prima`.
