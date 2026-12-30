@@ -36,6 +36,7 @@ import { caricaPezze, caricaRifiniture, foderaGente } from './tute-dettagli.js'
 import { GRUPPI } from './rifiniture-pista.js'
 import { BORDI } from './paesaggio-misure.js'
 import { STOFFA } from './pieghe.js'
+import { stoffeStrette } from './stoffe-strette.js'
 import { GOMITO } from './gomito-gente.js'
 import { braccia, cucite } from './braccia-nude.js'
 import { GAMBA, larghezzaGamba } from './gamba-viva.js'
@@ -276,7 +277,8 @@ const prendi = (f) => fetch(DOVE + f).then((r) => { if (!r.ok) throw new Error(f
 /** Chi manda le immagini alla scheda mentre si gioca: la guardia (src/scena.js), non sul telefono. Senza, le pile salgono tutte insieme al primo disegno. */
 export const SCHEDA = { guardia: null }
 /** La stessa pila, un foglio per volta e uno per fotogramma. In un colpo solo i tessuti chiedevano alla scheda 256 MB appena arrivava la prima persona, e altri 192 restavano per sempre in memoria: qui resta solo quello che sta sulla scheda. */
-async function pilaAPassi(file, lato, srgb, G) {
+async function pilaAPassi(file, lato, srgb, G, incavo) {
+  if (incavo && typeof OffscreenCanvas !== 'undefined') { const c = new OffscreenCanvas(lato, lato), x = c.getContext('2d', { willReadFrequently: true }), blob = await Promise.all(file.map((f) => prendi(f).then((r) => r.blob()))), t = await stoffeStrette(file.length, lato, PESO.filo, G, async (k) => { const im = await createImageBitmap(blob[k], { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }); if (im.width === lato && im.height === lato) return im; x.drawImage(im, 0, 0, lato, lato); im.close(); return x.getImageData(0, 0, lato, lato).data }); if (t) return t }
   const fogli = [], t = new THREE.DataArrayTexture({ BYTES_PER_ELEMENT: 1, subarray: (a) => fogli[a / (lato * lato * 4)] }, lato, lato, file.length); t.format = THREE.RGBAFormat; t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = PESO.filo
   const c = typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(lato, lato) : Object.assign(document.createElement('canvas'), { width: lato, height: lato }), x = c.getContext('2d', { willReadFrequently: true }), gl = G.r.getContext(), blob = await Promise.all(file.map((f) => prendi(f).then((r) => r.blob())))
   for (let k = 0; k < blob.length; k++) {
@@ -289,8 +291,8 @@ async function pilaAPassi(file, lato, srgb, G) {
   }
   return t
 }
-async function pila(file, lato, srgb, vuoto) {
-  if (SCHEDA.guardia) return pilaAPassi(file, lato, srgb, SCHEDA.guardia)
+async function pila(file, lato, srgb, vuoto, incavo) {
+  if (SCHEDA.guardia) return pilaAPassi(file, lato, srgb, SCHEDA.guardia, incavo)
   const t = new THREE.DataArrayTexture(new Uint8Array(lato * lato * 4 * file.length).fill(vuoto), lato, lato, file.length); t.format = THREE.RGBAFormat; t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = PESO.filo
   const c = typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(lato, lato) : Object.assign(document.createElement('canvas'), { width: lato, height: lato }), x = c.getContext('2d', { willReadFrequently: true })
   await Promise.all(file.map((f) => prendi(f).then((r) => r.blob()).then((b) => createImageBitmap(b, { colorSpaceConversion: 'none', premultiplyAlpha: 'none' })))).then(async (im) => { for (let k = 0; k < im.length; k++) { x.drawImage(im[k], 0, 0, lato, lato); t.image.data.set(x.getImageData(0, 0, lato, lato).data, lato * lato * 4 * k); im[k].close(); await new Promise((r) => setTimeout(r)) } })
@@ -306,7 +308,7 @@ const firma = () => [PESO.tessuto, PESO.maschere, PESO.pelli].join()
 export function caricaTrame() {
   if (trameP) return trameP; const mia = chiave = firma(), alta = (k) => (PESO.tessuto > 1024 && k < GRANDI ? 'alta/' : '')
   scritteP ??= caratteri().then(() => { const c = atlante(); scrivi(comune.scritte.value, c.getContext('2d').getImageData(0, 0, c.width, c.height).data) }).catch(e => { scritteP = null; throw e })
-  const richiesta = trameP = Promise.all([scritteP, pila([...Array(12)].map((_, k) => `${alta(k)}r${k}.jpg`), PESO.tessuto, false, 128), pila([0, 1, 2, 3, 4, 5, 6, 7, 11].map((k) => `${alta(k)}c${k}.jpg`), PESO.maschere, false, 0), pila([8, 9, 12, 10].map((k) => `c${k}.jpg`), PESO.pelli, true, 180)]).then(([, ...t]) => {
+  const richiesta = trameP = Promise.all([scritteP, pila([...Array(12)].map((_, k) => `${alta(k)}r${k}.jpg`), PESO.tessuto, false, 128, true), pila([0, 1, 2, 3, 4, 5, 6, 7, 11].map((k) => `${alta(k)}c${k}.jpg`), PESO.maschere, false, 0), pila([8, 9, 12, 10].map((k) => `c${k}.jpg`), PESO.pelli, true, 180)]).then(([, ...t]) => {
     if (trameP !== richiesta || mia !== chiave) { for (const x of t) x.dispose(); return } ['rilievo', 'masch', 'pelli'].forEach((n, i) => { comune[n].value?.dispose(); comune[n].value = t[i] })
   }).catch(e => { if (trameP === richiesta) trameP = null; throw e })
   return richiesta
@@ -439,7 +441,7 @@ const COLORE = /* glsl */`
  
   int strato = int(vChi.z + .5), tipo = int(vChi.w + .5); copreVia(strato, tipo); bool muso = tipo == 18, capo = false; if (muso) tipo = 5; vec3 col = vec3(.5); gMetallo = 0.; gRuvido = .75; gOcc = 1.; gVello = 0.; gAlt = 0.; gNorm = vec3(.5, .5, 1.);
   float lont = length(vViewPosition), vic = 1. - smoothstep(5., 11., lont); vec2 mm = vUvp * 1280.;   // sui capi 1 = 1,28 m
-  if (strato < 12) gNorm = texture(rilievo, vec3(vUvp, float(strato))).xyz; gOcc = strato == 11 ? 1. : gNorm.z; if (strato < 8) { float cuci = max(smoothstep(.34, .16, gOcc), smoothstep(.72, .92, length(gNorm.xy * 2. - 1.))); gOcc = mix(gOcc, .72, cuci); gNorm.xy = mix(gNorm.xy, vec2(.5), cuci); if (vChi.x > 44.5 && vChi.x < 49.5) { gOcc = .92; gNorm = vec3(.5, .5, 1.); } else if (strato == 1) { gOcc = max(gOcc, .75); gNorm.xy = mix(gNorm.xy, vec2(.5), .45); } else if (tipo != 2 && vCav > -5.) { gOcc = mix(gOcc, 1., .5); gNorm.xy = mix(gNorm.xy, vec2(.5), .60); } else if (tipo == 15) { gOcc = mix(gOcc, 1., .85); gNorm.xy = mix(gNorm.xy, vec2(.5), .92); } } /* il piumino da vicino è cucito dalla sartoria sulla forma della giacca: della sua mappa resta poco */ /* nelle cuciture della mappa non c'è niente di cotto: niente puntini neri */
+  if (strato < 12) { gNorm = texture(rilievo, vec3(vUvp, float(strato))).xyz; if (textureSize(rilievo, 0).z > 12) { vec2 inc = texture(rilievo, vec3(vUvp, float(12 + strato / 2))).xy; gNorm.z = strato % 2 == 0 ? inc.x : inc.y; } /* la pila stretta tiene l'incavo a parte: src/stoffe-strette.js */ } gOcc = strato == 11 ? 1. : gNorm.z; if (strato < 8) { float cuci = max(smoothstep(.34, .16, gOcc), smoothstep(.72, .92, length(gNorm.xy * 2. - 1.))); gOcc = mix(gOcc, .72, cuci); gNorm.xy = mix(gNorm.xy, vec2(.5), cuci); if (vChi.x > 44.5 && vChi.x < 49.5) { gOcc = .92; gNorm = vec3(.5, .5, 1.); } else if (strato == 1) { gOcc = max(gOcc, .75); gNorm.xy = mix(gNorm.xy, vec2(.5), .45); } else if (tipo != 2 && vCav > -5.) { gOcc = mix(gOcc, 1., .5); gNorm.xy = mix(gNorm.xy, vec2(.5), .60); } else if (tipo == 15) { gOcc = mix(gOcc, 1., .85); gNorm.xy = mix(gNorm.xy, vec2(.5), .92); } } /* il piumino da vicino è cucito dalla sartoria sulla forma della giacca: della sua mappa resta poco */ /* nelle cuciture della mappa non c'è niente di cotto: niente puntini neri */
   bool bagno = strato == 3 && grezza(54.).a > .5 && vRest.y > .60; if (bagno) { gNorm = vec3(.5, .5, 1.); gOcc = 1.; } // i pantaloncini da bagno non hanno le cuciture dei calzoni
   gStoffa = 0.; bool telo = vChi.x > 44.5 && vChi.x < 46.5, sarto = vCav > -5. && !telo;
   if (!gl_FrontFacing && sarto && vCav < 1.05 && strato < 3 && abs(vRest.x) > .13 && abs(vRest.x) < .52 && vRest.y < 1.45 && vRest.y > .97) discard; // a gomito chiuso o ascella tirata un lembo della manica si rovescia: il rovescio non si deve vedere. Sotto le maniche è il dentro della giacca: senza, ci si vedeva attraverso
