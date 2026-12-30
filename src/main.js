@@ -70,6 +70,7 @@ import { Turno } from './turno.js'
 import { pulisci } from './pulito.js' // lo schermo pulito: per ultimo
 import './menu.css' // per ultimo: cartina, pausa e obiettivi, un disegno solo
 import './caricamento.css'
+import './fumetto.css'
 import './copertina.css'
 
 const $ = (id) => document.getElementById(id)
