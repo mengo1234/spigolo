@@ -47,8 +47,9 @@ export function pezzo(fila, id, livello = 1) {
 export class NegozioMerce {
   constructor(casa) { this.casa = casa; this.G = new THREE.Group(); this.G.name = 'Merce del negozio'; this.G.position.set(POSTO.x, POSTO.y, POSTO.z); this.G.rotation.y = POSTO.giro; this.G.visible = false; casa.add(this.G); this.pezzi = new Map(); this.giro = 0 }
   chiave(fila, id) { return fila + ':' + id }
-  distanza(d) {
-    this.G.visible = d < SPARISCE && this.pezzi.size > 0
+  /** dietro: chi guarda sta dietro la casa, da lì le vetrine non si vedono. */
+  distanza(d, dietro = false) {
+    this.G.visible = d < SPARISCE && !dietro && this.pezzi.size > 0
     if (d < VICINO && !this.lavoro && !this.finita) this.lavoro = this.riempi().catch((e) => { console.warn('[negozio]', e); this.finita = true }).finally(() => { this.lavoro = null })
     if (d < SPARISCE) NEGOZIO.merce = this; else if (d > LONTANO && this.pezzi.size) this.svuota()
   }

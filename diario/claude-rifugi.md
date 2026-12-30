@@ -191,3 +191,10 @@ Chiesto dall'utente: l'entrata in paese deve essere come quella vera, col negozi
 - La regia li ha visti sul foglio: 8. Resta un difetto piccolo: da 50 cm il bordo della neve sui massi è spezzettato.
 - Il negozio di sci nuovo (stanza e facciata) NON è qui: resta sul ramo `claude/spigolo-stubn-viva`.
 - Negozio «Lamina» (76d0e42d): righe piccole dell’insegna dipinte e leggibili, parete dei guanti illuminata, merce 57 su 57. Visto nello studio (Linux), non in partita. Foglio: `prove/uscite/negozio-finale.jpg`. Aspetta il voto della regia per main.
+
+### 30 dicembre: peso degli interni (visto nello studio, NON in partita)
+- Le tre stanze vere (`negozio`, `stubn-0`, `stubn-1`) erano una maglia sola, sempre intera. Ora hanno quattro gradini e il negozio è in otto riquadri: `montaStanza` in `src/stubn-viva.js` prende quello il cui errore sta sotto a 0,6 punti dello schermo; col mirino torna quello da vicino. Il primo gradino sposta meno di 0,25 mm. File da 20,1 a 11,2 MB.
+- Non hanno trame: luce e colore stanno nei punti. Gli altri rifugi hanno dietro ai vetri l'immagine comune `stanze.webp`.
+- Dopo Blender serve `node strumenti/interni-gradini.mjs <stanza>`; il gioco non legge più il file com'esce da `negozio.py` e `stubn.py`.
+- Da dietro la casa stanza e merce del negozio non si disegnano.
+- Prove: `prove/interni-peso.mjs` (quanto pesa ogni interno e ogni rifugio), `prove/interni-gradini.mjs` (prima e dopo, punto per punto).

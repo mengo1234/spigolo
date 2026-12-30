@@ -2,7 +2,7 @@
 di cui usa gli attrezzi e il finale). La merce che si compra non è qui: la appende il gioco (src/negozio-merce.js); qui ci sono solo le sue ombre e i cartellini.
 
   node  … > strumenti/negozio-merce.json            posti e prezzi, da src/negozio-reparti.js e src/progressi.js (vedi prove/negozio-merce-json.mjs)
-  FONT=<cartella coi ttf di Barlow Condensed> blender -b --python-exit-code 1 -P strumenti/negozio.py -- 2 [campioni] [vista.png]      public/interni/negozio.bin
+  FONT=<cartella coi ttf di Barlow Condensed> blender -b --python-exit-code 1 -P strumenti/negozio.py -- 2 [campioni] [vista.png]      public/interni/negozio.bin, poi node strumenti/interni-gradini.mjs negozio
 
 Assi: x a destra, y verso il fondo (la facciata è a y = 0), z in su dal piano della strada. Il pavimento sta a PIANO. Nomi e disegni sono inventati.
 """
