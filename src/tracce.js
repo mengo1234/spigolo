@@ -27,10 +27,15 @@ export class Tracce {
       float nn(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(hh(i),hh(i+vec2(1,0)),f.x),mix(hh(i+vec2(0,1)),hh(i+vec2(1,1)),f.x),f.y); }
       void main(){
         float vicino=1.-smoothstep(8.,28.,D), a=abs(T.a)*(1.-smoothstep(160.,420.,D))*mix(1.,uLontano,smoothstep(45.,130.,D)); if(T.a<0.) a*=smoothstep(26.,60.,D); a*=1.-smoothstep(38.,82.,D)*smoothstep(.02,.18,uGobbe); /* fra le gobbe la neve lontana è più semplice della scia: spunterebbe a trattini */ // forza negativa: lì la neve è scavata davvero (solchi.js), il disegno serve solo da lontano
-        vec3 c=T.rgb;
+        vec3 c=T.rgb; float bordo=abs(S.x), presso=1.-smoothstep(30.,75.,D);
+        if(presso>0. && a>.001){ // l'orlo non è tirato col righello: la neve spinta fuori si ferma a mucchietti, la fascia raschiata finisce sfrangiata
+          float lato=step(0.,S.x)*17., m=nn(vec2(S.y*2.3,lato))*.6+nn(vec2(S.y*7.1,lato+5.))*.4;
+          float via=smoothstep(.72,.98,bordo+(m-.5)*.62*S.z), orlo=smoothstep(.86,.95,bordo);
+          a*=1.-presso*max(orlo*(1.-smoothstep(.30,.62,m))*mix(.65,.9,S.z), via*S.z*.8);
+        }
         if(vicino>0.){
           c+=(nn(vec2(S.x*5.,S.y*9.))-.5)*.07*vicino;                                  // la grana dei cristalli smossi
-          c+=(nn(vec2(S.x*9.,S.y*.9))-.5)*.16*S.z*vicino;                              // le righe della raschiata
+          c+=((nn(vec2(S.x*9.,S.y*.9))-.5)*.16+(nn(vec2(S.x*31.,S.y*1.7))-.5)*.13+(nn(vec2(S.x*3.+S.y*.6,S.y*8.))-.5)*.10)*S.z*vicino;                              // le righe della raschiata
           c+=step(1.,abs(S.x))*smoothstep(.55,.85,nn(vec2(S.x*7.,S.y*6.5)))*.09*vicino; // zollette sull'orlo
         }
         c=mix(c,vec3(.5+(dot(c,vec3(.3333))-.5)*.65),smoothstep(0.,.5,uFresca.z)); // mentre nevica la luce arriva da tutto il cielo: niente ombre azzurre nel solco

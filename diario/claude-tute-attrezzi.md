@@ -1,6 +1,30 @@
 # Tute, attrezzi, divise e vestiti (ramo `claude/spigolo-tute-attrezzi`)
 
-**PRONTO PER MAIN, secondo ingresso: `acac03e8`** (il commit dopo cambia solo questo diario). Gambe e pantaloni; contiene anche il primo ingresso `9b5dde9d`. La spinta su main la fa la regia.
+**PRONTO PER MAIN, sesto ingresso: `38fe0600`** (sostituisce `be7f0bef`) (il commit dopo cambia solo questo diario). Sedere rifatto da capo, caduta con la gamba al petto, orlo della giacca; ora anche senza la puntina dell'orlo sui fianchi; contiene anche gli ingressi di prima. La spinta su main la fa la regia.
+- `PROVA=1 su-main` verde: unione con main, costruzione, gambe-pista, strati-gambe, tagli-vestiti, gamba-viva, rifiniture-pista, giacche-pista, orlo-atleta, figure-giunture, protetti-urti. A parte, sullo stesso codice unito, verdi: bastoni-corpo (13 264 pose, zero contatti), bastoni-corpo-tu, gesti-pista, cambio-presa, appoggi-pista, bastoni, caviglia-scarpone, colletto-camicia.
+- Unione a mano in `src/presa-pista.js`: l'altezza morbida del puntale della chat gente-viva (`g.vola`) sta dentro il giro dell'asta attorno al corpo. Riprovato: zero contatti, il puntale scorre al massimo 0,3 cm (resta il caso già noto di 3,6 cm al livello 1, 120 Hz).
+- Per il resto cambia un solo file del gioco: `src/accosciato.js`. Foto sul banco dei vestiti, non nel gioco vero.
+
+Note del quarto ingresso (`f574a4b6`):
+- Su main gesti-pista era rossa dopo la neve sugli attrezzi (`this.persone is not a function`): mancava `persone` negli sciatori finti delle prove. Aggiunto in figurante-pista, appoggi-pista, cambio-presa e caviglia-scarpone; il gioco non c'entra.
+- In questo quarto giro il Node completo non è stato rifatto: quello qui sotto è del terzo ingresso.
+- Giro Node completo prima degli ultimi ritocchi (sbuffi, saluto, calzoni da seduti): 618 prove, 157 rosse (erano 164). Sei erano verdi nel giro di prima: cinque (mondo-deriva-puntali, mondo-ik-puntali, mondo-profilo-leggero, mondo-rilascio-puntali, mondo-sostegno-puntali) sono rosse uguali su main senza questo lavoro; sussulto da sola è verde.
+- Foto rifatte nel gioco vero dopo l'unione, in pista e in fuoripista.
+
+## Bastoncini e scia (terzo ingresso)
+Chiesto da Fabio: piccoli difetti, bastoncini mai dentro il corpo, scia per terra e in fuoripista fatta bene. Fogli: `tute-bastoncini.jpg`, `tute-scia-neve.jpg`.
+1. **Bastoncini della gente** (`src/asta-libera.js`, `src/scansa.js`, `src/presa-pista.js`): dopo la presa l'asta gira attorno a gambe, scarponi, busto, spalla, testa e altro braccio. Su 11 984 pose (`prove/bastoni-corpo.mjs`) gli attraversamenti sono passati da circa 3500 a 5, e adesso, con 13 264 pose (da fermi 24 persone invece di 8), a **zero**. Da fermi i due pugni si incrociavano: ora i polsi restano ad almeno 28 cm lungo le spalle e il pugno non striscia sul fianco (`affianca()` in `presa-pista.js`). Pose e animazioni non toccate. La prova adesso pretende zero.
+2. **Chi gioca** (`src/presa-bastoni.js`): zero su 960 pose (`prove/bastoni-corpo-tu.mjs`); prima l'uovo in curva entrava 21 cm nella giacca.
+3. **Il puntale non striscia più**: in piega gli esperti lo tenevano 1,5 cm sotto la neve e scorreva fino a 3 metri (`prove/misura-bastoni-npc.mjs`, livello 2). Adesso, fuori dalla battuta, resta 4 cm sopra: zero. Al livello 1 resta un caso di 3,6 cm a 120 Hz, c'era già.
+4. **Scia di chi gioca** (`src/solchi.js`, `src/aperto.js`, `src/tracce.js`, `src/spruzzi.js`): via l'orlo ritagliato; neve smossa a grumi, pareti che franano, cresta fra i due sci, coda che si spegne nella neve, raccordo con le buche, raschiate della frenata con l'orlo rotto. I granelli dello spruzzo hanno 16 disegni, non uno ripetuto; lo sbuffo si scioglie seguendo la pendenza, prima il pendio lo tagliava in basso con una riga dritta (da vicino può restarne una traccia).
+5. **Bambino**: via il pezzetto di giacca fra le gambe visto da dietro a 15 m.
+6. **Seduti con le cosce al petto** (`src/accosciato.js`, foglio `tute-orlo-seduti.jpg`): il dietro dei calzoni entra sotto la giacca invece di sporgere come una coppa vuota, via le schegge ai fianchi e la piega viva all'interno coscia. Solo nel vertice, zero triangoli.
+7. **Sedere, caduta e orlo** (`src/accosciato.js`, foglio `tute-sedere.jpg`): rifatto da capo. Prima ogni punto era la media fra bacino e coscia, che schiaccia il volume, più ritocchi sopra. Ora il dietro dei calzoni ruota davvero attorno all'anca, un po' alla volta, restando alla sua distanza (`curvaAnca()`), e la luce viene dalla stessa forma. La giacca segue la stessa curva e l'orlo si raccoglie alla stessa quota per tutte le taglie: il fianco si accosta alla coscia e sale, così non pende più a punta (caduta, uovo, accosciati); via la fessura, il filo di giacca e la piega scura nella caduta. Uomo, donna, bambino, sci e tavola. Zero triangoli; quattro persone in uovo da vicino disegnate col processore, prima degli ultimi ritocchi: 1806 ms prima, 1827 dopo, cioè dentro il rumore o quasi. Sul PC di Fabio non è misurato.
+8. **Trattini neri dello zaino** (`src/zaini.js`): sul filo della sagoma la distanza dal bordo cucito andava sotto zero e il solco della cucitura esplodeva in pixel neri. Ora è fermata a zero: nel gioco vero, in curva a 5 m, da 6 a 0.
+- **Costo della scia**: da 0,030 a 0,115 ms a fotogramma sul processore di questa macchina; il canale passa da 15 960 a 26 400 triangoli, in una scena di circa 3,7 milioni. **Sul PC di Fabio non è misurato.**
+- **Restano**: La maglia media (oltre 14 m in Ultra) fa ancora qualche punta ai calzoni accosciati, visibile solo ingrandendo. Bastoncini contro i propri sci: 18 contatti su circa 31 500 pose.
+
+**Secondo ingresso, già consegnato: `acac03e8`** (il commit dopo cambia solo questo diario). Gambe e pantaloni; contiene anche il primo ingresso `9b5dde9d`. La spinta su main la fa la regia.
 - `PROVA=1 su-main` verde: unione con main eb69c6eb, costruzione, gamba-viva, gambe-pista, tagli-vestiti, giacche-pista, rifiniture-pista, colletto-camicia, orlo-atleta, strati-gambe, protetti-urti.
 - Giro Node prima di quest'ultima unione: 618 prove, 164 rosse. Le 9 che non erano già rosse nel giro precedente, controllate a parte: quattro (mondo-vestiti-famiglia, ponte-valle, prendi-posto, prossimita-parla) sono rosse uguali senza questo lavoro; tre volevano il gioco costruito e dopo la costruzione sono verdi; due (prossimita-folla, visi-disegno) rilanciate da sole sono verdi.
 - Dopo l'unione: foto rifatte in otto viste, tutto a posto.
@@ -18,7 +42,7 @@ Fogli prima/dopo: `tute-pantaloni-pose.jpg` (in piedi, conduzione, piega, salto,
 - **Da lontano**: la figura leggera ha la stessa sagoma; via le macchie di pantalone sull'orlo dei bambini oltre i 10 m.
 - **Neve dopo una caduta (per la chat acqua)**: chi gioca ce l'ha già (`neve-addosso.js`). Per gli altri: una funzione in `GANCI` (`persone-corpo.js`) e una casella libera fra 198 e 206 della riga delle ossa. Nel colore, dove `strato == 3` e `vChi.x` fra 24.5 e 29.5: ginocchia a `vRest.y` .42-.58 con `vRest.z > .02`, fondo a `vRest.y < .30`. Toppe e ghette sono lo strato 13 e hanno le stesse quote.
 - **Costo**: zero triangoli in più (7 031 384 prima e dopo, quattro sciatori vicini). Il tempo è misurato solo col disegno fatto dal processore: minimo uguale (1773 e 1777 ms), mediana fra +0,6% e +4,7%, cioè dentro il rumore. **Il millisecondo sulla scheda di Fabio non è misurato.**
-- **Restano**: qualche grinza grigia nel cavallo della tuta bianca da seduti; un puntino di giacca fra le gambe del bambino visto da dietro a 15 m. Mai visti in partita vera.
+- **Restano**: vedi il terzo ingresso.
 
 Base: `codex-corpi` 8524082. Chiesto da Fabio: gli sciatori in pista sembravano di plastica accanto al protagonista; poi più modelli di tute, pantaloni meno grezzi, la forma dello sciatore piegato, e divise, camerieri e après-ski.
 
