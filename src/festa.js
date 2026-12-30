@@ -283,7 +283,7 @@ export class Festa {
 
   /** A ogni quadro del mondo aperto: la gente vicina si muove, la musica si sente secondo la distanza. */
   passo(camera, sciatore) {
-    const ora = performance.now(), dt = Math.min(0.1, (ora - this.prima) / 1000); this.prima = ora; this.dt = dt
+    const ora = performance.now(), vero = (ora - this.prima) / 1000, dt = Math.min(0.1, vero); this.prima = ora; this.dt = dt
     const b = battito(); if (this.tace > 0) this.tace -= dt; if (attese.length) this.arrivano()
     if ((this.conta = (this.conta ?? 0) - dt) < 0) { this.conta = 1; for (const c of this.mondo.case) if (c.o && c.terra) this.mondo.mobili.aggiungi(c.o.children[0]); for (const q of this.posti) if (q.scena && q.casaPedana) this.mondo.mobili.aggiungi(q.casaPedana) } this.mondo.mobili.passo(dt, camera.position); this.mondo.brecce.passo(dt, camera.position); this.mondo.crolli.passo(dt, camera.position)
     const sera = guardaSole(this.mondo.sole, dt, this.sera ?? null); for (const q of this.posti) if (q.scena?.aloni) q.scena.aloni.visible = sera > .01 // festa.sera = 0..1 la decide da fuori
@@ -297,7 +297,7 @@ export class Festa {
         const e = camera.matrixWorld.elements, rx = e[0], rz = e[2], l = Math.hypot(q.x - camera.position.x, q.z - camera.position.z) || 1
         lato = Math.max(-1, Math.min(1, ((q.x - camera.position.x) * rx + (q.z - camera.position.z) * rz) / l)) * 0.85 * liscio(3, 14, d)
       }
-      if (!q.scena) { if (vista < VISTA && !this.monta && (q.casa.neve || this.aspetta(q, dt))) this.monta = { q, passi: monta(this, q) }; if (this.monta?.q !== q || this.monta.rotta || !this.avanza(vista, dt)) continue }
+      if (!q.scena) { if (vista < VISTA && !this.monta && (q.casa.neve || this.aspetta(q, dt))) this.monta = { q, passi: monta(this, q) }; if (this.monta?.q !== q || this.monta.rotta || !this.avanza(vista, dt, vero)) continue }
       const S = q.scena; S.G.visible = vista < VISTA; S.S.distanza?.(dc)
       if (vista < MOSSA) this.anima(q, b, dt, dc)
     }
@@ -305,9 +305,9 @@ export class Festa {
     if (this.audio?.c) { this.musica.collega(this.audio.c, this.audio.g); this.musica.suona(this.muta || this.tace > 0 ? 0 : forza, taglio, lato) }
     this.forza = forza
   }
-  /** Un po' della terrazza che si sta montando; vero quando è finita. Tutta insieme fermava il gioco 2,7 s arrivando in paese. Dietro al sipario, o nel nero di quando si entra, non la vede nessuno: lì si finisce subito. */
-  avanza(vista, dt) {
-    const D = globalThis.document, coperto = !D?.body || D.body.classList?.contains('sipario') || !!D.getElementById?.('nero')?.classList.contains('su'), { q, passi } = this.monta, stop = performance.now() + (vista < 60 ? 25 : Math.min(16, Math.max(4, 150 * dt))); this.monta.rotta = true
+  /** Un po' della terrazza che si sta montando; vero quando è finita. Tutta insieme fermava il gioco 2,7 s arrivando in paese. Dietro al sipario, o nel nero di quando si entra, non la vede nessuno: lì si finisce subito. Da vicino un quarto del fotogramma: con 25 ms fissi, a tre fotogrammi al secondo, dopo tre quarti di minuto non c'era ancora (visto sui Mac). */
+  avanza(vista, dt, vero = dt) {
+    const D = globalThis.document, coperto = !D?.body || D.body.classList?.contains('sipario') || !!D.getElementById?.('nero')?.classList.contains('su'), { q, passi } = this.monta, stop = performance.now() + (vista < 60 ? Math.min(90, Math.max(25, 250 * vero)) : Math.min(16, Math.max(4, 150 * dt))); this.monta.rotta = true
     let k = passi.next(coperto); while (!k.done && (coperto || (k.value !== 'attesa' && performance.now() < stop))) k = passi.next(coperto)
     this.monta.rotta = false; if (!k.done) return false; q.scena = k.value; this.mondo.scena.add(q.scena.G); this.monta = null; return true
   }
