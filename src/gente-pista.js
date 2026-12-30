@@ -458,7 +458,7 @@ export class AltriSciatori {
     }
     if (this.t > (this.dopoTorto ?? 0)) this.ultimoTorto = null
     for (const s of SEGUITE) s.passo(d.x, d.z)
-    for (const n of ALTRI) { n.lascia ??= (m) => this.corpi.lascia(m); if (n.vivo) this.corpi.veste(n, n.stoffa, Math.hypot(n.x - d.x, n.z - d.z), dt); else if (n.corpoVero) this.corpi.svesti(n) }
+    for (const n of ALTRI) { n.lascia ??= (m) => this.corpi.lascia(m); if (n.soloMedia) continue; if (n.vivo) this.corpi.veste(n, n.stoffa, Math.hypot(n.x - d.x, n.z - d.z), dt); else if (n.corpoVero) this.corpi.svesti(n) }
     this.corpi.conMedie(this.scena, ALTRI.size ? [...this.lista, ...ALTRI] : this.lista, dt); this.corpi.fine(); return colpito
   }
   /** Gli sei finito addosso davvero: lo dice scontro.js quando i corpi si toccano. Un torto per volta. */
