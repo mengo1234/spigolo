@@ -13,7 +13,7 @@ const GENTE_F = /* glsl */`
 precision highp sampler2DArray; uniform sampler2D tinteT; uniform sampler2DArray pelli, masch; varying vec2 vUvp; varying vec3 vRest; flat varying vec4 vChi; varying float vSopra, vLume;
 vec4 grezza(float k){ return texelFetch(tinteT, ivec2(int(k + .5), int(vChi.y + .5)), 0); }
 vec3 lin(float k){ return pow(grezza(k).rgb, vec3(2.2)); }
-void main(){ if (vSopra < 0.) discard; int tipo = int(vChi.w + .5); vec3 t = lin(vChi.x), col = t; const vec3 K = vec3(1.85, 2.9, 3.6), PELLE = vec3(.500, .223, .134); bool zuppa = grezza(53.).g > .5;
+void main(){ if (vSopra < 0.) discard; int tipo = int(vChi.w + .5); vec3 t = lin(vChi.x), col = t; const vec3 K = vec3(1.85, 3.85, 6.1), PELLE = vec3(.500, .223, .134); bool zuppa = grezza(53.).g > .5;
   if (tipo == 20) { float g = floor(vChi.x / 5. + .01), a = fract(vUvp.x * 32.), v = fract(vUvp.y * 16.); if (abs(a - .5) > .5 - .30 * v) discard; col = max(lin(g * 5.), vec3(.013)) * (zuppa && g > .5 && g < 1.5 ? .5 : .8); }
   else if (tipo == 6) { vec3 m = texture(masch, vec3(vUvp, 7.)).rgb; if (m.g * .95 + (m.r - .5) * 1.5 < .34) discard; col = t * (.35 + m.r) * (zuppa ? .5 : .9); }
   else if (tipo == 8) { vec4 v0 = grezza(55.); vec3 m = texture(masch, vec3(vUvp, 8.)).rgb; col = texture(pelli, vec3(vUvp, floor(v0.x * 4. + .5))).rgb; if (!(vUvp.x > .2 && vUvp.y > .87)) { col *= t * K; col = mix(col, lin(10.) * .8, clamp(max(m.g * v0.y, m.b * v0.z) * 1.8, 0., .9)); } }

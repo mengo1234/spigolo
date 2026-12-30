@@ -770,7 +770,7 @@ const PANTALONI = ['#171a20', '#171a20', '#1f2d4d', '#2b2f36', '#c22b2b', '#e8a4
 const CASCHI = ['#eef1f4', '#16191e', '#c02026', '#1c4f9c', '#5d646e', '#f2b90f', '#e8578a', '#12806a', '#7b2d8e', '#ff6a1a', '#8fcf2a', '#2aa7c9', '#2f3a34', '#b9c2cc']
 const LENTI = ['#ff8a1f', '#2fa8ff', '#e0457b', '#9be03a', '#c7d2dc', '#ffc21a', '#8a5cff']
 const PELLI = [[1.18, 1.2, 1.24], [1.18, 1.2, 1.24], [1.12, 1.1, 1.1], [1.25, 1.3, 1.36], [1, 0.93, 0.88], [0.78, 0.66, 0.58], [1.15, 1.17, 1.2], [0.5, 0.4, 0.34]]
-const CAPELLI = ['#3a2416', '#8a5a2b', '#1a1512', '#c9a15a', '#6e2d17', '#4a3426']
+const CAPELLI = ['#3a2416', '#8a5a2b', '#1a1512', '#b29b76', '#6e2d17', '#4a3426'], SCURI = ['#1a1512', '#241813', '#2e1d14'] // chi ha la pelle scura ha i capelli scuri
 const PELLE = new Map()
 const pelle = (k) => { let c = PELLE.get(k); if (!c) PELLE.set(k, (c = new THREE.Color().setRGB(...k))); return c }
 const scegli = (l, n) => l[Math.floor(caso(n) * l.length) % l.length]
@@ -788,7 +788,7 @@ export function vestito(i) {
   v = {
     corpo, giacca, secondo, terzo: caso(n + 31) < 0.5 ? '#f4f6f8' : '#14181f', fantasia: CORPI[corpo].piuma ? (n % 3 ? 0 : 1) : Math.floor(caso(n * 5.3 + 4) * 7), stampa: caso(n * 9.7 + 21) < 0.5, calzone: taglioCalzoni(n),
     pantaloni: scegli(PANTALONI, n * 2.9 + 1), casco: caso(n + 5) < 0.3 ? giacca : scegli(CASCHI, n * 4.1), rigaCasco: scegli(CASCHI, n * 5.7 + 2), terzoCasco: scegli(CASCHI, n * 8.9 + 4), lente: scegli(LENTI, n * 6.7), guanti: scegli(['#1b1e24', '#1b1e24', '#3c424c', '#e8ebee', giacca], n * 8.3),
-    attrezzi: sceltaGente(n, CORPI[corpo].bimbo), capelli: scegli(CAPELLI, n * 1.7 + 8), pelle: scegli(PELLI, n * 3.9 + 6), viso: donna ? 2 : scegli([0, 1, 3, 0, 1], n * 2.3), posa: Math.floor(caso(n * 11.3 + 1) * 12),
+    attrezzi: sceltaGente(n, CORPI[corpo].bimbo), capelli: scegli(scegli(PELLI, n * 3.9 + 6)[0] < .9 ? SCURI : CAPELLI, n * 1.7 + 8), pelle: scegli(PELLI, n * 3.9 + 6), viso: donna ? 2 : scegli([0, 1, 3, 0, 1], n * 2.3), posa: Math.floor(caso(n * 11.3 + 1) * 12),
   }
   VESTITI.set(i, v)
   return v

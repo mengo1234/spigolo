@@ -8,7 +8,7 @@ const M = new THREE.Matrix4(), N = new THREE.Matrix4(), LABBRA = new THREE.Vecto
 export class VisoMio {
   constructor(tu) { this.tu = tu; this.v = new Float32Array(9); this.bersagli = new Float32Array(9); this.tempo = 0; this.battito = 1.67; this.nome = null; this.t = 0; this.giu = 0; this.scopre = false }
   get pronto() { return !!this.teste }
-  monta() { const A = this.tu.atleta; if (this.teste && this.A === A || !A?.gruppo) return; this.testa = null; this.teste = conBocca(this.tu, A.tipo); this.A = A; A.bocca.value = 1 }
+  monta() { const A = this.tu.atleta; if (this.teste && this.A === A || !A?.gruppo) return; this.testa = null; this.teste = this.tu.testaMia?.teste ?? conBocca(this.tu, A.tipo); this.A = A; A.bocca.value = 1 }
   /** Quanto ci mette a tornare a posto da solo: basta chiamare passo anche dopo finisce(). */
   get fermo() { return !this.scopre && this.giu < 0.004 && !this.nome }
   /** scopre: lo scaldacollo scende sotto il mento, finché si sta a tavola. */
@@ -44,10 +44,12 @@ export class VisoMio {
       const peso = i===m.palpebre && this.scopre ? 1 : k
       this.v[i] += (W[i]-this.v[i])*peso
     }
+    this.teste.bomba?.mostraViso(this.v)
     for (const o of this.teste) for (let i=0; i<this.v.length; i++) o.morphTargetInfluences[i] = this.v[i]
     this.giu += ((this.scopre ? 1 : 0) - this.giu) * (1 - Math.exp(-dt * 6)); this.A.sciarpaGiu.value = this.giu; this.A.gola.value += (gola - this.A.gola.value) * (1 - Math.exp(-dt * 18))
   }
   labbra(v) {
+    if (this.teste?.bomba) return this.teste.bomba.labbra(v) // la testa nuova: src/viso-bomba.js
     const o = this.teste?.[0]; if (!o) return null; const B = o.skeleton.bones, i = (this.testa ??= B.findIndex((b) => b.name === 'Head'))
     M.multiplyMatrices(B[i].matrixWorld, o.skeleton.boneInverses[i]).multiply(o.bindMatrix).premultiply(N.copy(this.tu.gruppo.matrixWorld).invert()); return v.copy(LABBRA).applyMatrix4(M)
   }
