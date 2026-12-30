@@ -1,5 +1,6 @@
 // I peli minuti si costruiscono alla prima visita, sul taglio a distanza
 // di dialogo. Restano nella maglia del proprietario, con gli stessi pesi.
+import { stempioDi } from './capelli.js'
 const S = (a,b,x) => {const t=Math.max(0,Math.min(1,(x-a)/(b-a))); return t*t*(3-2*t)}
 const caso = (i,j) => {const q=Math.sin(i*37.31+j*113.57)*6735.995;return q-Math.floor(q)}
 
@@ -97,11 +98,11 @@ export function* radiciFini(N, nome, testa, seme, maglia, sullaPelle, peli, atta
     margini.set(maglia,radici)
   }
   const casco=nome==='sottoCasco', corona=nome==='corona'
-  const raccolti=nome==='raccolti'||nome==='coda'||nome==='trecce'
+  const raccolti=['raccolti','coda','codabassa','trecce','treccia'].includes(nome)
   const fronte=[], nuca=[], tempia=[]
   for(const q of radici){
     const [x,y,z]=q.p, a=Math.abs(Math.atan2(x,z-.008))*180/Math.PI
-    const d=y-attaccatura(a,corona ? .4:nome==='corti'&&seme%5===0 ? .5:.1)
+    const d=y-attaccatura(a,Math.max(.1,stempioDi(nome)))
     const r=caso(q.i,seme)
     if(z<-.033) {
       if(r<.65 && d>-.003)nuca.push(q)
@@ -154,11 +155,12 @@ export function pressioneLana(lana, a, y, lunga = false) {
   // Un fascio lungo si distende progressivamente sotto il risvolto.
   // Il punto di compressione massima rimane dentro la maglia.
   const t=lunga && lana==='berretto' ? S(bordo-.041,bordo+.008,y) : S(bordo-.022,bordo+.004,y)
-  if (lana!=='norvegese' && lana!=='colbacco') return t
+  if (lana!=='norvegese' && lana!=='colbacco' && lana!=='casco') return t
   // I paraorecchi si stringono in basso, la chioma rimane libera sulla
   // nuca e dietro ai lacci. Il colbacco scende altri due centimetri.
-  const h=lana==='norvegese' ? 1.601 : 1.580
-  const orecchio=S(h-.016,h+.002,y)*S(.76,.55,Math.abs(a-1.64))
+  // Il casco preme sui lati coi cuscini: i capelli sciolti ci passano sotto ed escono dal bordo.
+  const h=lana==='norvegese' ? 1.601 : lana==='casco' ? 1.622 : 1.580
+  const orecchio=S(h-.016,h+.002,y)*(lana==='casco' ? S(1.20,.90,Math.abs(a-1.64)) : S(.76,.55,Math.abs(a-1.64)))
   return Math.max(t,orecchio)
 }
 

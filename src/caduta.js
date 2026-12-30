@@ -69,12 +69,13 @@ const freno = (c) => 0.95 * (c.secco ?? (c.causa === 'urto' ? 5 : c.causa === 's
 /** Mentre sei a terra: scivoli, rimbalzi, rallenti, poi ti rialzi. Lo spostamento lo fa chi chiama. */
 export function aTerra(d, dt) {
   if (d.caduta.sepolto) { d.v = 0; d.giro = 0; return } // sotto la neve non ci si muove: valanga.js
-  const c = d.caduta; c.v0 ??= Math.max(d.v, 8); const era = c.t, vola = d.aria > 0.06, batte = c.batte ?? 0.45; for (let n = Math.max(1, Math.ceil(dt * 240 - 1e-6)), k = n; k--;) c.t += dt / n * ritmo(c) // a passi fini: l'attesa a terra è breve e a 30 fotogrammi verrebbe saltata
+  const c = d.caduta; c.v0 ??= Math.max(d.v, 8); const era = c.t, pietra = !!d.sasso?.t, vola = d.aria > 0.06 && !pietra, batte = c.batte ?? 0.45; for (let n = Math.max(1, Math.ceil(dt * 240 - 1e-6)), k = n; k--;) c.t += dt / n * ritmo(c) // a passi fini: l'attesa a terra è breve e a 30 fotogrammi verrebbe saltata
   if (c.trascina && c.modo) c.t = Math.min(c.t, Math.max(era, (stileDi(c).da ?? 0.5) + 0.5)) // finché la neve ti porta si continua a ruzzolare
+  if (c.pianta && (c.vero ?? 0) < c.pianta) { c.t = Math.min(c.t, 0.04); d.v *= Math.exp(-9 * dt) } // infilato di testa nella neve fonda: src/tuffo.js
   if (vola && era < batte) c.t = Math.max(era, Math.min(c.t, batte - 0.04)) // chi è ancora per aria batte quando tocca, non prima
   c.vero = (c.vero ?? 0) + dt
   // ci si tira su quando la neve ha finito di portarti via, non in corsa
-  if (c.modo) { c.attesa = attesa(MODI[c.modo].chiavi, MODI[c.modo].a, vola ? 99 : d.v); if (era <= c.attesa && c.t > c.attesa) c.t = Math.max(era, c.attesa); if (c.sci?.length && !c.tavola && c.resta > 0.03 && era <= 1.9 && c.t > 1.9) c.t = Math.max(era, 1.9) } // e quando gli sci sono arrivati
+  if (c.modo) { c.attesa = attesa(MODI[c.modo].chiavi, MODI[c.modo].a, vola || pietra ? 99 : d.v); if (era <= c.attesa && c.t > c.attesa) c.t = Math.max(era, c.attesa); if (c.sci?.length && !c.tavola && c.resta > 0.03 && era <= 1.9 && c.t > 1.9) c.t = Math.max(era, 1.9) } // e quando gli sci sono arrivati
   c.rotta ??= traverso(d)
   const stile = stileDi(c)
   if (stile.da !== undefined) {
@@ -87,13 +88,13 @@ export function aTerra(d, dt) {
       c.ultimoX = d.x; c.ultimoZ = z
       c.percorso = (c.percorso ?? 0) + Math.min(metri, 42 * dt)
     }
-    if (!vola) pendio(d, c, dt)
+    if (!vola && !pietra) pendio(d, c, dt)
     rotolamento(c, stile, era, Math.min(metri, 42 * dt), dt)
   }
   // contro un albero ci si ferma di colpo; in uno scontro quasi; il resto scivola: sulla schiena lontano, con la faccia nella farina ci si pianta
   // (l'esponenziale esatta: a 30 e a 120 fotogrammi si perde la stessa velocità)
-  const presa = c.modo && !vola ? presaNeve(c, d.v, freno(c), dt) : freno(c)
-  const prima = d.v; d.v = Math.max(0, (5 + d.v) * Math.exp(-dt * (c.t < 0.25 ? 1.45 : 1) * presa * (vola ? 0.12 : 1)) - 5)
+  const presa = c.modo && !vola && !pietra ? presaNeve(c, d.v, freno(c), dt) : freno(c)
+  const prima = d.v; d.v = Math.max(0, (5 + d.v) * Math.exp(-dt * (c.t < 0.25 ? 1.45 : 1) * presa * (vola || pietra ? 0.12 : 1)) - 5)
   if (c.t > IN_PIEDI_DA && !d.piedi) { c.direzione = undefined; c.riparte = (c.riparte ?? 0) + 2.2 * dt; d.v = Math.max(d.v, c.riparte) } // in piedi gli sci ricominciano a scorrere da fermi: il resto lo fa la discesa
   if (dt > 0) c.tira = (c.tira ?? 0) + ((prima - d.v) / dt - (c.tira ?? 0)) * (1 - Math.exp(-12 * dt)) // quanto la neve ti sta frenando: braccia e gambe proseguono
   d.giro = 0; d.sbando = c.t < 1 ? 1 : 0; d.piega = 0
@@ -408,6 +409,8 @@ export function scegliModo(d, c, modo = d.modo) {
   const reazione = urto && !modo && G === undefined && (c.causa === 'urto' || c.causa === 'scontro')
     ? Math.abs(urto.lato) > .42
       ? { fianco: 3, scivola: 2, schiaffo: 1 + f * 2, rotola: 3 * valle, tronco: 5 * valle * va(f,.16,.6) }
+      : urto.presa === 'gambe' ? { tuffo: 2, capriola: 1 + 2 * f, volo: 2 * f, spalla: 1 } // la pietra ferma le gambe e il busto prosegue
+      : urto.presa === 'testa' && d.tuffo ? { scorpione: 3, spalla: 1, schienata: 1 }
       : { botta: 3, rimbalzo: 1 + f, seduta: 2, schiaffo: 1 }
     : null
   c.seme = Math.random(); c.modo = modo ?? pesca(G !== undefined && G < 0.5 ? LEGGERA(m) : G > 0.84 ? PESSIMA(v, m) : reazione ?? P(v, m, r, f, B), U.slice(-2).map((q) => q[0]), Math.random())

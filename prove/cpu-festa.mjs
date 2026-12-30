@@ -49,7 +49,7 @@ function folla(modulo) {
     Object.setPrototypeOf(p.corpo.posa, modulo.Posa.prototype)
     p.riga = i
     p.resto = 0
-    p.maglie = [{ geometry: {} }, {}]
+    p.maglie = [{ geometry: {}, userData: {} }, { userData: {} }]
     g.gente.push(p)
   }
   return { P, camera, eroe, blocco: datiOssa.slice(), tempi: [], seme: n }
