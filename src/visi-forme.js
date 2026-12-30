@@ -8,7 +8,7 @@ export function caricaCampo(cartella) {
   return promessa ??= Promise.all([fetch(cartella + 'teste/campo.json').then((r) => { if (!r.ok) throw new Error('campo: ' + r.status); return r.json() }), fetch(cartella + 'teste/campo.bin').then((r) => r.arrayBuffer())]).then(async ([J, b]) => {
     const leggi = (L, b) => L.map((q) => ({ a: new Int8Array(b, q.o, q.n), k: q.s / 127 })), N = { ...J.campo, nomi: [...J.nomi], forme: J.forme, teste: Object.fromEntries(Object.entries(J.campo.teste).map(([t, L]) => [t, leggi(L, b)])) }
     for (const n of N.forme) vere.add(n)
-    for (const n of PACCHETTI) { const [P, q] = await Promise.all([fetch(cartella + `teste/campo-${n}.json`).then((r) => r.json()), fetch(cartella + `teste/campo-${n}.bin`).then((r) => r.arrayBuffer())]); N.nomi.push(...P.nomi); for (const q of P.forme) vere.add(q); for (const t in N.teste) N.teste[t].push(...leggi(P.campo.teste[t], q)) } // le forme in più dei gruppi: visi-di.js
+    for (const n of PACCHETTI) { const [P, q] = await Promise.all([fetch(cartella + `teste/campo-${n}.json`).then((r) => r.json()), fetch(cartella + `teste/campo-${n}.bin`).then((r) => r.arrayBuffer())]); N.nomi.push(...P.nomi); for (const q of testeDi(P)) vere.add(q); for (const t in N.teste) N.teste[t].push(...leggi(P.campo.teste[t], q)) } // le forme in più dei gruppi: visi-di.js
     C = N; return C
   }).catch((e) => { console.warn('[visi]', e); promessa = null; return null })
 }
@@ -52,7 +52,9 @@ export function zona(ang, y, o = new Float32Array(6)) {
   metti(3, S(1.02, 1.42, ang) * S(2.5, 2.2, ang) * S(1.608, 1.626, y) * S(1.722, 1.704, y)); metti(4, S(1.520, 1.555, y) * S(1.640, 1.606, y) * S(1.95, 1.55, ang)); o[5] = resta; return o
 }
 /** Le teste vere della biblioteca: solo queste si scambiano a zone; tratti ed età valgono su tutto il viso. */
-export const vere = new Set()
+export const vere = new Set(), NON_TESTE = new Set(['palpebre', 'borse', 'solchi', 'guance_giu', 'scavato', 'collo_eta', 'bocca_eta', 'allegro', 'chiusa', 'piccolo', 'ragazzo'])
+/** Le teste di un pacchetto: la voce «forme» del file, o tutto quello che non è un segno dell'età. */
+export const testeDi = (J) => J.forme ?? J.nomi.filter((n) => !NON_TESTE.has(n))
 /** Mischia: una zona sì e una no arriva da un'altra testa della lista (stessa origine, età vicine: le sceglie chi chiama). quanto: con che probabilità una zona cambia testa. */
 export function mischia(r, prima, altre, quanto = .72) { const z = {}; if (altre.length) for (const n of ZONE) if (n !== 'resto' && r() < quanto) z[n] = altre[r() * altre.length | 0]; return z }
 /** Per ogni forma: null se vale uguale dappertutto, altrimenti i sei pesi di zona. */
