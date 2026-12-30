@@ -121,6 +121,8 @@ export class Copione {
     }
   }
   passo(S, dt, A) {
+    // i Krampus del villaggio nascosto si accendono solo quando ci si va vicino (krampus-scena.js); da lì in poi li muove il mondo aperto, anche a piedi
+    if (!this.krampusVia && S.d && this.scena?.scenografia && Math.hypot(S.d.x - 212, S.d.z - 1306) < 1100) { this.krampusVia = true; this.S = S; import('./krampus-scena.js').then((m) => { this.scena.scenografia.krampus = new m.KrampusScena(this) }).catch((e) => console.error('krampus', e)) }
     if (S.d) S.d.percorsoMissione = !!this.storia.ora?.t && this.puo(S)
     this.attivo = this.puo(S) && !S.d?.scena; // al banco, con lo zaino aperto o nel finale nessuno attacca discorso
     if (!this.attivo) { if (this.dialogo || this.storia.ora) this.interrompi(); return }

@@ -1,0 +1,35 @@
+<!doctype html><meta charset=utf8><base href="../"><style>body{margin:0;background:#222}canvas{display:block}</style><canvas id=c></canvas>
+<script type=module>
+// Le teste vere di bambini e ragazzi accanto a uno dei dodici: stesso materiale, stessa luce, stessa distanza, tutti vestiti. Si usa con: node prove/teste-bimbi.mjs
+import * as THREE from 'three'
+import '../src/scena.js'
+import { metti as qualita } from '../src/qualita.js'
+import { LuceGioco } from '/prove/luce-gioco.js'
+import * as K from '/src/persone-corpo.js'
+import { Posa } from '/src/persone-ossa.js'
+import { vesti, tinteggia } from '/src/persone-guardaroba.js'
+import { TestaNuova } from '/src/testa-nuova.js'
+import { numeri } from '/src/pelle-dodici.js'
+qualita('ultra'); const r = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), antialias: true, preserveDrawingBuffer: true }); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.toneMapping = THREE.CustomToneMapping; r.setPixelRatio(1)
+const s = new THREE.Scene(), c = new THREE.PerspectiveCamera(30, 1, .05, 200), L = new LuceGioco(r, s), palla = new THREE.Mesh(new THREE.SphereGeometry(.07, 48, 32), new THREE.MeshStandardMaterial({ color: new THREE.Color(.30, .30, .30), roughness: 1, envMapIntensity: 0 })); palla.material.userData.insieme = [0, 0]; palla.castShadow = palla.receiveShadow = true; s.add(palla)
+console.log('foto comincia'); await K.carica(); console.log('foto corpo'); await K.caricaTrame(); console.log('foto trame'); const mat = K.materiale(), GENTE = {}; let riga = 0
+/** Anni e pelle: grana bassa, freddo sulle guance, niente lucido da grandi. Chi manca è uno dei dodici. */
+const BIMBI = await (await fetch(K.cartella() + 'teste/bimbi-teste.json')).json()
+const T0 = performance.now(), dice = (...a) => console.log('foto', ((performance.now() - T0) / 1000).toFixed(1) + ' s', ...a)
+async function prendi(n) {
+  if (GENTE[n]) return GENTE[n]; const B = BIMBI[n], t = await TestaNuova.nasce(n), G = new THREE.Group(); if (B) for (const m of t.maglie) if (m.name === 'pelle') { const f = m.material.onBeforeCompile, P = numeri(B.pelle); m.material.onBeforeCompile = (sh, q) => { f.call(m.material, sh, q); Object.assign(sh.uniforms, P) } }
+  const b = B ? B.bambino : 0, k = B ? 1 + .24 * b : 1, spec = vesti(B ? (B.maschio ? 'bambino' : 'bambina') : 'sciatore', B ? B.veste : 21, { cappello: true }), f = spec.forma; f.bambino = b; spec.scala = B ? B.scala : 1; spec.capi = spec.capi.filter((q) => /giacca|piumino|maglione|calzoni|sotto|guanti|mani|scarp/.test(q.n)); const R = riga++, o = new THREE.Mesh(K.cuci([{ ...spec, riga: R }], 0), mat.m); o.customDepthMaterial = mat.d; o.castShadow = o.receiveShadow = true; o.frustumCulled = false; tinteggia(spec, R)
+  const p = new Posa(f, spec.scala); p.azzera(); p.avanti(); p.scrivi(R); K.comune.ossaT.value.needsUpdate = true
+  t.gruppo.scale.setScalar(k * spec.scala); t.gruppo.position.y = (1.55 - .05 * b - 1.55 * k) * spec.scala; for (const q of t.ossa) q.updateMatrixWorld(true); G.add(o, t.gruppo); s.add(G); dice('nato', n); const y = (1.55 - .05 * b + (t.J.centri[0][1] - 1.55) * k) * spec.scala, z = t.J.centri[0][2] * k * spec.scala; return GENTE[n] = { G, t, y, z, k: k * spec.scala }
+}
+/** celle: [chi, luce, gradi, distanza, giù, campo, sorriso] */
+window.scene = async (celle, colonne, w, h, conPalla) => {
+  const F = document.createElement('canvas'), g = F.getContext('2d'); F.width = colonne * w; F.height = Math.ceil(celle.length / colonne) * h; g.font = '15px sans-serif'; g.fillStyle = '#fff'
+  for (const [i, [n, luce, az, d, giu, fov = 24, sorriso = 0]] of celle.entries()) { const a = await prendi(n), C = new THREE.Vector3(0, a.y - .02, a.z - .05); for (const q of Object.values(GENTE)) q.G.visible = q === a; a.t.w.fill(0); for (const m of ['sorrisoS', 'sorrisoD']) if (a.t.mosse[m] !== undefined) a.t.w[a.t.mosse[m]] = sorriso; L.metti(luce, C); const e = az * Math.PI / 180; palla.visible = !!conPalla; palla.position.set(Math.cos(e) * .19, C.y, C.z - Math.sin(e) * .19)
+    r.setSize(w, h, false); c.fov = fov; c.aspect = w / h; c.updateProjectionMatrix(); c.position.set(Math.sin(e) * d, C.y - giu, C.z + Math.cos(e) * d); c.lookAt(0, C.y - giu, C.z); r.render(s, c); dice(n, luce, az, d); g.drawImage(r.domElement, i % colonne * w, Math.floor(i / colonne) * h); g.fillText(`${n}${BIMBI[n] ? ' · ' + BIMBI[n].anni + ' anni' : ' · dei dodici'} · ${luce} · ${d} m`, i % colonne * w + 6, Math.floor(i / colonne) * h + 17) }
+  return F.toDataURL('image/jpeg', .93)
+}
+/** A luci spente il viso dev'essere nero. */
+window.buio = async (n) => { const a = await prendi(n); for (const q of Object.values(GENTE)) q.G.visible = q === a; const C = new THREE.Vector3(0, a.y, a.z); palla.visible = false; L.metti('buio', C); const w = 256, T = new THREE.WebGLRenderTarget(w, w, { type: THREE.FloatType }), b = new Float32Array(w * w * 4); r.setClearColor(0, 0); c.fov = 24; c.aspect = 1; c.updateProjectionMatrix(); c.position.set(0, C.y, C.z + .8); c.lookAt(C); r.setRenderTarget(T); r.render(s, c); r.readRenderTargetPixels(T, 0, 0, w, w, b); r.setRenderTarget(null); let m = 0, k = 0; for (let i = 0; i < b.length; i += 4) { m = Math.max(m, b[i], b[i + 1], b[i + 2]); if (b[i + 3] > .1) k++ } return { massimo: m, punti: k } }
+dice('pagina pronta'); window.pronto = true
+</script>

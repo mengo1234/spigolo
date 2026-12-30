@@ -1,5 +1,6 @@
 // Il bancone dell'oste: una casetta di legno davanti a ogni rifugio, con le bottiglie, la lanterna e chi serve. È uno solo e si sposta
 // al rifugio più vicino, cambiando legni, insegna e arredo (src/chiosco.js): da lontano una maglia sola, da vicino altre cinque. Il cerchio d'ambra sulla neve dice dove fermarsi.
+import { alleggerisci, legaDistanza } from './gazebo-leggero.js'
 import { nomeRifugio } from './insegne.js'
 import * as THREE from 'three'
 import { caso, fondiMaterie, ricco } from './scultura.js'
@@ -84,7 +85,7 @@ export class Bancone {
     const G = this.G = new THREE.Group(); G.visible = false; mondo.scena.add(G); this.oste = new Oste(G)
     // casa si vede da lontano; dentro, vetri, carte e vapore solo da vicino; fuoco è quello che brucia
     const ric = ricco({ lampade: chiarori() }), vuota = () => new THREE.BufferGeometry(), fai = (m, om = true) => { const o = new THREE.Mesh(vuota(), m); o.castShadow = om; o.receiveShadow = true; o.visible = false; G.add(o); return o }
-    this.casa = fai(ric); this.dentro = fai(ric); this.vetri = fai(vetroTinto(), false); this.vetri.renderOrder = 2; this.carte = fai(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, side: THREE.DoubleSide }), false); this.fuoco = fai(new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }), false); this.leva = new THREE.Mesh(leva(), ric); this.leva.visible = false; this.leva.position.set(SPINA.x - 0.085, SPINA.y + 0.335, SPINA.z - 0.062); this.leva.rotation.x = -0.25; G.add(this.leva); this.vapore = vapore(); this.vapore.visible = false; this.insegna = insegna(); G.add(this.vapore, this.insegna); this.arredo = -1; this.pronta = -1
+    this.casa = fai(ric); this.dentro = fai(ric); legaDistanza(this.casa); legaDistanza(this.dentro); this.vetri = fai(vetroTinto(), false); this.vetri.renderOrder = 2; this.carte = fai(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, side: THREE.DoubleSide }), false); this.fuoco = fai(new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }), false); this.leva = new THREE.Mesh(leva(), ric); this.leva.visible = false; this.leva.position.set(SPINA.x - 0.085, SPINA.y + 0.335, SPINA.z - 0.062); this.leva.rotation.x = -0.25; G.add(this.leva); this.vapore = vapore(); this.vapore.visible = false; this.insegna = insegna(); G.add(this.vapore, this.insegna); this.arredo = -1; this.pronta = -1
     this.segno = segnale(); this.segno.visible = false; mondo.scena.add(this.segno); this.rovina = mondo.chiosco = new Rovina(this)
     // chi scende addosso al banco si ferma, come con i gatti delle nevi
     const urto = mondo.urto.bind(mondo); mondo.urto = (x, z) => { for (const p of posti) { if (p.rotto) continue; const dx = x - p.x, dz = z - p.z; if (dx * dx + dz * dz > 9) continue; const s = Math.sin(p.rot), c = Math.cos(p.rot), u = dx * c - dz * s, v = dx * s + dz * c; if (Math.abs(u) < 1.75 && v > -1.75 && v < 0.5) { const l = Math.hypot(dx, dz) || 1; return [p.x + dx / l * 0.4, p.z + dz / l * 0.4] } } return urto(x, z) }
@@ -118,7 +119,7 @@ export class Bancone {
     if (this.pronta === n) return
     const U = {}, fine = qualita.nome === 'alta' || qualita.nome === 'ultra' ? 0.7 : qualita.nome === 'leggera' ? 0.4 : 0.52
     for (const _ of costruisci(n, U, fine)) { await calma(this.fetta()); if (this.richiestaArredo !== richiesta) return }
-    const legno = U.casa.index.count; for (const [o, g] of [[this.casa, fondiMaterie([U.casa, U.neve])], [this.dentro, U.dentro], [this.vetri, U.vetri], [this.carte, U.carte], [this.fuoco, U.luci]]) { o.geometry.dispose(); o.geometry = g } this.casa.geometry.userData.neveDa = legno // da qui in poi è neve (chiosco-rotto.js)
+    const legno = U.casa.index.count; for (const [o, g] of [[this.casa, fondiMaterie([U.casa, U.neve])], [this.dentro, U.dentro], [this.vetri, U.vetri], [this.carte, U.carte], [this.fuoco, U.luci]]) { o.geometry.dispose(); o.geometry = g } for (const o of [this.dentro, this.casa]) alleggerisci(o); this.casa.geometry.userData.neveDa = legno // da qui in poi è neve (chiosco-rotto.js)
     this.carte.material.map?.dispose(); this.carte.material.map = foglio(n, this.nomeLavagna)
     this.carte.material.needsUpdate = true; this.pronta = n
   }

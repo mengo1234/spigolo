@@ -11,14 +11,23 @@ export const SCALA = { da: 0.78 * PI, lunga: 1.44 * PI }
 /** Le due facce di ogni mezzo: [centro x, fino a, tacche grosse, che numeri]; la prima è il motore, la seconda la strada (km/h). */
 export const QUADRI = {
   auto: { giri: [7, 7, 1], strada: [240, 6, 40], minimo: 0.8, massimo: 6.4, unita: '×1000/min' },
+  lavoro: { giri: [6, 6, 1], strada: [180, 9, 20], minimo: 0.8, massimo: 5.1, unita: '×1000/min', lancette: true },
   gatto: { giri: [24, 6, 4], strada: [30, 6, 5], minimo: 8, massimo: 19, unita: '×100/min' },
   slitta: { giri: [10, 5, 2], strada: [140, 7, 20], minimo: 1.4, massimo: 8.6, unita: '×1000/min' },
 }
+/** Chi ha ancora il quadro a lancette e l'autoradio al posto dello schermo. */
+export const DA_LAVORO = new Set(['furgoncino', 'fuoristrada'])
 const R = 158, CX = [186, W - 186], CY = 184
 const tela = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c }
 const trama = (c) => { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.NoColorSpace; t.anisotropy = 8; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; return t }
 const scrivi = (g, t, x, y, px, col, peso = 600, dove = 'center') => { g.fillStyle = col; g.font = `${peso} ${px}px ${F}`; g.textAlign = dove; g.textBaseline = 'middle'; g.fillText(t, x, y) }
 function fondo(g, D) {
+  if (D.lancette) { // plastica opaca, anello cromato sottile, numeri color crema: niente cristalli liquidi
+    g.fillStyle = '#0b0b0c'; g.fillRect(0, 0, W, H); for (const [i, [fino, n, passo]] of [D.giri, D.strada].entries()) { const x = CX[i], f = g.createLinearGradient(x - R, CY - R, x + R, CY + R); f.addColorStop(0, '#c9cbcc'); f.addColorStop(0.35, '#5c5f61'); f.addColorStop(0.7, '#25272a'); f.addColorStop(1, '#8d9092'); g.fillStyle = f; g.beginPath(); g.arc(x, CY, R, 0, 7); g.fill(); g.fillStyle = '#141414'; g.beginPath(); g.arc(x, CY, R - 7, 0, 7); g.fill()
+      const giro = (da, a, l, c, r) => { g.strokeStyle = c; g.lineWidth = l; g.beginPath(); g.arc(x, CY, r, da, a); g.stroke() }; giro(SCALA.da, SCALA.da + SCALA.lunga, 2, '#e9dfc4', R * 0.89); if (!i) giro(SCALA.da + SCALA.lunga * 0.78, SCALA.da + SCALA.lunga, 9, '#c8281c', R * 0.86)
+      for (let k = 0; k <= n * 4; k++) { const a = SCALA.da + SCALA.lunga * k / (n * 4), grossa = k % 4 === 0, r1 = R * (grossa ? 0.74 : k % 2 ? 0.84 : 0.80); g.strokeStyle = '#e9dfc4'; g.lineWidth = grossa ? 6 : 2.4; g.beginPath(); g.moveTo(x + Math.cos(a) * R * 0.89, CY + Math.sin(a) * R * 0.89); g.lineTo(x + Math.cos(a) * r1, CY + Math.sin(a) * r1); g.stroke(); if (grossa) scrivi(g, String(k / 4 * passo), x + Math.cos(a) * R * 0.57, CY + Math.sin(a) * R * 0.57, fino > 99 ? 21 : 30, '#e9dfc4', 700) }
+      scrivi(g, i ? 'km/h' : D.unita, x, CY + R * 0.62, 19, '#a89f88', 600) } return
+  }
   g.fillStyle = '#07080a'; g.fillRect(0, 0, W, H)
   for (const [i, [fino, n, passo]] of [D.giri, D.strada].entries()) {
     const x = CX[i], f = g.createRadialGradient(x, CY, R * 0.1, x, CY, R); f.addColorStop(0, '#1a1e24'); f.addColorStop(0.86, '#0a0c0f'); f.addColorStop(0.93, '#3d434a'); f.addColorStop(1, '#0a0b0d'); g.fillStyle = f; g.beginPath(); g.arc(x, CY, R, 0, 7); g.fill()
@@ -28,6 +37,13 @@ function fondo(g, D) {
 }
 /** Il display fra i due quadranti e la fila delle spie. */
 function display(g, D, s) {
+  if (D.lancette) { // acqua e gasolio con le loro lancette, sotto l'orologio e il contachilometri a rulli
+    g.fillStyle = '#0b0b0c'; g.fillRect(364, 62, W - 728, 240); for (const [x, da, a, q, rosso] of [[438, 'C', 'H', 0.52, 1], [586, 'E', 'F', 0.68, 0]]) {
+      const A = (k) => PI * (1.12 + 0.76 * k), y = 156; g.fillStyle = '#55585a'; g.beginPath(); g.arc(x, y, 66, 0, 7); g.fill(); g.fillStyle = '#141414'; g.beginPath(); g.arc(x, y, 62, 0, 7); g.fill(); for (let k = 0; k <= 4; k++) { const b = A(k / 4); g.strokeStyle = k === (rosso ? 4 : 0) ? '#c8281c' : '#e9dfc4'; g.lineWidth = k % 2 ? 2.5 : 5; g.beginPath(); g.moveTo(x + Math.cos(b) * 54, y + Math.sin(b) * 54); g.lineTo(x + Math.cos(b) * (k % 2 ? 46 : 42), y + Math.sin(b) * (k % 2 ? 46 : 42)); g.stroke() }
+      scrivi(g, da, x - 32, y + 16, 18, '#e9dfc4', 700); scrivi(g, a, x + 32, y + 16, 18, '#e9dfc4', 700); const b = A(q); g.strokeStyle = '#f2532d'; g.lineWidth = 5; g.lineCap = 'round'; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(b) * 46, y + Math.sin(b) * 46); g.stroke(); g.lineCap = 'butt'; g.fillStyle = '#26282a'; g.beginPath(); g.arc(x, y, 9, 0, 7); g.fill()
+      if (rosso) { g.strokeStyle = '#a89f88'; g.lineWidth = 3; g.beginPath(); g.arc(x, y + 44, 5, 0, 7); g.moveTo(x, y + 39); g.lineTo(x, y + 25); g.stroke() } else { g.fillStyle = '#a89f88'; g.fillRect(x - 8, y + 28, 12, 20); g.fillStyle = '#141414'; g.fillRect(x - 5, y + 31, 6, 6); g.strokeStyle = '#a89f88'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(x + 4, y + 34); g.lineTo(x + 10, y + 38); g.lineTo(x + 10, y + 46); g.stroke() } }
+    const cifre = s.sotto.replace(/\D/g, '').padStart(6, '0'); for (let i = 0; i < 6; i++) { const x = 436 + i * 26, f = g.createLinearGradient(0, 252, 0, 290); f.addColorStop(0, '#050505'); f.addColorStop(0.5, '#2c2c2c'); f.addColorStop(1, '#050505'); g.fillStyle = f; g.fillRect(x, 252, 24, 38); scrivi(g, cifre[i], x + 12, 272, 28, '#f1ead8', 600) } return
+  }
   const x0 = 366, w = W - 732; g.fillStyle = '#0c141b'; g.beginPath(); g.roundRect(x0, 70, w, 226, 12); g.fill(); g.strokeStyle = '#26323c'; g.lineWidth = 2; g.stroke()
   scrivi(g, String(s.kmh), W / 2, 128, 82, '#f4fbff', 600); scrivi(g, 'km/h', W / 2, 180, 20, '#9fb0bc', 500); scrivi(g, s.ora, x0 + 18, 222, 30, '#dff1ff', 600, 'left'); scrivi(g, s.gradi, x0 + w - 18, 222, 30, s.gelo ? '#8fd0ff' : '#dff1ff', 600, 'right'); scrivi(g, s.sotto, W / 2, 268, 21, '#c0ccd4', 500)
 }
@@ -35,9 +51,9 @@ const VERT = 'varying vec2 vU; void main(){ vU=quale; gl_Position=projectionMatr
 const LUCI = /* glsl */`varying vec2 vU; uniform sampler2D tFondo; uniform vec4 uGiorno;
   // la stampa: al sole si legge per la luce che entra, al buio è retroilluminata. Esce già del colore giusto per lo schermo.
   vec4 fuori(vec3 c){ return vec4(uLineare>.5 ? pow(max(c,vec3(0.)),vec3(2.2))/max(.05,uEspo) : c,1.); }`
-const QUADRO = GLSL_ARIA + LUCI + /* glsl */`uniform vec4 uAghi; uniform vec4 uSpie; uniform float uVelo;
+const QUADRO = GLSL_ARIA + LUCI + /* glsl */`uniform vec4 uAghi; uniform vec4 uSpie; uniform float uVelo, uPieno;
   float ago(vec2 p,vec2 c,float a){ vec2 d=p-c; float u=dot(d,vec2(cos(a),sin(a))), v=abs(dot(d,vec2(-sin(a),cos(a)))), l=mix(6.,2.2,clamp(u/${R}.,0.,1.)), z=fwidth(p.x)+.6; return smoothstep(l+z,l,v)*step(-26.,u)*smoothstep(${(R * 0.84).toFixed(1)}+z,${(R * 0.84).toFixed(1)},u); }
-  void main(){ vec2 p=vec2(vU.x*${W}.,vU.y*${H}.); vec3 c=texture2D(tFondo,vec2(vU.x,1.-vU.y)).rgb; float luce=mix(.86,.30,uGiorno.w)*(1.-uAghi.z)+uAghi.z*mix(.96,.72,uGiorno.w); c*=luce; float dentro=step(366.,p.x)*step(p.x,${W - 366}.);
+  void main(){ vec2 p=vec2(vU.x*${W}.,vU.y*${H}.); vec3 c=texture2D(tFondo,vec2(vU.x,1.-vU.y)).rgb; float luce=mix(.86,.30,uGiorno.w)*(1.-uAghi.z)+uAghi.z*mix(.96,.72,uGiorno.w); c*=luce; float dentro=step(366.,p.x)*step(p.x,${W - 366}.)*(1.-uPieno);
     c=mix(c,c*vec3(1.05,.93,.80),uAghi.z*uGiorno.w*(1.-dentro));
     vec2 A=vec2(${CX[0]}.,${CY}.), B=vec2(${CX[1]}.,${CY}.); float a=${SCALA.da.toFixed(4)}+${SCALA.lunga.toFixed(4)}*uAghi.x, b=${SCALA.da.toFixed(4)}+${SCALA.lunga.toFixed(4)}*uAghi.y;
     c*=1.-.55*max(ago(p-vec2(5.,8.),A,a),ago(p-vec2(5.,8.),B,b)); c=mix(c,vec3(1.,.27,.10)*mix(.98,.86,uGiorno.w),max(ago(p,A,a),ago(p,B,b))); // la lancetta e la sua ombra
@@ -65,9 +81,9 @@ const quadroZ = (d) => { let z = 9; const g = d.g, K = g.attributes.che, U = g.a
 const ZONA = (x0, x1, y1) => (u, v) => (u >= x0 - 0.002 && u <= x1 + 0.002 && v <= y1 + 0.002 ? [(u - x0) / (x1 - x0), v / y1] : null)
 export class Strumenti {
   constructor(q, casa, G, occhio) {
-    this.q = q; this.G = G; const di = this.di = q.auto ? 'auto' : q.T.di, D = this.D = QUADRI[di]; this.giri = D.minimo; this.v = 0; this.t = 0; this.scritto = ''; this.maglie = []
+    this.q = q; this.G = G; const di = this.di = q.auto ? 'auto' : q.T.di, D = this.D = QUADRI[di === 'auto' && DA_LAVORO.has(q.m.nome) ? 'lavoro' : di]; this.giri = D.minimo; this.v = 0; this.t = 0; this.scritto = ''; this.maglie = []
     const metti = (g, u, f) => { if (!g) return null; const o = new THREE.Mesh(g, materia({ uGiorno: LUCE.uGiorno, ...u }, f)); o.name = 'strumenti'; o.frustumCulled = false; o.userData.senzaPiede = true; casa.add(o); this.maglie.push(o); return o }
-    this.c = tela(W, H); this.x = this.c.getContext('2d'); fondo(this.x, D); this.stampa = trama(this.c); this.u = { tFondo: { value: this.stampa }, uAghi: { value: new THREE.Vector4(0, 0, 1, 0) }, uSpie: { value: new THREE.Vector4() }, uVelo: { value: 1 } }
+    this.c = tela(W, H); this.x = this.c.getContext('2d'); fondo(this.x, D); this.stampa = trama(this.c); this.u = { tFondo: { value: this.stampa }, uAghi: { value: new THREE.Vector4(0, 0, 1, 0) }, uSpie: { value: new THREE.Vector4() }, uVelo: { value: 1 }, uPieno: { value: D.lancette ? 1 : 0 } }
     if (di === 'slitta') metti(lastra(0.186, 0.072, [0, 1.072, 0.205], [0.75, 0, 0], 0.0175, -1), this.u, QUADRO)
     else { // il quadro a sbalzo col suo guscio e il piede che scende nella plancia
       const k = di === 'auto' ? cruscotto(q.M, q.m.dentro, occhio) : { o: 0, y: 1.778, z: 1.4, a: 0.5 }, gira = [-k.a, PI, 0]; metti(lastra(0.300, 0.1055, [k.o, k.y, k.z], gira, 0.0125, 1), this.u, QUADRO)
@@ -84,7 +100,7 @@ export class Strumenti {
     if (this.uS) this.uS.uAcceso.value = vivo; const h = cielo?.h ?? 12, gradi = Math.round(-3 - 5 * (cielo?.nevicata?.cade ?? 0) - 6 * LUCE.uGiorno.value.w + 4 * Math.max(0, LUCE.uSoleV.value.y) * (1 - LUCE.uGrigio.value)), ora = `${Math.floor(h)}:${String(Math.floor(h % 1 * 60)).padStart(2, '0')}`, kmh = Math.round(this.v)
     this.attesa = (this.attesa ?? 0) - dt; if (this.attesa > 0) return; this.attesa = 0.2 // cinque volte al secondo bastano: è una cifra, le lancette corrono da sole
     const o = { kmh, ora, gradi: `${gradi} °C`, gelo: gradi < 3, sotto: this.di === 'auto' ? `${(87342 + (q.id ?? 0) % 90).toLocaleString('it-IT')} km` : this.di === 'gatto' ? '4128 h' : '1906 km' }, chi = JSON.stringify(o); if (chi !== this.scritto) { this.scritto = chi; display(this.x, D, o); this.stampa.needsUpdate = true }
-    if (this.uS && (this.giroS = ((this.giroS ?? 2) + 1) % 3) === 0) { this.di === 'auto' ? this.strada(o) : this.lavoro(f, o); this.schermo.needsUpdate = true }
+    if (this.uS && (this.giroS = ((this.giroS ?? 2) + 1) % 3) === 0) { this.D.lancette ? this.radio(o) : this.di === 'auto' ? this.strada(o) : this.lavoro(f, o); this.schermo.needsUpdate = true }
   }
   /** Lo schermo dell'auto: la cartina vera del posto, quella in piccolo che il gioco disegna già, con la freccia al centro. */
   strada(o) {
@@ -101,6 +117,15 @@ export class Strumenti {
     tondo(698, 310, 244, 148, 22, '#11171d'); scrivi(g, String(o.kmh), 716, 366, 62, '#fff', 600, 'left'); scrivi(g, 'km/h', 718, 414, 20, '#8f9ba5', 500, 'left'); if (o.gelo) { g.save(); g.translate(890, 372); for (let k = 0; k < 6; k++) { g.rotate(PI / 3); linea([[0, 0], [0, -26]], 4, '#9fd8ff'); linea([[-7, -23], [0, -15], [7, -23]], 3, '#9fd8ff') } g.restore(); scrivi(g, 'Gelo', 890, 424, 18, '#9fd8ff', 600) }
     // sotto il clima
     tondo(96, 474, 846, 56, 18, '#11171d'); scrivi(g, '21,5°', 160, 503, 28, '#ffb27a', 600); scrivi(g, '20,0°', 878, 503, 28, '#9fd8ff', 600); for (let i = 0; i < 7; i++) tondo(454 + i * 20, 511 - i * 3, 12, 8 + i * 3, 3, i < 3 ? '#e8eef2' : '#333e47'); scrivi(g, 'AUTO', 330, 503, 20, '#e8eef2', 600); scrivi(g, 'A/C', 704, 503, 20, '#e8eef2', 600)
+  }
+  /** L'autoradio dei mezzi da lavoro: una lastra di cristalli ambrati, senza cartina. */
+  radio(o) {
+    const g = this.sx, L = 960, A = 547, T = '#ff9d3a', spento = '#35200c', caselle = (x, y, w, h, c, l = 3) => { g.strokeStyle = c; g.lineWidth = l; g.beginPath(); g.roundRect(x, y, w, h, 8); g.stroke() }
+    g.fillStyle = '#0d0703'; g.fillRect(0, 0, L, A); const f = g.createRadialGradient(480, 240, 60, 480, 240, 560); f.addColorStop(0, 'rgba(255,140,40,.13)'); f.addColorStop(1, 'rgba(255,140,40,0)'); g.fillStyle = f; g.fillRect(0, 0, L, A)
+    scrivi(g, o.ora, 60, 62, 62, T, 700, 'left'); scrivi(g, o.gradi, 900, 62, 54, T, 700, 'right'); if (o.gelo) scrivi(g, 'GELO', 480, 62, 34, T, 700); g.fillStyle = spento; g.fillRect(56, 112, 848, 4)
+    scrivi(g, 'FM 1', 60, 168, 34, T, 700, 'left'); scrivi(g, 'STEREO', 60, 216, 26, T, 600, 'left'); scrivi(g, '98,4', 520, 212, 172, T, 700); scrivi(g, 'MHz', 772, 264, 38, T, 600, 'left'); scrivi(g, 'RADIO CIMA', 480, 336, 50, T, 700)
+    for (let i = 0; i < 16; i++) { g.fillStyle = i < 7 ? T : spento; g.fillRect(792 + (i % 8) * 14, 210 - (i % 8) * 6, 9, 10 + (i % 8) * 6); if (i === 7) break }
+    for (let i = 0; i < 6; i++) { const x = 60 + i * 142; caselle(x, 402, 128, 92, i === 2 ? T : '#7a4a1b', i === 2 ? 6 : 3); scrivi(g, String(i + 1), x + 64, 450, 46, i === 2 ? T : '#b06d2a', 700) }
   }
   /** Lo schermo del gatto: quanto è alta la lama, quanta neve c'è sotto e quanta ne porta. */
   lavoro(f, o) {

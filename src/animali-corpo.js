@@ -22,6 +22,7 @@ export const ANDATURE = {
   agguato: { fasi: [0.21, 0.71, 0, 0.5], porta: 0.72, su: 0.003, onde: 2, becca: 0.003, schiena: 0.006, alza: 0.11 }, // il lupo che si avvicina: tre zampe sempre a terra, schiena ferma
   trotto: { fasi: [0.5, 0, 0, 0.5], porta: 0.44, su: 0.034, onde: 2, becca: 0.006, schiena: 0.015, alza: 0.24 },
   galoppo: { fasi: [0.46, 0.60, 0, 0.13], porta: 0.27, su: 0.06, onde: 1, becca: 0.10, schiena: 0.20, alza: 0.34 },
+  carica: { fasi: [0.44, 0.60, 0, 0.15], porta: 0.34, su: 0.045, onde: 1, becca: 0.05, schiena: 0.10, alza: 0.22 }, // la mucca: galoppo pesante, falcate corte, zampe basse
   balzi: { fasi: [0.44, 0.50, 0, 0.05], porta: 0.22, su: 0.22, onde: 1, becca: 0.15, schiena: 0.17, alza: 0.52 }, // capriolo e camoscio: tutte insieme, e si vola
   lepre: { fasi: [0.52, 0.64, 0, 0.02], porta: 0.24, su: 0.20, onde: 1, becca: 0.20, schiena: 0.55, alza: 0.55 },
 }
@@ -69,7 +70,7 @@ export class Corpo {
     this.fase = Math.random(); this.t = Math.random() * 50; this.respiro = this.strizza = 0; this.piedi = [0, 1, 2, 3].map(() => ({ x: 0, y: 0, z: 0, x0: 0, y0: 0, z0: 0, su: false, u: 0, fase: 0, tocca: false, alto: 0 }))
     this.a = { ...ANDATURE.passo, fasi: [...ANDATURE.passo.fasi] }; this.y = 0; this.beccheggio = 0; this.rollio = 0; this.bruca = 0; this.brucaA = 0; this.gYaw = 0; this.gSu = 0; this.piegaS = 0; this.peso = [1, 1, 1, 1]; this.zoppa = -1
     this.inclina = this.spinta = this.fuga = 0
-    this.orecchie = [0, 0]; this.scodinzola = 0; this.bocca = 0; this.accucciato = 0; this.siede = 0; this.corna = 1; this.collo = 1; this.volo = 0; this.acqua = 0; this.salta = true; this.ansima = 0; this.coda = 0; this.ulula = 0; this.ringhio = 0; this.agguato = 0 // ringhio: labbro su e orecchie indietro; agguato: basso, testa in linea con la schiena, scapole che sporgono
+    this.orecchie = [0, 0]; this.scodinzola = 0; this.bocca = 0; this.accucciato = 0; this.siede = 0; this.corna = 1; this.collo = 1; this.volo = 0; this.acqua = 0; this.salta = true; this.ansima = 0; this.coda = 0; this.ulula = 0; this.ringhio = 0; this.agguato = 0; this.rumina = 0; this.pende = [0, 0]; this.steso = false /* la mucca: mascella che rumina a testa alta, campana che dondola */ // ringhio: labbro su e orecchie indietro; agguato: basso, testa in linea con la schiena, scapole che sporgono
   }
   posa(x, z, rotta) { this.salta = true; this.x = x; this.z = z; this.rotta = rotta }
 
@@ -80,7 +81,7 @@ export class Corpo {
     a.porta = Math.min(a.porta, aTerra(v / Math.sqrt(9.81 * O.anca * k)) + 0.03)
     if (a.onde !== A.onde) a.onde = A.onde
     for (let i = 0; i < 4; i++) { let d = A.fasi[i] - a.fasi[i]; d -= Math.round(d); a.fasi[i] += d * q }
-    const h = O.anca * k, vr = v / Math.sqrt(9.81 * h), lambda = Math.max(0.5 * h, (S.falcata ?? 1) * h * falcata(vr) * (a.onde === 1 ? 1.12 : 1)), T = Math.max(0.16, lambda / Math.max(v, 0.12)), fermo = v < 0.06
+    const h = O.anca * k, vr = v / Math.sqrt(9.81 * h), lambda = Math.max(0.5 * h, (S.falcata ?? 1) * h * falcata(vr) * (a.onde === 1 ? 1.12 : 1)), T = Math.max(0.16, lambda / Math.max(Math.abs(v), 0.12)), fermo = Math.abs(v) < 0.06 /* v negativa: cammina all'indietro */
     // Al galoppo la falcata è molto più lunga della zampa. La parte in
     // appoggio non può superarne la portata, neanche a velocità di fuga.
     const libero = S !== SPECIE.lupo, rapido = libero ? liscio(.86, 1.55, vr) : 0, veloce = liscio(1.05, 2.2, vr)
@@ -199,11 +200,11 @@ export class Corpo {
     osso(5, gy * 0.36, -giu * (B > 0.02 ? mix(1.0, S.brucaTesta ?? 0.55, B) : 1.0) - becca * 0.3 * (1 - B) + arco * 0.2 - gs * 0.55 - U * 0.75 + onda * -1.2 + sied * (S.siede ?? 0.5) * 0.95 * (1 - U), gy * 0.10 * (1 - B) + this.inclina * .65)
     // La mandibola del lupo è scolpita aperta. Accompagna tutto l'ululato,
     // anche se il branco è fermo e non c'è ancora l'ordine di mordere.
-    const mastica = liscio(.28, .75, B) * (.05 + .05 * Math.sin(t * 9))
+    const mastica = liscio(.28, .75, B) * (.05 + .05 * Math.sin(t * 9)) + this.rumina * (.055 + .055 * Math.sin(t * 7.4))
     const apertura = Math.min(1, this.bocca + this.ansima * (.38 + .14 * Math.sin(this.respiro - .42)))
     const gola = U * (.92 + .06 * Math.sin(t * 7.3) + .02 * Math.sin(t * 19))
     const mascella = S.chiudi ? S.chiudi + .195 * Math.max(apertura, gola) : -.12 * this.bocca
-    osso(6, mastica * .26, mascella + mastica, 0)
+    osso(6, mastica * .26 + this.rumina * .13 * Math.sin(t * 7.4 + 1.2), mascella + mastica, 0)
     // Battito più rapido in chiusura, intervallo irregolare. Le orecchie si
     // orientano sempre verso il bersaglio, lo scatto muscolare si esaurisce
     // con gradualità anziché passare da fermo a quattordici gradi in un quadro.
@@ -269,6 +270,19 @@ export class Corpo {
   }
   attacca(i, q) { const { R, P, k } = this, r = this.O.r, p = q * 9, dx = (r[i * 3] - r[q * 3]) * k, dy = (r[i * 3 + 1] - r[q * 3 + 1]) * k, dz = (r[i * 3 + 2] - r[q * 3 + 2]) * k; P[i * 3] = P[q * 3] + R[p] * dx + R[p + 3] * dy + R[p + 6] * dz; P[i * 3 + 1] = P[q * 3 + 1] + R[p + 1] * dx + R[p + 4] * dy + R[p + 7] * dz; P[i * 3 + 2] = P[q * 3 + 2] + R[p + 2] * dx + R[p + 5] * dy + R[p + 8] * dz }
 
+  /** La campana pende dal punto più basso della cinghia, che segue la pelle del collo (`campanaPesi`: gli stessi pesi). Si scosta dal collo dove questo
+   *  le starebbe contro, dondola con `pende` (avanti, di lato) e, quando la bestia è a terra, si corica sulla neve. */
+  campana(out, da, ox, oy, oz) {
+    const { R, P, k } = this, r = this.O.r, { campana: c, campanaPesi: Q, campanaFuori: f } = this.O.S, w = da + 372; let px = 0, py = 0, pz = 0, nx = 0, ny = 0, nz = 0
+    for (const [i, p] of Q) { const o = i * 9, q = i * 3, x = (c[0] - r[q]) * k, y = (c[1] - r[q + 1]) * k, z = (c[2] - r[q + 2]) * k; px += p * (P[q] + R[o] * x + R[o + 3] * y + R[o + 6] * z); py += p * (P[q + 1] + R[o + 1] * x + R[o + 4] * y + R[o + 7] * z); pz += p * (P[q + 2] + R[o + 2] * x + R[o + 5] * y + R[o + 8] * z); nx += p * (R[o + 3] * f[0] + R[o + 6] * f[1]); ny += p * (R[o + 4] * f[0] + R[o + 7] * f[1]); nz += p * (R[o + 5] * f[0] + R[o + 8] * f[1]) }
+    const sn = Math.sin(this.rotta), cs = Math.cos(this.rotta), a = this.pende[0], l = this.pende[1]; let dx = -sn * a + cs * l, dy = -1, dz = -cs * a - sn * l // giù, e dove la porta il dondolio
+    const m = Math.hypot(nx, nz); if (m > 0.02) { const s = Math.max(0, 0.42 * m - (dx * nx + dz * nz) / m) / m; dx += nx * s; dz += nz * s } // via dalla gola
+    if (this.steso) { const su = limita((py - (this.terra ?? this.y) - 0.055 * k) / (0.20 * k), 0, 1), o = Math.sqrt(1 - su * su) / (m || 1); dx = nx * o; dy = -su; dz = nz * o }
+    let n = 1 / Math.hypot(dx, dy, dz); dx *= n; dy *= n; dz *= n; let fx = sn, fz = cs, fy = 0; n = fx * dx + fz * dz; fx -= n * dx; fy -= n * dy; fz -= n * dz; n = 1 / (Math.hypot(fx, fy, fz) || 1); fx *= n; fy *= n; fz *= n
+    B9[0] = -(dy * fz - dz * fy); B9[1] = -(dz * fx - dx * fz); B9[2] = -(dx * fy - dy * fx); B9[3] = -dx; B9[4] = -dy; B9[5] = -dz; B9[6] = fx; B9[7] = fy; B9[8] = fz
+    for (let j = 0; j < 3; j++) { const m0 = B9[j] * k, m1 = B9[3 + j] * k, m2 = B9[6 + j] * k; out[w + j * 4] = m0; out[w + j * 4 + 1] = m1; out[w + j * 4 + 2] = m2; out[w + j * 4 + 3] = (j === 0 ? px - ox : j === 1 ? py - oy : pz - oz) - m0 * c[0] - m1 * c[1] - m2 * c[2] }
+  }
+
   /** Scrive le 32 matrici (3×4, per righe) nella tabella che legge la scheda grafica, a partire da (ox, oy, oz). */
   scrivi(out, da, ox, oy, oz) {
     const { R, P, k } = this, r = this.O.r
@@ -276,6 +290,7 @@ export class Corpo {
       const o = i * 9, q = i * 3, w = da + i * 12, a = r[q], b = r[q + 1], c = r[q + 2], X = P[q] - ox, Y = P[q + 1] - oy, Z = P[q + 2] - oz
       for (let j = 0; j < 3; j++) { const m0 = R[o + j] * k, m1 = R[o + 3 + j] * k, m2 = R[o + 6 + j] * k; out[w + j * 4] = m0; out[w + j * 4 + 1] = m1; out[w + j * 4 + 2] = m2; out[w + j * 4 + 3] = (j === 0 ? X : j === 1 ? Y : Z) - m0 * a - m1 * b - m2 * c }
     }
+    if (this.O.S.campana) return this.campana(out, da, ox, oy, oz)
     const M = this.O.asse; if (!M) return // il labbro di sopra: segue la testa, a riposo copre i denti, nel ringhio si arriccia in su e indietro
     const g = this.ringhio, su = -0.011 + g * (0.0195 + 0.0018 * Math.sin(this.t * 41)), av = -0.006 * g, ly = su * M[2] + av * M[0], lz = su * M[3] + av * M[1], w = da + 372, v = da + 60
     for (let j = 0; j < 12; j++) out[w + j] = out[v + j]
