@@ -167,11 +167,18 @@ export class Scena {
     const viste = new Set()
     for (const o of lista) { for (const m of [o.material].flat()) for (const t of [...Object.values(m), ...Object.values(this.r.properties.get(m).uniforms ?? {}).map((u) => u?.value)]) if (t?.isTexture && !t.isRenderTargetTexture && t.image && t.image.complete !== false && !viste.has(t)) { viste.add(t); if (!this.r.properties.get(t).__webglTexture) { await this.guardia.quando(() => this.r.initTexture(t)); await respiro() } }; this.guardia.pronti([o]) }
   }
+  /** Prima di mostrare la valle si disegna qualche fotogramma di prova: compila() non conosce le ombre né l'immagine su cui si disegna davvero, e quei programmi si pretendevano tutti al primo fotogramma, fermando la pagina da 4 a 9 secondi.
+   *  Così li prepara la guardia, senza aspettarne nessuno; da qui in poi resta accesa anche in copertina. */
+  async anteprima(tetto = 20000) {
+    const G = this.guardia, t0 = performance.now(); G.anteprima = true
+    try { if (this.modo === 'casa') this.passo(.001); do { this.disegna(0); await respiro(8) } while (this.modo === 'casa' && (G.mancano || !G.libera) && performance.now() - t0 < tetto) } finally { G.anteprima = false; G.inCasa = true }
+  }
   /** La copertina: appena ha i suoi pezzi si preparano i programmi di quello che si vede; il resto dopo, senza fretta. */
   async copertina() {
     await this.mondo.pronto; await Promise.race([this.tu.pronto, respiro(6000)]); orlaCorpo(this.tu.gruppo) // il bordo di luna del finale è un programma diverso: aggiunto a metà partita faceva sparire testa, casco e attrezzi finché non era pronto
     await this.carica(await this.compila([this.s], this.s, { nascosti: false }))
     if (this.iphone) { await this.iphone.copertina(this); return }
+    await this.anteprima()
     this.maestro.pronto?.then(() => respiro(1500)).then(() => this.compila([this.s], this.s, { pausa: 60, cede: true })).catch((e) => console.warn('[programmi]', e))
   }
 
@@ -428,9 +435,9 @@ export class Scena {
     r.info.autoReset = false; r.info.reset()
     const G = this.guardia, sipario = document.body.classList.contains('sipario')
     if (G.persa) { this.crono.stop(); return }
-    G.ora = libero ? this.scenaAp : this.s; G.viva = (this.modo !== 'casa' || G.anteprima || G.ripresa) && !G.spenta; G.accesa = G.viva
+    G.ora = libero ? this.scenaAp : this.s; G.viva = (this.modo !== 'casa' || G.anteprima || G.inCasa || G.ripresa) && !G.spenta; G.accesa = G.viva && !(G.inCasa && this.modo === 'casa') // in copertina chi prepara la montagna non aspetta il suo turno: non si sta giocando
     G.piano = this.macchina.apple && (sipario || G.anteprima || G.ripresa)
-    const quanti = G.piano ? 4 : sipario ? 6 : 1
+    const quanti = G.piano ? 4 : sipario || G.anteprima || this.modo === 'casa' ? 6 : 1
     if (sipario && libero && !this.tavolaPronta && !this.macchina.telefono) this.preparaTavola()
     G.finisci(quanti); if (libero) this.anticipo?.passo(this.scenaAp, this.c, quanti); if (libero && !sipario && this.magazzino) { this.magazzino.passo(this.scenaAp, this.c); if (this.s !== this.scenaAp) { this.magazzino.carta(this.mondo.sole); if (!this.lasciata && this.magazzino.giri > 3) { this.lasciata = true; this.magazzino.lascia(this.s) } } } else if (!libero) this.lasciata = false
     this.ritrae(); G.viva = false; G.passo(quanti); this.fusione?.passo()
