@@ -65,3 +65,10 @@ Conducenti, stoffe strette, arredi dei tunnel, paese a voci separate, festa e di
 - **Prima di pubblicarlo:** capire se la berlina con le ruote staccate dalla strada (foto dei conducenti) c'è già su main. Chiesto alla chat della gente.
 - Voti: conducenti 5 (auto per aria), spalla 7,5, trecce e coda 7,5, nonne 6,5.
 - Liberi: coda-quattro (giro 52766037647 rosso, da leggere), mollica, specchi-vernice, stubn-viva, paese-capi, krampus, ghiaccio-duro, armi-partita: mancano i PRONTO.
+
+## 30 dicembre, 23:15: secondo aggiornamento, tutto unito
+- In più: stubn-viva, paese-capi, ghiaccio-duro, mollica, specchi-vernice (gioco a dddb834a). Voti: mollica 9, negozio e strade 8,5, vernice 7 (getto a quadretti, da rifare). Tunnel: foto viste solo dalla sua chat.
+- Giro 52848856037 verde, tranne negozio-riflessi: confrontava con la stanza di prima dei gradini. Contro stubn-viva è identica punto per punto; confronto di partenza corretto.
+- Unione a mano in `negozio-stanza.js`: stanza a gradini e foto dei riflessi una faccia per volta.
+- Berlina «per aria»: secondo la chat della gente le ruote toccano (metà a +6 mm, uguale su main); manca lo scuro sotto le gomme, in correzione in conducenti-consegna.
+- Sito 04b947946f4d aperto su un Mac: verde, 29,5 s; fotocamera non provata lì (manca attore.y4m).
