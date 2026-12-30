@@ -79,7 +79,7 @@ export class Scena {
     this.modo = 'casa'; this.t = 0; this.scala = 1; this.media = 16
     this.pos = V(); this.mira = V(); this.gradi = 13; this.anima = new Anima(); this.salta = true; this.casa = 210; this.evid = { parte: null, f: 0 }
     this.scegli(scelta.livello ?? 'auto'); this.ingrandimento(this.ingrandisce); yield
-    apriOfficina(); apriSarto(this.macchina.telefono); chiCompila((o) => this.compila([o], this.scenaAp ?? this.s).then((l) => this.carica(l)))
+    apriOfficina(); apriSarto(); chiCompila((o) => this.compila([o], this.scenaAp ?? this.s).then((l) => this.carica(l)))
     addEventListener('resize', () => { this.scala = this.finezza(); this.dimensiona() })
   }
 
