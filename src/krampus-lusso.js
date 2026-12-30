@@ -117,14 +117,15 @@ export const senzaSegno = (u, v) => (u < 60 ? [u, v] : u < 252 ? [u % 64, v] : [
 
 /** La stessa stanza, per la finestra della tenda che si muove (krampus-tenda.js). Il disegno si trova dove lo sguardo attraversa il vetro (il piano z = `piano` di `uFin`, il mondo visto dalla finestra), non dove sta la maglia:
  *  una lastra e una nicchia profonda danno la stessa immagine, ma nella nicchia ci sta dentro qualcuno. `larga`, `alta`: la finestra. */
-export const conStanza = (uFin, piano, larga, alta, seme) => (s) => {
-  s.uniforms.uFin = uFin; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vPm;').replace('#include <project_vertex>', '#include <project_vertex>\nvPm=(modelMatrix*vec4(transformed,1.)).xyz;')
-  s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform mat4 uFin; varying vec3 vPm; float rgi(vec3 p){ p=fract(p*.1031); p+=dot(p,p.zyx+31.32); return fract((p.x+p.y)*p.z); } float in3(vec3 p){ vec3 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(mix(rgi(i),rgi(i+vec3(1,0,0)),f.x),mix(rgi(i+vec3(0,1,0)),rgi(i+vec3(1,1,0)),f.x),f.y),mix(mix(rgi(i+vec3(0,0,1)),rgi(i+vec3(1,0,1)),f.x),mix(rgi(i+vec3(0,1,1)),rgi(i+vec3(1,1,1)),f.x),f.y),f.z); }')
+export const conStanza = (uFin, piano, larga, alta, seme, uLampa = { value: 0 }) => (s) => {
+  s.uniforms.uFin = uFin; s.uniforms.uLampa = uLampa; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vPm;').replace('#include <project_vertex>', '#include <project_vertex>\nvPm=(modelMatrix*vec4(transformed,1.)).xyz;')
+  s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform mat4 uFin; uniform float uLampa; varying vec3 vPm; float rgi(vec3 p){ p=fract(p*.1031); p+=dot(p,p.zyx+31.32); return fract((p.x+p.y)*p.z); } float in3(vec3 p){ vec3 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(mix(rgi(i),rgi(i+vec3(1,0,0)),f.x),mix(rgi(i+vec3(0,1,0)),rgi(i+vec3(1,1,0)),f.x),f.y),mix(mix(rgi(i+vec3(0,0,1)),rgi(i+vec3(1,0,1)),f.x),mix(rgi(i+vec3(0,1,1)),rgi(i+vec3(1,1,1)),f.x),f.y),f.z); }')
     .replace('#include <fog_pars_fragment>', () => '#include <fog_pars_fragment>\n' + MONDO + STANZA).replace('#include <emissivemap_fragment>', '').replace('#include <opaque_fragment>', `
 	#ifdef USE_FOG
 	{ vec3 a=(uFin*vec4(cameraPosition,1.)).xyz, b=(uFin*vec4(vPm,1.)).xyz; vec3 q=mix(a,b,(${piano.toFixed(4)}-a.z)/min(-1e-4,b.z-a.z)); vec2 e=vec2((q.x/${larga.toFixed(3)}-.02)/.36,(q.y/${alta.toFixed(3)}-.60)/.5); float l=exp(-dot(e,e)); // come salotto in krampus-tenda.js
 	vec3 N=normalize(vec3(uFin[0].z,uFin[1].z,uFin[2].z)), P=mix(cameraPosition,vPm,(${piano.toFixed(4)}-a.z)/min(-1e-4,b.z-a.z));
-	outgoingLight=rgFinestra(vec2(${SEGNO.stanza}.+q.x,q.y-${(alta/2).toFixed(3)}+${16 * (seme + 1)}.),normalize(vPm-cameraPosition),N,P,vec3(mix(.82,.96,l),mix(.27,.60,l),mix(.03,.13,l))); }
+	outgoingLight=rgFinestra(vec2(${SEGNO.stanza}.+q.x,q.y-${(alta/2).toFixed(3)}+${16 * (seme + 1)}.),normalize(vPm-cameraPosition),N,P,vec3(mix(.82,.96,l),mix(.27,.60,l),mix(.03,.13,l)));
+	outgoingLight=outgoingLight*(1.+.9*uLampa*(1.-uGiorno.w))+vec3(1.,.52,.18)*(.05+.20*l)*uLampa*(1.-uGiorno.w); } // la lampada accesa anche di giorno, debole: è solo il muro che si illumina da sé
 	#endif
 	#include <opaque_fragment>`)
 }

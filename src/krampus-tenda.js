@@ -24,13 +24,14 @@ export const ombra = (x, y, z) => { const V = (v) => { for (let i = 1; i < S.len
 
 /** Quanto dura: la sola ombra che passa, vista da lontano; il re in persona, che ti guarda e richiude. */
 const DURA = 2.8, DURA_RE = 6.4, PIANO = -0.080, lato = 1 // si affaccia nell'anta di destra: lì davanti la ringhiera è di sci e catene e da sotto si vede, a sinistra ci sono i balaustrini
-/** Entro `nasce` metri il re si prepara, oltre `muore` se ne va; `righe`: quanti posti si lasciano liberi alla gente. */
-export const VICINO = { nasce: 48, muore: 110, righe: 6 }
+/** Entro `nasce` metri il re si prepara, oltre `muore` se ne va; `righe`: quanti posti si lasciano liberi alla gente.
+ *  La maschera da vicino (circa 100 MB) arriva entro `piena` metri o quando la tenda si muove, e se ne va oltre `leggera` metri o `dopo` secondi dalla tenda richiusa; torna alla visita dopo, o alla prossima tenda. */
+export const VICINO = { nasce: 48, muore: 110, righe: 6, piena: 32, leggera: 42, dopo: 20 }
 /** Attacca la tenda al gruppo del villone `R` e torna la funzione che la muove. `fermo` (0–1) la blocca a quel punto, per le foto; null la lascia andare. `chiama`: () => la promessa di krampus-re.js.
  *  `.prepara(d, mondo)`: da chiamare ogni tanto con la distanza; fa nascere il re quando si è vicini. Finché non è pronto (o senza `mondo.persone`) dietro il vetro passa la sua ombra. */
 export function tenda(R, chiama = null) {
   const { w, h, y, z } = FINESTRA, G = new THREE.Group(); G.name = 'tenda-del-re'; G.position.set(0, VILLONE.piano + y, z)
-  const uFin = { value: new THREE.Matrix4() }, luce = new THREE.MeshStandardMaterial({ color: 0, roughness: 0.9, side: THREE.DoubleSide }); luce.onBeforeCompile = conStanza(uFin, PIANO, w, h, 40); luce.customProgramCacheKey = () => 'tenda-del-re'
+  const uFin = { value: new THREE.Matrix4() }, uLampa = { value: 0 }, luce = new THREE.MeshStandardMaterial({ color: 0, roughness: 0.9, side: THREE.DoubleSide }); luce.onBeforeCompile = conStanza(uFin, PIANO, w, h, 40, uLampa); luce.customProgramCacheKey = () => 'tenda-del-re'
   const stoffa = new THREE.MeshStandardMaterial({ color: 0xa01322, roughness: 0.85, vertexColors: true, side: THREE.DoubleSide }), buio = new THREE.MeshBasicMaterial({ color: 0x050100 }); for (const m of [luce, stoffa, buio]) m.userData.insieme = [1, 0]
   const maglia = (g, m, f) => { if (f) { const p = g.attributes.position, c = new Float32Array(p.count * 3); for (let i = 0; i < p.count; i++) c.set(f(p.getX(i), p.getY(i), p.getZ(i)), i * 3); g.setAttribute('color', new THREE.BufferAttribute(c, 3)) } const o = new THREE.Mesh(g, m); o.castShadow = false; o.receiveShadow = m === stoffa; G.add(o); return o }
   // davanti alla finestra vera: una lastra di luce e l'ombra piatta. Col re vero: la nicchia, fonda un metro e mezzo, più larga del buco nel muro
@@ -48,17 +49,20 @@ export function tenda(R, chiama = null) {
 
   // ── il re
   let vivo = null, nasce = false, lungi = 12, via = false, scalda = 0; const lume = { value: new THREE.Vector3() }
-  const libera = () => { if (!vivo) return; if (persona) chiudi(); vivo.libera(); vivo = null }
+  const libera = () => { if (!vivo) return; if (persona) chiudi(); vivo.libera(); vivo = null; ricca = vista = false }
+  let ricca = false, vista = false, chiusa = 0 // la maschera piena: chiesta, già mostrata in questa visita, quando si è richiusa la tenda
+  const bada = () => { if (!vivo) return; const su = t0 >= 0; if (lungi > VICINO.leggera) vista = false
+    if (ricca) { if (!su && (lungi > VICINO.leggera || vista && performance.now() - chiusa > VICINO.dopo * 1000)) { ricca = false; vivo.leggera() } } else if (su && persona || !vista && lungi < VICINO.piena) { ricca = true; return vivo.piena() } }
   const prepara = (d, mondo) => {
-    lungi = d; if (d > VICINO.muore) libera(); if (!chiama || nasce || vivo || via || d > VICINO.nasce || !(mondo?.persone?.righe?.length > VICINO.righe)) return
-    nasce = true; posto_(); return chiama().then((m) => m.nasceRe(mondo, G, lume)).then((k) => { if (!k) return; if (via || !cerca()) { k.libera(); via = true; return } vivo = k; k.corona.onAfterRender = () => { if (scalda && !--scalda && t0 < 0) { G.visible = k.gruppo.visible = false } }; if (t0 < 0) { mostra(false); k.gruppo.visible = G.visible = true; for (const o of [lastra, re, nicchia, ...teli]) o.visible = false; k.posa(1 / 60, 0, 0, 1, null, max(4, lungi)); scalda = 2 } }).catch((e) => { via = true; console.error('krampus: il re', e) }).finally(() => { nasce = false })
+    lungi = d; bada(); if (d > VICINO.muore) libera(); if (!chiama || nasce || vivo || via || d > VICINO.nasce || !(mondo?.persone?.righe?.length > VICINO.righe)) return
+    nasce = true; posto_(); return chiama().then((m) => m.nasceRe(mondo, G, lume)).then((k) => { if (!k) return; if (via || !cerca()) { k.libera(); via = true; return } vivo = k; k.corona.onAfterRender = () => { if (scalda && !--scalda && t0 < 0) { G.visible = k.gruppo.visible = false } }; if (t0 < 0) { mostra(false); k.gruppo.visible = G.visible = true; for (const o of [lastra, re, nicchia, ...teli]) o.visible = false; k.posa(1 / 60, 0, 0, 1, null, max(4, lungi)); scalda = 2 } return bada() }).catch((e) => { via = true; console.error('krampus: il re', e) }).finally(() => { nasce = false })
   } // `scalda`: due fotogrammi dietro la finestra chiusa, così la scheda ha già punti e disegni quando la tenda si apre
   const posto_ = () => { G.updateWorldMatrix(true, true); uFin.value.copy(G.matrixWorld).invert(); lume.value.set(-0.46, 1.60, -1.55).applyMatrix4(G.matrixWorld) }
   const mostra = (si) => { lastra.visible = re.visible = !si; nicchia.visible = si; for (const o of teli) o.visible = true; if (vivo) vivo.gruppo.visible = si; nascondi(si) }
 
   let t0 = -1, fermo = null, persona = false, prima = 0; const occhi = new THREE.Vector3()
-  const chiudi = () => { t0 = -1; persona = false; mostra(false); G.visible = false }
-  const stoffe = (a, onda) => teli.forEach((o, i) => { o.userData.piega(a * (i ? 1 : 0.94)); o.scale.x = 1 + onda * (i ? 1 : 0.6) })
+  const chiudi = () => { if (t0 >= 0 && persona) { vista = true; chiusa = performance.now() } t0 = -1; uLampa.value = 0; persona = false; mostra(false); G.visible = false }
+  const stoffe = (a, onda) => { uLampa.value = a; teli.forEach((o, i) => { o.userData.piega(a * (i ? 1 : 0.94)); o.scale.x = 1 + onda * (i ? 1 : 0.6) }) }
   const posa = (t) => { // t da 0 a 1: si apre in fretta, resta, ricade con un rimbalzo
     stoffe(liscio(0, 0.16, t) * (1 - liscio(0.62, 0.86, t)), 0.05 * sin(t * 34) * exp(-6 * max(0, t - 0.80)) * liscio(0, 0.1, t) * liscio(1, 0.93, t))
     const p = liscio(0.10, 0.90, t); re.position.x = 0.06 - 0.46 * sin(p * 2 * PI); re.position.y = 0.02 * abs(sin(p * 6 * PI)); re.rotation.z = 0.03 * sin(p * 4 * PI); G.updateMatrixWorld(true) }
@@ -71,8 +75,8 @@ export function tenda(R, chiama = null) {
   posa(0); R.add(G); posto_()
   const muovi = (q = null) => {
     if (t0 >= 0 && q === null && fermo === null) return; scalda = 0; fermo = q; prima = 0; t0 = performance.now(); posto_(); persona = !!vivo && !R.userData.spento; mostra(persona); G.visible = true // se è già in moto lascia finire
-    if (persona) vivo.posa(1 / 60, fermo === null ? 0 : fermo * DURA_RE, 0, lato, null, max(4, lungi))
+    bada(); if (persona) vivo.posa(1 / 60, fermo === null ? 0 : fermo * DURA_RE, 0, lato, null, max(4, lungi))
   }
   const butta = R.userData.butta; R.userData.butta = () => { via = true; libera(); butta?.() }
-  return Object.assign(muovi, { prepara, pronto: () => !!vivo, conto: () => (veri ?? []).reduce((s, q) => s + q.I.length, 0), gruppo: G })
+  return Object.assign(muovi, { prepara, pronto: () => !!vivo, ricca: () => !!vivo?.k.vera, conto: () => (veri ?? []).reduce((s, q) => s + q.I.length, 0), gruppo: G })
 }

@@ -7,9 +7,9 @@ import { compilaPrima } from './ombre.js'
 
 const { sin, cos, min, max, PI, hypot, atan2 } = Math, liscio = (a, b, x) => { x = min(1, max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x) }
 /** Quattro corna (due dritte a vite, due d'ariete), pelo di fumo e una criniera d'oro vecchio: nessuno dei quattordici è così. */
-export const RE = { maschera: 'muso', k: 1.06, forma: { petto: .8, robusto: .6, spalle: .9 }, corna: { tipo: 'girgentana', lunghe: 1.02, altre: { dove: [3.4, -2.6, -1.8], tipo: 'ariete', lunghe: 1.12, piega: .30 } }, pelo: { scuro: [.050, .042, .036], chiaro: [.48, .42, .33], macchie: .46, lungo: 1.45, seme: 149 }, crine: { scuro: [.26, .18, .085], chiaro: [.80, .64, .36], lungo: 1.35, folta: 1.4 }, campane: ['bronzo'], occhi: [.95, .50, .05], cuoio: [.030, .018, .013] }
+export const RE = { maschera: 'muso', k: 1.06, forma: { petto: .8, robusto: .6, spalle: .9 }, corna: { tipo: 'girgentana', lunghe: .58, altre: { dove: [3.4, -2.6, -1.8], tipo: 'ariete', lunghe: 1.12, piega: .30 } }, pelo: { scuro: [.050, .042, .036], chiaro: [.48, .42, .33], macchie: .46, lungo: 1.45, seme: 149 }, crine: { scuro: [.26, .18, .085], chiaro: [.80, .64, .36], lungo: 1.35, folta: 1.4 }, campane: ['bronzo'], occhi: [.95, .50, .05], cuoio: [.030, .018, .013] }
 
-const ALTO = .27
+const ALTO = .07 // la cassa: quel tanto che gli porta la faccia sopra la ringhiera, vista da sotto; più alta gli taglia le corna nell'architrave (prove/krampus-re.mjs)
 /** La corona, in centimetri della maschera: un cerchio col bordo in rilievo, otto punte con la pallina, le pietre. Una punta è piegata. Un disegno solo. */
 function corona() {
   const L = [], su = (g, c, r) => { const h = g.index ? g.toNonIndexed() : g, n = h.attributes.position.count; h.deleteAttribute('uv'); h.setAttribute('color', new THREE.Float32BufferAttribute(Array.from({ length: n }, () => c).flat(), 3)); h.setAttribute('ruvido', new THREE.Float32BufferAttribute(new Float32Array(n).fill(r), 1)); L.push(h); return h }, ORO = [.86, .53, .15], R = 10.6
@@ -26,10 +26,10 @@ const metallo = () => { const m = new THREE.MeshStandardMaterial({ vertexColors:
 const STANZA = (occhio) => /* glsl */`
   #ifdef USE_FOG
   { vec3 reP=-vViewPosition, reV=normalize(vViewPosition), reN=normalize(normal), reD=(viewMatrix*vec4(uReLume,1.)).xyz-reP; float d2=dot(reD,reD); vec3 reL=reD/sqrt(d2+1e-4); float notte=uGiorno.w;
-    vec3 calda=vec3(1.,.53,.20)*mix(1.15,1.75*uGiorno.y,notte); float contro=smoothstep(-.35,.55,dot(-reV,reL)), nl=max(0.,dot(reN,reL)*.94+.06), orlo=pow(1.-abs(dot(reN,reV)),2.2);
+    vec3 calda=vec3(1.,.53,.20)*mix(1.75,1.75*uGiorno.y,notte); float contro=smoothstep(-.35,.55,dot(-reV,reL)), nl=max(0.,dot(reN,reL)*.94+.06), orlo=pow(1.-abs(dot(reN,reV)),2.2);
     outgoingLight*=mix(.42,.16,notte); // dentro ci arriva la luce di una finestra
     outgoingLight+=calda*(diffuseColor.rgb*nl*1.5+(.05+diffuseColor.rgb*1.3)*orlo*contro)/(.55+.45*d2);
-    outgoingLight+=calda*diffuseColor.rgb*mix(.035,.018,notte); // il poco che torna dalle pareti
+    outgoingLight+=calda*diffuseColor.rgb*mix(.15,.018,notte); // il poco che torna dalle pareti
     outgoingLight+=calda*mix(vec3(.05),diffuseColor.rgb,metalnessFactor)*pow(max(0.,dot(reflect(-reV,reN),reL)),mix(48.,3.,roughnessFactor))*(1.2-roughnessFactor)*.9;
     ${occhio ? 'outgoingLight+=diffuseColor.rgb*vec3(1.,.62,.24)*mix(.34,.30*uGiorno.y,notte);' : ''} }
   #endif
@@ -58,6 +58,7 @@ export async function nasceRe(mondo, dove, lume) {
     k.passo(dt, max(3.6, lontano), { apri: .55 * liscio(3.35, 3.5, s) * (1 - liscio(3.62, 3.95, s)) + .05 * liscio(2, 3, s) * (1 - liscio(4.8, 5.4, s)) }); c.matrix.multiplyMatrices(inv.copy(G.matrixWorld).invert(), M.multiplyMatrices(k.capo.matrixWorld, STORTA)); c.updateMatrixWorld(true)
   }
   posa(1 / 60, 0, 0, 1, null, 12); await compilaPrima(G).catch(() => {})
-  // la maschera da vicino, anche lei con la luce della stanza; se non arriva resta la leggera. libera() la lascia andare
-  await k.piena((g) => { g.traverse((o) => { o.castShadow = false; o.material = inStanza(o.material, lume) }); return compilaPrima(g) }).catch(() => {}); return { k, gruppo: G, corona: c, posa, libera() { for (const [m, q] of nuovi) if (q !== m) q.dispose(); k.libera() } }
+  // la maschera da vicino, anche lei con la luce della stanza: circa 100 MB sulla scheda, quindi la chiede e la lascia krampus-tenda.js. Se non arriva resta la leggera
+  const piena = () => k.piena((g) => { g.traverse((o) => { o.castShadow = false; o.material = inStanza(o.material, lume) }); return compilaPrima(g) }).catch(() => false), leggera = () => k.leggera()
+  return { piena, leggera, k, gruppo: G, corona: c, posa, libera() { for (const [m, q] of nuovi) if (q !== m) q.dispose(); k.libera() } }
 }
