@@ -38,13 +38,20 @@
 - Soccorritore a mani nude e senza casco: ora casco, guanti e manica che entra nel guanto. Guanti anche al gattista.
 - Un giro chiuso di importazioni (`stazioni.js` → gente) fermava l'avvio: mai far importare la gente a un file caricato prima di lei.
 
+- Capelli del gattista a filo del soffitto: il sedile di guida del gatto sta 3,5 cm più giù, anche per chi gioca. Indice e medio chiusi sulla corona.
+- Gente seduta per strada senza macchina: la carrozzeria aspetta la scheda, le persone no. Ora a ogni quadro si guarda se quella carrozzeria, a quella distanza, si può disegnare; se no si nascondono anche loro.
+- Da lontano: corpo intero fino a 4,5 m, leggero fino a 10, molto leggero fino a 15 (`g.fasce` in `persone.js`); la posa oltre 10 m va a 15 volte al secondo, oltre 15 m a 8.
+
+**Visto in partita, sui Mac, Ultra**
+- Auto in paese, gatto e motoslitta da 2, 5 e 15 m: zero errori (giri 52692519357 e 52697865938).
+- Furto completo, con salita, guida, inseguimento e tirato fuori: zero errori (giro 52678400891).
+- Nella scena con sei auto la scheda del Mac a volte cade («Metal command buffer execution failed»). Succede anche coi conducenti spenti, due volte su due nel giro 52697865938: non viene da qui.
+- Appena si arriva di colpo in paese alcune carrozzerie mancano per qualche istante e si vedono solo ruote e vetri. C'era già.
+
 **Restano**
-- Chi guida la compatta ha indice e medio staccati dalle altre dita sulla corona.
+- Se le persone della rosa sono finite, un'auto vicina in più tiene il pupazzo di prima.
 - Il filo della radio del gatto tocca l'orecchio di chi guida (`cabina-gatto.js`).
-- A luci tutte spente orecchie, mani e bordo del casco danno ancora un filo di rosso, e i caschi si vedono: è la luce comune, non di questo ramo.
-- Nel gatto i capelli dell'autista arrivano a filo del soffitto; da vicino sembrano tagliati piatti. Non misurato.
+- A luci tutte spente orecchie, mani e bordo del casco danno ancora un filo di rosso, e il viso si accende di rosso col sole dal finestrino. La correzione è 596e68b8 su claude/spigolo-dodici-meglio: quando arriva su main vanno rifatte le foto.
 - Il nastro scuro sulla giacca scura dei carabinieri si distingue appena.
-- Viso di chi guida ancora acceso di rosso col sole dal finestrino.
-- Le foto a luci diverse sono di prima degli ultimi ritocchi a mani, spalle e cintura.
 - Il pilota dell'aereo è ancora fuso nel modello.
-- Non visto in partita, millisecondi non misurati.
+- Millisecondi: misura a coppie sul PC in fila, `prove/ferma-costo.mjs`.
