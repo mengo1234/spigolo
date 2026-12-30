@@ -41,6 +41,7 @@ const NELLA_PAGINA = async () => {
     paese: () => { const P = M.paese?.macchine?.posti?.[0]; const c = M.case.filter((q) => q.p).map((q) => q.p); const [x, z] = window.__paese ?? (P ? [P.x, P.z] : c[0]); S.giro.vai(x, z, 0); S.pilota = fermo; return gira() },
     // i tre punti del paese, fissi: a quaranta metri dalla fermata guardando l'autobus fermo; la via con più case attorno; il parcheggio davanti alla sala, il più pieno in centro. In traffico.js i punti sono [x, quota, z]
     fermata: () => { S.giro.vai(228, -1383, Math.atan2(263 - 228, 1366 - 1383)); S.pilota = fermo; return () => { S.d.v = 0; const T = M.paese?.traffico, c = T?.auto.find((q) => q.bus); if (c?.ferma) c.ferma.t = Math.min(c.ferma.t, 2); else if (!c && T?.bus) T.nasciBus(S.d.x, S.d.z, true, M.paese.macchine) /* non si aspetta il prossimo passaggio */ } },
+    incrocio: () => { S.giro.vai(196, -1384.5, Math.PI / 2); S.pilota = fermo }, // dove la via che scende sopra la fermata entra nella strada della valle (prove/strada-fermata.mjs)
     centro: () => { S.giro.vai(829, -1508, 4.19); S.pilota = fermo; return gira(0) },
     parcheggio: () => { S.giro.vai(278, -1361, 1.39); S.pilota = fermo; return gira(0) },
     bordo: () => { S.giro.vai(194.7, -1387.7, Math.atan2(-0.989, 0.137)); S.pilota = fermo; F.occhio = [[191.74, -507.06, -1388.1], [-0.989, -0.047, -0.137], 60]; return gira(0) }, // da dove guarda chi è seduto sull'autobus, senza l'autobus (misurato da mezzi)
