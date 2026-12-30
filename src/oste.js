@@ -18,14 +18,29 @@ export const PIANO = 1.052
 /** Dove finisce quello che ordini, a portata della tua mano. */
 export const DAVANTI = [0.12, 0.07]
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), PI = Math.PI
-const QUI = { x: 0.08, y: 0.02, z: -0.47 }, OSPITI = ['montanaro', 'sciatrice', 'nonno'], VUOTO = {}
-/** Chi serve, uno per rifugio: tre bariste e due osti. lana: i polsini di maglia. */
+const QUI = { x: 0.08, y: 0.02, z: -0.47 }, VUOTO = {}
+/** Chi serve: uno per gazebo (lana: i polsini di maglia), nell'ordine degli arredi (src/gazebi.js), col suo abito in ABITI. Nessuno rasato: i capelli sono scelti qui, non a caso. */
 export const CHI = [
-  { tipo: 'cameriera', seme: 3, chioma: 'coda', lana: 0xb7bfae, energia: 0.75 },
-  { tipo: 'cameriere', seme: 1, energia: 0.45 },
-  { tipo: 'cameriera', seme: 28, chioma: 'raccolti', lana: 0x8c3a34, energia: 0.6 },
-  { tipo: 'tirolese', seme: 4, camicia: '#cfd6dc', energia: 0.35 },
-  { tipo: 'cameriera', seme: 27, chioma: 'raccolti', lana: 0x3f5f8c, energia: 0.9 },
+  { tipo: 'cameriere', seme: 2, chioma: 'corti', energia: 0.45, abito: true }, // Flecknerhütte: il norcino, barba piena rossiccia
+  { tipo: 'cameriera', seme: 3, chioma: 'trecce', lana: 0xb7bfae, energia: 0.75, abito: true }, // Kalcheralm: la fornaia
+  { tipo: 'tirolese', seme: 14, chioma: 'corti', barba: 'barbapiena', energia: 0.35, abito: true }, // Enzianhütte: il distillatore, col cappello
+  { tipo: 'cameriera', seme: 10, chioma: 'ricci', lana: 0xe9dcc4, energia: 0.9, abito: true }, // Wasserfalleralm: la pasticcera
+  { tipo: 'cameriere', seme: 10, chioma: 'corti', barba: 'pizzetto', energia: 0.7, abito: true }, // Ratschingser Stub'n
+  { tipo: 'cameriera', seme: 28, chioma: 'lunghi', lana: 0x8c3a34, energia: 0.6, abito: true }, // Jaufenalm
+  { tipo: 'cameriera', seme: 14, chioma: 'caschetto', lana: 0xe6ebf0, energia: 0.7, abito: true }, // Edelweisshütte
+  { tipo: 'cameriera', seme: 31, chioma: 'lunghi', lana: 0xc9a25a, energia: 0.85, abito: true }, // Panorama-Hütte
+  { tipo: 'tirolese', seme: 19, chioma: 'corti', energia: 0.4, abito: true }, // Saxnerhütte: brizzolato, senza cappello
+  { tipo: 'cameriere', seme: 20, chioma: 'corti', barba: 'barbacorta', energia: 0.55, abito: true }, // Summit Mountain Club
+  { tipo: 'tirolese', seme: 33, chioma: 'corti', energia: 0.3, abito: true }, // Midls Kostn: il nonno di casa
+  { tipo: 'cameriere', seme: 26, chioma: 'corti', barba: 'baffoni', energia: 0.65, abito: true }, // Pizzeria zum Sepp: il pizzaiolo coi baffi
+  { tipo: 'cameriera', seme: 27, chioma: 'caschetto', lana: 0x8a6a45, energia: 0.9, abito: true }, // Waldhütte
+  { tipo: 'cameriera', seme: 17, chioma: 'ricci', lana: 0x4f6b57, energia: 0.75, abito: true }, // Tenne Lodges
+]
+/** Chi si appoggia al banco: uno per gazebo anche lui, coi capelli che escono dal berretto. */
+export const OSPITI = [
+  { tipo: 'montanaro', seme: 23, chioma: 'corti' }, { tipo: 'sciatrice', seme: 24 }, { tipo: 'nonno', seme: 25, chioma: 'corti' }, { tipo: 'montanaro', seme: 26, chioma: 'corti' }, { tipo: 'sciatrice', seme: 27 },
+  { tipo: 'nonno', seme: 28, chioma: 'corti' }, { tipo: 'montanaro', seme: 29, chioma: 'corti' }, { tipo: 'sciatrice', seme: 30 }, { tipo: 'nonno', seme: 31, chioma: 'corti' }, { tipo: 'montanaro', seme: 32, chioma: 'corti' },
+  { tipo: 'sciatrice', seme: 33 }, { tipo: 'nonno', seme: 34, chioma: 'corti' }, { tipo: 'montanaro', seme: 38, chioma: 'corti' }, { tipo: 'sciatrice', seme: 36 },
 ]
 const COLORE = { bombardino: '#f0a21c', grappa: '#e6bd4c', te: '#b9530a', brule: '#4a0713', cioccolata: '#4a2413' }
 const mescola = (a, b, k) => a + (b - a) * k
@@ -70,15 +85,15 @@ export class Oste {
   /** Un altro rifugio, un'altra persona. */
   cambia(persone, n, terra) {
     if (!persone || (this.persone === persone && this.n === n)) return; this.via(); this.persone = persone; this.n = n
-    const mio = () => this.persone === persone && this.n === n && !this.gruppo, chi = CHI[n % CHI.length], cuci = async () => {
-      await (CORPI['caricaCorpi'] ?? CORPI.carica)(); if (!mio()) return null; const a = new Abito(vesti(chi.tipo, chi.seme, chi), ABITI[n % ABITI.length]); for (const _ of a.cuce()) { await calma(); if (!mio()) { a.via(); return null } }
+    const mio = () => this.persone === persone && this.n === n && !this.gruppo, abi = ABITI[n % ABITI.length], chi = { ...CHI[n % CHI.length], camicia: abi.camicia } /* i polsini degli uomini sono della loro camicia */, cuci = async () => {
+      await (CORPI['caricaCorpi'] ?? CORPI.carica)(); if (!mio()) return null; const a = new Abito(vesti(chi.tipo, chi.seme, chi), abi); for (const attesa of a.cuce()) { await attesa; await calma(); if (!mio()) { a.via(); return null } }
       for (const da = performance.now(); !disegnabile(a.mesh) && performance.now() - da < 9000;) { await new Promise((r) => setTimeout(r, 40)); if (!mio()) { a.via(); return null } } // se no al primo arrivo si vede il corpo senza abiti
       return a }
     Promise.all([carica(), cuci()]).then(([, abito]) => {
       if (!abito) return; if (!mio()) return abito.via(); this.abito = abito
       this.gruppo = persone.gruppo({ G: this.G, nome: 'banco', suolo: (x, z) => (z > 0.33 ? terra() : QUI.y), seme: 11 + n, scene: { nasce: (g) => this.nasce(g) }, gente: [
         { ...chi, x: QUI.x, y: QUI.y, z: QUI.z, giro: 0, fa: 'sta', recita: (p, dt) => this.recita(p, dt) },
-        { tipo: OSPITI[n % 3], seme: 23 + n, x: 1.04, y: terra(), z: 0.99, giro: -2.2, fa: 'siede', fa2: 'beve', m: { quota: 0.54, tavolo: 1.0, bicchiere: 1, centro: { x: 0, y: 1.5, z: 0.4 } }, cose: [['R', 'boccale']] },
+        { ...OSPITI[n % OSPITI.length], x: 1.04, y: terra(), z: 0.99, giro: -2.2, fa: 'siede', fa2: 'beve', m: { quota: 0.54, tavolo: 1.0, bicchiere: 1, centro: { x: 0, y: 1.5, z: 0.4 } }, cose: [['R', 'boccale']] },
       ] })
     }).catch((e) => console.warn('[oste]', e))
   }

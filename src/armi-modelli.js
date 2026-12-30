@@ -1,6 +1,7 @@
 // Le armi e i mezzi del mondo vivo: scolpiti in Blender (strumenti/armi.py), qui prendono i materiali. Nessuna marca vera.
 // Assi: la canna guarda −z, y in su, l'origine è nel pugno destro. Unità: metri. Una maglia per materiale, ombre delle fessure sui vertici.
 import * as THREE from 'three'
+import { intervalli, legaGradini } from './gradini-armi.js'
 import { Banco } from './attrezzi.js'
 import { FATTE, fatta, mobili } from './armi-fatte.js'
 import { cruscotto, manometro, pelleElicottero, pelleMotoslitta, similpelle } from './pelli-mezzi.js'
@@ -208,10 +209,10 @@ export function scarica(id, dove = 'armi') {
   if (dove === 'armi') id = NOMI[id] ?? id
   if (!FILE.has(id)) FILE.set(id, Promise.all([fetch(`${radice()}${dove}/${id}.json`).then((r) => { if (!r.ok) throw new Error(`${id}: ${r.status}`); return r.json() }), fetch(`${radice()}${dove}/${id}.bin`).then((r) => r.arrayBuffer())]).then(([T, b]) => {
     let o = 0; const leggi = (Q, n) => { const a = new Q(b, o, n); o += a.byteLength; return a }
-    const parti = T.parti.map(({ m, p, v, i }) => {
+    const parti = T.parti.map(({ m, p, v, i, g: quanti }) => {
       const q = leggi(Uint16Array, v * 4), n = leggi(Int8Array, v * 4), u = leggi(Float32Array, v * 2), I = v < 65536 ? leggi(Uint16Array, i) : leggi(Uint32Array, i); o = Math.ceil(o / 4) * 4
       const P = new Float32Array(v * 3), C = new Uint8Array(v * 4); for (let k = 0; k < v; k++) { for (let j = 0; j < 3; j++) P[k * 3 + j] = T.min[j] + q[k * 4 + j] / 65535 * T.passo[j]; C[k * 4] = C[k * 4 + 1] = C[k * 4 + 2] = q[k * 4 + 3] >> 8; C[k * 4 + 3] = 255 }
-      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(n, 4, true)); g.setAttribute('uv', new THREE.BufferAttribute(u, 2)); g.setAttribute('color', new THREE.BufferAttribute(C, 4, true)); g.setIndex(new THREE.BufferAttribute(I, 1)); return [m, g, p]
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(n, 4, true)); g.setAttribute('uv', new THREE.BufferAttribute(u, 2)); g.setAttribute('color', new THREE.BufferAttribute(C, 4, true)); g.setIndex(new THREE.BufferAttribute(I, 1)); if (quanti) { g.userData.gradini = intervalli(quanti); g.setDrawRange(0, quanti[0]) } return [m, g, p]
     })
     const punti = {}; for (const k of ['bocca', 'calcio', 'avanti', 'espelle', 'sella', 'dietro', 'mani', 'piedi', 'lampo', 'rotore', 'coda', 'faro', 'espulsione', 'manoD', 'manoS', 'presaCaricatore', 'occhio']) if (T[k]) punti[k] = new THREE.Vector3(...T[k]); for (const k of ['doppia', 'grossa', 'raggio']) punti[k] = T[k]; punti.mosse = T.mosse; punti.livello = T.livello
     patto({ parti, dati: T }); return { parti, punti, dati: T }
@@ -229,7 +230,7 @@ export function modello(id, dove = 'armi') {
   if (dove === 'armi' && FATTE[id]) { const g = new THREE.Group(); g.add(fatta(id)); const pezzi = mobili(id); g.add(...Object.values(pezzi)); g.userData = { id, pezzi, raggio: FATTE[id][1], pronto: Promise.resolve(g) }; return g } // queste nascono al banco, senza file: src/armi-fatte.js
   const g = new THREE.Group(); g.userData = { id, pronto: scarica(id, dove).then(({ parti, punti, dati }) => { Object.assign(g.userData, punti); const m = dove === 'armi' ? materialiArmi() : materiali(), P = (g.userData.pezzi = { corpo: g })
     for (const [k, c] of Object.entries(dati.pezzi ?? {})) { const o = (P[k] = new THREE.Group()); o.name = k; o.position.set(...c); o.userData.casa = o.position.clone(); if (k === 'munizione') o.visible = false; g.add(o) }
-    for (const [n, q, p] of parti) { const o = new THREE.Mesh(q, dove === 'armi' ? materialeArma(n, id, (dati.pezzi?.[p] ?? [0, 0, 0]).map((v, i) => v + (dati.scosta[p]?.[i] ?? 0)), q) : m[n] ?? m.nero); o.castShadow = o.receiveShadow = true; if (n === 'scritte') { o.castShadow = false; o.renderOrder = 1 } o.name = n; o.userData.condivisa = true; if (dati.scosta[p]) o.position.set(...dati.scosta[p]); (P[p] ?? g).add(o) } return g }) }
+    for (const [n, q, p] of parti) { const o = new THREE.Mesh(q, dove === 'armi' ? materialeArma(n, id, (dati.pezzi?.[p] ?? [0, 0, 0]).map((v, i) => v + (dati.scosta[p]?.[i] ?? 0)), q) : m[n] ?? m.nero); o.castShadow = o.receiveShadow = true; if (n === 'scritte') { o.castShadow = false; o.renderOrder = 1 } o.name = n; o.userData.condivisa = true; legaGradini(o); if (dati.scosta[p]) o.position.set(...dati.scosta[p]); (P[p] ?? g).add(o) } return g }) }
   g.userData.pronto.catch((e) => console.warn('[armi]', e)); return g
 }
 

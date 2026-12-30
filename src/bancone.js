@@ -6,7 +6,7 @@ import { caso, fondiMaterie, ricco } from './scultura.js'
 import { costruisci, foglio, rinominaLavagna, vetroTinto, vapore, leva, chiarori, SPINA, STILI } from './chiosco.js'
 import { arredoDi } from './gazebi.js'
 import { qualita, calma } from './qualita.js'
-import { Oste } from './oste.js'
+import { Oste, CHI } from './oste.js'
 import { neveVista } from './festa.js'
 import { dalMuro } from './appoggio.js'
 import { Rovina } from './chiosco-rotto.js'
@@ -108,7 +108,7 @@ export class Bancone {
 
   /** Costruisce il chiosco di questo rifugio, a fettine: finché non c'è resta quello di prima. */
   async arreda(n, nome) {
-    // Diversi rifugi hanno gli stessi legni e la stessa lavagna. Il nome
+    // Ogni rifugio ha il suo arredo e il suo menù (src/gazebi.js). Il nome
     // segue l'insegna anche quando l'arredo precedente è ancora visibile.
     if (this.pronta >= 0 && this.nomeLavagna !== nome) rinominaLavagna(this.carte.material.map, nome)
     this.nomeLavagna = nome
@@ -133,7 +133,7 @@ export class Bancone {
     if (this.G.visible) { const c = this.pronta >= 0; this.casa.visible = c; this.dentro.visible = c && l < 32; this.dentro.castShadow = l < 9; const sp = c && STILI[this.pronta].cose.includes('spina'); this.leva.visible = sp && l < 48; this.oste.spina = sp ? this.leva : null; this.carte.visible = c && l < 34; this.vetri.visible = c && l < 40; this.fuoco.visible = c && l < 240; this.vapore.visible = c && l < 26 && STILI[this.pronta].paiolo !== false; if (l < 26) { this.vapore.material.uniforms.t.value = this.t; this.fuoco.material.color.setScalar(0.94 + 0.05 * Math.sin(this.t * 9) * Math.sin(this.t * 5.3) + 0.03 * Math.sin(this.t * 23)) } }
     const S = this.segno, U = S.userData; S.visible = segno && l < 300 && l > 1.5
     if (S.visible) { const q = 0.5 + 0.5 * Math.sin(this.t * 3.2); U.a.scale.setScalar(1 + 0.07 * q); U.m.opacity = (0.55 + 0.35 * q) * Math.min(1, (300 - l) / 60); const g = Math.max(0.62, l * 0.04) * (1 + 0.2 * stanco * q); U.s.scale.set(g, g, 1); U.s.position.set(0, 3.7 + l * 0.022, 0); U.s.material.opacity = Math.min(1, (l - 5) / 6, (300 - l) / 60) }
-    if (this.qui && !this.qui.rotto && l < 160) this.oste.cambia(this.mondo.persone, this.posti.indexOf(this.qui) % 5, () => (this.qui?.visto ?? 0) - this.G.position.y)
+    if (this.qui && !this.qui.rotto && l < 160) this.oste.cambia(this.mondo.persone, (arredoDi(this.qui.nome, this.posti.indexOf(this.qui)) + CHI.length - 5) % CHI.length, () => (this.qui?.visto ?? 0) - this.G.position.y)
     if (l < 60) this.oste.passo(dt)
     this.rovina.passo(dt, x, z)
     return [this.qui, Math.hypot(this.qui.tu[0] - x, this.qui.tu[1] - z)]
