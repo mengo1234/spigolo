@@ -34,7 +34,7 @@ let guardato = null; const dimmiChi = (quando) => { const q = confrontaChi(guard
 /** La memoria del processo grafico e quella libera del Mac, in MB. */
 const pc = async () => { if (process.platform !== 'darwin') return null; try { const id = (await (await b.target().createCDPSession()).send('SystemInfo.getProcessInfo')).processInfo.find((q) => q.type === 'GPU')?.id, kb = +execSync(`ps -o rss= -p ${id}`).toString(); const v = execSync('vm_stat').toString(), pag = +v.match(/page size of (\d+)/)[1], n = (k) => +(v.match(new RegExp(k + ':\\s+(\\d+)'))?.[1] ?? 0); return { processoGrafico: Math.round(kb / 1024), libera: Math.round((n('Pages free') + n('Pages inactive')) * pag / 1048576), compressa: Math.round(n('Pages occupied by compressor') * pag / 1048576), scambi: n('Swapouts') } } catch { return null } }
 try {
-  const p = await b.newPage(); p.setDefaultTimeout(240000); p.setDefaultNavigationTimeout(240000); await p.setViewport({ width: 1280, height: 720 })
+  const p = await b.newPage(); p.setDefaultTimeout(240000); p.setDefaultNavigationTimeout(240000); const [largo, alto] = (E.SCHERMO ?? '1280x720').split('x').map(Number); await p.setViewport({ width: largo, height: alto })
   p.on('pageerror', (e) => console.log('ERR', String(e.stack ?? e.message).slice(0, 400))); p.on('console', (m) => { if (/GL_INVALID|shader error|VALIDATE_STATUS|^CICLO|CONTEXT_LOST/i.test(m.text())) console.log('▪ dalla scheda:', m.text().slice(0, 300)) })
   await p.evaluateOnNewDocument(() => {
     let s = 127; Math.random = () => (s = s * 16807 % 2147483647) / 2147483647; const raf = requestAnimationFrame.bind(window); window.requestAnimationFrame = (f) => { if (f.name === 'ciclo') { window.__ciclo = f; if (window.__fermo) return 0 } return raf(f) }
