@@ -183,3 +183,9 @@ Panca, bastoncini, posto negato, sorso e allegria: **visti nello studio** (giri 
 - **Sul PC:** `PC=1 SOLO='^(fronte|spalla|fermata|ms)$' … node prove/con-server.mjs prove/spigolo-strada.mjs dopo` misura anche i ms. Per la fermata, se in 30 s non arriva nessuno, è la prova a mandarcene sette.
 - Chi gioca fermo in mezzo alla strada ferma i mezzi, e quindi anche chi vuole attraversare: ingorgo visto alle strisce, da decidere se far suonare e passare di lato.
 - **Mezzo fermo sulle strisce** (regia, 30 dicembre): chi attraversa non lo aspetta più. Se è fermo da un secondo e mezzo conta solo se sta proprio sul passaggio, e allora gli si gira attorno, davanti o dietro (`attorno`, `sbarra`). In Node 5 casi su 5; in partita da vedere.
+
+## Berretti sospesi: chiuso, 30/12
+- Causa: `posaCose` accendeva cappello, zaino e cose in mano anche quando la scheda saltava il corpo (non ancora pronto, o persona uscita di scena). Ora `colCorpo` in `persone.js` chiede a ogni quadro `siDisegna` (`guardia.js`): senza corpo, niente cose.
+- Mac, giro 52766860565, stesso paese e stessa ora: cappelli disegnati senza corpo **7 persone in 332 quadri prima, 0 in 270 dopo**. Contato su quello che la scheda disegna davvero.
+- Nuvola, giro 52774046581: costruzione, protetti-urti, bambini-salvi, berretti-sospesi, prossimita verdi; gente-compila verde su Windows.
+- Restano, non toccati: chi scende da un gradino si abbassa per qualche quadro (3 persone, c'era già); cambi di forma a 4-9 m. I millisecondi del controllo in più sono **da misurare sul PC**.
