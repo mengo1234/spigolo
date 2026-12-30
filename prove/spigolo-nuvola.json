@@ -1,1 +1,1 @@
-[{"dove":"ubuntu","nome":"costruzione","fai":"npx vite build"},{"dove":"ubuntu","nome":"armi","fai":"bash prove/spigolo-cappucci.sh krampus arma_catena arma_slittino corno"},{"dove":"ubuntu","nome":"prove-1","fai":"node strumenti/prove-nuvola.mjs prove krampus-mosse braccia-dritte"},{"dove":"ubuntu","nome":"prove-2","fai":"node strumenti/prove-nuvola.mjs prove krampus-impugna krampus-guida"}]
+[{"dove":"ubuntu","nome":"braccia","fai":"bash prove/spigolo-cappucci.sh krampus braccia"}]
