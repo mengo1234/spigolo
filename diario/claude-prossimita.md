@@ -183,3 +183,7 @@ Panca, bastoncini, posto negato, sorso e allegria: **visti nello studio** (giri 
 - **Sul PC:** `PC=1 SOLO='^(fronte|spalla|fermata|ms)$' … node prove/con-server.mjs prove/spigolo-strada.mjs dopo` misura anche i ms. Per la fermata, se in 30 s non arriva nessuno, è la prova a mandarcene sette.
 - Chi gioca fermo in mezzo alla strada ferma i mezzi, e quindi anche chi vuole attraversare: ingorgo visto alle strisce, da decidere se far suonare e passare di lato.
 - **Mezzo fermo sulle strisce** (regia, 30 dicembre): chi attraversa non lo aspetta più. Se è fermo da un secondo e mezzo conta solo se sta proprio sul passaggio, e allora gli si gira attorno, davanti o dietro (`attorno`, `sbarra`). In Node 5 casi su 5; in partita da vedere.
+- **Piste, più gente** (regia, 30 dicembre): piene al 94% alle 8:42 e al 100% dalle 9:06 alle 16:30, anche a pranzo; poi si scende, la sera resta vuota.
+- **Niente posa senza oggetto** (`siVede` in `persone-cose.js`, `maniVuote` in `persone.js`): finché la scheda grafica prepara sci, attrezzi, bicchieri o telefoni, chi li porta in piedi tiene le mani lungo i fianchi. Chi è seduto a tavola è escluso: con la mano giù entrerebbe nel tavolo. Prova `mani-vuote.mjs`.
+- **Ginocchia piegate:** in Node chi porta gli sci e chi no piegano uguale (mediana 44° e 43° sul marciapiede in pendenza, 33° e 36° in piano): non viene dalla posa degli sci ma dal passo di tutti. Non toccato, è misurato dalle prove `passi-*`.
+- **Chi ce l'ha con te ti fissa** anche se ti stava già guardando: notarti da più lontano gli toglieva lo sguardo lungo.
