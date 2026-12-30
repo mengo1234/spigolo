@@ -41,7 +41,7 @@ vivo.su('reato', (e) => { const q = REATI[e?.tipo]; if (!ULTIMO || !q || e.perch
 vivo.su('soccorso', (e) => { if (!ULTIMO || !Number.isFinite(e?.x)) return; const W = mondo(ULTIMO), n = PISTA.lista?.().find((k) => k.i === e.chi); if (n && !fuori(n)) W.D.nasce('pista/' + n.i, ULTIMO.t, 'aiuto', tipoDi(n), { x: e.x, z: e.z, abito: ASPETTO.abito }); testimoni(ULTIMO, 'aiuto', e.x, e.z, 30) })
 vivo.su('ricercato', (e) => { if (ULTIMO) mondo(ULTIMO).stelle = e?.stelle ?? 0 })
 const fuori = (n) => n.bimbo || FUORI.test(n.ruolo ?? ''), TIPI = new WeakMap(), tipoDi = (n) => TIPI.get(n) ?? TIPI.set(n, { eta: 'adulto', socievole: 0.1 + 0.85 * caso(n.i + 7), prudenza: 0.15 + 0.7 * caso(n.i), pazienza: 0.15 + 0.75 * caso(n.i + 3) }).get(n)
-function libera(P, a, x, z) { if (!a.p?.gruppo) return true; const p = a.p, ox = p.rif.x - p.corpo.x, oz = p.rif.z - p.corpo.z; return p.gruppo.nome !== 'paese' || vistaLibera(a.x, a.z, x, z, (u, v) => A.alto(P, p, u - ox, v - oz)) }
+function libera(P, a, x, z) { if (!a.p?.rif || !a.p.corpo) return true /* chi scia: può avere un gruppo di amici, ma non un posto nel paese */; const p = a.p, ox = p.rif.x - p.corpo.x, oz = p.rif.z - p.corpo.z; return p.gruppo.nome !== 'paese' || vistaLibera(a.x, a.z, x, z, (u, v) => A.alto(P, p, u - ox, v - oz)) }
 
 // ───────── Un giro ogni 0,4 secondi
 function attore(p) {
@@ -108,7 +108,7 @@ const FESTA = /^(brinda|ripagato)$/
 function versoAltri(p) { let D = 2.6, m = 0; for (const q of p.gruppo.gente) if (q !== p && q.rif.stato === 'festa') { const l = Math.hypot(q.corpo.x - p.corpo.x, q.corpo.z - p.corpo.z); if (l < D) { D = l; m = gira(Math.atan2(q.corpo.x - p.corpo.x, q.corpo.z - p.corpo.z) - p.corpo.giro) } } return m }
 /** Chi sta ai rifugi. Da chiamare dopo la posa e prima di quadro(), per chi non ha un copione suo. */
 export function presenza(P, p, dt) {
-  if (p.d.recita || !A) return; const g = p.gruppo, c = p.corpo, dx = g.eroe.x - c.x, dz = g.eroe.z - c.z, d2 = dx * dx + dz * dz, W = giro(P, p); if (Favori.offerta(P)?.p !== p && segni(P, p, dt)) return // chi ti porge il bicchiere non si mette a raccontare
+  if (p.d.recita || !A || !DICE.attive) return; const g = p.gruppo, c = p.corpo, dx = g.eroe.x - c.x, dz = g.eroe.z - c.z, d2 = dx * dx + dz * dz, W = giro(P, p); if (Favori.offerta(P)?.p !== p && segni(P, p, dt)) return // chi ti porge il bicchiere non si mette a raccontare
   let V = VISTI.get(p); if (d2 > 100 || p.rif.stato !== 'festa' || p.allarme || p.rif.bambino) { if (!V || V.f < 0.01 && V.sorriso < 0.01 && !V.rea) return } if (!W.D.size && !A.mondoDi(P).memoria.size && !V?.rea) return
   V ??= visto(p); const M = A.mondoDi(P), dist = Math.sqrt(d2), a = gira(Math.atan2(dx, dz) - c.giro), T = c.T
   if ((V.pausa -= dt) <= 0 && d2 < 100) { // cinque volte al secondo si pensa, a ogni fotogramma si muove

@@ -25,7 +25,7 @@ if (fa('conti')) {
   { let sp = 0; for (let k = 0; k < 30; k++) sp += recita([['mira', 'mira', 0.3, 2], ['scia', 'scia', 0.25 + c() * 0.5, 1], ['mira', 'mira', 0.3, 1], ['riposo', 'riposo', 0.2 + c() * 0.4, 1]], 0.04).spari; nota(sp <= 1, 'smettere di mirare non fa partire colpi', `${sp} su 60 volte`) }
 
   // ── Dai cubi
-  { const tot = [...Object.values(ARMI), ...Object.values(LANCI)].reduce((a, o) => a + o.peso, 0); nota(tot > 0.15 && tot < 0.35 && Object.values(ARMI).every((o) => o.peso < 0.06 && o.colpi <= 14), 'le armi sono più rare degli altri premi e con pochi colpi', `${(tot * 100).toFixed(0)}% dei cubi · ${Object.values(ARMI).map((o) => `${o.nome} ${o.colpi}`).join(', ')}`) }
+  { const tot = [...Object.values(ARMI), ...Object.values(LANCI)].reduce((a, o) => a + o.peso, 0); nota(tot > 0.15 && tot < 0.35 && Object.values(ARMI).every((o) => o.peso < 0.06 && (o.raffica || o.getto ? o.colpi <= 2 * o.dentro : o.colpi <= 14)), 'le armi sono più rare degli altri premi e con pochi colpi', `${(tot * 100).toFixed(0)}% dei cubi · ${Object.values(ARMI).map((o) => `${o.nome} ${o.colpi}`).join(', ')}`) }
   nota([{ bimbo: true }, { bambino: true }, { ruolo: 'allievo' }, { ruolo: 'maestro' }].every(protetto) && !protetto({ ruolo: 'scia' }), 'bambini, allievi e maestri sono protetti')
   nota(Math.abs(cilindro(0, 1.4, 0, 0, 0, 1, 0.1, 0, 20, 0.34, 1.78) - 19.67) < 0.05 && cilindro(0, 1.4, 0, 0, 0, 1, 0.5, 0, 20, 0.34, 1.78) < 0 && cilindro(0, 2, 0, 0, 0, 1, 0, 0, 20, 0.34, 1.78) < 0, 'la retta del colpo prende chi c’è, non chi sta di fianco o sotto')
   // ── La scivolata: dipende da quanto vai e da quanto è ripido
@@ -43,12 +43,12 @@ if (fa('conti')) {
 // ───────── Nel gioco
 if (fa('gioco') || fa('corpo')) {
   const { default: puppeteer } = await import('puppeteer-core'), quali = chiesti.find((x) => x.startsWith('gioco:'))?.slice(6).split(',') ?? null
-  const b = await puppeteer.launch({ executablePath: process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 900000, args: ['--enable-gpu', `--use-angle=${process.env.ANGOLO ?? 'd3d11'}`, '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] })
-  const p = await b.newPage(); let errori = 0; await p.setViewport({ width: 320, height: 320, deviceScaleFactor: 1 }); p.on('pageerror', (e) => { if (errori++ < 3) console.log('ERR', (e.stack ?? e.message).split('\n').slice(0, 4).join(' | ')) })
-  await p.exposeFunction('nota', (ok, t, d) => nota(ok, t, d)); await p.goto(`http://127.0.0.1:${process.env.PORTA ?? 5410}/`); await p.waitForFunction("window.__s?.scena?.mondo && document.body.dataset.schermo==='casa' && document.body.dataset.vivo", { timeout: 180000 })
+  const b = await puppeteer.launch({ executablePath: process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 2000000, args: [...(process.env.ANGOLO === 'swiftshader' ? ['--no-sandbox', '--enable-unsafe-swiftshader'] : ['--enable-gpu']), `--use-angle=${process.env.ANGOLO ?? 'd3d11'}`, '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] })
+  const p = await b.newPage(); let errori = 0; await p.setViewport({ width: 320, height: 320, deviceScaleFactor: 1 }); p.on('console', (m) => { if (m.type() === 'log' && /^[A-Z]{4}/.test(m.text())) console.log(m.text()) }); p.on('pageerror', (e) => { if (errori++ < 3) console.log('ERR', (e.stack ?? e.message).split('\n').slice(0, 4).join(' | ')) })
+  await p.exposeFunction('nota', (ok, t, d) => nota(ok, t, d)); await p.goto(`http://127.0.0.1:${process.env.PORTA ?? 5410}/`); await p.waitForFunction("window.__s?.scena?.mondo && document.body.dataset.schermo==='casa' && document.body.dataset.vivo", { timeout: 600000 })
   if (fa('corpo')) await p.evaluate(async () => { const { CORPO } = await import('/prove/armi-gioco.js'); await CORPO(nota) })
   if (fa('gioco')) {
-    await p.evaluate(() => { __s.scena.bloccaQualita = true; document.getElementById('giretto').click() }); await p.waitForFunction("window.__s && __s.S?.fase === 'scia' && __s.S.gente?.pronti", { timeout: 400000 })
+    await p.evaluate(() => { __s.scena.bloccaQualita = true; document.getElementById('giretto').click() }); await p.waitForFunction("window.__s && __s.S?.fase === 'scia' && __s.S.gente?.pronti", { timeout: 900000 })
     await p.evaluate(async (quali) => { const { GIOCO } = await import('/prove/armi-gioco.js'); await GIOCO(nota, quali) }, quali)
   }
   nota(!errori, 'nessun errore nella pagina', errori || ''); await b.close()

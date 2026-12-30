@@ -179,6 +179,8 @@ Chiesto dall'utente: l'entrata in paese deve essere come quella vera, col negozi
 - **Negozio** «Lamina», sotto le arcate della Stub'n (`negozio-misure`, `-reparti`, `-casa`, `-merce`, `negozio.js`): ci si ferma sul cerchio davanti alla porta, si entra, si gira fra sette reparti, si compra con le monete del gioco e il capo è subito addosso. Prezzi e gradi sono quelli dell'armadio. Le racchette sono una fila nuova (`bastoncini.js`).
 - Righe in file altrui: `edile.js` (apertura vuota), `progressi.js`, `pagina-mia.js`, `guardaroba.js`, `attrezzatura.js`, `figurine.js` (racchette), `main.js` (`azioni.negozio`), `sopravvivi.js` (aggancio del negozio accanto alla locanda).
 - Prove: `node prove/entrata-conta.mjs`, `node prove/negozio.mjs <cartella>`. In partita non ancora visto.
+- **Villaggio dei Krampus** (ramo `claude/spigolo-krampus-villaggio`, 212, 1306). Posti in `krampus-posti.js`, cose rimediate in `krampus-cose.js`, case in `krampus-capanne.js`, campo in `krampus-park.js`, elenco dei pezzi in `krampus-officina.js` (gira nel lavoratore), montaggio in `krampus-villaggio.js`. Una riga in `officina-case.js` per il tipo `krampus`. 1,16 milioni di triangoli, 440 mila solo sotto i 95 m. Prove: `krampus-posti`, `krampus-conta` (numeri sani, neve disegnata entro 7 cm da quella che si sente). Foto: `krampus-studio.mjs`. Non ancora agganciato al gioco.
+- Entrata: massi con la neve dal bordo morbido, etichette dei cassonetti e della sbarra leggibili, piumino e cassetta nella garitta. Solo prova dei numeri, foto in arrivo dai Mac.
 
 ## 29 dicembre, notte: il villaggio dei Krampus si aggancia al gioco
 - `krampus-campo.js` (nuovo): la neve dei salti si somma alla fisica, muri, tavolo e fuoco fermano chi scia, chi vola sopra il ciglio passa, massi e alberi restano fuori. Righe in file altrui: `avventura.js` (chiamata, posti liberi, massi), `calpestio.js` (chi va a piedi sente le maglie di `mondo.krampus`); `paese.js` (`occupato`).
@@ -202,6 +204,14 @@ A trama: `lavori.luis` è Vigil; chi suona (`burga`) sta a terra davanti al palc
 - `src/krampus-case.js`: palafitta (Zack), cucina (Perchta), cantiere (Gidi), officina a mezzo bidone (Urschl), doppia (Hias e Hois), secchio (Vigil). `POSTI.letti[].di`, `fuoco.sedute[].di` e `ganci[].di` dicono di chi è ogni posto; la strada d'arrivo passa fra le case.
 - `src/krampus-maglie.js`: quello che sta sotto i tetti si disegna solo da vicino e non fa ombra.
 A calpestio: una riga mia in `raccogli`: se `geometry.userData.vero` c'è, si sentono solo i primi `vero` indici (gli altri sono copie leggere). Altrove non cambia niente.
+
+### 29 dicembre, notte: il negozio di sci rifatto, fuori e dentro (visto nello studio, NON in partita)
+- `strumenti/negozio.py` → `public/interni/negozio.bin`: stanza costruita in Blender con la luce calcolata. Vuole `FONT=<cartella con bc-600-normal.ttf e bc-800-italic.ttf>`, ricavati con fontTools da `@fontsource/barlow-condensed`; `strumenti/negozio-merce.json` viene da `negozio-reparti.js` + `progressi.js`.
+- `src/negozio-stanza.js` la monta nel gioco: riflessi da una foto della stanza fatta una volta, commesso e cliente vivi (`persone.js`) che si parlano. `src/negozio-urti.js`: gli ostacoli. `negozio-casa.js`: vetri, telai, porta, lampade e tutta la facciata.
+- `src/negozio.js`: a piedi si entra dalla porta e si cammina; davanti a un pezzo compare «Guarda» e si apre il suo cartellino. Con gli sci ai piedi resta il cerchio davanti alla porta.
+- Prove: `prove/negozio-cammina.mjs` (Node: porta, 7 reparti, 5 muri), `prove/negozio.mjs <cartella> [fuori|dentro|reparto|compera|piedi]` (studio).
+- File di altri, poche righe: `src/appoggi.js` (i pezzi con `urto`/`senzaUrto` accanto a un rifugio non nascondono più i suoi muri a chi cammina), `src/lumi.js` + `src/luce.js` (`DENTRO`: lampade accese anche di giorno per chi è dentro).
+- A chi prova in partita: entrare a piedi dalla porta, girare fra gli scaffali con la camera, comprare, uscire; guardare che non nevichi dentro.
 
 ### 29 dicembre, notte: arredi dell'entrata rifatti (visto nello studio, NON in partita)
 - `src/arredi-entrata.js` (nuovo): cassonetti, sbarra, lettore, garitta, lampioni, aiuola, cavalletto e tombino; `attorno-valle.js` dice solo dove stanno. `facciata-valle.js`: massi del torrente a spacco, con crepe e neve. `biglietteria.js`: le sdraio di `sdraio.js`.
