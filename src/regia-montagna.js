@@ -72,7 +72,8 @@ export class RegiaMontagna {
     const { M } = this, urto = M.urto.bind(M); M.urto = (x, z) => { const p = this.aereo.E.pacco; return p?.terra && nellaCassa(p, x, z) ? [p.x, p.z] : this.atterraggio.urto(x, z) ?? this.mongolfiera.urto(x, z) ?? urto(x, z) }
     // il mondo va avanti anche mentre sei in seggiovia: il passo lo dà il mondo, non gli sci
     const aggiorna = M.aggiorna?.bind(M); if (aggiorna) M.aggiorna = (camera, sciatore, t) => { aggiorna(camera, sciatore, t); this.passo(Math.min(0.1, Math.max(0, t - (this.t0 ?? t))), camera); this.t0 = t }
-    this.tunnel = new Tunnel(this); this.mammut = new MammutBosco(this); this.piccoli = new YetiPiccoli(this)
+    this.tunnel = new Tunnel(this)
+    this.mammut = new MammutBosco(this); this.piccoli = new YetiPiccoli(this)
     M.montagna?.butta(); M.montagna = this // si legge: aereo.E.volo dà posizione e velocità dell'aereo a chi fa il suono
   }
   butta() { this.regia.azzera(); this.tunnel.butta(); this.mammut.butta(); this.piccoli.butta(); this.parapendio.butta(); this.S = null; this.morta = true }

@@ -4,7 +4,7 @@ import * as THREE from 'three'
 import { limita } from './corpo.js'
 import { posaIdeale } from './sciatore.js'
 import { Stacco } from './stacco.js'
-import { CLIC, dolce, dove, fotografa, LARGO, MEZZO, scorre, vesti } from './attacco.js'
+import { SOSTE, CLIC, dolce, dove, fotografa, LARGO, MEZZO, scorre, vesti } from './attacco.js'
 import { posaDi } from './tavola-scena.js'
 import { fotogramma, liscio as sf } from './posa-piedi.js'
 
@@ -17,8 +17,32 @@ const SCATTI = [[0.2, 1], [0.46, 1]] // tavola: dietro, davanti
 const Xt = FIANCO.tavola // il corpo che lascia la tavola: [u, bacino x y z, quanto si china avanti, quanto sta su, quanto verso la tavola]
 const CORPO = [[0, -0.03, 0.86, 0, 0.08, 1, 0], [0.11, -0.16, 0.56, 0.08, 0.62, 0.8, 0], [0.2, -0.16, 0.55, 0.08, 0.64, 0.78, 0], [0.31, 0.02, 0.72, -0.04, 0.4, 0.9, 0], [0.42, 0.08, 0.6, -0.05, 0.6, 0.8, 0], [0.48, 0.09, 0.59, -0.06, 0.62, 0.78, 0], [0.57, 0.36, 0.82, 0.08, 0.25, 0.97, 0], [0.71, Xt, 0.9, 0, 0.06, 1, 0], [0.82, Xt - 0.02, 0.43, 0.08, 0.62, 0.7, 0.42], [0.87, Xt - 0.02, 0.45, 0.07, 0.56, 0.75, 0.36], [1, Xt, 0.925, 0.02, 0.04, 1, 0]]
 
+/** Prima di infilare lo scarpone nella tavola: u a cui ci si ferma (da 1 a 0), secondi, e che cosa si fa. Solo se c'è neve da togliere. */
+export const PULIZIA = { mani: { u: 0.82, dura: 1.5 }, davanti: { u: 0.68, dura: 0.66 }, dietro: { u: 0.375, dura: 0.66 }, da: 0.2 }
+/** Il tacco che batte due volte: [quanto è alto il piede 0..1, quanto è su la punta 0..1]. Sale piano, scende secco. */
+export const batteTacco = (r) => { const q = (r * 2) % 1, p = r >= 1 ? 1 : q; return [r <= 0 || r >= 1 ? 0 : p < 0.62 ? sf(0, 0.6, p) : 1 - ((p - 0.62) / 0.38) ** 2, sf(0, 0.14, r) * (1 - sf(0.88, 1, r))] }
+/** La mano che spazza la pedana davanti e poi quella dietro: { w quanto è lì, x dal lato dei talloni a quello delle punte, y, z, quale (0 davanti, 1 dietro), tocca }. */
+export function passaMano(r) {
+  const quale = r < 0.5 ? 0 : 1, q = r < 0.5 ? r / 0.44 - 0.14 : (r - 0.5) / 0.44, k = limita(q, 0, 1), tocca = q > 0.2 && q < 0.85, su = 0.07 * (1 - sf(0.05, 0.22, k) * (1 - sf(0.85, 1, k)))
+  return { w: sf(0, 0.12, r) * (1 - sf(0.9, 1, r)), x: -0.05 + 0.2 * (quale ? 1 - sf(0.18, 0.88, k) : sf(0.18, 0.88, k)) /* la seconda torna indietro da dove la prima finisce */, y: 0.13 + su, z: tra(-0.25, 0.25, sf(0.43, 0.59, r)), quale, tocca }
+}
+
 export class Sgancio extends Stacco {
-  constructor(verso, d, fine, { mezzo, aste } = {}) { super(verso, fine); this.tipo = d.attrezzo === 'tavola' ? 'tavola' : 'sci'; this.dura = (verso > 0 ? LASCIA : RIMETTI)[this.tipo]; this.mezzo = mezzo; this.aste = aste; this.passi = this.tipo === 'tavola' ? SCATTI : verso > 0 ? CLIC.lascia.map((s) => [s - 0.02, 1]) : CLIC.rimette.map((s) => [0.95 - s, 1]); this.F = fotogramma(); this.lato = d.guardia === 'goofy' ? -1 : 1; this.fakie = d.fakie; this.cam = 0 }
+  constructor(verso, d, fine, { mezzo, aste } = {}) { super(verso, fine); this.tipo = d.attrezzo === 'tavola' ? 'tavola' : 'sci'; this.dura = (verso > 0 ? LASCIA : RIMETTI)[this.tipo]; this.mezzo = mezzo; this.aste = aste; this.passi = this.tipo === 'tavola' ? SCATTI : verso > 0 ? CLIC.lascia.map((s) => [s - 0.02, 1]) : CLIC.rimette.map((s) => [0.95 - s, 1]); if (verso < 0 && this.tipo === 'sci') this.soste = SOSTE; this.F = fotogramma(); this.lato = d.guardia === 'goofy' ? -1 : 1; this.fakie = d.fakie; this.cam = 0 }
+  /** Sulla tavola ci si ferma a pulire: torna true finché dura. sporca: { mani, davanti, dietro } 0..1, lo dice la neve vera. */
+  sosta(dt) {
+    if (this.tipo !== 'tavola') return false; const F = this.ferme ??= { mani: 0, davanti: 0, dietro: 0 }
+    for (const n of ['mani', 'davanti', 'dietro']) { const P = PULIZIA[n]; if (this.u <= P.u && this.u > P.u - 0.06 && F[n] < P.dura && (F[n] > 0 || (this.sporca?.[n] ?? 0) > PULIZIA.da)) { F[n] = Math.min(P.dura, F[n] + dt); return true } }
+    return false
+  }
+  /** A che punto è ognuna, 0..1; 0 quando non si fa. */
+  punto(n) { const r = (this.ferme?.[n] ?? 0) / PULIZIA[n].dura; return r < 1 ? r : 0 }
+  /** Quello che la pulizia toglie davvero dalla neve attaccata (neve-attrezzi.js). */
+  pulisce(nevi, dt, suona) {
+    const D = this.lato > 0 ? 0 : 1, P = nevi.piedi, pedana = (i) => Math.max(P[i].q[2], P[i].q[3]); this.sporca = { mani: Math.max(pedana(0), pedana(1)), davanti: P[D].q[5], dietro: P[1 - D].q[5] }
+    const r = this.punto('mani'); if (r > 0) { const m = passaMano(r); if (m.tocca) nevi.spazza(m.quale ? 1 - D : D, dt) }
+    for (const [n, i] of [['davanti', D], ['dietro', 1 - D]]) { const c = Math.floor((this.ferme?.[n] ?? 0) / PULIZIA[n].dura * 2 + 1e-6), T = this.tacchi ??= {}; while ((T[n] ?? 0) < c) { T[n] = (T[n] ?? 0) + 1; nevi.batte(i, 0.62, true); suona?.() } }
+  }
   /** Dove sta chi è sceso, rispetto agli attrezzi: { x, z, rotta }. */
   static accanto(q) { const l = q.tipo === 'tavola' ? FIANCO.tavola * (q.lato ?? 1) : (q.mezzo ?? MEZZO) + LARGO; return { x: q.x + Math.cos(q.rotta) * l, z: q.z + Math.sin(q.rotta) * l, rotta: q.rotta } }
 
@@ -42,6 +66,9 @@ export class Sgancio extends Stacco {
     const piede = (x, y, z, giro, alza) => ({ w: 1, p: [x, y, z], giro, alza })
     if (u > this.passi[0][0]) f.libero = piede(tra(tra(0, X + 0.03, dietro), X + 0.085, passo), 0.13 * onda(0.23, 0.4) + 0.05 * onda(0.64, 0.77) + tra(tra(0.05, terra[0], dietro), terra[1], passo), tra(tra(0.275, 0.19, dietro), -0.02, passo), tra(-82, 0, passo), -0.35 * onda(0.23, 0.4) + 0.2 * onda(0.64, 0.77))
     if (u > this.passi[1][0]) f.avanti = piede(tra(0, X - 0.085, davanti), 0.15 * onda(0.5, 0.67) + tra(0.05, terra[2], davanti), tra(-0.275, 0.02, davanti), tra(-98, 0, dolce(0.52, 0.68, u)), -0.35 * onda(0.5, 0.67))
+    const pm = this.punto('mani'); if (pm > 0) { // chinati verso la tavola, il petto gira e la mano da quella parte passa sulle due pedane
+      const m = passaMano(pm), w = m.w; f.m[0] = mix(f.m[0], [m.x, m.y + hT, m.z], w); f.g[0] = mix(f.g[0], [0.3, 0.5, 0.6 * Math.sign(m.z || 1)], w); f.a = mix(f.a, [ax - 0.12 + e * ay, ay - 0.05 + hT, az + 0.05 + m.z * 0.25], w); f.su = mix(f.su, [-0.72 + e, 0.62, m.z * 1.1 - 0.05 + this.lz], w); f.fr = mix(f.fr, [-0.8, -0.45, -0.45 + m.z * 0.6], w); f.te = mix(f.te, [-26, m.z * 40], w) }
+    for (const [n, chi] of [['davanti', 'avanti'], ['dietro', 'libero']]) { const r = this.punto(n), L = f[chi]; if (r > 0 && L) { const [h, punta] = batteTacco(r), a = 0.30 * punta; L.alza -= a; L.p = [L.p[0], L.p[1] + 0.085 * h + 0.169 * Math.sin(a), L.p[2]]; f.a = [f.a[0] - 0.012 * punta, f.a[1] - 0.012 * punta, f.a[2]] } }
     P.metti({ ...posaIdeale(0), rotta: 0, tempo: scena.t, vento: 0, mani: ['sciolta', 'sciolta'] }, f, l, { attrezzo: 'tavola', fakie: this.fakie, v: 0, spigolo: 0 }); if (this.verso < 0) P.ultima = { t: scena.t, W: fotografa(scena.tu) }
   }
   /** La neve vera sotto un punto accanto agli attrezzi, rispetto a dove sta il corpo. */

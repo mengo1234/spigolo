@@ -2,7 +2,7 @@
 
 - **Fatto:** i sei difetti delle prime foto, amici, famiglia, pericolo sentito (spento), memoria lunga, bambini in salvo. Prove Node tutte giuste.
 - **Visto in partita:** avvicinamento, blocco, insistenza, spalle e amici (giro Mac 52408258050). Sul PC, 29 dicembre: bambino per mano, bambino in braccio, famiglia, colpo vicino, classe dei bambini (nessuno toccato, al minimo 1,68 m; il maestro è quasi sempre fuori dall'inquadratura).
-- **Non vista in partita:** la frenata in gara davanti ai bambini. `famiglia` e `salvi-braccio` rivisti il 29 dicembre, tutti i controlli giusti.
+- **Non dimostrati in partita:** la frenata in gara davanti ai bambini e il maestro che raduna (vedi in fondo). `famiglia` e `salvi-braccio` rivisti il 29 dicembre, tutti i controlli giusti.
 - **Difetto aperto, si vede in `famiglia`:** se segui da vicino chi porta via il bambino, le code degli sci in spalla ti restano accanto al viso (0,26 m dal centro della testa). Farlo andare più svelto era peggio (il bambino restava indietro, contro il muro): tolto. La via giusta è fermare te contro gli sci: a chi tiene `contatti-pedone.js`, `sciDa(corpo, giro, x, z)` di `prossimita.js` dà la distanza.
 - **`parla` e `memoria` viste sul PC (ultra), tutti i controlli giusti:** chi ti parla camminando si volta e ti aspetta se resti indietro, poi riparte con te (sci a 0,60 m, corpi a 0,56 m); chi avevi bloccato ti riconosce cinque minuti dopo e ti guarda storto. I cinque minuti li fa passare la prova: non è una discesa sciata per intero.
 - **Sci in spalla con il bambino, corretto ma solo in Node:** il piccolo sta alla sinistra del grande (dalle punte passa ora 0,13 m nel caso peggiore, 0,32 o più negli altri; prima gli finivano sopra), e il grande si gira prima di partire. Se gli stai incollato dal lato degli sci restano a 0,28 m dal centro del tuo corpo: ti sfiorano, non ti entrano dentro.
@@ -140,12 +140,46 @@ Tutto **visto nello studio** (`amici-studio.mjs`, Mac), non in partita.
 
 ## Alzarsi dalla panca, posto negato, sorso, allegria (29 dicembre)
 - **Chi si alza** (`lascia-panca.js`): mani al tavolo, su, di lato fino in fondo alla panca, poi si volta e va; in testa al tavolo passa largo, perché lì ci sono i bastoncini. Vale anche per chi entra perché nevica. Chi è chiuso fra due vicini non sceglie di andarsene.
-- **Posto negato** (`nega` in `favori.js`): si sposta col sedere, prende il casco da sotto il tavolo e lo posa accanto, braccio aperto verso di te, testa che dice no. Il casco resta finché siede e tu sei vicino.
+- **Posto negato** (`nega` in `favori.js`): si sposta col sedere, prende il casco e lo posa accanto, braccio aperto verso di te, testa che dice no. Il casco resta finché siede e tu sei vicino.
 - **Sorso**: il manico guarda di lato, quindi inclinando il bicchiere la mano non sale più sulla maschera. La cannuccia arrivava a 2 mm dagli occhiali: ora pende dall'altra parte, a 22 mm.
 - **Allegria**: mano o bicchiere in alto, busto indietro, spalle che ridono, si gira verso i vicini. Prima era uguale alla stima.
 
-Limiti: con la neve, chi è chiuso fra due vicini esce ancora in linea retta come prima. Il casco compare in mano sotto il piano del tavolo.
+I due limiti di allora (neve, casco sotto il tavolo) sono chiusi nel capitolo qui sotto.
 
 Il controllo rosso dell'allegria nello studio: non era un difetto del gioco. Nei giri 9 e 11 la stessa persona, appena prima, aveva avuto paura e si era alzata per andare dentro (`alza`): al tavolo non c'era più nessuno. Lo studio ora in quella scena toglie la porta. Altri «non reagisce» venivano dalla pausa di 14-30 s fra due reazioni, che lo studio saltava male.
 
 Panca, bastoncini, posto negato, sorso e allegria: **visti nello studio** (giri 52547139461, 52548817036 e 52551222877, l'ultimo tutto verde), non in partita. L'uscita con la neve non è stata guardata.
+
+## Ultimo pezzo: neve, casco, giro in partita (29 dicembre)
+- **Neve, chiuso fra due vicini:** si alza prima il vicino, poi lui esce di lato. Se i vicini sono bambini non li fa alzare: si copre e resta. **Visto nello studio** e in Node a 30, 60 e 120 Hz.
+- **Casco:** è già sul tavolo da quando il rifugio si riempie (al massimo tre per rifugio). Per negare il posto lo prende da lì, lo alza oltre il bordo e lo posa sulla panca. Chi non ha un casco posa la mano. **Visto nello studio.**
+
+**Giro in partita** (Mac 52580516881, Saxnerhütte, ultra, scheda grafica mai caduta):
+- Visti: posto negato con la mano, uno che si alza ed entra dalla porta, scusa (0,95 → 0,65), da bere pagato (0,65 → 0,30), chi ti tradisce indicandoti. La pattuglia riceve la tua posizione, ma nei secondi ripresi non si è avvicinata.
+- **Sorso: NO.** Fra te e chi offriva c'era una panca: camminavi sul posto contro il legno e il bicchiere non arrivava. Corretto: te lo offre, e il tasto compare, solo se c'è strada fino a un braccio da lei; chi si scusa o paga da dietro una panca resta lì e si gira.
+- **Caschi sui tavoli: zero**, anche dopo aver aspettato che siano seduti (secondo giro). In partita chi nega il posto lo fa con la mano. Sulla terrazza della Saxnerhütte montata in Node nessuno ha insieme un posto vuoto accanto e una mano che di solito non tiene niente (chi mangia ha le due posate, gli altri hanno un vicino a meno di un metro); per la gente dei tavoli in partita non l'ho contato. Il casco resta un caso raro.
+- **«Sei ore dopo non te ne vuole più»:** sbagliava la prova. Una rissa si dimezza in 25 ore di gioco: dopo sei ore il rancore va da 0,30 a 0,25, come deve. Ora la prova aspetta tre giorni.
+- **Maestro:** la classe era già raccolta prima del tuo arrivo e la distanza minima è stata 27 m: non dimostra che raduni per te.
+- **Gara:** un bambino c'era (7 · Kalcher Alm), ma le foto finiscono a 16 m, a 12,4 m/s: la frenata comincia, la fine non è ripresa.
+- Costo: 4,1 → 4,4 ms a metà classifica, 10,4 → 13,3 nel 5% peggiore.
+
+**Secondo giro** (Mac 52591945987): il sorso ora funziona, **visto in partita**: preso di mano, bevuto, restituito, scalda. Chi non ha strada fino a te tiene il posto invece di offrire. Provato anche in Node (`favori.mjs`).
+
+## Strada e orari (29 dicembre, sera)
+- **Orari** (`src/orari.js`, un posto solo): quanta della gente possibile è in giro a ogni ora in paese, sulle piste, sui sentieri, a lezione, a tavola; col brutto tempo meno, sabato e domenica si comincia prima e si finisce tardi (la settimana avanza a ogni mezzanotte del gioco). Le piste tirano vicino agli impianti al mattino, vicino ai rifugi a pranzo, verso valle alla fine. I numeri massimi non sono cambiati.
+- **Fila del pulmino** (`src/strada-viva.js`, `FilaBus`): posti veri lungo il bordo interno del marciapiede, coppie vicine, si sale uno per volta e gli altri avanzano; il pulmino aspetta al massimo 26 s. Prima otto persone si ammucchiavano fino a 0,13 m.
+- **Chi aspetta** (`attende`): guarda la strada, l'ora, incrocia le braccia, si scalda le mani, parla con chi ha accanto. Non si appoggia: alla fermata non c'è niente a cui appoggiarsi.
+- **Incontro a te** (`devia`): comincia a 5 metri, una curva sola, sempre dalla stessa parte; senza posto gira la spalla. `prossimita.js` ora passa dalla stessa parte: prima poteva scegliere l'altra e le due spinte si annullavano.
+- Le foto di prima senza sci in spalla e senza carrozzerie: la prova non disegnava fra una foto e l'altra, e il gioco prepara gli oggetti nuovi disegnando. Da confermare con le foto nuove.
+- Prove: `orari.mjs`, `strada-viva.mjs`; in partita `spigolo-strada.mjs`, `spigolo-orari.mjs`.
+- **Sci appesi per aria** (visto in partita, difetto vero): `bordo-autobus.js` avvolgeva `G.sci` e perdeva `dt`; conti nulli, sci fermi dov'erano. Corretto, da solo su main. Prova `sci-in-spalla.mjs`.
+- **Si tirano indietro** (`src/scansa.js`): chi è grande si scosta di lato se arrivi veloce con sci o macchina, e arretra da un'arma in mano che vede. Usa la `minaccia` di `bambini-salvi.js`. In Node ti passa a 1,8 m invece che addosso, poi torna al suo posto. Prova `scansa.mjs`. In partita non ancora visto.
+- Chi accompagna non cammina più nel mucchio di neve a bordo strada (ci spariva fino alla vita).
+- **Coppie ferme come statue** (`compagnia.js`): chi restava indietro si fermava a 1,58 m, l'altro lo voleva entro 1,4 e aspettava 14 secondi. Ora se si è fermato lì vicino si riparte. Era la prova `prossimita-insieme` rossa su main.
+- **Ti sfioravano** (0,56 m in partita; in Node 11 incontri su 60 sotto i 60 cm): la deviazione segue la strada di chi cammina, e dove la strada gira riportava addosso. Ora c'è anche il mezzo passo di lato (`mezzoPasso`), calcolato su dove sarete fra poco: 3 su 60, tutti di chi si sta fermando o fra due ostacoli.
+- **La spalla non si vedeva** perché lo sguardo la cancellava: chi ti guardava riportava il busto dritto (`mostra` in `prossimita.js`). Ora le due cose si sommano, e il busto accompagna di più la testa.
+- **Piste piene** dalle 9:12 alle 15:48 (regia, 30 dicembre).
+- **Sci in mano:** finché il modello da vicino non è pronto resta quello leggero, invece di sparire.
+- **Sul PC:** `PC=1 SOLO='^(fronte|spalla|fermata|ms)$' … node prove/con-server.mjs prove/spigolo-strada.mjs dopo` misura anche i ms. Per la fermata, se in 30 s non arriva nessuno, è la prova a mandarcene sette.
+- Chi gioca fermo in mezzo alla strada ferma i mezzi, e quindi anche chi vuole attraversare: ingorgo visto alle strisce, da decidere se far suonare e passare di lato.
+- **Mezzo fermo sulle strisce** (regia, 30 dicembre): chi attraversa non lo aspetta più. Se è fermo da un secondo e mezzo conta solo se sta proprio sul passaggio, e allora gli si gira attorno, davanti o dietro (`attorno`, `sbarra`). In Node 5 casi su 5; in partita da vedere.

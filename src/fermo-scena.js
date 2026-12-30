@@ -226,7 +226,7 @@ export class Fermo {
     if (t > 2.3) { this.lascia(true); C.arresto = null; C.buio = 0; this.filo.lascia('arresto'); this.avvisa(Q.E) }
   }
   /** Chiude la scena e rimette a posto tutto quello che è suo. tieni: chi chiama pensa lui ad arresto e filo. */
-  lascia(tieni = false) { const Q = this.q; if (!Q) return; this.q = null; if (Q.D && !Q.D.finito) Q.D.chiudi('interrotto'); if (Q.H?.dialogo === Q.D) Q.H.dialogo = Q.H.dopo = null; this.via(); (this.A?.corpo?.() ?? null)?.zaino?.chiudi?.(); for (const u of [Q.a, Q.b]) if (u?.gesti) u.gesti.esce = true; if (!tieni) { this.C.arresto = null; this.C.buio = 0; this.filo.lascia('arresto') } }
+  lascia(tieni = false) { const Q = this.q; if (!Q) return; this.q = null; if (Q.D && !Q.D.finito) Q.D.chiudi('interrotto'); if (Q.H && Q.H.dialogo === Q.D) Q.H.dialogo = Q.H.dopo = null; this.via(); (this.A?.corpo?.() ?? null)?.zaino?.chiudi?.(); for (const u of [Q.a, Q.b]) if (u?.gesti) u.gesti.esce = true; if (!tieni) { this.C.arresto = null; this.C.buio = 0; this.filo.lascia('arresto') } }
 
   // ───────── I corpi
   /** Che cosa fa ognuno adesso: pesi verso cui andare. */
@@ -305,7 +305,7 @@ export class Fermo {
   }
   /** Finché arrivano la camera scivola di lato; quando si parla la prende il palco. */
   regia(d, pos, mira) {
-    const Q = this.q; if (Q.fatto || Q.fase === 'parla' && Q.H) return; const k = liscio(0.1, 1.5, Q.t), fx = Math.sin(Q.rotta), fz = -Math.cos(Q.rotta), l = Q.lato, y = d.y ?? this.C.T.altezza(d.x, d.z), av = 0.4, di = -l * (this.C.az.scena?.verticale ? 6 : 4.9), x = d.x + fx * (av - 1.6) - fz * di, z = d.z + fz * (av - 1.6) + fx * di, h = Math.max(y + 1.7, this.C.T.altezza(x, z) + 0.8)
+    const Q = this.q; if (Q.fatto || Q.fase === 'parla' && Q.H) return; const k = liscio(0.1, 1.5, Q.t), fx = Math.sin(Q.rotta), fz = -Math.cos(Q.rotta), l = Q.lato, y = d.y ?? this.C.T.altezza(d.x, d.z), av = 0.4, di = -l * (this.C.az.scena?.verticale ? 6 : 5.8), x = d.x + fx * (av - 1.6) - fz * di, z = d.z + fz * (av - 1.6) + fx * di, h = Math.max(y + 1.7, this.C.T.altezza(x, z) + 0.8)
     pos.x += (x - pos.x) * k; pos.y += (h - pos.y) * k; pos.z += (z - pos.z) * k; mira.x += (d.x + fx * 0.5 - mira.x) * k; mira.y += (y + 1.1 - mira.y) * k; mira.z += (d.z + fz * 0.5 - mira.z) * k
   }
 }

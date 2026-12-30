@@ -62,3 +62,38 @@ Stessa mano dei quadri (`src/copertina.css`): striscia storta con la cresta al t
 **File d'altri toccati:** `src/main.js` (un import), `src/stile.css` (fondo e neve), `public/manifest.webmanifest`. Le vecchie `src/copertina-v.webp` e `-o.webp` non servono più ma restano lì.
 **Attenti ai nomi:** `.primo` e `.quadro` erano già di altri pezzi e rendevano nera la prima scena; qui si usano `sc-*` e `cop-*`.
 **Visto in partita** sui Mac (giro 52579655411), formato PC e telefono: prima schermata, quadri mentre carica, ingresso in pista; zero difetti. Sul PC di Fabio la prima schermata non è ancora stata vista. Difetti piccoli: gli occhi gialli del krampus si spengono nel disegno; sul telefono in piedi una mano di Milo tocca il bordo.
+
+## Lo scuro dietro le frasi
+Chiesto dalla trama: nei dialoghi il velo saliva quasi fino in cima e spegneva i visi (la maschera di Murl). In `src/segnavia.css` il velo ora resta in basso, al massimo a metà schermo e più leggero; il grosso lo fa un alone rotondo senza bordo dietro la frase (una sfumatura, non `blur`: sopra la scena costa ed è vietato da `schermo-lingua`). Di traverso, quando si sceglie, la frase sta in alto e lì il velo è dimezzato. La radio non cambia.
+**Visto in partita** sui Mac (giro 52589532989, sette formati, più un dialogo vero con Toni su PC e telefono): visi in luce, frasi leggibili sulla neve. L'ultima forma dell'alone, che toglie un contorno leggero, è vista solo in una pagina di prova, non in partita.
+
+## Chi serve alla locanda, sempre vestito
+Segnalato da Fabio: al banco si vedeva la ragazza senza camicetta. Il vestito cucito (`src/abito-oste.js`) è una maglia a parte: la guardia dei materiali (`src/guardia.js`) lo saltava finché non era pronto e disegnava intanto il corpo sotto. Ora chi ha `userData.veste` non si disegna finché il vestito non è pronto nello stesso fotogramma: compare un attimo dopo, ma intero. Da lontano la gente si disegna in un altro modo, che questa regola non copre.
+Il banco (`src/bancone.js`, regola in `src/sopravvivi.js`) sta ad almeno 3,4 m da rastrelliere e attrezzi della pista: prima gli sci coprivano chi ordina.
+**File d’altri toccati:** `src/guardia.js`, `src/persone.js`, `src/sopravvivi.js` (una riga ciascuno), `src/abito-oste.js` (due).
+**Visto in partita** sui Mac (giro 52607371347, PC, qualità media): prima svestita per 8 fotogrammi, dopo 0; tre rifugi senza sci davanti al banco. A 7-13 fps chi serve può comparire in ritardo o sfumando.
+
+## Gomiti, polsi e mani di tutta la gente
+Chiesto da Fabio: gomiti brutti e mani che sembravano staccate, da rifare in Blender per tutti.
+- **Braccia nude:** rifatte in Blender (`strumenti/gente/braccia-da.mjs`, `braccia.py`, `braccia_impacca.py`) in `public/gente/braccia.bin`, 62 KB. Sostituiscono quelle dei due livelli vicini e sono cucite alla mano (`src/braccia-nude.js`). Se il file manca restano le vecchie. I due livelli lontani non cambiano.
+- **Gomito:** punta d'osso e incavo chiuso nel vertice (`src/gomito-gente.js`), anche sotto camicie e giacche.
+- **Polso:** la mano aveva una sua immagine e più luce rossa sotto la pelle, e sulla cucitura si vedeva una riga. Ora tutto sfuma nella pelle del braccio con `versoPolso()` (`src/persone-corpo.js`).
+- **Chi serve compare tutto insieme** (`insieme()` in `src/guardia.js`): corpo, vestito, mani vere e quello che tengono. Prima si vedevano la camicia vuota, due mani che versavano da sole, o il barista senza mani.
+**File d'altri toccati:** `persone-corpo.js`, `corpo-nudo.js`, `pelle-nuda.js`, `guardia.js`, `abito-oste.js`, `mani-oste.js`, `oste.js`.
+**Prove:** `spigolo-braccia` e `spigolo-ostessa` (foto), `chi-serve-intero` (solo Node).
+**Già rosse su main, non per questo lavoro:** `mondo-vestiti-personale`, `maniche-festa`, `mondo-maniche-famiglia`, `mondo-corpi`.
+Vale anche per la figura semplice di chi è lontano, che prima restava fuori dalla regola: si vedeva la testa del barista da sola.
+**Banco e servizio in tempo:** il chiosco si cominciava a costruire solo a gioco partito, a pezzettini di 8 ms, e ne servono circa 1.400 (misurato in Node: da 640 a 1.680 secondo il rifugio). Ora quello vicino alla partenza nasce dietro al caricamento (`preparaVivi`, `Bancone.prepara`), dietro allo schermo nero si lavora a pezzi da 250 ms e in gioco per un quarto del fotogramma (con 8 ms fissi, a 5 fotogrammi al secondo il banco del primo rifugio non c'era ancora al momento di ordinare: visto sui Mac). In locanda il nero si alza quando banco, vestito e persona sono pronti anche per la scheda grafica. In coda alla guardia chi serve passa davanti a boschi e rocce. Righe in file altrui: `bancone.js`, `sopravvivi.js`, `main.js`, `guardia.js`. `prove/lavagna-rifugi.mjs` è rossa anche su main (il suo banco finto non ha `rovina`).
+**Visto in partita sul PC di Fabio** (qualità media, fila normale, 30 dicembre): tre rifugi, 149 fotogrammi su 149 con chi serve intero e vestito, mai assente; banco del primo rifugio presente dalla prima foto, gomiti e polsi puliti, niente stella sulla camicia.
+**Sui Mac** (giri 52680019682 e 52685563972): tre rifugi a posto dalla prima foto, comandi e risalite verdi; avventura e `fiato` verdi (avventura 203 s, su main 237 s sulla stessa macchina). In un giro l'avventura non era partita entro 90 s: rifatta, passa.
+**Camicia del barista:** le pieghe dell'ascella giravano tutto attorno e facevano una stella sul petto; ora sono due o tre tiranti (`src/abito-oste.js`).
+
+### Camere cinematografiche più indietro (30 dicembre, visto in partita sui Mac)
+Fabio: «io arretrerei la telecamera così si vedono meno difetti, in tutte». Voto 8 della regia sul foglio del PC.
+- **PC:** nei dialoghi si sceglie l'angolo come prima e poi si arretra (`LONTANO` in `inquadrature.js`): primi piani 1,28, gli altri 1,17; mai a meno di 2,25 m. Il viso va dal 21% al 16-18% dello schermo. Arretrano anche arresto, finale, seggiovia, valanga, scelta dell'attrezzo e testa e occhiali in negozio.
+- **Telefono in piedi:** le distanze sono quelle di prima, se no il viso scendeva all'8%. Restano i quadri nuovi dove prima erano sbagliati: cabinovia (la testa era tagliata), «in due» e «dalle spalle».
+- **Quadro pulito:** si evitano cane, bastoni e persone tagliate a metà. Per farlo la camera può girarsi di lato, ma mai fino al profilo (`u` non scende sotto 0,45): Cardamone sembrava guardare fuori dal quadro.
+- Righe in file altrui: `finale.js`, `fermo-scena.js`, `salita.js`, `tavola-scena.js`, `valanga-scena.js`, `negozio.js`.
+- Prove: `braccio-dentro`, `inquadrature`, `inquadrature-dialoghi`, `inquadrature-vicini`, `cabina-giocatore`; foto con `prove/spigolo-scene-camera.mjs` (un browser nuovo ogni poche scene, se no la scheda dei Mac cade e le foto escono nere).
+- **Ritocchi visti in partita sui Mac** (giro 52673396839, 76 foto): Cardamone parla verso Bomba e non si vede di profilo; sul telefono i visi restano grandi, anche in cabinovia. Una foto (Gatta, Bomba al rifugio) è uscita nera due volte: stessa distanza e stesso viso dei tre giri in cui era giusta, quindi non è la camera; probabile scheda dei Mac persa, non misurato.
+- Aperto: nel negozio di sci il terreno sta sopra il pavimento, da 0,2 m alla porta a 2 m in fondo, e si vede neve nella stanza. Misurato in partita, c'era anche prima.

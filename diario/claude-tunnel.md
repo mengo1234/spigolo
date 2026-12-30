@@ -6,33 +6,28 @@
 - Le monete fanno suonare la canna più vicina. Baule (+30) e moneta nascosta (+15) una volta per salvataggio.
 - A colpi (evento `sparo`, solo se `da` è `tu`): cinque geodi (3 monete l'uno, +20 una volta sola se tutti), le canne suonano.
 
-## Visto nello studio (Mac, giro 52570198229, versione 9a5bde95)
-Buona la base; da rifare facciata gonfia, neve ritagliata davanti alla bocca, raggio di sole bruciato, poco blu di giorno, canne staccate dalla volta. Corretti nella versione dopo, **non ancora rivista**.
+## Il ghiaccio da vicino
+- Le pareti sono scavate a conche come nelle grotte glaciali: pendenza, altezza e crepe aperte in una carta fatta dal gioco. Fondi più scuri, creste più chiare. Il lucernario non brucia più il bianco e il raggio si spegne quando ci passi dentro.
 
-## Limiti
-- Mai visto in partita: né con la neve vera né con la nevicata, che potrebbe cadere anche dentro.
-- Nasce in circa 450 fotogrammi, il più lungo 45 ms in Node sul PC occupato.
+## Prove
+- `prove/tunnel.mjs organo` senza grafica; `prove/spigolo-organo.mjs` studio e partita; `prove/tunnel-partita.mjs` scende nel gioco vero e misura neve sopra gli sci e tempi di entrata e uscita.
+- Mammut, lupi e yeti stanno nel ramo `claude/spigolo-tunnel` e arrivano dopo.
 
-## La Culla dei Mammut e la madre nel bosco
-- `src/mammut-forma.js` scolpisce il cucciolo e l'adulto in un lavoratore a parte (`mammut.worker.js`); `src/mammut.js` li muove: ossa, passo da elefante coi piedi fermi a terra, proboscide in ritardo, pelo a strati e ciocche.
+## Visto in partita sui Mac
+- **La prima volta dentro la galleria la neve saliva fino al tetto**: solchi e impronte leggevano la cima della duna. Ora sotto la volta non la leggono.
+- **Duna e rampe avevano la faccia in giù**: di fianco e dall'alto si vedeva il guscio di ghiaccio. Ora guardano in su, e `prove/tunnel.mjs` lo controlla.
+- **Attacco col pendio**: fianchi larghi e irregolari, sponde di neve soffiata ai lati delle bocche, che si sentono sotto gli sci.
+- Ghiaccio scavato a conche; il raggio di sole si spegne quando la camera ci entra.
+- Discesa intera senza cadute né scatti. **Manca la misura dei ms sul PC di Fabio.**
+
+## Organo di Ghiaccio pronto per main (30 dicembre 2026)
+- Visto in partita sui Mac (giro 52729517520), giorno, notte e con la neve: nessuna caduta, pavimento intero dietro gli sci, moneta nascosta che si fa piccola vicino all’occhio, gocce delle canne senza taglio.
+- Il ghiaccio si disegna per primo fra le cose piene ma **dopo** i solchi degli sci (ordine -20): prima di -26 il solco buca il pavimento.
+- Scatti: sei con e sei senza tunnel sulla stessa discesa, quindi non sono suoi.
+- **Peso, PC di Fabio, Ultra 1920×1080:** prima di cambiare l’ordine 3,1 ms da fuori, 5,1 alla bocca, 6,3 dentro. Dopo: non ancora misurato. Il limite era 1 ms, la regia lo fa entrare lo stesso.
+- Fuori: gli altri sentieri nascosti.
+
+## La Culla dei Mammut
 - `src/tunnel-cuccioli.js`: tunnel a -900, 1150. Tre cuccioli dormono nel nido, si svegliano, spruzzano 3 monete a testa, ti corrono dietro. All'uscita tre lupi veri: scappano se spari o se gli vai addosso sciando (+40 la prima volta, +10 dopo, mai più spesso di ogni 7 minuti). Senza arma si passa lo stesso. I cuccioli non si possono colpire.
-- `src/mammut-bosco.js`: la madre nella radura a -250, 450. La prima volta +50. Se le spari o le vai sotto avvisa, poi carica dritto: di lato ci si salva (+15). Dopo sei colpi se ne va. Salvati i cuccioli, due stanno con lei.
-- Prove: `prove/mammut.mjs`, `prove/mammut-bosco.mjs`, `prove/tunnel.mjs cuccioli`. Studio: `prove/mammut-studio.html`.
-- Limiti: i lupi nello studio non ci sono; niente di tutto questo è ancora stato visto in partita.
-
-## Mammut corretti
-- Il fianco spelato non era un'ombra: le orecchie tiravano 7.900 punti della pelle su 18.500 (peso col segno sbagliato). Ora l'1,9%, e `prove/mammut.mjs` lo controlla. Zanne e ginocchio di dietro girati giusti.
-- Rivisti nello studio, giro 52583324997: madre, cucciolo e Culla buoni.
-
-## Lo yeti rifatto e i piccoli
-- `src/yeti-forma.js` scolpisce adulto e cucciolo (lavoratore `yeti.worker.js`); `src/yeti-corpo.js` tiene ossa, pose e misure di prima, quindi `src/yeti.js` non è cambiato: caccia, manata e cioccolata sono le stesse.
-- `src/yeti-piccoli.js`: solo di notte, a chi passa entro 150 m dalle orme di una tana. Tre fratelli si tirano palle di neve; entro 24 m scappano giù per la pista e si rincorrono: +5 l'uno, +30 la prima volta che si prendono tutti, +10 dopo. Se ti fermi ti stuzzicano. A uno sparo si tuffano nella neve: nessun danno, nessun premio.
-- Prove: `prove/yeti.mjs` (maglia intera, nessuna posa la strappa), `prove/yeti-piccoli.mjs` (terreno vero: presi tutti 3 volte su 4 da un inseguitore automatico). Studio: `prove/yeti-studio.html`.
-- Peso sulla scheda grafica: `prove/pesa-tunnel.mjs`, col turno del PC.
-- Limiti: mai visto in partita.
-
-## Dopo la prima prova in partita
-- **Dentro la galleria la neve saliva fino al tetto.** Solchi e impronte leggono la neve riportata (`manto.js`), che per loro era la cima della duna. Ora `Tunnel.sottoIlTetto()` la toglie dalla via; la prova lo misura.
-- **Attacco col terreno.** Fianchi più larghi e irregolari che muoiono nel pendio, e due sponde di neve soffiata ai lati di ogni bocca (`Galleria.ala`), che si sentono anche sotto gli sci.
-- **Ghiaccio** scavato a conche, raggio di sole che si spegne quando la camera ci passa dentro.
-- **Mammut**: palpebre, iride bruna, orecchie, gonna di pelo, zampe a colonna, avorio caldo. **Yeti**: pelle grigia asciutta e grinzosa, iridi più piccole.
+- Visto pulito nello studio (nido, risveglio, monete, pitture, corsa, discesa intera), **mai in partita**; i lupi nello studio non ci sono. Va su main per la consegna del 30 dicembre 2026, che non chiede la partita.
+- Peso non misurato.

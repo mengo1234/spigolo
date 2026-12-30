@@ -22,10 +22,15 @@ vec2 filaCalzone(float d, float lungo, float pmm){
   float vede = 1. - smoothstep(.8, 2.2, pmm), a = abs(d);
   return vec2(smoothstep(.55 + pmm * .5, .2, a) * step(.34, fract(lungo * 290.)) * vede, smoothstep(1.5 + pmm, .2, a) * (1. - smoothstep(2., 7., pmm)));
 }
-void cuciCalzone(inout vec3 col, float d, float lungo, float pmm, float vic){ // cucitura ribattuta: il gradino e due file di punti
-  vec2 a = filaCalzone(d - 2.2, lungo, pmm), b = filaCalzone(d - 6.6, lungo + .0017, pmm); float g = smoothstep(1.1 + pmm, .1, abs(d)) * (1. - smoothstep(2.5, 9., pmm));
-  col *= 1. - .40 * g - .13 * max(a.y, b.y); col = mix(col, min(vec3(.8), col * 1.5 + .035), max(a.x, b.x) * .8);
-  gAlt += (.00042 * smoothstep(-.6, .6, d) * smoothstep(9., 7., d) - .00026 * max(a.y, b.y) + .00020 * max(a.x, b.x)) * vic;
+// Le cuciture sono in una ventina di posti e il compilatore ricopia la funzione in ognuno: chi cuce segna solo dove (la più vicina vince), e cuciVera la disegna una volta, alla fine (persone-corpo.js).
+vec4 gCuci = vec4(99., 0., 1., 0.); // mm dalla linea, metri lungo la linea, mm per pixel, quanto si vede
+void cuciCalzone(inout vec3 col, float d, float lungo, float pmm, float vic){ if (abs(d - 4.4) < abs(gCuci.x - 4.4)) gCuci = vec4(d, lungo, pmm, vic); }
+// Le due file e i loro solchi si fanno insieme, quattro numeri alla volta. I conti sono quelli di filaCalzone.
+void cuciVera(inout vec3 col, float d, float lungo, float pmm, float vic){ // cucitura ribattuta: il gradino e due file di punti
+  vec3 vede = 1. - smoothstep(vec3(.8, 2., 2.5), vec3(2.2, 7., 9.), vec3(pmm)); vec2 q = abs(d - vec2(2.2, 6.6)); vec4 da = vec2(.55 + pmm * .5, 1.5 + pmm).xxyy, k = clamp((vec4(q, q) - da) / (.2 - da), 0., 1.); k = k * k * (3. - 2. * k);
+  k.xy *= step(vec2(.34), fract((lungo + vec2(0., .0017)) * 290.)); float filo = max(k.x, k.y) * vede.x, solco = max(k.z, k.w) * vede.y, g = smoothstep(1.1 + pmm, .1, abs(d)) * vede.z;
+  col *= 1. - .40 * g - .13 * solco; col = mix(col, min(vec3(.8), col * 1.5 + .035), filo * .8);
+  gAlt += (.00042 * smoothstep(-.6, .6, d) * smoothstep(9., 7., d) - .00026 * solco + .00020 * filo) * vic;
 }
 // Il colore del taglio in questo punto. Lo usano anche toppe, patte e filetti cuciti sopra, così il disegno non si interrompe. bordo: metri dal confine.
 vec3 taglioCalzone(vec3 col, vec3 acc, int modello, float px, out float bordo){
@@ -36,7 +41,7 @@ vec3 taglioCalzone(vec3 col, vec3 acc, int modello, float px, out float bordo){
   if (modello == 1) { float w = .030 + .020 * smoothstep(.30, .80, y), d = abs(dF) - w; col = mix(col, acc, smoothstep(px, -px, d)); bordo = d; }
   else if (modello == 2) { float d = max(abs(y - .485 - .02 * cos(an * 2.)) - .135, (aa - 1.02) * r); col = mix(col, scuro, smoothstep(px, -px, d) * .85); bordo = d; }
   else if (modello == 3) { float d = abs((an - mix(.30, 1.62, smoothstep(.76, .44, y))) * r) - .0042; col = mix(col, acc, smoothstep(px, -px, d) * step(y, .80)); float w = (an - mix(.30, 1.62, smoothstep(.76, .44, y))) * r; col = mix(col, scuro, smoothstep(-px, px, w - .0042) * smoothstep(px, -px, dF) * .8); } // un filetto che gira dalla tasca davanti al ginocchio di fuori, col fianco scuro
-  else if (modello == 4) { float d = y - .430 - .050 * sin(an * .5 + .5); col = mix(col, scuro, smoothstep(px, -px, d) * .9); col = mix(col, acc, smoothstep(px, -px, abs(d - .009) - .0045)); bordo = d; }
+  else if (modello == 4) { float d = y - .440 - .030 * sin(an) - .014 * cos(an); /* chiude il giro: dietro faceva uno scalino */ col = mix(col, scuro, smoothstep(px, -px, d) * .9); col = mix(col, acc, smoothstep(px, -px, abs(d - .009) - .0045)); bordo = d; }
   else if (modello == 5) { float d = abs(abs(dF - .006) - .013) - .0062; col = mix(col, acc, smoothstep(px, -px, d) * smoothstep(.19, .20, y)); bordo = d; }
   else if (modello == 6) { vec2 g = vec2(an * r + p.x * .3, y) * 13.; g += .5 * vec2(onde(g * .5), onde(g * .5 + 7.)); vec2 i = floor(g), f = fract(g); float t = step(f.x * (caso(i) > .5 ? 1. : -1.) + (caso(i) > .5 ? 0. : 1.), f.y), k = caso(i + t * 17.); col = mix(col, tono, step(.45, k) * .75 + step(.82, k) * .25); }
   return col;

@@ -7,6 +7,8 @@ import { CAVIGLIA_TAVOLA, SNODO_SCI, SUOLA_SCI, foglioScarpone, geometriaScarpon
 import { geometriaAttrezzo, geometriaBastone } from './attacchi.js'
 import { RACCHETTE } from './bastoncini.js'
 import { FLETTE, flette, formaInScala } from './attrezzi-forme.js'
+import { NeveAttrezzi, perScheda } from './neve-attrezzi.js'
+import { Manto } from './neve-manto.js'
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), limita = (v, a, b) => Math.min(b, Math.max(a, v)), p0 = V(), p1 = V(), n0 = V()
 /** Quanti punti ha il disegno per il lungo, secondo il livello. */
@@ -51,12 +53,16 @@ export class Scarpa extends THREE.Group {
 export class Attrezzatura {
   constructor(tu, { sci = 'cresta', scarponi = 's-cresta' } = {}) {
     this.livello = 0; this.id = sci; this.idS = scarponi; this.F = formaInScala(formaSci(sci)); const bianco = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); bianco.needsUpdate = true
-    this.mat = materiaAttrezzi(bianco); this.matS = materiaAttrezzi(bianco, { scritte: true }); this.matS.userData.U.uSnodo.value.set(SNODO_SCI.y, SNODO_SCI.z, 1)
+    // un materiale per piede (stesso programma): ognuno ha la sua neve, e i conti stanno in neve-attrezzi.js
+    this.nevi = new NeveAttrezzi().metti({ davanti: 0.05, puntale: 0.12, talloniera: 0.10 }); const due = (f) => [0, 1].map(f)
+    this.mats = due((i) => materiaAttrezzi(bianco, { pezzo: 1, piede: i })); this.matsB = due((i) => materiaAttrezzi(bianco, { pezzo: 7, piede: i })); this.matsS = due((i) => materiaAttrezzi(bianco, { scritte: true, pezzo: 5, piede: i })); [this.mat] = this.mats; [this.matS] = this.matsS
+    for (const m of [...this.mats, ...this.matsB, ...this.matsS]) for (const k of ['uZone', 'uStatoN']) m.userData.U[k] = this.mat.userData.U[k]; for (const m of this.matsS) m.userData.U.uSnodo.value.set(SNODO_SCI.y, SNODO_SCI.z, 1); perScheda(this.nevi, this.mat.userData.U)
     this.piedi = [0, 1].map((i) => {
-      const P = new THREE.Group(), sci = P.userData.sci = new THREE.Group(), lama = P.userData.lama = new THREE.Mesh(new THREE.BufferGeometry(), this.mat); lama.castShadow = lama.receiveShadow = true; lama.visible = false; lama.frustumCulled = false; lama.morphTargetInfluences = [0, 0, 0]; lama.userData.fatto = true; sci.add(lama)
-      P.add(sci, (P.userData.scarpa = new Scarpa(i ? 1 : -1, this.matS, false))); return P
+      const P = new THREE.Group(), sci = P.userData.sci = new THREE.Group(), lama = P.userData.lama = new THREE.Mesh(new THREE.BufferGeometry(), this.mats[i]); lama.castShadow = lama.receiveShadow = true; lama.visible = false; lama.frustumCulled = false; lama.morphTargetInfluences = [0, 0, 0]; lama.userData.fatto = true; sci.add(lama)
+      P.add(sci, (P.userData.scarpa = new Scarpa(i ? 1 : -1, this.matsS[i], false))); return P
     })
-    this.bastoni = [0, 1].map(() => { const g = new THREE.Group(), m = new THREE.Mesh(new THREE.BufferGeometry(), this.mat); m.castShadow = m.receiveShadow = true; m.visible = false; m.userData.fatto = true; g.add(m); return g })
+    this.manti = this.piedi.map((P, i) => new Manto(P.userData.lama, i))
+    this.bastoni = [0, 1].map((i) => { const g = new THREE.Group(), m = new THREE.Mesh(new THREE.BufferGeometry(), this.matsB[i]); m.castShadow = m.receiveShadow = true; m.visible = false; m.userData.fatto = true; g.add(m); return g })
     this.pronti = caratteri.then(() => { this.prontiOra = true; this.monta() })
   }
   veste({ sci, scarponi, racchette }) { if (racchette) this.idR = racchette; if (sci && SCI[sci]) this.id = sci; if (scarponi) this.idS = scarponi; if (this.prontiOra) this.monta() }
@@ -65,13 +71,15 @@ export class Attrezzatura {
     const { id, idS, livello: l } = this, k = `${id},${l}`, R = RACCHETTE[this.idR], kr = R ? `b,${this.idR},${l}` : `b,${id},${l}`
     if (this.qualeR !== kr) { this.qualeR = kr; const b = una(kr, () => geometriaBastone(R?.da ?? id, l, R)); for (const q of this.bastoni) { q.children[0].geometry = b; q.children[0].visible = true } }
     if (this.quale !== k) {
-      this.quale = k; this.F = formaInScala(formaSci(id)); this.foglio = prendiFoglio(id, l, this.foglio); this.mat.map = this.foglio.t
+      this.quale = k; this.F = formaInScala(formaSci(id)); this.foglio = prendiFoglio(id, l, this.foglio); for (const m of [...this.mats, ...this.matsB]) m.map = this.foglio.t; for (const m of this.manti) m.forma(`${id},${l}`, this.F, false)
       const g = una(`${id},${l}`, () => geometriaAttrezzo(id, l, true)); for (const P of this.piedi) { const L = P.userData.lama, m = [...L.morphTargetInfluences]; L.geometry = g; L.updateMorphTargets(); L.morphTargetInfluences.splice(0, 3, ...m); L.visible = true }
     }
-    for (const P of this.piedi) P.userData.scarpa.forma(idS, l); this.matS.userData.U.uScritte.value = foglioScarpone(idS)
+    for (const P of this.piedi) P.userData.scarpa.forma(idS, l); for (const m of this.matsS) m.userData.U.uScritte.value = foglioScarpone(idS)
   }
-  /** Neve addosso [corpo, gambe] 0..1, più quella che c'è sempre sul dorso. */
-  neve(n, g, bagnato = 0) { this.mat.userData.U.uSciolta.value = this.matS.userData.U.uSciolta.value = bagnato; this.mat.userData.U.uNeve.value = 0.2 + 0.5 * Math.max(n, g); this.matS.userData.U.uNeve.value = 0.08 + 0.72 * Math.max(n, g) + 0.1 * g; if (g > 0.15) this.matS.userData.U.uNeve.value = Math.max(this.matS.userData.U.uNeve.value, 0.8 + 0.42 * Math.min(1, (g - 0.15) / 0.75)) }
+  /** Un passo di neve sugli attrezzi: o come in NeveAttrezzi.passo. La tavola usa gli stessi conti (tavola-3d.js). */
+  nevica(dt, o) { this.nevi.passo(dt, { ...o, sci: (o.tavola || this.piedi[0].userData.sci.visible) && !(this.aggancia > 0) }); if (this.aggancia > 0) this.aggancia--; perScheda(this.nevi, this.mat.userData.U); if (!o.tavola && this.livello < 2) { const i = this.turnoM = 1 - (this.turnoM ?? 0); this.manti[i].passo(this.nevi) } } // un piede per volta
+  /** Un ritratto, senza tempo che passa: neve addosso [corpo, gambe] 0..1. */
+  neve(n, g, bagnato = 0) { const q = Math.max(n, g); this.nevi.metti({ spatola: 0.4 * q, davanti: 0.05 + 0.6 * q, puntale: 0.12 + 0.7 * q, talloniera: 0.1 + 0.7 * q, dietro: 0.55 * q, fibbie: 0.75 * q, rotella: 0.4 * q }, { bagnato, umido: bagnato }); perScheda(this.nevi, this.mat.userData.U); for (const m of this.manti) m.passo(this.nevi, this.livello < 2) }
   /** Di quanto si alza lo sci sulla lamina perché tocchi con lo spigolo e non con la mezzeria; la lamina incide qualche millimetro. */
   spigolo(e) { const s = Math.abs(Math.sin(e)); return s * this.F.larghi[1] / 2 - 0.005 * Math.min(1, s / 0.3) }
   /** e: angolo sulla lamina (rad), scarico 0..1, resta 0..1 (1 − caduta). */
