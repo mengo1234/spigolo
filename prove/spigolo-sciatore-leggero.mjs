@@ -1,12 +1,12 @@
 // Chi scia leggero, in partita: il cambio fra gli elenchi di triangoli si vede? Coppie pieno/leggero a 2, 3,5, 5,5 e 9 m, e ogni cambio vero mentre la camera si allontana (stessa camera, elenco di prima e di dopo).
-//   USCITE=cartella node prove/spigolo-sciatore-leggero.mjs dopo     PORTA=5476 ANGOLO=d3d11 LIVELLO=ultra
+//   USCITE=cartella node prove/spigolo-sciatore-leggero.mjs dopo     PORTA_SUA=5476 ANGOLO=d3d11 LIVELLO=ultra
 import puppeteer from 'puppeteer-core'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { createServer } from 'vite'
 import { OROLOGIO } from './orologio.js'
 if (process.argv[2] === 'prima') { console.log('prima: niente'); process.exit(0) }
-const E = process.env, MAC = process.platform === 'darwin', DOVE = join(E.USCITE ?? 'prove/uscite/spigolo', 'sciatore-leggero'), porta = +(E.PORTA ?? 5476); mkdirSync(DOVE, { recursive: true }); let ko = 0, b; const ok = (v, che) => { if (!v) ko++; console.log(v ? '  ok' : '  NO', che) }
+const E = process.env, MAC = process.platform === 'darwin', DOVE = join(E.USCITE ?? 'prove/uscite/spigolo', 'sciatore-leggero'), porta = +(E.PORTA_SUA ?? 5476); mkdirSync(DOVE, { recursive: true }); let ko = 0, b; const ok = (v, che) => { if (!v) ko++; console.log(v ? '  ok' : '  NO', che) }
 const server = await createServer({ root: process.cwd(), logLevel: 'error', server: { port: porta, strictPort: true, host: '127.0.0.1', watch: null, hmr: false } }); await server.listen()
 try {
   b = await puppeteer.launch({ executablePath: E.CHROME ?? (MAC ? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' : 'C:/Program Files/Google/Chrome/Application/chrome.exe'), headless: true, protocolTimeout: 600000, args: ['--enable-gpu', `--use-angle=${E.ANGOLO ?? (MAC ? 'metal' : 'd3d11')}`, '--ignore-gpu-blocklist', '--mute-audio'] })
