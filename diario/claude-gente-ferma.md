@@ -33,6 +33,8 @@
 **Trovato guardando le foto, e corretto**
 - L'attacco alto della cintura stava alla larghezza della portiera, fino a 27 cm fuori dal montante: le carrozzerie si stringono in alto. Ora c'è la misura per modello (`MONTANTE`).
 - Il nastro spariva sotto la giacca: la maglia da vicino sta 5–150 mm più in fuori di quella leggera, e col braccio avanti la spalla si alza. Ora si misura sulla maglia che si vede e sulla persona già seduta (1–3 ms, una volta per persona).
+- Le braccia di chi sta in auto partivano dalla posa del quadro prima e la spalla sommava il suo giro: la stessa persona cambiava posa da una prova all'altra. Ora ripartono dal riposo (`vesti` in `guida-auto.js`, vale anche per il furto).
+- Il braccio del passeggero della compatta usciva fino a 9 mm dalla portiera: sta 1,5 cm più verso il centro.
 - Soccorritore a mani nude e senza casco: ora casco, guanti e manica che entra nel guanto. Guanti anche al gattista.
 - Un giro chiuso di importazioni (`stazioni.js` → gente) fermava l'avvio: mai far importare la gente a un file caricato prima di lei.
 
@@ -40,5 +42,9 @@
 - Chi guida la compatta ha indice e medio staccati dalle altre dita sulla corona.
 - Il filo della radio del gatto tocca l'orecchio di chi guida (`cabina-gatto.js`).
 - A luci tutte spente orecchie, mani e bordo del casco danno ancora un filo di rosso, e i caschi si vedono: è la luce comune, non di questo ramo.
+- Nel gatto i capelli dell'autista arrivano a filo del soffitto; da vicino sembrano tagliati piatti. Non misurato.
+- Il nastro scuro sulla giacca scura dei carabinieri si distingue appena.
+- Viso di chi guida ancora acceso di rosso col sole dal finestrino.
+- Le foto a luci diverse sono di prima degli ultimi ritocchi a mani, spalle e cintura.
 - Il pilota dell'aereo è ancora fuso nel modello.
 - Non visto in partita, millisecondi non misurati.
