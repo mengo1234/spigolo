@@ -1,6 +1,6 @@
 // La pelle da vicino di donne adulte, anziani e anziane: le foto con gli anni, il rilievo e i ritocchi di colore. Chi sono e che lineamenti hanno sta in visi-donne.js. Lo legge solo visi-vicini.js.
 /** Le foto con gli anni (strumenti/volti-nuovi/rughe.py) e il loro colore lineare medio sulla guancia. Greta e Toni tengono f001v e m002v. */
-import { cuciPiano } from './persone-corpo.js'
+import { cuciPiano, colloGiu } from './persone-corpo.js'
 export const FOTO_PRONTE = true, FOTO_ANNI = ['nonna', 'nonno'], MEDIE_ANNI = [[.549, .286, .194], [.529, .300, .216]]
 /** Quanto conta il rilievo: con gli anni di più, ma solo per chi sta in visi-donne.js (riga 12, y). */
 export const RILIEVO_ADULTI = 'mix(.9, 1.35, a0.w * suo(12).y)'
@@ -22,16 +22,17 @@ const liscio = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); r
 /** Chi ha la scollatura: il fondo del collo della testa vera si posa sulla pelle del busto, e l'orlo ci entra. Prima le spalle della testa facevano un anello largo, e davanti il busto la bucava a chiazze. */
 function* scollo(spec) { // la pelle attorno al collo, a triangoli: normale e centro
   const g = yield* cuciPiano([{ ...spec, capi: spec.capi.filter((c) => c.n === 'busto'), riga: 0 }], 0), A = g.attributes.position.array, I = g.index.array, L = []
-  for (let t = 0; t < I.length; t += 3) { const a = I[t] * 3, b = I[t + 1] * 3, c = I[t + 2] * 3; if (Math.max(A[a + 1], A[b + 1], A[c + 1]) < 1.465 || Math.min(Math.abs(A[a]), Math.abs(A[b]), Math.abs(A[c])) > .12) continue
+  for (let t = 0; t < I.length; t += 3) { const a = I[t] * 3, b = I[t + 1] * 3, c = I[t + 2] * 3; if (Math.max(A[a + 1], A[b + 1], A[c + 1]) < 1.45 || Math.min(Math.abs(A[a]), Math.abs(A[b]), Math.abs(A[c])) > .12) continue
     const ux = A[b] - A[a], uy = A[b + 1] - A[a + 1], uz = A[b + 2] - A[a + 2], vx = A[c] - A[a], vy = A[c + 1] - A[a + 1], vz = A[c + 2] - A[a + 2], x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx, l = Math.hypot(x, y, z); if (l > 1e-10) L.push(x / l, y / l, z / l, (A[a] + A[b] + A[c]) / 3, (A[a + 1] + A[b + 1] + A[c + 1]) / 3, (A[a + 2] + A[b + 2] + A[c + 2]) / 3) }
   g.dispose(); return new Float32Array(L)
 }
 function* posaCollo(spec, pos, nor, quanti) {
+  const giu = colloGiu(spec.forma)
   const T = yield* scollo(spec), n = [0, 0, 0]; let mossi = 0; if (!T.length) return 0
-  for (let i = 0; i < quanti; i++) { const o = i * 3, x = pos[o], y = pos[o + 1], z = pos[o + 2]; if (y > 1.562 || y < 1.4) continue
+  for (let i = 0; i < quanti; i++) { const o = i * 3, x = pos[o], y = pos[o + 1], z = pos[o + 2]; if (y > 1.562 + giu || y < 1.4) continue
     let q = -1, m = .0016; for (let t = 0; t < T.length; t += 6) { const dx = T[t + 3] - x, dy = T[t + 4] - y, dz = T[t + 5] - z, d = dx * dx + dy * dy + dz * dz; if (d < m) { m = d; q = t } } if (q < 0) continue
-    n[0] = T[q]; n[1] = T[q + 1]; n[2] = T[q + 2]; const d = (x - T[q + 3]) * n[0] + (y - T[q + 4]) * n[1] + (z - T[q + 5]) * n[2], w = liscio(1.562, 1.530, y), alto = .0009 - .0045 * liscio(1.522, 1.509, y), s = (alto - d) * w; pos[o] = x + n[0] * s; pos[o + 1] = y + n[1] * s; pos[o + 2] = z + n[2] * s
-    const k = liscio(.0, .0193, 1.526 - pos[o + 1]) * .075; pos[o] /= 1 - k; pos[o + 2] = (pos[o + 2] + .015 * k) / (1 - k) // il vertice in visi-vicini.js stringe l'orlo per chi ha il maglione: qui è già a posto
+    n[0] = T[q]; n[1] = T[q + 1]; n[2] = T[q + 2]; const d = (x - T[q + 3]) * n[0] + (y - T[q + 4]) * n[1] + (z - T[q + 5]) * n[2], w = liscio(1.562, 1.530, y - giu), alto = .0009 - .0045 * liscio(1.522, 1.509, y - giu), s = (alto - d) * w; pos[o] = x + n[0] * s; pos[o + 1] = y + n[1] * s; pos[o + 2] = z + n[2] * s
+    const k = liscio(.0, .0193, 1.526 + giu - pos[o + 1]) * .075; pos[o] /= 1 - k; pos[o + 2] = (pos[o + 2] + .015 * k) / (1 - k) // il vertice in visi-vicini.js stringe l'orlo per chi ha il maglione: qui è già a posto
     if (nor) { const e = i * 4; for (let j = 0; j < 3; j++) nor[e + j] = nor[e + j] * (1 - w) + n[j] * 127 * w } if (++mossi % 120 === 0) yield }
   return mossi
 }

@@ -136,6 +136,7 @@ export const SOTTO_ASCELLA = (y) => Math.min(.20, Math.max(0, 1.30 - y) * .9)
 export const cresceTesta = (f) => f.nudo ? 0 : .025 + .07 * Math.max(0, f.robusto || 0)
 /** La pancia, 0..1: comincia dallo sterno, cresce piano, è più piena sotto l'ombelico. La pelle e i calzoni poi rientrano; giacche e maglioni (pende) le cadono sopra dritti fino all'orlo. */
 const ventre = (y, pende) => y > .985 ? Math.pow(S(1.36, .985, y), 1.25) : 1 - (1 - pende) * S(.985, .86, y) - .22 * pende * S(.985, .76, y)
+const CORTO = .014
 export function deforma(p, f) {
   let [x, y, z] = p; const AN = f.vecchio || 0, cade = f.cade || (f.sotto ? f.sotto * S(.83, .90, y) : 0), s = x < 0 ? -1 : 1, b = f.bambino || 0, d = b ? 0 : f.donna || 0, dv = f.viso ?? d, r = f.robusto || 0, V = f.vita ?? .5, FI = f.fianchi ?? .3, SE = f.sedere ?? .45, PA = b ? 0 : f.pancia || 0; x = Math.abs(x) // di chi è bambino il corpo non sa mai se è donna: dv vale solo per il viso
   const br = y > .74 && y < 1.53 && !(f.nudo && y < .99 && x < .4) ? S(.165, .235, x - Math.max(0, y - 1.4) * .5 - (f.nudo ? 0 : SOTTO_ASCELLA(y))) * (f.nudo && x < .4 ? S(.99, 1.05, y) : 1) : 0, testa = S(1.50, 1.56, y) * (1 - br), gam = 1 - S(.80, .90, y)
@@ -164,7 +165,7 @@ export function deforma(p, f) {
   if (y > 1.44 && x < .2 && br < 1) {   // collo e viso
     if (f.tratti && !f.tratti.comePrima) { // i visi nuovi (visi.js) scolpiscono da sé; collo, mandibola e guance restano quelli del corpo
       V3[0] = x; V3[1] = y; V3[2] = z; const nuovo = scolpisciViso(V3, f.tratti, dv, b, f.maestra ? 'maestro' : 'tu', s), md = nuovo ? 0 : 1; x = V3[0]; y = V3[1]; z = V3[2] // nuovo: la forma viene dalle teste vere (visi-forme.js), che hanno già la loro mandibola
-    const c = C(y, 1.52, .06) * (1 - br); x *= 1 + c * (-.12 * dv - .05 * d + .14 * r); z = .0 + z * (1 + c * (-.10 * dv - .03 * d + .10 * r)); const k = S(1.545, 1.58, y); if (k) {
+    const vera = !b && dv && f.tratti.ricetta?.di === 'donne' ? .15 : 1, c = C(y, 1.52, .06) * (1 - br); x *= 1 + c * ((-.12 * dv - .05 * d) * vera + .14 * r); z = .0 + z * (1 + c * ((-.10 * dv - .03 * d) * vera + .10 * r)); const k = S(1.545, 1.58, y); if (k) {
       const g = -.045 * dv + .02 * r; x *= 1 + k * g; y = 1.66 + (y - 1.66) * (1 + k * -.035 * dv); const av = S(.0, .06, z)
       const orecchio = 1 - S(.074, .081, x) * S(.036, .022, z) /* mandibola e guance si allargano, l'orecchio no */; x *= 1 + k * orecchio * (C(y, 1.605, .032) * (md * ((f.mandibola || 0) * .07 * (1 - .6 * dv) - .030 * dv) + .05 * r + .02 * AN) + C(y, 1.648, .024) * (md * (f.guance || 0) * .045 * (1 - .5 * dv) + .05 * r) + C(y, 1.76, .06) * (f.fronte || 0) * .04)
     } } else {
@@ -185,7 +186,7 @@ export function deforma(p, f) {
     }
   }
   x += -(.028 * d + .018 * b - .0095 * (f.spalle || 0) - .002 * Math.max(0, r)) * S(.08, .21, x) * S(1.0, 1.25, y + br * .5) * (1 - testa)
-  { const t = S(1.50, 1.58, y); const k = 1 + (b ? .24 * b : cresceTesta(f)) * t; /* chi è robusto ha anche la testa più piena: prima si allargava solo il corpo */ if (t) { x *= k; z *= k; y = 1.55 + (y - 1.55) * k } y -= .05 * b * S(.1, .9, y) }
+  { const t = S(1.50, 1.58, y); const k = 1 + (b ? .24 * b : cresceTesta(f)) * t; /* chi è robusto ha anche la testa più piena: prima si allargava solo il corpo */ if (t) { x *= k; z *= k; y = 1.55 + (y - 1.55) * k } y -= .05 * b * S(.1, .9, y); if (d && f.tratti?.ricetta?.di === 'donne') y -= CORTO * d * S(1.47, 1.56, y) /* il collo delle donne era più lungo del vero */ }
   if (f.vecchio && !f.nudo) z += .030 * S(1.22, 1.52, y) // l'età curva un poco le spalle
   p[0] = x * s; p[1] = y; p[2] = z; return p
 }
