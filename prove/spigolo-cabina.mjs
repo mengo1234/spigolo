@@ -4,6 +4,7 @@
 import puppeteer from 'puppeteer-core'
 import { spawn, spawnSync, execSync } from 'node:child_process'
 import { portaLibera } from './porta-libera.mjs'
+import { serveDisco } from './disco.mjs'
 import { guardaChi, confrontaChi } from './chi-lavora.mjs'
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
@@ -19,6 +20,7 @@ const CASI = {
 }
 const U = E.USCITE ?? 'prove/uscite/spigolo', t0 = Date.now(), nomi = chiesti.length ? chiesti : versione === 'prima' ? ['intero', 'moto'] : ['a fette 1', 'moto a fette 1', 'tutto insieme', 'a fette 2', 'moto a fette 2', 'moto tutto insieme', 'a fette 3', 'moto a fette 3', 'senza specchi corto', 'a fette 4', 'moto a fette 4', 'dal vero']; mkdirSync(U, { recursive: true })
 if (!E.CASO) {
+  serveDisco()
   // SERVER=1 (sul PC): apre da sé il server di questa cartella e lo richiude
   if (E.COSTRUITA || E.SERVER) E.PORTA = await portaLibera()
   const V = E.COSTRUITA ? spawn(process.execPath, ['prove/servi-costruita.mjs', E.COSTRUITA, E.PORTA], { stdio: 'ignore' }) /* la versione costruita, quella del sito */ : E.SERVER ? spawn(process.execPath, ['../../../node_modules/vite/bin/vite.js', '--host', '127.0.0.1', '--port', E.PORTA, '--strictPort', '--config', 'prove/vite45.config.js'], { stdio: 'ignore' }) : null
