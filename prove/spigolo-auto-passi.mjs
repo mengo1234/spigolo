@@ -1,6 +1,6 @@
 // Le auto che si preparano mentre si gioca: quanto si ferma la pagina, e se targhe, stampati e trama sono gli stessi. Poi le foto da dentro e da fuori. Apre un browser.
 // PORTA=5410 USCITE=cartella node prove/spigolo-auto-passi.mjs prima|dopo
-import { mkdirSync } from 'node:fs'
+import { mkdirSync, writeFileSync } from 'node:fs'
 import { spawnSync } from 'node:child_process'
 import puppeteer from 'puppeteer-core'
 const E = process.env, versione = process.argv[2] ?? 'dopo', dir = E.USCITE ?? 'prove/uscite/auto-passi'; mkdirSync(dir, { recursive: true }); let male = 0
@@ -18,8 +18,10 @@ for (let giro = 1; giro <= 3; giro++) { // ogni giro una pagina nuova: la prepar
       await M.aggiorna(0, 0); const ms = performance.now() - t0; await new Promise((r) => setTimeout(r, 300)); vivo = false
       const firma = async (t) => { const i = t.image, d = i.data ?? i.getContext('2d').getImageData(0, 0, i.width, i.height).data; return [...new Uint8Array(await crypto.subtle.digest('SHA-1', d))].slice(0, 6).map((x) => x.toString(16).padStart(2, '0')).join('') }
       const firme = {}, m = M.modelli[0]; for (const [n, q] of [['fuori', m.materiali[0]], ['dentro', m.dentro.materiale]]) { const s = { uniforms: {}, vertexShader: '', fragmentShader: '' }; try { q.onBeforeCompile(s) } catch { /* servono solo le immagini */ } for (const [k, u] of Object.entries(s.uniforms)) if (u?.value?.image && (u.value.image.data || u.value.image.getContext)) firme[`${n} ${k}`] = await firma(u.value) }
-      return { ms: Math.round(ms), fermo: Math.round(fermo), blocchi: blocchi.sort((a, b) => b - a), firme, auto: M.modelli.length }
+      const tela = (() => { const s = { uniforms: {}, vertexShader: '', fragmentShader: '' }; try { m.dentro.materiale.onBeforeCompile(s) } catch { /* basta la tela */ } return s.uniforms.stampati.value.image.toDataURL('image/png').split(',')[1] })()
+      return { tela, ms: Math.round(ms), fermo: Math.round(fermo), blocchi: blocchi.sort((a, b) => b - a), firme, auto: M.modelli.length }
     })
+    writeFileSync(`${dir}/${versione}-stampati-${giro}.png`, Buffer.from(r.tela, 'base64')); delete r.tela
     console.log(`${versione} giro ${giro}: ${JSON.stringify(r)}`); if (r.auto !== 8) male++
     if (Object.keys(r.firme).length < 3) { male++; console.log('NO mancano le firme delle tele') }
   } catch (e) { male++; console.log('NO', e.message.slice(0, 500)) } finally { await b.close() }
