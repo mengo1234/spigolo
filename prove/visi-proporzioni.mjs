@@ -1,6 +1,6 @@
 // Collo, occhi e spalle di donne e anziani entro misure vere, coi numeri: node prove/visi-proporzioni.mjs [tipo#seme …]
 import { readFile } from 'node:fs/promises'
-globalThis.fetch = async (u) => { const b = await readFile('public/' + String(u).replace(/^\//, '')); return { ok: true, json: async () => JSON.parse(b), arrayBuffer: async () => b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) } }
+globalThis.DONNE_NUOVE = 1; globalThis.fetch = async (u) => { const b = await readFile('public/' + String(u).replace(/^\//, '')); return { ok: true, json: async () => JSON.parse(b), arrayBuffer: async () => b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) } }
 const K = await import('../src/persone-corpo.js'), { vesti } = await import('../src/persone-guardaroba.js'), { caricaForme, cuciViso, numeri } = await import('../src/visi-cuce.js')
 await K.caricaCorpi(); const F = await caricaForme(), fino = (g) => { let r; do r = g.next(); while (!r.done); return r.value }, n = F.C.J.pezzi.pelle0.v, uv = numeri(F.C.b, F.C.J.pezzi.pelle0.uv)
 const M = F.C.J.mosse, mosse = F.C.J.pezzi.pelle0.mosse, ch = numeri(F.C.b, mosse[M.indexOf('chiudi')]); let lo = 0; for (let i = 0; i < n; i++) lo = Math.max(lo, Math.abs(ch[i * 3 + 1]))

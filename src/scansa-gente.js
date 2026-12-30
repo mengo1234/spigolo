@@ -48,7 +48,7 @@ export class Scansa {
   }
   /** Sugli sci: due corpi in piedi non stanno mai nello stesso posto. Ci si divide lo spazio e si perde un po' di slancio. */
   divisi(n, X, Z, d, gente) {
-    const l = Math.hypot(X, Z); if (l >= STRETTI) return; const nx = l > 1e-3 ? X / l : Math.cos(d.rotta), nz = l > 1e-3 ? Z / l : Math.sin(d.rotta), m = STRETTI - l, a = n.azione, mio = 0.6; d.x -= nx * m * mio; d.z -= nz * m * mio; d.v *= 1 - 0.5 * Math.max(0, nx * Math.sin(d.rotta) - nz * Math.cos(d.rotta))
+    const l = Math.hypot(X, Z); if (!(l < STRETTI)) return /* anche se una posizione non è un numero: non deve passare a chi scia */; const nx = l > 1e-3 ? X / l : Math.cos(d.rotta), nz = l > 1e-3 ? Z / l : Math.sin(d.rotta), m = STRETTI - l, a = n.azione, mio = 0.6; d.x -= nx * m * mio; d.z -= nz * m * mio; d.v *= 1 - 0.5 * Math.max(0, nx * Math.sin(d.rotta) - nz * Math.cos(d.rotta))
     const x = nx * m * (1 - mio), z = nz * m * (1 - mio); if (a?.linea !== undefined) a.linea += x * Math.cos(n.yaw) - z * Math.sin(n.yaw); else if (n.stato === 'fermo' || a?.pianta) gente.posa(n, n.x + x, n.z + z, n.yaw, n.tavola ? 0.065 : 0.035)
   }
   /** Se ne accorge? Lo si tira una volta sola per ogni arrivo; poi ci mette il suo tempo di reazione, e salta quando serve. */

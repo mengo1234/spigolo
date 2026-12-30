@@ -8,14 +8,16 @@ const PESI = {
   anziana: { caschetto: 28, mosso: 13, ricci: 17, raccolti: 17, scalato: 9, mediolungo: 16 },
   bambino: { scodella: 24, scalato: 18, spettinato: 18, corti: 13, mosso: 14, ricci: 16 },
   bambina: { coda: 9, lisci: 18, trecce: 18, frangia: 16, lunghi: 12, treccia: 10, caschetto: 9, ricci: 8 },
-  dirndl: { trecce: 30, raccolti: 22, treccia: 18, codabassa: 12, boccoli: 9, lunghi: 9 },
+  dirndl: { lunghi: 28, trecce: 28, raccolti: 16, treccia: 14, boccoli: 11, codabassa: 3 },
 }
 const pesca = (P, x) => { let s = 0; for (const k in P) s += P[k]; x *= s; for (const k in P) if ((x -= P[k]) < 0) return k; return Object.keys(P)[0] }
 /** Il taglio di una persona. r: il suo dado. Non torna mai null. */
 export const taglioDi = (r, { bimbo, donna, vecchio, tipo }) => pesca(PESI[tipo === 'dirndl' || tipo === 'cameriera' ? 'dirndl' : bimbo ? donna ? 'bambina' : 'bambino' : donna ? vecchio ? 'anziana' : 'donna' : vecchio ? 'anziano' : 'uomo'], r())
 /** Le donne adulte tengono anche il viso di prima: niente tratti scolpiti e niente testa vera da vicino, finché la regia non dice sì ai visi nuovi. */
-export const VISO_PRIMA = Object.freeze({ comePrima: true, lentiggini: 0, trucco: 0, rosso: 0 }), VISI_DONNE_PRIMA = false
+export const VISO_PRIMA = Object.freeze({ comePrima: true, lentiggini: 0, trucco: 0, rosso: 0 }), VISI_DONNE_PRIMA = !globalThis.DONNE_NUOVE /* lo accendono solo le prove delle donne nuove */
 /** Donne e bambine tengono i tagli di prima (capelli-donne.js) finché quelli nuovi non piacciono. Per passare a quelli nuovi basta metterlo a false. */
+/** In dirndl la regia vuole capelli lunghi, trecce e raccolti morbidi: coda, caschetto e ricci restano a poche. Coi tagli di prima. */
+export const dirndlPrima = (r) => pesca({ lunghi: 42, trecce: 32, raccolti: 18, ricci: 5, caschetto: 3 }, r())
 export const DONNE_PRIMA = true, TAGLI_PRIMA = ['ricci', 'lunghi', 'caschetto', 'coda', 'raccolti', 'trecce']
 /** Sotto un cappuccio i lunghi entrerebbero nella stoffa: restano raccolti o al collo. */
 export const colCappuccio = (chioma, seme, donna) => ['lunghi', 'lisci', 'frangia', 'boccoli', 'coda', 'codabassa', 'treccia'].includes(chioma) ? (donna ? ['caschetto', 'raccolti', 'mediolungo', 'caschetto', 'trecce'][seme % 5] : 'mediolungo') : chioma
@@ -29,8 +31,11 @@ export function tinteChioma(r, capello, { donna, vecchio, bimbo }) {
 }
 /** Quanto volume (attorno a 1) e quanto lunghi, diversi per ognuno. */
 export const misureChioma = (r, chioma) => ({ vol: .72 + .62 * r(), lungo: ['trecce', 'raccolti'].includes(chioma) ? 1 : .84 + .30 * r() })
+const DI_BAMBINA = { trecce: 'trecce', treccia: 'coda', coda: 'coda', codabassa: 'coda', lunghi: 'lunghi', lisci: 'lunghi', frangia: 'lunghi', caschetto: 'caschetto' }
 /** Chi scia per conto suo: C è la corporatura di folla.js. Col casco e senza chioma lunga torna null: si vedono solo nuca e basette. */
-export function chiomaPista(C, i) {
+export function chiomaPista(C, i, sua) {
+  if (C.bimbo && i % 2 && !C.berretto && !C.capelli) return DI_BAMBINA[sua] ?? null // sotto il casco le trecce e le code delle bambine escono, come nel loro guardaroba
+  if (DONNE_PRIMA && C.donna && !C.berretto && C.capelli === 'lunghi' && i % 2) return 'coda' // sotto il casco metà delle donne ha la coda fuori, sulla schiena; alle altre i capelli finiscono nel colletto
   if (DONNE_PRIMA && (C.donna || C.bimbo && i % 2)) return C.capelli ?? null
   const k = Math.abs(i * 7 + (i >> 3))
   if (C.capelli === 'coda') return ['coda', 'codabassa', 'treccia', 'coda'][k % 4]

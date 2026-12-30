@@ -10,10 +10,17 @@ import { LUCE_STOFFA } from './luce-stoffa.js'
 import { sera } from './lanterne.js'
 import { fineDissolvenza, passaStato } from './cambio-presa.js'
 
-/** posti: quante persone; vertici e indici: la casella di ognuna; pose: quante se ne rifanno al massimo in un quadro. */
-export const MEDIA = { posti: 160, vertici: 4900, indici: 24600, pose: 14, fini: 46, medie: 17, ombra: 45 }
+/** Chi non sta nella lista della pista ma usa le stesse figure: la fila, le seggiole (gente-impianti.js). Ognuno è una scheda come quelle di gente-pista.js. */
+export const ALTRI = new Set()
+/** Dove sta: chi è seduto su un mezzo ha il gruppo dentro il mezzo, e dice lui il posto nel mondo (gente-affidata.js). */
+const posto = (n) => n.dove ?? n.g.position, siVede = (n) => n.vivo && n.g.visible && !n.nascosta
+/** La maglia leggera di chi ha il corpo vero di un altro mestiere la accende e la spegne corpo-vero.js: qui si toglie solo dal disegno. */
+const vela = (n, si) => { if (!!n.velata === si) return; n.velata = si; for (const m of n.maglie) m.layers?.set(si ? 31 : 0) }
+/** posti: quante persone; vertici e indici: la casella di ognuna; pose: quante se ne rifanno al massimo in un quadro; riserva: caselle che chi non si vede ancora non può prendere. */
+export const MEDIA = { posti: 160, vertici: 4900, indici: 24600, pose: 14, fini: 46, medie: 17, ombra: 45, riserva: 30 }
 /** Triangoli di ogni pezzo ai tre livelli, e quanti millimetri può sbagliare. */
 const QUANTI = { corpo: [2700, 1000, 330], capelli: [420, 170, 60], guscio: [300, 180, 90], sotto: [360, 200, 70], lente: [100, 40, 16], cappuccio: [200, 90, 36], zaino: [300, 130, 50], sci: [210, 110, 44], tavola: [430, 240, 90], asta: [130, 64, 30] }, MM = [5, 16, 60], PRECISI = [3, 6, 24]
+const SUBITO = 25 // metri come li vede l'occhio, contando lo zoom
 const TIPO = { liscio: 0, giacca: 1, calzoni: 2, pelle: 3, lucido: 4, capelli: 5, lente: 6, asta: 7, stoffa: 8 }
 
 // ───── Lo scheletro corto: le ossa che muovono il corpo, più i due aiuti delle spalle e quattro posti per gli attrezzi
@@ -115,6 +122,10 @@ function pezzoRigido(g, m, in_, osso, tipo, lente = null) {
   }
   z.idx = g.index ? Uint32Array.from(g.index.array) : Uint32Array.from({ length: n }, (_, i) => i); if (g.drawRange.count !== Infinity) z.idx = z.idx.slice(g.drawRange.start, g.drawRange.start + g.drawRange.count); return z
 }
+/** Le ossa vere di un pezzo cucito addosso (ossaZ, pesiZ), portate sulle ossa corte: le tre che pesano di più. */
+function conOssa(z, g) { const { verso } = scheletro(), O = g.attributes.ossaZ.array, W = g.attributes.pesiZ.array; for (let i = 0; i < z.n; i++) { const c = i * 4, p = {}; for (let k = 0; k < 4; k++) if (W[c + k]) { const o = verso[O[c + k]]; p[o] = (p[o] ?? 0) + W[c + k] } const L = Object.entries(p).sort((a, b) => b[1] - a[1]).slice(0, 3); let t = 0; for (const [, u] of L) t += u; for (let k = 0; k < 3; k++) { z.oss[c + k] = L[k] ? +L[k][0] : 0; z.pes[c + k] = L[k] ? Math.round(L[k][1] / t * 255) : 0 } } return z }
+/** Un velo di neve su quello che guarda in alto: il corpo vero porta la neve su sci e tavola (neve-attrezzi-gente.js), e senza questa nel passaggio cambiavano colore. */
+function imbianca(z) { for (let i = 0; i < z.n; i++) { const q = .62 * liscio(.25, .8, z.nor[i * 3 + 1]); for (const [c, v] of [[0, 222], [1, 230], [2, 240]]) z.tin[i * 4 + c] += (v - z.tin[i * 4 + c]) * q } return z }
 const C4 = new THREE.Color(), TELE = new WeakMap()
 function pixel(t) { const im = t?.image; if (!im?.getContext) return null; let q = TELE.get(im); if (!q || q.v !== t.version) { q = { v: t.version, w: im.width, h: im.height, d: im.getContext('2d').getImageData(0, 0, im.width, im.height).data }; TELE.set(im, q) } return q }
 function unisci(L) { const z = vuoto(L.reduce((s, q) => s + q.n, 0), L.reduce((s, q) => s + q.idx.length, 0)); let v = 0, k = 0; for (const q of L) { for (const [n, c] of [['pos', 3], ['nor', 3], ['uv', 2], ['tin', 4], ['oss', 4], ['pes', 4]]) z[n].set(q[n], v * c); for (const i of q.idx) z.idx[k++] = i + v; v += q.n } return z }
@@ -161,7 +172,8 @@ const COLORE = /* glsl */`
 const LUCE = /* glsl */`
   luceStoffa(reflectedLight, normal, vViewPosition, gStoffa, roughnessFactor, gVello); reflectedLight.indirectDiffuse *= gOcc; reflectedLight.indirectSpecular *= gOcc * gOcc;
   #if NUM_DIR_LIGHTS > 0
-  { vec3 su = normalize((viewMatrix * vec4(0., 1., 0., 0.)).xyz); float alto = max(0., dot(directionalLights[0].direction, su)), giu = .5 - .5 * dot(normal, su); reflectedLight.indirectDiffuse += diffuseColor.rgb * RECIPROCAL_PI * directionalLights[0].color * vec3(.86, .85, .84) * alto * giu * (tipo == 3 ? .95 : .26) * mix(1., gOcc, .6); }
+  { vec3 su = normalize((viewMatrix * vec4(0., 1., 0., 0.)).xyz); float alto = max(0., dot(directionalLights[0].direction, su)), giu = .5 - .5 * dot(normal, su); reflectedLight.indirectDiffuse += diffuseColor.rgb * RECIPROCAL_PI * directionalLights[0].color * vec3(.86, .85, .84) * alto * giu * (tipo == 3 ? .95 : .26) * mix(1., gOcc, .6);
+    if (tipo == 3) { float nl = dot(normal, directionalLights[0].direction); reflectedLight.directDiffuse += diffuseColor.rgb * RECIPROCAL_PI * directionalLights[0].color * mix(vec3(.30, .075, .035), vec3(.105, .036, .020), smoothstep(1.57, 1.49, vRest.y)) * smoothstep(-.32, .02, nl) * smoothstep(.55, .08, nl) * gOcc; } } // come nel corpo vero: al confine dell'ombra la pelle è rossa
   #endif
 `
 function materiali(uniformi) {
@@ -212,15 +224,17 @@ export class GenteMedia {
   async cuci(n) {
     const { pezzi: Z } = this, respiro = Z.respiro, C = n.stoffa, P = n.panni ?? Z.panni(n), spec = Z.abito(n, P, C); await K.caricaCorpi(); await K.caricaTrame(); await riduttore(); scheletro(); const k = C.bimbo ? .73 : 1
     const f = Z.cuci([{ ...spec, riga: 0 }], 1); let r, t0 = performance.now(); while (!(r = f.next()).done) if (r.value?.then) { await r.value; t0 = performance.now() } else if (performance.now() - t0 > 3) { await respiro(); t0 = performance.now() }
-    let g = r.value; Z.cavallo(g); await respiro(); g = Z.colletto(g, spec.forma, 1); await respiro(); const corpo = pezziCorpo(g, spec, P); g.dispose(); await respiro()
+    let g = r.value; Z.cavallo(g); await respiro(); g = Z.colletto(g, spec.forma, 1); await respiro(); const corpo = pezziCorpo(g, spec, P); await respiro()
+    // lo zaino è quello del corpo vero, cucito su questa stessa giacca (zaino-gente.js): spallacci e cinture seguono spalle e braccia anche da lontano
+    let zaino = null; if (C.zaino) { const f = Z.zaino(P, C, 1, { g, forma: spec.forma, riga: 0, largo: Z.misuraSchiena(spec.forma)[0], sopra: Z.SOPRA + (C.piuma ? .004 : 0) }); let r; t0 = performance.now(); while (!(r = f.next()).done) if (performance.now() - t0 > 3) { await respiro(); t0 = performance.now() } const { geometria: G, materiale } = r.value; zaino = riduci(conOssa(pezzoRigido(G, materiale, new THREE.Matrix4(), 3, TIPO.liscio), G), QUANTI.zaino); Z.buttaZaino(G); await respiro() } g.dispose()
     const parti = [riduci(corpo.stoffe, QUANTI.corpo)]; await respiro(); if (corpo.cappuccio) parti.push(riduci(corpo.cappuccio, QUANTI.cappuccio)); if (corpo.capelli) { parti.push(riduci(corpo.capelli, QUANTI.capelli)); await respiro() }
     // testa e zaino seguono un osso solo: si portano nel suo riposo, così non serve un osso in più
     const posa = new PosaCorta(spec.forma, spec.scala), I = K.INDICE, capo = Z.misuraCapo(spec.forma), riposo = (osso) => new THREE.Vector3().fromArray(posa.r, I[osso] * 3), inv = 1 / spec.scala
-    { const T = Z.testa(P, C, 2, spec, capo), s = capo[1] * spec.scala; T.scale.setScalar(s); Z.lana?.(T, C, spec, capo); T.quaternion.set(0, 1, 0, 0); T.position.set(0, (capo[0] + .004) * spec.scala, (.01 * capo[1] - .004) * spec.scala); T.updateMatrixWorld(true); const base = new THREE.Matrix4().compose(riposo('Head'), new THREE.Quaternion(), new THREE.Vector3(inv, inv, inv)), L = { guscio: [], sotto: [], lente: [] }, lente = Z.lente(P, C)
-      T.traverse((o) => { if (!o.isMesh || o.visible === false) return; const v = !!o.geometry.attributes.orlo, im = base.clone().multiply(o.matrixWorld); L[v ? 'lente' : o.material.isMeshPhysicalMaterial ? 'guscio' : 'sotto'].push(pezzoRigido(o.geometry, o.material, im, 5, v ? TIPO.lente : o.material.isMeshPhysicalMaterial ? TIPO.lucido : TIPO.liscio, v ? lente : null)) }); for (const k in L) if (L[k].length) parti.push(riduci(unisci(L[k]), QUANTI[k], PRECISI)); Z.buttaTesta(T); await respiro() }
-    if (C.zaino) { const [zg, zm] = Z.zaino(P, C, 1), sch = Z.misuraSchiena(spec.forma), im = new THREE.Matrix4().compose(riposo('Spine2'), new THREE.Quaternion(), new THREE.Vector3(sch[0], sch[0], sch[1])); parti.push(riduci(pezzoRigido(zg, zm, im, 3, TIPO.liscio), QUANTI.zaino)); await respiro() }
-    { const A = Z.attrezzi(n.i, C), uno = new THREE.Matrix4(), mat = Z.materiaGente(); await mat.userData.pronta; const due = (g, tipo, da, q) => { const u = riduci(pezzoRigido(g, mat, uno, da, tipo), q), v = { ...u, oss: u.oss.slice() }; for (let i = 0; i < v.n; i++) v.oss[i * 4] = da + 1; parti.push(u, v) } // si riduce uno e si copia: insieme, nello stesso posto, si confondevano
-      if (C.tavola) parti.push(riduci(pezzoRigido(A.assi[1], mat, uno, FERRI, TIPO.lucido), QUANTI.tavola)); else { due(A.assi[1], TIPO.lucido, FERRI, QUANTI.sci); due(A.aste[1], TIPO.asta, FERRI + 2, QUANTI.asta) } await respiro() }
+    { const I_testa = riposo('Head').toArray(), T = Z.testa(P, C, 2, spec, capo), s = capo[1] * spec.scala; T.scale.setScalar(s); Z.lana?.(T, C, spec, capo); T.quaternion.set(0, 1, 0, 0); T.position.set(0, (capo[0] + .004) * spec.scala, (.01 * capo[1] - .004) * spec.scala); T.updateMatrixWorld(true); const base = new THREE.Matrix4().compose(riposo('Head'), new THREE.Quaternion(), new THREE.Vector3(inv, inv, inv)), L = { guscio: [], sotto: [], lente: [] }, lente = Z.lente(P, C)
+      T.traverse((o) => { if (!o.isMesh || o.visible === false) return; const v = !!o.geometry.attributes.orlo, im = base.clone().multiply(o.matrixWorld); L[v ? 'lente' : o.material.isMeshPhysicalMaterial ? 'guscio' : 'sotto'].push(pezzoRigido(o.geometry, o.material, im, 5, v ? TIPO.lente : o.material.isMeshPhysicalMaterial ? TIPO.lucido : TIPO.liscio, v ? lente : null)) }); for (const k in L) if (L[k].length) { const u = unisci(L[k]); if (k === 'sotto') { const asse = I_testa[2]; let alto = -9; for (let i = 0; i < u.n; i++) alto = Math.max(alto, u.pos[i * 3 + 1]); for (let i = 0; i < u.n; i++) { const q = .006 * liscio(.05, .09, alto - u.pos[i * 3 + 1]) * liscio(.02, .07, u.pos[i * 3 + 2] - asse); for (let c = 0; c < 3; c++) u.pos[i * 3 + c] -= u.nor[i * 3 + c] * q } } /* l'imbottitura rientra dal bordo: a 60 metri, larga un punto, faceva una fascia scura in fronte. Solo davanti: dietro c'è l'elastico della maschera, che deve restare fuori */ parti.push(riduci(u, QUANTI[k], PRECISI)) } Z.buttaTesta(T); await respiro() }
+    if (zaino) parti.push(zaino)
+    { const A = Z.attrezzi(n.i, C), uno = new THREE.Matrix4(), mat = Z.materiaGente(); await mat.userData.pronta; const due = (g, tipo, da, q) => { const u = riduci(pezzoRigido(g, mat, uno, da, tipo), q); if (tipo === TIPO.lucido) imbianca(u); const v = { ...u, oss: u.oss.slice() }; for (let i = 0; i < v.n; i++) v.oss[i * 4] = da + 1; parti.push(u, v) } // si riduce uno e si copia: insieme, nello stesso posto, si confondevano
+      if (C.tavola) parti.push(imbianca(riduci(pezzoRigido(A.assi[1], mat, uno, FERRI, TIPO.lucido), QUANTI.tavola))); else { due(A.assi[1], TIPO.lucido, FERRI, QUANTI.sci); due(A.aste[1], TIPO.asta, FERRI + 2, QUANTI.asta) } await respiro() }
     if (this.chiusa || !this.libere.length) return null; const o = { n, C, k, spec, media: true, riga: this.libere.pop(), P: posa, X: new Float32Array(83), g: n.corpo, maglie: [null, null], ferri: [], teste: [], mix: 0, pari: 0, chiama: false, L: 1, capo, cav: [new THREE.Vector3(), new THREE.Vector3()], qp: [new THREE.Quaternion(), new THREE.Quaternion()], da: null, prima: new Float32Array(NUMERI), poi: new Float32Array(NUMERI), quando: -1, dura: 0, liv: 1, cop: 0, vista: 0 }
     if (C.tavola) o.tavola = coppia(); else { o.sci = coppia(); o.aste = coppia() }; o.da = null; o.pezzi = this.riponi(o.riga, parti); const D = this.D, b = (o.riga * LARGA + MONDO + 4) * 4; D.set(corpo.dati, b); this.di.set(n, o); n.media = o; return o
   }
@@ -231,31 +245,35 @@ export class GenteMedia {
     for (let l = 0; l < 3; l++) { const da = k; parti.forEach((q, j) => { const I = q.livelli[l]; for (let i = 0; i < I.length && k + 3 <= indici; i += 3) { const a = basi[j] + I[i], b = basi[j] + I[i + 1], c = basi[j] + I[i + 2]; if (Math.max(a, b, c) >= vertici) continue; this.I.array[i0 + k++] = v0 + a; this.I.array[i0 + k++] = v0 + b; this.I.array[i0 + k++] = v0 + c } }); L.push([i0 + da, k - da]) }
     for (const q of Object.values(A)) { q.addUpdateRange(v0 * q.itemSize, vertici * q.itemSize); q.needsUpdate = true } this.I.addUpdateRange(i0, indici); this.I.needsUpdate = true; return Object.assign(L, { vertici: n })
   }
-  togli(n) { const o = this.di.get(n); if (!o) return; this.di.delete(n); n.media = null; this.libere.push(o.riga); const lod = n.maglie?.[0]?.parent; if (lod && !(n.corpoVero?.copre >= 1)) lod.visible = true } // senza di me torna la figura leggera: se no, cambiando qualità, la gente spariva
+  togli(n) { const o = this.di.get(n); if (!o) return; this.di.delete(n); n.media = null; this.libere.push(o.riga); if (n.soloMedia) return vela(n, false); const lod = n.maglie?.[0]?.parent; if (lod && !(n.corpoVero?.copre >= 1)) lod.visible = true } // senza di me torna la figura leggera: se no, cambiando qualità, la gente spariva
 
   /** Quanto è lontano per l'occhio: metri veri, corretti da cannocchiale, mirino o cinepresa. Fuori dall'inquadratura conta di più. */
-  apparente(n, dist) { const o = this.occhio; if (!o.c) return dist; const p = n.g.position, l = Math.hypot(p.x - o.x, p.y - o.y, p.z - o.z); return Math.max(.1, Math.min(dist, l) * 1272 / o.ppm) }
+  apparente(n, dist) { const o = this.occhio; if (!o.c) return dist; const p = posto(n), l = Math.hypot(p.x - o.x, p.y - o.y, p.z - o.z); return Math.max(.1, Math.min(dist, l) * 1272 / o.ppm) }
 
   /** Una volta per quadro, quando tutti si sono mossi. */
   passo(lista, dt) {
-    this.ora += dt; this.sporca = true; const O = this.occhio, fila = []; let attesa = null, vicino = 1e9; if (O.c) TRONCO.setFromProjectionMatrix(O.pv)
+    this.ora += dt; this.sporca = true; const O = this.occhio, fila = []; let attesa = null, dopo = null, vicino = 1e9; if (O.c) TRONCO.setFromProjectionMatrix(O.pv)
     for (const n of lista) {
-      const o = n.media, lod = n.maglie[0].parent, vero = n.corpoVero; if (!n.vivo || !n.g.visible) { if (o) { o.cop = 0; o.quando = -1; o.mix = 1 } continue }
-      const l = O.c ? Math.hypot(n.g.position.x - O.x, n.g.position.y + 1 - O.y, n.g.position.z - O.z) : 50
+      const o = n.media, lod = n.maglie[0].parent, vero = n.corpoVero; if (!siVede(n)) { if (!o && !dopo && n.stoffa && !n.ossuto && !ALTRI.has(n)) dopo = n; if (n.soloMedia) vela(n, false); if (!o && n.prepara && vicino > 200) { vicino = 200; attesa = n } if (o) { o.cop = 0; o.quando = -1; o.mix = 1 } continue }
+      const p = posto(n), l = O.c ? Math.hypot(p.x - O.x, p.y + 1 - O.y, p.z - O.z) : 50
       if (!o) { if (n.stoffa && l < vicino && !n.ossuto) { vicino = l; attesa = n } continue }
-      const strano = n.ossuto || n.azione && (n.azione.monco || n.azione.aperto || n.azione.perso), c = vero ? vero.copre ?? 1 : 0 // ferite e pezzi persi li sa mostrare solo il corpo vero, o la figura leggera
-      if (strano) { o.cop = o.mix = 0; if (!vero && !n.ossuto) lod.visible = true; continue }
+      const suo = n.soloMedia && n.ossuto, strano = n.ossuto && !suo || n.azione && (n.azione.monco || n.azione.aperto || n.azione.perso), c = vero ? vero.copre ?? 1 : 0 // ferite e pezzi persi li sa mostrare solo il corpo vero, o la figura leggera
+      if (strano) { o.cop = o.mix = 0; if (n.soloMedia) vela(n, false); else if (!vero && !n.ossuto) lod.visible = true; continue }
       // Tre figure, una posa sola. Dalla leggera: si nasce nella posa sua, a dissolvenza finita si prende la propria (cambio-presa.js). Col corpo vero: finché si vedono tutti e due la posa è la sua, osso per osso.
       if (vero && !vero.daMedia) { o.cop = o.mix = 0; o.quando = -1; continue } // è venuto dalla leggera: finisce il suo cambio con lei
-      if (vero) o.mix = 1; else if (o.mix < 1) o.mix = Math.min(1, o.mix + dt * 3); const nasce = Math.min(1, o.mix / fineDissolvenza)
-      o.cop = vero ? (c >= 1 ? 0 : c > 0 ? -c - (vero.cose ? 2 : 0) : 2) : nasce >= 1 ? 2 : nasce; lod.visible = nasce < 1; o.l = l; if (!o.cop) { o.quando = -1; continue }
+      // chi non è inquadrato cambia di colpo
+      if (vero) o.mix = 1; else if (o.mix < 1) o.mix = O.c && !TRONCO.intersectsSphere(PALLA.set(DOVE_C.copy(p).setY(p.y + .9), PALLA.radius)) ? 1 : o.mix < fineDissolvenza ? Math.min(1, o.mix + dt * 3) : l * 1272 / O.ppm > SUBITO ? Math.min(1, o.mix + dt) : 1; /* le maglie si scambiano in un lampo, a parità di posa; poi le braccia prendono la posa loro in tre quarti di secondo: in un quarto si vedevano saltare. Sotto i 25 metri niente attesa: il corpo vero, che aspetta la fine, deve entrare subito */ const nasce = Math.min(1, o.mix / fineDissolvenza)
+      o.cop = vero ? (c >= 1 ? 0 : c > 0 ? -c - (vero.cose ? 2 : 0) : 2) : nasce >= 1 ? 2 : nasce; if (n.soloMedia) { vela(n, nasce >= 1); if (suo?.mix > 0) o.cop = suo.mix >= 1 ? 0 : -suo.mix - 2 } else lod.visible = nasce < 1; o.l = l; if (n.sfuma > 0 && !vero) o.cop = Math.min(o.cop, Math.max(0, 1 - n.sfuma)); if (!o.cop) { o.quando = -1; continue }
       if (vero) { this.copia(o, vero); continue }
-      PALLA.center.set(n.g.position.x, n.g.position.y + .9, n.g.position.z); o.dentro = !O.c || TRONCO.intersectsSphere(PALLA); const ppm = O.ppm / Math.max(1, l)
+      PALLA.center.set(p.x, p.y + .9, p.z); o.dentro = !O.c || TRONCO.intersectsSphere(PALLA); const ppm = O.ppm / Math.max(1, l)
       // quanto passa fra una posa e l'altra: chi è grande a ogni quadro, chi è piccolo quattro volte al secondo
       o.pari = o.chiama ? Math.min(1, o.pari + dt * 6) : 0; const subito = o.mix < 1 || o.chiama; o.chiama = false // il corpo vero sta per entrare: la posa mostrata, che è indietro di un attimo, si mette in pari
       const vuole = o.dentro ? ppm > 60 || subito ? 0 : ppm > 30 ? .045 : ppm > 17 ? .08 : ppm > 8 ? .16 : .25 : .5; const eta = this.ora - o.quando; if (o.quando < 0 || eta >= vuole * .98) fila.push([o.quando < 0 || subito ? 1e6 : (eta + dt) / (vuole + .012) * (o.dentro ? 1 : .2), o, vuole])
     }
     fila.sort((a, b) => b[0] - a[0]); let q = 0; for (const [, o, vuole] of fila) { if (q >= MEDIA.pose && !(o.quando < 0 && q < MEDIA.pose * 3)) break; q++; this.posa(o, vuole) } this.conto.pose = q
+    // Chi deve ancora comparire si cuce quando nessuno in vista aspetta: nasce già con la figura sua e la leggera non si vede mai. Trenta caselle restano a chi arriva.
+    if (!attesa && dopo && this.libere.length > MEDIA.riserva) attesa = dopo
+    if (attesa && !this.libere.length) for (const q of this.di.keys()) if (!q.vivo && !ALTRI.has(q) && !this.inCorso.has(q)) { this.togli(q); break } // cassetto pieno: chi non si vede lascia il posto a chi si vede
     if (!this.lavoro && attesa && this.libere.length && this.guasti < 4) { const n = attesa; this.lavoro = this.cuoci(n).catch((e) => { this.guasti++; console.warn('[gente media]', e) }).finally(() => { this.lavoro = null }) }
   }
   /** La posa del corpo vero, com'è adesso: nel passaggio le due figure non si staccano di un millimetro. */
@@ -267,7 +285,7 @@ export class GenteMedia {
   ferri(o) { const D = o.P.fuori, F = o.tavola ? [o.tavola.m[0]] : [...o.sci.m, ...o.aste.m]; F.forEach((m, i) => { const e = m.elements, b = (FERRI + i) * 12; for (let r = 0; r < 3; r++) { D[b + r * 4] = e[r]; D[b + r * 4 + 1] = e[4 + r]; D[b + r * 4 + 2] = e[8 + r]; D[b + r * 4 + 3] = e[12 + r] } }) }
   posa(o, vuole) {
     const n = o.n, Z = this.pezzi, primo = o.quando < 0, dt = primo ? 0 : Math.min(.3, this.ora - o.quando); o.dt = dt
-    this.corpi.posa(o, n.maglie[0].morphTargetInfluences, n.forma === 'soccorso' ? Z.senzaSci(o.k, o.C) : n.forma === 'paura' ? Z.paura(n.tavola, o.k) : Z.mosse(n.tavola, n.forma === 'ferma', o.k), n)
+    this.corpi.posa(o, n.maglie[0].morphTargetInfluences, n.forma === 'fila' ? Z.fila(n, o.k) : n.forma === 'soccorso' ? Z.senzaSci(o.k, o.C) : n.forma === 'paura' ? Z.paura(n.tavola, o.k) : Z.mosse(n.tavola, n.forma === 'ferma', o.k), n)
     this.ferri(o); const D = o.P.fuori
     if (!primo && o.pari > 0 && o.pari < 1) { const R = this.mezzo(o); for (let i = 0; i < NUMERI; i++) D[i] = R[i] + (D[i] - R[i]) * o.pari }
     if (primo || !vuole) { o.prima.set(D); o.poi.set(D); o.dura = 0 } else { this.mezzo(o); o.prima.set(o.ora_); o.poi.set(D); o.dura = Math.max(dt, vuole) } o.quando = this.ora
@@ -278,14 +296,14 @@ export class GenteMedia {
   /** Prima del primo disegno del quadro: ossa e posto di ognuno nell'immagine piccola. */
   scrivi() {
     this.sporca = false; const D = this.D
-    for (const o of this.di.values()) { if (!o.cop || !o.n.vivo) continue; const b = o.riga * LARGA * 4, w = b + MONDO * 4, e = o.n.corpo.matrixWorld.elements; D.set(this.mezzo(o), b); for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) D[w + r * 4 + c] = e[c * 4 + r]; D[w + 12] = o.cop }
+    for (const o of this.di.values()) { if (!o.cop || !o.n.vivo || o.n.nascosta) continue; const b = o.riga * LARGA * 4, w = b + MONDO * 4, e = o.n.corpo.matrixWorld.elements; D.set(this.mezzo(o), b); for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) D[w + r * 4 + c] = e[c * 4 + r]; D[w + 12] = o.cop }
     this.T.needsUpdate = true
   }
   elenca(maglia, camera, ombra, r) {
     if (this.sporca) this.scrivi(); const O = this.occhio, S = maglia._multiDrawStarts, N = maglia._multiDrawCounts, L = this.conto; let q = 0; PV.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); TRONCO.setFromProjectionMatrix(PV); let ppm = O.ppm
     if (!ombra) { DOVE_C.setFromMatrixPosition(camera.matrixWorld); const H = r.getRenderTarget()?.height ?? r.domElement.height; ppm = H * .5 * camera.projectionMatrix.elements[5]; this.U.uPunto.value = 1 / ppm; if (camera.isPerspectiveCamera && !camera.userData.occhio && H > 300) { O.c = camera; O.x = DOVE_C.x; O.y = DOVE_C.y; O.z = DOVE_C.z; O.ppm = ppm * 1080 / H; O.pv.copy(PV) } L.triangoli = 0; L.livelli = [0, 0, 0] } else DOVE_C.set(O.x, O.y, O.z)
     for (const o of this.di.values()) {
-      const n = o.n; if (!o.cop || !n.vivo || !n.g.visible) continue; const e = n.corpo.matrixWorld.elements, l = Math.hypot(e[12] - DOVE_C.x, e[13] - DOVE_C.y, e[14] - DOVE_C.z); if (ombra && l > MEDIA.ombra * Math.max(1, ppm / 1272)) continue
+      const n = o.n; if (!o.cop || !siVede(n)) continue; const e = n.corpo.matrixWorld.elements, l = Math.hypot(e[12] - DOVE_C.x, e[13] - DOVE_C.y, e[14] - DOVE_C.z); if (ombra && l > MEDIA.ombra * Math.max(1, ppm / 1272)) continue
       PALLA.center.set(e[12], e[13] + .9, e[14]); if (!TRONCO.intersectsSphere(PALLA)) continue; let k; const u = ppm / Math.max(.5, l)
       if (ombra) k = l < 16 ? 1 : 2; else { k = o.liv; if (u > MEDIA.fini * (k === 0 ? .92 : 1.08)) k = 0; else if (u > MEDIA.medie * (k <= 1 ? .92 : 1.08)) k = 1; else k = 2; o.liv = k; L.livelli[k]++; L.triangoli += o.pezzi[k][1] / 3 }
       S[q] = o.pezzi[k][0] * 4; N[q] = o.pezzi[k][1]; q++

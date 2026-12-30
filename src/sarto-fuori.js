@@ -1,5 +1,6 @@
 // Chi consegna il lavoro al sarto (sarto.worker.js): sul filo principale tagliare i vestiti sono secondi di conti, e cucire una persona da vicino decine di millesimi, mentre si gioca.
-// Se qualcosa non va si cuce qui a fettine, come prima. Sui telefoni resta tutto com'era: un operaio in più è memoria in più.
+// Se qualcosa non va si cuce qui a fettine, come prima.
+// Anche sui telefoni: tiene una ventina di MB, e toglie dal filo principale dieci secondi di conti di un computer, che lì cadevano mentre si sciava.
 import { cartella, chiCuce, cuciPiano, maglia } from './persone-corpo.js'
 import { FOLTO } from './chiome.js'
 import { forgia } from './gusci.js'
@@ -12,9 +13,11 @@ function chiedi(messaggio) {
   return new Promise((si, no) => { attese.set(++n, [si, no]); operaio.postMessage({ id: n, ...messaggio }) })
 }
 let aperto = false
+/** Vero sui computer, quando gli operai lavorano. */
+export const sartoAperto = () => aperto && !rotto
 /** L'operaio parte solo quando qualcuno chiede i corpi. */
-export function apriSarto(telefono = false) {
-  if (aperto || telefono || typeof Worker === 'undefined') return; aperto = true
+export function apriSarto() {
+  if (aperto || typeof Worker === 'undefined') return; aperto = true
   chiCuce((passo) => chiedi({ passo }).catch((e) => { console.warn('[sarto]', e); return null }))
 }
 /** Il guscio di un oggetto (gusci.js), a passi come forgia: è fatto di conti puri, e per un casco sono decine di millesimi. */

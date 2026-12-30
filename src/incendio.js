@@ -33,11 +33,11 @@ export class Incendio {
     { const [g, A] = lama(LINGUE, ['piede', 'lingua', 'soffio']); this.A = A
       this.fuoco = new THREE.Mesh(g, new THREE.ShaderMaterial({ ...PREMOLTO, uniforms: { mappa: { value: mappa }, uT },
         vertexShader: /* glsl */`
-        attribute vec4 piede, lingua, soffio; varying vec2 vU, vM; varying vec4 vL; varying float vT; // piede: dove, e quanto è alta. lingua: larga, seme, forza, tipo (1 = riverbero a terra, 0,3 = cortina larga con tante punte). soffio: vento
+        attribute vec4 piede, lingua, soffio; varying vec2 vU, vM; varying vec4 vL; varying float vT; // piede: dove, e quanto è alta. lingua: larga, seme, forza, tipo (1 = riverbero a terra, 0,3 = cortina larga con tante punte). soffio: vento; y: metri verso gli occhi senza spostarsi sullo schermo, per chi brucia dentro una conca (il coperchio della neve la taglierebbe)
         void main(){
           vU=position.xy; vM=vec2(position.x*lingua.x,position.y*piede.w); vL=lingua; vT=soffio.w; vec3 c=piede.xyz, p;
           if(lingua.w>.5){ p=c+vec3(position.x*lingua.x,0.,(position.y*2.-1.)*lingua.x); p.y+=soffio.x*(p.x-c.x)+soffio.z*(p.z-c.z); vec3 a=cameraPosition-p; p+=a*min(.45,(1.2+.5*lingua.x)/max(length(a),.1)); /* un alone largo scavalca gobbe più alte: senza, durante lo scoppio aveva un bordo netto */ /* verso gli occhi lungo lo stesso raggio: sullo schermo non si sposta, ma le gobbe della neve non lo tagliano */ vU.y=position.y*2.-1.; }
-          else { vec3 a=cameraPosition-c; vec3 d=normalize(vec3(-a.z,0.,a.x)); float y=position.y; p=c+d*position.x*lingua.x*(.8+.5*y)+vec3(0.,y*piede.w,0.)+vec3(soffio.x,0.,soffio.z)*y*y*piede.w*.32; p+=normalize(a)*(lingua.w>.1?soffio.w:.05); }
+          else { vec3 a=cameraPosition-c; vec3 d=normalize(vec3(-a.z,0.,a.x)); float y=position.y; p=c+d*position.x*lingua.x*(.8+.5*y)+vec3(0.,(lingua.w>.1?y*1.14-.10:y)*piede.w,0.)+vec3(soffio.x,0.,soffio.z)*y*y*piede.w*.32; p+=normalize(a)*(lingua.w>.1?soffio.w:.05); vec3 o=cameraPosition-p; p+=o*min(.45,soffio.y/max(length(o),.1)); }
           gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);
         }`,
         fragmentShader: /* glsl */`
@@ -45,23 +45,24 @@ export class Incendio {
         vec3 ariaFuoco(vec3 c){ return uLineare>.5 ? pow(c,vec3(2.2))/max(.05,uEspo) : c; } // fa luce da sé: di notte non si scurisce
         uniform sampler2D mappa; uniform float uT; varying vec2 vU, vM; varying vec4 vL; varying float vT;
         void main(){
-          if(vL.w>.5){ float r=length(vU); float k=exp(-r*r*3.2)*(1.-smoothstep(.7,1.,r))*vL.z; if(k<.004) discard; gl_FragColor=vec4(ariaFuoco(vec3(1.,.36,.07)*k),0.); return; }
+          if(vL.w>.5){ float r=length(vU); float k=exp(-r*r*3.2)*(1.-smoothstep(.7,1.,r))*vL.z; if(k<.004) discard; gl_FragColor=vec4(ariaFuoco(vec3(1.,.60,.20))*k,k*.95); return; } // tinge la neve d'arancione: il blu va tolto quasi tutto, o sul bianco diventa rosa
           if(vL.w>.1){ // la cortina: i conti sono in metri, così grande o piccola ha la stessa grana
             float y=vU.y, s=vL.y*17., t=uT; vec2 m=vM; float o=texture2D(mappa,vec2(m.x*.22+s,m.y*.12-t*.20)).r-.5; m.x+=o*.95*y+(texture2D(mappa,vec2(m.x*.5+s,m.y*.34-t*.62)).r-.5)*.42*smoothstep(0.,.4,y);
             float cima=texture2D(mappa,vec2(m.x*.34+s*1.3,t*.13+s)).r, cima2=texture2D(mappa,vec2(m.x*.95+s*.7,t*.31+s)).r, H=clamp((cima*.62+cima2*.45-.17)*1.95,.16,1.); float lato=abs(vU.x+o*.9*(.35+y)+(cima2-.5)*.5); H*=1.-smoothstep(.25,.92,lato)*.93; // quanto è alta qui la fiamma
             float h=y/max(.06,H), a=texture2D(mappa,vec2(m.x*.42+s,m.y*.23-t*.55)).r, b=texture2D(mappa,vec2(m.x*1.05+s*1.7,m.y*.48-t*1.05)).g, c=texture2D(mappa,vec2(m.x*2.3+s,m.y*.95-t*1.7)).r;
-            float d=1.12-h+(a-.5)*1.1*(.25+h)-(1.-b)*.80*smoothstep(.1,1.,h)-(c-.5)*.35, dens=smoothstep(.02,.30,d)*smoothstep(0.,.16,y+(c-.5)*.10+(a-.5)*.12)*(1.-smoothstep(.50,.92,lato))*(1.-smoothstep(.80,1.,abs(vU.x)))*(1.-smoothstep(.86,1.,y)), vivo=dens*vL.z; if(vivo<.012) discard;
-            float caldo=clamp(d*1.02+.10+(c-.5)*.85-(1.-b)*.72+(a-.5)*.7-smoothstep(.3,.9,lato)*.35,0.,1.);
-            vec3 col=mix(vec3(.42,.035,.006),vec3(.96,.19,.014),smoothstep(0.,.30,caldo)); col=mix(col,vec3(1.,.44,.055),smoothstep(.24,.56,caldo)); col=mix(col,vec3(1.,.80,.38),smoothstep(.56,.92,caldo));
+            float piedeF=.11*vU.x*vU.x+.16*texture2D(mappa,vec2(m.x*.55+s*2.1,t*.17+s)).r+.07*c; // il piede è mosso e gira attorno alla macchia: tagliato in fondo al foglio era una riga dritta sospesa sul buco
+            float d=1.12-h+(a-.5)*1.1*(.25+h)-(1.-b)*.80*smoothstep(.1,1.,h)-(c-.5)*.35, dens=smoothstep(.02,.30,d)*smoothstep(0.,.13,y-piedeF)*(1.-smoothstep(.50,.92,lato))*(1.-smoothstep(.80,1.,abs(vU.x)))*(1.-smoothstep(.86,1.,y)), vivo=dens*vL.z; if(vivo<.012) discard;
+            float caldo=clamp(d*1.02+.16+(c-.5)*.85-(1.-b)*.72+(a-.5)*.7-smoothstep(.3,.9,lato)*.35-.42*smoothstep(.10,.75,y),0.,1.); // il giallo sta alla base
+            vec3 col=mix(vec3(.34,.045,.012),vec3(.82,.20,.028),smoothstep(0.,.30,caldo)); col=mix(col,vec3(.97,.43,.065),smoothstep(.24,.56,caldo)); col=mix(col,vec3(1.,.80,.38),smoothstep(.56,.92,caldo));
             float copre=vivo*mix(.62,.95,smoothstep(.0,.45,caldo)); gl_FragColor=vec4(ariaFuoco(col)*copre,copre*mix(.80,.95,caldo)); return; }
           float y=vU.y, s=vL.y*17., corre=uT*(1.15+.5*fract(vL.y*7.));
           float a=texture2D(mappa,vec2(vU.x*.16+s,y*.30-corre*.42)).r, b=texture2D(mappa,vec2(vU.x*.42+s*1.7,y*.62-corre*.95)).g, c=texture2D(mappa,vec2(vU.x*.9+s*.3,y*1.25-corre*1.55)).r;
           float x=vU.x+(a-.5)*2.3*smoothstep(0.,.55,y)+(b-.62)*.8*y; // la lingua serpeggia: ferma al piede, libera in cima
-          float largo=.62*pow(max(0.,1.-y),.62)*smoothstep(-.22,.24,y)+.02, d=1.-abs(x)/largo;
-          float buchi=(1.-b)*1.15+(c-.5)*.9, dens=smoothstep(0.,.62,d*1.1-buchi*(.18+1.05*y)); dens*=1.-smoothstep(.52,1.,y+(a-.5)*.9); dens*=smoothstep(0.,.10,y+.02+(c-.5)*.08)*(1.-smoothstep(.82,1.,abs(vU.x)));
+          float largo=.62*pow(max(0.,1.-y),.62)*smoothstep(-.05,.30,y)+.01, d=1.-abs(x)/largo;
+          float buchi=(1.-b)*1.15+(c-.5)*.9, dens=smoothstep(0.,.62,d*1.1-buchi*(.18+1.05*y)); dens*=1.-smoothstep(.52,1.,y+(a-.5)*.9); dens*=smoothstep(0.,.20,y-.05*c)*(1.-smoothstep(.82,1.,abs(vU.x)));
           float vivo=dens*vL.z; if(vivo<.012) discard;
           float filo=texture2D(mappa,vec2(vU.x*1.5+s+(a-.5),y*.8-corre*1.25)).g; float caldo=clamp(dens*1.02-y*.80+.04+(c-.5)*.75-(1.-filo)*.75,0.,1.); // dal rosso scuro dei bordi al giallo quasi bianco del cuore
-          vec3 col=mix(vec3(.50,.045,.008),vec3(1.,.23,.018),smoothstep(0.,.34,caldo)); col=mix(col,vec3(1.,.46,.06),smoothstep(.26,.58,caldo)); col=mix(col,vec3(1.,.74,.30),smoothstep(.60,1.,caldo));
+          vec3 col=mix(vec3(.40,.05,.012),vec3(.86,.23,.03),smoothstep(0.,.34,caldo)); col=mix(col,vec3(1.,.46,.06),smoothstep(.26,.58,caldo)); col=mix(col,vec3(1.,.74,.30),smoothstep(.60,1.,caldo));
           float copre=smoothstep(.0,.95,vivo)*mix(.42,.95,smoothstep(0.,.55,caldo)); gl_FragColor=vec4(ariaFuoco(col)*copre,copre*mix(.10,.72,smoothstep(.05,.7,caldo))); // il bordo rosso si somma a quello che c'è dietro: se lo coprisse, ogni lingua avrebbe il contorno
         }` })); this.fuoco.renderOrder = 7 }
     { const [g, A] = lama(SBUFFI, ['posto', 'come', 'tinta']); this.B = A; this.P = Array.from({ length: SBUFFI }, () => ({ t: 1, dura: 0 })); this.ordine = []
@@ -87,7 +88,7 @@ export class Incendio {
     for (const o of [this.fuoco, this.fumo]) { o.frustumCulled = false; o.visible = false; o.userData.senzaPiede = true; scena.add(o) }
   }
   vento(x, z, h) { const w = ARIA_VIVA.campo?.soffio(x, z, h); return w ? [limita(w.x ?? w[0] ?? 0, -9, 9), limita(w.z ?? w[2] ?? 0, -9, 9)] : [ARIA_VIVA.x * 0.6, ARIA_VIVA.z * 0.6] }
-  una(x, y, z, alta, larga, seme, forza, tipo, vx, vz, avanti = 0) { if (this.n >= LINGUE) return; const i = this.n++, [P, L, S] = this.A; P.setXYZW(i, x, y, z, alta); L.setXYZW(i, larga, seme, forza, tipo); S.setXYZW(i, vx, 0, vz, avanti) }
+  una(x, y, z, alta, larga, seme, forza, tipo, vx, vz, avanti = 0) { if (this.n >= LINGUE) return; const i = this.n++, [P, L, S] = this.A; P.setXYZW(i, x, y, z, alta); L.setXYZW(i, larga, seme, forza, tipo); S.setXYZW(i, vx, this.dentro ?? 0, vz, avanti) }
   /**
    * Un fuoco, a ogni fotogramma. f: { x, y, z, r, forza 0..1 }; alto: da terra a dove brucia; lontano: metri da chi guarda; giro, lungo: la pianta (metà lunghezza) se non è tonda.
    */

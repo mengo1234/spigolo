@@ -1,14 +1,21 @@
 // I visi di bambini e ragazzi nella pagina da studio (prove/visi-studio.html): dodici, dai quattro ai quindici anni, sempre gli stessi, più un adulto accanto.
-// node prove/spigolo-visi-bambini.mjs <nome>   PARTI=nudi,berretto,casco,lontano,voto,luci  USCITE, PORTA, CHROME, ANGOLO, RADICE (la cartella del gioco da servire: per fotografare anche il codice di prima)
+// node prove/spigolo-visi-bambini.mjs <nome>   PARTI=nudi,berretto,casco,lontano,voto,luci,teste,accanto,sei  USCITE, CHROME, ANGOLO, RADICE (la cartella del gioco da servire: per fotografare anche il codice di prima)
 import puppeteer from 'puppeteer-core'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
+import { spawnSync } from 'node:child_process'
 import { createServer } from 'vite'
-const E = process.env, CPU = E.ANGOLO === 'swiftshader', nome = process.argv[2] ?? 'dopo', dove = resolve(E.USCITE ?? 'prove/uscite/nuvola', 'bambini-' + nome), parti = (E.PARTI ?? 'nudi,berretto,casco,lontano').split(','), porta = +(E.PORTA ?? 5463); mkdirSync(dove, { recursive: true })
+const E = process.env, CPU = E.ANGOLO === 'swiftshader', nome = process.argv[2] ?? 'dopo', dove = resolve(E.USCITE ?? 'prove/uscite/nuvola', 'bambini-' + nome), parti = (E.PARTI ?? (E.ANGOLO === 'metal' ? 'jonas' : 'nudi,berretto,casco,lontano')).split(','), porta = 5463 /* non PORTA: sui Mac lì c'è già il server del giro */; mkdirSync(dove, { recursive: true })
 export const DODICI = [['bambina', 3], ['bambino', 21], ['bambino', 28], ['bambina', 16], ['bambino', 4], ['bambina', 35], ['bambino', 207], ['bambino', 17], ['bambina', 18], ['bambina', 6], ['bambina', 22], ['bambino', 15]], GRANDE = ['piumino', 8]
 if (E.RADICE) process.chdir(E.RADICE)
+const giriMale = []
+// Sui Mac: le sei teste intere e quattro bambini comuni accanto a uno dei dodici, stessa luce e distanza. Ognuna è una pagina sua.
+if (parti.some((q) => ['teste', 'accanto', 'sei', 'jonas'].includes(q))) {
+  const giri = [...(parti.includes('teste') ? [['prove/teste-bimbi.mjs', dove, 'leo,tea,kofi,mei,alma,nico', E.TESTE ?? 'confronto,tutti,buio']] : []), ...(parti.includes('jonas') ? [['prove/luci-visi.mjs', dove, 'bambino#4=Bambino 4,bambino#41=Bambino 41,bambina#5=Bambina 5,bambina#39=Bambina 39', 'secco']] /* chi nasce da b_jonas: fronte e mandibola */ : []), ...(parti.includes('accanto') ? [['prove/luci-visi.mjs', dove, 'milo,bambina#3,bambino#5,bambina#11,bambino#14,bambino#17,bambino#2', 'accanto']] : []), ...(parti.includes('sei') ? [['prove/luci-visi.mjs', dove, 'bambina#3,bambino#5,bambina#22', 'foto,numeri']] : [])]; let male = 0
+  for (const a of giri) { const q = spawnSync(process.execPath, a, { stdio: 'inherit', timeout: 1500000, env: { ...E, PORTA: a[0].includes('teste') ? '5467' : '5439' } }); if (q.status) male = 1 } if (male) giriMale.push('una delle pagine dei visi non è riuscita'); if (!parti.some((q) => ['nudi', 'berretto', 'casco', 'lontano', 'voto', 'luci'].includes(q))) { console.log(male ? 'NON riuscita' : 'riuscita'); process.exit(male) }
+}
 const server = await createServer({ root: process.cwd(), logLevel: 'error', server: { port: porta, strictPort: true, host: '127.0.0.1', watch: null, hmr: false } }); await server.listen()
-const errori = new Set(), dati = {}; let b = null
+const errori = new Set(giriMale), dati = {}; let b = null
 try {
   b = await puppeteer.launch({ executablePath: E.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 900000, args: ['--enable-gpu', `--use-angle=${E.ANGOLO ?? 'd3d11'}`, '--ignore-gpu-blocklist', ...(CPU ? ['--enable-unsafe-swiftshader', '--no-sandbox'] : [])] }); const p = await b.newPage(); await p.setViewport({ width: 640, height: 360 })
   p.on('pageerror', (e) => errori.add(String(e.stack ?? e).slice(0, 400))); p.on('console', (m) => { const t = m.text(); if (/Shader Error|ERROR:|\[visi\]/.test(t)) errori.add((t.match(/ERROR:.*/)?.[0] ?? t).slice(0, 300)) })

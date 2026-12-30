@@ -1,6 +1,6 @@
 // I peli minuti si costruiscono alla prima visita, sul taglio a distanza
 // di dialogo. Restano nella maglia del proprietario, con gli stessi pesi.
-import { stempioDi } from './capelli.js'
+import { lineaDi, stempioDi } from './capelli.js'
 const S = (a,b,x) => {const t=Math.max(0,Math.min(1,(x-a)/(b-a))); return t*t*(3-2*t)}
 const caso = (i,j) => {const q=Math.sin(i*37.31+j*113.57)*6735.995;return q-Math.floor(q)}
 
@@ -102,12 +102,12 @@ export function* radiciFini(N, nome, testa, seme, maglia, sullaPelle, peli, atta
   const fronte=[], nuca=[], tempia=[]
   for(const q of radici){
     const [x,y,z]=q.p, a=Math.abs(Math.atan2(x,z-.008))*180/Math.PI
-    const d=y-attaccatura(a,Math.max(.1,stempioDi(nome)))
+    const d=y-attaccatura(a,raccolti ? lineaDi(nome) : Math.max(.1,stempioDi(nome)))
     const r=caso(q.i,seme)
     if(z<-.033) {
       if(r<.65 && d>-.003)nuca.push(q)
     } else if(a>55 && y<1.709) {
-      if(d>-.003 && (casco?y<1.691:true))tempia.push(q)
+      if(d>-.003 && (casco?y<1.691:!raccolti||y>1.698))tempia.push(q)
     } else if(!casco&&!corona && a<58 && d>-.006 && r<.82)fronte.push(q)
   }
   // Limite per zona, distribuendo comunque i fili su entrambi i lati.
@@ -119,10 +119,12 @@ export function* radiciFini(N, nome, testa, seme, maglia, sullaPelle, peli, atta
   const giu=(p,n,i)=>[Math.sign(p[0])*.13,-1,-.28+.32*Math.sin(p[2]*136+seme)+.32*(caso(i,7)-.5)]
   yield* peli(N,fronte,{lungo:(p,i)=>.005+.012*caso(i,seme),largo:.00048,
     verso:su,alza:.0017,base:-.00032,passi:4,attacco:true,punta:.91,storta:.55})
-  yield* peli(N,tempia,{lungo:(p,i)=>Math.min(.011+caso(i,27)*(casco ? .013:raccolti ? .033:.020),p[1]-1.653),
-    largo:casco ? .00109:.00082,verso:giu,alza:.0031,base:-.00060,passi:4,attacco:true,punta:.92,storta:.96})
-  yield* peli(N,nuca,{lungo:(p,i)=>.010+.018*caso(i,37),largo:.00091,
-    verso:giu,alza:.0039,base:-.0006,passi:4,attacco:true,punta:.94,storta:1.04})
+  yield* peli(N,tempia,{lungo:(p,i)=>Math.min(raccolti ? .005+.008*caso(i,27) : .011+caso(i,27)*(casco ? .013:.020),p[1]-1.653),
+    largo:casco ? .00109:raccolti ? .00045:.00082,verso:giu,alza:.0031,base:-.00060,passi:4,attacco:true,punta:.92,storta:.96})
+  // chi li ha tirati su ha solo peluria corta che segue la nuca verso l'elastico: in giù pendeva a dentini
+  const allElastico=(p,n,i)=>[-p[0]*4+.5*(caso(i,7)-.5),1,-.2]
+  yield* peli(N,nuca,{lungo:(p,i)=>raccolti ? .008+.012*caso(i,37) : .010+.018*caso(i,37),largo:raccolti ? .00050:.00091,
+    verso:raccolti ? allElastico:giu,alza:raccolti ? .0010:.0039,base:-.0006,passi:4,attacco:true,punta:.94,storta:1.04})
 }
 
 // Lo chignon e la treccia tirano il fascio dietro il padiglione. Una
@@ -142,7 +144,15 @@ export function dietroOrecchio(p, maestro) {
 
 // Misure di berretto(), cappellino() e fascia() in berretti.js, riportate
 // nel riferimento di Persone.posaCose. La pressione cala fuori dall'orlo.
-export function pressioneLana(lana, a, y, lunga = false) {
+/** Sotto il casco i capelli sciolti finiscono nel colletto: da lì in giù si stringono al collo e non vanno oltre, se no le punte bucavano la giacca. In coordinate di base, prima di deforma(). */
+export function nelColletto(p) {
+  const k=S(1.556,1.526,p[1]); if(!k)return
+  const z=p[2]+.012, r=Math.hypot(p[0],z), m=.040+.012*S(1.50,1.55,p[1])
+  if(r>m){ const q=1+(m/r-1)*k; p[0]*=q; p[2]=-.012+z*q }
+  if(p[1]<1.500)p[1]=1.500-.012*Math.tanh((1.500-p[1])/.08)
+}
+export const SOTTO_CASCO = ['mediolungo','caschetto','lunghi','lisci','frangia','boccoli']
+export function pressioneLana(lana, a, y, lunga = false, taglio = '') {
   if (lana==='fascia') {
     const c = Math.cos(a), centro = 1.7085 + (c>0 ? .030 : .005)*c*c
     const b = (a-1.6)/.7
@@ -155,12 +165,16 @@ export function pressioneLana(lana, a, y, lunga = false) {
   // Un fascio lungo si distende progressivamente sotto il risvolto.
   // Il punto di compressione massima rimane dentro la maglia.
   const t=lunga && lana==='berretto' ? S(bordo-.041,bordo+.008,y) : S(bordo-.022,bordo+.004,y)
-  if (lana!=='norvegese' && lana!=='colbacco') return t
+  if (lana!=='norvegese' && lana!=='colbacco' && lana!=='casco') return t
   // I paraorecchi si stringono in basso, la chioma rimane libera sulla
   // nuca e dietro ai lacci. Il colbacco scende altri due centimetri.
-  const h=lana==='norvegese' ? 1.601 : 1.580
-  const orecchio=S(h-.016,h+.002,y)*S(.76,.55,Math.abs(a-1.64))
-  return Math.max(t,orecchio)
+  // Il casco preme sui lati coi cuscini: i capelli sciolti ci passano sotto ed escono dal bordo.
+  const h=lana==='norvegese' ? 1.601 : lana==='casco' ? 1.622 : 1.580
+  const orecchio=S(h-.016,h+.002,y)*(lana==='casco' ? S(1.20,.90,Math.abs(a-1.64)) : S(.76,.55,Math.abs(a-1.64)))
+  // Fuori dal guscio i capelli sciolti restano accostati al collo: stretti
+  // sopra e larghi sotto uscivano di lato come due ciuffi.
+  const collo=lana==='casco' && SOTTO_CASCO.includes(taglio) ? .92*S(1.47,1.56,y) : 0
+  return Math.max(t,orecchio,collo)
 }
 
 // Dopo il pettine anche i bordi dei nastri devono passare accanto

@@ -68,17 +68,22 @@ def eta_(quale,occhio,dove,togli): # quale: 0 piccolo, 1 ragazzo
     return pari(d*1e-3@np.linalg.inv(R.T))
 APRE=pari(piega(tratti.ritocca(w0,occhi_alti=1.)-w0)) # occhi piu' aperti
 D['piccolo']=eta_(0,.24,(-.4,-6.2,-1.2),1.05)+APRE*.95; D['ragazzo']=eta_(1,.12,(-.1,-2.8,-.5),.75)+APRE*.55
-_D=D; D={n:_D[n] for n in ['piccolo','ragazzo']+list(BIMBI)}
+# ---- le teste vere: ogni faccia di folla.json e' una persona intera del modello ringiovanita alla sua eta' (giovane.py, la stessa strada delle sei teste di teste_bimbi.py). Qui si toglie la parte dell'eta', che il gioco rimette: alla sua eta' torna esattamente quella testa
+import giovane as GI
+FOLLA=json.load(open('folla.json',encoding='utf8')); _mo=(MO['sorrisoS']+MO['sorrisoD'])*.13; D={n:D[n] for n in ('piccolo','ragazzo')}
+for n,J_ in FOLLA.items(): D[n]=pari(GI.giovane(gnm.forma(GI.volto(J_)).astype(float),**J_['bimbo'])+_mo-BASE)-J_['bimbo']['piccolo']*D['piccolo']-J_['bimbo']['ragazzo']*D['ragazzo']; print(n,'testa vera',flush=True)
+_a=lambda n:(D[n]+FOLLA[n]['bimbo']['piccolo']*0)[est]; print('distanza fra le teste, mm'); [print(a,{b[2:]:round(float(np.sqrt(((_a(a)-_a(b))**2).sum(1).mean())*1000),1) for b in FOLLA if b!=a}) for a in FOLLA]
 or_=G['ears']; exec(_mezzo) # cranio, maschera, teste: le stesse di forme.py
 # sopra le sopracciglia niente esce in fuori: berretti e caschi sono fatti sul cranio di tutti e la fronte li bucava
 _n=norm_(Zb); _su=sm(100,111,Zb[:,1])
 for n in D: _d=D[n]@R.T*1e3; D[n]=D[n]-(_n*(np.maximum((_d*_n).sum(1),0)*_su)[:,None])*1e-3@np.linalg.inv(R.T); _d=D[n]@R.T*1e3; print(n,'fuori dalla fronte mm',((_d*_n).sum(1)*(Zb[:,1]>111)*est).max().round(2))
 exec("# ---- i vertici"+_src.split("# ---- i vertici")[1].split("F=File(); J=F.J;")[0]); exec("def centro"+_src.split("def centro")[1].split("\nB0=")[0]); exec("A_=lambda V"+_src.split("A_=lambda V")[1].split("; J['apre']")[0])
-F=File(); J=F.J; J['nomi']=list(D); J['spost']=[]
+F=File(); J=F.J; J['nomi']=list(D); J['forme']=list(FOLLA); J['spost']=[]
 for n,d in D.items(): x=vr(d)[UNO]; s=max(abs(x).max(),1e-4)*1.0001; J['spost'].append(F.metti(x,'i2',s)); print(n,'fino a mm',round(abs(x).max()*1000,1))
+np.savez_compressed('eta.npz',base=BASE,**D) # le stesse forme punto per punto, per le teste intere: fai.py, voce «bimbo»
 B0=centro(BASE,'left_eye'); J['occhio']=dict(spost=[(vr((centro(BASE+d,'left_eye')-B0)[None])[0]).tolist() for d in D.values()]); J['apre']=dict(spost=[(A_(BASE+d)-A_(BASE))/A_(V0)*1.04 for d in D.values()])
 _g=_src.split("# ---- il campo")[1].split("\n"); NA,NY,Y0,Y1,ZC=64,112,1.455,1.845,.012; ei=np.where(est)[0]; F_=T[(G['skin']>.5)[T].all(1)]; fa=np.zeros(len(V0)); [np.add.at(fa,F_[:,i],np.linalg.norm(np.cross(V0[F_[:,1]]-V0[F_[:,0]],V0[F_[:,2]]-V0[F_[:,0]]),axis=1)) for i in range(3)]
-FC=File(); JC=FC.J; JC['nomi']=list(D); JC['campo']=dict(teste={}); _corpo="\n".join(_g[3:]).split("    y=np.linspace")[0]
+FC=File(); JC=FC.J; JC['nomi']=list(D); JC['forme']=list(FOLLA); JC['campo']=dict(teste={}); _corpo="\n".join(_g[3:]).split("    y=np.linspace")[0]
 exec(_corpo+"\n    JC['campo']['teste'][testa]=[FC.metti(g,'i1',max(abs(g).max(),1e-4)*1.0001) for g in [griglia(vr(d)) for d in D.values()]]")
 for n,f,j in (('gente-bimbi',F,J),('campo-bimbi',FC,JC)): open(f'{DOVE_}/{n}.bin','wb').write(b''.join(f.b)); json.dump(j,open(f'{DOVE_}/{n}.json','w'),separators=(',',':'))
 print('KB',F.o//1024,'campo',FC.o//1024)
