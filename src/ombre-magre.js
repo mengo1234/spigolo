@@ -2,6 +2,7 @@
 // I vertici restano gli stessi (e con loro ossa, pieghe e tutto quello che li muove): cambia solo l'elenco dei triangoli. I punti che cadono nella stessa cella diventano uno, e i triangoli schiacciati spariscono.
 //   const magre = new OmbreMagre(r); magre.punto = quanto è largo in metri un punto della carta; magre.passo() a ogni fotogramma
 import * as THREE from 'three'
+import { ombraDi } from './magri.js'
 
 /**
  * L'elenco magro di un pezzo [inizio, quanti) dell'elenco vero. cella: in unità della maglia.
@@ -29,8 +30,9 @@ export class OmbreMagre {
   }
   /** La forma magra, se c'è già. Chi è piccolo, chi si muove punto per punto e chi disegna solo un pezzo di sé resta com'è. */
   per(g, o) {
-    const c = this.fatte.get(g); if (c !== undefined) return c && c.versione === g.attributes.position?.version && c.indice === g.index && g.drawRange.start === 0 && g.drawRange.count === c.quanti ? c : null
-    const P = g.attributes.position, n = (g.index ?? P)?.count ?? 0
+    const c = this.fatte.get(g); if (c !== undefined) return c && c.versione === g.attributes.position?.version && c.indice === g.index && c.vi === g.index?.version && g.drawRange.start === 0 && g.drawRange.count === c.quanti ? c : null
+    const P = g.attributes.position, n = (g.index ?? P)?.count ?? 0, pronto = !g.groups.length && g.drawRange.start === 0 && ombraDi(g)
+    if (pronto) { this.tieni(g, pronto, [], P.version, g.drawRange.count, n); return this.fatte.get(g) } // case e stazioni: l'ha già fatto l'operaio
     if (!P || n < 6000 || !o.isMesh || P.isInterleavedBufferAttribute || P.usage !== THREE.StaticDrawUsage || g.morphAttributes.position || g.drawRange.start) { this.fatte.set(g, null); return null }
     this.fatte.set(g, null); this.coda.push([g, o]); return null
   }
@@ -56,8 +58,10 @@ export class OmbreMagre {
   }
   chiudi({ g, n, quanti, tutti, pezzi, versione }) {
     if (!tutti.length || tutti.length > n * 0.75) return // non vale la pena
-    const magro = this.carica(g.attributes.position.count > 65535 ? new Uint32Array(tutti) : new Uint16Array(tutti)); this.risparmio += (n - tutti.length) / 3
-    this.fatte.set(g, { magro, pezzi, versione, indice: g.index, quanti })
+    this.tieni(g, g.attributes.position.count > 65535 ? new Uint32Array(tutti) : new Uint16Array(tutti), pezzi, versione, quanti, n)
+  }
+  tieni(g, dati, pezzi, versione, quanti, n) {
+    const magro = this.carica(dati); this.risparmio += (n - dati.length) / 3; this.fatte.set(g, { magro, pezzi, versione, indice: g.index, vi: g.index?.version, quanti })
     const via = () => { if (g.userData.scende) return /* scende dalla scheda per un po' (magazzino.js): torna uguale */; g.removeEventListener('dispose', via); this.fatte.delete(g); this.r.getContext().deleteBuffer(magro.buffer) }; g.addEventListener('dispose', via)
   }
 }

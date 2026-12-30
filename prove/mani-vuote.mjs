@@ -1,0 +1,13 @@
+// Niente posa senza oggetto: finché la scheda grafica non sa disegnare sci, telefoni, borse e bicchieri, chi li porta tiene le braccia lungo i fianchi; quando compaiono, li prende. node prove/mani-vuote.mjs
+const { paeseVivo, terrazzaViva } = await import('./giornata-banco.mjs')
+let male = 0; const ok = (si, che, d) => { console.log(`${si ? '✓' : '✗'} ${che}: ${d}`); if (!si) male++ }, P = { x: 0, y: 0, z: 0 }
+const b = paeseVivo({ h: 11.5, seme: 5 }); let pronte = false; b.P.cose.siVede = () => pronte; b.passo(); b.eroe.set(256, 0, -1318); b.guarda(256, -1346, 8, -30, 14)
+/** Ogni mano che dovrebbe tenere qualcosa: quant'è alta e quanto è avanti, misurata sull'osso, a statura uno. */
+const mani = (secondi, b) => { const R = { sci: [], altro: [], chi: new Set() }; let n = 0; b.va(secondi, () => { if (n++ % 6) return; for (const p of b.g.gente) { const c = p.corpo; if (p.rif.stato !== 'festa' || !p.davanti || p.m.bus || c.siede || p.allarme || c.nuovo || (p.vistoDa ??= b.t) > b.t - 2) continue
+  for (const q of p.cose) { if (q.via || q.persa || q.lato === 'T' || q.lato === 'Z') continue; const sci = q.tipo === 'scio'; if (!sci && q.lato === 'X' && !q.h?.visto) continue; c.posa.punto(P, sci || q.lato === 'X' ? 'R_Hand' : q.lato + '_Hand'); const dx = P.x - c.x, dz = P.z - c.z; R[sci ? 'sci' : 'altro'].push([(P.y - c.y) / c.k, (dx * Math.sin(c.giro) + dz * Math.cos(c.giro)) / c.k]); R.chi.add(p) } } }); return R }
+const alte = (L) => L.filter(([y]) => y > 1.12).length / (L.length || 1)
+const A = mani(40, b); ok(A.sci.length > 200 && alte(A.sci) < 0.03, 'sci non ancora pronti: mano giù', `${(alte(A.sci) * 100).toFixed(1)}% alte su ${A.sci.length}, ${A.chi.size} persone`)
+pronte = true; b.va(3); const B = mani(25, b); ok(B.sci.length > 100 && alte(B.sci) > 0.9, 'gli sci ci sono: li tiene', `${(alte(B.sci) * 100).toFixed(1)}% alte su ${B.sci.length}`)
+{ b.fine?.(); const T = await terrazzaViva('Kalcheralm', { h: 11, seme: 7 }); let ci = false; T.camera.position.set(3, 3, 9); T.camera.lookAt(0, 1, 0); T.camera.updateMatrixWorld(true); T.eroe.set(3, 0, 9); T.P.cose.siVede = () => ci; T.passo(); T.va(4); const C = mani(20, T); ci = true; T.va(3); const D = mani(20, T)
+  ok(C.altro.length > 100 && alte(C.altro) < 0.03, 'in terrazza, in piedi, bicchieri e telefoni non pronti: mano giù', `${(alte(C.altro) * 100).toFixed(1)}% alte su ${C.altro.length}, ${C.chi.size} persone`); ok(alte(D.altro) > 0.3 && alte(D.altro) > 10 * alte(C.altro), 'quando compaiono li alza', `${(alte(D.altro) * 100).toFixed(1)}% alte su ${D.altro.length}`) }
+console.log(male ? male + ' da correggere' : 'tutto a posto'); process.exit(male ? 1 : 0)
