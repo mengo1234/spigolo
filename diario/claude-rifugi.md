@@ -283,3 +283,6 @@ A calpestio: una riga mia in `raccogli`: se `geometry.userData.vero` c'è, si se
 - Dopo Blender serve `node strumenti/interni-gradini.mjs <stanza>`; il gioco non legge più il file com'esce da `negozio.py` e `stubn.py`.
 - Da dietro la casa stanza e merce del negozio non si disegnano.
 - Prove: `prove/interni-peso.mjs` (quanto pesa ogni interno e ogni rifugio), `prove/interni-gradini.mjs` (prima e dopo, punto per punto).
+- Negozio completo di merce sul PC, in corsia secca, con 9fd5c85d4 unito: niente contesto perso, viste fuori-10m, fuori-3m, dentro-porta e dentro-sci a posto (senza le due correzioni di `bagnata()` era nero). Da dentro 4,1 milioni di triangoli e 36 ms dalla porta, indicativi: la merce ne fa 820 mila, il resto va contato.
+- Resta: vista completa del negozio su Windows online (anche dentro-banco), foto degli interni leggeri sui Mac, costruzione e protetti con giro-nuvola su questa unione (verdi solo su quella prima), poi alleggerire la merce da lontano.
+- Le foto prima e dopo vogliono `prove/uscite/interni-prima`, che non è nel ramo: si rifà coi file di Blender, `git show b35a052f:public/interni/<stanza>.bin`, e `INTERI=` di `strumenti/interni-gradini.mjs`.
