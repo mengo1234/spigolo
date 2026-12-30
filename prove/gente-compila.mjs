@@ -16,7 +16,7 @@ try {
   await p.goto(`http://127.0.0.1:${vite.httpServer.address().port}/prove/gente-compila.html`); await p.waitForFunction('window.pronto', { timeout: 180000 })
   const q = await p.evaluate((l) => window.compila(l), E.LIVELLO ?? 'ultra'); nota(`${q.scheda} · ${q.posti} posti`)
   for (const e of q.esiti) dice(e.lega && e.n <= MASSIMO, `${e.nome}: ${e.lega ? `${e.n} immagini in tutto, ${e.n - e.punti} a chi colora e ${e.punti} solo a chi sposta i punti (al massimo ${MASSIMO} in tutto)${e.n > MASSIMO ? ': ' + e.L : ''}` : 'non si collega: ' + e.errore}`)
-  dice(!avvisi, `${avvisi} avvisi di three.js sulle immagini`); dice(q.accorta, 'un programma rotto di proposito viene visto')
+  dice(!avvisi, `${avvisi} avvisi di three.js sulle immagini (arrivano solo dove la scheda ha 16 posti)`); dice(q.accorta, 'un programma rotto di proposito viene visto')
   dice(q.esiti.length >= 4, `${q.esiti.length} programmi provati`)
 } catch (e) { dice(false, String(e.stack ?? e).slice(0, 600)) } finally { await b?.close().catch(() => {}); await vite.close() }
 console.log(no ? `${no} NO` : 'tutto bene'); process.exit(no ? 1 : 0)
