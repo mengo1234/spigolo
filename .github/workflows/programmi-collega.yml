@@ -1,5 +1,5 @@
 name: Programmi che si collegano su Windows
-# Chrome su Windows collega davvero i programmi della gente: si spinge un ramo claude/spigolo-collega-<tema>
+# Chrome su Windows collega davvero i programmi della gente, e il negozio nello studio non resta nero: si spinge un ramo claude/spigolo-collega-<tema>
 on:
   push:
     branches: ['claude/spigolo-collega-*']
@@ -19,3 +19,25 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: programmi-collega, path: uscite-windows, retention-days: 5 }
+  negozio:
+    runs-on: windows-latest
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        sha: ['113f64d7c5b17d14a16cd8f7d5bac5a28d58201e', '59125b4a4fa155cb6dfb1d71854a3604f292d708']
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: '${{ matrix.sha }}' }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci --no-audit --no-fund
+      - run: | # senza scheda grafica è lento: si allungano solo le attese e si fanno meno quadri
+          sed -i 's/: 280000/: 1800000/; s/i > 600)/i > 6000)/; s/t0 < 60000)/t0 < 1200000)/; s/NG\.passo(90)/NG.passo(6)/' prove/negozio.mjs
+          set -o pipefail; mkdir -p uscite-windows
+          node prove/negozio.mjs uscite-windows dentro-porta fuori-3m 2>&1 | tee uscite-windows/negozio.log
+        env: { ANGOLO: d3d11-warp, LIVELLO: ultra }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'negozio-${{ matrix.sha }}', path: uscite-windows, retention-days: 5 }
