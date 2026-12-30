@@ -1,4 +1,5 @@
-// Fare la spesa nel negozio di sci: ti fermi sul cerchio davanti alla porta, entri, giri fra i reparti e guardi ogni pezzo uscire dallo scaffale.
+// Fare la spesa nel negozio di sci. A piedi si entra dalla porta e si cammina fra gli scaffali: davanti a un pezzo compare «Guarda», e si apre il suo
+// cartellino. Con gli sci ai piedi ci si ferma sul cerchio davanti alla porta e si guarda dallo stesso posto. Ogni pezzo scelto esce dallo scaffale.
 // Si compra con le monete del gioco e quello che compri lo hai subito addosso. Destra e sinistra: un altro pezzo. Avanti e indietro: un altro
 // reparto. «Prendo» compra, «usa» esce. Prezzi, gradi e capi sono quelli dell'armadio (progressi.js): qui si guarda e si paga.
 import * as THREE from 'three'
@@ -7,9 +8,10 @@ import { DENTRO } from './lumi.js'
 import { tacche } from './carattere.js'
 import { limita } from './corpo.js'
 import { Scelta, togliBollini, rimettiBollini } from './scelta-corpo.js'
-import { NOME_CASA, POSTO, STANZA } from './negozio-misure.js'
+import { NOME_CASA, POSTO, STANZA, DENTRO_NEGOZIO } from './negozio-misure.js'
 import { REPARTI } from './negozio-reparti.js'
 import { NEGOZIO } from './negozio-merce.js'
+import { scatoleNegozio } from './negozio-urti.js'
 
 const ico = (n) => `<svg class="ico" aria-hidden="true"><use href="#i-${n}"/></svg>`, NOMI = { lamina: 'Tenuta di lamina', galla: 'Galleggia in fresca', curva: 'Curva stretta', peso: 'Peso', rigido: 'Rigidità' }
 const STILE = `#negozio{position:fixed;inset:0;z-index:6;pointer-events:none;visibility:hidden;opacity:0;transition:opacity .25s,visibility 0s .25s;color:#fff;font-family:var(--t)}#negozio.su{opacity:1;visibility:visible;transition:opacity .35s}
@@ -25,10 +27,15 @@ const STILE = `#negozio{position:fixed;inset:0;z-index:6;pointer-events:none;vis
 body.inNegozio #sci>:is(.peso,.piega,#nomePista,#minimappa,#menu,.chiudi,.punteggio,#compito,#trickOra),body.inNegozio :is(.dati,#specchio,#piegaOra,.pillole,.vita){visibility:hidden!important}body.inNegozio #leve .bottoni,body.inNegozio #leve .leva:not(.su){display:none}
 @media (orientation:portrait){#negozio .cart{left:18px;right:18px;width:auto}#negozio .rep button{font-size:18px;padding:4px 12px 6px}}`
 
+const FIGURE = { sci: 'attacchi', tavola: 'tavola', scarponi: 'scarpone', morbidi: 'scarpone' }
 const V = new THREE.Vector3(), GIRO = new THREE.Vector3(), M = new THREE.Matrix4(), SU = new THREE.Vector3(0, 1, 0)
 /** Dal sistema del negozio al mondo, coi soli dati del rifugio: la casa può non essere ancora costruita. */
 export function nelMondo(r, x, y, z, v = new THREE.Vector3()) {
   const u = POSTO.x + x * Math.cos(POSTO.giro) + z * Math.sin(POSTO.giro), w = POSTO.z - x * Math.sin(POSTO.giro) + z * Math.cos(POSTO.giro), c = Math.cos(r.rot), s = Math.sin(r.rot); return v.set(r.p[0] + u * c + w * s, POSTO.y + y, r.p[1] - u * s + w * c)
+}
+/** Dal mondo al sistema del negozio: { x, z, giro }, con `giro` da che parte guarda (0: verso la strada). */
+export function nelNegozio(r, X, Z, rotta = 0, o = {}) {
+  const c = Math.cos(r.rot), s = Math.sin(r.rot), a = X - r.p[0], b = Z - r.p[1], u = a * c - b * s - POSTO.x, w = a * s + b * c - POSTO.z, C = Math.cos(POSTO.giro), S = Math.sin(POSTO.giro); o.x = u * C - w * S; o.z = u * S + w * C; o.giro = Math.PI - rotta - r.rot - POSTO.giro; return o
 }
 function segnale() {
   const G = new THREE.Group(), m = new THREE.MeshBasicMaterial({ color: 0xffd23f, transparent: true, opacity: 0.85, depthWrite: false, toneMapped: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -12 }), a = new THREE.Mesh(new THREE.RingGeometry(0.72, 0.9, 48).rotateX(-Math.PI / 2), m); a.renderOrder = 2; G.add(a)
@@ -36,6 +43,9 @@ function segnale() {
   x.strokeStyle = '#fff'; x.lineWidth = 9; for (const u of [50, 70]) { x.beginPath(); x.moveTo(u, 98); x.lineTo(u, 44); x.quadraticCurveTo(u, 28, u + 8, 25); x.stroke() } x.strokeStyle = '#ffd23f'; x.lineWidth = 6; x.beginPath(); x.moveTo(42, 72); x.lineTo(78, 72); x.stroke() // un paio di sci
   const t = new THREE.CanvasTexture(k); t.colorSpace = THREE.SRGBColorSpace; const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false, toneMapped: false, fog: false })); G.add(s); G.userData = { a, s, m }; G.visible = false; return G
 }
+
+/** Dove una camera ad altezza d'uomo non entra in un mobile. */
+const PIENI = scatoleNegozio().filter((b) => b[1] + b[4] / 2 > 1.1 && b[4] > 0.5), libero = (x, z) => Math.abs(x) < STANZA.W - 0.15 && z < -0.3 && z > -STANZA.D + 0.15 && !PIENI.some((b) => Math.abs(x - b[0]) < b[3] / 2 + 0.12 && Math.abs(z - b[2]) < b[5] / 2 + 0.12)
 
 export class Negozio {
   constructor({ mondo, scena }) {
@@ -48,19 +58,37 @@ export class Negozio {
     Q('.via').onclick = (e) => { e.stopPropagation(); this.esci() }; Q('.prima').onclick = (e) => { e.stopPropagation(); this.altro(-1) }; Q('.poi').onclick = (e) => { e.stopPropagation(); this.altro(1) }; this.el.si.onclick = (e) => { e.stopPropagation(); this.prendi() }
     vivo.su('comando', (c) => this.comando(c)); vivo.su('sfrattato', ({ nome }) => { if (nome === 'negozio') this.sgombra() })
   }
+  /** Chi cammina: dentro si accendono le lampade, il commesso saluta, e ogni scaffale offre il pezzo che si ha davanti. Torna vero se si è a piedi. */
+  cammina(dt, S, A) {
+    const P = S.d.piedi, I = this.qui = nelNegozio(this.rifugio, S.d.x, S.d.z, S.d.rotta, this.qui), dentro = !!P && Math.abs(I.x) < STANZA.W && I.z < -0.1 && I.z > -STANZA.D
+    if (P && this.offreA !== P) { this.offreA = P; P.offri((x, z) => this.davanti(x, z)) }
+    this.luce = limita((this.luce ?? 0) + (dentro ? dt : -dt) / 0.5, 0, 1); DENTRO.k = this.luce; if (dentro) { this.S = S; this.A = A } else if (I.z > 6 || !P) this.salutato = false
+    if (dentro && !this.salutato && I.z < -0.8) { this.salutato = true; A.voce.di('Griaß di! Guarda pure con calma', { ambiente: 'rifugio' }) } this.aPiedi = dentro; DENTRO_NEGOZIO.io = dentro ? I : null; return !!P
+  }
+  /** Il pezzo più vicino fra quelli che si hanno davanti. */
+  davanti(x, z) {
+    if (!this.aPiedi || this.attiva || !this.aperto || !this.A?.negozio) return null; const I = this.qui, vx = Math.sin(I.giro), vz = Math.cos(I.giro); let meglio = null, voto = 1.9
+    for (const [r, R] of REPARTI.entries()) for (const [i, c] of R.capi.entries()) { const a = c.p[0] - I.x, b = c.p[2] - I.z, l = Math.hypot(a, b); if (l > 1.75 || a * Math.sin(c.giro) + b * Math.cos(c.giro) > -0.15) continue; const v = l + 0.8 * (1 - (a * vx + b * vz) / (l || 1)); if (v < voto) { voto = v; meglio = [r, i, c] } }
+    if (!meglio) return null; const [r, i] = meglio; return { x, z, r: 2, nome: 'Guarda', figura: FIGURE[REPARTI[r].fila] ?? 'moneta', fai: () => this.guarda(r, i) }
+  }
+  /** A piedi, davanti a uno scaffale: si apre il cartellino di quel pezzo, senza spostarsi. */
+  guarda(r, i) {
+    if (this.attiva || !vivo.occupa('negozio', 2)) return false; const { S, scena } = this; Object.assign(this, { attiva: true, piedi: true, fase: 'menu', t: 0, k: 1, r, i }); S.d.v = 0
+    this.cartelli = togliBollini(this.mondo.scena); scena.salta = true; document.body.classList.add('inNegozio'); this.box.classList.add('su'); this.scelta.azzera(); this.lista(); vivo.manda('negozio', { dentro: true }); return true
+  }
   get capo() { const r = REPARTI[this.r]; return r.capi[this.i] }
   get aperto() { return !!(this.rifugio && NEGOZIO.merce?.pezzi.size) }
 
   /** Mentre si gira per il mondo: il cerchio davanti alla porta, e chi ci si ferma entra. Torna vero se si sta entrando. */
   fuori(dt, S, A, { segno = true } = {}) {
     if (!this.porta) return false; const d = S.d, D = Math.hypot(this.porta.x - d.x, this.porta.z - d.z), G = this.segno; this.t += dt; this.dopo = Math.max(0, this.dopo - dt); if (this.lasciato && D > 5) this.lasciato = false
-    G.visible = segno && D < 90 && D > 0.8; if (G.visible) { const U = G.userData, q = 0.5 + 0.5 * Math.sin(this.t * 3.2); G.position.set(this.porta.x, this.mondo.altezza(this.porta.x, this.porta.z) + 0.05, this.porta.z); U.a.scale.setScalar(1 + 0.06 * q); U.m.opacity = 0.5 + 0.35 * q; const g = Math.max(0.5, D * 0.036); U.s.scale.set(g, g, 1); U.s.position.set(0, 2.25 + D * 0.02, 0); U.s.material.opacity = limita((D - 3) / 5, 0, 1) }
-    if (D > 1.25 || d.v > 2.2 || this.lasciato || this.dopo || !this.aperto || !A.negozio) return false
+    const aPiedi = this.cammina(dt, S, A); G.visible = segno && D < 90 && D > (aPiedi ? 6 : 0.8) && !this.aPiedi; if (G.visible) { const U = G.userData, q = 0.5 + 0.5 * Math.sin(this.t * 3.2); G.position.set(this.porta.x, this.mondo.altezza(this.porta.x, this.porta.z) + 0.05, this.porta.z); U.a.scale.setScalar(1 + 0.06 * q); U.m.opacity = 0.5 + 0.35 * q; const g = Math.max(0.5, D * 0.036); U.s.scale.set(g, g, 1); U.s.position.set(0, 2.25 + D * 0.02, 0); U.s.material.opacity = limita((D - 3) / 5, 0, 1) }
+    if (aPiedi || D > 1.25 || d.v > 2.2 || this.lasciato || this.dopo || !this.aperto || !A.negozio) return false
     const va = () => { if (!this.attiva) this.entra(S, A) }; if (!S.giro.stacco && !S.giro.staccati(1, va)) va(); return true
   }
   entra(S, A) {
     if (this.attiva || !vivo.occupa('negozio', 2)) return false
-    Object.assign(this, { attiva: true, S, A, fase: 'entra', t: 0, k: 0 }); this.nero ??= document.getElementById('nero'); this.nero.classList.add('su'); S.d.caduta = S.d.trick = null; S.d.v = 0; return true
+    Object.assign(this, { attiva: true, piedi: false, S, A, fase: 'entra', t: 0, k: 0 }); this.nero ??= document.getElementById('nero'); this.nero.classList.add('su'); S.d.caduta = S.d.trick = null; S.d.v = 0; return true
   }
   /** Nel buio: si passa la porta. */
   dentro() {
@@ -85,9 +113,9 @@ export class Negozio {
     if (e === 'comprato') { [784, 1046, 1318].forEach((f, i) => this.A.suono.nota(f, 0.16, 0.08, i * 0.07)); vivo.manda('acquisto', { id: q.id, prezzo: q.costa }); this.A.voce.di(['Ottima scelta. Ti sta benissimo', 'Eccolo, è tuo. Buone discese', 'Bella presa, vedrai in pista'][this.i % 3], { forza: true, ambiente: 'rifugio' }) } else this.suona(784)
     this.fase = 'guarda'; this.t = 0; this.box.classList.add('guarda'); this.scena.salta = true
   }
-  esci() { if (!this.attiva || this.fase === 'esce') return; this.fase = 'esce'; this.t = 0; this.box.classList.remove('su'); this.nero.classList.add('su') }
+  esci() { if (!this.attiva || this.fase === 'esce') return; if (this.piedi) { this.scena.salta = true; vivo.manda('negozio', { dentro: false }); return this.sgombra() } this.fase = 'esce'; this.t = 0; this.box.classList.remove('su'); this.nero.classList.add('su') }
   sgombra() {
-    if (!this.attiva) return; this.attiva = false; this.k = DENTRO.k = 0; this.fase = null; this.scelta.azzera(); this.box.className = ''; this.nero.classList.remove('su'); document.body.classList.remove('inNegozio'); this.cartelli = rimettiBollini(this.cartelli); NEGOZIO.merce?.mostra(null, null, 1); this.scena.tu.gruppo.visible = true; this.dopo = 3; this.lasciato = true; vivo.lascia('negozio')
+    if (!this.attiva) return; this.attiva = false; this.k = 0; if (!this.piedi) DENTRO.k = this.luce = 0; this.fase = null; this.scelta.azzera(); this.box.className = ''; this.nero.classList.remove('su'); document.body.classList.remove('inNegozio'); this.cartelli = rimettiBollini(this.cartelli); NEGOZIO.merce?.mostra(null, null, 1); this.scena.tu.gruppo.visible = true; if (!this.piedi) { this.dopo = 3; this.lasciato = true } this.piedi = false; vivo.lascia('negozio')
   }
   /** Di nuovo in strada, girati verso il piazzale. */
   strada() { const { S, scena, rifugio } = this, d = S.d, q = nelMondo(rifugio, 0, 0, 2.6, V); S.giro.vai(q.x, q.z, rifugio.rot + POSTO.giro + Math.PI); d.v = 0; d.affondo = 0; d.immune = 3; if (!this.mondo.pedone?.esce()) S.giro.staccati(-1, () => {}); scena.salta = true; scena.trAp?.azzera(); vivo.manda('negozio', { dentro: false }); this.sgombra() }
@@ -102,7 +130,7 @@ export class Negozio {
     if (Math.abs(v) === 1) this.altro(v); else if (v) this.reparto(this.r + v / 2)
   }
   passo(dt, m) {
-    this.t += dt; const d = this.S.d, t = this.t; d.trattieni = true; d.v = 0; if (this.k) d.affondo = this.mondo.altezza(d.x, d.z) - this.pavimento
+    this.t += dt; const d = this.S.d, t = this.t; d.trattieni = true; d.v = 0; if (this.k && !this.piedi) d.affondo = this.mondo.altezza(d.x, d.z) - this.pavimento
     const L = NEGOZIO.merce; if (!L) return this.sgombra(); L.mostra(this.k && this.fase !== 'esce' ? REPARTI[this.r].fila : null, this.capo.id, dt, this.fase === 'guarda' ? 0 : 1)
     if (this.fase === 'entra') { if (t > 0.34 && !this.k) this.dentro(); if (t > 0.6 && this.k) { this.fase = 'menu'; this.nero.classList.remove('su'); this.box.classList.add('su'); this.A.voce.di('Griaß di! Guarda pure con calma', { forza: true, ambiente: 'rifugio' }) } }
     else if (this.fase === 'menu') { if (m?.leva) this.leva(m, dt); const q = this.scelta.passo(m, dt); this.el.si.style.setProperty('--k', q.verso > 0 ? q.k.toFixed(2) : 0) }
@@ -114,7 +142,9 @@ export class Negozio {
     if (!this.k) return false; const tu = this.scena.tu, G = NEGOZIO.merce?.G; if (!G) return false; const alto = this.scena.verticale, tan = Math.tan(this.scena.c.fov * Math.PI / 360), r = REPARTI[this.r], T = this.scena.t, metti = (v, x, y, z) => v.set(x, y, z).applyMatrix4(G.matrixWorld)
     tu.gruppo.visible = this.fase === 'guarda'
     if (this.fase === 'guarda') { // sta girato verso il fondo del negozio: la camera gli va davanti, all'altezza di quello che ha comprato
-      const [h, D] = { testa: [1.58, 1.5], occhiali: [1.58, 1.28], scarponi: [0.42, 1.5], morbidi: [0.42, 1.5] }[r.fila] ?? [0.95, 2.5], a = 0.5 + this.t * 0.16, k = alto ? 1.35 : 1; metti(pos, 0.1 + Math.sin(a) * D * k, h + 0.12 + D * 0.08, -1.7 - Math.cos(a) * D * k); metti(mira, 0.1, h, -1.7); return true
+      const [h, D] = { testa: [1.58, 1.5], occhiali: [1.58, 1.28], scarponi: [0.42, 1.5], morbidi: [0.42, 1.5] }[r.fila] ?? [0.95, 2.5], k = alto ? 1.35 : 1, I = this.piedi ? this.qui : { x: 0.1, z: -1.7, giro: Math.PI }; let a = I.giro - 0.5 - this.t * 0.16, R = 0 // la parte dove c'è più posto, se davanti ha uno scaffale
+      const spazio = (b) => { for (let q = 0.3; q < D * k; q += 0.15) if (!libero(I.x + Math.sin(b) * q, I.z + Math.cos(b) * q)) return q - 0.2; return D * k }; if (this.piedi) { let m = -1; for (let j = 0; j < 16; j++) { const b = I.giro + j * Math.PI / 8, s = spazio(b) * (1 - 0.02 * Math.min(j, 16 - j)); if (s > m) { m = s; a = b } } a += 0.12 * Math.sin(this.t * 0.6) } R = Math.max(0.6, spazio(a))
+      metti(pos, I.x + Math.sin(a) * R, h + 0.12 + R * 0.08, I.z + Math.cos(a) * R); metti(mira, I.x, h, I.z); return true
     }
     const c = this.capo, meta = r.alto / 2 + (r.fila === 'racchette' ? -1.02 : 0), D = Math.min(r.fila === 'sci' ? 2.3 : 3.4, Math.max(0.95, r.alto / (2 * tan * (alto ? 0.56 : 0.74)) + 0.42)), lato = 0.3 + 0.05 * Math.sin(T * 0.3), y = c.p[1] + meta + 0.05, n = [Math.sin(c.giro), Math.cos(c.giro)], q = [n[1], -n[0]]
     const px = limita(c.p[0] + n[0] * D + q[0] * D * lato, -STANZA.W + 0.3, STANZA.W - 0.3), pz = limita(c.p[2] + n[1] * D + q[1] * D * lato, -STANZA.D + 0.3, -0.45), sposta = alto ? 0 : 0.2 * D // il cartellino sta a destra: il pezzo un po' a sinistra

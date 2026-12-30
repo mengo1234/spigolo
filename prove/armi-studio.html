@@ -1,0 +1,42 @@
+<!doctype html><meta charset=utf8><style>body{margin:0;overflow:hidden;background:#222}canvas{display:block}</style><canvas id=c></canvas>
+<script type=module>
+// Le armi da sole, con la luce e il cielo del gioco. Si usa con: node prove/armi-studio.mjs
+import * as THREE from 'three'
+import '../src/scena.js'
+import { luceStudio } from '/prove/luce-studio.js'
+import { Banco } from '../src/banco.js'
+import { trame } from '../src/sostanze.js'
+import { modello, muovi, vernicia, GELO } from '../src/armi-modelli.js'
+import { GOCCE } from '../src/superfici-armi.js'
+import { Cortina, CORTINA } from '../src/cortina.js'
+const r = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), antialias: true, preserveDrawingBuffer: true }); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.toneMapping = THREE.CustomToneMapping; r.toneMappingExposure = 0.76
+const A = { r, scena: new THREE.Scene() }; luceStudio(A); const s = A.scena, c = new THREE.PerspectiveCamera(30, 1, 0.01, 500), SOLE = new THREE.Vector3(0.62, 0.55, 0.5).normalize()
+Object.assign(A.sole.shadow.camera, { left: -1.5, right: 1.5, top: 1.5, bottom: -1.5 }); A.sole.shadow.camera.updateProjectionMatrix(); A.sole.position.copy(SOLE).multiplyScalar(80); A.sole.shadow.normalBias = 0.002
+const suolo = (x, z) => 0.03 * Math.sin(x * 1.3 + z * 0.4) * Math.sin(z * 0.9 + 1) - 0.42
+const T = new Banco(2, suolo); T.con('#e4eaf4', 'neve'); T.griglia(80, 80, (u, v) => { const x = (u - 0.5) * 60, z = (v - 0.5) * 60; return [x, suolo(x, z), z] }, { metri: [60, 60], rovescia: true }); s.add(T.maglia(false)); trame(); await trame().userData.pronto
+const G = new THREE.Group(); s.add(G)
+window.metti = async (L) => { G.clear(); const out = {}; for (const [id, y] of L) { const g = modello(id); await g.userData.pronto; g.position.y = y; G.add(g); let tri = 0, d = 0; g.traverse((o) => { if (o.isMesh) { tri += (o.geometry.index?.count ?? o.geometry.attributes.position.count) / 3; d++ } }); out[id] = { tri, disegni: d } } return out }
+window.muovi = (i, L) => { for (const [n, u] of Object.entries(L)) muovi(G.children[i], n, u) }
+window.vernice = (i, pieno, colore, scossa = 0) => { const g = G.children[i]; vernicia(g, { pieno, colore }); for (let k = 0; k < 90; k++) vernicia(g, { dt: 1 / 60 }); if (scossa) { const x = g.position.z; for (let k = 0; k < 14; k++) { g.position.z += scossa * k / 60 * 0.12; vernicia(g, { dt: 1 / 60 }) } g.position.z = x } g.updateMatrixWorld(true) }
+window.gira = (i, x, y, z) => G.children[i].rotation.set(x, y, z)
+let nube = null
+/** La fumogena posata sulla neve a t secondi dallo sfiato, col vento dato. Torna quanto costa la nuvola. */
+window.fumo = (t, vento = [1.2, 0.3]) => { nube?.spegni(); nube ??= new Cortina(s, suolo); nube.vento = () => vento; const q = { x: 0, y: suolo(0, -9) + 0.03, z: -9 }; for (let k = 0; k < t * 60; k++) { if (k < CORTINA.dura * 60) nube.soffia(q, 1 / 60, 1, 0); nube.passo(1 / 60) } return nube.quante }
+window.costoFumo = (n = 40) => { const gl = r.getContext(), px = new Uint8Array(4), giro = (v) => { nube.m.visible = v; const t = performance.now(); for (let i = 0; i < 4; i++) r.render(s, c); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); return (performance.now() - t) / 4 }, C = [], S = []; giro(true); giro(false); for (let i = 0; i < n; i++) { C.push(giro(true)); S.push(giro(false)) } nube.m.visible = true; const m = (a) => a.sort((x, y) => x - y)[a.length >> 1]; return +(m(C) - m(S)).toFixed(3) }
+window.via = () => nube?.spegni()
+/** Con il foglio piccolo o senza: true/false. Torna se ora è acceso e quanti strati ci sono. */
+window.foglio = (si) => { nube.foglio.permesso = si; if (!si) nube.foglio.sceglie(0); return [nube.foglio.acceso, nube.strati] }
+const dentro = new THREE.Group(); { const m = new THREE.MeshStandardMaterial({ color: 0xb0302a, roughness: 0.6 }); for (let i = 0; i < 6; i++) { const o = new THREE.Mesh(i % 2 ? new THREE.CapsuleGeometry(0.22, 1.2, 8, 20) : new THREE.TorusKnotGeometry(0.4, 0.09, 90, 10), m); o.position.set(1 + i * 2.1, 0.75, -9 + (i % 3 - 1) * 1.6); o.castShadow = true; dentro.add(o) } dentro.visible = false; s.add(dentro) }
+/** Pezzo per pezzo: foglio a una certa misura, con tutti i veli, con uno per fetta o con nessuno; e i soli conti del processore. */
+window.pezzo = (scala, veli) => { const F = nube.foglio; F.permesso = scala > 0; F.scala = scala || F.scala; F.sceglie(scala ? 99 : 0); F.quadri.forEach((q, i) => { q.visible = scala > 0 && (veli === 2 || veli === 1 && i % 2 === 0) }) }
+window.conti = () => { const e = c.projectionMatrix.elements, t = performance.now(); for (let k = 0; k < 200; k++) nube.nasconde(c.matrixWorldInverse.elements, 1 / e[0], 1 / e[5]); return +((performance.now() - t) / 200).toFixed(3) }
+window.scheda = () => { const g = r.getContext(), x = g.getExtension('WEBGL_debug_renderer_info'); return [x ? g.getParameter(x.UNMASKED_RENDERER_WEBGL) : '?', r.domElement.width, r.domElement.height, g.getParameter(g.SAMPLES)] }
+window.cose = (si) => { dentro.visible = si }
+window.gocce = (v) => { GOCCE.value = v }
+window.gelo = (b, n) => GELO.value.set(b, n)
+/** da = posizione della macchina, a = punto guardato */
+window.scatta = (da, a, fov = 30) => { r.setSize(innerWidth, innerHeight, false); c.aspect = innerWidth / innerHeight; c.fov = fov; c.updateProjectionMatrix(); c.position.set(...da); c.lookAt(...a); A.volta.position.copy(c.position); r.render(s, c); return r.domElement.toDataURL('image/jpeg', 0.92).split(',')[1] }
+/** Quanto costa in più, alternando con e senza: millisecondi con la scheda aspettata davvero. */
+window.costo = (n = 60) => { const gl = r.getContext(), px = new Uint8Array(4), giro = (v) => { G.visible = v; const t = performance.now(); for (let i = 0; i < 4; i++) r.render(s, c); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); return (performance.now() - t) / 4 }, C = [], S = []; giro(true); giro(false); for (let i = 0; i < n; i++) { C.push(giro(true)); S.push(giro(false)) } G.visible = true; const m = (a) => a.sort((x, y) => x - y)[a.length >> 1]; return +(m(C) - m(S)).toFixed(3) }
+window.pronto = true
+</script>
