@@ -59,7 +59,7 @@ const labbroSu = (s, x) => mis(s.su, s.ang[1], S(.35 * s.ang[0], 1.06 * s.ang[0]
 export function zone(p, s, M, seme = 0) {
   const x = Math.abs(p[0]), y = p[1], z = p[2], ax = s.ang[0], k = x / ax, Z = { baffo: 0, mosca: 0, mento: 0, guancia: 0, basetta: 0, collo: 0 }, prof = (z - s.ore[2]) / (s.ang[2] - s.ore[2]) // 0 all'orecchio, 1 all'angolo della bocca
   const F = M.folta, grana = (macchie(p[0], y, z, seme) - .5), mm = .001
-  if (z < s.ore[2] - .004 - .03 * S(s.mand[1], s.sotto - .01, y) || prof < .08 && x > s.ore[0] + .0025) return { d: 0, z: Z }
+  if (z < s.ore[2] - .004 - .03 * S(s.mand[1], s.sotto - .01, y) || prof < .08 && x > s.ore[0] + (M.fine ? .006 : .0025)) return { d: 0, z: Z }
   // i baffi: dal naso al bordo del labbro, più bassi verso gli angoli
   if (prof > .80 && k < 1.6) {
     const basso = labbroSu(s, x) + .0006, tetto = mis(s.naso - .0012 - .0105 * S(.35, 1.35, k), basso + .0065, k < 1.1 ? 1 - (M.sottile ? 0 : 1) : 0), alto = M.sottile ? basso + (s.naso - s.su) * M.sottile * (1 - .35 * S(.5, 1.05, k)) : tetto, lar = M.largo ?? 1.2
@@ -72,7 +72,7 @@ export function zone(p, s, M, seme = 0) {
     // la mandibola: sotto comincia il collo
     const osso = mis(s.mand[1] - .003, s.sotto + .003, S(0, 1.02, prof)), linea = s.ang[1] + .0015 + (s.ore[1] - .014 - s.ang[1]) * Math.max(0, 1 - Math.max(0, prof)) ** 1.55 + (M.alta ?? 0) * mm * Math.sin(lim(prof) * Math.PI) * 1.3 + grana * .005 + (F.baffo && F.guancia ? .0065 * S(.62, .92, prof) : 0), sf = M.sfuma * mm
     const sulla = S(linea + sf * .25, linea - sf, y), sulCollo = S(osso - (M.giu ?? 10) * mm, osso - (M.giu ?? 10) * mm * .25, y), tutta = sulla * (1 - Z.baffo) * (prof < 1.0 ? 1 : S(.55, .95, k + S(.004, .014, s.giu - y))) * (y > s.ang[1] ? S(1.02, 1.28, k) : 1)
-    Z.basetta = S(.36, .20, prof) * S(s.ore[1] + .021, s.ore[1] + .009, y) * S(s.mand[1] + .004, s.mand[1] + .020, y) * S(-.02, .05, prof)
+    Z.basetta = S(.36, .20, prof) * S(s.ore[1] + .021 + (M.fine ? .016 : 0), s.ore[1] + .009 + (M.fine ? .012 : 0), y) /* fine: la basetta arriva dentro i capelli */ * S(s.mand[1] + .004, s.mand[1] + .020, y) * S(-.02, .05, prof)
     Z.collo = S(osso + .002, osso - .004, y) * sulCollo
     Z.guancia = Math.max(0, tutta * S(osso - .004, osso + .003, y) * (1 - Z.mento) * (1 - .8 * Z.basetta) - Z.mosca)
     if (M.stretto) { const t = S(M.stretto + .16, M.stretto - .06, k * (prof > .75 ? 1 : 9)); Z.guancia *= t; Z.collo *= t; Z.mento *= t; if (!F.guancia) Z.guancia = 0 }
