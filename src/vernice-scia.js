@@ -20,7 +20,7 @@ function materia(U, pelle, rumore) {
       float striscia(vec2 p,float quanto){ float f=0.; if(vT.a<0.) f=(1.-abs(p.x)*1.15)*.5+(vn(vec2(p.x*5.+2.,p.y*1.7))-.5)*.9+(vn(vec2(p.x*11.,p.y*7.))-.5)*.35-(1.-quanto)*.62; // tirata dagli sci: fili lunghi, non macchie
         else { float l=p.x<0.?0.:7.7, largo=.50+.30*(vn(vec2(p.y*2.1+l,1.3))-.35)+.26*(vn(vec2(p.y*7.3+l,4.1))-.5)+.12*(vn(vec2(p.y*21.+l,8.6))-.5); f=1.-abs(p.x)/max(.12,largo);
         f=min(f*1.9,1.); f+=(vn(vec2(p.x*2.6+3.,p.y*6.))-.5)*.34*smoothstep(0.,.5,f); f-=(1.-quanto)*(.35+1.15*vn(vec2(p.x*3.1+9.,p.y*5.2)));
-        vec2 g=vec2(p.x*7.,p.y*9.), c=floor(g); float k=vh(c+5.); vec2 o=fract(g)-.5-.5*(vec2(vh(c+1.),vh(c+2.))-.5); float r=.10+.24*vh(c+8.); f=max(f,(1.-length(o)/r)*step(.72,k)*.8*min(1.,quanto*2.)*step(abs(p.x),.93)); } return f; }`)
+        vec2 g=vec2(p.x*7.,p.y*9.), c=floor(g); float k=vh(c+5.); vec2 o=fract(g)-.5-.5*(vec2(vh(c+1.),vh(c+2.))-.5); float r=.10+.24*vh(c+8.); if(k>.72&&abs(p.x)<.93) f=max(f,(1.-length(o)/r)*.8*min(1.,quanto*2.)); } return f; }`)
       .replace('#include <map_fragment>', `vEta=max(0.,uT-vD.w); if(vD.z<.02) discard; float lon=length(vViewPosition), vic=1.-smoothstep(5.,18.,lon), f_=striscia(vD.xy,vD.z), grani=(vn(vW.xz*95.)-.5)*.6+(vn(vW.xz*230.+9.)-.5)*.4, so=.06+grani*.20*vic, pix=max(.03,fwidth(f_)*.8), corpo=smoothstep(so-pix,so+pix,f_); vAlta=smoothstep(so,so+.75,f_);
         float buca=(1.-corpo)*smoothstep(so-.16,so-.02,f_+grani*.10), beve=(1.-corpo)*smoothstep(so-.34,so,f_+grani*.15)*(1.-exp(-vEta/9.)); diffuseColor.rgb=mix(mix(vec3(.30,.40,.58),mix(vec3(.8),vT.rgb,.55),beve),vernColore(vT.rgb,vAlta,vEta),corpo); diffuseColor.a=max(corpo,max(buca*.30,beve*.5))*(1.-smoothstep(170.,320.,lon))*min(1.,vD.z*6.); if(diffuseColor.a<.01) discard;
         float preso=smoothstep(.70,.80,vn(vW.xz*150.+3.))*corpo*vic*(1.-smoothstep(.1,.6,vAlta))*(.35+.65*(1.-exp(-vEta/40.))); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.86,.89,.94),preso*.85);`)
@@ -52,9 +52,14 @@ export class Scia {
   }
   /** Una palla del getto q.getto tocca terra. Vero: è entrata nella striscia; falso: è troppo lontana dalla precedente, fa macchia da sola. */
   cade(q, y, t) {
-    let G = this.getti.get(q.getto); if (!G) { for (const [k, g] of this.getti) if (t - g.t > 3) this.getti.delete(k); this.getti.set(q.getto, { x: q.x, z: q.z, t, v: 0, prima: true }); return false }
-    const px = q.x - G.x, pz = q.z - G.z, l = Math.hypot(px, pz); G.v += q.r ** 3 * 4.19 * 1; if (l > STACCO || t - G.t > 0.5) { this.chiudi(G, t); Object.assign(G, { x: q.x, z: q.z, t, v: 0, prima: true, dx: undefined }); return false }
-    G.t = t; if (l < PASSO) { if (G.w) G.w = Math.min(0.24, G.w + 0.004); return true }
+    const daCapo = { x: q.x, z: q.z, t, v: 0, prima: true, corre: false, fila: 0, dx: undefined, w: undefined, a: undefined, q: undefined }
+    let G = this.getti.get(q.getto); if (!G) { for (const [k, g] of this.getti) if (t - g.t > 3) this.getti.delete(k); this.getti.set(q.getto, daCapo); return false }
+    const px = q.x - G.x, pz = q.z - G.z, l = Math.hypot(px, pz), dritto = G.dx === undefined ? 0 : (px * G.dx + pz * G.dz) / (l * Math.hypot(G.dx, G.dz) || 1); G.v += q.r ** 3 * 4.19; if (l > STACCO || t - G.t > 0.5) { this.chiudi(G, t); Object.assign(G, daCapo); return false }
+    G.t = t
+    if (!G.corre) { // la striscia comincia solo quando le palle cadono davvero in fila: chi spruzza da fermo fa macchie, non un nastro attorcigliato
+      if (l < 0.14) return false; G.fila = dritto > 0.88 ? G.fila + 1 : 0; if (G.fila < 2) { Object.assign(G, { x: q.x, z: q.z, v: 0, dx: px / l, dz: pz / l }); return false } G.corre = true
+    } else if (l < Math.max(PASSO, 0.8 * G.w)) { G.w = Math.min(0.24, G.w + 0.004); return true }
+    else if (Math.acos(limita(dritto, -1, 1)) * G.w > 0.9 * l) { this.chiudi(G, t); Object.assign(G, daCapo); return false } // gira più stretto di quanto è larga: il lato dentro tornerebbe indietro
     const sez = G.v / l, w1 = limita(6.4 * Math.sqrt(sez), 0.085, 0.27) * fra(0.88, 1.12), a1 = limita(sez / w1 * 2.6, 0.006, 0.030), q1 = limita(1.25 - l * 0.62, 0.42, 1), dx1 = px / l, dz1 = pz / l; G.v = 0; const X0 = G.x, Z0 = G.z, dx0 = G.dx ?? dx1, dz0 = G.dz ?? dz1, w0 = G.w ?? w1 * 0.5, a0 = G.a ?? a1 * 0.5, q0 = G.q ?? 0.5, m = Math.max(1, Math.floor(l / PASSO))
     if (G.prima) { G.prima = false; this.sezione(X0 - dx1 * 0.05, Z0 - dz1 * 0.05, dx1, dz1, w0 * 0.6, 0, 0, q.c, t); this.s += 0.05 }
     const h0 = l * 0.9, vv = [dx0 * h0, dz0 * h0, dx1 * h0, dz1 * h0]; let x = X0, z = Z0
