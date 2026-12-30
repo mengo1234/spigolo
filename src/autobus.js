@@ -5,14 +5,16 @@ import * as THREE from 'three'
 import { disegnabile } from './guardia.js'
 import { LUCE } from './luce.js'
 import { PORTE } from './autobus-misure.js'
+import { rumore } from './vissuto.js'
+import { cartelli, LUCE_DENTRO, RILIEVO, USURA } from './autobus-dentro.js'
 
 const liscio = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }
 
-// colore, ruvido, metallo, che cos'è: 1 vernice, 2 gomma, 3 lamiera sporca, 4 stoffa, 5 pavimento, 6 accesa, 7 neve, 8 abiti, 0 il resto
+// colore, ruvido, metallo, che cos'è: 1 vernice, 2 gomma, 3 lamiera sporca, 4 stoffa, 5 pavimento, 6 accesa, 7 neve, 8 abiti, 9 pannelli, 10 plastica stampata, 11 smalto giallo, 0 il resto
 const c3 = (h) => new THREE.Color(h).toArray(), S = {
-  vernice: ['#ffffff', 0.30, 0, 1], rivesti: ['#a9aca8', 0.72, 0, 0], lucido: ['#050607', 0.10, 0, 0], gomma: ['#0d0e0f', 0.86, 0, 2], plastica: ['#17191b', 0.62, 0, 3], buio: ['#040506', 0.95, 0, 0], ferro: ['#2b2f33', 0.48, 0.55, 3], cromo: ['#c4c8cc', 0.14, 1, 0], nero: ['#0c0d0f', 0.42, 0, 0], chiara: ['#cfd1cd', 0.45, 0, 3], neve: ['#eef3fa', 0.92, 0, 7],
+  vernice: ['#ffffff', 0.30, 0, 1], rivesti: ['#a9aca8', 0.72, 0, 9], lucido: ['#050607', 0.10, 0, 0], gomma: ['#0d0e0f', 0.86, 0, 2], plastica: ['#17191b', 0.62, 0, 3], buio: ['#040506', 0.95, 0, 0], ferro: ['#2b2f33', 0.48, 0.55, 3], cromo: ['#c4c8cc', 0.14, 1, 0], nero: ['#0c0d0f', 0.42, 0, 0], chiara: ['#cfd1cd', 0.45, 0, 3], neve: ['#eef3fa', 0.92, 0, 7],
   faro: ['#fff4dc', 0.08, 0, 6.1], giorno: ['#ffffff', 0.3, 0, 6.2], freccia: ['#ff8a1c', 0.22, 0, 6.3], stop: ['#c4120c', 0.18, 0, 6.4], bianca: ['#eef0f0', 0.18, 0, 0], specchio: ['#b9c6d0', 0.03, 1, 0], striscia: ['#fff6e4', 0.4, 0, 6.5], schermo: ['#04070a', 0.12, 0, 6.6],
-  piano: ['#43474a', 0.82, 0, 5], giallo: ['#e8a417', 0.36, 0, 0], scocca: ['#3a4247', 0.46, 0, 0], stoffa: ['#1b4a52', 0.96, 0, 4], rosso: ['#c22318', 0.38, 0, 0], morbida: ['#1a1c1e', 0.80, 0, 0], cerchio: ['#b9bcbd', 0.38, 0.75, 3], acciaio: ['#8b8f92', 0.34, 1, 0],
+  piano: ['#43474a', 0.82, 0, 5], giallo: ['#e8a417', 0.36, 0, 11], scocca: ['#3a4247', 0.46, 0, 10], stoffa: ['#1b4a52', 0.96, 0, 4], rosso: ['#c22318', 0.38, 0, 0], morbida: ['#1a1c1e', 0.80, 0, 10], cerchio: ['#b9bcbd', 0.38, 0.75, 3], acciaio: ['#8b8f92', 0.34, 1, 0],
   giacca: ['#ffffff', 0.86, 0, 8], calzoni: ['#20252c', 0.90, 0, 8], scarpa: ['#17181a', 0.75, 0, 0], guanto: ['#1b1d20', 0.85, 0, 8], pelle: ['#d9a585', 0.55, 0, 0], occhio: ['#1b1310', 0.12, 0, 0], labbra: ['#a8604f', 0.5, 0, 0], cappello: ['#ffffff', 0.92, 0, 8], sciarpa: ['#b9b2a2', 0.95, 0, 8], capelli: ['#3a2618', 0.62, 0, 0], visiera: ['#2a3c52', 0.08, 0.6, 0],
 }
 const dove = () => (import.meta.env?.BASE_URL ?? '/') + 'auto/autobus.', VETRO = new Set(['vetro', 'lente'])
@@ -31,15 +33,15 @@ export function forma(E, nome, vetri, tinte = {}) {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(N, 4, true)); g.setAttribute('color', new THREE.BufferAttribute(C, 3)); g.setAttribute('cosa', new THREE.BufferAttribute(K, 4)); g.setIndex(new THREE.BufferAttribute(I, 1)); g.computeBoundingSphere(); return g
 }
 const RUMORE = `
-  float hB(vec3 p){ p=fract(p*.3183099+.1); p*=17.; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
-  float nB(vec3 p){ vec3 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(mix(hB(i),hB(i+vec3(1,0,0)),f.x),mix(hB(i+vec3(0,1,0)),hB(i+vec3(1,1,0)),f.x),f.y),mix(mix(hB(i+vec3(0,0,1)),hB(i+vec3(1,0,1)),f.x),mix(hB(i+vec3(0,1,1)),hB(i+vec3(1,1,1)),f.x),f.y),f.z); }
+  uniform highp sampler3D tRumV; float hB(vec3 p){ p=fract(p*.3183099+.1); p*=17.; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
+  float nB(vec3 p){ vec3 i=floor(p), f=fract(p); return textureLod(tRumV,(i+f*f*(3.-2.*f)+.5)*.015625,0.).r; } /* la tabella di vissuto.js */
   // tre grane storte una sull'altra: non si vede la griglia
   float sB(vec3 p){ const mat3 M=mat3(.36,.48,-.8,-.8,.6,0.,.48,.64,.6); vec3 q=M*p; float a=nB(q); q=M*q*2.03+7.; a=a*.52+nB(q)*.30; q=M*q*2.11+3.; return a+nB(q)*.18; }`
 /** `dentro`: di sera lo illuminano le strisce del soffitto. */
 function materia(u, dentro = false) {
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 1 }); m.name = 'autobus'
   m.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, u)
+    Object.assign(s.uniforms, u, { tRumV: { value: rumore() } })
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 cosa; varying vec4 vCosa; varying vec3 vB; varying vec3 vNB;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvCosa=cosa; vB=position; vNB=normal;')
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
       varying vec4 vCosa; varying vec3 vB; varying vec3 vNB; uniform vec4 uAcceso; uniform float uFrena; float velB=0.; ${RUMORE}`)
@@ -56,31 +58,35 @@ function materia(u, dentro = false) {
         else if(cheB==4.){ vec2 q=abs(vNB.y)>.6?vB.xz:vB.xy; vec2 t=q*vec2(26.,26.); float a=step(.86,fract(t.x+.5*floor(t.y)))*step(.55,fract(t.y))*step(abs(vNB.x),.6); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.55,.31,.05),a*.75)*(.80+.35*n3); }
         else if(cheB==5.){ diffuseColor.rgb*=.75+.5*step(.72,n3)*fuB+.25*n1; velB=.35*smoothstep(.45,.8,n2)*smoothstep(1.2,.2,abs(vB.x+.35)); ruvB=mix(ruvB,.25,smoothstep(.62,.7,n1)*.8); }
         else if(cheB==7.){ diffuseColor.rgb*=.92+.1*n2; } else if(cheB==8.){ diffuseColor.rgb*=.80+.30*n1+.12*(n3-.5); }
+        #ifdef DENTRO
+        const float inB=1.;
+        #else
+        float inB=cheB==9.?1.:0.;
+        #endif
+        ${USURA}
         velB=clamp(velB,0.,.78); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.30,.285,.262)*(.72+.5*n2),velB); if(cheB==2.) diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.72,.76,.82),smoothstep(.62,.40,vCosa.w)*smoothstep(.45,.62,n2)*.8);`)
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n${RILIEVO}`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=clamp(mix(ruvB+.06*(n2-.5),.9,velB),.03,1.);').replace('#include <metalnessmap_fragment>', 'float metalnessFactor=vCosa.y*(1.-velB);')
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
         if(cheB==6.){ float on=subB<.15?uAcceso.x*3.2:subB<.25?.9+2.*uAcceso.x:subB<.35?uAcceso.w*2.4:subB<.45?uAcceso.y*.35+uFrena*2.6:subB<.55?uAcceso.z*1.15:0.; totalEmissiveRadiance+=diffuseColor.rgb*on; if(subB>.55){ vec2 q=vB.xy*vec2(60.,90.); totalEmissiveRadiance+=vec3(.10,.42,.55)*step(.55,hB(vec3(floor(q),1.)))*step(.3,fract(q.y))*.35; } }`)
-      .replace('#include <lights_fragment_begin>', `#include <lights_fragment_begin>
-        #ifdef DENTRO
-        reflectedLight.indirectDiffuse+=diffuseColor.rgb*vec3(1.,.93,.80)*uAcceso.z*(.20+.50*clamp(.5+.5*vNB.y,0.,1.));
-        #endif`)
-      .replace('#include <aomap_fragment>', '#include <aomap_fragment>\nfloat occB=vCosa.w; reflectedLight.indirectDiffuse*=occB; reflectedLight.indirectSpecular*=occB*occB; reflectedLight.directDiffuse*=mix(.55,1.,occB); reflectedLight.directSpecular*=mix(.3,1.,occB);')
+      .replace('#include <aomap_fragment>', `#include <aomap_fragment>\n${LUCE_DENTRO}\nfloat occB=vCosa.w; reflectedLight.indirectDiffuse*=occB; reflectedLight.indirectSpecular*=occB*occB; reflectedLight.directDiffuse*=mix(.55,1.,occB); reflectedLight.directSpecular*=mix(.3,1.,occB);`)
   }
-  if (dentro) m.defines = { ...m.defines, DENTRO: '' }; m.customProgramCacheKey = () => 'autobus-2' + dentro; return m
+  if (dentro) m.defines = { ...m.defines, DENTRO: '' }; m.customProgramCacheKey = () => 'autobus-5' + dentro; return m
 }
 /** I vetri: appena bruniti, più opachi di taglio, sporchi in basso; di sera si vede dentro. */
 function cristallo() {
   const m = new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.05, metalness: 0, transparent: true, depthWrite: false }); m.name = 'autobus-vetro'
   m.onBeforeCompile = (s) => {
+    s.uniforms.tRumV = { value: rumore() }
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 cosa; varying vec4 vCosa; varying vec3 vB;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvCosa=cosa; vB=position;')
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec4 vCosa; varying vec3 vB; ${RUMORE}`).replace('#include <color_fragment>', '#include <color_fragment>\nfloat spB=vCosa.z>.5?.04:.16*smoothstep(1.75,1.25,vB.y+.3*nB(vB*3.))+.05*nB(vB*6.); diffuseColor.rgb=mix(vec3(.010,.022,.022),vec3(.45,.44,.42),spB);')
       .replace('#include <opaque_fragment>', 'float taB=pow(1.-saturate(abs(dot(normalize(vViewPosition),normal))),4.); diffuseColor.a=clamp((vCosa.z>.5?.05:.30)+spB*.8+taB*.6+dot(outgoingLight,vec3(.33))*.55,0.,.96);\n#include <opaque_fragment>')
   }
-  m.customProgramCacheKey = () => 'autobus-vetro-1'; return m
+  m.customProgramCacheKey = () => 'autobus-vetro-2'; return m
 }
 /** Un pannello scritto: tabellone a punti luminosi, o lettere adesive. */
 function scritta(testo, w, h, { fondo = null, colore = '#ffb52e', punti = false, px = 1024, peso = 700, lato = 'center' } = {}) {
-  const c = document.createElement('canvas'); c.width = px; c.height = Math.round(px * h / w); const x = c.getContext('2d'); if (fondo) { x.fillStyle = fondo; x.fillRect(0, 0, c.width, c.height) } x.fillStyle = colore; x.textAlign = lato; x.textBaseline = 'middle'; x.font = `${peso} ${Math.round(c.height * 0.70)}px "Arial Narrow", system-ui, sans-serif`; x.fillText(testo, lato === 'center' ? c.width / 2 : 8, c.height * 0.54, c.width * 0.95)
+  const c = document.createElement('canvas'); c.width = px; c.height = Math.round(px * h / w); const x = c.getContext('2d', { willReadFrequently: punti }) /* i punti si rileggono: su una tela della scheda si aspetterebbe tutta la sua coda */; if (fondo) { x.fillStyle = fondo; x.fillRect(0, 0, c.width, c.height) } x.fillStyle = colore; x.textAlign = lato; x.textBaseline = 'middle'; x.font = `${peso} ${Math.round(c.height * 0.70)}px "Arial Narrow", system-ui, sans-serif`; x.fillText(testo, lato === 'center' ? c.width / 2 : 8, c.height * 0.54, c.width * 0.95)
   if (punti) { const P = px / 128, d = x.getImageData(0, 0, c.width, c.height).data; x.fillStyle = fondo; x.fillRect(0, 0, c.width, c.height); for (let j = 0; j < c.height / P; j++) for (let i = 0; i < 128; i++) { const k = (Math.min(c.height - 1, Math.floor((j + 0.5) * P)) * c.width + Math.floor((i + 0.5) * P)) * 4; x.fillStyle = d[k] > 120 ? colore : '#15120c'; x.beginPath(); x.arc((i + 0.5) * P, (j + 0.5) * P, P * 0.40, 0, 7); x.fill() } }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), punti ? new THREE.MeshBasicMaterial({ map: t }) : new THREE.MeshStandardMaterial({ map: t, transparent: !fondo, roughness: 0.4, polygonOffset: true, polygonOffsetFactor: -2 })); m.name = 'scritta'; m.castShadow = false; return m
 }
@@ -98,7 +104,7 @@ export class AutobusVero {
     // da vicino il pezzo intero, da lontano quello con pochi triangoli: li cambia la distanza dalla camera
     const due = (nome, tinte, ombra, mat) => { const fai = (n) => { const o = new THREE.Mesh(forma(E, n, false, tinte), mat); o.name = n; o.castShadow = ombra; o.receiveShadow = true; return o }; if (!E.pezzi[nome + '_lontano']) return fai(nome); const L = new THREE.LOD(); L.name = nome; L.addLevel(fai(nome), 0); L.addLevel(fai(nome + '_lontano'), nome === 'corpo' ? 45 : 30, 0.06); return L }
     const md = materia(u, true), pezzo = (nome, padre, tinte, ombra = true, mat = m) => { const o = due(nome, tinte, ombra, mat); padre.add(o); const gv = forma(E, nome, true); if (gv) { const w = new THREE.Mesh(gv, v); w.name = nome + '-vetro'; w.renderOrder = 2; w.receiveShadow = true; padre.add(w) } return o }
-    pezzo('corpo', R); await respiro(); pezzo('dentro', R, {}, false, md); await respiro()
+    pezzo('corpo', R); await respiro(); pezzo('dentro', R, {}, false, md); await respiro(); R.add(cartelli(u)); await respiro()
     this.ante = [0, 1, 2, 3].map((i) => { const p = new THREE.Group(), [x, y, z] = E.pezzi['anta' + i].dove; p.position.set(x, y, z); p.name = 'perno-anta' + i; R.add(p); pezzo('anta' + i, p); return { p, s: i % 2 ? -1 : 1, x, z, l: PORTE[i >> 1].l } })
     this.ruote = this.modello.assi.flatMap(([y, z], a) => [1, -1].map((s) => { const p = new THREE.Group(), q = new THREE.Group(); p.position.set(s * (a ? 1.055 : 1.035), y, z); if (s < 0) q.rotation.y = Math.PI; const o = due(a ? 'ruota_dietro' : 'ruota_davanti', {}, true, m); q.add(o); p.add(q); R.add(p); return { p, o, s, davanti: !a } }))
     await respiro()

@@ -1,6 +1,7 @@
 // Quanta gente c'è, e dove. Le piste sono piene come quelle vere: di più vicino a rifugi e impianti e sulle blu, poca sulle nere; a ondate quando arriva
 // una cabina. Chi compare lo fa dove non si guarda (dietro un dosso, alle spalle, oltre la distanza a cui la gente si disegna) e chi sparisce pure.
 import { qualita, perLivello } from './qualita.js'
+import { inPista, tira } from './orari.js'
 
 /**
  * Quanta gente e quanto pensa, per livello di grafica. Stesso aspetto ovunque, solo più o meno fitto.
@@ -56,7 +57,7 @@ export class Affollamento {
     const V = this.vie, dist = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1])
     for (const i of impianti) i.puntaRifugio = rifugi.some((r) => dist(r.p, i.valle) < 160) // chi-sale.js: qui ogni tanto c'è la fila
     V.forEach((q, i) => {
-      for (let s = 6; s < q.lunga - 40; s += 14) { const p = q.p(s), casa = rifugi.some((r) => dist(r.p, p) < 130) ? 1.8 : 1, linea = impianti.some((k) => dist(k.valle, p) < 160 || dist(k.monte, p) < 160) ? 1.6 : 1; this.punti.push({ x: p[0], z: p[1], q: i, s, peso: (PESO[q.c] ?? 1) * casa * linea }) }
+      for (let s = 6; s < q.lunga - 40; s += 14) { const p = q.p(s), casa = rifugi.some((r) => dist(r.p, p) < 130) ? 1.8 : 1, linea = impianti.some((k) => dist(k.valle, p) < 160 || dist(k.monte, p) < 160) ? 1.6 : 1; this.punti.push({ x: p[0], z: p[1], q: i, s, peso: (PESO[q.c] ?? 1) * casa * linea, casa: casa > 1, linea: linea > 1, giu: G.altezza?.(p[0], p[1]) ?? 0 }) }
       // dove si continua quando questa pista finisce
       const [x, z] = q.p(q.lunga - 2), [tx, tz] = [q.TX.at(-1), q.TZ.at(-1)]
       V.forEach((o, k) => { if (k === i) return; const t = o.trova(x, z); if (t.r < 26 && t.s < o.lunga - 90) { const j = Math.round(t.s / o.h); if (o.TX[j] * tx + o.TZ[j] * tz > -0.3) q.seguiti.push({ q: k, s: t.s }) } })
@@ -64,8 +65,13 @@ export class Affollamento {
       if (!q.seguiti.length) for (let r = 0; r < 2; r++) for (let k = 0; k < 6; k++) for (const lato of [-1, 1]) { const s = q.lunga - 9 - 2.3 * k - r * 1.1, lat = lato * (q.mezza(s) - 1.4 - r * 1.5), o = q.qui(s, []); q.fine.push({ q: i, s, lato, lat, tx: o[2], tz: o[3], preso: null, fine: true }) }
     })
     for (const i of impianti) this.cime.push({ imp: i, vie: V.map((q, k) => ({ q: k, ...q.trova(...i.monte) })).filter((t) => t.r < 75 && t.s < V[t.q].lunga - 120) })
+    { let a = 1e9, b = -1e9; for (const p of this.punti) { a = Math.min(a, p.giu); b = Math.max(b, p.giu) } for (const p of this.punti) p.giu = b > a ? (b - p.giu) / (b - a) : 0.5 } // da quota a «quanto è in fondo»
     this.media = this.punti.reduce((a, p) => a + p.peso, 0) / (this.punti.length || 1)
   }
+  /** L'ora e il tempo, da chi li sa; senza cielo (la gara, le prove) sono le undici di un giorno bello. */
+  get ora() { return this.G.clima?.()?.ora ?? 11 }
+  /** Quanta della gente possibile è in pista adesso. */
+  get adesso() { const c = this.G.clima?.(); return inPista(c?.ora ?? 11, c?.meteo) }
   get raggio() { return Math.min(330, VEDE * qualita.ora.gente + 70) }
 
   /** Potrebbe vederlo chi gioca? Largo di manica: schermo di traverso, camera alle spalle; un dosso in mezzo lo nasconde. */
@@ -77,11 +83,11 @@ export class Affollamento {
 
   /** Un punto dove far nascere qualcuno che scia: pesato per quanta gente ci sta di solito, fuori vista. `va(p)` dice se va bene a chi chiede. */
   punto(d, { primo = false, min = primo ? 16 : 28, veloce = false, va = null, vista = null } = {}) {
-    const R = this.raggio, N = this.punti.length, fx = Math.sin(d.rotta), fz = -Math.cos(d.rotta); let vicini = this.qui; if (!N) return null
+    const R = this.raggio, N = this.punti.length, fx = Math.sin(d.rotta), fz = -Math.cos(d.rotta), ora = this.ora; let vicini = this.qui; if (!N) return null
     if (!vicini || Math.hypot(d.x - this.qx, d.z - this.qz) > 25 || this.qR !== R) { vicini = this.qui = this.punti.filter((p) => Math.abs(p.x - d.x) < R + 25 && Math.abs(p.z - d.z) < R + 25); this.qx = d.x; this.qz = d.z; this.qR = R; const L = vicini.filter((p) => Math.hypot(p.x - d.x, p.z - d.z) < 150); this.mia = L.length ? L.reduce((a, p) => (Math.hypot(p.x - d.x - fx * 12, p.z - d.z - fz * 12) < Math.hypot(a.x - d.x - fx * 12, a.z - d.z - fz * 12) ? p : a)).q : -1; this.voglia = L.length ? limita(L.reduce((a, p) => a + p.peso, 0) / L.length / this.media, 0.45, 1) : 0.7 }
     if (!vicini.length) return null
     for (let k = 0; k < (primo ? 40 : 26); k++) {
-      const p = vicini[Math.random() * vicini.length | 0], dx = p.x - d.x, dz = p.z - d.z, l = Math.hypot(dx, dz), av = dx * fx + dz * fz; if (l < min || l > R || Math.random() * 3 > p.peso * (av > 0 ? 1.4 : primo ? 0.6 : 0.8) * (p.q === this.mia ? 1.9 : 0.8)) continue
+      const p = vicini[Math.random() * vicini.length | 0], dx = p.x - d.x, dz = p.z - d.z, l = Math.hypot(dx, dz), av = dx * fx + dz * fz; if (l < min || l > R || Math.random() * 3 > p.peso * tira(p, ora) * (av > 0 ? 1.4 : primo ? 0.6 : 0.8) * (p.q === this.mia ? 1.9 : 0.8)) continue
       if (!primo && av < 0 && !veloce && (d.v ?? 0) > 4) continue // da dietro ti raggiunge solo chi va più forte di te
       if (va && !va(p)) continue; if (this.G.chiusa?.(p.x, p.z)) continue; if (this.via && this.via.some(([x, z]) => (x - p.x) ** 2 + (z - p.z) ** 2 < 100)) continue
       if (!primo && (vista ?? [0]).some((g) => { const [x, z] = g ? this.vie[p.q].p(p.s + g) : [p.x, p.z]; return this.vede(d, x, z) })) continue
@@ -113,7 +119,7 @@ export class Affollamento {
   /** Chi sta fermo a guardare vede passare gente: se davanti non c'è nessuno arriva qualcuno da dietro o da un dosso, su una strada che gli passa davanti. */
   passano(d, soli) {
     if ((d.v ?? 0) > 2.5) { this.quieto = 0; return this.compagnia(d, soli) } if (this.t < (this.quieto || (this.quieto = this.t + 0.6))) return; this.quieto = this.t + 1.2
-    const davanti = this.G.lista.reduce((a, n) => a + (n.vivo && Math.hypot(n.x - d.x, n.z - d.z) < 130 && this.vede(d, n.x, n.z) ? 1 : 0), 0); if (davanti >= 2 + 4 * this.voglia) return
+    const davanti = this.G.lista.reduce((a, n) => a + (n.vivo && Math.hypot(n.x - d.x, n.z - d.z) < 130 && this.vede(d, n.x, n.z) ? 1 : 0), 0); if (davanti >= (2 + 4 * this.voglia) * this.adesso) return
     const arriva = (p) => [18, 40, 70, 100].some((g) => { const V = this.vie[p.q]; if (p.s + g > V.lunga - 30) return false; const [x, z] = V.p(p.s + g); return Math.hypot(x - d.x, z - d.z) < 105 && this.vede(d, x, z) })
     let p = this.punto(d, { min: 13, va: arriva }); if (!p && !davanti && this.t > (this.solo ?? 0) + 2.5) p = this.sbuca(d); if (davanti) this.solo = this.t; if (!p || !soli.length) return; const n = this.libero(d); if (!n) return
     this.G.semina(n, d, d.rotta, false, { q: p.q, s: p.s, lat: (Math.random() - 0.5) * this.vie[p.q].w * 0.5, vc: 4 + Math.random() * 3 })
@@ -130,7 +136,7 @@ export class Affollamento {
   compagnia(d, soli) {
     if (this.t < (this.giro_ ?? 0)) return; this.giro_ = this.t + 0.8; const v = d.v, fx = Math.sin(d.rotta), fz = -Math.cos(d.rotta), avanti = []; let qui = 0
     for (const n of this.G.lista) if (n.vivo) { const dx = n.x - d.x, dz = n.z - d.z, l = Math.hypot(dx, dz); if (l > 170 || dx * fx + dz * fz < l * 0.6) continue; if (l < 70) qui++; if (l > 18 && n.ruolo === 'scia' && n.stato === 'scia' && !n.giu && !n.azione && !n.finito) avanti.push([l, n]) }
-    const vuole = Math.round((2 + 3 * this.voglia) * Math.min(1.2, 0.5 + 0.5 * qualita.ora.gente)); avanti.sort((a, b) => a[0] - b[0]); avanti.slice(0, vuole).forEach(([l, n]) => { n.conTe = 2; n.passoTuo = Math.max(2.4, l < 40 ? v * 0.95 : v * 0.62) })
+    const vuole = Math.round((2 + 3 * this.voglia) * this.adesso * Math.min(1.2, 0.5 + 0.5 * qualita.ora.gente)); avanti.sort((a, b) => a[0] - b[0]); avanti.slice(0, vuole).forEach(([l, n]) => { n.conTe = 2; n.passoTuo = Math.max(2.4, l < 40 ? v * 0.95 : v * 0.62) })
     if (qui >= vuole || v > 14 || this.mia < 0 || this.t < (this.sorpasso ?? 0)) return; this.sorpasso = this.t + 2.4 + Math.random() * 2
     const V = this.vie[this.mia], t = V.trova(d.x, d.z), s = t.s - 20 - Math.random() * 12; if (t.r > V.w / 2 + 6 || s < 3 || t.s > V.lunga - 120) return; const lato = t.lat > 0 ? -1 : 1, lat = limita(t.lat + lato * (4 + Math.random() * 5), -V.w / 2 + 2.5, V.w / 2 - 2.5), [x, z] = V.p(s)
     if (this.vede(d, x, z) || !soli.length) return; const n = this.libero(d); if (!n || !this.adatto(this.G.livello(n), this.mia) || !this.G.semina(n, d, d.rotta, false, { q: this.mia, s, lat, vc: v + 3 })) return
@@ -142,9 +148,9 @@ export class Affollamento {
     const G = this.G; this.t += dt; if (!primo && (this.attesa -= dt) > 0) return; this.attesa = 0.2
     this.punto(d, { va: () => false }); let vivi = 0; const R = this.raggio + 45, soli = G.lista.filter((n) => n.ruolo === 'scia'), fx = Math.sin(d.rotta), fz = -Math.cos(d.rotta); soli.forEach((n, k) => { n.attivo = k < G.soli })
     for (const n of soli) if (n.vivo) { const dx = n.x - d.x, dz = n.z - d.z, l = Math.hypot(dx, dz); if (!n.azione && (l > R || ((!n.attivo || (dx * fx + dz * fz < 0 && l > 120 && n.vc < (d.v ?? 0)) || (n.finito && l > 12 && n.t > 4)) && !this.vede(d, n.x, n.z)))) G.spegni(n); else vivi++ }
-    const quanti = Math.round(G.soli * (primo ? 1 : this.voglia) * (G.clima?.()?.calca ?? 1)); let prove = primo ? 400 : 4
+    const quanti = Math.round(G.soli * (primo ? 1 : this.voglia) * Math.min(G.clima?.()?.calca ?? 1, this.adesso)); let prove = primo ? 400 : 4
     while (vivi < quanti && prove-- > 0) { const L = soli.filter((n) => !n.vivo && n.attivo); if (!L.length) break; const n = L[Math.random() * L.length | 0]; if (G.semina(n, d, d.rotta, primo)) vivi++ }
     if (!primo) this.passano(d, soli)
-    for (const C of this.cime) { const t = C.imp.tempo; if (t !== undefined && C.imp.corsa) { if (C.t !== undefined) for (const s of G.arrivati?.(C.imp, C.t, t, C.imp.L) ?? []) this.ondata(C, s === 4 ? 4 : s, d); C.t = t } }
+    if (this.adesso > 0.03) for (const C of this.cime) { const t = C.imp.tempo; if (t !== undefined && C.imp.corsa) { if (C.t !== undefined) for (const s of G.arrivati?.(C.imp, C.t, t, C.imp.L) ?? []) this.ondata(C, s === 4 ? 4 : s, d); C.t = t } }
   }
 }

@@ -14,7 +14,7 @@ vec3 stendi(Gambe G, float an, float s){
   p.y -= (.035 + .055 * k) * G.sc * lato * lato * k * (1. - smoothstep(.3, .9, -T.y)); p.y = max(p.y, G.terra + .012 + .4 * abs(piega)); return p; }
 void drappeggia(vec4 a, vec3 n0, inout vec3 nn, inout vec3 t){
   if (chi.w > 63.5 || dot(a, a) < 1e-9 || position.y > .985 || abs(position.x) > .40) return; float z = floor(chi.z + .5); if (z > 254.5 || abs(mod(z, 16.) - 5.) > .5) return;
-  int y = int(chi.y + .5); Gambe G; G.h0 = osso(6, y, vec3(-.091, .895, 0.)); G.h1 = osso(2, y, vec3(.091, .895, 0.)); vec3 k0 = osso(6, y, vec3(-.109, .497, .015)), k1 = osso(2, y, vec3(.109, .497, .015)), su = normalize(osso(0, y, vec3(0., 1.2, 0.)) - osso(0, y, vec3(0., .9, 0.)));
+  int y = int(chi.y + .5); Gambe G; G.h0 = osso(6, y, vec3(-.091, .895, 0.)); G.h1 = osso(2, y, vec3(.091, .895, 0.)); vec3 k0 = osso(6, y, vec3(-.109, .497, .015)), k1 = osso(2, y, vec3(.109, .497, .015)), su = normalize(vec3(bA.y, bB.y, bC.y));
   G.d0 = k0 - G.h0; G.d1 = k1 - G.h1; G.l0 = length(G.d0); G.l1 = length(G.d1); G.d0 /= G.l0; G.d1 /= G.l1; float f = smoothstep(.88, .50, min(dot(G.d0, -su), dot(G.d1, -su))); if (f < .004) return;
   G.X = G.h1 - G.h0; G.sc = length(G.X) / .182; G.X = normalize(G.X); float s = (.895 - position.y) * 1.16 * G.sc, an = atan(position.x, (position.z + .012) * 1.08), k = f * smoothstep(.985, .84, position.y);
   G.D = .5 * mix(length(G.h1 - G.h0), max(.11 * G.sc, dot(k1 - k0, G.X)), clamp(s / .4, 0., 1.)); G.terra = min(osso(7, y, vec3(-.117, .102, -.015)).y, osso(3, y, vec3(.117, .102, -.015)).y) - .10 * G.sc;
