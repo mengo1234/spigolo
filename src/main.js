@@ -81,7 +81,8 @@ const metti = (chiave, valore, fai) => { if (scritti.get(chiave) !== valore) { s
 const scrivi = (id, v) => metti(id, v, () => { $(id).textContent = v })
 const stelleDi = (voto) => voto >= 90 ? 3 : voto >= 75 ? 2 : voto >= 50 ? 1 : 0
 const treStelle = (n, classe) => `<span class="${classe}" aria-label="${n} stelle su 3">${[0, 1, 2].map((i) => ico('stella', i < n ? 'su' : '')).join('')}</span>`
-const memoria = { leggi() { try { return JSON.parse(localStorage.getItem('spigolo')) ?? {} } catch { return {} } }, scrivi(v) { try { localStorage.setItem('spigolo', JSON.stringify(v)) } catch { /* memoria piena o vietata: si continua */ } } }
+const provaDelTelefono = new URLSearchParams(location.search).has('provatelefono') // src/prova-telefono.js: gira da sola, non deve toccare i progressi di chi gioca
+const memoria = { leggi() { try { return JSON.parse(localStorage.getItem('spigolo')) ?? {} } catch { return {} } }, scrivi(v) { if (provaDelTelefono) return; try { localStorage.setItem('spigolo', JSON.stringify(v)) } catch { /* memoria piena o vietata: si continua */ } } }
 const io = { livello: 'medio', voce: true, lato: 'user', voti: {}, storia: [], record: {}, ...memoria.leggi() }
 io.record ??= {}
 collega(io, () => salva()) // la gente si ricorda di te anche dopo aver chiuso
@@ -776,7 +777,9 @@ try {
   if (import.meta.env.DEV) window.__s = { get S() { return S }, get scena() { return scena }, posa, avvia, avviso, guida, pausa, riquadro, pro, aiuto, mio, rifai, allaPartenza, incontri: azioni, get ombra() { return ombra }, LEZIONI, GARE, LIBERO, io, comandi, scelta, opzioni, telefono }
   scena.suTacca = (tacca) => { io.grafica = { tacca, gpu: scena.macchina.gpu }; memoria.scrivi(io) }
   siApre(); await scena.copertina(); requestAnimationFrame((t) => { ciclo(t); document.body.dataset.vivo = 1 })
+  if (provaDelTelefono) import('./prova-telefono.js').then((q) => q.provaTelefono({ scena, S: () => S, avvia: () => avvia(LIBERO, true) })).catch((e) => console.error(e))
   // mentre guardi la copertina la montagna arriva; dove c'è forza da vendere si prepara già
   setTimeout(() => { scaricata ??= scaricaRacines(); scaricata.catch(() => { scaricata = null }); if (scena.nomeQualita !== 'leggera') setTimeout(() => apriRacines().catch(() => {}), 700) }, 500)
 } catch (e) { console.error(e); schermo('carica'); $('attesaT').textContent = 'Questo browser non riesce a mostrare la grafica 3D. Prova con Chrome aggiornato.' }
-if ('serviceWorker' in navigator && import.meta.env.PROD) navigator.serviceWorker.register('./sw.js?audio=' + voce.banca.ordine[0]).catch((e) => console.warn(e))
+if ('serviceWorker' in navigator && import.meta.env.PROD) navigator.serviceWorker.register('./sw.js?audio=' + voce.banca.ordine[0] + (scena?.macchina.telefono && !io.senzaRete ? '&corto=1' : '')) // sul telefono non si scarica tutto subito: src/impostazioni.js, «Senza rete»
+ .catch((e) => console.warn(e))
