@@ -5,7 +5,7 @@ import * as THREE from 'three'
 import { conFasce, fasceDi, ombraCorta } from './ordine-triangoli.js'
 export const MEZZO = .5, MINIMO = 1500, PIEGA = .4, STOFFA = 1.3 // stoffa: rannicchiato, l'errore cresce ancora un poco (misurato in prove/pieghe-leggere.mjs): si dichiara, e il cambio avviene più lontano
 const V = new THREE.Vector3(), W = new THREE.Vector3(), S = new THREE.Vector3(), Z = new THREE.Quaternion()
-const adatta = (m) => { const g = m.geometry, P = g?.attributes.position; return m.isMesh && !m.isInstancedMesh && P && !P.isInterleavedBufferAttribute && g.index && g.index.count / 3 >= MINIMO && !g.groups.length && g.drawRange.start === 0 && g.drawRange.count >= g.index.count && !/^(capelli|barba|ciglio|ciglia|pelle|occhio|cornea|bocca|neve sugli attrezzi)$/.test(m.name) } // la testa ha già i suoi livelli (testa-nuova.js); la neve sugli attrezzi cambia forma da sola
+const adatta = (m) => { const g = m.geometry, P = g?.attributes.position; return m.isMesh && m.visible && !((g.morphAttributes.position?.length ?? 0) > 6) /* il semplificatore regge 32 numeri a punto */ && !m.isInstancedMesh && P && !P.isInterleavedBufferAttribute && g.index && g.index.count / 3 >= MINIMO && !g.groups.length && g.drawRange.start === 0 && g.drawRange.count >= g.index.count && !/^(capelli|barba|ciglio|ciglia|pelle|occhio|cornea|bocca|neve sugli attrezzi)$/.test(m.name) } // la testa ha già i suoi livelli (testa-nuova.js); la neve sugli attrezzi cambia forma da sola
 const fila = (a, k, s = 1) => { const n = a.count, r = new Float32Array(n * k); for (let i = 0; i < n; i++) for (let c = 0; c < k; c++) r[i * k + c] = a.getComponent(i, c) * s; return r }
 /** Quello che serve all'operaio. scala: quanti metri fa un'unità della maglia. */
 export function dati(g, scala = 1) {
@@ -43,7 +43,7 @@ export class TuLeggero {
     this.fatte.set(g, c); this.tu.gruppo.traverse((o) => { if (o.isMesh && o.geometry === g) this.metti(o, c) }); return c
   }
   passo(camera, alto) {
-    if (!this.fa && this.quadri++ % 30 === 0) { const m = this.cerca(); if (m) this.fa = this.prepara(m).catch((e) => console.warn('[chi scia leggero]', e.message)).finally(() => { this.fa = null; this.quadri = 0 }) }
+    if (!this.fa && this.quadri++ % 30 === 0) { const m = this.cerca(); if (m) this.fa = this.prepara(m).catch((e) => console.warn('[chi scia leggero]', m.name || m.material?.name || m.material?.type, m.geometry.attributes.position.count, e.message)).finally(() => { this.fa = null; this.quadri = 0 }) }
     W.setFromMatrixPosition(this.tu.gruppo.matrixWorld); V.setFromMatrixPosition(camera.matrixWorld); W.y = Math.min(W.y + 1.8, Math.max(W.y, V.y)) // il punto del corpo più vicino alla camera, non i piedi
     const d = Math.max(.2, V.distanceTo(W) - .45), perMetro = this.perMetro = alto / (2 * d * Math.tan((camera.fov ?? 50) * Math.PI / 360))
     for (const m of this.pezzi) { const g = m.geometry, f = fasceDi(g); if (!f) continue; let k = 0; if (!this.piena) for (let i = 1; i < f.length - 1; i++) if (f[i][2] / 1000 * perMetro < MEZZO * (g.drawRange.start >= f[i][0] ? 1 : .92)) k = i; if (g.drawRange.start !== f[k][0]) g.setDrawRange(f[k][0], f[k][1]) }
