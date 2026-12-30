@@ -2,21 +2,26 @@
 //   PORTA=5410 USCITE=cartella node prove/spigolo-cabina.mjs dopo [caso …]      MINUTI=40
 // A ogni fotogramma: ms, errore della scheda, programmi nati, immagini, memoria chiesta (stima: somma di ciò che la pagina ha chiesto a WebGL, la tela no).
 import puppeteer from 'puppeteer-core'
-import { spawnSync, execSync } from 'node:child_process'
-import { mkdirSync, writeFileSync } from 'node:fs'
-import { spiaScheda } from './scheda-spia.mjs'
-const [versione, ...chiesti] = process.argv.slice(2), E = process.env; if (versione === 'prima') { console.log('qui non c’è un prima'); process.exit(0) }
+import { spawn, spawnSync, execSync } from 'node:child_process'
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
+const [versione, ...chiesti] = process.argv.slice(2), E = process.env
+// nel giro di confronto la versione vecchia non ha la spia: si prende quella di chi la prova
+const { spiaScheda } = await import(existsSync(fileURLToPath(new URL('./scheda-spia.mjs', import.meta.url))) ? './scheda-spia.mjs' : '../../prove/scheda-spia.mjs')
 /** m: il mezzo; via: che cosa si toglie; diviso: la scheda finisce gli specchi prima di cominciare il fotogramma; corto: niente 75 fotogrammi da fuori. */
 const CASI = {
   intero: { m: 'gatto0' }, 'senza specchi': { m: 'gatto0', via: 'specchi' }, 'specchi divisi': { m: 'gatto0', diviso: true }, 'senza ombre dentro': { m: 'gatto0', via: 'ombre' }, moto: { m: 'motoslitta' }, 'moto senza specchi': { m: 'motoslitta', via: 'specchi' },
   'senza vetro': { m: 'gatto0', via: 'vetro' }, 'senza strumenti': { m: 'gatto0', via: 'strumenti' }, 'intero bis': { m: 'gatto0' }, 'senza attesa fuori': { m: 'gatto0', corto: true }, 'solo camera': { m: 'gatto0', via: 'corredo' },
 }
-const U = E.USCITE ?? 'prove/uscite/spigolo', t0 = Date.now(), nomi = chiesti.length ? chiesti : Object.keys(CASI); mkdirSync(U, { recursive: true })
+const U = E.USCITE ?? 'prove/uscite/spigolo', t0 = Date.now(), nomi = chiesti.length ? chiesti : versione === 'prima' ? ['intero', 'moto'] : Object.keys(CASI); mkdirSync(U, { recursive: true })
 if (!E.CASO) {
-  for (const n of nomi) { if (Date.now() - t0 > +(E.MINUTI ?? 40) * 60e3) { console.log('▪ tempo finito prima di', n); continue } console.log(`\n▪▪ ${n}`); const r = spawnSync(process.execPath, [process.argv[1], versione, n], { stdio: 'inherit', timeout: 480000, env: { ...E, CASO: n } }); if (r.status === null) console.log('▪ fermato dopo otto minuti:', n) }
+  // SERVER=1 (sul PC): apre da sé il server di questa cartella e lo richiude
+  const V = E.SERVER ? spawn(process.execPath, ['../../../node_modules/vite/bin/vite.js', '--host', '127.0.0.1', '--port', E.PORTA, '--strictPort', '--config', 'prove/vite45.config.js'], { stdio: 'ignore' }) : null
+  if (V) { process.on('exit', () => V.kill()); let su = false; for (let i = 0; i < 80 && !su; i++) { await new Promise((f) => setTimeout(f, 500)); su = await fetch(`http://127.0.0.1:${E.PORTA}/`).then((q) => q.ok, () => false) } if (!su || V.exitCode !== null) { console.log('ERR server non partito'); process.exit(1) } }
+  for (const n of nomi) { if (Date.now() - t0 > +(E.MINUTI ?? (versione === 'prima' ? 9 : 30)) * 60e3) { console.log('▪ tempo finito prima di', n); continue } console.log(`\n▪▪ ${n}`); const r = spawnSync(process.execPath, [process.argv[1], versione, n], { stdio: 'inherit', timeout: 480000, env: { ...E, CASO: n } }); if (r.status === null) console.log('▪ fermato dopo otto minuti:', n) }
   process.exit(0)
 }
-const K = CASI[E.CASO], nome = E.CASO.replaceAll(' ', '-'), log = []
+const K = CASI[E.CASO], nome = `${versione}-${E.CASO.replaceAll(' ', '-')}`, log = []
 const b = await puppeteer.launch({ executablePath: E.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 300000, args: ['--no-sandbox', '--use-angle=' + (E.ANGOLO ?? 'swiftshader'), '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
 /** La memoria del processo grafico e quella libera del Mac, in MB. */
 const pc = async () => { try { const id = (await (await b.target().createCDPSession()).send('SystemInfo.getProcessInfo')).processInfo.find((q) => q.type === 'GPU')?.id, kb = +execSync(`ps -o rss= -p ${id}`).toString(); const v = execSync('vm_stat').toString(), pag = +v.match(/page size of (\d+)/)[1], n = (k) => +(v.match(new RegExp(k + ':\\s+(\\d+)'))?.[1] ?? 0); return { processoGrafico: Math.round(kb / 1024), libera: Math.round((n('Pages free') + n('Pages inactive')) * pag / 1048576), compressa: Math.round(n('Pages occupied by compressor') * pag / 1048576), scambi: n('Swapouts') } } catch { return null } }
@@ -93,6 +98,7 @@ try {
   if (vivo) { await p.evaluate(async () => { const { RIPRESA } = await import('/src/specchietti.js'), o = RIPRESA.ogni; RIPRESA.ogni = 1e9; try { await T.giro('specchi fermi', 75) } finally { RIPRESA.ogni = o } }); vivo = await di('specchi fermi') }
   if (vivo) { await p.evaluate(async () => { T.torna(); await T.giro('fermo', 24) }); vivo = await di('fermo') }
   const nera = await p.evaluate(() => T.nera()).catch(() => 'pagina persa'); console.log(`▪ ESITO ${E.CASO}: ${vivo && nera === false ? 'regge' : 'CADE'} (foto nera: ${nera})`)
+  if (vivo && nera === false) { const f = await p.evaluate(() => { T.guarda('foto dentro'); return { livello: T.sc.scelta ?? T.sc.qualita?.livello, dentro: !!T.Z.vista.dentro, ...T.foto() } }); writeFileSync(`${U}/cabina-${nome}.jpg`, Buffer.from(f.jpg.split(',')[1], 'base64')); console.log(`▪ foto da dentro: cabina-${nome}.jpg, livello ${f.livello}, vista da dentro ${f.dentro}, nera ${f.nera}`) }
   const P = await p.evaluate(() => ({ nati: __programmi45.filter((q) => q.leva).map((q) => ({ fase: q.leva, tipo: q.tipo ?? q.nome, righe: q.righe, come: q.come, cotto: q.cotto, usa: q.usa, testa: q.testa })), grandi: __byte.nate.filter((q) => q[0] !== 'avvio') })).catch(() => null)
   if (P) { console.log('▪ programmi nati durante la prova:', P.nati.length); for (const q of P.nati.slice(0, 40)) console.log('▪   ', JSON.stringify(q).slice(0, 420)); console.log('▪ memoria sopra 4 MB chiesta durante la prova [quando, che, MB]:', JSON.stringify(P.grandi.slice(0, 40))) }
   writeFileSync(`${U}/cabina-${nome}.json`, JSON.stringify({ caso: E.CASO, log, P }, null, 1)); spia()
