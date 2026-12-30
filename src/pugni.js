@@ -10,10 +10,13 @@ import { LANCIO, lancia } from './lancio.js'
 import { GRANELLO, NUVOLA } from './spruzzi.js'
 import { vivo } from './vivo.js'
 import { MOSSE, Serie, piedi, tira } from './colpi.js'
-import { GROSSO, Lotta } from './lotta.js'
+import { Lotta } from './lotta.js'
+import { ZONA } from './punti-corpo.js'
 import { polsino } from './pestaggio.js'
 
-const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), giro = (a) => Math.atan2(Math.sin(a), Math.cos(a)), tra = (a, b) => a + (b - a) * Math.random(), POSTO = new THREE.Matrix4(), DURA = RACCOLTA.fine
+/** Dove si mira con ogni colpo, e quanto spesso; di spalle cambia tutto. Il punto preso davvero lo dicono le nocche (arriva). */
+const MIRE = { jab: { naso: 5, mandibola: 3, petto: 1 }, diretto: { naso: 4, mandibola: 4, gola: 1, spalla: 1, petto: 1 }, gancio: { mandibola: 5, tempia: 4, spalla: 1 }, corpo: { plesso: 4, fegato: 4, fianco: 3, pancia: 2 } }, DIETRO = { jab: { nuca: 3, spalla: 2 }, diretto: { nuca: 3, schiena: 2, spalla: 1 }, gancio: { nuca: 1, tempia: 3, mandibola: 2 }, corpo: { schiena: 3, fianco: 3 } }
+const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), giro = (a) => Math.atan2(Math.sin(a), Math.cos(a)), tra = (a, b) => a + (b - a) * Math.random(), POSTO = new THREE.Matrix4(), DA = { x: 0, y: 0, z: 0 }, FINO = { x: 0, y: 0, z: 0 }, DURA = RACCOLTA.fine
 
 export class Pugni {
   constructor(ped, comandi) { this.P = ped; this.serie = new Serie(); this.C = { che: 'jab', mano: 0, M: MOSSE.jab }; this.fermo = 0; this.lotta = new Lotta(ped, comandi); { const W = ped.passi, era = W.passo.bind(W); W.passo = (dt, o, tocca) => { if (this.lotta.tu.comanda) return; const A = this.affondo; if (!A) return era(dt, o, tocca); if (piedi(W, A, dt * A.ritmo, (i, f) => W.casa(i, f, 0.15, i ? -0.17 : 0.2), tocca)) this.affondo = null } } ped.regia = (...r) => this.lotta.regia(...r); ped.pugni = this; this.mano = 0; this.u = 9; this.coda = 0; this.neve = 9; this.palla = null; this.tira = 9; this.carica = 0; this.presi = new WeakMap(); this.L = []; this.t = 0; this.puo = true; ped.sopra = (F, p, dt) => this.sopra(F, p, dt); ped.dopo = (tu, dt) => this.dopo(tu, dt) }
@@ -38,7 +41,20 @@ export class Pugni {
   colpo(finto = false, da) {
     const P = this.P, d = P.d, m = this.vicino(2.3, 1.1, da) ?? this.stesso(), corsa = d.v > 3.2, v = finto || !m || m.tipo === 'vietato' ? null : this.lotta.prendi(m.tipo, m.o, this.az), C = this.C = this.serie.prossimo(this.t, { corsa, aggrappato: v?.R.fase === 'aggrappa', lontano: m?.l ?? 0, terra: v?.basso() }); this.u = 0; this.dato = false; this.coda = 0; this.fermo = 0; this.mano = C.mano; this.chi = m; this.chi && (this.chi.v = v); this.corsa = corsa; this.preso = null; this.finto = finto
     P.mira = m ? Math.atan2(m.x - d.x, d.z - m.z) : P.scena?.libera ? P.yaw : d.rotta; this.ferma = 1.5; P.suoni?.('fendente'); const a = P.mira, l = m ? m.l : 0, lungo = finto ? 0 : m ? limita(l - C.M.gap * C.piccolo, -0.16, 1.5) : 0.22; this.meta = { x: d.x + Math.sin(a) * lungo, z: d.z - Math.cos(a) * lungo }; this.ritmo = 1 / (1 + 0.5 * Math.max(0, lungo - 0.45)); this.affondo = P.volo ? null : { avanti: 0, t: 0, T: C.M.arriva * 0.96, lungo: Math.abs(lungo), fine: { x: this.meta.x, z: this.meta.z, rotta: a }, ritmo: this.ritmo }
-    if (v) this.lotta.chi = v; if (v) v.R.avvisa(C.che === 'gancio' ? (C.mano ? 1 : -1) : C.mano ? 1 : -1)
+    if (v && !v.morto) this.mira(v); if (v) this.lotta.chi = v; if (v) v.R.avvisa(C.che === 'gancio' ? (C.mano ? 1 : -1) : C.mano ? 1 : -1)
+  }
+  /** Sceglie il punto secondo il colpo, la mano e come sta girato lui. Mai due volte lo stesso di fila. */
+  mira(v) {
+    const C = this.C, d = this.P.d; if (C.che === 'calcio') return; const w = v.verso(Math.sin(d.rotta), -Math.cos(d.rotta)), g = v.c.giro, dietro = w[0] * Math.sin(g) + w[1] * Math.cos(g) > 0.35; C.lato = (C.mano === 1 ? 1 : -1) * (dietro ? -1 : 1); C.storto = Math.random() * 0.05 - 0.025
+    if (C.che === 'spinta') { C.punto = dietro ? 'schiena' : 'petto'; C.dove = 'petto'; return } const L = { ...(dietro ? DIETRO : MIRE)[C.che] }; delete L[this.miraPrima]; if (C.lato > 0) delete L.fegato; let r = Math.random() * Object.values(L).reduce((a, b) => a + b, 0), p; for (p in L) if ((r -= L[p]) <= 0) break
+    this.miraPrima = C.punto = p; C.dove = ZONA[p]
+  }
+  /** Il punto cercato, nel mondo: sulla pelle se c'è un corpo in piedi, se no il mezzo di quella parte. */
+  cercato(v, o) { return this.C.punto ? v.pelle(this.C.punto, this.C.lato, o) : v.punto(this.C.dove, o) }
+  /** La strada delle nocche in questo momento, dal sistema del corpo al mondo, e il primo pezzo di lui che incontrano. */
+  toccato(v) {
+    const C = this.C, T = this.bersaglio(), d = this.P.d, c = Math.cos(d.rotta), s = Math.sin(d.rotta), l = Math.hypot(T[0], T[2]) || 1, fx = T[0] / l, fz = T[2] / l, q = C.mano === 1 ? 1 : -1, g = C.che === 'gancio', vx = g ? fz * q + fx * 0.35 : fx, vz = g ? -fx * q + fz * 0.35 : fz, n = Math.hypot(vx, vz), su = C.che === 'corpo' ? 0.25 : 0, m = (k, o) => { const x = T[0] + vx / n * k, z = T[2] + vz / n * k; o.x = d.x + x * c - z * s; o.y = T[1] + su * k + this.P.ora.quota; o.z = d.z + x * s + z * c; return o }
+    return v.toccato(m(-0.34, DA), m(0.09, FINO), C.che === 'calcio' || C.mano === 2 ? 0.06 : 0.035)
   }
   raccogli() { this.palla ??= new PallaInMano(); this.scavo ??= new Raccolta(this.P); this.scavo.via(); this.neve = 0; this.ho = true; this.palla.g.visible = false; this.nata = false; this.suolo = undefined }
   lancio() { this.tira = 0; this.partita = false; this.ferma = 0.9; const m = this.mirato(); this.verso = m; this.P.mira = m ? Math.atan2(m.x - this.P.d.x, this.P.d.z - m.z) : this.P.yaw
@@ -84,9 +100,9 @@ export class Pugni {
   arriva() {
     const P = this.P, d = P.d, C = this.C, era = this.chi, m = era?.v && !era.v.morto ? era : this.vicino(1.45, 1), a = d.rotta, fx = Math.sin(a), fz = -Math.cos(a), az = this.az; if (!m) return; if (m.tipo === 'vietato') { d.scossa = 0; return } if (m.v && Math.hypot(m.x - d.x, m.z - d.z) > 1.55) return
     const sp = P.scena?.fxAp.sp, corsa = this.corsa; if (m.v) { // ha un corpo: il colpo lo sente lì
-      const v = m.v, s = C.mano === 1 ? 1 : -1, g = C.che === 'gancio', x = g ? fx * 0.42 - s * Math.cos(a) * 0.9 : fx, z = g ? fz * 0.42 - s * Math.sin(a) * 0.9 : fz, l = Math.hypot(x, z), w = v.verso(x / l, z / l), c = v.c, lato = -Math.sign(w[0] * Math.cos(c.giro) - w[1] * Math.sin(c.giro)) || 1, q = v.punto(C.dove, {}), T = this.lotta, ferma = C.M.tieni * (corsa ? 1.4 : 1); this.fermo = ferma; const giu = v.R.prende({ che: C.che, dove: C.dove, x: w[0], z: w[1], lato, corsa, forza: 1, fermo: ferma }); this.ultimo = { giu, chi: m.o, v }; const fine = T.pesta(v, C, w, { x: x / l, z: z / l }); if (C.mano !== 2 && C.che !== 'calcio' && C.dove === 'testa' && (v.botte?.viso ?? 0) > 1.4) polsino(az, P.scena?.tu, C.mano, this.sporche ??= new Set())
-      T.suoni(C.dove, C.che === 'jab' ? 0.55 : corsa ? 1 : 0.85, v); T.suoni('stoffa', 0.6, v); if (C.che !== 'jab') T.suoni('verso', giu ? 1 : 0.65, v); T.trema(C.che === 'jab' ? 0.35 : giu ? 0.95 : 0.7, C.che === 'jab' ? 60 : giu ? 170 : 110); T.scossa({ che: C.che, x: fx, z: fz, latoCam: g ? -s : 0 }); P.vx *= 0.15; P.vz *= 0.15
-      if (sp) for (let i = 0; i < 7; i++) sp.lancia(q.x - fx * 0.12, q.y + tra(-0.06, 0.06), q.z - fz * 0.12, x * tra(0.3, 1.8) + tra(-0.5, 0.5), tra(0.1, 1.2), z * tra(0.3, 1.8) + tra(-0.5, 0.5), i % 4 ? 0.008 : 0.04, i % 4 ? GRANELLO : NUVOLA, q.y - 1.6)
+      const v = m.v, s = C.mano === 1 ? 1 : -1, g = C.che === 'gancio', x = g ? fx * 0.42 - s * Math.cos(a) * 0.9 : fx, z = g ? fz * 0.42 - s * Math.sin(a) * 0.9 : fz, l = Math.hypot(x, z), w = v.verso(x / l, z / l), c = v.c, lato = -Math.sign(w[0] * Math.cos(c.giro) - w[1] * Math.sin(c.giro)) || 1, k = this.toccato(v), punto = k?.punto ?? C.punto ?? C.dove, zona = ZONA[punto] ?? C.dove, arti = zona === 'braccio' || zona === 'gamba', q = k ?? this.cercato(v, {}), T = this.lotta, ferma = C.M.tieni * (corsa ? 1.4 : 1); this.fermo = ferma; const giu = v.R.prende({ che: C.che, dove: punto, parte: k?.lato || (C.punto ? C.lato : 0), x: w[0], z: w[1], lato, corsa, forza: 1, fermo: ferma }); this.ultimo = { giu, chi: m.o, v, tocco: k, mira: C.punto ?? C.dove, punto }; const fine = T.pesta(v, C, w, { x: x / l, z: z / l }, zona); if (C.mano !== 2 && C.che !== 'calcio' && zona === 'testa' && (v.botte?.viso ?? 0) > 1.4) polsino(az, P.scena?.tu, C.mano, this.sporche ??= new Set())
+      T.suoni(arti ? 'petto' : zona, (C.che === 'jab' ? 0.55 : corsa ? 1 : 0.85) * (arti ? 0.6 : 1), v); T.suoni('stoffa', 0.6, v); if (C.che !== 'jab') T.suoni('verso', giu ? 1 : 0.65, v); T.trema(C.che === 'jab' ? 0.35 : giu ? 0.95 : 0.7, C.che === 'jab' ? 60 : giu ? 170 : 110); T.scossa({ che: C.che, x: fx, z: fz, latoCam: g ? -s : 0 }); P.vx *= 0.15; P.vz *= 0.15
+      if (sp) for (let i = 0; i < 7; i++) sp.lancia(q.x - fx * 0.03, q.y + tra(-0.06, 0.06), q.z - fz * 0.03, x * tra(0.3, 1.8) + tra(-0.5, 0.5), tra(0.1, 1.2), z * tra(0.3, 1.8) + tra(-0.5, 0.5), i % 4 ? 0.008 : 0.04, i % 4 ? GRANELLO : NUVOLA, q.y - 1.6)
       const serio = fine ? 3 : m.tipo === 'carabiniere' || v.basso() ? 2 : 1; if (fine) m.sentito = false; vivo.manda('reato', { tipo: fine ? 'ferito' : 'rissa', x: m.x, z: m.z, gravita: serio, chi: m.tipo }); if (!m.sentito) { m.sentito = true; vivo.manda('paura', { x: m.x, z: m.z, r: fine ? 24 : 5, perche: 'rissa' }) } vivo.manda('colpito', { chi: m.tipo === 'festa' ? 'gente' : m.tipo, rif: m.o, x: q.x, y: q.y, z: q.z, vx: x * 2, vy: 0.2, vz: z * 2, come: 'pugno', forza: 0.5, giu }); return
     }
     const y = m.y + Math.min(1.45, m.alto * 0.82), x = m.x - fx * 0.16, z = m.z - fz * 0.16, prima = this.presi.get(m.o), giu = corsa || (prima && this.t - prima < 6) || m.tipo === 'carabiniere'; this.presi.set(m.o, this.t); this.fermo = 0.05
@@ -111,7 +127,7 @@ export class Pugni {
     const P = this.P; this.velocita = P.d.v; if (this.neve < DURA) { this.st = this.nata ? this.palla.stretta : 0; const { giu } = raccoglie(F, this.neve, this.st, { suolo: this.suolo ??= this.scavo.suolo(), fondo: this.scavo.fondo, lato: this.scavo.lato }); p.mani = giu > 0.5 ? ['neve', 'neve'] : ['sciolta', 'pallaNeve'] } else if (this.ho || this.tira < LANCIO.fine) { lancia(F, this.tira < LANCIO.fine ? this.tira : -1); p.mani = ['sciolta', this.ho ? 'pallaNeve' : this.tira < 0.42 ? 'tesa' : 'sciolta'] }
     if (P.guardia > 0.02 && !this.ho) p.mani = this.u < this.C.M.fine && this.C.mano === 2 ? ['tesa', 'tesa'] : ['pugno', 'pugno']
     if (P.guardia > 0.3 && p.mani[0] === 'pugno') p.pugno = [0, 1].map((i) => this.nocche(i))
-    if (this.u < this.C.M.fine) tira(F, this.C, this.u, this.bersaglio(), this.chi?.v ? GROSSO[this.C.dove] : 0.2)
+    if (this.u < this.C.M.fine) tira(F, this.C, this.u, this.bersaglio(), this.chi?.v ? (this.C.punto ? 0 : 0.12) : 0.2)
     this.lotta.tu.quota = P.ora.quota; this.lotta.tu.disegna(F)
   }
   /** Come gira il pugno della mano i: in guardia e nel gancio il pollice sta in su, nel diretto ruota mentre va e arriva col palmo in giù. */
@@ -121,7 +137,7 @@ export class Pugni {
   }
   /** Il punto da toccare, nel sistema del corpo; dopo il contatto la mano accompagna un palmo e non entra mai. */
   bersaglio() {
-    const m = this.chi; if (!m || m.tipo === 'vietato') return null; const P = this.P, d = P.d, M = this.C.M, w = m.v && !m.v.morto ? m.v.punto(this.C.dove, this.w ??= {}) : { x: m.x, y: m.y + Math.min(1.45, m.alto * 0.8), z: m.z }, dx = w.x - d.x, dz = w.z - d.z, c = Math.cos(d.rotta), s = Math.sin(d.rotta), T = [dx * c + dz * s + (this.C.lato ?? 0), w.y - P.ora.quota + (this.C.alto ?? 0), -(dx * s - dz * c)]
+    const m = this.chi; if (!m || m.tipo === 'vietato') return null; const P = this.P, d = P.d, M = this.C.M, w = m.v && !m.v.morto ? this.cercato(m.v, this.w ??= {}) : { x: m.x, y: m.y + Math.min(1.45, m.alto * 0.8), z: m.z }, dx = w.x - d.x, dz = w.z - d.z, c = Math.cos(d.rotta), s = Math.sin(d.rotta), T = [dx * c + dz * s + (this.C.storto ?? 0), w.y - P.ora.quota + (this.C.alto ?? 0), -(dx * s - dz * c)]
     if (this.u < M.arriva) { this.preso = null; return T } const q = this.preso ??= [...T], l = Math.hypot(q[0], q[2]) || 1, qui = (T[0] * q[0] + T[2] * q[2]) / l, fino = Math.min(qui, l + 0.1 * liscio(M.arriva, M.resta, this.u)), k = fino / l; return [q[0] * k, q[1] + (T[1] - q[1]) * 0.3, q[2] * k]
   }
   dopo(tu) {

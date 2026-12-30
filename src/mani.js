@@ -9,6 +9,7 @@ import * as K from './persone-corpo.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { Posa } from './persone-ossa.js'
 import { pelle, stoffa } from './mani-materia.js'
+import { primoDavanti } from './primo-vertice.js'
 export { pelle, stoffa }
 const DOVE = `${import.meta.env?.BASE_URL ?? '/'}mani/`
 let D = null, B = null, S = null, promessa = null
@@ -33,6 +34,7 @@ function forma(tipo, livello, lato) {
   const [v0, n, i0, m] = D.pezzi[tipo + livello], P = D.passo, V = new DataView(B, v0 * P, n * P), s = lato < 0 ? -1 : 1, pos = new Float32Array(n * 3), nor = new Int8Array(n * 4), cuci = new Float32Array(n * 4), giu = new Float32Array(n), oss = new Uint8Array(n * 4), pes = new Uint8Array(n * 4), ao = new Uint8Array(n * 4)
   for (let k = 0; k < n; k++) { const o = k * P, a = V.getUint8(o + 17); for (let i = 0; i < 3; i++) { pos[k * 3 + i] = V.getInt16(o + i * 2, true) / 1e5 * (i ? 1 : s); nor[k * 4 + i] = V.getInt8(o + 14 + i) * (i ? 1 : s) } cuci.set([V.getUint8(o + 26), V.getInt16(o + 6, true) / 8000, V.getInt16(o + 8, true) / 32000, V.getInt16(o + 10, true) / 32000], k * 4); giu[k] = V.getInt16(o + 12, true) / 300; ao.set([a, s > 0 ? 255 : 0, a, 255], k * 4); for (let i = 0; i < 4; i++) { oss[k * 4 + i] = V.getUint8(o + 18 + i); pes[k * 4 + i] = V.getUint8(o + 22 + i) } }
   const idx = new Uint16Array(B, D.vertici * P + i0 * 2, m).slice(); if (s < 0) for (let i = 0; i < m; i += 3) { const t = idx[i + 1]; idx[i + 1] = idx[i + 2]; idx[i + 2] = t }
+  { const T = new Float32Array(n); for (let k = 0; k < n; k++) T[k] = cuci[k * 4]; primoDavanti(idx, new Uint8Array(T.buffer)) } // dove finisce un dito o comincia l'orlo il triangolo è misto: decide il vertice di prima
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 4, true)); g.setAttribute('cuci', new THREE.BufferAttribute(cuci, 4)); g.setAttribute('giu', new THREE.BufferAttribute(giu, 1)); g.setAttribute('ombra', new THREE.BufferAttribute(ao, 4, true)); g.setAttribute('skinIndex', new THREE.BufferAttribute(oss, 4)); g.setAttribute('skinWeight', new THREE.BufferAttribute(pes, 4, true)); g.setIndex(new THREE.BufferAttribute(idx, 1)); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0, 0.03), 0.22); forme.set(chiave, g); return g
 }
 /** Il manicotto del guanto nel sistema del polso (+z verso il gomito): soffietto, tela, orlo rigirato, cinghia con la linguetta e il laccio che lo stringe. */
