@@ -10,7 +10,7 @@ import { cuci, scheletro, comune, tingi, INDICE, POSTO } from './persone-corpo.j
 
 const SEGUE = /* glsl */`
 attribute vec4 ossa4; attribute vec4 pesi4; uniform highp sampler2D ossaT; uniform int uRiga; vec4 oA, oB, oC;
-void ossi(){ oA = oB = oC = vec4(0.); for (int k = 0; k < 4; k++) if (pesi4[k] > .003) { int o = int(ossa4[k] + .5) * 3; oA += pesi4[k] * texelFetch(ossaT, ivec2(o, uRiga), 0); oB += pesi4[k] * texelFetch(ossaT, ivec2(o + 1, uRiga), 0); oC += pesi4[k] * texelFetch(ossaT, ivec2(o + 2, uRiga), 0); } }
+void ossi(){ oA = oB = oC = vec4(0.); for (int k = 0; k < 4; k++) if (pesi4[k] > .003) { int o = int(ossa4[k] * 255. + .5) * 3; /* normalizzate: interi() in persone-corpo.js */ oA += pesi4[k] * texelFetch(ossaT, ivec2(o, uRiga), 0); oB += pesi4[k] * texelFetch(ossaT, ivec2(o + 1, uRiga), 0); oC += pesi4[k] * texelFetch(ossaT, ivec2(o + 2, uRiga), 0); } }
 `
 function panno(riga) {
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 1, side: THREE.DoubleSide, envMapIntensity: 1 }), u = { value: riga }; m.userData.riga = u
