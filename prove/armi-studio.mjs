@@ -65,6 +65,7 @@ try {
     const prima = await p.evaluate((w) => window.primaNube(w), [[1, 1.6, 1], [1.4, 1.2, -10], 60]); console.log('prima nube', JSON.stringify(prima)); if (prima.nuovi) errori.push('prima nube: ' + prima.nuovi + ' programmi nati nel quadro')
     const foto = async (nome, k, w) => { await p.evaluate(async (k, w) => { await window.modo(k, 0.25); for (let i = 0; i < 12; i++) window.scatta(...w) }, k, w); writeFileSync(`${dir}/davanti-${nome}-${k}.jpg`, Buffer.from(await p.evaluate((w) => window.scatta(...w), w), 'base64')); console.log('foto', nome, k) }, V = [[1, 1.6, 1], [1.4, 1.2, -10], 60]
     for (const k of ['intera', 'sopra']) await foto('giorno', k, V); for (let i = 0; i < 4; i++) await foto('passo' + i, 'sopra', [[1 + i * 0.4, 1.6, -4.5 - i * 1.4], [3, 1.3, -14], 60])
+    console.log('ultima passata senza fumo', JSON.stringify(await p.evaluate(() => window.senzaFumoPassata())))
     console.log('passaggi', JSON.stringify(await p.evaluate(() => window.passaggi())))
     await p.evaluate(() => window.notte(true)); for (const k of ['intera', 'sopra']) await foto('notte', k, V) }
   if (chiesti.includes('gradiniMs')) for (const id of ['caccia', 'biathlon', 'doppietta', 'neve', 'pompa', 'cecchino', 'lanciavernice', 'mitraglietta', 'pistola']) { // solo i ms, alternati: a tre metri e a dieci
