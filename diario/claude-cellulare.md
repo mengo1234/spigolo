@@ -96,7 +96,43 @@ Corretto nel ramo della consegna (`50f260e83`, `67c52bf54`): il 30 dicembre i se
 **Da misurare sul PC**, quando Fabio lo dice: `MISURA=1920x1080 node strumenti/turno-pc.mjs stoffe --minuti 14 -- node prove/stoffe-ms.mjs`. Festa e paese a gioco fermo, strette e intere a fotogrammi alternati, con il controllo «niente cambia» e il peso di tutta la gente.
 Il blocco di 200-280 ms all'apertura sui Mac è la prima scrittura in una pila grande: la scheda azzera tutta la memoria. Succede anche con la pila intera di prima (173-275, una volta 967): `prove/prima-posa.mjs`. Ora i fogli si scrivono insieme, un livello per volta.
 
-### Passaggio alla chat online (30 dicembre)
-Questo ramo NON è pronto da unire: la scrittura unica (`8c1c55d4`) sul Mac non toglie il blocco. Con quella, unico giro a 2048: 316 ms al primo passo `sale`, prima era al terzo. A 1024 il più lungo è `esito`, 170 ms. Sospetto, non accertato: il buffer unico da 96 MB azzerato alla nascita. Se non migliora si torna a `src/stoffe-strette.js` di main 9fd5c85d. Foto e lettura delle dodici stoffe uguali su Mac, Windows e Linux online.
-Giro in corso: Mac 52766534996 (ramo `claude/spigolo-mac-stoffe`, codice 709bca01), nel file `dopo.log` tre aperture a 2048 e il confronto nel gioco strette contro intere. «niente cambia» è il rumore, «senza gente» dice se la gente era in vista. È un indizio, non i ms della Radeon.
-Resta: 1) leggere quel giro; 2) il blocco all'apertura sui Mac; 3) la Radeon, solo quando Fabio lo dice (comando qui sopra): finché manca non si sa se le stoffe c'entrano con festa 73-114 ms e discesa 67-93; 4) fluidità sul telefono senza sgranare; 5) numeri pronti, non applicati: carta del rilievo vicina a 2048 -64 MB (servono le foto dei versanti), percorsi segreti -93, pinze doppie -16, numeri a 16 bit circa -90.
+### Consegna del 30 dicembre, notte
+Prima = main 9fd5c85d. Il ramo contiene tutto main. «Mac» qui è sempre il Mac virtuale di GitHub: i confronti dicono chi pesa, non quanto va un computer o un telefono vero, e ballano molto da un giro all'altro.
+
+**Stoffe strette** (giro Mac 52766534996): memoria 256 → 96 MB a 2048, 64 → 24 a 1024; foto uguali (scarto medio sotto 0,4 su 255); stesse 8 immagini per programma. Nel gioco strette contro intere: festa -0,3 ms, paese +0,7, dentro il rumore (0,4-1,6). Ora `src/stoffe-strette.js` usa un posto per livello invece di uno unico da 96 MB. Aprendo il gioco intero, passo `sale` più lungo: main 173-605 ms, ramo 34-118 (undici aperture per parte).
+
+**Apertura sul computer** (`prove/spigolo-cellulare-apertura.mjs`, 1920×1080, Ultra). Nessuna apertura si è bloccata del tutto, ma dietro al sipario lo schermo stava fermo 9-15 secondi, anche su main. Dopo il primo disegno intero la scheda ha 10-13 secondi di lavoro in coda, e si ferma il primo che le chiede una risposta.
+- Togliere solo la rilettura dei vertici di chi scia (`COPIA.piano` in `src/una-copia.js`) non bastava: si fermava il successivo (`checkFramebufferStatus`). Resta, perché non fa aspettare nessuno.
+- Il rimedio è quello dell'iPhone, ora anche sui Mac e solo dietro al sipario: cinque programmi mai visti per fotogramma (`G.piano` in `src/scena.js`). Giro 52798212410, tre aperture: fermata più lunga al sipario 14,1 · 14,1 · 11,4 → 3,3 · 3,1 · 3,4 s; dal pulsante alla pista 119 · 127 · 87 → 90 · 79 · 80 s.
+
+**Telefono** (emulato, Media, 851 × 1710 su 1344 × 2700, 1,9 punti per punto della pagina: uguale a prima). Due giri Mac, 52769017578 e 52801680517:
+
+| | Pista | Paese | Festa | Bosco |
+|---|---|---|---|---|
+| Scheda, ms, primo giro | 25,3 → 22,9 | 54,7 → 52,0 | 70,7 → 58,9 | 46,2 → 41,9 |
+| Scheda, ms, secondo giro | 24,8 → 22,4 | 43,9 → **54,0** | 73,4 → 65,0 | 42,6 → 38,3 * |
+| Triangoli, milioni, secondo giro | 1,25 → 1,12 | 4,00 → 3,97 | 4,99 → 4,23 | 2,35 → 2,23 |
+| `?provatelefono`, fps, primo giro | 4,6 → 6,5 | 1,9 → 5,8 | 5,0 → 5,2 | 6,3 → **5,0** |
+| `?provatelefono`, fps, secondo giro | 9,6 → 10,1 | 11,0 → 14,7 | 4,1 → 8,4 | 9,5 → 10,7 |
+| Scatto più lungo, s, secondo giro | 0,3 → **1,6** | 1,7 → 0,25 | 2,5 → 1,25 | 2,7 → 2,1 |
+| Memoria scheda, MB, secondo giro | 564 → **687** | 779 → **812** | 1029 → **1095** | 1380 → 889 * |
+
+\* Nel secondo giro, su main, la scheda virtuale è caduta fra Festa e Bosco: quel «prima» del Bosco vale poco. Nel ramo non è caduta.
+Entrata: 61 → 39 s e 52 → 35 s. Nel secondo giro la prova è scesa da sola a Leggera (672 × 1350, 1,5 punti per punto della pagina) in tutte e due le versioni.
+Che cosa è cambiato: three.js non chiede più alla scheda valori che sa già (`src/senza-domande.js`, 37-46 ms di attesa per fotogramma tolti nel primo giro); il vento legge la quota una volta per nodo (`src/tracce.js`); chi scia usa elenchi corti anche sul telefono (178 → 109 mila triangoli); ombre delle case corte già dall'operaio; i conti di chi scia stanno nell'operaio.
+Nitidezza: stesso numero di punti. Elenchi corti e ombre magre contro interi, stesso istante, su Linux: Paese 0,02% e 0,002% dei punti diversi. Festa non conclusiva: due foto uguali cambiano altrettanto.
+
+**Prove**: costruzione e 12 prove verdi in nuvola (52801742526), fra cui protetti-urti e bambini-salvi. Sul Mac comandi e salite verdi, avventura passa.
+
+**Difetti rimasti**
+- «Fluido sul telefono» non è dimostrato: è più leggero, ma manca un telefono vero. Aprire il gioco con `?provatelefono`, un minuto, e fotografare la tabella.
+- Memoria della scheda sul telefono: in 5 confronti su 7 è salita, di 33-129 MB (Pista e Paese, nel primo giro, erano scese). Alla Festa circa 1,1 GB, l'obiettivo era 900. Causa non accertata.
+- All'apertura restano fermate di 3-6 s mentre la copertina prepara il mondo (visi della gente, stazioni, strade), come su main. Nei primi 15 s di gioco se ne vedono ancora: ultimo giro main 1,4-3,0 s, ramo 1,3-4,6. Il ramo lì potrebbe essere peggio: non accertato.
+- `prove/fiato.mjs` rossa sul Mac per «i piatti con la levetta», anche su main (2 volte su 2). «I lupi arrivano prima del titolo» una volta a 13,0 contro il limite di 13; le altre 11,3-12,7.
+- `prove/avventura.mjs`: a volte scade l'attesa di 90 s all'ingresso (visto anche su un altro ramo). In partita scrive un errore di `src/tunnel-ghiaccio.js:34` chiamato da `src/sci-in-caduta.js`, anche su main: una quota chiesta fuori dai numeri. Non toccato.
+- Foto del Mac non guardate a occhio: gli archivi non si scaricano da qui. Confrontate solo in numeri.
+
+**Da misurare sul PC** (Radeon), quando Fabio lo dice: `MISURA=1920x1080 node strumenti/turno-pc.mjs stoffe --minuti 14 -- node prove/stoffe-ms.mjs`.
+Pronti e non applicati: carta del rilievo vicina a 2048 -64 MB (servono le foto dei versanti), percorsi segreti -93, pinze doppie -16, numeri a 16 bit circa -90.
+
+Per chi lancia i giri: `giro-mac.sh` parte solo se cambia `prove/spigolo-mac.txt`. Due «confronto» di fila con lo stesso main non fanno partire niente, senza dirlo.
