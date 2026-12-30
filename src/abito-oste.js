@@ -98,7 +98,7 @@ function addosso(g, colore, tipo, ossa, { ruvido = 0.85, dove = null, fisso = fa
   const p = g.attributes.position, n = g.attributes.normal, N = p.count, X = new Float32Array(N * 3), G = new Float32Array(N * 4), O = new Uint8Array(N * 4), W = new Uint8Array(N * 4), c = typeof colore === 'function' ? null : lin(colore); if (!g.index) g.setIndex(Array.from({ length: N }, (_, i) => i)); let uno = null
   if (fisso) { g.computeBoundingSphere(); const b = g.boundingSphere.center; uno = ossa.pesi([b.x, b.y, b.z], dove) }
   for (let i = 0; i < N; i++) { const q = [p.getX(i), p.getY(i), p.getZ(i)], m = [n.getX(i), n.getY(i), n.getZ(i)], k = c ?? colore(q, m), l = luce ? luce(q, m) : 1; X.set([k[0] * l, k[1] * l, k[2] * l], i * 3); const t = trama ? trama(q) : [Math.atan2(q[0], q[2]) * 0.165, q[1]]; G.set([t[0], t[1], tipo, ruvido], i * 4); const w = uno ?? ossa.pesi(q, dove); O.set(w[0], i * 4); W.set(w[1], i * 4) }
-  g.setAttribute('color', new THREE.BufferAttribute(X, 3)); g.setAttribute('grana', new THREE.BufferAttribute(G, 4)); g.setAttribute('ossa4', new THREE.BufferAttribute(O, 4)); g.setAttribute('pesi4', new THREE.BufferAttribute(W, 4, true)); for (const a of Object.keys(g.attributes)) if (!['position', 'normal', 'color', 'grana', 'ossa4', 'pesi4'].includes(a)) g.deleteAttribute(a); return g
+  g.setAttribute('color', new THREE.BufferAttribute(X, 3)); g.setAttribute('grana', new THREE.BufferAttribute(G, 4)); g.setAttribute('ossa4', new THREE.BufferAttribute(O, 4, true)); g.setAttribute('pesi4', new THREE.BufferAttribute(W, 4, true)); for (const a of Object.keys(g.attributes)) if (!['position', 'normal', 'color', 'grana', 'ossa4', 'pesi4'].includes(a)) g.deleteAttribute(a); return g
 }
 class Ossa { // i pesi del corpo, per vicinanza
   constructor(geometrie) { this.vicini = new Map(); this.c = new Map(); for (const [g, dove] of geometrie) { const p = g.attributes.position, o = g.attributes.ossa4.array, w = g.attributes.pesi4.array; for (let i = 0; i < p.count; i++) { const v = { p: [p.getX(i), p.getY(i), p.getZ(i)], o: o.slice(i * 4, i * 4 + 4), w: w.slice(i * 4, i * 4 + 4), dove }; const k = this.chiave(v.p); this.c.has(k) ? this.c.get(k).push(v) : this.c.set(k, [v]) } } }
@@ -139,7 +139,7 @@ class Ossa { // i pesi del corpo, per vicinanza
 }
 const SEGUE = /* glsl */`
 attribute vec4 ossa4; attribute vec4 pesi4; uniform highp sampler2D ossaT; uniform int uRiga; vec4 oA, oB, oC;
-void ossi(){ oA = oB = oC = vec4(0.); for (int k = 0; k < 4; k++) if (pesi4[k] > .003) { int o = int(ossa4[k] + .5) * 3; oA += pesi4[k] * texelFetch(ossaT, ivec2(o, uRiga), 0); oB += pesi4[k] * texelFetch(ossaT, ivec2(o + 1, uRiga), 0); oC += pesi4[k] * texelFetch(ossaT, ivec2(o + 2, uRiga), 0); } }
+void ossi(){ oA = oB = oC = vec4(0.); for (int k = 0; k < 4; k++) if (pesi4[k] > .003) { int o = int(ossa4[k] * 255. + .5) * 3; /* normalizzate: interi() in persone-corpo.js */ oA += pesi4[k] * texelFetch(ossaT, ivec2(o, uRiga), 0); oB += pesi4[k] * texelFetch(ossaT, ivec2(o + 1, uRiga), 0); oC += pesi4[k] * texelFetch(ossaT, ivec2(o + 2, uRiga), 0); } }
 `
 function panno(riga) {
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 1, side: THREE.DoubleSide, envMapIntensity: 1 }), u = { value: riga }; m.userData.riga = u
