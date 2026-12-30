@@ -9,6 +9,8 @@ export const DA = [3.5, 8, 19, 42, 95], INTERA = 3, STANZE = [...POSTI.capanne, 
 export const MINUZIE = 17
 /** Quello che sta sotto un tetto: da fuori si vede solo dalla porta e dalle finestre, quindi le copie leggere arrivano prima, e oltre l'ultima misura non si disegna. */
 const DENTRO = [2, 3.5, 7, 13, 1e9], BUIO = 24
+/** L'ultima copia buona per l'ombra: quella dopo sbaglia di sette centimetri, le assi perdono il retro e la casa resta senza ombra. */
+const FONDO = 4
 /** Quale copia fa l'ombra: quella che sbaglia di un centimetro, che sotto il sole basso non si distingue. */
 const OMBRA = 3
 
@@ -25,6 +27,19 @@ function forma(m) {
 }
 // ───────── Il materiale delle case, uguale ma più svelto. Macchie, colature e fibra del legno vengono da una dozzina di rumori per punto, ognuno rifatto da zero
 // con otto sorteggi; qui gli stessi sorteggi stanno in un cubo da 64 e ogni rumore è una lettura sola. I rilievi, che vogliono numeri fini, restano calcolati.
+// La neve al piede delle cose (src/luce.js) nel villaggio: sul legno sale di una spanna col bordo pulito, senza schizzi in diagonale; sulla neve battuta non fa macchie: il battuto resta battuto e si fonde solo sull'orlo.
+const PIEDE = [
+  ['P.y * 1.7 + P.x * .4 )', 'P.y * .35 + ( P.x - P.z ) * .2 )'],
+  ['( .035 + .15 * g.r * g.r + .20 * contro * g.b ) * ( 1.0 + .6 * ( f.g - .5 ) )', '( .045 + .07 * g.r + .07 * contro * g.b ) * ( 1.0 + .25 * ( f.g - .5 ) )'],
+  ['smoothstep( su * mix( .30, .72, steso ), su * mix( 1.25, 1.12, steso ), h + ( f.r - .5 ) * mix( .10, .06, steso ) )', 'smoothstep( su * .72, su * 1.14, h + ( f.r - .5 ) * .018 )'],
+  ['neve = max( neve, schizzi ) * ( 1.0 - bianca );', 'neve *= ( 1.0 - steso ) * ( 1.0 - bianca );'],
+  ['smoothstep( .40, .55, min( c.r, min( c.g, c.b ) ) )', 'smoothstep( mix( .40, .25, steso ), mix( .55, .75, steso ), min( c.r, min( c.g, c.b ) ) )'],
+  ['smoothstep( .985, 1.0, c.r / max( c.b, .01 ) )', 'smoothstep( mix( .985, .95, steso ), mix( 1.0, 1.14, steso ), c.r / max( c.b, .01 ) )'],
+  ['smoothstep( .03, .55, h )', 'smoothstep( mix( .03, .0, steso ), mix( .55, .07, steso ), h )'],
+  ['smoothstep( .0, .42, h )', 'smoothstep( .0, mix( .42, .07, steso ), h )'],
+]
+/** Il pezzo comune di src/luce.js col piede del villaggio, o null se là è cambiato qualcosa. */
+export function conPiede(f) { let c = THREE.ShaderChunk.fog_pars_fragment; for (const [a, b] of PIEDE) { if (c.split(a).length !== 2) return null; c = c.replace(a, () => b) } const capo = '#include <fog_pars_fragment>'; return f.includes(capo) ? f.replace(capo, () => c) : null }
 let cubo = null
 const sorteggi = () => { if (cubo) return cubo; const N = 64, D = new Uint8Array(N ** 3); let a = 0x9e3779b9; for (let i = 0; i < D.length; i++) { a ^= a << 13; a ^= a >>> 17; a ^= a << 5; D[i] = a >>> 24 } cubo = new THREE.Data3DTexture(D, N, N, N); Object.assign(cubo, { format: THREE.RedFormat, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, wrapR: THREE.RepeatWrapping, unpackAlignment: 1, needsUpdate: true }); return cubo }
 /** Riscrive il programma: `in3` legge il cubo, `in3e` è quello di prima e serve solo ai rilievi. */
@@ -37,7 +52,7 @@ const coppie = new Map()
 /** Il materiale com'è e quello svelto, da uno qualsiasi dei due. */
 function coppia(m) {
   let q = coppie.get(m); if (q) return q; const c = m.clone(); c.name = 'krampus-lieve'
-  c.onBeforeCompile = (s, r) => { m.onBeforeCompile(s, r); const f = svelto(s.fragmentShader); if (f) { s.uniforms.uSorteggi = { value: sorteggi() }; s.fragmentShader = f } else console.warn('[krampus] il materiale delle case è cambiato: resta quello di prima') }
+  c.onBeforeCompile = (s, r) => { m.onBeforeCompile(s, r); s.fragmentShader = conPiede(s.fragmentShader) ?? (console.warn('[krampus] la neve al piede è cambiata: resta quella comune'), s.fragmentShader); const f = svelto(s.fragmentShader); if (f) { s.uniforms.uSorteggi = { value: sorteggi() }; s.fragmentShader = f } else console.warn('[krampus] il materiale delle case è cambiato: resta quello di prima') }
   c.customProgramCacheKey = () => m.customProgramCacheKey() + 'lieve'; q = [m, c]; coppie.set(m, q); coppie.set(c, q); return q
 }
 const piena = (m) => m.userData.tipo === 'muratura' && !m.material.transparent
@@ -52,9 +67,9 @@ export function* snellisci(R) {
     const { parti, lontana } = o.userData; if (!parti) continue; delete o.userData.parti; delete o.userData.lontana; const g = o.geometry, minuzia = o.userData.gruppo === 1, G = { L: [], m: null }
     for (const [n, q] of parti.entries()) {
       const m = n ? o.clone() : o, h = geo(g, q), V = q.V; m.geometry = h; h.userData = { ...g.userData, vero: V[0][1] } /* chi cammina o sfonda sente solo la forma vera */; if (n) { m.userData = o.userData; R.add(m) }
-      const s = { m, h, V, i: 0, minuzia, dentro: q.dentro, B: [q.box[0], q.box[2], q.box[3], q.box[5]] }; if (q.dentro) m.castShadow = false; if (m.castShadow) ombra(m, h, V, (o) => (!o ? s.i : m.children.length ? 0 : Math.min(V.length - 1, Math.max(OMBRA, s.i + 1)))); L.push(s); if (!q.dentro) G.L.push(s); if (piena(m)) { if (!minuzia) sagome.push(forma(m)); vesti.set(m, coppia(m.material)); vesti_(m) }
+      const s = { m, h, V, i: 0, minuzia, dentro: q.dentro, B: [q.box[0], q.box[2], q.box[3], q.box[5]] }; if (q.dentro) m.castShadow = false; if (m.castShadow) ombra(m, h, V, (o) => (!o ? s.i : m.children.length ? 0 : Math.min(V.length - 1, FONDO, Math.max(OMBRA, s.i + 1)))); L.push(s); if (!q.dentro) G.L.push(s); if (piena(m)) { if (!minuzia) sagome.push(forma(m)); vesti.set(m, coppia(m.material)); vesti_(m) }
     }
-    if (lontana) { const m = o.clone(), h = geo(g, lontana), V = lontana.V; if (piena(o)) { sagome.push(forma(m)); vesti.set(m, coppia(m.material)); vesti_(m) } m.geometry = h; m.userData = { breccia: true, senzaUrto: true }; m.visible = false; G.m = m; G.V = V; G.h = h; G.i = 0; if (m.castShadow) ombra(m, h, V, (o) => (o ? Math.min(V.length - 1, G.i + 1) : G.i)); R.add(m); gruppi.push(G) } yield
+    if (lontana) { const m = o.clone(), h = geo(g, lontana), V = lontana.V; if (piena(o)) { sagome.push(forma(m)); vesti.set(m, coppia(m.material)); vesti_(m) } m.geometry = h; m.userData = { breccia: true, senzaUrto: true }; m.visible = false; G.m = m; G.V = V; G.h = h; G.i = 0; if (m.castShadow) ombra(m, h, V, (o) => (o ? Math.min(V.length - 1, FONDO - INTERA, G.i + 1) : G.i)); R.add(m); gruppi.push(G) } yield
   }
   for (const o of sagome) R.add(o)
   return {
