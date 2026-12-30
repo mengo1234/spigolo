@@ -97,16 +97,15 @@ export const GLSL_GOBBE = /* glsl */`
 /** Da lontano i vertici sono radi: le gobbe si calcolano nel pixel, sparse e una diversa dall'altra (una scacchiera regolare di sbieco diventa a righe).
  *  Dove un pixel copre già mezza gobba non si disegnano più una per una: restano ondulazioni larghe e irregolari. Torna altezza e pendenza (come `gobba`). */
 export const GLSL_GOBBE_LONTANE = /* glsl */`
-  #define RUG(p,a,b) textureGrad(uRumore,p,a,b)
   uniform sampler2D uUso; uniform vec2 uUsoDa, uUsoDim;
   float gobbaForma_(vec2 p, float fitto){
-    vec4 w=RUG(p/83.,gX_.xz/83.,gY_.xz/83.), u=RUG(p.yx/51.+.37,gX_.zx/51.,gY_.zx/51.); vec2 q=p+15.*(w.rg-.5)+7.*(u.ba-.5); vec2 c=cos(q*1.01342);
-    float sola=(pow(max(0.,.5+.5*c.x*c.y),.9)-.5)*clamp(1.+3.4*(RUG(p/29.+.61,gX_.xz/29.,gY_.xz/29.).r-.5),.15,1.9);          // ognuna alta a modo suo
-    float onda=1.5*(RUG(p/67.+.13,gX_.xz/67.,gY_.xz/67.).g-.5)+.9*(u.r-.5);
+    vec4 w=texture2D(uRumore,p/83.), u=texture2D(uRumore,p.yx/51.+.37); vec2 q=p+15.*(w.rg-.5)+7.*(u.ba-.5); vec2 c=cos(q*1.01342);
+    float sola=(pow(max(0.,.5+.5*c.x*c.y),.9)-.5)*clamp(1.+3.4*(texture2D(uRumore,p/29.+.61).r-.5),.15,1.9);          // ognuna alta a modo suo
+    float onda=1.5*(texture2D(uRumore,p/67.+.13).g-.5)+.9*(u.r-.5);
     return mix(onda,sola,fitto); }
   vec3 gobbeLontane_(vec2 p, float ripido, float quanto){
     float passo=max(length(dFdx(p)),length(dFdy(p))); if(quanto<.004) return vec3(0.);
-    float fitto=1.-smoothstep(.3,1.15,passo), A=(.34+.76*smoothstep(.07,.27,ripido))*smoothstep(.36,.60,RUG(p/210.,gX_.xz/210.,gY_.xz/210.).b+.08)*quanto*textureLod(uUso,(p-uUsoDa)/uUsoDim,0.).r*1.6*mix(.55,1.,fitto)*(1.-smoothstep(1.3,3.4,passo)), e=max(.6,passo*.6);
+    float fitto=1.-smoothstep(.3,1.15,passo), A=(.34+.76*smoothstep(.07,.27,ripido))*smoothstep(.36,.60,texture2D(uRumore,p/210.).b+.08)*quanto*textureLod(uUso,(p-uUsoDa)/uUsoDim,0.).r*1.6*mix(.55,1.,fitto)*(1.-smoothstep(1.3,3.4,passo)), e=max(.6,passo*.6);
     #ifndef TUTTO
     if(A<=0.) return vec3(0.);   // qui gobbe non ce ne sono: niente dodici letture per moltiplicarle per zero
     #endif
