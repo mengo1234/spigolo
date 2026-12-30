@@ -39,7 +39,7 @@ export function posti(V = POSTI) {
   const G = (q) => ({ ...q, giro: gira(Math.PI - q.giro) }), via = (L) => L.map(([x, z]) => ({ x, z })), T = V.tavolo
   // lavori: { id: posto o elenco di posti }. Chi non ce l'ha non lavora. visite: dove si passa quando si va in giro
   const lavori = Object.fromEntries(Object.entries(V.lavori ?? {}).map(([k, p]) => [k, [p].flat().map(G)])), accanto = (q) => ({ x: q.x + Math.cos(q.giro) * 1.5, z: q.z + Math.sin(q.giro) * 1.5, giro: gira(q.giro - Math.PI / 3) })
-  return { lavori, visite: [...Object.values(V.porte).map((p) => G(p.fuori)), ...Object.values(lavori).map((L) => accanto(L[0])), ...V.spalti.map(G).map((q) => accanto(q)), ...(V.luoghi ?? []).map(G)], muri: [...(V.capanne ?? []).map((c) => ({ ...c, m: 0.5 })), { x: V.fuoco.x, z: V.fuoco.z, giro: 0, w: 1.9, d: 1.9, m: 0.35, o: 1.7 }, { ...T, m: 0.3, o: 1.1 }, ...[...(V.ingombri ?? []), ...(V.altre ?? []).filter((q) => !q.vuoto)].map((c) => ({ m: 0.4, w: 2 * (c.r ?? 0), d: 2 * (c.r ?? 0), ...c }))],
+  return { lavori, guardie: V.villone?.guardieGiu.map(G), visite: [...Object.values(V.porte).map((p) => G(p.fuori)), ...Object.values(lavori).map((L) => accanto(L[0])), ...V.spalti.map(G).map((q) => accanto(q)), ...(V.luoghi ?? []).map(G)], muri: [...(V.capanne ?? []).map((c) => ({ ...c, m: 0.5 })), { x: V.fuoco.x, z: V.fuoco.z, giro: 0, w: 1.9, d: 1.9, m: 0.35, o: 1.7 }, { ...T, m: 0.3, o: 1.1 }, ...[...(V.ingombri ?? []), ...(V.altre ?? []).filter((q) => !q.vuoto)].map((c) => ({ m: 0.4, w: 2 * (c.r ?? 0), d: 2 * (c.r ?? 0), ...c }))],
     letti: suoi(V.letti).map((l) => ({ ...G(l), sponda: G(l.sponda) })), porte: Object.fromEntries(Object.entries(V.porte).map(([k, p]) => [k, { dentro: { ...G(p.dentro), stretto: true, giusto: true }, fuori: { ...G(p.fuori), stretto: true, giusto: true } }])), fuoco: suoi(V.fuoco.sedute).map(G),
     // una sedia in meno: la cuoca serve, e sta in piedi a capotavola
     tavolo: [...V.tavolo.sedute.map(G), { ...G(nelMondo(T, T.w / 2 + 0.6, 0, -Math.PI / 2)), piedi: true }], spalti: V.spalti.map(G), rampe: V.rampe.map((r) => ({ ...r, giro: gira(Math.PI - r.giro), ingresso: G(r.ingresso), uscita: G(r.uscita) })), partenza: G(V.partenza), scende: via(V.partenza.via), arrivo: G(V.arrivo), entra: via(V.entrata.via) }
@@ -109,7 +109,7 @@ export class Banda {
   /** Il gemello può venire a sciare adesso? Uno senza l'altro non parte. */
   pronto(g) { return !g || !g.fuori && !g.fermo && (!g.meta || g.stato === 'giro') && g.stato !== 'dorme' && g.stato !== 'mangia' && g.b.fame < 0.7 }
   decide(k) {
-    if (k.fuori || k.meta || k.tempo < (MINIMO[k.stato] ?? 0)) return
+    if (k.fuori || k.guardia || k.meta || k.tempo < (MINIMO[k.stato] ?? 0)) return
     const V = this.voglie(k); let n = k.stato, m = (V[n] ?? 0) + VITA.resta * Math.exp(-k.tempo / 150) + 0.04; if (n === 'dorme') m += k.b.sonno > 0.08 ? 0.3 + 0.6 * (1 - this.aria.luce) : 0.6 * (1 - this.aria.luce) /* sveglio al buio ci si rigira: ci si alza con la luce, o per fame */
     for (const [q, v] of Object.entries(V)) { const w = v * (k.fatti.at(-1) === q ? 0.86 : 1); if (q !== k.stato && w > m) { m = w; n = q } }
     if (n !== k.stato) this.comincia(k, n)

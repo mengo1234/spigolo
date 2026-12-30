@@ -18,3 +18,37 @@ export const ANCORA = [
 ]
 /** Quando la tenda del balcone si muove. */
 export const TENDA = [['hias', 'Zitti, si è mossa la tenda! È lui, sta per…'], ['hois', '…tornare a dormire. Ecco. Che uomo.'], ['hias', 'Uomo?'], ['hois', 'Che capra. Non so come si dice, con rispetto.']]
+
+const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z)
+/** chiama: da quanto lontano i gemelli vanno al loro posto · ferma: quanto vicino bisogna arrivare perché parlino · via: oltre, la visita è finita · ancora: secondi fra una visita e l'altra · tenda: secondi prima che si muova la tenda del balcone. */
+export const TURNO = { chiama: 60, congeda: 85, ferma: 5, via: 22, ancora: 75, tenda: [28, 24], tregua: 240 }
+
+/** I gemelli fanno la guardia ai piedi della scala quando arriva qualcuno. K: il Krampus di krampus.js. Se uno dei due manca, dorme, scia o litiga non c'è guardia. */
+export class Guardie {
+  constructor(K, V) { this.K = K; this.V = V; this.visto = false; this.n = 0; this.qui = false; this.t = 0; this.poi = 0; this.zitta = 0; this.tenda = 0; this.apre = null }
+  get due() { const B = this.K.banda, L = GUARDIE.map((id) => B.di(id)); return L.every(Boolean) ? L : null }
+  /** Sono tutti e due al loro posto, in piedi, girati verso chi arriva? */
+  pronti(L) { return L.every((k) => k.guardia && k.stato === 'lavora' && !k.meta && !k.fase && !k.lite && dist(k, k.guardia) < 0.8) }
+  smonta(L) { for (const k of L) if (k.guardia) { k.guardia = null; if (k.fermo === 'guardia') k.fermo = null; if (k.stato === 'lavora' && !k.fase && !k.lite) k.tempo = 1e3 } }
+  passo(dt, occupato) {
+    const K = this.K, L = this.due, V = this.V, tu = K.tu; if (!L || !V || !tu) return; this.t += dt; const [a, b] = L, l = dist(tu, V.arrivo), parla = K.con === a && this.apre && !b.lite
+    if (parla) { b.v = 0; K.banda.volta(b, Math.atan2(tu.x - b.x, -(tu.z - b.z)), dt, 1.8); return } if (b.fermo === 'guardia') b.fermo = null
+    const guai = K.lite.accesa || K.lite.freddo > 0 || L.some((k) => k.fuori || k.nascosto || k.fermo || k.fase || k.lite || k.stato === 'dorme' || k.stato === 'park' || k.b.fame > 0.85 || k.b.sonno > 0.85)
+    if (guai || l > TURNO.congeda) { this.smonta(L); this.qui = false; return }
+    if (!a.guardia) { if (l > TURNO.chiama || L.some((k) => k.stato === 'mangia' || k.meta && k.stato !== 'giro' && k.stato !== 'siede')) return
+      L.forEach((k, i) => { const p = K.banda.P.guardie[i]; k.guardia = p; k.aspetta = 0; K.banda.stato(k, 'lavora'); K.banda.manda(k, [p], 'lavora') }) }
+    if (this.qui && l > TURNO.via) { this.qui = false; this.poi = this.t + TURNO.ancora }
+    if (occupato || K.con || K.fila?.stretta || !this.pronti(L)) return
+    if (!this.qui) { if (l > TURNO.ferma || (tu.v ?? 0) > 2.2 || this.t < this.poi) return; if (this.zitti()) return; this.qui = true; this.tenda = this.t + TURNO.tenda[0] + TURNO.tenda[1] * K.caso(); return this.visto ? this.coppia(ANCORA[this.n++ % ANCORA.length]) : this.alt(a, b) }
+    if (this.t > this.tenda && this.t > this.zitta && l < TURNO.via * 0.6 && !this.zitti()) { this.zitta = this.t + TURNO.tregua; K.manda('tenda', a, { x: V.balcone.x, z: V.balcone.z }); this.coppia(TENDA) }
+  }
+  /** Le chiacchiere al fuoco si fermano alla frase che è in aria: sulla porta parlano le guardie. Vero se c'è ancora da aspettare. */
+  zitti() { this.K.fila = null; return this.K.L.some((k) => k.detto) }
+  /** La prima volta: il discorso intero, con le scelte. Vale solo se si è sentito almeno l'inizio. */
+  alt(a, b) {
+    const K = this.K; if (!K.G.apri) return; const da = this.t; let sentito = false; a.prima = 'lavora'; a.fermo = true; a.fase = 'faccia'; a.t_ = 0; K.con = a; K.accanto = b; b.fermo = 'guardia'; this.apre = a
+    const chiudi = () => { this.apre = null; if (b.fermo === 'guardia') b.fermo = null; if (sentito || this.t - da > 4) this.visto = true; else { this.qui = false; this.poi = this.t + 6 } }
+    K.G.apri(ALT, { p: a, q: b }, { k: a, r: 0, fa: (che, d) => { if (che !== 'k') return; sentito = true; K.fa(a, d.che, d) } }, () => { chiudi(); if (a.fase === 'faccia') K.fa(a, 'pace', { n: 0 }) })
+  }
+  coppia(righe) { const u = { hias: 'serio', hois: 'sornione' }; this.K.fila = { stretta: true, i: 0, t: 0, righe: righe.map(([id, t]) => [this.K.banda.di(id), t, u[id]]) } }
+}

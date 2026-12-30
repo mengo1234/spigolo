@@ -6,6 +6,8 @@ import { Banda, CHI, VITA } from './krampus-giornata.js'
 import { durata } from './comparse.js'
 import { Lite, fredda } from './krampus-lite.js'
 import { FRASI_LITE, TONO_LITE } from './krampus-lite-battute.js'
+import { Guardie } from './krampus-guardie.js'
+import { VILLONE } from './krampus-posti.js'
 import { SFIDE_NUOVE, SOLI_NUOVI, FRASI_NUOVE, DISCORSI_NUOVI } from './krampus-nuovi.js'
 
 export { CHI, VITA }
@@ -112,7 +114,7 @@ export class Krampus {
     this.M = { libera: () => true, bimbi: () => false, ...mondo }; this.G = { b: () => 0, ricorda() {}, apri: null, manda() {}, ...gioco }; this.caso = caso; this.banda = new Banda({ posti: mondo.posti, quota: mondo.quota, pista: mondo.pista, vede: mondo.vede, chi: mondo.chi, caso }); this.t = 0; this.con = null; this.detti = []; this.giaDetto = []; this.fila = null; this.muti = 12; this.prossimo = 20; this.letti = 0; this.quiete = 0
     for (const k of this.L) Object.assign(k, { fase: null, visto_: 0, pausa: 0, detto: null, berretto: false, campane: true, faccia: {}, gesto: null, // le stesse mani di una Comparsa: così il dialogo del gioco li fa parlare senza saperne niente
       dice: (testo, dura) => { k.detto = { testo, t: 0, dura } }, fai: (nome, dura = 1.6, v = 0) => { k.gesto = { nome, t: 0, dura, v } }, senti: (u = {}) => { k.faccia = { sorriso: 0, rabbia: 0, triste: 0, stupore: 0, ...u } }, siGira: (x, z) => { k.gira = Math.atan2(x - k.x, -(z - k.z)) } })
-    this.lite = new Lite(this)
+    this.lite = new Lite(this); this.guardie = new Guardie(this, this.banda.P.guardie ? VILLONE : null)
   }
   get L() { return this.banda.L }
   b(k) { return this.G.b(k.id) ?? 0 }
@@ -122,14 +124,14 @@ export class Krampus {
   passo(dt, tu, occhio, aria, occupato = false) {
     this.t += dt; this.tu = tu; this.banda.passo(dt, aria); for (const k of this.L) { k.pausa = Math.max(0, k.pausa - dt); if (k.detto && (k.detto.t += dt) > k.detto.dura) k.detto = null; if (k.gesto && (k.gesto.t += dt) > k.gesto.dura) k.gesto = null }
     this.guarda(dt, occhio, occupato || this.lite.accesa); this.lite.passo(dt); if (this.con && !this.lite.accesa) this.sfida(dt); this.largo(dt); for (const k of this.L) if (k.fase === 'stordito') this.banda.frena(k, dt); for (const k of this.L) if (k.fase === 'stordito' && (k.giu -= dt) <= 0) { k.fase = null; k.fermo = null; k.stato = k.prima ?? 'siede'; k.tempo = 0; k.campane = true; if (k.casaDopo) { k.casaDopo = false; this.lite.torna(k, false) } }
-    this.ascolta(); this.parlano(dt)
+    this.guardie.passo(dt, occupato); this.ascolta(); this.parlano(dt)
   }
 
   // ───────── lo sguardo di un secondo
   mirato(o) {
     if (!o) return null; let m = null, w = 1e9
     for (const k of this.L) {
-      if (k.nascosto || k.stato === 'dorme' || k.fase === 'stordito' || k.fase === 'rissa') continue; const dx = k.x - o.x, dz = k.z - o.z, dy = (this.M.quota?.(k.x, k.z) ?? 0) + (k.stato === 'siede' || k.stato === 'mangia' ? 0.95 : 1.45) - o.y, l = Math.hypot(dx, dy, dz); if (l > SGUARDO.lontano || l < 0.4) continue
+      if (k.nascosto || k.guardia /* di turno: chi arriva lo guardano loro, non si offendono */ || k.stato === 'dorme' || k.fase === 'stordito' || k.fase === 'rissa') continue; const dx = k.x - o.x, dz = k.z - o.z, dy = (this.M.quota?.(k.x, k.z) ?? 0) + (k.stato === 'siede' || k.stato === 'mangia' ? 0.95 : 1.45) - o.y, l = Math.hypot(dx, dy, dz); if (l > SGUARDO.lontano || l < 0.4) continue
       const c = (dx * o.dx + dy * o.dy + dz * o.dz) / l, a = Math.acos(lim(c, -1, 1)); if (a > Math.max(SGUARDO.stretto, Math.atan(SGUARDO.largo / l)) || a >= w || !this.M.libera(o.x, o.z, k.x, k.z)) continue; w = a; m = k
     }
     return m
@@ -194,13 +196,13 @@ export class Krampus {
   ridai(k) { if (k.berretto) { k.berretto = false; this.manda('rende', k) } if (k.viti) { k.viti = false; this.manda('riavvita', k) } }
   lascia(k, perche) { if (this.con === k) this.con = null; if (perche !== 'smette') this.quiete = this.t + SGUARDO.quiete /* finita con uno, il vicino non ricomincia subito */; k.fase = null; k.fermo = null; k.visto_ = 0; k.campane = true; k.stato = k.prima && k.prima !== 'sfida' ? k.prima : 'siede'; k.meta ??= this.posto(k); this.manda('lascia', k, { perche }) }
   /** Torna a quello che faceva, dal punto in cui è rimasto. */
-  posto(k) { const P = this.banda.P; return k.stato === 'scia' ? (k.l = lim(k.l ?? 0, -8, 8), null) : k.stato === 'dorme' ? P.letti[k.i] : k.stato === 'mangia' ? this.banda.sedia(k) : k.stato === 'siede' || k.stato === 'parla' ? P.fuoco[k.i] : k.perso || k.cerca ? null : k.stato === 'lavora' ? P.lavori[k.id][0] : k.stato === 'giro' ? P.fuoco[k.i] : k.stato === 'park' ? k.rampa?.ingresso ?? P.fuoco[k.i] : P.arrivo }
+  posto(k) { const P = this.banda.P; return k.stato === 'scia' ? (k.l = lim(k.l ?? 0, -8, 8), null) : k.stato === 'dorme' ? P.letti[k.i] : k.stato === 'mangia' ? this.banda.sedia(k) : k.stato === 'siede' || k.stato === 'parla' ? P.fuoco[k.i] : k.perso || k.cerca ? null : k.stato === 'lavora' ? k.guardia ?? P.lavori[k.id]?.[0] ?? P.fuoco[k.i] : k.stato === 'giro' ? P.fuoco[k.i] : k.stato === 'park' ? k.rampa?.ingresso ?? P.fuoco[k.i] : P.arrivo }
   tifo(k) { const L = this.L.filter((q) => q !== k && !q.nascosto && !q.fermo && q.stato !== 'dorme' && Math.hypot(q.x - k.x, q.z - k.z) < 22); this.fila = null; L.slice(0, 3).forEach((q, i) => (q.tifa = this.t + 1.5 + 2.6 * i)); this.manda('tifo', k, { chi: L.map((q) => q.id) }) }
 
   // ───────── parlano fra loro, solo se sei abbastanza vicino da sentirli
   manda(tipo, k, d = {}) { this.G.manda('krampus:' + tipo, { chi: k.id, x: k.x, z: k.z, ...d }) }
   frase(k, tipo) { const L = FRASI[k.id]?.[tipo]; if (!L) { this.manda('campane', k, { n: tipo === 'vince' ? 5 : 2 }); return } this.dice(k, this.una(L), ...TONO[tipo]) }
-  dice(k, testo, u = 'serio', forza = 'normale') { k.detto = { testo, t: 0, dura: durata(testo, k.voce?.ritmo ?? 1) }; this.G.manda('krampus:dice', { chi: k.id, testo, u, forza, x: k.x, z: k.z, k }); return k.detto.dura }
+  dice(k, testo, u = 'serio', forza = 'normale', poi = null) { k.detto = { testo, t: 0, dura: durata(testo, k.voce?.ritmo ?? 1) }; this.G.manda('krampus:dice', { chi: k.id, testo, u, forza, x: k.x, z: k.z, k, ...(poi && { poi }) }); return k.detto.dura }
   sente(k, r = 26) { return !!this.tu && Math.hypot(k.x - this.tu.x, k.z - this.tu.z) < r }
   ascolta() {
     const E = this.banda.eventi; for (const e of E) if (e.t > this.letti && e.tipo !== 'stato') this.comincia(e.tipo, e); this.letti = this.banda.t
@@ -214,7 +216,7 @@ export class Krampus {
     const D = L.find((q) => q.chi || q.di) ?? this.una(L); this.giaDetto.push(D); if (this.giaDetto.length > 18) this.giaDetto.shift(); this.fila = { righe: D.righe.map(([n, t], i) => [chi(n), t, D.u.split(' ')[i]]), i: 0, t: quando === 'finita' ? 4 : 0.4 }
   }
   parlano(dt) {
-    const F = this.fila; if (!F || (F.t -= dt) > 0) return; if (this.con || F.i >= F.righe.length) { this.fila = null; return } const [k, testo, u] = F.righe[F.i++]; if (k.stato === 'dorme' || k.nascosto) { this.fila = null; return }
-    F.t = this.dice(k, testo, u, testo.endsWith('!') ? 'alta' : 'normale') + 0.25 + 0.5 * this.caso()
+    const F = this.fila; if (!F || (F.stretta && F.i ? F.righe[F.i - 1][0].detto /* attacca appena l'altro tace */ : (F.t -= dt) > 0)) return; if (this.con || F.i >= F.righe.length) { this.fila = null; return } const [k, testo, u] = F.righe[F.i++]; if (k.stato === 'dorme' || k.nascosto || F.stretta && (k.lite || k.fase || this.lite.accesa)) { this.fila = null; return }
+    F.t = this.dice(k, testo, u, testo.endsWith('!') ? 'alta' : 'normale', F.righe[F.i] ? { chi: F.righe[F.i][0].id, testo: F.righe[F.i][1] } : null) + 0.25 + 0.5 * this.caso()
   }
 }
