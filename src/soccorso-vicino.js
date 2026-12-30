@@ -15,13 +15,19 @@ export function accanto(q, c, m, o = {}) {
 /** Mani, busto e testa di chi è in ginocchio lì accanto. B: i canali di movimenti.js. Quattro momenti: scuote la spalla, ascolta il respiro, chiama, riprova. */
 export function mani(c, t, m, B, F = steso(m.ferito, (m.steso ??= {}))) {
   if (!F) return false; const T = c.T, u = frac(t / 9 + c.s), scuote = liscio(.03, .07, u) * (1 - liscio(.24, .30, u)) + liscio(.80, .84, u) * (1 - liscio(.95, .99, u)), ascolta = liscio(.30, .38, u) * (1 - liscio(.52, .58, u)), chiama = liscio(.58, .64, u) * (1 - liscio(.74, .80, u)), onda = Math.sin(t * 9.5) * scuote
-  const loc = (q, su) => { const p = c.locale(P0, q[0], q[1], q[2]); return [p.x, p.y + su / c.k, p.z] }, schiena = m.ferito.cade.prono ? 0 : 1, a = loc(F.s[0], (.078 + .062 * schiena) * F.k), b = loc(F.s[1], (.078 + .062 * schiena) * F.k), petto = loc([F.x, F.y, F.z], (.105 + .115 * schiena) * F.k), testa = loc(F.t, .10 * F.k), capo = testa[0] > petto[0] ? 0 : 1, resto = 1 - capo // la testa gli sta a sinistra (0) o a destra (1)
+  // Il bersaglio è il polso. Il centro del guanto si trova circa 8 cm più avanti.
+  const loc = (q, su) => { const p = c.locale(P0, q[0], q[1], q[2]); return [p.x, p.y + su / c.k, p.z] }, schiena = m.ferito.cade.prono ? 0 : 1, altezzaSpalla = (.11 + .009 * schiena) * F.k, a = loc(F.s[0], altezzaSpalla), b = loc(F.s[1], altezzaSpalla), petto = loc([F.x, F.y, F.z], (.175 + .07 * schiena) * F.k), testa = loc(F.t, .10 * F.k), capo = testa[0] > petto[0] ? 0 : 1, resto = 1 - capo // la testa gli sta a sinistra (0) o a destra (1)
   const vicina = a[2] < b[2] ? a : b, porta = (i, p, x, y, z) => { const s = i ? -1 : 1; c.mano(i, p[0] + x, p[1] + y, p[2] + z, 1); c.palmo(i, -s * .25, -.12, .95, 0, -1, -.05); c.dita(i, .30, .25); c.gomito(i, s, -.15, -.55) }
-  porta(capo, vicina, 0, .012 * Math.abs(onda), -.03 + .028 * onda); porta(resto, petto, (petto[0] - vicina[0]) * .35, .006 * Math.sin(t * 1.9), -.13)
+  porta(capo, vicina, 0, .003 * Math.abs(onda), -.078 + .009 * onda); porta(resto, petto, (petto[0] - vicina[0]) * .35, .006 * Math.sin(t * 1.9), -.13)
   // si china finché le braccia ci arrivano; per ascoltare va giù con l'orecchio verso la bocca, per chiamare si raddrizza e si guarda attorno
-  T[B.sx] = 57 + 9 * ascolta - 36 * chiama + 2.5 * onda; T[B.brx] = 22 - 12 * chiama; T[B.by] -= .11 * (1 - chiama); T[B.spL] = T[B.spR] = -6; T[B.sy] = (capo ? -1 : 1) * (6 + 12 * ascolta) * -1; c.guarda(F.t[0], F.t[1], F.t[2], .85 * (1 - chiama)); T[B.tz] = (capo ? 1 : -1) * 20 * ascolta
+  // Anche durante il richiamo mantiene il peso sul ginocchio e l'altra
+  // mano sul busto. L'oscillazione da in piedi farebbe cedere il fianco.
+  T[B.by] -= .052; T[B.bx] *= .12; T[B.bry] *= .1; T[B.brz] *= .1
+  T[B.sx] = 72 + 3 * ascolta - 9 * chiama + 1.4 * onda; T[B.brx] = 35 - 4 * chiama
+  T[B.spL] = T[B.spR] = -6; T[B.sy] = (capo ? -1 : 1) * (6 + 12 * ascolta) * -1; c.guarda(F.t[0], F.t[1], F.t[2], .85 * (1 - chiama)); T[B.tz] = (capo ? 1 : -1) * 20 * ascolta
   T[B.stupore] = .6; T[B.broncio] = .8 - .3 * chiama; T[B.sorriso] = 0; T[B.bocca] = Math.max(.08, (.18 + .42 * Math.abs(Math.sin(t * 8.3))) * Math.max(scuote * .8, chiama))
-  if (chiama > .01) { const i = capo, s = i ? -1 : 1, o = i ? B.R : B.L, L = [s * (.34 + .07 * Math.sin(t * 7)), 1.34, .24, s, -.6, -.2, s * .1, .95, .2, 0, -.1, 1, .1, .1]; for (let j = 0; j < 14; j++) T[o + j] += (L[j] - T[o + j]) * chiama; T[B.ty] = 55 * Math.sin(t * .9 + c.s * 5) * chiama; T[B.tx] = -8 * chiama }
+  // Il busto resta chino per tenere la mano sul petto: per chiamare alza la testa, altrimenti griderebbe verso terra.
+  if (chiama > 0) { const i = capo, s = i ? -1 : 1, o = i ? B.R : B.L, L = [s * (.34 + .07 * Math.sin(t * 7)), 1.34, .24, s, -.6, -.2, s * .1, .95, .2, 0, -.1, 1, .1, .1]; for (let j = 0; j < 14; j++) T[o + j] += (L[j] - T[o + j]) * chiama; T[B.ty] += (55 * Math.sin(t * .9 + c.s * 5) - T[B.ty]) * chiama; T[B.tx] += (-50 - T[B.tx]) * chiama }
   return true
 }
 /** Il ferito si sta rialzando: chi gli sta accanto lo regge per il braccio, piegandosi con lui. Dopo AZIONI.sta. */

@@ -5,7 +5,7 @@
 const limita = (x, a, b) => Math.min(b, Math.max(a, x))
 
 /** Distanze in metri. minori: più vicino di così non si vende e non si fuma. */
-export const REGOLE = { minori: 45, addosso: 20, scuola: 60, sente: 26, vicino: 3.4, cenno: 24, zitto: 60, via: 32, corre: 13, massimo: 3 }
+export const REGOLE = { minori: 45, addosso: 20, scuola: 60, sente: 26, fischio: 92, vicino: 3.4, cenno: 24, zitto: 60, via: 32, corre: 13, massimo: 3 }
 
 /** Le abitudini. peso: quanto è probabile · da, a: secondi · mani: che gesto fanno · cosa: che cosa ha in mano. Ognuno ci mette le sue (chi.abitudini). */
 export const ABITUDINI = {
@@ -32,6 +32,39 @@ export function memoria(o) {
 export function sano(o) {
   const q = o && typeof o === 'object' ? o : {}, m = {}; for (const [k, v] of Object.entries(q.m && typeof q.m === 'object' ? q.m : {}).slice(0, 8)) m[k] = memoria(v)
   return { canne: limita(Number.isFinite(q.canne) ? q.canne | 0 : 0, 0, REGOLE.massimo), mezza: limita(Number.isFinite(q.mezza) ? q.mezza | 0 : 0, 0, 5), fumate: Math.max(0, Number.isFinite(q.fumate) ? q.fumate | 0 : 0), leggero: q.leggero === true, m }
+}
+
+// ───────── dove si mettono: una radura appartata, in vista della pista ma lontana da tutto quello dove passano bambini, famiglie e scuole
+/** Metri dal bordo delle piste (ci scendono le famiglie e la scuola), dai rifugi (tavoli, terrazze) e dalle stazioni. */
+export const LONTANO = { piste: 63, case: 82, stazioni: 75, sentieri: 50, vie: 38, massimo: 390 }
+/** I posti buoni, trovati una volta per tutte da `defilato` (node prove/sballo-posti.mjs tabella): rifugio → x, z, verso, e da dove si arriva. In paese no: ci sono bambini per strada. */
+export const POSTI = {
+  'Flecknerhütte': [-1413.48, 1059.48, -1.75, -1503.1, 1075.28],
+  'Enzianhütte': [-361.48, 1377.35, 0.87, -303.26, 1328.5],
+  'Kalcheralm': [1463.93, 307.89, -2.27, 1387.32, 372.17],
+  'Wasserfaller Alm': [-689.16, 473.81, 2.79, -646.75, 590.33],
+  'Saxnerhütte': [-900.37, 394.85, -2.44, -962.72, 469.16],
+  'Bergrestaurant Rinneralm': [61.69, 294.88, 2.62, 113.19, 384.08],
+  'Midls Kostn': [-308.12, -1080.4, 2.44, -263.12, -1026.77],
+  'Waldhütte': [93.76, 282.27, 2.79, 122.83, 362.14],
+}
+const SEG = new WeakMap(), tratti = (P) => { let L = SEG.get(P); if (!L) { L = [...new Set([...P.celle.values()].flat())]; SEG.set(P, L) } return L }
+/** Metri dal bordo della pista più vicina, senza limite di distanza (Piste.vicina oltre una sessantina di metri non cerca più). */
+export function dallePiste(piste, x, z, L = tratti(piste)) { let m = 1e9; for (const s of L) { const dx = x - s.ax, dz = z - s.az, t = Math.min(s.L, Math.max(0, dx * s.tx + dz * s.tz)), d = Math.hypot(dx - s.tx * t, dz - s.tz * t) - (s.w + (s.cala ?? 0) * t) / 2; if (d < m) m = d } return m }
+/** Il posto di un venditore vicino al rifugio c, o null. evita: [[x, z], …] punti dove si sa che passano bambini (i sentieri a piedi). vie: i punti dei percorsi segreti, coi loro archi e lanterne. Fuori anche dalla neve ammucchiata attorno ai muri. */
+export function defilato(mondo, c, { evita = [], vie = [] } = {}) {
+  const M = mondo.M, [cx, cz] = c.p, vicini = tratti(mondo.piste).filter((s) => Math.hypot(s.ax + s.tx * s.L / 2 - cx, s.az + s.tz * s.L / 2 - cz) < LONTANO.massimo + 90 + s.L / 2), case_ = M.rifugi.map((q) => q.p), stazioni = M.impianti.flatMap((i) => [i.valle, i.monte]), P = {}; let meglio = null
+  const alberi = [...(mondo.alberiRilevati?.(cx - LONTANO.massimo, cz - LONTANO.massimo, 2 * LONTANO.massimo) ?? [])], celle = new Map(); for (const [x, z] of alberi) { const k = Math.floor(x / 6) * 65536 + Math.floor(z / 6); (celle.get(k) ?? celle.set(k, []).get(k)).push([x, z]) }
+  const albero = (x, z) => { let m = 9; const i = Math.floor(x / 6), j = Math.floor(z / 6); for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) for (const [u, v] of celle.get((i + a) * 65536 + j + b) ?? []) m = Math.min(m, Math.hypot(u - x, v - z)); return m }
+  for (let l = LONTANO.case; l < LONTANO.massimo && !(meglio && l / 60 > meglio.voto); l += 7) for (let a = 0, n = Math.round(l / 1.5); a < n; a++) {
+    const g = a / n * Math.PI * 2, x = cx + Math.sin(g) * l, z = cz - Math.cos(g) * l; if (case_.some(([u, v]) => Math.hypot(u - x, v - z) < LONTANO.case) || stazioni.some(([u, v]) => Math.hypot(u - x, v - z) < LONTANO.stazioni) || evita.some(([u, v]) => Math.hypot(u - x, v - z) < LONTANO.sentieri) || vie.some(([u, v]) => Math.hypot(u - x, v - z) < LONTANO.vie)) continue
+    const h = mondo.altezza(x, z), storto = Math.hypot(mondo.altezza(x + 2, z) - mondo.altezza(x - 2, z), mondo.altezza(x, z + 2) - mondo.altezza(x, z - 2)) / 4; if (storto > 0.27) continue; const pianta = albero(x, z); if (pianta < 1.5 || mondo.urto(x, z)) continue
+    let voto = l / 60 + storto * 9 + Math.abs(pianta - 2.6) * 0.25; if (meglio && voto >= meglio.voto) continue; const m = dallePiste(mondo.piste, x, z, vicini); if (m < LONTANO.piste) continue; voto += (m - LONTANO.piste) / 45; if (meglio && voto >= meglio.voto || mondo.paese && [0, 1, 2, 3, 4, 5, 6, 7].some((k) => [20, 40].some((r) => mondo.paese.occupato(x + Math.sin(k * 0.785) * r, z + Math.cos(k * 0.785) * r)))) continue
+    // da dove si arriva: una pista più in alto, scendendo davvero (nella neve fresca col piano ci si ferma), senza alberi in mezzo
+    let via = null; for (let i = 0; i < 36; i++) { const b = i * Math.PI / 18, u = Math.sin(b), v = Math.cos(b); let prima = h; for (let r = 4; r < 135; r += 3) { const X = x + u * r, Z = z + v * r, q = mondo.altezza(X, Z); if (q < prima - 0.15 || r > 14 && q - h < r * 0.1 || q - h > r * 0.5 + 1 || albero(X, Z) < 1.3 || mondo.urto(X, Z)) break; prima = Math.max(prima, q); if (r > LONTANO.piste && mondo.piste.vicina(X, Z, P).margine > 1.5) { if (q - h > r * 0.17 && (!via || r < via.r)) via = { r, u, v }; break } } }
+    if (via) meglio = { voto: voto + via.r / 90, x, z, rotta: Math.atan2(via.u, -via.v), arrivo: [x + via.u * via.r, z + via.v * via.r], c, nome: c.n, piste: m }
+  }
+  return meglio
 }
 
 /** Qui si può vendere o fumare? Torna null, oppure perché no. minori: metri dal più vicino. scuola: metri dal più vicino campo scuola. */
@@ -93,11 +126,13 @@ export class Venditore {
 
   /** Quando gli passi vicino decide una volta sola: fischio, cenno, due parole, o niente. */
   chiama(l, tu) {
+    // da lontano, mentre passi in pista: solo il fischio, e mai se accanto a te c'è un bambino
+    if (l > REGOLE.fischio + 25) this.lontano = false; else if (l <= REGOLE.fischio && l > REGOLE.sente && !this.lontano) { this.lontano = 'no'; if (tu.libero !== false && tu.v < 12 && !((tu.minori ?? Infinity) < REGOLE.minori) && this.disponibile && this.m.scorta && this.caso() < limita(0.22 + 0.3 * this.chi.fischia - 0.1 * this.m.no - 0.08 * this.m.guai, 0.06, 0.6)) { this.lontano = 'si'; this.dice('chiama', { come: 'fischio', ritardo: 0.25 + 0.9 * this.caso(), lontano: true }) } }
     if (l > REGOLE.sente + 10) { this.dentro = this.aspetta = false; return }
     if (this.aspetta && l < 11) { this.aspetta = false; if (tu.libero !== false && tu.v < 9 && this.disponibile) this.dice('chiama', { come: 'voce', ritardo: 0.25 + 0.5 * this.caso() }) }
     if (l > REGOLE.sente || this.dentro) return
     this.dentro = true; if (tu.libero === false || tu.v > 9 || !this.disponibile || !this.m.scorta) return
-    const m = this.m, p = limita(0.62 - 0.16 * m.no + 0.08 * Math.min(3, m.comprate) - 0.12 * m.guai, 0.08, 0.8); if (this.caso() > p) { this.dice('ignora'); return }
+    const m = this.m, p = limita(0.62 - 0.16 * m.no + 0.08 * Math.min(3, m.comprate) - 0.12 * m.guai, 0.08, 0.8) * (this.lontano === 'no' ? 0.7 : 1); if (this.caso() > p) { this.dice('ignora'); return }
     const c = this.caso(); if (c > 0.68) this.aspetta = true // a parole, ma solo se passi vicino
     else this.dice('chiama', { come: c < 0.68 * 0.55 * this.chi.fischia ? 'fischio' : 'cenno', ritardo: 0.3 + 1.1 * this.caso() })
   }
@@ -134,6 +169,9 @@ export class Venditore {
 export const fermoVero = (carabinieri) => (typeof carabinieri?.fermo?.ferma === 'function' ? carabinieri.fermo : null)
 /** Una canna, in grammi: serve solo a dire al fermo quanta ne hai addosso. */
 export const GRAMMI = 1
+/** Sta guardando da quella parte? yaw è quello della gente e degli agenti: 0 = +z, cioè avanti = (sin, cos). Il giocatore invece va verso −z: non mescolarli. */
+export const rivolto = (yaw, da, a) => { const g = Math.atan2(a.x - da.x, a.z - da.z) - yaw; return Math.abs(Math.atan2(Math.sin(g), Math.cos(g))) < 1.15 }
+
 export class Sospetto {
   constructor() { this.k = 0; this.fase = 'niente'; this.odore = 0 }
   /** W: { d, vede } della guardia più vicina, null se non c'è. fai: 'compra' | 'fuma' | null (che cosa stai facendo adesso). Torna la fase nuova, o null. */

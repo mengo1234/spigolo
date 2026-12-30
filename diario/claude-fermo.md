@@ -37,7 +37,20 @@ this.fermo = new Fermo(this.carabinieri)
 - `fermo-scena.js`: si accostano, segnale con la mano, documento, zaino, taccuino, radio, congedo. Lo mostra il palco di sempre. L'arresto passa alla scena con le manette che c'era già.
 - Skipass sospeso: si sale lo stesso, ma la corsa si paga 5 monete per tre minuti. Nessuno resta bloccato.
 
-## Stato, 29 dicembre 2026
+## Rifatto dopo il voto 7 (29 dicembre, `claude/spigolo-fermo-corto`)
+- **Dura la metà.** Mediana 28 s, massimo 50 s (prima 37 e 68). Per esito: lascia 23, ramanzina 25, multa piccola 30, multa grande 39, valle 37, skipass 40, arresto 23. `node prove/fermo-copione.mjs` scrive una scena riga per riga.
+- **Nessuna frase due volte** nella stessa scena, e niente «Tutto a posto» prima delle manette.
+- **L'esito si spiega.** Auto, sparo, ferito, resistenza: una sola risposta, poi arresto. Per il resto al massimo due risposte. Prima dell'esito dicono il perché: reato, risposta data, precedenti.
+- **Gli agenti non cambiano corpo a scena iniziata**: `vestiti()` aspetta i corpi veri mentre si avvicinano, al massimo 9 s. Dopo, il corpo resta quello che c'è.
+- **I mucchietti di neve erano i puntali dei bastoni**, che da fermi ribattevano sempre lì (`effetti.js`, `puntale`): ora un buco solo ogni mezzo metro.
+- **Le 20 monete erano il premio di un'impresa** arrivato in mezzo alla scena: ora i premi aspettano che il fermo sia finito (`main.js`).
+- **La camera** non resta dietro la schiena di un agente: `regia.js` prova anche il primo piano.
+- Le frasi nuove non sono incise: parla la voce di riserva.
+- **Visto nello studio, non in partita** (`node strumenti/turno-pc.mjs fermo --minuti 5 -- node prove/fermo-studio.mjs [auto erba bugia]`): tre scene intere. Auto 27 s, erba 37, bugia 39. Nessun cambio di corpo, nessun viso coperto a lungo, documento passato con le mani a 2,5 e 0,7 cm.
+- **Rivisto nello studio con la camera nuova dei dialoghi** (`src/inquadrature.js`, arrivata da main; ora evita anche i due agenti): auto 26 s, erba 37, bugia 40. I visi si vedono e la bustina sta nella mano.
+- **Difetti piccoli rimasti**: a mani in vista il bastone pende accanto al palmo; sopra la spalla il casco di chi gioca sfiora quello dell'agente (bugia, 15 e 23 s); sul bordo a volte si vede mezzo secondo agente.
+
+## Prima di questo giro
 - **Fatto:** decisioni, parole, scena, memoria, fatti dello sballo. `node prove/fermo.mjs` passa tutto, con carabinieri finti e corpi semplificati.
 - **Prova nel gioco vero sul PC (codice di `2e75e90e`):** tre scene fino in fondo, chi gioca torna sempre libero. Erba: ramanzina e sequestro in 54 s. Auto rubata: manette a 78 s, a valle a 85 s. «Scappo» a 23 s: l'inseguimento riparte con tre stelle. Guardata una parte delle foto, non tutte.
 - **Si vede bene:** l'alt, i due che si mettono davanti e dietro, le mani in vista, chi fruga nello zaino, il passaggio alle manette, la fuga, le scelte a schermo.

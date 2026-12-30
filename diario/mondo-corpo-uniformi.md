@@ -1,0 +1,21 @@
+# Corpo e sampler della terrazza
+
+Base 5dcaeaca, Mac 52455985609, originale/dopo. I JSON sampler-copione-1 e sampler-scena-1 sono identici anche nella pila. Il controllo dei valori effettivi di WebGL trova sei sampler 2D sull'unità dell'ombra 0. La sonda conserva l'ultimo nome per unità, perciò riporta la sola coppia uNubi e directionalShadowMap[0]. La pila in Fusione, Guardia e ombre-nude documenta il transito del draw, senza localizzare lì il difetto.
+
+## Riscontro
+
+In src/atleta.js 334, 341 e 366–367 il clone glTF riceve due callback concatenati e la chiave fissa testa, anche quando si chiama corpo. La veste e le ferite si installano direttamente. Le uniformi comuni dipendono invece dall'accessor di THREE.Material.prototype in src/luce.js 366. Il renderer espande i pezzi GLSL già modificati da luce.js 78 anche se quel setter non ha intercettato il materiale. Se il callback è proprio dell'istanza, mancano aggancia, uMateria, l'intera tabella LUCE e le definizioni MOSSO e LUCE_DUE. La lettura di uOrme a luce.js 150–153 rimane attiva anche sulla mesh con scheletro.
+
+Three r188 sceglie la chiave prima di onBeforeCompile. In WebGLRenderer.js 2258–2288 e 2371–2380 prepara una tabella di valori per materiale e filtra la lista attiva con WebGLUniforms.seqWithValue. I sei nomi assenti vengono saltati. Le ombre e boneTexture sono assegnate direttamente prima dell'upload. Le altre texture standard consumano tutte e sole le unità 3–8. Anche una texture nulla avrebbe consumato un'unità nel setter setValueT1.
+
+Con il vero Atleta.vesti e il bundle three.module.js installato, il percorso senza aggancio ricostruisce 21583 caratteri vertex e 107693 fragment, come entrambi i JSON, e tutti i 15 posti, nell'ordine registrato. Quello ordinario genera 21597 e 107741. Il banco simula il contesto, la riflessione dei sampler e la geometria minima con colore RGBA del glTF tu. Usa il generatore di GLSL, la cache, i setter e il filtro reali. Con MOSSO prevede uOrme inattiva, gli altri cinque posti 5–9 e le mappe successive 10–13. Le lunghezze sono indizi, non impronte univoche.
+
+Sono sufficienti sia un callback assegnato prima del setter, sia un clone da un'altra gerarchia Material anche a setter già installato. Il secondo caso è riprodotto con three/src e three del bundle nello stesso processo. Scena importa staticamente luce.js prima di costruire gli sciatori, quindi controllare per primo il prototipo effettivo del clone GLTFLoader nella pagina Vite. I JSON non distinguono le due cause, non contengono l'identità JS del materiale e non provano che il contesto sia stato perso per questo errore. SHADER_NAME identifica il primo programma condiviso, non necessariamente il materiale disegnato.
+
+## Candidata di prova
+
+prove/mondo-corpo-presidio.mjs conserva la catena esistente, completa aggancia solo se manca e separa la chiave del programma corretto prima dell'acquisizione. Cambiare solo la chiave lascia i sei zeri. Il solo aggancio può riusare GLSL precedente perché con gli stessi parametri le chiavi complete coincidono. Il banco verifica anche l'ordine inverso e l'identità del GLSL corretto col percorso sano. Nessuna unità forzata e nessun draw soppresso.
+
+Eseguire node prove/mondo-corpo-uniformi.mjs con Node 24, facoltativamente seguito dai due percorsi JSON. Su Windows superato con entrambe le tracce. Il caricamento dei modelli è escluso in memoria con registerHooks. Nessun browser, build o workflow.
+
+Per il banco Mac del coordinatore, in una pagina di prova dopo le dipendenze di Scena e prima della prima vestizione, usare installa(Atleta, THREE, aggancia, false) del modulo presidio con le classi e la funzione della pagina. Ripetere da nuova pagina con true. La funzione restituisce il ripristino per le vestizioni future. Tenere SONDA_SAMPLER=1 nei due modi della terrazza. Cercare CORPO_LUCE con proprio vero e primaLuce falso. Se locale è falso il clone viene da un altro prototipo. Se locale è vero controllare setter e proprietà propria alla vestizione. Verificare anche la testa, il cielo, la neve, le ombre e l'assenza del conflitto in entrambi i processi. Se primaLuce è già vero con le sei uniformi presenti, ispezionare il materiale effettivo e la sua uniformsList al draw prima di integrare. La sonda è da collegare nel banco, non parte da sola.

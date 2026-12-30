@@ -7,6 +7,9 @@ import { posaCaduta, corica } from './caduta.js'
 import { daiVolto, MOSSE } from './volti.js'
 import { labbra, accenti } from './labbra-voce.js'
 import { BoccaParla } from './bocca-parla.js'
+import { Volto } from './volto-vivo.js'
+import { pettoDi } from './inquadrature.js'
+import { TALLONI, solcaSeduto } from './solco-seduti.js'
 import { Gesti } from './gesti-vivi.js'
 import { pallaPigiata } from './palle-neve.js'
 import { compilaPrima } from './ombre.js'
@@ -31,9 +34,14 @@ export const GESTI = {
   getta: (u) => { const c = liscio(0, 0.32, u) * (1 - liscio(0.4, 0.52, u)), v = liscio(0.4, 0.52, u); const b = [[0.45, -0.7 + 1.3 * c, 0.3], [0.05, 0.3 + 0.6 * c - 0.9 * v, 0.6]]; return { D: b, S: b, dita: v > 0.5 ? APERTE : null, busto: 12 * v } },
   cartina: (u, t) => ({ D: [[0.26, -0.78, 0.55], [-0.12, 0.34, 0.92]], S: [[0.26, -0.78, 0.55], [-0.12, 0.34, 0.92]], su: -20, no: 8 * Math.sin(t * 1.4) }),
 }
-const SEDUTO = { t: 1.62, causa: 'busto', lato: 1, s: 4 } // seduto nella neve: un istante della caduta
+const SEDUTO = { t: 1.75, causa: 'busto', lato: 1, s: 4 } // seduto nella neve, le mani dietro: un istante della caduta
+// Le gambe di chi sta seduto e parla: distese avanti e un po' piegate, una più dell'altra, ginocchia sopra i piedi e punte in su. Nella caduta erano a metà del rialzarsi, storte.
+const GAMBE_SEDUTE = { m: [[-0.22, 0.07, 0.42], [0.6, 0.11, 0.47]], p: [[0.02, 0.068, -0.48], [0.31, 0.068, -0.35]], gi: [[-0.1, 1, -0.3], [0.12, 1, -0.3]], sc: [[-0.07, 0.5, -0.86], [0.09, 0.45, -0.89]] }
+const IN_BARELLA = { t: 1.62, causa: 'busto', lato: 1, s: 4 }
+// In barella (scenografia.js, slitta): in mezzo, sul materasso, gambe distese verso le stanghe, la schiena appena indietro e le mani sui bordi. Le quote partono da 16 cm sopra la neve (palco.js).
+const POSA_BARELLA = { a: [0, 0.07, 0.36], su: [0, 0.985, 0.17], fr: [0, 0.17, -0.985], m: [[-0.35, 0.24, 0.2], [0.35, 0.24, 0.16]], g: [[-1, -0.1, 0.5], [1, -0.1, 0.5]], p: [[-0.11, 0.12, -0.44], [0.12, 0.12, -0.36]], gi: [[-0.08, 1, -0.2], [0.08, 1, -0.2]], sc: [[-0.06, 0.5, -0.86], [0.08, 0.45, -0.89]] }
+const TESTA_SU = 36 // il busto seduto è chinato di 24°: la testa si rialza e guarda un po' in su, verso chi sta in piedi
 // Le lettere e la bocca: [apri, stretta, larga]
-const BOCCHE = { a: [0.72, 0, 0.1], e: [0.46, 0, 0.35], i: [0.24, 0, 0.55], o: [0.5, 0.75, 0], u: [0.22, 1, 0], ò: [0.6, 0.6, 0], à: [0.8, 0, 0.1], è: [0.5, 0, 0.35], ì: [0.26, 0, 0.5], ù: [0.24, 1, 0], ü: [0.22, 1, 0], ä: [0.5, 0, 0.3], ö: [0.4, 0.8, 0], m: [0, 0.1, 0], b: [0, 0.1, 0], p: [0, 0.15, 0], f: [0.06, 0, 0.1], v: [0.08, 0, 0.1], ' ': [0.05, 0, 0], ',': [0, 0, 0], '.': [0, 0, 0], '!': [0.06, 0, 0], '?': [0.05, 0, 0], '…': [0, 0, 0] }, CHIUSA = [0.2, 0.05, 0.1]
 
 /** Una via di mezzo fra due pose: i numeri si mescolano, il resto viene dalla seconda. */
 const mesci = (a, b, k) => { const o = { ...a, ...b }; for (const n in o) { const x = a[n], y = b[n]; if (typeof (x ?? y) === 'number' && typeof (y ?? x) === 'number') o[n] = (x ?? 0) + ((y ?? 0) - (x ?? 0)) * k } return o }
@@ -59,9 +67,9 @@ export function cosa(nome) {
 
 export class Attore {
   constructor(chi, mondo) {
-    this.chi = chi; this.vuole = new Float32Array(9); this.s = new Sciatore(chi.base); this.pronto = false; this.teste = []; this.t = caso(chi.voce?.timbro ?? 1) * 40; this.viso = new Float32Array(9); this.occhi = { x: 0, y: 0 }; this.batte = 1; this.dt = 0; this.g = new Gesti(chi.id); this.tace = 99
+    this.chi = chi; this.s = new Sciatore(chi.base); this.pronto = false; this.teste = []; this.t = caso(chi.voce?.timbro ?? 1) * 40; this.viso = new Float32Array(9); this.occhi = { x: 0, y: 0 }; this.dt = 0; this.g = new Gesti(chi.id); this.tace = 99
     this.s.gruppo.scale.setScalar(chi.statura ?? 1); this.s.gruppo.visible = false; this.s.gruppo.name = `attore:${chi.id}`
-    this.fatto = this.s.pronto.then(async () => { if (!this.s.atleta) return; this.teste = daiVolto(this.s, chi); this.bocca = new BoccaParla(this.teste, chi.voce?.timbro ?? 1); this.corpo = await CorpoAttore.nasce(this, mondo); if (chi.abito) this.vesti(chi.abito); this.pronto = true })
+    this.fatto = this.s.pronto.then(async () => { if (!this.s.atleta) return; this.teste = daiVolto(this.s, chi); this.bocca = new BoccaParla(this.teste, chi.voce?.timbro ?? 1); this.volto = new Volto(chi.id); this.volto.io.lato = this.volto.out.x.lato = this.bocca.lato; this.corpo = await CorpoAttore.nasce(this, mondo); if (chi.abito) this.vesti(chi.abito); this.pronto = true })
   }
   vesti(abito) { this.s.atleta?.colora(abito); this.corpo?.tingi(abito) }
   /** Disegna la comparsa C. occhio: la posizione della camera, per decidere quanta cura serve. */
@@ -71,7 +79,7 @@ export class Attore {
     const t = this.t, d = this.dt; this.dt = 0
     const g = C.gesto, parla = C.detto && C.detto.t < C.detto.dura - 0.25; this.tace = parla ? 0 : this.tace + d
     // dove vuole guardare: chi parla con te da vicino guarda a metà fra i tuoi occhi e l'obiettivo, così lo sguardo arriva a chi gioca
-    let gx = 0, gy = 0; const A = G2.altrove, occhi = A && A.x !== undefined && G2.t >= A.da && (!parla) ? A : C.guarda === 'tu' ? tu : C.guarda ?? (C.fa === 'fermo' ? C.sente : null)
+    let gx = 0, gy = 0; const A = G2.altrove, occhi = A && A.x !== undefined && G2.t >= A.da && (!parla) ? A : C.guarda === 'tu' ? (!parla && C.sente && !C.sente.tu ? C.sente : tu) /* se parla un altro si guarda lui */ : C.guarda ?? (C.fa === 'fermo' ? C.sente : null)
     if (occhi) {
       let dx = occhi.x - C.x, dz = occhi.z - C.z
       if (camera && occhi === tu && C.lontano < 4) { const cx = camera.position.x - C.x, cz = camera.position.z - C.z, l = Math.hypot(dx, dz) || 1, m = Math.hypot(cx, cz) || 1; if ((dx * cx + dz * cz) / l / m > 0.5) { dx = dx / l * 0.45 + cx / m * 0.55; dz = dz / l * 0.45 + cz / m * 0.55; dx *= l; dz *= l } }
@@ -81,13 +89,16 @@ export class Attore {
     const T = GESTI[g?.nome] ? g : null, P = G2.passo(d, { umore: C.umore, detto: C.detto, voce: parla ? labbra(C.detto) : null, accenti: parla ? accenti(C.detto) : null, gesto: g, forzato: C.riposo ?? (C.umore.rabbia > 0.5 ? 'fianchi' : null), riga: C.fa === 'fermo' || C.fa === 'seduto' ? C.sente ?? null : null, tocca: C.guarda === 'tu' && !C.sente && this.tace < 14 && C.lontano < 5, occupate: M, accanto: this.accanto,
       guida: T && ((fra) => { const q = Math.min(T.dura, T.t + fra); return { S: GIU, D: GIU, ...GESTI[T.nome](q / T.dura, q, T.v ?? 0) } }), verso: V, scia: scia, cenniVoce: !!this.bocca, rotta: C.rotta, subito: scia || C.fa === 'caduto' })
     // gli occhi vanno avanti, la testa li raggiunge
-    const via = G2.occhiVia, ox = limita(((via ? via[0] : gx) - P.no + G2.sguardo.x) / 26, -1, 1), oy = limita(((via ? via[1] : gy) - P.su + G2.sguardo.y) / 22, -0.8, 0.5), ke = 1 - Math.exp(-d * 30); this.occhi.x += (ox - this.occhi.x) * ke; this.occhi.y += (oy - this.occhi.y) * ke
+    const via = G2.occhiVia, vo = via ? null : this.volto?.out.occhi, ox = limita(((via ? via[0] : gx) - P.no + (vo?.x ?? G2.sguardo.x)) / 26, -1, 1), oy = limita(((via ? via[1] : gy) - P.su + (vo?.y ?? G2.sguardo.y)) / 22, -0.8, 0.5), ke = 1 - Math.exp(-d * 30); this.occhi.x += (ox - this.occhi.x) * ke; this.occhi.y += (oy - this.occhi.y) * ke
     // la posa intera
     let p, corico = null, rotta = C.rotta, passi = 0, dietro = 0
     if (C.fa === 'caduto') { const c = { t: C.giu, causa: C.causa ?? 'busto', lato: C.lato, s: (C.v0 ?? 2) * Math.min(1, C.giu) }; p = posaCaduta({ ...posaIdeale(0), rotta: 0 }, c); corico = c }
-    else if (C.fa === 'seduto') { p = posaCaduta({ ...posaIdeale(0), rotta: 0 }, SEDUTO); corico = SEDUTO; p = { ...p, testaG: P.no * 0.6, testaS: P.su } }
+    else if (C.fa === 'seduto') { // sulla neve il bacino tocca (src/appoggi-caduta.js: seduti 6 cm) e la testa cerca chi ascolta; sulla barella, più alta, resta com'era
+      const barella = (C.y ?? -1e9) >= mondo.altezza(C.x, C.z) + 0.05; corico = barella ? IN_BARELLA : SEDUTO; p = posaCaduta({ ...posaIdeale(0), rotta: 0 }, corico)
+      if (barella) Object.assign(p.caduto, POSA_BARELLA, { te: [limita(4 + P.su, -20, 35), limita(P.no * 0.8, -60, 60)] }); else { p.caduto.a = [p.caduto.a[0], 0.045, p.caduto.a[2]]; p.caduto.affonda = TALLONI.giu; p.caduto.te = [limita(TESTA_SU + P.su, 5, 48), limita(P.no * 0.8, -60, 60)]; Object.assign(p.caduto, GAMBE_SEDUTE) }
+    }
     else {
-      const k = P.scia, in_piedi = k < 0.999 && { piega: P.piega, spigolo: 0, angolazione: P.lato, bustoAvanti: P.busto, giroSpalle: P.spalle, avanti: P.avanti * 60, base: 1.05, rotta: 0, braccia: P, testaG: P.no + (this.bocca?.cenno.no ?? 0), testaS: P.su + 5 + (this.bocca?.cenno.su ?? 0), testaL: P.piegata + (this.bocca?.cenno.lato ?? 0), alzaS: P.alzaS, alzaD: P.alzaD }
+      const k = P.scia, in_piedi = k < 0.999 && { piega: P.piega, spigolo: 0, angolazione: P.lato, bustoAvanti: P.busto, giroSpalle: P.spalle, avanti: P.avanti * 60, base: 1.05, rotta: 0, braccia: P, testaG: P.no + (this.bocca?.cenno.no ?? 0), testaS: P.su + 5 + (this.bocca?.cenno.su ?? 0) + (this.volto?.out.cenno.su ?? 0), testaL: P.piegata + (this.bocca?.cenno.lato ?? 0) + (this.volto?.out.cenno.lato ?? 0), alzaS: P.alzaS, alzaD: P.alzaD }
       if (k > 0.001) { const e = C.spigolo; this.fr = (this.fr ?? 0) + ((C.frena ? 1 : 0) - (this.fr ?? 0)) * (1 - Math.exp(-d * 5)); const q = posaIdeale(e); p = { ...q, rotta: 0, spazza: this.fr * 0.8, testaG: P.no, testaS: P.su * 0.6 }; const mano = this.K1 = (this.K1 ?? 0) + ((g ? 1 : 0) - (this.K1 ?? 0)) * (1 - Math.exp(-d * 7)); p.braccia = braccia(BRACCIA, P, mano); if (C.uovo) Object.assign(p, { piega: 92, bustoAvanti: 55, uovo: 1, braccia: UOVO })
         if (in_piedi) { const b = braccia(P, p.braccia, k); p = mesci(in_piedi, p, k); p.braccia = b } }
       else p = in_piedi
@@ -97,6 +108,7 @@ export class Attore {
     p.tempo = t; S.applica(p); S.colloca(C.x, C.z, mondo, rotta, C.y); if (passi || dietro) S.gruppo.position.add(V1.set(passi * S.gruppo.scale.x, 0, dietro * S.gruppo.scale.x).applyQuaternion(S.gruppo.quaternion))
     if (C.sci === false && !corico) S.gruppo.position.addScaledVector(V1.set(0, 1, 0).applyQuaternion(S.gruppo.quaternion), -SUOLA_SCI * S.gruppo.scale.x) // senza sci la suola sta sulla neve, non all'altezza dell'attacco
     if (corico) { corica(S.gruppo, corico); S.gruppo.updateMatrixWorld() }
+    if (corico === SEDUTO) solcaSeduto(S, C, mondo.fx?.impronta); else C.solcoIn = null // talloni, sedere e mani lasciano il segno
     if (this.corpo) { this.corpo.casaMia(mondo); this.corpo.passo(d, C, C.lontano) }
     // bastoni in mano solo quando scia; fermo li ha piantati nella neve (li disegna la compagnia) e le mani sono libere
     for (const b of S.bastoni) b.visible = C.bastoni === 'mano' && C.fa !== 'seduto'
@@ -109,22 +121,21 @@ export class Attore {
     if (this.corpo?.prendi(nome)) return
     if (nome) { const o = this.oggetto = new THREE.Mesh(cosa(nome), MATCOSE); o.castShadow = true; o.position.set(0, nome === 'cartina' ? 0.06 : 0.01, nome === 'cartina' ? -0.08 : -0.03); if (nome === 'cartina') o.position.x = -0.2; this.s.guanti[1].mano.add(o) }
   }
+  /** Che cosa passa in faccia lo decide volto-vivo.js, la voce la mette bocca-parla.js. Qui si aggiunge quello che fanno le mani: chi beve, chi ha bevuto. */
   faccia(dt, C, parla) {
-    const v = this.vuole, U = C.umore, M = MOSSE, W = [0, 0, 0, 0, 0, 0, 0, 0, 0]
-    if (parla) { const T = C.detto, audio = labbra(T), fase = audio?.fase ?? T.t / (T.dura - 0.35), testo = audio?.pronunciato ?? T.testo, i = Math.min(testo.length - 1, fase * testo.length | 0), q = BOCCHE[testo[i]?.toLowerCase()] ?? CHIUSA, forte = 0.85 + 0.5 * U.rabbia; W[M.apri] = (audio ? (0.32 + q[0] * 0.65) * audio.apertura : q[0]) * forte; W[M.stretta] = q[1] * 0.85 * (audio?.apertura ?? 1); W[M.sorriso] = q[2] * 0.5 }
-    if (C.gesto?.nome === 'ride') { W[M.apri] = 0.35 + 0.15 * Math.sin(this.t * 17); W[M.sorriso] = 1 }
-    W[M.sorriso] += U.sorriso * 0.85; W[M.broncio] = Math.max(U.triste * 0.9, U.rabbia * 0.75) * (parla ? 0.5 : 1); W[M.rabbia] = U.rabbia; W[M.sopracciglia] = U.stupore + U.triste * 0.35 + this.g.out.arco; W[M.apri] += U.stupore * (parla ? 0 : 0.3)
-    { const q = sorso(C.gesto); if (q.apre) { W[M.apri] = Math.max(W[M.apri] * (1 - q.apre), q.apre * (0.44 + 0.07 * q.inclina * Math.sin(this.t * 7))); W[M.stretta] = Math.max(W[M.stretta], 0.42 * q.apre); W[M.sorriso] *= 1 - 0.8 * q.apre; W[M.broncio] *= 1 - q.apre } } // chi beve apre la bocca prima che arrivi il bordo e la chiude quando se ne va
-    this.batte -= dt; if (this.batte < -0.13) this.batte = 1.4 + caso(this.t) * 3.6
-    W[M.palpebre] = Math.max(0.34 * sorso(C.gesto).inclina, this.batte < 0 ? 1 : 0, (C.ubriaco ? 0.55 : 0) + U.sorriso * 0.14 + U.rabbia * 0.12 + U.triste * 0.12 - this.occhi.y * 0.28)
-    const kb = 1 - Math.exp(-dt * 26), ke = 1 - Math.exp(-dt * 7)
-    for (let i = 0; i < 7; i++) v[i] += (W[i] - v[i]) * (i < 2 ? kb : i === M.palpebre ? 1 - Math.exp(-dt * 34) : ke)
-    v[M.guardaX] = -this.occhi.x; v[M.guardaY] = this.occhi.y
-    const w = this.viso; w.set(v); if (parla) { w[M.apri] = 0; w[M.stretta] = 0; w[M.sorriso] = Math.min(w[M.sorriso], U.sorriso * 0.85) } // la voce la mette bocca-parla.js
-    this.bocca.passo(dt, { detto: parla ? C.detto : null, umore: U, viso: w })
+    const U = C.umore, M = MOSSE, w = this.viso, q = sorso(C.gesto), V = this.volto, fiato = this.g.out.fiato != null ? this.g.out.fiato * 2 - 1 : Math.sin(this.g.fiato) // il petto dei gesti: 1 a polmoni pieni, il vapore esce mentre scende
+    const o = V.passo(dt, { umore: U, detto: parla ? C.detto : null, voce: parla ? labbra(C.detto) : null, riga: C.sente, petto: fiato, freddo: C.freddo ?? this.gelo ?? 0.35, fatica: C.fatica ?? (C.fa === 'scia' ? 0.45 : C.fa === 'caduto' ? 0.6 : 0), ride: C.gesto?.nome === 'ride', tocca: C.guarda === 'tu' && this.tace < 14 && C.lontano < 5 })
+    w.set(o.w); w[M.sopracciglia] += this.g.out.arco
+    if (q.apre) { w[M.apri] = Math.max(w[M.apri] * (1 - q.apre), q.apre * (0.44 + 0.07 * q.inclina * Math.sin(this.t * 7))); w[M.stretta] = Math.max(w[M.stretta], 0.42 * q.apre); w[M.sorriso] *= 1 - 0.8 * q.apre; w[M.broncio] *= 1 - q.apre; o.x.mezzo *= 1 - q.apre } // chi beve apre la bocca prima che arrivi il bordo e la chiude quando se ne va
+    w[M.palpebre] = Math.min(1, Math.max(w[M.palpebre] + (o.occhi.y - this.occhi.y * 22) * 0.012, 0.34 * q.inclina, C.ubriaco ? 0.55 : -0.1)); w[M.guardaX] = -this.occhi.x; w[M.guardaY] = this.occhi.y
+    if (parla) w[M.apri] = w[M.stretta] = 0
+    this.bocca.viva.set(V.gelo, V.stanca); this.bocca.passo(dt, { detto: parla ? C.detto : null, umore: U, viso: w, volto: o })
   }
   /** Il punto fra gli occhi, nel mondo. */
   occhio(v = new THREE.Vector3()) { return this.s.testa.localToWorld(v.set(0, -0.035, -0.09)) }
+  petto(v) { return pettoDi(this.s, v) }
+  /** Dove guarda la faccia, nel mondo. */
+  fronte(v = new THREE.Vector3()) { return v.set(0, 0, -1).transformDirection(this.s.testa.matrixWorld) }
 }
 // ───────── In piedi sul pendio: gli sci seguono la neve, la persona no. sciatore.js gira tutto secondo la pendenza; qui il bacino torna sopra i piedi e busto, testa e braccia tornano sul filo a piombo.
 const SU = new THREE.Vector3(0, 1, 0), U1 = new THREE.Vector3(), N1 = new THREE.Vector3(), F1 = new THREE.Vector3(), D1 = new THREE.Vector3(), Q1 = new THREE.Quaternion(), Q2 = new THREE.Quaternion(), E1 = new THREE.Euler()
@@ -152,7 +163,7 @@ export class Compagnia {
     this.chiSente(L, tu); let bastoni = 0
     for (const c of L) {
       if (c.lontano > 110 || usati.size >= quante || usati.has(c.chi.id)) continue
-      const a = this.di(c.chi); usati.add(c.chi.id); if (!a.pronto) continue
+      const a = this.di(c.chi); a.gelo = this.gelo; usati.add(c.chi.id); if (!a.pronto) continue
       if (c.abito && a.abito !== c.abito) { a.abito = c.abito; a.vesti(c.abito) }
       a.resto = (a.resto ?? 0) + dt; const ogni = c.lontano < 14 ? 1 : c.lontano < 35 ? 2 : 4
       if (ogni === 1 || (this.quadro + c.n) % ogni === 0 || !a.s.gruppo.visible) { a.passo(a.resto, c, this.mondo, tu, camera); a.resto = 0 }
@@ -166,8 +177,8 @@ export class Compagnia {
     const tua = this.voceTua
     for (const c of L) {
       let r = null, meglio = 49; if (!c.detto) for (const o of L) if (o !== c && o.detto && o.detto.t < o.detto.dura - 0.25) { const d = (o.x - c.x) ** 2 + (o.z - c.z) ** 2; if (d < meglio) { meglio = d; r = o } }
-      if (tua && !c.detto && !r && (tu.x - c.x) ** 2 + (tu.z - c.z) ** 2 < 49) c.sente = { detto: tua, voce: null, x: tu.x, z: tu.z, tu: true, fisso: true, rabbia: 0 }
-      else c.sente = r && { detto: r.detto, voce: labbra(r.detto), x: r.x, z: r.z, fisso: !c.guarda, rabbia: r.umore.rabbia }
+      if (tua && !c.detto && !r && (tu.x - c.x) ** 2 + (tu.z - c.z) ** 2 < 49) c.sente = { detto: tua, voce: null, x: tu.x, z: tu.z, tu: true, fisso: true, rabbia: 0, umore: tua.umore }
+      else c.sente = r && { detto: r.detto, voce: labbra(r.detto), x: r.x, z: r.z, fisso: !c.guarda, rabbia: r.umore.rabbia, umore: r.umore }
       const a = this.attori.get(c.chi.id); if (a) { const V = a.accanto ??= []; V.length = 0; for (const o of L) if (o !== c && (o.x - c.x) ** 2 + (o.z - c.z) ** 2 < 14) { const b = this.attori.get(o.chi.id); if (b) V.push(b.g) } }
     }
   }

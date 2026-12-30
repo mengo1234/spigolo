@@ -1,0 +1,7 @@
+## Ripresa 52424513993, base dcc095d2 e abiti a12ecf41
+
+Pascal su sei coppie prima e dopo, valutazione indicativa perché nel giro mancava il controllo della fase dell'angolazione. Giacca vicina 7 → 7,5, orlo 5,5 → 6, coscia 6 → 7,5, ginocchio 5 → 6, polpaccio 6 → 6,5. Escluso l'atlante a cui ha collaborato. In taglio-retro-90 si vedono due lembi turchesi laterali sotto la giacca, fascia scura seghettata dietro le ginocchia e due elementi scuri sopra lo scarpone. Ampere, Plato e Pascal indagano rispettivamente le tre zone. Foglio e filmato Spigolo-abiti-01 solo diagnostici.
+
+La prova immagini è fallita dopo la cattura in mondo-modelli, riga 38. Nel modello leggero le falde a .50 e .61 avevano spostamento nullo sui lati a tutte le flessioni. Nel ramo codex/mondo-fianco da da295061 aggiornato a 01fb7b9e, src/pantaloni-sagome.js ripristina la convergenza con il quadrato della componente laterale, senza estenderla sulla rotula e nell'incavo. A 120 gradi sullo sci 6,66 mm sopra e -9,51 sotto, a riposo zero. Superate mondo-modelli, mondo-profilo-leggero, pantaloni-sagome, mondo-orli e mondo-abiti-npc-leggeri. Nessuna soglia cambiata.
+
+In prove/mondo-turchese.mjs la fase di angolazione deriva dalla progressiva 200, con stesso orologio e dati iniziali ripetibili. La prova salva i primi 33 valori della posa articolare o i pesi di ogni sagoma per confrontarli esattamente dopo l'acquisizione. Passa il copione Node. Ripetere su Mac contro il nuovo main, includendo le correzioni successive già disponibili. Nessuna pubblicazione.

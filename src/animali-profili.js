@@ -125,8 +125,19 @@ export function gorgiera(F, M, griglia) {
     muovi(j + 2, -.031 * guancia + (canide ? .045 : .080) * gola)
     if (h[b]) {
       h[b] = Math.min(255, Math.round(h[b] * (1 + .27 * spalla + .56 * gola + .33 * guancia)))
-      const pendente = v[b + 1] - Math.round(gola * 57), s = 127 / (Math.hypot(v[b], pendente, v[b + 2]) || 1)
-      v[b] = Math.round(v[b] * s); v[b + 1] = Math.round(pendente * s); v[b + 2] = Math.round(v[b + 2] * s)
+      let vx = v[b], vy = v[b + 1] - Math.round(gola * 57), vz = v[b + 2]
+      // Dalla nuca verso il petto il pelo cambia pendenza a ciocche.
+      // Campo continuo in coordinate di riposo, anche sulle cuciture UV.
+      // La lunghezza governa anche la semina dei nastri su tutto il corpo.
+      if (F.nome === 'lupo' && z < 0) {
+        const collo = spalla * liscio(0, -.26, z)
+        const fascia = Math.sin(24 * z - 14 * y + 3 * x + 1.2 * Math.sin(9 * y))
+        vx += lato * collo * (32 + 19 * fascia)
+        vy -= collo * (76 + 28 * fascia)
+        vz += collo * (14 + 23 * fascia)
+      }
+      const s = 127 / (Math.hypot(vx, vy, vz) || 1)
+      v[b] = Math.round(vx * s); v[b + 1] = Math.round(vy * s); v[b + 2] = Math.round(vz * s)
     }
     if (!canide || z < .1 || a < .24 || n[b] < 55) continue
     for (let q = 0; q < colore.length; q++) {
@@ -141,10 +152,18 @@ export function gorgiera(F, M, griglia) {
     griglia(2, 4, (u, t) => {
       const w = (.5 - u) * 2 * lato, uscita = (1 - .93 * t ** 3)
       const l = (.086 + .048 * onda + .014 * filo) * t
-      const x = (volpe ? .282 : cane ? .41 : .322) + (.124 + .034 * j + .015 * onda) * Math.sin(t * 1.48)
+      let x = (volpe ? .282 : cane ? .41 : .322) + (.124 + .034 * j + .015 * onda) * Math.sin(t * 1.48)
         - .016 * w * w * uscita - .071 * Math.abs(j - .55) - .009 * t * t
-      const y = .015 - .239 * j + .024 * w * uscita - l * (.36 + .78 * j)
-      const z = .266 - .016 * j + .047 * filo - (.187 + .052 * onda) * t - w * .009 * uscita
+      let y = .015 - .239 * j + .024 * w * uscita - l * (.36 + .78 * j)
+      let z = .266 - .016 * j + .047 * filo - (.187 + .052 * onda) * t - w * .009 * uscita
+      if (F.nome === 'lupo') {
+        // Stesse radici e quattro segmenti. Il bordo si assottiglia
+        // prima della punta, che si ripiega verso il collo sotto l'orecchio.
+        const falda = .5 + .5 * Math.sin(15 * j + .45 * lato)
+        x += t * (.053 + .018 * falda - .068 * t)
+        y -= t * t * (.035 + .105 * j + .028 * falda) + .018 * w * t * uscita
+        z -= t * (.083 + .078 * falda + .024 * j) - .006 * w * t * uscita
+      }
       const luce = .39 + .30 * t - .14 * w * w * uscita + .06 * filo
       return [x * lato * lung * 1000, (fy + y * lung) * 1000, (fz + z * lung) * 1000, 5, 11, luce, colore[q]]
     })

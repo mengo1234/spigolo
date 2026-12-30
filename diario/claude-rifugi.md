@@ -147,9 +147,46 @@ La differenza sta dentro lo scarto fra le mie due passate: nessun peso misurabil
 ## 29/12, ultimi tre difetti segnalati dalla regia
 - Spiragli nel muro davanti alla Stubn: ogni tratto finiva dritto per conto suo e sul lato esterno della curva restavano spicchi fino a 4 cm. In `stubn()` i tratti vicini ora hanno lo stesso taglio a metà angolo e la neve sopra si sovrappone un po'. Triangoli uguali (207.784).
 - Cerniere bianche: `telaio()` in `pezzi.js` (assegnatomi dalla regia solo per questo) le faceva di due facce lisce grigio chiaro che riflettevano il cielo. Ora ferro scuro, 6 mm per lato, tre nocche. Stanno fra i particolari che si vedono solo entro 30 m (Ultra; 20 in Alta, 8 in Media): da lontano 0 triangoli in più, da vicino da 576 (Kalcher, 18 finestre) a 2.032 (Midls, 64).
-- Sedie dentro la Stubn: non sono oggetti, sono dipinte in `public/interni/stanze.webp`, fatto da `strumenti/stanze.py` con Blender. Lo schienale è una tavola piena larga 42 cm e il vetro sposta l'immagine come se fosse su pareti e pavimento, quindi di sbieco si allunga. Lavoro lungo, lasciato: servono schienali a stecche in `sedia()`, sedie più lontane dal vetro nelle due sale chiare (file 4-5) e un nuovo calcolo delle immagini. Blender non è sul PC.
+- Sedie dentro la Stubn: non sono oggetti, sono dipinte in `public/interni/stanze.webp`, fatto da `strumenti/stanze.py` con Blender. Lo schienale è una tavola piena larga 42 cm e il vetro sposta l'immagine come se fosse su pareti e pavimento, quindi di sbieco si allunga. Lavoro lungo, lasciato: servono schienali a stecche in `sedia()`, sedie più lontane dal vetro nelle due sale chiare (file 4-5) e un nuovo calcolo delle immagini. (Corretto dopo: Blender 5.3 c'è, usato per la stanza vera.)
 
 ## 29/12, ultima prova sul PC (465c1680): 13 foto, 0 errori
 - Visti in partita e a posto: tende col bordo liscio (casa-3, Midls, Saxner), candele senza riquadri (casa-1, Midls), muro della Stubn senza spiragli, cerniere scure a tre nocche. Voti proposti: tende 7,5, candele 7,5, muro 7, cerniere 7.
 - Restano: righe scure sottili sui giunti del muro della Stubn; sedie dipinte nella stanza; numeri civici 26 e 15 coperti in parte dalla trave della tettoia (casa-1 e casa-3, 2 m); orli sgranati del muretto della strada a 50 cm; ricci della pelle a punta. Il tema resta aperto, sotto il 9.
 - Millisecondi non rimisurati dopo 4d8e010f: le modifiche seguenti aggiungono solo le cerniere, entro 30 m.
+
+## Stubn viva (ramo claude/spigolo-stubn-viva)
+- Da vedere (segnalato da gesti dalle foto Mac): verso (233, -1342), accanto alla Stubn, il lastricato sta più in alto della quota su cui cammina la gente e i piedi ci affondano. In `parcheggio()` di `paese.js` l'asfalto è posato 10 cm sopra il suolo; non ancora misurato lì, né corretto: è un pezzo a parte.
+- Righe delle ossa: la gente dietro ai vetri le prende solo se nessun gruppo fuori si sta montando e ne restano almeno 12; le rende se un gruppo vicino aspetta proprio quelle. Letto nel codice, non ancora visto in partita.
+
+## 29/12, regole nuove: rifugi su main e pezzi guardati da soli
+- `claude/spigolo-rifugi` è su main: 8cbd9dee. Prove passate: costruzione e `insegne-vere`. `lavagna-rifugi` si ferma con un errore in `bancone.js` (`rovina` manca nella prova): né la prova né `bancone.js` sono toccati da questo tema, non corretto.
+- Studio senza il gioco: `node prove/rifugi-da-solo.mjs <cartella> <muro|stubn|pelle|civico> [vista]`. `SERA=1`, `FILM=12` per le strisce, `MS=1` per i tempi. Le sue luci imitano il gioco ma non sono il cielo vero.
+- Muro lungo la strada (`strade.js`, chiesto da Fabio): prima massi fino a mezzo metro, tutti lunghi uguali; ora pochi da 25 cm, tanti da una mano, scaglie; ogni pietra ha forma, inclinazione e roccia sue (sei grigi). Orli: niente più dentini, passaggio di almeno 9 mm. Neve: non più una striscia uguale, ma mucchi continui da 0 a 23 cm con orli mossi e pietra nuda. Su 240 m di prova coi muri dai due lati: pietra 11.874 triangoli (uguale), asfalto e neve 16.560. Prova: `muro-strada.mjs`.
+- Piedi nei piazzali: l'asfalto di `parcheggio()` sta 10 cm sopra il terreno e chi gioca camminava alla quota del terreno. I passanti (`passeggio.js`) erano già giusti. Ora `sopraAsfalto` in `paese.js` dà la stessa altezza a chi disegna e a `a-piedi.js` (una riga). Misurato in Node su 4.386 punti: da 10 cm a 2,4 al massimo. La correzione di furto-auto (`guida-auto.js`) copre le strade e prende il maggiore fra i due valori: le due stanno insieme. Prova: `piazzali-piedi.mjs`.
+- Pelle: via le ciocche a punta, ora riccioli tondi sull'orlo e vello più fitto (2.505 → 6.218 triangoli da vicino, nel paese quasi uguale). Vista solo in anteprima.
+- Civici: abbassati di 20 cm sotto il puntone (`facciate.js`), da guardare nello studio.
+
+## 29 dicembre, sera: l'entrata degli impianti e il negozio di sci
+
+Chiesto dall'utente: l'entrata in paese deve essere come quella vera, col negozio dove si compra davvero. Guardata in Street View da ogni lato; nel gioco nessuna immagine, nessun marchio, nomi inventati.
+
+- **Edificio** (`facciata-valle.js`, `stazioni.js`): piano terra a vetri scuri per tutta la lunghezza, col deposito sci dietro; via il negozio finto e i portoni in mezzo. Il tetto finisce tondo verso le scale.
+- **Biglietteria** (`biglietteria.js`): nastro di vetri scuri in alto, fascia grigia dietro ai quadri, fronte scuro sotto la mensola, pannello dei servizi, quattro colonnine alla scala, totem scuro col cestino d'acciaio.
+- **Piazzale** (`ponte-valle.js`): cubetti di porfido ad archi al posto dei masselli; via i cavalletti di legno.
+- **Attorno** (`attorno-valle.js`, nuovo): sbarra, garitta, due lampioni, cassonetti, aiuola, tombino, cavalletto del negozio. Con i loro muri.
+- **Negozio** «Lamina», sotto le arcate della Stub'n (`negozio-misure`, `-reparti`, `-casa`, `-merce`, `negozio.js`): ci si ferma sul cerchio davanti alla porta, si entra, si gira fra sette reparti, si compra con le monete del gioco e il capo è subito addosso. Prezzi e gradi sono quelli dell'armadio. Le racchette sono una fila nuova (`bastoncini.js`).
+- Righe in file altrui: `edile.js` (apertura vuota), `progressi.js`, `pagina-mia.js`, `guardaroba.js`, `attrezzatura.js`, `figurine.js` (racchette), `main.js` (`azioni.negozio`), `sopravvivi.js` (aggancio del negozio accanto alla locanda).
+- Prove: `node prove/entrata-conta.mjs`, `node prove/negozio.mjs <cartella>`. In partita non ancora visto.
+
+### 29 dicembre, notte: il negozio di sci rifatto, fuori e dentro (visto nello studio, NON in partita)
+- `strumenti/negozio.py` → `public/interni/negozio.bin`: stanza costruita in Blender con la luce calcolata. Vuole `FONT=<cartella con bc-600-normal.ttf e bc-800-italic.ttf>`, ricavati con fontTools da `@fontsource/barlow-condensed`; `strumenti/negozio-merce.json` viene da `negozio-reparti.js` + `progressi.js`.
+- `src/negozio-stanza.js` la monta nel gioco: riflessi da una foto della stanza fatta una volta, commesso e cliente vivi (`persone.js`) che si parlano. `src/negozio-urti.js`: gli ostacoli. `negozio-casa.js`: vetri, telai, porta, lampade e tutta la facciata.
+- `src/negozio.js`: a piedi si entra dalla porta e si cammina; davanti a un pezzo compare «Guarda» e si apre il suo cartellino. Con gli sci ai piedi resta il cerchio davanti alla porta.
+- Prove: `prove/negozio-cammina.mjs` (Node: porta, 7 reparti, 5 muri), `prove/negozio.mjs <cartella> [fuori|dentro|reparto|compera|piedi]` (studio).
+- File di altri, poche righe: `src/appoggi.js` (i pezzi con `urto`/`senzaUrto` accanto a un rifugio non nascondono più i suoi muri a chi cammina), `src/lumi.js` + `src/luce.js` (`DENTRO`: lampade accese anche di giorno per chi è dentro).
+- A chi prova in partita: entrare a piedi dalla porta, girare fra gli scaffali con la camera, comprare, uscire; guardare che non nevichi dentro.
+
+### 29 dicembre, notte: arredi dell'entrata rifatti (visto nello studio, NON in partita)
+- `src/arredi-entrata.js` (nuovo): cassonetti, sbarra, lettore, garitta, lampioni, aiuola, cavalletto e tombino; `attorno-valle.js` dice solo dove stanno. `facciata-valle.js`: massi del torrente a spacco, con crepe e neve. `biglietteria.js`: le sdraio di `sdraio.js`.
+- La regia li ha visti sul foglio: 8. Resta un difetto piccolo: da 50 cm il bordo della neve sui massi è spezzettato.
+- Il negozio di sci nuovo (stanza e facciata) NON è qui: resta sul ramo `claude/spigolo-stubn-viva`.

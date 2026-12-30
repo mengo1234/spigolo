@@ -1,0 +1,62 @@
+# Vista dal posto di guida (`claude/spigolo-abitacoli`)
+
+Tasto «cambia» (G, o LB) mentre si guida: si passa dentro, su auto, gatto e motoslitta. Cede da sola a dialoghi, riprese fisse e film.
+
+## Che cosa c'è
+- **Vista** (`vista-dentro.js`): occhio dove sta la testa di chi guida, inerzia, sguardo che anticipa la curva. Viso e collo del corpo si tagliano nel loro materiale (`atleta.taglio`), l'ombra per terra resta intera.
+- **Strumenti** (`strumenti-vivi.js`): giri, velocità, ora, temperatura, spie; sul gatto anche lama e neve.
+- **Vetro** (`vetro-vivo.js`): neve che si posa, tergicristalli che la spazzano davvero, condensa ai bordi. **Specchi** (`specchietti.js`), **fari** (`fari-mezzi.js`).
+- **Mani** (`presa-volante.js`): due prese nuove, `volante` e `manopola`, aggiunte a `PRESE` senza toccare `prese.js`. La mano rotola attorno alla corona finché il polso segue l'avambraccio. Oltre 42° di volante le mani si staccano una alla volta, si aprono e riprendono. In auto e sul gatto le mani sono nude, in motoslitta coi guanti.
+- **Volante** (`volante-vero.js`): pelle, cuciture, razze coi tasti, leve. C'è solo per chi guida: 35 mila triangoli che da fuori non si disegnano. Lo stemma è una cima, non un marchio.
+- **Interni** (`abitacolo.js`, `strumenti/abitacoli.mjs`): plancia liscia con cucitura, bocchette, manopole, porte con la leva vera, grana di pelle e plastica, cielo e montanti di feltro.
+- Il traffico non paga i dettagli: in `abitacoli.json` `base` dice fin dove disegna chi non è l'auto guidata.
+- Seduta cambiata in `guida-posa.js`: in motoslitta più indietro (prima gomito a 70°, ora 104°), sul gatto schiena indietro e volante inclinato.
+
+## Prove
+- `node prove/abitacoli.mjs`: vetri, spazzole, strumenti, occhio.
+- `node prove/presa-volante.mjs`: contatto delle dita, polso e gomito su nove mezzi, dritti e girati.
+- `node strumenti/anteprima-guida.mjs uscita.png familiare 0 occhio mani sinistra`: foto senza browser (senza trame né colori veri).
+- In partita: `prove/spigolo-abitacoli.mjs`.
+
+## Interni in Blender (iniziato, non montato)
+Fabio: specchietto, schermo centrale e dettagli degli interni sono grezzi. `strumenti/interni.py` (Blender 5.3) modella otto pezzi: specchio, sensori sul vetro, schermo, bocca, clima, cambio, aletta, cielo (circa 76 mila triangoli, da alleggerire: il cambio da solo ne ha 24 mila). Non ancora guardati in foto, non ancora caricati dal gioco.
+Da fare: `src/interni-veri.js` che legge `interni.json/bin` e li monta con `materiaFine` solo nella vista da dentro; dare ai pezzi vecchi di `strumenti/abitacoli.mjs` un numero di cosa proprio, così spariscono quando ci sono quelli veri; scrivere nella cottura i punti di aggancio per modello; schermo davanti al ciglio della plancia (ora ci affonda, bordo di sotto tagliato) con una grafica più fitta; vetro dello specchio nuovo in `specchietti.js`; montanti davanti lisci (ora a facce).
+
+## Interni in Blender (montati, visti nello studio sui Mac il 29 dicembre)
+`src/interni-veri.js` monta gli otto pezzi nelle otto auto, solo mentre si guarda da dentro; quelli semplici si spengono col bit 20 di «cose». Dove vanno lo scrive la cottura (`pose` in `abitacoli.json`). Circa 75 mila triangoli in una chiamata sola.
+Schermo: cartina, radio, velocità, clima, 960×547, ristampato ogni 0,6 s. Montanti: la luce viene da una forma continua, non dai triangoli. Alette contro il cielo. Fiocchi sul vetro: strati girati e caselle vuote, niente più griglia. Specchio del pickup: era buio perché `new Vector4()` parte con w = 1.
+Lo studio gira anche sui Mac: le viste stanno in `prove/abitacoli-studio.txt` (se il file c'è, il giro fa solo quelle, 50 foto in un minuto).
+Piccoli difetti rimasti: nella compatta la manica sinistra passa un po' oltre il finestrino; chiazze di sporco sulla plancia del gatto.
+
+## Fari, schizzi, angoli dei montanti (29 dicembre)
+Fari: `LENTI` in `src/auto.js` dice dove stanno le lenti di ogni modello; parabola e lente sono calcolate nello shader, col fondo 3 cm dietro il vetro. Prima, accesi, erano rettangoli bianchi di trama.
+Schizzi di fango sulle fiancate: gocce tonde al posto dei puntini quadrati.
+Ruote in Blender (`strumenti/ruote.py`, `src/ruote-vere.js`): montate sull'auto guidata e sulle più vicine (`RUOTATE` in `src/auto.js`: Ultra 5, Alta 3, Media 1, Leggera nessuna). Il guscio nasconde le ruote dipinte quando il freno vale 2 o più. Gomma con scritte in rilievo.
+Fanali di dietro: colore dal foglio sfocato, prismi e riflettore nello shader.
+Studio: `prove/abitacoli-studio.txt` va scritto solo quando serve lo studio e tolto prima di main, altrimenti il giro `abitacoli` non prova il gioco.
+Ruote viste nello studio (otto modelli) e nel gioco sulle auto parcheggiate (suv, berlina, compatta, fuoristrada). In prima persona si spengono anche i denti di chi guida (`vista-dentro.js`): sono una maglia a parte. Da fare: ms sul PC, motoslitta e gatto da dentro in partita.
+
+## Autobus e viaggio a bordo
+- Modello da Blender: `strumenti/autobus.py` → `public/auto/autobus.*`, montato a fette da `src/autobus.js`; finché non è pronto si vede quello semplice di `mezzi-strada.js`. Misure (posti, porte, pali, guida) in `src/autobus-misure.js`: le leggono `bordo-autobus.js`, `autobus-viaggio.js` e il modello semplice, vanno cambiate insieme allo script di Blender.
+- La porta davanti deve stare tutta sul fianco dritto: prima arrivava dove il muso già curva e l'anta, girando, entrava nel montante. Ora è larga 0,90 al centro z 3,36 e l'angolo del muso è più raccolto (`LM` 0,50 in `strumenti/autobus.py`). Le ante girano verso dentro mentre il perno scorre in fuori (`muovi` in `src/autobus.js`): il bordo libero si ferma sul ciglio del gradino e non taglia il pianale.
+- `src/autobus-viaggio.js`: si sale dalla porta davanti, si cammina, ci si tiene a pali e maniglie, ci si siede (vista dagli occhi), si prenota e si scende. La fermata a richiesta vale solo dove le porte non danno su un muro o un parapetto (`largo`): se non c'è posto l'autobus va avanti fino al primo punto buono.
+- La gente è quella del tema strade (`bordo-autobus.js`). Corretto lì: chiamava `G.giornata` come funzione, ma ora è un oggetto (il piano è `G.piano`) e dava errore quando arrivava l'autobus.
+- Perché restava fermo o si incastrava, e che cosa è cambiato: (1) il sedile davanti sta a un metro dal punto che `traffico.js` usa come muso, e chi ci sedeva era un «pedone in strada» (`sagoma` in `bordo-autobus.js` toglie chi è a bordo); (2) le strisce già passate dal muso contavano ancora, e autobus e pedoni si aspettavano per sempre (`libero` in `traffico.js`); (3) chi era in coda da 5 secondi passava attraverso l'autobus fermo: ora si passa solo se ci si aspetta davvero a vicenda (`giro` in `traffico.js`); (4) chi sale o viaggia non si scansa dal giocatore (`rif.suBus` in `prossimita.js`) e dopo 2,5 secondi passa lo stesso.
+- A bordo valgono solo le offerte dell'autobus: «Chiedi scusa» copriva «Scendi».
+- Da sistemare in `a-piedi.js` (altro tema): `terreno()` con `y` vuota e pavimenti non pronti ridà `null` dove la quota è negativa (`null > -506` è vero). Qui è aggirato con `terra()`; altrove può mandare in cielo chi scende dagli sci in paese.
+- Prove: `node prove/autobus-viaggio.mjs`; in partita `prove/spigolo-autobus.mjs`; studio `prove/autobus-studio.txt` (la gente dello studio sta in `prove/autobus-gente.js`).
+- Difetti piccoli: di sera l'interno è illuminato ma le persone sedute restano scure (servirebbe una luce vera a bordo); la neve sul tetto vista da sopra ha il bordo seghettato; con quattro persone in fila la salita dura circa 40 secondi.
+
+## Carrozzerie delle auto
+- Guarnizioni e fughe continue (`src/guarnizioni.js`), portellone del pickup in tinta, sporco senza nuvolette, vaschette delle maniglie con l'orlo e lamiera spianata sotto (`spiana` in `src/auto.js`).
+- Visto nello studio su tutti i modelli, non in partita dopo le ultime maniglie. Difetto piccolo: la manica sinistra oltre il finestrino nella compatta.
+
+## Cosce che si avvitavano (29 dicembre 2026)
+- Sintomo visto in partita: a un uomo alla fermata le righe del fianco dei calzoni finivano davanti. Il disegno era giusto: era la coscia a essere girata. `Posa._punta` riparte dalla rotazione del quadro prima e camminando si accumulava una torsione, fino a 179° in due minuti, per tutta la gente a piedi.
+- Rimedio in `src/persone-ossa.js`: `piede()` rimette coscia e stinco a riposo (`_dritta`) prima di `due()`. Prova: `prove/gambe-dritte.mjs` (ora al massimo 6°). Foto: `prove/strisce-calzoni.mjs`, dopo due minuti di cammino, anche su Linux di GitHub.
+- Resta: le braccia hanno la stessa deriva (fino a 64° sul braccio), segnalata alla chat dei gesti. Pancia e profili delle corporature: alla chat dei corpi.
+
+## Passeggeri che fanno qualcosa
+- `src/passatempi-autobus.js`: chi è seduto guarda il telefono (dalla tasca alla mano e ritorno), fuori dal finestrino, chiacchiera col vicino a turno, dorme. Cambia ogni 34 s; i bambini non hanno il telefono. Stesso codice in partita e nello studio (`autobus:passeggero50+telefono`, `+finestrino`, `+parla`, `+dorme`).
+- Gli sci restano nella gerla dietro: chi sale li lascia lì, a bordo nessuno li tiene in mano.
+- La prova in partita ora disegna ogni tanto mentre l'autobus arriva: prima la foto alla fermata poteva partire coi programmi ancora da preparare.

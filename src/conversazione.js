@@ -1,5 +1,5 @@
 // I gesti registrati seguono il turno di parola esistente. La presa
-// dell'altra mano, l'orientamento del busto e il viso restano al copione.
+// dell'altra mano, il viso e gli appoggi restano al copione.
 import { GESTI } from './conversazione-registrata.js'
 const curva=t=>{t=Math.min(1,Math.max(0,t));return t*t*(3-2*t)}
 const tra=(a,b,u)=>a+(b-a)*u
@@ -67,6 +67,15 @@ export function conversazione(c,B,m,fase,tav=0){
   const f=Math.min(a.length/n-1.001,Math.max(0,v)*(a.length/n-1)),p=Math.floor(f),d=f-p
   const voce=curva(u*6)*curva((1-u)*6)
   const peso=curva(v*6)*curva((1-v)*6)
+  // Il capo guarda già il centro. Le spalle seguono dopo l'attacco
+  // della voce e tornano prima della pausa. Il bacino resta sulla panca.
+  // Non alterare la presa di chi porta il bicchiere alla bocca.
+  if(seduto && vetro<0 && m.panca && m.centro){
+    const {u:posto,v:lato,d:profondita}=m.panca
+    const verso=Math.atan2(posto*lato,profondita-.02)*180/Math.PI
+    const accompagna=curva((u-.04)/.21)*curva((1-u)/.24)
+    T[B.sy]+=Math.max(-15,Math.min(15,verso*.36))*accompagna
+  }
   for(let i=0;i<2;i++){
     if(i===vetro||seduto&&i!==mano)continue
     const s=i?-1:1,o=i?B.R:B.L

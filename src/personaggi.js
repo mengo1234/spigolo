@@ -40,5 +40,7 @@ export const PASSANTI = [
   { id: 'p5', nome: 'Jonas', pelo: { chioma: 'lunghi', seme: 1 }, veste: { sopra: 'piumino', robusto: -0.2 }, tinta: '#dfe9f5', statura: 1.02, addosso: [['testa', { cappello: 'cappellino', base: '#2c4a6e', secondo: '#e9e4d8', terzo: '#c9572a' }]], base: 'tu', pelle: [1.1, 0.96, 0.9], capelli: '#a8683a', iride: '#6c9a86', rughe: 0.1, forma: { largo: -0.02, mascella: -0.03, naso: 0.003 }, barba: { colore: '#a05c2e', lunga: 0.013 }, voce: { tono: 1.05, ritmo: 1.14, timbro: 0 } },
 ]
 for (const [id, p] of Object.entries(PERSONE)) p.id = id
+// Anche chi passa può avere una storia sua: PERSONE.p3 è Otto. Non compare negli elenchi, così nessuno lo conta fra i personaggi grandi.
+for (const p of PASSANTI) Object.defineProperty(PERSONE, p.id, { value: p })
 /** Chi gioca. Corpo e vestiti sono quelli che ha scelto: qui c'è solo come lo chiamano e come parla. Sta fuori da PERSONE perché non ha un volto da disegnare. */
 export const BOMBA = { id: 'bomba', nome: 'Bomba', tinta: '#fff3c4', voce: { tono: 0.94, ritmo: 1.1, timbro: 5 } }

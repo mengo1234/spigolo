@@ -1,0 +1,93 @@
+// Le inquadrature di un dialogo: campo e controcampo dalla stessa parte, la distanza che dipende da quello che si dice, e i tagli su chi ascolta.
+// Montaggio decide chi si guarda e da quanto vicino (solo numeri, le prove lo giocano senza schermo); inquadra() mette la camera. Lo chiama regia.js.
+//   const m = new Montaggio() · m.passo(dt, D) → { chi: nome | 'tu', piano: 'primo' | 'spalla' | 'due' | 'totale', stretto: 0..1, reazione, n }   (n cambia a ogni taglio)
+import * as THREE from 'three'
+import { pezzi } from './volto-vivo.js'
+
+const lim = (x, a, b) => Math.min(b, Math.max(a, x))
+/** Quanto pesa quello che si sta dicendo: con le cose pesanti la camera è più vicina. */
+export function peso(C, testo = '') { const U = C?.umore ?? {}, L = pezzi(testo), t = L.some((p) => p.tinta === 'triste' || p.tinta === 'rabbia') ? 0.35 : L.some((p) => p.tinta) ? 0.15 : 0; return lim(0.55 * Math.max(U.triste ?? 0, U.rabbia ?? 0) + 0.3 * (U.stupore ?? 0) + 0.12 * (U.sorriso ?? 0) + t, 0, 1) }
+
+export class Montaggio {
+  constructor() { this.D = null; this.n = 0; this.ora = { chi: 'tu', piano: 'primo', stretto: 0, reazione: false, n: 0 } }
+  /** La scaletta di una battuta: [{ da: secondi, chi, piano, stretto, reazione }]. Si decide quando comincia e poi non si tocca. */
+  scaletta(D) {
+    const r = D.riga, parla = r?.chi in D.persone ? r.chi : r?.chi ? 'tu' : null
+    if (D.scelta) return [{ da: 0, chi: D.chi, piano: this.battute % 2 ? 'spalla' : 'due', stretto: 0.2 }] // si aspetta te
+    if (!parla) return [{ da: 0, chi: D.chi, piano: 'due', stretto: 0 }]
+    this.battute = (this.battute ?? 0) + 1; const voluto = D.copione?.[D.i - 1]?.[2]?.p, testo = r.testo ?? '', dura = r.dura, C = D.persone[parla], w = peso(C, testo), L = [], prima = this.battute === 1, piano = voluto && voluto !== 'tu' ? voluto : parla !== 'tu' && this.battute % 5 === 3 && w < 0.5 ? 'spalla' : 'primo'
+    const tagli = pezzi(testo).filter((p) => p.fine).map((p) => p.b * dura) // si taglia dove finisce una frase, mai in mezzo a una parola
+    let da = 0; if (prima && !voluto && dura > 1.9) { L.push({ da: 0, chi: parla, piano: 'due', stretto: 0 }); da = tagli.find((t) => t > 1.2 && t < dura - 0.9) ?? (dura > 3 ? 1.7 : null) } // si comincia vedendo chi c'è e dove
+    if (da !== null) L.push({ da, chi: parla, piano, stretto: w })
+    // chi ascolta: nelle battute lunghe o pesanti si va a vedere che effetto fa. Non sempre, e mai due volte di fila.
+    const altro = this.ascolta(D, parla), t = tagli.find((t) => t > (da ?? 0) + 1.5 && t < dura - 0.7) ?? (dura > 5.2 && (da ?? 0) < 2 ? dura * 0.56 : null)
+    if (altro && t !== null && !voluto && (dura > 3.1 || w > 0.4) && !(this.reagito && w < 0.45 && dura < 4.5)) { const fine = Math.min(dura, t + 1.15 + 0.5 * w); L.push({ da: Math.max(0, t - 0.12), chi: altro, piano: 'primo', stretto: Math.max(0.35, w), reazione: true }); if (dura - fine > 1.3) L.push({ da: fine, chi: parla, piano: 'primo', stretto: Math.min(1, w + 0.2) }); this.reagito = true } else this.reagito = false
+    return L
+  }
+  /** Chi reagisce: quello a cui si parla. Con più persone, a turno. */
+  ascolta(D, parla) { const A = Object.keys(D.persone).filter((k) => k !== parla && D.persone[k].visibile !== false && Math.hypot(D.persone[k].x - (D.persone[parla] ?? D.tu ?? D.persone[k]).x, D.persone[k].z - (D.persone[parla] ?? D.tu ?? D.persone[k]).z) < 7); if (parla === 'tu') return A.includes(D.chi) ? D.chi : A[0] ?? null; A.push('tu'); return A[(this.battute ?? 0) % A.length] }
+  passo(dt, D) {
+    if (D !== this.D) { this.D = D; this.battute = 0; this.reagito = false; this.cambi = null }
+    if (D.cambi !== this.cambi || D.riga !== this.riga) { this.cambi = D.cambi; this.riga = D.riga; this.t = 0; this.i = -1; this.L = this.scaletta(D) }
+    this.t = D.riga ? Math.max(this.t + dt, D.riga.t ?? 0) : this.t + dt; let i = 0; while (i < this.L.length - 1 && this.t >= this.L[i + 1].da) i++
+    if (i !== this.i) { this.i = i; Object.assign(this.ora, { reazione: false }, this.L[i], { n: ++this.n }) }
+    return this.ora
+  }
+}
+
+const V = () => new THREE.Vector3(), A = V(), B = V(), P = V(), M = V(), L = V()
+const posto = (C, compagnia, mondo, v) => { const a = compagnia.attori.get(C.chi.id); return a?.pronto && a.s.gruppo.visible ? a.occhio(v) : v.set(C.x, mondo.altezza(C.x, C.z) + (C.fa === 'seduto' || C.fa === 'caduto' ? 0.9 : 1.62), C.z) }
+
+/** R: la Regia, che tiene vista, fov, lato e il tempo. Va chiamata dopo la camera del gioco. */
+export function inquadra(R, camera, D, compagnia, mondo, tu, dt) {
+  if (!D || D.finito) { if (R.fov) { R.fov = 0; R.taglioDi = 0; R.montaggio = null } return }
+  const m = (R.montaggio ??= new Montaggio()).passo(dt, D), S = m.chi === 'tu' ? null : D.persone[m.chi], C = S ?? D.persone[D.chi] ?? Object.values(D.persone)[0]; if (!C) return
+  // fa: chi si guarda. fb: chi ha davanti.
+  if (m.chi === 'tu') { tu.occhio(A); posto(C, compagnia, mondo, B) } else { posto(C, compagnia, mondo, A); const altro = D.riga && D.riga.chi !== m.chi ? D.persone[D.riga.chi] : null; if (altro) posto(altro, compagnia, mondo, B); else tu.occhio(B) }
+  const nuovo = m.n !== R.taglioDi || D !== R.di; if (D !== R.di) { R.di = D; R.lato = 1 } if (nuovo) { R.taglioDi = m.n; R.scatto = 0; R.fermoA = A.clone(); R.fermoB = B.clone() }
+  R.scatto += dt; const alto = camera.aspect < 0.8, fa = R.fermoA, fb = R.fermoB; fa.lerp(A, 1 - Math.exp(-dt * 5)); fb.lerp(B, 1 - Math.exp(-dt * 5)) // la testa si muove, l'operatore la segue con un attimo di ritardo
+  let dx = fb.x - fa.x, dz = fb.z - fa.z; const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l
+  // Campo e controcampo stanno dalla stessa parte della linea fra i due: chi guarda a destra continua a guardare a destra. Girando la coppia si gira anche il lato.
+  const verso = m.chi === 'tu' ? -1 : 1; let fov = 34; const entra = 1 - Math.exp(-R.scatto * (0.10 + 0.14 * m.stretto))
+  const prova = (lato, u, v, q0 = 1) => {
+    const s = lato * verso, sx = -dz * s, sz = dx * s
+    if (m.piano === 'spalla') { const d = alto ? 3 : 2.5, w = alto ? 1.75 : 1.2 * (1 + 0.6 * lim((fb.y - fa.y - 0.25) / 0.45, 0, 1)) /* chi è seduto sta più in basso: la linea passerebbe dalle mani di chi ha davanti, ci si sposta di lato */; P.set(fb.x + dx * d + sx * w, fb.y + 0.24, fb.z + dz * d + sz * w); M.set(fa.x + sx * (alto ? 0.05 : 0.2), fa.y - (alto ? 0.72 : 0.36), fa.z + sz * (alto ? 0.05 : 0.2)); fov = (alto ? 42 : 30) - 1.5 * entra }
+    else if (m.piano === 'due' || m.piano === 'totale') { const mx = (fa.x + fb.x) / 2, mz = (fa.z + fb.z) / 2, largo = m.piano === 'totale', d = (largo ? 6.4 : 4.7) * (alto ? 1.32 : 1) * Math.max(1, l / 2.6) - 0.3 * entra, k = alto ? 0.5 : u < 0.5 ? 0.97 : 0.86, q = Math.sqrt(1 - k * k); P.set(mx + (sx * k + dx * q) * d, Math.max(fa.y, fb.y) + (largo ? 0.5 : 0.12), mz + (sz * k + dz * q) * d); M.set(mx, (fa.y + fb.y) / 2 - (alto ? 0.62 : 0.4), mz); fov = alto ? 46 : 34 }
+    else { // da mezza figura a primo piano, secondo quello che si dice; poi si avvicina piano
+      const d = ((alto ? 4.6 : 3.1) - (alto ? 1.6 : 1.15) * m.stretto) * (1 - 0.10 * entra) * q0; P.set(fa.x + (dx * u + sx * v) * d, fa.y - 0.02, fa.z + (dz * u + sz * v) * d); M.set(fa.x + dx * (alto ? 0 : 0.10) * d, fa.y - (alto ? 0.135 : 0.105) * d, fa.z + dz * (alto ? 0 : 0.10) * d); fov = 34 }
+  }
+  // Il posto si sceglie al taglio e poi non cambia: quello con meno roba davanti. Muri, alberi e pali contano più di tutto, poi una faccia coperta, poi una schiena che ruba il quadro; scavalcare la linea costa un poco.
+  if (nuovo) {
+    const a = alto ? 0.8 : 0.66, escluso = m.chi === 'tu' ? null : C.chi.id, altro = m.piano === 'due' || m.piano === 'totale' ? C.chi.id : null, io = m.chi === 'tu' || m.piano !== 'primo' ? null : tu.occhio(new THREE.Vector3()), chiE = m.chi === 'tu' ? tu : compagnia.attori.get(C.chi.id), F = m.piano === 'primo' ? chiE?.fronte?.(new THREE.Vector3()) : null, G = F ? chiE.petto?.(new THREE.Vector3()) ?? F : null; let meglio = 1e9
+    for (const [s, costa] of [[1, 0], [-1, 0.14]]) for (const [i, u] of (m.piano === 'primo' ? [a, 0.88, 0.4, 0.98, 0.15, -0.2, -0.55, -0.85] : [a, 0.88, 0.4, 0.98, 0.15]).entries()) for (const q0 of m.piano === 'primo' ? [1, 0.72] : [1]) {
+      prova(R.lato * s, u, Math.sqrt(1 - u * u), q0); const x = costa + 0.03 * i + (q0 < 1 ? 0.05 : 0) + (occupato(mondo, P, M) ? 20 : 0) + ingombro(compagnia, escluso, altro, io, fa, fov, camera.aspect, D.evita?.()) + (F ? 0.6 * diSpalle(F, fa) + diSpalle(G, fa) : 0); if (x < meglio) { meglio = x; R.angolo = [s, u, q0] }
+    }
+    R.lato *= R.angolo[0]
+  }
+  prova(R.lato, R.angolo[1], Math.sqrt(1 - R.angolo[1] ** 2), R.angolo[2])
+  const h = mondo.altezza(P.x, P.z) + 0.42; if (P.y < h) P.y = h
+  const t = R.t; P.x += Math.sin(t * 0.9) * 0.006; P.y += Math.sin(t * 1.3 + 1) * 0.005 // a mano, appena
+  R.vista ??= { position: new THREE.Vector3() }; R.vista.position.copy(P); camera.position.copy(P); camera.up.set(0, 1, 0); camera.lookAt(M); R.fov = fov; if (Math.abs(camera.fov - fov) > 0.01) { camera.fov = fov; camera.updateProjectionMatrix() } camera.updateMatrixWorld()
+}
+export function occupato(mondo, p, m) {
+  const dx = m.x - p.x, dz = m.z - p.z, l2 = dx * dx + dz * dz || 1
+  for (const q of mondo.segni?.qui ?? []) { const k = ((q.x - p.x) * dx + (q.z - p.z) * dz) / l2; if (k > -0.15 && k < 0.92 && Math.hypot(p.x + dx * k - q.x, p.z + dz * k - q.z) < 0.24) return true } // le paline della pista
+  for (let k = 0; k <= 1; k += 0.34) { L.lerpVectors(p, m, k * 0.75); if (mondo.urto(L.x, L.z)) return true } return false
+}
+/** Dove è girato il petto di uno sciatore (sciatore.js), nel mondo. La testa si gira un attimo, il petto resta: la camera si sceglie su tutti e due. */
+export function pettoDi(s, v) { const a = s.punti?.assS; if (!a) return null; s.gruppo.updateWorldMatrix(true, false); return v.set(a.z, 0, -a.x).transformDirection(s.gruppo.matrixWorld) }
+/** Una faccia si guarda da davanti o di tre quarti: di profilo costa un po', di nuca tanto quanto averla coperta. */
+function diSpalle(F, faccia) { const x = P.x - faccia.x, z = P.z - faccia.z, k = (F.x * x + F.z * z) / ((Math.hypot(x, z) * Math.hypot(F.x, F.z)) || 1); return k > 0.75 ? 0 : 1.1 * (0.75 - k) + (k < 0 ? 2 : 0) }
+const O = V()
+/** Quanto quadro si prende la gente che sta fra l'obiettivo e chi si guarda: 0 niente, 1 tutto; molto di più se copre la faccia. io: gli occhi di chi gioca, o null se è lui il soggetto. */
+function ingombro(compagnia, chi, altro, io, faccia, fov, aspect, evita = []) {
+  const dx = faccia.x - P.x, dz = faccia.z - P.z, l = Math.hypot(dx, dz) || 1, mx = M.x - P.x, mz = M.z - P.z, ml = Math.hypot(mx, mz) || 1, meta = Math.atan(Math.tan(fov * Math.PI / 360) * aspect), viso = Math.atan2(mx * dz - mz * dx, mx * dx + mz * dz)
+  const uno = (q, largo) => {
+    const x = q.x - P.x, z = q.z - P.z, d = Math.hypot(x, z); if (d < largo + 0.12) return 5; if (d > l - 0.1 || x * mx + z * mz <= 0) return 0 // dietro l'obiettivo o dietro chi si guarda
+    const c = Math.atan2(mx * z - mz * x, mx * x + mz * z), w = Math.asin(Math.min(1, largo / d)); return Math.max(0, Math.min(meta, c + w) - Math.max(-meta, c - w)) / (2 * meta) + (Math.abs(c - viso) < w + 0.1 / l ? 3 : 0)
+  }
+  let s = io ? uno(io, 0.4) : 0; for (const a of compagnia.attori.values()) if (a.pronto && a.s.gruppo.visible && a.chi.id !== chi && a.chi.id !== altro) s += uno(a.occhio(O), 0.4)
+  for (const q of evita) s += uno(q, 0.4) // chi parla ma non è della compagnia: i due agenti di un fermo
+  for (const b of compagnia.piantati ?? []) if (b.visible) s += 0.6 * uno(b.position, 0.05) // i bastoni piantati nella neve
+  return s
+}

@@ -94,6 +94,7 @@ export class Schlager {
   /** Da chiamare a ogni quadro. forza 0–1 (quanto si sente), taglio in Hz, lato −1..1. Se smetti di chiamarlo, sfuma da sola. */
   suona(forza, taglio, lato) {
     const c = this.c; if (!c || c.state !== 'running') return
+    if (this.sotto) { forza *= 1 - 0.92 * this.sotto; taglio = Math.min(taglio, 9000 - 8400 * this.sotto) } // c'è una radio accesa più vicina (src/radio.js)
     const t = c.currentTime, v = this.volume.gain
     v.cancelScheduledValues(t); v.setTargetAtTime(forza * 0.55, t, 0.12); v.setTargetAtTime(0, t + 0.6, 0.08)
     this.lontano.frequency.setTargetAtTime(taglio, t, 0.15)

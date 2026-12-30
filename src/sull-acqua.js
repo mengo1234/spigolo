@@ -9,6 +9,8 @@ import { limita } from './corpo.js'
 import { spigoloDa, chinato, raccoltoDa } from './fisica.js'
 import { attrito, frenando, leggiFreno } from './frenata.js'
 import { Gelo } from './gelo.js'
+import { regge, spessoreLago } from './lago-ghiaccio.js'
+import { LagoVita } from './lago-vita.js'
 import { perLivello } from './qualita.js'
 import { Gocce, Scia } from './schizzi-lago.js'
 import { vivo } from './vivo.js'
@@ -49,7 +51,9 @@ export class Lago {
   dentro(x, z) { return this.peso.dentro(x, z) }
   buco(x, z) { return this.peso.buchi.some((b) => Math.hypot(b.x - x, b.z - z) < b.r * 0.85) }
   /** Qui il ghiaccio non c'è o non regge `massa` kg. */
-  aperta(x, z, massa = PERSONA) { const D = this.dentro(x, z); return D > 0 && (!this.peso.regge(D, massa) || this.buco(x, z)) }
+  aperta(x, z, massa = PERSONA) { const D = this.dentro(x, z); return D > 0 && (regge(spessoreLago(x, z, D)) < massa || this.buco(x, z)) }
+  /** Metri di ghiaccio sotto i piedi (0 fuori dal lago, nei buchi e sull'acqua aperta). */
+  spesso(x, z) { const D = this.dentro(x, z); return D > 0 && !this.buco(x, z) ? spessoreLago(x, z, D) : 0 }
   /** Il ghiaccio copre anche l'orlo dove il terreno resta sotto l'acqua. */
   quota(x, z, h) { const P = this.M.paesaggio; if (!P?.centro || h > P.livello || Math.abs(x - P.centro[0]) > 100 || Math.abs(z - P.centro[1]) > 80) return h; return this.riva(x, z) < 1.6 ? P.livello + 0.02 : h }
   /** L'urto finto con cui il mondo tiene tutti fuori dal lago (massi.js): chi può entrarci lo salta. */
@@ -82,7 +86,7 @@ export class Lago {
       d.v = Math.max(0, d.v - (g * 0.018 + aria + 0.35 * attrito(d, 1)) * dt); d.spingi(m, dt, 0.6)
       if (!frenando(d)) { if (esce > 0.1 && d.v < 2.6) d.v = Math.min(2.6, d.v + 1.6 * dt); else if (d.v < 1.2) d.rotta += giro(Math.atan2(ux, -uz) - d.rotta) * Math.min(1, dt * 1.1) } // fermi sul ghiaccio ci si gira piano verso riva e si spinge coi bastoni
     }
-    this.avanti(d, dt); return true
+    const x0 = d.x, z0 = d.z; this.avanti(d, dt); this.vita?.fermaSci(d, x0, z0); return true
   }
   /** Sul ghiaccio e sull'acqua la lamina non morde: si gira poco e largo. */
   verso(d, m, dt, quanto) {
@@ -113,9 +117,9 @@ export class Lago {
   // ───────── In acqua
   /** Si finisce a mollo: gli attrezzi si staccano, da qui si nuota. `da`: planata, bordo, caduta, piedi, mezzo. */
   tuffa(d, { v = 0, da = 'piedi', giu = 0 } = {}) {
-    const P = this.M.pedone, D = this.dentro(d.x, d.z); if (!P) return false
+    const P = this.M.pedone; if (!P) return false
     const a = d.corsa ?? d.rotta, conSci = !d.piedi && !P.dentro, rotta = a, I = this.peso.G.S?.R?.extra?.inGiro; this.su = false; d.plana = null; this.s.z = 0; d.caduta = null; d.trick = null; d.aria = 0; d.corsa = undefined
-    if (D < 9.8 && !this.buco(d.x, d.z) && da !== 'mezzo') { this.peso.buco(d.x, d.z, 1.1); if (da === 'piedi') this.peso.G.A?.avviso?.('Il ghiaccio ha ceduto!', 'occhio', 1700) }
+    if (this.spesso(d.x, d.z) > 0.03 && da !== 'mezzo') { this.peso.buco(d.x, d.z, 1.1); if (da === 'piedi') this.peso.G.A?.avviso?.('Il ghiaccio ha ceduto!', 'occhio', 1700) }
     if (conSci) { if (I) { I.fase = I.mano = null; I.G.stacco = null } this.attrezzi(d, I) } else if (I?.mano) I.posa?.(1)
     const yaw = P.attivo ? P.yaw : rotta; if (!P.attivo) { P.ultimo = null; P.scendi(rotta) } P.yaw = yaw; P.scena ??= I?.scena; if (this.peso.G.giro) this.peso.G.giro.riposo = 2
     P.tuffa(this, { vx: Math.sin(a) * v, vz: -Math.cos(a) * v, giu: Math.max(giu, 0.8 + v * 0.18) }); this.gelo.bagna(0.7)
@@ -142,6 +146,6 @@ export class Lago {
     const F = this.galleggia; if (F) { F.t += dt; const u = limita(F.t / F.dura, 0, 1), k = u * u * (3 - 2 * u), x = F.da[0] + (F.a[0] - F.da[0]) * k, z = F.da[1] + (F.a[1] - F.da[1]) * k; F.G.position.set(x, 0.025 * Math.sin(F.t * 1.7), z); F.G.rotation.y = 0.5 * Math.sin(F.t * 0.35); if (u >= 1 || this.dentro(x, z) <= 0.5 || Math.hypot(d.x - F.a[0], d.z - F.a[1]) < 6 || !F.I.esiste(F.q)) this.approda() }
     this.acqua?.passo(dt); this.ondaDa = (this.ondaDa ?? 9) + dt; for (const o of this.M.paesaggio?.onde ?? []) o.z = Math.min(99, o.z + dt); if (this.nastro) { if (!this.nastro.fresco) this.nastro.passo(dt, 0, 0, 0, 0); this.nastro.fresco = false }
     if (this.su && (d.piedi || d.mezzo || this.dentro(d.x, d.z) <= 0)) { this.su = false; d.plana = null; this.s.z = 0 } // portati altrove dalla cartina
-    this.gelo.passo(dt, d, S)
+    this.gelo.passo(dt, d, S); if (this.vale && this.M.persone) (this.vita ??= new LagoVita(this)).passo(dt, d, S, A) // chi ci pattina, ci gioca, e il ghiaccio che parla
   }
 }

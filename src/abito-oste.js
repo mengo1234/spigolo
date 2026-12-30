@@ -275,10 +275,19 @@ function* uomo(p, st, Z) {
 
 /** I guardaroba, uno per chi serve: stesso ordine di CHI in oste.js. */
 export const ABITI = [
+  { camicia: '#e6dfd0', grembiule: '#6b1d22', fiocco: -0.7, seme: 2 },
   { corpo: '#1f4a37', pettorina: '#7a1c22', filo: '#8e1f2c', grembiule: '#e4d9c0', righe: '#8e1f2c', fiocco: 0.62, collo: 'nastro', seme: 1 },
-  { camicia: '#dcd5c6', grembiule: '#1e3a66', fiocco: -0.7, seme: 2 },
+  { camicia: '#a9ad8c', bretelle: '#4a2c18', traversa: true, seme: 4 },
+  { corpo: '#a8394a', pettorina: '#f0e4d6', filo: '#f0dfc0', grembiule: '#f4ece0', righe: '#c2475a', fiocco: 0.6, collo: 'catenina', scollo: 1.39, corpetto: 1.342, manica: 0.19, seme: 6 },
+  { camicia: '#efe9dc', grembiule: '#a8621c', fiocco: 0.7, seme: 7 },
   { corpo: '#1d3557', pettorina: '#d8cfb8', filo: '#b9c6d6', grembiule: '#7d2f2a', righe: '#ecdcc0', fiocco: -0.62, collo: 'catenina', panno: 'velluto', scollo: 1.39, corpetto: 1.342, manica: 0.2, seme: 3 },
-  { camicia: '#cfd6dc', bretelle: '#4a2c18', traversa: true, seme: 4 },
+  { corpo: '#5f7488', pettorina: '#eef0f2', filo: '#e6ebf0', grembiule: '#e9edf0', righe: '#5f7488', fiocco: -0.6, collo: 'nastro', manica: 0.17, seme: 8 },
+  { corpo: '#46305e', pettorina: '#e2d6c4', filo: '#d9b25a', grembiule: '#c9a25a', righe: '#46305e', fiocco: 0.62, collo: 'catenina', panno: 'velluto', scollo: 1.385, corpetto: 1.338, manica: 0.18, seme: 9 },
+  { camicia: '#8c3630', bretelle: '#1f1a17', seme: 10 },
+  { camicia: '#2b3038', grembiule: '#7c4c2c', fiocco: -0.65, seme: 11 },
+  { camicia: '#d9cfb6', bretelle: '#2c4a34', traversa: true, seme: 12 },
+  { camicia: '#ddd6c8', grembiule: '#a3242a', righe: '#f0ebe0', fiocco: 0.7, seme: 13 },
+  { corpo: '#33472c', pettorina: '#b9a27a', filo: '#c9a86a', grembiule: '#8a6a45', righe: '#e0cfa6', fiocco: -0.62, collo: 'nastro', manica: 0.2, seme: 14 },
   { corpo: '#5a1a2c', pettorina: '#2a2226', filo: '#d8b25a', grembiule: '#4f6b57', righe: '#d8cfae', fiocco: 0.6, collo: 'catenina', scollo: 1.385, corpetto: 1.338, manica: 0.16, seme: 5 },
 ]
 
@@ -292,7 +301,7 @@ export class Abito {
   /** La persona è nata: da vicino il vestito è questo. Del vecchio resta la gonna, e la pelle non porta i laccetti del costume da bagno. */
   indossa(p) {
     this.p = p; for (const m of [this.mesh.material, this.mesh.customDepthMaterial]) m.userData.riga.value = p.riga
-    if (p.spec.donna) { for (const c of p.spec.capi) { if (c.n === 'dirndl') c.taglia = 1.018; if (c.n === 'busto') c.sfila = 1.3 } for (let k = 0; k < 2; k++) tingi(p.riga, POSTO.costume + k, 0, 0); const g = parseInt((this.st.gonna ?? this.st.corpo).slice(1), 16); for (let k = 0; k < 3; k++) tingi(p.riga, POSTO.sopra + k, g, 0.85) } else { for (const c of p.spec.capi) if (c.n === 'maglione') c.da = 1; tingi(p.riga, POSTO.sopra + 3, 0, 0) }
+    if (p.spec.donna) { for (const c of p.spec.capi) { if (c.n === 'dirndl') c.taglia = 1.018; if (c.n === 'busto') c.sfila = 1.3 } for (let k = 0; k < 2; k++) tingi(p.riga, POSTO.costume + k, 0, 0); const g = parseInt((this.st.gonna ?? this.st.corpo).slice(1), 16); for (let k = 0; k < 3; k++) tingi(p.riga, POSTO.sopra + k, g, 0.85) } else { tingi(p.riga, POSTO.sopra + 3, 0, 0) }
   }
   /** Una volta per quadro: segue la persona a ogni distanza, non solo la maglia da vicino. Sotto non c'è altro vestito: senza, da qualche metro si vedeva il corpo nudo. */
   passo() { const P = this.p, m = this.mesh, G = P?.gruppo?.G; if (!G || !m) return; if (m.parent !== G) G.add(m); m.visible = P.davanti && P.riga >= 0 }

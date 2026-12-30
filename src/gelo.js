@@ -33,12 +33,12 @@ export class Gelo {
     const che = this.brina > 0.25 ? 'brina' : this.attivo ? this.detto : 'passato'; if (che !== this.detto) { this.detto = che; vivo.manda('gelo', { che, quanto: this.brina }) }
     const sc = S?.R?.extra?.inGiro?.scena; if (sc && !d.mezzo) this.addosso(sc, d, dt)
     if (d.piedi && !N) d.piedi.corto = Math.max(d.piedi.corto ?? 0, 0.2 * this.freddo) // il respiro corto: la nuvoletta e il petto li fa già chi cammina (fiato.js)
-    if (d.vesti && d.vesti !== this.mia) { const prima = d.vesti; this.mia = d.vesti = (p) => { prima(p); this.posa(p, d) } }
+    if (d.vesti && d.vesti.gelo !== this) { const prima = d.vesti; d.vesti = Object.assign((p) => { prima(p); this.posa(p, d) }, prima, { gelo: this }) } // i segni degli altri si copiano: se no freddo e montagna-mani.js si avvolgono a vicenda a ogni quadro, e in una bufera il gioco si rompe
   }
   /** Sulla stoffa: la brina è la stessa neve di neve-addosso.js, il bagnato scurisce le tinte della tuta e gocciola. */
   addosso(sc, d, dt) {
     const tu = sc.tu, N = tu.neve, b = this.brina, q = liscio(0, 0.4, b); if (N && b > 0.02) { // si vede presto e dappertutto: anche giacca, maniche e guanti, non solo i pantaloni
-      for (let i = 0; i < 4; i++) { N.busto[i] = Math.max(N.busto[i], 0.42 * q); N.cosce[i] = Math.max(N.cosce[i], 0.42 * q) } N.gambe = Math.max(N.gambe, 0.5 * q); N.alta = Math.max(N.alta, 0.95 * Math.min(1, b * 3)); N.testa = Math.max(N.testa, 0.4 * q); N.mani = Math.max(N.mani, 0.5 * q) } if (N) N.bagnato = Math.max(N.bagnato, this.bagno)
+      N.testa = Math.max(N.testa, 0.3 * q); N.mani = Math.max(N.mani, 0.3 * q) } if (N) N.brina = q /* sulla stoffa è un velo suo (atleta.js), non grumi di neve: sfuma, non fa macchie */; if (N) N.bagnato = Math.max(N.bagnato, this.bagno)
     if (N && this.sua !== N) { this.sua = N; const passo = N.passo; N.passo = (...o) => { const r = passo.apply(N, o); if (this.brina > 0.02 && N.persa < 0.004) N.persa = 0; return r } } // la brina è incollata: non cade a grumi come la neve, se non cadendo o scrollandosi
     this.colora(this.bagno, sc); const sp = this.L.gocce; this.gocce += dt * 26 * liscio(0.12, 0.8, this.bagno) * (this.L.nuoto ? 0 : 1)
     for (; this.gocce > 1; this.gocce--) { const q = V.set(caso(-0.24, 0.24), caso(0.35, 1.3), caso(-0.16, 0.16)); tu.gruppo.localToWorld(q); sp.goccia(q.x, q.y, q.z, 0, -0.4, 0, caso(0.004, 0.008), (d.y ?? q.y - 1) - 0.02) }

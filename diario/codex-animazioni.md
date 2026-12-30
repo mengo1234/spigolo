@@ -1,6 +1,6 @@
 # Spigolo · Animazioni
 
-34 valutazioni su 258 controlli, incluse pose di raccordo e varianti. Il trattino indica una verifica ancora da fare. Si valuta da 1 a 10 dopo avere rivisto la sequenza. Controllare appoggi, peso, sguardi, presa, contatto e passaggi fra gesti.
+34 valutazioni su 260 controlli, incluse pose di raccordo e varianti. Il trattino indica una verifica ancora da fare. Si valuta da 1 a 10 dopo avere rivisto la sequenza. Controllare appoggi, peso, sguardi, presa, contatto e passaggi fra gesti.
 
 Riprese dei personaggi con `prove/gesti-npc.mjs`, scene complete con `prove/cine.mjs`. Rigenerare con `node strumenti/censimento-animazioni.mjs`.
 
@@ -186,6 +186,8 @@ Riprese dei personaggi con `prove/gesti-npc.mjs`, scene complete con `prove/cine
 | miraSci | — | — | Da riprendere |
 | guida | — | — | Da riprendere |
 | passeggero | — | — | Da riprendere |
+| indicaS | — | — | Da riprendere |
+| indicaD | — | — | Da riprendere |
 
 ## Giocatore
 

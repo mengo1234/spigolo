@@ -42,9 +42,21 @@ export class Sballo {
 export function scegliVisione(V, q, fatte = [], caso = Math.random) {
   const L = V.map((v) => [v, Math.max(0, v.dove(q)) * (v.peso ?? 1) * (fatte.at(-1) === v.id ? 0 : fatte.includes(v.id) ? 0.25 : 1)]).filter((e) => e[1] > 0); let s = L.reduce((a, e) => a + e[1], 0) * caso(); for (const [v, p] of L) if ((s -= p) <= 0) return v; return L.at(-1)?.[0] ?? null
 }
-/** Dove metterla: di lato alla tua strada, mai davanti agli sci. Torna { x, z, lato }. avanti e largo in metri. */
-export function dovePosarla({ x, z, rotta, v }, { avanti = 14, largo = 5.5 } = {}, caso = Math.random) {
-  const lato = caso() < 0.5 ? -1 : 1, a = avanti + v * 1.6, l = lato * (largo + 2.5 * caso()), s = Math.sin(rotta), c = -Math.cos(rotta); return { x: x + s * a - c * l, z: z + c * a + s * l, lato }
+/** Dove cade un punto nell'inquadratura: [x, y] fra −1 e 1 se si vede, e la distanza. cam: { x, y, z, dir: [x, y, z], fov, aspect } */
+export function proietta(cam, x, y, z) {
+  const [fx, fy, fz] = cam.dir, h = Math.hypot(fx, fz) || 1e-6, rx = -fz / h, rz = fx / h, ux = -rz * fy, uy = h, uz = rx * fy, a = x - cam.x, b = y - cam.y, c = z - cam.z, d = a * fx + b * fy + c * fz, T = Math.tan(cam.fov * Math.PI / 360)
+  return d < 0.2 ? [9, 9, d] : [(a * rx + c * rz) / (d * T * cam.aspect), (a * ux + b * uy + c * uz) / (d * T), d]
+}
+/** Dove metterla: dentro quello che la camera di gioco sta inquadrando, di lato alla tua strada e mai davanti agli sci. v: { spazio, avanti, raggio, alto }; altezza(x, z); libero(x, z): né muri né alberi.
+    Torna { x, z, lato, av, la, su } (av, la, su: rispetto a chi scia e alla sua neve) o null se da qui non si vedrebbe. */
+export function posaInVista(cam, tu, v, { altezza, libero = () => true }, caso = Math.random, prove = 14) {
+  const h = Math.hypot(cam.dir[0], cam.dir[2]); if (h < 0.3) return null; const fx = cam.dir[0] / h, fz = cam.dir[2] / h, T = Math.tan(cam.fov * Math.PI / 360), X = T * cam.aspect, dietro = (tu.x - cam.x) * fx + (tu.z - cam.z) * fz, mia = altezza(tu.x, tu.z), cielo = v.spazio === 'cielo', s = Math.sin(tu.rotta), c = -Math.cos(tu.rotta); if (dietro < 0.5) return null
+  for (let i = 0; i < prove; i++) {
+    const lato = (i + (caso() < 0.5 ? 1 : 0)) % 2 ? 1 : -1, minimo = v.raggio + (cielo ? 0 : 1), D = Math.max(dietro + v.avanti + (v.spazio === 'terra' ? tu.v * 2.3 : 0), minimo / (0.6 * X)) * (1 + 0.25 * caso()), l = lato * Math.max(minimo, Math.min(cielo ? 1e9 : v.largo ?? 1e9, (0.34 + 0.22 * caso()) * D * X)), x = cam.x + fx * D - fz * l, z = cam.z + fz * D + fx * l, terra = altezza(x, z)
+    const y = cielo ? Math.max(terra + v.raggio * 0.6 + 1, cam.y + D * Math.tan(Math.atan2(cam.dir[1], h) + Math.atan((0.34 + 0.16 * caso()) * T))) : terra + 0.7, [px, py, d] = proietta(cam, x, y, z); if (Math.abs(px) > 0.72 || py > 0.72 || py < -0.78) continue
+    let vede = cielo || libero(x, z); for (let k = 1; vede && k < 16; k++) { const u = k / 16.5, a = cam.x + (x - cam.x) * u, b = cam.z + (z - cam.z) * u; if (altezza(a, b) > cam.y + (y - cam.y) * u || u * d < 45 && !cielo && !libero(a, b)) vede = false } if (!vede) continue
+    const a = x - tu.x, b = z - tu.z; return { x, z, lato, av: a * s + b * c, la: -a * c + b * s, su: y - mia }
+  } return null
 }
 /** Se ti viene addosso si scioglie prima: non deve mai sembrare un ostacolo. 0 = sparita, 1 = piena. */
 export const svanisce = (d, r = 1.2) => liscio(r + 1.1, r + 3.2, d)

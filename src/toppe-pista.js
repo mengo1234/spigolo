@@ -1,9 +1,11 @@
+import { tascheLeggere } from './abiti-npc-tasche.js'
 // Sviluppo della gamba nell'atlante a 256 px. La griglia parte dalla
 // rotula e torna lì. Dai 2 ai 254 px ci sono esattamente 360 gradi.
 // Specchiando il secondo pantalone la zip sta sempre sul fianco esterno.
 export const lungoGamba = (i,j,lati) => i ? (lati-j)/lati : j/lati
 
 export function toppePista(x) {
+  tascheLeggere(x)
   const traccia = (p,c,w) => {
     x.strokeStyle = c
     x.lineWidth = w

@@ -2,6 +2,7 @@
 // lasciano passare, attraversano guardando a monte; arrivati leggono il menu, si sfilano i guanti, si siedono, chiacchierano, e dopo un po' scendono. Mai sugli sci.
 // Le strade e i posti li trova sentieri.js; corpi, livelli, paura e cadute sono di persone.js, i fumetti di parlata.js. Qui c'è il copione: `passa` pensa per le comitive
 // a ogni fotogramma, `recita` muove una persona. Sul sentiero ognuno è (s, l): metri dalla valle e di lato, così dalla traccia controllata non si esce mai.
+import { suiSentieri } from './orari.js'
 import * as THREE from 'three'
 import { Sentiero, murato } from './sentieri.js'
 import { AZIONI, B, vaga } from './movimenti.js'
@@ -85,7 +86,7 @@ export class GenteSentieri {
   // ───────── Le persone
   prepara(p) {
     const { com, k, dati } = p.d, bimbo = /^bambin/.test(p.d.tipo), u = (p.u = { com, k, bimbo, bastoni: dati.bastoni !== undefined, passo: dati.passo * (0.95 + 0.1 * ((p.seme * 13) % 10) / 10), dir: 1, s: 0, l: 0, v: 0, dove: 'via', stanco: 0.35 * Math.random(), f: 0, ferma: null, riparte: 0, fuori: true, stile: dati.bastoni !== undefined ? 'libere' : ['spallacci', 'cosce', 'tasche', 'cosce'][dati.zaino !== undefined ? 0 : 1 + p.seme % 3], posa: POSA[p.seme % 3], vispo: bimbo ? fra(3, 9) : 1e9 }); com.membri.push(p)
-    const vecchio = /^nonn/.test(p.d.tipo); u.voce = { g: new THREE.Object3D(), x: 0, z: 0, i: `a piedi ${com.n}.${k}`, vivo: true, bimbo, tipo: vecchio ? 'testardo' : undefined, gruppo: com.lingua ? { lingua: com.lingua } : com.chi === 'f' && !vecchio ? { tipo: 'famiglia' } : {} }; this.mondo.scena.add(u.voce.g); return u
+    const vecchio = /^nonn/.test(p.d.tipo); u.voce = { g: new THREE.Object3D(), x: 0, z: 0, i: `a piedi ${com.n}.${k}`, vivo: true, bimbo, persona: p, tipo: vecchio ? 'testardo' : undefined, gruppo: com.lingua ? { lingua: com.lingua } : com.chi === 'f' && !vecchio ? { tipo: 'famiglia' } : {} }; this.mondo.scena.add(u.voce.g); return u
   }
   get presenti() { return this.gruppo.gente.filter((p) => p.u && p.rif.stato === 'festa' && !p.u.fuori) }
   mondoDi(p) { return [p.corpo.x + this.ox, p.corpo.z + this.oz] }
@@ -129,11 +130,14 @@ export class GenteSentieri {
     for (const com of this.comitive) this.pensaPer(com, dt)
     if (this.t > (this.incontro ?? 0)) { this.incontro = this.t + 0.2; this.incontri() }
   }
+  /** A quest'ora e con questo tempo quella comitiva è in giro? (orari.js) Chi è già per strada finisce il suo giro. */
+  tocca(com) { const C = this.mondo.cielo, L = this.comitive; return (L.indexOf(com) + 0.5) / L.length < suiSentieri(C?.h ?? 11, C?.nome) }
   tuSu = { s: 0, l: 0, v: 0, dir: 1 }
   pensaPer(com, dt) {
     const V = this.sent.via, L = com.membri; com.t += dt
+    if (com.fase === 'nuova' && !this.tocca(com)) { com.fase = 'fuori'; com.t = 0; com.torna = fra(5, 60); com.entra = false; return }
     if (com.fase === 'nuova') { const [f, k] = INIZIO[com.n % INIZIO.length]; com.t = 0; com.fase = f; com.dir = f === 'scende' ? -1 : 1; if (f === 'rifugio') { com.fino = fra(25, 90); L.forEach((p) => this.appareAlRifugio(p)) } else { com.entra = true; com.entrata = true; L.forEach((p, i) => this.suVia(p, V.lunga * k - com.dir * i * 0.95, (i % 2 ? 0.15 : -0.6) * com.dir, com.dir)) } return }
-    if (com.fase === 'fuori') { if (com.t > com.torna) { com.fase = 'sale'; com.dir = 1; com.entra = true; com.entrata = false; com.t = 0; com.foto = com.panorama = false; com.visti.clear(); com.sosta = com.passa = null; for (const p of L) Object.assign(p.u, { ferma: null, stanco: 0.1, attende: false, dir: 1, dove: 'via', dentro: undefined }) } return }
+    if (com.fase === 'fuori') { if (com.t > com.torna && this.tocca(com)) { com.fase = 'sale'; com.dir = 1; com.entra = true; com.entrata = false; com.t = 0; com.foto = com.panorama = false; com.visti.clear(); com.sosta = com.passa = null; for (const p of L) Object.assign(p.u, { ferma: null, stanco: 0.1, attende: false, dir: 1, dove: 'via', dentro: undefined }) } return }
     const qui = L.filter((p) => p.rif.stato === 'festa' && !p.u.fuori), via = qui.filter((p) => p.u.dove === 'via'), guai = L.find((p) => p.rif.stato !== 'festa' && !p.u.fuori)
     if (com.fase === 'sale' && qui.some((p) => p.u.dove === 'casa')) { com.fase = 'rifugio'; com.t = 0; com.fino = fra(70, 170); com.giro = null; if (qui.length) this.parla(uno(qui), 'sentieroArrivo', 1) }
     if (com.fase === 'rifugio' && (via.some((p) => p.u.dir > 0) || guai)) com.t = min(com.t, com.fino - 30) // si conta da quando ci sono tutti
@@ -258,7 +262,7 @@ export class GenteSentieri {
     let ok = null; for (const [s, l] of [[s1, l1], [s1, u.l], [u.s, l1]]) { V.a(s, l, QUI); if (this.sta(p, QUI.x, QUI.z)) { ok = [s, l]; break } }
     if (!ok) { ok = [u.s, u.l]; u.v = 0; V.a(u.s, u.l, QUI) } u.bloccato = vorrei > 0.1 && u.v < 0.08 ? (u.bloccato ?? 0) + dt : 0; if (u.bloccato > 1.8) this.permesso(p, dir)
     let X = QUI.x - this.ox, Z = QUI.z - this.oz; const mosso = hypot(X - c.x, Z - c.z), limite = max(0.02, 2.2 * dt), k = mosso > limite ? limite / mosso : 1, fuori = k < 1; if (mosso > 1e-4 && !this.sta(p, c.x + this.ox + (X - c.x) * k, c.z + this.oz + (Z - c.z) * k)) { X = c.x; Z = c.z } else if (!fuori) [u.s, u.l] = ok
-    c.vx = (X - c.x) * k / dt; c.vz = (Z - c.z) * k / dt; const v = hypot(c.vx, c.vz); c.x += c.vx * dt; c.z += c.vz * dt; const y = c.suolo(c.x, c.z); c.y += lim(y - c.y, -3 * dt, 3 * dt)
+    c.vx = (X - c.x) * k / dt; c.vz = (Z - c.z) * k / dt; const v = hypot(c.vx, c.vz); c.x += c.vx * dt; c.z += c.vz * dt; const y = c.suolo(c.x, c.z); c.sale(y, dt, 2.4)
     // rete di sicurezza: un ingorgo che non si scioglie e che nessuno vede si scioglie da sé, tutta la comitiva insieme
     if (u.infondo > t - 0.3 || u.ferma || com.sosta || abs(u.s - (u.ancora ?? -9)) > 0.5) { u.ancora = u.s; u.incanto = 0 } else u.incanto += dt; if (u.incanto > 50 && com.membri.every((q) => q.u.fuori || ((q.u.dove === 'via' || com.fase === 'scende') && q.rif.stato === 'festa' && this.coperto(q, ...this.mondoDi(q))))) { this.sciolti = (this.sciolti ?? 0) + 1; for (const q of com.membri) { q.u.incanto = 0; if (!q.u.fuori) this.sparisce(q) } return }
     if (u.incanto > 4 && u.dir < 0 && u.s > V.lunga - 6) { u.striscia = t + 1; for (const q of this.presenti) if (q !== p && q.u.dove === 'casa' && !q.corpo.siede && hypot(q.corpo.x - c.x, q.corpo.z - c.z) < 1.4) this.spostati(q) } // chi gli sta davanti gli fa posto e lui passa di spalla
@@ -277,7 +281,7 @@ export class GenteSentieri {
     const l = hypot(a, b), S = this.sent; let fatto = false
     if (m < 0.85 && l > 1e-3) for (const g of [0, 0.6, -0.6, 1.1, -1.1]) { const k = cos(g), s = sin(g), e = (a * k + b * s) / l, f = (b * k - a * s) / l, X = c.x + e * 0.45 * dt + this.ox, Z = c.z + f * 0.45 * dt + this.oz; if ((S.nelPiazzale(X, Z) && !S.libero(X, Z) && S.libero(...this.mondoDi(p))) || murato(this.mondo, X + e * 0.3, Z + f * 0.3, true) || !this.sta(p, X, Z)) continue; c.vx = e * 0.45; c.vz = f * 0.45; c.x += c.vx * dt; c.z += c.vz * dt; fatto = true; break }
     if (!fatto) { u.sciogli = 0; return false }
-    c.y += lim(c.suolo(c.x, c.z) - c.y, -3 * dt, 3 * dt); u.v = 0.3; AZIONI.cammina(c, p.t, p.m); if (u.dove === 'via') { this.proietta(...this.mondoDi(p), u); u.riparte = t + 0.5 + ((p.seme * 7) % 10) * 0.45 } return true
+    c.sale(c.suolo(c.x, c.z), dt, 2.4); u.v = 0.3; AZIONI.cammina(c, p.t, p.m); if (u.dove === 'via') { this.proietta(...this.mondoDi(p), u); u.riparte = t + 0.5 + ((p.seme * 7) % 10) * 0.45 } return true
   }
   /** Lì ci stanno già i piedi di un altro? Avvicinarsi no, allontanarsi sì. */
   sta(p, x, z) { const c = p.corpo, a = x - this.ox, b = z - this.oz; for (const q of this.gruppo.gente) { if (q === p || q.rif.stato === 'via') continue; const o = q.corpo, d = hypot(o.x - a, o.z - b); if (d < (p.u.striscia > this.t ? DI_LATO : CORPO) && d < hypot(o.x - c.x, o.z - c.z) - 1e-5) return false; const g = q.u?.siedo > 0 && q.u.siedo < 1 && q.u.posto?.giu; if (g && hypot(g[0] - x, g[1] - z) < CORPO && hypot(g[0] - x, g[1] - z) < hypot(g[0] - c.x - this.ox, g[1] - c.z - this.oz)) return false } const T = this.tu, d = hypot(T.x - x, T.z - z); return d > 0.62 || d >= hypot(T.x - c.x - this.ox, T.z - c.z - this.oz) }
@@ -342,7 +346,7 @@ export class GenteSentieri {
     if (w.tipo === 'panca' && q) return this.siede(p, dt, finito)
     if (w.tipo === 'porta' && q) { this.volta(c, this.versoP(c, q.verso[0] - this.ox, q.verso[1] - this.oz), dt); AZIONI.sta(c, p.t, POSA[0]); this.porta(q, 0.7); if (u.f > 1.4) { u.dentro = fra(18, 45); u.porta = q; this.molla(u); u.passoCasa = null; this.sparisce(p) } return }
     if (finito) { u.passoCasa = null; return AZIONI.sta(c, p.t, POSA[0]) }
-    const y = c.suolo(c.x, c.z); c.y += lim(y - c.y, -3 * dt, 3 * dt)
+    const y = c.suolo(c.x, c.z); c.sale(y, dt, 2.4)
     if (w.tipo === 'menu') { const [mx, mz] = q.verso, x = mx - this.ox, z = mz - this.oz; this.volta(c, this.versoP(c, x, z), dt); AZIONI.sta(c, p.t, POSA[0]); if (!u.bastoni) POSE.legge(c, p.t, min(1, u.f), x, c.y + 0.35, z); else c.guarda(x, c.y + 0.8, z, 0.9); if (!w.detto && u.f > 3 + p.seme % 4) { w.detto = true; this.parla(p, 'sentieroMenu', 1) } return }
     if (gelo && u.f > 1 + p.seme % 3) { u.guanti = true; this.gesto(p, 'guanti', fra(4.6, 6.4), null) }
     if (w.tipo === 'giro' && w.centro) { const x = w.centro[0] - this.ox, z = w.centro[1] - this.oz; this.volta(c, this.versoP(c, x, z), dt); const altri = u.com.membri.filter((o) => o !== p && !o.u.fuori && hypot(o.corpo.x - c.x, o.corpo.z - c.z) < 2.6); AZIONI[altri.length ? 'parla' : 'sta'](c, p.t, u.bastoni ? POSA[0] : u.posa); const o = altri[Math.floor(p.t * 0.13 + p.seme) % (altri.length || 1)]; if (o) c.guarda(o.corpo.x, o.corpo.y + 1.55 * o.corpo.k, o.corpo.z, 0.7); return }
@@ -375,7 +379,7 @@ export class GenteSentieri {
     const v0 = min(u.passo * 0.82, ultimo || resta < 1 ? 0.14 + resta * 1.1 : 9), R = traLaGente({ x, z, pri: p.seme }, dx, dz, v0, L, (l) => !posto(x + dx * 0.5 + dz * l, z + dz * 0.5 - dx * l), { fine: resta }); u.piega = (u.piega ?? 0) + (R.lato - (u.piega ?? 0)) * min(1, dt * 5); let vuole = R.v; if ((u.incaglio ?? 0) > 3) vuole = max(vuole, 0.35)
     const a = vuole > u.v ? 1.4 : 3; u.v += lim(vuole - u.v, -a * dt, a * dt); let ux = dx + dz * u.piega * 1.5, uz = dz - dx * u.piega * 1.5; const m = hypot(ux, uz) || 1; ux /= m; uz /= m; const passo = min(u.v * dt, max(0.004, ultimo ? d : 9)), era = posto(x, z); let vx = 0, vz = 0
     for (const [e, f] of [[ux, uz], [dx, dz], [dx * 0.8 + dz * 0.6, dz * 0.8 - dx * 0.6], [dx * 0.8 - dz * 0.6, dz * 0.8 + dx * 0.6]]) { const X = x + e * passo, Z = z + f * passo; if ((era && !posto(X, Z) && !(ultimo && d < 0.6)) || !this.sta(p, X, Z)) continue; vx = e * passo / dt; vz = f * passo / dt; break }
-    const v = hypot(vx, vz); u.incaglio = v < 0.12 && resta > 0.2 ? (u.incaglio ?? 0) + dt : max(0, (u.incaglio ?? 0) - dt * 2); if (!v) u.v = 0; c.vx = vx; c.vz = vz; c.x += vx * dt; c.z += vz * dt; const y = c.suolo(c.x, c.z); c.y += lim(y - c.y, -3 * dt, 3 * dt)
+    const v = hypot(vx, vz); u.incaglio = v < 0.12 && resta > 0.2 ? (u.incaglio ?? 0) + dt : max(0, (u.incaglio ?? 0) - dt * 2); if (!v) u.v = 0; c.vx = vx; c.vz = vz; c.x += vx * dt; c.z += vz * dt; const y = c.suolo(c.x, c.z); c.sale(y, dt, 2.4)
     if (v > 0.1) { c.giro += gira(Math.atan2(vx, vz) - c.giro) * min(1, dt * 5); AZIONI.cammina(c, p.t, p.m) } else { c.vx = c.vz = 0; AZIONI.sta(c, p.t, POSA[0]) } return false
   }
 

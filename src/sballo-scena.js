@@ -6,6 +6,7 @@ import { vivo } from './vivo.js'
 import { dentro } from './sopravvivi.js'
 import { svolta } from './fiato.js'
 import { VisoMio } from './viso-mio.js'
+import { MOSSE } from './volti.js'
 import { Comparsa } from './comparse.js'
 import { Fumo } from './fumo.js'
 import { ARIA_VIVA } from './spruzzi.js'
@@ -13,11 +14,12 @@ import { Mano } from './mani.js'
 import { compilaPrima } from './ombre.js'
 import { dalMuro } from './appoggio.js'
 import { dice } from './gente-pista.js'
-import { Venditore, Sospetto, memoria, sano, vietato, REGOLE, GRAMMI, fermoVero } from './spaccio.js'
+import { RIPOSI } from './gesti-vivi.js'
+import { Venditore, Sospetto, memoria, sano, vietato, REGOLE, GRAMMI, fermoVero, rivolto, POSTI, LONTANO } from './spaccio.js'
 import { VENDITORI, copione, frase, CorpoVenditore } from './spacciatori.js'
 import { Fumata, partituraFumo, partituraScambio, partituraFretta, morbida } from './fumata.js'
 import { Canna, Accendino, bustina, monetine, scatoletta, paioGuanti } from './canna.js'
-import { Sballo, scegliVisione, dovePosarla } from './sballo.js'
+import { Sballo, scegliVisione, posaInVista } from './sballo.js'
 import { Visioni, VISIONI } from './sballo-visioni.js'
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), A = V(), B = V(), D = V(), limita = (x, a, b) => Math.min(b, Math.max(a, x)), liscio = (a, b, x) => { const t = limita((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) }
@@ -25,31 +27,15 @@ const lontani = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), gira = (a, b) => Mat
 /** Oltre questa velocità non si fuma: servono le mani. */
 export const PIANO = 6
 
-// ───────── gli angoli dove si mettono: di fianco o dietro a un rifugio, a due passi dalla pista, e ci si arriva scendendo
-export function angolo(mondo, c, { banco = null, terrazza = false } = {}) {
-  const tavoli = (c.terra?.mobili ?? []).map((q) => [q.e[12], q.e[14]]) // mai in mezzo ai tavoli né sulla terrazza: è un angolo defilato
-  const [mezza, da, a] = c.piazzale ?? [10.5, -5, 11], s = Math.sin(c.rot), k = Math.cos(c.rot), P = {}, muri = c.terra?.muri; let meglio = null
-  for (let lz = da - 9; lz <= a + 5; lz += 1.3) for (let lx = -mezza - 11; lx <= mezza + 11; lx += 1.3) {
-    if (!terrazza && Math.abs(lx) < mezza - 0.5 && lz > da - 0.5 && lz < a) continue; if (tavoli.some(([u, v]) => Math.hypot(u - lx, v - lz) < 3.4)) continue; let muro = 9; if (muri) { for (const r of muri) muro = Math.min(muro, dalMuro(r, lx, lz)); if (muro < 0.75) continue }
-    const x = c.p[0] + lx * k + lz * s, z = c.p[1] - lx * s + lz * k, m = mondo.piste.vicina(x, z, P).margine; if (m > -2.4 || m < -24) continue; if (banco && Math.hypot(banco.x - x, banco.z - z) < 8.5) continue
-    if (mondo.urto(x, z) || mondo.paese?.occupato(x, z)) continue; const h = mondo.altezza(x, z); let storto = 0; for (const [u, v] of [[0.8, 0], [-0.8, 0], [0, 0.8], [0, -0.8]]) { storto = Math.max(storto, Math.abs(mondo.altezza(x + u, z + v) - h)); if (mondo.urto(x + u, z + v)) storto = 9 } if (storto > 0.34) continue
-    const voto = storto * 5 + Math.abs(m + 7) * 0.16 + (muri ? Math.abs(muro - 1.3) * 0.5 : 0) + liscio((da + a) / 2, a, lz) * 2.6; if (meglio && voto >= meglio.voto) continue
-    // da dove si arriva: un punto della pista più in alto, senza niente in mezzo
-    let via = null; for (let i = 0; i < 18; i++) { const b = i * Math.PI / 9, u = Math.sin(b), v = Math.cos(b); for (let r = 4; r < 34; r += 2) { const X = x + u * r, Z = z + v * r; if (mondo.urto(X, Z)) break; const q = mondo.altezza(X, Z) - h; if (q < -0.5) break; if (mondo.piste.vicina(X, Z, P).margine > 1) { if (q > 0.35 && q < r * 0.42 && (!via || r < via.r)) via = { r, u, v }; break } } }
-    if (via) meglio = { voto, x, z, rotta: Math.atan2(via.u, -via.v), arrivo: [x + via.u * (via.r + 3), z + via.v * (via.r + 3)], c, nome: c.n, vero: !!muri }
-  }
-  return meglio ?? (terrazza || !muri ? null : angolo(mondo, c, { banco, terrazza: true }))
-}
-
 const STILE = `#fumoTasti{position:fixed;z-index:15;left:50%;bottom:calc(112px + var(--giu,0px));transform:translateX(-50%);display:flex;gap:10px;pointer-events:none}#fumoTasti[hidden]{display:none}#fumoTasti button{pointer-events:auto;touch-action:manipulation;min-height:46px;padding:7px 17px;border-radius:23px;border:1px solid #ffffff70;background:#102239e6;color:#fff;font:700 17px/1 var(--t,Barlow,sans-serif);display:flex;gap:8px;align-items:center;white-space:nowrap}#fumoTasti.occhio button{border-color:#ffc62b;box-shadow:0 0 0 2px #ffc62b55}`
 
-class Sballata {
+export class Sballata {
   constructor(S, azioni, scena, io) {
     const X = S.R.extra, M = (this.M = scena.ap); Object.assign(this, { S, A: azioni, scena, io, X, vita: dentro(), H: X.vivi.H, palco: X.vivi, gente: X.gente ?? S.gente, t: 0 }); io.sballo = sano(io.sballo); this.B = io.sballo; this.caso = Math.random
-    this.posti = M.case.map((c) => angolo(M, c, { banco: this.vita.posti.find((p) => p.c === c) })).filter(Boolean)
+    this.posti = M.case.filter((c) => POSTI[c.n]).map((c) => { const [x, z, rotta, a, b] = POSTI[c.n]; return { x, z, rotta, arrivo: [a, b], c, nome: c.n } })
     this.V = VENDITORI.map((chi, i) => {
       const m = (this.B.m[chi.id] ??= memoria({ posto: i })), v = new Venditore(chi, { posti: this.posti, m, caso: this.caso }), C = new Comparsa(chi, { x: v.x, z: v.z, rotta: v.rotta, sci: false, bastoni: null, riposo: null }), U = { v, C, corpo: null, detta: 0, peso: Math.random() * 40, guarda: { x: v.x, z: v.z, y: 1.6 }, chiama: null }
-      v.presi = (k) => this.V?.some((q) => q !== U && q.v.m.posto === k && q.v.stato !== 'assente'); v.scelta = () => this.sceglie(U); C.sballo = U; U.g = { sballo: U, C, chiave: 'sballo:' + chi.id, M: { id: 'sballo' } }; return U })
+      v.presi = (k) => this.posti[k].brutto || this.V?.some((q) => q !== U && q.v.m.posto === k && q.v.stato !== 'assente'); v.scelta = () => this.sceglie(U); C.sballo = U; U.g = { sballo: U, C, chiave: 'sballo:' + chi.id, M: { id: 'sballo' } }; return U })
     this.fumata = new Fumata(); this.sballo = new Sballo({ caso: this.caso }); this.sospetto = new Sospetto(); this.visioni = new Visioni(M); this.poi = 5
     this.fumo = new Fumo(M.scena); this.quieto = matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false; this.tasti(); this.avvolgi()
   }
@@ -101,17 +87,17 @@ class Sballata {
   /** La guardia più vicina a un punto, e se da lì lo vede: davanti a sé, senza muri o alberi in mezzo. */
   guardia(p) {
     let q = null; for (const n of [...this.due ?? [], ...this.unita ?? []]) { const l = lontani(n, p); if (!q || l < q.d) q = { n, d: l, x: n.x, z: n.z } } if (!q) return null; q.allerta = this.stelle > 0
-    const a = Math.atan2(p.x - q.x, -(p.z - q.z)), yaw = q.n.verso ?? q.n.yaw ?? a; q.vede = q.d < 9 || q.d < 50 && Math.abs(gira(yaw, a)) < 1.15; if (q.vede && q.d > 3) for (let i = 1.2; i < q.d - 1.2; i += 1.4) { const u = i / q.d, x = q.x + (p.x - q.x) * u, z = q.z + (p.z - q.z) * u; if (this.M.urto(x, z)) { q.vede = false; break } } return q
+    const yaw = q.n.yaw ?? q.n.verso; q.vede = q.d < 9 || q.d < 50 && (yaw == null || rivolto(yaw, q, p)); if (q.vede && q.d > 3) for (let i = 1.2; i < q.d - 1.2; i += 1.4) { const u = i / q.d, x = q.x + (p.x - q.x) * u, z = q.z + (p.z - q.z) * u; if (this.M.urto(x, z)) { q.vede = false; break } } return q
   }
   /** Qui si può fumare? null, o perché no. */
   sipuo() { const S = this.S, d = S.d, no = vietato({ minori: this.minori(d), scuola: this.scuola(d) }); return no ?? (S.giro.salita || S.giro.stacco || d.caduta || d.aria || this.H.dialogo || this.vita?.locanda.attiva || this.vita?.finale.attivo || this.X.gare?.attiva || this.X.gare?.griglia || this.X.giochi?.percorsi?.attiva || this.stelle > 0 ? 'altro' : null) }
 
   // ───────── comprare
   chiQui() { const d = this.S.d; if (this.fumata.attiva || this.tappa) return null; let m = null; for (const U of this.V) { const l = lontani(U.v, d); if (l < 6.5 && U.v.visibile && U.v.perche(this.mondoDi(U)) === null && (!m || l < lontani(m.v, d))) m = U } return m }
-  mondoDi(U) { const d = this.S.d; const g = this.guardia(U.v); return { tu: { x: d.x, z: d.z, v: d.v, libero: !this.H.dialogo && !this.S.giro.salita && !this.fumata.attiva }, pattuglia: g && g.d < 120 ? g : null, minori: Math.min(this.minori(U.v), lontani(U.v, d) < 8 ? this.minori(d) : Infinity), scuola: this.scuola(U.v) } }
+  mondoDi(U) { const d = this.S.d; const g = this.guardia(U.v); return { tu: { x: d.x, z: d.z, v: d.v, minori: this.minori(d), libero: !this.H.dialogo && !this.S.giro.salita && !this.fumata.attiva }, pattuglia: g && g.d < 120 ? g : null, minori: Math.min(this.minori(U.v), lontani(U.v, d) < 8 ? this.minori(d) : Infinity), scuola: this.scuola(U.v) } }
   parla(U) {
     if (this.tappa || !vivo.occupa('incontro', 1)) return false; this.H.incontri.smetti(); U.v.comincia(); this.prepara(); const d = this.S.d, s = Math.sin(d.rotta), c = -Math.cos(d.rotta), dx = U.v.x - d.x, dz = U.v.z - d.z, l = dx * -c + dz * s < 0 ? -1 : 1
-    this.tappa = { U, t: 0, x: d.x + s * 0.74 - c * 0.74 * l, z: d.z + c * 0.74 + s * 0.74 * l, lato: l }; return true
+    this.tappa = { U, t: 0, x: d.x + s * 0.66 - c * 0.66 * l, z: d.z + c * 0.66 + s * 0.66 * l, lato: l }; return true
   }
   /** Gli ultimi passi li fa lui: si mette di fianco alle punte degli sci, poi si parla. */
   accosta(dt) {
@@ -125,7 +111,7 @@ class Sballata {
   }
   scambia(U, x) { if (!U.corpo) { this.paga(U, x); return } this.oggetti(); this.fumata.comincia(partituraScambio()); this.scambio = { U, x, t: 0 }; this.punti(U) }
   /** Dove si incontrano le mani: due punti fra voi, all'altezza della vita alta. */
-  punti(U) { const d = this.S.d, v = U.v, s = Math.sin(d.rotta), c = -Math.cos(d.rotta), h = this.M.altezza(d.x, d.z), lx = (v.x - d.x), lz = (v.z - d.z), l = Math.hypot(lx, lz) || 1, a = lx / l, b = lz / l, dx = -c, dz = s, q = this.scambio; q.monete = V(d.x + a * 0.45 - dx * 0.10, h + 1.06, d.z + b * 0.45 - dz * 0.10); q.bustina = V(d.x + a * 0.47 + dx * 0.13, h + 1.10, d.z + b * 0.47 + dz * 0.13); void s }
+  punti(U) { const d = this.S.d, v = U.v, s = Math.sin(d.rotta), c = -Math.cos(d.rotta), h = this.M.altezza(d.x, d.z), lx = (v.x - d.x), lz = (v.z - d.z), l = Math.hypot(lx, lz) || 1, a = lx / l, b = lz / l, dx = -c, dz = s, q = this.scambio; q.monete = V(d.x + a * 0.44 - dx * 0.14, h + 1.17, d.z + b * 0.44 - dz * 0.14); q.bustina = V(d.x + a * 0.45 + dx * 0.15, h + 1.19, d.z + b * 0.45 + dz * 0.15); void s }
   paga(U, x) { const p = U.v.venduto(); this.A.moneta?.(-p); this.B.canne++; x.fatto = true; vivo.manda('acquisto', { id: 'canna', prezzo: p }); this.suona('nota', 988, 0.08, 0.05); this.A.salva?.() }
   finito() { const T = this.tappa; this.tappa = null; if (this.fumata.ora?.nome === 'scambio') { this.fumata.azzera(); this.scambio = null } for (const U of this.V) { this.H.comparse = this.H.comparse.filter((C) => C !== U.C); if (U.v.stato === 'tratta') { U.v.finisce(); const p = U.v.posto; if (p) U.v.meta = { x: p.x, z: p.z, v: 0.75 } } U.C.guarda = null; U.C.senti() } void T }
 
@@ -160,9 +146,9 @@ class Sballata {
   fatti(dt) {
     const F = this.fumata, o = this.o, tu = this.scena.tu, Y = tu.viso, B = this.B; if (!F.attiva) return; const nome = F.ora.nome
     for (const { che, dato } of F.passo(dt)) {
-      if (che === 'nude') tu.dita.nude(!!dato); else if (che === 'apri') { dato ? tu.zaino?.apri?.() : tu.zaino?.chiudi?.(); this.suona('soffio', 2600, 4200, 0.2, 0.05) } else if (che === 'bocca' && nome === 'fuma') Y?.fai(dato === 'apre' ? 'apre' : dato === 'stringe' ? 'beve' : null)
+      if (che === 'nude') tu.dita.nude(!!dato); else if (che === 'cerniera') this.suona('soffio', dato ? 2600 : 4200, dato ? 4200 : 2600, 0.2, 0.05); else if (che === 'bocca' && nome === 'fuma') { Y?.fai(dato === 'apre' ? 'beve' : null); this.stringe = dato === 'stringe' } /* labbra appena dischiuse: «apre» è la bocca per un boccone; poi si chiudono sulla canna */
       else if (che === 'scatto') { this.scatto = this.t; this.suona('soffio', 5600, 3000, 0.045, 0.34); this.suona('nota', 2350, 0.025, 0.05); if (!dato) this.scintille() } else if (che === 'fiamma' && dato) this.suona('soffio', 420, 260, 1.5, 0.05)
-      else if (che === 'accesa') o.canna.accendi(); else if (che === 'tiro' && nome === 'fuma') { B.mezza = Math.max(0, B.mezza - 1); if (this.sballo.tiro(dato.forza > 0.6 ? 1 : 0.8)) { this.poi = 14; B.fumate++ } this.boccata = dato.forza } else if (che === 'sbuffo') this.fumoVero({ che: 'sbuffo' }) || this.suona('soffio', 1500, 480, dato.dura * 0.95, 0.085, { q: 0.7, attacco: 0.22 })
+      else if (che === 'accesa') o.canna.accendi(); else if (che === 'tiro' && nome === 'fuma') { B.mezza = Math.max(0, B.mezza - 1); if (this.sballo.tiro(dato.forza > 0.6 ? 1 : 0.8)) { this.poi = 14; B.fumate++ } this.boccata = dato.forza } else if (che === 'sbuffo') this.suona('soffio', 1500, 480, dato.dura * 0.95, 0.085, { q: 0.7, attacco: 0.22 })
       else if (che === 'tosse') { F.tosse = 0.75; for (const q of [0, 0.32]) this.suona('soffio', 1100, 380, 0.17, 0.2, { q: 0.9, quando: q }) } else if (che === 'cenere') { this.cade = 1; o.canna.cenere(0); this.grigio = 0; this.suona('nota', 1500, 0.015, 0.02) } else if (che === 'spenta') { o.canna.spegni(); this.suona('soffio', 3400, 1200, 0.3, 0.05) } else if (che === 'latta') this.suona('nota', dato ? 1760 : 1320, 0.05, 0.05)
       else if (che === 'monete' && dato === 'sua') { for (const q of [0, 0.05, 0.11]) this.suona('nota', 2093 + 500 * q * 10, 0.09, 0.045, q) } else if (che === 'bustina' && dato === 'mano') { this.passaggio.bustina = { t: 0, q: null }; if (this.scambio) this.paga(this.scambio.U, this.scambio.x); this.suona('soffio', 4600, 3200, 0.16, 0.08) } else if (che === 'canna' && dato === 'aria') this.lanciata()
       else if (che === 'finita') { this.scambio = null; for (const g of Object.values(this.og)) if (g && g !== this.volante?.g) g.visible = false; if (nome !== 'scambio') { Y?.finisce(); this.visoVia = 1; tu.dita?.nude?.(false); if (nome === 'fuma') this.A.salva?.() } }
@@ -174,16 +160,21 @@ class Sballata {
   }
   lanciata() { const o = this.og.canna, d = this.S.d, tu = this.scena.tu; tu.gruppo.updateMatrixWorld(); o.getWorldPosition(A); this.M.scena.attach(o); this.volante = { g: o, t: 0, v: V(-Math.cos(d.rotta) * -2.6 + Math.sin(d.rotta) * d.v, 1.7, -Math.sin(d.rotta) * -2.6 - Math.cos(d.rotta) * d.v) } }
 
+  /** Le labbra strette attorno al filtro, un po' in avanti; di più mentre tira. */
+  labbra(dt) {
+    const Y = this.scena.tu.viso, F = this.fumata, k = (this.kLabbra = (this.kLabbra ?? 0) + ((this.stringe && F.ora?.nome === 'fuma' ? 1 : 0) - (this.kLabbra ?? 0)) * (1 - Math.exp(-dt * 16))); if (!Y?.teste || k < 0.004) return
+    const m = (i, x) => { const v = Y.v[i] + (x - Y.v[i]) * k; for (const o of Y.teste) o.morphTargetInfluences[i] = v }; m(MOSSE.apri, 0.085); m(MOSSE.stretta, F.tiro ? 0.85 : 0.6)
+  }
   // ───────── il fumo: segue il fiato, chi si muove e il vento
   vento(p) { const o = ARIA_VIVA.campo?.soffio?.(p.x, p.z, 1.5); return o ? (this.w ??= V()).set(o[0], o[1], o[2]) : (this.w ??= V()).set((ARIA_VIVA.x ?? 0.8) * 0.6, 0, (ARIA_VIVA.z ?? 0.5) * 0.6) }
   scintille() { const g = this.og.accendino; g.getWorldPosition(A); for (let i = 0; i < 7; i++) this.fumo.lancia(2, A.x, A.y + 0.07, A.z, (this.caso() - 0.5) * 1.3, 0.5 + this.caso(), (this.caso() - 0.5) * 1.3, 0.0016, 0.12 + 0.1 * this.caso(), 1, 0.7, 0.3) }
   sbuffa(dt) {
     const F = this.fumata, o = this.o, tu = this.scena.tu, d = this.S.d, f = this.fumo, c = this.caso, s = Math.sin(d.rotta), z = -Math.cos(d.rotta); f.vivi && this.trascina(dt); f.passo(dt); if (!o || !F.attiva || F.ora.nome === 'scambio') return
-    if (o.canna.accesa && this.og.canna.visible) { this.og.canna.updateWorldMatrix(true, false); A.set(0, o.canna.cima, 0).applyMatrix4(this.og.canna.matrixWorld); this.filoFumo = (this.filoFumo ?? 0) + dt * (F.tiro ? 10 : 30); while (this.filoFumo > 1) { this.filoFumo--; f.lancia(0, A.x, A.y, A.z, s * d.v * 0.7 + (c() - 0.5) * 0.05, 0.22 + 0.1 * c(), z * d.v * 0.7 + (c() - 0.5) * 0.05, 0.007 + 0.006 * c(), 1.3 + 0.7 * c(), 0.60, 0.66, 0.76) } if (F.tiro || c() < dt * 2) if (c() < dt * 5) f.lancia(2, A.x, A.y, A.z, (c() - 0.5) * 0.3, 0.3, (c() - 0.5) * 0.3, 0.001, 0.3, 1, 0.45, 0.12) }
+    if (o.canna.accesa && this.og.canna.visible) { this.og.canna.updateWorldMatrix(true, false); A.set(0, o.canna.cima, 0).applyMatrix4(this.og.canna.matrixWorld); const ogni = F.tiro ? 34 : 42; this.filoFumo = (this.filoFumo ?? 0) + dt * ogni; while (this.filoFumo > 1) { this.filoFumo--; const q = this.filoFumo / ogni /* nato fra un quadro e l'altro: un filo, non un grappolo */; f.lancia(0, A.x + s * d.v * 0.7 * q, A.y + 0.26 * q, A.z + z * d.v * 0.7 * q, s * d.v * 0.7 + (c() - 0.5) * 0.05, 0.22 + 0.1 * c(), z * d.v * 0.7 + (c() - 0.5) * 0.05, 0.007 + 0.006 * c(), 1.3 + 0.7 * c(), 0.60, 0.66, 0.76) } if (F.tiro || c() < dt * 2) if (c() < dt * 5) f.lancia(2, A.x, A.y, A.z, (c() - 0.5) * 0.3, 0.3, (c() - 0.5) * 0.3, 0.001, 0.3, 1, 0.45, 0.12) }
     if (this.cade) { this.cade = 0; for (let i = 0; i < 7; i++) f.lancia(0, A.x, A.y, A.z, s * d.v * 0.7 + (c() - 0.5) * 0.12, -0.5 - 0.3 * c(), z * d.v * 0.7 + (c() - 0.5) * 0.12, 0.0035, 0.7, 0.35, 0.35, 0.36) }
     const S = F.sbuffo; if (!S || !tu.viso?.labbra(B)) { this.anello = 0; return } tu.gruppo.localToWorld(B); D.set(0, 0.22, -1).applyQuaternion(tu.testa.getWorldQuaternion(QM)).normalize(); const forza = (S.come === 'nuvola' ? 0.9 : 1.55) * (1 - 0.55 * S.u) * (0.6 + 0.4 * S.forza)
     if (S.come === 'anelli') { const n = Math.floor(S.u * 3.4); if (this.anello !== n + 1 && n < 3) { this.anello = n + 1; const lato = A.crossVectors(D, SU).normalize().clone(), alto = V().crossVectors(lato, D); for (let i = 0; i < 26; i++) { const a = i / 26 * Math.PI * 2, r = 0.018, u = Math.cos(a), w = Math.sin(a), k = 0.17; f.lancia(0, B.x + (lato.x * u + alto.x * w) * r, B.y + (lato.y * u + alto.y * w) * r, B.z + (lato.z * u + alto.z * w) * r, D.x * 1.1 + (lato.x * u + alto.x * w) * k + s * d.v * 0.9, D.y * 1.1 + (lato.y * u + alto.y * w) * k - 0.25, D.z * 1.1 + (lato.z * u + alto.z * w) * k + z * d.v * 0.9, 0.013, 2, 0.80, 0.84, 0.90) } } return }
-    this.nube = (this.nube ?? 0) + dt * (S.come === 'nuvola' ? 58 : 46) * (1 - 0.4 * S.u); const largo = S.come === 'nuvola' ? 0.34 : 0.13; while (this.nube > 1) { this.nube--; const j = () => (c() - 0.5) * largo * forza; f.lancia(0, B.x, B.y, B.z, D.x * forza + j() + s * d.v * 0.9, D.y * forza + j(), D.z * forza + j() + z * d.v * 0.9, (S.come === 'nuvola' ? 0.034 : 0.021) * (0.8 + 0.5 * c()), 1.5 + 0.9 * c(), 0.78, 0.82, 0.89) }
+    this.nube = (this.nube ?? 0) + dt * (S.come === 'nuvola' ? 58 : 46) * (1 - 0.4 * S.u); const largo = S.come === 'nuvola' ? 0.34 : 0.13; while (this.nube > 1) { this.nube--; const j = () => (c() - 0.5) * largo * forza, q = this.nube / 50; f.lancia(0, B.x + D.x * forza * q, B.y + D.y * forza * q, B.z + D.z * forza * q, D.x * forza + j() + s * d.v * 0.9, D.y * forza + j(), D.z * forza + j() + z * d.v * 0.9, (S.come === 'nuvola' ? 0.034 : 0.021) * (0.8 + 0.5 * c()), 1.5 + 0.9 * c(), 0.78, 0.82, 0.89) }
   }
   /** L'aria porta via il fumo: ogni batuffolo prende il vento a poco a poco. */
   trascina(dt) { const f = this.fumo, s = f.s, w = this.vento(this.scena.tu.gruppo.position); for (let i = 0; i < f.vivi; i++) { const k = i * 13; if (s[k + 6] <= 0 || s[k + 12] !== 0) continue; const e = 1 - s[k + 6] / s[k + 7], q = Math.min(1, e * 2.4) * dt; s[k] += w.x * q * 0.8; s[k + 1] += w.y * q * 0.5; s[k + 2] += w.z * q * 0.8 } }
@@ -191,30 +182,34 @@ class Sballata {
   // ───────── i venditori, a ogni passo
   venditori(dt) {
     const d = this.S.d; for (const U of this.V) {
-      const { v, C } = U, W = this.mondoDi(U), l = lontani(v, d); if (v.posto && !v.posto.vero && v.posto.c.terra && l < 400) this.correggi(U); if (l > 1300 && v.stato === 'lavora' && v.posti.length > 1) { v.cambia(l); this.riparti(U) }
+      const { v, C } = U, W = this.mondoDi(U), l = lontani(v, d); if (v.posto && l < 420) this.correggi(U, l); if (l > 1300 && v.stato === 'lavora' && v.posti.length > 1) { v.cambia(l); this.riparti(U) }
       for (const e of v.passo(dt, W)) this.succede(U, e, W); if (this.tappa?.U === U) this.accosta(dt); C.visibile = v.visibile; if (!v.visibile || l > 130) { U.lontano = true; continue } if (U.lontano) { U.lontano = false; this.riparti(U) }
       const a = this.palco.compagnia?.attori?.get(C.chi.id); if (a?.pronto && !U.corpo) U.corpo = new CorpoVenditore(a, C, this.M); const corpo = U.corpo, o = v.ora, tratta = v.stato === 'tratta', scambio = this.scambio?.U === U ? this.scambio : null
       // il corpo sta dove dice la testa, più il peso che passa da una gamba all'altra
       U.peso += dt; const p = U.peso, sta = v.stato === 'via' || v.stato === 'corre' || v.meta ? 0 : 1; U.sta = (U.sta ?? 1) + (sta - (U.sta ?? 1)) * (1 - Math.exp(-dt * 3)); const lato = U.sta * (0.034 * Math.sin(p * 0.37) + 0.026 * Math.sin(p * 0.83 + 1.3) * Math.sin(p * 0.21)), av = U.sta * 0.016 * Math.sin(p * 0.59 + 2)
       const verso = v.verso ?? (tratta || U.chiama || l < 5 && v.stato === 'lavora' && d.v < 2 ? Math.atan2(d.x - v.x, -(d.z - v.z)) : o && v.stato === 'lavora' ? v.rotta + 0.5 * Math.sin(p * 0.11) : C.rotta); C.rotta += limita(gira(C.rotta, verso) * (1 - Math.exp(-dt * 5)), -3.2 * dt, 3.2 * dt); C.gira = null; C.x = v.x - Math.cos(C.rotta) * lato + Math.sin(C.rotta) * av; C.z = v.z - Math.sin(C.rotta) * lato - Math.cos(C.rotta) * av; C.via = null; C.fa = 'fermo'; C.passetti = 0
       // dove guarda
-      if (tratta) C.guarda = 'tu'; else { const [r, su] = v.stato === 'zitto' && W.pattuglia ? [Math.atan2(W.pattuglia.x - v.x, -(W.pattuglia.z - v.z)), 0] : U.chiama || l < 7 && d.v < 3 ? [Math.atan2(d.x - v.x, -(d.z - v.z)), 0] : v.sguardo, g = U.guarda, q = 1 - Math.exp(-dt * 6), X = v.x + Math.sin(r) * 6, Z = v.z - Math.cos(r) * 6; if (lontani(g, v) > 14) { g.x = X; g.z = Z } g.x += (X - g.x) * q; g.z += (Z - g.z) * q; g.y += (1.62 + 6 * su - g.y) * q; C.guarda = g }
+      if (tratta) C.guarda = 'tu'; else { const arriva = l < 34 && l > 1 && d.v < 17 && v.stato === 'lavora' && Math.sin(p * 0.8) > -0.75; // chi arriva si guarda in faccia, con qualche occhiata attorno
+        const [r, su] = v.stato === 'zitto' && W.pattuglia ? [Math.atan2(W.pattuglia.x - v.x, -(W.pattuglia.z - v.z)), 0] : U.chiama || arriva || l < 7 && d.v < 3 ? [Math.atan2(d.x - v.x, -(d.z - v.z)), 0] : v.sguardo, g = U.guarda, q = 1 - Math.exp(-dt * 6), X = v.x + Math.sin(r) * 6, Z = v.z - Math.cos(r) * 6; if (lontani(g, v) > 14) { g.x = X; g.z = Z } g.x += (X - g.x) * q; g.z += (Z - g.z) * q; const giu = this.M.altezza(g.x, g.z) - this.M.altezza(v.x, v.z), vero = arriva || U.chiama ? limita(M0(this.M, d) - M0(this.M, v), -0.35 * l, 0.35 * l) * 6 / Math.max(6, l) : 0; g.y += (1.62 + 6 * su - 0.35 - g.y) * q; g.alto = g.y; C.guarda = { x: g.x, z: g.z, y: g.y - giu + vero } } // sul pendio lo sguardo resta all'altezza di chi guarda, non segue la neve che sale
       // le mani
       let gesto = tratta ? (C.detto ? null : 'tasche') : v.stato === 'zitto' ? 'tasche' : v.stato === 'via' ? 'tasche' : v.stato === 'corre' ? null : o?.gesto ?? 'tasche'; const conosce = o?.conoscente && this.conoscente(U); if (o?.conoscente && !conosce) gesto = 'tasche'; if (U.chiama) gesto = U.chiama.t < 0 ? gesto : U.chiama.come === 'voce' ? null : U.chiama.come; if (scambio) gesto = scambio.t < 1.5 ? 'tascaDentro' : null
-      const mia = MIEI.has(gesto); C.riposo = !gesto || mia || C.detto ? null : gesto; if (corpo) { corpo.passo(dt, { gesto: mia ? gesto : null, v: v.v ?? 0, molla: o?.molla && v.stato === 'lavora' ? 1 : 0 }); if (o?.calcia && v.stato === 'lavora' && (U.calcio = (U.calcio ?? 0) - dt) < 0) { U.calcio = 0.8 + 1.4 * this.caso(); corpo.calcia() } corpo.sceso = corpo.giu; C.y = this.M.altezza(C.x, C.z) - corpo.giu; corpo.tiene.telefono = gesto === 'telefono' && corpo.mani[1].k > 0.6; this.daVicino(U, scambio, dt) }
+      const mia = MIEI.has(gesto); const fa = !gesto || mia || C.detto ? null : gesto; C.riposo = RIPOSI[fa] ? fa : null; if (fa && !C.riposo && U.fatto !== o) { U.fatto = o; C.fai(fa, 2.6) } /* fianchi e conserte sono riposi; orologio e testa grattata si fanno una volta */ if (corpo) { corpo.passo(dt, { gesto: mia ? gesto : null, v: v.v ?? 0, molla: o?.molla && v.stato === 'lavora' ? 1 : 0 }); if (o?.calcia && v.stato === 'lavora' && (U.calcio = (U.calcio ?? 0) - dt) < 0) { U.calcio = 0.8 + 1.4 * this.caso(); corpo.calcia() } corpo.sceso = corpo.giu; C.y = this.M.altezza(C.x, C.z) - corpo.giu; corpo.tiene.telefono = gesto === 'telefono' && corpo.mani[1].k > 0.6; this.daVicino(U, scambio, dt) }
       if (U.chiama) this.fischia(U, dt)
     }
   }
   riparti(U) { const { v, C } = U; C.x = v.x; C.z = v.z; C.rotta = v.rotta; if (U.corpo) for (const q of U.corpo.piedi) q.x = null }
   conoscente(U) { const L = this.gente?.lista ?? []; if (U.noto?.vivo && lontani(U.noto, U.v) < 40) return true; U.noto = L.find((n) => n.vivo && !n.bimbo && n.ruolo !== 'pattuglia' && lontani(n, U.v) < 30) ?? null; return !!U.noto }
-  /** I muri veri si sanno solo a rifugio costruito: allora l'angolo si sceglie meglio, finché sei lontano. */
-  correggi(U) { const p = U.v.posto, q = angolo(this.M, p.c, { banco: this.vita?.posti.find((b) => b.c === p.c) }); if (!q) { p.vero = true; return } const l = lontani(U.v, this.S.d); Object.assign(p, q, { vero: true }); if (l > 40 && U.v.stato === 'lavora' && !U.v.meta) { U.v.mettiti(); this.riparti(U) } }
+  /** Quando ci si avvicina si sa di più: dove passa il sentiero di chi sale a piedi, con le famiglie, e che cosa c'è davvero per terra. Un posto che non va non si usa più. */
+  correggi(U, l) {
+    const p = U.v.posto, P = this.M.paese?.sentieri?.fatti?.get?.(p.c.n)?.via?.P ?? [], segno = P.length + (l < 130 ? 0.5 : 0); if (p.vero === segno) return; p.vero = segno
+    if (P.every(([x, z]) => Math.hypot(x - p.x, z - p.z) > LONTANO.sentieri) && !this.M.urto(p.x, p.z) || U.v.posti.length < 3) return; p.brutto = true; U.v.cambia(999); this.riparti(U)
+  }
   succede(U, e, W) {
     const { v, C } = U, l = v.l ?? 99, id = v.chi.id, di = (che, forza = true) => { const t = frase(id, che, this.caso); if (t && l < 22 && this.t - U.detta > 2) { U.detta = this.t; C.dice(t); this.voce(C, t, l, forza) } }
     if (e.tipo === 'chiama') U.chiama = { come: e.come, t: -e.ritardo, fatto: false }; else if (e.tipo === 'nasconde') { if (l < 12) di('nasconde') } else if (e.tipo === 'allontana') di(e.da === 'minori' ? 'minori' : 'via'); else if (e.tipo === 'scappa') di('scappa'); else if (e.tipo === 'interrotto') { if (this.mioD) { this.H.interrompi(); di(e.da === 'minori' ? 'minori' : 'nasconde') } if (e.da === 'pattuglia' && l < 10) v.guai() } else if (e.tipo === 'posto') this.riparti(U); void W
   }
   fischia(U, dt) {
-    const q = U.chiama, { v, C } = U, l = v.l ?? 30, vicino = 1 / (1 + l / 9); q.t += dt; if (q.t > 0.42 && !q.fatto) { q.fatto = true; if (q.come === 'fischio' && this.fumoVero({ che: 'fischio', x: v.x, y: this.S.d.y, z: v.z })) { /* UNITO: suono di claude-audio */ } else if (q.come === 'fischio') { const f = v.chi.id === 'larice' ? 1 : 1.18; this.suona('scivola', 1350 * f, 2150 * f, 0.16, 0.13 * vicino, 'sine'); this.suona('scivola', 2150 * f, 1500 * f, 0.26, 0.15 * vicino, 'sine', 0.24); this.suona('soffio', 2300, 1900, 0.42, 0.03 * vicino) } else { const t = frase(v.chi.id, v.m.comprate ? 'ritorna' : 'chiama', this.caso); if (q.come === 'voce' && l < 18) { C.dice(t); U.detta = this.t; this.voce(C, t, l) } } }
+    const q = U.chiama, { v, C } = U, l = v.l ?? 30, vicino = q.come === 'fischio' ? 1 / (1 + l / 26) : 1 / (1 + l / 9); q.t += dt; if (q.t > 0.42 && !q.fatto) { q.fatto = true; if (q.come === 'fischio') { const f = v.chi.id === 'larice' ? 1 : 1.18; this.suona('scivola', 1350 * f, 2150 * f, 0.16, 0.13 * vicino, 'sine'); this.suona('scivola', 2150 * f, 1500 * f, 0.26, 0.15 * vicino, 'sine', 0.24); this.suona('soffio', 2300, 1900, 0.42, 0.03 * vicino) } else { const t = frase(v.chi.id, v.m.comprate ? 'ritorna' : 'chiama', this.caso); if (q.come === 'voce' && l < 18) { C.dice(t); U.detta = this.t; this.voce(C, t, l) } } }
     if (q.t > (q.come === 'cenno' ? 1.7 : q.come === 'fischio' ? 0.95 : 2.4) || v.stato !== 'lavora') U.chiama = null
   }
   voce(C, testo, l) { const P = this.palco; if (P.voce?.accesa === false) return; P.H.dialogo || l > 24 || P.regia?.viaRadio?.(C.chi, testo, P.voce, 1.6 + testo.length / 15, false) }
@@ -231,6 +226,7 @@ class Sballata {
   get grammi() { const F = this.fumata, inMano = F.ora?.nome === 'fuma' ? 1 : 0; return (this.B.canne + (this.B.mezza || inMano ? 1 : 0)) * GRAMMI }
   occhi(dt) {
     const d = this.S.d, q = this.guardia(d), F = this.fumata, fai = this.scambio ? 'compra' : F.ora?.nome === 'fuma' && this.o?.canna.accesa ? 'fuma' : null, P = this.sospetto, n = q?.n, fermo = this.fermo, loro = this.stelle > 0 || !!(fermo?.q || fermo?.attesa)
+    if (fermo?.q) this.sballo.finisce(3) // davanti ai carabinieri passa tutto: niente mucche in cielo mentre ti parlano
     this.buttata = Math.max(0, (this.buttata ?? 0) - dt); if (q?.vede && fai) this.visto = { fai, t: 20 }; else if (this.visto && (this.visto.t -= dt) < 0) this.visto = null
     const nuova = loro ? null : P.passo(dt, q, fai); if (loro) P.azzera(); this.allarme = loro || P.fase !== 'niente'; if (n && P.fase === 'guarda' && this.due?.includes(n)) { n.guardaTe = Math.max(n.guardaTe ?? 0, 0.6); n.voltato = Math.max(n.voltato ?? 0, 0.5) }
     if (!nuova || !n) return
@@ -248,21 +244,21 @@ class Sballata {
     if (S !== this.S) { this.S = S; this.lascia(); this.sballo.azzera(); this.visioni.sgombra() } this.t += dt; const d = S.d, F = this.fumata; this.gente = this.X.gente ?? S.gente
     if (S.giro.salita) { if (F.attiva) this.lascia(); return } if (this.fraPoco > 0) { this.fraPoco -= dt; if (this.pronto) this.accendi() } else if (!this.pronto && (this.roba || this.tappa)) this.vesti(); this.attorno(dt); this.venditori(dt); this.ritocco(d); this.sballo.leggero = this.leggero
     if (F.attiva) {
-      const solo = F.ora.nome === 'fuma', m = this.minori(d); if (d.caduta || d.aria) { if (solo && F.stato.canna === null && !this.o.canna.accesa) this.B.mezza = Math.max(this.B.mezza, 1); this.lascia() } else if (solo && (d.v > PIANO + 1.5 || m < 26 || this.H.dialogo || this.vita?.locanda.attiva || this.vita?.aperto.attiva)) { if (m < 26) this.A.voce?.di?.('Ci sono dei bambini. La metto via', { forza: true }); this.viaDiQui('nascondi') } else if (!this.H.dialogo && this.scambio) this.lascia()
-      if (this.scambio) { d.v = 0; d.trattieni = true } else if (F.attiva && d.v < 1) d.trattieni = d.v < 0.4 && !(S.m?.spinta > 0.3) ? d.trattieni : d.trattieni
+      const solo = F.ora.nome === 'fuma', m = this.minori(d); if (d.caduta || d.aria) { if (solo && F.stato.canna === null && !this.o.canna.accesa) this.B.mezza = Math.max(this.B.mezza, 1); this.lascia() } else if (solo && (d.v > PIANO + 1.5 || m < REGOLE.minori || this.H.dialogo || this.vita?.locanda.attiva || this.vita?.aperto.attiva)) { if (m < REGOLE.minori) this.A.voce?.di?.('Ci sono dei bambini. La metto via', { forza: true }); this.viaDiQui('nascondi') } else if (!this.H.dialogo && this.scambio) this.lascia()
+      if (this.scambio) { d.v = 0; d.trattieni = true } else if (F.attiva && d.v < 0.8 && !(S.m?.spinta > 0.3)) d.trattieni = true /* chi si è fermato a fumare non scivola via */
     }
-    if (this.o) this.fatti(dt); if (this.visoVia) { const Y = this.scena.tu.viso; if (Y?.fermo) { Y.altrove = false; this.visoVia = 0 } } if (F.attiva || this.visoVia) this.scena.tu.viso?.passo(dt); this.occhi(dt)
+    if (this.o) this.fatti(dt); if (this.visoVia) { const Y = this.scena.tu.viso; if (Y?.fermo) { Y.altrove = false; this.visoVia = 0 } } if (F.attiva || this.visoVia) { this.scena.tu.viso?.passo(dt); this.labbra(dt) } this.occhi(dt)
     if (this.pali && (!F.attiva || F.stato.bastoni === 0 && F.t > 1 || lontani(this.palo, d) > 1.2)) { this.pali.removeFromParent(); this.pali = null }
     // lo sballo
     const k = this.sballo.passo(dt), fermo = d.v < 0.6 || !!d.aria || !!d.caduta || !!d.scena; if (k > 0 || this.sballo.prima !== null) { const a = this.sballo.sterza(d.rotta, dt, fermo); if (a) svolta(d, a) } if (d.caduta && k > 0.3 && !this.caduto) { this.caduto = true; this.sballo.finisce(9) } else if (!d.caduta) this.caduto = false
-    const v = this.sballo.vista(); if (k) d.rollio = (d.rollio ?? 0) + v.rollio; this.ovatta(v.ovatta); if (k > 0.3 && (this.poi -= dt) < 0) this.apparizione(d, k); this.visto = v
+    const v = this.sballo.vista(); if (k) d.rollio = (d.rollio ?? 0) + v.rollio; this.ovatta(v.ovatta); { const e = 1 - Math.exp(-dt / 1.6), m = (this.via ??= [Math.sin(d.rotta), -Math.cos(d.rotta)]); m[0] += (Math.sin(d.rotta) - m[0]) * e; m[1] += (-Math.cos(d.rotta) - m[1]) * e } if (k > 0.3 && (this.poi -= dt) < 0) this.apparizione(d, k); this.visto = v
     const E = this.E, su = F.ora?.nome === 'fuma' && F.t > 1; if (E.hidden === su) E.hidden = !su; if (su) E.classList.toggle('occhio', !!this.allarme)
   }
   ritocco(d) { const mia = d.ritocca; if (!mia || mia.sballo === this) return; const f = (d.ritocca = (p, q) => { const r = mia(p, q); return p.caduto ? r : this.fumata.posa(r) }); f.sballo = this }
   apparizione(d, k) {
-    const L = this.visioni, coperto = Math.max(0, this.M.coperto?.(d.x, d.z) ?? 0), rif = Math.min(...this.posti.map((p) => lontani(p, d))), q = { bosco: coperto, prato: 1 - coperto, v: d.v, rifugio: 1 - liscio(25, 70, rif), cielo: 1 - 0.85 * coperto }; if (L.vive.length > 1 || !L.pronte.length) { this.poi = 1.5; return }
+    const L = this.visioni, coperto = Math.max(0, this.M.coperto?.(d.x, d.z) ?? 0), rif = Math.min(...this.M.case.map((c) => Math.hypot(c.p[0] - d.x, c.p[1] - d.z))), q = { bosco: coperto, prato: 1 - coperto, v: d.v, rifugio: 1 - liscio(25, 70, rif), cielo: 1 - 0.85 * coperto }; if (L.vive.length > 1 || !L.pronte.length) { this.poi = 1.5; return }
     const v = scegliVisione(L.pronte.filter((q) => !L.vive.some((a) => a.q.v === q)), q, L.viste, this.caso); if (!v) { this.poi = 2; return }
-    for (let i = 0; i < 8; i++) { const p = dovePosarla(d, v, this.caso); if (v.spazio === 'terra' && (this.M.urto(p.x, p.z) || Math.abs(M0(this.M, p) - M0(this.M, d)) > 5 || this.gente?.lista?.some((n) => n.vivo && lontani(n, p) < 3.5))) continue; L.apri(v.id, p, d); for (const [j, f] of [523, 659, 784].entries()) this.suona('nota', f * 2, 0.5, 0.012 + 0.01 * k, j * 0.12); break } this.poi = 7 + 6 * this.caso()
+    const c = this.scena.c, w = c.getWorldDirection(A); if (v.spazio === 'terra' && w.x * this.via[0] + w.z * this.via[1] < 0.985 * Math.hypot(w.x, w.z) * Math.hypot(...this.via)) { this.poi = 0.15; return } /* a metà di una curva no: un attimo dopo sarebbe fuori quadro */ const io = { x: d.x, z: d.z, rotta: d.corsa ?? d.rotta, v: d.v }, p = posaInVista({ x: c.position.x, y: c.position.y, z: c.position.z, dir: [w.x, w.y, w.z], fov: c.fov, aspect: c.aspect }, io, v, { altezza: (x, z) => this.M.altezza(x, z), libero: (x, z) => !this.M.urto(x, z) }, this.caso); if (!p || v.spazio === 'terra' && this.gente?.lista?.some((n) => n.vivo && lontani(n, p) < 3.5)) { this.poi = 0.8; return } L.apri(v.id, p, io); for (const [j, f] of [523, 659, 784].entries()) this.suona('nota', f * 2, 0.5, 0.012 + 0.01 * k, j * 0.12); this.poi = 7 + 6 * this.caso()
   }
 
   // ───────── attorno al disegno
@@ -286,8 +282,6 @@ class Sballata {
 
   // ───────── suoni e tasti
   /** Sintetici, finché non arrivano le registrazioni della chat audio. */
-  /** UNITO: il suono preparato da fumo-suoni.js; falso se l'audio non c'è, e allora si usa la nota di prima. */
-  fumoVero(m) { vivo.manda('fumo', m); return !!m.suonato }
   suona(che, ...q) { try { const g = this.vita?.gioco; if (che === 'nota') this.A.suono?.nota?.(...q); else g?.[che]?.(...q) } catch (e) { console.warn('[sballo] suono', e.message) } }
   ovatta(k) {
     const s = this.A.suono; if (!s?.c || !s.insieme) return; if (!this.filtro) { if (!k) return; const f = (this.filtro = s.c.createBiquadFilter()); f.type = 'lowpass'; f.Q.value = 0.4; f.frequency.value = 20000; try { s.insieme.disconnect(s.fine) } catch { this.filtro = null; return } s.insieme.connect(f); f.connect(s.fine) } if (Math.abs((this.ovattato ?? 0) - k) < 0.01) return; this.ovattato = k; this.filtro.frequency.setTargetAtTime(20000 * (1300 / 20000) ** k, s.c.currentTime, 0.4)

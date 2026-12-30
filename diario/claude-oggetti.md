@@ -80,3 +80,19 @@ Restano: un tirante dell'arco entra nel primo cuscino (`src/archi.js`: spostare 
 
 ## Tirante dell'arrivo fuori dai materassi
 Il picchetto di valle a destra stava sulla linea dei cuscini. All'arrivo ora sta a monte, a (mezzo + 2,35; 0,75): il tirante passa a 0,69 m dai materassi (misura in pianta). I materassi non si sono mossi, perché i loro ingombri per gli urti sono in `src/gare-aperte.js`. Vertici invariati (64.190). Visto in partita sul PC (codice db97ca15, 4 foto, nessun errore): il tirante non tocca più i cuscini.
+
+## Oggetti rifiniti (29 dicembre)
+Visto nello studio, non in partita: `node strumenti/turno-pc.mjs oggetti --minuti 5 -- node prove/oggetti-fini.mjs [materassi box seggiola aperta]`. 13 foto, nessun errore.
+- **Cinghie dei materassi**: nastro col cricchetto e il capo che pende, non più listelli.
+- **Materassi**: pieghe, cuciture e telo sporco.
+- **Box**: scritta nitida a 50 cm, righe degli sci e viti.
+- **Seggiola**: sedili a canali cuciti col cordolo nero, poggiapiedi di gomma coi denti.
+- **Restano**: da 50 cm la trama consumata dei sedili è un po' a quadretti; la punta di qualche cinghia finisce tagliata netta sul telo.
+
+## Gazebi del bar, uno per rifugio (29 dicembre, ramo claude/spigolo-cibi)
+
+A rifugi, come chiesto: in `src/bancone.js` ho toccato quattro righe. L'arredo si sceglie dal nome del rifugio (`arredoDi` in `src/gazebi.js`) e non più a giro di cinque; le luci calde vengono da `chiarori()` di `src/chiosco.js`; il vapore si spegne dove non c'è il paiolo. Gli export di prima restano. `src/profili-bar.js`: solo i colori dei liquori.
+Prove nuove: `prove/gazebi.mjs [arredo …]` (misure, viso dell'oste e posto del piatto liberi), `prove/gazebi-cede.mjs [arredo …]` (sta in piedi intero, cede senza pali), `prove/gazebi-studio.mjs [arredo …]` (foto e costo).
+
+**Fumo (29 dicembre, notte):** otto volute al secondo più dense (0,76) al posto di undici, e nove punti di controllo per decidere quali non si vedono: `prove/fumo-nascosto.mjs` verde su dodici nubi. Il nuovo aspetto non è ancora visto in foto e il costo sul PC va rimisurato; la fumogena resta fuori dai cubi (peso 0).
+**Rifiniture (29 dicembre, sera, ancora da vedere in foto):** quattordici baristi e quattordici abiti (`CHI` in `src/oste.js`, `ABITI` in `src/abito-oste.js`, stesso ordine degli arredi), clienti coi capelli sotto il berretto (`OSPITI`), un menù per lavagna (`DELLA_CASA` in `src/gazebi.js`; sotto la riga ci sono le voci vere di `src/dispensa.js`). Chi serve ha `abito: true`: il maglione sotto non si disegna più, da qualche metro spuntava dalla camicia. Le voci in cima alla lavagna per ora sono solo scritte, non si ordinano. Rosse anche su main: `capelli-vicini` (chiome oltre 62.000 triangoli) e `sguardo-gente` (occhio sinistro di `testa_tu`).

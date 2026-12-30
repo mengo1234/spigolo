@@ -23,7 +23,7 @@ export class Motoslitta {
     this.scena = scena; this.altezza = altezza; this.g = new THREE.Group(); this.telaio = new THREE.Group(); this.corpo = doppio('motoslitta', 14, esercito); this.corpo.rotation.y = Math.PI; this.telaio.add(this.corpo); this.telaio.userData.senzaPiede = true /* si muove: ferma un attimo, la neve le si alzava attorno a ogni appoggio e copriva i pattini */; this.g.add(this.telaio); scena.add(this.g); this.piega = 0; this.salto = 0; this.g.add(sotto())
     this.trasmissione = new Trasmissione()
     this.corpo.levels[0].object.userData.pronto.then(g => this.trasmissione.monta(g), () => {})
-    this.blu = luce(0x3a6bff, 1.5); this.blu.position.set(-0.17, 1.32, -1.26); this.faro = luce(0xfff3d6, 0.42); this.faro.position.set(0, 0.5, 1.25); this.telaio.add(this.blu, this.faro)
+    this.blu = luce(0x3a6bff, 1.5); this.blu.position.set(-0.17, 1.32, -1.26); this.faro = luce(0xfff3d6, 0.16); this.faro.position.set(0, 0.5, 1.25); this.telaio.add(this.blu, this.faro)
   }
   /** Cingolo e pattini posano sulla neve: rollio e beccheggio sono piccoli, si sporge chi guida. x, z e yaw di chi guida (avanti = +z del gruppo, come la gente in pista). */
   passo(dt, u, sp) {

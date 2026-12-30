@@ -1,3 +1,7 @@
+import { raccordaAscella } from './ascella-vicina.js'
+import { cursoreTecnico, risvoltoCollo, raccordaCollo } from './abiti-npc-trama.js'
+import { chiudiGhetta } from './ghetta-vicina.js'
+import { tagliaGiacca, presaOrlo, foderaGiacca, ripiegaGiacca } from './abiti-npc-giacca.js'
 // La sartoria: prende un capo liscio e, solo per chi è vicino, lo infittisce, ci scolpisce le pieghe, dà spessore ai bordi e ci cuce zip, cursori e linguette.
 // Tutto sta nelle misure a riposo del corpo: le ossa e la corporatura arrivano dopo, come per gli altri pezzi.
 const PASSO = 22, S = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }, G = (x, c, l) => { const q = (x - c) / l; return Math.exp(-q * q) }
@@ -43,6 +47,145 @@ function gambe(p) {
   const h = S(.14,.18,y) * (ghetta + stinco + coscia)
   const sotto = S(.775,.83,y)
   return (1 - sotto) * h - sotto * .005 * (1 - S(.90,.96,y))
+}
+// Solo calzoni vicini. Le pezze precalcolate vengono aggiunte dopo la
+// sartoria: preservare le loro sedi su rotula, tasca e fascia della ghetta.
+function taglioCalzoni(q) {
+  const p = q.p, x = Math.abs(p[0]), y = p[1], z = p[2], lato = p[0] < 0 ? -1 : 1
+  if (y < .152) {
+    // Bordo libero sotto il rinforzo. Si chiude verso il gambetto,
+    // attorno all'asse della caviglia, non verso il centro del corpo.
+    const t = 1 - S(.110, .152, y)
+    p[0] -= lato * (x - .117) * .27 * t
+    p[2] = chiudiGhetta(z, t)
+    // Al fondo il piede prende gradualmente il 45% del carico.
+    const tibia = lato > 0 ? 3 : 7
+    let piede = 0
+    for (let j = 0; j < 4; j++) if (q.o[j] === tibia + 1) piede += q.w[j]
+    const w = Math.round(piede * (1 - t) + 115 * t)
+    q.o = [tibia, tibia + 1, 0, 0]
+    q.w = [255 - w, w, 0, 0]
+    return
+  }
+  if (y < .31 || y > .87) return
+  const retro = 1 - S(.003, .040, z)
+  const interno = 1 - S(.115, .163, x)
+  // Ridare volume ai lati del ginocchio e al raccordo posteriore.
+  const rotula = G(y, .484, .094) * retro * S(.31, .40, y) * (1 - S(.55, .60, y))
+  p[0] += lato * .105 * S(0, .051, x) * (x - .109) * rotula
+  p[2] += .065 * (z - .016) * rotula
+  // Il bordo esterno non rientra tra rotula e quadricipite. Conserva
+  // l'appoggio della pezza anteriore e sfuma prima della tasca laterale.
+  const fianco = S(.002, .068, x) * (1 - S(.012, .049, z))
+  const latoLibero = 1 - S(.580, .630, y) * S(-.085, -.037, z)
+  const coscia = G(y,.554,.080) * S(.398,.495,y) * (1 - S(.615,.734,y))
+  const polpaccio = G(y,.364,.057) * S(.31,.345,y)
+  const radiale = Math.max(-1, Math.min(1, (x-.107)/.071))
+  // La cucitura interna ha meno agio. Lascia libero il cavallo e
+  // interrompi il rialzo prima che le gambe si tocchino.
+  p[0] += lato * radiale * fianco * latoLibero * (
+    coscia * (.005 + .007 * S(.104,.170,x)) + .005 * polpaccio)
+  // Sagoma posteriore continua dal gluteo alla piega del ginocchio.
+  // Il colmo del polpaccio resta distinto dalla parte convessa della coscia.
+  const posteriore = 1 - S(-.076, -.016, z)
+  const pieno = G(y,.586,.100) * S(.442,.523,y) * (1 - S(.650,.765,y))
+  const cavo = G(y,.457,.049) * S(.31,.39,y)
+  p[2] -= posteriore * S(.010,.060,x) *
+    (.014 * pieno + .006 * polpaccio + .003 * cavo)
+
+  // La piega centrale risale fra due volumi distinti. Evitare uno
+  // scalino fra il sottogluteo e l'inizio della coscia.
+  const seduta = G(y, .709, .104) * retro * interno * (1 - S(.78, .87, y))
+  p[2] -= .012 * seduta * G(x, .083, .050)
+  p[1] += .016 * G(x, 0, .044) * G(y, .552, .075) * retro * (1 - S(.70, .78, y))
+
+  // Il rialzo di pista raccoglie la cucitura centrale sopra le cosce.
+  // Scavare in profondità, lasciando ferme in quota le file ripiegate
+  // sotto la seduta. Il tassello si allarga scendendo verso l'interno.
+  if (y > .52 && z < .005 && x < .168) {
+    const tela = (1 - S(-.094, .005, z)) * (1 - S(.122, .168, x))
+      * S(.52, .60, y) * (1 - S(.772, .828, y))
+    const tassello = G(x, 0, .044 + .015 * (1 - S(.56,.74,y)))
+    const piegaSotto = y - .38 * (x - .075)
+    const appoggio = G(x, .081, .058)
+    // La piega obliqua finisce prima della tasca. Tra seduta e coscia
+    // il tessuto rientra e torna in rilievo sul bicipite femorale.
+    // Il margine interno risale con la cucitura. Sul fianco il taglio
+    // scende sotto l'appoggio e si tende verso l'esterno della coscia.
+    p[1] += tela * (.009 * tassello * (1 - S(.045,.085,x)) * G(y, .571, .054) * (1 - S(.59,.645,y))
+      - .006 * S(.027,.070,x) * S(.660,.707,y) * appoggio * G(piegaSotto, .704, .064))
+    p[2] += tela * (
+      .010 * tassello * G(y, .698, .143)
+      + appoggio * (.007 * G(piegaSotto, .649, .042) - .006 * G(y, .734, .057))
+      - .005 * G(x, .070, .036) * G(piegaSotto, .584, .049))
+  }
+  // Riprese corte sul lato posteriore esterno, sfalsate fra le
+  // gambe. Il cavo centrale resta libero per la piega mobile di snoda.
+  if (y > .528 && y < .61 && z < -.025 && x > .112) {
+    const bordo = S(.112,.143,x) * (1 - S(.148,.188,x))
+      * (1 - S(-.058,-.025,z)) * S(.528,.555,y) * (1 - S(.58,.61,y))
+    const alta = y - (.31 + .07 * lato) * (x - .133) - .005 * lato
+    p[2] += bordo * (.003 * G(alta,.564,.020) - .004 * G(alta,.587,.021))
+  }
+
+  // Il rialzo di pista porta i punti centrali inizialmente a metà coscia
+  // vicino al bacino. Stima la quota indossata solo per ripartire i pesi.
+  const salita = G(x, 0, .062) * S(.424, .539, y) * (1 - S(.597, .789, y))
+  const quota = y + .183 * salita
+  const pannello = S(.31, .39, y) * (1 - S(.702, .81, y))
+    * (1 - S(.118, .168, x) * S(.54, .60, y))
+    * Math.max(1 - S(-.047, .040, z), S(.58, .66, y))
+  // Anche sul davanti il centro del cavallo è tela libera. Due punti
+  // adiacenti non devono essere tirati da femori quasi contrapposti.
+  const centro = (1 - S(.002, .025, x)) * S(.49, .55, y) * (1 - S(.62, .68, y))
+  // Sotto la cintura le due metà della cucitura risalgono insieme.
+  const vita = (1 - S(.010, .066, x)) * S(.71, .772, y) * (1 - S(.793, .852, y))
+  const presa = Math.max(pannello, vita)
+  if (!presa && !centro) return
+  const femore = lato > 0 ? 2 : 6, altro = 8 - femore
+  // Distendi la transizione femore-tibia sul retro della rotula.
+  // Il perno resta a 498 mm e la pezza anteriore conserva i suoi pesi.
+  // snoda concentra la rotazione al centro. Distribuiscila su un tratto
+  // più lungo, sfumando verso il rialzo della cucitura interna.
+  // Lascia spazio al lembo interno quando coscia e polpaccio si chiudono.
+  // Il rialzo del cavallo dipende da x. Accompagna il rientro della tela
+  // anticipando la distribuzione della rotazione verso la cucitura.
+  const incavo = posteriore * S(.37, .43, quota) * (1 - S(.57, .63, quota))
+  p[0] += lato * .004 * incavo * G(quota, .498, .075) * G(x, .050, .035) * S(0, .030, x)
+  const presaRotula = S(.030, .085, x)
+  const piega = .30 * (quota - .498) * G(quota, .498, .135)
+    * (posteriore * presaRotula + incavo * (S(0, .090, x) - presaRotula))
+  const tibia = 1 - S(.311, .685, quota - piega)
+  const bacino = .47 * S(.63, .902, quota) + .086 * vita
+  const ponte = .5 * (1 - S(0, .069, x)) * S(.54, .69, quota)
+  // Mescolare per osso prima di scegliere i quattro canali. Il cambio
+  // di quota non deve scambiare di colpo tibia e schiena o cancellare
+  // il peso originario della schiena al limite esterno della correzione.
+  const diviso = (1 - tibia - bacino) * ponte
+  const ids = [femore, femore + 1, altro, 0]
+  const pesi = [1 - tibia - bacino - diviso, tibia, diviso, bacino]
+  for (let i = 0; i < 4; i++) pesi[i] *= 255 * presa
+  for (let i = 0; i < 4; i++) {
+    if (!q.w[i]) continue
+    const id = q.o[i], w = (1 - presa) * q.w[i], j = ids.indexOf(id)
+    if (j < 0) { ids.push(id); pesi.push(w) }
+    else pesi[j] += w
+  }
+  if (centro) {
+    const scambio = (pesi[0] - pesi[2]) * .5 * centro
+    pesi[0] -= scambio
+    pesi[2] += scambio
+  }
+  const ordine = ids.map((_, i) => i).sort((a,b) => pesi[b] - pesi[a] || ids[a] - ids[b])
+  let somma = 0
+  for (let i = 0; i < 4; i++) somma += pesi[ordine[i]]
+  let resto = 255
+  for (let i = 3; i >= 0; i--) {
+    const j = ordine[i]
+    q.o[i] = ids[j]
+    q.w[i] = i ? Math.round(255 * pesi[j] / somma) : resto
+    resto -= q.w[i]
+  }
 }
 // Il guscio resta teso sopra la spalla e la punta del gomito.
 // Sul lato interno il tessuto si raccoglie in due pieghe oblique,
@@ -91,6 +234,57 @@ const TAGLIO = {
 }
 /** Attorno a gomiti e ginocchia la maglia è fitta anche dove a riposo la stoffa è liscia: lì piega dopo, quando ci si muove (pieghe.js). */
 const snodo = (a, b) => { const x = Math.abs(a[0] + b[0]) / 2, y = (a[1] + b[1]) / 2, z = (a[2] + b[2]) / 2; return Math.hypot(x - .416, y - 1.230, z + .019) < .105 || x < .24 && Math.hypot((y - .497) * .9, 0) < .115 }
+// Ai due lati di un triangolo dell'ascella possono alternarsi clavicola e
+// braccio fra i quattro pesi. Ripartisci il carico lungo il giro manica,
+// passando per l'osso a mezza rotazione (62/63). Al fondo la tela scavalca
+// le due cosce, con una sola transizione morbida al centro del bacino.
+function raccorda(q, ossa, pesi, pendenza, presaCosce) {
+  const x = Math.abs(q.p[0]), y = q.p[1], sx = q.p[0] > 0
+  let t
+  if (y < .96) {
+    t = .85 * S(.96, .84, y)
+    const gambe = presaCosce * S(.99, .78, y), lato = S(-.13, .13, q.p[0])
+    ossa[0] = 0; ossa[1] = 1; ossa[2] = 2; ossa[3] = 6
+    pesi[0] = .97 - gambe; pesi[1] = .03
+    pesi[2] = gambe * lato; pesi[3] = gambe * (1 - lato)
+  } else {
+    t = S(.065, .135, x) * S(.37, .275, x) * S(1.09, 1.21, y) * S(1.55, 1.44, y)
+    if (!t) return
+    const manica = S(.105, .28, x + .14 * (y - 1.31))
+    const braccio = S(.185, .35, x + pendenza * (1.36 - y))
+    const petto = S(1.15, 1.42, y)
+    ossa[0] = 10; ossa[1] = 11; ossa[2] = sx ? 62 : 63; ossa[3] = sx ? 15 : 34
+    pesi[0] = (1 - manica) * (1 - petto); pesi[1] = (1 - manica) * petto
+    pesi[2] = manica * (1 - braccio); pesi[3] = manica * braccio
+  }
+  // Quattro pesi nuovi e al massimo quattro ossa originali diverse.
+  let n = 4
+  for (let i = 0; i < 4; i++) pesi[i] = pesi[i] * t * 255
+  for (let i = 0; i < 4; i++) {
+    let j = 0
+    while (j < n && ossa[j] !== q.o[i]) j++
+    if (j === n) { ossa[j] = q.o[i]; pesi[j] = 0; n++ }
+    pesi[j] += q.w[i] * (1 - t)
+  }
+  // Inserimento stabile per conservare la precedenza a parità di peso.
+  for (let i = 1; i < n; i++) {
+    const o = ossa[i], w = pesi[i]
+    let j = i
+    while (j > 0 && pesi[j - 1] < w) {
+      ossa[j] = ossa[j - 1]; pesi[j] = pesi[j - 1]; j--
+    }
+    ossa[j] = o; pesi[j] = w
+  }
+  const s = pesi[0] + pesi[1] + pesi[2] + pesi[3]
+  let resto = 255
+  for (let i = 0; i < 4; i++) {
+    q.o[i] = ossa[i]
+    q.w[i] = Math.round(pesi[i] * 255 / s)
+    resto -= q.w[i]
+  }
+  q.w[0] += resto
+}
+
 export const CAPI = Object.keys(TAGLIO).map((n) => [n, TAGLIO[n].da ?? n]) // [capo, pezzo del file da cui è tagliato]
 /** Cuce un capo per chi è vicino, a fettine: chi la chiama decide quando andare avanti, così non ci sono scatti. B: i dati del file; z: il pezzo; scala: metri per unità. */
 export function* cuciCapo(B, z, nome, scala, aggiunte) {
@@ -122,17 +316,62 @@ export function* cuciCapo(B, z, nome, scala, aggiunte) {
     V.forEach((q, k) => { const g = so[gr[k]], t = fermo[gr[k]] ? 0 : 1 - S(1.43, 1.49, q.p[1]); q.p = q.p.map((x, e) => x + (g[e] / g[3] - x) * t); delete q.h }); const F = somma(facce); let s = 0; V.forEach((q, k) => { s += dot(F[gr[k]], q.n) }); const d = s < 0 ? -1 : 1; spalma(F.map((f) => [f[0] * d, f[1] * d, f[2] * d])); yield }
   const cav = new Float32Array(V.length)
   if (c.f) {
-    const verso = Math.sign(somma(facce).reduce((s, f, g) => s, 0) || 1); { let k = 0; for (const q of V) { if (k++ % 300 === 0) yield; q.p = più(q.p, q.n, q.h ?? c.f(q.p)) } } const F = somma(facce); let s = 0; V.forEach((q, k) => { s += dot(F[gr[k]], q.n) }); const dir = (s < 0 ? -1 : 1) * verso
+    const verso = Math.sign(somma(facce).reduce((s, f, g) => s, 0) || 1); { let k = 0; for (const q of V) { if (k++ % 300 === 0) yield; q.p = più(q.p, q.n, q.h ?? c.f(q.p)) } }
+    if (nome === 'giacca' || nome === 'piumino') {
+      for (let i = 0; i < V.length; i++) {
+        if (i % 500 === 0) yield
+        tagliaGiacca(V[i].p, nome === 'piumino')
+      }
+    }
+    if (nome === 'calzoni') {
+      for (let i = 0; i < V.length; i++) {
+        if (i % 500 === 0) yield
+        taglioCalzoni(V[i])
+      }
+    }
+    const F = somma(facce); let s = 0; V.forEach((q, k) => { s += dot(F[gr[k]], q.n) }); const dir = (s < 0 ? -1 : 1) * verso
     spalma(F.map((f) => [f[0] * dir, f[1] * dir, f[2] * dir]))
     // quanto un punto sta in una valle (+) o su un dosso (−): serve alle ombre e ai colori consumati
     let L = new Float32Array(N), Q = new Float32Array(N); for (let k = 0; k < T.length; k++) { const a = T[k], b = T[k - k % 3 + (k + 1) % 3], d = meno(V[b].p, V[a].p), l = Math.hypot(...d) || 1; L[gr[a]] += dot(d, V[a].n) / l; Q[gr[a]]++; L[gr[b]] -= dot(d, V[b].n) / l; Q[gr[b]]++ }
     for (let g = 0; g < N; g++) L[g] /= Q[g] || 1; const M = new Float32Array(N), K = new Float32Array(N); for (let k = 0; k < T.length; k++) { const a = gr[T[k]], b = gr[T[k - k % 3 + (k + 1) % 3]]; M[a] += L[b]; K[a]++; M[b] += L[a]; K[b]++ } V.forEach((_, k) => { const g = gr[k]; cav[k] = Math.max(-1, Math.min(1, (L[g] * .5 + M[g] / (K[g] || 1) * .5) * 4.2)) })
   }
+  if (nome !== 'calzoni') {
+    // Sul piumino il braccio trascinava troppo presto l'imbottitura sotto l'ascella.
+    const pendenza = nome === 'piumino' ? .18 : .35
+    // L'orlo imbottito segue di più il bacino per non schiacciarsi fra le cosce in curva.
+    const presaCosce = nome === 'piumino' ? .44 : .53
+    const ossa = new Uint8Array(8), pesi = new Float64Array(8)
+    for (let i = 0; i < V.length; i++) {
+      if (i % 500 === 0) yield
+      const p = V[i].p
+      const orlo = p[1] < .96 && (nome === 'giacca' || nome === 'piumino')
+      raccorda(V[i], ossa, pesi, pendenza, orlo ? presaOrlo(p, presaCosce, nome === 'piumino') : presaCosce)
+    }
+  }
+  if (nome === 'giacca') yield* raccordaAscella(V, T, gr)
   yield; const X = [], agg = (q, p, nn, extra) => { V.push({ ...q, p, n: nn, ...extra }); return V.length - 1 }
   // l'orlo: la stoffa gira, ha uno spessore e dentro si vede la fodera
   { const E = new Map(); for (let k = 0; k < T.length; k++) { const a = T[k], b = T[k - k % 3 + (k + 1) % 3], ga = gr[a], gb = gr[b], w = ga < gb ? ga * 1e6 + gb : gb * 1e6 + ga; E.has(w) ? E.set(w, null) : E.set(w, [a, b, T[k - k % 3 + (k + 2) % 3]]) }
     const D = new Map(), bordo = [...E.values()].filter(Boolean); for (const [a, b, d] of bordo) { const e = uni(meno(V[b].p, V[a].p)); let f = meno(V[a].p, V[d].p); f = uni(più(f, e, -dot(f, e))); for (const q of [a, b]) { const g = D.get(gr[q]) ?? [0, 0, 0]; D.set(gr[q], più(g, f, 1)) } }
-    const giri = new Map(), anello = (q) => { if (giri.has(q)) return giri.get(q); const A = V[q], d = uni(D.get(gr[q])), n = A.n, P = [[.0022, -.0004, .8, .6], [.0030, -.0022, 1, -.1], [.0014, -.0040, .4, -.9], [-.0220, -.0046, 0, -1]], r = [q, ...P.map(([x, y, a, b], i) => { cav.length; return agg(A, più(più(A.p, d, x), n, y), uni(più([d[0] * a, d[1] * a, d[2] * a], n, b)), { fod: i > 2 }) })]; giri.set(q, r); return r }
+    const guscio = nome === 'giacca' || nome === 'piumino'
+    const giri = new Map(), anello = (q) => {
+      if (giri.has(q)) return giri.get(q)
+      const A = V[q], d = uni(D.get(gr[q])), n = A.n
+      const P = [[.0022, -.0004, .8, .6], [.0030, -.0022, 1, -.1], [.0014, -.0040, .4, -.9], [-.0220, -.0046, 0, -1]]
+      const r = [q, ...P.map(([x, y, a, b], i) => {
+        if (guscio && A.p[1] > 1.48) {
+          const interno = risvoltoCollo(A.p, i)
+          return agg(A, interno.p, interno.n, { fod: i === 3 })
+        }
+        if (guscio && A.p[1] < .90) {
+          const interno = foderaGiacca(A.p, i)
+          return agg(A, interno.punto, uni(interno.n), { fod: i > 0 })
+        }
+        return agg(A, più(più(A.p, d, x), n, y), uni(più([d[0] * a, d[1] * a, d[2] * a], n, b)), { fod: i > 2 })
+      })]
+      giri.set(q, r)
+      return r
+    }
     for (const [a, b] of bordo) { const x = anello(a), y = anello(b); for (let k = 0; k < 4; k++) X.push(y[k], x[k], x[k + 1], y[k], x[k + 1], y[k + 1]) } }
   yield
   // dal disegno piatto al capo cucito: serve per appoggiare zip e linguette dove dice la mappa
@@ -148,14 +387,20 @@ export function* cuciCapo(B, z, nome, scala, aggiunte) {
     if (c.tesa) { const P = file.map((r) => r.map((q) => q.p)), w = 3; file.forEach((r, i) => r.forEach((q, j) => { const a = [0, 0, 0]; let k = 0; for (let d = -w; d <= w; d++) { const o = P[i + d]?.[j]; if (o) { k++; a[0] += o[0]; a[1] += o[1]; a[2] += o[2] } } const g = a.map((x) => x / k), su = dot(meno(q.p, g), q.n); q.p = più(su > 0 ? q.p : g, q.n, .0032) })) }
     for (let i = 0; i < file.length; i++) { const r = file[i]; const me = r[r.length >> 1]; if (pp) l += Math.hypot(...meno(me.p, pp)); pp = me.p; const lato = uni(meno(r[r.length - 1].p, r[0].p)), fine = i === 0 || i === file.length - 1 ? .25 : 1
       const q = r.map((a, j) => { const s0 = j ? prof[j][1] - prof[j - 1][1] : prof[1][1] - prof[0][1], s1 = j < prof.length - 1 ? prof[j + 1][1] - prof[j][1] : s0, x0 = j ? prof[j][0] - prof[j - 1][0] : 1, x1 = j < prof.length - 1 ? prof[j + 1][0] - prof[j][0] : 1, pe = (s0 / (x0 || .1) + s1 / (x1 || .1)) / 2; return cosa({ ...a, o: me.o, w: me.w }, che, (prof[j][0] - prof[0][0]) / w, l, uni(più(a.n, lato, -pe * .7)), prof[j][1] / 1000 * fine) })
-      if (prima) for (let j = 0; j < q.length - 1; j++) { lati(prima[j], prima[j + 1], q[j]); lati(prima[j + 1], q[j + 1], q[j]) } prima = q; capo ??= { me, lato }; capo.fine = { me, lato, l } } return capo }
-  const scatola = (q, avanti, lato, [x, y, zz], [cx, cy, cz], che) => { const n = q.n, F = [[n, avanti, lato, zz, y, x], [avanti, n, lato, y, zz, x], [avanti.map((a) => -a), n, lato, y, zz, x], [lato, n, avanti, x, zz, y], [lato.map((a) => -a), n, avanti, x, zz, y]], ce = più(più(più(q.p, avanti, cy), lato, cx), n, cz); for (const [nn, a, b, d, da, db] of F) { const c4 = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => agg({ ...q, t: 0 }, più(più(più(ce, nn, d / 2), a, i * da / 2), b, j * db / 2), uni(più(nn, più(a.map((r) => r * i), b, j), .22)), { s: 13, u: (che + .5) / 8, v: .1 })); lati(c4[0], c4[1], c4[2]); lati(c4[0], c4[2], c4[3]) } }
-  const cursore = (E, verso, gr = 1) => { if (!E?.fine) return; const { me, lato } = E.fine, a = uni(croce(me.n, lato)), giu = a[1] * verso > 0 ? a : a.map((x) => -x), q = me; scatola(q, giu, lato, [.0085 * gr, .012 * gr, .0036], [0, .004, .0034], 1); scatola(q, giu, lato, [.0045 * gr, .026 * gr, .0016], [0, -.016 * gr, .0052], 1); scatola(q, giu, lato, [.0068 * gr, .012 * gr, .0026], [0, -.026 * gr, .0050], 1) }
-  yield; if (c.zip) cursore(striscia(.25, .034, .25, .600, [[-12, .1], [-11, 1.5], [-6.5, 1.9], [-3.6, 1.7], [-2.6, .9], [0, 1.6], [2.6, .9], [3.6, 1.7], [6.5, 1.9], [11, 1.5], [12, .1]], 0), 1, 1.1)
-  for (const [a, b, d, e] of c.tasche ?? []) cursore(striscia(a, b, d, e, [[-7.5, .1], [-6.5, 1.5], [-3.2, 1.8], [-2.2, .7], [0, 1.3], [2.2, .7], [3.2, 1.8], [6.5, 1.5], [7.5, .1]], 0), 1, .85)
+      if (prima) for (let j = 0; j < q.length - 1; j++) { lati(prima[j], prima[j + 1], q[j]); lati(prima[j + 1], q[j + 1], q[j]) } prima = q; capo ??= { me, lato }; capo.fine = { me, lato, l } } if (capo) capo.file = file; return capo }
+  const cursore = (E, gr) => cursoreTecnico(E, gr, agg, lati, c.tesa)
+  yield; if (c.zip) cursore(striscia(.25, .034, .25, .600, [[-12, .1], [-11, 1.5], [-6.5, 1.9], [-3.6, 1.7], [-2.6, .9], [0, 1.6], [2.6, .9], [3.6, 1.7], [6.5, 1.9], [11, 1.5], [12, .1]], 0), 1.1)
+  for (const [a, b, d, e] of c.tasche ?? []) cursore(striscia(a, b, d, e, [[-7.5, .1], [-6.5, 1.5], [-3.2, 1.8], [-2.2, .7], [0, 1.3], [2.2, .7], [3.2, 1.8], [6.5, 1.5], [7.5, .1]], 0), .85)
   if (c.polsi) for (const [a, b] of [[.228, .300], [.728, .800]]) striscia(a, .9515, b, .9515, [[-12, .1], [-11.4, 2.4], [-9, 3], [0, 3.2], [9, 3], [11.4, 2.4], [12, .1]], 2)
   // Il generatore offline ricava i pannelli dalla stessa superficie già cucita.
   if (aggiunte) yield* aggiunte(V, T, nome, c, su, agg, lati)
+  if (nome === 'giacca' || nome === 'piumino') {
+    raccordaCollo(V,T)
+    for (let i=0; i<V.length; i++) {
+      if (i%500===0) yield
+      if (V[i].p[1]<.88) ripiegaGiacca(V[i])
+    }
+  }
   yield; T = T.concat(X)
   const b = new ArrayBuffer(V.length * PASSO), i16 = new Int16Array(b), u16 = new Uint16Array(b), i8 = new Int8Array(b), u8 = new Uint8Array(b), str = new Uint8Array(V.length)
   V.forEach((q, k) => { const o = k * PASSO, h = o >> 1; for (let a = 0; a < 3; a++) { i16[h + a] = Math.round(q.p[a] / sc); i8[o + 6 + a] = Math.round(q.n[a] * 127) } u8[o + 9] = q.t; u16[h + 5] = Math.round(Math.min(1, Math.max(0, q.u)) * 65535); u16[h + 6] = Math.round(Math.min(1, Math.max(0, q.v)) * 65535); for (let a = 0; a < 4; a++) { u8[o + 14 + a] = q.o[a]; u8[o + 18 + a] = q.w[a] }

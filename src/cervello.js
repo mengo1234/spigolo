@@ -127,11 +127,12 @@ export class Cervello {
     }
     // ───── gli altri: chi sta a monte lascia passare chi sta a valle, e chi è a terra si gira al largo
     if ((n.turno = ((n.turno ?? n.i) + 1) % 3) === 0) {
-      n.davanti = null; let presto = 2.8; const nx = Math.sin(n.yaw) * v, nz = Math.cos(n.yaw) * v, largo = C.liv === 2 ? 1.9 : 1.6
+      n.davanti = null; let presto = 2.8, folla = 0; const nx = Math.sin(n.yaw) * v, nz = Math.cos(n.yaw) * v, largo = C.liv === 2 ? 1.9 : 1.6
       const terra = G.perTerra ?? [], gente = G.lista.length // sci e tavole lasciati sulla neve: ci si gira attorno come a chi sta fermo
       for (let i = 0; i < gente + terra.length; i++) {
         const o = i < gente ? G.lista[i] : terra[i - gente], ox = o.x - n.x, oz = o.z - n.z; if (o === n || !o.vivo || !(Math.abs(ox) < 40 && Math.abs(oz) < 40) || (n.classe && o.classe === n.classe) || (n.diverbio && n.diverbio === o.diverbio && n.diverbio.fase === 'arriva')) continue
         const ov = o.giu || o.stato === 'fermo' ? 0 : o.vc, ux = Math.sin(o.yaw) * ov - nx, uz = Math.cos(o.yaw) * ov - nz, a = ox * tx + oz * tz; if (a < -1.2) continue // chi è dietro ci pensa lui
+        if (a < 24 && Math.abs(ox * tz - oz * tx) < 8) folla += 1 - a / 32 // quanta gente ha davanti
         if (o.classe && a < 38 && Math.abs(ox * tz - oz * tx) < 22) n.scolari = o.classe // una classe: si passa dall'altra parte, larghi
         if ((o.giu > 0.4 || o.recita?.ferito === o && o.recita.chiama) && a > (o.recita ? 6 : 3) && a < 26 && !n.serve && !n.aiuta && !o.soccorso && !o.classe && !o.azione && C.liv > 0 && !C.duro && (!n.gruppo || n.gruppo === o.gruppo) && !n.classe && !n.finito && !n.diverbio && n.stato === 'scia' && !(n.fuga > 0) && Math.abs(ox * tz - oz * tx) < 9) { n.aiuta = 11; n.aiutaA = o; n.segnala = 0; n.chiesto = false; o.soccorso = n }
         if (o.giu > 0 && o.giu < 0.6 && a > 0 && a < 24 && n.visto2 !== o && !n.aiuta && n.stato === 'scia') { n.visto2 = o; const che = a < 9 ? this.spavento(n, ox * tz - oz * tx, 0.8) : null; if (che !== 'tira dritto' && !n.occhiata) n.occhiata = { n: o, t: 1 + 1.4 * Math.random() } } // uno cade lì davanti
@@ -144,10 +145,12 @@ export class Cervello {
         if (t > presto || r > largo) continue
         presto = t; n.davanti = o; n.fra_ = t; n.passa = passa; n.suo = ov; n.fianco_ = a < 1.5
       }
+      n.folla_ = (n.folla_ ?? 0) + (Math.min(3, folla) - (n.folla_ ?? 0)) * 0.12
     }
     // è caduto qualcun altro: il primo che passa si ferma e chiede
     const A = n.aiutaA; if (A) { if (!A.vivo || n.aiuta <= 0) { n.aiutaA = null; n.aiuta = 0 } else { const ox = A.x - n.x, oz = A.z - n.z, q = this.soccorre(n, dt, ox * tx + oz * tz, ox * tz - oz * tx, cede, !A.giu && !A.recita, dist); vuole = q.vuole; cede = q.cede } }
     if (n.prudente > 0) { n.prudente -= dt; cede *= 0.7 }
+    if (n.folla_ > 0.4 && !n.gruppo && !n.classe) cede *= 1 - [0.06, 0.08, 0.1][C.liv] * (n.folla_ - 0.4) // in mezzo agli altri si va più piano, prima ancora che uno ti tagli la strada
     const o = n.davanti
     if (o?.vivo && vuole === null) {
       if (!n.tieni || n.fianco_) { const b = Math.abs(n.passa) > 0.15 ? n.passa : (o.x - n.x) * tz - (o.z - n.z) * tx; let s = Math.abs(b) > 0.1 ? -Math.sign(b) : lat > 0 ? -1 : 1; if (s * lat > mezza - 0.8 && !n.fianco_) s = -s; n.lato_ = s; n.tieni = 0.8 }
@@ -162,12 +165,12 @@ export class Cervello {
     // ───── quello che fa per conto suo
     if (C.salta && !n.salto && vuole === null && (n.trucco -= dt) < 0 && v > 5 && n.blend === 0 && (n.trucco < -9 || this.dosso(n, v))) { n.trucco = fra(5, 13); n.salto = { t: 0, su: fra(0.9, 1), giro: Math.random() < 0.45 ? (Math.random() < 0.5 ? -1 : 1) : 0, posa: uno(['esulta', 'afferra', 'sbraccia']) } }
     if (n.salto) this.salta(n, dt)
-    if (n.tipo === 'imbranato' && n.stato === 'scia' && !n.aiuta && dist < 60 && (n.inciampa -= dt) < 0) { if (!n.sbilancia) { n.sbilancia = 1.3; this.fa(n, 'sbraccia', 1.4) } if (n.inciampa < -1.2) { n.inciampa = fra(25, 70); if (G.soccorsi.calmo) return this.cade(n, tx, tz, dist) } }
-    n.spinta = C.liv === 2 && v < n.v * 0.75 && cede > v + 1 ? Math.min(1, n.spinta + dt * 2) : Math.max(0, n.spinta - dt * 2) // prende velocità spingendo
+    if (n.tipo === 'imbranato' && n.stato === 'scia' && !n.aiuta && dist < 60 && (n.inciampa -= dt * Math.min(1, v / Math.max(1, n.v))) < 0) { if (!n.sbilancia) { n.sbilancia = 1.3; this.fa(n, 'sbraccia', 1.4) } if (n.inciampa < -1.2) { n.inciampa = fra(25, 70); if (G.soccorsi.calmo) return this.cade(n, tx, tz, dist) } }
+    n.spinta = C.liv > 0 && n.pattina ? Math.min(1, n.spinta + dt * 2) : Math.max(0, n.spinta - dt * 2) // prende velocità spingendo
     // ───── di lato ci si va con lo slancio di un corpo, non a scatti
-    const meta = vuole ?? (dist < 14 && !d.a && tv > 2 ? 0 : limita(((n.linea ?? 0) + (n.schiva ?? 0) - n.scarto) * 0.7, -1.4, 1.4)), spinta = C.liv === 2 ? 12 : C.liv ? 8 : 5; let as = limita((meta - n.vs) * 4, -spinta, spinta)
+    const meta = vuole ?? (dist < 14 && !d.a && tv > 2 ? 0 : limita(((n.linea ?? 0) + (n.schiva ?? 0) - n.scarto) * 0.7, -1.4, 1.4)), spinta = (C.liv === 2 ? 7.5 : C.liv ? 5.5 : 4) * (vuole !== null && (o?.vivo && n.fra_ < 0.9 || dist < 9) ? 1.5 : 1); const urge = vuole !== null && dist < 14, sterza = urge ? spinta : Math.min(spinta, 0.7 + v * v / 2.4) /* piano piano non si va di lato: uno sci gira, non scivola come un granchio. Chi ha qualcuno addosso si butta lo stesso */; let as = limita((meta - n.vs) * 4, -sterza, sterza)
     if (Math.abs(lat) > mezza && as * lat > 0) as = 0; n.as += (as - n.as) * Math.min(1, dt * 9); n.vs += n.as * dt; if (Math.abs(lat) > mezza && n.vs * lat > 0) n.vs *= 1 - Math.min(1, dt * 6)
-    n.vs = limita(n.vs, -0.75 * v - 0.3, 0.75 * v + 0.3); n.scarto += n.vs * dt; if (Math.abs(lat) > mezza) n.scarto -= Math.sign(lat) * Math.min(1.5, Math.abs(lat) - mezza) * dt * 4 // la pista finisce qui
+    { const l = 0.75 * v + (urge ? 0.3 : 0.05); n.vs = limita(n.vs, -l, l) }; n.scarto += n.vs * dt; if (Math.abs(lat) > mezza) n.scarto -= Math.sign(lat) * Math.min(1.5, Math.abs(lat) - mezza) * dt * 4 // la pista finisce qui
     // lo sguardo: prima gli occhi e la testa, poi il corpo
     const U = n.occhiata; if (U) { U.t -= dt; if (U.t < 0 || !U.n.vivo) n.occhiata = null }
     const a = U && n.occhiata ? limita(giro(Math.atan2(U.n.x - n.x, U.n.z - n.z) - n.yaw), -1.5, 1.5) : guarda ? limita(giro(Math.atan2(dx, dz) - n.yaw), -1.5, 1.5) * guarda : 0; n.sguardo += (a - n.sguardo) * Math.min(1, dt * (guarda || U ? 7 : 3))

@@ -22,6 +22,12 @@ const POSATA = asta([0, 0.003, -0.085], [0, 0, 0.045], 0.0036)
 export const PRESE = {
   bastone: { forma: tornito([[0.0165, -0.077], [0.0138, -0.058], [0.0162, -0.042], [0.0143, -0.027], [0.017, -0.011], [0.0152, 0.004], [0.0176, 0.021], [0.0163, 0.041], [0.0186, 0.06], [0.0222, 0.074], [0.0213, 0.085]]), posto: [-0.0055, -0.006, 0] },
   grilletto: { forma: asta([0, -0.09, 0.012], [0, 0.03, -0.004], 0.0165), posto: [-0.0055, 0, 0], dita: [0, 1, 1, 1], riposo: [38, 34, 18] },
+  guardia: { forma: asta([0, -0.09, 0.012], [0, 0.03, -0.004], 0.0165), posto: [-0.0055, 0, 0], dita: [0, 1, 1, 1], riposo: [6, 7, 5] }, // l'indice steso lungo il castello: fuori dal grilletto finché non si mira
+  tira: { forma: asta([0, -0.09, 0.012], [0, 0.03, -0.004], 0.0165), posto: [-0.0055, 0, 0], dita: [0, 1, 1, 1], riposo: [46, 52, 28] },
+  cartuccia: { forma: asta([0, -0.033, 0], [0, 0.033, 0], 0.0104), posto: [-0.012, 0.03, -0.014], dita: [1, 1, 0, 0], riposo: [70, 88, 46] }, // sporge oltre l'indice, col pollice dietro
+  caricatore: { forma: asta([0, -0.06, 0], [0, 0.06, 0], 0.0165), posto: [-0.0075, 0, -0.004] },
+  carrello: { forma: asta([0, -0.05, 0], [0, 0.05, 0], 0.0185), posto: [-0.0135, 0, -0.012] },
+  pomello: { forma: asta([0, -0.02, 0], [0, 0.02, 0], 0.0105), posto: [-0.012, 0.022, -0.014], dita: [1, 1, 0, 0], riposo: [70, 88, 46] },
   bombardino: { forma: insieme(tornito(BOMBARDINO), manico(0.033, 0.022, 0.1, 0.037, 0.0054)), posto: [-0.068, -0.061, -0.004], dita: [1, 1, 1, 0], riposo: [78, 92, 50], gancio: true, pollice: [-0.02, 0.044, -0.022] },
   birra: { forma: insieme(tornito([[0.0365, 0], [0.0417, 0.004], [0.0412, 0.07], [0.0405, 0.14]]), manico(0.0385, 0.0215, 0.12, 0.036, 0.0063)), posto: [-0.0735, -0.061, -0.004], dita: [1, 1, 1, 0], riposo: [78, 92, 50], gancio: true, pollice: [-0.02, 0.044, -0.022] },
   brule: { forma: insieme(tornito(TAZZA), manico(0.037, 0.013, 0.082, 0.037, 0.0062)), posto: [-0.072, -0.036, -0.004], dita: [1, 1, 0, 0], riposo: [80, 94, 52], gancio: true, pollice: [-0.022, 0.05, -0.018] },
@@ -53,6 +59,7 @@ export const PRESE = {
   cerniera: { forma: cassa([0, 0, 0], [0.0022, 0.014, 0.005], 0.002), posto: [-0.05, 0.02, -0.008], assi: [[0, 0, 1], [-1, 0, 0], [0, -1, 0]], dita: [1, 0, 0, 0], riposo: [55, 72, 38] },
   gettone: { forma: cassa([0, 0.0012, 0], [0.0128, 0.0013, 0.0128], 0.001), posto: [-0.052, 0.02, -0.03], assi: [[0, 0, 1], [1, 0, 0], [0, 1, 0]], dita: [1, 0, 0, 0], riposo: [52, 66, 36] },
   piano: { forma: (x, y, z) => y, posto: [-0.0145, 0, 0], assi: [[0, -1, 0], [1, 0, 0], [0, 0, 1]], pollice: [-14, 14, 2, 8, 6] },
+  telefono: { forma: cassa([0, 0, 0], [0.076, 0.037, 0.0055], 0.004), posto: [-0.022, 0.05, -0.015], assi: [[0, 0.866, -0.5], [0, -0.5, -0.866], [-1, 0, 0]], pollice: [-0.034, 0.06, -0.003] }, // di sbieco nel palmo, come lo si tiene davvero: x verso l'altoparlante, z il vetro
   canna: { forma: asta([0, -0.2, 0], [0, 0.2, 0], 0.025), posto: [-0.014, 0, -0.012], pollice: [-0.012, 0.03, -0.012] },
 }
 /** Prese che non toccano niente: mano sciolta, tesa, pugno, saluto, contro la neve. */

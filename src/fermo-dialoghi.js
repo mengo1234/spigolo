@@ -6,6 +6,7 @@ import { REATI } from './fermo.js'
 /** Battute per carattere: p paziente, r rigido, i ironico, t vale per tutti. */
 const B = {
   apre: { p: ['Buongiorno. Si fermi un momento qui con noi.', 'Buongiorno. Va tutto bene? Dobbiamo parlare un attimo.', 'Salve. Due minuti e poi vediamo.'], r: ['Carabinieri. Resti dov’è.', 'Buongiorno. Non si muova da qui.', 'Carabinieri. Un controllo.'], i: ['Buongiorno. Che fretta, eh?', 'Eccoci qua. Io a quest’ora volevo un caffè.', 'Salve. Finalmente ci si ferma.'] },
+  serio: { p: ['Si fermi qui, per favore. È una cosa seria.'], r: ['Carabinieri. Resti dov’è.'], i: ['Buongiorno. Oggi, purtroppo, niente battute.'] },
   conosce: { p: ['Ci siamo già visti, se non sbaglio.', 'Ancora Lei. Speravo di vederci per un saluto.'], r: ['Ci conosciamo già. Non è un buon inizio.', 'Di nuovo. Ho una buona memoria.'], i: ['Ah, ci si rivede. Le facciamo la tessera?', 'Di nuovo insieme. Comincio a preoccuparmi.'] },
   bugiardo: { p: ['L’altra volta non mi ha detto la verità. Oggi proviamo meglio.'], r: ['L’altra volta mi ha mentito. Me lo ricordo.'], i: ['L’altra volta mi ha raccontato una bella storia. Oggi la versione corta.'] },
   fuggito: { p: ['L’altra volta è andata via di corsa, la nostra chiacchierata.'], r: ['L’ultima volta è scappato qualcuno. Oggi no.'], i: ['Oggi restiamo fermi, sì? Ho le gambe stanche.'] },
@@ -28,6 +29,7 @@ const B = {
   resistenza2: { t: ['Mettere le mani addosso a noi non si fa.'] }, sospetto2: { t: ['È un controllo, niente di più.', 'Ci pareva di cercare Lei. Vediamo.'] },
   documento: { p: ['Mi fa vedere lo skipass, per favore?', 'Un documento, con calma.'], r: ['Documento.', 'Skipass e documento, prego.'], i: ['Lo skipass, se non se l’è mangiato il vento.', 'Un documento. Anche con la foto brutta, va bene.'] },
   domanda: { p: ['Mi racconta Lei com’è andata?', 'Adesso la ascolto.'], r: ['Che cosa ha da dire?', 'Risponda, per favore.'], i: ['Sentiamo. Ho tutto il pomeriggio. Quasi.', 'Prego, la parola a Lei.'] },
+  ancora: { p: ['Mi aiuti a capire meglio.'], r: ['Glielo chiedo un’altra volta. L’ultima.'], i: ['Facciamo la seconda versione?'] },
   // come prendono la risposta
   'scusa:ok': { p: ['Apprezzo che lo dica.', 'Va bene. Capita di sbagliare, conta ammetterlo.'], r: ['Ne prendo nota.', 'Le scuse vanno bene. Il fatto resta.'], i: ['Oh, una persona che chiede scusa. Me lo segno.', 'Bene. Così finiamo prima.'] },
   'collabora:ok': { p: ['Grazie, così è più semplice.'], r: ['Bene.'], i: ['Ecco, vede? Non è difficile.'], },
@@ -39,12 +41,21 @@ const B = {
   'rifiuta:rispettano': { p: ['È un suo diritto, e non ho motivi per insistere.'], r: ['Non posso obbligarla. Per oggi.'], i: ['Zaino segreto. Va bene, mi tengo la curiosità.'] }, 'rifiuta:cercano': { p: ['Capisco, ma qui il motivo c’è. Dobbiamo guardare.'], r: ['Il motivo ce l’abbiamo. Si guarda lo stesso.'], i: ['Ci provo anch’io, a casa. Non funziona. Apriamo.'] },
   'reagisce:reagisce': { t: ['Ferme le mani! Adesso cambia tutto.', 'No. Questo proprio no.'] },
   zaino: { p: ['Posso dare un’occhiata allo zaino?', 'Le dispiace se guardiamo nello zaino?'], r: ['Apra lo zaino.', 'Adesso lo zaino.'], i: ['E nello zaino, merenda o sorprese?', 'Vediamo lo zaino. Se c’è lo strudel, dividiamo.'] },
-  pulito: { t: ['Qui niente. Tutto a posto.', 'Zaino pulito.', 'Solo roba da sci.'] }, erba: { t: ['Ecco. Questa la teniamo noi.', 'Trovata. Non è origano.'] }, roba: { t: ['Questi non sono suoi. Tornano a chi li cerca.'] }, arma: { t: ['Un’arma. Questa resta con noi.', 'Piano. Qui c’è un’arma.'] },
+  pulito: { t: ['Nello zaino, solo roba da sci.', 'Nello zaino non c’è altro.', 'Guanti, acqua, merenda. Nient’altro.'] }, erba: { t: ['Ecco. Questa la teniamo noi.', 'Trovata. Non è origano.'] }, roba: { t: ['Questi non sono suoi. Tornano a chi li cerca.'] }, arma: { t: ['Un’arma. Questa resta con noi.', 'Piano. Qui c’è un’arma.'] },
   // fra loro
   fraA: { t: ['Che dice la centrale?', 'Tu che dici?', 'Senti un po’ la centrale.', 'Risulta qualcosa?'] },
-  fraPulito: { t: ['Niente di vecchio.', 'Mai sentito il nome.', 'Tutto pulito.'] }, fraNoto: { t: ['Il nome c’è già. Più di una volta.', 'In centrale ridono: lo conoscono, questo nome.'] }, fraRisposta: { t: ['Ricevuto.', 'Va bene, chiudo io.', 'D’accordo.', 'Allora facciamo così.'] },
+  fraPulito: { t: ['In centrale non risulta nessun precedente.', 'Il nome, in centrale, non lo conoscono.', 'Nessun precedente.'] }, fraNoto: { t: ['Il nome c’è già. Più di una volta.', 'In centrale ridono: lo conoscono, questo nome.'] }, fraRisposta: { t: ['Ricevuto.', 'Va bene, chiudo io.', 'D’accordo.', 'Allora facciamo così.'] },
+  // quando il fatto è grave ed è provato la risposta conta, ma non cambia la fine: niente frasi che fanno sperare
+  'scusa:grave': { p: ['Lo scrivo, che l’ha ammesso. Le servirà.'], r: ['Ammette il fatto. Lo metto a verbale.'], i: ['Detta così suona sincera. La scrivo parola per parola.'] }, 'collabora:grave': { p: ['Grazie. Così nessuno si fa male.'], r: ['Bene. Resti così.'], i: ['Apprezzo. Di solito a questo punto corrono.'] },
+  'mente:grave': { p: ['Non è andata così, e Lei lo sa.'], r: ['È falso. Lo aggiungo al verbale.'], i: ['Bella storia. La racconterà a chi di dovere.'] }, 'tace:grave': { t: ['Ha diritto di non rispondere. Lo scrivo.'] },
+  centraleauto: { t: ['La targa è quella dell’auto rubata.', 'Il proprietario ha già fatto denuncia.'] }, centralesparo: { t: ['Confermano gli spari. Mandano un’altra pattuglia.'] }, centraleferito: { t: ['L’ambulanza è già sul posto.'] }, centraleresistenza: { t: ['Ricevuto, portiamo giù una persona.'] },
+  arrestoauto: { p: ['Per l’auto rubata devo portarla via con noi.'], r: ['Furto d’auto: è in arresto. Mani dietro la schiena.'], i: ['L’auto torna a casa sua. Lei viene con noi.'] }, arrestosparo: { p: ['Ha sparato in mezzo alla gente. Deve venire con noi.'], r: ['Ha sparato: è in arresto. Mani dietro la schiena.'], i: ['Con gli spari non si scherza. Viene con noi.'] },
+  arrestoferito: { p: ['C’è chi si è fatto male. Deve venire con noi.'], r: ['Per il ferimento è in arresto. Mani dietro la schiena.'], i: ['Una persona è ferita. Qui non rido. Viene con noi.'] }, arrestoresistenza: { p: ['Dopo quella spinta non posso lasciar correre.'], r: ['Resistenza: è in arresto. Mani dietro la schiena.'], i: ['Fino alla spinta era una multa. Peccato.'] },
+  // perché finisce così: lo decide la risposta che ha pesato di più
+  'per:bugia': { p: ['La verità, prima, costava meno.'], r: ['La bugia l’ha pagata.'], i: ['La bugia era compresa nel prezzo.'] }, 'per:ammesso': { p: ['Ha ammesso subito, e conta.'], r: ['Ha ammesso il fatto. Ne tengo conto.'], i: ['Ha detto le cose come stanno. Le ho fatto lo sconto.'] }, 'per:aiuto': { p: ['Ha collaborato, e conta.'], r: ['Ha collaborato. Ne tengo conto.'], i: ['È stato quasi piacevole. Le ho fatto lo sconto.'] }, 'per:scherzo': { p: ['Le battute, oggi, non hanno aiutato.'], r: ['Lo spirito si paga a parte.'], i: ['La battuta costa più della multa.'] }, 'per:rifiuto': { t: ['Aprire subito lo zaino era più semplice.'] },
   // come finisce
-  lascia: { p: ['Per me può andare. Buona sciata.', 'Tutto a posto. Vada piano.'], r: ['Può andare. Occhi aperti.'], i: ['Via, prima che cambi idea. Buona discesa.', 'Può andare. Io torno a cercare quel caffè.'] },
+  lascia: { p: ['Per me può andare. Buona sciata.', 'Per oggi va bene così. Vada piano.'], r: ['Può andare. Occhi aperti.'], i: ['Via, prima che cambi idea. Buona discesa.', 'Può andare. Io torno a cercare quel caffè.'] },
+  tenuta: { p: ['Questa resta a noi. Per il resto, stavolta, basta la parola.'], r: ['Sequestrata. Il prossimo avvertimento non sarà a voce.'], i: ['Questa la teniamo noi. Lei tenga la lezione.'] },
   ramanzina: { p: ['Stavolta basta la parola. Pensi a chi ha intorno.', 'Niente multa. Ma che non succeda più.'], r: ['È un avvertimento. Il prossimo non sarà a voce.'], i: ['Le risparmio la predica lunga. La corta è: non lo rifaccia.'] },
   multaPiccola: { p: ['Una multa piccola. La prenda come un promemoria.'], r: ['Multa. Firmi qui.'], i: ['Multa piccola, formato tascabile. Firmi qui.'] }, multaGrande: { p: ['Mi dispiace, stavolta la multa è pesante.'], r: ['Multa piena. E ci ricordiamo di Lei.'], i: ['Questa costa come una cena. Con il vino buono.'] },
   valle: { p: ['La accompagniamo a valle. Lì si calma tutto.'], r: ['Per ora scende con noi.'], i: ['Le offriamo un passaggio a valle. Senza vista panoramica.'] },
@@ -65,11 +76,11 @@ const CAR = { paziente: 'p', rigido: 'r', ironico: 'i' }
 
 export class Colloquio {
   /** caso: Caso (fermo.js) · seconda: l'altro agente o null · fa(nome): i gesti della scena · memoria: dove si segnano le frasi già dette */
-  constructor(caso, { seconda = null, fa = () => {}, resa = false } = {}) { Object.assign(this, { K: caso, seconda, gesto: fa, resa, R: caso.caso, M: caso.M, copione: [], giro: 0 }); this.scrive() }
+  constructor(caso, { seconda = null, fa = () => {}, resa = false } = {}) { Object.assign(this, { K: caso, seconda, gesto: fa, resa, R: caso.caso, M: caso.M, copione: [], giro: 0, usate: new Set() }); this.scrive() }
   /** Una battuta che non si è sentita da poco; se il carattere non ne ha, quelle di tutti. */
   frase(chiave, chi = this.K.agente) {
-    const q = B[chiave]; if (!q) return ''; const L = q[CAR[chi.carattere]] ?? q.t ?? Object.values(q)[0], D = this.M.dette, nuove = L.filter((f) => !D.includes(f)), da = nuove.length ? nuove : L.filter((f) => f !== D.at(-1) || L.length === 1)
-    const f = (da.length ? da : L)[Math.min((da.length ? da : L).length - 1, this.R() * (da.length || L.length) | 0)]; const i = D.indexOf(f); if (i >= 0) D.splice(i, 1); D.push(f); if (D.length > 60) D.shift(); return f
+    const q = B[chiave]; if (!q) return ''; const L = (q[CAR[chi.carattere]] ?? q.t ?? Object.values(q)[0]).filter((f) => !this.usate.has(f)) /* mai due volte nello stesso fermo */; if (!L.length) return ''; const D = this.M.dette, nuove = L.filter((f) => !D.includes(f)), da = nuove.length ? nuove : L.filter((f) => f !== D.at(-1) || L.length === 1)
+    const f = (da.length ? da : L)[Math.min((da.length ? da : L).length - 1, this.R() * (da.length || L.length) | 0)]; const i = D.indexOf(f); if (i >= 0) D.splice(i, 1); D.push(f); if (D.length > 60) D.shift(); this.usate.add(f); return f
   }
   dico(chiave, o = {}, chi = 'a') { const f = this.frase(chiave, chi === 'a' ? this.K.agente : this.seconda); if (f) this.copione.push([chi, f, o]) }
   fa(nome, pausa = 0) { this.copione.push({ fa: nome, ...(pausa && { pausa }) }) }
@@ -81,31 +92,41 @@ export class Colloquio {
   }
 
   scrive() {
-    const K = this.K, r = K.principale, G = REATI[r.tipo].grave && K.provato(r); this.dico(this.resa ? 'resa' : K.ricordaBugia ? 'bugiardo' : this.M.agenti[K.agente.id]?.ultimo === 'fuga' ? 'fuggito' : K.conosce ? 'conosce' : 'apre', { p: 'spalla' })
+    const K = this.K, r = K.principale, G = REATI[r.tipo].grave && K.provato(r); this.dico(this.resa ? 'resa' : K.ricordaBugia ? 'bugiardo' : this.M.agenti[K.agente.id]?.ultimo === 'fuga' ? 'fuggito' : K.conosce ? 'conosce' : G ? 'serio' : 'apre', { p: 'spalla' })
     const erba = r === K.erba && r.visto === 2 ? (K.buttata ? 'buttata2' : K.visti.comprare && !K.visti.fumare ? 'compra2' : null) : null; this.dico(erba ?? (B[`${r.tipo}${r.visto}`] ? `${r.tipo}${r.visto}` : 'sospetto2'), { u: G ? 'serio' : undefined })
-    if (G) this.dico('mani'); else if (r.tipo !== 'sospetto' || this.R() < 0.6) { this.dico('documento'); this.fa('documento', 2.7); this.carta = true }
-    this.fa('ascolta'); this.dico('domanda', { p: 'spalla' }) // le tre risposte arrivano sempre dopo una domanda
-    this.chiede('mente', 'scusa', G ? 'scappa' : this.R() < 0.5 ? 'battuta' : 'spiega')
+    if (!G && !K.motivo /* o il documento o lo zaino: tutti e due allungano e basta */ && (r.tipo !== 'sospetto' || this.R() < 0.6)) { this.fa('documento', 2.4); this.carta = true }
+    this.dico(G ? 'mani' : 'domanda', { p: 'spalla' }) // le tre risposte arrivano sempre dopo una domanda
+    this.chiede(G && this.R() < 0.5 ? 'reagisce' : 'mente', G ? 'collabora' : 'scusa', G ? 'scappa' : this.R() < 0.5 ? 'battuta' : 'spiega')
   }
   /** Chiamata dal dialogo: la risposta è arrivata, si scrive il seguito. */
   risponde(che) {
     const K = this.K, prima = this.passo ?? 0, { come, trovato } = K.rispondi(che)
     if (che === 'scappa') return this.gesto('fuga')
     if (che === 'reagisce') this.gesto('spinta')
-    const s = `${che}:${come}`; this.passo = prima + 1; this.dico(B[s] ? s : `${che}:ok`, { u: /smascherata|freddo|reagisce/.test(come) ? 'seccato' : come === 'ride' ? 'sornione' : undefined })
-    if (trovato.length) { this.fa('zaino', 3); this.fa('sequestro', 1.4) }
-    if (che === 'reagisce') return this.finisce()
+    const s = K.grave && B[`${che}:grave`] ? `${che}:grave` : `${che}:${come}`; this.passo = prima + 1; if (!(this.chiesto && /collabora|restituisce/.test(che))) /* si apre lo zaino, senza altre parole */ this.dico(B[s] ? s : `${che}:ok`, { u: /smascherata|freddo|reagisce/.test(come) ? 'seccato' : come === 'ride' ? 'sornione' : undefined })
+    if (trovato.length) { this.fa('zaino', 2.6); this.fa('sequestro', 1.4) }
+    if (che === 'reagisce' || K.grave) return this.finisce() // provato e grave: si chiude, senza cercare altro e senza rifare le stesse domande
     if (this.chiesto && !K.cercato && che !== 'restituisce' && (che === 'collabora' || K.motivo)) this.guarda()
     if (!prima && K.vuoleCercare()) { this.chiesto = true; this.dico('zaino'); const c = K.addosso; return this.chiede('rifiuta', 'collabora', c.erba || c.roba || c.arma ? 'restituisce' : 'battuta') }
-    if (this.passo < 3 && !this.ultima && (K.grave || K.peso >= 2.4 || K.bugia === 'smascherata')) { this.ultima = true; this.dico(K.grave ? 'mani' : 'domanda', { p: 'spalla' }); return this.chiede(K.grave ? 'reagisce' : 'scappa', 'collabora', K.grave ? 'scappa' : 'spiega') }
+    if (!prima && (K.peso >= 2.4 || K.bugia === 'smascherata')) { this.dico('ancora', { p: 'spalla' }); return this.chiede('scappa', 'collabora', che === 'spiega' ? 'battuta' : 'spiega') }
     this.finisce()
   }
-  guarda() { this.fa('zaino', 3); const T = this.K.cerca(), chi = this.seconda ? 'b' : 'a'; if (!T.length) this.dico('pulito', {}, chi); else { for (const c of T.slice(0, 2)) this.dico(c, { p: 'due' }, chi); this.fa('sequestro', 1.4) } }
+  guarda() { this.fa('zaino', 2.6); const T = this.K.cerca(), chi = this.seconda ? 'b' : 'a'; if (!T.length) this.dico('pulito', {}, chi); else { for (const c of T.slice(0, 2)) this.dico(c, { p: 'due' }, chi); this.fa('sequestro', 1.4) } }
   finisce() {
     const K = this.K, E = K.esito(); if (this.finito) return; this.finito = true
-    if (this.seconda && E.livello >= 1 && (E.livello >= 3 || this.R() < 0.7)) { this.dico('fraA', { p: 'due' }); this.fa('radio', 1.5); this.dico(this.M.precedenti >= 2 ? 'fraNoto' : 'fraPulito', {}, 'b'); if (E.livello >= 3) this.dico('fraRisposta') }
-    if (/multa|skipass/.test(E.tipo)) this.fa('taccuino', 2.3)
-    this.dico(E.tipo, { p: 'primo' }); if (E.occhio && E.livello < 4) this.dico('occhio'); if (E.tipo !== 'arresto' && this.carta) this.fa('rende', 2); this.fa('esito')
+    const r = K.ordina().find((q) => K.provato(q) && REATI[q.tipo].grave)?.tipo
+    if (this.seconda && E.livello >= 3) { this.fa('radio', 0.9); this.dico(r ? `centrale${r}` : this.M.precedenti >= 2 ? 'fraNoto' : 'fraPulito', {}, 'b') }
+    if (/multa|skipass/.test(E.tipo)) this.fa('taccuino', 1.6)
+    if (r) this.dico(`arresto${r}`, { p: 'primo' }); else this.dico(E.tipo === 'ramanzina' && K.sequestro.size ? 'tenuta' : E.tipo, { p: 'primo' })
+    const p = r ? null : this.perche(E); if (p) this.dico(p, { p: 'primo' }); else if (E.occhio && E.livello < 4) this.dico('occhio')
+    if (E.tipo !== 'arresto' && this.carta) this.fa('rende', 1.8); this.fa('esito')
+  }
+  /** La risposta che ha deciso: chi gioca deve capire perché è finita così. */
+  perche(E) {
+    const K = this.K, d = K.dette; if (E.livello < 1 || E.livello > 5) return null
+    if (K.bugia === 'smascherata') return 'per:bugia'; if (d.includes('rifiuta') && K.cercato && K.sequestro.size) return 'per:rifiuto'
+    if (d.includes('scusa')) return E.livello < 4 ? 'per:ammesso' : null; if (d.includes('collabora') || d.includes('restituisce')) return E.livello < 4 ? 'per:aiuto' : null
+    return d.includes('battuta') && E.livello >= 2 && K.C.battuta > 0 ? 'per:scherzo' : null
   }
   /** Il punto `x` del dialogo. */
   get x() { return { fa: (nome, q) => (nome === 'risponde' ? this.risponde(q.che) : this.gesto(nome, q)) } }

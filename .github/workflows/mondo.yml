@@ -1,0 +1,83 @@
+name: Mondo Windows su Mac
+run-name: Mondo ${{ github.event.head_commit.message }}
+on:
+  push:
+    branches: [codex/mondo-locale]
+    paths: [prove/mondo-mac.txt]
+permissions:
+  contents: read
+jobs:
+  confronto:
+    runs-on: macos-latest
+    timeout-minutes: 55
+    strategy:
+      fail-fast: false
+      matrix:
+        prova: [immagini, avventura, comandi]
+    env:
+      PORTA: 5410
+      ANGOLO: metal
+      CHROME: /Applications/Google Chrome.app/Contents/MacOS/Google Chrome
+      LIVELLO: ultra
+      SU: spento
+      PASSO_FISSO: 1
+      PROVA: ${{ matrix.prova }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - id: base
+        run: |
+          read -r base tema < prove/mondo-mac.txt
+          [[ "$base" =~ ^[0-9a-f]{40}$ && "$tema" =~ ^[a-z-]+$ ]]
+          echo "sha=$base" >> "$GITHUB_OUTPUT"
+          echo "TEMA=$tema" >> "$GITHUB_ENV"
+          npm ci --no-audit --no-fund
+          mkdir -p prove/uscite/mondo
+      - if: matrix.prova == 'immagini'
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.base.outputs.sha }}
+          path: prima
+          persist-credentials: false
+      - if: matrix.prova == 'immagini'
+        shell: bash
+        run: |
+          node "prove/mondo-$TEMA.mjs"
+          cmp package-lock.json prima/package-lock.json
+          ln -s "$PWD/node_modules" prima/node_modules
+          for versione in prima dopo; do
+            (
+              if [[ "$versione" == prima ]]; then cd prima; fi
+              exec node node_modules/vite/bin/vite.js
+            ) > "prove/uscite/mondo/vite-$versione.log" 2>&1 &
+            pid=$!
+            curl --retry 20 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:5410/ >/dev/null
+            bash "prove/mondo-foto-$TEMA.sh" "$versione" | tee "prove/uscite/mondo/$versione.log"
+            kill "$pid"
+            wait "$pid" || true
+          done
+      - if: matrix.prova != 'immagini'
+        run: |
+          node node_modules/vite/bin/vite.js > prove/uscite/mondo/vite.log 2>&1 &
+          pid=$!
+          curl --retry 20 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:5410/ >/dev/null
+          if [[ "$PROVA" == avventura ]]; then seconda=fiato; else seconda=salite; fi
+          esito=0
+          for test in "$PROVA" "$seconda"; do
+            node "prove/$test.mjs" 2>&1 | tee "prove/uscite/mondo/$test.log" || esito=1
+          done
+          kill "$pid"
+          exit "$esito"
+        shell: bash
+      - if: matrix.prova == 'avventura' && !cancelled()
+        run: npx vite build
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mondo-${{ github.run_id }}-${{ matrix.prova }}
+          path: prove/uscite/mondo
+          if-no-files-found: warn

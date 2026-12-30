@@ -31,7 +31,7 @@ export function previsto(x, z, m, vx = 0, vz = 0) {
 }
 function mondo(P) { let W = MONDI.get(P); if (!W) MONDI.set(P, W = { t: -1, mobili: [], spaventi: [], vuote: [] }); return W }
 /** Il pericolo più urgente per p: { t, x, z, vx, vz, tipo } nelle coordinate del gruppo. */
-function minaccia(P, p, tu) {
+export function minaccia(P, p, tu) {
   const W = mondo(P), g = p.gruppo, c = p.corpo, ox = p.rif.x - c.x, oz = p.rif.z - c.z; ora = P.t
   if (W.t !== P.t) { W.t = P.t; W.mobili.length = 0; for (const f of FONTI) for (const m of f(P) ?? []) W.mobili.push(m); for (let i = FERMI.length; i--;) if (FERMI[i].fino < P.t || FERMI[i].fino > P.t + 60) FERMI.splice(i, 1) }
   let M = null, t = SALVI.prima; const prova = (m, dx, dz, tipo, daTe) => { const q = previsto(c.x, c.z, { x: m.x - dx, z: m.z - dz, vx: m.vx, vz: m.vz, raggio: m.raggio }); if (q < t) { t = q; M = { t: q, x: m.x - dx, z: m.z - dz, vx: m.vx, vz: m.vz, tipo, daTe, raggio: m.raggio ?? 0.4 } } }
@@ -150,7 +150,7 @@ export function posa(P, p, S, dt) {
   if (F.fase === 'dietro' || F.fase === 'calma' && F.scelta === 'dietro') {
     if (piccolo) for (const i of [0, 1]) { const s = i ? -1 : 1; e.posa.punto(H2, 'Spine1', s * 0.1, -0.06, -0.13); mano(c, i, H2, 0.9 * forza, s, 0.55) } // le mani alla giacca del grande
     else { const i = F.i, s = i ? -1 : 1; e.posa.punto(H2, i ? 'L_UpperArm' : 'R_UpperArm', 0, 0.02, 0.05); mano(c, i, H2, 0.85 * forza, s, 0.2); T[B.sy] += -s * 12 * forza } return } // un braccio indietro, a tenerlo
-  const M = stretta(F, H2), tira = piccolo ? F.g.corpo : F.p.corpo, i = piccolo ? 1 - F.i : F.i; if (Math.hypot(tira.x - c.x, tira.z - c.z) < 0.95) { mano(c, i, M, forza, i ? -1 : 1, 0.7); if (piccolo) T[B.sz] += (i ? -1 : 1) * -4 * forza }
+  const M = stretta(F, H2); { const a = F.g.corpo, b = F.p.corpo; M.x += (lerp(a.vx || 0, b.vx || 0, 0.56) - (c.vx || 0)) * 0.07; M.z += (lerp(a.vz || 0, b.vz || 0, 0.56) - (c.vz || 0)) * 0.07 } /* la mano arriva un po' dopo il bersaglio: chi corre incontro mira più avanti */ const tira = piccolo ? F.g.corpo : F.p.corpo, i = piccolo ? 1 - F.i : F.i; if (Math.hypot(tira.x - c.x, tira.z - c.z) < 0.95) { mano(c, i, M, forza, i ? -1 : 1, 0.7); if (piccolo) T[B.sz] += (i ? -1 : 1) * -4 * forza }
 }
 function mano(c, i, o, k, s, chiude) { const l = c.locale(H, o.x, o.y, o.z), T = c.T, b = i ? B.R : B.L; c.mano(i, lerp(T[b], l.x, k), lerp(T[b + 1], l.y, k), lerp(T[b + 2], l.z, k), k); c.palmo(i, s * 0.5, -0.75, 0.2, -s * 0.8, 0, -0.2); c.dita(i, chiude, chiude * 0.8); c.gomito(i, s * 0.5, -0.8, -0.6) }
 /** Il grande: giù con le ginocchia, mani sotto le ascelle, su, poi un braccio sotto e uno sulla schiena, col peso sull'altro fianco. */
@@ -158,6 +158,11 @@ function porta(F, c, T, e) {
   { const v = Math.hypot(c.vx || 0, c.vz || 0), q = liscio(0.4, 1.4, v); c.fretta = 1 + 0.28 * q; T[B.largo] += 0.03 * q; if (c.calzata) c.calzata.caviglia = Math.min(c.calzata.caviglia, 1 - 0.65 * q) } // col peso addosso: passi corti e larghi, la suola intera, non le punte
   const giu = liscio(0, 0.2, F.su) * (1 - liscio(0.26, 0.56, F.su)), fianco = liscio(0.55, 0.85, F.su), k = liscio(0.02, 0.2, F.su); piega(T, giu); T[B.sz] += F.lato * 7 * fianco; T[B.bx] += F.lato * 0.035 * fianco; T[B.sx] -= 5 * fianco
   for (const i of [0, 1]) { const s = i ? -1 : 1; e.posa.punto(H2, 'Spine2', -s * 0.13, -0.05, 0.02); const x = H2.x, y = H2.y, z = H2.z, sotto = i === F.i; if (sotto) e.posa.punto(H2, 'Pelvis', 0, -0.1, 0.02); else e.posa.punto(H2, 'Spine1', 0, 0.02, -0.12); H2.x = lerp(x, H2.x, fianco); H2.y = lerp(y, H2.y, fianco); H2.z = lerp(z, H2.z, fianco); mano(c, i, H2, k, s, 0.3); if (sotto) c.palmo(i, -s * 0.6, 0.1, 0.7, 0, 1, 0); else c.palmo(i, s * 0.2, 0.5, 0.7, 0, 0, -1) }
+}
+/** Mano nella mano: arrivato alla mano del grande, il braccio lo trattiene. Per slancio non va mai più in là di dove le due braccia arrivano. */
+export function trattiene(p, S) {
+  const F = DI.get(p); if (!F?.g || p !== F.p || F.su > 0 || F.fase !== 'mano' && F.fase !== 'riparo') return; const c = p.corpo, e = F.g.corpo, dx = c.x - e.x, dz = c.z - e.z, l = Math.hypot(dx, dz) || 1
+  if (F.presi !== F.g) { if (l < 0.72) F.presi = F.g; else return } const ux = dx / l, uz = dz / l, via = (S.vx - (e.vx || 0)) * ux + (S.vz - (e.vz || 0)) * uz, max = l < 0.76 ? Math.sqrt(12 * (0.76 - l)) : -Math.min(1, 6 * (l - 0.76)); if (via > max) { S.vx -= (via - max) * ux; S.vz -= (via - max) * uz }
 }
 /** Dove sta il bambino in braccio: da terra, davanti, al fianco del grande, una curva sola. */
 export function colloca(F) {

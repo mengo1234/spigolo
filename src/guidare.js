@@ -22,6 +22,7 @@ import { SolchiMezzi } from './solchi-mezzi.js'
 import { SottoCingoli } from './sotto-cingoli.js'
 import { Autisti } from './autisti.js'
 import { Cannone } from './cannone-guida.js'
+import { VistaDentro } from './vista-dentro.js'
 import { perLivello } from './qualita.js'
 import { vivo } from './vivo.js'
 
@@ -37,7 +38,7 @@ export class Mezzi {
     this.M = mondo; this.q = null; this.fase = ''; this.t = 0; this.ora = 0; this.c = { gas: 0, sterzo: 0, freno: false, su: false, giu: false, carico: 0 }; this.letto = false; this.eraGiu = new Set(); this.colpi = new Set()
     this.lista = (mondo.parcheggio ?? []).map((p, id) => ({ ...p, id, T: MEZZI[p.nome], numero: p.numero ?? '4', f: null, visto: null, chi: null, vita: 1, motore: false }))
     const quota = (x, z) => this.peso.quota(x, z, this.peso.rampe?.(x, z) ?? 0) + (this.sotto?.dosso(x, z) ?? 0); this.T = { h: quota, fresca: (x, z) => this.peso.fresca(x, z) }
-    this.peso = new Peso(this); this.urti = new UrtiMezzi(this); this.investe = new Investire(this); this.scansa = new Scansa(this); this.lama = new Lama(this); this.danni = new Danni(this); this.sotto = new SottoCingoli(this); this.autisti = new Autisti(this); this.cannone = new Cannone(this)
+    this.peso = new Peso(this); this.urti = new UrtiMezzi(this); this.investe = new Investire(this); this.scansa = new Scansa(this); this.lama = new Lama(this); this.danni = new Danni(this); this.sotto = new SottoCingoli(this); this.autisti = new Autisti(this); this.cannone = new Cannone(this); this.vista = new VistaDentro(this) // la vista dal posto di guida
     this.lista.forEach((q, i) => { q.guidato = q.T.di === 'gatto' ? i % 2 === 0 : q.nome === 'motoslitta' ? i % 2 === 1 : i % 5 === 2 }) // su qualcuno c'è già chi lavora
     const urto = mondo.urto.bind(mondo); mondo.urto = (x, z) => this.ingombra(x, z) ?? urto(x, z); this.urtoFisso = urto
   }
@@ -202,7 +203,7 @@ export class Mezzi {
     if (!mappa) return; this.segnato = true; const piccola = mappa.piccola.bind(mappa), tracciati = mappa.tracciati.bind(mappa), segno = (c, x, y, r, q) => { c.save(); c.translate(x, y); c.fillStyle = q.mio ? '#f0680a' : '#3c5876'; c.strokeStyle = '#fff'; c.lineWidth = r * 0.3; c.beginPath(); c.roundRect(-r, -r * 0.62, r * 2, r * 1.24, r * 0.3); c.fill(); c.stroke(); c.fillStyle = '#fff'; if (q.T.di === 'gatto') { c.fillRect(-r * 0.6, -r * 0.3, r * 0.75, r * 0.6); c.fillRect(r * 0.5, -r * 0.42, r * 0.18, r * 0.84) } else { c.fillRect(-r * 0.65, -r * 0.14, r * 1.1, r * 0.34); c.fillRect(r * 0.2, -r * 0.36, r * 0.2, r * 0.3) } c.restore() }
     const tutti = () => this.lista.filter((q) => q !== this.q && !q.perso && (q.mio || q.T.di === 'gatto' || q.id % 2 === 0))
     mappa.piccola = (tela, x, z, rotta) => { piccola(tela, x, z, rotta); const c = tela.getContext('2d'), L = tela.width, k = L / 160, [a, b] = mappa.P([x, z]); for (const q of tutti()) { const [u, v] = mappa.P([q.f?.x ?? q.x, q.f?.z ?? q.z]), X = L / 2 + (u - a) * k, Y = L / 2 + (v - b) * k; if (X > 6 && Y > 6 && X < L - 6 && Y < L - 6) segno(c, X, Y, L / 26, q) } }
-    mappa.tracciati = (c, u) => { tracciati(c, u); for (const q of this.lista) if (q.mio && q !== this.q && !q.perso) segno(c, ...mappa.P([q.f?.x ?? q.x, q.f?.z ?? q.z]), 9 * u, q) }
+    mappa.tracciati = (c, u) => { tracciati(c, u); if (!mappa.daVicino) for (const q of this.lista) if (q.mio && q !== this.q && !q.perso) segno(c, ...mappa.P([q.f?.x ?? q.x, q.f?.z ?? q.z]), 9 * u, q) }
   }
 }
 export { GATTO, SLITTA, THREE, verso }

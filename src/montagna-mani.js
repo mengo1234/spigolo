@@ -9,6 +9,8 @@ const { sin, cos, hypot, abs, max, min, PI } = Math, V = (x = 0, y = 0, z = 0) =
 const ORLO = 0.994, ASSE = 0.018, BRACCIO = 0.545, TEMPO = { aereo: 5, telo: 5 } // altezza dell'orlo della cassa · quanto arriva la mano dalla spalla · secondi in cui lo sguardo aiuta, per ogni passaggio
 /** L'asse della cassa nella mano: 26 mm di legno, il taglio contro il palmo, le quattro dita che scendono dentro e il pollice fuori, di fronte. */
 PRESE.orlo ??= { forma: (x, y, z) => { const p = abs(x + 0.15) - 0.146, q = abs(y) - 0.196, s = abs(z) - 0.009; return hypot(max(p, 0), max(q, 0), max(s, 0)) + min(0, max(p, q, s)) - 0.004 }, posto: [0, 0, 0.001], pollice: [-0.035, 0.02, 0.022] }
+/** La fune: due centimetri e mezzo di canapa, le dita si chiudono tutte attorno. */
+PRESE.fune ??= { forma: (x, y, z) => hypot(x, max(0, abs(y) - 0.2), z) - 0.013, posto: [-0.0022, 0, -0.0015] }
 const Q = new THREE.Quaternion(), M4 = new THREE.Matrix4(), SU = V(0, 1, 0), X1 = V(), Y1 = V(), Z1 = V(), S1 = V(), D1 = V()
 
 /** Dove ci si mette per aprire: di fianco al lato più vicino, gli sci paralleli alla cassa. giro: rotation.y della cassa. Torna { x, z, rotta, lato }: lato 1 se la cassa resta a destra. */
@@ -36,7 +38,7 @@ export class Mani {
   /** I due punti da stringere, nel mondo. Sulla cassa l'orlo dal lato di chi apre (la mano segue il coperchio finché si alza); sulla fune un pugno davanti all'altro. */
   punti(tu) {
     const { mira: M, asse: A } = this, d = this.d, g = tu.gruppo; g.getWorldQuaternion(Q)
-    if (this.che === 'fune') { const P = this.R.mongolfiera.fune?.P; if (P) { const n = P.length - 3; D1.set(P[n - 3] - P[n], P[n - 2] - P[n + 1], P[n - 1] - P[n + 2]).normalize().applyQuaternion(Q.clone().invert()); D1.z = min(D1.z, -0.35); D1.y = limita(D1.y, -0.3, 0.75); D1.normalize(); this.dir ??= D1.clone(); this.dir.lerp(D1, 0.12).normalize() } if (!this.dir) return false
+    if (this.che === 'fune') { const F = this.R.mongolfiera.fune, P = F?.P; if (P) { const n = F.tengo ? min(P.length - 3, Math.ceil(F.tengo) * 3) : P.length - 3, m = max(0, n - (F.tengo ? 9 : 3)); D1.set(P[m] - P[n], P[m + 1] - P[n + 1], P[m + 2] - P[n + 2]).normalize().applyQuaternion(Q.clone().invert()); D1.z = min(D1.z, -0.35); D1.y = limita(D1.y, -0.3, 0.75); D1.normalize(); this.dir ??= D1.clone(); this.dir.lerp(D1, 0.12).normalize() } if (!this.dir) return false
       M[1].set(0.17, 1.08, -0.30); M[0].copy(M[1]).addScaledVector(this.dir, 0.24); for (const i of [0, 1]) { g.localToWorld(M[i]); A[i].copy(this.dir).applyQuaternion(Q) } return true }
     const s = this.R.aereo.scena, p = this.R.aereo.E.pacco; if (!s.corpo || !p) return false; const a = accanto(p, p.giro ?? 0, d), fx = sin(a.rotta), fz = -cos(a.rotta), lungo = limita((d.x - p.x) * fx + (d.z - p.z) * fz, -0.12, 0.12), fuori = a.mezzo
     const su = (s.alza ?? 0) < 0.22 ? 0.55 * sin(PI * s.alza) : 0 // il coperchio parte sotto le dita
@@ -45,14 +47,21 @@ export class Mani {
   vesti(p) {
     const K = this.k; if (K < 0.01 || !this.che || p.caduto) { this.stretta[0] = this.stretta[1] = 0; if (K < 0.01) this.dir = null; return } const w = liscio(0, 1, K), fune = this.che === 'fune', prima = p.tiene
     if (fune) { const t = this.R.mongolfiera.tesa ?? 0; p.bustoAvanti = (p.bustoAvanti ?? 10) - (4 + 9 * t) * w; p.piega = (p.piega ?? 30) + 8 * t * w } else { p.bustoAvanti = (p.bustoAvanti ?? 10) + 13 * w; p.giroSpalle = (p.giroSpalle ?? 0) + 26 * (this.lato ?? 1) * w; p.testaG = (p.testaG ?? 0) + 24 * (this.lato ?? 1) * w; p.testaS = (p.testaS ?? 0) - 12 * w }
-    p.mani = [0, 1].map((i) => (this.stretta[i] > 0.3 ? (fune ? 'sbarra' : 'orlo') : p.mani?.[i])); if (!p.mani[0] && !p.mani[1]) delete p.mani
+    p.mani = [0, 1].map((i) => (this.stretta[i] > 0.3 ? (fune ? 'fune' : 'orlo') : p.mani?.[i])); if (!p.mani[0] && !p.mani[1]) delete p.mani
     p.tiene = (tu, petto, assS, ...altro) => {
-      const P = prima?.(tu, petto, assS, ...altro); if (!this.punti(tu)) return P ?? this.T.map((t) => ({ ...t, k: 0 })); tu.gruppo.getWorldQuaternion(Q).invert()
+      this.tu = tu; const d9 = this.d; this.la = [d9.x, d9.y ?? this.R.M?.altezza?.(d9.x, d9.z) ?? 0, d9.z]; const P = prima?.(tu, petto, assS, ...altro); if (!this.punti(tu)) return P ?? this.T.map((t) => ({ ...t, k: 0 })); tu.gruppo.getWorldQuaternion(Q)
+      if (fune) for (let g = 0; g < 4; g++) for (const i of [0, 1]) { D1.copy(this.mira[i]); tu.gruppo.worldToLocal(D1); S1.copy(petto).addScaledVector(assS, (i ? 1 : -1) * 0.172); D1.sub(S1); const L = D1.length(), via = L - BRACCIO * 0.94; if (via > 0) { D1.multiplyScalar(-via / L).applyQuaternion(Q); this.mira[0].add(D1); this.mira[1].add(D1) } } // troppo lontana: la fune si tira verso di sé, tutt'e due i pugni insieme
+      Q.invert()
       return [0, 1].map((i) => {
-        if (P?.[i]?.k > 0.05) return P[i]; const t = this.T[i], l = i ? 1 : -1; t.p.copy(this.mira[i]); tu.gruppo.worldToLocal(t.p); t.asse.copy(this.asse[i]).applyQuaternion(Q); t.presa = fune ? 'sbarra' : 'orlo'; t.q = fune ? null : (t.giro ??= new THREE.Quaternion()).copy(Q).multiply(this.verso[i]); S1.copy(petto).addScaledVector(assS, l * 0.172); D1.copy(t.p).sub(S1); const L = D1.length()
+        if (P?.[i]?.k > 0.05) return P[i]; const t = this.T[i], l = i ? 1 : -1; t.p.copy(this.mira[i]); tu.gruppo.worldToLocal(t.p); t.asse.copy(this.asse[i]).applyQuaternion(Q); t.presa = fune ? 'fune' : 'orlo'; t.q = fune ? null : (t.giro ??= new THREE.Quaternion()).copy(Q).multiply(this.verso[i]); S1.copy(petto).addScaledVector(assS, l * 0.172); D1.copy(t.p).sub(S1); const L = D1.length()
         const arriva = fune ? 1 : 1 - liscio(BRACCIO + 0.05, BRACCIO + 0.13, L); if (L > BRACCIO) t.p.copy(S1).addScaledVector(D1, BRACCIO / L); t.k = w * arriva; t.manca = max(0, L - BRACCIO); t.polo.set(l * 0.75, -0.7, 0.35); this.stretta[i] = t.k; return t
       })
     }
+  }
+  /** Dove passa davvero la fune nel pugno i, adesso: la mano di chi scia com'era disegnata, portata dov'è lui in questo fotogramma. Torna { p, asse } o null. */
+  pugno(i, o) {
+    const { tu, d, la } = this; if (!(this.k > 0.4) || this.che !== 'fune' || !la || !(this.stretta[i] > 0.4)) return null; const m = tu.guanti?.[i]?.mano, P = tu.dita?.posto?.(i, 'fune'); if (!m || !P) return null
+    M4.multiplyMatrices(m.matrixWorld, P); o.p.setFromMatrixPosition(M4); o.p.x += d.x - la[0]; o.p.y += (d.y ?? this.R.M.altezza(d.x, d.z)) - la[1]; o.p.z += d.z - la[2]; o.asse.setFromMatrixColumn(M4, 1).normalize(); return Number.isFinite(o.p.x) ? o : null
   }
   /** Che cosa c'è da vedere in cielo, e se chi scia può permettersi di alzare lo sguardo. */
   guarda(dt, k) {

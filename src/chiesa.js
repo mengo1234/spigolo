@@ -34,7 +34,11 @@ export function* chiesa(C, { giu, muretti, croci }) {
       faccia(C, M, { w: lato, y0: -giu, cima: orecchio, fasce: [{ a: 0.7, m: M.pietraChiara, sp: 0.06 }, { a: null, m: muro }], ap: [...[-0.68, 0.68].map((x) => ({ x, y: ht - 4.6, w: 0.92, h: 3, arco: 1, tipo: 'buia', p: 0.42 })), { x: 0, y: 12.2, w: 0.55, h: 1.5, arco: 1, tipo: 'buia', p: 0.4 }, { x: 0, y: 6.4, w: 0.4, h: 1.1, tipo: 'buia', p: 0.4 }] })
       for (const y of [9.6, ht - 5.6, ht - 0.1]) C.asta([-m - 0.09, y, 0.05], [m + 0.09, y, 0.05], 0.18, 0.22, M.pietraChiara, [0, 0, 1])
       C.scatola(0.14, 2.6, 0.14, M.pietraChiara, 0, ht - 3.4, -0.1)
-      const g = new THREE.CircleGeometry(0.78, 20); C.metti(g, M.bianco, 0, ht + 0.95, 0.03); C.in(1, () => { C.asta([0, ht + 0.95, 0.06], [0, ht + 1.5, 0.06], 0.06, 0.03, M.ferro, [0, 0, 1]); C.asta([0, ht + 0.95, 0.06], [0.36, ht + 0.82, 0.06], 0.06, 0.03, M.ferro, [0, 0, 1]); C.metti(new THREE.RingGeometry(0.74, 0.84, 20), M.ferro, 0, ht + 0.95, 0.04) })
+      const quadrante = ht + .95
+      C.metti(new THREE.CircleGeometry(.78, 20), M.bianco, 0, quadrante, .03)
+      C.asta([0, quadrante, .072], [0, quadrante + .55, .072], .064, .028, M.ferro, [0, 0, 1])
+      C.asta([0, quadrante, .102], [.36, quadrante - .13, .102], .082, .028, M.ferro, [0, 0, 1])
+      C.metti(new THREE.RingGeometry(.715, .84, 20), M.ferro, 0, quadrante, .04)
       // le due faldine del frontone, che entrano nella guglia
       for (const s of [-1, 1]) { const a = [s * (m + 0.22), ht - 0.32, 0.26], b = [0, ht + punta + 0.08, 0.26], c = [0, ht + punta + 0.08, -m], d = [s * (m + 0.22), ht - 0.32, -0.22]; C.quad(M.scandoleRosse, ...(s > 0 ? [a, d, c, b] : [b, c, d, a])); C.asta([a[0], a[1] - 0.05, 0.22], [b[0], b[1] - 0.05, 0.22], 0.1, 0.14, M.scuro) }
     })
@@ -45,6 +49,58 @@ export function* chiesa(C, { giu, muretti, croci }) {
   C.impronta(xc, 0, L, l, 0, false, -60); C.impronta(x0, 0, r * 2, r * 2, 0, false, -60); C.impronta(cu, cv, lato, lato, 0, false, -60)
   C.sentiero([[x1 + 0.8, 0], [x1 + 4, 0.4], [x1 + 8, 2.4]], 2)
   yield; camposanto(C, M, muretti, croci)
+  // L'isolato condivide il seme delle tinte. Conservalo per la casa successiva.
+  const seme = C.n
+  for (let k = 0; k < 4; k++) {
+    const a = k * PI / 2
+    C.entro(cu + lato / 2 * Math.sin(a), 0, cv + lato / 2 * Math.cos(a), a, () => {
+      for (const x of [-.68, .68]) bifora(C, M, x, ht - 4.6)
+      ore(C, M, ht + .95)
+    })
+  }
+  C.n = seme
+}
+
+// La volta completa gli spicchi piani di faccia(). Stesse 14 corde,
+// dall'imposta destra a quella sinistra. Il fondo buio rimane a -42 cm.
+function bifora(C, M, x, y) {
+  const pietra = M.lastre, chiaro = C.tinta(pietra)
+  const liscio = { liscio: true }
+  const punto = (i, r, z) => [x + r * Math.cos(i * PI / 14), y + 2.54 + r * Math.sin(i * PI / 14), z]
+  for (let k = 0; k < 14; k++) {
+    const a = punto(k, .46, .06), b = punto(k + 1, .46, .06)
+    const c = punto(k, .57, .06), d = punto(k + 1, .57, .06)
+    C.quad(pietra, a, b, punto(k + 1, .46, -.42), punto(k, .46, -.42), null, chiaro, liscio)
+    C.quad(pietra, a, c, d, b, null, chiaro, liscio)
+    C.quad(pietra, c, punto(k, .57, 0), punto(k + 1, .57, 0), d, null, chiaro, liscio)
+  }
+  for (const s of [-1, 1]) C.scatola(.11, 2.54, .06, pietra, x + s * .515, y + 1.27, .03)
+  C.scatola(1.22, .14, .21, pietra, x, y - .07, .065)
+
+  // Frangisuono in legno, arretrati rispetto all'intonaco. Il bordo basso
+  // guarda la strada. Dietro le tavole rimangono vere fessure di buio.
+  const legno = { ...M.vecchio, neve: 0 }
+  for (let i = 0; i < 8; i++) {
+    const h = y + .07 + i * .31
+    const a = [x - .46, h, -.085], b = [x + .46, h, -.085]
+    const c = [x + .46, h + .17, -.285], d = [x - .46, h + .17, -.285]
+    const sopra = ([u, v, z]) => [u, v + .048, z]
+    const col = C.tinta(legno)
+    C.quad(legno, a, b, sopra(b), sopra(a), null, col, liscio)
+    C.quad(legno, sopra(a), sopra(b), sopra(c), sopra(d), null, col, liscio)
+    C.quad(legno, d, c, b, a, null, col, liscio)
+  }
+}
+
+// Il quadrante si legge anche oltre la distanza dei dettagli in rilievo.
+function ore(C, M, y) {
+  for (let i = 0; i < 12; i++) {
+    const a = i * PI / 6, piena = i % 3 === 0
+    const p = (r, s) => [r * Math.sin(a) + s * Math.cos(a), y + r * Math.cos(a) - s * Math.sin(a), .047]
+    const r = piena ? .495 : .555, l = piena ? .048 : .034
+    C.quad(M.ferro, p(r, -l), p(r, l), p(.675, l), p(.675, -l))
+  }
+  C.metti(new THREE.CircleGeometry(.084, 12), M.ocra, 0, y, .125)
 }
 
 /** Il muretto del camposanto: zoccolo di sassi, intonaco, una copertina di lastre e la neve rimasta sopra; dentro, croci di ferro battuto e di pietra. */

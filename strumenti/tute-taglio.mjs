@@ -15,7 +15,7 @@ const codifica = (tipo, x) => (tipo + .02 + .96 * x) / 8
 // Sulla frontale la carta è il piano XY. Per polso e gamba apri il
 // cilindro dietro e misura da davanti verso l'esterno. Le proiezioni
 // sono riferite agli assi di sartoria.js e di PIEGHE in atleta.js.
-function carta(V, T, tipo, lato, atleta) {
+export function carta(V, T, tipo, lato, atleta) {
   const passo = 42, mappa = new Map(), U = new Float32Array(V.length), H = new Float32Array(V.length)
   const R = new Float32Array(V.length), giro = tipo === 'petto' ? 0 : PI * .18
   U.fill(NaN)
@@ -125,7 +125,7 @@ function carta(V, T, tipo, lato, atleta) {
 
 // Incrocia le due curve della stoffa già sollevata. Lo smusso riceve
 // luce anche con la trama disabilitata. L'orlo scende dentro la base.
-function pannello(capo, tipo, U, V, disegna) {
+export function pannello(capo, tipo, U, V, disegna) {
   const righe = V.map(v => U.map(u => {
     const [q, h, lung] = disegna(u, v)
     if (!q) return null
@@ -166,10 +166,10 @@ function pannello(capo, tipo, U, V, disegna) {
     }
   }
 }
-const serie = n => Array.from({ length: n + 1 }, (_, i) => i / n)
-const bordo = (u, v, k = .04) => clamp(Math.min(u, 1 - u, v, 1 - v) / k)
-const bordoU = [0, .026, .065, .14, .26, .38, .5, .62, .74, .86, .935, .974, 1]
-const bordoV = [0, .04, .11, .26, .48, .72, .89, .96, 1]
+export const serie = n => Array.from({ length: n + 1 }, (_, i) => i / n)
+export const bordo = (u, v, k = .04) => clamp(Math.min(u, 1 - u, v, 1 - v) / k)
+export const bordoU = [0, .026, .065, .14, .26, .38, .5, .62, .74, .86, .935, .974, 1]
+export const bordoV = [0, .04, .11, .26, .48, .72, .89, .96, 1]
 
 // La seconda coordinata è il percorso del filo sul pannello di misura
 // media. Da 200 mm in poi identifica patta o linguetta sovrapposta.
@@ -231,7 +231,7 @@ function polsino(capo, lato, piumino) {
   })
 }
 
-function lampo(capo, punto, L, verso, amp, guardia) {
+export function lampo(capo, punto, L, verso, amp, guardia) {
   const profilo = [0, .054, .20, .31, .383, .49, .51, .617, .69, .80, .946, 1]
   pannello(capo, 0, profilo, serie(Math.ceil(L / .013)), (u, v) => {
     const x = 2 * u - 1, d = Math.abs(x)
@@ -266,7 +266,7 @@ function lampo(capo, punto, L, verso, amp, guardia) {
   if (guardia) paraspruzzi(capo, punto, L, 1)
 }
 
-function paraspruzzi(capo, punto, L, segno) {
+export function paraspruzzi(capo, punto, L, segno) {
   const V = [0, .019, ...serie(Math.ceil(L / .012)).slice(1, -1), .981, 1]
   pannello(capo, 3, bordoV, V, (u, v) => {
     const x = .004 + .018 * u + .003 * (1 - v) * (1 - u)
