@@ -32,3 +32,13 @@ Aperto: in partita, dopo uno spostamento, dieci programmi piccoli delle ombre na
 ## Per chi misura
 Un materiale nuovo ha un numero più alto, e three.js a parità d'ordine lo disegna per ultimo: ogni variante si portava dietro 2-5 ms finti. Ora la leva mette la neve allo stesso posto, e la copia identica (`gemella`) dà −0,2 e +0,4 ms. Provarla sempre insieme alle altre.
 `node prove/neve-materiale.mjs` mostra il materiale vero su un pendio finto, senza aprire il gioco.
+
+## 30 dicembre, mattina: le fette della Rinner e le 17 immagini
+
+Misura sul PC, Ultra a 1080p, `classifica5`. Avvertenza: mentre girava ho unito main nella stessa copia. La pagina non si è ricaricata, ma le fette sono indicative.
+
+- Somma 57 ms: neve 16,1, MeshStandard 15,3, chi scia 6,7, MeshLambert 2,9, unione dei campioni 2,9, alberi lontani 2,6. Processore 13,5.
+- Senza trasparenti: scheda −2,9, processore −4,6 (a vuoto +0,1 e +2,3). I −22,6 di processore di prima non si ripetono.
+- La leva «gemella» va corretta: −12,9 perché la neve non veniva disegnata (93 disegni in meno), non perché costi meno.
+
+**Avviso «17 immagini su 16».** Dal codice: il materiale della gente (`src/persone-corpo.js:641`) ne aggancia 18: 6 sue, 6 di `luce.js`, 2 ombre, riflesso, tabella di three.js, più `cappT` e `cappR` dei cappucci (`src/cappuccio-giacca.js:54`, entrate con d15530d6). Da confermare in partita con `prove/spigolo-immagini.mjs`, giro Mac 52689712582. La correzione spetta a chi ha i cappucci.
