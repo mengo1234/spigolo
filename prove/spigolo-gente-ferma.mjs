@@ -1,3 +1,5 @@
-// Fogli dello studio della gente ferma per il giro sui Mac: chi guida e chi lavora sui mezzi. Il gioco intero non serve. QUALI='slitta@1.5 gatto' per una parte sola
-process.env.SOLO_DOPO ??= '1' // la figura vecchia è già fotografata: SOLO_DOPO= per rifarla
-process.argv.splice(2, 99, process.env.USCITE ?? 'prove/uscite/ferma', ...(process.env.QUALI ?? 'auto:suv auto:compatta auto:carabinieri slitta gatto sceso').split(' ')); await import('./ferma-studio.mjs')
+// Chi guida e chi lavora sui mezzi, sui Mac: prima lo studio, poi la partita vera (ferma-partita.mjs) e il furto d'auto con salita, guida e discesa. QUALI='slitta@1.5 gatto' per una parte sola dello studio
+import { spawnSync } from 'node:child_process'
+const E = { ...process.env, SOLO_DOPO: process.env.SOLO_DOPO ?? '1' }, fa = (f, ...a) => spawnSync(process.execPath, ['prove/' + f, ...a], { stdio: 'inherit', env: E }).status // la figura vecchia è già fotografata: SOLO_DOPO= per rifarla
+const male = [fa('ferma-studio.mjs', E.USCITE ?? 'prove/uscite/ferma', ...(E.QUALI ?? 'auto:compatta gatto').split(' ')), fa('ferma-partita.mjs', 'auto', 'gatto', 'slitta', 'costo'), fa('spigolo-furto-auto.mjs', 'dopo', 'strattone', 'aggrappa', 'vuota', 'bimbo')]
+console.log('studio, partita, furto:', male.join(' ')); process.exit(male.some(Boolean) ? 1 : 0)

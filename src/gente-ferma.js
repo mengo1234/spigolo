@@ -75,6 +75,7 @@ export class Conducenti {
     const n = (QUANTI[ADESSO.nome] ?? QUANTI.media)[0], palco = this.palco = new THREE.Group(), carab = ROSA.slice(-2); palco.name = 'conducenti'; this.M.scena.add(palco); this.ancora(x, z)
     const chi = [...ROSA.slice(0, -2).slice(0, n - (n > 6 ? 2 : 0)), ...(n > 6 ? carab : [])]
     this.gruppo = this.P.gruppo({ G: palco, nome: 'conducenti', seme: 77, suolo: () => 0, scene: { nasce: (g) => this.nasce(g), muore: () => this.scioglie() }, gente: chi.map(([tipo, seme]) => ({ tipo: tipo === 'carabiniere' ? 'sciatore' : tipo, seme, abito: MESTIERI[tipo], servizio: tipo === 'carabiniere', pedule: true, x: 0, z: 0, y: 0, fa: 'sta', sul: true, energia: 0.4, recita: (p, dt) => this.recita(p, dt), assente: () => true })) })
+    this.gruppo.fasce = [4.5, 10, 15] // dietro i vetri il corpo intero serve solo da vicino
     this.gruppo.senzaOmbra = true // dentro l'auto l'ombra la fa già la carrozzeria
   }
   get P() { return this.M.persone }
@@ -113,8 +114,8 @@ export class Conducenti {
   recita(p, dt) {
     const S = p.S, c = S?.c; if (!c || p.auto !== c) return; const P = p.corpo.posa, q = p.st, posa = c.posa, M = S.M, guida = p.posto === 's', nel = M2.copy(this.palco.matrixWorld).invert().multiply(posa.m)
     q.t = (q.t ?? 0) + dt; q.poi = (q.poi ?? 0) - dt
-    if (q.poi <= 0 || !q.b) { // la posa intera; oltre i dodici metri basta quindici volte al secondo, ma il corpo segue l'auto a ogni fotogramma
-      const h = Math.max(dt, q.h ?? 0); q.h = 0; q.poi = p.dist > 12 ? 0.066 : 0; const sterzo = posa.moto[1] ?? 0, v = c.v ?? 0, frena = Math.max(0, posa.moto[3] % 2), k = 1 - Math.exp(-h * 5); q.sterzo = (q.sterzo ?? sterzo) + (sterzo - (q.sterzo ?? sterzo)) * k; q.frena = (q.frena ?? 0) + (frena - (q.frena ?? 0)) * k
+    if (q.poi <= 0 || !q.b) { // la posa intera; oltre i dieci metri basta quindici volte al secondo, oltre i quindici otto, ma il corpo segue l'auto a ogni fotogramma
+      const h = Math.max(dt, q.h ?? 0); q.h = 0; q.poi = p.dist > 15 ? 0.12 : p.dist > 10 ? 0.066 : 0; const sterzo = posa.moto[1] ?? 0, v = c.v ?? 0, frena = Math.max(0, posa.moto[3] % 2), k = 1 - Math.exp(-h * 5); q.sterzo = (q.sterzo ?? sterzo) + (sterzo - (q.sterzo ?? sterzo)) * k; q.frena = (q.frena ?? 0) + (frena - (q.frena ?? 0)) * k
       A.set(this.eroe[0], (this.M.altezza?.(this.eroe[0], this.eroe[1]) ?? 0) + 1.55, this.eroe[1]).applyMatrix4(M1.copy(posa.m).invert()); const g = sguardo(q, h, { M, posto: p.posto, sterzo: q.sterzo, v, tu: Math.hypot(A.x, A.z) < 11 ? A.toArray() : null }), respiro = Math.sin(q.t * 1.5 + p.seme)
       const gira = lim(-q.sterzo * 1.2, -0.18, 0.18), b = q.b = seduto(M, p.posto, { gira, lean: 0.5 * respiro + 3 * q.frena * Math.min(1, v / 4), fianco: lim(q.sterzo * v * 2.2, -4, 4), guarda: g.guarda, mani: caso(p.seme, 5) > 0.5 ? 1 : 0, come: q.come ??= comodo(P, M, p.posto) })
       vesti(P, b, null, { viso: { occhi: g.occhi, sorriso: guida ? 0.05 : 0.18 }, stretto: b.stretto, volante: guida ? M.volante : null, gira, mani: 84 }); if (!guida) inGrembo(P, b, caso(p.seme, 5) > 0.5 ? 1 : 0); q.lx = P.x; q.lz = P.z; q.lg = P.giro

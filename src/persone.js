@@ -39,6 +39,8 @@ import { NATURA } from './natura.js'
 import { vivo } from './vivo.js'
 import { materiaGente } from './attrezzi-gente.js'
 
+/** g.fasce: [d0, d1, d2] più corte per un gruppo che si vede poco, come chi sta dietro i vetri di un'auto (gente-ferma.js). */
+const OVUNQUE = [1e9, 1e9, 1e9]
 /**
  * Quanto dettaglio, per livello: un solo aspetto per tutti, cambia la finezza. Tutti i numeri stanno qui.
  *   vicini, medi       quante persone col corpo intero (volto, dita, pieghe) e col corpo medio
@@ -177,7 +179,7 @@ export class Persone {
     const m = this.mat.m; for (const q of [{}, { CON_FERITE: '' }]) {
       if ('CON_FERITE' in m.defines || !('RIPIEGO' in m.defines) && !('CON_FERITE' in q)) continue
       const g = new THREE.MeshStandardMaterial().copy(m), o = new THREE.Mesh(this.provino[0].geometry, g), d = { ...m.defines }; delete d.RIPIEGO; delete d.CON_FERITE; g.defines = { ...d, ...q }; g.onBeforeCompile = m.onBeforeCompile; g.customProgramCacheKey = m.customProgramCacheKey; o.receiveShadow = true
-      this.gemella?.dispose(); this.gemella = g; await prepara([o]); if (this.tolta) return; K.passaA(q)
+      this.gemella?.dispose(); this.gemella = g; await prepara([o]); if (this.tolta) return; K.passaA(q); (this.stadi ??= []).push(performance.now()) // quando arriva il programma vero, e quando le ferite: lo legge prove/spigolo-capelli-ripiego.mjs
     }
   }
   /** Anche sci e bastoncini della gente: stesso motivo di provino (persone-corpo.js). */
@@ -217,7 +219,7 @@ export class Persone {
     const O = this.ordine; for (let i = 1; i < O.length; i++) { const p = O[i]; let j = i - 1; while (j >= 0 && O[j].dist > p.dist) { O[j + 1] = O[j]; j-- } O[j + 1] = p }
     let n0 = 0, n1 = 0; this.conti.fill(0)
     for (const p of O) {
-      const k = p.liv <= 0 ? 1.12 : 1, k1 = p.liv <= 1 ? 1.08 : 1, k2 = p.liv <= 2 ? 1.05 : 1; let vuole = p.rif.stato === 'via' ? 4 : p.dist < Q.d0 * k && n0 < Q.vicini ? 0 : p.dist < Q.d1 * k1 && n1 < Q.medi ? 1 : p.dist < Q.d2 * k2 ? 2 : 3
+      const k = p.liv <= 0 ? 1.12 : 1, k1 = p.liv <= 1 ? 1.08 : 1, k2 = p.liv <= 2 ? 1.05 : 1, F = p.gruppo.fasce ?? OVUNQUE; let vuole = p.rif.stato === 'via' ? 4 : p.dist < Math.min(Q.d0, F[0]) * k && n0 < Q.vicini ? 0 : p.dist < Math.min(Q.d1, F[1]) * k1 && n1 < Q.medi ? 1 : p.dist < Math.min(Q.d2, F[2]) * k2 ? 2 : 3
       if (!p.davanti && vuole < 2) vuole = p.maglie[vuole] ? vuole : 2; if (vuole === 0) n0++; else if (vuole === 1) n1++
       if (vuole < 2 && !p.maglie[vuole]) { if (!p.maglie[1]) this.chiedi(p, 1); if (vuole === 0) this.chiedi(p, 0); vuole = vuole === 0 && p.maglie[1] ? 1 : p.maglie[vuole] ? vuole : p.liv < 2 && p.maglie[p.liv] ? p.liv : 2 }
       if (vuole !== p.liv && p.mix >= 1) { p.nuovo = vuole < 2; p.prima = p.liv; p.liv = vuole; p.mix = 0 }
