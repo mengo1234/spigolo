@@ -13,6 +13,20 @@ export function disegnabile(g) {
 }
 /** Un'immagine qualunque, non lo schermo né quella che fa da schermo (src/finitura.js): lì three.js vuole altri programmi. */
 const altrove = (dove) => !!dove && !dove.isXRRenderTarget
+// Che cosa di un materiale cambia il programma, secondo three.js (getParameters in WebGLPrograms.js). prove/guardia-chiave.mjs rilegge three.js e dice se qui manca qualcosa.
+const TRAME = ['map', 'matcap', 'envMap', 'aoMap', 'lightMap', 'bumpMap', 'normalMap', 'displacementMap', 'emissiveMap', 'metalnessMap', 'roughnessMap', 'anisotropyMap', 'clearcoatMap', 'clearcoatNormalMap', 'clearcoatRoughnessMap', 'diffuseRoughnessMap', 'iridescenceMap', 'iridescenceThicknessMap', 'sheenColorMap', 'sheenRoughnessMap', 'specularMap', 'specularColorMap', 'specularIntensityMap', 'transmissionMap', 'thicknessMap', 'gradientMap', 'alphaMap']
+const ACCESI = ['anisotropy', 'clearcoat', 'diffuseRoughness', 'dispersion', 'retroreflectivity', 'iridescence', 'sheen', 'transmission', 'alphaTest'] // conta solo se sono sopra lo zero
+const VALORI = ['type', 'name', 'glslVersion', 'precision', 'alphaToCoverage', 'transparent', 'blending', 'alphaHash', 'combine', 'normalMapType', 'vertexColors', 'fog', 'wireframe', 'flatShading', 'sizeAttenuation', 'dithering', 'premultipliedAlpha', 'depthPacking', 'index0AttributeName', 'toneMapped', 'isRawShaderMaterial']
+const testi = new Map(), numero = (t) => { let n = testi.get(t); if (n === undefined) testi.set(t, (n = testi.size)); return n }
+/** Il programma che un materiale chiede, in una riga. Il nome da solo non bastava: la gente svelta e quella intera si chiamano tutte e due «persone», e l'intera passava per pronta dove nessuno l'aveva preparata. */
+export function chiaveDi(m) {
+  const K = [m.customProgramCacheKey()]; for (const n of VALORI) K.push(m[n] ?? ''); for (const n of ACCESI) K.push(m[n] > 0 ? 1 : 0)
+  for (const n of TRAME) { const t = m[n]; K.push(t ? `${t.channel}${t.isVideoTexture ? 'v' + t.colorSpace : ''}${n === 'normalMap' ? t.format : n === 'envMap' ? t.mapping : ''}` : '') }
+  // il lato: three.js lo gira da solo, a ogni disegno, nelle ombre e nei trasparenti a due passate. Lì prepara già tutti e due i versi
+  if (!(m.isMeshDepthMaterial || m.isMeshDistanceMaterial || m.transparent && !m.forceSinglePass)) K.push('l' + m.side)
+  if (m.vertexShader) K.push(numero(m.vertexShader), numero(m.fragmentShader)); for (const n in m.defines) K.push(n, m.defines[n]); if (m.extensions) K.push(!!m.extensions.clipCullDistance, !!m.extensions.multiDraw)
+  return K.join()
+}
 /** Un oggetto da niente che chiede lo stesso programma di o: così ci si ricorda come è stato disegnato un materiale senza tenere in memoria la gente andata via. */
 const sagoma = (o) => { if (o.isInstancedMesh || o.isSkinnedMesh || o.isBatchedMesh || !o.isMesh || o.geometry.morphAttributes.position) return o; const g = new BufferGeometry(); for (const [n, a] of Object.entries(o.geometry.attributes)) g.setAttribute(n, new BufferAttribute(new Float32Array(a.itemSize), a.itemSize)); const q = new Mesh(g); q.receiveShadow = o.receiveShadow; return q }
 /**
@@ -82,7 +96,7 @@ export class Guardia {
   solito(o, m, dove) { const via = altrove(dove), u = (via ? this.fuori : this.ultimo).get(o), s = this.stati.get(m); return u === m && this.forma.get(o) === o.geometry && s?.versione === m.version && this.giri[+via].get(o) === s.giro } // giro: quante volte il materiale ha cambiato programma. Senza, chi era stato ritoccato saltava un quadro solo e al secondo si disegnava col programma ancora in cottura, fermando tutto
   stato(m) {
     let s = this.stati.get(m); if (!s) this.stati.set(m, (s = Object.assign(new Map(), { versione: m.version, chiave: null, giro: 0 })))
-    if (s.versione !== m.version || s.chiave === null) { const k = m.customProgramCacheKey(); if (s.chiave !== null && s.chiave !== k) { const P = this.r.properties.get(m); if (this.mio && P.currentProgram?.isReady()) this.prima.set(m, { chiave: s.chiave, versione: s.versione, P: { ...P }, una: [...s].filter(([k, v]) => v === 2 && k < 1 << LATO && k >= 0).length === 1 }); s.clear(); s.giro++ } s.chiave = k; s.versione = m.version } // toccato dopo: se cambia proprio il programma si ricomincia, se no va bene quello di prima
+    if (s.versione !== m.version || s.chiave === null) { const k = chiaveDi(m); if (s.chiave !== null && s.chiave !== k) { const P = this.r.properties.get(m); if (this.mio && P.currentProgram?.isReady()) this.prima.set(m, { nome: s.nome, defines: s.defines, versione: s.versione, P: { ...P }, una: [...s].filter(([k, v]) => v === 2 && k < 1 << LATO && k >= 0).length === 1 }); s.clear(); s.giro++ } s.chiave = k; s.nome = m.customProgramCacheKey(); s.defines = m.defines && { ...m.defines }; s.versione = m.version } // toccato dopo: se cambia proprio il programma si ricomincia, se no va bene quello di prima
     return s
   }
   vede(m, o, camera, dove, ombra = false) {
@@ -112,8 +126,8 @@ export class Guardia {
     const disegna = (g, q) => { const nuova = o.geometry; o.geometry = g; try { chiama(g, q) } finally { o.geometry = nuova } }
     if (this.stati.get(m0)?.get(specie(Object.create(o, { geometry: { value: g0 } }))) === 2 && m0.version === this.stati.get(m0).versione) { disegna(g0, m0); return true }
     if (!V?.P.currentProgram) return false
-    const nuovo = { ...P }, versione = m0.version, suo = Object.getOwnPropertyDescriptor(m0, 'customProgramCacheKey'); Object.assign(P, V.P); m0.version = V.versione; m0.customProgramCacheKey = () => V.chiave
-    try { disegna(g0, m0); V.P = { ...P } } finally { Object.assign(P, nuovo); m0.version = versione; if (suo) Object.defineProperty(m0, 'customProgramCacheKey', suo); else delete m0.customProgramCacheKey }
+    const nuovo = { ...P }, versione = m0.version, defines = m0.defines, suo = Object.getOwnPropertyDescriptor(m0, 'customProgramCacheKey'); Object.assign(P, V.P); m0.version = V.versione; m0.customProgramCacheKey = () => V.nome; if (V.defines) m0.defines = V.defines
+    try { disegna(g0, m0); V.P = { ...P } } finally { Object.assign(P, nuovo); m0.version = versione; if (V.defines) m0.defines = defines; if (suo) Object.defineProperty(m0, 'customProgramCacheKey', suo); else delete m0.customProgramCacheKey }
     return true
   }
   /** Chi ha già preparato i programmi per conto suo lo dice qui. */
