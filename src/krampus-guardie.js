@@ -21,7 +21,7 @@ export const TENDA = [['hias', 'Zitti, si è mossa la tenda! È lui, sta per…'
 
 const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z)
 /** chiama: da quanto lontano i gemelli vanno al loro posto · ferma: quanto vicino bisogna arrivare perché parlino · via: oltre, la visita è finita · ancora: secondi fra una visita e l'altra · tenda: secondi prima che si muova la tenda del balcone. */
-export const TURNO = { chiama: 60, congeda: 85, ferma: 5, via: 22, ancora: 75, tenda: [28, 24], tregua: 240 }
+export const TURNO = { chiama: 60, congeda: 85, ferma: 5, via: 22, ancora: 75, tenda: [28, 24], tregua: 240, bimbi: 14 }
 
 /** I gemelli fanno la guardia ai piedi della scala quando arriva qualcuno. K: il Krampus di krampus.js. Se uno dei due manca, dorme, scia o litiga non c'è guardia. */
 export class Guardie {
@@ -38,6 +38,7 @@ export class Guardie {
     if (!a.guardia) { if (l > TURNO.chiama || L.some((k) => k.stato === 'mangia' || k.meta && k.stato !== 'giro' && k.stato !== 'siede')) return
       L.forEach((k, i) => { const p = K.banda.P.guardie[i]; k.guardia = p; k.aspetta = 0; K.banda.stato(k, 'lavora'); K.banda.manda(k, [p], 'lavora') }) }
     if (this.qui && l > TURNO.via) { this.qui = false; this.poi = this.t + TURNO.ancora }
+    if (K.M.bimbi(V.arrivo.x, V.arrivo.z, TURNO.bimbi) || L.some((k) => K.M.bimbi(k.x, k.z, TURNO.bimbi))) { if (K.fila?.stretta) K.fila = null; return } // con un bambino vicino stanno zitte, anche a metà coppia
     if (occupato || K.con || K.fila?.stretta || !this.pronti(L)) return
     if (!this.qui) { if (l > TURNO.ferma || (tu.v ?? 0) > 2.2 || this.t < this.poi) return; if (this.zitti()) return; this.qui = true; this.tenda = this.t + TURNO.tenda[0] + TURNO.tenda[1] * K.caso(); return this.visto ? this.coppia(ANCORA[this.n++ % ANCORA.length]) : this.alt(a, b) }
     if (this.t > this.tenda && this.t > this.zitta && l < TURNO.via * 0.6 && !this.zitti()) { this.zitta = this.t + TURNO.tregua; K.manda('tenda', a, { x: V.balcone.x, z: V.balcone.z }); this.coppia(TENDA) }
