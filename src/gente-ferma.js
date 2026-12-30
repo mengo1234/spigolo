@@ -10,7 +10,7 @@ import { misure, risolvi, busto, addosso, corona } from './furto-auto.js'
 import { nelGruppo, stretto, vesti } from './guida-auto.js'
 import { aBordo } from './occupanti-auto.js'
 import { cose } from './abitacolo.js'
-import { comodo, sulVolante, sullaManopola } from './mani-comandi.js'
+import { comodo, guanti, sulVolante, sullaManopola } from './mani-comandi.js'
 import { Cinture, misuraCintura } from './cinture.js'
 import { POSTI } from './guida-posa.js'
 import { VOLANTE } from './cabina-gatto.js'
@@ -78,7 +78,7 @@ export class Conducenti {
   get P() { return this.M.persone }
   ancora(x, z) { this.palco.position.set(x, this.M.altezza?.(x, z) ?? 0, z); this.palco.updateMatrixWorld(true) }
   nasce(g) {
-    this.cinture ??= new Cinture(this.M.scena); for (const p of g.gente) { p.donna = p.spec.donna; p.vecchio = /^nonn/.test(p.d.tipo); p.st = {}; p.rif.aBordo = p.rif.alVolante = true; p.nastro = {}; p.corpo.quadro = (h, riga) => { if (riga >= 0) p.corpo.posa.scrivi(riga) }; this.via(p) }
+    this.cinture ??= new Cinture(this.M.scena); for (const p of g.gente) { p.corpo.posa.guanti = guanti(p.spec); p.donna = p.spec.donna; p.vecchio = /^nonn/.test(p.d.tipo); p.st = {}; p.rif.aBordo = p.rif.alVolante = true; p.nastro = {}; p.corpo.quadro = (h, riga) => { if (riga >= 0) p.corpo.posa.scrivi(riga) }; this.via(p) }
   }
   scioglie() { for (const c of [...this.prese.keys()]) this.lascia(c); this.cinture?.apri(); this.cinture?.chiudi() }
   via(p) { p.st = {}; p.rif.stato = 'via'; p.liv = p.prima = 4; p.mix = 1; p.nuovo = false; p.allarme = null; p.auto = null }
