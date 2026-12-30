@@ -190,3 +190,4 @@ Chiesto dall'utente: l'entrata in paese deve essere come quella vera, col negozi
 - `src/arredi-entrata.js` (nuovo): cassonetti, sbarra, lettore, garitta, lampioni, aiuola, cavalletto e tombino; `attorno-valle.js` dice solo dove stanno. `facciata-valle.js`: massi del torrente a spacco, con crepe e neve. `biglietteria.js`: le sdraio di `sdraio.js`.
 - La regia li ha visti sul foglio: 8. Resta un difetto piccolo: da 50 cm il bordo della neve sui massi è spezzettato.
 - Il negozio di sci nuovo (stanza e facciata) NON è qui: resta sul ramo `claude/spigolo-stubn-viva`.
+- Negozio «Lamina» (76d0e42d): righe piccole dell’insegna dipinte e leggibili, parete dei guanti illuminata, merce 57 su 57. Visto nello studio (Linux), non in partita. Foglio: `prove/uscite/negozio-finale.jpg`. Aspetta il voto della regia per main.
