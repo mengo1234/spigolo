@@ -2,7 +2,7 @@
 import { Guardia } from '../src/guardia.js'
 let male = 0; const dice = (si, che) => { if (!si) { male++; console.log('NO', che) } }
 for (let giro = 0; giro < 8; giro++) for (const lontano of [false, true]) {
-  const nomi = ['corpo', 'vestito', 'mano', 'brocca'], pronti = new Set(nomi.filter((_, i) => giro >> i & 1)), chiesti = new Set(), O = Object.fromEntries(nomi.map((n) => [n, { n, visible: true, material: n, userData: {}, parent: { visible: true } }]))
+  const nomi = ['corpo', 'vestito', 'mano', 'brocca'] /* corpo: la maglia vicina o quella semplice di chi è lontano, che aspettano allo stesso modo */, pronti = new Set(nomi.filter((_, i) => giro >> i & 1)), chiesti = new Set(), O = Object.fromEntries(nomi.map((n) => [n, { n, visible: true, material: n, userData: {}, parent: { visible: true } }]))
   const G = Object.assign(Object.create(Guardia.prototype), { solito: () => false, vede: (m) => { chiesti.add(m); return pronti.has(m) } }), corpi = () => [O.corpo]
   O.corpo.userData.veste = O.vestito; O.vestito.userData.corpi = O.mano.userData.corpi = O.brocca.userData.corpi = corpi; O.vestito.userData.mani = () => [O.mano]; O.mano.parent.visible = !lontano
   const si = (n) => G.insieme(O[n].userData, O[n], null, null) && pronti.has(n), quadro = () => nomi.filter((n) => (n !== 'mano' || !lontano) && si(n))

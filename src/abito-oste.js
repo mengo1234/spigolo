@@ -304,6 +304,6 @@ export class Abito {
     if (p.spec.donna) { for (const c of p.spec.capi) { if (c.n === 'dirndl') c.taglia = 1.018; if (c.n === 'busto') c.sfila = 1.3 } for (let k = 0; k < 2; k++) tingi(p.riga, POSTO.costume + k, 0, 0); const g = parseInt((this.st.gonna ?? this.st.corpo).slice(1), 16); for (let k = 0; k < 3; k++) tingi(p.riga, POSTO.sopra + k, g, 0.85) } else { tingi(p.riga, POSTO.sopra + 3, 0, 0) }
   }
   /** Una volta per quadro: segue la persona a ogni distanza, non solo la maglia da vicino. Sotto non c'è altro vestito: senza, da qualche metro si vedeva il corpo nudo. */
-  passo() { const P = this.p, m = this.mesh, G = P?.gruppo?.G; if (!G || !m) return; if (m.parent !== G) G.add(m); m.visible = P.davanti && P.riga >= 0 }
-  via() { const m = this.mesh; if (this.p) this.p.veste = null; if (m) { m.removeFromParent(); m.geometry.dispose(); m.material.dispose(); m.customDepthMaterial.dispose() } this.mesh = this.p = null }
+  passo() { const P = this.p, m = this.mesh, G = P?.gruppo?.G; if (!G || !m) return; if (m.parent !== G) G.add(m); m.visible = P.davanti && P.riga >= 0; for (const o of P.gruppo.maglia) if (o) o.userData.veste = m.visible ? m : null /* anche la figura semplice di chi è lontano lo aspetta: se no si vedeva la testa da sola. È una maglia sola con chi sta al banco: se chi serve non c'è non si aspetta niente */ }
+  via() { const m = this.mesh; if (this.p) { this.p.veste = null; for (const o of this.p.gruppo?.maglia ?? []) if (o) o.userData.veste = null } if (m) { m.removeFromParent(); m.geometry.dispose(); m.material.dispose(); m.customDepthMaterial.dispose() } this.mesh = this.p = null }
 }
