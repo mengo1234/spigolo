@@ -19,5 +19,7 @@ export function lati(c) {
   let px = 0, pz = 0; for (const n of ['piedeAS', 'piedeAD', 'piedePS', 'piedePD']) { px += (c[osso(n)] - x) / 4; pz += (c[osso(n) + 2] - z) / 4 } const s = Math.sign(px * -u[1] + pz * u[0]) || 1
   return { testa: u, coda: [-u[0], -u[1]], pancia: [-u[1] * s, u[0] * s], schiena: [u[1] * s, -u[0] * s] }
 }
+/** Porta chi è a piedi da un'altra parte coi piedi sulla neve: spostando solo x e z resterebbe in aria alla quota di prima, e cadendo il tasto non risponde più. */
+export const metti = (P, M, x, z) => { const d = P.d; d.x = x; d.z = z; d.y = M.altezza(x, z); d.v = 0; P.vx = P.vz = P.vy = P.volo = 0 }
 /** Di quanti gradi è piegato il polso i. */
 export const piega = (tu, i) => { const a = tu.atleta.braccia[i]; return new THREE.Vector3(0, 0, -1).applyQuaternion(tu.guanti[i].mano.quaternion).angleTo(a.polso.clone().sub(a.gomito)) * 180 / Math.PI }
