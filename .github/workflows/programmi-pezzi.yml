@@ -1,0 +1,20 @@
+name: Pezzi dei programmi su Windows
+on:
+  push:
+    branches: ['claude/spigolo-pezzi-*']
+permissions:
+  contents: read
+jobs:
+  pezzi:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix: { parte: [0, 1, 2, 3, 4, 5] }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci --no-audit --no-fund
+      - run: node prove/programmi-pezzi.mjs prove/banco-win/vero.glsl
+        env: { PARTE: "${{ matrix.parte }}", DI: 6 }
