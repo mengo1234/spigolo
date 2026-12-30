@@ -23,7 +23,6 @@ import { LUCE as LUCE_ } from './luce.js'
 import { alberiVeri } from './alberi-paese.js'
 import { sottoTorre } from './torre-scoiattoli.js'
 import { posa } from './fogli-di-lavoro.js'
-import { OmbreBosco } from './ombre-bosco.js'
 
 const TASS = 160, PASSO = 5.1
 // Dove un livello lascia il posto al successivo, metri: chi arriva è pieno (a metà fascia) prima che l'altro cominci a sparire, così nessun albero diventa trasparente.
@@ -33,8 +32,8 @@ function fasce() { // da src/natura.js: la sfumatura fra un livello e l'altro è
   f(ADDOSSO_A, Math.min(9, N.alberiVicini * 0.34), 0.30); f(VICINO, N.alberiVicini, 0.24); f(MEDIO, Math.max(N.alberiMedi, N.alberiVicini * 1.7), 0.25); f(LONTANO, N.alberiLontani, 0.061); f(SOTTOBOSCO, N.sottobosco * 0.86, 0.16)
 }
 fasce()
-// Nella fascia fra vicini e medi ogni albero si disegna due volte. Chi arriva è già coperto dall'altro, che è ancora pieno: gli basta l'ultimo pezzo prima della metà; chi va via lo fa in metà strada.
-export const PASSAGGIO = { arriva: 0.35, va: 0.55 } // parti di mezza fascia; 1 e 1 = com'era
+// Nella fascia fra vicini e medi ogni albero si disegna due volte. Chi arriva è già coperto dall'altro, che è ancora pieno: gli basta l'ultima parte prima della metà; chi va via fa più in fretta. Più stretta di così (0.35 e 0.55) i ms sono gli stessi e il cembro cambia di scatto.
+export const PASSAGGIO = { arriva: 0.6, va: 0.8 } // parti di mezza fascia; 1 e 1 = com'era
 const arriva = ([a, b]) => [a, (a + b) / 2], va = ([a, b]) => [(a + b) / 2, b]
 const arrivaMedi = () => { const [a, m] = arriva(VICINO); return [m - (m - a) * PASSAGGIO.arriva, m] }, vannoVicini = () => { const [m, b] = va(VICINO); return [m, m + (b - m) * PASSAGGIO.va] }
 const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }
@@ -712,7 +711,6 @@ export class Bosco {
     alleSpalle([...this.modelli, ...this.leggeri, ...this.sotto, ...this.ricchi], () => this.occhio, (o, c, m, n) => this.festaVicina ? n : nelLivello(o, c, m, n))
     this.materiali = { quasi, abeti, bimbi, la, giu }; this.cascata = new Cascata(this.scena)
     this.accendiRametti(); this.fotografa([...alti, inForma(alti[LATIFOGLIA], 1), inForma(alti[LATIFOGLIA], 2)]) // la foto del cartello è quella dell'albero vero: il passaggio non si vede
-    if (mondo.sole?.castShadow) this.ombre = new OmbreBosco(this.scena, mondo.sole, [...this.modelli, ...this.leggeri, ...this.sotto].filter((o) => o.castShadow)) // nella carta delle ombre solo chi ci cade dentro
     dividi([...this.modelli, ...this.ricchi, ...this.leggeri, this.sotto[0]]) // lame e cuscini col loro programma, più corto: src/alberi-divisi.js
   }
 

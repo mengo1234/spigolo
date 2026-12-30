@@ -8,7 +8,7 @@ const libera = () => new Promise((v) => { const s = createServer().listen(0, '12
 const vite = ['node_modules', '../../../node_modules'].map((d) => d + '/vite/bin/vite.js').find(existsSync)
 const nome = process.argv[2] ?? 'bosco-pesi', DOVE = 'prove/uscite/fluido'; mkdirSync(DOVE, { recursive: true })
 const PORTA = await libera(), SPIA = await libera(), env = { ...process.env, MISURA: process.env.MISURA?.includes('x') ? process.env.MISURA : '1920x1080', PORTA, SPIA, POSTI: process.env.POSTI ?? 'bosco', LIVELLO: 'ultra', SU: 'spento', APRE: 'ultra', GIRI: process.env.GIRI ?? 9 }
-if (env.SOLO && !env.SOLO.includes('mio ombre')) env.SOLO = 'mio ombre,mio passaggio,' + env.SOLO
+if (env.SOLO && !env.SOLO.includes('mio passaggio')) env.SOLO = 'mio passaggio,' + env.SOLO
 if (env.SOLO) env.SOLO = env.SOLO.replace(',mio bordi', '') // sulla 890M già misurati: non tolgono niente
 // quanto è occupato il PC, per sapere se i ms valgono
 const giri = () => cpus().reduce((q, { times: t }) => [q[0] + t.idle, q[1] + t.idle + t.user + t.sys + t.irq], [0, 0]); let prima = giri()
