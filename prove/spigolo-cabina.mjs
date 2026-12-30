@@ -3,6 +3,7 @@
 // A ogni fotogramma: ms, errore della scheda, programmi nati, immagini, memoria chiesta (stima: somma di ciò che la pagina ha chiesto a WebGL, la tela no).
 import puppeteer from 'puppeteer-core'
 import { spawn, spawnSync, execSync } from 'node:child_process'
+import { portaLibera } from './porta-libera.mjs'
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 const [versione, ...chiesti] = process.argv.slice(2), E = process.env
@@ -16,6 +17,7 @@ const CASI = {
 const U = E.USCITE ?? 'prove/uscite/spigolo', t0 = Date.now(), nomi = chiesti.length ? chiesti : versione === 'prima' ? ['intero', 'moto'] : Object.keys(CASI); mkdirSync(U, { recursive: true })
 if (!E.CASO) {
   // SERVER=1 (sul PC): apre da sé il server di questa cartella e lo richiude
+  if (E.COSTRUITA || E.SERVER) E.PORTA = await portaLibera()
   const V = E.COSTRUITA ? spawn(process.execPath, ['prove/servi-costruita.mjs', E.COSTRUITA, E.PORTA], { stdio: 'ignore' }) /* la versione costruita, quella del sito */ : E.SERVER ? spawn(process.execPath, ['../../../node_modules/vite/bin/vite.js', '--host', '127.0.0.1', '--port', E.PORTA, '--strictPort', '--config', 'prove/vite45.config.js'], { stdio: 'ignore' }) : null
   if (V) { process.on('exit', () => V.kill()); let su = false; for (let i = 0; i < 80 && !su; i++) { await new Promise((f) => setTimeout(f, 500)); su = await fetch(`http://127.0.0.1:${E.PORTA}/`).then((q) => q.ok, () => false) } if (!su || V.exitCode !== null) { console.log('ERR server non partito'); process.exit(1) } }
   for (const n of nomi) { if (Date.now() - t0 > +(E.MINUTI ?? (versione === 'prima' ? 9 : 30)) * 60e3) { console.log('▪ tempo finito prima di', n); continue } console.log(`\n▪▪ ${n}`); const r = spawnSync(process.execPath, [process.argv[1], versione, n], { stdio: 'inherit', timeout: 480000, env: { ...E, CASO: n } }); if (r.status === null) console.log('▪ fermato dopo otto minuti:', n) }

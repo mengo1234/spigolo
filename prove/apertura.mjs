@@ -1,14 +1,17 @@
 // Quanto ci mette ad aprirsi il gioco costruito, una versione contro l'altra, a turno e con un browser nuovo ogni volta.
-//   node prove/apertura.mjs giri nome=costruita:public nome=costruita:public      PORTA=5468 LIVELLO=ultra
+//   node prove/apertura.mjs giri nome=costruita:public nome=costruita:public      LIVELLO=ultra
 // Tappe dalla prima richiesta: copertina, scelta, si scia. In più: blocchi della pagina, programmi, letture delle tele e attese della scheda.
 import puppeteer from 'puppeteer-core'
 import { spawn } from 'node:child_process'
+import { portaLibera } from './porta-libera.mjs'
 import { mkdirSync, writeFileSync } from 'node:fs'
-const E = process.env, [giri, ...V] = process.argv.slice(2), VERSIONI = V.map((v) => { const [nome, r] = [v.slice(0, v.indexOf('=')), v.slice(v.indexOf('=') + 1).split('|')]; return { nome, fuori: r[0], pub: r[1] } }), PORTA = E.PORTA ?? '5468', T = [], DOVE = 'prove/uscite/apertura'; mkdirSync(DOVE, { recursive: true })
+const E = process.env, [giri, ...V] = process.argv.slice(2), VERSIONI = V.map((v) => { const [nome, r] = [v.slice(0, v.indexOf('=')), v.slice(v.indexOf('=') + 1).split('|')]; return { nome, fuori: r[0], pub: r[1] } }), T = [], DOVE = 'prove/uscite/apertura'; mkdirSync(DOVE, { recursive: true })
 const una = async (v, giro) => {
+  const PORTA = await portaLibera()
   const s = spawn(process.execPath, ['prove/servi-costruita.mjs', v.fuori, PORTA, v.pub], { stdio: 'ignore' }); let b
   try {
     for (let i = 0, su = false; i < 40 && !su; i++) { await new Promise((f) => setTimeout(f, 250)); su = await fetch(`http://127.0.0.1:${PORTA}/`).then((q) => q.ok, () => false) }
+    if (s.exitCode !== null) throw Error('il server non è partito')
     b = await puppeteer.launch({ executablePath: E.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 300000, args: ['--no-sandbox', '--use-angle=' + (E.ANGOLO ?? 'd3d11'), '--ignore-gpu-blocklist'] }); const p = await b.newPage(); p.setDefaultTimeout(300000); await p.setViewport({ width: 1280, height: 720 }); const errori = []; p.on('pageerror', (e) => errori.push(e.message.slice(0, 160)))
     await p.evaluateOnNewDocument(() => { const A = window.__apre = { lunghi: [], programmi: 0, conti: {} }; new PerformanceObserver((l) => { for (const e of l.getEntries()) A.lunghi.push([Math.round(e.startTime), Math.round(e.duration)]) }).observe({ type: 'longtask', buffered: true })
       const avvolgi = (P, k, nome) => { const f = P?.[k]; if (f) P[k] = function (...a) { const t = performance.now(); try { return f.apply(this, a) } finally { const q = A.conti[nome] ??= [0, 0, 0], d = performance.now() - t; q[0]++; q[1] += d; if (d > q[2]) q[2] = d } } }, G = WebGL2RenderingContext.prototype
