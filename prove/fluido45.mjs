@@ -8,12 +8,14 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { spiaScheda } from './scheda-spia.mjs'
 import { portaLibera } from './porta-libera.mjs'
+import { serveDisco } from './disco.mjs'
 const E = process.env, PORTA = E.PORTA ??= await portaLibera(); E.SPIA ??= await portaLibera(); E.APERTURA ??= '480'; E.APRE ??= 'ultra'; E.LIVELLO = E.APRE; E.SU = 'spento'; E.MISURA = '1920x1080'; E.ANGOLO ??= 'd3d11'
 const [nome, ...fasi] = process.argv.slice(2), POSTI = (E.POSTI ?? 'saxner,bosco,stazione,festa').split(','), T0 = Date.now(), GIRI = +(E.GIRI ?? 12), SECONDI = +(E.SECONDI ?? 10), DOVE = 'prove/uscite/fluido45'; mkdirSync(DOVE, { recursive: true })
 const dormi = (ms) => new Promise((f) => setTimeout(f, ms)), esito = { nome, quando: new Date().toISOString(), righe: [] }, scrivi = (o) => { esito.righe.push(o); writeFileSync(`${DOVE}/${nome}.json`, JSON.stringify(esito, null, 1)) }
 // un errore di scrittura nelle leve costa un turno intero: si scopre prima di aprire il gioco
 for (const f of ['leve45.js', ...(process.env.NUOVE?.split(',') ?? [])]) { const c = spawnSync(process.execPath, ['--input-type=module', '--check', '-'], { input: readFileSync('prove/' + f), encoding: 'utf8' }); if (c.status) { console.log(`■ GUASTO ${f} non si legge: ${c.stderr.slice(0, 400)}`); process.exit(2) } }
 if (process.argv.includes('sintassi')) { console.log('sintassi buona'); process.exit(0) }
+serveDisco()
 // il termometro: una PowerShell sola che resta aperta, una lettura ogni due secondi
 const freno = []; const T = spawn('powershell.exe', ['-NoProfile', '-Command', "while($true){ $p=Get-CimInstance Win32_PerfFormattedData_Counters_ProcessorInformation -Filter \"Name='_Total'\"; $m=(Get-CimInstance Win32_PerfFormattedData_PerfOS_Memory).AvailableMBytes; Write-Output ('{0} {1} {2}' -f $p.PercentProcessorPerformance,$p.PercentProcessorUtility,$m); Start-Sleep 2 }"], { stdio: ['ignore', 'pipe', 'ignore'] })
 T.stdout.on('data', (d) => { for (const r of String(d).trim().split(/\r?\n/)) { const [p, u, m] = r.split(' ').map(Number); if (p > 0) freno.push({ t: Date.now(), p, u, m }) } })

@@ -57,7 +57,7 @@ export class Specchietti {
     const r = sc.r, T = this.casa.matrixWorld, spenti = [], via = (o) => { if (o?.visible) { o.visible = false; spenti.push(o) } }
     occhio.position.set(...this.da).applyMatrix4(T); this.casa.getWorldQuaternion(occhio.quaternion).multiply(Q.setFromEuler(new THREE.Euler(-0.06, 0, 0))); occhio.updateMatrixWorld(true) // il mezzo guarda +z e una camera −z: senza girarla guarda già dietro
     // gli stessi campioni della foto della scena: se no su Mac la scheda deve preparare da capo ogni materiale che si vede dietro, tutti in un fotogramma solo
-    const quanti = RIPRESA.campioni ?? sc.finitura?.foto?.samples ?? 4; if (bersaglio.samples !== quanti) { bersaglio.dispose(); bersaglio.samples = quanti }
+    const quanti = RIPRESA.campioni ?? sc.finitura?.foto?.samples ?? 4; if (bersaglio.samples !== quanti) { bersaglio.dispose(); bersaglio.samples = quanti; FATTI.clear(); this.u.uPronto.value = 0 } // campioni nuovi: la scheda riprepara tutto, quindi di nuovo un po' per quadro
     const prima = r.getRenderTarget(), tono = LUCE.uLineare.value, ombra = r.shadowMap.autoUpdate, chiede = r.shadowMap.needsUpdate, passi = scena.matrixWorldAutoUpdate, info = r.info.autoReset
     via(this.q.visto.g); via(sc.tu.gruppo); scena.traverseVisible((o) => { if (o.userData.fino || o.userData.vetro || o.userData.gruppo === 1 || o.isSprite) spenti.push(o) }); for (const o of spenti) o.visible = false
     // la prima volta un po' per quadro, a specchio spento: su Mac prepararsi a disegnare tutto insieme fermava il gioco per secondi, e a volte la scheda si staccava
