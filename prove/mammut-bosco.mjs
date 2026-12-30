@@ -3,9 +3,10 @@ import * as THREE from 'three'
 import { mondoVero } from './mondo-vero.mjs'
 import { strade } from './strade-sci.mjs'
 import { vivo } from '../src/vivo.js'
+import { suonoFinto } from './suono-finto.mjs'
 let ko = 0; const ok = (c, t) => { if (!c) ko++; console.log(c ? '  ok ' : '  NO ', t) }, { hypot, sin, cos, atan2, max } = Math
 const M = await mondoVero(), { MammutBosco, RADURA: D } = await import('../src/mammut-bosco.js'), { forme } = await import('../src/mammut.js'); await Promise.all([forme(0), forme(1)])
-const A = { record: {}, soldi: 0, detti: [], avviso(t) { this.detti.push(t) }, moneta(n) { this.soldi += n }, salva() {}, suono: null }, R = { M, A, scena: new THREE.Scene(), neve: null }, B = new MammutBosco(R), d = { x: D.x + 200, z: D.z, v: 0, rotta: 0, immune: 0, spigolo: 0, cade: true, caduta: null, eventi: [], vx: 0, vz: 0 }, k = { d, puoToccare: true, interagisce: true }
+const A = { record: {}, soldi: 0, detti: [], avviso(t) { this.detti.push(t) }, moneta(n) { this.soldi += n }, salva() {}, suono: suonoFinto() }, R = { M, A, scena: new THREE.Scene(), neve: null }, B = new MammutBosco(R), d = { x: D.x + 200, z: D.z, v: 0, rotta: 0, immune: 0, spigolo: 0, cade: true, caduta: null, eventi: [], vx: 0, vz: 0 }, k = { d, puoToccare: true, interagisce: true }
 const S = strade(M), i = S.arriva([D.x, D.z]), o = S.torna([D.x, D.z]); ok(i && o, `ci si arriva da ${i?.dove} (${i?.metri} m) e si torna in ${o?.dove} (${o?.metri} m)`)
 B.passo(1 / 60, k); await 0; await 0; const m = B.m; ok(!!m, 'nasce'); let nan = 0, dentro = 0; const gira = (s, f) => { for (let n = 0; n < s * 60; n++) { f?.(n); B.passo(1 / 60, k); if (!Number.isFinite(m.x + m.z + m.rotta + m.o.position.y)) nan++; if (M.urto(m.x, m.z)) dentro++ } }
 gira(120); ok(!nan && !dentro && hypot(m.x - D.x, m.z - D.z) < D.largo + 8, `due minuti da sola: resta nella radura (${hypot(m.x - D.x, m.z - D.z).toFixed(0)} m), tronchi attraversati ${dentro}`)

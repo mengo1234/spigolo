@@ -3,9 +3,10 @@ import { mondoVero } from './mondo-vero.mjs'
 import * as THREE from 'three'
 import { strade } from './strade-sci.mjs'
 import { vivo } from '../src/vivo.js'
+import { suonoFinto } from './suono-finto.mjs'
 let ko = 0; const ok = (c, t) => { if (!c) ko++; console.log(c ? '  ok ' : '  NO ', t) }, { hypot, sin, cos, atan2, abs, max, min, PI } = Math
 const M = await mondoVero(), nuda = M.altezza.bind(M), { Tunnel, TUNNEL } = await import('../src/tunnel-ghiaccio.js'); await import('../src/tunnel-cuccioli.js').catch(() => {}); M.materialeNeve = null
-const A = { record: {}, soldi: 0, detti: [], salvati: 0, avviso(t) { this.detti.push(t) }, moneta(n) { this.soldi += n }, salva() { this.salvati++ }, suono: { n: 0, nota() { this.n++ } } }
+const A = { record: {}, soldi: 0, detti: [], salvati: 0, avviso(t) { this.detti.push(t) }, moneta(n) { this.soldi += n }, salva() { this.salvati++ }, suono: suonoFinto() }
 const V = strade(M), R = { M, scena: new THREE.Scene(), A, G: null }, U = new Tunnel(R), d = { x: 0, z: 0, v: 9, rotta: 0, y: null }, k = { d, puoToccare: true, interagisce: true }
 const solo = process.argv[2]; if (!solo || solo === 'cuccioli') await (await import('../src/mammut.js')).forme(0) // nel gioco lo fa un lavoratore a parte
 for (const T of U.lista) { if (solo && T.G.id !== solo) continue
