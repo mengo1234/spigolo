@@ -22,3 +22,5 @@
 - Sorriso: la palpebra tiene metà della discesa. Barba: `fine` in `barbe-forme.js` accorcia e assottiglia i peli verso il bordo della guancia; le altre barbe non cambiano.
 - Di spalle e lontano niente occhi, bocca e barba; col casco solo le ciocche sotto l'orlo (`quanto`, prova `prove/viso-bomba-dietro.mjs`).
 - `monete.js`: le schegge dello scoppio svaniscono sotto gli 80 cm dall'obiettivo.
+- Peli morbidi (`morbidi` in `viso-bomba.js`): nastro largo almeno due punti, trasparente quanto il pelo è sottile. Per la barba il numero è 12 (con 4,2 veniva chiara). L'orlo va chiuso fra 0 e 1 prima di `pow`: appena sotto zero uscivano pixel neri.
+- `coda` in `seminaCigli` assottiglia la fine del sopracciglio; `sporge: 99` lascia i baffi di Bomba come votati, senza il fermo sul labbro dei dodici.
