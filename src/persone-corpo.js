@@ -44,6 +44,7 @@ import { braccia, cucite } from './braccia-nude.js'
 import { GAMBA, larghezzaGamba } from './gamba-viva.js'
 import { SPALLA as GIRA, pesiSpalla, NOMI as SPALLE } from './spalla-gente.js'
 import { CADUTA } from './caduta-chioma.js'
+import { primoDavanti } from './primo-vertice.js'
 import { conFasce, FASCE_MM, inOrdine, raffina, raffinato, semplici, senzaNiente } from './ordine-triangoli.js'
 import { ORLI } from './orli.js'
 import { ACCOSCIATO } from './accosciato.js'
@@ -270,8 +271,8 @@ export function* cuciPiano(persone, livello) {
     }
     v += n; i += m; yield
   } }
-  if (!SARTO) return maglia({ pos, nor, chi, uv, oss, pes, idx, fasce: livello < 2 && persone.length === 1 && [[0, idx.length, 0, testaInFondo(idx, 0, idx.length, pos, chi, persone[0].forma)]] }); const pieno = senzaNiente(idx), solo = livello < 2 && persone.length === 1; if (!corti) return maglia({ pos, nor, chi, uv, oss, pes, idx: pieno, fasce: solo && [[0, pieno.length, 0, testaInFondo(pieno, 0, pieno.length, pos, chi, persone[0].forma)]] })
-  const tutti = new idx.constructor(corti.reduce((s, l) => s + l.length, pieno.length)), fasce = [[0, pieno.length, 0]]; tutti.set(pieno); let da = pieno.length; corti.forEach((l, q) => { tutti.set(l, da); fasce.push([da, l.length, FASCE_MM[q] ?? Infinity]); da += l.length }); for (const f of fasce) f[3] = testaInFondo(tutti, f[0], f[1], pos, chi, persone[0].forma)
+  const solo = livello < 2 && persone.length === 1; if (!SARTO) { primoDavanti(idx, chi); return maglia({ pos, nor, chi, uv, oss, pes, idx, fasce: solo && [[0, idx.length, 0, testaInFondo(idx, 0, idx.length, pos, chi, persone[0].forma)]] }) } const pieno = senzaNiente(idx); primoDavanti(pieno, chi); if (!corti) return maglia({ pos, nor, chi, uv, oss, pes, idx: pieno, fasce: solo && [[0, pieno.length, 0, testaInFondo(pieno, 0, pieno.length, pos, chi, persone[0].forma)]] })
+  const tutti = new idx.constructor(corti.reduce((s, l) => s + l.length, pieno.length)), fasce = [[0, pieno.length, 0]]; tutti.set(pieno); let da = pieno.length; corti.forEach((l, q) => { tutti.set(l, da); fasce.push([da, l.length, FASCE_MM[q] ?? Infinity]); da += l.length }); primoDavanti(tutti.subarray(pieno.length), chi); for (const f of fasce) f[3] = testaInFondo(tutti, f[0], f[1], pos, chi, persone[0].forma)
   return maglia({ pos, nor, chi, uv, oss, pes, idx: tutti, fasce })
 }
 /** I triangoli del viso vanno in fondo al loro elenco: quando arriva la testa da vicino (visi-vicini.js) basta disegnarne meno. Il collo resta. Torna quanti indici restano senza il viso. */
