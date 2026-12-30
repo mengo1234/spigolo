@@ -35,7 +35,7 @@ import { Fps } from './fps.js'
 import { riempiRacines, genteInPista, incontri, dallAlto } from './avventura.js'
 import { clac } from './stacco.js'
 import { InGiro } from './in-giro.js'
-import { vivi, affamato, smetti, dentro } from './sopravvivi.js'
+import { vivi, preparaVivi, affamato, smetti, dentro } from './sopravvivi.js'
 import { Cinema, inOnda } from './cinema.js'
 import { Schermo as SchermoTelefono } from './telefono-vista.js'
 import { GestoTelefono } from './gesto-telefono.js'
@@ -533,7 +533,7 @@ function ciclo(t) {
   if (scena) ritmo.saldo = !!scena.regola.prova || document.body.dataset.schermo !== 'sci' || !scena.guardia.libera || !!sipario // il passo del telefono si decide solo mentre si gioca davvero
   if (!ritmo.tocca(t, !!scena && !scena.macchina.telefono && !posa.attiva, scena?.crono.ms, !!scena && scena.macchina.telefono && !posa.attiva)) return
   if (sipario) { // prima la scheda grafica si prepara a gioco fermo, poi il gioco parte e dopo qualche fotogramma si apre
-    const via = document.body.dataset.schermo !== 'sci', pronta = scena?.guardia.libera 
+    const via = document.body.dataset.schermo !== 'sci', banco = !apriSipario || !S?.giro || preparaVivi(S, azioni, scena, io) /* il banco del primo rifugio nasceva davanti agli occhi */, pronta = banco && scena?.guardia.libera 
     if (apriSipario && (via || !--sipario || (sipario < 236 && pronta))) { apriSipario(); apriSipario = null; sipario = 90 } else if (!apriSipario && (via || !--sipario || (sipario < 84 && pronta))) { sipario = 0; document.body.classList.remove('sipario'); setTimeout(segno, 20000) }
   }
   fps.passo(t); turno.passo(performance.now(), occupato())
