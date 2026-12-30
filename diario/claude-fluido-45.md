@@ -256,3 +256,11 @@ Fondere rilievo, maschere e pelli (misure e colori diversi); saltare l'ombra vic
 
 ### File altrui toccati, e perché
 `guardia.js` (forma e luci, sopra), `scena.js` (accende il primo vertice, anche alla rinascita della scheda), `persone-corpo.js`, `corpi-pista.js`, `arti-fini.js`, `mani.js`, `banco.js` (triangoli misti da girare), `luce.js` (una riga: chi lo chiede non legge le orme), `negozio-stanza.js` (attesa della foto).
+
+## 30 dicembre, notte: i fermi della gente e il primo vertice
+
+- **Primo disegno.** Un programma «pronto» può costare ancora secondi al primo disegno: su Windows, se i numeri interi dei vertici arrivano grezzi, il programma viene rifatto. Con la spia sul PC (Ultra, con il ramo di main): `persone` 15,0 s e `personeOmbra` 14,3 s, tutti dentro il primo disegno. Un fermo di 14,6 s a 36 s dall'apertura è quello dell'ombra. La cura sono i vertici normalizzati (`interi()` in `src/persone-corpo.js`), nel ramo `claude/spigolo-gente-ultima`. Da confermare sul PC.
+- **Gente per ultima.** `src/ultimo-in-fila.js`: il programma intero della gente parte a fila vuota. Una partita per parte sul PC: l'attesa peggiore degli altri passa da 35,9 a 10,6 s. In nessuna delle due la gente vera è arrivata entro 200 s.
+- **Primo vertice.** Acceso solo su Windows. Sul PC la scheda non si perde. Punti diversi, fra parentesi quelli oltre tre gradini su 2 milioni: paese 4 (0), festa 1321 (16), fuori dal rifugio 159 (6), gente alla terrazza 841 (18); rifacendo la stessa foto si arriva a 161 (11). La spiegazione probabile è l'arrotondamento, non dimostrata. L'interno del rifugio non è ancora stato visto: la prova restava fuori dalla porta.
+- **Foto della terrazza.** Righe nere sospese in aria nelle foto da vicino, uguali con e senza primo vertice. Causa non verificata: forse la camera di prova sta dentro la veranda.
+- **Pezzi del programma della gente.** Svuotandone uno per volta sul compilatore di Windows, nessun vestito da solo sposta il tempo. Il riferimento oscilla fra 35 e 62 s, quindi contano solo i rapporti nello stesso giro.
