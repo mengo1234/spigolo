@@ -192,6 +192,11 @@ export function deforma(p, f) {
   if (f.vecchio && !f.nudo) z += .030 * S(1.22, 1.52, y) // l'età curva un poco le spalle
   p[0] = x * s; p[1] = y; p[2] = z; return p
 }
+/** Il colletto di giacche e maglie segue il collo sottile di un bambino: da solo restava tre centimetri più largo, e dietro si vedeva il vuoto. */
+const COLLETTI = new Set([POSTO.sopra, POSTO.sotto, POSTO.costume, POSTO.giaccone, POSTO.cappuccio])
+export function stringiColletto(p, b) {
+  const k = 1 - .20 * b * S(1.49, 1.555, p[1] + .05 * b) * S(.135, .105, Math.abs(p[0])); p[0] *= k; p[2] = .02 + (p[2] - .02) * k
+}
 /** La luce deve sapere delle forme: la normale segue la deformazione (due passi lungo la superficie, prima e dopo). */
 const R0 = [0, 0, 0], R1 = [0, 0, 0], R2 = [0, 0, 0]
 function rigira(p, nor, o, f) {
@@ -244,7 +249,7 @@ export function* cuciPiano(persone, livello) {
       const visoVicino = livello < 2 && forma?.tratti && !forma.tratti.comePrima && c.disegno === DISEGNO.testa && p[1] > 1.50 // la luce segue i tratti scolpiti in visi.js
       if (visoVicino) rigira(p, nor, q * 4, forma)
       if (!visoVicino && !c.foggia && forma.donna > .5 && !forma.bambino && livello < 3 && p[1] > .76 && p[1] < 1.42 && Math.abs(p[0]) < .26) rigira(p, nor, q * 4, forma)
-      if (c.foggia) c.foggia(p); else { sulCorpo(p, c.taglia || nome); if (c.lana) { if (c.posto === POSTO.pelle) orecchieSotto(p, c.lana, pressioneLana) } else if (c.prima) chiomaPiena(p, forma); /* il volume a testa scoperta, per gli altri, lo dà gonfia() */ deforma(p, forma) } pos[q * 3] = p[0]; pos[q * 3 + 1] = p[1]; pos[q * 3 + 2] = p[2]
+      if (c.foggia) c.foggia(p); else { sulCorpo(p, c.taglia || nome); if (c.lana) { if (c.posto === POSTO.pelle) orecchieSotto(p, c.lana, pressioneLana) } else if (c.prima) chiomaPiena(p, forma); /* il volume a testa scoperta, per gli altri, lo dà gonfia() */ deforma(p, forma); if (forma?.bambino && COLLETTI.has(c.posto)) stringiColletto(p, forma.bambino) } pos[q * 3] = p[0]; pos[q * 3 + 1] = p[1]; pos[q * 3 + 2] = p[2]
       chi[q * 4] = c.posto + B.u8[o + 9]; chi[q * 4 + 1] = riga; chi[q * 4 + 2] = z.str ? z.str[k] : z.strato + freno; chi[q * 4 + 3] = (z.disegno ?? c.disegno | 0) + 32 * livello
       uv[q * 2] = B.i16[h + 5] & 65535; uv[q * 2 + 1] = B.i16[h + 6] & 65535; for (let a = 0; a < 4; a++) { oss[q * 4 + a] = sp ? sp.o[k * 4 + a] : B.u8[o + 14 + a]; pes[q * 4 + a] = sp ? sp.w[k * 4 + a] : B.u8[o + 18 + a] }
       if (c.manicaFesta) pesaManica(latoCalzone, quotaCalzone, zManica, oss, pes, q * 4)

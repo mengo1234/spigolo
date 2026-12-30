@@ -40,6 +40,10 @@ function* raccolta(N, liv, c, seme, T, solo = () => true, quante = 1) {
     }
     const w0 = (liv ? .0066 : .00155) * lar * (.7 + .5 * caso(i, 3)); N.ciocca(pt, no, (t) => w0 * (liv ? 1 : mis(.4, 1, S(0, .05, t))) * (1 - .5 * t), { tinta: caso(i, 4) < .2 ? 3 : caso(i, 5) < .28 ? 2 : 0, seme: Math.floor(caso(i, 6) * 31.9), molle: 0, storta: liv < 2 ? (caso(i, 7) - .5) * .5 : 0, da: liv ? 0 : .17 }) }
   yield* orlo(N, liv, c, .08, (q) => [T[0] - q[0], T[1] - q[1] + .06, T[2] - q[2]], .024, seme, (p) => solo(p))
+  // Sulla fronte i capelli tirati nascono fitti e sfalsati: fra una ciocca e l'altra si vedeva la pelle, a solchi.
+  let fatti = 0; for (const [p, i] of radici(9000, c, (p) => m(p) && solo(p) && p[2] > .012 && p[1] - attaccatura(angolo(p), .08) < .030)) { if (++fatti % 150 === 0) yield; if (Math.abs(p[0]) > .055 && p[1] < 1.704) continue
+    const q = sulCranio([p[0] + (caso(i, 21) - .5) * .005, p[1] + (caso(i, 22) - .5) * .004, p[2]], c), [pt, no] = pettina(q, .020 + .016 * caso(i, 23), 4, (r) => [T[0] - r[0] + (caso(i, 24) - .5) * .03, T[1] - r[1] + .06, T[2] - r[2]], (t) => .0006 + .0026 * t, c, 2), w = .00062 * (.7 + .6 * caso(i, 25))
+    N.ciocca(pt, no, (t) => w * (1 - .55 * t), { tinta: caso(i, 26) < .25 ? 3 : 0, seme: Math.floor(caso(i, 27) * 31.9), molle: 0 }) }
 }
 
 export const TAGLI_DONNE = {

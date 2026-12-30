@@ -147,6 +147,7 @@ function abito(n, P, C) {
   s.capi = [...s.capi.filter((c) => c.n.startsWith('testa') || c.n === 'sopracciglia' || BARBE.includes(c.n)), { n: piuma ? 'piumino' : 'giacca', posto: S.sopra, disegno: piuma ? D.trapunta : D.liscio }, { n: 'calzoni', posto: S.gambe, disegno: D.liscio, stringi: [0.82, 0.87, -0.026], cima: 0.95, gamba }, { n: 'guanti', posto: S.guanti, disegno: D.liscio }, calzaturaPista(s.forma, s.scala, C.bimbo ? .73 : 1, C.tavola)]
   if (C.bimbo && !C.berretto) for (const c of s.capi) if (c.n.startsWith('testa')) c.lana = 'casco' // il cranio dei bambini arriva a filo del guscio: rientra come sotto un berretto, se no in cima usciva di 2-4 mm (visi-cuce.js)
   s.capi.push({ n: chioma ?? 'sottoCasco', posto: S.capelli, disegno: D.ciocche, testa: s.capi.some((c) => c.n === 'testa_maestro') ? 'maestro' : 'tu', seme: n.i % 6, ...(chioma && { ...s.pettine, ...(DONNE_PRIMA && C.bimbo && n.i % 2 && { prima: 1 }), seme: n.i % 6, lana: C.berretto ? 'berretto' : 'casco' }), ...(chioma === 'coda' && { cala: 1 }) }) // sotto il casco escono comunque la nuca e le basette
+  if (C.bimbo && !C.berretto && C.maschera === 'giu') { s.sottoMaschera = s.capi.filter((c) => c.n === 'sopracciglia'); s.capi = s.capi.filter((c) => c.n !== 'sopracciglia') } // la testa di un bambino riempie la maschera: i peli delle sopracciglia bucavano la lente. Tornano se perde il casco (capo-scoperto.js)
   if (C.bimbo) s.chioma = chioma ?? s.chioma
   if (!C.zaino && !C.capelli && !(C.bimbo && chioma) && n.i % 3 !== 1) s.capi.push({ n: 'cappuccio', posto: S.cappuccio, disegno: piuma ? D.trapunta : D.liscio })
   const R = scegliRifiniture(n.i, { piuma, zaino: C.zaino, bimbo: C.bimbo, tavola: C.tavola }), sotto = { stringi: [0.82, 0.87, -0.026], cima: 0.95, gamba }
@@ -193,11 +194,11 @@ export function scollo(P, chi, nu) {
 /** Il colletto chiuso fin sotto il mento: nasce dallo scollo della giacca (stessa stoffa e stesso colore) e segue schiena, collo e testa. */
 const ORLO = [[0, -0.003], [0.3, 0.004], [0.75, 0.005], [0.97, 0.002], [1, -0.003], [0.9, -0.007], [0.45, -0.009]]
 export function colletto(g, forma, L) {
-  const A = g.attributes, P = A.position, chi = A.chi, nu = L ? 16 : 32, nr = ORLO.length, I = K.INDICE, da = P.count, su_ = (v) => { K.deforma(v, forma); return v }, rim = scollo(P, chi, nu)
+  const bi = forma.bambino || 0 /* sul collo sottile dei piccoli il colletto si stringe */, A = g.attributes, P = A.position, chi = A.chi, nu = L ? 16 : 32, nr = ORLO.length, I = K.INDICE, da = P.count, su_ = (v) => { K.deforma(v, forma); return v }, rim = scollo(P, chi, nu)
   if (rim.includes(-1)) return g; const nv = nu * nr, G = new THREE.BufferGeometry(), D = {}
   for (const [n, a] of Object.entries(A)) { const v = new a.array.constructor((da + nv) * a.itemSize); v.set(a.array); D[n] = v; G.setAttribute(n, new THREE.BufferAttribute(v, a.itemSize, a.normalized)) }
   const f = D.position, base = new Float32Array(nu * 3), cima = []; for (let j = 0; j < nu; j++) for (const n of [-1, 0, 1]) for (let c = 0; c < 3; c++) base[j * 3 + c] += P.getComponent(rim[(j + n + nu) % nu], c) / 3 // un filo più dolce dei vertici
-  for (let j = 0; j < nu; j++) { const a = j / nu * 2 * Math.PI, c = Math.cos(a), s = Math.sin(a), d = (1 + c) / 2; cima.push(su_([s * 0.082, 1.612 - 0.03 * d ** 1.5, 0.016 + c * (c > 0 ? 0.128 : 0.097)])) }
+  for (let j = 0; j < nu; j++) { const a = j / nu * 2 * Math.PI, c = Math.cos(a), s = Math.sin(a), d = (1 + c) / 2; cima.push(su_([s * (0.082 - 0.010 * bi), 1.612 - 0.03 * d ** 1.5, 0.016 + c * (c > 0 ? 0.128 : 0.097 - 0.014 * bi)])) }
   for (let r = 0; r < nr; r++) for (let j = 0; j < nu; j++) {
     const o = da + r * nu + j, [t, e] = ORLO[r], a = j / nu * 2 * Math.PI, q = cima[j], i = rim[j], piega = L ? 0 : 0.0012 * Math.sin(a * 9 + t * 5) * Math.sin(t * Math.PI)
     f[o * 3] = base[j * 3] + (q[0] - base[j * 3]) * t + Math.sin(a) * (e + piega); f[o * 3 + 1] = base[j * 3 + 1] - 0.008 + (q[1] - base[j * 3 + 1] + 0.008) * t; f[o * 3 + 2] = base[j * 3 + 2] + (q[2] - base[j * 3 + 2]) * t + Math.cos(a) * (e + piega)
