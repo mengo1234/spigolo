@@ -1,5 +1,5 @@
-// Il giro sui Mac della rissa: il foglio intero, otto colpi da due lati e il male che resta. node prove/spigolo-rissa.mjs dopo   (server acceso su PORTA)
+// Il giro sui Mac della rissa: in partita. node prove/spigolo-rissa.mjs dopo   (server acceso su PORTA)   CHE=foglio: lo studio, SOLO=punti
 import { spawnSync } from 'node:child_process'
-const SOLO = '' // vuoto = tutto il foglio; altrimenti solo le strisce da rifare
 if (process.argv[2] === 'prima') { console.log('il «prima» c’è già: com-e-oggi.jpg nelle note comuni'); process.exit(0) }
-process.exit(spawnSync(process.execPath, ['prove/rissa-foglio.mjs', (process.env.USCITE ?? 'prove/uscite/rissa') + '/dopo'], { stdio: 'inherit', env: { ...process.env, FINO: '900', SOLO } }).status ?? 1)
+const via = (f, piu = {}) => { console.log('=====', f); return spawnSync(process.execPath, ['prove/' + f, (process.env.USCITE ?? 'prove/uscite/rissa') + '/dopo'], { stdio: 'inherit', timeout: 18 * 60e3, env: { ...process.env, USCITE: (process.env.USCITE ?? 'prove/uscite/rissa') + '/dopo', ...piu } }).status ?? 1 }
+process.exit(process.env.CHE === 'foglio' ? via('rissa-foglio.mjs', { FINO: '900' }) : via('rissa-partita.mjs', { LIVELLO: 'alta' }) | via('pugni.mjs'))
