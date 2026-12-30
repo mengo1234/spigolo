@@ -11,6 +11,7 @@ import { fotogrammaAuto } from './guida-auto.js'
 import { fuoriDallaCabina } from './vetro-vivo.js'
 import { MANIGLIE, PALI, pavimento, PIANO, PORTE } from './autobus-misure.js'
 import { nascondiTesta } from './testa-nascosta.js'
+import { sottoLePlafoniere } from './bordo-autobus.js'
 
 const limita = (v, a, b) => Math.min(b, Math.max(a, v)), giro = (a) => Math.atan2(Math.sin(a), Math.cos(a)), V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z)
 const DRITTO = { altezza: () => 0, n: V(0, 1, 0), normale: () => DRITTO.n }, M1 = new THREE.Matrix4(), M2 = new THREE.Matrix4(), S1 = V(), A = V(), B = V()
@@ -22,6 +23,8 @@ const dentro = (R, x, z) => R.some(([a, b, c, d]) => x >= a && x <= b && z >= c 
 export class ViaggioAutobus {
   constructor(vive) { this.vive = vive; this.io = vive.io; vive.T.viaggio = this; this.c = null; this.stato = null; this.P = null; this.passi = new Passi(); this.F = fotogramma(); this.viaggi = 0 }
   get T() { return this.vive.T }
+  /** Seduti, e quindi si può scegliere come guardare: da dietro (come alla guida) o coi propri occhi. La scelta è quella di vista-dentro.js. */
+  get siede() { return !!this.c && this.stato === 'seduto' }
   get mezzo() { return this.vive.mezzi.bus }
   /** Una volta per ogni pedone: a bordo comandiamo noi, a terra resta tutto com'era. */
   aggancia(P) {
@@ -88,7 +91,7 @@ export class ViaggioAutobus {
     { const f = giro(yaw - this.volta), s = Math.sin(f); if (s < 0.2) yaw = this.volta + (Math.cos(f) > 0 ? 0.2 : Math.PI - 0.2) } // la camera sta alle spalle: guardando via dall'autobus ci finirebbe dentro, allora si guarda lungo la fiancata
     this.lascia(); P.ultimo = { x, z, y: this.terra(x, z) }; d.x = x; d.z = z; P.scendi(giro(r)); P.yaw = yaw; P.d.immune = 1.5
   }
-  lascia() { if (!this.c) return; this.c = null; this.P.porta = null; this.libera(); this.stato = null; this.dice(null); this.occhio(this.sc, false) }
+  lascia() { if (!this.c) return; this.c = null; this.P.porta = null; this.libera(); this.stato = null; this.dice(null); this.occhio(this.sc, false); if (this.sc?.tu) this.sc.tu.interno = 0 }
 
   // ───────── Un passo, nelle coordinate dell'autobus
   gira0(c) { const e = c.posa.m.elements; return Math.atan2(-e[8], e[10]) }
@@ -165,7 +168,7 @@ export class ViaggioAutobus {
   }
   disegna(sc, dt) {
     const P = this.P, d = P.d, tu = sc.tu, W = M1.copy(this.mezzo.g.matrix); this.sc = sc; P.scena = sc; tu.chi = d; tu.gruppo.rotation.order = 'XYZ'; const T = d.attrezzo === 'tavola' ? posaDi(sc).T : null; T?.metti(true); if (T) T.gruppo.visible = false; else sc.posaT?.T.metti(false); P.spoglia(tu, true); P.sottoPiede = null
-    const F = this.corpo(dt), pugno = this.presa && this.tiene[this.presa.i] > 0.55, p = { ...posaIdeale(0), rotta: 0, spigolo: 0, tempo: sc.t, vento: 0, braccia: BRACCIA, sparisce: [1, 1], mani: [0, 1].map((i) => (pugno && this.presa.i === i ? 'pugno' : 'sciolta')), scalzo: 1 }; F.fusi = null; F.libere = false; d.vesti?.(p); p.sparisce = [1, 1]; p.caduto = F; sc.gesto?.via(); tu.applica(p); sc.gesto?.segui(tu)
+    const F = this.corpo(dt), pugno = this.presa && this.tiene[this.presa.i] > 0.55, p = { ...posaIdeale(0), rotta: 0, spigolo: 0, tempo: sc.t, vento: 0, braccia: BRACCIA, sparisce: [1, 1], mani: [0, 1].map((i) => (pugno && this.presa.i === i ? 'pugno' : 'sciolta')), scalzo: 1 }; F.fusi = null; F.libere = false; d.vesti?.(p); p.sparisce = [1, 1]; p.caduto = F; sc.gesto?.via(); tu.interno = sottoLePlafoniere(this.x); tu.applica(p); sc.gesto?.segui(tu)
     tu.colloca(this.x, this.z, DRITTO, this.r, this.quota); tu.gruppo.updateMatrix(); M2.multiplyMatrices(W, tu.gruppo.matrix).decompose(tu.gruppo.position, tu.gruppo.quaternion, S1); tu.gruppo.updateMatrixWorld(true); tu.gruppo.visible = true; if (T) T.segui(P.sotto ??= { aperti: [1, 1], centro: V(0, -9, 0), q: new THREE.Quaternion(), z: [-0.27, 0.27], gira: [0, 0] })
     P.corpoY = tu.gruppo.position.y; const fx = sc.fxAp; if (fx) { fx.trAp?.azzera?.(); fx.solchi?.azzera?.(); fx.tr?.azzera?.(); fx.zolle?.aggiorna(dt, 0); fx.sp?.scorre?.() } this.inquadra(sc, dt, W)
   }
@@ -176,9 +179,10 @@ export class ViaggioAutobus {
   }
   /** In piedi la camera sta alle spalle, dentro l'autobus; seduti si guarda coi propri occhi. */
   inquadra(sc, dt, W) {
-    const P = this.P, d = P.d, a = this.occhi(), e = limita(-0.10 + P.alza, -0.85, 0.6), ce = Math.cos(e), f = [Math.sin(a) * ce, Math.sin(e), -Math.cos(a) * ce], fuori = this.x < -1.05, da = liscio(0.35, 0.95, this.k)
+    const P = this.P, d = P.d, a = this.occhi(), e = limita(-0.10 + P.alza, -0.85, 0.6), ce = Math.cos(e), f = [Math.sin(a) * ce, Math.sin(e), -Math.cos(a) * ce], fuori = this.x < -1.05, giu = liscio(0.35, 0.95, this.k); this.miei = this.miei == null || this.k <= 0 ? +!!this.scelta?.vuole : this.miei + limita(+!!this.scelta?.vuole - this.miei, -dt / 0.35, dt / 0.35); const da = giu * liscio(0, 1, this.miei), dietro = giu - da
     // in piedi: il punto sopra la spalla, e quanto ci si può allontanare senza bucare lamiera, tetto e sedili
-    const alto = (this.yy ?? PIANO) + 1.50, C = [limita(this.x + 0.2 * Math.cos(a), Math.min(-0.8, this.x), 0.8), alto, this.z + 0.2 * Math.sin(a)]; let l = 0.25; const D = this.x < -0.5 ? 2.6 : 1.7, aperte = this.c.porte; for (let q = 0.25; q <= D; q += 0.05) { const x = C[0] - f[0] * q, y = C[1] - f[1] * q, z = C[2] - f[2] * q; if (x < -1.34 ? y < 0.6 : x < -0.98 ? !aperte || y > 2.28 || y < 0.7 || !PORTE.some((p) => Math.abs(z - p.z) < p.l - 0.1) : x > 0.98 || y > 2.60 || y < (x < -0.5 && aperte ? 1.2 : 1.75) || z < -3.95 || z > 3.45 + (x < -0.5 ? 0.4 : 0) || (z > 2.5 && x > 0.05)) break; l = q } // la porta aperta lascia passare anche la camera
+    const alto = (this.yy ?? PIANO) + 1.50 - 0.10 * dietro, C = [limita(this.x * (1 - 0.45 * dietro) + 0.2 * Math.cos(a) * (1 - dietro), // seduti ci si sposta verso il corridoio: sopra gli schienali, non dentro il finestrino
+      Math.min(-0.8, this.x), 0.8), alto, this.z + 0.2 * Math.sin(a)]; let l = 0.25; const D = this.x < -0.5 ? 2.6 : 1.7, aperte = this.c.porte; for (let q = 0.25; q <= D; q += 0.05) { const x = C[0] - f[0] * q, y = C[1] - f[1] * q, z = C[2] - f[2] * q; if (x < -1.34 ? y < 0.6 : x < -0.98 ? !aperte || y > 2.28 || y < 0.7 || !PORTE.some((p) => Math.abs(z - p.z) < p.l - 0.1) : x > 0.98 || y > 2.60 || y < (x < -0.5 && aperte ? 1.2 : 1.75) || z < -3.95 || z > 3.45 + (x < -0.5 ? 0.4 : 0) || (z > 2.5 && x > 0.05)) break; l = q } // la porta aperta lascia passare anche la camera
     this.l = this.l == null || l < this.l ? l : this.l + (l - this.l) * (1 - Math.exp(-dt * 4)); const pos = A.set(C[0] - f[0] * this.l, C[1] - f[1] * this.l, C[2] - f[2] * this.l)
     const k = Math.max(da, 1 - liscio(0.5, 0.95, this.l)) // contro una parete la camera finirebbe nella spalla: si guarda coi propri occhi
     if (k > 0) { M2.copy(W).invert(); const o = sc.tu.testa.getWorldPosition(B).applyMatrix4(M2), O = this.vista ??= o.clone(); O.lerp(o, 1 - Math.exp(-dt * 14)); const av = 0.05 + 0.13 * (1 - da); pos.lerp(B.set(O.x + Math.sin(a) * av, O.y + 0.03 - 0.12 * (1 - da), O.z - Math.cos(a) * av), k) } else this.vista = null

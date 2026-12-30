@@ -163,7 +163,7 @@ export class Sballata {
   /** Le labbra strette attorno al filtro, un po' in avanti; di più mentre tira. */
   labbra(dt) {
     const Y = this.scena.tu.viso, F = this.fumata, k = (this.kLabbra = (this.kLabbra ?? 0) + ((this.stringe && F.ora?.nome === 'fuma' ? 1 : 0) - (this.kLabbra ?? 0)) * (1 - Math.exp(-dt * 16))); if (!Y?.teste || k < 0.004) return
-    const m = (i, x) => { const v = Y.v[i] + (x - Y.v[i]) * k; for (const o of Y.teste) o.morphTargetInfluences[i] = v }; m(MOSSE.apri, 0.085); m(MOSSE.stretta, F.tiro ? 0.85 : 0.6)
+    const m = (i, x) => { const v = Y.v[i] + (x - Y.v[i]) * k; for (const o of Y.teste) o.morphTargetInfluences[i] = v }; m(MOSSE.apri, 0.085); m(MOSSE.stretta, F.tiro ? 0.85 : 0.6); Y.teste.bomba?.filtro(k, F.tiro)
   }
   // ───────── il fumo: segue il fiato, chi si muove e il vento
   vento(p) { const o = ARIA_VIVA.campo?.soffio?.(p.x, p.z, 1.5); return o ? (this.w ??= V()).set(o[0], o[1], o[2]) : (this.w ??= V()).set((ARIA_VIVA.x ?? 0.8) * 0.6, 0, (ARIA_VIVA.z ?? 0.5) * 0.6) }

@@ -1,0 +1,14 @@
+// La chiave della guardia (src/guardia.js, chiaveDi) contiene tutto quello che three.js guarda in un materiale per scegliere il programma: si rilegge three.js. node prove/guardia-chiave.mjs
+import { readFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
+import { dirname, join } from 'node:path'
+import { DoubleSide, FrontSide, BackSide, MeshDepthMaterial, MeshPhysicalMaterial, ShaderMaterial, Texture } from 'three'
+import { chiaveDi } from '../src/guardia.js'
+let no = 0; const ok = (n, v) => { console.log(v ? 'ok' : 'NO', n); if (!v) no++ }
+const three = join(dirname(createRequire(import.meta.url).resolve('three')), '../src/renderers/webgl/WebGLPrograms.js'), testo = readFileSync(three, 'utf8'), f = testo.slice(testo.indexOf('function getParameters('), testo.indexOf('function getProgramCacheKey(')), nomi = [...new Set([...f.matchAll(/\bmaterial\.(\w+)/g)].map((q) => q[1]))]
+const guardia = readFileSync(new URL('../src/guardia.js', import.meta.url), 'utf8').replace(/\r/g, ''), mio = guardia.slice(guardia.indexOf('const TRAME'), guardia.indexOf('/** Un oggetto da niente')), manca = nomi.filter((n) => !/^isMesh/.test(n) && !new RegExp(`\\b${n}\\b`).test(mio)); ok(`le ${nomi.length} cose che three.js guarda ci sono tutte${manca.length ? ': manca ' + manca : ''}`, nomi.length > 60 && !manca.length)
+const cambia = (n, fa, m = new MeshPhysicalMaterial()) => { const a = chiaveDi(m); fa(m); ok(`cambia con ${n}`, a !== chiaveDi(m)) }, resta = (n, fa, m = new MeshPhysicalMaterial()) => { const a = chiaveDi(m); fa(m); ok(`resta con ${n}`, a === chiaveDi(m)) }
+cambia('una define', (m) => (m.defines = { ...m.defines, A: 1 })); cambia('una trama', (m) => (m.map = new Texture())); cambia('la trama sulle altre coordinate', (m) => { m.map.channel = 1 }, new MeshPhysicalMaterial({ map: new Texture() })); cambia('il lato', (m) => (m.side = DoubleSide)); cambia('il testo', (m) => (m.fragmentShader += ' '), new ShaderMaterial()); cambia('trasparente', (m) => (m.transparent = true)); cambia('la vernice', (m) => (m.clearcoat = .5))
+resta('un\'altra trama al suo posto', (m) => (m.map = new Texture()), new MeshPhysicalMaterial({ map: new Texture() })); resta('più vernice', (m) => (m.clearcoat = 1), new MeshPhysicalMaterial({ clearcoat: .2 })); resta('il colore', (m) => m.color.set(0xff0000)); resta('il lato girato da three.js in un trasparente a due passate', (m) => (m.side = BackSide), new MeshPhysicalMaterial({ transparent: true, side: DoubleSide, forceSinglePass: false })); resta('il lato girato da three.js in un\'ombra', (m) => (m.side = FrontSide), new MeshDepthMaterial({ side: BackSide }))
+{ const m = new MeshPhysicalMaterial({ map: new Texture(), defines: { A: '' } }), t = performance.now(); for (let i = 0; i < 1e5; i++) chiaveDi(m); console.log(`costa ${((performance.now() - t) / 100).toFixed(2)} µs, solo quando un materiale viene toccato`) }
+console.log(no ? `${no} NO` : 'TUTTO BENE'); process.exit(no ? 1 : 0)

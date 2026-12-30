@@ -27,7 +27,7 @@ if (!solo || solo === 'incontro') for (const id of ['zottel', 'vroni', 'murl']) 
   const S = villaggio(5, { bimbi: () => bimbo, vicini: bimbo ? [{ x: POSTI.fuoco.x, z: POSTI.fuoco.z - 6, bambino: true }] : [] }), g = S.G.find((q) => q.k.id === id); S.va(3); const k = g.k; S.tu.x = k.x + 5; S.tu.z = k.z - 5; for (const q of S.K.L) if (q !== k) { q.x += 300; q.fermo = true }
   S.occhio = () => { const dx = k.x - S.tu.x, dy = -.5, dz = k.z - S.tu.z, l = Math.hypot(dx, dy, dz); return { x: S.tu.x, y: 1.7, z: S.tu.z, dx: dx / l, dy: dy / l, dz: dz / l } }; S.G = [g]; S.zero()
   // il dialogo vero lo prova krampus-sfida: qui si sceglie subito di menarsi
-  S.K.G.apri = () => { S.arrivo = Math.hypot(S.tu.x - S.K.con.x, S.tu.z - S.K.con.z); S.K.fa(S.K.con, 'mena') }; S.va(40, 1, () => { if (g.K.R && !g.K.R.giu && Math.random() < .02) g.K.prende({ che: 'gancio', dove: 'testa', x: 0, z: 1, lato: 1 }) })
+  S.K.G.apri = () => { S.arrivo ??= Math.hypot(S.tu.x - S.K.con.x, S.tu.z - S.K.con.z); S.K.fa(S.K.con, 'mena') }; S.va(40, 1, () => { if (g.K.R && !g.K.R.giu && Math.random() < .02) g.K.prende({ che: 'gancio', dove: 'testa', x: 0, z: 1, lato: 1 }) })
   const F = S.manda.map((q) => q[0]); if (bimbo) dice(`${id} con un bambino vicino`, F.includes('inchino') && !F.includes('viene') && !S.mosse.some((q) => q[1] === 'spintone'), [...new Set(F)].join(' '))
   else dice(`${id}: lo fissi, viene, si mena, finisce`, F.includes('fissa') && F.includes('faccia') && S.arrivo < 2 && S.finite.length === 1, `arriva a ${S.arrivo?.toFixed(2)} m, ${S.finite}; strappo ${S.peggio.toFixed(2)} (${S.dove})`)
 }
