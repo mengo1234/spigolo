@@ -25,7 +25,7 @@ const caso = (a, b) => a + Math.random() * (b - a), VUOTO = new Map(), TASS = 16
  *  raffica: tenendo premuto continua; getto: non spara colpi, tenendo premuto esce vernice (src/vernice.js della chat furto-auto); provvisoria: nel gioco non si trova ancora (alla vernice manca src/vernice.js). */
 export const ARMI = {
   pistola: { nome:'Pistola',colpi:14,dentro:7,peso:0,cadenza:.38,pallini:1,sparso:.009,forza:.56,calcio:.49,lontano:68,bossolo:'bossolo',zoom:5,fumo:.45 },
-  caccia: { nome: 'Fucile da caccia', colpi: 8, dentro: 4, peso: 0.022, cadenza: 1.25, pallini: 1, sparso: 0.0015, forza: 1.25, calcio: 1, lontano: 320, bossolo: 'bossolo', zoom: 13, fumo: 1 },
+  caccia: { nome: 'Fucile da caccia', colpi: 8, dentro: 4, peso: 0.022, cadenza: 1.25, pallini: 1, sparso: 0.0015, forza: 1.25, calcio: 1, lontano: 320, bossolo: 'bossolo', zoom: 13, fumo: 1, lente: 14 },
   doppietta: { nome: 'Doppietta', colpi: 6, dentro: 2, peso: 0.022, cadenza: 0.42, canne: 2, pallini: 9, sparso: 0.04, forza: 1.5, calcio: 1.35, lontano: 60, bossolo: 'cartuccia', zoom: 7, fumo: 1.7 },
   biathlon: { nome: 'Carabina da biathlon', colpi: 10, dentro: 5, peso: 0.022, cadenza: 0.55, pallini: 1, sparso: 0.0006, forza: 0.6, calcio: 0.32, lontano: 260, bossolo: 'bossolo', zoom: 17, fumo: 0.35 },
   neve: { nome: 'Sparaneve', colpi: 14, dentro: 7, peso: 0.03, cadenza: 0.3, palle: true, forza: 1, calcio: 0.5, lontano: 60, zoom: 6, fumo: 0 },
@@ -351,7 +351,7 @@ export class Armi {
     const y0 = d.y ?? this.M.altezza(d.x, d.z), yaw = d.rotta + this.sx, fx = Math.sin(yaw), fz = -Math.cos(yaw), lungo = 26, pend = Math.atan2(this.M.altezza(d.x + fx * lungo, d.z + fz * lungo) - y0, lungo) * 0.92; this.pend = (this.pend ?? pend) + (pend - (this.pend ?? pend)) * Math.min(1, dt * 4)
     const alza = this.pend + this.sy, v = this.dir.set(fx * Math.cos(alza), Math.sin(alza), fz * Math.cos(alza)), o = this.occhio ??= V(), B = this.basso?.occhio ?? [1.42, .3]; o.set(d.x + fx * B[1], y0 + B[0], d.z + fz * B[1]); if (B[0] < 1) o.y = Math.max(o.y, this.M.altezza(o.x, o.z) + .2)
     if (this.k > 0.02) {
-      this.bersagli(S, carabinieri); if (A.ottica) this.scruta(S, dt, scena, o, v, A, puo && mira); else { this.aiuta(o, v, S, dt)
+      this.bersagli(S, carabinieri); if (A.ottica || (A.lente && this.vista && (this.ko || Math.abs(d.v ?? 0) < 1))) this.scruta(S, dt, scena, o, v, A, puo && mira); else { if (this.ko) this.dentroOttica(0); this.aiuta(o, v, S, dt)
       this.respiro = 0.0035 * this.fermezza * (1 + limita(d.v / 14, 0, 1.6)) * (1 - 0.7 * (this.aiutoK ?? 0)) /* a 70 metri il respiro intero sposta di 25 cm: mirando giusto si mancava */; v.x += fz * Math.sin(this.t * 1.7) * this.respiro; v.y += Math.sin(this.t * 2.3 + 1) * this.respiro; v.z -= fx * Math.sin(this.t * 1.7) * this.respiro; v.normalize() }
       if ((this.pari = !this.pari) || !this.mirato) this.mirato = this.raggio(o, v, A?.lontano ?? 100, false)
     } else { this.mirato = null; if (this.ko) this.dentroOttica(0) }
@@ -366,15 +366,15 @@ export class Armi {
   /** Dietro l'ottica: ci si entra solo quasi fermi, il fiato muove il reticolo, dopo il colpo si esce per tirare l'otturatore. Sugli sci in corsa si tira dalla spalla, e largo. */
   scruta(S, dt, scena, o, v, A, mira) {
     const d = S.d, m = this.maneggio, va = Math.abs(d.v ?? 0), fermo = va < (this.ko ? 1.6 : 1) && !d.aria, dentro = mira && fermo && this.k > .97 && !this.ric && !(m.S?.ciclo && m.t > .5) && !(this.kr > .1), era = this.ko, F = this.respiri
-    this.troppo = mira && !fermo; this.ko = limita(this.ko + (dentro ? dt / .34 : -dt / .24), 0, 1); this.larga = this.ko > .5 ? 0 : .012 + .05 * limita(va / 12, 0, 1)
+    this.troppo = mira && !fermo && !!A.ottica; this.ko = limita(this.ko + (dentro ? dt / .34 : -dt / .24), 0, 1); this.larga = this.ko > .5 ? 0 : .012 + .05 * limita(va / 12, 0, 1)
     const O = F.passo(dt, !!this.vuoleFiato && this.ko > .5, this.fermezza ?? 1), f = Math.hypot(v.x, v.z) || 1, k = this.ko > .5 ? 1 : 2.2; (this.dritta ??= V()).copy(v); this.aiutoK = 0
     { const x = v.x, z = v.z; v.x -= z / f * O.x * k; v.z += x / f * O.x * k; v.y += O.y * k; v.normalize() }
     if (this.ko > .5) { if (F.trattiene) this.suoni?.trattieni?.(Math.max(.01, 1 - F.aria)); else { if (this.tratteneva) this.suoni?.trattieni?.(0); if (F.cambia) this.suoni?.respira?.(F.dentro, .3 + .7 * F.stanco) } this.tratteneva = F.trattiene } else if (this.tratteneva) { this.tratteneva = false; this.suoni?.trattieni?.(0) }
-    const c = scena.c, largo = c?.aspect ?? 1.7, stretto = (this.campoOttica = largo < 1 ? 13 : 7.5); this.base = (scena.verticale ? 60 : 46) + (scena.campo ?? 0) + Math.max(0, va - 7) * .85
+    const c = scena.c, largo = c?.aspect ?? 1.7, stretto = (this.campoOttica = (A.lente ?? 7.5) * (largo < 1 ? 1.7 : 1)) /* chi mira con gli occhi suoi guarda anche dentro il cannocchiale da caccia */; this.base = (scena.verticale ? 60 : 46) + (scena.campo ?? 0) + Math.max(0, va - 7) * .85
     if (c && (era > .5) !== (this.ko > .5)) { c.fov = this.ko > .5 ? stretto : this.base - A.zoom; c.updateProjectionMatrix() } // il salto si fa mentre è tutto nero
     if (this.ko > .5 && this.mirato) this.ottica?.leggi(this.mirato.tipo ? this.mirato.t : null)
     const sole = this.M.sole, s = sole?.target && (this.vs ??= V()).copy(sole.position).sub(sole.target.position).normalize(), contro = s ? s.dot(v) : 0
-    this.ottica?.metti({ k: this.ko, fov: stretto, lato: largo, alto: globalThis.innerHeight ?? 1080, scarto: O, veloce: A.veloce, aria: F.aria, tieni: Math.max(F.k, F.aria < .97 ? .8 : 0), sole: [0, .5, liscio(.80, .99, contro) * .8] })
+    this.ottica?.metti({ k: this.ko, fov: stretto, lato: largo, alto: globalThis.innerHeight ?? 1080, scarto: O, veloce: A.veloce ?? 1e5, aria: F.aria, tieni: Math.max(F.k, F.aria < .97 ? .8 : 0), sole: [0, .5, liscio(.80, .99, contro) * .8] })
     if (contro > .15 && this.k > .9 && (this.brilla = (this.brilla ?? .6) - dt) < 0) { // il sole nella lente: da lontano si vede chi sta mirando
       this.brilla = caso(1.6, 3.4); const U = this.gruppo.userData, p = this.gruppo.localToWorld(V(0, U.occhio?.y ?? .108, -.24)); this.spari?.lancia(SCINTILLA, p.x, p.y, p.z, .001, 0, 0, .03, .22, [1, .95, .85], 1, {}); vivo.manda('riflesso', { x: d.x, z: d.z, dx: v.x, dz: v.z, da: 'tu' }) }
   }
@@ -516,7 +516,7 @@ export class Armi {
   }
   /** La camera sopra la spalla destra mentre miri. */
   regia(d, pos, mira) {
-    this.ripresa = this.t; const k = this.kk ?? 0; { const o = this.occ ?? 0, h = Math.min(.05, this.dt ?? 1 / 60) / .16; this.occ = this.gruppo && this.vista && this.miraOra && !this.ric && k > .55 ? Math.min(1, o + h) : Math.max(0, o - h) } this.senzaTesta(this.occ > .55 && this.ko <= .5 && !d.caduta); if (k < 0.01 || !this.gruppo) return
+    this.ripresa = this.t; const k = this.kk ?? 0; { const o = this.occ ?? 0, h = Math.min(.05, this.dt ?? 1 / 60) / .16; this.occ = this.gruppo && this.vista && this.miraOra && !this.ric && k > .55 && !(ARMI[this.arma.id].lente && Math.abs(d.v ?? 0) > 1.6) ? Math.min(1, o + h) : Math.max(0, o - h) } this.senzaTesta(this.occ > .55 && this.ko <= .5 && !d.caduta); if (k < 0.01 || !this.gruppo) return
     if (this.ko > .5 && this.dritta) { // l'occhio passa davanti alla bocca, sulla stessa linea: niente canna davanti, e il corpo resta dietro
       const o = this.occhio, w = this.dritta, l = 1.15; pos.set(o.x + w.x * l, Math.max(o.y + w.y * l, this.M.altezza(o.x + w.x * l, o.z + w.z * l) + .16), o.z + w.z * l); mira.copy(pos).addScaledVector(w, 40)
       const s = this.scenaOra; if (s?.pos && s.mira) { s.pos.copy(pos); s.mira.copy(mira); if (s.libera) s.libera.giro = s.libera.su = 0 } return }

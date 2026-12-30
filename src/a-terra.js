@@ -1,5 +1,5 @@
 // Accovacciarsi e sdraiarsi a piedi, con un solo comando («china»): un tocco fra in piedi e accovacciato, tenuto giù ci si sdraia; da sdraiato un tocco porta in ginocchio, tenuto (o il salto) rimette in piedi.
-// Qui stanno lo stato, i tempi e la posa del corpo; chi mira (armi.js) legge `fermezza`, `occhio` e `giu`. Sugli sci ci si può solo abbassare, da fermi. Prova: node prove/postura.mjs
+// Qui stanno lo stato, i tempi e la posa del corpo; chi mira (armi.js) legge `fermezza`, `occhio` e `giu`. Sugli sci ci si può solo abbassare, da fermi. Prova: node prove/a-terra.mjs
 import * as THREE from 'three'
 import { limita } from './corpo.js'
 import { vivo } from './vivo.js'
@@ -38,7 +38,7 @@ export class Postura {
   }
   /** Chiede una posizione; torna quella che si può davvero. */
   vai(k) { if (k === 2 && !this.posto()) { k = this.vuole === 2 ? 1 : this.vuole || 1; this.avviso = 'Qui non c’è posto per sdraiarsi' } if (k && !this.puo()) k = 0; this.vuole = k; return k }
-  puo() { const d = this.d, P = d.piedi; return !d.caduta && !d.aria && !d.mezzo && !d.scena && (P ? !P.nuoto && !P.modo && !P.porta && !P.volo : (d.v ?? 0) < 1.2 && !d.trick) }
+  puo() { const d = this.d, P = d.piedi; return !d.caduta && !d.aria && !d.mezzo && !d.scena && !(P && this.M.pedone?.semplice?.()) /* manette, zaino aperto: il corpo lo muove un altro */ && (P ? !P.nuoto && !P.modo && !P.porta && !P.volo : (d.v ?? 0) < 1.2 && !d.trick) }
   /** C'è posto per tutto il corpo? Niente acqua, scale, muri, roccia o pendio da cui si scivola. */
   posto() {
     const d = this.d, P = d.piedi; if (!P || !this.puo()) return false; const s = Math.sin(d.rotta), c = -Math.cos(d.rotta), h = (x, z) => (P.terreno ? P.terreno(x, z, d.y) : this.M.altezza(x, z)), y0 = h(d.x, d.z), Q = [], L = this.M.lago; let prima = null
