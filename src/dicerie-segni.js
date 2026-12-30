@@ -41,7 +41,7 @@ vivo.su('reato', (e) => { const q = REATI[e?.tipo]; if (!ULTIMO || !q || e.perch
 vivo.su('soccorso', (e) => { if (!ULTIMO || !Number.isFinite(e?.x)) return; const W = mondo(ULTIMO), n = PISTA.lista?.().find((k) => k.i === e.chi); if (n && !fuori(n)) W.D.nasce('pista/' + n.i, ULTIMO.t, 'aiuto', tipoDi(n), { x: e.x, z: e.z, abito: ASPETTO.abito }); testimoni(ULTIMO, 'aiuto', e.x, e.z, 30) })
 vivo.su('ricercato', (e) => { if (ULTIMO) mondo(ULTIMO).stelle = e?.stelle ?? 0 })
 const fuori = (n) => n.bimbo || FUORI.test(n.ruolo ?? ''), TIPI = new WeakMap(), tipoDi = (n) => TIPI.get(n) ?? TIPI.set(n, { eta: 'adulto', socievole: 0.1 + 0.85 * caso(n.i + 7), prudenza: 0.15 + 0.7 * caso(n.i), pazienza: 0.15 + 0.75 * caso(n.i + 3) }).get(n)
-function libera(P, a, x, z) { if (!a.p?.gruppo) return true; const p = a.p, ox = p.rif.x - p.corpo.x, oz = p.rif.z - p.corpo.z; return p.gruppo.nome !== 'paese' || vistaLibera(a.x, a.z, x, z, (u, v) => A.alto(P, p, u - ox, v - oz)) }
+function libera(P, a, x, z) { if (!a.p?.rif || !a.p.corpo) return true /* chi scia: può avere un gruppo di amici, ma non un posto nel paese */; const p = a.p, ox = p.rif.x - p.corpo.x, oz = p.rif.z - p.corpo.z; return p.gruppo.nome !== 'paese' || vistaLibera(a.x, a.z, x, z, (u, v) => A.alto(P, p, u - ox, v - oz)) }
 
 // ───────── Un giro ogni 0,4 secondi
 function attore(p) {

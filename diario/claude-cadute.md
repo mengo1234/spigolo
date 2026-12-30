@@ -313,3 +313,10 @@ Non passano in Node già su `main`, senza le mie modifiche: `flessione-pista`, `
 - **Ai piedi di un masso** ci si scosta scivolando: prima si saltava di mezzo metro a fotogramma.
 - **Righe in altri file:** `caduta.js` (sulla pietra niente freno della neve, niente rialzo), `libero.js` e `tavola.js` (passano `dt`).
 - **Prova:** `node prove/sui-massi.mjs [tutto]`: rocce vere, un masso o un mucchio, piano e due pendii, testa, spalla e gambe, sci e tavola, da 0,6, 2,5 e 7 metri; con `tutto` anche a 30 e 120 fotogrammi. Limite: mai fermo sopra più di 1,5 s. In partita: tema Mac `massi`.
+
+## 30 dicembre 2026 — armi: i 12 controlli rossi e il rinculo della raffica
+- **Vero difetto del gioco:** chi è appena entrato in pista per un attimo non ha ancora un posto; `scansa-gente.js` passava quella posizione persa a chi scia, e da lì saltavano suoni, mano sull'arma e mira. Chiuso con un controllo.
+- **`fermo-scena.js`:** chiudere il fermo prima che parlino dava errore. **`inseguimento.js`:** il carabiniere che si scosta da un albero non entra più in quello accanto.
+- **Prova superata, non gioco:** il banco non disegna mai, quindi l'arma nuova aspettava la scheda grafica; l'arresto oggi passa dal dialogo del fermo; il fucile da caccia ha 8 colpi; la mira sull'animale partiva sotto la neve.
+- `prove/armi.mjs` gira anche su Linux senza scheda grafica (`ANGOLO=swiftshader`) e dice chi scrive un numero perso. La parte `corpo` (gesti davanti alla fotocamera) su Linux non parte: resta alla schermata «inquadra», da guardare sul PC.
+- **Raffica:** ogni colpo ha la sua direzione, testa e busto rispondono fino all'ultimo colpo.
