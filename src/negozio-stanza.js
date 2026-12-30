@@ -7,8 +7,9 @@ import { LUCE } from './luce.js'
 import { DENTRO } from './lumi.js'
 import { POSTO, STANZA, DENTRO_NEGOZIO } from './negozio-misure.js'
 import { urtoNegozio } from './negozio-urti.js'
+import { TELEFONO } from './edifici-livelli.js'
 
-const GENTE = 30, CARICA = 85, SPARISCE = 100, LONTANO = 150, CENTRO = [0, 1.55, -1.95]
+const GENTE = 30, [CARICA, SPARISCE, LONTANO] = TELEFONO ? [40, 48, 75] : [85, 100, 150] /* sul telefono da lontano basta la scatola di negozio-casa.js: la stanza pesa 95 MB sulla scheda */, CENTRO = [0, 1.55, -1.95]
 /** Quanto è chiara la stanza rispetto alla luce del cielo: da fuori un po' meno, che è giorno. */
 export const NEGOZIO_LUCE = { fuori: 0.52, dentro: 0.7 }
 

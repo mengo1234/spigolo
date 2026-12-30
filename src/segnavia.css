@@ -143,7 +143,7 @@ body:has(#avviso.caduta.su) :is(.cartello, #trickOra, #trickCarta) { visibility:
 @media (orientation: landscape) { body.leva.libero[data-leva=tocco]:has(#ricercato.su) #sci #nomePista { max-width: 24vw } }
 /* ───── Le stelle dei ricercati: sotto la cartina rotonda, lontano da obiettivo e radio. Il contatore si sposta ───── */
 .libero[data-leva=tocco]:not(.leva) #ricercato { width: clamp(104px, 27vmin, 180px); top: calc(clamp(104px, 27vmin, 180px) + 26px + var(--su)); right: calc(12px + var(--dx)) } .libero[data-leva=tocco][data-schermo=sci]:not(.leva):has(#ricercato.su) #fps { top: calc(clamp(104px, 27vmin, 180px) + 76px + var(--su)) }
-@media (orientation: landscape) { body.libero:not(.leva) #guidaBox { bottom: calc(86px + var(--giu)) } } /* sopra la barra del peso */
+@media (orientation: landscape) { body[data-leva=tocco] #guidaBox { bottom: calc(30px + var(--giu)) } body.libero:not(.leva) #guidaBox { bottom: calc(86px + var(--giu)) } } /* sopra il contatore; col corpo, sopra la barra del peso */
 /* col corpo e di traverso il nome della meta lascia il posto a quello che si ha in mano, come sul computer */
 @media (orientation: landscape) { body.libero:not(.leva):has(#cuboBox.su) #sci #nomePista { right: calc(clamp(92px, 24vmin, 200px) + 24px + var(--dx)) } }
 /* sul computer i cartelli dei mezzi stanno sopra il nome della meta, non addosso */
