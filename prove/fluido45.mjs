@@ -6,6 +6,7 @@ import puppeteer from 'puppeteer-core'
 import { spawn, spawnSync } from 'node:child_process'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
+import { spiaScheda } from './scheda-spia.mjs'
 const E = process.env, PORTA = E.PORTA ??= '5445'; E.SPIA ??= '9345'; E.APERTURA ??= '480'; E.APRE ??= 'ultra'; E.LIVELLO = E.APRE; E.SU = 'spento'; E.MISURA = '1920x1080'; E.ANGOLO ??= 'd3d11'
 const [nome, ...fasi] = process.argv.slice(2), POSTI = (E.POSTI ?? 'saxner,bosco,stazione,festa').split(','), T0 = Date.now(), GIRI = +(E.GIRI ?? 12), SECONDI = +(E.SECONDI ?? 10), DOVE = 'prove/uscite/fluido45'; mkdirSync(DOVE, { recursive: true })
 const dormi = (ms) => new Promise((f) => setTimeout(f, ms)), esito = { nome, quando: new Date().toISOString(), righe: [] }, scrivi = (o) => { esito.righe.push(o); writeFileSync(`${DOVE}/${nome}.json`, JSON.stringify(esito, null, 1)) }
@@ -31,11 +32,13 @@ try {
   G = spawn(process.execPath, ['prove/giro-fluido.mjs', 'apri'], { stdio: ['ignore', 'pipe', 'inherit'], env: E }); let t = Date.now()
   await new Promise((si, no) => { G.stdout.on('data', (d) => { const x = String(d); if (!/^·/.test(x)) process.stdout.write(x.slice(0, 700)); if (/pronta in/.test(x)) si() }); G.on('exit', () => no(Error('il gioco non è partito'))) })
   b = await puppeteer.connect({ browserURL: `http://127.0.0.1:${E.SPIA}`, defaultViewport: null, protocolTimeout: 1200000 }); const p = (await b.pages()).find((q) => q.url().includes(':' + PORTA)), cd = await p.createCDPSession()
+  await spiaScheda(p, b, `${DOVE}/${nome}-scheda.jsonl`, () => freno.at(-1)?.m ?? null)
+  const inPiu = [] // leve che il file di NUOVE vuole sempre
   const misura = async (come) => { const [w, h, d] = come === 'fabio' ? [1463, 780, 1.75] : [1920, 1080, 1]; await cd.send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: d, mobile: false }); await dormi(800); return p.evaluate(async () => { __giro.regola('ultra', 'spento'); __s.scena.dimensiona(); await new Promise((f) => setTimeout(f, 1500)); const q = __giro.dati(); if (__s.scena.scelta !== 'ultra') throw Error('non è Ultra'); return { tela: q.tela, disegna: q.disegna, campioni: q.campioni, gpu: q.gpu, livello: __s.scena.qualita.livello } }) }
   await p.bringToFront(); const L = (f, ...a) => p.evaluate(async (f, a) => (await import('/prove/leve45.js'))[f](...a), f, a)
   const nuove = async () => { for (const u of E.NUOVE.split(',')) { await p.evaluate((u) => import(u), '/prove/' + u); console.log('leve nuove', u, JSON.stringify(await p.evaluate(() => { const f = globalThis.__preparaLeve; globalThis.__preparaLeve = null; return f?.(__s.scena) }))) } }
   if (E.NUOVE && E.POSTI && !E.DOPO) { await misura('1080'); await L('congela', POSTI[0]) } // chi prepara leve sulla gente deve trovarla
-  if (E.NUOVE && !E.DOPO) for (const u of E.NUOVE.split(',')) { await p.evaluate((u) => import(u), '/prove/' + u); const { testi, ...o } = await p.evaluate(() => { const f = globalThis.__preparaLeve; globalThis.__preparaLeve = null; return f?.(__s.scena) }) ?? {}; for (const k in testi) writeFileSync(`${DOVE}/${nome}-${k.replaceAll(' ', '-')}`, testi[k]); console.log('leve nuove', u, JSON.stringify(o), Object.keys(testi ?? {}).length + ' testi') }
+  if (E.NUOVE && !E.DOPO) for (const u of E.NUOVE.split(',')) { await p.evaluate((u) => import(u), '/prove/' + u); const { testi, ...o } = await p.evaluate(() => { const f = globalThis.__preparaLeve; globalThis.__preparaLeve = null; return f?.(__s.scena) }) ?? {}; inPiu.push(...(o.inPiu ?? [])); for (const k in testi) writeFileSync(`${DOVE}/${nome}-${k.replaceAll(' ', '-')}`, testi[k]); console.log('leve nuove', u, JSON.stringify(o), Object.keys(testi ?? {}).length + ' testi') }
   console.log('avvio', Math.round((Date.now() - t) / 1000), 's')
   for (const fase of fasi) {
     const [che, arg] = fase.split(/[:=]/), M = ['livelli', 'costi', 'dopo'].includes(che) ? {} : await misura(che === 'vivo' ? arg : E.VISTA ?? '1080'); console.log(`\n■■ ${fase} ${JSON.stringify(M)}`)
@@ -92,7 +95,7 @@ try {
       if (che === 'fette') { const f = await L('fette', 8); scrivi({ fase, posto: n, fette: f, ...clima(da) }); console.log(`  somma ${t1(f.reduce((x, y) => x + y[1], 0))} ms · ` + f.slice(0, 34).map(([k, v]) => `${k} ${v}`).join(' · ')) }
       if (che === 'pesi' || che === 'vertici') { const f = await L('fette', 5, true, che === 'vertici'); scrivi({ fase, posto: n, pesi: f, ...clima(da) }); for (const [k, ms, tr, ch] of f.slice(0, +(E.RIGHE ?? 40))) console.log(`  ${String(ms).padStart(6)} ms ${String(((tr ?? 0) / 1e6).toFixed(3)).padStart(7)} M ${String(ch).padStart(4)}  ${k}`) }
       if (che === 'oggetti') { const f = await L('oggetti'); scrivi({ fase, posto: n, ...f, ...clima(da) }); console.log(JSON.stringify(f, null, 1)) }
-      if (che === 'leve') for (const l of arg.split(',')) { const d0 = Date.now(), o = await L('coppie', l, GIRI).catch((e) => ({ guasto: e.message.slice(0, 200) })), k = clima(d0); scrivi({ fase: 'leve', posto: n, leva: l, ...o, ...k }); console.log(`  ${l.padEnd(24)} ${JSON.stringify(o)} corre ${k?.corre}`) }
+      if (che === 'leve') for (const l of [...new Set([...arg.split(','), ...inPiu])]) { const d0 = Date.now(), o = await L('coppie', l, GIRI).catch((e) => ({ guasto: e.message.slice(0, 200) })), k = clima(d0); scrivi({ fase: 'leve', posto: n, leva: l, ...o, ...k }); console.log(`  ${l.padEnd(24)} ${JSON.stringify(o)} corre ${k?.corre}`) }
       if (che === 'foto') for (const l of arg.split(',')) { const { foto, ...o } = await L('foto', l); foto.forEach((u, i) => writeFileSync(`${DOVE}/${nome}-${n}-${l.replaceAll(' ', '-')}-${i ? 'con' : 'senza'}.png`, Buffer.from(u.split(',')[1], 'base64'))); scrivi({ fase: 'foto', posto: n, leva: l, ...o }); console.log(`  foto ${l} ${JSON.stringify(o)}`) }
       await L('scongela')
     }

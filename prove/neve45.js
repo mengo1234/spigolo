@@ -20,12 +20,14 @@ globalThis.__preparaLeve = async (S) => {
   // chi si disegna fra le cose piene senza scrivere la profondità: se viene prima della neve, la neve lo cancella
   const veli = {}; M.scena.traverseVisible((o) => { const m = [o.material].flat()[0]; if (m && !m.transparent && m.depthWrite === false) { const k = `${o.name || o.type} ${m.type} ordine ${o.renderOrder}`; veli[k] = (veli[k] ?? 0) + 1 } })
   const L = M.gruppoNeve.children, per = {}; for (const o of L) if (o.visible) per[o.userData.n] = (per[o.userData.n] ?? 0) + 1
-  return { esito, tempi, veli, tasselli: per, secondi: Math.round((performance.now() - t0) / 1000), testi: {} }
+  return { esito, tempi, veli, tasselli: per, secondi: Math.round((performance.now() - t0) / 1000), testi: {}, inPiu: ['primo vertice'] }
 }
 globalThis.__leveNuove = (S) => {
   const M = S.ap, occhio = S.c, r = {}
   for (const [k, m] of mats) r[k] = () => metti(M, m)
   r['neve in fondo'] = inFondo(M, occhio, false); r['neve dai vicini'] = inFondo(M, occhio, true)
+  // chi dà i valori «flat» al triangolo: il primo vertice (come Direct3D) o l'ultimo (come WebGL, e allora il browser rifà gli indici)
+  { const e = S.r.getContext().getExtension('WEBGL_provoking_vertex'); if (e) r['primo vertice'] = () => { e.provokingVertexWEBGL(e.FIRST_VERTEX_CONVENTION_WEBGL); return () => e.provokingVertexWEBGL(e.LAST_VERTEX_CONVENTION_WEBGL) } }
   // il resto del mondo, per la classifica: il primo piano della scena a cui appartiene ogni cosa
   const nascondi = (f) => () => { const v = M.scena.children.filter((o) => o.visible && f(o)); for (const o of v) o.visible = false; return () => { for (const o of v) o.visible = true } }
   r['senza chi scia'] = nascondi((o) => { let q = S.tu.gruppo; while (q.parent && q.parent !== M.scena) q = q.parent; return o === q })
