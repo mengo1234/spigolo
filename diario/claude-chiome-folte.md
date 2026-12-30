@@ -63,3 +63,11 @@ Fabio ha dato 5 alle donne cucite: parrucche. Rifatte da vicino con la tecnica d
 - **Prove**: giro nuvola 52779160428 tutto verde (costruzione, protetti-urti, bambini-salvi, cute-coperta, chioma-sagome, caduta-chioma; su Windows gente-compila e chioma-programma). `chioma-programma` va lanciata su Windows: su Linux senza scheda è rossa per forza.
 - **Per la regia**: `TAGLIO_DI_PRIMA` qui ha in più `coda` rispetto alla consegna della sera; se l'unione segna un conflitto, tenere questa riga. Finché ci sono tagli di prima la chioma da vicino resta spenta (`PROVA_C.spente`).
 - **Da misurare sul PC**: millisecondi della folla con i capelli nuovi. In partita non ancora visti: solo foto di studio.
+
+## 30 dicembre, notte: i tre difetti segnati dalla regia
+- **Nonne, chiazza chiara e ispida sulla fronte**: i capelli corti del bordo arrivavano in 4 cm al chiaro della punta, accanto alle radici scure delle ciocche lunghe. Ora si fermano a metà (`fino` in `chioma-cucita.js`) e si assottigliano in fondo.
+- **Nonne, ciocche staccate in cima**: il secondo nodo di qualche ciocca saltava fino a 28 mm sopra la cute, le altre stanno a 15. Ora c'è un tetto morbido (`tetto`): il massimo è 14.
+- **Trecce e coda, attaccatura dritta**: `BASSA` in `capelli.js` adesso è un arco, un filo più alto in mezzo e più basso verso le tempie. Vale per tutti quelli coi capelli legati, bambine comprese.
+- **Trecce e coda, denti**: il fondo arriva più vicino al bordo, i capelli fini sono di più (26.000 radici, se ne disegna solo la fascia sul bordo), le ciocche nascono sfumate. Il triangolo di pelle in cima alla riga delle trecce è molto più piccolo.
+- **Prove**: giro nuvola 52854186398 verde, Windows compreso (gente-compila, chioma-programma). cute-coperta (nude oltre l'1%: 0), chioma-sagome (minimo 82%), caduta-chioma verdi. Foglio rifatto, prima e dopo: `prove/fogli/chiome-donne-3012.jpg`.
+- **Difetti rimasti**: da vicinissimo il bordo della coda nera ha ancora piccole punte; qualche taglietto di pelle sopra l'orecchio delle trecce, di profilo; non visto in partita, solo foto di studio. Peso in più dei capelli fini da misurare sul PC.
