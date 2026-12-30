@@ -20,11 +20,12 @@ export async function congela(n, massimo = 30000) {
 export async function polso() { const L = []; for (let i = 0; i < 7; i++) L.push((await quadro()).gpu); return +meta(L)[3].toFixed(1) }
 export function scongela() { fermata?.(); fermata = null }
 
-const aspetta = async (q) => { const G = gl(), t = performance.now(); while (!G.getQueryParameter(q, G.QUERY_RESULT_AVAILABLE)) { if (performance.now() - t > 90000) throw Error('cronometro fermo'); await dormi(1) } if (performance.now() - t > 1000) (globalThis.__attese45 ??= []).push(Math.round(performance.now() - t)); const v = G.getParameter(X.GPU_DISJOINT_EXT) ? 0 : G.getQueryParameter(q, G.QUERY_RESULT) / 1e6; G.deleteQuery(q); return v }
-/** Come nel gioco (Scena.disegna): senza la guardia accesa un materiale mai visto si cuoce a metà disegno, e la pagina resta ferma finché il browser non chiude la scheda. */
-export const ritrai = (S) => { const Z = S.guardia; Z.ora = S.scenaAp; Z.viva = true; try { S.ritrae() } finally { Z.viva = false } }
+const aspetta = async (q) => { const G = gl(), t = performance.now(); while (!G.getQueryParameter(q, G.QUERY_RESULT_AVAILABLE)) { if (G.isContextLost()) throw Error('scheda persa'); if (performance.now() - t > 90000) throw Error('cronometro fermo'); await dormi(1) } if (performance.now() - t > 1000) (globalThis.__attese45 ??= []).push(Math.round(performance.now() - t)); const v = G.getParameter(X.GPU_DISJOINT_EXT) ? 0 : G.getQueryParameter(q, G.QUERY_RESULT) / 1e6; G.deleteQuery(q); return v }
+/** `ritrae` da sola ha la guardia spenta (la accende `disegna`, src/scena.js): un programma non pronto si cuoceva a metà disegno e fermava tutto, anche un minuto e mezzo. Qui la guardia lavora come in partita. */
+const guardata = (f) => { const S = s(), A = S.guardia; A.ora = S.modo === 'libero' ? S.scenaAp : S.s; A.viva = A.accesa = true; try { return f() } finally { A.viva = false } }, avanti = () => { const A = s().guardia; A.finisci(1); A.passo(1) }
+export const ritrai = () => { guardata(() => s().ritrae()); avanti() }
 export async function quadro() {
-  const S = s(), G = gl(), I = S.r.info, q = G.createQuery(); I.autoReset = false; I.reset(); G.beginQuery(X.TIME_ELAPSED_EXT, q); const t = performance.now(); ritrai(S); const cpu = performance.now() - t; G.endQuery(X.TIME_ELAPSED_EXT); G.flush()
+  const S = s(), G = gl(), I = S.r.info, q = G.createQuery(); I.autoReset = false; I.reset(); G.beginQuery(X.TIME_ELAPSED_EXT, q); const t = performance.now(); guardata(() => S.ritrae()); const cpu = performance.now() - t; G.endQuery(X.TIME_ELAPSED_EXT); avanti(); G.flush()
   const gpu = await aspetta(q); (globalThis.__ms45 ??= []).push([gpu, cpu]) // li legge scheda-spia.mjs, accanto alla memoria
   return { gpu, cpu, tr: I.render.triangles, ch: I.render.calls }
 }
@@ -43,7 +44,7 @@ export async function fette(quanti = 8, perOggetto = false, soloVertici = false)
   R.renderBufferDirect = function (c, sc, g, m, o, gr) { if (!dentroPassata) via(c.isOrthographicCamera ? `ombra${c.right > 200 ? ' lontana' : ''} · ${(globalThis.__chi45 ?? (perOggetto ? chiE : chi))(o, [o.material ?? m].flat()[0])}` : (globalThis.__chi45 ?? (perOggetto ? chiE : chi))(o, m)); if (!soloVertici || dentroPassata) { const t = performance.now(), v = disegna.call(this, c, sc, g, m, o, gr), k = dentroPassata ? 'passate' : ora.k; mosse.set(k, (mosse.get(k) ?? 0) + performance.now() - t); return v } G.enable(G.SCISSOR_TEST); G.scissor(0, 0, 1, 1); try { disegna.call(this, c, sc, g, m, o, gr) } finally { G.disable(G.SCISSOR_TEST) } } // un punto solo: resta il costo dei vertici
   let dentroPassata = false; F.fai = function (m, d) { via('passata ' + (nomi.get(m) ?? '?')); dentroPassata = true; try { return fai.call(this, m, d) } finally { dentroPassata = false } }
   G.blitFramebuffer = function (...a) { via('unione dei campioni'); return risolvi.apply(G, a) }
-  try { for (let i = 0; i < quanti; i++) { coda = []; mosse = new Map(); mani.push(mosse); R.info.autoReset = false; R.info.reset(); via('inizio'); ritrai(S); via(null); G.flush(); const U = {}
+  try { for (let i = 0; i < quanti; i++) { coda = []; mosse = new Map(); mani.push(mosse); R.info.autoReset = false; R.info.reset(); via('inizio'); guardata(() => S.ritrae()); via(null); G.flush(); const U = {}
     for (const c of coda) { const v = await aspetta(c.q); U[c.k] = (U[c.k] ?? 0) + v; if (i === quanti - 1) { const p = peso.get(c.k) ?? [0, 0]; p[0] += c.tr; p[1] += c.ch; peso.set(c.k, p) } } for (const k in U) { const L = T.get(k) ?? []; T.set(k, L); L.push(U[k]) } } }
   finally { R.renderBufferDirect = disegna; F.fai = fai; delete G.blitFramebuffer }
   { const K = new Set(mani.flatMap((q) => [...q.keys()])); globalThis.__mani45 = [...K].map((k) => [k, +meta(mani.map((q) => q.get(k) ?? 0))[mani.length >> 1].toFixed(2), ...(peso.get(k) ?? [])]).sort((a, b) => b[1] - a[1]).filter((q) => q[1] > .1) }
@@ -64,6 +65,8 @@ export async function leve() {
     'un campione': () => { const c = F.campioni; F.campioni = 0; return () => { F.campioni = c } }, ...(globalThis.__leveNuove?.(S) ?? {}),
   }
 }
+/** Tanti fotogrammi di fila così com'è: la scheda regge? Torna processore e scheda di mezzo. */
+export async function resiste(n = 60) { const L = []; for (let i = 0; i < n; i++) L.push(await quadro()); const q = (k) => +meta(L.map((o) => o[k]).filter(Boolean))[L.length >> 1]?.toFixed(2); return { n, scheda: q('gpu'), processore: q('cpu'), persa: gl().isContextLost() } }
 /** Coppie alternate: metà delle volte prima con, metà prima senza. Delta = con la leva meno senza. */
 export async function coppie(nome, n = 12) {
   const leva = (await leve())[nome]; if (!leva) throw Error('leva ' + nome); const con = async () => { const torna = leva(); try { if (pesanti.has(nome)) { await quadro() } return await quadro() } finally { torna(); if (pesanti.has(nome)) await quadro() } }, L = []
@@ -76,9 +79,9 @@ const pesanti = new Set(['un campione'])
 /** Stesso istante: senza, con, senza. Quanti punti cambiano con la leva e quanti rifacendo la stessa foto. */
 export async function foto(nome) {
   const S = s(), G = gl(), R = S.r, W = R.domElement.width, H = R.domElement.height, leva = (await leve())[nome], ora = performance.now(), conta = S.conta; performance.now = () => ora; R.info.autoReset = false
-  const scatta = () => { S.conta = conta; ritrai(S); S.conta = conta; ritrai(S); const v = new Uint8Array(W * H * 4); G.bindFramebuffer(G.FRAMEBUFFER, null); G.readPixels(0, 0, W, H, G.RGBA, G.UNSIGNED_BYTE, v); return v }, url = () => R.domElement.toDataURL('image/png')
+  const scatta = () => { S.conta = conta; ritrai(); S.conta = conta; ritrai(); const v = new Uint8Array(W * H * 4); G.bindFramebuffer(G.FRAMEBUFFER, null); G.readPixels(0, 0, W, H, G.RGBA, G.UNSIGNED_BYTE, v); return v }, url = () => R.domElement.toDataURL('image/png')
   const diversi = (a, b) => { let n = 0, n3 = 0, max = 0, somma = 0; for (let i = 0; i < a.length; i += 4) { const d = Math.max(Math.abs(a[i] - b[i]), Math.abs(a[i + 1] - b[i + 1]), Math.abs(a[i + 2] - b[i + 2])); if (d) { n++; somma += d; if (d > 3) n3++; if (d > max) max = d } } return { punti: n, oltre3: n3, max, medio: +(somma / (a.length / 4)).toFixed(5) } }
-  try { ritrai(S); ritrai(S); const a = scatta(), ua = url(), torna = leva(); let b, ub; try { b = scatta(); ub = url() } finally { torna() } const c = scatta(); return { su: W * H, con: diversi(a, b), rumore: diversi(a, c), foto: [ua, ub] } } finally { delete performance.now }
+  try { ritrai(); ritrai(); const a = scatta(), ua = url(), torna = leva(); let b, ub; try { b = scatta(); ub = url() } finally { torna() } const c = scatta(); return { su: W * H, con: diversi(a, b), rumore: diversi(a, c), foto: [ua, ub] } } finally { delete performance.now }
 }
 
 /** Quanti oggetti visita three.js per rifare le matrici, quanti sono in rami invisibili, quali rami pesano, e quanto tempo costa il giro. */
@@ -100,4 +103,16 @@ export async function istante() {
 export function vuoti(accendi) {
   if (accendi) { const L = globalThis.__vuoti45 = []; let t = performance.now(); const k = () => { if (globalThis.__vuoti45 !== L) return; const o = performance.now(); if (o - t > 250) L.push([Math.round(t - L.da), Math.round(o - t), s().guardia.fila.length + s().guardia.corso.length]); L.n = (L.n ?? 0) + 1; t = o; requestAnimationFrame(k) }; L.da = t; requestAnimationFrame(k); return }
   const L = globalThis.__vuoti45; globalThis.__vuoti45 = null; return { quadri: L.n, secondi: Math.round((performance.now() - L.da) / 1000), vuoti: L.slice() }
+}
+
+/** Una leva lasciata com'è per molti fotogrammi di fila: accesa, spenta, accesa… Cambiarla a ogni fotogramma fa pagare il cambio al processore, e in partita non cambia mai. I primi di ogni blocco si buttano. */
+export async function blocchi(nome, giri = 6, lungo = 26, via = 8, tetto = 90000) {
+  const leva = (await leve())[nome], G = gl(), S = s(), I = S.r.info, turno = () => new Promise((f) => requestAnimationFrame(f)), out = [[], []]
+  const t0 = performance.now(); for (let b = 0; b < giri * 2 && (performance.now() - t0 < tetto || b < 4 || b % 2); b++) { // finito il tempo si chiude con quello che c'è, a coppie intere
+    const con = (b % 4 === 1 || b % 4 === 2) ? 1 : 0, torna = con ? leva() : null, C = [], T = [], Q = []; let era = 0 // senza con con senza: se il PC rallenta piano piano, pesa uguale su tutti e due
+    try { for (let k = 0; k < lungo; k++) { await turno(); const t = performance.now(), q = G.createQuery(); I.autoReset = false; I.reset(); G.beginQuery(X.TIME_ELAPSED_EXT, q); guardata(() => S.ritrae()); G.endQuery(X.TIME_ELAPSED_EXT); const c = performance.now() - t; avanti(); if (k >= via) { C.push(c); T.push(t - era); Q.push(q) } else G.deleteQuery(q); era = t } } finally { torna?.() }
+    const g = []; for (const q of Q) g.push(await aspetta(q)); const m = (L) => { const v = meta(L.filter(Boolean)); return v[v.length >> 1] ?? 0 }; out[con].push([m(C), m(g), m(T)])
+  }
+  const riga = (k) => { const m = (L) => { const v = meta(L.map((q) => q[k])); return +((v[(v.length - 1) >> 1] + v[v.length >> 1]) / 2).toFixed(2) }; return { senza: m(out[0]), con: m(out[1]), scarti: out[0].map((q, i) => +(out[1][i][k] - q[k]).toFixed(1)) } }
+  return { processore: riga(0), scheda: riga(1), quadro: riga(2) }
 }
