@@ -7,3 +7,5 @@
 - `prove/krampus-villone.mjs`: piede dei muri, scala a piedi, posti delle guardie, portone chiuso, urti di chi scia, distanza dalla Lingua, peso.
 - Studio: viste `villone-*`; `sera: true` fa il tramonto (solo nello studio, i colori veri li dà `cielo.js`).
 - Di pomeriggio il sole sta dietro la casa: la facciata è in ombra per tutto il giorno del gioco, luccicano le corna, la cupola e i fianchi.
+- `src/krampus-tenda.js`: la tenda del balcone. `G.userData.tenda()` (sul gruppo del villaggio e su quello del villone) la scosta per 2,8 s, l'ombra del re passa e la tenda ricade. È un doppione piccolo davanti alla portafinestra, spento quando è fermo; si muovono solo i pezzi, nessun vertice rifatto. `tenda(0.36)` la blocca a metà per le foto.
+- Le copie leggere sbriciolano i fogli a due facce coincidenti (`duefacce`): tappeto, tende, stendardo, sci e lamiere del villone sono a una faccia o pieni. Le finestre hanno il rosso sopra 0,8: sotto, `luce.js` di notte le spegne.

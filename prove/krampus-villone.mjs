@@ -6,6 +6,8 @@ import { POSTI, VILLONE as V, nelMondo, versoLocale } from '../src/krampus-posti
 import { VILLA } from '../src/krampus-villone.js'
 import { urtoCampo } from '../src/krampus-campo.js'
 import { STRATI } from '../src/disegni-misure.js'
+import { tenda } from '../src/krampus-tenda.js'
+import * as THREE from 'three'
 import { montagna } from './montagna.mjs'
 const { mondo: W } = montagna(), alt = (x, z) => W.altezza(x, z), { abs, min, max, hypot, floor } = Math; let male = 0
 const vero = (ok, ...t) => { if (!ok) male++; console.log(ok ? 'ok ' : 'NO ', ...t) }
@@ -35,4 +37,8 @@ for (const [k, q] of V.guardieGiu.entries()) { const [a, b] = versoLocale(V, q.x
   let presi = 0; for (let g = 0; g < 72; g++) { let [x, z] = [16 * Math.sin(g * Math.PI / 36), 16 * Math.cos(g * Math.PI / 36)]; const w = nelMondo(V, x, z); let X = w.x, Z = w.z; for (let k = 0; k < 400; k++) { const dx = V.x - X, dz = V.z - Z, l = hypot(dx, dz) || 1; X += dx / l * 0.1; Z += dz / l * 0.1; for (let r = 0; r < 6; r++) { const c = urtoCampo(X, Z, 0); if (!c) break; const e = hypot(X - c[0], Z - c[1]) || 1; X += (X - c[0]) / e * 0.35; Z += (Z - c[1]) / e * 0.35 } } if (hypot(X - V.x, Z - V.z) < 2.5) presi++ } vero(!presi, `da 72 direzioni nessuno finisce dentro i muri`, presi) }
 // ── il posto: lontano dalla rincorsa della Lingua e dalle altre case
 { const r = POSTI.rampe.find((q) => q.id === 'sud'), A = r.ingresso, B = r.uscita, l = hypot(B.x - A.x, B.z - A.z); let d = 99; for (const c of V.corpi) for (const u of [-1, 1]) for (const v of [-1, 1]) { const q = nelMondo({ ...c, giro: V.giro }, u * c.w, v * c.d); d = min(d, abs((q.x - A.x) * (B.z - A.z) - (q.z - A.z) * (B.x - A.x)) / l) } vero(d > 4, `dalla linea della Lingua ci sono ${d.toFixed(1)} m`) }
+// ── la tenda del balcone: spenta da ferma, si apre e torna com'era
+{ const R = new THREE.Group(), muovi = tenda(R), G = R.children[0], fondo = G.children.find((o) => o.isMesh && o.onAfterRender !== THREE.Object3D.prototype.onAfterRender), teli = G.children.filter((o) => o.isMesh && o !== fondo), re = G.children.find((o) => o.isGroup), giro = () => { fondo.onBeforeRender(); fondo.onAfterRender() }, forma = () => JSON.stringify([...teli.map((o) => o.scale.x.toFixed(3)), re.position.x.toFixed(3)]), vero_ = performance.now, prima = forma(); let ora = 1000; performance.now = () => ora
+  giro(); const spenta = !G.visible; muovi(); let apre = 1, passa = [9, -9], accesa = G.visible; for (let k = 0; k < 170; k++) { ora += 16; if (G.visible) giro(); apre = min(apre, teli[1].scale.x); passa = [min(passa[0], re.position.x), max(passa[1], re.position.x)] } accesa &&= G.visible; for (let k = 0; k < 15; k++) { ora += 16; if (G.visible) giro() } performance.now = vero_
+  vero(spenta && accesa && !G.visible && apre < 0.5 && passa[1] - passa[0] > 0.7 && forma() === prima, `la tenda: da ferma non si disegna, si apre fino al ${(apre * 100).toFixed(0)}% e l'ombra passa per ${(passa[1] - passa[0]).toFixed(1)} m, poi tutto torna com'era`) }
 console.log(male ? male + ' da rifare' : 'tutto bene'); process.exit(male ? 1 : 0)
