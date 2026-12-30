@@ -1,5 +1,5 @@
 // Il sarto: taglia i vestiti e cuce i corpi della gente lontano dal filo principale. Usa lo stesso codice di chi li cucirebbe qui, quindi vengono uguali.
-import { carica, caricaCorpi, cartella, cassetti, cuciPiano, quanti } from './persone-corpo.js'
+import { carica, caricaCorpi, cartella, cassetti, cuciPiano, pronto, quanti } from './persone-corpo.js'
 import { FOLTO } from './chiome.js'
 import { fasceDi } from './ordine-triangoli.js'
 import { involucro } from './gusci.js'
@@ -11,7 +11,8 @@ const PASSI = { corpi: () => caricaCorpi().then(() => true), vestiti: () => cari
 async function cuce({ persone, livello, folto, lontane }) {
   FOLTO.k = folto; const fogge = [], P = persone.map((p) => ({ ...p, capi: p.capi.map((c) => (c.foggiato ? { ...c, foggia: null } : c)) }))
   P.forEach((p, a) => p.capi.forEach((c, b) => { if (c.foggiato) { const punti = []; c.foggia = (q) => { punti.push(q[0], q[1], q[2]) }; fogge.push({ a, b, punti, c }) } }))
-  const f = cuciPiano(P, livello); let r, t0 = performance.now(); do { r = f.next(); if (performance.now() - t0 > 12) { await respiro(); await teste(); t0 = performance.now() } } while (!r.done)
+  // Finché non è arrivata la pelle scoperta non ci si ferma a metà: lei ricuce teste e mani, e il corpo uscirebbe mezzo di prima e mezzo di dopo, col collo e i polsi rotti.
+  const f = cuciPiano(P, livello); let r, t0 = performance.now(); do { r = f.next(); if (pronto() && performance.now() - t0 > 12) { await respiro(); await teste(); t0 = performance.now() } } while (!r.done)
   let v = 0; for (const p of P) for (const c of p.capi) { const g = fogge.find((q) => q.c === c); if (g) g.da = v; v += quanti(c, livello) }
   const g = lontane ? conLontane(r.value, livello) : r.value, A = g.attributes, m = { pos: A.position.array, nor: A.normal.array, chi: A.chi.array, uv: A.uvp.array, oss: A.ossa4.array, pes: A.pesi4.array, idx: g.index.array }
   const porta = Object.values(m).map((q) => q.buffer); m.fasce = fasceDi(g)
