@@ -1,7 +1,7 @@
 // Chi non serve scende dalla scheda, chi serve torna, e chi non si può rifare non si tocca. node prove/magazzino.mjs
 import assert from 'node:assert/strict'
 import * as THREE from 'three'
-import { Magazzino, posePiccole, REGOLE, peso, rifacibile } from '../src/magazzino.js'
+import { Magazzino, pesa, posePiccole, REGOLE, peso, rifacibile } from '../src/magazzino.js'
 let ora = 1000; performance.now = () => ora
 const props = new WeakMap(), r = { properties: { get: (o) => { let q = props.get(o); if (!q) props.set(o, (q = {})); return q }, has: (o) => props.has(o) }, renderBufferDirect() {}, initTexture(t) { this.properties.get(t).__webglTexture = {}; salite.push(t) } }, salite = []
 const guardia = { quando: (f) => { f(); return Promise.resolve() } }, strizza = { ok: true, passo() {}, stretta: (t) => !!r.properties.get(t).__webglTexture?.stretta, adatta: (t) => t.colorSpace === THREE.SRGBColorSpace, metti: (t) => strette.push(t) }, strette = [], M = new Magazzino(r, guardia, strizza)
@@ -33,5 +33,6 @@ oLupo.visible = false; await gira(15); assert(M.sulla(lupo), 'non sale e scende 
 { // si stringe solo un colore fermo, senza buchi e che serve; se cambia, risale intero
   const c = T(tela(1024), { colorSpace: THREE.SRGBColorSpace }), f = T(tela(1024), { colorSpace: THREE.SRGBColorSpace }), o = cosa(c, -5), o2 = cosa(f, -5, { alphaTest: 0.5 }); o.updateMatrixWorld(true); o2.updateMatrixWorld(true); strette.length = 0
   await gira(3); assert(!strette.includes(c)); await gira(8); assert(strette.includes(c) && !strette.includes(f) && !strette.includes(vicino)); const g = r.properties.get(c).__webglTexture; g.stretta = {}; g.versioneStretta = c.version; await gira(2); assert(M.strette.has(c)); const n = via.length; c.version++; ora += 50; M.passo(scena, cam); assert.equal(via[n], c) }
+{ const g = new THREE.BufferGeometry(), B = new THREE.InterleavedBuffer(new Float32Array(600), 6); g.setAttribute('position', new THREE.InterleavedBufferAttribute(B, 3, 0)); g.setAttribute('normal', new THREE.InterleavedBufferAttribute(B, 3, 3)); assert.equal(pesa(g), 2400, 'i muri hanno un elenco solo per tutto: si pesa, e una volta') }
 assert(!rifacibile(new THREE.VideoTexture({ videoWidth: 2 }))); assert.equal(Math.round(peso(lupo) / 1048576 * 10) / 10, 5.3); assert(REGOLE.fermo > 10000)
 console.log(`scese ${M.scesi} (${M.mb.toFixed(0)} MB), tornate ${M.saliti}\ntutto ok`)

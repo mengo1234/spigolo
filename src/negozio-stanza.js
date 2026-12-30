@@ -81,7 +81,7 @@ export class NegozioStanza {
   async prepara() {
     const r = await fetch(`${import.meta.env?.BASE_URL ?? '/'}interni/negozio.bin`); if (!r.ok) throw new Error('manca la stanza del negozio'); let b = await r.arrayBuffer(); const t = new Uint8Array(b, 0, 2)
     if (t[0] === 0x1f && t[1] === 0x8b) b = await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() // chi serve i file a volte li apre da solo
-    const q = leggi(b), m = materiali(q.testa, this.comuni), o = this.o = new THREE.Mesh(q.g, m); q.g.addGroup(0, q.testa.solidi, 0); if (q.testa.indici > q.testa.solidi) q.g.addGroup(q.testa.solidi, q.testa.indici - q.testa.solidi, 1)
+    const q = await leggi(b), m = materiali(q.testa, this.comuni), o = this.o = new THREE.Mesh(q.g, m); q.g.addGroup(0, q.testa.solidi, 0); if (q.testa.indici > q.testa.solidi) q.g.addGroup(q.testa.solidi, q.testa.indici - q.testa.solidi, 1)
     o.userData.senzaUrto = o.userData.fatto = true; o.castShadow = o.receiveShadow = false
     o.onBeforeRender = (R, s, c) => {
       const U = m[0].uniforms; if (!this.comuni.fotoSi.value && !this.scatta) this.fotografa(R); U.occhio.value.setFromMatrixPosition(c.matrixWorld).applyMatrix4(this.inv.copy(o.matrixWorld).invert())
