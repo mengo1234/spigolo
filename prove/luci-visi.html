@@ -21,15 +21,17 @@ const s = new THREE.Scene(), c = new THREE.PerspectiveCamera(30, 1, .05, 200), L
 const palla = new THREE.Mesh(new THREE.SphereGeometry(.085, 48, 32), new THREE.MeshStandardMaterial({ color: new THREE.Color(.30, .30, .30), roughness: 1, envMapIntensity: 0 })); palla.material.userData.insieme = [0, 0]; palla.castShadow = palla.receiveShadow = true; s.add(palla)
 const mondo = { scena: s, altezza: () => 0, normale: () => new THREE.Vector3(0, 1, 0), aggiorna() {} }; mondo.persone = new Persone(mondo)
 const TUTTI = { ...PERSONE, ...Object.fromEntries(PASSANTI.map((p) => [p.id, p])) }, ATTORI = {}, tu = { x: 0, z: 1.6, y: 1.6 }
+/** Chi non si propone a ogni quadro perde la testa da vicino e torna al viso cucito nel corpo: qui si propongono sempre tutti. tipo#seme* è la stessa persona col viso cucito. */
+const tiene = (io) => { for (const a of Object.values(ATTORI)) if (a.io) VV.propone(a.io); if (io && !Object.values(ATTORI).some((a) => a.io === io)) VV.propone(io); VV.passoVisi(.05, 'ultra', 50) }
 /** Una persona comune (tipo#seme) con la testa da vicino, accanto ai dodici: stessa scena, stessa luce, stessa camera. */
 let mat = null, riga = 40; const FACCE = { serio: '', felice: 'allegria' }
 const comune = async (id) => {
-  await K.carica(); await K.caricaTrame(); await VV.caricaVisi(); mat ??= K.materiale(); VV.PROVA.subito = true; const [tipo, seme] = id.split('#'), spec = vesti(tipo, +seme, { cappello: true }), i = riga++, o = new THREE.Mesh(K.cuci([{ ...spec, riga: i }], 0), mat.m), gruppo = new THREE.Group(), testa = new THREE.Object3D(); o.customDepthMaterial = mat.d; o.castShadow = o.receiveShadow = true; o.frustumCulled = false; gruppo.add(o, testa); s.add(gruppo); tinteggia(spec, i)
+  await K.carica(); await K.caricaTrame(); await VV.caricaVisi(VV.VISI.ultra.foto); mat ??= K.materiale(); VV.PROVA.subito = true; const [tipo, seme] = id.replace('*', '').split('#'), cucita = id.endsWith('*'), spec = vesti(tipo, +seme, { cappello: true }), i = riga++, o = new THREE.Mesh(K.cuci([{ ...spec, riga: i }], 0), mat.m), gruppo = new THREE.Group(), testa = new THREE.Object3D(); o.customDepthMaterial = mat.d; o.castShadow = o.receiveShadow = true; o.frustumCulled = false; gruppo.add(o, testa); s.add(gruppo); tinteggia(spec, i)
   const posa = new Posa(spec.forma, spec.scala), io = { chi: o, spec, posa, riga: i, maglia: o, dist: 1 }, a = { comune: true, s: { gruppo, testa }, umore(u) { const V = { bocca: 0, sorriso: .1, occhi: 0, stupore: 0, broncio: 0 }; faccia(V, FACCE[u] ?? '', 1); posa.azzera(); posa.viso(V); posa.avanti(); posa.scrivi(i); K.comune.ossaT.value.needsUpdate = true; posa.punto(testa.position, K.INDICE.Head, 0, .075, .03) } }; a.umore('serio')
-  const sua = () => VV.teste().some((t) => t.chi === o && t.sua); for (let k = 0; k < 900 && !sua(); k++) { VV.propone(io); VV.passoVisi(.05, 'ultra', 50); r.render(s, c); await new Promise((z) => setTimeout(z)) } a.nuova = sua(); console.log('foto memoria', id, a.nuova, JSON.stringify(VV.memoria())); return a
+  a.io = cucita ? null : io; const sua = () => cucita || VV.teste().some((t) => t.chi === o && t.sua); for (let k = 0; k < 900 && !sua(); k++) { tiene(io); r.render(s, c); await new Promise((z) => setTimeout(z)) } a.nuova = sua(); console.log('foto memoria', id, a.nuova, JSON.stringify(VV.memoria())); return a
 }
 const prendi = async (id) => { if (id.includes('#')) return ATTORI[id] ??= await comune(id); const v = id.endsWith('*'), n = id.replace('*', ''); if (!ATTORI[id]) { const a = ATTORI[id] = new Attore(v ? { ...TUTTI[n], volto: null } : TUTTI[n], mondo); await a.fatto; s.add(a.s.gruppo); console.log('foto pronto', id, !!a.nuova) } return ATTORI[id] }
-const posa = (a, umore, frase, fino, d) => { for (const q of Object.values(ATTORI)) q.s.gruppo.visible = q === a; if (a.comune) return a.umore(umore); const C = new Comparsa(a.chi, { x: 0, z: 0, rotta: Math.PI, guarda: tu }); C.senti(umoreDi(umore)); C.lontano = d; if (frase) C.dice(frase); for (let t = 0; t < fino; t += 1 / 30) { C.passo(1 / 30); a.passo(1 / 30, C, mondo, tu, null) } }
+const posa = (a, umore, frase, fino, d) => { for (const q of Object.values(ATTORI)) q.s.gruppo.visible = q === a; if (a.comune) { a.umore(umore); return tiene() } const C = new Comparsa(a.chi, { x: 0, z: 0, rotta: Math.PI, guarda: tu }); C.senti(umoreDi(umore)); C.lontano = d; if (frase) C.dice(frase); for (let t = 0; t < fino; t += 1 / 30) { C.passo(1 / 30); a.passo(1 / 30, C, mondo, tu, null) } }
 const inquadra = (q, az, d, giu, fov, w, h, tela = null) => { r.setSize(w, h, false); c.fov = fov; c.aspect = w / h; c.updateProjectionMatrix(); const k = az * Math.PI / 180; c.position.set(q.x + Math.sin(k) * d, q.y - giu, q.z + Math.cos(k) * d); c.lookAt(q.x, q.y - giu, q.z); r.setRenderTarget(tela); r.render(s, c); r.setRenderTarget(null) }
 const doveTesta = (a) => a.s.testa.getWorldPosition(V())
 /** celle: [chi, luce, umore, frase, secondi, gradi, distanza, giù, campo] */
@@ -38,6 +40,13 @@ window.scene = async (celle, colonne, w, h, conPalla = true) => {
   for (const [i, [id, luce, umore, frase, fino, az, d, giu, fov = 30]] of celle.entries()) { const a = await prendi(id); posa(a, umore, frase, fino, d); const q = doveTesta(a); L.metti(luce, q); const k = az * Math.PI / 180, lato = .20; palla.visible = conPalla; palla.position.set(q.x + Math.cos(k) * lato + Math.sin(k) * .02, q.y - .02, q.z - Math.sin(k) * lato + Math.cos(k) * .02)
     inquadra(q, az, d, giu, fov, w, h); g.drawImage(r.domElement, i % colonne * w, Math.floor(i / colonne) * h); g.fillText(`${id} · ${luce}`, i % colonne * w + 6, Math.floor(i / colonne) * h + 17) }
   return F.toDataURL('image/jpeg', .93)
+}
+/** Tanti visi, uno per cella e uno alla volta (le teste da vicino sono al massimo sedici): serve a vedere se si somigliano e se si riconoscono i dodici. */
+window.tanti = async (chi, colonne, w, h, luce = 'fronte', az = 12, d = .95) => {
+  const F = document.createElement('canvas'), g = F.getContext('2d'); F.width = colonne * w; F.height = Math.ceil(chi.length / colonne) * h; g.font = '11px sans-serif'; g.fillStyle = '#fff'; palla.visible = false
+  for (const [i, id] of chi.entries()) { const a = await prendi(id); posa(a, 'serio', null, .9, d); const q = doveTesta(a); L.metti(luce, q); inquadra(q, az, d, .01, 22, w, h); g.drawImage(r.domElement, i % colonne * w, Math.floor(i / colonne) * h); g.fillText(id, i % colonne * w + 4, Math.floor(i / colonne) * h + 12)
+    if (a.comune) { s.remove(a.s.gruppo); a.s.gruppo.traverse((o) => o.geometry?.dispose()); delete ATTORI[id]; riga-- } }
+  return F.toDataURL('image/jpeg', .92)
 }
 /** Luce vera (lineare, senza sviluppo): fronte e guance contro la palla nelle stesse direzioni. Il rapporto deve restare quasi uguale in tutte le luci. */
 window.numeri = async (id, luce) => {

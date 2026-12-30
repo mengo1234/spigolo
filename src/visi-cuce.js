@@ -1,7 +1,7 @@
 // La testa da vicino di una persona comune: somma le forme di base (visi-forme.js) punto per punto, poi passa dalla stessa corporatura del corpo cucito, così sta esattamente dove stava la testa di prima.
 // Solo conti, niente three.js: lo fa l'operaio (sarto.worker.js); se l'operaio non c'è, il filo principale lo fa a fettine.
 import { deforma, cartella } from './persone-corpo.js'
-import { pesiDi, pesiZone, medieBordo, combacia, vere, zona } from './visi-forme.js'
+import { pesiDi, pesiZone, medieBordo, combacia, testeDi, vere, zona } from './visi-forme.js'
 import { PACCHETTI } from './visi-di.js'
 import { sulCorpo, orecchieSotto } from './figure-forme.js'
 import { pressioneLana } from './filamenti.js'
@@ -18,7 +18,7 @@ export const caricaForme = () => promessa ??= Promise.all([prende('gente'), pren
   const base = Object.fromEntries(Object.entries(J.base).map(([t, q]) => [t, numeri(b, q)])), ci = { ...J.ciglia, da: crudi(b, J.ciglia.da), scarto: numeri(b, J.ciglia.scarto), larg: numeri(b, J.ciglia.larg) }, NV = da, N = NV + ci.n * ci.q * 2
   // i punti doppi (cuciture della foto) hanno la stessa luce
   const B = crudi(b, J.base.tu), primo = new Uint16Array(NV), M = new Map(); for (let i = 0; i < NV; i++) { const k = B[i * 3] + ',' + B[i * 3 + 1] + ',' + B[i * 3 + 2]; if (!M.has(k)) M.set(k, i); primo[i] = M.get(k) }
-  for (const q of [G, ...PIU]) for (const n of q.J.forme) vere.add(n)
+  for (const q of [G, ...PIU]) for (const n of testeDi(q.J)) vere.add(n)
   // a che zona appartiene ogni punto; occhi e denti vanno interi con la loro
   const Z = new Float32Array(NV * 6), dentro = crudi(C.b, C.J.pezzi.pelle0.ext2), T0 = base.tu, o = new Float32Array(6); for (const q of pezzi) for (let i = q.da; i < q.da + q.v; i++) { if (q.che === 'occhio') { o.fill(0); o[0] = 1 } else if (q.che === 'bocca' || dentro[(i - q.da) * 2 + 1] > 127) { o.fill(0); o[2] = 1 } else zona(Math.atan2(Math.abs(T0[i * 3]), T0[i * 3 + 2] - .012), T0[i * 3 + 1] + 1.6, o); Z.set(o, i * 6) }
   const S = [G, ...PIU].flatMap(({ J, b }) => J.spost.map((q) => ({ a: crudi(b, q), k: q.s / 32767 }))), NP = pezzi[0].v

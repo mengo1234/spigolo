@@ -6,5 +6,9 @@
  "u_bruno": {"seme": 745, "sesso": 1, "etnia": {"2": 0.75, "0": 0.25}, "forza": 1.2, "donna": -0.25, "mm": {"mandibola": 0, "naso_largo": 2, "naso_fuori": 1.5, "mento_fuori": 1, "occhi_alti": 0.5}},
  "u_kofi": {"seme": 756, "sesso": 1, "etnia": {"3": 1}, "forza": 1.05, "donna": -0.1, "mm": {"mandibola": -7, "naso_largo": 1, "labbro_su": 1, "labbro_giu": 1.4, "occhi_alti": 0.7, "zigomi": 1.5}},
  "u_wei": {"seme": 767, "sesso": 1, "etnia": {"1": 1}, "forza": 1.05, "donna": 0, "mm": {"mandibola": -7, "occhi_alti": 0.6, "occhi_larghi": 0.6, "mento_giu": 1.5, "naso_fuori": 1}},
- "u_diego": {"seme": 778, "sesso": 1, "etnia": {"2": 0.35, "0": 0.45, "3": 0.2}, "forza": 1.1, "donna": -0.1, "mm": {"mandibola": -8, "naso_fuori": 1.5, "labbro_su": 0.8, "labbro_giu": 1, "occhi_alti": 0.8, "mento_giu": 1}}
+ "u_diego": {"seme": 778, "sesso": 1, "etnia": {"2": 0.35, "0": 0.45, "3": 0.2}, "forza": 1.1, "donna": -0.1, "mm": {"mandibola": -8, "naso_fuori": 1.5, "labbro_su": 0.8, "labbro_giu": 1, "occhi_alti": 0.8, "mento_giu": 1}},
+ "u_amadou": {"seme": 811, "sesso": 1, "etnia": {"3": 1}, "forza": 1.2, "donna": -0.3, "mm": {"mandibola": -2, "naso_largo": -1, "naso_fuori": 2, "mento_fuori": 2, "labbro_su": 0.3, "labbro_giu": 0.6, "occhi_alti": 0.4, "fronte": 2}},
+ "u_samuel": {"seme": 822, "sesso": 1, "etnia": {"3": 0.8, "2": 0.2}, "forza": 1.15, "donna": 0.05, "mm": {"mandibola": -11, "mento_giu": 2, "naso_fuori": 1, "labbro_giu": 0.8, "occhi_alti": 0.9, "occhi_larghi": 0.8, "zigomi": -1}},
+ "u_hiro": {"seme": 833, "sesso": 1, "etnia": {"1": 1}, "forza": 1.2, "donna": -0.25, "mm": {"mandibola": 0, "naso_largo": 1.5, "mento_fuori": 1.5, "occhi_alti": 0.3, "zigomi": 2}},
+ "u_jin": {"seme": 844, "sesso": 1, "etnia": {"1": 0.85, "2": 0.15}, "forza": 1.15, "donna": 0.05, "mm": {"mandibola": -11, "mento_giu": 2, "naso_fuori": 2, "occhi_alti": 0.9, "occhi_larghi": 0.8}}
 }
