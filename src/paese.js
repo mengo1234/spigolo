@@ -193,6 +193,11 @@ export function tracciati() {
     for (let j = 1; j < n; j++) { const t = j / n, f = t * t * (3 - 2 * t), g = t * (1 - t) ** 2, h = t * t * (t - 1); A.push([0, 1].map((i) => a[i] * (1 - f) + b[i] * f + u[i] * g + v[i] * h)) }
     A.push(...B); vie.splice(vie.findIndex((q) => q.p === B), 1) // una strada sola: a pezzi il terreno sotto i due capi non si spianava
   }
+  // tre imbocchi si fermavano con due-cinque metri di neve prima dell'asfalto dell'altra strada: si allungano fin dentro la carreggiata
+  for (const [x, z, k] of [[758.6, -1525.9, -1], [846.2, -1411, 0], [341.1, -1406.9, 0]]) {
+    const P = capo(x, z, k); if (!P) continue; const e = P.at(k); let b = null; for (const { p } of vie) if (p !== P) for (const q of p) { const d = Math.hypot(q[0] - e[0], q[1] - e[1]); if (!b || d < b.d) b = { q, d } }
+    const n = Math.max(1, Math.round(b.d / 4)); for (let j = 1; j <= n; j++) { const q = [0, 1].map((i) => e[i] + (b.q[i] - e[i]) * j / n); if (k) P.push(q); else P.unshift(q) }
+  }
   return (TRACCIATI = vie)
 }
 /** Una strada non sale e scende a ogni gobba: se ne liscia il profilo e si porta il terreno (lontano dalle piste) a quel livello. */
