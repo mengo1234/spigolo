@@ -7,6 +7,7 @@ import { dentro } from './sopravvivi.js'
 import { modello, prepara } from './cibi.js'
 import { materia, pezzo, velo, ricco, fondiMaterie } from './scultura.js'
 import { liscio, misto } from './posa-piedi.js'
+import { punti } from './animali-ferite.js'
 import { daCarne, infila, liberi, resa, sequestra, SELVAGGINA } from './selvaggina.js'
 
 const COL_COLTELLO = 2.7, SENZA = 1.6, M = new THREE.Matrix4(), UNO = new THREE.Vector3(1, 1, 1)
@@ -43,8 +44,15 @@ export class Raccolta {
   }
   comincia(b) {
     const I = this.I, d = I.P.d; if (liberi(this.v) < 1) { I.avviso?.('Zaino pieno', 'occhio', 1700); I.suona('legno', 0.3); return }
-    const a = Math.atan2(b.x - d.x, d.z - b.z), D = Math.hypot(b.x - d.x, b.z - d.z), l = D - 0.5 - 0.45 * Math.min(0.6, b.S.raggio); I.pugni.azzera()
-    I.P.porta = { x: d.x + Math.sin(a) * l, z: d.z - Math.cos(a) * l, rotta: a, fine: () => { if (this.resta(b)) I.fase = { che: 'taglia', t: 0, b, lama: I.X.azione?.io?.sangue !== false } } }
+    const a = Math.atan2(b.x - d.x, d.z - b.z), D = Math.hypot(b.x - d.x, b.z - d.z), l = D - 0.4 - 0.63 * Math.min(0.6, b.S.raggio); I.pugni.azzera()
+    I.P.porta = { x: d.x + Math.sin(a) * l, z: d.z - Math.cos(a) * l, rotta: a, fine: () => { if (this.resta(b)) I.fase = { che: 'taglia', t: 0, b, lama: I.X.azione?.io?.sangue !== false, dove: this.palpa(b) } } }
+  }
+  /** Dove si appoggiano le mani: due punti veri della pelle, davanti a chi si china, nel suo riferimento (x a destra, y da terra, z indietro). */
+  palpa(b) {
+    const I = this.I, d = I.P.d, s = Math.sin(d.rotta), c = Math.cos(d.rotta), y0 = I.M.altezza(d.x, d.z), qui = (x, y, z) => [(x - d.x) * c + (z - d.z) * s, y - y0, (z - d.z) * c - (x - d.x) * s]
+    let P = null; try { P = punti(b.X, b.C, 2).P } catch { /* senza pelle da toccare si va sul centro */ }
+    const o = qui(b.x, b.y, b.z), L = [-0.1, 0.1].map((x) => { let m = null, v = 9; for (let i = 0; i < (P?.length ?? 0); i += 3) { if (!P[i] && !P[i + 2]) continue; const q = qui(P[i], P[i + 1], P[i + 2]), k = Math.hypot(q[0] - x, q[2] + 0.46) - 1.1 * q[1]; if (k < v && Math.abs(q[0] - x) < 0.14 && q[2] < -0.28 && q[2] > -0.75) { v = k; m = q } } return m ?? [x * 0.6 + o[0], o[1] + 0.09, Math.min(-0.3, Math.max(-0.6, o[2]))] })
+    if (L[1][0] - L[0][0] < 0.12) { const m = (L[0][0] + L[1][0]) / 2; L[0][0] = m - 0.06; L[1][0] = m + 0.06 } return L
   }
   /** Un istante della fase. */
   avanti(F, dt) {
@@ -63,10 +71,12 @@ export class Raccolta {
 
   // ───────── Il corpo e le cose in mano
   posa(f, F, p) {
-    const D = f.lama ? COL_COLTELLO : SENZA, t = f.t, c = liscio(0, 0.42, t) * (1 - liscio(D - 0.75, D - 0.2, t)), su = liscio(D - 1.05, D - 0.8, t), alto = 0.16 + Math.min(0.2, f.b.S.peso * 0.002), sega = f.lama ? Math.sin(t * 13) * liscio(0.45, 0.7, t) * (1 - liscio(1.4, 1.62, t)) : 0, dietro = liscio(D - 0.55, D - 0.2, t) * (1 - liscio(D - 0.12, D, t))
-    F.a[1] -= 0.4 * c; F.a[2] += 0.1 * c; misto(F.su, [0, 0.64, -0.72], c); misto(F.fr, [0, -0.72, -0.68], c); F.te[0] += 24 * c
-    const k = Math.max(c, su * (1 - liscio(D - 0.18, D, t))), y = alto + (0.82 - alto) * liscio(D - 0.8, D - 0.45, t), z = -0.46 + 0.1 * su
-    misto(F.m[0], [-0.13 - 0.02 * sega, y + 0.01, z - 0.03], k); misto(F.m[1], [0.12 + 0.035 * sega, y + 0.035 * (1 - su), z + 0.045 * sega], k * (1 - dietro)); misto(F.g[0], [-0.8, -0.35, 0.3], k); misto(F.g[1], [0.85, -0.25, 0.3], k)
+    const D = f.lama ? COL_COLTELLO : SENZA, t = f.t, c = liscio(0, 0.42, t) * (1 - liscio(D - 0.75, D - 0.2, t)), su = liscio(D - 1.05, D - 0.8, t), sega = f.lama ? Math.sin(t * 13) * liscio(0.45, 0.7, t) * (1 - liscio(1.4, 1.62, t)) : 0, dietro = liscio(D - 0.55, D - 0.2, t) * (1 - liscio(D - 0.12, D, t))
+    // più è basso quello che si tocca, più ci si accuccia: il braccio arriva a mezzo metro dalla spalla
+    const [S, R] = f.dove, basso = 1 - liscio(0.12, 0.36, Math.min(S[1], R[1])), avanti = 0.72 + 0.16 * basso
+    F.a[1] -= (0.4 + 0.17 * basso) * c; F.a[2] += (0.1 + 0.1 * basso) * c; misto(F.su, [0, 0.64 - 0.2 * basso, -avanti], c); misto(F.fr, [0, -avanti, -0.68 + 0.2 * basso], c); F.te[0] += (24 - 8 * basso) * c
+    const k = Math.max(c, su * (1 - liscio(D - 0.18, D, t))), sale = liscio(D - 0.8, D - 0.45, t), polso = (q, x, su0) => [q[0] + x, q[1] + su0 + (0.82 - q[1]) * sale, q[2] - 0.005 + (-0.36 - q[2]) * su]
+    misto(F.m[0], polso(S, -0.035 - 0.012 * sega, 0.07), k); misto(F.m[1], polso(R, 0.035 + 0.02 * sega, 0.075 + 0.02 * (f.lama ? 1 - su : 0)).map((v, i) => (i === 2 ? v + 0.03 * sega : v)), k * (1 - dietro)); misto(F.g[0], [-0.8, -0.35, 0.3], k); misto(F.g[1], [0.85, -0.25, 0.3], k)
     if (dietro > 0) { misto(F.m[1], [0.3 + F.a[0], F.a[1] + 0.42, 0.16], dietro); misto(F.g[1], [0.8, 0.3, 0.1], dietro) }
     if (f.lama && t > 0.3 && t < D - 1.05) (p.mani ??= ['sciolta', 'sciolta'])[1] = 'coltello'
   }

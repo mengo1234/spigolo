@@ -97,8 +97,16 @@ export class Impostazioni {
         ['Tempo', suo('tempo', TEMPI, 'auto', () => this.applica())],
         ['Sangue', { k: 'sangue', valori: () => [[false, 'No'], [true, 'Sì']], ora: () => io.sangue !== false, metti: (v) => { io.sangue = v; this.sangue(v) } }],
         ['Effetti visivi', { k: 'visivi', valori: () => [[false, 'Pieni'], [true, 'Leggeri']], ora: () => !!io.sballo?.leggero, metti: (v) => { (io.sballo ??= {}).leggero = v }, nota: () => 'Leggeri: niente onde né dondolii' }], // UNITO: sballo
+        ...(tel && navigator.serviceWorker?.controller ? [['Senza rete', { k: 'senzaRete', prova: 'Scarica', valori: () => [], ora: () => null, ferma: () => this.quanto === 1 || this.scarica, metti: () => this.tuttoQui(), nota: () => (this.quanto === 1 ? 'Tutto il gioco è sul telefono' : this.scarica ? `Scarico: ${Math.floor((this.quanto ?? 0) * 100)}%` : this.quanto === -1 ? 'Interrotto: tocca per riprendere' : 'Circa 150 MB, meglio col Wi-Fi') }]] : []),
       ],
     }
+  }
+
+  /** Il gioco intero sul telefono, per giocare senza rete: lo prende chi risponde da vite.config.js (sw.js). */
+  tuttoQui(chiede = 'tutto') {
+    const c = new MessageChannel(); if (chiede === 'tutto') this.scarica = true
+    c.port1.onmessage = ({ data }) => { if (this.quanto !== -1 || data === 1) this.quanto = data; if (data === 1 || data === -1) this.scarica = false; if (data === 1 && chiede === 'tutto') { this.io.senzaRete = true; this.salva() } }
+    if (chiede === 'tutto') this.quanto = undefined; navigator.serviceWorker.controller?.postMessage(chiede, [c.port2])
   }
 
   // ───────── La schermata
@@ -109,7 +117,7 @@ export class Impostazioni {
     for (const b of E.querySelectorAll('[data-pagina]')) b.onclick = () => { this.pagina = b.dataset.pagina; this.disegna() }
   }
   apri(torna) {
-    this.costruisci(); this.torna = torna; this.prima = document.body.dataset.schermo; document.body.dataset.schermo = 'impostazioni'; this.disegna()
+    this.costruisci(); if (!this.scarica && navigator.serviceWorker?.controller) this.tuttoQui('quanto'); this.torna = torna; this.prima = document.body.dataset.schermo; document.body.dataset.schermo = 'impostazioni'; this.disegna()
     clearInterval(this.battito); this.battito = setInterval(() => (document.body.dataset.schermo === 'impostazioni' ? this.scrivi() : clearInterval(this.battito)), 500) // i punti e il livello di adesso cambiano da soli
   }
   chiudi() { clearInterval(this.battito); document.body.dataset.schermo = this.prima; this.torna?.() }
