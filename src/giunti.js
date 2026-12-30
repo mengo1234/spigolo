@@ -102,9 +102,9 @@ export function snoda(q, G) {
     .replace('#include <skinning_vertex>', 'transformed+=formaBraccio(transformed); vec3 riposo_=transformed;\n#include <skinning_vertex>\n' + CORPO + ORLO_GAMBALE + '\n// giacca\n')
 }
 /** L'ombra della stessa maglia, se no sui gomiti piegati cade quella vecchia. */
-export function ombraSnodata(G) {
+export function ombraSnodata(G, anche) { // anche(q): quel che un corpo aggiunge di suo
   const m = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide })
-  m.onBeforeCompile = (q) => { snoda(q, G); q.vertexShader = q.vertexShader.replace('#include <common>', '#include <common>\nuniform vec2 uGom; uniform vec4 uAlza;'); if (!q.vertexShader.includes('vec3 objectNormal')) q.vertexShader = q.vertexShader.replace('formaNormale(position,objectNormal); torciNormale(position,objectNormal);', '') }
+  m.onBeforeCompile = (q) => { snoda(q, G); q.vertexShader = q.vertexShader.replace('#include <common>', '#include <common>\nuniform vec2 uGom; uniform vec4 uAlza;'); if (!q.vertexShader.includes('vec3 objectNormal')) q.vertexShader = q.vertexShader.replace('formaNormale(position,objectNormal); torciNormale(position,objectNormal);', ''); anche?.(q) }
   m.customProgramCacheKey = () => 'tutaOmbra'; return m
 }
 /** Di quanto il braccio deve girare su se stesso alla spalla: dalla rotazione voluta dal gomito (pieno) a quella della spalla (dritto), attorno all'asse. */

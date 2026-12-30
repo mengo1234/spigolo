@@ -3,6 +3,7 @@
 // coordinate dei piedi, le piastre, i guanti o le punte dei bastoncini.
 import { MeshDepthMaterial, Vector3 } from 'three'
 import { sarto as F, officina as O, panniPista, formaSciSagoma } from './folla.js'
+import { ANNI_PISTA } from './visi-bambini.js'
 import { vesti } from './persone-guardaroba.js'
 import { sceltaGente } from './attrezzi-gente.js'
 import { formaSci } from './attrezzi-grafiche.js'
@@ -109,7 +110,7 @@ export function misuraSagoma(n, C) {
   if (C.tavola || !n.maglie[0].geometry.attributes.tinta) return
   let m = n.maglie[0].material
   const tipo = C.bimbo ? (n.i % 2 ? 'bambina' : 'bambino') : C.donna ? 'sciatrice' : 'sciatore'
-  const scala = vesti(tipo, n.i * 7 + 3, { cappello: true, casco: true }).scala * (C.bimbo ? 1 : .96)
+  const scala = vesti(tipo, n.i * 7 + 3, { cappello: true, casco: true, anni: ANNI_PISTA }).scala * (C.bimbo ? 1 : .96)
   const f = formaSciSagoma(C), sci = formaInScala(formaSci(sceltaGente(n.i * 5 + 2, C.bimbo).sci))
   const k = C.bimbo ? .73 : 1
   const avanti = (sci.avanti + .03) * scala - (f.avanti + .03) * k

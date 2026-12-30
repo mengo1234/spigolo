@@ -31,7 +31,7 @@ export class Effetti {
   }
 
   /** Quante particelle e quanto a lungo restano le tracce, secondo il livello di qualità. */
-  quanto(particelle, tracce) { quota = particelle; this.sp.tetto(particelle); this.tr.lunga(tracce * 2.3); this.solchi?.lunga(tracce * 0.38); this.zolle.lunga(340 * particelle); this.impronta?.lunga(28 + 30 * particelle) }
+  quanto(particelle, tracce) { quota = particelle; this.sp.tetto(particelle); this.tr.lunga(tracce * 2.3); this.solchi?.lunga(tracce * 0.475); this.zolle.lunga(340 * particelle); this.impronta?.lunga(28 + 30 * particelle) }
 
   /** A ogni fotogramma, con gli sci o a piedi: attorno a (x, z) torna in vista la neve già segnata (memoria-neve.js). */
   ricorda(x, z) { const s = this.mondo.nevicata?.scesa ?? 0; this.solchi?.memoria?.aggiorna(x, z, s); this.tr.memoria?.aggiorna(x, z, s); this.impronta?.richiama(x, z) }

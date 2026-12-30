@@ -20,4 +20,6 @@ Prove: `node prove/tuffo.mjs` (velocità, passaggi, atterraggio, sci e tavola, 3
 
 - Ciglio vero verso le rocce: pancia, testa in giù e arrivo di testa fra i massi, con la caduta «scorpione». Ciglio vero verso la neve fonda: pancia, testa in giù, braccia aperte che frenano, piedi sotto e arrivo in piedi dentro la conca. Salto grande normale (1,7 s d'aria): il tuffo non parte. Tavola di testa: bene.
 - La luce verde del maestro («bene») si accendeva addosso a chi precipitava: ora durante il tuffo resta spenta, come nelle cadute.
+- La luce del maestro ora si spegne appena si lascia terra. Di testa il corpo sta più al centro e ogni tanto fa un gesto ampio e lento.
+- A terra contro un masso (`vediChiCade`): se la pietra copre la persona, la camera le gira attorno fin dove si vede, e torna dietro quando riparte. Vale per tutte le cadute.
 - Le strisce sono in `prove/uscite/tuffo/fogli`.

@@ -164,3 +164,22 @@ Panca, bastoncini, posto negato, sorso e allegria: **visti nello studio** (giri 
 - Costo: 4,1 → 4,4 ms a metà classifica, 10,4 → 13,3 nel 5% peggiore.
 
 **Secondo giro** (Mac 52591945987): il sorso ora funziona, **visto in partita**: preso di mano, bevuto, restituito, scalda. Chi non ha strada fino a te tiene il posto invece di offrire. Provato anche in Node (`favori.mjs`).
+
+## Strada e orari (29 dicembre, sera)
+- **Orari** (`src/orari.js`, un posto solo): quanta della gente possibile è in giro a ogni ora in paese, sulle piste, sui sentieri, a lezione, a tavola; col brutto tempo meno, sabato e domenica si comincia prima e si finisce tardi (la settimana avanza a ogni mezzanotte del gioco). Le piste tirano vicino agli impianti al mattino, vicino ai rifugi a pranzo, verso valle alla fine. I numeri massimi non sono cambiati.
+- **Fila del pulmino** (`src/strada-viva.js`, `FilaBus`): posti veri lungo il bordo interno del marciapiede, coppie vicine, si sale uno per volta e gli altri avanzano; il pulmino aspetta al massimo 26 s. Prima otto persone si ammucchiavano fino a 0,13 m.
+- **Chi aspetta** (`attende`): guarda la strada, l'ora, incrocia le braccia, si scalda le mani, parla con chi ha accanto. Non si appoggia: alla fermata non c'è niente a cui appoggiarsi.
+- **Incontro a te** (`devia`): comincia a 5 metri, una curva sola, sempre dalla stessa parte; senza posto gira la spalla. `prossimita.js` ora passa dalla stessa parte: prima poteva scegliere l'altra e le due spinte si annullavano.
+- Le foto di prima senza sci in spalla e senza carrozzerie: la prova non disegnava fra una foto e l'altra, e il gioco prepara gli oggetti nuovi disegnando. Da confermare con le foto nuove.
+- Prove: `orari.mjs`, `strada-viva.mjs`; in partita `spigolo-strada.mjs`, `spigolo-orari.mjs`.
+- **Sci appesi per aria** (visto in partita, difetto vero): `bordo-autobus.js` avvolgeva `G.sci` e perdeva `dt`; conti nulli, sci fermi dov'erano. Corretto, da solo su main. Prova `sci-in-spalla.mjs`.
+- **Si tirano indietro** (`src/scansa.js`): chi è grande si scosta di lato se arrivi veloce con sci o macchina, e arretra da un'arma in mano che vede. Usa la `minaccia` di `bambini-salvi.js`. In Node ti passa a 1,8 m invece che addosso, poi torna al suo posto. Prova `scansa.mjs`. In partita non ancora visto.
+- Chi accompagna non cammina più nel mucchio di neve a bordo strada (ci spariva fino alla vita).
+- **Coppie ferme come statue** (`compagnia.js`): chi restava indietro si fermava a 1,58 m, l'altro lo voleva entro 1,4 e aspettava 14 secondi. Ora se si è fermato lì vicino si riparte. Era la prova `prossimita-insieme` rossa su main.
+- **Ti sfioravano** (0,56 m in partita; in Node 11 incontri su 60 sotto i 60 cm): la deviazione segue la strada di chi cammina, e dove la strada gira riportava addosso. Ora c'è anche il mezzo passo di lato (`mezzoPasso`), calcolato su dove sarete fra poco: 3 su 60, tutti di chi si sta fermando o fra due ostacoli.
+- **La spalla non si vedeva** perché lo sguardo la cancellava: chi ti guardava riportava il busto dritto (`mostra` in `prossimita.js`). Ora le due cose si sommano, e il busto accompagna di più la testa.
+- **Piste piene** dalle 9:12 alle 15:48 (regia, 30 dicembre).
+- **Sci in mano:** finché il modello da vicino non è pronto resta quello leggero, invece di sparire.
+- **Sul PC:** `PC=1 SOLO='^(fronte|spalla|fermata|ms)$' … node prove/con-server.mjs prove/spigolo-strada.mjs dopo` misura anche i ms. Per la fermata, se in 30 s non arriva nessuno, è la prova a mandarcene sette.
+- Chi gioca fermo in mezzo alla strada ferma i mezzi, e quindi anche chi vuole attraversare: ingorgo visto alle strisce, da decidere se far suonare e passare di lato.
+- **Mezzo fermo sulle strisce** (regia, 30 dicembre): chi attraversa non lo aspetta più. Se è fermo da un secondo e mezzo conta solo se sta proprio sul passaggio, e allora gli si gira attorno, davanti o dietro (`attorno`, `sbarra`). In Node 5 casi su 5; in partita da vedere.
