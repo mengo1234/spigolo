@@ -8,7 +8,7 @@ import { serieNelCampo } from './fuori-dal-campo.js'
 import { ARANCIO, casco, impronta, occhiali } from './caschi.js'
 import { Calzate, lana as superficie, pelleDi, premi, testaDi } from './mascherine.js'
 import { copricapo } from './copricapi.js'
-import { cappello } from './berretti.js'
+import { cappello, cappelloPiano } from './berretti.js'
 import { zainoFermo, COLORI_ZAINI } from './zaini.js'
 import { cuci, RIPOSO, INDICE } from './persone-corpo.js'
 import { LANE, vesti } from './persone-guardaroba.js'
@@ -47,7 +47,7 @@ const vestito = (tipo, colori, o, co, dove = 'occhi', misura = 'media') => Objec
 /** Quello che alle feste si infila sopra il casco (src/copricapi.js): corna, pompon, punte. La corona pesa troppo per una folla. */
 const buffo = (sopra, ...q) => { const V = vestito(...q); return Object.assign((d) => [...V(d), ...testa(copricapo(sopra, d + 1))], { calza: V.calza, capo: V.capo }) }
 /** Berretti e fasce di src/berretti.js: qui si scelgono solo i colori. */
-const maglia = (tipo, base, secondo, terzo, seme = 1) => (d) => testa(cappello(tipo, { base, secondo, terzo, seme }, d))
+const maglia = (tipo, base, secondo, terzo, seme = 1) => Object.assign((d) => testa(cappello(tipo, { base, secondo, terzo, seme }, d)), { piano: function* (d) { const G = yield* cappelloPiano(tipo, { base, secondo, terzo, seme }, d); yield; return testa(G) } })
 /** Le mascherine alzate sui berretti: una per ogni berretto di lana, col modello e i colori suoi. 'mascherina3' va sopra 'berretto3m', che è lo stesso berretto schiacciato lì sotto. */
 const SU = [
   ['sfera', 'media', { fascia: '#f0ede4', scritta: '#16191e', filo: '#c9602a' }], ['cilindro', 'piccola', { fascia: '#5b3a2a', filo: '#d9b45a', lente: ARANCIO }], ['aperta', 'larga', { fascia: '#1b1f25', filo: '#2aa7c9' }], ['calamita', 'media', { telaio: '#eef1f4', fascia: '#b3262e', filo: '#f0ede4' }], ['gara', 'media', { fascia: '#17191d', filo: '#8fcf2a' }],
@@ -224,8 +224,8 @@ export class Cose {
     }
     const gruppi = new Map(), T = ADDOSSO[tipo], vicina = vicine[tipo], carica = modelloVicino(tipo)
     const pezzi = banda => T ? T(this.fini[banda]) : !banda && vicina ? vicina() : FORME[tipo === 'giacca1L' ? 'giacca1' : tipo]()
-    const conBanda = banda => pezzi(banda).map(q => [q[0], q[1], q[2], q[3], banda])
-    const parti = []; if (T || vicina) { parti.push(...conBanda(0)); yield; parti.push(...conBanda(1)); yield } else parti.push(...(carica ? conBanda(1) : pezzi()))
+    const conBanda = function* (banda) { return (T?.piano ? yield* T.piano(this.fini[banda]) : pezzi(banda)).map(q => [q[0], q[1], q[2], q[3], banda]) }.bind(this)
+    const parti = []; if (T || vicina) { parti.push(...yield* conBanda(0)); yield; parti.push(...yield* conBanda(1)); yield } else parti.push(...(carica ? yield* conBanda(1) : pezzi()))
     if ((v = this.vasche.get(tipo))) return v // nel frattempo è servita a qualcun altro, che l'ha finita subito
     if (T?.calza) for (const [g, m] of parti) if (!g.attributes.spugna && parti.some(([q, n]) => n === m && q.attributes.spugna)) g.setAttribute('spugna', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 3), 3)) // casco e maschera restano una maglia sola
     for (const [g, m, pieno, intera, banda] of parti) { const k = m.uuid + (pieno ? 'p' : '') + (banda ?? '') + (intera ? Object.keys(g.attributes).sort().join() + !!g.index : ''); (gruppi.get(k) ?? gruppi.set(k, { m, pieno, intera, banda, l: [] }).get(k)).l.push(g) }
