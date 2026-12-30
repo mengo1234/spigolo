@@ -26,8 +26,8 @@ export function ricetta(r, { donna, vecchio, robusto = 0 }, R) {
   f.occhi_alti = lim((r.fra(-.035, .04) - somma(APRE, f)) / .085, -1, 2)
   R.f = f; R.origine = O; R.ciglia = vecchio ? .62 : donna ? r.fra(.8, 1.05) : 1; R.pelle = r.uno(O ? CARNAGIONI[O] : NOSTRANA)
   // zona per zona, da teste di età vicina. Chi viene da lontano resta coi suoi lineamenti
-  const altre = nomi.filter((n) => n !== prima && Math.abs(L[n] - L[prima]) < 20 && (!da || ORIGINE[n] === O)); R.zone = mischia(r, prima, altre, vecchio ? .4 : .5); aggiusta(R, vecchio ? VECCHI : TUTTE, .25)
-  const m = R.zone?.bocca; f.chiusa = lim((somma(STACCA, m ? { ...f, [prima]: 0, [m]: 1 } : f) + .05) / .48, -.6, 5)
+  const altre = nomi.filter((n) => n !== prima && Math.abs(L[n] - L[prima]) < 20 && (!da || ORIGINE[n] === O)); R.zone = mischia(r, prima, altre, vecchio ? .55 : .7); if (vecchio || !Object.keys(R.zone).length) for (const n of ['naso_largo', 'naso_fuori', 'naso_su', 'mandibola', 'zigomi', 'mento_giu', 'bocca', 'fronte']) f[n] *= vecchio ? 1.4 : 1.6 /* chi ha una testa sola si distingue coi tratti */; aggiusta(R, vecchio ? VECCHI : TUTTE, .25)
+  const m = R.zone?.bocca; f.chiusa = lim((somma(STACCA, m ? { ...f, [prima]: 0, [m]: 1 } : f) - .22) / .48, -.6, 5)
 }
 
 /** Come si vede da vicino: i campi di a sono spiegati in visi-vicini.js. */
@@ -37,7 +37,8 @@ export function pelle(spec, a, seme) {
   const scura = a.pelle[1] < .15, anni = R.anni ?? spec.eta, scia = /sciat|maestro|montanaro/.test(spec.tipo)
   a.eta = vecchio ? lim((anni - 40) / 34, .7, 1) : anni < 39 ? 0 : lim((anni - 39) / 30) * .5; if (donna && !vecchio) a.foto = [scura ? 'p_zola' : anni > 38 ? 'p_berta' : 'f001', 'nonna']
   a.freddo = scura ? .12 : .08 + (vecchio ? .3 : .26) * c(1); a.sole = scura || !scia || c(2) > .5 ? 0 : .35 + .45 * c(3); a.lucido = vecchio ? .35 + .4 * c(4) : .45 + .6 * c(4); a.pori = vecchio ? 1.1 : .5 + .4 * c(11) + (anni > 40 ? .3 : 0); a.macchie = .5 + .7 * c(12); a.orecchie = a.freddo * (.8 + .6 * c(13))
-  a.labbra = scura ? .04 : vecchio ? .06 + .12 * c(5) : .05 + .20 * c(5); if (!donna) a.labbra *= .5; if (vecchio) { a.trucco = donna && c(6) < .3 ? .4 : 0; a.rossetto = a.trucco ? 1 : 0 } else { a.trucco *= .35; if (c(6) > .25) a.rossetto = 0 }
+  a.labbra = scura ? .04 : vecchio ? .08 + .14 * c(5) : .24 + .30 * c(5); if (!donna) a.labbra *= .5; if (vecchio) { a.trucco = donna && c(6) < .3 ? .4 : 0; a.rossetto = a.trucco ? 1 : 0 } else { a.trucco *= .35; if (c(6) > .25) a.rossetto = 0 }
+  if (!R.origine) { const k = c(15); a.iride = k < .38 ? 'nocciola' : k < .72 ? 'azzurro' : 'verde'; a.luceIride = a.iride === 'nocciola' ? .75 + .5 * c(16) : .8 + .25 * c(16) } else a.luceIride = Math.max(a.luceIride, .6) // qui in montagna gli occhi chiari sono tanti quanto quelli scuri; quelli scuri non sono mai neri
   a.sopracciglia = vecchio ? .16 : .26 + .14 * c(7)
   a.riposo = { sorriso: vecchio ? .18 + .30 * c(8) : .08 + .26 * c(8), stretta: vecchio ? -.16 : -.08 - .10 * c(9), chiudi: .01 + .05 * c(10), stupore: 0 }
 }
