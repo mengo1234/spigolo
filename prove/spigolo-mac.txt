@@ -1,3 +1,3 @@
-57db4a051ddcac6a4434c35d0604bb5f4ab91485 gente-nuova node
-57db4a051ddcac6a4434c35d0604bb5f4ab91485 1798598976
-sarto-in-coda
+a53acd5e4e7dd8fbb34038e10082bf0f66cbb92a gente-nuova node
+a53acd5e4e7dd8fbb34038e10082bf0f66cbb92a 1798599526
+sarto-in-coda visi-una-volta gente-media viso-fasce sarto-fuori sarto-lento
