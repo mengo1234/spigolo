@@ -1,7 +1,7 @@
 // Chi non serve scende dalla scheda, chi serve torna, e chi non si può rifare non si tocca. node prove/magazzino.mjs
 import assert from 'node:assert/strict'
 import * as THREE from 'three'
-import { Magazzino, REGOLE, peso, rifacibile } from '../src/magazzino.js'
+import { Magazzino, posePiccole, REGOLE, peso, rifacibile } from '../src/magazzino.js'
 let ora = 1000; performance.now = () => ora
 const props = new WeakMap(), r = { properties: { get: (o) => { let q = props.get(o); if (!q) props.set(o, (q = {})); return q }, has: (o) => props.has(o) }, renderBufferDirect() {}, initTexture(t) { this.properties.get(t).__webglTexture = {}; salite.push(t) } }, salite = []
 const guardia = { quando: (f) => { f(); return Promise.resolve() } }, M = new Magazzino(r, guardia)
@@ -20,5 +20,12 @@ await gira(40); assert.equal(via.length, 2, 'chi è vicino o si disegna resta');
 salite.length = 0; oLupo.position.x = 50; oLupo.updateMatrixWorld(true); await gira(2); assert.deepEqual(salite, [lupo], 'ci si avvicina: torna da sola'); assert(M.sulla(lupo))
 oLupo.visible = false; await gira(15); assert(M.sulla(lupo), 'non sale e scende di continuo'); await gira(12); assert(!M.sulla(lupo)); oLupo.visible = true; await gira(2); assert(M.sulla(lupo))
 { const t = T(tela(512)), o = cosa(t, 500); o.updateMatrixWorld(true); await gira(8); assert(!M.sulla(t)); r.initTexture(t); r.renderBufferDirect(cam, scena, G, o.material, o); salite.length = 0; await gira(2); assert.equal(salite.length, 0, 'disegnata prima che tornasse: non sale due volte') }
+{ // le forme: finché c'è posto restano, oltre il tetto scendono le lontane che non si vedono da più tempo, e poche per volta risalgono
+  const forma = (n) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3)); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1); g.addEventListener('dispose', () => giu.push(g)); return g }, giu = [], mat = new THREE.MeshStandardMaterial()
+  const L = [500, 600, -20, 700].map((x, i) => { const o = new THREE.Mesh(forma(400000), mat); o.position.x = x; o.updateMatrixWorld(true); scena.add(o); ora += 100 * i; r.renderBufferDirect(cam, scena, o.geometry, mat, o); return o }), viva = L[3], mossa = L[1].geometry; mossa.attributes.position.usage = THREE.DynamicDrawUsage; M.F.delete(mossa); r.renderBufferDirect(cam, scena, mossa, mat, L[1])
+  const vai = async (s) => { for (let i = 0; i < s * 20; i++) { ora += 50; r.renderBufferDirect(cam, scena, viva.geometry, mat, viva); M.passo(scena, cam); await null } }
+  await vai(40); assert.equal(giu.length, 0, 'c’è posto: non scende niente'); const era = REGOLE.tetto; REGOLE.tetto = 1; await vai(3); assert.deepEqual(giu, [L[0].geometry], 'solo la lontana ferma: non la vicina, non chi si vede, non chi si muove'); REGOLE.tetto = era
+  assert(!L[0].geometry.userData.scende); let n = 0; r.renderBufferDirect = ((v) => function (...q) { return v.apply(this, q) })(r.renderBufferDirect); M.risale = 9e6; const f = M.F.get(L[0].geometry); r.renderBufferDirect(cam, scena, L[0].geometry, mat, L[0]); assert(!f.su, 'questo fotogramma è pieno: aspetta'); M.risale = 0; r.renderBufferDirect(cam, scena, L[0].geometry, mat, L[0]); assert(f.su) }
+{ const via = [], g = { RGBA32F: 1, RGBA16F: 2, texStorage3D: (...q) => via.push(q) }; posePiccole({ getContext: () => g }); g.texStorage3D(9, 1, 1, 5, 1, 28); g.texStorage3D(9, 1, 7, 5, 1, 28); assert.deepEqual(via, [[9, 1, 2, 5, 1, 28], [9, 1, 7, 5, 1, 28]]) }
 assert(!rifacibile(new THREE.VideoTexture({ videoWidth: 2 }))); assert.equal(Math.round(peso(lupo) / 1048576 * 10) / 10, 5.3); assert(REGOLE.fermo > 10000)
 console.log(`scese ${M.scesi} (${M.mb.toFixed(0)} MB), tornate ${M.saliti}\ntutto ok`)
