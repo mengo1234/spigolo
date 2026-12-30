@@ -1,1 +1,1 @@
-[{"dove":"ubuntu","nome":"neve","fai":"mkdir -p prove/uscite/nuvola; node prove/neve-ghiaccio.mjs && node prove/neve-materiale.mjs 'ghiaccio di prima'"}]
+[{"dove":"ubuntu","nome":"neve","fai":"mkdir -p prove/uscite/nuvola; node prove/neve-ghiaccio.mjs && node prove/neve-materiale.mjs 'tutto di prima'; e=$?; cp prove/uscite/neve/* prove/uscite/nuvola/; exit $e"}]

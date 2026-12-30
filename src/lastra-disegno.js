@@ -18,12 +18,7 @@ export const GLSL_LASTRA_COLORE = /* glsl */`
           float las=0., lasLuce=0.; vec2 lasGr=vec2(0.);
           // Le pendenze si prendono qui fuori: una lettura texture2D (o un fwidth) dentro il «se» costringe Direct3D a fare i conti del ghiaccio in ogni punto della neve
           vec3 occhio=normalize(cameraPosition-vM); vec2 giuL=occhio.xz/max(.22,occhio.y);                     // di quanto si sposta ciò che sta sotto, per metro di fondo
-          #ifdef TONE_MAPPING
-          float filL=exp2(uScarto);
-          #else
-          float filL=1.;   // nelle fotografie per gli specchi lo scarto non c'è
-          #endif
-          vec2 dxL=dFdx(vM.xz)*filL, dyL=dFdy(vM.xz)*filL, gxL=dFdx(giuL)*filL, gyL=dFdy(giuL)*filL;
+          vec2 dxL=gX_.xz, dyL=gY_.xz, gxL=dFdx(giuL)*fil_, gyL=dFdy(giuL)*fil_;   // gX_, gY_, fil_: neve-pendenze.js
           #define RUL(p,a,b) textureGrad(uRumore,p,a,b)
           if(geloV>.02){
             vec4 l1=RUL(vM.xz/1.35,dxL/1.35,dyL/1.35), l2=RUL(vM.zx/.37,dxL.yx/.37,dyL.yx/.37); float vicL=1.-smoothstep(14.,46.,dst), piu=1.-smoothstep(4.,15.,dst);

@@ -24,5 +24,11 @@ globalThis.__leveNuove = (S) => {
   const M = S.ap, occhio = S.c, r = {}
   for (const [k, m] of mats) r[k] = () => metti(M, m)
   r['neve in fondo'] = inFondo(M, occhio, false); r['neve dai vicini'] = inFondo(M, occhio, true)
+  // il resto del mondo, per la classifica: il primo piano della scena a cui appartiene ogni cosa
+  const nascondi = (f) => () => { const v = M.scena.children.filter((o) => o.visible && f(o)); for (const o of v) o.visible = false; return () => { for (const o of v) o.visible = true } }
+  r['senza chi scia'] = nascondi((o) => { let q = S.tu.gruppo; while (q.parent && q.parent !== M.scena) q = q.parent; return o === q })
+  r['senza trasparenti'] = () => { const v = []; M.scena.traverseVisible((o) => { if ((o.isMesh || o.isPoints || o.isSprite) && [o.material].flat().every((m) => m?.transparent)) v.push(o) }); for (const o of v) o.visible = false; return () => { for (const o of v) o.visible = true } }
+  r['senza cose piene'] = nascondi((o) => o !== M.gruppoNeve && o !== M.volta) // tutto tranne neve e cielo
+  r['solo passate'] = nascondi(() => true) // scena vuota: restano finitura, unione dei campioni e ombre vuote
   return r
 }
