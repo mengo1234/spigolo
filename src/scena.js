@@ -440,7 +440,7 @@ export class Scena {
     const G = this.guardia, sipario = document.body.classList.contains('sipario')
     if (G.persa) { this.crono.stop(); return }
     G.ora = libero ? this.scenaAp : this.s; G.viva = (this.modo !== 'casa' || G.anteprima || G.inCasa || G.ripresa) && !G.spenta; G.accesa = G.viva && !(G.inCasa && this.modo === 'casa') // in copertina chi prepara la montagna non aspetta il suo turno: non si sta giocando
-    G.piano = this.macchina.apple && (sipario || G.anteprima || G.ripresa)
+    G.piano = this.macchina.apple && (sipario || G.anteprima || G.ripresa) || this.macchina.mac && sipario // anche sui Mac un programma pronto costa al primo disegno: tutti insieme tenevano ferma la scheda 10-13 secondi
     const quanti = G.piano ? 4 : sipario || G.anteprima || this.modo === 'casa' ? 6 : 1
     if (sipario && libero && !this.tavolaPronta && !this.macchina.telefono) this.preparaTavola()
     G.finisci(quanti); if (libero) this.anticipo?.passo(this.scenaAp, this.c, quanti); if (libero && !sipario && this.magazzino) { this.magazzino.passo(this.scenaAp, this.c); if (this.s !== this.scenaAp) { this.magazzino.carta(this.mondo.sole); if (!this.lasciata && this.magazzino.giri > 3) { this.lasciata = true; this.magazzino.lascia(this.s) } } } else if (!libero) this.lasciata = false
