@@ -21,6 +21,7 @@
 - Non ce l'hanno: bambini, piumini, chi ha lo zaino, la gente sulle piste e i passeggeri.
 
 ## Resta
+- Difetto piccolo, visto in partita: col cappuccio su, a qualcuno spunta qualche punta di capelli alla nuca, sotto la cucitura.
 - Felpa e giaccone sono pronti ma nessun vestito li usa ancora.
 - Gli escursionisti dei sentieri possono avere insieme cappuccio e zaino: da guardare. Tutti gli altri mai.
 - Millisecondi sul PC: `node prove/cappucci-studio.mjs costo dopo uomo donna piumino` (senza cappuccio, giù, su).
