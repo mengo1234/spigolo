@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        parte: [0, 1]
+        parte: [0, 1, 2]
     steps:
       - uses: actions/checkout@v4
-      - run: python -I pezzi-gente/dividi.py pezzi-gente/gente.hlsl strumenti/cronometra-hlsl.py
+      - run: python -I pezzi-gente/uscite.py pezzi-gente/gente.hlsl strumenti/cronometra-hlsl.py ${{ matrix.parte }}
