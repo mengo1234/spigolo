@@ -182,3 +182,4 @@ Panca, bastoncini, posto negato, sorso e allegria: **visti nello studio** (giri 
 - **Sci in mano:** finché il modello da vicino non è pronto resta quello leggero, invece di sparire.
 - **Sul PC:** `PC=1 SOLO='^(fronte|spalla|fermata|ms)$' … node prove/con-server.mjs prove/spigolo-strada.mjs dopo` misura anche i ms. Per la fermata, se in 30 s non arriva nessuno, è la prova a mandarcene sette.
 - Chi gioca fermo in mezzo alla strada ferma i mezzi, e quindi anche chi vuole attraversare: ingorgo visto alle strisce, da decidere se far suonare e passare di lato.
+- **Mezzo fermo sulle strisce** (regia, 30 dicembre): chi attraversa non lo aspetta più. Se è fermo da un secondo e mezzo conta solo se sta proprio sul passaggio, e allora gli si gira attorno, davanti o dietro (`attorno`, `sbarra`). In Node 5 casi su 5; in partita da vedere.
