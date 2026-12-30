@@ -1,3 +1,3 @@
-1d7ab80998ff74c641bced65db5902316dbfbb22 krampus node
-1d7ab80998ff74c641bced65db5902316dbfbb22 1798612304
-krampus krampus-calpestio krampus-lontano krampus-scarica krampus-dosso krampus-gronde krampus-pareti krampus-posti krampus-vicoli krampus-smonta krampus-campo krampus-attacco krampus-compila krampus-lite krampus-guardie krampus-offline
+80ac4d242bda59450ad15c48559d71a461712123 krampus node
+80ac4d242bda59450ad15c48559d71a461712123 1798614881
+krampus krampus-compila krampus-maschere krampus-corpo-conti krampus-sobrio krampus-lite-corpi krampus-inmano krampus-distanza krampus-smonta krampus-offline krampus-scarica krampus-incontro

@@ -1,14 +1,16 @@
 // I Krampus in studio. node prove/krampus-corpo.mjs <cartella> [capo,destro] [visi,interi,mosso,costo,voto]   Le foto sul PC, corsia veloce: SECCA=1 e turno-pc.mjs, 3 minuti al massimo. La parte costo non in SECCA: accanto a una partita i tempi sono falsi, serve MISURA=1 nella fila normale.
 import puppeteer from 'puppeteer-core'
-import { mkdirSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { createServer } from 'vite'
 const E = process.env, dove = process.argv[2], CHI = (process.argv[3] ?? 'capo,destro').split(','), parti = (process.argv[4] ?? 'visi,interi,mosso,costo').split(','), porta0 = +(E.PORTA ?? 5438); mkdirSync(dove, { recursive: true }); let male = 0
-const server = await createServer({ root: process.cwd(), logLevel: 'error', server: { port: porta0, strictPort: false, host: '127.0.0.1', watch: null, hmr: false } }); await server.listen(); const porta = server.httpServer.address().port; let b
+// PRIMA=<cartella> mette al posto del corpo e dei file di oggi quelli vecchi (krampus-corpo.js e le immagini, tutti insieme): per il confronto prima e dopo
+const vecchia = E.PRIMA && { name: 'prima', enforce: 'pre', load: (id) => id.split('?')[0].endsWith('src/krampus-corpo.js') ? readFileSync(join(E.PRIMA, 'krampus-corpo.js'), 'utf8') : null, configureServer: (s) => { s.middlewares.use((q, r, avanti) => { const n = q.url.split('?')[0]; if (!n.startsWith('/krampus/')) return avanti(); try { r.end(readFileSync(join(E.PRIMA, n.slice(9)))) } catch { r.statusCode = 404; r.end() } }) } }
+const server = await createServer({ plugins: vecchia ? [vecchia] : [], root: process.cwd(), logLevel: 'error', server: { port: porta0, strictPort: false, host: '127.0.0.1', watch: null, hmr: false } }); await server.listen(); const porta = server.httpServer.address().port; let b
 try {
   b = await puppeteer.launch({ executablePath: E.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: +(E.ASPETTA ?? 290000), ...(E.PROFILO ? { userDataDir: E.PROFILO } : {}), args: ['--enable-gpu', `--use-angle=${E.ANGOLO ?? 'd3d11'}`, '--ignore-gpu-blocklist', ...(E.ANGOLO === 'swiftshader' ? ['--enable-unsafe-swiftshader', '--no-sandbox'] : [])] }); const p = await b.newPage(); await p.setViewport({ width: 640, height: 360 })
   p.on('pageerror', (e) => { male = 1; console.log('ERR', String(e.stack ?? e).slice(0, 500)) }); p.on('console', (m) => { const t = m.text(); if (/^foto/.test(t)) console.log(t); if (/Shader Error|ERROR:/.test(t)) { male = 1; console.log('ERR', t.match(/ERROR:.*/g)?.slice(0, 6).join('\n') ?? t.slice(0, 400)) } })
-  await p.goto(`http://127.0.0.1:${porta}/prove/krampus-corpo.html`); await p.waitForFunction('window.pronto', { timeout: +(E.ASPETTA ?? 120000) }); console.log('pagina pronta')
+  await p.goto(`http://127.0.0.1:${porta}/prove/krampus-corpo.html${E.LEGGERA ? '?leggera' : ''}`); await p.waitForFunction('window.pronto', { timeout: +(E.ASPETTA ?? 120000) }); console.log('pagina pronta')
   const foglio = async (n, celle, col, w, h) => { const u = await p.evaluate((...a) => window.scene(...a), celle, col, w, h); writeFileSync(join(dove, n + '.jpg'), Buffer.from(u.split(',')[1], 'base64')); console.log(n) }
   for (const id of CHI) {
     if (parti.includes('visi')) await foglio(id + '-visi', [[id, 'fermo', .8, 8, 1.25, 1.74, 30], [id, 'fermo', .8, 42, 1.25, 1.74, 30], [id, 'fermo', .8, 88, 1.35, 1.74, 32], [id, 'fermo', .8, 22, .75, 1.68, 24, 1]], 2, 800, 760)
@@ -18,6 +20,7 @@ try {
     if (parti.includes('bocca')) await foglio(id + '-bocca', [[id, 'fermo', .8, 10, 1.5, 1.60, 30, 0], [id, 'fermo', .8, 10, 1.5, 1.60, 30, 1], [id, 'fermo', .8, 60, 1.5, 1.60, 30, 0], [id, 'fermo', .8, 60, 1.5, 1.60, 30, 1]], 4, 480, 560)
     if (parti.includes('bocca') || parti.includes('passaggi')) { const { foglio: u, R } = await p.evaluate((q) => window.passaggi(q), id); writeFileSync(join(dove, id + '-passaggi.jpg'), Buffer.from(u.split(',')[1], 'base64')); for (const n in R) console.log('passaggio', id, n, JSON.stringify(R[n])) }
     if (parti.includes('voto') || parti.includes('buio')) { if (parti.includes('voto')) { const u = await p.evaluate((q) => window.voto(q), id); writeFileSync(join(dove, id + '-voto.jpg'), Buffer.from(u.split(',')[1], 'base64')) } const b = await p.evaluate((q) => window.buio(q), id); console.log('buio', id, JSON.stringify(b)); if (!(b.punti > 5000) || b.massimo > 1e-4) { male = 1; console.log('no: a luci spente fa luce', id, b.massimo) } }
+    if (parti.includes('vicino')) { const u = await p.evaluate((q) => window.vicino(q), id); writeFileSync(join(dove, id + '-vicino.png'), Buffer.from(u.split(',')[1], 'base64')) }
     if (parti.includes('busto')) { const u = await p.evaluate((q) => window.busto(q), id); writeFileSync(join(dove, id + '-busto.jpg'), Buffer.from(u.split(',')[1], 'base64')) }
     if (parti.includes('costo')) for (const d of [1.5, 5, 12, 25]) console.log('costo', JSON.stringify(await p.evaluate((...a) => window.costo(...a), id, d))) }
 } catch (e) { male = 1; console.log('ERR', String(e.stack ?? e).slice(0, 500)) } finally { await b?.close().catch(() => {}); await server.close() } process.exit(male)
