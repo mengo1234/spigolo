@@ -20,6 +20,7 @@ const t0 = performance.now(), passi = [], solo = Q.get('solo')?.split(',') ?? nu
 import { Persone } from '/src/persone.js'
 import { vie } from '/src/vie.js'
 import { KrampusScena } from '/src/krampus-scena.js'
+import { FORME } from '/src/krampus-maglie.js'
 import { Krampus } from '/src/krampus.js'
 const c = new T.PerspectiveCamera(45, W / H, 0.05, 700), dt = 1 / 60; s.add(c)
 Object.assign(ap, { scena: s, urto: () => null, coperto: () => 0, cielo: { h: 11, ora() { return this.h }, meteo: () => 'sereno' }, aggiorna() {} }); ap.normale ??= () => new T.Vector3(0, 1, 0); ap.persone = new Persone(ap)
@@ -45,11 +46,11 @@ class Misura { // come in src/prova-scheda.js
 }
 window.misura = async ({ da, a, campo = 62, giri = 24, piccolo = false }) => {
   r.setSize(...(piccolo ? [320, 200] : [1280, 800])); c.aspect = 1.6; const M = new Misura(r.getContext()), P = new T.Vector3(da[0], alt(da[0], da[1]) + (da[2] ?? 2.2), da[1]), A = new T.Vector3(a[0], alt(a[0], a[1]) + (a[2] ?? 1.2), a[1]); vol(P, A, campo); c.userData.a = A; c.userData.l = 25
-  const corpi = [...KS.vivi.values()].filter((v) => v.vero).map((v) => v.corpo), C = { tutto: [1, 1, 1], 'senza corpi': [1, 0, 1], 'senza villaggio': [0, 1, 1], 'senza niente': [0, 0, 1], 'corpi interi': [1, 1, 0] }, R = {}; for (const n in C) R[n] = { ms: [], cpu: [], conti: [] }
+  const corpi = [...KS.vivi.values()].filter((v) => v.vero).map((v) => v.corpo), C = { tutto: [1, 1, 1], 'senza corpi': [1, 0, 1], 'senza villaggio': [0, 1, 1], 'senza niente': [0, 0, 1], 'corpi interi': [1, 1, 0], 'villaggio di prima': [1, 1, 1, 1] }, R = {}; for (const n in C) R[n] = { ms: [], cpu: [], conti: [] }
   for (let i = 0; i < 40; i++) quadro(); r.info.autoReset = false
-  for (let i = -2; i < giri; i++) for (const n in C) { const [casa, gente, fusi] = C[n]; const t0 = performance.now(); quadro(); const conti = performance.now() - t0; casa ? G.parent ?? s.add(G) : s.remove(G) /* G.visible lo riaccende chi guarda le distanze */; KS.G.visible = !!gente; if (!fusi) for (const k of corpi) k.sobrio?.passo(0)
+  for (let i = -2; i < giri; i++) for (const n in C) { const [casa, gente, fusi, vecchio] = C[n]; FORME.su = !vecchio; const t0 = performance.now(); quadro(); const conti = performance.now() - t0; casa ? G.parent ?? s.add(G) : s.remove(G) /* G.visible lo riaccende chi guarda le distanze */; KS.G.visible = !!gente; if (!fusi) for (const k of corpi) k.sobrio?.passo(0)
     r.info.reset(); const q = await M.una(scatta); if (i >= 0 && (q.ms > 0 || !M.e)) { R[n].ms.push(q.ms); R[n].cpu.push(q.cpu); R[n].conti.push(conti) } R[n].disegni = r.info.render.calls; R[n].triangoli = r.info.render.triangles }
-  if (!G.parent) s.add(G); KS.G.visible = true; const med = (L) => { L = [...L].sort((x, y) => x - y); return +(L[L.length >> 1] ?? NaN).toFixed(2) }; quadro(); scatta(); const dist = [...KS.vivi.values()].filter((v) => v.vero).map((v) => +c.position.distanceTo(new T.Vector3(v.k.x, c.position.y, v.k.z)).toFixed(0)).sort((x, y) => x - y)
+  FORME.su = true; if (!G.parent) s.add(G); KS.G.visible = true; const med = (L) => { L = [...L].sort((x, y) => x - y); return +(L[L.length >> 1] ?? NaN).toFixed(2) }; quadro(); scatta(); const dist = [...KS.vivi.values()].filter((v) => v.vero).map((v) => +c.position.distanceTo(new T.Vector3(v.k.x, c.position.y, v.k.z)).toFixed(0)).sort((x, y) => x - y)
   return { cronometro: !!M.e, distanze: dist, R: Object.fromEntries(Object.entries(R).map(([n, q]) => [n, { scheda: med(q.ms), pagina: med(q.cpu), conti: med(q.conti), disegni: q.disegni, milioni: +(q.triangoli / 1e6).toFixed(2), prove: q.ms.length }])), foto: r.domElement.toDataURL('image/jpeg', .88) }
 }
 /** Le domande dei rifugi (COSTO=2 di krampus-studio.mjs) a corpi spenti: quante volte si dipinge lo stesso punto, e che cosa si guadagna mettendo in ordine o alleggerendo il materiale. Ogni voce accanto a un giro normale, così i disturbi valgono per tutti e due. */
