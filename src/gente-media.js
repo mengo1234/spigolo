@@ -261,7 +261,7 @@ export class GenteMedia {
       // Tre figure, una posa sola. Dalla leggera: si nasce nella posa sua, a dissolvenza finita si prende la propria (cambio-presa.js). Col corpo vero: finché si vedono tutti e due la posa è la sua, osso per osso.
       if (vero && !vero.daMedia) { o.cop = o.mix = 0; o.quando = -1; continue } // è venuto dalla leggera: finisce il suo cambio con lei
       // chi non è inquadrato cambia di colpo
-      if (vero) o.mix = 1; else if (o.mix < 1) o.mix = O.c && !TRONCO.intersectsSphere(PALLA.set(DOVE_C.copy(p).setY(p.y + .9), PALLA.radius)) ? 1 : Math.min(1, o.mix + dt * 3); const nasce = Math.min(1, o.mix / fineDissolvenza)
+      if (vero) o.mix = 1; else if (o.mix < 1) o.mix = O.c && !TRONCO.intersectsSphere(PALLA.set(DOVE_C.copy(p).setY(p.y + .9), PALLA.radius)) ? 1 : Math.min(1, o.mix + dt * (o.mix < fineDissolvenza ? 3 : 1)); /* le maglie si scambiano in un lampo, a parità di posa; poi le braccia prendono la posa loro in tre quarti di secondo: in un quarto si vedevano saltare */ const nasce = Math.min(1, o.mix / fineDissolvenza)
       o.cop = vero ? (c >= 1 ? 0 : c > 0 ? -c - (vero.cose ? 2 : 0) : 2) : nasce >= 1 ? 2 : nasce; if (n.soloMedia) { vela(n, nasce >= 1); if (suo?.mix > 0) o.cop = suo.mix >= 1 ? 0 : -suo.mix - 2 } else lod.visible = nasce < 1; o.l = l; if (n.sfuma > 0 && !vero) o.cop = Math.min(o.cop, Math.max(0, 1 - n.sfuma)); if (!o.cop) { o.quando = -1; continue }
       if (vero) { this.copia(o, vero); continue }
       PALLA.center.set(p.x, p.y + .9, p.z); o.dentro = !O.c || TRONCO.intersectsSphere(PALLA); const ppm = O.ppm / Math.max(1, l)
