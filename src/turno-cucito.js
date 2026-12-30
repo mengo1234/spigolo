@@ -24,3 +24,12 @@ export function inArrivo(g, ora) {
   chi.sort((a, b) => a.fraPoco - b.fraPoco); for (const p of chi.splice(IN_ARRIVO)) p.fraPoco = Infinity
   return chi
 }
+/** Quanti corpi già cuciti si tengono al massimo, interi (0) o medi (1): oltre, si butta il più lontano fra quelli che non si vedono. */
+export const tetto = (Q, l) => ((l ? Q.medi * 1.6 : Q.vicini * 1.8) | 0)
+/** I corpi da chiedere in anticipo per il gruppo g, dal primo che si incontra: [persona, livello]. Mai più di quanti ne stanno sotto il tetto, contando quelli già cuciti (ordine) e quelli in coda: se no si butterebbe il più lontano, che è proprio chi si sta per incontrare, e lo si ricucirebbe da capo. */
+export function inAnticipo(g, ora, ordine, coda, inCorso, Q) {
+  const chi = inArrivo(g, ora), passano = g.gente.filter((p) => p.diPassaggio < Infinity && p.dist < LONTANO && p.rif?.stato !== 'via').sort((a, b) => a.diPassaggio - b.diPassaggio); if (!passano.length) return []
+  const posto = [0, 1].map((l) => { let n = inCorso?.l === l ? 1 : 0; for (const p of ordine) if (p.maglie[l]) n++; for (const q of coda) if (q.l === l) n++; return tetto(Q, l) - n }), L = []
+  const chiedi = (p, l) => { if (p.maglie[l] || inCorso?.p === p && inCorso.l === l || coda.some((q) => q.p === p && q.l === l) || posto[l] <= 0) return; posto[l]--; L.push([p, l]) }
+  for (const p of passano) chiedi(p, 1); for (const p of chi) if (p.rif?.stato !== 'via') chiedi(p, 0); return L
+}
