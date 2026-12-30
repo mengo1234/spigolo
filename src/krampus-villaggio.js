@@ -18,7 +18,7 @@ export function* villaggio(alt, solo = null) {
   let B = null, aperto = !!solo; if (!solo) chiedi().then((b) => { B = b }, (e) => console.warn(String(e.message ?? e))).finally(() => { aperto = true })
   const G = new THREE.Group(), P = [], h = yield* campiona(alt); G.name = 'krampus-villaggio'
   const L = pezzi(suLaGriglia(h)).filter((p) => !solo || solo.includes(p.id)), fatti = new Map(); while (!aperto) yield 'attesa'
-  let fuori = null; if (B) try { fuori = yield* lontano(B, L); G.add(fuori.G) } catch (e) { console.warn('krampus: il villaggio da lontano non si apre', e) }
+  let fuori = null; if (B) try { fuori = yield* lontano(B, L); G.add(fuori.G, ...fuori.copie) } catch (e) { console.warn('krampus: il villaggio da lontano non si apre', e) }
   const f = L.find((p) => p.id === 'faro'), F = f ? fascio(f, (x, z) => alt(x, z) + quotaPark(x, z)) : null; if (F) { F.visible = false; G.add(F); yield 'fascio' } // la luce che gira: si vede anche da dove il villaggio non si disegna più
 
   // ───────── I pezzi veri, dopo

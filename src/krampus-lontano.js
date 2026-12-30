@@ -5,12 +5,12 @@ import { vestito } from './fabbrica.js'
 import { compilaPrima } from './ombre.js'
 import { fumo } from './disegni.js'
 import { fiamme } from './fiamme.js'
-import { FORME, coppia, ombraSola, davanti } from './krampus-maglie.js'
+import { FORME, STANZE, coppia, ombraSola, davanti } from './krampus-maglie.js'
 
 /** Da qui la copia più magra; e da qui niente ombra, vetri e veli di neve smossa: sono sotto il punto. */
 const REMOTA = 115
 export const NIENTE = 150
-const PIANI = new Set(['piazza', 'sentieri', 'varco', 'imbocco']), MIO = { breccia: true, senzaUrto: true, fino: true, mio: true }
+const ALTA = 2.3, PIANI = new Set(['piazza', 'sentieri', 'varco', 'imbocco']), MIO = { breccia: true, senzaUrto: true, fino: true, mio: true }
 
 /** Il file, aperto: chi lo chiede due volte riceve lo stesso. */
 let chiesto = null
@@ -46,9 +46,9 @@ function pennacchi(fa, L) {
   for (const [h] of F) { for (const i of h.index.array) I.push(b + i); b += h.attributes.position.count; h.dispose() } g.setIndex(I); g.computeBoundingSphere(); g.boundingSphere.radius += 9; o.geometry.dispose(); o.geometry = g; return o
 }
 /** Tutto il villaggio da fuori. L: i pezzi del gioco { id, x, y, z, giro }. Torna { G, passo(x, z, stato), pezzo(id) }. */
-export function* lontano(B, L) {
+export function* lontano(B, L, vesti = vestito) {
   const O = new THREE.Vector3(212, L[0].y, 1306), { pezzi, tipi } = yield* leggi(B, L, O), di = new Map(L.map((p) => [p.id, p])), G = new THREE.Group(), POSTI = [], SOLI = new Map(); G.name = 'krampus-lontano'; G.userData = { mio: true }
-  const veste = {}; for (const nome in tipi) { const [m, prima] = vestito(nome); veste[nome] = [nome === 'muratura' ? coppia(m)[1] : m, prima] }
+  const veste = {}; for (const nome in tipi) { const [m, prima] = vesti(nome); veste[nome] = [nome === 'muratura' ? coppia(m)[1] : m, prima] }
   const maglia = (nome, da, quanti, box) => { const o = new THREE.Mesh(tratto(tipi[nome], da, quanti, box), veste[nome][0]); o.name = 'krampus-lontano'; o.position.copy(O); o.receiveShadow = true; o.renderOrder = -3.1 /* dopo i pezzi veri vicini (krampus-maglie.js), prima della neve */; o.raycast = () => {}; o.userData = { ...MIO, tipo: nome }; if (veste[nome][1]) o.onBeforeRender = veste[nome][1]; o.visible = false; return o }
   const scatola = (nome, chi) => chi.reduce((b, n) => (tipi[nome].scatole[n].isEmpty() ? b : b.union(tipi[nome].scatole[n])), new THREE.Box3()), fuma = (chi, fuoco) => chi.map((n) => [di.get(pezzi[n].id), (pezzi[n].fumi ?? []).filter((q) => !!q[3] === fuoco)]).filter(([p, F]) => p && F.length)
   for (const k of [0, 1, 2, 3]) {
@@ -61,14 +61,20 @@ export function* lontano(B, L) {
   const tutti = pezzi.map((_, n) => n), UNO = maglia('muratura', ...insieme(tipi.muratura.R, tutti), scatola('muratura', tutti)); G.add(UNO); yield
   // i programmi prima di mostrarlo, senza fermare il gioco
   { let pronto = false; const fine = () => { pronto = true }, limite = performance.now() + 4000; compilaPrima(G).then(fine, fine); while (!pronto && performance.now() < limite) yield 'attesa' }
-  /** La copia di un pezzo solo, per quando si è già vicini e il pezzo vero non c'è ancora. */
-  const pezzo = (id) => { let S = SOLI.get(id); if (S) return S; const n = pezzi.findIndex((p) => p.id === id); S = new THREE.Group(); if (n >= 0) for (const nome in tipi) { const [a, c] = tipi[nome].G[n]; if (c) { const o = maglia(nome, a, c, tipi[nome].scatole[n]); o.visible = true; o.castShadow = nome === 'muratura' && !PIANI.has(id); S.add(o) } } for (const [fa, fuoco] of [[fumo, false], [fiamme, true]]) { const F = fuma(n >= 0 ? [n] : [], fuoco); if (F.length) { const o = pennacchi(fa, F); Object.assign(o.userData, MIO); S.add(o) } } S.visible = false; S.userData.mio = true; SOLI.set(id, S); G.add(S); return S }
-  return { G, POSTI, pezzo, get via() { return UNO.visible }, togli(id) { const S = SOLI.get(id); if (S) { G.remove(S); SOLI.delete(id) } },
+  /** La copia di un pezzo solo, per quando si è già vicini e il pezzo vero non c'è ancora. Ha i suoi muri: chi cammina (calpestio.js) guarda i figli del villaggio qui attorno, accesi o no.
+   *  Dentro la copia è vuota, perciò finché manca la casa vera la stanza è chiusa: una scatola che non si vede, col pavimento alla sua quota. */
+  for (const [n, q] of pezzi.entries()) {
+    const p = di.get(q.id); if (!p) continue; const S = new THREE.Group(); S.name = 'copia'; S.position.set(p.x, p.y, p.z); S.visible = false; S.userData = { mio: true, breccia: true, copia: q.id }; const metti = (o) => { o.position.sub(S.position); S.add(o); return o }
+    for (const nome in tipi) { const [a, c] = tipi[nome].G[n]; if (!c) continue; const o = metti(maglia(nome, 0, c, tipi[nome].scatole[n])); o.geometry.setIndex(new THREE.BufferAttribute(tipi[nome].g.index.array.subarray(a, a + c), 1)); o.visible = true; o.castShadow = nome === 'muratura' && !PIANI.has(q.id); delete o.userData.senzaUrto }
+    const c = STANZE.find((c) => c.id === q.id); if (c) { const g = c.w && !c.tonda ? new THREE.BoxGeometry(c.w, ALTA, c.d) : new THREE.CylinderGeometry(c.r ?? c.w / 2, c.r ?? c.w / 2, ALTA, 16); const o = new THREE.Mesh(g, veste.muratura[0]); o.name = 'chiusa'; o.position.set(0, ALTA / 2, 0); o.rotation.y = p.giro; o.visible = false; o.userData = { mio: true, breccia: true }; S.add(o) }
+    for (const [fa, fuoco] of [[fumo, false], [fiamme, true]]) { const F = fuma([n], fuoco); if (F.length) { const o = metti(pennacchi(fa, F)); Object.assign(o.userData, MIO) } } SOLI.set(q.id, S); if (n % 8 === 7) yield
+  }
+  return { G, POSTI, copie: [...SOLI.values()], get via() { return UNO.visible }, /** Il pezzo vero è arrivato. */ togli(id) { SOLI.get(id)?.removeFromParent(); SOLI.delete(id) },
     /** (x, z) di chi guarda. rotto(id): quel pezzo non è più come nel file; vero(id): il pezzo vero è montato. Torna quali posti si disegnano da qui: un insieme di pezzi da spegnere, o 'tutti'. */
     passo(x, z, vicino, rotto, vero) {
       const buoni = !pezzi.some((p) => rotto(p.id)), via = vicino && FORME.fusi && buoni && pezzi.every((p) => Math.hypot(x - p.x, z - p.z) > NIENTE + (UNO.visible ? 0 : 6)) /* da ogni pezzo: i salti stanno lontani dal paese */, spenti = new Set(); UNO.visible = via
       for (const f of POSTI) { const b = f.dove; f.lungi = Math.hypot(Math.max(b.min.x - x, 0, x - b.max.x), Math.max(b.min.z - z, 0, z - b.max.z)); f.acceso = vicino && FORME.fusi && f.lungi > (f.acceso ? 28 : 30) && (buoni || !f.id.some(rotto)); f.m.visible = f.acceso && !via; f.da(f.lungi); for (const o of f.altri) o.visible = f.acceso && !via && f.lungi < NIENTE; for (const o of f.aria) o.visible = f.acceso && f.lungi < 300
-        for (const id of f.id) { if (f.acceso || via) spenti.add(id); const manca = vicino && !via && !f.acceso && !vero(id); if (manca || SOLI.has(id)) pezzo(id).visible = manca } }
+        for (const id of f.id) { if (f.acceso || via) spenti.add(id); const S = SOLI.get(id); if (S) S.visible = vicino && !via && !f.acceso && !vero(id) } }
       return spenti
     } }
 }
