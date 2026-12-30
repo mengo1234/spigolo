@@ -121,6 +121,7 @@ export class Monete {
           else { float a=seme.x*2.399+seme.y, g=mix(-.6,1.,seme.z); vec3 v=vec3(cos(a)*sqrt(1.-g*g*.6),g,sin(a)*sqrt(1.-g*g*.6)); float via=.12+1.5*seme.y*seme.y; vec3 p=c+v*via*e+vec3(sin(uT*2.+a)*.05*t,-1.25*t*t*(.5+seme.w),0.); q=viewMatrix*vec4(p,1.);
             if(seme.w<.30){ vTipo=2.; vec4 q2=viewMatrix*vec4(p+v*via*(1.-t)*(1.-t)*.30+vec3(0.,-.05,0.),1.); vec2 d=q2.xy-q.xy; float L=length(d)+1e-4; d/=L; vec2 s=position.xy*vec2(.006+.006*seme.z,L*.5+.02); q.xy+=mat2(d.y,-d.x,d.x,d.y)*s; vC=vec4(mix(vec3(1.,.95,.80),vec3(1.,.52,.08),smoothstep(.0,.5,t)),1.-smoothstep(.35,.9,t)); }   // schegge incandescenti
             else { vTipo=3.; float br=pow(.5+.5*sin(uT*(17.+23.*seme.y)+a*5.),4.); lato=mix(.010,.022,seme.z)*(1.+3.2*br)*(1.-t*t); q.xy+=position.xy*lato; vC=vec4(mix(mix(vec3(.80,.47,.10),vec3(1.,.93,.72),br),tinta,.22*step(.86,seme.z)),(1.-t*t)*(.55+.45*br)); } }   // polvere d'oro che volteggia e luccica
+          if(vTipo>1.5) vC.a*=smoothstep(.30,.80,-q.z); // a pochi centimetri dall'obiettivo una scheggia diventava un velo dorato col bordo dritto
           gl_Position=projectionMatrix*q; }`,
       fragmentShader: /* glsl */`varying vec2 vU; varying vec4 vC; varying float vTipo;
         void main(){ float r=length(vU), a; vec3 c=vC.rgb;
