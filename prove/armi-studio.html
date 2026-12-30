@@ -20,10 +20,15 @@ window.metti = async (L) => { G.clear(); const out = {}; for (const [id, y] of L
 window.muovi = (i, L) => { for (const [n, u] of Object.entries(L)) muovi(G.children[i], n, u) }
 window.vernice = (i, pieno, colore, scossa = 0) => { const g = G.children[i]; vernicia(g, { pieno, colore }); for (let k = 0; k < 90; k++) vernicia(g, { dt: 1 / 60 }); if (scossa) { const x = g.position.z; for (let k = 0; k < 14; k++) { g.position.z += scossa * k / 60 * 0.12; vernicia(g, { dt: 1 / 60 }) } g.position.z = x } g.updateMatrixWorld(true) }
 window.gira = (i, x, y, z) => G.children[i].rotation.set(x, y, z)
-let nube = null
+let nube = null, fin = null
+/** Come nel gioco in Ultra: la scena nella foto e poi le passate. */
+function disegna() { if (fin) fin.ritrae(s, c, { gamma: 1, ao: 2, contatto: 12, rimbalzo: 14, specchi: 0, bagliore: 0.5, raggi: 1, sfocato: 0 }, true); else r.render(s, c) }
+window.finitura = async () => { const { Finitura } = await import('../src/finitura.js'); const F = new Finitura(r); await F.prepara(); fin = F }
+/** Con le passate: 'intera' tutte le volute nella scena, 'sopra' foglio piccolo unito alla fine. */
+window.modo = async (come, scala = 0.25) => { const { SOPRA } = await import('../src/fumo-sopra.js'); SOPRA.permesso = come === 'sopra'; nube.foglio.permesso = come === 'sopra'; nube.foglio.scala = scala; if (come !== 'sopra') nube.foglio.sceglie(0) }
 /** La fumogena posata sulla neve a t secondi dallo sfiato, col vento dato. Torna quanto costa la nuvola. */
 window.fumo = (t, vento = [1.2, 0.3]) => { nube?.spegni(); nube ??= new Cortina(s, suolo); nube.vento = () => vento; const q = { x: 0, y: suolo(0, -9) + 0.03, z: -9 }; for (let k = 0; k < t * 60; k++) { if (k < CORTINA.dura * 60) nube.soffia(q, 1 / 60, 1, 0); nube.passo(1 / 60) } return nube.quante }
-window.costoFumo = (n = 40) => { const gl = r.getContext(), px = new Uint8Array(4), giro = (v) => { nube.m.visible = v; const t = performance.now(); for (let i = 0; i < 4; i++) r.render(s, c); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); return (performance.now() - t) / 4 }, C = [], S = []; giro(true); giro(false); for (let i = 0; i < n; i++) { C.push(giro(true)); S.push(giro(false)) } nube.m.visible = true; const m = (a) => a.sort((x, y) => x - y)[a.length >> 1]; return +(m(C) - m(S)).toFixed(3) }
+window.costoFumo = (n = 40) => { const gl = r.getContext(), px = new Uint8Array(4), giro = (v) => { nube.m.visible = v; const t = performance.now(); for (let i = 0; i < 4; i++) disegna(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); return (performance.now() - t) / 4 }, C = [], S = []; giro(true); giro(false); for (let i = 0; i < n; i++) { C.push(giro(true)); S.push(giro(false)) } nube.m.visible = true; const m = (a) => a.sort((x, y) => x - y)[a.length >> 1]; return +(m(C) - m(S)).toFixed(3) }
 window.gradini = (si) => { GRADINI.accesi = si }
 window.via = () => nube?.spegni()
 /** Con il foglio piccolo o senza: true/false. Torna se ora è acceso e quanti strati ci sono. */
@@ -37,8 +42,8 @@ window.cose = (si) => { dentro.visible = si }
 window.gocce = (v) => { GOCCE.value = v }
 window.gelo = (b, n) => GELO.value.set(b, n)
 /** da = posizione della macchina, a = punto guardato */
-window.scatta = (da, a, fov = 30) => { r.setSize(innerWidth, innerHeight, false); c.aspect = innerWidth / innerHeight; c.fov = fov; c.updateProjectionMatrix(); c.position.set(...da); c.lookAt(...a); A.volta.position.copy(c.position); r.render(s, c); return r.domElement.toDataURL('image/jpeg', 0.92).split(',')[1] }
+window.scatta = (da, a, fov = 30) => { r.setSize(innerWidth, innerHeight, false); c.aspect = innerWidth / innerHeight; c.fov = fov; c.updateProjectionMatrix(); c.position.set(...da); c.lookAt(...a); A.volta.position.copy(c.position); disegna(); return r.domElement.toDataURL('image/jpeg', 0.92).split(',')[1] }
 /** Quanto costa in più, alternando con e senza: millisecondi con la scheda aspettata davvero. */
-window.costo = (n = 60) => { const gl = r.getContext(), px = new Uint8Array(4), giro = (v) => { G.visible = v; const t = performance.now(); for (let i = 0; i < 4; i++) r.render(s, c); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); return (performance.now() - t) / 4 }, C = [], S = []; giro(true); giro(false); for (let i = 0; i < n; i++) { C.push(giro(true)); S.push(giro(false)) } G.visible = true; const m = (a) => a.sort((x, y) => x - y)[a.length >> 1]; return +(m(C) - m(S)).toFixed(3) }
+window.costo = (n = 60) => { const gl = r.getContext(), px = new Uint8Array(4), giro = (v) => { G.visible = v; const t = performance.now(); for (let i = 0; i < 4; i++) disegna(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); return (performance.now() - t) / 4 }, C = [], S = []; giro(true); giro(false); for (let i = 0; i < n; i++) { C.push(giro(true)); S.push(giro(false)) } G.visible = true; const m = (a) => a.sort((x, y) => x - y)[a.length >> 1]; return +(m(C) - m(S)).toFixed(3) }
 window.pronto = true
 </script>

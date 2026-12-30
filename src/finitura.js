@@ -4,6 +4,7 @@
 import { DETTAGLIO } from './contrasto-locale.js'
 import * as THREE from 'three'
 import { LUCE } from './luce.js'
+import { GLSL_SOPRA, SOPRA, spegniSopra } from './fumo-sopra.js'
 
 const VERTICE = 'varying vec2 v; void main(){ v=position.xy*.5+.5; gl_Position=vec4(position.xy,0.,1.); }'
 // Le carte delle passate non hanno versioni rimpicciolite: si legge sempre la prima e lo si dice (textureLod). Con texture2D il compilatore di Direct3D doveva sapere quanto cambia la posizione fra un punto e l'altro, e per saperlo
@@ -109,8 +110,9 @@ export class Finitura {
       void main(){ vec2 d=(uSoleQui.xy-v)/uGiri; float s=${CASO}; vec2 p=v+d*s; vec3 t=vec3(0.); float k=1.;
         float cala=exp(-1.289/uGiri); for(int i=0;i<28;i++){ if(float(i)>=uGiri) break; t+=step(.99999,texture2D(tFondo,p).r)*min(texture2D(tDa,p).rgb,vec3(5.))*k; k*=cala; p+=d; } gl_FragColor=vec4(t/uGiri*uSoleQui.z,1.); }`)
     // ───── tutto insieme
-    this.mFine = passata({ uIncidi: u(0), uTratto: u(1), tFoto: u(null), tFondo: fondo, tAngoli: u(nero), tRimbalzo: u(nero), uRimbalza: u(new THREE.Vector4()) /* un punto della carta, quanta luce torna, quanta ombra sottile */, tBagliore: u(nero), tRaggi: u(nero), tSpecchi: u(nero), uSpecchi: u(0), uLente: lente, uQuanto: u(new THREE.Vector4()), uFuoco: u(new THREE.Vector2()), uPunto: V2(), uPasso: V2(), uGrigio: LUCE.uGrigio }, /* glsl */`uniform float uGrigio; uniform float uSpecchi; uniform sampler2D tFoto,tAngoli,tRimbalzo,tBagliore,tRaggi,tSpecchi; uniform vec4 uQuanto, uRimbalza; uniform vec2 uFuoco,uPunto,uPasso; ${PROFONDITA}
+    this.mFine = passata({ ...SOPRA.u, uIncidi: u(0), uTratto: u(1), tFoto: u(null), tFondo: fondo, tAngoli: u(nero), tRimbalzo: u(nero), uRimbalza: u(new THREE.Vector4()) /* un punto della carta, quanta luce torna, quanta ombra sottile */, tBagliore: u(nero), tRaggi: u(nero), tSpecchi: u(nero), uSpecchi: u(0), uLente: lente, uQuanto: u(new THREE.Vector4()), uFuoco: u(new THREE.Vector2()), uPunto: V2(), uPasso: V2(), uGrigio: LUCE.uGrigio }, /* glsl */`uniform float uGrigio; uniform float uSpecchi; uniform sampler2D tFoto,tAngoli,tRimbalzo,tBagliore,tRaggi,tSpecchi; uniform vec4 uQuanto, uRimbalza; uniform vec2 uFuoco,uPunto,uPasso; ${PROFONDITA}
       ${DETTAGLIO}
+      ${GLSL_SOPRA}
       float cerchio(float z){ return clamp(abs(1./uFuoco.x-1./z)*uFuoco.x*uFuoco.y,0.,1.); }
       float m(vec4 t){ return (t.g*255.+t.b)*.5; }
       void main(){ vec4 foto=texture2D(tFoto,v); vec3 c=sano(foto.rgb,60.); float d=metri(v);
@@ -127,6 +129,7 @@ export class Finitura {
           c*=uQuanto.w>.5?k*k:k;      // negli angoli resta un filo di azzurro
           if(uRimbalza.w>0.){ float al=smoothstep(.10,.55,l)*smoothstep(.46,.74,c.r/max(c.b,.001))*(1.-s.y)*uRimbalza.w; /* la neve già in ombra è azzurra: lì sole da togliere non ce n'è */ vec3 q=mix(vec3(1.),uQuanto.w>.5?vec3(.24,.31,.44):vec3(.50,.57,.68),al); c*=q; }   // l'ombra sottile toglie il sole solo dove il sole c'è
           if(uRimbalza.z>0.){ vec3 e=uQuanto.w>.5?chiara:chiara*chiara; float m=max(e.r,max(e.g,e.b)); vec3 di=e/(m+.05)*mix(.62,.26,smoothstep(.30,1.1,m)); torna=mix(vec3(dot(torna,vec3(.3,.6,.1))),torna,mix(1.,.45,smoothstep(.10,.40,min(e.r,min(e.g,e.b))))); torna*=di*uRimbalza.z;   /* sulla neve la tinta arriva appena */  c=uQuanto.w>.5?c+torna:sqrt(c*c+torna); } }   // chi riceve la rimanda col suo colore; quello che è già in pieno sole non se ne accorge
+        if(uFumo.x>0.) c=fumoSopra(c,d);
         vec3 b=texture2D(tBagliore,v).rgb*uQuanto.y, g=texture2D(tRaggi,v).rgb*uQuanto.z;
         if(uQuanto.w>.5){ gl_FragColor=vec4(c+b+g,1.);
           #include <tonemapping_fragment>
@@ -166,7 +169,7 @@ export class Finitura {
   /** Q: i numeri del livello (ao, bagliore, raggi, gamma, sfocato); aperto: siamo a Racines; fuoco: metri della cosa a fuoco, 0 = tutto nitido. */
   ritrae(scena, c, Q, aperto, fuoco = 0, dove = null) { if (this.diretto && ++this.fermo > 90) { this.diretto.dispose(); this.diretto = null } // dove: il quadro da ingrandire (src/nitidezza.js), se no lo schermo
     const r = this.r, alta = !!(Q.gamma && this.gamma && aperto), info = r.info.autoReset, S = r.shadowMap.autoUpdate, e = c.projectionMatrix.elements, F = this.mFine.uniforms
-    this.misura(alta, dove && this.D.set(dove.width, dove.height)); const lucidi = Q.specchi && aperto ? Q.specchi : 0; LUCE.uLineare.value = alta ? 1 : 0; LUCE.uSpecchia.value = lucidi ? 1 : 0; r.setRenderTarget(this.foto); r.render(scena, c); LUCE.uLineare.value = LUCE.uSpecchia.value = 0
+    this.misura(alta, dove && this.D.set(dove.width, dove.height)); const lucidi = Q.specchi && aperto ? Q.specchi : 0; LUCE.uLineare.value = alta ? 1 : 0; LUCE.uSpecchia.value = lucidi ? 1 : 0; r.setRenderTarget(this.foto); spegniSopra(); SOPRA.chi = SOPRA.permesso; r.render(scena, c); SOPRA.chi = false; LUCE.uLineare.value = LUCE.uSpecchia.value = 0
     r.info.autoReset = r.shadowMap.autoUpdate = false; this.lente.value.set(c.near, c.far, 1 / e[0], 1 / e[5]); this.fondo.value = this.foto.depthTexture
     const a = this.angoli[0]; F.tFoto.value = this.foto.texture; F.uPunto.value.set(1 / a.width, 1 / a.height); F.uQuanto.value.set(0, 0, 0, alta ? 1 : 0); F.uRimbalza.value.set(0, 0, 0, 0)
     F.uSpecchi.value = 0; if (lucidi) {

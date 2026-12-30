@@ -1,0 +1,18 @@
+// La nube della fumogena dipinta sul foglio piccolo (src/cortina.js) si unisce all'immagine nell'ultima passata di finitura.js, che gira già e conosce la distanza di ogni punto:
+// niente veli a tutto schermo nella scena (sulla Radeon 890M costavano 1 ms l'uno) e bordi morbidi contro persone e neve. Senza passate restano i veli. Senza fumo è un confronto solo.
+import * as THREE from 'three'
+import { LUCE } from './luce.js'
+const vuoto = new THREE.DataTexture(new Uint8Array(4), 1, 1); vuoto.needsUpdate = true
+/** chi: vero mentre si disegna la foto che finirà nell'ultima passata. u: i numeri per l'ultima passata; uFumo.x = quante fette (0 = niente fumo), y = quanto è larga una fetta (in logaritmo della distanza). */
+export const SOPRA = { chi: false, permesso: true, u: { tFumo: { value: vuoto }, uFumo: { value: new THREE.Vector2() }, uFumoO: { value: new THREE.Vector4() }, uFumoS: { value: new THREE.Vector3() } } }
+/** La nube è pronta: rt il foglio, passo la fetta. I colori sono quelli dei veli: ombra e sole, spenti con la neve di notte. */
+export function mandaSopra(rt, passo) {
+  const { tFumo, uFumo, uFumoO, uFumoS } = SOPRA.u, lineare = LUCE.uLineare.value > 0.5, N = LUCE.uNeveLuce.value, k = LUCE.uInsieme.value, G = [0.82, 0.8364, 0.8774], aria = (c, n) => { c *= 1 + (Math.min(1, n) - 1) * k; return lineare ? Math.max(c, 0) ** 2.2 / Math.max(0.05, LUCE.uEspo.value) : c }, tre = (a) => a.map((v, i) => aria(v * G[i], N.getComponent(i)))
+  tFumo.value = rt.texture; uFumo.value.set(3, passo); uFumoO.value.set(...tre([0.64, 0.72, 0.86]), lineare ? 2.2 : 1); uFumoS.value.set(...tre([1.12, 1.09, 1.04]))
+}
+export const spegniSopra = () => { SOPRA.u.uFumo.value.x = 0; SOPRA.u.tFumo.value = vuoto }
+/** c: il colore del punto già con le sue ombre; d: a quanti metri sta. Ogni fetta copre quello che le sta dietro, con un passaggio morbido largo quanto la fetta. */
+export const GLSL_SOPRA = /* glsl */`uniform sampler2D tFumo; uniform vec2 uFumo; uniform vec4 uFumoO; uniform vec3 uFumoS;
+  float fettaFumo(vec2 p,float lo){ vec4 t=texture2D(tFumo,p); return t.a<.004 ? 1. : 1.-min(t.a,1.)*smoothstep(-.5,.5,(lo-log(max(t.g/t.a,.05)))/uFumo.y); }
+  vec3 fumoSopra(vec3 c,float d){ vec2 z=1./vec2(textureSize(tFumo,0)), p=clamp(v*.5,z,.5-z); vec4 l=texture2D(tFumo,p+.5); if(l.a<.004) return c;
+    float lo=log(max(d,.05)), T=fettaFumo(p,lo)*fettaFumo(p+vec2(.5,0.),lo)*fettaFumo(p+vec2(0.,.5),lo); return mix(mix(uFumoO.rgb,uFumoS,l.r/l.a)*(1.+uFumoO.a*(l.b/l.a/.82-1.)),c,T); }`
