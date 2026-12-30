@@ -1,7 +1,8 @@
 // Quello che si vede delle sfide: il fumetto di chi provoca, la riga colorata da seguire (come l'azzurro dei tracciati di gara), le sue palle di neve.
 // Una maglia sola per la riga, una per le palle; niente si crea mentre si scia.
 import * as THREE from 'three'
-import { dice, fumetto } from './gente-pista.js'
+import { dice } from './gente-pista.js'
+import { fumetto } from './fumetto.js'
 import { materiaNeve, pallaPigiata } from './palle-neve.js'
 
 const N = 440, LARGA = 0.17, C1 = new THREE.Color(), SI = new THREE.Color('#1fbf6a'), NO = new THREE.Color('#6d7a8c')
@@ -22,8 +23,8 @@ export class DisegnoSfide {
   /** Il corpo a cui si attacca la neve; se non è ancora disegnato, un segnaposto nello stesso punto. */
   corpo(C) { const g = this.compagnia()?.attori.get(C.chi.id)?.s.gruppo; if (g?.visible) return g; const f = this.finto ??= new THREE.Group(); if (!f.parent) this.scena.add(f); f.position.set(C.x, this.altezza(C.x, C.z), C.z); f.rotation.y = -C.rotta; f.updateMatrixWorld(); return f }
   sbuffo(x, y, z, f) { this.cubi?.sbuffo(x, y, z, f) }
-  fumetto(C, testo) { this.zitto(); const s = this.f = fumetto(testo); s.di = C; s.t = 0; this.scena.add(s) }
-  zitto() { if (!this.f) return; this.f.removeFromParent(); this.f.material.dispose(); this.f = null }
+  fumetto(C, testo, nome = '', voce = false) { this.zitto(); const s = this.f = fumetto(testo, { nome, tono: nome ? 'amico' : 'piano', peso: 3 }); s.di = C; s.t = 0; s.detto = C.detto; s.dura = C.detto?.dura; if (voce) s.userData.voce = { attesa: performance.now() + 700 }; this.scena.add(s) }
+  zitto() { if (!this.f) return; this.f.removeFromParent(); this.f = null }
 
   // ── la riga: un pezzo per metro
   riga(q) {
@@ -40,7 +41,7 @@ export class DisegnoSfide {
   pulisci() { this.zitto(); this.sfuma(); this.palle.count = 0; this.palle.visible = false }
 
   passo(dt, F) {
-    const f = this.f; if (f) { f.t += dt; const C = f.di; f.visible = f.t < 3.4 && C.visibile; if (f.t > 3.4) this.zitto(); else { f.position.set(C.x, (C.y ?? this.altezza(C.x, C.z)) + 2.45 * (C.chi.statura ?? 1), C.z) } }
+    const f = this.f; if (f) { f.t += dt; const C = f.di; const D = f.detto, fine = f.suona ? Math.max(3.4, f.suona + 0.3) : 3.4; if (D && !f.suona && D.dura !== f.dura) { f.suona = f.t + D.dura - D.t; f.userData.voce = { da: performance.now(), dura: (D.dura - D.t) * 1000 } } /* la registrazione è partita */ f.visible = f.t < fine && C.visibile; if (f.t > fine) this.zitto(); else { f.position.set(C.x, (C.y ?? this.altezza(C.x, C.z)) + 2.45 * (C.chi.statura ?? 1), C.z) } }
     if (this.spenta) { this.spenta += dt; this.mat.uniforms.k.value = Math.max(0, 1 - this.spenta / 2.5); if (this.spenta > 2.5) { this.n = 0; this.prima = null; this.spenta = 0; this.g.setDrawRange(0, 0); this.nastro.visible = false } }
     const P = F.palle, o = this.o; if (P.length || this.palle.count) { this.palle.count = Math.min(4, P.length); this.palle.visible = P.length > 0; for (let i = 0; i < this.palle.count; i++) { o.position.set(P[i].x, P[i].y, P[i].z); o.rotation.set(P[i].t * 9, P[i].t * 6, 0); o.updateMatrix(); this.palle.setMatrixAt(i, o.matrix) } this.palle.instanceMatrix.needsUpdate = true }
   }
