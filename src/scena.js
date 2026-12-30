@@ -178,6 +178,7 @@ export class Scena {
     if (!this.macchina.telefono) posaDi(this) // la tavola nasce durante il caricamento, anche se si parte con gli sci
     this.vesti(mondo); await respiro(); for (const _ of mondo.accosta(x, z)) await calma(); await mondo.rilievo.pronto; mondo.prepara(x, z); await respiro()
     this.applica(true)
+    if (!this.macchina.telefono && !this.visoBomba) this.visoBomba = import('./viso-bomba.js').then(({ VisoBomba }) => VisoBomba.nasce(this.tu, { prepara: async (g) => this.carica(await this.compila([g], mondo.scena, { pausa: 40 }), true) })).catch((e) => console.warn('[viso di Bomba]', e)) // il suo viso arriva dietro al caricamento: finché i programmi non sono pronti resta quello di prima
     if (mondo.persone?.provino) { // i due materiali più pesanti (la gente e i suoi attrezzi) partono per primi, e non li aspetta nessuno
       const prepara = (L) => this.iphone ? this.iphone.prepara(L, this.c, mondo.scena) : this.r.compileAsync({ traverse: (f) => L.forEach(f), traverseVisible() {} }, this.c, mondo.scena); if (!this.macchina.telefono) mondo.persone.leggera(); prepara([...mondo.persone.provino]).then(() => mondo.persone.provaSci()).then(prepara).then(() => { this.gentePronta = performance.now(); return respiro(3000) }).then(() => mondo.persone.intera(prepara)).catch((e) => console.warn('[programmi]', e))
     }

@@ -1,0 +1,120 @@
+// Il viso di Bomba, chi gioca: una testa come quelle dei dodici (testa-nuova.js) sul corpo dello sciatore, con i suoi tratti, la sua barba, i suoi capelli e uno scaldacollo di maglia vera.
+//   const B = await VisoBomba.nasce(tu, { prepara }) · tu.applica() lo muove da sé (segui) · tu.viso (viso-mio.js) e BombaParla gli danno le espressioni
+// Se qualcosa non si scarica resta la testa di prima. Forma, pelle e capelli si rifanno con strumenti/volti-nuovi (bomba.json, pelle_bomba.py).
+import * as THREE from 'three'
+import * as K from './persone-corpo.js'
+import { Posa } from './persone-ossa.js'
+import { TestaNuova, mosseDa } from './testa-nuova.js'
+import { TRATTI } from './tratti-dodici.js'
+import { MODELLI } from './barbe-forme.js'
+import { numeri as diPelle } from './pelle-dodici.js'
+import { insanguinabile, nuoveFerite } from './ferite.js'
+import { calzaSciatore } from './mascherine.js'
+import { MOSSE } from './volti.js'
+
+// Romagnolo sui trentacinque: naso con la gobba e un po' storto, zigomi alti, mandibola decisa. Baffi pieni su una barba di quattro giorni: nessuno dei dodici li porta insieme.
+TRATTI.bomba = { tempie: .4, zigomi: 1.4, mandibola: 1.2, mento: [.6, 1.0, .8], naso: { lungo: .6, gobba: 1.6, punta: .4 }, storto: 1.2, guance: -1.4, labbra: [.4, .4], arcata: 1.0, occhi: [0, .2], collo: .5 }
+MODELLI.bomba ??= { nome: 'baffi pieni e barba di quattro giorni', peli: 7200, lungo: { baffo: 8.5, mento: 3.6, guancia: 2.5, basetta: 3.2, collo: 2.2 }, folta: { baffo: 1, mosca: 1, mento: .95, guancia: .58, basetta: .85, collo: .5 }, sfuma: 17, alta: -1, giu: 17, ombra: .42, alza: .40, onda: .05, ciocche: .85, chiazze: .28, spesso: .92, nodi: 3 }
+const PELO = { barba: 'bomba', seme: 9, grigi: .03, cigli: { spesso: 1.1, folte: 1.0, lunghe: 9, disordine: .55, arco: .5, chiare: 1.6 } }
+const PELLE = { freddo: .7, orecchie: .85, pori: 1.1, macchie: .9, lentiggini: .2, lucido: .5 }
+
+const lim = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), S = (a, b, x) => { const t = lim((x - a) / (b - a)); return t * t * (3 - 2 * t) }
+const V = () => new THREE.Vector3(), M = new THREE.Matrix4(), N4 = new THREE.Matrix4(), T = [0, 0, 0, 1], Vq = V(), Vc = V(), respiro = () => new Promise((k) => setTimeout(k, 0))
+const OSSA = ['Pelvis', 'Spine', 'Spine1', 'Spine2', 'Neck', 'Head', 'L_Clavicle', 'R_Clavicle']
+
+export class VisoBomba {
+  /** prepara(gruppo): chi disegna costruisce qui i programmi, prima che la testa si veda. */
+  static async nasce(tu, { prepara = null } = {}) {
+    try {
+      await tu.pronto; if (!tu.atleta) return null
+      const [N] = await Promise.all([TestaNuova.nasce('bomba', { pelo: PELO }), K.caricaCorpi()]); await respiro()
+      const o = new VisoBomba(tu, N); o.scaldacollo(); await respiro(); o.sciolti = o.capelli.map((m) => m.geometry.attributes.position); N.sveglia(); await prepara?.(o.gruppo); o.mostra(); return o
+    } catch (e) { console.warn('[viso di Bomba]', e); return null }
+  }
+  constructor(tu, N) {
+    this.tu = tu; this.N = N; this.A = tu.atleta; const g = this.gruppo = new THREE.Group(); g.name = 'viso-bomba'; g.rotation.y = Math.PI; g.add(N.gruppo)
+    this.P = new Posa({}, this.A.scala); this.ordine = null; this.guidato = 0; this.pesi = {}; this.W = new Float32Array(9); this.batte = { da: 0, poi: 2.4 }
+    this.teste = []; this.teste.nuova = N; this.teste.bomba = this // come le teste di volti.js: bocca-parla.js la riconosce
+    const p = N.materiali.pelle, prima = p.onBeforeCompile, U = this.uPelle = diPelle(PELLE), F = nuoveFerite(), chiave = p.customProgramCacheKey.bind(p); p.userData.sangue = F; p.userData.viso = true
+    p.onBeforeCompile = (s, r) => { prima.call(p, s, r); s.uniforms.uPelle = U.uPelle; s.uniforms.uPelle2 = U.uPelle2; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vBomba;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvBomba=position;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vBomba;'); insanguinabile(s, F, 'vBomba') }
+    p.customProgramCacheKey = () => chiave() + '-bomba'
+  }
+  get capelli() { return this.N.maglie.filter((m) => m.name === 'capelli') }
+  /** Al posto della testa di prima. */
+  mostra() {
+    const { tu, A } = this; A.gruppo.traverse((o) => { if (o.isSkinnedMesh && (o.material.name === 'testa' || o.material.name === 'corpo')) { o.visible = false; if (o.material.userData.viso) o.material.userData.viso = false } })
+    for (const m of tu.viso?.teste ?? []) m.visible = false; if (tu.viso) { tu.viso.teste = null; tu.viso.A = null }
+    tu.testaGiu = this.N.giu; A.gruppo.add(this.gruppo); tu.testaMia = this; tu.applica(tu.posa)
+  }
+  // ───────── lo scaldacollo: un tubo di maglia cucito sulla misura di questo collo, tirato su fin sotto il labbro o arrotolato sotto il mento
+  scaldacollo() {
+    const N = this.N, pelle = N.maglie.find((m) => m.name === 'pelle'), G = pelle.geometry.attributes, P = G.position.array, E = G.ext, I = G.skinIndex, W = G.skinWeight, b = N.J.base, AZ = b[2] - .062
+    let by = 0, bw = 0, fz = 0; for (let i = 0; i < E.count; i++) { const k = E.getZ(i); if (k > .5 && P[i * 3 + 2] > b[2]) { by += P[i * 3 + 1] * k; bw += k; fz = Math.max(fz, P[i * 3 + 2]) } } by /= bw || 1; this.labbraP = new THREE.Vector3(0, by, fz)
+    let mento = 9; for (let i = 0; i < P.length; i += 3) if (Math.abs(P[i]) < .012 && P[i + 2] > fz - .030) mento = Math.min(mento, P[i + 1]); this.misure = { bocca: by, avanti: fz, mento, base: b }
+    const NA = 96, y0 = mento - .115, H = .004, NH = 64, R = new Float32Array(NA * NH), pe = new Float32Array(NA * NH * 5), an = (x, z) => ((Math.atan2(x, z - AZ) / 6.28318 + .5) * NA + NA) % NA
+    for (let i = 0; i < E.count; i++) { const y = P[i * 3 + 1], h = Math.floor((y - y0) / H); if (h < 0 || h >= NH) continue; const x = P[i * 3], z = P[i * 3 + 2], a = Math.floor(an(x, z)) % NA, r = Math.hypot(x, z - AZ), k = a * NH + h; if (r > .125) continue; R[k] = Math.max(R[k], r); for (let e = 0; e < 4; e++) { const o = I.getComponent(i, e); if (o < 5) pe[k * 5 + o] += W.getComponent(i, e) } }
+    for (let g = 0; g < 14; g++) { const q = R.slice(), w = pe.slice(); for (let a = 0; a < NA; a++) for (let h = 0; h < NH; h++) { const k = a * NH + h; if (q[k]) continue; const vic = [((a + 1) % NA) * NH + h, ((a + NA - 1) % NA) * NH + h, h ? k - 1 : k, h < NH - 1 ? k + 1 : k]; R[k] = Math.max(...vic.map((v) => q[v])); for (let e = 0; e < 5; e++) pe[k * 5 + e] = vic.reduce((t, v) => t + w[v * 5 + e], 0) } }
+    for (let k = 0; k < NA * NH; k++) { let t = 0; for (let e = 0; e < 5; e++) t += pe[k * 5 + e]; if (t) for (let e = 0; e < 5; e++) pe[k * 5 + e] /= t; else pe[k * 5 + 1] = 1 }
+    const liscia = (A, n, giri) => { for (let g = 0; g < giri; g++) { const q = A.slice(); for (let a = 0; a < NA; a++) for (let h = 0; h < NH; h++) for (let e = 0; e < n; e++) A[(a * NH + h) * n + e] = (q[((a + 1) % NA * NH + h) * n + e] + q[((a + NA - 1) % NA * NH + h) * n + e] + 2 * q[(a * NH + h) * n + e] + q[(a * NH + Math.max(0, h - 1)) * n + e] + q[(a * NH + Math.min(NH - 1, h + 1)) * n + e]) / 6 } }
+    const mano = (A, n, a, y, e = 0) => { const u = a - .5 + NA, v = lim((y - y0) / H - .5, 0, NH - 1.001), i = Math.floor(u), j = Math.floor(v), s = u - i, t = v - j, f = (p, q) => A[(p % NA * NH + q) * n + e]; return (f(i, j) * (1 - s) + f(i + 1, j) * s) * (1 - t) + (f(i, j + 1) * (1 - s) + f(i + 1, j + 1) * s) * t }
+    // la stoffa tesa: dal mento scende dritta sul collo, non entra nelle fossette
+    const teso = R.slice(); for (let g = 0; g < 3; g++) { const q = teso.slice(); for (let a = 0; a < NA; a++) for (let h = 0; h < NH; h++) for (const d of [-2, -1, 1, 2]) teso[a * NH + h] = Math.max(teso[a * NH + h], q[((a + d + NA) % NA) * NH + h] - .0016 * Math.abs(d)) } for (let a = 0; a < NA; a++) for (let h = NH - 2; h >= 0; h--) teso[a * NH + h] = Math.max(teso[a * NH + h], teso[a * NH + h + 1] - H * .85); liscia(teso, 1, 5); liscia(R, 1, 4); liscia(pe, 5, 6)
+    const nu = 192, nv = 30, v = (nu + 1) * nv, su = new Float32Array(v * 3), giu = new Float32Array(v * 3), uv = new Float32Array(v * 2), si = new Uint8Array(v * 4), sw = new Float32Array(v * 4), testa = new Float32Array(v)
+    for (let i = 0; i <= nu; i++) { const a = (i % nu) / nu * NA, ang = (a / NA - .5) * 6.28318, d = S(-.55, .75, Math.cos(ang)), altoSu = (by - .0135) * d + (mento + .052) * (1 - d), altoGiu = (mento - .020) * d + (mento + .018) * (1 - d), basso = mento - .100
+      for (let k = 0; k < nv; k++) { const o = i * nv + k, t = k / (nv - 1), orlo = S(.90, 1, t), metti = (A, y, r) => { A[o * 3] = Math.sin(ang) * r; A[o * 3 + 1] = y; A[o * 3 + 2] = AZ + Math.cos(ang) * r }
+        const yS = basso + (altoSu - basso) * t, piega = Math.sin(t * 11 + Math.sin(ang * 2 + 1) * 1.3) * Math.exp(-(((t - .38) / .26) ** 2)) * .0028; metti(su, yS, mano(teso, 1, a, yS) + .0040 + piega + .0014 * Math.sin(3.1416 * orlo) - .0022 * S(.985, 1, t))
+        // arrotolato: la stessa stoffa in meno altezza fa tre pieghe morbide
+        const yG = basso + (altoGiu - basso) * t, onda = (.5 + .5 * Math.sin(t * 15.5 + 1.1 * Math.sin(ang + .6) + .5 * Math.sin(ang * 3))) * S(.05, .3, t) * (1 - .35 * orlo), lento = .0035 + .0060 * onda + .0040 * S(.3, .9, t) * (.6 + .4 * d); metti(giu, yG, mano(R, 1, a, yG) + lento - .0024 * S(.985, 1, t))
+        uv[o * 2] = i / nu; uv[o * 2 + 1] = t; testa[o] = S(.30, .85, t); const yP = Math.min(yG, mento - .012), w = [0, 1, 2, 3, 4].map((e) => mano(pe, 5, a, yP, e)), q = [0, 1, 2, 3, 4].sort((x, y) => w[y] - w[x]).slice(0, 4), s = q.reduce((x, e) => x + w[e], 0) || 1; q.forEach((e, j) => { si[o * 4 + j] = e; sw[o * 4 + j] = w[e] / s }) } }
+    const ind = []; for (let i = 0; i < nu; i++) for (let k = 0; k + 1 < nv; k++) { const a = i * nv + k, c = a + nv; ind.push(a, c, a + 1, a + 1, c, c + 1) }
+    const norme = (A) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(A, 3)); g.setIndex(ind); g.computeVertexNormals(); const n = g.attributes.normal; for (let k = 0; k < nv; k++) { const a = k, c = nu * nv + k, x = n.getX(a) + n.getX(c), y = n.getY(a) + n.getY(c), z = n.getZ(a) + n.getZ(c), l = Math.hypot(x, y, z) || 1; n.setXYZ(a, x / l, y / l, z / l); n.setXYZ(c, x / l, y / l, z / l) } return n }
+    const g = new THREE.BufferGeometry(), at = (n, A, q) => g.setAttribute(n, new THREE.BufferAttribute(A, q)); at('position', su, 3); g.setAttribute('normal', norme(su)); at('giuP', giu, 3); g.setAttribute('giuN', norme(giu)); at('uv', uv, 2); at('testa', testa, 1); at('skinIndex', si, 4); at('skinWeight', sw, 4); g.setIndex(ind)
+    const mat = this.mCollo = new THREE.MeshStandardMaterial({ roughness: .93, side: THREE.DoubleSide }), C = this.A.tinteCollo, UN = { uGiu: this.A.sciarpaGiu, cS: C.cS, cL: C.cL }; mat.name = 'scaldacollo'
+    const mosso = (s) => { Object.assign(s.uniforms, UN); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 giuP,giuN; attribute float testa; uniform float uGiu; varying vec2 vMaglia;')
+      .replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nobjectNormal=normalize(mix(normal,giuN,uGiu));').replace('#include <begin_vertex>', '#include <begin_vertex>\nvMaglia=uv; transformed=mix(position,giuP,uGiu);')
+      .replace('#include <skinning_vertex>', `#include <skinning_vertex>
+  #ifdef USE_SKINNING
+    { vec4 h_=getBoneMatrix(2.)*vec4(mix(position,giuP,uGiu),1.); transformed=mix(transformed,h_.xyz,testa*(1.-uGiu)); } // tirato su, l'orlo segue il mento
+  #endif`) }
+    mat.onBeforeCompile = (s) => { mosso(s); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 cS,cL; varying vec2 vMaglia;')
+      .replace('#include <map_fragment>', `#include <map_fragment>
+  float cu=vMaglia.x*132., lon=fwidth(cu), costa=.5+.5*cos(cu*6.28318), vic=1.-smoothstep(.25,.7,lon), punto=.5+.5*cos(vMaglia.y*330.+3.14159*step(.5,fract(cu)));
+  diffuseColor.rgb=cS*1.25*mix(1.,(.55+.55*costa)*(.90+.16*punto),vic*.85); diffuseColor.rgb=mix(diffuseColor.rgb,cL*.85,smoothstep(.905,.915,vMaglia.y)*(1.-smoothstep(.935,.945,vMaglia.y))*.8);`)
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+  { vec3 px=dFdx(-vViewPosition),py=dFdy(-vViewPosition); float hh=.0011*(costa+.25*punto)*vic; vec3 r1=cross(py,normal),r2=cross(normal,px); float D=dot(px,r1)*faceDirection; vec3 nD=abs(D)*normal-sign(D)*(dFdx(hh)*r1+dFdy(hh)*r2); if(dot(nD,nD)>1e-24) normal=normalize(nD); }`) }
+    mat.customProgramCacheKey = () => 'scaldacollo-bomba'; const om = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }); om.onBeforeCompile = mosso; om.customProgramCacheKey = () => 'scaldacollo-bomba-ombra'
+    const m = this.collo = new THREE.SkinnedMesh(g, mat); m.name = 'scaldacollo'; m.customDepthMaterial = om; m.castShadow = m.receiveShadow = true; m.frustumCulled = false; m.userData.finito = true; m.bind(N.scheletro, new THREE.Matrix4()); this.gruppo.add(m)
+    m.onBeforeRender = (r, s, c) => { if (c.isPerspectiveCamera) this.lontano = m.getWorldPosition(Vq).distanceTo(Vc.setFromMatrixPosition(c.matrixWorld)) * Math.tan(c.fov * Math.PI / 360) / .268 }
+    // sotto lo scaldacollo abbassato la pelle non si vede mai: quei triangoli si tolgono, così niente buca la giacca
+    const via = mento - .060; pelle.userData.idx = pelle.userData.idx.map((q) => { if (!q) return q; const a = q.array, r = []; for (let i = 0; i < a.length; i += 3) if (P[a[i] * 3 + 1] > via || P[a[i + 1] * 3 + 1] > via || P[a[i + 2] * 3 + 1] > via) r.push(a[i], a[i + 1], a[i + 2]); return new THREE.BufferAttribute(new a.constructor(r), 1) }); const l = N.L; N.L = -1; N.livello(Math.max(0, l))
+  }
+  // ───────── quello che ha in testa
+  /** Casco, berretto o cappuccio cambiati: i capelli tornano sciolti e si schiacciano di nuovo sotto quello che c'è. */
+  copre(adesso = false) {
+    const { tu, N } = this, chiave = `${tu.chiaveTesta}|${tu.cappello?.userData.id ?? ''}|${tu.capo?.[0]?.uuid}`; if (chiave === this.chiave && !adesso) return; this.chiave = chiave
+    const cose = [tu.capo?.[0], tu.cappello].filter(Boolean), p = V(), punti = [], G = new THREE.Matrix4(); tu.gruppo.updateWorldMatrix(true, true); G.copy(N.gruppo.matrixWorld).multiply(N.ossa[2].matrix).invert()
+    const giro = (o) => { if (o.isLOD) return giro(o.levels[0].object); if (o.isMesh) { const A = o.geometry.attributes.position; for (let i = 0; i < A.count; i++) { p.fromBufferAttribute(A, i).applyMatrix4(o.matrixWorld).applyMatrix4(G); punti.push(p.x, p.y, p.z) } } for (const c of o.children) giro(c) }
+    const L = this.capelli; L.forEach((m, i) => m.geometry.setAttribute('position', this.sciolti[i])); for (const o of cose) { o.scale.setScalar(o.userData.mia ??= o.scale.x); o.updateMatrixWorld(true); giro(o) }
+    if (punti.length) { L.forEach((m, i) => m.geometry.setAttribute('position', this.sciolti[i].clone())); const k = N.calza(punti); N.sciolti = null; for (const o of cose) o.scale.setScalar(o.userData.mia * k); this.largo = k; this.stretti = L.map((m) => m.geometry.attributes.position) } else this.stretti = null
+    calzaSciatore(tu, N.maglie.find((m) => m.name === 'pelle')); this.coperti = null; this.scambia()
+  }
+  /** Casco volato o tolto: si vedono i capelli veri; di nuovo in testa, quelli schiacciati. */
+  scambia() { const tu = this.tu, su = !!this.stretti && (tu.capo?.[0]?.visible !== false || !!tu.cappello?.visible); if (su === this.coperti) return; this.coperti = su; this.capelli.forEach((m, i) => m.geometry.setAttribute('position', (su ? this.stretti : this.sciolti)[i])) }
+  // ───────── a ogni quadro, in fondo a Sciatore.applica
+  segui(tu) {
+    const { A, P, N } = this, I = K.INDICE, W = A.W, q = P.q; if (!W?.Head) return; this.ordine ??= K.ORDINE.filter((i) => OSSA.some((n) => I[n] === i)); const R = this.R ??= {}
+    for (const i of this.ordine) R[i] = null; for (const n of OSSA) { const d = W[n]?.D; if (d) R[I[n]] = [-d.x, d.y, -d.z, d.w] } // lo sciatore guarda verso −z, la gente verso +z
+    for (const i of this.ordine) { const e = K.PADRE[i], b = e < 0 ? null : R[e], d = R[i] ??= b ?? T; if (!b) { q.set(d, i * 4); continue } const [x, y, z, w] = d, a = -b[0], c = -b[1], g = -b[2], f = b[3]; q[i * 4] = f * x + a * w + c * z - g * y; q[i * 4 + 1] = f * y - a * z + c * w + g * x; q[i * 4 + 2] = f * z + a * y - c * x + g * w; q[i * 4 + 3] = f * w - a * x - c * y - g * z }
+    const k = P.scala, h = I.Pelvis * 3; P.bx = -A.W0.x / k - P.r[h]; P.by = A.W0.y / k - P.r[h + 1]; P.bz = -A.W0.z / k - P.r[h + 2]; P.avanti(0, this.ordine)
+    N.segui(P, K); if (tu.testaMia !== this) return; this.copre(); this.scambia(); const testa = A.taglio.value < 2 && tu.testa.visible; if (this.gruppo.visible !== testa) this.gruppo.visible = testa // da dentro gli occhi la testa non si vede
+    const l = N.L, d = this.lontano ?? 1; N.livello(d < (l === 0 ? 2.6 : 2.3) ? 0 : d < (l === 2 ? 7 : 8) ? 1 : 2); const ora = performance.now() / 1000; if (ora - this.guidato > .2) this.riposo(ora)
+  }
+  /** Le espressioni di viso-mio.js: nove numeri (MOSSE). */
+  mostraViso(v) { this.dice(v); this.N.viso(mosseDa(MOSSE, v, null, null, null, this.pesi)) }
+  /** Parla (bocca-parla.js): da qui vengono solo gli occhi. */
+  dice(v) { this.guidato = performance.now() / 1000; this.N.guarda(v[MOSSE.guardaX] * 26, v[MOSSE.guardaY] * 20) }
+  /** Nessuno gli dice che faccia fare: batte le palpebre e guarda in giro appena. */
+  riposo(t) { const B = this.batte, W = this.W.fill(0); if (t > B.da + B.poi) { B.da = t; B.poi = 2.6 + 2.6 * Math.abs(Math.sin(t * 12.9898)) } const u = t - B.da; W[MOSSE.palpebre] = u < .07 ? S(0, .07, u) : 1 - S(.09, .22, u); W[MOSSE.sorriso] = .06; this.N.guarda(2.2 * Math.sin(t * .7) + 1.2 * Math.sin(t * 1.9), Math.sin(t * .9)); this.N.viso(mosseDa(MOSSE, W, null, null, null, this.pesi)) }
+  /** Dove sono le labbra, nello spazio dello sciatore. */
+  labbra(v) { const N = this.N; N.gruppo.updateWorldMatrix(true, false); M.copy(N.gruppo.matrixWorld).multiply(N.ossa[2].matrix).premultiply(N4.copy(this.tu.gruppo.matrixWorld).invert()); return v.copy(this.labbraP).applyMatrix4(M) }
+}
