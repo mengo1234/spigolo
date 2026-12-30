@@ -118,7 +118,9 @@ for(const [tipo,seme,u,v,fa2] of [['bambina',10124,-.45,1,'mangia'],['sciatrice'
     for(let j=0;j<g.index.count;j+=3){
       const abc=[0,1,2].map(k=>g.index.getX(j+k))
       const n=normale(prima,...abc)
-      if(n.lengthSq()>1e-14 && n.dot(normale(dopo,...abc))<=0)invertite++
+      const lungo=Math.max(...[0,1,2].map(k=>prima[abc[k]].distanceTo(prima[abc[(k+1)%3]])))
+      // Le schegge alte meno di 0,2 mm non contano: a girarle basta un niente e non si vedono.
+      if(n.length()>2e-4*lungo && n.dot(normale(dopo,...abc))<=0)invertite++
     }
     const minimo=v=>Math.min(...v.map(q=>q.y))-.472
     const facce=seme===10141?pelli[0]:seme===10192?pelli[1]:seme===10158?pelli[2]:null

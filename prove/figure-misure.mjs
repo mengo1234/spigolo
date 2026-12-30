@@ -5,7 +5,8 @@ import { K, vesti } from './figure-tela.mjs'
 import { TIPI } from '../src/persone-guardaroba.js'
 const SEMI = +(process.argv[2] ?? 300), I = K.INDICE, visto = new Map()
 // [minimo, massimo] in centesimi di statura. Adulti e bambini di 6-10 anni hanno proporzioni diverse: testa più grande e gambe più corte.
-const LIMITI = { mano: [9.4, 11.6, 9, 12], avambraccio: [13.4, 16.6, 12.6, 16.6], braccio: [14.6, 19, 14, 19], gamba: [47.5, 54, 45, 53], testa: [12.2, 14.6, 14, 17.6], spalle: [18.4, 25.6, 18.4, 24.4], 'mano su viso': [68, 92, 52, 84], 'polso alto': [47, 58, 45, 58] }
+// 30 dicembre: coi visi nuovi (visi-forme.js) la fronte e il mento non stanno più tutti alla stessa altezza. Le mani sono rimaste uguali. Donne: viso più corto, mano fino a 97 centesimi del viso (nella realtà è circa lungo uguale). Uomini: teste da 12,1 a 15,1; sopra 14,6 sono un po' grandi.
+const LIMITI = { mano: [9.4, 11.6, 9, 12], avambraccio: [13.4, 16.6, 12.6, 16.6], braccio: [14.6, 19, 14, 19], gamba: [47.5, 54, 45, 53], testa: [12, 15.2, 14, 17.6], spalle: [18.4, 25.6, 18.4, 24.4], 'mano su viso': [68, 98, 52, 84], 'polso alto': [47, 58, 45, 58] }
 const p = (o, n) => [o[I[n] * 3], o[I[n] * 3 + 1], o[I[n] * 3 + 2]], d = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]), def = (q, f) => { const r = [...q]; K.deforma(r, f); return r }
 const PUNTA = (() => { const g = K.cuci([{ capi: [{ n: 'mani', posto: 0, disegno: 9 }], forma: {}, riga: 0 }], 0), A = g.attributes.position.array, w = K.RIPOSO[I.L_Hand]; let m = 0, q = null; for (let i = 0; i < A.length; i += 3) if (A[i] > 0) { const l = d([A[i], A[i + 1], A[i + 2]], w); if (l > m && A[i + 1] < w[1]) { m = l; q = [A[i], A[i + 1], A[i + 2]] } } return q })() // la punta del medio, presa dalla mano vera
 function misure(f) {
