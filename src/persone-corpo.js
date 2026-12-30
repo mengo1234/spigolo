@@ -246,8 +246,10 @@ export function* cuciPiano(persone, livello) {
 }
 /** Quanti punti ha un capo a un livello. */
 export const quanti = (c, l) => ((c.da ?? 0) > l ? 0 : prendi1(c, l).n)
+/** Normalizzati solo per la scheda (vedi interi()): chi li legge da qui trova sempre il numero intero. */
+class Interi extends THREE.BufferAttribute { constructor(a, n) { super(a, n, true) } getComponent(i, k) { return this.array[i * this.itemSize + k] } getX(i) { return this.getComponent(i, 0) } getY(i) { return this.getComponent(i, 1) } getZ(i) { return this.getComponent(i, 2) } getW(i) { return this.getComponent(i, 3) } }
 export function maglia({ pos, nor, chi, uv, oss, pes, idx, fasce }) {
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 4, true)); g.setAttribute('chi', new THREE.BufferAttribute(chi, 4, true)); /* normalizzati, come tutto il resto: vedi interi() */ g.setAttribute('uvp', new THREE.BufferAttribute(uv, 2, true)); g.setAttribute('ossa4', new THREE.BufferAttribute(oss, 4, true)); g.setAttribute('pesi4', new THREE.BufferAttribute(pes, 4, true)); g.setIndex(new THREE.BufferAttribute(idx, 1)); return conFasce(g, fasce)
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 4, true)); g.setAttribute('chi', new Interi(chi, 4)); /* normalizzati, come tutto il resto: vedi interi() */ g.setAttribute('uvp', new THREE.BufferAttribute(uv, 2, true)); g.setAttribute('ossa4', new Interi(oss, 4)); g.setAttribute('pesi4', new THREE.BufferAttribute(pes, 4, true)); g.setIndex(new THREE.BufferAttribute(idx, 1)); return conFasce(g, fasce)
 }
 export const triangoli = (capi, livello) => capi.reduce((s, c) => (c.da ?? 0) > livello ? s : s + prendi1(c, livello).m / 3, 0)
 
