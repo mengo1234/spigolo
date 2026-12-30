@@ -4,11 +4,11 @@ import puppeteer from 'puppeteer-core'
 import { mkdirSync, writeFileSync } from 'node:fs'
 const E = process.env, [cartella = 'atterraggi', ...voglio] = process.argv.slice(2), dir = E.CARTELLA || `prove/uscite/${cartella}`; mkdirSync(dir, { recursive: true })
 const t0 = Date.now(), ora = (q) => console.log(`${((Date.now() - t0) / 1000).toFixed(0)} s`, q)
-const b = await puppeteer.launch({ executablePath: E.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 600000, args: ['--enable-gpu', `--use-angle=${E.ANGOLO ?? 'd3d11'}`, '--ignore-gpu-blocklist'] })
+const b = await puppeteer.launch({ executablePath: E.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 1200000, args: ['--enable-gpu', `--use-angle=${E.ANGOLO ?? 'd3d11'}`, '--ignore-gpu-blocklist'] })
 try {
   const p = await b.newPage(); await p.setViewport({ width: +(E.W ?? 720), height: +(E.H ?? 540) }); let n = 0
   p.on('pageerror', (e) => { if (n++ < 6) console.log('ERR', e.stack?.split('\n').slice(0, 5).join(' | ')) }); p.on('console', (m) => { if (['error', 'warn'].includes(m.type()) && n++ < 40 && !/pointer|AudioContext|GPU stall|Failed to load/.test(m.text())) console.log(m.type(), m.text().slice(0, 900)) })
-  p.setDefaultTimeout(240000); p.setDefaultNavigationTimeout(240000)
+  p.setDefaultTimeout(+(E.ATTESA ?? 240) * 1000); p.setDefaultNavigationTimeout(+(E.ATTESA ?? 240) * 1000)
   await p.evaluateOnNewDocument(() => { // l'orologio lo tiene la prova
     let avanti = 0; const raf = window.requestAnimationFrame.bind(window), ora = performance.now.bind(performance); performance.now = () => (window.__fermo ? window.__qui : ora()) + avanti
     window.requestAnimationFrame = (f) => { if (f.name === 'ciclo') { window.__giro = f; if (window.__fermo) return 0 } return raf((t) => f(window.__fermo ? performance.now() : t + avanti)) }

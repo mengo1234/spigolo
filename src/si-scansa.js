@@ -8,6 +8,7 @@ const puo = (p) => SCANSA.attivo && !p.rif.bambino && !!p.d.assente && !p.corpo.
 /** Quanto prima se ne accorge ognuno: chi è vecchio o distratto tardi, chi è prudente presto. */
 const anticipo = (A, p) => 1.05 + 0.9 * A.tratti(p).prudenza - 0.3 * caso(p.seme * 1.9)
 const conta = (A, p, M, c) => !!M && (M.tipo === 'arma' ? Math.hypot(M.x - c.x, M.z - c.z) < SCANSA.arma : M.tipo !== 'sparo' && M.tipo !== 'rissa' && M.tipo !== 'inseguimento' && M.t < anticipo(A, p))
+export const inCorso = (p) => FA.has(p)
 export const desta = (P, p, A, tu) => FA.has(p) || puo(p) && conta(A, p, minaccia(P, p, tu), p.corpo)
 /** Dove andare: di lato alla strada di chi arriva, dalla parte dove già si è; se è chiuso dall'altra, se no all'indietro. */
 function dove(P, p, A, M) {
