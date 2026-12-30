@@ -132,4 +132,4 @@ try {
   }
   for (const n of parti) { if (!POSTI[n]) { errore('non conosco la parte ' + n); continue } const r = await p.evaluate(POSTI[n]).catch((e) => { errore(`${n}: ${e.message.slice(0, 400)}`); return [{ categoria: n, manca: true, errore: e.message.slice(0, 200) }] }); for (const q of r) { console.log(ora(), n, JSON.stringify(q).slice(0, 900)); tutto.categorie.push({ posto: n, ...q }) } await p.evaluate(() => { T.fermi = false; T.sempre = null }); scrivi() }
 } catch (e) { errore(e.stack ?? e) } finally { await b.close().catch(() => {}); await vite?.close() }
-scrivi(); const mancano = tutto.categorie.filter((q) => q.manca).map((q) => q.categoria); console.log('mancano:', mancano.join(', ') || 'nessuna', '· errori', errori.size); process.exit(male)
+scrivi(); const mancano = tutto.categorie.filter((q) => q.manca).map((q) => q.categoria); console.log('mancano:', mancano.join(', ') || 'nessuna', '· errori', errori.size); process.exit(male || mancano.length || !tutto.categorie.length ? 1 : 0) // niente trovato = rossa
