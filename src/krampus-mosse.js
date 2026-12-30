@@ -7,6 +7,7 @@ import { AZIONI, B, liscio, ridi, vaga, vivo } from './movimenti.js'
 import { INDICE } from './persone-corpo.js'
 import { Reazione } from './reazione.js'
 import { protetto } from './armi.js'
+import { GESTI_ARMI, inGuardia, matrice } from './krampus-impugna.js'
 
 const { sin, cos, abs, PI, hypot, exp, min, max } = Math, GRADI = 180 / PI
 const lerp = (a, b, k) => a + (b - a) * k, stringi = (x, a, b) => max(a, min(b, x)), gira = (a) => Math.atan2(sin(a), cos(a))
@@ -37,7 +38,7 @@ export const GESTI = {
   /** Si pianta, i campanacci tacciono, prima arriva la testa e poi le spalle. Non dondola: è quello che mette a disagio. */
   fissa: { dura: 1e9, cattiva: true, segue(K) { K.zitte = 1; K.voltaVerso(K.tu, .55) }, posa(K, c, u, k, m) {
     const T = c.T, piega = K.seme % 2 ? 1 : -1; piu(c, k, { sx: 3, ginocchia: .02, spL: -3, spR: -3 }); T[B.bx] *= 1 - .8 * k; T[B.sz] *= 1 - .8 * k; T[B.largo] += .05 * k
-    for (const i of [0, 1]) arto(c, i, k, [.33, .93, .07], [-.05, -1, .25], [-1, 0, -.1], .55, [.75, -.35, -.75])
+    for (const i of [0, 1]) arto(c, i, k * liscio(0, .55, u), [.33, .93, .07], [-.05, -1, .25], [-1, 0, -.1], .55, [.75, -.35, -.75])
     K.occhiSu(K.tu, k); piu(c, k, { tx: 7, tz: piega * 13 * liscio(1.6, 3.4, u) * (1 - liscio(5, 7, u)) }); verso(c, k, { broncio: .9, sorriso: 0, bocca: 0 }); T[B.occhi] *= 1 - k } },
   /** Ti viene incontro senza fretta, testa bassa e mani aperte. Si ferma a un passo. */
   avanza: { dura: 1e9, cattiva: true, segue(K, dt, u, m) { K.versoTu(m.fermo ?? 1.05, m.v ?? .95, m.lato ?? 0) }, posa(K, c, u, k, m) {
@@ -50,12 +51,20 @@ export const GESTI = {
     piu(c, carica, { bz: -.085, sx: -11, tx: 6, ginocchia: .06, by: -.01 }); piu(c, via, { bz: .05, brx: 3, sx: 9, tx: -9, ginocchia: .05 }); K.peso(carica * .8)
     for (const i of [0, 1]) { arto(c, i, carica, [.21, 1.28, .13], [-.1, .8, .55], [-.1, -.3, 1], .12, [.9, -.55, -.7]); arto(c, i, via, [.12 + (i ? -1 : 1) * p.x * .6, 1.33, z], [-.12, .88, .45], [0, -.25, 1], .06, [.8, -.6, -.2], .8); arto(c, i, dopo, [.44, 1.12, .20], [.5, -.05, .85], [-.1, 1, .25], .2, [.6, -.9, -.4]) }
     piu(c, dopo, { spL: 8, spR: 8, tx: -7, sx: -5 }); K.occhiSu(K.tu, k * .9); verso(c, k, { broncio: 1 - dopo * .7, sorriso: dopo * .7, bocca: .5 * via + .35 * dopo }) } },
-  /** La testata che si ferma a un palmo, e poi la risata. */
-  testata: { dura: 3.3, serve: .78, cattiva: true, segue(K, dt, u, m) { if (u < .8) K.voltaVerso(K.tu, .95); if (u > .46 && !m.dato) { m.dato = true; K.esce('testata', { ...K.direzione(), forza: 0 }) } }, posa(K, c, u, k, m) {
-    const carica = gobba(0, .29, .31, .40, u) * k, spazio = stringi((K.lontano() - .58) / .26, 0, 1), via = gobba(.31, .43, .74, 1.15, u) * k * spazio, ride = gobba(.95, 1.35, 2.7, 3.3, u) * k
-    piu(c, carica, { sx: -15, tx: -17, bz: -.07, ginocchia: .05 }); piu(c, via, { sx: 30, brx: 10, tx: 8, bz: .06, ginocchia: .06 }); K.peso(carica * .6)
-    for (const i of [0, 1]) { arto(c, i, carica, [.36, 1.02, -.08], [.1, -.7, .5], [-1, 0, 0], .7, [.7, -.2, -.9]); arto(c, i, via, [.40, .98, -.16], [.2, -.8, -.3], [-1, 0, 0], .8, [.6, .1, -1]) }
-    if (u < 1.2) K.occhiSu(K.tu, k * .8); verso(c, k, { broncio: 1 - ride, stupore: via * .5, sorriso: ride }); if (ride > .02) K.risata(ride) } },
+  /** La testata: ti prende per il bavero, si inarca, fa un passo e la fronte arriva davvero, alta quanto serve. Poi rimbalza, si scrolla e ride. */
+  testata: { dura: 3.5, serve: .80, cattiva: true, varia: true, segue(K, dt, u, m) {
+    if (u < .9) K.voltaVerso(K.tu, .95); const l = K.lontano(); K.impulso(stringi((l - .47) * 7, 0, 1.5) * gobba(.20, .34, .80, .94, u) * (m.dato ? 0 : 1)); if (u > .40 && !m.dato) { const t = K.testa(QUI), h = K.h2 ??= {}; K.c.posa.punto(h, 'Head', 0, .1, 0); const d = m.d = hypot(h.x - t.x, h.y - t.y, h.z - t.z); m.min = min(m.min ?? 9, d)
+      if (d < .235) { m.dato = u; const q = K.direzione(), f = m.amp ?? 1; K.urto(-q.x, -q.z, .30); K.esce('testata', { ...q, forza: f }); K.altro?.incassa(q, f, K) } else if (u > 1.04) { m.dato = u; m.vuoto = true; K.esce('manca', {}) } }
+  }, posa(K, c, u, k, m) {
+    const da = m.dato || 9, carica = gobba(0, .30, .36, .50, u) * k, via = liscio(.38, .54, u) * (1 - liscio(da + .04, da + .34, u)) * k, tiene = gobba(.05, .28, da + .05, da + .35, u) * k, dopo = m.vuoto ? 0 : gobba(da + .10, da + .40, da + .55, da + .95, u) * k, ride = gobba(da + .75, da + 1.1, 2.9, 3.5, u) * k, t = K.testa(QUI), alto = (t.y - c.y) / c.k - 1.56, p = c.locale(QUA, ...K.xyz(K.petto(QUI)))
+    piu(c, carica, { sx: -17, tx: -20, bz: -.08, ginocchia: .06, spL: 6, spR: 6 }); piu(c, via, { sx: stringi(23 - 60 * alto, 8, 44), brx: 9, tx: stringi(15 - 70 * alto, -14, 30), bz: .07, ginocchia: .03 + max(0, -alto) * .75 }); K.peso(carica * .7)
+    for (const i of [0, 1]) arto(c, i, tiene, [.15 + (i ? -1 : 1) * p.x * .8, p.y + .03, stringi(p.z - .11, .20, .60)], [-.35, .35, .85], [-.4, -.7, .5], .9, [1, -.55, -.2], .85)
+    piu(c, dopo, { sx: -6, tx: -5, ty: 13 * sin((u - da) * 17), ginocchia: .03 }); if (u < 1.3) K.occhiSu(K.tu, k * .8 * (1 - via)); verso(c, k, { broncio: 1 - ride, sorriso: ride, bocca: .45 * via, stupore: 0 }); if (ride > .02) K.risata(ride) } },
+  /** L'ha presa in faccia: la testa va indietro e si porta dietro le spalle, poi le mani al viso, piegato, e si guarda le dita. */
+  preso: { dura: 3.2, entra: .30, lascia: .85, segue(K, dt, u) { K.zitte = .4 }, posa(K, c, u, k, m) {
+    const f = m.forza ?? 1, via = gobba(-.02, .07, .12, .40, u) * k * f, male = gobba(.04, .88, 1.8, 2.6, u) * k, w = sin(u * 7 + K.seme); piu(c, via, { tx: -26, sx: -15, bz: -.05, spL: 7, spR: 7, ginocchia: .05 }); piu(c, male, { sx: 17 + 2 * w, tx: 17, ginocchia: .07, spL: 7, spR: 7, sz: 3 * w })
+    for (const i of [0, 1]) { const o = c.locale(QUA, ...K.xyz(K.mioViso(QUI))); arto(c, i, i ? male : male * (1 - liscio(1.7, 2.3, u)), [.052 + (i ? -1 : 1) * o.x, o.y - .078 - .025 * i, o.z + .030 + .014 * i], [-.52, .84, .05], [-.2, .1, -1], .30, [.7, -.9, .1], 1) } verso(c, k, { broncio: 1, sorriso: 0, bocca: .35 * via + .25 * male }); c.T[B.occhi] *= 1 - .6 * male
+    const guarda = gobba(1.9, 2.25, 2.6, 3.1, u) * k; arto(c, 1, guarda, [.12, 1.24, .30], [-.5, .7, .4], [-.2, .5, -.8], .3, [.8, -.9, -.1]); piu(c, guarda, { tx: 14 }); K.occhiSu(K.tu, k * liscio(2.6, 3, u) * .8) } },
   /** Ti porta via il berretto: una mano ti tiene a distanza, l'altra passa sopra. La mano segue la testa: se ti scansi manca. */
   berretto: { dura: 4.6, serve: .70, cattiva: true, segue(K, dt, u, m) {
     K.voltaVerso(K.tu, .8); if (K.lontano() > .62) K.impulso(.5 * gobba(.2, .34, .46, .62, u)); if (u > .50 && !m.dato) { const t = K.testa(QUI); t.y += .10; const h = K.mano(1, t); if (h < .17) { m.dato = true; m.preso = u; K.tiene = 'berretto'; K.esce('berretto', { mano: 1 }) } else if (u > .95) { m.dato = true; K.esce('manca', {}); K.smetti() } } if (m.dato && u > 1.2) K.impulso(-.55 * gobba(1.2, 1.5, 1.9, 2.4, u))
@@ -73,23 +82,38 @@ export const GESTI = {
     const va = m.va ?? 9, via = m.fine ?? 9, porge = liscio(.05, .6, u) * liscio(va + .30, va, u) * k, mette = liscio(va + .04, va + .56, u) * liscio(via + .60, via + .12, u) * k, p = c.locale(QUA, ...K.xyz(K.testa(QUI)))
     piu(c, porge, { sx: 6, sy: 8, tz: 4 }); piu(c, mette, { sx: 8, sy: 12, spR: 12, bz: .04 }); arto(c, 1, porge, [.06, 1.10, .50], [-.1, .1, 1], [0, 1, .1], .45, [.6, -1, -.2]); arto(c, 1, mette, [-p.x, p.y + .11 + .07 * gobba(va + .1, va + .3, va + .36, va + .6, u), stringi(p.z - .03, .2, .66)], [0, -.15, 1], [0, -1, -.1], m.dato ? .15 : .8, [.9, -.5, 0], 1)
     K.occhiSu(K.tu, k * .8); verso(c, k, { sorriso: .6 + .3 * mette, broncio: 0 }) } },
+  /** La spinta sulla spalla, tra compari: si butta col peso dietro la mano e l'altro deve fare un passo. */
+  spinta: { dura: 1.6, serve: .72, varia: true, segue(K, dt, u, m) {
+    K.voltaVerso(K.tu, .8); K.impulso(stringi((K.lontano() - .55) * 5, .1, 1) * gobba(.22, .34, .52, .66, u)); if (u > .36 && !m.dato) { const h = K.mano(m.mano ?? 0, K.spallaSua(QUI)); m.min = min(m.min ?? 9, h); if (h < .09 || u > .72) { m.dato = u; if (h < .20) { const d = K.direzione(), f = m.amp ?? 1; K.altro?.urto(d.x, d.z, 1.05 * f); K.esce('spinta', { ...d, forza: f }); K.altro?.reagisce(K, m) } else K.esce('manca', {}) } }
+  }, posa(K, c, u, k, m) {
+    const p = c.locale(QUA, ...K.xyz(K.spallaSua(QUI))), i = m.mano ??= p.x > 0 ? 0 : 1, s = i ? -1 : 1, da = m.dato ?? 9, su = gobba(0, .36, .36, .56, u) * k, via = liscio(.32, .52, u) * (1 - liscio(da + .10, da + .50, u)) * k
+    piu(c, su, { sy: s * 15, sx: -7, bz: -.07, ginocchia: .04 }); piu(c, via, { sy: -s * 17, sx: 11, brx: 4, bz: .07, ginocchia: .04, [i ? 'spR' : 'spL']: 9 }); K.peso(su * .8); arto(c, i, su, [.30, 1.27, .06], [-.2, .65, .7], [0, -.3, 1], .2, [.9, -.4, -.8]); arto(c, i, via, [s * p.x, p.y + .01, stringi(p.z - .07, .22, .64)], [-.1, .75, .55], [0, -.25, 1], .1, [.8, -.7, -.1], 1)
+    K.occhiSu(K.tu, k * .8); const r = liscio(da + .15, da + .5, u) * k; verso(c, k, { sorriso: .5 + .5 * r, broncio: 0 }); K.risata(r * .8) } },
   /** Una pacca sulla schiena che sposta. Vale fra loro. */
-  pacca: { dura: 1.5, serve: .60, segue(K, dt, u, m) { K.voltaVerso(K.tu, .6); if (u > .49 && !m.dato) { m.dato = true; if (K.lontano() < 1.05) { const d = K.direzione(); K.altro?.urto(d.x, d.z, .62); K.esce('pacca', d) } } }, posa(K, c, u, k, m) {
-    const p = c.locale(QUA, ...K.xyz(K.petto(QUI))), i = m.mano ??= p.x > 0 ? 0 : 1, s = i ? -1 : 1, su = gobba(0, .32, .32, .52, u) * k, giu = gobba(.31, .52, .70, 1.15, u) * k; m.p ??= {}; m.p.y = p.y
-    piu(c, su, { sy: s * 16, sx: -4 }); piu(c, giu, { sy: -s * 18, sx: 7, bz: .04 }); K.peso(su * .5); arto(c, i, su, [.42, 1.47, .06], [.2, .8, .3], [-.7, 0, .7], .1, [.8, -.3, -.7]); arto(c, i, giu, [s * p.x + .08, 1.33, stringi(p.z - .08, .25, .62)], [-.65, .15, .75], [-.55, -.2, -.6], .12, [1, -.3, 0], .7)
+  pacca: { dura: 1.5, serve: .60, varia: true, segue(K, dt, u, m) { K.voltaVerso(K.tu, .6); K.impulso(.45 * gobba(.26, .38, .52, .66, u) * (K.lontano() > .50 ? 1 : .1)); if (u > .52 && !m.dato) { m.dato = true; if (K.lontano() < 1.05) { const d = K.direzione(), f = m.amp ?? 1; K.altro?.urto(d.x, d.z, .90 * f); K.esce('pacca', d); K.altro?.reagisce(K, m) } } }, posa(K, c, u, k, m) {
+    const p = c.locale(QUA, ...K.xyz(K.petto(QUI))), i = m.mano ??= p.x > 0 ? 0 : 1, s = i ? -1 : 1, su = gobba(0, .32, .32, .52, u) * k, giu = gobba(.28, .57, .72, 1.15, u) * k
+    piu(c, su, { sy: s * 20, sx: -5, bz: -.04 }); piu(c, giu, { sy: -s * 21, sx: 10, bz: .06, ginocchia: .03 }); K.peso(su * .7); arto(c, i, su * liscio(0, .44, u), [.42, 1.47, .06], [.2, .8, .3], [-.7, 0, .7], .1, [.8, -.3, -.7]); arto(c, i, giu, [s * p.x + .08, 1.33, stringi(p.z - .08, .25, .62)], [-.65, .15, .75], [-.55, -.2, -.6], .12, [1, -.3, 0], .7)
     K.occhiSu(K.tu, k * .7); verso(c, k, { sorriso: 1, broncio: 0 }); K.risata(k * liscio(.5, .9, u) * .7) } },
   /** Una spallata di fianco: il peso va sulla gamba lontana, poi tutto il corpo ci va dentro. */
-  spallata: { dura: 1.5, serve: .58, fianco: true, segue(K, dt, u, m) { const d = K.direzione(), s = m.s ??= K.daCheParte(); K.volta(Math.atan2(d.x, d.z) - s * 1.15, .9); K.diLato(s * gobba(.24, .36, .46, .62, u) * (K.lontano() > .46 ? 1.0 : 0)); if (u > .40 && !m.dato) { m.dato = true; if (K.lontano() < 1.0) { K.altro?.urto(d.x, d.z, .95); K.urto(-d.x, -d.z, .25); K.esce('spallata', d) } } }, posa(K, c, u, k, m) {
-    const s = m.s ?? 1, su = gobba(0, .27, .30, .42, u) * k, via = gobba(.29, .41, .52, .85, u) * k; piu(c, su, { bx: -s * .10, sz: s * 11, ginocchia: .07 }); piu(c, via, { bx: s * .12, sz: -s * 21, brz: -s * 4, tz: s * 14, ginocchia: .04, [s > 0 ? 'spL' : 'spR']: 10 }); const i = s > 0 ? 0 : 1
-    arto(c, i, max(su, via), [.255, 1.02, .13], [-.7, .2, .7], [0, 0, -1], .7, [.9, -.7, .1]); K.occhiSu(K.tu, k * .7); verso(c, k, { sorriso: 1, broncio: 0 }); K.risata(k * liscio(.5, .9, u) * .7) } },
-  /** Prende l'altro per un corno e gli scuote la testa. */
-  corno: { dura: 2.3, serve: .78, segue(K, dt, u, m) { K.voltaVerso(K.tu, .8); if (u > .5 && u < 1.5) K.altro?.scuote(sin((u - .5) * 11) * 95 * dt * gobba(.5, .7, 1.2, 1.5, u)); if (u > .5 && !m.dato) { m.dato = true; K.esce('corno', {}) } }, posa(K, c, u, k) {
-    const p = c.locale(QUA, ...K.xyz(K.testa(QUI))), via = gobba(.12, .5, 1.45, 1.95, u) * k, w = sin((u - .5) * 11) * gobba(.5, .7, 1.2, 1.5, u); piu(c, via, { sx: 6, spL: 9, sy: -8 }); arto(c, 0, via, [p.x + .13 + .035 * w, p.y + .17, stringi(p.z, .25, .62)], [-.2, .5, .85], [-1, 0, 0], .8, [.9, -.5, 0], 1); K.occhiSu(K.tu, k * .7); verso(c, k, { sorriso: 1, broncio: 0 }); K.risata(k * liscio(.9, 1.4, u) * .8) } },
+  spallata: { dura: 1.6, serve: .58, fianco: true, varia: true, segue(K, dt, u, m) { const d = K.direzione(), s = m.s ??= K.daCheParte(); K.volta(Math.atan2(d.x, d.z) - s * 1.15, .9); K.diLato(s * gobba(.24, .36, .46, .62, u) * (K.lontano() > .42 ? 1.25 : 0)); if (u > .40 && !m.dato) { m.dato = true; if (K.lontano() < 1.0) { const f = m.amp ?? 1; K.altro?.urto(d.x, d.z, 1.30 * f); K.urto(-d.x, -d.z, .35); K.esce('spallata', d); K.altro?.reagisce(K, m) } } }, posa(K, c, u, k, m) {
+    const s = m.s ?? 1, su = gobba(0, .27, .30, .42, u) * k, via = gobba(.29, .41, .52, .85, u) * k; piu(c, su, { bx: -s * .12, sz: s * 12, ginocchia: .08 }); piu(c, via, { bx: s * .13, sz: -s * 22, brz: -s * 5, tz: s * 14, ginocchia: .05, [s > 0 ? 'spL' : 'spR']: 10 }); const i = s > 0 ? 0 : 1
+    arto(c, i, max(su, via) * liscio(0, .42, u), [.255, 1.02, .13], [-.7, .2, .7], [0, 0, -1], .7, [.9, -.7, .1]); K.occhiSu(K.tu, k * .7); verso(c, k, { sorriso: 1, broncio: 0 }); K.risata(k * liscio(.5, .9, u) * .7) } },
+  /** Prende l'altro per un corno e gli scuote la testa: quello ci balla sotto coi piedi. */
+  corno: { dura: 2.3, serve: .70, varia: true, segue(K, dt, u, m) { K.voltaVerso(K.tu, .8); const w = sin((u - .5) * 11); if (u > .5 && u < 1.5) K.altro?.scuote(w * 95 * dt * gobba(.5, .7, 1.2, 1.5, u)); const n = Math.floor((u - .55) * 3.5); if (n >= 0 && n < 3 && m.n !== n) { m.n = n; const d = K.direzione(), v = n % 2 ? -1 : 1; K.altro?.urto(d.z * v, -d.x * v, .42 * (m.amp ?? 1)) } if (u > .5 && !m.dato) { m.dato = true; K.esce('corno', {}) } if (u > 1.5 && !m.lascia) { m.lascia = true; K.altro?.reagisce(K, m) } }, posa(K, c, u, k) {
+    const p = c.locale(QUA, ...K.xyz(K.testa(QUI))), via = gobba(.12, .5, 1.45, 1.95, u) * k, w = sin((u - .5) * 11) * gobba(.5, .7, 1.2, 1.5, u); piu(c, via, { sx: 8, spL: 9, sy: -10 + 4 * w, bz: .03, bx: .025 * w }); K.peso(via * .4); arto(c, 0, via, [p.x + .13 + .035 * w, p.y + .17, stringi(p.z, .25, .62)], [-.2, .5, .85], [-1, 0, 0], .8, [.9, -.5, 0], 1); K.occhiSu(K.tu, k * .7); verso(c, k, { sorriso: 1, broncio: 0 }); K.risata(k * liscio(.9, 1.4, u) * .8) } },
+  /** Non gli è piaciuto: gli leva la mano di dosso, lo guarda storto e si riassesta le spalle. */
+  offeso: { dura: 2.3, varia: true, segue(K, dt, u) { K.voltaVerso(K.tu, .6) }, posa(K, c, u, k, m) {
+    const i = m.i ??= K.dado(2), s = i ? -1 : 1, a = gobba(0, .44, .44, .80, u) * k, b = gobba(.44, .84, 1.0, 1.5, u) * k, sp = gobba(1.35, 1.6, 1.75, 2.2, u) * k; arto(c, i, a, [-.04, 1.22, .32], [-.7, .5, .5], [-.3, 0, -1], .15, [.9, -.6, 0]); arto(c, i, b, [.52, 1.16, .30], [.75, .1, .65], [.3, -.6, .7], .15, [.7, -.7, -.5]); piu(c, a, { sy: -s * 9 }); piu(c, b, { sy: s * 12, sx: 5, ty: -s * 6 }); piu(c, sp, { spL: 10, spR: 10, tz: s * 9, sx: -4 }); K.occhiSu(K.tu, k); verso(c, k, { broncio: 1, sorriso: 0, bocca: .35 * b }) } },
   ride: { dura: 3.2, posa(K, c, u, k) { arto(c, K.seme & 1, k * gobba(.2, .6, 2.4, 3, u), [.02, 1.06, .21], [-.95, .1, 0], [0, 0, -1], .25, [1, -.6, .1]); verso(c, k, { sorriso: 1, broncio: 0 }); K.risata(k) } },
-  /** Ha perso, o gli è bastata: mani avanti, fiato grosso, un passo indietro. */
-  resa: { dura: 3.4, segue(K, dt, u) { K.voltaVerso(K.tu, .7); if (K.lontano() < 1.7) K.impulso(-.7 * gobba(.25, .6, 1.2, 1.7, u)) }, posa(K, c, u, k) {
-    const f = sin(u * 6.1), v = sin(u * 4.7 + K.seme); K.peso(gobba(0, .22, .3, .5, u) * .5 * k); piu(c, k, { sx: 9 - 2.6 * f, tx: 3, ginocchia: .06, spL: 4 + 4 * f, spR: 4 + 4 * f, sz: 3 * v }); for (const i of [0, 1]) arto(c, i, k * liscio(.02 + i * .09, .45 + i * .09, u), [.21 + .02 * v, 1.33 + (i ? .02 : -.02) * v, .36], [-.05, .95, .22], [-.1, .05, 1], .1, [.75, -.95, -.1])
-    K.occhiSu(K.tu, k * .8); piu(c, k, { ty: 11 * gobba(.7, 1, 1.9, 2.4, u) * sin(u * 8) }); verso(c, k, { broncio: .5, stupore: .5, sorriso: 0, bocca: .35 + .2 * f }) } },
+  /** Ha perso, o gli è bastata: mani aperte all'altezza delle spalle, indietro, occhi su di te. Poi non torna come prima: resta guardingo. Tre modi, secondo il carattere: spavaldo, spaventato, offeso. */
+  resa: { dura: 6.4, varia: true, segue(K, dt, u, m) {
+    const M = m.modo ??= K.carattere(), svelto = M === 'spaventato' ? .95 : M === 'spavaldo' ? .45 : .62, l = K.lontano(); K.voltaVerso(K.tu, .7); if (l < (M === 'spaventato' ? 3 : 2.3)) K.impulso(-svelto * gobba(.18, .5, 1.5, 2.1, u)); if (l < 2.6 && u > 2.6) K.impulso(-.28 * gobba(2.7, 3.1, 3.6, 4.2, u))
+  }, posa(K, c, u, k, m) {
+    const M = m.modo ?? 'offeso', paura = M === 'spaventato' ? 1 : 0, boria = M === 'spavaldo' ? 1 : 0, f = sin(u * (paura ? 8.2 : 5.6)), v = sin(u * 3.7 + K.seme), su = liscio(0, .34 + .12 * boria, u) * (1 - liscio(2.2 + .5 * paura, 3.3 + .5 * paura, u)) * k, poi = liscio(2.3, 3.4, u) * (1 - liscio(5.4, 6.4, u)) * k, tut = max(su, poi)
+    K.peso(gobba(0, .22, .3, .5, u) * .5 * k); piu(c, tut, { sx: 4 + 8 * paura - 6 * boria - 2.4 * f, tx: 3 - 6 * boria, ginocchia: .05 + .05 * paura, spL: 7 + 7 * paura + 3 * f, spR: 7 + 7 * paura + 3 * f, sz: 2 * v, bz: -.03 - .03 * paura, sy: 9 * poi * (K.seme % 2 ? 1 : -1) })
+    for (const i of [0, 1]) { const s = i ? -1 : 1, h = u - .06 * i; arto(c, i, su * liscio(0, .3, h), [.25 + .10 * boria - .04 * paura + .012 * v, 1.45 + .06 * paura - .05 * boria + .012 * s * f, .27 + .05 * paura], [.12 + .25 * boria, .97, .10], [-.08, .06, 1], .04, [.85, -1, -.15]) /* palmi aperti, fermi: non spingono l'aria */
+      arto(c, i, poi, boria ? [.50, .98, .10] : paura ? [.21, 1.33, .33] : [.27, 1.04, .22], boria ? [.4, -.75, .5] : paura ? [.05, .93, .35] : [-.3, .55, .75], boria ? [.1, .8, .6] : paura ? [-.2, -.2, 1] : [-.3, -.2, .9], paura ? .12 : .25, [.85, -.7, -.4]) }
+    K.occhiSu(K.tu, k); piu(c, k, { ty: 9 * paura * gobba(.6, .9, 1.7, 2.2, u) * sin(u * 8), tz: 7 * boria * liscio(.6, 1.2, u) }); verso(c, k, { broncio: boria ? .1 : paura ? .4 : 1, stupore: paura * .8, sorriso: boria * .45, bocca: (.25 + .18 * f) * su }) } },
   /** Il rispetto: il pugno sul petto, due colpi, un cenno di corna. */
   rispetto: { dura: 2.9, segue(K, dt, u, m) { K.voltaVerso(K.tu, .7); for (const q of [.52, .92]) if (u > q && !(m.n >= q)) { m.n = q; K.colpetto(.35); K.esce('petto', {}) } }, posa(K, c, u, k) {
     const g = gobba(0, .42, 1.7, 2.5, u) * k, b = max(gobba(.42, .52, .54, .72, u), gobba(.82, .92, .94, 1.1, u)), capo = gobba(1.05, 1.45, 1.8, 2.5, u) * k; arto(c, 1, g, [-.05, 1.28, lerp(.27, .165, b)], [-.95, .25, 0], [0, 0, -1], 1, [1, -.5, .3]); piu(c, capo, { tx: 24, sx: 9 }); piu(c, g, { sx: -3 }); K.occhiSu(K.tu, k * (1 - capo)); verso(c, k, { broncio: 0, sorriso: .45 }) } },
@@ -114,7 +138,8 @@ export const VIZI = {
   /** Il rutto: mento in su, un colpo di pancia, soddisfatto. */
   rutto: { dura: 1.8, seduto: true, segue(K, dt, u, m) { if (u > .5 && !m.n) { m.n = 1; K.esce('rutto', {}) } }, posa(K, c, u, k) { const g = gobba(0, .42, .8, 1.1, u) * k; piu(c, g, { sx: -7, tx: -13 }); verso(c, k * gobba(.42, .5, .95, 1.1, u), { bocca: .85 }); verso(c, k * liscio(1, 1.3, u), { sorriso: .9 }); arto(c, 0, g, [.02, 1.08, .19], [-.95, .1, 0], [0, 0, -1], .2, [1, -.6, 0]) } }
 }
-const TUTTI = { ...GESTI, ...VIZI }
+Object.assign(GESTI, GESTI_ARMI)
+const TUTTI = { ...GESTI, ...VIZI }, DISPETTI = new Set(['spinta', 'pacca', 'spallata', 'corno', 'offeso'])
 
 export class Mosse {
   /** corpo: un Corpo di movimenti.js. evento(nome, dati): spintone, manca, testata, berretto, reso, pacca, spallata, passo, rintocco, resa, vinto, inchino…
@@ -133,11 +158,13 @@ export class Mosse {
 
   // ───────── Quello che si può chiedere
   /** Comincia un gesto da dove si trova. con: { tu: a chi (x, y, z), altro: le Mosse dell'altro Krampus }. Torna il nome di quello che fa davvero, o null. */
-  chiedi(nome, m = {}) {
+  chiedi(nome, m = {}) { if (nome === 'colpo' && !this.arma) nome = 'impugna' // prima la prende, poi colpisce
+   
     const G = TUTTI[nome]; if (!G || this.R || this.S) return null; if (m.altro) { this.altro = m.altro; this.tu = m.altro.c } else if (m.tu) { this.tu = m.tu; this.altro = null }
     if (G.cattiva) { const p = this.bimbo(); if (p) { this.tu = p; this.altro = null; return this.inchina() } if (this.rispetta && nome !== 'fissa') return this.chiedi('rispetto') }
+    if (DISPETTI.has(nome) && this.tu && protetto(this.tu)) { this.altro = null; return this.inchina() } // le spinte sono solo fra loro
     if (!this.tu && (G.serve || G.cattiva)) return null; if (this.stare !== 'piedi' && !G.seduto) { this.alza(); this.dopo = [nome, m]; return nome }
-    this.smetti(); this.strati.push({ nome, G, m: { ...m }, u: 0, k: 0, via: false }); this.prossimo = max(this.prossimo, 2.5); return nome
+    this.smetti(); this.strati.push({ nome, G, m: G.varia ? { amp: .85 + .3 * this.caso(), ...m } : { ...m }, ritmo: G.varia && !G.esatto ? m.ritmo ?? .92 + .18 * this.caso() : 1, u: 0, k: 0, via: false }); this.prossimo = max(this.prossimo, 2.5); return nome
   }
   /** Lascia perdere quello che sta facendo: il gesto si scioglie, il corpo riparte da lì. */
   smetti() { for (const s of this.strati) s.via = true }
@@ -160,6 +187,13 @@ export class Mosse {
   }
   /** Una botta amichevole o no: verso nel gruppo, forza in m/s. Il busto la prende prima, i piedi recuperano da soli. */
   urto(x, z, forza = .6) { if (this.R) return; this.botte.push({ x, z, f: forza, t: 0 }); this.colpetto(forza); if (forza > .8) for (const s of this.strati) if (s.G.cattiva) s.via = true }
+  /** Una testata presa in faccia: testa e spalle indietro, un passo per non cadere, poi le mani al viso. */
+  incassa(d, forza = 1, da = null) { if (this.R || this.S) return; this.urto(d.x, d.z, 1.45 * forza); if (this.stare !== 'piedi') return; this.smetti(); if (da) { this.altro = da; this.tu = da.c } this.strati.push({ nome: 'preso', G: GESTI.preso, m: { forza }, u: 0, k: .55, via: false }); this.prossimo = max(this.prossimo, 4) }
+  /** Uno scherzo ricevuto: ride, si offende o lo rende. Mai due volte di fila lo stesso, e chi ha già risposto non ricomincia. */
+  reagisce(da, m = {}) {
+    if (this.R || this.S || this.stare !== 'piedi') return; const L = ['ride', 'offeso', 'rimanda'].filter((n) => n !== this.reagi && !(n === 'rimanda' && m.risposta)), n = this.reagi = L[this.dado(L.length)]; this.smetti(); this.meta = null; this.altro = da; this.tu = da.c
+    if (n === 'rimanda') { const R = ['spinta', 'pacca', 'spallata'].filter((q) => q !== this.resa_); this.resa_ = R[this.dado(R.length)]; this.torna = { t: .85 + .6 * this.caso(), nome: this.resa_, altro: da } } else { this.chiedi(n, { altro: da }); const s = this.strati[this.strati.length - 1]; if (s && !s.via) s.u = -.30 - .2 * this.caso() }
+  }
   scuote(gradi) { this.c.V[B.tz] += gradi * 9 }
   /** La zuffa vera, con le regole di tutti (reazione.js). casa: { nemico(), colpisce(e), ostacoli, muro… }. Finisce con una resa o con un vanto. */
   zuffa(casa) {
@@ -176,6 +210,15 @@ export class Mosse {
   bimbo() { if (this.tu && protetto(this.tu)) return this.tu; let b = null, d = CALMA; for (const q of this.vicini ?? []) if (protetto(q)) { const l = hypot(q.x - this.c.x, q.z - this.c.z); if (l < d) { d = l; b = q } } return b }
   inchina() { if (this.strati.some((s) => s.nome === 'inchino' && !s.via)) return 'inchino'; if (this.stare !== 'piedi') return null; this.smetti(); this.meta = null; this.strati.push({ nome: 'inchino', G: GESTI.inchino, m: {}, u: 0, k: 0, via: false }); this.esce('inchino', { chi: this.tu }); return 'inchino' }
   xyz(o) { return [o.x, o.y, o.z] }
+  /** Dove si porta le mani chi ha preso un colpo in faccia: il proprio naso. */
+  mioViso(o) { this.c.posa.punto(o, 'Head', 0, .045, .105); return o }
+  /** La spalla dell'altro più vicina a me. */
+  spallaSua(o) { const q = this.tu; if (!q.posa) return this.petto(o); const a = this.p1 ??= {}; q.posa.punto(o, 'L_UpperArm', 0, 0, 0); q.posa.punto(a, 'R_UpperArm', 0, 0, 0); if (hypot(a.x - this.c.x, a.z - this.c.z) < hypot(o.x - this.c.x, o.z - this.c.z)) { o.x = a.x; o.y = a.y; o.z = a.z } return o }
+  /** Chiude un gesto da dentro: `m` è il suo. */
+  finisci(m) { for (const s of this.strati) if (s.m === m) s.via = true }
+  /** Dov'è l'arma che ha in mano (16 numeri per Matrix4.fromArray), o null. */
+  dovArma() { return matrice(this) }
+  carattere() { return this.I.nervi > .62 ? 'spaventato' : this.I.coraggio > .70 ? 'spavaldo' : 'offeso' }
   petto(o) { const q = this.tu; o.x = q.petto?.x ?? q.x; o.z = q.petto?.z ?? q.z; o.y = q.petto?.y ?? (q.y ?? 0) + 1.32 * (q.k ?? 1); return o }
   testa(o) { const q = this.tu; if (q.posa) { q.posa.punto(o, 'Head', 0, .1, 0); return o } o.x = q.testa?.x ?? q.x; o.z = q.testa?.z ?? q.z; o.y = q.testa?.y ?? (q.y ?? 0) + 1.68 * (q.k ?? 1); return o }
   lontano() { return this.tu ? hypot(this.tu.x - this.c.x, this.tu.z - this.c.z) : 1e9 }
@@ -205,11 +248,17 @@ export class Mosse {
     // un bambino che si avvicina ferma tutto, a qualunque punto fosse il gesto
     if (this.strati.some((s) => !s.via && s.G.cattiva)) { const p = this.bimbo(); if (p) { this.tu = p; this.altro = null; this.inchina() } }
     for (const s of this.strati) { const G = s.G, serve = G.serve && !s.via && !s.vicino; if (serve) { const l = this.lontano(); if (l > G.serve + .15) { this.versoTu(G.serve, .95, 0, .06); s.k = min(s.k, 0); s.attende = (s.attende ?? 0) + dt; if (s.attende > 9) s.via = true; continue } if (this.v > .25) { this.meta = null; continue } s.vicino = true; this.meta = null }
-      s.u += dt; s.k = stringi(s.k + (s.via ? -dt / .42 : dt / .22), 0, 1); if (!s.via) { G.segue?.(this, dt, s.u, s.m); if (s.u > G.dura) s.via = true } }
+      s.u += dt * (s.ritmo ?? 1); s.k = stringi(s.k + (s.via ? -dt / (G.lascia ?? .42) : dt / (G.entra ?? .22)), 0, 1); if (!s.via) { G.segue?.(this, dt, s.u, s.m); if (s.u > (s.m.dura ?? G.dura)) s.via = true } if (s.via && !s.finito) { s.finito = true; G.fine?.(this, s.m) } }
     this.strati = this.strati.filter((s) => !(s.via && s.k <= 0)); if (this.meta?.segue && !this.strati.some((s) => !s.via && (s.G.serve || s.nome === 'avanza'))) this.meta = null; if (this.stare === 'piedi' && this.dopo && !this.posto) { const [n, m] = this.dopo; this.dopo = null; n === 'zuffa' ? this.zuffa(m) : this.chiedi(n, m) }
+    if (this.torna && (this.torna.t -= dt) <= 0) { const q = this.torna; this.torna = null; if (!this.fa && q.altro.stare === 'piedi') this.chiedi(q.nome, { altro: q.altro, risposta: true }) }
     this.vizio(dt); this.sposta(dt); this.postura(dt)
-    c.fretta = (this.stare === 'piedi' ? lerp(.90, 1.06, this.cam ?? 0) : .74) + .35 * min(1, this.strati.length); this.base(dt)
-    for (const s of this.strati) if (s.k > 0) s.G.posa?.(this, c, s.u, liscio(0, 1, s.k), s.m)
+    // chi si alza si tira su con calma, anche se aveva una mano al viso: la sveltezza dei gesti torna quando è in piedi
+    const sale = this.sale = this.stare !== 'piedi' ? (this.voglia === 'piedi' ? min(1, (this.sale ?? 0) + dt / .3) : max(0, (this.sale ?? 0) - dt / .3)) : max(0, (this.sale ?? 0) - dt / .9), calmo = liscio(0, .6, sale)
+    c.fretta = lerp((this.stare === 'piedi' ? lerp(.90, 1.06, this.cam ?? 0) : .74) + .35 * min(1, this.strati.length), .80, calmo); this.base(dt)
+    inGuardia(this, dt); for (const s of this.strati) if (s.k > 0) s.G.posa?.(this, c, s.u, liscio(0, 1, s.k), s.m)
+    inGuardia(this, dt, true)
+    // dopo uno scherzo non si perdono di vista: si tengono d'occhio finché non ne parte un altro
+    if (this.altro && this.stare === 'piedi') { const w = this.occhio = lerp(this.occhio ?? 0, this.fa || this.lontano() > 2.6 ? 0 : 1, 1 - exp(-dt * 4)); this.occhiSu(this.tu, w * .8 * (.8 + .2 * sin(this.t * .9 + this.seme))) }
     if (this.tiene && !this.strati.some((s) => s.nome === 'berretto' || s.nome === 'rende')) { T[B.R + 12] = .85; T[B.R + 13] = .7 }
     this.portaPeso(dt); this.braccia(); this.suona(dt)
     // chi si ferma con un piede in aria lo posa con la stessa caviglia: senza, la punta cambiava di colpo
@@ -241,10 +290,12 @@ export class Mosse {
   /** La zuffa la muove reazione.js; quando finisce il corpo torna ai gesti senza ripartire da capo. */
   lotta(dt) {
     const R = this.R, c = this.c, via = R.passo(dt); if (!R.giu && c.fretta > 1.3 && R.fase === 'affronta') c.T[B.largo] += .05; this.suona(dt); c.quadro(dt, this.riga)
-    const inPiedi = !R.giu && !c.leva; if ((this.esito && inPiedi) || (via && inPiedi) || (inPiedi && (R.fase === 'scappa' || R.fase === 'vattene'))) { const e = this.esito ?? 'resa', N = R.casa.nemico(); this.R = null; this.g = c.giro; this.v = hypot(c.vx, c.vz); if (this.v > .01) { this.dx = c.vx / this.v; this.dz = c.vz / this.v } this.partito = this.v > .05; this.scioglie = R.A; this.tu ??= N; if (e === 'resa') this.rispetta = true; this.esce(e, {}); this.chiedi(e === 'resa' ? 'resa' : 'vanto'); if (e === 'resa') this.coda = 'rispetto' }
+    const inPiedi = !R.giu && !c.leva; if (R.casa.guida) { this.fatta ||= via; if (this.fatta && inPiedi) { this.fatta = false; this.R = null; this.esito = null; this.g = c.giro; this.v = 0; this.partito = false; this.scioglie = R.A; this.esce('sciolto', {}) } return } // chi la guida decide il resto: niente resa, niente vanto
+    if ((this.esito && inPiedi) || (via && inPiedi) || (inPiedi && (R.fase === 'scappa' || R.fase === 'vattene'))) { const e = this.esito ?? 'resa', N = R.casa.nemico(); this.R = null; this.g = c.giro; this.v = hypot(c.vx, c.vz); if (this.v > .01) { this.dx = c.vx / this.v; this.dz = c.vz / this.v } this.partito = this.v > .05; this.scioglie = R.A; this.tu ??= N; if (e === 'resa') { this.rispetta = true; if (R.vita < .34 * R.pieno) this.zoppo = 1 } this.esce(e, {}); this.chiedi(e === 'resa' ? 'resa' : 'vanto'); if (e === 'resa') this.coda = 'rispetto' }
   }
   vizio(dt) {
     if (this.coda && !this.strati.length) { this.chiedi(this.coda); this.coda = null } if (this.strati.some((s) => !s.via)) return; if (this.posto && this.stare === 'piedi' || this.voglia !== this.stare || this.come === 'dorme' && this.posto || this.come === 'mangia' && this.posto) return
+    if (this.arma) return // con la roba in mano non si gratta
     if ((this.prossimo -= dt) > 0) return; const su = this.stare !== 'piedi', L = Object.keys(VIZI).filter((n) => n !== this.ultimo && (!su || VIZI[n].seduto) && (this.v < .2 || VIZI[n].cammina)); this.prossimo = 3.5 + 9 * this.caso() ** 1.5; if (!L.length) return
     const n = this.ultimo = L[this.dado(L.length)]; this.strati.push({ nome: n, G: VIZI[n], m: {}, u: 0, k: 0, via: false })
   }
@@ -309,6 +360,7 @@ export class Mosse {
       for (const i of [0, 1]) { const o = i ? B.R : B.L, s = i ? -1 : 1; T[o] += s * .055; T[o + 1] += .015; T[o + 3] += s * .35; T[o + 12] += .12 }
       if (w > .02) { const f = (c.fase ?? 0) + .07, a = 2 * PI * f, k = w * p * min(1, v / .7); piu(c, k, { ginocchia: .045, bx: .030 * sin(a), sz: -4.2 * sin(a), brz: -2.2 * sin(a), tz: 2.4 * sin(a), sy: 3.5 * cos(a), sx: 2.2 * cos(2 * a + .6) }) }
       const M = this.lasciaMani; if (M) { M.t += dt; const q = 1 - liscio(.02, .55, M.t); piu(c, q, { sx: 22, tx: -8 }); for (const i of [0, 1]) arto(c, i, q, [.17, M.y + .25 * liscio(.05, .5, M.t), M.z], [-.25, -.5, .85], [0, -1, -.2], .3, [.9, .3, -.6], 1); if (q <= 0) this.lasciaMani = null } // le mani spingono sulle ginocchia finché il peso non è sui piedi
+      if (this.zoppo > 0) { this.zoppo -= dt / 60; const i = this.seme & 1, regge = c.piedi[1 - i].t < 1 && c.piedi[i].t >= 1 ? 1 : 0, z = this.zz = lerp(this.zz ?? 0, regge, 1 - exp(-dt * 12)), s = i ? -1 : 1; piu(c, z * w, { ginocchia: .05, sz: -s * 8, bx: s * .03, sx: 5 }) } // sulla gamba che fa male ci resta poco e cede
       if (this.manca && abs(this.manca) > .12) piu(c, 1, { ty: stringi(this.manca * GRADI * .55, -48, 48) }) // la testa si volta prima del corpo
       return
     }
@@ -372,8 +424,8 @@ export class Scherzi {
   constructor(L, seme = 3) { this.L = L; this.n = seme * 7919; this.attesa = 1.2; this.era = null; this.chi = null }
   caso(a = 0, b = 1) { this.n = (this.n * 1664525 + 1013904223) >>> 0; return a + (b - a) * this.n / 4294967296 }
   passo(dt) {
-    const liberi = this.L.filter((k) => k.stare === 'piedi' && !k.R && !k.fa && !k.meta); if ((this.attesa -= dt) > 0 || liberi.length < 2) return
-    const a = this.chi && liberi.includes(this.chi) && this.caso() < .65 ? this.chi : liberi[min(liberi.length - 1, this.caso() * liberi.length | 0)], b = liberi.filter((k) => k !== a).sort((p, q) => hypot(p.c.x - a.c.x, p.c.z - a.c.z) - hypot(q.c.x - a.c.x, q.c.z - a.c.z))[0], N = ['pacca', 'spallata', 'corno', 'testata', 'ride'].filter((n) => n !== this.era), n = N[min(N.length - 1, this.caso() * N.length | 0)]
+    const liberi = this.L.filter((k) => k.stare === 'piedi' && !k.R && !k.fa && !k.meta && !k.torna); if ((this.attesa -= dt) > 0 || liberi.length < 2) return
+    const a = this.chi && liberi.includes(this.chi) && this.caso() < .65 ? this.chi : liberi[min(liberi.length - 1, this.caso() * liberi.length | 0)], b = liberi.filter((k) => k !== a).sort((p, q) => hypot(p.c.x - a.c.x, p.c.z - a.c.z) - hypot(q.c.x - a.c.x, q.c.z - a.c.z))[0], N = ['spinta', 'pacca', 'spallata', 'corno', 'testata', 'ride'].filter((n) => n !== this.era), n = N[min(N.length - 1, this.caso() * N.length | 0)]
     this.era = n; a.chiedi(n, { altro: b }); if (n !== 'ride' && b.strati.every((s) => s.via)) { b.altro = a; b.tu = a.c } this.chi = b; this.attesa = this.caso(1.6, 4.5) + (GESTI[n].dura ?? 2) * .7
   }
 }

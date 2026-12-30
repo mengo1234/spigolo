@@ -41,6 +41,10 @@ const canederlo = (R, dove, seme) => {
 }
 /** Un anellino d'erba cipollina. */
 const erba = (dove, gira, k = 1) => poni(materia(tornio([[0.0009, -0.0018], [0.0013, -0.0018], [0.0013, 0.0018], [0.0009, 0.0018]], { lati: 9, duro: true }), (x, y) => (Math.abs(y) > 0.0016 ? lin('#7f9f4c') : lin('#2f6424')), { ruvido: 0.32 }), dove, gira, [k, k, k])
+/** Due cucchiaiate per ogni pezzo nella ciotola. */
+const cucchiaiate = (L, pezzo) => L.flatMap(([R, c], i) => [0, 1].map((q) => ({ modo: 'cucchiaio', punto: [c[0] + R * (0.45 - 0.9 * q), c[1] + R * 0.35, c[2] + R * 0.2], verso: [0.55, 0.78, 0.3], da: (i + q / 2) / 3, a: (i + (q + 1) / 2) / 3, pezzo })))
+/** I tre pezzi di carne: raggio, centro, seme. */
+const SPEZZATINO = [[0.0245, [0.028, 0.0515, 0.013], 4], [0.0255, [-0.026, 0.0515, 0.01], 1], [0.024, [0.0015, 0.052, -0.0325], 7]]
 /** Dove stanno i tre canederli nella ciotola: centro e raggio (locanda.js usa gli stessi centri). */
 const TRE = [[0.027, [0.028, 0.0545, 0.013], 4], [0.0275, [-0.026, 0.0545, 0.01], 1], [0.0265, [0.0015, 0.055, -0.0325], 7]]
 /** Una fetta di speck arricciata: bordo scuro di fumo, magro rosso e vene bianche. */
@@ -100,8 +104,53 @@ const FATTI = {
     p: [ciotola(true), ...Array.from({ length: 26 }, (_, i) => { const a = caso(i * 3 + v) * TAU, r = 0.012 + 0.034 * Math.sqrt(caso(i * 7 + v)), l = 0.0016 + 0.0026 * caso(i * 5), y = 0.0125 + 0.0095 * (r / 0.052) ** 1.6; return dadino(l, i % 5 === 0 ? '#a83a34' : i % 5 === 1 ? '#4f8f33' : i % 2 ? '#dcae68' : '#b98343', [Math.cos(a) * r, y + l * 0.3, Math.sin(a) * r], [i, i * 2, i * 3], [1.2, 0.7, 1], { ruvido: 0.22 }) })],
     l: [materia(tornio([[0.0005, 0.0128], [0.0515, 0.0224], [0.0684, 0.0412], [0.0762, 0.06], [0.0005, 0.06]], { lati: 48, giri: 8 }), '#b4701c', { ruvido: 0.05 })], liquido: { y0: 0.0135, y1: 0.0458, r: 0.0708, sopra: '#dfae62', che: 7, scende: 0.034, seme: v * 3.7 }, cala: 0.8,
     g: Array.from({ length: 30 }, (_, i) => { const a = caso(i + v * 31) * TAU, r = 0.066 * Math.sqrt(caso(i * 5 + v * 17)), x = Math.cos(a) * r, z = Math.sin(a) * r; return TRE.some(([R, c]) => Math.hypot(x - c[0], z - c[2]) < R + 0.0012) ? null : erba([x, 0.0462, z], [1.45, i, 0.2]) }).filter(Boolean),
-    prese: TRE.flatMap(([R, c], i) => [0, 1].map((q) => ({ modo: 'cucchiaio', punto: [c[0] + R * (0.45 - 0.9 * q), c[1] + R * 0.35, c[2] + R * 0.2], verso: [0.55, 0.78, 0.3], da: (i + q / 2) / 3, a: (i + (q + 1) / 2) / 3, pezzo: 'boccone' }))),
+    prese: cucchiaiate(TRE, 'boccone'),
   }),
+  // tre pezzi grossi di carne nel sugo scuro, polenta, ginepro e timo
+  selvaggina: () => ({
+    prese: cucchiaiate(SPEZZATINO, 'bocconeCarne'),
+    t: SPEZZATINO.map(([R, c, s]) => ({ g: poni(materia(pallina((x, y, z) => R * (1 / Math.max(Math.abs(x) * 0.98, Math.abs(y) * 1.16, Math.abs(z)) ** 0.55) * (0.93 + 0.2 * (nuvole(x * 2.4 + s, y * 2.4, z * 2.4, 3) - 0.5)), 72, 46), (x, y, z) => { const f = nuvole(x * 60 + s, y * 420, z * 60, 3), m = nuvole(x * 90, y * 90 + s, z * 90, 3); return mescola(mescola(lin('#2f150c'), lin('#6e3820'), f * 1.1), lin('#93562f'), liscia(0.56, 0.78, m) * 0.6) }, { ruvido: 0.26 }), c, [0.2 * s, s, 0.1]), asse: [0.86, 0.34, 0.38], da: c[0] * 0.86 + c[1] * 0.34 + c[2] * 0.38 + 0.034, a: c[0] * 0.86 + c[1] * 0.34 + c[2] * 0.38 - 0.035, che: 8, dentro: '#6b473b' })),
+    p: [ciotola(), materia(tornio([[0.0725, 0.0468], [0.0715, 0.0458], [0.0005, 0.0455]], { lati: 56, duro: true }), '#3a180b', { ruvido: 0.09 }),
+      poni(materia(pallina((x, y, z) => 0.024 * (1 + 0.14 * (nuvole(x * 4, y * 4, z * 4, 3) - 0.5)), 50, 30), (x, y, z) => mescola(lin('#dfa52c'), lin('#f7d368'), nuvole(x * 210, y * 210, z * 210, 3) * 1.2), { ruvido: 0.5 }), [-0.043, 0.0475, -0.032], [0, 0.6, 0], [1, 0.5, 0.86]),
+      ...Array.from({ length: 9 }, (_, i) => { const a = caso(i * 3) * TAU, r = 0.045 + 0.02 * caso(i * 7); return materia(pallina(0.0032 + 0.0006 * caso(i), 16, 10), '#231a2c', { ruvido: 0.35 }).translate(Math.cos(a) * r, 0.0472, Math.sin(a) * r) }),
+      foglia(0.026, 0.0045, '#48692c', [-0.046, 0.0592, -0.03], [0.1, 0.9, 0]), foglia(0.022, 0.004, '#5b7c36', [-0.043, 0.0598, -0.032], [0.05, 2.0, 0])], // il timo sta sulla polenta: sulla carne restava sospeso, finita la carne
+  }),
+  /** Il pacco della macelleria: carta spessa piegata, spago in croce e fiocco. Largo ventisei centimetri: chi pesa meno si rimpicciolisce. */
+  pacco: function* () {
+    const H = [0.13, 0.05, 0.086], R = 0.009, Y = H[1], lim = (x, a, b) => Math.min(b, Math.max(a, x))
+    // la carta stropicciata è fatta di faccette piane con le pieghe nette: un reticolo storto di altezze a caso, unite da piani
+    const alto = (i, j, l, k) => caso(i * 12.7 + j * 31.3 + l * 7.9 + k), faccette = (x, y, z, f, k) => {
+      const a = (x * 0.86 + y * 0.37 - z * 0.35) * f + k, b = (-x * 0.21 + y * 0.88 + z * 0.43) * f + 40, c = (x * 0.47 - y * 0.3 + z * 0.83) * f + 80, i = Math.floor(a), j = Math.floor(b), l = Math.floor(c), A = a - i, B = b - j, C = c - l
+      // dal più grande al più piccolo; a pari merito prima a, poi b, poi c
+      const p = A >= B ? (A >= C ? 0 : 2) : B >= C ? 1 : 2, u = p === 0 ? (B >= C ? 2 : 1) : p === 1 ? (A >= C ? 2 : 0) : A >= B ? 1 : 0, m = 3 - p - u, P = p === 0 ? A : p === 1 ? B : C, M = m === 0 ? A : m === 1 ? B : C, U = u === 0 ? A : u === 1 ? B : C
+      return alto(i, j, l, k) * (1 - P) + alto(i + (p === 0), j + (p === 1), l + (p === 2), k) * (P - M) + alto(i + (u !== 0), j + (u !== 1), l + (u !== 2), k) * (M - U) + alto(i + 1, j + 1, l + 1, k) * U - 0.5
+    }
+    const piega = (x, y, z) => faccette(x, y, z, 24, 3) * 0.0075 + faccette(x, y, z, 62, 9) * 0.0034
+    /** Il punto della carta sopra p (un cubo di lato 2), staccato di su metri: tutto quello che ci sta sopra lo segue. */
+    const pelle = (px, py, pz, su = 0) => { const q = [px * H[0], py * H[1], pz * H[2]], b = q.map((v, n) => lim(v, R - H[n], H[n] - R)), n = q.map((v, k) => v - b[k]), l = Math.hypot(...n) || 1, morbido = 0.005 * (1 - px * px) * (1 - pz * pz) * Math.max(0, py), stringe = 0.0028 * (Math.exp(-((q[0] / 0.007) ** 2)) + Math.exp(-((q[2] / 0.007) ** 2))), e = R + su + morbido - stringe + piega(...q); return [b[0] + n[0] / l * e, Y + b[1] + n[1] / l * e, b[2] + n[2] / l * e] }
+    const tinta = (x, y, z) => mescola(lin('#8f6a3b'), lin('#cda571'), 0.5 + 62 * piega(x, y - Y, z) + 0.3 * (caso(x * 5e4 + z * 3e4 + y * 7e4) - 0.5))
+    // sotto i lembi la carta è in ombra, il lembo è un filo più chiaro e il taglio più chiaro ancora
+    const ombra = (x, y, z) => { const k = y > Y * 1.7 ? (z / H[2] - 0.35) / 0.16 : Math.abs(x) > H[0] * 0.97 ? (Math.abs(z) / H[2] - 0.95 * (1 - 0.86 * lim((0.93 - (y - Y) / Y) / 1.18, 0, 1))) / 0.22 : 9; return k > -0.6 && k < 1 ? 0.52 + 0.48 * Math.max(0, k) : 1 }
+    const lembo = (g) => materia(g, (x, y, z) => tinta(x, y, z).map((v) => v * 1.1), { ruvido: 0.88, doppio: true })
+    // la scatola coi vertici saldati, la pelle, le normali e le tinte: tutto a fettine, perché si fa mentre si gioca
+    const S = new THREE.BoxGeometry(2, 2, 2, 72, 28, 48), sp = S.attributes.position.array, si = S.index.array, I = [], X = [], visti = new Map(); yield
+    for (let i = 0; i < si.length; i++) { const o = si[i] * 3, k = (Math.round(sp[o] * 1e4) + 3e4) * 1e10 + (Math.round(sp[o + 1] * 1e4) + 3e4) * 1e5 + Math.round(sp[o + 2] * 1e4) + 3e4; let v = visti.get(k); if (v === undefined) { visti.set(k, (v = X.length / 3)); X.push(sp[o], sp[o + 1], sp[o + 2]) } I.push(v); if (i % 6000 === 5999) yield }
+    const N = X.length / 3, po = new Float32Array(N * 3), no = new Float32Array(N * 3), tinte = []; for (let i = 0; i < N; i++) { po.set(pelle(X[i * 3], X[i * 3 + 1], X[i * 3 + 2]), i * 3); if (i % 600 === 599) yield } yield
+    for (let i = 0; i < I.length; i += 3) { const a = I[i] * 3, b = I[i + 1] * 3, c = I[i + 2] * 3, x = po[c] - po[b], y = po[c + 1] - po[b + 1], z = po[c + 2] - po[b + 2], u = po[a] - po[b], v = po[a + 1] - po[b + 1], w = po[a + 2] - po[b + 2], n = [y * w - z * v, z * u - x * w, x * v - y * u]; for (const o of [a, b, c]) for (let k = 0; k < 3; k++) no[o + k] += n[k]; if (i % 9000 === 8997) yield }
+    for (let i = 0; i < N; i++) { const o = i * 3, l = Math.hypot(no[o], no[o + 1], no[o + 2]) || 1; no[o] /= l; no[o + 1] /= l; no[o + 2] /= l } yield
+    for (let i = 0; i < N; i++) { const x = po[i * 3], y = po[i * 3 + 1], z = po[i * 3 + 2], k = ombra(x, y, z); tinte.push(tinta(x, y, z).map((v) => v * k)); if (i % 700 === 699) yield } yield
+    const g = new THREE.BufferGeometry(); g.setIndex(I); g.setAttribute('position', new THREE.BufferAttribute(po, 3)); g.setAttribute('normal', new THREE.BufferAttribute(no, 3)); let quale = 0; const L = [materia(g, () => tinte[quale++], { ruvido: 0.88 })]; yield
+    // il lembo lungo che chiude sopra, e sulle due testate le punte ripiegate: una scende, una sale
+    const carta = new Map(), chiave = (u, v) => Math.round(u * 1e4) * 1e5 + Math.round(v * 1e4), lunga = (u, v) => { const k = chiave(u, v); let q = carta.get(k); if (!q) carta.set(k, (q = pelle((u * 2 - 1) * 0.985, 1, -0.97 + 1.32 * v, 0.0012 + 0.0032 * v ** 6 * (0.6 + 0.8 * caso(Math.floor(u * 9)))))); return q }
+    for (let v = 0; v <= 26; v++) { for (let u = 0; u <= 60; u++) lunga(u / 60, v / 26); if (v % 7 === 6) yield } const stesa = velo((u, v) => lunga(u, v).slice(), 60, 26, false); yield; L.push(lembo(stesa)); yield
+    for (const s of [-1, 1]) for (const w of [-1, 1]) { L.push(lembo(velo((u, v) => { const l = (u * 2 - 1) * 0.95 * (1 - 0.86 * v); return pelle(s, w * (0.93 - 1.18 * v), l, w > 0 ? 0.0024 + 0.002 * v : 0.0011) }, 24, 18, false))); yield }
+    /** Lo spago: due capi attorcigliati. */
+    const L0 = L, spago = (L, r = 0.0021) => { const c = new THREE.CatmullRomCurve3(L.map((q) => new THREE.Vector3(...q))), lungo = c.getLength(), N = Math.ceil(lungo / 0.0026), t = new THREE.Vector3(), a = new THREE.Vector3(), b = new THREE.Vector3(), rif = new THREE.Vector3(0.31, 0.2, 0.93); const capo = function* (f) { const Q = []; for (let i = 0; i <= N; i++) { const p = c.getPointAt(i / N); c.getTangentAt(i / N, t); a.crossVectors(t, rif).normalize(); b.crossVectors(t, a); const k = f + i / N * lungo / 0.0115 * TAU; Q.push(p.addScaledVector(a, Math.cos(k) * r * 0.5).addScaledVector(b, Math.sin(k) * r * 0.5).toArray()); if (i % 60 === 59) yield } yield; const g = filo(Q, r * 0.62, 5, N); yield; L0.push(materia(g, (x, y, z) => mescola(lin('#b9955f'), lin('#ead3a4'), nuvole(x * 900, y * 900, z * 900, 2)), { ruvido: 0.95 })); yield }; return (function* () { yield* capo(0); yield* capo(PI) })() }
+    const giro = (f) => Array.from({ length: 73 }, (_, i) => { const a = i / 72 * TAU, c = Math.cos(a), s = Math.sin(a), m = Math.max(Math.abs(c), Math.abs(s)); return f(c / m, s / m) }), su = pelle(0, 1, 0)[1] + 0.005, posa = (x, z, h) => [x, pelle(x / H[0], 1, z / H[2])[1] + h, z]
+    for (const [c, r] of [[giro((c, s) => pelle(c, s, 0, 0.0036))], [giro((c, s) => pelle(0, s, c, 0.0036))], [[[-0.005, su, -0.003], [0.001, su + 0.004, -0.005], [0.005, su + 0.002, 0.002], [-0.001, su + 0.005, 0.005], [-0.005, su + 0.001, 0.001]], 0.0024],
+      ...[-1, 1].map((s) => [[[0, su + 0.001, 0], posa(s * 0.02, 0.012, 0.009), posa(s * 0.046, 0.024, 0.007), posa(s * 0.06, 0.018, 0.004), posa(s * 0.052, 0.007, 0.004), posa(s * 0.025, 0.003, 0.007), [0, su + 0.001, 0]]]), ...[-1, 1].map((s) => [[[0, su, 0], posa(s * 0.008, -0.016, 0.005), posa(s * 0.02, -0.034, 0.0035), posa(s * 0.024, -0.052, 0.0035)]])]) { yield* spago(c, r) }
+    return { p: L }
+  },
   tagliere: () => ({
     f: Array.from({ length: 7 }, (_, i) => speck([-0.068 + (i % 2) * 0.012 + 0.004 * caso(i), 0.018 + 0.0025 * i, -0.05 + i * 0.0152], [0.24, 0.12 * Math.sin(i * 2), 0], i * 1.7)),
     p: [tagliereLegno(),
@@ -116,6 +165,7 @@ const FATTI = {
   piatto: () => ({ p: [piatto()] }),
   ciotola: () => ({ p: [ciotola(), materia(tornio([[0.0485, 0.0232], [0.047, 0.0226], [0.0005, 0.0222]], { lati: 48, duro: true }), '#b56a12', { ruvido: 0.05 }), poni(cucchiaio(), [0.028, 0.056, 0.012], [0.62, -1.9, 0])] }),
   asse: () => ({ p: [tagliereLegno(), ...Array.from({ length: 26 }, (_, i) => materia(pallina((x, y, z) => 0.0022 * (0.6 + 0.8 * caso(i)) * (1 + 0.5 * (rumore(x * 3 + i, y * 3, z * 3) - 0.5)), 8, 6), i % 3 ? '#9a6431' : '#6b3c18', { ruvido: 0.9 }).translate((caso(i) - 0.5) * 0.19, 0.0195, (caso(i * 3) - 0.5) * 0.11))] }),
+  bocconeCarne: () => ({ p: [cucchiaio()], b: [materia(pallina((x, y, z) => 0.0128 * (1 / Math.max(Math.abs(x), Math.abs(y) * 1.2, Math.abs(z)) ** 0.5) * (0.92 + 0.22 * (nuvole(x * 3, y * 3, z * 3, 3) - 0.5)), 36, 24), (x, y, z) => mescola(lin('#3a1c11'), lin('#7a4a34'), nuvole(x * 90, y * 460, z * 90, 3) * 1.15), { ruvido: 0.3 }).translate(0, 0.009, 0.062)] }),
   boccone: () => ({ p: [cucchiaio()], b: [materia(pallina((x, y, z) => 0.0145 * (1 + 0.2 * (nuvole(x * 3, y * 3, z * 3, 3) - 0.5)), 36, 24), (x, y, z) => mescola(lin('#b87a34'), lin('#f1d08f'), nuvole(x * 160, y * 160, z * 160, 3) * 1.2), { tipo: 'pasta', ruvido: 0.45 }).translate(0, 0.009, 0.062)] }),
   forchetta: () => ({ p: [forchetta()], b: [materia(pallina((x, y, z) => 0.0125 * (1 + 0.3 * (nuvole(x * 3 + 4, y * 3, z * 3, 3) - 0.5)) * (Math.abs(y) > 0.6 ? 0.82 : 1), 32, 22), (x, y, z) => (nuvole(x * 200, y * 200, z * 200, 3) > 0.64 ? lin('#4a2412') : mescola(lin('#c98a3c'), lin('#f6dd9c'), nuvole(x * 130, y * 130, z * 130, 3) * 1.25)), { tipo: 'pasta', ruvido: 0.34 }).translate(0, 0.0065, 0.071)] }),
   /** Una fetta di speck da sola, con l'origine nel mezzo: quella che si prende con le dita. */
@@ -149,12 +199,16 @@ function cucchiaio() { return materia(velo((u, v) => { const a = u * TAU, z = -0
 
 const forme = new Map(), INTERI = { birra: boccaleAlBanco, thermos: borracciaDaZaino } // fatti in bevute.js, gli stessi dei personaggi
 const soloForma = (g) => { for (const a of Object.keys(g.attributes)) if (a !== 'position' && a !== 'normal') g.deleteAttribute(a); return g }
+/** Chi si costruisce a passi (function*) si può preparare prima, un passo per fotogramma: prepara(id).next(). Chi lo vuole subito finisce quello che manca. */
+const inCorso = new Map(), pronti = new Map(), avanza = (id) => { if (!inCorso.has(id)) inCorso.set(id, FATTI[id](0)); const r = inCorso.get(id).next(); if (r.done) { inCorso.delete(id); pronti.set(id, r.value) } return r.done }
+const fatto = (id) => { if (pronti.has(id)) { const q = pronti.get(id); pronti.delete(id); return q } const q = inCorso.has(id) ? null : FATTI[id](0); if (q && !q.next) return q; if (q) inCorso.set(id, q); while (!avanza(id)); return fatto(id) }
+export function* prepara(id) { if (forme.has(id)) return; while (!forme.has(id) && !pronti.has(id) && !avanza(id)) yield; yield; if (!forme.has(id)) modello(id) }
 /** Un modello pronto da mettere in scena; la geometria è condivisa. Base a y = 0, misure vere in metri. */
 export function modello(id, v = 0) {
   if (INTERI[id]) { const G = INTERI[id](); G.userData.id = id; return G }
-  const nome = v ? `${id}/${v}` : id; let f = forme.get(nome); if (!f) { const q = FATTI[id](v), una = (L) => (L?.length ? fondiMaterie(L) : null), tutto = q.t && !q.t[0].g; forme.set(nome, (f = { cala: q.cala, prese: q.prese, tenuta: q.tenuta, p: tutto ? null : una(q.p), v: q.v ? fondiMaterie(q.v.map(soloForma)) : null, l: una(q.l), g: una(q.g), a: una(q.a), b: una(q.b), f: q.f, liquido: q.liquido, t: q.t?.map((k) => ({ ...k, g: k.g ? fondiMaterie([k.g]) : una(q.p) })) })) }
+  const nome = v ? `${id}/${v}` : id; let f = forme.get(nome); if (!f) { const q = v ? FATTI[id](v) : fatto(id), una = (L) => (L?.length ? fondiMaterie(L) : null), tutto = q.t && !q.t[0].g; forme.set(nome, (f = { cala: q.cala, prese: q.prese, tenuta: q.tenuta, p: tutto ? null : una(q.p), v: q.v ? fondiMaterie(q.v.map(soloForma)) : null, l: una(q.l), g: una(q.g), a: una(q.a), b: una(q.b), f: q.f, liquido: q.liquido, t: q.t?.map((k) => ({ ...k, g: k.g ? fondiMaterie([k.g]) : una(q.p) })) })) }
   const G = new THREE.Group(), U = G.userData, metti = (g, m = pieno(), dove = G) => { if (!g) return null; const o = new THREE.Mesh(g, m); o.castShadow = o.receiveShadow = true; if (m.userData.occhio) o.onBeforeRender = occhio; dove.add(o); return o }
-  U.id = id; U.variante = v; U.cala = f.cala; if (f.prese) U.prese = f.prese; if (f.tenuta) U.tenuta = f.tenuta; U.corpo = metti(f.p); U.boccone = metti(f.b); U.accanto = metti(f.a); U.fette = f.f?.map((g) => metti(g)); U.tagli = f.t?.map((k) => { const due = k.che === 5, o = metti(k.g, consumabile(due ? { ...k, faccia: 'fuori' } : k)); o.userData.taglio = k; if (due) { const d = metti(k.g, consumabile({ ...k, faccia: 'dentro', piano: o.material.userData.piano }), o); d.castShadow = false; d.onBeforeRender = soloTagliato; d.onAfterRender = tuttaIntera } return o })
+  U.id = id; U.variante = v; U.cala = f.cala; if (f.prese) U.prese = f.prese; if (f.tenuta) U.tenuta = f.tenuta; U.corpo = metti(f.p); U.boccone = metti(f.b); U.accanto = metti(f.a); U.fette = f.f?.map((g) => metti(g)); U.tagli = f.t?.map((k) => { const due = pieni(k.che), o = metti(k.g, consumabile(due ? { ...k, faccia: 'fuori' } : k)); o.userData.taglio = k; if (due) { const d = metti(k.g, consumabile({ ...k, faccia: 'dentro', piano: o.material.userData.piano }), o); d.castShadow = false; d.onBeforeRender = soloTagliato; d.onAfterRender = tuttaIntera } return o })
   if (f.l) { U.liquido = metti(f.l, consumabile({ che: f.liquido.che ?? 0, dentro: f.liquido.sopra, r: f.liquido.r, seme: f.liquido.seme })); U.liquido.userData.liquido = { ...f.liquido, h: f.liquido.y1 }; if (f.g) { U.galla = new THREE.Group(); G.add(U.galla); metti(f.g, pieno(), U.galla) } riempi(G, 1) }
   // Prima quello che sta davanti: la scheda non calcola la ciotola dove poi la coprono canederli e brodo.
   if (U.tagli && U.liquido) { for (const o of U.tagli) o.renderOrder = -3; U.liquido.renderOrder = -2; if (f.liquido.che === 7) U.liquido.castShadow = false /* la forma arriva sopra il pelo e gli farebbe ombra; la fa già la scodella */; if (U.corpo) U.corpo.renderOrder = -1 }
@@ -169,11 +223,13 @@ export function riempi(G, v) {
 /** Di quanto bisogna piegare il bicchiere (radianti) perché quello che resta arrivi all'orlo. orlo: [altezza, raggio]. */
 export const versaDi = (G, [H, R]) => { const L = G.userData.liquido?.userData.liquido; return L ? Math.min(1.42, Math.atan2(H - L.h, R)) : 0 }
 /** Quanto si è mangiato, 0..1: una cosa sola o più pezzi, uno dopo l'altro. */
-export function morsicato(G, k) { const T = G.userData.tagli; if (!T) return; T.forEach((o, i) => { const q = Math.min(1, Math.max(0, k * T.length - i)), c = o.userData.taglio; o.material.userData.piano.value.set(...c.asse, q > 0 ? c.da + (c.a - c.da) * q : 9); o.visible = q < 0.999; if (c.che === 5) o.castShadow = q <= 0 /* la metà già mangiata faceva ancora ombra sul taglio */ }); if (G.userData.cala) riempi(G, 1 - G.userData.cala * Math.min(1, k)) }
+export function morsicato(G, k) { const T = G.userData.tagli; if (!T) return; T.forEach((o, i) => { const q = Math.min(1, Math.max(0, k * T.length - i)), c = o.userData.taglio; o.material.userData.piano.value.set(...c.asse, q > 0 ? c.da + (c.a - c.da) * q : 9); o.visible = q < 0.999; if (pieni(c.che)) o.castShadow = q <= 0 /* la metà già mangiata faceva ancora ombra sul taglio */ }); if (G.userData.cala) riempi(G, 1 - G.userData.cala * Math.min(1, k)) }
 /** I quattro stati di chi mangia, detti per nome. */
 export const STATI = { intero: 0, meta: 0.5, quasi: 0.85, avanzi: 1 }
 export const stato = (G, nome) => morsicato(G, STATI[nome] ?? 0)
 
+/** I bocconi che al taglio si vedono pieni, in due maglie: 5 i canederli, 8 la carne. */
+const pieni = (che) => che === 5 || che === 8
 /** Una materia che si consuma: sparisce oltre un piano, e sul taglio si vede il dentro (o il pelo del liquido), con la profondità giusta. Nessun triangolo in più. */
 // `faccia`: divisa in due maglie. Il fuori non fa nessun conto del taglio; il dentro scrive la distanza del taglio, sennò il brodo gli passava davanti, e si disegna solo dopo il primo morso.
 function consumabile({ che = 0, dentro = '#ffffff', morso = 0, r = 0.03, seme = 0, faccia = '', piano = null }) {
@@ -194,6 +250,7 @@ function consumabile({ che = 0, dentro = '#ffffff', morso = 0, r = 0.03, seme = 
         vec3 pane=mix(vec3(.74,.53,.27),vec3(.60,.38,.16),h.y)*(.80+.42*e.a), o=pane; ru=.34; if(h.x>.80&&h.x<.90) o=vec3(.40,.20,.07)*(.7+.6*g.a);
         if(h.x>=.90){ o=mix(vec3(.34,.07,.05),vec3(.55,.19,.14),g.a); o=mix(o,vec3(.78,.58,.44),smoothstep(.52,.62,e.b)); ru=.2; }
         o=mix(o,vec3(.54,.33,.13)*(.85+.3*g.a),lega*.5); if(f.x>.955) o=mix(o,vec3(.07,.16,.03),.85); alI=(1.-lega)*(h.x>=.90?.3:1.)+.35*e.a; return o; }`)
+    if (che === 8) metti('float gLegno, gPasta, gVetro;', 'float gLegno, gPasta, gVetro; float alI=0.;')
     metti('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
       if(dot(vQui,uPiano.xyz)+denti(vQui)>uPiano.w) discard;
       bool dentroT=${che === 6 || faccia === 'fuori' ? 'false' : faccia ? 'true' : '!gl_FrontFacing'}; vec3 pT=vQui; if(dentroT){ vec3 dT=vQui-uOcchio; float den=dot(uPiano.xyz,dT); if(abs(den)>1e-6){ float tT=(uPiano.w-dot(uPiano.xyz,uOcchio))/den; pT=uOcchio+dT*tT; tT=(uPiano.w-denti(pT)-dot(uPiano.xyz,uOcchio))/den; pT=uOcchio+dT*(tT>0.&&tT<1.?tT:1.); } }${che === 7 || faccia === 'dentro' ? ' vec4 mondoT=uMondo*vec4(pT+uPiano.xyz*.0006,1.);' : ''}`)
@@ -209,7 +266,8 @@ function consumabile({ che = 0, dentro = '#ffffff', morso = 0, r = 0.03, seme = 
     `c*=.8+.5*g1.a; lucT=.42;`,
     `float y=pT.y+.0016*sin(pT.z*160.)+.001*(g1.b-.5); vec3 mol=c*(.72+.42*g1.a+.2*g2.b); mol=mix(mol,mol*.62,smoothstep(.62,.74,g2.a)); c=mol; if(y>.0185&&y<.0235) c=mix(vec3(.12,.3,.03),vec3(.42,.62,.12),g2.b); else if(y>=.0235&&y<.0288) c=vec3(.93,.6,.16); else if(y>=.0288&&y<.036) c=mix(vec3(.36,.03,.04),vec3(.75,.36,.3),smoothstep(.45,.6,g2.a)); lucT=.6;`,
     `c=impasto(pT,lucT)*(.82+.30*g2.a); float buco=smoothstep(.56,.68,g1.a*.5+g2.b*.5); c*=1.-.32*buco; alI-=buco*.9; lucT=mix(lucT+.10,.2,.6*g2.g);`, '',
-    `float rT=length(pT.xz)/uRaggio, fondo=clamp(1.-rT*rT,0.,1.); c=mix(vec3(.95,.80,.50),c,smoothstep(0.,.34,fondo)); c=mix(c,c*vec3(.96,.88,.74),smoothstep(.25,.95,fondo)); c*=.90+.24*g1.b; vec4 o1=occhiB(pT.xz,62.), o2=occhiB(pT.zx+.3,155.); float og=max(o1.x,o2.x*.85); c=mix(c,c*1.22+vec3(.10,.065,.012),og*.62); c=mix(c,vec3(.98,.80,.42),max(o1.w,o2.w*.7)*.30); pendeT=(o1.x>.1?o1.yz:o2.zy*.8)*.10; lucT=.035+.05*(1.-og);`][che]}
+    `float rT=length(pT.xz)/uRaggio, fondo=clamp(1.-rT*rT,0.,1.); c=mix(vec3(.95,.80,.50),c,smoothstep(0.,.34,fondo)); c=mix(c,c*vec3(.96,.88,.74),smoothstep(.25,.95,fondo)); c*=.90+.24*g1.b; vec4 o1=occhiB(pT.xz,62.), o2=occhiB(pT.zx+.3,155.); float og=max(o1.x,o2.x*.85); c=mix(c,c*1.22+vec3(.10,.065,.012),og*.62); c=mix(c,vec3(.98,.80,.42),max(o1.w,o2.w*.7)*.30); pendeT=(o1.x>.1?o1.yz:o2.zy*.8)*.10; lucT=.035+.05*(1.-og);`,
+    `vec4 fB=texture2D(tGrana,vec2(pT.z*7.+pT.x*4.,pT.y*46.+g1.b*.35)); c*=.62+.72*fB.a; c=mix(c,c*vec3(1.42,1.36,1.28)+.012,smoothstep(.5,.68,g2.b)*.55); c=mix(c,c*.5,smoothstep(.60,.70,g1.a)*.6); alI=fB.a*1.2; lucT=.34+.2*g2.a;`][che]}
         diffuseColor.rgb=c; }${che === 5 ? ' else if(gPasta>.5){ float ru; diffuseColor.rgb=vColor.rgb*impasto(vQui,ru); lucT=ru*(.55+.45*vColor.b); }' : ''}`)
     metti('float metalnessFactor=step(1.,vGr.w);', 'float metalnessFactor=step(1.,vGr.w); if(dentroT){ roughnessFactor=lucT; metalnessFactor=0.; }' + (che === 5 ? ' else if(gPasta>.5) roughnessFactor=lucT;' : ''))
     metti('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n if(dentroT) normal=normalize(uNv+(viewMatrix*vec4(pendeT.x,0.,pendeT.y,0.)).xyz);' + (faccia === 'dentro' ? ' { vec3 vT=(uVista*vec4(pT,1.)).xyz, px=dFdx(vT), py=dFdy(vT), r1=cross(py,normal), r2=cross(normal,px); float det=dot(px,r1); normal=normalize(abs(det)*normal-sign(det)*.00022*(clamp(dFdx(alI),-.16,.16)*r1+clamp(dFdy(alI),-.16,.16)*r2)); }' : che === 5 ? ' { float hx=clamp(dFdx(alI),-.16,.16)*.00022, hy=clamp(dFdy(alI),-.16,.16)*.00022; if(!dentroT&&gPasta>.5){ vec3 px=dFdx(-vViewPosition), py=dFdy(-vViewPosition), r1=cross(py,normal), r2=cross(normal,px); float det=dot(px,r1)*faceDirection; normal=normalize(abs(det)*normal-sign(det)*(hx*r1+hy*r2)); } }' : ''))
@@ -220,6 +278,7 @@ function consumabile({ che = 0, dentro = '#ffffff', morso = 0, r = 0.03, seme = 
       #define ombraM(a,b,c,d,e,f) (.28+.18*(getShadow(a,b,c,d,e,(f)+vec4(vec2(.8,2.1)/(b),0.,0.))+getShadow(a,b,c,d,e,(f)+vec4(vec2(-2.1,.8)/(b),0.,0.))+getShadow(a,b,c,d,e,(f)+vec4(vec2(-.8,-2.1)/(b),0.,0.))+getShadow(a,b,c,d,e,(f)+vec4(vec2(2.1,-.8)/(b),0.,0.))))` : '')) }
     // La mollica umida lascia passare la luce: all'ombra resta color pane, non prende solo l'azzurro del cielo.
     if (che === 5) metti('#include <aomap_fragment>', '#include <aomap_fragment>\n if(dentroT||gPasta>.5){ float lT=dot(reflectedLight.indirectDiffuse/max(diffuseColor.rgb,vec3(.02)),vec3(.30,.55,.15)); reflectedLight.indirectDiffuse=mix(reflectedLight.indirectDiffuse,diffuseColor.rgb*lT*vec3(1.22,1.,.74)*1.25,.85); }')
+    if (che === 8) metti('#include <aomap_fragment>', '#include <aomap_fragment>\n if(dentroT){ float lT=dot(reflectedLight.indirectDiffuse/max(diffuseColor.rgb,vec3(.02)),vec3(.30,.55,.15)); reflectedLight.indirectDiffuse=mix(reflectedLight.indirectDiffuse,diffuseColor.rgb*lT*vec3(1.1,1.,.88)*1.1,.8); }')
     if (che === 7) metti('#include <aomap_fragment>', '#include <aomap_fragment>\n if(dentroT){ float lT=dot(reflectedLight.indirectDiffuse/max(diffuseColor.rgb,vec3(.02)),vec3(.30,.55,.15)); reflectedLight.indirectDiffuse=mix(reflectedLight.indirectDiffuse,diffuseColor.rgb*lT*vec3(1.18,1.,.78)*1.15,.7); }')
     // Solo i liquidi spostano la profondità. Scriverla anche per gli altri toglieva alla scheda lo scarto di quello che è coperto.
     if (liquido || faccia === 'dentro') metti('#include <opaque_fragment>', `#include <opaque_fragment>

@@ -7,7 +7,7 @@ import { accendi } from './lumi.js'
 import * as THREE from 'three'
 import { aPiombo } from './a-piombo.js'
 import { attese } from './folla.js'
-import { fumetto } from './gente-pista.js'
+import { fumetto, scrivi } from './fumetto.js'
 import { Schlager, incidi, battito } from './schlager.js'
 import { Persone, Via, eHey, eCoro } from './persone.js'
 import { terrazza, TEMI } from './terrazza.js'
@@ -167,7 +167,7 @@ function monta(festa, q) {
   const brindisi = S.gente.map((p, i) => (p.fa === 'brinda' ? i : -1)).filter((i) => i >= 0), dentro = (x, z) => Math.abs(x) <= W / 2 + .02 && Math.abs(z) <= D / 2 + .02
   // dove si poggiano i piedi: pedana, palco, neve; chi balla su un tavolo o su una panca resta su quel piano
   const suoloDi = (x, z, p) => { if (p?.d.suolo && p.rif?.stato === 'festa') return p.d.suolo(x, z, p); if (p?.d.sul || p?.d.fa === 'dj' || p?.d.fa === 'fisa') { if (p.rif?.stato === 'festa' && !p.m.giu) return p.d.y ?? 0 } if (p?.d.fa === 'siede' && p.rif?.stato === 'festa') return p.d.y ?? 0; return dentro(x, z) ? 0 : suolo(x, z) }
-  const bolle = new Map(Object.entries(FRASI).map(([k, l]) => [k, l.map((t) => { const f = fumetto(t); f.material.depthTest = true; f.material.sizeAttenuation = false; f.visible = false; f.userData.bocca = 0.42; G.add(f); return f })]))
+  const bolle = new Map(Object.entries(FRASI).map(([k, l]) => [k, l.map((t) => { const f = fumetto(t); f.visible = false; f.userData.bocca = 0.42; G.add(f); return f })]))
   const scena = { G, S, telo, stoffe: F.stoffe, aloni, gente: S.gente, luci: F.luci, lampadine: F.n, bolle, battuta: -1, male, tranquilla, coriandoli: q.grande ? coriandoli(G) : null, mantice, sciTavola: null, fermi: null }
   scena.gruppo = persone.gruppo({
     G, nome: q.nome, gente: S.gente, suolo: suoloDi, ostacoli: S.ostacoli, musica: true, seme: q.nome.length * 7, scene: {
@@ -315,7 +315,7 @@ export class Festa {
   }
 
   /** Un fumetto in un punto della festa (già disegnato, si accende e si sposta). I muri lo coprono. */
-  grida(S, chiave, x, y, z, secondi, quale = 0) { const f = S.bolle.get(chiave)?.[quale]; if (!f || (chiave === 'paura' && !parlata.urlo())) return; const chi = f.userData.chi ??= { ruolo: 'festa', fum: f }; chi.x = x; chi.z = z; if (!parlata.chiede(chi, FRASI[chiave][quale], secondi, chiave === 'paura' ? 3 : chiave === 'ciao' ? 2 : 1, PERCHE[chiave])) return; f.position.set(x, y, z); f.visible = true; f.userData.fino = secondi
+  grida(S, chiave, x, y, z, secondi, quale = 0) { const f = S.bolle.get(chiave)?.[quale]; if (!f || (chiave === 'paura' && !parlata.urlo())) return; const chi = f.userData.chi ??= { ruolo: 'festa', fum: f }; chi.x = x; chi.z = z; if (!parlata.chiede(chi, FRASI[chiave][quale], secondi, chiave === 'paura' ? 3 : chiave === 'ciao' ? 2 : 1, PERCHE[chiave])) return; { const peso = chiave === 'paura' ? 3 : 1; scrivi(f, FRASI[chiave][quale], { peso, tono: 'piano' }) } f.position.set(x, y, z); f.visible = true; f.userData.fino = secondi
     vivo.manda('fumetto', { n: chi, testo: FRASI[chiave][quale] })
   }
   parole(S, B, b, dist) {
