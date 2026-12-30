@@ -276,3 +276,26 @@ A calpestio: una riga mia in `raccogli`: se `geometry.userData.vero` c'è, si se
 - A regia e trama: il gioco pubblicato però lo scarica lo stesso alla prima apertura, con tutta `public/krampus/` (circa 30 MB), perché `vite.config.js` (`offline`) mette in scorta ogni file. Proposta, non applicata: in `F` aggiungere `&& !f.startsWith('krampus/')`; nel gestore `fetch`, accanto a `'/voci/'`, `||e.request.url.includes('/krampus/')`, così restano salvati dopo il primo uso.
 - Foto sul PC (361937f1, solo studio): copia pronta in 0,8 s; tutti i 53 pezzi in 2,8 s, ma erano già cotti: nel gioco no. Da lontano la copia e il villaggio vero si somigliano, anche di notte. Da vicino la copia si riconosce: pareti a fessure, niente sci, e la neve pestata era una macchia piatta (tolta da vicino, correzione non rivista). `rif-soglia` senza pezzi veri guardava il cielo: lo studio non trovava la casa per nome; corretto.
 - Negozio «Lamina» (76d0e42d): righe piccole dell’insegna dipinte e leggibili, parete dei guanti illuminata, merce 57 su 57. Visto nello studio (Linux), non in partita. Foglio: `prove/uscite/negozio-finale.jpg`. Aspetta il voto della regia per main.
+
+### 30 dicembre: peso degli interni (visto nello studio, NON in partita)
+- Le tre stanze vere (`negozio`, `stubn-0`, `stubn-1`) erano una maglia sola, sempre intera. Ora hanno quattro gradini e il negozio è in otto riquadri: `montaStanza` in `src/stubn-viva.js` prende quello il cui errore sta sotto a 0,6 punti dello schermo; col mirino torna quello da vicino. Il primo gradino sposta meno di 0,25 mm. File da 20,1 a 11,2 MB.
+- Non hanno trame: luce e colore stanno nei punti. Gli altri rifugi hanno dietro ai vetri l'immagine comune `stanze.webp`.
+- Dopo Blender serve `node strumenti/interni-gradini.mjs <stanza>`; il gioco non legge più il file com'esce da `negozio.py` e `stubn.py`.
+- Da dietro la casa stanza e merce del negozio non si disegnano.
+- Prove: `prove/interni-peso.mjs` (quanto pesa ogni interno e ogni rifugio), `prove/interni-gradini.mjs` (prima e dopo, punto per punto).
+- Negozio completo di merce sul PC, in corsia secca, con 9fd5c85d4 unito: niente contesto perso, viste fuori-10m, fuori-3m, dentro-porta e dentro-sci a posto (senza le due correzioni di `bagnata()` era nero). Da dentro 4,1 milioni di triangoli e 36 ms dalla porta, indicativi: la merce ne fa 820 mila, il resto va contato.
+- Resta: vista completa del negozio su Windows online (anche dentro-banco), foto degli interni leggeri sui Mac, costruzione e protetti con giro-nuvola su questa unione (verdi solo su quella prima), poi alleggerire la merce da lontano.
+- Le foto prima e dopo vogliono `prove/uscite/interni-prima`, che non è nel ramo: si rifà coi file di Blender, `git show b35a052f:public/interni/<stanza>.bin`, e `INTERI=` di `strumenti/interni-gradini.mjs`.
+
+### 30 dicembre, passaggio alla chat «Spigolo online: paese, mezzi e interni»
+- Giro online in corso su e1b330ad1: 52766682507 (`gh run view 52766682507`, foto con `gh run download`): costruzione, protetti-urti, stubn-viva, negozio-cammina, entrata-conta, e su Windows il negozio completo con cinque viste, dentro-banco compresa. Esito non ancora letto da questa chat.
+- Resta, in ordine: 1) leggere quel giro e guardare le foto del negozio; 2) foto degli interni leggeri sui Mac con `prove/interni-gradini.mjs`, dopo aver rifatto `prove/uscite/interni-prima` (vedi sopra); 3) commit «PRONTO: …» con prove e difetti; 4) merce del negozio da alleggerire da lontano (`src/negozio-merce.js`, 820 mila triangoli) e contare da dove vengono gli altri: 4,1 milioni dalla porta.
+- `prove/negozio.mjs`: le viste vanno separate da spazi, non da virgole; con le virgole non fotografa niente e dice lo stesso «tutto ok».
+- Niente di questo è stato visto in partita. Le foto già fatte sono sul PC, nelle note comuni, cartella `interni/`.
+- Villaggio Krampus: ramo `claude/spigolo-krampus-villaggio`, 6edad970, tutto spinto. Aspetta la partita della trama e il voto della regia.
+
+### 30 dicembre, chiusura (unito `claude/spigolo-gente-cappelli-passi` e main 99139967f)
+- Negozio completo su Windows online, senza scheda, giro 52841523016: fuori-10m, fuori-3m, dentro-porta, dentro-sci, dentro-banco, tutte buone (`prove/fogli/negozio-windows-3012.jpg`; l'ultima è del Mac). Prima la prova aspettava un minuto solo: fotografava la merce sospesa in una stanza vuota. Ora aspetta tutti i 57 capi e la stanza.
+- Interni leggeri e interi sui Mac, giro 52846228313 (`prove/fogli/interni-leggeri-3012.jpg`, prima a sinistra): a occhio uguali; cambia forte al massimo un punto su quattrocento. Da dentro il negozio passa da 846 a 583 mila triangoli, da 10 metri a 213 mila.
+- Il giro dei Mac ha già `PROVA=confronto`: per `strumenti/interni-gradini.mjs` vuol dire «conta e non scrivere», quindi va svuotata. `giro-mac.sh` rilanciato con la stessa partenza e lo stesso tema non parte: serve un hash di prima diverso.
+- Difetti: la merce resta di 820 mila triangoli, 4,1 milioni in tutto dalla porta; nelle foto di Windows mancano commesso e cliente, che sui Mac ci sono; nello studio fra le assi della Stubn passa un filo chiaro, uguale prima e dopo; cappelli e passi della gente provati solo coi conti (`cappelli-passi`), senza foto nuove; niente visto in partita. Da misurare sul PC: tempi della scheda dentro il negozio (36 ms indicativi dalla porta).
