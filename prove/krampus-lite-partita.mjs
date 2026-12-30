@@ -1,5 +1,6 @@
 // La lite coi Krampus nel gioco vero, a piedi, guardata di lato: chi carica, l'arma in mano, il colpo che arriva, Bomba che lo prende, i rinforzi. Foto nei momenti giusti e che cosa è successo.
 //   PORTA=5449 USCITE=cartella node prove/con-server.mjs prove/krampus-lite-partita.mjs [vroni]
+// DIFESA=1: Bomba non picchia, para e schiva; poi se ne arrabbiano altri due e gli vanno addosso in tre.
 import puppeteer from 'puppeteer-core'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { OROLOGIO } from './orologio.js'
@@ -14,7 +15,8 @@ try {
   // il gioco va da solo, disegnato, finché il villaggio e i corpi ci sono: si resta fermi
   await ev(() => { window.__fermo = false }); let q; for (;;) { q = await ev(() => { corri(.1); for (let i = 0; i < 2; i++) sc.ritrae(); return { casa: !!K()?.pronto, vivi: K() ? [...K().vivi.values()].filter((v) => v.vero).length : 0 } }); if (q.casa && q.vivi >= 8 || Date.now() - T0 > 260e3) break; await dorme(60) } dice('villaggio e almeno otto Krampus', q.casa && q.vivi >= 8, { ...q, dopo: sec() })
   await ev(async (id) => {
-    const { vivo } = await import('/src/vivo.js'), H = X.vivi.H; if (H.dialogo && !H.dialogo.finito) H.dialogo.chiudi(); window.EV = []; const t0 = K().K.t; for (const n of ['rabbia', 'arma', 'chiama', 'corno', 'rinforzo', 'arriva', 'carica', 'colpo', 'preso', 'para', 'aTerra', 'tregua', 'finita']) vivo.su('krampus:' + n, (d) => EV.push([+(K().K.t - t0).toFixed(1), n, d.chi, d.arma ?? d.grado ?? d.mezzo ?? '', d.preso ?? d.botta?.dove ?? null]))
+    const { vivo } = await import('/src/vivo.js'), H = X.vivi.H; if (H.dialogo && !H.dialogo.finito) H.dialogo.chiudi(); window.EV = []; const t0 = K().K.t; for (const n of ['rabbia', 'arma', 'chiama', 'corno', 'rinforzo', 'arriva', 'carica', 'colpo', 'preso', 'para', 'aTerra', 'tregua', 'finita']) vivo.su('krampus:' + n, (d) => EV.push([+(K().K.t - t0).toFixed(1), n, d.chi, d.arma ?? d.grado ?? d.mezzo ?? '', d.preso ?? d.botta?.dove ?? null, d.difesa ?? null])); window.MODO = ''; vivo.su('krampus:carica', (d) => { window.ARRIVA = { chi: d.chi, t: K().K.t + (d.tempo ?? .5) } })
+    window.difendi = () => { const D = I.pugni.difesa, A = window.ARRIVA; if (!MODO) return; D.calda = Math.max(D.calda, 1); const v = verso(), d = S.d; if (v && !D.via) d.rotta = I.P.yaw = Math.atan2(v.k.x - d.x, d.z - v.k.z); I.pugni.comando({ che: 'mira', giu: true }); if (MODO === 'schiva' && A && A.t - K().K.t < .2 && A.t > K().K.t && !D.via && D.su) { D.leve.x = 1; D.leve.y = 0; D.schiva() } }
     const T = I.pugni.lotta.tu; window.PRESI = []; const era = T.prende.bind(T); T.prende = (e, c) => { const r = era(e, c); PRESI.push([e.che, e.dove, T.ultimo?.punto, +T.R.vita.toFixed(2), T.R.giu]); return r }
     window.verso = () => { const d = S.d, L = [...K().vivi.values()].filter((v) => v.vero && !(v.k.lite?.giu > 0)).sort((a, b) => Math.hypot(a.k.x - d.x, a.k.z - d.z) - Math.hypot(b.k.x - d.x, b.k.z - d.z)); return L.find((v) => v.k.lite) ?? L[0] }
     window.mena = () => { const v = verso(), d = S.d; if (!v || I.pugni.lotta.tu.occupato) return; d.rotta = I.P.yaw = Math.atan2(v.k.x - d.x, d.z - v.k.z); I.pugni.comando({ che: 'spara', giu: true }) }
@@ -24,13 +26,29 @@ try {
       k.position.set(P[0], Math.max(y + .5, I.P.M.altezza(...P) + 1.2), P[1]); k.up.set(0, 1, 0); k.fov = 42; k.updateProjectionMatrix(); k.lookAt(new V(x, y, z)); k.updateMatrixWorld(); for (let i = 0; i < 2; i++) sc.ritrae(); const u = sc.r.domElement.toDataURL('image/jpeg', .88); k.fov = f; k.updateProjectionMatrix(); return { u, arma: n.M?.arma ?? null, inMano: !!n.arma?.o?.visible, lui: { chi: n.k.id, scosso: n.k.scosso ?? null, punto: n.M?.R?.punto ?? null }, lontano: +l.toFixed(1), tu: { giu: I.pugni.lotta.tu.giu, reagisce: I.pugni.lotta.tu.attivo } } }
     const v = K().vivi.get(id), k = (v?.vero ? v : verso()).k; S.d.x = k.x + 1.3 * Math.sin(k.rotta); S.d.z = k.z - 1.3 * Math.cos(k.rotta); corri(.2)
   }, CHI)
-  const CERCO = { preso: 3, carica: 2, arma: 2, colpo: 3, chiama: 1, corno: 1, arriva: 2, aTerra: 1, finita: 1 }, fatte = []; let letti = 0
-  for (let i = 0; i < 400 && Date.now() - T0 < FINE; i++) {
+  if (process.env.DIFESA) await difese(ev, p)
+  const CERCO = process.env.DIFESA ? {} : { preso: 3, carica: 2, arma: 2, colpo: 3, chiama: 1, corno: 1, arriva: 2, aTerra: 1, finita: 1 }, fatte = []; let letti = 0
+  for (let i = 0; i < (process.env.DIFESA ? 0 : 400) && Date.now() - T0 < FINE; i++) {
     const N = await ev((i, letti) => { for (let j = 0; j < 6; j++) { if ((i * 6 + j) % 72 === 0) mena(); if (K().K.lite.ora) K().K.lite.ora.fermo = 0; muovi(); if (EV.length > letti) break } if (i % 3 === 0) sc.ritrae(); return EV.slice(letti) }, i, letti); letti += N.length
     const m = N.find(([, n, , , preso]) => CERCO[n] > 0 && (n !== 'colpo' || preso)); if (m) { CERCO[m[1]]--; if (m[1] !== 'finita') await ev((n) => { for (let j = 0; j < n; j++) muovi() }, { preso: 7, carica: 14, arma: 50, colpo: 7, chiama: 25, corno: 60, arriva: 30, aTerra: 70 }[m[1]]); const f = await ev((c) => scatta(c), m[2]), nome = String(fatte.length + 1).padStart(2, '0') + '-' + m[1]; mkdirSync(DOVE, { recursive: true }); writeFileSync(`${DOVE}/${nome}.jpg`, Buffer.from(f.u.split(',')[1], 'base64')); delete f.u; fatte.push(nome); console.log('foto', nome, m.join(' '), JSON.stringify(f), sec()) }
     if (N.some((q) => q[1] === 'finita')) break; await dorme(0)
   }
   const E = await ev(() => ({ EV, PRESI })), conta = (n) => E.EV.filter((q) => q[1] === n).length; console.log('che cosa è successo', JSON.stringify(E.EV)); console.log('presi da Bomba', JSON.stringify(E.PRESI))
-  dice('qualcuno carica e mena', conta('carica') > 0 && conta('colpo') > 0, { carica: conta('carica'), colpo: conta('colpo') }); dice('i colpi arrivano sul corpo di Bomba', E.PRESI.length > 0 && E.PRESI.every((q) => q[2]), E.PRESI.length); dice('i pugni di Bomba arrivano a loro', conta('preso') > 0, conta('preso')); dice('le armi escono', conta('arma') > 0, conta('arma')); dice('foto', fatte.length >= 4, fatte.join(' '))
+  if (!process.env.DIFESA) { dice('qualcuno carica e mena', conta('carica') > 0 && conta('colpo') > 0, { carica: conta('carica'), colpo: conta('colpo') }); dice('i colpi arrivano sul corpo di Bomba', E.PRESI.length > 0 && E.PRESI.every((q) => q[2]), E.PRESI.length); dice('i pugni di Bomba arrivano a loro', conta('preso') > 0, conta('preso')); dice('le armi escono', conta('arma') > 0, conta('arma')); dice('foto', fatte.length >= 4, fatte.join(' ')) }
 } catch (e) { errori.push(String(e.stack ?? e).slice(0, 500)) } finally { await b.close().catch(() => {}) }
+async function difese(ev) {
+  const scrivi = async (nome, chi) => { const f = await ev((c) => scatta(c), chi); mkdirSync(DOVE, { recursive: true }); writeFileSync(`${DOVE}/${nome}.jpg`, Buffer.from(f.u.split(',')[1], 'base64')); delete f.u; console.log('foto', nome, JSON.stringify(f), sec()) }
+  await ev(() => { K().colpito(verso().k.id, 4, { arma: 'mani' }) }); let letti = 0
+  for (const modo of ['para', 'schiva']) {
+    await ev((m) => { window.MODO = m; for (const v of K().vivi.values()) if (v.k.lite) v.k.lite.giu = 0 }, modo); let n = 0
+    for (let i = 0; i < 260 && n < 2 && Date.now() - T0 < FINE; i++) {
+      const N = await ev((l) => { for (let j = 0; j < 8; j++) { difendi(); if (K().K.lite.ora) K().K.lite.ora.fermo = 0; muovi(); if (EV.slice(l).some((q) => q[1] === 'colpo')) break } if (Math.random() < .3) sc.ritrae(); return EV.slice(l) }, letti); letti += N.length
+      const c = N.find((q) => q[1] === 'colpo'); if (c) { console.log(modo, JSON.stringify(c)); if (c[5] === modo) { n++; await ev(() => { for (let j = 0; j < 3; j++) muovi() }); await scrivi(`${modo}-${n}`, c[2]) } } await dorme(0)
+    }
+    dice(modo === 'para' ? 'Bomba para' : 'Bomba schiva', n > 0, n)
+  }
+  const L = await ev(() => { window.MODO = 'para'; const d = S.d, L = [...K().vivi.values()].filter((v) => v.vero && !v.k.lite && !v.k.nascosto && !v.k.capanna && v.k.stato !== 'dorme').sort((a, b) => Math.hypot(a.k.x - d.x, a.k.z - d.z) - Math.hypot(b.k.x - d.x, b.k.z - d.z)).slice(0, 3); for (const v of L) K().colpito(v.k.id, 4, { arma: 'mani' }); return L.map((v) => [v.k.id, +Math.hypot(v.k.x - d.x, v.k.z - d.z).toFixed(1)]) }); console.log('si arrabbiano anche', JSON.stringify(L))
+  let tanti = 0, foto = 0; for (let i = 0; i < 300 && foto < 3 && Date.now() - T0 < FINE; i++) { const n = await ev(() => { for (let j = 0; j < 8; j++) { difendi(); if (K().K.lite.ora) K().K.lite.ora.fermo = 0; muovi() } if (Math.random() < .3) sc.ritrae(); const d = S.d; return [...K().vivi.values()].filter((v) => v.vero && v.k.lite && !(v.k.lite.giu > 0) && Math.hypot(v.k.x - d.x, v.k.z - d.z) < 3.2).length }); tanti = Math.max(tanti, n); if (n >= 2 && i % 8 === 0) await scrivi(`tanti-${++foto}`, null); await dorme(0) }
+  const [insieme, vita] = await ev(() => { const T = EV.filter((q) => q[1] === 'colpo').map((q) => q[0]); let m = 0; for (const t of T) m = Math.max(m, T.filter((u) => u >= t && u < t + .35).length); return [m, +I.pugni.lotta.tu.R.vita.toFixed(2)] }); dice('addosso in due o più', tanti >= 2, { tanti, 'colpi nello stesso istante': insieme, vita })
+}
 dice('nessun errore', !errori.length, errori.slice(0, 2).join(' | ')); console.log(sec(), ko ? 'DA RIFARE' : 'tutto a posto'); process.exit(ko ? 1 : 0)
