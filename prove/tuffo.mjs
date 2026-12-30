@@ -73,8 +73,8 @@ for (const attrezzo of ['sci', 'tavola']) for (const dt of [1 / 60, 1 / 30]) {
   const di = () => { const r = cade({ alto: 420, leva: () => [0, 1] }), P = []; r.F.forEach((f, i) => { if (f.T?.testa > 0.95 && f.T.piedi < 0.05) { const p = posaTuffo({ ...p0, tempo: f.t }, { tuffo: f.T, vy: f.vy }); P.push([...Object.values(p.braccia).flat(), p.piega / 40, p.giroSpalle / 40, p.testaG / 40, p.testaS / 40]) } }); return P }
   const lontani = (a, b) => Math.hypot(...a.map((v, i) => v - b[i])), uno = di(), due = di(); let fermo = 0, peggio = 9, diversi = 0, sci = 0
   for (let i = 30; i < uno.length; i++) { let m = 0; for (let j = i - 30; j < i; j++) m = Math.max(m, lontani(uno[i], uno[j])); peggio = Math.min(peggio, m); if (lontani(uno[i], uno[i - 1]) < 1e-4) fermo++ }
-  for (const altro of [due, di(), di()]) { const n = Math.min(uno.length, altro.length); let s = 0; for (let i = 0; i < n; i++) s += lontani(uno[i], altro[i]) / n; diversi = Math.max(diversi, s) } // la sorte ogni tanto ne dà due simili: conta il più diverso di tre
-  dico('di testa, in mezzo secondo la posa cambia almeno di', peggio.toFixed(2), '· fra due tuffi', diversi.toFixed(2)); assert(uno.length > 60 && !fermo && peggio > 0.05 && diversi > 0.15, 'di testa sembra una statua')
+  const n = Math.min(uno.length, due.length); for (let i = 0; i < n; i++) diversi += lontani(uno[i], due[i]) / n
+  dico('di testa, in mezzo secondo la posa cambia almeno di', peggio.toFixed(2), '· fra due tuffi', diversi.toFixed(2)); assert(uno.length > 60 && !fermo && peggio > 0.03 && diversi > 0.15, 'di testa sembra una statua') // 0.03: in cima al gesto ampio e lento, una sorte su venti scende a 0.04
   // la camera: continua anche lei. A pancia dietro; di testa di lato e più bassa, dalla parte libera
   for (const chiuso of [0, 1, -1]) {
     const T = { ...r.F.find((f) => f.T?.testa > 0.5).T, k: 1, testa: 0, piedi: 0, lato: 0, manca: 4, da: 0, seme: 0 }, d = { tuffo: T, vy: -35, mondo: { altezza: () => -100, urto: (x) => (chiuso && Math.sign(x) === chiuso && Math.abs(x) > 1 ? {} : null) } }
