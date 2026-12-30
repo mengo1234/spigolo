@@ -31,3 +31,7 @@
 - `src/tunnel-cuccioli.js`: tunnel a -900, 1150. Tre cuccioli dormono nel nido, si svegliano, spruzzano 3 monete a testa, ti corrono dietro. All'uscita tre lupi veri: scappano se spari o se gli vai addosso sciando (+40 la prima volta, +10 dopo, mai più spesso di ogni 7 minuti). Senza arma si passa lo stesso. I cuccioli non si possono colpire.
 - Visto pulito nello studio (nido, risveglio, monete, pitture, corsa, discesa intera), **mai in partita**; i lupi nello studio non ci sono. Va su main per la consegna del 30 dicembre 2026, che non chiede la partita.
 - Peso non misurato.
+
+## Pavimento e mira
+- Da fermi si affondava fino a mezza gamba: per il gioco lì la neve era fresca, e il pavimento del tunnel non si scava. Ora dentro è pesta e la nevicata non si accumula sotto la volta. Visto il difetto sui Mac (giro 52743212947); la correzione è provata solo in Node.
+- Accanto alla parete, mirando, la camera guardava fino a 42 gradi via dal colpo: ora la direzione non cambia. Provato solo in Node.
