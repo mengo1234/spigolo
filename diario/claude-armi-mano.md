@@ -45,3 +45,11 @@ Resta: la piega del pollice destro sta dentro il legno di pompa (15 mm) e fucile
 - **Visto nella prima partita vera e corretto:** sdraiati il corpo restava in piedi. `in-giro.js` usava il corpo semplice ogni volta che si ha un'arma (condizione del 26/12, di prima che le armi avessero la posa a piedi): tolta. Vale per tutte le armi: a piedi, in gioco, ora girano davvero busto e testa. **A chi tiene `in-giro.js`:** una condizione in meno in `P.semplice`.
 - Il fucile da caccia con gli occhi suoi guardava la parte chiusa del cannocchiale: ora ci si guarda dentro, con meno ingrandimento di quello di precisione, e camminando torna alla spalla.
 - Lo sparo della prima partita è stato fermato dal segno di divieto: nell'ottica c'era qualcuno di protetto. La prova ora aspetta che passi.
+
+## 30 dicembre, pomeriggio: il corpo a piedi con ogni arma, nel gioco vero (ramo `claude/spigolo-armi-partita`)
+- Main `9fd5c85d4` contiene già cecchino, sdraiarsi e ottica (`a6b42c278`). `prove/difesa-comandi.mjs` su main è già corretta: tutta verde.
+- Prova nuova: tappe `posa-<arma>` in `prove/spigolo-unito.mjs`, lanciate da `prove/spigolo-armi-partita.mjs`. Un foglio per arma (`posa-<arma>-foglio.jpg`, 12 riquadri): fermo, mira, cammina, ginocchio, steso; di fianco, da dietro, davanti. `ARMI=cecchino,pompa` ne sceglie alcune.
+- Primo giro Mac: 52764534541 (`gh run download`), foto **ancora da guardare**. Per rifarlo: `bash strumenti/giro-mac.sh armi-partita` dopo aver spinto il ramo.
+- Che cosa cercare: busto, braccia o testa dentro l'arma; mani staccate o polsi storti; gambe sotto la neve o sollevate da sdraiati; arma sulla schiena ritta quando si è stesi; testa girata male in cammino (il giro di busto e testa a piedi con l'arma prima di `a6b42c278` nel gioco non si vedeva).
+- Contatti piccoli già noti: mitraglietta e lanciavernice in ginocchio per un fotogramma; pompa in tavola non provata.
+- Si corregge solo in `armi.js`, `prese.js`, `arma-in-mano.js`, `arma-corpo.js`, `zaino-armi.js`, `ricarica-armi.js`, `ottica.js`, `a-terra.js`. Protetti verdi (`prove/protetti-urti.mjs`), poi `a-terra`, `ottica`, `mira-occhi`, `arma-in-mano`, `arma-corpo:<arma>`.
