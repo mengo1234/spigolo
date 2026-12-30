@@ -154,7 +154,7 @@ export function modello(id, v = 0) {
   if (INTERI[id]) { const G = INTERI[id](); G.userData.id = id; return G }
   const nome = v ? `${id}/${v}` : id; let f = forme.get(nome); if (!f) { const q = FATTI[id](v), una = (L) => (L?.length ? fondiMaterie(L) : null), tutto = q.t && !q.t[0].g; forme.set(nome, (f = { cala: q.cala, prese: q.prese, tenuta: q.tenuta, p: tutto ? null : una(q.p), v: q.v ? fondiMaterie(q.v.map(soloForma)) : null, l: una(q.l), g: una(q.g), a: una(q.a), b: una(q.b), f: q.f, liquido: q.liquido, t: q.t?.map((k) => ({ ...k, g: k.g ? fondiMaterie([k.g]) : una(q.p) })) })) }
   const G = new THREE.Group(), U = G.userData, metti = (g, m = pieno(), dove = G) => { if (!g) return null; const o = new THREE.Mesh(g, m); o.castShadow = o.receiveShadow = true; if (m.userData.occhio) o.onBeforeRender = occhio; dove.add(o); return o }
-  U.id = id; U.variante = v; U.cala = f.cala; if (f.prese) U.prese = f.prese; if (f.tenuta) U.tenuta = f.tenuta; U.corpo = metti(f.p); U.boccone = metti(f.b); U.accanto = metti(f.a); U.fette = f.f?.map((g) => metti(g)); U.tagli = f.t?.map((k) => { const o = metti(k.g, consumabile(k)); o.userData.taglio = k; return o })
+  U.id = id; U.variante = v; U.cala = f.cala; if (f.prese) U.prese = f.prese; if (f.tenuta) U.tenuta = f.tenuta; U.corpo = metti(f.p); U.boccone = metti(f.b); U.accanto = metti(f.a); U.fette = f.f?.map((g) => metti(g)); U.tagli = f.t?.map((k) => { const due = k.che === 5, o = metti(k.g, consumabile(due ? { ...k, faccia: 'fuori' } : k)); o.userData.taglio = k; if (due) { const d = metti(k.g, consumabile({ ...k, faccia: 'dentro', piano: o.material.userData.piano }), o); d.castShadow = false; d.onBeforeRender = soloTagliato; d.onAfterRender = tuttaIntera } return o })
   if (f.l) { U.liquido = metti(f.l, consumabile({ che: f.liquido.che ?? 0, dentro: f.liquido.sopra, r: f.liquido.r, seme: f.liquido.seme })); U.liquido.userData.liquido = { ...f.liquido, h: f.liquido.y1 }; if (f.g) { U.galla = new THREE.Group(); G.add(U.galla); metti(f.g, pieno(), U.galla) } riempi(G, 1) }
   if (f.v) { const g = new THREE.Mesh(f.v, vetro()); g.renderOrder = 3; G.add(g) } return G
 }
@@ -173,9 +173,10 @@ export const STATI = { intero: 0, meta: 0.5, quasi: 0.85, avanzi: 1 }
 export const stato = (G, nome) => morsicato(G, STATI[nome] ?? 0)
 
 /** Una materia che si consuma: sparisce oltre un piano, e sul taglio si vede il dentro (o il pelo del liquido), con la profondità giusta. Nessun triangolo in più. */
-function consumabile({ che = 0, dentro = '#ffffff', morso = 0, r = 0.03, seme = 0 }) {
+// `faccia`: divisa in due maglie. Il fuori non fa nessun conto del taglio; il dentro scrive la distanza del taglio, sennò il brodo gli passava davanti, e si disegna solo dopo il primo morso.
+function consumabile({ che = 0, dentro = '#ffffff', morso = 0, r = 0.03, seme = 0, faccia = '', piano = null }) {
   const liquido = che === 0 || che === 7
-  const m = ricco(), prima = m.onBeforeCompile, U = { uPiano: (m.userData.piano = { value: new THREE.Vector4(0, 1, 0, 9) }), uOcchio: { value: new THREE.Vector3() }, uMVP: { value: new THREE.Matrix4() }, uNv: { value: new THREE.Vector3() }, uDentro: { value: new THREE.Color(dentro) }, uMorso: { value: morso }, uRaggio: { value: r }, uSeme: { value: seme } }; m.userData.occhio = U; m.side = THREE.DoubleSide
+  const m = ricco(), prima = m.onBeforeCompile, U = { uPiano: (m.userData.piano = piano ?? { value: new THREE.Vector4(0, 1, 0, 9) }), uOcchio: { value: new THREE.Vector3() }, uMVP: { value: new THREE.Matrix4() }, uNv: { value: new THREE.Vector3() }, uDentro: { value: new THREE.Color(dentro) }, uMorso: { value: morso }, uRaggio: { value: r }, uSeme: { value: seme } }; m.userData.occhio = U; m.side = faccia === 'fuori' ? THREE.FrontSide : faccia ? THREE.BackSide : THREE.DoubleSide
   m.onBeforeCompile = (s) => {
     prima(s); Object.assign(s.uniforms, U); const metti = (a, b) => { if (!s.fragmentShader.includes(a)) console.warn('[cibi]', a); s.fragmentShader = s.fragmentShader.replace(a, b) }
     metti('#include <common>', `#include <common>
@@ -193,7 +194,7 @@ function consumabile({ che = 0, dentro = '#ffffff', morso = 0, r = 0.03, seme = 
         o=mix(o,vec3(.54,.33,.13)*(.85+.3*g.a),lega*.5); if(f.x>.955) o=mix(o,vec3(.07,.16,.03),.85); alI=(1.-lega)*(h.x>=.90?.3:1.)+.35*e.a; return o; }`)
     metti('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
       if(dot(vQui,uPiano.xyz)+denti(vQui)>uPiano.w) discard;
-      bool dentroT=${che === 6 ? 'false' : '!gl_FrontFacing'}; vec3 pT=vQui; if(dentroT){ vec3 dT=vQui-uOcchio; float den=dot(uPiano.xyz,dT); if(abs(den)>1e-6){ float tT=(uPiano.w-dot(uPiano.xyz,uOcchio))/den; pT=uOcchio+dT*tT; tT=(uPiano.w-denti(pT)-dot(uPiano.xyz,uOcchio))/den; pT=uOcchio+dT*(tT>0.&&tT<1.?tT:1.); } }`)
+      bool dentroT=${che === 6 || faccia === 'fuori' ? 'false' : faccia ? 'true' : '!gl_FrontFacing'}; vec3 pT=vQui; if(dentroT){ vec3 dT=vQui-uOcchio; float den=dot(uPiano.xyz,dT); if(abs(den)>1e-6){ float tT=(uPiano.w-dot(uPiano.xyz,uOcchio))/den; pT=uOcchio+dT*tT; tT=(uPiano.w-denti(pT)-dot(uPiano.xyz,uOcchio))/den; pT=uOcchio+dT*(tT>0.&&tT<1.?tT:1.); } }`)
     metti('gVetro=max(0.,vGr.z-2.);', 'gVetro=dentroT?0.:max(0.,vGr.z-2.); if(dentroT){ gLegno=0.; gPasta=0.; }')
     metti('#include <alphamap_fragment>', `#include <alphamap_fragment>
       float lucT=.5; vec2 pendeT=vec2(0.); if(dentroT){ vec3 a=pT*9.; vec4 g1=texture2D(tGrana,a.xy+a.zz*.7), g2=texture2D(tGrana,a.zy*2.3+.3); vec3 c=uDentro;
@@ -208,11 +209,14 @@ function consumabile({ che = 0, dentro = '#ffffff', morso = 0, r = 0.03, seme = 
     metti('float metalnessFactor=step(1.,vGr.w);', 'float metalnessFactor=step(1.,vGr.w); if(dentroT){ roughnessFactor=lucT; metalnessFactor=0.; }' + (che === 5 ? ' else if(gPasta>.5) roughnessFactor=lucT;' : ''))
     metti('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n if(dentroT) normal=normalize(uNv+(viewMatrix*vec4(pendeT.x,0.,pendeT.y,0.)).xyz);' + (che === 5 ? ' { float hx=dFdx(alI)*.00022, hy=dFdy(alI)*.00022; if(!dentroT&&gPasta>.5){ vec3 px=dFdx(-vViewPosition), py=dFdy(-vViewPosition), r1=cross(py,normal), r2=cross(normal,px); float det=dot(px,r1)*faceDirection; normal=normalize(abs(det)*normal-sign(det)*(hx*r1+hy*r2)); } }' : ''))
     // Solo i liquidi spostano la profondità. Scriverla anche per gli altri toglieva alla scheda lo scarto di quello che è coperto.
-    if (liquido) metti('#include <opaque_fragment>', `#include <opaque_fragment>
- gl_FragDepth=gl_FragCoord.z; if(dentroT&&length(pT.xz)<uRaggio*${che ? '1.1' : '.995'}){ vec4 cT=uMVP*vec4(pT,1.); gl_FragDepth=clamp(cT.z/cT.w*.5+.5,0.,1.); }`)
+    if (liquido || faccia === 'dentro') metti('#include <opaque_fragment>', `#include <opaque_fragment>
+ gl_FragDepth=gl_FragCoord.z; if(dentroT${liquido ? `&&length(pT.xz)<uRaggio*${che ? '1.1' : '.995'}` : ''}){ vec4 cT=uMVP*vec4(pT,1.); gl_FragDepth=clamp(cT.z/cT.w*.5+.5,0.,1.); }`)
   }
-  m.customProgramCacheKey = () => `consumabile${che}`; return m
+  m.customProgramCacheKey = () => `consumabile${che}${faccia}`; return m
 }
+/** Il dentro di un boccone intero non si vede: un triangolo solo, che tiene pronto il programma. */
+function soloTagliato(r, s, c, g) { occhio.call(this, r, s, c); g.setDrawRange(0, this.material.userData.piano.value.w < 9 ? Infinity : 3) }
+function tuttaIntera(r, s, c, g) { g.setDrawRange(0, Infinity) }
 const N1 = new THREE.Vector3(), I1 = new THREE.Matrix4(), M3 = new THREE.Matrix3()
 /** Prima di disegnare: dov'è l'occhio visto dalla cosa, e per i liquidi dov'è il pelo. */
 function occhio(r, s, c) {
