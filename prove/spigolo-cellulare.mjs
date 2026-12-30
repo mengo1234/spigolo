@@ -3,6 +3,7 @@
 import puppeteer from 'puppeteer-core'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { LIBRO } from './libro-memoria.js'
+if (process.platform === 'darwin') { process.env.PESI ??= '1'; process.env.PROVA ??= '1'; process.env.SECONDI ??= '4' } // i Mac di GitHub hanno una scheda Apple, della stessa famiglia degli iPhone: lì i pesi contano, e gira anche la prova di Fabio
 const E = process.env, FASE = process.argv[2] ?? 'dopo', PORTA = E.PORTA ?? 5410, USCITE = E.USCITE ?? 'prove/uscite/cellulare', POSTI = (E.POSTI ?? 'Pista,Paese,Festa,Bosco').split(','), LIVELLI = (E.LIVELLI ?? 'media').split(','); mkdirSync(USCITE, { recursive: true })
 // senza scheda vera Chrome disegna col processore: chiamate, triangoli, memoria e foto valgono, i tempi no
 const ANDROID = 'Mozilla/5.0 (Linux; Android 16; Pixel 10 Pro XL) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Mobile Safari/537.36', IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1'
