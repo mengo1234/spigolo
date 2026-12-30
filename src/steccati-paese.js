@@ -6,6 +6,7 @@ import { corpo, vesti } from './materia.js'
 import { bordi } from './spigoli.js'
 import { qualita } from './qualita.js'
 import { fusto, berretto, filoDiNeve } from './legno-tondo.js'
+import { serieNelCampo } from './fuori-dal-campo.js'
 
 export const STANGHE = [0.42, 0.78], LATO = 0.079 // quota delle stanghe e quanto stanno di fianco al palo
 const PASSO = 2, caso = (n) => { const v = Math.sin(n * 127.1 + 4.7) * 43758.5453; return v - Math.floor(v) }
@@ -80,7 +81,7 @@ export class SteccatiPaese {
     if (Math.hypot(x - (this.x ?? 1e9), z - this.z) < 3) return; this.x = x; this.z = z; const R = 18 + 9 * (qualita.ora.dettaglio ?? 1)
     for (const s of this.serie) {
       let n = 0; for (const q of s.L) { if (Math.abs(q.x - x) > R || Math.abs(q.z - z) > R) continue
-        if (!s.o) { s.o = new THREE.InstancedMesh(s.fa(), materiaSteccati(), Math.min(s.L.length, 90)); s.o.frustumCulled = false; s.o.castShadow = s.o.receiveShadow = true; s.o.userData.senzaPiede = true; this.gruppo.add(s.o) }
+        if (!s.o) { s.o = new THREE.InstancedMesh(s.fa(), materiaSteccati(), Math.min(s.L.length, 90)); s.o.castShadow = s.o.receiveShadow = true; s.o.userData.senzaPiede = s.o.userData.paese = true; this.gruppo.add(serieNelCampo([s.o], { ordina: true, poche: 2 })[0]) }
         if (n < s.o.instanceMatrix.count) s.o.setMatrixAt(n++, q.m) }
       if (s.o) { s.o.count = n; s.o.visible = n > 0; s.o.instanceMatrix.needsUpdate = true }
     }

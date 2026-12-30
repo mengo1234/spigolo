@@ -26,11 +26,25 @@ const V = new THREE.Vector3(), W = new THREE.Vector4(), S = new THREE.Sphere(), 
 
 // ───────── La stanza
 /** Il file di strumenti/stubn.py, da numeri stretti a geometria. */
-export function leggi(b) {
-  const n = new DataView(b).getUint32(0, true), testa = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))), da = 4 + n, { punti, indici } = testa, g = new THREE.BufferGeometry()
-  const I = (T) => new THREE.InterleavedBuffer(new T(b, da, punti * 28 / T.BYTES_PER_ELEMENT), 28 / T.BYTES_PER_ELEMENT), a = (T, q, o) => new THREE.InterleavedBufferAttribute(I(T), q, o / T.BYTES_PER_ELEMENT, true)
-  g.setAttribute('position', a(Int16Array, 3, 0)); g.setAttribute('materia', a(Uint8Array, 2, 6)); g.setAttribute('normal', a(Int8Array, 3, 8)); g.setAttribute('posto', a(Int16Array, 3, 12)); g.setAttribute('luce', a(Uint16Array, 3, 20))
-  g.setIndex(new THREE.BufferAttribute(new Uint32Array(b, da + punti * 28, indici), 1)); const [X, Y, Z] = testa.stanza; g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, Z / 2, -Y / 2), Math.hypot(X, Y / 2, Z / 2)); return { g, testa }
+/** Nel file ogni numero è scritto come differenza da quello prima, un elenco per volta (strumenti/interni-gradini.mjs): qui tornano numeri, ognuno in un elenco suo. A fette, per non fermare chi scia. */
+export async function leggi(b) {
+  const n = new DataView(b).getUint32(0, true), testa = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))), B = new Uint8Array(b, 4 + n), { punti: N, indici } = testa, g = new THREE.BufferGeometry(); if (!testa.piani) throw new Error('stanza da preparare: node strumenti/interni-gradini.mjs')
+  let x = 0, t0 = performance.now(); const FETTA = 60000, pausa = async () => { if (performance.now() - t0 > 3) { await new Promise((f) => setTimeout(f)); t0 = performance.now() } }
+  for (const [nome, T, q] of [['position', Int16Array, 3], ['materia', Uint8Array, 2], ['normal', Int8Array, 3], ['posto', Int16Array, 3], ['luce', Uint16Array, 3]]) {
+    const v = new T(N * q), due = T.BYTES_PER_ELEMENT === 2; for (let c = 0; c < q; c++) { let era = 0; for (let da = 0; da < N; da += FETTA) { const a = Math.min(N, da + FETTA); if (due) for (let i = da; i < a; i++) { const z = B[x + i] | (B[x + N + i] << 8); v[i * q + c] = era = (era + ((z >> 1) ^ -(z & 1))) & 65535 } else for (let i = da; i < a; i++) v[i * q + c] = era = (era + B[x + i]) & 255; await pausa() } x += due ? N * 2 : N }
+    g.setAttribute(nome, new THREE.BufferAttribute(v, q, true)) }
+  const I = new Uint32Array(indici); let alto = 0; for (let da = 0; da < indici; da += FETTA) { for (let i = da, a = Math.min(indici, da + FETTA); i < a; i++) { const d = B[x + i] | (B[x + indici + i] << 8) | (B[x + 2 * indici + i] << 16); I[i] = alto - d; if (!d) alto++ } await pausa() }
+  g.setIndex(new THREE.BufferAttribute(I, 1)); const [X, Y, Z] = testa.stanza; g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, Z / 2, -Y / 2), Math.hypot(X, Y / 2, Z / 2)); return { g, testa }
+}
+const O_ = new THREE.Vector3(), INV = new THREE.Matrix4(), VISTA = new THREE.Vector4()
+/** Quale gradino basta a chi guarda: l'errore resta sotto a sei decimi di un punto dello schermo. Conta quanto è grande sullo schermo, non i metri: con un mirino torna la stanza intera. */
+export function gradino(errori, box, occhio, zoom, alta) { const d = Math.hypot(Math.max(box[0] - occhio.x, 0, occhio.x - box[3]), Math.max(box[1] - occhio.y, 0, occhio.y - box[4]), Math.max(box[2] - occhio.z, 0, occhio.z - box[5])), punto = 2 * d / (zoom * alta); let k = errori.length - 1; while (k && errori[k] > punto * 0.6) k--; return k }
+/** La stanza montata: un pezzo per riquadro, col suo gradino, e i vetri. `prima(r, c, occhio)` si chiama prima di ogni pezzo, con l'occhio nelle misure della stanza. */
+export function montaStanza({ g, testa }, [pieno, vetro], prima) {
+  const G = new THREE.Group(), pezzo = (m, da, quanti, box, scegli) => {
+    const h = new THREE.BufferGeometry(); for (const n in g.attributes) h.setAttribute(n, g.attributes[n]); h.setIndex(g.index); h.setDrawRange(da, quanti); h.boundingBox = new THREE.Box3(new THREE.Vector3(...box.slice(0, 3)), new THREE.Vector3(...box.slice(3))); h.boundingSphere = h.boundingBox.getBoundingSphere(new THREE.Sphere())
+    const o = new THREE.Mesh(h, m); o.onBeforeRender = (r, s, c) => { O_.setFromMatrixPosition(c.matrixWorld).applyMatrix4(INV.copy(o.matrixWorld).invert()); if (scegli) h.setDrawRange(...scegli[gradino(testa.errori, box, O_, c.projectionMatrix.elements[5], r.getCurrentViewport(VISTA).w)]); prima?.(r, c, O_) }; G.add(o) }
+  for (const q of testa.riquadri) pezzo(pieno, ...q.g[0], q.box, q.g); if (testa.vetri[1]) { const [X, Y, Z] = testa.stanza; pezzo(vetro, ...testa.vetri, [-X, 0, -Y, X, Z, 0.5]) } return G
 }
 const apri = async (quale) => { const r = await fetch(`${import.meta.env?.BASE_URL ?? '/'}interni/stubn-${quale}.bin`); if (!r.ok) throw new Error('manca la stanza ' + quale); let b = await r.arrayBuffer(); const q = new Uint8Array(b, 0, 2); if (q[0] === 0x1f && q[1] === 0x8b) b = await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); return leggi(b) } // chi serve i file a volte li apre da solo
 
@@ -137,10 +151,9 @@ export class StubnViva {
   }
   async prepara() {
     const [a, b] = await Promise.all([apri(0), apri(1)]); this.stanze = [a, b].map((q) => ({ ...q, m: materiali(q.testa) }))
-    for (const q of this.stanze) { q.g.addGroup(0, q.testa.solidi, 0); q.g.addGroup(q.testa.solidi, q.testa.indici - q.testa.solidi, 1) }
     for (const F of FACCIATE) {
       const G = F.gruppo = new THREE.Group(); G.visible = false; this.casa.add(G)
-      F.dentro = F.stanze.map(([k, x, y, z]) => { const T = new THREE.Group(); T.position.set(x, y, z); T.rotation.y = F.giro; const o = new THREE.Mesh(this.stanze[k].g, this.stanze[k].m); o.onBeforeRender = (r, s, c) => this.stanze[k].m[0].uniforms.occhio.value.setFromMatrixPosition(c.matrixWorld).applyMatrix4(this.inv.copy(o.matrixWorld).invert()); T.add(o); G.add(T); return { k, T } })
+      F.dentro = F.stanze.map(([k, x, y, z]) => { const T = new THREE.Group(); T.position.set(x, y, z); T.rotation.y = F.giro; T.add(montaStanza(this.stanze[k], this.stanze[k].m, (r, c, occhio) => this.stanze[k].m[0].uniforms.occhio.value.copy(occhio))); G.add(T); return { k, T } })
       const l = this.lastra(F); if (l) { l.userData.senzaUrto = true; this.R.add(l); this.lastre.push(l) } else console.warn('[stubn] vetri non trovati:', F.nome)
     }
   }

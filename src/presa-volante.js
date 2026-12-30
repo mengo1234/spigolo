@@ -36,12 +36,15 @@ export function sulManubrio(tu, M, gira, petto, assS, su, k = 1, casa = null, po
     N.set(0, 0.35, 0.94); N.addScaledVector(BY, -N.dot(BY)).normalize(); F.crossVectors(BY, N).multiplyScalar(l); afferra(tu, i, 'manopola', petto, assS, su, k, polo, [-32 * R, 40 * R, 10 * R]) } return TIENE
 }
 
+const E2 = V()
+/** Da che parte punta la leva, nel sistema del mezzo: `a` in avanti (abbassa la lama), `b` di lato (radianti). */
+export const direzioneLeva = (L, a = 0, b = 0, out = V()) => out.set(L.su[0] + b, L.su[1], L.su[2] + a).normalize()
 export class Guida {
   /** W: { o, y, z, r, pende } nel sistema del mezzo (+x a sinistra, +z avanti). */
-  constructor(W, { posto = 86, polo = [0.8, -1, 0], limite = 42, fianco = 9 } = {}) { this.W = W; this.polo = [lim((fianco - W.o - 0.22) * 5, 0.05, polo[0]), polo[0]].map((x) => [x, polo[1], polo[2]]) /* nelle auto strette il gomito dalla parte della porta sta contro il fianco */; this.limite = limite * R; this.mani = [1, -1].map((w) => ({ w, base: w * posto * R, tiene: w * posto * R, t: -1, da: 0, a: 0, fermo: 0, alza: 0 })); this.giro = 0 }
+  constructor(W, { posto = 86, polo = [0.8, -1, 0], limite = 42, fianco = 9, leva = null } = {}) { this.W = W; this.leva = leva; /* { perno, su, presa }: la mano destra sta lì, e la sinistra tiene il volantino senza mai lasciarlo */ this.polo = [lim((fianco - W.o - 0.22) * 5, 0.05, polo[0]), polo[0]].map((x) => [x, polo[1], polo[2]]) /* nelle auto strette il gomito dalla parte della porta sta contro il fianco */; this.limite = limite * R; this.mani = [1, -1].map((w) => ({ w, base: w * posto * R, tiene: w * posto * R, t: -1, da: 0, a: 0, fermo: 0, alza: 0 })); this.giro = 0 }
   /** giro: di quanto è girato il volante (radianti, + verso l'esterno della mano sinistra, come corona() di furto-auto.js). */
   passo(dt, giro) {
-    const v = dt > 0 ? (giro - this.giro) / dt : 0; this.giro = giro
+    const v = dt > 0 ? (giro - this.giro) / dt : 0; this.giro = giro; if (this.leva) return
     for (const [i, m] of this.mani.entries()) {
       const altra = this.mani[1 - i], fuori = m.tiene + giro - m.base
       if (m.t >= 0) { m.t += dt / (0.30 + 0.10 * Math.abs(m.a - m.da)); const k = liscio(Math.min(1, m.t)); m.tiene = m.da + (m.a - m.da) * k; m.alza = Math.sin(Math.PI * Math.min(1, m.t)); if (m.t >= 1) { m.t = -1; m.alza = 0; m.fermo = 0 } continue } // m.da e m.a sono sulla corona: chi riprende il volante lo prende mentre gira
@@ -56,6 +59,7 @@ export class Guida {
   posa(tu, petto, assS, su, k = 1, casa = null) {
     const W = this.W, c = Math.cos(W.pende), s = Math.sin(W.pende)
     for (const i of [0, 1]) {
+      if (i && this.leva) { const L = this.leva; direzioneLeva(L, L.a, L.b, BY); P.set(-L.perno[0], L.perno[1], -L.perno[2]).addScaledVector(E2.set(-BY.x, BY.y, -BY.z), L.presa); BY.copy(E2); if (casa) casa(P); N.set(0.10, 0, 1); N.addScaledVector(BY, -N.dot(BY)).normalize(); F.crossVectors(BY, N); afferra(tu, 1, 'manopola', petto, assS, su, k, [0.75, -1, 0.1], [-20 * R, 45 * R, 0]); continue }
       const m = this.mani[i], a = this.angolo(i), x = Math.sin(a), y = Math.cos(a); P.set(-(W.o + x * W.r), W.y + y * W.r * c, -(W.z + y * W.r * s)); if (casa) casa(P)
       F.set(-x, y * c, -y * s); N.set(0, s, c); BY.crossVectors(N, F).multiplyScalar(i ? 1 : -1).normalize() // lungo la corona, dalla parte del pollice
       P.addScaledVector(N, 0.007 * m.alza).addScaledVector(F, 0.009 * m.alza); afferra(tu, i, 'volante', petto, assS, su, k, this.polo[i], [2 * R, 60 * R, STORTO]).presa = this.dita(i, tu.dita.tipo)

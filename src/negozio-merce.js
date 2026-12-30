@@ -10,7 +10,7 @@ import { Scarpa, caratteri, lasciaFoglio, prendiFoglio } from './attrezzatura.js
 import { RACCHETTE } from './bastoncini.js'
 import { ARMADIO } from './progressi.js'
 import { casco, occhiali } from './caschi.js'
-import { copricapo, COPRICAPI } from './copricapi.js'
+import { copricapo, copricapoPiano, COPRICAPI } from './copricapi.js'
 import { qualita, calma } from './qualita.js'
 import { POSTO } from './negozio-misure.js'
 import { REPARTI } from './negozio-reparti.js'
@@ -47,8 +47,9 @@ export function pezzo(fila, id, livello = 1) {
 export class NegozioMerce {
   constructor(casa) { this.casa = casa; this.G = new THREE.Group(); this.G.name = 'Merce del negozio'; this.G.position.set(POSTO.x, POSTO.y, POSTO.z); this.G.rotation.y = POSTO.giro; this.G.visible = false; casa.add(this.G); this.pezzi = new Map(); this.giro = 0 }
   chiave(fila, id) { return fila + ':' + id }
-  distanza(d) {
-    this.G.visible = d < SPARISCE && this.pezzi.size > 0
+  /** dietro: chi guarda sta dietro la casa, da lì le vetrine non si vedono. */
+  distanza(d, dietro = false) {
+    this.G.visible = d < SPARISCE && !dietro && this.pezzi.size > 0
     if (d < VICINO && !this.lavoro && !this.finita) this.lavoro = this.riempi().catch((e) => { console.warn('[negozio]', e); this.finita = true }).finally(() => { this.lavoro = null })
     if (d < SPARISCE) NEGOZIO.merce = this; else if (d > LONTANO && this.pezzi.size) this.svuota()
   }
@@ -56,6 +57,7 @@ export class NegozioMerce {
     const giro = ++this.giro, livello = qualita.nome === 'ultra' || qualita.nome === 'alta' ? 1 : 2; await caratteri
     for (const r of REPARTI) for (const c of r.capi) {
       if (this.pezzi.has(this.chiave(r.fila, c.id))) continue; await calma(); if (giro !== this.giro) return
+      if (r.fila === 'testa' && COPRICAPI[c.id]) for (const f = copricapoPiano(c.id, livello); !f.next().done;) { await calma(); if (giro !== this.giro) return } // il pelo e l'oro a passi piccoli: qui sotto si trovano pronti
       const q = pezzo(r.fila, c.id, livello); q.casa = c; q.g.position.fromArray(c.p); q.g.rotation.y = c.giro; q.g.traverse((o) => { o.frustumCulled = !o.isSkinnedMesh }); this.G.add(q.g); this.pezzi.set(this.chiave(r.fila, c.id), q)
     }
     this.finita = true

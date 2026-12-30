@@ -106,3 +106,22 @@ Bomba muove spalle, peso e testa insieme alle braccia; Toni usa tutte e due le m
 - `incrocia()`: le braccia girano con le spalle, ognuna per conto suo. Prima gli avambracci si staccavano di 10 cm e più, e se una mano gesticolava l'altra affondava nella giacca. Ora fra le ossa ci sono 2-4 cm.
 - `src/corpo-attore.js`: chi incrocia le braccia porta avanti le spalle, come la gente.
 - Limiti: da 80 cm la mano di sotto di Greta e Ilse entra un poco nella manica; in Sepp la mano di sopra resta quasi coperta dai polsini.
+
+## Krampus: i movimenti (29 dicembre 2026, ramo claude/spigolo-krampus-mosse)
+
+`src/krampus-mosse.js`, sopra il `Corpo` di movimenti.js. Nessuna animazione registrata: ogni gesto scrive bersagli e le molle partono dalla posa e dalla velocità del momento, quindi si cambia idea a metà di tutto.
+
+- Uso: `const k = new Mosse(corpo, { seme, evento, muro, indole })`, poi a ogni quadro `k.passo(dt, { tu, vicini })`. `k.riga` = riga delle ossa. `tu` e `vicini` nel sistema del gruppo, con `bimbo`/`bambino`/`ruolo` quando ci sono.
+- Richieste: `chiedi('fissa' | 'avanza' | 'spintone' | 'testata' | 'berretto' | 'rende' | 'resa' | 'rispetto' | 'vanto' | 'ride')`, fra loro `chiedi('pacca' | 'spallata' | 'corno', { altro })` o la classe `Scherzi([...])`; `vai(x, z, { v, giro })`, `siedi(posto, 'stravacca' | 'mangia' | 'dorme')`, `sdraia(letto)`, `alza()`, `urto(x, z, forza)`, `zuffa(casa)` (la `casa` di reazione.js), `prende(colpo)`, `smetti()`.
+- Eventi: spintone (x, z, forza), manca, testata, berretto, reso, pacca, spallata, corno, passo, rintocco (forza), petto, morso, russa, rutto, tonfo, resa, vinto, inchino, muro. Il berretto rubato sta nella mano destra finché `k.tiene`.
+- Campanacci: `k.campane.avanti` e `.lato` in radianti, già con peso, partenze, frenate e talloni. Mentre fissa si fermano e il rintocco cala.
+- Protetti: `protetto()` di armi.js, dentro 14 m (come krampus.js) o come bersaglio. Un gesto cattivo in corso si ferma e diventa un inchino.
+- Dopo la resa `k.rispetta` resta vero: ai gesti cattivi risponde col pugno sul petto.
+- Prova: `node prove/krampus-mosse.mjs` (mezzo minuto, senza schermo). Strisce: `prove/krampus-mosse-studio.mjs`.
+- **Agganciarli alla giornata:** `src/krampus-guida.js`. Per ogni Krampus: `const g = new Guida(mosse, k, { banda, origine, casa, finita, vede })`; a ogni quadro `g.passo(dt, { tu, vicini })` dopo `krampus.passo`; ogni evento `krampus:<nome>` col suo `chi` va a `g.sente(nome, d)`. Traduce stato, fase e posti (letti, fuoco, tavolo), chiama lei `finita(id, 'tu' | 'lui' | 'niente')`. Torna `false` quando il corpo non è suo: scia, salta o non si vede.
+- `rotta` (0 = verso −z) resta dentro krampus.js; il corpo usa solo `giro` (0 = verso +z). Passa tutto da `giroDa` e `rottaDa`.
+- Prova: `node prove/krampus-guida.mjs` (parte quando nel ramo c'è anche `src/krampus.js`). Sette minuti di villaggio con sette corpi, due casi diversi: tutti si siedono, di notte vanno a letto, con un bambino vicino solo inchini.
+- Difetto trovato così e corretto: girandosi stretto mentre riparte, un piede restava indietro e il bacino cadeva a 45 cm da terra. Ora il bacino scende prima, la velocità cambia direzione poco alla volta e il piede rimasto fuori si muove subito. Scena `curve` nella prova.
+- **Non ancora visti:** solo conti e figure schematiche. Mancano le strisce coi corpi veri e la partita.
+- **Sugli sci:** `k.scia({ x, z, giro, v, y, aria, piega })` a ogni quadro prima di `passo`, `k.scia(null)` per toglierli. La posizione la decide chi chiama. `y` = neve sotto di lui (senza, `c.suolo`), `aria` = metri sopra la neve, `piega` in radianti, positiva curvando alla sua sinistra (senza, la ricava da velocità e curva). Gli sci vanno in `k.sci[0]` (sinistro) e `k.sci[1]`: `x, y, z, giro, punta` (positiva a valle), `spigolo`. Evento `atterra` (forza). Mentre scia i gesti non partono. Prova: `node prove/krampus-mosse.mjs scia`.
+- **Spalla nuova (cac5a6c6):** prove rifatte. Hanno trovato un difetto di tutta la gente in `persone-ossa.js`, `_davanti`: al bordo dietro della sua zona una mano saltava avanti di 24 cm in un millimetro di movimento. Ora entra ed esce morbida (0,2 cm). Commit a parte.

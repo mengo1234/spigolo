@@ -10,11 +10,11 @@ const V = (...a) => new THREE.Vector3(...a), { hypot, min, round } = Math; for (
 let vista = null
 /** Le funi si vedono grosse quanto tocca da dove si guarda, non dalla camera del gioco. */
 const scatto = (pos, ...q) => { if (vista?.vela?.o.parent && vista.dove) vista.vela.tubi(pos.distanceTo(new THREE.Vector3(vista.dove.x, vista.dove.y, vista.dove.z))); return scatta(pos, ...q) }
-function campo(piedi) {
-  const d = persona(), giro = {}, detti = [], R = { M, scena, S: { d, giro }, gente: () => false, G: null, A: { avviso: (t) => detti.push(t), moneta() {} }, neve: (nuvole ??= new Nuvole(scena, M)), caso: () => 0.5, soffio: (x, z, h) => { const k = min(1.1, 0.5 + 0.2 * Math.log(1 + 9 * h)); return [0.2 * k, 0, 2.6 * k] } }, q = { x: 0, z: 0, rotta: 0 }; d.v = 0; d.x = 0.4; d.z = 0.6; if (piedi) d.piedi = { scendi() {}, spoglia: (tu, si) => { for (const P of tu.piedi) P.userData.sci.visible = !si } }
+function campo(piedi, tuffo) {
+  const d = persona(), giro = {}, detti = [], R = { M, scena, S: { d, giro }, gente: () => false, G: null, A: { record: tuffo ? { parapendio: { vela: 1, piegata: 1 } } : undefined, salva() {}, avviso: (t) => detti.push(t), moneta() {} }, neve: (nuvole ??= new Nuvole(scena, M)), caso: () => 0.5, soffio: (x, z, h) => { const k = min(1.1, 0.5 + 0.2 * Math.log(1 + 9 * h)); return [0.2 * k, 0, 2.6 * k] } }, q = { x: 0, z: 0, rotta: 0 }; d.v = 0; d.x = 0.4; d.z = 0.6; if (piedi) d.piedi = { scendi() {}, spoglia: (tu, si) => { for (const P of tu.piedi) P.userData.sci.visible = !si } }
   const P = vista = new Parapendio(R), G = {}, sc = { tu, c: cam, t: 0, d, giro, trAp: {}, verticale: false, allarga() {}, molleggia: () => 0, colpo() {}, inquadra(pos, mira) { G.da = pos.clone(); G.a = mira.clone(); cam.position.copy(pos) } }; let parla = {}
   const passo = (n = 1) => { for (let i = 0; i < n; i++) { const dt = 1 / 60; sc.t += dt; Object.assign(P.c, { gas: 0, sterzo: 0, su: false }, parla); P.letto = true; if (P.fase) P.passo(dt, {}); P.aria.passo(dt); if (P.fase) P.scena(sc, dt, posaIdeale); else P.mondo(dt, { d, interagisce: true }); nuvole.passo(dt, cam) } }, fino = (f, sec = 20) => { let t = 0; while (!f() && t < sec) { passo(); t += 1 / 60 } return +t.toFixed(2) }
-  if (!P.prendi(q)) throw Error('non parte: ' + detti.at(-1)); return { P, d, G, sc, detti, passo, fino, fa: (c) => { parla = c }, via: () => { P.togli(); P.g.removeFromParent(); tu.gruppo.rotation.order = 'XYZ'; for (const p of tu.piedi) p.userData.sci.visible = true } }
+  if (tuffo) { Object.assign(d, tuffo, { aria: 2, eventi: [], tuffo: { t: 2, k: 1, testa: 0, apre: 0, lato: 0, piedi: 0, scivola: 0, resto: 0, fianco: 0 } }); if (!P.apri()) throw Error('la vela non si apre') } else if (!P.prendi(q)) throw Error('non parte: ' + detti.at(-1)); return { P, d, G, sc, detti, passo, fino, fa: (c) => { parla = c }, via: () => { P.togli(); P.g.removeFromParent(); tu.gruppo.rotation.order = 'XYZ'; for (const p of tu.piedi) p.userData.sci.visible = true } }
 }
 const W = 360, H = 360, petto = (P) => V(P.dove.x, P.dove.y, P.dove.z), da = (P, av, la, su) => petto(P).add(presso({ x: 0, z: 0, rotta: P.dove.rotta }, av, la, su))
 const mani = () => [0, 1].map((i) => tu.guanti[i].mano.getWorldPosition(V()))
@@ -55,4 +55,11 @@ PEZZI.urto = async () => {
 PEZZI.neve = async () => { // quanta neve alza la stoffa: tirata, caduta, raccolta
   const C = campo(), F = new Foglio('para-neve', 5, 2, 560, 420), v = C.P.volo, n = {}, o = { w: 560, h: 420 }, vede = (i, testo) => { const c = da(C.P, -5.5, 0, 0), y = M.altezza(c.x, c.z); c.y = y + 0.7; n[testo] = nuvole.fatte; F.metti(i, 0, scatto(da(C.P, 1, 9, 1.2), c, { ...o, fov: 58, raggio: 9 }), testo); F.metti(i, 1, scatto(da(C.P, -11, 6, 1.6), c, { ...o, fov: 58, raggio: 9 }), 'da dietro') }
   C.fino(() => C.P.fase === 'stesa'); C.P.tira(); C.fino(() => v.su > 0.18); vede(0, 'tira'); C.fino(() => v.fase === 'vola' && v.durata > 3.5, 30); v.y = M.altezza(v.x, v.z) + 2.5; C.fa({ su: true }); C.fino(() => v.fase === 'giu', 12); C.fa({}); C.fino(() => v.su <= 0.19, 5); C.passo(8); vede(1, 'la vela cade'); C.passo(20); vede(2, 'mezzo secondo dopo'); C.passo(60); vede(3, 'un secondo e mezzo'); C.P.riponi(); C.passo(45); vede(4, 'raccoglie'); C.via(); return n
+}
+PEZZI.secca = async () => { // la vela aperta cadendo: otto momenti di fianco, due dalla camera del gioco
+  const F = new Foglio('vela-secca', 5, 2, 480, 540), C = campo(false, { v: 13, vy: -48, y: M.altezza(0.4, 0.6) + 120 }), { P } = C, n = {}; let t = 0, i = 0
+  for (const m of [0.05, 0.25, 0.5, 0.8, 1.2, 1.6, 2.2, 3]) {
+    while (t < m) { C.passo(); t += 1 / 60 } F.metti(i % 5, i / 5 | 0, scatto(da(P, 1, m < 0.6 ? 11 : 14, 1.5), da(P, -1, 0, 3), { w: 480, h: 540, fov: 50, raggio: 9, centro: da(P, 0, 0, 3) }), `${m} s ${P.fase} giù ${(-P.volo.vy).toFixed(0)} m/s`); i++
+    if (m === 0.8 || m === 3) F.metti(m === 3 ? 4 : 3, 1, scatto(C.G.da, C.G.a, { w: 480, h: 540, fov: 60, raggio: 9, centro: petto(P) }), `camera del gioco, ${m} s`); n[m] = { fase: P.fase, giu: +(-P.volo.vy).toFixed(1) } }
+  C.via(); return n
 }

@@ -1,5 +1,6 @@
 // I muri e i mobili del negozio di sci, guardati nelle vetrine vere sotto le arcate: stanza bianca e bassa, colonne tonde, pavimento grigio coi tappeti
 // rossi, doghe di larice coi ganci, banco. La merce la appende negozio-merce.js. Il nome è inventato.
+import { Matrix4 } from 'three'
 import { rastrelliera } from './edile.js'
 import { STANZA, APERTURE } from './negozio-misure.js'
 
@@ -39,18 +40,19 @@ export function negozioCasa(C, M) {
 }
 /** Fuori: le tavole azzurre coi nomi sulle travi delle tre arcate, la bandiera a disco, le lampade, il pavimento di lastre, la soglia, gli sci a noleggio. */
 export function insegnaNegozio(C, M) {
-  const N = (h, b = 'tinta', o = {}) => M.T(b, h, { neve: 0, mosso: 0, ...o }), blu = N(0x2c302e), fumo = [0x4a382b, 0x413127, 0x523f31].map((h) => N(h, 'legno', { mosso: 0.07 })), avorio = '#f3ead6', bronzo = '#b9985f', scuro = N(0x23272b, 'metallo'), rovere = N(0xc99a63, 'legno', { mosso: 0.06 }), z = 1.545, piano = STANZA.piano
+  const N = (h, b = 'tinta', o = {}) => M.T(b, h, { neve: 0, mosso: 0, ...o }), blu = N(0x2c302e), fumo = [0x8a6748, 0x7a5a3f, 0x957252].map((h) => N(h, 'legno', { mosso: 0.07 })), avorio = '#f3ead6', bronzo = '#b9985f', scuro = N(0x23272b, 'metallo'), rovere = N(0xc99a63, 'legno', { mosso: 0.06 }), z = 1.545, piano = STANZA.piano
   // le tavole: larice affumicato in un telaio di ferro, lettere spesse staccate dal legno sui loro perni, sopra le lampade a collo d'oca, sotto il filo di luce che di notte bagna la vetrina
   const tavola = (x, w, scrivi) => C.entro(x, 2.6, z, 0, () => {
     C.scatola(w, 0.46, 0.03, scuro, 0, 0, -0.012); for (let k = 0; k < 3; k++) C.smussa([-w / 2 + 0.006, (k - 1) * 0.151, 0.012], [w / 2 - 0.006, (k - 1) * 0.151, 0.012], 0.026, 0.146, fumo[(k + (w > 3.3 ? Math.round(x) : 0) + 9) % 3], 0.004, [0, 1, 0], true)
     for (const l of [-1, 1]) { C.scatola(w + 0.05, 0.026, 0.085, scuro, 0, l * 0.243, 0.004); C.scatola(0.026, 0.46, 0.085, scuro, l * (w / 2 + 0.012), 0, 0.004) }
     C.scatola(w - 0.2, 0.014, 0.03, M.luce, 0, -0.262, -0.005); C.lume(0, -0.5, 0.1, 2.6, '#ffe6bd', { giu: 1, forza: 0.7 }); scrivi()
     C.in(1, () => { for (const a of [-1, 1]) for (const b of [-1, 1]) C.tondo([a * (w / 2 - 0.06), b * 0.151, 0.02], [a * (w / 2 - 0.06), b * 0.151, 0.032], 0.012, M.ferroA ?? scuro, 6) })
-    C.in(1, () => { for (const u of [-0.32, 0.32]) { const X = u * w, P = [[X, 0.25, 0.02], [X, 0.36, 0.06], [X, 0.40, 0.18], [X, 0.36, 0.29], [X, 0.30, 0.325]]; for (let i = 1; i < P.length; i++) C.tondo(P[i - 1], P[i], 0.0085, scuro, 10); C.tondo([X, 0.25, 0.012], [X, 0.25, 0.026], 0.03, scuro, 18); C.tondo([X, 0.315, 0.318], [X, 0.245, 0.352], 0.028, scuro, 22, 0.085); C.tondo([X, 0.248, 0.351], [X, 0.243, 0.353], 0.07, M.luce, 20); C.lume(X, 0.16, 0.36, 1.5, '#ffe0b0', { forza: 0.55 }) } })
+    C.in(1, () => { for (const u of [-0.32, 0.32]) { const X = u * w, P = [[X, 0.25, 0.02], [X, 0.36, 0.06], [X, 0.40, 0.18], [X, 0.36, 0.29], [X, 0.30, 0.325]]; for (let i = 1; i < P.length; i++) C.tondo(P[i - 1], P[i], 0.0085, scuro, 10); C.tondo([X, 0.25, 0.012], [X, 0.25, 0.026], 0.03, scuro, 18); C.tondo([X, 0.315, 0.330], [X, 0.238, 0.296], 0.028, scuro, 22, 0.085); C.tondo([X, 0.243, 0.298], [X, 0.239, 0.296], 0.068, M.luce, 20); C.lume(X, 0.16, 0.36, 1.5, '#ffe0b0', { forza: 0.55 }) } })
   })
   const lettere = (t, w, x, y, o) => { C.scritta(t, w, x, y, 0.052, o); C.in(1, () => { for (let k = 0, n = Math.max(3, Math.round(w / 0.2)); k < n; k++) C.tondo([x + (k / (n - 1) - 0.5) * w * 0.86, y, 0.024], [x + (k / (n - 1) - 0.5) * w * 0.86, y, 0.042], 0.005, scuro, 8) }) } // staccate di due dita: l'ombra cade sul legno
-  tavola(0, 3.36, () => { lettere('LAMINA', 1.7, -0.62, 0, { colore: avorio, alto: 0.2, spesso: 0.085, materia: 'metallo' }); C.scatola(0.012, 0.3, 0.008, N(0xb9985f, 'metallo'), 0.42, 0, 0.03); lettere('Sport · Noleggio', 1.02, 1.03, 0.075, { colore: bronzo, alto: 0.115, materia: 'metallo' }); lettere('Skiverleih', 1.02, 1.03, -0.085, { colore: bronzo, alto: 0.115, materia: 'metallo' }) })
-  tavola(-4.35, 3.36, () => lettere('Sci · Ski · Tavole', 2.5, 0, 0, { colore: avorio, alto: 0.105, spesso: 0.085, materia: 'metallo' })); tavola(4.35, 3.36, () => lettere('Scarponi · Schuhe', 2.5, 0, 0, { colore: avorio, alto: 0.105, spesso: 0.085, materia: 'metallo' }))
+  const dipinta = (t, w, x, y, o) => C.cartelli.push([t, w, new Matrix4().copy(C.M4).multiply(new Matrix4().makeTranslation(x, y, 0.029)), o]) // le righe piccole sono a pennello sul legno: in rilievo, da sotto, il fianco riempie i vuoti fra le lettere
+  tavola(0, 3.36, () => { lettere('LAMINA', 1.7, -0.62, 0, { colore: avorio, alto: 0.2, spesso: 0.07 }); C.scatola(0.012, 0.3, 0.008, N(0xb9985f, 'metallo'), 0.42, 0, 0.03); dipinta('Sport · Noleggio', 1.12, 1.04, 0.08, { colore: avorio, alto: 0.15 }); dipinta('Skiverleih', 1.12, 1.04, -0.085, { colore: avorio, alto: 0.15 }) })
+  tavola(-4.35, 3.36, () => lettere('Sci · Ski · Tavole', 2.5, 0, 0, { colore: avorio, alto: 0.105, spesso: 0.06 })); tavola(4.35, 3.36, () => lettere('Scarponi · Schuhe', 2.5, 0, 0, { colore: avorio, alto: 0.105, spesso: 0.06 }))
   // il disco che sporge dal pilastro, letto da chi arriva lungo la strada
   C.entro(2.175, 2.05, 1.62, 0, () => {
     C.scatola(0.12, 0.34, 0.02, scuro, 0, 0.2, 0.01); C.tondo([0, 0.32, 0.01], [0, 0.32, 0.78], 0.014, scuro, 12); C.tondo([0, 0.06, 0.02], [0, 0.32, 0.3], 0.009, scuro, 10)

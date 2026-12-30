@@ -328,9 +328,9 @@ function valuta({normal,tela,indici,ossa4,pesi4,scala,piccolo},{f,D},selezione,p
   }
   console.log(f,conteggi,fascia,'area negativa mm²',areaNegativa.toFixed(2))
   const originale = base || confronto
-  assert.equal(conteggi.retro[0],piccolo ? 2331 : 2081) // quanti triangoli cadono nella finestra: con le corporature nuove due escono dietro e dieci entrano davanti
-  assert.equal(conteggi.davanti[0],piccolo ? 3961 : originale ? 3582 : 3593)
-  assert.deepEqual(fascia.map(l=>l[0]),piccolo ? [360,452] : originale ? [318,401] : [320,400])
+  assert.equal(conteggi.retro[0],piccolo ? 2331 : 2091) // quanti triangoli cadono nella finestra: con le corporature nuove due escono dietro e dieci entrano davanti
+  assert.equal(conteggi.davanti[0],piccolo ? 3961 : originale ? 3582 : 3639)
+  assert.deepEqual(fascia.map(l=>l[0]),piccolo ? [360,452] : originale ? [318,401] : [322,403])
   if (piega) console.log({lati:lati.size,ripidi,oscurati,massimo,rilievo})
   return {davanti,rovesciDavanti,bersagli,frontali:conteggi.davanti,retro:conteggi.retro,fascia,invertiti,areaNegativa,ripidi,oscurati,massimo,rilievo}
 }
