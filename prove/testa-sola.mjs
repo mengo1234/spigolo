@@ -1,4 +1,4 @@
-// node prove/testa-sola.mjs   Quando entra la testa vera quella cucita sparisce tutta, orecchie comprese, a tutti e due i livelli e in ogni fascia di triangoli; e le orecchie delle due teste stanno nello stesso punto. Senza browser.
+// node prove/testa-sola.mjs   Quando entra la testa vera quella cucita sparisce tutta, orecchie comprese, a tutti e due i livelli e in ogni fascia di triangoli; e le orecchie delle due teste stanno nello stesso punto (sotto la lana sono schiacciate, e il punto più largo si sposta: lì si legge e basta). Senza browser.
 import { readFile } from 'node:fs/promises'
 globalThis.fetch = async (u) => { const b = await readFile('public/' + String(u).replace(/^\/+/, '').replace(/^public\//, '')); return { ok: true, status: 200, json: async () => JSON.parse(b), arrayBuffer: async () => b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) } }
 const K = await import('../src/persone-corpo.js'), { vesti } = await import('../src/persone-guardaroba.js'), { fasceDi, senzaViso } = await import('../src/ordine-triangoli.js'), { caricaForme, cuciViso } = await import('../src/visi-cuce.js')
@@ -10,6 +10,6 @@ for (const [t, s, c] of [['bambino', 9576, false], ['bambino', 9576, true], ['ba
     if (!L) cucita = largo(p, (fa) => { for (const i of I) if (testa(i)) fa(i) })
     const n = (f ?? []).map((q) => resta(q[0], q[3] || q[1])); dice(!!f && senzaViso(g, true) && n.every((v) => v === 0), `${chi}, livello ${L}: triangoli della testa cucita rimasti ${f ? n.join(' ') : 'tutti, non sa nasconderla'} (fasce ${JSON.stringify(f)})`) }
   const capo = S.capi.find((q) => q.disegno === K.DISEGNO.testa), P = fino(cuciViso(F, { ricetta: S.forma.tratti.ricetta, testa: S.forma.maestra ? 'maestro' : 'tu', forma: S.forma, capo: { n: capo.n, lana: capo.lana, taglia: capo.taglia } })).pos, vera = largo(P, (fa) => { for (let i = 0; i < P.length / 3; i++) fa(i) }), d = Math.hypot(vera[1] - cucita[1], vera[2] - cucita[2]) * 1000
-  dice(d < 12, `${chi}: orecchio a ${d.toFixed(1)} mm da quello cucito (cucita ${cucita.map((q) => q.toFixed(3))} · vera ${vera.map((q) => q.toFixed(3))}, capo ${capo.n}, maestra ${!!S.forma.maestra})`)
+  dice(!!S.lana || d < 12, `${chi}: orecchio a ${d.toFixed(1)} mm da quello cucito (cucita ${cucita.map((q) => q.toFixed(3))} · vera ${vera.map((q) => q.toFixed(3))}, capo ${capo.n}, maestra ${!!S.forma.maestra})`)
 }
 process.exit(male)
