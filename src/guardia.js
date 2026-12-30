@@ -13,7 +13,7 @@ const altrove = (dove) => !!dove && !dove.isXRRenderTarget
 const FUORI = 1 << 30, LATO = 28, NUOVI = 5
 export class Guardia {
   constructor(r) {
-    this.mio = null; this.prima = new WeakMap(); this.giri = [new WeakMap(), new WeakMap()]; this.r = r; this.provate = new WeakSet(); this.finiti = new WeakSet(); this.viva = false; this.stati = new WeakMap(); this.ultimo = new WeakMap(); this.fuori = new WeakMap(); this.forma = new WeakMap(); this.fila = []; this.corso = []; this.dopo = []; this.segno = null; this.attesa = 0; this.tocca = false; this.piano = false; this.disegnati = new WeakMap(); this.nuovi = this.mancano = this.saltati = 0; this.quadro = -1e9
+    this.mio = null; this.prima = new WeakMap(); this.giri = [new WeakMap(), new WeakMap()]; this.r = r; this.provate = new WeakSet(); this.finiti = new WeakSet(); this.viva = false; this.stati = new WeakMap(); this.ultimo = new WeakMap(); this.fuori = new WeakMap(); this.forma = new WeakMap(); this.fila = []; this.corso = []; this.rotti = []; this.dopo = []; this.segno = null; this.attesa = 0; this.tocca = false; this.piano = false; this.disegnati = new WeakMap(); this.nuovi = this.mancano = this.saltati = 0; this.quadro = -1e9
     const disegna = r.renderBufferDirect; una = this
     r.renderBufferDirect = (camera, scena, geometria, materiale, oggetto, gruppo) => {
       // le fotografie per gli specchi (src/fabbrica.js) si fanno con quello che è già pronto: il resto va in fila e c'è alla prossima
@@ -106,9 +106,15 @@ export class Guardia {
     for (let i = 0; i < this.corso.length && fatti < quanti; i++) {
       const q = this.corso[i], P = r.properties.get(q.m); if (![...P.programs?.values() ?? []].every((p) => p.isReady())) continue
       fatti++; const t = q.immagini ??= this.immagini(q.m, P); if (t.length) { const x = t.pop(); this.provate.add(x); r.initTexture(x); if (t.length) continue }
-      for (const p of P.programs?.values() ?? []) { p.getUniforms(); p.getAttributes(); this.finiti.add(p) }
+      for (const p of P.programs?.values() ?? []) { this.nato(p, q); p.getUniforms(); p.getAttributes(); this.finiti.add(p) }
       this.stato(q.m).set(q.k, 2); this.corso.splice(i--, 1)
     }
+  }
+  /** «Finito» non vuol dire «riuscito»: un programma che la scheda rifiuta (troppe immagini, un errore) è finito anche lui, e chi lo usa sparisce in silenzio. Qui lo si dice, anche nel gioco pubblicato, e le prove diventano rosse. */
+  nato(p, q) {
+    const g = this.r.getContext(); if (!p.program || this.finiti.has(p) || g.getProgramParameter(p.program, g.LINK_STATUS) !== false || g.isContextLost()) return
+    const detto = [p.program, ...g.getAttachedShaders(p.program) ?? []].map((x, i) => (i ? g.getShaderInfoLog(x) : g.getProgramInfoLog(x)) || '').join(' ').trim().slice(0, 600)
+    this.rotti.push({ chi: q.o?.name || q.m.name || q.m.type, detto }); console.error('[guardia] PROGRAMMA NON NATO', q.o?.name || q.m.name || q.m.type, Object.keys(q.m.defines ?? {}).join('+'), detto)
   }
   /** Un materiale nuovo che usa un programma già finito e non porta immagini non deve aspettare niente: passa subito, senza stare in fila uno ogni tre fotogrammi.
    *  Con la gente attorno in fila entrava più roba di quanta ne uscisse (580 in un minuto da fermi), e chi aspettava il corpo vero non lo vedeva mai. */

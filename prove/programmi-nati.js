@@ -1,0 +1,11 @@
+// I programmi della pagina sono nati davvero? «Finito» non basta: uno rifiutato dalla scheda (troppe immagini, un errore) finisce subito, e chi lo usa sparisce senza dire niente.
+// Va mandata nella pagina: await p.evaluate(programmiNati). Torna i rifiutati e quante immagini legge il più carico, contro il massimo della scheda.
+export function programmiNati() {
+  const s = globalThis.__s?.scena, r = s?.r ?? globalThis.ST?.r, g = r.getContext(), tipi = new Set(Object.getOwnPropertyNames(WebGL2RenderingContext).filter((k) => /SAMPLER_(2D|3D|CUBE)/.test(k) && !/BINDING/.test(k)).map((k) => g[k])), rotti = [...(s?.guardia?.rotti ?? [])], conti = []
+  for (const w of r.info.programs) {
+    const p = w.program; if (!p || !g.isProgram?.(p) || !w.isReady()) continue; const L = g.getAttachedShaders(p) ?? [], testo = L.map((x) => g.getShaderSource(x) ?? '').join('\n'), nome = /tinteT/.test(testo) ? 'persone' : w.name || w.type
+    if (!g.getProgramParameter(p, g.LINK_STATUS)) { rotti.push({ chi: nome, detto: [g.getProgramInfoLog(p), ...L.map((x) => g.getShaderInfoLog(x))].filter(Boolean).join(' ').slice(0, 600) }); continue }
+    let n = 0; const quali = []; for (let i = 0, t = g.getProgramParameter(p, g.ACTIVE_UNIFORMS); i < t; i++) { const u = g.getActiveUniform(p, i); if (tipi.has(u.type)) { n += u.size; quali.push(u.name + (u.size > 1 ? '×' + u.size : '')) } } conti.push({ nome, n, quali })
+  }
+  conti.sort((a, b) => b.n - a.n); return { rotti: g.isContextLost() ? [] : rotti, provati: conti.length, massimo: g.getParameter(g.MAX_TEXTURE_IMAGE_UNITS), piu: conti[0], persone: conti.find((c) => c.nome === 'persone') }
+}

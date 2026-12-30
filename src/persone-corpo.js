@@ -26,7 +26,7 @@ import { cappucciGiacca } from './cappuccio-giacca.js'
 import { colletti, V_COLLO, U_FIOCCO } from './colletto-camicia.js'
 import { dotazione } from './divisa.js'
 import { SPESSORE, BIANCO, GRUMI } from './manto-gente.js'
-import { RUMORE_PIANO, RUMORE_VOLUME, tabelle } from './tabelle-rumore.js'
+import { RUMORE_PIANO, RUMORE_VOLUME, foglio, scrivi } from './tabelle-rumore.js'
 import { VERTICE as COPRE, NASCOSTO, FRAMMENTO, CASELLA } from './cappuccio-su.js'
 import { taglio, taglioPiano, TAGLI, BARBE } from './capelli.js'
 import { ritocca } from './teste.js'
@@ -278,8 +278,7 @@ async function pila(file, lato, srgb, vuoto) {
   await Promise.all(file.map((f) => prendi(f).then((r) => r.blob()).then((b) => createImageBitmap(b, { colorSpaceConversion: 'none', premultiplyAlpha: 'none' })))).then(async (im) => { for (let k = 0; k < im.length; k++) { x.drawImage(im[k], 0, 0, lato, lato); t.image.data.set(x.getImageData(0, 0, lato, lato).data, lato * lato * 4 * k); im[k].close(); await new Promise((r) => setTimeout(r)) } })
   t.needsUpdate = true; return t
 }
-const RUMORI = tabelle()
-export const trame = { value: null }, comune = { casoT: { value: RUMORI.piano }, rumoreT: { value: RUMORI.volume }, rilievo: { value: null }, masch: { value: null }, pelli: { value: null }, ossaT: { value: null }, tinteT: { value: null }, scritte: { value: null }, ora: { value: 0 }, vento: { value: new THREE.Vector3(.6, 0, .4) } }
+export const trame = { value: null }, comune = { rilievo: { value: null }, masch: { value: null }, pelli: { value: null }, ossaT: { value: null }, tinteT: { value: null }, scritte: { value: SARTO ? null : foglio() }, ora: { value: 0 }, vento: { value: new THREE.Vector3(.6, 0, .4) } }
 /** Il tempo e il vento (m/s, nel mondo) che muovono capelli e pelo: una volta per quadro. */
 export function aria(t, x, y, z) { comune.ora.value = t; if (x !== undefined) comune.vento.value.set(x, y, z) }
 let scritteP = null, trameP = null, chiave = ''
@@ -288,7 +287,7 @@ export function misure(q) { for (const k of ['tessuto', 'maschere', 'pelli', 'fi
 const firma = () => [PESO.tessuto, PESO.maschere, PESO.pelli].join()
 export function caricaTrame() {
   if (trameP) return trameP; const mia = chiave = firma(), alta = (k) => (PESO.tessuto > 1024 && k < GRANDI ? 'alta/' : '')
-  scritteP ??= caratteri().then(() => { const t = new THREE.CanvasTexture(atlante()); t.anisotropy = 8; comune.scritte.value = t }).catch(e => { scritteP = null; throw e })
+  scritteP ??= caratteri().then(() => { const c = atlante(); scrivi(comune.scritte.value, c.getContext('2d').getImageData(0, 0, c.width, c.height).data) }).catch(e => { scritteP = null; throw e })
   const richiesta = trameP = Promise.all([scritteP, pila([...Array(12)].map((_, k) => `${alta(k)}r${k}.jpg`), PESO.tessuto, false, 128), pila([0, 1, 2, 3, 4, 5, 6, 7, 11].map((k) => `${alta(k)}c${k}.jpg`), PESO.maschere, false, 0), pila([8, 9, 12, 10].map((k) => `c${k}.jpg`), PESO.pelli, true, 180)]).then(([, ...t]) => {
     if (trameP !== richiesta || mia !== chiave) { for (const x of t) x.dispose(); return } ['rilievo', 'masch', 'pelli'].forEach((n, i) => { comune[n].value?.dispose(); comune[n].value = t[i] })
   }).catch(e => { if (trameP === richiesta) trameP = null; throw e })
@@ -380,7 +379,7 @@ float caso(vec2 p){ vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.
 ${RUMORE_PIANO}
 float norve(vec2 p){ vec2 q = floor(abs(fract(p) - .5) * 17.); float d = q.x + q.y; float s = step(d, 7.5) * step(.5, abs(q.x - q.y)) * step(1.5, abs(d - 4.)) + step(d, .5); return clamp(s + step(abs(d - 8.), .4) * step(q.y, 2.5), 0., 1.); }
 // una scritta dell'atlante di marche.js: c centro, larga in metri (l'altezza è un ottavo), p il punto; torna quanto è coperto da scritta e filo
-vec2 scritta(int id, vec2 p, vec2 c, float larga){ vec2 q = (p - c) / vec2(larga, larga * .125) + .5; vec2 a = vec2((q.x + float(id % 2)) * .5, 1. - (float(id / 2) + 1. - q.y) / 16.); vec2 scalaStampa = vec2(.5, .0625) * (1.-uPassoStampa); vec2 g = textureGrad(scritte, a, dFdx(q)*scalaStampa, dFdy(q)*scalaStampa).rg; return (q.x < .0 || q.x > 1. || q.y < .03 || q.y > .97) ? vec2(0.) : g; }
+vec2 scritta(int id, vec2 p, vec2 c, float larga){ vec2 q = (p - c) / vec2(larga, larga * .125) + .5; vec2 a = vec2((q.x + float(id % 2)) * .5, 1. - (float(id / 2) + 1. - q.y) / 16.); a.y *= .5; vec2 scalaStampa = vec2(.5, .03125) * (1.-uPassoStampa); vec2 g = textureGrad(scritte, a, dFdx(q)*scalaStampa, dFdy(q)*scalaStampa).rg; return (q.x < .0 || q.x > 1. || q.y < .03 || q.y > .97) ? vec2(0.) : g; }
 ${FIBRA}
 ${SGUARDO}
 ${PELLE_NUDA}
