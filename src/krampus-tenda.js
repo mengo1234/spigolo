@@ -14,7 +14,7 @@ export const telo = (x0, x1, y0, y1, z, seme = 1, nodo = 0.42, nu = 24, nv = 8) 
 /** Quanto è chiaro il velluto: buio in fondo alle pieghe. */
 export const piega = (z, zz) => 0.55 + 14 * max(0, zz - z - 0.005)
 /** La luce della stanza del re in (u, v): da scaldata in mezzo ad ambra sugli orli. Il rosso sta sempre sopra 0,8: sotto, di notte, il gioco la prende per una cosa spenta. */
-export const bagliore = (l) => [misto(0.82, 0.96, l), misto(0.21, 0.42, l), misto(0.03, 0.10, l)]
+export const bagliore = (l) => [misto(0.82, 0.96, l), misto(0.27, 0.60, l), misto(0.03, 0.13, l)]
 export const salotto = (u, v) => bagliore(exp(-(((u - 0.52) / 0.36) ** 2) - ((v - 0.60) / 0.5) ** 2))
 const S = [[0, 0.56], [0.3, 0.52], [0.8, 0.44], [1.15, 0.43], [1.28, 0.36], [1.36, 0.16], [1.42, 0.13], [1.50, 0.15], [1.62, 0.145], [1.72, 0.09], [1.76, 0.02]]
 /** L'ombra del re: spalle, testa e corna. */
@@ -24,7 +24,7 @@ const DURA = 2.8
 /** Attacca la tenda al gruppo del villone `R` e torna la funzione che la muove. `fermo` (0–1) la blocca a metà, per le foto; null la lascia andare. */
 export function tenda(R) {
   const { w, h, y, z } = FINESTRA, G = new THREE.Group(), pezzi = []; G.name = 'tenda-del-re'; G.position.set(0, VILLONE.piano + y, z)
-  const luce = new THREE.MeshStandardMaterial({ color: 0, roughness: 0.9, emissive: 0xffffff, emissiveIntensity: 1.15, vertexColors: true }); luce.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance *= vColor;') }; luce.customProgramCacheKey = () => 'tenda-del-re'
+  const luce = new THREE.MeshStandardMaterial({ color: 0, roughness: 0.9, emissive: 0xffffff, emissiveIntensity: 1.15, vertexColors: true }); luce.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance *= vColor.rgb;') }; luce.customProgramCacheKey = () => 'tenda-del-re'
   const stoffa = new THREE.MeshStandardMaterial({ color: 0xa01322, roughness: 0.85, vertexColors: true }), buio = new THREE.MeshBasicMaterial({ color: 0x050100 }); for (const m of [luce, stoffa, buio]) m.userData.insieme = [1, 0]
   const maglia = (g, m, f) => { if (f) { const p = g.attributes.position, c = new Float32Array(p.count * 3); for (let i = 0; i < p.count; i++) c.set(f(p.getX(i), p.getY(i), p.getZ(i)), i * 3); g.setAttribute('color', new THREE.BufferAttribute(c, 3)) } const o = new THREE.Mesh(g, m); o.castShadow = false; o.receiveShadow = m === stoffa; G.add(o); pezzi.push(o); return o }
   const fondo = maglia(davanti((u, v) => [(u - 0.5) * w, h * v, -0.080], 10, 12), luce, (a, b) => salotto(a / w + 0.5, b / h)), re = new THREE.Group(); G.add(re); for (const g of ombra(0, 0, 0)) { const o = maglia(g, buio); re.add(o) } re.position.set(0.06, 0, -0.074)
