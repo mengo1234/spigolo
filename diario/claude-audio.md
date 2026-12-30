@@ -275,3 +275,43 @@ Tutto sintesi nostra, calcolata campione per campione: niente registrazioni, nie
 - Peso provato in Chrome su una macchina di GitHub (`prove/armi-browser.mjs`): il lavoratore parte e ogni chiamata sta sotto il millisecondo. Non ancora misurato dentro il gioco.
 - La voce «Fischio alle orecchie» c'è già nelle impostazioni, fatta da schermo.
 - Mai sentite in partita.
+
+## Palla di neve addosso (29 dicembre 2026, ramo `claude/spigolo-palla-suoni`)
+- `src/palla-suoni.js`, chiamato da `SuoniGioco.pallaAddosso(dove, vicino, forza, mio)`: giacca (tonfo imbottito), casco (guscio che risuona), viso (schiaffo bagnato), farina che ricade se ha preso te. Sintesi nostra, quattro versioni l'uno, mai la stessa due volte di fila; da lontano resta la parte bassa.
+- Prova: `node prove/palla-suoni.mjs`. Misurati, mai ascoltati né sentiti in partita.
+
+## Il fucile da cecchino (29 dicembre 2026, ramo `claude/spigolo-cecchino-suoni`)
+Suoni nostri, stessa sintesi delle armi approvate; l'arma si chiama `cecchino`.
+- **Sparo:** `sparo('cecchino', d, pan)`: schiocco, petto più basso di tutte le altre armi, coda del posto; in conca e in cresta il versante di fronte risponde una seconda volta. Se spari tu, l'otturatore a mano parte da solo dopo 0,55 s e dura 0,95 (`CICLO.cecchino`): chi muove la mano legge da lì.
+- **Colpo che ti arriva:** `arrivo('cecchino', d, { pan, passa, segno, dSegno, panSegno })`. `passa` = metri dalla traiettoria. Prima frustata e segno, poi il botto; torna i tre tempi, così scheggia e immagine cadono insieme al suono.
+- **Il segno del tuo colpo laggiù:** `segno('neve' | 'legno' | 'ferro' | 'sasso', d, pan)`.
+- **Mani:** `momento('cecchino', 'apre' | 'posa' | 'chiude', dura, 'bipiede')`, `'stacca' | 'infila'` col caricatore, `'arma'` per la leva.
+- **Fiato:** `trattieni(k)` a ogni quadro, da 0,01 a 1, poi 0 quando lo lascia: respiro dentro, cuore che accelera, respiro fuori. `respira(dentro, k)` per il respiro normale al mirino.
+- **Prima:** `prepara('cecchino')` quando lo si prende in mano, o quando un cecchino ti ha visto.
+- Misurato: niente satura, la valle dura più di bosco e paese. Mai ascoltato né sentito in partita.
+
+## La voce di tutti (29 dicembre 2026, notte, ramo `claude/spigolo-voci-tutti`)
+Chiunque abbia un fumetto si sente, con una voce sua; Bomba risponde.
+- **Prima:** 1.038 frasi della gente, 580 sempre mute, 174 con la voce sbagliata per qualcuno. **La prova resta:** `node prove/voci-tutte.mjs` elenca tutte le frasi (`strumenti/frasi-vicine.mjs`) e dice NO se una non ha l'incisione, se un file nuovo contiene frasi che nessuno ha guardato, o se la voce non va d'accordo con età e sesso. `--conta` dà solo i numeri. Ha già trovato le frasi nuove del lago.
+- **Chi parla come:** `src/voci-gente.js`. Dodici voci nuove per la gente (timido, sbruffone, adulto, anziano, turista tedesco, bambino, uomo e donna), cinque per i carabinieri del fermo, più Larice, Turbo, Luis e Agnes: tutte miscele nostre (`strumenti/cast-timbri.json`), nessuna copia una persona. La stessa persona ha sempre la stessa; tre amici vicini ne hanno tre.
+- **In gioco:** `src/voci-intorno.js`. Distanza, direzione, muri, musica più bassa, massimo tre insieme, chi è urtato si interrompe, il fumetto resta finché la voce finisce. Pacchetti da mezzo minuto, caricati solo per chi è vicino e fuori dallo scarico senza rete.
+- **Bomba:** `src/risposte-bomba.js`. Risponde a chi ha detto qualcosa a te, si lamenta se urtato o caduto; nei dialoghi dice la risposta che scegli.
+- **Frase nuova?** `node strumenti/copione-gente.mjs`, incisione online (`strumenti/timbri.py incidi`), `python strumenti/pacchi-gente.py CARTELLE`, `node strumenti/allinea-parlato.mjs --nuove`.
+- `A auto:` `src/guida-auto.js`, `A dicerie:` `src/dicerie-segni.js`, `A sentieri:` `src/gente-sentieri.js`, `A lago:` `src/lago-gente.js`: ho aggiunto `persona: p` al fumetto, così la voce sa sesso ed età. Lasciatelo.
+- `A parlato:` quando Bomba risponde per strada esce l'evento `bomba-dice` `{ testo, secondi }`: non ha ancora fumetto né bocca che si muove.
+- **Krampus, da fare:** la scena (`src/krampus-scena.js`, trama) manda su `vivo.js` `krampus:dice` `{ chi, testo, u, forza, x, z }`, `krampus:campana` `{ chi, i, forza, quale, x, z }`, `krampus:corpo` `{ chi, che, x, z }`. Le sfide passano dal dialogo normale con `chi` 'p' o 'q': il nome vero è `persone[chi].chi.id`. Ploff parla solo coi campanacci.
+
+**A gruppi (29 dicembre).** `pacchi-gente.py --gruppo N CARTELLA=COPIONE` monta un gruppo di voci per volta: 1 anziani, turisti e bambini; 2 gli altri passanti; 3 Bomba; 4 carabinieri, venditori, lavori in auto; 5 i sei della radio. Chi non ha ancora la sua frase nuova usa l'incisione di prima (`diPrima`). Le dubbie stanno in `strumenti/voci-dubbie.json` e restano fuori. Misurato, non ascoltato.
+
+## I versi di otto uccelli (29 dicembre 2026)
+`Voci` di `src/animali-voci.js`: `preparaVersi(specie)` quando l'uccello nasce, poi `verso(specie, tipo, distanza, lato)`; torna i secondi che dura, così il becco segue, e 0 se tace. Tipi `richiamo`, `allarme`, `involo`, e `tamburo` per il picchio. Specie: `corvoImperiale`, `gipeto`, `perniceBianca`, `cinciaCiuffo`, `galloForcello`, `picchioNero`, `nocciolaia`, `civettaCapogrosso` (il suo involo è muto: è vero). Quando cantare (crepuscolo, coppia, parete) lo decide chi muove l'uccello. Tutta sintesi (`src/uccelli-versi.js`), calcolata fuori dal filo del gioco. Misurati altezza e durata; non ascoltati, non sentiti in partita.
+
+## Suoni dei Krampus (29 dicembre, sera)
+- `src/krampus-ricette.js` (45 suoni calcolati, nessuna registrazione), `src/krampus-suoni.js` (ascolta `krampus:*`), agganciati in `voci-eventi.js` come `voce.krampus`. Finché nessuno manda quegli eventi non si carica e non si cuoce niente.
+- Il fendente è al massimo quando arriva il colpo (`tempo` di `krampus:carica`); il corno interrotto tace subito e gracchia; Ploff batte il campanaccio e non ha voce; un'ondata grida una volta sola; al massimo 14 campanacci insieme, niente oltre 60 m.
+- Tunnel: con `tunnel {stato:'dentro'}` eco stretta e chiara, uccelli e campane zitti, vento basso, ghiaccio che scricchiola.
+- Misurato in Node (`prove/krampus-suoni.mjs`), **non ascoltato né visto in partita**. Mancano la fisarmonica e la musica del campo, il fuoco, le voci (289 righe della lite: Fabio non le ha ancora lette).
+- **Musica e fuoco del campo:** `src/krampus-musica.js`, motivi nostri scritti nota per nota. «ballo» (fisarmonica rattoppata e tamburo, sul tum-tum-pausa-tum di Burga) e «sera» (lenta, solo fisarmonica). `A trama:` mandate `krampus:campo` `{ x, z, fuoco: 0…1, musica: 'ballo' | 'sera' | null, burga: { x, z } }` una volta al secondo sotto i 120 m; se non arriva per 4 s si spegne tutto. `A gesti:` quando parte un pezzo esce `krampus:musica` `{ che, da, ottavo, battuta, battute }`: `da` in secondi di `performance.now()`, per ballare a tempo. Rissa, corno e armi la fermano.
+- **Voci dei Krampus montate** (ramo `claude/spigolo-krampus-voci`): 1.239 frasi su 1.240, una voce a testa, Ploff muto. `krampus:dice` → `src/voci-intorno.js` (`krampus()`), nei dialoghi la stessa voce. `A trama:` serve `k` nel messaggio, per bocca e posizione. Resta scritta una frase di Vigil («Mi guardi perché mi hai riconosciuto…»). Frasi nuove: `strumenti/pacchi-aggiungi.py`, aggiunge in coda senza toccare gli altri pacchetti.
+- **Tregua, villaggio freddo e Vigil:** altre 132 frasi. Krampus completi: 1.371 su 1.371 con la voce, nessuna dubbia. Voci in tutto +76,1 MB (tetto 80). Misurate, non ancora sentite in partita.
+- **Voci della gente viste in partita** (giro Mac 52606057755 sul commit bd1cf75c): 14 voci sentite di 12 persone, lato e bocca giusti, nessuna sopra l'altra, nessuna ripetuta entro 20 s, 20 pacchetti per 1,4 MB. Se un pacchetto non arriva resta la scritta.

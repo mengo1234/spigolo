@@ -11,6 +11,7 @@ import { Impronta } from './impronta.js'
 import { OrmeScarponi } from './passi-neve.js'
 import { ContattoSci } from './contatto-sci.js'
 import { Onda } from './onda.js'
+import { cadute, zonaNelMondo } from './neve-cadute.js'
 
 const liscio = (a, b, v) => { const t = limita((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) }
 const tra = (a, b) => a + (b - a) * Math.random(), taglia = (a, b) => a + (b - a) * Math.random() ** 3.2 /* la neve che si rompe: tante briciole, pochi pezzi grossi */
@@ -30,7 +31,7 @@ export class Effetti {
   }
 
   /** Quante particelle e quanto a lungo restano le tracce, secondo il livello di qualità. */
-  quanto(particelle, tracce) { quota = particelle; this.sp.tetto(particelle); this.tr.lunga(tracce * 2.3); this.solchi?.lunga(tracce * 0.38); this.zolle.lunga(340 * particelle); this.impronta?.lunga(28 + 30 * particelle) }
+  quanto(particelle, tracce) { quota = particelle; this.sp.tetto(particelle); this.tr.lunga(tracce * 2.3); this.solchi?.lunga(tracce * 0.475); this.zolle.lunga(340 * particelle); this.impronta?.lunga(28 + 30 * particelle) }
 
   /** A ogni fotogramma, con gli sci o a piedi: attorno a (x, z) torna in vista la neve già segnata (memoria-neve.js). */
   ricorda(x, z) { const s = this.mondo.nevicata?.scesa ?? 0; this.solchi?.memoria?.aggiorna(x, z, s); this.tr.memoria?.aggiorna(x, z, s); this.impronta?.richiama(x, z) }
@@ -117,7 +118,7 @@ export class Effetti {
 
   /** La neve che si stacca da chi scia (neve-addosso.js): farina che resta indietro correndo, e grumi che cadono quando ci si rialza. */
   scrolla(dt, d, tu) {
-    this.sp.contatto?.giocatore(d, tu)
+    this.sp.contatto?.giocatore(d, tu); tu.mondoN = this.mondo; { const nv = tu.attrezzi?.nevi, T = tu.tavola3d?.addosso ? tu.tavola3d : null, a = d.corsa ?? d.rotta; if (nv?.cadute.length) cadute(nv, this, (i, z, p) => zonaNelMondo(T && z < 5 ? T.lama : tu.piedi[i], z, p, !!T), Math.sin(a) * d.v, -Math.cos(a) * d.v, (x, z) => this.tr.quota(x, z), quota) } // dagli attrezzi: neve-attrezzi.js
     const N = tu.neve, U = tu.punti; if (!N?.persa || !U || !this.sp) return
     this.via = Math.min(60, (this.via ?? 0) + N.persa * 420 * quota); const G = tu.gruppo, C = [U.petto, U.anche, ...U.ginocchia, ...U.gomiti], vx = Math.sin(d.corsa ?? d.rotta) * d.v, vz = -Math.cos(d.corsa ?? d.rotta) * d.v
     for (; this.via > 1; this.via--) {

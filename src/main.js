@@ -12,6 +12,7 @@ import { Posa } from './posa.js'
 import { morbida, quanto } from './scorri.js'
 import { ProvaRitardo } from './prova-ritardo.js'
 import { Scena } from './scena.js'
+import { SchedaPersa, copertaScheda } from './scheda-persa.js'
 import { Voce } from './voce.js'
 import { ascoltaEventi } from './voci-eventi.js'
 import { Suono } from './suono.js'
@@ -68,6 +69,8 @@ import { sballa } from './sballo-scena.js' // UNITO: sballo
 import { Turno } from './turno.js'
 import { pulisci } from './pulito.js' // lo schermo pulito: per ultimo
 import './menu.css' // per ultimo: cartina, pausa e obiettivi, un disegno solo
+import './caricamento.css'
+import './copertina.css'
 
 const $ = (id) => document.getElementById(id)
 const ico = (nome, classe = '') => `<svg class="ico ${classe}" aria-hidden="true"><use href="#i-${nome}"/></svg>`
@@ -150,7 +153,7 @@ function mio(torna = casa, ancora = false) {
 }
 let vetrinaCapi = null
 const mioCarattere = (attrezzo) => carattere(...(attrezzo === 'tavola' ? ['tavola', 'morbidi'] : ['sci', 'scarponi']).map((f) => pro.capo(f).id))
-const vestiti = (cambiata = null) => (vesti(scena.tu, Object.fromEntries(['tuta', 'sci', 'scarponi', 'tavola', 'morbidi', 'testa', 'occhiali'].map((k) => [k, pro.capo(k)]))), sopraArmadio(scena.tu, cambiata))
+const vestiti = (cambiata = null) => (vesti(scena.tu, Object.fromEntries(['tuta', 'sci', 'scarponi', 'racchette', 'tavola', 'morbidi', 'testa', 'occhiali'].map((k) => [k, pro.capo(k)]))), sopraArmadio(scena.tu, cambiata))
 // Tutto quello che riguarda il gioco, e non la montagna, sta nella pausa: Cambia, Tu, Scuola sci, Impostazioni, Termina.
 $('scuola').onclick = () => casa(true)
 $('pausaImpo').onclick = () => { if (S?.fase === 'pausa') { S.auto = false; opzioni.apri(() => { if (S) scena.salta = true }) } }
@@ -439,6 +442,7 @@ function eventi() {
     else if (e.tipo === 'ribatte') suono.atterra(0.6 * e.forza, { soffice: e.soffice, fondo: 0.4 * e.forza, vn: 7 * e.forza, giu: 0.05, fermo: 0.05 }, S.d.attrezzo === 'tavola')
     else if (e.tipo === 'rialzo') avviso('Di nuovo in piedi', 'info', 1100)
     else if (e.tipo === 'stacco') suono.stacco(S.d)
+    else if (e.tipo === 'tuffo') { if ((S.tuffi = (S.tuffi ?? 0) + 1) < 4) avviso('Avanti: di testa · Indietro: frena', 'info', 2200) } // le prime volte si dice come: src/tuffo.js
     else if (e.tipo === 'atterra' && e.durata > (S.leva ? 1 : 0.35)) { if (S.fatta > S.tempo - 0.3) continue; if (S.lezione.tipo === 'gara') { S.punti += Math.round(e.durata * 200); S.voli++ } avviso(`Volo ${e.durata.toFixed(1).replace('.', ',')} s`, 'info', 1400) }
     else if (e.tipo === 'morbido') { if (S.lezione.tipo === 'gara') S.punti += 100; if (S.leva) continue; suono.bene(); avviso('Atterraggio perfetto!', 'bene', 1400) }
     else if (e.tipo === 'urto') { suono.correggi(); avviso('Attento agli ostacoli', 'occhio', 1500) }
@@ -477,7 +481,9 @@ const riquadro = { classList: scatola.classList, mostra({ nome, crono, dati, ben
   const c = bene === null ? 'dato' : bene ? 'dato davanti' : 'dato dietro'; if (caselle[3].className !== c) caselle[3].className = c
 } }
 const contaMonete = () => { $('monete').textContent = io.monete ?? 0 }
-const azioni = { sposta: (x, z, r) => { S.giro.vai(x, z, r); scena.salta = true; scena.trAp?.azzera?.(); scena.ap?.prepara?.(x, z) }, mano: (i) => scena.tu.punti.manine && scena.tu.gruppo.localToWorld(scena.tu.punti.manine[i].clone()), corpo: () => scena.tu, moneta: (n) => { io.monete = (io.monete ?? 0) + n; contaMonete(); memoria.scrivi(io) }, avviso, voce, suono, riquadro, record: io.record, salva, stelle: (v) => { io.stelle = v; coda.push(...pro.controlla()); contaMonete(); salva() }, fatto, sangue: () => io.sangue !== false, ombra: inCorsa, ancora: (g) => { S.ancora = { g, t: 9 } } }
+/** Il negozio di sci in paese (negozio.js): gli stessi capi e prezzi dell'armadio, pagati sul posto. */
+const negozio = { monete: () => io.monete ?? 0, capi: (f) => pro.capi(f), prendi(f, id) { const e = pro.prendi(f, id); if (e === 'comprato' || e === 'addosso') { vestiti(f); contaMonete(); if (S?.giro) S.d.carattere = mioCarattere(S.d.attrezzo); if (e === 'comprato') festa() } return e } }
+const azioni = { negozio, sposta: (x, z, r) => { S.giro.vai(x, z, r); scena.salta = true; scena.trAp?.azzera?.(); scena.ap?.prepara?.(x, z) }, mano: (i) => scena.tu.punti.manine && scena.tu.gruppo.localToWorld(scena.tu.punti.manine[i].clone()), corpo: () => scena.tu, moneta: (n) => { io.monete = (io.monete ?? 0) + n; contaMonete(); memoria.scrivi(io) }, avviso, voce, suono, riquadro, record: io.record, salva, stelle: (v) => { io.stelle = v; coda.push(...pro.controlla()); contaMonete(); salva() }, fatto, sangue: () => io.sangue !== false, ombra: inCorsa, ancora: (g) => { S.ancora = { g, t: 9 } } }
 /** Chi scende con te in gara: il tuo record, chiaro come il ghiaccio, o un rivale del colore della medaglia che porta. */
 const GHIACCIO = { giacca: 0xbfe4ff, spalle: 0xf4fbff, pantaloni: 0x9ccdf0, filo: 0xffffff }, METALLO = [0, 0xc77436, 0xc3ccd8, 0xf2b711]
 function inCorsa(rif) {
@@ -518,9 +524,10 @@ opzioni.applica()
 // Un segno mentre si entra: se alla prossima apertura c'è ancora, la pagina era caduta (lo legge index.html)
 function segno(si) { try { si === true ? localStorage.setItem('spigolo-entrava', '1') : localStorage.removeItem('spigolo-entrava') } catch {} }
 addEventListener('pagehide', segno)
-let prima = 0, lento = 1, sipario = 0, apriSipario = null
+let prima = 0, lento = 1, sipario = 0, apriSipario = null, scheda = null
 function ciclo(t) {
   requestAnimationFrame(ciclo)
+  if (scheda?.persa) return scheda.tasto() // non si disegna più niente: il gioco sta fermo dietro al messaggio
   if (!ritmo.tocca(t, !!scena && !scena.macchina.telefono && !posa.attiva, scena?.crono.ms)) return
   if (sipario) { // prima la scheda grafica si prepara a gioco fermo, poi il gioco parte e dopo qualche fotogramma si apre
     const via = document.body.dataset.schermo !== 'sci', pronta = scena?.guardia.libera 
@@ -763,6 +770,7 @@ await Promise.race([document.fonts.load('700 40px "Barlow Condensed"'), new Prom
 await new Promise((r) => setTimeout(r, 60))
 try {
   const nuova = new Scena($('pista'), { ...opzioni.perScena, tacca: io.grafica?.tacca, adagio: true }); for (const _ of nuova.passi) await calma(4)
+  scheda = new SchedaPersa(nuova.r.domElement, { riapre: !nuova.macchina.telefono, salva, ferma: () => suono.ferma(), ...copertaScheda() }); if (nuova.r.getContext().isContextLost()) scheda.perde(); if (!nuova.macchina.telefono) scheda.sorveglia(nuova.r.getContext())
   nuova.vaiCasa(); scena = nuova; opzioni.grafica(); scena.suonoStacco = clac(suono); scena.inPiedi = io; vestiti(); await calma(4)
   if (io.grafica && io.grafica.gpu !== scena.macchina.gpu) { io.grafica = null; scena.regola.tacca = indovina(scena.macchina); scena.scegli(io.qualita ?? 'auto') } // stessa memoria, altra scheda grafica: si riparte da capo
   if (import.meta.env.DEV) window.__s = { get S() { return S }, get scena() { return scena }, posa, avvia, avviso, guida, pausa, riquadro, pro, aiuto, mio, rifai, allaPartenza, incontri: azioni, get ombra() { return ombra }, LEZIONI, GARE, LIBERO, io, comandi, scelta, opzioni, telefono }

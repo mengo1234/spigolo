@@ -520,7 +520,7 @@ const SACCHI = {
   lampo: { alto: 0.39, w: 0.118, d: 0.108, file: [[0, 0.5, 0.3], [0.03, 0.86, 0.80], [0.13, 1, 1], [0.30, 1, 1.02], [0.52, 0.98, 0.98], [0.70, 0.95, 0.88], [0.84, 0.88, 0.70], [0.93, 0.74, 0.50], [0.98, 0.52, 0.28], [1, 0.3, 0.14]], tasca: [3, 5] },
 }
 function zaino(B, J, C, lod) {
-  const S = SACCHI[C.zaino] ?? SACCHI.cresta, L = lineaBusto(J, C), q = verso(J.su, J.fr), dietro = L.punto(0.60, -Math.PI / 2, -0.004), giu = L.punto(0.20, -Math.PI / 2, 0).sub(J.petto).dot(J.su), base = J.petto.clone().addScaledVector(J.su, giu + 0.02), dz = dietro.clone().sub(J.petto).dot(J.fr)
+  const S = SACCHI[C.zaino] ?? SACCHI.cresta, L = lineaBusto(J, C), q = verso(J.su, J.fr), dietro = L.punto(0.60, -Math.PI / 2, -0.004), sale = (t) => L.punto(t, -Math.PI / 2, 0).sub(J.petto).dot(J.su), giu = Math.max(sale(0.10), sale(0.88) - S.alto), base = J.petto.clone().addScaledVector(J.su, giu), /* appeso alle spalle: la cima sta fra le scapole */ alla = (y) => { let a = 0.05, b = 0.95; for (let i = 0; i < 14; i++) { const m = (a + b) / 2; if (sale(m) < giu + y) a = m; else b = m } return a }, dz = dietro.clone().sub(J.petto).dot(J.fr)
   const file = lod === 0 ? S.file.map((_, i) => i) : lod === 1 ? [0, 1, 2, 4, 6, 7, 9] : [0, 1, 6, 9], m = [16, 10, 6][lod], e = (x, k) => Math.sign(x) * Math.abs(x) ** k
   const angoli = lod === 0 ? [0.5, 0.56, 0.63, 0.70, 0.735, 0.77, 0.86, 0.94, 1] : lod === 1 ? [0.5, 0.62, 0.735, 0.86, 1] : [0.5, 0.68, 1] // mezzo giro fitto dove la tasca fa lo spigolo; davanti alla schiena è piatto
   const giro = [...angoli.map((x) => (x - 0.5) * 2 * Math.PI - Math.PI), 0.45], nj = giro.length // da −π (fianco) per −π/2 (fuori) a 0 (l'altro fianco), poi si chiude contro la schiena
@@ -533,18 +533,18 @@ function zaino(B, J, C, lod) {
   if (lod === 2) return
   /** Una cinghia stesa sulla giacca: punti [t, angolo], larga w, alta h. */
   const cinghia = (punti, n, w, h, zona) => {
-    const c = new THREE.CatmullRomCurve3(punti.map(([t, a]) => V(t, a, 0))), R = Array.from({ length: n + 1 }, (_, i) => { const u = c.getPoint(i / n); return [L.punto(u.x, u.y), u] })
-    griglia(B, n, 3, (i, j, v) => { const [p, u] = R[i], T = R[Math.min(n, i + 1)][0].clone().sub(R[Math.max(0, i - 1)][0]).normalize(), N = L.punto(u.x, u.y, 0.02).sub(p).normalize(); if (u.x > 0.9) N.addScaledVector(J.su, (u.x - 0.9) * 14).normalize(); const W = V().crossVectors(N, T).normalize(); v.copy(p).addScaledVector(W, (j < 2 ? -1 : 1) * w / 2 * (j === 0 || j === 3 ? 1 : 0.72)).addScaledVector(N, j === 0 || j === 3 ? -0.003 : h) }, zona, zona === Z('zaino', 0) ? (i, j) => uvQ(Q.spallaccio, [0, 0.14, 0.86, 1][j], i / n) : null, 0, false)
+    const c = new THREE.CatmullRomCurve3(punti.map(([t, a]) => V(t, a, 0))), R = Array.from({ length: n + 1 }, (_, i) => { const u = c.getPoint(i / n); return [L.punto(u.x, u.y, 0.004), u] }) // un filo sopra: fra un taglio e l'altro la giacca è fatta di facce piane, più fuori della curva vera
+    griglia(B, n, 3, (i, j, v) => { const [p, u] = R[i], T = R[Math.min(n, i + 1)][0].clone().sub(R[Math.max(0, i - 1)][0]).normalize(), N = L.punto(u.x, u.y, 0.02).sub(p).normalize(); if (u.x > 0.9) N.addScaledVector(J.su, (u.x - 0.9) * 14).normalize(); const W = V().crossVectors(N, T).normalize(); v.copy(p).addScaledVector(W, (j < 2 ? -1 : 1) * w / 2 * (j === 0 || j === 3 ? 1 : 0.72)).addScaledVector(N, j === 0 || j === 3 ? -0.007 : h) }, zona, zona === Z('zaino', 0) ? (i, j) => uvQ(Q.spallaccio, [0, 0.14, 0.86, 1][j], i / n) : null, 0, false)
   }
-  const G = Math.PI / 2
+  const G = Math.PI / 2, cima = Math.min(0.86, alla(S.alto * 0.86)), fondo = alla(S.alto * 0.16) // lo spallaccio nasce dietro il sacco, sotto la sua cima; in basso ci torna
   for (const l of [-1, 1]) {
-    cinghia([[0.80, -G + l * 0.42], [0.925, -G + l * 0.62], [0.955, l > 0 ? 0 : -Math.PI], [0.90, -G + l * (Math.PI - 0.80)], [0.76, -G + l * (Math.PI - 0.62)], [0.60, -G + l * (Math.PI - 0.66)], [0.47, -G + l * (Math.PI - 0.86)]], lod ? 6 : 14, 0.056, 0.014, Z('zaino', 0))
-    cinghia([[0.47, -G + l * (Math.PI - 0.86)], [0.40, -G + l * 1.75], [0.34, -G + l * 1.1], [0.30, -G + l * 0.7]], lod ? 3 : 7, 0.022, 0.004, Z('zaino', 2))
+    cinghia([[cima, -G + l * 0.36], [0.925, -G + l * 0.56], [0.955, l > 0 ? 0 : -Math.PI], [0.90, -G + l * (Math.PI - 0.80)], [0.76, -G + l * (Math.PI - 0.62)], [0.60, -G + l * (Math.PI - 0.66)], [0.47, -G + l * (Math.PI - 0.86)]], lod ? 10 : 14, 0.056, 0.014, Z('zaino', 0))
+    cinghia([[0.47, -G + l * (Math.PI - 0.86)], [0.40, -G + l * 1.75], [(0.40 + fondo) / 2, -G + l * 1.1], [fondo, -G + l * 0.5]], lod ? 9 : 10, lod ? 0.026 : 0.022, 0.005, Z('zaino', 2)) // tratti corti: con tre la fettuccia tagliava la curva del fianco e spariva nella giacca
     if (!lod) for (const y of [0.32, 0.66]) { const x = l * S.w, p = (z, o) => V(x * 0.99 + l * o, y * S.alto, z).applyQuaternion(q).add(base).addScaledVector(J.fr, dz); scatola(B, p(-S.d * 0.52, 0.004), 0.008, 0.020, S.d * 0.62, q, Z('zaino', 2), 0.3); scatola(B, p(-S.d * 0.60, 0.008), 0.012, 0.027, 0.036, q, Z('zaino', 2), 0.6) }
   }
   if (lod) return
   cinghia([[0.68, G + 0.62], [0.67, G], [0.68, G - 0.62]].reverse(), 5, 0.020, 0.005, Z('zaino', 2)); { const p = L.punto(0.67, G, 0.007); scatola(B, p, 0.036, 0.024, 0.010, q, Z('zaino', 3), 0.6) } // sul petto, con la fibbia
-  if (C.zaino !== 'lampo') { cinghia([[0.215, -0.9], [0.20, 0], [0.195, 0.8], [0.19, G]], 9, 0.036, 0.007, Z('zaino', 2)); cinghia([[0.19, G], [0.195, Math.PI - 0.8], [0.20, Math.PI], [0.215, Math.PI + 0.9]], 9, 0.036, 0.007, Z('zaino', 2)); scatola(B, L.punto(0.19, G, 0.008), 0.050, 0.034, 0.012, q, Z('zaino', 2), 0.6) }
+  if (C.zaino !== 'lampo') { /* la cintura esce da dietro il sacco, non dal vuoto */ cinghia([[fondo, -G + 0.42], [(fondo + 0.21) / 2, -0.82], [0.20, 0], [0.195, 0.8], [0.19, G]], 9, 0.036, 0.007, Z('zaino', 2)); cinghia([[0.19, G], [0.195, Math.PI - 0.8], [0.20, Math.PI], [(fondo + 0.21) / 2, Math.PI + 0.82], [fondo, Math.PI + G - 0.42]], 9, 0.036, 0.007, Z('zaino', 2)); scatola(B, L.punto(0.19, G, 0.008), 0.050, 0.034, 0.012, q, Z('zaino', 2), 0.6) }
   const su = S.alto * 0.985, man = (x, y, z) => V(x, y, z).applyQuaternion(q).add(base).addScaledVector(J.fr, dz); scatola(B, man(0, su + 0.016, -0.022), 0.072, 0.008, 0.016, q, Z('zaino', 2)); for (const l of [-1, 1]) scatola(B, man(l * 0.034, su + 0.002, -0.022), 0.008, 0.032, 0.016, q, Z('zaino', 2))
   for (const l of [-1, 1]) { const f = S.file[S.tasca[1]], y = f[0] * S.alto + 0.006; scatola(B, man(l * 0.03, y, -(S.d * f[2] + 0.017)), 0.058, 0.010, 0.006, q, Z('zaino', 2), 0.3) } scatola(B, man(0.062, S.file[S.tasca[1]][0] * S.alto - 0.008, -(S.d * S.file[S.tasca[1]][2] + 0.016)), 0.006, 0.024, 0.006, q, Z('zaino', 3)) // cerniera e tirante
 }
@@ -613,7 +613,7 @@ function posaSci({ piega = 52, spigolo = 0, avanti = 30, braccia = [[0.4, -0.78,
   br.forEach((b) => b.d.forEach((v) => v.applyQuaternion(qt)))
   return {
     ...inclina(avanti, inclinazione, torsione), anca, piedi, braccia: br, assB: V(Math.cos(e * 0.3 * R), Math.sin(e * 0.3 * R), 0),
-    ginocchia: [0, 1].map((i) => V(-Math.sin(e * R) * 0.35 + lato(i) * 0.06, 0.1, 1)), senzaZaino: false,
+    ginocchia: [0, 1].map((i) => V(-Math.sin(e * R) * (lato(i) === -s ? 2.4 : .7) + lato(i) * 0.06, 0.1, 1)), senzaZaino: false,
     rifinisci: (J) => {
       J.sci = J.piedi.map((f) => ({ p: f.p.clone().add(V(0, -SUOLA, 0).applyQuaternion(f.q)), q: f.q }))
       J.sci.forEach((c) => (c.p.y = Math.max(c.p.y, 0)))
@@ -671,13 +671,13 @@ const POSE = {
     () => seduta(0.66, 24, [mano(0, 0.045, 0.86, 0.43, [1, -0.35, 0]), mano(1, 0.045, 0.875, 0.43, [1, -0.35, 0])], [-0.05, 0.1, 0]),
     () => ({ ...seduta(0.66, 22, [mano(0, 0.19, 0.84, 0.42, [1, -0.35, 0]), mano(1, 0.1, 0.93, 0.4, [1, -0.5, 0])], [0.08, -0.5, 0]), tazza: true }),
   ],
-  sospeso: [0, 1, 2].map((v) => () => { const p = POSE.cabina[v](), fai = p.rifinisci; return { ...p, rifinisci: (J) => { conSci(J); fai(J) } } }),
+  sospeso: [0, 1, 2].map((v) => () => { const p = POSE.cabina[v](null), fai = p.rifinisci; return { ...p, rifinisci: (J) => { conSci(J); fai(J) } } }),
   // chi ha la tavola: un piede solo nell'attacco, l'altro sulla neve (in coda) o penzoloni (sulla seggiola)
   codaTavola: [0, 1].map((v) => () => unPiede({ ...inclina(8 + v * 4, 0, -16), anca: V(0.03, 0.95, -0.02), piedi: [piede(0.1, SUOLA, 0.17, -1.05), piede(-0.15, SUOLA, -0.12, -0.45)], ginocchia: [V(-0.35, 0, 1), V(-0.3, 0, 1)], braccia: v ? [mano(0, 0.1, 1.12, 0.26, [1, -0.6, 0]), mano(1, 0.06, 1.1, 0.27, [1, -0.6, 0])] : dirs(GIU, [[0.26, -0.85, 0.3], [0.05, -0.75, 0.6]]), testa: [0, v ? -0.3 : 0.35, 0] }, 0)),
-  sospesoTavola: [0, 1].map((v) => () => unPiede({ ...POSE.cabina[v](), rifinisci: null, piedi: [piede(0.12, SUOLA, 0.31, -0.75), piede(-0.13, SUOLA + 0.06, 0.24, -0.1, 0.25)] }, 0.5)),
+  sospesoTavola: [0, 1].map((v) => () => unPiede({ ...POSE.cabina[v](null), rifinisci: null, piedi: [piede(0.12, SUOLA, 0.31, -0.75), piede(-0.13, SUOLA + 0.06, 0.24, -0.1, 0.25)] }, 0.5)),
   // in cabina gli sci stanno fuori, nei portasci
-  cabina: [0.35, -0.6, 0].map((giro, v) => () => ({
-    ...inclina(3 + v * 3), anca: V(0, 0.62, 0), piedi: [piede(0.11, SUOLA, 0.31, 0.05), piede(-0.11, SUOLA, 0.29 + v * 0.03, -0.05)], ginocchia: [V(0.06, 0.8, 1), V(-0.06, 0.8, 1)],
+  cabina: [0.35, -0.6, 0].map((giro, v) => (pende = [-7, -6, -8][v]) => ({ // la schiena appoggiata al guscio dei sedili
+    ...inclina(pende ?? 3 + v * 3), anca: V(0, 0.62, 0), piedi: [piede(0.11, SUOLA, 0.31, 0.05), piede(-0.11, SUOLA, 0.29 + v * 0.03, -0.05)], ginocchia: [V(0.06, 0.8, 1), V(-0.06, 0.8, 1)],
     braccia: v === 1 ? [mano(0, 0.19, 0.72, 0.26), mano(1, 0.05, 0.86, 0.3)] : [mano(0, 0.07, 0.84, 0.3), mano(1, 0.07, 0.86, 0.3)], testa: [v * 0.06, giro, 0], senzaZaino: true,
     rifinisci: (J) => (J.bastoni = impugnati(J, v === 1 ? [null, (i) => V(0.02, -1, 0.2)] : [(i) => V(-0.03, -1, 0.2), (i) => V(0.03, -1, 0.22)])),
   })),
@@ -894,7 +894,7 @@ const mosseSci = () => [
   ...CADUTA_ALTRI.map((t) => () => cadutaSci(t)), () => protesta([[-0.5, 0.45, 0.74], [0.1, 1, 0.15]]), () => protesta([[-0.62, 0.3, 0.72], [0.45, 0.75, 0.48]]),
   () => posaSci({ piega: 42, avanti: 17, punta: 0 }), () => posaSci({ piega: 42, avanti: 17, punta: 1 }), () => spazzaneve(),
   // 14-15 la conduzione dell'esperto: tanto angolo, molto giù; 16 la distensione fra una curva e l'altra
-  () => posaSci({ spigolo: 50, piega: 70, avanti: 36, braccia: [[0.54, -0.66, 0.5], [0.14, 0.02, 1]] }), () => posaSci({ spigolo: -50, piega: 70, avanti: 36, braccia: [[0.54, -0.66, 0.5], [0.14, 0.02, 1]] }),
+  () => posaSci({ spigolo: 50, piega: 70, avanti: 32, braccia: [[0.54, -0.66, 0.5], [0.14, 0.02, 1]] }), () => posaSci({ spigolo: -50, piega: 70, avanti: 32, braccia: [[0.54, -0.66, 0.5], [0.14, 0.02, 1]] }),
   () => posaSci({ piega: 26, avanti: 13, braccia: [[0.42, -0.82, 0.4], [0.05, -0.24, 0.97]] }),
   // 17-18 il busto girato a destra e a sinistra (contro-rotazione), 19-20 lo spazzaneve che gira, 21-22 la frenata a sci di traverso
   () => posaSci({ ...SPORT, torsione: -30 }), () => posaSci({ ...SPORT, torsione: 30 }), () => spazzaneve(1), () => spazzaneve(-1),

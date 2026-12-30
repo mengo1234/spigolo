@@ -72,7 +72,7 @@ let dice = null, chiesto = false
 /** Il fumetto è quello di tutti (gente-pista.js e parlata.js): qui si dà solo un appiglio sopra la testa. */
 function bolla(P, W, p, testo, secondi, peso, motivo) {
   if (typeof document === 'undefined') return; if (!dice) { if (!chiesto) { chiesto = true; import('./gente-pista.js').then((m) => { dice = m.dice; bolla(P, W, p, testo, secondi, peso, motivo) }).catch(() => {}) } return }
-  const n = (p.bocca ??= { i: p.seme * 9, ruolo: 'festa', chi: { nome: p.d.tipo }, g: new (P.gruppi[0].G.constructor)(), vivo: true }); if (n.g.parent !== p.gruppo.G) p.gruppo.G.add(n.g); n.x = p.rif.x; n.z = p.rif.z; if (dice(n, testo, secondi, 0, peso, motivo)) { n.fum.userData.bocca = (p.corpo.siede ? 0.6 : 0.72) * p.corpo.k; /* dov'è la bocca: a tenerlo dentro lo schermo ci pensa fumetto.js */ n.fino = P.t + secondi; if (!W.bolle.includes(p)) W.bolle.push(p) }
+  const n = (p.bocca ??= { i: p.seme * 9, ruolo: 'festa', chi: { nome: p.d.tipo }, persona: p, g: new (P.gruppi[0].G.constructor)(), vivo: true }); if (n.g.parent !== p.gruppo.G) p.gruppo.G.add(n.g); n.x = p.rif.x; n.z = p.rif.z; if (dice(n, testo, secondi, 0, peso, motivo)) { n.fum.userData.bocca = (p.corpo.siede ? 0.6 : 0.72) * p.corpo.k; /* dov'è la bocca: a tenerlo dentro lo schermo ci pensa fumetto.js */ n.fino = P.t + secondi; if (!W.bolle.includes(p)) W.bolle.push(p) }
 }
 const TESTA = { x: 0, y: 0, z: 0 }
 function segueBolle(P, W) { for (let i = W.bolle.length - 1; i >= 0; i--) { const p = W.bolle[i], n = p.bocca, c = p.corpo; n.x = p.rif.x; n.z = p.rif.z; n.g.position.set(c.x, c.y + (c.siede ? 1.75 : 2.3) * c.k, c.z); if (n.fum && c.posa?.punto && c.posa.x !== undefined) { const h = TESTA; c.posa.punto(h, 'Head'); if (h.y > c.y) { n.g.position.x = h.x; n.g.position.z = h.z; n.fum.userData.bocca = n.g.position.y + n.fum.position.y - h.y - 0.05 * c.k } } /* la bocca vera: seduti, sporti, piccoli */ if (P.t > n.fino || p.rif.stato !== 'festa' || !p.gruppo.pronto) { if (n.fum) n.fum.visible = false; n.g.removeFromParent(); W.bolle.splice(i, 1) } } }
@@ -108,7 +108,7 @@ const FESTA = /^(brinda|ripagato)$/
 function versoAltri(p) { let D = 2.6, m = 0; for (const q of p.gruppo.gente) if (q !== p && q.rif.stato === 'festa') { const l = Math.hypot(q.corpo.x - p.corpo.x, q.corpo.z - p.corpo.z); if (l < D) { D = l; m = gira(Math.atan2(q.corpo.x - p.corpo.x, q.corpo.z - p.corpo.z) - p.corpo.giro) } } return m }
 /** Chi sta ai rifugi. Da chiamare dopo la posa e prima di quadro(), per chi non ha un copione suo. */
 export function presenza(P, p, dt) {
-  if (p.d.recita || !A) return; const g = p.gruppo, c = p.corpo, dx = g.eroe.x - c.x, dz = g.eroe.z - c.z, d2 = dx * dx + dz * dz, W = giro(P, p); if (Favori.offerta(P)?.p !== p && segni(P, p, dt)) return // chi ti porge il bicchiere non si mette a raccontare
+  if (p.d.recita || !A || !DICE.attive) return; const g = p.gruppo, c = p.corpo, dx = g.eroe.x - c.x, dz = g.eroe.z - c.z, d2 = dx * dx + dz * dz, W = giro(P, p); if (Favori.offerta(P)?.p !== p && segni(P, p, dt)) return // chi ti porge il bicchiere non si mette a raccontare
   let V = VISTI.get(p); if (d2 > 100 || p.rif.stato !== 'festa' || p.allarme || p.rif.bambino) { if (!V || V.f < 0.01 && V.sorriso < 0.01 && !V.rea) return } if (!W.D.size && !A.mondoDi(P).memoria.size && !V?.rea) return
   V ??= visto(p); const M = A.mondoDi(P), dist = Math.sqrt(d2), a = gira(Math.atan2(dx, dz) - c.giro), T = c.T
   if ((V.pausa -= dt) <= 0 && d2 < 100) { // cinque volte al secondo si pensa, a ogni fotogramma si muove
