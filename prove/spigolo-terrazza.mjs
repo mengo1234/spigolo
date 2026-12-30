@@ -1,5 +1,5 @@
 // Arrivo davanti alla terrazza più piena, in Ultra e col tempo vero: la scheda grafica regge? che cosa si crea in quei secondi, quanto pesa e chi lo vuole?
-//   PORTA=5410 USCITE=cartella node prove/spigolo-terrazza.mjs dopo        CASI=intera,gente,…  VOLTE=3  LIBERO=1 non conta niente (per vedere se è la spia a cambiare le cose)
+//   PORTA=5410 USCITE=cartella node prove/spigolo-terrazza.mjs dopo        CASI=intera,gente,…  VOLTE=3  COME=sci,piedi  PRIMI=1 cronometra il primo disegno di ogni programma (prove/primi-disegni.js)  LIBERO=1 non conta niente (per vedere se è la spia a cambiare le cose)
 // Tre arrivi con gli sci e tre a piedi nella stessa pagina: si parte lontano, si arriva andando, si resta lì. Se la scheda cade, pagine nuove con un pezzo spento per volta.
 // Rossa se la scheda si perde. Sul PC (LIMITE=200) anche se un fotogramma supera quei millesimi.
 import puppeteer from 'puppeteer-core'
@@ -9,6 +9,7 @@ import { LIBRO } from './libro-memoria.js'
 import { SPEGNI } from './spigolo-spia-scheda.mjs'
 import { freemem } from 'node:os'
 import { spiaScheda } from './scheda-spia.mjs'
+import { PRIMI } from './primi-disegni.js'
 const E = process.env; if (process.argv[2] === 'prima') { console.log('qui non c’è un prima'); process.exit(0) }
 const U = `${E.USCITE ?? 'prove/uscite/spigolo'}/terrazza`, MAC = process.platform === 'darwin', PORTA = +(E.PORTA ?? 5410), VOLTE = +(E.VOLTE ?? 3), T0 = Date.now(), LIMITE = +(E.LIMITE ?? 0), TX = +(E.TX ?? 256), TZ = +(E.TZ ?? -1346) /* la terrazza; chi gioca arriva da (268, -1322) */; mkdirSync(U, { recursive: true })
 const dice = (...q) => console.log(((Date.now() - T0) / 1000).toFixed(1).padStart(7), ...q), scrivi = (f, r) => appendFileSync(`${U}/${f}`, `${new Date().toISOString().slice(11, 23)} ${r}\n`), comando = (c, a) => { try { return execFileSync(c, a, { encoding: 'utf8', timeout: 8000, stdio: ['ignore', 'pipe', 'ignore'] }) } catch (e) { return String(e.stdout ?? '') } }
@@ -40,7 +41,7 @@ async function apri(caso) {
   if (!E.LIBERO) { await p.evaluateOnNewDocument(LIBRO); await p.evaluateOnNewDocument(CONTA) } else await p.evaluateOnNewDocument(() => { window.__conta = { nati: [], saliti: [], prog: [], quadri: [], persa: null }; addEventListener('webglcontextlost', () => { __conta.persa ??= Math.round(performance.now()); console.log('SPIA SCHEDA PERSA') }, true) })
   await p.evaluateOnNewDocument(() => { let s = 4711; Math.random = () => (s = s * 16807 % 2147483647) / 2147483647; localStorage.setItem('spigolo', JSON.stringify({ pratico: true, scelto: true, modo: 'joystick', attrezzo: 'sci', monete: 120 })) })
   await p.goto(`http://127.0.0.1:${PORTA}/`); await p.waitForFunction("window.__s?.scena?.mondo && document.body.dataset.vivo && document.body.dataset.schermo === 'casa'"); await p.evaluate((l) => { __s.scena.scegli(l); __s.scena.bloccaQualita = true; document.querySelector('#aperta').click() }, E.LIVELLO ?? 'ultra')
-  smetti = await spiaScheda(p, b, U + '/scheda.jsonl', () => Math.round(freemem() / 1048576)) // chi, quando, con quanta memoria e quali programmi in preparazione
+  if (E.PRIMI) await p.evaluate(PRIMI); else smetti = await spiaScheda(p, b, U + '/scheda.jsonl', () => Math.round(freemem() / 1048576)) // chi, quando, con quanta memoria e quali programmi in preparazione
   await p.waitForFunction("__s.S?.fase === 'scia' && __s.S.gente?.pronti && __s.S.R?.extra?.giochi && !document.body.classList.contains('sipario')"); await new Promise((r) => setTimeout(r, 8000))
   await p.evaluate(() => {
     const S = __s.S, sc = __s.scena, r = sc.r, C = window.__conta; S.durata = 1e9; if (S.passi) S.passi = null; let via = null; const passo = S.giro.passo.bind(S.giro); S.giro.passo = (m, dt) => { const q = passo(m, dt); via?.(dt); return q }
@@ -69,7 +70,7 @@ try {
   if (persa && E.PEZZI) for (const caso of ['libera', 'gente', 'ombre', 'programmi', 'festa']) { if (Date.now() - T0 > 100 * 60000) break; if (caso === 'libera') E.LIBERO = '1'; await gira(caso === 'libera' ? 'intera' : caso, 1); delete E.LIBERO } // chi la fa cadere
   async function gira(caso, volte = VOLTE) {
     let p; try { p = await apri(caso) } catch (e) { dice('NON PARTE', caso, String(e).slice(0, 300)); male++; return false } let via = false
-    for (const come of ['sci', 'piedi']) for (let i = 1; i <= volte && !via; i++) { const n = `${caso}${E.LIBERO ? ' senza spia' : ''} ${come} ${i}`; let o; try { o = await p.evaluate((q) => __arriva(q), { x: TX, z: TZ, ...CASO[come] }) } catch (e) { dice('NO', n, String(e).slice(0, 300)); o = { persa: true } } racconta(n, o); esiti.push([n, o.persa ? 'PERSA' : 'regge', o.peggio, o.sopra200]); via = o.persa; await p.screenshot({ path: `${U}/${n.replaceAll(' ', '-')}.jpg`, type: 'jpeg', quality: 80 }).catch(() => {}) }
+    for (const come of (E.COME ?? 'sci,piedi').split(',')) for (let i = 1; i <= volte && !via; i++) { const n = `${caso}${E.LIBERO ? ' senza spia' : ''} ${come} ${i}`; let o; try { o = await p.evaluate((q) => __arriva(q), { x: TX, z: TZ, ...CASO[come] }) } catch (e) { dice('NO', n, String(e).slice(0, 300)); o = { persa: true } } racconta(n, o); esiti.push([n, o.persa ? 'PERSA' : 'regge', o.peggio, o.sopra200]); via = o.persa; await p.screenshot({ path: `${U}/${n.replaceAll(' ', '-')}.jpg`, type: 'jpeg', quality: 80 }).catch(() => {}) }
     if (via) { male++; await new Promise((f) => setTimeout(f, 25000)); rapporti() } return via
   }
 } catch (e) { male++; dice('INTERROTTA', String(e.stack ?? e).slice(0, 600)) } finally { rapporti(); await chiudi() }
