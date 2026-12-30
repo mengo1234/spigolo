@@ -4,6 +4,7 @@
 import puppeteer from 'puppeteer-core'
 import { spawn, spawnSync, execSync } from 'node:child_process'
 import { portaLibera } from './porta-libera.mjs'
+import { guardaChi, confrontaChi } from './chi-lavora.mjs'
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 const [versione, ...chiesti] = process.argv.slice(2), E = process.env
@@ -26,9 +27,7 @@ if (!E.CASO) {
 }
 const K = CASI[E.CASO], nome = `${versione}-${E.CASO.replaceAll(' ', '-')}`, log = []
 const b = await puppeteer.launch({ executablePath: E.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 300000, args: ['--no-sandbox', '--use-angle=' + (E.ANGOLO ?? 'swiftshader'), '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
-/** Chi ha usato il processore fra due sguardi, in secondi di un nucleo (solo sul PC). */
-const chiLavora = () => { if (process.platform !== 'win32') return null; try { return { t: Date.now(), P: new Map(execSync('powershell -NoProfile -Command "Get-Process | ForEach-Object { \'{0};{1};{2}\' -f $_.Id,$_.ProcessName,[int]($_.CPU*1000) }"').toString().trim().split(/\r?\n/).map((r) => r.split(';')).map(([id, n, ms]) => [id, [n, +ms]])) } } catch { return null } }
-let guardato = null; const dimmiChi = (quando) => { const a = guardato, b = chiLavora(); guardato = null; if (!a || !b) return; const N = {}; for (const [id, [n, ms]] of b.P) N[n] = (N[n] ?? 0) + ms - (a.P.get(id)?.[1] ?? 0); console.log('▪ processore', quando, ((b.t - a.t) / 1000).toFixed(0) + ' s, secondi di nucleo per programma:', Object.entries(N).sort((x, y) => y[1] - x[1]).slice(0, 10).map(([n, ms]) => n + ' ' + (ms / 1000).toFixed(1)).join(' · ')) }
+let guardato = null; const dimmiChi = (quando) => { const q = confrontaChi(guardato, guardaChi(), b.process().pid); guardato = null; if (q) console.log('▪ processore', quando, JSON.stringify(q)) }
 /** La memoria del processo grafico e quella libera del Mac, in MB. */
 const pc = async () => { if (process.platform !== 'darwin') return null; try { const id = (await (await b.target().createCDPSession()).send('SystemInfo.getProcessInfo')).processInfo.find((q) => q.type === 'GPU')?.id, kb = +execSync(`ps -o rss= -p ${id}`).toString(); const v = execSync('vm_stat').toString(), pag = +v.match(/page size of (\d+)/)[1], n = (k) => +(v.match(new RegExp(k + ':\\s+(\\d+)'))?.[1] ?? 0); return { processoGrafico: Math.round(kb / 1024), libera: Math.round((n('Pages free') + n('Pages inactive')) * pag / 1048576), compressa: Math.round(n('Pages occupied by compressor') * pag / 1048576), scambi: n('Swapouts') } } catch { return null } }
 try {
@@ -105,7 +104,7 @@ try {
   await p.evaluate(async () => { T.vista(false); T.torna(); T.M.cielo.ora(11, 0); await T.muto(20); await T.pronto() }); await p.evaluate(() => { T.fase = 'foto fuori'; T.foto([2.8, 2.3, 5.8], [0, 1.4, 1], 52); T.guarda('foto fuori') }); let vivo = await di('foto fuori')
   if (vivo) { await p.evaluate((n) => T.giro('fuori', n), K.corto ? 4 : 75); vivo = await di('fuori') }
   // si entra: i dieci passi che nella prova di mezzi erano muti qui si guardano uno per uno (muti: niente disegno della scena, ma gli specchi disegnano lo stesso)
-  if (K.vero) guardato = chiLavora()
+  if (K.vero) guardato = guardaChi()
   if (vivo && K.vero) { // chi gioca non aspetta mai la scheda di proposito: qui si guarda quanto si ferma davvero, e poi quanto costa da solo ogni programma nato
     const v = await p.evaluate(async () => { const g = T.sc.r.getContext(), F = [], t0 = performance.now(); globalThis.__leva45 = 'entra dal vero'; T.vista(true); T.torna(); let era = t0, n = 0, pronti = 0, accesa = null; while (performance.now() - t0 < 60000 && pronti < 60 && !g.isContextLost()) { T.passo(); n++; await new Promise((f) => requestAnimationFrame(f)); const o = performance.now(); if (o - era > 250) F.push([Math.round(era - t0), Math.round(o - era)]); era = o; if (accesa === null && T.Z.vista.dentro) accesa = Math.round(o - t0); pronti = T.sc.guardia.libera && n > 20 ? pronti + 1 : 0 } const secondi = Math.round((performance.now() - t0) / 100) / 10; T.guarda('entrati'); return { quadri: n, secondi, vistaAccesaDopoMs: accesa, pronti: pronti >= 60, fermate: F, persa: g.isContextLost(), dentro: !!T.Z.vista.dentro } }); console.log('▪ entrare come chi gioca [quando, fermata in ms]:', JSON.stringify(v)); vivo = await di('entrati')
     if (vivo) { const f = await p.evaluate(() => ({ dentro: !!T.Z.vista.dentro, livello: T.sc.scelta ?? T.sc.qualita?.livello, ...T.foto() })); writeFileSync(`${U}/cabina-${nome}.jpg`, Buffer.from(f.jpg.split(',')[1], 'base64')); console.log(`▪ foto da dentro: cabina-${nome}.jpg, livello ${f.livello}, vista da dentro ${f.dentro}, nera ${f.nera}`)

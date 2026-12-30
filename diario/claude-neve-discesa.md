@@ -76,3 +76,10 @@ Un passaggio di 4 minuti, con la cabina nuova (main 947898f4). Il gioco ha impie
 ## Immagini per materiale
 
 - `prove/spigolo-immagini.mjs` guarda le 20:30 e le 11:00. **Le 17:30 non sono controllate** dopo la correzione dei cappucci.
+
+## Apertura del gioco costruito, sul PC in Ultra, 30 dicembre
+
+- Online a79d9d7a: si scia dopo 88, 90 e 101 secondi. Main a7dc77f7: 110 e 113 (il terzo giro non è entrato nei 16 minuti). Misura sporca, processore al 100%. Blocca la pubblicazione: main deve stare entro 5 secondi dall'online, senza blocchi nuovi sopra 1 secondo.
+- La differenza è quasi tutta rilettura delle tele, `pixel()` di `src/gente-media.js`: 12 e 18 secondi contro mezzo. Si rimisura con `prove/apertura.mjs` quando la correzione è su main.
+- Appena si gioca c'è un quadro da 5 a 8 secondi, anche nella versione online. Lo segue la chat della media distanza.
+- Immagini per materiale su a9587797: 18 passaggi su 18 senza niente sopra 16. I lanci alla festa non partivano, probabilmente perché la prova giocava coi primi passi accesi: giro Mac 52708524464.

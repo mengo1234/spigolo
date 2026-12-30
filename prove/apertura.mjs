@@ -4,6 +4,7 @@
 import puppeteer from 'puppeteer-core'
 import { spawn } from 'node:child_process'
 import { portaLibera } from './porta-libera.mjs'
+import { guardaChi, confrontaChi } from './chi-lavora.mjs'
 import { mkdirSync, writeFileSync } from 'node:fs'
 const E = process.env, [giri, ...V] = process.argv.slice(2), VERSIONI = V.map((v) => { const [nome, r] = [v.slice(0, v.indexOf('=')), v.slice(v.indexOf('=') + 1).split('|')]; return { nome, fuori: r[0], pub: r[1] } }), T = [], DOVE = 'prove/uscite/apertura'; mkdirSync(DOVE, { recursive: true })
 const una = async (v, giro) => {
@@ -19,11 +20,11 @@ const una = async (v, giro) => {
       const avvolgi = (P, k, nome) => { const f = P?.[k]; if (f) P[k] = function (...a) { const t = performance.now(); try { return f.apply(this, a) } finally { const q = A.conti[nome] ??= [0, 0, 0], d = performance.now() - t; q[0]++; q[1] += d; if (d > q[2]) q[2] = d } } }, G = WebGL2RenderingContext.prototype
       avvolgi(CanvasRenderingContext2D.prototype, 'getImageData', 'rilegge le tele'); for (const k of ['getProgramParameter', 'getProgramInfoLog', 'getShaderInfoLog', 'getActiveUniform', 'getUniformLocation', 'readPixels', 'getError', 'finish']) avvolgi(G, k, 'aspetta la scheda'); for (const k of ['bufferData', 'texSubImage2D', 'texSubImage3D', 'texImage2D']) avvolgi(G, k, 'manda alla scheda'); const l = G.linkProgram; G.linkProgram = function (q) { A.programmi++; return l.call(this, q) } })
     const ora = () => p.evaluate(() => Math.round(performance.now())), o = { versione: v.nome, giro }
-    await p.goto(`http://127.0.0.1:${PORTA}/`); await p.waitForFunction('document.body.dataset.vivo'); o.copertina = await ora()
+    const c0 = guardaChi(); await p.goto(`http://127.0.0.1:${PORTA}/`); await p.waitForFunction('document.body.dataset.vivo'); o.copertina = await ora()
     await p.evaluate((l) => { try { __s.io.attrezzo = 'sci' } catch { /* vecchia */ } __s.scena.scegli(l); __s.scena.bloccaQualita = true; document.querySelector('#aperta').click() }, E.LIVELLO ?? 'ultra'); await p.waitForFunction("document.body.dataset.schermo === 'scelta'"); o.scelta = await ora()
-    await p.evaluate(() => { [...document.querySelectorAll('.pezzo')][1].click(); setTimeout(() => document.querySelector('.via-s').click(), 300) }); await p.waitForFunction("__s.S?.fase === 'scia' && !document.body.classList.contains('sipario')", { polling: 200 }); o.siScia = await ora()
+    await p.evaluate(() => { [...document.querySelectorAll('.pezzo')][1].click(); setTimeout(() => document.querySelector('.via-s').click(), 300) }); await p.waitForFunction("__s.S?.fase === 'scia' && !document.body.classList.contains('sipario')", { polling: 200 }); o.siScia = await ora(); const c1 = guardaChi(); o.processore = { apertura: confrontaChi(c0, c1, b.process().pid) }
     await p.waitForFunction('__s.S.gente?.pronti', { polling: 200 }); o.gente = await ora(); await p.waitForFunction('__apre.inizio && performance.now() - __apre.inizio > 60000', { polling: 200 })
-    o.primi60 = await p.evaluate(() => { const Q = __apre.quadri.filter((q) => q[0] - q[1] < 60000), L = [...Q].sort((a, b) => b[1] - a[1]), t = (q) => ({ ms: Math.round(q[1]), da: +((q[0] - q[1]) / 1000).toFixed(1), a: +(q[0] / 1000).toFixed(1) }), m = [...Q].map((q) => q[1]).sort((a, b) => a - b); return { piuLungo: L[0] && t(L[0]), dopo: L.slice(1, 5).map(t), quadri: Q.length, mediano: Math.round(m[m.length >> 1] ?? 0), oltre250: Q.filter((q) => q[1] > 250).length } })
+    o.processore.primi60 = confrontaChi(c1, guardaChi(), b.process().pid); o.primi60 = await p.evaluate(() => { const Q = __apre.quadri.filter((q) => q[0] - q[1] < 60000), L = [...Q].sort((a, b) => b[1] - a[1]), t = (q) => ({ ms: Math.round(q[1]), da: +((q[0] - q[1]) / 1000).toFixed(1), a: +(q[0] / 1000).toFixed(1) }), m = [...Q].map((q) => q[1]).sort((a, b) => a - b); return { piuLungo: L[0] && t(L[0]), dopo: L.slice(1, 5).map(t), quadri: Q.length, mediano: Math.round(m[m.length >> 1] ?? 0), oltre250: Q.filter((q) => q[1] > 250).length } })
     Object.assign(o, await p.evaluate(() => ({ livello: __s.scena.scelta, programmi: __apre.programmi, blocchi: [__apre.lunghi.length, Math.round(__apre.lunghi.reduce((a, q) => a + q[1], 0))], peggiori: [...__apre.lunghi].sort((a, b) => b[1] - a[1]).slice(0, 5), conti: Object.fromEntries(Object.entries(__apre.conti).map(([k, q]) => [k, q.map(Math.round)])) })), { errori }); return o
   } finally { await b?.close().catch(() => {}); s.kill() }
 }
