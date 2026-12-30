@@ -31,15 +31,19 @@ export function spinta(x, y, z, e, o, m = U) {
   return o
 }
 const f = (x) => { const s = String(+x); return /[.e]/.test(s) ? s : s + '.' }
-const riga = ([cx, cy, lx, ly, q]) => `{ vec3 v = ${MOSSE.map((n, i) => q[n] && `e.${'xyzw'[i]} * vec3(${q[n].map(f).join(', ')})`).filter(Boolean).join(' + ')}; float dy = (p.y - ${f(cy)}) * ${f((1 / ly).toFixed(5))}, dx = (p.x - ${f(cx)}) * ${f((1 / lx).toFixed(5))}; d += v${cx ? '' : ' * vec3(0., 1., 1.)'} * exp(-dx * dx - dy * dy);${cx ? ` dx = (p.x + ${f(cx)}) * ${f((1 / lx).toFixed(5))}; d += v * vec3(-1., 1., 1.) * exp(-dx * dx - dy * dy);` : ''} }`
+const riga = ([cx, cy, lx, ly, q]) => { const A = f((1 / lx).toFixed(5)), B = f((1 / ly).toFixed(5)), macchia = (segno, v) => `dx = (p.x ${segno} ${f(cx)}) * ${A}; w = ${v} * exp(-dx * dx - dy * dy); d += w; px -= w * (2. * dx * ${A}); py -= w * (2. * dy * ${B});`
+  return `{ vec3 w, v = ${MOSSE.map((n, i) => q[n] && `e.${'xyzw'[i]} * vec3(${q[n].map(f).join(', ')})`).filter(Boolean).join(' + ')}; float dy = (p.y - ${f(cy)}) * ${B}, ${macchia('-', cx ? 'v' : 'v * vec3(0., 1., 1.)')}${cx ? ' ' + macchia('+', 'v * vec3(-1., 1., 1.)') : ''} }`.replace(/, dx = /, ', dx; dx = ') }
 /** Lo stesso per lo shader: caselle VISO (le mosse) e VISO + 1 (le misure) della riga di chi è. La normale segue la pelle, se no le guance gonfie restano piatte. Bulbi, denti e lingua non si spostano. */
 export const MIMICA = /* glsl */`
-vec3 spinta(vec3 p, vec4 e, vec3 m){ p *= vec3(m.x, 1., m.y); p.y = 1.619 + (p.y - m.z) * m.y; float k = smoothstep(.045, .085, p.z) * smoothstep(1.572, 1.590, p.y) * (1. - smoothstep(1.735, 1.755, p.y)); if (k <= 0.) return vec3(0.); p = vec3(p.x, p.y - 1.6, p.z) * 1000.; vec3 d = vec3(0.);
+float gradino(float a, float b, float x, out float s){ float t = clamp((x - a) / (b - a), 0., 1.); s = 6. * t * (1. - t) / (b - a); return t * t * (3. - 2. * t); }
+// Lo spostamento e quanto cambia lungo x, y e z (metri per metro), in una passata: prima per la normale si rifaceva tutto tre volte
+vec3 spinta(vec3 p, vec4 e, vec3 m, out vec3 px, out vec3 py, out vec3 pz){ px = py = pz = vec3(0.); p *= vec3(m.x, 1., m.y); p.y = 1.619 + (p.y - m.z) * m.y;
+  float sz, s1, s2, kz = gradino(.045, .085, p.z, sz), k1 = gradino(1.572, 1.590, p.y, s1), k2 = 1. - gradino(1.735, 1.755, p.y, s2), k = kz * k1 * k2; if (k <= 0.) return vec3(0.); p = vec3(p.x, p.y - 1.6, p.z) * 1000.; vec3 d = vec3(0.);
   ${MUSCOLI.map(riga).join('\n  ')}
-  return d * k * .001; }
+  d *= .001; px *= k * m.x; py = (py * k + d * (kz * (s1 * k2 - k1 * s2))) * m.y; pz = d * (sz * k1 * k2 * m.y); return d * k; }
 void mimica(inout vec3 p, inout vec3 n){
   if (chi.w > 63.5 || p.y < 1.5 || p.z < .03) return; float tipo = mod(chi.w + .1, 32.); if (tipo > 8. && tipo < 9. && uvp.x < .36 && uvp.y > .6) { if (p.y < 1.65) p.z -= .0025; return; } /* denti un filo più indietro: quelli di sotto bucavano il labbro */ if (!(tipo > 8. && tipo < 9. || tipo > 20. && tipo < 21.)) return;
-  int y = int(chi.y + .5); vec4 e = texelFetch(ossaT, ivec2(${VISO}, y), 0); if (dot(e, e) < 1e-4) return; vec3 m = texelFetch(ossaT, ivec2(${VISO + 1}, y), 0).xyz, d = spinta(p, e, m); if (dot(d, d) < 1e-11) return;
-  if (chi.w < 31.5) { vec3 t = normalize(abs(n.y) < .9 ? vec3(n.z, 0., -n.x) : vec3(1., 0., 0.)), b = cross(n, t); vec3 q = cross(t + (spinta(p + t * .0015, e, m) - d) / .0015, b + (spinta(p + b * .0015, e, m) - d) / .0015); n = normalize(q); }
+  int y = int(chi.y + .5); vec4 e = texelFetch(ossaT, ivec2(${VISO}, y), 0); if (dot(e, e) < 1e-4) return; vec3 m = texelFetch(ossaT, ivec2(${VISO + 1}, y), 0).xyz, px, py, pz, d = spinta(p, e, m, px, py, pz); if (dot(d, d) < 1e-11) return;
+  if (chi.w < 31.5) { vec3 t = normalize(abs(n.y) < .9 ? vec3(n.z, 0., -n.x) : vec3(1., 0., 0.)), b = cross(n, t); vec3 q = cross(t + px * t.x + py * t.y + pz * t.z, b + px * b.x + py * b.y + pz * b.z); n = normalize(q); }
   p += d; }
 `
