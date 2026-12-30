@@ -2,7 +2,7 @@
 // node prove/gazebo-leggero.mjs
 import * as THREE from 'three'
 globalThis.document = { createElement: () => ({ getContext: () => null, style: {} }) }
-const { costruisci } = await import('../src/chiosco.js'), { sveglia, sfoltisci, tratti } = await import('../src/sfoltitore.js'), { monta, legaDistanza } = await import('../src/gazebo-leggero.js'); await sveglia()
+const { costruisci } = await import('../src/chiosco.js'), { sveglia, sfoltisci, tratti } = await import('../src/sfoltitore.js'), { monta, legaDistanza } = await import('../src/gazebo-leggero.js'), { GRADINI } = await import('../src/gradini-armi.js'); GRADINI.gazebi = true; await sveglia()
 let male = 0; const ok = (n, v, d = '') => { console.log(v ? 'ok' : 'NO', n, d); if (!v) male++ }
 for (const n of [0, 5, 9]) { const U = {}; for (const _ of costruisci(n, U, 0.7)); const g = U.dentro, prima = Uint32Array.from(g.index.array), r = sfoltisci(Float32Array.from(g.attributes.position.array), tratti(g.attributes.normal.array, g.attributes.color.array, g.attributes.grana.array), Uint32Array.from(prima)); monta(g, r)
   const q = r.gradini.map(([, k]) => k / 3), I = g.index.array; ok(`gazebo ${n}: l'intero è identico e disegnato di partenza`, prima.every((v, i) => v === I[i]) && g.drawRange.start === 0 && g.drawRange.count === prima.length)
