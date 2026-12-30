@@ -256,6 +256,10 @@ const fissa = (P, i, w) => { const p = K.PADRE[i], R = P.R; if (p >= 0) q2.set(-
 const preso = (n) => !!(n.azione && (n.azione.terra || n.azione.urto || n.azione.fer))
 
 
+/** La maglia si disegna davvero in questo fotogramma? Si chiede ogni volta: chi viene colpito fa arrivare le stoffe fini, e finché la scheda non le ha prese il corpo mancava per un decimo di secondo (casco e zaino per aria). Se manca la maglia fine resta la media; se manca anche quella resta la figura leggera. */
+const subito = (m) => { m.userData.disegnabile = false; return disegnabile(m) }
+/** Chi va a terra cambia materiale, e cambiandolo a metà fotogramma il corpo saltava un disegno: restavano casco, bastoni e sci. Tiene quello di prima finché la scheda non ha pronto l'altro. */
+export function stendi(o, giu) { if (!giu) o.steso = false; sdraia(o, giu); if (giu && !o.steso && !(o.steso = o.maglie.every((m) => !m || subito(m)))) sdraia(o, false) }
 export class CorpiPista {
   /** persone: () => la folla delle feste (src/persone.js), per dividere con lei le righe delle ossa e i materiali; senza, se li fa da solo. */
   constructor({ persone = () => null, livello = livelloDi() } = {}) { this.persone = persone; this.Q = {}; this.qualita(livello); qualita.suCambio(() => this.qualita(livelloDi())); this.pronti = new Map(); this.usati = 0; this.lavoro = null; this.attesa = null; this.vicino = 1e9; this.guasti = 0 }
@@ -296,8 +300,8 @@ export class CorpiPista {
   anima(n, o, dist, dt) {
     const cambio = cambioInPista(n)
     o.mix = Math.min(1, Math.max(0, o.mix + (o.esce ? -dt : dt) * (cambio ? 3 : 5))); if (o.esce && !o.mix) return this.svesti(n)
-    const Q = this.Q, L = o.maglie[0] && dist < this.daVicino(o) * (o.L ? 0.9 : 1.1) ? 0 : 1, D = K.datiOssa, k = o.riga * K.RIGA + LIV, cose = cambio ? o.mix >= fineDissolvenza : o.mix > 0.5
-    const copertura = cambio ? Math.min(1,o.mix/fineDissolvenza) : o.mix
+    const Q = this.Q, L = o.maglie[0] && dist < this.daVicino(o) * (o.L ? 0.9 : 1.1) && subito(o.maglie[0]) ? 0 : 1, nudo = !subito(o.maglie[L]), D = K.datiOssa, k = o.riga * K.RIGA + LIV, cose = !nudo && (cambio ? o.mix >= fineDissolvenza : o.mix > 0.5)
+    const copertura = nudo ? 0 : cambio ? Math.min(1,o.mix/fineDissolvenza) : o.mix
     o.L = L; o.visto = this.giro; o.g.visible = true; D[k] = L; D[k + 1] = -5; D[k + 2] = copertura; D[k + 3] = 1; if (o.maglie[0]) o.maglie[0].visible = !L; o.maglie[1].visible = !!L; if (!L) { const punti = this.persone?.()?.punti; if (punti) fascia(o.maglie[0].geometry, punti / Math.max(.3, dist - .6)) } n.maglie[0].parent.visible = copertura < 1 && !o.daMedia; o.copre = copertura; o.cose = cose
     for (const m of o.ferri) { m.visible = cose; m.geometry = formaAttrezzo(m, dist, Q.fine) } o.teste[0].visible = cose && dist < Q.fine * 1.2; o.teste[1].visible = cose && !o.teste[0].visible; if (o.zaini) { const v = cose && dist < Q.fine * 1.2; o.zaini[1].visible = cose && !v; if (o.zaini[0] !== o.zaini[1]) o.zaini[0].visible = v; else o.zaini[0].visible = cose }
     const ombra = n.ombra !== false; if (o.ombra !== ombra) { o.ombra = ombra; for (const m of o.maglie) if (m) m.castShadow = ombra }
@@ -347,7 +351,7 @@ export class CorpiPista {
   posa(o, w, FF, n) {
     const X = o.X, P = o.P, k = P.scala, I = K.INDICE, sopra = P.P, f0 = FF[0]; X.set(f0); for (let i = 0; i < w.length; i++) { const u = w[i], f = FF[i + 1]; if (f && (u > 0.003 || u < -0.003)) for (let j = 0; j < N; j++) X[j] += (f[j] - f0[j]) * u }
     if (n.tavola && n.forma === 'ferma') maniAllaCinghia(o.k)(X, w[FERMO.seduto - 1], w[FERMO.allaccia - 1])
-    const z = n.azione, a_ = n.forma === 'soccorso' || !!z; if (z) vivacizza(X, z, o.k); sdraia(o, !!z?.terra)
+    const z = n.azione, a_ = n.forma === 'soccorso' || !!z; if (z) vivacizza(X, z, o.k); stendi(o, !!z?.terra)
     if (o.forma !== n.forma) { if (o.forma && o.fatta && (n.forma === 'soccorso' || o.forma === 'soccorso')) { (o.da ??= new Float32Array(N)).set(o.fatta); o.scioglie = 1 } else if (o.fatta && n.daTerra) { (o.da ??= new Float32Array(N)).set(o.fatta); o.leva = 1 } o.forma = n.forma }
     const cambio = !a_ && cambioInPista(n) && (o.mix < 1 || w[9] > 0 || w[10] > 0)
     if (cambio) preparaCambio(o, w, FF)
@@ -361,6 +365,7 @@ export class CorpiPista {
     passoPista(o, X, n, o.dt ?? 0)
     if (!a_) gestoInPista(o, X, n)
     if (o.tavola && !a_ && n.forma !== 'soccorso') pesoTavola(o, n); else if (o.tavola) o.guidaTavola = 0
+    n.addosso?.scrivi(X, o.k) // una palla di neve presa o tirata: palle-corpo.js
     if (o.leva > 0 && !(o.scioglie > 0)) { o.leva = Math.max(0, o.leva - (o.dt ?? 0) / 0.6); const e = o.leva * o.leva * (3 - 2 * o.leva), D = o.da; for (const i of QUATERNI) { let s = 0; for (let j = 0; j < 4; j++) s += X[i + j] * D[i + j]; if (s < 0) for (let j = 0; j < 4; j++) D[i + j] *= -1 } for (let j = 0; j < N; j++) X[j] += (D[j] - X[j]) * e } // si raddrizza dopo la caduta senza scatti
     if (o.scioglie > 0) { o.scioglie = Math.max(0, o.scioglie - (o.dt ?? 0) / 0.7); const e = o.scioglie * o.scioglie * (3 - 2 * o.scioglie), D = o.da; for (const i of QUATERNI) { let s = 0; for (let j = 0; j < 4; j++) s += X[i + j] * D[i + j]; if (s < 0) for (let j = 0; j < 4; j++) D[i + j] *= -1 } for (let j = 0; j < N; j++) if (j < 45 || (j > 70 && (j < 76 || !a_))) X[j] += (D[j] - X[j]) * e } (o.fatta ??= new Float32Array(N)).set(X) // da una serie di mosse all'altra senza scatti; gli sci no, quelli si staccano
     P.azzera(); su.fromArray(X, 3).normalize(); fr.fromArray(X, 6); fr.addScaledVector(su, -fr.dot(su)).normalize(); sx.crossVectors(su, fr); base(qT, sx, su, fr); ab.fromArray(X, 71); ab.addScaledVector(su, -ab.dot(su)).normalize(); base(qB, ab, su, a.crossVectors(ab, su)); qP.copy(qB).slerp(qT, 0.3)
@@ -385,7 +390,7 @@ export class CorpiPista {
       P.palmo(l, f.x, f.y, f.z, b.x, b.y, b.z); P.dita(l, 0.22 + 0.66 * tiene, 0.2 + 0.4 * tiene)
       ditaGesto(o, n, l)
     }
-    const T = P.R, VISO_ = VISO; VISO_.occhi = Math.sin(this.giro * 0.05 + n.i * 9) > 0.995 ? 1 : 0; VISO_.sorriso = n.stato === 'fermo' && n.fai === 'litiga' ? 0 : n.fai === 'chiacchiera' ? 0.55 : n.giu ? 0 : 0.18; VISO_.bocca = labbra(n)?.apertura ?? (n.parla > 0 ? 0.35 + 0.35 * Math.sin(this.giro * 0.4) : n.giu && n.giu < 2 ? 0.7 : 0); VISO_.stupore = n.giu && n.giu < 2 ? 1 : 0; VISO_.broncio = n.giu >= 2 || (n.stato === 'fermo' && n.fai === 'litiga') ? 1 : 0; P.viso(z?.semi ? smorfia(z) : VISO_); P.avanti(); P.marcia(o.g); P.scrivi(o.riga)
+    const T = P.R, VISO_ = VISO; VISO_.occhi = Math.sin(this.giro * 0.05 + n.i * 9) > 0.995 ? 1 : 0; VISO_.sorriso = n.stato === 'fermo' && n.fai === 'litiga' ? 0 : n.fai === 'chiacchiera' ? 0.55 : n.giu ? 0 : 0.18; VISO_.bocca = labbra(n)?.apertura ?? (n.parla > 0 ? 0.35 + 0.35 * Math.sin(this.giro * 0.4) : n.giu && n.giu < 2 ? 0.7 : 0); VISO_.stupore = n.giu && n.giu < 2 ? 1 : 0; VISO_.broncio = n.giu >= 2 || (n.stato === 'fermo' && n.fai === 'litiga') ? 1 : 0; { const F = z?.semi ? smorfia(z) : VISO_; n.addosso?.viso(F); P.viso(F) }; P.avanti(); P.marcia(o.g); P.scrivi(o.riga)
     if (!o.media) cosaInMano(o, n, P, I, su, fr, sx) // il telefono, la cartina, la borraccia di chi si è fermato
     // gli attrezzi, il casco e lo zaino seguono le ossa
     if (o.sci) {

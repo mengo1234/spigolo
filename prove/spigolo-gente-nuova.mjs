@@ -8,7 +8,7 @@ import puppeteer from 'puppeteer-core'
 const E = process.env, versione = process.argv[2] ?? 'dopo', parti = (process.argv[3] ?? E.PARTI ?? 'pista,coda,terrazza,dentro,banco,paese,strada,sentiero,tu,luci').split(','), dir = `${E.USCITE ?? 'prove/uscite/spigolo'}/gente-${versione}`; mkdirSync(dir, { recursive: true })
 const PORTA = E.PORTA ?? '5491', vite = E.PORTA ? null : spawn(process.execPath, ['node_modules/vite/bin/vite.js', '--port', PORTA, '--strictPort', '--host', '127.0.0.1'], { stdio: 'ignore' }), t0 = Date.now(), ora = () => ((Date.now() - t0) / 1000).toFixed(0) + ' s'
 for (let i = 0; i < 120; i++) { try { if ((await fetch(`http://127.0.0.1:${PORTA}/`)).ok) break } catch {} await new Promise((r) => setTimeout(r, 500)) }
-const b = await puppeteer.launch({ executablePath: E.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 2200000, args: ['--enable-gpu', `--use-angle=${E.ANGOLO ?? 'd3d11'}`, '--ignore-gpu-blocklist', '--enable-unsafe-swiftshader', '--no-sandbox', '--mute-audio'] })
+const b = await puppeteer.launch({ executablePath: E.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, ...(E.PROFILO ? { userDataDir: E.PROFILO } : {}), protocolTimeout: 2200000, args: ['--enable-gpu', `--use-angle=${E.ANGOLO ?? 'd3d11'}`, '--ignore-gpu-blocklist', '--enable-unsafe-swiftshader', '--no-sandbox', '--mute-audio'] })
 let male = 0; const tutto = { versione, categorie: [] }, errori = new Map(), scrivi = () => writeFileSync(`${dir}/gente.json`, JSON.stringify({ ...tutto, errori: [...errori] }, null, 1))
 const errore = (t) => { t = String(t).slice(0, 500); if (!errori.has(t)) console.log('ERR', t); errori.set(t, (errori.get(t) ?? 0) + 1); male = 1 }
 try {
