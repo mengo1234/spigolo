@@ -3,7 +3,7 @@ process.on('unhandledRejection', (e) => { if (!/BASE_URL/.test(e?.message)) thro
 import assert from 'node:assert/strict'
 import { DiscesaLibera } from '../src/libero.js'
 import { misura } from '../src/comandi.js'
-import { posaTuffo, assetto, inquadraTuffo, infilato, TUFFO } from '../src/tuffo.js'
+import { posaTuffo, assetto, inquadraTuffo, infilato, vediChiCade, TUFFO } from '../src/tuffo.js'
 import * as THREE from 'three'
 
 /** Un prato in cima, un precipizio di `alto` metri, sotto un pendio dolce. */
@@ -87,6 +87,14 @@ for (const attrezzo of ['sci', 'tavola']) for (const dt of [1 / 60, 1 / 30]) {
   }
   // chi arriva di testa nella neve fonda ci resta infilato, sulla pista no
   for (const fresca of [1, 0]) { const { d } = cade({ alto: 60, fresca, leva: () => [0, 1] }); let sotto = 0, t = 0, v = 0; const g = new THREE.Group(); while (d.caduta && t < 1.4) { d.passo(null, 1 / 60); t += 1 / 60; if (!d.caduta) break; const q = infilato(d); sotto = Math.max(sotto, q.sotto); if (t > 0.3 && t < 0.9) v = Math.max(v, d.v) } dico(fresca ? 'nella fonda' : 'sulla pista', 'resta infilato', sotto.toFixed(2), 'm, a', v.toFixed(1), 'm/s'); assert(fresca ? sotto > 0.7 && v < 1.5 : sotto === 0) }
+  // a terra contro un masso: se copre la persona la camera le gira attorno, se no resta dov'è; e quando si riparte torna dietro
+  for (const [nome, masso, gira] of [['dietro', [0, 2.2], true], ['davanti', [0, -2.2], false], ['nessuno', [90, 90], false]]) {
+    const cima = (x, z) => (Math.hypot(x - masso[0], z - masso[1]) < 1.7 ? 3.5 : -Infinity), M = { altezza: () => 0, paesaggio: { sagome: { cima } } }, d = { caduta: {}, v: 0 }, p = new THREE.Vector3(), m = new THREE.Vector3(); let prima = null, max = 0
+    const passa = () => { p.set(0, 1.9, 4.9); m.set(0, 1, -5); vediChiCade(d, M, 0, 0, 0, 0, p, m, 1 / 60); if (prima) max = Math.max(max, prima.distanceTo(p) * 60); prima = p.clone() }
+    for (let i = 0; i < 180; i++) passa(); const q = p.clone(); let coperto = false; for (let t = 0.1; t < 1; t += 0.05) if (cima(q.x * t, q.z * t) > 0.55 + (q.y - 0.55) * t) coperto = true
+    d.caduta = null; d.v = 6; for (let i = 0; i < 300; i++) passa()
+    dico('a terra, masso', nome + ': camera a', q.toArray().map((v) => v.toFixed(1)).join(' '), '· si muove al massimo a', max.toFixed(1), 'm/s'); assert(!coperto && (Math.abs(q.x) > 1) === gira && max < 14); assert(Math.abs(p.x) < 0.05 && !d.vistaCaduta, 'poi torna dietro')
+  }
   // la camera del resto del volo
   const pos = new THREE.Vector3(), mira = new THREE.Vector3(); let P = null, salto = 0; for (const f of r.F) { pos.set(0, 1.9, 4.9); mira.set(0, 1, -5); if (!f.T) continue; inquadraTuffo({ tuffo: f.T, vy: f.vy }, 0, 0, 0, 0, pos, mira); if (P) salto = Math.max(salto, pos.distanceTo(P) * 60); P = pos.clone(); assert(pos.z > 3) } dico('la camera rispetto a chi cade si sposta al massimo di', salto.toFixed(1), 'm/s'); assert(salto < 9)
 }

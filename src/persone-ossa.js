@@ -74,6 +74,8 @@ export class Posa {
   }
   /** Mano verso un punto (spazio della persona). lato 'L' | 'R'. gomito: direzione. */
   mano(lato, x, y, z, gx = lato === 'L' ? .5 : -.5, gy = -1, gz = -.45, quanto = 1) { const m = this.M[lato]; z += this._davanti(x, y, z); this._spalla(m, lato === 'L' ? 1 : -1, x, y, z, quanto); this.due(m.braccio, m.avambraccio, m.mano, x, y, z, gx, gy, gz, quanto) }
+  /** La superficie davanti del busto all'altezza y, senza seno né pancia: la stessa di _davanti. */
+  davantiA(y) { const a = INDICE.Spine2 * 3; ruota(T, 44, this.R, INDICE.Spine2 * 4, 0, 0, 1); return this.P[a + 2] + (T[46] < .5 ? 0 : T[45] / T[46] * (y - this.P[a + 1]) * -1) + .230 }
   /** Quanto portare avanti una mano che finirebbe dentro il petto o la pancia di chi la muove: le azioni sono scritte per un busto solo, le corporature sono tante. */
   _davanti(x, y, z) {
     const f = this.forma; if (f.nudo && !f.donna) return 0; const i = INDICE.Spine2, a = i * 3, dy = y - this.P[a + 1]; if (dy > .10 || dy < -.42) return 0; ruota(T, 44, this.R, i * 4, 0, 0, 1); if (T[46] < .5) return 0
