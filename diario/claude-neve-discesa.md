@@ -126,3 +126,10 @@ Un passaggio di 4 minuti, con la cabina nuova (main 947898f4). Il gioco ha impie
 - Edifici magri da Rinner: 151-176 punti diversi con gli elenchi corti in uso (rumore 8-12), zero coi mirini. Terrazza non fatta: con ogni probabilità il limite di otto minuti della prova (ora undici).
 - Trovato: `vicino` era due cose in `src/vista-dentro.js`, corretto. Se i campioni cambiano, lo specchio si riprepara a fette.
 - In fila sul PC `43884.json` (`cabina-finale`, 12 minuti): main c52b6727 e poi il mio ramo, a 1920x1080, con specchio fermo e guidando, Rinner e terrazza.
+
+## Consegna del 30 dicembre: specchi a fette ed edifici magri (12:10)
+
+- Ramo `claude/spigolo-specchi-magri` 435c2dd8, unito a main f598cdbd: lo unisce la regia. Dentro: specchietti a fette coi campioni della scena, elenchi corti di edifici e stazioni. Fuori: la cabina preparata in anticipo (vista-dentro, vetro-vivo), manca la prova di guida.
+- Turno PC finale, misura sporca (memoria fino a 0,2 GB liberi): dopo essersi seduti quadro più lungo 0,31 s, main 0,34. Tempo finito prima delle foto.
+- Non ancora visti: specchio guidando, foto coi campioni di prima, edifici da Rinner e terrazza sul PC. Chiesto un turno di 10 minuti.
+- Non provata in partita la combinazione consegnata: specchi a fette senza cabina preparata.
