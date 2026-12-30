@@ -5,6 +5,7 @@ import * as THREE from 'three'
 import { INDICE, RIGA, RIPOSO, comune, datiOssa, datiTinte, provino } from './persone-corpo.js'
 import { manda, spegni } from './persone-ossa.js'
 import { PEZZI, battito, forma, pezzo } from './carne.js'
+import { tieni } from './feriti-svelti.js'
 import { daTerra, oltre, prepara, rifinisci, ritaglia } from './arti-fini.js'
 
 export const ARTI = [['L_Forearm', 'L_Hand', 0.17], ['R_Forearm', 'R_Hand', 0.17], ['L_Calf', 'L_Foot', 0.3], ['R_Calf', 'R_Foot', 0.3]]
@@ -34,7 +35,7 @@ export function staccato({ maglia, riga, sua, taglio, spec }) {
   const G = ritaglia(maglia.geometry, taglio.S, sua), { k, t, centro } = taglio; if (!G) return null
   datiOssa.copyWithin(sua * RIGA, riga * RIGA, (riga + 1) * RIGA); const D = sua * RIGA; datiOssa.fill(0, D + SEGNO, D + SEGNO + 4); datiOssa[D + BUCO + 3] = 0; datiOssa[D + SEGNO] = 1; datiOssa[D + SEGNO + 1] = k + 1 + t; datiOssa[D + SEGNO + 3] = 1; datiOssa[D + LIV + 2] = 1; datiOssa[D + LIV + 3] = 0; datiOssa[D + 7] += 900; datiOssa[D + 13 * 12 + 7] += 900 /* bacino e testa stanno altrove: vicino alla camera si scioglie la persona, non l'arto */; manda(sua); const s4 = datiTinte.length / (datiOssa.length / RIGA); datiTinte.copyWithin(sua * s4, riga * s4, (riga + 1) * s4); comune.tinteT.value.needsUpdate = true
   const m = new THREE.Mesh(G, daTerra()); m.customDepthMaterial = maglia.customDepthMaterial; m.castShadow = m.receiveShadow = true; m.frustumCulled = false; m.matrixAutoUpdate = false; maglia.updateWorldMatrix(true, false); const T = tappo(taglio, -1); T.o.matrix.copy(matrice(M, sua, INDICE[ARTI[k][0]])).multiply(T.riposo); m.add(T.o); taglio.ovale = T.ovale
-  const W = { m, via: false }; W.fatto = rifinisci(m, { spec, riga: sua, T: taglio, centro, vivo: () => !W.via }).then((q) => (W.fini = q), (e) => { console.warn('[arto]', e); return 0 }); return W
+  const W = { m, via: false, get ferita() { return !W.via } }; tieni(W, () => [m]); W.fatto = rifinisci(m, { spec, riga: sua, T: taglio, centro, vivo: () => !W.via }).then((q) => (W.fini = q), (e) => { console.warn('[arto]', e); return 0 }); return W
 }
 /** La matrice di un osso, da riposo al corpo. */
 const matrice = (o, riga, i) => { const D = datiOssa, r = riga * RIGA + i * 12; return o.set(D[r], D[r + 1], D[r + 2], D[r + 3], D[r + 4], D[r + 5], D[r + 6], D[r + 7], D[r + 8], D[r + 9], D[r + 10], D[r + 11], 0, 0, 0, 1) }

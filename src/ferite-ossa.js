@@ -2,6 +2,7 @@
 // Le ferite viaggiano nella riga delle ossa di ognuno, in caselle che nessuno usa: niente materiali in più, e restano attaccate alla pelle.
 import * as THREE from 'three'
 import { FERITE_GLSL, QUANTE_FERITE, nuoveFerite } from './ferite.js'
+import { tieni } from './feriti-svelti.js'
 import { GANCI, INDICE, OSSA, RIGA, RIPOSO, datiOssa } from './persone-corpo.js'
 
 const CASA = 198 * 4, SEGNO = 206 * 4 // caselle 198-201 posti, 202-205 tempi, 206 quante sono, 220 lo squarcio (centro e raggio)
@@ -11,11 +12,13 @@ const I = new THREE.Matrix4(), O = new THREE.Vector3(), D = new THREE.Vector3(),
 
 /** Una persona da ferire: `maglia()` dà la maglia più adatta in quel momento (può contenere anche altri: conta la riga). */
 export class Carne {
-  constructor(riga, maglia) { this.riga = riga; this.maglia = maglia; this.ferite = { ...nuoveFerite(), scrivi: () => this.scrivi() } }
+  constructor(riga, maglia, sue = null) { this.riga = riga; this.maglia = maglia; this.sue = sue /* () => i corpi che sono solo suoi */; this.ferite = { ...nuoveFerite(), scrivi: () => this.scrivi() } }
   /** La riga è stata azzerata (la persona non c'è più)? */
   get viva() { return !this.scritta || datiOssa[this.riga * RIGA + SEGNO] > 0.5 }
+  /** Ha addosso qualche segno adesso? */
+  get ferita() { return !!this.scritta && this.viva }
   scrivi() {
-    if (!this.viva) { for (const v of this.ferite.posti) v.w = 0; return } const k = this.riga * RIGA, F = this.ferite; this.scritta = true
+    if (!this.viva) { for (const v of this.ferite.posti) v.w = 0; return } const k = this.riga * RIGA, F = this.ferite; this.scritta = true; tieni(this, this.sue)
     for (let i = 0; i < QUANTE_FERITE; i++) { F.posti[i].toArray(datiOssa, k + CASA + i * 4); F.tempi[i].toArray(datiOssa, k + CASA + 16 + i * 4) } datiOssa[k + SEGNO] = 1
   }
   lava() { for (const v of this.ferite.posti) v.w = 0; datiOssa.fill(0, this.riga * RIGA + CASA, this.riga * RIGA + SEGNO + 4); datiOssa[this.riga * RIGA + 220 * 4 + 3] = 0; this.scritta = false }
@@ -54,14 +57,18 @@ bool mozzo(vec3 P,vec4 q,out float su){ float s=max(taglio(P,q.y),taglio(P,q.z))
 const SVELTO = /* glsl */`float fN(vec3 x){ vec3 i=floor(x),f=fract(x),a=fract(i*.3183099+.1)*17.,b=fract((i+1.)*.3183099+.1)*17.; f=f*f*(3.-2.*f); vec4 X=vec4(a.x,b.x,a.x,b.x),Y=vec4(a.y,a.y,b.y,b.y),p=X*Y,q=X+Y,h=mix(fract(p*a.z*(q+a.z)),fract(p*b.z*(q+b.z)),f.z); vec2 k=mix(h.xz,h.yw,f.x); return mix(k.x,k.y,f.y); }`
 const MINUTO = 'fN(P*74.+s)*.32+fN(P*190.)*.18'
 const GIRI = `i<${QUANTE_FERITE}`, dueVersioni = (t) => { if (!t.includes(MINUTO) || !t.includes(GIRI)) throw new Error('ferite svelte: non trovo il rumore minuto o i giri'); return 'int quante = 0; // quante ferite guardare: se il numero fosse scritto qui, il compilatore di Windows ricopierebbe tutti i conti quattro volte\n#ifdef CON_FERITE\n#define MINUTO (' + MINUTO + ')\n#else\n#define MINUTO .25\n#endif\n' + t.replace(GIRI, 'i<quante').replace(MINUTO, 'MINUTO').replace(/^float (fN|tN)\(vec3 x\)\{.*$/gm, (riga, n) => `#ifdef CON_FERITE\n${riga}\n#else\n${n === 'fN' ? SVELTO : 'float tN(vec3 x){ return .5; }'}\n#endif`) }
+/** Il sangue sta nel programma delle ferite e in quello svelto; quello vero in mezzo non lo ha, e chi è ferito non lo usa (feriti-svelti.js). */
+const COL_SANGUE = '#if defined(CON_FERITE) || defined(RIPIEGO)'
 /** Una riga nel materiale delle persone: chi non è ferito non paga niente. */
 export function insanguinaOssa(s) {
-  s.vertexShader = s.vertexShader.replace('vRest = position;', 'vRest = position;\nvFer = texelFetch(ossaT, ivec2(206, int(chi.y + .5)), 0);\n').replace('#include <common>', '#include <common>\nflat varying vec4 vFer;')
-  s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nflat varying vec4 vFer;\n' + dueVersioni(FERITE_GLSL.replace('uniform vec4 uFer', 'vec4 uFer') + TAGLIO()))
+  s.vertexShader = s.vertexShader.replace('vRest = position;', `vRest = position;\n${COL_SANGUE}\nvFer = texelFetch(ossaT, ivec2(206, int(chi.y + .5)), 0);\n#endif\n`).replace('#include <common>', `#include <common>\n${COL_SANGUE}\nflat varying vec4 vFer;\n#endif`)
+  s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\n${COL_SANGUE}\nflat varying vec4 vFer;\n` + dueVersioni(FERITE_GLSL.replace('uniform vec4 uFer', 'vec4 uFer') + TAGLIO()) + '\n#endif\n')
     .replaceAll('col *= mix(1., gOcc, .35); diffuseColor.rgb = col;', /* due volte: nel colore intero e in quello svelto */ `col *= mix(1., gOcc, .35); diffuseColor.rgb = col;
+${COL_SANGUE}
   if (vFer.x + vFer.y > .5) { int y = int(vChi.y + .5); float orlo = 0.; { vec4 bu = texelFetch(ossaT, ivec2(220, y), 0); if (bu.w > .001 && vFer.w < .5) { vec3 dv = vRest - bu.xyz; float l = length(dv) / bu.w + (fN(vRest * 34.) - .5) * .34 + (tN(vRest * 120.) - .5) * .16; if (l < 1.) discard; orlo = 1. - smoothstep(.0, .75, l - 1. + (tN(vRest * 60.) - .5) * .5); } }
     for (int i = 0; i < ${QUANTE_FERITE}; i++) { uFer[i] = texelFetch(ossaT, ivec2(198 + i, y), 0); uFerT[i] = texelFetch(ossaT, ivec2(202 + i, y), 0); } quante = int(min(vFer.x + step(.5, vFer.y), 1.) * ${QUANTE_FERITE}. + .5); // un pezzo staccato ha solo il secondo segno, ma le sue macchie le tiene
      vec3 fer = ferite(vRest); if (vFer.y > .5) { float zuppo; if (mozzo(vRest, vFer, zuppo)) discard; fer.x = max(fer.x, smoothstep(.05, .45, zuppo)); fer.y = max(fer.y, zuppo); } fer.x = max(fer.x, smoothstep(.05, .45, orlo)); fer.y = max(fer.y, orlo); diffuseColor.rgb = insanguina(diffuseColor.rgb, fer); gRuvido = mix(gRuvido, mix(.42, .17, fer.y), fer.x * .9); gVello *= 1. - fer.x; }
+#endif
 `)
 }
 /** L'ombra perde lo stesso pezzo. */
