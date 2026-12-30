@@ -1,0 +1,1 @@
+[{"dove":"ubuntu","nome":"riflessi","fai":"git fetch -q --depth 1 origin main && PRIMA=FETCH_HEAD USCITE=prove/uscite/nuvola ANGOLO=swiftshader CHROME=$(command -v google-chrome) node prove/negozio-riflessi.mjs"}]
