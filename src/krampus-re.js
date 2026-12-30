@@ -10,7 +10,7 @@ const { sin, cos, min, max, PI, hypot, atan2 } = Math, liscio = (a, b, x) => { x
 export const RE = { maschera: 'muso', k: 1.06, forma: { petto: .8, robusto: .6, spalle: .9 }, corna: { tipo: 'girgentana', lunghe: .58, altre: { dove: [3.4, -2.6, -1.8], tipo: 'ariete', lunghe: 1.12, piega: .30 } }, pelo: { scuro: [.050, .042, .036], chiaro: [.48, .42, .33], macchie: .46, lungo: 1.45, seme: 149 }, crine: { scuro: [.26, .18, .085], chiaro: [.80, .64, .36], lungo: 1.35, folta: 1.4 }, campane: ['bronzo'], occhi: [.95, .50, .05], cuoio: [.030, .018, .013] }
 
 /** Da oltre 25 metri il pelo degli altri è fatto di facce larghe: a lui, che si guarda fermo e in controluce, si vedevano come schegge. Fino a 45 metri resta di ciocche: è uno solo, per sei secondi. */
-const PELO = { come: 22, fino: 45 }
+export const PELO = { come: 22, fino: 45 }
 const ALTO = .07 // la cassa: quel tanto che gli porta la faccia sopra la ringhiera, vista da sotto; più alta gli taglia le corna nell'architrave (prove/krampus-re.mjs)
 /** La corona, in centimetri della maschera: un cerchio col bordo in rilievo, otto punte con la pallina, le pietre. Una punta è piegata. Un disegno solo. */
 function corona() {
@@ -57,7 +57,7 @@ export async function nasceRe(mondo, dove, lume) {
     P.azzera(); P.by = -.02 * viene - .006 * fiato; P.gira('Spine', 5 * viene, Y * .10); P.gira('Spine1', 5 * viene + 1.1 * fiato, Y * .14); P.gira('Neck', X * .30, Y * .24); P.gira('Head', X * .58 - 4 * viene + 1.2 * sin(k.ora * .83), Y * .52 + 1.5 * sin(k.ora * .61), piega + 1.4 * sin(k.ora * .47)); P.avanti()
     P.piede('L', .17, 0, .06, 14); P.piede('R', -.17, 0, -.05, -14); const su = a * viene, sta = (l) => l * lato > 0 // una zampa tiene la tenda, l'altra pende
     for (const [n, l] of [['L', 1], ['R', -1]]) { const h = sta(l) ? su : 0; P.mano(n, l * (.40 + .22 * h), 1.02 + (.40 + .015 * fiato) * h, .14 + .15 * h); P.dita(n, .42 + .30 * h, .3 + .2 * h, .2) } P.avanti()
-    k.passo(dt, lontano > PELO.fino ? lontano : min(PELO.come, max(3.6, lontano)), { apri: .55 * liscio(3.35, 3.5, s) * (1 - liscio(3.62, 3.95, s)) + .05 * liscio(2, 3, s) * (1 - liscio(4.8, 5.4, s)) }); c.matrix.multiplyMatrices(inv.copy(G.matrixWorld).invert(), M.multiplyMatrices(k.capo.matrixWorld, STORTA)); c.updateMatrixWorld(true)
+    k.passo(dt, lontano > PELO.fino ? lontano : min(PELO.come, max(3.6, lontano)), { apri: .55 * liscio(3.35, 3.5, s) * (1 - liscio(3.62, 3.95, s)) + .05 * liscio(2, 3, s) * (1 - liscio(4.8, 5.4, s)) }); if (k.L === 2 && lontano <= PELO.fino) { const g = k.crine.geometry, i = g.userData.idx[1]; if (g.index !== i) { g.setIndex(i); k.crine.material.userData.u.uLargo.value = 1.62 } } /* la criniera in controluce si vede ciocca per ciocca: con pochi nodi era spezzata */ c.matrix.multiplyMatrices(inv.copy(G.matrixWorld).invert(), M.multiplyMatrices(k.capo.matrixWorld, STORTA)); c.updateMatrixWorld(true)
   }
   posa(1 / 60, 0, 0, 1, null, 12); await compilaPrima(G).catch(() => {})
   // la maschera da vicino, anche lei con la luce della stanza: circa 100 MB sulla scheda, quindi la chiede e la lascia krampus-tenda.js. Se non arriva resta la leggera
