@@ -80,3 +80,12 @@ Conducenti, stoffe strette, arredi dei tunnel, paese a voci separate, festa e di
 - **Online `spigolo-cc8dc7505369`, main ba955655.** Partita Mac 52852565377 verde, 14 edifici come prima. Sito vero aperto su un Mac: verde, 34 s, riaperto senza rete in 10; fotocamera non provata.
 - Rifugi sul telefono emulato: 14 su 14 (chat del telefono). I suoi numeri di apertura nel PRONTO b2a7c9ec NON valgono: li rimisura.
 - **Prossimo giro, già uniti:** conducenti-consegna af14e928 (scuro sotto le ruote, 7,5), chiome-donne a25cedd8 (trecce 8, coda 7,5, nonne 7,5), armi-partita bd847686 (foto non ancora viste dalla regia). Mancano sci-in-spalla e krampus: aspettare il PRONTO.
+
+## Mira e scontri (chiesti da Fabio: «mira dove vuole», «vedo oltrepassare persone»)
+- Cause della mira: l'aiuto trascinava la canna fino al 94% verso il bersaglio più vicino entro 10°; la curva degli sci e le gobbe la spostavano; la camera inseguiva in ritardo e
+  stava di lato rispetto alla linea del colpo. Ora `src/mira.js`: lo sguardo sta fermo nel mondo, lo muove solo chi gioca; il colpo parte dalla linea del mirino e la canna converge lì.
+  Il pendio si legge quando si comincia a mirare; sciando si segue piano, mai con qualcuno sotto il mirino. I gesti davanti alla webcam usano ancora la mira di prima.
+  Dito e mouse in mira vanno più fini (0,42 e 0,6); il bersaglio sotto il mirino rallenta solo dito e levetta. Un bambino fra la canna e il punto ferma il colpo.
+- Cause degli attraversamenti: sugli sci l'urto c'era solo in pista e sulle pedane; per qualche secondo dopo una caduta non c'era con nessuno; a piedi nessuna reazione.
+  Ora `src/contatti-sci.js`: tutti corpi solidi, chi è preso barcolla o cade; di corsa a piedi si dà la spallata. Bambini: ci si ferma prima.
+- Prove: `mira-libera`, `persone-solide` (Node), `mira-partita` (gioco vero). `raffica` ogni tanto è rossa per caso anche su main.
