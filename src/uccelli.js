@@ -82,7 +82,7 @@ export class Uccelli {
     for (const b of this.lista) {
       b.D = Math.hypot(b.x - m.x, b.z - m.z, (b.y - m.y) * 0.7); b.t += dt; if (!b.vivo) { this.cade(b, dt); continue }
       if (b.paura > 0 && (b.paura -= dt) <= 0) { b.paura = 0; this.fuggi(b) }
-      this[b.nome](b, dt); b.conto++; b.senza += dt; const ogni = b.D < 60 ? 1 : b.D < 160 ? 2 : b.D < 400 ? 3 : 5; if (b.conto % ogni === 0) { this.posa(b, b.senza); b.senza = 0 }
+      this[b.nome](b, dt); b.conto++; b.senza += dt; const ogni = b.D < 60 ? 1 : b.D < 160 ? 2 : b.D < 400 ? 3 : 5; if (b.vista !== false && b.conto % ogni === 0) { this.posa(b, b.senza); b.senza = 0 }
     }
     this.cadeOsso(dt)
   }
@@ -226,8 +226,8 @@ export class Uccelli {
   // ───────── Si vedono
   disegna(camera, t, sciatore) {
     if (!this.mosso && sciatore) { const m = this.me; m.x = sciatore.x; m.y = sciatore.y; m.z = sciatore.z; m.v = 0; this.muovi(limita(t - (this.tPrima ?? t), 0, 0.1)) } this.mosso = false; this.tPrima = t
-    const c = camera.position, e = camera.matrixWorld.elements, D = this.disegno; D.comincia(c.x, c.y, c.z); this.ombre.comincia(); this.osso.visible = false; let suoi = 0
-    if (this.attivo) for (const b of this.lista) { const dx = b.x - c.x, dy = b.y - c.y, dz = b.z - c.z, d = Math.hypot(dx, dy, dz); if (d > VISTA[b.nome] || (d > 8 && -(dx * e[8] + dy * e[9] + dz * e[10]) < d * 0.25)) continue; D.metti(b.X, b.C, d, b.tinta, b.ferite); suoi++; if (b.modo === 'posato' && !b.posto && b.vivo) ombraSotto(this.ombre, b.C, d); if (b.g.osso && b.nome === 'gipeto' && b.modo === 'vola') { this.osso.visible = true; this.osso.position.set(b.x, b.y - 0.13, b.z); this.osso.rotation.set(Math.PI / 2, 0, -b.rotta) } }
+    const c = camera.position, e = camera.matrixWorld.elements, D = this.disegno; D.comincia(c.x, c.y, c.z); this.ombre.comincia(); this.osso.visible = false; let suoi = 0 // chi sta alle spalle di chi guarda non muove le ossa: le ritrova appena rientra nell'inquadratura
+    if (this.attivo) for (const b of this.lista) { const dx = b.x - c.x, dy = b.y - c.y, dz = b.z - c.z, d = Math.hypot(dx, dy, dz); if (d > VISTA[b.nome] || (d > 8 && -(dx * e[8] + dy * e[9] + dz * e[10]) < d * 0.25)) { b.vista = false; continue } if (b.vista === false) { b.vista = true; if (b.vivo) { this.posa(b, Math.min(b.senza, 0.1)); b.senza = 0 } } D.metti(b.X, b.C, d, b.tinta, b.ferite); suoi++; if (b.modo === 'posato' && !b.posto && b.vivo) ombraSotto(this.ombre, b.C, d); if (b.g.osso && b.nome === 'gipeto' && b.modo === 'vola') { this.osso.visible = true; this.osso.position.set(b.x, b.y - 0.13, b.z); this.osso.rotation.set(Math.PI / 2, 0, -b.rotta) } }
     const o = this.giuOsso; if (o) { this.osso.visible = true; this.osso.position.set(o.x, o.y, o.z); this.osso.rotation.set(o.g, 0.6, 1.5) }
     if (D.U.uVento?.value) D.U.uVento.value.w = t; D.finisci(); this.ombre.finisci(); this.visti = suoi
   }
