@@ -35,6 +35,7 @@ const DI_BAMBINA = { trecce: 'trecce', treccia: 'coda', coda: 'coda', codabassa:
 /** Chi scia per conto suo: C è la corporatura di folla.js. Col casco e senza chioma lunga torna null: si vedono solo nuca e basette. */
 export function chiomaPista(C, i, sua) {
   if (C.bimbo && i % 2 && !C.berretto && !C.capelli) return DI_BAMBINA[sua] ?? null // sotto il casco le trecce e le code delle bambine escono, come nel loro guardaroba
+  if (DONNE_PRIMA && C.donna && !C.berretto && C.capelli === 'lunghi' && i % 2) return 'coda' // sotto il casco metà delle donne ha la coda fuori, sulla schiena; alle altre i capelli finiscono nel colletto
   if (DONNE_PRIMA && (C.donna || C.bimbo && i % 2)) return C.capelli ?? null
   const k = Math.abs(i * 7 + (i >> 3))
   if (C.capelli === 'coda') return ['coda', 'codabassa', 'treccia', 'coda'][k % 4]
