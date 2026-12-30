@@ -60,3 +60,6 @@ Fabio ha dato 5 alle donne cucite: parrucche. Rifatte da vicino con la tecnica d
 - **Scartato**: caschetto di prima sulle nonne (con la frangia si vedeva la pelle).
 - **Foglio**: `prove/fogli/chiome-donne-3012.jpg`.
 - **Difetti rimasti**: caschetto delle nonne con qualche ciocca staccata in cima, di profilo; bordo dei tirati neri ancora un po' a punte da vicinissimo; un filo di pelle nel primo tratto della riga delle trecce.
+- **Prove**: giro nuvola 52779160428 tutto verde (costruzione, protetti-urti, bambini-salvi, cute-coperta, chioma-sagome, caduta-chioma; su Windows gente-compila e chioma-programma). `chioma-programma` va lanciata su Windows: su Linux senza scheda è rossa per forza.
+- **Per la regia**: `TAGLIO_DI_PRIMA` qui ha in più `coda` rispetto alla consegna della sera; se l'unione segna un conflitto, tenere questa riga. Finché ci sono tagli di prima la chioma da vicino resta spenta (`PROVA_C.spente`).
+- **Da misurare sul PC**: millisecondi della folla con i capelli nuovi. In partita non ancora visti: solo foto di studio.
