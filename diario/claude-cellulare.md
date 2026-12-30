@@ -79,3 +79,7 @@ Prima apertura: 198,5 → 41,2 MB. Foto del dopo da `main` a ccd26167 (giro 5266
 
 ### Prova dell'avvio su iPhone (30 dicembre)
 `prove/avvio-iphone.mjs` era rossa su main 382afe76 (`G.libera`). Era la prova rimasta indietro, non il gioco: passava alla guardia una telecamera finta (`{}`) e, da 59d3168e, la guardia ne legge gli strati (`layers`). La preparazione andava in errore e la fila non si svuotava. Nel gioco le telecamere sono sempre quelle di three.js. Ora la prova ne usa una vera; i controlli sono gli stessi.
+
+### Stoffe strette, forme e rilievo (30 dicembre)
+Il rilievo delle stoffe della gente passa da 256 a 96 MB sul PC e sui Mac (a 1024 punti da 64 a 24): `src/stoffe-strette.js` lo fa riscrivere alla scheda in BC5, stessi punti, sempre una pila sola. Le pendenze in un foglio per stoffa, l'incavo a coppie in fogli suoi. BC7 con una riga sola per riquadro perdeva 5-9 dB e metà misura 15: scartati. Il telefono non ha BC5 e non cambia. Senza BC5 o se il collaudo non torna resta la pila di prima. Prova: `prove/stoffe-strette.mjs` (sale di posa, da un metro, sole e ombra).
+Forme e rilievo: solo numeri, con `prove/memoria-forme.mjs` (il gioco intero: su GitHub, mai sul PC). Alla Festa 652 MB di forme: copie 43, percorsi segreti mai visti 93, normali e colori a 32 bit 195. Le due carte del rilievo non sono copie (8 e 25,6 km); la vicina a 2048 farebbe risparmiare 64 MB con 0,6 cm di errore medio di quota.
