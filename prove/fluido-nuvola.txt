@@ -3,8 +3,8 @@
 G="node prove/giro-fluido.mjs"; export PORTA=5410 MISURA=1920x1080 LIVELLO=ultra APRE=ultra SU=spento POSTI=bosco
 due() { "$@" || { echo "■ seconda prova"; POSTI=nessuno $G ricarica x; "$@"; }; }
 case $GRUPPO in
-1) $G ombre x; $G foto bosco; $G vista x;;
-2) GIRI=9 SOLO="mio ombre,alberi,ombre vicine,campioni,neve per terra,gente,angoli,metà" due $G pesi x;;
+1) $G ombre x; $G foto dopo; INTERO=1 $G foto prima; F=prove/uscite/fluido; for t in 0,2 3,4 5; do for i in 1 ""; do echo "■ passaggi $t intero=$i"; INTERO=$i LIVELLO=ultra TIPO=$t DA=70 FINO=14 node prove/alberi-passaggi.mjs $F/passaggi-$t-$i.jpg; done; done; $G vista x;;
+2) GIRI=9 SOLO="mio ombre,mio passaggio,alberi,ombre vicine,campioni,neve per terra,gente,angoli,metà" due $G pesi x;;
 3) GIRI=9 SOLO="rami,alberi vicini" due $G pesi x;;
 4) GIRI=11 SOLO="mio ombre,mio bordi,· ,non visti" due $G pesi x;;
 esac

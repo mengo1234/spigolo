@@ -33,7 +33,10 @@ function fasce() { // da src/natura.js: la sfumatura fra un livello e l'altro è
   f(ADDOSSO_A, Math.min(9, N.alberiVicini * 0.34), 0.30); f(VICINO, N.alberiVicini, 0.24); f(MEDIO, Math.max(N.alberiMedi, N.alberiVicini * 1.7), 0.25); f(LONTANO, N.alberiLontani, 0.061); f(SOTTOBOSCO, N.sottobosco * 0.86, 0.16)
 }
 fasce()
+// Nella fascia fra vicini e medi ogni albero si disegna due volte. Chi arriva è già coperto dall'altro, che è ancora pieno: gli basta l'ultimo pezzo prima della metà; chi va via lo fa in metà strada.
+export const PASSAGGIO = { arriva: 0.35, va: 0.55 } // parti di mezza fascia; 1 e 1 = com'era
 const arriva = ([a, b]) => [a, (a + b) / 2], va = ([a, b]) => [(a + b) / 2, b]
+const arrivaMedi = () => { const [a, m] = arriva(VICINO); return [m - (m - a) * PASSAGGIO.arriva, m] }, vannoVicini = () => { const [m, b] = va(VICINO); return [m, m + (b - m) * PASSAGGIO.va] }
 const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }
 const caso = (x, z) => { const n = Math.sin(x * 127.1 + z * 311.7) * 43758.5453; return n - Math.floor(n) }
 function rumore(x, z) { const i = Math.floor(x), j = Math.floor(z), u = x - i, v = z - j, a = u * u * (3 - 2 * u), b = v * v * (3 - 2 * v); return (caso(i, j) * (1 - a) + caso(i + 1, j) * a) * (1 - b) + (caso(i, j + 1) * (1 - a) + caso(i + 1, j + 1) * a) * b }
@@ -694,7 +697,7 @@ export class Bosco {
       o.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(n * 3).fill(1), 3); o.instanceMatrix.setUsage(THREE.DynamicDrawUsage); o.instanceColor.setUsage(THREE.DynamicDrawUsage)
       this.scena.add(o); return o
     }
-    const quasi = materialeBosco([-2, -1], va(ADDOSSO_A)), abeti = materialeBosco(arriva(ADDOSSO_A), va(VICINO)), bimbi = materialeBosco(arriva(ADDOSSO_A), SOTTOBOSCO), la = materialeBosco(arriva(VICINO), va(MEDIO))
+    const quasi = materialeBosco([-2, -1], va(ADDOSSO_A)), abeti = materialeBosco(arriva(ADDOSSO_A), vannoVicini()), bimbi = materialeBosco(arriva(ADDOSSO_A), SOTTOBOSCO), la = materialeBosco(arrivaMedi(), va(MEDIO))
     quasi.userData.u.uRicco.value = 1 // rametti più fitti: ognuno porta meno neve
     const alti = [abete(0, false), abete(1, false), abete(2, false), larice(false), cembro(false), spoglia('vicino')]
     const bassi = [abete(0, false, false, true), abete(1, false, false, true), abete(2, false, false, true), larice(false, true), cembro(false, true), spoglia('mezzo')]
@@ -718,7 +721,7 @@ export class Bosco {
   /** Rilegge le distanze di src/natura.js. */
   distanze() {
     fasce(); const { quasi, abeti, bimbi, la, giu } = this.materiali, metti = (m, a, b) => { if (a) m.userData.u.uEntra.value.set(...a); m.userData.u.uEsce.value.set(...b) }
-    metti(quasi, null, va(ADDOSSO_A)); metti(abeti, arriva(ADDOSSO_A), va(VICINO)); metti(bimbi, arriva(ADDOSSO_A), SOTTOBOSCO); metti(la, arriva(VICINO), va(MEDIO)); metti(giu, null, SOTTOBOSCO); metti(this.matLontano, arriva(MEDIO), LONTANO)
+    metti(quasi, null, va(ADDOSSO_A)); metti(abeti, arriva(ADDOSSO_A), vannoVicini()); metti(bimbi, arriva(ADDOSSO_A), SOTTOBOSCO); metti(la, arrivaMedi(), va(MEDIO)); metti(giu, null, SOTTOBOSCO); metti(this.matLontano, arriva(MEDIO), LONTANO)
     ARIA_BOSCO.uVento.value = NATURA.vento; this.centro.set(1e9, 0, 0); if (this.messo) this.messo.x = 1e9
   }
 
@@ -884,15 +887,15 @@ export class Bosco {
       const st = stampi[s], i = quanti[s]; if (i >= st.instanceMatrix.count) return
       st.instanceMatrix.array.set(buf.subarray(o, o + 16), i * 16); st.instanceColor.array.set(buf.subarray(o + 19, o + 22), i * 3); const g = st.geometry.attributes.pendio; if (g) { g.array[i * 2] = buf[o + 22]; g.array[i * 2 + 1] = buf[o + 23] } if (C) C.posto(o / 24, s, i); quanti[s]++
     }
-    const mezzi = [], presso = [], bassi = [] // gli alberi vicini, dal più vicino: quello che sta dietro resta coperto e non si colora
+    const daMedi = arrivaMedi()[0] - 4, finVicini = vannoVicini()[1] + 4, mezzi = [], presso = [], bassi = [] // gli alberi vicini, dal più vicino: quello che sta dietro resta coperto e non si colora
     for (let k = 0; k < n; k++) {
       const o = k * 24, tipo = buf[o + 16], dx = buf[o + 17] - x, dz = buf[o + 18] - z, d = Math.hypot(dx, dz)
       const visto = mezzo >= 3 || dx * fx + dz * fz > d * cos - 11
       if (tipo === TIPI && visto && d * sfasa(buf[o + 17], buf[o + 18]) < ADDOSSO_A[1] + 3.5) metti(TIPI * 2 + this.sotto.length + tipo, o)
       if (tipo >= TIPI) { if (d < Math.min(30, SOTTOBOSCO[1]) || (d < SOTTOBOSCO[1] + 4 && visto)) bassi.push([o, tipo, visto]); continue }
       const u = d * sfasa(buf[o + 17], buf[o + 18]) // la distanza che conta per lui
-      if (u < VICINO[1] + 4) presso.push([d, o, tipo, visto, u])
-      if (u > VICINO[0] - 4 && u < MEDIO[1] + 4 && (visto || d < 42)) mezzi.push([d, o, tipo, visto])
+      if (u < finVicini) presso.push([d, o, tipo, visto, u])
+      if (u > daMedi && u < MEDIO[1] + 4 && (visto || d < 42)) mezzi.push([d, o, tipo, visto])
     }
     mezzi.sort((a, b) => a[0] - b[0]); presso.sort((a, b) => a[0] - b[0])
     for (const davanti of [true, false]) { // prima quelli nel campo visivo; quelli alle spalle fanno solo ombra (src/alle-spalle.js)

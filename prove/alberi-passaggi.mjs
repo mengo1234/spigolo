@@ -4,7 +4,7 @@ import puppeteer from 'puppeteer-core'
 const [, , uscita = 'prove/uscite/alberi-passaggi.jpg'] = process.argv, A = +(process.env.L ?? 200), H = A * 1.5, tipi = (process.env.TIPO ?? '0,2').split(',').map(Number)
 const b = await puppeteer.launch({ executablePath: process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 100000, args: ['--enable-gpu', `--use-angle=${process.env.ANGOLO ?? 'd3d11'}`, '--ignore-gpu-blocklist', '--enable-unsafe-swiftshader'] })
 const p = await b.newPage(); await p.setViewport({ width: A, height: H }); p.on('pageerror', (e) => console.log('ERR', e.stack?.slice(0, 500))); p.on('console', (m) => m.type() === 'error' && !/404/.test(m.text()) && console.log('·', m.text().slice(0, 900)))
-await p.goto(`http://127.0.0.1:${process.env.PORTA ?? 5410}/prove/alberi-banco.html?livello=${process.env.LIVELLO ?? 'alta'}`); await p.waitForFunction('window.pronto', { timeout: 60000 })
+await p.goto(`http://127.0.0.1:${process.env.PORTA ?? 5410}/prove/alberi-banco.html?livello=${process.env.LIVELLO ?? 'alta'}`); await p.waitForFunction('window.pronto', { timeout: 60000 }); if (process.env.INTERO) await p.evaluate(async () => { const { PASSAGGIO } = await import('/src/alberi.js'); PASSAGGIO.arriva = PASSAGGIO.va = 1; B.distanze() }) // INTERO=1: la fascia fra vicini e medi larga com'era
 const o = await p.evaluate(async (tipi, A, H, DA, FINO, NUDO) => {
   const passi = []; for (let d = DA; d > FINO; d *= d > 60 ? 0.96 : 0.95) passi.push(d)
   const tela = document.createElement('canvas'); tela.width = A; tela.height = H; const k = tela.getContext('2d', { willReadFrequently: true }), righe = [], C = document.getElementById('c')
