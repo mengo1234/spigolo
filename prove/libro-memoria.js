@@ -14,7 +14,7 @@ export const LIBRO = () => {
   avvolgi('texImage2D', function (a) { if (a[1]) return; const [t, , f, w, h] = a.length > 7 ? a : [a[0], 0, a[2], a[5]?.width, a[5]?.height]; segna(imm(t), { g: 'immagine', w, h, d: 1, f, lv: 1, b: pieno(f, w, h, 1, 1) }) })
   avvolgi('generateMipmap', function ([t]) { const q = vivi.get(imm(t)); if (q && q.lv === 1) { q.lv = 99; q.b *= 4 / 3 } })
   avvolgi('renderbufferStorageMultisample', ([, s, f, w, h]) => segna(legati.get('rb'), { g: 'tela a campioni', w, h, d: s, f, lv: 1, b: pieno(f, w, h, Math.max(1, s), 1) })); avvolgi('renderbufferStorage', ([, f, w, h]) => segna(legati.get('rb'), { g: 'tela', w, h, d: 1, f, lv: 1, b: pieno(f, w, h, 1, 1) }))
-  avvolgi('bufferData', ([t, q, u]) => { const b = typeof q === 'number' ? q : q?.byteLength ?? 0; segna(legati.get('b' + t), { g: u === 0x88E8 ? 'forma che cambia' : 'forma', w: 0, h: 0, d: 1, f: t, lv: 1, b }) })
+  avvolgi('bufferData', ([t, q, u]) => { const b = typeof q === 'number' ? q : q?.byteLength ?? 0; segna(legati.get('b' + t), { g: u === 0x88E8 ? 'forma che cambia' : 'forma', w: 0, h: 0, d: 1, f: t, lv: 1, b, dati: typeof q === 'object' && q ? new WeakRef(q) : null }) })
   for (const n of ['deleteTexture', 'deleteRenderbuffer', 'deleteBuffer']) avvolgi(n, ([o]) => vivi.delete(o))
   { // i fogli da disegno 2D: finché qualcuno li tiene, Chrome ne tiene una copia sulla scheda
     const F = L.fogli = [], v = HTMLCanvasElement.prototype.getContext, w = globalThis.OffscreenCanvas?.prototype.getContext; const nota = (c, t, o) => { if (t === '2d' && !c.__segnato) { c.__segnato = true; F.push([new WeakRef(c), chi(), !!o?.willReadFrequently]) } }

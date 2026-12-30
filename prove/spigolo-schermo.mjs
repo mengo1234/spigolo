@@ -86,8 +86,9 @@ const MISURA = () => {
   return { coperto: +(area / W / H * 100).toFixed(1), urti, tagli: [...new Set(tagli)], dita, cose: L.map((q) => `${q.nome} ${q.r}`) }
 }
 for (const q of Object.values(SCENE)) { q.figura = figuraScelta('aiuto'); q.scelte = q.scelte?.map((s) => [...s, figuraScelta(s[2])]) }
-const quali = process.env.VISTE?.split(',') ?? Object.keys(VISTE), scene = process.env.SCENE?.split(',') ?? ['vero', ...Object.keys(SCENE)], esiti = {}; let difetti = 0
-const b = await puppeteer.launch({ executablePath: process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, args: ['--enable-gpu', `--use-angle=${process.env.ANGOLO ?? 'default'}`, '--ignore-gpu-blocklist', '--no-sandbox'] })
+const LENTO = !!process.env.LENTO // macchina senza scheda grafica: arrivati in pista la montagna non si disegna più. Le scritte, le misure e i tempi sono gli stessi; il dialogo vero, che chiede la camera, resta fuori
+const quali = process.env.VISTE?.split(',') ?? Object.keys(VISTE), scene = process.env.SCENE?.split(',') ?? [...(LENTO ? [] : ['vero']), ...Object.keys(SCENE)], esiti = {}; let difetti = 0
+const b = await puppeteer.launch({ executablePath: process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 900000, args: ['--enable-gpu', ...(LENTO ? ['--enable-unsafe-swiftshader'] : []), `--use-angle=${LENTO ? 'swiftshader' : process.env.ANGOLO ?? 'default'}`, '--ignore-gpu-blocklist', '--no-sandbox'] })
 const ATTESE = [['avviso', '#avviso'], ['premio', '#avviso'], ['medaglia', '#avviso'], ['radio', '#dialogo'], ['riga', '#dialogo'], ['scelte', 'scelta'], ['cartello', '.cartello'], ['gara', '#garaBox'], ['compito', '#compito'], ['trick', '#trickCarta'], ['volo', '#trickOra'], ['cubo', '#cuboBox'], ['mezzo', '#guidaBox'], ['stelle', '#ricercato'], ['parla', '.t-parla'], ['banco', '#locanda'], ['zaino', '#sacca3'], ['chiudi', '#sci > .chiudi']] // quello che deve esserci: una foto vuota è un difetto
 const ATTESA = +(process.env.ATTESA ?? 90) * 1000, t0 = Date.now(), dopo = () => `${((Date.now() - t0) / 1000).toFixed(0)} s`
 async function gruppo(viste) {
@@ -97,6 +98,7 @@ async function gruppo(viste) {
     await p.goto(`http://127.0.0.1:${PORTA}/`, { timeout: ATTESA }); await p.waitForFunction('window.__s?.scena?.mondo && document.body.dataset.schermo === "casa" && document.body.dataset.vivo', { timeout: ATTESA, polling: 250 }); console.log(`    ${ora}: copertina a ${dopo()}`); await p.evaluate('__s.scena.scala = .5; __s.scena.dimensiona(); __s.scena.bloccaQualita = true')
     if (dita) await p.tap('#aperta'); else { await p.keyboard.press('ArrowDown'); await p.click('#aperta') }
     await p.waitForFunction('window.__s && __s.S?.fase === "scia"', { timeout: ATTESA, polling: 250 }); console.log(`    ${ora}: in pista a ${dopo()}`)
+    if (LENTO) await p.evaluate(() => { __s.scena.ritrae = () => {} })
     await p.evaluate(() => { const S = __s.S; S.passi = null; S.R.extra.gare.tregua = 900; const g = S.R.extra.gare.lista[0], P = S.R.extra.gare.posto(g, 60); S.giro.vai(P.x, P.z, Math.atan2(P.tx, -P.tz)); S.d.v = 9; corri(1.5) })
     await p.waitForFunction('document.getElementById("dialogo") && document.getElementById("impresa")', { timeout: 20000, polling: 250 })
     for (const v of viste) {
