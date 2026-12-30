@@ -9,7 +9,7 @@ export const DETTI = { insieme: 3, piena: 5, piccola: 0.76, sfuma: 21, via: 32 }
 export const SOTTOTITOLI = { accesi: true, muto: false }
 /** Quanto è alta sullo schermo una lettera di chi sta vicino, in pixel CSS. */
 export const lettera = (w, h) => Math.max(16, Math.min(25, Math.min(w, h) * 0.0235))
-const LATI = ['su', 'dx', 'sx', 'giu'], COSTO = { su: 0, dx: 0.6, sx: 0.6, giu: 1.2 }, FIANCO = { su: 0.7, dx: 0, sx: 0.15, giu: 1.4 } // dove stanno le parole rispetto alla testa
+const LATI = ['su', 'dx', 'sx', 'giu'], COSTO = { su: 0, dx: 0.6, sx: 0.6, giu: 1.2 } // dove stanno le parole rispetto alla testa
 const comune = (a, b) => Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1]))
 const stringi = (v, a, b) => (b < a ? (a + b) / 2 : Math.min(b, Math.max(a, v)))
 
@@ -49,11 +49,10 @@ function schermo(ora) {
 
 // ── le scritte vive: una per frase, poche, buttate quando finiscono
 const vive = new Set(), A = new THREE.Vector3(), B = new THREE.Vector3(), C = new THREE.Vector3(); let strato = null, gira = 0
-const stile = () => document.documentElement.dataset.detti ?? 'a'
 function misura(E, w, h) { const l = lettera(w, h); E.w = w; E.h = h; E.e.style.fontSize = `${l}px`; E.px = l; E.l = E.e.offsetWidth + 6; E.a = E.e.offsetHeight + 4 }
 function apri(S, w, h) {
   if (!strato?.isConnected) { strato = document.createElement('div'); strato.id = 'detti'; strato.ariaHidden = 'true'; (document.getElementById('sci') ?? document.body).prepend(strato) }
-  const U = S.userData, e = document.createElement('p'), E = { S, giro: U.giro, e, da: 0, parole: [], quante: 0, uscite: 0, lato: null, stile: stile(), peso: U.peso, su: false, muro: false, guarda: 0 }; e.className = `detto ${E.stile} ${U.tono}`
+  const U = S.userData, e = document.createElement('p'), E = { S, giro: U.giro, e, da: 0, parole: [], quante: 0, uscite: 0, lato: null, peso: U.peso, su: false, muro: false, guarda: 0 }; e.className = `detto ${U.tono}`
   if (U.nome) { const b = document.createElement('b'); b.textContent = U.nome; e.append(b) } const t = document.createElement('span'); e.append(t)
   for (const p of U.testo.split(/\s+/)) { if (E.parole.length) t.append(' '); const q = document.createElement('i'); q.textContent = p; t.append(q); E.parole.push([q, E.quante]); E.quante += p.length + 1 }
   e.append(document.createElement('u')); strato.append(e); misura(E, w, h); U.scritta = E; vive.add(E); if (!gira) gira = requestAnimationFrame(passa); return E
@@ -84,7 +83,7 @@ function metti(render, scena, camera) {
   const m = B.length(), V = lontano(m); if (V.a <= 0) return; let E = U.scritta; if (!E || E.via || E.giro !== U.giro) { if (E) chiudi(E); E = apri(this, w, h) } else if (E.w !== w || E.h !== h) misura(E, w, h)
   const dt = E.visto ? ora - E.visto : 1e3; if (E.visto && dt < 2) return; E.salti = 0; E.visto = ora; E.m = m; E.vede = V.a; C.setFromMatrixPosition(camera.matrixWorld); E.mondo = camera.userData.parole(); E.occhio = { x: C.x, y: C.y, z: C.z }; E.testa = { x: A.x, y: A.y, z: A.z }
   const l = E.l * V.k, a = E.a * V.k, occupati = schermo(ora).slice(); for (const q of vive) if (q !== E && !q.via && q.R && q.e.classList.contains('su')) occupati.push(q.R)
-  const q = posto({ w, h, l, a, testa: t, occupati, prima: E.lato, costo: E.stile === 'b' ? FIANCO : COSTO }); if (q.lato !== E.lato) { E.e.dataset.lato = E.lato = q.lato }
+  const q = posto({ w, h, l, a, testa: t, occupati, prima: E.lato, costo: COSTO }); if (q.lato !== E.lato) { E.e.dataset.lato = E.lato = q.lato }
   // segue la testa morbido: i tremolii piccoli si perdono, i movimenti grandi no
   if (dt > 200) { E.x = q.x; E.y = q.y } else { const err = Math.hypot(q.x - E.x, q.y - E.y), k = 1 - Math.exp(-dt / 1000 * (9 + err * 0.9)); E.x += (q.x - E.x) * k; E.y += (q.y - E.y) * k }
   const x = E.x = stringi(E.x, 8 + l / 2, w - 8 - l / 2), y = E.y = stringi(E.y, 8 + a / 2, h - 8 - a / 2); E.R = U.riquadro = [x - l / 2, y - a / 2, x + l / 2, y + a / 2]; U.lettera = E.px * V.k; U.lato = E.lato

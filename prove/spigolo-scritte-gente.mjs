@@ -3,7 +3,7 @@
 import puppeteer from 'puppeteer-core'
 import { mkdirSync, writeFileSync } from 'node:fs'
 const E = process.env, quando = process.argv[2] ?? 'dopo', dir = E.USCITE ?? 'prove/uscite/scritte-gente', t0 = Date.now(), errori = [], dati = {}; mkdirSync(dir, { recursive: true })
-const VISTE = { pc: [1280, 720, false], piedi: [412, 915, true] }, VESTITI = quando === 'dopo' ? ['a', 'b'] : [''], ore = () => ((Date.now() - t0) / 1000).toFixed(0) + ' s'
+const VISTE = { pc: [1280, 720, false], piedi: [412, 915, true] }, VESTITI = [''], ore = () => ((Date.now() - t0) / 1000).toFixed(0) + ' s'
 const CORTA = 'Bel salto!', LUNGA = 'Hanno chiuso mezza montagna per la valanga e nessuno dice niente a chi arriva.', RISPOSTA = 'Guarda dove vai!'
 const SCENE = [ // posto, ora, [metri, di lato, frase, peso, nome]
   ['neve-2-corta', 'neve', 11, [[2.2, 0, CORTA, 2]]], ['neve-2-lunga', 'neve', 11, [[2.2, 0, LUNGA, 2]]], ['neve-8-lunga', 'neve', 11, [[8, 0, LUNGA, 2, 'Ilse']]], ['neve-20-corta', 'neve', 11, [[20, 0, CORTA, 2]]], ['neve-due', 'neve', 11, [[4.6, -0.8, LUNGA, 2], [5.4, 1, RISPOSTA, 3]]],
@@ -41,7 +41,7 @@ async function vista(v, parte) { const conta = parte === 'conto', mie = SCENE.fi
       await p.evaluate(async ({ posto: [x, z, r], alle, cambia, dove }) => { const { S, M } = G; if (cambia) { M.cielo.ora(alle, 0); M.cielo.meteo('sereno', 0) } S.d.caduta = null; if (G.qui !== dove) { G.qui = dove; S.giro.vai(x, z, r); G.sc.salta = true; await new Promise((q) => setTimeout(q, 2200)) } S.d.v = 0; S.d.x = x; S.d.z = z }, { posto, alle, cambia: ora !== alle, dove }); ora = alle
       for (const s of VESTITI) {
         const R = await p.evaluate(async ({ posto, chi, s, primo }) => {
-          const { S, parlata } = G, pausa = (ms) => new Promise((q) => setTimeout(q, ms)); if (s) document.documentElement.dataset.detti = s; for (const q of G.chi) if (q.n.fum) q.n.fum.visible = false; parlata.attivi = []; parlata.dette.clear()
+          const { S, parlata } = G, pausa = (ms) => new Promise((q) => setTimeout(q, ms)); for (const q of G.chi) if (q.n.fum) q.n.fum.visible = false; parlata.attivi = []; parlata.dette.clear()
           const L = (S.gente.lista ?? []).filter((n) => !n.bimbo && !n.giu && n.g); G.chi = chi.map(([m, l, testo, peso, noto], i) => ({ m, l, testo, peso, noto, n: L[i] })); G.posa = posto; S.d.v = 0; S.d.x = posto[0]; S.d.z = posto[1]; await pausa(primo ? 900 : 350)
           const lui = (q) => Math.hypot(q.n.x - posto[0], q.n.z - posto[1]); for (let i = 0; i < 60 && G.chi.some((q) => Math.abs(lui(q) - Math.hypot(q.m, q.l)) > 1.5); i++) await pausa(100); parlata.passo?.(0, S.d); const no = []; parlata.zitti = parlata.allarme = parlata.chiacchiera = 0; for (const q of G.chi) { q.n.noto = q.noto; q.n.vivo = true; if (!G.dice(q.n, q.testo, 30, 2.35, q.peso, 'prova')) no.push(q.testo) } parlata.zitti = 99; await pausa(2300); return { no, scritte: G.chi.map((q) => ({ lato: q.n.fum?.userData.lato, lettera: +(q.n.fum?.userData.lettera ?? 0).toFixed?.(1), parole: q.n.fum?.userData.scritta?.uscite, su: q.n.fum?.userData.scritta?.su ?? q.n.fum?.userData.scritta?.e?.classList.contains('su') })) }
         }, { posto, chi, s, primo: s === VESTITI[0] })
