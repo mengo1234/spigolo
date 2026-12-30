@@ -41,7 +41,7 @@ try {
     const nome="Ratschingser Stub'n"
     const q=terrazza(nome,15.5,12.5,()=>-.18), {G,S}=q
     s.add(G)
-    const acqua=S.mobili.find(m=>m.o?.geometry?.type==='CircleGeometry')
+    const acqua=S.mobili.find(m=>m.o?.geometry?.type==='RingGeometry')
     if (!acqua) throw Error('Acqua calda mancante')
     G.updateMatrixWorld(true)
     S.distanza(1,S.vapore.x,S.vapore.z)

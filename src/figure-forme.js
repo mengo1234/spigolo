@@ -53,7 +53,7 @@ export function chiomaPiena(p, f) {
 /** Sotto la maglia l'orecchio si schiaccia sulla tempia, non buca la lana. */
 export function orecchieSotto(p, lana, pressione) {
   const x = Math.abs(p[0]), g = (p[2] - .012) / .108, m = .083 * Math.sqrt(1 - Math.min(.45, g * g)); if (x < m || p[1] < 1.59 || p[1] > 1.73) return // il cranio si stringe andando verso la nuca, l'orecchio no
-  const a = Math.atan2(x, p[2] - .012), t = lana === 'cappellino' || lana === 'tirolese' ? 0 : Math.max(pressione(lana, a, p[1]), pressione(lana, a, p[1] + .014), lana === 'fascia' || lana === 'norvegese' ? S(1.600, 1.614, p[1]) * S(1.73, 1.71, p[1]) : 0); // un dito sotto l'orlo il lobo è ancora tirato in dentro: se no esce attraverso la lana
+  const a = Math.atan2(x, p[2] - .012), t = lana === 'cappellino' || lana === 'tirolese' ? 0 : Math.max(pressione(lana, a, p[1]), pressione(lana, a, p[1] + .014), lana === 'fascia' || lana === 'norvegese' || lana === 'casco' ? S(1.600, 1.614, p[1]) * S(1.73, 1.71, p[1]) : 0); // un dito sotto l'orlo il lobo è ancora tirato in dentro: se no esce attraverso la lana
    if (t) p[0] = Math.sign(p[0]) * (x + (Math.min(x, m - .0015 + (x - m) * .06) - x) * t)
 }
 // Il cranio delle due teste e la prima, su cui sono disegnati i berretti (CRANIO in src/berretti.js), dal centro del berretto: fianco, fronte, nuca, cima.
