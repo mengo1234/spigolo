@@ -27,5 +27,5 @@ for (const [t, s, c] of [['bambino', 9576, false], ['bambino', 9576, true], ['ba
 // Il cappello che non arriva: prima si aspetta col viso cucito, poi capelli non schiacciati; quando arriva torna tutto com'era.
 { const { tardaCappello, TARDI } = await import('../src/persone.js'), p = { cose: [{ lato: 'T', tipo: 'berretto3', h: { visto: true, v: { tarda: true } } }] }; tardaCappello(p, 1); const subito = p.tarda; for (let i = 0; i < 400; i++) tardaCappello(p, 1 / 30); const dopo = p.tarda; p.cose[0].h.v.tarda = false; tardaCappello(p, 1 / 30)
   dice(subito > 0 && subito <= TARDI && dopo > TARDI && p.tarda === 0, `cappello in ritardo: si aspetta ${TARDI} s, poi ci si pettina senza, e quando arriva si rimette`)
-  const { scoperta } = await import('../src/persone-guardaroba.js'), S = Array.from({ length: 60 }, (_, s) => vesti('bambino', s, { cappello: true })).find((s) => s.lana), N = scoperta(S); dice(S.capi.some((c) => c.lana) && !N.capi.some((c) => c.lana) && N.coperta === S, 'senza cappello nessun capo resta schiacciato sotto la lana') }
+  const { scoperta } = await import('../src/persone-guardaroba.js'), S = vesti('bambino', 9576), N = scoperta(S); dice(S.capi.some((c) => c.lana) && !N.capi.some((c) => c.lana) && N.coperta === S, 'senza cappello nessun capo resta schiacciato sotto la lana') }
 process.exit(male)
