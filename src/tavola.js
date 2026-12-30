@@ -1,6 +1,7 @@
 // Lo snowboard: una tavola sola, di fianco, con due lamine (punte e talloni) e due capi uguali.
 // Qui la velocità è un vettore vero: lungo la tavola si scivola, di traverso la neve frena quanto regge la lamina.
 // Da questa sola regola escono la conduzione, la derapata, la foglia morta, la frenata di traverso e la contro-lamina.
+import { leggiTuffo, spostaTuffo } from './tuffo.js'
 import { frenoSu, sullaLastra } from './lastra.js'
 import { controllo, presaRimasta } from './controllo.js'
 import { sulleGobbe } from './gobbe-fisica.js'
@@ -34,6 +35,7 @@ export function passoTavola(d, m, dt) {
   if (d.trattieni) { d.trattieni = false; d.v = 0; d.spigolo *= 0.9; d.corsa = undefined; return }
   if (d.caduta && d.corsa !== undefined) { d.caduta.direzione ??= d.corsa; d.corsa = undefined }
   if (equilibrio(d, null, dt)) { d.trav = 0; d.derapata = 0; d.spinge = d.piedeFuori = 0; return d.scivola(dt) }
+  const tuffo = leggiTuffo(d, m, dt); if (tuffo) d.corsa = d.moto = undefined // giù da un precipizio: src/tuffo.js
   const C = d.carattere ?? NEUTRO, M = d.mondo, piega = m ? (m.piegaS != null ? (m.piegaS + m.piegaD) / 2 : 45) : 45, detta = d.corsa ?? d.rotta, prima = d.moto !== undefined && Math.abs(giro(d.moto - detta)) < 0.03 ? d.moto : detta, aria0 = d.aria
   d.pieg = piega
   let corsa = prima, th = d.rotta, vx = Math.sin(corsa) * d.v, vz = -Math.cos(corsa) * d.v
@@ -59,7 +61,7 @@ export function passoTavola(d, m, dt) {
 
   // ── la tavola gira: la sciancratura in conduzione, le spalle quando la butti di traverso
   if (d.aria) { // in volo gira chi si avvita; negli ultimi istanti la tavola cerca da sola il verso di marcia
-    const x = d.trick && !d.trick.libera ? 0 : limita(m?.avvita ?? 0, -1, 1), alto = d.y - d.terreno(d.x, d.s), tocca = (d.vy + Math.sqrt(Math.max(0, d.vy * d.vy + 19.6 * Math.max(0, alto)))) / g
+    const x = tuffo || d.trick && !d.trick.libera ? 0 : limita(m?.avvita ?? 0, -1, 1), alto = d.y - d.terreno(d.x, d.s), tocca = (d.vy + Math.sqrt(Math.max(0, d.vy * d.vy + 19.6 * Math.max(0, alto)))) / g
     d.gira = (d.gira ?? 0) + (x * 4.6 * C.gira * liscio(0.12, 0.35, d.aria) - (d.gira ?? 0)) * (1 - Math.exp(-dt * 9)); th += d.gira * dt
     if (tocca < 0.3 && Math.abs(x) < 0.3) { let q = giro(corsa - th); if (Math.abs(q) > DI_LATO) q = giro(q + Math.PI); if (Math.abs(q) < 1.05) th += q * (1 - Math.exp(-dt * 11)) }
   } else {
@@ -121,14 +123,14 @@ export function passoTavola(d, m, dt) {
   if (v > 0.35 && !d.aria && Math.cos(corsa - th) < -0.12) { th += Math.PI; d.fakie = !d.fakie; d.spigolo = -d.spigolo; vn = -vn; d.eventi.push({ tipo: 'switch', fakie: d.fakie }) }
   th = giro(th); const beta = giro(th - corsa), larga = Math.abs(beta)
 
-  const x0 = d.x, z0 = d.z; d.x += Math.sin(corsa) * v * dt; d.z -= Math.cos(corsa) * v * dt; d.v = v; d.rotta = th; d.moto = corsa // la direzione vera, anche quando la differenza è troppo piccola per mostrarla
+  const x0 = d.x, z0 = d.z; d.x += Math.sin(corsa) * v * dt; d.z -= Math.cos(corsa) * v * dt; if (tuffo) { const q = spostaTuffo(d, dt); d.x += q[0]; d.z += q[1] } d.v = v; d.rotta = th; d.moto = corsa // la direzione vera, anche quando la differenza è troppo piccola per mostrarla
   if (v < 0.6 && tr > 0.5 && G > 0.04) corsa += limita(giro(massima - corsa), -dt * 2.6, dt * 2.6) // fermo di traverso si guarda a valle, e la camera con te
   d.corsa = Math.abs(giro(th - corsa)) > 0.02 && !(v < 0.2 && tr < 0.05) ? corsa : undefined
   d.sbando = d.aria ? 0 : limita(Math.abs(vn) / 4, 0, 1); d.spazza = 0
   d.derapata = d.aria ? 0 : Math.sign(beta) * liscio(0.3, 1.25, Math.min(larga, Math.PI - larga)) // per spruzzi, suono e camera
   d.giro += (giro(corsa - prima) / dt - d.giro) * Math.min(1, dt * 14)
   if (sullaLastra(d, piega, dt, { gx, gz, giu, piano })) return // src/lastra.js: il ghiaccio
-  const u = M.urti ? M.urti.sciatore(d, x0, z0) : !d.aria && M.urto(d.x, d.z)
+  const u = M.urti ? M.urti.sciatore(d, x0, z0, dt) : !d.aria && M.urto(d.x, d.z)
   if (u) {
     const dx = d.x - u[0], dz = d.z - u[1], L = Math.hypot(dx, dz) || 1, R = L < 3 ? 1.9 : 7.7
     d.x = u[0] + dx / L * R; d.z = u[1] + dz / L * R; d.rotta += (Math.sign(giro(massima - th)) || 1) * 0.5; d.corsa = undefined

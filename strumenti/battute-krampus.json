@@ -472,7 +472,6 @@
 {"chi": "bomba", "chiave": "bomba/E la spinta che cos’era?", "testo": "E la spinta che cos’era?", "lingua": "it", "umore": "seccato", "forza": "normale", "dove": "krampus sfida di Burga"},
 {"chi": "burga", "chiave": "burga/L’accento. Lì ci voleva un accento. Torna domani, che ne proviamo uno più piano.", "testo": "L’accento. Lì ci voleva un accento. Torna domani, che ne proviamo uno più piano.", "lingua": "it", "umore": "sornione", "forza": "normale", "dove": "krampus sfida di Burga"},
 {"chi": "burga", "chiave": "burga/Il tamburo sono io. Me l’hanno detto in tanti, ma nessuno così a tempo. Vieni, che ti suono un valzer.", "testo": "Il tamburo sono io. Me l’hanno detto in tanti, ma nessuno così a tempo. Vieni, che ti suono un valzer.", "lingua": "it", "umore": "sornione", "forza": "normale", "dove": "krampus sfida di Burga"},
-{"chi": "vigil", "chiave": "vigil/Mi guardi perché mi hai riconosciuto. Settantotto, la Coppa del Secchio. Primo al traguardo, con la febbre e uno sci solo.", "testo": "Mi guardi perché mi hai riconosciuto. Settantotto, la Coppa del Secchio. Primo al traguardo, con la febbre e uno sci solo.", "lingua": "it", "umore": "felice", "forza": "normale", "dove": "krampus sfida di Vigil"},
 {"chi": "bomba", "chiave": "bomba/E l’altro sci?", "testo": "E l’altro sci?", "lingua": "it", "umore": "stupito", "forza": "normale", "dove": "krampus sfida di Vigil"},
 {"chi": "vigil", "chiave": "vigil/È arrivato secondo.", "testo": "È arrivato secondo.", "lingua": "it", "umore": "serio", "forza": "normale", "dove": "krampus sfida di Vigil"},
 {"chi": "vigil", "chiave": "vigil/Siediti, che te la racconto. Ci vogliono tre quarti d’ora. A farla ci ho messo meno.", "testo": "Siediti, che te la racconto. Ci vogliono tre quarti d’ora. A farla ci ho messo meno.", "lingua": "it", "umore": "sornione", "forza": "normale", "dove": "krampus sfida di Vigil"},
@@ -1105,5 +1104,7 @@
 {"chi": "hias", "chiave": "hias/E la freccia?", "testo": "E la freccia?", "lingua": "it", "umore": "stupito", "forza": "normale", "dove": "krampus fra loro: lavora"},
 {"chi": "hois", "chiave": "hois/E la freccia?", "testo": "E la freccia?", "lingua": "it", "umore": "stupito", "forza": "normale", "dove": "krampus fra loro: lavora"},
 {"chi": "burga", "chiave": "burga/E la freccia?", "testo": "E la freccia?", "lingua": "it", "umore": "stupito", "forza": "normale", "dove": "krampus fra loro: lavora"},
-{"chi": "vigil", "chiave": "vigil/E la freccia?", "testo": "E la freccia?", "lingua": "it", "umore": "stupito", "forza": "normale", "dove": "krampus fra loro: lavora"}
+{"chi": "vigil", "chiave": "vigil/E la freccia?", "testo": "E la freccia?", "lingua": "it", "umore": "stupito", "forza": "normale", "dove": "krampus fra loro: lavora"},
+{"chi": "vigil", "chiave": "vigil/Mi guardi perché mi hai riconosciuto.", "testo": "Mi guardi perché mi hai riconosciuto.", "lingua": "it", "umore": "felice", "forza": "normale", "dove": "krampus sfida di Vigil"},
+{"chi": "vigil", "chiave": "vigil/Nel settantotto ho vinto la Coppa del Secchio. Con la febbre e uno sci solo.", "testo": "Nel settantotto ho vinto la Coppa del Secchio. Con la febbre e uno sci solo.", "lingua": "it", "umore": "felice", "forza": "normale", "dove": "krampus sfida di Vigil"}
 ]

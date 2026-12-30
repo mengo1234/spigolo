@@ -33,7 +33,7 @@ function risposta({ data: d }) {
 /** Il villaggio dei Krampus ha un lavoratore suo, che dopo si congeda: prepara anche le copie leggere, e le case non devono aspettarlo. */
 const diKrampus = []
 const aParte = () => { // due insieme dove i processori bastano: un villaggio intero è mezzo minuto di conti
-  const n = (navigator.hardwareConcurrency ?? 4) > 6 ? 2 : 1; if (diKrampus.length < n) { const w = new Worker(new URL('./krampus.worker.js', import.meta.url), { type: 'module' }); w.onmessage = risposta; w.onerror = (e) => { console.warn('[krampus]', e.message); for (const f of [...attese.values()]) f(null) }; diKrampus.push(w); return w }
+  const n = ((k) => (k > 12 ? 3 : k > 6 ? 2 : 1))(navigator.hardwareConcurrency ?? 4); if (diKrampus.length < n) { const w = new Worker(new URL('./krampus.worker.js', import.meta.url), { type: 'module' }); w.onmessage = risposta; w.onerror = (e) => { console.warn('[krampus]', e.message); for (const f of [...attese.values()]) f(null) }; diKrampus.push(w); return w }
   diKrampus.push(diKrampus.shift()); return diKrampus.at(-1) }
 export const congeda = () => { for (const w of diKrampus) w.terminate(); diKrampus.length = 0 }
 function chiama() {
@@ -72,6 +72,8 @@ function sciolta(v) {
   const g = new THREE.BufferGeometry(), B = new THREE.InterleavedBuffer(v, 13)
   for (const [n, q, da] of [['position', 3, 0], ['normal', 3, 3], ['uv', 2, 6], ['color', 4, 8], ['strato', 1, 12]]) g.setAttribute(n, new THREE.InterleavedBufferAttribute(B, q, da)); return g
 }
+/** Il materiale di un tipo di pezzo finito e cosa fare prima di disegnarlo: per il villaggio dei Krampus visto da lontano (krampus-lontano.js). */
+export const vestito = (tipo) => [inverno(materiale(tipo), true), tipo === 'muratura' ? passa : null]
 function maglia(m, g, ao) {
   const mat = materiale(m.tipo), o = new THREE.Mesh(g, inverno(mat, ao)); o.castShadow = m.ombra; o.receiveShadow = true; o.userData.gruppo = m.g; o.userData.tipo = m.tipo; if (m.tipo === 'muratura') o.onBeforeRender = passa; if (m.tipo === 'vetro') { o.onBeforeRender = specchia; o.userData.vetro = true } return o
 }

@@ -4,7 +4,7 @@ import * as THREE from 'three'
 import { mergeVertices, SASSO } from './edile.js'
 import { pezzo, tornio, velo, nuvole, rumore, duefacce, scolpisci, fondiForme, F, caso } from './scultura.js'
 import { fusto, vena } from './legno-tondo.js'
-import { segno, dipingi } from './vissuto.js'
+import { segno, dipingi } from './krampus-vissuto.js'
 
 export const PI = Math.PI
 export { caso, pezzo, tornio, velo, nuvole, rumore }

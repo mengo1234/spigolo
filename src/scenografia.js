@@ -4,6 +4,7 @@ import * as THREE from 'three'
 import { arco, fondi, metti, scatola, stampa, tinto, tubo } from './oggetti.js'
 import { cosa, MATCOSE } from './attori.js'
 import { folla, materialeGente } from './folla.js'
+import { platea } from './gente-impianti.js'
 import { Nevischio } from './nevischio.js'
 import { Slavina } from './slavina.js'
 import { Notturna } from './notturna.js'
@@ -94,13 +95,14 @@ export class Scenografia {
   /** La gente della festa: tre facce, molte persone, una maglia sola per faccia. */
   balla(lista, G, muovi = true) {
     if (!this.F) { this.attesa ??= folla().then((F) => { this.F = F }); return null }
-    const B = [0, 1, 3, 5].map((v, k, a) => { const chi = lista.filter((_, i) => i % a.length === k); if (!chi.length) return null; const o = new THREE.InstancedMesh(this.F.festaiolo(v, 1), materialeGente, chi.length); o.frustumCulled = false; o.castShadow = true; o.receiveShadow = true; G.add(o); return { o, chi } }).filter(Boolean), falso = new THREE.Mesh(); falso.geometry = B[0].o.geometry; falso.updateMorphTargets(); return { B, falso, muovi }
+    const B = [0, 1, 3, 5].map((v, k, a) => { const chi = lista.filter((_, i) => i % a.length === k); if (!chi.length) return null; const o = new THREE.InstancedMesh(this.F.festaiolo(v, 1), materialeGente, chi.length); o.frustumCulled = false; o.castShadow = true; o.receiveShadow = true; G.add(o); return { o, chi } }).filter(Boolean), falso = new THREE.Mesh(); falso.geometry = B[0].o.geometry; falso.updateMorphTargets(); return { B, falso, muovi, segue: platea(G, lista) }
   }
   pubblico(c) { const L = []; for (let i = 0; i < 26; i++) { const l = (i % 2 ? 1 : -1) * (c.largo + 1.2 + (i % 5) * 0.75), s = -((i * 0.83) % 14), x = c.x - c.tz * l + c.tx * s, z = c.z + c.tx * l + c.tz * s; L.push({ x, z, rotta: Math.atan2(c.tz * Math.sign(l), c.tx * Math.sign(l)), n: i, fila: 1 }) } return L }
   anima(D, dt) {
     const b = this.t * 2.2, w = D.falso.morphTargetInfluences
     for (const { o, chi } of D.B) { chi.forEach((p, i) => { w.fill(0); const f = b + p.n * 0.37, a = 0.5 - 0.5 * Math.cos(f * Math.PI), hey = p.fila ? 0.5 + 0.5 * Math.sin(this.t * 3 + p.n) : Math.max(0, Math.sin(f * 0.5 - 1)) ** 3; w[0] = (1 - a) * (1 - hey); w[1] = hey; if (p.colpito) { p.colpito = Math.min(p.colpito + dt * 0.7, 3); const k = Math.min(1, (p.colpito - 1) * 4) * limita((3 - p.colpito) * 1.4, 0, 1); w[0] *= 1 - k; w[1] *= 1 - k; w[9] = k }
-      p.h ??= this.mondo.altezza(p.x, p.z); o.setMorphAt(i, D.falso); o.setMatrixAt(i, M4.compose(P3.set(p.x, p.h + 0.05 * Math.abs(Math.sin(f * Math.PI)), p.z), Q.setFromAxisAngle(SU, Math.PI - p.rotta + 0.4 * Math.sin(f)), S3.setScalar(0.96 + 0.09 * ((p.n * 0.618) % 1)))) }); o.instanceMatrix.needsUpdate = true; o.morphTexture.needsUpdate = true }
+      p.h ??= this.mondo.altezza(p.x, p.z); p.alto = p.h + 0.05 * Math.abs(Math.sin(f * Math.PI)); p.giro = Math.PI - p.rotta + 0.4 * Math.sin(f); p.grande = 0.96 + 0.09 * ((p.n * 0.618) % 1); (p.w ??= new Float32Array(w.length)).set(w)
+      o.setMorphAt(i, D.falso); o.setMatrixAt(i, M4.compose(P3.set(p.x, p.alto, p.z), Q.setFromAxisAngle(SU, p.giro), S3.setScalar(p.nuovo ? 1e-6 : p.grande))) }); o.instanceMatrix.needsUpdate = true; o.morphTexture.needsUpdate = true }
   }
 
   async oggetto(nome) { const o = new THREE.Mesh(cosa(nome), MATCOSE); o.castShadow = true; return o }
@@ -124,7 +126,7 @@ export class Scenografia {
       else if (c.gente) { if (!c.D) c.D = this.balla(c.gente, g); else if (r < 120) this.anima(c.D, dt) }
     }
     if (ballerini.length) { if (this.festaDi !== ballerini[0]) { this.pulisciFesta(); this.festaDi = ballerini[0]; this.gFesta = new THREE.Group(); this.G.add(this.gFesta) } if (!this.D) this.D = this.balla(ballerini, this.gFesta); else this.anima(this.D, dt) } else if (this.festaDi) this.pulisciFesta()
-    for (const [c, g] of this.fatte) if (!vive.has(c) && !H.cose.includes(c)) { this.G.remove(g); if (c.D) for (const { o } of c.D.B) o.dispose(); if (c.fuochi) for (const f of c.fuochi) f.isMesh && f.geometry.dispose(); if (c.filo) { c.filo.geometry.dispose(); c.filo.dispose() } if (c.spia) { c.spia.geometry.dispose(); c.spia.material.dispose() } g.traverse((o) => { if (o.userData.suo) { o.geometry.dispose(); o.material.dispose(); o.dispose?.() } }); for (const m of c.fascio ?? []) m.geometry.dispose(); this.fatte.delete(c) }
+    for (const [c, g] of this.fatte) if (!vive.has(c) && !H.cose.includes(c)) { this.G.remove(g); if (c.D) { c.D.segue.togli(); for (const { o } of c.D.B) o.dispose() } if (c.fuochi) for (const f of c.fuochi) f.isMesh && f.geometry.dispose(); if (c.filo) { c.filo.geometry.dispose(); c.filo.dispose() } if (c.spia) { c.spia.geometry.dispose(); c.spia.material.dispose() } g.traverse((o) => { if (o.userData.suo) { o.geometry.dispose(); o.material.dispose(); o.dispose?.() } }); for (const m of c.fascio ?? []) m.geometry.dispose(); this.fatte.delete(c) }
     this.neve(dt, d); raffica(this, H.aria.bufera, dt, d); this.valanga(H.aria.valanga, dt, d); this.colonne(H, camera, d); this.fumo.passo(dt, d)
   }
   /** Il cavo: quello già posato resta sulla neve, l'ultimo pezzo sale fino alla vita di chi lo tira. Tutto arancio: a strisce era uguale ai paletti e sembrava un'asta. Da lontano si ingrossa quanto basta per non sparire. */
@@ -142,7 +144,7 @@ export class Scenografia {
     const n = c.filo.count = P.length ? c.messi + CODA : 0; for (let i = 0; i < n; i++) { const q = Z[i], k = limita(q.m.distanceTo(e) / 12, 1, 7); c.filo.setMatrixAt(i, M4.compose(q.m, q.g, S3.set(k, q.l, k))) }
     c.filo.instanceMatrix.needsUpdate = true; c.filo.material.emissive.setRGB(0.95 * limita(c.tensione * 1.3, 0, 1) * (0.6 + 0.4 * Math.sin(this.t * 12)), 0, 0) // teso: si accende di rosso e pulsa
   }
-  pulisciFesta() { if (this.D) for (const { o } of this.D.B) o.dispose(); this.D = null; this.festaDi = null; if (this.gFesta) this.G.remove(this.gFesta); this.gFesta = null }
+  pulisciFesta() { if (this.D) { this.D.segue.togli(); for (const { o } of this.D.B) o.dispose() } this.D = null; this.festaDi = null; if (this.gFesta) this.G.remove(this.gFesta); this.gFesta = null }
   muovi(c, dt) { const o = c.o, u = o.userData, fugge = c.fa === 'fugge', su = c.fa === 'bruca' ? 1 : 0; this.posa(o, c.x, c.z, c.rotta, 1); if (fugge) { o.rotation.y = Math.PI - Math.atan2(c.tx, -c.tz); o.position.y += 0.42 * Math.abs(Math.sin(this.t * 7.5)) } u.k += (su - u.k) * Math.min(1, dt * 4); u.collo.rotation.x = 1.5 * u.k + (fugge ? 0.25 : 0) + 0.05 * Math.sin(this.t * (su ? 6 : 1.3)); u.collo.rotation.y = c.fa === 'guarda' ? 0.5 * Math.sin(this.t * 0.7) : 0.1 * Math.sin(this.t * 0.4); u.zampe.forEach((z, i) => { z.rotation.x = fugge ? (i > 1 ? 1 : -1) * 0.8 * Math.sin(this.t * 15) : 0.06 * Math.sin(this.t * 0.8 + i * 2) }) }
 
   /** Una palla di neve da un punto a un altro. */

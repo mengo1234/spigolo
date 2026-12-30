@@ -1,6 +1,8 @@
 // Lo scheletro delle persone: rotazioni rispetto al riposo (assi del mondo: x sinistra, y su, z davanti), cinematica inversa, dita e viso.
 // Niente oggetti creati mentre si gioca: tutto in vettori già pronti.
 import { PIEDE } from './scarpe-gente.js'
+/** L'osso del piede guarda in dentro di tanto rispetto alla scarpa: la suola rotola attorno al suo asse, non a quello del corpo. */
+export const VERSO_OSSO = .28
 import { misura } from './pieghe.js'
 import { molleggia } from './orli.js'
 import { misuraViso, VISO } from './muscoli-viso.js'
@@ -71,7 +73,9 @@ export class Posa {
     this._mondo(i, 36); this._figlio(i, f)
   }
   /** Mano verso un punto (spazio della persona). lato 'L' | 'R'. gomito: direzione. */
-  mano(lato, x, y, z, gx = lato === 'L' ? .5 : -.5, gy = -1, gz = -.45, quanto = 1) { const m = this.M[lato]; z += this._davanti(x, y, z); this._spalla(m, lato === 'L' ? 1 : -1, x, y, z, quanto); this.due(m.braccio, m.avambraccio, m.mano, x, y, z, gx, gy, gz, quanto) }
+  mano(lato, x, y, z, gx = lato === 'L' ? .5 : -.5, gy = -1, gz = -.45, quanto = 1) { const m = this.M[lato]; z += this._davanti(x, y, z); this._spalla(m, lato === 'L' ? 1 : -1, x, y, z, quanto); this._svita(m.braccio); this._svita(m.avambraccio); this.due(m.braccio, m.avambraccio, m.mano, x, y, z, gx, gy, gz, quanto) }
+  /** La superficie davanti del busto all'altezza y, senza seno né pancia: la stessa di _davanti. */
+  davantiA(y) { const a = INDICE.Spine2 * 3; ruota(T, 44, this.R, INDICE.Spine2 * 4, 0, 0, 1); return this.P[a + 2] + (T[46] < .5 ? 0 : T[45] / T[46] * (y - this.P[a + 1]) * -1) + .230 }
   /** Quanto portare avanti una mano che finirebbe dentro il petto o la pancia di chi la muove: le azioni sono scritte per un busto solo, le corporature sono tante. */
   _davanti(x, y, z) {
     const f = this.forma; if (f.nudo && !f.donna) return 0; const i = INDICE.Spine2, a = i * 3, dy = y - this.P[a + 1]; if (dy > .10 || dy < -.42) return 0; ruota(T, 44, this.R, i * 4, 0, 0, 1); if (T[46] < .5) return 0
@@ -93,9 +97,13 @@ export class Posa {
   }
   /** Rotazione di un osso nello spazio della persona, a cose fatte (dopo mano o palmo). */
   orienta(i, x, y, z, w) { T[40] = x; T[41] = y; T[42] = z; T[43] = w; this._mondo(i, 40) }
+  /** La gamba riparte ogni volta dal riposo. Se riparte dal quadro prima, camminando la coscia si avvita di qualche decimo di grado a passo e dopo due minuti è girata del tutto: le righe del fianco finiscono davanti (prove/gambe-dritte.mjs). */
+  _dritta(i) { const q = this.q; i *= 4; q[i] = q[i + 1] = q[i + 2] = 0; q[i + 3] = 1 }
+  /** Il braccio invece torna verso il riposo un poco a quadro: in due minuti si avvitava di 120 gradi, e ripartendo da zero ogni volta la manica girava di scatto quando la mano sale dalla parte opposta (prove/braccia-dritte.mjs). */
+  _svita(i) { const q = this.q; i *= 4; const w = q[i + 3] < 0 ? -1 : 1, x = q[i] * .95, y = q[i + 1] * .95, z = q[i + 2] * .95, v = q[i + 3] * .95 + .05 * w, l = 1 / (Math.sqrt(x * x + y * y + z * z + v * v) || 1); q[i] = x * l; q[i + 1] = y * l; q[i + 2] = z * l; q[i + 3] = v * l }
   /** Piede: caviglia sul punto (altezza della suola), punta girata di `verso` gradi, suola inclinata di `punta` gradi (+ = in punta). */
   piede(lato, x, y, z, verso = 0, punta = 0, gx = 0, gz = 1, quanto = 1, gy = .15) {
-    const m = this.M[lato], s = lato === 'L' ? 1 : -1, a = verso * Math.PI / 180, b = punta * Math.PI / 180, h = this.L.caviglia; this.morbida = true; this.due(m.coscia, m.stinco, m.piede, x + Math.sin(a) * h * Math.sin(b) , y + h * Math.cos(b), z - Math.cos(a) * h * Math.sin(b) * -1, gx + Math.sin(a) * .8, gy, gz, quanto); this.morbida = false; qAsse(T, 8, 0, 1, 0, a - s * .28); qAsse(T, 12, 1, 0, 0, b); qPer(T, 40, T, 8, T, 12); this._mondo(m.piede, 40)
+    const m = this.M[lato], s = lato === 'L' ? 1 : -1, a = verso * Math.PI / 180, b = punta * Math.PI / 180, h = this.L.caviglia; this._dritta(m.coscia); this._dritta(m.stinco); this.morbida = true; this.due(m.coscia, m.stinco, m.piede, x + Math.sin(a - s * VERSO_OSSO) * h * Math.sin(b), y + h * Math.cos(b), z + Math.cos(a - s * VERSO_OSSO) * h * Math.sin(b), gx + Math.sin(a) * .8, gy, gz, quanto); this.morbida = false; qAsse(T, 8, 0, 1, 0, a - s * VERSO_OSSO); qAsse(T, 12, 1, 0, 0, b); qPer(T, 40, T, 8, T, 12); this._mondo(m.piede, 40)
     qAsse(this.q, m.punta * 4, Math.cos(PIEDE.gira), 0, -s * Math.sin(PIEDE.gira), -Math.min(.62, Math.max(0, b) * .85)) // spingendo, le dita restano a terra: la scarpa morbida si piega
   }
   /** Dita: chiusura 0 (tese) .. 1 (pugno); largo = il diametro di quello che tengono, così la presa non lo attraversa. */

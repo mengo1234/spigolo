@@ -1,6 +1,6 @@
 // I pezzi del villaggio dei Krampus pronti da costruire: gira nel lavoratore degli edifici (officina-case.js), quindi niente pagina e niente scena.
 import { Cantiere, materiali } from './edile.js'
-import { vissuto } from './vissuto.js'
+import { vissuto } from './krampus-vissuto.js'
 import { tinte } from './krampus-cose.js'
 import * as CASE from './krampus-capanne.js'
 import * as PARK from './krampus-park.js'
