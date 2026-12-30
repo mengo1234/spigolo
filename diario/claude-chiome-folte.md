@@ -37,3 +37,11 @@ Fabio ha dato 5 alle donne cucite: parrucche. Rifatte da vicino con la tecnica d
 - Raccolti morbidi: `raccolta(…, morbido = 1)` ha la riga di lato, i capelli scendono sulle tempie e poi vanno dietro. Scartato: solo più volume senza riga, restava una testa tirata.
 - Col collo delle donne più corto (`8e375fa4`), unito per prova: trecce e lunghi stanno al loro posto e `caduta-chioma` è verde. Le punte dei lunghi arrivano a toccare la spalla.
 - `prove/chioma-lunga.mjs` è rossa da prima: chiama `cuci` senza la forma del corpo.
+
+## Primo gruppo, tirati rifatti, casco delle donne
+- **Primo gruppo** (`a94e8860`, ramo `claude/spigolo-chiome-primo`): ricci, uomini e ragazzi, casco uomo, barbe, coda attaccata alle bambine. Le donne grandi hanno i tagli di main; circa l'1% di vertici cambia per gli aiuti comuni che gente-nuova aveva già toccato. Le bambine si riconoscono da `prima: 2`.
+- **Tirati**: la linea dei capelli legati è `BASSA` in `capelli.js` (circa 12 mm più giù, tempie tonde) e la usano tutti con `lineaDi(nome)`. Il bordo sono 15.000 radici di capelli fini a cavallo della linea. Una ciocca libera sola, da una parte. Davanti all'orecchio la basetta la fa solo la peluria di `filamenti.js`: i fili di `orecchio.js` lì si staccavano a trattini.
+- **Casco delle donne**: `nelColletto()` in `filamenti.js` stringe al collo i capelli sciolti e li ferma dentro il colletto. In pista metà delle donne coi capelli lunghi ha la coda fuori (`chiomaPista`).
+- **Donne da vicino** (`chioma-donna.js`, non ancora nel gioco): tolte le due gobbe ai lati della riga; bordo di capelli fini uno per uno.
+- **Foglio**: `prove/fogli/chiome-donne-sei-tagli.jpg`, sei tagli da vicino e tre cuciti, sul PC. La pagina di prova ha bisogno della nebbia (densità zero): senza, lo shader del viso non compila e le teste spariscono.
+- **Ancora da sistemare**: solco sulla riga di caschetto e ricci; coda delle bambine a denti sulla fronte; buchi sopra l'orecchio e trecce troppo aperte nelle bambine.
