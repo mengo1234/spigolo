@@ -146,13 +146,13 @@ function orpelliDi(p) {
 }
 /** Una cosa che copriva i capelli e adesso non è più in testa. */
 const COPRE = /^(casco|berretto|colbacco|tirolese|corna|fascia)/, copreVia = (q) => q.via && q.lato === 'T' && COPRE.test(q.tipo)
-/** Il cappello è addosso ma la scheda non lo sa ancora disegnare, e sotto i capelli sono già schiacciati. Per TARDI secondi resta il viso cucito; poi ci si pettina senza (senza = 1) e il cappello resta giù.
- *  Quando si può disegnare prima si ricuce la testa (senza = 2) e solo dopo il cappello compare: tutti e due insieme i capelli gonfi lo bucano. arriva: si può disegnare? cuce: la testa si sta ancora ricucendo? Torna true finché va pettinato senza. */
 /** Il corpo di p si disegna in questo quadro? Quello del suo livello, o quello da cui sta passando. Visibile non basta: la scheda può non averlo pronto. */
 export function corpoSiDisegna(p, chiede = siDisegna) {
   for (const l of p.mix < 1 ? [p.liv, p.prima] : [p.liv]) { const o = l < 2 ? p.maglie[l] : p.gruppo.maglia[l]; if (o && (l > 1 || o.visible) && chiede(o)) return true } // i corpi comuni (2 e 3) li accende il gruppo più tardi nello stesso quadro
   return false
 }
+/** Il cappello è addosso ma la scheda non lo sa ancora disegnare, e sotto i capelli sono già schiacciati. Per TARDI secondi resta il viso cucito; poi ci si pettina senza (senza = 1) e il cappello resta giù.
+ *  Quando si può disegnare prima si ricuce la testa (senza = 2) e solo dopo il cappello compare: tutti e due insieme i capelli gonfi lo bucano. arriva: si può disegnare? cuce: la testa si sta ancora ricucendo? Torna true finché va pettinato senza. */
 export const TARDI = 8; export function cappelloTardi(p, dt, arriva, cuce) {
   const T = p.cose.filter((q) => q.lato === 'T' && !q.via && COPRE.test(q.tipo))
   if (!p.senza) { p.tarda = T.some((q) => q.h?.visto && q.h.v.tarda) ? (p.tarda ?? 0) + dt : 0; if (p.tarda > TARDI) p.senza = 1 }
