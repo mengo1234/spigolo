@@ -165,7 +165,7 @@ export const pezzo = (G, g, m, ombra = true) => { const o = new THREE.Mesh(g, m)
 // ───────── I quattro copricapi. d: dettaglio (0 da vicino, 3 per chi sta in mezzo alla folla); q = quanti peli
 export const COPRICAPI = {
   /** Oro sbalzato e brunito nei solchi, filo ritorto sugli orli, trifogli, pietre a castone, perle; sotto velluto arricciato e bordo d'ermellino. */
-  corona(G, d) {
+  *corona(G, d) {
     const f = F(), n = 8, S0 = 1.13, OB = 1.0, q = [1, 0.45, 0.2, 0.08][d]
     const alto = (t) => { const k = Math.abs(((t % 1) + 1) % 1 - 0.5) * 2; return 0.0265 + 0.034 * (1 - k) ** 1.9 + 0.006 * Math.exp(-(((1 - k) / 0.16) ** 2)) + 0.003 * Math.sin(k * PI) }
     const punto = (a, y, e) => { const p = f.punto(a, S0, 0), am = 1 + 0.0009 * Math.sin(a * 11 + y * 300) + 0.0007 * Math.sin(a * 23 - y * 210), k = am + (e + 0.0065 + y * 0.10 + y * y * 1.9) / 0.125; return [p[0] * k, p[1] + y - 0.002, p[2] * k] }
@@ -179,30 +179,30 @@ export const COPRICAPI = {
       ricci(1); ricci(-1)
       for (const s of [-1, 1]) for (let i = 0; i < 4; i++) { const y = 0.029 + i * 0.0062, w = 0.112 - i * 0.026; sbalzo(x, 24 - i * 3, () => { x.moveTo(W / 2, my(y - 0.004)); x.quadraticCurveTo(W / 2 + s * w * W * 0.6, my(y - 0.003), W / 2 + s * w * W, my(y + 0.0035)) }) } sbalzo(x, 16, () => { x.moveTo(W / 2, my(0.026)); x.lineTo(W / 2, my(0.056)) }) // la foglia sulla punta
     }, { fondo: [74, 38, 9], cima: [255, 205, 112], ruvido: [0.62, 0.17] }); return new THREE.MeshPhysicalMaterial({ ...t, metalness: 1, roughness: 1, bumpScale: 5.5, envMapIntensity: 2.6, side: THREE.DoubleSide }) })
-    const liscio = uno('oroLiscio', () => new THREE.MeshPhysicalMaterial({ color: '#f0b95a', metalness: 1, roughness: 0.2, envMapIntensity: 2.6 }))
+    yield; const liscio = uno('oroLiscio', () => new THREE.MeshPhysicalMaterial({ color: '#f0b95a', metalness: 1, roughness: 0.2, envMapIntensity: 2.6 }))
     const O = new Pelle(), nu = [768, 384, 160, 96][d], L = new Pelle(), dov = (u) => (u - 0.5) * PI2, val = (u) => u * n
     O.stendi(nu, 14, (u, v) => { const y = (1 - v) * alto(val(u)); return punto(dov(u), y, 0.0011) }, (u, v) => [-val(u), 0.008 + 0.984 * (1 - v) * alto(val(u)) / 0.066], null, { giro: true })
-    L.stendi(nu, 6, (u, v) => punto(dov(u), (1 - v) * alto(val(u)), -0.0011), undefined, null, { giro: true, rovescia: true })
-    const orlo = (y, r, giri) => L.stendi(nu, 8, (u, v) => { const g = v * PI2, a = dov(u), rr = r * (1 + 0.16 * Math.sin(u * giri * PI2 + g * 2)), h = y === null ? alto(val(u)) : y, p = punto(a, h + Math.sin(g) * rr, Math.cos(g) * rr * 1.25); return p }, undefined, null, { giro: true, rovescia: false }); orlo(null, 0.0014, 300)
-    const pietre = { '#c4001c': new Pelle(), '#00713f': new Pelle(), '#0d2fb8': new Pelle() }, perle = new Pelle(), su = (a, y, e) => { const p = V(...punto(a, y, e)), n1 = V(Math.sin(a), 0.18, -Math.cos(a)).normalize(), x1 = V(0, 1, 0).cross(n1).normalize(); return new THREE.Matrix4().makeBasis(x1, V().crossVectors(n1, x1), n1).setPosition(p) }
+    yield; L.stendi(nu, 6, (u, v) => punto(dov(u), (1 - v) * alto(val(u)), -0.0011), undefined, null, { giro: true, rovescia: true })
+    yield; const orlo = (y, r, giri) => L.stendi(nu, 8, (u, v) => { const g = v * PI2, a = dov(u), rr = r * (1 + 0.16 * Math.sin(u * giri * PI2 + g * 2)), h = y === null ? alto(val(u)) : y, p = punto(a, h + Math.sin(g) * rr, Math.cos(g) * rr * 1.25); return p }, undefined, null, { giro: true, rovescia: false }); orlo(null, 0.0014, 300)
+    yield; const pietre = { '#c4001c': new Pelle(), '#00713f': new Pelle(), '#0d2fb8': new Pelle() }, perle = new Pelle(), su = (a, y, e) => { const p = V(...punto(a, y, e)), n1 = V(Math.sin(a), 0.18, -Math.cos(a)).normalize(), x1 = V(0, 1, 0).cross(n1).normalize(); return new THREE.Matrix4().makeBasis(x1, V().crossVectors(n1, x1), n1).setPosition(p) }
     for (let i = 0; i < n; i++) {
-      const a = dov((i + 0.5) / n), b = dov(i / n), cima = alto(0.5) + 0.0035, c = Object.keys(pietre)[i % 3]
+      yield; const a = dov((i + 0.5) / n), b = dov(i / n), cima = alto(0.5) + 0.0035, c = Object.keys(pietre)[i % 3]
       L.in(su(a, 0.0146, 0.0012), () => { L.stendi(28, 6, (u, v) => { const g = u * PI2, P = [[0.0098, 0], [0.0098, 0.0016], [0.0084, 0.0034], [0.0074, 0.0036], [0.0070, 0.0026], [0.0068, 0.001], [0.0068, 0]][Math.round(v * 6)]; return [Math.cos(g) * P[0], Math.sin(g) * P[0] * 1.12, P[1]] }, undefined, null, { giro: true }); for (let k = 0; k < 12; k++) { const g = k / 12 * PI2; L.palla([Math.cos(g) * 0.0104, Math.sin(g) * 0.0116, 0.0011], 0.00125, 8) } for (const g of [0.785, 2.356, 3.927, 5.498]) L.palla([Math.cos(g) * 0.0070, Math.sin(g) * 0.0079, 0.0038], [0.0011, 0.0011, 0.0009], 8) })
       taglio(pietre[c], su(a, 0.0146, 0.0012), 0.0069, 1.12)
       L.in(su(a, cima, -0.0001), () => { for (const [x, y, r] of [[0, 0.0068, 0.0052], [-0.0062, 0.0008, 0.0046], [0.0062, 0.0008, 0.0046]]) L.palla([x, y, 0], [r, r * 1.08, 0.0027], 16); L.palla([0, 0.0018, 0.0014], [0.0032, 0.0032, 0.0022], 12); L.palla([0, 0.0136, 0], 0.0017, 10) })
       taglio(pietre[Object.keys(pietre)[(i + 1) % 3]], su(a, cima + 0.0021, 0.0032), 0.0023, 1)
       const p = punto(b, alto(0) + 0.0042, 0); perle.palla(p, [0.0041, 0.0043, 0.0041], 18); L.in(new THREE.Matrix4().setPosition(...punto(b, alto(0) + 0.0008, 0)), () => L.stendi(14, 3, (u, v) => { const P = [[0.0012, 0.0002], [0.0026, 0.0006], [0.0036, 0.0022], [0.0033, 0.0026]][Math.round(v * 3)]; return [Math.cos(u * PI2) * P[0], P[1], Math.sin(u * PI2) * P[0]] }, undefined, null, { giro: true, rovescia: true })) }
-    pezzo(G, O.forma(), T); pezzo(G, L.forma(), liscio); for (const c in pietre) pezzo(G, pietre[c].forma(), gemma(c), false)
-    pezzo(G, perle.forma(), uno('perla', () => new THREE.MeshPhysicalMaterial({ color: '#efe4d6', roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.12, iridescence: 0.35, iridescenceIOR: 1.5, sheen: 0.4, sheenColor: new THREE.Color('#ffd9e6') })))
-    const vel = new Pelle(); vel.stendi([256, 128, 64, 40][d], 40, (u, v) => { const a = dov(u), s = Math.max(0.004, v * (S0 - 0.01)), pie = Math.abs(Math.sin(a * 13 + 0.6 * Math.sin(a * 5))) ** 0.7 * sfuma(0.06, 0.45, s), gon = 0.004 + 0.019 * Math.sin(Math.min(1, s / S0) * PI) ** 0.8 - 0.003 * sfuma(0.2, 0, s); return f.punto(a, s, gon * (0.82 + 0.18 * pie) + 0.0016 * Math.sin(a * 29 + s * 9) * sfuma(0.2, 0.6, s) * sfuma(S0, 0.8, s)) }, undefined, null, { giro: true })
-    pezzo(G, vel.forma(), uno('velluto', () => new THREE.MeshPhysicalMaterial({ color: '#3d0512', roughness: 0.92, sheen: 1, sheenRoughness: 0.28, sheenColor: new THREE.Color('#ff3a62') })))
+    yield; pezzo(G, O.forma(), T); pezzo(G, L.forma(), liscio); for (const c in pietre) pezzo(G, pietre[c].forma(), gemma(c), false)
+    yield; pezzo(G, perle.forma(), uno('perla', () => new THREE.MeshPhysicalMaterial({ color: '#efe4d6', roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.12, iridescence: 0.35, iridescenceIOR: 1.5, sheen: 0.4, sheenColor: new THREE.Color('#ffd9e6') })))
+    yield; const vel = new Pelle(); vel.stendi([256, 128, 64, 40][d], 40, (u, v) => { const a = dov(u), s = Math.max(0.004, v * (S0 - 0.01)), pie = Math.abs(Math.sin(a * 13 + 0.6 * Math.sin(a * 5))) ** 0.7 * sfuma(0.06, 0.45, s), gon = 0.004 + 0.019 * Math.sin(Math.min(1, s / S0) * PI) ** 0.8 - 0.003 * sfuma(0.2, 0, s); return f.punto(a, s, gon * (0.82 + 0.18 * pie) + 0.0016 * Math.sin(a * 29 + s * 9) * sfuma(0.2, 0.6, s) * sfuma(S0, 0.8, s)) }, undefined, null, { giro: true })
+    yield; pezzo(G, vel.forma(), uno('velluto', () => new THREE.MeshPhysicalMaterial({ color: '#3d0512', roughness: 0.92, sheen: 1, sheenRoughness: 0.28, sheenColor: new THREE.Color('#ff3a62') })))
     // ermellino: un cordone di pelo fitto, con le codine nere
     const peli = [], N = Math.round(15000 * q), bianco = [lin('#fffaf0'), lin('#f4ecdf'), lin('#e9dfcf')], nero = lin('#15110f'); for (let i = 0; i < N; i++) { const a = caso(i, 11) * PI2, g = -1.9 + 3.7 * caso(i, 12), r = 0.0068, cod = Math.abs((((a * 17 / PI2) % 1) + 1) % 1 - 0.5) < 0.05 && Math.abs(g - 0.05 - 0.55 * (Math.floor(a * 17 / PI2) % 2)) < 0.42, e = 0.0095 + Math.cos(g) * r, y = -0.0032 + Math.sin(g) * r, p = punto(a, y, e - 0.0065), D = [Math.sin(a) * Math.cos(g) + (caso(i, 13) - 0.5) * 0.7, Math.sin(g) + (caso(i, 14) - 0.5) * 0.7, -Math.cos(a) * Math.cos(g) + (caso(i, 15) - 0.5) * 0.7]; peli.push({ p, d: D, l: (cod ? 0.0105 : 0.0068) * (0.7 + 0.6 * caso(i, 16)), w: 0.00085 / Math.sqrt(q), c: cod ? nero : bianco[i % 3], giu: [0, -0.0022, 0] }) }
-    const sotto = new Pelle(); sotto.stendi(96, 12, (u, v) => { const g = v * PI2; return punto(dov(u), -0.0032 + Math.sin(g) * 0.0074, 0.003 + Math.cos(g) * 0.0074) }, undefined, () => [0.72, 0.66, 0.58], { giro: true }); pezzo(G, sotto.forma(), fibra()); pezzo(G, pelo(peli), fibra())
+    yield; const sotto = new Pelle(); sotto.stendi(96, 12, (u, v) => { const g = v * PI2; return punto(dov(u), -0.0032 + Math.sin(g) * 0.0074, 0.003 + Math.cos(g) * 0.0074) }, undefined, () => [0.72, 0.66, 0.58], { giro: true }); pezzo(G, sotto.forma(), fibra()); pezzo(G, yield* peloPiano(peli), fibra())
   },
 
   /** Berretto di lana grossa: punti a V uno per uno, coste sul risvolto, peluria in controluce e pompon a fili. */
-  pompon(G, d) {
+  *pompon(G, d) {
     const f = F(), giu = 1.19, q = [1, 0.4, 0.15, 0.05][d], ROSSO = [186, 22, 24], ECRU = [246, 238, 222]
     const lana = (nome, tinta) => uno(nome, () => {
       const color = new THREE.Color().setRGB(...tinta.map(v => v/255), THREE.SRGBColorSpace)
@@ -220,17 +220,17 @@ export const COPRICAPI = {
     let da = 0; for (const [a, b] of righe) { tratto(C, da, a); tratto(B, a, b); da = b } tratto(C, da, 1)
     const K = [[-0.13, 0.005], [-0.135, 0.0135], [-0.10, 0.0178], [0.02, 0.0190], [0.115, 0.0176], [0.15, 0.0128], [0.13, 0.0045]], pr = (a, v) => { const w = v * 6, i = Math.min(5, Math.floor(w)), t = w - i, k = K[i].map((x, n) => x + (K[i + 1][n] - x) * t), c = Math.abs(((a / PI2 * 66) % 1 + 1) % 1 * 2 - 1); return [giu + k[0] + 0.02 * Math.cos(a) + 0.021 * Math.sin(a * 4 + 1) + .008 * Math.cos(a * 7), k[1] + 0.0026 * (1 - c ** 2.2) - 0.0008] }
     B.stendi([528, 264, 66, 44][d], 14, (u, v) => { const a = dov(u), [s, e] = pr(a, v); return f.punto(a, s, e) }, (u, v) => [u * 16.5, -v * 1.5], null, { giro: true })
-    pezzo(G, C.forma(), lana('lanaRossa', ROSSO)); pezzo(G, B.forma(), lana('lanaEcru', ECRU))
+    yield; pezzo(G, C.forma(), lana('lanaRossa', ROSSO)); pezzo(G, B.forma(), lana('lanaEcru', ECRU))
     const peli = [], cr = ROSSO.map((c) => (c / 255) ** 2.2), ce = ECRU.map((c) => (c / 255) ** 2.2); for (let i = 0; i < 5200 * q; i++) { const a = caso(i, 21) * PI2, r = i % 3 === 0, v = caso(i, 22); let s, e, c; if (r) { [s, e] = pr(a, 0.15 + v * 0.7); c = ce } else { s = Math.acos(1 - v * (1 - Math.cos(giu))); e = maglia(a, s); c = bianca(s / (giu + 0.02)) ? ce : cr } const p = f.punto(a, s, e), o = f.punto(a, s, e + 0.01); peli.push({ p, d: [0, 1, 2].map((k) => (o[k] - p[k]) * 100 + (caso(i, 23 + k) - 0.5) * 2.4), l: 0.003 + 0.0045 * caso(i, 27), w: 0.00022, c: c.map((x) => Math.min(1, x * 1.25)), giu: [0, (caso(i, 28) - 0.6) * 0.003, 0] }) }
     // il pompon: migliaia di fili tagliati, a mazzetti, un po' schiacciati dal vento
     const r = .04, cima = f.punto(0, 0, maglia(0, 0)), O = [0, cima[1] + r * .76, .005]
     if (d < 2) G.userData.lanaMobile = { cima, r, nappe:[] }
     ciuffo(peli, O, r, Math.round(6500 * q) + 300, [ce], .0019 / Math.sqrt(Math.max(.35, q)))
-    const cuore = new Pelle(); cuore.palla(O, r * 0.6, 24); cuore.C.fill(0.35); pezzo(G, cuore.forma(), fibra()); pezzo(G, pelo(peli), fibra())
+    const cuore = new Pelle(); cuore.palla(O, r * 0.6, 24); cuore.C.fill(0.35); pezzo(G, cuore.forma(), fibra()); pezzo(G, yield* peloPiano(peli), fibra())
   },
 
   /** Cresta di silicone: pinne stampate, più chiare e quasi trasparenti in punta, su una striscia avvitata al guscio. */
-  punte(G, d) {
+  *punte(G, d) {
     const f = F(), base = new Pelle(), pinne = new Pelle(), dove = (t, w, e) => { const [a, s] = f.vicino(t < 0 ? 0 : PI, Math.max(0.001, Math.abs(t)), 0, t < 0 ? w : -w); return V(...f.punto(a, s, e)) }
     base.stendi(90, 12, (u, v) => { const t = -1.1 + u * 2.36, g = (v - 0.5) * PI, w = Math.sin(g) * 0.0135 * Math.min(1, Math.sin(u * PI) * 6 + 0.02) ** 0.5; const p = dove(t, w, 0.0004 + 0.005 * Math.cos(g) ** 0.45 + 0.0006 * Math.cos(u * 260)); return [p.x, p.y, p.z] })
     const TINTE = [['#e0480a', '#ffc45c'], ['#0a7c43', '#9be86a']].map((c) => c.map(lin))
@@ -241,31 +241,31 @@ export const COPRICAPI = {
         return [c * cor * tappo + 0.022 * v ** 1.8, -0.003 + v * h, cos_ * sp * tappo + 0.0007 * Math.exp(-(((Math.abs(c) - 0.45) / 0.05) ** 2)) * Math.sign(s) * sfuma(0.9, 0.6, v) * sfuma(0.05, 0.2, v)] }, undefined, (u, v) => { const m = sfuma(0.1, 1, v) ** 1.3, o = 0.5 + 0.5 * sfuma(0, 0.2, v); return a.map((x, k) => (x + (b[k] - x) * m) * o) }, { giro: true, rovescia: true }))
     }
     const viti = new Pelle(); for (const t of [-1.045, 1.2]) { const o = dove(t, 0, 0.0052); viti.palla([o.x, o.y, o.z], [0.0036, 0.0022, 0.0036], 16) }
-    pezzo(G, base.forma(), uno('gommaCresta', () => new THREE.MeshPhysicalMaterial({ color: '#15181c', roughness: 0.62, clearcoat: 0.15, clearcoatRoughness: 0.6 })))
-    pezzo(G, pinne.forma(), uno('silicone', () => { const m = new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.48, clearcoat: 0.35, clearcoatRoughness: 0.42, sheen: 0.3, sheenColor: new THREE.Color('#ffffff'), side: THREE.DoubleSide }); m.onBeforeCompile = (s) => { s.uniforms.uSoleL = { value: SOLE }; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vQ, vNg;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvQ=position; mat4 mC=modelMatrix;\n#ifdef USE_INSTANCING\nmC=modelMatrix*instanceMatrix;\n#endif\nvNg=mat3(mC)*normal;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vQ, vNg; uniform vec3 uSoleL; ${RUMORE}`)
+    yield; pezzo(G, base.forma(), uno('gommaCresta', () => new THREE.MeshPhysicalMaterial({ color: '#15181c', roughness: 0.62, clearcoat: 0.15, clearcoatRoughness: 0.6 })))
+    yield; pezzo(G, pinne.forma(), uno('silicone', () => { const m = new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.48, clearcoat: 0.35, clearcoatRoughness: 0.42, sheen: 0.3, sheenColor: new THREE.Color('#ffffff'), side: THREE.DoubleSide }); m.onBeforeCompile = (s) => { s.uniforms.uSoleL = { value: SOLE }; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vQ, vNg;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvQ=position; mat4 mC=modelMatrix;\n#ifdef USE_INSTANCING\nmC=modelMatrix*instanceMatrix;\n#endif\nvNg=mat3(mC)*normal;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vQ, vNg; uniform vec3 uSoleL; ${RUMORE}`)
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nfloat po=rc(vQ*900.)*.6+rc(vQ*160.)*.4; roughnessFactor*=.8+.5*po; diffuseColor.rgb*=.9+.14*po; diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.8,.82,.85),smoothstep(.66,.8,rc(vQ*55.)*.6+rc(vQ*420.)*.4)*.16);')
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*diffuseColor.rgb*(.10+.75*max(0.,-dot(normalize(vNg),uSoleL)*.7+.3));') }; m.customProgramCacheKey = () => 'silicone'; return m })) // la luce che passa attraverso
-    pezzo(G, viti.forma(), uno('acciaio', () => new THREE.MeshPhysicalMaterial({ color: '#c9ced4', metalness: 1, roughness: 0.28, envMapIntensity: 2 })))
+    yield; pezzo(G, viti.forma(), uno('acciaio', () => new THREE.MeshPhysicalMaterial({ color: '#c9ced4', metalness: 1, roughness: 0.28, envMapIntensity: 2 })))
   },
 
   /** Corna vere: nodi in rilievo, striature, solchi scuri e punta lucida; orecchie di pelo. */
-  stambecco(G, d) {
+  *stambecco(G, d) {
     const f = F(), q = [1, 0.4, 0.15, 0.05][d], corno = uno('corno', () => { const W = 512, H = 2048, t = trameDa(W, H, (x) => {
       x.fillStyle = '#8a8a8a'; x.fillRect(0, 0, W, H); for (let i = 0; i < 2600; i++) { const a = caso(i, 1) * W, b = caso(i, 2) * H, l = 60 + 260 * caso(i, 3); x.strokeStyle = caso(i, 4) < 0.55 ? 'rgba(20,20,20,.16)' : 'rgba(255,255,255,.13)'; x.lineWidth = 1 + 2.5 * caso(i, 5); x.beginPath(); x.moveTo(a, b); x.bezierCurveTo(a + 6 * (caso(i, 6) - 0.5), b + l * 0.3, a + 10 * (caso(i, 7) - 0.5), b + l * 0.6, a + 8 * (caso(i, 8) - 0.5), b + l); x.stroke() }
       for (let i = 0; i < 46; i++) { const y = H - (i + caso(i, 9) * 0.5) * H / 46; x.strokeStyle = `rgba(0,0,0,${0.18 + 0.25 * caso(i, 10)})`; x.lineWidth = 3 + 4 * caso(i, 11); x.beginPath(); for (let k = 0; k <= 32; k++) x[k ? 'lineTo' : 'moveTo'](k / 32 * W, y + 7 * Math.sin(k / 32 * PI2 * 2 + i) + 3 * Math.sin(k / 32 * PI2 * 5 + i * 3)); x.stroke() }
     }, { fondo: [38, 26, 18], cima: [168, 134, 98], ruvido: [0.85, 0.42], macchie: 0.12 }); return new THREE.MeshPhysicalMaterial({ ...t, roughness: 1, bumpScale: 7, clearcoat: 0.22, clearcoatRoughness: 0.4, vertexColors: true }) })
-    const C = new Pelle(), O = new Pelle(), peli = [], bruno = lin('#7a5637'), chiaro = lin('#c9a987'), crema = lin('#efe0cb')
+    yield; const C = new Pelle(), O = new Pelle(), peli = [], bruno = lin('#7a5637'), chiaro = lin('#c9a987'), crema = lin('#efe0cb')
     for (const s of [-1, 1]) {
       const P = [f.punto(s * 0.62, 0.30, -0.006), [s * 0.052, 0.172, -0.012], [s * 0.072, 0.228, 0.022], [s * 0.094, 0.248, 0.082], [s * 0.112, 0.226, 0.138], [s * 0.122, 0.186, 0.168]], c = new THREE.CatmullRomCurve3(P.map((p) => V(...p))), n = [220, 120, 50, 28][d], pt = Array.from({ length: n + 1 }, (_, i) => c.getPointAt(i / n).toArray())
       const nodi = 12, r = (t, g) => { const k = (t / 0.82 * nodi) % 1, no = t < 0.82 ? Math.exp(-(((k - 0.5) / 0.17) ** 2)) * (0.30 * (1 - t * 0.75)) : 0, dav = 0.35 + 0.65 * Math.max(0, Math.cos(g - (s > 0 ? 0.4 : 2.7))) ** 0.6; return 0.0212 * (1 - t) ** 0.72 * (0.9 + no * dav + 0.025 * Math.sin(g * 9 + t * 7)) * (1 + 0.1 * Math.cos(g * 2)) + 0.0009 }
       C.tubo(pt, r, [36, 22, 10, 7][d], (u, v) => [u, v], (u, v) => { const k = (v / 0.82 * nodi) % 1, solco = v < 0.82 ? 0.55 + 0.45 * Math.exp(-(((k - 0.5) / 0.3) ** 2)) : 1, punta = 1 - 0.55 * sfuma(0.72, 1, v); return [solco * punta, solco * punta, solco * punta] })
-      const b = V(...P[0]), su = V(...P[1]).sub(b).normalize(), x1 = V(1, 0, 0).addScaledVector(su, -su.x).normalize(), z1 = V().crossVectors(x1, su); for (let i = 0; i < 1500 * q; i++) { const g = i * 2.39996, k = 0.0175 + 0.013 * caso(i, 41), o = b.clone().addScaledVector(x1, Math.cos(g) * k).addScaledVector(z1, Math.sin(g) * k), a = Math.atan2(o.x, -o.z), sf = Math.acos(lim(o.y / Math.hypot(o.x, o.y, o.z), -1, 1)), p = f.punto(a, sf, 0.0002), e = f.punto(a, sf, 0.01); peli.push({ p, d: [0, 1, 2].map((h) => (e[h] - p[h]) * 90 + (caso(i, 42 + h) - 0.5) * 0.9 + (o.getComponent(h) - b.getComponent(h)) * 14), l: 0.009 + 0.006 * caso(i, 46), w: 0.0011 / Math.sqrt(q), c: caso(i, 47) < 0.6 ? bruno : chiaro, giu: [0, -0.003, 0] }) } // il ciuffo alla base
+      yield; const b = V(...P[0]), su = V(...P[1]).sub(b).normalize(), x1 = V(1, 0, 0).addScaledVector(su, -su.x).normalize(), z1 = V().crossVectors(x1, su); for (let i = 0; i < 1500 * q; i++) { const g = i * 2.39996, k = 0.0175 + 0.013 * caso(i, 41), o = b.clone().addScaledVector(x1, Math.cos(g) * k).addScaledVector(z1, Math.sin(g) * k), a = Math.atan2(o.x, -o.z), sf = Math.acos(lim(o.y / Math.hypot(o.x, o.y, o.z), -1, 1)), p = f.punto(a, sf, 0.0002), e = f.punto(a, sf, 0.01); peli.push({ p, d: [0, 1, 2].map((h) => (e[h] - p[h]) * 90 + (caso(i, 42 + h) - 0.5) * 0.9 + (o.getComponent(h) - b.getComponent(h)) * 14), l: 0.009 + 0.006 * caso(i, 46), w: 0.0011 / Math.sqrt(q), c: caso(i, 47) < 0.6 ? bruno : chiaro, giu: [0, -0.003, 0] }) } // il ciuffo alla base
       // l'orecchio: una foglia concava, col pelo corto fuori e chiaro dentro
       const o = V(...f.punto(s * 1.3, 0.86, 0.0)), E = new THREE.Matrix4().compose(o, new THREE.Quaternion().setFromEuler(new THREE.Euler(0.25, s * -0.45, s * -1.05)), V(1, 1, 1)), foglia = (u, v) => { const w = 0.0225 * Math.sin(Math.min(1, v * 0.97 + 0.05) * PI) ** 0.75, x = (u - 0.5) * 2; return [x * w, v * 0.082, 0.010 * x * x * Math.sin(v * PI) - 0.012 * v * v] }, N1 = new THREE.Matrix3().getNormalMatrix(E)
       O.in(E, () => { O.stendi(16, 20, (u, v) => foglia(u, v), undefined, () => bruno.map((x) => x * 0.6)); O.stendi(16, 20, (u, v) => { const p = foglia(u, v); return [p[0], p[1], p[2] - 0.0016] }, undefined, () => crema.map((x) => x * 0.5), { rovescia: true }) })
-      for (let i = 0; i < 5200 * q; i++) { const u = caso(i, 51), v = 0.02 + 0.96 * caso(i, 52), dentro = i % 2, p = V(...foglia(u, v)); if (dentro) p.z -= 0.0016; const x = (u - 0.5) * 2, D = V(x * 0.55 + (caso(i, 53) - 0.5) * 0.6, 0.95, (dentro ? -0.55 : 0.55) + (caso(i, 54) - 0.5) * 0.4).applyMatrix3(N1); p.applyMatrix4(E); peli.push({ p: p.toArray(), d: D.toArray(), l: (dentro ? 0.0062 : 0.0046) * (0.7 + 0.6 * caso(i, 55)) * (Math.abs(x) > 0.82 ? 1.5 : 1), w: 0.0009 / Math.sqrt(q), c: dentro ? (Math.abs(x) > 0.7 ? chiaro : crema) : caso(i, 56) < 0.75 ? bruno : chiaro }) }
+      yield; for (let i = 0; i < 5200 * q; i++) { const u = caso(i, 51), v = 0.02 + 0.96 * caso(i, 52), dentro = i % 2, p = V(...foglia(u, v)); if (dentro) p.z -= 0.0016; const x = (u - 0.5) * 2, D = V(x * 0.55 + (caso(i, 53) - 0.5) * 0.6, 0.95, (dentro ? -0.55 : 0.55) + (caso(i, 54) - 0.5) * 0.4).applyMatrix3(N1); p.applyMatrix4(E); peli.push({ p: p.toArray(), d: D.toArray(), l: (dentro ? 0.0062 : 0.0046) * (0.7 + 0.6 * caso(i, 55)) * (Math.abs(x) > 0.82 ? 1.5 : 1), w: 0.0009 / Math.sqrt(q), c: dentro ? (Math.abs(x) > 0.7 ? chiaro : crema) : caso(i, 56) < 0.75 ? bruno : chiaro }) }
     }
-    pezzo(G, C.forma(), corno); pezzo(G, O.forma(), fibra()); pezzo(G, pelo(peli), fibra())
+    yield; pezzo(G, C.forma(), corno); pezzo(G, O.forma(), fibra()); pezzo(G, yield* peloPiano(peli), fibra())
   },
 }
 /** Una pietra con tavola, corona e cintura: facce piatte, così ognuna prende la sua luce. */
@@ -277,8 +277,10 @@ function taglio(P, M, r, k) {
 
 const fatti = new Map()
 /** Il copricapo pronto da appendere alla testa, sopra il casco. dettaglio: 0 tutto, 1 e 2 meno pelo e meno facce. */
-export function copricapo(id, dettaglio = 0) {
-  const k = `${id}:${dettaglio}`; let G = fatti.get(k)
-  if (!G) { G = new THREE.Group(); COPRICAPI[id](G, dettaglio); G.traverse((o) => { o.userData.finito = true }); Object.assign(G.userData, { id, dettaglio, finito: true }); fatti.set(k, G) }
-  return G
+export function copricapo(id, dettaglio = 0) { const g = copricapoPiano(id, dettaglio); let q; do q = g.next(); while (!q.done); return q.value }
+/** Lo stesso a passi, per chi lo prepara mentre si gioca: la corona in un colpo sono una sessantina di millesimi. */
+export function* copricapoPiano(id, dettaglio = 0) {
+  const k = `${id}:${dettaglio}`; if (fatti.has(k)) return fatti.get(k)
+  const G = new THREE.Group(); yield* COPRICAPI[id](G, dettaglio); if (fatti.has(k)) return fatti.get(k) // intanto lo ha chiesto intero qualcun altro
+  G.traverse((o) => { o.userData.finito = true }); Object.assign(G.userData, { id, dettaglio, finito: true }); fatti.set(k, G); return G
 }

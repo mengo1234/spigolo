@@ -10,7 +10,7 @@ import { Scarpa, caratteri, lasciaFoglio, prendiFoglio } from './attrezzatura.js
 import { RACCHETTE } from './bastoncini.js'
 import { ARMADIO } from './progressi.js'
 import { casco, occhiali } from './caschi.js'
-import { copricapo, COPRICAPI } from './copricapi.js'
+import { copricapo, copricapoPiano, COPRICAPI } from './copricapi.js'
 import { qualita, calma } from './qualita.js'
 import { POSTO } from './negozio-misure.js'
 import { REPARTI } from './negozio-reparti.js'
@@ -57,6 +57,7 @@ export class NegozioMerce {
     const giro = ++this.giro, livello = qualita.nome === 'ultra' || qualita.nome === 'alta' ? 1 : 2; await caratteri
     for (const r of REPARTI) for (const c of r.capi) {
       if (this.pezzi.has(this.chiave(r.fila, c.id))) continue; await calma(); if (giro !== this.giro) return
+      if (r.fila === 'testa' && COPRICAPI[c.id]) for (const f = copricapoPiano(c.id, livello); !f.next().done;) { await calma(); if (giro !== this.giro) return } // il pelo e l'oro a passi piccoli: qui sotto si trovano pronti
       const q = pezzo(r.fila, c.id, livello); q.casa = c; q.g.position.fromArray(c.p); q.g.rotation.y = c.giro; q.g.traverse((o) => { o.frustumCulled = !o.isSkinnedMesh }); this.G.add(q.g); this.pezzi.set(this.chiave(r.fila, c.id), q)
     }
     this.finita = true
