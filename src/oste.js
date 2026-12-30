@@ -98,7 +98,7 @@ export class Oste {
     }).catch((e) => console.warn('[oste]', e))
   }
   /** Appena nasce: le mani vere addosso, e dopo ogni posa del corpo le cose tornano in mano. */
-  nasce(g) { const p = g.gente[0], c = p.corpo, quadro = c.quadro; this.K.nasce(p); this.abito.indossa(p); this.verso = 0; this.passoZ = QUI.z; c.quadro = (dt, riga) => { quadro.call(c, dt, riga); this.abito?.passo(); this.K.dopo(c); for (const l of [0, 1]) this.presa[l].copy(this.K.pezzi[l].mano.position) } }
+  nasce(g) { const p = g.gente[0], c = p.corpo, quadro = c.quadro; this.K.nasce(p); this.abito.indossa(p); this.abito.mesh.userData.mani = () => (this.K.chi === p ? this.K.tutte : null); this.verso = 0; this.passoZ = QUI.z; c.quadro = (dt, riga) => { quadro.call(c, dt, riga); this.abito?.passo(); this.K.dopo(c); for (const l of [0, 1]) this.presa[l].copy(this.K.pezzi[l].mano.position) } }
   via() { const P = this.persone; if (this.gruppo && P) { const i = P.gruppi.indexOf(this.gruppo); if (i >= 0) P.gruppi.splice(i, 1); this.gruppo.via = true; if (this.gruppo.pronto) this.gruppo.spegni() } this.gruppo = null; this.abito?.via(); this.abito = null; this.K.via(); this.lascia(); this.ripone() }
   /** La persona c'è e sta al suo posto? Se scappa o non è ancora scesa dalla rete, le cose si muovono lo stesso. */
   get pronto() { const p = this.gruppo?.pronto && this.gruppo.gente[0]; return p && p.rif.stato === 'festa' && this.K.chi === p ? p : null }

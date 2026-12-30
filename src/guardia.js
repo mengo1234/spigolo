@@ -22,7 +22,7 @@ export class Guardia {
         if (scena === null) { // ombre: prima deve essere pronto l'oggetto, poi il materiale che disegna la sua ombra
           const suo = oggetto.material; if (suo && !Array.isArray(suo) && this.ultimo.get(oggetto) !== suo && !this.vede(suo, oggetto, this.camera ?? camera, this.dove)) return
           if (!this.vede(materiale, oggetto, camera, r.getRenderTarget(), true)) return
-        } else if (scena === this.ora) { this.camera = camera; const dove = r.getRenderTarget(); if (!dove?.texture.generateMipmaps) this.dove = dove /* quella con le miniature è la copia che serve ai vetri */; const V = oggetto.userData.veste; if (V && (!V.visible || !this.solito(V, V.material, dove) && !this.vede(V.material, V, camera, dove))) return /* chi ha il vestito cucito a parte (src/abito-oste.js) non si disegna finché il vestito non è pronto: sotto c'è il corpo nudo */; const C = oggetto.userData.corpi?.(); if (C && !C.some((c) => c?.visible && (this.solito(c, c.material, dove) || this.vede(c.material, c, camera, dove)))) return /* e il vestito non sta su da solo, senza testa né mani, finché il corpo non è pronto */; if (!this.solito(oggetto, materiale, dove) && !this.vede(materiale, oggetto, camera, dove) || this.piano && !this.suoTurno(oggetto, materiale, dove)) return }
+        } else if (scena === this.ora) { this.camera = camera; const dove = r.getRenderTarget(); if (!dove?.texture.generateMipmaps) this.dove = dove /* quella con le miniature è la copia che serve ai vetri */; const u = oggetto.userData; if ((u.veste || u.corpi) && !this.insieme(u, oggetto, camera, dove)) return; if (!this.solito(oggetto, materiale, dove) && !this.vede(materiale, oggetto, camera, dove) || this.piano && !this.suoTurno(oggetto, materiale, dove)) return }
       }
       disegna.call(r, camera, scena, geometria, materiale, oggetto, gruppo)
     }
@@ -45,6 +45,14 @@ export class Guardia {
   suoTurno(o, m, dove) {
     const k = specie(o) * 2 + (altrove(dove) ? 1 : 0); let v = this.disegnati.get(m); if (!v) this.disegnati.set(m, (v = new Set())); if (v.has(k)) return !this.anteprima
     if (this.nuovi >= NUOVI) { this.mancano++; return false } this.nuovi++; v.add(k); return true
+  }
+  pronto(o, camera, dove) { return this.solito(o, o.material, dove) || this.vede(o.material, o, camera, dove) }
+  /** Chi ha il vestito cucito a parte e le mani vere (src/abito-oste.js, mani-oste.js) compare tutto insieme: mai il corpo nudo sotto, né il vestito vuoto, né le mani che versano da sole o le maniche senza mani.
+   *  Si guarda solo se il programma è pronto, non se l'altro è già disegnato: nessuno resta ad aspettare chi aspetta lui. */
+  insieme(u, o, camera, dove) {
+    const C = u.corpi?.(), V = u.veste ?? (u.mani ? o : C?.find((c) => c?.visible)?.userData.veste); if (V && V !== o && (!V.visible || !this.pronto(V, camera, dove))) return false
+    if (C && !C.some((c) => c?.visible && this.pronto(c, camera, dove))) return false
+    let si = true; for (const m of V?.userData.mani?.() ?? []) if (!this.pronto(m, camera, dove) && m.parent?.visible) si = false /* si preparano anche da nascoste, già da lontano */; return si
   }
   /** Già disegnato così, sullo schermo (o su un'immagine: lì i colori escono in un altro modo e il programma è un altro), con la stessa forma. */
   solito(o, m, dove) { const u = (altrove(dove) ? this.fuori : this.ultimo).get(o); return u === m && this.forma.get(o) === o.geometry && this.stati.get(m)?.versione === m.version }
