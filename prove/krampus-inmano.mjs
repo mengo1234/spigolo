@@ -1,7 +1,8 @@
 // Le armi in mano ai Krampus: si prendono, si usano e si posano, e l'oggetto sta davvero nella mano. node prove/krampus-inmano.mjs
 import * as THREE from 'three'
 import { banco } from './gesti-nodo.mjs'
-const B = await banco('.'), { Corpo } = await B.usa('movimenti'), { Posa } = await B.usa('persone-ossa'), { Mosse } = await B.usa('krampus-mosse'), { InMano } = await B.usa('krampus-inmano'), { CARTA } = await B.usa('krampus-armi'), DT = 1 / 60; let male = 0
+const B = await banco('.'), { Corpo } = await B.usa('movimenti'), { Posa } = await B.usa('persone-ossa'), { Mosse } = await B.usa('krampus-mosse'), { InMano } = await B.usa('krampus-inmano'), { CARTA, prepara } = await B.usa('krampus-armi'), DT = 1 / 60; let male = 0
+delete globalThis.Worker; for (const _ of prepara()); // il lavoratore del banco è finto e non risponde: qui le modella la prova
 const dice = (n, ok, x = '') => { if (!ok) male++; console.log(ok ? '✓' : '✗ NO', n, x) }
 for (const id of Object.keys(CARTA).filter((q) => q !== 'palla')) {
   const G = new THREE.Group(), c = new Corpo(new Posa({}, 1.05), 3, .7), ev = []; c.suolo = () => 0; const M = new Mosse(c, { seme: 3, evento: (n) => ev.push(n) }), I = new InMano(G, 2), tu = { x: 0, y: 0, z: 1.6, k: 1, testa: { x: 0, y: 1.6, z: 1.6 }, petto: { x: 0, y: 1.2, z: 1.6 } }; let lungi = 0, rotto = false, visti = 0, salto = 0, era = null
