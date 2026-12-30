@@ -1,1 +1,1 @@
-autobus:indietro,corridoio,paratia,terra50,retro50,passeggero50+telefono,corridoio+sera compatta:dentro,sedili50,plancia50,tappeto50 gatto0:dentro,sedili50,tappeto50,plancia50 berlina:sedili50
+autobus:indietro,paratia,davanti2

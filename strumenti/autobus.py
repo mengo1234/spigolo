@@ -134,7 +134,14 @@ def lastra(fuori,dentro,con,mat,meno=None,parte=None,fitta=.2,**k):
     (parte or C).metti(mat,o,spigolo=.5,fitta=fitta,pelle=True,**k)
 lastra(.0025,.004,buchi(.012),'vetro')
 nastri=[lat(1,-3.99,3.70,Y0-.085,Y1+.075,.10),lat(1,2.56,3.70,1.075,1.5,.1),lat(-1,-3.99,-.315,Y0-.085,Y1+.075,.08),lat(-1,1.015,2.875,Y0-.085,Y1+.075,.05)]
-lastra(.0042,.0005,nastri[:1]+nastri[2:],'lucido',buchi(-.03)); lastra(.0040,.0005,nastri[1:2],'lucido',buchi(-.03)); lastra(.0042,.0005,[prismaz(rett(-1.115,1.115,.985,2.72),3.70,4.7,.13),dietro(-.98,.98,1.38,2.28,.12)],'lucido',buchi(-.035))
+lastra(.0042,.0005,nastri[:1]+nastri[2:],'lucido',buchi(-.03)); lastra(.0040,.0005,nastri[1:2],'lucido',buchi(-.03)); # la cornice nera di parabrezza e lunotto: il taglio ogni tanto non riesce e la lastra resta piena davanti al vetro. Si controlla e si rifà con un filo di misura in più
+for prova in range(6):
+    g=-.035-.0007*prova; o=taglia(scocca(.0042),scocca(-.0005)); taglia(o,unisci([prismaz(rett(-1.115,1.115,.985,2.72),3.70,4.7,.13),dietro(-.98,.98,1.38,2.28,.12)]),'INTERSECT'); taglia(o,unisci([davanti(-1.03-g,1.03+g,1.08-g,2.64+g,.12),dietro(-.90-g,.90+g,1.46-g,2.20+g,.1)]))
+    bpy.context.view_layer.update(); T_=BVHTree.FromPolygons([o.matrix_world@v.co for v in o.data.vertices],[tuple(p.vertices) for p in o.data.polygons])
+    if len(o.data.polygons)>50 and all(T_.ray_cast(B(x,y,0),B(0,0,z),9)[0] is None for x in (-.5,0,.35) for y in (1.65,1.85) for z in (1,-1)): break
+    print('vetri coperti, rifaccio',prova,flush=True); bpy.data.objects.remove(o)
+else: raise SystemExit('parabrezza coperto dalla cornice')
+C.metti('lucido',o,spigolo=.5,fitta=.2,pelle=True)
 lastra(.003,.003,[davanti(s*.60 if s>0 else -1.075,1.075 if s>0 else -.60,.60,.83,.06) for s in (1,-1)],'lente')
 # le guarnizioni delle porte e il paraurti nero in basso
 lastra(.006,.012,porte_(.028,.345),'gomma',porte_()); lastra(.012,.002,[prismaz(rett(-1.4,1.4,.2,.40),PORTE[0][0]+PORTE[0][1]/2+.034,4.7),dietro(-1.4,1.4,.2,.42,0)],'plastica')
