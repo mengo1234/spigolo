@@ -84,3 +84,4 @@ Fabio: «sembra un render più che un gioco tripla A», e poi «anche dentro mac
 - Cielo delle auto: maglia fine, cucitura doppia lungo il parabrezza e i montanti, maniglia sopra la porta del passeggero (posa `maniglia` in `abitacoli.json`).
 - Difetti piccoli: di sera la gente a bordo è più scura dei sedili (aspetta il valore «interno» nel materiale delle persone); bordo della neve sul tetto un po' seghettato.
 - `MS=1` con `prove/spigolo-autobus.mjs` misura il costo dell'autobus a bordo e da 40 m; `ATTESA=1` con `prove/mezzi-studio.mjs` elenca i programmi ancora in preparazione.
+- Autobus, chi è seduto: nel primo giro in partita chi dormiva stava staccato dallo schienale. Ora la schiena è regolata sul vestito (maglione, giacca, corporatura): da 3 cm dentro la gommapiuma a 2 cm fuori, ginocchia libere di almeno 4 cm. Si misura con `node strumenti/anteprima-sedili.mjs` sulla maglia vera, senza browser.
