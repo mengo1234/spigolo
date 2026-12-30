@@ -1,0 +1,13 @@
+// Dopo vite build, in Chrome vero come telefono: quanto si salva alla prima apertura, «tutto» dalle impostazioni, e la riapertura a rete staccata. node prove/telefono-chrome.mjs
+import { preview } from 'vite'
+import puppeteer from 'puppeteer-core'
+import assert from 'node:assert/strict'
+const srv = await preview({ preview: { port: 5414, host: '127.0.0.1', strictPort: true } }), t0 = Date.now(), dico = (x) => console.log('ok ', x, ((Date.now() - t0) / 1000).toFixed(0) + ' s')
+const b = await puppeteer.launch({ executablePath: process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 600000, args: ['--enable-gpu', `--use-angle=${process.env.ANGOLO ?? 'swiftshader'}`, '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--no-sandbox', '--mute-audio'] }), p = await b.newPage(), T = { timeout: 300000, polling: 500 }
+await p.setUserAgent({ userAgent: 'Mozilla/5.0 (Linux; Android 16; Pixel 10 Pro XL) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Mobile Safari/537.36', userAgentMetadata: { platform: 'Android', platformVersion: '16', architecture: '', model: 'Pixel 10 Pro XL', mobile: true } }); await p.setViewport({ width: 412, height: 900, deviceScaleFactor: 1, isMobile: true, hasTouch: true })
+const pesa = () => p.evaluate(async () => { let n = 0, file = 0; for (const k of await caches.keys()) { const c = await caches.open(k); for (const r of await c.keys()) { n += (await (await c.match(r)).blob()).size; file++ } } return [+(n / 1e6).toFixed(1), file] })
+await p.goto('http://127.0.0.1:5414/', { timeout: 120000 }); await p.waitForFunction('document.body.dataset.vivo', T); await p.evaluate(() => navigator.serviceWorker.ready); const [mb, n] = await pesa(); dico(`prima apertura: salvati ${mb} MB in ${n} file`); assert(mb < 75, 'troppi MB in anticipo')
+await p.waitForFunction('navigator.serviceWorker.controller', T); assert.equal(await p.evaluate(() => new URL(navigator.serviceWorker.controller.scriptURL).searchParams.get('corto')), '1')
+await p.evaluate(() => { document.getElementById('impostazioni') }); const fine = await p.evaluate(() => new Promise((si) => { const c = new MessageChannel(); let n = 0; c.port1.onmessage = ({ data }) => { n++; if (data === 1 || data === -1) si([data, n]) }; navigator.serviceWorker.controller.postMessage('tutto', [c.port2]) })); assert.equal(fine[0], 1); dico(`scaricato tutto: ${(await pesa()).join(' MB in ')} file`)
+await new Promise((r) => { srv.httpServer.close(r); srv.httpServer.closeAllConnections() }); await p.reload({ timeout: 120000 }); await p.waitForFunction('document.body.dataset.vivo', T); dico('riaperto a rete staccata')
+await b.close(); process.exit()

@@ -586,13 +586,16 @@ const COLORE = /* glsl */`
 ${BIANCO}  col *= mix(1., gOcc, .35); diffuseColor.rgb = col; diffuseColor.a = gAlfa;
 `
 /** Il ripiego: finché la scheda prepara il programma vero (su Windows, la prima volta, minuti) la gente si vede con questo. Stessa sagoma, stessi colori di base, stessa luce; mancano solo i disegni fini.
- *  Inizio, capelli e fine sono presi dal programma vero: chi li ritocca là li ritrova qui. */
+ *  I capelli dipinti sul cranio e la barba NON sono un disegno fine: il corpo medio ha poche ciocche, e senza il dipinto sotto sono tutti calvi (prove/ripiego-capelli.mjs).
+ *  Inizio, cranio, barba, capelli e fine sono presi dal programma vero: chi li ritocca là li ritrova qui. */
 const taglia = (da, a) => { const i = COLORE.indexOf(da), j = COLORE.indexOf(a, i + 1); if (i < 0 || j < 0) throw new Error('ripiego della gente: non trovo ' + (i < 0 ? da : a)); return COLORE.slice(i, j) }
 const RIPIEGO = COLORE.slice(0, COLORE.indexOf('  if (strato == 13) {')) + /* glsl */`
   if (strato == 13) { col = vUvp.x * 8. < 1. ? tinta(2.).rgb * .6 : tinta(0.).rgb; gStoffa = 1.; gRuvido = .8; }
   else if (tipo == 8) { vec3 pe = texture(pelli, vec3(vUvp, floor(grezza(55.).x * 4. + .5))).rgb; bool occhio = vUvp.x > .2 && vUvp.y > .87, bocca = !occhio && vUvp.y > .615 && vRest.y > 1.55;
     if (occhio) { col = pe; gRuvido = .16; gNorm.xy = vec2(.5); } else if (bocca) { col = pe * vec3(1.35, .85, .82); gRuvido = .6; gOcc = .5; }
-    else { col = mix(PELLE, pe, smoothstep(.004, .075, vRest.y - 1.479 - max(0., .064 - vRest.z) * .34)) * tinta(0.).rgb * vec3(1.85, 2.9, 3.6); gRuvido = .5; } }
+    else { col = mix(PELLE, pe, smoothstep(.004, .075, vRest.y - 1.479 - max(0., .064 - vRest.z) * .34)) * tinta(0.).rgb * vec3(1.85, 2.9, 3.6); vec4 v0 = grezza(55.), v1 = grezza(56.); vec3 ca = tinta(5.).rgb, ba = tinta(10.).rgb; float rasa = 0., gr = onde(vUvp * 900.) * .5 + onde(vUvp * 430. + 7.) * .5;
+` + taglia('      { vec4 fo = grezza(58.); vec3 q = testaModello', '      { float du = grezza(58.).x') + /* glsl */`
+      gRuvido = mix(mix(.50, .72, pb), .86, clamp(rasa, 0., 1.)); } }
   else if (tipo == 7 || tipo == 9) { col = (tipo == 9 ? mix(texture(pelli, vec3(vUvp, 3.)).rgb * vec3(.92, .885, .80), PELLE, versoPolso()) : PELLE) * tinta(0.).rgb * vec3(1.85, 2.9, 3.6); gRuvido = .55; if (tipo == 7) { gNorm = vec3(.5, .5, 1.); gOcc = 1.; } }
   else if (strato == 12) { col = tinta(0.).rgb * .97; gRuvido = .72; gNorm = vec3(.5, .5, 1.); gOcc = 1.; }
   else if (tipo == 10) { vec4 t = tinta(0.); float k = vChi.x - 30.; col = t.rgb; gRuvido = k > 2.5 ? .82 : t.a; if (k > 3.5) { gMetallo = .9; gRuvido = .4; } gNorm = vec3(.5, .5, 1.); gOcc = clamp(.62 + vRest.y * 3.2, .5, 1.); }
