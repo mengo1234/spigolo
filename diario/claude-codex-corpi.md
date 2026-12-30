@@ -116,3 +116,7 @@ Rosse anche senza le mie modifiche: cappucci-giacca, panca-calzoni (i calzoni en
 - La pancia parte dallo sterno, è più piena in basso e sfuma sui fianchi; giacca e maglione le cadono sopra dritti fino all'orlo. Tre corporature diverse: robusto, pancia solo davanti, massiccio. Chi è già grosso non allarga anche le spalle oltre misura.
 - Le donne adulte hanno petto e sedere con volume vero, diversi da una persona all'altra, e la schiena rientra appena sopra il bacino. Bambini e ragazzi: tutto a zero, lo controlla `prove/figure-misure.mjs` su 600 minori.
 - Foto: `prove/corpi-foto.mjs`, su Linux. `prove/gente-insieme.mjs` da sola è verde; con altre prove pesanti insieme a volte uno scontro non avviene.
+- La macchia scura in mezzo all'orlo, da piegati, era la fodera che attraversava la stoffa: ora arretra. La coda della giacca è due millimetri più lunga, così da seduti resta appoggiata.
+- Vista in partita sul PC il 30 dicembre: seggiovia, curva e gente sulla terrazza, tutto pulito. I millisecondi mancano: la prova si è fermata prima. I punti e i triangoli sono gli stessi di prima, cambia solo dove stanno.
+- Visto nella stessa partita, non dei corpi: la gente a mezza distanza (livello 2) spesso è calva, e sopra la testa del fisarmonicista galleggia un ciuffo. È dei capelli: lo dico alla regia.
+- La camera attorno al masso resta sul ramo del tuffo finché non si vede in partita.

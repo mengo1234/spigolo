@@ -12,11 +12,11 @@ function inquadra(chi, a, m, dice) { // a: di quanto si gira attorno alla person
   window.__scatta = true; s.disegna(1 / 60); window.__scatta = false; const foto = s.r.domElement.toDataURL('image/jpeg', 0.92); c.fov = fov; c.updateProjectionMatrix(); return { foto, dice }
 }
 SCENE.altre['corpi-gioco'] = function* () {
-  yield* arriva(); const L = tutti().filter(({ p }) => p.spec.forma && !p.rif.bambino && p.dist < 40).sort((a, b) => a.p.dist - b.p.dist), forma = (q) => q.p.spec.forma
+  yield* arriva(); const L = tutti().filter(({ p }) => p.spec.forma && !p.rif.bambino && !p.corpo.siede && p.liv < 4 && !p.spec.forma.gonna && p.dist < 60).sort((a, b) => a.p.dist - b.p.dist), forma = (q) => q.p.spec.forma
   yield scatto(`terrazza: ${L.length} adulti vicini, livelli ${[...G().conti].join('/')}`)
   const donne = L.filter((q) => forma(q).donna).sort((a, b) => (forma(b).sedere ?? 0) - (forma(a).sedere ?? 0)), uomini = L.filter((q) => !forma(q).donna).sort((a, b) => ((forma(b).pancia ?? 0) + (forma(b).robusto ?? 0)) - ((forma(a).pancia ?? 0) + (forma(a).robusto ?? 0)))
   for (const [n, R] of [['donna', [donne[0], donne[donne.length >> 1]]], ['uomo', [uomini[0], uomini[1]]]]) for (const [k, chi] of R.entries()) if (chi) {
-    const w = mondo(chi, 0, 0, 0); S.giro.vai(w.x + 7, w.z + 7, 0); for (let i = 0; i < 6; i++) { passi(2); scatto(''); yield { aspetta: 200 } }
+    const w = mondo(chi, 0, 0, 0); S.giro.vai(w.x + 7, w.z + 7, 0); for (let i = 0; i < 24 && (i < 3 || chi.p.liv > 0); i++) { passi(2); scatto(''); yield { aspetta: 200 } }
     for (const [v, a] of [['fianco', 1.57], ['tre quarti', 0.7]]) yield inquadra(chi, a, 2.7, `${n} ${k + 1} ${v}, livello ${chi.p.liv}, ${chi.p.spec.tipo ?? ''}`)
   }
 }

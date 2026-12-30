@@ -22,11 +22,11 @@ const PRESA = { granata: 'granata', granataNeve: 'bomba', botti: 'scatola', fumo
 export const LANCI = {
   granata: { nome: 'Granata', quante: 2, peso: 0.03, miccia: 2.6, raggio: 7.5 },
   granataNeve: { nome: 'Bomba di neve', quante: 3, peso: 0.04, miccia: 1.9, raggio: 7 },
-  // peso 0: non escono ancora dai cubi. La fumogena finché non sta nei 2 ms sul PC di Fabio, le altre finché l'effetto non è visto in foto e in partita (poi 0.03, 0.03, 0.025, 0.025)
-  fumogena: { nome: 'Fumogena', quante: 2, peso: 0, miccia: 1.5, raggio: 6, fumo: true },
-  accecante: { nome: 'Accecante', quante: 2, peso: 0, miccia: 1.4, raggio: 8 },
-  incendiaria: { nome: 'Incendiaria', quante: 2, peso: 0, miccia: 9, raggio: 3 },
-  appiccicosa: { nome: 'Appiccicosa', quante: 2, peso: 0, miccia: 12, raggio: 5.5 },
+  // peso 0: non esce dai cubi. Le altre le ha accese Fabio il 30 dicembre 2026
+  fumogena: { nome: 'Fumogena', quante: 2, peso: 0.03, miccia: 1.5, raggio: 6, fumo: true },
+  accecante: { nome: 'Accecante', quante: 2, peso: 0.03, miccia: 1.4, raggio: 8 },
+  incendiaria: { nome: 'Incendiaria', quante: 2, peso: 0.025, miccia: 9, raggio: 3 },
+  appiccicosa: { nome: 'Appiccicosa', quante: 2, peso: 0.025, miccia: 12, raggio: 5.5 },
   granataVernice: { nome: 'Granata di vernice', quante: 3, peso: 0, miccia: 12, raggio: 4, tinta: 0xe0246c }, // peso 0 finché la vernice non è su main e vista in partita (poi 0.03)
   botti: { nome: 'Scatola di botti', quante: 1, peso: 0.04, miccia: 2.2, raggio: 2.5 },
 }

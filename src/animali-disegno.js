@@ -97,6 +97,9 @@ const PIEGA = /* glsl */`
 const AFFONDA = 'transformed-=normalize(mat3(MP)*normal)*(1.-chi.y)*smoothstep(.22,.38,pelo.x)*min(pelo.x*uPelo,.030)*length(MP[1])*.5;'
 const VARIE = 'varying vec3 vPett; varying vec4 vOcchio;'
 
+/** I triangoli che hanno un po' di pelo: gli altri il guscio li butta comunque via, punto per punto. */
+function soloPelo(F, lod) { const I = F.indici[lod].array, p = F.attributi.pelo.array, q = []; for (let i = 0; i < I.length; i += 3) if (p[I[i] * 4] > 2 || p[I[i + 1] * 4] > 2 || p[I[i + 2] * 4] > 2) q.push(I[i], I[i + 1], I[i + 2]); return new THREE.BufferAttribute(new Uint16Array(q), 1) }
+
 export class Disegno {
   constructor(scena) {
     this.scena = scena; this.dati = new Float32Array(LARGO * RIGHE * 4); this.tex = new THREE.DataTexture(this.dati, LARGO, RIGHE, THREE.RGBAFormat, THREE.FloatType); this.tex.magFilter = this.tex.minFilter = THREE.NearestFilter; this.tex.needsUpdate = true
@@ -178,13 +181,14 @@ export class Disegno {
   }
   /** Una specie pronta da disegnare. */
   aggiungi(F, S) {
-    const maglia = (lod, quanti, mat, ombra) => {
-      const g = new THREE.InstancedBufferGeometry(); for (const [n, a] of Object.entries(F.attributi)) g.setAttribute(n, a); g.setIndex(F.indici[Math.min(lod, F.indici.length - 1)])
+    const maglia = (lod, quanti, mat, ombra, indici) => {
+      const g = new THREE.InstancedBufferGeometry(); for (const [n, a] of Object.entries(F.attributi)) g.setAttribute(n, a); g.setIndex(indici ?? F.indici[Math.min(lod, F.indici.length - 1)])
       const chi = new THREE.InstancedBufferAttribute(new Float32Array(quanti * 4), 4); chi.setUsage(THREE.DynamicDrawUsage); g.setAttribute('chi', chi); g.instanceCount = 0
       const o = new THREE.Mesh(g, mat); o.frustumCulled = false; o.matrixAutoUpdate = false; o.castShadow = !!ombra; o.receiveShadow = true; o.userData.senzaPiede = true; if (ombra) o.customDepthMaterial = ombra; o.visible = false; this.radice.add(o); return { o, g, chi, n: 0, max: quanti }
     }
     const pelle = this.materiale(F, ''), guscio = this.materiale(F, 'guscio'), om = this.ombra(F)
-    const X = { F, S, O: F.uccello ? new OssaturaAli(F.giunti, S) : new Ossatura(F.giunti, S, F.muso), livelli: [maglia(0, 12, pelle, om), maglia(1, 40, pelle, om), maglia(2, 60, pelle, null)], gusci: [maglia(F.lodGusci ?? 0, 4 * 24, guscio, null), maglia(1, 8 * 24, guscio, null)] }
+    const pelosi = F.finito ? [F.lodGusci ?? 0, 1].map((l) => soloPelo(F, l)) : [], tanti = (n, i) => pelosi[i]?.count === 0 ? 0 : n // gli uccelli nuovi hanno pelo solo sulle zampe, corvo, picchio e nocciolaia per niente
+    const X = { F, S, O: F.uccello ? new OssaturaAli(F.giunti, S) : new Ossatura(F.giunti, S, F.muso), livelli: [maglia(0, 12, pelle, om), maglia(1, 40, pelle, om), maglia(2, 60, pelle, null)], gusci: [maglia(F.lodGusci ?? 0, tanti(4 * 24, 0), guscio, null, pelosi[0]), maglia(1, tanti(8 * 24, 1), guscio, null, pelosi[1])] }
     const C = F.uccello ? null : semina(F, QUANTI.ciuffi)
     if (C) { const g = { attributi: F.attributi, indici: F.indici }; F.attributi = C.attributi; F.indici = [C.indici]; X.ciuffi = maglia(0, QUANTI.pelosi + 1, this.materiale(F, 'ciuffo'), null); Object.assign(F, g) }
     this.specie.set(F.nome, X); return X
@@ -198,7 +202,7 @@ export class Disegno {
   metti(X, corpo, dist, tinta = 0, fe = null) {
     if (this.righe >= RIGHE) return false
     const V = this.accanto; for (let i = 0, d = dist; i < V.length; i++) if (d < V[i]) { const q = V[i]; V[i] = d; d = q }
-    const lod = dist < QUANTI.fitto && dist < this.primi ? 0 : dist < QUANTI.vicini * 1.6 ? 1 : 2, L = X.livelli[lod]; if (L.n >= L.max) return false
+    const lod = dist < QUANTI.fitto && dist < this.primi ? 0 : dist < (X.F.finito ? Math.min(QUANTI.vicini * 1.6, X.F.scala * 110) : QUANTI.vicini * 1.6) ? 1 : 2 /* una cincia a venti metri è grande otto punti */, L = X.livelli[lod]; if (L.n >= L.max) return false
     const r = this.righe++; corpo.scrivi(this.dati, r * LARGO * 4, this.ox, this.oy, this.oz); const sporco = fe?.n ? 1 : 0; if (sporco) this.dati.set(fe.D, (r * LARGO + DA) * 4); const peloso = dist < QUANTI.pelo && dist < this.secondi; L.chi.setXYZW(L.n++, r + (lod === 0 ? (corpo.strizza ?? 0) * .25 : 0), peloso ? limita(dist / QUANTI.pelo * 2 - 1, 0, 1) : 1, tinta, sporco)
     if (peloso) { const n = Math.max(6, Math.round(QUANTI.gusci * (1 - 0.5 * dist / QUANTI.pelo))), G = X.gusci[lod]; for (let i = 1; i <= n && G.n < G.max; i++) G.chi.setXYZW(G.n++, r, i / n, tinta, sporco)
       const K = X.ciuffi; if (K && K.n < K.max) K.chi.setXYZW(K.n++, r, 0, tinta, sporco) }
