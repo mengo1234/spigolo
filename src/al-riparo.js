@@ -21,7 +21,7 @@ const lerp = (a, b, k) => a + (b - a) * k, caso = (n) => { let h = Math.imul(Mat
 // a vestirsi sul palco come prima, senza abbandonare il posto.
 const copioneFisso = d => d.recita && d.fa !== 'dj'
 /** Chi gira per il paese segue un copione, ma il cappuccio se lo tira su lo stesso: quando ha le mani libere e non è in mezzo a una scenetta. */
-const delPaese = (p) => p.gruppo.nome === 'paese', disturba = (p) => !!p.m.storia || p.corpo.haPosa || p.cose.some((q) => !q.via)
+const delPaese = (p) => p.gruppo.nome === 'paese', disturba = (p) => !!p.m.storia || p.saluta > 0 || p.cose.some((q) => !q.via && 'LRX'.includes(q.lato))
 
 /** Aggiunge al vestiario il giubbotto da mettersi se nevica: finché non serve non si disegna. Da chiamare prima di tinteggiare e cucire. */
 export function preparaGiubbotto(spec, seme, d = {}) {
