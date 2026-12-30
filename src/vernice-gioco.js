@@ -7,6 +7,7 @@ import { vivo } from './vivo.js'
 import { Carne } from './ferite-ossa.js'
 import { NOMI, PELLE_GLSL, TINTE } from './vernice-pelle.js'
 import { RUMORE, Vernice } from './vernice.js'
+import { VerniceMezzi } from './vernice-mezzi.js'
 import { Scia } from './vernice-scia.js'
 import { Addosso } from './vernice-addosso.js'
 
@@ -29,7 +30,7 @@ export class VerniceInGioco {
   crea() {
     if (this.fatto) return this.V; this.fatto = true; const M = this.M; this.A = new Addosso({ gente: (x, z, r) => this.attorno(x, z, r), colpito: (p, parte, q) => this.colpito(p.rif, parte, q) })
     this.V = new Vernice(M.scena, { quota: this.quota, mondo: M, tronco: this.tronco, protetti: (x, z, r) => this.protetti(x, z, r), addosso: (q) => this.A.prova(q), vento: () => [VENTO.x * 9 * VENTO.qui, VENTO.z * 9 * VENTO.qui] })
-    this.V.scia = new Scia(M.scena, { quota: this.quota, U: this.V.U, pelle: PELLE_GLSL, rumore: RUMORE, tinta: (k) => TINTE[NOMI[k]], vietato: (x, y, z) => this.V.vietato(x, y, z) }); this.V.batte = (dove, q) => this.suona(dove, q); this.V.scalda(); return this.V
+    this.V.scia = new Scia(M.scena, { quota: this.quota, U: this.V.U, pelle: PELLE_GLSL, rumore: RUMORE, tinta: (k) => TINTE[NOMI[k]], vietato: (x, y, z) => this.V.vietato(x, y, z) }); this.V.batte = (dove, q) => this.suona(dove, q); this.V.mezzi = new VerniceMezzi(this.V, M); this.V.scalda(); return this.V
   }
   spruzza(...a) { return this.crea().spruzza(...a) }
   palla(...a) { return this.crea().palla(...a) }
@@ -83,7 +84,7 @@ export class VerniceInGioco {
   reagisci(n, S, R) { S.poi = 0; n.gesto = { nome: uno(R.gesti), t: 0, dura: 2, lato: 1 }; this.dice(n, uno(S.volte > 2 ? BASTA : R.dice), 3, 2.35, 3, 'l’hai sporcato di vernice'); if (R.insegue && n.stato === 'scia') { S.insegue = R.insegue; S.v = n.v } }
 
   passo(dt, d) {
-    if (!this.fatto) return; this.V.passo(dt); this.A.passo(dt); { const y = d ? d.y ?? this.quota(d.x, d.z) : null; if (y !== null && this.yPrima != null && dt > 0) { const v = (y - this.yPrima) / dt; this.scende = Math.abs(v) < 30 ? (this.scende ?? v) + (v - (this.scende ?? v)) * Math.min(1, dt * 12) : 0 } this.yPrima = y } this.d = d; this.miei(dt, d)
+    if (!this.fatto) return; this.V.passo(dt); if (d) this.V.mezzi.prepara(d.x, d.z); this.A.passo(dt); { const y = d ? d.y ?? this.quota(d.x, d.z) : null; if (y !== null && this.yPrima != null && dt > 0) { const v = (y - this.yPrima) / dt; this.scende = Math.abs(v) < 30 ? (this.scende ?? v) + (v - (this.scende ?? v)) * Math.min(1, dt * 12) : 0 } this.yPrima = y } this.d = d; this.miei(dt, d)
     for (const [n, S] of this.sporchi) {
       if (n.vivo === false) { this.A.lava(n); this.sporchi.delete(n); continue } const o = n.corpoVero ?? n.ossuto ?? this.gente?.corpi?.pronti?.get(n); if (o?.carne) this.A.tieni(n, o.carne)
       if (S.maschera > 0 && (S.maschera -= dt) <= 0) this.A.strofina(n, 'testa')
