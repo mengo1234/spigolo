@@ -2,7 +2,7 @@
 //   const c = await ChiomaVicina.nasce({ spec, riga, testa, vestito, taglio, seme }); maglia.add(c.o)    c.via()
 import * as THREE from 'three'
 import * as K from './persone-corpo.js'
-import { cresce, DONNE } from './chioma-donna.js'
+import { cresce, taglioDonna } from './chioma-donna.js'
 
 const lineare = (h) => [h >> 16, h >> 8 & 255, h & 255].map((x) => { x /= 255; return x < .04045 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4 })
 let trama = null, mat = null, buio = null
@@ -52,7 +52,7 @@ void Mia(const in IncidentLight directLight, const in vec3 geometryPosition, con
 export function tinteDi(spec) { const T = (n) => spec.tinte.find((t) => t[0] === K.POSTO.capelli + n)?.[1], a = lineare(T(0) ?? 0x4a3322), m = lineare(T(2) ?? T(0) ?? 0x6a4a30); return { scuro: a.map((x) => x * .42), chiaro: a.map((x, i) => Math.min(.75, (x * 1.5 + m[i] * .6))) } }
 export class ChiomaVicina {
   static async nasce({ spec, riga, testa, vestito, taglio = 'lungomosso', seme = 0, tinte = tinteDi(spec) }) {
-    const t = await caricaTrama(); if (!mat) materiale(t); const g = cresce({ testa, vestito, forma: spec.forma, taglio: DONNE[taglio], seme }); let r; do { r = g.next() } while (!r.done); return new ChiomaVicina(r.value, riga, tinte)
+    const t = await caricaTrama(); if (!mat) materiale(t); const g = cresce({ testa, vestito, forma: spec.forma, taglio: taglioDonna(taglio), seme }); let r; do { r = g.next() } while (!r.done); return new ChiomaVicina(r.value, riga, tinte)
   }
   constructor(Z, riga, { scuro, chiaro }) {
     const g = new THREE.InstancedBufferGeometry(), B = (a, n) => new THREE.BufferAttribute(a, n), corti = (a, n) => { const o = new Int8Array(a.length / n * 4); for (let i = 0; i < a.length / n; i++) for (let k = 0; k < 3; k++) o[i * 4 + k] = a[i * n + k] * 127; return new THREE.BufferAttribute(o, 4, true) }, uno = (a) => { const o = new Uint16Array(a.length); for (let i = 0; i < a.length; i++) o[i] = a[i] * 65535; return o }
