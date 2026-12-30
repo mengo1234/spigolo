@@ -2,7 +2,7 @@
 // Il materiale vero della neve su un pendio finto: ghiaccio, battuto, fresca. Lo apre prove/neve-materiale.mjs.
 import * as THREE from 'three'
 import { LUCE } from '/src/luce.js'
-import { Aperto, SOLE } from '/src/aperto.js'
+import { Aperto } from '/src/aperto.js'
 import { qualita } from '/src/qualita.js'
 import { tramaRumore, tramaRoccia } from '/src/paesaggio-trame.js'
 import { VARIANTI, cambiato } from '/prove/neve-varianti.js'
@@ -14,10 +14,10 @@ let peggio = [9, 0, 0]; for (let x = -900; x < 900; x += 9) for (let z = -900; z
 const uno = (...c) => { const x = new THREE.DataTexture(new Uint8Array(c), 1, 1); x.needsUpdate = true; return x }, U = { uRoccia: { value: tramaRoccia(512) }, uRumore: { value: rum }, uMappa: { value: null }, uMappaDa: { value: new THREE.Vector2(-1e4, -1e4) }, uMappaDim: { value: new THREE.Vector2(2e4, 2e4) }, uLago: { value: new THREE.Vector2(1e5, 1e5) }, uBosco: { value: uno(0, 0, 0, 0) }, uBoscoDa: { value: 0 }, uBoscoDim: { value: 1 } }
 const finto = Object.create(Aperto.prototype); Object.assign(finto, { contatti: { U: { uPiedi: { value: null }, uPiediDove: { value: new THREE.Vector3() } } }, paesaggio: { U } })
 const mats = {}, esito = {}
-const fai = (nome) => { const m = finto.materialeNeve(), prima = m.onBeforeCompile; if (nome !== 'ora') { m.defines = { ...m.defines, ['LEVA_' + Object.keys(mats).length]: 1 }; m.onBeforeCompile = function (s, q) { prima.call(this, s, q); const L = []; s.fragmentShader = cambiato(s.fragmentShader, VARIANTI[nome], L); esito[nome] = L } } return (mats[nome] = m) }
+const fai = (nome) => { const m = finto.materialeNeve(), suo = m.onBeforeCompile, prima = function (s, q) { suo.call(this, s, q); soleNeve = s.uniforms.uSole.value.copy(S) }; m.onBeforeCompile = prima; if (nome !== 'ora') { m.defines = { ...m.defines, ['LEVA_' + Object.keys(mats).length]: 1 }; m.onBeforeCompile = function (s, q) { prima.call(this, s, q); const L = []; s.fragmentShader = cambiato(s.fragmentShader, VARIANTI[nome], L); esito[nome] = L } } return (mats[nome] = m) }
 const scena = new THREE.Scene(); scena.fog = new THREE.Fog(0xffffff, 1, 5000); const sole = new THREE.DirectionalLight(0xfff2dd, 3); scena.add(sole)
-const S = new THREE.Vector3(-.56, .47, .68).normalize(); sole.position.copy(S)
-const luceSole = (v) => { SOLE.copy(v); LUCE.uSoleV.value.copy(v) }
+var S = new THREE.Vector3(-.56, .47, .68).normalize(); sole.position.copy(S)
+let soleNeve = null; const luceSole = (v) => { soleNeve?.copy(v); LUCE.uSoleV.value.copy(v) }
 const LUOGHI = { ghiaccio: { c: meglio, mappa: uno(16, 255, 128, 0), mar: 4, su: .42 }, battuto: { c: peggio, mappa: uno(16, 255, 128, 0), mar: 4, su: .2 }, ripido: { c: peggio, mappa: uno(16, 255, 128, 0), mar: 4, su: .42 }, fresca: { c: peggio, mappa: uno(0, 0, 128, 0), mar: -4, su: .2 } }
 const cam = new THREE.PerspectiveCamera(52, W / H, .2, 6000), maglia = new THREE.Mesh(new THREE.BufferGeometry(), null); maglia.frustumCulled = false; maglia.receiveShadow = true; scena.add(maglia)
 function posto(nome) { const L = LUOGHI[nome], [, cx, cz] = L.c, n = 128, R = 80, p = [], q = [], d = [], g = [], ix = []; const N = new THREE.Vector3(0, 1, L.su).normalize(), y = (z) => -(z - cz) * L.su
