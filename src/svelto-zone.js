@@ -7,6 +7,8 @@ const d = (inizio) => senzaCommenti(riga(DIRNDL, inizio)), orlo = riga(DIRNDL, '
 /** Prima di main, solo nel programma svelto. */
 export const DIRNDL_SVELTO = /* glsl */`
 #ifdef RIPIEGO
+// davantiPista (tute-tessuto.js) in una riga: quale tinta ha la giacca a quell'altezza, 0 tela, 1 spalle, 3 filo; k = taglio + 1. Due bit per taglio, tre fasce. La gemella coi rami costava 0,44 s al compilatore di Windows.
+float zonaGiacca(float y, int k) { if (k > 7) k -= 7; bool bassa = k == 3 || k == 5 || k == 6; int z = (y > (bassa ? 1.304 : k == 0 ? 1.318 : 1.383) ? 401 : y > (bassa ? 1.178 : 1.353) ? 42080 : 5120) >> (k * 2) & 3; return z == 2 ? 3. : float(z); }
 void dirndlSvelto(inout vec3 col, vec3 t1, vec3 t3) {
 ${['  vec3 p = vRest;', '  float px = max(', '  float scollo =', '  float ca = smoothstep('].map(d).join('\n')}
 ${orlo}
@@ -17,8 +19,9 @@ ${['  float gr = a - mix(', '  float pg = max('].map(d).join('\n')}
 `
 /** Quello che la sartoria cuce sopra: di una cerniera si vede la fila dei denti, il nastro resta del colore che la giacca ha lì. Il resto com'era, col colore del capo. */
 export const CUCITO_SVELTO = /* glsl */`
-  if (strato == 13) { float che = floor(vUvp.x * 8.), a = abs(clamp((fract(vUvp.x * 8.) - .02) / .96, 0., 1.) - .5); vec3 t2 = tinta(2.).rgb; col = tinta(0.).rgb; gStoffa = 1.; gRuvido = .8;
-    if (che < .5 || che > 1.5 && che < 2.5 && vUvp.y < .1) { if (vChi.x == 15.) col = davantiPista(vRest.y, int(grezza(59.).w * 255. + .5) - 1, col, tinta(1.).rgb, tinta(3.).rgb); if (che < .5) { col = mix(col * .96, t2 * .55, smoothstep(.17, .155, a)); col = mix(col, t2 * .44, smoothstep(.135, .125, a)); } else col *= .8; }
+  if (strato == 13) { float che = floor(vUvp.x * 8.), a = abs(clamp((fract(vUvp.x * 8.) - .02) / .96, 0., 1.) - .5); vec3 t2 = tinta(2.).rgb; float q = 0.; gStoffa = 1.; gRuvido = .8;
+    if (vChi.x == 15.) q = zonaGiacca(vRest.y, int(grezza(59.).w * 255. + .5)); col = tinta(q).rgb;
+    if (che < .5 || che > 1.5 && che < 2.5 && vUvp.y < .1) { if (che < .5) { col = mix(col * .96, t2 * .55, smoothstep(.17, .155, a)); col = mix(col, t2 * .44, smoothstep(.135, .125, a)); } else col *= .8; }
     else if (che < 1.5) { col = mix(t2, vec3(.16), .55); gRuvido = .36; gMetallo = .55; gStoffa = 0.; } }
 `
 /** Dentro il ramo delle stoffe, dove ci sono già col, t0, strato, tipo, mm e vic. */
