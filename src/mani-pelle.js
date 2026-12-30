@@ -49,11 +49,11 @@ export class Pelle {
     for (let j = 0; j < T.length; j += 3) { A.set(T[j] / 1000, T[j + 1] / 1000, T[j + 2] / 1000).applyQuaternion(q); const k = this.casa(x + A.x, z + A.z), h = this.H[k] - A.y; if (this.K[k] & 2) corno = true; if (h > y) { y = h; pelle = !!(this.K[k] & 1) } if (T[j + 2] < 60) { su += h; n++ } }
     vuoto = y - su / n; out.y = y - PELO; out.vuoto = vuoto; out.pelle = pelle; out.corno = corno; return out
   }
-  /** I due posti migliori: vicini a dove cadono le mani, dove il guanto posa bene e il braccio arriva. */
-  cerca(lama) {
+  /** I due posti migliori: vicini a dove cadono le mani, dove il guanto posa bene e il braccio arriva. A passi: si cerca mentre si cammina verso l'animale. */
+  *cerca(lama) {
     let alto = 0; for (const x of [-0.1, 0, 0.1]) for (const z of [-0.4, -0.5]) alto += this.alta(x, z) / 6; const basso = this.basso = 1 - liscio(0.12, 0.36, alto), sy = 0.85 - 0.27 * basso, R = {}, scelte = [[], []]
     for (const i of [0, 1]) { const l = i ? 1 : -1
-      for (let a = -0.04; a <= 0.26; a += 0.035) for (let z = -0.68; z <= -0.27; z += 0.035) for (let v = 0; v < 3; v++) {
+      for (let a = -0.04; a <= 0.26; a += 0.035, yield) for (let z = -0.68; z <= -0.27; z += 0.035) for (let v = 0; v < 3; v++) {
         const x = l * a, q = this.gira(i, x, z, lama, v), r = this.scende(i, x, z, q, lama, R); if (r.corno || !r.pelle) continue; const p = new THREE.Vector3(x, r.y, z), w = new THREE.Vector3(POLSO.x * l, POLSO.y, POLSO.z).applyQuaternion(q).add(p), lungo = Math.hypot(w.x - 0.016 - l * 0.172, w.y - sy, w.z + 0.19)
         const piega = polso(i, sy, w, q); scelte[i].push({ p, q, w, manca: Math.max(0, lungo - 0.47), voto: Math.hypot(a - 0.1, (z + 0.46) * 0.8) + 2.5 * r.vuoto + 12 * Math.max(0, lungo - 0.49) + 3 * Math.max(0, 0.26 - lungo) + 0.5 * Math.max(0, piega - 0.5) + 3 * Math.max(0, piega - 0.85) })
       } scelte[i].sort((a, b) => a.voto - b.voto); scelte[i].length = Math.min(40, scelte[i].length) }
