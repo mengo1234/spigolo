@@ -11,6 +11,7 @@ import { sobrio } from './krampus-sobrio.js'
 import { scosta, congeda, coperto, occhioVero } from './krampus-distanza.js'
 import { Corpo } from './movimenti.js'
 import { villaggio, POSTI, CENTRO, quotaPark, versoLocale, pavimento } from './krampus-villaggio.js'
+import { NelBianco, battiVillaggio } from './krampus-neve.js'
 import { protetti } from './bambini-salvi.js'
 import { InMano, Armeria } from './krampus-inmano.js'
 import { Maschere } from './krampus-maschere.js'
@@ -45,7 +46,7 @@ function sci(k) {
 /** Uno di loro col suo corpo. La giornata dice dove va; qui ci va lui, coi suoi passi. */
 class Vivo {
   constructor(S, k, corpo) {
-    this.S = S; this.k = k; this.corpo = corpo; this.vero = true; const c = this.c = new Corpo(corpo.P, k.i * 7 + 3, .6); c.suolo = (x, z) => S.suolo(x + OX, z + OZ); this.M = new Mosse(c, { seme: k.i * 7 + 3, evento: (n, d) => this.succede(n, d), indole: { coraggio: k.chi.reazione === 'timido' ? .3 : .75, robusto: lim((k.chi.statura ?? 1) - .4, .3, 1), nervi: .5 } }); this.M.riga = -1; this.guida = new Guida(this.M, k, { banda: S.K.banda, origine: { x: OX, z: OZ }, vede: (x, z) => S.vede(x, z) })
+    this.S = S; this.k = k; this.corpo = corpo; this.vero = true; const c = this.c = new Corpo(corpo.P, k.i * 7 + 3, .6); this.neve = new NelBianco(S.M, { x: OX, z: OZ }); c.suolo = (x, z) => S.suolo(x + OX, z + OZ) - this.neve.giu; this.M = new Mosse(c, { seme: k.i * 7 + 3, evento: (n, d) => this.succede(n, d), indole: { coraggio: k.chi.reazione === 'timido' ? .3 : .75, robusto: lim((k.chi.statura ?? 1) - .4, .3, 1), nervi: .5 } }); this.M.riga = -1; this.guida = new Guida(this.M, k, { banda: S.K.banda, origine: { x: OX, z: OZ }, vede: (x, z) => S.vede(x, z) })
     this.botte = new Botte(this.M, k, { x: OX, z: OZ }, (x, z) => S.K.banda.libero(x, z)); this.arma = new InMano(corpo.gruppo, k.i); this.sci = [sci(corpo.P.scala), sci(corpo.P.scala)]; for (const s of this.sci) { s.visible = false; corpo.gruppo.add(s) }
     // la camera dei dialoghi lo cerca fra gli attori (inquadrature.js)
     this.attore = { chi: k.chi, pronto: true, s: { gruppo: { get visible() { return corpo.gruppo.visible }, set visible(_) {}, position: new THREE.Vector3() }, dettaglio() {} }, occhio: (v = V()) => this.osso(v, 'Head', .07, .10), petto: (v = V()) => { const a = this.osso(V(), 'Spine2', .05, 0); this.osso(v, 'Spine2', .05, .3).sub(a).y = 0; return v.normalize() } /* un verso, come fronte: la camera sceglie su dove è girato il corpo */, fronte: (v = V()) => { const a = this.osso(V(), 'Head', .07, 0); return this.osso(v, 'Head', .07, .3).sub(a).normalize() }, volto: null, g: null }
@@ -55,20 +56,21 @@ class Vivo {
   /** A piedi lo porta la guida (krampus-guida.js); quando scivola la posizione è quella della giornata e la posa la fanno le mosse. */
   passo(dt, lontano, tu) {
     const { k, c, M, guida } = this, scia = k.stato === 'scia' || k.salta_ || !!k.volo || k.sci && k.v > 1.9 && !k.fase
+    const duro = scia || M.stare !== 'piedi' && !M.R || k.capanna || k.nascosto || this.S.sulDuro(c.x + OX, c.z + OZ); this.neve.passo(dt, c, lontano, duro, !!M.R || k.scosso === 'terra')
     if (scia) { const nuovo = !M.S; guida.passo(dt); M.scia({ x: k.x - OX, z: k.z - OZ, giro: PI - k.rotta, v: k.v, aria: k.alto || 0 }); M.passo(dt, { tu, vicini: this.S.bimbiQui }); if (nuovo) for (const s of this.sci) s.visible = true
       for (const i of [0, 1]) { const q = M.sci[i], s = this.sci[i]; s.position.set(q.x, q.y + (k.alto > .05 ? 0 : .02) /* sui dossi il legno dritto spariva nella neve */, q.z); s.rotation.set(q.punta, q.giro, -q.spigolo, 'YXZ') } } else {
       if (M.S) { M.scia(null); guida.fuori = false /* scende dagli sci e prosegue da lì, senza rimettersi al posto di colpo */; for (const s of this.sci) s.visible = false } if (k.fase === 'faccia') scosta(M, tu, (x, z) => this.S.K.banda.libero(x + OX, z + OZ)); guida.passo(dt, { tu, vicini: this.S.bimbiQui })
       if (M.stare !== 'piedi' && k.meta && !k.fase) k.aspetta = Math.max(k.aspetta ?? 0, .1) // la giornata aspetta che si sia alzato davvero
       if (k.gesto && k.gesto !== this.era) { this.era = k.gesto; if (GESTO[k.gesto.nome]) M.chiedi(GESTO[k.gesto.nome], { tu }) }
     }
-    this.botte.passo(); this.corpo.passo(dt, lontano, { detto: k.detto }); this.corpo.sobrio?.passo(); this.arma.passo(M, dt, lontano, c.y)
+    this.neve.segni(dt, c, lontano, duro || !!M.R); this.botte.passo(); this.corpo.passo(dt, lontano, { detto: k.detto }); this.corpo.sobrio?.passo(); this.arma.passo(M, dt, lontano, c.y)
   }
 }
 
 export class KrampusScena {
   /** H: il Copione (copione.js), che porta con sé palco e mondo. */
   constructor(H) {
-    this.H = H; const palco = this.palco = H.scena, M = this.M = H.mondo; this.G = new THREE.Group(); this.G.name = 'krampus'; this.G.position.set(OX, 0, OZ); M.scena.add(this.G); this.vivi = new Map(); this.bimbiQui = []; this.T = {}; this.tuM = { x: 0, y: 0, z: 0, k: 1, testa: {}, petto: {} }; this.piani = POSTI.capanne.map((c) => ({ c, y: pavimento(c, (x, z) => M.altezza(x, z)) }))
+    this.H = H; const palco = this.palco = H.scena, M = this.M = H.mondo; this.G = new THREE.Group(); this.G.name = 'krampus'; this.G.position.set(OX, 0, OZ); M.scena.add(this.G); battiVillaggio(M); this.vivi = new Map(); this.bimbiQui = []; this.T = {}; this.tuM = { x: 0, y: 0, z: 0, k: 1, testa: {}, petto: {} }; this.piani = POSTI.capanne.map((c) => ({ c, y: pavimento(c, (x, z) => M.altezza(x, z)) }))
     this.K = new Krampus({ mondo: { quota: (x, z) => M.altezza(x, z), pista: pistaDi(H.vie), posti: posti(), chi: CHI.filter((c) => KRAMPUS[c.id] && PRONTI.has(c.id)) /* solo chi ha già un corpo */, vede: (x, z) => this.vede(x, z), libera: (a, b, x, z) => this.libera(a, b, x, z), difesa: (x, z) => (M.lotta?.tu?.L.P.attivo ? M.lotta.difesa?.stato(x, z) : null) ?? null, bimbi: (x, z, r) => { for (const _ of protetti(M, this.gente(), x, z, r)) return true; return false } },
       gioco: { b: (id) => H.storia.T.gente?.[id]?.b ?? 0, ricorda: (id, n, che) => H.incontri.ricorda(id, n, che), apri: (...q) => this.apri(...q), manda: (tipo, d) => this.sente(tipo, d) } }); this.K.banda.leggi(H.io.trama?.krampus); this.K.lite.freddo = lim(+H.io.trama?.krampus?.freddo || 0, 0, 4000); this.salvato = 0
     // spari e botti si sentono; i colpi delle mani e delle armi li dà chi fa i danni con colpito()
@@ -77,6 +79,8 @@ export class KrampusScena {
   gente() { return this.H.S?.gente?.lista ?? this.H.gente?.lista ?? [] }
   /** Il terreno coi salti e i pavimenti delle capanne: sulla soglia si sale in mezzo metro. */
   suolo(x, z) { const h = this.M.altezza(x, z) + quotaPark(x, z); for (const { c, y } of this.piani) { const [a, b] = versoLocale(c, x, z), d = Math.max(Math.abs(a) - c.w / 2, Math.abs(b) - c.d / 2); if (d < .5) return y + (h - y) * lim(d / .5, 0, 1) } return h }
+  /** Pavimenti, soglie e salti di neve lavorata: lì non si affonda. */
+  sulDuro(x, z) { if (quotaPark(x, z) > .02) return true; for (const { c } of this.piani) { const [a, b] = versoLocale(c, x, z); if (Math.max(Math.abs(a) - c.w / 2, Math.abs(b) - c.d / 2) < .5) return true } return false }
   vede(x, z) { const c = this.camera; if (!c) return false; const dx = x - c.position.x, dz = z - c.position.z, l = Math.hypot(dx, dz); return l < 45 || l < 380 && (dx * DIR.x + dz * DIR.z) / l > .5 }
   libera(a, b, x, z) { const l = Math.hypot(x - a, z - b), n = Math.ceil(l / 1.2); for (let i = 1; i < n; i++) { const X = a + (x - a) * i / n, Z = b + (z - b) * i / n; if (this.M.coperto?.(X, Z) > .8 && this.M.urto(X, Z)) return false; for (const { c } of this.piani) { const [u, v] = versoLocale(c, X, Z); if (Math.abs(u) < c.w / 2 && Math.abs(v) < c.d / 2) return false } } return true }
 
