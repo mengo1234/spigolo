@@ -11,6 +11,7 @@
 //   node prove/giro-fluido.mjs tabella prima dopo   la tabella per il diario
 //   node prove/giro-fluido.mjs chiudi
 import puppeteer from 'puppeteer-core'
+import { programmiNati } from './programmi-nati.js'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 const E = process.env, [, , che = 'giro', nome = 'prova', terzo] = process.argv, SPIA = E.SPIA ?? 9333, PORTA = E.PORTA ?? 5410, DOVE = 'prove/uscite/fluido'; mkdirSync(DOVE, { recursive: true })
 const [W, H] = (E.MISURA ?? '2560x1440').split('x').map(Number), LIVELLO = E.LIVELLO ?? 'estrema', SU = E.SU ?? 'spento'
@@ -310,5 +311,6 @@ if (che === 'apri') {
   if (che === 'ombre') for (const n of scelti) for (const [c, t, L] of await p.evaluate((q) => __giro.ombre(q), n)) console.log(`■ ${n} : ${c} disegni, ${(t / 1e6).toFixed(2)} M\n` + L.map(([k, [a, b]]) => `■   ${(a / 1e3).toFixed(0).padStart(6)} mila ${String(b).padStart(4)} ch  ${k}`).join('\n'))
   if (che === 'testa') for (const n of scelti) for (const q of await p.evaluate((n) => __giro.testa(n), n)) { if (q.guasto) { for (const l of q.guasto.righe) console.log('■  ', q.gradi, l); for (const k in q.guasto.foto) writeFileSync(`${DOVE}/testa-${n}-${q.gradi}-${k}.jpg`, Buffer.from(q.guasto.foto[k].split(',')[1], 'base64')) } console.log(`■ testa ${n} ${String(q.gradi).padStart(3)}° · stesso modo ${JSON.stringify(q.stesso)} · modi diversi ${JSON.stringify(q.diverso)} · ${q.prima[0]} → ${q.nuovo[0]} ch · ${(q.prima[1] / 1e6).toFixed(2)} → ${(q.nuovo[1] / 1e6).toFixed(2)} M`) }
   if (che === 'pesi') { const T = {}; for (const n of scelti) { await p.evaluate((l) => { window.__soloPesi = l[0]; window.__muro = l[1] }, [E.SOLO?.split(',') ?? null, !!E.MURO]); await p.evaluate((g) => { window.__giri = g }, +E.GIRI || 0); const o = T[n] = await p.evaluate((q) => __giro.pesi(q), n); console.log('uguali?', n, JSON.stringify(await p.evaluate(() => __giro.uguali))); console.log(`\n■ ${n} (${Object.values(o)[0][0].toFixed(1)} ms${await p.evaluate(() => __giro.muto) ? ', cronometro muto: tempi aspettando la scheda' : ''})`); for (const [k, [a, c, cpu, tr, ch, [me, giu, su]]] of Object.entries(o).sort((x, y) => (y[1][0] - y[1][1]) - (x[1][0] - x[1][1]))) console.log(`  ${k.padEnd(24)} scheda ${(a - c).toFixed(1).padStart(6)} ms · processore ${cpu.toFixed(1).padStart(5)} ms · ${(tr / 1e6).toFixed(2)} M · ${ch} ch · a coppie ${me.toFixed(1)} (metà fra ${giu.toFixed(1)} e ${su.toFixed(1)})`) } writeFileSync(`${DOVE}/${nome}-pesi-${W}x${H}.json`, JSON.stringify(T, null, 1)) }
-  b.disconnect(); process.exit(0)
+  const nati = await p.evaluate(programmiNati).catch(() => null); for (const r of nati?.rotti ?? []) console.log('■ NO, programma non nato:', r.chi, r.detto) // numeri presi con qualcosa che non si disegna non valgono
+  b.disconnect(); process.exit(nati?.rotti.length ? 1 : 0)
 }

@@ -2,7 +2,7 @@
 // Le ferite viaggiano nella riga delle ossa di ognuno, in caselle che nessuno usa: niente materiali in più, e restano attaccate alla pelle.
 import * as THREE from 'three'
 import { FERITE_GLSL, QUANTE_FERITE, nuoveFerite } from './ferite.js'
-import { RUMORE_VOLUME } from './tabelle-rumore.js'
+import { FOGLIO, RUMORE_VOLUME } from './tabelle-rumore.js'
 import { GANCI, INDICE, OSSA, RIGA, RIPOSO, datiOssa } from './persone-corpo.js'
 
 const CASA = 198 * 4, SEGNO = 206 * 4 // caselle 198-201 posti, 202-205 tempi, 206 quante sono, 220 lo squarcio (centro e raggio)
@@ -63,6 +63,6 @@ export function insanguinaOssa(s) {
 /** L'ombra perde lo stesso pezzo. */
 insanguinaOssa.ombra = (s) => {
   s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nflat varying vec4 vFer; varying vec3 vPR;').replace('vec4 pR = vec4(position, 1.);', 'vPR = position; vFer = texelFetch(ossaT, ivec2(206, int(chi.y + .5)), 0); vec4 pR = vec4(position, 1.);')
-  s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nflat varying vec4 vFer; varying vec3 vPR;\n' + RUMORE_VOLUME + '\n' + TAGLIO()).replace('#include <map_fragment>', '#include <map_fragment>\nif (vFer.y > .5) { float zuppo; if (mozzo(vPR, vFer, zuppo)) discard; }')
+  s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nflat varying vec4 vFer; varying vec3 vPR;\n' + FOGLIO + '\n' + RUMORE_VOLUME + '\n' + TAGLIO()).replace('#include <map_fragment>', '#include <map_fragment>\nif (vFer.y > .5) { float zuppo; if (mozzo(vPR, vFer, zuppo)) discard; }')
 }
 GANCI.push(insanguinaOssa) // il materiale della gente la chiama quando si compila
