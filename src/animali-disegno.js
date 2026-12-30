@@ -187,7 +187,7 @@ export class Disegno {
       const o = new THREE.Mesh(g, mat); o.frustumCulled = false; o.matrixAutoUpdate = false; o.castShadow = !!ombra; o.receiveShadow = true; o.userData.senzaPiede = true; if (ombra) o.customDepthMaterial = ombra; o.visible = false; this.radice.add(o); return { o, g, chi, n: 0, max: quanti }
     }
     const pelle = this.materiale(F, ''), guscio = this.materiale(F, 'guscio'), om = this.ombra(F)
-    const pelosi = F.finito ? [F.lodGusci ?? 0, 1].map((l) => soloPelo(F, l)) : [], tanti = (n, i) => pelosi[i]?.count === 0 ? 0 : n // gli uccelli nuovi hanno pelo solo sulle zampe, corvo, picchio e nocciolaia per niente
+    const pelosi = [F.lodGusci ?? 0, 1].map((l) => soloPelo(F, l)), tanti = (n, i) => pelosi[i].count ? n : 0 // gli uccelli nuovi hanno pelo solo sulle zampe, corvo, picchio e nocciolaia per niente; aquila e gracchio, a mezza distanza, un triangolo su dieci
     const X = { F, S, O: F.uccello ? new OssaturaAli(F.giunti, S) : new Ossatura(F.giunti, S, F.muso), livelli: [maglia(0, 12, pelle, om), maglia(1, 40, pelle, om), maglia(2, 60, pelle, null)], gusci: [maglia(F.lodGusci ?? 0, tanti(4 * 24, 0), guscio, null, pelosi[0]), maglia(1, tanti(8 * 24, 1), guscio, null, pelosi[1])] }
     const C = F.uccello ? null : semina(F, QUANTI.ciuffi)
     if (C) { const g = { attributi: F.attributi, indici: F.indici }; F.attributi = C.attributi; F.indici = [C.indici]; X.ciuffi = maglia(0, QUANTI.pelosi + 1, this.materiale(F, 'ciuffo'), null); Object.assign(F, g) }

@@ -1,1 +1,1 @@
-[{"dove":"ubuntu","nome":"costruzione","fai":"npx vite build"}]
+[{"dove":"ubuntu","nome":"foto","fai":"ANGOLO=swiftshader USCITE=prove/uscite/nuvola node prove/uomo-donna-foto.mjs"},{"dove":"windows","nome":"compila","fai":"echo RAMO; node prove/gente-compila.mjs || true; echo RAMO2; node prove/gente-compila.mjs || true; git fetch -q --depth 1 origin main; git checkout -q FETCH_HEAD -- src; echo MAIN; node prove/gente-compila.mjs || true; echo MAIN2; node prove/gente-compila.mjs || true"}]
