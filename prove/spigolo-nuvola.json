@@ -1,0 +1,1 @@
+[{"dove":"ubuntu","nome":"media","fai":"LIVELLO=media USCITE=prove/uscite/nuvola node prove/programmi-attesi.mjs"},{"dove":"ubuntu","nome":"ultra","fai":"USCITE=prove/uscite/nuvola COTTURA=40 AL=60 DOPO=120 node prove/programmi-attesi.mjs"}]
