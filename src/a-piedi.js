@@ -18,7 +18,7 @@ import { contattiPedone } from './contatti-pedone.js'
 import { Calpestio } from './calpestio.js'
 import { Nuoto } from './nuoto.js'
 import { disteso } from './sci-lasciati.js'
-import { Postura } from './postura.js'
+import { Postura } from './a-terra.js'
 
 const tra2 = (a, b, k) => a + (b - a) * k, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), g = 9.81, giro = (a) => Math.atan2(Math.sin(a), Math.cos(a)), tra = (a, b) => a + (b - a) * Math.random()
 const DRITTO = { altezza: () => 0, n: V(0, 1, 0), normale: () => DRITTO.n }, A = V(), CENTRO = V()

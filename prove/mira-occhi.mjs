@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { Vector3 } from 'three'
 import { tu } from './giocatore-nodo.mjs'
 const deposito = {}; globalThis.innerWidth = 1280; globalThis.innerHeight = 720; Object.defineProperty(globalThis, 'localStorage', { value: { getItem: (k) => deposito[k] ?? null, setItem: (k, v) => { deposito[k] = v } }, configurable: true })
-const { mondo } = await import('./postura-nodo.mjs'), { ARMI } = await import('../src/armi.js')
+const { mondo } = await import('./a-terra-nodo.mjs'), { ARMI } = await import('../src/armi.js')
 for (const id of Object.keys(ARMI).filter((k) => !ARMI[k].ottica)) for (const q of [0, 1, 2]) {
   delete deposito['spigolo-mira']; const w = mondo(id), { a, d, giro, B, scena } = w, pos = new Vector3(), mira = new Vector3(); Object.assign(scena, { pos: new Vector3(), mira: new Vector3(), c: { near: .2, updateProjectionMatrix() {} } }); d.regia = (p, m) => { p.set(0, 3, 4); m.set(0, 1, -4); a.regia(d, p, m); pos.copy(p); mira.copy(m) }
   await a.gruppo.userData.pronto; giro(.4); B.vai(q); giro(2); a.comando({ che: 'mira', giu: true, dx: 0, dy: 0 }); giro(1); assert(tu.testa.visible && !a.occ, 'di suo si sta alla spalla'); a.comando({ che: 'vista', giu: true }); giro(1); assert.equal(deposito['spigolo-mira'], 'occhi')

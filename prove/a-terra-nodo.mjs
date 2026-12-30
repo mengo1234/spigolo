@@ -1,4 +1,4 @@
-// Guarda e misura le pose basse senza browser: node prove/postura-nodo.mjs [cartella]
+// Guarda e misura le pose basse senza browser: node prove/a-terra-nodo.mjs [cartella]
 import { Group, Vector3 } from 'three'
 import { tu } from './giocatore-nodo.mjs'
 import * as D from './disegna-nodo.mjs'
@@ -14,7 +14,7 @@ export function mondo(id, pend = 0, lato = 0) {
 }
 /** Il punto più basso di ogni maglia rispetto alla neve, in centimetri. */
 export function sotto(suolo) { const o = {}; tu.gruppo.updateMatrixWorld(true); tu.gruppo.traverse((m) => { if (!m.isMesh) return; for (let q = m; q; q = q.parent) if (!q.visible) return; if (m.material.type === 'MeshBasicMaterial' || m.material.type === 'ShaderMaterial') return; m.skeleton?.update(); const X = D.vertici(m); let b = 9; for (let i = 0; i < X.length; i += 3) b = Math.min(b, X[i + 1] - suolo.altezza(X[i], X[i + 2])); let n = m.name || m.parent?.name || m.material.name || m.type; for (let q = m; q; q = q.parent) if (q.userData.pezzi) n = 'arma ' + n; o[n] = Math.min(o[n] ?? 9, b * 100) }); return o }
-if (process.argv[1].endsWith('postura-nodo.mjs')) {
+if (process.argv[1].endsWith('a-terra-nodo.mjs')) {
   const dir = process.argv[2] ?? 'prove/uscite/postura'; mkdirSync(dir, { recursive: true })
   for (const [nome, id, q, pend] of [['ginocchio', 'cecchino', 1, 0], ['steso', 'cecchino', 2, 0], ['steso-pendio', 'cecchino', 2, .35], ['libero', null, 2, 0], ['chino', null, 1, 0]]) {
     const { a, d, giro, B, suolo } = mondo(id, pend); if (a) await a.gruppo.userData.pronto; giro(.5); B.vai(q); giro(2); a?.comando({ che: 'mira', giu: true, dx: 0, dy: 0 }); giro(1.5)
