@@ -21,11 +21,12 @@ const occhio = (soglia) => {
 }
 try {
   await new Promise((si, no) => { G.stdout.on('data', (d) => { const t = String(d); if (!/^·/.test(t)) process.stdout.write(t.slice(0, 600)); if (/pronta in/.test(t)) si() }); G.on('exit', () => no(Error('il gioco non è partito'))) })
-  b = await puppeteer.connect({ browserURL: `http://127.0.0.1:${env.SPIA}`, defaultViewport: null, protocolTimeout: 1200000 }); const p = (await b.pages()).find((q) => q.url().includes(':' + env.PORTA)); p.on('pageerror', (e) => console.log('ERR', e.message))
+  b = await puppeteer.connect({ browserURL: `http://127.0.0.1:${env.SPIA}`, defaultViewport: null, protocolTimeout: 1200000 }); const p = (await b.pages()).find((q) => q.url().includes(':' + env.PORTA)); p.on('pageerror', (e) => console.log('ERR', e.message)); p.on('console', (m) => { if (/context lost|GL_INVALID|Metal/i.test(m.text())) console.log('▪ dalla scheda:', m.text().slice(0, 300)) }); let era = 0, fermo = false
   await p.evaluate(() => { __giro.regola('ultra', 'spento'); __s.scena.dimensiona() }); await p.evaluate(occhio, SOGLIA); console.log('▪', JSON.stringify(await p.evaluate(() => ({ immagini_a_chi_colora: __immagini.max, in_tutto: __immagini.insieme, luci_con_ombra: (() => { const L = []; __s.scena.scenaAp.traverse((o) => { if (o.isLight && o.castShadow) L.push(o.type + (o.visible ? '' : ' spenta')) }); return L })() }))))
   const posti = [['veloce'], ['terrazza', 268, -1322], ['paese'], ['stazione'], ['festa'], ['lago'], ['bosco'], ['dialogo'], ['ghiaccio']]
-  for (const h of [11, 17.5, 20.5]) for (const [q, x, z] of posti) {
-    await p.evaluate(async (q, x, z, h) => { __immagini.dove = `${q} ore ${h}`; await __giro.vai(q); if (x !== undefined) { __s.S.giro.vai(x, z, 0); __s.S.d.v = 0 } __s.scena.ap.cielo.ora(h, 0) }, q, x, z, h).catch((e) => console.log('  salto', q, e.message.slice(0, 160))); await dormi((h === 11 ? 25000 : 12000) * K)
+  for (const h of [20.5, 17.5, 11]) for (const [q, x, z] of posti) {
+    await p.evaluate(async (q, x, z, h) => { __immagini.dove = `${q} ore ${h}`; await __giro.vai(q); if (x !== undefined) { __s.S.giro.vai(x, z, 0); __s.S.d.v = 0 } __s.scena.ap.cielo.ora(h, 0) }, q, x, z, h).catch((e) => console.log('  salto', q, e.message.slice(0, 160))); await dormi((h === 20.5 ? 25000 : 12000) * K)
+    if (fermo) continue; const ora = await p.evaluate(() => ({ n: __immagini.disegni, persa: __s.scena.r.getContext().isContextLost() })); if (ora.persa || ora.n === era) { fermo = true; console.log('▪ QUI IL GIOCO NON DISEGNA PIÙ:', q, h, JSON.stringify(ora), '— da qui in poi non si è controllato niente') } era = ora.n
     console.log('▪', q, h, JSON.stringify(await p.evaluate((n) => ({ oltre_soglia: __immagini.tutti.size, oltre_16: [...__immagini.tutti.values()].filter((v) => v.n > n).length, avvisi: [...__immagini.avvisi.values()].reduce((a, v) => a + v, 0), disegni: __immagini.disegni }), 16)))
   }
   const o = await p.evaluate(() => ({ tutti: [...__immagini.tutti.values()].sort((a, b) => b.n - a.n || b.volte - a.volte), avvisi: [...__immagini.avvisi].sort((a, b) => b[1] - a[1]) })); writeFileSync(`${U}/immagini.json`, JSON.stringify(o, null, 1))

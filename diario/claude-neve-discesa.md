@@ -42,3 +42,9 @@ Misura sul PC, Ultra a 1080p, `classifica5`. Avvertenza: mentre girava ho unito 
 - La leva «gemella» va corretta: −12,9 perché la neve non veniva disegnata (93 disegni in meno), non perché costi meno.
 
 **Avviso «17 immagini su 16».** Dal codice: il materiale della gente (`src/persone-corpo.js:641`) ne aggancia 18: 6 sue, 6 di `luce.js`, 2 ombre, riflesso, tabella di three.js, più `cappT` e `cappR` dei cappucci (`src/cappuccio-giacca.js:54`, entrate con d15530d6). Da confermare in partita con `prove/spigolo-immagini.mjs`, giro Mac 52689712582. La correzione spetta a chi ha i cappucci.
+
+## 30 dicembre: entrare nel gatto in Ultra, sul PC
+
+Un passaggio di 4 minuti, con la cabina nuova (main 947898f4). Il gioco ha impiegato 175 secondi ad aprirsi e il tempo è finito subito dopo l'ingresso: niente foto e niente verdetto completo.
+- La scheda non è caduta, ma la pagina è rimasta ferma **18,3 secondi** aspettando la scheda, mentre cuocevano due programmi nuovi (19 secondi): uno piccolo da 192 righe, con gli uniform di `ariaNeve` (forse il quadro strumenti), e `insieme:mosso` da 2368. Quale dei due non si sa ancora. L'attesa la chiedeva la prova stessa (readPixels): quanto si ferma chi gioca va misurato col caso «dal vero» di `prove/spigolo-cabina.mjs`.
+- Memoria stabile, 3,3 + 0,7 GB. 
