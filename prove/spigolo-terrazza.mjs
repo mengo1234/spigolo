@@ -1,5 +1,5 @@
 // Arrivo davanti alla terrazza più piena, in Ultra e col tempo vero: la scheda grafica regge? che cosa si crea in quei secondi, quanto pesa e chi lo vuole?
-//   PORTA=5410 USCITE=cartella node prove/spigolo-terrazza.mjs dopo        CASI=intera,gente,…  VOLTE=3  COME=sci,piedi  PRIMI=1 cronometra il primo disegno di ogni programma (prove/primi-disegni.js)  LIBERO=1 non conta niente (per vedere se è la spia a cambiare le cose)
+//   PORTA=5410 USCITE=cartella node prove/spigolo-terrazza.mjs dopo        CASI=intera,gente,…  VOLTE=3  SOLO=sci,piedi  PRIMI=1 cronometra il primo disegno di ogni programma (prove/primi-disegni.js)  LIBERO=1 non conta niente (per vedere se è la spia a cambiare le cose)
 // Tre arrivi con gli sci e tre a piedi nella stessa pagina: si parte lontano, si arriva andando, si resta lì. Se la scheda cade, pagine nuove con un pezzo spento per volta.
 // Rossa se la scheda si perde. Sul PC (LIMITE=200) anche se un fotogramma supera quei millesimi.
 import puppeteer from 'puppeteer-core'
@@ -62,6 +62,14 @@ async function apri(caso) {
   if (caso && caso !== 'intera') dice('spento:', await p.evaluate(SPEGNI, caso)); return p
 }
 const racconta = (n, o) => { scrivi('arrivi.jsonl', JSON.stringify({ n, ...o })); if (!o.secondi) return dice(`■ ${n}: PERSA prima di arrivare`); dice(`■ ${n}: ${o.persa ? `SCHEDA PERSA dopo ${o.a} ms` : 'regge'} · nati ${o.nati} MB, mandati ${o.saliti} MB, programmi ${o.programmi}, scheda in tutto ${o.scheda} MB, js ${o.js} (+${o.jsPiu}), quadro peggiore ${o.peggio} ms, sopra 200 ms ${o.sopra200}`); console.log(o.secondi.map((q) => `   ${q.s}s ${q.metri}m nati ${q.nati} mandati ${q.saliti} prog ${q.programmi} quadri ${q.quadri} peggio ${q.peggio} ${q.Mtri}Mtri ${q.ch}ch`).join('\n')); console.log('   chi: ' + o.chi.slice(0, 14).map(([m, c, k]) => `${m} MB (${c}) ${k}`).join('\n        ')); console.log('   programmi: ' + o.quali.slice(0, 12).map((q) => q.join(' ')).join(' · ')) }
+/** La stanza del negozio, vicino alla terrazza: la foto per i riflessi è stata fatta? E una foto da dentro, dal centro verso il fondo, per vedere pavimento e vetri. */
+async function negozio(p) {
+  const dentro = () => { let o = null; __s.scena.s.traverse((q) => { if (Array.isArray(q.material) && q.material[0]?.uniforms?.fotoSi) o = q }); return o }
+  await p.evaluate((f) => { window.__negozio = (0, eval)('(' + f + ')') }, dentro.toString()); await p.waitForFunction(() => __negozio()?.material[0].uniforms.fotoSi.value === 1, { timeout: 25000, polling: 500 }).catch(() => {})
+  const q = await p.evaluate(() => { const o = __negozio(); if (!o) return null; const s = __s.scena, C = s.c, V = C.position.constructor, d = s.disegna, da = o.localToWorld(new V(.6, 1.6, -.5)), a = o.localToWorld(new V(-.8, .7, -3.4)); s.disegna = function (...x) { C.position.copy(da); C.lookAt(a); C.updateMatrixWorld(); return d.apply(this, x) }; window.__rimetti = () => { s.disegna = d }; return { riflessi: o.material[0].uniforms.fotoSi.value, visibile: o.visible } })
+  if (!q) { dice('negozio: la stanza non è caricata, non provata'); return } dice('negozio', JSON.stringify(q)); if (q.riflessi !== 1) { male++; dice('NO la foto dei riflessi non è mai arrivata') }
+  await new Promise((f) => setTimeout(f, 2500)); await p.screenshot({ path: `${U}/negozio.jpg`, type: 'jpeg', quality: 85 }); await p.evaluate(() => __rimetti())
+}
 const CASO = { sci: { da: 110, a: 18, v: 10, resta: 14 }, piedi: { da: 50, a: 10, v: 3.4, piedi: true, resta: 12 } }
 try {
   if (!await fetch(`http://127.0.0.1:${PORTA}/`).then((r) => r.ok, () => false)) { const { createServer } = await import('vite'); server = await createServer({ server: { port: PORTA, strictPort: true, host: '127.0.0.1', hmr: false, watch: null }, logLevel: 'error' }); await server.listen() }
@@ -70,7 +78,8 @@ try {
   if (persa && E.PEZZI) for (const caso of ['libera', 'gente', 'ombre', 'programmi', 'festa']) { if (Date.now() - T0 > 100 * 60000) break; if (caso === 'libera') E.LIBERO = '1'; await gira(caso === 'libera' ? 'intera' : caso, 1); delete E.LIBERO } // chi la fa cadere
   async function gira(caso, volte = VOLTE) {
     let p; try { p = await apri(caso) } catch (e) { dice('NON PARTE', caso, String(e).slice(0, 300)); male++; return false } let via = false
-    for (const come of (E.COME ?? 'sci,piedi').split(',')) for (let i = 1; i <= volte && !via; i++) { const n = `${caso}${E.LIBERO ? ' senza spia' : ''} ${come} ${i}`; let o; try { o = await p.evaluate((q) => __arriva(q), { x: TX, z: TZ, ...CASO[come] }) } catch (e) { dice('NO', n, String(e).slice(0, 300)); o = { persa: true } } racconta(n, o); esiti.push([n, o.persa ? 'PERSA' : 'regge', o.peggio, o.sopra200]); via = o.persa; await p.screenshot({ path: `${U}/${n.replaceAll(' ', '-')}.jpg`, type: 'jpeg', quality: 80 }).catch(() => {}) }
+    for (const come of (E.SOLO ?? 'sci,piedi').split(',')) for (let i = 1; i <= volte && !via; i++) { const n = `${caso}${E.LIBERO ? ' senza spia' : ''} ${come} ${i}`; let o; try { o = await p.evaluate((q) => __arriva(q), { x: TX, z: TZ, ...CASO[come] }) } catch (e) { dice('NO', n, String(e).slice(0, 300)); o = { persa: true } } racconta(n, o); esiti.push([n, o.persa ? 'PERSA' : 'regge', o.peggio, o.sopra200]); via = o.persa; await p.screenshot({ path: `${U}/${n.replaceAll(' ', '-')}.jpg`, type: 'jpeg', quality: 80 }).catch(() => {}) }
+    if (!via) await negozio(p).catch((e) => { male++; dice('NO negozio', String(e).slice(0, 300)) })
     if (via) { male++; await new Promise((f) => setTimeout(f, 25000)); rapporti() } return via
   }
 } catch (e) { male++; dice('INTERROTTA', String(e.stack ?? e).slice(0, 600)) } finally { rapporti(); await chiudi() }
