@@ -4,7 +4,7 @@ import * as THREE from 'three'
 import * as K from './persone-corpo.js'
 const PRESTO = 22, VICINO = 15, L = 1024, H = 576
 const GENTE_V = /* glsl */`
-attribute vec4 chi, ossa4, pesi4; attribute vec2 uvp; uniform highp sampler2D ossaT; uniform float uAcqua;
+attribute vec4 chi; attribute vec4 ossa4; attribute vec4 pesi4; attribute vec2 uvp; uniform highp sampler2D ossaT; uniform float uAcqua;
 varying vec2 vUvp; varying vec3 vRest; flat varying vec4 vChi; varying float vSopra, vLume;
 void main(){ int y = int(chi.y + .5); vec4 a = vec4(0.), b = a, c = a; for (int k = 0; k < 4; k++) if (pesi4[k] > .003) { int o = int(ossa4[k] + .5) * 3; a += pesi4[k] * texelFetch(ossaT, ivec2(o, y), 0); b += pesi4[k] * texelFetch(ossaT, ivec2(o + 1, y), 0); c += pesi4[k] * texelFetch(ossaT, ivec2(o + 2, y), 0); }
   vec4 p = vec4(position, 1.); vec3 q = vec3(dot(a, p), dot(b, p), dot(c, p)), n = normalize(vec3(dot(a.xyz, normal), dot(b.xyz, normal), dot(c.xyz, normal)) + 1e-6);
@@ -42,7 +42,7 @@ export function specchioVasca(acqua) {
       if (!ospiti.length || primo && (chi !== g || primo !== ospiti[0])) { if (primo) via(); return }
       if (visto < PRESTO && !primo) { chi = g; primo = ospiti[0]; cuce = K.cuciPiano(ospiti.map((p) => ({ ...p.spec, capi: p.spec.capi.filter((c) => c.posto < K.POSTO.giaccone) /* il giubbotto di scorta non si vede */, riga: p.riga })), 2) }
       if (cuce) { const t = performance.now(); let r; do r = cuce.next(); while (!r.done && performance.now() - t < 1); if (!r.done) return
-        cuce = null; gente = new THREE.Mesh(r.value, new THREE.ShaderMaterial({ vertexShader: GENTE_V, fragmentShader: GENTE_F, side: THREE.DoubleSide, uniforms: { ossaT: K.comune.ossaT, tinteT: K.comune.tinteT, pelli: K.comune.pelli, masch: K.comune.masch, uAcqua: { value: acqua } } })); gente.frustumCulled = gente.matrixAutoUpdate = false; scena.add(gente) }
+        cuce = null; gente = new THREE.Mesh(r.value, new THREE.ShaderMaterial({ vertexShader: GENTE_V, fragmentShader: GENTE_F, side: THREE.DoubleSide, uniforms: { ossaT: K.comune.ossaT, tinteT: K.comune.tinteT, pelli: K.comune.pelli, masch: K.comune.masch, uAcqua: { value: acqua } } })); gente.material.onBeforeCompile = (q) => K.interi(q); /* chi e ossa4 arrivano normalizzati */ gente.frustumCulled = gente.matrixAutoUpdate = false; scena.add(gente) }
       if (gente) for (const p of ospiti) for (const q of p.cose) if (q.mondo && !cose.has(q)) cose.set(q, cosa(q))
     },
     disegna(r, camera, G) {
