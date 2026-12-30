@@ -21,5 +21,8 @@ PEZZI.secca = async () => { // sei foto e via: a 3 e 10 metri accanto a una pers
   F.metti(0, 0, s(da(c, 2.55, 11.5, 1.8), c, 36), 'a 10 metri'); F.metti(1, 0, s(da(h, 2.2, 5.2, 2.0), h.clone().add(V(0.7, -0.5, -0.6)), 44), 'a 3 metri'); F.metti(2, 0, s(da(c, 2.55 + Math.PI * 0.62, 10.5, 1.7), c, 38), 'dall’altra parte'); F.metti(0, 1, s(da(h, 2.0, 3.2, 2.4), h.clone().add(V(0.25, 0, -0.4)), 26, 2), 'occhio e zanne')
   accanto(18.7, 0.3, 0.2); F.metti(1, 1, s(da(V(20.3, 0, 0), 2.5, 3.6, 1.2), V(20.4, M.altezza(20, 0) + 0.75, 0), 38, 2), 'il cucciolo'); tu.gruppo.visible = false; m.alza = 1; via(m, 100); F.metti(2, 1, s(da(c, 2.2, 9, 1.7), c, 42), 'barrisce'); m.butta(); p.butta(); return conta()
 }
+PEZZI.distanze = async () => { // meno strati di pelo con la distanza: non si deve vedere quando cambiano
+  const m = new Mammut(await forme(1), { alto: 3.1, quota: M.altezza }), F = new Foglio('mammut-distanze', 3, 2, W, H), c = V(0.2, 1.7, 0); m.rotta = 0.6; scena.add(m.o); via(m, 90); for (const [i, d] of [6, 12, 17, 21, 23, 32].entries()) { m.lontano(d); F.metti(i % 3, i / 3 | 0, scatto(V(0.60 * d, 2.2, -0.80 * d), c, { w: W, h: H, fov: Math.min(60, 2 * Math.atan(3 / d) * 57.3), raggio: 6, centro: c }), `${d} m, ingrandito`) } m.butta(); return conta()
+}
 PEZZI.ms = async () => { const o = {}, m = new Mammut(await forme(1), { alto: 3.1, quota: M.altezza }); m.rotta = 0.6; scena.add(m.o); via(m, 60); for (const d of [4, 10, 25]) { m.lontano(d); o[`madre a ${d} m`] = await peso([m.o], V(0.5 * d, 2, -0.87 * d), V(0, 1.7, 0)) } m.butta(); return o }
 window.pronto = true
