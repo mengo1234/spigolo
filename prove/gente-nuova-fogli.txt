@@ -1,0 +1,3 @@
+foglio5 bambino#8=Ragazzo di 14 anni,nonno#41739=Nonno,tirolese#37273=Barba con la testa vera,tirolese#37273*=Barba col viso cucito,bambina#9474=Bambina della partita,bambina#9474~china=Capelli lunghi a testa china=88,tirolese#5=Anziano 5,nonno#41739*=Nonno col viso cucito
+caschi pista#fl0=Donna 1 col casco,pista#fl1=Donna 2 col casco,pista#ml0=Uomo col casco,pista#fl0=Donna 1 di lato=80
+puntini
