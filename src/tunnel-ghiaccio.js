@@ -232,7 +232,7 @@ export class Tunnel {
   /** In che tunnel è (x, z), se è al coperto. */
   sotto(x, z) { const o = (this.q ??= {}); for (const T of this.lista) if (T.S && T.G.dove(x, z, o) && T.G.dentro(o.s, o.l)) return T; return null }
   passo(dt, k, camera) {
-    const { R } = this, d = k.d; this.t += dt; this.uT.value = this.t; this.sottoIlTetto(); if (!d) return
+    const { R } = this, d = this.chi = k.d; this.t += this.dt = dt; this.uT.value = this.t; this.sottoIlTetto(); if (!d) return
     for (const T of this.lista) {
       const { G } = T, l = hypot(d.x - G.centro[0], d.z - G.centro[1])
       if (T.stato === 'lontano') { if (l < 420) { T.lavoro = costruisci(G, R.M, T.note, this.prima); T.stato = 'nasce' } continue }
@@ -263,8 +263,19 @@ export class Tunnel {
     const T = this.lista.find((t) => t.dentro) ?? this.lista.find((t) => t.S && t.qui && t.qui.s > t.G.a && t.qui.s < t.G.a + 7 && abs(t.qui.l) < t.G.mezza(t.G.a)); if (!T) return; const { G } = T
     const armi = this.R.S?.R?.extra?.azione?.armi, k = lim(armi?.kk ?? 0, 0, 1), o = lim(max(armi?.occ ?? 0, armi?.ko ?? 0), 0, 1), dx = mira.x - pos.x, dy = mira.y - pos.y, dz = mira.z - pos.z
     const stringi = (p, bordo, tetto, piede = 0.75) => { const q = G.dove(p.x, p.z, this.w ??= {}); if (!q || q.s < G.da - 2.5 || q.s > G.a + 0.5) return; const s = lim(q.s, G.da, G.a), W = G.mezza(s) - bordo; if (abs(q.l) > W) { const c = G.posto(q.s, sign(q.l) * W); p.x = c.x; p.z = c.z; q.l = sign(q.l) * W } const e = min(0.95, abs(q.l) / G.mezza(s)), H = G.fondo(s) + G.volta(s) * sqrt(1 - e * e) - tetto; p.y = max(G.fondo(s) + piede, min(p.y, H)) }
+    const spalla = k * (1 - o) > 0.01 && T.dentro && this.chi ? this.accorcia(G, this.chi, pos, dx, dy, dz) : null
     stringi(pos, 0.95 - 0.65 * o, 0.75 - 0.45 * o, 0.75 - 0.6 * o); stringi(mira, 0.5, 0.6)
+    if (!spalla) this.corto = null; else { stringi(spalla, 0.45, 0.45); pos.lerp(spalla, k * (1 - o)) }
     if (k > 0) { mira.x += (pos.x + dx - mira.x) * k; mira.y += (pos.y + dy - mira.y) * k; mira.z += (pos.z + dz - mira.z) * k }
+  }
+  /** Mirando dalla spalla con la parete a destra o alle spalle: la camera si avvicina a lui invece di scivolare lungo il ghiaccio, e dove manca posto sale a guardare sopra il casco. */
+  accorcia(G, d, pos, dx, dy, dz) {
+    const n = hypot(dx, dz) || 1, fx = dx / n, fz = dz / n, px = pos.x - d.x, pz = pos.z - d.z, b = max(0.1, -(px * fx + pz * fz)), r = pz * fx - px * fz, w = {}
+    const libero = (x, z) => { const q = G.dove(x, z, w); return !q || q.s < G.da || q.s > G.a || abs(q.l) < G.mezza(q.s) - 0.7 }
+    const fino = (x, z, ux, uz, m) => { let a = 0, c = 0; for (let i = 1; i <= 8 && !c; i++) if (libero(x + ux * m * i / 8, z + uz * m * i / 8)) a = m * i / 8; else c = m * i / 8; if (!c) return m; for (let i = 0; i < 7; i++) { const h = (a + c) / 2; if (libero(x + ux * h, z + uz * h)) a = h; else c = h } return a }
+    let r1 = fino(d.x, d.z, -fz * sign(r), fx * sign(r), abs(r)); const b1 = fino(d.x - fz * sign(r) * r1, d.z + fx * sign(r) * r1, -fx, -fz, b); r1 = min(r1, max(0.3, b1 * abs(r) / b)); const C = this.corto ??= [r1, b1, 1], e = 1 - exp(-(this.dt ?? 1) * 8); r1 = C[0] += (r1 - C[0]) * e; const b2 = C[1] += (b1 - C[1]) * e, manca = 1 - min(1, r1 / (abs(r) || 1), b2 / b)
+    const P = new THREE.Vector3(d.x - fz * sign(r) * r1 - fx * b2, pos.y + dy / n * b * (1 - b2 / b) + 0.5 * liscio(0, 0.6, manca), d.z + fx * sign(r) * r1 - fz * b2), testa = new THREE.Vector3(d.x, (d.y ?? this.R.M.altezza(d.x, d.z)) + 1.6, d.z), v = P.clone().sub(testa), m = v.length() || 1, c = this.colpito(testa, v.multiplyScalar(1 / m), m + 0.25), u = c ? max(0.15, (c.t - 0.25) / m) : 1 // canne e colonna sporgono dalla parete: la camera non ci passa attraverso
+    C[2] += (u - C[2]) * (u < C[2] ? 1 - exp(-(this.dt ?? 1) * 12) : e); return testa.addScaledVector(v, m * C[2])
   }
   butta() { this.zitto?.(); for (const T of this.lista) { T.S?.g.removeFromParent(); OSPITI[T.G.id]?.butta(T.S) } }
 }
