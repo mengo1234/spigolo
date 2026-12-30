@@ -234,3 +234,14 @@ Giri precedenti:
 - `gesti` ha portato `turno` di `gesti-vivi.js` in `movimenti.js`: nella fusione chi ha una mente segue il suo discorso, gli altri il loro turno.
 - `prossimita`: `raccorda` del sorso sta in `gesto-sorso.js`, così non ci pestiamo le righe.
 - Oste e camerieri restano della chat `gesti`: non li ho toccati.
+
+## Sesto giro: la fuga, e chi da caduto ripartiva da solo
+
+`prove/fuga.mjs` era rossa sulla main `380d06d5` («nessuno corre verso chi spara», 4,58 m). Nessuno correva verso lo sparo: una donna scappava dalla parte giusta, inciampava e, **da sdraiata**, il corpo ripartiva da solo fino a 7,5 m/s per otto metri. Il difetto stava in `cadere.js` da prima: c'è anche nella versione online `a1d5eb84`; i corpi nuovi l'hanno solo fatto uscire in quella prova.
+
+- **Motivo:** ossa e riflessi tirano fra loro, e ogni tanto la somma spingeva tutto il corpo. `pesa()` lo impediva in su, niente lo impediva in orizzontale.
+- **Adesso:** `striscia()` in `cadere.js`: a terra il corpo intero non può andare più svelto di prima, se non per la spinta del pendio. Contro un tavolo ne esce senza prendere slancio.
+- **Misura nuova, `prove/cadute-spinta.mjs`**, 240 cadute per terreno. Chi riparte oltre 0,8 m/s: piano 14 → 0, 15 gradi 5 → 0, 27 gradi 3 → 0. Il peggiore: 6,10 → 0,28 m/s.
+- **Costo:** uguale, circa 73 microsecondi per persona che cade.
+- **Prove:** `fuga`, `cadute-gente`, `gambe-caduta`, `rialzarsi`, `inerzia-gente`, `catene-festa63`, `protetti-urti`, `bambini-salvi` verdi. Le rosse della batteria sono le stesse senza questa modifica; molte perché le maglie finte di `figurante-pista.mjs` non hanno `userData`. A `banco-festa.mjs` l'ho aggiunto io, e `giretti` è tornata verde.
+- **Foglio:** `prove/fogli/gente-viva-caduta.jpg`, la stessa caduta prima e dopo. Non visto nel gioco vero.

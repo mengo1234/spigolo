@@ -168,6 +168,8 @@ function sottoCappuccio(m) {
 }
 // Si disegnano solo i posti pieni, e solo se uno almeno sta nel campo visivo. La coperta no: la sua piega è legata al numero del posto.
 const vascaDi = (o, tipo) => { if (tipo !== 'coperta') soloPiene(serieNelCampo([o], { largo: 1.4, piu: 0.3 })[0]); return o }
+/** Tutti i pezzi di quel livello si possono già disegnare? Li mette in fila tutti insieme. */
+const pronto = (v, banda) => { let si = true; for (const q of v.maglie) if (q.banda === banda && !disegnabile(q.o)) si = false; return si }
 export class Cose {
   constructor(scena, posti = 96) { this.scena = scena; this.posti = posti; this.vasche = new Map(); this.fini = [1, 2]; this.fermi = []; this.calzate = new Calzate() }
   // Scelta identica all'apertura e quando si riapparecchia dopo un urto.
@@ -232,7 +234,7 @@ export class Cose {
     for (const { o } of maglie) this.sposta(o)
     if (tipo.startsWith('berretto')) for (const { o } of maglie) o.material = sottoCappuccio(o.material)
     if (tipo === 'coperta') preparaCoperta(maglie[0].o)
-    v = { maglie, calza: T?.calza, fine: !!vicina, liberi: [], n: 0, posti: maglie[0].o.instanceMatrix.count, bande: [0, 0] }; this.vasche.set(tipo, v)
+    v = { maglie, calza: T?.calza, addosso: !!T, fine: !!vicina, liberi: [], n: 0, posti: maglie[0].o.instanceMatrix.count, bande: [0, 0] }; this.vasche.set(tipo, v)
     if (calici[tipo]) v.calice = tipo
     if (carica) Object.assign(v, { tipo, carica, inAttesa: true })
     return v
@@ -251,14 +253,15 @@ export class Cose {
   prendi(tipo) { const v = this.vasca(tipo), i = v.liberi.pop() ?? (v.n < v.posti ? v.n++ : -1); if (i < 0) return null; const h = { v, i, visto: false }; if (v.accesi === undefined) { v.accesi = 0; for (const { o } of v.maglie) o.visible = false } for (const { o } of v.maglie) { if ('presi' in o.userData) o.userData.presi = v.n; else o.count = v.n; o.setMatrixAt(i, ZERO); o.instanceMatrix.needsUpdate = true } return h }
   /** pieno 0..1: quanto liquido resta (il livello scende, l'oggetto no). lontano: per le cose addosso, la versione leggera. */
   metti(h, m, pieno = 1, lontano = false) {
-    const v = h.v, banda = v.inAttesa ? 1 : +lontano; if (!h.visto) { h.visto = true; h.banda = banda; v.bande[banda]++; v.accesi++; this.accendi(v) } else if (h.banda !== banda) { v.bande[h.banda]--; v.bande[banda]++; h.banda = banda; for (const q of v.maglie) if (q.banda !== undefined && q.banda !== banda) { q.o.setMatrixAt(h.i, ZERO); q.o.instanceMatrix.needsUpdate = true } this.accendi(v) }
+    const v = h.v; if (v.tarda) this.accendi(v); const banda = v.inAttesa || !lontano && v.addosso && !pronto(v, 0) ? 1 : +lontano; if (!h.visto) { h.visto = true; h.banda = banda; v.bande[banda]++; v.accesi++; this.accendi(v) } else if (h.banda !== banda) { v.bande[h.banda]--; v.bande[banda]++; h.banda = banda; for (const q of v.maglie) if (q.banda !== undefined && q.banda !== banda) { q.o.setMatrixAt(h.i, ZERO); q.o.instanceMatrix.needsUpdate = true } this.accendi(v) }
     for (const { o, pieno: p, banda: b } of v.maglie) {
       if (b !== undefined && b !== banda) continue
       o.setMatrixAt(h.i, p && pieno < .98 ? abbassa(M.copy(m), v.calice, pieno, banda) : m)
       o.instanceMatrix.needsUpdate = true
     }
   }
-  accendi(v) { for (const { o, banda } of v.maglie) o.visible = banda === undefined ? v.accesi > 0 : v.bande[banda] > 0 }
+  /** Un cappello compare tutto insieme: finché manca un pezzo alla scheda grafica non se ne vede nessuno, se no il pennacchio galleggia sopra la testa. */
+  accendi(v) { v.tarda = false; for (const { o, banda } of v.maglie) { o.visible = banda === undefined ? v.accesi > 0 : v.bande[banda] > 0; if (o.visible && v.addosso && !pronto(v, banda)) { o.visible = false; v.tarda = true } } }
   /** Si vede davvero, se la si tiene in mano? Finché la scheda grafica prepara la sua forma no: chi la porta tiene le braccia lungo i fianchi, non la posa vuota. */
   siVede(h) {
     if (!h) return false; if (h.pronta) return true; const banda = h.v.inAttesa ? 1 : h.banda; let si = true
