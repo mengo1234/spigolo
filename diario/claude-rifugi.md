@@ -293,3 +293,9 @@ A calpestio: una riga mia in `raccogli`: se `geometry.userData.vero` c'è, si se
 - `prove/negozio.mjs`: le viste vanno separate da spazi, non da virgole; con le virgole non fotografa niente e dice lo stesso «tutto ok».
 - Niente di questo è stato visto in partita. Le foto già fatte sono sul PC, nelle note comuni, cartella `interni/`.
 - Villaggio Krampus: ramo `claude/spigolo-krampus-villaggio`, 6edad970, tutto spinto. Aspetta la partita della trama e il voto della regia.
+
+### 30 dicembre, chiusura (unito `claude/spigolo-gente-cappelli-passi` e main 99139967f)
+- Negozio completo su Windows online, senza scheda, giro 52841523016: fuori-10m, fuori-3m, dentro-porta, dentro-sci, dentro-banco, tutte buone (`prove/fogli/negozio-windows-3012.jpg`; l'ultima è del Mac). Prima la prova aspettava un minuto solo: fotografava la merce sospesa in una stanza vuota. Ora aspetta tutti i 57 capi e la stanza.
+- Interni leggeri e interi sui Mac, giro 52846228313 (`prove/fogli/interni-leggeri-3012.jpg`, prima a sinistra): a occhio uguali; cambia forte al massimo un punto su quattrocento. Da dentro il negozio passa da 846 a 583 mila triangoli, da 10 metri a 213 mila.
+- Il giro dei Mac ha già `PROVA=confronto`: per `strumenti/interni-gradini.mjs` vuol dire «conta e non scrivere», quindi va svuotata. `giro-mac.sh` rilanciato con la stessa partenza e lo stesso tema non parte: serve un hash di prima diverso.
+- Difetti: la merce resta di 820 mila triangoli, 4,1 milioni in tutto dalla porta; nelle foto di Windows mancano commesso e cliente, che sui Mac ci sono; nello studio fra le assi della Stubn passa un filo chiaro, uguale prima e dopo; cappelli e passi della gente provati solo coi conti (`cappelli-passi`), senza foto nuove; niente visto in partita. Da misurare sul PC: tempi della scheda dentro il negozio (36 ms indicativi dalla porta).
