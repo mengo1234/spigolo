@@ -200,6 +200,6 @@ export class Finitura {
     F.uTratto.value = this.prima62 ? 0 : 1
     F.uIncidi.value = dove || fuoco || !aperto ? 0 : (this.incidi ?? 0)
     F.uFuoco.value.set(Q.sfocato ? fuoco : 0, 0.9 * Q.sfocato); F.uPasso.value.set(this.h / this.w / 1000, 1 / 1000)
-    this.fai(this.mFine, dove); disegnaDopo(r, scena, c, this.foto, dove); r.shadowMap.autoUpdate = S; r.info.autoReset = info
+    this.fai(this.mFine, dove); disegnaDopo(r, scena, c, this.foto, dove, alta); r.shadowMap.autoUpdate = S; r.info.autoReset = info
   }
 }

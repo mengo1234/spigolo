@@ -2,7 +2,7 @@
 // e le monete d'oro, in fila sulle piste delle gare e in volo sopra i salti dello snowpark.
 import * as THREE from 'three'
 import { Monete } from './monete.js'
-import { davanti } from './fumo-sopra.js'
+import { comeNellaFoto, davanti } from './fumo-sopra.js'
 
 export const DISEGNI = {
   gara: (c) => { c.fillRect(46, 30, 7, 70); c.beginPath(); c.moveTo(53, 32); c.lineTo(96, 46); c.lineTo(53, 62); c.fill() },
@@ -17,7 +17,7 @@ export const COLORI = { gara: '#d3231f', arrivo: '#0b2a52', porta: '#f2601d', st
 export function bollino(tipo) {
   const tela = document.createElement('canvas'); tela.width = 128; tela.height = 172
   const t = new THREE.CanvasTexture(tela); t.colorSpace = THREE.SRGBColorSpace
-  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthTest: false, depthWrite: false, fog: false, toneMapped: false, sizeAttenuation: false }))
+  const s = new THREE.Sprite(comeNellaFoto(new THREE.SpriteMaterial({ map: t, transparent: true, depthTest: false, depthWrite: false, fog: false, toneMapped: false, sizeAttenuation: false })))
   s.scale.set(0.074, 0.099, 1); s.center.set(0.5, 0); s.renderOrder = 8; davanti(s)
   let scritto = null
   s.userData.metri = (m) => {
