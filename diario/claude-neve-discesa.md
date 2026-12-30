@@ -109,3 +109,12 @@ Un passaggio di 4 minuti, con la cabina nuova (main 947898f4). Il gioco ha impie
 - Quadro più lungo nei primi 60 s di gioco: 0,23 e 0,33 s su main, 5,8 e 7,4 s online. Rilettura delle tele su main ancora 2,2-2,9 s in tutto.
 - Processore mentre si apre: gioco 8-9 nuclei su 24, altri 2,6-3,7.
 - Granate alla festa (giro Mac 52711659104): di sera granata e fumogena scoppiano, nessun materiale sopra 16, zero errori. Di giorno la granata non è partita (mano vuota) e della fumogena non si è vista la fine.
+
+## Specchietti a fette sul Mac (giro 52712367466): la scheda regge, il quadro lungo non è ancora verde
+
+- 8 entrate su 8 senza perdere la scheda. Quadro più lungo con lo specchio: 0,41-1,18 s, contro 1,6-3,9 coi soli campioni uguali. La soglia era 1 s, passata una volta in motoslitta.
+- Il quadro lungo cade verso i 290-305 disegni della ripresa: la prova ora scrive che cosa si disegna lì per la prima volta.
+- I due casi «tutto insieme» non valgono: `Infinity` nel passaggio alla pagina diventava niente e lo specchio restava spento. Ora è un numero grande.
+- Errore mio corretto in `src/vista-dentro.js` (non è su main): `vicino` era sia il mezzo a cui ci si avvicina sia il piano vicino della camera, e guidando si azzerava. Il mezzo ora si chiama `accosto`.
+- Prova delle foto finali (52712736284): a piedi non si è saliti sul gatto, niente foto dello specchio. Ora riprova a salire e scrive perché; rilanciata col giro 52718859319.
+- Da fare: foto dello specchio uguale, poi su main i campioni uguali da soli; turno PC unico con e senza rimedio; edifici magri da votare.
