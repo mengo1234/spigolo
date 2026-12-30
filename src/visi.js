@@ -1,6 +1,8 @@
 // I visi della gente comune. Le teste di partenza sono due, di uomo: qui diventano donne, nonne e bambini, uno diverso dall'altro.
 // Ogni tratto è una macchia morbida che sposta la pelle a riposo, prima della corporatura (deforma in persone-corpo.js). Passano di qui anche ossa del viso, capelli, ciglia e barba, quindi tutto resta al suo posto.
 // Misure in millimetri: x dal mezzo in fuori, Y da 1600 in su (bocca 17, punta del naso 50, occhi 86, sopracciglia 100, attaccatura 150, mento -20), z in avanti.
+import { ricetta, sposta } from './visi-forme.js'
+import { DI } from './visi-di.js'
 const S = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }, G = (x, c, l) => { const q = (x - c) / l; return Math.exp(-q * q) }
 /** I tratti: [x, Y, larghezza, altezza, dx, dy, dz, z minima della macchia]. Il lato destro è lo specchio; con x 0 la spinta dx vale in proporzione alla distanza dal mezzo. */
 const T = {
@@ -49,17 +51,18 @@ export const DONNE = [
   { nome: 'sportiva', occhi: .2, taglio: .1, distanza: .1, nasoLargo: 0, gobba: .1, punta: .1, labbra: 0, bocca: .3, zigomi: .6, guancePiene: -.4, mascella: .3, mento: .2, arcate: -.2, lentiggini: .55, trucco: 0, rosso: 0 },
 ]
 /** Sceglie i tratti di una persona. r: un dado suo, così il resto del guardaroba non cambia. */
-export function viso(r, i, { donna, bambino, vecchio }) {
+export function viso(r, i, { donna, bambino, vecchio, robusto, anni }) {
   const v = { eta: vecchio ? r.fra(.75, 1) : 0 }, b = donna ? DONNE[i % DONNE.length] : null
   for (const k of ['occhi', 'taglio', 'distanza', 'nasoLargo', 'gobba', 'nasoLungo', 'punta', 'labbra', 'bocca', 'zigomi', 'guancePiene', 'mascella', 'mento', 'mentoStretto', 'arcate']) v[k] = bambino ? .30 * r.fra(-1, 1) : (b ? 1.5 * (b[k] ?? 0) : 0) + r.fra(-.2, .2) * (b ? 1 : 2)
   v.lentiggini = bambino ? (r.si(.35) ? r.fra(.4, .9) : 0) : b ? b.lentiggini * r.fra(.8, 1) : r.si(.15) ? .4 : 0; v.trucco = bambino || !b || vecchio ? 0 : b.trucco; v.rosso = b?.rosso ?? 0; v.tipo = b?.nome ?? null
-  if (vecchio) { v.labbra -= .8; v.occhi -= .5; v.nasoLungo += .3 } return v
+  if (vecchio) { v.labbra -= .8; v.occhi -= .5; v.nasoLungo += .3 } v.ricetta = ricetta(r, { donna, vecchio, robusto, bambino, anni }); if (bambino) v.lentiggini = v.ricetta.lentiggini ?? v.lentiggini; return v
 }
 const O = [0, 0, 0]
 function macchie(L, k, x, y, z) { for (const [cx, cy, lx, ly, dx, dy, dz, zm] of L) { const zk = zm ? S(zm - 12, zm + 12, z) : 1; if (!zk) continue; const g = k * zk * G(y, cy, ly) * (cx ? G(x, cx, lx) : G(x, 0, lx)); if (Math.abs(g) < 1e-4) continue; O[0] += g * (cx ? dx * S(0, 8, x) : dx * x); O[1] += g * dy; O[2] += g * dz } }
 const SEMPLICI = Object.keys(T).filter((k) => !['donna', 'vecchia', 'uomo', 'occhi'].includes(k))
 /** Sposta un punto della testa a riposo. p in metri, x già positiva. d: quanto è donna, b: quanto è bambino. */
-export function scolpisciViso(p, v, d, b) {
+export function scolpisciViso(p, v, d, b, testa, lato) {
+  if (v.fatto || v.ricetta && sposta(p, v.ricetta, testa, lato)) { if (v.ricetta?.di) DI[v.ricetta.di].ritocca?.(p, v.ricetta, lato); const c = G((p[1] - 1.6) * 1000, -74, 34) * (d && !b ? d : b ? 1.4 : 0); p[0] -= p[0] * .085 * c; if (p[2] > 0) p[2] -= p[2] * .05 * c; return true }
   const x = p[0] * 1000, y = (p[1] - 1.6) * 1000, z = p[2] * 1000; if (y < -110 || y > 175) return
   O[0] = O[1] = O[2] = 0
   if (z > -20 && y > -60) {
@@ -75,6 +78,6 @@ export function scolpisciViso(p, v, d, b) {
       const g = b * G(x, 45, 19) * G(y, 32, 20) * S(30, 60, z); O[0] += g * 3.8; O[1] -= g * .6; O[2] += g * 4.6
       O[2] += b * G(y, 128, 26) * G(x, 0, 50) * S(50, 80, z) * 1.8; O[2] -= b * G(y, 104, 12) * G(x, 0, 60) * S(60, 85, z) * 4.5; O[0] -= x * .17 * b * G(x, 0, 30) * G(y, 17, 13) * S(85, 105, z); O[1] += b * G(x, 25, 8) * G(y, 17, 9) * S(85, 105, z) * 1.6 }
   }
-  const col = G(y, -74, 34) * (d && !b ? d : b ? .5 : 0); O[0] -= x * .085 * col; O[2] -= z * .05 * col * (z > 0 ? 1 : 0) // il collo
+  const col = G(y, -74, 34) * (d && !b ? d : b ? 1.4 : 0); O[0] -= x * .085 * col; O[2] -= z * .05 * col * (z > 0 ? 1 : 0) // il collo
   p[0] = Math.max(0, x + O[0]) / 1000; p[1] = 1.6 + (y + O[1]) / 1000; p[2] = (z + O[2]) / 1000
 }

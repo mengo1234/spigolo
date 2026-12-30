@@ -3,9 +3,9 @@
 //   const L = new TuLeggero(tu); L.passo(camera, alto)   gli elenchi li fa un operaio a parte; se il gioco cambia un capo (sci, casco, zaino) il pezzo nuovo resta pieno finché i suoi non sono pronti
 import * as THREE from 'three'
 import { conFasce, fasceDi, ombraCorta } from './ordine-triangoli.js'
-export const MEZZO = .5, MINIMO = 1500, PIEGA = .4, STOFFA = 1.45 // stoffa: rannicchiato, l'errore cresce ancora un poco (misurato in prove/pieghe-leggere.mjs): si dichiara, e il cambio avviene più lontano
+export const MEZZO = .5, MINIMO = 1500, PIEGA = .4, STOFFA = 1.45, VESTITO = [2, 2.2, 2.2] /* una per fascia: il primo cambio serve alla distanza di gioco, gli altri restano prudenti. Con 2,2 anche lì, a 1080p, alla distanza normale di gioco (266 punti al metro), restava sempre tutto pieno: prova in pieghe-leggere.mjs. Tuta, zaino e pezzi fittissimi (attacchi con la piastra): a 3 m si vedeva sparire una piega della manica e muoversi la coda della piastra */, FITTO = 25000 // stoffa: rannicchiato, l'errore cresce ancora un poco (misurato in prove/pieghe-leggere.mjs): si dichiara, e il cambio avviene più lontano. Per il metallo di attacchi e scarponi la stessa prudenza: a 2 m si vedevano muovere le molle
 const V = new THREE.Vector3(), W = new THREE.Vector3(), S = new THREE.Vector3(), Z = new THREE.Quaternion()
-const adatta = (m) => { const g = m.geometry, P = g?.attributes.position; return m.isMesh && m.visible && !((g.morphAttributes.position?.length ?? 0) > 6) /* il semplificatore regge 32 numeri a punto */ && !m.isInstancedMesh && P && !P.isInterleavedBufferAttribute && g.index && g.index.count / 3 >= MINIMO && !g.groups.length && g.drawRange.start === 0 && g.drawRange.count >= g.index.count && !/^(capelli|barba|ciglio|ciglia|pelle|occhio|cornea|bocca|neve sugli attrezzi)$/.test(m.name) } // la testa ha già i suoi livelli (testa-nuova.js); la neve sugli attrezzi cambia forma da sola
+const adatta = (m) => { const g = m.geometry, P = g?.attributes.position; return m.isMesh && m.visible && !((g.morphAttributes.position?.length ?? 0) > 6) /* il semplificatore regge 32 numeri a punto */ && !m.isInstancedMesh && P && !P.isInterleavedBufferAttribute && g.index && g.index.count / 3 >= MINIMO && !g.groups.length && g.drawRange.start === 0 && g.drawRange.count >= g.index.count && !/^(capelli|barba|ciglio|ciglia|pelle|occhio|cornea|bocca|neve sugli attrezzi)$/.test(m.name) && m.material?.name !== 'testa' } // il viso resta sempre pieno; la neve sugli attrezzi cambia forma da sola
 const fila = (a, k, s = 1) => { const n = a.count, r = new Float32Array(n * k); for (let i = 0; i < n; i++) for (let c = 0; c < k; c++) r[i * k + c] = a.getComponent(i, c) * s; return r }
 /** Quello che serve all'operaio. scala: quanti metri fa un'unità della maglia. */
 export function dati(g, scala = 1) {
@@ -17,9 +17,9 @@ export function dati(g, scala = 1) {
   return { I: Uint32Array.from(g.index.array), n: A.position.count, P, Q: A.normal && fila(A.normal, 3), U: u && fila(u, 2), M }
 }
 /** Una geometria uguale (stessi vertici in memoria) con gli elenchi in fila. */
-export function conElenchi(g, { tutti, F }) {
+export function conElenchi(g, { tutti, F }, vestito = false) {
   const c = new THREE.BufferGeometry(); for (const k in g.attributes) c.setAttribute(k, g.attributes[k]); c.morphAttributes = g.morphAttributes; c.morphTargetsRelative = g.morphTargetsRelative
-  c.setIndex(new THREE.BufferAttribute(tutti, 1)); c.boundingBox = g.boundingBox; c.boundingSphere = g.boundingSphere; c.userData = g.userData; return conFasce(c, g.attributes.skinIndex ? F.map(([o, n, mm]) => [o, n, mm * STOFFA]) : F)
+  c.setIndex(new THREE.BufferAttribute(tutti, 1)); c.boundingBox = g.boundingBox; c.boundingSphere = g.boundingSphere; c.userData = g.userData; return conFasce(c, F.map(([o, n, mm], i) => [o, n, mm * (vestito ? VESTITO[i - 1] ?? 1 : STOFFA)]))
 }
 export class TuLeggero {
   constructor(tu, conto = null) { this.tu = tu; this.pezzi = []; this.fatte = new WeakMap(); this.quadri = 0; this.piena = false; this.conto = conto ?? this.operaio() }
@@ -39,7 +39,7 @@ export class TuLeggero {
     if (!m.userData.corto) { m.userData.corto = true; ombraCorta(m) } this.pezzi.push(m)
   }
   async prepara(m) {
-    const g = m.geometry; this.fatte.set(g, null); m.updateWorldMatrix(true, false); m.matrixWorld.decompose(V, Z, S); const c = conElenchi(g, await this.conto(dati(g, S.x || 1)))
+    const g = m.geometry; this.fatte.set(g, null); m.updateWorldMatrix(true, false); m.matrixWorld.decompose(V, Z, S); const e = await this.conto({ ...dati(g, S.x || 1), stoffa: !!(m.userData.zaino || m.userData.tuta || m.name === 'scaldacollo') }) /* gli scarponi si piegano ma sono plastica */; const c = conElenchi(g, e, !!(m.userData.zaino || m.userData.tuta) || g.index.count / 3 > FITTO)
     this.fatte.set(g, c); this.tu.gruppo.traverse((o) => { if (o.isMesh && o.geometry === g) this.metti(o, c) }); return c
   }
   passo(camera, alto) {

@@ -7,6 +7,7 @@
 //   vestiTesta(abbina(n), { larga, dettaglio, davanti })     → gruppo già a misura: larga = larghezza della testa (adulto 0.15–0.16), davanti = 1 se il viso guarda +z
 //   testaLeggera(abbina(n), { larga, lod }) in src/folla.js  → una geometria sola per chi è lontano (circa 290 o 56 triangoli), col materiale materialeGente
 import * as THREE from 'three'
+import { seMosso } from './luce.js'
 import { Banco, caso } from './banco.js'
 import { sostanza, tipografia } from './sostanze.js'
 import { fiamma } from './marche.js'
@@ -167,7 +168,7 @@ function vernice(F, C, dettaglio) {
         ${scaglie ? '{ vec3 q=floor(vQ*1900.); vec3 c=vec3(hc(q),hc(q+7.1),hc(q+13.7))-.5; float vicino=1.-smoothstep(.2,1.4,length(fwidth(vQ*1900.))*.5); normal=normalize(normal+c*.75*vicino); }' : ''}
         ${buccia ? `{ float e=.0009, v=1.-smoothstep(.25,1.2,length(fwidth(vQ))*1400.); vec3 p=vQ*${C.finitura === 'cuoio' ? '620.' : '1500.'}; vec3 gr=vec3(rc(p+vec3(.6,0,0))-rc(p-vec3(.6,0,0)),rc(p+vec3(0,.6,0))-rc(p-vec3(0,.6,0)),rc(p+vec3(0,0,.6))-rc(p-vec3(0,0,.6))); normal=normalize(normal-(viewMatrix*vec4(gr,0.)).xyz*${(buccia * 0.42).toFixed(3)}*v); }` : ''}`)
   }
-  m.customProgramCacheKey = () => `casco${dettaglio < 2}${scaglie}${buccia}${C.finitura === 'cuoio'}`; return m
+  m.customProgramCacheKey = () => `casco${dettaglio < 2}${scaglie}${buccia}${C.finitura === 'cuoio'}${seMosso(m)}`; return m
 }
 
 /** Quello che sta attorno a chi scia, per i riflessi netti: cielo, cime, neve. Vuole RUMORE. */

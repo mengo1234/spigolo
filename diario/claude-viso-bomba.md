@@ -13,3 +13,12 @@
 - `src/tu-leggero.js`: ogni pezzo grande riceve elenchi di triangoli più corti sugli stessi vertici; a ogni quadro si usa il più corto che sbaglia meno di mezzo punto dello schermo. Da vicino resta quello pieno. I conti li fa `tu-leggero.worker.js`.
 - Nel conto entrano anche sci che si flettono, scaldacollo che scende e stoffa che segue le ossa. Prove: `prove/pieghe-leggere.mjs`, `prove/peso-bomba.mjs`.
 - `scena.js` ha fine riga misti: chi lo riscrive con uno script deve lavorare sui byte, altrimenti l'unione con main va in conflitto su tutto il file.
+
+- Stoffa, zaino e attacchi cambiano più lontano (`VESTITO`): a 3 m sparivano una piega della manica e un pezzo della coda della piastra. Etichette e scritte a filo restano ferme (`fermi`). La prova `prove/spigolo-sciatore-leggero.mjs` non conta lo sfarfallio della rete dello zaino, ma solo se la stessa maglia spostata di mezzo punto cambia già altrettanto.
+
+## Ultimi ritocchi al viso
+- Denti: un arco solo (`arcata`); in fondo l'arcata gira e i denti del giudizio non ci sono più (`fondo`). Le normali dei denti si ricalcolano a parte: quelle vere stanno in due byte e si azzeravano.
+- three non guarda `material.envMapIntensity` quando il cielo viene dalla scena: il riflesso sugli occhi si abbassa nello shader.
+- Sorriso: la palpebra tiene metà della discesa. Barba: `fine` in `barbe-forme.js` accorcia e assottiglia i peli verso il bordo della guancia; le altre barbe non cambiano.
+- Di spalle e lontano niente occhi, bocca e barba; col casco solo le ciocche sotto l'orlo (`quanto`, prova `prove/viso-bomba-dietro.mjs`).
+- `monete.js`: le schegge dello scoppio svaniscono sotto gli 80 cm dall'obiettivo.
