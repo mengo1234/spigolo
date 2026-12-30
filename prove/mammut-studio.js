@@ -24,5 +24,17 @@ PEZZI.secca = async () => { // sei foto e via: a 3 e 10 metri accanto a una pers
 PEZZI.distanze = async () => { // meno strati di pelo con la distanza: non si deve vedere quando cambiano
   const m = new Mammut(await forme(1), { alto: 3.1, quota: M.altezza }), F = new Foglio('mammut-distanze', 3, 2, W, H), c = V(0.2, 1.7, 0); m.rotta = 0.6; scena.add(m.o); via(m, 90); for (const [i, d] of [6, 12, 17, 21, 23, 32].entries()) { m.lontano(d); F.metti(i % 3, i / 3 | 0, scatto(V(0.60 * d, 2.2, -0.80 * d), c, { w: W, h: H, fov: Math.min(60, 2 * Math.atan(3 / d) * 57.3), raggio: 6, centro: c }), `${d} m, ingrandito`) } m.butta(); return conta()
 }
+/** Con e senza il passaggio di sola profondità: la foto deve restare la stessa, i millisecondi no. */
+const pari = async (nome, casi) => {
+  const F = new Foglio(nome, casi.length, 3, W, H), o = {}
+  for (const [i, [n, fondi, cose, da, a, fov]] of casi.entries()) {
+    const D = [false, true].map((si, j) => { for (const f of fondi) f.visible = si; const t = scatto(da, a, { w: W, h: H, fov, raggio: 6, centro: a }), c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(t, 0, 0); F.metti(i, j, c, `${n}, ${si ? 'adesso' : 'prima'}`); return x.getImageData(0, 0, W, H) })
+    let diversi = 0, forte = 0; const Z = new ImageData(W, H); for (let q = 0; q < D[0].data.length; q += 4) { const d = Math.max(...[0, 1, 2].map((k) => Math.abs(D[0].data[q + k] - D[1].data[q + k]))); if (d > 6) diversi++; if (d > 40) forte++; Z.data.set([d * 4, d * 4, d * 4, 255], q) }
+    const c = document.createElement('canvas'); c.width = W; c.height = H; c.getContext('2d').putImageData(Z, 0, 0); F.metti(i, 2, c, 'differenza per 4'); const T = []; for (const si of [false, true]) { for (const f of fondi) f.visible = si; T.push((await peso(cose, da, a, { fov: 60, giri: 30 })).pesa) }
+    o[n] = { diversi: +(100 * diversi / W / H).toFixed(2), forti: +(100 * forte / W / H).toFixed(3), prima: T[0], adesso: T[1] }
+  } return o
+}
+PEZZI.pari = async () => { const L = []; for (const [n, alto, e, d] of [['madre a 4 m', 3.1, 1, 4], ['madre a 10 m', 3.1, 1, 10], ['cucciolo a 3 m', 1.1, 0, 3]]) L.push([n, alto, e, d]); const o = {}
+  for (const [i, [n, alto, e, d]] of L.entries()) { const m = new Mammut(await forme(e), { alto, quota: M.altezza }); m.rotta = 0.6; scena.add(m.o); via(m, 60); m.lontano(d); Object.assign(o, await pari('mammut-pari-' + i, [[n, m.fondi, [m.o], V(0.5 * d, alto * 0.65, -0.87 * d), V(0, alto * 0.55, 0), 50]])); m.butta() } return o }
 PEZZI.ms = async () => { const o = {}, m = new Mammut(await forme(1), { alto: 3.1, quota: M.altezza }); m.rotta = 0.6; scena.add(m.o); via(m, 60); for (const d of [4, 10, 25]) { m.lontano(d); o[`madre a ${d} m`] = await peso([m.o], V(0.5 * d, 2, -0.87 * d), V(0, 1.7, 0)) } m.butta(); return o }
 window.pronto = true
