@@ -7,7 +7,7 @@ import { occupati, seduto, POSTI_CABINA } from './veicoli.js'
 import { dichiarazioniFila, posizioneFila, normaleFila, filaSeduta, imbarco, sbarco, allaPorta, passeggero, passeggeroVicino, Pendola, ORA_FILA, segna } from './imbarco-npc.js'
 import { qualita } from './qualita.js'
 import { manicaDestra } from './presa-portasci.js'
-import { camminante, GenteImpianti, Segue } from './gente-impianti.js'
+import { camminante, GenteCabine, GenteImpianti, Segue } from './gente-impianti.js'
 import { FilaImbottita } from './fila-imbottita.js'
 import { Portasci } from './portasci-npc.js'
 import { caricoRitorno, uscitaValle } from './ritorno-cabina.js'
@@ -102,7 +102,7 @@ export class Figuranti {
       this.scarti = [0, 1, 2, 3].map(() => new THREE.InstancedBufferAttribute(new Float32Array(FILE * 4), 4)); this.mosse = new THREE.InstancedBufferAttribute(new Float32Array(FILE * 4), 4)
       this.scarti.forEach((a, k) => gg.setAttribute('m' + k, a)); gg.setAttribute('mossa', this.mosse)
       this.gente = [metti(gg, GENTE, FILE)]; this.gente[0].customDepthMaterial = BUIO
-    } else this.gente = []
+    } else { this.gente = []; this.persone = new GenteCabine(this.gruppo, POSTI_CABINA, ORDINE_CABINA) }
     this.segue = []
     this.piedi = [] // chi cammina davvero: maglie coi fotogrammi del passo
     this.ritorno = []
@@ -126,8 +126,8 @@ export class Figuranti {
     const chi = imp.nome.length % 2 ? 1 : 3; this.addetto = cammina(F.camminatore(chi, 1)); this.segue.push(new Segue(this.gruppo, [camminante(this.addetto, { giacca: CAMMINATORI[chi].chi, corpo: CAMMINATORI[chi].corpo })])); this.vesti = [this.addetto.geometry, null]; setTimeout(() => { this.vesti[1] = F.camminatore(chi, 0) }, 3000 + imp.nome.length * 90) // a due passi da te è fatto più fine
   }
 
-  /** Chi è seduto sulla seggiola della squadra n: vero se sono tutti già disegnati con la figura nuova (gente-impianti.js). */
-  sedute(n, pieno, M) { if (!this.persone) return false; let tutti = true; for (const k of chiC(pieno, this.posti.length)) if (!this.persone.sedile(n, k, M)) tutti = false; return tutti }
+  /** Chi è seduto sulla seggiola della squadra n, o nella cabina numero n: vero se sono tutti già disegnati con la figura nuova (gente-impianti.js). */
+  sedute(n, pieno, M) { if (this.cabine) return this.persone.sedute(n, pieno, M); let tutti = true; for (const k of chiC(pieno, this.posti.length)) if (!this.persone.sedile(n, k, M)) tutti = false; return tutti }
   oscillazione(i, matrice, yaw, t, pieno) {
     const pendola = this.pendole[i] ??= new Pendola()
     pendola.leggi(matrice, yaw, t)

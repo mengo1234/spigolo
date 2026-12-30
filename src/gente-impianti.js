@@ -102,13 +102,41 @@ export class GenteImpianti {
   }
 }
 
+/** Chi viaggia in cabina, visto dai vetri. Le cabine portano sempre le stesse quattro persone (POSTI_CABINA), le stesse che salgono in stazione: la scheda di chi sparisce
+ *  dalla vista passa alla cabina che arriva, così ognuno si cuce una volta sola e non quando la cabina è già davanti. */
+export class GenteCabine {
+  constructor(gruppo, posti, ordine) { Object.assign(this, { gruppo, posti, ordine }); this.chi = new Map(); this.libere = posti.map(() => []); this.quante = 0; this.quadro = 0; this.x = this.z = 0; this.L = posti.map((p) => new THREE.Matrix4().compose(new THREE.Vector3(p.x, p.y, p.z), new THREE.Quaternion().setFromAxisAngle(SU, p.giro), new THREE.Vector3().setScalar(p.scala))) }
+  inizia(x, z) {
+    this.quadro++; this.x = x; this.z = z
+    for (const [c, n] of this.chi) if (this.quadro - n.visto > 1) { n.vivo = n.g.visible = false; n.prepara = true; n.visto = this.quadro; this.chi.delete(c); this.libere[c & 3].push(n) }
+    for (const L of this.libere) if (L.length && this.quadro - L[0].visto > 900) this.togli(L.shift()) // nessuna cabina in vista da un pezzo: si lascia il posto ad altri
+  }
+  togli(n) { this.quante--; ALTRI.delete(n); n.vivo = false; n.lascia?.(n); n.g.removeFromParent() }
+  svuota() { for (const n of [...this.chi.values(), ...this.libere.flat()]) this.togli(n); this.chi.clear(); for (const L of this.libere) L.length = 0 }
+  nuova(k) {
+    if (this.quante >= TETTO) return null; const { giacca, posa } = this.posti[k]; let corpo = officina.vestito(giacca).corpo; if (officina.CORPI[corpo].bimbo) corpo = 0
+    const panni = officina.vestitoPer(giacca, corpo), stoffa = { ...officina.CORPI[corpo], zaino: null }, n = scheda(this.gruppo, { i: giacca, corpo, stoffa, panni, pose: [scegliPosa(posa, stoffa, panni)], seme: giacca * 1.37 }); n.aPiedi = true; n.scalzo = 'sci'; n.visto = this.quadro; this.quante++; ALTRI.add(n); return n
+  }
+  /** I `pieno` passeggeri della cabina. Vero se si vedono già tutti con la figura nuova: allora quelli di prima non si disegnano. */
+  sedute(cabina, pieno, M) {
+    const e = M.elements, d = Math.hypot(e[12] - this.x, e[14] - this.z); if (d > PRONTI) return false; let tutti = d <= VISTA
+    for (let j = 0; j < pieno; j++) {
+      const k = this.ordine[j], c = cabina * 4 + k, L = this.libere[k]; let n = this.chi.get(c)
+      if (d > VISTA) { if (!n && !L.length) { n = this.nuova(k); if (n) L.push(n) } if (L[0]) { L[0].visto = this.quadro; L[0].prepara = true } continue } // qualcuno di pronto per quando arriva
+      if (!n) { n = L.find((q) => q.media) ?? L[0]; if (n) L.splice(L.indexOf(n), 1); else if (!(n = this.nuova(k))) { tutti = false; continue } this.chi.set(c, n) }
+      ALTRI.add(n); n.visto = this.quadro; n.vivo = n.g.visible = true; n.prepara = false; posto(n, T.multiplyMatrices(M, this.L[k])); if (n.maglie[0].parent.visible) tutti = false
+    }
+    return tutti
+  }
+}
+
 /** Chi cammina nella maglia `o` (camminatore o passeggero di folla.js: sei fotogrammi del passo, uno da fermo e, in cabina, uno seduto): stessi passi, stesso posto. La maglia resta accesa per chi la muove, ma non si disegna. */
 export function camminante(o, { giacca, corpo, sci = false, seduto = false }) {
   const pose = [...officina.mossePasso(sci), ...(seduto ? officina.POSE.cabina.slice(0, 1) : [])]
   return {
     giacca, corpo, pose, senzaZaino: true, dove: (M) => { if (!o.visible) return false; o.updateMatrix(); M.copy(o.matrix); return true },
     pesi: (w) => { for (let i = 0; i < w.length; i++) w[i] = o.morphTargetInfluences[i] ?? 0 }, vista: (si) => o.layers.set(si ? 31 : 0),
-    scalzo: () => !sci || (seduto && o.geometry !== o.userData.con), // gli sci che passano dall'anta alla spalla li disegna portasci-npc.js
+    scalzo: () => !sci || (seduto && o.geometry !== o.userData.con && 'sci'), // gli sci che passano dall'anta alla spalla li disegna portasci-npc.js
     aggiusta: seduto ? (X) => { const p = o.pugno; if (p?.peso > 0 && p.quando === o.quandoPresa) for (let c = 0; c < 3; c++) X[12 + c] += (p.p.getComponent(c) - X[12 + c]) * p.peso } : null,
   }
 }

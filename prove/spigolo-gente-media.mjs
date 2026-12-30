@@ -58,7 +58,7 @@ try {
     console.log(JSON.stringify(r)); (tutto.conta ??= []).push(r)
   }
 
-  if (vuole('impianti')) for (const [nome, tipo, capo, da, a] of [['coda-15', 0, 'valle', [4, 2, 20], [-2, 1, 9]], ['coda-6', 0, 'valle', [1.8, 1.7, 13], [-2.4, 1.1, 9]], ['coda-30', 0, 'valle', [10, 3, 36], [-2, 1, 9]], ['sedile', 0, 'valle', [5, 5, -20], [-2.5, 5, -24]], ['addetto', 0, 'valle', [-1, 1.7, 5], [-4.9, 1, .5]], ['cima', 0, 'monte', [6, 2, 14], [-1, 1, 5]], ['cabina-valle', 1, 'valle', [-9, 1.8, 6], [-4, 1.2, 1.5]], ['cabina-monte', 1, 'monte', [10, 1.8, 7], [4, 1.2, 1.5]]]) {
+  if (vuole('impianti')) for (const [nome, tipo, capo, da, a] of [['coda-15', 0, 'valle', [4, 2, 20], [-2, 1, 9]], ['coda-6', 0, 'valle', [1.8, 1.7, 13], [-2.4, 1.1, 9]], ['coda-30', 0, 'valle', [10, 3, 36], [-2, 1, 9]], ['sedile', 0, 'valle', [5, 5, -20], [-2.5, 5, -24]], ['addetto', 0, 'valle', [-1, 1.7, 5], [-4.9, 1, .5]], ['cima', 0, 'monte', [6, 2, 14], [-1, 1, 5]], ['cabina-valle', 1, 'valle', [-9, 1.8, 6], [-4, 1.2, 1.5]], ['cabina-linea', 1, 'valle', [3, 6, -24], [-2.5, 6, -33]], ['cabina-monte', 1, 'monte', [10, 1.8, 7], [4, 1.2, 1.5]]]) {
     const r = await p.evaluate(async (nome, tipo, capo, da, a) => {
       const { sc, M, G, d, occhio, sposta, disegna, dormi, foto } = __q, { ALTRI } = await import('/src/gente-media.js'), i = M.impianti.filter((i) => (i.tipo === 'cabinovia') === !!tipo && i.vivi).sort((a, b) => (b.posti ?? 0) - (a.posti ?? 0))[0]; if (!i) return { nome, errore: 'manca impianto' }
       i.sempre = true; const W = i.vivi.base(capo), P = W(...[da[0], da[2]], da[1]), Q = W(...[a[0], a[2]], a[1]), guarda = () => occhio(P.slice(0, 3), Q.slice(0, 3), 46); guarda(); await sposta(P[0], P[2], Math.atan2(Q[0] - P[0], P[2] - Q[2]), 6, guarda)

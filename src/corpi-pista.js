@@ -403,7 +403,7 @@ export class CorpiPista {
       for (const j of [0, 1]) if (z?.perso?.sci || z?.perso?.via?.[j]) o.sci.setMatrixAt(j, NIENTE); if (z?.perso?.asta) { o.aste.setMatrixAt(1, NIENTE); o.lacci?.setMatrixAt(1, NIENTE) } // volati via: src/urti.js
       o.sci.instanceMatrix.needsUpdate = o.aste.instanceMatrix.needsUpdate = true; if (o.lacci) o.lacci.instanceMatrix.needsUpdate = true
     } else { q.fromArray(X, 79).normalize(); a.fromArray(X, 76); o.tavola.setMatrixAt(0, M4.compose(a, q, UNO)); o.tavola.instanceMatrix.needsUpdate = true }
-    if (n.scalzo) { for (let i = 0; i < (o.sci ? 2 : 0); i++) { o.sci.setMatrixAt(i, NIENTE); o.aste.setMatrixAt(i, NIENTE); o.lacci?.setMatrixAt(i, NIENTE) } if (o.tavola) o.tavola.setMatrixAt(0, NIENTE) } // a piedi: chi disegna gli sci in mano o in spalla ci pensa da sé
+    if (n.scalzo) { for (let i = 0; i < (o.sci ? 2 : 0); i++) { o.sci.setMatrixAt(i, NIENTE); if (n.scalzo !== 'sci') { o.aste.setMatrixAt(i, NIENTE); o.lacci?.setMatrixAt(i, NIENTE) } } if (o.tavola) o.tavola.setMatrixAt(0, NIENTE) } // a piedi: chi disegna gli sci in mano o in spalla ci pensa da sé; 'sci' = i bastoni restano in mano
     P.punto(a, I.Head, 0, o.capo[0] + 0.004, 0.01 * o.capo[1] - 0.004); q.fromArray(T, I.Head * 4).multiply(MEZZO); for (const G of o.teste) { G.position.copy(a); G.quaternion.copy(q) }
   }
 }

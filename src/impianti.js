@@ -320,7 +320,7 @@ export class Impianti {
         veicolo = Math.min(veicolo, Math.hypot(dist, V.y - y) - 2.5)
         if (capo < (cabina ? 8 : 6) && (lat > 0 || ritorno)) imp.vivi?.oscillazione(i, M, yaw + gira, imp.tempo, pieno)
         MM.compose(V, Q.setFromEuler(E.set(-Math.atan((imp.quota(q + 0.6) - imp.quota(q - 0.6)) / 1.2) * (sale ? 1 : gira === PI ? -1 : 0), yaw + gira, 0)), uno)
-        intero(pieno, 1 - chiusa, i, s, true, undefined, sale && !cabina ? numero(K, i, imp.tempo) : undefined)
+        intero(pieno, 1 - chiusa, i, s, true, undefined, cabina ? i : sale ? numero(K, i, imp.tempo) : undefined)
       } else {
         const k = imp.leggeri[1] && !pieno ? 1 : 0
         if (l[k] >= 90) continue

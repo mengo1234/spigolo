@@ -41,4 +41,8 @@ for (let f = 0; f < 240; f++) {
     if (n.pose.length > 6 && !n.scalzo && o.sci) { const m = q.setFromMatrixPosition(o.sci.m[0]); assert(m.y > 1 && m.y < 1.7, 'sci in spalla a ' + m.y); const d = V(); o.P.punto(d, INDICE.R_Hand, 0, 0, 0); assert(d.y > .9, 'mano destra a ' + d.y) } }
 }
 for (const n of ALTRI) n.maglie[0].parent.visible = false; for (const s of SEGUITE) s.passo(0, 0); assert(!maglia.layers.isEnabled(0) && !passo.layers.isEnabled(0)); for (const s of [...SEGUITE]) s.togli(); assert.equal(ALTRI.size, 0)
+// chi viaggia in cabina: quattro persone per cabina, che passano da una all'altra senza cucirne sempre di nuove
+{ const { GenteCabine } = await import('../src/gente-impianti.js'), { POSTI_CABINA } = await import('../src/veicoli.js'), { ORDINE_CABINA } = await import('../src/chi-sale.js'), Q = new GenteCabine(new Group(), POSTI_CABINA, ORDINE_CABINA), M = new Matrix4()
+  for (let f = 0; f < 3000; f++) { Q.inizia(0, 0); for (let c = 0; c < 12; c++) { const z = ((f * .1 + c * 40) % 480) - 240, prima = Q.quante; M.setPosition(3, 5, z); const si = Q.sedute(c, c % 2 ? 4 : 2, M); assert(!si); assert(Q.quante >= prima) } for (const n of ALTRI) if (n.vivo) assert(Math.abs(n.y - 1.46) < .01 && Math.abs(n.z) < 77) }
+  console.log('cabine:', Q.quante, 'persone cucite in 5 minuti'); assert(Q.quante <= 20); for (const n of Q.chi.values()) n.maglie[0].parent.visible = false; Q.inizia(0, 0); M.setPosition(0, 0, 4); const c = [...Q.chi.keys()][0] >> 2; for (const L of Q.libere) for (const n of L) n.maglie[0].parent.visible = false; assert(Q.sedute(c, 2, M)); Q.svuota(); assert.equal(ALTRI.size, 0) }
 console.log('fila media: verde'); process.exit()
